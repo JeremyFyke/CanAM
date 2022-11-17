@@ -1,6 +1,6 @@
 subroutine init_pfts(nlu,newfrac,prefrac,iyear, &
                      lndcvrmod,lndcvr_offset, &
-                     lctem,icc,ntld,nlon,nlat,ijpak,gg)
+                     nlon,nlat,ijpak,gg)
   !
   !     * Oct 26, 2021 - E.Chan.   New routine based on ctem_init.F90 to read in 
   !                                CLASSIC plant functional types (fractional coverage
@@ -10,18 +10,24 @@ subroutine init_pfts(nlu,newfrac,prefrac,iyear, &
   !                                annual PFTs spanning the years 1850 to 2015, which are 
   !                                explicitly checked in the code, so these may need to be changed
   !                                if more years are added to the input file.
-  implicit none
   !
-  integer, intent(in) :: nlu ! i/o unit number for file that contains land cover + may be other variables
+  use psizes_19, only : ntld, ictem
+  use io_labels, only : lctem
+
+  implicit none
+
+  integer, intent(in) :: nlu   ! i/o unit number for file that contains land cover + may be other variables
+  integer, intent(in) :: iyear ! compressed time year    (... -2, -1, 0, 1, 2....)
+  integer, intent(in) :: lndcvrmod
+  integer, intent(in) :: lndcvr_offset
+  integer, intent(in) :: nlon
+  integer, intent(in) :: nlat
+  integer, intent(in) :: ijpak
   !
   !     * output fields:
   !
-  real, intent(out), dimension(ijpak,ntld,icc) :: newfrac
-  real, intent(out), dimension(ijpak,ntld,icc) :: prefrac
-  !
-  !     * rest.
-  !
-  integer, intent(in), dimension(icc) :: lctem
+  real, intent(out), dimension(ijpak,ntld,ictem) :: newfrac
+  real, intent(out), dimension(ijpak,ntld,ictem) :: prefrac
 
   !integer*4 :: mynode
   !common /mpinfo/ mynode
@@ -30,20 +36,11 @@ subroutine init_pfts(nlu,newfrac,prefrac,iyear, &
   !
   real, intent(in) :: gg( * )
   !
-  integer, intent(in) :: iyear ! compressed time year    (... -2, -1, 0, 1, 2....)
-  !
-  integer, intent(in) :: lndcvrmod
-  integer, intent(in) :: lndcvr_offset
   integer :: timestamp1
   integer :: timestamp2
   integer :: nc4to8
-  integer, intent(in) :: ijpak
-  integer, intent(in) :: ntld
   integer :: k
   integer :: m
-  integer, intent(in) :: nlon
-  integer, intent(in) :: nlat
-  integer, intent(in) :: icc
   !
   !-----------------------------------------------------------------------------
   !     * Timestamps are YYYYMM where MM=01 for all years.

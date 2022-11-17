@@ -5,15 +5,14 @@
 !
 
  subroutine set_datetime (F_stepcount, F_dt)
-   use phy_options, only: jdateo, &
-                          lssp,lsgg,lsrad,lsbeg,lstr,lshf,lcsw,lclw,lscosp, &
-                          issp,isgg,israd,isbeg,istr,ishf,icsw,iclw,iscosp, &
-                          run_start_s
+   use phy_options, only: jdateo, run_start_s
    use solvar, only: solv, solvtimes, solvts, sv_nts
    use msizes
+   use intervals
    use em_scenarios_defs, only : interp_ghgts
-   use gem_wrapper_mod, only: gmt, ismon, mynode, phys_step_kount
+   use gem_wrapper_mod, only: gmt, mynode, phys_step_kount
    use agcm_types_mod, only : options => phys_options
+   use agcm_types_mod, only : diag_options => phys_diag
    use times_mod, only : delt, kstart, iday, lday, mday, mdayt, ndays, nsecs, &
                          ktotal, incd, ifdiff, newrun
    use mu_jdate_mod, only: jdate_to_cmc, jdate_to_print, jdate_day_of_year, jdate_from_print
@@ -29,25 +28,22 @@
 
    integer(kind=8) :: jdatev, jdate_init
    character(len=15) :: datetime_s  ! Current date.time (YYYYMMDD.HHMMSS)
-   logical :: lsday
    logical, save:: first_call_L = .true.
 !   logical, save:: ctem_done_L = .true.
    real    :: rday
-   integer :: err
    real*8, parameter :: sid = 86400d0
    real*8, parameter :: hid = 24d0
-   real*8 :: hours, seconds, tmp_out
+   real*8 :: hours, seconds
   !     * 8 byte variables to hold time in years info used by interpolation
    real*8 :: steps_per_year !<
    real*8 :: steps_this_year !<
    real*8 :: curr_time !<
-   integer :: year,day,i
+   integer :: year, i
    integer, dimension(14), parameter :: mmd = [ 0, 16, 46, 75,106,136,167,197,228,259,289,320,350,365]
    integer, dimension(12), parameter :: lmd = [32, 60, 91,121,152,182,213,244,274,305,335,1]
    integer, dimension(12), parameter :: nmd = [31,28,31,30,31,30,31,31,30,31,30,31]
 
-   integer :: isst
-   logical :: ls3hr,lsst
+   integer :: iscosp
 
    integer, dimension(12), parameter :: start_days_of_months = &
                                         [1,32,60,91,121,152,182,213,244,274,305,335]
@@ -55,7 +51,7 @@
    !
    !---------------------------------------------------------------
    !
-   isst=2
+   isst = 2
    delt = F_dt
 
    seconds = dble(F_stepcount) * delt
@@ -148,9 +144,12 @@
       phys_step_kount = phys_step_kount + 1
    endif
 
-   call saving9 (lssp,lsgg,lsrad,lsbeg,lstr,lshf,lcsw,lclw,lscosp, &
-                 issp,isgg,israd,isbeg,istr,ishf,icsw,iclw,iscosp, &
-                 isst,lsday,ls3hr,lsst,delt,ndays,nsecs)
+   if (diag_options%use_cosp) then
+      iscosp = icsw
+   else
+      iscosp = 0
+   end if
+   call saving9(iscosp)
 !
 !     * calculate monthly saving frequency for current timestep.
 !

@@ -22,16 +22,16 @@
 
 subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   !
-  use phy_options
+  use phy_options,       only : debug_mem_l, delt
   use phybus
   use em_scenarios_defs, only : ivtau
   use agcm_types_mod,    only : phys_arrays_type
-  use agcm_types_mod,    only : phys_options
+  use agcm_types_mod,    only : phys_diag
   use physics_mod,       only : physici
-  use tracers_info_mod,  only : modl_tracers
+  use tracers_info_mod,  only : modl_tracers, indxa, indxna
   use phys_consts,       only : pi, grav, rgas
-  use gem_wrapper_mod,   only : indxa, indxna, lcl_i0, lcl_j0, ptoit, ismon, gmt, &
-                                phys_step_kount
+  use tracers_defs_mod,  only : qmin
+  use gem_wrapper_mod,   only : lcl_i0, lcl_j0, gmt, phys_step_kount
   use cosp_defs,         only : allocate_cosp_acc_arrays, allocate_cosp_swath_acc_arrays, &
                                 deallocate_cosp_acc_arrays, deallocate_cosp_swath_acc_arrays, &
                                 nceres, misr_n_cth, &
@@ -41,7 +41,7 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
 
 ! Dimensions that are defined in other modules
   use psizes_19, only : ignd, nxloc
-  use msizes,    only : ilev, ntrac, ntraca, ntracn, ntld
+  use msizes,    only : ilev, ntrac, ntraca, ntracn
   implicit none
   !
   integer :: dsiz !<
@@ -141,10 +141,8 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
 
   real :: xaddrol  (ni,nk-1,ntrac) !<
 
-  real, pointer, dimension(:, :, :) :: isndrot_fp
-  real, pointer, dimension(:, :)    :: igdrrot_fp
-  real, pointer, dimension(:, :)    :: iseedrow_fp
-  !
+  integer :: itrac
+
   !***********************************************************************
   !
   !----------------------------------------------------------------
@@ -152,15 +150,7 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   !
   !         name       type    signification
   !       ---------  -------   -------------
-  !       envelop  : logical  : orography switch.
-  !       gspong   : logical  : mam sponge switch.
-  !       lcsw     : logical  : shortwave radiation calculation switch.
-  !       lclw     : logical  : longwave  radiation calculation switch.
-  !       lscosp   : logical  : cosp saving switch.
-  !
   !       lev      : integer  : number of levels + 1 (uses nk + 1)
-  !       nazmth   : integer  | number of azimuths for non-oro (hines)scheme.
-  !       nhar     : integer  : number of harmonics for orographic gwd.
   !       kount    : integer  : current timestep number.
 
   !       gmt      : real     : greewich time of the day (sec)
@@ -177,17 +167,15 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
 
   integer :: indx !<
 
-!  Workarounds for integer-values isndrot and igdrrot
-  nullify(isndrot_fp) ; isndrot_fp(1:ni,1:ntld,1:ignd) => f(n_isndrot:)
-  nullify(igdrrot_fp) ; igdrrot_fp(1:ni,1:ntld) => f(n_igdrrot:)
-  nullify(iseedrow_fp) ; iseedrow_fp(1:ni,1:4) => f(n_iseedrow:)
-
   ! Point the Physics arrays to the appropriate locations on the permanent bus
-  call phys_arrays_constructor(phys_arrays, f, fsiz, v, vsiz, igdrrot_fp, isndrot_fp, iseedrow_fp)
+  call phys_arrays_constructor(phys_arrays, f, fsiz, v, vsiz)
 
   if (.not. debug_mem_l) v = 0.0
 
   call phystepinit(phys_arrays, ni, nk, phys_step_kount, trnch)
+
+  ! * set itrac to one, since always running with tracers.
+  itrac = 1
 
   ! Set the minimum concentration for the non-advected tracers
   if (kount == 0) then
@@ -245,7 +233,7 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   !
   !     * setup for cosp.
   !
-  if (phys_options%use_cosp) then
+  if (phys_diag%use_cosp) then
      call allocate_cosp_acc_arrays(ni, nk - 1, nxloc,  &
                                    nceres, misr_n_cth, &
                                    a_nummodistaubins, &
@@ -358,12 +346,11 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   !     perform physics calculations.
   !
 
-  call physici(trnch, qg, tempg, xg, ug, vg, pressg, wg, qorow, xorow,        &
-               qtg, v(tphytd), xtg,  v(uphytd), v(vphytd),                    &
-               sgj, shj, sgbj, shtj, dsgj, dshj,                              &
-               radj, arearow, ilsl, jl, deglon, envelop,                      &
-               lcsw, lclw, lscosp, icsw, isbeg, israd, ismon, ishf, ivtau,    &
-               dtadv, kount, gmt, nk, 1, ni, itrac, phys_arrays)
+  call physici(trnch, qg, tempg, xg, ug, vg, pressg, wg, qorow, xorow,   &
+               qtg, v(tphytd), xtg,  v(uphytd), v(vphytd),               &
+               sgj, shj, sgbj, shtj, dsgj, dshj,                         &
+               radj, arearow, ilsl, jl, deglon,                          &
+               ivtau, dtadv, kount, gmt, nk, 1, ni, ni, itrac, phys_arrays)
   !======================================================================
 
   do k=1,nk-1
@@ -392,10 +379,15 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   end do
 
   do i=1,ni
-     d(tplus+ik(i, nk))  = f(n_strol + i -1)
-     d(huplus+ik(i, nk)) = f(n_sq3hrow + i -1)
-     d(uplus+ik(i, nk))  = f(n_surol + i -1)
-     d(vplus+ik(i, nk))  = f(n_svrol + i -1)
+     d(tplus+ik(i, nk))  = v(n_strol + i -1)
+     d(huplus+ik(i, nk)) = v(n_sq3hrow + i -1)
+     d(uplus+ik(i, nk))  = v(n_surol + i -1)
+     d(vplus+ik(i, nk))  = v(n_svrol + i -1)
+
+     f(tdiag + i - 1) = v(n_strol + i -1)
+     f(qdiag + i - 1) = v(n_sq3hrow + i -1)
+     f(udiag + i - 1) = v(n_surol + i -1)
+     f(vdiag + i - 1) = v(n_svrol + i -1)
   end do
 
   do k = 1,nk-1
@@ -427,16 +419,10 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
      end do
   end do
 
-  if (phys_options%use_cosp) then
+  if (phys_diag%use_cosp) then
      call deallocate_cosp_acc_arrays()
      call deallocate_cosp_swath_acc_arrays()
   end if
-
-! Restore integer valued phys_mpi types back to FP bus locations
-  isndrot_fp = real(phys_arrays%isndrot)
-  igdrrot_fp = real(phys_arrays%igdrrot)
-  deallocate(phys_arrays%isndrot)
-  deallocate(phys_arrays%igdrrot)
 
   return
 

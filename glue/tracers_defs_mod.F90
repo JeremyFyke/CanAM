@@ -49,6 +49,16 @@ module tracers_defs_mod
              reset_tracer_corr,     &
              reset_xsfx_corr
 
+  ! ** The following are used only in the GEM
+  !  Monotonicity option for tracers dynamical advection
+  character(len=4) :: tr_monot
+  !  Mass conservation option for tracers dynamical advection
+  character(len=4) :: tr_massc
+  !  Horizontal advection option for tracers dynamical advection
+  logical :: tr_hzd
+  !  Minimum concentration for all tracers
+  real :: tr_min
+
   save
 
   !--------------------------------------------------------------------
@@ -58,10 +68,11 @@ module tracers_defs_mod
                            itrlvs, itrlvf, itrvarc, &
                            sref, spow, moistc,      &
                            reset_tracer_at_kount, &
-                           reset_tracer_corr, &
-                           reset_xsfx_corr
+                           reset_tracer_corr, reset_xsfx_corr, &
+                           tr_monot, tr_massc, tr_hzd, tr_min
 
   contains
+
     integer function tracers_nml_input(iu, mynode, machine)
 
     implicit none
@@ -73,7 +84,6 @@ module tracers_defs_mod
     integer :: nml_read_status
     real    :: pinv
     character(len=256) :: line
-    integer, external :: nc4to8
 
     !-- User-defined list of default tracer attributes
     tracers_inp_list = ''
@@ -95,6 +105,12 @@ module tracers_defs_mod
     spow  = 1.0
     moistc = 'QHYB'
 
+    ! Default tracer dynamical advection settings in GEM
+    tr_monot = "CLIP"
+    tr_massc = "NIL "
+    tr_hzd = .true.
+    tr_min = 1.0e-30
+
     !  Read the tracer_config input namelist
     rewind(iu)
     read(iu, nml = tracer_config, iostat = nml_read_status)
@@ -114,10 +130,6 @@ module tracers_defs_mod
       tracers_nml_input = -1
       return
     end if
-
-    ! * Set itrvar and moist
-    itrvar = nc4to8(itrvarc)
-    moist  = nc4to8(moistc)
 
     ! * Set QMIN value.
     qmin = sref * (10.0**(-16.0 / real(machine)))

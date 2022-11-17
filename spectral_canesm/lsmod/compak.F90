@@ -224,60 +224,94 @@ module compak
 #  include "array_operations.inc"
 #  include "phys_arrays.inc"
 
-    real :: dlatpak  (ip0j) ! latitude in degrees
-    real :: dlonpak(ip0j)
-    real :: eco2pak(ip0j)
-    real :: eco2pal(ip0j)
-    real :: fcoopak(ip0j)
-    real :: ilslpak(ip0j)
-    real :: jlpak  (ip0j)
-    real :: latupak  (ip0j)
-    real :: latdpak  (ip0j)
-    real :: lonupak  (ip0j)
-    real :: londpak  (ip0j)
-    real :: randompak(ip0j)
-    real :: rflndpak(ip0j)
-    real*8 :: radjpak(ip0j)
-    real*8 :: wjpak  (ip0j)
+    real,   allocatable, dimension(:) :: dlatpak   ! latitude in degrees
+    real,   allocatable, dimension(:) :: dlonpak
+    real,   allocatable, dimension(:) :: eco2pak
+    real,   allocatable, dimension(:) :: eco2pal
+    real,   allocatable, dimension(:) :: fcoopak
+    real,   allocatable, dimension(:) :: ilslpak
+    real,   allocatable, dimension(:) :: jlpak
+    real,   allocatable, dimension(:) :: latupak
+    real,   allocatable, dimension(:) :: latdpak
+    real,   allocatable, dimension(:) :: lonupak
+    real,   allocatable, dimension(:) :: londpak
+    real,   allocatable, dimension(:) :: randompak
+    real,   allocatable, dimension(:) :: rflndpak
+    real*8, allocatable, dimension(:) :: radjpak
+    real*8, allocatable, dimension(:) :: wjpak
 !
 !     * river routing fields passed through restart.
 !     * note !! ! THESE MAY ULTIMATELY CONVERTED TO "PAK" FIELDS
 !     *         at some point.
 !
-    real :: ygwogrd(lonsl + 1,nlat)
-    real :: ygwsgrd(lonsl + 1,nlat)
-    real :: yswigrd(lonsl + 1,nlat)
-    real :: yswogrd(lonsl + 1,nlat)
-    real :: yswsgrd(lonsl + 1,nlat)
-    real :: ydepgrd(lonsl + 1,nlat)
-!
+    real,   allocatable, dimension(:,:) :: ygwogrd
+    real,   allocatable, dimension(:,:) :: ygwsgrd
+    real,   allocatable, dimension(:,:) :: yswigrd
+    real,   allocatable, dimension(:,:) :: yswogrd
+    real,   allocatable, dimension(:,:) :: yswsgrd
+    real,   allocatable, dimension(:,:) :: ydepgrd
+!                      , dimension
 !     * river routing fields saved to history file.
 !     * note !! ! THESE MAY ULTIMATELY CONVERTED TO "PAK" FIELDS
 !     *         at some point.
 !
-    real :: rvelgrd(lonsl + 1,nlat)
-    real :: foulgrd(lonsl + 1,nlat)
+    real,   allocatable, dimension(:,:) :: rvelgrd
+    real,   allocatable, dimension(:,:) :: foulgrd
 !
 !     * river routing fields saved to history file **and**
 !     * written to coupler.
 !     * note !! ! THESE MAY ULTIMATELY CONVERTED TO "PAK" FIELDS
 !     *         at some point.
 !
-    real :: rivogrd(lonsl + 1,nlat)
+    real,   allocatable, dimension(:,:) :: rivogrd
 save
 
  contains
 
   subroutine allocate_pak_arrays()
     use agcm_types_mod, only : options => phys_options
-    use phys_parm_defs, only : switch_gas_chem
+    use agcm_types_mod,  only : diag_options => phys_diag
+    
     implicit none
 
-#  undef PAKARRDCL
-#  define PAKALLOC_
+#undef PHYARRDCL
+#undef PAKARRDCL
+#undef PHYBUSINDDCL
+#undef ALLOC_
+#undef ASSIGN_
+#undef DEALLOC_
+#undef PACK_
+#undef POINT_
+#define PAKALLOC_
 
 #  include "array_operations.inc"
 #  include "phys_arrays.inc"
+
+    allocate(dlatpak  (ip0j))
+    allocate(dlonpak  (ip0j))
+    allocate(eco2pak  (ip0j))
+    allocate(eco2pal  (ip0j))
+    allocate(fcoopak  (ip0j))
+    allocate(ilslpak  (ip0j))
+    allocate(jlpak    (ip0j))
+    allocate(latupak  (ip0j))
+    allocate(latdpak  (ip0j))
+    allocate(lonupak  (ip0j))
+    allocate(londpak  (ip0j))
+    allocate(randompak(ip0j))
+    allocate(rflndpak (ip0j))
+    allocate(radjpak  (ip0j))
+    allocate(wjpak    (ip0j))
+
+    allocate(ygwogrd(lonsl + 1,nlat))
+    allocate(ygwsgrd(lonsl + 1,nlat))
+    allocate(yswigrd(lonsl + 1,nlat))
+    allocate(yswogrd(lonsl + 1,nlat))
+    allocate(yswsgrd(lonsl + 1,nlat))
+    allocate(ydepgrd(lonsl + 1,nlat))
+    allocate(rvelgrd(lonsl + 1,nlat))
+    allocate(foulgrd(lonsl + 1,nlat))
+    allocate(rivogrd(lonsl + 1,nlat))
 
     return
   end subroutine

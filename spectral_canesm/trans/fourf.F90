@@ -4,8 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine fourf(pressf,four1j,nlev, &
-                       ilh,lon,lm,ifax,trigs,nlat,ilat,joff, &
-                       four1,wrks)
+                 ilh,lon,lm,ifax,trigs,nlat,ilat,joff)
   !
   !     * nov 16/03 - m. lazare.   revised to support revised swapf1x.
   !     * oct 29/03 - m. lazare.   new routine based on mhexp_.
@@ -65,15 +64,12 @@ subroutine fourf(pressf,four1j,nlev, &
   !
   implicit none
   integer, intent(in) :: ilat
-  integer :: ilg
   integer, intent(in) :: ilh
-  integer :: ir
   integer, intent(in) :: joff
   integer, intent(in) :: lm
   integer, intent(in) :: lon
   integer, intent(in) :: nlat
   integer, intent(in) :: nlev
-  integer :: nlevn
   !
   !     * output array (contiguous at this starting address).
   !
@@ -82,11 +78,6 @@ subroutine fourf(pressf,four1j,nlev, &
   !     * input array.
   !
   real, intent(in), dimension(2, nlev, ilat, ilh) :: four1j !< Variable description\f$[units]\f$
-  !
-  !     * work arrays.
-  !
-  real, intent(in), dimension(2,  ilh, nlat, nlev) :: four1 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(2,  ilh, nlat, nlev) :: wrks !< Variable description\f$[units]\f$
   !
   !     * other arrays.
   !
@@ -105,6 +96,14 @@ subroutine fourf(pressf,four1j,nlev, &
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
+  integer :: ilg
+  integer :: ir
+  integer :: nlevn
+  !
+  !     * work arrays.
+  !
+  real, dimension(2,  ilh, nlat, nlev) :: four1 !< Variable description\f$[units]\f$
+  real, dimension(2,  ilh, nlat, nlev) :: wrks !< Variable description\f$[units]\f$
   !--------------------------------------------------------------------
   ir       = lm - 1
   ilg      = 2*ilh
@@ -117,7 +116,7 @@ subroutine fourf(pressf,four1j,nlev, &
   !     * now call the fft.
   !
   nlevn=nlev*nlat
-  call ffgfw4(four1,ilg,four1,ilh,ir,lon,wrks,nlevn,ifax,trigs)
+  call ffgfw4(ilg,four1,ilh,ir,lon,wrks,nlevn,ifax,trigs)
 
   !     * finally, store the data into the format used by the physics routines.
   !     * four1(2*ilh,nlat,nlev) --> g(2*ilh*nlat+1,nlev)
@@ -126,7 +125,7 @@ subroutine fourf(pressf,four1j,nlev, &
   !
   call swapf2x(four1,nlev,nlat,ilh,lon,pressf)
   return
-end
+end subroutine fourf
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

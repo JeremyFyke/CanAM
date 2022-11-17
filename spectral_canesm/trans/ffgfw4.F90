@@ -3,7 +3,7 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine ffgfw4 (gd, ilg,fc,ilh,ir,lon,wrk,ilev,ifax,trigs)
+subroutine ffgfw4 (ilg,fc,ilh,ir,lon,wrk,ilev,ifax,trigs)
   !
   !     * aug 01/03 - m.lazare. - generalized using "MAXLOT" passed in
   !     *                         common block, instead of hard-coded
@@ -17,7 +17,6 @@ subroutine ffgfw4 (gd, ilg,fc,ilh,ir,lon,wrk,ilev,ifax,trigs)
   !     * ====================
   !     * fc    = fourier coefficients,
   !     * ilh   = first dimension of complex :: fc,
-  !     * gd    = grid data,
   !     * ilg   = first dimension of real :: gd, note that it is
   !     *         assumed that gd and fc are equivalenced in main,
   !     *         so obviously ilg must equal 2*ilh,
@@ -32,21 +31,10 @@ subroutine ffgfw4 (gd, ilg,fc,ilh,ir,lon,wrk,ilev,ifax,trigs)
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: ilh
-  integer :: inc
   integer, intent(in) :: ir
-  integer :: ir121
-  integer :: isign
-  integer :: l
-  integer :: length
   integer, intent(in) :: lon
-  integer :: maxlot
-  integer :: n
-  integer :: nrest
-  integer :: nstart
-  integer :: ntimes
 
   real, intent(inout), dimension(ilg,ilev) :: fc !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: gd !< Variable description\f$[units]\f$
   real, intent(in) :: wrk(ilg*maxlot) !< Variable description\f$[units]\f$
   real, intent(in), dimension(lon) :: trigs !< Variable description\f$[units]\f$
   integer, intent(in) :: ifax(*) !< Variable description\f$[units]\f$
@@ -63,6 +51,16 @@ subroutine ffgfw4 (gd, ilg,fc,ilh,ir,lon,wrk,ilev,ifax,trigs)
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
+  integer :: inc
+  integer :: ir121
+  integer :: isign
+  integer :: l
+  integer :: length
+  integer :: maxlot
+  integer :: n
+  integer :: nrest
+  integer :: nstart
+  integer :: ntimes
 
   common /itrans/ maxlot
   !-----------------------------------------------------------------
@@ -106,7 +104,7 @@ subroutine ffgfw4 (gd, ilg,fc,ilh,ir,lon,wrk,ilev,ifax,trigs)
   !
   return
   !--------------------------------------------------------------------
-end
+end subroutine ffgfw4
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

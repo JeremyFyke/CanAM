@@ -8,7 +8,6 @@
    ! Called from trinfo.F90
 
    use tracers_info_mod
-   use phys_parm_defs,  only: switch_gas_chem
    use agcm_types_mod,  only: phys_options
    implicit none
 
@@ -55,7 +54,7 @@
    call tracer_add(idx, ih2o, ' H2O', 'Water Vapour              ', 0, -1,  0,  0,  0,  0, 0 , 18.015, 0.0     , 1.0)
    call tracer_add(idx, ico2, ' CO2', 'Carbon Dioxide            ', 1,  1,  2,  0,  0,  0, 0 , 44.011, 0.0     , 1.0)
 
-   if (switch_gas_chem) then
+   if (phys_options%gas_chem) then
    ! Similar to the pam_tracers_init function above, call gaschem_tracers_init
    ! function to set up the indices of the gas-phase chemistry tracers and set
    ! their Physics and dynamics attributes.

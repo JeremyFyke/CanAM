@@ -8,32 +8,26 @@
 
 !     define some variable types for mpi communication
 
-integer*4 :: me !<
-integer*4 :: mpiproc !<
-integer*4 :: proc !<
-integer*4 :: coupler !<
-integer*4 :: atmos !<
-integer*4 :: ocean !<
-character*8 :: member(0:1000) !<
+  integer*4 :: coupler !<
+  integer*4 :: atmos !<
+  integer*4 :: ocean !<
+  character*8 :: member(0:1000) !<
 
-common /mpimodules/ coupler, atmos, ocean, member
+  common /mpimodules/ coupler, atmos, ocean, member
 
-integer*4 :: status(mpi_status_size) !<
-integer*4 :: ierr !<
+  integer*4 :: status(mpi_status_size) !<
+  integer*4 :: ierr !<
+  !
+  !     * common block to hold the number of nodes and communicator.
+  !
+  integer*4 :: nnode !<
+  integer*4 :: agcm_commwrld !<
+  integer*4 :: my_cmplx_type !<
+  integer*4 :: my_real_type !<
+  integer*4 :: my_int_type !<
+  common /mpicomm/ nnode, agcm_commwrld, my_cmplx_type,my_real_type, &
+                  my_int_type
 
-integer*4 :: ibuflen !<
-parameter (ibuflen=8)
-
-
-character*3 :: cmodel !<
-integer*4 :: cpl_rank_min !<
-integer*4 :: cpl_rank_max !<
-integer*4 :: ocn_rank_min !<
-integer*4 :: ocn_rank_max !<
-integer*4 :: atm_rank_min !<
-integer*4 :: atm_rank_max !<
-integer*4 :: icolor !<
-integer*4 :: ikey !<
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

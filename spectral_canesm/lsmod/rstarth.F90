@@ -4,18 +4,14 @@
 !! @author Routine author name(s)
 !
 
-subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
-                    lsw, llw, lct, lgt, lswt, llwt, ltket, lsa, &
-                    lev, ibuf, idat, ijpak, kount, lrlmt, khem, sg, sh, &
-                    delt,iday, lday, mday,  mdayt, ndays,  nsecs,  avgps, &
-                    lay, icoord,  ptoit,  moist, itrvar, indxa, &
-                    indxna,   tnap,   tnam, ivtau, with_agcm_river_routing, &
-                    p, c, t, es, pm, cm, tm, esm, &
-                    ps, psm, phis, trac, tracm, gll, lsrtotal, &
-                    xsrcrat, xsrcrm1, xpp, xp0, xpm, tficxm, &
-                    xsrc0,  xsrcm, xscl0, xsclm, tmin, xref, xpow, xmin, &
-  ! Required for gas-phase chemistry but optional, ie can be undefined
-                    lsad, lace )
+subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
+                   lrlmt, khem, sg, sh, gll, &
+                   delt,iday, lday, mday,  mdayt, ndays,  nsecs,  avgps, &
+                   imdh, iyear, &
+                   lay, icoord,  ptoit,  moist, itrvar, ivtau, tnap, tnam, &
+                   xsfxt, xsfxtc, xtvit0, xtvit, xsfxcorr, &
+                   p, c, t, es, pm, cm, tm, esm, &
+                   ps, psm, phis, trac, tracm)
   !
   !     * Mar 05/2021 - B.Winter     Add support for chemistry tracers.
   !     * feb 04/2019 - s.kharin.    - use xc* records only in free-co2 runs.
@@ -218,18 +214,25 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
   !     * in = +1, read-in
   !     * in = -1, write-out
   !
-  use psizes_19
+  use agcm_config_mod,  only: agcm_options
   use agcm_types_mod,   only: phys_options
-  use tracers_info_mod, only: ico2, offset_co2_mmr_lowlev, offset_co2_mmr_lowlevp
+  use agcm_types_mod,  only : phys_diag  
+  use tracers_info_mod, only: spc_tracers, modl_tracers, ico2, indxa, indxna, &
+                              offset_co2_mmr_lowlev, offset_co2_mmr_lowlevp,  &
+                              xsrcrat, xsrcrm1, xpp, xp0, xpm, tficxm,        &
+                              xsrc0,  xsrcm, xscl0, xsclm, wp0, wpm, wpp,     &
+                              qscl0, qsclm, qsrc0, qsrcm, qsrcrat, qsrcrm1, tficqm
+
   use tracers_defs_mod, only: itrlvf, itrlvs
-  use phys_parm_defs, only: switch_gas_chem
 
   use compar
   use sdparm
 
-  use phys_parm_defs, only : switch_use_tke
   use compak
   use radcons_mod, only : co2_ppm, rmco2
+  use io_labels,   only : lc,  lg, lo, lf, lair, ls, lh, lx, lsw, llw, &
+                          lct, lgt, lswt, llwt, lsa, lace, lsad, lsrtotal
+
   !
   implicit none
 
@@ -242,6 +245,8 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
   integer, intent(in) :: in
   integer, intent(in) :: itrvar
   integer, intent(in) :: ivtau  !< Switch for type of stratospheric aerosol \f$[unitless]\f$
+  integer, intent(in) :: imdh
+  integer, intent(in) :: iyear
   integer, intent(in) :: khem
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
@@ -255,9 +260,6 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
   integer, intent(in) :: ndays
   integer, intent(in) :: nsecs
   real, intent(in) :: ptoit
-  logical, intent(in) :: with_agcm_river_routing
-  integer, dimension(levssad), intent(in), optional :: lsad !< When using gas-phase chemistry, level information for stratospheric aerosol surface area
-  integer, dimension(nlvarc), intent(in), optional  :: lace !< When using gas-phase chemistry, level information for aircraft emissions
   !
   ! * Arrays in common with gcm program (see ensuing comments for array sizes)
   !
@@ -272,21 +274,6 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
   complex, intent(inout), dimension(la,ilev,ntraca) :: trac !< Variable description\f$[units]\f$
   complex, intent(inout), dimension(la,ilev,ntraca) :: tracm !< Variable description\f$[units]\f$
 
-  real, intent(inout), dimension(ntrac) :: xsrcrat !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ntrac) :: xsrcrm1 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ntrac) :: xpp !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ntrac) :: xp0 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ntrac) :: xpm !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ntrac) :: tficxm !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ntrac) :: xsrc0 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ntrac) :: xsrcm !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ntrac) :: xscl0 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ntrac) :: xsclm !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ntrac) :: tmin   !< Lower bounds for each tracer in atmospheric model \f$[Kg/Kg]\f$
-  real, intent(in), dimension(ntrac) :: xref !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ntrac) :: xpow !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ntrac) :: xmin !< Variable description\f$[units]\f$
-
   complex, intent(in), dimension(la) :: ps !< Variable description\f$[units]\f$
   complex, intent(in), dimension(la) :: psm !< Variable description\f$[units]\f$
   complex, intent(in), dimension(la) :: phis !< Variable description\f$[units]\f$
@@ -296,47 +283,29 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
   !
   !     * work field for spectral i/o.
   !
-  real, intent(in) :: gll(*) !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ngll) :: gll !< Variable description\f$[units]\f$
 
-  integer, intent(in), dimension(ntraca) :: indxa !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ip0j,ilev,ntracn) :: tnap !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ip0j,ilev,ntracn) :: tnam !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ntracn) :: indxna !< Variable description\f$[units]\f$
-
-  integer, intent(in), dimension(ilev) :: ls !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ilev) :: lh !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(icanp1) :: lc !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ignd) :: lg !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(levoz) :: lo !< Variable description\f$[units]\f$
-  integer, intent(inout), dimension(levox) :: lx !<Variable description\f$[units]\f$
-  integer, intent(in), dimension(levwf) :: lf !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(levair) :: lair !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(nbs) :: lsw !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(nbl) :: llw !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(levsa) :: lsa !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ntld*icanp1) :: lct !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ntld*ignd) :: lgt !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(im*nbs) :: lswt !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(im*nbl) :: llwt !< Variable description\f$[units]\f$
-  integer, intent(inout), dimension(im*ilev) :: ltket !<Variable description\f$[units]\f$
+  !
+  !     * tracer correction computed as difference between tracer burdens
+  !     * and cumulative surface flux.
+  !
+  real*8, intent(inout), dimension(ntrac) :: xsfxt !<
+  real*8, intent(inout), dimension(ntrac) :: xsfxtc !<
+  real*8, intent(inout), dimension(ntrac) :: xtvit !<
+  real*8, intent(inout), dimension(ntrac) :: xtvit0 !<
+  real*8, intent(inout), dimension(ntrac) :: xsfxcorr !<
   !
   !     * input/output work arrays (must be contiguous).
   !
   integer, intent(inout), dimension(8) :: ibuf !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(1) :: idat !< Variable description\f$[units]\f$
-  !
-  !     * spectral triangle information.
-  !
-  integer, intent(in) :: lsrtotal(2,lmtotal+1) !< Variable description\f$[units]\f$
 
   integer :: i
   integer :: ib
   integer :: ibufbad
-  integer :: imdh
   integer :: intsize
   integer :: ipios
-  integer :: isavdts
-  integer :: iyear
   integer :: kk
   integer :: klen
   integer :: l
@@ -344,7 +313,6 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
   integer :: machine
   integer :: msg
   integer :: mx
-  integer :: myrssti
   integer :: n
   integer :: na
   integer :: nalev
@@ -358,18 +326,8 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
   integer :: ntlg
   integer :: nwds
   real :: pinv
-  real :: qscl0
-  real :: qsclm
-  real :: qsrc0
-  real :: qsrcm
-  real :: qsrcrat
-  real :: qsrcrm1
   real :: real_rest
   real :: real_zero
-  real :: tficqm
-  real :: wp0
-  real :: wpm
-  real :: wpp
   real :: xppcon
   real :: xxref
   real :: ygswgrd
@@ -419,19 +377,7 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
   !
   logical :: ok !<
 
-  !     * common block for moisture conservation (shared with
-  !     * gcm,physic,ingcm and enersv).
   !
-  common /consq/ qsrcrat,qsrcrm1,wpp,wp0,wpm,tficqm,qsrc0,qsrcm, &
-                qscl0,qsclm
-
-  !     * common block for keeping track of "REAL" time, to be used
-  !     * in amip-like runs.
-
-  common /keeptim/ iyear,imdh,myrssti,isavdts
-  !
-  integer :: ntket
-
   data mx/imx/
   !
   !     * machine constants for packing routines.
@@ -443,15 +389,6 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
   !
   common /machtyp/ machine,intsize
   !
-  !     * tracer correction computed as difference between tracer burdens
-  !     * and cumulative surface flux.
-  !
-  real*8 :: xsfxt(ntrac) !<
-  real*8 :: xsfxtc(ntrac) !<
-  real*8 :: xtvit(ntrac) !<
-  real*8 :: xtvit0(ntrac) !<
-  real*8 :: xsfxcorr(ntrac) !<
-  common /xsfxcorr/ xsfxt,xsfxtc,xtvit0,xtvit,xsfxcorr
   real*8 , dimension(5) :: xsfxw8 !<
   real, dimension(10) :: xsfxw !<
   equivalence (xsfxw8,xsfxw)
@@ -541,7 +478,7 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
     !         * to zero. this will permit the use of a restart file from
     !         * a simulation with bulk aerosols.
     !
-       if (ntraca>0) then
+       if (ntraca > 0) then
           do na=1,ntraca
              n=indxa(na)
              call name2(nam,'X0',n)
@@ -551,13 +488,13 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
                go to 500
              end if
              backspace (lu)
-             if (lwrk(3)/=nam) then
+             if (lwrk(3) /= nam) then
                write(6,*) 'RSTARTEH: X0',n,' not in restart file.'
                write(6,*) 'Setting all tracers to zero.'
                do nax=1,ntraca
                  nx=indxa(nax)
-                 trac(:,:,nax)=tmin(nx)
-                 tracm(:,:,nax)=tmin(nx)
+                 trac(:,:,nax) = modl_tracers(nx)%tmin
+                 tracm(:,:,nax) = modl_tracers(nx)%tmin
                end do
                tnap(:,:,:)=0.
                tnam(:,:,:)=0.
@@ -584,7 +521,7 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
           end do ! loop 83
        end if
 
-       if (ntracn>0) then
+       if (ntracn > 0) then
           call setlab(ibuf,nc4to8("GRID"),kount,-1,-1,lonsl+1,nlat,0,0)
 !
           do nn=1,ntracn
@@ -662,7 +599,7 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
             call rpkphs4(lu,tnam(1,itrlvs,nn),nalev, &
                     ibuf,lonsl,nlat,ilat,nalev+1, &
                     lh(itrlvs),gll,ok)
-            if (.not.ok) then
+            if (.not. ok) then
               ibufbad=ibuf(3)
               go to 500
             end if
@@ -992,7 +929,7 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
       go to 500
     end if
 
-    if(switch_use_tke) then
+    if(phys_options%use_tke) then
         ibuf(3) = nc4to8("TKEM")
         call rpkphs4(lu,tkempak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
         if (.not.ok )  then
@@ -1014,13 +951,15 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
           go to 500
         endif
 
-        ntket=im*ilev
-        ibuf(3) = nc4to8("XLMT")
-        call rpkphs4(lu, xlmpat,ntket,ibuf,lonsl,nlat,ilat,lev,ltket,gll,ok)
-        if (.not.ok )  then
-          ibufbad=ibuf(3)
-          go to 500
-        endif
+        do n=1,im
+          call name2(nam,'XLM',n)
+          ibuf(3) = nam
+          call rpkphs4(lu, xlmpat(1,1,n),ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll,ok)
+          if (.not. ok )  then
+            ibufbad=ibuf(3)
+            go to 500
+          end if
+        end do
     endif
 
     ibuf(3) = nc4to8("FLND")
@@ -1830,7 +1769,7 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
        end if
     end if
 !
-    if (phys_options%pla .and. phys_options%pfrc) then
+    if (phys_options%pla .and. phys_diag%pfrc) then
        call fbuffin (-lu,lwrk,-8,kk,klen)
        if (kk>=0) then
          ibufbad=lwrk(3)
@@ -2167,7 +2106,7 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
     end if
 ! end conditional on PLA and PFRC Physics options
 !
-    if (switch_gas_chem) then
+    if (phys_options%gas_chem) then
     ! Read gas-phase tracers
 
       do n=1,nsfcem
@@ -2325,7 +2264,7 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
           go to 500
         endif
       enddo
-    endif     ! end conditional on switch_gas_chem
+    endif     ! end conditional on phys_options%gas_chem
     !
     ibuf(3) = nc4to8("  SD")
     call rpkphs4(lu, envpak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
@@ -3713,7 +3652,7 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
            privpak=yna
            rimbpak=0.
            ricbpak=0.
-           if (phys_options%radforce) then
+           if (phys_diag%radforce) then
              sulipak=0.
              rsuipak=0.
              vsuipak=0.
@@ -4111,7 +4050,7 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
            go to 500
          end if
        end do
-       if (phys_options%radforce) then
+       if (phys_diag%radforce) then
           ibuf(3) = nc4to8("SULI")
           call rpkphs4(lu,sulipak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
           if (.not.ok) then
@@ -4221,7 +4160,7 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
 701     continue
     end if
 
-    if (with_agcm_river_routing) then
+    if (agcm_options%agcm_river_routing) then
 
        call getfld2(lu,ygwogrd,nc4to8("GRID"),kount,nc4to8("YGWO"), &
                1,ibuf,ngll,ok)
@@ -4279,15 +4218,15 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
 
        do na=1,ntraca
           n=indxa(na)
-          if (n==ico2) then
+          if (n == ico2) then
              xpp(n)     = xppcon
              xp0(n)     = xppcon
              xpm(n)     = xppcon
              xsrcrat(n) = 1.
              xsrcrm1(n) = 1.
              if (itrvar==nc4to8("   Q") .or. &
-            (itrvar==nc4to8("QHYB") .and. xref(n)==0.) ) then
-                if (mynode==0) then
+                 (itrvar == nc4to8("QHYB") .and. spc_tracers(n)%xref == 0.)) then
+                if (mynode == 0) then
                   real_zero = sqrt(2.) * rmco2
                   real_rest = 0.
                 else
@@ -4295,14 +4234,15 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
                   real_rest = 0.
                 end if
              else
-                pinv  = 1./xpow(n)
-                xxref = xref(n)/((1.+xpow(n)*log(xref(n)/rmco2))**pinv)
+                pinv  = 1. / spc_tracers(n)%xpow
+                xxref = spc_tracers(n)%xref / &
+                        ((1. + spc_tracers(n)%xpow * log(spc_tracers(n)%xref/rmco2))**pinv)
                 if (mynode==0) then
                   real_zero = sqrt(2.) * xxref
-                  real_rest = xmin(n)
+                  real_rest = spc_tracers(n)%xmin
                 else
-                  real_zero = xmin(n)
-                  real_rest = xmin(n)
+                  real_zero = spc_tracers(n)%xmin
+                  real_rest = spc_tracers(n)%xmin
                 end if
              end if
 !
@@ -4320,16 +4260,16 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
        end do
     end if
     !
-    if (mynode==0) then
+    if (mynode == 0) then
       !         *************************************************************
       !         * write-out constants (read by ingcm_) **********************
       !         *************************************************************
 
-      if (2*ilev+6>mx) then
+      if (2*ilev+6 > mx) then
         print *,'RSTARTH-ILEV,MX,NTRAC=',ilev,mx,ntrac
         call               xit('RSTARTH',-61)
       end if
-      if (10*ntrac+22>mx) then
+      if (10*ntrac+22 > mx) then
         print *,'RSTARTH-NTRAC,MX=',ntrac,mx
         call              xit('RSTARTH',-62)
       end if
@@ -4723,7 +4663,7 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
     ntl4=ntld*4
     ibuf(3) = nc4to8("TSFS")
     call wpkphs4(lu,tsfspat,ntl4,ibuf,lonsl,nlat,ilat,ilev, lev,lct)
-    if(switch_use_tke) then
+    if(phys_options%use_tke) then
         ibuf(3) = nc4to8("TKEM")
         call wpkphs4(lu,tkempak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
@@ -4733,9 +4673,11 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
         ibuf(3) = nc4to8("SVAR")
         call wpkphs4(lu,svarpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
-        ntket=im*ilev
-        ibuf(3) = nc4to8("XLMT")
-        call wpkphs4(lu, xlmpat,ntket,ibuf,lonsl,nlat,ilat,ilev,lev,ltket)
+        do n=1,im
+          call name2(nam, 'XLM',n)
+          ibuf(3) = nam
+          call wpkphs4(lu, xlmpat(1,1,n),ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
+        end do
     endif
 
     ibuf(3) = nc4to8("FLND")
@@ -5081,7 +5023,7 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
        end if
     end if
 
-    if (phys_options%pla .and. phys_options%pfrc) then
+    if (phys_options%pla .and. phys_diag%pfrc) then
        ibuf(3) = nc4to8("BCDK")
        call wpkphs4(lu,bcdpfpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
@@ -5203,7 +5145,7 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
        call wpkphs4(lu,bcicfpal,ilev,ibuf,lonsl,nlat,ilat,ilev,lev, lh)
     end if
     !
-    if (switch_gas_chem) then
+    if (phys_options%gas_chem) then
       do n=1,nsfcem
         call name2(nam,'SE',n)
         ibuf(3) = nam
@@ -5283,7 +5225,7 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
         ibuf(3) = nam
         call wpkphs4 (lu,chlspak, 1,ibuf,lonsl,nlat,ilat, ilev,lev,lh)
       enddo
-    endif   ! end conditional on switch_gas_chem
+    endif   ! end conditional on phys_options%gas_chem
     !
     ibuf(3) = nc4to8("  SD")
     call wpkphs4(lu, envpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
@@ -6023,7 +5965,7 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
          call wpkphs4(lu,ricbpak(1,1,ind),ilev,ibuf,lonsl,nlat,ilat, &
                                                    ilev,lev,lh)
        end do
-       if (phys_options%radforce) then
+       if (phys_diag%radforce) then
           ibuf(3) = nc4to8("SULI")
           call wpkphs4(lu,sulipak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
@@ -6071,7 +6013,7 @@ subroutine rstarth( in,  lu, lc,  lg, lo, lf, lair, ls, lh, lx, &
        end if
     end if
 
-    if (with_agcm_river_routing) then
+    if (agcm_options%agcm_river_routing) then
     !
        if (mynode==0) then
           call setlab(ibuf,nc4to8("GRID"),kount,-1,1,lonsl+1,nlat,10,0)

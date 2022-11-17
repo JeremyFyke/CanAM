@@ -22,12 +22,12 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
                              savebeg, saverad, save3hr,                       &
                              asvdrot, asidrot,                                &
                              pregat)                                          ! Used in lakes/oceans components ...
-                             !vddprow, vdsfrow)                               ! For gas-phase chemistry, not supported yet.
+                             !vddprox, vdsfrox, switch_gas_chem)              ! For gas-phase chemistry, not supported yet.
 
   !****************************************************************************
   ! Interface to call CLASSIC:
   !   Canadian Land Surface Scheme Including Biogeochemical Cycles
-  ! by setting and/or mapping CLASSIC variables to CanAM equivalents.
+  !   by setting and/or mapping CLASSIC variables to CanAM equivalents.
   !****************************************************************************
   !
   ! FLAG: gas-phase chemistry routine (vdep2) NOT called/supported yet ...
@@ -35,7 +35,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
   use agcm_types_mod,  only: phys_arrays_type
 
   use psizes_19
-  use phys_parm_defs,  only : ap_drngat !, switch_gas_chem
+  use phys_parm_defs,  only : ap_drngat
   use phys_consts,     only : pi
   use hydcon,          only : rhow, rhoice, clhmlt
   !use chem_params_mod, only : nvdep
@@ -43,7 +43,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
 
   use mainCore,           only : main_core_driver
   use classicParams,      only : rsmn, qa50, vpda, vpdb, psga, psgb
-  use ctemStateVars,      only : vrot, vgat, tracer, c_switch, initRowVarsBioGeoChem
+  use ctemStateVars,      only : vrot, vgat, tracer, c_switch, ctem_tile, initRowVarsBioGeoChem
   use classStateVars,     only : class_gat, class_rot, initRowVarsPhysics
   use classGatherScatter, only : classGatherPrep
   use generalUtils,       only : findDaylength
@@ -481,7 +481,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
   vrot%gavgscms = pa%chumrot                        !< real, dimension(:,:) : 
   vrot%stmhrlos = pa%stemhrot                       !< real, dimension(:,:,:) : 
  
-  ! FLAG: Are these required? They do not appear to be either read in or saved?
   vrot%rmatc    = pa%rmatcrot                       !< real, dimension(:,:,:,:) : 
   vrot%rmatctem = pa%rtctmrot                       !< real, dimension(:,:,:,:) : 
  
@@ -514,7 +513,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
  
   ! New input variables for CLASSIC.
 
-  class_rot%maxAnnualActLyrROT = pa%maxAnnualActLyrrot !< real, dimension(:,:) : Active layer depth maximum over the e-folding period specified by parameter eftime (m). 
+  class_rot%maxAnnualActLyrROT = pa%maxAnnActLyrrot !< real, dimension(:,:) : Active layer depth maximum over the e-folding period specified by parameter eftime (m). 
   vrot%anndefct          = pa%anndefctrot           !< real, dimension(:,:) : 
   vrot%annpcp            = pa%annpcprot             !< real, dimension(:,:) : 
   vrot%aridity           = pa%aridityrot            !< real, dimension(:,:) : 
@@ -534,10 +533,10 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
   vrot%stemmass_s        = pa%stemmass_srot         !< real, dimension(:,:,:) :
   vrot%defctmon          = pa%defctmonrot           !< real, dimension(:,:) : 
   vrot%dmoss             = pa%dmossrot              !< real, dimension(:,:) : 
-  vrot%dry_season_length = pa%dry_season_lengthrot  !< real, dimension(:,:) : 
+  vrot%dry_season_length = pa%dryseason_lenrot      !< real, dimension(:,:) : 
   vrot%gdd5              = pa%gdd5rot               !< real, dimension(:,:) : 
-  vrot%colddays_harvest  = pa%colddays_harvestrot   !< integer, dimension(:,:) :
-  vrot%colddays_leaffall = pa%colddays_leaffallrot  !< integer, dimension(:,:) :
+  vrot%colddays_harvest  = pa%colddays_harvrot      !< integer, dimension(:,:) :
+  vrot%colddays_leaffall = pa%colddays_lfalrot      !< integer, dimension(:,:) :
   vrot%flhrloss_ns       = pa%flhrloss_nsrot        !< real, dimension(:,:,:) :
   vrot%flhrloss_s        = pa%flhrloss_srot         !< real, dimension(:,:,:) :
   vrot%lygleafmasmax     = pa%lygleafmasmaxrot      !< real, dimension(:,:,:) :
@@ -559,14 +558,65 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
   vrot%tcoldm            = pa%tcoldmrot             !< real, dimension(:,:) : 
   vrot%twarmm            = pa%twarmmrot             !< real, dimension(:,:) : 
 
-  tracer%BLeafMassrot    = pa%tracerBLeafMassrot    !< real, dimension(:,:,:) :   Tracer mass in the brown leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$
-  tracer%GLeafMassrot    = pa%tracerGLeafMassrot    !< real, dimension(:,:,:) :   Tracer mass in the green leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$
-  tracer%LitrMassrot     = pa%tracerLitrMassrot     !< real, dimension(:,:,:,:) : Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$
-  tracer%MossLitrMassrot = pa%tracerMossLitrMassrot !< real, dimension(:,:) :     Tracer mass in moss litter, \f$kg C/m^2\f$
-  tracer%MossCMassrot    = pa%tracerMossCMassrot    !< real, dimension(:,:) :     Tracer mass in moss biomass, \f$kg C/m^2\f$
-  tracer%RootMassrot     = pa%tracerRootMassrot     !< real, dimension(:,:,:) :   Tracer mass in the roots for each of the CTEM pfts, \f$kg c/m^2\f$
-  tracer%SoilCMassrot    = pa%tracerSoilCMassrot    !< real, dimension(:,:,:,:) : Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$
-  tracer%StemMassrot     = pa%tracerStemMassrot     !< real, dimension(:,:,:) :   Tracer mass in the stem for each of the CTEM pfts, \f$kg c/m^2\f$
+  tracer%BLeafMassrot    = pa%tracBLeafMassrot      !< real, dimension(:,:,:) :   Tracer mass in the brown leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$
+  tracer%GLeafMassrot    = pa%tracGLeafMassrot      !< real, dimension(:,:,:) :   Tracer mass in the green leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$
+  tracer%LitrMassrot     = pa%tracLitrMassrot       !< real, dimension(:,:,:,:) : Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$
+  tracer%MossLitrMassrot = pa%tracMosLtrMasrot      !< real, dimension(:,:) :     Tracer mass in moss litter, \f$kg C/m^2\f$
+  tracer%MossCMassrot    = pa%tracMossCMassrot      !< real, dimension(:,:) :     Tracer mass in moss biomass, \f$kg C/m^2\f$
+  tracer%RootMassrot     = pa%tracRootMassrot       !< real, dimension(:,:,:) :   Tracer mass in the roots for each of the CTEM pfts, \f$kg c/m^2\f$
+  tracer%SoilCMassrot    = pa%tracSoilCMassrot      !< real, dimension(:,:,:,:) : Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$
+  tracer%StemMassrot     = pa%tracStemMassrot       !< real, dimension(:,:,:) :   Tracer mass in the stem for each of the CTEM pfts, \f$kg c/m^2\f$
+
+  ! Gather accumulated variables for CTEM. FLAG: these are not done in CLASSIC.
+  ! FLAG: see equivalent scatter section below for old/new variables.
+
+  do k=1,nml
+    vgat%fsinacc_gat(k)          = pa%fsinacc(ilmos(k),jlmos(k))
+    vgat%flinacc_gat(k)          = pa%flinacc(ilmos(k),jlmos(k))
+    vgat%flutacc_gat(k)          = pa%flutacc(ilmos(k),jlmos(k))
+    vgat%preacc_gat(k)           = pa%preacc(ilmos(k),jlmos(k))
+    vgat%altotcount_ctm(k)       = pa%altotcount(ilmos(k),jlmos(k))
+    vgat%altotacc_gat(k)         = pa%altotacc(ilmos(k),jlmos(k))
+    ctem_tile%taaccgat_t(k)      = pa%tartl(ilmos(k),jlmos(k))
+    ctem_tile%fsnowacc_t(k)      = pa%fsnowrtl(ilmos(k),jlmos(k))
+    ctem_tile%vvaccgat_t(k)      = pa%vvacc(ilmos(k),jlmos(k))
+    ctem_tile%uvaccgat_t(k)      = pa%uvacc(ilmos(k),jlmos(k))
+    ctem_tile%cflux_gaacc_t(k)   = pa%cflux_gaacc(ilmos(k),jlmos(k))
+    ctem_tile%ustarbs_gaacc_t(k) = pa%ustarbs_gaacc(ilmos(k),jlmos(k))
+    ctem_tile%rofbacc_t(k)       = pa%rofbacc(ilmos(k),jlmos(k))
+
+    ! Peatland related.
+    ctem_tile%anmossac_t(k)      = pa%anmossac(ilmos(k),jlmos(k))
+    ctem_tile%rmlmossac_t(k)     = pa%rmlmossac(ilmos(k),jlmos(k))
+    ctem_tile%gppmossac_t(k)     = pa%gppmossac(ilmos(k),jlmos(k))
+  end do
+
+  do l=1,ictem
+    do k=1,nml
+      !ancsrtl  (ilmos(k),jlmos(k),l)=ancsgtl(k,l)
+      !ancgrtl  (ilmos(k),jlmos(k),l)=ancggtl(k,l)
+      !rmlcsrtl (ilmos(k),jlmos(k),l)=rmlcsgtl(k,l)
+      !rmlcgrtl (ilmos(k),jlmos(k),l)=rmlcggtl(k,l)
+      ctem_tile%ancgvgac_t(k,l) = pa%ancgvgac(ilmos(k),jlmos(k),l)
+      ctem_tile%rmlcgvga_t(k,l) = pa%rmlcgvga(ilmos(k),jlmos(k),l)
+    end do
+  end do
+
+  do l=1,ignd
+    do k=1,nml
+      !tbarcrtl (ilmos(k),jlmos(k),l)=tbarcgtl (k,l)
+      !tbarcsrtl(ilmos(k),jlmos(k),l)=tbarcsgtl(k,l)
+      !tbargrtl (ilmos(k),jlmos(k),l)=tbarggtl (k,l)
+      !tbargsrtl(ilmos(k),jlmos(k),l)=tbargsgtl(k,l)
+      !thliqcrtl(ilmos(k),jlmos(k),l)=thliqcgtl(k,l)
+      !thliqgrtl(ilmos(k),jlmos(k),l)=thliqggtl(k,l)
+      !thicecrtl(ilmos(k),jlmos(k),l)=thicecgtl(k,l)
+      ctem_tile%tbaraccgat_t(k,l) = pa%tbarrtl(ilmos(k),jlmos(k),l)
+      ctem_tile%thliqacc_t(k,l)   = pa%thliqacc(ilmos(k),jlmos(k),l)
+      ctem_tile%thiceacc_t(k,l)   = pa%thiceacc(ilmos(k),jlmos(k),l)
+      ctem_tile%qfcacc_t(k,l)     = pa%qfcacc(ilmos(k),jlmos(k),l)
+    end do
+  end do
  
   associate( &
     thlqgat => class_gat%thlqgat,                 & !< real, dimension(:,:) : volumetric liquid water content of soil layers \f$[m^3 m^{-3} ]\f$ 
@@ -747,10 +797,191 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
     end do
   end if
   
-  call main_core_driver(nml,runyr,nday,ncount,iday,lastdoy,leapnow,N)
+  call main_core_driver(nml,runyr,nday,ncount,iday,lastDOY,leapnow,N)
 
-  pa%tbarrtl           = class_rot%tbaraccrow_m  ! FLAG: Still needed?
+  ! =================================================================================
+  ! Assign CanAM variables to equivalent CLASSIC variables.
+  ! =================================================================================
+
+  ! Variables scattered out from CLASS.
+
+  pa%tgrot   = class_rot%TBARROT 
+  pa%thlqrot = class_rot%thlqrot 
+  pa%thicrot = class_rot%thicrot 
+  pa%tsfsrot = class_rot%tsfsrot 
+  pa%tpndrot = class_rot%tpndrot 
+  pa%zpndrot = class_rot%zpndrot 
+  pa%tbasrot = class_rot%tbasrot 
+  pa%tvrot   = class_rot%tcanrot 
+  pa%wvlrot  = class_rot%rcanrot 
+  pa%wvfrot  = class_rot%scanrot 
+  pa%ttrot   = class_rot%grorot  
+  pa%mvrot   = class_rot%cmairot 
+  pa%tavrot  = class_rot%tacrot  
+  pa%qavrot  = class_rot%qacrot  
+
+  pa%anrot(:,1:ntld)   = class_rot%albsrot 
+  pa%tnrot(:,1:ntld)   = class_rot%tsnorot 
+  pa%rhonrot(:,1:ntld) = class_rot%rhosrot 
+  pa%snorot(:,1:ntld)  = class_rot%snorot  
+  pa%gtrot(:,1:ntld)   = class_rot%gtrot
+  pa%wsnorot(:,1:ntld) = class_rot%wsnorot 
+  pa%refrot(:,1:ntld)  = class_rot%refrot  
+  pa%bcsnrot(:,1:ntld) = class_rot%bcsnrot 
   pa%emisrot(:,1:ntld) = class_rot%emisrot
+  cdmrot(:,1:ntld)     = class_rot%cdmrot   
+  qgrot(:,1:ntld)      = class_rot%qgrot    
+  hfsrot(:,1:ntld)     = class_rot%hfsrot   
+  qfsrot(:,1:ntld)     = class_rot%qfsrot   
+  pa%fnrot(:,1:ntld)   = class_rot%fsnorot  
+
+  ! Variables scattered out from CTEM.
+
+  pa%rmatcrot   = vrot%rmatc 
+  pa%rtctmrot   = vrot%rmatctem 
+  pa%ailcrot    = vrot%ailc     
+  pa%paicrot    = vrot%paic 
+  pa%slaicrot   = vrot%slaic  
+  pa%fcancrot   = vrot%fcancmx
+  pa%ailcgrot   = vrot%ailcg  
+  pa%slairot    = vrot%slai  
+  pa%calvcrot   = vrot%alvsctm
+  pa%calicrot   = vrot%alirctm
+  pa%zolncrot   = vrot%zolnc  
+  pa%cmascrot   = vrot%cmasvegc 
+  pa%cfluxcgrot = vrot%cfluxcg
+  pa%cfluxcsrot = vrot%cfluxcs  
+  pa%co2cg1rot  = vrot%co2i1cg  
+  pa%co2cs1rot  = vrot%co2i1cs  
+  pa%co2cg2rot  = vrot%co2i2cg  
+  pa%co2cs2rot  = vrot%co2i2cs  
+  pa%posphrot   = vrot%pandays 
+  pa%leafsrot   = vrot%lfstatus 
+  pa%growtrot   = vrot%grwtheff 
+  pa%lastrrot   = vrot%lyrotmas 
+  pa%lastsrot   = vrot%lystmmas 
+  pa%thisylrot  = vrot%tymaxlai 
+  pa%stemhrot   = vrot%stmhrlos 
+  pa%roothrot   = vrot%rothrlos 
+  pa%ailcbrot   = vrot%ailcb    
+  pa%bmasvrot   = vrot%bmasveg  
+  pa%veghrot    = vrot%veghght
+  pa%rootdrot   = vrot%rootdpth 
+  pa%cvegrot    = vrot%vgbiomas 
+  pa%cdebrot    = vrot%gavgltms 
+  pa%chumrot    = vrot%gavgscms 
+  pa%fcolrot    = vrot%nbp
+  pa%prefrot    = vrot%pfcancmx 
+  pa%newfrot    = vrot%nfcancmx
+
+  ! Variables in CLASSIC restart file:
+
+  pa%maxAnnActLyrrot      = class_rot%maxAnnualActLyrROT
+  pa%anndefctrot          = vrot%anndefct
+  pa%annpcprot            = vrot%annpcp
+  pa%aridityrot           = vrot%aridity
+  pa%annsrplsrot          = vrot%annsrpls
+  pa%bnf_antrot           = vrot%bnf_ant
+  pa%bnf_natrot           = vrot%bnf_nat
+  pa%gleafmas_nsrot       = vrot%gleafmas_ns
+  pa%gleafmas_srot        = vrot%gleafmas_s
+  pa%litrmsmossrot        = vrot%litrmsmoss
+  pa%litrmassrot          = vrot%litrmass
+  pa%Cmossmasrot          = vrot%Cmossmas
+  pa%peatSoilCrot         = vrot%peatSoilC
+  pa%rootmass_nsrot       = vrot%rootmass_ns
+  pa%rootmass_srot        = vrot%rootmass_s
+  pa%soilcmasrot          = vrot%soilcmas
+  pa%stemmass_nsrot       = vrot%stemmass_ns
+  pa%stemmass_srot        = vrot%stemmass_s
+  pa%defctmonrot          = vrot%defctmon
+  pa%dmossrot             = vrot%dmoss
+  pa%dryseason_lenrot     = vrot%dry_season_length
+  pa%gdd5rot              = vrot%gdd5
+  pa%colddays_harvrot     = vrot%colddays_harvest
+  pa%colddays_lfalrot     = vrot%colddays_leaffall
+  pa%flhrloss_nsrot       = vrot%flhrloss_ns
+  pa%flhrloss_srot        = vrot%flhrloss_s
+  pa%lygleafmasmaxrot     = vrot%lygleafmasmax
+  pa%lyrootmassmaxrot     = vrot%lyrootmassmax
+  pa%lystemmassmaxrot     = vrot%lystemmassmax
+  pa%ipeatlandrot         = vrot%ipeatland
+  pa%nbleafmasrot         = vrot%nbleafmas
+  pa%ngleafmas_nsrot      = vrot%ngleafmas_ns
+  pa%ngleafmas_srot       = vrot%ngleafmas_s
+  pa%nlitrmassrot         = vrot%nlitrmass
+  pa%nh4_massrot          = vrot%nh4_mass
+  pa%no3_massrot          = vrot%no3_mass
+  pa%nrootmass_nsrot      = vrot%nrootmass_ns
+  pa%nrootmass_srot       = vrot%nrootmass_s
+  pa%soilnmasrot          = vrot%soilnmas
+  pa%nstemmass_nsrot      = vrot%nstemmass_ns
+  pa%nstemmass_srot       = vrot%nstemmass_s
+  pa%srplsmonrot          = vrot%srplsmon
+  pa%tcoldmrot            = vrot%tcoldm
+  pa%twarmmrot            = vrot%twarmm
+  pa%tracBLeafMassrot     = tracer%BLeafMassrot
+  pa%tracGLeafMassrot     = tracer%GLeafMassrot
+  pa%tracLitrMassrot      = tracer%LitrMassrot
+  pa%tracMosLtrMasrot     = tracer%MossLitrMassrot
+  pa%tracMossCMassrot     = tracer%MossCMassrot
+  pa%tracRootMassrot      = tracer%RootMassrot
+  pa%tracSoilCMassrot     = tracer%SoilCMassrot
+  pa%tracStemMassrot      = tracer%StemMassrot
+
+  ! Scatter out accumulated variables for CTEM. FLAG: these are not done in CLASSIC.
+  ! FLAG: old variables commented out and new ones need to be defined in phys_arrays.
+
+  do k=1,nml
+    pa%fsinacc(ilmos(k),jlmos(k))       = vgat%fsinacc_gat(k)
+    pa%flinacc(ilmos(k),jlmos(k))       = vgat%flinacc_gat(k)
+    pa%flutacc(ilmos(k),jlmos(k))       = vgat%flutacc_gat(k)
+    pa%preacc(ilmos(k),jlmos(k))        = vgat%preacc_gat(k)
+    pa%altotcount(ilmos(k),jlmos(k))    = vgat%altotcount_ctm(k)
+    pa%altotacc(ilmos(k),jlmos(k))      = vgat%altotacc_gat(k)
+
+    !tcanortl(ilmos(k),jlmos(k)) = tcanogtl  (k)
+    !tcansrtl(ilmos(k),jlmos(k)) = tcansgtl  (k) 
+    pa%tartl(ilmos(k),jlmos(k))         = ctem_tile%taaccgat_t(k)
+    pa%fsnowrtl(ilmos(k),jlmos(k))      = ctem_tile%fsnowacc_t(k)
+    pa%vvacc(ilmos(k),jlmos(k))         = ctem_tile%vvaccgat_t(k)
+    pa%uvacc(ilmos(k),jlmos(k))         = ctem_tile%uvaccgat_t(k)
+    pa%cflux_gaacc(ilmos(k),jlmos(k))   = ctem_tile%cflux_gaacc_t(k)
+    pa%ustarbs_gaacc(ilmos(k),jlmos(k)) = ctem_tile%ustarbs_gaacc_t(k)
+    pa%rofbacc(ilmos(k),jlmos(k))       = ctem_tile%rofbacc_t(k)
+
+    ! Peatland related.
+    pa%anmossac(ilmos(k),jlmos(k))      = ctem_tile%anmossac_t(k)
+    pa%rmlmossac(ilmos(k),jlmos(k))     = ctem_tile%rmlmossac_t(k)
+    pa%gppmossac(ilmos(k),jlmos(k))     = ctem_tile%gppmossac_t(k)
+  end do
+
+  do l=1,ictem
+    do k=1,nml
+      !ancsrtl  (ilmos(k),jlmos(k),l)=ancsgtl(k,l)
+      !ancgrtl  (ilmos(k),jlmos(k),l)=ancggtl(k,l)
+      !rmlcsrtl (ilmos(k),jlmos(k),l)=rmlcsgtl(k,l)
+      !rmlcgrtl (ilmos(k),jlmos(k),l)=rmlcggtl(k,l)
+      pa%ancgvgac(ilmos(k),jlmos(k),l) = ctem_tile%ancgvgac_t(k,l)
+      pa%rmlcgvga(ilmos(k),jlmos(k),l) = ctem_tile%rmlcgvga_t(k,l)
+    end do
+  end do
+
+  do l=1,ignd
+    do k=1,nml
+      !tbarcrtl (ilmos(k),jlmos(k),l)=tbarcgtl (k,l)
+      !tbarcsrtl(ilmos(k),jlmos(k),l)=tbarcsgtl(k,l)
+      !tbargrtl (ilmos(k),jlmos(k),l)=tbarggtl (k,l)
+      !tbargsrtl(ilmos(k),jlmos(k),l)=tbargsgtl(k,l)
+      !thliqcrtl(ilmos(k),jlmos(k),l)=thliqcgtl(k,l)
+      !thliqgrtl(ilmos(k),jlmos(k),l)=thliqggtl(k,l)
+      !thicecrtl(ilmos(k),jlmos(k),l)=thicecgtl(k,l)
+      pa%tbarrtl(ilmos(k),jlmos(k),l)  = ctem_tile%tbaraccgat_t(k,l)
+      pa%thliqacc(ilmos(k),jlmos(k),l) = ctem_tile%thliqacc_t(k,l)
+      pa%thiceacc(ilmos(k),jlmos(k),l) = ctem_tile%thiceacc_t(k,l)
+      pa%qfcacc(ilmos(k),jlmos(k),l)   = ctem_tile%qfcacc_t(k,l)
+    end do
+  end do
   !
   !     * initialize sampled variables prior to averaging.
   !     * note !: this is only to be done for fields not accumulated
@@ -811,7 +1042,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
   !        * set clear-sky and all-sky albedoes to "ALTG".
   !        * this may also get upgraded later !! !
   !
-  ! FLAG: adapted from classs/class_ctem.
+  ! FLAG: not available from CLASSIC, adapted from classs/class_ctem.
   do ib=1,nbs
     do k=1,nml
       pa%salbrot(ilmos(k),jlmos(k),ib)=altg(k,ib)

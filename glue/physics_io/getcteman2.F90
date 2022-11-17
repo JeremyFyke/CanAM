@@ -1,5 +1,5 @@
 subroutine getcteman2(nuan,wetfpat,wetspat,lghtpak, &
-                      month,ntld,nlon,nlat,ijpak,gg)
+                      month,nlon,nlat,ijpak,gg)
   !
   !     * Nov 02/2021 - E.Chan. Based on getcteman and revised to 
   !                             read input consistent with CLASSIC:
@@ -18,8 +18,9 @@ subroutine getcteman2(nuan,wetfpat,wetspat,lghtpak, &
   !
   !     * read in ctem invariant fields.
   !
+  use psizes_19, only : ntld, nslopes
+
   implicit none
-  integer, parameter :: nslopes = 8
   !
   !     * fields read:
   !
@@ -29,7 +30,6 @@ subroutine getcteman2(nuan,wetfpat,wetspat,lghtpak, &
   !
   real, intent(in) :: gg( * )
   !
-  integer, intent(in) :: ntld
   integer, intent(in) :: nlon
   integer, intent(in) :: nlat
   integer, intent(in) :: ijpak

@@ -3,11 +3,11 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine ener9 (tkine,tcpt,ttote,tvor2,tdiv2,tficx, &
-                        tphsx,xadd,xtg,xref,itrac,ntrac,itrvar, &
-                        tficq,qadd, &
-                        pg,cg,tg,ug,vg,pressg,moist, &
-                        dsgj,dshj,ilg,lon,ilev,lonsl,wj,wx)
+subroutine ener9 (tkine, tcpt, ttote, tvor2, tdiv2, tficx, &
+                        tphsx, xadd, xtg, xref, itrac, ntrac, itrvar, &
+                        tficq, qadd, &
+                        pg, cg, tg, ug, vg, pressg, moist, &
+                        dsgj, dshj, ilg, ilgp, il1, il2, ilev, lonsl, wj)
   !
   !     * apr 25/2010 - m.lazare. new version for gcm15i:
   !     *                         - passes in xtg and uses it to
@@ -36,22 +36,24 @@ subroutine ener9 (tkine,tcpt,ttote,tvor2,tdiv2,tficx, &
   !     * qadd   = fictitious water vapour added to fill holes(q)
   !     *        = (e-p) (otherwise).
   !     * wj     = multiple-latitude array of gaussian weights.
-  !     * ilg    = first dimension of real :: grid arrays.
-  !     * lon    = number of distinct longitudes.
+  !     * ilgp   = first dimension of real :: grid arrays.
+  !     * ilg    = number of distinct longitudes.
   !     * lonsl  = number of distinct longitudes in a single latitude.
   !     * jlat   = index of current latitude(s).
   !     * moist  = moisture variable.
   !
   use phys_consts, only : grav, cpres
   implicit none
-  integer, intent(inout) :: ilev  !< Number of vertical levels \f$[unitless]\f$
-  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(inout) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
-  integer, intent(inout) :: itrvar
-  integer, intent(inout) :: lon
-  integer, intent(inout) :: lonsl
-  integer, intent(inout) :: moist
-  integer, intent(inout) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: ilgp  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: itrac !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
+  integer, intent(in) :: itrvar
+  integer, intent(in) :: lonsl
+  integer, intent(in) :: moist
+  integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   !
   real, intent(in), dimension(ilg,ilev) :: dsgj   !< Thickness of momentum layers in eta coordinates \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
@@ -62,11 +64,11 @@ subroutine ener9 (tkine,tcpt,ttote,tvor2,tdiv2,tficx, &
   real, intent(inout), dimension(ilev) :: tficq !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilev,ntrac) :: tficx !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilev,ntrac) :: tphsx !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: pg !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: cg !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: tg !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: ug !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: vg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilgp,ilev) :: pg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilgp,ilev) :: cg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilgp,ilev) :: tg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilgp,ilev) :: ug !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilgp,ilev) :: vg !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
   real*8, intent(in) , dimension(ilg) :: wj !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilev) :: tkine !< Variable description\f$[units]\f$
@@ -74,10 +76,6 @@ subroutine ener9 (tkine,tcpt,ttote,tvor2,tdiv2,tficx, &
   real, intent(in), dimension(ilev) :: ttote !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilev) :: tvor2 !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilev) :: tdiv2 !< Variable description\f$[units]\f$
-  !
-  !     * work array:
-  !
-  real, intent(inout), dimension(ilg) :: wx !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -95,17 +93,21 @@ subroutine ener9 (tkine,tcpt,ttote,tvor2,tdiv2,tficx, &
   integer :: il
   integer :: l
   integer :: n
+  !
+  !     * work array:
+  !
+  real, dimension(ilg) :: wx !< Variable description\f$[units]\f$
   !-----------------------------------------------------------------------
   !     * set up array of "EFFECTIVE" weights used in quadrature.
   !
-  do il=1,lon
+  do il=il1,il2
     wx(il)=.5*wj(il)/real(lonsl)
   end do ! loop 50
   !
   !     * accumulate the energetics.
   !
   do l=1,ilev
-    do il=1,lon
+    do il=il1,il2
       tkine(l)=tkine(l) + dsgj(il,l)* pressg(il)*(wx(il)/grav)* &
                          (ug(il,l)**2+vg(il,l)**2)*0.5
       tcpt (l)=tcpt (l) + dshj(il,l)* pressg(il)*(wx(il)/grav)* &
@@ -123,7 +125,7 @@ subroutine ener9 (tkine,tcpt,ttote,tvor2,tdiv2,tficx, &
   !     * sources/sinks.
   !
   do l=1,ilev
-    do il=1,lon
+    do il=il1,il2
       tficq(l) = tficq(l) + dshj(il,l)* pressg(il)*(wx(il)/grav)* &
                      qadd(il,l)
     end do
@@ -134,7 +136,7 @@ subroutine ener9 (tkine,tcpt,ttote,tvor2,tdiv2,tficx, &
   if (itrac/=0) then
     do n=1,ntrac
       do l=1,ilev
-        do il=1,lon
+        do il=il1,il2
           tficx(l,n) = tficx(l,n) + dshj(il,l)* pressg(il)*(wx(il)/grav)* &
                       xadd(il,l,n)
           tphsx(l,n) = tphsx(l,n) + dshj(il,l)* pressg(il)*(wx(il)/grav)* &

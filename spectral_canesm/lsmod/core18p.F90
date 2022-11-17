@@ -1,8 +1,5 @@
 module core18p_mod
 
-use physics_mod, only : physici
-use compak
-
 implicit none; private
 
 public :: core18p
@@ -15,14 +12,14 @@ contains
 !! @author Routine author name(s)
 !
 
-subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
-                    envelop, lcsw, lclw,  lscosp, alfmod, &
-                    il1,    il2,  il1z, il2z, lev, &
-                    ntrspec,  inp, ivtau, itradv, &
+subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
+                    four1p, fourp1, &
+                    alfmod, il1,   il2,  il1z, il2z, lev, &
+                    tracna, ntrspec, inp, ivtau, itrac, ptoit, ifax, trigs, &
                     kount,    gmt,     day,     dt, &
-                    xsrcrm1, xsrcm, xsclm, xref, xpow, xmin, tmin, totenerj, &
-                    qmomj,  tficqj, tracolj,  tmomj, tficxj, tphsxj, &
-                    tscalj, scalj, fourp1,  nlevo, &
+                    ag, ah, bg, bh, acg, ach, bcg, bch, db, &
+                    tficqj, tficxj, tmomj, totenerj, tphsxj, tracolj, tscalj, &
+                    qmomj, scalj, bwgk, qfso, xsfx, xtvi, &
                     physici_entry_checkpoint, physici_exit_checkpoint)
   !
   !     * oct 01/2018 - s.kharin.    add quadrature for xsfx and xtvi.
@@ -171,9 +168,6 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   !     *                       for this node latitude set (size
   !     *                       (2,nlevi,ilat,ilh)
   !     *
-  !     * envelop  : logical  : orography switch.
-  !     * lcsw     : logical  : shortwave radiation switch.
-  !     * lscosp   : logical  : cosp simulator switch.
   !     * alfmod   : real     : weight use in vertical discretization.
   !     * il1      : integer  : starting longitude index for this pass.
   !     * il2      : integer  : ending   longitude index for this pass.
@@ -196,16 +190,9 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   !
   !            ***  output  arguments ***
   !                 -----------------
-  !     * totenerj : real     : array used to hold partial contribution of
+  !     * xfer     : real     : array used to hold partial contribution of
   !     *                       the current latitude set (j) to global mean
-  !     *                       energetics store in totener.
-  !     * tficqj   : real     : use in a similar fashion than totenerj but for
-  !     *                       moisture conservation.
-  !     * tracolj  : real     : like totenerj but for tracers.
-  !     * tficxj   : real     : like tficqj but for tracers.
-  !     * tphsxj  : real     : like tficxj but (for tracers) represents
-  !     *                       physics sources/sinks and used in
-  !     *                       correction (qhyb).
+  !     *                       energetics, moisture/tracer conservation.
   !     *
   !     * fourp1   : real     : fourier components of variable set #1
   !     *                       for this node latitude set (size
@@ -213,26 +200,30 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   !     -------------------------------------------------------------------
   !
   use psizes_19
+  use core_arrays_mod
+  use compak,            only : ilslpak, jlpak, dlonpak, radjpak, wjpak
   use times_mod,         only : kstart
   use phys_consts,       only : grav, rgas, pi, rayon
+  use intervals,         only : israd, ismon
   use agcm_types_mod,    only : phys_arrays_type
   use agcm_types_mod,    only : phys_options
+  use agcm_types_mod,    only : phys_diag
   use physics_checksums, only : physici_signature_type
 
-  ! This switch is needed in pack10.h
-  use phys_parm_defs,    only : switch_gas_chem
-
   use phys_cosp_itf,     only : canam_cosp_output
-  use compar
-  use tracers_info_mod,  only : ico2
+  use tracers_info_mod,  only : modl_tracers, spc_tracers, ico2, &
+                                qsclm, qsrcrm1, qsrcm, xsclm, xsrcm, xsrcrm1
   use tracers_defs_mod,  only : sref, spow, smin, qmin, moist, itrvar
   use tileinfo_mod,      only : iowat, iulak
+  use cosp_defs
+  use physics_mod,       only : physici
   !
   implicit none
   real, intent(in) :: alfmod
   real, intent(in) :: day
   real, intent(in) :: dt
   real, intent(in) :: gmt  !< Real value of number of elapsed seconds in current day \f$[seconds]\f$
+  real, intent(in) :: ptoit
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il1z  !<
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
@@ -240,7 +231,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   integer, intent(in) :: inp
   integer, intent(in) :: ioff
   integer, intent(in) :: ioffz
-  integer, dimension(ntrac), intent(in) :: itradv
+  integer, intent(in) :: itrac
   integer, intent(in) :: ivtau  !< Switch for type of stratospheric aerosol \f$[unitless]\f$
   integer, intent(in) :: j
   integer, intent(in) :: joff
@@ -253,48 +244,49 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   !
   !     * output fourier arrays (passed and used as real).
   !
-  real, intent(in), dimension(2,nlevo,ilat,ilh) :: fourp1 !< Variable description\f$[units]\f$
+  real, intent(out), dimension(2,nlevo,ilat,ilh) :: fourp1 !< Variable description\f$[units]\f$
   !
   !     * input fourier array (passed and used as real).
   !
-  real, intent(in), dimension(2,nlevi,ilat,ilh) :: four1p !< Variable description\f$[units]\f$
+  real, intent(in),  dimension(2,nlevi,ilat,ilh) :: four1p !< Variable description\f$[units]\f$
   !
-  !     * additional i/o arrays.
+  !     * tracna - two time-level storage of non-advected tracers on the grid.
   !
-  real, intent(in), dimension(ntrac) :: xsrcrm1 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ntrac) :: xsrcm !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ntrac) :: xsclm !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ntrac) :: tmin   !< Lower bounds for each tracer in atmospheric model \f$[Kg/Kg]\f$
-  real, intent(in), dimension(ntrac) :: xref !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ntrac) :: xpow !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ntrac) :: xmin !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ip0j * ilev * ntracn,2) :: tracna
   !
-  !     * logical :: switches.
+  !     * various fields associated to the vertical dicretization.
   !
-  logical, intent(in) :: envelop !<
-  logical, intent(in) :: lcsw   !< Switch to do solar radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
-  logical, intent(in) :: lclw   !< Switch to do thermal radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
-  logical, intent(in) :: lscosp   !< Switch to use COSP (.true.= use, .false. = don't use) \f$[unitless]\f$
-!
-  real :: acg
-  real :: ach
+  real, intent(in), dimension(ilev) :: ag
+  real, intent(in), dimension(ilev) :: ah
+  real, intent(in), dimension(ilev) :: bg
+  real, intent(in), dimension(ilev) :: bh
+  real, intent(in), dimension(ilev) :: acg
+  real, intent(in), dimension(ilev) :: ach
+  real, intent(in), dimension(ilev) :: bcg
+  real, intent(in), dimension(ilev) :: bch
+  real, intent(in), dimension(ilev) :: db
+  !
+  integer, intent(in), dimension(10)    :: ifax
+  real,    intent(in), dimension(ilgsl) :: trigs
+  !
+  !     * i/o accumulation arrays.
+  !
+  real, intent(inout), dimension(ilev,ntask_p) :: tficqj !<
+  real, intent(inout), dimension(ilev,7,ntask_p) :: totenerj !<
+  real, intent(inout), dimension(ilev,ntrac,ntask_p) :: tracolj !<
+  real, intent(inout), dimension(ilev,ntrac,ntask_p) :: tficxj !<
+  real, intent(inout), dimension(ilev,ntrac,ntask_p) :: tphsxj !<
+  real, intent(inout), dimension(ilev,ntask_p) :: qmomj !<
+  real, intent(inout), dimension(ilev,ntask_p) :: scalj !<
+  real, intent(inout), dimension(ilev,ntrac,ntask_p) :: tmomj !<
+  real, intent(inout), dimension(ilev,ntrac,ntask_p) :: tscalj !<
+  real, intent(inout), dimension(ntask_p) :: bwgk !<
+  real, intent(inout), dimension(ntask_p) :: qfso !<
+  real, intent(inout), dimension(ntrac,ntask_p) :: xsfx !<
+  real, intent(inout), dimension(ntrac,ntask_p) :: xtvi !<
+  !
   real :: afact
-  real :: ag
-  real :: ah
-  real :: bcg
-  real :: bch
-  real :: bg
-  real :: bh
-  real :: bwgk
-  real :: cg
   real :: const
-  real :: d2b
-  real :: db
-  real :: disc
-  real :: dises
-  real :: disp
-  real :: dist
-  real :: disx
   real :: dq
   real :: dq2
   real :: ds
@@ -303,130 +295,53 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   real :: dx
   real :: dx2
   real :: dxodq
-  real :: esg
-  real :: estg
   real :: fac
   integer :: i
   integer :: ib
-  integer :: icemod
-  integer :: iclw
-  integer :: icoord
-  integer :: icsw
   integer :: icutoff
-  integer :: id
-  integer :: idiv
-  integer :: ie
-  integer :: iepr
-  integer :: ifax
-  integer :: ifaxd
   integer :: il
-  integer :: ilevx
-  integer :: imdh
-  integer :: iocean
   integer :: iqen
-  integer :: ir
-  integer :: isavdts
-  integer :: isbeg
-  integer :: isen
   integer :: isf !< loop index for PAM options in unpack10.h and pack10.h
-  integer :: isgg
-  integer :: ishf
-  integer :: ismon
-  integer :: israd
-  integer :: issp
-  integer :: isst
-  integer :: istr
   integer :: iten
-  integer :: itrac
   integer :: itrick
-  integer :: ixd
-  integer :: ixp
-  integer :: iyear
-  integer :: jlatpr
   integer :: l
-  integer :: lay
-  integer :: len_ie
-  integer :: len_ir
-  integer :: len_maxd
-  integer :: len_maxp
-  integer :: levsx
-  integer :: lh
-  integer :: lonslx
-  integer :: lrlmt
-  integer :: ls
-  integer :: lsr
-  integer :: lsrtotal
   integer :: m
-  integer :: mindex
   integer :: msg
-  integer :: myrssti
   integer :: n
   integer :: nc4to8
-  integer :: nlatx
   type(phys_arrays_type) :: phys_arrays
-  real :: pg
-  real :: pressg
-  real :: psdlg
-  real :: psdpg
-  real :: pstg
-  real :: ptoit
-  real :: qfso
   real :: qold
-  real :: qscl0
-  real :: qsclm
-  real :: qsrc0
-  real :: qsrcm
-  real :: qsrcrat
-  real :: qsrcrm1
   real :: rcdt
   real :: savemon
   real :: saverad
-  real :: scrit
-  real :: sg
-  real :: sgb
-  real :: sh
-  real :: shb
   real :: tctoff
   real :: tendfac
-  real :: tficqm
-  real :: tg
-  real :: tracg
-  real :: tracna
-  real :: tractg
-  real :: trigs
-  real :: trigsd
-  real :: ttg
-  real :: ug
-  real :: utg
-  real :: vg
-  real :: vtg
-  real :: wp0
-  real :: wpm
-  real :: wpp
   real :: wx
   real :: xold
-  real :: xsfx
-  real :: xtvi
   !
-  !     * dynamic memory pointer for scratch array "SC".
+  !     * grid slice work fields.
   !
-  real, allocatable, dimension(:) :: sc !<
+  !     * FOR I/O PURPOSES, (U,V,T,ES,(TRAC))'TG MUST BE CONSECUTIVE.
+  !     * the following fields are mapped into the "FOUR1" work array
+  !
+  real, pointer, dimension(:,:)   :: ttg
+  real, pointer, dimension(:,:)   :: estg
+  real, pointer, dimension(:,:,:) :: tractg
+  real, pointer, dimension(:,:)   :: vtg
+  real, pointer, dimension(:,:)   :: utg
 
-#include "com15i.h"
-#include "com15pg.h"
-  !
-  !     * i/o accumulation arrays.
-  !
-  real, intent(in), dimension(ilev,ntask_p) :: qmomj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilev,ntrac,ntask_p) :: tmomj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilev,ntask_p) :: scalj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilev,ntrac,ntask_p) :: tscalj !< Variable description\f$[units]\f$
+  real, pointer, dimension(:)     :: lnsp
+  real, pointer, dimension(:,:)   :: pg
+  real, pointer, dimension(:,:)   :: cg
+  real, pointer, dimension(:,:)   :: tg
+  real, pointer, dimension(:,:)   :: esg
+  real, pointer, dimension(:,:,:) :: tracg
+  real, pointer, dimension(:)     :: psdpg
+  real, pointer, dimension(:,:)   :: ug
+  real, pointer, dimension(:,:)   :: vg
+  real, pointer, dimension(:)     :: psdlg
 
-  real, intent(in), dimension(ilev,7,ntask_p) :: totenerj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilev,ntrac,ntask_p) :: tracolj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilev,ntask_p) :: tficqj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilev,ntrac,ntask_p) :: tficxj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilev,ntrac,ntask_p) :: tphsxj !< Variable description\f$[units]\f$
+  real, pointer, dimension(:)     :: corep_arr
   !
   !==================================================================
   ! physical (adjustable) parameters
@@ -471,14 +386,17 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   real, dimension(ilg,ilev,ntrac)   :: xg !<
   real, dimension(ilg,ilev,ntrac)   :: xtg !<
   real, dimension(ilg,ilev,ntrac)   :: xorow !<
+  real, dimension(ntrac)            :: tr_xref !< Variable description\f$[units]\f$
   real, dimension(ilg)              :: radjn !<
   real, dimension(ilg)              :: arearow !<
   real, dimension(ilg)              :: dlon !<
-  real(kind=8), dimension(ilg)      :: cosj !<
+  real, dimension(ilg)              :: pressg !<
+  real(kind=8), dimension(lonp)     :: cosj !<
   real(kind=8), dimension(ilg)      :: wj !<
   real(kind=8), dimension(ilg)      :: radj !<
   integer, dimension(ilg)           :: jl !<
   integer, dimension(ilg)           :: ilsl !<
+  integer, dimension(ntrac)         :: itradv
   !
   !     * there are two options for running with "Q" for moisture and/or tracers.
   !     * the default is to borrow around a latitude circle first if possible
@@ -512,12 +430,23 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   !
   qaddrol(il1:il2,1:ilev)   = 0.0
   xaddrol(il1:il2,1:ilev, :) = 0.0
+  !
   call phys_arrays_constructor(phys_arrays)
+
+  if (phys_diag%use_cosp) then
+     call allocate_cosp_acc_arrays(ilg,ilev,nxloc, &
+                                   nceres,misr_n_cth, &
+                                   a_nummodistaubins, &
+                              a_nummodispressurebins, &
+                                a_nummodisreffliqbins, &
+                                 a_nummodisrefficebins)
+     call allocate_cosp_swath_acc_arrays(ilg,ilev,nxloc,nceres)
+  end if
+
   call phys_arrays_setup(phys_arrays, ioff, il1, il2, ioffz, il1z, kount, kstart)
   !
   !     * calculate relevant arrays, to be passed to physics..
   !
-
   do i = il1,il2
     jl(i)      = nint(jlpak(ioff + i))
     ilsl(i)    = nint(ilslpak(ioff + i))
@@ -532,15 +461,24 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   !     * zero out physics tendencies for resulting accumulation
   !     * within physics.
   !
-  ttg(1:ilg, 1:ilev)          = 0.0
-  utg(1:ilg, 1:ilev)          = 0.0
-  vtg(1:ilg, 1:ilev)          = 0.0
-  estg(1:ilg, 1:levs)          = 0.0
-  wtractg(1:ilg, 1:ilev, 1:ntrac) = 0.0
-  !
-  !     * get memory dynamically for the scratch array "SC".
-  !
-  allocate(sc(len_maxp))
+  allocate(corep_arr(psdlg_ind + ilg_tp))
+  corep_arr = 0
+  wtractg(1:ilg, 1:ilev, 1:ntrac)  = 0.0
+  ttg   (1:ilg_tp,1:ilev)          => corep_arr(ttg_ind   :)
+  estg  (1:ilg_tp,1:levs)          => corep_arr(estg_ind  :)
+  tractg(1:ilg_tp,1:ilev,1:ntraca) => corep_arr(tractg_ind:)
+  vtg   (1:ilg_tp,1:ilev)          => corep_arr(vtg_ind   :)
+  utg   (1:ilg_tp,1:ilev)          => corep_arr(utg_ind   :)
+  lnsp  (1:ilg_tp)                 => corep_arr(pressg_ind:)
+  pg    (1:ilg_tp,1:ilev)          => corep_arr(pg_ind    :)
+  cg    (1:ilg_tp,1:ilev)          => corep_arr(cg_ind    :)
+  tg    (1:ilg_tp,1:ilev)          => corep_arr(tg_ind    :)
+  esg   (1:ilg_tp,1:levs)          => corep_arr(esg_ind   :)
+  tracg (1:ilg_tp,1:ilev,1:ntraca) => corep_arr(tracg_ind :)
+  psdpg (1:ilg_tp)                 => corep_arr(psdpg_ind :)
+  ug    (1:ilg_tp,1:ilev)          => corep_arr(ug_ind    :)
+  vg    (1:ilg_tp,1:ilev)          => corep_arr(vg_ind    :)
+  psdlg (1:ilg_tp)                 => corep_arr(psdlg_ind :)
   !
   !     * compute grid point values from spectral coeff.
   !     * convert wind images to real :: winds for physics and dynamics.
@@ -557,45 +495,40 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   !     * transforms, so only those actually being advected spectrally
   !     * are transformed.
   !
-  call fourf(pressg,four1p,nlevi, &
-                 ilh,lonsl,lmtotal, &
-                 ifax,trigs,nlatj,ilat,joff, &
-                 sc(ixp(1)),sc(ixp(2))          )
+  call fourf(lnsp, four1p, nlevi, &
+             ilh, lonsl, lmtotal, ifax, trigs, nlatj, ilat, joff)
 
-  call imvrai2 (ug,vg,psdlg,psdpg,cosj,ilg,lonp,ilev,rayon)
+  call imvrai2(ug, vg, psdlg, psdpg, &
+               cosj, ilg_tp, lonp, ilev, rayon)
   !
   do i = 1,lonp
-    pressg(i) = exp(pressg(i))
+    pressg(i) = exp(lnsp(i))
   end do ! loop 120
-  call sigcalh ( &
-                    dsgj,dshj,dlnsgj, &
-                    d1sgj,a1sgj,b1sgj, &
-                    d2sgj,a2sgj,b2sgj, &
-                    ilg, lonp, ilev, &
-                    ptoit, &
-                    pressg,ag,bg,ah,bh,alfmod &
-                    )
+
+  call sigcalh (dsgj, dshj, dlnsgj, d1sgj, a1sgj, b1sgj, &
+                d2sgj, a2sgj, b2sgj, ilg, lonp, ilev,    &
+                ptoit, pressg, ag, bg, ah, bh, alfmod)
 
   !
   !     * overwrite of above moisture/tracer fields if using s/l option.
   !     * call this even if there are no non-advected tracers for spectral
   !     * option since tracg must be copied into wtracg
   !
-  call fillnaf(tracg,wtracg,tracna(1,inp),ioff, &
-                   ntrac,ntracn,ntrspec,itradv, &
-                   ilev,ip0j,ilg,il1,il2)
+  itradv(:) = spc_tracers(:)%adv
+  tr_xref(:) = spc_tracers(:)%xref
+  call fillnaf(tracg, wtracg, tracna(1,inp), ioff, &
+               ntrac, ntracn, ntrspec, itradv, ilev, ip0j, ilg_tp, ilg, il1, il2)
   !
   !     * define grid slice of layer definition for physics.
   !
-  call levcal3 (sgbj,shtj, sgj,shj, dsgj,dshj, &
-                    ag,bg, ah,bh, acg,bcg, ach,bch, pressg, &
-                    ilev,ilev + 1,ilg,il1,il2,j,ptoit)
+  call levcal3 (sgbj, shtj, sgj,shj, dsgj, dshj, &
+                ag, bg, ah, bh, acg, bcg, ach, bch, pressg, &
+                ilev, ilev + 1, ilg, il1, il2, j, ptoit)
   !
   call calcw (wg, phys_arrays%ometrow, &
-                  cg, ug, vg, tg, psdlg, psdpg, pressg, &
-                  sgj, dsgj, dshj, dlnsgj, &
-                  a1sgj, b1sgj, a2sgj, b2sgj, db, &
-                  ilev, ilg, il1, il2)
+              cg, ug, vg, tg, psdlg, psdpg, pressg, &
+              sgj, dsgj, dshj, dlnsgj, a1sgj, b1sgj, a2sgj, b2sgj, &
+              db, ilev, ilg, ilg_tp, il1, il2)
   !==================================================================
   !     * calculate diagnostic hole-filling tendencies accumulated
   !     * over month, for both moisture and advected tracers.
@@ -611,18 +544,18 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   end do
   !
   do n = 1,ntrac
-    if (itradv(n) /= 0) then
+    if (spc_tracers(n)%adv /= 0) then
       do l = 1,ilev
         do i = il1,il2
           phys_arrays%xtpfrom(i,n) = phys_arrays%xtpfrom(i,n) + &
                               pressg(i) * dshj(i,l)/grav * &
-                              max(xmin(n) - wtracg(i,l,n),0.) * savemon * rcdt
+                              max(spc_tracers(n)%xmin - wtracg(i,l,n),0.) * savemon * rcdt
         end do
       end do
     end if
   end do
   !==================================================================
-  if (phys_options%qconsav) then
+  if (phys_diag%qconsav) then
 
 !     * for hybrid moisture variable, keep track of amount of
 !     * specific humidity used in filling holes of hybrid
@@ -643,7 +576,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
           end do
       end if
   end if
-  if (phys_options%xconsav) then
+  if (phys_diag%xconsav) then
 !     * for hybrid tracer variable, keep track of amount of
 !     * mixing ratio used in filling holes of hybrid
 !     * tracer variable (incoming wtracg < xmin, where xmin is
@@ -654,15 +587,16 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
 !
       if (itrvar == nc4to8("QHYB") .or. itrvar == nc4to8("SLQB")) then
         do n = 1,ntrac
-          if (itradv(n) /= 0) then
-            if (xref(n) == 0.) then
+          if (spc_tracers(n)%adv /= 0) then
+            if (spc_tracers(n)%xref == 0.) then
               dxodq = 1.
             else
-              dxodq = (xmin(n)/tmin(n)) * ((xmin(n)/xref(n)) ** xpow(n))
+              dxodq = (spc_tracers(n)%xmin / modl_tracers(n)%tmin) * &
+                      ((spc_tracers(n)%xmin / spc_tracers(n)%xref) ** spc_tracers(n)%xpow)
             end if
             do l = 1,ilev
             do il = il1,il2
-              dx  = max( xmin(n) - wtracg(il,l,n) , 0. )
+              dx  = max(spc_tracers(n)%xmin - wtracg(il,l,n) , 0. )
               dq = dx/dxodq
               phys_arrays%xtpfrow(il,l,n) = phys_arrays%xtpfrow(il,l,n) + dq * rcdt * saverad
             end do
@@ -674,8 +608,8 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   !=================================================================
   !     * get specific humidity on grid from moisture variable.
   !
-  call hscala5 (qg, esg, il1, il2, ilg, ilev, levs, &
-                    moist, .false., sref, spow, qmin, smin)
+  call hscala5 (qg, esg, il1, il2, ilg, ilg_tp, ilev, levs, &
+                moist, .false., sref, spow, qmin, smin)
   !
   !     * conversion of tracer variable (wtracg) to mixing ratio.
   !
@@ -685,13 +619,14 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
     !       * mixing ratio and therefore no conversion should be
     !       * done. we trick this by calling routine with "   Q".
     !
-    if (itradv(n) == 0 .or. xref(n) == 0.) then
+    if (spc_tracers(n)%adv == 0 .or. spc_tracers(n)%xref == 0.) then
       itrick = nc4to8("   Q")
     else
       itrick = itrvar
     end if
-    call hscala5(xg(1,1,n),wtracg(1,1,n), il1, il2, ilg, ilev, ilev, &
-                     itrick, .false., xref(n), xpow(n), tmin(n), xmin(n))
+    call hscala5(xg(1,1,n), wtracg(1,1,n), il1, il2, ilg, ilg, ilev, ilev, &
+                 itrick, .false., spc_tracers(n)%xref, spc_tracers(n)%xpow, &
+                 modl_tracers(n)%tmin, spc_tracers(n)%xmin)
   end do
   !==================================================================
   !     * moisture correction section.
@@ -711,7 +646,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
           qg(i,l)      = max(qg(i,l),qmin)
         end do
       end if
-     if (phys_options%qconsav) then
+     if (phys_diag%qconsav) then
         do i = il1,il2
            phys_arrays%qtpfrow(i,l) = phys_arrays%qtpfrow(i,l) + qaddrol(i,l) * rcdt * saverad
         end do
@@ -738,7 +673,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
         dq    = qg(il,l) - qold
         const = dshj(il,l) * pressg(il) * fac
         phys_arrays%qtphrom(il) = phys_arrays%qtphrom(il) + const * dq * savemon
-        if (phys_options%qconsav) then
+        if (phys_diag%qconsav) then
            dq2           = dq * dq
            phys_arrays%qtphrow(il,1) = phys_arrays%qtphrow(il,1) + const * dq * saverad
            phys_arrays%qtphrow(il,2) = phys_arrays%qtphrow(il,2) + const * dq2 * saverad
@@ -763,13 +698,13 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   !     * tracer correction section.
   !
   do n = 1,ntrac
-    if (itradv(n) /= 0) then
+    if (spc_tracers(n)%adv /= 0) then
        if (phys_options%specified_co2) then
           if (n == ico2) then
             cycle
           end if
         end if
-      if (itrvar == nc4to8("   Q") .or. xref(n) == 0.) then
+      if (itrvar == nc4to8("   Q") .or. spc_tracers(n)%xref == 0.) then
         !
         !           * fill in "HOLES" in tracer field if tracer variable is
         !           * specific concentration. the array xaddrol represents the
@@ -777,15 +712,15 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
         !
         do l = 1,ilev
           if (speccor) then
-            call holefil3(xg(1,l,n),xaddrol(1,l,n),tmin(n), &
-                              ilg,lonsl,il1,il2)
+            call holefil3(xg(1,l,n), xaddrol(1,l,n), modl_tracers(n)%tmin, &
+                          ilg, lonsl, il1, il2)
           else
             do i = il1,il2
-              xaddrol(i,l,n) = max(tmin(n) - xg(i,l,n),0.)
-              xg     (i,l,n) = max(xg(i,l,n),tmin(n))
+              xaddrol(i,l,n) = max(modl_tracers(n)%tmin - xg(i,l,n),0.)
+              xg     (i,l,n) = max(xg(i,l,n), modl_tracers(n)%tmin)
             end do
           end if
-          if (phys_options%xconsav) then
+          if (phys_diag%xconsav) then
              do i = il1,il2
                phys_arrays%xtpfrow(i,l,n)   = phys_arrays%xtpfrow(i,l,n) + &
                               xaddrol(i,l,n) * rcdt * saverad
@@ -809,7 +744,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
           dx    = xg(il,l,n) - xold
           const = dshj(il,l) * pressg(il) * fac
           phys_arrays%xtphrom(il,n)   = phys_arrays%xtphrom(il,n)   + const * dx * savemon
-          if (phys_options%xconsav) then
+          if (phys_diag%xconsav) then
             dx2             = dx * dx
             phys_arrays%xtphrow(il,1,n) = phys_arrays%xtphrow(il,1,n) + const * dx * saverad
             phys_arrays%xtphrow(il,2,n) = phys_arrays%xtphrow(il,2,n) + const * dx2 * saverad
@@ -825,7 +760,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
     do n = 1,ntrac
       do l = 1,ilev
         do il = il1,il2
-            xg(il,l,n) = xg(il,l,n) + tmin(n)
+            xg(il,l,n) = xg(il,l,n) + modl_tracers(n)%tmin
         end do
       end do
     end do
@@ -838,22 +773,24 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   !
   !     * set debug "HOOKS".
   !
-  call physici_entry_checkpoint%capture( &
-    xg, xtg, xorow, ug, utg, vg, vtg, tg, ttg, wg, qg, qtg, qorow, &
-    pressg, shtj, sgj, shj, sgbj, radjn, arearow, dlon, tmin, il1, il2 )
+  call physici_entry_checkpoint%capture(              &
+    xg, xtg, xorow, ug, utg, vg, vtg, tg, ttg,        &
+    wg, qg, qtg, qorow, pressg, shtj, sgj, shj, sgbj, &
+    radjn, arearow, dlon, il1, il2 )
   !
   !     * perform physics calculations.
   !
-  call physici (j, qg, tg, xg, ug, vg, pressg, wg, qorow, xorow,            &
-                qtg,   ttg,    xtg,    utg,    vtg,                         &
-                sgj,   shj,    sgbj,   shtj,   dsgj,   dshj,                &
-                radjn, arearow,  ilsl, jl,     dlon, envelop,               &
-                lcsw, lclw, lscosp, icsw, isbeg, israd, ismon, ishf, ivtau, &
-                dtadv,  kount, gmt, lev, il1, il2, itrac, phys_arrays)
+  call physici (j, qg, tg, xg, ug, vg, pressg, wg,               &
+                qorow, xorow, qtg, ttg, xtg, utg, vtg,           &
+                sgj,   shj,    sgbj,   shtj,   dsgj,   dshj,     &
+                radjn, arearow,  ilsl, jl,     dlon,             &
+                ivtau, dtadv, kount, gmt, lev, il1, il2, ilg_tp, &
+                itrac, phys_arrays)
 
-  call physici_exit_checkpoint%capture(                             &
-    xg, xtg, xorow, ug, utg, vg, vtg, tg, ttg, wg, qg, qtg, qorow,  &
-    pressg, shtj, sgj, shj, sgbj, radjn, arearow, dlon, tmin, il1, il2 )
+  call physici_exit_checkpoint%capture(               &
+    xg, xtg, xorow, ug, utg, vg, vtg, tg, ttg,        &
+    wg, qg, qtg, qorow, pressg, shtj, sgj, shj, sgbj, &
+    radjn, arearow, dlon, il1, il2 )
 
   !======================================================================
   !
@@ -882,7 +819,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
     !
     do n = 1,ntrac
       if (itrvar == nc4to8("   Q") .or. &
-          (itrvar == nc4to8("QHYB") .and. xref(n) == 0.) ) then
+          (itrvar == nc4to8("QHYB") .and. spc_tracers(n)%xref == 0.) ) then
         do l = 1,ilev
           do il = il1,il2
             xorow  (il,l,n) = xorow(il,l,n) - xaddrol(il,l,n)
@@ -898,8 +835,8 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   ! *              identical to QTG and WTRACTG will be identical to XTG
   ! *              (assuming ilev=levs for moisture).
   !
-  call tendcl8(estg,esg,qorow,ilg,il1,il2,ilev,levs, &
-                   dtadv,moist,sref,spow)
+  call tendcl8(estg, esg, qorow, ilg_tp, ilg, il1, il2, ilev, levs, &
+               dtadv, moist, sref, spow)
   !
   ! * Calculate vertical integral of absolute value of hybrid moisture tendency.
   !
@@ -916,14 +853,14 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
     ! * ratio and therefore no conversion should be done.
     ! * We "trick" this by calling the routine with "   Q".
     !
-    if (itradv(n) == 0 .or. xref(n) == 0.) then
+    if (spc_tracers(n)%adv == 0 .or. spc_tracers(n)%xref == 0.) then
       itrick = nc4to8("   Q")
     else
       itrick = itrvar
     end if
-    call tendcl8(wtractg(1,1,n),wtracg(1,1,n),xorow(1,1,n), &
-                 ilg,il1,il2,ilev,ilev, &
-                 dtadv,itrick,xref(n),xpow(n))
+    call tendcl8(wtractg(1,1,n), wtracg(1,1,n), xorow(1,1,n), &
+                 ilg, ilg, il1, il2, ilev, ilev, &
+                 dtadv, itrick, spc_tracers(n)%xref, spc_tracers(n)%xpow)
     !
     ! * Calculate vertical integral of absolute value of hybrid tracer tendency.
     !
@@ -951,7 +888,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
 !
 ! * calculate accumulated mean and variance of physics moisture source/sinks.
 !
-  if (phys_options%qconsav) then
+  if (phys_diag%qconsav) then
     do l = 1,ilev
       do il = il1,il2
         const         = dshj(il,l) * pressg(il) * fac
@@ -965,7 +902,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
 !
 !     * calculate accumulated variance of physics tracer source/sinks.
 !
-  if (phys_options%xconsav) then
+  if (phys_diag%xconsav) then
     do n = 1,ntrac
       do l = 1,ilev
         do il = il1,il2
@@ -985,10 +922,8 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   !
   iqen = 0
   iten = 0
-  if (moist /= nc4to8("SL3D") .and. &
-      moist /= nc4to8("SLQB"))      iqen = 1
-  if (itrvar /= nc4to8("SL3D") .and. &
-      itrvar /= nc4to8("SLQB"))      iten = 1
+  if (moist /= nc4to8("SL3D") .and. moist /= nc4to8("SLQB"))   iqen = 1
+  if (itrvar /= nc4to8("SL3D") .and. itrvar /= nc4to8("SLQB")) iten = 1
   !
   !     * magnitudes of local mass correction. the goal is
   !     * to calculate the correction proportional to the time rate of
@@ -1038,35 +973,38 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   !
   !     * save physics grid results into pak arrays.
   !
-#include "pack10.h"
-  ! call phys_arrays_pack(phys_arrays, ioff, il1, il2, ioffz, il1z)
+  call phys_arrays_pack(phys_arrays, ioff, il1, il2, ioffz, il1z, kount)
   !
 ! cosp output
 ! put the accumulating arrays from cosp into the output arrays
-  if (phys_options%use_cosp) then
+  if (phys_diag%use_cosp) then
      call canam_cosp_output(ioff, il1, il2, ilev)
-  end if
 
+     call deallocate_cosp_acc_arrays()
+     call deallocate_cosp_swath_acc_arrays()
+  end if
+  !
   !     * call fillnab even if there are no non-advected tracers for spectral
   !     * option since the advected tracers in wtractg must be copied into
   !     * tractg.
   !
-  call fillnab(tracna(1,inp),wtractg,tractg,dtadv,ioff, &
-                   ntrac,ntracn,ntrspec,itradv, ilev,ip0j,ilg,il1,il2)
+  call fillnab(tracna(1,inp), wtractg, tractg, dtadv, ioff, &
+               ntrac, ntracn, ntrspec, itradv, ilev, ip0j, ilg, ilg_tp, il1, il2)
   !
   ! * finally, compute contributions to global integrals for this pass.
   !
-  call enerqx4(totenerj(1,4,j),qmomj(1,j),  phys_arrays%qwf0rol,scalj(1,j), &
-               tracolj (1,1,j),tmomj(1,1,j),phys_arrays%xwf0rol,tscalj(1,1,j), &
+  call enerqx4(totenerj(1,4,j), qmomj(1,j), phys_arrays%qwf0rol, &
+               scalj(1,j), tracolj (1,1,j), tmomj(1,1,j),   &
+               phys_arrays%xwf0rol, tscalj(1,1,j),        &
                xorow, itrac, ntrac, iten, qorow, pressg, iqen, &
                dshj, il1, il2, ilg, ilev, lonsl, wj)
 
-  call ener9  (totenerj(1,1,j),totenerj(1,2,j),totenerj(1,3,j), &
-               totenerj(1,5,j),totenerj(1,6,j), &
-               tficxj(1,1,j),tphsxj(1,1,j),xaddrol,xtg, &
-               xref,itrac,ntrac,itrvar, tficqj(1,j),  qaddrol, &
-               pg,cg,tg,ug,vg,pressg, &
-               moist,dsgj,dshj,ilg,lonp,ilev,lonsl,wj,sc(ie(1))  )
+  call ener9  (totenerj(1,1,j), totenerj(1,2,j), totenerj(1,3,j), &
+               totenerj(1,5,j), totenerj(1,6,j),               &
+               tficxj(1,1,j), tphsxj(1,1,j), xaddrol, xtg,     &
+               tr_xref, itrac, ntrac, itrvar, tficqj(1,j), qaddrol, &
+               pg, cg, tg, ug, vg, pressg, &
+               moist, dsgj, dshj, ilg, ilg_tp, il1, il2, ilev, lonsl, wj)
   !
   ! * Do quadrature for bwgk and qfso. fractions in
   ! * quadrature for lakes fresh water conservation.
@@ -1089,15 +1027,15 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, four1p, nlevi, &
   !
   ! * Rescale tendency terms in old tradition.
   !
-  call vraimap(vtg,utg,ilg,lonp,ilev,cosj,rayon)
+  call vraimap(vtg, utg, ilg, lonp, ilev, cosj, rayon)
   !
   ! * Fourier transform of physics grid tendencies.
   !
-  call fourb (fourp1,ttg,nlevo, ilh,nlatj,ilat,joff,lmtotal, &
-              lonsl,ifax,trigs, sc(ixp(1)),sc(ixp(2)) )
+  call fourb (fourp1, ttg, nlevo, ilh, nlatj, ilat, joff, lmtotal, &
+              lonsl, ifax, trigs)
 
-  deallocate(sc)
-!  call phys_arrays_destructor(phys_arrays)
+  deallocate(corep_arr)
+  call phys_arrays_destructor(phys_arrays)
 
   return
 end subroutine core18p

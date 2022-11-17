@@ -1,6 +1,3 @@
-#include "cppdef_config.h"
-#include "cppdef_sizes.h"
-
 !> \file
 !> \brief Brief description of the routine purpose.
 !!
@@ -92,23 +89,26 @@ module psizes_19
   integer, parameter :: ican = 4
   integer, parameter :: icanp1 = ican + 1
   !
-  !     * number of soil layers in class
+  !     * number of soil layers in classic
   !
-#if defined agcm_classic
-  integer, parameter  :: ignd = 20
-  real, parameter , dimension(ignd) :: delz = (/0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.2,0.3,0.4,0.5,1.0,3.0,5.0,15.0,30.0,5.0/)
-  real, parameter , dimension(ignd) :: zbot = (/0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1.0,1.2,1.5,1.9,2.4,3.4,6.4,11.4,26.4,56.4,61.4/)
-#else
-  integer, parameter :: ignd = 3
-  real, parameter , dimension(ignd) :: delz = (/0.10,0.25,3.75/)
-  real, parameter , dimension(ignd) :: zbot = (/0.10,0.35,4.10/)
-#endif
+  integer, parameter  :: ignd_20 = 20
+  real, target, dimension(ignd_20) :: delz_20 = (/0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.2,0.3,0.4,0.5,1.0,3.0,5.0,15.0,30.0,5.0/)
+  real, target, dimension(ignd_20) :: zbot_20 = (/0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1.0,1.2,1.5,1.9,2.4,3.4,6.4,11.4,26.4,56.4,61.4/)
+  !
+  !     * number of soil layers in class/ctem
+  !
+  integer, parameter :: ignd_3 = 3
+  real, target, dimension(ignd_3) :: delz_3 = (/0.10,0.25,3.75/)
+  real, target, dimension(ignd_3) :: zbot_3 = (/0.10,0.35,4.10/)
+  !
+  integer :: ignd
+  real, pointer, dimension(:) :: delz, zbot
   !
   !     * number of vegetation types
   !
   integer, parameter :: ictem = 9
   integer, parameter :: ictemp1 = ictem + 1
-  integer, parameter :: ictemp2 = ictem + 2 ! iccp2 in classicParams (CLASSIC)
+  integer, parameter :: ictemp2 = ictem + 2 ! iccp2 in classicParams (classic)
 
   integer, dimension(4), parameter :: nol2pfts = (/ 2, 3, 2, 2 /)
   integer, parameter :: l2max = 3
@@ -122,21 +122,16 @@ module psizes_19
   !
   !     * gathered array sizes.
   !
-#ifdef use_spectral
-  integer, parameter :: ilglc=ilgl*ican !<
-  integer, parameter :: ilgim=ilg*im !<
-#else if defined use_gem
   integer :: ilglc
   integer :: ilgim
-#endif
 
   !.....ozone
 
   !     * switch for input ozone distribution
-  integer, parameter :: ioztyp = _PAR_IOZTYP
+  integer :: ioztyp
 
   !     * number of ozone levels
-  integer, parameter :: levoz = _PAR_LEVOZ
+  integer :: levoz
 
   !     * number of levels in randel ozone dataset
   integer, parameter :: levozc = 24
@@ -144,18 +139,14 @@ module psizes_19
   !...Oxidants
 
   !   * switch for input oxidants distribution
-  integer, parameter :: ioxtyp = _PAR_IOXTYP
+  integer :: ioxtyp
 
   !   * number of oxidants levels
-  integer, parameter :: levox = _PAR_LEVOX
+  integer :: levox
 
   !.....stratospheric aerosols
   !     * number of levels in ethz stratospheric aerosols dataset
-#if defined explvol
-      integer, parameter :: levsa = 70
-#else
-      integer, parameter :: levsa = 1
-#endif
+  integer :: levsa = 1
 
   !.....radiation
 
@@ -172,18 +163,10 @@ module psizes_19
   integer, parameter :: levair = 25
 
 
-#if defined use_mcica
-      integer, parameter :: mcica = 1
-#else
-      integer, parameter :: mcica = 0
-#endif
+  integer :: mcica = 0
 
   ! nxloc => number of subcolumns to use for mcica
-#if (defined(use_mcica) || defined(use_cosp))
-      integer, parameter :: nxloc = 150
-#else
-      integer, parameter :: nxloc = 1
-#endif
+  integer :: nxloc = 1
 
 !NOTE: The following 3 variables (nrfp, levrf, and max_sam) are not paramaters,
 !      but initial value; they can and will be reset in the rad_force2 module
@@ -197,28 +180,26 @@ module psizes_19
   ! potential maximum number of samples that will be taken in the mcica computations
   integer :: max_sam = 1
 
-#if (defined(use_mcica) || defined(use_cosp))
 ! define the pdf to use for the horizontal variability of cloud condensate
 ! idist = 1 use beta distribution
 ! idist = 2 use gamma distribution
-      integer, parameter :: idist = 2
+   integer, parameter :: idist = 2
 
 ! ioverlap = 0 => maximum-random overlap of clouds (cccma)
 ! ioverlap = 1 => maximum-random overlap of clouds (geleyn and hollingsworth)
 ! ioverlap = 2 => set overlap using decorrelation lengths
-      integer, parameter :: ioverlap = 2
+   integer, parameter :: ioverlap = 2
 
 ! horizontal variability flag for cloud generator
 ! ipph = 0 => homogeneous clouds
 ! ipph = 1 => inhomogeneous clouds
-      integer, parameter :: ipph = 1
+   integer, parameter :: ipph = 1
 
 ! ipph_re = 0 => homogeneous effective radius in clouds
 ! ipph_re = 1 => inhomogeneous effective radius in clouds
 ! ivers = 1, 2 or 3 => sets the level of mcica noise (1 clds (most noise), 2 spec, 3 ref (least noise))
-      integer, parameter :: ipph_re = 0
-      integer, parameter :: ivers = 1
-#endif
+   integer, parameter :: ipph_re = 0
+   integer, parameter :: ivers = 1
 
 contains
 
@@ -244,12 +225,9 @@ contains
     implicit none
     integer, intent(inout) :: ipid
     !.......perform consistency checks on parmsub parameters
-#ifdef use_spectral
     if (nnodex < 1)                 call xit("INPARMS", - 1)
-#if defined transient_ozone_concentrations
-        !   * only randel and cmip6 ozone have transient data !
-        if (ioztyp /= 4 .and. ioztyp /= 6) call xit("INPARMS", - 2)
-#endif
+    !
+
     if (ioztyp < 1 .or. ioztyp > 6)  call xit("INPARMS", - 3)
 
     ! * permitted choices for oxidants.
@@ -270,6 +248,13 @@ contains
     if (mod(nlatd,nnodex) /= 0)     call xit("INPARMS", - 10)
     if (mod(ilat, nlatj) /= 0)      call xit("INPARMS", - 11)
     if (mod(ilatd,nlatjd) /= 0)     call xit("INPARMS", - 12)
+    !
+    !     * abort if lm is not a multiple of "NNODEX", since otherwise this will
+    !     * result in bad load-balancing for the legendre transform among
+    !     * nodes (due to high-low wave number pairing).
+    !     * note: use "NNODEX" instead of "NNODE" because "NNODE" is
+    !     *       integer*4 :: and code may not compile for "MOD" intrinsic !
+    !
     if (mod(lmtotal,nnodex) /= 0)   call xit("INPARMS", - 13)
     if (mod(lmtotal,2) /= 0)        call xit("INPARMS", - 14)
     if (mod(latotal,nnodex) /= 0)   call xit("INPARMS", - 15)
@@ -321,7 +306,6 @@ contains
 
     if (ipid  > maxlen)            call xit("INPARMS", - 18)
     !
-#endif
     return
   end subroutine inparms_16
 

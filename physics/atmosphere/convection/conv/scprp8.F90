@@ -10,12 +10,12 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
                   rrl,grav,cpres,eps1,eps2,a,b, &
                   buoy,tdry,tfe,wc,tstar, &
                   tauc,dz,tc,dc,ec,pe,pd,alpha,alphm,hct,qct,qlct, &
-                  xct,neqp,achpa,xcta,xga,sc,rhoa,amhval, &
-                  rgas,rgasv,tvfa,gamma,dadzf,wrk,afmax, &
+                  xct,neqp,xcta,xga,sc,rhoa,amhval, &
+                  rgas,tvfa,gamma,dadzf,wrk,afmax, &
                   iskip,phsrow,ishall,lsvchem, &
                   dct,dzo,dto,qlwc,scdn,ipam,  &
   ! Optional; used when gas-phase chemistry is active:
-                  aqfrac, chnrya, chnryb)
+                  aqfrac, chnrya, chnryb, switch_gas_chem)
 
   !-----------------------------------------------------------------------
   !     * feb 10/2015 - m.lazare/    new routine for gcm18:
@@ -52,7 +52,6 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
 
   use tracers_info_mod, only: modl_tracers, iso2, iso4, ihpo, issa, issc
   use chem_params_mod, only : jpwetr
-  use phys_parm_defs, only : switch_gas_chem
 
   implicit none
   real, intent(in) :: a
@@ -79,8 +78,8 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   integer, intent(in) :: ntraca    !< Total number of tracers in convection (sulfur cycle, convective momentum drag plus prognostic tracers) \f$[unitless]\f$
   logical, intent(in) :: lsvchem  !< Switch to save extra chemistry diagnostics \f$[unitless]\f$
+  logical, intent(in) :: switch_gas_chem  !< Switch for gas-phase chemistry \f$[unitless]\f$
   real, intent(in) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
-  real, intent(in) :: rgasv  !< Ideal gas constant for moist air \f$[J kg^{-1} K^{-1}]\f$
   real, intent(in) :: rrl
   real, intent(in) :: tvfa
   !
@@ -154,8 +153,6 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   real, intent(out), dimension(ilg,ilev,jpwetr) :: aqfrac
   ! Local variables used for gas-phase chemistry:
   real :: chenry, rgcnst, tinv1
-  !
-  real, intent(in), dimension(ilg,ilev,neqp) :: achpa !< Variable description\f$[units]\f$
   !
   !     * single-level work fields.
   !
@@ -270,6 +267,8 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   real*8   :: dtdf
   real*8   :: dqdf
   real*8   :: dqsdt
+  !
+  real, dimension(ilg,ilev,neqp) :: achpa !< CHEMICAL PARAMETERS, I.E. HENRY'S LAW CONSTANTS ETC.\f$[units]\f$
   !
   !==================================================================
   ! physical (adjustable) parameters

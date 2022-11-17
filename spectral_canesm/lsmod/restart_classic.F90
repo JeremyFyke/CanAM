@@ -1,14 +1,10 @@
-#include "cppdef_config.h"
-
 !> \file
 !> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
 
-subroutine restart_classic(in, lu, &
-                           lct, lgt, lctem, lctg, lctemg, &
-                           lev, ibuf, idat, kount, khem, gll)
+subroutine restart_classic(in, lu, lev, ibuf, kount, khem, gll)
   !
   !     * Jun 30/2022 - E.Chan  - New routine based on restart_ctem
   !     *                       - Note that lctem (defined in hydlabt) is
@@ -28,43 +24,14 @@ subroutine restart_classic(in, lu, &
   !
   use psizes_19
   use compak
-#if (defined(pla) && defined(pam))
-      use compar
-#endif
+  use io_labels, only : lct, lgt, lctem, lctg, lctemg
   !
   implicit none
   integer, intent(in) :: in
-  integer :: itime
-  integer, intent(in) :: khem
-  integer :: kk
-  integer :: l
-  integer :: klen
-  integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
-  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: lu
-  integer :: nc4to8
-  integer :: ntlc
-  integer :: ntlc1
-  integer :: ntlcg
-
-  !
-  !     * common block to hold information pertinent to mpi.
-  !     * in particular, this is shared with the i/o routines (for input).
-  !     * these variables are defined in section 0.
-  !
-  integer*4 :: mynode !<
-  common /mpinfo/ mynode
-
-  integer, dimension(8) :: jbuf !<
-  integer, intent(in) :: lct(ntld*icanp1) !< Variable description\f$[units]\f$
-  integer, intent(in) :: lgt(ntld*ignd) !< Variable description\f$[units]\f$
-  integer, intent(in) :: lctem(ntld*ictemp1) !< Variable description\f$[units]\f$
-  !integer, intent(in) :: lctem(ntld*ictemp2) !< Variable description\f$[units]\f$
-  integer, intent(in) :: lctg(ntld*ignd*ican) !< Variable description\f$[units]\f$
-  !integer, intent(in) :: lctemg(ntld*ignd*ictem) !< Variable description\f$[units]\f$
-  integer, intent(in) :: lctemg(ntld*ignd*ictemp2) !< Variable description\f$[units]\f$
-
-  integer :: lctem2(ntld*ictemp2) !< If lctem(ntld*ictemp2) is declared, then just use it.
+  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
+  integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
+  integer, intent(in) :: khem
   !
   !     * work field for i/o.
   !
@@ -73,8 +40,18 @@ subroutine restart_classic(in, lu, &
   !     * input/output work arrays (must be contiguous).
   !
   integer, intent(inout), dimension(8) :: ibuf !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(1) :: idat !< Variable description\f$[units]\f$
-  !
+
+  integer :: itime
+  integer :: kk
+  integer :: l
+  integer :: klen
+  integer :: nc4to8
+  integer :: ntlc
+  integer :: ntlc1
+  integer :: ntlcg
+  integer :: lctem2(ntld*ictemp2) !< If lctem(ntld*ictemp2) is declared, then just use it.
+
+  integer, dimension(8) :: jbuf !<
   logical :: ok !<
   !==================================================================
   ! physical (adjustable) parameters

@@ -11,7 +11,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
                      bcsrow, tcsrow, cvmc, smct, cqfxrow, chfxrow, sclf,      &
                      xsrc, xsnk, scdn, slwc, lsvconv, lsvchem,                &
   ! Additional optional variables used by gas-phase chemistry:
-                     chnrya, chnryb, irnpos)
+                     chnrya, chnryb, irnpos, switch_gas_chem)
 
   !-------------------------------------------------------------------------
   !     * feb 02/2017 - m.lazare.    remove references to (unused) capen.
@@ -75,7 +75,6 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   !                emergency feature in tdcal.
   !  w  * acorx    correction factor for cloud base mass flux, used in
   !                emergency feature in tdcal (for tracers).
-  !  W  * ACHPA    CHEMICAL PARAMETERS, I.E. HENRY'S LAW CONSTANTS ETC.
   !  w  * alpha    gathered parameter for cloud-top entrainment
   !                (dimensionless,for cloud vertical coordinates).
   !  w  * amhval   work array to store row of "AMH" required for  phs
@@ -250,7 +249,6 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   use phys_consts, only : grav, rgas, rgasv, cpres, hv, eps1, eps2, a, b, tvfa
   use tracers_info_mod, only: modl_tracers
   use chem_params_mod,  only: jpwetr
-  use phys_parm_defs,   only: switch_gas_chem
 
   implicit none
 
@@ -274,6 +272,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   integer, intent(in) :: ntra_cnv    !< Total number of tracers in convection (sulfur cycle, convective momentum drag plus prognostic tracers) \f$[unitless]\f$
   logical, intent(in) :: lsvchem  !< Switch to save extra chemistry diagnostics \f$[unitless]\f$
   logical, intent(in) :: lsvconv  !< Switch to save extra convection diagnostics \f$[unitless]\f$
+  logical, intent(in) :: switch_gas_chem  !< Switch for gas-phase chemistry \f$[unitless]\f$
   !
   !     * multi-level i/o fields.
   !
@@ -396,7 +395,6 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   real, dimension(ilg,ilev,ntra_cnv) :: xga
   real, dimension(ilg,ilev,ntra_cnv) :: xcta
   real, dimension(ilg,ilev,ntra_cnv) :: rua
-  real, dimension(ilg,ilev,neqp)   :: achpa
   real, dimension(ilg,ntrac)       :: acorx
   real, dimension(ilg,ilev)        :: hmng
   real, dimension(ilg,ilev)        :: pg
@@ -778,11 +776,11 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
               lnb,fct,qstc,pfg,cond,auto,ru,rua, &
               hv,grav,cpres,eps1,eps2,a,b,buoy,tdry,tfe,wc,tstar, &
               tauc,dz,tc,dc,ec,pe,pd,alpha,wrk1,hct,qct,qlct, &
-              xct,neqp,achpa,xcta,xga,sc,rhoa,amhval, &
-              rgas,rgasv,tvfa,gamma,dadzf,wrk2,wrk3, &
+              xct,neqp,xcta,xga,sc,rhoa,amhval, &
+              rgas,tvfa,gamma,dadzf,wrk2,wrk3, &
               iskip,phsrow,ishall,lsvchem, &
               dct,dzo,dt,qlwc,scdn,ipam, &
-              aqfrac, chnrya, chnryb )
+              aqfrac, chnrya, chnryb, switch_gas_chem )
   !
   !     * limit cloud base mass flux to its theoretical maximum value.
   !

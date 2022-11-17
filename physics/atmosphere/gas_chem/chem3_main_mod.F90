@@ -23,7 +23,6 @@ contains
   !     Calls photolysis2.f, jayno.f, mamchmf2.f, chemheat.f.
   ! ---------------------------------------------------------------------------
 
-  use phys_parm_defs, only  : switch_gas_chem
   use msizes, only          : ilg, ilev, ntrac
   use tracers_info_mod, only: ntracgas, modl_tracers,    &
 ! Formerly common block ITRIND
@@ -82,12 +81,6 @@ contains
   common /mpinfo/ mynode
 
 ! -----------------------------------------------------------------------------
-
-  ! Reality check...
-  !if (switch_gas_chem .and. mynode == 0 .and. kount == 0) then
-  !  write(6,*) "chem3.F90: total tracers:", ntrac
-  !  write(6,*) "            chem tracers:", ntracgas
-  !endif
 
   ! Add new parameter to determine interactive water option
   if (linto3) then

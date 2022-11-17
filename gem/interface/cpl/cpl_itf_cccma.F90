@@ -181,11 +181,6 @@ contains
                 call send_data_rec(rdata=temp_frac_land_mask, dest=cpl_master, rec_name="FLND_atm", dbg=1)
             endif
 
-            ! send step information to the coupler - REMOVE THIS ONCE atm_delt IS SENT
-            if ( myrank == atm_master ) then
-                call MPI_SEND(delt, 1, MPI_REAL, cpl_master, 2, model_communicator, ierror)
-            endif
-
             return
       end function cpl_init
 

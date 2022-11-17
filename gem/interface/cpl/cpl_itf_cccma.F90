@@ -32,14 +32,17 @@ module cpl_itf
     use com_cpl,     only: atm_lat, atm_lon, atm_earth_radius, atm_grid_cell_area
     use com_cpl,     only: atm_send_var, atm_n_send_var
     use com_cpl,     only: atm_recv_var, atm_n_recv_var
-    use com_cpl,     only: atm_delt
+    use com_cpl,     only: atm_delt, atm_ksteps
     use com_cpl,     only: atm_forcing_from_file
+    use com_cpl,     only: cpl_initialize_events
+    use com_cpl,     only: send_data_rec
+    use com_cpl,     only: err_exit
     use phys_consts, only: earths_radius => rayon
     use phys_consts, only: pi
     use phy_options, only: delt
     use cpl_gem,     only: cpl_init_uniform_grid_coords
     use cpl_gem,     only: define_atm_send_list, define_atm_recv_list
-    use cpl_gem,     only: agcm_options ! GET THIS FROM agcm_config_mod once brought into this version
+    use cpl_gem,     only: agcm_options ! GET THIS FROM agcm_config_mod ONCE BROUGHT INTO THIS VERSION
 
     implicit none
 
@@ -53,8 +56,11 @@ module cpl_itf
     public
 
     ! Externally-accessible constants and variables
-    integer, parameter :: CPL_COMPATIBILITY_LVL = 1 ! CSS: not sure what this is for
+    integer, parameter :: CPL_COMPATIBILITY_LVL = 2 ! CSS: not sure what this is for
     logical :: cpl_continue
+
+    ! TEMPORARY FRACTIONAL LAND MASK
+    real(REAL64), allocatable, dimension(:)   :: temp_frac_land_mask
 
 contains
       integer function cpl_nml (F_namelistf_S, F_unout)
@@ -95,10 +101,11 @@ contains
             real   , intent(in)          :: F_dt,F_z0LAT(:)
 
             ! LOCAL
-            integer :: myrank, ierror
+            integer :: myrank, ierror, i, j, indx
 
             cpl_init= 0
             cpl_continue = .true.
+            call MPI_COMM_RANK(model_communicator, myrank, ierror)
 
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             ! load common coupelr namelist params
@@ -111,7 +118,6 @@ contains
             ! Many of these were set in coupler_atm_init, for the spectral model.
             !   Currently, we leave the following empty
             !       atm_kstart
-            !       atm_ksteps
             !       atm_kount
             !       atm_kfinal
             !   As there is no equivalent in GEM (at the moment)
@@ -119,6 +125,7 @@ contains
             atm_nlon = 360  ! hard coded for now
             atm_nlat = 180  ! hard coded for now
             atm_delt = nint(delt,8)
+            atm_ksteps = 12 ! how many time steps between exchanges with the coupler
 
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             ! initialize grid information
@@ -151,8 +158,30 @@ contains
                                         agcm_config_options = agcm_options,              &
                                         from_file = atm_forcing_from_file)
 
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            ! Initialize the events list
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            call cpl_initialize_events()
+
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            ! Transfer fractional land mask to coupler
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            ! HERE WE CREATE BS FRACTIONAL LAND MASK ARRAYS - once we have the real one, we will send that
+            allocate(temp_frac_land_mask(atm_nlon*atm_nlat))
+            temp_frac_land_mask = 0
+            do i = 1,atm_nlon
+                do j = 1,atm_nlat
+                    indx = atm_nlon*(j-1) + i
+                    if ( i == j ) then
+                        temp_frac_land_mask(indx) = 1
+                    end if
+                end do
+            end do
+            if ( myrank == atm_master ) then
+                call send_data_rec(rdata=temp_frac_land_mask, dest=cpl_master, rec_name="FLND_atm", dbg=1)
+            endif
+
             ! send step information to the coupler - REMOVE THIS ONCE atm_delt IS SENT
-            call MPI_COMM_RANK(model_communicator, myrank, ierror)
             if ( myrank == atm_master ) then
                 call MPI_SEND(delt, 1, MPI_REAL, cpl_master, 2, model_communicator, ierror)
             endif

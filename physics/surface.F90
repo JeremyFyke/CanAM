@@ -20,12 +20,12 @@
 !
   use agcm_types_mod,   only: phys_arrays_type
   use agcm_types_mod,   only: phys_options
+  use agcm_types_mod,   only: phys_diag
   use psizes_19,        only: ilev, ntrac, im, ican, ilgm, nbs
   use times_mod,        only: delt, iday, kstart
   use phys_consts,      only: grav, rgas, sbc
   use tracers_info_mod, only: ico2
   use chem_params_mod,  only: nvdep
-  use phys_parm_defs,   only: switch_gas_chem
   implicit none
 
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
@@ -321,14 +321,14 @@
     end if
   end do
 
-  if (phys_options%pla .and. phys_options%pfrc) then
+  if (phys_options%pla .and. phys_diag%pfrc) then
      depbrox(il1:il2) = pa%bcdpfrow(il1:il2)
   else
      depbrox(il1:il2) = pa%depbrow(il1:il2)
   end if
   !
   ! Initialize dry deposition velocities if chemistry is on
-  if (switch_gas_chem) vddprox(:,:) = 0.0
+  if (phys_options%gas_chem) vddprox(:,:) = 0.0
   !
   !     * zero out fields corresponding to rot variables which are used
   !     * over both land and water.
@@ -458,7 +458,7 @@
   !
   !===========================================================================
   !
-  if (switch_gas_chem) then
+  if (phys_options%gas_chem) then
      pa%vddprow = vddprox
      pa%vdsfrow = vdsfrox
   end if
@@ -547,7 +547,7 @@
     end do
   end do
 
-  if (phys_options%xtradust) then
+  if (phys_diag%xtradust) then
       do il=il1,il2
         pa%zspdrow(il) = pa%zspdrow(il) + zspd(il)    * saverad
         pa%gustrow(il) = pa%gustrow(il) + gustrol(il) * saverad

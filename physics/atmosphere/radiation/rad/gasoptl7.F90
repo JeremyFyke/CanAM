@@ -60,75 +60,26 @@ subroutine gasoptl7(taug, gw, dp, ib, ig, o3, q, co2, ch4, an2o, &
   !     inpt:  number of the level for the standard input data pressures c
   !     mcont: the highest level for water vapor continuum calculation   c
   !----------------------------------------------------------------------c
+  use ckdlw4, only : gwl1, gwl2, gwl3, gwl4, gwl5, gwl6, gwl7, gwl8, gwl9, &
+                     cl1co2, cl1h2o, cl2cf, cl2cs, cl2h2o,                 &
+                     cl3cf, cl3ch4, cl3cs, cl3h2o,                         &
+                     cl4cf, cl4ch4, cl4cs, cl4f12, cl4h2o, cl4n2o,         &
+                     cl5cf, cl5cs, cl5f11, cl5f12, cl5h2o, cl5o3,          &
+                     cl6cf, cl6cs, cl6f11, cl6f12, cl6h2o,                 &
+                     cl7cf, cl7co2d, cl7co2u, cl7cs, cl7h2od, cl7h2ou, cl7n2o, cl7o3, &
+                     cl8cf, cl8cs, cl8h2o, cl9cf, cl9cs, cl9h2o, mtl
   implicit none
-  real :: can2o
-  real, dimension(5,18) :: cl1co2
-  real, dimension(5,18) :: cl1h2o
-  real, dimension(5,3) :: cl2cf
-  real, dimension(5,3) :: cl2cs
-  real, dimension(5,18) :: cl2h2o
-  real, dimension(5,4,2) :: cl3cf
-  real, dimension(2) :: cl3ch4
-  real, dimension(5,4,2) :: cl3cs
-  real, dimension(5,18,2) :: cl3h2o
-  real, dimension(5,4,5) :: cl4cf
-  real, dimension(5,18,5) :: cl4ch4
-  real, dimension(5,4,5) :: cl4cs
-  real, dimension(5) :: cl4f12
-  real, dimension(5,18,5) :: cl4h2o
-  real, dimension(5,18,5) :: cl4n2o
-  real, dimension(5,4,2) :: cl5cf
-  real, dimension(5,4,2) :: cl5cs
-  real, dimension(2) :: cl5f11
-  real, dimension(2) :: cl5f12
-  real, dimension(5,18,2) :: cl5h2o
-  real, dimension(5,18,2) :: cl5o3
-  real, dimension(5,4,3) :: cl6cf
-  real, dimension(5,4,3) :: cl6cs
-  real, dimension(5,18,3) :: cl6f11
-  real, dimension(5,18,3) :: cl6f12
-  real, dimension(5,18,3) :: cl6h2o
-  real, dimension(5,5,4,3) :: cl7cf
-  real, dimension(5,5,7,3) :: cl7co2d
-  real, dimension(5,11,3) :: cl7co2u
-  real, dimension(5,5,4,3) :: cl7cs
-  real, dimension(5,5,7,3) :: cl7h2od
-  real, dimension(5,11,3) :: cl7h2ou
-  real, dimension(3) :: cl7n2o
-  real, dimension(3) :: cl7o3
-  real, dimension(5,6,4) :: cl8cf
-  real, dimension(5,6,4) :: cl8cs
-  real, dimension(5,18,6) :: cl8h2o
-  real, dimension(5,6,4) :: cl9cf
-  real, dimension(5,6,4) :: cl9cs
-  real, dimension(5,18,4) :: cl9h2o
-  real :: crmco2
-  real :: fact
   real, intent(inout) :: gw
-  real, dimension(1) :: gw1
-  real, dimension(1) :: gw2
-  real, dimension(2) :: gw3
-  real, dimension(5) :: gw4
-  real, dimension(2) :: gw5
-  real, dimension(3) :: gw6
-  real, dimension(3) :: gw7
-  real, dimension(6) :: gw8
-  real, dimension(4) :: gw9
-  integer :: i
   integer, intent(in) :: ib
   integer, intent(in) :: ig
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer :: init
-  integer :: k
   integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
-  integer :: lc
   integer, intent(in) :: lev1  !< Vertical level at which pressure becomes greater than 1 hPa \f$[unitless]\f$
   integer, intent(in) :: mcont!< Highest model level for water vapor continuum calculation \f$[1]\f$
-  integer :: mtl
   !
-  real, intent(inout), dimension(ilg,lay) :: taug !< Gas optical thickness \f$[1]\f$
+  real, intent(out), dimension(ilg,lay) :: taug !< Gas optical thickness \f$[1]\f$
   !
   real, intent(in), dimension(ilg,lay) :: dp !< Airmass path for layer \f$[gram/cm^2]\f$
   real, intent(in), dimension(ilg,lay) :: o3 !< O3 mixing ratio \f$[gram/gram]\f$
@@ -146,6 +97,14 @@ subroutine gasoptl7(taug, gw, dp, ib, ig, o3, q, co2, ch4, an2o, &
   integer, intent(in), dimension(ilg,lay) :: inptr !< Number of the selected standard input H2O/CO2 ratio \f$[1]\f$
   integer, intent(in), dimension(ilg,lay) :: inpt !< Level number of the standard input pressures \f$[1]\f$
   logical, intent(in) :: gh !< If is true, use large gaseous optical thickness group for calculations \f$[1]\f$
+  !
+  real :: can2o
+  real :: crmco2
+  real :: fact
+  integer :: i
+  integer :: init
+  integer :: k
+  integer :: lc
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -159,22 +118,8 @@ subroutine gasoptl7(taug, gw, dp, ib, ig, o3, q, co2, ch4, an2o, &
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
+  taug = 0.0
   !
-  common /bandl1/  gw1,  cl1h2o, cl1co2
-  common /bandl2/  gw2,  cl2h2o, cl2cs, cl2cf
-  common /bandl3/  gw3,  cl3h2o, cl3ch4, cl3cs, cl3cf
-  common /bandl4/  gw4,  cl4h2o, cl4n2o, cl4ch4, cl4cs, cl4cf, cl4f12
-  common /bandl5/  gw5,  cl5h2o, cl5o3, cl5cs, cl5cf, cl5f11, cl5f12
-  common /bandl6/  gw6,  cl6h2o, cl6f11, cl6f12, cl6cs, cl6cf
-  common /bandl7/  gw7,  cl7h2ou, cl7h2od, cl7co2u, cl7co2d, cl7n2o, cl7o3, cl7cs, cl7cf
-  common /bandl8/  gw8,  cl8h2o, cl8cs, cl8cf
-  common /bandl9/  gw9,  cl9h2o, cl9cs, cl9cf
-  !
-  !     * number of vertical levels in absorber pressure-based coefficient
-  !     * array ("m" references non-saturated bands active below 1 mb only).
-  !
-  data mtl /18/
-  !=======================================================================
   if (ib == 1) then
     !
     !----------------------------------------------------------------------c
@@ -198,7 +143,7 @@ subroutine gasoptl7(taug, gw, dp, ib, ig, o3, q, co2, ch4, an2o, &
       end do
     end do ! loop 100
     !
-    gw =  gw1(ig)
+    gw =  gwl1
     !
   else if (ib == 2) then
     !
@@ -227,7 +172,7 @@ subroutine gasoptl7(taug, gw, dp, ib, ig, o3, q, co2, ch4, an2o, &
       end do
     end do ! loop 200
     !
-    gw =  gw2(ig)
+    gw =  gwl2
     !
   else if (ib == 3) then
     !
@@ -249,7 +194,7 @@ subroutine gasoptl7(taug, gw, dp, ib, ig, o3, q, co2, ch4, an2o, &
       end do
     end do ! loop 300
     !
-    gw =  gw3(ig)
+    gw =  gwl3(ig)
     !
   else if (ib == 4) then
     !
@@ -279,7 +224,7 @@ subroutine gasoptl7(taug, gw, dp, ib, ig, o3, q, co2, ch4, an2o, &
       end do
     end do ! loop 400
     !
-    gw =  gw4(ig)
+    gw =  gwl4(ig)
     !
   else if (ib == 5) then
     !
@@ -312,7 +257,7 @@ subroutine gasoptl7(taug, gw, dp, ib, ig, o3, q, co2, ch4, an2o, &
       end do
     end do ! loop 500
     !
-    gw =  gw5(ig)
+    gw =  gwl5(ig)
     !
   else if (ib == 6) then
     !
@@ -341,7 +286,7 @@ subroutine gasoptl7(taug, gw, dp, ib, ig, o3, q, co2, ch4, an2o, &
     call tcontl1 (taug, cl6cs(1,1,ig), cl6cf(1,1,ig), q, dp, dip, &
                   dt, lc, inpt, mcont, gh, il1, il2, ilg, lay)
     !
-    gw =  gw6(ig)
+    gw =  gwl6(ig)
     !
   else if (ib == 7) then
     !
@@ -370,7 +315,7 @@ subroutine gasoptl7(taug, gw, dp, ib, ig, o3, q, co2, ch4, an2o, &
       end do
     end do ! loop 700
     !
-    gw =  gw7(ig)
+    gw =  gwl7(ig)
     !
   else if (ib == 8) then
     !
@@ -388,7 +333,7 @@ subroutine gasoptl7(taug, gw, dp, ib, ig, o3, q, co2, ch4, an2o, &
                    lc, inpt, mcont, gh, il1, il2, ilg, lay)
     end if
     !
-    gw =  gw8(ig)
+    gw =  gwl8(ig)
     !
   else if (ib == 9) then
     !
@@ -404,18 +349,18 @@ subroutine gasoptl7(taug, gw, dp, ib, ig, o3, q, co2, ch4, an2o, &
     call tcontl1(taug, cl9cs(1,1,ig), cl9cf(1,1,ig), q, dp, dip, dt, &
                  lc, inpt, mcont, gh, il1, il2, ilg, lay)
     !
-    gw =  gw9(ig)
+    gw =  gwl9(ig)
     !
   end if
   !
   return
-end
+end subroutine gasoptl7
 !> \file
-!> Calculation of the optical depths due to nongray gaseous 
+!> Calculation of the optical depths due to nongray gaseous
 !! absorption for the infrared, in each layer for a given band ib
-!! and cumulative probability gw.                               
-!! from band1 to band4, the solar and infrared interaction is  
-!! considered. the total solar energy considered in the infrared 
-!! region is 11.9006 w / m2                                     
-!! tline, etc., deal with line absorption and tcontl and tconthl 
+!! and cumulative probability gw.
+!! from band1 to band4, the solar and infrared interaction is
+!! considered. the total solar energy considered in the infrared
+!! region is 11.9006 w / m2
+!! tline, etc., deal with line absorption and tcontl and tconthl
 !! deal with water vapor continuum.

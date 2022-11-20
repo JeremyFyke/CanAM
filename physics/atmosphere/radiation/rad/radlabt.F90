@@ -1,4 +1,4 @@
-!> \file
+!> \file radlabt.F90
 !>\brief Create levels for radiative transfer wavelentgh intervals
 !!
 !! @author Mike Lazare
@@ -24,17 +24,7 @@ subroutine radlabt(lsw,llw,lswt,llwt,nbs,nbl,im)
   integer, intent(inout) :: lswt(im * nbs) !< Levels for solar (wavelength intervals and surface tiles) \f$[1]\f$
   integer, intent(inout) :: llwt(im * nbl) !< Levels for thermal (wavelength intervals and surface tiles) \f$[1]\f$
   !==================================================================
-  ! physical (adjustable) parameters
-  !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
-  !
-  ! here is an example,
-  !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !      Defines level index values for solar and longwave radiation      
   !==================================================================
   !-----------------------------------------------------------------------
   !     * non-tiled usual input/output.

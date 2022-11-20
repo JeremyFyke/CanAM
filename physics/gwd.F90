@@ -13,15 +13,17 @@
  subroutine gwd(pa, throw, urow, vrow, tfrow, tsgb,       &
                 pressg, shj, sgj, sgbj, shxkj, dsgj,      &
                 radj, utendcv, utendgw, vtendcv, vtendgw, &
-                gspong, gnogwds, gnogwdh, gnogwdm, ncdim, nadim, nazmth, nhar, &
-                envelop, kount, saverad, dtadv, il1, il2, ilg)
+                gspong, switch_scheme_nogwd, ncdim, nadim, nazmth, nhar, &
+                kount, saverad, dtadv, il1, il2, ilg)
 !
   use agcm_types_mod, only: phys_arrays_type
   use agcm_types_mod, only: phys_options
+  use agcm_types_mod, only: phys_diag
   use psizes_19,      only: ilev
   use times_mod,      only: delt
   use phys_consts,    only: grav, cpres, rgas, rgocp
   use phys_parm_defs, only: pp_mam_damp_gw_time
+
   implicit none
 
   real,    intent(in) :: dtadv   !< Advective timestep for atmospheric model \f$[seconds]\f$
@@ -30,15 +32,13 @@
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: kount !< Current model timestep \f$[unitless]\f$
-  integer, intent(in) :: nadim
-  integer, intent(in) :: nazmth
-  integer, intent(in) :: ncdim
-  integer, intent(in) :: nhar
-  logical, intent(in) :: envelop !< Variable description\f$[units]\f$
+  integer, intent(in) :: nadim !< No. of azimuthal directions
+  integer, intent(in) :: nazmth !< No. of azimuths for Hines non-oro GWD scheme
+  integer, intent(in) :: ncdim !< No. phase speeds used to discretize spectrum
+  integer, intent(in) :: nhar !< No. harmonics for Medvedev-Klassen non-oro GWD
   logical, intent(in) :: gspong !< Variable description\f$[units]\f$
-  logical, intent(in) :: gnogwds !< Variable description\f$[units]\f$
-  logical, intent(in) :: gnogwdh !< Variable description\f$[units]\f$
-  logical, intent(in) :: gnogwdm !< Variable description\f$[units]\f$
+
+  character(len=*), intent(in) :: switch_scheme_nogwd !< Choice of non-oro gwd scheme
 
   type(phys_arrays_type), intent(inout)      :: pa
 
@@ -65,8 +65,6 @@
   integer :: jk
   integer :: idamp
   integer :: ifizgwd
-  integer :: ilaun
-  integer :: imam
   real :: duodtg
   real :: duodtn
   real :: duodts
@@ -95,25 +93,19 @@
   real, dimension(ilg,ilev)  :: vgrow !<
   real, dimension(ilg,ilev)  :: vfrow !<
 
-  common /non_oro/ ilaun
   !=======================================================================
   if (phys_options%mam) then
 !
-!     * set integer :: switch to be passed to correlated-k in
-!     * conjunction with cpp switch.
+!   * Set flag to put strong overhead absorber on in first two weeks
+!   * of MAM run with initsp=on.
 !
-!     * set flag to put strong overhead absorber on in first two weeks
-!     * of mam run with initsp=on.
-!
-     if (kount * delt < pp_mam_damp_gw_time) then
-        idamp = 1
-     else
-         idamp = 0
-     end if
-     imam = 1
+    if (kount * delt < pp_mam_damp_gw_time) then
+      idamp = 1
+    else
+      idamp = 0
+    end if
   else
-     idamp = 0
-     imam = 0
+    idamp = 0
   end if
   !
   !     * and initialize momentum tendency fields.
@@ -128,7 +120,7 @@
   !
   ifizgwd = 0
   !
-  if (phys_options%uprhsc .or. phys_options%vprhsc) then
+  if (phys_diag%uprhsc .or. phys_diag%vprhsc) then
      ifizgwd = 1
      uxrow(il1:il2, 1:ilev) = urow(il1:il2, 1:ilev)
      vxrow(il1:il2, 1:ilev) = vrow(il1:il2, 1:ilev)
@@ -148,21 +140,21 @@
   !
   if (phys_options%mam) then
 !
-!     * non-oro gwd.
+!    * Non-orographic gravity-wave drag.
 !
-     if (gnogwds) then
+     if (trim(switch_scheme_nogwd) == "SCINOCCA") then   ! Use Scinocca scheme
 !
 !       * eplaunch - total e-p flux in (n,s,e,w) direction.
 !
        eplaunch = 3.e-04*1.4142
        call gwdsat3(urow, vrow, tsg, tsgb, sgj, sgbj, pressg, radj,    &
-                    rgas, rgocp, ilev, il1, il2, ilg, ilaun, eplaunch, &
+                    rgas, rgocp, ilev, il1, il2, ilg, phys_options%ilaun, eplaunch, &
                     pa%ftnerow, pa%ftnwrow, pa%ftnyrow, &
                     pa%tdnxrow, pa%tdnyrow, pa%rhogrow, &
                     nadim, ncdim, unotnd, vnotnd, rcdt)
 
      end if
-     if (gnogwdm) then
+     if (trim(switch_scheme_nogwd) == "MEDKLA") then
 !
 !       * use medvedev-klaassen scheme.
 !
@@ -172,7 +164,7 @@
 
      end if
 !
-     if (gnogwdh) then
+     if (trim(switch_scheme_nogwd) == "HINES") then
 !
 !       * USE HINES' DOPPLER SPREAD SCHEME.
 !
@@ -191,10 +183,10 @@
                utendgw, vtendgw, utenddw, vtenddw, utendlb, vtendlb,   &
                pa%ftoxrow, pa%ftoyrow, pa%tdoxrow, pa%tdoyrow,         &
                rgas,  rgocp,  dtadv,   ilev,    il1,    il2,   ilg,    &
-               phys_options%mam, gspong, envelop, ifizgwd, ugrow, vgrow, &
-               usrow, vsrow, ufrow, vfrow, unotnd, vnotnd)
+               gspong, phys_options%envelop, ifizgwd, ugrow, vgrow,    &
+               usrow, vsrow, ufrow, vfrow, unotnd, vnotnd, phys_options%mam)
   !
-  if (phys_options%uprhsc) then
+  if (phys_diag%uprhsc) then
      do jk = 1, ilev
         do il = il1, il2
           duodtg        = (ugrow(il,jk)-uxrow(il,jk))*rcdt
@@ -206,7 +198,7 @@
         end do
      end do
   end if
-  if (phys_options%vprhsc) then
+  if (phys_diag%vprhsc) then
      do jk = 1, ilev
         do il = il1, il2
           dvodtg        = (vgrow(il,jk)-vxrow(il,jk))*rcdt

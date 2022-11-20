@@ -8,6 +8,7 @@ module tracers_info_mod
 
   ! Defines the tracer attributes used in the atmospheric (Physics and chemistry) model
   type :: phys_tracer_info
+    character(len=80) :: lng_name = '' ! Tracer descriptive name
     character(len=4)  :: name = ''     ! Tracer short name
     integer           :: phs = -1      ! Flag to indicate if physics is applied to the tracer (I/0)
     integer           :: srf = -1      ! Flag to indicate availability of surface fluxes;
@@ -21,9 +22,16 @@ module tracers_info_mod
     real              :: bndc = 0.0    ! Tracer boundary condition concentration (for generic/passive tracers)
   end type
 
+  ! Defines the tracer attributes used in the spectral dynamical core
+  type :: spc_tracer_info
+    integer           :: adv = -1      ! Is the tracer advected (1/0)
+    real              :: xref = 0.0    !
+    real              :: xpow = 1.0    !
+    real              :: xmin = 0.0    !
+  end type
+
   ! Extension of the atmospheric tracer attributes, including the ones used in the spectral core
   type, extends(phys_tracer_info) :: tracer_info
-    character(len=80) :: lng_name = '' ! Tracer descriptive name
     integer           :: adv = -1      ! Is the tracer advected (1/0)
     real              :: xref = 0.0    !
     real              :: xpow = 1.0    !
@@ -31,6 +39,7 @@ module tracers_info_mod
 
   ! Allocated in model initialization routine ('trinfo')
   type(phys_tracer_info), allocatable, dimension(:) :: modl_tracers
+  type(spc_tracer_info),  allocatable, dimension(:) :: spc_tracers
   type(tracer_info),      allocatable, dimension(:) :: init_agcm_tracers
 
   ! Process-independent tracers
@@ -60,7 +69,7 @@ module tracers_info_mod
   ! Gas-phase chemistry
   integer :: ntracgas = 0   !< Number of gas-phase chemistry tracers
   ! Tracer index values for gas-phase chemistry tracers
-  ! The values are set in gaschem_tracers_init.F90 when switch_gas_chem=.true.
+  ! The values are set in gaschem_tracers_init.F90 when phys_options%gas_chem=.true.
   integer :: itox = 0
   integer :: itnx = 0
   integer :: itc9 = 0
@@ -141,6 +150,10 @@ module tracers_info_mod
   integer :: itraflx = 0
   integer :: tracers_indx_last = 0
 
+  !  indxna,indxa - index values of nonadvected/advected model tracers
+  integer, dimension(:), allocatable :: indxna !<
+  integer, dimension(:), allocatable :: indxa  !<
+
   ! CO2 correction computed as the difference between CO2 burdens and
   ! cumulative surface flux.
   real*8 :: co2_xsfxcorr = 0.0d0
@@ -148,6 +161,28 @@ module tracers_info_mod
   ! Interpolated lowlevel CO2 mmr.
   real :: offset_co2_mmr_lowlev = 0.0
   real :: offset_co2_mmr_lowlevp = 0.0
+
+  ! Spectral model tracers and moisture conservation variables
+  real :: qscl0
+  real :: qsclm
+  real :: qsrc0
+  real :: qsrcm
+  real :: qsrcrat
+  real :: qsrcrm1
+  real :: tficqm
+  real :: wp0
+  real :: wpm
+  real :: wpp
+  real, dimension(:), allocatable :: xsrcrat
+  real, dimension(:), allocatable :: xsrcrm1
+  real, dimension(:), allocatable :: xpp
+  real, dimension(:), allocatable :: xp0
+  real, dimension(:), allocatable :: xpm
+  real, dimension(:), allocatable :: tficxm
+  real, dimension(:), allocatable :: xsrc0
+  real, dimension(:), allocatable :: xsrcm
+  real, dimension(:), allocatable :: xscl0
+  real, dimension(:), allocatable :: xsclm
 
   contains
 

@@ -38,8 +38,8 @@ subroutine drcoef(cdm,cdh,rib,cflux,qg,qa,zomin,zohin, &
   !     * k. abdella/m. lazare. - nov 30/94.
   !
   use phys_consts, only : grav, vkc, rmos1, rmos2
-  ! get logical tke switch from phys_parm 'switches' namelist
-  use phys_parm_defs, only : switch_use_tke
+  ! get logical tke switch from phys_options structure
+  use agcm_types_mod, only: phys_options
   !
   implicit none
 
@@ -146,14 +146,14 @@ subroutine drcoef(cdm,cdh,rib,cflux,qg,qa,zomin,zohin, &
   real :: a1,a2,dffe,chif
 
   !-------------------------------------------------------------
-  
+
   aa=9.5285714
   aa1=14.285714
   beta=1.2
   pr = 1.
   !
 
-      if(switch_use_tke) then
+      if (phys_options%use_tke) then
        aa=2.381
        do i=il1,il2
         if(fi(i).gt.0. .and. iter(i).eq.1)                         then
@@ -270,7 +270,7 @@ subroutine drcoef(cdm,cdh,rib,cflux,qg,qa,zomin,zohin, &
       enddo
     endif
 !
-    if(.not.switch_use_tke) then
+    if (.not. phys_options%use_tke) then
       aa=9.5285714
       do i=il1,il2
         if (fi(i)>0. .and. iter(i)==1) then

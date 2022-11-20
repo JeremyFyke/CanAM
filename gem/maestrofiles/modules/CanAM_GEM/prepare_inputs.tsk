@@ -9,6 +9,8 @@
 
 # Update the input gem_setting outcfg.out with needed modifications
 cp ${TASK_INPUT}/gem_settings ${TASK_WORK}/gem_settings.nml
+# Append the canam_settings to the gem_settings namelist file
+cat ${TASK_INPUT}/canam_settings >> ${TASK_WORK}/gem_settings.nml
 cp ${TASK_INPUT}/outcfg ${TASK_WORK}/outcfg.out
 
 # set delt (time step of model run)
@@ -19,13 +21,43 @@ run_start_yyyymm=$(printf "%04d%02d" ${run_start_time%%:*} ${start_time##*:})
 CANAM_STRT_DT=$(echo ${run_start_yyyymm} | cut -c1-6)"01.000000"
 ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml canam_gem_cfgs/run_start_s=\'${CANAM_STRT_DT}\'
 
-## set issp (output frequency of dynamic variables
-#${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml physics_cfg/issp=\'${issp}\'
+## set icsw/iclw (radiative transfer frequencies)
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml freq_cfgs/icsw=${icsw}
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml freq_cfgs/iclw=${iclw}
 ## get israd (output frequency of accumulated variables
-#${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml physics_cfg/israd=\'${israd}\'
-#${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml physics_cfg/ishp=\'${ishp}\'
-#${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml physics_cfg/isgg=\'${isgg}\'
-#${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml physics_cfg/isbeg=\'${isbeg}\'
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml freq_cfgs/israd=${israd}
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml freq_cfgs/isbeg=${isbeg}
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml freq_cfgs/ishf=${ishf}
+
+# Set phy_options over-rides
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml phys_options/use_gem=${use_gem}
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml phys_options/with_solvar=${with_solvar}
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml diag_switches/canam_mach=${canam_mach_l}
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml phys_options/pam=${pam}
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml phys_options/pla=${pla}
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml diag_switches/xtrapla1=${xtrapla1}
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml diag_switches/xtrapla2=${xtrapla2}
+
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml ctem_params/lndcvrmod=${lndcvrmod}
+
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml em_scenario_cfgs/em_aerosol_scn_mode=${em_aerosol_scn_mode}
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml em_scenario_cfgs/em_co2_scn_mode=${em_co2_scn_mode}
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml em_scenario_cfgs/conc_ozone_scn_mode=${conc_ozone_scn_mode}
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml em_scenario_cfgs/ghg_ch4_scn_mode=${ghg_ch4_scn_mode}
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml em_scenario_cfgs/ghg_co2_scn_mode=${ghg_co2_scn_mode}
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml em_scenario_cfgs/ghg_n2o_scn_mode=${ghg_n2o_scn_mode}
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml em_scenario_cfgs/ghg_f11_scn_mode=${ghg_f11_scn_mode}
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml em_scenario_cfgs/ghg_f12_scn_mode=${ghg_f12_scn_mode}
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml em_scenario_cfgs/vtau_scn_mode=${vtau_scn_mode}
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml em_scenario_cfgs/vtaufile_type=${vtaufile_type}
+
+# Set tracer configurations
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml tracer_config/tr_monot=\'"${tr_monot}"\'
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml tracer_config/tr_massc=\'"${tr_massc}"\'
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml tracer_config/tr_hzd=${tr_hzd}
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml tracer_config/moistc=\'"${moistc}"\'
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml tracer_config/itrvarc=\'"${itrvarc}"\'
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml tracer_config/sref=${sref}
 
 eval $(${TASK_BIN}/rpy.nml_get -f ${TASK_WORK}/gem_settings.nml -n step Fcst_start_S -k)
 Fcst_start_S=${Fcst_start_S:-'0'}

@@ -296,7 +296,7 @@
 
       implicit none
 
-      !--- cosp_nl variables
+      !--- cosp_diag_param variables
       INTEGER :: ISCOSP = 4
 
       LOGICAL :: use_vgrid = .false.
@@ -905,7 +905,7 @@
      + os_ceres_cntlm  ! Count for occurrence of diagnosed liquid cloud microphysics
 
 !--- namelist used to read in COSP_OUT parmsub parameters
-      namelist /cosp_nl/
+      namelist /cosp_diag_param/
      + ISCOSP,
      + use_vgrid,
      + nlr,
@@ -2846,10 +2846,11 @@
       INTEGER,   INTENT(IN) :: nml_iu
 
 !--- Read cosp_out parmsub parameters from a namelist
-      read(nml_iu,nml=cosp_nl)
+      rewind(nml_iu)
+      read(nml_iu,nml=cosp_diag_param)
       if (mynode.eq.0) then
          write(6,*)' '
-         write(6,cosp_nl)
+         write(6,cosp_diag_param)
          write(6,*)' '
          call flush(6)
       endif

@@ -1,6 +1,3 @@
-#include "cppdef_config.h"
-#include "cppdef_sizes.h"
-
 !> \file
 !> \brief Brief description of the routine purpose.
 !!
@@ -27,162 +24,153 @@ module msizes
   !
   implicit none
 
-#ifdef use_spectral
-  !     * number of smp nodes ...use mpi for nnode>1
-  integer, parameter :: nnodex = _PAR_NNODE_A
-
   !     * number of tracers
-  integer, parameter :: ntrac = _PAR_NTRAC
-  integer, parameter :: ntraca = _PAR_NTRACA
-  integer, parameter :: ntracn = _PAR_NTRACN
-#endif
+  integer :: ntrac
+  integer :: ntraca
+  integer :: ntracn
   !
   !     * number of mosaic tiles per grid cell and
   !     * total number of tiles.
   !
-  integer, parameter :: ntld = _PAR_NTLD
-  integer, parameter :: ntlk = _PAR_NTLK
-  integer, parameter :: ntwt = _PAR_NTWT
-  integer, parameter :: im = ntld + ntlk + ntwt
-  integer, parameter :: ntlkd = max(ntlk,1)
+  integer :: ntld
+  integer :: ntlk
+  integer :: ntwt
+  integer :: im
+  integer :: ntlkd
 
-  !.....physical dimension sizes
-
-#ifdef use_spectral
   !     * number of model levels
-  integer, parameter :: ilev = _PAR_ILEV
-  integer, parameter :: ilevp1 = ilev + 1
-
+  integer :: ilev
+  integer :: ilevp1
   !     * number of moisture levels
-  integer, parameter :: levs = _PAR_LEVS
+  integer :: levs
 
   !     * number of longitudes on the physics grid
-  integer, parameter :: lonsl = _PAR_LONSL
-  integer, parameter :: ilgsl = lonsl + 2
-
-  !     * number of longitudes on the zonal grid (obviously 1)
-  integer, parameter :: lonsz = 1
-
-  !     * number of longitudes on the dynamics grid
-  integer, parameter :: lonsld = _PAR_LONSLD
-  integer, parameter :: ilgsld = lonsld + 2
-
-  !     * number of gaussian latitudes on physics grid
-  integer, parameter :: nlat = _PAR_NLAT
-  integer, parameter :: ilat = nlat/nnodex
-
-  !     * number of gaussian latitudes on dymanics grid
-  integer, parameter :: nlatd = _PAR_NLATD
-  integer, parameter :: ilatd = nlatd/nnodex
-
-  !.....parameters related to using multi- or sub- latitudes
-
-  !     * grid points per slice in physics
-  integer, parameter :: lonp = _PAR_LON
-
-  !     * grid points per slice in dynamics
-  integer, parameter :: lond = _PAR_LOND
-
-  !     * number of chained physics latitudes or 1 for sublatitude cases
-  integer, parameter :: nlatj = max(lonp/lonsl,1)
-
-  !     * number of chained dymanics latitudes or 1 for sublatitude cases
-  integer, parameter :: nlatjd = max(lond/lonsld,1)
-
-  integer, parameter :: nlatjm = max(nlatj,nlatjd)
+  integer :: lonsl
 
   !     * physics "chained latitude" dimension
   !     * ilg = lonp+1        for sublatitude case
   !     * ilg = ilgsl*nlatj+1 for chained latitude case
-  integer, parameter :: ilg = _PAR_ILG
-
-  !     * zonal mean latitude dimension
-  integer, parameter :: ilgz = lonsz + 1
-
+  integer :: ilg
   !
   !     * physics tile gathered array dimension
   !
-  integer, parameter :: ilgl = ilg * ntld
-  integer, parameter :: ilgk = ilg * ntlk
-  integer, parameter :: ilgw = ilg * ntwt
-  integer, parameter :: ilgm = max(ilgl,ilgk,ilgw)
+  integer :: ilgl
+  integer :: ilgk
+  integer :: ilgw
+  integer :: ilgm
+
+  !     * number of longitudes on the zonal grid (obviously 1 for the spectral model)
+  integer, parameter :: lonsz = 1
+
+  !     * zonal mean latitude dimension
+  integer :: ilgz
+
+  !**********The following grid sizes are only used in the spectral model *********!
+  !*
+  !********************************************************************************!
+  !     * number of smp nodes ...use mpi for nnode>1
+  integer :: nnodex
+
+  !.....physical dimension sizes
+  !     * number of longitudes on the physics grid
+  integer :: ilgsl
+
+  !     * number of longitudes on the dynamics grid
+  integer :: lonsld
+  integer :: ilgsld
+
+  !     * number of gaussian latitudes on physics grid
+  integer :: nlat
+  integer :: ilat
+
+  !     * number of gaussian latitudes on dymanics grid
+  integer :: nlatd
+  integer :: ilatd
+
+  !.....parameters related to using multi- or sub- latitudes
+
+  !     * grid points per slice in physics
+  integer :: lonp
+
+  !     * grid points per slice in dynamics
+  integer :: lond
+
+  !     * number of chained physics latitudes or 1 for sublatitude cases
+  integer :: nlatj
+
+  !     * number of chained dymanics latitudes or 1 for sublatitude cases
+  integer :: nlatjd
+
+  integer :: nlatjm
 
   !     * dynamics "chained latitude" dimension
   !     * ilgd = lond+1          for sublatitude case
   !     * ilgd = ilgsld*nlatjd+1 for chained latitude case
-  integer, parameter :: ilgd = _PAR_ILGD
+  integer :: ilgd
 
   !     * physics "chained latitude" dimension
-  integer, parameter :: ilg_tp = ilgsl * nlatj + 1
+  integer :: ilg_tp
 
   !     * dynamics "chained latitude" dimension
-  integer, parameter :: ilg_td = ilgsld * nlatjd + 1
+  integer :: ilg_td
 
   !     * used to dimension arrays in "GR1" common
-  integer, parameter :: idlm = max(ilg * ilev,ilgd * ilev,ilg_tp * ilev)
+  integer :: idlm
 
   !     * first dimension of physics "pak" arrays
-  integer, parameter :: ip0j = lonsl * ilat + 1
+  integer :: ip0j
 
   !     * first dimension of zonal "pak" arrays
-  integer, parameter :: ip0jz = lonsz * ilat + 1
+  integer :: ip0jz
 
   !     * first dimension of dynamics "pak" arrays
-  integer, parameter :: dp0j = lonsld * ilatd + 1
+  integer :: dp0j
 
-  integer, parameter :: lon_tp = lonsl * nlatj
+  integer :: lon_tp
 
-  integer, parameter :: lon_td = lonsld * nlatjd
+  integer :: lon_td
 
   !     * number of itterations in physics lattitude loop
-  integer, parameter :: ntask_p = lonsl * ilat/lonp
+  integer :: ntask_p
 
   !     * number of itterations in dynamics lattitude loop
-  integer, parameter :: ntask_d = lonsld * ilatd/lond
+  integer :: ntask_d
 
-  integer, parameter :: ntask_m = max(ntask_p,ntask_d)
+  integer :: ntask_m
 
   !     * number of itterations in physics lattitude loop for sublatitude case
-  integer, parameter :: ntask_tp = ilat/nlatj
+  integer :: ntask_tp
 
   !     * number of itterations in dynamics lattitude loop for sublatitude case
-  integer, parameter :: ntask_td = ilatd/nlatjd
+  integer :: ntask_td
 
   !.....spectral parameters
 
   !     * first dimension of complex (fourier) arrays
-  integer, parameter :: ilh = ilgsl/2
-  integer, parameter :: ilhd = ilgsld/2
+  integer :: ilh
+  integer :: ilhd
 
   !     * total spectral triangle sizes
-  integer, parameter :: lmtotal = _PAR_LMTOTAL
-  integer, parameter :: latotal = (lmtotal + 1) * lmtotal/2
-  integer, parameter :: iram = latotal + lmtotal
+  integer :: lmtotal
+  integer :: latotal
+  integer :: iram
 
   !     * local (to each node) spectral sizes
-  integer, parameter :: lm = lmtotal/nnodex
-  integer, parameter :: lmp1 = lm + 1
-  integer, parameter :: la = latotal/nnodex
+  integer :: lm
+  integer :: lmp1
+  integer :: la
 
   !     * complex :: work space dimensions (local to each node)
-  integer, parameter :: rl = la * ilev
-  integer, parameter :: rs = la * levs
+  integer :: rl
+  integer :: rs
 
   !     * length of idat data buffer in common/icom/
   !ignoreLint(5)
-  integer, parameter :: ip0f = max(max(ilgsld * nlatd,2 * latotal),20000) + 8
+  integer :: ip0f
 
   !     * size of gll work array
-  integer, parameter :: ngll = max(ilgsld * nlatd,((ilev + 2) ** 2) * nlatd)
+  integer :: ngll
 
-#else if defined use_gem
-  integer :: ntrac, ntraca, ntracn
-  integer :: ilev, levs, ilevp1
-  integer :: lonsl, nlatj, ilgd, lonp
-  integer :: ilg, ilgz, ilgl, ilgk, ilgw, ilgm
-  integer, parameter :: lonsz = 1
-
-#endif
   !
   !     * ctem parameters from base file.
   !
@@ -202,11 +190,9 @@ module msizes
   !               ! = 1850 or any other value means initialize pools from that year.
   !               !   of course, the relevant file must be present.
   !
-#ifdef use_spectral
-  integer, parameter :: initpool = _PAR_INITPOOL
-#endif
-  integer, parameter :: lndcvrmod = _PAR_LNDCVRMOD
-  integer, parameter :: lndcvr_offset = _PAR_LNDCVR_OFFSET
+  integer :: initpool    ! Used only in spectral
+  integer :: lndcvrmod
+  integer :: lndcvr_offset
 
 end module msizes
 !> \file

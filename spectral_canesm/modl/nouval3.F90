@@ -6,7 +6,6 @@
 subroutine nouval3(zp, dp, tp, qp, lpsp, xp, itrac, ntrac, &
                          ir1, la, lm, lsr, nk, nm, nmax, &
                          rz, rd, rt, rq, rps, rx, &
-                         ssdpk, ssrtk, &
                          osiila, del2la, &
                          am, bm, cm, &
                          phis,tref,r,dt)
@@ -74,21 +73,17 @@ subroutine nouval3(zp, dp, tp, qp, lpsp, xp, itrac, ntrac, &
   ! e          dt              : longeur du pas de temps en seconde.
   !
   implicit none
-  real, intent(inout) :: dt
-  integer, intent(inout) :: ir1
-  integer, intent(inout) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
-  integer :: k
-  integer :: l
-  integer, intent(inout) :: la
-  integer, intent(inout) :: lm
-  integer :: mn
-  integer :: n
-  integer, intent(inout) :: nk
-  integer, intent(inout) :: nm
-  integer, intent(inout) :: nmax
-  integer, intent(inout) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
-  real, intent(inout) :: r
-  real, intent(inout) :: tref
+  real, intent(in) :: dt
+  integer, intent(in) :: ir1
+  integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
+  integer, intent(in) :: la
+  integer, intent(in) :: lm
+  integer, intent(in) :: nk
+  integer, intent(in) :: nm
+  integer, intent(in) :: nmax
+  integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
+  real, intent(in) :: r
+  real, intent(in) :: tref
 
   complex, intent(inout) :: zp (la,nk) !< Variable description\f$[units]\f$
   complex, intent(inout) :: dp (la,nk) !< Variable description\f$[units]\f$
@@ -103,12 +98,6 @@ subroutine nouval3(zp, dp, tp, qp, lpsp, xp, itrac, ntrac, &
   complex, intent(inout) :: xp(la,nk,ntrac) !< Variable description\f$[units]\f$
   complex, intent(in) :: rx(la,nk,ntrac) !< Variable description\f$[units]\f$
   complex, intent(in) :: phis(la) !< Variable description\f$[units]\f$
-  !
-  !
-  !            champs de travail.
-  !
-  complex, intent(inout)  :: ssdpk(la) !< Variable description\f$[units]\f$
-  complex, intent(inout)  :: ssrtk(la) !< Variable description\f$[units]\f$
   !
   real, intent(in), dimension(la,nk,nk) :: osiila !< Variable description\f$[units]\f$
   real, intent(in), dimension(la) :: del2la !< Variable description\f$[units]\f$
@@ -131,6 +120,16 @@ subroutine nouval3(zp, dp, tp, qp, lpsp, xp, itrac, ntrac, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
 
+  integer :: k
+  integer :: l
+  integer :: mn
+  integer :: n
+  !
+  !            champs de travail.
+  !
+  complex  :: ssdpk(la) !< Variable description\f$[units]\f$
+  complex  :: ssrtk(la) !< Variable description\f$[units]\f$
+  !
   !
   !-----------------------------------------------------------------------
   !            etape 1 :     solution du scheme semi-implicite
@@ -248,7 +247,7 @@ subroutine nouval3(zp, dp, tp, qp, lpsp, xp, itrac, ntrac, &
 
   return
   !-----------------------------------------------------------------------
-end
+end subroutine nouval3
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

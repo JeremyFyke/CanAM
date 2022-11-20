@@ -25,61 +25,23 @@ module rad_force2
 
   contains
 
-  subroutine init_radforce_scenario(mynode, lh, ilev)
-  use psizes_19,      only : levrf, nrfp, max_sam
-  use phys_parm_defs, only : pp_radforce_scenario, ap_radforce_trop_idx
+  subroutine init_radforce_scenario(mynode)
+  use psizes_19,      only : ilev, levrf, nrfp, max_sam
   use agcm_types_mod, only : phys_options
+  use agcm_types_mod, only : phys_diag
   implicit none
 
   integer, intent(in) :: mynode
-  integer, intent(in) :: ilev
-  integer, intent(in), dimension(ilev+1) :: lh
 
-  integer :: ii
-
-  !---todo--- create a subroutine to set the tropopause height
-  !---todo--- index array. this could read from a file or calculate
-  !---todo--- tropopause height "on the fly" so that time dependent
-  !---todo--- and/or a more realistic tropopause height may be used.
-
-  !--- if trop_idx < 0 then the following conditional block will pick a level near 200mb.
-  if (ap_radforce_trop_idx < 0) then
-    !--- determine the level index closest to 200 mb
-    !--- and use this as the tropopause height
-    ap_radforce_trop_idx = 0
-    do ii = 1,ilev
-      if (lh(ii) <= 200 .and.lh(ii+1) >= 200) then
-        if (abs(lh(ii)-200) < abs(200-lh(ii+1))) then
-          ap_radforce_trop_idx=ii
-        else
-          ap_radforce_trop_idx=ii+1
-        end if
-        exit
-      end if
-    end do
-    if (ap_radforce_trop_idx == 0) then
-      write(6,*)'CANNOT DETERMINE LEVEL OF TROPOPAUSE'
-      call xit('GCM:RF',-1)
-    end if
-  end if
-
-  if (ap_radforce_trop_idx > 0) then
-    rf_adj=.true.
-    rf_inst=.false.
-  else
-    rf_adj=.false.
-    rf_inst=.true.
-  end if
-
-  if (trim(pp_radforce_scenario) == '') then
+  if (trim(phys_diag%radforce_scenario) == '') then
      if (mynode == 0) then
         write(6, *) 'Radiative forcing switch is enabled without appropriate scenario set'
-        write(6, *) 'Please set pp_radforce_scenario to a proper string in PHYS_PARM namelist'
+        write(6, *) 'Please set radforce_scenario to a proper string in canam_settings namelist'
      end if
      call xit('AGCM:RF', -2)
   end if
 
-  rf_scenario = trim(pp_radforce_scenario)
+  rf_scenario = trim(phys_diag%radforce_scenario)
 
   ! Set number of radiative forcing perturbations employed
   select case (rf_scenario)
@@ -102,18 +64,65 @@ module rad_force2
   end if
 
   ! Enable the option to save radiative flux profiles
-  phys_options%rad_flux_profs = .true.
+  phys_diag%rad_flux_profs = .true.
+
+  return
+  end subroutine init_radforce_scenario
+
+  subroutine set_radforce_trop_idx(mynode, lh)
+  use psizes_19,      only : ilev
+  use agcm_types_mod, only : phys_diag
+  implicit none
+
+  integer, intent(in) :: mynode
+  integer, intent(in), dimension(ilev+1) :: lh
+
+  integer :: ii
+
+  !---todo--- create a subroutine to set the tropopause height
+  !---todo--- index array. this could read from a file or calculate
+  !---todo--- tropopause height "on the fly" so that time dependent
+  !---todo--- and/or a more realistic tropopause height may be used.
+
+  !--- if trop_idx < 0 then the following conditional block will pick a level near 200mb.
+  if (phys_diag%radforce_trop_idx < 0) then
+    !--- determine the level index closest to 200 mb
+    !--- and use this as the tropopause height
+    phys_diag%radforce_trop_idx = 0
+    do ii = 1,ilev
+      if (lh(ii) <= 200 .and. lh(ii+1) >= 200) then
+        if (abs(lh(ii)-200) < abs(200-lh(ii+1))) then
+          phys_diag%radforce_trop_idx=ii
+        else
+          phys_diag%radforce_trop_idx=ii+1
+        end if
+        exit
+      end if
+    end do
+    if (phys_diag%radforce_trop_idx == 0) then
+      write(6,*)'CANNOT DETERMINE LEVEL OF TROPOPAUSE'
+      call xit('GCM:RF',-1)
+    end if
+  end if
+
+  if (phys_diag%radforce_trop_idx > 0) then
+    rf_adj=.true.
+    rf_inst=.false.
+  else
+    rf_adj=.false.
+    rf_inst=.true.
+  end if
 
   if (mynode == 0) then
     write(6,*)'======================================'
     write(6,*)'RF_SCENARIO :: ', rf_scenario
-    write(6,*)'TROP_IDX    :: ', ap_radforce_trop_idx
+    write(6,*)'TROP_IDX    :: ', phys_diag%radforce_trop_idx
     write(6,*)'RF_ADJ=',rf_adj,'   RF_INST=',rf_inst
     write(6,*)'======================================'
   end if
 
   return
-  end subroutine init_radforce_scenario
+  end subroutine set_radforce_trop_idx
 
 end module rad_force2
 !> \file

@@ -1,4 +1,4 @@
-!> \file
+!> \file lwtragh4.F90
 !>\brief Longwave radiative transfer calculations for optically thick atmosphere
 !!
 !! @author Jiangnan Li
@@ -28,68 +28,14 @@ subroutine lwtragh4(fut, fdt, &
   !     *                           are automatic arrays and their
   !     *                           space is not passed in.
   !     * aug 29,2003 - j.li.       previous version lwtragh up to gcm15e.
-  !----------------------------------------------------------------------c
-  !     in the g space with interval close 1 (very large optical depth)  c
-  !     or in the case with cloud absorption is very small or the weight c
-  !     of flux and cooling rate are very small. the cloud radiative     c
-  !     process can be highly simplified. the absorption approximation   c
-  !     method is used and cloud random and maximum overlap is           c
-  !     considered, but cloud scattering and inhomogeneity are ignored.  c
-  !     the exponential source planck function is used which is more     c
-  !     accurate in the region above 200 mb in comparison with linear    c
-  !     source function                                                  c
-  !                                                                      c
-  !    fut:      tiled upward   infrared flux                            c
-  !    fdt:      tiled downward infrared flux                            c
-  !     slwf:  input solar flux at model top level for each band         c
-  !     tauci: cloud optical depth for the infrared                      c
-  !     omci:  cloud single scattering albedo times optical depth        c
-  !     taual: aerosol optical depth for the infrared                    c
-  !     taug:  gaseous optical depth for the infrared                    c
-  !     bf:    blackbody intensity integrated over each band at each     c
-  !            level in units w / m^2 / sr.                              c
-  !     bs:    the blackbody intensity at the surface.                   c
-  !     bst:    the blackbody intensity for each tiled surface.          c
-  !            used for exponential source function (li, 2002 jas p3302) c
-  !     cld:   cloud fraction                                            c
-  !     em0t:   surface emission for each tiled surface                  c
-  !     xu:    the emission part in the upward flux transmission         c
-  !            (li, 2002 jas p3302)                                      c
-  !     xd:    the emission part in the downward flux transmission       c
-  !     dtr:   direct transmission                                       c
-  !     fyt:   upward flux for pure clear portion (1) and pure cloud     c
-  !            portion (2) for each tile                                 c
-  !     fx:    the same as fy but for the downward flux                  c
-  !----------------------------------------------------------------------c
   implicit none
-  real :: abse0
-  real :: cow
-  real :: crtaul2
-  real :: ctaul2
   real, intent(in) :: cut
-  real :: embs
-  real :: epsd
-  real :: epsu
-  integer :: i
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer :: k
-  integer :: km1
-  integer :: km2
-  integer :: kp1
   integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
-  integer :: m
   integer, intent(in) :: ntile  !< Number of surface tiles in an atmospheric column \f$[unitless]\f$
-  real :: rtaul1
-  real :: ru
-  real :: taul1
-  real :: taul2
-  real :: ubeta
-  !
-  real, dimension(ilg,2,lev) :: fu
-  real, dimension(ilg,2,lev) :: fd
   real, intent(in), dimension(ilg) :: slwf !< Input solar flux at model top level \f$[W/m^2]\f$
   real, intent(in), dimension(ilg,lay) :: tauci !< Cloud optical depth \f$[1]\f$
   real, intent(in), dimension(ilg,lay) :: omci !< Cloud single sacttering albedo \f$[1]\f$
@@ -98,31 +44,53 @@ subroutine lwtragh4(fut, fdt, &
   real, intent(in), dimension(ilg,lev) :: bf !< Blackbody intensity integrated over each band at each level \f$[W/m^2/sr]\f$
   real, intent(in), dimension(ilg,lay) :: urbf !< Diffuse factor times the difference of log(BF) for two neighbor levels used in
   real, intent(in), dimension(ilg,lay) :: cld !< Cloud fraction\f$[1]\f$
-  real, dimension(ilg,2,lay) :: xu
-  real, dimension(ilg,2,lay) :: xd
-  real, dimension(ilg,2,lay) :: dtr
-  real, dimension(ilg,2,lev) :: fx
   real, intent(inout), dimension(ilg,ntile,2,lev) :: fut !< Tiled upward infrared flux \f$[W/m^2]\f$
   real, intent(inout), dimension(ilg,ntile,2,lev) :: fdt !< Tiled downward infrared flux\f$[W/m^2]\f$
-  real, dimension(ilg,ntile,2,lev) :: fyt !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ntile) :: em0t !< Tiled surface emisivity \f$[1]\f$
   real, intent(in), dimension(ilg,ntile) :: bst !< Tiled blackbody intensity integrated over each band at each level \f$[W/m^2/sr]\f$
   integer, intent(in), dimension(ilg,ntile) :: itile !< Surface tile number \f$[1]\f$
+  !
   !==================================================================
-  ! physical (adjustable) parameters
-  !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
-  !
-  ! here is an example,
-  !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !     in the g space with interval close 1 (very large optical depth)  !
+  !     or in the case with cloud absorption is very small or the weight !
+  !     of flux and cooling rate are very small. the cloud radiative     !
+  !     process can be highly simplified. the absorption approximation   !
+  !     method is used and cloud random and maximum overlap is           !
+  !     considered, but cloud scattering and inhomogeneity are ignored.  !
+  !     the exponential source planck function is used which is more     !
+  !     accurate in the region above 200 mb in comparison with linear    !
+  !     source function                                                  !
+  !                                                                      !
+  !     FYT and FX are used to deal with the cloud overlap, but it is not
+  !     used when McICA is applied.
   !==================================================================
   !
-  data  ru / 1.6487213 /
+  real :: abse0
+  real :: cow
+  real :: crtaul2
+  real :: ctaul2
+  real :: embs
+  real :: epsd
+  real :: epsu
+  integer :: i
+  integer :: k
+  integer :: km1
+  integer :: km2
+  integer :: kp1
+  integer :: m
+  real :: rtaul1
+  real :: taul1
+  real :: taul2
+  real :: ubeta
+  !
+  real, dimension(ilg,2,lev) :: fd
+  real, dimension(ilg,2,lay) :: xu  !< the emission part in the upward flux transmission (li, 2002 jas p3302)\f$[0]\f$
+  real, dimension(ilg,2,lay) :: xd  !< the emission part in the downward flux transmission
+  real, dimension(ilg,2,lay) :: dtr !< direct transmission
+  real, dimension(ilg,2,lev) :: fx  !< the same as fy but for the downward flux
+  real, dimension(ilg,ntile,2,lev) :: fyt !< Variable description\f$[units]\f$
+  !
+  real, parameter :: ru = 1.6487213
   !
   !----------------------------------------------------------------------c
   !     initialization for first layer. calculate the downward flux in   c
@@ -342,7 +310,7 @@ subroutine lwtragh4(fut, fdt, &
   end do ! k
   !
   return
-end
+end subroutine lwtragh4
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

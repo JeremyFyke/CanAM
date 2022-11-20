@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 3.16)
 
-list(APPEND CMAKE_MODULE_PATH ${CMAKE_SOURCE_DIR}/cmake_rpn)
+#----- Append EC specific module path
+list(APPEND CMAKE_MODULE_PATH $ENV{EC_CMAKE_MODULE_PATH} ${CMAKE_SOURCE_DIR}/cmake_rpn/modules)
+
 include(ec_init)           # Initialise compilers and ec specific functions
 ec_git_version()           # Get version from git state
 ec_parse_manifest()        # Parse MANIFEST file
@@ -21,11 +23,11 @@ include(ec_compiler_presets)
 include(ec_openmp)           # Enable OpenMP (-DWITH_OPENMP=TRUE)
 
 if (NOT rmn_FOUND)
-   find_package(rmn ${rmn_REQ_VERSION} REQUIRED)
+   find_package(rmn ${rmn_REQ_VERSION} COMPONENTS shared REQUIRED)
 endif()
 
 if (NOT tdpack_FOUND)
-   find_package(tdpack ${tdpack_REQ_VERSION} CONFIG)
+   find_package(tdpack ${tdpack_REQ_VERSION} COMPONENTS shared)
 endif()
 
 add_subdirectory(src/lib lib)

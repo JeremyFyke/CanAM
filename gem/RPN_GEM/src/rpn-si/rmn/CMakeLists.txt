@@ -22,6 +22,7 @@ include(ec_doxygen)         # Doxygen target (-DWITH_DOC=TRUE)
 set(Intel_FFLAGS -convert big_endian -align array32byte -assume byterecl)
 set(GNU_FFLAGS -fconvert=big-endian -fcray-pointer -frecord-marker=4 -fno-second-underscore)
 set(Flang_FFLAGS -fconvert=big-endian -fcray-pointer -frecord-marker=4 -fno-second-underscore)
+set(PGI_FFLAGS -byteswapio)
 
 # This is required when using GNU compilers without OpenMP.
 # It has no adverse effect with other compilers and/or when OpenMP is enabled.
@@ -29,7 +30,7 @@ set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -ldl -pthread")
 set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -ldl -pthread")
 set(CMAKE_EXE_LINKER_FLAGS_INIT "${CMAKE_EXE_LINKER_FLAGS_INIT} -ldl -pthread")
 
-#set(CMAKE_VERBOSE_MAKEFILE TRUE)
+set(CMAKE_VERBOSE_MAKEFILE TRUE)
 set(CMAKE_C_STANDARD 99)
 set(CMAKE_C_EXTENSIONS OFF)
 
@@ -115,10 +116,15 @@ add_library(rmnshared SHARED ${PROJECT_C_FILES} ${PROJECT_F_FILES})
 add_dependencies(rmnshared rmn)
 
 foreach(TARGET IN ITEMS rmn rmnshared)
+    if(WITH_OPENMP)
+        target_link_libraries(${TARGET} PUBLIC OpenMP::OpenMP_C OpenMP::OpenMP_Fortran)
+    endif()
     target_compile_options(${TARGET}
         PUBLIC $<$<COMPILE_LANG_AND_ID:Fortran,GNU>:${GNU_FFLAGS}>
                $<$<COMPILE_LANG_AND_ID:Fortran,Intel>:${Intel_FFLAGS}>
-               $<$<COMPILE_LANG_AND_ID:Fortran,Flang>:${Flang_FFLAGS}>)
+               $<$<COMPILE_LANG_AND_ID:Fortran,Flang>:${Flang_FFLAGS}>
+               $<$<COMPILE_LANG_AND_ID:Fortran,PGI>:${PGI_FFLAGS}>
+               $<$<COMPILE_LANG_AND_ID:Fortran,NVHPC>:${PGI_FFLAGS}>)
         add_dependencies(${TARGET}
             ${PROJECT_NAME}_build_info
             gmmFortranHeader

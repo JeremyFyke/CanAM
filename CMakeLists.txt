@@ -28,7 +28,7 @@ add_dependencies(cccmaphy cccmaphy_cpl ${PROJECT_NAME}_build_info)
 file(GLOB F_CanCPL_FILES gem/interface/cpl/*.F90)
 add_library(cccmaphy_cpl STATIC ${F_CanCPL_FILES})
 add_dependencies(cccmaphy_cpl ${PROJECT_NAME}_build_info)
-
-install(TARGETS cccmaphy cccmaphy DESTINATION lib)
-install(TARGETS cccmaphy_cpl cccmaphy_cpl DESTINATION lib)
-install(DIRECTORY ${CMAKE_Fortran_MODULE_DIRECTORY}/ DESTINATION include)
+target_include_directories(cccmaphy_cpl PRIVATE
+  ${modelutils_INCLUDE_DIRS}
+  ${modelutils_MODULES_DIR}
+  )

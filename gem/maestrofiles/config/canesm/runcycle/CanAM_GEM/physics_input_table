@@ -162,3 +162,8 @@ in=OHL ; freq=hour,0,24; search=CLIM;      hinterp=linear; tinterp=next; levels=
 
 in=O3CL; freq=hour,0,24; search=CLIM;      hinterp=linear; tinterp=next; levels= 1,24;
 
+#in=LWC ; freq=0; search=MINREP;      hinterp=near;
+#in=IWC ; freq=0; search=MINREP;      hinterp=near;
+#in=HPO ; freq=0; search=MINREP;      hinterp=near;
+#in=H2O ; freq=0; search=MINREP;      hinterp=near;
+

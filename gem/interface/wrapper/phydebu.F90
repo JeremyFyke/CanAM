@@ -19,9 +19,8 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    use rpn_comm_itf_mod, only: RPN_COMM_GRID
    use wb_itf_mod, only: wb_get
    use phy_status, only: PHY_ERROR, PHY_OK, phy_error_L
-   use phy_options, only: delt, jdateo
-   use phybus, only: entbus, perbus, dynbus, volbus
-   use phybusalloc, only: phybusalloc1
+   use phy_options, only: delt, jdateo, debug_mem_L
+   use phymem, only: phymem_alloc
    use ezgrid_mod, only: ezgrid_find_ij0
    use phygridmap, only: phy_lcl_gid, drv_glb_gid
    use gem_wrapper_mod, only: lcl_i0, lcl_j0, ptoit, mynode
@@ -310,8 +309,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    ! Set PE (MPI tile) grid indices
    ier = ezgrid_find_ij0(phy_lcl_gid, drv_glb_gid, lcl_i0, lcl_j0, lcl_lni, lcl_lnj)
 
-   ! CONSTRUCTION OF THE 4 MAIN BUSES DICTIONARIES:
-   ! BUSENT, BUSDYN, BUSPER and BUSVOL
+   ! CONSTRUCTION OF THE MAIN BUSES DICTIONARIES:
    ! - - - - - - - - - - - - - - - - -
    call phybusinit(p_ni, p_nk)
    if (phy_error_L) then
@@ -319,8 +317,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
       return
    endif
 
-   nullify(entbus, perbus, dynbus, volbus)
-   ier = phybusalloc1(p_nj, entbus, perbus, dynbus, volbus)
+   ier = phymem_alloc(p_nj, debug_mem_L)
    if (phy_error_L .or. .not. RMN_IS_OK(ier)) return
 
    F_istat = PHY_OK

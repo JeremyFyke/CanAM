@@ -163,7 +163,7 @@
      trname = adjustl(modl_tracers(nn) % name)
      vdname = modl_tracers(nn) % lng_name
      bus_string = 'VN=' // trim(trname) // '; ON=' // trim(trname) // &
-                   & ';VD=' // trim(vdname) // ';VS=T;VB=P1'
+                   & ';VD=' // trim(vdname) // ';VS=T;VB=P0'
      call gesdict(ni, nk, tr_bus_offset(nn), trim(bus_string))
   end do
 

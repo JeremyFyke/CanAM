@@ -14,7 +14,7 @@
 !---------------------------------- LICENCE END --------------------------------
 
 module phy_restart_mod
-  use clib_itf_mod, only: clib_toupper
+   use clib_itf_mod, only: clib_toupper
   use cpl_itf, only: cpl_restart
   implicit none
   private

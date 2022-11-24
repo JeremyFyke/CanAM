@@ -4,7 +4,6 @@
 !! @author Routine author name(s)
 !
 
-!     * Jul 05/2022 - E. Chan     - Add variables for CLASSIC
 !     * mar 16/2019 - j. cole     - add  3-hour 2d fields (cf3hr,e3hr)
 !     * nov 29/2018 - j. cole     - add/adjust tendencies
 !     * nov 02/2018 - j. cole     - add radiative flux profiles

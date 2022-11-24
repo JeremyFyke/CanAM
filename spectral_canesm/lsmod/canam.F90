@@ -1342,6 +1342,19 @@ program canam
   else
      myrssti=0
   endif
+
+  ! Set number of soil layers for land surface model.
+
+  if (phys_options%agcm_classic) then
+    ignd = ignd_20
+    delz => delz_20
+    zbot => zbot_20
+  else
+    ignd = ignd_3
+    delz => delz_3
+    zbot => zbot_3
+  end if
+
   !
   ! * Perform consistency checks on "PARMSUB" parameters and calculate
   ! * ipid work space dimensions.
@@ -1734,18 +1747,6 @@ program canam
   t    (1:rl)          => spc_array(t_ind    :)
   es   (1:rs)          => spc_array(es_ind   :)
   trac (1:rl,1:ntraca) => spc_array(trac_ind :)
-
-  ! Set number of soil layers for land surface model.
-
-  if (phys_options%agcm_classic) then
-    ignd = ignd_20
-    delz => delz_20
-    zbot => zbot_20
-  else
-    ignd = ignd_3
-    delz => delz_3
-    zbot => zbot_3
-  end if
 
   if (kstart <= 0) then
     ! Section 1-a. Input for initial start of the model, i.e. kount=0.
@@ -3626,10 +3627,13 @@ end if
               pmb, cmb, tmb, esmb, psmb, tracmb, &
               itrspec, ntrspec, ilev, levspec, la)
   !
-!
-! * write out ctem restart.
-!
-  call restart_ctem(-1, nuts, lev, ibuf, iymd, khem, gll)
+  ! * Write out CLASSIC or ctem restart.
+  !
+  if (phys_options%agcm_classic) then
+    call restart_classic(-1, nuts, lev, ibuf, iymd, khem, gll)
+  else
+    call restart_ctem(-1, nuts, lev, ibuf, iymd, khem, gll)
+  end if
 
   !     * restart data is saved on file nurs before ending job.
 

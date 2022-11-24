@@ -574,12 +574,12 @@ IF_BLOCK(PACKING_OPTION)
   MKARR1DN(dpthrow,          dpthpak,              ILG                   , DPTH, Soil layer depth aggregated over {only} land tiles. [m]                                ,  p, 0, )
   MKARR2DN(socirot,          socipat,              ILG,NTLD              , SOCI, Tiled {land only} soil colour index [dimensionless]                                    ,  p, 1, )
 IF_BLOCK(options%agcm_classic)
-  MKARR1DN(wetfrot,          wetfpat,              ILG,NTLD              , WETF, Specified wetland fraction [fraction]                                                  ,  p, 0, )
+  MKARR2DN(wetfrot,          wetfpat,              ILG,NTLD              , WETF, Specified wetland fraction [fraction]                                                  ,  p, 0, )
   MKARR3DN(wetsrot,          wetspat,              ILG,NTLD,NSLOPES      , WETS, Slope based wetland fraction for % slopes .025 .05 .10 .15 .20 .25 .30 .35 [fraction]  ,  p, 1, )
 IF_BLOCK_ELSE
   MKARR1DN(wetfrow,          wetfpak,              ILG                   , WETF, Specified wetland fraction read from file [fraction]                                   ,  p, 0, )
   MKARR1DN(wetsrow,          wetspak,              ILG                   , WETS, Specified slope-based max. wetland fraction fromm which dynamic wetland fraction is ca ,  p, 1, )
-IF_BLOCK_END(options%agcm_classic)
+IF_BLOCK_END
   MKARR1DN(lghtrow,          lghtpak,              ILG                   , LGHT, Total lightning [flashes/{m2-yr}]                                                      ,  p, 1, IN=LGT1)
 IF_BLOCK_END
   MKARR2DN(qfvgrow,          qfvgpak,              ILG,IGND              , QFVG, Water extraction from soil layers due to transpiration [Kg/{m2-sec}]                   ,  p, 0, )
@@ -716,7 +716,7 @@ IF_BLOCK(options%agcm_classic)
   MKARR2DN(altotacc,         altotaccptl,          ILG,NTLD              , ALTD, Daily averaged broadband albedo [dimensionless]                                        ,  p, 0, )
   MKARR2DN(altotcount,       altotcountptl,        ILG,NTLD              , ALCD, Counter for computing daily averaged broadband albedo [dimensionless]                  ,  p, 0, )
   MKARR2DN(vvacc,            vvaccptl,             ILG,NTLD              ,  VVD, Daily averaged meridional component of wind velocity [m/s]                             ,  p, 0, )
-  MKARR2DN(uvacc,            vvaccptl,             ILG,NTLD              ,  UVD, Daily averaged zonal component of wind velocity [m/s]                                  ,  p, 0, )
+  MKARR2DN(uvacc,            uvaccptl,             ILG,NTLD              ,  UVD, Daily averaged zonal component of wind velocity [m/s]                                  ,  p, 0, )
   MKARR2DN(cflux_gaacc,      cflux_gaaccptl,       ILG,NTLD              , CFLX, Daily averaged aerodynamic conductance [m/day]                                         ,  p, 0, )
   MKARR2DN(ustarbs_gaacc,    ustarbs_gaaccptl,     ILG,NTLD              , USTR, Daily averaged friction velocity to be used in nitrogen volatilization [m/day]         ,  p, 0, )
   MKARR2DN(rofbacc,          rofbaccptl,           ILG,NTLD              , ROFD, Daily averaged base flow from bottom of soil column [kg/{m2-day}]                      ,  p, 0, )
@@ -727,6 +727,7 @@ IF_BLOCK(options%agcm_classic)
   MKARR3DN(rmlcgvga,         rmlcgvgaptl,          ILG,NTLD,ICTEM        , RMLC, Daily averaged leaf respiration rate for CTEM pfts [u-mol CO2/{m2-s}]                  ,  p, 0, )
   MKARR3DN(thliqacc,         thliqaccptl,          ILG,NTLD,IGND         , TLIQ, Daily averaged volumetric liquid water content of soil layers [m3/m3]                  ,  p, 0, )
   MKARR3DN(thiceacc,         thiceaccptl,          ILG,NTLD,IGND         , TICE, Daily averaged volumetric frozen water content of soil layers [m3/m3]                  ,  p, 0, )
+  MKARR3DN(qfcacc,           qfcaccptl,            ILG,NTLD,IGND         , QFCD, Daily averaged water removed from soil layers by transpiration [kg/{m2-day}]           ,  p, 0, )
 IF_BLOCK_ELSE
 !
 !     Vivek's comments, 6 Nov 2020
@@ -739,7 +740,7 @@ IF_BLOCK_ELSE
   MKARR3DN(thliqcrtl,        thliqcptl,            ILG,NTLD,IGND         , TLQC, Daily averaged liquid soil moisture over canopy over ground/snow sub-areas [m3/m3]     ,  p, 0, )
   MKARR3DN(thliqgrtl,        thliqgptl,            ILG,NTLD,IGND         , TLQG, Daily averaged liquid soil moisture over ground/snow sub-areas [m3/m3]                 ,  p, 0, )
   MKARR3DN(thicecrtl,        thicecptl,            ILG,NTLD,IGND         , TICC, Daily averaged frozen soil moisture over canopy over ground/snow sub-areas [m3/m3]     ,  p, 0, )
-IF_BLOCK_END(options%agcm_classic)
+IF_BLOCK_END
 !
 !     * time varying. read from ctem restart file. the 4-letter variables names are the same as those in ctem restart file
 !
@@ -804,7 +805,7 @@ IF_BLOCK_ELSE
   MKARR3DN(gleafcrot,        gleafcpat,            ILG,NTLD,ICTEM        , CGLF, Green leaf carbon for CTEM PFTs [KgC/m2]                                               ,  p, 1, )
   MKARR3DN(fallhrot,         fallhpat,             ILG,NTLD,ICTEM        , HFHL, Leaf fall or harvest loss for deciduous and crop CTEM PFTs [KgC/{m2-day}]              ,  p, 1, )
   MKARR3DN(tempcrot,         tempcpat,             ILG,NTLD,2            , HTMP, Cold days counter for tracking days below a certain temperature threshold for NDL DCD  ,  p, 1, )
-IF_BLOCK_END(options%agcm_classic)
+IF_BLOCK_END
   MKARR3DN(bleafcrot,        bleafcpat,            ILG,NTLD,ICTEM        , CBLF, Brown leaf carbon for CTEM PFTs [KgC/m2]                                               ,  p, 1, )
   MKARR3DN(posphrot,         posphpat,             ILG,NTLD,ICTEM        , HPAD, Days with positive net photosynthesis rate for use in CTEM phenology subroutine [days  ,  p, 1, )
   MKARR3DN(leafsrot,         leafspat,             ILG,NTLD,ICTEM        , HLST, Leaf status of CTEM PFTs for phenology purposes [-]                                    ,  p, 1, )

@@ -232,7 +232,7 @@
                            vmodsbs, gtrowbs, ustarbs, cdml,                 &
                            fcanrow, lnz0row, tarow, qarow,                  &
                            zrfmrow, zrfhrow, prerow, smltrol, presrow,      &
-                           radj, arearow, depbrow, zdmrow, zdhrow, zbldrow, &
+                           radj, arearow, depbrox, zdmrow, zdhrow, zbldrow, &
                            vpdrow, tadprow, padrrow, rhoarow, rhsirow,      &
                            rpcprow, trpcrow, spcprow, tspcrow,              &
                            lfsdbrot, lfsfbrot, lfssbrot,                    &

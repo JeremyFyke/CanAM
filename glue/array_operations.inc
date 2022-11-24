@@ -28,7 +28,7 @@
 
 #  define IF_BLOCK(OPTION)
 #  define IF_BLOCK_ELSE
-#  define IF_BLOCK_END(OPTION)
+#  define IF_BLOCK_END
 
 #  if defined(_POINTER_ASSIGNMENT) || defined(ECCCGEM)
 #    define ALLOCABLE_ pointer
@@ -49,7 +49,7 @@
 
 #  define IF_BLOCK(OPTION)
 #  define IF_BLOCK_ELSE
-#  define IF_BLOCK_END(OPTION)
+#  define IF_BLOCK_END
 
 #  define MKARR1DN(PNAME,PTAR,NI,ONAME,DECR,PBUS,INIT,INAME) real, dimension(:), allocatable, target :: PTAR
 #  define MKARR2DN(PNAME,PTAR,NI,NK,ONAME,DECR,PBUS,INIT,INAME) real, dimension(:,:), allocatable, target :: PTAR
@@ -77,7 +77,7 @@
 
 #  define IF_BLOCK(OPTION) if ( OPTION ) then
 #  define IF_BLOCK_ELSE else
-#  define IF_BLOCK_END(OPTION) endif
+#  define IF_BLOCK_END end if
 
 ! This block is used for the optional _POINTER_ASSIGNMENT setup for the spectral model
 #  if defined(POINT_)

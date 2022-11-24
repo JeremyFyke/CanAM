@@ -9,7 +9,7 @@
     use chem_params_mod, only : levssad, nlvarc, nchdg, nlso4, nsfcem, nvdep, nwflx
     use compar,          only : nrmfld, kextt, isdust, isdiag, isdnum
     use msizes,          only : lonsz, ntld, ilev, ilg, ntrac, im
-    use psizes_19,       only : levoz, levox, levsa, icanp1, ictemp1
+    use psizes_19,       only : levoz, levox, levsa, icanp1, ictemp1, ictemp2
     use psizes_19,       only : ictem, ican, ignd, nslopes, levozc, levwf, levair, nlklm, nrfp
     use rdmod,           only : nbs, nbl
 

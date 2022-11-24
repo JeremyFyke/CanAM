@@ -83,7 +83,7 @@ subroutine init_pfts(nlu,newfrac,prefrac,iyear, &
   !     * Extract land cover data for the current and the next year.
   !
   rewind nlu
-  do k = 1, icc
+  do k = 1, ictem
     do m = 1, ntld
       call getggbx(prefrac(1,m,k),nc4to8("FRAC"),nlu,nlon,nlat, &
                    timestamp1,lctem(k),gg)
@@ -91,7 +91,7 @@ subroutine init_pfts(nlu,newfrac,prefrac,iyear, &
   end do
   !
   if (lndcvrmod == 12345 .and. timestamp1 /= timestamp2) then
-    do k = 1, icc
+    do k = 1, ictem
       do m = 1, ntld
         call getggbx(newfrac(1,m,k),nc4to8("FRAC"),nlu,nlon,nlat, &
                      timestamp2,lctem(k),gg)

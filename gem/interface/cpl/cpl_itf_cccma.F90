@@ -32,6 +32,8 @@ module cpl_itf
     use com_cpl,     only: atm_lat, atm_lon, atm_earth_radius, atm_grid_cell_area
     use com_cpl,     only: atm_send_var, atm_n_send_var
     use com_cpl,     only: atm_recv_var, atm_n_recv_var
+    use com_cpl,     only: cpl_time_string
+    use com_cpl,     only: bcastGroup
     use com_cpl,     only: atm_delt, atm_ksteps
     use com_cpl,     only: atm_forcing_from_file
     use com_cpl,     only: cpl_initialize_events
@@ -181,6 +183,10 @@ contains
                 call send_data_rec(rdata=temp_frac_land_mask, dest=cpl_master, rec_name="FLND_atm", dbg=1)
             endif
 
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            ! Receive intialized time information from the coupler
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            call bcastGroup(cpl_time_string, cpl_master, model_communicator)
             return
       end function cpl_init
 

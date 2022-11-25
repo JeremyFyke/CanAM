@@ -1094,10 +1094,11 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   call thcal4 (tfrow, throw, phys_arrays%gtrow, &
                shj, shtj, shxkj, ilev, ilev+1, ilg, il1, il2)
   !
-  call convection(phys_arrays, throw, qrow, urow, vrow, xrow, pressg, tfrow, prerow, &
-                  dzth, dshj, shj, sgj, shtj, sgbj, rain, snow, rainls, depbrol,     &
-                  gustrol, utendcv, vtendcv, ozchm, hno3phs, nh3phs, nh4phs,         &
-                  il1, il2, delt, dtadv, jlat, kount, itrac, ipam, lstag,            &
+  call convection(phys_arrays, throw, qrow, urow, vrow, xrow, pressg, tfrow,  &
+                  radj, dzth, dshj, shj, sgj, shtj, sgbj, rain, snow, rainls, &
+                  prerow, depbrol, gustrol,                                   &
+                  utendcv, vtendcv, ozchm, hno3phs, nh3phs, nh4phs,           &
+                  il1, il2, delt, dtadv, jlat, kount, itrac, ipam, lstag,     &
                   saverad, save3hr, ishf, msg)
 
 !

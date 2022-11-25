@@ -10,11 +10,12 @@
  public :: convection
 
  contains
- subroutine convection(pa, throw, qrow, urow, vrow, xrow, pressg, tfrow, prerow,      &
-                       dzth, dshj, shj, sgj, shtj, sgbj, rain, snow, rainls, depbrol, &
-                       gustrol, utendcv, vtendcv, ozchm, hno3phs, nh3phs, nh4phs,     &
-                       il1, il2, delt, dtadv, jlat, kount, itrac, ipam, lstag,        &
-                       saverad, save3hr, ishf, msg)
+ subroutine convection(pa, throw, qrow, urow, vrow, xrow, pressg, tfrow, &
+                       radj, dzth, dshj, shj, sgj, shtj, sgbj, rain,     &
+                       snow, rainls, prerow, depbrol, gustrol,           &
+                       utendcv, vtendcv, ozchm, hno3phs, nh3phs, nh4phs, &
+                       il1, il2, delt, dtadv, jlat, kount, itrac, ipam,  &
+                       lstag, saverad, save3hr, ishf, msg)
   use agcm_types_mod,   only : phys_arrays_type
   use agcm_types_mod,   only : phys_options
   use agcm_types_mod,   only : phys_diag
@@ -68,6 +69,8 @@
   real, intent(in),    dimension(ilg,ilev)       :: sgbj   !< Eta-level for base of momentum layers \f$[unitless]\f$
   real, intent(in),    dimension(ilg,ilev)       :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
   real, intent(in),    dimension(ilg,ilev)       :: dzth !<
+  real, intent(in),    dimension(ilg)            :: radj  !< latitude \f$[radians]\f$
+
   !
   !
   real,   dimension(ilg)            :: raindc !<
@@ -100,6 +103,15 @@
   real, dimension(ilg) :: wdsdrox !< Variable description\f$[units]\f$
   real, dimension(ilg) :: wdsorox !< Variable description\f$[units]\f$
   real, dimension(ilg) :: wdssrox !< Variable description\f$[units]\f$
+  !
+  ! Local arrays for lightning scheme
+  real, dimension(ilg) :: elcgrox
+  real, dimension(ilg) :: elccrox
+  real, dimension(ilg) :: elitrox
+  real, dimension(ilg) :: olitrox
+  real, dimension(ilg) :: elnirox
+  real, dimension(ilg) :: plclrox
+  real, dimension(ilg,ilev) :: emlnrox
   !
   ! Local arrays for extra convection diagnostic fields
   real,   dimension(ilg,ilev)       :: smcrox
@@ -202,10 +214,11 @@
               pa%cscbrol, pa%cdcbrol, pa%dmcrol,                          &
               tprow, tcrow, qprow, qcrow, xprow, xcrow,                   &
               ilev, ilev-1, ilg, il1, il2, delt, dtadv, jlat, kount,      &
-              phys_diag%xtrachem, phys_diag%xtraconv, ifizcon,      &
+              phys_diag%xtrachem, phys_diag%xtraconv, ifizcon,            &
               ntrac, itrac, ipam, lstag,                                  &
-              ! Optional variable for gas-phase chemistry
-              wflxrox, phys_options%gas_chem)
+              ! Additional optional variable used by lightning and/or gas-phase chemistry:
+              emlnrox, elnirox, elcgrox, elccrox, elitrox, olitrox,       &
+              plclrox, wflxrox, radj, phys_options%gas_chem, phys_options%lightning)
 
   if (phys_diag%xtrachem) then
      pa%wdd4row =  pa%wdd4row + wdd4rox * saverad
@@ -248,6 +261,20 @@
 
   if (phys_options%gas_chem) then
      pa%wflxrow(:, 1:2) = pa%wflxrow(:, 1:2) + wflxrox(:, 1:2)*saverad
+  end if
+
+  if (phys_options%lightning) then
+     ! save lightning output - accumulate the rol into the row for diagnostics
+     pa%elcgrow(:) = pa%elcgrow(:) + elcgrox(:) * saverad
+     pa%elccrow(:) = pa%elccrow(:) + elccrox(:) * saverad
+     pa%elitrow(:) = pa%elitrow(:) + elitrox(:) * saverad
+     pa%olitrow(:) = pa%olitrow(:) + olitrox(:) * saverad
+!     pa%rrow(:)    = pa%rrow(:) + pa%rrol(:)*saverad       ! temporary for debugging
+!     pa%rsrow(:)   = pa%rsrow(:) + pa%rsrol(:)*saverad     ! temporary for debugging
+     pa%plclrow(:) = pa%plclrow(:) + plclrox(:)*saverad ! temporary for debugging
+
+     pa%elnirow(:) = pa%elnirow(:) + elnirox(:) * saverad
+     pa%emlnrow(:,:) = pa%emlnrow(:,:) + emlnrox(:,:)*saverad
   end if
 
   if (phys_options%pla .and. phys_options%pam) then

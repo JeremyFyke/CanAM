@@ -308,6 +308,7 @@
 ../physics/atmosphere/convection/conv/tdcal6.F90
 ../physics/atmosphere/convection/conv/tincld3.F90
 ../physics/atmosphere/convection/conv/moment2.F90
+../physics/atmosphere/convection/conv/lightning.F90
 ../physics/convection.F90
 ../physics/pam_driver.F90
 ../external/PAM/cloud/ccnact.F90

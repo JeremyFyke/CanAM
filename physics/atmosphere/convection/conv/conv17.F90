@@ -18,8 +18,9 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
                    ilev, ilevm, ilg, il1, il2,                           &
                    delt, ztmst, jlat, kount, lsvchem, lsvconv,           &
                    ifizcon, ntrac, itrac, ipam, lstag,                   &
-  ! Additional optional variable used by gas-phase chemistry:
-                   wflxrow, switch_gas_chem)
+  ! Additional optional variable used by lightning and/or gas-phase chemistry:
+                   emlnrol, elnirol, elcgrol, elccrol, elitrol, olitrol, &
+                   plclrol, wflxrow, radj, switch_gas_chem, switch_lightning)
   !
   !     * feb 27/2017 - m.lazare.    nups removed.
   !     * jun 24/2013 - k.vonsalzen/ new routine for gcm18:
@@ -201,6 +202,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   !  wg * qdb      row of qd at cloud base.
   !  wg * qg       grid slice of gathered values of q.
   ! i/o * qh       grid slice of specific humidity.
+  !  wg * qhg      grid slice of gathered values of qh
   !  w  * qh0      grid slice of initial specific humidity.
   !  wg * qhat     grid slice of upper interface mixing ratio.
   !  wg * ql       grid slice of cloud liquid water.
@@ -282,6 +284,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
 
   logical, intent(in) :: lstag
   logical, intent(in) :: switch_gas_chem
+  logical, intent(in) :: switch_lightning
   !
   !     * general i/o fields:
   !
@@ -305,6 +308,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real, intent(in)     , dimension(ilg,ilev+1)      :: tf !< Variable description\f$[units]\f$
   real, intent(in)     , dimension(ilg,ilev)        :: sgj  !< Eta-level for mid-point of the momentum layer \f$[unitless]\f$
   real, intent(in)     , dimension(ilg,ilev)        :: sgbj  !< Eta-level for base of momentum layers \f$[unitless]\f$
+  real, intent(in)     , dimension(ilg)             :: radj  !< latitude \f$[radians]\f$
 
   real, intent(inout)  , dimension(ilg)             :: pcp !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg)             :: pcps !< Variable description\f$[units]\f$
@@ -316,6 +320,17 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real, intent(in)     , dimension(ilg)             :: tfxrow !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg)             :: cbmf !< Variable description\f$[units]\f$
   !
+  ! Fields for lightning
+  real, intent(out) , dimension(ilg,ilev)           :: emlnrol !< 3D lightning NOx emissions \f$[molec/cm^2/sec]\f$
+  real, intent(out) , dimension(ilg)                :: elnirol !< vertically integrated lightning NOx emissions \f$[molec/cm^2/sec]\f$
+  real, intent(out) , dimension(ilg)                :: elcgrol !< cloud-to-ground lightning flash rate \f$[flashes/cm^2/sec]\f$
+  real, intent(out) , dimension(ilg)                :: elccrol !< cloud-to-cloud lightning flash rate \f$[flashes/cm^2/sec]\f$
+  real, intent(out) , dimension(ilg)                :: elitrol !< total lightning flash rate \f$[flashes/cm^2/sec]\f$
+  real, intent(out) , dimension(ilg)                :: olitrol !< lightning occurence \f$[unitless]\f$
+!  real, intent(out) , dimension(ilg)                :: rrol  !< r, temporary for debugging
+!  real, intent(out) , dimension(ilg)                :: rsrol !< standardized r, temporary for debugging
+  real, intent(out) , dimension(ilg)                :: plclrol !< plcl, pressure at LCL level, temporary for debugging
+
   ! Fields required for wet deposition of gas-phase chemical species:
   real, dimension(ilg,nwflx), intent(out)           :: wflxrow
   !
@@ -424,12 +439,9 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real :: qdifr
   real :: rog
   real :: sdifr
-  real :: ttt
 
   integer, parameter :: ntra_cnv = 6
   integer, parameter :: neqp = 13
-  real  , dimension(ilg,ilev)    :: cdphrow !< Variable description\f$[units]\f$
-  real  , dimension(ilg)         :: scmtrow !< Variable description\f$[units]\f$
   !
   !     * general work fields:
   !
@@ -492,6 +504,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   integer,dimension(ilg)             :: lelg
   integer,dimension(ilg)             :: long
   integer,dimension(ilg)             :: maxg
+  real  , dimension(ilg,ilev)        :: qhg
   !
   !     * work fields arising from deep convection calculations.
   !
@@ -541,6 +554,16 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   integer,dimension(ilg)             :: jd
   real  , dimension(ntrac)           :: sumdx2
   !
+  ! * work arrays for lightning
+  real, dimension(ilg)               :: flshgat
+  real, dimension(ilg)               :: cgfgat
+  real, dimension(ilg)               :: elnigat
+  real, dimension(ilg,ilev)          :: emlngat
+  real, dimension(ilg)               :: r
+  real, dimension(ilg)               :: rs
+  real, dimension(ilg)               :: pgatlclg
+  real, dimension(ilg)               :: pl ! probability for lightning occurrence
+  !
   !     * work arrays for shallow convection adjustment.
   !
   real  , dimension(ilg,ilev,ntrac)  :: dxfdt
@@ -550,7 +573,6 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real  , dimension(ilg,ilev)        :: mct
   real  , dimension(ilg,ilev)        :: smct
   real  , dimension(ilg)             :: capep
-  integer,dimension(ilg)             :: lptmp
   integer,dimension(ilg)             :: iclos
   integer,dimension(ilg)             :: ishall
   integer,dimension(ilg)             :: lpbl
@@ -650,6 +672,16 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
      dmcurow = 0.0
      dmcdrow = 0.0
      dmcrol  = 0.0
+  end if
+
+  if (switch_lightning) then
+     elnirol = 0.
+     elcgrol = 0.
+     elccrol = 0.
+     elitrol = 0.
+     olitrol = 0.
+     plclrol = 0.
+     emlnrol = 0.
   end if
 
   if (switch_gas_chem) wflxrow(:, 1:2) = 0.0
@@ -776,6 +808,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
         ug   (k,l) = u   (ideep(k),l)
         vg   (k,l) = v   (ideep(k),l)
         dsrg (k,l) = dsr (ideep(k),l)
+        qhg  (k,l) = qh  (ideep(k),l)
       end do
     end do ! loop 155
     !
@@ -882,6 +915,29 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
                   qhat,shat,dp,qstpg,zfg,ql,dsubcld,mb,qdb,sdb,dsrg, &
                   ug,vg,betau,betad,capeg,tlg,lclg,lelg,jt,maxg,j0, &
                   delt,ilev,ilg,1,lengath,msg,capelmt)
+    !
+    !! ** Do the lightning calculation using gathered values; capeg, lclg, and r=qhg/qs **
+    if (switch_lightning) then
+       call lightning(capeg,lclg,emlngat,elnigat,flshgat,cgfgat,pg, &
+                      qhg,qs,ilev,ilg,lengath,dp,jt,maxg,msg,du,radj, &
+                      r,rs,pgatlclg,pl,switch_gas_chem)
+      !
+      ! instantaneous lightning fields:
+       do k=1,lengath
+         olitrol(ideep(k)) = pl(k)       ! lightning occurrence
+         elnirol(ideep(k)) = elnigat(k)  ! 2-D lightning NOx emissions
+         elcgrol(ideep(k)) = cgfgat(k)*flshgat(k)           ! cloud-to-ground flash rate
+         elccrol(ideep(k)) = (1.0 - cgfgat(k))*flshgat(k)   ! cloud-to-cloud flash rate
+         elitrol(ideep(k)) = flshgat(k)  ! total flash rate
+         plclrol(ideep(k)) = pgatlclg(k) ! temporary for debugging
+       end do
+       !
+       do l = msg + 1,ilev
+         do k=1,lengath
+           emlnrol(ideep(k),l) = emlngat(k,l) ! 3D lightning NOx emissions
+         end do
+       end do
+    end if
     !
     !     * limit cloud base mass flux to theoretical upper bound.
     !     * no deep is done for pathological :: case where the lifting

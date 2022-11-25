@@ -46,6 +46,7 @@ module agcm_types_mod
    logical :: solar_refraction    !< Switch to control if the direct-beam is refracted in solar radiative transfer \f$[unitless]\f$
    logical :: zero_thermal_source !< Switch to control if the thermal sources in thermal radiative transfer \f$[unitless]\f$
    logical :: gas_chem !< Switch to run with trace gas chemistry \f$[T,F]\f$
+   logical :: lightning !< Switch to enable the lightning scheme \f$[T,F]\f$
    logical :: new_duinit !< Switch to control if using updated version of routine to initialize soil fields for dust emission \f$[T,F]\f$
    logical :: with_2022_emissions !< Use 2022 updated non-transient aerosol emission file
    logical :: use_gem
@@ -358,6 +359,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   logical :: solar_refraction = .true.     ! Default is .true., refract direct-beam in solar radiative transfer
   logical :: zero_thermal_source = .false. ! Default is .false., include thermal sources in thermal radiative transfer
   logical :: gas_chem = .false.            ! Default is .false., do not run gas chemistry
+  logical :: lightning = .false.           ! Default is .false., do not enable the lightning scheme
   logical :: use_tke = .false.             ! Default is .false., do not use tke
   logical :: new_duinit = .false.          ! Default is .false., do not use updated version of routine to initialize soil fields for dust emission
   logical :: with_2022_emissions = .false. ! Use 2022 updated non-transient aerosol emission file
@@ -377,8 +379,8 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
     with_solvar, use_mcica, transient_ozone_concentrations, salbform1, salbtable, specified_co2, &
     specified_anncycle_co2_lowlev, decoupled_bgc_co2, decoupled_rad_co2, &
     decay_strat_aerosol, use_tke, solar_refraction, zero_thermal_source, &
-    gas_chem, scheme_nogwd, scheme_rad, rad_flux_nstrm, new_duinit, with_2022_emissions, &
-    envelop, use_gem
+    gas_chem, lightning, scheme_nogwd, scheme_rad, rad_flux_nstrm, new_duinit, &
+    with_2022_emissions, envelop, use_gem
 
   rewind(nml_unit)
   read(nml_unit, nml=phys_options)
@@ -418,6 +420,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   self%solar_refraction = solar_refraction
   self%zero_thermal_source = zero_thermal_source
   self%gas_chem = gas_chem
+  self%lightning = lightning
   self%use_tke = use_tke
   self%new_duinit = new_duinit
   self%with_2022_emissions = with_2022_emissions

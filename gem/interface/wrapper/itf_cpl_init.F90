@@ -14,12 +14,15 @@
 !---------------------------------- LICENCE END ---------------------------------
 
 function itf_cpl_init(F_path_S, F_print_L, F_unout, F_dateo, F_dt) result(F_istat)
-   use cpl_itf, only: cpl_init
-   use phygridmap, only: drv_glb_ni, drv_glb_nj, drv_lcl_ni, drv_lcl_nj, &
-        phy_lcl_i0, phy_lcl_j0, phy_lcl_in, phy_lcl_jn, phydim_nk
-!   use sfc_options
+   use cpl_itf,          only: cpl_init
+   use phygridmap,       only: drv_glb_ni, drv_glb_nj, drv_lcl_ni, drv_lcl_nj, &
+                               phy_lcl_i0, phy_lcl_j0, phy_lcl_in, phy_lcl_jn, &
+                               phydim_nk
+   use msizes,           only: ntrac
+   use tileinfo_mod,     only: iosic, iowat
+   use tracers_info_mod, only: ico2
+   use gem_wrapper_mod,  only: cplocn
    implicit none
-!!!#include <arch_specific.hf>
 
    character(len=*), intent(in) :: F_path_S
    logical, intent(in)          :: F_print_L
@@ -33,25 +36,20 @@ function itf_cpl_init(F_path_S, F_print_L, F_unout, F_dateo, F_dt) result(F_ista
    ! v4_70 - Roy, F.  - initial version
 
    integer :: istat
-   logical :: cplocn
-   real, dimension(2) :: Z0TLAT
-   character(len=16) :: z0mtype, z0ttype
    !---------------------------------------------------------------
-   cplocn = .false.
    F_istat = 0
-   if (.not.cplocn) return
+   if (.not. cplocn) return
 
-   istat = cpl_init(F_path_S, F_print_L, F_unout, F_dateo, F_dt, &
-        drv_glb_ni, drv_glb_nj, drv_lcl_ni, drv_lcl_nj, &
-        phy_lcl_i0, phy_lcl_j0, phy_lcl_in, phy_lcl_jn, &
-        phydim_nk, z0mtype, z0ttype, Z0TLAT)
+   istat = cpl_init(F_path_S, F_print_L, F_unout, F_dateo, F_dt,    &
+                    drv_glb_ni, drv_glb_nj, drv_lcl_ni, drv_lcl_nj, &
+                    phy_lcl_i0, phy_lcl_j0, phy_lcl_in, phy_lcl_jn, &
+                    phydim_nk, ntrac, iosic, iowat, ico2)
 
    if (istat < 0) then
       F_istat = -1
    else
-      cplocn = (istat == 1)
       F_istat = 0
-   endif
+   end if
    !---------------------------------------------------------------
    return
 end function itf_cpl_init

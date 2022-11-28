@@ -25,8 +25,8 @@ target_include_directories(cccmaphy PRIVATE
 set_target_properties(cccmaphy PROPERTIES VERSION ${PROJECT_VERSION} )
 add_dependencies(cccmaphy cccmaphy_cpl ${PROJECT_NAME}_build_info)
 
-file(GLOB F_CanCPL_FILES gem/interface/cpl/*.F90)
-add_library(cccmaphy_cpl STATIC ${F_CanCPL_FILES})
+file(GLOB F_CPL_ITF_FILES gem/interface/cpl/*.F90)
+add_library(cccmaphy_cpl STATIC ${F_CPL_ITF_FILES})
 add_dependencies(cccmaphy_cpl ${PROJECT_NAME}_build_info)
 target_include_directories(cccmaphy_cpl PRIVATE
   ${modelutils_INCLUDE_DIRS}

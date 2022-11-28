@@ -353,7 +353,7 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
   vtg = 0.0
 
   call physici(trnch, qg, tempg, xg, ug, vg, pressg, wg, &
-               qorow, xorow, qtg, ttg, xtg,  utg, vtg,   &
+               qorow, xorow, qtg, ttg, xtg,  utg,  vtg,  &
                sgj, shj, sgbj, shtj, dsgj, dshj,         &
                radj, arearow, ilsl, jl, deglon,          &
                ivtau, dtadv, nk, 1, ni, ni, itrac, phys_arrays)

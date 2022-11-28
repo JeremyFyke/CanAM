@@ -23,7 +23,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    use phymem, only: phymem_alloc
    use ezgrid_mod, only: ezgrid_find_ij0
    use phygridmap, only: phy_lcl_gid, drv_glb_gid
-   use gem_wrapper_mod, only: lcl_i0, lcl_j0, ptoit, mynode
+   use gem_wrapper_mod, only: lcl_i0, lcl_j0, ptoit, mynode, cplocn
    use agcm_types_mod, only : phys_dims, phys_options, phys_diag
    use msizes,    only : im, ntld, ntlk, ntwt, lonsz, &
                          ilev, ilevp1, levs, lonsl, lonp, nlatj, &
@@ -319,6 +319,9 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
 
    ier = phymem_alloc(p_nj, debug_mem_L)
    if (phy_error_L .or. .not. RMN_IS_OK(ier)) return
+
+   ! Enable 'coupling'
+   cplocn = .true.
 
    F_istat = PHY_OK
    !----------------------------------------------------------------------

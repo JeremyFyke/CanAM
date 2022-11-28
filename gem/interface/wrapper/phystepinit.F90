@@ -14,7 +14,6 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
   use phys_consts, only : grav, tfrez, gtfsw, sicmin
   use phybus
 
-  use phy_getmeta_mod, only: phy_getmeta
   use phy_options, only: debug_mem_L
   use phymem, only: phymeta, phyvar, pbuslist, phymem_find, PHY_DBUSIDX, PHY_VBUSIDX
   use, intrinsic :: iso_fortran_env, only: INT64
@@ -52,9 +51,6 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
   !
 #include <rmnlib_basics.hf>
   include "phyinput.inc"
-
-  logical,parameter :: SHORTMATCH_L = .true.
-  integer,parameter :: MYMAX = 2048
 
   integer           :: ivar
 

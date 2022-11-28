@@ -17,6 +17,7 @@
   ! MPI rank
   integer :: mynode
 
+  logical :: cplocn
   save
 
  end module gem_wrapper_mod

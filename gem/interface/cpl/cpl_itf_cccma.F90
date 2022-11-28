@@ -25,7 +25,11 @@ module cpl_itf
 !  use cpl_terminate_mod
 
     use mpi
-    use, intrinsic :: iso_fortran_env, only: REAL64, INT64
+    use, intrinsic :: iso_fortran_env, only: REAL64,                &
+                                             INT64,                 &
+                                             stdin => input_unit,   &
+                                             stdout => output_unit, &
+                                             stderr => error_unit
     use com_cpl,     only: cpl_master, atm_master, model_communicator
     use com_cpl,     only: init_common_coupler_parameters
     use com_cpl,     only: atm_nlat, atm_nlon
@@ -33,17 +37,19 @@ module cpl_itf
     use com_cpl,     only: atm_send_var, atm_n_send_var
     use com_cpl,     only: atm_recv_var, atm_n_recv_var
     use com_cpl,     only: cpl_time_string
+    use com_cpl,     only: cpl_atm_freq
     use com_cpl,     only: bcastGroup
     use com_cpl,     only: atm_delt, atm_ksteps
     use com_cpl,     only: atm_forcing_from_file
     use com_cpl,     only: cpl_initialize_events
-    use com_cpl,     only: send_data_rec
+    use com_cpl,     only: send_data_rec, recv_data_rec
     use com_cpl,     only: err_exit
     use phys_consts, only: earths_radius => rayon
     use phys_consts, only: pi
     use phy_options, only: delt
     use cpl_gem,     only: cpl_init_uniform_grid_coords
     use cpl_gem,     only: define_atm_send_list, define_atm_recv_list
+    use cpl_gem,     only: cpl_send_fields, cpl_recv_fields
     use cpl_gem,     only: agcm_options ! GET THIS FROM agcm_config_mod ONCE BROUGHT INTO THIS VERSION
 
     implicit none
@@ -59,7 +65,6 @@ module cpl_itf
 
     ! Externally-accessible constants and variables
     integer, parameter :: CPL_COMPATIBILITY_LVL = 2 ! CSS: not sure what this is for
-    logical :: cpl_continue
 
     ! TEMPORARY FRACTIONAL LAND MASK
     real(REAL64), allocatable, dimension(:)   :: temp_frac_land_mask
@@ -106,7 +111,6 @@ contains
             integer :: myrank, ierror, i, j, indx
 
             cpl_init= 0
-            cpl_continue = .true.
             call MPI_COMM_RANK(model_communicator, myrank, ierror)
 
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -191,6 +195,21 @@ contains
       end function cpl_init
 
       subroutine cpl_step (F_stepcount, F_stepdriver)
+            !==================================================
+            !> @author
+            !> Clint Seinen
+            !
+            !> Step the coupling interface
+            !
+            !   Check if field communication with the coupler
+            !   is needed, and send/receive fields as necessary.
+            !
+            !   Note that GEM starts its step count at zero,
+            !       which is why we use F_stepcount directly
+            !       when calculating the time elapsed after
+            !       the previous time step
+            !===================================================
+
             implicit none
 !!!#include <arch_specific.hf>
 
@@ -199,14 +218,43 @@ contains
 
             ! LOCAL
             integer :: myrank, ierror
+            real :: time_elapsed_after_previous_step, coupling_freq
+            logical :: send_fields, receive_fields
 
-            if (F_stepcount < 0 .and. F_stepdriver < 0) print *,'cpl_step (stub)', F_stepcount, F_stepdriver
+            !~~~~~~~~~~~~~~~~~~~
+            ! Initialize values
+            !~~~~~~~~~~~~~~~~~~~
+            ! For most calls we won't be communicating, sos tart by assuming we aren't doing any communication
+            send_fields    = .false.
+            receive_fields = .false.
+            coupling_freq  = cpl_atm_freq
+            call MPI_COMM_RANK ( model_communicator, myrank, ierror )
 
-            ! determine rank and potentially chat with CanCPL
-            call MPI_COMM_RANK(model_communicator, myrank, ierror)
-            if ( myrank == atm_master ) then
-                call MPI_SEND(cpl_continue, 1, MPI_LOGICAL, cpl_master, 999, model_communicator, ierror)
-                call MPI_SEND(F_stepcount, 1, MPI_INT, cpl_master, 1, model_communicator, ierror)
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            ! Determine if we are coupling
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            if ( F_stepcount == 0 ) then
+                ! we will be receiving files from the restarted coupler. No
+                !   need to send fields at the first time step.
+                receive_fields = .true.
+            else
+                time_elapsed_after_previous_step = F_stepcount * delt
+                if ( mod(time_elapsed_after_previous_step, coupling_freq) == 0 ) then
+                    ! the previous time-step was a coupling time-step. Get the updated
+                    !   ocn fields from the coupler, and send our new fields
+                    send_fields    = .true.
+                    receive_fields = .true.
+                endif
+            endif
+
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~
+            ! Communicate (if needed)!
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~
+            if ( (send_fields) .and. (myrank == atm_master) ) then
+                call cpl_send_fields()
+            endif
+            if ( (receive_fields) .and. (myrank == atm_master) ) then
+                call cpl_recv_fields()
             endif
             return
       end subroutine cpl_step
@@ -243,11 +291,15 @@ contains
 !!!#include <arch_specific.hf>
           logical, intent(in) :: F_pcomm_L
           integer :: myrank, ierror
-          if (CPL_COMPATIBILITY_LVL == 0) print *,'cpl_terminate (stub)', F_pcomm_L
 
-          ! activate shutdown signal and send to coupler
-          cpl_continue = .false.
-          call MPI_SEND(cpl_continue, 1, MPI_LOGICAL, cpl_master, 999, model_communicator, ierror)
+          ! Before shutting down the coupler, send the final physics fields to it so it can
+          !     store them in the restart.
+          ! NOTE: this should be done in cpl_restart, but as of now, it doesn't seem like 'cpl_restart' get called.
+          !     because it doesn't seem phy_restart is called.
+          call MPI_COMM_RANK ( model_communicator, myrank, ierror )
+          if ( myrank == atm_master ) then
+              call cpl_send_fields()
+          endif
           return
       end subroutine cpl_terminate
 

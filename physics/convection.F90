@@ -269,9 +269,9 @@
      pa%elccrow(:) = pa%elccrow(:) + elccrox(:) * saverad
      pa%elitrow(:) = pa%elitrow(:) + elitrox(:) * saverad
      pa%olitrow(:) = pa%olitrow(:) + olitrox(:) * saverad
-!     pa%rrow(:)    = pa%rrow(:) + pa%rrol(:)*saverad       ! temporary for debugging
-!     pa%rsrow(:)   = pa%rsrow(:) + pa%rsrol(:)*saverad     ! temporary for debugging
-     pa%plclrow(:) = pa%plclrow(:) + plclrox(:)*saverad ! temporary for debugging
+     pa%rrow(:)    = pa%rrow(:) + pa%rrol(:)*saverad       
+     pa%rsrow(:)   = pa%rsrow(:) + pa%rsrol(:)*saverad     
+     pa%plclrow(:) = pa%plclrow(:) + plclrox(:)*saverad 
 
      pa%elnirow(:) = pa%elnirow(:) + elnirox(:) * saverad
      pa%emlnrow(:,:) = pa%emlnrow(:,:) + emlnrox(:,:)*saverad

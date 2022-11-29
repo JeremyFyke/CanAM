@@ -471,6 +471,8 @@ IF_BLOCK(options%lightning)
   MKARR1DN(elitrow,          elitpak,              ILG                   , ELIT, Total -lightning- flash rate [flashes/cm^2/sec]                                        ,  p, 0, )
   MKARR1DN(olitrow,          olitpak,              ILG                   , OLIT, Lightning occurrence                                                                   ,  p, 0, )
   MKARR1DN(plclrow,          plclpak,              ILG                   , PLCL, Pressure at LCL level                                                                  ,  p, 0, )
+  MKARR1DN(rrow,             rpak,                 ILG                   , RNEW, column saturation fraction                                                             ,  p, 0, )
+  MKARR1DN(rsrow,            rspak,                ILG                   , RSNW, standardized column saturation fraction                                                ,  p, 0, )
 IF_BLOCK_END
 IF_BLOCK(options%gas_chem .or. options%lightning)
   MKARR2DN(emlnrow,          emlnpak,              ILG,ILEV              , EMLN, 3-D Lightning NOX emissions [molec/cm^2/sec]                                           ,  p, 0, )

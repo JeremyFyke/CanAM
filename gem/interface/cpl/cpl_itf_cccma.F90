@@ -191,6 +191,7 @@ contains
             ! Receive intialized time information from the coupler
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             call bcastGroup(cpl_time_string, cpl_master, model_communicator)
+            write(stdout,*) "CANCPL time string intializted to: ", cpl_time_string
             return
       end function cpl_init
 
@@ -228,7 +229,6 @@ contains
             send_fields    = .false.
             receive_fields = .false.
             coupling_freq  = cpl_atm_freq
-            call MPI_COMM_RANK ( model_communicator, myrank, ierror )
 
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             ! Determine if we are coupling
@@ -250,10 +250,10 @@ contains
             !~~~~~~~~~~~~~~~~~~~~~~~~~~
             ! Communicate (if needed)!
             !~~~~~~~~~~~~~~~~~~~~~~~~~~
-            if ( (send_fields) .and. (myrank == atm_master) ) then
+            if ( send_fields ) then
                 call cpl_send_fields()
             endif
-            if ( (receive_fields) .and. (myrank == atm_master) ) then
+            if ( receive_fields ) then
                 call cpl_recv_fields()
             endif
             return

@@ -1342,19 +1342,6 @@ program canam
   else
      myrssti=0
   endif
-
-  ! Set number of soil layers for land surface model.
-
-  if (phys_options%agcm_classic) then
-    ignd = ignd_20
-    delz => delz_20
-    zbot => zbot_20
-  else
-    ignd = ignd_3
-    delz => delz_3
-    zbot => zbot_3
-  end if
-
   !
   ! * Perform consistency checks on "PARMSUB" parameters and calculate
   ! * ipid work space dimensions.

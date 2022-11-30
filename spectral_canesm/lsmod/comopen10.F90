@@ -157,17 +157,16 @@
      call xit("COMOPEN", -1)
    end if
 
-   if (phys_options%agcm_classic) then
-     ! Namelists for CLASSIC: classic_settings is a concatenation of 
-     ! CLASSIC namelists from the job options and run parameters files.
-     inquire(file='classic_settings',exist=ok)
+   ! Namelists for CLASSIC: classic_settings is a concatenation of 
+   ! CLASSIC namelists from the job options and run parameters files.
+   ! Note: When CLASS/CTEM is no longer needed, should xit if file is missing.
+   inquire(file='classic_settings',exist=ok)
+   if (ok) then
      classic_settings_iu=newunit(0)
-     if (ok) then
-       open(classic_settings_iu,file='classic_settings',form='formatted', action='READ')
-     else
-       write(6,*)'Namelist file classic_settings is missing.'
-       call xit("COMOPEN", -2)
-     end if
+     open(classic_settings_iu,file='classic_settings',form='formatted', action='READ')
+   else
+     write(6,*)'Namelist file classic_settings is missing.'
+     !call xit("COMOPEN", -2)
    end if
 
    return

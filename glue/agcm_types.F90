@@ -257,7 +257,8 @@ module agcm_types_mod
 subroutine initialize_phys_dims( self, nml_unit, mynode )
   use psizes_19, only : ntld, ntlk, ntwt, levoz, levox, ioxtyp, ioztyp, &
                         initpool, lndcvrmod, lndcvr_offset, &
-                        im, levsa, mcica, nxloc, ntlkd
+                        im, levsa, mcica, nxloc, ntlkd, &
+                        ignd, delz, zbot, ignd_3, delz_3, zbot_3, ignd_20, delz_20, zbot_20
   implicit none
 
   class(phys_dims_type), intent(inout) :: self     !< phys_arrays_dims type to be initialized
@@ -313,6 +314,17 @@ subroutine initialize_phys_dims( self, nml_unit, mynode )
   if (phys_options%use_mcica) mcica = 1
 
   if (phys_options%use_mcica .or. phys_options%use_cosp) nxloc = 150
+
+  ! Set number of soil layers for land surface model.
+  if (phys_options%agcm_classic) then
+    ignd = ignd_20
+    delz => delz_20
+    zbot => zbot_20
+  else
+    ignd = ignd_3
+    delz => delz_3
+    zbot => zbot_3
+  end if
 
 end subroutine initialize_phys_dims
 

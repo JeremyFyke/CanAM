@@ -143,6 +143,7 @@ subroutine lightning (capeg,lclg,emlngat,elnigat,flshgat,cgfgat,pg, &
      lcls  = 0.0
      rs    = 0.0
   end if
+  
   ! calculate probability of lightning occurence for each model grid box (horizontally) from Etton-Bohm et al (2021).
   ! Then compute lightning flash rate (flshgat in flashes/sec/km^2) from the probability occurence result
   ! (pl), based on observed mean ISS LIS flash rate and occurrence:
@@ -150,7 +151,7 @@ subroutine lightning (capeg,lclg,emlngat,elnigat,flshgat,cgfgat,pg, &
      litmod(i) = b0 + b1*capes(i) + b2*lcls(i) + b3*rs(i) + b4*capes(i)*lcls(i) + &
                  b5*capes(i)*rs(i) + b6*lcls(i)*rs(i)
      pl(i) = exp(litmod(i)) / (1.0 + exp(litmod(i)))
-     if (pl(i) > 0.05) then  ! if probability is > 0.05, then lightning flash occurs:
+     if (pl(i) > 0.05 .and. capeg(i) > 0.) then  ! if probability is > 0.05 and cape > 0, then lightning flash occurs:
         litocc(i)=1
         flshgat(i)=pl(i)*2000.0	! roughly 1% (0.01) flash occurance probability corresponds with ~20 flashes/year/km^2 in the LIS obs.
      else
@@ -173,7 +174,7 @@ subroutine lightning (capeg,lclg,emlngat,elnigat,flshgat,cgfgat,pg, &
      endif
   enddo
 
-  if (switch_gas_chem) then
+ ! if (switch_gas_chem) then
     ! From here, this is the code from the old LFLASH subroutine for calculating NOx
     ! emissions from lightning flash rate, from Dave Plummer:
 
@@ -216,7 +217,7 @@ subroutine lightning (capeg,lclg,emlngat,elnigat,flshgat,cgfgat,pg, &
        enddo
     enddo
 
-  endif
+ ! endif
 
   return
 

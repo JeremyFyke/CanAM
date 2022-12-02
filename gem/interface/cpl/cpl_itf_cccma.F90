@@ -234,8 +234,8 @@ contains
             ! Determine if we are coupling
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             if ( F_stepcount == 0 ) then
-                ! we will be receiving files from the restarted coupler. No
-                !   need to send fields at the first time step.
+                ! CanCPL expects both at the first time step
+                send_fields = .true.
                 receive_fields = .true.
             else
                 time_elapsed_after_previous_step = F_stepcount * delt
@@ -250,11 +250,11 @@ contains
             !~~~~~~~~~~~~~~~~~~~~~~~~~~
             ! Communicate (if needed)!
             !~~~~~~~~~~~~~~~~~~~~~~~~~~
-            if ( send_fields ) then
-                call cpl_send_fields()
-            endif
             if ( receive_fields ) then
                 call cpl_recv_fields()
+            endif
+            if ( send_fields ) then
+                call cpl_send_fields()
             endif
             return
       end subroutine cpl_step

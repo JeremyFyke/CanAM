@@ -5,7 +5,7 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
                           tbarg,   tbargs,       ta,     delzw, &
                           ancsveg,  ancgveg, rmlcsveg,  rmlcgveg, &
                           zbotw,   thliqc,   thliqg,    deltat, &
-                          vmod,  lightng, &
+                          vmod,  lightng, elcgrow, &
                           tbar,    l2max, &
                           nol2pfts, pfcancmx, nfcancmx,  lnduseon, &
                           thicec, soildpth, spinfast,   todfrac, &
@@ -469,7 +469,8 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   real      :: grclarea(ilg) !<
   !
   real, intent(in)         :: vmod(ilg) !<
-  real, intent(in)         :: lightng(ilg) !<
+  real, intent(in)         :: lightng(ilg) !< total lightning from climatology \f$[flashes/km2/year]\f$
+  real, intent(in)         :: elcgrow(ilg) !< cloud-to-ground lightning \f$[flashes/cm2/sec]\f$
   real         :: prbfrhuc(ilg) !<
   real         :: extnprob(ilg) !<
   real         :: pftareab(ilg,icc) !<
@@ -1431,7 +1432,7 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   !
   call disturb (stemmass, rootmass, gleafmas, bleafmas, &
                           thliqc,   wiltsm,  fieldsm,     vmod, &
-                          lightng,  fcancmx, litrmass, &
+                          lightng,  elcgrow, fcancmx, litrmass, &
                           rmatctem, pftareab, &
                           il1,      il2,       ig,      icc, &
                           ilg,     sort, nol2pfts,       ic, &

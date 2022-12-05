@@ -1,6 +1,6 @@
 subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
                           thliq,   wiltsm,  fieldsm,     vmod, &
-                          lightng,  fcancmx, litrmass, &
+                          lightng,  elcgrow, fcancmx, litrmass, &
                           rmatctem, pftareab, &
                           il1,      il2,       ig,      icc, &
                           ilg,     sort, nol2pfts,       ic, &
@@ -160,7 +160,8 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
   real, intent(in)  :: fieldsm(ilg,ig) !<
   real, intent(in)  :: vmod(ilg) !<
   real, intent(in)  :: fcancmx(ilg,icc) !<
-  real, intent(in)  :: lightng(ilg) !<
+  real, intent(in)  :: lightng(ilg) !< total lightning from climatology \f$[flashes/(km^2.year)]\f$ 
+  real, intent(in)  :: elcgrow(ilg) !< cloud-to-ground lightning from CanAM \f$[flashes/(cm^2.sec)]\f$
   real, intent(in)  :: litrmass(ilg,icc+1) !<
   real  :: prbfrhuc(ilg) !<
   real  :: extnprob(ilg) !<
@@ -684,11 +685,17 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
     !     few lightning flashes.
     !
     do i = il1, il2
-      c2glgtng(i)=0.25*lightng(i)
+      if(phys_options%lightning) then
+         ! use CanAM's new lightning scheme as lightning instead of the climatological input    
+         c2glgtng(i)=elcgrow(i) * 3.154E17 ! factor to convert flashes/cm2/sec to flashes/km2/year
+      else
+        !use climatological lightning
+	c2glgtng(i)=0.25*lightng(i)
+      end if
+      
       if (c2glgtng(i)<=lwrlthrs) then
         betalght(i)=0.0
-      else if (c2glgtng(i)>lwrlthrs.and. &
-    c2glgtng(i)<hgrlthrs) then
+      else if (c2glgtng(i)>lwrlthrs.and. c2glgtng(i)<hgrlthrs) then
         betalght(i)=(c2glgtng(i)-lwrlthrs)/(hgrlthrs-lwrlthrs)
       else if (c2glgtng(i)>=hgrlthrs) then
         betalght(i)=1.0
@@ -698,6 +705,8 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
       ymax=1.0/( 1.0+exp((parmlght-1.0)/parblght) )
       slope=abs(0.0-ymin)+abs(1.0-ymax)
       temp=y(i)+(0.0-ymin)+betalght(i)*slope
+     end
+
 
       !     flag testing:
       !     determine the probability of fire due to human causes

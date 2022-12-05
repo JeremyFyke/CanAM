@@ -45,7 +45,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                        tbasrot, fnrow,smltrol, &
                        fsfrot, fdlrot, fsvrot, fsirot, fsgrot, flgrot, &
                        fvgrow, fvnrow,skygrow,skynrow, &
-                       cszrow,presrow,  drrow,cldtrol, &
+                       cszrow, presrow,  drrow,cldtrol, &
                        tpndrot,zpndrot, tacrot, qacrot,wsnorot,tsfsrot, &
                        tgrow,zpndrow,tbasrow,  anrow,  tnrow,rhonrow, &
                        snorow,  tvrow, wvlrow, wvfrow,  ttrow, &
@@ -103,7 +103,10 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                        pregat, & ! used in lakes/oceans components ...
   !
   ! For gas-phase chemistry, if needed:
-                       vddprow, vdsfrow, switch_gas_chem)
+                       vddprow, vdsfrow, switch_gas_chem, &
+  ! For using online lightning:
+	       
+		       elcgrow)
   ! ===========================================================================
   !
   !     * Feb 09/2022 - E. Chan.    - Merge updates from CanESM5 v5.1.0.
@@ -283,6 +286,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(in), dimension(ilg) :: zrfmrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: zrfhrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: cszrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: elcgrow !< Cloud-to-ground lightning from CanAM \f$[flashes/cm2/sec]\f$
 
   real, intent(in), dimension(ilg) :: ulrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: vlrow !< Variable description\f$[units]\f$
@@ -1141,7 +1145,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   !
   real :: wetfgat(ilgm) !<
   real :: wetsgat(ilgm) !<
-  real :: lghtgat(ilgm) !<
+  real :: lghtgat(ilgm) !< climatological lightning \f$[flashes/km2/year]\f$
   !
   !     * ctem pft fractions.
   !
@@ -1935,7 +1939,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                tbarggtl, tbargsgtl,     tagtl,   dlzwgat, &
                 ancsgtl,   ancggtl,  rmlcsgtl,  rmlcggtl, &
                 zbtwgat, thliqcgtl, thliqggtl, ctmdeltat, &
-                vmodgat,   lghtgat, &
+                vmodgat,   lghtgat, elcgrow, &
                 tbargtl,     l2max, &
                nol2pfts,  pfcancmx,  nfcancmx,  lnduseon, &
               thicecgtl,   sdepgat,  spinfast,  todfcgat, &

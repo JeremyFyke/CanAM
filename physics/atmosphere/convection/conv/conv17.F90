@@ -20,7 +20,8 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
                    ifizcon, ntrac, itrac, ipam, lstag,                   &
   ! Additional optional variable used by lightning and/or gas-phase chemistry:
                    emlnrol, elnirol, elcgrol, elccrol, elitrol, olitrol, &
-                   plclrol, wflxrow, radj, switch_gas_chem, switch_lightning)
+                   plclrol, rrol, rsrol, wflxrow, radj, switch_gas_chem, &
+		   switch_lightning)
   !
   !     * feb 27/2017 - m.lazare.    nups removed.
   !     * jun 24/2013 - k.vonsalzen/ new routine for gcm18:
@@ -327,9 +328,9 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real, intent(out) , dimension(ilg)                :: elccrol !< cloud-to-cloud lightning flash rate \f$[flashes/cm^2/sec]\f$
   real, intent(out) , dimension(ilg)                :: elitrol !< total lightning flash rate \f$[flashes/cm^2/sec]\f$
   real, intent(out) , dimension(ilg)                :: olitrol !< lightning occurence \f$[unitless]\f$
-!  real, intent(out) , dimension(ilg)                :: rrol  !< r, temporary for debugging
-!  real, intent(out) , dimension(ilg)                :: rsrol !< standardized r, temporary for debugging
-  real, intent(out) , dimension(ilg)                :: plclrol !< plcl, pressure at LCL level, temporary for debugging
+  real, intent(out) , dimension(ilg)                :: rrol  !< column saturation ratio, r
+  real, intent(out) , dimension(ilg)                :: rsrol !< standardized r
+  real, intent(out) , dimension(ilg)                :: plclrol !< pressure at LCL level
 
   ! Fields required for wet deposition of gas-phase chemical species:
   real, dimension(ilg,nwflx), intent(out)           :: wflxrow
@@ -681,6 +682,8 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
      elitrol = 0.
      olitrol = 0.
      plclrol = 0.
+     rrol = 0.
+     rsrol = 0.
      emlnrol = 0.
   end if
 
@@ -929,7 +932,9 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
          elcgrol(ideep(k)) = cgfgat(k)*flshgat(k)           ! cloud-to-ground flash rate
          elccrol(ideep(k)) = (1.0 - cgfgat(k))*flshgat(k)   ! cloud-to-cloud flash rate
          elitrol(ideep(k)) = flshgat(k)  ! total flash rate
-         plclrol(ideep(k)) = pgatlclg(k) ! temporary for debugging
+         plclrol(ideep(k)) = pgatlclg(k) ! pressure at lower condensation level
+         rrol(ideep(k)) = r(k)           ! column saturation fraction, r
+         rsrol(ideep(k)) = rs(k)         ! standardized r
        end do
        !
        do l = msg + 1,ilev

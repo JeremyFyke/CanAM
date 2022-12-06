@@ -708,8 +708,6 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
       ymax=1.0/( 1.0+exp((parmlght-1.0)/parblght) )
       slope=abs(0.0-ymin)+abs(1.0-ymax)
       temp=y(i)+(0.0-ymin)+betalght(i)*slope
-     end
-
 
       !     flag testing:
       !     determine the probability of fire due to human causes

@@ -8,48 +8,46 @@ module cpl_init_mod
  contains
 
  integer function cpl_init (F_path_S, F_print_L, F_unout, F_dateo, F_dt, &
-                            F_glb_ni, F_glb_nj, F_lcl_ni, F_lcl_nj     , &
-                            F_i0, F_j0, F_in, F_jn, F_nk, F_ntrac      , &
-                            F_iosic, F_iowat, itrac_co2)
+                            F_ni, F_nj, F_phy_gni, F_phy_gnj, F_nk,      &
+                            F_phy_i0, F_phy_j0, &
+                            F_ntrac, F_im, F_iosic, F_iowat, itrac_co2)
    use cpl_mod
    use wb_itf_mod,       only: WB_OK, wb_get
-   use rpn_comm_itf_mod, only: RPN_COMM_GRID
+   use mpi
+   use rpn_comm_itf_mod, only: RPN_COMM_GRID, RPN_COMM_comm
+   use iso_c_binding,    only: c_f_pointer, c_ptr
 
    implicit none
    character(len=*), intent(in) :: F_path_S
    logical, intent(in)          :: F_print_L
-   integer, intent(in)          :: F_dateo, F_unout                , &
-                                   F_glb_ni,F_glb_nj,F_lcl_ni,F_lcl_nj, &
-                                   F_i0, F_j0, F_in, F_jn, F_nk, &
-                                   F_ntrac, F_iosic, F_iowat, itrac_co2
+   integer, intent(in)          :: F_dateo, F_unout, F_nk, F_ni, F_nj, &
+                                   F_phy_i0, F_phy_j0, F_phy_gni, F_phy_gnj, &
+                                   F_ntrac, F_im, F_iosic, F_iowat, itrac_co2
    real   , intent(in)          :: F_dt
 
    integer :: istat
    integer :: nvars
    integer, parameter :: maxvars = 20
-   character(len=16), dimension(maxvars) :: vars_tmp
+   character(len=16), dimension(maxvars) :: vars_btmp
+   character(len=16), dimension(maxvars) :: vars_ctmp
 
-#define CPL_VAR(idx, ivar, VNAME) ivar = idx ; vars_tmp(idx) = VNAME ; nvars = nvars + 1
+   integer :: cpl_maxx, cpl_maxy, cpl_minx, cpl_miny
+   integer, allocatable, dimension(:, :) :: lcl_i0_j0
+   integer(kind=MPI_ADDRESS_KIND) :: winsize
+   integer :: disp_unit
+   integer :: cpl_COMM
+   type(c_ptr), save :: basepntr
+
+#define CPL_VAR(ivar, BNAME, CNAME, DESC) nvars = nvars + 1 ; ivar = nvars ; \
+  vars_btmp(ivar) = BNAME ; vars_ctmp(ivar) = CNAME
 
    cpl_init = -1
 
-   if (F_print_L) then
-     write(F_unout, *) 'cpl_init INFO: F_glb_ni=', F_glb_ni
-     write(F_unout, *) 'cpl_init INFO: F_glb_nj=', F_glb_nj
-     write(F_unout, *) 'cpl_init INFO: F_lcl_ni=', F_lcl_ni
-     write(F_unout, *) 'cpl_init INFO: F_lcl_nj=', F_lcl_nj
-     write(F_unout, *) 'cpl_init INFO: F_i0=', F_i0
-     write(F_unout, *) 'cpl_init INFO: F_j0=', F_j0
-     write(F_unout, *) 'cpl_init INFO: F_in=', F_in
-     write(F_unout, *) 'cpl_init INFO: F_jn=', F_jn
-   end if
-
-   cpl_drv_gni = F_glb_ni ; cpl_drv_gnj  = F_glb_nj
-   cpl_drv_lni = F_lcl_ni ; cpl_drv_lnj  = F_lcl_nj
-   cpl_drv_i0  = F_i0     ; cpl_drv_j0   = F_j0
-   cpl_drv_in  = F_in     ; cpl_drv_jn   = F_jn
    cpl_drv_gnk = F_nk     ; cpl_drv_delt = F_dt
-   cpl_ntrac   = F_ntrac
+   cpl_phy_lni = F_ni     ; cpl_phy_lnj  = F_nj
+   cpl_phy_gni = F_phy_gni; cpl_phy_gnj  = F_phy_gnj
+   cpl_lcl_i0  = F_phy_i0 ; cpl_lcl_j0   = F_phy_j0
+   cpl_ntrac   = F_ntrac  ; cpl_im       = F_im
    iosic = F_iosic        ; iowat = F_iowat ; ico2 = itrac_co2
 
    istat = WB_OK
@@ -58,71 +56,101 @@ module cpl_init_mod
    istat = min(wb_get('model/l_miny',cpl_miny), istat)
    istat = min(wb_get('model/l_maxy',cpl_maxy), istat)
 
+   istat = min(wb_get('model/outout/pe_color', cpl_ptopo_color), istat)
    if (istat /= WB_OK) return
 
    call rpn_comm_rank(RPN_COMM_GRID, cpl_myproc, istat)
+   call rpn_comm_size(RPN_COMM_GRID, cpl_numproc, istat)
+
    cpl_ocn_l = .true.
 
    !Setup coupler_init fields' array indices and names
    nvars = 0
-   CPL_VAR(1,  ind_flnd, 'FLNDROW')
-   CPL_VAR(2,  ind_flku, 'FLKUROW')
-   CPL_VAR(3,  ind_dlat, 'DLAT')
-   CPL_VAR(4,  ind_dlon, 'DLON')
-   CPL_VAR(5,  ind_dxdy, 'DXDY')
+   CPL_VAR(ind_flnd, 'FLNDROW', 'FLND', 'Land mask')
+   CPL_VAR(ind_flku, 'FLKUROW', 'FLKU', 'Lake mask')
+   CPL_VAR(ind_dlat, 'DLAT',    'DLAT', 'Model latitude in radians')
+   CPL_VAR(ind_dlon, 'DLON',    'DLON', 'Model longitude in radians')
+   CPL_VAR(ind_dxdy, 'DXDY',    'DXDY', 'Grid cell area')
    cpl_init_nvars = nvars
    ! Allocate memory space for the 2D coupler_in array
-   allocate(cpl_init_vars(cpl_drv_lni, cpl_drv_lnj, cpl_init_nvars))
-   allocate(cpl_init_names(cpl_init_nvars))
+   allocate(cpl_init_vars(cpl_phy_lni, cpl_phy_lnj, cpl_init_nvars))
+   allocate(cpl_init_bus_names(cpl_init_nvars))
    cpl_init_vars = 0.0
-   cpl_init_names(1:cpl_init_nvars) = vars_tmp(1:cpl_init_nvars)
+   cpl_init_bus_names(1:cpl_init_nvars) = vars_btmp(1:cpl_init_nvars)
 
    !Setup coupler_in fields' array indices and names
+   ! Fields sent from the atmosphere to the coupler
    nvars = 0
-   CPL_VAR(1,  ind_ufso, 'UFSOROL')
-   CPL_VAR(2,  ind_vfso, 'VFSOROL')
-   CPL_VAR(3,  ind_ufsi, 'UFSIROL')
-   CPL_VAR(4,  ind_vfsi, 'VFSIROL')
-   CPL_VAR(5,  ind_fsgo, 'FSGOROL')
-   CPL_VAR(6,  ind_fsgi, 'FSGIROL')
-   CPL_VAR(7,  ind_bego, 'BEGOROL')
-   CPL_VAR(8,  ind_begi, 'BEGIROL')
-   CPL_VAR(9,  ind_rail, 'RAINSROL')
-   CPL_VAR(10, ind_snol, 'SNOWSROL')
-   CPL_VAR(11, ind_bwgo, 'BWGOROL')
-   CPL_VAR(12, ind_bwgi, 'BWGIROL')
-   CPL_VAR(13, ind_slim, 'SLIMROL')
-   CPL_VAR(14, ind_swal, 'SWAROL')
-   CPL_VAR(15, ind_psll, 'PMSLROL')
-   CPL_VAR(16, ind_xsrf, 'XSRFROL')
-   cpl_in_nvars = nvars
+   CPL_VAR(ind_ufso, 'UFSOROL',  'UFSO', 'atm-ocn wind stress (x)')
+   CPL_VAR(ind_vfso, 'VFSOROL',  'VFSO', 'atm-ocn wind stress (y)')
+   CPL_VAR(ind_ufsi, 'UFSIROL',  'UFSI', 'atm-ice wind stress (x)')
+   CPL_VAR(ind_vfsi, 'VFSIROL',  'VFSI', 'atm-ice wind stress (y)')
+   CPL_VAR(ind_fsgo, 'FSGOROL',  'FSGO', 'solar heat flux over ocean')
+   CPL_VAR(ind_fsgi, 'FSGIROL',  'FSGI', 'solar heat flux over ice')
+   CPL_VAR(ind_bego, 'BEGOROL',  'BEGO', 'total heat flux over ocean')
+   CPL_VAR(ind_begi, 'BEGIROL',  'BEGI', 'total heat flux over sea ice')
+   CPL_VAR(ind_rail, 'RAINSROL', 'RAIN', 'total liquid precipitation')
+   CPL_VAR(ind_snol, 'SNOWSROL', 'SNOW', 'total solid precipitation')
+   CPL_VAR(ind_bwgo, 'BWGOROL',  'BWGO', 'ocean freshwater budge (P-E)')
+   CPL_VAR(ind_bwgi, 'BWGIROL',  'BWGI', 'sea ice fresh water budget')
+   CPL_VAR(ind_slim, 'SLIMROL',  'SLIM', 'non-solar sensitivity to temperature over sea ice')
+   CPL_VAR(ind_swal, 'SWAROL',   'SWMX', 'mixed 10 meter wind')
+   CPL_VAR(ind_psll, 'PMSLROL',  'PMSL', 'mean sea level pressure')
+   CPL_VAR(ind_xsrf, 'XSRFROL',  'CO2 ', 'atm co2 concentration')
+!   CPL_VAR(ind_rivo, 'RIVOGRD',  'RIVO', 'river discharge')
+   cpl_send_nvars = nvars
    !
    ! Allocate memory space for the 2D coupler_in array
-   allocate(cpl_in_vars(cpl_drv_lni, cpl_drv_lnj, cpl_in_nvars))
-   allocate(cpl_in_names(cpl_in_nvars))
-   cpl_in_vars = 0.0
-   cpl_in_names(1:cpl_in_nvars) = vars_tmp(1:cpl_in_nvars)
+   allocate(cpl_send_vars(cpl_phy_lni, cpl_phy_lnj, cpl_send_nvars))
+   allocate(cpl_send_bus_names(cpl_send_nvars), cpl_send_xch_names(cpl_send_nvars))
+   cpl_send_vars = 0.0
+   cpl_send_bus_names(1:cpl_send_nvars) = vars_btmp(1:cpl_send_nvars)
+   cpl_send_xch_names(1:cpl_send_nvars) = vars_ctmp(1:cpl_send_nvars)
 
    if (F_print_L) then
-     write(F_unout, *) 'cpl_init INFO: cpl_in_nvars=', cpl_in_nvars
+     write(F_unout, *) 'cpl_init INFO: cpl_send_nvars=', cpl_send_nvars
    end if
 
    !Setup coupler_in fields' array indices and names
    nvars = 0
-   CPL_VAR(1,  ind_sicn, 'SICNROW')
-   CPL_VAR(2,  ind_sic,  'SICROW')
-   CPL_VAR(3,  ind_snot, 'SNOROT')
-   CPL_VAR(4,  ind_gtt,  'GTROT')
-   CPL_VAR(5,  ind_gtx,  'GTROX')
-   CPL_VAR(6,  ind_fco2, 'FSGOROL')
-   cpl_out_nvars = nvars
+   CPL_VAR(ind_sicn, 'SICNROW', 'SICN  ', 'sea ice fraction')
+   CPL_VAR(ind_sic,  'SICROW',  'SIC   ', 'ice water equivalent of sea ice (avg over ocn and ice')
+   CPL_VAR(ind_snot, 'SNOROT',  'SNO   ', 'snow water equivalent over sea ice')
+   CPL_VAR(ind_gtt,  'GTROT',   'GT    ', 'sea surface temperatures')
+   CPL_VAR(ind_fco2, 'FSGOROL', 'CO2flx', 'CO2 flux')
+!   CPL_VAR(ind_gtx,  'GTROX',   )
+   cpl_recv_nvars = nvars
    !
    ! Allocate memory space for the 2D coupler_in array
-   allocate(cpl_out_vars(cpl_drv_lni, cpl_drv_lnj, cpl_out_nvars))
-   allocate(cpl_out_names(cpl_out_nvars))
-   cpl_out_names(1:cpl_out_nvars) = vars_tmp(1:cpl_out_nvars)
+   allocate(cpl_recv_vars(cpl_phy_lni, cpl_phy_lnj, cpl_recv_nvars))
+   allocate(cpl_recv_bus_names(cpl_recv_nvars), cpl_recv_xch_names(cpl_recv_nvars))
+   cpl_recv_bus_names(1:cpl_recv_nvars) = vars_btmp(1:cpl_recv_nvars)
+   cpl_recv_xch_names(1:cpl_recv_nvars) = vars_ctmp(1:cpl_recv_nvars)
 
    cpl_init = 1
+
+   ! Setup the global array of physics grid tile starting indices
+   allocate(lcl_i0_j0(4, cpl_numproc), glb_i0_j0(4, cpl_numproc))
+   lcl_i0_j0 = 0
+   glb_i0_j0 = 0
+
+   lcl_i0_j0(1, cpl_myproc + 1) = cpl_lcl_i0
+   lcl_i0_j0(2, cpl_myproc + 1) = cpl_lcl_j0
+   lcl_i0_j0(3, cpl_myproc + 1) = cpl_lcl_i0 + cpl_phy_lni - 1
+   lcl_i0_j0(4, cpl_myproc + 1) = cpl_lcl_j0 + cpl_phy_lnj - 1
+   call rpn_comm_reduce(lcl_i0_j0, glb_i0_j0, 4 * cpl_numproc, "MPI_INTEGER", &
+                   "MPI_SUM", 0, RPN_COMM_GRID, istat)
+   deallocate(lcl_i0_j0)
+
+   cpl_COMM= RPN_COMM_comm('GRID')
+   cpl_lcl_max_dim = (cpl_maxx - cpl_minx + 1) * (cpl_maxy - cpl_miny + 1)
+   winsize   = cpl_lcl_max_dim * 4 ! will allocate dim reals of 4 bytes each
+   disp_unit = 4                   ! window displacement unit = size of an integer
+
+   call MPI_WIN_ALLOCATE(winsize, disp_unit, MPI_INFO_NULL, cpl_COMM, &
+                         basepntr, cpl_window, istat)
+   call c_f_pointer(basepntr, cpl_recv, [cpl_lcl_max_dim] )
+   cpl_recv = 0.0
 
    return
  end function cpl_init

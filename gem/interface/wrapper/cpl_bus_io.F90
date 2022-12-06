@@ -5,27 +5,23 @@
 !
  subroutine cpl_bus_io(mode)
 
-  use cpl_mod, only: i0 => cpl_drv_i0, ie => cpl_drv_in, &
-                     j0 => cpl_drv_j0, jn => cpl_drv_jn, &
-                     cpl_drv_lni, cpl_drv_lnj, cpl_ntrac, &
-                     cpl_in_vars, cpl_in_names, cpl_in_nvars, &
-                     cpl_init_vars, cpl_init_names, cpl_init_nvars, &
-                     cpl_out_vars, cpl_out_names, cpl_out_nvars, &
-                     ind_xsrf, ind_gtt, ind_snot, ico2, iosic, iowat
+  use cpl_mod, only: lni => cpl_phy_lni, lnj => cpl_phy_lnj, cpl_ntrac, &
+                     cpl_send_vars, cpl_send_bus_names, cpl_send_nvars, &
+                     cpl_init_vars, cpl_init_bus_names, cpl_init_nvars, &
+                     cpl_recv_vars, cpl_recv_bus_names, cpl_recv_nvars, &
+                     ind_xsrf, ind_gtt, ind_snot, ico2, iosic, iowat, cpl_im
 
   use phy_itf, only: phy_get, phy_put
   implicit none
 
   character(len=1), intent(in) :: mode
-! Temporary
-  integer, parameter :: cpl_im = 6
 !
 ! Local variables
 !
   real, dimension(:, :, :), pointer :: field
   real, dimension(:, :, :), pointer :: lcl_cpl_tiled
-  real, dimension(i0:ie, j0:jn, cpl_im), target :: tiled_fields
-  real, dimension(i0:ie, j0:jn, cpl_ntrac), target :: xsrfpal
+  real, dimension(lni, lnj, cpl_im), target :: tiled_fields
+  real, dimension(lni, lnj, cpl_ntrac), target :: xsrfpal
   integer :: ier
   integer :: ivar
 
@@ -33,20 +29,20 @@
   ! Retrieve fields for coupler initialization
      do ivar = 1, cpl_init_nvars
         nullify(field)
-        field => cpl_init_vars(i0:ie, j0:jn, ivar:ivar)
-        ier = phy_get(field, trim(cpl_init_names(ivar)), F_npath='V', F_bpath='P', &
+        field => cpl_init_vars(1:lni, 1:lnj, ivar:ivar)
+        ier = phy_get(field, trim(cpl_init_bus_names(ivar)), F_npath='V', F_bpath='P', &
                       F_quiet=.true.)
      end do
      return
 
   else if (mode == "W") then
   ! Saved output fields from the coupler back into the bus
-     do ivar = 1, cpl_out_nvars
+     do ivar = 1, cpl_recv_nvars
         if (ivar == ind_gtt .or. ivar == ind_snot) cycle
 
         nullify(field)
-        field => cpl_out_vars(i0:ie, j0:jn, ivar:ivar)
-        ier = phy_put(field, trim(cpl_out_names(ivar)), F_npath='V', F_bpath='P', &
+        field => cpl_recv_vars(1:lni, 1:lnj, ivar:ivar)
+        ier = phy_put(field, trim(cpl_recv_bus_names(ivar)), F_npath='V', F_bpath='P', &
                       F_quiet=.true.)
      end do
 
@@ -54,33 +50,33 @@
      ! array, then fill in their coupler_out values and then rewrite the whole multi-level array
      ! back into the bus
      nullify(field)
-     field => lcl_cpl_tiled(i0:ie, j0:jn, 1:cpl_im)
-     ier = phy_get(field, trim(cpl_out_names(ind_gtt)), F_npath='V', F_bpath='P', F_quiet=.true.)
-     lcl_cpl_tiled(i0:ie, j0:jn, iowat) = cpl_out_vars(i0:ie, j0:jn, ind_gtt)
-     ier = phy_put(field, trim(cpl_out_names(ind_gtt)), F_npath='V', F_bpath='P', F_quiet=.true.)
+     field => lcl_cpl_tiled(1:lni, 1:lnj, 1:cpl_im)
+     ier = phy_get(field, trim(cpl_recv_bus_names(ind_gtt)), F_npath='V', F_bpath='P', F_quiet=.true.)
+     lcl_cpl_tiled(:, :, iowat) = cpl_recv_vars(:, :, ind_gtt)
+     ier = phy_put(field, trim(cpl_recv_bus_names(ind_gtt)), F_npath='V', F_bpath='P', F_quiet=.true.)
      !
-     ier = phy_get(field, trim(cpl_out_names(ind_snot)), F_npath='V', F_bpath='P', F_quiet=.true.)
-     lcl_cpl_tiled(i0:ie, j0:jn, iosic) = cpl_out_vars(i0:ie, j0:jn, ind_snot)
-     ier = phy_put(field, trim(cpl_out_names(ind_snot)), F_npath='V', F_bpath='P', F_quiet=.true.)
+     ier = phy_get(field, trim(cpl_recv_bus_names(ind_snot)), F_npath='V', F_bpath='P', F_quiet=.true.)
+     lcl_cpl_tiled(:, :, iosic) = cpl_recv_vars(:, :, ind_snot)
+     ier = phy_put(field, trim(cpl_recv_bus_names(ind_snot)), F_npath='V', F_bpath='P', F_quiet=.true.)
 
      return
 
   else ! mode == "R"
    ! Saved output fields from the coupler back into the bus
-    do ivar = 1, cpl_in_nvars
+    do ivar = 1, cpl_send_nvars
         if (ivar == ind_xsrf) cycle  ! 'XSRFROL' is actually a 3-D Physics field
 
         nullify(field)
-        field => cpl_in_vars(i0:ie, j0:jn, ivar:ivar)
-        ier = phy_get(field, trim(cpl_in_names(ivar)), F_npath='V', F_bpath='P', &
+        field => cpl_send_vars(1:lni, 1:lnj, ivar:ivar)
+        ier = phy_get(field, trim(cpl_send_bus_names(ivar)), F_npath='V', F_bpath='P', &
                       F_quiet=.true.)
      end do
 
      nullify(field)
-     field => xsrfpal(i0:ie, j0:jn, 1:cpl_ntrac)
+     field => xsrfpal(1:lni, 1:lnj, 1:cpl_ntrac)
      ier = phy_get(field, 'XSRFROL', F_npath='V', F_bpath='P', F_quiet=.true.)
      ! Save CO2 average concentration at the bottom of the atmosphere
-     cpl_in_vars(i0:ie, j0:jn, ind_xsrf) = xsrfpal(i0:ie, j0:jn, ico2)
+     cpl_send_vars(:, :, ind_xsrf) = xsrfpal(:, :, ico2)
   end if
 
   return

@@ -15,10 +15,10 @@
 
 function itf_cpl_init(F_path_S, F_print_L, F_unout, F_dateo, F_dt) result(F_istat)
    use cpl_itf,          only: cpl_init
-   use phygridmap,       only: drv_glb_ni, drv_glb_nj, drv_lcl_ni, drv_lcl_nj, &
-                               phy_lcl_i0, phy_lcl_j0, phy_lcl_in, phy_lcl_jn, &
-                               phydim_nk
-   use msizes,           only: ntrac
+   use phygridmap,       only: phydim_nk, phydim_ni, phydim_nj, phy_glb_ni, phy_glb_nj
+   use phygridmap,       only: phy_lcl_gid, phy_glb_gid
+   use ezgrid_mod,       only: ezgrid_find_ij0
+   use msizes,           only: ntrac, im
    use tileinfo_mod,     only: iosic, iowat
    use tracers_info_mod, only: ico2
    use gem_wrapper_mod,  only: cplocn
@@ -30,8 +30,10 @@ function itf_cpl_init(F_path_S, F_print_L, F_unout, F_dateo, F_dt) result(F_ista
    real, intent(in)             :: F_dt
    !@return
    integer :: F_istat
+   integer :: phy_lcl_i0, phy_lcl_j0
+   integer :: lni, lnj, ier
    !@object     interface to cpl_init
-   !@authors    Francois Roy -- spring 2014
+   !@authors    Francois Roy -- spring 2014, Deji Akingunola - Fall 2022
    !@revision
    ! v4_70 - Roy, F.  - initial version
 
@@ -40,10 +42,21 @@ function itf_cpl_init(F_path_S, F_print_L, F_unout, F_dateo, F_dt) result(F_ista
    F_istat = 0
    if (.not. cplocn) return
 
-   istat = cpl_init(F_path_S, F_print_L, F_unout, F_dateo, F_dt,    &
-                    drv_glb_ni, drv_glb_nj, drv_lcl_ni, drv_lcl_nj, &
-                    phy_lcl_i0, phy_lcl_j0, phy_lcl_in, phy_lcl_jn, &
-                    phydim_nk, ntrac, iosic, iowat, ico2)
+   ier = ezgrid_find_ij0(phy_lcl_gid, phy_glb_gid, phy_lcl_i0, phy_lcl_j0, lni, lnj)
+
+   istat = cpl_init(F_path_S, F_print_L, F_unout, F_dateo, F_dt,  &
+                    phydim_ni, phydim_nj, phy_glb_ni, phy_glb_nj, &
+                    phydim_nk, phy_lcl_i0, phy_lcl_j0,            &
+                    ntrac, im, iosic, iowat, ico2)
+
+   if (F_print_L) then
+     write(F_unout, *) 'itf_cpl_init INFO: phy_glb_ni=', phy_glb_ni
+     write(F_unout, *) 'itf_cpl_init INFO: phy_glb_nj=', phy_glb_nj
+     write(F_unout, *) 'itf_cpl_init INFO: phydim_ni=',  phydim_ni
+     write(F_unout, *) 'itf_cpl_init INFO: phydim_nj=',  phydim_nj
+     write(F_unout, *) 'itf_cpl_init INFO: phy_lcl_i0=', phy_lcl_i0
+     write(F_unout, *) 'itf_cpl_init INFO: phy_lcl_j0=', phy_lcl_j0
+   end if
 
    if (istat < 0) then
       F_istat = -1

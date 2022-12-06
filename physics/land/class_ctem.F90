@@ -106,7 +106,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                        vddprow, vdsfrow, switch_gas_chem, &
   ! For using online lightning:
 	       
-		       elcgrow)
+		       elcgrow, switch_lightning)
   ! ===========================================================================
   !
   !     * Feb 09/2022 - E. Chan.    - Merge updates from CanESM5 v5.1.0.
@@ -287,6 +287,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(in), dimension(ilg) :: zrfhrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: cszrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: elcgrow !< Cloud-to-ground lightning from CanAM \f$[flashes/cm2/sec]\f$
+  logical, intent(in) :: switch_lightning 
 
   real, intent(in), dimension(ilg) :: ulrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: vlrow !< Variable description\f$[units]\f$
@@ -1939,7 +1940,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                tbarggtl, tbargsgtl,     tagtl,   dlzwgat, &
                 ancsgtl,   ancggtl,  rmlcsgtl,  rmlcggtl, &
                 zbtwgat, thliqcgtl, thliqggtl, ctmdeltat, &
-                vmodgat,   lghtgat, elcgrow, &
+                vmodgat,   lghtgat, elcgrow, switch_lightning, &
                 tbargtl,     l2max, &
                nol2pfts,  pfcancmx,  nfcancmx,  lnduseon, &
               thicecgtl,   sdepgat,  spinfast,  todfcgat, &

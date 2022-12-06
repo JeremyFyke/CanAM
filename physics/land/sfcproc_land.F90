@@ -307,7 +307,7 @@
                     ! For gas-phase chemistry, if needed:
                     vddprox, vdsfrox, phys_options%gas_chem, &
 		    ! For using online lightning:
-		    pa%elcgrow)
+		    pa%elcgrow, phys_options%lightning)
                     !
   end if
 

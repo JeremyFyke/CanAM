@@ -9,19 +9,17 @@ module cpl_init_mod
 
  integer function cpl_init (F_path_S, F_print_L, F_unout, F_dateo, F_dt, &
                             F_ni, F_nj, F_phy_gni, F_phy_gnj, F_nk,      &
-                            F_phy_i0, F_phy_j0, &
                             F_ntrac, F_im, F_iosic, F_iowat, itrac_co2)
    use cpl_mod
    use wb_itf_mod,       only: WB_OK, wb_get
    use mpi
-   use rpn_comm_itf_mod, only: RPN_COMM_GRID, RPN_COMM_comm
-   use iso_c_binding,    only: c_f_pointer, c_ptr
+   use rpn_comm_itf_mod, only: RPN_COMM_GRID
 
    implicit none
    character(len=*), intent(in) :: F_path_S
    logical, intent(in)          :: F_print_L
    integer, intent(in)          :: F_dateo, F_unout, F_nk, F_ni, F_nj, &
-                                   F_phy_i0, F_phy_j0, F_phy_gni, F_phy_gnj, &
+                                   F_phy_gni, F_phy_gnj, &
                                    F_ntrac, F_im, F_iosic, F_iowat, itrac_co2
    real   , intent(in)          :: F_dt
 
@@ -31,13 +29,6 @@ module cpl_init_mod
    character(len=16), dimension(maxvars) :: vars_btmp
    character(len=16), dimension(maxvars) :: vars_ctmp
 
-   integer :: cpl_maxx, cpl_maxy, cpl_minx, cpl_miny
-   integer, allocatable, dimension(:, :) :: lcl_i0_j0
-   integer(kind=MPI_ADDRESS_KIND) :: winsize
-   integer :: disp_unit
-   integer :: cpl_COMM
-   type(c_ptr), save :: basepntr
-
 #define CPL_VAR(ivar, BNAME, CNAME, DESC) nvars = nvars + 1 ; ivar = nvars ; \
   vars_btmp(ivar) = BNAME ; vars_ctmp(ivar) = CNAME
 
@@ -46,21 +37,14 @@ module cpl_init_mod
    cpl_drv_gnk = F_nk     ; cpl_drv_delt = F_dt
    cpl_phy_lni = F_ni     ; cpl_phy_lnj  = F_nj
    cpl_phy_gni = F_phy_gni; cpl_phy_gnj  = F_phy_gnj
-   cpl_lcl_i0  = F_phy_i0 ; cpl_lcl_j0   = F_phy_j0
    cpl_ntrac   = F_ntrac  ; cpl_im       = F_im
    iosic = F_iosic        ; iowat = F_iowat ; ico2 = itrac_co2
 
    istat = WB_OK
-   istat = min(wb_get('model/l_minx',cpl_minx), istat)
-   istat = min(wb_get('model/l_maxx',cpl_maxx), istat)
-   istat = min(wb_get('model/l_miny',cpl_miny), istat)
-   istat = min(wb_get('model/l_maxy',cpl_maxy), istat)
-
    istat = min(wb_get('model/outout/pe_color', cpl_ptopo_color), istat)
    if (istat /= WB_OK) return
 
    call rpn_comm_rank(RPN_COMM_GRID, cpl_myproc, istat)
-   call rpn_comm_size(RPN_COMM_GRID, cpl_numproc, istat)
 
    cpl_ocn_l = .true.
 
@@ -128,29 +112,6 @@ module cpl_init_mod
    cpl_recv_xch_names(1:cpl_recv_nvars) = vars_ctmp(1:cpl_recv_nvars)
 
    cpl_init = 1
-
-   ! Setup the global array of physics grid tile starting indices
-   allocate(lcl_i0_j0(4, cpl_numproc), glb_i0_j0(4, cpl_numproc))
-   lcl_i0_j0 = 0
-   glb_i0_j0 = 0
-
-   lcl_i0_j0(1, cpl_myproc + 1) = cpl_lcl_i0
-   lcl_i0_j0(2, cpl_myproc + 1) = cpl_lcl_j0
-   lcl_i0_j0(3, cpl_myproc + 1) = cpl_lcl_i0 + cpl_phy_lni - 1
-   lcl_i0_j0(4, cpl_myproc + 1) = cpl_lcl_j0 + cpl_phy_lnj - 1
-   call rpn_comm_reduce(lcl_i0_j0, glb_i0_j0, 4 * cpl_numproc, "MPI_INTEGER", &
-                   "MPI_SUM", 0, RPN_COMM_GRID, istat)
-   deallocate(lcl_i0_j0)
-
-   cpl_COMM= RPN_COMM_comm('GRID')
-   cpl_lcl_max_dim = (cpl_maxx - cpl_minx + 1) * (cpl_maxy - cpl_miny + 1)
-   winsize   = cpl_lcl_max_dim * 4 ! will allocate dim reals of 4 bytes each
-   disp_unit = 4                   ! window displacement unit = size of an integer
-
-   call MPI_WIN_ALLOCATE(winsize, disp_unit, MPI_INFO_NULL, cpl_COMM, &
-                         basepntr, cpl_window, istat)
-   call c_f_pointer(basepntr, cpl_recv, [cpl_lcl_max_dim] )
-   cpl_recv = 0.0
 
    return
  end function cpl_init

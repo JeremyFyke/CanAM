@@ -12,10 +12,9 @@ module cpl_step_mod
   use cpl_mod,          only: lni => cpl_phy_lni, lnj => cpl_phy_lnj, cpl_myproc, &
                               gni => cpl_phy_gni, gnj => cpl_phy_gnj, cpl_init_l, &
                               cpl_init_vars, cpl_send_vars, cpl_recv_vars,        &
-                              cpl_send_xch_names, cpl_recv_xch_names,             &
+                              cpl_send_xch_names, cpl_recv_xch_names, cpl_debug_L,&
                               cpl_send_nvars, cpl_recv_nvars, cpl_ptopo_color,    &
-                              ind_dlat, ind_dlon, ind_dxdy, ind_flku, ind_flnd,   &
-                              cpl_numproc, glb_i0_j0, cpl_lcl_max_dim, cpl_window, cpl_recv
+                              ind_dlat, ind_dlon, ind_dxdy, ind_flku, ind_flnd
   use com_cpl,          only: recv_data_rec, send_data_rec, cpl_master
   use rpn_comm_itf_mod
   use tdpack_const,     only: pi_8
@@ -50,15 +49,6 @@ module cpl_step_mod
   integer :: ij
   integer :: stat
   integer :: tag
-  integer :: i_pe
-  integer :: i0
-  integer :: j0
-  integer :: ied
-  integer :: jed
-  integer :: lcl_len
-  integer :: recv_datatype
-  integer :: target_disp
-  integer :: target_rank
 
   if (.not. cpl_init_l) then
      call cpl_bus_io("I")
@@ -85,7 +75,6 @@ module cpl_step_mod
 
   if (lctl_step == 0) return
 !
-  recv_datatype = rpn_comm_datyp("MPI_REAL")
   do ivar = 1, cpl_recv_nvars
       ! Receive the global data ('cpl_var_glb') from the coupler for each of the recv_fields
       ! on the master PE of the Yin grid; and split it into the respective Yin and Yang grids
@@ -100,7 +89,8 @@ module cpl_step_mod
 !*                              rec_name = cpl_name)
 !*           cpl_var_glb = real(cpl_xchg, REAL32)
            cpl_var_glb = 0.0  !!! TEMP: To be removed !!!
-           write(stdout, *) "Receiving coupler field ", trim(cpl_name), " at ", kount !trim(cpl_time_string)
+           if (cpl_debug_L) &
+              write(stdout, *) "Receiving coupler field ", trim(cpl_name), " at ", kount !trim(cpl_time_string)
 
         ! Send data from Yin (couleur 0) to Yang (couleur 1)
         ! reshape must have equal elements in src and destination
@@ -119,46 +109,13 @@ module cpl_step_mod
      end if
 
         ! Distribute the data on the grid to each PE tile
-!      vec3(1:gni, 1:gnj, 1:1) => cpl_recv_vars(1:gni, 1:gnj, ivar:ivar)
-!      call RPN_COMM_dist(cpl_var_grd, 1, gni, 1, gnj, gni, gnj, 1, 0, 0, 1, &
-!                         vec3, 1, lni, 1, lnj, 0, 0, .false., .false., ier)
-      if (cpl_myproc == 0) &
-         allocate(vec1(cpl_lcl_max_dim, cpl_myproc))
-
-      call MPI_Win_Fence(0, cpl_window, ier)
-      if (cpl_myproc == 0) then
-         do i_pe = 1, cpl_numproc
-            i0  = glb_i0_j0(1, i_pe)
-            j0  = glb_i0_j0(2, i_pe)
-            ied = glb_i0_j0(3, i_pe)
-            jed = glb_i0_j0(4, i_pe)
-            lcl_len = 0
-            do jj = j0, jed
-               do ii = i0, ied
-                  lcl_len = lcl_len + 1
-                  vec1(lcl_len, i_pe) = cpl_var_grd(ii, jj, 1)
-               end do
-            end do
-            target_disp = 0 !(ied - i0 + 1) * (jed - j0 + 1)
-            target_rank = i_pe - 1
-            call MPI_put(vec1(1, i_pe), lcl_len, recv_datatype, target_rank, &
-                         target_disp, lcl_len, recv_datatype, cpl_window, ier)
-         end do
-      end if
-      call MPI_Win_Fence(0, cpl_window, ier)
-      if (cpl_myproc == 0) deallocate(vec1)
-
-      ij = 0
-      do jj = 1 ,lnj
-         do ii = 1, lni
-            ij = ij + 1
-            cpl_recv_vars(ii, jj, ivar) = cpl_recv(ij)
-         end do
-      end do
+     vec3(1:lni, 1:lnj, 1:1) => cpl_recv_vars(1:lni, 1:lnj, ivar:ivar)
+     call RPN_COMM_dist(cpl_var_grd, 1, gni, 1, gnj, gni, gnj, 1, 0, 0, 1, &
+                        vec3, 1, lni, 1, lnj, 0, 0, .false., .false., ier)
      deallocate(cpl_var_grd)
   end do
 !
-!*    call cpl_bus_io("W")
+!*  call cpl_bus_io("W")
 !
 ! Retrieve the coupling fields from the PHYS. buses
   call cpl_bus_io("R")
@@ -200,7 +157,8 @@ module cpl_step_mod
            ! Send the global data to the coupler
        !*    cpl_xchg = real(cpl_var_glb, REAL64)
        !*    call send_data_rec(r_data = cpl_xchg, dest = cpl_master, rec_name = trim(cpl_name))
-           write(stdout, *) "Sending coupler field ", trim(cpl_name), " at ", kount !trim(cpl_time_string)
+           if (cpl_debug_L) &
+              write(stdout, *) "Sending coupler field ", trim(cpl_name), " at ", kount !trim(cpl_time_string)
         else
            vec1 = reshape(cpl_var_glb(:, :), [gni * gnj, 1])
            call RPN_COMM_send(vec1, gni*gnj, 'MPI_REAL', 0, tag, 'GRIDPEERS', ier)

@@ -4,17 +4,6 @@ variables:
    ORD_SOUMET_C: "4"
    ORD_SOUMET_M: "8G"
    ORD_SOUMET_TMPFS: "1G"
-   ECCI_TRIGGER_FSTTOOLS : a1bf9df63799d00ea5acd683d28e8f
-   ECCI_TRIGGER_RPNTOOLS : 786824484e5ee7ad7afe09168f9d57
-   ECCI_TRIGGER_BURPTOOLS: 491ef78d8f9d3d842324dc9c26a327
-   ECCI_TRIGGER_GOSSIP   : ea9f85c41ffd9ff8f592c65794f151
-   ECCI_TRIGGER_VGRID    : 97db9f3ad91882b866da2ec8bf4f4b
-   ECCI_TRIGGER_RDIAG    : b809c7d38d91eb5c785584c8dd852b
-   ECCI_TRIGGER_LIBGRAPH : 654ff2f129d9ac50e494d47f8055b1
-   ECCI_TRIGGER_IDLFSTD  : ae646b45425ea987ef473021d7f8df
-   ECCI_TRIGGER_XREC     : 1575941b124a67ee15ef63d26e7d47
-   ECCI_TRIGGER_XVOIR    : fadfba6698db706df64ab6d9e0255e
-   ECCI_TRIGGER_GDAL     : 49ee6127258506ff3c41b4f5d25922
    
 stages:
    - build
@@ -26,7 +15,7 @@ stages:
 before_script:
    # Force color CMake output even when output is not TTY
    - export CLICOLOR_FORCE=true
-   - if [[ ${CI_COMMIT_REF_NAME} == "dev" && ${ECCI_PROCESS:0:3} != "dev" && ${ECCI_PROCESS} != "nightly" ]]; then ECCI_PROCESS="dev_${CI_PIPELINE_ID}"; fi
+   - source ~/ci-admin/env/init.sh
 
 #----- rhel-8-amd64_gnu-9.3.0
 
@@ -38,7 +27,7 @@ build:rhel-8-amd64_gnu-9.3.0:
       - tags
    script:
       - set +e
-      - source ci-env/latest/rhel-8-amd-64/gnu-9.3.0.sh 
+      - source ~/ci-env/latest/rhel-8-amd-64/gnu-9.3.0.sh 
       - set -e
       - mkdir build_rhel-8-amd64_gnu-9.3.0
       - cd build_rhel-8-amd64_gnu-9.3.0
@@ -59,7 +48,7 @@ test:rhel-8-amd64_gnu-9.3.0:
      - build:rhel-8-amd64_gnu-9.3.0
    script:
       - set +e
-      - source ci-env/latest/profile.sh
+      - source ~/ci-env/latest/profile.sh
       - set -e
       - cd build_rhel-8-amd64_gnu-9.3.0
       - make check
@@ -77,7 +66,7 @@ package:rhel-8-amd64_gnu-9.3.0:
       name: testing
    script:
       - set +e
-      - source ci-env/latest/rhel-8-amd-64/gnu-9.3.0.sh
+      - source ~/ci-env/latest/rhel-8-amd-64/gnu-9.3.0.sh
       - set -e
       - cd build_rhel-8-amd64_gnu-9.3.0
       - make package
@@ -92,7 +81,7 @@ build:rhel-8-icelake-64_gnu-12.1.0:
      - dev
      - tags
    script:
-      - source ci-env/latest/profile.sh
+      - source ~/ci-env/latest/profile.sh
       - export MODULEPATH=~sidr000/modules:$MODULEPATH
       - module load gcc12
       - export EC_ARCH=rhel-8-icelake-64/gnu-12.1.0
@@ -115,7 +104,7 @@ test:rhel-8-icelake-64_gnu-12.1.0:
      - build:rhel-8-icelake-64_gnu-12.1.0
    script:
       - set +e
-      - source ci-env/latest/profile.sh
+      - source ~/ci-env/latest/profile.sh
       - export MODULEPATH=~sidr000/modules:$MODULEPATH
       - module load gcc12
       - export EC_ARCH=rhel-8-icelake-64/gnu-12.1.0
@@ -133,7 +122,7 @@ build:rhel-8-icelake-64_inteloneapi-2022.1.2:
       - tags
    script:
       - set +e
-      - source ci-env/latest/rhel-8-icelake-64/inteloneapi-2022.1.2.sh
+      - source ~/ci-env/latest/rhel-8-icelake-64/inteloneapi-2022.1.2.sh
       - set -e
       - mkdir build_rhel-8-icelake-64_inteloneapi-2022.1.2
       - cd build_rhel-8-icelake-64_inteloneapi-2022.1.2
@@ -154,7 +143,7 @@ test:rhel-8-icelake-64_inteloneapi-2022.1.2:
      - build:rhel-8-icelake-64_inteloneapi-2022.1.2
    script:
       - set +e
-      - source ci-env/latest/rhel-8-icelake-64/inteloneapi-2022.1.2.sh
+      - source ~/ci-env/latest/rhel-8-icelake-64/inteloneapi-2022.1.2.sh
       - set -e
       - cd build_rhel-8-icelake-64_inteloneapi-2022.1.2
       - make check
@@ -172,7 +161,7 @@ package:rhel-8-icelake-64_inteloneapi-2022.1.2:
       name: testing
    script:
       - set +e
-      - source ci-env/latest/rhel-8-icelake-64/inteloneapi-2022.1.2.sh
+      - source ~/ci-env/latest/rhel-8-icelake-64/inteloneapi-2022.1.2.sh
       - set -e
       - cd build_rhel-8-icelake-64_inteloneapi-2022.1.2
       - make package
@@ -188,7 +177,7 @@ build:rhel-8-amd64_inteloneapi-2022.1.2:
       - tags
    script:
       - set +e
-      - source ci-env/latest/rhel-8-amd-64/inteloneapi-2022.1.2.sh
+      - source ~/ci-env/latest/rhel-8-amd-64/inteloneapi-2022.1.2.sh
       - set -e
       - mkdir build_rhel-8-amd64_inteloneapi-2022.1.2
       - cd build_rhel-8-amd64_inteloneapi-2022.1.2
@@ -209,7 +198,7 @@ test:rhel-8-amd64_inteloneapi-2022.1.2:
      - build:rhel-8-amd64_inteloneapi-2022.1.2
    script:
       - set +e
-      - source ci-env/latest/rhel-8-amd-64/inteloneapi-2022.1.2.sh
+      - source ~/ci-env/latest/rhel-8-amd-64/inteloneapi-2022.1.2.sh
       - set -e
       - cd build_rhel-8-amd64_inteloneapi-2022.1.2
       - make check
@@ -227,17 +216,17 @@ package:rhel-8-amd64_inteloneapi-2022.1.2:
       name: testing
    script:
       - set +e
-      - source ci-env/latest/rhel-8-amd-64/inteloneapi-2022.1.2.sh
+      - source ~/ci-env/latest/rhel-8-amd-64/inteloneapi-2022.1.2.sh
       - set -e
       - cd build_rhel-8-amd64_inteloneapi-2022.1.2
       - make package
       - ~/ci-admin-bundle/bin/ci-package-ssm.sh package ${ECCI_PROCESS}
 
-#----- ubuntu-18.04-amd64_inteloneapi-2022.1.2
+#----- ubuntu-18.04-amd64_gnu-9.3.0
 
-build:ubuntu-18.04-amd64_inteloneapi-2022.1.2:
+build:ubuntu-18.04-amd64_gnu-9.3.0:
    variables:
-      ORD_SOUMET_MACH    : gpsc1
+      ORD_SOUMET_MACH    : gpsc5
       ORD_SOUMET_IMAGE   : eccc/eccc_all_default_ubuntu-18.04-amd64_latest
       ORD_SOUMET_PROJECT : eccc_mrd
    stage: build
@@ -247,7 +236,74 @@ build:ubuntu-18.04-amd64_inteloneapi-2022.1.2:
      - tags
    script:
       - set +e
-      - source ci-env/latest/ubuntu-18.04-amd-64/inteloneapi-2022.1.2.sh
+      - source ~/ci-env/latest/ubuntu-18.04-amd-64/gnu-9.3.0.sh
+      - set -e
+      - mkdir build_ubuntu-18.04-amd64_gnu-9.3.0
+      - cd build_ubuntu-18.04-amd64_gnu-9.3.0
+      - cmake ../
+      - time make -j $NCPUS
+   artifacts:
+      expire_in: 4 hrs
+      paths:
+         - build_ubuntu-18.04-amd64_gnu-9.3.0
+
+test:ubuntu-18.04-amd64_gnu-9.3.0:
+   variables:
+      ORD_SOUMET_MACH    : gpsc5
+      ORD_SOUMET_IMAGE   : eccc/eccc_all_default_ubuntu-18.04-amd64_latest
+      ORD_SOUMET_PROJECT : eccc_mrd
+   stage: test
+   only:
+      - master
+      - dev
+      - tags
+   dependencies:
+      - build:ubuntu-18.04-amd64_gnu-9.3.0
+   script:
+      - set +e
+      - source ~/ci-env/latest/ubuntu-18.04-amd-64/gnu-9.3.0.sh
+      - set -e
+      - cd build_ubuntu-18.04-amd64_gnu-9.3.0
+      - make check
+
+package:ubuntu-18.04-amd64_gnu-9.3.0:
+   variables:
+      ORD_SOUMET_MACH    : gpsc5
+      ORD_SOUMET_IMAGE   : eccc/eccc_all_default_ubuntu-18.04-amd64_latest
+      ORD_SOUMET_PROJECT : eccc_mrd
+   stage: package
+   only:
+      - master
+      - dev
+      - tags
+      - schedules
+   dependencies:
+      - build:ubuntu-18.04-amd64_gnu-9.3.0
+   environment:
+      name: testing
+   script:
+      - set +e
+      - source ~/ci-env/latest/ubuntu-18.04-amd-64/gnu-9.3.0.sh
+      - set -e
+      - cd build_ubuntu-18.04-amd64_gnu-9.3.0
+      - make package
+      - ~/ci-admin-bundle/bin/ci-package-ssm.sh package ${ECCI_PROCESS}
+
+#----- ubuntu-18.04-amd64_inteloneapi-2022.1.2
+
+build:ubuntu-18.04-amd64_inteloneapi-2022.1.2:
+   variables:
+      ORD_SOUMET_MACH    : gpsc5
+      ORD_SOUMET_IMAGE   : eccc/eccc_all_default_ubuntu-18.04-amd64_latest
+      ORD_SOUMET_PROJECT : eccc_mrd
+   stage: build
+   only:
+     - master
+     - dev
+     - tags
+   script:
+      - set +e
+      - source ~/ci-env/latest/ubuntu-18.04-amd-64/inteloneapi-2022.1.2.sh
       - set -e
       - mkdir build_ubuntu-18.04-amd64_inteloneapi-2022.1.2
       - cd build_ubuntu-18.04-amd64_inteloneapi-2022.1.2
@@ -260,7 +316,7 @@ build:ubuntu-18.04-amd64_inteloneapi-2022.1.2:
 
 test:ubuntu-18.04-amd64_inteloneapi-2022.1.2:
    variables:
-      ORD_SOUMET_MACH    : gpsc1
+      ORD_SOUMET_MACH    : gpsc5
       ORD_SOUMET_IMAGE   : eccc/eccc_all_default_ubuntu-18.04-amd64_latest
       ORD_SOUMET_PROJECT : eccc_mrd
    stage: test
@@ -272,14 +328,14 @@ test:ubuntu-18.04-amd64_inteloneapi-2022.1.2:
       - build:ubuntu-18.04-amd64_inteloneapi-2022.1.2
    script:
       - set +e
-      - source ci-env/latest/ubuntu-18.04-amd-64/inteloneapi-2022.1.2.sh
+      - source ~/ci-env/latest/ubuntu-18.04-amd-64/inteloneapi-2022.1.2.sh
       - set -e
       - cd build_ubuntu-18.04-amd64_inteloneapi-2022.1.2
       - make check
 
 package:ubuntu-18.04-amd64_inteloneapi-2022.1.2:
    variables:
-      ORD_SOUMET_MACH    : gpsc1
+      ORD_SOUMET_MACH    : gpsc5
       ORD_SOUMET_IMAGE   : eccc/eccc_all_default_ubuntu-18.04-amd64_latest
       ORD_SOUMET_PROJECT : eccc_mrd
    stage: package
@@ -294,7 +350,7 @@ package:ubuntu-18.04-amd64_inteloneapi-2022.1.2:
       name: testing
    script:
       - set +e
-      - source ci-env/latest/ubuntu-18.04-amd-64/inteloneapi-2022.1.2.sh
+      - source ~/ci-env/latest/ubuntu-18.04-amd-64/inteloneapi-2022.1.2.sh
       - set -e
       - cd build_ubuntu-18.04-amd64_inteloneapi-2022.1.2
       - make package
@@ -304,7 +360,7 @@ package:ubuntu-18.04-amd64_inteloneapi-2022.1.2:
 
 build:ubuntu-20.04-amd64_inteloneapi-2022.1.2:
    variables:
-      ORD_SOUMET_MACH    : gpsc3
+      ORD_SOUMET_MACH    : gpsc5
       ORD_SOUMET_IMAGE   : eccc/eccc_all_default_ubuntu-20.04-amd64_latest
       ORD_SOUMET_PROJECT : eccc_mrd
    stage: build
@@ -314,7 +370,7 @@ build:ubuntu-20.04-amd64_inteloneapi-2022.1.2:
      - tags
    script:
       - set +e
-      - source ci-env/latest/ubuntu-20.04-amd-64/inteloneapi-2022.1.2.sh
+      - source ~/ci-env/latest/ubuntu-20.04-amd-64/inteloneapi-2022.1.2.sh
       - export ORDENV_PLAT=ubuntu-20.04-amd64-64
       - set -e
       - mkdir build_ubuntu-20.04-amd64_inteloneapi-2022.1.2
@@ -328,7 +384,7 @@ build:ubuntu-20.04-amd64_inteloneapi-2022.1.2:
 
 test:ubuntu-20.04-amd64_inteloneapi-2022.1.2:
    variables:
-      ORD_SOUMET_MACH    : gpsc3
+      ORD_SOUMET_MACH    : gpsc5
       ORD_SOUMET_IMAGE   : eccc/eccc_all_default_ubuntu-20.04-amd64_latest
       ORD_SOUMET_PROJECT : eccc_mrd
    stage: test
@@ -340,7 +396,7 @@ test:ubuntu-20.04-amd64_inteloneapi-2022.1.2:
       - build:ubuntu-20.04-amd64_inteloneapi-2022.1.2
    script:
       - set +e
-      - source ci-env/latest/ubuntu-20.04-amd-64/inteloneapi-2022.1.2.sh
+      - source ~/ci-env/latest/ubuntu-20.04-amd-64/inteloneapi-2022.1.2.sh
       - export ORDENV_PLAT=ubuntu-20.04-amd64-64
       - set -e
       - cd build_ubuntu-20.04-amd64_inteloneapi-2022.1.2
@@ -348,7 +404,7 @@ test:ubuntu-20.04-amd64_inteloneapi-2022.1.2:
 
 package:ubuntu-20.04-amd64_inteloneapi-2022.1.2:
    variables:
-      ORD_SOUMET_MACH    : gpsc3
+      ORD_SOUMET_MACH    : gpsc5
       ORD_SOUMET_IMAGE   : eccc/eccc_all_default_ubuntu-20.04-amd64_latest
       ORD_SOUMET_PROJECT : eccc_mrd
    stage: package
@@ -363,9 +419,78 @@ package:ubuntu-20.04-amd64_inteloneapi-2022.1.2:
       name: testing
    script:
       - set +e
-      - source ci-env/latest/ubuntu-20.04-amd-64/inteloneapi-2022.1.2.sh
+      - source ~/ci-env/latest/ubuntu-20.04-amd-64/inteloneapi-2022.1.2.sh
       - set -e
       - cd build_ubuntu-20.04-amd64_inteloneapi-2022.1.2
+      - make package
+      - ~/ci-admin-bundle/bin/ci-package-ssm.sh package ${ECCI_PROCESS}
+
+#----- ubuntu-20.04-amd64_gnu-9.3.0
+
+build:ubuntu-20.04-amd64_gnu-9.3.0:
+   variables:
+      ORD_SOUMET_MACH    : gpsc5
+      ORD_SOUMET_IMAGE   : eccc/eccc_all_default_ubuntu-20.04-amd64_latest
+      ORD_SOUMET_PROJECT : eccc_mrd
+   stage: build
+   only:
+     - master
+     - dev
+     - tags
+   script:
+      - set +e
+      - source ~/ci-env/latest/ubuntu-20.04-amd-64/gnu-9.3.0.sh
+      - export ORDENV_PLAT=ubuntu-20.04-amd64-64
+      - set -e
+      - mkdir build_ubuntu-20.04-amd64_gnu-9.3.0
+      - cd build_ubuntu-20.04-amd64_gnu-9.3.0
+      - cmake ../
+      - time make -j $NCPUS
+   artifacts:
+      expire_in: 4 hrs
+      paths:
+         - build_ubuntu-20.04-amd64_gnu-9.3.0
+
+test:ubuntu-20.04-amd64_gnu-9.3.0:
+   variables:
+      ORD_SOUMET_MACH    : gpsc5
+      ORD_SOUMET_IMAGE   : eccc/eccc_all_default_ubuntu-20.04-amd64_latest
+      ORD_SOUMET_PROJECT : eccc_mrd
+   stage: test
+   only:
+      - master
+      - dev
+      - tags
+   dependencies:
+      - build:ubuntu-20.04-amd64_gnu-9.3.0
+   script:
+      - set +e
+      - source ~/ci-env/latest/ubuntu-20.04-amd-64/gnu-9.3.0.sh
+      - export ORDENV_PLAT=ubuntu-20.04-amd64-64
+      - set -e
+      - cd build_ubuntu-20.04-amd64_gnu-9.3.0
+      - make check
+
+package:ubuntu-20.04-amd64_gnu-9.3.0:
+   variables:
+      ORD_SOUMET_MACH    : gpsc5
+      ORD_SOUMET_IMAGE   : eccc/eccc_all_default_ubuntu-20.04-amd64_latest
+      ORD_SOUMET_PROJECT : eccc_mrd
+   stage: package
+   only:
+      - master
+      - dev
+      - tags
+      - schedules
+   dependencies:
+      - build:ubuntu-20.04-amd64_gnu-9.3.0
+   environment:
+      name: testing
+   script:
+      - set +e
+      - source ~/ci-env/latest/ubuntu-20.04-amd-64/gnu-9.3.0.sh
+      - set -e
+      - cd build_ubuntu-20.04-amd64_gnu-9.3.0
       - make package
       - ~/ci-admin-bundle/bin/ci-package-ssm.sh package ${ECCI_PROCESS}
 
@@ -387,14 +512,14 @@ trigger:
       - tags
       - schedules
    script:
-      - curl -X POST -F token=${ECCI_TRIGGER_FSTTOOLS}  -F ref=dev -F variables[EC_TRIGGER]=${CI_PROJECT_PATH}:${CI_BUILD_REF_NAME}:${CI_BUILD_REF} -F variables[ECCI_PROCESS]=${ECCI_PROCESS} https://gitlab.science.gc.ca/api/v4/projects/6032/trigger/pipeline
-      - curl -X POST -F token=${ECCI_TRIGGER_RPNTOOLS}  -F ref=dev -F variables[EC_TRIGGER]=${CI_PROJECT_PATH}:${CI_BUILD_REF_NAME}:${CI_BUILD_REF} -F variables[ECCI_PROCESS]=${ECCI_PROCESS} https://gitlab.science.gc.ca/api/v4/projects/7158/trigger/pipeline
-      - curl -X POST -F token=${ECCI_TRIGGER_BURPTOOLS} -F ref=dev -F variables[EC_TRIGGER]=${CI_PROJECT_PATH}:${CI_BUILD_REF_NAME}:${CI_BUILD_REF} -F variables[ECCI_PROCESS]=${ECCI_PROCESS} https://gitlab.science.gc.ca/api/v4/projects/7167/trigger/pipeline
-      - curl -X POST -F token=${ECCI_TRIGGER_GOSSIP}    -F ref=dev -F variables[EC_TRIGGER]=${CI_PROJECT_PATH}:${CI_BUILD_REF_NAME}:${CI_BUILD_REF} -F variables[ECCI_PROCESS]=${ECCI_PROCESS} https://gitlab.science.gc.ca/api/v4/projects/4332/trigger/pipeline
-      - curl -X POST -F token=${ECCI_TRIGGER_VGRID}     -F ref=dev -F variables[EC_TRIGGER]=${CI_PROJECT_PATH}:${CI_BUILD_REF_NAME}:${CI_BUILD_REF} -F variables[ECCI_PROCESS]=${ECCI_PROCESS} https://gitlab.science.gc.ca/api/v4/projects/114/trigger/pipeline
-      - curl -X POST -F token=${ECCI_TRIGGER_RDIAG}     -F ref=dev -F variables[EC_TRIGGER]=${CI_PROJECT_PATH}:${CI_BUILD_REF_NAME}:${CI_BUILD_REF} -F variables[ECCI_PROCESS]=${ECCI_PROCESS} https://gitlab.science.gc.ca/api/v4/projects/4300/trigger/pipeline
-      - curl -X POST -F token=${ECCI_TRIGGER_LIBGRAPH}  -F ref=dev -F variables[EC_TRIGGER]=${CI_PROJECT_PATH}:${CI_BUILD_REF_NAME}:${CI_BUILD_REF} -F variables[ECCI_PROCESS]=${ECCI_PROCESS} https://gitlab.science.gc.ca/api/v4/projects/4311/trigger/pipeline
-      - curl -X POST -F token=${ECCI_TRIGGER_IDLFSTD}   -F ref=dev -F variables[EC_TRIGGER]=${CI_PROJECT_PATH}:${CI_BUILD_REF_NAME}:${CI_BUILD_REF} -F variables[ECCI_PROCESS]=${ECCI_PROCESS} https://gitlab.science.gc.ca/api/v4/projects/4345/trigger/pipeline
-      - curl -X POST -F token=${ECCI_TRIGGER_XREC}      -F ref=dev -F variables[EC_TRIGGER]=${CI_PROJECT_PATH}:${CI_BUILD_REF_NAME}:${CI_BUILD_REF} -F variables[ECCI_PROCESS]=${ECCI_PROCESS} https://gitlab.science.gc.ca/api/v4/projects/4350/trigger/pipeline
-      - curl -X POST -F token=${ECCI_TRIGGER_XVOIR}     -F ref=dev -F variables[EC_TRIGGER]=${CI_PROJECT_PATH}:${CI_BUILD_REF_NAME}:${CI_BUILD_REF} -F variables[ECCI_PROCESS]=${ECCI_PROCESS} https://gitlab.science.gc.ca/api/v4/projects/4348/trigger/pipeline
-      - curl -X POST -F token=${ECCI_TRIGGER_GDAL}      -F ref=dev -F variables[EC_TRIGGER]=${CI_PROJECT_PATH}:${CI_BUILD_REF_NAME}:${CI_BUILD_REF} -F variables[ECCI_PROCESS]=${ECCI_PROCESS} https://gitlab.science.gc.ca/api/v4/projects/7211/trigger/pipeline
+      - curl -X POST -F token=${ECCI_TRIGGER_FSTTOOLS}  -F ref=${ECCI_VERSION_FSTTOOLS} -F variables[EC_TRIGGER]=${CI_PROJECT_PATH}:${CI_BUILD_REF_NAME}:${CI_BUILD_REF} -F variables[ECCI_PROCESS]=${ECCI_PROCESS} https://gitlab.science.gc.ca/api/v4/projects/6032/trigger/pipeline
+      - curl -X POST -F token=${ECCI_TRIGGER_RPNTOOLS}  -F ref=${ECCI_VERSION_RPNTOOLS} -F variables[EC_TRIGGER]=${CI_PROJECT_PATH}:${CI_BUILD_REF_NAME}:${CI_BUILD_REF} -F variables[ECCI_PROCESS]=${ECCI_PROCESS} https://gitlab.science.gc.ca/api/v4/projects/7158/trigger/pipeline
+      - curl -X POST -F token=${ECCI_TRIGGER_BURPTOOLS} -F ref=${ECCI_VERSION_BURPTOOLS} -F variables[EC_TRIGGER]=${CI_PROJECT_PATH}:${CI_BUILD_REF_NAME}:${CI_BUILD_REF} -F variables[ECCI_PROCESS]=${ECCI_PROCESS} https://gitlab.science.gc.ca/api/v4/projects/7167/trigger/pipeline
+      - curl -X POST -F token=${ECCI_TRIGGER_GOSSIP}    -F ref=${ECCI_VERSION_GOSSIP} -F variables[EC_TRIGGER]=${CI_PROJECT_PATH}:${CI_BUILD_REF_NAME}:${CI_BUILD_REF} -F variables[ECCI_PROCESS]=${ECCI_PROCESS} https://gitlab.science.gc.ca/api/v4/projects/4332/trigger/pipeline
+      - curl -X POST -F token=${ECCI_TRIGGER_VGRID}     -F ref=${ECCI_VERSION_VGRID} -F variables[EC_TRIGGER]=${CI_PROJECT_PATH}:${CI_BUILD_REF_NAME}:${CI_BUILD_REF} -F variables[ECCI_PROCESS]=${ECCI_PROCESS} https://gitlab.science.gc.ca/api/v4/projects/114/trigger/pipeline
+      - curl -X POST -F token=${ECCI_TRIGGER_RDIAG}     -F ref=${ECCI_VERSION_RDIAG} -F variables[EC_TRIGGER]=${CI_PROJECT_PATH}:${CI_BUILD_REF_NAME}:${CI_BUILD_REF} -F variables[ECCI_PROCESS]=${ECCI_PROCESS} https://gitlab.science.gc.ca/api/v4/projects/4300/trigger/pipeline
+      - curl -X POST -F token=${ECCI_TRIGGER_LIBGRAPH}  -F ref=${ECCI_VERSION_LIBGRAPH} -F variables[EC_TRIGGER]=${CI_PROJECT_PATH}:${CI_BUILD_REF_NAME}:${CI_BUILD_REF} -F variables[ECCI_PROCESS]=${ECCI_PROCESS} https://gitlab.science.gc.ca/api/v4/projects/4311/trigger/pipeline
+      - curl -X POST -F token=${ECCI_TRIGGER_IDLFSTD}   -F ref=${ECCI_VERSION_IDLFSTD} -F variables[EC_TRIGGER]=${CI_PROJECT_PATH}:${CI_BUILD_REF_NAME}:${CI_BUILD_REF} -F variables[ECCI_PROCESS]=${ECCI_PROCESS} https://gitlab.science.gc.ca/api/v4/projects/4345/trigger/pipeline
+      - curl -X POST -F token=${ECCI_TRIGGER_XREC}      -F ref=${ECCI_VERSION_XREC} -F variables[EC_TRIGGER]=${CI_PROJECT_PATH}:${CI_BUILD_REF_NAME}:${CI_BUILD_REF} -F variables[ECCI_PROCESS]=${ECCI_PROCESS} https://gitlab.science.gc.ca/api/v4/projects/4350/trigger/pipeline
+      - curl -X POST -F token=${ECCI_TRIGGER_XVOIR}     -F ref=${ECCI_VERSION_XVOIR} -F variables[EC_TRIGGER]=${CI_PROJECT_PATH}:${CI_BUILD_REF_NAME}:${CI_BUILD_REF} -F variables[ECCI_PROCESS]=${ECCI_PROCESS} https://gitlab.science.gc.ca/api/v4/projects/4348/trigger/pipeline
+      - curl -X POST -F token=${ECCI_TRIGGER_GDAL}      -F ref=${ECCI_VERSION_GDAL} -F variables[EC_TRIGGER]=${CI_PROJECT_PATH}:${CI_BUILD_REF_NAME}:${CI_BUILD_REF} -F variables[ECCI_PROCESS]=${ECCI_PROCESS} https://gitlab.science.gc.ca/api/v4/projects/7211/trigger/pipeline

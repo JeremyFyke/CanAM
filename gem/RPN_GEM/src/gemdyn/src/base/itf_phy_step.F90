@@ -17,7 +17,7 @@
 
       subroutine itf_phy_step ( F_step_kount, F_lctl_step )
       use iso_c_binding
-      use phy_itf, only: phy_input1,phy_step,phy_snapshot
+      use phy_itf, only: phy_input1, phy_step,phy_snapshot
       use itf_phy_cloud_objects, only: cldobj_displace,cldobj_expand,CLDOBJ_OK
       use itf_phy_filter, only: ipf_smooth_fld, sfcflxfilt_o, nsurfag
       use init_options
@@ -30,7 +30,6 @@
       use gem_timing
       use gmm_phy, only: phy_cplm, phy_cplt
       use dyn_fisl_options, only: Schm_phycpl_S, Cstv_bA_8, Cstv_bA_m_8
-      use step_options, only: Step_spinphy
       implicit none
 #include <arch_specific.hf>
 
@@ -138,7 +137,7 @@
       !call pw_glbstat('PW_AFT')
 
       call gemtime_start ( 48, 'PHY_output', 40 )
-      call itf_phy_output ( F_step_kount, F_lctl_step )
+      call itf_phy_output ( F_lctl_step )
       call gemtime_stop  ( 48 )
 
       if ( Init_mode_L ) then
@@ -147,10 +146,6 @@
          else if (F_step_kount == 2*Init_halfspan) then
             err = phy_snapshot('R')
          end if
-      end if
-
-      if (F_step_kount == Step_spinphy) then
-         call itf_phy_restart('W', .true.)
       end if
 
       call gemtime_stop ( 40 )

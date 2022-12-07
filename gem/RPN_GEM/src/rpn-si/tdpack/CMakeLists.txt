@@ -48,6 +48,11 @@ install(TARGETS tdpack tdpack_shared
     ARCHIVE       DESTINATION lib)
 install(FILES ${PROJECT_MODULE_FILES} DESTINATION include)
 
+# Symbolic link for archive numbered version
+add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+    COMMAND ln -sfv lib${PROJECT_NAME}.a lib${PROJECT_NAME}_${PROJECT_VERSION}.a)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/lib${PROJECT_NAME}_${PROJECT_VERSION}.a DESTINATION lib)
+
 #----- Generate the config file for the project to be usable via cmake's find_package command
 set(INCLUDE_INSTALL_DIR include)
 set(LIB_INSTALL_DIR     lib)

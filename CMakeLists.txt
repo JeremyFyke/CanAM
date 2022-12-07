@@ -18,8 +18,9 @@ target_include_directories(cccmaphy PRIVATE
   ${CMAKE_CURRENT_SOURCE_DIR}/../include
   ${modelutils_INCLUDE_DIRS}
   ${modelutils_MODULES_DIR}
-  ${VGRID_INCLUDE_DIR}
+  ${vgrid_INCLUDE_DIRS}
   ${tdpack_INCLUDE_DIRS}
+  ${rmn_INCLUDE_DIRS}
   )
 
 set_target_properties(cccmaphy PROPERTIES VERSION ${PROJECT_VERSION} )
@@ -31,4 +32,5 @@ add_dependencies(cccmaphy_cpl ${PROJECT_NAME}_build_info)
 target_include_directories(cccmaphy_cpl PRIVATE
   ${modelutils_INCLUDE_DIRS}
   ${modelutils_MODULES_DIR}
+  ${tdpack_INCLUDE_DIRS}
   )

@@ -2,11 +2,11 @@
 ! GEM - Library of kernel routines for the GEM numerical atmospheric model
 ! Copyright (C) 1990-2010 - Division de Recherche en Prevision Numerique
 !                       Environnement Canada
-! This library is free software; you can redistribute it and/or modify it 
+! This library is free software; you can redistribute it and/or modify it
 ! under the terms of the GNU Lesser General Public License as published by
 ! the Free Software Foundation, version 2.1 of the License. This library is
 ! distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
-! without even the implied warranty of MERCHANTABILITY or FITNESS FOR A 
+! without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
 ! PARTICULAR PURPOSE. See the GNU Lesser General Public License for more details.
 ! You should have received a copy of the GNU Lesser General Public License
 ! along with this library; if not, write to the Free Software Foundation, Inc.,
@@ -23,13 +23,13 @@ subroutine phystats(F_stepcount, F_delt)
    use phy_getmeta_mod, only: phy_getmeta
    use debug_mod, only: assert_not_naninf
    implicit none
-   !@objective 
+   !@objective
    integer, intent(in) :: F_stepcount     !Step kount incrementing from 0
    real,    intent(in) :: F_delt          !Time step length (sec)
    !@authors Desgagne, Chamberland, McTaggart-Cowan, Spacek -- Fall 2015
    !*@/
 !!!#include <arch_specific.hf>
-#include <msg.h>
+#include <rmn/msg.h>
 #include <rmnlib_basics.hf>
    logical, parameter :: NOSHORTMATCH_L = .false.
 

@@ -20,15 +20,16 @@ module phyfillbus
    use phygridmap, only: phy_lcl_ni, phy_lcl_nj, phy_lcl_i0, phy_lcl_in, phy_lcl_j0, phy_lcl_jn, phydim_nk
    use phyfold, only: phyfoldmeta1, phyfold1
    use phymem, only: pbuslist, PHY_DBUSIDX
+   use rmn_gmm
    implicit none
 
    private
    public :: phyfillbus1
-   
+
 !!!#include <arch_specific.hf>
 
 contains
-   
+
 function phyfillbus1(F_kount) result(F_istat)
    implicit none
    integer, intent(in) :: F_kount            !physics timestep number
@@ -37,9 +38,8 @@ function phyfillbus1(F_kount) result(F_istat)
    !@author  Michel Desgagne  -   summer 2013
    !@object  Transfer data to p_runlgt space
 
-#include <msg.h>
+#include <rmn/msg.h>
 #include <rmnlib_basics.hf>
-#include <mu_gmm.hf>
 
    integer, parameter :: MUST_INIT = 1
    character(len=*), parameter :: FLD_INIT(4) = (/ &
@@ -86,7 +86,7 @@ function phyfillbus1(F_kount) result(F_istat)
 
    ! Pull dynamics state into the bus
    istat = 0
-   
+
    DO_VAR: do iv= 1, pbuslist(PHY_DBUSIDX)%nvars
       IF_INIT: if (pbuslist(PHY_DBUSIDX)%meta(iv)%init == MUST_INIT) then
 

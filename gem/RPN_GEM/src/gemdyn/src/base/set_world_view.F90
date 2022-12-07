@@ -178,6 +178,7 @@
       options = WB_REWRITE_NONE+WB_IS_LOCAL
       f1= 0
       istat = wb_put('model/outout/pe_master', f1,options)
+      istat = min(wb_put('model/outout/pe_color', Ptopo_couleur,options),istat)
       istat = min(wb_put('model/l_minx',l_minx,options),istat)
       istat = min(wb_put('model/l_maxx',l_maxx,options),istat)
       istat = min(wb_put('model/l_miny',l_miny,options),istat)

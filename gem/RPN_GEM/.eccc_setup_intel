@@ -14,11 +14,11 @@ if [[ ${DOMAIN} = "collab.science.gc.ca" ]]; then
 elif  [[ -z "${DOMAIN}" || ${DOMAIN} = "science.gc.ca" ]]; then
     . r.load.dot rpn/code-tools/ENV/cdt-1.6.0/SCIENCE/inteloneapi-2022.1.2
     export COMPILER_VERSION=2021.5.0
-    . r.load.dot rpn/libs/20220216
-    . r.load.dot rpn/vgrid/20220216
+    . r.load.dot rpn/libs/20221125-alpha
+    . r.load.dot rpn/utils/20221125-alpha
     . r.load.dot /home/cpi001/data/ords/packages-ssm
 else
-    
+
     . r.load.dot rpn/code-tools/ENV/cdt-1.6.0/ECCC/intel-19.0.3.199
     . r.load.dot /fs/ssm/main/opt/openmpi/openmpi-3.1.2--hpcx-2.4.0-mofed-4.6--intel-19.0.3.199
     . r.load.dot /fs/ssm/main/opt/openmpi-setup/openmpi-setup-0.3

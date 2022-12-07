@@ -31,7 +31,7 @@ function phyput_input_param(step_kount, step_driver) result(istat)
    !@return
    integer :: istat
 
-#include <msg.h>
+#include <rmn/msg.h>
 
    include "phyinput.inc"
 

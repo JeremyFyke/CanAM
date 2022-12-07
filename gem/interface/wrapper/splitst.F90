@@ -76,7 +76,7 @@ contains
       ! string    input description string including all tokens (IN is optional)
 
 #include <rmnlib_basics.hf>
-#include <msg.h>
+#include <rmn/msg.h>
 
       integer, external :: str_split2keyval
 
@@ -148,7 +148,7 @@ contains
          istat = tracers_attributes(attr_S, iwload, ihzd, imonot, imassc, rvmin, F_ignore_L=.true.)
          call msg(MSG_WARNING, '(splitst/gesdict) Attibute specified within vname depracated: '//trim(kv_S(VAL,IDX_VN)))
       endif
-      
+
       con  = kv_S(VAL,IDX_ON)
       cin = con
       if (kv_S(VAL,IDX_IN) /= '') cin  = kv_S(VAL,IDX_IN)

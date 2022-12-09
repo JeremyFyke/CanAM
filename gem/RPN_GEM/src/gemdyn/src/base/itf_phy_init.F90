@@ -130,6 +130,8 @@
 
 ! Complete physics initialization (see phy_init for interface content)
 
+      call save_extra_options()
+
       istat = ptopo_io_set(Inp_npes) !#TODO mv this in phy... pass npes as arg
       call timing_start2(41, 'PHY_init', 40 )
       err= phy_init ( Path_phy_S, Step_CMCdate0, real(Cstv_dt_8), &

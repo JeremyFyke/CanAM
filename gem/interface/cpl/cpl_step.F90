@@ -14,10 +14,11 @@ module cpl_step_mod
                               cpl_init_vars, cpl_send_vars, cpl_recv_vars,        &
                               cpl_send_xch_names, cpl_recv_xch_names, cpl_debug_L,&
                               cpl_send_nvars, cpl_recv_nvars, cpl_ptopo_color,    &
+                              Grd_yinyang_L, &
                               ind_dlat, ind_dlon, ind_dxdy, ind_flku, ind_flnd
   use com_cpl,          only: recv_data_rec, send_data_rec, cpl_master
   use rpn_comm_itf_mod
-  use tdpack_const,     only: pi_8
+  use tdpack_const,     only: pi_8, pi
   use, intrinsic :: iso_fortran_env, only: INT64, REAL64, REAL32, &
                                            stdout => output_unit, stderr => error_unit
   implicit none
@@ -34,7 +35,7 @@ module cpl_step_mod
   real(kind=8), parameter :: earth_radius = 6.37122e6
 
   character(len=16) :: cpl_name
-  real,         dimension(lni, lnj) :: fld
+  real, pointer, dimension(:, :, :) :: fld
   real(REAL64), dimension(gni, gnj) :: cpl_xchg
   real, allocatable, dimension(:, :, :) :: cpl_var_grd
   real, allocatable, dimension(:, :) :: cpl_var_glb
@@ -69,6 +70,8 @@ module cpl_step_mod
 !     call coupler_atm_coords(lon_coord, lat_coord, gauss_wgt, cell_area, &
 !                             int(cpl_drv_lni, kind=8), int(cpl_drv_lnjnlat,kind=8), &
 !                             pi_8, earth_radius)
+
+     if (cpl_myproc == 0) call get_grid_params()
 
      cpl_init_l = .true.
   end if
@@ -123,7 +126,7 @@ module cpl_step_mod
 ! Perform global gather of needed Physics fields
   do ivar = 1, cpl_send_nvars
      cpl_name = trim(cpl_send_xch_names(ivar)) // '_atm'
-     fld(1:lni, 1:lnj) = cpl_send_vars(1:lni, 1:lnj, ivar)
+     fld(1:lni, 1:lnj, 1:1) => cpl_send_vars(1:lni, 1:lnj, ivar:ivar)
 
      if (cpl_myproc == 0) then
         allocate(cpl_var_grd(gni, gnj, 1))

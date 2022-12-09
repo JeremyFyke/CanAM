@@ -41,7 +41,8 @@ module cpl_init_mod
    iosic = F_iosic        ; iowat = F_iowat ; ico2 = itrac_co2
 
    istat = WB_OK
-   istat = min(wb_get('model/outout/pe_color', cpl_ptopo_color), istat)
+   istat = min(wb_get('model/pe_color', cpl_ptopo_color), istat)
+   istat = min(wb_get('model/Hgrid/Grd_yy_L', Grd_yinyang_L), istat)
    if (istat /= WB_OK) return
 
    call rpn_comm_rank(RPN_COMM_GRID, cpl_myproc, istat)
@@ -91,10 +92,6 @@ module cpl_init_mod
    cpl_send_bus_names(1:cpl_send_nvars) = vars_btmp(1:cpl_send_nvars)
    cpl_send_xch_names(1:cpl_send_nvars) = vars_ctmp(1:cpl_send_nvars)
 
-   if (F_print_L) then
-     write(F_unout, *) 'cpl_init INFO: cpl_send_nvars=', cpl_send_nvars
-   end if
-
    !Setup coupler_in fields' array indices and names
    nvars = 0
    CPL_VAR(ind_sicn, 'SICNROW', 'SICN  ', 'sea ice fraction')
@@ -110,6 +107,12 @@ module cpl_init_mod
    allocate(cpl_recv_bus_names(cpl_recv_nvars), cpl_recv_xch_names(cpl_recv_nvars))
    cpl_recv_bus_names(1:cpl_recv_nvars) = vars_btmp(1:cpl_recv_nvars)
    cpl_recv_xch_names(1:cpl_recv_nvars) = vars_ctmp(1:cpl_recv_nvars)
+
+   if (F_print_L) then
+     write(F_unout, *) 'cpl_init INFO: cpl_init_nvars=', cpl_init_nvars
+     write(F_unout, *) 'cpl_init INFO: cpl_send_nvars=', cpl_send_nvars
+     write(F_unout, *) 'cpl_init INFO: cpl_recv_nvars=', cpl_recv_nvars
+   end if
 
    cpl_init = 1
 

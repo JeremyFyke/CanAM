@@ -18,6 +18,8 @@
   integer :: cpl_myproc
   integer :: cpl_ptopo_color
 
+  logical :: Grd_yinyang_L
+
   integer :: iosic, iowat, ico2
 
   real    :: cpl_drv_delt

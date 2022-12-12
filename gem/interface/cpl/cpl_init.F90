@@ -9,6 +9,7 @@ module cpl_init_mod
 
  integer function cpl_init (F_path_S, F_print_L, F_unout, F_dateo, F_dt, &
                             F_ni, F_nj, F_phy_gni, F_phy_gnj, F_nk,      &
+                            F_phy_i0, F_phy_j0, &
                             F_ntrac, F_im, F_iosic, F_iowat, itrac_co2)
    use cpl_mod
    use wb_itf_mod,       only: WB_OK, wb_get
@@ -19,7 +20,7 @@ module cpl_init_mod
    character(len=*), intent(in) :: F_path_S
    logical, intent(in)          :: F_print_L
    integer, intent(in)          :: F_dateo, F_unout, F_nk, F_ni, F_nj, &
-                                   F_phy_gni, F_phy_gnj, &
+                                   F_phy_gni, F_phy_gnj, F_phy_i0, F_phy_j0, &
                                    F_ntrac, F_im, F_iosic, F_iowat, itrac_co2
    real   , intent(in)          :: F_dt
 
@@ -28,6 +29,7 @@ module cpl_init_mod
    integer, parameter :: maxvars = 20
    character(len=16), dimension(maxvars) :: vars_btmp
    character(len=16), dimension(maxvars) :: vars_ctmp
+   integer, allocatable, dimension(:, :) :: lcl_i0_j0
 
 #define CPL_VAR(ivar, BNAME, CNAME, DESC) nvars = nvars + 1 ; ivar = nvars ; \
   vars_btmp(ivar) = BNAME ; vars_ctmp(ivar) = CNAME
@@ -37,6 +39,7 @@ module cpl_init_mod
    cpl_drv_gnk = F_nk     ; cpl_drv_delt = F_dt
    cpl_phy_lni = F_ni     ; cpl_phy_lnj  = F_nj
    cpl_phy_gni = F_phy_gni; cpl_phy_gnj  = F_phy_gnj
+   cpl_lcl_i0  = F_phy_i0 ; cpl_lcl_j0   = F_phy_j0
    cpl_ntrac   = F_ntrac  ; cpl_im       = F_im
    iosic = F_iosic        ; iowat = F_iowat ; ico2 = itrac_co2
 
@@ -46,6 +49,7 @@ module cpl_init_mod
    if (istat /= WB_OK) return
 
    call rpn_comm_rank(RPN_COMM_GRID, cpl_myproc, istat)
+   call rpn_comm_size(RPN_COMM_GRID, cpl_numproc, istat)
 
    cpl_ocn_l = .true.
 
@@ -53,9 +57,6 @@ module cpl_init_mod
    nvars = 0
    CPL_VAR(ind_flnd, 'FLNDROW', 'FLND', 'Land mask')
    CPL_VAR(ind_flku, 'FLKUROW', 'FLKU', 'Lake mask')
-   CPL_VAR(ind_dlat, 'DLAT',    'DLAT', 'Model latitude in radians')
-   CPL_VAR(ind_dlon, 'DLON',    'DLON', 'Model longitude in radians')
-   CPL_VAR(ind_dxdy, 'DXDY',    'DXDY', 'Grid cell area')
    cpl_init_nvars = nvars
    ! Allocate memory space for the 2D coupler_in array
    allocate(cpl_init_vars(cpl_phy_lni, cpl_phy_lnj, cpl_init_nvars))
@@ -113,6 +114,19 @@ module cpl_init_mod
      write(F_unout, *) 'cpl_init INFO: cpl_send_nvars=', cpl_send_nvars
      write(F_unout, *) 'cpl_init INFO: cpl_recv_nvars=', cpl_recv_nvars
    end if
+
+   ! Setup the global array of physics grid tile starting indices
+   allocate(lcl_i0_j0(4, cpl_numproc), glb_i0_j0(4, cpl_numproc))
+   lcl_i0_j0 = 0
+   glb_i0_j0 = 0
+
+   lcl_i0_j0(1, cpl_myproc + 1) = cpl_lcl_i0
+   lcl_i0_j0(2, cpl_myproc + 1) = cpl_lcl_j0
+   lcl_i0_j0(3, cpl_myproc + 1) = cpl_lcl_i0 + cpl_phy_lni - 1
+   lcl_i0_j0(4, cpl_myproc + 1) = cpl_lcl_j0 + cpl_phy_lnj - 1
+   call rpn_comm_reduce(lcl_i0_j0, glb_i0_j0, 4 * cpl_numproc, "MPI_INTEGER", &
+                        "MPI_SUM", 0, RPN_COMM_GRID, istat)
+   deallocate(lcl_i0_j0)
 
    cpl_init = 1
 

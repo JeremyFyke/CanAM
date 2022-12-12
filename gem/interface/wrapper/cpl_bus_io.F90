@@ -14,7 +14,7 @@
   use phy_itf, only: phy_get, phy_put
   implicit none
 
-  character(len=1), intent(in) :: mode
+  character(len=4), intent(in) :: mode
 !
 ! Local variables
 !
@@ -25,7 +25,7 @@
   integer :: ier
   integer :: ivar
 
-  if (mode == "I") then
+  if (mode == "INIT") then
   ! Retrieve fields for coupler initialization
      do ivar = 1, cpl_init_nvars
         nullify(field)
@@ -35,7 +35,7 @@
      end do
      return
 
-  else if (mode == "W") then
+  else if (mode == "RECV") then
   ! Saved output fields from the coupler back into the bus
      do ivar = 1, cpl_recv_nvars
         if (ivar == ind_gtt .or. ivar == ind_snot) cycle
@@ -61,7 +61,7 @@
 
      return
 
-  else ! mode == "R"
+  else ! mode == "SEND"
    ! Saved output fields from the coupler back into the bus
     do ivar = 1, cpl_send_nvars
         if (ivar == ind_xsrf) cycle  ! 'XSRFROL' is actually a 3-D Physics field

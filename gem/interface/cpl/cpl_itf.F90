@@ -6,7 +6,8 @@
 module cpl_itf
 
  use cpl_init_mod, only: cpl_init
- use cpl_step_mod, only: cpl_step
+ use cpl_gem_mod,  only: cpl_init_fields, cpl_recv_fields
+ use cpl_gem_mod,  only: cpl_send_fields
 
  implicit none
 
@@ -22,23 +23,26 @@ module cpl_itf
       return
       end function cpl_nml
 
-      subroutine cpl_update (F_f2u, F_name_S, F_pos, F_ni, rho, u, v, vmod, cmu, cplu)
-      implicit none
-!!!#include <arch_specific.hf>
+      subroutine cpl_step(F_stepcount, F_stepdriver)
+        implicit none
 
-      character(len=*), intent(in) :: F_name_S
-      integer, intent(in)          :: F_ni
-      integer, dimension(2,F_ni),           intent(in)    :: F_pos
-      real   , dimension  (F_ni),           intent(inout) :: F_f2u
-      real   , dimension  (F_ni), optional, target,&
-                                            intent(in)    :: rho, u, v, vmod
-      real   , dimension  (F_ni), optional, target,&
-                                            intent(inout) :: cmu
-      logical, optional, intent(out) :: cplu
+        integer, intent(in) :: F_stepcount, F_stepdriver
 
-      cplu = .false.
-      if (CPL_COMPATIBILITY_LVL == 0) print *,'cpl_update (stub)', F_f2u, F_name_S, F_pos, F_ni, rho, u, v, vmod, cmu
-      return
+        call cpl_init_fields(F_stepcount)
+
+        call cpl_recv_fields(F_stepcount)
+
+        return
+      end subroutine cpl_step
+
+      subroutine cpl_update (F_stepcount)
+       implicit none
+
+       integer, intent(in) :: F_stepcount
+
+       call cpl_send_fields(F_stepcount)
+
+       return
       end subroutine cpl_update
 
       subroutine cpl_restart (F_WorR_S)

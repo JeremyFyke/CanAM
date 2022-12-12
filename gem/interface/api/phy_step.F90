@@ -26,7 +26,7 @@ contains
     use phy_options, only: delt, debug_initonly_L
     use phygridmap, only: phydim_ni, phydim_nj, phydim_nk
     use physlb, only: physlb1
-    use cpl_itf   , only: cpl_step
+    use cpl_itf, only: cpl_step, cpl_update
     use phymem, only: pbuslist, PHY_DBUSIDX, PHY_PBUSIDX, PHY_VBUSIDX
     use intervals, only: lsbeg
     implicit none
@@ -78,6 +78,8 @@ contains
          F_stepcount, phydim_ni, phydim_nj, phydim_nk, pslic)
 !$omp end parallel
     if (phy_error_L) return
+
+    if (lsbeg) call cpl_update(F_stepcount)
 
     call timing_start2(460, 'phystats', 46)
     call phystats(F_stepcount, delt)

@@ -15,6 +15,7 @@ module cpl_init_mod
    use wb_itf_mod,       only: WB_OK, wb_get
    use mpi
    use rpn_comm_itf_mod, only: RPN_COMM_GRID
+   use com_cpl,          only: init_common_coupler_parameters, cpl_initialize_events
 
    implicit none
    character(len=*), intent(in) :: F_path_S
@@ -127,6 +128,16 @@ module cpl_init_mod
    call rpn_comm_reduce(lcl_i0_j0, glb_i0_j0, 4 * cpl_numproc, "MPI_INTEGER", &
                         "MPI_SUM", 0, RPN_COMM_GRID, istat)
    deallocate(lcl_i0_j0)
+
+   !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   ! load common coupelr namelist params
+   !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!   call init_common_coupler_parameters()
+
+   !~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   ! Initialize the events list
+   !~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!   call cpl_initialize_events()
 
    cpl_init = 1
 

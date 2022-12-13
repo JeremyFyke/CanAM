@@ -131,7 +131,7 @@ contains
             atm_nlon = 360  ! hard coded for now
             atm_nlat = 180  ! hard coded for now
             atm_delt = nint(delt,8)
-            atm_ksteps = 12 ! how many time steps between exchanges with the coupler
+            atm_ksteps = 6  ! how many time steps between exchanges with the coupler (CURRENTLY HARD CODED FOR 3 HOURS - gem time step is 1800)
 
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             ! initialize grid information
@@ -225,7 +225,7 @@ contains
             !~~~~~~~~~~~~~~~~~~~
             ! Initialize values
             !~~~~~~~~~~~~~~~~~~~
-            ! For most calls we won't be communicating, sos tart by assuming we aren't doing any communication
+            ! For most calls we won't be communicating, so start by assuming we aren't doing any communication
             send_fields    = .false.
             receive_fields = .false.
             coupling_freq  = cpl_atm_freq
@@ -294,8 +294,6 @@ contains
 
           ! Before shutting down the coupler, send the final physics fields to it so it can
           !     store them in the restart.
-          ! NOTE: this should be done in cpl_restart, but as of now, it doesn't seem like 'cpl_restart' get called.
-          !     because it doesn't seem phy_restart is called.
           call MPI_COMM_RANK ( model_communicator, myrank, ierror )
           if ( myrank == atm_master ) then
               call cpl_send_fields()

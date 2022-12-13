@@ -28,6 +28,10 @@
 
   integer, allocatable, dimension(:, :) :: glb_i0_j0
 
+  ! MPI RMA communication variables
+  real, pointer, dimension(:) :: cpl_comm_data
+  integer :: cpl_window
+
   ! Coupler-init field arrays indices
   integer :: ind_flnd = 0
   integer :: ind_flku = 0

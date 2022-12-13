@@ -14,7 +14,8 @@ module cpl_init_mod
    use cpl_mod
    use wb_itf_mod,       only: WB_OK, wb_get
    use mpi
-   use rpn_comm_itf_mod, only: RPN_COMM_GRID
+   use rpn_comm_itf_mod, only: RPN_COMM_GRID, RPN_COMM_comm
+   use iso_c_binding,    only: c_f_pointer, c_ptr
    use com_cpl,          only: init_common_coupler_parameters, cpl_initialize_events
 
    implicit none
@@ -31,6 +32,11 @@ module cpl_init_mod
    character(len=16), dimension(maxvars) :: vars_btmp
    character(len=16), dimension(maxvars) :: vars_ctmp
    integer, allocatable, dimension(:, :) :: lcl_i0_j0
+   integer(kind=MPI_ADDRESS_KIND) :: winsize
+   type(c_ptr), save :: basepntr
+   integer :: sizeofreal
+   integer :: disp_unit
+   integer :: cpl_COMM
 
 #define CPL_VAR(ivar, BNAME, CNAME, DESC) nvars = nvars + 1 ; ivar = nvars ; \
   vars_btmp(ivar) = BNAME ; vars_ctmp(ivar) = CNAME
@@ -128,6 +134,17 @@ module cpl_init_mod
    call rpn_comm_reduce(lcl_i0_j0, glb_i0_j0, 4 * cpl_numproc, "MPI_INTEGER", &
                         "MPI_SUM", 0, RPN_COMM_GRID, istat)
    deallocate(lcl_i0_j0)
+
+   ! Initialize MPI RMA window
+   cpl_COMM= RPN_COMM_comm('GRID')
+   call MPI_sizeof(F_dt, sizeofreal, istat)
+   winsize   = cpl_phy_lni * cpl_phy_lnj * sizeofreal ! will allocate dim reals of 4 bytes each
+   disp_unit = sizeofreal                             ! window displacement unit = size of an integer
+
+   call MPI_WIN_ALLOCATE(winsize, disp_unit, MPI_INFO_NULL, cpl_COMM, &
+                         basepntr, cpl_window, istat)
+   call c_f_pointer(basepntr, cpl_comm_data, shape=[cpl_phy_lni * cpl_phy_lnj] )
+   cpl_comm_data = 0.0
 
    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    ! load common coupelr namelist params

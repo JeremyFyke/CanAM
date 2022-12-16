@@ -29,30 +29,19 @@ subroutine strandn3(trant, attn, attntop, rmu, dp, dt, o3, o2, &
   !     dp:      air mass path for a model layer (exlained in raddriv).  c
   !     o3:      o3 mass mixing ratio                                    c
   !----------------------------------------------------------------------c
+  use ckdsw4, only : cs1o21, cs1o3
   implicit none
-  real :: cs1o21
-  real, dimension(3,6) :: cs1o3
-  real :: dto3
-  real, dimension(6) :: gw1
-  integer :: i
   integer, intent(in) :: ib
   integer, intent(in) :: ig
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer :: it
-  integer :: k
-  integer :: kp1
   integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: lev1  !< Vertical level at which pressure becomes greater than 1 hPa \f$[unitless]\f$
-  integer :: lev1m1
   integer, intent(in) :: ntile  !< Number of surface tiles in an atmospheric column \f$[unitless]\f$
-  real :: tau
-  real :: x
   !
   real, intent(inout), dimension(ilg,ntile,2,lev) :: trant !< Transmisivity for each tile \f$[W/m^2]\f$
-  real, dimension(ilg,2,lev) :: tran !< Transmisivity \f$[W/m^2]\f$
   real, intent(inout), dimension(ilg) :: attn !< Attenuation due to O3 in layer between model top and top of atmosphere \f$[W/m^2]\f$
   real, intent(inout), dimension(ilg) :: attntop !< Attenuation due to O3 in layer between model top and top of atmosphere \f$[W/m^2]\f$
   real, intent(in), dimension(ilg) :: rmu !< Factor to adjust solar zenith due to curvature and refraction \f$[1]\f$
@@ -76,7 +65,15 @@ subroutine strandn3(trant, attn, attntop, rmu, dp, dt, o3, o2, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
   !
-  common /bands1/ gw1, cs1o3, cs1o21
+  real, dimension(ilg,2,lev) :: tran !< Transmisivity \f$[W/m^2]\f$
+  real :: dto3
+  integer :: i
+  integer :: it
+  integer :: k
+  integer :: kp1
+  integer :: lev1m1
+  real :: tau
+  real :: x
   !=======================================================================
   lev1m1 =  lev1 - 1
   !
@@ -152,7 +149,7 @@ subroutine strandn3(trant, attn, attntop, rmu, dp, dt, o3, o2, &
   end do ! k
   !
   return
-end
+end subroutine strandn3
 !> \file
-!>  Calculate the downward solar flux from top of atmosphere to 1 hPa. No 
+!>  Calculate the downward solar flux from top of atmosphere to 1 hPa. No
 !! scattering effect is considered.

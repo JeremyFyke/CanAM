@@ -23,8 +23,9 @@ target_include_directories(rpnphy PRIVATE
   ${CMAKE_CURRENT_SOURCE_DIR}/../include 
   ${modelutils_INCLUDE_DIRS}
   ${modelutils_MODULES_DIR}
-  ${VGRID_INCLUDE_DIR}
+  ${vgrid_INCLUDE_DIRS}
   ${tdpack_INCLUDE_DIRS}
+  ${rmn_INCLUDE_DIRS}
   )
 
 # add include consideration for CanCPL source files
@@ -47,8 +48,3 @@ target_include_directories(rpnphy_chm_stubs PRIVATE
   ${modelutils_MODULES_DIR}
   )
 
-install(TARGETS rpnphy rpnphy DESTINATION lib)
-install(TARGETS rpnphy_chm_stubs rpnphy_chm_stubs DESTINATION lib)
-install(TARGETS rpnphy_cpl_stubs rpnphy_cpl_stubs DESTINATION lib)
-install(DIRECTORY ${CMAKE_Fortran_MODULE_DIRECTORY}/ DESTINATION include)
-install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../include/ DESTINATION include)

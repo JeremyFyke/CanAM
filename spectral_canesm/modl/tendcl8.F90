@@ -3,9 +3,9 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine tendcl8 (estg,esg,rmrow, &
-                    ilg,il1,il2,ilev,levs, &
-                    ztmst,moist,sref,spow)
+subroutine tendcl8 (estg, esg, rmrow, &
+                    ilgp, ilg, il1, il2, ilev, levs, &
+                    ztmst, moist, sref, spow)
 
   !     * may 24/2017 - m.lazare. for conversion to new xc40:
   !     *                         - replace ibm intrinsics by generic
@@ -33,31 +33,20 @@ subroutine tendcl8 (estg,esg,rmrow, &
   !     * rmrow corresponds to specific humidity.
   !
   implicit none
-  real :: esnew
-  real :: esnewx
-  real :: esold
-  real :: humsp
-  integer :: i
-  integer, intent(inout) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(inout) :: ilev  !< Number of vertical levels \f$[unitless]\f$
-  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer :: l
-  integer, intent(inout) :: levs  !< Number of moisture levels in the vertical \f$[unitless]\f$
-  integer :: m
-  integer, intent(inout) :: moist
-  integer :: msg
-  integer :: nc4to8
-  real :: pinv
-  real :: rmnew
-  real, intent(inout) :: spow
-  real, intent(inout) :: sref
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: ilgp !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: levs  !< Number of moisture levels in the vertical \f$[unitless]\f$
+  integer, intent(in) :: moist
+  real, intent(in) :: spow
+  real, intent(in) :: sref
+  real, intent(in) :: ztmst !< Variable description\f$[units]\f$
 
-  real,    intent(out),   dimension(ilg,levs) :: estg !< Variable description\f$[units]\f$
-  real,    intent(in),    dimension(ilg,levs) :: esg !< Variable description\f$[units]\f$
-  real  ,  intent(in),    dimension(ilg,ilev) :: rmrow !< Variable description\f$[units]\f$
-  real, intent(in)     :: ztmst !< Variable description\f$[units]\f$
-  real    :: rztmst !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilgp,levs) :: estg !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilgp,levs) :: esg !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg,ilev)  :: rmrow !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -79,6 +68,18 @@ subroutine tendcl8 (estg,esg,rmrow, &
   real :: r
   real :: rlim
   !
+  real :: esnew
+  real :: esnewx
+  real :: esold
+  real :: humsp
+  integer :: i
+  integer :: l
+  integer :: m
+  integer :: msg
+  integer :: nc4to8
+  real :: pinv
+  real :: rmnew
+  real    :: rztmst !< Variable description\f$[units]\f$
   integer*4 :: len
   integer :: machine
   integer :: intsize
@@ -159,7 +160,7 @@ subroutine tendcl8 (estg,esg,rmrow, &
   end if
 
   return
-end
+end subroutine tendcl8
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

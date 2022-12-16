@@ -1,4 +1,4 @@
-!-------------------------------------- iICENCE BEGIN -------------------------
+!-------------------------------------- LICENCE BEGIN -------------------------
 !Environment Canada - Atmospheric Science and Technology License/Disclaimer,
 !                     version 3; Last Modified: May 7, 2008.
 !This is free but copyrighted software; you can use/redistribute/modify it under the terms
@@ -20,7 +20,7 @@ module phy_init_mod
    use wb_itf_mod
    use mu_jdate_mod, only: jdate_from_cmc
    use ptopo_utils, only: ptopo_grid_ipe
-   use energy_budget, only: eb_init, EB_OK
+
    use phy_status, only: PHY_ERROR, PHY_NONE, PHY_CTRL_NML_OK, PHY_CTRL_INI_OK, phy_init_ctrl, phy_error_L
    use phy_options
    use phygridmap
@@ -35,7 +35,7 @@ module phy_init_mod
 
 !!!#include <arch_specific.hf>
 #include <rmnlib_basics.hf>
-#include <msg.h>
+#include <rmn/msg.h>
 
    include "tables.inc"
 
@@ -45,12 +45,11 @@ module phy_init_mod
    logical, parameter :: FILL = .true.
    logical, parameter :: DO_ABORT = .true.
 
-
 contains
 
    !/@*
    function phy_init_2grids(F_path_S, F_dateo, F_dt, F_phygrid_S, &
-        F_lclcore_S, F_nk, F_std_pres) result(F_istat)
+        F_lclcore_S, F_nk, F_std_pres, F_vgrid_M_S, F_vgrid_T_S) result(F_istat)
       implicit none
 
       character(len=*), intent(in) :: F_path_S
@@ -58,11 +57,18 @@ contains
       integer, intent(in) :: F_dateo
       integer, intent(in) :: F_nk
       real,    intent(in) :: F_dt, F_std_pres(F_nk)
+      character(len=*), intent(in), optional :: F_vgrid_M_S, F_vgrid_T_S
       integer :: F_istat !Return status
       !*@/
       ! --------------------------------------------------------------------
-      F_istat = phy_init_4grids(F_path_S, F_dateo, F_dt, F_phygrid_S, &
-           F_lclcore_S, 'NULL' ,'NULL', F_nk, F_std_pres)
+      if (present(F_vgrid_M_S) .and. present(F_vgrid_T_S)) then
+         F_istat = phy_init_4grids(F_path_S, F_dateo, F_dt, F_phygrid_S, &
+              F_lclcore_S, 'NULL' ,'NULL', F_nk, F_std_pres, &
+              F_vgrid_M_S, F_vgrid_T_S)
+      else
+         F_istat = phy_init_4grids(F_path_S, F_dateo, F_dt, F_phygrid_S, &
+              F_lclcore_S, 'NULL' ,'NULL', F_nk, F_std_pres)
+      endif
       ! --------------------------------------------------------------------
       return
    end function phy_init_2grids
@@ -72,7 +78,7 @@ contains
    function phy_init_6grids(F_path_S, F_dateo, F_dt, F_phygrid_S , &
         F_lclcore_S, F_drv_glb_S, F_drv_lcl_S, &
         F_phy_glb_S, F_phy_glbcore_S, &
-        F_nk, F_std_pres) result(F_istat)
+        F_nk, F_std_pres, F_vgrid_M_S, F_vgrid_T_S) result(F_istat)
       use hgrid_wb, only: hgrid_wb_get
       implicit none
       character(len=*), intent(in) :: F_path_S
@@ -81,6 +87,7 @@ contains
       integer, intent(in) :: F_dateo
       integer, intent(in) :: F_nk
       real,    intent(in) :: F_dt, F_std_pres(F_nk)
+      character(len=*), intent(in), optional :: F_vgrid_M_S, F_vgrid_T_S
       integer :: F_istat  !Return status
       !*@/
       ! --------------------------------------------------------------------
@@ -100,16 +107,23 @@ contains
          return
       endif
 
-      F_istat = phy_init_4grids(F_path_S, F_dateo, F_dt, F_phygrid_S , &
-           F_lclcore_S, F_drv_glb_S, F_drv_lcl_S, F_nk, F_std_pres)
-      ! --------------------------------------------------------------------
+      if (present(F_vgrid_M_S) .and. present(F_vgrid_T_S)) then
+         F_istat = phy_init_4grids(F_path_S, F_dateo, F_dt, F_phygrid_S , &
+              F_lclcore_S, F_drv_glb_S, F_drv_lcl_S, F_nk, F_std_pres, &
+              F_vgrid_M_S, F_vgrid_T_S)
+      else
+         F_istat = phy_init_4grids(F_path_S, F_dateo, F_dt, F_phygrid_S , &
+              F_lclcore_S, F_drv_glb_S, F_drv_lcl_S, F_nk, F_std_pres)
+      endif
+     ! --------------------------------------------------------------------
       return
    end function phy_init_6grids
 
 
    !/@*
    function phy_init_4grids(F_path_S, F_dateo, F_dt, F_phygrid_S , &
-        F_lclcore_S, F_drv_glb_S, F_drv_lcl_S, F_nk, F_std_pres) result(F_istat)
+        F_lclcore_S, F_drv_glb_S, F_drv_lcl_S, &
+        F_nk, F_std_pres, F_vgrid_M_S, F_vgrid_T_S) result(F_istat)
       use hgrid_wb, only: hgrid_wb_get
       implicit none
       character(len=*), intent(in) :: F_path_S
@@ -117,13 +131,14 @@ contains
       integer, intent(in) :: F_dateo
       integer, intent(in) :: F_nk
       real,    intent(in) :: F_dt, F_std_pres(F_nk)
+      character(len=*), intent(in), optional :: F_vgrid_M_S, F_vgrid_T_S
       integer :: F_istat !Return status
       !@authors Desgagne, Chamberland, McTaggart-Cowan, Spacek -- Spring 2014
       !*@/
-      integer, external :: msg_getUnit, phydebu2
+      integer, external :: msg_getUnit, phydebu2, itf_cpl_init
 
       logical :: print_L
-      integer :: unout, options, itype, isizeof, ntr, i, nsurf
+      integer :: unout, options, itype, isizeof, ntr, nsurf
       integer :: ier, p_ni, p_nj, master_pe
       integer :: type1, sizeof1, options1
       integer :: mini, maxi, lni, lnimax, li0
@@ -178,6 +193,10 @@ contains
               //trim(F_lclcore_S))
          return
       endif
+
+      !# Establish physics v-grid information
+      if (present(F_vgrid_M_S)) vgrid_M_S = F_vgrid_M_S
+      if (present(F_vgrid_T_S)) vgrid_T_S = F_vgrid_T_S
 
       !# Establish physics h-grid information
       ier = hgrid_wb_get(F_phygrid_S, phy_lcl_gid, F_i0=phy_lcl_i0, &
@@ -243,10 +262,12 @@ contains
       ier = min(wb_put('phy/timings', timings_L, options), ier)
       ier = min(wb_put('phy/nphyoutlist', nphyoutlist, options), ier)
       if (nphyoutlist > 0) ier = min(wb_put('phy/phyoutlist', phyoutlist_S, options), ier)
+      ier = min(wb_put('phy/debug_alldiag', debug_alldiag_L, options), ier)
       ier = min(wb_put('phy/input_type', input_type, options), ier)
       if (.not.WB_IS_OK(ier)) then
          call msg_toall(MSG_ERROR,'(phy_init) Problem with WB_put')
       endif
+
       call collect_error(ier)
       if (.not.WB_IS_OK(ier)) then
          call msg(MSG_ERROR,'(phy_init) Problem initializing stochastic physics')
@@ -263,12 +284,6 @@ contains
          return
       endif
 
-      if (.not.WB_IS_OK(ier)) then
-         call msg_toall(MSG_ERROR,'(phy_init) Problem with WB_get #2')
-         ier = RMN_ERR
-      endif
-
-      ier = WB_OK
       ier = min(wb_put('phy/zu',zu,options),ier)
       ier = min(wb_put('phy/zt',zt,options),ier)
 
@@ -279,7 +294,10 @@ contains
          call printbus('P')
          call printbus('V')
       endif
-        F_istat=0
+      F_istat = 0
+
+      !# Init other components
+      ier = wb_get('model/outout/pe_master', master_pe)
 
       !# Init input I/O ezshufl distribution
       IF_INPUTIO: if (drv_glb_gid >= 0 .and. input_type == 'DIST' ) then
@@ -319,8 +337,10 @@ contains
       endif IF_INPUTIO
       call collect_error(F_istat)
 
-      phy_init_ctrl = PHY_CTRL_INI_OK
+      if (RMN_IS_OK(F_istat)) &
+           F_istat = itf_cpl_init(F_path_S, print_L, unout, F_dateo, F_dt)
 
+      phy_init_ctrl = PHY_CTRL_INI_OK
       ! --------------------------------------------------------------------
       return
    end function phy_init_4grids

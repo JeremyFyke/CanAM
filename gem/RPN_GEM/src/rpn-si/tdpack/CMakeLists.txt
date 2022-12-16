@@ -2,9 +2,9 @@
 # sufficient
 cmake_minimum_required(VERSION 3.16)
 
-message(STATUS "(EC) Generating tdpack Makefile")
+#----- Append EC specific module path
+list(APPEND CMAKE_MODULE_PATH $ENV{EC_CMAKE_MODULE_PATH} ${CMAKE_SOURCE_DIR}/cmake_rpn/modules)
 
-list(APPEND CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake_rpn)
 include(ec_init)           # Initialise compilers and ec specific functions
 ec_git_version()           # Get version from git state
 ec_parse_manifest()        # Parse MANIFEST file
@@ -13,6 +13,8 @@ ec_parse_manifest()        # Parse MANIFEST file
 project(${NAME} DESCRIPTION "${DESCRIPTION}")
 set(PROJECT_VERSION ${VERSION}${STATE})
 set(tdpack_VERSION ${PROJECT_VERSION} CACHE INTERNAL "libtdpack version" FORCE) # Needed for cascaded version identification
+
+message(STATUS "(EC) Generating tdpack Makefile")
 
 enable_language(C Fortran)
 include(ec_compiler_presets)
@@ -45,6 +47,11 @@ install(TARGETS tdpack tdpack_shared
     LIBRARY       DESTINATION lib
     ARCHIVE       DESTINATION lib)
 install(FILES ${PROJECT_MODULE_FILES} DESTINATION include)
+
+# Symbolic link for archive numbered version
+add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+    COMMAND ln -sfv lib${PROJECT_NAME}.a lib${PROJECT_NAME}_${PROJECT_VERSION}.a)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/lib${PROJECT_NAME}_${PROJECT_VERSION}.a DESTINATION lib)
 
 #----- Generate the config file for the project to be usable via cmake's find_package command
 set(INCLUDE_INSTALL_DIR include)

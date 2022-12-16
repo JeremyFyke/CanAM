@@ -14,7 +14,8 @@
 !---------------------------------- LICENCE END --------------------------------
 
 module phy_restart_mod
-  use clib_itf_mod, only: clib_toupper
+   use clib_itf_mod, only: clib_toupper
+  use cpl_itf, only: cpl_restart
   implicit none
   private
   public :: phy_restart
@@ -37,7 +38,7 @@ contains
     !*@/
 
 #include <rmnlib_basics.hf>
-#include <msg.h>
+#include <rmn/msg.h>
 
     integer :: istat
     character(len=32) :: WorR_S
@@ -59,6 +60,8 @@ contains
     endif
 
 ! coupling may have something to do for restart
+
+    call cpl_restart(WorR_S)
 
     F_istat = RMN_OK
 

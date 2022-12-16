@@ -7,15 +7,28 @@
 #undef MKSARR2DN
 #undef MKSARR3DN
 #undef MKINTARR
-#undef MKINTARR3D
+#undef MKINTARR3
 
 #undef IF_BLOCK
+#undef IF_BLOCK_ELSE
 #undef IF_BLOCK_END
 
+#if !defined(KOUNT_OPTION)
+#  define KOUNT_OPTION .true.
+#endif
+
+#if !defined(PACKING_OPTION)
+#  define PACKING_OPTION .true.
+#endif
+
+#define ILEVP2  ILEV + 2
+
+! This block is used for declaring the Phys_arrays derived type components in the agcm_types module
 #if defined(PHYARRDCL)
 
 #  define IF_BLOCK(OPTION)
-#  define IF_BLOCK_END(OPTION)
+#  define IF_BLOCK_ELSE
+#  define IF_BLOCK_END
 
 #  if defined(_POINTER_ASSIGNMENT) || defined(ECCCGEM)
 #    define ALLOCABLE_ pointer
@@ -23,97 +36,122 @@
 #    define ALLOCABLE_ allocatable
 #  endif
 
-#  define MKARR1DN(PNAME,PTAR,NI) real, dimension(:), ALLOCABLE_ :: PNAME
-#  define MKARR2DN(PNAME,PTAR,NI,NK) real, dimension(:,:), ALLOCABLE_ :: PNAME
-#  define MKARR3DN(PNAME,PTAR,NI,NK,NN) real, dimension(:,:,:), ALLOCABLE_ :: PNAME
-#  define MKARR4DN(PNAME,PTAR,NI,NK,NN,NM) real, dimension(:,:,:,:), ALLOCABLE_ :: PNAME
-#  define MKINTARR(PNAME, PTAR,NI,NK) integer, dimension(:,:), ALLOCABLE_ :: PNAME
-#  define MKINTARR3D(PNAME, PTAR,NI,NK,NN) integer, dimension(:,:,:), ALLOCABLE_ :: PNAME
+#  define MKARR1DN(PNAME,PTAR,NI,ONAME,DECR,PBUS,INIT,INAME) real, dimension(:), ALLOCABLE_ :: PNAME
+#  define MKARR2DN(PNAME,PTAR,NI,NK,ONAME,DECR,PBUS,INIT,INAME) real, dimension(:,:), ALLOCABLE_ :: PNAME
+#  define MKARR3DN(PNAME,PTAR,NI,NK,NN,ONAME,DECR,PBUS,INIT,INAME) real, dimension(:,:,:), ALLOCABLE_ :: PNAME
+#  define MKARR4DN(PNAME,PTAR,NI,NK,NN,NM,ONAME,DECR,PBUS,INIT,INAME) real, dimension(:,:,:,:), ALLOCABLE_ :: PNAME
 
-#  define MKSARR2DN(PNAME,PTAR,NI,NK) real, dimension(:,:), ALLOCABLE_ :: PNAME
-#  define MKSARR3DN(PNAME,PTAR,NI,NK,NN) real, dimension(:,:,:), ALLOCABLE_ :: PNAME
+#  define MKSARR2DN(PNAME,PTAR,NI,NK,ONAME,DECR,PBUS,INIT,INAME) real, dimension(:,:), ALLOCABLE_ :: PNAME
+#  define MKSARR3DN(PNAME,PTAR,NI,NK,NN,ONAME,DECR,PBUS,INIT,INAME) real, dimension(:,:,:), ALLOCABLE_ :: PNAME
 
+! This block is used for declaring the PAK arrays in the compak module
 #elif defined(PAKARRDCL)
 
 #  define IF_BLOCK(OPTION)
-#  define IF_BLOCK_END(OPTION)
+#  define IF_BLOCK_ELSE
+#  define IF_BLOCK_END
 
-#  define MKARR1DN(PNAME,PTAR,NI) real, dimension(:), allocatable, target :: PTAR
-#  define MKARR2DN(PNAME,PTAR,NI,NK) real, dimension(:,:), allocatable, target :: PTAR
-#  define MKARR3DN(PNAME,PTAR,NI,NK,NN) real, dimension(:,:,:), allocatable, target :: PTAR
-#  define MKARR4DN(PNAME,PTAR,NI,NK,NN,NM) real, dimension(:,:,:,:), allocatable, target :: PTAR
-#  define MKINTARR(PNAME, PTAR,NI,NK) integer, dimension(:,:), allocatable, target :: PTAR
-#  define MKINTARR3D(PNAME, PTAR,NI,NK,NN) integer, dimension(:,:,:), allocatable, target :: PTAR
+#  define MKARR1DN(PNAME,PTAR,NI,ONAME,DECR,PBUS,INIT,INAME) real, dimension(:), allocatable, target :: PTAR
+#  define MKARR2DN(PNAME,PTAR,NI,NK,ONAME,DECR,PBUS,INIT,INAME) real, dimension(:,:), allocatable, target :: PTAR
+#  define MKARR3DN(PNAME,PTAR,NI,NK,NN,ONAME,DECR,PBUS,INIT,INAME) real, dimension(:,:,:), allocatable, target :: PTAR
+#  define MKARR4DN(PNAME,PTAR,NI,NK,NN,NM,ONAME,DECR,PBUS,INIT,INAME) real, dimension(:,:,:,:), allocatable, target :: PTAR
 
-#  define MKSARR2DN(PNAME,PTAR,NI,NK) real, dimension(:,:), allocatable, target :: PTAR
-#  define MKSARR3DN(PNAME,PTAR,NI,NK,NN) real, dimension(:,:,:), allocatable, target :: PTAR
+#  define MKSARR2DN(PNAME,PTAR,NI,NK,ONAME,DECR,PBUS,INIT,INAME) real, dimension(:,:), allocatable, target :: PTAR
+#  define MKSARR3DN(PNAME,PTAR,NI,NK,NN,ONAME,DECR,PBUS,INIT,INAME) real, dimension(:,:,:), allocatable, target :: PTAR
+
+! This block is used for declaring the Physics arrays' bus indices on the GEM bus (phybus module)
+#elif defined(PHYBUSINDDCL)
+
+#  define IF_BLOCK(OPTION)
+#  define IF_BLOCK_ELSE
+#  define IF_BLOCK_END
+
+#  define MKARR1DN(PNAME,PTAR,NI,ONAME,DECR,PBUS,INIT,INAME) integer :: n_ ## PNAME = 0
+#  define MKARR2DN(PNAME,PTAR,NI,NK,ONAME,DECR,PBUS,INIT,INAME) integer :: n_ ## PNAME = 0
+#  define MKARR3DN(PNAME,PTAR,NI,NK,NN,ONAME,DECR,PBUS,INIT,INAME) integer :: n_ ## PNAME = 0
+#  define MKARR4DN(PNAME,PTAR,NI,NK,NN,NM,ONAME,DECR,PBUS,INIT,INAME) integer :: n_ ## PNAME = 0
+#  define MKSARR2DN(PNAME,PTAR,NI,NK,ONAME,DECR,PBUS,INIT,INAME) integer :: n_ ## PNAME = 0
+#  define MKSARR3DN(PNAME,PTAR,NI,NK,NN,ONAME,DECR,PBUS,INIT,INAME) integer :: n_ ## PNAME = 0
 
 #else
 
 #  define IF_BLOCK(OPTION) if ( OPTION ) then
-#  define IF_BLOCK_END(OPTION) endif
+#  define IF_BLOCK_ELSE else
+#  define IF_BLOCK_END end if
 
+! This block is used for the optional _POINTER_ASSIGNMENT setup for the spectral model
 #  if defined(POINT_)
 
-#    define MKARR1DN(PNAME,PTAR,NI) nullify(pa%PNAME); pa%PNAME => PTAR(ioff1:ioffg)
-#    define MKARR2DN(PNAME,PTAR,NI,NK) nullify(pa%PNAME); pa%PNAME => PTAR(ioff1:ioffg,:)
-#    define MKARR3DN(PNAME,PTAR,NI,NK,NN) nullify(pa%PNAME); pa%PNAME => PTAR(ioff1:ioffg,:,:)
-#    define MKARR4DN(PNAME,PTAR,NI,NK,NN,NM) nullify(pa%PNAME); pa%PNAME => PTAR(ioff1:ioffg,:,:,:)
-#    define MKINTARR(PNAME,PTAR,NI,NK) nullify(pa%PNAME); pa%PNAME => PTAR(ioff1:ioffg,:)
-#    define MKINTARR3D(PNAME,PTAR,NI,NK,NN) nullify(pa%PNAME); pa%PNAME => PTAR(ioff1:ioffg,:,:)
+#    define MKARR1DN(PNAME,PTAR,NI,ONAME,DECR,PBUS,INIT,INAME) nullify(pa%PNAME); pa%PNAME(1:NI) => PTAR(ioff1:ioffg)
+#    define MKARR2DN(PNAME,PTAR,NI,NK,ONAME,DECR,PBUS,INIT,INAME) nullify(pa%PNAME); pa%PNAME(1:NI,1:NK) => PTAR(ioff1:ioffg,:)
+#    define MKARR3DN(PNAME,PTAR,NI,NK,NN,ONAME,DECR,PBUS,INIT,INAME) nullify(pa%PNAME); pa%PNAME(1:NI,1:NK,1:NN) => PTAR(ioff1:ioffg,:,:)
+#    define MKARR4DN(PNAME,PTAR,NI,NK,NN,NM,ONAME,DECR,PBUS,INIT,INAME) nullify(pa%PNAME); pa%PNAME(1:NI,1:NK,1:NN,1:NM) => PTAR(ioff1:ioffg,:,:,:)
 
-#    define MKSARR2DN(PNAME,PTAR,NI,NK) allocate(pa%PNAME(NI,NK)) ; pa%PNAME(il1:il2,1:NK) = SPREAD(PTAR(ioffz+il1z,:),1,nil)
-#    define MKSARR3DN(PNAME,PTAR,NI,NK,NN) allocate(pa%PNAME(NI,NK,NN)) ; pa%PNAME(il1:il2,1:NK,1:NN) = SPREAD(PTAR(ioffz+il1z,:,:),1,nil)
+#    define MKSARR2DN(PNAME,PTAR,NI,NK,ONAME,DECR,PBUS,INIT,INAME) allocate(pa%PNAME(NI,NK)) ; pa%PNAME(il1:il2,1:NK) = SPREAD(PTAR(ioffz+il1z,:),1,nil)
+#    define MKSARR3DN(PNAME,PTAR,NI,NK,NN,ONAME,DECR,PBUS,INIT,INAME) allocate(pa%PNAME(NI,NK,NN)) ; pa%PNAME(il1:il2,1:NK,1:NN) = SPREAD(PTAR(ioffz+il1z,:,:),1,nil)
 
+! This block is used for pointing the various Physics arrays to starting location on the GEM bus
+#  elif defined(BUSPOINT_)
+
+#    define MKARR1DN(PNAME,PTAR,NI,ONAME,DECR,PBUS,INIT,INAME) nullify(pa%PNAME); pa%PNAME(1:NI) => PBUS(n_ ## PNAME:)
+#    define MKARR2DN(PNAME,PTAR,NI,NK,ONAME,DECR,PBUS,INIT,INAME) nullify(pa%PNAME); pa%PNAME(1:NI,1:NK) => PBUS(n_ ## PNAME:)
+#    define MKARR3DN(PNAME,PTAR,NI,NK,NN,ONAME,DECR,PBUS,INIT,INAME) nullify(pa%PNAME); pa%PNAME(1:NI,1:NK,1:NN) => PBUS(n_ ## PNAME:)
+#    define MKARR4DN(PNAME,PTAR,NI,NK,NN,NM,ONAME,DECR,PBUS,INIT,INAME) nullify(pa%PNAME); pa%PNAME(1:NI,1:NK,1:NN,1:NM) => PBUS(n_ ## PNAME:)
+
+#    define MKSARR2DN(PNAME,PTAR,NI,NK,ONAME,DECR,PBUS,INIT,INAME) nullify(pa%PNAME); pa%PNAME(1:NI,1:NK) => PBUS(n_ ## PNAME:)
+#    define MKSARR3DN(PNAME,PTAR,NI,NK,NN,ONAME,DECR,PBUS,INIT,INAME) nullify(pa%PNAME); pa%PNAME(1:NI,1:NK,1:NN) => PBUS(n_ ## PNAME:)
+
+! This block is used for assigning the Physics arrays to the equivalent PAK arrays for the spectral model
 #  elif defined(ASSIGN_)
-#    define MKARR1DN(PNAME,PTAR,NI) pa%PNAME(il1:il2) = PTAR(ioff1:ioff2)
-#    define MKARR2DN(PNAME,PTAR,NI,NK) pa%PNAME(il1:il2,1:NK) = PTAR(ioff1:ioff2,:)
-#    define MKARR3DN(PNAME,PTAR,NI,NK,NN) pa%PNAME(il1:il2,1:NK,1:NN) = PTAR(ioff1:ioff2,:,:)
-#    define MKARR4DN(PNAME,PTAR,NI,NK,NN,NM) pa%PNAME(il1:il2,1:NK,1:NN,1:NM) = PTAR(ioff+il1:ioff+il2,:,:,:)
-#    define MKSARR2DN(PNAME,PTAR,NI,NK) pa%PNAME(il1:il2,1:NK) = SPREAD(PTAR(ioffz+il1z,:),1,nil)
-#    define MKSARR3DN(PNAME,PTAR,NI,NK,NN) pa%PNAME(il1:il2,1:NK,1:NN) = SPREAD(PTAR(ioffz+il1z,:,:),1,nil)
-#    define MKINTARR(PNAME,PTAR,NI,NK) pa%PNAME(il1:il2,1:NK) = PTAR(ioff1:ioff2,:)
-#    define MKINTARR3D(PNAME,PTAR,NI,NK,NN) pa%PNAME(il1:il2,1:NK,1:NN) = PTAR(ioff1:ioff2,:,:)
+#    define MKARR1DN(PNAME,PTAR,NI,ONAME,DECR,PBUS,INIT,INAME) pa%PNAME(il1:il2) = PTAR(ioff1:ioff2)
+#    define MKARR2DN(PNAME,PTAR,NI,NK,ONAME,DECR,PBUS,INIT,INAME) pa%PNAME(il1:il2,1:NK) = PTAR(ioff1:ioff2,:)
+#    define MKARR3DN(PNAME,PTAR,NI,NK,NN,ONAME,DECR,PBUS,INIT,INAME) pa%PNAME(il1:il2,1:NK,1:NN) = PTAR(ioff1:ioff2,:,:)
+#    define MKARR4DN(PNAME,PTAR,NI,NK,NN,NM,ONAME,DECR,PBUS,INIT,INAME) pa%PNAME(il1:il2,1:NK,1:NN,1:NM) = PTAR(ioff+il1:ioff+il2,:,:,:)
+#    define MKSARR2DN(PNAME,PTAR,NI,NK,ONAME,DECR,PBUS,INIT,INAME) pa%PNAME(il1:il2,1:NK) = SPREAD(PTAR(ioffz+il1z,:),1,nil)
+#    define MKSARR3DN(PNAME,PTAR,NI,NK,NN,ONAME,DECR,PBUS,INIT,INAME) pa%PNAME(il1:il2,1:NK,1:NN) = SPREAD(PTAR(ioffz+il1z,:,:),1,nil)
 
+! This block is used for packing the Physics arrays back into the equivalent PAK arrays for the spectral model
 #  elif defined(PACK_)
-#    define MKARR1DN(PNAME,PTAR,NI) PTAR(ioff1:ioff2) = pa%PNAME(il1:il2)
-#    define MKARR2DN(PNAME,PTAR,NI,NK) PTAR(ioff1:ioff2,:) = pa%PNAME(il1:il2,1:NK)
-#    define MKARR3DN(PNAME,PTAR,NI,NK,NN) PTAR(ioff1:ioff2,:,:) = pa%PNAME(il1:il2,1:NK,1:NN)
-#    define MKARR4DN(PNAME,PTAR,NI,NK,NN,NM) PTAR(ioff1:ioff2,:,:,:) = pa%PNAME(il1:il2,1:NK,1:NN,1:NM)
-#    define MKSARR2DN(PNAME,PTAR,NI,NK) PTAR(ioffz+il1z,:) = pa%PNAME(il1,1:NK)
-#    define MKSARR3DN(PNAME,PTAR,NI,NK,NN) PTAR(ioffz+il1z,:,:) = pa%PNAME(il1,1:NK,1:NN)
-#    define MKINTARR(PNAME,PTAR,NI,NK) PTAR(ioff1:ioff2,:) = pa%PNAME(il1:il2,1:NK)
-#    define MKINTARR3D(PNAME,PTAR,NI,NK,NN) PTAR(ioff1:ioff2,:,:) = pa%PNAME(il1:il2,1:NK,1:NN)
+#    if defined(_POINTER_ASSIGNMENT)
+#      define MKARR1DN(PNAME,PTAR,NI,ONAME,DECR,PBUS,INIT,INAME)
+#      define MKARR2DN(PNAME,PTAR,NI,NK,ONAME,DECR,PBUS,INIT,INAME)
+#      define MKARR3DN(PNAME,PTAR,NI,NK,NN,ONAME,DECR,PBUS,INIT,INAME)
+#      define MKARR4DN(PNAME,PTAR,NI,NK,NN,NM,ONAME,DECR,PBUS,INIT,INAME)
+#    else
+#      define MKARR1DN(PNAME,PTAR,NI,ONAME,DECR,PBUS,INIT,INAME) PTAR(ioff1:ioff2) = pa%PNAME(il1:il2)
+#      define MKARR2DN(PNAME,PTAR,NI,NK,ONAME,DECR,PBUS,INIT,INAME) PTAR(ioff1:ioff2,1:NK) = pa%PNAME(il1:il2,1:NK)
+#      define MKARR3DN(PNAME,PTAR,NI,NK,NN,ONAME,DECR,PBUS,INIT,INAME) PTAR(ioff1:ioff2,1:NK,1:NN) = pa%PNAME(il1:il2,1:NK,1:NN)
+#      define MKARR4DN(PNAME,PTAR,NI,NK,NN,NM,ONAME,DECR,PBUS,INIT,INAME) PTAR(ioff1:ioff2,1:NK,1:NN,1:NM) = pa%PNAME(il1:il2,1:NK,1:NN,1:NM)
+#    endif
+#    define MKSARR2DN(PNAME,PTAR,NI,NK,ONAME,DECR,PBUS,INIT,INAME) PTAR(ioffz+il1z,1:NK) = pa%PNAME(il1,1:NK)
+#    define MKSARR3DN(PNAME,PTAR,NI,NK,NN,ONAME,DECR,PBUS,INIT,INAME) PTAR(ioffz+il1z,1:NK,1:NN) = pa%PNAME(il1,1:NK,1:NN)
 
+! This block is used for allocating the array sizes for Physics arrays in the spectral model
 #  elif defined(ALLOC_)
-#    define MKARR1DN(PNAME,PTAR,NI) allocate(pa%PNAME(NI))
-#    define MKARR2DN(PNAME,PTAR,NI,NK) allocate(pa%PNAME(NI,NK))
-#    define MKARR3DN(PNAME,PTAR,NI,NK,NN) allocate(pa%PNAME(NI,NK,NN))
-#    define MKARR4DN(PNAME,PTAR,NI,NK,NN,NM) allocate(pa%PNAME(NI,NK,NN,NM))
-#    define MKSARR2DN(PNAME,PTAR,NI,NK) allocate(pa%PNAME(NI,NK))
-#    define MKSARR3DN(PNAME,PTAR,NI,NK,NN) allocate(pa%PNAME(NI,NK,NN))
-#    define MKINTARR(PNAME,PTAR,NI,NK) allocate(pa%PNAME(NI,NK))
-#    define MKINTARR3D(PNAME,PTAR,NI,NK,NN) allocate(pa%PNAME(NI,NK,NN))
+#    define MKARR1DN(PNAME,PTAR,NI,ONAME,DECR,PBUS,INIT,INAME) allocate(pa%PNAME(NI))
+#    define MKARR2DN(PNAME,PTAR,NI,NK,ONAME,DECR,PBUS,INIT,INAME) allocate(pa%PNAME(NI,NK))
+#    define MKARR3DN(PNAME,PTAR,NI,NK,NN,ONAME,DECR,PBUS,INIT,INAME) allocate(pa%PNAME(NI,NK,NN))
+#    define MKARR4DN(PNAME,PTAR,NI,NK,NN,NM,ONAME,DECR,PBUS,INIT,INAME) allocate(pa%PNAME(NI,NK,NN,NM))
+#    define MKSARR2DN(PNAME,PTAR,NI,NK,ONAME,DECR,PBUS,INIT,INAME) allocate(pa%PNAME(NI,NK))
+#    define MKSARR3DN(PNAME,PTAR,NI,NK,NN,ONAME,DECR,PBUS,INIT,INAME) allocate(pa%PNAME(NI,NK,NN))
 
+! This block is used for deallocating the array sizes for Physics arrays in the spectral model (not called unnecessarily)
 #  elif defined(DEALLOC_)
-#    define MKARR1DN(PNAME,PTAR,NI) deallocate(pa%PNAME)
-#    define MKARR2DN(PNAME,PTAR,NI,NK) deallocate(pa%PNAME)
-#    define MKARR3DN(PNAME,PTAR,NI,NK,NN) deallocate(pa%PNAME)
-#    define MKARR4DN(PNAME,PTAR,NI,NK,NN,NM) deallocate(pa%PNAME)
-#    define MKSARR2DN(PNAME,PTAR,NI,NK) deallocate(pa%PNAME)
-#    define MKSARR3DN(PNAME,PTAR,NI,NK,NN) deallocate(pa%PNAME)
-#    define MKINTARR(PNAME,PTAR,NI,NK) deallocate(pa%PNAME)
-#    define MKINTARR3D(PNAME,PTAR,NI,NK,NN) deallocate(pa%PNAME)
+#    define MKARR1DN(PNAME,PTAR,NI,ONAME,DECR,PBUS,INIT,INAME) deallocate(pa%PNAME)
+#    define MKARR2DN(PNAME,PTAR,NI,NK,ONAME,DECR,PBUS,INIT,INAME) deallocate(pa%PNAME)
+#    define MKARR3DN(PNAME,PTAR,NI,NK,NN,ONAME,DECR,PBUS,INIT,INAME) deallocate(pa%PNAME)
+#    define MKARR4DN(PNAME,PTAR,NI,NK,NN,NM,ONAME,DECR,PBUS,INIT,INAME) deallocate(pa%PNAME)
+#    define MKSARR2DN(PNAME,PTAR,NI,NK,ONAME,DECR,PBUS,INIT,INAME) deallocate(pa%PNAME)
+#    define MKSARR3DN(PNAME,PTAR,NI,NK,NN,ONAME,DECR,PBUS,INIT,INAME) deallocate(pa%PNAME)
 
+! This block is used for allocating the array sizes for PAK arrays in the spectral model
 #  elif defined(PAKALLOC_)
-#    define MKARR1DN(PNAME,PTAR,NI) allocate(PTAR(ip0j))
-#    define MKARR2DN(PNAME,PTAR,NI,NK) allocate(PTAR(ip0j,NK))
-#    define MKARR3DN(PNAME,PTAR,NI,NK,NN) allocate(PTAR(ip0j,NK,NN))
-#    define MKARR4DN(PNAME,PTAR,NI,NK,NN,NM) allocate(PTAR(ip0j,NK,NN,NM))
-#    define MKSARR2DN(PNAME,PTAR,NI,NK) allocate(PTAR(ip0jz,NK))
-#    define MKSARR3DN(PNAME,PTAR,NI,NK,NN) allocate(PTAR(ip0jz,NK,NN))
-#    define MKINTARR(PNAME,PTAR,NI,NK) allocate(PTAR(ip0j,NK))
-#    define MKINTARR3D(PNAME,PTAR,NI,NK,NN) allocate(PTAR(ip0j,NK,NN))
+#    define MKARR1DN(PNAME,PTAR,NI,ONAME,DECR,PBUS,INIT,INAME) allocate(PTAR(ip0j))
+#    define MKARR2DN(PNAME,PTAR,NI,NK,ONAME,DECR,PBUS,INIT,INAME) allocate(PTAR(ip0j,NK))
+#    define MKARR3DN(PNAME,PTAR,NI,NK,NN,ONAME,DECR,PBUS,INIT,INAME) allocate(PTAR(ip0j,NK,NN))
+#    define MKARR4DN(PNAME,PTAR,NI,NK,NN,NM,ONAME,DECR,PBUS,INIT,INAME) allocate(PTAR(ip0j,NK,NN,NM))
+#    define MKSARR2DN(PNAME,PTAR,NI,NK,ONAME,DECR,PBUS,INIT,INAME) allocate(PTAR(ip0jz,NK))
+#    define MKSARR3DN(PNAME,PTAR,NI,NK,NN,ONAME,DECR,PBUS,INIT,INAME) allocate(PTAR(ip0jz,NK,NN))
 
 #  endif
 

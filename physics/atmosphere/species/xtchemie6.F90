@@ -11,7 +11,7 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
                      clrfr,clrfs,zfsubl,itrac,kount,ztmst, &
                      ntrac,ilg,il1,il2,ilev,lev, &
   ! Additional optional variable required by gas-phase chemistry
-                     wflxrow)
+                     wflxrow, switch_gas_chem)
   !
   !**** *xtchemie5*  calculates dry and wet chemistry
   !
@@ -81,7 +81,6 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   !          *wetdep4*       calculates wet deposition
   !          *wetdep4gasphs* calculates wet deposition for gas-phase species
   !
-  use phys_parm_defs,    only: switch_gas_chem
   use chem_params_mod,   only: jpwetr, nwflx, irnpos, chnrya, chnryb
   use wetdep4gasphs_mod, only: wetdep4gasphs
   use tracers_info_mod,  only: modl_tracers, iso2, iso4, idms, ihpo, &
@@ -97,6 +96,7 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   logical, intent(in) :: lsvchem  !< Switch to save extra chemistry diagnostics \f$[unitless]\f$
+  logical, intent(in) :: switch_gas_chem !< Switch for gas-phase chemistry \f$[unitless]\f$
   real, intent(in) :: ztmst
   real, intent(inout), dimension(ilg,ilev,ntrac) :: xrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev,ntrac) :: sfrc !< Variable description\f$[units]\f$

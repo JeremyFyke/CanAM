@@ -5,7 +5,7 @@
     use compak
     use agcm_types_mod, only : phys_arrays_type
     use agcm_types_mod, only : options => phys_options
-    use phys_parm_defs, only : switch_gas_chem
+    use agcm_types_mod,  only : diag_options => phys_diag
 
     implicit none
     type(phys_arrays_type), intent(inout) :: pa
@@ -25,7 +25,6 @@
     ioff2 = ioff + il2
     ioffg = ioff + ilg
 
-
 #undef PHYARRDCL
 #undef ALLOC_
 #undef DEALLOC_
@@ -40,7 +39,7 @@
 #include "array_operations.inc"
 #include "phys_arrays.inc"
 
-     if (options%use_cosp) call cosp_canesm_input(ioff, il1, il2)
+     if (diag_options%use_cosp) call cosp_canesm_input(ioff, il1, il2)
 
   end subroutine phys_arrays_setup
 

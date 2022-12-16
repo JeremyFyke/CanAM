@@ -183,6 +183,7 @@ EOF
           ${TASK_BIN}/sortvar PX U tempo
           echo "C*  NEWNAM  APM"|${TASK_BIN}/ccc newnam tempo APM
           sed -i '0,/  PX /s// APM /' .VARTABLE
+          rm -f PX
         fi
 
       # keep/rename omeg on level 1 into 1000

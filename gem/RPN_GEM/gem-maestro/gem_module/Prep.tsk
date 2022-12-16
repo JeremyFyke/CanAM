@@ -63,7 +63,15 @@ printf "\n DONE with Um_upload.sh into ${TASK_OUTPUT}\n\n"
 ## Check configuration
 first_domain=$(ls -1d ${TASK_OUTPUT}/cfg_* | sort | head -n 1)
 grid=$(fetchnml.sh grd_typ_s grid ${first_domain}/gem_settings.nml)
-
+OPSCFG=$(fetchnml.sh Ops_configuration_S ops_cfgs ${first_domain}/gem_settings.nml)
+if [ -z "${grid}" ] ; then
+    grid=LU
+    ngrids=1
+    if [ -n "${OPSCFG}" ] ; then
+       if [ $(echo $OPSCFG | grep ":" | wc -l) -gt 0 ] ; then ngrids=${OPSCFG##*:} ; fi
+    fi
+    if [ ${ngrids} -eq 2 ] ; then grid=GY ; fi
+fi
 if [[ "x${SEQ_LOOP_ARGS}" != "x" ]] ; then
    mult_found=$(nodeinfo -n ${SEQ_CONTAINER}/Runmod ${SEQ_LOOP_ARGS},Runmod=000 -f res | grep cpu\.multiplier= | cut -d= -f2)
 else

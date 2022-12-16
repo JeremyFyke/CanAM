@@ -13,10 +13,10 @@ dst_mach=$(echo ${target} | cut -d":" -f1)
 dst_dir0=$( echo ${target} | cut -d":" -f2)
 dst_dir=${dst_dir0}/${DOMAIN}
 if [[ "x${dst_mach}" == "x${dst_dir0}" ]] ; then
-   mkdir -p ${dst_dir}
+   rm -fr ${dst_dir}; mkdir -p ${dst_dir}
    dst_mach=${ORDENV_TRUEHOST}
 else
-   ssh ${dst_mach} mkdir -p ${dst_dir}
+   ssh ${dst_mach} "rm -fr ${dst_dir}; mkdir -p ${dst_dir}"
 fi
 
 count=0

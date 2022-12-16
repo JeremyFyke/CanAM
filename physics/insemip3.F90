@@ -39,6 +39,7 @@
 !     * apply tracer emissions.
   use agcm_types_mod,   only: phys_arrays_type
   use agcm_types_mod,   only: phys_options
+  use agcm_types_mod,   only: phys_diag
   use psizes_19,        only: ilev, levair, levwf, ntrac, ican
   use phys_consts,      only: grav
   use tracers_info_mod, only: modl_tracers, ico2, iso2, ibco, ibcy,  ioco, iocy, co2_xsfxcorr
@@ -150,6 +151,18 @@
   integer :: il
   integer :: jk
   integer :: nn
+  !
+  real, dimension(levair), target :: zair_old = &
+           [ 610., 1220., 1830., 2440., 3050., 3660., 4270., &
+            4880., 5490., 6100., 6710., 7320., 7930., 8540., &
+            9150., 9760.,10370.,10980.,11590.,12200.,12810., &
+           13420.,14030.,14640.,15250. ]
+  real, dimension(levair), target :: zair_new = &
+           [ 1000.,  2000.,  3000.,  4000.,  5000.,  6000.,  7000., &
+             8000.,  9000., 10000., 11000., 12000., 13000., 14000., &
+            15000., 16000., 17000., 18000., 19000., 20000., 21000., &
+            22000., 23000., 24000., 25000.]
+  real, pointer, dimension(:) :: zair
   !
   !=======================================================================
   !     * inject general tracer.
@@ -298,7 +311,7 @@
   call xtevolc4(xemis, pressg, dshj, zf,                       &
                 pa%escvrow, pa%ehcvrow, pa%esevrow,            &
                 pa%ehevrow, esvcrox, esverox, dsuem2, psuef2,  &
-                iso2, phys_options%xtrachem, phys_options%pla, &
+                iso2, phys_diag%xtrachem, phys_options%pla, &
                 ilg, il1, il2, ilev, ntrac, dtadv)
   call xtesoa3(xemis, pressg, dshj, pa%eostrow, phys_options%pla, ogpp, &
                ioco, iocy, ilg, il1, il2, ilev, ntrac, dtadv)
@@ -310,11 +323,13 @@
                  pa%flndrow, fwatrow, fnrol, pa%spotrow, pa%st01row,             &
                  pa%st02row, pa%st03row, pa%st04row, pa%st06row,                 &
                  pa%st13row, pa%st14row, pa%st15row, pa%st16row,                 &
-                 pa%st17row, pa%suz0row, pa%pdsfrow, phys_options%xtradust,      &
-                 fallrox, fa10rox, fa2rox, fa1rox, duwdrox, dustrox, duthrox, usmkrox, esdrox, &
-                 bsfrac, smfrac, phys_options%pla, sicn_crt, phys_options%xtrachem)
+                 pa%st17row, pa%suz0row, pa%pdsfrow, phys_diag%xtradust,      &
+                 fallrox, fa10rox, fa2rox, fa1rox, duwdrox, dustrox, duthrox,    &
+                 usmkrox, esdrox, bsfrac, smfrac,                                &
+                 phys_options%pla, sicn_crt, phys_diag%xtrachem,              &
+                 phys_options%new_duinit)
 
-  if (phys_options%xtradust) then
+  if (phys_diag%xtradust) then
      do il = il1, il2
         pa%fallrow(il) = pa%fallrow(il) + fallrox(il) * saverad
         pa%fa10row(il) = pa%fa10row(il) + fa10rox(il) * saverad
@@ -332,10 +347,15 @@
 !     * anthropogenic and anthropogenically influenced emissions.
 !
   if (phys_options%emists) then
+     if (phys_options%with_2022_emissions) then
+        zair => zair_new
+     else
+        zair => zair_old
+     end if
      if (.not. phys_options%pla) then
         call xttemi2(xemis, x2demisa, x2demiss, x2demisk, x2demisf,        &
                      pa%fbbcrow, pa%fairrow, pressg, dshj, zf, zfs, dtadv, &
-                     levwf, levair, il1, il2, ilg, ilev, ntrac)
+                     zair, levwf, levair, il1, il2, ilg, ilev, ntrac)
      else
         call xttemip(xemis, docem1, docem2, docem3, docem4, dbcem1,       &
               dbcem2, dbcem3, dbcem4, dsuem1, dsuem2, dsuem3,             &
@@ -344,8 +364,8 @@
               pa%sstkrow, pa%sfirrow, pa%bairrow, pa%bsfcrow, pa%bbiorow, &
               pa%bshirow, pa%bstkrow, pa%bfirrow, pa%oairrow, pa%osfcrow, &
               pa%obiorow, pa%oshirow, pa%ostkrow, pa%ofirrow, pa%fbbcrow, &
-              pa%fairrow, pressg, dshj, zf, zfs, dtadv, levwf,            &
-              levair, iso2, il1, il2, ilg, ilev, ntrac)
+              pa%fairrow, pressg, dshj, zf, zfs, dtadv, zair,             &
+              levwf, levair, iso2, il1, il2, ilg, ilev, ntrac)
      end if
   end if
 !
@@ -355,7 +375,7 @@
 !
 !     * diagnose emissions.
 !
-  if (phys_options%xtrachem .and. phys_options%emists) then
+  if (phys_diag%xtrachem .and. phys_options%emists) then
      pa%eaisrow(il1:il2)=pa%eaisrow(il1:il2)+pa%sairrow(il1:il2)*saverad
      pa%esfsrow(il1:il2)=pa%esfsrow(il1:il2)+pa%ssfcrow(il1:il2)*saverad
      pa%estsrow(il1:il2)=pa%estsrow(il1:il2)+pa%sstkrow(il1:il2)*saverad
@@ -405,9 +425,9 @@
   call drydep6(xrow, pa%flndrow, gtrowl, gtrowi, pressg, dshj, throw,         &
                shj, ticn, snorowl, zsoi, qrow, zsnm,                          &
                zfor, depbrol, dd4rox, dd6rox, dddrox, ddbrox, ddorox, ddsrox, &
-               phys_options%xtrachem, phys_options%pla, dtadv, ilg, il1, il2, ilev, ntrac)
+               phys_diag%xtrachem, phys_options%pla, dtadv, ilg, il1, il2, ilev, ntrac)
 !
-  if (phys_options%xtrachem) then
+  if (phys_diag%xtrachem) then
      do il = il1, il2
         ! Emissions
         pa%esvcrow(il) = pa%esvcrow(il) + esvcrox(il) * saverad

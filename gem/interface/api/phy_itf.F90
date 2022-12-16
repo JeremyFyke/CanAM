@@ -20,7 +20,7 @@ module phy_itf
   use phy_typedef
   use phy_nml_mod
   use phy_init_mod
-  use phy_input_mod
+  use phy_input
   use phy_step_mod
   use phy_get_mod
   use phy_getmeta_mod
@@ -42,6 +42,6 @@ module phy_itf
   private :: PATHLENGTH, NPATH_DEFAULT, BPATH_DEFAULT
 
   ! Externally-accessible constants and variables
-  integer, parameter :: PHY_COMPATIBILITY_LVL = 18
+  integer, parameter :: PHY_COMPATIBILITY_LVL = 20
 
 end module phy_itf

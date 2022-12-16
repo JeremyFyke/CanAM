@@ -1,0 +1,458 @@
+!> \file
+!> \brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
+module cpl_gem_mod
+ use cpl_mod,         only: lni => cpl_phy_lni, lnj => cpl_phy_lnj, &
+                            gni => cpl_phy_gni, gnj => cpl_phy_gnj, &
+                            cpl_lcl_i0, cpl_lcl_j0, glb_i0_j0, cpl_numproc, &
+                            cpl_myproc, cpl_ptopo_color, cpl_debug_L, Grd_yinyang_L, &
+                            cpl_window, cpl_comm_data
+ use com_cpl,         only: recv_data_rec, send_data_rec, cpl_master
+ use rpn_comm_itf_mod
+ use, intrinsic :: iso_fortran_env, only: INT64, REAL64, REAL32, &
+                                          stdout => output_unit, stderr => error_unit
+
+ public  :: cpl_init_fields
+ public  :: cpl_recv_fields
+ public  :: cpl_send_fields
+ private :: get_grid_params
+ private :: priv_send_field
+ private :: priv_recv_field
+
+ contains
+
+  subroutine cpl_init_fields(kount)
+    use cpl_mod, only: cpl_init_vars, cpl_init_l, ind_flku, ind_flnd
+
+    implicit none
+    integer, intent(in) :: kount
+
+    integer :: ivar
+    integer :: ier
+    character(len=16) :: cpl_name
+    real, dimension(lni, lnj) :: fld
+!
+! Local variables
+!
+    real(kind=REAL64), dimension(gni, gnj) :: cell_area
+    real(kind=REAL64), dimension(gni, gnj) :: lon_coord
+    real(kind=REAL64), dimension(gni, gnj) :: lat_coord
+
+    if (.not. cpl_init_l) then
+       call cpl_bus_io("INIT")
+       fld(:, :) = cpl_init_vars(:, :, ind_flnd) + cpl_init_vars(:, :, ind_flku)
+       cpl_name = "FLND_atm"
+       call priv_send_field(fld, cpl_name, kount, ier)
+
+       if (cpl_myproc == 0) call get_grid_params(lon_coord, lat_coord, cell_area)
+
+       cpl_init_l = .true.
+    end if
+
+    return
+  end subroutine cpl_init_fields
+
+!
+  subroutine cpl_recv_fields(kount)
+    use cpl_mod, only: cpl_recv_vars, cpl_recv_xch_names, cpl_recv_nvars
+
+    implicit none
+    integer, intent(in) :: kount
+
+    integer :: ivar
+    integer :: ier
+    character(len=16) :: cpl_name
+    real, dimension(lni, lnj) :: fld
+
+    do ivar = 1, cpl_recv_nvars
+       cpl_name = trim(cpl_recv_xch_names(ivar)) // '_atm'
+       call priv_recv_field(fld, cpl_name, kount, ier)
+       cpl_recv_vars(1:lni, 1:lnj, ivar) = fld(1:lni, 1:lnj)
+    end do
+!
+!*    call cpl_bus_io("RECV")
+
+    return
+  end subroutine cpl_recv_fields
+!
+  subroutine cpl_send_fields(kount)
+    use cpl_mod, only: cpl_send_vars, cpl_send_xch_names, cpl_send_nvars
+
+    implicit none
+    integer, intent(in) :: kount
+
+    integer :: ivar
+    integer :: ier
+    character(len=16) :: cpl_name
+    real, dimension(lni, lnj) :: fld
+
+!   Retrieve the coupling fields from the PHYS. buses
+    call cpl_bus_io("SEND")
+
+!   Perform global gather of needed Physics fields
+    do ivar = 1, cpl_send_nvars
+       cpl_name = trim(cpl_send_xch_names(ivar)) // '_atm'
+       fld(1:lni, 1:lnj) = cpl_send_vars(1:lni, 1:lnj, ivar)
+
+       call priv_send_field(fld, cpl_name, kount, ier)
+    end do
+
+    return
+  end subroutine cpl_send_fields
+
+  subroutine get_grid_params(lon_coord, lat_coord, cell_area)
+   use wb_itf_mod
+   use hgrid_wb,     only: hgrid_wb_get
+   use tdpack_const, only: pi_8, rayt_8
+   implicit none
+
+   real(kind=REAL64), dimension(gni, gnj), intent(out) :: lon_coord
+   real(kind=REAL64), dimension(gni, gnj), intent(out) :: lat_coord
+   real(kind=REAL64), dimension(gni, gnj), intent(out) :: cell_area
+
+   integer :: istat
+   integer :: ier
+   integer :: ii
+   integer :: jj, j2
+   integer :: hx
+   integer :: hy
+   integer :: offset
+   integer :: ni, nj
+   integer :: Gdyn_ni, Gdyn_nj
+   integer :: gphy_i0, gphy_in, gphy_j0, gphy_jn
+   integer :: glbphy_gid, Grd_global_gid, dgid
+   integer, dimension(4) :: hgc_array
+   real :: Grd_dx
+   real :: Grd_dy
+   real(kind=REAL64) :: Grd_x0_8
+   real(kind=REAL64) :: Grd_xl_8
+   real(kind=REAL64) :: Grd_y0_8
+   real(kind=REAL64) :: Grd_yl_8
+   real, dimension(gni + 1, gnj + 1) :: loneg, lateg
+   real, allocatable, dimension(:, :) :: loncr, latcr
+   real, allocatable, dimension(:) :: xpi
+   real, allocatable, dimension(:) :: ypi
+   real(kind=REAL64), allocatable, dimension(:) :: posx_8
+   real(kind=REAL64), allocatable, dimension(:) :: posy_8
+   real(kind=REAL64) :: del_xg, del_yg, del_xy_8
+   real(kind=REAL64) :: x0, xl, y0, yl
+   real(kind=REAL64), parameter :: deg2rad_8 = pi_8 / 180.0d0
+
+   integer, external :: gdll, ezgdef_fmem
+
+   istat = WB_OK
+   istat = hgrid_wb_get('model/Hgrid/glbphy', glbphy_gid)
+   istat = hgrid_wb_get('model/Hgrid/global', Grd_global_gid, F_lni=Gdyn_ni, F_lnj=Gdyn_nj)
+   istat = min(wb_get('model/Hgrid/Grd_dx',   Grd_dx  ), istat)
+   istat = min(wb_get('model/Hgrid/Grd_dy',   Grd_dy  ), istat)
+   istat = min(wb_get('model/Hgrid/Grd_x0_8', Grd_x0_8), istat)
+   istat = min(wb_get('model/Hgrid/Grd_xl_8', Grd_xl_8), istat)
+   istat = min(wb_get('model/Hgrid/Grd_y0_8', Grd_y0_8), istat)
+   istat = min(wb_get('model/Hgrid/Grd_yl_8', Grd_yl_8), istat)
+
+   ! Set global grid halo points and Physics grid offset
+   hx = 4; hy = 4
+   offset = 2
+
+   allocate (posx_8(1-hx:Gdyn_ni+hx+1), posy_8(1-hy:Gdyn_nj+hy+1), &
+             xpi(1-hx:Gdyn_ni+hx), ypi(1-hy:Gdyn_nj+hy))
+   ni = Gdyn_ni + 2 * hx + 1
+   nj = Gdyn_nj + 2 * hy + 1
+   x0 = Grd_x0_8 - dble(hx)   * dble(Grd_dx)
+   y0 = Grd_y0_8 - dble(hy)   * dble(Grd_dy)
+   xl = Grd_xl_8 + dble(hx+1) * dble(Grd_dx)
+   yl = Grd_yl_8 + dble(hy+1) * dble(Grd_dy)
+
+   call set_gemHgrid4(posx_8, posy_8, ni, nj, &
+                      Grd_dx, Grd_dy, x0, xl, y0, yl, Grd_yinyang_L)
+
+   ! Distance between grid points in x direction
+   del_xg = posx_8(2) - posx_8(1)
+   ! Distance between grid points in y direction
+   del_yg = posy_8(2) - posy_8(1)
+
+   hgc_array = 0
+   istat = min(wb_get('model/Hgrid/hgcrot', hgc_array, ii), istat)
+  ! Hgc_ig1ro = hgc_array(1)
+  ! Hgc_ig2ro = hgc_array(2)
+  ! Hgc_ig3ro = hgc_array(3)
+  ! Hgc_ig4ro = hgc_array(4)
+
+   gphy_i0 = 1 + offset
+   gphy_in = Gdyn_ni - offset
+   gphy_j0 = 1 + offset
+   gphy_jn = Gdyn_nj - offset
+
+   ! Edges of the global Physics grid
+   do ii = gphy_i0, gphy_in + 1
+      xpi(ii) =  real((posx_8(ii - 1) + posx_8(ii)) * 0.5d0)
+   end do
+
+   do jj = gphy_j0, gphy_jn + 1
+      ypi(jj) = real((posy_8(jj - 1) + posy_8(jj)) * 0.5d0)
+   end do
+
+   dgid = ezgdef_fmem(gni + 1, gnj + 1, 'Z', 'E', hgc_array(1), &
+                      hgc_array(2), hgc_array(3), hgc_array(4), xpi(gphy_i0), ypi(gphy_j0))
+
+   ! Obtain grid area array
+   del_xy_8 = del_xg * deg2rad_8 * del_yg * deg2rad_8 * rayt_8**2
+   do jj = 1, gnj
+      j2 = jj + gphy_j0 - 1
+      do ii = 1, gni
+         cell_area(ii, jj) = del_xy_8 * cos(posy_8(j2) * deg2rad_8)
+      end do
+   end do
+
+   deallocate (posx_8, posy_8, xpi, ypi)
+
+   ! True grid (lat/lon) centers
+   allocate(latcr(gni, gnj), loncr(gni, gnj))
+   ier = gdll(glbphy_gid, latcr, loncr)
+   lon_coord = real(loncr, kind=REAL64)
+   lat_coord = real(latcr, kind=REAL64)
+   deallocate(latcr, loncr)
+
+   ! True grid (lat/lon) edges
+   ier = gdll(dgid, lateg, loneg)
+
+   return
+  end subroutine get_grid_params
+!
+  subroutine priv_send_field(lcl_fld, cpl_name, kount, ierr)
+   use mpi
+   implicit none
+
+   integer, intent(in)  :: kount
+   integer, intent(out) :: ierr
+   character(len=16),         intent(in) :: cpl_name
+   real, dimension(lni, lnj), intent(in) :: lcl_fld
+
+   real(kind=REAL64), allocatable, dimension(:, :) :: cpl_xchg
+   real, allocatable, dimension(:, :)  :: cpl_var_grd
+   real, allocatable, dimension(:, :) :: cpl_var_glb
+   real, allocatable, dimension(:) :: vec0
+   real, allocatable, dimension(:, :) :: vec1
+   real, allocatable, dimension(:, :) :: vec2
+   integer(kind = INT64), dimension(8) :: ibuf
+   integer :: iproc
+   integer :: jbuf
+   integer :: stat
+   integer :: tag
+   integer :: ii, ii1
+   integer :: jj, jj1
+
+   tag = 210
+   allocate(vec0(gni * gnj))
+   if (cpl_myproc == 0) then
+      allocate(cpl_var_grd(gni, gnj))
+
+!     Copy local data (LD) segment to domain field on processor 1
+      do jj = 1, lnj
+         jj1 = jj + cpl_lcl_j0 - 1
+         do ii = 1, lni !
+            ii1 = ii + cpl_lcl_i0 - 1
+            cpl_var_grd(ii1, jj1) = lcl_fld(ii, jj)
+         end do
+      end do
+
+!     Receive the local data (LD) segments from all other processors
+
+      do iproc = 2, cpl_numproc
+         jbuf = (glb_i0_j0(4, iproc) - glb_i0_j0(2, iproc) + 1) * &
+                (glb_i0_j0(3, iproc) - glb_i0_j0(1, iproc) + 1)
+         call RPN_COMM_recv(vec0, jbuf, 'MPI_REAL', iproc - 1, tag, 'GRID', stat, ierr)
+         jbuf = 0
+         do jj = glb_i0_j0(2, iproc), glb_i0_j0(4, iproc)
+            do ii = glb_i0_j0(1, iproc), glb_i0_j0(3, iproc)
+               jbuf = jbuf + 1
+               cpl_var_grd(ii, jj) = vec0(jbuf)
+            end do
+         end do
+      end do
+
+   else
+
+!    Send local data (LD) segment to processor 1
+      jbuf = 0
+      do jj = 1, lnj
+         do ii = 1, lni
+            jbuf = jbuf + 1
+            vec0(jbuf) = lcl_fld(ii, jj)
+         end do
+      end do
+      call RPN_COMM_send(vec0, jbuf, 'MPI_REAL', 0, tag, 'GRID', ierr)
+
+   end if
+   deallocate(vec0)
+
+   if (cpl_myproc == 0) then
+
+      if (Grd_yinyang_L) then
+         ! Merge from Yang (couleur 1) to Yin (couleur 0)
+         ! reshape must have equal elements in src and destination
+         tag = 401
+
+         if (cpl_ptopo_color == 0) then
+            allocate(cpl_var_glb(gni, gnj*2))
+            cpl_var_glb(1:gni, 1:gnj) = cpl_var_grd(1:gni, 1:gnj)
+            deallocate(cpl_var_grd)
+
+            allocate(vec2(gni * gnj, 2))
+            vec2 = reshape(cpl_var_glb(:, :), [gni * gnj, 2])
+            call RPN_COMM_recv(vec2(1,2), gni * gnj, 'MPI_REAL', 1, tag, 'GRIDPEERS', stat, ierr)
+            cpl_var_glb(:, :) = reshape(vec2, [gni, gnj*2])
+
+            deallocate(vec2)
+            ! Send the global data to the coupler
+    !*       allocate(cpl_xchg(gni, gnj*2))
+    !*       cpl_xchg = real(cpl_var_glb, REAL64)
+    !*       call send_data_rec(r_data = cpl_xchg, dest = cpl_master, rec_name = trim(cpl_name))
+    !*       deallocate(cpl_xchg)
+            deallocate(cpl_var_glb)
+
+         else
+
+            allocate(vec1(gni * gnj, 1))
+            vec1 = reshape(cpl_var_grd(:, :), [gni * gnj, 1])
+            call RPN_COMM_send(vec1, gni*gnj, 'MPI_REAL', 0, tag, 'GRIDPEERS', ierr)
+
+            deallocate(vec1, cpl_var_grd)
+         end if
+
+      else ! if .not. Grd_yinyang_L
+
+         ! Send the global data to the coupler
+    !*   allocate(cpl_xchg(gni, gnj))
+    !*   cpl_xchg = real(cpl_var_grd, REAL64)
+    !*   call send_data_rec(r_data = cpl_xchg, dest = cpl_master, rec_name = trim(cpl_name))
+    !*   deallocate(cpl_xchg)
+         deallocate(cpl_var_grd)
+      end if
+      if (cpl_debug_L) &
+         write(stdout, *) "Sending coupler field ", trim(cpl_name), " at ", kount !trim(cpl_time_string)
+
+   end if
+
+   return
+  end subroutine priv_send_field
+
+  subroutine priv_recv_field(lcl_fld, cpl_name, kount, ierr)
+   use mpi
+   implicit none
+
+   integer, intent(in)  :: kount
+   integer, intent(out) :: ierr
+   character(len=16),         intent(in)  :: cpl_name
+   real, dimension(lni, lnj), intent(out) :: lcl_fld
+
+   real(kind=REAL64), allocatable, dimension(:, :) :: cpl_xchg
+   real, allocatable, dimension(:, :) :: cpl_var_grd
+   real, allocatable, dimension(:, :) :: cpl_var_glb
+   real, allocatable, dimension(:)    :: vec1
+   real, allocatable, dimension(:, :) :: vec2
+   integer(kind = INT64), dimension(8) :: ibuf
+   integer :: iproc
+   integer :: jbuf
+   integer :: stat
+   integer :: tag
+   integer :: ii, ii1
+   integer :: jj, jj1
+
+   if (cpl_myproc == 0) then
+      allocate(cpl_var_grd(gni, gnj))
+
+      if (Grd_yinyang_L) then
+         ! Receive the global data for the recv field ('cpl_var_glb') from the coupler
+         ! on the master PE of the Yin grid; and split it into the respective Yin and Yang grids
+         tag = 401
+         if (cpl_ptopo_color == 0) then
+            allocate(vec2(gni * gnj, 2))
+            allocate(cpl_var_glb(gni, gnj*2))
+!*            allocate(cpl_xchg(gni, gnj*2))
+!*            call recv_data_rec(r_data = cpl_xchg, ibuf = ibuf, origin = cpl_master, &
+!*                               rec_name = cpl_name)
+!*            cpl_var_glb = real(cpl_xchg, REAL32)
+!*            deallocate(cpl_xchg)
+            cpl_var_glb = 0.0  !!! TEMP: To be removed !!!
+
+            ! Send data from Yin (couleur 0) to Yang (couleur 1)
+            ! reshape must have equal elements in src and destination
+            vec2 = reshape(cpl_var_glb(:, :), [gni * gnj, 2])
+            call RPN_COMM_send(vec2(:, 2), gni * gnj, 'MPI_REAL', 1, tag, 'GRIDPEERS', ierr)
+            cpl_var_grd(1:gni, 1:gnj) = cpl_var_glb(1:gni, 1:gnj)
+            deallocate(vec2, cpl_var_glb)
+
+         else
+            allocate(vec1(gni * gnj))
+            call RPN_COMM_recv(vec1, gni*gnj, 'MPI_REAL', 0, tag, 'GRIDPEERS', stat, ierr)
+            cpl_var_grd(1:gni, 1:gnj) = reshape(vec1, [gni, gnj])
+            deallocate(vec1)
+         end if
+
+      else ! if .not. Grd_yinyang_L
+!*         allocate(cpl_xchg(gni, gnj))
+!*         call recv_data_rec(r_data = cpl_xchg, ibuf = ibuf, origin = cpl_master, &
+!*                            rec_name = cpl_name)
+!*         cpl_var_grd = real(cpl_xchg, REAL32)
+!*         deallocate(cpl_xchg)
+           cpl_var_grd = 0.0  !!! TEMP: To be removed !!!
+      end if
+      if (cpl_debug_L) &
+         write(stdout, *) "Receiving coupler field ", trim(cpl_name), " at ", kount !trim(cpl_time_string)
+!
+   end if
+
+   ! Distribute the data on the domain to each PE tile
+   call MPI_Win_Fence(0, cpl_window, ierr)
+   if (cpl_myproc == 0) then
+
+!     Copy local data (LD) segment to domain field on processor 1
+      do jj = 1, lnj
+         jj1 = jj + cpl_lcl_j0 - 1
+         do ii = 1, lni
+            ii1 = ii + cpl_lcl_i0 - 1
+            lcl_fld(ii, jj) = cpl_var_grd(ii1, jj1)
+         end do
+      end do
+
+!     Send local data (LD) segments from the root processor on the domain
+      allocate(vec2(gni * gnj, cpl_numproc))
+      do iproc = 2, cpl_numproc
+         jbuf = 0
+         do jj = glb_i0_j0(2, iproc), glb_i0_j0(4, iproc)
+            do ii = glb_i0_j0(1, iproc), glb_i0_j0(3, iproc)
+               jbuf = jbuf + 1
+               vec2(jbuf, iproc) = cpl_var_grd(ii, jj)
+            end do
+         end do
+!         target_disp = 0 !(ied - i0 + 1) * (jed - j0 + 1)
+!         target_rank = iproc
+         call MPI_put(vec2(1,iproc), jbuf, MPI_REAL, iproc-1, 0_mpi_address_kind, &
+                      jbuf, MPI_REAL, cpl_window, ierr)
+      end do
+
+   end if
+
+   call MPI_Win_Fence(0, cpl_window, ierr)
+
+   if (cpl_myproc == 0) then
+      deallocate(vec2)
+      deallocate(cpl_var_grd)
+   else
+!    Receive the local data (LD) segment from processor 1
+      jbuf = 0
+      do jj = 1 ,lnj
+         do ii = 1, lni
+            jbuf = jbuf + 1
+            lcl_fld(ii, jj) = cpl_comm_data(jbuf)
+         end do
+      end do
+   end if
+
+   return
+  end subroutine priv_recv_field
+
+ end module cpl_gem_mod

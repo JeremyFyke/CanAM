@@ -3,14 +3,10 @@
 !!
 !! @author Routine author name(s)
 !
-module cpl_init_mod
-
- contains
-
- integer function cpl_init (F_path_S, F_print_L, F_unout, F_dateo, F_dt, &
-                            F_ni, F_nj, F_phy_gni, F_phy_gnj, F_nk,      &
-                            F_phy_i0, F_phy_j0, &
-                            F_ntrac, F_im, F_iosic, F_iowat, itrac_co2)
+ integer function cpl_gem_init (F_path_S, F_print_L, F_unout, F_dateo, F_dt, &
+                                F_ni, F_nj, F_phy_gni, F_phy_gnj, F_nk,      &
+                                F_phy_i0, F_phy_j0, &
+                                F_ntrac, F_im, F_iosic, F_iowat, itrac_co2)
    use cpl_mod
    use wb_itf_mod,       only: WB_OK, wb_get
    use mpi
@@ -41,7 +37,7 @@ module cpl_init_mod
 #define CPL_VAR(ivar, BNAME, CNAME, DESC) nvars = nvars + 1 ; ivar = nvars ; \
   vars_btmp(ivar) = BNAME ; vars_ctmp(ivar) = CNAME
 
-   cpl_init = -1
+   cpl_gem_init = -1
 
    cpl_drv_gnk = F_nk     ; cpl_drv_delt = F_dt
    cpl_phy_lni = F_ni     ; cpl_phy_lnj  = F_nj
@@ -63,7 +59,11 @@ module cpl_init_mod
    !Setup coupler_init fields' array indices and names
    nvars = 0
    CPL_VAR(ind_flnd, 'FLNDROW', 'FLND', 'Land mask')
-   CPL_VAR(ind_flku, 'FLKUROW', 'FLKU', 'Lake mask')
+   CPL_VAR(ind_flkr, 'FLKRROW', 'FLKR', 'Resolved Lake Fraction')
+   CPL_VAR(ind_flku, 'FLKUROW', 'FLKU', 'Unresolved Lake Fraction')
+   CPL_VAR(ind_dlat, 'DLAT',    'DLAT', 'Model latitude in radians')
+   CPL_VAR(ind_dlon, 'DLON',    'DLON', 'Model longitude in radians')
+   CPL_VAR(ind_dxdy, 'DXDY',    'AREA', 'Grid cell area')
    cpl_init_nvars = nvars
    ! Allocate memory space for the 2D coupler_in array
    allocate(cpl_init_vars(cpl_phy_lni, cpl_phy_lnj, cpl_init_nvars))
@@ -156,9 +156,7 @@ module cpl_init_mod
    !~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !   call cpl_initialize_events()
 
-   cpl_init = 1
+   cpl_gem_init = 1
 
    return
- end function cpl_init
-
- end module cpl_init_mod
+ end function cpl_gem_init

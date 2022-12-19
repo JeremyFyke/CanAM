@@ -5,7 +5,6 @@
 !
 module cpl_itf
 
- use cpl_init_mod, only: cpl_init
  use cpl_gem_mod,  only: cpl_init_fields, cpl_recv_fields
  use cpl_gem_mod,  only: cpl_send_fields
 
@@ -22,6 +21,30 @@ module cpl_itf
       if (F_namelistf_S == '' .and. F_unout >=0) print *,'cpl_nml (stub)',F_namelistf_S
       return
       end function cpl_nml
+
+      integer function cpl_init (F_path_S, F_print_L, F_unout, F_dateo, F_dt, &
+                                 F_ni, F_nj, F_phy_gni, F_phy_gnj, F_nk,      &
+                                 F_phy_i0, F_phy_j0, &
+                                 F_ntrac, F_im, F_iosic, F_iowat, itrac_co2)
+
+        implicit none
+        character(len=*), intent(in) :: F_path_S
+        logical, intent(in)          :: F_print_L
+        integer, intent(in)          :: F_dateo, F_unout, F_nk, F_ni, F_nj, &
+                                        F_phy_gni, F_phy_gnj, F_phy_i0, F_phy_j0, &
+                                        F_ntrac, F_im, F_iosic, F_iowat, itrac_co2
+        real   , intent(in)          :: F_dt
+
+        integer, external :: cpl_gem_init
+
+        cpl_init = cpl_gem_init(F_path_S, F_print_L, F_unout, F_dateo, F_dt, &
+                                F_ni, F_nj, F_phy_gni, F_phy_gnj, F_nk,      &
+                                F_phy_i0, F_phy_j0, &
+                                F_ntrac, F_im, F_iosic, F_iowat, itrac_co2)
+
+
+        return
+      end function cpl_init
 
       subroutine cpl_step(F_stepcount, F_stepdriver)
         implicit none

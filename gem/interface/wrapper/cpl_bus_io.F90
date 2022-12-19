@@ -6,6 +6,7 @@
  subroutine cpl_bus_io(mode)
 
   use cpl_mod, only: lni => cpl_phy_lni, lnj => cpl_phy_lnj, cpl_ntrac, &
+                     l_minx => cpl_lcl_i0, l_miny => cpl_lcl_j0,        &
                      cpl_send_vars, cpl_send_bus_names, cpl_send_nvars, &
                      cpl_init_vars, cpl_init_bus_names, cpl_init_nvars, &
                      cpl_recv_vars, cpl_recv_bus_names, cpl_recv_nvars, &
@@ -22,6 +23,8 @@
   real, dimension(:, :, :), pointer :: lcl_cpl_tiled
   real, dimension(lni, lnj, cpl_im), target :: tiled_fields
   real, dimension(lni, lnj, cpl_ntrac), target :: xsrfpal
+  integer :: l_maxx
+  integer :: l_maxy
   integer :: ier
   integer :: ivar
 
@@ -37,11 +40,13 @@
 
   else if (mode == "RECV") then
   ! Saved output fields from the coupler back into the bus
+     l_maxx = l_minx + lni - 1
+     l_maxy = l_miny + lnj - 1
      do ivar = 1, cpl_recv_nvars
         if (ivar == ind_gtt .or. ivar == ind_snot) cycle
 
         nullify(field)
-        field => cpl_recv_vars(1:lni, 1:lnj, ivar:ivar)
+        field(l_minx:l_maxx, l_miny:l_maxy, 1:1) => cpl_recv_vars(1:lni, 1:lnj, ivar:ivar)
         ier = phy_put(field, trim(cpl_recv_bus_names(ivar)), F_npath='V', F_bpath='P', &
                       F_quiet=.true.)
      end do
@@ -50,7 +55,7 @@
      ! array, then fill in their coupler_out values and then rewrite the whole multi-level array
      ! back into the bus
      nullify(field)
-     field => lcl_cpl_tiled(1:lni, 1:lnj, 1:cpl_im)
+     field(l_minx:l_maxx, l_miny:l_maxy, 1:cpl_im) => lcl_cpl_tiled(1:lni, 1:lnj, 1:cpl_im)
      ier = phy_get(field, trim(cpl_recv_bus_names(ind_gtt)), F_npath='V', F_bpath='P', F_quiet=.true.)
      lcl_cpl_tiled(:, :, iowat) = cpl_recv_vars(:, :, ind_gtt)
      ier = phy_put(field, trim(cpl_recv_bus_names(ind_gtt)), F_npath='V', F_bpath='P', F_quiet=.true.)

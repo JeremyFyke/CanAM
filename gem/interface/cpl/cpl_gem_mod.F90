@@ -24,7 +24,8 @@ module cpl_gem_mod
  contains
 
   subroutine cpl_init_fields(kount)
-    use cpl_mod, only: cpl_init_vars, cpl_init_l, ind_flku, ind_flnd
+    use cpl_mod, only: cpl_init_vars, cpl_init_l, ind_flkr, ind_flku, ind_flnd, &
+                       ind_dlat, ind_dlon, ind_dxdy
 
     implicit none
     integer, intent(in) :: kount
@@ -36,17 +37,30 @@ module cpl_gem_mod
 !
 ! Local variables
 !
-    real(kind=REAL64), dimension(gni, gnj) :: cell_area
-    real(kind=REAL64), dimension(gni, gnj) :: lon_coord
-    real(kind=REAL64), dimension(gni, gnj) :: lat_coord
+!    real(kind=REAL64), dimension(gni, gnj) :: cell_area
+!    real(kind=REAL64), dimension(gni, gnj) :: lon_coord
+!    real(kind=REAL64), dimension(gni, gnj) :: lat_coord
 
     if (.not. cpl_init_l) then
        call cpl_bus_io("INIT")
-       fld(:, :) = cpl_init_vars(:, :, ind_flnd) + cpl_init_vars(:, :, ind_flku)
+       fld(:, :) = cpl_init_vars(:, :, ind_flnd) + &
+                   cpl_init_vars(:, :, ind_flkr) + cpl_init_vars(:, :, ind_flku)
        cpl_name = "FLND_atm"
        call priv_send_field(fld, cpl_name, kount, ier)
 
-       if (cpl_myproc == 0) call get_grid_params(lon_coord, lat_coord, cell_area)
+!       if (cpl_myproc == 0) call get_grid_params(lon_coord, lat_coord, cell_area)
+       ! Send the grid cell center latitudes
+       cpl_name = "DLAT_atm"
+       fld(:, :) = cpl_init_vars(:, :, ind_dlat)
+       call priv_send_field(fld, cpl_name, kount, ier)
+       ! Send the grid cell center longitudes
+       cpl_name = "DLON_atm"
+       fld(:, :) = cpl_init_vars(:, :, ind_dlon)
+       call priv_send_field(fld, cpl_name, kount, ier)
+       ! Send the grid cell area data
+       cpl_name = "AREA_atm"
+       fld(:, :) = cpl_init_vars(:, :, ind_dxdy)
+       call priv_send_field(fld, cpl_name, kount, ier)
 
        cpl_init_l = .true.
     end if

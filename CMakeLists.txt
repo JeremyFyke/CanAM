@@ -33,7 +33,7 @@ add_library(cccmaphy_cpl STATIC
    external/CanCPL/mpi_types.F90
    gem/interface/cpl/cpl_mod.F90
    gem/interface/cpl/cpl_gem_mod.F90
-   gem/interface/cpl/cpl_init.F90
+   gem/interface/cpl/cpl_gem_init.F90
    gem/interface/cpl/cpl_itf.F90
   )
 add_dependencies(cccmaphy_cpl ${PROJECT_NAME}_build_info)

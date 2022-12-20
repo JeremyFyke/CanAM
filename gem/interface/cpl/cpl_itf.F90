@@ -82,7 +82,17 @@ contains
             ! LOCAL
             integer :: steps_between_coupling_cycles
 
-            cpl_init= 0
+            ! EXTERNAL FUNCTIONS
+            ! TODO: any reason why we can't include cpl_gem_init in a module?
+            integer, external :: cpl_gem_init
+
+            !~~~~~~~~~~~~~~~~~~~~~~~~~
+            ! Intialize GEM machinery
+            !~~~~~~~~~~~~~~~~~~~~~~~~~
+            cpl_init = cpl_gem_init(F_path_S, F_print_L, F_unout, F_dateo, F_dt, &
+                                    F_ni, F_nj, F_phy_gni, F_phy_gnj, F_nk,      &
+                                    F_phy_i0, F_phy_j0,                          &
+                                    F_ntrac, F_im, F_iosic, F_iowat, itrac_co2)
 
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             ! Initialize CanCPL machinery
@@ -96,7 +106,6 @@ contains
                                   number_of_steps_between_coupling = int(steps_between_coupling_cycles, INT64), &
                                   with_biogeochem = .true., &
                                   model_comm = model_communicator )
-
             return
       end function cpl_init
 

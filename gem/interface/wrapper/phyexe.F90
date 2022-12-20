@@ -31,7 +31,6 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   use tracers_info_mod,  only : modl_tracers, indxa, indxna
   use phys_consts,       only : pi, grav, rgas
   use tracers_defs_mod,  only : qmin
-  use gem_wrapper_mod,   only : lcl_i0, lcl_j0
   use cosp_defs,         only : allocate_cosp_acc_arrays, allocate_cosp_swath_acc_arrays, &
                                 deallocate_cosp_acc_arrays, deallocate_cosp_swath_acc_arrays, &
                                 nceres, misr_n_cth, &
@@ -128,8 +127,6 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   real :: qorow    (ni,nk-1) !<
   real :: qaddrol  (ni,nk-1) !<
 
-  integer, dimension(ni) :: jl !<
-  integer, dimension(ni) :: ilsl !<
   real, dimension(ni) :: radj !<
   real, dimension(ni) :: arearow !<
   real, dimension(ni) :: deglon !<
@@ -260,8 +257,6 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   do i=0,ni-1
     radj  (i+1)  = f(dlat+i)
     arearow(i+1) = f(dxdy+i)*f(n_flndrow+i)
-    jl    (i+1)  = real(lcl_j0 + trnch - 1)
-    ilsl  (i+1)  = real(lcl_i0 + i)
     deglon(i+1)  = f(dlon+i)*rad2deg
     cosj  (i+1)  = cos(radj(i+1))
   end do
@@ -279,11 +274,8 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
         sgj(i, k) = d(sigm +ik(i, k)) / pressg(i)
         shj(i, k) = d(sigt +ik(i, k)) / pressg(i)
         sgbj(i, k) = shj(i, k)
-     !   shtj(i, k) = sgj(i, k)
      end do
      sgbj(i, nk - 1) = 1.0
-     ! shtj(i, nk) = 1.0
-     ! shtj(i, 1)  = ptoit / pressg(i)
   end do
 
   ! calculte sigma(shtj) at flux levels
@@ -348,8 +340,8 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   call physici(trnch, qg, tempg, xg, ug, vg, pressg, wg, qorow, xorow, &
                qtg, v(tphytd), xtg,  v(uphytd), v(vphytd),             &
                sgj, shj, sgbj, shtj, dsgj, dshj,                       &
-               radj, arearow, ilsl, jl, deglon,                        &
-               ivtau, dtadv, nk, 1, ni, ni, itrac, phys_arrays)
+               radj, arearow, deglon, ivtau, dtadv,                    &
+               nk, 1, ni, ni, itrac, phys_arrays)
   !====================================================================
 
   do k=1,nk-1

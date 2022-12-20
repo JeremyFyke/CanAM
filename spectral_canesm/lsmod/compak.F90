@@ -228,8 +228,6 @@ module compak
     real,   allocatable, dimension(:) :: eco2pak
     real,   allocatable, dimension(:) :: eco2pal
     real,   allocatable, dimension(:) :: fcoopak
-    real,   allocatable, dimension(:) :: ilslpak
-    real,   allocatable, dimension(:) :: jlpak
     real,   allocatable, dimension(:) :: latupak
     real,   allocatable, dimension(:) :: latdpak
     real,   allocatable, dimension(:) :: lonupak
@@ -270,7 +268,7 @@ save
   subroutine allocate_pak_arrays()
     use agcm_types_mod, only : options => phys_options
     use agcm_types_mod,  only : diag_options => phys_diag
-    
+
     implicit none
 
 #undef PHYARRDCL
@@ -291,8 +289,6 @@ save
     allocate(eco2pak  (ip0j))
     allocate(eco2pal  (ip0j))
     allocate(fcoopak  (ip0j))
-    allocate(ilslpak  (ip0j))
-    allocate(jlpak    (ip0j))
     allocate(latupak  (ip0j))
     allocate(latdpak  (ip0j))
     allocate(lonupak  (ip0j))

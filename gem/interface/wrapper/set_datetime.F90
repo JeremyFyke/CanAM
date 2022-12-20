@@ -5,18 +5,18 @@
 !
 
  subroutine set_datetime (F_stepcount, F_dt)
-   use phy_options, only: jdateo, run_start_s
-   use solvar, only: solv, solvtimes, solvts, sv_nts
+   use phy_options,       only: jdateo, run_start_s
+   use solvar,            only: solv, solvtimes, solvts, sv_nts
    use msizes
    use intervals
-   use em_scenarios_defs, only : interp_ghgts
-   use gem_wrapper_mod, only: mynode
-   use agcm_types_mod, only : options => phys_options
-   use agcm_types_mod, only : diag_options => phys_diag
-   use times_mod, only : delt, kstart, iday, lday, mday, mdayt, ndays, nsecs, &
-                         ktotal, incd, ifdiff, newrun, gmt, kount
-   use mu_jdate_mod, only: jdate_to_cmc, jdate_to_print, jdate_day_of_year, jdate_from_print
-   use sdet_mod, only : sdet4
+   use sdet_mod,          only: sdet4
+   use em_scenarios_defs, only: interp_ghgts
+   use agcm_types_mod,    only: options => phys_options
+   use agcm_types_mod,    only: diag_options => phys_diag
+   use times_mod,         only: delt, kstart, iday, lday, mday, mdayt, ndays, nsecs, &
+                                 ktotal, incd, ifdiff, newrun, gmt, kount
+   use mu_jdate_mod,      only: jdate_to_cmc, jdate_to_print, jdate_day_of_year, jdate_from_print
+   use rpn_comm_itf_mod,  only: RPN_COMM_GRID
 
    !GEMDYN module
    use out_mod, only : Out_dirname_S
@@ -38,7 +38,8 @@
    real*8 :: steps_per_year !<
    real*8 :: steps_this_year !<
    real*8 :: curr_time !<
-   integer :: year, i
+   integer :: year, ier
+   integer :: mynode
    integer, dimension(14), parameter :: mmd = [ 0, 16, 46, 75,106,136,167,197,228,259,289,320,350,365]
    integer, dimension(12), parameter :: lmd = [32, 60, 91,121,152,182,213,244,274,305,335,1]
    integer, dimension(12), parameter :: nmd = [31,28,31,30,31,30,31,31,30,31,30,31]
@@ -106,6 +107,8 @@
 !        lndcvrmod == 12345) then
 !      call getctemf_gem (c_clim_time,lndcvryr1,month,iday,lndcvryr2)
 !   end if
+
+   call rpn_comm_rank(RPN_COMM_GRID, mynode, ier)
 
    if (options%with_solvar) then
 !

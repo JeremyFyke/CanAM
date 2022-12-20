@@ -14,9 +14,8 @@ contains
 subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
                    qorow, xorow, qtg, ttg, xtg, utg, vtg, &
                    sgj, shj, sgbj, shtj, dsgj, dshj,      &
-                   radj,   arearow,  ilsl, jl,  dlonrow,  &
-                   ivtau, dtadv,  lev, il1, il2, ilgp,    &
-                   itrac, phys_arrays)
+                   radj, arearow, dlonrow, ivtau, dtadv,  &
+                   lev, il1, il2, ilgp, itrac, phys_arrays)
   !
   !     * Sep 07/2021 - B. Winter   - Added interface for gas-phase chemistry
   !     * Apr 19/2021 - M. Lazare/
@@ -634,8 +633,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   real, intent(in),   dimension(ilg) :: radj   !< Latitude \f$[radians]\f$
   real, intent(in),   dimension(ilg) :: arearow !< Variable description\f$[units]\f$
   real, intent(in),   dimension(ilg) :: dlonrow !< Variable description\f$[units]\f$
-  integer, intent(in),dimension(ilg) :: ilsl !< Variable description\f$[units]\f$
-  integer, intent(in),dimension(ilg) :: jl !<
   !
   type(phys_arrays_type), intent(inout) :: phys_arrays
   !

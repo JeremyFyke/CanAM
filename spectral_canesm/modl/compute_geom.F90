@@ -7,8 +7,8 @@
                          cld, slda, wlda, wocslda, sla, wla, wocsla)
   use msizes,      only : ilat, ilatd, lonsl, lonsld, nlat, nlatd, nlatj, nlatjd, &
                           ntask_td, ntask_tp
-  use compak,      only : ilslpak, jlpak, radjpak, wjpak, &
-                          dlonpak, dlatpak, latupak, latdpak, lonupak, londpak
+  use compak,      only : radjpak, wjpak, dlonpak, dlatpak, &
+                          latupak, latdpak, lonupak, londpak
   use phys_consts, only : pi
   implicit none
 
@@ -117,7 +117,7 @@
 
   call trigml4(nlath, ilat, sl, wl, cl, radl, wocsl, radbu, radbd, &
                slx, wlx, clx, radlx, wocslx, radbxu, radbxd, pi)
-  call trigpak(ilslpak, jlpak, wjpak, radjpak, dlonpak, latupak, latdpak, &
+  call trigpak(wjpak, radjpak, dlonpak, latupak, latdpak, &
                wl, radl, radbu, radbd, ilat, lonsl, ijpak)
   ! latitudes in degrees rather than radians
   dlatpak = radjpak*r2d

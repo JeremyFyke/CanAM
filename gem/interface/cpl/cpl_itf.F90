@@ -16,38 +16,15 @@
 
 module cpl_itf
 
-  ! Subprogram elements of the API
-!  use cpl_nml_mod
-!  use cpl_init_mod
-!  use cpl_step_mod
-!  use cpl_update_mod
-!  use cpl_restart_mod
-!  use cpl_terminate_mod
-
     use mpi
     use, intrinsic :: iso_fortran_env, only: REAL64,                &
                                              INT64,                 &
                                              stdin => input_unit,   &
                                              stdout => output_unit, &
                                              stderr => error_unit
-    use com_cpl,     only: cpl_master, atm_master, model_communicator
-    use com_cpl,     only: init_common_coupler_parameters
-    use com_cpl,     only: atm_nlat, atm_nlon
-    use com_cpl,     only: atm_lat, atm_lon, atm_earth_radius, atm_grid_cell_area
-    use com_cpl,     only: atm_send_var, atm_n_send_var
-    use com_cpl,     only: atm_recv_var, atm_n_recv_var
-    use com_cpl,     only: cpl_time_string
-    use com_cpl,     only: cpl_atm_freq
-    use com_cpl,     only: bcastGroup
-    use com_cpl,     only: atm_delt, atm_ksteps
-    use com_cpl,     only: atm_forcing_from_file
-    use com_cpl,     only: cpl_initialize_events
-    use com_cpl,     only: send_data_rec, recv_data_rec
-    use com_cpl,     only: err_exit
-    use cancpl_gem,  only: cpl_init_uniform_grid_coords
-    use cancpl_gem,  only: define_atm_send_list, define_atm_recv_list
-    use cancpl_gem,  only: cpl_send_fields, cpl_recv_fields
-    use cancpl_gem,  only: agcm_options ! GET THIS FROM agcm_config_mod ONCE BROUGHT INTO THIS VERSION
+    use com_cpl,     only: atm_master
+    use cancpl_gem,  only: cpl_cancpl_send_fields, cpl_cancpl_recv_fields
+    use cancpl_gem,  only: cpl_cancpl_init
 
     implicit none
 
@@ -61,10 +38,11 @@ module cpl_itf
     public
 
     ! Externally-accessible constants and variables
-    integer, parameter :: CPL_COMPATIBILITY_LVL = 2 ! CSS: not sure what this is for
+    integer, parameter :: CPL_COMPATIBILITY_LVL = 2
 
-    ! TEMPORARY FRACTIONAL LAND MASK
-    real(REAL64), allocatable, dimension(:)   :: temp_frac_land_mask
+    real(kind = REAL64) :: coupling_freq = 3*3600   ! seconds (currently hard coded for 3 hours)
+    real(kind = REAL64) :: gem_step
+    integer :: model_communicator                   ! communicator that will encapsulate the entire model comm world (ocn, cpl, agm)
 
 contains
       integer function cpl_nml (F_namelistf_S, F_unout)
@@ -102,89 +80,23 @@ contains
             real   , intent(in)          :: F_dt, F_earths_radius
 
             ! LOCAL
-            integer :: myrank, ierror, i, j, indx
+            integer :: steps_between_coupling_cycles
 
             cpl_init= 0
-            call MPI_COMM_RANK(model_communicator, myrank, ierror)
-
-            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            ! load common coupelr namelist params
-            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            call init_common_coupler_parameters()
-
-            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            ! Set ATM specific coupling variables
-            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            ! Many of these were set in coupler_atm_init, for the spectral model.
-            !   Currently, we leave the following empty
-            !       atm_kstart
-            !       atm_kount
-            !       atm_kfinal
-            !   As there is no equivalent in GEM (at the moment)
-            atm_earth_radius = F_earths_radius
-            atm_nlon = 360  ! hard coded for now
-            atm_nlat = 180  ! hard coded for now
-            atm_delt = nint(F_dt,8)
-            atm_ksteps = 6  ! how many time steps between exchanges with the coupler (CURRENTLY HARD CODED FOR 3 HOURS - gem time step is 1800)
 
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            ! initialize grid information
+            ! Initialize CanCPL machinery
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            !   As of now ASSUME A UNIFORM lat/lon GRID
-            call cpl_init_uniform_grid_coords(  number_of_longitudes = atm_nlon,    &
-                                                number_of_latitudes = atm_nlat,     &
-                                                latitudes = atm_lat,                &
-                                                longitudes = atm_lon,               &
-                                                cell_areas = atm_grid_cell_area,    &
-                                                earths_radius = atm_earth_radius) 
+            gem_step = F_dt
+            steps_between_coupling_cycles = coupling_freq / gem_step
+            call cpl_cancpl_init( number_of_longitudes = int(360, INT64), &
+                                  number_of_latitudes = int(180, INT64), &
+                                  earths_radius = real(F_earths_radius, REAL64), &
+                                  agcm_timestep = real(F_dt, REAL64), &
+                                  number_of_steps_between_coupling = int(steps_between_coupling_cycles, INT64), &
+                                  with_biogeochem = .true., &
+                                  model_comm = model_communicator )
 
-            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            ! TEMPORARY: set AGCM config options
-            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            !   Once we update the canam code such that it contains the update
-            !   that erradicates cppkeys and uses agcm_config_mod, this will no longer
-            !   be necessary. For now we also assume piControl params
-            agcm_options%agcm_river_routing = .true.
-            agcm_options%biogeochem = .true.
-
-            !~~~~~~~~~~~~~~~~~~~~~~~
-            ! Define transfer lists
-            !~~~~~~~~~~~~~~~~~~~~~~~
-            ! TODO: how should the send list be handled for AMIP runs (where we send nothing)
-            call define_atm_send_list(n_vars = atm_n_send_var, send_list = atm_send_var, &
-                                        agcm_config_options = agcm_options)
-            call define_atm_recv_list(n_vars = atm_n_recv_var, recv_list = atm_recv_var, &
-                                        agcm_config_options = agcm_options,              &
-                                        from_file = atm_forcing_from_file)
-
-            !~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            ! Initialize the events list
-            !~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            call cpl_initialize_events()
-
-            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            ! Transfer fractional land mask to coupler
-            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            ! HERE WE CREATE BS FRACTIONAL LAND MASK ARRAYS - once we have the real one, we will send that
-            allocate(temp_frac_land_mask(atm_nlon*atm_nlat))
-            temp_frac_land_mask = 0
-            do i = 1,atm_nlon
-                do j = 1,atm_nlat
-                    indx = atm_nlon*(j-1) + i
-                    if ( i == j ) then
-                        temp_frac_land_mask(indx) = 1
-                    end if
-                end do
-            end do
-            if ( myrank == atm_master ) then
-                call send_data_rec(rdata=temp_frac_land_mask, dest=cpl_master, rec_name="FLND_atm", dbg=1)
-            endif
-
-            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            ! Receive intialized time information from the coupler
-            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            call bcastGroup(cpl_time_string, cpl_master, model_communicator)
-            write(stdout,*) "CANCPL time string intializted to: ", cpl_time_string
             return
       end function cpl_init
 
@@ -212,7 +124,7 @@ contains
 
             ! LOCAL
             integer :: myrank, ierror
-            real :: time_elapsed_after_previous_step, coupling_freq
+            real :: time_elapsed_after_previous_step
             logical :: send_fields, receive_fields
 
             !~~~~~~~~~~~~~~~~~~~
@@ -221,7 +133,6 @@ contains
             ! For most calls we won't be communicating, so start by assuming we aren't doing any communication
             send_fields    = .false.
             receive_fields = .false.
-            coupling_freq  = cpl_atm_freq
 
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             ! Determine if we are coupling
@@ -231,7 +142,7 @@ contains
                 send_fields = .true.
                 receive_fields = .true.
             else
-                time_elapsed_after_previous_step = F_stepcount * atm_delt
+                time_elapsed_after_previous_step = F_stepcount * gem_step
                 if ( mod(time_elapsed_after_previous_step, coupling_freq) == 0 ) then
                     ! the previous time-step was a coupling time-step. Get the updated
                     !   ocn fields from the coupler, and send our new fields
@@ -244,10 +155,10 @@ contains
             ! Communicate (if needed)!
             !~~~~~~~~~~~~~~~~~~~~~~~~~~
             if ( receive_fields ) then
-                call cpl_recv_fields()
+                call cpl_cancpl_recv_fields()
             endif
             if ( send_fields ) then
-                call cpl_send_fields()
+                call cpl_cancpl_send_fields()
             endif
             return
       end subroutine cpl_step
@@ -289,7 +200,7 @@ contains
           !     store them in the restart.
           call MPI_COMM_RANK ( model_communicator, myrank, ierror )
           if ( myrank == atm_master ) then
-              call cpl_send_fields()
+              call cpl_cancpl_send_fields()
           endif
           return
       end subroutine cpl_terminate

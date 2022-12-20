@@ -3,7 +3,7 @@
 !!
 !! @author Routine author name(s)
 !
- module cpl_mod
+ module cpl_gem_vars
   implicit none
 
   logical :: cpl_ocn_L             ! Activate coupling with ocean

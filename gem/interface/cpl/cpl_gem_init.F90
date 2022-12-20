@@ -7,7 +7,7 @@
                                 F_ni, F_nj, F_phy_gni, F_phy_gnj, F_nk,      &
                                 F_phy_i0, F_phy_j0, &
                                 F_ntrac, F_im, F_iosic, F_iowat, itrac_co2)
-   use cpl_mod
+   use cpl_gem_vars
    use wb_itf_mod,       only: WB_OK, wb_get
    use mpi
    use rpn_comm_itf_mod, only: RPN_COMM_GRID, RPN_COMM_comm

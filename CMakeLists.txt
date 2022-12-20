@@ -26,12 +26,12 @@ target_include_directories(cccmaphy PRIVATE
 set_target_properties(cccmaphy PROPERTIES VERSION ${PROJECT_VERSION} )
 add_dependencies(cccmaphy cccmaphy_cpl ${PROJECT_NAME}_build_info)
 
-#file(GLOB F_CPL_ITF_FILES gem/interface/cpl/*.F90)
-#add_library(cccmaphy_cpl STATIC ${F_CPL_ITF_FILES})
+# Coupler source codes
 add_library(cccmaphy_cpl STATIC
    external/CanCPL/com_cpl.F90
    external/CanCPL/mpi_types.F90
-   gem/interface/cpl/cpl_mod.F90
+   external/CanCPL/cancpl_gem.F90
+   gem/interface/cpl/cpl_gem_vars.F90
    gem/interface/cpl/cpl_gem_mod.F90
    gem/interface/cpl/cpl_gem_init.F90
    gem/interface/cpl/cpl_itf.F90

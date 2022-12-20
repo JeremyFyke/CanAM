@@ -4,12 +4,12 @@
 !! @author Routine author name(s)
 !
 module cpl_gem_mod
- use cpl_mod,         only: lni => cpl_phy_lni, lnj => cpl_phy_lnj, &
-                            gni => cpl_phy_gni, gnj => cpl_phy_gnj, &
-                            cpl_lcl_i0, cpl_lcl_j0, glb_i0_j0, cpl_numproc, &
-                            cpl_myproc, cpl_ptopo_color, cpl_debug_L, Grd_yinyang_L, &
-                            cpl_window, cpl_comm_data
- use com_cpl,         only: recv_data_rec, send_data_rec, cpl_master
+ use cpl_gem_vars,      only: lni => cpl_phy_lni, lnj => cpl_phy_lnj, &
+                                gni => cpl_phy_gni, gnj => cpl_phy_gnj, &
+                                cpl_lcl_i0, cpl_lcl_j0, glb_i0_j0, cpl_numproc, &
+                                cpl_myproc, cpl_ptopo_color, cpl_debug_L, Grd_yinyang_L, &
+                                cpl_window, cpl_comm_data
+ use com_cpl,           only: recv_data_rec, send_data_rec, cpl_master
  use rpn_comm_itf_mod
  use, intrinsic :: iso_fortran_env, only: INT64, REAL64, REAL32, &
                                           stdout => output_unit, stderr => error_unit
@@ -24,7 +24,7 @@ module cpl_gem_mod
  contains
 
   subroutine cpl_init_fields(kount)
-    use cpl_mod, only: cpl_init_vars, cpl_init_l, ind_flkr, ind_flku, ind_flnd, &
+    use cpl_gem_vars, only: cpl_init_vars, cpl_init_l, ind_flkr, ind_flku, ind_flnd, &
                        ind_dlat, ind_dlon, ind_dxdy
 
     implicit none
@@ -70,7 +70,7 @@ module cpl_gem_mod
 
 !
   subroutine cpl_recv_fields(kount)
-    use cpl_mod, only: cpl_recv_vars, cpl_recv_xch_names, cpl_recv_nvars
+    use cpl_gem_vars, only: cpl_recv_vars, cpl_recv_xch_names, cpl_recv_nvars
 
     implicit none
     integer, intent(in) :: kount
@@ -92,7 +92,7 @@ module cpl_gem_mod
   end subroutine cpl_recv_fields
 !
   subroutine cpl_send_fields(kount)
-    use cpl_mod, only: cpl_send_vars, cpl_send_xch_names, cpl_send_nvars
+    use cpl_gem_vars, only: cpl_send_vars, cpl_send_xch_names, cpl_send_nvars
 
     implicit none
     integer, intent(in) :: kount

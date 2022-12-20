@@ -5,7 +5,7 @@
 !
  subroutine cpl_bus_io(mode)
 
-  use cpl_mod, only: lni => cpl_phy_lni, lnj => cpl_phy_lnj, cpl_ntrac, &
+  use cpl_gem_vars, only: lni => cpl_phy_lni, lnj => cpl_phy_lnj, cpl_ntrac, &
                      l_minx => cpl_lcl_i0, l_miny => cpl_lcl_j0,        &
                      cpl_send_vars, cpl_send_bus_names, cpl_send_nvars, &
                      cpl_init_vars, cpl_init_bus_names, cpl_init_nvars, &

@@ -19,6 +19,7 @@ function itf_cpl_init(F_path_S, F_print_L, F_unout, F_dateo, F_dt) result(F_ista
    use phygridmap,       only: phy_lcl_gid, phy_glb_gid
    use ezgrid_mod,       only: ezgrid_find_ij0
    use msizes,           only: ntrac, im
+   use phys_consts,      only: earths_radius => rayon
    use tileinfo_mod,     only: iosic, iowat
    use tracers_info_mod, only: ico2
    use gem_wrapper_mod,  only: cplocn
@@ -48,7 +49,7 @@ function itf_cpl_init(F_path_S, F_print_L, F_unout, F_dateo, F_dt) result(F_ista
    istat = cpl_init(F_path_S, F_print_L, F_unout, F_dateo, F_dt,  &
                     phydim_ni, phydim_nj, phy_glb_ni, phy_glb_nj, &
                     phydim_nk, phy_lcl_i0, phy_lcl_j0,            &
-                    ntrac, im, iosic, iowat, ico2)
+                    ntrac, im, iosic, iowat, ico2, earths_radius)
 
    if (F_print_L) then
      write(F_unout, *) 'itf_cpl_init INFO: phy_glb_ni=', phy_glb_ni

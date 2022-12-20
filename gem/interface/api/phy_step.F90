@@ -28,7 +28,6 @@ contains
     use physlb, only: physlb1
     use cpl_itf, only: cpl_step, cpl_update
     use phymem, only: pbuslist, PHY_DBUSIDX, PHY_PBUSIDX, PHY_VBUSIDX
-    use intervals, only: lsbeg
     implicit none
 
     !@objective Apply the physical processes: CMC/RPN package
@@ -69,8 +68,8 @@ contains
     istat = WB_OK
     istat = min(phyput_input_param(F_stepcount, F_stepdriver),istat)
     if (istat /= WB_OK) call msg(MSG_ERROR,'(phy_step)')
-
-    if (lsbeg) call cpl_step(F_stepcount, F_stepdriver)
+    
+    call cpl_step(F_stepcount, F_stepdriver)
 
 !$omp parallel
     call physlb1(pbuslist(PHY_DBUSIDX)%bptr, pbuslist(PHY_PBUSIDX)%bptr, pbuslist(PHY_VBUSIDX)%bptr, &
@@ -79,7 +78,7 @@ contains
 !$omp end parallel
     if (phy_error_L) return
 
-    if (lsbeg) call cpl_update(F_stepcount)
+    !call cpl_update(F_stepcount)
 
     call timing_start2(460, 'phystats', 46)
     call phystats(F_stepcount, delt)

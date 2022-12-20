@@ -281,7 +281,7 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   real, intent(in) :: zbotw(ilg,ig) !<
   real, intent(inout) :: rml(ilg) !<
   real, intent(inout) :: gpp(ilg) !<
-  real, intent(in) :: fcancmx(ilg,icc) !<
+  real, intent(inout) :: fcancmx(ilg,icc) !<
   real, intent(in) :: tbarcs(ilg,ig) !<
   real, intent(in) :: tbarg(ilg,ig) !<
   real, intent(in) :: tbargs(ilg,ig) !<
@@ -321,8 +321,8 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   real, intent(inout)  :: rootdpth(ilg,icc) !<
   real  :: gppcsveg(ilg,icc) !<
   real  :: gppcgveg(ilg,icc) !<
-  real, intent(in)  :: pfcancmx(ilg,icc) !<
-  real, intent(in)  :: fcanmx(ilg,ic) !<
+  real, intent(inout)  :: pfcancmx(ilg,icc) !<
+  real, intent(inout)  :: fcanmx(ilg,ic) !<
   real, intent(in)  :: nfcancmx(ilg,icc) !<
   real, intent(inout)  :: alvisc(ilg,ic) !<
   real, intent(inout)  :: alnirc(ilg,ic) !<
@@ -344,9 +344,9 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   real, intent(inout)   :: humiftrs(ilg) !<
   real   :: galtcels(ilg) !<
   real   :: dstcemls2(ilg) !<
-  real, intent(in)   :: lucemcom(ilg) !<
-  real, intent(in)   :: lucltrin(ilg) !<
-  real, intent(in)   :: lucsocin(ilg) !<
+  real, intent(inout)   :: lucemcom(ilg) !<
+  real, intent(inout)   :: lucltrin(ilg) !<
+  real, intent(inout)   :: lucsocin(ilg) !<
   real, intent(inout)   :: dstcemls3(ilg) !<
   !
   real    :: fc(ilg) !<

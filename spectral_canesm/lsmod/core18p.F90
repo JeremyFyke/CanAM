@@ -14,9 +14,8 @@ contains
 
 subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
                     four1p, fourp1, &
-                    alfmod, il1,   il2,  il1z, il2z, lev, &
+                    alfmod, il1,   il2,  il1z, il2z, lev, dt,  &
                     tracna, ntrspec, inp, ivtau, itrac, ptoit, ifax, trigs, &
-                    kount,    gmt,     day,     dt, &
                     ag, ah, bg, bh, acg, ach, bcg, bch, db, &
                     tficqj, tficxj, tmomj, totenerj, tphsxj, tracolj, tscalj, &
                     qmomj, scalj, bwgk, qfso, xsfx, xtvi, &
@@ -179,9 +178,6 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
   !     * ntrspec  : integer  : number of spectrally-advected tracers.
   !     * inp      : integer  : t+1 time-index of non-advected tracers.
   !
-  !     * kount    : integer  : current timestep number.
-  !     * gmt      : real     : greewich time of the day (sec)
-  !     * day      : real     : day of the year.
   !     * dt       : real     : timestep length (= delt or delt/2)
   !
   !     * sref     : real     : reference moisture value for qhyb.
@@ -202,7 +198,7 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
   use psizes_19
   use core_arrays_mod
   use compak,            only : ilslpak, jlpak, dlonpak, radjpak, wjpak
-  use times_mod,         only : kstart
+  use times_mod,         only : kstart, kount
   use phys_consts,       only : grav, rgas, pi, rayon
   use intervals,         only : israd, ismon
   use agcm_types_mod,    only : phys_arrays_type
@@ -220,9 +216,7 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
   !
   implicit none
   real, intent(in) :: alfmod
-  real, intent(in) :: day
   real, intent(in) :: dt
-  real, intent(in) :: gmt  !< Real value of number of elapsed seconds in current day \f$[seconds]\f$
   real, intent(in) :: ptoit
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il1z  !<
@@ -236,7 +230,6 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
   integer, intent(in) :: j
   integer, intent(in) :: joff
   integer, intent(in) :: joffz
-  integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: nlevi
   integer, intent(in) :: nlevo
@@ -686,14 +679,14 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
   !     * set lower bound on qg at kount=0 in case initialization inadequate.
   !     * add offset at kount=0.
   !
-  do l = 1,ilev
-    do il = il1,il2
-      if (kount == 0) then
+  if (kount == 0) then
+    do l = 1,ilev
+      do il = il1,il2
         qg(il,l) = max(qg(il,l),2.e-6)
         qg(il,l) = qg(il,l) + qmin
-      end if
+      end do
     end do
-  end do
+  end if
   !======================================================================
   !     * tracer correction section.
   !
@@ -780,11 +773,11 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
   !
   !     * perform physics calculations.
   !
-  call physici (j, qg, tg, xg, ug, vg, pressg, wg,               &
-                qorow, xorow, qtg, ttg, xtg, utg, vtg,           &
-                sgj,   shj,    sgbj,   shtj,   dsgj,   dshj,     &
-                radjn, arearow,  ilsl, jl,     dlon,             &
-                ivtau, dtadv, kount, gmt, lev, il1, il2, ilg_tp, &
+  call physici (j, qg, tg, xg, ug, vg, pressg, wg,     &
+                qorow, xorow, qtg, ttg, xtg, utg, vtg, &
+                sgj, shj, sgbj, shtj, dsgj, dshj,      &
+                radjn, arearow,  ilsl, jl,     dlon,   &
+                ivtau, dtadv, lev, il1, il2, ilg_tp,   &
                 itrac, phys_arrays)
 
   call physici_exit_checkpoint%capture(               &

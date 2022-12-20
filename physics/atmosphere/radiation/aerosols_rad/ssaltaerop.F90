@@ -1,4 +1,4 @@
-!> \file
+!> \file ssaltaerop.F90
 !>\brief Calculate sea salt aerosol optical properties for PAM aerosol code
 !!
 !! @author Jiangnan Li
@@ -15,35 +15,26 @@ subroutine ssaltaerop(exta, exoma, exomga, fa, absa, exta055, &
   !     * 2012.4 - j.li.   pla version based on knut's growth method,
   !                        no crystalazation point.
   !     * 2006.9 - li & ma continuous size scheme
-  !----------------------------------------------------------------------c
-  !     calculation of optical properties for sea salt aerosol           c
-  !     based on wet ssalt concentration, with log norm distribution     c
-  !                                                                      c
-  !     exta:    extinction coefficient * aload                          c
-  !     exoma:   exta times single scattering albedo                     c
-  !     exomga:  exoma times asymmetry factor                            c
-  !     fa:      square of asymmetry factor                              c
-  !     absa:    absorption coefficient * albedo                         c
-  !                                                                      c
-  !     exta055: extinction coefficient at 0.55 um * aload               c
-  !     exta086: extinction coefficient at 0.865 um * aload              c
-  !     ssa055:  single scattering albedo at 0.55 um                     c
-  !     ga055:   asymmetry factor at 0.55 um                             c
-  !                                                                      c
-  !     rhin:    input relative humidity                                 c
-  !     aload:   sea salt aerosol mass ratio for each layer (kg/kg)      c
-  !     re:      effective radius                                        c
-  !     rh:      relative humidity                                       c
-  !                                                                      c
-  !     sext:    first 4 are results for 4 solar bands, the fifth is     c
-  !              for 0.55 um, the last is for 0.865 um                   c
-  !     somg/sg: for 4 are for 4 solar bands, the last for 0.55 um       c
-  !     sabs:    first 9 are results for 9 lw bands                      c
-  !----------------------------------------------------------------------c
   !
   use rdmod
   !
   implicit none
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: exta !< Extinction coefficient at 0.86\f$\mu\f$m \f$[m^2/gram]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: exoma !< EXTA*single scattering albedo for all aerosols \f$[m^2/gram]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: exomga !< EXOMA*asymetry factor for all aerosols \f$[m^2/gram]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: fa !< EXOMGA*asymetry factor for all aerosols \f$[m^2/gram]\f$
+  real, intent(inout), dimension(ilg,lay,nbl) :: absa !< Longwave absorption coefficient for all aerosols \f$[m^2/gram]\f$
+  real, intent(inout), dimension(ilg,lay) :: exta055 !< Extinction coefficient at 0.55\f$\mu\f$m \f$[m^2/gram]\f$
+  real, intent(inout), dimension(ilg,lay) :: exta086 !< Extinction coefficient at 0.86\f$\mu\f$m \f$[m^2/gram]\f$
+  real, intent(inout), dimension(ilg,lay) :: ssa055 !< Single scattering albedo at 0.55\f$\mu\f$m \f$[m^2/gram]\f$
+  real, intent(inout), dimension(ilg,lay) :: re !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  real, intent(inout), dimension(ilg,lay) :: ve !< Effective variance of sea salt \f$[1]\f$
+  real, intent(in), dimension(ilg,lay) :: aload !< Aerosol loading of sea salt \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg,lay) :: rhin !< Relative humidity \f$[\%]\f$
   !
   integer, external :: mvidx
   !
@@ -53,9 +44,6 @@ subroutine ssaltaerop(exta, exoma, exomga, fa, absa, exta055, &
   integer :: i
   integer :: ih
   integer :: ihh
-  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: ir
   integer :: irec
   integer :: irr
@@ -63,18 +51,12 @@ subroutine ssaltaerop(exta, exoma, exomga, fa, absa, exta055, &
   integer :: ivv
   integer :: j
   integer :: k
-  integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
   real :: sexta055
   real :: sexta086
   real :: sga055
   real :: somga055
   real :: wtt
   !
-  real, intent(inout), dimension(ilg,lay,nbs) :: exta !< Extinction coefficient at 0.86\f$\mu\f$m \f$[m^2/gram]\f$
-  real, intent(inout), dimension(ilg,lay,nbs) :: exoma !< EXTA*single scattering albedo for all aerosols \f$[m^2/gram]\f$
-  real, intent(inout), dimension(ilg,lay,nbs) :: exomga !< EXOMA*asymetry factor for all aerosols \f$[m^2/gram]\f$
-  real, intent(inout), dimension(ilg,lay,nbs) :: fa !< EXOMGA*asymetry factor for all aerosols \f$[m^2/gram]\f$
-  real, intent(inout), dimension(ilg,lay,nbl) :: absa !< Longwave absorption coefficient for all aerosols \f$[m^2/gram]\f$
   real, dimension(nbs) :: sexta
   real, dimension(nbs) :: somga
   real, dimension(nbs) :: sga
@@ -83,42 +65,28 @@ subroutine ssaltaerop(exta, exoma, exomga, fa, absa, exta055, &
   real, dimension(5) :: sg
   real, dimension(9) :: sabs
   real, dimension(nbl) :: sabsa
-  real, intent(inout), dimension(ilg,lay) :: exta055 !< Extinction coefficient at 0.55\f$\mu\f$m \f$[m^2/gram]\f$
-  real, intent(inout), dimension(ilg,lay) :: exta086 !< Extinction coefficient at 0.86\f$\mu\f$m \f$[m^2/gram]\f$
-  real, intent(inout), dimension(ilg,lay) :: ssa055 !< Single scattering albedo at 0.55\f$\mu\f$m \f$[m^2/gram]\f$
-  real, dimension(ilg,lay) :: ga055
-  real, dimension(ilg,lay) :: rh
-  real, intent(inout), dimension(ilg,lay) :: re !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  real, intent(inout), dimension(ilg,lay) :: ve !< Effective variance of sea salt \f$[1]\f$
-  real, dimension(ilg,lay) :: fr1
-  real, dimension(ilg,lay) :: fr2
-  real, intent(in), dimension(ilg,lay) :: aload !< Aerosol loading of sea salt \f$[gram/gram]\f$
-  real, intent(in), dimension(ilg,lay) :: rhin !< Relative humidity \f$[\%]\f$
+  real, dimension(ilg,lay) :: ga055 !<asymmetry factor at 0.55um\f$[m^2/gram]\f$
+  real, dimension(ilg,lay) :: rh !<relative humidity used in this routine\f$[0]\f$
   real, dimension(ilg,lay) :: sload !< Adjusted sea salt loading \f$[gram/gram]\f$
   !==================================================================
-  ! physical (adjustable) parameters
+  !     calculation of optical properties for sea salt aerosol
+  !     based on wet ssalt concentration, with log norm distribution
+  !     The interoplation is based on three dimensional spheriod
+  !     of relative humidity, effective radius and variance.
   !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
-  !
-  ! here is an example,
-  !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !     sext:    first 4 are results for 4 solar bands, the fifth is
+  !              for 0.55 um, the last is for 0.865 um
+  !     somg/sg: for 4 are for 4 solar bands, the last for 0.55 um
+  !     sabs:    first 9 are results for 9 lw bands
   !==================================================================
-  real, dimension(nhs) :: rhnode
-  real, dimension(nrs) :: renode
-  real, dimension(nvs) :: venode
   real, dimension(2) :: th
   real, dimension(2) :: tr
   real, dimension(2) :: tv
   !
-  data rhnode  /0.1, 0.5, 0.75, 0.85, 0.9, 0.93, 0.95, 0.96, 0.97, &
-               0.98, 0.99/
-  data renode  /0.7, 1.7, 2.7, 3.7, 4.7, 5.7/
-  data venode  /0.4, 0.6, 0.8/
+  real, parameter, dimension(nhs) :: rhnode = [0.1, 0.5, 0.75, 0.85, 0.9, 0.93, &
+                                               0.95, 0.96, 0.97, 0.98, 0.99]
+  real, parameter, dimension(nrs) :: renode = [0.7, 1.7, 2.7, 3.7, 4.7, 5.7]
+  real, parameter, dimension(nvs) :: venode = [0.4, 0.6, 0.8]
   !
   !----------------------------------------------------------------------c
   !     factor 10000, because the unit of specific extinction for aerosolc
@@ -230,10 +198,10 @@ subroutine ssaltaerop(exta, exoma, exomga, fa, absa, exta055, &
   end do ! loop 200
   !
   return
-end
+end subroutine ssaltaerop
 !> \file
 !> Calculation of optical properties for sea salt in continous mode (PAM)
 !! A library of optical properties are computed for 6 effective radii,
 !! which are linerly interpolated to any effective radius between them.
-!! For effective variance the 3-point Lagrangian interoplation  
-!! method is used. 
+!! For effective variance the 3-point Lagrangian interoplation
+!! method is used.

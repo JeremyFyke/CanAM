@@ -116,6 +116,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   use classw_mod,      only : classw
   use phys_consts,     only : daylnt
   use hydcon,          only : rhow, rhoice, clhmlt, tcsand
+  use ctem_time,       only : month, lndcvryr2, c_clim_time
   use chem_params_mod, only : nvdep
   use vdep_mod,        only : vdep2
   !
@@ -1183,7 +1184,6 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real :: ailcgsgat(ilgm,ictem) !<
   real :: fcancggat(ilgm,ictem) !<
   real :: fcancsgat(ilgm,ictem) !<
-#include "ctem_time.h"
   !
   !     * additional control switches. "IDISP" controls whether a canopy
   !     * displacement height is used in determining surface roughness

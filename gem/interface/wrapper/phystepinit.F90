@@ -661,6 +661,10 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
   call apply_clipping_gt_sic_sicn(gtrot_wat, gtano, phys_arrays%sicrow, phys_arrays%sicnrow, &
                                   phys_arrays%flndrow, ni, 1, ni, sicmin, gtfsw)
 
+  if (lndcvrmod /= 12345) then
+     phys_arrays%newfrot(:, :, :) = phys_arrays%prefrot(:, :, :)
+  end if
+
   if (kstart == kount) then
 !
 !ctem - initialize intercellular co2 concentrations to zero

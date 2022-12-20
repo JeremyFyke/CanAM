@@ -1,7 +1,5 @@
-subroutine getctemf (nlu,newfrac,prefrac,c_clim_time, &
-                     month,iday, &
-                     lndcvryr1,lndcvryr2, &
-                     lctem,icc,ntld,nlon,nlat,ijpak,gg)
+subroutine getctemf (nlu,newfrac,prefrac,c_clim_time,month,iday, &
+                     lndcvryr2,lctem,icc,ntld,nlon,nlat,ijpak,gg)
   !
   !     * feb 29, 2016 - m.lazare. new routine based on first part of ctem_interpol_land_cover.dk
   !     *                          to obtain next mid-month ctem vegetation fraction fields.
@@ -9,26 +7,8 @@ subroutine getctemf (nlu,newfrac,prefrac,c_clim_time, &
   implicit none
 
   integer, intent(in) :: nlu ! i/o unit number for file that contains land cover + may be other variables
-  !
-  !     * i/o fields:
-  !
-  real, intent(in), dimension(ijpak,ntld,icc) :: newfrac
-  real, intent(inout), dimension(ijpak,ntld,icc) :: prefrac
-  real, intent(inout), dimension(3,2) :: c_clim_time
-  !
-  integer, intent(in), dimension(icc) :: lctem
-
-  integer*4 :: mynode
-  common /mpinfo/ mynode
-  !
-  !     * work array.
-  !
-  real, intent(in) :: gg( * )
-  !
   integer, intent(in) :: ijpak
   integer, intent(in) :: ntld
-  integer :: k
-  integer :: m
   integer, intent(in) :: nlon
   integer, intent(in) :: nlat
   integer, intent(in) :: icc
@@ -36,22 +16,32 @@ subroutine getctemf (nlu,newfrac,prefrac,c_clim_time, &
   integer, intent(in) :: iday ! compressed time day     (1, 2, 3...   364, 365)  !< Julian calendar day of year \f$[day]\f$
   integer, intent(in) :: month ! extended time month     (1, 2, 3...  12)
   !
-  integer, intent(inout) :: lndcvryr1
   integer, intent(in) :: lndcvryr2
+  !
+  !     * i/o fields:
+  !
+  real, intent(inout), dimension(ijpak,ntld,icc) :: newfrac
+  real, intent(inout), dimension(ijpak,ntld,icc) :: prefrac
+  real, intent(inout), dimension(3,2) :: c_clim_time
+  !
+  integer, intent(in), dimension(icc) :: lctem
+  real, intent(in) :: gg( * )
+  !
   !
   !     * local data.
   !
+  integer :: k
+  integer :: m
   integer :: nc4to8
   !
-  integer, dimension(12) :: start_days_of_months
-  integer, dimension(12) :: mid_month_days
+  integer, dimension(12), parameter :: start_days_of_months = &
+                          [1, 32, 60, 91, 121, 152, 182, 213, 244, 274, 305, 335]
+  integer, dimension(12), parameter :: mid_month_days = &
+                          [15, 46, 74, 105, 135, 166, 196, 227, 258, 288, 319, 349]
   integer :: monthp1
   integer :: tmestmp2
+  integer :: lndcvryr1
   !
-  data start_days_of_months /1,32,60,91,121,152,182,213,244,274, &
- 305,335/
-  data mid_month_days /15,46,74,105,135,166,196,227,258,288,319, &
- 349/
   !-----------------------------------------------------------------------------
   !     * find the land cover for the current day using values
   !     * previously extracted.

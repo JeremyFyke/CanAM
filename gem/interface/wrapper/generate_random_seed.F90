@@ -4,13 +4,14 @@
 !! @author Minwei QIAN Summer (2017) and  Deji Akingunola (2021)
 !
 !
- subroutine generate_random_seed(Minx, Maxx, Miny, Maxy, kount)
-   use phy_put_mod
-   use phys_parm_defs, only : pp_rdm_num_pert
+ subroutine generate_random_seed(kount)
+   use phy_put_mod,    only: phy_put
+   use phygridmap,     only: l_minx => phy_lcl_i0, l_maxx => phy_lcl_in, &
+                             l_miny => phy_lcl_j0, l_maxy => phy_lcl_jn
+   use phys_parm_defs, only: pp_rdm_num_pert
    implicit none
 
-   integer, intent(in) :: Minx, Maxx, Miny, Maxy
-   integer, intent(in) :: kount
+    integer, intent(in) :: kount
 
    integer :: i, j, k, istat
    integer :: n_size
@@ -24,10 +25,10 @@
    iseed(:) = abs(kount) * 2 + 2 + pp_rdm_num_pert
    call random_seed(PUT = iseed(1:n_size))
 
-   allocate(F_ran(Minx:Maxx, Miny:Maxy, 4))
+   allocate(F_ran(l_minx:l_maxx, l_miny:l_maxy, 4))
    call random_number(F_ran(:, :, :))
 
-   F_ran(Minx:Maxx, Miny:Maxy, :) = F_ran(Minx:Maxx, Miny:Maxy, :) * R_MAX
+   F_ran(l_minx:l_maxx, l_miny:l_maxy, :) = F_ran(l_minx:l_maxx, l_miny:l_maxy, :) * R_MAX
 
    F_ran(:, :, :) = max(F_ran(:, :, :), R_ONE)
    F_ran(:, :, :) = max(F_ran(:, :, :), R_ONE)

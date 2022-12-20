@@ -658,7 +658,7 @@
 ../glue/em_scenarios_defs.F90
 ../glue/phys_parm_defs.F90
 ../glue/rad_force2.F90
-../glue/ctem_time.h
+../glue/ctem_time.F90
 ../glue/times_mod.F90
 ../glue/phys_consts.F90
 ../glue/msizes.F90

@@ -4,18 +4,21 @@
 !! @author Routine author name(s)
 !
 
- subroutine set_datetime (F_stepcount, F_dt)
+ subroutine prep_phystep(F_stepcount, F_dt, inputobj, nbvar_input)
    use phy_options,       only: jdateo, run_start_s
    use solvar,            only: solv, solvtimes, solvts, sv_nts
-   use msizes
+   use msizes,            only: lndcvrmod
+   use ctem_time,         only: c_clim_time, month, lndcvryr2
    use intervals
    use sdet_mod,          only: sdet4
    use em_scenarios_defs, only: interp_ghgts
    use agcm_types_mod,    only: options => phys_options
    use agcm_types_mod,    only: diag_options => phys_diag
    use times_mod,         only: delt, kstart, iday, lday, mday, mdayt, ndays, nsecs, &
-                                 ktotal, incd, ifdiff, newrun, gmt, kount
+                                ktotal, incd, ifdiff, newrun, gmt, kount
+   use phys_consts,       only: daylnt
    use mu_jdate_mod,      only: jdate_to_cmc, jdate_to_print, jdate_day_of_year, jdate_from_print
+   use inputio_mod,       only: inputio_t, inputio_add, inputio_nbvar
    use rpn_comm_itf_mod,  only: RPN_COMM_GRID
 
    !GEMDYN module
@@ -25,21 +28,23 @@
 
    integer, intent(in) :: F_stepcount     !< Step count incrementing from 0
    real,    intent(in) :: F_dt            !< Time step length (secs)
+   type(inputio_t), intent(inout) :: inputobj
+   integer(kind=4), intent(inout) :: nbvar_input
 
    integer(kind=8) :: jdatev, jdate_init
    character(len=15) :: datetime_s  ! Current date.time (YYYYMMDD.HHMMSS)
    logical, save:: first_call_L = .true.
-!   logical, save:: ctem_done_L = .true.
    real    :: rday
-   real*8, parameter :: sid = 86400d0
-   real*8, parameter :: hid = 24d0
+   real*8, parameter :: hid = 24.0d0
    real*8 :: hours, seconds
   !     * 8 byte variables to hold time in years info used by interpolation
    real*8 :: steps_per_year !<
    real*8 :: steps_this_year !<
    real*8 :: curr_time !<
-   integer :: year, ier
+   integer :: ii
+   integer :: istat
    integer :: mynode
+   integer :: year
    integer, dimension(14), parameter :: mmd = [ 0, 16, 46, 75,106,136,167,197,228,259,289,320,350,365]
    integer, dimension(12), parameter :: lmd = [32, 60, 91,121,152,182,213,244,274,305,335,1]
    integer, dimension(12), parameter :: nmd = [31,28,31,30,31,30,31,31,30,31,30,31]
@@ -48,21 +53,26 @@
 
    integer, dimension(12), parameter :: start_days_of_months = &
                                         [1,32,60,91,121,152,182,213,244,274,305,335]
-#include "ctem_time.h"
+
+   character(len=128) :: incfg_S, freq_S
    !
+   istat = 0
+
+   call rpn_comm_rank(RPN_COMM_GRID, mynode, istat)
+
+   !---------------------------------------------------------------
+   !* Section 1: Date, time and interval settings
    !---------------------------------------------------------------
    !
    isst = 2
    delt = F_dt
 
-   seconds = dble(F_stepcount) * delt
-   hours = seconds / 3600.
-   ndays   = hours / 24.
+   seconds = dble(F_stepcount) * dble(delt)
+   hours = seconds / 3600.d0
+   ndays   = nint(hours / hid)
 
-   gmt     = mod(seconds, sid)
+   gmt     = real(mod(seconds, dble(daylnt)))
    nsecs   = int(gmt)
-
-   steps_per_year = 31536000.0 / delt
 
   ! Retrieve the current Julian date, as well as the current dattime info (in form of YYYYMMDD.HHMMSS)
    jdatev = jdateo + F_stepcount * nint(delt)
@@ -71,8 +81,8 @@
    read(datetime_s(1:4), '(I4)') year
    read(datetime_s(5:6), '(I2)') month
 
-   do i=1,13
-      if (iday >= mmd(i) .and. iday < mmd(i+1)) mday=mmd(i+1)
+   do ii = 1, 13
+      if (iday >= mmd(ii) .and. iday < mmd(ii + 1)) mday = mmd(ii + 1)
    end do
    if (mday == 365) mday=16
 
@@ -80,7 +90,7 @@
 
    mdayt = mday
 
-   rday = float(iday) + gmt / sid
+   rday = float(iday) + gmt / daylnt
    call sdet4(month, rday)
 
    ! Set other (unused) times_mod values
@@ -89,36 +99,6 @@
    ktotal = F_stepcount
    newrun = 1
    if (jdatev > jdateo) newrun = 0
-
-!  * get land cover for first step of each job (current and next month).
-
-!   if (ctem_done_L) then
-      lndcvryr2 = year + lndcvr_offset ! year for which we want to get the land cover
-      call ctem_init_gem(c_clim_time,lndcvryr2, month,year,iday,       &
-                         lndcvrmod,lndcvr_offset)
-
-!      ctem_done_L=.false.
-!   end if
-!     * update ctem interpolation variables if have reach new
-!     * mid-month on final coupling step of day.
-
-!   if (gmt == 0. .and.                               &
-!        iday == start_days_of_months(month)+14 .and. &
-!        lndcvrmod == 12345) then
-!      call getctemf_gem (c_clim_time,lndcvryr1,month,iday,lndcvryr2)
-!   end if
-
-   call rpn_comm_rank(RPN_COMM_GRID, mynode, ier)
-
-   if (options%with_solvar) then
-!
-!     * interpolate solar constant variability to current time step.
-!
-      steps_this_year=mod(F_stepcount,nint(steps_per_year))
-      curr_time = year + steps_this_year/steps_per_year
-      call tsint(solv,curr_time,solvtimes,solvts,12,12,sv_nts)
-   end if
-!
 
    if (first_call_L) then
     ! Set the initial physics step count
@@ -144,17 +124,62 @@
       ! Increment physics step count
       kount = kount + 1
    end if
-
+!
    if (diag_options%use_cosp) then
       iscosp = icsw
    else
       iscosp = 0
    end if
    call saving9(iscosp)
+   if (lclw) lcsw = .true.
+   !
+   ! * calculate monthly saving frequency for current timestep.
+   ismon = nint(nmd(month) * daylnt / delt)
+   !
+   !---------------------------------------------------------------
+   !* Section 2: Runtime physics input table manipulation
+   !---------------------------------------------------------------
+   !
+   if (first_call_L) then
+      ! Add land cover fractions to the physics input list
+      incfg_S = '(prep_phystep) Adding land cover fractions to the input list'
+      if (mynode == 0) write(*, *) trim(incfg_S)
+      if (lndcvrmod == 12345) then
+         freq_S = 'freq=hour,0,24; '
+      else
+         freq_S = 'freq=0; '
+      end if
+      incfg_S = 'search=MINPUT; hinterp=linear; tinterp=step; levels= 1,9;'
+      istat = min(inputio_add(inputobj%cfg, 'in=FCNP; ' // trim(freq_S) // trim(incfg_S)), istat)
+      incfg_S = 'search=MINPUT; hinterp=linear; tinterp=next; levels= 1,9;'
+      istat = min(inputio_add(inputobj%cfg, 'in=FCNN; ' // trim(freq_S) // trim(incfg_S)), istat)
+
+      nbvar_input = inputio_nbvar(inputobj)
+   end if
+   !
+   !---------------------------------------------------------------
+   !* Section 3: Per-Physics step input time-interpolations
+   !---------------------------------------------------------------
+   !
+   !  * get land cover for first step of each job (current and next month).
+   !  * And, update ctem interpolation variables if have reach new
+   !  * mid-month on final coupling step of day.
+
+!   if (first_call_L .or. (gmt == 0. .and. lndcvrmod == 12345 .and. &
+!                         iday == start_days_of_months(month)+14 )) then
+   if ((lndcvrmod == 12345) .or. first_call_L) then
+      call getctemf_gem(c_clim_time, year, iday, lndcvryr2)
+   end if
 !
-!     * calculate monthly saving frequency for current timestep.
+   if (options%with_solvar) then
 !
-   ismon = nint( nmd(month)*sid/delt )
+!     * interpolate solar constant variability to current time step.
+!
+      steps_per_year = 31536000.0d0 / delt
+      steps_this_year = mod(F_stepcount, nint(steps_per_year))
+      curr_time = year + steps_this_year / steps_per_year
+      call tsint(solv, curr_time, solvtimes, solvts, 12, 12, sv_nts)
+   end if
 
 !      * Ensure GHG interpolation can be done at the beginning of restarts
    if (first_call_L) then
@@ -169,13 +194,22 @@
    end if
 
    first_call_L = .false.
+   !
+   !---------------------------------------------------------------
+   !* Section 4: Generate random seeds for Radiative transfer
+   !---------------------------------------------------------------
+   !
+   call generate_random_seed(F_stepcount)
+   !
+   !---------------------------------------------------------------
+   if (istat < 0) then
+      call physeterror('prep_phystep', 'error adding area emissions inputs')
+      return
+   end if
 
-   if (lclw) lcsw=.true.
-    !
-    !---------------------------------------------------------------
     !
    return
- end subroutine set_datetime
+ end subroutine prep_phystep
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

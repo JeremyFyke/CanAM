@@ -601,6 +601,7 @@ program canam
 
   use radcons_mod, only : co2_ppm, ch4_ppm, n2o_ppm, f11_ppm, f12_ppm, &
                           f113_ppm, f114_ppm
+  use ctem_time,   only : c_clim_time, month, lndcvryr2
   use sdet_mod,    only : sdet4
   implicit none
 
@@ -1075,8 +1076,6 @@ program canam
   integer :: kfirst(lm+1) !<
   integer :: klast(lm+1) !<
   integer :: nfirst(lm+1) !<
-
-#include "ctem_time.h"
 
   !     * rsmxsz common block holds the maximum size of all restart input
   !     * records in the gcm, corresponding to ((lonsl+1)*ilat+8).
@@ -1859,7 +1858,7 @@ program canam
 
     call ctem_init(nuluc,newfpat,prefpat,c_clim_time,             &
                     month,iyear,iday,                             &
-                    lndcvryr1,lndcvryr2,lndcvrmod,lndcvr_offset,  &
+                    lndcvryr2,lndcvrmod,lndcvr_offset,  &
                     lon1,nlat,ijpak,gll)
 
     !--- define agcm coordinates and grid cell area for use in the coupler
@@ -2109,7 +2108,7 @@ program canam
     if (gmt == 0. .and. iday == start_days_of_months(month)+14 &
                 .and. lndcvrmod == 12345) then
       call getctemf (nuluc,newfpat,prefpat,c_clim_time, month,iday, &
-                    lndcvryr1,lndcvryr2, lctem,ictem,ntld,lon1,nlat,ijpak,gll)
+                    lndcvryr2, lctem,ictem,ntld,lon1,nlat,ijpak,gll)
     endif
 
     if (phys_options%with_solvar) then

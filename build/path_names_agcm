@@ -100,7 +100,6 @@
 ../physics/land/lakes/lktrans.F90
 ../physics/land/lakes/cslmg.F90
 ../physics/land/lakes/drcoefl.F90
-../physics/land/river_routing/getrparm.F90
 ../physics/land/river_routing/river_routing.F90
 ../physics/land/river_routing/getstrtok.F90
 ../physics/land/river_routing/lenstr.F90
@@ -541,6 +540,12 @@
 ../spectral_canesm/io/getspex.F90
 ../spectral_canesm/io/read_def_arrays_mod.F90
 ../spectral_canesm/io/io_labels.F90
+../spectral_canesm/io/getrparm.F90
+../spectral_canesm/io/physics_io/init_snow_rt_lut.F90
+../spectral_canesm/io/physics_io/ctem_init.F90
+../spectral_canesm/io/physics_io/init_surface_albedo2.F90
+../spectral_canesm/io/physics_io/getctemf.F90
+../spectral_canesm/io/physics_io/getcteman.F90
 ../spectral_canesm/lsmod/agcm_phys_init.F90
 ../spectral_canesm/lsmod/spec_fwd_xfer2.F90
 ../spectral_canesm/lsmod/core15di.F90
@@ -638,11 +643,6 @@
 ../glue/psizes_19.F90
 ../glue/solvar.F90
 ../glue/toplw.F90
-../glue/physics_io/init_snow_rt_lut.F90
-../glue/physics_io/ctem_init.F90
-../glue/physics_io/init_surface_albedo2.F90
-../glue/physics_io/getctemf.F90
-../glue/physics_io/getcteman.F90
 ../glue/interp_ghg_scenario2.F90
 ../glue/init_pla_pam.F90
 ../glue/init_ghg_scenario2.F90

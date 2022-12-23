@@ -904,7 +904,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   !=======================================================================
   !     * interpolate selected Physics input fields to current timestep.
   !
-  call input_interp(phys_arrays, gmt, ivtau, il1, il2, ilg)
+  call input_interp(phys_arrays, ivtau, il1, il2, ilg)
   !
   !=======================================================================
   !     * scaling factors for saving accumulated fields.

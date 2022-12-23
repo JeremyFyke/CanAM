@@ -122,7 +122,6 @@
 ../physics/atmosphere/mam_nonoro_gwd/hines_sigma.F90
 ../physics/atmosphere/phys/intfld.F90
 ../physics/atmosphere/phys/sunlit_hours_per_day.F90
-../physics/atmosphere/phys/intgtio2.F90
 ../physics/atmosphere/phys/tgcal2.F90
 ../physics/atmosphere/phys/rdsdps.F90
 ../physics/atmosphere/phys/int_time_strat_aerosol_eth.F90
@@ -148,7 +147,7 @@
 ../physics/atmosphere/phys/tqgcal.F90
 ../physics/atmosphere/phys/gwdfl17.F90
 ../physics/atmosphere/phys/compute_cld_tau.F90
-../physics/atmosphere/phys/intranoz.F90
+../physics/atmosphere/phys/intfld2D.F90
 ../physics/atmosphere/phys/bcconc.F90
 ../physics/atmosphere/phys/convec14.F90
 ../physics/atmosphere/phys/abcvdh6.F90
@@ -434,12 +433,9 @@
 ../physics/atmosphere/species/duparm.F90
 ../physics/atmosphere/species/wetdep4.F90
 ../physics/atmosphere/species/wetdep4gasphs_mod.F90
-../physics/atmosphere/species/intcac.F90
-../physics/atmosphere/species/intprf.F90
 ../physics/atmosphere/species/wildflab.F90
 ../physics/atmosphere/species/inttemi2.F90
 ../physics/atmosphere/species/xteant4.F90
-../physics/atmosphere/species/inthem2.F90
 ../physics/atmosphere/species/oxistr3.F90
 ../physics/atmosphere/species/oequip2.F90
 ../physics/atmosphere/species/xtemiss10.F90

@@ -15,7 +15,7 @@
    use agcm_types_mod,    only: options => phys_options
    use agcm_types_mod,    only: diag_options => phys_diag
    use times_mod,         only: delt, kstart, iday, lday, mday, mdayt, ndays, nsecs, &
-                                ktotal, incd, ifdiff, newrun, gmt, kount
+                                ktotal, incd, ifdiff, newrun, gmt, kount, stepsm
    use phys_consts,       only: daylnt
    use mu_jdate_mod,      only: jdate_to_cmc, jdate_to_print, jdate_day_of_year, jdate_from_print
    use inputio_mod,       only: inputio_t, inputio_add, inputio_nbvar
@@ -34,7 +34,8 @@
    integer(kind=8) :: jdatev, jdate_init
    character(len=15) :: datetime_s  ! Current date.time (YYYYMMDD.HHMMSS)
    logical, save:: first_call_L = .true.
-   real    :: rday
+   real   :: fmday
+   real   :: rday
    real*8, parameter :: hid = 24.0d0
    real*8 :: hours, seconds
   !     * 8 byte variables to hold time in years info used by interpolation
@@ -92,6 +93,13 @@
 
    rday = float(iday) + gmt / daylnt
    call sdet4(month, rday)
+   !
+   !--------------------------------------------------------------------
+   !     * compute the number of timesteps from here to mdayt.
+   !
+   fmday = real(mdayt)
+   if (fmday < rday) fmday = fmday + 365.
+   stepsm = (fmday - rday) * daylnt / delt
 
    ! Set other (unused) times_mod values
    incd = 1
@@ -107,13 +115,13 @@
       kount = kstart
       if (mynode == 0) write (*, *) 'Initial physics step count = ', kount
 
-      icsw   =max(1,nint( icsw/delt))  ! 1 hour
-      iclw   =max(1,nint( iclw/delt))  ! 1 hour
-      isbeg  =max(1,nint( isbeg/delt)) ! 1 day
-      isgg   =max(1,nint( isgg/delt))  ! 1/2 day
-      israd  =max(1,nint( israd/delt)) ! 6 or 24 hrs output for gemlam cryj
-      issp   =max(1,nint( issp/delt))  ! 1/2 day
-      istr   =max(1,nint( istr/delt))  ! 1 day
+      icsw  = max(1,nint(icsw / delt))  ! 1 hour
+      iclw  = max(1,nint(iclw / delt))  ! 1 hour
+      isbeg = max(1,nint(isbeg / delt)) ! 1 day
+      isgg  = max(1,nint(isgg / delt))  ! 1/2 day
+      israd = max(1,nint(israd / delt)) ! 6 or 24 hrs output for gemlam cryj
+      issp  = max(1,nint(issp / delt))  ! 1/2 day
+      istr  = max(1,nint(istr / delt))  ! 1 day
 
       ! Save the TRACERS_INFO file is a suitable output directory
       if (mynode == 0) then

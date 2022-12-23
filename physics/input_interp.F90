@@ -10,18 +10,17 @@
  public :: input_interp
 
  contains
- subroutine input_interp(pa, gmt, ivtau, il1, il2, ilg)
+ subroutine input_interp(pa, ivtau, il1, il2, ilg)
 !
   use agcm_types_mod,   only: phys_arrays_type
   use agcm_types_mod,   only: phys_options
-  use agcm_types_mod,   only : phys_diag
+  use agcm_types_mod,   only: phys_diag
   use psizes_19,        only: ilev, nbs, nbl, levox, levoz, levozc, levsa, levwf, levair, ntrac
-  use times_mod,        only: delt, iday, mdayt
+  use times_mod,        only: stepsm
   use tracers_info_mod, only: modl_tracers, itraflx
   use chem_params_mod,  only: levssad, nlvarc, nlso4, nsfcem
   implicit none
 
-  real,    intent(in) :: gmt  !< Real value of number of elapsed seconds in current day \f$[seconds]\f$
   integer, intent(in) :: ivtau  !< Switch for type of stratospheric aerosol \f$[unitless]\f$
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
@@ -35,9 +34,8 @@
   !     * interpolate ozone to current timestep.
   !
   if (phys_options%transient_ozone_concentrations) then
-     call intranoz(pa%ozrow, pa%ozrol, ilg, il1, il2, levoz, delt, gmt, iday, mdayt)
-     call intranoz(pa%o3crow, pa%o3crol, ilg, il1, il2, levozc, &
-                   delt, gmt, iday, mdayt)
+     call intfld2D(pa%ozrow, pa%ozrol, ilg, il1, il2, levoz, stepsm)
+     call intfld2D(pa%o3crow, pa%o3crol, ilg, il1, il2, levozc, stepsm)
   end if
   !
   !=======================================================================
@@ -45,14 +43,14 @@
 !
 !     * interpolate tropopause pressure to current time step
 !
-     call intfld(pa%troprow, pa%troprol, il1, il2, ilg, delt, gmt, iday, mdayt)
+     call intfld(pa%troprow, pa%troprol, il1, il2, ilg, stepsm)
 
      if (ivtau == 1) then
         if (.not. phys_options%decay_strat_aerosol) then
 !
 !     * interpolate sato volcanic optical depth to current time step
 !
-           call intfld(pa%vtaurow, pa%vtaurol, il1, il2, ilg, delt, gmt, iday, mdayt)
+           call intfld(pa%vtaurow, pa%vtaurol, il1, il2, ilg, stepsm)
         end if
 
      else if (ivtau == 2) then
@@ -82,10 +80,7 @@
                                            levsa, &
                                            nbs, &
                                            nbl, &
-                                           delt, &
-                                           gmt, &
-                                           iday, &
-                                           mdayt)
+                                           stepsm)
         end if
      end if
   end if
@@ -94,12 +89,11 @@
     ! * Connect the monthly tracer surface flux values by a straight line
     ! * to interpolate to current timestep.
     !
-    do nn = 1, ntrac
-      if (modl_tracers(nn)%srf == 1) then
-        call intfld (pa%xsfxrow(:,nn), pa%xsfxrol(:,nn), &
-                     il1, il2, ilg, delt, gmt, iday, mdayt)
-      end if
-    end do
+     do nn = 1, ntrac
+        if (modl_tracers(nn)%srf == 1) then
+           call intfld (pa%xsfxrow(:,nn), pa%xsfxrol(:,nn), il1, il2, ilg, stepsm)
+        end if
+     end do
   end if
   !
   !
@@ -108,27 +102,23 @@
   ! * to interpolate to the current timestep.
 
   ! Time interpolation for surface emissions
-  ! While it would be better programming practise to call intranoz for the
+  ! While it would be better programming practise to call intfld2D for the
   ! surface emissions field sfemrow (just as is done for all other arrays in
   ! this section), the type of input data used for sfemrow requires greater
   ! flexibility in which interpolation is called.
      do nn = 1, nsfcem
-        call intfld (pa%sfemrow(:,nn), pa%sfemrol(:,nn), &
-                     il1, il2, ilg, delt, gmt, iday, mdayt)
+        call intfld (pa%sfemrow(:,nn), pa%sfemrol(:,nn), il1, il2, ilg, stepsm)
      end do
 
     ! Time interpolation for aircraft emissions:
-     call intranoz (pa%acemrow, pa%acemrol, &
-                    ilg, il1, il2, nlvarc, delt, gmt, iday, mdayt)
+     call intfld2D (pa%acemrow, pa%acemrol, ilg, il1, il2, nlvarc, stepsm)
 
     ! Time interpolation for stratospheric aerosol fields.
-    call intranoz (pa%ssadrow, pa%ssadrol, &
-                   ilg, il1, il2, levssad, delt, gmt, iday, mdayt)
+     call intfld2D (pa%ssadrow, pa%ssadrol, ilg, il1, il2, levssad, stepsm)
 
     ! Time interpolation for specified tropospheric sulphate aerosol.
-    call intranoz (pa%sfsarow, pa%sfsarol, &
-                   ilg, il1, il2, nlso4, delt, gmt, iday, mdayt)
-  endif
+     call intfld2D (pa%sfsarow, pa%sfsarol, ilg, il1, il2, nlso4, stepsm)
+  end if
   !
   ! * Connect the monthly DEFAULT chemistry forcing values by a straight line
   ! * to interpolate to the current timestep.
@@ -139,7 +129,7 @@
                 pa%o3row,   pa%o3rol,   pa%no3row,  pa%no3rol,  &
                 pa%hno3row, pa%hno3rol, pa%nh3row,  pa%nh3rol,  &
                 pa%nh4row, pa%nh4rol, &
-                il1, il2, ilg, levox, delt, gmt, iday, mdayt)
+                il1, il2, ilg, levox, stepsm)
   !
   if (phys_options%pla) then
      if (phys_diag%pfrc) then
@@ -159,7 +149,7 @@
                      pa%vedsfrol, pa%bcldfrol, pa%rebcfrol, &
                      pa%vebcfrol, pa%ocldfrol, pa%reocfrol, &
                      pa%veocfrol, pa%zcdnfrol, pa%bcicfrol, &
-                     pa%bcdpfrol, il1, il2, ilg, ilev, delt, gmt, iday, mdayt)
+                     pa%bcdpfrol, il1, il2, ilg, ilev, stepsm)
      end if
   end if
   !
@@ -168,29 +158,28 @@
   !---------------------------------------------------------------------
   !     * interpolate basic tracer emission arrays.
   !
-  call intcac(pa%eostrow, pa%eostrol, il1, il2, ilg, ilev, delt, gmt, iday, mdayt)
+  call intfld(pa%eostrow, pa%eostrol, il1, il2, ilg, stepsm)
   !
   if (phys_options%transient_aerosol_emissions) then
-     call intprf(pa%fbbcrow, pa%fbbcrol, pa%fairrow, pa%fairrol, &
-                 ilg, il1, il2, levwf, levair, delt, gmt, iday, mdayt)
+    ! Time interpolation for wildfire emissions:
+     call intfld2D(pa%fbbcrow, pa%fbbcrol, ilg, il1, il2, levwf, stepsm)
+    ! Time interpolation for aircraft emissions:
+     call intfld2D(pa%fairrow, pa%fairrol, ilg, il1, il2, levair, stepsm)
   end if
 
 !     * interpolate emissions.
 !
   if (phys_options%emists) then
-     call inttemi2(pa%sairrow, pa%sairrol, pa%ssfcrow, &
-                   pa%ssfcrol, pa%sbiorow, pa%sbiorol, &
-                   pa%sshirow, pa%sshirol, pa%sstkrow, &
-                   pa%sstkrol, pa%sfirrow, pa%sfirrol, &
-                   pa%oairrow, pa%oairrol, pa%osfcrow, &
-                   pa%osfcrol, pa%obiorow, pa%obiorol, &
-                   pa%oshirow, pa%oshirol, pa%ostkrow, &
-                   pa%ostkrol, pa%ofirrow, pa%ofirrol, &
-                   pa%bairrow, pa%bairrol, pa%bsfcrow, &
-                   pa%bsfcrol, pa%bbiorow, pa%bbiorol, &
-                   pa%bshirow, pa%bshirol, pa%bstkrow, &
-                   pa%bstkrol, pa%bfirrow, pa%bfirrol, &
-                   ilg, il1, il2, delt, gmt, iday, mdayt)
+     call inttemi2(pa%sairrow, pa%sairrol, pa%ssfcrow, pa%ssfcrol, &
+                   pa%sbiorow, pa%sbiorol, pa%sshirow, pa%sshirol, &
+                   pa%sstkrow, pa%sstkrol, pa%sfirrow, pa%sfirrol, &
+                   pa%oairrow, pa%oairrol, pa%osfcrow, pa%osfcrol, &
+                   pa%obiorow, pa%obiorol, pa%oshirow, pa%oshirol, &
+                   pa%ostkrow, pa%ostkrol, pa%ofirrow, pa%ofirrol, &
+                   pa%bairrow, pa%bairrol, pa%bsfcrow, pa%bsfcrol, &
+                   pa%bbiorow, pa%bbiorol, pa%bshirow, pa%bshirol, &
+                   pa%bstkrow, pa%bstkrol, pa%bfirrow, pa%bfirrol, &
+                   ilg, il1, il2, stepsm)
   end if
 
   return

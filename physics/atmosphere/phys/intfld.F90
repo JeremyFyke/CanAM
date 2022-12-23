@@ -3,7 +3,7 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine intfld(row,rol,il1,il2,ilg,delt,gmt,iday,mday)
+subroutine intfld(row, rol, il1, il2, ilg, stepsm)
   !
   !     * may 03/14 - m.lazare. new routine for gcm18+:
   !     *                       - based on intgtio2 but no
@@ -23,49 +23,20 @@ subroutine intfld(row,rol,il1,il2,ilg,delt,gmt,iday,mday)
   !     * il1    = start longitude index.
   !     * il2    = end   longitude index.
   !     * ilg    = dimension of longitude arrays.
-  !     * delt   = model timestep in seconds.
-  !     * gmt    = number of seconds in current day.
-  !     * iday   = current julian day.
-  !     * mday   = date of target field.
+  !     * stepsm = Number of timesteps from current step to date of target field.
   !
   implicit none
 
   real, intent(inout), dimension(ilg) :: row !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: rol !< Variable description\f$[units]\f$
 
-  real, intent(in) :: delt
-  real, intent(in) :: gmt
+  real, intent(in) :: stepsm  !< Number of timesteps from current step to date of target field \f$[unitless]\f$
 
   integer, intent(in) :: il1
   integer, intent(in) :: il2
   integer, intent(in) :: ilg
-  integer, intent(in) :: iday
-  integer, intent(in) :: mday  
-  
-  real :: day, fmday, daysm, stepsm
-  integer :: i
-  !==================================================================
-  ! physical (adjustable) parameters
-  !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
-  !
-  ! here is an example,
-  !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-  !==================================================================
 
-  !--------------------------------------------------------------------
-  !     * compute the number of timesteps from here to mday.
-  !
-  day=real(iday)+gmt/86400.
-  fmday=real(mday)
-  if (fmday<day) fmday=fmday+365.
-  daysm=fmday-day
-  stepsm=daysm*86400./delt
+  integer :: i
   !
   !     * general interplation.
   !
@@ -74,7 +45,7 @@ subroutine intfld(row,rol,il1,il2,ilg,delt,gmt,iday,mday)
   end do ! loop 210
   !
   return
-end
+end subroutine intfld
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

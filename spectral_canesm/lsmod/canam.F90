@@ -564,7 +564,7 @@ program canam
   use agcm_types_mod,  only : phys_diag
   use times_mod,   only : delt, ifdiff, kstart, ktotal, ndays,  &
                           nsecs, iday, lday, mday, mdayt, incd, &
-                          kount, gmt
+                          kount, gmt, stepsm
   use phys_consts, only : grav, rgas, rgocp, rayon, pi_8, fvort, daylnt, tfrez, &
                           hs, hv, gtfsw
   use core_arrays_mod
@@ -617,12 +617,14 @@ program canam
   real :: co2_lowlev_anncycle
   real :: co2_mmr_lowlev
   real :: day
+  real :: daysm
   real :: deltc
   real :: dofiltr
   real :: dt
   real :: dzg
   real :: facg
   real :: fc
+  real :: fmday
   real :: fp
   real :: fps
   real :: fs
@@ -724,6 +726,7 @@ program canam
   real :: secm2
   real :: secm3
   real :: secm4
+  real :: stepsmx
   real :: tficq
   real :: tref
   real :: twodti
@@ -2038,7 +2041,14 @@ program canam
        ijst=1
        ijend=lonsl*ilat
        deltc=real(isbeg)*delt
-       call intfld(eco2pak,eco2pal,ijst,ijend,ip0j,deltc,gmt,iday,mdaytx)
+       !--------------------------------------------------------------------
+       !     * compute the number of timesteps from here to mdaytx.
+       fmday = real(mdaytx)
+       day = float(iday) + gmt / daylnt
+       if (fmday < day) fmday = fmday + 365.
+       daysm = fmday - day
+       stepsmx = daysm * daylnt / deltc
+       call intfld(eco2pak, eco2pal, ijst, ijend, ip0j, stepsmx)
 !
        do i=1,lonsl*ilat
          xsfxpak(i,ico2) = xsfxpak(i,ico2) + eco2pak(i)
@@ -2100,11 +2110,19 @@ program canam
     !
     gmt = float(nsecs)
     day = float(iday)+gmt/daylnt
-    call sdet4(month,day)
-  !
-  ! * get new ctem vegegation fraction set if have reached
-  ! * new mid-month on final coupling step of day.
-  !
+    call sdet4(month, day)
+    !
+    !--------------------------------------------------------------------
+    !     * compute the number of timesteps from here to mdayt.
+    !
+    fmday = real(mdayt)
+    if (fmday < day) fmday = fmday + 365.
+    daysm = fmday - day
+    stepsm = daysm * daylnt / delt
+    !
+    ! * get new ctem vegegation fraction set if have reached
+    ! * new mid-month on final coupling step of day.
+    !
     if (gmt == 0. .and. iday == start_days_of_months(month)+14 &
                 .and. lndcvrmod == 12345) then
       call getctemf (nuluc,newfpat,prefpat,c_clim_time, month,iday, &

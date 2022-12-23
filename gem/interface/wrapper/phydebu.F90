@@ -127,6 +127,8 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    integer :: nurad
    integer :: nupf
 
+   integer :: mynode
+
    integer, parameter :: bitness = bit_size(0_C_INTPTR_T)
    integer :: machine
    integer :: intsize
@@ -150,7 +152,6 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
 
    ier = wb_get('model/Vgrid/ptop', ptoit_8)
    ier = wb_get('model/Vgrid/hybm', hybm, nlevs)
-   ptoit = ptoit_8
 
 ! --------------------------------------------------------
    ! Set 'msizes' fields
@@ -193,7 +194,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
 !     * define level which serves as interface between full l/w radiation
 !     * and more simplified code above ("lev1").
 !
-   call toplw(hybm, ptoit, p_nk-1)
+   call toplw(hybm, real(ptoit_8, kind=4), p_nk-1)
 !
 !     * initialize aerosol properties and set up pla calculations.
 !
@@ -277,7 +278,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
      ! is SCINOCCA. Other options are HINES and MEDKLA (for Medvedev-Klaassen).
      write(6,*) "phydebu: choice of non-oro GWD scheme is ", trim(phys_options%scheme_nogwd)
 
-     call mamrad_init3(hybm, ptoit, co2_ppm)
+     call mamrad_init3(hybm, real(ptoit_8, kind=4), co2_ppm)
    end if
 
    if (phys_options%transient_aerosol_emissions) then

@@ -25,10 +25,7 @@ subroutine int_time_strat_aerosol_eth(sw_ext_sa_row, & ! output
                                       nlev, &
                                       nbs, &
                                       nbl, &
-                                      delt, &
-                                      gmt, &
-                                      iday, &
-                                      mday)
+                                      stepsm)
 
   !
   !     * jan 10/17 - j. cole
@@ -43,10 +40,6 @@ subroutine int_time_strat_aerosol_eth(sw_ext_sa_row, & ! output
   !     radiative transfer solutions.
 
   implicit none
-
-  ! parameters
-  real, parameter :: sec_per_day = 86400.0
-  real, parameter :: day_per_year = 365.0
 
   ! input
 
@@ -65,11 +58,7 @@ subroutine int_time_strat_aerosol_eth(sw_ext_sa_row, & ! output
   integer, intent(in) :: nlev !< Variable description\f$[units]\f$
   integer, intent(in) :: nbs   !< Number of wavelength intervals for solar radiative transfer \f$[unitless]\f$
   integer, intent(in) :: nbl   !< Number of wavelength intervals for thermal radiative transfer \f$[unitless]\f$
-  integer, intent(in) :: iday   !< Julian calendar day of year \f$[day]\f$
-  integer, intent(in) :: mday   !< Julian calendar day of next mid-month \f$[day]\f$
-
-  real, intent(in) :: delt   !< Timestep for atmospheric model \f$[seconds]\f$
-  real, intent(in) :: gmt   !< Real value of number of elapsed seconds in current day \f$[seconds]\f$
+  real, intent(in) :: stepsm   !< Number of timesteps from current step to date of target field \f$[unitless]\f$
 
   ! output
 
@@ -112,23 +101,9 @@ subroutine int_time_strat_aerosol_eth(sw_ext_sa_row, & ! output
   real :: g2
   real :: w1
   real :: w2
-  real :: sec0
-  real :: fmsec
-  real :: secsm
 
-  !
-  ! compute the number of timestesps from here to mday
-  !
-
-  sec0  = real(iday) * sec_per_day + gmt
-  fmsec = real(mday) * sec_per_day
-
-  if (fmsec < sec0) fmsec = fmsec + day_per_year * sec_per_day
-
-  secsm = fmsec - sec0
-
-  w1 = (secsm - delt)/secsm
-  w2 = delt/secsm
+  w1 = (stepsm - 1.0) / stepsm
+  w2 = 1.0 / stepsm
   !
   ! do the interpolation
   !
@@ -198,7 +173,7 @@ subroutine int_time_strat_aerosol_eth(sw_ext_sa_row, & ! output
 
   return
 
-end
+end subroutine int_time_strat_aerosol_eth
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

@@ -1619,7 +1619,7 @@
                       salbt, csalt, em0t, gtt, faret,                        &
                       colnum_sw, colnum_lw, max_sam, iseedrow, lcsw, lclw,   &
                       il1, il2, ilg, lay, lev, lev1, nxloc, ntile, cldwatmin,&
-                      ivers, jlat, kount, nbl, nbs, rrsq, solar_c,           &
+                      ivers, jlat, kount, nbl, nbs, rrsq, solar_c, pi,       &
                       use_mcica, lradforce, lrad_flux_profs, iactive_rt,     &
                       itilerad, lrefract, l_zero_lwsrc, nstrm)
     end if

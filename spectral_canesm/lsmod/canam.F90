@@ -565,7 +565,7 @@ program canam
   use times_mod,   only : delt, ifdiff, kstart, ktotal, ndays,  &
                           nsecs, iday, lday, mday, mdayt, incd, &
                           kount, gmt
-  use phys_consts, only : grav, rgas, rgocp, rayon, pi, fvort, daylnt, tfrez, &
+  use phys_consts, only : grav, rgas, rgocp, rayon, pi_8, fvort, daylnt, tfrez, &
                           hs, hv, gtfsw
   use core_arrays_mod
   use compak
@@ -1863,7 +1863,7 @@ program canam
 
     !--- define agcm coordinates and grid cell area for use in the coupler
     call coupler_atm_coords(lon_coord,lat_coord,gauss_wgt,cell_area, &
-                            int(lonsl,kind=8),int(nlat,kind=8),real(pi,kind=8), earth_radius)
+                            int(lonsl,kind=8),int(nlat,kind=8),pi_8, earth_radius)
     !
     !--- coupler related initialization
     rflndpak=flndpak+flkupak+flkrpak
@@ -3348,7 +3348,7 @@ program canam
                       lat1x,lon1x,lat2x,lon2x,lat3x,lon3x, &
                       lat4x,lon4x,lat5x,lon5x,lat6x,lon6x, &
                       lat7x,lon7x,gc, &
-                      delt,isbeg,lonsl,lon1,nlat)
+                      delt,isbeg,lonsl,lon1,nlat,real(cell_area, kind=4))
 !
 !       * enforce cyclic conditions on river_routing variables.
 !

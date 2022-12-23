@@ -148,7 +148,7 @@
   !=======================================================================
   !     * calculate fraction of sunlit hours per day (zdayl).
   !
-  call sunlit_hours_per_day(radj, sinsd, cossd, il1, il2, ilg, zdayl)
+  call sunlit_hours_per_day(radj, sinsd, cossd, pi, il1, il2, ilg, zdayl)
   !
   if (phys_options%pla) then
      if (phys_options%pam) then

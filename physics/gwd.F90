@@ -21,7 +21,7 @@
   use agcm_types_mod, only: phys_diag
   use psizes_19,      only: ilev
   use times_mod,      only: delt
-  use phys_consts,    only: grav, cpres, rgas, rgocp
+  use phys_consts,    only: grav, cpres, rgas, rgocp, pi
   use phys_parm_defs, only: pp_mam_damp_gw_time
 
   implicit none
@@ -151,7 +151,7 @@
                     rgas, rgocp, ilev, il1, il2, ilg, phys_options%ilaun, eplaunch, &
                     pa%ftnerow, pa%ftnwrow, pa%ftnyrow, &
                     pa%tdnxrow, pa%tdnyrow, pa%rhogrow, &
-                    nadim, ncdim, unotnd, vnotnd, rcdt)
+                    nadim, ncdim, unotnd, vnotnd, rcdt, grav, pi)
 
      end if
      if (trim(switch_scheme_nogwd) == "MEDKLA") then
@@ -159,8 +159,8 @@
 !       * use medvedev-klaassen scheme.
 !
         call mkgwintr2(urow, vrow, tfrow, throw, shxkj, shj, tsg, rgocp, &
-                       sgj, sgbj, unotnd, vnotnd, rmsgw, &
-                       pressg, rgas, cpres, ilev, ilg, il1, il2, nhar)
+                       sgj, sgbj, unotnd, vnotnd, rmsgw, pressg, &
+                       rgas, cpres, grav, pi, ilev, ilg, il1, il2, nhar)
 
      end if
 !

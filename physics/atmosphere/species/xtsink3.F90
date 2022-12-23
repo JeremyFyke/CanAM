@@ -33,7 +33,7 @@ subroutine xtsink3(xrow, pressg, dshj, shj, th, rh, shtj1, &
   !     * calculates change due to sedimentation for black/organic carbon,
   !     * coarse-mode dust and coarse-mode seasalt.
   !
-  use phys_consts, only : grav, rgas
+  use phys_consts, only : grav, rgas, pi
   use tracers_info_mod, only: ibco, ibcy, ioco, iocy, issc, iduc
 
   implicit none
@@ -120,7 +120,6 @@ subroutine xtsink3(xrow, pressg, dshj, shj, th, rh, shtj1, &
   real :: zlambda0
   real :: zmass
   real :: zmin
-  real :: zpi
   real :: zpref
   real :: zrd
   real :: zrdini
@@ -177,8 +176,7 @@ subroutine xtsink3(xrow, pressg, dshj, shj, th, rh, shtj1, &
   zb = 0.4                    ! needed for the calculation
   zc = - 1.1                   ! of the fall speed
   zmin = 1.e-20               ! lower limit of tracer
-  zpi = 3.141592654           ! pi
-  sqrtzpi = sqrt(zpi)
+  sqrtzpi = sqrt(pi)
   inc = 10                    ! number of classes in the size distr.
   zdelta = 1.2                ! integration interval in micrometers
   !
@@ -227,7 +225,7 @@ subroutine xtsink3(xrow, pressg, dshj, shj, th, rh, shtj1, &
     !
     z1 = exp( - (log(zrd/zszd2)/zszd3) ** 2)
     rsdmdn = z1 * dfac/zrd
-    rsdmd(isd) = 4. * zpi/3. * rsddensd * (zrd * 0.0001) ** 3 * rsdmdn * 0.001
+    rsdmd(isd) = 4. * pi/3. * rsddensd * (zrd * 0.0001) ** 3 * rsdmdn * 0.001
     rsdmsd = rsdmsd + rsdmd(isd)
     zrd = zrd + zdelta
   end do ! loop 300
@@ -303,7 +301,7 @@ subroutine xtsink3(xrow, pressg, dshj, shj, th, rh, shtj1, &
       do il = il1,il2
         z2 = exp( - (log(zrs/awrk(il,jk + 1))/zszs3) ** 2)
         rsdmsn = z2 * sfac/zrs
-        rsdms = 4. * zpi/3. * rsddenss * (zrs * 0.0001) ** 3 &
+        rsdms = 4. * pi/3. * rsddenss * (zrs * 0.0001) ** 3 &
                 * rsdmsn * 0.001
         rsdmss(il) = rsdmss(il) + rsdms
         cfacts = rsdms * 0.01

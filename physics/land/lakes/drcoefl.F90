@@ -18,7 +18,7 @@ subroutine drcoefl (cdm,cdh,cdmn,va,t0,ta,qa,pres,zrefm,zrefh, &
   !     *
   !=======================================================================
   !
-  use hydcon, only : grav, tfrez, vkc
+  use hydcon, only : grav, tfrez, vkc, pi
   !
   implicit none
   !
@@ -83,7 +83,6 @@ subroutine drcoefl (cdm,cdh,cdmn,va,t0,ta,qa,pres,zrefm,zrefh, &
   real :: x
   real :: psih
   real :: psim
-  real :: pi
   real :: molold
   real :: tol2
   real :: cdhrat
@@ -101,7 +100,6 @@ subroutine drcoefl (cdm,cdh,cdmn,va,t0,ta,qa,pres,zrefm,zrefh, &
   tol2 = 1.0e-2
   itmax = 100
   charn = 0.0175
-  pi = 3.14159
   !
   !======================================================================
   do i = il1,il2

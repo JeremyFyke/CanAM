@@ -1,30 +1,30 @@
 !-------------------------------------- LICENCE BEGIN ------------------------------------
-!Environment Canada - Atmospheric Science and Technology License/Disclaimer, 
+!Environment Canada - Atmospheric Science and Technology License/Disclaimer,
 !                     version 3; Last Modified: May 7, 2008.
-!This is free but copyrighted software; you can use/redistribute/modify it under the terms 
-!of the Environment Canada - Atmospheric Science and Technology License/Disclaimer 
-!version 3 or (at your option) any later version that should be found at: 
-!http://collaboration.cmc.ec.gc.ca/science/rpn.comm/license.html 
+!This is free but copyrighted software; you can use/redistribute/modify it under the terms
+!of the Environment Canada - Atmospheric Science and Technology License/Disclaimer
+!version 3 or (at your option) any later version that should be found at:
+!http://collaboration.cmc.ec.gc.ca/science/rpn.comm/license.html
 !
-!This software is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; 
-!without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. 
+!This software is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+!without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 !See the above mentioned License/Disclaimer for more details.
-!You should have received a copy of the License/Disclaimer along with this software; 
-!if not, you can write to: EC-RPN COMM Group, 2121 TransCanada, suite 500, Dorval (Quebec), 
+!You should have received a copy of the License/Disclaimer along with this software;
+!if not, you can write to: EC-RPN COMM Group, 2121 TransCanada, suite 500, Dorval (Quebec),
 !CANADA, H9P 1J3; or send e-mail to service.rpn@ec.gc.ca
 !-------------------------------------- LICENCE END --------------------------------------
 
 module cpl_itf
 
     use mpi
-    use, intrinsic :: iso_fortran_env, only: REAL64,                &
+    use, intrinsic :: iso_fortran_env, only: REAL32, REAL64,        &
                                              INT64,                 &
                                              stdin => input_unit,   &
                                              stdout => output_unit, &
                                              stderr => error_unit
-    use com_cpl,     only: atm_master
-    use cancpl_gem,  only: cpl_cancpl_send_fields, cpl_cancpl_recv_fields
     use cancpl_gem,  only: cpl_cancpl_init
+    use cpl_gem_mod, only: cpl_init_grid_params
+    use cpl_gem_mod, only: cpl_send_fields, cpl_recv_fields
 
     implicit none
 
@@ -40,9 +40,8 @@ module cpl_itf
     ! Externally-accessible constants and variables
     integer, parameter :: CPL_COMPATIBILITY_LVL = 2
 
-    real(kind = REAL64) :: coupling_freq = 3*3600   ! seconds (currently hard coded for 3 hours)
-    real(kind = REAL64) :: gem_step
-    integer :: model_communicator                   ! communicator that will encapsulate the entire model comm world (ocn, cpl, agm)
+    real(kind = REAL32) :: coupling_freq = 3.0*3600.0  ! seconds (currently hard coded for 3 hours)
+    real(kind = REAL32) :: gem_step
 
 contains
       integer function cpl_nml (F_namelistf_S, F_unout)
@@ -57,8 +56,9 @@ contains
 
       integer function cpl_init (F_path_S, F_print_L, F_unout, F_dateo, F_dt,       &
                                     F_ni, F_nj, F_phy_gni, F_phy_gnj, F_nk,         &
-                                    F_phy_i0, F_phy_j0, F_ntrac, F_im, F_iosic,     &
-                                    F_iowat, itrac_co2, F_earths_radius)
+                                    F_phy_i0, F_phy_j0, F_isbeg, F_ntrac, F_im,     &
+                                    F_iosic, F_iowat, itrac_co2, F_earths_radius,   &
+                                    F_biogeochem_l, F_river_routing_l)
 
             !===================================
             !> @author
@@ -67,6 +67,8 @@ contains
             !> Initialize coupling
             !
             !===================================
+            use cpl_gem_vars, only: cpl_send_nvars, cpl_recv_nvars, &
+                                    cpl_send_xch_names, cpl_recv_xch_names, cpl_myproc
 
             implicit none
 !!!#include <arch_specific.hf>
@@ -77,10 +79,15 @@ contains
             integer, intent(in)          :: F_dateo, F_unout, F_nk, F_ni, F_nj, &
                                             F_phy_gni, F_phy_gnj, F_phy_i0, F_phy_j0, &
                                             F_ntrac, F_im, F_iosic, F_iowat, itrac_co2
+            integer, intent(in)          :: F_isbeg
+            logical, intent(in)          :: F_biogeochem_l, F_river_routing_l
             real   , intent(in)          :: F_dt, F_earths_radius
 
             ! LOCAL
             integer :: steps_between_coupling_cycles
+            real(kind=REAL32), dimension(F_phy_gni, F_phy_gnj*2) :: cell_area_glb
+            real(kind=REAL32), dimension(F_phy_gni, F_phy_gnj*2) :: lon_coord_glb
+            real(kind=REAL32), dimension(F_phy_gni, F_phy_gnj*2) :: lat_coord_glb
 
             ! EXTERNAL FUNCTIONS
             ! TODO: any reason why we can't include cpl_gem_init in a module?
@@ -92,20 +99,31 @@ contains
             cpl_init = cpl_gem_init(F_path_S, F_print_L, F_unout, F_dateo, F_dt, &
                                     F_ni, F_nj, F_phy_gni, F_phy_gnj, F_nk,      &
                                     F_phy_i0, F_phy_j0,                          &
-                                    F_ntrac, F_im, F_iosic, F_iowat, itrac_co2)
+                                    F_ntrac, F_im, F_iosic, F_iowat, itrac_co2,  &
+                                    F_biogeochem_l, F_river_routing_l)
 
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             ! Initialize CanCPL machinery
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            ! call cpl_init_grid_params()
+
             gem_step = F_dt
             steps_between_coupling_cycles = coupling_freq / gem_step
-            call cpl_cancpl_init( number_of_longitudes = int(360, INT64), &
-                                  number_of_latitudes = int(180, INT64), &
-                                  earths_radius = real(F_earths_radius, REAL64), &
-                                  agcm_timestep = real(F_dt, REAL64), &
-                                  number_of_steps_between_coupling = int(steps_between_coupling_cycles, INT64), &
-                                  with_biogeochem = .true., &
-                                  model_comm = model_communicator )
+            if (cpl_myproc == 0) then
+               call cpl_init_grid_params(cell_area_glb, lon_coord_glb, lat_coord_glb)
+
+               call cpl_cancpl_init(number_of_longitudes = int(F_phy_gni, INT64), &
+                                    number_of_latitudes = int(F_phy_gnj*2, INT64), &
+                                    earths_radius = real(F_earths_radius, REAL64), &
+                                    agcm_timestep = real(F_dt, REAL64), &
+                                    atm_lat_gem = lat_coord_glb, atm_lon_gem = lon_coord_glb, &
+                                    cell_area_gem = cell_area_glb, &
+                                    n_send_vars = cpl_send_nvars, send_vars = cpl_send_xch_names, &
+                                    n_recv_vars = cpl_recv_nvars, recv_vars = cpl_recv_xch_names, &
+                                    number_of_steps_between_coupling = int(steps_between_coupling_cycles, INT64), &
+                                    with_biogeochem = F_biogeochem_l)
+            end if
+
             return
       end function cpl_init
 
@@ -151,7 +169,7 @@ contains
                 send_fields = .true.
                 receive_fields = .true.
             else
-                time_elapsed_after_previous_step = F_stepcount * gem_step
+                time_elapsed_after_previous_step = float(F_stepcount) * gem_step
                 if ( mod(time_elapsed_after_previous_step, coupling_freq) == 0 ) then
                     ! the previous time-step was a coupling time-step. Get the updated
                     !   ocn fields from the coupler, and send our new fields
@@ -164,10 +182,10 @@ contains
             ! Communicate (if needed)!
             !~~~~~~~~~~~~~~~~~~~~~~~~~~
             if ( receive_fields ) then
-                call cpl_cancpl_recv_fields()
+                call cpl_recv_fields(F_stepcount)
             endif
             if ( send_fields ) then
-                call cpl_cancpl_send_fields()
+                call cpl_send_fields(F_stepcount)
             endif
             return
       end subroutine cpl_step
@@ -201,16 +219,11 @@ contains
 
       subroutine cpl_terminate (F_pcomm_L)
           implicit none
-!!!#include <arch_specific.hf>
           logical, intent(in) :: F_pcomm_L
-          integer :: myrank, ierror
 
           ! Before shutting down the coupler, send the final physics fields to it so it can
           !     store them in the restart.
-          call MPI_COMM_RANK ( model_communicator, myrank, ierror )
-          if ( myrank == atm_master ) then
-              call cpl_cancpl_send_fields()
-          endif
+          call cpl_send_fields(0)
           return
       end subroutine cpl_terminate
 

@@ -4,12 +4,12 @@
 !! @author Routine author name(s)
 !
 module cpl_gem_mod
- use cpl_gem_vars,      only: lni => cpl_phy_lni, lnj => cpl_phy_lnj, &
-                                gni => cpl_phy_gni, gnj => cpl_phy_gnj, &
-                                cpl_lcl_i0, cpl_lcl_j0, glb_i0_j0, cpl_numproc, &
-                                cpl_myproc, cpl_ptopo_color, cpl_debug_L, Grd_yinyang_L, &
-                                cpl_window, cpl_comm_data
- use com_cpl,           only: recv_data_rec, send_data_rec, cpl_master
+ use cpl_gem_vars,     only: lni => cpl_phy_lni, lnj => cpl_phy_lnj, &
+                             gni => cpl_phy_gni, gnj => cpl_phy_gnj, &
+                             cpl_lcl_i0, cpl_lcl_j0, glb_i0_j0, cpl_numproc, &
+                             cpl_myproc, cpl_ptopo_color, cpl_debug_L, Grd_yinyang_L, &
+                             cpl_window, cpl_comm_data
+ use cancpl_gem,       only: cancpl_recv_fld, cancpl_send_fld
  use rpn_comm_itf_mod
  use, intrinsic :: iso_fortran_env, only: INT64, REAL64, REAL32, &
                                           stdout => output_unit, stderr => error_unit
@@ -17,15 +17,16 @@ module cpl_gem_mod
  public  :: cpl_init_fields
  public  :: cpl_recv_fields
  public  :: cpl_send_fields
+ public  :: cpl_init_grid_params
  private :: get_grid_params
  private :: priv_send_field
  private :: priv_recv_field
+ private :: yy_global_coll
 
  contains
 
   subroutine cpl_init_fields(kount)
-    use cpl_gem_vars, only: cpl_init_vars, cpl_init_l, ind_flkr, ind_flku, ind_flnd, &
-                       ind_dlat, ind_dlon, ind_dxdy
+    use cpl_gem_vars, only: cpl_init_vars, cpl_init_l, ind_flkr, ind_flku, ind_flnd
 
     implicit none
     integer, intent(in) :: kount
@@ -37,29 +38,11 @@ module cpl_gem_mod
 !
 ! Local variables
 !
-!    real(kind=REAL64), dimension(gni, gnj) :: cell_area
-!    real(kind=REAL64), dimension(gni, gnj) :: lon_coord
-!    real(kind=REAL64), dimension(gni, gnj) :: lat_coord
-
     if (.not. cpl_init_l) then
        call cpl_bus_io("INIT")
        fld(:, :) = cpl_init_vars(:, :, ind_flnd) + &
                    cpl_init_vars(:, :, ind_flkr) + cpl_init_vars(:, :, ind_flku)
        cpl_name = "FLND_atm"
-       call priv_send_field(fld, cpl_name, kount, ier)
-
-!       if (cpl_myproc == 0) call get_grid_params(lon_coord, lat_coord, cell_area)
-       ! Send the grid cell center latitudes
-       cpl_name = "DLAT_atm"
-       fld(:, :) = cpl_init_vars(:, :, ind_dlat)
-       call priv_send_field(fld, cpl_name, kount, ier)
-       ! Send the grid cell center longitudes
-       cpl_name = "DLON_atm"
-       fld(:, :) = cpl_init_vars(:, :, ind_dlon)
-       call priv_send_field(fld, cpl_name, kount, ier)
-       ! Send the grid cell area data
-       cpl_name = "AREA_atm"
-       fld(:, :) = cpl_init_vars(:, :, ind_dxdy)
        call priv_send_field(fld, cpl_name, kount, ier)
 
        cpl_init_l = .true.
@@ -68,6 +51,36 @@ module cpl_gem_mod
     return
   end subroutine cpl_init_fields
 
+  subroutine cpl_init_grid_params(cell_area_glb, lon_coord_glb, lat_coord_glb)
+
+    implicit none
+
+    real(kind=REAL32), dimension(gni, gnj*2) :: cell_area_glb
+    real(kind=REAL32), dimension(gni, gnj*2) :: lon_coord_glb
+    real(kind=REAL32), dimension(gni, gnj*2) :: lat_coord_glb
+
+    real(kind=REAL32), dimension(gni, gnj) :: cell_area_grd
+    real(kind=REAL32), dimension(gni, gnj) :: lon_coord_grd
+    real(kind=REAL32), dimension(gni, gnj) :: lat_coord_grd
+
+    if (cpl_myproc /= 0) return
+
+    call get_grid_params(lon_coord_grd, lat_coord_grd, cell_area_grd)
+    if (Grd_yinyang_L) then
+
+       call yy_global_coll(lat_coord_glb, lat_coord_grd)
+       call yy_global_coll(lon_coord_glb, lon_coord_grd)
+       call yy_global_coll(cell_area_glb, cell_area_grd)
+
+    else
+
+       lat_coord_glb(1:gni, 1:gnj) = lat_coord_grd(1:gni, 1:gnj)
+       lon_coord_glb(1:gni, 1:gnj) = lon_coord_grd(1:gni, 1:gnj)
+       cell_area_glb(1:gni, 1:gnj) = cell_area_grd(1:gni, 1:gnj)
+    end if
+
+    return
+  end subroutine cpl_init_grid_params
 !
   subroutine cpl_recv_fields(kount)
     use cpl_gem_vars, only: cpl_recv_vars, cpl_recv_xch_names, cpl_recv_nvars
@@ -80,6 +93,8 @@ module cpl_gem_mod
     character(len=16) :: cpl_name
     real, dimension(lni, lnj) :: fld
 
+    !if (cpl_myproc == 0 .and. cpl_ptopo_color == 0) &
+    !   call recv_data_rec(msg, cpl_master, "MSG")
     do ivar = 1, cpl_recv_nvars
        cpl_name = trim(cpl_recv_xch_names(ivar)) // '_atm'
        call priv_recv_field(fld, cpl_name, kount, ier)
@@ -112,6 +127,10 @@ module cpl_gem_mod
 
        call priv_send_field(fld, cpl_name, kount, ier)
     end do
+    ! if (cpl_myproc == 0 .and. cpl_ptopo_color == 0) then
+    !    msg(:) = 1
+    !    call send_data_rec(msg, cpl_master, "MSG")
+    ! end if
 
     return
   end subroutine cpl_send_fields
@@ -122,9 +141,9 @@ module cpl_gem_mod
    use tdpack_const, only: pi_8, rayt_8
    implicit none
 
-   real(kind=REAL64), dimension(gni, gnj), intent(out) :: lon_coord
-   real(kind=REAL64), dimension(gni, gnj), intent(out) :: lat_coord
-   real(kind=REAL64), dimension(gni, gnj), intent(out) :: cell_area
+   real(kind=REAL32), dimension(gni, gnj), intent(out) :: lon_coord
+   real(kind=REAL32), dimension(gni, gnj), intent(out) :: lat_coord
+   real(kind=REAL32), dimension(gni, gnj), intent(out) :: cell_area
 
    integer :: istat
    integer :: ier
@@ -144,8 +163,8 @@ module cpl_gem_mod
    real(kind=REAL64) :: Grd_xl_8
    real(kind=REAL64) :: Grd_y0_8
    real(kind=REAL64) :: Grd_yl_8
+   real(kind=REAL64), dimension(gni, gnj) :: cell_area_8
    real, dimension(gni + 1, gnj + 1) :: loneg, lateg
-   real, allocatable, dimension(:, :) :: loncr, latcr
    real, allocatable, dimension(:) :: xpi
    real, allocatable, dimension(:) :: ypi
    real(kind=REAL64), allocatable, dimension(:) :: posx_8
@@ -216,18 +235,15 @@ module cpl_gem_mod
    do jj = 1, gnj
       j2 = jj + gphy_j0 - 1
       do ii = 1, gni
-         cell_area(ii, jj) = del_xy_8 * cos(posy_8(j2) * deg2rad_8)
+         cell_area_8(ii, jj) = del_xy_8 * cos(posy_8(j2) * deg2rad_8)
       end do
    end do
+   cell_area = real(cell_area_8, kind=REAL32)
 
    deallocate (posx_8, posy_8, xpi, ypi)
 
    ! True grid (lat/lon) centers
-   allocate(latcr(gni, gnj), loncr(gni, gnj))
-   ier = gdll(glbphy_gid, latcr, loncr)
-   lon_coord = real(loncr, kind=REAL64)
-   lat_coord = real(latcr, kind=REAL64)
-   deallocate(latcr, loncr)
+   ier = gdll(glbphy_gid, lat_coord, lon_coord)
 
    ! True grid (lat/lon) edges
    ier = gdll(dgid, lateg, loneg)
@@ -244,13 +260,9 @@ module cpl_gem_mod
    character(len=16),         intent(in) :: cpl_name
    real, dimension(lni, lnj), intent(in) :: lcl_fld
 
-   real(kind=REAL64), allocatable, dimension(:, :) :: cpl_xchg
    real, allocatable, dimension(:, :)  :: cpl_var_grd
    real, allocatable, dimension(:, :) :: cpl_var_glb
    real, allocatable, dimension(:) :: vec0
-   real, allocatable, dimension(:, :) :: vec1
-   real, allocatable, dimension(:, :) :: vec2
-   integer(kind = INT64), dimension(8) :: ibuf
    integer :: iproc
    integer :: jbuf
    integer :: stat
@@ -302,51 +314,22 @@ module cpl_gem_mod
    end if
    deallocate(vec0)
 
+   ! Send the global data to the coupler
    if (cpl_myproc == 0) then
 
+      if (cpl_debug_L) &
+         write(stdout, *) "Sending coupler field ", trim(cpl_name), " at ", kount
       if (Grd_yinyang_L) then
-         ! Merge from Yang (couleur 1) to Yin (couleur 0)
-         ! reshape must have equal elements in src and destination
-         tag = 401
 
-         if (cpl_ptopo_color == 0) then
-            allocate(cpl_var_glb(gni, gnj*2))
-            cpl_var_glb(1:gni, 1:gnj) = cpl_var_grd(1:gni, 1:gnj)
-            deallocate(cpl_var_grd)
+         allocate(cpl_var_glb(gni, gnj*2))
+         call yy_global_coll(cpl_var_glb, cpl_var_grd, cpl_name)
 
-            allocate(vec2(gni * gnj, 2))
-            vec2 = reshape(cpl_var_glb(:, :), [gni * gnj, 2])
-            call RPN_COMM_recv(vec2(1,2), gni * gnj, 'MPI_REAL', 1, tag, 'GRIDPEERS', stat, ierr)
-            cpl_var_glb(:, :) = reshape(vec2, [gni, gnj*2])
-
-            deallocate(vec2)
-            ! Send the global data to the coupler
-    !*       allocate(cpl_xchg(gni, gnj*2))
-    !*       cpl_xchg = real(cpl_var_glb, REAL64)
-    !*       call send_data_rec(r_data = cpl_xchg, dest = cpl_master, rec_name = trim(cpl_name))
-    !*       deallocate(cpl_xchg)
-            deallocate(cpl_var_glb)
-
-         else
-
-            allocate(vec1(gni * gnj, 1))
-            vec1 = reshape(cpl_var_grd(:, :), [gni * gnj, 1])
-            call RPN_COMM_send(vec1, gni*gnj, 'MPI_REAL', 0, tag, 'GRIDPEERS', ierr)
-
-            deallocate(vec1, cpl_var_grd)
-         end if
-
+         deallocate(cpl_var_glb)
       else ! if .not. Grd_yinyang_L
 
-         ! Send the global data to the coupler
-    !*   allocate(cpl_xchg(gni, gnj))
-    !*   cpl_xchg = real(cpl_var_grd, REAL64)
-    !*   call send_data_rec(r_data = cpl_xchg, dest = cpl_master, rec_name = trim(cpl_name))
-    !*   deallocate(cpl_xchg)
-         deallocate(cpl_var_grd)
+         call cancpl_send_fld(cpl_var_grd, cpl_name)
       end if
-      if (cpl_debug_L) &
-         write(stdout, *) "Sending coupler field ", trim(cpl_name), " at ", kount !trim(cpl_time_string)
+      deallocate(cpl_var_grd)
 
    end if
 
@@ -362,12 +345,10 @@ module cpl_gem_mod
    character(len=16),         intent(in)  :: cpl_name
    real, dimension(lni, lnj), intent(out) :: lcl_fld
 
-   real(kind=REAL64), allocatable, dimension(:, :) :: cpl_xchg
    real, allocatable, dimension(:, :) :: cpl_var_grd
    real, allocatable, dimension(:, :) :: cpl_var_glb
    real, allocatable, dimension(:)    :: vec1
    real, allocatable, dimension(:, :) :: vec2
-   integer(kind = INT64), dimension(8) :: ibuf
    integer :: iproc
    integer :: jbuf
    integer :: stat
@@ -385,11 +366,8 @@ module cpl_gem_mod
          if (cpl_ptopo_color == 0) then
             allocate(vec2(gni * gnj, 2))
             allocate(cpl_var_glb(gni, gnj*2))
-!*            allocate(cpl_xchg(gni, gnj*2))
-!*            call recv_data_rec(r_data = cpl_xchg, ibuf = ibuf, origin = cpl_master, &
-!*                               rec_name = cpl_name)
-!*            cpl_var_glb = real(cpl_xchg, REAL32)
-!*            deallocate(cpl_xchg)
+
+            call cancpl_recv_fld(cpl_var_glb, cpl_name)
             cpl_var_glb = 0.0  !!! TEMP: To be removed !!!
 
             ! Send data from Yin (couleur 0) to Yang (couleur 1)
@@ -407,12 +385,10 @@ module cpl_gem_mod
          end if
 
       else ! if .not. Grd_yinyang_L
-!*         allocate(cpl_xchg(gni, gnj))
-!*         call recv_data_rec(r_data = cpl_xchg, ibuf = ibuf, origin = cpl_master, &
-!*                            rec_name = cpl_name)
-!*         cpl_var_grd = real(cpl_xchg, REAL32)
-!*         deallocate(cpl_xchg)
-           cpl_var_grd = 0.0  !!! TEMP: To be removed !!!
+
+         call cancpl_recv_fld(cpl_var_grd, cpl_name)
+         cpl_var_grd = 0.0  !!! TEMP: To be removed !!!
+
       end if
       if (cpl_debug_L) &
          write(stdout, *) "Receiving coupler field ", trim(cpl_name), " at ", kount !trim(cpl_time_string)
@@ -468,5 +444,42 @@ module cpl_gem_mod
 
    return
   end subroutine priv_recv_field
+
+  subroutine yy_global_coll(cpl_var_glb, cpl_var_grd, cpl_name)
+   real, dimension(gni, gnj),   intent(in)  :: cpl_var_grd
+   real, dimension(gni, gnj*2), intent(out) :: cpl_var_glb
+   character(len=16), optional, intent(in)  :: cpl_name
+
+   real, allocatable, dimension(:, :) :: vec1
+   real, allocatable, dimension(:, :) :: vec2
+   integer :: tag
+
+   ! Merge from Yang (couleur 1) to Yin (couleur 0)
+   ! reshape must have equal elements in src and destination
+   tag = 401
+
+   if (cpl_ptopo_color == 0) then
+      cpl_var_glb(1:gni, 1:gnj) = cpl_var_grd(1:gni, 1:gnj)
+
+      allocate(vec2(gni * gnj, 2))
+      vec2 = reshape(cpl_var_glb(:, :), [gni * gnj, 2])
+      call RPN_COMM_recv(vec2(1,2), gni * gnj, 'MPI_REAL', 1, tag, 'GRIDPEERS', stat, ierr)
+      cpl_var_glb(:, :) = reshape(vec2, [gni, gnj*2])
+
+      if (present(cpl_name)) call cancpl_send_fld(cpl_var_glb, cpl_name)
+      deallocate(vec2)
+
+   else
+
+      allocate(vec1(gni * gnj, 1))
+      vec1 = reshape(cpl_var_grd(:, :), [gni * gnj, 1])
+      call RPN_COMM_send(vec1, gni*gnj, 'MPI_REAL', 0, tag, 'GRIDPEERS', ierr)
+
+      deallocate(vec1)
+      cpl_var_glb = 0.0
+   end if
+
+   return
+  end subroutine yy_global_coll
 
  end module cpl_gem_mod

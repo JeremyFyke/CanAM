@@ -36,9 +36,6 @@
   integer :: ind_flnd = 0
   integer :: ind_flkr = 0
   integer :: ind_flku = 0
-  integer :: ind_dlat = 0
-  integer :: ind_dlon = 0
-  integer :: ind_dxdy = 0
   integer :: cpl_init_nvars = 0
 
   character(len=16), allocatable, dimension(:)  :: cpl_init_bus_names

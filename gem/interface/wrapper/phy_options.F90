@@ -147,7 +147,15 @@ module phy_options
    !# Height at which to compute anemomenter-level winds (m)
    real              :: zu = 10.0
 
-   namelist /canam_gem_cfgs/ run_start_s, canam_init_run_l, zt, zu
+   ! * Ocean coupling options
+   ! Logical to indicate if ocean coupling is enabled
+   logical           :: cplocn_l = .false.
+   ! Logical to indicate if the ocean bio-geochemistry option is enabled or not
+   logical           :: biogeochem_l = .true.
+   ! Logical to indicate if the river routing option is enabled or not
+   logical           :: river_routing_l = .false.
+   namelist /canam_gem_cfgs/ run_start_s, canam_init_run_l, zt, zu, &
+                             cplocn_l, biogeochem_l, river_routing_l
 
  contains
 

@@ -6,7 +6,8 @@
  integer function cpl_gem_init (F_path_S, F_print_L, F_unout, F_dateo, F_dt, &
                                 F_ni, F_nj, F_phy_gni, F_phy_gnj, F_nk,      &
                                 F_phy_i0, F_phy_j0, &
-                                F_ntrac, F_im, F_iosic, F_iowat, itrac_co2)
+                                F_ntrac, F_im, F_iosic, F_iowat, itrac_co2,  &
+                                F_biogeochem_l, F_river_routing_l)
    use cpl_gem_vars
    use wb_itf_mod,       only: WB_OK, wb_get
    use mpi
@@ -20,6 +21,7 @@
    integer, intent(in)          :: F_dateo, F_unout, F_nk, F_ni, F_nj, &
                                    F_phy_gni, F_phy_gnj, F_phy_i0, F_phy_j0, &
                                    F_ntrac, F_im, F_iosic, F_iowat, itrac_co2
+   logical, intent(in)          :: F_biogeochem_l, F_river_routing_l
    real   , intent(in)          :: F_dt
 
    integer :: istat
@@ -61,9 +63,6 @@
    CPL_VAR(ind_flnd, 'FLNDROW', 'FLND', 'Land mask')
    CPL_VAR(ind_flkr, 'FLKRROW', 'FLKR', 'Resolved Lake Fraction')
    CPL_VAR(ind_flku, 'FLKUROW', 'FLKU', 'Unresolved Lake Fraction')
-   CPL_VAR(ind_dlat, 'DLAT',    'DLAT', 'Model latitude in radians')
-   CPL_VAR(ind_dlon, 'DLON',    'DLON', 'Model longitude in radians')
-   CPL_VAR(ind_dxdy, 'DXDY',    'AREA', 'Grid cell area')
    cpl_init_nvars = nvars
    ! Allocate memory space for the 2D coupler_in array
    allocate(cpl_init_vars(cpl_phy_lni, cpl_phy_lnj, cpl_init_nvars))
@@ -88,9 +87,13 @@
    CPL_VAR(ind_bwgi, 'BWGIROL',  'BWGI', 'sea ice fresh water budget')
    CPL_VAR(ind_slim, 'SLIMROL',  'SLIM', 'non-solar sensitivity to temperature over sea ice')
    CPL_VAR(ind_swal, 'SWAROL',   'SWMX', 'mixed 10 meter wind')
+   if (F_biogeochem_l) then
    CPL_VAR(ind_psll, 'PMSLROL',  'PMSL', 'mean sea level pressure')
    CPL_VAR(ind_xsrf, 'XSRFROL',  'CO2 ', 'atm co2 concentration')
+   end if
+!   if (F_river_routing_l) then
 !   CPL_VAR(ind_rivo, 'RIVOGRD',  'RIVO', 'river discharge')
+!   end if
    cpl_send_nvars = nvars
    !
    ! Allocate memory space for the 2D coupler_in array
@@ -106,7 +109,9 @@
    CPL_VAR(ind_sic,  'SICROW',  'SIC   ', 'ice water equivalent of sea ice (avg over ocn and ice')
    CPL_VAR(ind_snot, 'SNOROT',  'SNO   ', 'snow water equivalent over sea ice')
    CPL_VAR(ind_gtt,  'GTROT',   'GT    ', 'sea surface temperatures')
+   if (F_biogeochem_l) then
    CPL_VAR(ind_fco2, 'FSGOROL', 'CO2flx', 'CO2 flux')
+   end if
 !   CPL_VAR(ind_gtx,  'GTROX',   )
    cpl_recv_nvars = nvars
    !

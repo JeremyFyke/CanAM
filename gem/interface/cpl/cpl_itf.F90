@@ -22,9 +22,11 @@ module cpl_itf
                                              stdin => input_unit,   &
                                              stdout => output_unit, &
                                              stderr => error_unit
+    use com_cpl,     only: atm_master
     use cancpl_gem,  only: cpl_cancpl_init
     use cpl_gem_mod, only: cpl_init_grid_params
-    use cpl_gem_mod, only: cpl_send_fields, cpl_recv_fields
+    !use cpl_gem_mod, only: cpl_send_fields, cpl_recv_fields
+    use cancpl_gem, only: cpl_cancpl_send_fields, cpl_cancpl_recv_fields
 
     implicit none
 
@@ -40,8 +42,9 @@ module cpl_itf
     ! Externally-accessible constants and variables
     integer, parameter :: CPL_COMPATIBILITY_LVL = 2
 
-    real(kind = REAL32) :: coupling_freq = 3.0*3600.0  ! seconds (currently hard coded for 3 hours)
+    real(kind = REAL32) :: coupling_freq = 3*3600   ! seconds (currently hard coded for 3 hours)
     real(kind = REAL32) :: gem_step
+    integer :: model_communicator                   ! communicator that will encapsulate the entire model comm world (ocn, cpl, agm)
 
 contains
       integer function cpl_nml (F_namelistf_S, F_unout)
@@ -85,9 +88,11 @@ contains
 
             ! LOCAL
             integer :: steps_between_coupling_cycles
-            real(kind=REAL32), dimension(F_phy_gni, F_phy_gnj*2) :: cell_area_glb
-            real(kind=REAL32), dimension(F_phy_gni, F_phy_gnj*2) :: lon_coord_glb
-            real(kind=REAL32), dimension(F_phy_gni, F_phy_gnj*2) :: lat_coord_glb
+            real(kind=REAL32), dimension(F_phy_gni  ,  F_phy_gnj   *2) :: cell_area_glb
+            real(kind=REAL32), dimension(F_phy_gni  ,  F_phy_gnj   *2) :: center_lon_coord_glb
+            real(kind=REAL32), dimension(F_phy_gni  ,  F_phy_gnj   *2) :: center_lat_coord_glb
+            real(kind=REAL32), dimension(F_phy_gni+1, (F_phy_gnj+1)*2) :: corner_lon_coord_glb
+            real(kind=REAL32), dimension(F_phy_gni+1, (F_phy_gnj+1)*2) :: corner_lat_coord_glb
 
             ! EXTERNAL FUNCTIONS
             ! TODO: any reason why we can't include cpl_gem_init in a module?
@@ -102,27 +107,26 @@ contains
                                     F_ntrac, F_im, F_iosic, F_iowat, itrac_co2,  &
                                     F_biogeochem_l, F_river_routing_l)
 
+            ! gather global coordinate info onto root tasks for Yin/Yang
+            if (cpl_myproc == 0) then
+               call cpl_init_grid_params(cell_area_glb, &
+                                         center_lon_coord_glb, center_lat_coord_glb, &
+                                         corner_lon_coord_glb, corner_lat_coord_glb)
+            end if
+
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             ! Initialize CanCPL machinery
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            ! call cpl_init_grid_params()
-
             gem_step = F_dt
             steps_between_coupling_cycles = coupling_freq / gem_step
-            if (cpl_myproc == 0) then
-               call cpl_init_grid_params(cell_area_glb, lon_coord_glb, lat_coord_glb)
 
-               call cpl_cancpl_init(number_of_longitudes = int(F_phy_gni, INT64), &
-                                    number_of_latitudes = int(F_phy_gnj*2, INT64), &
-                                    earths_radius = real(F_earths_radius, REAL64), &
-                                    agcm_timestep = real(F_dt, REAL64), &
-                                    atm_lat_gem = lat_coord_glb, atm_lon_gem = lon_coord_glb, &
-                                    cell_area_gem = cell_area_glb, &
-                                    n_send_vars = cpl_send_nvars, send_vars = cpl_send_xch_names, &
-                                    n_recv_vars = cpl_recv_nvars, recv_vars = cpl_recv_xch_names, &
-                                    number_of_steps_between_coupling = int(steps_between_coupling_cycles, INT64), &
-                                    with_biogeochem = F_biogeochem_l)
-            end if
+            call cpl_cancpl_init(number_of_longitudes = int(360, INT64), &
+                                 number_of_latitudes = int(180, INT64), &
+                                 earths_radius = real(F_earths_radius, REAL64), &
+                                 agcm_timestep = real(F_dt, REAL64), &
+                                 number_of_steps_between_coupling = int(steps_between_coupling_cycles, INT64), &
+                                 with_biogeochem = F_biogeochem_l, &
+                                 model_comm = model_communicator)
 
             return
       end function cpl_init
@@ -182,10 +186,10 @@ contains
             ! Communicate (if needed)!
             !~~~~~~~~~~~~~~~~~~~~~~~~~~
             if ( receive_fields ) then
-                call cpl_recv_fields(F_stepcount)
+                call cpl_cancpl_recv_fields()
             endif
             if ( send_fields ) then
-                call cpl_send_fields(F_stepcount)
+                call cpl_cancpl_send_fields()
             endif
             return
       end subroutine cpl_step
@@ -220,10 +224,14 @@ contains
       subroutine cpl_terminate (F_pcomm_L)
           implicit none
           logical, intent(in) :: F_pcomm_L
+          integer :: myrank, ierror
 
           ! Before shutting down the coupler, send the final physics fields to it so it can
           !     store them in the restart.
-          call cpl_send_fields(0)
+          call MPI_COMM_RANK ( model_communicator, myrank, ierror )
+          if ( myrank == atm_master ) then
+              call cpl_cancpl_send_fields()
+          endif
           return
       end subroutine cpl_terminate
 

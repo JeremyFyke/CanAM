@@ -13,7 +13,6 @@
    use mpi
    use rpn_comm_itf_mod, only: RPN_COMM_GRID, RPN_COMM_comm
    use iso_c_binding,    only: c_f_pointer, c_ptr
-   use com_cpl,          only: init_common_coupler_parameters, cpl_initialize_events
 
    implicit none
    character(len=*), intent(in) :: F_path_S
@@ -150,16 +149,6 @@
                          basepntr, cpl_window, istat)
    call c_f_pointer(basepntr, cpl_comm_data, shape=[cpl_phy_lni * cpl_phy_lnj] )
    cpl_comm_data = 0.0
-
-   !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   ! load common coupelr namelist params
-   !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!   call init_common_coupler_parameters()
-
-   !~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   ! Initialize the events list
-   !~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!   call cpl_initialize_events()
 
    cpl_gem_init = 1
 

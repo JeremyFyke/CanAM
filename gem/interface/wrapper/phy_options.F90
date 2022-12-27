@@ -149,7 +149,7 @@ module phy_options
 
    ! * Ocean coupling options
    ! Logical to indicate if ocean coupling is enabled
-   logical           :: cplocn_l = .false.
+   logical           :: cplocn_l = .true.
    ! Logical to indicate if the ocean bio-geochemistry option is enabled or not
    logical           :: biogeochem_l = .true.
    ! Logical to indicate if the river routing option is enabled or not

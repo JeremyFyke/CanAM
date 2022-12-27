@@ -51,32 +51,42 @@ module cpl_gem_mod
     return
   end subroutine cpl_init_fields
 
-  subroutine cpl_init_grid_params(cell_area_glb, lon_coord_glb, lat_coord_glb)
+  subroutine cpl_init_grid_params(cell_area_glb, center_lon_coord_glb, center_lat_coord_glb, &
+                                    corner_lon_coord_glb, corner_lat_coord_glb)
 
     implicit none
 
-    real(kind=REAL32), dimension(gni, gnj*2) :: cell_area_glb
-    real(kind=REAL32), dimension(gni, gnj*2) :: lon_coord_glb
-    real(kind=REAL32), dimension(gni, gnj*2) :: lat_coord_glb
+    real(kind=REAL32), dimension(gni  ,  gnj   *2), intent(out) :: cell_area_glb
+    real(kind=REAL32), dimension(gni  ,  gnj   *2), intent(out) :: center_lon_coord_glb
+    real(kind=REAL32), dimension(gni  ,  gnj   *2), intent(out) :: center_lat_coord_glb
+    real(kind=REAL32), dimension(gni+1, (gnj+1)*2), intent(out) :: corner_lon_coord_glb
+    real(kind=REAL32), dimension(gni+1, (gnj+1)*2), intent(out) :: corner_lat_coord_glb
 
-    real(kind=REAL32), dimension(gni, gnj) :: cell_area_grd
-    real(kind=REAL32), dimension(gni, gnj) :: lon_coord_grd
-    real(kind=REAL32), dimension(gni, gnj) :: lat_coord_grd
+    real(kind=REAL32), dimension(gni  , gnj  ) :: cell_area_grd
+    real(kind=REAL32), dimension(gni  , gnj  ) :: center_lon_coord_grd
+    real(kind=REAL32), dimension(gni  , gnj  ) :: center_lat_coord_grd
+    real(kind=REAL32), dimension(gni+1, gnj+1) :: corner_lon_coord_grd
+    real(kind=REAL32), dimension(gni+1, gnj+1) :: corner_lat_coord_grd
 
     if (cpl_myproc /= 0) return
 
-    call get_grid_params(lon_coord_grd, lat_coord_grd, cell_area_grd)
+    call get_grid_params(center_lon_coord_grd, center_lat_coord_grd, cell_area_grd, &
+                            corner_lon_coord_grd, corner_lat_coord_grd)
     if (Grd_yinyang_L) then
 
-       call yy_global_coll(lat_coord_glb, lat_coord_grd)
-       call yy_global_coll(lon_coord_glb, lon_coord_grd)
+       call yy_global_coll(center_lat_coord_glb, center_lat_coord_grd)
+       call yy_global_coll(center_lon_coord_glb, center_lon_coord_grd)
        call yy_global_coll(cell_area_glb, cell_area_grd)
+       call yy_global_coll(corner_lat_coord_glb, corner_lat_coord_grd)
+       call yy_global_coll(corner_lon_coord_glb, corner_lon_coord_grd)
 
     else
 
-       lat_coord_glb(1:gni, 1:gnj) = lat_coord_grd(1:gni, 1:gnj)
-       lon_coord_glb(1:gni, 1:gnj) = lon_coord_grd(1:gni, 1:gnj)
-       cell_area_glb(1:gni, 1:gnj) = cell_area_grd(1:gni, 1:gnj)
+       center_lat_coord_glb(1:gni  , 1:gnj  ) = center_lat_coord_grd(1:gni  , 1:gnj  )
+       center_lon_coord_glb(1:gni  , 1:gnj  ) = center_lon_coord_grd(1:gni  , 1:gnj  )
+              cell_area_glb(1:gni  , 1:gnj  ) =        cell_area_grd(1:gni  , 1:gnj  )
+       corner_lat_coord_glb(1:gni+1, 1:gnj+1) = corner_lat_coord_grd(1:gni+1, 1:gnj+1)
+       corner_lon_coord_glb(1:gni+1, 1:gnj+1) = corner_lon_coord_grd(1:gni+1, 1:gnj+1)
     end if
 
     return
@@ -135,15 +145,19 @@ module cpl_gem_mod
     return
   end subroutine cpl_send_fields
 
-  subroutine get_grid_params(lon_coord, lat_coord, cell_area)
+  subroutine get_grid_params(center_lon_coord, center_lat_coord, cell_area, &
+                                corner_lon_coord, corner_lat_coord)
+   !TODO: confirm that we are really getting the corner coordinates
    use wb_itf_mod
    use hgrid_wb,     only: hgrid_wb_get
    use tdpack_const, only: pi_8, rayt_8
    implicit none
 
-   real(kind=REAL32), dimension(gni, gnj), intent(out) :: lon_coord
-   real(kind=REAL32), dimension(gni, gnj), intent(out) :: lat_coord
-   real(kind=REAL32), dimension(gni, gnj), intent(out) :: cell_area
+   real(kind=REAL32), dimension(gni  , gnj  ), intent(out) :: center_lon_coord
+   real(kind=REAL32), dimension(gni  , gnj  ), intent(out) :: center_lat_coord
+   real(kind=REAL32), dimension(gni  , gnj  ), intent(out) :: cell_area
+   real(kind=REAL32), dimension(gni+1, gnj+1), intent(out) :: corner_lon_coord
+   real(kind=REAL32), dimension(gni+1, gnj+1), intent(out) :: corner_lat_coord
 
    integer :: istat
    integer :: ier
@@ -164,7 +178,6 @@ module cpl_gem_mod
    real(kind=REAL64) :: Grd_y0_8
    real(kind=REAL64) :: Grd_yl_8
    real(kind=REAL64), dimension(gni, gnj) :: cell_area_8
-   real, dimension(gni + 1, gnj + 1) :: loneg, lateg
    real, allocatable, dimension(:) :: xpi
    real, allocatable, dimension(:) :: ypi
    real(kind=REAL64), allocatable, dimension(:) :: posx_8
@@ -243,10 +256,11 @@ module cpl_gem_mod
    deallocate (posx_8, posy_8, xpi, ypi)
 
    ! True grid (lat/lon) centers
-   ier = gdll(glbphy_gid, lat_coord, lon_coord)
+   ier = gdll(glbphy_gid, center_lat_coord, center_lon_coord)
 
    ! True grid (lat/lon) edges
-   ier = gdll(dgid, lateg, loneg)
+   ! TODO: CONFIRM THESE ARE CORNERS
+   ier = gdll(dgid, corner_lat_coord, corner_lon_coord)
 
    return
   end subroutine get_grid_params

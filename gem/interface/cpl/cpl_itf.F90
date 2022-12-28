@@ -112,25 +112,40 @@ contains
                call cpl_init_grid_params(cell_area_glb, &
                                          center_lon_coord_glb, center_lat_coord_glb, &
                                          corner_lon_coord_glb, corner_lat_coord_glb)
+
+                write(stdout, *) "Center Lats:", size(center_lat_coord_glb,1), "x", size(center_lat_coord_glb,2)
+                write(stdout, *) "Center Lons:", size(center_lon_coord_glb,1), "x", size(center_lon_coord_glb,2)
+                write(stdout, *) "Corner Lats:", size(corner_lat_coord_glb,1), "x", size(corner_lat_coord_glb,2)
+                write(stdout, *) "Corner Lons:", size(corner_lon_coord_glb,1), "x", size(corner_lon_coord_glb,2)
+
+                write(stdout, *) "Yin Center Lats:", size(center_lat_coord_glb(:,1:F_phy_gnj  ),1), "x", size(center_lat_coord_glb(:,1:F_phy_gnj  ),2)
+                write(stdout, *) "Yin Center Lons:", size(center_lon_coord_glb(:,1:F_phy_gnj  ),1), "x", size(center_lon_coord_glb(:,1:F_phy_gnj  ),2)
+                write(stdout, *) "Yin Corner Lats:", size(corner_lat_coord_glb(:,1:F_phy_gnj+1),1), "x", size(corner_lat_coord_glb(:,1:F_phy_gnj+1),2)
+                write(stdout, *) "Yin Corner Lons:", size(corner_lon_coord_glb(:,1:F_phy_gnj+1),1), "x", size(corner_lon_coord_glb(:,1:F_phy_gnj+1),2)
+
+                write(stdout, *) "Yang Center Lats:", size(center_lat_coord_glb(:,F_phy_gnj+1: F_phy_gnj   *2),1), "x", size(center_lat_coord_glb(:,F_phy_gnj+1: F_phy_gnj   *2),2)
+                write(stdout, *) "Yang Center Lons:", size(center_lon_coord_glb(:,F_phy_gnj+1: F_phy_gnj   *2),1), "x", size(center_lon_coord_glb(:,F_phy_gnj+1: F_phy_gnj   *2),2)
+                write(stdout, *) "Yang Corner Lats:", size(corner_lat_coord_glb(:,F_phy_gnj+2:(F_phy_gnj+1)*2),1), "x", size(corner_lat_coord_glb(:,F_phy_gnj+2:(F_phy_gnj+1)*2),2)
+                write(stdout, *) "Yang Corner Lons:", size(corner_lon_coord_glb(:,F_phy_gnj+2:(F_phy_gnj+1)*2),1), "x", size(corner_lon_coord_glb(:,F_phy_gnj+2:(F_phy_gnj+1)*2),2)
+
+                write(stdout, *) "YIN CENTER LATS"
+                write(stdout, *) center_lat_coord_glb(:,1:F_phy_gnj  )
+                write(stdout, *) "YIN CENTER LONS"
+                write(stdout, *) center_lon_coord_glb(:,1:F_phy_gnj  )
+                write(stdout, *) "YIN CORNER LATS"
+                write(stdout, *) corner_lat_coord_glb(:,1:F_phy_gnj+1)
+                write(stdout, *) "YIN CORNER LONS"
+                write(stdout, *) corner_lon_coord_glb(:,1:F_phy_gnj+1)
+
+                write(stdout, *) "YANG CENTER LATS"
+                write(stdout, *) center_lat_coord_glb(:,F_phy_gnj+1: F_phy_gnj  *2)
+                write(stdout, *) "YANG CENTER LONS"
+                write(stdout, *) center_lon_coord_glb(:,F_phy_gnj+1: F_phy_gnj  *2)
+                write(stdout, *) "YANG CORNER LATS"
+                write(stdout, *) corner_lat_coord_glb(:,F_phy_gnj+2:(F_phy_gnj+1)*2)
+                write(stdout, *) "YANG CORNER LONS"
+                write(stdout, *) corner_lon_coord_glb(:,F_phy_gnj+2:(F_phy_gnj+1)*2)
             end if
-
-            write(stdout, *) "YIN CENTER LATS"
-            write(stdout, *) center_lat_coord_glb(:,1:F_phy_gnj)
-            write(stdout, *) "YIN CENTER LONS"
-            write(stdout, *) center_lon_coord_glb(:,1:F_phy_gnj)
-            write(stdout, *) "YIN CORNER LATS"
-            write(stdout, *) corner_lat_coord_glb(:,1:F_phy_gnj+1)
-            write(stdout, *) "YIN CORNER LONS"
-            write(stdout, *) corner_lon_coord_glb(:,1:F_phy_gnj+1)
-
-            write(stdout, *) "YANG CENTER LATS"
-            write(stdout, *) center_lat_coord_glb(:,F_phy_gnj+1:F_phy_gnj*2)
-            write(stdout, *) "YANG CENTER LONS"
-            write(stdout, *) center_lon_coord_glb(:,F_phy_gnj+1:F_phy_gnj*2)
-            write(stdout, *) "YANG CORNER LATS"
-            write(stdout, *) corner_lat_coord_glb(:,F_phy_gnj+2:(F_phy_gnj+1)*2)
-            write(stdout, *) "YANG CORNER LONS"
-            write(stdout, *) corner_lon_coord_glb(:,F_phy_gnj+2:(F_phy_gnj+1)*2)
 
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             ! Initialize CanCPL machinery

@@ -87,7 +87,7 @@ contains
             real   , intent(in)          :: F_dt, F_earths_radius
 
             ! LOCAL
-            integer :: steps_between_coupling_cycles
+            integer :: steps_between_coupling_cycles, ierr
             real(kind=REAL32), dimension(F_phy_gni  ,  F_phy_gnj   *2) :: cell_area_glb
             real(kind=REAL32), dimension(F_phy_gni  ,  F_phy_gnj   *2) :: center_lon_coord_glb
             real(kind=REAL32), dimension(F_phy_gni  ,  F_phy_gnj   *2) :: center_lat_coord_glb
@@ -114,6 +114,24 @@ contains
                                          corner_lon_coord_glb, corner_lat_coord_glb)
             end if
 
+            write(stdout, *) "YIN CENTER LATS"
+            write(stdout, *) center_lat_coord_glb(:,1:F_phy_gnj)
+            write(stdout, *) "YIN CENTER LONS"
+            write(stdout, *) center_lon_coord_glb(:,1:F_phy_gnj)
+            write(stdout, *) "YIN CORNER LATS"
+            write(stdout, *) corner_lat_coord_glb(:,1:F_phy_gnj+1)
+            write(stdout, *) "YIN CORNER LONS"
+            write(stdout, *) corner_lon_coord_glb(:,1:F_phy_gnj+1)
+
+            write(stdout, *) "YANG CENTER LATS"
+            write(stdout, *) center_lat_coord_glb(:,F_phy_gnj+1:F_phy_gnj*2)
+            write(stdout, *) "YANG CENTER LONS"
+            write(stdout, *) center_lon_coord_glb(:,F_phy_gnj+1:F_phy_gnj*2)
+            write(stdout, *) "YANG CORNER LATS"
+            write(stdout, *) corner_lat_coord_glb(:,F_phy_gnj+2:(F_phy_gnj+1)*2)
+            write(stdout, *) "YANG CORNER LONS"
+            write(stdout, *) corner_lon_coord_glb(:,F_phy_gnj+2:(F_phy_gnj+1)*2)
+
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             ! Initialize CanCPL machinery
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -127,6 +145,8 @@ contains
                                  number_of_steps_between_coupling = int(steps_between_coupling_cycles, INT64), &
                                  with_biogeochem = F_biogeochem_l, &
                                  model_comm = model_communicator)
+
+            call MPI_Abort(model_communicator, 999, ierr)
 
             return
       end function cpl_init

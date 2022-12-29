@@ -86,8 +86,10 @@ contains
             ! LOCAL
             integer :: steps_between_coupling_cycles
             real(kind=REAL32), dimension(F_phy_gni, F_phy_gnj*2) :: cell_area_glb
-            real(kind=REAL32), dimension(F_phy_gni, F_phy_gnj*2) :: lon_coord_glb
-            real(kind=REAL32), dimension(F_phy_gni, F_phy_gnj*2) :: lat_coord_glb
+            real(kind=REAL32), dimension(F_phy_gni, F_phy_gnj*2) :: center_lon_coord_glb
+            real(kind=REAL32), dimension(F_phy_gni, F_phy_gnj*2) :: center_lat_coord_glb
+            real(kind=REAL32), dimension(F_phy_gni+1, (F_phy_gnj+1)*2) :: corner_lon_coord_glb
+            real(kind=REAL32), dimension(F_phy_gni+1, (F_phy_gnj+1)*2) :: corner_lat_coord_glb
 
             ! EXTERNAL FUNCTIONS
             ! TODO: any reason why we can't include cpl_gem_init in a module?
@@ -110,13 +112,17 @@ contains
             gem_step = F_dt
             steps_between_coupling_cycles = coupling_freq / gem_step
             if (cpl_myproc == 0) then
-               call cpl_init_grid_params(cell_area_glb, lon_coord_glb, lat_coord_glb)
+               call cpl_init_grid_params(center_lon_coord_glb, center_lat_coord_glb, &
+                                         corner_lon_coord_glb, corner_lat_coord_glb, cell_area_glb)
 
                call cpl_cancpl_init(number_of_longitudes = int(F_phy_gni, INT64), &
                                     number_of_latitudes = int(F_phy_gnj*2, INT64), &
                                     earths_radius = real(F_earths_radius, REAL64), &
                                     agcm_timestep = real(F_dt, REAL64), &
-                                    atm_lat_gem = lat_coord_glb, atm_lon_gem = lon_coord_glb, &
+                                    atm_lat_gem = center_lat_coord_glb, &
+                                    atm_lon_gem = center_lon_coord_glb, &
+                                    atm_latc_gem = corner_lat_coord_glb, &
+                                    atm_lonc_gem = corner_lon_coord_glb, &
                                     cell_area_gem = cell_area_glb, &
                                     n_send_vars = cpl_send_nvars, send_vars = cpl_send_xch_names, &
                                     n_recv_vars = cpl_recv_nvars, recv_vars = cpl_recv_xch_names, &

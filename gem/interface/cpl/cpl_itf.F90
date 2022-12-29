@@ -117,15 +117,21 @@ contains
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             ! Initialize CanCPL machinery
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            ! Note that the global lon/lat arrays will only have valid data on root task
             gem_step = F_dt
             steps_between_coupling_cycles = coupling_freq / gem_step
-            call cpl_cancpl_init(number_of_longitudes = F_phy_gni, &
-                                 number_of_latitudes = F_phy_gnj, &
-                                 earths_radius = F_earths_radius &
-                                 agcm_timestep = F_dt, &
-                                 number_of_steps_between_coupling = steps_between_coupling_cycles, &
-                                 with_biogeochem = F_biogeochem_l, &
-                                 model_comm = model_communicator)
+            call cpl_cancpl_init(number_of_longitudes = F_phy_gni,            &
+                                 number_of_latitudes  = F_phy_gnj,            &
+                                 yinyang_center_lons  = center_lon_coord_glb, &
+                                 yinyang_center_lats  = center_lat_coord_glb, &
+                                 yinyang_corner_lons  = corner_lon_coord_glb, &
+                                 yinyang_corner_lats  = corner_lat_coord_glb, &
+                                 yinyang_cell_areas   = cell_area_glb,        &
+                                 earths_radius        = F_earths_radius,      &
+                                 agcm_timestep        = F_dt,                 &
+                                 with_biogeochem      = F_biogeochem_l,       &
+                                 model_comm           = model_communicator,   &
+                                 number_of_steps_between_coupling = steps_between_coupling_cycles)
 
             call MPI_Abort(model_communicator, 999, ierr)
 

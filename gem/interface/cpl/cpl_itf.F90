@@ -112,38 +112,6 @@ contains
                call cpl_init_grid_params(center_lon_coord_glb, center_lat_coord_glb, &
                                          corner_lon_coord_glb, corner_lat_coord_glb, &
                                          cell_area_glb)
-                write(stdout, *) "Center Lats:", size(center_lat_coord_glb,1), "x", size(center_lat_coord_glb,2)
-                write(stdout, *) "Center Lons:", size(center_lon_coord_glb,1), "x", size(center_lon_coord_glb,2)
-                write(stdout, *) "Corner Lats:", size(corner_lat_coord_glb,1), "x", size(corner_lat_coord_glb,2)
-                write(stdout, *) "Corner Lons:", size(corner_lon_coord_glb,1), "x", size(corner_lon_coord_glb,2)
-
-                write(stdout, *) "Yin Center Lats:", size(center_lat_coord_glb(:,1:F_phy_gnj  ),1), "x", size(center_lat_coord_glb(:,1:F_phy_gnj  ),2)
-                write(stdout, *) "Yin Center Lons:", size(center_lon_coord_glb(:,1:F_phy_gnj  ),1), "x", size(center_lon_coord_glb(:,1:F_phy_gnj  ),2)
-                write(stdout, *) "Yin Corner Lats:", size(corner_lat_coord_glb(:,1:F_phy_gnj+1),1), "x", size(corner_lat_coord_glb(:,1:F_phy_gnj+1),2)
-                write(stdout, *) "Yin Corner Lons:", size(corner_lon_coord_glb(:,1:F_phy_gnj+1),1), "x", size(corner_lon_coord_glb(:,1:F_phy_gnj+1),2)
-
-                write(stdout, *) "Yang Center Lats:", size(center_lat_coord_glb(:,F_phy_gnj+1: F_phy_gnj   *2),1), "x", size(center_lat_coord_glb(:,F_phy_gnj+1: F_phy_gnj   *2),2)
-                write(stdout, *) "Yang Center Lons:", size(center_lon_coord_glb(:,F_phy_gnj+1: F_phy_gnj   *2),1), "x", size(center_lon_coord_glb(:,F_phy_gnj+1: F_phy_gnj   *2),2)
-                write(stdout, *) "Yang Corner Lats:", size(corner_lat_coord_glb(:,F_phy_gnj+2:(F_phy_gnj+1)*2),1), "x", size(corner_lat_coord_glb(:,F_phy_gnj+2:(F_phy_gnj+1)*2),2)
-                write(stdout, *) "Yang Corner Lons:", size(corner_lon_coord_glb(:,F_phy_gnj+2:(F_phy_gnj+1)*2),1), "x", size(corner_lon_coord_glb(:,F_phy_gnj+2:(F_phy_gnj+1)*2),2)
-
-                write(stdout, *) "YIN CENTER LATS"
-                write(stdout, *) center_lat_coord_glb(:,1:F_phy_gnj  )
-                write(stdout, *) "YIN CENTER LONS"
-                write(stdout, *) center_lon_coord_glb(:,1:F_phy_gnj  )
-                write(stdout, *) "YIN CORNER LATS"
-                write(stdout, *) corner_lat_coord_glb(:,1:F_phy_gnj+1)
-                write(stdout, *) "YIN CORNER LONS"
-                write(stdout, *) corner_lon_coord_glb(:,1:F_phy_gnj+1)
-
-                write(stdout, *) "YANG CENTER LATS"
-                write(stdout, *) center_lat_coord_glb(:,F_phy_gnj+1: F_phy_gnj  *2)
-                write(stdout, *) "YANG CENTER LONS"
-                write(stdout, *) center_lon_coord_glb(:,F_phy_gnj+1: F_phy_gnj  *2)
-                write(stdout, *) "YANG CORNER LATS"
-                write(stdout, *) corner_lat_coord_glb(:,F_phy_gnj+2:(F_phy_gnj+1)*2)
-                write(stdout, *) "YANG CORNER LONS"
-                write(stdout, *) corner_lon_coord_glb(:,F_phy_gnj+2:(F_phy_gnj+1)*2)
             end if
 
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -151,12 +119,11 @@ contains
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             gem_step = F_dt
             steps_between_coupling_cycles = coupling_freq / gem_step
-
-            call cpl_cancpl_init(number_of_longitudes = int(360, INT64), &
-                                 number_of_latitudes = int(180, INT64), &
-                                 earths_radius = real(F_earths_radius, REAL64), &
-                                 agcm_timestep = real(F_dt, REAL64), &
-                                 number_of_steps_between_coupling = int(steps_between_coupling_cycles, INT64), &
+            call cpl_cancpl_init(number_of_longitudes = F_phy_gni, &
+                                 number_of_latitudes = F_phy_gnj, &
+                                 earths_radius = F_earths_radius &
+                                 agcm_timestep = F_dt, &
+                                 number_of_steps_between_coupling = steps_between_coupling_cycles, &
                                  with_biogeochem = F_biogeochem_l, &
                                  model_comm = model_communicator)
 

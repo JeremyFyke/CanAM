@@ -109,10 +109,9 @@ contains
 
             ! gather global coordinate info onto root tasks for Yin/Yang
             if (cpl_myproc == 0) then
-               call cpl_init_grid_params(cell_area_glb, &
-                                         center_lon_coord_glb, center_lat_coord_glb, &
-                                         corner_lon_coord_glb, corner_lat_coord_glb)
-
+               call cpl_init_grid_params(center_lon_coord_glb, center_lat_coord_glb, &
+                                         corner_lon_coord_glb, corner_lat_coord_glb, &
+                                         cell_area_glb)
                 write(stdout, *) "Center Lats:", size(center_lat_coord_glb,1), "x", size(center_lat_coord_glb,2)
                 write(stdout, *) "Center Lons:", size(center_lon_coord_glb,1), "x", size(center_lon_coord_glb,2)
                 write(stdout, *) "Corner Lats:", size(corner_lat_coord_glb,1), "x", size(corner_lat_coord_glb,2)

@@ -51,42 +51,41 @@ module cpl_gem_mod
     return
   end subroutine cpl_init_fields
 
-  subroutine cpl_init_grid_params(cell_area_glb, center_lon_coord_glb, center_lat_coord_glb, &
-                                    corner_lon_coord_glb, corner_lat_coord_glb)
-
+  subroutine cpl_init_grid_params(center_lon_coord_glb, center_lat_coord_glb, &
+                                  corner_lon_coord_glb, corner_lat_coord_glb, cell_area_glb)
     implicit none
 
-    real(kind=REAL32), dimension(gni  ,  gnj   *2), intent(out) :: cell_area_glb
-    real(kind=REAL32), dimension(gni  ,  gnj   *2), intent(out) :: center_lon_coord_glb
-    real(kind=REAL32), dimension(gni  ,  gnj   *2), intent(out) :: center_lat_coord_glb
+    real(kind=REAL32), dimension(gni,   gnj*2),     intent(out) :: cell_area_glb
+    real(kind=REAL32), dimension(gni,   gnj*2),     intent(out) :: center_lon_coord_glb
+    real(kind=REAL32), dimension(gni,   gnj*2),     intent(out) :: center_lat_coord_glb
     real(kind=REAL32), dimension(gni+1, (gnj+1)*2), intent(out) :: corner_lon_coord_glb
     real(kind=REAL32), dimension(gni+1, (gnj+1)*2), intent(out) :: corner_lat_coord_glb
 
-    real(kind=REAL32), dimension(gni  , gnj  ) :: cell_area_grd
-    real(kind=REAL32), dimension(gni  , gnj  ) :: center_lon_coord_grd
-    real(kind=REAL32), dimension(gni  , gnj  ) :: center_lat_coord_grd
+    real(kind=REAL32), dimension(gni,   gnj)   :: cell_area_grd
+    real(kind=REAL32), dimension(gni,   gnj)   :: center_lon_coord_grd
+    real(kind=REAL32), dimension(gni,   gnj)   :: center_lat_coord_grd
     real(kind=REAL32), dimension(gni+1, gnj+1) :: corner_lon_coord_grd
     real(kind=REAL32), dimension(gni+1, gnj+1) :: corner_lat_coord_grd
 
     if (cpl_myproc /= 0) return
 
-    call get_grid_params(center_lon_coord_grd, center_lat_coord_grd, cell_area_grd, &
-                            corner_lon_coord_grd, corner_lat_coord_grd)
+    call get_grid_params(center_lon_coord_grd, center_lat_coord_grd, &
+                         corner_lon_coord_grd, corner_lat_coord_grd, cell_area_grd)
     if (Grd_yinyang_L) then
 
-       call yy_global_coll(center_lat_coord_glb, center_lat_coord_grd)
-       call yy_global_coll(center_lon_coord_glb, center_lon_coord_grd)
-       call yy_global_coll(cell_area_glb, cell_area_grd)
-       call yy_global_coll(corner_lat_coord_glb, corner_lat_coord_grd)
-       call yy_global_coll(corner_lon_coord_glb, corner_lon_coord_grd)
+       call yy_global_coll(center_lat_coord_glb, center_lat_coord_grd, gni, gnj)
+       call yy_global_coll(center_lon_coord_glb, center_lon_coord_grd, gni, gnj)
+       call yy_global_coll(corner_lat_coord_glb, corner_lat_coord_grd, gni+1, gnj+1)
+       call yy_global_coll(corner_lon_coord_glb, corner_lon_coord_grd, gni+1, gnj+1)
+       call yy_global_coll(cell_area_glb, cell_area_grd, gni, gnj)
 
     else
 
-       center_lat_coord_glb(1:gni  , 1:gnj  ) = center_lat_coord_grd(1:gni  , 1:gnj  )
-       center_lon_coord_glb(1:gni  , 1:gnj  ) = center_lon_coord_grd(1:gni  , 1:gnj  )
-              cell_area_glb(1:gni  , 1:gnj  ) =        cell_area_grd(1:gni  , 1:gnj  )
+       center_lat_coord_glb(1:gni,   1:gnj)   = center_lat_coord_grd(1:gni, 1:gnj)
+       center_lon_coord_glb(1:gni,   1:gnj)   = center_lon_coord_grd(1:gni, 1:gnj)
        corner_lat_coord_glb(1:gni+1, 1:gnj+1) = corner_lat_coord_grd(1:gni+1, 1:gnj+1)
        corner_lon_coord_glb(1:gni+1, 1:gnj+1) = corner_lon_coord_grd(1:gni+1, 1:gnj+1)
+       cell_area_glb(1:gni, 1:gnj) = cell_area_grd(1:gni, 1:gnj)
     end if
 
     return
@@ -145,17 +144,16 @@ module cpl_gem_mod
     return
   end subroutine cpl_send_fields
 
-  subroutine get_grid_params(center_lon_coord, center_lat_coord, cell_area, &
-                                corner_lon_coord, corner_lat_coord)
-   !TODO: confirm that we are really getting the corner coordinates
+  subroutine get_grid_params(center_lon_coord, center_lat_coord, &
+                             corner_lon_coord, corner_lat_coord, cell_area)
    use wb_itf_mod
    use hgrid_wb,     only: hgrid_wb_get
    use tdpack_const, only: pi_8, rayt_8
    implicit none
 
-   real(kind=REAL32), dimension(gni  , gnj  ), intent(out) :: center_lon_coord
-   real(kind=REAL32), dimension(gni  , gnj  ), intent(out) :: center_lat_coord
-   real(kind=REAL32), dimension(gni  , gnj  ), intent(out) :: cell_area
+   real(kind=REAL32), dimension(gni,   gnj),   intent(out) :: cell_area
+   real(kind=REAL32), dimension(gni,   gnj),   intent(out) :: center_lon_coord
+   real(kind=REAL32), dimension(gni,   gnj),   intent(out) :: center_lat_coord
    real(kind=REAL32), dimension(gni+1, gnj+1), intent(out) :: corner_lon_coord
    real(kind=REAL32), dimension(gni+1, gnj+1), intent(out) :: corner_lat_coord
 
@@ -258,8 +256,7 @@ module cpl_gem_mod
    ! True grid (lat/lon) centers
    ier = gdll(glbphy_gid, center_lat_coord, center_lon_coord)
 
-   ! True grid (lat/lon) edges
-   ! TODO: CONFIRM THESE ARE CORNERS
+   ! True grid (lat/lon) corners
    ier = gdll(dgid, corner_lat_coord, corner_lon_coord)
 
    return
@@ -336,7 +333,7 @@ module cpl_gem_mod
       if (Grd_yinyang_L) then
 
          allocate(cpl_var_glb(gni, gnj*2))
-         call yy_global_coll(cpl_var_glb, cpl_var_grd, cpl_name)
+         call yy_global_coll(cpl_var_glb, cpl_var_grd, gni, gnj, cpl_name)
 
          deallocate(cpl_var_glb)
       else ! if .not. Grd_yinyang_L
@@ -459,35 +456,40 @@ module cpl_gem_mod
    return
   end subroutine priv_recv_field
 
-  subroutine yy_global_coll(cpl_var_glb, cpl_var_grd, cpl_name)
-   real, dimension(gni, gnj),   intent(in)  :: cpl_var_grd
-   real, dimension(gni, gnj*2), intent(out) :: cpl_var_glb
+  subroutine yy_global_coll(cpl_var_glb, cpl_var_grd, ni, nj, cpl_name)
+   implicit none
+
+   integer, intent(in) :: ni
+   integer, intent(in) :: nj
+   real, dimension(ni, nj),   intent(in)  :: cpl_var_grd
+   real, dimension(ni, nj*2), intent(out) :: cpl_var_glb
    character(len=16), optional, intent(in)  :: cpl_name
 
    real, allocatable, dimension(:, :) :: vec1
    real, allocatable, dimension(:, :) :: vec2
    integer :: tag
+   integer :: stat, ierr
 
    ! Merge from Yang (couleur 1) to Yin (couleur 0)
    ! reshape must have equal elements in src and destination
    tag = 401
 
    if (cpl_ptopo_color == 0) then
-      cpl_var_glb(1:gni, 1:gnj) = cpl_var_grd(1:gni, 1:gnj)
+      cpl_var_glb(1:ni, 1:nj) = cpl_var_grd(1:ni, 1:nj)
 
-      allocate(vec2(gni * gnj, 2))
-      vec2 = reshape(cpl_var_glb(:, :), [gni * gnj, 2])
-      call RPN_COMM_recv(vec2(1,2), gni * gnj, 'MPI_REAL', 1, tag, 'GRIDPEERS', stat, ierr)
-      cpl_var_glb(:, :) = reshape(vec2, [gni, gnj*2])
+      allocate(vec2(ni * nj, 2))
+      vec2 = reshape(cpl_var_glb(:, :), [ni * nj, 2])
+      call RPN_COMM_recv(vec2(1,2), ni * nj, 'MPI_REAL', 1, tag, 'GRIDPEERS', stat, ierr)
+      cpl_var_glb(:, :) = reshape(vec2, [ni, nj*2])
 
       if (present(cpl_name)) call cancpl_send_fld(cpl_var_glb, cpl_name)
       deallocate(vec2)
 
    else
 
-      allocate(vec1(gni * gnj, 1))
-      vec1 = reshape(cpl_var_grd(:, :), [gni * gnj, 1])
-      call RPN_COMM_send(vec1, gni*gnj, 'MPI_REAL', 0, tag, 'GRIDPEERS', ierr)
+      allocate(vec1(ni * nj, 1))
+      vec1 = reshape(cpl_var_grd(:, :), [ni * nj, 1])
+      call RPN_COMM_send(vec1, ni * nj, 'MPI_REAL', 0, tag, 'GRIDPEERS', ierr)
 
       deallocate(vec1)
       cpl_var_glb = 0.0

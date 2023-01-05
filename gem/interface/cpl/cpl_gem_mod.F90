@@ -467,6 +467,8 @@ module cpl_gem_mod
 
    real, allocatable, dimension(:, :) :: vec1
    real, allocatable, dimension(:, :) :: vec2
+   integer :: ierr
+   integer :: stat
    integer :: tag
 
    ! Merge from Yang (couleur 1) to Yin (couleur 0)

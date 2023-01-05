@@ -20,4 +20,5 @@ Makefile.user.root.mk
 bin
 lib
 share
+include/cccmaphy_version.inc
 

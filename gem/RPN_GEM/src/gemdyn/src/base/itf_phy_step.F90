@@ -30,6 +30,7 @@
       use omp_timing
       use gmm_phy, only: phy_cplm, phy_cplt
       use dyn_fisl_options, only: Schm_phycpl_S, Cstv_bA_8, Cstv_bA_m_8
+      use step_options, only: Step_spinphy
       implicit none
 #include <arch_specific.hf>
 
@@ -133,7 +134,7 @@
       !call pw_glbstat('PW_AFT')
 
       call gtmg_start ( 48, 'PHY_output', 40 )
-      call itf_phy_output ( F_lctl_step )
+      call itf_phy_output ( F_step_kount, F_lctl_step )
       call gtmg_stop  ( 48 )
 
       if ( Init_mode_L ) then
@@ -142,6 +143,10 @@
          else if (F_step_kount == 2*Init_halfspan) then
             err = phy_snapshot('R')
          end if
+      end if
+
+      if (F_step_kount == Step_spinphy) then
+         call itf_phy_restart('W', .true.)
       end if
 
       call gtmg_stop ( 40 )

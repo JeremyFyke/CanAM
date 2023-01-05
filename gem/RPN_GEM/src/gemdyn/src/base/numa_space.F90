@@ -32,7 +32,6 @@ contains
 
       subroutine numa_init
       use hwdetect
-      use rpn_comm, only: WORLD_COMM_MPI
       implicit none
 
       character(len=64) fmt,ni
@@ -50,7 +49,7 @@ contains
                       "MPI_INTEGER","MPI_MAX","grid",ierr)
       Numa_active_cores_per_socket= ns
 
-      ns = cpu_per_numa(WORLD_COMM_MPI) ! Returns -1 on error such as nonuniform allocation
+      ns = cpu_per_numa() ! Returns -1 on error such as nonuniform allocation
 
       if (ns <= 0) then
          Numa_uniform_L = .false.

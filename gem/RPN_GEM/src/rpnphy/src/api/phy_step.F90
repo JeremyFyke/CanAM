@@ -30,8 +30,6 @@ contains
     use cpl_itf   , only: cpl_step
     use phymem, only: pbuslist, PHY_DBUSIDX, PHY_PBUSIDX, PHY_VBUSIDX
     use ens_perturb, only: ens_spp_stepinit, ENS_OK
-    use com_cpl, only: cpl_master, atm_master
-    use mpi
     implicit none
 
     !@objective Apply the physical processes: CMC/RPN package
@@ -55,8 +53,6 @@ contains
 
     integer :: istat, sfcflxfilt
     real :: gwd_sig, lhn_sig
-
-    integer :: myrank, ierror
     !---------------------------------------------------------------
     F_istat = RMN_ERR
     if (phy_init_ctrl == PHY_NONE) then
@@ -107,12 +103,6 @@ contains
     if (istat /= WB_OK) call msg(MSG_ERROR,'(phy_step)')
 
     call cpl_step(F_stepcount, F_stepdriver)
-
-    ! determine rank and potentially chat with CanCPL
-    call MPI_COMM_RANK(MPI_COMM_WORLD, myrank, ierror)
-    if ( myrank == atm_master ) then
-        call MPI_SEND(F_stepcount, 1, MPI_INT, cpl_master, 1, MPI_COMM_WORLD, ierror)
-    endif
 
 !$omp parallel
     call physlb1(pbuslist(PHY_DBUSIDX)%bptr, pbuslist(PHY_PBUSIDX)%bptr, pbuslist(PHY_VBUSIDX)%bptr, &

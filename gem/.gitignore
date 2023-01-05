@@ -2,7 +2,6 @@ BUILDINFO
 __build__
 __dist__
 *.orig
-build*
 .rde.*
 .linkit.log
 BINMOD

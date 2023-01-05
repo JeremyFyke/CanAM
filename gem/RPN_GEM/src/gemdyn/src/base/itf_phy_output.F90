@@ -15,13 +15,12 @@
 
 !**s/r itf_phy_output
 
-      subroutine itf_phy_output (F_step_kount, stepno)
+      subroutine itf_phy_output (stepno)
       use vertical_interpolation, only: vertint2
       use vGrid_Descriptors, only: vgrid_descriptor,vgd_get,vgd_free,VGD_OK,VGD_ERROR
       use vgrid_wb, only: vgrid_wb_get
       use out_vref, only: out_vref_itf
       use phy_itf, only: phy_get,phymeta,phy_getmeta,phy_put
-      use phy_output_mod, only: phy_output0
       use step_options
       use gmm_pw
       use HORgrid_options
@@ -40,8 +39,7 @@
       implicit none
 #include <arch_specific.hf>
 
-      integer, intent(in) :: F_step_kount
-      integer, intent(in) :: stepno
+      integer stepno
 
 #include <rmnlib_basics.hf>
 
@@ -67,10 +65,6 @@
 !
 !----------------------------------------------------------------------
 !
-      if (F_step_kount == (Step_total + Step_initial)) then
-         istat = phy_output0(F_step_kount, Out_dirname_S)
-      end if
-
       if (outp_sorties(0,stepno) <= 0) then
          return
       else

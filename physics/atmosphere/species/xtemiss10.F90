@@ -156,6 +156,7 @@ subroutine xtemiss10(xemis, xrow, ilg, il1, il2, ilev, ntrac, ztmst, th, &
   use phys_consts, only : grav, rgas
   use duparm1
   use tracers_info_mod, only: iso2, idms, issa, issc, idua, iduc
+  use phys_parm_defs, only : ap_aero_cuscale
 
   implicit none
   integer, intent(in) :: il1
@@ -278,7 +279,7 @@ subroutine xtemiss10(xemis, xrow, ilg, il1, il2, ilev, ntrac, ztmst, th, &
   !     * tuning parameter for bulk dust
   !     * (scale factor for wind stress threshold).
   !
-  cuscale = 1.6
+  cuscale = ap_aero_cuscale
   !
   !     * 1.   surface emission.
   !            ------- --------

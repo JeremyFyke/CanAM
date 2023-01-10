@@ -51,6 +51,13 @@ module agcm_types_mod
 ! scheme. Presently the three options are SCINOCCA, HINES and MEDKLA (Medvedev-
 ! Klaassen). The default is SCINOCCA.
    character (len=10) :: scheme_nogwd
+! Character string indicating the choice of minimal vertical background diffusivity. 
+! Presently the two options are "equal" and "variable" with the default being "equal" 
+! In "equal" mode the minimal background vertical diffusivities of momentum, heat, moisture
+! and all tracers are equal and by default set to the value defined by momentum `ap_rkmn`. 
+! In the variable case background diffusivities between momentum, heat, moisture, and other tracers
+! can vary
+   character (len=8) :: scheme_min_background_vrtdf
 
    contains
 
@@ -363,6 +370,8 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   !--- Set the default value for the non-orographic GWD scheme
   character(len=10) :: scheme_nogwd = "SCINOCCA"     ! Default is Scinocca. Other options are
                          ! Hines (HINES) or Medvedev-Klaassen (MEDKLA)
+  !--- Set the default for the minaml background vertical diffusivity
+  character (len=8) :: scheme_min_background_vrtdf = "equal"
 
 
   namelist / phys_options / &
@@ -371,7 +380,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
     with_solvar, use_mcica, transient_ozone_concentrations, salbform1, salbtable, specified_co2, &
     specified_anncycle_co2_lowlev, decoupled_bgc_co2, decoupled_rad_co2, &
     decay_strat_aerosol, use_tke, solar_refraction, zero_thermal_source, &
-    gas_chem, scheme_nogwd, new_duinit, envelop, use_gem
+    gas_chem, scheme_nogwd, new_duinit, envelop, use_gem, scheme_min_background_vrtdf
 
   rewind(nml_unit)
   read(nml_unit, nml=phys_options)
@@ -414,6 +423,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   self%new_duinit = new_duinit
   self%use_gem = use_gem
   self%scheme_nogwd = scheme_nogwd
+  self%scheme_min_background_vrtdf = scheme_min_background_vrtdf
   !
   ! * Consistency check for annual cycle CO2 in lowest level CPP directive.
   !

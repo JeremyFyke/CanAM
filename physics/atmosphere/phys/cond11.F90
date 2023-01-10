@@ -224,8 +224,7 @@
                              ap_facaut, &
                              ap_facacc, &
                              ap_cdnc_fac, &
-                             ap_cdnc_exp, &
-                             ap_cdnc_scale
+                             ap_cdnc_exp
   use tracers_info_mod, only: ilwc, iiwc, iso4, issa, issc
   implicit none
   integer, intent(in) :: icosp
@@ -914,7 +913,6 @@
         zrho0 = p(il,jk)/(rgas * th(il,jk))
         cso4 = xrow(il,jk,iso4) * so4mass * zrho0 * 1.e+09
         pcdnc=ap_cdnc_fac*cso4**ap_cdnc_exp
-        pcdnc=pcdnc*ap_cdnc_scale
         zcdn(il,jk) = max(1.e+06 * pcdnc,zcdnmin)
       end do
     end do ! loop 300

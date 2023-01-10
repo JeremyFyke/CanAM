@@ -76,6 +76,7 @@ module duparm
   !
   real, parameter :: w0 = 0.25 ! soil moisture threshold
   logical         :: cccmabf = .true. ! use cccma bare soil fraction or not
+
   !
   !      * soil type data
   !

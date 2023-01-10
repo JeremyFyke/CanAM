@@ -250,6 +250,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   use tracers_info_mod, only: modl_tracers
   use chem_params_mod,  only: jpwetr
 
+  use phys_parm_defs, only:  ap_gamma
   implicit none
 
   real, intent(in) :: dt
@@ -350,7 +351,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   !
   !     * local constants.
   !
-  real, parameter :: gamma = 5.
+  !real, parameter :: gamma = 5.
   real, parameter :: adef  = - 9.
   real, parameter :: asec  = 0.99
   real, parameter :: idef  = - 9
@@ -777,7 +778,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
               hv,grav,cpres,eps1,eps2,a,b,buoy,tdry,tfe,wc,tstar, &
               tauc,dz,tc,dc,ec,pe,pd,alpha,wrk1,hct,qct,qlct, &
               xct,neqp,xcta,xga,sc,rhoa,amhval, &
-              rgas,tvfa,gamma,dadzf,wrk2,wrk3, &
+              rgas,tvfa,ap_gamma,dadzf,wrk2,wrk3, &
               iskip,phsrow,ishall,lsvchem, &
               dct,dzo,dt,qlwc,scdn,ipam, &
               aqfrac, chnrya, chnryb, switch_gas_chem )

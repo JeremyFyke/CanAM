@@ -52,6 +52,7 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
 
   use tracers_info_mod, only: modl_tracers, iso2, iso4, ihpo, issa, issc
   use chem_params_mod, only : jpwetr
+  use phys_parm_defs, only: ap_amu, ap_aphi
 
   implicit none
   real, intent(in) :: a
@@ -293,8 +294,12 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   !
   !     * local constants.
   !
-  real, parameter :: amu    = 4.5         ! determines lateral mixing
-  real, parameter :: aphi   = 4.e-04      ! determines cloud-top mixing
+  !real, parameter :: amu    = 4.5         ! determines lateral mixing
+  !real, parameter :: aphi   = 4.e-04      ! determines cloud-top mixing
+
+  real :: amu    ! determines lateral mixing
+  real :: aphi   ! determines cloud-top mixing
+
   real, parameter :: aeps   = 0.
   logical, parameter :: kctdet = .false.     ! switch for cloud-top detrainmen
   logical, parameter :: keqprob = .false.    ! switch for version eqprob
@@ -346,9 +351,14 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
                      2. * (1./arg2) * (arg1 + (1./arg2) * (1 - arg1))))))
   !
   !-----------------------------------------------------------------------
+  ! Initialize from adjustable parameters  
   !
+  amu = ap_amu
+  aphi = ap_aphi
+
   !     * initializations.
   !
+
   yefpa = exp(yfpa)
   apa0 = yfpb * zinte(yefpa,yfpa) - yfpc/6.
   tvfap1 = tvfa + 1.

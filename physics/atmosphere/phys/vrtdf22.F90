@@ -239,13 +239,18 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
   !     *
   use phys_consts, only : grav, rgas, cpres, hs, hv, pi, tvfa, t1s, &
                           rw1, rw2, rw3, ri1, ri2, ri3, vkc, vmin
-  use phys_parm_defs, only : ap_rkxmin, &
-                             ap_rkmn, &
-                             ap_rkhmin, &
-                             ap_rkqmin, &
-                             ap_xlmin, &
-                             ap_almc_min
+  use phys_parm_defs, only : ap_vrtdf_rkxmin, &         ! background vertical diffusivity of tracers (vrtdf22) \f$[m s^{-2}]\f$   
+                             ap_vrtdf_rkmn, &           ! background vertical diffusivity of momentum (vrtdf22) \f$[m s^{-2}]\f$  
+                             ap_vrtdf_rkhmin, &         ! background vertical diffusivity of temperature (vrtd22) \f$[m s^{-2}]\f$ 
+                             ap_vrtdf_rkqmin, &         ! background vertical diffusivity of moisture (vrtdf22) \f$[m s^{-2}]\f$  
+                             ap_vrtdf_xlmin, &          ! minimal turbulent mixing length (vrtdf22) \f$[m]\f$ 
+                             ap_vrtdf_almc_min_land, &  ! Asymptotic cloudy mixing length over land (vrtdf22) \f$[m]\f$  
+                             ap_vrtdf_almc_min_ocean, & ! Asymptotic cloudy mixing length over ocean (vrtdf22) \f$[m]\f$  
+                             ap_vrtdf_riinf, &          ! Asymptotic flux Richardson number for stability cut-off (vrtdf22) \f$[]\f$
+                             ap_vrtdf_prandtl_max       ! Maximum Prandtl number (vrtdf22) \f$[]\f$
+
   use tracers_info_mod, only: modl_tracers, iiwc, ilwc
+  use agcm_types_mod,   only: phys_options
 
   implicit none
   !
@@ -443,7 +448,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
   integer, parameter :: msg = 0
   !
   real, parameter :: prandtl_min = 1.
-  real, parameter :: prandtl_max = 3.
+  !real, parameter :: prandtl_max = 3.
   real :: xlmin
   !
   !     * switch to control tiling.
@@ -542,10 +547,12 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
   real, parameter :: zero = 0.
   real, parameter :: one = 1.
   !
-  xlmin = ap_xlmin
+
+  xlmin = ap_vrtdf_xlmin
   !--------------------------------------------------------------------
   !     * set tiling loop index based on choice of "ITILVRT".
   !
+
   if (itilvrt == 1) then
     ntilend = ntile
   else
@@ -851,7 +858,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
     !
     fact = vkc * rgas * 273.
     rineut = 1.
-    riinf = 0.25
+    riinf = ap_vrtdf_riinf
     do l = 2,ilev
       !
       !        * calculate the diffusion coefficients (rkh,rkm)
@@ -895,10 +902,11 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
           xinglh = 10. + (ximint - 10.) * fac
           xinglm = 10. + (ximint - 10.) * fac
           if (ipam == 1) then
-            almcx(i,l) = flnd(i) * 600. + (1. - flnd(i)) * 100.
+            almcx(i,l) = flnd(i) * ap_vrtdf_almc_min_land + (1. - flnd(i)) * ap_vrtdf_almc_min_ocean
             almcx(i,l) = min(almcx(i,l) * fac,vkc * (z(i,l) - zf(i,lpbl)))
           else
-            almcx(i,l)=min(ap_almc_min*fac,vkc*(z(i,l) - zf(i,lpbl)))
+            almcx(i,l) = flnd(i) * ap_vrtdf_almc_min_land + (1. - flnd(i)) * ap_vrtdf_almc_min_ocean
+            almcx(i,l)=min(almcx(i,l)*fac, vkc*(z(i,l) - zf(i,lpbl)))
           end if
         end if
         almxx(i,l) = xinglh
@@ -943,7 +951,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
           atmp = rineut * exp( - ri(i,l)/(rineut * riinf))
         end if
         prandtl = atmp + ri(i,l)/riinf
-        prandtl = min(max(prandtl,prandtl_min),prandtl_max)
+        prandtl = min(max(prandtl,prandtl_min),ap_vrtdf_prandtl_max)
         rkm(i,l) = rkm(i,l) * prandtl
       end do ! loop 250
     end do ! loop 260
@@ -995,10 +1003,20 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
     !
     !     * SET A LOWER BOUND TO RK'S.
     !
-    rkmn=ap_rkmn
-    rkhmn=ap_rkhmin
-    rkqmn=ap_rkqmin
-    rkxmin(:)=ap_rkxmin
+    if ( trim(phys_options%scheme_min_background_vrtdf) == "equal" ) then
+      rkmn = ap_vrtdf_rkmn
+      rkhmn = ap_vrtdf_rkmn
+      rkqmn = ap_vrtdf_rkmn
+      rkxmin(:) = ap_vrtdf_rkmn
+    else if ( trim(phys_options%scheme_min_background_vrtdf) == "variable" ) then  
+      rkmn=ap_vrtdf_rkmn
+      rkhmn=ap_vrtdf_rkhmin
+      rkqmn=ap_vrtdf_rkqmin
+      rkxmin(:)=ap_vrtdf_rkxmin
+    else 
+      call xit('An undefined scheme for the minmal background diffusion has been declared', -1)
+    end if 
+    !
     !
     do l = 1,ilev
       do i = il1,il2

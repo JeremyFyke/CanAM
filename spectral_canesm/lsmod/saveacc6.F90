@@ -2792,56 +2792,54 @@
 
     if (phys_diag%aodpth) then
 !
-          call putgg(exb1pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EXB1") &
+       if (phys_options%explvol) then
+          call putgg(odbvpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ODBV") &
                           , 1, gll, wrks)
+          call putgg(odsvpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ODSV") &
+                          , 1, gll, wrks)
+          call pkzeros2(odbvpak,ijpak,   1)
+          call pkzeros2(odsvpak,ijpak,   1)
+       end if
+
+       if (.not. phys_options%pla) then
           call putgg(exb2pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EXB2") &
                           , 1, gll, wrks)
           call putgg(exb3pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EXB3") &
                           , 1, gll, wrks)
-          call putgg(exb4pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EXB4") &
-                          , 1, gll, wrks)
-          call putgg(exb5pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EXB5") &
-                          , 1, gll, wrks)
           call putgg(exbtpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EXBT") &
-                          , 1, gll, wrks)
-          call putgg(odb1pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ODB1") &
                           , 1, gll, wrks)
           call putgg(odb2pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ODB2") &
                           , 1, gll, wrks)
           call putgg(odb3pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ODB3") &
                           , 1, gll, wrks)
-          call putgg(odb4pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ODB4") &
-                          , 1, gll, wrks)
-          call putgg(odb5pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ODB5") &
-                          , 1, gll, wrks)
           call putgg(odbtpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ODBT") &
-                          , 1, gll, wrks)
-          call putgg(odbvpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ODBV") &
-                          , 1, gll, wrks)
-          call putgg(ofb1pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("OFB1") &
                           , 1, gll, wrks)
           call putgg(ofb2pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("OFB2") &
                           , 1, gll, wrks)
           call putgg(ofb3pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("OFB3") &
                           , 1, gll, wrks)
-          call putgg(ofb4pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("OFB4") &
-                          , 1, gll, wrks)
-          call putgg(ofb5pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("OFB5") &
-                          , 1, gll, wrks)
           call putgg(ofbtpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("OFBT") &
-                          , 1, gll, wrks)
-          call putgg(abb1pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ABB1") &
                           , 1, gll, wrks)
           call putgg(abb2pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ABB2") &
                           , 1, gll, wrks)
           call putgg(abb3pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ABB3") &
                           , 1, gll, wrks)
-          call putgg(abb4pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ABB4") &
-                          , 1, gll, wrks)
-          call putgg(abb5pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ABB5") &
-                          , 1, gll, wrks)
           call putgg(abbtpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ABBT") &
                           , 1, gll, wrks)
+!
+          call pkzeros2(exb2pak,ijpak,   1)
+          call pkzeros2(exb3pak,ijpak,   1)
+          call pkzeros2(exbtpak,ijpak,   1)
+          call pkzeros2(odb2pak,ijpak,   1)
+          call pkzeros2(odb3pak,ijpak,   1)
+          call pkzeros2(odbtpak,ijpak,   1)
+          call pkzeros2(ofb2pak,ijpak,   1)
+          call pkzeros2(ofb3pak,ijpak,   1)
+          call pkzeros2(ofbtpak,ijpak,   1)
+          call pkzeros2(abb2pak,ijpak,   1)
+          call pkzeros2(abb3pak,ijpak,   1)
+          call pkzeros2(abbtpak,ijpak,   1)
+       end if
 !
           call putgg(exs1pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EXS1") &
                           , 1, gll, wrks)
@@ -2866,8 +2864,6 @@
           call putgg(ods5pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ODS5") &
                           , 1, gll, wrks)
           call putgg(odstpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ODST") &
-                          , 1, gll, wrks)
-          call putgg(odsvpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ODSV") &
                           , 1, gll, wrks)
           call putgg(ofs1pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("OFS1") &
                           , 1, gll, wrks)
@@ -2894,32 +2890,6 @@
           call putgg(abstpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ABST") &
                           , 1, gll, wrks)
 !
-          call pkzeros2(exb1pak,ijpak,   1)
-          call pkzeros2(exb2pak,ijpak,   1)
-          call pkzeros2(exb3pak,ijpak,   1)
-          call pkzeros2(exb4pak,ijpak,   1)
-          call pkzeros2(exb5pak,ijpak,   1)
-          call pkzeros2(exbtpak,ijpak,   1)
-          call pkzeros2(odb1pak,ijpak,   1)
-          call pkzeros2(odb2pak,ijpak,   1)
-          call pkzeros2(odb3pak,ijpak,   1)
-          call pkzeros2(odb4pak,ijpak,   1)
-          call pkzeros2(odb5pak,ijpak,   1)
-          call pkzeros2(odbtpak,ijpak,   1)
-          call pkzeros2(odbvpak,ijpak,   1)
-          call pkzeros2(ofb1pak,ijpak,   1)
-          call pkzeros2(ofb2pak,ijpak,   1)
-          call pkzeros2(ofb3pak,ijpak,   1)
-          call pkzeros2(ofb4pak,ijpak,   1)
-          call pkzeros2(ofb5pak,ijpak,   1)
-          call pkzeros2(ofbtpak,ijpak,   1)
-          call pkzeros2(abb1pak,ijpak,   1)
-          call pkzeros2(abb2pak,ijpak,   1)
-          call pkzeros2(abb3pak,ijpak,   1)
-          call pkzeros2(abb4pak,ijpak,   1)
-          call pkzeros2(abb5pak,ijpak,   1)
-          call pkzeros2(abbtpak,ijpak,   1)
-!
           call pkzeros2(exs1pak,ijpak,   1)
           call pkzeros2(exs2pak,ijpak,   1)
           call pkzeros2(exs3pak,ijpak,   1)
@@ -2932,7 +2902,6 @@
           call pkzeros2(ods4pak,ijpak,   1)
           call pkzeros2(ods5pak,ijpak,   1)
           call pkzeros2(odstpak,ijpak,   1)
-          call pkzeros2(odsvpak,ijpak,   1)
           call pkzeros2(ofs1pak,ijpak,   1)
           call pkzeros2(ofs2pak,ijpak,   1)
           call pkzeros2(ofs3pak,ijpak,   1)

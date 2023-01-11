@@ -235,16 +235,11 @@
 ../physics/atmosphere/radiation/rad/lwtran4st.F90
 ../physics/atmosphere/radiation/rad/planck4st.F90
 ../physics/atmosphere/radiation/rad/swtran4st.F90
-../physics/atmosphere/radiation/aerosols_rad/aeros4.F90
 ../physics/atmosphere/radiation/aerosols_rad/sulfaero5.F90
-../physics/atmosphere/radiation/aerosols_rad/bcaero4.F90
 ../physics/atmosphere/radiation/aerosols_rad/aeromx3data.F90
-../physics/atmosphere/radiation/aerosols_rad/ssaltaerop.F90
 ../physics/atmosphere/radiation/aerosols_rad/dustaero3.F90
 ../physics/atmosphere/radiation/aerosols_rad/aeromx3op.F90
-../physics/atmosphere/radiation/aerosols_rad/ocaero4.F90
 ../physics/atmosphere/radiation/aerosols_rad/ssaltaero5.F90
-../physics/atmosphere/radiation/aerosols_rad/dustaerop.F90
 ../physics/atmosphere/radiation/aerosols_rad/aeromx3data_mod.F90
 ../physics/atmosphere/radiation/aerosols_rad/ssaltdata_mod.F90
 ../physics/atmosphere/radiation/aerosols_rad/ssaltaerop1.F90

@@ -371,7 +371,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   character(len=10) :: scheme_nogwd = "SCINOCCA"     ! Default is Scinocca. Other options are
                          ! Hines (HINES) or Medvedev-Klaassen (MEDKLA)
   !--- Set the default for the minaml background vertical diffusivity
-  character (len=8) :: scheme_min_background_vrtdf = "equal"
+  character (len=8) :: scheme_min_background_vrtdf = "variable"
 
 
   namelist / phys_options / &

@@ -16,8 +16,7 @@
 function itf_cpl_init(F_path_S, F_print_L, F_unout, F_dateo, F_dt) result(F_istat)
    use cpl_itf,          only: cpl_init
    use phygridmap,       only: phydim_nk, phydim_ni, phydim_nj, phy_glb_ni, phy_glb_nj
-   use phygridmap,       only: phy_lcl_gid, phy_glb_gid
-   use ezgrid_mod,       only: ezgrid_find_ij0
+   use phygridmap,       only: phy_lcl_i0, phy_lcl_j0
    use msizes,           only: ntrac, im
    use phys_consts,      only: earths_radius => rayon
    use tileinfo_mod,     only: iosic, iowat
@@ -32,8 +31,6 @@ function itf_cpl_init(F_path_S, F_print_L, F_unout, F_dateo, F_dt) result(F_ista
    real, intent(in)             :: F_dt
    !@return
    integer :: F_istat
-   integer :: phy_lcl_i0, phy_lcl_j0
-   integer :: lni, lnj, ier
 
    !@object     interface to cpl_init
    !@authors    Francois Roy -- spring 2014, Deji Akingunola - Fall 2022
@@ -45,11 +42,9 @@ function itf_cpl_init(F_path_S, F_print_L, F_unout, F_dateo, F_dt) result(F_ista
    F_istat = 0
    if (.not. cplocn_l) return
 
-   istat = ezgrid_find_ij0(phy_lcl_gid, phy_glb_gid, phy_lcl_i0, phy_lcl_j0, lni, lnj)
-
    istat = cpl_init(F_path_S, F_print_L, F_unout, F_dateo, F_dt,  &
                     phydim_ni, phydim_nj, phy_glb_ni, phy_glb_nj, &
-                    phydim_nk, phy_lcl_i0, phy_lcl_j0, isbeg,     &
+                    phydim_nk, phy_lcl_i0, phy_lcl_j0, isbeg,         &
                     ntrac, im, iosic, iowat, ico2, earths_radius, &
                     biogeochem_l, river_routing_l)
 

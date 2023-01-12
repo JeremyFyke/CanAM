@@ -24,7 +24,7 @@ module cpl_itf
                                              stderr => error_unit
     use cancpl_gem,  only: cpl_cancpl_init
     use cpl_gem_mod, only: cpl_init_grid_params
-    use cpl_gem_mod, only: cpl_send_fields, cpl_recv_fields
+    use cpl_gem_mod, only: cpl_send_fields, cpl_recv_fields, cpl_init_fields
 
     implicit none
 
@@ -54,11 +54,11 @@ contains
           return
       end function cpl_nml
 
-      integer function cpl_init (F_path_S, F_print_L, F_unout, F_dateo, F_dt,       &
-                                    F_ni, F_nj, F_phy_gni, F_phy_gnj, F_nk,         &
-                                    F_phy_i0, F_phy_j0, F_isbeg, F_ntrac, F_im,     &
-                                    F_iosic, F_iowat, itrac_co2, F_earths_radius,   &
-                                    F_biogeochem_l, F_river_routing_l)
+      integer function cpl_init (F_path_S, F_print_L, F_unout, F_dateo, F_dt,    &
+                                 F_ni, F_nj, F_phy_gni, F_phy_gnj, F_nk,         &
+                                 F_phy_i0, F_phy_j0,                             &
+                                 F_isbeg, F_ntrac, F_im, F_iosic, F_iowat, itrac_co2, &
+                                 F_earths_radius, F_biogeochem_l, F_river_routing_l)
 
             !===================================
             !> @author
@@ -68,7 +68,7 @@ contains
             !
             !===================================
             use cpl_gem_vars, only: cpl_send_nvars, cpl_recv_nvars, &
-                                    cpl_send_xch_names, cpl_recv_xch_names, cpl_myproc
+                                    cpl_send_xch_names, cpl_recv_xch_names, cpl_ptopo_color
 
             implicit none
 !!!#include <arch_specific.hf>
@@ -86,6 +86,7 @@ contains
             ! LOCAL
             integer :: steps_between_coupling_cycles
             real(kind=REAL32), dimension(F_phy_gni, F_phy_gnj*2) :: cell_area_glb
+            real(kind=REAL32), dimension(F_phy_gni, F_phy_gnj*2) :: cell_mask_glb
             real(kind=REAL32), dimension(F_phy_gni, F_phy_gnj*2) :: center_lon_coord_glb
             real(kind=REAL32), dimension(F_phy_gni, F_phy_gnj*2) :: center_lat_coord_glb
             real(kind=REAL32), dimension(F_phy_gni+1, (F_phy_gnj+1)*2) :: corner_lon_coord_glb
@@ -111,23 +112,25 @@ contains
 
             gem_step = F_dt
             steps_between_coupling_cycles = coupling_freq / gem_step
-            if (cpl_myproc == 0) then
-               call cpl_init_grid_params(center_lon_coord_glb, center_lat_coord_glb, &
-                                         corner_lon_coord_glb, corner_lat_coord_glb, cell_area_glb)
 
-               call cpl_cancpl_init(number_of_longitudes = int(F_phy_gni, INT64), &
-                                    number_of_latitudes = int(F_phy_gnj*2, INT64), &
-                                    earths_radius = real(F_earths_radius, REAL64), &
-                                    agcm_timestep = real(F_dt, REAL64), &
-                                    atm_lat_gem = center_lat_coord_glb, &
-                                    atm_lon_gem = center_lon_coord_glb, &
-                                    atm_latc_gem = corner_lat_coord_glb, &
-                                    atm_lonc_gem = corner_lon_coord_glb, &
-                                    cell_area_gem = cell_area_glb, &
-                                    n_send_vars = cpl_send_nvars, send_vars = cpl_send_xch_names, &
-                                    n_recv_vars = cpl_recv_nvars, recv_vars = cpl_recv_xch_names, &
-                                    number_of_steps_between_coupling = int(steps_between_coupling_cycles, INT64), &
-                                    with_biogeochem = F_biogeochem_l)
+            call cpl_init_grid_params(center_lon_coord_glb, center_lat_coord_glb, &
+                                      corner_lon_coord_glb, corner_lat_coord_glb, &
+                                      cell_area_glb, cell_mask_glb)
+
+            if (cpl_ptopo_color == 0) then
+!                call cpl_cancpl_init(number_of_longitudes = int(F_phy_gni, INT64), &
+!                                     number_of_latitudes = int(F_phy_gnj*2, INT64), &
+!                                     earths_radius = real(F_earths_radius, REAL64), &
+!                                     agcm_timestep = real(F_dt, REAL64), &
+!                                     atm_lat_gem = center_lat_coord_glb, &
+!                                     atm_lon_gem = center_lon_coord_glb, &
+!                                     atm_latc_gem = corner_lat_coord_glb, &
+!                                     atm_lonc_gem = corner_lon_coord_glb, &
+!                                     cell_area_gem = cell_area_glb, &
+!                                     n_send_vars = cpl_send_nvars, send_vars = cpl_send_xch_names, &
+!                                     n_recv_vars = cpl_recv_nvars, recv_vars = cpl_recv_xch_names, &
+!                                     number_of_steps_between_coupling = int(steps_between_coupling_cycles, INT64), &
+!                                     with_biogeochem = F_biogeochem_l)
             end if
 
             return
@@ -183,10 +186,13 @@ contains
                     receive_fields = .true.
                 endif
             endif
+            send_fields    = .false.
+            receive_fields = .false.
 
             !~~~~~~~~~~~~~~~~~~~~~~~~~~
             ! Communicate (if needed)!
             !~~~~~~~~~~~~~~~~~~~~~~~~~~
+            call cpl_init_fields(F_stepcount)
             if ( receive_fields ) then
                 call cpl_recv_fields(F_stepcount)
             endif

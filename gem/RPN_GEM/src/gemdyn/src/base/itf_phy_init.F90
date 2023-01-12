@@ -50,7 +50,7 @@
 #include <rmnlib_basics.hf>
 
       type(vgrid_descriptor) :: vcoord, vcoordt
-      integer err,zuip,ztip,vtype
+      integer :: err_geom, err,zuip,ztip,vtype
       integer, dimension(:), pointer :: ip1m, ip1t
       real :: zu,zt,gwd_sig,lhn_sig
       real, dimension(:,:), pointer :: ptr2d
@@ -97,6 +97,8 @@
 
       ! Continue only if the physics is being run
       if (.not.Ctrl_phyms_L) return
+
+      call itf_phy_geom (err_geom)
 
       if (Lun_out > 0) write(Lun_out,1000)
 

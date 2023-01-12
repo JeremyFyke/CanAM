@@ -243,7 +243,7 @@ subroutine tsolvl(tlak,t0,lkiceh,klak,glak,q0sat, &
        else
           fice_skin_max=min(icelim,ds)/icelim ! ice fraction at which skin is full of ice
           ! 1.-fice_skin_max - remaining fraction that is open water when skin is full of ice
-          fice_skin=min(fice_skin_max,lkiceh(i))/fice_skin_max ! effective ice fraction in skin layer
+          fice_skin=min(fice_skin_max, fice(i))/fice_skin_max ! effective ice fraction in skin layer
           t_water=tfrez ! skin water temperature when ice is in skin
           t_ice=(t0(i)-(1.-fice_skin)*t_water)/fice_skin ! ice temperature in skin
 
@@ -272,7 +272,8 @@ subroutine tsolvl(tlak,t0,lkiceh,klak,glak,q0sat, &
 !!$           lstar(i) = fice(i)*(1. - fls(i)) * emsw * (qlwin(i) - sbc * t0(i) * t0(i) * t0(i) * t0(i))
              ! interactions of remaining open water portion (1-fice) with atmosphere is allowed to act
              ! on the next level below
-             fice_base=min(max(lkiceh(i)-ds,0.),icelim)/icelim ! fraction based on ice below skin when skin is full
+             fice_base=min(icelim-ds,dz)/(icelim-ds)
+             fice_base=min(fice_base, min(icelim-ds,lkiceh(i)-ds)/(icelim-ds))/fice_base ! fraction based on ice below skin when skin is full
              t_water=tfrez
              t_ice=(tlak(i,1)-(1.-fice_base)*t_water)/fice_base ! temperature of ice below skin
              ! use conditions of water below skin for open water evap

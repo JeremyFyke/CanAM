@@ -350,7 +350,8 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
                qtg, v(tphytd), xtg,  v(uphytd), v(vphytd),               &
                sgj, shj, sgbj, shtj, dsgj, dshj,                         &
                radj, arearow, ilsl, jl, deglon,                          &
-               ivtau, dtadv, kount, gmt, nk, 1, ni, ni, itrac, phys_arrays)
+               ivtau, dtadv, phys_step_kount, gmt, nk, 1, ni, ni, itrac, &
+               phys_arrays)
   !======================================================================
 
   do k=1,nk-1

@@ -99,8 +99,8 @@ subroutine init_phys_parm(phys_parm_iu, mynode)
   ap_ct = 1.00E-3           ! Heat Ventilation Rate over water (hydcon5) \f$[]\f$
 
   ! Sea-ice module
-  ap_seaice_cons = 0.31     ! Thermal conductivity of snow (oifpst10) \f$[W m^{-1} K^{-1}]\f$
-  ap_seaice_coni = 2.25     ! Thermal conductivity of sea-ice (oifpst10) \f$[W m^{-1} K^{-1}]\f$
+  ap_seaice_cons = 0.3054645  ! Thermal conductivity of snow (oifpst10) \f$[W m^{-1} K^{-1}]\f$
+  ap_seaice_coni = 2.25       ! Thermal conductivity of sea-ice (oifpst10) \f$[W m^{-1} K^{-1}]\f$
 
 
   !###################################################################################3

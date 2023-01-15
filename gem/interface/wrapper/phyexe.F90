@@ -31,7 +31,7 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   use tracers_info_mod,  only : modl_tracers, indxa, indxna
   use phys_consts,       only : pi, grav, rgas
   use tracers_defs_mod,  only : qmin
-  use gem_wrapper_mod,   only : lcl_i0, lcl_j0, gmt, phys_step_kount
+  use gem_wrapper_mod,   only : lcl_i0, lcl_j0
   use cosp_defs,         only : allocate_cosp_acc_arrays, allocate_cosp_swath_acc_arrays, &
                                 deallocate_cosp_acc_arrays, deallocate_cosp_swath_acc_arrays, &
                                 nceres, misr_n_cth, &
@@ -153,7 +153,6 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   !       lev      : integer  : number of levels + 1 (uses nk + 1)
   !       kount    : integer  : current timestep number.
 
-  !       gmt      : real     : greewich time of the day (sec)
   !       dt       : real     : timestep length (= delt or delt/2)
   !
   !
@@ -172,7 +171,7 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
 
   if (.not. debug_mem_l) v = 0.0
 
-  call phystepinit(phys_arrays, ni, nk, phys_step_kount, trnch)
+  call phystepinit(phys_arrays, ni, nk, trnch)
 
   ! * set itrac to one, since always running with tracers.
   itrac = 1
@@ -346,12 +345,12 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   !     perform physics calculations.
   !
 
-  call physici(trnch, qg, tempg, xg, ug, vg, pressg, wg, qorow, xorow,   &
-               qtg, v(tphytd), xtg,  v(uphytd), v(vphytd),               &
-               sgj, shj, sgbj, shtj, dsgj, dshj,                         &
-               radj, arearow, ilsl, jl, deglon,                          &
-               ivtau, dtadv, kount, gmt, nk, 1, ni, ni, itrac, phys_arrays)
-  !======================================================================
+  call physici(trnch, qg, tempg, xg, ug, vg, pressg, wg, qorow, xorow, &
+               qtg, v(tphytd), xtg,  v(uphytd), v(vphytd),             &
+               sgj, shj, sgbj, shtj, dsgj, dshj,                       &
+               radj, arearow, ilsl, jl, deglon,                        &
+               ivtau, dtadv, nk, 1, ni, ni, itrac, phys_arrays)
+  !====================================================================
 
   do k=1,nk-1
     do i=1,ni

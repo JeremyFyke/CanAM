@@ -6,10 +6,8 @@
 subroutine lwtran_mcica2(fut, fdt, &
                          slwf, tauc, omc, gc, fl, taual, &
                          taug, bf, bst, urbf, dbf, em0t, &
-                         cld, nct, lev1, cut, maxc, &
-                         itile, &
-                         il1, il2, ilg, lay, lev, &
-                         ntile)
+                         cld, nct, lev1, cut, itile, &
+                         il1, il2, ilg, lay, lev, ntile)
   !
   !     * jun 02,2015 - m.lazare/ new version for gcm19:
   !     *               j.cole:   - add tiled radiation calculations
@@ -38,84 +36,58 @@ subroutine lwtran_mcica2(fut, fdt, &
   !
   !
   !     * feb 04,2004 - j.li, m.lazare.
-  !----------------------------------------------------------------------c
-  !     calculation of longwave radiative transfer using absorption      c
-  !     approximation, but including corrections for scattering          c
-  !     (unperturbed + backward scattering effect +  forward scattering  c
-  !      effect + internal scattering effect  (li and fu, jas 2000)      c
-  !----------------------------------------------------------------------c
-  !     fu:      upward infrared flux                                    c
-  !     fd:      downward infrared flux                                  c
-  !    fut:      tiled upward   infrared flux                            c
-  !    fdt:      tiled downward infrared flux                            c
-  !     slwf:    input solar flux at model top level for each band       c
-  !     taucsub: cloud subcolumn optical depth for the infrared          c
-  !     omcsub:  cloud subcolumn single scattering albedo times optical  c
-  !              depth                                                   c
-  !     gcsub:   cloud subcolumn asymmetry factor times omci             c
-  !     flsub:   square of cloud subcolumn asymmetry factor              c
-  !     taual:   aerosol optical depth for the infrared                  c
-  !     taug:    gaseous optical depth for the infrared                  c
-  !     bf:      blackbody intensity integrated over each band at each   c
-  !              level in units w / m^2 / sr. therefor a pi factor neededc
-  !              for flux                                                c
-  !     bst:     the blackbody intensity for each tiled surface.         c
-  !     urbf:    u times the difference of log(bf) for two neighbor      c
-  !              levels used for exponential source function             c
-  !     dbf:     difference of bf for two neighbor levels used for       c
-  !              linear source function                                  c
-  !     em0t:    surface emission for each tiled surface                 c
-  !     cldsub:  subcolumn cloud fraction (assumed to be 0 or 1)         c
-  !     scatbk:  backward scattering                                     c
-  !     scatfw:  forward scattering                                      c
-  !     scatsm:  internal scattering                                     c
-  !     taum:    taum(1) a factor related to tau in zeta factor for      c
-  !              linear source term; taum(2) the cumulated taum(1) for   c
-  !              subgrid variability calculation                         c
-  !     xu:      the emission part in the upward flux transmission       c
-  !              (li, 2002 jas p3302)                                    c
-  !     xd:      the emission part in the downward flux transmission     c
-  !     dtr:     direct transmission                                     c
-  !     nctsub:  the highest cloud top level for subcolumns              c
-  !     maxc:    minimum value of nct for all columns and subcolumns     c
-  !     nsub:    number of subcolumns per gcm column                     c
-  !     nsubmx:  maximum number of subcolumns per gcm column             c
-  !----------------------------------------------------------------------c
+  !----------------------------------------------------------------------
+  !     calculation of longwave radiative transfer using absorption
+  !     approximation, but including corrections for scattering
+  !     (unperturbed + backward scattering effect +  forward scattering
+  !      effect + internal scattering effect  (li and fu, jas 2000)
+  !----------------------------------------------------------------------
+  !     fu:      upward infrared flux
+  !     fd:      downward infrared flux
+  !    fut:      tiled upward   infrared flux
+  !    fdt:      tiled downward infrared flux
+  !     slwf:    input solar flux at model top level for each band
+  !     taucsub: cloud subcolumn optical depth for the infrared
+  !     omcsub:  cloud subcolumn single scattering albedo times optical
+  !              depth
+  !     gcsub:   cloud subcolumn asymmetry factor times omci
+  !     flsub:   square of cloud subcolumn asymmetry factor
+  !     taual:   aerosol optical depth for the infrared
+  !     taug:    gaseous optical depth for the infrared
+  !     bf:      blackbody intensity integrated over each band at each
+  !              level in units w / m^2 / sr. therefor a pi factor needed
+  !              for flux
+  !     bst:     the blackbody intensity for each tiled surface.
+  !     urbf:    u times the difference of log(bf) for two neighbor
+  !              levels used for exponential source function
+  !     dbf:     difference of bf for two neighbor levels used for
+  !              linear source function
+  !     em0t:    surface emission for each tiled surface
+  !     cldsub:  subcolumn cloud fraction (assumed to be 0 or 1)
+  !     scatbk:  backward scattering
+  !     scatfw:  forward scattering
+  !     scatsm:  internal scattering
+  !     taum:    taum(1) a factor related to tau in zeta factor for
+  !              linear source term; taum(2) the cumulated taum(1) for
+  !              subgrid variability calculation
+  !     xu:      the emission part in the upward flux transmission
+  !              (li, 2002 jas p3302)
+  !     xd:      the emission part in the downward flux transmission
+  !     dtr:     direct transmission
+  !     nctsub:  the highest cloud top level for subcolumns
+  !     maxc:    minimum value of nct for all columns and subcolumns
+  !     nsub:    number of subcolumns per gcm column
+  !     nsubmx:  maximum number of subcolumns per gcm column
+  !----------------------------------------------------------------------
   implicit none
-  real :: cow
   real, intent(in) :: cut
-  real :: dtr2
-  real :: embk
-  real :: epsd
-  real :: epsu
-  integer :: i
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer :: k
-  integer :: km1
-  integer :: kp1
-  integer :: l1
-  integer :: l2
   integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: lev1  !< Vertical level at which pressure becomes greater than 1 hPa \f$[unitless]\f$
-  integer :: m
-  integer, intent(in) :: maxc
   integer, intent(in) :: ntile  !< Number of surface tiles in an atmospheric column \f$[unitless]\f$
-  real :: rtaul1
-  real :: ru
-  real :: sf
-  real :: ssalb
-  real :: tau2
-  real :: taudtr
-  real :: taul1
-  real :: taul2
-  real :: ubeta
-  real :: w
-  real :: wgrcow
-  real :: x
-  real :: zeta
   !
   real, intent(inout), dimension(ilg,ntile,2,lev) :: fut !< Tiled upward infrared flux \f$[W/m^2]\f$
   real, intent(inout), dimension(ilg,ntile,2,lev) :: fdt !< Tiled downward infrared flux \f$[W/m^2]\f$
@@ -133,6 +105,32 @@ subroutine lwtran_mcica2(fut, fdt, &
   real, intent(in), dimension(ilg,ntile) :: bst !< Tiled blackbody intensity integrated over
   real, intent(in), dimension(ilg,ntile) :: em0t !< Tiled surface emisivity \f$[1]\f$
   integer, intent(in), dimension(ilg,ntile) :: itile !< Surface tile number \f$[1]\f$
+
+  real :: cow
+  real :: dtr2
+  real :: embk
+  real :: epsd
+  real :: epsu
+  integer :: i
+  integer :: k
+  integer :: km1
+  integer :: kp1
+  integer :: l1
+  integer :: l2
+  integer :: m
+  integer :: maxc
+  real :: rtaul1
+  real :: sf
+  real :: ssalb
+  real :: tau2
+  real :: taudtr
+  real :: taul1
+  real :: taul2
+  real :: ubeta
+  real :: w
+  real :: wgrcow
+  real :: x
+  real :: zeta
   real, dimension(ilg,2,lay) :: scatsm
   real, dimension(ilg,2,lay) :: taum
   real, dimension(ilg,2,lay) :: xd
@@ -163,7 +161,7 @@ subroutine lwtran_mcica2(fut, fdt, &
   real, dimension(ilg,2,lev) :: fd
   real, dimension(ilg,2,lev) :: fu
   !
-  data  ru / 1.6487213 /
+  real, parameter :: ru = 1.6487213
   !=======================================================================
   !
   !-------------------
@@ -199,26 +197,29 @@ subroutine lwtran_mcica2(fut, fdt, &
     end do ! i
   end do ! m
   !
-  !----------------------------------------------------------------------c
-  !     calculate the downward fluxes first without scattering           c
-  !     combine the optical properties for the infrared,                 c
-  !     1, aerosol + gas; 2, cloud + aerosol + gas.                      c
-  !     fd (fu) is down (upward) flux.                                   c
-  !     gaussian integration and diffusivity factor, ru (li jas 2000)    c
-  !     above maxc, exponential source function is used                  c
-  !     below maxc, linear source function is used                       c
-  !----------------------------------------------------------------------c
+  !----------------------------------------------------------------------
+  !     calculate the downward fluxes first without scattering
+  !     combine the optical properties for the infrared,
+  !     1, aerosol + gas; 2, cloud + aerosol + gas.
+  !     fd (fu) is down (upward) flux.
+  !     gaussian integration and diffusivity factor, ru (li jas 2000)
+  !     above maxc, exponential source function is used
+  !     below maxc, linear source function is used
+  !----------------------------------------------------------------------
   !
-  !----------------------------------------------------------------------c
-  ! computation of clear-sky downward fluxes using exponential source    c
-  ! function                                                             c
-  !----------------------------------------------------------------------c
+  !----------------------------------------------------------------------
+  ! computation of clear-sky downward fluxes using exponential source
+  ! function
+  !----------------------------------------------------------------------
 
   l1 =  lev1
   l2 =  lev1 + 1
 
+  maxc = lev
+
   do i = il1, il2
     fd(i,1,lev1) =  slwf(i)
+    maxc         =  min (nct(i), maxc)
   end do ! loop 100
   !
   do k = l2, lev
@@ -259,9 +260,9 @@ subroutine lwtran_mcica2(fut, fdt, &
     end do ! m
   end do ! k
 
-  !----------------------------------------------------------------------c
-  ! computation of clear-sky upward fluxes                               c
-  !----------------------------------------------------------------------c
+  !----------------------------------------------------------------------
+  ! computation of clear-sky upward fluxes
+  !----------------------------------------------------------------------
 
   do m = 1, ntile
     do i = il1,il2
@@ -283,9 +284,9 @@ subroutine lwtran_mcica2(fut, fdt, &
     end do ! m
   end do ! k
 
-  !----------------------------------------------------------------------c
-  ! all-sky downward fluxes above the highest cloud top                  c
-  !----------------------------------------------------------------------c
+  !----------------------------------------------------------------------
+  ! all-sky downward fluxes above the highest cloud top
+  !----------------------------------------------------------------------
 
   do i = il1,il2
     fd(i,2,l1)               = slwf(i)
@@ -299,12 +300,12 @@ subroutine lwtran_mcica2(fut, fdt, &
     end do ! loop 420
   end do ! loop 410
 
-  !----------------------------------------------------------------------c
-  !     add the layers downward from the highest cloud layer to the      c
-  !     surface. determine the xu for the upward path.                   c
-  !     using exponential source function also for all sky flux in cloud c
-  !     free layers.                                                     c
-  !----------------------------------------------------------------------c
+  !----------------------------------------------------------------------
+  !     add the layers downward from the highest cloud layer to the
+  !     surface. determine the xu for the upward path.
+  !     using exponential source function also for all sky flux in cloud
+  !     free layers.
+  !----------------------------------------------------------------------
   !
   do k = maxc + 1, lev
     km1 = k - 1
@@ -361,11 +362,11 @@ subroutine lwtran_mcica2(fut, fdt, &
     end do ! m
   end do ! k
 
-  !----------------------------------------------------------------------c
-  ! computation of all-sky upward fluxes                                 c
-  !----------------------------------------------------------------------c
-  ! initialization for surface                                           c
-  !----------------------------------------------------------------------c
+  !----------------------------------------------------------------------
+  ! computation of all-sky upward fluxes
+  !----------------------------------------------------------------------
+  ! initialization for surface
+  !----------------------------------------------------------------------
   k = lev - 1
   do m = 1, ntile
     do i = il1, il2
@@ -375,10 +376,10 @@ subroutine lwtran_mcica2(fut, fdt, &
     end do ! i
   end do ! m
 
-  !----------------------------------------------------------------------c
-  !     add the layers upward from the first layer to maxc               c
-  !     scattering effect for upward path is included                    c
-  !----------------------------------------------------------------------c
+  !----------------------------------------------------------------------
+  !     add the layers upward from the first layer to maxc
+  !     scattering effect for upward path is included
+  !----------------------------------------------------------------------
   !
   do k = lev - 1, maxc, - 1
     kp1 = k + 1
@@ -401,10 +402,10 @@ subroutine lwtran_mcica2(fut, fdt, &
     end do ! m
   end do ! k
   !
-  !----------------------------------------------------------------------c
-  !     add the layers upward above the highest cloud to the toa, no     c
-  !     scattering                                                       c
-  !----------------------------------------------------------------------c
+  !----------------------------------------------------------------------
+  !     add the layers upward above the highest cloud to the toa, no
+  !     scattering
+  !----------------------------------------------------------------------
   !
   do k = lev - 1, l1, - 1
     kp1 = k + 1
@@ -420,9 +421,9 @@ subroutine lwtran_mcica2(fut, fdt, &
     end do ! m
   end do ! k
   !
-  !----------------------------------------------------------------------c
-  !     scattering effect for downward path in from maxc to the surface  c
-  !----------------------------------------------------------------------c
+  !----------------------------------------------------------------------
+  !     scattering effect for downward path in from maxc to the surface
+  !----------------------------------------------------------------------
   !
   do k = maxc + 1, lev
     km1 = k - 1
@@ -447,7 +448,7 @@ subroutine lwtran_mcica2(fut, fdt, &
   !
 
   return
-end
+end subroutine lwtran_mcica2
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

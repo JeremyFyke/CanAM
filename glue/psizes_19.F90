@@ -150,9 +150,6 @@ module psizes_19
   !     * number of aircraft emission levels
   integer, parameter :: levair = 25
 
-
-  integer :: mcica = 0
-
   ! nxloc => number of subcolumns to use for mcica
   integer :: nxloc = 1
 

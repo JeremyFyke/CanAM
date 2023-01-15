@@ -4,8 +4,8 @@
 !! @author Routine author name(s)
 !
 subroutine xttemi2(xemis, x2demisa, x2demiss, x2demisk, x2demisf, &
-                   fbbcrow, fairrow, pressg, dshj, zf, zfs, ztmst, levwf, &
-                   levair, il1, il2, ilg, ilev, ntrac)
+                   fbbcrow, fairrow, pressg, dshj, zf, zfs, ztmst, zair, &
+                   levwf, levair, il1, il2, ilg, ilev, ntrac)
   !
   !     * apr 28/2012 - k.vonsalzen/ new version for gcm16:
   !     *               m.lazare.    - initialize llow and lhgh to
@@ -29,6 +29,7 @@ subroutine xttemi2(xemis, x2demisa, x2demiss, x2demisk, x2demisf, &
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   real, intent(in) :: ztmst
   !
+  real, intent(in), dimension(levair) :: zair  !< Reference heights for aircraft emissions \f$[m]\f$
   real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
   real, intent(in), dimension(ilg,ilev)  :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev)  :: zf !< Variable description\f$[units]\f$
@@ -45,11 +46,7 @@ subroutine xttemi2(xemis, x2demisa, x2demiss, x2demisk, x2demisf, &
   !
   !      integer, dimension(2000) ::  llow,lhgh
   real, dimension(6), parameter :: zwf = [100., 500., 1000., 2000., 3000., 6000.]
-  real, dimension(25), parameter :: zair = &
-           [ 610., 1220., 1830., 2440., 3050., 3660., 4270., &
-            4880., 5490., 6100., 6710., 7320., 7930., 8540., &
-            9150., 9760.,10370.,10980.,11590.,12200.,12810., &
-           13420.,14030.,14640.,15250. ]
+  !
   !==================================================================
   !
   real :: dul

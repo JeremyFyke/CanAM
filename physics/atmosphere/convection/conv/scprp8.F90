@@ -52,7 +52,10 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
 
   use tracers_info_mod, only: modl_tracers, iso2, iso4, ihpo, issa, issc
   use chem_params_mod, only : jpwetr
-  use phys_parm_defs, only: ap_amu, ap_aphi
+  use phys_parm_defs, only: ap_amu, &
+                            ap_aphi, & 
+                            ap_cdnc_fac, & 
+                            ap_cdnc_exp
 
   implicit none
   real, intent(in) :: a
@@ -872,8 +875,7 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
           css = xct(il,l,issa) * ssamass * zrho0 * 1.e+09 &
                 + xct(il,l,issc) * sscmass * zrho0 * 1.e+09
           suraer = cso4 + 0.27 * css
-          pcdnc = 100. * cso4 ** 0.2
-          pcdnc = pcdnc * 0.6
+          pcdnc = ap_cdnc_fac * cso4 ** ap_cdnc_exp
           pcdnc = max(1.e+06 * pcdnc,zcdnmin)
         else
           pcdnc = 1.e+08

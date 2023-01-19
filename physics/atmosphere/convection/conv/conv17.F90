@@ -21,7 +21,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   ! Additional optional variable used by lightning and/or gas-phase chemistry:
                    emlnrol, elnirol, elcgrol, elccrol, elitrol, olitrol, &
                    plclrol, rrol, rsrol, wflxrow, radj, switch_gas_chem, &
-		   switch_lightning)
+		   switch_lightning, phis)
   !
   !     * feb 27/2017 - m.lazare.    nups removed.
   !     * jun 24/2013 - k.vonsalzen/ new routine for gcm18:
@@ -331,6 +331,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real, intent(out) , dimension(ilg)                :: rrol  !< column saturation ratio, r
   real, intent(out) , dimension(ilg)                :: rsrol !< standardized r
   real, intent(out) , dimension(ilg)                :: plclrol !< pressure at LCL level
+  real, intent(in)  , dimension(ilg)                :: phis    !< surface geopotential \f$[m2/sec2]\f$
 
   ! Fields required for wet deposition of gas-phase chemical species:
   real, dimension(ilg,nwflx), intent(out)           :: wflxrow
@@ -923,7 +924,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     if (switch_lightning) then
        call lightning(capeg,lclg,emlngat,elnigat,flshgat,cgfgat,pg, &
                       qhg,qs,ilev,ilg,lengath,dp,jt,maxg,msg,du,radj, &
-                      r,rs,pgatlclg,pl,switch_gas_chem)
+                      r,rs,pgatlclg,pl,switch_gas_chem,phis)
       !
       ! instantaneous lightning fields:
        do k=1,lengath

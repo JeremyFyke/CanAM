@@ -221,7 +221,7 @@
               ! Additional optional variable used by lightning and/or gas-phase chemistry:
               emlnrox, elnirox, elcgrox, elccrox, elitrox, olitrox,       &
               plclrox, rrox, rsrox, wflxrox, radj, phys_options%gas_chem, &
-	      phys_options%lightning)
+	      phys_options%lightning, pa%phis)
 
   if (phys_diag%xtrachem) then
      pa%wdd4row =  pa%wdd4row + wdd4rox * saverad

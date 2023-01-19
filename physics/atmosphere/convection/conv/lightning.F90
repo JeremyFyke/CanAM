@@ -8,7 +8,7 @@
 
 subroutine lightning (capeg,lclg,emlngat,elnigat,flshgat,cgfgat,pg, &
                       qhg,qsg,ilev,ilg,lengath,dp,jt,jb,msg,du,radj, &
-                      r,rs,pgatlclg,pl,switch_gas_chem)
+                      r,rs,pgatlclg,pl,switch_gas_chem,phis)
 
   use phys_consts, only : grav, pi
 
@@ -30,6 +30,7 @@ subroutine lightning (capeg,lclg,emlngat,elnigat,flshgat,cgfgat,pg, &
   real, intent(in), dimension(ilg,ilev) :: qsg !< gathered values of saturation mixing ratio\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: pg  !< gathered pressure\f$[mb]\f$
   real, intent(in), dimension(ilg)      :: radj !< latitude \f$[radians]\f$
+  real, intent(in), dimension(ilg)      :: phis !< surface geopotential \f$[m2/sec2]\f$
 
   real, intent(out), dimension(ilg) :: flshgat !< lightning flash rate\f$[flashes/cm^2/sec]\f
   real, intent(out), dimension(ilg) :: cgfgat  !< cloud-to-ground fraction\f$[unitless]\f$
@@ -50,8 +51,9 @@ subroutine lightning (capeg,lclg,emlngat,elnigat,flshgat,cgfgat,pg, &
   real, dimension(ilg) :: capes   ! standardized gathered cape
   real, dimension(ilg) :: lcls    ! standardized gathered lower condensation level (mb)
   real, dimension(ilg) :: litmod
+  real, dimension(ilg) :: ele     ! surface elevation in masl from phis
   integer, dimension(ilg) :: litocc  !< lightning occurrence\f$[unitless]\f
-
+  
   integer :: i
   integer :: k
   ! -- specify the NOx yield (moles N) for cloud-to-ground and cloud-to-cloud lightning flashes
@@ -96,6 +98,11 @@ subroutine lightning (capeg,lclg,emlngat,elnigat,flshgat,cgfgat,pg, &
     do i=1,lengath
       emlngat(i,k) = 0.0
     enddo
+  enddo
+
+  ! calculate the elevation of the topography in masl
+  do i=1, lengath
+    ele(i) = phis(i)/grav
   enddo
 
   ! this 2-D field of pressure levels at LCL height. Called "LCL" in lightning model documentation
@@ -151,6 +158,11 @@ subroutine lightning (capeg,lclg,emlngat,elnigat,flshgat,cgfgat,pg, &
      litmod(i) = b0 + b1*capes(i) + b2*lcls(i) + b3*rs(i) + b4*capes(i)*lcls(i) + &
                  b5*capes(i)*rs(i) + b6*lcls(i)*rs(i)
      pl(i) = exp(litmod(i)) / (1.0 + exp(litmod(i)))
+     
+     if (ele(i)>1500) then    ! set an upper limit in the mountains (if topography > 1500 m)
+        pl(i)=max(pl(i),0.04)
+     endif   
+     
      if (pl(i) > 0.05 .and. capeg(i) > 0.) then  ! if probability is > 0.05 and cape > 0, then lightning flash occurs:
         litocc(i)=1
         flshgat(i)=pl(i)*100.0	! roughly 1% (0.01) flash occurance probability corresponds with ~1(or 20) flashes/year/km^2 in the LIS obs.

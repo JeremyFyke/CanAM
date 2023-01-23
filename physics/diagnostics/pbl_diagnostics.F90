@@ -15,7 +15,7 @@ module pbl_diag_mod
        
        subroutine pbl_diag(phys_arrays, xrow, qrow, throw, urow, vrow, tfrow,  &
                            pressg,                                             & 
-                           shj, shtj, sgj, sgbj,                               &
+                           shj, shtj, sgj, sgbj, shtxkj,                       &
                            ilev, ntrac, il1, il2, ilg,                         &
                            cdm, zspd)
 
@@ -176,7 +176,7 @@ module pbl_diag_mod
            real :: rho     !< density (\f$ kg m^{-3}\f$)
            real :: rfx     !<  
            real :: tpot    !< 
-           real :: 
+           !real :: 
 
            ! Intger variables for loops
            integer :: i       ! index of the atmospheric column
@@ -192,25 +192,25 @@ module pbl_diag_mod
               if (phys_diag%z_pbl_state(1) < z_therm_mid(i,ilev)) then
                  ustar=zspd(i)*sqrt(cdm(i))
                  ! Calcuatiopn of air density  
-                 rho=100.*p_therm_mid(i,ilev)/(rgas*throw(i,ilev))
-                 rfx = qfs(i)/rho
-                 tpot = throw(i,ilev)/shxkj(i,ilev)
+!                 rho=100.*p_therm_mid(i,ilev)/(rgas*throw(i,ilev))
+!                 rfx = qfs(i)/rho
+!                 tpot = throw(i,ilev)/shxkj(i,ilev)
                  ! Calculation of the water vapour mixing ratio (rwv) defined by the ratio 
                  ! of water vapour mass of water vapour mass to mass of dry air 
-                 rwv = qrow(i,ilev)/(1.-qrow(i,ilev))
-                 ! Determining virtuell potential temperature in saturated or unsaturated
-                 ! conditions
-                 rsat = tvfa * esat / (p_therm_mid(i,ilev)-esat)   
-                 if (rwv < rsat) then
-                    tvpot=tpot*(1.+ tvfa*qrow(i,ilev)/(1.-qrow(i,ilev)))
-                 else
-                    ! Calculation of liquid and solid water mixing ratio
-                    rli =  (xrow(i,l,ilwc) + xrow(i,l,iiwc))/(1.-qrow(i,ilev)))
-                    tvpot = tpot*(1.+ tvfa*rsat - rli)
-                 end if  
-                 ! Calcualtion of the virtuel heat flux
-                 vptflx=(hfs(i)/(rho*cpres))*(1.+tvfa*q(i,ilev))+tvfa*rfx*tpot
-                 moleninv(i)= -vkc*grav*vptflx/(tvpot*(ustar(i)**3))
+!                 rwv = qrow(i,ilev)/(1.-qrow(i,ilev))
+!                 ! Determining virtuell potential temperature in saturated or unsaturated
+!                 ! conditions
+!                 rsat = tvfa * esat / (p_therm_mid(i,ilev)-esat)   
+!                 if (rwv < rsat) then
+!                    tvpot=tpot*(1.+ tvfa*qrow(i,ilev)/(1.-qrow(i,ilev)))
+!                 else
+!                    ! Calculation of liquid and solid water mixing ratio
+!                    rli =  (xrow(i,l,ilwc) + xrow(i,l,iiwc))/(1.-qrow(i,ilev))
+!                    tvpot = tpot*(1.+ tvfa*rsat - rli)
+!                 end if  
+!                 ! Calcualtion of the virtuel heat flux
+!                 vptflx=(hfs(i)/(rho*cpres))*(1.+tvfa*q(i,ilev))+tvfa*rfx*tpot
+!                 moleninv(i)= -vkc*grav*vptflx/(tvpot*(ustar(i)**3))
 
                  print*, "--------------- PBL HEIGHTS ----------------"
                  do while (phys_diag%z_pbl_state(l) < z_therm_mid(i,ilev))

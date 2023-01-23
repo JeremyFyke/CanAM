@@ -22,48 +22,29 @@ subroutine tconthl4 (taug, coef1, coef2, s, dp, dip, dir, dt, &
   !     *                           so that can compile in 32-bit mode
   !     *                           with real  .
   !     * apr 25,2003 - j.li.     previous version tconthl for gcm15d.
-  !----------------------------------------------------------------------c
-  !     water vapor continuum for 540-800 cm-1. different from tcontl,   c
-  !     variation of mass mixing ratio for h2o and co2 is consider.      c
-  !                                                                      c
-  !     taug:  gaseous optical depth                                     c
-  !     s:     input h2o mixing ratio for each layer                     c
-  !     dp:    air mass path for a model layer (exlained in raddriv).    c
-  !     dip:   interpretation factor for pressure between two            c
-  !            neighboring standard input data pressure levels           c
-  !     dir:  interpretation factor for mass ratio of h2o / co2 between  c
-  !           two neighboring standard input ratios                      c
-  !     dt:    layer temperature - 250 k                                 c
-  !     inpr: number of the ratio level for the standard 5 ratios        c
-  !     inpt:  number of the level for the standard input data pressures c
-  !     mcont: the highest level for water vapor continuum calculation   c
-  !----------------------------------------------------------------------c
+  !----------------------------------------------------------------------
+  !     water vapor continuum for 540-800 cm-1. different from tcontl,
+  !     variation of mass mixing ratio for h2o and co2 is consider.
+  !
+  !     taug:  gaseous optical depth
+  !     s:     input h2o mixing ratio for each layer
+  !     dp:    air mass path for a model layer (exlained in raddriv).
+  !     dip:   interpretation factor for pressure between two
+  !            neighboring standard input data pressure levels
+  !     dir:  interpretation factor for mass ratio of h2o / co2 between
+  !           two neighboring standard input ratios
+  !     dt:    layer temperature - 250 k
+  !     inpr: number of the ratio level for the standard 5 ratios
+  !     inpt:  number of the level for the standard input data pressures
+  !     mcont: the highest level for water vapor continuum calculation
+  !----------------------------------------------------------------------
   !
   implicit none
-  integer :: i
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer :: j
-  integer :: k
-  integer :: l
   integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
-  integer :: lp1
-  integer :: m
   integer, intent(in) :: mcont
-  integer :: n
-  real :: x1
-  real :: x11
-  real :: x12
-  real :: x2
-  real :: x21
-  real :: x22
-  real :: y1
-  real :: y11
-  real :: y12
-  real :: y2
-  real :: y21
-  real :: y22
   !
   real, intent(inout), dimension(ilg,lay) :: taug !< Gas optical thickness \f$[1]\f$
   real, intent(in), dimension(5,5,4) :: coef1 !< Polynomial coefficients for h2o self continuum
@@ -84,18 +65,33 @@ subroutine tconthl4 (taug, coef1, coef2, s, dp, dip, dir, dt, &
   integer, intent(in), dimension(ilg,lay) :: inptr !< Index of the slected standard input H2O/CO2 ratio \f$[1]\f$
   integer, intent(in), dimension(ilg,lay) :: inpt !< Level number of the standard input pressures \f$[1]\f$
   !==================================================================
-  ! physical (adjustable) parameters
-  !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
-  !
-  ! here is an example,
-  !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !     Water vapor continuum for 540-800 cm-1. different from tcontl,
+  !     variation of mass mixing ratio of h2o/co2 is considered.
+  !     coef1 is the coefficient for self, coef2 is the coefficient for
+  !     foreign, in COEF1(5,5,4) and COEF2(5,5,4), the first index is for
+  !     the polynomial fit, the second is for the different h2o/co2 rate,
+  !     and the third is for vertical level.
   !==================================================================
+  integer :: i
+  integer :: j
+  integer :: k
+  integer :: l
+  integer :: lp1
+  integer :: m
+  integer :: n
+  real :: x1
+  real :: x11
+  real :: x12
+  real :: x2
+  real :: x21
+  real :: x22
+  real :: y1
+  real :: y11
+  real :: y12
+  real :: y2
+  real :: y21
+  real :: y22
+  !
   !-----------------------------------------------------------------------
   do k = mcont, lay
     if (inpt(1,k) < 950) then
@@ -261,10 +257,10 @@ subroutine tconthl4 (taug, coef1, coef2, s, dp, dip, dir, dt, &
   end do ! loop 200
   !
   return
-end
+end subroutine tconthl4
 !> \file
-!>  Water vapor continuum for 540-800 cm\f$^{-1}\f$. Different from tcontl,  
-!! variation of mass mixing ratio of H2O/CO2 is considered. 
+!>  Water vapor continuum for 540-800 cm\f$^{-1}\f$. Different from tcontl,
+!! variation of mass mixing ratio of H2O/CO2 is considered.
 !! coef1 is the coefficient for self, coef2 is the coefficient for
 !! foreign, in COEF1(5,5,4) and COEF2(5,5,4), the first index is for
 !! the polynomial fit, the second is for the different H2O/CO2 rate,

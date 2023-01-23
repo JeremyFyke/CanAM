@@ -16,6 +16,7 @@ module agcm_types_mod
 
    real    :: co2_mult
    integer :: ilaun
+   integer :: rad_flux_nstrm  !< RT flux approximation type; => 0 (Default) Legacy method; => 2 for 2-stream approximation; => 4 for 4-stream approximation.
    logical :: carbon
    logical :: envelop
    logical :: mam
@@ -46,11 +47,15 @@ module agcm_types_mod
    logical :: zero_thermal_source !< Switch to control if the thermal sources in thermal radiative transfer \f$[unitless]\f$
    logical :: gas_chem !< Switch to run with trace gas chemistry \f$[T,F]\f$
    logical :: new_duinit !< Switch to control if using updated version of routine to initialize soil fields for dust emission \f$[T,F]\f$
+   logical :: with_2022_emissions !< Use 2022 updated non-transient aerosol emission file
    logical :: use_gem
 ! Character string indicating the choice of non-orographic gravity-wave drag
 ! scheme. Presently the three options are SCINOCCA, HINES and MEDKLA (Medvedev-
 ! Klaassen). The default is SCINOCCA.
    character (len=10) :: scheme_nogwd
+! Character string indicating the choice of radiative transfer scheme.
+! Current options are 'RADDRIV10' and 'RADDRIV11'
+   character (len=16) :: scheme_rad
 
    contains
 
@@ -263,7 +268,7 @@ module agcm_types_mod
 subroutine initialize_phys_dims( self, nml_unit, mynode )
   use psizes_19, only : ntld, ntlk, ntwt, levoz, levox, ioxtyp, ioztyp, &
                         initpool, lndcvrmod, lndcvr_offset, &
-                        im, levsa, mcica, nxloc, ntlkd
+                        im, levsa, nxloc, ntlkd
   implicit none
 
   class(phys_dims_type), intent(inout) :: self     !< phys_arrays_dims type to be initialized
@@ -316,8 +321,6 @@ subroutine initialize_phys_dims( self, nml_unit, mynode )
   if (phys_options%explvol) levsa = 70
   self%levsa = levsa
 
-  if (phys_options%use_mcica) mcica = 1
-
   if (phys_options%use_mcica .or. phys_options%use_cosp) nxloc = 150
 
 end subroutine initialize_phys_dims
@@ -325,7 +328,6 @@ end subroutine initialize_phys_dims
 !> Set runtime configurable parameters affecting phys_arrays. Currently these are being set via CPP keys, but
 !! there is hope that they may actually be set from a namelist
 subroutine initialize_phys_options( self, nml_unit, mynode )
-  use psizes_19, only : levsa, mcica, nxloc
   implicit none
 
   class(phys_options_type), intent(inout) :: self !< Contains all configurable parameters affecting phys_arrays
@@ -334,6 +336,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
 
   real    :: co2_mult = 1.0
   integer :: ilaun = 0
+  integer :: rad_flux_nstrm = 0
   logical :: carbon = .false.
   logical :: envelop = .true.
   logical :: mam = .false.      ! Use high-top 80-level configuration
@@ -363,12 +366,15 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   logical :: gas_chem = .false.            ! Default is .false., do not run gas chemistry
   logical :: use_tke = .false.             ! Default is .false., do not use tke
   logical :: new_duinit = .false.          ! Default is .false., do not use updated version of routine to initialize soil fields for dust emission
+  logical :: with_2022_emissions = .false. ! Use 2022 updated non-transient aerosol emission file
 
   logical :: use_gem = .false.
 
   !--- Set the default value for the non-orographic GWD scheme
   character(len=10) :: scheme_nogwd = "SCINOCCA"     ! Default is Scinocca. Other options are
                          ! Hines (HINES) or Medvedev-Klaassen (MEDKLA)
+  !--- Set the default radiative transfer scheme
+  character(len=16) :: scheme_rad = "RADDRIV10"      ! Other option is 'RADDRIV11'
 
 
   namelist / phys_options / &
@@ -377,7 +383,8 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
     with_solvar, use_mcica, transient_ozone_concentrations, salbform1, salbtable, specified_co2, &
     specified_anncycle_co2_lowlev, decoupled_bgc_co2, decoupled_rad_co2, &
     decay_strat_aerosol, use_tke, solar_refraction, zero_thermal_source, &
-    gas_chem, scheme_nogwd, new_duinit, envelop, use_gem
+    gas_chem, scheme_nogwd, scheme_rad, rad_flux_nstrm, new_duinit, with_2022_emissions, &
+    envelop, use_gem
 
   rewind(nml_unit)
   read(nml_unit, nml=phys_options)
@@ -388,6 +395,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   end if
 
   self%co2_mult = co2_mult
+  self%rad_flux_nstrm = rad_flux_nstrm
   self%carbon = carbon
   self%mam = mam
   self%envelop = envelop
@@ -418,8 +426,10 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   self%gas_chem = gas_chem
   self%use_tke = use_tke
   self%new_duinit = new_duinit
+  self%with_2022_emissions = with_2022_emissions
   self%use_gem = use_gem
   self%scheme_nogwd = scheme_nogwd
+  self%scheme_rad = scheme_rad
   !
   ! * Consistency check for annual cycle CO2 in lowest level CPP directive.
   !

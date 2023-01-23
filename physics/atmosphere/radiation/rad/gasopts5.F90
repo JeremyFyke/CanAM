@@ -63,49 +63,22 @@ subroutine gasopts5 (taug, gw, dp, ib, ig, o3, q, co2, ch4, o2, &
   !     rmu3:  a factor of solar zenith angle, given in raddriv          c
   !     mcont: the highest level for water vapor continuum calculation   c
   !----------------------------------------------------------------------c
+  use ckdsw4, only : gws1, gws2, gws3, gws4, &
+                     cs1o21, cs1o3, cs2cf, cs2cs, cs2h2o, cs2o2, cs2o3, &
+                     cs3cf, cs3ch4, cs3co2, cs3cs, cs3h2o,              &
+                     cs4cf, cs4ch4, cs4co2, cs4cs, cs4h2o, mtl
   implicit none
-  real :: cs1o21
-  real, dimension(3,6) :: cs1o3
-  real, dimension(5,5,4) :: cs2cf
-  real, dimension(5,5,4) :: cs2cs
-  real, dimension(5,18,4) :: cs2h2o
-  real, dimension(5,18,2) :: cs2o2
-  real, dimension(4) :: cs2o3
-  real, dimension(5,5,6) :: cs3cf
-  real, dimension(5,18,2) :: cs3ch4
-  real, dimension(5,18,6) :: cs3co2
-  real, dimension(5,5,6) :: cs3cs
-  real, dimension(5,18,6) :: cs3h2o
-  real, dimension(5,5,4) :: cs4cf
-  real, dimension(5,18,2) :: cs4ch4
-  real, dimension(5,18,4) :: cs4co2
-  real, dimension(5,5,4) :: cs4cs
-  real, dimension(5,18,4) :: cs4h2o
-  real :: dto3
   real, intent(inout) :: gw
-  real, dimension(6) :: gw1
-  real, dimension(4) :: gw2
-  real, dimension(6) :: gw3
-  real, dimension(4) :: gw4
-  integer :: i
   integer, intent(in) :: ib
   integer, intent(in) :: ig
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer :: init
-  integer :: k
   integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
-  integer :: lc
   integer, intent(in) :: lev1  !< Vertical level at which pressure becomes greater than 1 hPa \f$[unitless]\f$
-  integer :: m
   integer, intent(in) :: mcont!< Highest level for water vapor continuum calculation \f$[1]\f$
-  integer :: mtl
-  real :: x
   !
-  real, parameter :: r_zero = 0.0
-  !
-  real, intent(inout), dimension(ilg,lay) :: taug !< Gaseous optical thickness \f$[1]\f$
+  real, intent(out), dimension(ilg,lay) :: taug !< Gaseous optical thickness \f$[1]\f$
   !
   real, intent(in), dimension(ilg,lay) :: dp !< Airmass path of layer \f$[gram/cm^2]\f$
   real, intent(in), dimension(ilg,lay) :: o3 !< O3 mixing ratio \f$[gram/gram]\f$
@@ -116,7 +89,6 @@ subroutine gasopts5 (taug, gw, dp, ib, ig, o3, q, co2, ch4, o2, &
   real, intent(in), dimension(ilg,lay) :: dip !< Interpretation between two neighboring standard input pressure levels \f$[1]\f$
   real, intent(in), dimension(ilg,lay) :: dt !< Layer temperature - 250 K \f$[K]\f$
   real, intent(in), dimension(ilg) :: rmu3 !< Adjust factor of solar zenith angle for O2 absorption coefficient \f$[cm^2/gram]\f$
-  real, dimension(ilg,lay) :: s !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ilg,lay) :: inpt !< Level number of the standard input pressures \f$[1]\f$
   logical, intent(in) :: gh !< If is true, use large gaseous optical depth group for calculations \f$[1]\f$
   !==================================================================
@@ -133,17 +105,20 @@ subroutine gasopts5 (taug, gw, dp, ib, ig, o3, q, co2, ch4, o2, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
   !
-  common /bands1/ gw1, cs1o3, cs1o21
-  common /bands2/ gw2, cs2h2o, cs2o2, cs2o3, cs2cs, cs2cf
-  common /bands3/ gw3, cs3h2o, cs3co2, cs3ch4, cs3cs, cs3cf
-  common /bands4/ gw4, cs4h2o, cs4co2, cs4ch4, cs4cs, cs4cf
-
+  real :: dto3
+  integer :: i
+  integer :: init
+  integer :: k
+  integer :: lc
+  integer :: m
+  real :: x
+  real, pointer, dimension(:, :) :: coeff, coeff2, coeff3
   !
-  !     * number of vertical levels in absorber pressure-based coefficient
-  !     * array ("m" references non-saturated bands active below 1 mb only).
+  real, parameter :: r_zero = 0.0
   !
-  data mtl /18/
   !=======================================================================
+  taug = r_zero  ! Initialise
+
   if (ib == 1) then
     !
     !----------------------------------------------------------------------c
@@ -206,7 +181,7 @@ subroutine gasopts5 (taug, gw, dp, ib, ig, o3, q, co2, ch4, o2, &
       end do ! loop 120
     end if
     !
-    gw =  gw1(ig)
+    gw =  gws1(ig)
     !
   else if (ib == 2) then
     !
@@ -217,12 +192,14 @@ subroutine gasopts5 (taug, gw, dp, ib, ig, o3, q, co2, ch4, o2, &
     !----------------------------------------------------------------------c
     !
     if (ig <= 2) then
-      call tline2z (taug, cs2h2o(1,1,ig), cs2o2(1,1,ig), q, o2, &
-                    dp, dip, dt, inpt, lev1, gh, mtl, &
-                    il1, il2, ilg, lay)
+      coeff  => cs2h2o(:, :, ig)
+      coeff2 => cs2o2(:, :, ig)
+      call tline2z (taug, coeff, coeff2, q, o2, dp, dip, dt, inpt, &
+                    lev1, gh, mtl, il1, il2, ilg, lay)
     else
       init = 2
-      call tline1z (taug, cs2h2o(1,1,ig), q, dp, dip, dt, inpt, &
+      coeff => cs2h2o(:, :, ig)
+      call tline1z (taug, coeff, q, dp, dip, dt, inpt, &
                     lev1, gh, mtl, init, il1, il2, ilg, lay)
     end if
     !
@@ -244,7 +221,7 @@ subroutine gasopts5 (taug, gw, dp, ib, ig, o3, q, co2, ch4, o2, &
     call tcontl1 (taug, cs2cs(1,1,ig), cs2cf(1,1,ig), q, dp, dip, &
                   dt, lc, inpt, mcont, gh, il1, il2, ilg, lay)
     !
-    gw =  gw2(ig)
+    gw =  gws2(ig)
     !
   else if (ib == 3) then
     !
@@ -254,13 +231,14 @@ subroutine gasopts5 (taug, gw, dp, ib, ig, o3, q, co2, ch4, o2, &
     !     relative solar energy  238.6979 w m-2                           c
     !----------------------------------------------------------------------c
     !
+    coeff  => cs3h2o(:, :, ig)
+    coeff2 => cs3co2(:, :, ig)
     if (ig <= 2) then
-      call tline3z (taug, cs3h2o(1,1,ig), cs3co2(1,1,ig), &
-                    cs3ch4(1,1,ig), q, co2, ch4, dp, dip, dt, inpt, &
+      coeff3  => cs3ch4(:, :, ig)
+      call tline3z (taug, coeff, coeff2, coeff3, q, co2, ch4, dp, dip, dt, inpt, &
                     lev1, gh, mtl, il1, il2, ilg, lay)
     else
-      call tline2z (taug, cs3h2o(1,1,ig), cs3co2(1,1,ig), q, co2, &
-                    dp, dip, dt, inpt, lev1, gh, mtl, &
+      call tline2z (taug, coeff, coeff2, q, co2, dp, dip, dt, inpt, lev1, gh, mtl, &
                     il1, il2, ilg, lay)
     end if
     !
@@ -272,7 +250,7 @@ subroutine gasopts5 (taug, gw, dp, ib, ig, o3, q, co2, ch4, o2, &
     call tcontl1 (taug, cs3cs(1,1,ig), cs3cf(1,1,ig), q, dp, dip, &
                   dt, lc, inpt, mcont, gh, il1, il2, ilg, lay)
     !
-    gw =  gw3(ig)
+    gw =  gws3(ig)
     !
   else if (ib == 4) then
     !
@@ -282,13 +260,14 @@ subroutine gasopts5 (taug, gw, dp, ib, ig, o3, q, co2, ch4, o2, &
     !     relative solar energy 33.4129 w m-2                             c
     !----------------------------------------------------------------------c
     !
+    coeff  => cs4h2o(:, :, ig)
+    coeff2 => cs4co2(:, :, ig)
     if (ig <= 2) then
-      call tline3z (taug, cs4h2o(1,1,ig), cs4co2(1,1,ig), &
-                    cs4ch4(1,1,ig), q, co2, ch4, dp, dip, dt, inpt, &
+      coeff3 => cs4ch4(:, :, ig)
+      call tline3z (taug, coeff, coeff2, coeff3, q, co2, ch4, dp, dip, dt, inpt, &
                     lev1, gh, mtl, il1, il2, ilg, lay)
     else
-      call tline2z (taug, cs4h2o(1,1,ig), cs4co2(1,1,ig), q, co2, &
-                    dp, dip, dt, inpt, lev1, gh, mtl, &
+      call tline2z (taug, coeff, coeff2, q, co2, dp, dip, dt, inpt, lev1, gh, mtl, &
                     il1, il2, ilg, lay)
     end if
     !
@@ -300,7 +279,7 @@ subroutine gasopts5 (taug, gw, dp, ib, ig, o3, q, co2, ch4, o2, &
     call tcontl1 (taug, cs4cs(1,1,ig), cs4cf(1,1,ig), q, dp, dip, &
                   dt, lc, inpt, mcont, gh, il1, il2, ilg, lay)
     !
-    gw =  gw4(ig)
+    gw =  gws4(ig)
     !
   end if
   !
@@ -313,7 +292,7 @@ subroutine gasopts5 (taug, gw, dp, ib, ig, o3, q, co2, ch4, o2, &
   end do ! i
 
   return
-end
+end subroutine gasopts5
 !> \file
 !> Calculation of the optical depths due to nongray gaseous below 1 hPa,
 !! in each layer for a given band ib and cumulative probability gw.

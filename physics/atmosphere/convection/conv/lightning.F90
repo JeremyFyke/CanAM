@@ -160,7 +160,7 @@ subroutine lightning (capeg,lclg,emlngat,elnigat,flshgat,cgfgat,pg, &
      pl(i) = exp(litmod(i)) / (1.0 + exp(litmod(i)))
      
      if (ele(i)>1500) then    ! set an upper limit in the mountains (if topography > 1500 m)
-        pl(i)=max(pl(i),0.04)
+        pl(i)=min(pl(i),0.051)
      endif   
      
      if (pl(i) > 0.05 .and. capeg(i) > 0.) then  ! if probability is > 0.05 and cape > 0, then lightning flash occurs:

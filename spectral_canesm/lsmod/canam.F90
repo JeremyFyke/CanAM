@@ -400,9 +400,6 @@ program canam
   type(phys_config_type) :: phys_config
   integer, external :: inteflt
   integer, external :: me32o64
-
-  integer :: phys_parm_iu
-  integer :: inline_diag_iu
   !
 #ifdef with_COUPLED_
   integer :: me !<
@@ -473,7 +470,7 @@ program canam
   !              Set buffer units and grid slice dimension sizes.
   !
   !  Open modl.dat and PHYS_PARM input namelists (via the comopen module).
-  call open_modl_namelists(phys_parm_iu, inline_diag_iu)
+  call open_modl_namelists()
   !
   ! * Initialize Physics configuration options
   call phys_config%initialize(canam_settings_iu, mynode)
@@ -482,7 +479,7 @@ program canam
   call agcm_config%initialize(modl_dat_iu, mynode)
   !
   !  Read input namelists (via the comopen module).
-  call read_phys_namelists(mynode, machine, phys_parm_iu)
+  call read_phys_namelists(mynode, machine)
   !
   !  Set buffer units and open input files for reading (via the comopen module).
   call open_io_files(mynode)
@@ -1306,12 +1303,6 @@ program canam
   real, allocatable, dimension(:) :: flatupak !<
   !
 
-
-  integer :: modl_dat_iu     !< modl.dat unit number
-  integer :: phys_parm_iu    !< phys_parm unit number
-  integer :: inline_diag_iu    !< phys_parm unit number
-  integer :: tracers_info_ou   !< tracer info output file unit number
-
   type(physici_signature_type) :: physici_entry_checkpoint
   type(physici_signature_type) :: physici_exit_checkpoint
   !
@@ -1416,7 +1407,6 @@ program canam
   if (phys_diag%rad_flux_profs .or. phys_diag%radforce) then
      call init_radforce_scenario(mynode)
   end if
-
   !
   !     * Allocate the Physics PAK/PAL arrays
   !

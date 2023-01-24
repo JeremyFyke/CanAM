@@ -1170,7 +1170,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   if (phys_diag%switch_pbl_diag) then
     call pbl_diag(phys_arrays, xrow, qrow, throw, urow, vrow, tfrow, & 
                   pressg,                                            &  
-                  shj, shtj, sgj, sgbj,                              & 
+                  shj, shtj, sgj, sgbj, shtxkj,                      & 
                   ilev, ntrac, il1, il2, ilg,                        &
                   cdm, zspd) 
   end if 

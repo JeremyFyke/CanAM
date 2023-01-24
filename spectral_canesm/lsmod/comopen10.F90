@@ -134,15 +134,12 @@
 
   contains
 
-  subroutine open_modl_namelists(phys_parm_iu, inline_diag_iu)
+  subroutine open_modl_namelists()
    implicit none
 
    logical :: ok
    integer, external :: newunit
-   
-   integer, intent(out) :: phys_parm_iu
-   integer, intent(out) :: inline_diag_iu
-   
+
    open(modl_dat_iu, file='modl.dat')
 
    ! Namelists for physical parameters for the AGCM including branching
@@ -156,24 +153,13 @@
      write(6, *)'Namelist file canam_settings is missing.'
      call xit("COMOPEN", -1)
    end if
-   
-   ! Namelists for online diagnostice in the AGCM
-   inquire(file='INLINE_DIAG_NL', exist=ok)
-   inline_diag_iu=newunit(0)
-   write(6, *) 'CanAM INLINE_DIAG_IU: ', inline_diag_iu
-   if (ok) then
-     open(inline_diag_iu, file='INLINE_DIAG_NL', form='formatted', action='READ')
-   else
-     write(6, *)'Namelist file INLINE_DIAG_NL is missing.'
-     call xit("COMOPEN", -2)
-   end if
 
    return
   end subroutine open_modl_namelists
 
-  subroutine read_phys_namelists(mynode, machine, phys_parm_iu)
+  subroutine read_phys_namelists(mynode, machine)
    use agcm_config_mod,   only : agcm_options
-   use agcm_types_mod,    only : phys_options, phys_diag
+   use agcm_types_mod,    only : phys_options
    use tracers_defs_mod,  only : tracers_nml_input
    use tileinfo_mod,      only : sfc_tileinfo
    use intervals,         only : intervals_nml_input
@@ -181,7 +167,6 @@
 
    integer, intent(in)  :: mynode
    integer, intent(in)  :: machine
-   integer, intent(in)  :: phys_parm_iu
 
    integer :: err
   !

@@ -13,7 +13,7 @@
                       fsvt, fsit, fdlt, flgt, fdlct, csbt, clbt, csdt,      &
                       csft, fsdbt, fsfbt, csdbt, csfbt, fssbt, fsscbt,      &
                       tbnd, shtj, tfull, shj, dp, dz, t, o3, q,             &
-                      co2, ch4, an2o, f11, f12, anu, eta, switch_mam,       &
+                      co2, ch4, an2o, f11, f12, anu, eta,                   &
                       salb, csal, pressg, gt, o3top, rmu, solv,             &
                       vstau, vsssa, vsg, vsabs,                             &
                       exta, exoma, exomga, fa, absa,                        &
@@ -138,6 +138,7 @@
   !     *               p.vaillancourt.
   !
   use ckdsw5, only : band_gw
+  use agcm_types_mod, only : phys_options
 
   implicit none
   integer, parameter :: maxng = 10
@@ -163,7 +164,6 @@
   integer, intent(in) :: nxloc  !< Number of cloud subcolumns in an atmospheric column \f$[unitless]\f$
   integer, intent(in) :: nbl    !< Number of longwave bands \f$[unitless]\f$
   integer, intent(in) :: nbs    !< Number of shortwave bands \f$[unitless]\f$
-  logical, intent(in) :: switch_mam   !< switch for mam model
   logical, intent(in) :: lradforce
   logical, intent(in) :: lrad_flux_profs
   logical, intent(in) :: use_mcica  !< Switch to use McICA or determinstic radiative transfer \f$[unitless]\f$
@@ -1190,7 +1190,7 @@
                   !             * for non-mam applications, calculate heating rate in
                   !             * usual manner.
                   !
-                  if (.not. switch_mam) then
+                  if (.not. phys_options%mam) then
                     dfnet     = (tran(i,2,k) - tran(i,2,kp1) - &
                                  refl(i,2,k) + refl(i,2,kp1)) * sgwt(i)
                     hrs(j,k)  =  hrs(j,k) + hrcoef * max(dfnet,0.) / dpg(i,k)
@@ -1240,7 +1240,7 @@
                   fsamoon(j) =  fsamoon(j) + x * (1.0 + refl(i,2,1))
                 end do
               end if
-              if (switch_mam) then
+              if (phys_options%mam) then
               !
                  call sgasheat(hrsh2o, hrso3, hrso2, hrsco2, hrsch4, tran, &
                                refl, dpg, o2g, rmug, rmu3g, sgwt, isun, gh, &
@@ -1316,7 +1316,7 @@
                   !         * for non-mam applications, calculate heating rate in
                   !         * usual manner.
                   !
-                  if (.not. switch_mam) then
+                  if (.not. phys_options%mam) then
                     dfnet     =  tran(i,2,k) - tran(i,2,kp1)
                     hrs(j,k)  =  hrs(j,k) + hrcoef * sgwt(i) * max(dfnet,0.) / dpg(i,k)
                     dfnetc    =  tran(i,1,k) - tran(i,1,kp1)
@@ -1339,7 +1339,7 @@
                   end if
                 end do
               end do
-              if (switch_mam) then
+              if (phys_options%mam) then
                 !
                  call sgasheat(hrsh2o, hrso3, hrso2, hrsco2, hrsch4, tran, &
                               refl, dpg, o2g, rmug, rmu3g, sgwt, isun, gh,  &
@@ -1432,7 +1432,7 @@
         end do
       end if
 
-      if (switch_mam) then
+      if (phys_options%mam) then
         !
         !     add the heating rate for each gas together
         !
@@ -1444,7 +1444,7 @@
             hrsc(j,k) =  hrs(j,k)  ! jiangnan this part needs modified when mam rad is installed
           end do
         end do
-      end if ! switch_mam
+      end if ! phys_options%mam
     end if
   end if
   !     (lcsw)
@@ -1753,7 +1753,7 @@
                 !         * for non-mam applications, calculate heating rate in
                 !         * usual manner.
                 !
-                if (.not. switch_mam) then
+                if (.not. phys_options%mam) then
                   dfnet       =  tran(i,2,k) - tran(i,2,kp1) - &
                                  refl(i,2,k) + refl(i,2,kp1)
                   hrl(i,k)    =  hrl(i,k) + hrcoef * dfnet / dp(i,k) * pgw
@@ -1833,7 +1833,7 @@
               end do
             end do
             !
-            if (switch_mam) then
+            if (phys_options%mam) then
               !
                call lgasheat (hrlh2o, hrlco2, hrlo3, hrlch4, hrln2o, &
                               tran, refl, dp, pgw, gh, ib, ig, &
@@ -1941,7 +1941,7 @@
                 !         * for non-mam applications, calculate heating rate in
                 !         * usual manner.
                 !
-                if (.not. switch_mam) then
+                if (.not. phys_options%mam) then
                   dfnet       =  tran(i,2,k) - tran(i,2,kp1) - &
                                  refl(i,2,k) + refl(i,2,kp1)
                   hrl(i,k)    =  hrl(i,k) + hrcoef * dfnet / dp(i,k) * pgw
@@ -2008,7 +2008,7 @@
               end do
             end do
             !
-            if (switch_mam) then
+            if (phys_options%mam) then
               !
                call lgasheat(hrlh2o, hrlco2, hrlo3, hrlch4, hrln2o, &
                              tran, refl, dp, pgw, gh, ib, ig, &
@@ -2032,7 +2032,7 @@
       end do
     end do
 
-    if (switch_mam) then
+    if (phys_options%mam) then
       !
       !     add the cooling rate for each gas together
       !
@@ -2043,7 +2043,7 @@
           hrlc(i,k) =  hrl(i,k) ! jiangnan this part needs modified when mam rad is installed
         end do
       end do
-    end if ! switch_mam
+    end if ! phys_options%mam
     !
     if (lrad_flux_profs) then
       do k = 1, lev

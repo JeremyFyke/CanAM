@@ -21,8 +21,7 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
                    ftox, ftoy, tdox, tdoy, &
                    rgas, rgocp, ztmst, ilev, il1, il2, ilg, &
                    dampfac, envelop, ifizgwd, ugrow, vgrow, &
-                   usrow, vsrow, ufrow, vfrow, unotnd, vnotnd, &
-                   switch_mam)
+                   usrow, vsrow, ufrow, vfrow, unotnd, vnotnd )
   !
   !     * oct 2018  - m.lazare. - work arrays {ufrow,vfrow} added to properly calculate
   !     *                         evd/sponge tendencies.
@@ -346,6 +345,8 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
   !   turn-on of the drag by one level).
   ! ----------------------------------------------------------------------------
 
+  use agcm_types_mod, only: phys_options
+
   implicit none
   integer, intent(in) :: idamp !< 1/0 on/off switch for strong excess velocity drag applied in CMAM runs at top
                                   !!  of the model for first two weeks of a simulation to prevent crashes \f$[dimensionless]\f$
@@ -355,7 +356,6 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
-  logical, intent(in) :: switch_mam
   real, intent(in) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
   real, intent(in) :: rgocp  !< Ideal gas constant divided by heat capacity for dry air \f$[unitless]\f$
   real, intent(in) :: ztmst !< Advection timestep \f$[s]\f$
@@ -771,7 +771,7 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
   !
   !     * override gcm13 setting of gphil for mam runs
   !
-  if (switch_mam) gphil = 1.0
+  if (phys_options%mam) gphil = 1.0
   !
   ilevm = ilev - 1
   dpg = dpsi * dgam
@@ -1945,7 +1945,7 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
   !     * apply roof drag.
   !
   if (dampfac) then
-    if (.not.switch_mam .or. (switch_mam .and. idamp == 1)) then
+    if (.not.phys_options%mam .or. (phys_options%mam .and. idamp == 1)) then
       do l = 1,ilev
         do i = il1,il2
           velmod       = sqrt (um(i,l) ** 2 + vm(i,l) ** 2)
@@ -2482,12 +2482,11 @@ end
 !! of roof drag referred to as, ``excess velocity drag'' and the
 !! ``non-zonal sponge''. For the typical CanAM/CanESM configuration (ie
 !! lid height ~1hPa), excess velocity drag (EVD) is used, requiring
-!! DAMPFAC=true and switch_mam=false. This is not a typical overhead absorber
-!! designed to mimic an open upper boundary condition (ie to prevent
+!! DAMPFAC=true and phys_options%mam=false. This is not a typical overhead
+!! absorber designed to mimic an open upper boundary condition (ie to prevent
 !! reflection of vertical propagation of waves from the model lid). The
 !! EVD restricts the wind speed from exceeding a critical value, QVCRIT.
-!! This is like a Rayleigh friction with an instantaneous relaxation
-!! timescale.
+!! This is like a Rayleigh friction with an instantaneous relaxation timescale.
 !!\n
 !! Originally, the EVD was included in the model to prevent occasional
 !! CFL crashes so that timesteps just in the edge of stability could be
@@ -2502,14 +2501,14 @@ end
 !! substantially smaller timestep or using the semi-Lagrangian advection
 !! scheme associated with the GEM dynamical core.
 !!\n
-!! When the model is run in the high-top configuration with switch_mam=true
-!! (ie MAM mode), a small enough, CFL stable, timestep is always used and
-!! the overhead absorber switches to a non-zonal sponge (NS). The NP
-!! applies Rayleigh friction in the zonal wind perturbations away from
+!! When the model is run in the high-top configuration with 
+!! phys_options%mam=true (ie MAM mode), a small enough, CFL stable, timestep is
+!! always used and the overhead absorber switches to a non-zonal sponge (NS). 
+!! The NP applies Rayleigh friction in the zonal wind perturbations away from
 !! its zonal mean. In this way it tries to mimic an open upper boundary
-!! condition and prevent downward control, which requires and zonal-mean
-!! force to occur. In the present version, the NZS is hard coded to act
-!! above 80km and requires switch_mam and DAMPFAC to be true.
+!! condition and prevent downward control, which requires and zonal-mean force 
+!! to occur. In the present version, the NZS is hard coded to act above 80km and
+!! requires phys_options%mam and DAMPFAC to be true.
 !!\n
 !!\n
 !!\n

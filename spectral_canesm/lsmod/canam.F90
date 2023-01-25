@@ -3092,11 +3092,9 @@ program canam
        end if
     end if
 
-    call hdifus6 (p, c, t, es, trac, la, ilev, levspec, &
-                  lm, mindex, lmtotal, lsr, &
-                  dt, ktr, sg, sh, itrspec, ntrspec,    &
-                  disp, disc, dist, dises, disx, scrit, &
-                  kfirst, klast, nfirst, phys_options%mam)
+    call hdifus6 (p, c, t, es, trac, la, ilev, levspec, lm, mindex, lmtotal, &
+                  lsr, dt, ktr, sg, sh, itrspec, ntrspec, disp, disc,        &
+                  dist, dises, disx, scrit, kfirst, klast, nfirst)
 
     ! save the temperature and specific humidity for the last timestep
 

@@ -119,7 +119,7 @@
   !    write(6,*)'ioxtyp = ',ioxtyp
     allocate(lx(levox))
     if (ioxtyp == 0) then
-       do kk = 1,ilev
+       do kk = 1, levox
           lx(kk) = lh(kk)
        end do
     else

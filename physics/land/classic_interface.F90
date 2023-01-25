@@ -42,7 +42,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
   !use vdep_mod,        only : vdep2
 
   use mainCore,           only : main_core_driver
-  use classicParams,      only : rsmn, qa50, vpda, vpdb, psga, psgb
+  use classicParams,      only : rsmn, qa50, vpda, vpdb, psga, psgb, delt_ => delt
   use ctemStateVars,      only : vrot, vgat, tracer, c_switch, ctem_tile, initRowVarsBioGeoChem
   use classStateVars,     only : class_gat, class_rot, initRowVarsPhysics
   use classGatherScatter, only : classGatherPrep
@@ -275,6 +275,9 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
     ! Variables set in this section are stored via derived types defined in modules, Although they are not used
     ! explicitly in this routine, they need to initialized before being used in other routines.
   
+    ! Set delt used in CLASSIC routines.
+    delt_ = delt 
+
     !> Initialize variables in preparation for the run
     call initRowVarsBioGeoChem
     call initRowVarsPhysics
@@ -531,6 +534,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
     vrot%cfluxcs  = pa%cfluxcsrot                     !< real, dimension(:,:) : 
    
     ! New input variables for CLASSIC.
+    ! FLAG: Should isolate variables needed for Ncycle into if-block.
   
     class_rot%maxAnnualActLyrROT = pa%maxAnnActLyrrot !< real, dimension(:,:) : Active layer depth maximum over the e-folding period specified by parameter eftime (m). 
     vrot%anndefct          = pa%anndefctrot           !< real, dimension(:,:) : 
@@ -585,6 +589,17 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
     tracer%RootMassrot     = pa%tracRootMassrot       !< real, dimension(:,:,:) :   Tracer mass in the roots for each of the CTEM pfts, \f$kg c/m^2\f$
     tracer%SoilCMassrot    = pa%tracSoilCMassrot      !< real, dimension(:,:,:,:) : Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$
     tracer%StemMassrot     = pa%tracStemMassrot       !< real, dimension(:,:,:) :   Tracer mass in the stem for each of the CTEM pfts, \f$kg c/m^2\f$
+
+    ! The following sums are normally done in modelStateDrivers, which only called when running CLASSIC offline.
+
+    vrot%gleafmas = vrot%gleafmas_ns + vrot%gleafmas_s
+    vrot%stemmass = vrot%stemmass_ns + vrot%stemmass_s
+    vrot%rootmass = vrot%rootmass_ns + vrot%rootmass_s
+    vrot%flhrloss = vrot%flhrloss_ns + vrot%flhrloss_s
+
+    vrot%ngleafmas = vrot%ngleafmas_ns + vrot%ngleafmas_s
+    vrot%nstemmass = vrot%nstemmass_ns + vrot%nstemmass_s
+    vrot%nrootmass = vrot%nrootmass_ns + vrot%nrootmass_s
   
     associate( &
       ilmos   => class_gat%ilmos,                   & !< integer, dimension(:) : index of gridcell corresponding to current element of gathered vector of land surface variables [ ]

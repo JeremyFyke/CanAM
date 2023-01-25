@@ -20,9 +20,8 @@ subroutine init_classic_parm(classic_parm_iu)
   use psizes_19, only : ican_ => ican, ictem, l2max_ => l2max, &
                         icanp1, ictemp1, ictemp2, ignd_ => ignd, &
                         ilg_ => ilg, ntld, ilgl, nbs_ => nbs
-  use times_mod, only : delt_ => delt
 
-  use classicParams, only : ican, icc, l2max, icp1, iccp1, iccp2, ignd, nlat, nmos, ilg, nbs, delt, &
+  use classicParams, only : ican, icc, l2max, icp1, iccp1, iccp2, ignd, nlat, nmos, ilg, nbs, &
                             readInParams
   use readJobOpts,   only : readOptions
 
@@ -36,9 +35,9 @@ subroutine init_classic_parm(classic_parm_iu)
   ! CLASSIC Parameters and Options
   !==================================================================
   !
-  !--- Check to ensure that equivalent parameters defined in msizes/psizes_90 
-  !    and in classicParams have the same values.
-  !    In the future, consider using defining these in one place (e.g. in cppdef_sizes.h).
+  !--- Check to ensure that equivalent parameters defined independently
+  !    for CanAM and CLASSIC have the same values.
+  !    In the future, consider using defining these in one place.
 
   ! Number of PFTs considered by the physics subroutines. 
   !ican = 4 
@@ -66,11 +65,6 @@ subroutine init_classic_parm(classic_parm_iu)
   call readInParams(classic_parm_iu)
   rewind(classic_parm_iu)
   call readOptions(classic_parm_iu)
-
-  ! Override delt read in by readInParams with the value read in by ingcm12 (called before this routine).
-  ! NB: Set delt here rather than in classic_interface.
-
-  delt = delt_ 
 
 end subroutine init_classic_parm
 !> \file

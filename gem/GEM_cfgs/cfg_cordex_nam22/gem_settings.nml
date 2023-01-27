@@ -76,6 +76,10 @@
   hyb_rcoef = 3., 15.
 /
 
+ &lam
+  Lam_blend_H = 20
+/
+
  &dyn_kernel
   dynamics_hydro_l  = .true.
   dynamics_Kernel_S = 'DYNAMICS_FISL_P'

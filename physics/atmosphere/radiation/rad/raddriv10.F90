@@ -13,7 +13,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
                      fsvt, fsit, fdlt, flgt, fdlct, csbt, clbt, csdt,       &
                      csft, fsdbt, fsfbt, csdbt, csfbt, fssbt, fsscbt,       &
                      tbnd, shtj, tfull, shj, dp, dz, t, o3, q, co2, ch4,    &
-                     an2o, f11, f12, f113, f114, cld, anu, eta,             &
+                     an2o, f11, f12, f113, f114, cld, anu, eta, switch_mam, &
                      salb, csal, pressg, gt, o3top, rmu, solv,              &
                      vstau, vsssa, vsg, vsabs,                              &
                      exta, exoma, exomga, fa, absa,                         &
@@ -138,7 +138,6 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
   !     *               p.vaillancourt.
   !
   use ckdsw4, only : gws1, gws1gh, gws2, gws2gh, gws3, gws3gh, gws4, gws4gh
-  use agcm_types_mod, only : phys_options
 
   implicit none
 
@@ -163,6 +162,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
   integer, intent(in) :: nbl    !< Number of longwave bands \f$[unitless]\f$
   integer, intent(in) :: nbs    !< Number of shortwave bands \f$[unitless]\f$
   integer, intent(in) :: nxloc  !< Number of cloud subcolumns in an atmospheric column \f$[unitless]\f$
+  logical, intent(in) :: switch_mam  !< True when running in high-top mode
   logical, intent(in) :: lradforce
   logical, intent(in) :: lrad_flux_profs
   logical, intent(in) :: use_mcica  !< Switch to use McICA or determinstic radiative transfer \f$[unitless]\f$
@@ -1352,7 +1352,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
                   ! * for non-mam applications, calculate heating rate in
                   ! * the usual manner.
                   !
-                  if (.not. phys_options%mam) then
+                  if (.not. switch_mam) then
                     dfnet          = (tran(i,2,k) - tran(i,2,kp1) - &
                                      refl(i,2,k) + refl(i,2,kp1)) * &
                                      a1(i,2)
@@ -1415,7 +1415,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
                 end do ! loop 380
               end if
               !
-              if (phys_options%mam) then
+              if (switch_mam) then
                 !
                 !--------------------------------------------------------------
                 ! Separate the heating rate for each gas for mam project
@@ -1654,7 +1654,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
                   ! * for non-mam applications, calculate heating rate in
                   ! * the usual manner.
                   !
-                  if (.not. phys_options%mam) then
+                  if (.not. switch_mam) then
                     dfnet           =  tran(i,2,k) - tran(i,2,kp1)
                     hrs(j,k)        =  hrs(j,k) + hrcoef * a1(i,2) * &
                                         max(dfnet,0.) / dpg(i,k)
@@ -1680,7 +1680,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
                   end if
                 end do ! i
               end do ! m
-              if (phys_options%mam) then
+              if (switch_mam) then
                 !
                 !--------------------------------------------------------------
                 ! calculations of heating rates for each separate gas
@@ -1921,7 +1921,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
         end do ! k
       end if
 
-      if (phys_options%mam) then
+      if (switch_mam) then
         !
         !----------------------------------------------------------------------
         !  add the heating rate for all gases together
@@ -1943,7 +1943,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
             hrsc(j,k) = hrs(j,k)
           end do
         end do
-      end if ! phys_options%mam
+      end if ! switch_mam
     end if
   end if
   !     (lcsw)
@@ -2267,7 +2267,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
                 ! * for non-mam applications, calculate heating rate in
                 ! * the usual manner.
                 !
-                if (.not. phys_options%mam) then
+                if (.not. switch_mam) then
                   dfnet             =  tran(i,2,k) - tran(i,2,kp1) - &
                                       refl(i,2,k) + refl(i,2,kp1)
                   hrl(i,k)          =  hrl(i,k) + &
@@ -2352,7 +2352,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
               end do ! i
             end if
 
-            if (phys_options%mam) then
+            if (switch_mam) then
               !
               !----------------------------------------------------------------
               ! Separate the cooling rate for each gas when runnign in MAM mode.
@@ -2528,7 +2528,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
                 ! * for non-mam applications, calculate heating rate in
                 ! * the usual manner.
                 !
-                if (.not. phys_options%mam) then
+                if (.not. switch_mam) then
                   dfnet       =  tran(i,2,k) - tran(i,2,kp1) - &
                                  refl(i,2,k) + refl(i,2,kp1)
                   hrl(i,k)    =  hrl(i,k) + hrcoef * dfnet / dp(i,k) * pgw
@@ -2615,7 +2615,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
                 end if
               end do
             end do ! loop 760
-            if (phys_options%mam) then
+            if (switch_mam) then
               !
               !----------------------------------------------------------------
               ! Calculation of cooling rates for separate gases
@@ -2720,7 +2720,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
       end do
     end do ! loop 975
 
-    if (phys_options%mam) then
+    if (switch_mam) then
       !
       !------------------------------------------------------------------
       ! add the cooling rate for each gas together
@@ -2738,7 +2738,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
                      + hrlch4(i,k) + hrln2o(i,k)
         end do
       end do
-    end if ! phys_options%mam
+    end if ! switch_mam
     !
     if (lrad_flux_profs) then
       do k = 1, lev

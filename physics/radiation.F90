@@ -1372,7 +1372,7 @@
                      csft, fsdbt, fsfbt, csdbt, csfbt, fssbt, fsscbt,      &
                      tbnd, shtj, tfull, shj, dp, dz, t, o3, q,             &
                      co2, ch4, an2o, f11, f12, f113, f114,                 &
-                     cld, anu, eta,                                        &
+                     cld, anu, eta, switch_mam,                            &
                      salb, csal, pressg, gt, o3top, rmu, solv,             &
                      vstau, vsssa, vsg, vsabs,                             &
                      exta, exoma, exomga, fa, absa,                        &
@@ -1408,6 +1408,7 @@
     integer, intent(in) :: nbl    !< Number of longwave bands \f$[unitless]\f$
     integer, intent(in) :: nbs    !< Number of shortwave bands \f$[unitless]\f$
     integer, intent(in) :: nxloc  !< Number of cloud subcolumns in an atmospheric column \f$[unitless]\f$
+    logical, intent(in) :: switch_mam  !< True for running in high-top mode
     logical, intent(in) :: lradforce
     logical, intent(in) :: lrad_flux_profs
     logical, intent(in) :: use_mcica  !< Switch to use McICA or determinstic radiative transfer \f$[unitless]\f$
@@ -1586,7 +1587,7 @@
                       fsvt, fsit, fdlt, flgt, fdlct, csbt, clbt, csdt,      &
                       csft, fsdbt, fsfbt, csdbt, csfbt, fssbt, fsscbt,      &
                       tbnd, shtj, tfull, shj, dp, dz, t, o3, q,             &
-                      co2, ch4, an2o, f11, f12, anu, eta,                   &
+                      co2, ch4, an2o, f11, f12, anu, eta, switch_mam,       &
                       salb, csal, pressg, gt, o3top, rmu, solv,             &
                       vstau, vsssa, vsg, vsabs,                             &
                       exta, exoma, exomga, fa, absa,                        &
@@ -1610,7 +1611,7 @@
                       fsvt, fsit, fdlt, flgt, fdlct, csbt, clbt, csdt,       &
                       csft, fsdbt, fsfbt, csdbt, csfbt, fssbt, fsscbt,       &
                       tbnd, shtj, tfull, shj, dp, dz, t, o3, q, co2, ch4,    &
-                      an2o, f11, f12, f113, f114, cld, anu, eta,             &
+                      an2o, f11, f12, f113, f114, cld, anu, eta, switch_mam, &
                       salb, csal, pressg, gt, o3top, rmu, solv,              &
                       vstau, vsssa, vsg, vsabs,                              &
                       exta, exoma, exomga, fa, absa,                         &

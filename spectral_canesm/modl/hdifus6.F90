@@ -5,7 +5,8 @@
 !
 subroutine hdifus6 (p, c, t, es, x, la, ilev, levs, lm, mindex, lmtotal, &
                     lsr, dt, ktr, s, sh, itrac, ntrac, disp, disc,       &
-                    dist, dises, disx, scrit, kfirst, klast, nfirst)
+                    dist, dises, disx, scrit, kfirst, klast, nfirst,     &
+                    switch_mam)
 
   !     * jan 12/07 - m.lazare/     new version for gcm15f:
   !     *             c.mclandress. correct laplacian diffusion
@@ -19,7 +20,6 @@ subroutine hdifus6 (p, c, t, es, x, la, ilev, levs, lm, mindex, lmtotal, &
   !     * and moisture variable (es).
   !     * also tracer (x), when itrac>0.
   !
-  use agcm_types_mod,  only : phys_options
 
   implicit none
   real, intent(inout) :: disc
@@ -35,6 +35,7 @@ subroutine hdifus6 (p, c, t, es, x, la, ilev, levs, lm, mindex, lmtotal, &
   integer, intent(in) :: lm
   integer, intent(in) :: lmtotal
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
+  logical, intent(in) :: switch_mam  !< True when running high-top model
   real, intent(in) :: dt
   real, intent(in) :: scrit
 
@@ -117,7 +118,7 @@ subroutine hdifus6 (p, c, t, es, x, la, ilev, levs, lm, mindex, lmtotal, &
   !
   do l=1,ilev
 
-    if (phys_options%mam) then
+    if (switch_mam) then
       dsp=disp*1.0
       dsc=disc*1.0
       dst=dist*1.0
@@ -146,7 +147,7 @@ subroutine hdifus6 (p, c, t, es, x, la, ilev, levs, lm, mindex, lmtotal, &
     do n=1,ntrac
       do l=1,ilev
 
-        if (phys_options%mam) then
+        if (switch_mam) then
            dsx=disx*1.0
         else
            dsx=disx*fs(sh(l),amp,scrit)
@@ -174,7 +175,7 @@ subroutine hdifus6 (p, c, t, es, x, la, ilev, levs, lm, mindex, lmtotal, &
   if (levs>0) then
     do l=1,levs
 
-      if (phys_options%mam) then
+      if (switch_mam) then
          des=dises*1.0
       else
          des=dises*fs(sh(l+ilev-levs),amp,scrit)

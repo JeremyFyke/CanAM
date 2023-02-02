@@ -21,7 +21,7 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
                    ftox, ftoy, tdox, tdoy, &
                    rgas, rgocp, ztmst, ilev, il1, il2, ilg, &
                    dampfac, envelop, ifizgwd, ugrow, vgrow, &
-                   usrow, vsrow, ufrow, vfrow, unotnd, vnotnd,
+                   usrow, vsrow, ufrow, vfrow, unotnd, vnotnd, &
                    switch_mam )
   !
   !     * oct 2018  - m.lazare. - work arrays {ufrow,vfrow} added to properly calculate

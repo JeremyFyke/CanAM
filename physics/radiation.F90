@@ -638,7 +638,7 @@
                  shtj, tfrow, shj, delp, dz, unotnd,                       &
                  ozphs, qc, co2rox, ch4rox, n2orox,                        &
                  f11rox, f12rox, f113rox, f114rox,                         &
-                 ccld, anu, eta,                                           &
+                 ccld, anu, eta, phys_options%mam,                         &
                  pa%salbrol, pa%csalrol, pressg, pa%gtrow, oztop,          &
                  pa%cszrol, solv, vstau, vsssa, vsg, vsabs,                &
                  exta, exoma, exomga, fa, absa,                            &
@@ -1012,7 +1012,7 @@
                        csdbrot_r,    csfbrot_r,    fssbrot_r,    fsscbrot_r,           &
                        tbndrol_r, shtj, tfrow_r, shj, delp, dz, throw_r, ozphs,        &
                        qc, co2rox, ch4rox, n2orox, f11rox, f12rox, f113rox, f114rox,   &
-                       ccld, anu, eta,                                                 &
+                       ccld, anu, eta, phys_options%mam,                               &
                        pa%salbrol, pa%csalrol, pressg, pa%gtrow,                       &
                        oztop, pa%cszrol, solv, vstau, vsssa, vsg, vsabs,               &
                        exta, exoma, exomga, fa, absa,                                  &

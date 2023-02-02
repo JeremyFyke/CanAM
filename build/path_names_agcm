@@ -676,7 +676,7 @@
 ../../CLASSIC/src/iceSheetBalance.f90 
 ../../CLASSIC/src/waterUnderCanopy.f90 
 ../../CLASSIC/src/energBalNoVegSolve.f90 
-../../CLASSIC/src/errorHandler.f90
+../../CLASSIC/src/errorHandler.F90
 ../../CLASSIC/src/classGrowthIndex.f90
 ../../CLASSIC/src/DIASURFZ2.f90 
 ../../CLASSIC/src/screenRelativeHumidity.f90 

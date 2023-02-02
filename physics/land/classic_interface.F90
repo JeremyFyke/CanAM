@@ -378,13 +378,10 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
     !       Note that some of the outputs are also passed into lakes/ocean routines, which is why it is called in "surface".
     !
     !       For now, and for consistency, continue to use "classi" in "surface" and pass in the "classi" outputs. 
-    !       But since "atmosphericVarsCalc" is called in "main_core_driver", it will be those outputs that will be used in CLASSIC.
-    !       This means that even though ipcp is set to 4 in "surface", the ipcp switch that is read in from CLASSIC_PARM namelist is
-    !       the one that is actually used. 
+    !       Note that "atmosphericVarsCalc" is called in "main_core_driver". This means that ipcp is set to 4 in "surface", 
+    !       so the ipcp switch that is read in from CLASSIC_PARM namelist is not actually used. 
     !
-    !       Consider: 
-    !         1) Using "phys_options%agcm_classic" to switch between the two routines in "surface" until "class_ctem" is no longer needed.
-    !         2) Bypassing "atmosphericVarsCalc" in "main_core_driver" with "agcm_classic_on" switch.
+    !       Consider: Using "phys_options%agcm_classic" to switch between the two routines in "surface" until "class_ctem" is no longer needed.
   
     class_rot%vpdrow  = vpdrow                        !< real, dimension(:) : 
     class_rot%tadprow = tadprow                       !< real, dimension(:) : 

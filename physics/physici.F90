@@ -702,9 +702,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   data nazmth,nhar /8,15/
   data ncdim,nadim /15,4/
 
-  ! Used with gas-phase chemistry:
-  real :: savetr
-  !
   ! Local gas-phase chemistry variables
   real, dimension(ilg)        :: cszchem
   !
@@ -1122,11 +1119,11 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   end do ! loop 350
 !
 ! =============================================================================
-! Call the interface to gas-phase chemistry, when switch_gas_chem = TRUE
+! Call the interface to gas-phase chemistry, when phys_options%gas_chem = TRUE
   if (phys_options%gas_chem) then
 
      call gas_chem(phys_arrays, xrow, qrow, throw, tfrow, pressg, shj, shtj, &
-                   cszchem, savetr, dtadv, kount, msg, il1, il2, ilg)
+                   cszchem, saverad, dtadv, kount, msg, il1, il2, ilg)
   end if
   !
   !=======================================================================

@@ -8,7 +8,7 @@ module read_def_arrays_mod
 ! Read and define arrays coming from external files.
 !
 ! The subroutines in this module are called from gcm18.F90 when the logical
-! switch_gas_chem=TRUE. The purpose of the subroutines contained here is to
+! phys_options%mam=TRUE. The purpose of the subroutines contained here is to
 ! read the input fields for gas-phase chemistry from external files.
 !
 

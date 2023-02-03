@@ -209,3 +209,5 @@ end subroutine xtewfp
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! No recorded changes were made before git 2018 and git version control, as such there is no pre-git history.

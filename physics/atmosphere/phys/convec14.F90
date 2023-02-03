@@ -5,24 +5,6 @@
 !
 subroutine convec14(th,pressg,del,shj,shtj, &
                     ilev,ilevm,lev,ilg,il1,il2,rgocp)
-  !
-  !     * feb 25/2008 - m.lazare.    cosmetic bugfix: shtj has
-  !     *                            proper declaration for
-  !     *                            number of levels (lev, not
-  !     *                            ilev).
-  !     * sep 11/2006 - m.lazare.    new version for gcm15f:
-  !     *                            - calls new stawcl4 instead
-  !     *                              of stawcl2.
-  !     *                            - work arrays now local.
-  !     * may 01/2006 - m.lazare/    previous version convec13 for
-  !     *               k.vonsalzen. gcm15e:
-  !     *                            - no moisture processes (dry
-  !     *                              adjustment only), hence
-  !     *                              all calculations, i/o and work
-  !     *                              fields related to moisture
-  !     *                              removed.
-  !     * dec 10/2004 - m.lazare. previous version convec12 for gcm15d.
-  !
   !     * performs dry and moist convective adjustments.
 
   !     **************** index of variables ***********************
@@ -255,3 +237,28 @@ end
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref convec14_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="convec14_change_log">Changelog for convec14</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 25/2008</td>		<td>M. Lazare</td>			<td>Cosmetic bugfix:											<br>
+!!										    shtj has proper declaration for number of levels (lev, not ilev).					</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Sep. 11/2006</td>		<td>M. Lazare</td>			<td>New version for gcm15f:										<br>
+!!									    <ul><li>Calls new stawcl4 instead of stawcl2.</li><li>Work arrays now local.				</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May. 01/2006</td>		<td>M. Lazare <br> K. von Salzen</td>	<td>Previous version convec13 for gcm15e:								<br>
+!!									    <ul><li>No moisture processes (dry adjustment only), hence all calculations, i/o and work fields 		</br>
+!!										    related to moisture removed.									</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Dec. 10/2004</td>		<td>M. Lazare</td>			<td>Previous version convec12 for gcm15d.								</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

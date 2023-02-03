@@ -4,12 +4,6 @@
 !! @author Routine author name(s)
 !
 subroutine tsint(rval,curr_time,times,ts,ld,nin,nt)
-  !
-  !=======================================================================
-  !     * mar 24,2004 - l. solheim - interpolate an array from a time
-  !                                  series of arrays.
-  !=======================================================================
-  !
   implicit none
   !
   real, intent(inout), dimension(nin) :: rval !< space for return values\f$[units]\f$
@@ -110,3 +104,18 @@ end
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref tsint_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="tsint_change_log">Changelog for tsint</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Mar. 24,2004</td>		<td>L.  Solheim</td>			<td>Interpolate an array from a time series of arrays.							</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

@@ -5,15 +5,6 @@
 !
 function rd3(x,y,z)
   !
-  !     * jun 15/2013 - m.lazare.   new version for gcm17+:
-  !     *                           - define "TINY" and "BIG" in
-  !     *                             double-precision format, to
-  !     *                             avoid inaccuracy who showed up
-  !     *                             (only) in rcm.
-  !     * sep 11/2006 - f.majaess.  previous version rd2, hard-coding
-  !     *                           real(8).
-  !     * mar 24/1999 - j scinocca. original version rd in "COMM".
-  !
   !     * numerical recipes routine used to evaluate incomplete
   !     * elliptic integrals. called by gwlooku2 through functions
   !     * ef kf
@@ -124,3 +115,22 @@ end
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref rd3_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="rd3_change_log">Changelog for rd3</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 15/2013</td>		<td>M. Lazare</td>			<td>New version for gcm17+:	<br><ul><li>Define "tiny" and "big" in double-precision format, to avoid inaccuracy who showed up (only) in rcm.</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Sep. 11/2006</td>		<td>F. Majaess</td>			<td>Previous version rd2, hard-coding real(8).</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Mar. 24/1999</td>		<td>J. Scinocca</td>			<td>Original version rd in "comm".</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

@@ -143,3 +143,33 @@ end subroutine lattenu6
 !!\n
 !! **Note that currently it is assumed there is no attenuation above the model
 !! top.**
+!!
+!! Changes made before git 2018 and git version control can be found \ref lattenu6_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="lattenu6_change_log">Changelog for lattenu6</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>			<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 22,2013</td>		<td>J. Cole</td>		<td>Set the radiative effect of the moon layer to zero at end (atten=0.), so that balt=balx.			</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May 01,2012</td>		<td>M. Lazare</td>		<td>Previous version lattenu5 for gcm16:									<br>
+!!								    <ul><li>Calls attenue5 instead of attenue4.										</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 09,2009</td>		<td>J. Li</td>			<td>Previous version lattenu4 for gcm15h/i:									<br>
+!!								    <ul><li>3d ghg implemented, thus no need for "trace" common block or temporary work arrays to hold mixing		<br>
+!!									    ratios of ghg depending on a passed, specified option.							</li>
+!!									<li>Calls attenue4 instead of attenue3.										</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 18,2008</td>		<td>M. Lazare <br> J. Li</td>	<td>Previous version lattenu3 for gcm15g:									<br>
+!!								    <ul><li>Calls attenue3 instead of attenue2.										</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May 05,2006</td>		<td>M. Lazare</td>		<td>Previous version lattenu2 for gcm15e/f:									<br>
+!!								    <ul><li>Pass integer :: variables "init" and "nit" instead of actual integer values, to				<br>
+!!									    "attenue" routines. original version lattenu by jiangnan li.						</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

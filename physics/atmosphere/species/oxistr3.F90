@@ -9,39 +9,6 @@ subroutine oxistr3(il1,     il2,     ilev,    ilg,     ntrac,   kchem,  &
                    ztmst,   zxtp1c,  zso4,    slo3row, slhprow, phlrow, &
                    lev,     lsvchem, zmtof,   zhenry)
   !-------------------------------------------------------------------------
-  !     * apr 25/10 -  k. vonsalzen/     new version for gcm15i:
-  !     *              m. lazare.        - diagnostic array clphrow removed
-  !     *                                  and calculation of diagnostic
-  !     *                                  array phlrow revised (used to
-  !     *                                  be based on clphrow), under
-  !     *                                  control of "isvchem".
-  !     * nov 23/06 -  m. lazare.        code revision (including promoted
-  !     *                                scalars) to run accurately in 32-bit.
-  !     *                                this also includes a revised call
-  !     *                                to a new oequip2.
-  !     * jun 20/06 -  m. lazare.        previous version oxistr2 for gcm15f/g/h:
-  !     *                                - use variable instead of constant
-  !     *                                  in intrinsics such as "max",
-  !     *                                  so that can compile in 32-bit mode
-  !     *                                  with real(8).
-  !     * dec 20/02 -  k. vonsalzen.     previous final version oxistr for
-  !     *                                gcm15b/c/d/e:
-  !     *                                - remove "itrind" common block
-  !     *                                  and pass indices instead.
-  !     *                                - bugfix to diagnostic calculations
-  !     *                                  involving wrk2.
-  !     *                                - include sea-salt in molarity.
-  !     * jun 18/02 -  k. vonsalzen.     bugfixes to diagnostic calculations
-  !     *                                of slo3row,shhprow involving
-  !     *                                added work arrays: wrk1,wrk2,wrk3.
-  !     * mar 20/02 -  m.lazare.         buxfixes to: a. pass lev and use
-  !     *                                properly xrow(l+1) instead of xrow(l).
-  !     *                                b. save amh,af1,af2
-  !     *                                into new work vectors to be
-  !     *                                passed to loop 355 for diagnostic
-  !     *                                calculations.
-  !     * oct 17/01 -  k. von salzen.    revised for gcm15
-  !     * apr 29/98 -  k. von salzen.    new subroutine
   !
   !     * calculates in-cloud chemical processes for sulphur species
   !     * in stratiform clouds (i.e. mixing processes are not considered).
@@ -525,3 +492,41 @@ end subroutine oxistr3
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref oxistr3_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="oxistr3_change_log">Changelog for oxistr3</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 25/10</td>		<td>K. Vonsalzen <br> M. Lazare</td>	<td>New version for gcm15i:										<br>
+!!									    <ul><li>Diagnostic array clphrow removed and calculation of diagnostic array phlrow revised 		<br>
+!!										    (used to be based on clphrow), under control of "isvchem".						</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Nov. 23/06</td>		<td>M. Lazare</td>			<td>Code revision (including promoted scalars) to run accurately in 32-bit. this also includes a revised 
+!!										    call to a new oequip2.										</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 20/06</td>		<td>M. Lazare</td>			<td>Previous version oxistr2 for gcm15f/g/h:	<br><ul><li>Use variable instead of constant in intrinsics such as "max", so that can compile in 32-bit mode with real(8).</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Dec. 20/02</td>		<td>K. Vonsalzen</td>			<td>Previous final version oxistr for gcm15b/c/d/e:							<br>
+!!									    <ul><li>Remove "itrind" common block and pass indices instead.						</li>
+!!										<li>Bugfix to diagnostic calculations involving wrk2.							</li>
+!!										<li>Include sea-salt in molarity.									</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 18/02</td>		<td>K. Vonsalzen</td>			<td>Bugfixes to diagnostic calculations of slo3row, shhprow involving added work arrays:		<br>
+!!										    wrk1,wrk2,wrk3.											</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Mar. 20/02</td>		<td>M. Lazare</td>			<td>Buxfixes to:											<br>
+!!										    a. Pass lev and use properly xrow(l+1) instead of xrow(l). 						<br>
+!!										    b. Save amh, af1, af2 into new work vectors to be passed to loop 355 for diagnostic calculations.	</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Oct. 17/01</td>		<td>K. Von Salzen</td>			<td>Revised for gcm15											</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 29/98</td>		<td>K. Von Salzen</td>			<td>New subroutine											</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

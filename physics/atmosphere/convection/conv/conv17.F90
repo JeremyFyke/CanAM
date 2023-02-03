@@ -20,102 +20,8 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
                    ifizcon, ntrac, itrac, ipam, lstag,                   &
   ! Additional optional variable used by gas-phase chemistry:
                    wflxrow, switch_gas_chem)
-  !
-  !     * feb 27/2017 - m.lazare.    nups removed.
-  !     * jun 24/2013 - k.vonsalzen/ new routine for gcm18:
-  !     *               m.lazare.    - gcrow removed (only was in call
-  !     *                              to transc9).
-  !     *                            - calls to new routines transc10
-  !     *                              and contra9.
-  !     * jun 24/2013 - k.vonsalzen/ previous version conv16 for gcm17:
-  !     *               m.lazare/    - pla option added, resulting
-  !     *               m.namazi.      in new called subroutines
-  !     *                              transc9,contra8,scprp7.
-  !     *                            - budcor/sources/sinks now
-  !     *                              calculated for all tracers
-  !     *                              for both bulk and pla aerosols,
-  !     *                              regardless of "ISVCHEM" setting.
-  !     *                              this results in new called
-  !     *                              subroutine transc9, tdcal6 and
-  !     *                              contra8.
-  !     *                            - bc deposition calculated and
-  !     *                              passed out as depbrol.
-  !     * apr 30/2012 - m.lazare.    previous version conv15 for gcm16:
-  !     *                            - calls new contra7 and closur10.
-  !     * apr 23/2010 - m.lazare/    previous version conv14 for gcm15i:
-  !     *               k.vonsalzen. - calls new contra6,xtend8.
-  !     *                            - revised diagnostic fields.
-  !     *                            - physics work array "CO2ROW" in
-  !     *                              ppv now passed in instead of
-  !     *                              constant co2_ppm (more general
-  !     *                              for carbon cycle applications).
-  !     *                            - explict source/sink calculation
-  !     *                              for each tracer (xsrc/xsnk).
-  !     * feb 16/2009 - m.lazare/    previous version conv13 for gcm15h:
-  !     *                            - bugfix to use gathered pressg for
-  !     *                              shallow convection.
-  !     *                            - set cloud base mass flux (cbmf) to
-  !     *                              zero outside deep in case there
-  !     *                              are latitudes without positive cape.
-  !     *                            - initialize chfx and cqfx at start
-  !     *                              before deep in case there are
-  !     *                              latitudes without positive cape.
-  !     *                            - tuning of c0fac.
-  !     *                            - calls to revised new routines:
-  !     *                              cldprpc, contra5 and
-  !     *                              transc7/scprp5.
-  !     * dec 18/2007 - m.lazare/    previous version conv12 for gcm15g:
-  !     *               k.vonsalzen. - add calculations for diagnostic
-  !     *                              fields: wds4,wds6,wdd4.
-  !     *                            - pass in "ADELT" from physics as
-  !     *                              ztmst and use directly, rather than
-  !     *                              passing in delt and forming
-  !     *                              ztmst=2.*delt inside.
-  !     *                            - calls new tdcal4,closur9,contra4.
-  !     * nov 26/2006 - m.lazare/    previous version conv11 for gcm15f:
-  !     *               k.vonsalzen. - calculate new diagnostic fields
-  !     *                              dmcrow and smcrow under control
-  !     *                              of "ISVCONV". this includes adding
-  !     *                              an internal work array "SMCT" for
-  !     *                              interfacing with transc5 to calculate
-  !     *                              the shallow part.
-  !     * jul 30/2006 - m.lazare.    - c0fac now defined in data statement
-  !     *                              and passed to cldprpb and contra3,
-  !     *                              to ensure consistent useage.
-  !     * may 27/2006 - m.lazare.    - "ZERO","CLDCVM" data constants
-  !     *                              added and used in calls to
-  !     *                              intrinsics.
-  !     *                            - now uses internal work arrays
-  !     *                              instead of passed workspace.
-  !     *                            - calls to other subroutines no
-  !     *                              longer use the internal workspace
-  !     *                              va(iva); rather the called routines
-  !     *                              also use internal workspace. this
-  !     *                              results in new routines: transc5,
-  !     *                              moment2, evalsc3, tqtend2, contra3,
-  !     *                              closur8, cldprpb, buoyana.
-  !     *                            - unused common block epsice removed.
-  !     * may 04/2006 - m.lazare/    previous version conv10 for gcm15e:
-  !     *               k.vonsalzen. - calls new buoyan9,transc4,cldprpa.
-  !     *                              this requires passing in eps2.
-  !     *                            - calculation of saturation vapour
-  !     *                              pressure modified to work over
-  !     *                              complete vertical domain, by
-  !     *                              specifying limit as es->p.
-  !     *                              this eliminates the need for
-  !     *                              "MSGPHYS" and "MTOP", which
-  !     *                              are removed in the call, and we
-  !     *                              SET MSG=0 SO THAT WE DON'T HAVE TO
-  !     *                              modify all the subsequent routines.
-  !     *                            - store mass flux in new prognostic
-  !     *                              array "CVMC", to be used
-  !     *                              subsequently in providing convective
-  !     *                              contribution to cloud variance.
-  !     * dec 14/2005 - k.vonsalzen/ previous version conv9 for gcm15d.
-  !     *               m.lazare.
-  !
   !     * performs deep convective adjustment based on mass-flux closure
-  !     * algorithm.
+  !     * algorithm.	
 
   !     ************************ index of variables **********************
   !     *  i     => input arrays.
@@ -1487,3 +1393,90 @@ end subroutine conv17
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!! Changes made before git 2018 and git version control can be found \ref conv17_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!!
+!!<table>
+!!<caption id="conv17_change_log">Changelog for conv17</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>                  <th>User</th>                      	       <th><b>Comments</b></th>		 					   </tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 27/2017 </td>          <td>M. Lazare</td>                 	       <td> Nups removed.							   </td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>June 24/2013</td>          <td>K.von Salzen <br> M. Lazare</td>              	<td>New routine for gcm18:			  				   </br>
+!!                    		   							    - gcrow removed (only was in call to transc9).				   </br>
+!!                    		   							    - Calls to new routines transc10 and contra9.				   </td></tr>
+!!<!-------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>June 24/2013</td>          <td>K.von Salzen <br> M. Lazare <br> M. Namazi</td><td><ul><li>pla option added, resulting in new called subroutines transc9,contra8,scprp7.	   </li>
+!!                    		   							        <li>budcor/sources/sinks now calculated for all tracers for both bulk and pla aerosols,	   </br>
+!!											            regardless of "ISVCHEM" setting. 							   </br>	     
+!!									 	       	      	    This results in new called subroutine transc9, tdcal6 and	contra8.   		   </li>
+!!                    		   							 	<li> bc deposition calculated and passed out as depbrol.	   		           </ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 30/2012</td>          <td>M. Lazare</td>              		<td> Previous version conv15 for gcm16:						   </br>
+!!                                 				    			- Calls new contra7 and closur10.					   </td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 23/2010</td>          <td>M. Lazare <br> K.von Salzen</td>              <td>Previous version conv14 for gcm15i:			  			   </br>
+!!                    		   						   <ul><li>Calls new contra6, xtend8.				   		   	   </li><br>
+!!                    		   						       <li>Revised diagnostic fields.				   		   	   </li>
+!!										       <li>Physics work array "CO2ROW" in						   </br>
+!!                                   							    ppv now passed in instead of						   </br>
+!!                                   							    constant co2_ppm (more general						   </br>
+!!                                   							    for carbon cycle applications).						   </li><br>
+!!										       <li>Explict source/sink calculation for each tracer (xsrc/xsnk).  		   </ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 16/2009</td>          <td>M. Lazare</td>              		       <td>Previous version conv13 for gcm15h:			  			   </br>
+!!                    		   					 	   <ul><li>Bugfix to use gathered pressg for shallow convection.	   		   </li><br>
+!!										       <li>Set cloud base mass flux (cbmf) to						   </br>
+!!                                   							   zero outside deep in case there						   </br>
+!!                                   							   are latitudes without positive cape.					   	   </br>
+!!                                   							   for carbon cycle applications).						   </li>
+!!										       <li>Initialize chfx and cqfx at start before deep in case there are 		   </br>
+!!											   latitudes without positive cape.						   </li>
+!!                								       <li>Tuning of c0fac.								   </li>
+!!							  			       <li>Calls to revised new routines:						   </br>
+!!											   cldprpc, contra5 and transc7/scprp5.   					   </li></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 16/2009</td>          <td>M. Lazare <br> K.von Salzen</td>	       <td>Previous version conv12 for gcm15g:			  			   </br>
+!!                    		   					 	   <ul><li>Add calculations for diagnostic	   		   			   </br>
+!!										       	   fields: wds4,wds6,wdd4.						   	   </li>
+!!										       <li>Pass in "ADELT" from physics as ztmst and use directly, rather than 		   </br>
+!!											   passing in delt and forming ztmst=2.*delt inside.				   </li>
+!!                								       <li>Calls new tdcal4,closur9,contra4.						   </li></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Nov. 26/2006</td>          <td>M. Lazare <br> K.von Salzen</td>	       <td>Previous version conv11 for gcm15f:			  			   <br>
+!!                    		   					 	   <ul><li>Calculate new diagnostic fields dmcrow and smcrow under control		   </br>
+!!										       	   of "ISVCONV". 								   <br>
+!!											   This includes adding an internal work array "SMCT" for		   	   </br>
+!!											   an internal work array "SMCT" for interfacing with transc5 to calculate	   </br>
+!!											   the shallow part.							   	   </li></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>July 30/2006</td>          <td>M. Lazare</td>	   			   <td><ul><li>c0fac now defined in data statement and passed to cldprpb and contra3, 	   </br>
+!!							                                       to ensure consistent useage.</li></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May 27/2006</td>           <td>M. Lazare</td>              	       <td><ul><li>"ZERO","CLDCVM" data constants added and used in calls to intrinsics.	   </li><br>
+!!										       <li>Now uses internal work arrays instead of passed workspace.			   </br>
+!!										       <li>Calls to other subroutines no longer use the internal workspace		   </br>
+!!											   va(iva); rather the called routines also use internal workspace. 		   <br>
+!!											   This results in new routines: transc5, moment2, evalsc3, tqtend2, contra3,						   
+!! 											   closur8, cldprpb, buoyana. 							   </li>
+!!                								       <li>Unused common block epsice removed.						   </li></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May 04/2006</td>           <td>M. Lazare <br> K.von Salzen</td>     	       <td>Previous version conv10 for gcm15e:			  			   <br>
+!!										   <ul><li>Calls new buoyan9,transc4,cldprpa.						   <br>
+!! 										       	   This requires passing in eps2.	   				   	   </li><br>
+!!										       <li>Calculation of saturation vapour pressure modified to work over		   </br>
+!!										           complete vertical domain, by specifying limit as es->p.			   </br>
+!!											   This eliminates the need for "MSGPHYS" and "MTOP",	 			   <br>
+!!											   which are removed in the call, and we SET MSG=0 SO THAT WE DON'T HAVE TO	   </br>
+!!											   modify all the subsequent routines.						   </li><br>
+!!										       <li>Store mass flux in new prognostic array "CVMC", to be used		   	   </br>
+!!											   subsequently in providing convective contribution to cloud variance.		   </li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May 04/2006</td>          <td>M. Lazare <br> K.von Salzen</td>       	     <td> Previous version conv9 for gcm15d.						   </td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>
+

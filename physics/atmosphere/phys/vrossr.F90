@@ -5,7 +5,6 @@
 !
 subroutine vrossr(p, a,b,c,d,delta,ilg,il1,il2,m)
 
-  !     * ccrn mars 18/85 - b.dugas. (vectoriser...)
   !     * programmer  andrew staniforth, rpn.
   !     * solve the tri-diagonal matrix problem below.
 
@@ -100,3 +99,18 @@ end
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref vrossr_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="vrossr_change_log">Changelog for vrossr</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Mar. 18/1985</td>		<td>B. Dugas</td>			<td>ccrn (vectoriser...											)</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

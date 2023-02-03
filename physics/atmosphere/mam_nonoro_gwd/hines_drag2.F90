@@ -12,14 +12,6 @@ subroutine hines_drag2 (flux_u,flux_v,drag_u,drag_v,alt,density, &
   !  on a longitude by altitude grid needed for the hines doppler spread
   !  gravity wave parameterization scheme.
   !
-  !  aug. 6/95 - c. mclandress
-  !
-  !  modifications:
-  !  --------------
-  !  aug. 8/99 - c. mclandress (nonzero m_min for all other values of slope)
-  !  feb. 2/96 - c. mclandress (added: minimum cutoff wavenumber m_min
-  !                             12 and 16 azimuths; logical :: flags)
-  !
   !  output arguements:
   !  ------------------
   !
@@ -405,3 +397,22 @@ end
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref hines_drag2_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="hines_drag2_change_log">Changelog for hines_drag2</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Aug. 08/1999</td>		<td>C. Mclandress</td>			<td>(nonzero m_min for all other values of slope)							</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 02/1996</td>		<td>C. Mclandress</td>			<td>(Added: minimum cutoff wavenumber m_min 12 and 16 azimuths; logical :: flags)			</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Aug. 06/1995</td>		<rd>C. Mclandress</td>			<td>Initial commit											</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

@@ -6,8 +6,6 @@
 
 subroutine budcor(xsrc1,xsrc2,xsnk,xnet,il1,il2,ilg,ntrac)
   !-----------------------------------------------------------------------
-  !     * sep 18/2009 - k.vonsalzen. new subroutine
-  !
   !     * updates chemical source (xsrc) and sink (xsnk) terms diagnosed
   !     * in the convection to correct numerical errors in the diagnosed
   !     * terms. the idea is to correct the terms so that the diagnosed
@@ -89,3 +87,18 @@ end
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!! Changes made before git 2018 and git version control can be found \ref budcor_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!!
+!!<table>
+!!<caption id="budcor_change_log">Changelog for budcor</caption>
+!!<!-------------------------------------------------------------------------------------------------------->
+!!<tr> <th>Date</th>		<th>User</th>			<th><b>Comments</b></th>	</tr>
+!!<!-------------------------------------------------------------------------------------------------------->
+!!<tr> <td>Sept. 18/2009</td>   <td>K.von Salzen</td>     	<td> New subroutine. 			    		</td></tr>
+!!<!-------------------------------------------------------------------------------------------------------->                               
+!!</table>
+

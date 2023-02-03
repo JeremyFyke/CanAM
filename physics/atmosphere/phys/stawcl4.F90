@@ -5,15 +5,6 @@
 !
 subroutine stawcl4 (stawsij, shbj,shbj1,shj, &
                     nkm1,nk,nkp1,il1,il2,ilg,rgocp)
-
-  !     * sep 06/07 - m.lazare.  new version for gcm15f onward:
-  !     *                        arrays real(8) :: instead of real :: to
-  !     *                        support running 64-bit physics in
-  !     *                        32-bit driver. note that stawcl3
-  !     *                        was in "COMM" and this version must
-  !     *                        be accessible in "MODEL".
-  !     * dec 05/88 - m.lazare - previous version stawcl2 up to gcm15e.
-  !
   !     * define a column of matrix staws(nk-1,6) used in
   !     * moist convective adjustment.
   !     * i   = this longitude
@@ -109,3 +100,22 @@ end
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref stawcl4_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="stawcl4_change_log">Changelog for stawcl4</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Sep. 06/2007</td>		<td>M. Lazare</td>			<td>New version for gcm15f onward:									<br>
+!!										    Arrays real(8) :: instead of real :: to support running 64-bit physics in 32-bit driver. 		<br>
+!!										    Note that stawcl3 was in "comm" and this version must be accessible in "model".			</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Dec. 05/1988</td>		<td>M. Lazare</td>			<td>Previous version stawcl2 up to gcm15e.</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

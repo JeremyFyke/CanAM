@@ -15,31 +15,6 @@ subroutine dustemi3(flndrow,gtrow,pressg,dshj,smfrac,fnrol,bsfrac, &
   !     * this routine calculates the surface dust emission flux
   !     * in accumulation and coarse modes
   !
-  !     * sep 13/2014 - k. vonsalzen/ new version for gcm18+:
-  !     *               m. lazare:    - ustarbs passed in and used
-  !     *                               to define "ustar", instead of
-  !     *                               previous definition.
-  !     *                             - passes in and uses flndrow
-  !     *                               instead of {gcrow,maskrow}.
-  !     *                             - bare soil surface wind speed
-  !     *                               (with gustiness effects) passed in
-  !     *                               (zspdsbs) instead of calculating
-  !     *                               via {sfcurow,sfcvrow,gustrol}
-  !     *                               which are now removed.
-  !     * jun 18/2013 - k. vonsalzen/ previous version dustemi2 for gcm17+:
-  !     *               m. lazare:    - uses "duparm1" insted of "duparm",
-  !     *                               which has "cuscale" moved else where
-  !     *                               in the code allowing "duparm1" to
-  !     *                               be used by both bulk and pla aerosols.
-  !     *                               "cuscale" is now passed in the call.
-  !     * aug 20/2007 - y. peng.      previous version dustemi for gcm16:
-  !     *                             new scheme incl. soil texture:
-  !     *                             - use zobler soil properties
-  !     *                             - use marticorena et al 1997 to
-  !     *                               calculate the threshold wind speed
-  !     *                             - work arrays now local.
-  !     *
-  !
   use phys_consts, only : grav
   use duparm1
   !
@@ -732,3 +707,33 @@ end subroutine dustemi3
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref dustemi3_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="dustemi3_change_log">Changelog for dustemi3</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>					<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Sep. 13/2014</td>		<td>K. Vonsalzen <br> M. Lazare</td>		<td>New version for gcm18+:									<br>
+!!										    <ul><li>Ustarbs passed in and used to define "ustar", instead of previous definition.		</li>
+!!											<li>Passes in and uses flndrow instead of {gcrow,maskrow}.					</li>
+!!											<li>Bare soil surface wind speed (with gustiness effects) passed in (zspdsbs) instead of 	<br>
+!!											calculating via {sfcurow,sfcvrow,gustrol} which are now removed.				</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 18/2013</td>		<td>K. Vonsalzen <br> M. Lazare</td>		<td>Previous version dustemi2 for gcm17+:							<br>
+!!										    <ul><li>Uses "duparm1" insted of "duparm", which has "cuscale" moved else where in the code 	<>
+!!											    allowing "duparm1" to be used by both bulk and pla aerosols. 				<br>
+!!											    "cuscale" is now passed in the call.							</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Aug. 20/2007</td>		<td>Y. Peng</td>				<td>Previous version dustemi for gcm16:								<br>
+!!										   	    New scheme incl. soil texture:								<br>
+!!									  	    <ul><li>Use zobler soil properties									</li>
+!!											<li>Use marticorena et al 1997 to calculate the threshold wind speed				</li>
+!!											<li>Work arrays now local.									</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

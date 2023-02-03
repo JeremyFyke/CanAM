@@ -5,32 +5,6 @@
 !
 subroutine xtesoa3(xemis, pressg, dshj, eostrow, lpam, doc, &
                    ioco, iocy, ilg, il1, il2, ilev, ntrac, ztmst)
-  !
-  !     * jun 18/2013 - k.vonsalzen/ new version for gcm17+:
-  !     *               m.lazare.    - add condition to set wgt=1. for
-  !     *                              special case where hso2=lso2.
-  !     *                            - add support for the pla option
-  !     *                              "doc" array, "ipam" switch now passed.
-  !     * apr 26/10 - k.vonsalzen. previous version xtesoa2 for gcm15i+:
-  !     *                          - zf and pf calculated one-time at
-  !     *                            beginning of physics and zf
-  !     *                            passed in, with internal calculation
-  !     *                            thus removed and no need to pass
-  !     *                            in shbj,t.
-  !     *                          - emissions accumulated into general
-  !     *                            "xemis" array rather than updating
-  !     *                            xrow (xrow updated from xemis in
-  !     *                            the physics).
-  !     *                          - removal of diagnostic fields
-  !     *                            calculation, so no need to pass
-  !     *                            in "saverad" or "isvchem".
-  !     *                          - wgt=0 (ie no emissions in layer)
-  !     *                            if it is above top or below base
-  !     *                            of emissions.
-  !     * knut von salzen - feb 07,2009. previous routine xtesoa for
-  !     *                                gcm15h to apply emissions for esot.
-  !     *                                this used to be in old xteaero.
-  !
   use phys_consts, only : grav
   implicit none
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
@@ -93,3 +67,30 @@ end subroutine xtesoa3
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref xtesoa3_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="xtesoa3_change_log">Changelog for xtesoa3</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 18/2013</td>		<td>K. Vonsalzen <br> M. Lazare</td>	<td>New version for gcm17+:										<br>
+!!									    <ul><li>Add condition to set wgt=1. for special case where hso2=lso2.					</li>
+!!										<li>Add support for the pla option "doc" array, "ipam" switch now passed.				</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 26/2010</td>		<td>K. Vonsalzen</td>			<td>Previous version xtesoa2 for gcm15i+:								<br>
+!!									    <ul><li>zf and pf calculated one-time at beginning of physics and zf passed in, with internal 		<br>
+!!										    calculation thus removed and no need to pass in shbj, t.						</li>
+!!										<li>Emissions accumulated into general "xemis" array rather than updating xrow 				<br>
+!!										    (xrow updated from xemis in the physics).								</li>
+!!										<li>Removal of diagnostic fields calculation, so no need to pass in "saverad" or "isvchem".		</li>
+!!										<li>wgt=0 (ie no emissions in layer) if it is above top or below base of emissions.			</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Eb. 07,2009</td>		<td>Knut Von Salzen</td>		<td>Previous routine xtesoa for gcm15h to apply emissions for esot. this used to be in old xteaero.	</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

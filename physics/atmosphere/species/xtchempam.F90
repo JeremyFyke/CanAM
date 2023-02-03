@@ -4,13 +4,6 @@ subroutine xtchempam(xrow,th,qv, &
                            dox4row,doxdrow,noxdrow,zclf,zmratep,zfsnow, &
                            zfrain,zmlwc,zfevap,clrfr,clrfs,zfsubl,atau, &
                            kount,ztmst,ntrac,ilg,il1,il2,ilev,lev)
-  !
-  !     * feb 04, 2015 - k.vonsalzen. new version for gcm18:
-  !     *                             - zzoh scaled by tuning factor "ATUNE".
-
-  !     * jun 10, 2014 - k.vonsalzen  subgrid tracer perturbation concentration.
-  !     * june 2, 2013 - k.vonsalzen. pla version of xtchemie.
-  !
   use phys_consts, only : grav, rgas, rgasv
   use tracers_info_mod, only: modl_tracers, iso2, idms, ihpo, iaindt, ntracp
   implicit none
@@ -536,3 +529,36 @@ subroutine xtchempam(xrow,th,qv, &
   !
   return
 end subroutine xtchempam
+
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref xtchempam_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="xtchempam_change_log">Changelog for xtchempam</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 04,. 2015</td>		<td>K. Vonsalzen</td>			<td>New version for gcm18:										<br>
+!!									    <ul><li>Zzoh scaled by tuning factor "atune".								</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 10,. 2014</td>		<td>K. Vonsalzen</td>			<td>Subgrid tracer perturbation concentration.								</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>June. 2,. 2013</td>		<td>K. Vonsalzen</td>			<td>Pla version of xtchemie.										</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

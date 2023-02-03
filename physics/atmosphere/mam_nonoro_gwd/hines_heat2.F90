@@ -252,3 +252,29 @@ end
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref hines_heat2_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="hines_heat2_change_log">Changelog for hines_heat2</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 16/06</td>		<td>M. Lazare</td>			<td>(Replace constants by variables in intrinsic calls such as "max" to enable compiling in 32-bits with real(8). <br>
+!!										    This change is cosmetic)										</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Aug. 25/99</td>		<td>C. Mclandress</td>			<td>(Incorrect heating formulation given in hines jastp,1997 corrected)					</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 2/96</td>		<td>C. Mclandress</td>			<td>(Diffusion and heating calculated at half levels logical ::	flags added; 				<br>
+!!										    vertical derivative of cutoff wavenumber calculated in this routine molecular 			<br>
+!!										    viscosity not used in calculation of eddy diffusion coefficient)					</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jul. 1/96</td>		<td>C. Mclandress</td>			<td>(r1**r2 for r1<0 avoided in diffusion calc.)							</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Aug. 6/95</td>		<td>C. Mclandress</td>			<td>Empty Comment											</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

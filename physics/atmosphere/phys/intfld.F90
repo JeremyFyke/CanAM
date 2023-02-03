@@ -4,17 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine intfld(row, rol, il1, il2, ilg, stepsm)
-  !
-  !     * may 03/14 - m.lazare. new routine for gcm18+:
-  !     *                       - based on intgtio2 but no
-  !     *                         dependance on gcrow
-  !     *                         (hence "IMASK" removed also).
-  !     *                         made general for any field by
-  !     *                         removing references to "GT".
-  !     * apr 29/03 - m.lazare. previous version intgtio2:
-  !     *                       1,lon -> il1,il2.
-  !     * oct 16/97 - m.lazare. previous version intgtio.
-  !
+  
   !     * input/output:
   !     * row  = current value array.
   !     * input:
@@ -58,3 +48,24 @@ end subroutine intfld
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!! Changes made before git 2018 and git version control can be found \ref intfld_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="intfld_change_log">Changelog for intfld</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May. 03/14</td>		<td>M. Lazare</td>			<td>New routine for gcm18+:										<br>
+!!									    <ul><li>Based on intgtio2 but no dependance on gcrow (hence "imask" removed also). 				<br>
+!!										    Made general for any field by removing references to "gt".						</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 29/03</td>		<td>M. Lazare</td>			<td>Previous version intgtio2:										<br>
+!!										    1,lon -> il1,il2.											</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Oct. 16/97</td>		<td>M. Lazare</td>			<td>Previous version intgtio.										</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

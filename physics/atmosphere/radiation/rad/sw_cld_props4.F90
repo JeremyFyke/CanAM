@@ -338,3 +338,34 @@ end subroutine sw_cld_props4
 !! transfer, if the 4 column cloud method is used, the cloud optical
 !! depth needs to be scaled down. For the 4 column cloud method, the
 !! physics is shown in \cite Li2005.
+!!
+!! Changes made before git 2018 and git version control can be found \ref sw_cld_props4_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="sw_cld_props4_change_log">Changelog for sw_cld_props4</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>			<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 10/2015</td>		<td>J. Li</td>			<td>New version for gcm18+:											<br>
+!!								    <ul><li>Revised ice cloud optical properties from yang et al (2012).						</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 14/2013</td>		<td>J. Li</td>			<td>Previous version sw_cld_props3 for gcm17+:	<br><ul><li>Add semi-direct effect.</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 10/2009</td>		<td>M. Lazare</td>		<td>Previous version sw_cld_props2 for gcm15h through gcm16).							<br>
+!!								    <ul><li>Calculate optical properties regardless of cloud layer water content, it 					</br>
+!!									    no cutoff to zero below certain threshold.									</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Oct. 22/2007</td>		<td>J. Cole <br> M. Lazare</td>	<td>Previous version sw_cld_props for gcm15g:									<br>
+!!									    Compute cloud s/w optical properties required for radiation. It is composed of three parts:			<br>
+!!									    1. assigns "cld" to "cldg". 										<br> 
+!!									    2. calculation of {taucs,omcs,gcs} migrated from clouds15 routines in physics				</br>
+!!									    (separated into s/w and l/w separate components). 								<br>
+!!									    3. calculation of resulting optical properties arrays required for radiation. 				<br>
+!!									    4. calculates wrka and wrkb as input to ensuing surface albedo calculation. 				<br>
+!!									    Note that this means {taucs,omcs,gcs} merely become internal work arrays.					</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

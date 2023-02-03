@@ -192,3 +192,36 @@ end subroutine sattenu6
 !>  Calculation of solar attenuation above the model top level. for
 !! band1 only o3 and o2 are considered, the contribution of other
 !! gases is small. for band 3 and 4, co2 is considered for gh.
+!!
+!! Changes made before git 2018 and git version control can be found \ref sattenu6_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="sattenu6_change_log">Changelog for sattenu6</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>			<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 22,2013</td>		<td>J. Cole</td>		<td>Set the radiative effect of the moon layer to zero at end (atten=1.), so that balt=balx (full transmission).</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May. 01,2012</td>		<td>M. Lazare</td>		<td>Previous version sattenu5 for gcm16:	<br><ul><li>Calls attenue5 instead of attenue4.</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 09,2009</td>		<td>J. Li.</td>			<td>Previous version sattenu4 for gcm15h/i:										<br>
+!!								    <ul><li>3d ghg implemented, thus no need for "trace" common block or temporary work arrays to hold mixing 			<br>
+!!									    ratios of ghg depending on a passed, specified option.								</li>
+!!									<li>Calls attenue4 instead of attenue3.									 </li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 21,2008</td>	<td>L. Solheim 																			<br>
+!!				    M. Lazare <br> J. Li</td>		<td>Previous version sattenu3 for gcm15g:										<br>
+!!								    <ul><li>Cosmetic change to add threadprivate for common block "trace", in support of "radforce" model option.		</li>
+!!									<li>Calls attenue3 instead of attenue2.											</li>
+!!									<li>Update o3 and add ch4 effect.									 </li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May. 05,2006</td>		<td>M. Lazare</td>		<td>Previous version sattenu2 for gcm15e/f:										<br>
+!!								    <ul><li>Pass integer ::													<br>
+!!									    Variables "init" and "nit" instead of actual integer values, to "attenue" routines. 				<br>
+!!									    Original version sattenu by Jiangnan Li.								</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

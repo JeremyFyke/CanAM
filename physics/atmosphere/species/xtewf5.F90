@@ -6,42 +6,6 @@
 subroutine xtewf5(xemis,ebwarow,eowarow,eswarow,dshj,pressg,zf, &
                   levwf, ntrac, ztmst, ilev, lev, il1, il2, ilg, &
                   ioco,iocy,ibco,ibcy,idms,iso2)
-  !
-  !     * jun 17/2013 - k.vonsalzen/ new version for gcm17+:
-  !     *               m.lazare.    - add condition to set wgt=1. for
-  !     *                              special case where hso2=lso2.
-  !     * apr 28/2012 - k.vonsalzen/ previous version xtewf4 for gcm16:
-  !     *               m.lazare.    - initialize lso2 and hso2 to
-  !     *                              ilev instead of zero, to
-  !     *                              avoid possible invalid
-  !     *                              memory references.
-  !     *                            - bugfix for incorrect memory
-  !     *                              reference: lso2(l)->lso2(il).
-  !     *                            - eliminate resetting of lso2 to
-  !     *                              ilev if rlh is not positive.
-  !     * apr 26/2010 - k.vonsalzen. previous version xtewf3 for gcm15i:
-  !     *                            - zf and pf calculated one-time at
-  !     *                              beginning of physics and zf
-  !     *                              passed in, with internal calculation
-  !     *                              thus removed and no need to pass
-  !     *                              in shbj,t.
-  !     *                            - emissions accumulated into general
-  !     *                              "xemis" array rather than updating
-  !     *                              xrow (xrow updated from xemis in
-  !     *                              the physics).
-  !     *                            - removal of diagnostic fields
-  !     *                              calculation, so no need to pass
-  !     *                              in "saverad" or "isvchem".
-  !     *                            - wgt=0 (ie no emissions in layer)
-  !     *                              if it is above top or below base
-  !     *                             of emissions.
-  !     * mar 30/2009 - k.vonsalzen.  previous version xtewf2 for gcm15h:
-  !     *                             - correct units for oc emissions
-  !     *                             - add diagnostic fields
-  !     * mar 06/07 - x.ma.           previous version xtewf for gcm15g:
-  !     *                             interpolate the emissions to the
-  !     *                             model levels.
-  !
   use phys_consts, only : grav
   implicit none
   integer, intent(in) :: ibco  !< Tracer index for black carbon (hydrophobic) \f$[unitless]\f$
@@ -240,3 +204,39 @@ end subroutine xtewf5
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref xtewf5_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="xtewf5_change_log">Changelog for xtewf5</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>						<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 17/2013</td>		<td>K. Vonsalzen <br> M. Lazare</td>	<td>New version for gcm17+:										<br>
+!!									    <ul><li>Add condition to set wgt=1. for special case where hso2=lso2.			</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 28/2012</td>		<td>K. Vonsalzen <br> M. Lazare</td>	<td>Previous version xtewf4 for gcm16:								  	<br>
+!!										<ul><li>Initialize lso2 and hso2 to ilev instead of zero, to avoid possible invalid memory references.	</li>
+!!										<li>Bugfix for incorrect memory reference: lso2(l)->lso2(il).					  	</li>
+!!										<li>Eliminate resetting of lso2 to ilev if rlh is not positive.			   	 </li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 26/2010</td>		<td>K. Vonsalzen</td>			<td>Previous version xtewf3 for gcm15i:									<br>
+!!									    <ul><li>zf and pf calculated one-time at beginning of physics and zf passed in, with internal calculation 	<br>
+!!									  	    thus removed and no need to pass in shbj, t.							</li>
+!!										<li>Emissions accumulated into general "xemis" array rather than updating xrow 				<br>
+!!										    (xrow updated from xemis in the physics).								</li>
+!!										<li>Removal of diagnostic fields calculation, so no need to pass in "saverad" or "isvchem".		</li>
+!!										<li>wgt=0 (ie no emissions in layer) if it is above top or below base of emissions.			</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Mar. 30/2009</td>		<td>K. Vonsalzen</td>			<td>Previous version xtewf2 for gcm15h:									<br>
+!!									    <ul><li>Correct units for oc emissions									</li>
+!!										<li>Add diagnostic fields										</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Mar. 06/07</td>		<td>X. Ma</td>				<td>Previous version xtewf for gcm15g:									<br>
+!!										    Interpolate the emissions to the model levels.</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

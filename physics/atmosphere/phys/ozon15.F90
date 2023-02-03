@@ -10,39 +10,6 @@ subroutine ozon15(oz, o3top, ozzxj, pressg, shtj1, shj, &
   !     * for the current latitude (ozzxj corresponding to pref grid) to
   !     * the local pressure grid.
   !
-  !     * jan 26/2018 - d.plummer      new version for gcm18+:
-  !     *                               - added cmip6 ozone (ioztyp=6)
-  !     *                               - implicit none and removed ilat and jl as
-  !     *                                    they were not being used
-  !     * jun 22/2013 - m.lazare.      new version for gcm17+:
-  !     *                              - add new switch "IOZTGRD" with
-  !     *                                default set to zero so that
-  !     *                                there is no vertical gradient
-  !     *                                into moon layer, for lack of
-  !     *                                a more accurate representation.
-  !     * may 13/2011 - m.lazare.      previous version ozon14 for gcm16:
-  !     *                              - updated to add ioztyp=5 for combined
-  !     *                                randel/cmam ozone.
-  !     * jul 21/2009 - m.lazare.      previous version ozon13 for gcm15i:
-  !     *                              - revise calculation of ozone above
-  !     *                                model top ("O3TOP") to handle
-  !     *                                CASE WHERE OZONE DATA DOESN'T
-  !     *                                exist above model top (ie randel).
-  !     *                              - bugfix when ploc>pref(levoz).
-  !     *                              - updated to add ioztyp=4 for randel
-  !     *                                ozone.
-  !     * jan 31/2007 - m.lazare.      previous version ozon12 for gcm15g/h.
-  !     *                              updated to add ioztyp=3 for fortuin
-  !     *                              and kelder (with haloe above
-  !     *                              0.3 mbs).
-  !     * may 22/2006 - m.lazare.      new version for gcm15f:
-  !     *                              - work arrays now local.
-  !     * may 18/2002. - m.lazare, j.li. previous version ozon11 for gcm15c->gcm15e.
-  !     *                                calculates new output array "O3TOP",
-  !     *                                representing cumulative ozone in
-  !     *                                the moon layer, used in attenuating
-  !     *                                solar beam before reaching first
-  !     *                                model layer in new radiation.
 
   implicit none
   !
@@ -321,3 +288,42 @@ end subroutine ozon15
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref ozon15_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="ozon15_change_log">Changelog for ozon15</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jan. 26/2018</td>		<td>D. Plummer</td>			<td>New version for gcm18+:										<br>
+!!									    <ul><li>Added cmip6 ozone (ioztyp=6)</li><li>Implicit none and removed ilat and jl as they were not being used</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 22/2013</td>		<td>M. Lazare</td>			<td>New version for gcm17+:										<br>
+!!									    <ul><li>Add new switch "ioztgrd" with default set to zero so that there is no vertical gradient into 	<br>
+!!										    moon layer, for lack of a more accurate representation.						</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May. 13/2011</td>		<td>M. Lazare</td>			<td>Previous version ozon14 for gcm16:									<br>
+!!									    <ul><li>Updated to add ioztyp=5 for combined randel/cmam ozone.						</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jul. 21/2009</td>		<td>M. Lazare</td>			<td>Previous version ozon13 for gcm15i:									<br>
+!!									    <ul><li>Revise calculation of ozone above model top ("o3top") to handle case where ozone data doesn't 	<br>
+!!										    exist above model top (ie randel).									</li>
+!!										<li>Bugfix when ploc>pref(levoz).									</li>
+!!										<li>Updated to add ioztyp=4 for randel ozone.								</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jan. 31/2007</td>		<td>M. Lazare</td>			<td>Previous version ozon12 for gcm15g/h. 								<br>
+!!										    Updated to add ioztyp=3 for fortuin and kelder (with haloe above 0.3 mbs).				</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May. 22/2006</td>		<td>M. Lazare</td>			<td>New version for gcm15f:										<br>
+!!									    <ul><li>Work arrays now local.										</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May. 18/2002</td>		<td>M. Lazare <br> J. Li</td>		<td>Previous version ozon11 for gcm15c->gcm15e. calculates new output array "o3top", representing 	<br>
+!!										    cumulative ozone in the moon layer, used in attenuating solar beam before reaching first model 	<br>
+!!										    layer in new radiation.										</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

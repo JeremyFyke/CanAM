@@ -6,10 +6,6 @@
 subroutine implvd7 (a,b,c, cl,x,xg, il1,il2,ilg,ilev,todt, &
                     tend,delsig,raus,work,vint)
 
-  !     * dec 07/89 - d.verseghy: same as previous version implvd6
-  !     *                         except for removal of update of
-  !     *                         surface fluxes.
-
   !     * calculate tendencies due to vertical diffusion in hybrid model.
   !     * the scheme is implicit backward.
   !     * a,b,c are respectively the lower, main and upper diag.
@@ -95,3 +91,18 @@ end
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref implvd7_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="implvd7_change_log">Changelog for implvd7</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Dec. 07/1989</td>		<td>D. Verseghy</td>			<td>Same as previous version implvd6 except for removal of update of surface fluxes.			</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

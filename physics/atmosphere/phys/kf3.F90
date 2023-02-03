@@ -5,12 +5,6 @@
 !
 function kf3(rk,arg)
   !
-  !     * jun 15/2013 - m.lazare.   new version for gcm17+:
-  !     *                           - uses {rf3,rd3} instead of {rf2,rd2}.
-  !     * sep 11/2006 - f.majaess.  previous version kf2, hard-coding
-  !     *                           real(8).
-  !     * mar 24/1999 - j scinocca. original version kf in "COMM".
-  !
   !     * function called by gwlooku
   !     * used to evaluate incomplete elliptic integrals
   !     * based on ellf of numerical recipes
@@ -62,3 +56,23 @@ end
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref kf3_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="kf3_change_log">Changelog for kf3</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 15/2013</td>		<td>M. Lazare</td>			<td>New version for gcm17+:										<br>
+!!									    <ul><li>Uses {rf3,rd3} instead of {rf2,rd2}.								</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Sep. 11/2006</td>		<td>F. Majaess</td>			<td>Previous version kf2, hard-coding real(8).								</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Mar. 24/1999</td>		<td>J Scinocca</td>			<td>Original version kf in "comm".									</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

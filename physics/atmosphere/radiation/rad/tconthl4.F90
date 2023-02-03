@@ -5,23 +5,6 @@
 !
 subroutine tconthl4 (taug, coef1, coef2, s, dp, dip, dir, dt, &
                      inptr, inpt, mcont, il1, il2, ilg, lay)
-  !
-  !     * feb 9,2009  - j.li.      new version for gcm15h:
-  !     *                          - remove unused trace common block.
-  !     * apr 21/2008 - l.solheim. previous version tconthl3 for gcm15g:
-  !     *                          - cosmetic change to add threadprivate
-  !     *                            for common block "trace", in support
-  !     *                            of "radforce" model option.
-  !     * jun 21/2006 - j.li.     previous version tconthl2 for gcm15f:
-  !     *                         - new scheme to properly account for the
-  !     *                           h2o/c)2 ratio.
-  !     * jun 19/2006 - m.lazare. previous version tconthl1 for gcm15e:
-  !     *                         - implement rpn fix for inpt.
-  !     *                         - use variable instead of constant
-  !     *                           in intrinsics such as "max",
-  !     *                           so that can compile in 32-bit mode
-  !     *                           with real  .
-  !     * apr 25,2003 - j.li.     previous version tconthl for gcm15d.
   !----------------------------------------------------------------------
   !     water vapor continuum for 540-800 cm-1. different from tcontl,
   !     variation of mass mixing ratio for h2o and co2 is consider.
@@ -265,3 +248,31 @@ end subroutine tconthl4
 !! foreign, in COEF1(5,5,4) and COEF2(5,5,4), the first index is for
 !! the polynomial fit, the second is for the different H2O/CO2 rate,
 !! and the third is for vertical level.
+!!
+!! Changes made before git 2018 and git version control can be found \ref tconthl4_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="tconthl4_change_log">Changelog for tconthl4</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 9,2009</td>		<td>J. Li</td>			<td>New version for gcm15h:											<br>
+!!								    <ul><li>Remove unused trace common block.										</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 21/2008</td>		<td>L. Solheim</td>		<td>Previous version tconthl3 for gcm15g:									<br>
+!!								    <ul><li>Cosmetic change to add threadprivate for common block "trace", in support of "radforce" model option.	</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 21/2006</td>		<td>J. Li</td>			<td>Previous version tconthl2 for gcm15f:									<br>
+!!								    <ul><li>New scheme to properly account for the h2o/c)2 ratio.							</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 19/2006</td>		<td>M. Lazare</td>		<td>Previous version tconthl1 for gcm15e:									<br>
+!!								    <ul><li>Implement rpn fix for inpt.											</li>
+!!									<li>Use variable instead of constant in intrinsics such as "max", so that can compile in 32-bit mode with real.</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 25,2003</td>		<td>J. Li</td>			<td>Previous version tconthl for gcm15d.									</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

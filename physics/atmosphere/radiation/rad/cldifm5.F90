@@ -213,3 +213,20 @@ end subroutine cldifm5
 !!\n
 !! When switched to McICA, most of the cloud info are not used
 !! anymore.
+!!
+!! Changes made before git 2018 and git version control can be found \ref cldifm5_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="cldifm5_change_log">Changelog for cldifm5</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>			<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Dec. 05/2007</td>		<td>K.von Salzen <br> M. Lazare</td>			<td><li>New version for gcm15g:	<br></li><li>Calculation of "anu" moved out to physics driver.</li></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jan. 13/2007</td>		<td>K.von Salzen <br> M. Lazare</td>			<td>Previous version cldifm4 for gcm15f.</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

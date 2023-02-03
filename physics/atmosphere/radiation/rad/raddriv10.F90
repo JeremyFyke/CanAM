@@ -24,119 +24,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
                      ivers, jlat, kount, nbl, nbs, rrsq, solar_c, pi,       &
                      use_mcica, lradforce, lrad_flux_profs, iactive_rt,     &
                      itilerad, lrefract, l_zero_lwsrc, nstrm)
-  !
-  !     * nov 02/2018 - j. cole     - add radiative flux profiles
-  !     * nov 01/2017 - j. cole     - added cmip6 stratospheric aerosols.
-  !     * feb 10/2015 - m.lazare/   new version for gcm18:
-  !     *               j.cole/     - ksalb and zspd not needed, and
-  !     *               j.li.         also remove pblt since never used.
-  !     *                           - wrka,wrkb now dimensioned over ib
-  !     *                             and passed out to physics, etc,
-  !     *                             ie no longer a work field.
-  !     *                           - calls to new subroutines
-  !     *                             sw_cld_props4 and lw_cld_props3.
-  !     *                           - compute the direct beam using the
-  !     *                             unscaled cloud optical properties.
-  !     * jun 25,2013 - m.lazare/   new version for gcm17:
-  !     *               j.cole/     - compute and save the band-mean
-  !     *               j.li/         values for fsd,fsf,fssb,csd,csf.
-  !     *               k.vonsalzen.- support for pam.
-  !     *                           - calculate heating rates in usual
-  !     *                             manner (aggregate into hrs or hrl
-  !     *                             rather than separate gas band
-  !     *                             interactions) if not running mam.
-  !     *                           - include semi-direct effect.
-  !     *                           - calls to revised new routines:
-  !     *                             {bcaero4,ocaero4,sw_cld_props3,
-  !     *                             sattenu6,lattenu6}.
-  !     * may 01,2012 - j.li/       previous version raddriv8 for gcm16:
-  !     *               j.cole/     - revised calls for changes to
-  !     *               m.lazare.     isccp simulator.
-  !     *                           - remove background aerosols.
-  !     *                           - add diagnostic capability for
-  !     *                             aerosol optical depth.
-  !     *                           - modifications to radiative forcing.
-  !     *                           - add solar continuum, which also
-  !     *                             requires changes to new versions
-  !     *                             gasopts5 and ckdsw4 calls.
-  !     *                           - revised solar variablity taken
-  !     *                             from lean's recommendation.
-  !     *                           - integration of correlated-k with
-  !     *                             mam radiation.
-  !     *                           - bugfix to include second sub-band
-  !     *                             of ib=1 in par.
-  !     *                           - isothermal, not extrapolate, for
-  !     *                             moon layer (in this routine and
-  !     *                             also new planck3).
-  !     *                           - improvements to radiative fluxes,
-  !     *                             which involve saving
-  !     *                             {fsr,fsrc,olr,olrc} and not
-  !     *                             calculating {fsa,fla} from vertically
-  !     *                             integrating heating rates. as well,
-  !     *                             absorption in moon layer of l/w
-  !     *                             radiation is also added.
-  !     * apr 21,2010 - j.li/       previous version raddriv7 for gcm15i:
-  !     *               j.cole/     - add calculation of "true" diagnostic
-  !     *               m.lazare.     fso including solar variability.
-  !     *                             this requires an additional data
-  !     *                             statement in new called ckdsw3 for
-  !     *                             incident solar in each band (new
-  !     *                             common block "swband").
-  !     *                           - changes to the s/w optical properties
-  !     *                             of explosive volcanoes by changing
-  !     *                             particle sizes from 0.166 microns to
-  !     *                             0.35 microns.
-  !     *                           - add l/w effect of volcanoes.
-  !     *                           - improvements for accuracy to l/w
-  !     *                             (changes in calls to new routines:
-  !     *                             ckdlw4,gasoptl7,gasoptlgh6).
-  !     * feb 18,2009 - l.solheim/  previous version raddriv6 for gcm15h:
-  !     * feb 18,2009 - m.lazare /  - implementation of 3d ghg (new calls).
-  !     *               j.li.       - include effect of explosive
-  !     *                             volcanoes under control of "iexplvol".
-  !     *                           - include possibility of solar
-  !     *                             variability.
-  !     *                           - new calls to revised rad routines.
-  !     *                           - radcon_t common block removed and
-  !     *                             solar constant passed instead.
-  !     * apr 21,2008 - l.solheim/  - cosmetic change to add threadprivate
-  !     *               m.lazare.     for common block "trace", in support
-  !     *                             of "radforce" model option.
-  !     *                           - add calculation of new optional
-  !     *                             diagnostic radiative forcing fields
-  !     *                             under control of new passed-in
-  !     *                             switch "iradforce" (cosmetic).
-  !     *                           - use {il1g,il2g} instead of {1,lengath}
-  !     *                             in s/w section, to avoid passing
-  !     *                             "1" to subroutine(s) call (bad form).
-  !     *                             also cosmetic.
-  !     *                           - combined mcica/non-mcica version:
-  !     *                             water content and equivilent
-  !     *                             radius passed in and all
-  !     *                             optical properties calculated
-  !     *                             inside in new routines.
-  !     *                           - surface emissivity field (em0) now
-  !     *                             passed in and used (non-unity only
-  !     *                             over water) and work field removed.
-  !     *                           - gustiness field (gust) passed in
-  !     *                             and used for surface albedo
-  !     *                             formulation (iff ksalb=1).
-  !     *                           - internal work fields removed in
-  !     *                             calls to routines.
-  !     *                           - methane effect added to solar.
-  !     *                           - more accurate solar calculations
-  !     *                             (constants, strandn2, stranup2).
-  !     *                           - effect of black carbon and organic
-  !     *                             carbon added.
-  !     *                           - gustiness field no longer passed
-  !     *                             in since effect is now already
-  !     *                             contained in zspd from physics.
-  !     *                           - calls to new routines.
-  !     * jan 13/2007 - k.vonsalzen/  previous version raddriv4 for gcm15f.
-  !     *               m.lazare/
-  !     *               j.li/
-  !     *               p.vaillancourt.
-  !
+
   use ckdsw4, only : gws1, gws1gh, gws2, gws2gh, gws3, gws3gh, gws4, gws4gh
 
   implicit none
@@ -2775,3 +2663,85 @@ end subroutine raddriv10
 !! for PLA the internal mixing of so4, bc and oc is used.
 !! For solar and longwave radiation there is a moon layer to deal
 !! with the space from toa to teh top level of the cloud.
+!!
+!! Changes made before git 2018 and git version control can be found \ref raddriv10_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="raddriv10_change_log">Changelog for raddriv10</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>		<th>User</th>					<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Nov. 02/2018</td>	<td>J.  Cole</td>				<td><ul><li>Add radiative flux profiles									</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Nov. 01/2017</td>	<td>J.  Cole</td>				<td><ul><li>Added cmip6 stratospheric aerosols.								</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 10/2015</td>	<td>M. Lazare <br> J. Cole <br> J. Li</td>	<td>New version for gcm18:										<br>
+!!								            <ul><li>Ksalb and zspd not needed, and also remove pblt since never used.					</li>
+!!										<li>Wrka,wrkb now dimensioned over ib and passed out to physics, etc, ie no longer a work field.	</li>
+!!										<li>Calls to new subroutines sw_cld_props4 and lw_cld_props3.						</li>
+!!										<li>Compute the direct beam using the unscaled cloud optical properties.				</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 25,2013</td>	<td>M. Lazare <br> J. Cole 																<br>
+!!				    J. Li <br> K. Vonsalzen</td>		<td>New version for gcm17:										<br>
+!!									    <ul><li>Compute and save the band-mean values for fsd,fsf,fssb,csd,csf.					</li>
+!!										<li>Support for pam.											</li>
+!!										<li>Calculate heating rates in usual manner (aggregate into hrs or hrl rather than separate gas 	<br>
+!!										    band interactions) if not running mam.</li><li>Include semi-direct effect.				</li>
+!!										<li>Calls to revised new routines:									<br>
+!!										    {bcaero4,ocaero4,sw_cld_props3, sattenu6,lattenu6}.							</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May. 01,2012</td>	<td>J. Li <br> J. Cole <br> M. Lazare</td>	<td>Previous version raddriv8 for gcm16:								<br>
+!!									    <ul><li>Revised calls for changes to isccp simulator.							</li>
+!!										<li>Remove background aerosols.										</li>
+!!										<li>Add diagnostic capability for aerosol optical depth.						</li>
+!!										<li>Modifications to radiative forcing.									</li>
+!!										<li>Add solar continuum, which also requires changes to new versions gasopts5 and ckdsw4 calls.		</li>
+!!										<li>Revised solar variablity taken from lean's recommendation.						</li>
+!!										<li>Integration of correlated-k with mam radiation.							</li>
+!!										<li>Bugfix to include second sub-band of ib=1 in par.							</li>
+!!										<li>Isothermal, not extrapolate, for moon layer (in this routine and also new planck3).			</li>
+!!										<li>Improvements to radiative fluxes, which involve saving {fsr,fsrc,olr,olrc} and not 			<br>
+!!										    calculating {fsa,fla} from vertically integrating heating rates. as well, absorption in moon 	</br>
+!!										    layer of l/w radiation is also added.								</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 21,2010</td>	<td>J. Li <br> J. Cole <br> M. Lazare</td>	<td>Previous version raddriv7 for gcm15i:								<br>
+!!									    <ul><li>Add calculation of "true" diagnostic fso including solar variability. this requires an 		<br>
+!!										    additional data statement in new called ckdsw3 for incident solar 					</br>
+!!										    in each band (new common block "swband").								</li>
+!!										<li>Changes to the s/w optical properties of explosive volcanoes by changing particle sizes 
+!!										    from 0.166 microns to 0.35 microns.									</li>
+!!										<li>Add l/w effect of volcanoes.									</li>
+!!										<li>Improvements for accuracy to l/w (changes in calls to new routines: ckdlw4,gasoptl7,gasoptlgh6).	</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 18,2009</td>	<td>L. Solheim <br> M. Lazare <br> J. Li</td>	<td>Previous version raddriv6 for gcm15h:								<br>
+!!									    <ul><li>Implementation of 3d ghg (new calls).								</li>
+!!										<li>Include effect of explosive volcanoes under control of "iexplvol".					</li>
+!!										<li>Include possibility of solar variability.								</li>
+!!										<li>New calls to revised rad routines.									</li>
+!!										<li>Radcon_t common block removed and solar constant passed instead.					</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 21,2008</td>	<td>L. Solheim <br> M. Lazare</td>	<td><ul><li>Cosmetic change to add threadprivate for common block "trace", in support of "radforce" model option.</li>
+!!										<li>Add calculation of new optional diagnostic radiative forcing fields under control of new passed-in 	<br>
+!!										    switch "iradforce" (cosmetic).</li><li>Use {il1g,il2g} instead of {1,lengath} in s/w section, to 	<br>
+!!										    avoid passing "1" to subroutine(s) call (bad form). Also cosmetic.					</li>
+!!										<li>Combined mcica/non-mcica version:									<br> 
+!!										    Water content and equivalent radius passed in and all optical properties calculated 		</br>
+!!										    inside in new routines.										</li>
+!!										<li>Surface emissivity field (em0) now passed in and used (non-unity only over water) 			</br>
+!!										    and work field removed.										</li>
+!!										<li>Gustiness field (gust) passed in and used for surface albedo formulation (iff ksalb=1).		</li>
+!!										<li>Internal work fields removed in calls to routines.							</li>
+!!										<li>Methane effect added to solar.									</li>
+!!										<li>More accurate solar calculations (constants, strandn2, stranup2).					</li>
+!!										<li>Effect of black carbon and organic carbon added.							</li>
+!!										<li>Gustiness field no longer passed in since effect is now already contained in zspd from physics.	</li>
+!!										<li>Calls to new routines.										</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jan. 13/2007</td>	<td>K. Vonsalzen <br> M. Lazare 															<br> 
+!!				    J. Li <br> P. Vaillancourt</td>		<td>Previous version raddriv4 for gcm15f.								</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

@@ -586,6 +586,7 @@ IF_BLOCK(PACKING_OPTION)
   MKARR1DN(wetfrow,          wetfpak,              ILG                   , WETF, Specified wetland fraction read from file [fraction]                                   ,  p, 0, )
   MKARR1DN(wetsrow,          wetspak,              ILG                   , WETS, Specified slope-based max. wetland fraction fromm which dynamic wetland fraction is ca ,  p, 1, )
   MKARR1DN(lghtrow,          lghtpak,              ILG                   , LGHT, Total lightning [flashes/{m2-yr}]                                                      ,  p, 1, IN=LGT1)
+  MKARR1DN(popdin,           popdpak,              ILG                   , POPD, Human population density [people/km2]                                                  ,  p, 1, IN=POPD)
 IF_BLOCK_END
   MKARR2DN(qfvgrow,          qfvgpak,              ILG,IGND              , QFVG, Water extraction from soil layers due to transpiration [Kg/{m2-sec}]                   ,  p, 0, )
   MKARR2DN(tgrow,            tgpak,                ILG,IGND              ,   TG, Instantaneous soil layer temperature aggregated over all land tiles [K]                ,  p, 0, )

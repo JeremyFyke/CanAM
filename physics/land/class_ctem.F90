@@ -106,7 +106,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                        vddprow, vdsfrow, switch_gas_chem, &
   ! For using online lightning:
 	       
-		       elcgrow, switch_lightning)
+		       elcgrow, switch_lightning,popdin)
   ! ===========================================================================
   !
   !     * Feb 09/2022 - E. Chan.    - Merge updates from CanESM5 v5.1.0.
@@ -287,6 +287,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(in), dimension(ilg) :: zrfhrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: cszrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: elcgrow !< Cloud-to-ground lightning from CanAM \f$[flashes/cm2/sec]\f$
+  real, intent(in), dimension(ilg) :: popdin  !< Human population density \f$[people/km2]\f$
   logical, intent(in) :: switch_lightning 
 
   real, intent(in), dimension(ilg) :: ulrow !< Variable description\f$[units]\f$
@@ -1182,7 +1183,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   !
   real :: xdiffus(ilgm) !<
   real :: fracsum(ilgm) !<
-  real :: popdin(ilgm) !<
+ ! real :: popdin(ilgm) !<
   !
   !     * internal work arrays for ctem passed between classa and classt.
   !
@@ -1467,7 +1468,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
 !-----------------------------------------------------------------------
 !   * set population density to zero but eventually this needs to be read in.
 !
-    popdin=0.
+  !  popdin=0.  ! [CW] now reading in from file
 !-----------------------------------------------------------------------
 !   * ctem vegetation class fraction interpolation (once per coupling cycle).
 !

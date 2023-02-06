@@ -1848,7 +1848,7 @@ program canam
     iymd = iyear*10000+imdh/100
 
 !   * read ctem an file.
-    call getcteman(nucteman,wetfpak,wetspak,lghtpak, &
+    call getcteman(nucteman,wetfpak,wetspak,lghtpak,popdpak, &
                     month,lon1,nlat,ijpak,gll)
 
 !   * read ctem restart.

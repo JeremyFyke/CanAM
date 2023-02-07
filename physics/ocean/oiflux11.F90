@@ -1,4 +1,6 @@
-  subroutine oiflux11 (qsens, tflux, qevap, evap, qflux, cdh, cdm, slim, &
+  subroutine oiflux11 (qsens, tflux, qevap, evap, qflux, cdh, cdm, &
+                       z0_momentum, z0_heat, &
+                       slim, &
                        st, su, sv, sq, srh, drag, gc, ugcm, vgcm, vmod,  &
                        th, ta, qa, pressg, gt, qg, zdslm, zdslh, zref,   &
                        ilg, il1, il2, jl, islfd, vdra, switch_gas_chem)
@@ -67,6 +69,8 @@
   real, intent(out), dimension(ilg) :: qflux !<
   real, intent(inout), dimension(ilg) :: cdh !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: cdm !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: z0_momentum !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: z0_heat !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: slim !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: st !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: su !< Variable description\f$[units]\f$
@@ -125,7 +129,7 @@
 
   real :: fm2, quad, cteff, qlwout, ea, padry, rhoair, a, b, wa
   real :: const, tadp, factm, facth, ratiom, ratioh
-
+  
 !-------------------------------------------------------------------------------
 ! * Determine neutral drag parameters. Assume neutral drag coefficient for heat
 ! * over sea-ice is 2.5 times that of open water.
@@ -163,8 +167,10 @@
 ! * quantities. Note that in the above loop fct=1 (ie, the whole grid cell is
 ! * open water) and iter=1 (ie, always execute the loop once only).
 !
-  call drcoef (cdm, cdh, rib, cflux, qg, qa, zosclm, zosclh, crib, gtv, &
+  call drcoef (cdm, z0_momentum, z0_heat, cdh, rib, cflux, qg, qa, zosclm, zosclh, crib, gtv, &
                tav, va, fct, iter, ilg, il1, il2)
+ 
+
 !
 ! * Remaining calculations.
 !

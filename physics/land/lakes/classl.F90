@@ -7,7 +7,8 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
                    t0, hdpth, lkiceh, sniceh, roficeh, tsed, &
                    expw, dtemp, tke, delu, gred, rhomix, &
                    sno, rhosno, tsnow, albsno, wsnow, &
-                   cdh, cdm, qsens, tflux, qevap, evap, qflux, &
+                   cdh, cdm, z0_momentum, z0_heat, &
+                   qsens, tflux, qevap, evap, qflux, &
                    evppot, evapb, gt, qsurf, drag, tcsnow, gsnow, &
                    st, su, sv, sq, sh, qlwavg, alvs, alir, &
                    fsgl, flgl, hfsl, hevl, hmfl, htcl, &
@@ -183,6 +184,8 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   real, intent(inout),dimension(ilg) :: rofn !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: cdh !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: cdm !< Variable description\f$[units]\f$
+  real, intent(inout),dimension(ilg) :: z0_momentum !< Variable description\f$[units]\f$
+  real, intent(inout),dimension(ilg) :: z0_heat !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: qsens !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: tflux !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: qevap !< Variable description\f$[units]\f$
@@ -248,6 +251,8 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   real,dimension(ilg) :: cq3bi
   real,dimension(ilg) :: cdhl
   real,dimension(ilg) :: cdml
+  real,dimension(ilg) :: z0_momentum_lake
+  real,dimension(ilg) :: z0_heat_lake
   real,dimension(ilg) :: hrpcpl
   real,dimension(ilg) :: hspcpl
   real,dimension(ilg) :: hconv
@@ -341,6 +346,8 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   real, dimension(ilg) :: qmelts
   real, dimension(ilg) :: cdhs
   real, dimension(ilg) :: cdms
+  real, dimension(ilg) :: z0_momentum_snow
+  real, dimension(ilg) :: z0_heat_snow
   real, dimension(ilg) :: ribs
   real, dimension(ilg) :: cfluxs
   real, dimension(ilg) :: ftemps
@@ -560,6 +567,8 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
     rpcn  (i) = 0.
     trpcn (i) = 0.
     cdms  (i) = 0.
+    z0_momentum_snow  (i) = 0.
+    z0_heat_snow  (i) = 0.
     cdhs  (i) = 0.
     drags (i) = 0.
     tzeros(i) = 0.
@@ -616,7 +625,9 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
                zdiagm,zdiagh,ta,qa,va,izref,ilg,il1,il2,igl,jl)
   call tsolve(isnow,fls, &
               qswns,qlwos,qtransl,qsenss,qevaps,evaps, &
-              tzeros,qzeros,gsnow,qmelts,cdhs,cdms,ribs,cfluxs, &
+              tzeros,qzeros,gsnow,qmelts,cdhs,cdms, &
+              z0_momentum_snow, z0_heat_snow, &
+              ribs,cfluxs, &
               ftemps,fvaps,ilmos,ues,hs, &
               qlwin,tpota,qa,va,padry,rhoair, &
               alvssn,alirsn,cribs,cphchs,cevap,tvirta, &
@@ -788,7 +799,8 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   !-----------------------------------------------------------------------
   !     * lake drag coefficients
   !
-  call drcoefl (cdml,cdhl,dragl,va,t0,ta,qa,pres,zrefm,zrefh,fice, &
+  call drcoefl (cdml, z0_momentum_lake,z0_heat_lake, &
+               cdhl,dragl,va,t0,ta,qa,pres,zrefm,zrefh,fice, &
                 fls,ilg,il1,il2)
   !-----------------------------------------------------------------------
   !     * total solar radiation, and water friction velocity
@@ -1200,6 +1212,8 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   !
   do i = il1,il2
     cdm(i) = fls(i) * cdms(i) + (1.0 - fls(i)) * cdml(i)
+    z0_momentum(i) = fls(i) * z0_momentum_snow(i) + (1.0 - fls(i)) * z0_momentum_lake(i)
+    z0_heat(i) = fls(i) * z0_heat_snow(i) + (1.0 - fls(i)) * z0_heat_lake(i)
     cdh(i) = fls(i) * cdhs(i) + (1.0 - fls(i)) * cdhl(i)
     drag(i) = fls(i) * drags(i) + (1.0 - fls(i)) * dragl(i)
     zom(i) = zrefm(i)/exp(vkc/sqrt(drag(i)))

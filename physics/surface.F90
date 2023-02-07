@@ -11,8 +11,11 @@
 
  contains
  subroutine surface(pa, throw, qrow, urow, vrow, xrow, sgj, shj, shxkj, &
-                    pressg, hfsrol, qfsrol, hfsrot, cdmrot, qgrot, qfsrot, &
-                    qgrow, cdm, cdml, cdmnl, fc, fg, fcs, fgs, bsfrac, smfrac, &
+                    pressg, hfsrol, qfsrol, hfsrot, cdmrot, z0_momentum_rot, &
+                    z0_heat_rot, qgrot, qfsrot, &
+                    qgrow, cdm, z0_momentum, z0_heat, cdml, z0_momentum_land, &
+                    z0_heat_land, cdmnl, z0_momentum_no_land, z0_heat_no_land, &
+                    fc, fg, fcs, fgs, bsfrac, smfrac, &
                     fwatrow, fcanrow, prerow, rain, snow, gtrowl, snorowl, fnrol, &
                     gustrol, zsnm, zspd, zspdso, zspdsbs, gtrowbs, ustarbs, &
                     radj,   dlonrow, arearow, jlat, il1, il2, ilg, iosic, &
@@ -63,12 +66,20 @@
 
   real, intent(out),   dimension(ilg,im)   :: qgrot  !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg,im)   :: cdmrot !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,im)   :: z0_momentum_rot  !< tiled surface roughness for momentum \f$[m]\f$ 
+  real, intent(out),   dimension(ilg,im)   :: z0_heat_rot  !< tiled surface roughness for momentum \f$[m]\f$
   real, intent(out),   dimension(ilg,im)   :: qfsrot !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg,im)   :: hfsrot !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg)      :: qgrow  !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg)      :: cdm    !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg)      :: z0_momentum    !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg)      :: z0_heat    !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg)      :: cdml   !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg)      :: z0_momentum_land   !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg)      :: z0_heat_land   !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg)      :: cdmnl  !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg)      :: z0_momentum_no_land   !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg)      :: z0_heat_no_land   !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg)      :: qfsrol !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg)      :: hfsrol !< Variable description\f$[units]\f$
 
@@ -416,8 +427,10 @@
   !     * land component.
   !***********************************************************************
   !
-  call sfcproc_land(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot, qgrot, qfsrot, &
-                    qgrow,  cdh, cdm, efrow, fc, fg, fcs, fgs,                 &
+  call sfcproc_land(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,                &
+                    z0_momentum_rot, z0_heat_rot, qgrot, qfsrot,               &
+                    qgrow,  cdh, cdm, z0_momentum, z0_heat,                    &
+                    efrow, fc, fg, fcs, fgs,                                   &
                     sfctrow, sfcqrow, sfcurow, sfcvrow, sfchrow, znrol, zsnm,  &
                     uref, vref, zspd, zspdsbs, ustarbs, gustrol, smlt,         &
                     gtrowbs, gtrowl, snorowl, co2row, bsfrac, smfrac, prerow,  &
@@ -425,6 +438,7 @@
                     radj, arearow, dlonrow, depbrox, vddprox, vdsfrox,         &
                     zdmrow, zdhrow, vpdrow, tadprow, padrrow, rhoarow,         &
                     rhsirow, rpcprow, trpcrow, spcprow, tspcrow, fnrol, cdml,  &
+                    z0_momentum_land, z0_heat_land,                            &
                     lfsdbrot, lfsfbrot, lfssbrot, asvdrot, asidrot, pregat,    &
                     kstart, kount, gmt, delt, iday, il1, il2, jlat,            &
                     islfd, izref, ials, savebeg, saverad, save3hr,             &
@@ -434,8 +448,11 @@
   !     * lakes component.
   !***********************************************************************
   !
-  call sfcproc_lake(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot, qgrot, qfsrot,  &
-                    qgrow, cdh, cdm, efrow, zdmrow, zdhrow, depbrox,            &
+  call sfcproc_lake(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,                 &
+                    z0_momentum_rot, z0_heat_rot, &
+                    qgrot, qfsrot,                &
+                    qgrow, cdh, cdm,  z0_momentum, z0_heat,                   &
+                    efrow, zdmrow, zdhrow, depbrox,            &
                     sfctrow, sfcqrow, sfcurow, sfcvrow, sfchrow, znrol, smlt,   &
                     uref, vref, tsrow, qsrow, zref, zref, pressg,               &
                     padrrow, rhoarow, rhsirow, rpcprow, trpcrow, spcprow, tspcrow, &
@@ -446,12 +463,16 @@
   !     * water/ice component.
   !***********************************************************************
   !
-  call sfcproc_water(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot, qgrot, qfsrot,   &
-                     qgrow, cdh, cdm, efrow, prerow, snow, fwatrow,               &
+  call sfcproc_water(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,                  &
+                     z0_momentum_rot, z0_heat_rot, &
+                     qgrot, qfsrot,                 &
+                     qgrow, cdh, cdm, z0_momentum, z0_heat,                       &
+                    efrow, prerow, snow, fwatrow,               &
                      sfctrow, sfcqrow, sfcurow, sfcvrow, sfchrow, znrol, smlt,    &
                      tref, uref, vref, zspd, gustrol, tsrow, qsrow, zref, zref,   &
                      pressg, depbrox, zdmrow, zdhrow, rhsirow, spcprow,  &
-                     zspdso, cdmnl, vddprox,                                      &
+                     zspdso, cdmnl, z0_momentum_no_land, z0_heat_no_land, &
+                     vddprox, &
                      lfsdbrot, lfsfbrot, lcsdbrot, lcsfbrot, sicn_crt, reff0_sea, &
                      ksalb, zsnmin, zsnmax1, zsnmax2, jlat, islfd, il1, il2,      &
                      delt, savebeg, saverad)

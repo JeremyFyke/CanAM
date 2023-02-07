@@ -179,11 +179,14 @@
      pa%ilmorow(il)=pa%ilmorow(il)+ilmorox(il) * saverad
   end do
 !
-  if (phys_diag%canam_mach) then
-     do il = il1,il2
-        pa%uerol(il)   = uerox(il)
+  if (phys_diag%canam_mach .or. phys_diag%switch_pbl_diag) then 
+     do il = il1,il2 
         pa%ilmorol(il) = ilmorox(il)
-     end do
+        pa%uerol(il)   = uerox(il)
+     end do 
+  end if 
+
+  if (phys_diag%canam_mach) then
 !
 !     * sum up sampled condensation and deposition contributions from microphysics and vertical diffusion.
 !

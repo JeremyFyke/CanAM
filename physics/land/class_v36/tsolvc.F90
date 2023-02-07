@@ -2,7 +2,8 @@ subroutine tsolvc(isnow,fi, &
                         qswnet,qswnc,qswng,qlwout,qlwoc,qlwog,qtrans, &
                         qsens,qsensc,qsensg,qevap,qevapc,qevapg,evapc, &
                         evapg,evap,tcan,qcan,tzero,qzero,gzero,qmeltc, &
-                        qmeltg,raican,snocan,cdh,cdm,rib,tac,qac, &
+                        qmeltg,raican,snocan,cdh,cdm,z0_momentum,z0_heat, &
+                        rib,tac,qac, &
                         cflux,ftemp,fvap,ilmo,ue,h,qfcf,qfcl,htcc, &
                         qswinv,qswini,qlwin,tpota,ta,qa,va,vac,padry, &
                         rhoair,alvisc,alnirc,alvisg,alnirg,trvisc,trnirc, &
@@ -186,6 +187,8 @@ subroutine tsolvc(isnow,fi, &
   real, intent(inout) :: snocan(ilg) !<
   real, intent(inout) :: cdh   (ilg) !<
   real, intent(inout) :: cdm   (ilg) !<
+  real, intent(inout) :: z0_momentum   (ilg) !<
+  real, intent(inout) :: z0_heat   (ilg) !<
   real, intent(inout) :: rib   (ilg) !<
   real, intent(inout) :: tac   (ilg) !<
   real, intent(inout) :: qac   (ilg) !<
@@ -395,6 +398,10 @@ subroutine tsolvc(isnow,fi, &
   real :: ezero !<
   real :: wtransp !<
   real :: wtest !<
+
+ 
+
+
   !
   !-----------------------------------------------------------------------
   !     * initialization and pre-iteration sequence.
@@ -800,7 +807,7 @@ subroutine tsolvc(isnow,fi, &
     !     * atmosphere.
     !
     if (islfd<2) then
-      call drcoef(cdm,cdh,rib,cflux,qac,qa,zosclm,zosclh, &
+      call drcoef(cdm,z0_momentum,z0_heat,cdh,rib,cflux,qac,qa,zosclm,zosclh, &
                         crib,tvrtac,tvirta,va,fi,iter, &
                         ilg,il1,il2)
     else
@@ -1053,7 +1060,7 @@ subroutine tsolvc(isnow,fi, &
     !
     if (numit>0) then
       if (islfd<2) then
-        call drcoef(cdm,cdh,rib,cflux,qa,qa,zosclm,zosclh, &
+        call drcoef(cdm,z0_momentum, z0_heat, cdh,rib,cflux,qa,qa,zosclm,zosclh, &
                         crib,tvirtc,tvirta,va,fi,ievapc, &
                         ilg,il1,il2)
       else
@@ -1196,7 +1203,7 @@ subroutine tsolvc(isnow,fi, &
     !     * atmosphere.
     !
     if (islfd<2) then
-      call drcoef(cdm,cdh,rib,cflux,qac,qa,zosclm,zosclh, &
+      call drcoef(cdm,z0_momentum, z0_heat, cdh,rib,cflux,qac,qa,zosclm,zosclh, &
                         crib,tvrtac,tvirta,va,fi,iter, &
                         ilg,il1,il2)
     else

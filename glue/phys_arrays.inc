@@ -1244,9 +1244,11 @@ IF_BLOCK(diag_options%xtradust)
   MKARR2DN(defnrow,          defnpak,              ILG,ISDIAG            , ENxx, PLA EMISSION SIZE DISTRIBUTION FOR MINERAL DUST NUMBER} [/CM3]                         ,  p, 0, )
 IF_BLOCK_END
 IF_BLOCK_END
-IF_BLOCK(diag_options%canam_mach)
+IF_BLOCK(diag_options%canam_mach .or. diag_options%switch_pbl_diag)
   MKARR1DN(ilmorol,          ilmopal,              ILG                   , ILML, Sampled inverse of Monin-Obukhov roughness length [1/m]                                ,  v, 0, )
   MKARR1DN(uerol,            uepal,                ILG                   ,  UEL, Instantaneous friction velocity of air [m/s]                                           ,  v, 0, )
+IF_BLOCK_END
+IF_BLOCK(diag_options%canam_mach)
   MKARR2DN(cndrol,           cndpal,               ILG,ILEV              , CNDL, Instantaneous condensation and evaporation [{Kg/Kg}/sec]                               ,  v, 0, )
   MKARR2DN(deprol,           deppal,               ILG,ILEV              , DEPL, Instantaneous removal and sublimation [{Kg/Kg}/sec]                                    ,  v, 0, )
 IF_BLOCK_END
@@ -1460,3 +1462,19 @@ IF_BLOCK_END
 IF_BLOCK(diag_options%x09)
   MKARR3DN(x09row,           x09pak,               ILG,ILEV,NTRAC        , X9xx, Physics tracer field 9 specified by user [Kg/Kg]                                       ,  p, 0, )
 IF_BLOCK_END
+!
+! * Boundary layer output
+!
+IF_BLOCK(diag_options%switch_pbl_diag)
+ IF_BLOCK(diag_options%switch_pbl_state_heights)
+  MKARR2DN(upblrow,          upblpak,              ILG,diag_options%iz_pbl_state   , UBLH, Hourly accumulated magnitude of westerly wind compnent at heights above ground  [m/2]                  ,  p, 0, )
+  MKARR2DN(vpblrow,          vpblpak,              ILG,diag_options%iz_pbl_state   , VBLH, Hourly accumulated magnitude of notherly wind compnent at heights above ground  [m/2]                  ,  p, 0, )
+  MKARR2DN(tpblrow,          tpblpak,              ILG,diag_options%iz_pbl_state   , TBLH, Hourly accumulated air temperature at heights above ground [K]                                         ,  p, 0, )
+  MKARR2DN(qpblrow,          qpblpak,              ILG,diag_options%iz_pbl_state   , QBLH, Hourly accumulated specific humidity at heights above ground [kg/kg]                                   ,  p, 0, )
+  MKARR2DN(upblrol,          upblpal,              ILG,diag_options%iz_pbl_state   , UBLI, Instantaneous magnitude of westerly wind compnent at heights above ground  [m/2]                  ,  p, 0, )
+  MKARR2DN(vpblrol,          vpblpal,              ILG,diag_options%iz_pbl_state   , VBLI, Instantaneous magnitude of notherly wind compnent at heights above ground  [m/2]                  ,  p, 0, )
+  MKARR2DN(tpblrol,          tpblpal,              ILG,diag_options%iz_pbl_state   , TBLI, Instantaneous air temperature at heights above ground [K]                                         ,  p, 0, )
+  MKARR2DN(qpblrol,          qpblpal,              ILG,diag_options%iz_pbl_state   , QBLI, Instantaneous specific humidity at heights above ground [kg/kg]                                   ,  p, 0, )
+ IF_BLOCK_END
+IF_BLOCK_END
+ 

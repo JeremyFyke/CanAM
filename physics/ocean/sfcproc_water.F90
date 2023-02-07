@@ -4,12 +4,16 @@
 !! @author Routine author name(s)
 !
 
-  subroutine sfcproc_water(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot, qgrot, qfsrot,   &
-                           qgrow, cdhrow, cdmrow, efrow, prerow, sprerow, fwatrow,      &
+  subroutine sfcproc_water(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,                  &
+                           z0_momentum_rot, z0_heat_rot, &
+                           qgrot, qfsrot,                 &
+                           qgrow, cdhrow, cdmrow,  z0_momentum_row, z0_heat_row,         & 
+                           efrow, prerow, sprerow, fwatrow,      &
                            sfctrow, sfcqrow, sfcurow, sfcvrow, sfchrow, znrol, smltrol, &
                            thlrow, ulrow, vlrow, vmodl, gustrol, tarow, qarow, zrfmrow, &
                            zrfhrow, presrow, depbrox, zdmrow, zdhrow, rhsirow, spcprow, &
-                           vmodso, cdmnl, vddprox,                                      &
+                           vmodso, cdmnl, z0_momentum_no_land, z0_heat_no_land, &
+                           vddprox, &
                            lfsdbrot, lfsfbrot, lcsdbrot, lcsfbrot, sicn_crt, reff0,     &
                            ksalb, zsnmin, zsnmax1, zsnmax2, jlat, islfd, il1, il2,      &
                            delt, savebeg, saverad)
@@ -42,6 +46,8 @@
   !
   real, intent(inout), dimension(ilg) :: cdhrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: cdmrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: z0_momentum_row !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: z0_heat_row !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: hfsrol !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: hflrol !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: qfsrol !< Variable description\f$[units]\f$
@@ -56,8 +62,12 @@
   real, intent(inout), dimension(ilg) :: smltrol !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg) :: vmodso !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg) :: cdmnl !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg) :: z0_momentum_no_land !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg) :: z0_heat_no_land !< Variable description\f$[units]\f$
   !
   real, intent(inout), dimension(ilg,im) :: cdmrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,im) :: z0_momentum_rot  !< tiled surface roughness for momentum \f$[m]\f$ 
+  real, intent(inout), dimension(ilg,im) :: z0_heat_rot  !< tiled surface roughness for momentum \f$[m]\f$
   real, intent(inout), dimension(ilg,im) :: qgrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,im) :: hfsrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,im) :: qfsrot !< Variable description\f$[units]\f$
@@ -171,6 +181,8 @@
   !
   real, dimension(ilgm) :: cdhgat !<
   real, dimension(ilgm) :: cdmgat !<
+  real, dimension(ilgm) :: z0_momentum_gat !<
+  real, dimension(ilgm) :: z0_heat_gat !<
   real, dimension(ilgm) :: hfsgat !<
   real, dimension(ilgm) :: tfxgat !<
   real, dimension(ilgm) :: hflgat !<
@@ -221,6 +233,8 @@
   !       * initialize output-only arrays
   !
   cdmnl  = 0.
+  z0_momentum_no_land =0.
+  z0_heat_no_land =0.
   vmodso = 0.
   !
   !-----------------------------------------------------------------------
@@ -320,6 +334,7 @@
     !       * are in common with land.
     !
     cdhgat=0.  ; cdmgat=0.  ; hfsgat=0.  ; tfxgat=0.  ; qfsgat=0.
+    z0_momentum_no_land=0; z0_heat_no_land=0.
     qfxgat=0.  ; hflgat=0.  ; efgat=0.   ; qggat=0.   ; rofgat=0.
     sfctgat=0. ; sfcugat=0. ; sfcvgat=0. ; sfcqgat=0. ; sfchgat=0.
     salbgat=0. ; csalgat=0. ; emisgat=0.
@@ -417,7 +432,9 @@
     !       * latent and sensible fluxes over water/sea-ice.
     !
     call oiflux11(hfsgat,  tfxgat,   hflgat,   qfsgat, &
-                      qfxgat,  cdhgat,   cdmgat,   slimgat, &
+                      qfxgat,  cdhgat,   cdmgat, &
+                      z0_momentum_gat, z0_heat_gat, &  
+                      slimgat, &
                       sfctgat, sfcugat,  sfcvgat,  sfcqgat, &
                       sfchgat, drgat,    gcgat,    ulgat, &
                       vlgat,   vmodgat,  thlgat, &
@@ -552,13 +569,15 @@
     !
     call oceans (pa%snorot,  pa%gtrot,   pa%anrot,  pa%tnrot, &
                      pa%rhonrot, pa%bcsnrot, pa%refrot, pa%emisrot, &
-                     cdmrot,  qgrot,   hfsrot, qfsrot, pa%fnrot, &
+                     cdmrot, z0_momentum_rot, z0_heat_rot, &
+                     qgrot,   hfsrot, qfsrot, pa%fnrot, &
                      pa%salbrot, pa%csalrot, &
                      iwmos,   jwmos, &
                      nmw,ilg,im,ilgm,nbs, &
                      snogat,  gtgat,   angat,  tngat, &
                      rhongat, bcsngat, refgat, emisgat, &
-                     cdmgat,  qggat,   hfsgat, qfsgat, fngat, &
+                     cdmgat, z0_momentum_gat, z0_heat_gat, &
+                     qggat,   hfsgat, qfsgat, fngat, &
                      salbgat, csalgat)
     !----------------------------------------------------------
     !       * accumulate over mosaic tiles.
@@ -600,6 +619,8 @@
       farea = pa%farerot(iw,jwmos(k))
       cdhrow(iw)     = cdhrow (iw) + cdhgat (k)*farea
       cdmrow(iw)     = cdmrow (iw) + cdmgat (k)*farea
+      z0_momentum_row(iw)     = z0_momentum_row (iw) + z0_momentum_gat (k)*farea
+      z0_heat_row(iw)     = z0_heat_row (iw) + z0_heat_gat (k)*farea
       hfsrol(iw)     = hfsrol (iw) + hfsgat (k)*farea
       pa%tfxrow(iw)  = pa%tfxrow(iw) + tfxgat(k)*farea
       hflrol(iw)     = hflrol (iw) + hflgat (k)*farea
@@ -624,6 +645,8 @@
         fareat = 0.
       end if
       cdmnl  (iw) = cdmnl  (iw) + cdmgat (k)*fareat
+      z0_momentum_no_land  (iw) = z0_momentum_no_land  (iw) + z0_momentum_gat (k)*fareat
+      z0_heat_no_land  (iw) = z0_heat_no_land  (iw) + z0_heat_gat (k)*fareat
       vmodso (iw) = vmodso (iw) + vmodsogat(k)*fareat
       !
       !         * energy and water balances.

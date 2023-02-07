@@ -3,7 +3,7 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine drcoefl (cdm,cdh,cdmn,va,t0,ta,qa,pres,zrefm,zrefh, &
+subroutine drcoefl (cdm,z0_momentum,z0_heat,cdh,cdmn,va,t0,ta,qa,pres,zrefm,zrefh, &
                     fice,fls,ilg,il1,il2)
   !=======================================================================
   !     * dec 15/16 - m.lazare/   - nstep removed.
@@ -32,7 +32,7 @@ subroutine drcoefl (cdm,cdh,cdmn,va,t0,ta,qa,pres,zrefm,zrefh, &
   real, intent(in),dimension(ilg) :: ta !< Variable description\f$[units]\f$
   real, intent(in),dimension(ilg) :: qa !< Variable description\f$[units]\f$
   real, intent(in),dimension(ilg) :: pres !< Variable description\f$[units]\f$
-  real, intent(in),dimension(ilg) :: zrefm !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: zrefm !< height of lowest model level \f$[m]\f$
   real, intent(in),dimension(ilg) :: zrefh !< Variable description\f$[units]\f$
   real, intent(in),dimension(ilg) :: fice !< Variable description\f$[units]\f$
   real, intent(in),dimension(ilg) :: fls !< Variable description\f$[units]\f$
@@ -41,6 +41,8 @@ subroutine drcoefl (cdm,cdh,cdmn,va,t0,ta,qa,pres,zrefm,zrefh, &
   !
   real, intent(inout),dimension(ilg) :: cdh !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: cdm !< Variable description\f$[units]\f$
+  real, intent(inout),dimension(ilg) :: z0_momentum !< Variable description\f$[units]\f$
+  real, intent(inout),dimension(ilg) :: z0_heat !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: cdmn !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters

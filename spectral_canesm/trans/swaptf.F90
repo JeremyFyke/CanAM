@@ -3,7 +3,7 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine swaptf(s,wrks,wrks1,la,ilev,hoskf)
+subroutine swaptf(s, wrks, la, ilev, hoskf)
 
   !     * dec 10/2004 - j.scinocca. add hoskins spectral filter of
   !     *                           tendencies.
@@ -20,14 +20,10 @@ subroutine swaptf(s,wrks,wrks1,la,ilev,hoskf)
   !     * update s(2,la,ilev) with transpose from wrks(2,ilev,la)
   !
   implicit none
-  real :: flt
-  integer :: i
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
-  integer :: j
   integer, intent(in) :: la
   real, intent(inout), dimension(2,la,ilev) :: s !< Variable description\f$[units]\f$
   real, intent(in), dimension(2,ilev,la) :: wrks !< Variable description\f$[units]\f$
-  real, intent(inout) :: wrks1(2,ilev,la+1) !< Variable description\f$[units]\f$
   real, intent(in), dimension(2,la) :: hoskf !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
@@ -42,6 +38,10 @@ subroutine swaptf(s,wrks,wrks1,la,ilev,hoskf)
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
+  real :: flt
+  integer :: i
+  integer :: j
+  real, dimension(2,ilev,la+1) :: wrks1 !< Variable description\f$[units]\f$
   !-----------------------------------------------------------------------
   !     * first determine if la is an exact multiple of 32 to
   !     * see if bank conflicts may be a problem.
@@ -72,7 +72,7 @@ subroutine swaptf(s,wrks,wrks1,la,ilev,hoskf)
   end if
   !
   return
-end
+end subroutine swaptf
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

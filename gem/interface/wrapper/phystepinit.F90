@@ -3,15 +3,15 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine phystepinit(phys_arrays, ni, nk, kount, trnch)
+subroutine phystepinit(phys_arrays, ni, nk, trnch)
   use psizes_19
   use clip_boundary_values
-  use times_mod, only: kstart
+  use times_mod, only: kstart, kount
   use agcm_types_mod, only : phys_arrays_type
   use agcm_types_mod, only : options => phys_options
+  use agcm_types_mod, only : diag_options => phys_diag
   use tileinfo_mod, only : iulak, irlwt, irlic, iowat, iosic
   use phys_consts, only : grav, tfrez, gtfsw, sicmin
-  use phys_parm_defs, only : ap_radforce_trop_idx
   use phybus
 
   use phy_getmeta_mod, only: phy_getmeta
@@ -25,7 +25,6 @@ subroutine phystepinit(phys_arrays, ni, nk, kount, trnch)
 
   integer,                intent(in)    :: ni     !< Number of grid point (along x)
   integer,                intent(in)    :: nk     !< Number of model vertical levels
-  integer,                intent(in)    :: kount  !< Current time step count (from start of model integration)
   integer,                intent(in)    :: trnch  !< Latitude slice index
   type(phys_arrays_type), intent(inout) :: phys_arrays
 
@@ -649,10 +648,10 @@ subroutine phystepinit(phys_arrays, ni, nk, kount, trnch)
         phys_arrays%phierow(i) = 0.0
      end do
   !
-     if (options%radforce) then
+     if (diag_options%radforce) then
   !     * initialize radiative forcing tropopause index
   !
-        phys_arrays%kthrol(:) = ap_radforce_trop_idx
+        phys_arrays%kthrol(:) = diag_options%radforce_trop_idx
      end if
 
   end if !kount

@@ -12,7 +12,7 @@ subroutine xtemiss10(xemis, xrow, ilg, il1, il2, ilev, ntrac, ztmst, th, &
                      st17row, suz0row, pdsfrow, lsvdust, &
                      fallrow, fa10row, fa2row, fa1row, &
                      duwdrow, dustrow, duthrow, usmkrow, esdrow, &
-                     bsfrac, smfrac, lpam, sicn_crt, lsvchem)
+                     bsfrac, smfrac, lpam, sicn_crt, lsvchem, switch_new_duinit)
   !
   !     * this routine calculates the oceanic surface dms emission
   !     * (from specified concentrations), the surface dust emissions
@@ -156,7 +156,6 @@ subroutine xtemiss10(xemis, xrow, ilg, il1, il2, ilev, ntrac, ztmst, th, &
   use phys_consts, only : grav, rgas
   use duparm1
   use tracers_info_mod, only: iso2, idms, issa, issc, idua, iduc
-  use phys_parm_defs, only: switch_new_duinit
 
   implicit none
   integer, intent(in) :: il1
@@ -167,6 +166,7 @@ subroutine xtemiss10(xemis, xrow, ilg, il1, il2, ilev, ntrac, ztmst, th, &
   logical, intent(in) :: lpam     !< Switch to use PAM aerosol scheme \f$[unitless]\f$
   logical, intent(in) :: lsvdust  !< Switch to save extra aerosol (dust) diagnostics \f$[unitless]\f$
   logical, intent(in) :: lsvchem  !< Switch to save extra chemistry diagnostics \f$[unitless]\f$
+  logical, intent(in) :: switch_new_duinit  !<
   real, intent(in) :: sicn_crt
   real, intent(in) :: ztmst
   !

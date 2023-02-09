@@ -1,5 +1,4 @@
-#include "cppdef_config.h"
-!! --- NEW: #define with_MPI_
+#define with_MPI_
 
 !> \file
 !> \brief Brief description of the routine purpose.

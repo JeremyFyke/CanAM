@@ -3,9 +3,9 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine fillnaf(wtr,tranche,tracna,ioff, &
-                         ntrac,ntracn,ntrspec,itradv, &
-                         ilev,ijpak,ilg,il1,il2)
+subroutine fillnaf(wtr, tranche, tracna, ioff, &
+                   ntrac, ntracn, ntrspec, itradv, &
+                   ilev, ijpak, ilg, lon, il1, il2)
 
   !     * dec 10/03 - m.lazare.   consistent with new methodology for
   !     *                         ibm port.
@@ -16,23 +16,19 @@ subroutine fillnaf(wtr,tranche,tracna,ioff, &
   !     * "IOFF" is offset into tracna for the particular task.
 
   implicit none
-  integer :: i
-  integer, intent(inout) :: ijpak
-  integer, intent(inout) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(inout) :: ilev  !< Number of vertical levels \f$[unitless]\f$
-  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(inout) :: ioff
-  integer :: l
-  integer :: n
-  integer :: na
-  integer :: nna
-  integer, intent(inout) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
-  integer, intent(inout) :: ntracn !< Variable description\f$[units]\f$
-  integer, intent(inout) :: ntrspec
+  integer, intent(in) :: ijpak
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: ioff
+  integer, intent(in) :: lon  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
+  integer, intent(in) :: ntracn !< Variable description\f$[units]\f$
+  integer, intent(in) :: ntrspec
   !
   real, intent(in), dimension(ijpak,ilev,ntracn) :: tracna !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev,ntrac) :: tranche !< Variable description\f$[units]\f$
+  real, intent(out), dimension(lon,ilev,ntrac) :: tranche !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev,ntrspec) :: wtr !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ntrac) :: itradv !< Variable description\f$[units]\f$
   !==================================================================
@@ -48,6 +44,11 @@ subroutine fillnaf(wtr,tranche,tracna,ioff, &
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
+  integer :: i
+  integer :: l
+  integer :: n
+  integer :: na
+  integer :: nna
 
   !--------------------------------------------------------------------
   na=0

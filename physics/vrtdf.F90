@@ -18,10 +18,10 @@
 !
   use agcm_types_mod,   only: phys_arrays_type
   use agcm_types_mod,   only: phys_options
+  use agcm_types_mod,   only: phys_diag
   use psizes_19,        only: ilev, ntrac, im
   use times_mod,        only: delt
   use phys_consts,      only: grav
-  use phys_parm_defs,   only: switch_use_tke
   implicit none
 
   real,    intent(in) :: dtadv   !< Advective timestep for atmospheric model \f$[seconds]\f$
@@ -97,6 +97,7 @@
   real, dimension(ilg) :: uerox !<
   real, dimension(ilg) :: ilmorox !<
 
+
   rcdt = 1.0 / dtadv
   !
   do jk = 1, ilev
@@ -105,19 +106,19 @@
        qxrow(il,jk) = qrow(il,jk)
     end do
   end do
-  if (phys_options%uprhsc) then
+  if (phys_diag%uprhsc) then
      uxrow(il1:il2,1:ilev) = urow(il1:il2,1:ilev)
   end if
-  if (phys_options%vprhsc) then
+  if (phys_diag%vprhsc) then
      vxrow(il1:il2,1:ilev) = vrow(il1:il2,1:ilev)
   end if
   !
-  if (phys_options%xprhsc) then
+  if (phys_diag%xprhsc) then
      xxrow(il1:il2,1:ilev,1:ntrac) = xrow(il1:il2,1:ilev,1:ntrac)
   end if
   !
 
-  if (switch_use_tke) then
+  if (phys_options%use_tke) then
   !
      call vrtdftke(throw, qrow, urow, vrow, xrow, utg, vtg,        &
                    pa%ufsirol, pa%vfsirol, pa%ufsorol, pa%vfsorol, &
@@ -139,7 +140,7 @@
                    dsgj, dshj, pa%cvsgrow, iowat, iosic,    &
                    dtadv, delt, ilg, il1, il2, im, ilev,    &
                    ilev+1, ntrac,                           &
-                   phys_options%xtrals, phys_options%canam_mach, saverad, savebeg)
+                   phys_diag%xtrals, phys_diag%canam_mach, saverad, savebeg)
 !
   else
 !
@@ -162,7 +163,7 @@
                   dsgj, dshj, pa%cvsgrow, zclf, iowat, iosic, &
                   dtadv, ilg, il1, il2, im, ilev, ilev+1,     &
                   ntrac, ipam, &
-                  phys_options%xtrals, phys_options%canam_mach, saverad, savebeg)
+                  phys_diag%xtrals, phys_diag%canam_mach, saverad, savebeg)
   end if
 !
   do il=il1,il2
@@ -170,7 +171,7 @@
      pa%ilmorow(il)=pa%ilmorow(il)+ilmorox(il) * saverad
   end do
 !
-  if (phys_options%canam_mach) then
+  if (phys_diag%canam_mach) then
      do il = il1,il2
         pa%uerol(il)   = uerox(il)
         pa%ilmorol(il) = ilmorox(il)
@@ -186,7 +187,7 @@
      end do
   end if
 !
-  if (phys_options%xtrals) then
+  if (phys_diag%xtrals) then
 !     * accumulate condensation and deposition from mixing into diagnostic output arrays.
 !
      do jk = 1, ilev
@@ -206,17 +207,17 @@
       pa%rkqrow(il,jk)  = pa%rkqrow(il,jk) + pa%rkqrol(il,jk)*saverad
       dtodt         = (throw(il,jk) - txrow(il,jk)) * rcdt
       dqodt         = (qrow(il,jk) - qxrow(il,jk)) * rcdt
-      if (phys_options%tprhsc) then
+      if (phys_diag%tprhsc) then
              pa%ttpvrow(il,jk) = pa%ttpvrow(il,jk) + dtodt * saverad
       end if
-      if (phys_options%qprhsc) then
+      if (phys_diag%qprhsc) then
              pa%qtpvrow(il,jk) = pa%qtpvrow(il,jk) + dqodt * saverad
       end if
-      if (phys_options%uprhsc) then
+      if (phys_diag%uprhsc) then
              duodt         = (urow(il,jk) - uxrow(il,jk)) * rcdt
              pa%utpvrow(il,jk) = pa%utpvrow(il,jk) + duodt * saverad
       end if
-      if (phys_options%vprhsc) then
+      if (phys_diag%vprhsc) then
              dvodt         = (vrow(il,jk) - vxrow(il,jk)) * rcdt
              pa%vtpvrow(il,jk) = pa%vtpvrow(il,jk) + dvodt * saverad
       end if
@@ -225,7 +226,7 @@
     end do
   end do ! loop 520
   !
-  if (phys_options%xprhsc) then
+  if (phys_diag%xprhsc) then
      do nn = 1, ntrac
        do jk = 1, ilev
          do il = il1, il2

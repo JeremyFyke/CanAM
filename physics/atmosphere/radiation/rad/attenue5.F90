@@ -64,8 +64,13 @@ subroutine attenue5(atten, coef1, s1, dp, dip, dt, dt0, rmu, &
   !
   implicit none
   !
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: isl
+  integer, intent(in) :: lc
   real, intent(inout), dimension(ilg) :: atten !< Attenuated transmission factor for solar and thermal radiation \f$[1]\f$
-  real, intent(in), dimension(5,lc) :: coef1 !< Polynomial coefficients used in equation for extinction
+  real, intent(in), dimension(5, lc) :: coef1 !< Polynomial coefficients used in equation for extinction
                                              !! \f$[cm^2/gram,cm^2/gram K^(-1),cm^2/gram
                                              !! K^(-2),cm^2/gram K^(-3),cm^2/gram K^(-4)]\f$
   real, intent(in), dimension(ilg) :: dp !< Airmass path of a layer \f$[gram/cm^2]\f$
@@ -78,14 +83,8 @@ subroutine attenue5(atten, coef1, s1, dp, dip, dt, dt0, rmu, &
   integer, intent(in), dimension(ilg) :: inpt !< Level number of the slected standard input
                                               !! pressures\f$[0]\f$
   integer :: i
-  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: isl
-  integer, intent(in) :: lc
   integer :: n
   integer :: nm1
-  real :: ru
   real :: tau
   real :: x1
   real :: x2
@@ -103,7 +102,7 @@ subroutine attenue5(atten, coef1, s1, dp, dip, dt, dt0, rmu, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
   !
-  data ru / 1.6487213 /
+  real, parameter :: ru = 1.6487213
   !=======================================================================
   !
   if (isl == 1) then
@@ -174,7 +173,7 @@ subroutine attenue5(atten, coef1, s1, dp, dip, dt, dt0, rmu, &
   end if
   !
   return
-end
+end subroutine attenue5
 !> \file
 !> Calculates the transmission factor for downward flux attenuation between the 
 !! the model top level and the top of the atmosphere for both solar and

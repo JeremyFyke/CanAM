@@ -15,7 +15,7 @@
                         evprol,frhrol,frkrol,frsrol,                          &
                         mltirol,mltsrol,raclrol,rainrol,                      &
                         sacirol,saclrol,snowrol,subrol,sedirol,               &
-                        qtnc,hmnnc)
+                        qtnc,hmnnc, switch_use_tke)
   !
   !     * aug 27/2020 - m.lazare/      new version supporting tke (xlmtke and
   !     *               n.mcfarlane.   svartke added, along with itke switch).
@@ -225,8 +225,7 @@
                              ap_facacc, &
                              ap_cdnc_fac, &
                              ap_cdnc_exp, &
-                             ap_cdnc_scale, &
-                             switch_use_tke
+                             ap_cdnc_scale
   use tracers_info_mod, only: ilwc, iiwc, iso4, issa, issc
   implicit none
   integer, intent(in) :: icosp
@@ -237,6 +236,7 @@
   integer, intent(in) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
+  logical, intent(in) :: switch_use_tke
   real, intent(in) :: ztmst
   !
   !     * arrays shared with physics.
@@ -689,7 +689,7 @@
       zfrain (il,jk) = 0.
       clrfr  (il,jk) = 0.
       clrfs  (il,jk) = 0.
-      
+
       aggrol (il,jk) = 0.
       autrol (il,jk) = 0.
       cndrol (il,jk) = 0.
@@ -797,7 +797,7 @@
    !* definition of mixing length for statistical
    !* cloud scheme depends on whether tke is being used or not.
    !
-      if(switch_use_tke) then
+      if (switch_use_tke) then
         almix(il)=xlmtke(il,jk)
       else
         almix(il)=max(almc(il,jk),almx(il,jk),10.)

@@ -1,7 +1,7 @@
   subroutine oiflux11 (qsens, tflux, qevap, evap, qflux, cdh, cdm, slim, &
                        st, su, sv, sq, srh, drag, gc, ugcm, vgcm, vmod,  &
                        th, ta, qa, pressg, gt, qg, zdslm, zdslh, zref,   &
-                       ilg, il1, il2, jl, islfd, vdra )
+                       ilg, il1, il2, jl, islfd, vdra, switch_gas_chem)
 !
 ! * JUN 06/14 - M.Lazare.   New version for gcm18:
 ! *                         - Add call to SLDIAG for ISLFD=1. This
@@ -54,9 +54,6 @@
 ! *                       calls new drcoef5 version.
 ! * feb 18/03 - m.lazare. previous version oiflux4 for gcm15b.
 ! -----------------------------------------------------------------------------
-
-  use phys_parm_defs, only : switch_gas_chem
-!
   use hydcon, only : tfrez, rgas, rgasv, grav, sbc, vkc, &
                      sphair, clhmlt, clhvap, vmin, ct
   implicit none
@@ -101,6 +98,7 @@
   integer, intent(in) :: il2   !< Variable description\f$[units]\f$
   integer, intent(in) :: jl    !< Variable description\f$[units]\f$
   integer, intent(in) :: islfd !< Variable description\f$[units]\f$
+  logical, intent(in) :: switch_gas_chem
 !
 ! * Internal work arrays / variables.
 !

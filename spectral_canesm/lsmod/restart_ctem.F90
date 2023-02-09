@@ -4,9 +4,7 @@
 !! @author Routine author name(s)
 !
 
-subroutine restart_ctem(in, lu, &
-                              lct, lgt, lctem, lctg, lctemg, &
-                              lev, ibuf, idat, kount, khem, gll)
+subroutine restart_ctem(in, lu, lev, ibuf, kount, khem, gll)
   !
   !     * may 21/2016 - m.lazare.    fcancpat removed (not used).
   !     * feb 14/2016 - m.lazare.    new version for gcm19, based on
@@ -23,6 +21,7 @@ subroutine restart_ctem(in, lu, &
   !
   use psizes_19
   use compak
+  use io_labels, only : lct, lgt, lctem, lctg, lctemg
   !
   implicit none
   integer, intent(in) :: in
@@ -30,11 +29,6 @@ subroutine restart_ctem(in, lu, &
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: lu
-  integer, intent(in) :: lct(ntld*icanp1) !< Variable description\f$[units]\f$
-  integer, intent(in) :: lgt(ntld*ignd) !< Variable description\f$[units]\f$
-  integer, intent(in) :: lctem(ntld*ictemp1) !< Variable description\f$[units]\f$
-  integer, intent(in) :: lctg(ntld*ignd*ican) !< Variable description\f$[units]\f$
-  integer, intent(in) :: lctemg(ntld*ignd*ictem) !< Variable description\f$[units]\f$
   !
   !     * work field for i/o.
   !
@@ -43,7 +37,6 @@ subroutine restart_ctem(in, lu, &
   !     * input/output work arrays (must be contiguous).
   !
   integer, intent(inout), dimension(8) :: ibuf !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(1) :: idat !< Variable description\f$[units]\f$
 
   integer :: ibufbad
   integer :: itime

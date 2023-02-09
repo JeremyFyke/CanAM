@@ -94,14 +94,14 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   real, intent(in),dimension(ilg) :: llak !< Variable description\f$[units]\f$
   real, intent(in),dimension(ilg) :: blak !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: t0 !< Variable description\f$[units]\f$
-  real, intent(in),dimension(ilg) :: hdpth !< Variable description\f$[units]\f$
+  real, intent(inout),dimension(ilg) :: hdpth !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: lkiceh !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: sniceh !< Variable description\f$[units]\f$
   real, intent(in),dimension(ilg) :: roficeh !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: expw !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: dtemp !< Variable description\f$[units]\f$
-  real, intent(in),dimension(ilg) :: tke !< Variable description\f$[units]\f$
-  real, intent(in),dimension(ilg) :: delu !< Variable description\f$[units]\f$
+  real, intent(inout),dimension(ilg) :: tke !< Variable description\f$[units]\f$
+  real, intent(inout),dimension(ilg) :: delu !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: gred !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: rhomix !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: tsed !< Variable description\f$[units]\f$
@@ -164,10 +164,10 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   !
   ! ----* diagnostic output fields *-------------------------------------
   !
-  real, intent(in),dimension(ilg) :: fsgl !< Variable description\f$[units]\f$
-  real, intent(in),dimension(ilg) :: flgl !< Variable description\f$[units]\f$
-  real, intent(in),dimension(ilg) :: hfsl !< Variable description\f$[units]\f$
-  real, intent(in),dimension(ilg) :: hevl !< Variable description\f$[units]\f$
+  real, intent(out),dimension(ilg) :: fsgl !< Variable description\f$[units]\f$
+  real, intent(out),dimension(ilg) :: flgl !< Variable description\f$[units]\f$
+  real, intent(out),dimension(ilg) :: hfsl !< Variable description\f$[units]\f$
+  real, intent(out),dimension(ilg) :: hevl !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: hmfl !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: htcl !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: fsgs !< Variable description\f$[units]\f$

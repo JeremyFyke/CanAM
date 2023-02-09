@@ -16,14 +16,13 @@ contains
                     acemphs, sfemrow, vddprow,             &
                     vdsfrow, sfsaphs, clifrow,             &
                     csalrol, ssadphs, pressg, shj, shtj,   &
-                    throw, tfrow, cszchem, dtadv, savetr,  &
+                    throw, tfrow, cszchem, dtadv, saverad,  &
                     iday, kount, il1, il2, msg, nbs)
 
   ! NB: Called by physici.F90. Main point of entry for gas-phase chemistry.
   !     Calls photolysis2.f, jayno.f, mamchmf2.f, chemheat.f.
   ! ---------------------------------------------------------------------------
 
-  use phys_parm_defs, only  : switch_gas_chem
   use msizes, only          : ilg, ilev, ntrac
   use tracers_info_mod, only: ntracgas, modl_tracers,    &
 ! Formerly common block ITRIND
@@ -47,7 +46,7 @@ contains
 
   integer, intent(in) :: iday, kount, il1, il2, msg, nbs
 
-  real, intent(in) :: dtadv, savetr
+  real, intent(in) :: dtadv, saverad
   real, dimension(ilg), intent(in) :: cszchem, pressg, vdsfrow
 
   real, dimension(ilg,ilev),   intent(in) :: acemphs, clifrow, sfsaphs
@@ -82,12 +81,6 @@ contains
   common /mpinfo/ mynode
 
 ! -----------------------------------------------------------------------------
-
-  ! Reality check...
-  !if (switch_gas_chem .and. mynode == 0 .and. kount == 0) then
-  !  write(6,*) "chem3.F90: total tracers:", ntrac
-  !  write(6,*) "            chem tracers:", ntracgas
-  !endif
 
   ! Add new parameter to determine interactive water option
   if (linto3) then
@@ -240,8 +233,8 @@ contains
   ! and NO2 -> NO + O
   do k = 1, ilev
     do i = il1, il2
-      chdgrow(i,k,5) = chdgrow(i,k,5) + savetr*arj(2,i,k)
-      chdgrow(i,k,6) = chdgrow(i,k,6) + savetr*arj(5,i,k)
+      chdgrow(i,k,5) = chdgrow(i,k,5) + saverad*arj(2,i,k)
+      chdgrow(i,k,6) = chdgrow(i,k,6) + saverad*arj(5,i,k)
     enddo
   enddo
 
@@ -254,18 +247,21 @@ contains
   ! targetting O3 -> (O1D) and NO2 -> NO + O
   do k = 1, ilev
     do i = il1, il2
-      chdgrow(i,k,7) = chdgrow(i,k,7) + savetr*arj(2,i,k)
-      chdgrow(i,k,8) = chdgrow(i,k,8) + savetr*arj(5,i,k)
+      chdgrow(i,k,7) = chdgrow(i,k,7) + saverad*arj(2,i,k)
+      chdgrow(i,k,8) = chdgrow(i,k,8) + saverad*arj(5,i,k)
     enddo
   enddo
 
   ! Pass the chemical tracers to subroutine mamchmf2 in the correct order.
   ! Note that the order of tracers is important in the call to mamchmf2!
 
+  ! 1004: there are no lightning emissions yet, so set emisln to zero.
+  emisln = 0.0
+
   call mamchmf2 (arj, ark, chltrow, chlsrow, chdgrow, csadrow, wflxrow,    &
                  emisln, acemphs, sfemrow, vddprow, vdsfrow, sfsaphs,      &
                  ssadphs, throw, airrow, delm, delzi, oxlfr, indxtrp,      &
-                 indxlst, dtadv, savetr, kount, il1, il2, msg,             &
+                 indxlst, dtadv, saverad, kount, il1, il2, msg,             &
           xrow(:,:,itox),xrow(:,:,itnx),  xrow(:,:,itc9),  xrow(:,:,itbx), &
           xrow(:,:,itn5),xrow(:,:,ithx),  xrow(:,:,itn7),  xrow(:,:,itt5), &
           xrow(:,:,ithb),xrow(:,:,itmm),  xrow(:,:,itco),  xrow(:,:,itha), &

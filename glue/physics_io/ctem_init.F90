@@ -1,7 +1,7 @@
 subroutine ctem_init(nlu,newfrac,prefrac,c_clim_time, &
                      month,iyear,iday, &
                      lndcvryr1,lndcvryr2,lndcvrmod,lndcvr_offset, &
-                     lctem,icc,ntld,nlon,nlat,ijpak,gg)
+                     nlon,nlat,ijpak,gg)
   !
   !     * feb 29, 2016 - m.lazare. new routine based on first part of ctem_init.dk
   !     *                          to get ctem land fractions for present and
@@ -10,19 +10,17 @@ subroutine ctem_init(nlu,newfrac,prefrac,c_clim_time, &
   !     *                          and place them in a common block passed
   !     *                          to routine intctemf.
   !
+  use psizes_19, only : ntld, ictem
+  use io_labels, only : lctem
   implicit none
   !
   integer, intent(in) :: nlu ! i/o unit number for file that contains land cover + may be other variables
   !
   !     * output fields:
   !
-  real, intent(inout), dimension(ijpak,ntld,icc) :: newfrac
-  real, intent(in), dimension(ijpak,ntld,icc) :: prefrac
+  real, intent(inout), dimension(ijpak,ntld,ictem) :: newfrac
+  real, intent(in), dimension(ijpak,ntld,ictem) :: prefrac
   real, intent(inout), dimension(3,2) :: c_clim_time
-  !
-  !     * rest.
-  !
-  integer, intent(in), dimension(icc) :: lctem
 
   integer*4 :: mynode
   common /mpinfo/ mynode
@@ -46,12 +44,10 @@ subroutine ctem_init(nlu,newfrac,prefrac,c_clim_time, &
   integer :: tmestmp2
   integer :: nc4to8
   integer, intent(in) :: ijpak
-  integer, intent(in) :: ntld
   integer :: k
   integer :: m
   integer, intent(in) :: nlon
   integer, intent(in) :: nlat
-  integer, intent(in) :: icc
   !
   data mid_month_days /15,46,74,105,135,166,196,227,258,288,319, &
  349/
@@ -129,7 +125,7 @@ subroutine ctem_init(nlu,newfrac,prefrac,c_clim_time, &
   !     * extract land cover data for this and the next month
   !
   rewind nlu
-  do k = 1, icc
+  do k = 1, ictem
     do m = 1, ntld
       call getggbx(prefrac(1,m,k),nc4to8("FRAC"),nlu,nlon,nlat, &
                    tmestmp1,lctem(k),gg)
@@ -137,7 +133,7 @@ subroutine ctem_init(nlu,newfrac,prefrac,c_clim_time, &
   end do
   !
   if (lndcvrmod == 12345 .and. tmestmp1 /= tmestmp2) then
-    do k = 1, icc
+    do k = 1, ictem
       do m = 1, ntld
         call getggbx(newfrac(1,m,k),nc4to8("FRAC"),nlu,nlon,nlat, &
                      tmestmp2,lctem(k),gg)

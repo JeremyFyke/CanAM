@@ -9,7 +9,6 @@ module cpl_gem_mod
                              cpl_lcl_i0, cpl_lcl_j0, glb_i0_j0, cpl_numproc, &
                              cpl_myproc, cpl_ptopo_color, cpl_debug_L, Grd_yinyang_L, &
                              cpl_window, cpl_comm_data
- use cancpl_gem,       only: cancpl_recv_fld, cancpl_send_fld
  use rpn_comm_itf_mod
  use, intrinsic :: iso_fortran_env, only: INT64, REAL64, REAL32, &
                                           stdout => output_unit, stderr => error_unit
@@ -18,12 +17,170 @@ module cpl_gem_mod
  public  :: cpl_recv_fields
  public  :: cpl_send_fields
  public  :: cpl_init_grid_params
+ public  :: cpl_get_gem_fld
+ public  :: cpl_store_gem_fld
  private :: get_grid_params
  private :: priv_send_field
  private :: priv_recv_field
  private :: yy_global_coll
+ private :: yy_global_split
+ private :: gather_grid_fld
+ private :: scatter_grid_fld
+ private :: get_var_index
 
  contains
+
+  subroutine cpl_get_gem_fld(fld, name)
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    !   Get global gem field, using the exchange name
+    !   defined by "name"
+    !
+    !   Currently returns a global field, ONLY on the 
+    !   root task
+    !
+    !   Assumes cpl_bus_io has already been called
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    ! VARIABLE IMPORT
+    use cpl_gem_vars, only: cpl_send_vars, cpl_send_xch_names
+    use cpl_gem_vars, only: cpl_init_vars, ind_flkr, ind_flku, ind_flnd
+
+    implicit none
+
+    ! INPUTS
+    character(*), intent(in) :: name
+
+    ! OUTPUTS
+    real, allocatable, dimension(:,:), intent(out) :: fld ! only populated on root task of ENTIRE AGCM
+
+    ! LOCAL
+    real, dimension(lni, lnj) :: lcl_fld            ! for the local mpi tile
+    real, allocatable, dimension(:,:) :: grid_fld   ! for the full grid (only allocated for the main grid task)
+    integer :: var_index
+
+    !~~~~~~~~~~~~~~~~~~~~~
+    ! Get the local field
+    !~~~~~~~~~~~~~~~~~~~~~
+    if ( trim(name) == "FLND" ) then
+        lcl_fld(:,:) = cpl_init_vars(:, :, ind_flnd) + & ! Land Fraction
+                       cpl_init_vars(:, :, ind_flkr) + & ! Resolved Lake Fraction
+                       cpl_init_vars(:, :, ind_flku)     ! Unresolved Lake Fraction
+    else
+        ! find index in exchange list and use it to get the local field
+        !   from the send space
+        var_index    = get_var_index(var_name = name, var_list = cpl_send_xch_names)
+        lcl_fld(:,:) = cpl_send_vars(:,:,var_index)
+    end if
+
+    !~~~~~~~~~~~~~~~~~~~~~~~~~
+    ! Get the full grid field
+    !~~~~~~~~~~~~~~~~~~~~~~~~~
+    call gather_grid_fld(grid_fld, lcl_fld)
+
+    !~~~~~~~~~~~~~~~~~~~~~~
+    ! Get the global field
+    !~~~~~~~~~~~~~~~~~~~~~~
+    if ( cpl_myproc == 0 ) then ! if this is a root task within either grids
+        allocate(fld(gni, gnj*2))
+        call yy_global_coll(fld, grid_fld, gni, gnj)
+    end if
+
+    !~~~~~~~~~~
+    ! Clean up
+    !~~~~~~~~~~
+    if ( allocated(grid_fld) ) deallocate(grid_fld)
+
+  end subroutine cpl_get_gem_fld
+
+  subroutine cpl_store_gem_fld(fld, name)
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    !   Take in a global gem field, and store it
+    !   in the bus workspace
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    ! VARIABLE IMPORT
+    use cpl_gem_vars, only: cpl_recv_vars, cpl_recv_xch_names
+    
+    implicit none
+
+    ! INPUTS
+    real, allocatable, dimension(:,:), intent(in) :: fld    ! global field - should only be allocated on root task
+    character(*),                      intent(in) :: name   ! field name - used to locate space in bus work array
+
+    ! LOCAL
+    real, dimension(lni,lnj)          :: lcl_fld    ! local to the mpi tile
+    real, allocatable, dimension(:,:) :: grid_fld   ! for the full grid (only allocated on the main task for each grid)
+    integer :: var_index
+
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    ! Split the global field into grid fields
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    if ( cpl_myproc == 0 ) then ! if this is a root task within either grids
+        allocate(grid_fld(gni,gnj))
+        call yy_global_split(fld, grid_fld)
+    end if
+
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    ! Scatter the grid field across tiles
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    call scatter_grid_fld(grid_fld, lcl_fld)
+
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    ! Put the local field into the bus work space
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    var_index = get_var_index(var_name = name, var_list = cpl_recv_xch_names)
+    cpl_recv_vars(:,:,var_index) = lcl_fld(:,:)
+
+    !~~~~~~~~~~
+    ! Clean up
+    !~~~~~~~~~~
+    if ( allocated(grid_fld) ) deallocate(grid_fld)
+
+  end subroutine cpl_store_gem_fld
+
+  function get_var_index(var_name, var_list) result(indx)
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    ! Return variable index from array of variable names
+    !
+    !   ASSUMES NO DUPLICATES
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    ! VARIABLE IMPORTS
+
+    implicit none
+
+    ! INPUTS
+    character(*),               intent(in) :: var_name
+    character(*), dimension(:), intent(in) :: var_list
+
+    ! OUTPUTS
+    integer :: indx
+
+    ! LOCAL
+    integer :: i
+    logical :: var_found
+    character(:), allocatable :: method
+
+    method    = "get_var_index"
+    var_found = .false.
+
+    ! Search for entry in list
+    do i = 1, size(var_list)
+        if ( trim(adjustl(var_name)) == trim(adjustl(var_list(i))) ) then
+            indx = i
+            var_found = .true.
+            exit
+        end if
+    end do
+
+    ! Check if we found it
+    if ( .not. var_found ) then
+        write(stderr,*) method, ": failed to find ", trim(var_name)
+        write(stderr,*) "   in ", var_list
+        call xit(method, -1)
+    end if
+
+    ! Clean up
+    deallocate(method)
+
+  end function get_var_index
 
   subroutine cpl_init_fields(kount)
     use cpl_gem_vars, only: cpl_init_vars, cpl_init_l, ind_flkr, ind_flku, ind_flnd
@@ -333,12 +490,12 @@ module cpl_gem_mod
       if (Grd_yinyang_L) then
 
          allocate(cpl_var_glb(gni, gnj*2))
-         call yy_global_coll(cpl_var_glb, cpl_var_grd, gni, gnj, cpl_name)
+         call yy_global_coll(cpl_var_glb, cpl_var_grd, gni, gnj)
 
          deallocate(cpl_var_glb)
       else ! if .not. Grd_yinyang_L
 
-         call cancpl_send_fld(cpl_var_grd, cpl_name)
+         !call cancpl_send_fld(cpl_var_grd, cpl_name)
       end if
       deallocate(cpl_var_grd)
 
@@ -378,7 +535,7 @@ module cpl_gem_mod
             allocate(vec2(gni * gnj, 2))
             allocate(cpl_var_glb(gni, gnj*2))
 
-            call cancpl_recv_fld(cpl_var_glb, cpl_name)
+            !call cancpl_recv_fld(cpl_var_glb, cpl_name)
             cpl_var_glb = 0.0  !!! TEMP: To be removed !!!
 
             ! Send data from Yin (couleur 0) to Yang (couleur 1)
@@ -397,7 +554,7 @@ module cpl_gem_mod
 
       else ! if .not. Grd_yinyang_L
 
-         call cancpl_recv_fld(cpl_var_grd, cpl_name)
+         !call cancpl_recv_fld(cpl_var_grd, cpl_name)
          cpl_var_grd = 0.0  !!! TEMP: To be removed !!!
 
       end if
@@ -456,14 +613,13 @@ module cpl_gem_mod
    return
   end subroutine priv_recv_field
 
-  subroutine yy_global_coll(cpl_var_glb, cpl_var_grd, ni, nj, cpl_name)
+  subroutine yy_global_coll(cpl_var_glb, cpl_var_grd, ni, nj)
    implicit none
 
    integer, intent(in) :: ni
    integer, intent(in) :: nj
    real, dimension(ni, nj),   intent(in)  :: cpl_var_grd
    real, dimension(ni, nj*2), intent(out) :: cpl_var_glb
-   character(len=16), optional, intent(in)  :: cpl_name
 
    real, allocatable, dimension(:, :) :: vec1
    real, allocatable, dimension(:, :) :: vec2
@@ -482,7 +638,6 @@ module cpl_gem_mod
       call RPN_COMM_recv(vec2(1,2), ni * nj, 'MPI_REAL', 1, tag, 'GRIDPEERS', stat, ierr)
       cpl_var_glb(:, :) = reshape(vec2, [ni, nj*2])
 
-      if (present(cpl_name)) call cancpl_send_fld(cpl_var_glb, cpl_name)
       deallocate(vec2)
 
    else
@@ -498,4 +653,218 @@ module cpl_gem_mod
    return
   end subroutine yy_global_coll
 
+  subroutine yy_global_split(gbl_fld, grid_fld)
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    ! Yin-Yang global split
+    !
+    !   Split global field into yin-yang specific grid
+    !   fields on the root tasks of each grid
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    implicit none
+
+    ! INPUTS
+    real, allocatable, dimension(:,:), intent(in)  :: gbl_fld ! should only be allocated on root agcm task
+
+    ! OUTPUTS
+    real, allocatable, dimension(:,:), intent(out) :: grid_fld ! will only be allocated on root tasks within each grid
+
+    ! LOCAL
+    integer :: mpi_tag, ierr
+    real, dimension(gni*gnj) :: buffer
+
+    mpi_tag = 401
+    write(*,*) cpl_myproc, cpl_ptopo_color
+    if ( cpl_myproc == 0 ) then
+        ! we're on a root task within the grid, allocate space
+        allocate(grid_fld(gni,gnj))
+
+        if ( cpl_ptopo_color == 0 ) then
+            ! We're on the root Yin task
+             
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            ! Populate the Yin grid grid field
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            grid_fld(:,:) = gbl_fld(1:gni, 1:gnj)
+
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            ! Create send buffer and send to Yang grid root task
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            buffer = reshape(gbl_fld(1:gni, gnj+1:gnj*2), [gni * gnj])
+            call RPN_COMM_send(buffer, gni*gnj, 'MPI_REAL', 1, mpi_tag, 'GRIDPEERS', ierr)
+
+        else
+            ! We're on the root Yang task
+            
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            ! Receive send buffer from root Yin task, and populate grid_fld
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            call RPN_COMM_recv(buffer, gni*gnj, 'MPI_REAL', 0, mpi_tag, 'GRIDPEERS', ierr) 
+            grid_fld(:,:) = reshape(buffer, [gni,gnj])
+
+        endif
+    endif
+  end subroutine yy_global_split
+
+  subroutine gather_grid_fld(grid_fld, lcl_fld)
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    ! Gather up all the local data segments and
+    !   place them in grid_fld.
+    !
+    ! Notes:
+    !   - this results in a full grid field
+    !       on the root task for each grid
+    !   - we set the work arary to gni*gnj to make
+    !       sure it can hold any buffer necessary.
+    !       It only needs to catch local fields, but
+    !       they can be different on each task
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    implicit none 
+
+    ! INPUTS
+    real, dimension(lni, lnj), intent(in) :: lcl_fld
+
+    ! OUTPUTS
+    real, allocatable, dimension(:,:), intent(out) :: grid_fld
+
+    ! LOCAL 
+    integer :: i, j, k
+    integer :: grid_i, grid_j
+    integer :: mpi_tag
+    integer :: stat
+    integer :: ierr
+    integer :: proc_num
+    integer :: buffer_size
+    real, dimension(gni*gnj) :: wrk ! work array to hold send/recv buffers
+
+    if ( cpl_myproc == 0 ) then ! we're on a root task within the grid
+        allocate(grid_fld(gni,gnj))
+
+        ! First store this tasks local field in the grid field
+        !   by transforming the local indices to the grid indices
+        do j = 1, lnj
+            grid_j = j + cpl_lcl_j0 - 1
+            do i = 1, lni
+                grid_i = i + cpl_lcl_i0 - 1
+                grid_fld(grid_i, grid_j) = lcl_fld(i,j)
+            end do
+        end do
+
+        ! Receive the local segments from all other processors
+        !   (sent below)
+        do proc_num = 2, cpl_numproc
+            ! determine buffer size that we expect from this processor
+            buffer_size = (glb_i0_j0(4, proc_num) - glb_i0_j0(2, proc_num) + 1) * &
+                          (glb_i0_j0(3, proc_num) - glb_i0_j0(1, proc_num) + 1)
+
+            ! receive into buffer
+            call RPN_COMM_recv(wrk, buffer_size, 'MPI_REAL', proc_num - 1, mpi_tag, 'GRID', stat, ierr)
+
+            ! unpack buffer into grid array
+            k = 1
+            do j = glb_i0_j0(2, proc_num), glb_i0_j0(4, proc_num)
+                do i = glb_i0_j0(1, proc_num), glb_i0_j0(3, proc_num)
+                    grid_fld(i,j) = wrk(k)
+                    k = k + 1
+                end do
+            end do
+        end do
+    else
+        ! Send the local segments to the root processor of this grid
+        buffer_size = lni*lnj
+        k = 1
+        do j = 1, lnj
+            do i = 1, lni
+                wrk(k) = lcl_fld(i,j)
+                k = k + 1
+            end do
+        end do
+        call RPN_COMM_send(wrk, buffer_size, 'MPI_REAL', 0, mpi_tag, 'GRID', ierr)
+    end if
+  end subroutine gather_grid_fld
+
+  subroutine scatter_grid_fld(grid_fld, lcl_fld)
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    ! Take in the full grid field and scatter it across
+    !   mpi tasks within the grid communicator
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    use mpi
+    implicit none
+
+    ! INPUTS
+    real, allocatable, dimension(:,:), intent(in) :: grid_fld ! should only be allocated on root tasks within grid
+
+    ! OUTPUTS
+    real, dimension(:,:), intent(out) :: lcl_fld ! within mpi-rank
+
+    ! LOCAL
+    integer :: i, j
+    integer :: ierr
+    integer :: grid_i, grid_j
+    integer :: proc_num, task_num
+    integer :: buffer_size, rma_window_index
+    real, dimension(gni*gni) :: work_space ! temporary work space (seems large..)
+
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    ! Synchronize processes to begin RMA exposure epoch
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    call MPI_Win_Fence(0, cpl_window, ierr)
+
+    if ( cpl_myproc == 0 ) then
+        
+        !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        ! Populate local field on root grid tasks
+        !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        do j = 1, lnj
+            grid_j = j + cpl_lcl_j0 - 1
+            do i = 1, lni
+                grid_i = i + cpl_lcl_i0 - 1
+                lcl_fld(i,j) = grid_fld(grid_i, grid_j)
+            end do
+        end do
+
+        !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        ! Place portion of grid field in RMA window to be 
+        !   accessed by other tasks below
+        !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        do proc_num = 2, cpl_numproc
+            ! task index starts at 0
+            task_num = proc_num - 1
+
+            ! reset buffer and size counter for this processor
+            buffer_size   = 0
+            work_space(:) = 0
+
+            ! set buffer and size counter
+            do grid_j = glb_i0_j0(2, proc_num), glb_i0_j0(4, proc_num)
+                do grid_i = glb_i0_j0(1, proc_num), glb_i0_j0(3, proc_num)
+                    buffer_size = buffer_size + 1
+                    work_space(buffer_size) = grid_fld(grid_i, grid_j)
+                end do
+            end do
+
+            ! place in RMA window for target process
+            call MPI_put(work_space(1), buffer_size, MPI_REAL, task_num, 0_mpi_address_kind, &
+                            buffer_size, MPI_REAL, cpl_window, ierr)
+        end do
+    end if
+
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    ! End RMA exposure epoch, synchronizing across tasks
+    !   before accessing the local field data
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    call MPI_Win_Fence(0, cpl_window, ierr)
+
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    ! Access data from RMA window to build lcl field on other processors
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    if ( cpl_myproc /= 0 ) then
+        rma_window_index = 0
+        do j = 1, lnj
+            do i = 1, lni
+                rma_window_index = rma_window_index + 1
+                lcl_fld(i,j) = cpl_comm_data(rma_window_index)
+            end do
+        end do
+    end if
+  end subroutine scatter_grid_fld
  end module cpl_gem_mod

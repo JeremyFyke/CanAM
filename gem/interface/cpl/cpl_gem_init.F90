@@ -7,7 +7,8 @@
                                 F_ni, F_nj, F_phy_gni, F_phy_gnj, F_nk,      &
                                 F_phy_i0, F_phy_j0, &
                                 F_ntrac, F_im, F_iosic, F_iowat, itrac_co2,  &
-                                F_biogeochem_l, F_river_routing_l)
+                                F_biogeochem_l, F_river_routing_l,           &
+                                rank_within_grid)
    use cpl_gem_vars
    use wb_itf_mod,       only: WB_OK, wb_get
    use mpi
@@ -15,6 +16,9 @@
    use iso_c_binding,    only: c_f_pointer, c_ptr
 
    implicit none
+
+   ! ROUTINE ARGS
+   !--- intent(in)
    character(len=*), intent(in) :: F_path_S
    logical, intent(in)          :: F_print_L
    integer, intent(in)          :: F_dateo, F_unout, F_nk, F_ni, F_nj, &
@@ -23,6 +27,10 @@
    logical, intent(in)          :: F_biogeochem_l, F_river_routing_l
    real   , intent(in)          :: F_dt
 
+   !--- intent(out) 
+   integer, intent(out) :: rank_within_grid
+
+   ! LOCAL
    integer :: istat
    integer :: nvars
    integer, parameter :: maxvars = 20
@@ -54,6 +62,7 @@
 
    call rpn_comm_rank(RPN_COMM_GRID, cpl_myproc, istat)
    call rpn_comm_size(RPN_COMM_GRID, cpl_numproc, istat)
+   rank_within_grid = cpl_myproc
 
    cpl_ocn_l = .true.
 

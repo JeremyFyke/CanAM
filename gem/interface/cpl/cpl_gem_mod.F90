@@ -669,11 +669,10 @@ module cpl_gem_mod
     real, allocatable, dimension(:,:), intent(out) :: grid_fld ! will only be allocated on root tasks within each grid
 
     ! LOCAL
-    integer :: mpi_tag, ierr
+    integer :: mpi_tag, ierr, stat
     real, dimension(gni*gnj) :: buffer
 
     mpi_tag = 401
-    write(*,*) cpl_myproc, cpl_ptopo_color
     if ( cpl_myproc == 0 ) then
         ! we're on a root task within the grid, allocate space
         allocate(grid_fld(gni,gnj))
@@ -698,7 +697,7 @@ module cpl_gem_mod
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             ! Receive send buffer from root Yin task, and populate grid_fld
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            call RPN_COMM_recv(buffer, gni*gnj, 'MPI_REAL', 0, mpi_tag, 'GRIDPEERS', ierr) 
+            call RPN_COMM_recv(buffer, gni*gnj, 'MPI_REAL', 0, mpi_tag, 'GRIDPEERS', stat, ierr)
             grid_fld(:,:) = reshape(buffer, [gni,gnj])
 
         endif
@@ -736,6 +735,7 @@ module cpl_gem_mod
     integer :: buffer_size
     real, dimension(gni*gnj) :: wrk ! work array to hold send/recv buffers
 
+    mpi_tag = 411
     if ( cpl_myproc == 0 ) then ! we're on a root task within the grid
         allocate(grid_fld(gni,gnj))
 

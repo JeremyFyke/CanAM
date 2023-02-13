@@ -29,10 +29,10 @@ subroutine cslm_relax(tau_s,t_ref_in,icon_ref, &
 
   integer, intent(in) :: ilg !< dimension of row arrays \f$[n/a]\f$
   integer, intent(in) :: il1,il2 !< start end indices of gathered arrays \f$[n/a]\f$
-  
+
 
 ! internal arrays
-  real, dimension(ilg) :: ifrac_ref !< reference lake ice cover fraction [0,1] 
+  real, dimension(ilg) :: ifrac_ref !< reference lake ice cover fraction [0,1]
   real :: t_ref !< adjusted t_ref_in
   integer :: il
   real :: hinc_skin ! top of skin-layer heating/cooling increment [J / m^2 ]
@@ -55,7 +55,7 @@ subroutine cslm_relax(tau_s,t_ref_in,icon_ref, &
 ! loop over gathered longitudes
   do il=il1,il2
      dmix=max(ds,dmix_in(il)) ! dim no smaller than ds
-     if (amsk(il) > 0. .and. t_ref_in(il) > 0.) then ! if the lakes represented by the current GCM grid cell have 
+     if (amsk(il) > 0. .and. t_ref_in(il) > 0.) then ! if the lakes represented by the current GCM grid cell have
         ! a non-zero portion of ARC-lakes with reference nudging data
         hinc_skin=0. ! initialize ice heat increment to zero
         icelim=llak(il) * 1.0e-5  ! ice thickness threshold for ice fraction = 1
@@ -63,30 +63,27 @@ subroutine cslm_relax(tau_s,t_ref_in,icon_ref, &
         icebot=lkiceh(il)*rhoice/rhow
         if (ifrac_ref(il) >= ithresh) then ! set t_ref to freezing when ice is in reference data
              t_ref=tfrez
-        endif 
+        endif
 ! consider all cases
-        if (ifrac_ref(il) < ithresh) then ! zero ice considered present in the reference data 
+        if (ifrac_ref(il) < ithresh) then ! zero ice considered present in the reference data
            w1=ifrac_ref(il)/ithresh
            w2=(ithresh-ifrac_ref(il))/ithresh
            t_ref=w2*t_ref+w1*tfrez
-           if (lkiceh(il) > 0.) then ! non-zero ice is present in cslm 
-                 hinc_skin = lkiceh(il) * hcpice * (tfrez - t0(il)) ! heat required to raise temperature of ice 
+           if (lkiceh(il) > 0.) then ! non-zero ice is present in cslm
+                 hinc_skin = lkiceh(il) * hcpice * (tfrez - t0(il)) ! heat required to raise temperature of ice to tfrez
                  hinc_skin = hinc_skin + lkiceh(il) * rhoice * clhmlt ! heat required to melt ice
-           endif 
-           hinc_skin = hinc_skin + dmix * hcpw * (t_ref-t0(il))! warm/cool the water in skin layer based on mixed-layer depth this will get mixed down
-        elseif(lkiceh(il) <= icelim .or. ifrac_ref(il) < 0.9999 ) then ! ice is present in the reference data but,
-                                                                    ! ref ice fraction below frac=1 or 
-                                                                    ! non-zero ice is present in cslm below the ice limit 
-                                                                    ! outside these conditions do no ice nudging   
-           if (lkiceh(il) == 0.) then ! zero ice is present in cslm 
-              hinc_skin = dmix * hcpw * (tfrez-t0(il)) ! mix layer cooling to tfrez
+                 hinc_skin = hinc_skin + dmix * hcpw * (t_ref-tfrez)! warm the water from tfrez to t_ref
+           else ! no ice in model and ref so just nudge the temperature
+                 hinc_skin = dmix * hcpw * (t_ref-t0(il))! warm/cool the water in skin layer based on mixed-layer depth this will get mixed down
            endif
+        elseif(lkiceh(il) == 0.) then ! zero ice is present in cslm and ice present in the reference
+           hinc_skin = dmix * hcpw * (tfrez-t0(il)) ! mix layer cooling to tfrez to encourage ice growth
         endif
 ! construct increment
         flx_skin(il)= amsk(il)*hinc_skin/tau_ss
      endif
   enddo
-  
+
   return
 end subroutine cslm_relax
 !> \file

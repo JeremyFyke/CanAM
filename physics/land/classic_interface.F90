@@ -216,7 +216,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
   logical :: leapnow      !< Leap year flag.
   integer :: N            !< timestep counter
 
-  real, dimension(ilg,im)   :: xdiffusrot(ilg,im) !<
+  real, dimension(ilg,im)   :: xdiffusrot !<
   real, dimension(ilg,ntld) :: co2rot             !< Variable description\f$[units]\f$
 
   ! =================================================================================
@@ -224,7 +224,8 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
   ! FLAG: nml, ilmos, jlmos (needed below) are computed in gatprep/classGatherPrep  
   !       which has been moved here instead of in main_core_driver. 
 
-  call classGatherPrep(class_gat%ilmos,class_gat%jlmos,pa%farerot,nml,1,ntld,im,ilg,ilgm,il1,il2)
+  !call classGatherPrep(class_gat%ilmos,class_gat%jlmos,pa%farerot,nml,1,ntld,im,ilg,ilgm,il1,il2)
+  call classGatherPrep(class_gat%ilmos,class_gat%jlmos,pa%farerot(:,1:ntld),nml,1,ntld,ntld,ilg,ilgl,il1,il2)
 
   if (nml > 0) then 
 
@@ -823,7 +824,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
     ! * Call CLASSIC.
     !***********************************************************************
   
-    call main_core_driver(nml,runyr,nday,ncount,iday,lastDOY,leapnow,N)
+    call main_core_driver(il2,nml,runyr,nday,ncount,iday,lastDOY,leapnow,N)
   
     ! =================================================================================
     ! Assign CanAM variables to equivalent CLASSIC variables.

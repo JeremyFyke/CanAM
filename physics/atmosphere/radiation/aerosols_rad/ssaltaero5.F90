@@ -43,40 +43,12 @@ subroutine ssaltaero5(exta,  exoma, exomga, fa, absa, &
   !     sload1: sea salt loading for fine mode                           c
   !     sload2: sea salt loading for coarse mode                         c
   !----------------------------------------------------------------------c
+  use psizes_19, only : nbs, nbl
   implicit none
-  real :: abs1
-  real :: abs2
-  real :: exom1
-  real :: exom2
-  real :: exomg1
-  real :: exomg2
-  real :: ext0551
-  real :: ext0552
-  real :: ext1
-  real :: ext2
-  real :: g1
-  real :: g2
-  real :: ga0551
-  real :: ga0552
-  integer :: i
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer :: j
-  integer :: k
   integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
-  integer :: nbl
-  integer :: nbs
-  real :: om0551
-  real :: om0552
-  real :: om1
-  real :: om2
-  real :: omasum
-  real :: rhmax
-  real :: tmass
-  real :: x
-  !
-  parameter (nbs = 4, nbl = 9)
   !
   !     * output arrays.
   !
@@ -104,18 +76,46 @@ subroutine ssaltaero5(exta,  exoma, exomga, fa, absa, &
   real, intent(in), dimension(ilg,lay) :: aload1 !< Aerosol loading for mode1 \f$[gram/gram]\f$
   real, intent(in), dimension(ilg,lay) :: aload2 !< Aerosol loading for mode2 \f$[gram/gram]\f$
   !==================================================================
-  ! physical (adjustable) parameters
+  !     Calculation of optical properties of sea salt in two bulk modes.
+  !     sea salt with two modes: accumulation mode with model radius
+  !     0.209 um, sigma 2.03; coarse mode with model radius 1.75 um,
+  !     sigma 2.03. density 2.24 kg/m^3
   !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
-  !
-  ! here is an example,
-  !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !     solar, se: specific extinction, oma: single scattering albedo,
+  !     ga: asymmetry factor, exta: extinction coefficient
+  !     factor 10000 because the unit of specific extinction for aerosol
+  !     is m^2/gram, while for gas is cm^2/gram, in raddriv we use same
+  !     dp (air density * layer thickness) is used for both ga and
+  !     aerosol. aload s salt aerosol loading in unit g (aerosol) / g
+  !     (air). tau = aload * specific extinction * air density *
+  !     layer thickness
+  !     data by g. lensins, code by j. li (2002, 2)
   !==================================================================
+  !
+  real :: abs1
+  real :: abs2
+  real :: exom1
+  real :: exom2
+  real :: exomg1
+  real :: exomg2
+  real :: ext0551
+  real :: ext0552
+  real :: ext1
+  real :: ext2
+  real :: g1
+  real :: g2
+  real :: ga0551
+  real :: ga0552
+  integer :: i
+  integer :: j
+  integer :: k
+  real :: om0551
+  real :: om0552
+  real :: om1
+  real :: om2
+  real :: omasum
+  real :: tmass
+  real :: x
   !
   !     * internal work arrays.
   !
@@ -135,90 +135,67 @@ subroutine ssaltaero5(exta,  exoma, exomga, fa, absa, &
   real, dimension(ilg,lay) :: sload552
   real   :: facss
   !
+  real, parameter :: rhmax = 0.95
+  !
   ! ccc jiangnan corrected parameters for band calculation
   !
-  data (((se(i,j,k), i = 1, 4), j = 1, nbs), k = 1, 2) / &
-                         1.391e+00, - 1.545e-01, 4.648e-02, 1.281e+00, &
-                         1.309e+00, 5.348e-02, 5.152e-02, 1.226e+00, &
-                         8.957e-01, 3.558e-01, 4.128e-02, 9.062e-01, &
-                         4.099e-01, 3.625e-01, 1.496e-02, 4.504e-01, &
-                         1.317e-01, - 7.488e-03, 4.379e-03, 1.218e-01, &
-                         1.362e-01, - 9.357e-03, 4.498e-03, 1.262e-01, &
-                         1.434e-01, - 1.308e-02, 4.664e-03, 1.330e-01, &
-                         1.554e-01, - 1.798e-02, 5.028e-03, 1.330e-01           /
+  se = reshape([1.391e+00, - 1.545e-01, 4.648e-02, 1.281e+00, &
+                1.309e+00, 5.348e-02, 5.152e-02, 1.226e+00, &
+                8.957e-01, 3.558e-01, 4.128e-02, 9.062e-01, &
+                4.099e-01, 3.625e-01, 1.496e-02, 4.504e-01, &
+                1.317e-01, - 7.488e-03, 4.379e-03, 1.218e-01, &
+                1.362e-01, - 9.357e-03, 4.498e-03, 1.262e-01, &
+                1.434e-01, - 1.308e-02, 4.664e-03, 1.330e-01, &
+                1.554e-01, - 1.798e-02, 5.028e-03, 1.330e-01], [4, nbs, 2])
   !
-  data (((sw(i,j,k), i = 1, 4), j = 1, nbs), k = 1, 2) / &
-                         3.938e-06, - 2.809e-06, 5.888e-09, 8.927e-06, &
-                         3.236e-04, - 2.417e-04, - 6.789e-07, 7.616e-04, &
-                         3.045e-03, - 1.918e-03, - 1.590e-04, 4.597e-03, &
-                         2.221e-01, - 6.472e-03, 1.382e-03, 3.493e-02, &
-                         3.277e-05, - 2.335e-05, 9.002e-08, 7.038e-05, &
-                         2.869e-03, - 2.044e-03, 4.838e-06, 6.325e-03, &
-                         1.950e-02, - 8.772e-03, - 1.112e-03, 2.904e-02, &
-                         2.218e-01, 3.505e-02, - 4.841e-03, 9.729e-02          /
+  sw = reshape([3.938e-06, - 2.809e-06, 5.888e-09, 8.927e-06, &
+                3.236e-04, - 2.417e-04, - 6.789e-07, 7.616e-04, &
+                3.045e-03, - 1.918e-03, - 1.590e-04, 4.597e-03, &
+                2.221e-01, - 6.472e-03, 1.382e-03, 3.493e-02, &
+                3.277e-05, - 2.335e-05, 9.002e-08, 7.038e-05, &
+                2.869e-03, - 2.044e-03, 4.838e-06, 6.325e-03, &
+                1.950e-02, - 8.772e-03, - 1.112e-03, 2.904e-02, &
+                2.218e-01, 3.505e-02, - 4.841e-03, 9.729e-02], [4, nbs, 2])
   !
-  data (((sg(i,j,k), i = 1, 4), j = 1, nbs), k = 1, 2) / &
-                         7.667e-01, 1.750e-02, - 2.244e-03, 6.964e-01, &
-                         7.764e-01, 2.025e-02, - 3.875e-04, 7.049e-01, &
-                         7.682e-01, 4.617e-02, 2.603e-04, 7.028e-01, &
-                         7.245e-01, 7.342e-02, - 3.145e-03, 6.550e-01, &
-                         8.102e-01, 7.596e-02, 1.021e-02, 7.908e-01, &
-                         8.030e-01, 7.067e-02, 3.140e-03, 7.784e-01, &
-                         7.973e-01, 4.625e-02, - 8.634e-04, 7.613e-01, &
-                         8.404e-01, 3.119e-02, - 2.783e-03, 7.470e-01          /
+  sg = reshape([7.667e-01, 1.750e-02, - 2.244e-03, 6.964e-01, &
+                7.764e-01, 2.025e-02, - 3.875e-04, 7.049e-01, &
+                7.682e-01, 4.617e-02, 2.603e-04, 7.028e-01, &
+                7.245e-01, 7.342e-02, - 3.145e-03, 6.550e-01, &
+                8.102e-01, 7.596e-02, 1.021e-02, 7.908e-01, &
+                8.030e-01, 7.067e-02, 3.140e-03, 7.784e-01, &
+                7.973e-01, 4.625e-02, - 8.634e-04, 7.613e-01, &
+                8.404e-01, 3.119e-02, - 2.783e-03, 7.470e-01], [4, nbs, 2])
   !
-  data (((sa(i,j,k), i = 1, 4), j = 1, nbl), k = 1, 2) / &
-                         1.300e-02, 2.315e-02, - 3.508e-04, 2.517e-03, &
-                         1.322e-02, 2.226e-02, - 4.119e-04, 3.647e-03, &
-                         4.858e-02, 7.799e-02, 7.454e-04, 1.185e-02, &
-                         2.469e-02, 2.915e-02, - 4.593e-04, 1.497e-02, &
-                         2.434e-02, 3.196e-02, - 3.737e-04, 1.115e-02, &
-                         4.888e-02, 7.948e-02, 1.013e-03, 6.968e-03, &
-                         9.355e-02, 1.607e-01, 3.343e-03, 1.769e-02, &
-                         6.312e-02, 9.555e-02, 8.945e-05, 3.203e-02, &
-                         2.530e-02, 2.432e-02, - 4.512e-04, 1.908e-02, &
-                         1.621e-02, 1.378e-02, 6.919e-04, 3.440e-03, &
-                         1.691e-02, 1.455e-02, 7.138e-04, 5.132e-03, &
-                         4.295e-02, 1.331e-02, 1.832e-03, 1.481e-02, &
-                         2.903e-02, 1.505e-02, 1.161e-03, 2.070e-02, &
-                         2.939e-02, 1.525e-02, 1.167e-03, 1.781e-02, &
-                         4.336e-02, 1.393e-02, 1.806e-03, 1.142e-02, &
-                         6.891e-02, 7.288e-03, 2.792e-03, 2.550e-02, &
-                         6.488e-02, 1.362e-02, 2.775e-03, 4.389e-02, &
-                         2.800e-02, 9.300e-03, 1.212e-03, 2.329e-02           /
+  sa = reshape([1.300e-02, 2.315e-02, - 3.508e-04, 2.517e-03, &
+                1.322e-02, 2.226e-02, - 4.119e-04, 3.647e-03, &
+                4.858e-02, 7.799e-02, 7.454e-04, 1.185e-02, &
+                2.469e-02, 2.915e-02, - 4.593e-04, 1.497e-02, &
+                2.434e-02, 3.196e-02, - 3.737e-04, 1.115e-02, &
+                4.888e-02, 7.948e-02, 1.013e-03, 6.968e-03, &
+                9.355e-02, 1.607e-01, 3.343e-03, 1.769e-02, &
+                6.312e-02, 9.555e-02, 8.945e-05, 3.203e-02, &
+                2.530e-02, 2.432e-02, - 4.512e-04, 1.908e-02, &
+                1.621e-02, 1.378e-02, 6.919e-04, 3.440e-03, &
+                1.691e-02, 1.455e-02, 7.138e-04, 5.132e-03, &
+                4.295e-02, 1.331e-02, 1.832e-03, 1.481e-02, &
+                2.903e-02, 1.505e-02, 1.161e-03, 2.070e-02, &
+                2.939e-02, 1.525e-02, 1.167e-03, 1.781e-02, &
+                4.336e-02, 1.393e-02, 1.806e-03, 1.142e-02, &
+                6.891e-02, 7.288e-03, 2.792e-03, 2.550e-02, &
+                6.488e-02, 1.362e-02, 2.775e-03, 4.389e-02, &
+                2.800e-02, 9.300e-03, 1.212e-03, 2.329e-02], [4, nbl, 2])
 
   !
-  data ((se055(i,k), i = 1, 4), k = 1, 2) / &
-                         1.415e+00, - 1.692e-01, 4.704e-02, 1.30086, &
-                         1.320e-01, - 7.585e-03, 4.385e-03, 0.12199             /
+  se055 = reshape([1.415e+00, - 1.692e-01, 4.704e-02, 1.30086, &
+                   1.320e-01, - 7.585e-03, 4.385e-03, 0.12199], [4, 2])
   !
-  data ((cw055(i,k), i = 1, 2), k = 1, 2) / &
-                         0.99999,  0.99999, &
-                         0.99999,  0.99999                                    /
+  cw055 = reshape([0.99999,  0.99999, &
+                   0.99999,  0.99999], [2, 2])
   !
-  data ((g055(i,k), i = 1, 4), k = 1, 2)  / &
-                        7.646e-01, 4.447e-02, - 1.197e-03, 0.69225, &
-                        7.731e-01, - 6.938e-02, 1.272e-02, 0.79106             /
+  g055 = reshape([7.646e-01, 4.447e-02, - 1.197e-03, 0.69225, &
+                  7.731e-01, - 6.938e-02, 1.272e-02, 0.79106], [4, 2])
   !
-  data rhmax /0.95/
-  !
-  !----------------------------------------------------------------------c
-  !     sea salt with two modes: accumulation mode with model radius     c
-  !     0.209 um, sigma 2.03; coarse mode with model radius 1.75 um,     c
-  !     sigma 2.03. density 2.24 kg/m^3                                  c
-  !                                                                      c
-  !     solar, se: specific extinction, oma: single scattering albedo,   c
-  !     ga: asymmetry factor, exta: extinction coefficient               c
-  !     factor 10000 because the unit of specific extinction for aerosol c
-  !     is m^2/gram, while for gas is cm^2/gram, in raddriv we use same  c
-  !     dp (air density * layer thickness) is used for both ga and       c
-  !     aerosol. aload s salt aerosol loading in unit g (aerosol) / g    c
-  !     (air). tau = aload * specific extinction * air density *         c
-  !     layer thickness                                                  c
-  !     data by g. lensins, code by j. li (2002, 2)                      c
-  !----------------------------------------------------------------------c
-  !
-  facss              =  0.90
+  facss  =  0.90
   do k = 1, lay
     do i = il1, il2
       srh(i,k)         =  min (rh(i,k), rhmax)
@@ -375,9 +352,9 @@ subroutine ssaltaero5(exta,  exoma, exomga, fa, absa, &
   end do ! loop 400
   !
   return
-end
+end subroutine ssaltaero5
 !> \file
 !> Calculation of optical properties of sea salt in two bulk modes.
-!! sea salt with two modes: accumulation mode with model radius 
-!! 0.209 um, sigma 2.03; coarse mode with model radius 1.75 um, 
+!! sea salt with two modes: accumulation mode with model radius
+!! 0.209 um, sigma 2.03; coarse mode with model radius 1.75 um,
 !! sigma 2.03. density 2.24 kg/m^3

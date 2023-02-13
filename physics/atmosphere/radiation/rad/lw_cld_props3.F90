@@ -3,9 +3,9 @@
 !!
 !! @author Jiangnan Li
 !
-subroutine lw_cld_props3(cldg, tauci, omci, gci, f2, & ! output
-                         dz, cld, clw, cic, radeqvw, radeqvi, & ! input
-                         cut, uu3, il1, il2, ilg, lay, ib)       ! control
+subroutine lw_cld_props3(tauci, omci, gci, f2, & ! output
+                         cld, wclw, wcli, radeqvw, radeqvi, & ! input
+                         cut, il1, il2, ilg, lay, ib)         ! control
   !
   !     * feb 10/2015 - j.li.     new version for gcm18+:
   !     *                         - revised ice cloud optical properties
@@ -29,15 +29,12 @@ subroutine lw_cld_props3(cldg, tauci, omci, gci, f2, & ! output
   !     *                         note that this means {taucl,omcl,gcl}
   !     *                         merely become scalars.
   !
+  use datcldop4, only :  awl => awl_2str, bwl => bwl_2str, cwl => cwl_2str, &
+                         ail, bil, cil
   implicit none
-  !
-  integer :: nbs
-  integer :: nbl
-  parameter (nbs = 4, nbl = 9)
   !
   !     * output data.
   !
-  real, intent(out) , dimension(ilg,lay) :: cldg !< Output cloud fraction in each model layer to be used in radiative transfer \f$[1]\f$
   real, intent(out) , dimension(ilg,lay) :: tauci !< Cloud optical depth \f$[1]\f$
   real, intent(out) , dimension(ilg,lay) :: omci !< Cloud single scattering albedo \f$[1]\f$
   real, intent(out) , dimension(ilg,lay) :: gci !< Cloud asymmetry factor \f$[1]\f$
@@ -45,15 +42,13 @@ subroutine lw_cld_props3(cldg, tauci, omci, gci, f2, & ! output
   !
   !     * input data.
   !
-  real, intent(in) , dimension(ilg,lay) :: dz   !< Layer geometeric thickness \f$[m]\f$
   real, intent(in) , dimension(ilg,lay) :: cld !< Input cloud fraction \f$[1]\f
-  real, intent(in) , dimension(ilg,lay) :: clw !< Cloud liquid water content \f$[gram/m^2]\f$
-  real, intent(in) , dimension(ilg,lay) :: cic !< Cloud ice water content \f$[gram/m^2]\f$
+  real, intent(in) , dimension(ilg,lay) :: wclw !< Cloud liquid water path \f$[gram/m^2]\f$
+  real, intent(in) , dimension(ilg,lay) :: wcli !< Cloud ice water path \f$[gram/m^2]\f$
   real, intent(in) , dimension(ilg,lay) :: radeqvw !< Liquid cloud effective radius \f$[um]\f$
   real, intent(in) , dimension(ilg,lay) :: radeqvi !< Ice cloud effective radius \f$[um]\f$
 
   real, intent(in) :: cut !< Minimum threshold for input cloud to be considered for radaitive transfer \f$[1]\f$
-  real, intent(in) :: uu3 !< Factor for perturbation method in longwave radiative transfer solution \f$[1]\f$
 
   integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
@@ -75,23 +70,8 @@ subroutine lw_cld_props3(cldg, tauci, omci, gci, f2, & ! output
   !==================================================================
   !
   !     * local data (scalar)
+  real, parameter :: uu3 = 1.1036383  !< Factor for perturbation method in longwave radiative transfer solution \f$[1]\f$
   !
-  real  :: aws
-  real  :: bws
-  real  :: cws
-  real  :: awl
-  real  :: bwl
-  real  :: cwl
-  real  :: ais
-  real  :: bis
-  real  :: cis
-  real  :: ail
-  real  :: bil
-  real  :: cil
-  real  :: wcdw
-  real  :: wcdi
-  real  :: wclw
-  real  :: wcli
   real  :: rew1
   real  :: rew2
   real  :: rew3
@@ -109,47 +89,38 @@ subroutine lw_cld_props3(cldg, tauci, omci, gci, f2, & ! output
   real  :: gcl
   real  :: y1
   real  :: y2
-  real :: absli
+  real  :: absli
   integer :: i
   integer :: k
   !
-  common / watop / aws(4,nbs), bws(4,nbs), cws(4,nbs), &
-                  awl(5,nbl), bwl(4,nbl), cwl(4,nbl)
-  common / iceop / ais(3,nbs), bis(4,nbs), cis(4,nbs), &
-                  ail(3,nbl), bil(4,nbl), cil(4,nbl)
-  !----------------------------------------------------------------------c
-  !     cloud radiative properties for radiation.                        c
-  !     taucs, omcs, gcs (taucl, omcl, gcl): optical depth, single       c
-  !     scattering albedo, asymmetry factor for solar (infrared).        c
-  !     radeqvw: effective radius(in micrometer) for water cloud         c
-  !     radeqvi: effective radius(in micrometer) for ice cloud           c
-  !     dg: geometry length for ice cloud                                c
-  !     wcdw (wcdi): liquid water (ice) content (in gram / m^3)          c
-  !     wclw (wcli): liquid water (ice) path length (in gram / m^2)      c
-  !     ccld: cloud fraction                                             c
-  !     parameterization for water cloud:                                c
-  !     dobbie, etc. 1999, jgr, 104, 2067-2079                           c
-  !     lindner, t. h. and j. li., 2000, j. clim., 13, 1797-1805.        c
-  !     parameterization for ice cloud:                                  c
-  !     ice cloud optical property based on yang et al. (2012) jas       c
-  !     and a serirs papers by group of u a &m and u wisconsin            c
-  !     dg is the effective diameter                                     c
+  !----------------------------------------------------------------------
+  !     cloud radiative properties for radiation.
+  !     taucs, omcs, gcs (taucl, omcl, gcl): optical depth, single
+  !     scattering albedo, asymmetry factor for solar (infrared).
+  !     radeqvw: effective radius(in micrometer) for water cloud
+  !     radeqvi: effective radius(in micrometer) for ice cloud
+  !     dg: geometry length for ice cloud
+  !     wcdw (wcdi): liquid water (ice) content (in gram / m^3)
+  !     wclw (wcli): liquid water (ice) path length (in gram / m^2)
+  !     ccld: cloud fraction
+  !     parameterization for water cloud:
+  !     dobbie, etc. 1999, jgr, 104, 2067-2079
+  !     lindner, t. h. and j. li., 2000, j. clim., 13, 1797-1805.
+  !     parameterization for ice cloud:
+  !     ice cloud optical property based on yang et al. (2012) jas
+  !     and a serirs papers by group of u a &m and u wisconsin
+  !     dg is the effective diameter
 
-  !----------------------------------------------------------------------c
+  !----------------------------------------------------------------------
   !
   do k = 1, lay
     do i = il1, il2
-      cldg(i,k) = cld(i,k)
       if (cld(i,k) <= cut) then
-        tauci(i,k)          =  0.0
-        omci(i,k)           =  0.0
-        gci(i,k)            =  0.0
-        f2(i,k)             =  0.0
+        tauci(i,k) =  0.0
+        omci(i,k)  =  0.0
+        gci(i,k)   =  0.0
+        f2(i,k)    =  0.0
       else
-        wcdw = clw(i,k)
-        wcdi = cic(i,k)
-        wclw = wcdw * dz(i,k)
-        wcli = wcdi * dz(i,k)
         rew1 = radeqvw(i,k)
         rew2 = rew1 * rew1
         rew3 = rew2 * rew1
@@ -157,7 +128,7 @@ subroutine lw_cld_props3(cldg, tauci, omci, gci, f2, & ! output
         dg2  = dg  * dg
         dg3  = dg2 * dg
         !
-        taulw =  wclw * (awl(1,ib) + awl(2,ib) * rew1 + &
+        taulw =  wclw(i,k) * (awl(1,ib) + awl(2,ib) * rew1 + &
                 awl(3,ib) / rew1 + awl(4,ib) / rew2  + &
                 awl(5,ib) / rew3)
         omlw  =  1.0 - (bwl(1,ib) + bwl(2,ib) / rew1 + &
@@ -165,16 +136,16 @@ subroutine lw_cld_props3(cldg, tauci, omci, gci, f2, & ! output
         glw   =  cwl(1,ib) + cwl(2,ib) / rew1 + &
                 cwl(3,ib) * rew1 + cwl(4,ib) * rew2
         !
-        !----------------------------------------------------------------------c
+        !----------------------------------------------------------------------
         !     since in yang, it is a param for absorptance depth
-        !----------------------------------------------------------------------c
+        !----------------------------------------------------------------------
         !
         absli =  ail(1,ib) + ail(2,ib) / dg + ail(3,ib) / dg2
         omli  =  1.0 - (bil(1,ib) + bil(2,ib) * dg + &
                 bil(3,ib) * dg2 + bil(4,ib) * dg3)
-        tauli =  wcli * (absli / (1.0 - omli))
-        gli   =  cil(1,ib) + cil(2,ib) * dg + cil(3,ib) * dg2 + &
-                cil(4,ib) * dg3
+        tauli =  wcli(i,k) * (absli / (1.0 - omli))
+        gli   =  cil(1,ib,1) + cil(2,ib,1) * dg + cil(3,ib,1) * dg2 + &
+                cil(4,ib,1) * dg3
         !
         taucl    =  taulw + tauli
         if (taucl > 0.) then
@@ -190,16 +161,14 @@ subroutine lw_cld_props3(cldg, tauci, omci, gci, f2, & ! output
         tauci(i,k) =  taucl
         omci(i,k)  =  omcl * tauci(i,k)
         f2(i,k)    =  gcl * gcl
-        gci(i,k)   = (gcl - f2(i,k)) / &
-                     (1.0 - f2(i,k))
-        gci(i,k)   =  - 0.5 * (1.0 - uu3 &
-                     * gci(i,k))
+        gci(i,k)   = (gcl - f2(i,k)) / (1.0 - f2(i,k))
+        gci(i,k)   =  - 0.5 * (1.0 - uu3 * gci(i,k))
       end if
     end do
   end do
 
   return
-end
+end subroutine lw_cld_props3
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

@@ -54,50 +54,22 @@ subroutine gasoptlgh6(taug, gwgh, dp, ib, ig, o3, q, co2, ch4, &
   !     dt:   layer temperature - 250 k                                  c
   !     inpt: number of the level for the standard input data pressures  c
   !----------------------------------------------------------------------c
+  use ckdlw4, only : gwl1gh, gwl2gh, gwl3gh, gwl4gh, gwl5gh, gwl7gh, gwl8gh, gwl9gh,    &
+                     cl1co2gh, cl2cfgh, cl2csgh, cl2h2ogh, cl3cfgh, cl3csgh, cl3h2ogh,  &
+                     cl4ch4gh, cl4h2ogh, cl4n2ogh, cl5cfgh, cl5csgh, cl5h2ogh, cl5o3gh, &
+                     cl7co2gh, cl7h2ogh, cl7o3gh, cl8h2ogh, cl9h2ogh, ntl
   implicit none
-  real, dimension(5,28,5) :: cl1co2gh
-  real, dimension(5,3) :: cl2cfgh
-  real, dimension(5,3) :: cl2csgh
-  real, dimension(5,28) :: cl2h2ogh
-  real, dimension(5,4) :: cl3cfgh
-  real, dimension(5,4) :: cl3csgh
-  real, dimension(5,28,3) :: cl3h2ogh
-  real, dimension(5,28,5) :: cl4ch4gh
-  real, dimension(5,28,5) :: cl4h2ogh
-  real, dimension(5,28,5) :: cl4n2ogh
-  real, dimension(5,4,2) :: cl5cfgh
-  real, dimension(5,4,2) :: cl5csgh
-  real, dimension(5,28,4) :: cl5h2ogh
-  real, dimension(5,28,4) :: cl5o3gh
-  real, dimension(5,28,7) :: cl7co2gh
-  real, dimension(5,28,4) :: cl7h2ogh
-  real, dimension(2) :: cl7o3gh
-  real, dimension(5,28,3) :: cl8h2ogh
-  real, dimension(5,28,6) :: cl9h2ogh
-  real, dimension(5) :: gw1gh
-  real, dimension(1) :: gw2gh
-  real, dimension(3) :: gw3gh
-  real, dimension(5) :: gw4gh
-  real, dimension(4) :: gw5gh
-  real, dimension(7) :: gw7gh
-  real, dimension(3) :: gw8gh
-  real, dimension(6) :: gw9gh
   real, intent(inout) :: gwgh
-  integer :: i
   integer, intent(in) :: ib
   integer, intent(in) :: ig
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer :: initaug
-  integer :: k
   integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
-  integer :: lc
   integer, intent(in) :: lev1  !< Vertical level at which pressure becomes greater than 1 hPa \f$[unitless]\f$
   integer, intent(in) :: mcont
-  integer :: ntl
   !
-  real, intent(inout), dimension(ilg,lay) :: taug !< Gas optical depth \f$[1]\f$
+  real, intent(out), dimension(ilg,lay) :: taug !< Gas optical depth \f$[1]\f$
   !
   real, intent(in), dimension(ilg,lay) :: dp !< Airmass path of a layer \f$[gram/cm^2]\f$
   real, intent(in), dimension(ilg,lay) :: q !< H2O mixing ratio \f$[gram/gram]\f$
@@ -124,38 +96,30 @@ subroutine gasoptlgh6(taug, gwgh, dp, ib, ig, o3, q, co2, ch4, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
 
-  !
-  common /bandl1gh/  gw1gh,  cl1co2gh
-  common /bandl2gh/  gw2gh,  cl2h2ogh, cl2csgh, cl2cfgh
-  common /bandl3gh/  gw3gh,  cl3h2ogh, cl3csgh, cl3cfgh
-  common /bandl4gh/  gw4gh,  cl4h2ogh, cl4n2ogh, cl4ch4gh
-  common /bandl5gh/  gw5gh,  cl5h2ogh, cl5o3gh, cl5csgh, cl5cfgh
-  !     (no band 6 for gh)
-  common /bandl7gh/  gw7gh,  cl7h2ogh, cl7co2gh, cl7o3gh
-  common /bandl8gh/  gw8gh,  cl8h2ogh
-  common /bandl9gh/  gw9gh,  cl9h2ogh
-  !
-  !     * number of vertical levels in absorber pressure-based coefficient
-  !     * array.
-  !
-  data ntl /28/
+  integer :: i
+  integer :: k
+  integer :: lc
+  real, pointer, dimension(:, :) :: coeff, coeff2, coeff3
   !
   !     * initaug is a switch used in tline1y (as "iplus") which
   !     * initializes taug to zero if its value is two. this is what
   !     * we require throughout this routine.
   !
-  data initaug /2/
+  integer, parameter :: initaug = 2
   !=======================================================================
+  taug = 0.0
+  !
   if (ib == 1) then
     !
     !----------------------------------------------------------------------c
     !     band (2500 - 2200 cm-1), nongray gaseous absorption of co2.     c
     !----------------------------------------------------------------------c
     !
-    call tline1z(taug, cl1co2gh(1,1,ig), co2, dp, dip, dt, inpt, &
+    coeff => cl1co2gh(:, :, ig)
+    call tline1z(taug, coeff, co2, dp, dip, dt, inpt, &
                  lev1, gh, ntl, initaug, il1, il2, ilg, lay)
     !
-    gwgh =  gw1gh(ig)
+    gwgh =  gwl1gh(ig)
     !
   else if (ib == 2) then
     !
@@ -163,14 +127,15 @@ subroutine gasoptlgh6(taug, gwgh, dp, ib, ig, o3, q, co2, ch4, &
     !     band (2200 - 1900 cm-1), nongray gaseous absorption of h2o      c
     !----------------------------------------------------------------------c
     !
-    call tline1z(taug, cl2h2ogh, q, dp, dip, dt, inpt, &
+    coeff => cl2h2ogh(:, :)
+    call tline1z(taug, coeff, q, dp, dip, dt, inpt, &
                  lev1, gh, ntl, initaug, il1, il2, ilg, lay)
     !
     lc =  3
     call tcontl1(taug, cl2csgh, cl2cfgh, q, dp, dip, dt, lc, inpt, &
                  mcont, gh, il1, il2, ilg, lay)
     !
-    gwgh =  gw2gh(ig)
+    gwgh =  gwl2gh
     !
   else if (ib == 3) then
     !
@@ -178,7 +143,8 @@ subroutine gasoptlgh6(taug, gwgh, dp, ib, ig, o3, q, co2, ch4, &
     !     band (1900 - 1400 cm-1), nongray gaseous absorption of h2o.     c
     !----------------------------------------------------------------------c
     !
-    call tline1z(taug, cl3h2ogh(1,1,ig), q, dp, dip, dt, inpt, &
+    coeff => cl3h2ogh(:, :, ig)
+    call tline1z(taug, coeff, q, dp, dip, dt, inpt, &
                  lev1, gh, ntl, initaug, il1, il2, ilg, lay)
     !
     if (ig == 1) then
@@ -188,7 +154,7 @@ subroutine gasoptlgh6(taug, gwgh, dp, ib, ig, o3, q, co2, ch4, &
       !
     end if
     !
-    gwgh =  gw3gh(ig)
+    gwgh =  gwl3gh(ig)
     !
   else if (ib == 4) then
     !
@@ -197,11 +163,13 @@ subroutine gasoptlgh6(taug, gwgh, dp, ib, ig, o3, q, co2, ch4, &
     !     and ch4. direct mapping method for h2o and ch4 and n2o           c
     !----------------------------------------------------------------------c
     !
-    call tline3z(taug, cl4h2ogh(1,1,ig), cl4ch4gh(1,1,ig), &
-                 cl4n2ogh(1,1,ig), q, ch4, an2o, dp, dip, dt, inpt, &
-                 lev1, gh, ntl, il1, il2, ilg, lay)
+    coeff  => cl4h2ogh(:, :, ig)
+    coeff2 => cl4ch4gh(:, :, ig)
+    coeff3 => cl4n2ogh(:, :, ig)
+    call tline3z(taug, coeff, coeff2, coeff3, q, ch4, an2o, &
+                 dp, dip, dt, inpt, lev1, gh, ntl, il1, il2, ilg, lay)
     !
-    gwgh =  gw4gh(ig)
+    gwgh =  gwl4gh(ig)
     !
   else if (ib == 5) then
     !
@@ -210,9 +178,10 @@ subroutine gasoptlgh6(taug, gwgh, dp, ib, ig, o3, q, co2, ch4, &
     !     direct mapping method                                            c
     !----------------------------------------------------------------------c
     !
-    call tline2z(taug, cl5h2ogh(1,1,ig), cl5o3gh(1,1,ig), q, o3, &
-                 dp, dip, dt, inpt, lev1, gh, ntl, &
-                 il1, il2, ilg, lay)
+    coeff  => cl5h2ogh(:, :, ig)
+    coeff2 => cl5o3gh(:, :, ig)
+    call tline2z(taug, coeff, coeff2, q, o3, &
+                 dp, dip, dt, inpt, lev1, gh, ntl, il1, il2, ilg, lay)
     !
     if (ig <= 2) then
       lc =  4
@@ -220,7 +189,7 @@ subroutine gasoptlgh6(taug, gwgh, dp, ib, ig, o3, q, co2, ch4, &
                    dt, lc, inpt, mcont, gh, il1, il2, ilg, lay)
     end if
     !
-    gwgh =  gw5gh(ig)
+    gwgh =  gwl5gh(ig)
     !
     !----------------------------------------------------------------------c
     !     band (800 - 980 cm-1), no gh                                    c
@@ -235,9 +204,10 @@ subroutine gasoptlgh6(taug, gwgh, dp, ib, ig, o3, q, co2, ch4, &
     !----------------------------------------------------------------------c
     !
     if (ig <= 4) then
-      call tline2z(taug, cl7h2ogh(1,1,ig), cl7co2gh(1,1,ig), q, co2, &
-                   dp, dip, dt, inpt, lev1, gh, ntl, &
-                   il1, il2, ilg, lay)
+      coeff  => cl7h2ogh(:, :, ig)
+      coeff2 => cl7co2gh(:, :, ig)
+      call tline2z(taug, coeff, coeff2, q, co2, &
+                   dp, dip, dt, inpt, lev1, gh, ntl, il1, il2, ilg, lay)
 
       !----------------------------------------------------------------------c
       !     simply add the o3 effect                                         c
@@ -252,11 +222,12 @@ subroutine gasoptlgh6(taug, gwgh, dp, ib, ig, o3, q, co2, ch4, &
       end if
     else
       !
-      call tline1z(taug, cl7co2gh(1,1,ig), co2, dp, dip, dt, inpt, &
+      coeff  => cl7co2gh(:, :, ig)
+      call tline1z(taug, coeff, co2, dp, dip, dt, inpt, &
                    lev1, gh, ntl, initaug, il1, il2, ilg, lay)
     end if
     !
-    gwgh =  gw7gh(ig)
+    gwgh =  gwl7gh(ig)
     !
   else if (ib == 8) then
     !
@@ -264,10 +235,11 @@ subroutine gasoptlgh6(taug, gwgh, dp, ib, ig, o3, q, co2, ch4, &
     !     band (340 - 540 cm-1), nongray gaseous absorption of h2o.       c
     !----------------------------------------------------------------------c
     !
-    call tline1z(taug, cl8h2ogh(1,1,ig), q, dp, dip, dt, inpt, &
+    coeff  => cl8h2ogh(:, :, ig)
+    call tline1z(taug, coeff, q, dp, dip, dt, inpt, &
                  lev1, gh, ntl, initaug, il1, il2, ilg, lay)
     !
-    gwgh =  gw8gh(ig)
+    gwgh =  gwl8gh(ig)
     !
   else if (ib == 9) then
     !
@@ -275,20 +247,21 @@ subroutine gasoptlgh6(taug, gwgh, dp, ib, ig, o3, q, co2, ch4, &
     !     band (0 - 340 cm-1), nongray gaseous absorption of h2o.         c
     !----------------------------------------------------------------------c
     !
-    call tline1z(taug, cl9h2ogh(1,1,ig), q, dp, dip, dt, inpt, &
+    coeff  => cl9h2ogh(:, :, ig)
+    call tline1z(taug, coeff, q, dp, dip, dt, inpt, &
                  lev1, gh, ntl, initaug, il1, il2, ilg, lay)
     !
-    gwgh =  gw9gh(ig)
+    gwgh =  gwl9gh(ig)
     !
   end if
   !
   return
-end
+end subroutine gasoptlgh6
 !> \file
 !> Compute gas optical thickness for correlated \f$k\f$-distribution quadrature points
 !! close to 1 in the accumulated probability space, where the gaseous absorption
 !! coeffcient is several order larger than the \f$k\f$ intervals not
 !! 1 in the accumulated probability space. For such large absorption,
-!! the radiative transfer can be much simplified.      
+!! the radiative transfer can be much simplified.
 !! using tlinE, etc. to deal with line absorption and tcontl to
-!! deal with water vapor continuum  
+!! deal with water vapor continuum

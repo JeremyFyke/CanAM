@@ -55,12 +55,11 @@ subroutine bcaero4 (exta, exoma, exomga, fa, absa, &
   !     fbcacc: fraction of bc in accum mode                             c
   !----------------------------------------------------------------------c
   !
+  use psizes_19, only : nbs, nbl
   use phys_consts, only : actfrc
   implicit none
   !
-  integer, parameter :: nbl = 9
   integer, parameter :: nblm1 = nbl - 1
-  integer, parameter :: nbs = 4
 
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$

@@ -763,7 +763,7 @@ contains
 ! -----------------------------------------------------------------------------
 
   subroutine n2o5hydro (ark, chdgrow, qtemp, qmair, h2ocpy, sfsaphs, &
-                        savetr, il1, il2)
+                        saverad, il1, il2)
 
   ! ----------------------------------------------------------------------------
   ! D. Plummer, April 14, 2008
@@ -783,7 +783,7 @@ contains
 
   integer, intent(in) :: il1, il2
 
-  real, intent(in) :: savetr
+  real, intent(in) :: saverad
   real, dimension(ilg,ilev), intent(in) :: h2ocpy, qmair, qtemp, sfsaphs
 
   ! Arrays ark and chdgrow are mostly filled by subroutine setrk05, except for
@@ -843,8 +843,8 @@ contains
                     * sfsaphs(i,k) * gfac * gfac * qmair(i,k) * r1
 
         ! Diagnostic output for PRGAM through the chemical diagnostic array
-        chdgrow(i,k,9 ) = chdgrow(i,k,9 ) + savetr*prgam
-        chdgrow(i,k,10) = chdgrow(i,k,10) + savetr*sfsaphs(i,k)
+        chdgrow(i,k,9 ) = chdgrow(i,k,9 ) + saverad*prgam
+        chdgrow(i,k,10) = chdgrow(i,k,10) + saverad*sfsaphs(i,k)
 
       endif
     enddo
@@ -1415,7 +1415,7 @@ contains
 ! -----------------------------------------------------------------------------
 
   subroutine chdiag (chltrow, chlsrow, chdgrow, oxlfr, an2, an0, qmair, &
-                     delm, rj, rk, co2_ppm, savetr, step, indxtrp,      &
+                     delm, rj, rk, co2_ppm, saverad, step, indxtrp,      &
                      indxlst, il1, il2, ilg, ilev, ntrac, jpspcs)
 
   ! Tracer specification routine for CanESM5
@@ -1428,7 +1428,7 @@ contains
   integer, intent(in) :: il1, il2, ilev, ilg, jpspcs, ntrac
   integer, dimension(ilg), intent(in) :: indxlst, indxtrp
 
-  real, intent(in) :: co2_ppm, savetr, step
+  real, intent(in) :: co2_ppm, saverad, step
   real, dimension(ilg,ilev), intent(in) :: delm, qmair
   real, dimension(jpspcs,ilg,ilev), intent(in) :: an2, an0
   real, dimension(jpntjv,ilg,ilev), intent(in)::  rj
@@ -1447,7 +1447,7 @@ contains
 
   do i = il1, il2
     do k = indxtrp(i), ilev
-      prx1 = savetr*delm(i,k) / (step*qmair(i,k))
+      prx1 = saverad*delm(i,k) / (step*qmair(i,k))
 
       chltrow(i,3)  = chltrow(i,3)  + prx1*(an2(2,i,k)  - an0(2,i,k))
       chltrow(i,8)  = chltrow(i,8)  + prx1*(an2(30,i,k) - an0(30,i,k))
@@ -1465,14 +1465,14 @@ contains
 
   do i = il1, il2
     do k = indxlst(i), indxtrp(i)
-      prx1 = savetr*delm(i,k) / (step*qmair(i,k))
+      prx1 = saverad*delm(i,k) / (step*qmair(i,k))
       chlsrow(i,3) = chlsrow(i,3) + prx1*(an2(2,i,k)-an0(2,i,k))
     enddo
   enddo
 
   do i = il1, il2
     do k = 1, indxtrp(i)-1
-      prx1 = savetr*delm(i,k) / (step*qmair(i,k))
+      prx1 = saverad*delm(i,k) / (step*qmair(i,k))
 
       chlsrow(i,8)  = chlsrow(i,8)  + prx1*(an2(30,i,k) - an0(30,i,k))
       chlsrow(i,11) = chlsrow(i,11) + prx1*(an2(31,i,k) - an0(31,i,k))
@@ -1489,7 +1489,7 @@ contains
 
   do i = il1, il2
     do k = indxtrp(i), ilev
-      prx1 = savetr*delm(i,k)/qmair(i,k)
+      prx1 = saverad*delm(i,k)/qmair(i,k)
 
       an43 = 0.20946*qmair(i,k)     ! O2
       an44 = 0.78084*qmair(i,k)     ! N2
@@ -1560,7 +1560,7 @@ contains
           + rj(29,i,k)*an46 + rj(36,i,k)*an2(8,i,k)
 
       pr3 = rj(26,i,k)*an2(27,i,k) + rj(28,i,k)*an2(30,i,k)
-      chdgrow(i,k,1) = chdgrow(i,k,1) + savetr*(pr1+pr3+max(b1,0.0)+max(c1,0.0))
+      chdgrow(i,k,1) = chdgrow(i,k,1) + saverad*(pr1+pr3+max(b1,0.0)+max(c1,0.0))
     enddo
   enddo
 
@@ -1591,7 +1591,7 @@ contains
           + rk(6,i,k)*an2(31,i,k) + rk(75,i,k)*an2(30,i,k)   &
           + rk(76,i,k)*an2(2,i,k)+rk(78,i,k)*an2(35,i,k)+ rk(92,i,k)*an2(38,i,k)
 
-      chdgrow(i,k,2) = chdgrow(i,k,2) + savetr*(zl1*an2(1,i,k)  &
+      chdgrow(i,k,2) = chdgrow(i,k,2) + saverad*(zl1*an2(1,i,k)  &
                      + zl2*an2(2,i,k) + zl3*an2(3,i,k)-min(b1,0.0)-min(c1,0.0))
     enddo
   enddo
@@ -1599,7 +1599,7 @@ contains
   ! CH4 chemical destruction
   do k = 1, ilev
     do i = il1, il2
-      chdgrow(i,k,3) = chdgrow(i,k,3) + savetr*an2(31,i,k)  &
+      chdgrow(i,k,3) = chdgrow(i,k,3) + saverad*an2(31,i,k)  &
                      * ( rk(6,i,k)*an2(3,i,k) + rk(63,i,k)*an2(5,i,k) &
                      + rk(65,i,k)*an2(12,i,k) + rj(24,i,k) + rj(25,i,k) )
     enddo
@@ -1608,14 +1608,14 @@ contains
   ! Average OH concentration
   do k = 1, ilev
     do i = il1, il2
-      chdgrow(i,k,4) = chdgrow(i,k,4) + savetr*an2(5,i,k)
+      chdgrow(i,k,4) = chdgrow(i,k,4) + saverad*an2(5,i,k)
     enddo
   enddo
 
   ! Average rate constant for N2O5 hydrolysis
   ! do k=1,ilev
   !   do i=il1,il2
-  !     chdgrow(i,k,10) = chdgrow(i,k,10) + savetr*rk(99,i,k)
+  !     chdgrow(i,k,10) = chdgrow(i,k,10) + saverad*rk(99,i,k)
   !   enddo
   ! enddo
 
@@ -1647,7 +1647,7 @@ contains
           +     rj(26,i,k)*an2(27,i,k) + rj(27,i,k)*an2(27,i,k)     &
           +     rj(28,i,k)*an2(30,i,k) + rj(29,i,k)*an46 + rj(36,i,k)*an2(8,i,k)
 
-      chdgrow(i,k,11) = chdgrow(i,k,11) + savetr*(pr1 + pr2)
+      chdgrow(i,k,11) = chdgrow(i,k,11) + saverad*(pr1 + pr2)
     enddo
   enddo
 
@@ -1682,7 +1682,7 @@ contains
       prx1 = zl1*an2(1,i,k) + zl2*an2(2,i,k) + zl3*an2(3,i,k)   &
            + zl9*an2(9,i,k) + zl10*an2(10,i,k) + zl11*an2(11,i,k)
 
-      chdgrow(i,k,12) = chdgrow(i,k,12) + savetr*prx1
+      chdgrow(i,k,12) = chdgrow(i,k,12) + saverad*prx1
 
       oxlfr(i,k) = prx1 / ( an2(1,i,k) + an2(2,i,k) + an2(3,i,k)  &
                           + an2(9,i,k) + an2(10,i,k) + an2(11,i,k) )
@@ -1692,7 +1692,7 @@ contains
   ! Average NO3 concentration
   do k = 1, ilev
     do i = il1, il2
-      chdgrow(i,k,14) = chdgrow(i,k,14) + savetr*an2(10,i,k)
+      chdgrow(i,k,14) = chdgrow(i,k,14) + saverad*an2(10,i,k)
     enddo
   enddo
   !

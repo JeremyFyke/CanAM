@@ -11,8 +11,8 @@ subroutine xttemip(xemis,docem1,docem2,docem3,docem4,dbcem1, &
                    sstkrow,sfirrow,bairrow,bsfcrow,bbiorow, &
                    bshirow,bstkrow,bfirrow,oairrow,osfcrow, &
                    obiorow,oshirow,ostkrow,ofirrow,fbbcrow, &
-                   fairrow,pressg,dshj,zf,zfs,ztmst,levwf, &
-                   levair,iso2,il1,il2,ilg,ilev,ntrac)
+                   fairrow,pressg,dshj,zf,zfs,ztmst,zair,   &
+                   levwf,levair,iso2,il1,il2,ilg,ilev,ntrac)
   !
   use phys_consts, only : grav
   implicit none
@@ -30,6 +30,7 @@ subroutine xttemip(xemis,docem1,docem2,docem3,docem4,dbcem1, &
   real, intent(in) :: psuef1 !< Variable description\f$[units]\f$
   real, intent(in) :: psuef2 !< Variable description\f$[units]\f$
   real, intent(in) :: psuef3 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(levair) :: zair  !< Reference heights for aircraft emissions \f$[m]\f$
   real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
   real, intent(in), dimension(ilg,ilev)  :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev)  :: zf !< Variable description\f$[units]\f$
@@ -78,11 +79,7 @@ subroutine xttemip(xemis,docem1,docem2,docem3,docem4,dbcem1, &
   real, parameter :: wrat = wamsul/wso2
   real, parameter :: oc2pom = 1.4
   real, dimension(6), parameter :: zwf = [100., 500., 1000., 2000., 3000., 6000.]
-  real, dimension(25), parameter :: zair = &
-            [610., 1220., 1830., 2440., 3050., 3660., 4270., &
-            4880., 5490., 6100., 6710., 7320., 7930., 8540., &
-            9150., 9760.,10370.,10980.,11590.,12200.,12810., &
-           13420.,14030.,14640.,15250. ]
+  !
   !==================================================================
   !
   real :: bbbe

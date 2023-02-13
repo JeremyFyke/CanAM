@@ -33,29 +33,18 @@ subroutine planck3(bf, bst, urbf, bf0, urbf0, dbf, tfull, gtt, &
   !     fit)                                                             c
   !----------------------------------------------------------------------c
   implicit none
-  real :: dt
-  integer :: i
   integer, intent(in) :: ib
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer :: j
-  integer :: k
-  integer :: km1
-  integer :: kp1
   integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
-  integer :: m
   integer, intent(in) :: ntile  !< Number of surface tiles in an atmospheric column \f$[unitless]\f$
-  real :: rtstand
-  real :: u
-  real :: xx0
-  real :: xxt
   !
-  real, intent(inout), dimension(ilg,lev) :: bf !< Blackbody intensity integrated over each 
+  real, intent(inout), dimension(ilg,lev) :: bf !< Blackbody intensity integrated over each
                                                 !! band at each level \f$[W/m^2/sr]\f$
   real, intent(inout), dimension(ilg) :: bf0 !< BF at TOA \f$[W/m^2/sr]\f$
-  real, intent(inout), dimension(ilg,lay) :: urbf !< Diffuse factor times the difference of 
+  real, intent(inout), dimension(ilg,lay) :: urbf !< Diffuse factor times the difference of
                                                   !! log(BF) for two neighbor levels used in
                                                   !! exponential source function \f$[units]\f$
   real, intent(inout), dimension(ilg) :: urbf0 !< This is something \f$[units]\f$
@@ -78,16 +67,25 @@ subroutine planck3(bf, bst, urbf, bf0, urbf0, dbf, tfull, gtt, &
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
+  real :: dt
+  integer :: i
+  integer :: j
+  integer :: k
+  integer :: km1
+  integer :: kp1
+  integer :: m
+  real :: xx0
+  real :: xxt
   !
   !     * internal work array.
   !
   real, dimension(ilg,lay) :: xx
-  real, dimension(6,9) :: xp
-  data  u / 0.60653066 /, rtstand / 0.0040816327 /
-  data ((xp(i,j), i = 1, 6), j = 1, 9) / &
-                      - 2.9876423e+00,    1.3660089e+01,   - 1.2944461e+01, &
+  real, parameter :: u = 0.60653066
+  real, parameter :: rtstand = 0.0040816327
+  real, parameter, dimension(6, 9) :: xp = reshape( &
+                    [ - 2.9876423e+00,    1.3660089e+01, - 1.2944461e+01, &
                       1.1775748e+01,   - 1.9236798e+01,    2.3584435e+01, &
-                      - 1.6414103e+00,    1.1898535e+01,   - 1.1262182e+01, &
+                      - 1.6414103e+00,    1.1898535e+01, - 1.1262182e+01, &
                       1.0236863e+01,   - 1.6677772e+01,    2.0423136e+01, &
                       6.5215205e-01,    9.2657366e+00,   - 8.5872301e+00, &
                       7.6765044e+00,   - 1.2287254e+01,    1.4990547e+01, &
@@ -102,7 +100,7 @@ subroutine planck3(bf, bst, urbf, bf0, urbf0, dbf, tfull, gtt, &
                       2.7856424e+00,    2.8179582e+00,   - 2.3780464e+00, &
                       2.1432949e+00,   - 3.4540206e+00,    4.1814100e+00, &
                       2.4623332e+00,    1.8731841e+00,   - 1.3659538e+00, &
-                      1.1484948e+00,   - 1.5975564e+00,    1.7791135e+00 /
+                      1.1484948e+00,   - 1.5975564e+00,    1.7791135e+00], [6,9])
   !
   do i = il1, il2
     dt          =  tfull(i,1) * rtstand - 1.0
@@ -154,7 +152,7 @@ subroutine planck3(bf, bst, urbf, bf0, urbf0, dbf, tfull, gtt, &
   end do ! loop 205
   !
   return
-end
+end subroutine planck3
 !> \file
 !> Calculation of Planck function which is valid in the range 120 - 360 K.
 !! There are two types of solutions, linear and logrithm assumption

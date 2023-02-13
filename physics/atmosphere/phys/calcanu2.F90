@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine calcanu2(anu, & ! output
-                    cld, qcwvar, il1, il2, ilg, lay, mcica)     ! input
+                    cld, qcwvar, il1, il2, ilg, lay, use_mcica)     ! input
 
   !     * feb 13/2008 - jason cole. new version for gcm15h:
   !     *                           no cloud block minimum anu if mcica.
@@ -28,7 +28,7 @@ subroutine calcanu2(anu, & ! output
   integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: lay   !< Number of vertical layers \f$[unitless]\f$
-  integer, intent(in) :: mcica   !< Switch to use McICA or determinstic radiative transfer (0=deterministic, 1=McICA) \f$[unitless]\f$
+  logical, intent(in) :: use_mcica   !< Switch to use McICA or determinstic radiative transfer \f$[unitless]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -67,7 +67,7 @@ subroutine calcanu2(anu, & ! output
     end do ! il
   end do ! k
 
-  if (mcica == 0) then
+  if (.not. use_mcica) then
     !===================================================================
     !       * following needed for the 1d radiation code of li (non_mcica !)
     !       * minimum anu, it is extremely important to ensure consistency
@@ -103,7 +103,7 @@ subroutine calcanu2(anu, & ! output
         end if
       end do ! il
     end do ! k
-  end if ! mcica
+  end if ! use_mcica
 
   return
 end subroutine calcanu2

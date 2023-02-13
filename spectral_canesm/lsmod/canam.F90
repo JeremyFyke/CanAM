@@ -563,7 +563,8 @@ program canam
   use agcm_types_mod,  only : phys_options
   use agcm_types_mod,  only : phys_diag
   use times_mod,   only : delt, ifdiff, kstart, ktotal, ndays,  &
-                          nsecs, iday, lday, mday, mdayt, incd
+                          nsecs, iday, lday, mday, mdayt, incd, &
+                          kount, gmt
   use phys_consts, only : grav, rgas, rgocp, rayon, pi, fvort, daylnt, tfrez, &
                           hs, hv, gtfsw
   use core_arrays_mod
@@ -626,7 +627,6 @@ program canam
   real :: fs
   real :: ft
   real :: fx
-  real :: gmt
 
   integer :: i
   integer :: ibuf2
@@ -669,7 +669,6 @@ program canam
   integer :: k
   integer :: kfinal
   integer :: khem
-  integer :: kount
   integer :: kount_inst_extragwd
   integer :: kstartc
   integer :: ksteps
@@ -2822,9 +2821,8 @@ end if
 #ifndef with_MPI_
                      four1p,    fourp1,  &
 #endif
-                     alfmod, il1,  il2,   il1z, il2z, lev, &
+                     alfmod, il1,  il2,   il1z, il2z, lev, dt, &
                      tracna, ntrspec, inp,  ivtau, itrac, ptoit, ifax, trigs, &
-                     kount,    gmt,     day,     dt, &
                      ag, ah, bg, bh, acg, ach, bcg, bch, db, &
                      tficqj, tficxj, tmomj, totenerj, tphsxj, tracolj, tscalj, &
                      qmomj, scalj, bwgk, qfso, xsfx, xtvi, &

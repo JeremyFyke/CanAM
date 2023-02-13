@@ -11,7 +11,7 @@
 
  contains
  subroutine gas_chem(pa, xrow, qrow, throw, tfrow, pressg, shj, shtj, &
-                     cszchem, savetr, dtadv, kount, msg, il1, il2, ilg)
+                     cszchem, saverad, dtadv, kount, msg, il1, il2, ilg)
 !
   use agcm_types_mod,   only: phys_arrays_type
   use psizes_19,        only: ilev, nbs, ntrac
@@ -23,7 +23,7 @@
   implicit none
 
   real,    intent(in) :: dtadv  !< Advective timestep for atmospheric model \f$[seconds]\f$
-  real,    intent(in) :: savetr !<
+  real,    intent(in) :: saverad !<
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
@@ -62,7 +62,7 @@
               acemphs, pa%sfemrow, pa%vddprow,        &
               pa%vdsfrow, sfsaphs, pa%clifrow,        &
               pa%csalrol, ssadphs, pressg, shj, shtj, &
-              throw, tfrow, cszchem, dtadv, savetr,   &
+              throw, tfrow, cszchem, dtadv, saverad,  &
               iday, kount, il1, il2, msg, nbs)
 
     ! Take copy of ozone in lowest model layer for high-frequency output

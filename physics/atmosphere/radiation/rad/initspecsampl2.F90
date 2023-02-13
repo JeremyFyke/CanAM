@@ -3,8 +3,8 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine initspecsampl2(nsample_sw,nsample_lw,nbs,nbl, &
-                          maxng, ivers, iradforce, max_sam)
+subroutine initspecsampl2(nsample_sw, nsample_lw, nbs, nbl, &
+                          maxng, ivers, lradforce, max_sam)
   !
   ! apr 30/2012  - j.cole. new version for gcm16:
   !                        add extra check, which requires passing
@@ -42,7 +42,7 @@ subroutine initspecsampl2(nsample_sw,nsample_lw,nbs,nbl, &
   integer, intent(in) :: nbl   !< Number of wavelength intervals for thermal radiative transfer \f$[unitless]\f$
   integer, intent(in) :: maxng !< Variable description\f$[units]\f$
   integer, intent(in) :: ivers !< Variable description\f$[units]\f$
-  integer, intent(in) :: iradforce !< Variable description\f$[units]\f$
+  logical, intent(in) :: lradforce !< Variable description\f$[units]\f$
   integer, intent(in) :: max_sam !< Variable description\f$[units]\f$
 
   integer, intent(out) , dimension(nbs,maxng,2) :: nsample_sw !< NSAMPLE_*(:,:,1) is for GH=.FALSE. and NSAMPLE_*(:,:,2) is for GH = .TRUE.\f$[units]\f$
@@ -146,7 +146,7 @@ subroutine initspecsampl2(nsample_sw,nsample_lw,nbs,nbl, &
   !
   !     * extra checks.
   !
-  if (iradforce /= 0) then
+  if (lradforce) then
     if (sum(nsample_lw) > max_sam .or. &
         sum(nsample_lw) > max_sam) then
       call xit('INITSPECSAMPL2/RADDRIV8', - 999)
@@ -154,7 +154,7 @@ subroutine initspecsampl2(nsample_sw,nsample_lw,nbs,nbl, &
   end if
 
   return
-end
+end subroutine initspecsampl2
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

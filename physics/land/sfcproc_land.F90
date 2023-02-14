@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 
-  subroutine sfcproc_land(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,                  &
+  subroutine sfcproc_land(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot, cdhrot,                  &
                           z0_momentum_rot, z0_heat_rot, qgrot, qfsrot,                 &
                           qgrow, cdhrow, cdmrow, z0_momentum_row, z0_heat_row,         &
                           efrow, fcrol, fgrol, fcsrol, fgsrol,  &
@@ -14,7 +14,7 @@
                           fcanrow, tarow, qarow, zrfmrow, zrfhrow, presrow,            &
                           radj, arearow, dlonrow, depbrox, vddprox, vdsfrox,           &
                           zdmrow,  zdhrow, vpdrow, tadprow, padrrow, rhoarow,          &
-                          rhsirow, rpcprow, trpcrow, spcprow, tspcrow, fnrol, cdml,    &
+                          rhsirow, rpcprow, trpcrow, spcprow, tspcrow, fnrol, cdml, cdhl,    &
                           z0_momentum_land, z0_heat_land,                              &
                           lfsdbrot, lfsfbrot, lfssbrot, asvdrot, asidrot, pregat,      &
                           kstart, kount, gmt, delt, iday, il1, il2, jlat,              &
@@ -53,6 +53,7 @@
   real, intent(out),   dimension(ilg)  :: fgsrol !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg)  :: fcsrol !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg)  :: cdml !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg)  :: cdhl !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg)  :: z0_momentum_land !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg)  :: z0_heat_land !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg)  :: vmodsbs !< Variable description\f$[units]\f$
@@ -116,6 +117,7 @@
   real, intent(out), dimension(ilg) :: snorowl !< Variable description\f$[units]\f$
 
   real, intent(out), dimension(ilg,im) :: cdmrot !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,im) :: cdhrot !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg,im) :: z0_momentum_rot  !< tiled surface roughness for momentum \f$[m]\f$ 
   real, intent(out), dimension(ilg,im) :: z0_heat_rot  !< tiled surface roughness for momentum \f$[m]\f$
   real, intent(out), dimension(ilg,im) :: qgrot !< Variable description\f$[units]\f$
@@ -179,7 +181,7 @@
   !=======================================================================
   !     * zero out rot work arrays for initialization.
   !
-  cdmrot = 0.    ; hfsrot = 0.    ; qfsrot = 0.    ; qgrot = 0.
+  cdmrot = 0.    ; cdhrot = 0. ; hfsrot = 0.    ; qfsrot = 0.    ; qgrot = 0.
   z0_momentum_rot = 0.;  z0_heat_rot = 0.
   !
   !     * zero out sampled variables which are averaging over all tiles.
@@ -240,7 +242,7 @@
   else
 
     call class_ctem(hfsrol, hflrol, qfsrol, pa%tfxrow, pa%qfxrow, hfsrot, cdmrot, &
-                    z0_momentum_rot, z0_heat_rot,                                 &
+                    cdhrot, z0_momentum_rot, z0_heat_rot,                                 &
                     qgrot, qfsrot, qgrow, cdhrow, cdmrow, z0_momentum_row,        &
                     z0_heat_row, efrow, pa%gsnorow,                               &
                     pa%rof3hrol, fcrol, fgrol, fcsrol, fgsrol,                    &
@@ -269,7 +271,7 @@
                     pa%thfcrot, pa%psiwrot, pa%thlwrot, pa%socirot, pa%zbtwrot,   &
                     lc_isndrot, lc_igdrrot, ulrow, vlrow, vmodl, gustrol, co2row, &
                     dlonrow, bsfrac, smfrac, gtrowl, snorowl, fnrol, vmodsbs,     &
-                    gtrowbs, ustarbs, cdml, z0_momentum_land, z0_heat_land,       &
+                    gtrowbs, ustarbs, cdml, cdhl, z0_momentum_land, z0_heat_land,       &
                     fcanrow, lnz0row, tarow, qarow,       &
                     zrfmrow, zrfhrow, prerow, pa%dpthrot, pa%drnrot, pa%tbasrot,  &
                     pa%fnrow, smltrol, pa%fsfrot, pa%fdlrot, pa%fsvrot, pa%fsirot, &

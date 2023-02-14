@@ -24,7 +24,7 @@ module pbl_diag_mod
                            pressg,                                             & 
                            shj, shtj, sgj, sgbj, shtxkj,                       &
                            ilev, ntrac, il1, il2, ilg,                         &
-                           cdm, zspd,ishf)
+                           cdm, cdh, zspd,ishf,z0_momentum,z0_heat)
 
            use agcm_types_mod,  only: phys_arrays_type
 
@@ -85,10 +85,12 @@ module pbl_diag_mod
            !real, intent(in),    dimension(ilg,im)     :: zclf   !< Variable description\f$[units]\f$
            !real, intent(in),    dimension(ilg)        :: qgrow  !< Variable description\f$[units]\f$
            real, intent(in),    dimension(ilg)        :: cdm    !< Variable description\f$[units]\f$
+           real, intent(in),    dimension(ilg)        :: cdh    !< Variable description\f$[units]\f$
            !real, intent(in),    dimension(ilg)        :: qfsrol !< Variable description\f$[units]\f$
            !real, intent(in),    dimension(ilg)        :: hfsrol !< Variable description\f$[units]\f$
            real, intent(in),    dimension(ilg)        :: zspd   !< Variable description\f$[units]\f$
-
+           real, intent(in),    dimension(ilg)        :: z0_momentum
+           real, intent(in),    dimension(ilg)        :: z0_heat
            ! * internal arrays
            real, dimension(ilg,ilev) :: p_therm_mid            !< Pressure on thermodynamic mid-levels \f$[Pa]\f$
            real, dimension(ilg,ilev) :: z_therm_mid            !< Physical height of thermodynamic mid-levels \f$[m]\f$
@@ -135,11 +137,15 @@ module pbl_diag_mod
            ! Estimate the boundary layer state variables at predefined heights above the surface
            if (phys_diag%switch_pbl_state_heights) then 
                print*, "Carsten is in the new module"
+               print*, "The size of the cdm is ", size(cdm)
+               print*, "The size of the cdh is ", size(cdh)
+               print*, "The sizes of z0_momentum and z0_heat are ", size(z0_momentum),size(z0_heat)
                call pbl_state_heights( pbl_trow, pbl_qrow, pbl_urow, pbl_vrow, pbl_xrow,  & 
                                        throw, qrow, urow, vrow, xrow,                     &
                                        z_therm_mid, shtxkj, p_therm_mid,                  & 
                                        ilg, il1, il2, ilev, ntrac,                        & 
-                                       cdm, zspd, phys_arrays%ilmorol, phys_arrays%uerol)
+                                       cdm, cdh, zspd, phys_arrays%ilmorol, phys_arrays%uerol, &
+                                       z0_momentum, z0_heat)
                if (ishf/=0) then
                   savehf         = 1./real(ishf)
                   do il=il1,il2
@@ -171,7 +177,8 @@ module pbl_diag_mod
                                      throw, qrow, urow, vrow, xrow,                     &
                                      z_therm_mid,  shtxkj, p_therm_mid,                 & 
                                      ilg, il1, il2, ilev, ntrac,                        &
-                                     cdm, zspd, inv_monin_obukhov_length, ustar)
+                                     cdm, cdh, zspd, inv_monin_obukhov_length, ustar,        &
+                                     z0_momentum, z0_heat)
           
            use interpolation,   only: pw_linear_inter_1d    
            use agcm_types_mod,  only: phys_options,    &       !> derived type for physical options
@@ -200,6 +207,7 @@ module pbl_diag_mod
            real, intent(in), dimension(ilg,ilev)       :: throw !< Physics internal field for temperature \f$[K]\f$
 
            real, intent(in), dimension(ilg)            :: cdm                       !< Drag coefficient
+           real, intent(in), dimension(ilg)            :: cdh                       !< Drag coefficient
            real, intent(in), dimension(ilg)            :: zspd                      !< wind speed at lower model level sqrt(u**2+v**2)
            real, intent(in), dimension(ilg)            :: inv_monin_obukhov_length  !< Inverse Monin-Obukhov length \f$[m^{-1}]\f$
            real, intent(in), dimension(ilg)            :: ustar                     !< Friction velocity \f$[m s$^{-1}]\f$
@@ -210,6 +218,9 @@ module pbl_diag_mod
            integer, intent(in) :: ilev  !< Total number of atmospheric levels \f$[unitless]\f$
            integer, intent(in) :: ntrac
 
+           real, intent(in),    dimension(ilg)        :: z0_momentum
+           real, intent(in),    dimension(ilg)        :: z0_heat
+           
            real :: ustar1   !< friction velocity (\f$m s^{-1}\f$) 
            real :: rho     !< density (\f$ kg m^{-3}\f$)
            real :: rfx     !<  
@@ -255,8 +266,9 @@ module pbl_diag_mod
 
                  !print*, "--------------- PBL HEIGHTS ----------------"
                  do while (phys_diag%z_pbl_state(l) < z_therm_mid(i,ilev))
-                    !print*, "z:", phys_diag%z_pbl_state(l), z_therm_mid(i,ilev)
-                    !print*, inv_monin_obukhov_length(i), vkc, ustar(i),ustar1
+                    print*, "z:", phys_diag%z_pbl_state(l), z_therm_mid(i,ilev)
+                    print*, inv_monin_obukhov_length(i), vkc, ustar(i),ustar1,z0_momentum(i),z0_heat(i)
+                    print*, cdh(i)/ustar(i)
                     l = l + 1
 
                  end do 
@@ -275,14 +287,14 @@ module pbl_diag_mod
                  call pw_linear_inter_1d(ilev, log(z_therm_mid(i,:)), xrow(i,:,trac),   &
                                         (phys_diag%iz_pbl_state)-l+1, log(phys_diag%z_pbl_state(l:)), pbl_xrow(i,l:,trac)) 
               end do 
-              !print*, "PBL - temp:", pbl_trow(i,:)
-              !print*, "SIM - temp:", throw(i,(ilev-phys_diag%iz_pbl_state):)
-              !print*, "PBL - u-wind:", pbl_urow(i,:)
-              !print*, "SIM - u-wind:", urow(i,(ilev-phys_diag%iz_pbl_state):)
-              !print*, "PBL - Q:", pbl_qrow(i,:)
-              !print*, "SIM - Q:", qrow(i,(ilev-phys_diag%iz_pbl_state):)
-              !print*, "CD :", cdm(i)
-              !print*, "surface wind", zspd(i), sqrt(urow(i,ilev)**2 + vrow(i,ilev)**2)
+              print*, "PBL - temp:", pbl_trow(i,:)
+              print*, "SIM - temp:", throw(i,(ilev-phys_diag%iz_pbl_state):)
+              print*, "PBL - u-wind:", pbl_urow(i,:)
+              print*, "SIM - u-wind:", urow(i,(ilev-phys_diag%iz_pbl_state):)
+              print*, "PBL - Q:", pbl_qrow(i,:)
+              print*, "SIM - Q:", qrow(i,(ilev-phys_diag%iz_pbl_state):)
+              print*, "CD :", cdm(i)
+              print*, "surface wind", zspd(i), sqrt(urow(i,ilev)**2 + vrow(i,ilev)**2)
               !do trac = 1,ntrac
               !   print*, "PBL - X:", trac, pbl_xrow(i,:,trac)
               !   print*, "SIM - X:", trac, xrow(i,(ilev-phys_diag%iz_pbl_state):,trac)

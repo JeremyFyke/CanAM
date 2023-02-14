@@ -651,8 +651,8 @@
     !     * save boundary layer output
     !
     if (phys_diag%switch_pbl_diag .and. phys_diag%switch_pbl_state_heights) then
-        print*, "Data is being saved PBL"
         do l=1,phys_diag%iz_pbl_state
+          print*, "Level to put into the output: ",int(phys_diag%z_pbl_state(l))
           call putgg( upblpal(1,l), lon1, ilat, khem, npgg, k, nupr, &
                       nc4to8("UBLI"), int(phys_diag%z_pbl_state(l)), gll, wrks)
         end do

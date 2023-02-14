@@ -13,8 +13,8 @@
  subroutine vrtdf(pa, xrow, qrow, throw, urow, vrow, tfrow, tsgb, utg, vtg,        &
                   pressg, shj, shtj, sgj, sgbj, shtxkj, shxkj, dsgj, dshj, dzth,   &
                   utendcv, utendgw, vtendcv, vtendgw, zclf, wsub,                  &
-                  zspd, qgrot, cdmrot, qfsrot, hfsrot, qgrow, cdm, qfsrol, hfsrol, &
-                  iowat, iosic, ipam, saverad, savebeg, dtadv, il1, il2, ilg)
+                  zspd, qgrot, cdmrot, qfsrot, hfsrot, qgrow, cdm,     &
+                  qfsrol, hfsrol, iowat, iosic, ipam, saverad, savebeg, dtadv, il1, il2, ilg)
 !
   use agcm_types_mod,   only: phys_arrays_type
   use agcm_types_mod,   only: phys_options
@@ -70,7 +70,7 @@
   real, intent(in),    dimension(ilg)        :: qgrow  !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg)        :: cdm    !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg)        :: qfsrol !< Variable description\f$[units]\f$
-  real, intent(in),    dimension(ilg)        :: hfsrol !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg)        :: hfsrol !< Variable description\f$[units]\f$  
   real, intent(in),    dimension(ilg)        :: zspd   !< Variable description\f$[units]\f$
 
 
@@ -162,15 +162,15 @@
      !-------- outputs or updated inputs are above this line,
      !-------- inputs are below.
 
-                  pa%gtrot, qgrot, cdmrot, qfsrot, hfsrot,    &
-                  pa%gtrow, qgrow, cdm, qfsrol, hfsrol,       &
-                  pa%farerot, pressg, zspd, pa%flndrow,       &
-                  pa%cqfxrow, pa%chfxrow, tsgb, tfrow,        &
-                  utendcv, vtendcv, utendgw, vtendgw,         &
-                  sgj, sgbj, shtxkj, shxkj, shtj, shj,        &
-                  dsgj, dshj, pa%cvsgrow, zclf, iowat, iosic, &
-                  dtadv, ilg, il1, il2, im, ilev, ilev+1,     &
-                  ntrac, ipam, &
+                  pa%gtrot, qgrot, cdmrot, qfsrot, hfsrot,            &
+                  pa%gtrow, qgrow, cdm, qfsrol, hfsrol,               &
+                  pa%farerot, pressg, zspd, pa%flndrow,               &
+                  pa%cqfxrow, pa%chfxrow, tsgb, tfrow,                &
+                  utendcv, vtendcv, utendgw, vtendgw,                 &
+                  sgj, sgbj, shtxkj, shxkj, shtj, shj,                &
+                  dsgj, dshj, pa%cvsgrow, zclf, iowat, iosic,         &
+                  dtadv, ilg, il1, il2, im, ilev, ilev+1,             &
+                  ntrac, ipam,                                        &
                   phys_diag%xtrals, phys_diag%canam_mach, saverad, savebeg)
   end if
 !
@@ -185,6 +185,7 @@
         pa%uerol(il)   = uerox(il)
      end do 
   end if 
+
 
   if (phys_diag%canam_mach) then
 !

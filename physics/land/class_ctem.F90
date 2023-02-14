@@ -5,7 +5,7 @@
 !
 
 subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
-                       hfsrot, cdmrot, z0_momentum_rot, z0_heat_rot, &
+                       hfsrot, cdmrot, cdhrot, z0_momentum_rot, z0_heat_rot, &
                        qgrot,  qfsrot, &
                        qgrow,  cdhrow, cdmrow, & 
                        z0_momentum_row, z0_heat_row, &
@@ -41,7 +41,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                        ulrow,   vlrow, &
                        vmodl,   gustrol,  co2row, dlonrow, &
                        bsfrac, smfrac, gtrowl,snorowl,fnrol, &
-                       vmodsbs,gtrowbs,ustarbs,cdml, z0_momentum_land, z0_heat_land, &
+                       vmodsbs,gtrowbs,ustarbs,cdml, cdhl, z0_momentum_land, z0_heat_land, &
                        fcanrow, lnz0row, &
                        tarow,  qarow,   zrfmrow,zrfhrow, &
                        prerow, sdeprot, drnrot, &
@@ -192,6 +192,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(inout), dimension(ilg,im) :: bcsnrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,im) :: emisrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,im) :: cdmrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,im) :: cdhrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,im) :: z0_momentum_rot  !< tiled surface roughness for momentum \f$[m]\f$ 
   real, intent(inout), dimension(ilg,im) :: z0_heat_rot  !< tiled surface roughness for momentum \f$[m]\f$
   real, intent(inout), dimension(ilg,im) :: qgrot !< Variable description\f$[units]\f$
@@ -418,6 +419,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(out),   dimension(ilg) :: gtrowbs !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg) :: ustarbs !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg) :: cdml !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg) :: cdhl !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg) :: z0_momentum_land !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg) :: z0_heat_land !< Variable description\f$[units]\f$
   !=============================================================================
@@ -1290,7 +1292,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   ttrow=0.   ; mvrow=0.   ; wsnorow=0.
   wgfrow=0.  ; wglrow=0.  ; dzgrow=0.  ; porgrow=0.  ; fcaprow=0.
   bsfrac=0.  ; smfrac=0.  ; gtrowbs=0.  ; vmodsbs=0.
-  ustarbs=0. ; cdml=0.    ; z0_momentum_land=0.; z0_heat_land=0.
+  ustarbs=0. ; cdml=0.    ; cdhl=0.    ; z0_momentum_land=0.; z0_heat_land=0.
   fcanrow=0. ; lnz0row=0.
   fcrol=0.   ; fgrol=0.   ; fcsrol=0.  ; fgsrol=0.
   !
@@ -2170,7 +2172,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                  snorot, gtrot,  tvrot,  wvlrot, wvfrot, &
                  ttrot,  mvrot,  tacrot, qacrot, wsnorot, &
                  refrot, bcsnrot,emisrot,salbrot,csalrot, &
-                 cdmrot, z0_momentum_rot, z0_heat_rot,    &
+                 cdmrot, cdhrot, z0_momentum_rot, z0_heat_rot,    &
                  qgrot,  hfsrot, qfsrot, fnrot, ilmos,jlmos, &
                  nml,ilg,ntld,im,ilgm,ignd,ican,ican+1,nbs, &
                  tggat,  thlqgat,thicgat,tsfsgat,tpndgat, &
@@ -2178,7 +2180,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                  snogat, gtgat,  tvgat,  wvlgat, wvfgat, &
                  ttgat,  mvgat,  tacgat, qacgat, wsnogat, &
                  refgat, bcsngat,emisgat,salbgat,csalgat, &
-                 cdmgat, z0_momentum_gat, z0_heat_gat,   &
+                 cdmgat, cdhgat, z0_momentum_gat, z0_heat_gat,   &
                  qggat,  hfsgat, qfsgat, fngat)
     !
     call ctems (rmatcrot,rtctmrot, &
@@ -2509,6 +2511,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
       gtrowl (ilmos(k))=gtrowl (ilmos(k)) + gtgat  (k)*farea
       snorowl(ilmos(k))=snorowl(ilmos(k)) + snogat (k)*farea
       cdml   (ilmos(k))=cdml   (ilmos(k)) + cdmgat (k)*farea
+      cdhl   (ilmos(k))=cdhl   (ilmos(k)) + cdhgat (k)*farea
       z0_momentum_land   (ilmos(k))=z0_momentum_land   (ilmos(k)) + z0_momentum_gat (k)*farea
       z0_heat_land   (ilmos(k))=z0_heat_land   (ilmos(k)) + z0_heat_gat (k)*farea
       fnrol  (ilmos(k))=fnrol  (ilmos(k)) + fngat  (k)*farea

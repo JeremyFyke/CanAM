@@ -45,7 +45,7 @@ module surface_layer
             ! Calculation of the stable branch
             if ( zeta >= 0 ) then     
             ! Calculation of the unstable branch
-                stability_function_momentum = a * zeta + b * (zeta - c/d) * exp(-d*zeta) + b*c/d
+                stability_function_momentum = -1*( a * zeta + b * (zeta - c/d) * exp(-d*zeta) + b*c/d )
             else
                 x = (1-gamma_m * zeta ) ** 0.25
                 stability_function_momentum = 2 * log( (1+x) / 2) &
@@ -84,20 +84,21 @@ module surface_layer
         real, parameter :: a = 1.0
         real, parameter :: b = 0.667
         real, parameter :: c = 5.
-        real, parameter :: d = -0.35
+        real, parameter :: d = 0.35
 
         ! Approximation to the stability functions according to 
         ! Abedalla and McFarlane 1996
-        if ( trim(stability_func_approx) == "abdella1996" ) then
+        if ( stability_func_approx == "abdella1996" ) then
             ! Calculation of the stable branch
             if ( zeta >= 0 ) then     
-                stability_function_heat = ( 1 + 2./3. * a * zeta) ** 1.5 & 
-                                          + b * (zeta - c/d) * exp(-d*zeta) + b*c/d - 1
+                stability_function_heat = -1*(( 1 + 2./3. * a * zeta) ** 1.5 & 
+                                          + b * (zeta - c/d) * exp(-d*zeta) + b*c/d - 1)
             ! Calculation of the unstable branch
             else
-                x = ( 1 - gamma_h * zeta) ** 0.5
-                stability_function_heat = 2 * log( (1+x)/2)
+                x = ( 1 - gamma_h * zeta ) ** 0.5
+                stability_function_heat = 2 * log( (1+x)/2 )
             end if 
+        
         ! Carsten to implement in the future new stability functions
         ! Approximation to the stabitlity functions according to 
         ! Abdella and Aseffa 2005

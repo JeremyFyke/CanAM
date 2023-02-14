@@ -797,9 +797,11 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   real,   dimension(ilg)              :: gtrowbs !<
   real,   dimension(ilg)              :: ustarbs !<
   real,   dimension(ilg)              :: cdml !<
+  real,   dimension(ilg)              :: cdhl !<
   real,   dimension(ilg)              :: z0_momentum_land !<
   real,   dimension(ilg)              :: z0_heat_land !<
   real,   dimension(ilg)              :: cdmnl !<
+  real,   dimension(ilg)              :: cdhnl !<
   real,   dimension(ilg)              :: z0_momentum_no_land !<
   real,   dimension(ilg)              :: z0_heat_no_land !<
   real,   dimension(ilg)              :: zspd !<
@@ -809,6 +811,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   real,   dimension(ilg)              :: smfrac !<
   real,   dimension(ilg)              :: pblhrol !<
   real,   dimension(ilg)              :: cdm !<
+  real,   dimension(ilg)              :: cdh !<
   real,   dimension(ilg)              :: z0_momentum !<
   real,   dimension(ilg)              :: z0_heat !<
   real,   dimension(ilg)              :: pwatrol !<
@@ -825,6 +828,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   real,   dimension(ilg)              :: fgs !<
   real,   dimension(ilg)              :: fwatrow !<
   real,   dimension(ilg,im)           :: cdmrot !<
+  real,   dimension(ilg,im)           :: cdhrot !<
   real,   dimension(ilg,im)           :: z0_momentum_rot !<
   real,   dimension(ilg,im)           :: z0_heat_rot !<
   real,   dimension(ilg,im)           :: qgrot !<
@@ -1145,10 +1149,10 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   !     * perform land surface processes calculations.
   !       --------------------------------------------
   call surface(phys_arrays, throw, qrow, urow, vrow, xrow, sgj, shj, shxkj, &
-               pressg, hfsrol, qfsrol, hfsrot, cdmrot, z0_momentum_rot, z0_heat_rot, &
-               qgrot, qfsrot, &
-               qgrow, cdm, z0_momentum, z0_heat, cdml, z0_momentum_land, z0_heat_land, &
-               cdmnl, z0_momentum_no_land, z0_heat_no_land, fc, fg, fcs, fgs, bsfrac, smfrac, &
+               pressg, hfsrol, qfsrol, hfsrot, cdmrot, cdhrot, z0_momentum_rot, &
+               z0_heat_rot, qgrot, qfsrot, &
+               qgrow, cdm, cdh, z0_momentum, z0_heat, cdml, cdhl, z0_momentum_land, z0_heat_land, &
+               cdmnl, cdhnl, z0_momentum_no_land, z0_heat_no_land, fc, fg, fcs, fgs, bsfrac, smfrac, &
                fwatrow, fcanrow, prerow, rain, snow, gtrowl, snorowl, fnrol, &
                gustrol, zsnm, zspd, zspdso, zspdsbs, gtrowbs, ustarbs, &
                radj,   dlonrow, arearow, jlat, il1, il2, ilg, iosic, &
@@ -1351,7 +1355,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
                   pressg,                                            &  
                   shj, shtj, sgj, sgbj, shtxkj,                      & 
                   ilev, ntrac, il1, il2, ilg,                        &
-                  cdm, zspd,ishf) 
+                  cdm, cdh, zspd,ishf, z0_momentum, z0_heat) 
   end if 
   !=============================================================================
 

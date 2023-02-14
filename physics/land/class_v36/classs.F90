@@ -3,7 +3,7 @@ subroutine classs (tbarrot,thlqrot,thicrot,tsfsrot,tpndrot, &
                          snorot, gtrot,  tcanrot,rcanrot,scanrot, &
                          grorot, cmairot,tacrot, qacrot, wsnorot, &
                          refrot, bcsnrot,emisrot,salbrot,csalrot, &
-                         cdmrot, z0_momentum_rot, z0_heat_rot,    & 
+                         cdmrot, cdhrot, z0_momentum_rot, z0_heat_rot,    & 
                          qgrot,  hfsrot, qfsrot,fnrot, &
                          ilmos,jlmos, &
                          nml,nl,nt,nm,ilg,ig,ic,icp1,nbs, &
@@ -12,7 +12,7 @@ subroutine classs (tbarrot,thlqrot,thicrot,tsfsrot,tpndrot, &
                          snogat, gtgat,  tcangat,rcangat,scangat, &
                          grogat, cmaigat,tacgat, qacgat, wsnogat, &
                          refgat, bcsngat,emisgat,salbgat,csalgat, &
-                         cdmgat, z0_momentum_gat, z0_heat_gat,    &
+                         cdmgat, cdhgat, z0_momentum_gat, z0_heat_gat,    &
                          qggat,  hfsgat, qfsgat,fngat)
   !
   !     * jun 20, 2014 - m.lazare. new version for gcm18, called
@@ -99,6 +99,7 @@ subroutine classs (tbarrot,thlqrot,thicrot,tsfsrot,tpndrot, &
   real, intent(inout)    :: bcsnrot(nl,nm) !<
   real, intent(inout)    :: emisrot(nl,nm) !<
   real, intent(inout)    :: cdmrot (nl,nm) !<
+  real, intent(inout)    :: cdhrot (nl,nm) !<
   real, intent(inout)    :: z0_momentum_rot (nl,nm) !<
   real, intent(inout)    :: z0_heat_rot (nl,nm) !<
   real, intent(inout)    :: qgrot  (nl,nm) !<
@@ -135,6 +136,7 @@ subroutine classs (tbarrot,thlqrot,thicrot,tsfsrot,tpndrot, &
   real, intent(in)    :: bcsngat(ilg) !<
   real, intent(in)    :: emisgat(ilg) !<
   real, intent(in)    :: cdmgat (ilg) !<
+  real, intent(in)    :: cdhgat (ilg) !<
   real, intent(in)    :: z0_momentum_gat (ilg) !<
   real, intent(in)    :: z0_heat_gat (ilg) !<
   real, intent(in)    :: qggat  (ilg) !<
@@ -168,6 +170,7 @@ subroutine classs (tbarrot,thlqrot,thicrot,tsfsrot,tpndrot, &
     bcsnrot(ilmos(k),jlmos(k))=bcsngat(k)
     emisrot(ilmos(k),jlmos(k))=emisgat(k)
     cdmrot (ilmos(k),jlmos(k))=cdmgat (k)
+    cdhrot (ilmos(k),jlmos(k))=cdhgat (k)
     z0_momentum_rot (ilmos(k),jlmos(k))=z0_momentum_gat (k)
     z0_heat_rot (ilmos(k),jlmos(k))=z0_heat_gat (k)
     qgrot  (ilmos(k),jlmos(k))=qggat  (k)

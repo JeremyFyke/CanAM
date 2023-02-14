@@ -728,7 +728,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
         else
           hfs (il) = hfsrot (il,nt)
           qfs (il) = qfsrot (il,nt)
-          cdm (il) = cdmrot (il,nt)
+          cdm (il) = cdmrot (il,nt) 
           gt  (il) = gtrot  (il,nt)
           qg  (il) = qgrot  (il,nt)
         end if

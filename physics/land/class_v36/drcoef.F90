@@ -260,8 +260,8 @@ subroutine drcoef(cdm,z0_momentum,z0_heat,cdh,rib,cflux,qg,qa,zomin,zohin, &
           cdm(i)=ustar**2.0
           cdh(i)=ustar*tstar/pr
 !
-          z0_momentum(i)=exp(zmln)
-          z0_heat(i)=exp(zoln)
+          z0_momentum(i)=exp(zmln)*zlev
+          z0_heat(i)=exp(zoln)*zlev
 !         * calculate cd*mod(v) under free-convective limit.
 !
           if(tvirtg(i).gt.tvirta(i))    then
@@ -374,8 +374,8 @@ subroutine drcoef(cdm,z0_momentum,z0_heat,cdh,rib,cflux,qg,qa,zomin,zohin, &
           cdm(i)=ustar**2.0
           cdh(i)=ustar*tstar/pr
           !
-          z0_momentum(i)=exp(zmln)
-          z0_heat(i)=exp(zoln)
+          z0_momentum(i)=exp(zmln)*zlev
+          z0_heat(i)=exp(zoln)*zlev
           !         * calculate cd*mod(v) under free-convective limit.
           !
           if (tvirtg(i)>tvirta(i)) then

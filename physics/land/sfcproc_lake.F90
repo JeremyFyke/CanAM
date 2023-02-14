@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 
-  subroutine sfcproc_lake(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,                  & 
+  subroutine sfcproc_lake(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot, cdhrot,         & 
                           z0_momentum_rot, z0_heat_rot, &
                           qgrot, qfsrot,                 &
                           qgrow, cdhrow, cdmrow, z0_momentum_row, z0_heat_row,        &
@@ -58,6 +58,7 @@
   real, intent(inout), dimension(ilg) :: smltrol !< Variable description\f$[units]\f$
 
   real, intent(inout), dimension(ilg,im) :: cdmrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,im) :: cdhrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,im) :: z0_momentum_rot  !< tiled surface roughness for momentum \f$[m]\f$ 
   real, intent(inout), dimension(ilg,im) :: z0_heat_rot  !< tiled surface roughness for momentum \f$[m]\f$
   real, intent(inout), dimension(ilg,im) :: qgrot !< Variable description\f$[units]\f$
@@ -202,6 +203,7 @@
   real, dimension(ilgm) :: rofgat !<
   real, dimension(ilgm) :: rofngat !<
   real, dimension(ilgm) :: drgat !<
+  real, dimension(ilgm) :: cdhngat !<
   real, dimension(ilgm) :: zngat !<
   real, dimension(ilgm) :: smltgat !<
   real, dimension(ilgm) :: fsggat !<
@@ -304,7 +306,7 @@
     qfxgat=0.  ; hflgat=0.  ; efgat=0.   ; qggat=0.   ; rofgat=0.
     sfctgat=0. ; sfcugat=0. ; sfcvgat=0. ; sfcqgat=0. ; sfchgat=0.
     salbgat=0. ; csalgat=0. ; emisgat=0.
-    smltgat=0. ; drgat=0.   ; zngat=0.   ; depbgat=0. ; fngat=0.
+    smltgat=0. ; drgat=0.   ; cdhngat=0. ; zngat=0.   ; depbgat=0. ; fngat=0.
     rpregat=0. ; spcpgat=0. ; rhsigat=0. ; petgat=0.
     cszgat=0.  ; zrfmgat=0. ; zrfhgat=0. ; zdmgat=0.  ; zdhgat=0.
     fsdbgat=0. ; fsfbgat=0. ; fssbgat=0.
@@ -364,7 +366,7 @@
               cdhgat,  cdmgat, z0_momentum_gat, z0_heat_gat, &
               hfsgat,  tfxgat, &
               hflgat,  qfsgat,  qfxgat,  petgat, &
-              efgat,   gtgat,   qggat,   drgat,   tcsngat, gsnogat, &
+              efgat,   gtgat,   qggat,   drgat,   cdhngat,  tcsngat, gsnogat, &
               sfctgat, sfcugat, sfcvgat, sfcqgat, sfchgat, &
               qlwavg,  alswgat, allwgat, &
               fsgggat, flgggat, hfsggat, hflggat, hmfggat, hfcggat, &
@@ -512,14 +514,14 @@
       !
       call oceans (pa%snorot,  pa%gtrot,   pa%anrot,  pa%tnrot, &
                      pa%rhonrot, pa%bcsnrot, pa%refrot, pa%emisrot, &
-                     cdmrot, z0_momentum_rot, z0_heat_rot, &  
+                     cdmrot, cdhrot, z0_momentum_rot, z0_heat_rot, &  
                      qgrot,   hfsrot, qfsrot, pa%fnrot, &
                      pa%salbrot, pa%csalrot, &
                      ikmos,   jkmos, &
                      nmk,ilg,im,ilgm,nbs, &
                      snogat,  gtgat,   angat,  tngat, &
                      rhongat, bcsngat, refgat, emisgat, &
-                     cdmgat, z0_momentum_gat, z0_heat_gat, &
+                     cdmgat, cdhgat, z0_momentum_gat, z0_heat_gat, &
                      qggat,   hfsgat, qfsgat, fngat, &
                      salbgat, csalgat)
       !--------------------------------------------------------------

@@ -4,15 +4,15 @@
 !! @author Routine author name(s)
 !
 
-  subroutine sfcproc_water(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,                  &
+  subroutine sfcproc_water(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot, cdhrot,           &
                            z0_momentum_rot, z0_heat_rot, &
                            qgrot, qfsrot,                 &
-                           qgrow, cdhrow, cdmrow,  z0_momentum_row, z0_heat_row,         & 
+                           qgrow, cdhrow, cdmrow, z0_momentum_row, z0_heat_row,         & 
                            efrow, prerow, sprerow, fwatrow,      &
                            sfctrow, sfcqrow, sfcurow, sfcvrow, sfchrow, znrol, smltrol, &
                            thlrow, ulrow, vlrow, vmodl, gustrol, tarow, qarow, zrfmrow, &
                            zrfhrow, presrow, depbrox, zdmrow, zdhrow, rhsirow, spcprow, &
-                           vmodso, cdmnl, z0_momentum_no_land, z0_heat_no_land, &
+                           vmodso, cdmnl, cdhnl, z0_momentum_no_land, z0_heat_no_land, &
                            vddprox, &
                            lfsdbrot, lfsfbrot, lcsdbrot, lcsfbrot, sicn_crt, reff0,     &
                            ksalb, zsnmin, zsnmax1, zsnmax2, jlat, islfd, il1, il2,      &
@@ -62,10 +62,12 @@
   real, intent(inout), dimension(ilg) :: smltrol !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg) :: vmodso !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg) :: cdmnl !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg) :: cdhnl !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg) :: z0_momentum_no_land !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg) :: z0_heat_no_land !< Variable description\f$[units]\f$
   !
   real, intent(inout), dimension(ilg,im) :: cdmrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,im) :: cdhrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,im) :: z0_momentum_rot  !< tiled surface roughness for momentum \f$[m]\f$ 
   real, intent(inout), dimension(ilg,im) :: z0_heat_rot  !< tiled surface roughness for momentum \f$[m]\f$
   real, intent(inout), dimension(ilg,im) :: qgrot !< Variable description\f$[units]\f$
@@ -233,6 +235,7 @@
   !       * initialize output-only arrays
   !
   cdmnl  = 0.
+  cdhnl  = 0.
   z0_momentum_no_land =0.
   z0_heat_no_land =0.
   vmodso = 0.
@@ -569,14 +572,14 @@
     !
     call oceans (pa%snorot,  pa%gtrot,   pa%anrot,  pa%tnrot, &
                      pa%rhonrot, pa%bcsnrot, pa%refrot, pa%emisrot, &
-                     cdmrot, z0_momentum_rot, z0_heat_rot, &
+                     cdmrot, cdhrot, z0_momentum_rot, z0_heat_rot, &
                      qgrot,   hfsrot, qfsrot, pa%fnrot, &
                      pa%salbrot, pa%csalrot, &
                      iwmos,   jwmos, &
                      nmw,ilg,im,ilgm,nbs, &
                      snogat,  gtgat,   angat,  tngat, &
                      rhongat, bcsngat, refgat, emisgat, &
-                     cdmgat, z0_momentum_gat, z0_heat_gat, &
+                     cdmgat, cdhgat, z0_momentum_gat, z0_heat_gat, &
                      qggat,   hfsgat, qfsgat, fngat, &
                      salbgat, csalgat)
     !----------------------------------------------------------
@@ -645,6 +648,7 @@
         fareat = 0.
       end if
       cdmnl  (iw) = cdmnl  (iw) + cdmgat (k)*fareat
+      cdhnl  (iw) = cdhnl  (iw) + cdhgat (k)*fareat
       z0_momentum_no_land  (iw) = z0_momentum_no_land  (iw) + z0_momentum_gat (k)*fareat
       z0_heat_no_land  (iw) = z0_heat_no_land  (iw) + z0_heat_gat (k)*fareat
       vmodso (iw) = vmodso (iw) + vmodsogat(k)*fareat

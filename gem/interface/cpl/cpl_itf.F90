@@ -22,7 +22,7 @@ module cpl_itf
                                              stdin => input_unit,   &
                                              stdout => output_unit, &
                                              stderr => error_unit
-    use cancpl_gem,  only: cpl_cancpl_init
+    use cancpl_gem,  only: cpl_cancpl_init, cpl_cancpl_finalize_init
     use cancpl_gem,  only: cpl_cancpl_send_fld, cpl_cancpl_recv_fld
     use cancpl_gem,  only: cpl_cancpl_initiate_recv, cpl_cancpl_terminate_send
     use cpl_gem_mod, only: cpl_init_grid_params, cpl_get_gem_fld, cpl_store_gem_fld
@@ -148,6 +148,38 @@ contains
             return
       end function cpl_init
 
+      subroutine cpl_send_init_fields_to_cpl()
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            !> @author
+            !> Clint Seinen
+            !
+            !   Send (additional) initialization fields to the
+            !   coupler that aren't available during the cpl_init
+            !   call.
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            implicit none
+            real, allocatable, dimension(:,:) :: global_fld
+
+            ! pull init fields into bus work space
+            call cpl_bus_io("INIT")
+
+            ! get a global version of the FLND
+            call cpl_get_gem_fld(global_fld, name = "FLND")
+
+            ! send to the coupler
+            if ( myrank == agcm_root_in_model_comm ) then
+                call cpl_cancpl_send_fld(global_fld, "FLND")
+            end if
+
+            ! finalize coupler initialization
+            call cpl_cancpl_finalize_init()
+
+            ! Clean up
+            if ( allocated(global_fld) ) then
+                deallocate(global_fld)
+            end if
+      end subroutine cpl_send_init_fields_to_cpl
+
       subroutine cpl_send_fields_to_cpl(F_stepcount, force_send)
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             !> @author
@@ -157,11 +189,6 @@ contains
             !
             !   Check if sending fields are necessary and
             !   execute sending if so.
-            !
-            !   Also check if we need to send additional initialized
-            !   fields, which aren't available when cpl_init
-            !   is initially called.
-            !
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             implicit none
 
@@ -172,14 +199,13 @@ contains
             ! LOCAL
             integer :: i
             real    :: time_elapsed
-            logical :: send_fields, send_init_fields
+            logical :: send_fields
             real, allocatable, dimension(:,:) :: global_fld
 
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             ! Begin by assuming we aren't sending anything
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             send_fields      = .false.
-            send_init_fields = .false.
 
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             ! Determine if we are sending anything
@@ -190,7 +216,6 @@ contains
             else
                 if ( F_stepcount == 0 ) then
                     send_fields      = .true. 
-                    send_init_fields = .true.
                 else
                     time_elapsed = float(F_stepcount) * gem_step
                     if ( mod(time_elapsed, coupling_freq) == 0 ) then
@@ -199,20 +224,9 @@ contains
                 end if
             end if
 
-            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            ! Send intial fields if necessary
-            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            if ( send_init_fields ) then
-                call cpl_bus_io("INIT")
-                call cpl_get_gem_fld(global_fld, name = "FLND")
-                if ( myrank == agcm_root_in_model_comm ) then
-                    call cpl_cancpl_send_fld(global_fld, "FLND")
-                end if
-            end if
-
-            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            ! Send main coupling fields if necessary
-            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            ! Send coupling fields if necessary
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             if ( send_fields ) then
                 call cpl_bus_io("SEND")
                 do i = 1, size(send_sequence)
@@ -227,7 +241,9 @@ contains
             !~~~~~~~~~~
             ! Clean up
             !~~~~~~~~~~
-            if ( allocated(global_fld) ) deallocate(global_fld)
+            if ( allocated(global_fld) ) then
+                deallocate(global_fld)
+            end if
       end subroutine cpl_send_fields_to_cpl
 
       subroutine cpl_receive_fields_from_cpl(F_stepcount)

@@ -26,7 +26,7 @@ contains
     use phy_options, only: delt, debug_initonly_L
     use phygridmap, only: phydim_ni, phydim_nj, phydim_nk
     use physlb,  only: physlb1
-    use cpl_itf, only: cpl_receive_fields_from_cpl, cpl_send_fields_to_cpl
+    use cpl_itf, only: cpl_receive_fields_from_cpl, cpl_send_fields_to_cpl, cpl_send_init_fields_to_cpl
     use phymem,  only: pbuslist, PHY_DBUSIDX, PHY_PBUSIDX, PHY_VBUSIDX
     implicit none
 
@@ -69,6 +69,10 @@ contains
     istat = min(phyput_input_param(F_stepcount, F_stepdriver),istat)
     if (istat /= WB_OK) call msg(MSG_ERROR,'(phy_step)')
     
+    if ( F_stepcount == 0 ) then
+        call cpl_send_init_fields_to_cpl()
+    end if
+
     call cpl_receive_fields_from_cpl(F_stepcount)
 
 !$omp parallel

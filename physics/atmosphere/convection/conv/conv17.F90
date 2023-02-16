@@ -501,6 +501,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real  , dimension(ilg,ilev)        :: pfstag
   real  , dimension(ilg)             :: pressgg
   real  , dimension(ilg)             :: capeg
+  real  , dimension(ilg)             :: capepg
   real  , dimension(ilg)             :: tlg
   integer,dimension(ilg)             :: lclg
   integer,dimension(ilg)             :: lelg
@@ -829,6 +830,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     do k = 1,lengath
       pressgg(k) = pressg(ideep(k))
       capeg  (k) = cape  (ideep(k))
+      capepg (k) = capep (ideep(k)) ! [CW] added so that lightning can use capep, instead of cape
       lclg   (k) = lcl   (ideep(k))
       lelg   (k) = lel   (ideep(k))
       long   (k) = lon   (ideep(k))
@@ -922,7 +924,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     !
     !! ** Do the lightning calculation using gathered values; capeg, lclg, and r=qhg/qs **
     if (switch_lightning) then
-       call lightning(capeg,lclg,emlngat,elnigat,flshgat,cgfgat,pg, &
+       call lightning(capepg,lclg,emlngat,elnigat,flshgat,cgfgat,pg, &
                       qhg,qs,ilev,ilg,lengath,dp,jt,maxg,msg,du,radj, &
                       r,rs,pgatlclg,pl,switch_gas_chem,phis)
       !

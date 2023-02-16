@@ -19,7 +19,7 @@ subroutine lightning (capeg,lclg,emlngat,elnigat,flshgat,cgfgat,pg, &
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: msg  !< ??
   logical, intent(in) :: switch_gas_chem  !< ??
-  real, intent(in), dimension(ilg) :: capeg   !< gathered values of convective available potential energy \f$[J/kg]\f$
+  real, intent(in), dimension(ilg) :: capeg   !< gathered values of convective available potential energy (capep) \f$[J/kg]\f$
   integer, intent(in), dimension(ilg)   :: lclg  !< gathered values of base level index of deep cumulus convection.\f$[unitless]\f$
   real,    intent(in), dimension(ilg,ilev) :: dp  !< pressure thickness of each level\f$[mb]\f$
   real,    intent(in), dimension(ilg,ilev) :: du  !< detrainment of updraft\f$[1/mb]\f$

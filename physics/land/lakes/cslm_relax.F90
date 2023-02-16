@@ -68,7 +68,7 @@ subroutine cslm_relax(tau_s,t_ref_in,icon_ref, &
         if (ifrac_ref(il) < ithresh) then ! zero ice considered present in the reference data
            w1=ifrac_ref(il)/ithresh
            w2=(ithresh-ifrac_ref(il))/ithresh
-           t_ref=w2*t_ref+w1*tfrez
+           t_ref=w2*t_ref+w1*tfrez ! adjust t_ref smoothly from tfrez to t_refinput below threshold
            if (lkiceh(il) > 0.) then ! non-zero ice is present in cslm
                  hinc_skin = lkiceh(il) * hcpice * (tfrez - t0(il)) ! heat required to raise temperature of ice to tfrez
                  hinc_skin = hinc_skin + lkiceh(il) * rhoice * clhmlt ! heat required to melt ice

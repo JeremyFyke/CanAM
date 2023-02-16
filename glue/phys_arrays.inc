@@ -360,6 +360,7 @@ IF_BLOCK(PACKING_OPTION)
 IF_BLOCK_END
   MKARR1DN(rhomrow,          rhompak,              ILG                   , RHOM, Mean density of mixed layer of unresolved lakes in grid cell [Kg/m3]                   ,  p, 0, )
   MKARR1DN(t0lkrow,          t0lkpak,              ILG                   , T0LK, Average unresolved lake surface temperature in grid cell [K]                           ,  p, 0, )
+  MKARR1DN(tslkrow,          tslkpak,              ILG                   , TSLK, Effective unresolved lake surface temperature seen by the atmosphere cell [K]          ,  p, 0, )
   MKARR1DN(tkelrow,          tkelpak,              ILG                   , TKEL, Mean mixed layer TKE per unit mass of unresolved lakes in grid cell [m2/sec2]          ,  p, 0, )
   MKARR2DN(tlakrow,          tlakpak,              ILG,NLKLM             , TLAK, Temperature profile of unresolved lake tile [K]                                        ,  p, 0, )
   MKARR1DN(flglrow,          flglpak,              ILG                   , FLGL, Average net downward thermal flux over unresolved lakes in grid cell [W/m2]            ,  p, 0, )

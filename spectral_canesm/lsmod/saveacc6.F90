@@ -1071,6 +1071,8 @@
                   nc4to8("RHOM"), 1, gll, wrks)
           call putgg(t0lkpak, lon1, ilat, khem, npgg, k, nupr, &
                   nc4to8("T0LK"), 1, gll, wrks)
+          call putgg(tslkpak, lon1, ilat, khem, npgg, k, nupr, &
+                  nc4to8("TSLK"), 1, gll, wrks)
           call putgg(tkelpak, lon1, ilat, khem, npgg, k, nupr, &
                   nc4to8("TKEL"), 1, gll, wrks)
           do l=1,100

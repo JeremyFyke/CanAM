@@ -232,6 +232,7 @@
   real, dimension(ilgm)    :: gredgat !<
   real, dimension(ilgm)    :: rhomgat !<
   real, dimension(ilgm)    :: t0lkgat !<
+  real, dimension(ilgm)    :: tslkgat !<
   real, dimension(ilgm)    :: tkelgat !<
   real, dimension(ilgm,nlklm) :: tlakgat !<
   integer, dimension(ilgm) :: nlklgat !<
@@ -324,7 +325,7 @@
       if (phys_options%cslm) then
 !
         delugat=0. ; dtmpgat=0. ; expwgat=0. ; gredgat=0.
-        rhomgat=0. ; t0lkgat=0. ; tkelgat=0. ; tlakgat=0.
+        rhomgat=0. ; t0lkgat=0. ; tslkgat=0. ; tkelgat=0. ; tlakgat=0.
         tcsngat=0. ; gsnogat=0.
         qlwavg=0.  ; alswgat=0. ; allwgat=0.
         fsgggat=0. ; flgggat=0. ; hfsggat=0. ; hflggat=0.
@@ -338,7 +339,7 @@
         nlklgat=0
 !
         call cslmg (hlakgat,llakgat,blakgat,nlklgat, &
-               tlakgat,t0lkgat,lzicgat,ldmxgat, &
+               tlakgat,t0lkgat,tslkgat,lzicgat,ldmxgat, &
                expwgat,dtmpgat,tkelgat,delugat,gredgat,rhomgat, &
                snogat,rhongat,tngat,angat,wsnogat, &
                fsvgat,fsigat,fdlgat,fsggat,flggat,cszgat, &
@@ -349,7 +350,7 @@
                refgat,bcsngat,depbgat, &
                ikmos,jkmos,nlklm,nmk,ilg,im,ilgm,nbs, &
                pa%hlakrow,pa%llakrow,pa%blakrow,pa%nlklrow, &
-               pa%tlakrow,pa%t0lkrow,pa%lzicrow,pa%ldmxrow, &
+               pa%tlakrow,pa%t0lkrow,pa%tslkrow,pa%lzicrow,pa%ldmxrow, &
                pa%expwrow,pa%dtmprow,pa%tkelrow,pa%delurow,pa%gredrow,pa%rhomrow, &
                pa%snorot,pa%rhonrot,pa%tnrot,pa%anrot,pa%wsnorot, &
                pa%fsvrot,pa%fsirot,pa%fdlrot,pa%fsgrot,pa%flgrot,pa%cszrol, &
@@ -394,8 +395,9 @@
                  if(lzicgat(k) > 0.) then ! if ice present
                     flx_skin_gat(k)=0. ! do not create ice
                  else ! bc is cooling and no ice exists (ie t0 >=tfrez)
-                    ! limit magnitude of bc cooling to that which brings water to tfrez only - ignore excess so no ice is created
-                    flx_skin_gat(k)=max(flx_skin_gat(k),delskin*hcpw*(tfrez-t0lkgat(k)))
+                    ! limit magnitude of bc cooling to that which brings water to tfrez in one timestep 
+                    ! ignore excess so no ice is created by this cooling
+                    flx_skin_gat(k)=max(flx_skin_gat(k),max(delskin,ldmxgat(k))*hcpw*(tfrez-t0lkgat(k))/delt)
                  endif
               endif
            enddo
@@ -404,7 +406,7 @@
        ! apply nudging increment or bias correction (contained in flx_skin_gat)
 
        call classl(hlakgat, llakgat, blakgat, nlklgat, tlakgat, &
-              t0lkgat, ldmxgat, lzicgat, sniceh,  roficeh, tsed, &
+              t0lkgat, tslkgat, ldmxgat, lzicgat, sniceh,  roficeh, tsed, &
               expwgat, dtmpgat, tkelgat, delugat, gredgat, rhomgat, &
               snogat,  rhongat, tngat,   angat,   wsnogat, &
               cdhgat,  cdmgat,  hfsgat,  tfxgat, &
@@ -432,11 +434,11 @@
           luimgat(k)  =lzicgat(k)*deni
         end do
 !
-        call cslms(pa%tlakrow,pa%t0lkrow,pa%lzicrow,pa%ldmxrow,pa%expwrow, &
+        call cslms(pa%tlakrow,pa%t0lkrow,pa%tslkrow,pa%lzicrow,pa%ldmxrow,pa%expwrow, &
               pa%dtmprow,pa%tkelrow,pa%delurow,pa%gredrow,pa%rhomrow, &
               pa%luinrow,pa%luimrow,pa%wsnorot, &
               ikmos,jkmos,nlklm,nmk,ilg,im,ilgm, &
-              tlakgat,t0lkgat,lzicgat,ldmxgat,expwgat, &
+              tlakgat,t0lkgat,tslkgat,lzicgat,ldmxgat,expwgat, &
               dtmpgat,tkelgat,delugat,gredgat,rhomgat, &
               luingat,luimgat,wsnogat,nlklgat)
 !

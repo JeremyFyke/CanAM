@@ -137,11 +137,6 @@
          call system('mv TRACERS_INFO ' // trim(Out_dirname_S) // '/../')
       end if
 
-      ! Turn off lake nudging if not a 'restart' run
-      if (phys_step_kount == 0) then
-         options%relax_lake = 0
-      end if
-
    else
       ! Increment physics step count
       kount = kount + 1

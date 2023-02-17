@@ -76,8 +76,44 @@
   hyb_rcoef = 3., 15.
 /
 
+&spn
+ Spn_nudging_S=''
+ Spn_step=600.
+ Spn_trans_shape_S='COS2'
+
+ Spn_cutoff_scale_small_uv =400.
+ Spn_cutoff_scale_large_uv =400.
+
+ Spn_cutoff_scale_small_t =400.
+ Spn_cutoff_scale_large_t =400.
+
+ Spn_cutoff_scale_small_q =400.
+ Spn_cutoff_scale_large_q =400.
+
+ Spn_relax_hours_top_uv =12.
+ Spn_relax_hours_bottom_uv =24.
+
+ Spn_relax_hours_top_t =12.
+ Spn_relax_hours_bottom_t =24.
+
+ Spn_relax_hours_top_q =12.
+ Spn_relax_hours_bottom_q =24.
+
+ Spn_bottom_lev_uv=0.8
+ Spn_top_lev_uv=0.0
+
+ Spn_bottom_lev_t=0.8
+ Spn_top_lev_t=0.0
+
+ Spn_bottom_lev_q=0.8
+ Spn_top_lev_q=0.0
+
+/
+
+
  &lam
   Lam_blend_H = 20
+  Lam_blend_tau = 24.
 /
 
  &dyn_kernel

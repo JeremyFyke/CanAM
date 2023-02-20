@@ -39,16 +39,13 @@ subroutine levcal3(sgbj,shtj, sgj,shj, dsgj,dshj, &
   !     * ptoit      : pressure where lid of model applied.
 
   implicit none
-  integer :: i
-  integer, intent(inout) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(inout) :: jlat
-  integer :: k
-  integer, intent(inout) :: nk
-  integer, intent(inout) :: nk1
-  real, intent(inout) :: ptoit
-  real :: stoit
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: jlat
+  integer, intent(in) :: nk
+  integer, intent(in) :: nk1
+  real, intent(in) :: ptoit
 
   real, intent(in), dimension(ilg) :: psj !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,nk) :: sgbj   !< Eta-level for base of momentum layers \f$[unitless]\f$
@@ -78,6 +75,9 @@ subroutine levcal3(sgbj,shtj, sgj,shj, dsgj,dshj, &
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
+  integer :: i
+  integer :: k
+  real :: stoit
   !--------------------------------------------------------------------
   !     * definition des milieux et bases de couches.
   !
@@ -110,7 +110,7 @@ subroutine levcal3(sgbj,shtj, sgj,shj, dsgj,dshj, &
 
   return
   !--------------------------------------------------------------
-end
+end subroutine levcal3
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

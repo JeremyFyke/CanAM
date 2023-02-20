@@ -94,9 +94,9 @@ subroutine core15di(j, joff, nlevi, nlevo1, nlevo2, nlevo3,  &
   !
   !     * output fourier arrays (passed and used as real).
   !
-  real, intent(in), dimension(2,nlevo1,ilatd,ilhd) :: fourd1 !<
-  real, intent(in), dimension(2,nlevo2,ilatd,ilhd) :: fourd2 !<
-  real, intent(in), dimension(2,nlevo3,ilatd,ilhd) :: fourd3 !<
+  real, intent(out), dimension(2,nlevo1,ilatd,ilhd) :: fourd1 !<
+  real, intent(out), dimension(2,nlevo2,ilatd,ilhd) :: fourd2 !<
+  real, intent(out), dimension(2,nlevo3,ilatd,ilhd) :: fourd3 !<
   !
   !     * input fourier array (passed and used as real).
   !

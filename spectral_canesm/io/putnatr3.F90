@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine putnatr3(nf,tracnap,lon1,ilat,ijpak,ilev,lh,kount,lstr, &
-                    khem,ntrac,indxna,ntracn,gll,wrks)
+                    khem,ntrac,indxna,ntracn)
   !
   !     * jan 05/04 - m.lazare.   modified for revised model structure
   !     *                         following ibm conversion.
@@ -17,29 +17,17 @@ subroutine putnatr3(nf,tracnap,lon1,ilat,ijpak,ilev,lh,kount,lstr, &
   use tracers_defs_mod, only: itrlvf, itrlvs
 
   implicit none
-  integer :: ibuf2
-  integer :: ibuf3
   integer, intent(in) :: ijpak
   integer, intent(in) :: ilat
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
-  integer :: imdh
-  integer :: isavdts
-  integer :: iyear
   integer, intent(in) :: khem
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
-  integer :: l
   integer, intent(in) :: lon1
-  integer :: myrssti
-  integer :: n
   integer, intent(in) :: nf
-  integer :: nn
-  integer :: npgg
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   integer, intent(in) :: ntracn !< Variable description\f$[units]\f$
   !
   real, intent(in), dimension(ijpak,ilev,ntracn) :: tracnap !< Variable description\f$[units]\f$
-  real, intent(in) :: gll( * ) !< Variable description\f$[units]\f$
-  real, intent(in), dimension(1) :: wrks !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ilev) :: lh !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ntracn) :: indxna !< Variable description\f$[units]\f$
   logical, intent(in) :: lstr !< Variable description\f$[units]\f$
@@ -59,6 +47,16 @@ subroutine putnatr3(nf,tracnap,lon1,ilat,ijpak,ilev,lh,kount,lstr, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
 
+  integer :: ibuf2
+  integer :: ibuf3
+  integer :: imdh
+  integer :: isavdts
+  integer :: iyear
+  integer :: l
+  integer :: myrssti
+  integer :: n
+  integer :: nn
+  integer :: npgg
 
   common /keeptim/ iyear,imdh,myrssti,isavdts
   !-------------------------------------------------------------------------
@@ -80,12 +78,12 @@ subroutine putnatr3(nf,tracnap,lon1,ilat,ijpak,ilev,lh,kount,lstr, &
     ibuf3 = nc4to8(modl_tracers(n)%name)
     do l = itrlvs,itrlvf
       call putgg(tracnap(1,l,nn),lon1,ilat,khem,npgg,ibuf2,nf, &
-                 ibuf3,lh(l),gll,wrks)
+                 ibuf3,lh(l))
     end do ! loop 200
   end do ! loop 300
   !-----------------------------------------------------------------------
   return
-end
+end subroutine putnatr3
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

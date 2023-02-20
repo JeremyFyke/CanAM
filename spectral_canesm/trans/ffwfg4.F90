@@ -3,7 +3,7 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine ffwfg4 (fc,ilh, gd,ilg, ir,lon,wrk,ilev,ifax,trigs)
+subroutine ffwfg4 (ilh, gd,ilg, ir,lon,ilev,ifax,trigs)
   !
   !     * aug 01/03 - m.lazare. - generalized using "MAXLOT" passed in
   !     *                         common block, instead of hard-coded
@@ -24,28 +24,16 @@ subroutine ffwfg4 (fc,ilh, gd,ilg, ir,lon,wrk,ilev,ifax,trigs)
   !     *         actually fc is declared real :: for convenience.
   !     * ir    = maximum east-west wave number (m=0,ir),
   !     * lon   = number of distinct longitudes,
-  !     * wrk   = work space, of size (lon+2)*length.
   !     * ilev  = number of levels.
   !
   implicit none
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: ilh
-  integer :: inc
   integer, intent(in) :: ir
-  integer :: isign
-  integer :: length
   integer, intent(in) :: lon
-  integer :: lon1
-  integer :: maxlot
-  integer :: n
-  integer :: nrest
-  integer :: nstart
-  integer :: ntimes
 
-  real, intent(in), dimension(ilg,ilev) :: fc !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: gd !< Variable description\f$[units]\f$
-  real, intent(in) :: wrk(ilg*maxlot) !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: gd !< Variable description\f$[units]\f$
   real, intent(in), dimension(lon) :: trigs !< Variable description\f$[units]\f$
   integer, intent(in) :: ifax(*) !< Variable description\f$[units]\f$
   !==================================================================
@@ -62,9 +50,18 @@ subroutine ffwfg4 (fc,ilh, gd,ilg, ir,lon,wrk,ilev,ifax,trigs)
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
 
+  integer :: inc
+  integer :: iisign
+  integer :: length
+  integer :: lon1
+  integer :: maxlot
+  integer :: n
+  integer :: nrest
+  integer :: nstart
+  integer :: ntimes
   common /itrans/ maxlot
   !-----------------------------------------------------------------
-  isign=-1
+  iisign=-1
   inc  = 1
   lon1 = lon+1
   if (ilg<lon+2) call xit('FFWFG4',-1)
@@ -89,14 +86,14 @@ subroutine ffwfg4 (fc,ilh, gd,ilg, ir,lon,wrk,ilev,ifax,trigs)
   !     * do the fourier transforms.
   !
   do n=1,ntimes
-    call vfft3(gd(1,nstart),wrk,trigs,ifax,inc,ilg,lon,length,isign)
+    call vfft3(gd(1,nstart),trigs,ifax,inc,ilg,lon,length,iisign)
     nstart=nstart+length
     length=maxlot
   end do ! loop 300
   !
   return
   !-----------------------------------------------------------------------
-end
+end subroutine ffwfg4
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

@@ -3,9 +3,8 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine putdtnd(nf ,ptd,ctd,ttd,estd, &
-                   kount,la,lrlmt,ilev,levs,ls,lh, &
-                   lsrtotal,latotal,lmtotal,gll)
+subroutine putdtnd(nf, ptd, ctd, ttd, estd, &
+                   kount, la, lrlmt, ilev, levs, ls, lh, latotal)
 
   !     * feb 29/2012 - m.lazare.
   !
@@ -14,39 +13,21 @@ subroutine putdtnd(nf ,ptd,ctd,ttd,estd, &
   !     * ls,lh = output label values for full,half levels.
   !
   implicit none
-  integer :: ibuf2
-  integer :: idiv
-  integer :: ies
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
-  integer :: ipio
-  integer :: isavdts
-  integer :: itmp
-  integer :: ivort
-  integer :: iyear
-  integer :: iymdh
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
-  integer :: l
   integer, intent(in) :: la
   integer, intent(in) :: latotal
   integer, intent(in) :: levs  !< Number of moisture levels in the vertical \f$[unitless]\f$
-  integer, intent(in) :: lmtotal
   integer, intent(in) :: lrlmt
-  integer :: max
-  integer :: myrssti
-  integer :: n
   integer, intent(in) :: nf
-  integer :: nc4to8
 
   complex, intent(inout) :: ttd(la,ilev)          !< Variable description\f$[units]\f$
   complex, intent(inout) :: ptd(la,ilev)          !< Variable description\f$[units]\f$
   complex, intent(inout) :: ctd(la,ilev)          !< Variable description\f$[units]\f$
   complex, intent(inout) :: estd(la,levs)         !< Variable description\f$[units]\f$
-  complex, intent(inout) :: gll(latotal)          !< Variable description\f$[units]\f$
 
-  integer, intent(in), dimension(2,lmtotal + 1) :: lsrtotal !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ilev) :: ls !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ilev) :: lh !< Variable description\f$[units]\f$
-  integer, dimension(8) :: ibuf
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -61,12 +42,24 @@ subroutine putdtnd(nf ,ptd,ctd,ttd,estd, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
 
-  logical :: ok
+  integer :: ibuf2
+  integer :: idiv
+  integer :: ies
+  integer :: ipio
+  integer :: isavdts
+  integer :: itmp
+  integer :: ivort
+  integer :: iyear
+  integer :: iymdh
+  integer :: l
+  integer :: myrssti
+  integer :: n
+  integer, external :: nc4to8
+  integer, dimension(8) :: ibuf
 
   common /ipario/  ipio
   common /keeptim/ iyear,iymdh,myrssti,isavdts
   !--------------------------------------------------------------------
-  max = 2 * latotal
   !
   itmp = nc4to8(" TTD")
   ivort = nc4to8(" PTD")
@@ -89,9 +82,7 @@ subroutine putdtnd(nf ,ptd,ctd,ttd,estd, &
   ibuf(3) = itmp
   do l = 1,ilev
     ibuf(4) = lh(l)
-    call putspn (nf,ttd(1,l),la, &
-                 lsrtotal,latotal,lmtotal,gll, &
-                 ibuf,max,ipio,ok)
+    call putspn (nf, ttd(1,l), la,  latotal, ibuf, ipio)
   end do ! loop 310
   !
   !     * save vorticity and divergence tendencies in pairs for each level.
@@ -100,14 +91,10 @@ subroutine putdtnd(nf ,ptd,ctd,ttd,estd, &
     ibuf(4) = ls(l)
 
     ibuf(3) = ivort
-    call putspn (nf,ptd(1,l),la, &
-                 lsrtotal,latotal,lmtotal,gll, &
-                 ibuf,max,ipio,ok)
+    call putspn (nf, ptd(1,l), la, latotal, ibuf, ipio)
 
     ibuf(3) = idiv
-    call putspn (nf,ctd(1,l),la, &
-                 lsrtotal,latotal,lmtotal,gll, &
-                 ibuf,max,ipio,ok)
+    call putspn (nf, ctd(1,l), la, latotal, ibuf, ipio)
   end do ! loop 410
   !
   !     * moisture variable tendencies saved for levs levels.
@@ -117,14 +104,12 @@ subroutine putdtnd(nf ,ptd,ctd,ttd,estd, &
   do n = 1,levs
     l = (ilev - levs) + n
     ibuf(4) = lh(l)
-    call putspn (nf,estd(1,n),la, &
-                 lsrtotal,latotal,lmtotal,gll, &
-                 ibuf,max,ipio,ok)
+    call putspn (nf, estd(1,n), la, latotal, ibuf, ipio)
   end do ! loop 510
   !
   return
   !-----------------------------------------------------------------------
-end
+end subroutine putdtnd
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

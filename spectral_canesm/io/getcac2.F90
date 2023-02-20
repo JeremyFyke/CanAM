@@ -18,33 +18,22 @@ subroutine getcac2(eostpak,eostpal, &
   !     *                                eost (used to be done before
   !     *                                in getchem2).
   !
+  use msizes, only: ilat
   implicit none
-  real :: day1
-  real :: day2
-  real :: day3
-  real :: edmspak
-  real :: edmspal
-  integer :: i
   integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
   integer, intent(in) :: ijpak
   integer, intent(in) :: incd
-  integer :: jour
-  integer :: jour1
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
-  integer :: lon
   integer, intent(in) :: mday  !< Julian calendar day of next mid-month \f$[day]\f$
   integer, intent(in) :: mday1 !< Variable description\f$[units]\f$
   integer, intent(in) :: nlat
   integer, intent(in) :: nlon
   integer, intent(in) :: nuan
-  integer :: nc4to8
-  real :: w1
-  real :: w2
   !
   !     * surface emissions/concentrations.
   !
   real, intent(inout), dimension(ijpak) :: eostpak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: eostpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: eostpal !< Variable description\f$[units]\f$
   !
   real, intent(in) :: gg( * ) !< Variable description\f$[units]\f$
   !==================================================================
@@ -61,7 +50,17 @@ subroutine getcac2(eostpak,eostpal, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
 
-
+  real :: day1
+  real :: day2
+  real :: day3
+  integer :: i
+  integer :: ijpakx
+  integer :: jour
+  integer :: jour1
+  integer :: lon
+  integer, external :: nc4to8
+  real :: w1
+  real :: w2
   !
   integer*4 :: mynode
   !
@@ -70,24 +69,7 @@ subroutine getcac2(eostpak,eostpal, &
   jour = mday
   jour1 = mday1
   !
-  if (incd == 0) then
-    !
-    !       * model is stationary.
-    !
-    if (kount == 0) then
-      !
-      !         * start-up time. read-in fields for average of month.
-      !         * initialize target fields as well, although not used.
-      !
-      call getagbx(edmspak,nc4to8("EOST"),nuan,nlon,nlat,iday,gg)
-      call getagbx(edmspal,nc4to8("EOST"),nuan,nlon,nlat,iday,gg)
-      !
-    else
-      !
-      !         * not a new integration. no new fields required.
-      !
-    end if
-  else
+  if (incd /= 0) then
     !
     !       * the model is moving.
     !
@@ -102,6 +84,7 @@ subroutine getcac2(eostpak,eostpal, &
       call getggbx(eostpal,nc4to8("EOST"),nuan,nlon,nlat,jour,1,gg)
       !
       lon = nlon - 1
+      ijpakx = lon * ilat
       day1 = real(mday1)
       day2 = real(iday)
       day3 = real(mday)
@@ -111,7 +94,7 @@ subroutine getcac2(eostpak,eostpal, &
       w2 = (day3 - day2)/(day3 - day1)
       if (mynode == 0) write(6,6000) iday,mday1,mday,w1,w2
       !
-      do i = 1,ijpak
+      do i = 1,ijpakx
         eostpak(i) = w1 * eostpal(i) + w2 * eostpak(i)
       end do ! loop 125
     else
@@ -127,7 +110,8 @@ subroutine getcac2(eostpak,eostpal, &
   !---------------------------------------------------------------------
 6000 format(' INTERPOLATING FOR', i5, ' BETWEEN', i5, ' AND', &
         i5, ' WITH WEIGHTS = ', 2f7.3)
-end
+
+end subroutine getcac2
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

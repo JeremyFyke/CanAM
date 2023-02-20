@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine getspex(nf,phis,ps,t,p,c,es,la,lm,ilev,levs,ls,lh,idiv, &
-                   latotal,lmtotal,lsrtotal,gll)
+                   latotal,lmtotal,lsrtotal)
   !
   !     * nov 03/03 - m.lazare. new version based on getspe, which
   !     *                       calls new routine "GETSPN" using
@@ -26,15 +26,12 @@ subroutine getspex(nf,phis,ps,t,p,c,es,la,lm,ilev,levs,ls,lh,idiv, &
   !
   implicit none
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
-  integer :: l
   integer, intent(in) :: la
   integer, intent(in) :: latotal
   integer, intent(in) :: levs  !< Number of moisture levels in the vertical \f$[unitless]\f$
   integer, intent(in) :: lm
   integer, intent(in) :: lmtotal
-  integer :: n
   integer, intent(in) :: nf
-  integer :: nc4to8
 
   complex, intent(inout) :: phis(1)     !< Variable description\f$[units]\f$
   complex, intent(inout) :: ps(1)       !< Variable description\f$[units]\f$
@@ -42,12 +39,10 @@ subroutine getspex(nf,phis,ps,t,p,c,es,la,lm,ilev,levs,ls,lh,idiv, &
   complex, intent(inout) :: p(la,1)     !< Variable description\f$[units]\f$
   complex, intent(inout) :: c(la,1)     !< Variable description\f$[units]\f$
   complex, intent(inout) :: es(la,1)    !< Variable description\f$[units]\f$
-  complex, intent(inout) :: gll(latotal)!< Variable description\f$[units]\f$
 
   integer, intent(in), dimension(1) :: ls !< Variable description\f$[units]\f$
   integer, intent(in), dimension(1) :: lh !< Variable description\f$[units]\f$
   integer, intent(in), dimension(2,lmtotal + 1) :: lsrtotal !< Variable description\f$[units]\f$
-  integer, dimension(8) :: ibuf
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -61,6 +56,10 @@ subroutine getspex(nf,phis,ps,t,p,c,es,la,lm,ilev,levs,ls,lh,idiv, &
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
+  integer :: l
+  integer :: n
+  integer, external :: nc4to8
+  integer, dimension(8) :: ibuf
   !
   !     * node information.
   !
@@ -72,19 +71,19 @@ subroutine getspex(nf,phis,ps,t,p,c,es,la,lm,ilev,levs,ls,lh,idiv, &
   !------------------------------------------------------------------
   !     * log of surface pressure (newtons /m**2) converted from mb.
   !
-  call getspn(nf,ps,gll,latotal,lmtotal,la,lm,lsrtotal, &
+  call getspn(nf,ps,latotal,lmtotal,la,lm,lsrtotal, &
               nc4to8("SPEC"),0,nc4to8("LNSP"),1,ok)
   if (mynode == 0) ps(1) = ps(1) + log(100.) * sqrt(2.0)
   !
   !     * mountains (m/sec)**2.
   !
-  call getspn(nf,phis,gll,latotal,lmtotal,la,lm,lsrtotal, &
+  call getspn(nf,phis,latotal,lmtotal,la,lm,lsrtotal, &
               nc4to8("SPEC"),0,nc4to8("PHIS"),1,ok)
   !
   !     * temperature  (deg k).
   !
   do l = 1,ilev
-    call getspn(nf,t(1,l),gll,latotal,lmtotal,la,lm,lsrtotal, &
+    call getspn(nf,t(1,l),latotal,lmtotal,la,lm,lsrtotal, &
                 nc4to8("SPEC"),0,nc4to8("TEMP"),lh(l),ok)
   end do ! loop 250
   !
@@ -92,10 +91,10 @@ subroutine getspex(nf,phis,ps,t,p,c,es,la,lm,ilev,levs,ls,lh,idiv, &
   !     * if idiv is false set divergence to zero.
   !
   do l = 1,ilev
-    call getspn(nf,p(1,l),gll,latotal,lmtotal,la,lm,lsrtotal, &
+    call getspn(nf,p(1,l),latotal,lmtotal,la,lm,lsrtotal, &
                 nc4to8("SPEC"),0,nc4to8("VORT"),ls(l),ok)
     !
-    call getspn(nf,c(1,l),gll,latotal,lmtotal,la,lm,lsrtotal, &
+    call getspn(nf,c(1,l),latotal,lmtotal,la,lm,lsrtotal, &
                 nc4to8("SPEC"),0,nc4to8(" DIV"),ls(l),ok)
     if (.not.idiv) call scof2(c(1,l),la,1,0)
   end do ! loop 350
@@ -105,12 +104,13 @@ subroutine getspex(nf,phis,ps,t,p,c,es,la,lm,ilev,levs,ls,lh,idiv, &
   if (levs == 0) return
   do n = 1,levs
     l = (ilev - levs) + n
-    call getspn(nf, es(1,n),gll,latotal,lmtotal,la,lm,lsrtotal, &
+    call getspn(nf, es(1,n),latotal,lmtotal,la,lm,lsrtotal, &
                 nc4to8("SPEC"),0,nc4to8("  ES"),lh(l),ok)
   end do ! loop 450
+
   return
   !------------------------------------------------------------------
-end
+end subroutine getspex
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

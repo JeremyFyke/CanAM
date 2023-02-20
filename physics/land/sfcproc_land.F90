@@ -217,8 +217,11 @@
     end if
   end do
 
-  lc_isndrot = nint(pa%isndrot)
-  lc_igdrrot = nint(pa%igdrrot)
+  ! These are evaluated once at kount == kstart
+  if (kount /= kstart) then
+     lc_isndrot(il1:il2, :, :) = nint(pa%isndrot(il1:il2, :, :))
+     lc_igdrrot(il1:il2, :)    = nint(pa%igdrrot(il1:il2, :))
+  end if
 
   if (phys_options%agcm_classic) then
 
@@ -310,8 +313,8 @@
   end if
 
   ! Save isndrot and igdrrot indices
-  pa%isndrot = real(lc_isndrot)
-  pa%igdrrot = real(lc_igdrrot)
+  pa%isndrot(il1:il2, :, :) = real(lc_isndrot(il1:il2, :, :))
+  pa%igdrrot(il1:il2, :)    = real(lc_igdrrot(il1:il2, :))
 
   return
   end subroutine sfcproc_land

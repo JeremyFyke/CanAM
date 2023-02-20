@@ -80,7 +80,7 @@ subroutine fourb(fourj1,grid,nlev, &
   !
   !     * fourier output arrays.
   !
-  real, intent(in), dimension(2,nlev,ilat,ilh) :: fourj1 !< Variable description\f$[units]\f$
+  real, intent(out), dimension(2,nlev,ilat,ilh) :: fourj1 !< Variable description\f$[units]\f$
   !
   !     * input array.
   !
@@ -110,7 +110,6 @@ subroutine fourb(fourj1,grid,nlev, &
   !     * work arrays.
   !
   real, dimension(2, ilh, nlat, nlev) :: four1 !< Variable description\f$[units]\f$
-  real, dimension(2, ilh, nlat, nlev) :: wrks !< Variable description\f$[units]\f$
   !-----------------------------------------------------------------------
   ir    = lm - 1
   ilg   = 2*ilh
@@ -125,7 +124,7 @@ subroutine fourb(fourj1,grid,nlev, &
   !     * all the fft are done at once.
   !
   nlevn = nlev*nlat
-  call ffwfg4(four1,ilh,four1,ilg,ir,lon,wrks,nlevn,ifax,trigs)
+  call ffwfg4(ilh,four1,ilg,ir,lon,nlevn,ifax,trigs)
   !
   !     * after the fft, the data must be again transformed into the
   !     * format expected by the legendre transform routine.
@@ -133,7 +132,7 @@ subroutine fourb(fourj1,grid,nlev, &
   call swapf4x(fourj1,four1,nlev,nlat,ilat,joff,ilh)
   !
   return
-end
+end subroutine fourb
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

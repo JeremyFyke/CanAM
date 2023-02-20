@@ -16,17 +16,14 @@ subroutine swapf1x(fout,fin,ilev,nlat,ilat,joff,ilh)
   !     * this task.
   !
   implicit none
-  integer :: i
   integer, intent(in) :: ilat
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: ilh
-  integer :: j
   integer, intent(in) :: joff
-  integer :: l
   integer, intent(in) :: nlat
 
   real, intent(in), dimension(2,ilev,ilat,ilh) :: fin !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(2,ilh,nlat,ilev) :: fout !< Variable description\f$[units]\f$
+  real, intent(out), dimension(2,ilh,nlat,ilev) :: fout !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -40,6 +37,9 @@ subroutine swapf1x(fout,fin,ilev,nlat,ilat,joff,ilh)
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
+  integer :: i
+  integer :: j
+  integer :: l
   !-----------------------------------------------------------------------
   do l=1,ilev
     do j=1,nlat
@@ -51,7 +51,7 @@ subroutine swapf1x(fout,fin,ilev,nlat,ilat,joff,ilh)
   end do
   !
   return
-end
+end subroutine swapf1x
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

@@ -105,10 +105,15 @@
   real,   dimension(ilg,ilev)       :: smcrox
   real,   dimension(ilg,ilev)       :: dmcurox
   real,   dimension(ilg,ilev)       :: dmcdrox
+  real,   dimension(ilg,ilev)       :: dmcrox
   real,   dimension(ilg)            :: cinhrox
   real,   dimension(ilg)            :: caperox
   real,   dimension(ilg)            :: bcsrox
   real,   dimension(ilg)            :: tcsrox
+  real,   dimension(ilg)            :: bcdrox
+  real,   dimension(ilg)            :: cdcbrox
+  real,   dimension(ilg)            :: cscbrox
+  real,   dimension(ilg)            :: tcdrox
 
   real,   dimension(ilg,ilev)       :: tprow !<
   real,   dimension(ilg,ilev)       :: tcrow !<
@@ -187,63 +192,69 @@
   !
   !     * deep and shallow convection driver.
   !
-  call conv17(throw, qrow, urow, vrow, raindc,                            &
-              rainsc, pressg, pa%tcvrow, pa%pbltrow, dshj, shj,           &
-              sgj, shtj, sgbj, tfrow, wstrol, utendcv, vtendcv, xrow,     &
-              dqldt, hno3phs, nh3phs, nh4phs, co2chm, ozchm,              &
-              sso3rox, sshprox, sdo3rox, sdhprox, phsrox, phdrox,         &
-              depbrol, pa%bcdrol, pa%tcdrol,                              &
-              pa%clcvrow, pa%qfxrow, pa%tfxrow,                           &
-              wdd4rox, wdd6rox, wds4rox, wds6rox, wdddrox, wddbrox,       &
-              wddorox, wddsrox, wdsdrox, wdsbrox, wdsorox, wdssrox,       &
-              pa%cbmfrol, pa%cqfxrow, pa%chfxrow,                         &
-              pa%sclfrow, pa%scdnrow, pa%slwcrow, pa%cvmcrow,             &
-              smcrox, dmcurox, dmcdrox, cinhrox, caperox, bcsrox, tcsrox, &
-              pa%cscbrol, pa%cdcbrol, pa%dmcrol,                          &
-              tprow, tcrow, qprow, qcrow, xprow, xcrow,                   &
-              ilev, ilev-1, ilg, il1, il2, delt, dtadv, jlat, kount,      &
-              phys_diag%xtrachem, phys_diag%xtraconv, ifizcon,      &
-              ntrac, itrac, ipam, lstag,                                  &
+  call conv17(throw, qrow, urow, vrow, raindc,                        &
+              rainsc, pressg, pa%tcvrow, pa%pbltrow, dshj, shj,       &
+              sgj, shtj, sgbj, tfrow, wstrol, utendcv, vtendcv, xrow, &
+              dqldt, hno3phs, nh3phs, nh4phs, co2chm, ozchm,          &
+              sso3rox, sshprox, sdo3rox, sdhprox, phsrox, phdrox,     &
+              depbrol, bcdrox, tcdrox,                                &
+              pa%clcvrow, pa%qfxrow, pa%tfxrow,                       &
+              wdd4rox, wdd6rox, wds4rox, wds6rox, wdddrox, wddbrox,   &
+              wddorox, wddsrox, wdsdrox, wdsbrox, wdsorox, wdssrox,   &
+              pa%cbmfrol, pa%cqfxrow, pa%chfxrow,                     &
+              pa%sclfrow, pa%scdnrow, pa%slwcrow, pa%cvmcrow,         &
+              smcrox, dmcurox, dmcdrox, cinhrox, caperox, bcsrox,     &
+              tcsrox, cscbrox, cdcbrox, dmcrox,                       &
+              tprow, tcrow, qprow, qcrow, xprow, xcrow,               &
+              ilev, ilev-1, ilg, il1, il2, delt, dtadv, jlat, kount,  &
+              phys_diag%xtrachem, phys_diag%xtraconv, ifizcon,        &
+              ntrac, itrac, ipam, lstag,                              &
               ! Optional variable for gas-phase chemistry
               wflxrox, phys_options%gas_chem)
 
   if (phys_diag%xtrachem) then
-     pa%wdd4row =  pa%wdd4row + wdd4rox * saverad
-     pa%wds4row =  pa%wds4row + wds4rox * saverad
+     pa%wdd4row(il1:il2) =  pa%wdd4row(il1:il2) + wdd4rox(il1:il2) * saverad
+     pa%wds4row(il1:il2) =  pa%wds4row(il1:il2) + wds4rox(il1:il2) * saverad
      if (ipam == 0) then
         pa%phsrow = phsrox
         pa%phdrow = phdrox
-        pa%sdo3row = pa%sdo3row + sdo3rox * saverad
-        pa%sdhprow = pa%sdhprow + sdhprox * saverad
-        pa%wdd6row = pa%wdd6row + wdd6rox * saverad
-        pa%wdddrow = pa%wdddrow + wdddrox * saverad
-        pa%wddbrow = pa%wddbrow + wddbrox * saverad
-        pa%wddorow = pa%wddorow + wddorox * saverad
-        pa%wddsrow = pa%wddsrow + wddsrox * saverad
-        pa%sso3row = pa%sso3row + sso3rox * saverad
-        pa%sshprow = pa%sshprow + sshprox * saverad
-        pa%wds6row = pa%wds6row + wds6rox * saverad
-        pa%wdsdrow = pa%wdsdrow + wdsdrox * saverad
-        pa%wdsbrow = pa%wdsbrow + wdsbrox * saverad
-        pa%wdsorow = pa%wdsorow + wdsorox * saverad
-        pa%wdssrow = pa%wdssrow + wdssrox * saverad
+        pa%sdo3row(il1:il2) = pa%sdo3row(il1:il2) + sdo3rox(il1:il2) * saverad
+        pa%sdhprow(il1:il2) = pa%sdhprow(il1:il2) + sdhprox(il1:il2) * saverad
+        pa%wdd6row(il1:il2) = pa%wdd6row(il1:il2) + wdd6rox(il1:il2) * saverad
+        pa%wdddrow(il1:il2) = pa%wdddrow(il1:il2) + wdddrox(il1:il2) * saverad
+        pa%wddbrow(il1:il2) = pa%wddbrow(il1:il2) + wddbrox(il1:il2) * saverad
+        pa%wddorow(il1:il2) = pa%wddorow(il1:il2) + wddorox(il1:il2) * saverad
+        pa%wddsrow(il1:il2) = pa%wddsrow(il1:il2) + wddsrox(il1:il2) * saverad
+        pa%sso3row(il1:il2) = pa%sso3row(il1:il2) + sso3rox(il1:il2) * saverad
+        pa%sshprow(il1:il2) = pa%sshprow(il1:il2) + sshprox(il1:il2) * saverad
+        pa%wds6row(il1:il2) = pa%wds6row(il1:il2) + wds6rox(il1:il2) * saverad
+        pa%wdsdrow(il1:il2) = pa%wdsdrow(il1:il2) + wdsdrox(il1:il2) * saverad
+        pa%wdsbrow(il1:il2) = pa%wdsbrow(il1:il2) + wdsbrox(il1:il2) * saverad
+        pa%wdsorow(il1:il2) = pa%wdsorow(il1:il2) + wdsorox(il1:il2) * saverad
+        pa%wdssrow(il1:il2) = pa%wdssrow(il1:il2) + wdssrox(il1:il2) * saverad
      end if
   end if
 
   if (phys_diag%xtraconv) then
-     pa%dmcrow  = pa%dmcrow  + pa%dmcrol  * saverad
-     pa%bcdrow  = pa%bcdrow  + pa%bcdrol  * saverad
-     pa%cdcbrow = pa%cdcbrow + pa%cdcbrol * saverad
-     pa%cscbrow = pa%cscbrow + pa%cscbrol * saverad
-     pa%tcdrow  = pa%tcdrow  + pa%tcdrol  * saverad
+     pa%bcdrol (il1:il2) = bcdrox (il1:il2)
+     pa%cdcbrol(il1:il2) = cdcbrox(il1:il2)
+     pa%cscbrol(il1:il2) = cscbrox(il1:il2)
+     pa%tcdrol (il1:il2) = tcdrox (il1:il2)
+     pa%bcdrow (il1:il2) = pa%bcdrow (il1:il2) + pa%bcdrol (il1:il2) * saverad
+     pa%cdcbrow(il1:il2) = pa%cdcbrow(il1:il2) + pa%cdcbrol(il1:il2) * saverad
+     pa%cscbrow(il1:il2) = pa%cscbrow(il1:il2) + pa%cscbrol(il1:il2) * saverad
+     pa%tcdrow (il1:il2) = pa%tcdrow (il1:il2) + pa%tcdrol (il1:il2) * saverad
 
-     pa%bcsrow  = pa%bcsrow  + bcsrox  * saverad
-     pa%smcrow  = pa%smcrow  + smcrox  * saverad
-     pa%tcsrow  = pa%tcsrow  + tcsrox  * saverad
-     pa%dmcurow = pa%dmcurow + dmcurox * saverad
-     pa%dmcdrow = pa%dmcdrow + dmcdrox * saverad
-     pa%caperow = pa%caperow + caperox * saverad
-     pa%cinhrow = pa%cinhrow + cinhrox * saverad
+     pa%bcsrow(il1:il2)  = pa%bcsrow(il1:il2)  + bcsrox(il1:il2)  * saverad
+     pa%tcsrow(il1:il2)  = pa%tcsrow(il1:il2)  + tcsrox(il1:il2)  * saverad
+
+     pa%dmcrol (il1:il2, :) = dmcrox (il1:il2, :)
+     pa%smcrow (il1:il2, :) = pa%smcrow (il1:il2, :) + smcrox (il1:il2, :) * saverad
+     pa%dmcurow(il1:il2, :) = pa%dmcurow(il1:il2, :) + dmcurox(il1:il2, :) * saverad
+     pa%dmcdrow(il1:il2, :) = pa%dmcdrow(il1:il2, :) + dmcdrox(il1:il2, :) * saverad
+     pa%dmcrow (il1:il2, :) = pa%dmcrow (il1:il2, :) + dmcrox (il1:il2, :) * saverad
+     pa%caperow(il1:il2) = pa%caperow(il1:il2) + caperox(il1:il2) * saverad
+     pa%cinhrow(il1:il2) = pa%cinhrow(il1:il2) + cinhrox(il1:il2) * saverad
   end if
 
   if (phys_options%gas_chem) then

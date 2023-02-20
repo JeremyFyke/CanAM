@@ -43,45 +43,26 @@ subroutine getbndx(gtpak,  gtpal,  gtpam, &
 
   implicit none
   integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
-  integer :: imdh
-  integer :: imo
-  integer :: imot
   integer, intent(in) :: incd
-  integer :: isavdts
-  integer :: iyear
-  integer :: iymdh
-  integer :: iyrmo
-  integer :: iyrmot
-  integer :: jour
-  integer :: jour1
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
-  integer :: m
-  integer :: m1
-  integer :: mbuf1
-  integer :: mbuf2
   integer, intent(inout) :: mday  !< Julian calendar day of next mid-month \f$[day]\f$
-  integer :: mday1
-  integer :: myrssti
-  integer :: n
   integer, intent(in) :: nlat
   integer, intent(in) :: nlon
-  integer :: nuan
   integer, intent(in) :: nugc
   integer, intent(in) :: nugt
   integer, intent(in) :: nusic
-  integer :: nc4to8
 
-  real, intent(in)   :: gtpak( * ) !< Variable description\f$[units]\f$
-  real, intent(in)   :: gtpal( * ) !< Variable description\f$[units]\f$
-  real, intent(in)   :: gtpam( * ) !< Variable description\f$[units]\f$
-  real, intent(in)  :: sicpak( * ) !< Variable description\f$[units]\f$
-  real, intent(in)  :: sicpal( * ) !< Variable description\f$[units]\f$
-  real, intent(in)  :: sicpam( * ) !< Variable description\f$[units]\f$
-  real, intent(in) :: sicnpak( * ) !< Variable description\f$[units]\f$
-  real, intent(in) :: sicnpal( * ) !< Variable description\f$[units]\f$
-  real, intent(in) :: sicnpam( * ) !< Variable description\f$[units]\f$
-  real, intent(in) :: maskpak( * ) !< Variable description\f$[units]\f$
-  real, intent(in)      :: gg( * ) !< Variable description\f$[units]\f$
+  real, intent(inout) :: gtpak( * ) !< Variable description\f$[units]\f$
+  real, intent(inout) :: gtpal( * ) !< Variable description\f$[units]\f$
+  real, intent(inout) :: gtpam( * ) !< Variable description\f$[units]\f$
+  real, intent(inout) :: sicpak( * ) !< Variable description\f$[units]\f$
+  real, intent(inout) :: sicpal( * ) !< Variable description\f$[units]\f$
+  real, intent(inout) :: sicpam( * ) !< Variable description\f$[units]\f$
+  real, intent(inout) :: sicnpak( * ) !< Variable description\f$[units]\f$
+  real, intent(inout) :: sicnpal( * ) !< Variable description\f$[units]\f$
+  real, intent(inout) :: sicnpam( * ) !< Variable description\f$[units]\f$
+  real, intent(inout) :: maskpak( * ) !< Variable description\f$[units]\f$
+  real, intent(in)    :: gg( * ) !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -96,16 +77,34 @@ subroutine getbndx(gtpak,  gtpal,  gtpam, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
 
+  integer :: imdh
+  integer :: imo
+  integer :: imot
+  integer :: isavdts
+  integer :: iyear
+  integer :: iymdh
+  integer :: iyrmo
+  integer :: iyrmot
+  integer :: jour
+  integer :: jour1
+  integer :: m
+  integer :: m1
+  integer :: mbuf1
+  integer :: mbuf2
+  integer :: mday1
+  integer :: myrssti
+  integer :: n
 
-  integer, dimension(12) :: nfdm
-  integer, dimension(12) :: mmd
+  integer :: nuan
+  integer, external :: nc4to8
+
+  integer, dimension(12), parameter :: nfdm = [1, 32, 60, 91,121,152,182,213,244,274,305,335]
+  integer, dimension(12), parameter :: mmd = [16, 46, 75,106,136,167,197,228,259,289,320,350]
   integer*4 :: mynode
   !
   common /keeptim/ iyear,imdh,myrssti,isavdts
   common /mpinfo/ mynode
   !
-  data nfdm/  1, 32, 60, 91,121,152,182,213,244,274,305,335/
-  data  mmd/ 16, 46, 75,106,136,167,197,228,259,289,320,350/
   !----------------------------------------------------------------------
   !     * determine next mid-month indicator.
   !
@@ -297,7 +296,7 @@ subroutine getbndx(gtpak,  gtpal,  gtpam, &
   !---------------------------------------------------------------------
 6010 format('0    NEW BOUNDARY CONDITIONS REQUIRED')
 6020 format('0    MDAY RESET TO',i6)
-end
+end subroutine getbndx
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

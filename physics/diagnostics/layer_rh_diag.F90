@@ -23,7 +23,7 @@ subroutine layer_rh_diag(rh,t,q,pressg,fmask,ilg,lay,il1,il2)
   !
   !     * output field:
   !
-  real, intent(inout),   dimension(ilg,lay)  :: rh !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,lay)  :: rh !< Variable description\f$[units]\f$
   !
   !     * input fields.
   !

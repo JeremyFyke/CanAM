@@ -218,8 +218,8 @@
   !
   !     modifications.
   !
-  use phys_consts, only : grav, rgas, rgasv, cpres, hs, hv, eps1, eps2, t1s, &
-                          rw1, rw2, rw3, ri1, ri2, ri3, ai, bi, aw, bw
+  use phys_consts, only : grav, rgas, rgasv, cpres, cp, hs, hv, eps1, eps2, t1s, &
+                          rw1, rw2, rw3, ri1, ri2, ri3, ai, bi, aw, bw, api => pi
   use phys_parm_defs, only : ap_uicefac, &
                              ap_facaut, &
                              ap_facacc, &
@@ -264,11 +264,11 @@
   real, intent(out),   dimension(ilg,ilev) :: zmlwc !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg,ilev) :: qc !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg,ilev) :: rhc !< Variable description\f$[units]\f$
-  real, intent(in),    dimension(ilg,ilev) :: cvar !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,ilev) :: cvar !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg,ilev) :: almx !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: almc !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg,ilev) :: cvdu !< Variable description\f$[units]\f$
-  real, intent(in),    dimension(ilg,ilev) :: cvsg !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: cvsg !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg,ilev) :: qcwvar !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg,ilev) :: xlmtke  !<variable description\f$[units]\f$
   real, intent(out),   dimension(ilg,ilev) :: clrfr !< Variable description\f$[units]\f$
@@ -318,7 +318,6 @@
   real :: akr
   real :: alambr
   real :: alpha
-  real :: api
   real :: apk
   real :: aqhat
   real :: aqhat1
@@ -340,7 +339,6 @@
   real :: coeff
   real :: cotmp1
   real :: cotmp2
-  real :: cp
   real :: csigma
   real :: cso4
   real :: dqhdq
@@ -600,11 +598,9 @@
   zcxu = 100.
   zcp = 0.25
   !
-  api = 3.1415926535897
   rhoh2o = 1000.
   !          rhosno ---> bulk density of snow
   rhosno = 100.
-  cp = 1004.5
   zmeltp2 = t1s + 2.
   pref = 101325.
   zrt = 0.9

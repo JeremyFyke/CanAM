@@ -14,9 +14,9 @@ contains
   subroutine chem3 (xrow, qrow, chltrow, chlsrow,          &
                     chdgrow, csadrow, wflxrow,             &
                     acemphs, sfemrow, vddprow,             &
-                    vdsfrow, sfsaphs, clifrow,             &
+                    vdsfrow, sfsaphs, clifrow, heatch,     &
                     csalrol, ssadphs, pressg, shj, shtj,   &
-                    throw, tfrow, cszchem, dtadv, saverad,  &
+                    throw, tfrow, cszchem, dtadv, saverad, &
                     iday, kount, il1, il2, msg, nbs)
 
   ! NB: Called by physici.F90. Main point of entry for gas-phase chemistry.
@@ -56,7 +56,8 @@ contains
   real, dimension(ilg,nvdep) , intent(in) :: vddprow
   real, dimension(ilg,nbs)   , intent(in) :: csalrol
 
-  real, dimension(ilg,ilev), intent(inout)  :: qrow
+  real, dimension(ilg,ilev) , intent(inout) :: qrow
+  real, dimension(ilg,ilev) , intent(out)   :: heatch
   real, dimension(ilg,ntrac), intent(inout) :: chltrow, chlsrow
   real, dimension(ilg,nwflx), intent(inout) :: wflxrow
   real, dimension(ilg,ilev,ntrac), intent(inout) :: xrow
@@ -68,17 +69,13 @@ contains
   real, dimension(ilg) :: asza, delzi
   real, dimension(ilg,ilev) :: apm, airrow, delm, ozcrow
   real, dimension(ilg,ilev) :: nocrow, zpos, oxlfr
-  real, dimension(ilg,ilev) :: emisln, heatch
+  real, dimension(ilg,ilev) :: emisln
   real, dimension(jpntjv,ilg,ilev) :: arj
   real, dimension(jpnrks,ilg,ilev) :: ark
   integer, dimension(ilg) :: indxtrp, indxlst
 
   integer :: i, k, n, idx, intwv, kst1, kst2
   real :: prx1, prx2, qconst, rdelt, pre90em, sf6bc
-
-  ! For debugging only
-  integer*4 :: mynode
-  common /mpinfo/ mynode
 
 ! -----------------------------------------------------------------------------
 

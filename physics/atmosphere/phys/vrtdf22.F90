@@ -340,7 +340,6 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
   real  ,  dimension(ilg,ilev)  :: a
   real  ,  dimension(ilg,ilev)  :: b
   real  ,  dimension(ilg,ilev)  :: c
-  real  ,  dimension(ilg,ilev)  :: work
   real  ,  dimension(ilg,ilev)  :: rkm
   real  ,  dimension(ilg,ilev)  :: rkq
   real  ,  dimension(ilg,ilev)  :: rkh
@@ -400,6 +399,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
   real  ,  dimension(ilg)   :: ugwts
   real  ,  dimension(ilg)   :: vgwts
   real  ,  dimension(ilg)   :: qcw
+  real  ,  dimension(ilg)   :: qcwvar
   real  ,  dimension(ilg)   :: zclf
   real  ,  dimension(ilg)   :: zcraut
   real  ,  dimension(ilg)   :: ssh
@@ -716,14 +716,14 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
     !     * perform non-local mixing.
     !
     call nlclmx8(xrow,q,th,p,z,zf,dshj,shxkj, &
-                 qfs,cqfxrow,hfs,chfxrow,cdm,cvsg,sigma, &
+                 qfs,cqfxrow,hfs,chfxrow,cdm,cvsg, &
                  pressg,ztmst, &
                  msg,il1,il2,ilg,ilev, &
                  ntrac,qt,hmn,dsr,chi,rrl,cpm,dsmix,hint, &
                  qint,wrkr,wrkrl,xint,sxflx, &
                  bcr,zer,qtg,hmng, &
-                 qcw,zclf,zcraut,ssh,almxin,almcin,vmodl, &
-                 almix,dhldz,drwdz,work(1,1),work(1,2), &
+                 almxin,almcin,vmodl, &
+                 almix,dhldz,drwdz, &
                  ipbl,cndrolx,deprolx,xlwrol,xicrol)
     !
     !-----------------------------------------------------------------------
@@ -992,7 +992,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
                   rkm,sgj,sgbj,shj,tsgb,todt,.true.)
 
     call implvd7 (a,b,c,cl,u,cl,il1,il2,ilg,ilev,todt, &
-                  tend,dsgj,raus,work,vint)
+                  tend,dsgj,raus,vint)
     !
     !     * combine the tendencies due to momentum diffusion.
     !
@@ -1010,7 +1010,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
     end do ! loop 500
 
     call implvd7 (a,b,c,cl,v,cl,il1,il2,ilg,ilev,todt, &
-                  tend,dsgj,raus,work,vint)
+                  tend,dsgj,raus,vint)
 
     do i = il1,il2
       if (fare(i) > 0.) then
@@ -1065,7 +1065,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
                       th(1,ilev),tf,todt)
 
         call implvd7(a,b,c,cl,xrow(:,:,n),zer,il1,il2,ilg,ilev, &
-                     todt,tend,dshj,raus,work,vint)
+                     todt,tend,dshj,raus,vint)
         !
         !        * now apply the tendency computed in implvd7:
         !
@@ -1097,7 +1097,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
                   th(1,ilev),tf,todt)
 
     call implvd7(a,b,c,cl,hmn,hmng,il1,il2,ilg,ilev, &
-                 todt,tend,dshj,raus,work,vint)
+                 todt,tend,dshj,raus,vint)
     !
     !     * now apply the tendency computed in implvd7:
     !
@@ -1113,7 +1113,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
                   th(1,ilev),tf,todt)
 
     call implvd7(a,b,c,cl,qt,qtg,il1,il2,ilg,ilev, &
-                 todt,tend,dshj,raus,work,vint)
+                 todt,tend,dshj,raus,vint)
     !
     !     * now apply the tendency computed in implvd7:
     !
@@ -1158,7 +1158,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
       !
       idum = 0
       icall = 2
-      call statcld5(qcw,zclf,sigma(1,l),zcraut,work(1,1),ssh, &
+      call statcld5(qcw,zclf,sigma(1,l),zcraut,qcwvar,ssh, &
                     cvsg(1,l),qt(1,l),hmn(1,l),chi(1,l),cpm(1,l), &
                     p(1,l),z(1,l),rrl(1,l),zer,x, &
                     almix,dhldz,drwdz,idum, &

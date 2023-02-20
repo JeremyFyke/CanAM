@@ -368,7 +368,7 @@
   !       at 550 nm as needed by the ocean albedo scheme.
   !       other cloud field diagnostics computed at radiation timestep.
 
-  iseedrow = nint(pa%rseedrow)
+  iseedrow(il1:il2, :) = nint(pa%rseedrow(il1:il2, :))
   if (phys_options%use_mcica .or. phys_diag%use_cosp) then
 !   * have the random number generator produce a few numbers before we
 !   * start to use it.  just to avoid potential issues in the first

@@ -4,13 +4,12 @@
 !! @author Routine author name(s)
 !
 subroutine nlclmxtke(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
-                           shflx,thflx,cdm,cvsg,sigma,pressg, &
+                           shflx,thflx,cdm,cvsg,pressg, &
                            dt,msg,il1,il2,ilg,ilev, &
                            ntrac,qt,hmn,dsr,chi,rrl,cpm,dsmix,hint, &
                            qint,tvppbl,tau,xint,sxflx, &
-                           bcr,zer,qtn,hmnn, &
-                           qcw,zclf,zcraut,ssh,vmodl, &
-                           almix,  dhldz,   drwdz,   hmnmin,    qtmin, &
+                           bcr,zer,qtn,hmnn,vmodl, &
+                           almix,  dhldz,   drwdz, &
                            imxl,cndrol,deprol,xlwrol,xicrol, &
                            xlmtke,cld_he)
   !
@@ -112,7 +111,6 @@ subroutine nlclmxtke(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
   real, intent(in), dimension(ilg,ilev) :: zf !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: shxkj !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: cvsg !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: sigma !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: sqflx !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: tqflx !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: shflx !< Variable description\f$[units]\f$
@@ -122,15 +120,9 @@ subroutine nlclmxtke(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
   real, intent(in), dimension(ilg) :: zer !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: qtn !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: hmnn !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: qcw !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: zclf !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: zcraut !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: ssh !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: almix !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: dhldz !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: drwdz !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: hmnmin !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: qtmin !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: vmodl !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: dsr !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: chi !< Variable description\f$[units]\f$
@@ -209,13 +201,20 @@ subroutine nlclmxtke(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx, &
   !
   real, dimension(ilg,ilev) :: wc !< Variable description\f$[units]\f$
   real, dimension(ilg,ilev) :: fcwgt !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: sigma !< Variable description\f$[units]\f$
   real, dimension(ilg) :: acor !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: hmnmin !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: qtmin !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: qcw !< Variable description\f$[units]\f$
   real, dimension(ilg) :: qcwvar !< Variable description\f$[units]\f$
   real, dimension(ilg) :: wcinv !< Variable description\f$[units]\f$
   real, dimension(ilg) :: qtnef !< Variable description\f$[units]\f$
   real, dimension(ilg) :: hmnnef !< Variable description\f$[units]\f$
   real, dimension(ilg) :: ustar !< Variable description\f$[units]\f$
   real, dimension(ilg) :: wstar !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: ssh !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: zclf !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: zcraut !< Variable description\f$[units]\f$
   real, dimension(ilg) :: x !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters

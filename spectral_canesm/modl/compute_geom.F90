@@ -33,6 +33,7 @@
   integer :: iother
   integer :: nlath
   integer :: nlathd
+  integer :: nntp
   real :: r2d
   real*8 :: wlxaccum
   !
@@ -94,6 +95,7 @@
   radbx(1)      =  1.0_8
   radbx(nlat+1) = -1.0_8
   radbx(nlath)  =  0.0_8
+  radbx(nlath+1)  =  -0.0_8
   do ij = 2, nlath
     iother        = nlat-ij+2
     wlxaccum      = wlxaccum - wlx(ij-1)
@@ -115,19 +117,21 @@
   lat_coord(1:nlat) = radlx(1:nlat)
   gauss_wgt(1:nlat) = wlx(1:nlat)
 
-  call trigml4(nlath, ilat, sl, wl, cl, radl, wocsl, radbu, radbd, &
-               slx, wlx, clx, radlx, wocslx, radbxu, radbxd, pi)
+  nntp = nlatj * ntask_tp
+  call trigml4(nlat, ilat, sl, wl, cl, radl, wocsl, radbu, radbd, &
+               slx, wlx, clx, radlx, wocslx, radbxu, radbxd, nntp, pi)
   call trigpak(wjpak, radjpak, dlonpak, latupak, latdpak, &
                wl, radl, radbu, radbd, ilat, lonsl, ijpak)
-  ! latitudes in degrees rather than radians
-  dlatpak = radjpak*r2d
 
   call trigml4a(nlath, nlat, sla, wla, cla, radla, wocsla, &
                 slx, wlx, clx, radlx, wocslx, pi)
 
   ! Compute the longitude boundaries for each gridbox
   delta_lon = 0.5*(dlonpak(2)-dlonpak(1)) ! since equi-spaced
-  do ij = 1, ijpak
+  do ij = 1, ijpak - 1
+    ! latitudes in degrees rather than radians
+    dlatpak(ij) = radjpak(ij)*r2d
+
     londpak(ij) = dlonpak(ij)-delta_lon
     lonupak(ij) = dlonpak(ij)+delta_lon
     ! checks if wrapped around 0 degree point

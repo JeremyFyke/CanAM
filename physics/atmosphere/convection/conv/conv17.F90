@@ -12,8 +12,8 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
                    wdd4row, wdd6row, wds4row, wds6row, wdddrow, wddbrow, &
                    wddorow, wddsrow, wdsdrow, wdsbrow, wdsorow, wdssrow, &
                    cbmf, cqfxrow, chfxrow, sclf, scdn, slwc, cvmcrow,    &
-                   smcrow, dmcurow, dmcdrow, cinhrow, caperow, bcsrow,   &
-                   tcsrow, cscbrol, cdcbrol, dmcrol,                     &
+                   smcrow, dmcurow, dmcdrow, cinhrol, caperol, bcsrol,   &
+                   tcsrol, cscbrol, cdcbrol, dmcrol,                     &
                    ttpm, ttpc, qtpm, qtpc, xtpm, xtpc,                   &
                    ilev, ilevm, ilg, il1, il2,                           &
                    delt, ztmst, jlat, kount, lsvchem, lsvconv,           &
@@ -351,10 +351,10 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real, intent(out)   , dimension(ilg,ilev)        :: dmcdrow !< Variable description\f$[units]\f$
   real, intent(out)   , dimension(ilg,ilev)        :: dmcrol !< Variable description\f$[units]\f$
 
-  real, intent(out)   , dimension(ilg)             :: bcsrow !< Variable description\f$[units]\f$
-  real, intent(out)   , dimension(ilg)             :: caperow !< Variable description\f$[units]\f$
-  real, intent(out)   , dimension(ilg)             :: tcsrow !< Variable description\f$[units]\f$
-  real, intent(out)   , dimension(ilg)             :: cinhrow !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg)             :: bcsrol !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg)             :: caperol !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg)             :: tcsrol !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg)             :: cinhrol !< Variable description\f$[units]\f$
   real, intent(out)   , dimension(ilg)             :: cqfxrow !< Variable description\f$[units]\f$
   real, intent(out)   , dimension(ilg)             :: chfxrow !< Variable description\f$[units]\f$
   real, intent(out)   , dimension(ilg)             :: sshprow !< Variable description\f$[units]\f$
@@ -620,9 +620,6 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     tcv    (il) = float(ilev)
     cqfxrow(il) = 0.
     chfxrow(il) = 0.
-    cdcbrol(il) = 0.0
-    bcdrol (il) = 0.0
-    tcdrol (il) = 0.0
   end do ! loop 50
 
   if (lsvchem) then
@@ -647,9 +644,18 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   end if
 
   if (lsvconv) then
+     cdcbrol = 0.0
+     cscbrol = 0.0
+     bcdrol  = 0.0
+     bcsrol  = 0.0
      dmcurow = 0.0
      dmcdrow = 0.0
      dmcrol  = 0.0
+     tcdrol  = 0.0
+     tcsrol  = 0.0
+
+     smct    = 0.0
+     smcrow  = 0.0
   end if
 
   if (switch_gas_chem) wflxrow(:, 1:2) = 0.0
@@ -750,8 +756,8 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     end if
     !
     if (lsvconv) then
-      caperow(il) = cape(il)
-      cinhrow(il) = (cape(il) - capep(il))
+      caperol(il) = cape(il)
+      cinhrol(il) = (cape(il) - capep(il))
     end if
   end do ! loop 150
   lengath = jyes
@@ -1173,16 +1179,6 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     pcps(il) = 0.
   end do ! loop 505
   !
-  if (lsvconv) then
-    do l = 1,ilev
-      do il = il1,il2
-        smct   (il,l) = 0.
-        smcrow (il,l) = 0.0
-      end do
-    end do ! loop 508
-  end if
-
-  !
   if (ilgg > 0) then
     !
     !       *****************************************************************
@@ -1213,7 +1209,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
                    ishall, maxi, mb, pressg, pcps, ztmst, ilev, ilevm, ilg, &
                    ilgg, il1, il2, msg, msgg, ntrac, itrac, neqp, ntra_cnv, &
                    inh3, ihno3, io3, ico2, ipam, phsrow, cscbrol,           &
-                   bcsrow, tcsrow, cvmcrow, smct, cqfxrow, chfxrow, sclf,   &
+                   bcsrol, tcsrol, cvmcrow, smct, cqfxrow, chfxrow, sclf,   &
                    xsrc, xsnk, scdn, slwc, lsvconv, lsvchem,                &
                    chnrya, chnryb, irnpos, switch_gas_chem)
     !
@@ -1386,9 +1382,6 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
         end do ! loop 549
       end if
     end if
-  else if (lsvconv) then
-    bcsrow(:) = 0.0
-    tcsrow(:) = 0.0
   end if
   !
   !    * convert back to specific humidity from mixing ratio.

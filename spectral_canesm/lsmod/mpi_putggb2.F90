@@ -82,15 +82,14 @@ subroutine mpi_putggb2(ggpak,ilg1,ilat,khem,npgg,kount, &
   !     * hard code "XPAK" dimension due to problem with "NANS" initialization
   !     * UNDER AIX. IT'S SET TO HANDLE UP TO 641X320 (T213 GRID).
 
-  real, target  , dimension(205120) :: xpak !<
+  real, target  , dimension(ilg1*nlat) :: xpak !<
   real, pointer , dimension(:) :: gbuf !<
 
-  real, dimension(205120) :: gg !<
+  real, dimension(ilg1*nlat) :: gg !<
 
   integer*4 :: sz !<
   integer*4 :: master !<
   !---------------------------------------------------------------------
-  if (ilg1*nlat>205120) call                xit('MPI_PUTGGB2',-1)
   master = 0
   sz     = ilat*ilg1
   igrid=nc4to8("GRID")

@@ -627,8 +627,7 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
     !
     do l = msg + 1,ilev
       if (speccor) then
-        call holefil3(qg(1,l),qaddrol(1,l),qmin, &
-                              ilg,lonsl,il1,il2)
+        call holefil3(qg(1,l), qaddrol(1,l), qmin, ilg, lonsl, il1, il2)
       else
         do i = il1,il2
           qaddrol(i,l) = max(qmin - qg(i,l),0.)

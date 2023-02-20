@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 
-subroutine ctem_mpi_putfld(ggfld,ggpak,ilg1,ilat,nlat,gll)
+subroutine ctem_mpi_putfld(ggfld,ggpak,ilg1,ilat,nlat)
   !
   !     * oct 18/2015 - m.lazare.   new version for gcm19:
   !     *                           puts individual node fields ggpak
@@ -15,13 +15,8 @@ subroutine ctem_mpi_putfld(ggfld,ggpak,ilg1,ilat,nlat,gll)
   !     * puts individual node fields ggpak into full grid of ggfld.
   !
   implicit none
-  integer :: i
-  integer :: ij
   integer, intent(in) :: ilat
-  integer :: ilg
   integer, intent(in) :: ilg1
-  integer :: ioff
-  integer :: j
   integer, intent(in) :: nlat
   include 'mpif.h'
 
@@ -29,11 +24,8 @@ subroutine ctem_mpi_putfld(ggfld,ggpak,ilg1,ilat,nlat,gll)
   integer*4 :: mynode !<
   common /mpinfo/ mynode
 
-  real, intent(inout) :: ggpak(ilat*(ilg1-1)) !< Variable description\f$[units]\f$
-  real, intent(in) :: ggfld(ilg1*nlat) !< Variable description\f$[units]\f$
-
-  real, intent(inout), target  :: gll(ilg1*ilat) !< Variable description\f$[units]\f$
-  !     real, target  :: xpak(nlat*ilg1)
+  real, intent(in)  :: ggpak(ilat*(ilg1-1)) !< Variable description\f$[units]\f$
+  real, intent(out) :: ggfld(ilg1*nlat) !< Variable description\f$[units]\f$
 
   !==================================================================
   ! physical (adjustable) parameters
@@ -51,13 +43,18 @@ subroutine ctem_mpi_putfld(ggfld,ggpak,ilg1,ilat,nlat,gll)
   !     * hard code "XPAK" dimension due to problem with "NANS" initialization
   !     * UNDER AIX. IT'S SET TO HANDLE UP TO 641X320 (T213 GRID).
 
-  real, target  , dimension(205120) :: xpak !<
-  real, pointer , dimension(:) :: gbuf !<
+  integer :: i
+  integer :: ij
+  integer :: ilg
+  integer :: ioff
+  integer :: j
+
+  real, dimension(ilg1*nlat) :: gbuf !<
+  real, dimension(ilg1*ilat) :: gll !< Variable description\f$[units]\f$
 
   integer*4 :: sz !<
   integer*4 :: master !<
   !---------------------------------------------------------------------
-  if (ilg1*nlat>205120) call           xit('CTEM_MPI_GETFLD',-1)
   master = 0
   sz     = ilat*ilg1
   !
@@ -76,12 +73,11 @@ subroutine ctem_mpi_putfld(ggfld,ggpak,ilg1,ilat,nlat,gll)
   !     * gather gll into gbuf (=>xbuf) from all nbr nodes.
   !
   if (nnode  > 1) then
-    gbuf => xpak(1:ilg1*nlat)
     call wrap_gather(gll   , sz,            my_real_type, &
-                         gbuf  , sz,            my_real_type, &
-                         master, agcm_commwrld, ierr)
+                     gbuf  , sz,            my_real_type, &
+                     master, agcm_commwrld, ierr)
   else
-    gbuf => gll
+    gbuf(1:ilg1*ilat) = gll(1:ilg1*ilat)
   end if
   !
   if (mynode == 0) then
@@ -90,8 +86,7 @@ subroutine ctem_mpi_putfld(ggfld,ggpak,ilg1,ilat,nlat,gll)
 
   return
   !---------------------------------------------------------------------
-  ! 6010 FORMAT(' ',71X,A4,I6,2X,A4,5I5,'  TO FILE',I3)
-end
+end subroutine ctem_mpi_putfld
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

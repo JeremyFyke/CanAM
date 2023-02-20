@@ -264,11 +264,11 @@
   real, intent(out),   dimension(ilg,ilev) :: zmlwc !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg,ilev) :: qc !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg,ilev) :: rhc !< Variable description\f$[units]\f$
-  real, intent(in),    dimension(ilg,ilev) :: cvar !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,ilev) :: cvar !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg,ilev) :: almx !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: almc !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg,ilev) :: cvdu !< Variable description\f$[units]\f$
-  real, intent(in),    dimension(ilg,ilev) :: cvsg !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: cvsg !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg,ilev) :: qcwvar !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg,ilev) :: xlmtke  !<variable description\f$[units]\f$
   real, intent(out),   dimension(ilg,ilev) :: clrfr !< Variable description\f$[units]\f$

@@ -4,13 +4,13 @@
 !! @author Routine author name(s)
 !
 subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
-                   thflx,cdm,cvsg,sigma,pressg, &
+                   thflx,cdm,cvsg,pressg, &
                    dt,msg,il1,il2,ilg,ilev, &
                    ntrac,qt,hmn,dsr,chi,rrl,cpm,dsmix,hint, &
                    qint,tvppbl,tau,xint,sxflx, &
                    bcr,zer,qtn,hmnn, &
-                   qcw,zclf,zcraut,ssh,almx,almc,vmodl, &
-                   almix,  dhldz,   drwdz,   hmnmin,    qtmin, &
+                   almx,almc,vmodl, &
+                   almix,  dhldz,   drwdz, &
                    imxl,cndrol,deprol,xlwrol,xicrol)
 
   !
@@ -110,7 +110,6 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
   real, intent(in), dimension(ilg,ilev) :: zf !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: shxkj !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: cvsg !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: sigma !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: almx !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: almc !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: sqflx !<Variable description\f$[units]\f$
@@ -122,15 +121,9 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
   real, intent(in), dimension(ilg) :: zer !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: qtn !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: hmnn !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: qcw !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: zclf !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: zcraut !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: ssh !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: almix !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: dhldz !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: drwdz !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: hmnmin !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: qtmin !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: vmodl !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: dsr !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: chi !< Variable description\f$[units]\f$
@@ -212,6 +205,13 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
   real, dimension(ilg) :: x !< Variable description\f$[units]\f$
   real, dimension(ilg) :: qcwvar
   real, dimension(ilg) :: acor !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: hmnmin !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: qtmin !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: qcw !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: zclf !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: zcraut !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: ssh !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: sigma !< Variable description\f$[units]\f$
   !
   !=======================================================================
   !     * constants.

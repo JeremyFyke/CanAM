@@ -747,7 +747,7 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
   !     orientation of ellipse relative to due east, psim_east, and angle of
   !     due east relative to the local zonal direction, phie, used to set the
   !     the orientation angle of the ellipse relative to the local zonal direction
-  psim_sum = psim_east + phie
+  psim_sum(il1:il2) = psim_east(il1:il2) + phie(il1:il2)
   do il = il1,il2
     if (psim_sum(il) > pih) then
       psim(il) = psim_sum(il) - pi

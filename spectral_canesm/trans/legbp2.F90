@@ -45,40 +45,21 @@ subroutine legbp2(spec,four1, &
   !     *
   !
   implicit none
-  real :: beta
-  real :: bi
-  real :: f1tmp
-  real :: fms
-  real :: fsq
-  integer :: i
-  integer :: iestf
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
-  integer :: itractf
-  integer :: ittf
-  integer :: iutf
-  integer :: iutmp
-  integer :: ivtf
-  integer :: ivtmp
-  integer :: lat
-  integer :: lev
   integer, intent(in) :: levs  !< Number of moisture levels in the vertical \f$[unitless]\f$
   integer, intent(in) :: m
-  integer :: n
-  integer :: nilev
   integer, intent(in) :: nlat
-  integer :: nlev1
-  integer :: nlev2
   integer, intent(in) :: ntot
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   !
   !     * input fourier coefficients.
   !
-  real, intent(inout) :: four1(2,3*ilev+levs+itrac*ntrac*ilev,nlat) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: four1(3*ilev+levs+itrac*ntrac*ilev,nlat) !< Variable description\f$[units]\f$
   !
   !     * output spectral tendencies.
   !
-  real, intent(inout), target :: spec(2,3*ilev+levs+itrac*ntrac*ilev,ntot) !< Variable description\f$[units]\f$
+  complex, intent(inout), target :: spec(3*ilev+levs+itrac*ntrac*ilev,ntot) !< Variable description\f$[units]\f$
   !
   !     * other arrays.
   !
@@ -99,11 +80,30 @@ subroutine legbp2(spec,four1, &
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
+  real :: beta
+  real :: bi
+  real :: f1tmp
+  real :: fms
+  real :: fsq
+  integer :: i
+  integer :: iestf
+  integer :: itractf
+  integer :: ittf
+  integer :: iutf
+  integer :: iutmp
+  integer :: ivtf
+  integer :: ivtmp
+  integer :: lat
+  integer :: lev
+  integer :: n
+  integer :: nilev
+  integer :: nlev1
+  integer :: nlev2
   !
   !     * work arrays.
   !
-  real, allocatable, dimension(:,:,:) :: four2 !<
-  real, allocatable, dimension(:,:,:) :: spec2 !<
+  complex, allocatable, dimension(:,:) :: four2 !<
+  complex, allocatable, dimension(:,:) :: spec2 !<
   !-----------------------------------------------------------------------
   fms = real(m-1)
   !
@@ -136,12 +136,12 @@ subroutine legbp2(spec,four1, &
   !     * this is the ordering required for calculating the cross-product
   !     * contributions to the "PT" and "CT" tendencies.
   !
-  allocate(four2(2,2*ilev,nlat))
+  allocate(four2(2*ilev, nlat))
 
   do lat=1,nlat
-    do i=1,2*ilev
-      four2(i,iutmp+1,lat) =  four1(i,iutf +1,lat)
-      four2(i,ivtmp+1,lat) =  four1(i,ivtf +1,lat)
+    do i=1, ilev
+      four2(iutmp+i,lat) = four1(iutf +i,lat)
+      four2(ivtmp+i,lat) = four1(ivtf +i,lat)
     end do
   end do ! loop 100
   !
@@ -149,11 +149,10 @@ subroutine legbp2(spec,four1, &
   !     * note that "SPEC2" *must* be initialized to zero to avoid
   !     * accumulating spurious data.
   !
-  allocate(spec2(2,2*ilev,ntot))
+  allocate(spec2(2*ilev, ntot))
   !
   beta=0.
-  call vfastx2(four2,spec2,dalp, &
-                   beta,nlev2,nlat,ntot)
+  call vfastx2(four2, spec2, dalp, beta, nlev2, nlat, ntot)
   !
   deallocate(four2)
   !
@@ -163,18 +162,16 @@ subroutine legbp2(spec,four1, &
   !     * using the "iutf" and "ivtf" pointers below.
   !
   do lat=1,nlat
-    fsq   = wocsl(lat)/wl(lat)
+    fsq   = wocsl(lat) / wl(lat)
     bi    = fsq*fms
-    do lev=ivtf+1,ivtf+ilev
-      f1tmp                =      four1(1, lev, lat)
-      four1(1, lev, lat)   =   bi*four1(2, lev, lat)
-      four1(2, lev, lat)   =  -bi*f1tmp
+    do lev=ivtf+1, ivtf+ilev
+      four1(lev, lat) = cmplx( bi * aimag(four1(lev, lat)), &
+                              -bi * real(four1(lev, lat)))
     end do ! loop 324
     !
     do lev=iutf+1,iutf+ilev
-      f1tmp                =      four1(1, lev, lat)
-      four1(1, lev, lat)   =  -bi*four1(2, lev, lat)
-      four1(2, lev, lat)   =   bi*f1tmp
+      four1(lev, lat) = cmplx(-bi * aimag(four1(lev, lat)), &
+                               bi * real(four1(lev, lat)))
     end do ! loop 326
   end do ! loop 330
   !
@@ -186,8 +183,7 @@ subroutine legbp2(spec,four1, &
   !     *         +ilev*ntrac (for tractf, if itrac/=0)
   !
   beta=0.
-  call vfastx2(four1,spec,alp, &
-                   beta,nlev1,nlat,ntot)
+  call vfastx2(four1, spec, alp, beta, nlev1, nlat, ntot)
   !
   !     * accumulate contribution for ct from array "SPEC2".
   !     * the "IUTF" pointer corresponds to the same range of levels
@@ -195,15 +191,15 @@ subroutine legbp2(spec,four1, &
   !     * "PT".
   !
   do n=1,ntot
-    do i=1,2*ilev
-      spec(i,iutf+1,n) = spec(i,iutf+1,n) + spec2(i,ivtmp+1,n)
-      spec(i,ivtf+1,n) = spec(i,ivtf+1,n) + spec2(i,iutmp+1,n)
+    do i=1,ilev
+      spec(iutf+i,n) = spec(iutf+i,n) + spec2(ivtmp+i,n)
+      spec(ivtf+i,n) = spec(ivtf+i,n) + spec2(iutmp+i,n)
     end do
   end do ! loop 500
   deallocate(spec2)
   !
   return
-end
+end subroutine legbp2
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

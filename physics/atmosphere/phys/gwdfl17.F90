@@ -22,7 +22,7 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
                    rgas, rgocp, ztmst, ilev, il1, il2, ilg, &
                    dampfac, envelop, ifizgwd, ugrow, vgrow, &
                    usrow, vsrow, ufrow, vfrow, unotnd, vnotnd, &
-                   switch_mam)
+                   switch_mam )
   !
   !     * oct 2018  - m.lazare. - work arrays {ufrow,vfrow} added to properly calculate
   !     *                         evd/sponge tendencies.
@@ -355,7 +355,7 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
-  logical, intent(in) :: switch_mam
+  logical, intent(in) :: switch_mam  !< True when running in high-top mode
   real, intent(in) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
   real, intent(in) :: rgocp  !< Ideal gas constant divided by heat capacity for dry air \f$[unitless]\f$
   real, intent(in) :: ztmst !< Advection timestep \f$[s]\f$
@@ -2482,12 +2482,11 @@ end
 !! of roof drag referred to as, ``excess velocity drag'' and the
 !! ``non-zonal sponge''. For the typical CanAM/CanESM configuration (ie
 !! lid height ~1hPa), excess velocity drag (EVD) is used, requiring
-!! DAMPFAC=true and switch_mam=false. This is not a typical overhead absorber
-!! designed to mimic an open upper boundary condition (ie to prevent
+!! DAMPFAC=true and switch_mam=false. This is not a typical overhead
+!! absorber designed to mimic an open upper boundary condition (ie to prevent
 !! reflection of vertical propagation of waves from the model lid). The
 !! EVD restricts the wind speed from exceeding a critical value, QVCRIT.
-!! This is like a Rayleigh friction with an instantaneous relaxation
-!! timescale.
+!! This is like a Rayleigh friction with an instantaneous relaxation timescale.
 !!\n
 !! Originally, the EVD was included in the model to prevent occasional
 !! CFL crashes so that timesteps just in the edge of stability could be
@@ -2502,14 +2501,14 @@ end
 !! substantially smaller timestep or using the semi-Lagrangian advection
 !! scheme associated with the GEM dynamical core.
 !!\n
-!! When the model is run in the high-top configuration with switch_mam=true
-!! (ie MAM mode), a small enough, CFL stable, timestep is always used and
-!! the overhead absorber switches to a non-zonal sponge (NS). The NP
-!! applies Rayleigh friction in the zonal wind perturbations away from
-!! its zonal mean. In this way it tries to mimic an open upper boundary
-!! condition and prevent downward control, which requires and zonal-mean
-!! force to occur. In the present version, the NZS is hard coded to act
-!! above 80km and requires switch_mam and DAMPFAC to be true.
+!! When the model is run in the high-top configuration with switch_mam=true 
+!! (ie MAM mode), a small enough, CFL stable, timestep is always used and the 
+!! overhead absorber switches to a non-zonal sponge (NS). The NP applies 
+!! Rayleigh friction in the zonal wind perturbations away from its zonal mean.
+!! In this way it tries to mimic an open upper boundary condition and prevents
+!! downward control, which requires a zonal-mean force to occur. In the present
+!! version, the NZS is hard coded to act above 80km and requires switch_mam
+!! and DAMPFAC to be true.
 !!\n
 !!\n
 !!\n

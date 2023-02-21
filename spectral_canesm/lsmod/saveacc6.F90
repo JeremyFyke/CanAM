@@ -1731,6 +1731,7 @@
       call putgg (plclpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("PLCL"), 1, gll, wrks)
       call putgg (rpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("RNEW"), 1, gll, wrks)
       call putgg (rspak, lon1, ilat, khem, npgg, k, nupr, nc4to8("RSNW"), 1, gll, wrks)
+      call putgg (capeppak, lon1, ilat, khem, npgg, k, nupr, nc4to8("CAPP"), 1, gll, wrks)
 
       call pkzeros2 (elitpak, ijpak, 1)
       call pkzeros2 (olitpak, ijpak, 1)

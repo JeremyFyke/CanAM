@@ -307,9 +307,10 @@
                     ! For gas-phase chemistry, if needed:
                     vddprox, vdsfrox, phys_options%gas_chem, &
 		    ! For using online lightning:
-		    pa%elcgrow, phys_options%lightning, &
+		    pa%elcgrow, phys_options%lightning, pa%popdin, &
 		    ! For fire plume height:
 		    pa%fienrol, phys_options%cffeps_plume)
+
   end if
 
   ! Save isndrot and igdrrot indices

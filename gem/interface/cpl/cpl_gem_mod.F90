@@ -237,7 +237,8 @@ module cpl_gem_mod
     integer :: ier
     integer :: l_maxx, l_maxy
 
-    ! Obtain the grid cell mask (the "panel weights" for YY)
+    ! Obtain the grid cell mask, or the "panel weights", for YY grid, which
+    !   represent what portion of each grid cell is contained in the non-overlapping region
     nullify(var2d)
     ier = gmm_get('GRDMASK', var2d, pmeta)
     if (associated(var2d)) then
@@ -613,7 +614,6 @@ module cpl_gem_mod
    integer :: ierr
    integer :: stat
    integer :: tag
-   integer :: stat, ierr
 
    ! Merge from Yang (couleur 1) to Yin (couleur 0)
    ! reshape must have equal elements in src and destination
@@ -731,9 +731,9 @@ module cpl_gem_mod
         ! First store this tasks local field in the grid field
         !   by transforming the local indices to the grid indices
         do j = 1, lnj
-            grid_j = j + cpl_lcl_j0 - 1
+            grid_j = j + l_miny - 1
             do i = 1, lni
-                grid_i = i + cpl_lcl_i0 - 1
+                grid_i = i + l_minx - 1
                 grid_fld(grid_i, grid_j) = lcl_fld(i,j)
             end do
         end do
@@ -804,9 +804,9 @@ module cpl_gem_mod
         ! Populate local field on root grid tasks
         !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         do j = 1, lnj
-            grid_j = j + cpl_lcl_j0 - 1
+            grid_j = j + l_miny - 1
             do i = 1, lni
-                grid_i = i + cpl_lcl_i0 - 1
+                grid_i = i + l_minx - 1
                 lcl_fld(i,j) = grid_fld(grid_i, grid_j)
             end do
         end do
@@ -856,6 +856,7 @@ module cpl_gem_mod
         end do
     end if
   end subroutine scatter_grid_fld
+
   subroutine grid_coll(lcl_fld, grd_fld, ierr)
    use mpi
    implicit none

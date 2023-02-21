@@ -68,13 +68,13 @@ contains
                                  F_isbeg, F_ntrac, F_im, F_iosic, F_iowat, itrac_co2, &
                                  F_earths_radius, F_biogeochem_l, F_river_routing_l)
 
-            !===================================
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             !> @author
             !> Clint Seinen and Deji Akingunola
             !
             !> Initialize coupling
             !
-            !===================================
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
             implicit none
 !!!#include <arch_specific.hf>
@@ -90,9 +90,9 @@ contains
             real   , intent(in)          :: F_dt, F_earths_radius
 
             ! LOCAL
-            integer :: steps_between_coupling_cycles
+            integer :: steps_between_coupling_cycles, ierr
             real(kind=REAL32), dimension(F_phy_gni,    F_phy_gnj   *2) :: cell_area_glb
-            real(kind=REAL32), dimension(F_phy_gni,    F_phy_gnj   *2) :: cell_mask_glb
+            real(kind=REAL32), dimension(F_phy_gni,    F_phy_gnj   *2) :: cell_weights_glb
             real(kind=REAL32), dimension(F_phy_gni,    F_phy_gnj   *2) :: center_lon_coord_glb
             real(kind=REAL32), dimension(F_phy_gni,    F_phy_gnj   *2) :: center_lat_coord_glb
             real(kind=REAL32), dimension(F_phy_gni+1, (F_phy_gnj+1)*2) :: corner_lon_coord_glb
@@ -113,11 +113,12 @@ contains
                                     rank_within_gridcomm)
 
             ! gather global coordinate info onto root tasks for Yin/Yang
-            if (rank_within_gridcomm == 0) then
-               call cpl_init_grid_params(center_lon_coord_glb, center_lat_coord_glb, &
-                                         corner_lon_coord_glb, corner_lat_coord_glb, &
-                                         cell_area_glb)
-            end if
+            call cpl_init_grid_params(center_lon_coord_glb = center_lon_coord_glb, &
+                                      center_lat_coord_glb = center_lat_coord_glb, &
+                                      corner_lon_coord_glb = corner_lon_coord_glb, &
+                                      corner_lat_coord_glb = corner_lat_coord_glb, &
+                                      cell_area_glb = cell_area_glb,               &
+                                      cell_mask_glb = cell_weights_glb)
 
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             ! Initialize CanCPL machinery
@@ -125,20 +126,21 @@ contains
             ! Note that the global lon/lat arrays will only have valid data on root task
             gem_step = F_dt
             steps_between_coupling_cycles = coupling_freq / gem_step
-            call cpl_cancpl_init(number_of_longitudes = F_phy_gni,               &
-                                 number_of_latitudes  = F_phy_gnj,               &
-                                 yinyang_center_lons  = center_lon_coord_glb,    &
-                                 yinyang_center_lats  = center_lat_coord_glb,    &
-                                 yinyang_corner_lons  = corner_lon_coord_glb,    &
-                                 yinyang_corner_lats  = corner_lat_coord_glb,    &
-                                 yinyang_cell_areas   = cell_area_glb,           &
-                                 earths_radius        = F_earths_radius,         &
-                                 agcm_timestep        = F_dt,                    &
-                                 with_biogeochem      = F_biogeochem_l,          &
-                                 model_comm           = model_communicator,      &
-                                 agcm_root            = agcm_root_in_model_comm, &
-                                 send_sequence        = send_sequence,           &
-                                 recv_sequence        = recv_sequence,           &
+            call cpl_cancpl_init(number_of_longitudes  = F_phy_gni,               &
+                                 number_of_latitudes   = F_phy_gnj,               &
+                                 yinyang_center_lons   = center_lon_coord_glb,    &
+                                 yinyang_center_lats   = center_lat_coord_glb,    &
+                                 yinyang_corner_lons   = corner_lon_coord_glb,    &
+                                 yinyang_corner_lats   = corner_lat_coord_glb,    &
+                                 yinyang_cell_areas    = cell_area_glb,           &
+                                 yinyang_panel_weights = cell_weights_glb,        &
+                                 earths_radius         = F_earths_radius,         &
+                                 agcm_timestep         = F_dt,                    &
+                                 with_biogeochem       = F_biogeochem_l,          &
+                                 model_comm            = model_communicator,      &
+                                 agcm_root             = agcm_root_in_model_comm, &
+                                 send_sequence         = send_sequence,           &
+                                 recv_sequence         = recv_sequence,           &
                                  number_of_steps_between_coupling = steps_between_coupling_cycles)
             
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

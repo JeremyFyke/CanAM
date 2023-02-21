@@ -13,7 +13,8 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
                           blcaemls, ltrcemls, burnfrac, probfire, &
                           emit_co2, emit_co,  emit_ch4, emit_nmhc, &
                           emit_h2,  emit_nox, emit_n2o, emit_pm25, &
-                          emit_tpm, emit_tc,  emit_oc,  emit_bc)
+                          emit_tpm, emit_tc,  emit_oc,  emit_bc, &
+			  energy, cffeps_plume)
 
   !    b ------------------outputs above this line ----------------------
   !
@@ -130,7 +131,7 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
   implicit none
   !
   integer, intent(in)    :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in)    :: icc !<
+  integer, intent(in)    :: icc   !< no. of ctem plant function types, currently 9\f$[unitless]\f$
   integer, intent(in)    :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in)    :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer    :: i !<
@@ -151,7 +152,7 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
   integer, intent(in)       :: sort(icc) !<
   integer, intent(in)       :: nol2pfts(ic) !<
 
-  logical, intent(in) :: dofire !<
+  logical, intent(in) :: dofire !< boolean, if true allow fire, if false no fire.\f$[unitless]\f$
   !
   real, intent(in)  :: stemmass(ilg,icc) !<
   real, intent(in)  :: rootmass(ilg,icc) !<
@@ -164,7 +165,8 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
   real, intent(in)  :: fcancmx(ilg,icc) !<
   real, intent(in)  :: lightng(ilg) !< total lightning from climatology \f$[flashes/(km^2.year)]\f$ 
   real, intent(in)  :: elcgrow(ilg) !< cloud-to-ground lightning from CanAM \f$[flashes/(cm^2.sec)]\f$
-  logical, intent(in) :: switch_lightning
+  logical, intent(in) :: switch_lightning  !< switch to use online lightning scheme instead of climatological lightning file
+  logical, intent(in) :: cffeps_plume  !< switch to turn on the CFFEPS fire energy and plume injection height calculations
   real, intent(in)  :: litrmass(ilg,icc+1) !<
   real  :: prbfrhuc(ilg) !<
   real  :: extnprob(ilg) !<
@@ -173,11 +175,12 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
   real, intent(in)  :: thice(ilg,ig) !<
   real, intent(in)  :: popdin(ilg) !<
   real, intent(in)  :: lucemcom(ilg) !<
+  
   !
   real, intent(inout)  :: stemltdt(ilg,icc) !<
   real, intent(inout)  :: rootltdt(ilg,icc) !<
   real, intent(inout)  :: glfltrdt(ilg,icc) !<
-  real  :: burnarea(ilg) !<
+  real  :: burnarea(ilg) !< total area burned due to fire\f$[km^2]\f$
   real, intent(inout)  :: pftareaa(ilg,icc) !<
   real, intent(inout)  :: glcaemls(ilg,icc) !<
   real, intent(inout)  :: rtcaemls(ilg,icc) !<
@@ -198,6 +201,7 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
   real, intent(inout)  :: emit_tc(ilg) !<
   real, intent(inout)  :: emit_oc(ilg) !<
   real, intent(inout)  :: emit_bc(ilg) !<
+  real, intent(out)    :: energy(ilg) !< fire plume energy using CFFEPS method \f$[J]\f$
   !
   real        :: bmasthrs(2) !<
   real        :: zero !<
@@ -261,8 +265,8 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
   real   :: vegarea(ilg) !<
   real, intent(in)   :: grclarea(ilg) !<
   real   :: reparea !<
-  real   :: tot_emit !<
-  real   :: tot_emit_dom !<
+  real   :: tot_emit !< sum of all pools to be converted to emissions/aerosols \f$[g c/m2]\f$
+  real   :: tot_emit_dom !< tot_emit \f$[kg dom / m2]\f$
 
   real          :: hb_interm !<
   real          :: hbratio(ilg) !<
@@ -944,7 +948,7 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
             !          to g c m-2 (day-1) before adding to tot_emit
             tot_emit = tot_emit + (lucemcom(i) / 963.62 * 1000.0)
 
-            !          convert burnt plant matter from carbon to dry organic matter using
+            !          convert burnt plant matter from carbon to dry organic matter (dom) using
             !          a conversion factor, assume all parts of the plant has the same
             !          ratio of carbon to dry organic matter. units: kg dom / m2
             tot_emit_dom = tot_emit / c2dom
@@ -976,6 +980,11 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
                           tot_emit_dom * fcancmx(i,j)
             emit_bc(i) = emit_bc(i) + emif_bc(j) * &
                           tot_emit_dom * fcancmx(i,j)
+			  
+            if(cffeps_plume) then
+	       call fireenergy(ilg,il1,il2,tot_emit_dom,burnarea,energy)
+	    endif
+
           end if
           !
         end if

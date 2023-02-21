@@ -428,7 +428,7 @@
                     lfsdbrot, lfsfbrot, lfssbrot, asvdrot, asidrot, pregat,    &
                     kstart, kount, gmt, delt, iday, il1, il2, jlat,            &
                     islfd, izref, ials, savebeg, saverad, save3hr,             &
-                    zsnmin, zsnmax1, zsnmax2, reff0_land, phys_options%lightning)
+                    zsnmin, zsnmax1, zsnmax2, reff0_land)
   !
   !***********************************************************************
   !     * lakes component.

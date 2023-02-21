@@ -45,9 +45,11 @@ module agcm_types_mod
    logical :: use_tke             !< Switch to control whether the TKE scheme is active or not \f$[unitless]\f$
    logical :: solar_refraction    !< Switch to control if the direct-beam is refracted in solar radiative transfer \f$[unitless]\f$
    logical :: zero_thermal_source !< Switch to control if the thermal sources in thermal radiative transfer \f$[unitless]\f$
-   logical :: gas_chem !< Switch to run with trace gas chemistry \f$[T,F]\f$
-   logical :: lightning !< Switch to enable the lightning scheme \f$[T,F]\f$
-   logical :: new_duinit !< Switch to control if using updated version of routine to initialize soil fields for dust emission \f$[T,F]\f$
+   logical :: gas_chem      !< Switch to run with trace gas chemistry \f$[T,F]\f$
+   logical :: lightning     !< Switch to enable the lightning scheme \f$[T,F]\f$
+   logical :: ctem_fire     !< Switch to enable ctem fire emissions in atmosphere instead of from file \f$[T,F]\f$
+   logical :: cffeps_plume  !< Switch to enable cffeps plume height instead of climatological vertical distribution \f$[T,F]\f$
+   logical :: new_duinit    !< Switch to control if using updated version of routine to initialize soil fields for dust emission \f$[T,F]\f$
    logical :: with_2022_emissions !< Use 2022 updated non-transient aerosol emission file
    logical :: use_gem
 ! Character string indicating the choice of non-orographic gravity-wave drag
@@ -360,6 +362,8 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   logical :: zero_thermal_source = .false. ! Default is .false., include thermal sources in thermal radiative transfer
   logical :: gas_chem = .false.            ! Default is .false., do not run gas chemistry
   logical :: lightning = .false.           ! Default is .false., do not enable the lightning scheme
+  logical :: ctem_fire = .false.           ! Default is .false., do not use the fire emissions from CTEM (instead from input file)
+  logical :: cffeps_plume = .false.        ! Default is .false., do not use CFFEPS for fire plume vertical distribution (instead climatological values)
   logical :: use_tke = .false.             ! Default is .false., do not use tke
   logical :: new_duinit = .false.          ! Default is .false., do not use updated version of routine to initialize soil fields for dust emission
   logical :: with_2022_emissions = .false. ! Use 2022 updated non-transient aerosol emission file
@@ -379,7 +383,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
     with_solvar, use_mcica, transient_ozone_concentrations, salbform1, salbtable, specified_co2, &
     specified_anncycle_co2_lowlev, decoupled_bgc_co2, decoupled_rad_co2, &
     decay_strat_aerosol, use_tke, solar_refraction, zero_thermal_source, &
-    gas_chem, lightning, scheme_nogwd, scheme_rad, rad_flux_nstrm, new_duinit, &
+    gas_chem, lightning, ctem_fire, cffeps_plume, scheme_nogwd, scheme_rad, rad_flux_nstrm, new_duinit, &
     with_2022_emissions, envelop, use_gem
 
   rewind(nml_unit)
@@ -421,6 +425,8 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   self%zero_thermal_source = zero_thermal_source
   self%gas_chem = gas_chem
   self%lightning = lightning
+  self%ctem_fire = ctem_fire
+  self%cffeps_plume = cffeps_plume
   self%use_tke = use_tke
   self%new_duinit = new_duinit
   self%with_2022_emissions = with_2022_emissions

@@ -104,9 +104,10 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   !
   ! For gas-phase chemistry, if needed:
                        vddprow, vdsfrow, switch_gas_chem, &
-  ! For using online lightning:
-	       
-		       elcgrow, switch_lightning)
+  ! For using online lightning:	       
+		       elcgrow, switch_lightning, &
+  ! For fire plume height 		
+		       energy, cffeps_plume)
   ! ===========================================================================
   !
   !     * Feb 09/2022 - E. Chan.    - Merge updates from CanESM5 v5.1.0.
@@ -287,7 +288,8 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(in), dimension(ilg) :: zrfhrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: cszrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: elcgrow !< Cloud-to-ground lightning from CanAM \f$[flashes/cm2/sec]\f$
-  logical, intent(in) :: switch_lightning 
+  logical, intent(in) :: switch_lightning !< switch to use online lightning scheme\f$[unitless]\f$ 
+  logical, intent(in) :: cffeps_plume !< switch to do cffeps plume height\f$[unitless]\f$  
 
   real, intent(in), dimension(ilg) :: ulrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: vlrow !< Variable description\f$[units]\f$
@@ -416,6 +418,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(out),   dimension(ilg) :: gtrowbs !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg) :: ustarbs !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg) :: cdml !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg) :: energy !< Fire plume energy\f$[J]\f$
   !=============================================================================
   !     * ctem variables (dimensioned even if not used).
   !
@@ -1941,7 +1944,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                 ancsgtl,   ancggtl,  rmlcsgtl,  rmlcggtl, &
                 zbtwgat, thliqcgtl, thliqggtl, ctmdeltat, &
                 vmodgat,   lghtgat, elcgrow, switch_lightning, &
-                tbargtl,     l2max, &
+                cffeps_plume, tbargtl,     l2max, &
                nol2pfts,  pfcancmx,  nfcancmx,  lnduseon, &
               thicecgtl,   sdepgat,  spinfast,  todfcgat, &
                 wetfgat,   wetsgat,    popdin,    dofire, &
@@ -1966,7 +1969,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                 cbrngat,  probfire,   cflvgat,   cfldgat, &
                 cflhgat,   cffdgat,   cfnlgat,   cfnsgat, &
                 cfnrgat,   ch4hgat,   ch4ngat,   wfragat, &
-                cw1dgat,   cw2dgat,   paicgat,  slaicgat)
+                cw1dgat,   cw2dgat,   paicgat,  slaicgat, energy)
 
 !    ---------------- outputs are listed above this line ------------
 !

@@ -467,6 +467,9 @@ IF_BLOCK(options%pla .and. diag_options%pfrc)
   MKARR1DN(bcdpfrow,         bcdpfpak,             ILG                   , BCDK, Description [units]                                                                    ,  p, 0, )
   MKARR1DN(bcdpfrol,         bcdpfpal,             ILG                   , BCDL, Description [units]                                                                    ,  p, 0, )
 IF_BLOCK_END
+IF_BLOCK(options%cffeps_plume)
+  MKARR1DN(fienrow,          fienpak,              ILG                   , FIEN, Fire plume energy [J]                                                                  ,  p, 0, )
+IF_BLOCK_END
 IF_BLOCK(options%lightning)
   MKARR1DN(elitrow,          elitpak,              ILG                   , ELIT, Total -lightning- flash rate [flashes/cm^2/sec]                                        ,  p, 0, )
   MKARR1DN(olitrow,          olitpak,              ILG                   , OLIT, Lightning occurrence                                                                   ,  p, 0, )

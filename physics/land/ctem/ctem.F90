@@ -6,7 +6,7 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
                           ancsveg,  ancgveg, rmlcsveg,  rmlcgveg, &
                           zbotw,   thliqc,   thliqg,    deltat, &
                           vmod,  lightng, elcgrow, switch_lightning, &
-                          tbar,    l2max, &
+                          cffeps_plume, tbar,    l2max, &
                           nol2pfts, pfcancmx, nfcancmx,  lnduseon, &
                           thicec, soildpth, spinfast,   todfrac, &
                           wetfrac,wetfrac_s,   popdin,    dofire, &
@@ -35,7 +35,7 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
                           burnfrac, probfire,  lucemcom,  lucltrin, &
                           lucsocin, dstcemls3, gavgnplf,  gavgnpst, &
                           gavgnprt,   ch4wet1,  ch4wet2,   wetfdyn, &
-                          ch4dyn1,   ch4dyn2,  paicgat,  slaicgat)
+                          ch4dyn1,   ch4dyn2,  paicgat,  slaicgat, energy)
   !
   !    ---------------- outputs are listed above this line ------------
   !
@@ -471,7 +471,8 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   real, intent(in)         :: vmod(ilg) !<
   real, intent(in)         :: lightng(ilg) !< total lightning from climatology \f$[flashes/km2/year]\f$
   real, intent(in)         :: elcgrow(ilg) !< cloud-to-ground lightning \f$[flashes/cm2/sec]\f$
-  logical, intent(in) :: switch_lightning 
+  logical, intent(in) :: switch_lightning  !< switch to use the online lightning scheme\f$[unitless]\f$ 
+  logical, intent(in) :: cffeps_plume      !< switch to use the CFFEPS fire plume height scheme\f$[unitless]\f$
   real         :: prbfrhuc(ilg) !<
   real         :: extnprob(ilg) !<
   real         :: pftareab(ilg,icc) !<
@@ -503,6 +504,7 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   real     :: emit_tc(ilg) !<
   real     :: emit_oc(ilg) !<
   real     :: emit_bc(ilg) !<
+  real, intent(out) :: energy !< fire plume energy for plume height calculation \f$[m]\f$
   !
   real, intent(inout) :: tltrleaf(ilg,icc) !<
   real, intent(inout) :: tltrstem(ilg,icc) !<
@@ -1446,7 +1448,8 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
                           blcaemls, ltrcemls, burnfrac, probfire, &
                           emit_co2, emit_co,  emit_ch4, emit_nmhc, &
                           emit_h2,  emit_nox, emit_n2o, emit_pm25, &
-                          emit_tpm, emit_tc,  emit_oc,  emit_bc)
+                          emit_tpm, emit_tc,  emit_oc,  emit_bc, &
+			  energy, cffeps_plume)
   !
   !    ------------------------------------------------------------------
   !

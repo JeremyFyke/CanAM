@@ -6,7 +6,8 @@
 module cpl_gem_mod
  use cpl_gem_vars,     only: lni => cpl_phy_lni, lnj => cpl_phy_lnj, &
                              gni => cpl_phy_gni, gnj => cpl_phy_gnj, &
-                             cpl_lcl_i0, cpl_lcl_j0, glb_i0_j0, cpl_numproc, &
+                             l_minx => cpl_lcl_i0, l_miny => cpl_lcl_j0, &
+                             glb_i0_j0, cpl_numproc, &
                              cpl_myproc, cpl_ptopo_color, cpl_debug_L, Grd_yinyang_L, &
                              cpl_window, cpl_comm_data
  use rpn_comm_itf_mod
@@ -27,6 +28,7 @@ module cpl_gem_mod
  private :: gather_grid_fld
  private :: scatter_grid_fld
  private :: get_var_index
+ private :: grid_coll
 
  contains
 
@@ -187,14 +189,14 @@ module cpl_gem_mod
 
     implicit none
     integer, intent(in) :: kount
-
+!
+! Local variables
+!
     integer :: ivar
     integer :: ier
     character(len=16) :: cpl_name
     real, dimension(lni, lnj) :: fld
-!
-! Local variables
-!
+
     if (.not. cpl_init_l) then
        call cpl_bus_io("INIT")
        fld(:, :) = cpl_init_vars(:, :, ind_flnd) + &
@@ -209,25 +211,58 @@ module cpl_gem_mod
   end subroutine cpl_init_fields
 
   subroutine cpl_init_grid_params(center_lon_coord_glb, center_lat_coord_glb, &
-                                  corner_lon_coord_glb, corner_lat_coord_glb, cell_area_glb)
+                                  corner_lon_coord_glb, corner_lat_coord_glb, &
+                                  cell_area_glb, cell_mask_glb)
+    use rmn_gmm
+
     implicit none
 
     real(kind=REAL32), dimension(gni,   gnj*2),     intent(out) :: cell_area_glb
+    real(kind=REAL32), dimension(gni,   gnj*2),     intent(out) :: cell_mask_glb
     real(kind=REAL32), dimension(gni,   gnj*2),     intent(out) :: center_lon_coord_glb
     real(kind=REAL32), dimension(gni,   gnj*2),     intent(out) :: center_lat_coord_glb
     real(kind=REAL32), dimension(gni+1, (gnj+1)*2), intent(out) :: corner_lon_coord_glb
     real(kind=REAL32), dimension(gni+1, (gnj+1)*2), intent(out) :: corner_lat_coord_glb
 
     real(kind=REAL32), dimension(gni,   gnj)   :: cell_area_grd
+    real(kind=REAL32), dimension(gni,   gnj)   :: cell_mask_grd
     real(kind=REAL32), dimension(gni,   gnj)   :: center_lon_coord_grd
     real(kind=REAL32), dimension(gni,   gnj)   :: center_lat_coord_grd
     real(kind=REAL32), dimension(gni+1, gnj+1) :: corner_lon_coord_grd
     real(kind=REAL32), dimension(gni+1, gnj+1) :: corner_lat_coord_grd
 
-    if (cpl_myproc /= 0) return
+    type(gmm_metadata) :: pmeta
+    real, pointer,     dimension(:, :) :: var2d
+    real, allocatable, dimension(:, :) :: fld
+    integer :: ier
+    integer :: l_maxx, l_maxy
 
+    ! Obtain the grid cell mask (the "panel weights" for YY)
+    nullify(var2d)
+    ier = gmm_get('GRDMASK', var2d, pmeta)
+    if (associated(var2d)) then
+       l_maxx = l_minx + lni - 1
+       l_maxy = l_miny + lnj - 1
+       allocate(fld(lni, lnj))
+       fld(1:lni, 1:lnj) = var2d(l_minx:l_maxx, l_miny:l_maxy)
+       call grid_coll(fld, cell_mask_grd, ier)
+       deallocate(fld)
+    else
+       ier = -1
+       write(*, *) 'ERROR: missing GMM var=> GRDMASK'
+    end if
+
+    if (cpl_myproc /= 0) then
+       center_lon_coord_glb = 0.0 ; center_lat_coord_glb = 0.0
+       corner_lon_coord_glb = 0.0 ; corner_lat_coord_glb = 0.0
+       cell_area_glb = 0.0 ; cell_mask_glb = 0.0
+       return
+    end if
+
+    ! Obtain the grid coordinate parameters
     call get_grid_params(center_lon_coord_grd, center_lat_coord_grd, &
                          corner_lon_coord_grd, corner_lat_coord_grd, cell_area_grd)
+
     if (Grd_yinyang_L) then
 
        call yy_global_coll(center_lat_coord_glb, center_lat_coord_grd, gni, gnj)
@@ -235,6 +270,7 @@ module cpl_gem_mod
        call yy_global_coll(corner_lat_coord_glb, corner_lat_coord_grd, gni+1, gnj+1)
        call yy_global_coll(corner_lon_coord_glb, corner_lon_coord_grd, gni+1, gnj+1)
        call yy_global_coll(cell_area_glb, cell_area_grd, gni, gnj)
+       call yy_global_coll(cell_mask_glb, cell_mask_grd, gni, gnj)
 
     else
 
@@ -243,6 +279,7 @@ module cpl_gem_mod
        corner_lat_coord_glb(1:gni+1, 1:gnj+1) = corner_lat_coord_grd(1:gni+1, 1:gnj+1)
        corner_lon_coord_glb(1:gni+1, 1:gnj+1) = corner_lon_coord_grd(1:gni+1, 1:gnj+1)
        cell_area_glb(1:gni, 1:gnj) = cell_area_grd(1:gni, 1:gnj)
+       cell_mask_glb(1:gni, 1:gnj) = cell_mask_grd(1:gni, 1:gnj)
     end if
 
     return
@@ -430,57 +467,9 @@ module cpl_gem_mod
 
    real, allocatable, dimension(:, :)  :: cpl_var_grd
    real, allocatable, dimension(:, :) :: cpl_var_glb
-   real, allocatable, dimension(:) :: vec0
-   integer :: iproc
-   integer :: jbuf
-   integer :: stat
-   integer :: tag
-   integer :: ii, ii1
-   integer :: jj, jj1
 
-   tag = 210
-   allocate(vec0(gni * gnj))
-   if (cpl_myproc == 0) then
-      allocate(cpl_var_grd(gni, gnj))
-
-!     Copy local data (LD) segment to domain field on processor 1
-      do jj = 1, lnj
-         jj1 = jj + cpl_lcl_j0 - 1
-         do ii = 1, lni !
-            ii1 = ii + cpl_lcl_i0 - 1
-            cpl_var_grd(ii1, jj1) = lcl_fld(ii, jj)
-         end do
-      end do
-
-!     Receive the local data (LD) segments from all other processors
-
-      do iproc = 2, cpl_numproc
-         jbuf = (glb_i0_j0(4, iproc) - glb_i0_j0(2, iproc) + 1) * &
-                (glb_i0_j0(3, iproc) - glb_i0_j0(1, iproc) + 1)
-         call RPN_COMM_recv(vec0, jbuf, 'MPI_REAL', iproc - 1, tag, 'GRID', stat, ierr)
-         jbuf = 0
-         do jj = glb_i0_j0(2, iproc), glb_i0_j0(4, iproc)
-            do ii = glb_i0_j0(1, iproc), glb_i0_j0(3, iproc)
-               jbuf = jbuf + 1
-               cpl_var_grd(ii, jj) = vec0(jbuf)
-            end do
-         end do
-      end do
-
-   else
-
-!    Send local data (LD) segment to processor 1
-      jbuf = 0
-      do jj = 1, lnj
-         do ii = 1, lni
-            jbuf = jbuf + 1
-            vec0(jbuf) = lcl_fld(ii, jj)
-         end do
-      end do
-      call RPN_COMM_send(vec0, jbuf, 'MPI_REAL', 0, tag, 'GRID', ierr)
-
-   end if
-   deallocate(vec0)
+   allocate(cpl_var_grd(gni, gnj))
+   call grid_coll(lcl_fld, cpl_var_grd, ierr)
 
    ! Send the global data to the coupler
    if (cpl_myproc == 0) then
@@ -497,9 +486,9 @@ module cpl_gem_mod
 
          !call cancpl_send_fld(cpl_var_grd, cpl_name)
       end if
-      deallocate(cpl_var_grd)
 
    end if
+   deallocate(cpl_var_grd)
 
    return
   end subroutine priv_send_field
@@ -521,8 +510,8 @@ module cpl_gem_mod
    integer :: jbuf
    integer :: stat
    integer :: tag
-   integer :: ii, ii1
-   integer :: jj, jj1
+   integer :: ii
+   integer :: jj
 
    if (cpl_myproc == 0) then
       allocate(cpl_var_grd(gni, gnj))
@@ -569,10 +558,8 @@ module cpl_gem_mod
 
 !     Copy local data (LD) segment to domain field on processor 1
       do jj = 1, lnj
-         jj1 = jj + cpl_lcl_j0 - 1
          do ii = 1, lni
-            ii1 = ii + cpl_lcl_i0 - 1
-            lcl_fld(ii, jj) = cpl_var_grd(ii1, jj1)
+            lcl_fld(ii, jj) = cpl_var_grd(ii, jj)
          end do
       end do
 
@@ -623,6 +610,8 @@ module cpl_gem_mod
 
    real, allocatable, dimension(:, :) :: vec1
    real, allocatable, dimension(:, :) :: vec2
+   integer :: ierr
+   integer :: stat
    integer :: tag
    integer :: stat, ierr
 
@@ -867,4 +856,64 @@ module cpl_gem_mod
         end do
     end if
   end subroutine scatter_grid_fld
+  subroutine grid_coll(lcl_fld, grd_fld, ierr)
+   use mpi
+   implicit none
+
+   integer, intent(out) :: ierr
+   real, dimension(lni, lnj), intent(in)  :: lcl_fld
+   real, dimension(gni, gnj), intent(out) :: grd_fld
+
+   real, allocatable, dimension(:) :: vec0
+   integer :: iproc
+   integer :: jbuf
+   integer :: stat
+   integer :: tag
+   integer :: ii
+   integer :: jj
+
+   tag = 210
+   allocate(vec0(gni * gnj))
+   if (cpl_myproc == 0) then
+
+!     Copy local data (LD) segment to domain field on processor 1
+      do jj = 1, lnj
+         do ii = 1, lni !
+            grd_fld(ii, jj) = lcl_fld(ii, jj)
+         end do
+      end do
+
+!     Receive the local data (LD) segments from all other processors
+
+      do iproc = 2, cpl_numproc
+         jbuf = (glb_i0_j0(4, iproc) - glb_i0_j0(2, iproc) + 1) * &
+                (glb_i0_j0(3, iproc) - glb_i0_j0(1, iproc) + 1)
+         call RPN_COMM_recv(vec0, jbuf, 'MPI_REAL', iproc - 1, tag, 'GRID', stat, ierr)
+         jbuf = 0
+         do jj = glb_i0_j0(2, iproc), glb_i0_j0(4, iproc)
+            do ii = glb_i0_j0(1, iproc), glb_i0_j0(3, iproc)
+               jbuf = jbuf + 1
+               grd_fld(ii, jj) = vec0(jbuf)
+            end do
+         end do
+      end do
+
+   else
+
+!    Send local data (LD) segment to processor 1
+      jbuf = 0
+      do jj = 1, lnj
+         do ii = 1, lni
+            jbuf = jbuf + 1
+            vec0(jbuf) = lcl_fld(ii, jj)
+         end do
+      end do
+      call RPN_COMM_send(vec0, jbuf, 'MPI_REAL', 0, tag, 'GRID', ierr)
+
+      grd_fld(:, :) = 0.0
+   end if
+   deallocate(vec0)
+
+   return
+  end subroutine grid_coll
  end module cpl_gem_mod

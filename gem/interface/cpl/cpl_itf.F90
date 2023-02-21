@@ -62,11 +62,11 @@ contains
           return
       end function cpl_nml
 
-      integer function cpl_init (F_path_S, F_print_L, F_unout, F_dateo, F_dt,       &
-                                    F_ni, F_nj, F_phy_gni, F_phy_gnj, F_nk,         &
-                                    F_phy_i0, F_phy_j0, F_isbeg, F_ntrac, F_im,     &
-                                    F_iosic, F_iowat, itrac_co2, F_earths_radius,   &
-                                    F_biogeochem_l, F_river_routing_l)
+      integer function cpl_init (F_path_S, F_print_L, F_unout, F_dateo, F_dt,    &
+                                 F_ni, F_nj, F_phy_gni, F_phy_gnj, F_nk,         &
+                                 F_phy_i0, F_phy_j0,                             &
+                                 F_isbeg, F_ntrac, F_im, F_iosic, F_iowat, itrac_co2, &
+                                 F_earths_radius, F_biogeochem_l, F_river_routing_l)
 
             !===================================
             !> @author
@@ -90,10 +90,11 @@ contains
             real   , intent(in)          :: F_dt, F_earths_radius
 
             ! LOCAL
-            integer :: steps_between_coupling_cycles, ierr
-            real(kind=REAL32), dimension(F_phy_gni  ,  F_phy_gnj   *2) :: cell_area_glb
-            real(kind=REAL32), dimension(F_phy_gni  ,  F_phy_gnj   *2) :: center_lon_coord_glb
-            real(kind=REAL32), dimension(F_phy_gni  ,  F_phy_gnj   *2) :: center_lat_coord_glb
+            integer :: steps_between_coupling_cycles
+            real(kind=REAL32), dimension(F_phy_gni,    F_phy_gnj   *2) :: cell_area_glb
+            real(kind=REAL32), dimension(F_phy_gni,    F_phy_gnj   *2) :: cell_mask_glb
+            real(kind=REAL32), dimension(F_phy_gni,    F_phy_gnj   *2) :: center_lon_coord_glb
+            real(kind=REAL32), dimension(F_phy_gni,    F_phy_gnj   *2) :: center_lat_coord_glb
             real(kind=REAL32), dimension(F_phy_gni+1, (F_phy_gnj+1)*2) :: corner_lon_coord_glb
             real(kind=REAL32), dimension(F_phy_gni+1, (F_phy_gnj+1)*2) :: corner_lat_coord_glb
 

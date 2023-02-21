@@ -5,13 +5,15 @@
 !
  integer function cpl_gem_init (F_path_S, F_print_L, F_unout, F_dateo, F_dt, &
                                 F_ni, F_nj, F_phy_gni, F_phy_gnj, F_nk,      &
-                                F_phy_i0, F_phy_j0, &
+                                F_phy_i0, F_phy_j0,                          &
                                 F_ntrac, F_im, F_iosic, F_iowat, itrac_co2,  &
                                 F_biogeochem_l, F_river_routing_l,           &
                                 rank_within_grid)
    use cpl_gem_vars
    use wb_itf_mod,       only: WB_OK, wb_get
+   use hgrid_wb,         only: hgrid_wb_get
    use mpi
+   use ezgrid_mod,       only: ezgrid_find_ij0
    use rpn_comm_itf_mod, only: RPN_COMM_GRID, RPN_COMM_comm
    use iso_c_binding,    only: c_f_pointer, c_ptr
 
@@ -31,6 +33,7 @@
    integer, intent(out) :: rank_within_grid
 
    ! LOCAL
+   integer :: phy_lcl_gid, phy_glb_gid, p_lcl_i0, p_lcl_j0, p_lni, p_lnj
    integer :: istat
    integer :: nvars
    integer, parameter :: maxvars = 20
@@ -58,6 +61,8 @@
    istat = WB_OK
    istat = min(wb_get('model/pe_color', cpl_ptopo_color), istat)
    istat = min(wb_get('model/Hgrid/Grd_yy_L', Grd_yinyang_L), istat)
+   istat = min(hgrid_wb_get('model/Hgrid/lclphy', phy_lcl_gid), istat)
+   istat = min(hgrid_wb_get('model/Hgrid/glbphy', phy_glb_gid), istat)
    if (istat /= WB_OK) return
 
    call rpn_comm_rank(RPN_COMM_GRID, cpl_myproc, istat)
@@ -140,10 +145,12 @@
    lcl_i0_j0 = 0
    glb_i0_j0 = 0
 
-   lcl_i0_j0(1, cpl_myproc + 1) = cpl_lcl_i0
-   lcl_i0_j0(2, cpl_myproc + 1) = cpl_lcl_j0
-   lcl_i0_j0(3, cpl_myproc + 1) = cpl_lcl_i0 + cpl_phy_lni - 1
-   lcl_i0_j0(4, cpl_myproc + 1) = cpl_lcl_j0 + cpl_phy_lnj - 1
+   istat = ezgrid_find_ij0(phy_lcl_gid, phy_glb_gid, p_lcl_i0, p_lcl_j0, p_lni, p_lnj)
+
+   lcl_i0_j0(1, cpl_myproc + 1) = p_lcl_i0
+   lcl_i0_j0(2, cpl_myproc + 1) = p_lcl_j0
+   lcl_i0_j0(3, cpl_myproc + 1) = p_lcl_i0 + cpl_phy_lni - 1
+   lcl_i0_j0(4, cpl_myproc + 1) = p_lcl_j0 + cpl_phy_lnj - 1
    call rpn_comm_reduce(lcl_i0_j0, glb_i0_j0, 4 * cpl_numproc, "MPI_INTEGER", &
                         "MPI_SUM", 0, RPN_COMM_GRID, istat)
    deallocate(lcl_i0_j0)

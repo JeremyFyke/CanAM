@@ -41,7 +41,7 @@ contains
       integer, dimension(2,0:Ptopo_npey-1,0:Ptopo_npex-1) :: NuRNuP,GNU
 !
 !     ---------------------------------------------------------------
-!      
+!
       call RPN_COMM_split_by_socket ( Ptopo_intracomm, nodecomm     ,&
               Numa_sockcomm, Numa_peercomm, noderank, Numa_sockrank,&
               Numa_peerrank, isiz, ierr )
@@ -91,7 +91,7 @@ contains
 !
       return
       end subroutine numa_init
-      
+
       subroutine numa_space (F_pntr, F_msize, F_err)
       implicit none
 
@@ -129,5 +129,5 @@ contains
 !
       return
       end subroutine numa_space
-      
+
 end module numa

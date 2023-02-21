@@ -50,9 +50,9 @@
 #include <rmnlib_basics.hf>
 
       type(vgrid_descriptor) :: vcoord, vcoordt
-      integer err,zuip,ztip,vtype
+      integer :: err_geom, err,zuip,ztip,vtype
       integer, dimension(:), pointer :: ip1m, ip1t
-      real :: zu,zt,cond_sig,gwd_sig,lhn_sig
+      real :: zu,zt,gwd_sig,lhn_sig
       real, dimension(:,:), pointer :: ptr2d
 
       integer,parameter :: tlift= 0
@@ -97,6 +97,8 @@
 
       ! Continue only if the physics is being run
       if (.not.Ctrl_phyms_L) return
+
+      call itf_phy_geom (err_geom)
 
       if (Lun_out > 0) write(Lun_out,1000)
 
@@ -155,15 +157,13 @@
       end if
 
 ! Initialize filter weights for smoothing
-      if (.not.WB_IS_OK(wb_get('phy/cond_infilter',cond_sig))) cond_sig=-1.
       if (.not.WB_IS_OK(wb_get('phy/sgo_tdfilter',gwd_sig))) gwd_sig=-1.
       if (.not.WB_IS_OK(wb_get('phy/lhn_filter',lhn_sig))) lhn_sig=-1.
       if (.not.WB_IS_OK(wb_get('phy/sfcflx_filter_order',sfcflxfilt_o))) sfcflxfilt_o=-1
       if (.not.WB_IS_OK(wb_get('phy/sfcflx_filter_iter',sfcflxfilt_i))) sfcflxfilt_i=1
       if (.not.WB_IS_OK(wb_get('phy/nsurfag',nsurfag))) nsurfag=1
 
-      err = min(ipf_init(F_sig=cond_sig, F_sig2=gwd_sig, F_sig3=lhn_sig), err)
-      err = min(wb_put('dyn/cond_infilter',cond_sig,WB_REWRITE_AT_RESTART), err)
+      err = min(ipf_init(F_sig2=gwd_sig, F_sig3=lhn_sig), err)
       err = min(wb_put('dyn/sgo_tdfilter',gwd_sig,WB_REWRITE_AT_RESTART), err)
       err = min(wb_put('dyn/lhn_filter',lhn_sig,WB_REWRITE_AT_RESTART), err)
       err = min(wb_put('dyn/sfcflx_filter_order',sfcflxfilt_o,WB_REWRITE_AT_RESTART), err)
@@ -194,8 +194,12 @@
          if (vgd_get(vcoord ,'VIPM - level ip1 list (m)',ip1m,quiet=.true.) /= VGD_OK) err = -1
          if (vgd_get(vcoordt,'VIPT - level ip1 list (t)',ip1t,quiet=.true.) /= VGD_OK) err = -1
          out3_sfcdiag_L= .true.
-         err = min(vgrid_wb_put(VGRID_M_S,vcoord, ip1m,rfld_S,rfldls_S,F_overwrite_L=.true., F_altfld_S=altfld_M_S), err)
-         err = min(vgrid_wb_put(VGRID_T_S,vcoordt,ip1t,rfld_S,rfldls_S,F_overwrite_L=.true., F_altfld_S=altfld_T_S), err)
+         err = min(err, &
+              vgrid_wb_put(VGRID_M_S, vcoord, ip1m, rfld_S, rfldls_S, &
+              F_overwrite_L=.true., F_altfld_S=altfld_M_S, F_restart_L=.false.))
+         err = min(err, &
+              vgrid_wb_put(VGRID_T_S, vcoordt, ip1t, rfld_S, rfldls_S, &
+              F_overwrite_L=.true., F_altfld_S=altfld_T_S, F_restart_L=.false.))
          err = vgd_free(vcoord)
          err = vgd_free(vcoordt)
          if (associated(ip1m)) deallocate(ip1m,stat=err)

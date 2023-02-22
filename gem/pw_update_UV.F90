@@ -20,7 +20,8 @@
       use glb_ld
       use gmm_pw
       use spn_options
-      use mem_nest
+!for RCM output nest data only
+!      use mem_nest
       use gmm_vt1
       use gem_timing
       implicit none
@@ -33,8 +34,9 @@
       call hwnd_stag ( pw_uu_plus,pw_vv_plus, ut1,vt1, &
                        l_minx,l_maxx,l_miny,l_maxy,l_nk,.false.)
 
-      call hwnd_stag (pw_unest_wrk,pw_vnest_wrk, nest_u,nest_v, &
-                       l_minx,l_maxx,l_miny,l_maxy,l_nk,.false.)
+!for RCM output nest data only
+!      call hwnd_stag (pw_unest_wrk,pw_vnest_wrk, nest_u,nest_v, &
+!                       l_minx,l_maxx,l_miny,l_maxy,l_nk,.false.)
 
       if (Spn_nudging_S == ' ' .or. index( Spn_nudging_S,'r' ) > 0) then
       call gemtime_stop (5)

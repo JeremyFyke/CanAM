@@ -19,8 +19,6 @@
  sortie([TT,GZ,HU,HR,UU,VV,WW]                                               , grid, 1, levels, 1, steps, 4)
 
  sortie([SPNU,SPNV,SPNT,SPNQ]                                              , grid, 2, levels, 1, steps, 3)
- sortie([SUUM,SVVM,STTM,SQQM]                                              , grid, 1, levels, 1, steps, 2)
- sortie([SUU,SVV,STT,SQQ]                                                  , grid, 1, levels, 2, steps, 2)
 
  sortie([SSA,SSC,DUA,DUC,DMS,SO2,SO4,BCO,BCY,OCO,OCY,CO2]                    , grid, 1, levels, 1, steps, 5)
 

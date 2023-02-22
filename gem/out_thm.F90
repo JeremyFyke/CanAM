@@ -42,7 +42,7 @@
       use gmm_itf_mod
       use, intrinsic :: iso_fortran_env
 
-      use mem_nest
+!      use mem_nest !for RCM output nest data only
 
       implicit none
 #include <arch_specific.hf>
@@ -90,11 +90,11 @@
       real tt (l_minx:l_maxx,l_miny:l_maxy,G_nk+1),&
            hu (l_minx:l_maxx,l_miny:l_maxy,G_nk+1),&
            vt (l_minx:l_maxx,l_miny:l_maxy,G_nk+1)
-      real erat_model_wrk (l_minx:l_maxx,l_miny:l_maxy,G_nk+1)
 
-      real, dimension(:,:,:), allocatable:: erat_pres
+!for RCM output nest data only
+!      real erat_model_wrk (l_minx:l_maxx,l_miny:l_maxy,G_nk+1)
+!      real, dimension(:,:,:), allocatable:: erat_pres
 
-      integer iii,jjj,kkk
 
       save gzm,gzt,htx,ttx,wlao,hybm,hybt,hybt_w
 !
@@ -185,22 +185,10 @@
       vt(:,:,1:l_nk)= tt1(:,:,1:l_nk)
       vt(:,:,l_nk+1)= tt1(:,:,l_nk  )
 
-      erat_model_wrk(:,:,1:l_nk)=nest_t(:,:,1:l_nk)
-      erat_model_wrk(:,:,l_nk+1)=nest_t(:,:,l_nk)
-      call out_padbuf(erat_model_wrk,l_minx,l_maxx,l_miny,l_maxy,l_nk+1)
-
-!!      if(Lctl_step.gt.2) then
-!      do kkk=1,l_nk+1
-!      do jjj=l_miny,l_maxy
-!      do iii=l_minx,l_maxx
-!      if(erat_model_wrk(iii,jjj,kkk) == 0.) then
-!              write(*,*) "QMW zerot ", iii,jjj,kkk
-!      endif
-!      enddo
-!      enddo
-!      enddo
-!      stop
-!      endif
+!for RCM output nest data only
+!      erat_model_wrk(:,:,1:l_nk)=nest_t(:,:,1:l_nk)
+!      erat_model_wrk(:,:,l_nk+1)=nest_t(:,:,l_nk)
+!      call out_padbuf(erat_model_wrk,l_minx,l_maxx,l_miny,l_maxy,l_nk+1)
 
       if (Out3_sfcdiag_L) then
          call mfotvt (vt(l_minx,l_miny,nk_src),tt(l_minx,l_miny,nk_src),&
@@ -642,8 +630,8 @@
                     w6     (l_minx:l_maxx,l_miny:l_maxy,nko), &
                     cible  (l_minx:l_maxx,l_miny:l_maxy,nko), &
                     indo(nko), rf(nko) , prprlvl(nko) )
-
-         allocate(erat_pres(l_minx:l_maxx,l_miny:l_maxy,nko   ))
+!for RCM output nest data only
+!         allocate(erat_pres(l_minx:l_maxx,l_miny:l_maxy,nko   ))
 
          knd=2 !for pressure output
 
@@ -676,16 +664,17 @@
                       gzt, vt, wlnph_ta, wlao   , &
                       ttx, htx, nk_under,.false., &
                       Out3_linbot, l_minx,l_maxx,l_miny,l_maxy,nk_src)
-
-      if(Lctl_step.gt.2) then
-        call prgzvta( w5, erat_pres, prprlvl, nko , &
-                      gzt, erat_model_wrk, wlnph_ta, wlao   , &
-                      ttx, htx, nk_under,.false., &
-                      Out3_linbot, l_minx,l_maxx,l_miny,l_maxy,nk_src)
-      endif
+!for RCM output nest data only
+!      if(Lctl_step.gt.2) then
+!        call prgzvta( w5, erat_pres, prprlvl, nko , &
+!                      gzt, erat_model_wrk, wlnph_ta, wlao   , &
+!                      ttx, htx, nk_under,.false., &
+!                      Out3_linbot, l_minx,l_maxx,l_miny,l_maxy,nk_src)
+!      endif
 
         call out_padbuf(vt_pres,l_minx,l_maxx,l_miny,l_maxy,nko)
-        call out_padbuf(erat_pres,l_minx,l_maxx,l_miny,l_maxy,nko)
+!for RCM output nest data only
+!        call out_padbuf(erat_pres,l_minx,l_maxx,l_miny,l_maxy,nko)
 
         if (pngz /= 0) then
            if (Outd_filtpass(pngz,set) > 0)then
@@ -819,17 +808,17 @@
                  'TT  ',Outd_convmult(pntt,set),Outd_convadd(pntt,set), &
                  knd,-1,nko, indo, nko, Outd_nbit(pntt,set),.false. )
         end if
-
-        if (Lctl_step.gt.2) then
-        if (pnstt /= 0) then
-            if (Outd_filtpass(pnstt,set) > 0) &
-                call filter( erat_pres,Outd_filtpass(pnstt,set),Outd_filtcoef(pnstt,set), &
-                              l_minx,l_maxx,l_miny,l_maxy,nko )
-            call out_fstecr(erat_pres,l_minx,l_maxx,l_miny,l_maxy,rf,  &
-                 'STT ',Outd_convmult(pnstt,set),Outd_convadd(pnstt,set), &
-                 knd,-1,nko, indo, nko, Outd_nbit(pnstt,set),.false. )
-        end if
-        end if
+!for RCM output nest data only
+!        if (Lctl_step.gt.2) then
+!        if (pnstt /= 0) then
+!            if (Outd_filtpass(pnstt,set) > 0) &
+!                call filter( erat_pres,Outd_filtpass(pnstt,set),Outd_filtcoef(pnstt,set), &
+!                              l_minx,l_maxx,l_miny,l_maxy,nko )
+!            call out_fstecr(erat_pres,l_minx,l_maxx,l_miny,l_maxy,rf,  &
+!                 'STT ',Outd_convmult(pnstt,set),Outd_convadd(pnstt,set), &
+!                 knd,-1,nko, indo, nko, Outd_nbit(pnstt,set),.false. )
+!        end if
+!        end if
 
         if (pnww /= 0) then
             call vertint2 ( w5,cible,nko, myomega,wlnph_ta,G_nk         ,&

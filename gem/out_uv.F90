@@ -21,7 +21,8 @@
       use vgrid_wb, only: vgrid_wb_get
       use gmm_vt1
       use gmm_pw
-      use mem_nest
+!for RCM output nest data only
+!      use mem_nest
       use out_options
       use glb_ld
       use out_mod
@@ -41,17 +42,16 @@
       integer ii,i,j,k,istat,kind,nko
       integer i0,in,j0,jn,pnuu,pnvv,pnuv,psum
       integer pnutnd,pnvtnd,pnttnd,pnqtnd
-!      integer pnsuu,pnsvv,pnstt,pnshu
       integer pnsuu,pnsvv,pnsqq
       integer pnsuum,pnsvvm,pnsttm,pnsqqm
       integer, dimension(:), allocatable :: indo
       integer, dimension(:), pointer     :: ip1m
       real uu(l_minx:l_maxx,l_miny:l_maxy,G_nk+1),&
            vv(l_minx:l_maxx,l_miny:l_maxy,G_nk+1)
-
-      real erau_model_wrk (l_minx:l_maxx,l_miny:l_maxy,G_nk+1)
-      real erav_model_wrk (l_minx:l_maxx,l_miny:l_maxy,G_nk+1)
-      real eraq_model_wrk (l_minx:l_maxx,l_miny:l_maxy,G_nk+1)
+!for RCM output nest data only
+!      real erau_model_wrk (l_minx:l_maxx,l_miny:l_maxy,G_nk+1)
+!      real erav_model_wrk (l_minx:l_maxx,l_miny:l_maxy,G_nk+1)
+!      real eraq_model_wrk (l_minx:l_maxx,l_miny:l_maxy,G_nk+1)
 
       real, dimension(:    ), allocatable::prprlvl,rf
       real, dimension(:    ), pointer, save :: hybm  => null()
@@ -59,7 +59,6 @@
       real, dimension(:,:  ), pointer :: udiag,vdiag => null()
       real, dimension(:,:,:), allocatable:: uv_pres,uu_pres,vv_pres,cible
       real, dimension(:,:,:), allocatable:: erau_pres,erav_pres
-!      real, dimension(:,:,:), allocatable:: erat_pres,eraq_pres
       real, dimension(:,:,:), allocatable:: eraq_pres
       real hybm_gnk2(1)
       integer ind0(1)
@@ -68,7 +67,6 @@
 !
       pnuu=0 ; pnvv=0 ; pnuv=0
       pnutnd=0 ; pnvtnd=0; pnttnd=0; pnqtnd=0
-!      pnsuu=0 ; pnsvv=0 ; pnstt=0 ; pnshu=0
       pnsuu=0 ; pnsvv=0 ; pnsqq=0
       pnsuum=0 ; pnsvvm=0 ; pnsttm=0 ; pnsqqm=0
 
@@ -102,9 +100,6 @@
          if (Outd_var_S(ii,set) == 'SVV')then
             pnsvv=ii
          end if
-!         if (Outd_var_S(ii,set) == 'STT')then
-!            pnstt=ii
-!         end if
          if (Outd_var_S(ii,set) == 'SQQ')then
             pnsqq=ii
          end if
@@ -125,7 +120,6 @@
       end do
 
       psum=pnuu+pnuv+pnvv+pnutnd+pnvtnd+pnttnd+pnqtnd
-!      psum=psum+pnsuu+pnsvv+pnstt+pnshu
       psum=psum+pnsuu+pnsvv+pnsqq
       psum=psum+pnsuum+pnsvvm+pnsttm+pnsqqm
 
@@ -221,24 +215,25 @@
            naccq=0
            end if
 
-          if ( (pnsuum /= 0) .or. (pnsvvm /= 0) ) then
-           call out_fstecr(pw_unest_wrk,l_minx,l_maxx,l_miny,l_maxy,hybm,&
-                   'SUUM',Outd_convmult(pnsuum,set),Outd_convadd(pnsuum,set),&
-                   kind,-1,G_nk, indo, nko,Outd_nbit(pnsuum,set),.false. )
-           call out_fstecr(pw_vnest_wrk,l_minx,l_maxx,l_miny,l_maxy,hybm,&
-                   'SVVM',Outd_convmult(pnsvvm,set),Outd_convadd(pnsvvm,set),&
-                   kind,-1,G_nk, indo, nko,Outd_nbit(pnsvvm,set),.false. )
-          endif
-           if ( pnsttm /= 0 ) then
-           call out_fstecr(nest_t,l_minx,l_maxx,l_miny,l_maxy,hybt,&
-                   'STTM',Outd_convmult(pnsttm,set),Outd_convadd(pnsttm,set),&
-                   kind,-1,G_nk, indo, nko,Outd_nbit(pnsttm,set),.false. )
-           end if
-           if ( pnsqqm /= 0 ) then
-           call out_fstecr(nest_tr,l_minx,l_maxx,l_miny,l_maxy,hybt,&
-                   'SQQM',Outd_convmult(pnsqqm,set),Outd_convadd(pnsqqm,set),&
-                   kind,-1,G_nk, indo, nko,Outd_nbit(pnsqqm,set),.false. )
-           end if
+!for RCM output nest data only
+!          if ( (pnsuum /= 0) .or. (pnsvvm /= 0) ) then
+!           call out_fstecr(pw_unest_wrk,l_minx,l_maxx,l_miny,l_maxy,hybm,&
+!                   'SUUM',Outd_convmult(pnsuum,set),Outd_convadd(pnsuum,set),&
+!                   kind,-1,G_nk, indo, nko,Outd_nbit(pnsuum,set),.false. )
+!           call out_fstecr(pw_vnest_wrk,l_minx,l_maxx,l_miny,l_maxy,hybm,&
+!                   'SVVM',Outd_convmult(pnsvvm,set),Outd_convadd(pnsvvm,set),&
+!                   kind,-1,G_nk, indo, nko,Outd_nbit(pnsvvm,set),.false. )
+!          endif
+!           if ( pnsttm /= 0 ) then
+!           call out_fstecr(nest_t,l_minx,l_maxx,l_miny,l_maxy,hybt,&
+!                   'STTM',Outd_convmult(pnsttm,set),Outd_convadd(pnsttm,set),&
+!                   kind,-1,G_nk, indo, nko,Outd_nbit(pnsttm,set),.false. )
+!           end if
+!           if ( pnsqqm /= 0 ) then
+!           call out_fstecr(nest_tr,l_minx,l_maxx,l_miny,l_maxy,hybt,&
+!                   'SQQM',Outd_convmult(pnsqqm,set),Outd_convadd(pnsqqm,set),&
+!                   kind,-1,G_nk, indo, nko,Outd_nbit(pnsqqm,set),.false. )
+!           end if
 
 
          if (pnuv /= 0) then
@@ -297,17 +292,18 @@
             vv(:,:,G_nk+1) = pw_vv_plus(:,:,G_nk)
          end if
 
-      erau_model_wrk(:,:,1:l_nk)=pw_unest_wrk(:,:,1:l_nk)
-      erau_model_wrk(:,:,l_nk+1)=pw_unest_wrk(:,:,l_nk)
-      call out_padbuf(erau_model_wrk,l_minx,l_maxx,l_miny,l_maxy,l_nk+1)
-
-      erav_model_wrk(:,:,1:l_nk)=pw_vnest_wrk(:,:,1:l_nk)
-      erav_model_wrk(:,:,l_nk+1)=pw_vnest_wrk(:,:,l_nk)
-      call out_padbuf(erav_model_wrk,l_minx,l_maxx,l_miny,l_maxy,l_nk+1)
-
-      eraq_model_wrk(:,:,1:l_nk)=nest_tr(:,:,1:l_nk)
-      eraq_model_wrk(:,:,l_nk+1)=nest_tr(:,:,l_nk)
-      call out_padbuf(eraq_model_wrk,l_minx,l_maxx,l_miny,l_maxy,l_nk+1)
+!for RCM output nest data only         
+!      erau_model_wrk(:,:,1:l_nk)=pw_unest_wrk(:,:,1:l_nk)
+!      erau_model_wrk(:,:,l_nk+1)=pw_unest_wrk(:,:,l_nk)
+!      call out_padbuf(erau_model_wrk,l_minx,l_maxx,l_miny,l_maxy,l_nk+1)
+!
+!      erav_model_wrk(:,:,1:l_nk)=pw_vnest_wrk(:,:,1:l_nk)
+!      erav_model_wrk(:,:,l_nk+1)=pw_vnest_wrk(:,:,l_nk)
+!      call out_padbuf(erav_model_wrk,l_minx,l_maxx,l_miny,l_maxy,l_nk+1)
+!
+!      eraq_model_wrk(:,:,1:l_nk)=nest_tr(:,:,1:l_nk)
+!      eraq_model_wrk(:,:,l_nk+1)=nest_tr(:,:,l_nk)
+!      call out_padbuf(eraq_model_wrk,l_minx,l_maxx,l_miny,l_maxy,l_nk+1)
 
 !        Vertical interpolation
 
@@ -355,49 +351,35 @@
                  kind,-1,nko, indo, nko, Outd_nbit(pnvv,set),.false. )
          end if
 
-           allocate(erau_pres(l_minx:l_maxx,l_miny:l_maxy,nko   ))
-           allocate(erav_pres(l_minx:l_maxx,l_miny:l_maxy,nko   ))
-!           allocate(erat_pres(l_minx:l_maxx,l_miny:l_maxy,nko   ))
-           allocate(eraq_pres(l_minx:l_maxx,l_miny:l_maxy,nko   ))
+!for RCM output nest data only
+!           allocate(erau_pres(l_minx:l_maxx,l_miny:l_maxy,nko   ))
+!           allocate(erav_pres(l_minx:l_maxx,l_miny:l_maxy,nko   ))
+!           allocate(eraq_pres(l_minx:l_maxx,l_miny:l_maxy,nko   ))
 
-           if ( (pnsuu /= 0) .or. (pnsvv /= 0) ) then
-         call vertint2 ( erau_pres, cible, nko, erau_model_wrk, pw_log_pm, G_nk+1,&
-                         l_minx,l_maxx,l_miny,l_maxy, 1,l_ni,1,l_nj,&
-                         inttype=Out3_vinterp_type_S )
-         call vertint2 ( erav_pres, cible, nko, erav_model_wrk, pw_log_pm, G_nk+1,&
-                         l_minx,l_maxx,l_miny,l_maxy, 1,l_ni,1,l_nj,&
-                         inttype=Out3_vinterp_type_S )
-
-            call out_fstecr(erau_pres,l_minx,l_maxx,l_miny,l_maxy,rf   ,&
-                 'SUU',Outd_convmult(pnsuu,set),Outd_convadd(pnsuu,set),&
-                 kind,-1,nko, indo, nko, Outd_nbit(pnsuu,set),.false. )
-            call out_fstecr(erav_pres,l_minx,l_maxx,l_miny,l_maxy,rf   ,&
-                 'SVV',Outd_convmult(pnsvv,set),Outd_convadd(pnsvv,set),&
-                 kind,-1,nko, indo, nko, Outd_nbit(pnsvv,set),.false. )
-           endif
-           if ( pnsqq /= 0 ) then
-!           call vertint2 ( eraq_pres, cible, nko, nest_tr, pw_log_pt, G_nk+1,&
+!           if ( (pnsuu /= 0) .or. (pnsvv /= 0) ) then
+!         call vertint2 ( erau_pres, cible, nko, erau_model_wrk, pw_log_pm, G_nk+1,&
 !                         l_minx,l_maxx,l_miny,l_maxy, 1,l_ni,1,l_nj,&
 !                         inttype=Out3_vinterp_type_S )
-           call vertint2 ( eraq_pres, cible, nko, eraq_model_wrk, pw_log_pt, G_nk+1,&
-                         l_minx,l_maxx,l_miny,l_maxy, 1,l_ni,1,l_nj,&
-                         inttype=Out3_vinterp_type_S )
-            call out_fstecr(eraq_pres,l_minx,l_maxx,l_miny,l_maxy,rf   ,&
-                 'SQQ',Outd_convmult(pnsqq,set),Outd_convadd(pnsqq,set),&
-                 kind,-1,nko, indo, nko, Outd_nbit(pnsqq,set),.false. )
-           end if
-
-!           if ( pnstt /= 0 ) then
-!           call vertint2 ( erat_pres, cible, nko, nest_t, pw_log_pt, G_nk+1,&
+!         call vertint2 ( erav_pres, cible, nko, erav_model_wrk, pw_log_pm, G_nk+1,&
 !                         l_minx,l_maxx,l_miny,l_maxy, 1,l_ni,1,l_nj,&
 !                         inttype=Out3_vinterp_type_S )
-!            call out_fstecr(erat_pres,l_minx,l_maxx,l_miny,l_maxy,rf   ,&
-!                 'STT',Outd_convmult(pnstt,set),Outd_convadd(pnstt,set),&
-!                 kind,-1,nko, indo, nko, Outd_nbit(pnstt,set),.false. )
+!
+!            call out_fstecr(erau_pres,l_minx,l_maxx,l_miny,l_maxy,rf   ,&
+!                 'SUU',Outd_convmult(pnsuu,set),Outd_convadd(pnsuu,set),&
+!                 kind,-1,nko, indo, nko, Outd_nbit(pnsuu,set),.false. )
+!            call out_fstecr(erav_pres,l_minx,l_maxx,l_miny,l_maxy,rf   ,&
+!                 'SVV',Outd_convmult(pnsvv,set),Outd_convadd(pnsvv,set),&
+!                 kind,-1,nko, indo, nko, Outd_nbit(pnsvv,set),.false. )
+!           endif
+!           if ( pnsqq /= 0 ) then
+!           call vertint2 ( eraq_pres, cible, nko, eraq_model_wrk, pw_log_pt, G_nk+1,&
+!                         l_minx,l_maxx,l_miny,l_maxy, 1,l_ni,1,l_nj,&
+!                         inttype=Out3_vinterp_type_S )
+!            call out_fstecr(eraq_pres,l_minx,l_maxx,l_miny,l_maxy,rf   ,&
+!                 'SQQ',Outd_convmult(pnsqq,set),Outd_convadd(pnsqq,set),&
+!                 kind,-1,nko, indo, nko, Outd_nbit(pnsqq,set),.false. )
 !           end if
-
-!           deallocate(erau_pres,erav_pres,erat_pres,eraq_pres)
-           deallocate(erau_pres,erav_pres,eraq_pres)
+!           deallocate(erau_pres,erav_pres,eraq_pres)
 
          deallocate(indo,rf,prprlvl,uu_pres,vv_pres,cible)
 

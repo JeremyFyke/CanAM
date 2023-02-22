@@ -77,4 +77,9 @@
   character(len=16), allocatable, dimension(:)  :: cpl_recv_xch_names
   real, allocatable, target, dimension(:, :, :) :: cpl_recv_vars
 
+  ! Temporary storage space that is used to allow leader tasks to store
+  !     grid or global fields to avoid needing to send in spoofed or unallocated
+  !     objects to routines with intent(in)
+  real, allocatable, dimension(:,:) :: cpl_tmp_storage
+
 end module

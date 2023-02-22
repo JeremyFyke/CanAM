@@ -25,7 +25,8 @@ module cpl_itf
     use cancpl_gem,  only: cpl_cancpl_init, cpl_cancpl_finalize_init
     use cancpl_gem,  only: cpl_cancpl_send_fld, cpl_cancpl_recv_fld
     use cancpl_gem,  only: cpl_cancpl_initiate_recv, cpl_cancpl_terminate_send
-    use cpl_gem_mod, only: cpl_init_grid_params, cpl_get_gem_fld, cpl_store_gem_fld
+    use cpl_gem_mod, only: cpl_init_grid_params, cpl_get_gem_fld
+    use cpl_gem_mod, only: cpl_scatter_gem_fld, cpl_store_temp_fld
 
     implicit none
 
@@ -291,9 +292,13 @@ contains
                 call cpl_cancpl_initiate_recv(myrank) ! tell the coupler we're ready
                 do i = 1, size(recv_sequence)
                     if ( myrank == agcm_root_in_model_comm ) then
+                        ! receive the field and put it into the temporary storage space
+                        !   on the root node
                         call cpl_cancpl_recv_fld(global_fld, trim(recv_sequence(i)))
+                        call cpl_store_temp_fld(global_fld)
                     end if
-                    call cpl_store_gem_fld(global_fld, name = trim(recv_sequence(i)))
+                    ! scatter the temporary stored field across processes
+                    call cpl_scatter_gem_fld(name = trim(recv_sequence(i)))
                 end do
                 !call cpl_bus_io("RECV") ! update the bus with the new values
             end if

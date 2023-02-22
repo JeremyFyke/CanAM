@@ -71,6 +71,11 @@
 
    cpl_ocn_l = .true.
 
+   ! allocate temporary storage space on leader tasks
+   if ( cpl_myproc == 0 ) then
+      allocate(cpl_tmp_storage(cpl_phy_gni, cpl_phy_gnj*2))
+   end if
+
    !Setup coupler_init fields' array indices and names
    nvars = 0
    CPL_VAR(ind_flnd, 'FLNDROW', 'FLND', 'Land mask')

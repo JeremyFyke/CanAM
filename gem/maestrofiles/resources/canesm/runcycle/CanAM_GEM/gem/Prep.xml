@@ -4,9 +4,9 @@
          cpu="1"
          cpu_multiplier="${RUNMOD_CPU_MULT}"
          machine="${FRONTEND}"
-         memory="1G"
+         memory="5G"
          mpi="1"
          queue="${FRONTEND_DEFAULT_Q}"
-         wallclock="20"/>
+         wallclock="30"/>
   <ABORT_ACTION name="stop"/>
 </NODE_RESOURCES>

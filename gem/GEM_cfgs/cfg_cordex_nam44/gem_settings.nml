@@ -76,6 +76,10 @@
   hyb_rcoef = 3., 15.
 /
 
+ &lam
+  Lam_blend_H = 10
+/
+
  &dyn_kernel
   dynamics_hydro_l  = .true.
   dynamics_Kernel_S = 'DYNAMICS_FISL_P'
@@ -123,8 +127,8 @@
                     3000., 2900., 2800., 2700., 2600., 2500., 2400., 2300., 2200., 2100.,
                     2000., 1900., 1800., 1700., 1600., 1500., 1400., 1300., 1200., 1100.,
                     1000.,  900.,  800.,  700.,  600.,  500.,  400.,  300.,  200.,  100.,
-  Out3_nbitg      = 12         , Out3_cliph_L     = .false.    ,
-  Out3_postproc_fact= 720       , Out3_close_interval_S = '1h'   ,
+  Out3_nbitg      = 32         , Out3_cliph_L     = .false.    ,
+  Out3_postproc_fact= 480      , Out3_close_interval_S = '1h'   ,
   Out3_linbot     =  3         , Out3_ndigits      = 8        ,
 
   Out3_npes       = 49

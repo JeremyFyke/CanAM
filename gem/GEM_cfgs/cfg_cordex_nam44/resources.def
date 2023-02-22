@@ -13,7 +13,7 @@ INCREMENT=365d
 
 # Runmod resources (other properties can be changed in their respective resource files)
 RUNMOD_MPI=12x10
-RUNMOD_OMP=1
-RUNMOD_MEM=3G
+RUNMOD_OMP=2
+RUNMOD_MEM=5G
 RUNMOD_TIME=180
 RUNMOD_CPU_MULT=1

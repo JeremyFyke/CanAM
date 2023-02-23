@@ -1738,6 +1738,7 @@
       call pkzeros2 (plclpak, ijpak, 1)
       call pkzeros2 (rpak, ijpak, 1)
       call pkzeros2 (rspak, ijpak, 1)
+      call pkzeros2 (capeppak, ijpak, 1)
     end if
 
     if (phys_options%gas_chem .or. phys_options%lightning) then

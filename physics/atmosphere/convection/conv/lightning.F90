@@ -107,7 +107,7 @@ subroutine lightning (capeg,lclg,emlngat,elnigat,flshgat,cgfgat,pg, &
 
   ! this 2-D field of pressure levels at LCL height. Called "LCL" in lightning model documentation
   do i=1,lengath
-    if ((lclg(i) > 0) .and. (lclg(i) < 50)) then
+    if ((lclg(i) > 0) .and. (lclg(i) < ilg)) then
       pgatlclg(i) = pg(i,lclg(i))
     else
       pgatlclg(i) = 0.0

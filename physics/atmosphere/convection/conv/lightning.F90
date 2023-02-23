@@ -6,29 +6,30 @@
 !
 ! This subroutine is called by conv17.F90 when switch_lightning=.true.
 
-subroutine lightning (capeg,lclg,emlngat,elnigat,flshgat,cgfgat,pg, &
-                      qhg,qsg,ilev,ilg,lengath,dp,jt,jb,msg,du,radj, &
-                      r,rs,pgatlclg,pl,switch_gas_chem,phis)
+subroutine lightning (cape,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
+                      qh,qs,ilev,ilg,il1,il2,dp,jt,jb,msg,du,radj, &
+                      r,rs,patlcl,pl,switch_gas_chem,phis)
 
   use phys_consts, only : grav, pi
 
   implicit none
 
-  integer, intent(in) :: lengath  !< Index of last gathered atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il1  !< Index of the first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilev !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: msg  !< ??
   logical, intent(in) :: switch_gas_chem  !< ??
-  real, intent(in), dimension(ilg) :: capeg   !< gathered values of convective available potential energy (capep) \f$[J/kg]\f$
-  integer, intent(in), dimension(ilg)   :: lclg  !< gathered values of base level index of deep cumulus convection.\f$[unitless]\f$
+  real, intent(in), dimension(ilg) :: cape   !< convective available potential energy (capep) \f$[J/kg]\f$
+  integer, intent(in), dimension(ilg)   :: lcl  !< base level index of deep cumulus convection (lifting condensation level)\f$[unitless]\f$
   real,    intent(in), dimension(ilg,ilev) :: dp  !< pressure thickness of each level\f$[mb]\f$
   real,    intent(in), dimension(ilg,ilev) :: du  !< detrainment of updraft\f$[1/mb]\f$
   integer, intent(in), dimension(ilg)      :: jt  !< level index of cloud-top\f$[unitless]\f$
   integer, intent(in), dimension(ilg)      :: jb  !< level index of cloud-base\f$[unitless]\f$
 
-  real, intent(in), dimension(ilg,ilev) :: qhg !< gathered values of specific humidity\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: qsg !< gathered values of saturation mixing ratio\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: pg  !< gathered pressure\f$[mb]\f$
+  real, intent(in), dimension(ilg,ilev) :: qh !< specific humidity\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: qs !< saturation mixing ratio\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: p  !< pressure\f$[mb]\f$
   real, intent(in), dimension(ilg)      :: radj !< latitude \f$[radians]\f$
   real, intent(in), dimension(ilg)      :: phis !< surface geopotential \f$[m2/sec2]\f$
 
@@ -40,7 +41,7 @@ subroutine lightning (capeg,lclg,emlngat,elnigat,flshgat,cgfgat,pg, &
  ! want to output these variables for debugging purposes:
   real, intent(out), dimension(ilg) :: r          !< the column saturation fraction
   real, intent(out), dimension(ilg) :: rs         !< standardized gathered r (humidity)
-  real, intent(out), dimension(ilg) :: pgatlclg   !< pressure level at LCL \f$[mb]\f
+  real, intent(out), dimension(ilg) :: patlcl     !< pressure level at LCL \f$[mb]\f
   real, intent(out), dimension(ilg) :: pl         !< probability of lightning occurrence \f$[unitless]\f$
 
   ! internal work fields:
@@ -68,8 +69,8 @@ subroutine lightning (capeg,lclg,emlngat,elnigat,flshgat,cgfgat,pg, &
   real :: stdlcl
   real :: stdr
   real :: sum_r
-  real :: sum_capeg
-  real :: sum_pgatlclg
+  real :: sum_cape
+  real :: sum_patlcl
 
   ! Coefficients for the lightning equation from Etton-Bohm et al (2021):
   real :: b0 = -6.137 ! old: -6.35088918
@@ -81,7 +82,7 @@ subroutine lightning (capeg,lclg,emlngat,elnigat,flshgat,cgfgat,pg, &
   real :: b6 = -0.116 ! old: -0.167
 
   ! initialize some arrays
-  do i=1,lengath
+  do i=il1,il2
     elnigat(i)=0.0
     dtrsum(i)=0.0
     dtrdp(i)=0.0
@@ -95,31 +96,31 @@ subroutine lightning (capeg,lclg,emlngat,elnigat,flshgat,cgfgat,pg, &
   enddo
 
   do k=msg+1,ilev
-    do i=1,lengath
+    do i=il1,il2
       emlngat(i,k) = 0.0
     enddo
   enddo
 
   ! calculate the elevation of the topography in masl
-  do i=1, lengath
+  do i=il1,il2
     ele(i) = phis(i)/grav
   enddo
 
   ! this 2-D field of pressure levels at LCL height. Called "LCL" in lightning model documentation
-  do i=1,lengath
-    if ((lclg(i) > 0) .and. (lclg(i) < ilg)) then
-      pgatlclg(i) = pg(i,lclg(i))
+  do i=il1,il2
+    if ((lcl(i) > 0) .and. (lcl(i) < ilg)) then
+      patlcl(i) = p(i,lcl(i))
     else
-      pgatlclg(i) = 0.0
+      patlcl(i) = 0.0
     end if
   enddo
 
   ! calculate r, the column saturation fraction - a measure of how humid the column is
   ! relative to its saturation specific humidity. r = sum(qh*dp)/sum(qs*dp)
-  do i=1,lengath
+  do i=il1,il2
      do k=msg+1,ilev-1
-        cwv(i) = cwv(i) + qhg(i,k)*dp(i,k)
-        cwv_sat(i) = cwv_sat(i) + qsg(i,k)*dp(i,k)
+        cwv(i) = cwv(i) + qh(i,k)*dp(i,k)
+        cwv_sat(i) = cwv_sat(i) + qs(i,k)*dp(i,k)
      enddo
   enddo
   do i=1,lengath
@@ -127,22 +128,22 @@ subroutine lightning (capeg,lclg,emlngat,elnigat,flshgat,cgfgat,pg, &
   enddo
 
   if (lengath > 1) then
-     sum_r        = sum(r(1:lengath))
-     sum_capeg    = sum(capeg(1:lengath))
-     sum_pgatlclg = sum(pgatlclg(1:lengath))
+     sum_r        = sum(r(il1:il2))
+     sum_cape    = sum(cape(il1:il2))
+     sum_patlcl = sum(patlcl(il1:il2))
 
      ! standardize the input variables, cape, p(lcl), and r (add an 's'):
 
      ! 1. calculate the standard deviations (std):
-     stdcape = stdev(lengath, capeg)
-     stdr = stdev(lengath, r)
-     stdlcl = stdev(lengath, pgatlclg)
+     stdcape = stdev((il2-il1+1), cape)
+     stdr = stdev((il2-il1+1), r)
+     stdlcl = stdev((il2-il1+1), patlcl)
 
      ! 2. for each variable, subtract off the avg and divide by the std:
-     do i=1,lengath
-       capes(i) = (capeg(i) - (sum_capeg / lengath)) / stdcape
-       lcls(i) = (pgatlclg(i) - (sum_pgatlclg / lengath)) / stdlcl
-       rs(i) = (r(i) - (sum_r / lengath)) / stdr
+     do i=il1,il2
+       capes(i) = (cape(i) - (sum_cape / (il2-il1+1))) / stdcape
+       lcls(i) = (patlcl(i) - (sum_patlcl / (il2-il1+1))) / stdlcl
+       rs(i) = (r(i) - (sum_r / (il2-il1+1))) / stdr
      enddo
 
   else ! lengath == 1
@@ -174,7 +175,7 @@ subroutine lightning (capeg,lclg,emlngat,elnigat,flshgat,cgfgat,pg, &
 
 
   ! from total flashrate, set a fraction to cloud-to-ground and the rest cloud-to-cloud.
-  ! Note, global average c-to-g is 25% with 50% at high-lats and 10% in tropics. To be adjusted with a parameterization later.
+  ! Note, global average c-to-g is 25% with 50% at high-lats and 10% in tropics. To be adjusted with a linear parameterization later.
   do i=1,lengath
      lat = radj(i) * 180.0 / pi  ! convert radians to degrees
      if (abs(lat) > 55) then
@@ -186,13 +187,13 @@ subroutine lightning (capeg,lclg,emlngat,elnigat,flshgat,cgfgat,pg, &
      endif
   enddo
 
- ! if (switch_gas_chem) then
+  if (switch_gas_chem) then
     ! From here, this is the code from the old LFLASH subroutine for calculating NOx
     ! emissions from lightning flash rate, from Dave Plummer:
 
     ! -- convert the flash rate to a NOx emission and distribute the NOx vertically
     do k=msg+1,ilev
-       do i=1,lengath
+       do i=il1,il2
           if (du(i,k) > 0.0) dtrsum(i) = dtrsum(i) + du(i,k)*dp(i,k)
           if (k >= jt(i) .and. k <= jb(i)) dtrdp(i) = dtrdp(i) + dp(i,k)
        enddo
@@ -207,7 +208,7 @@ subroutine lightning (capeg,lclg,emlngat,elnigat,flshgat,cgfgat,pg, &
     ! -- put 25% evenly over the depth of the convection
     ! -- put 10% in the layer where the downdraft detrains
 
-    do i=1,lengath
+    do i=il1,il2
        if(flshgat(i) > 0.0) then
           cgrate = flshgat(i)
           ccrate = flshgat(i)/cgfgat(i) - flshgat(i)
@@ -224,12 +225,12 @@ subroutine lightning (capeg,lclg,emlngat,elnigat,flshgat,cgfgat,pg, &
 
     ! -- save a diagnostic 2-D field of lightning NOx emission
     do k=msg+1,ilev
-       do i=1,lengath
+       do i=il1,il2
           elnigat(i) = elnigat(i) + emlngat(i,k)*dp(i,k)
        enddo
     enddo
 
- ! endif
+  endif
 
   return
 

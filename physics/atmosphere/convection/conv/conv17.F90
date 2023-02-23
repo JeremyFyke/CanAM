@@ -533,7 +533,8 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real  , dimension(ilg,ilev)        :: su
   real  , dimension(ilg,ilev)        :: qs
   real  , dimension(ilg,ilev)        :: shat
-  real  , dimension(ilg,ilev)        :: dp
+  real  , dimension(ilg,ilev)        :: dp  ! layer thickness in mb for gathered 
+  real  , dimension(ilg,ilev)        :: dpa ! layer thickness in mb for all
   real  , dimension(ilg,ilev)        :: hmn
   real  , dimension(ilg,ilev)        :: hsat
   real  , dimension(ilg,ilev)        :: ql
@@ -565,7 +566,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real, dimension(ilg,ilev)          :: emlngat
   real, dimension(ilg)               :: r
   real, dimension(ilg)               :: rs
-  real, dimension(ilg)               :: pgatlclg
+  real, dimension(ilg)               :: patlcl
   real, dimension(ilg)               :: pl ! probability for lightning occurrence
   !
   !     * work arrays for shallow convection adjustment.
@@ -923,26 +924,33 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
                   delt,ilev,ilg,1,lengath,msg,capelmt)
     !
     !! ** Do the lightning calculation using gathered values; capeg, lclg, and r=qhg/qs **
+    ! first need pressure thickness (dp) for all model columns (not just gathered, dp)
+    do k=il1,il2
+      do l = 1,ilev
+         dpa(k,l) = 0.01 * pressg(k) * del(k,l)
+      end do 
+    end do
+      
     if (switch_lightning) then
-       call lightning(capepg,lclg,emlngat,elnigat,flshgat,cgfgat,pg, &
-                      qhg,qs,ilev,ilg,lengath,dp,jt,maxg,msg,du,radj, &
-                      r,rs,pgatlclg,pl,switch_gas_chem,phis)
+       call lightning(capep,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
+                      qh,qs,ilev,ilg,il1,il2,dpa,jt,maxg,msg,du,radj, &
+                      r,rs,patlcl,pl,switch_gas_chem,phis)
       !
       ! instantaneous lightning fields:
-       do k=1,lengath
-         olitrol(ideep(k)) = pl(k)       ! lightning occurrence
-         elnirol(ideep(k)) = elnigat(k)  ! 2-D lightning NOx emissions
-         elcgrol(ideep(k)) = cgfgat(k)*flshgat(k)           ! cloud-to-ground flash rate
-         elccrol(ideep(k)) = (1.0 - cgfgat(k))*flshgat(k)   ! cloud-to-cloud flash rate
-         elitrol(ideep(k)) = flshgat(k)  ! total flash rate
-         plclrol(ideep(k)) = pgatlclg(k) ! pressure at lower condensation level
-         rrol(ideep(k)) = r(k)           ! column saturation fraction, r
-         rsrol(ideep(k)) = rs(k)         ! standardized r
+       do k=il1,il2
+         olitrol(k) = pl(k)       ! lightning occurrence
+         elnirol(k) = elnigat(k)  ! 2-D lightning NOx emissions
+         elcgrol(k) = cgfgat(k)*flshgat(k)           ! cloud-to-ground flash rate
+         elccrol(k) = (1.0 - cgfgat(k))*flshgat(k)   ! cloud-to-cloud flash rate
+         elitrol(k) = flshgat(k)  ! total flash rate
+         plclrol(k) = patlcl(k)   ! pressure at lower condensation level
+         rrol(k) = r(k)           ! column saturation fraction, r
+         rsrol(k) = rs(k)         ! standardized r
        end do
        !
        do l = msg + 1,ilev
-         do k=1,lengath
-           emlnrol(ideep(k),l) = emlngat(k,l) ! 3D lightning NOx emissions
+         do k=il1,il2
+           emlnrol(k,l) = emlngat(k,l) ! 3D lightning NOx emissions
          end do
        end do
     end if

@@ -14,7 +14,7 @@ contains
   subroutine mamchmf2 (arj, ark, chltrow, chlsrow, chdgrow, csadrow, wflxrow, &
                        emisln, acemphs, sfemrow, vddprow, vdsfrow, sfsaphs,   &
                        ssadphs, qtemp, airrow, delm, delzi, oxlfr, indxtrp,   &
-                       indxlst, dtadv, savetr, kount, il1, il2, msg,          &
+                       indxlst, dtadv, saverad, kount, il1, il2, msg,          &
             qOx, qNOx   , qClOx  , qBrOx   , qHNO3  , qHOx  , qHNO4 , qN2O,   &
            qHBr, qCH4   , qCO    , qCH2O   , qCH3OOH, qH2   , qHCl  , qClONO2,&
          qCFC11, qCFC12 , qCCl4  , qCH3CCl3, qHCFC22, qCH3Cl, qCH3Br, qCHBr3, &
@@ -59,7 +59,7 @@ contains
   integer, dimension(ilg), intent(in) :: indxlst, indxtrp
 
   real, intent(in) :: dtadv     !< Advective timestep for CanAM5
-  real, intent(in) :: savetr
+  real, intent(in) :: saverad
   real, dimension(ilg), intent(in) :: delzi
   real, dimension(ilg), intent(in) :: vdsfrow  !< surface (2-D) emission field (molecules/cm^2/sec)
   real, dimension(ilg,ilev), intent(in) :: acemphs !< aircraft NOx emissions (molecules/cm^3/sec)
@@ -346,7 +346,7 @@ contains
   ! See vdep1 subroutine for the composition of vddprow.
 
   ! Diagnostic calculation of dry deposition flux (units of moles/m^2/sec)
-  xf1 = 1.0e4 * savetr / (6.0221415E23*dtadv)
+  xf1 = 1.0e4 * saverad / (6.0221415E23*dtadv)
   k = ilev
 
   do i = il1, il2
@@ -380,7 +380,7 @@ contains
 
   ! Separate subroutine to calculate N2O5 hydrolysis on tropospheric aerosols
   call n2o5hydro (ark, chdgrow, qtemp, airrow, h2ocpy, sfsaphs, &
-                  savetr, il1, il2)
+                  saverad, il1, il2)
 
   ! Prevent halocarbons from decaying below the hole-filling minimum
   ! by turning off the decay as the concentration gets very small
@@ -540,14 +540,14 @@ contains
   ! Calculation of chemical diagnostics at the end of chemistry
   !
   call chdiag (chltrow, chlsrow, chdgrow, oxlfr, an2, an0, airrow, &
-               delm, arj, ark, co2_ppm, savetr, dtadv, indxtrp,   &
+               delm, arj, ark, co2_ppm, saverad, dtadv, indxtrp,   &
                indxlst, il1, il2, ilg, ilev, ntrac, jpspcs)
 
   ! Supplementary diagnostic output of 3-D lightning NOx emission
   ! with units of molecules/cm^3/sec
   do k = msg+1, ilev
     do i = il1, il2
-      chdgrow(i,k,13) = chdgrow(i,k,13) + savetr*emisln(i,k)*airrow(i,k)
+      chdgrow(i,k,13) = chdgrow(i,k,13) + saverad*emisln(i,k)*airrow(i,k)
     enddo
   enddo
 
@@ -614,7 +614,7 @@ contains
   ! HALF TIMESTEP OF DRY DEPOSITION
   !
   ! Diagnostic calculation of dry deposition flux
-  xf1 = 1.0e4 * savetr / (6.0221415e23*dtadv)
+  xf1 = 1.0e4 * saverad / (6.0221415e23*dtadv)
   k = ilev
 
   do i = il1, il2

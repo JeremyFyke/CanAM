@@ -207,7 +207,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   !  w  * qh0      grid slice of initial specific humidity.
   !  wg * qhat     grid slice of upper interface mixing ratio.
   !  wg * ql       grid slice of cloud liquid water.
-  !  wg * qs       grid slice of saturation mixing ratio.
+  !  wg * qs       grid slice of saturation mixing ratio (gathered)
   !  w  * qstp     grid slice of parcel temp. saturation mixing ratio.
   !  wg * qstpg    grid slice of gathered values of qstp.
   !  wg * qu       grid slice of mixing ratio in updraft.
@@ -925,15 +925,15 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     !
     !! ** Do the lightning calculation using gathered values; capeg, lclg, and r=qhg/qs **
     ! first need pressure thickness (dp) for all model columns (not just gathered, dp)
-    do k=il1,il2
-      do l = 1,ilev
+    do l = 1,ilev
+      do k = il1,il2
          dpa(k,l) = 0.01 * pressg(k) * del(k,l)
       end do 
     end do
       
     if (switch_lightning) then
        call lightning(capep,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
-                      qh,qs,ilev,ilg,il1,il2,dpa,jt,maxg,msg,du,radj, &
+                      qh,qstp,ilev,ilg,il1,il2,dpa,jt,maxg,msg,du,radj, &
                       r,rs,patlcl,pl,switch_gas_chem,phis)
       !
       ! instantaneous lightning fields:

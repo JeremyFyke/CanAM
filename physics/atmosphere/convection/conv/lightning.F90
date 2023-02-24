@@ -95,7 +95,7 @@ subroutine lightning (cape,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
     cwv_sat(i)=0.0
   enddo
 
-  do k=msg+1,ilev
+  do k=1,ilev
     do i=il1,il2
       emlngat(i,k) = 0.0
     enddo
@@ -118,16 +118,15 @@ subroutine lightning (cape,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
   ! calculate r, the column saturation fraction - a measure of how humid the column is
   ! relative to its saturation specific humidity. r = sum(qh*dp)/sum(qs*dp)
   do i=il1,il2
-     do k=msg+1,ilev-1
+     do k=1,ilev
         cwv(i) = cwv(i) + qh(i,k)*dp(i,k)
         cwv_sat(i) = cwv_sat(i) + qs(i,k)*dp(i,k)
      enddo
   enddo
-  do i=1,lengath
+  do i=il1,il2
      r(i) = cwv(i)/cwv_sat(i)
   enddo
 
-  if (lengath > 1) then
      sum_r        = sum(r(il1:il2))
      sum_cape    = sum(cape(il1:il2))
      sum_patlcl = sum(patlcl(il1:il2))
@@ -145,17 +144,11 @@ subroutine lightning (cape,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
        lcls(i) = (patlcl(i) - (sum_patlcl / (il2-il1+1))) / stdlcl
        rs(i) = (r(i) - (sum_r / (il2-il1+1))) / stdr
      enddo
-
-  else ! lengath == 1
-     capes = 0.0
-     lcls  = 0.0
-     rs    = 0.0
-  end if
   
   ! calculate probability of lightning occurence for each model grid box (horizontally) from Etton-Bohm et al (2021).
   ! Then compute lightning flash rate (flshgat in flashes/sec/km^2) from the probability occurence result
   ! (pl), based on observed mean ISS LIS flash rate and occurrence:
-  do i=1,lengath
+  do i=il1,il2
      litmod(i) = b0 + b1*capes(i) + b2*lcls(i) + b3*rs(i) + b4*capes(i)*lcls(i) + &
                  b5*capes(i)*rs(i) + b6*lcls(i)*rs(i)
      pl(i) = exp(litmod(i)) / (1.0 + exp(litmod(i)))
@@ -164,7 +157,7 @@ subroutine lightning (cape,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
         pl(i)=min(pl(i),0.051)
      endif   
      
-     if (pl(i) > 0.05 .and. capeg(i) > 0.) then  ! if probability is > 0.05 and cape > 0, then lightning flash occurs:
+     if (pl(i) > 0.05 .and. cape(i) > 0.) then  ! if probability is > 0.05 and cape > 0, then lightning flash occurs:
         litocc(i)=1
         flshgat(i)=pl(i)*100.0	! roughly 1% (0.01) flash occurance probability corresponds with ~1(or 20) flashes/year/km^2 in the LIS obs.
      else
@@ -176,7 +169,7 @@ subroutine lightning (cape,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
 
   ! from total flashrate, set a fraction to cloud-to-ground and the rest cloud-to-cloud.
   ! Note, global average c-to-g is 25% with 50% at high-lats and 10% in tropics. To be adjusted with a linear parameterization later.
-  do i=1,lengath
+  do i=il1,il2
      lat = radj(i) * 180.0 / pi  ! convert radians to degrees
      if (abs(lat) > 55) then
         cgfgat(i) = 0.5

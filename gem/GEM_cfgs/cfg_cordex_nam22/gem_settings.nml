@@ -77,26 +77,26 @@
 /
 
 &spn
- Spn_nudging_S=''
+ Spn_nudging_S='uvt'
  Spn_step=600.
  Spn_trans_shape_S='COS2'
 
- Spn_cutoff_scale_small_uv =400.
- Spn_cutoff_scale_large_uv =400.
+ Spn_cutoff_scale_small_uv =250.
+ Spn_cutoff_scale_large_uv =550.
 
- Spn_cutoff_scale_small_t =400.
- Spn_cutoff_scale_large_t =400.
+ Spn_cutoff_scale_small_t =250.
+ Spn_cutoff_scale_large_t =550.
 
- Spn_cutoff_scale_small_q =400.
- Spn_cutoff_scale_large_q =400.
+ Spn_cutoff_scale_small_q =250.
+ Spn_cutoff_scale_large_q =550.
 
- Spn_relax_hours_top_uv =12.
+ Spn_relax_hours_top_uv =24.
  Spn_relax_hours_bottom_uv =24.
 
- Spn_relax_hours_top_t =12.
+ Spn_relax_hours_top_t =24.
  Spn_relax_hours_bottom_t =24.
 
- Spn_relax_hours_top_q =12.
+ Spn_relax_hours_top_q =24.
  Spn_relax_hours_bottom_q =24.
 
  Spn_bottom_lev_uv=0.8

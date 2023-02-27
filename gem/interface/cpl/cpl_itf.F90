@@ -27,6 +27,7 @@ module cpl_itf
     use cancpl_gem,  only: cpl_cancpl_initiate_recv, cpl_cancpl_terminate_send
     use cpl_gem_mod, only: cpl_init_grid_params, cpl_get_gem_fld
     use cpl_gem_mod, only: cpl_scatter_gem_fld, cpl_store_temp_fld
+    use cpl_gem_vars,only: cpl_window, cpl_ocn_L
 
     implicit none
 
@@ -43,7 +44,7 @@ module cpl_itf
 
     external cpl_bus_io
 
-    real(kind = REAL32), private :: coupling_freq = 3*3600    ! seconds (currently hard coded for 3 hours)
+    real(kind = REAL32), private :: coupling_freq             ! seconds (currently hard coded for 3 hours)
     real(kind = REAL32), private :: gem_step
     integer, private :: myrank
     integer, private :: model_communicator                    ! comm that encapsulates the entire model comm world (ocn, cpl, agcm)
@@ -126,6 +127,7 @@ contains
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             ! Note that the global lon/lat arrays will only have valid data on root task
             gem_step = F_dt
+            coupling_freq = F_isbeg
             steps_between_coupling_cycles = coupling_freq / gem_step
             call cpl_cancpl_init(number_of_longitudes  = F_phy_gni,               &
                                  number_of_latitudes   = F_phy_gnj,               &
@@ -143,7 +145,7 @@ contains
                                  send_sequence         = send_sequence,           &
                                  recv_sequence         = recv_sequence,           &
                                  number_of_steps_between_coupling = steps_between_coupling_cycles)
-            
+
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             ! Store model communicator rank
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -219,7 +221,7 @@ contains
                 send_fields = .true.
             else
                 if ( F_stepcount == 0 ) then
-                    send_fields      = .true. 
+                    send_fields      = .true.
                 else
                     time_elapsed = float(F_stepcount) * gem_step
                     if ( mod(time_elapsed, coupling_freq) == 0 ) then
@@ -241,7 +243,7 @@ contains
                 end do
                 call cpl_cancpl_terminate_send(myrank) ! tell the coupler we're done
             end if
-            
+
             !~~~~~~~~~~
             ! Clean up
             !~~~~~~~~~~
@@ -277,7 +279,7 @@ contains
             ! Determine if we are sending anything
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             if ( F_stepcount == 0 ) then
-                recv_fields = .true. 
+                recv_fields = .true.
             else
                 time_elapsed = float(F_stepcount) * gem_step
                 if ( mod(time_elapsed, coupling_freq) == 0 ) then
@@ -306,8 +308,36 @@ contains
             !~~~~~~~~~~
             ! Clean up
             !~~~~~~~~~~
-            if ( allocated(global_fld) )    deallocate(global_fld)
+            if ( allocated(global_fld) ) deallocate(global_fld)
       end subroutine cpl_receive_fields_from_cpl
+
+      subroutine cpl_send_init (F_stepcount, F_stepdriver)
+          implicit none
+
+            ! INPUTS
+          integer, intent(in) :: F_stepcount
+          integer, intent(in) :: F_stepdriver
+
+          if (.not. cpl_ocn_L) return
+
+          if ( F_stepcount == 0 ) then
+             call cpl_send_init_fields_to_cpl()
+          end if
+
+          call cpl_receive_fields_from_cpl(F_stepcount)
+
+      end subroutine cpl_send_init
+
+      subroutine cpl_send_end (F_stepcount)
+          implicit none
+
+            ! INPUTS
+          integer, intent(in) :: F_stepcount
+
+          if (.not. cpl_ocn_L) return
+          call cpl_send_fields_to_cpl(F_stepcount)
+
+      end subroutine cpl_send_end
 
       subroutine cpl_restart (F_WorR_S)
           implicit none
@@ -321,9 +351,17 @@ contains
           implicit none
           logical, intent(in) :: F_pcomm_L
 
+          integer ierr
+
+          if (.not. cpl_ocn_L) return
+
           ! Before shutting down the coupler, send the final physics fields to it so it can
           !     store them in the restart. Step count will be ignored
           call cpl_send_fields_to_cpl(F_stepcount = -99, force_send = .true. )
+
+          ! Free the coupling interface's one-sided MPI windows
+          call MPI_Win_free(cpl_window, ierr)
+
           return
       end subroutine cpl_terminate
 

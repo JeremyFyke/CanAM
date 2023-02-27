@@ -6,7 +6,7 @@
 #include <string.h>
 #include <limits.h>
 
-int cpu_per_numa() {
+int cpu_per_numa(MPI_Fint GEM_FORTRAN_COM_HANDLE) {
    /* csubich -- 27 July 2021 */
 
    /* To implement the single-transpose solver with the minimum amount of communication,
@@ -25,7 +25,7 @@ int cpu_per_numa() {
 
       Instead, we will use the getcpu system call to interrogate the current processor/
       NUMA allocation.  This system call takes the form:
-      
+
       getcpu(&cpu,&numa,&unused)
 
       and it returns the current CPU being used by the active process (&cpu) along
@@ -38,7 +38,11 @@ int cpu_per_numa() {
 
       Unfortunately, this system call is not conveniently wrapped for us by the glibc
       library, so we must use the direct syscall interface. */
-   
+
+   // convert fortran communicator to C handle
+   MPI_Comm GEM_COMM;
+   GEM_COMM = MPI_Comm_f2c(GEM_FORTRAN_COM_HANDLE);
+
    int err = 0;
    unsigned cpu, node;
    err = syscall(SYS_getcpu, &cpu, &node, 0); // make the system call
@@ -53,20 +57,20 @@ int cpu_per_numa() {
 
    // Check whether any process has had an error, and if so return an error flag
    int glb_err = 0;
-   MPI_Allreduce(&err,&glb_err,1,MPI_INT,MPI_LOR,MPI_COMM_WORLD);
+   MPI_Allreduce(&err,&glb_err,1,MPI_INT,MPI_LOR,GEM_COMM);
    if (glb_err != 0) {
       return -1;
    }
-   
+
    // Proceed, since the system call was successful.
 
    /* cpu contains the current CPU, node contains the current NUMA node.  First,
       find the maximum numa node over all processes */
 
    int max_node = 0;
-   MPI_Allreduce(&node,&max_node,1,MPI_INT,MPI_MAX,MPI_COMM_WORLD);
+   MPI_Allreduce(&node,&max_node,1,MPI_INT,MPI_MAX,GEM_COMM);
 
-   /* Now, we want to count the number of processes using each NUMA node 
+   /* Now, we want to count the number of processes using each NUMA node
       *per compute node*.  To do this, first create arrays of the potential
       NUMA node membership. */
    int numa_nodes_rank[max_node+1]; //For this individual rank only
@@ -80,9 +84,9 @@ int cpu_per_numa() {
 
    // Split the comm_world MPI communicator into one per host
    int myrank;
-   MPI_Comm_rank(MPI_COMM_WORLD,&myrank);
+   MPI_Comm_rank(GEM_COMM,&myrank);
    MPI_Comm host_comm;
-   MPI_Comm_split_type(MPI_COMM_WORLD,MPI_COMM_TYPE_SHARED,myrank,MPI_INFO_NULL,&host_comm);
+   MPI_Comm_split_type(GEM_COMM,MPI_COMM_TYPE_SHARED,myrank,MPI_INFO_NULL,&host_comm);
 
    int hostrank;
    MPI_Comm_rank(host_comm,&hostrank);
@@ -110,8 +114,8 @@ int cpu_per_numa() {
    /* Finally, reduce over all ranks (globally) to find the global maximum and minimum
       NUMA occupancies */
 
-   MPI_Allreduce(&max_cpu_per_numa_host,&max_cpu_per_numa_global,1,MPI_INT,MPI_MAX,MPI_COMM_WORLD);
-   MPI_Allreduce(&min_cpu_per_numa_host,&min_cpu_per_numa_global,1,MPI_INT,MPI_MIN,MPI_COMM_WORLD);
+   MPI_Allreduce(&max_cpu_per_numa_host,&max_cpu_per_numa_global,1,MPI_INT,MPI_MAX,GEM_COMM);
+   MPI_Allreduce(&min_cpu_per_numa_host,&min_cpu_per_numa_global,1,MPI_INT,MPI_MIN,GEM_COMM);
 
    // Deallocate the host communicator to avoid leaking the handle
    MPI_Comm_free(&host_comm);
@@ -124,5 +128,5 @@ int cpu_per_numa() {
    // Otherwise, return the maximum occupancy per numa node, which we've verified is the
    // same over all hosts
    return max_cpu_per_numa_global;
-   
+
 }

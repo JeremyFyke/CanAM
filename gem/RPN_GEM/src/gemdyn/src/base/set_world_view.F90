@@ -232,8 +232,6 @@
                  geomh_x_8, geomh_y_8, geomh_xu_8, geomh_yv_8, &
                  Grd_rot_8, l_minx, l_maxx, l_miny, l_maxy )
 
-      call grid_area_mask (geomh_area_8, geomh_mask_8, geomh_area_mask_8, l_ni , l_nj)
-
       call set_opr()
 
       call set_params (.true., err(1))

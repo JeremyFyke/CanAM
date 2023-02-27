@@ -1,7 +1,7 @@
 variables:
    GIT_SUBMODULE_STRATEGY: recursive
    ORD_SOUMET_W: "10"
-   ORD_SOUMET_C: "4"
+   ORD_SOUMET_C: "5"
    ORD_SOUMET_M: "8G"
    ORD_SOUMET_TMPFS: "1G"
    
@@ -17,100 +17,6 @@ before_script:
    - export CLICOLOR_FORCE=true
    - source ~/ci-admin/env/init.sh
 
-#----- rhel-8-amd64_gnu-9.3.0
-
-build:rhel-8-amd64_gnu-9.3.0:
-   stage: build
-   only:
-      - master
-      - dev
-      - tags
-   script:
-      - set +e
-      - source ~/ci-env/latest/rhel-8-amd-64/gnu-9.3.0.sh 
-      - set -e
-      - mkdir build_rhel-8-amd64_gnu-9.3.0
-      - cd build_rhel-8-amd64_gnu-9.3.0
-      - cmake ../ 
-      - time make -j $NCPUS
-   artifacts:
-      expire_in: 4 hrs
-      paths:
-         - build_rhel-8-amd64_gnu-9.3.0
-
-test:rhel-8-amd64_gnu-9.3.0:
-   stage: test
-   only:
-     - master
-     - dev
-     - tags
-   dependencies:
-     - build:rhel-8-amd64_gnu-9.3.0
-   script:
-      - set +e
-      - source ~/ci-env/latest/profile.sh
-      - set -e
-      - cd build_rhel-8-amd64_gnu-9.3.0
-      - make check
-
-package:rhel-8-amd64_gnu-9.3.0:
-   stage: package
-   only:
-      - master
-      - dev
-      - tags
-      - schedules
-   dependencies:
-      - build:rhel-8-amd64_gnu-9.3.0
-   environment:
-      name: testing
-   script:
-      - set +e
-      - source ~/ci-env/latest/rhel-8-amd-64/gnu-9.3.0.sh
-      - set -e
-      - cd build_rhel-8-amd64_gnu-9.3.0
-      - make package
-      - ~/ci-admin-bundle/bin/ci-package-ssm.sh package ${ECCI_PROCESS}
-
-#----- rhel-8-icelake-64_gnu-12.1.0
-
-build:rhel-8-icelake-64_gnu-12.1.0:
-   stage: build
-   only:
-     - master
-     - dev
-     - tags
-   script:
-      - source ~/ci-env/latest/profile.sh
-      - export MODULEPATH=~sidr000/modules:$MODULEPATH
-      - module load gcc12
-      - export EC_ARCH=rhel-8-icelake-64/gnu-12.1.0
-      - mkdir build_rhel-8-icelake-64_gnu-12.1.0
-      - cd build_rhel-8-icelake-64_gnu-12.1.0
-      - cmake ../
-      - time make -j $NCPUS
-   artifacts:
-      expire_in: 4 hrs
-      paths:
-         - build_rhel-8-icelake-64_gnu-12.1.0
-
-test:rhel-8-icelake-64_gnu-12.1.0:
-   stage: test
-   only:
-     - master
-     - dev
-     - tags
-   dependencies:
-     - build:rhel-8-icelake-64_gnu-12.1.0
-   script:
-      - set +e
-      - source ~/ci-env/latest/profile.sh
-      - export MODULEPATH=~sidr000/modules:$MODULEPATH
-      - module load gcc12
-      - export EC_ARCH=rhel-8-icelake-64/gnu-12.1.0
-      - set -e
-      - cd build_rhel-8-icelake-64_gnu-12.1.0
-      - make check
 
 #----- rhel-8-icelake-64_inteloneapi-2022.1.2
 
@@ -164,6 +70,61 @@ package:rhel-8-icelake-64_inteloneapi-2022.1.2:
       - source ~/ci-env/latest/rhel-8-icelake-64/inteloneapi-2022.1.2.sh
       - set -e
       - cd build_rhel-8-icelake-64_inteloneapi-2022.1.2
+      - make package
+      - ~/ci-admin-bundle/bin/ci-package-ssm.sh package ${ECCI_PROCESS}
+
+#----- rhel-8-icelake-64_inteloneapi-2021.4.0
+
+build:rhel-8-icelake-64_inteloneapi-2021.4.0:
+   stage: build
+   only:
+      - master
+      - dev
+      - tags
+   script:
+      - set +e
+      - source ~/ci-env/latest/rhel-8-icelake-64/inteloneapi-2021.4.0.sh
+      - set -e
+      - mkdir build_rhel-8-icelake-64_inteloneapi-2021.4.0
+      - cd build_rhel-8-icelake-64_inteloneapi-2021.4.0
+      - cmake ../ 
+      - time make -j $NCPUS
+   artifacts:
+      expire_in: 4 hrs
+      paths:
+         - build_rhel-8-icelake-64_inteloneapi-2021.4.0
+
+test:rhel-8-icelake-64_inteloneapi-2021.4.0:
+   stage: test
+   only:
+     - master
+     - dev
+     - tags
+   dependencies:
+     - build:rhel-8-icelake-64_inteloneapi-2021.4.0
+   script:
+      - set +e
+      - source ~/ci-env/latest/rhel-8-icelake-64/inteloneapi-2021.4.0.sh
+      - set -e
+      - cd build_rhel-8-icelake-64_inteloneapi-2021.4.0
+      - make check
+
+package:rhel-8-icelake-64_inteloneapi-2021.4.0:
+   stage: package
+   only:
+      - master
+      - dev
+      - tags
+      - schedules
+   dependencies:
+      - build:rhel-8-icelake-64_inteloneapi-2021.4.0
+   environment:
+      name: testing
+   script:
+      - set +e
+      - source ~/ci-env/latest/rhel-8-icelake-64/inteloneapi-2021.4.0.sh
+      - set -e
+      - cd build_rhel-8-icelake-64_inteloneapi-2021.4.0
       - make package
       - ~/ci-admin-bundle/bin/ci-package-ssm.sh package ${ECCI_PROCESS}
 
@@ -222,55 +183,45 @@ package:rhel-8-amd64_inteloneapi-2022.1.2:
       - make package
       - ~/ci-admin-bundle/bin/ci-package-ssm.sh package ${ECCI_PROCESS}
 
-#----- ubuntu-18.04-amd64_gnu-9.3.0
+#----- rhel-8-amd64_gnu-9.3.0
 
-build:ubuntu-18.04-amd64_gnu-9.3.0:
+build:rhel-8-amd64_gnu-9.3.0:
    variables:
-      ORD_SOUMET_MACH    : gpsc5
-      ORD_SOUMET_IMAGE   : eccc/eccc_all_default_ubuntu-18.04-amd64_latest
-      ORD_SOUMET_PROJECT : eccc_mrd
+      ORD_SOUMET_C: "1"
    stage: build
-   only:
-     - master
-     - dev
-     - tags
-   script:
-      - set +e
-      - source ~/ci-env/latest/ubuntu-18.04-amd-64/gnu-9.3.0.sh
-      - set -e
-      - mkdir build_ubuntu-18.04-amd64_gnu-9.3.0
-      - cd build_ubuntu-18.04-amd64_gnu-9.3.0
-      - cmake ../
-      - time make -j $NCPUS
-   artifacts:
-      expire_in: 4 hrs
-      paths:
-         - build_ubuntu-18.04-amd64_gnu-9.3.0
-
-test:ubuntu-18.04-amd64_gnu-9.3.0:
-   variables:
-      ORD_SOUMET_MACH    : gpsc5
-      ORD_SOUMET_IMAGE   : eccc/eccc_all_default_ubuntu-18.04-amd64_latest
-      ORD_SOUMET_PROJECT : eccc_mrd
-   stage: test
    only:
       - master
       - dev
       - tags
-   dependencies:
-      - build:ubuntu-18.04-amd64_gnu-9.3.0
    script:
       - set +e
-      - source ~/ci-env/latest/ubuntu-18.04-amd-64/gnu-9.3.0.sh
+      - source ~/ci-env/latest/rhel-8-amd-64/gnu-9.3.0.sh 
       - set -e
-      - cd build_ubuntu-18.04-amd64_gnu-9.3.0
+      - mkdir build_rhel-8-amd64_gnu-9.3.0
+      - cd build_rhel-8-amd64_gnu-9.3.0
+      - cmake ../ 
+      - time make -j $NCPUS
+   artifacts:
+      expire_in: 4 hrs
+      paths:
+         - build_rhel-8-amd64_gnu-9.3.0
+
+test:rhel-8-amd64_gnu-9.3.0:
+   stage: test
+   only:
+     - master
+     - dev
+     - tags
+   dependencies:
+     - build:rhel-8-amd64_gnu-9.3.0
+   script:
+      - set +e
+      - source ~/ci-env/latest/profile.sh
+      - set -e
+      - cd build_rhel-8-amd64_gnu-9.3.0
       - make check
 
-package:ubuntu-18.04-amd64_gnu-9.3.0:
-   variables:
-      ORD_SOUMET_MACH    : gpsc5
-      ORD_SOUMET_IMAGE   : eccc/eccc_all_default_ubuntu-18.04-amd64_latest
-      ORD_SOUMET_PROJECT : eccc_mrd
+package:rhel-8-amd64_gnu-9.3.0:
    stage: package
    only:
       - master
@@ -278,17 +229,59 @@ package:ubuntu-18.04-amd64_gnu-9.3.0:
       - tags
       - schedules
    dependencies:
-      - build:ubuntu-18.04-amd64_gnu-9.3.0
+      - build:rhel-8-amd64_gnu-9.3.0
    environment:
       name: testing
    script:
       - set +e
-      - source ~/ci-env/latest/ubuntu-18.04-amd-64/gnu-9.3.0.sh
+      - source ~/ci-env/latest/rhel-8-amd-64/gnu-9.3.0.sh
       - set -e
-      - cd build_ubuntu-18.04-amd64_gnu-9.3.0
+      - cd build_rhel-8-amd64_gnu-9.3.0
       - make package
       - ~/ci-admin-bundle/bin/ci-package-ssm.sh package ${ECCI_PROCESS}
 
+#----- rhel-8-amd64_gnu-12.1.0
+
+build:rhel-8-amd64_gnu-12.1.0:
+   variables:
+      ORD_SOUMET_C: "1"
+   stage: build
+   only:
+     - master
+     - dev
+     - tags
+   script:
+      - source ~/ci-env/latest/profile.sh
+      - export MODULEPATH=~sidr000/modules:$MODULEPATH
+      - module load gcc12
+      - export EC_ARCH=Linux_x86-64/gnu-12.1.0
+      - mkdir build_rhel-8-amd64_gnu-12.1.0
+      - cd build_rhel-8-amd64_gnu-12.1.0
+      - cmake ../
+      - time make -j $NCPUS
+   artifacts:
+      expire_in: 4 hrs
+      paths:
+         - build_rhel-8-amd64_gnu-12.1.0
+
+test:rhel-8-amd64_gnu-12.1.0:
+   stage: test
+   only:
+     - master
+     - dev
+     - tags
+   dependencies:
+     - build:rhel-8-amd64_gnu-12.1.0
+   script:
+      - set +e
+      - source ~/ci-env/latest/profile.sh
+      - export MODULEPATH=~sidr000/modules:$MODULEPATH
+      - module load gcc12
+      - export EC_ARCH=Linux_x86-64/gnu-12.1.0
+      - set -e
+      - cd build_rhel-8-amd64_gnu-12.1.0
+      - make check
+      
 #----- ubuntu-18.04-amd64_inteloneapi-2022.1.2
 
 build:ubuntu-18.04-amd64_inteloneapi-2022.1.2:
@@ -356,12 +349,12 @@ package:ubuntu-18.04-amd64_inteloneapi-2022.1.2:
       - make package
       - ~/ci-admin-bundle/bin/ci-package-ssm.sh package ${ECCI_PROCESS}
 
-#----- ubuntu-20.04-amd64_inteloneapi-2022.1.2
+#----- ubuntu-18.04-amd64_inteloneapi-2021.4.0
 
-build:ubuntu-20.04-amd64_inteloneapi-2022.1.2:
+build:ubuntu-18.04-amd64_inteloneapi-2021.4.0:
    variables:
       ORD_SOUMET_MACH    : gpsc5
-      ORD_SOUMET_IMAGE   : eccc/eccc_all_default_ubuntu-20.04-amd64_latest
+      ORD_SOUMET_IMAGE   : eccc/eccc_all_default_ubuntu-18.04-amd64_latest
       ORD_SOUMET_PROJECT : eccc_mrd
    stage: build
    only:
@@ -370,22 +363,21 @@ build:ubuntu-20.04-amd64_inteloneapi-2022.1.2:
      - tags
    script:
       - set +e
-      - source ~/ci-env/latest/ubuntu-20.04-amd-64/inteloneapi-2022.1.2.sh
-      - export ORDENV_PLAT=ubuntu-20.04-amd64-64
+      - source ~/ci-env/latest/ubuntu-18.04-amd-64/inteloneapi-2021.4.0.sh
       - set -e
-      - mkdir build_ubuntu-20.04-amd64_inteloneapi-2022.1.2
-      - cd build_ubuntu-20.04-amd64_inteloneapi-2022.1.2
+      - mkdir build_ubuntu-18.04-amd64_inteloneapi-2021.4.0
+      - cd build_ubuntu-18.04-amd64_inteloneapi-2021.4.0
       - cmake ../
       - time make -j $NCPUS
    artifacts:
       expire_in: 4 hrs
       paths:
-         - build_ubuntu-20.04-amd64_inteloneapi-2022.1.2
+         - build_ubuntu-18.04-amd64_inteloneapi-2021.4.0
 
-test:ubuntu-20.04-amd64_inteloneapi-2022.1.2:
+test:ubuntu-18.04-amd64_inteloneapi-2021.4.0:
    variables:
       ORD_SOUMET_MACH    : gpsc5
-      ORD_SOUMET_IMAGE   : eccc/eccc_all_default_ubuntu-20.04-amd64_latest
+      ORD_SOUMET_IMAGE   : eccc/eccc_all_default_ubuntu-18.04-amd64_latest
       ORD_SOUMET_PROJECT : eccc_mrd
    stage: test
    only:
@@ -393,19 +385,18 @@ test:ubuntu-20.04-amd64_inteloneapi-2022.1.2:
       - dev
       - tags
    dependencies:
-      - build:ubuntu-20.04-amd64_inteloneapi-2022.1.2
+      - build:ubuntu-18.04-amd64_inteloneapi-2021.4.0
    script:
       - set +e
-      - source ~/ci-env/latest/ubuntu-20.04-amd-64/inteloneapi-2022.1.2.sh
-      - export ORDENV_PLAT=ubuntu-20.04-amd64-64
+      - source ~/ci-env/latest/ubuntu-18.04-amd-64/inteloneapi-2021.4.0.sh
       - set -e
-      - cd build_ubuntu-20.04-amd64_inteloneapi-2022.1.2
+      - cd build_ubuntu-18.04-amd64_inteloneapi-2021.4.0
       - make check
 
-package:ubuntu-20.04-amd64_inteloneapi-2022.1.2:
+package:ubuntu-18.04-amd64_inteloneapi-2021.4.0:
    variables:
       ORD_SOUMET_MACH    : gpsc5
-      ORD_SOUMET_IMAGE   : eccc/eccc_all_default_ubuntu-20.04-amd64_latest
+      ORD_SOUMET_IMAGE   : eccc/eccc_all_default_ubuntu-18.04-amd64_latest
       ORD_SOUMET_PROJECT : eccc_mrd
    stage: package
    only:
@@ -414,24 +405,25 @@ package:ubuntu-20.04-amd64_inteloneapi-2022.1.2:
       - tags
       - schedules
    dependencies:
-      - build:ubuntu-20.04-amd64_inteloneapi-2022.1.2
+      - build:ubuntu-18.04-amd64_inteloneapi-2021.4.0
    environment:
       name: testing
    script:
       - set +e
-      - source ~/ci-env/latest/ubuntu-20.04-amd-64/inteloneapi-2022.1.2.sh
+      - source ~/ci-env/latest/ubuntu-18.04-amd-64/inteloneapi-2021.4.0.sh
       - set -e
-      - cd build_ubuntu-20.04-amd64_inteloneapi-2022.1.2
+      - cd build_ubuntu-18.04-amd64_inteloneapi-2021.4.0
       - make package
       - ~/ci-admin-bundle/bin/ci-package-ssm.sh package ${ECCI_PROCESS}
 
-#----- ubuntu-20.04-amd64_gnu-9.3.0
+#----- ubuntu-18.04-amd64_gnu-9.3.0
 
-build:ubuntu-20.04-amd64_gnu-9.3.0:
+build:ubuntu-18.04-amd64_gnu-9.3.0:
    variables:
       ORD_SOUMET_MACH    : gpsc5
-      ORD_SOUMET_IMAGE   : eccc/eccc_all_default_ubuntu-20.04-amd64_latest
+      ORD_SOUMET_IMAGE   : eccc/eccc_all_default_ubuntu-18.04-amd64_latest
       ORD_SOUMET_PROJECT : eccc_mrd
+      ORD_SOUMET_C       : "1"
    stage: build
    only:
      - master
@@ -439,22 +431,21 @@ build:ubuntu-20.04-amd64_gnu-9.3.0:
      - tags
    script:
       - set +e
-      - source ~/ci-env/latest/ubuntu-20.04-amd-64/gnu-9.3.0.sh
-      - export ORDENV_PLAT=ubuntu-20.04-amd64-64
+      - source ~/ci-env/latest/ubuntu-18.04-amd-64/gnu-9.3.0.sh
       - set -e
-      - mkdir build_ubuntu-20.04-amd64_gnu-9.3.0
-      - cd build_ubuntu-20.04-amd64_gnu-9.3.0
+      - mkdir build_ubuntu-18.04-amd64_gnu-9.3.0
+      - cd build_ubuntu-18.04-amd64_gnu-9.3.0
       - cmake ../
-      - time make -j $NCPUS
+      - time make
    artifacts:
       expire_in: 4 hrs
       paths:
-         - build_ubuntu-20.04-amd64_gnu-9.3.0
+         - build_ubuntu-18.04-amd64_gnu-9.3.0
 
-test:ubuntu-20.04-amd64_gnu-9.3.0:
+test:ubuntu-18.04-amd64_gnu-9.3.0:
    variables:
       ORD_SOUMET_MACH    : gpsc5
-      ORD_SOUMET_IMAGE   : eccc/eccc_all_default_ubuntu-20.04-amd64_latest
+      ORD_SOUMET_IMAGE   : eccc/eccc_all_default_ubuntu-18.04-amd64_latest
       ORD_SOUMET_PROJECT : eccc_mrd
    stage: test
    only:
@@ -462,19 +453,18 @@ test:ubuntu-20.04-amd64_gnu-9.3.0:
       - dev
       - tags
    dependencies:
-      - build:ubuntu-20.04-amd64_gnu-9.3.0
+      - build:ubuntu-18.04-amd64_gnu-9.3.0
    script:
       - set +e
-      - source ~/ci-env/latest/ubuntu-20.04-amd-64/gnu-9.3.0.sh
-      - export ORDENV_PLAT=ubuntu-20.04-amd64-64
+      - source ~/ci-env/latest/ubuntu-18.04-amd-64/gnu-9.3.0.sh
       - set -e
-      - cd build_ubuntu-20.04-amd64_gnu-9.3.0
+      - cd build_ubuntu-18.04-amd64_gnu-9.3.0
       - make check
 
-package:ubuntu-20.04-amd64_gnu-9.3.0:
+package:ubuntu-18.04-amd64_gnu-9.3.0:
    variables:
       ORD_SOUMET_MACH    : gpsc5
-      ORD_SOUMET_IMAGE   : eccc/eccc_all_default_ubuntu-20.04-amd64_latest
+      ORD_SOUMET_IMAGE   : eccc/eccc_all_default_ubuntu-18.04-amd64_latest
       ORD_SOUMET_PROJECT : eccc_mrd
    stage: package
    only:
@@ -483,14 +473,153 @@ package:ubuntu-20.04-amd64_gnu-9.3.0:
       - tags
       - schedules
    dependencies:
-      - build:ubuntu-20.04-amd64_gnu-9.3.0
+      - build:ubuntu-18.04-amd64_gnu-9.3.0
    environment:
       name: testing
    script:
       - set +e
-      - source ~/ci-env/latest/ubuntu-20.04-amd-64/gnu-9.3.0.sh
+      - source ~/ci-env/latest/ubuntu-18.04-amd-64/gnu-9.3.0.sh
       - set -e
-      - cd build_ubuntu-20.04-amd64_gnu-9.3.0
+      - cd build_ubuntu-18.04-amd64_gnu-9.3.0
+      - make package
+      - ~/ci-admin-bundle/bin/ci-package-ssm.sh package ${ECCI_PROCESS}
+
+#----- ubuntu-22.04-amd64_inteloneapi-2022.1.2
+
+build:ubuntu-22.04-amd64_inteloneapi-2022.1.2:
+   variables:
+      ORD_SOUMET_MACH    : gpsc5
+      ORD_SOUMET_IMAGE   : eccc/eccc_all_default_ubuntu-22.04-amd64_latest
+      ORD_SOUMET_PROJECT : eccc_mrd
+   stage: build
+   only:
+     - master
+     - dev
+     - tags
+   script:
+      - set +e
+      - source ~/ci-env/latest/ubuntu-22.04-amd-64/inteloneapi-2022.1.2.sh
+      - export ORDENV_PLAT=ubuntu-22.04-amd64-64
+      - set -e
+      - mkdir build_ubuntu-22.04-amd64_inteloneapi-2022.1.2
+      - cd build_ubuntu-22.04-amd64_inteloneapi-2022.1.2
+      - cmake ../
+      - time make -j $NCPUS
+   artifacts:
+      expire_in: 4 hrs
+      paths:
+         - build_ubuntu-22.04-amd64_inteloneapi-2022.1.2
+
+test:ubuntu-22.04-amd64_inteloneapi-2022.1.2:
+   variables:
+      ORD_SOUMET_MACH    : gpsc5
+      ORD_SOUMET_IMAGE   : eccc/eccc_all_default_ubuntu-22.04-amd64_latest
+      ORD_SOUMET_PROJECT : eccc_mrd
+   stage: test
+   only:
+      - master
+      - dev
+      - tags
+   dependencies:
+      - build:ubuntu-22.04-amd64_inteloneapi-2022.1.2
+   script:
+      - set +e
+      - source ~/ci-env/latest/ubuntu-22.04-amd-64/inteloneapi-2022.1.2.sh
+      - export ORDENV_PLAT=ubuntu-22.04-amd64-64
+      - set -e
+      - cd build_ubuntu-22.04-amd64_inteloneapi-2022.1.2
+      - make check
+
+package:ubuntu-22.04-amd64_inteloneapi-2022.1.2:
+   variables:
+      ORD_SOUMET_MACH    : gpsc5
+      ORD_SOUMET_IMAGE   : eccc/eccc_all_default_ubuntu-22.04-amd64_latest
+      ORD_SOUMET_PROJECT : eccc_mrd
+   stage: package
+   only:
+      - master
+      - dev
+      - tags
+      - schedules
+   dependencies:
+      - build:ubuntu-22.04-amd64_inteloneapi-2022.1.2
+   environment:
+      name: testing
+   script:
+      - set +e
+      - source ~/ci-env/latest/ubuntu-22.04-amd-64/inteloneapi-2022.1.2.sh
+      - set -e
+      - cd build_ubuntu-22.04-amd64_inteloneapi-2022.1.2
+      - make package
+      - ~/ci-admin-bundle/bin/ci-package-ssm.sh package ${ECCI_PROCESS}
+
+#----- ubuntu-22.04-amd64_gnu-11.3.0
+
+build:ubuntu-22.04-amd64_gnu-11.3.0:
+   variables:
+      ORD_SOUMET_MACH    : gpsc5
+      ORD_SOUMET_IMAGE   : eccc/eccc_all_default_ubuntu-22.04-amd64_latest
+      ORD_SOUMET_PROJECT : eccc_mrd
+      ORD_SOUMET_C       : "1"
+   stage: build
+   only:
+     - master
+     - dev
+     - tags
+   script:
+      - set +e
+      - source ~/ci-env/latest/ubuntu-22.04-amd-64/gnu.sh
+      - export ORDENV_PLAT=ubuntu-22.04-amd64-64
+      - set -e
+      - mkdir build_ubuntu-22.04-amd64_gnu-11.3.0
+      - cd build_ubuntu-22.04-amd64_gnu-11.3.0
+      - cmake ../
+      - time make
+   artifacts:
+      expire_in: 4 hrs
+      paths:
+         - build_ubuntu-22.04-amd64_gnu-11.3.0
+
+test:ubuntu-22.04-amd64_gnu-11.3.0:
+   variables:
+      ORD_SOUMET_MACH    : gpsc5
+      ORD_SOUMET_IMAGE   : eccc/eccc_all_default_ubuntu-22.04-amd64_latest
+      ORD_SOUMET_PROJECT : eccc_mrd
+   stage: test
+   only:
+      - master
+      - dev
+      - tags
+   dependencies:
+      - build:ubuntu-22.04-amd64_gnu-11.3.0
+   script:
+      - set +e
+      - source ~/ci-env/latest/ubuntu-22.04-amd-64/gnu.sh
+      - export ORDENV_PLAT=ubuntu-22.04-amd64-64
+      - set -e
+      - cd build_ubuntu-22.04-amd64_gnu-11.3.0
+      - make check
+
+package:ubuntu-22.04-amd64_gnu-11.3.0:
+   variables:
+      ORD_SOUMET_MACH    : gpsc5
+      ORD_SOUMET_IMAGE   : eccc/eccc_all_default_ubuntu-22.04-amd64_latest
+      ORD_SOUMET_PROJECT : eccc_mrd
+   stage: package
+   only:
+      - master
+      - dev
+      - tags
+      - schedules
+   dependencies:
+      - build:ubuntu-22.04-amd64_gnu-11.3.0
+   environment:
+      name: testing
+   script:
+      - set +e
+      - source ~/ci-env/latest/ubuntu-22.04-amd-64/gnu.sh
+      - set -e
+      - cd build_ubuntu-22.04-amd64_gnu-11.3.0
       - make package
       - ~/ci-admin-bundle/bin/ci-package-ssm.sh package ${ECCI_PROCESS}
 

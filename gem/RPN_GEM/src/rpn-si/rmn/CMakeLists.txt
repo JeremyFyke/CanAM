@@ -15,11 +15,17 @@ set(PROJECT_VERSION ${VERSION}${STATE})
 set(rmn_VERSION ${PROJECT_VERSION} CACHE INTERNAL "rmn version" FORCE) # Needed for cascaded version identification
 message(STATUS "(EC) ${PROJECT_NAME} version = ${PROJECT_VERSION}")
 
+ec_build_info()            # Generate build information
+
 include(ec_compiler_presets)
+
+# Need to add HAVE_RMN definition for auto-registering librmn within App
+add_compile_definitions(HAVE_RMN=\"${PROJECT_VERSION}\")
+add_subdirectory(App App)
 
 set(WITH_OPENMP TRUE CACHE BOOL "Control whether to use OpenMP")
 include(ec_openmp)          # Enable OpenMP (-DWITH_OPENMP=TRUE)
-include(ec_doxygen)         # Doxygen target (-DWITH_DOC=TRUE)
+include(ec_doxygen)         # Doxygen target doc
 
 # Fortran compiler options required to build this project
 set(Intel_FFLAGS -convert big_endian -align array32byte -assume byterecl)
@@ -33,9 +39,15 @@ set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -ldl -pthread")
 set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -ldl -pthread")
 set(CMAKE_EXE_LINKER_FLAGS_INIT "${CMAKE_EXE_LINKER_FLAGS_INIT} -ldl -pthread")
 
-set(CMAKE_VERBOSE_MAKEFILE TRUE)
+find_package(MPI)
+#set(CMAKE_Fortran_COMPILER ${MPI_Fortran_COMPILER})
+#set(CMAKE_C_COMPILER ${MPI_C_COMPILER})
+
+#set(CMAKE_VERBOSE_MAKEFILE TRUE)
 set(CMAKE_C_STANDARD 99)
 set(CMAKE_C_EXTENSIONS OFF)
+
+add_compile_definitions(_${CMAKE_SYSTEM_NAME}_ _GNU_SOURCE)
 
 option(EXTRA_DEBUG_OUTPUT "Enable extra debug output" OFF)
 if(EXTRA_DEBUG_OUTPUT)
@@ -52,6 +64,7 @@ message(STATUS "Build architecture: ${BUILD_ARCH}")
 include_directories(
    include
    src/PUBLIC_INCLUDES
+   src/PUBLIC_INCLUDES/rmn
 )
 
 file(GLOB PROJECT_C_FILES
@@ -71,12 +84,15 @@ file(GLOB PROJECT_H_FILES
    src/*/*.tpl*
 )
 
-
 # This really isn't the ideal solution; the compiler should be called with all
-# the definitions and options as if we it was processing a source file
+# the definitions and options as if it was processing a source file
 
 file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/include/rmn)
 include_directories(${CMAKE_CURRENT_BINARY_DIR}/include)
+
+# App package module directory
+get_property(moduleDir TARGET App PROPERTY Fortran_MODULE_DIRECTORY)
+include_directories(${moduleDir})
 
 # We need to create a file here because gfortran won't process a file nammmed *.hf
 file(GLOB WHITEBOARD_HEADER_DEPS ${CMAKE_CURRENT_SOURCE_DIR}/src/whiteboard/*.tmpl90 ${CMAKE_CURRENT_SOURCE_DIR}/src/whiteboard/*.hf)
@@ -96,50 +112,75 @@ add_custom_command(
 # Add a custom target to regenerate WhiteBoard.hf
 add_custom_target(WhiteBoardFortranHeader DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/include/rmn/WhiteBoard.hf)
 
-# Generate build information
-ec_build_info(${CMAKE_CURRENT_BINARY_DIR}/include)
+string(REGEX MATCH "([0-9]+)" SOVERSION ${PROJECT_VERSION})
 
 add_library(rmn STATIC ${PROJECT_C_FILES} ${PROJECT_F_FILES})
-add_library(rmnshared SHARED ${PROJECT_C_FILES} ${PROJECT_F_FILES})
-# Required to prevent missing Fortran modules when building in parallel
-# (make -j) with GNU compilers
-add_dependencies(rmnshared rmn)
-
-foreach(TARGET IN ITEMS rmn rmnshared)
-    if(WITH_OPENMP)
-        target_link_libraries(${TARGET} PUBLIC OpenMP::OpenMP_C OpenMP::OpenMP_Fortran)
-    endif()
-    target_compile_options(${TARGET}
-        PUBLIC $<$<COMPILE_LANG_AND_ID:Fortran,GNU>:${GNU_FFLAGS}>
-               $<$<COMPILE_LANG_AND_ID:Fortran,Intel>:${Intel_FFLAGS}>
-               $<$<COMPILE_LANG_AND_ID:Fortran,Flang>:${Flang_FFLAGS}>
-               $<$<COMPILE_LANG_AND_ID:Fortran,PGI>:${PGI_FFLAGS}>
-               $<$<COMPILE_LANG_AND_ID:Fortran,NVHPC>:${PGI_FFLAGS}>)
-        add_dependencies(${TARGET}
-            ${PROJECT_NAME}_build_info
-            WhiteBoardFortranHeader)
-endforeach()
-
-#TODO: Could get rid of this binary a it's availble through rmn_config
-add_executable(librmn_version src/librmn_version.c)
-add_dependencies(librmn_version rmn ${PROJECT_NAME}_build_info)
-target_link_libraries(librmn_version rmn)
-
 set_target_properties(rmn PROPERTIES
     VERSION ${PROJECT_VERSION}
     PUBLIC_HEADER ${CMAKE_CURRENT_SOURCE_DIR}/src/PUBLIC_INCLUDES/rmn.h
     POSITION_INDEPENDENT_CODE ON
     OUTPUT_NAME rmn)
+target_link_libraries(rmn PUBLIC App)
 
-string(REGEX MATCH "([0-9]+)" SOVERSION ${PROJECT_VERSION})
+add_library(rmnshared SHARED ${PROJECT_C_FILES} ${PROJECT_F_FILES})
 set_target_properties(rmnshared PROPERTIES
     VERSION ${PROJECT_VERSION}
     PUBLIC_HEADER ${CMAKE_CURRENT_SOURCE_DIR}/src/PUBLIC_INCLUDES/rmn.h
     POSITION_INDEPENDENT_CODE ON
     SOVERSION ${SOVERSION}
     OUTPUT_NAME rmn)
+target_link_libraries(rmnshared PUBLIC App)
 
-install(TARGETS rmn rmnshared librmn_version)
+# Required to prevent missing Fortran modules when building in parallel
+# (make -j) with GNU compilers
+add_dependencies(rmn App)
+add_dependencies(rmnshared rmn)
+
+set(TARGETS rmn rmnshared)
+
+if(OpenMP_FOUND)
+   set(TARGETS rmn rmnshared rmn-ompi rmnshared-ompi)
+   add_library(rmn-ompi STATIC ${PROJECT_C_FILES} ${PROJECT_F_FILES})
+   add_library(rmnshared-ompi SHARED ${PROJECT_C_FILES} ${PROJECT_F_FILES})
+   add_dependencies(rmn-ompi App-ompi)
+   add_dependencies(rmnshared-ompi rmn-ompi)
+
+   set_target_properties(rmn-ompi PROPERTIES
+      VERSION ${PROJECT_VERSION}
+      PUBLIC_HEADER ${CMAKE_CURRENT_SOURCE_DIR}/src/PUBLIC_INCLUDES/rmn.h
+      POSITION_INDEPENDENT_CODE ON
+      OUTPUT_NAME rmn-ompi)
+   target_link_libraries(rmn-ompi PUBLIC App-ompi OpenMP::OpenMP_C OpenMP::OpenMP_Fortran MPI::MPI_C MPI::MPI_Fortran)
+   target_compile_definitions(rmn-ompi PUBLIC HAVE_MPI HAVE_OPENMP)
+
+   set_target_properties(rmnshared-ompi PROPERTIES
+      VERSION ${PROJECT_VERSION}
+      PUBLIC_HEADER ${CMAKE_CURRENT_SOURCE_DIR}/src/PUBLIC_INCLUDES/rmn.h
+      POSITION_INDEPENDENT_CODE ON
+      SOVERSION ${SOVERSION}
+      OUTPUT_NAME rmn-ompi)
+   target_link_libraries(rmnshared-ompi PUBLIC App-ompi OpenMP::OpenMP_C OpenMP::OpenMP_Fortran MPI::MPI_C MPI::MPI_Fortran)
+   target_compile_definitions(rmnshared-ompi PUBLIC HAVE_MPI HAVE_OPENMP)
+
+   # Symbolic link for archive numbered version
+   add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+       COMMAND ln -sfv lib${PROJECT_NAME}-ompi.a lib${PROJECT_NAME}-ompi_${PROJECT_VERSION}.a)
+   install(FILES ${CMAKE_CURRENT_BINARY_DIR}/lib${PROJECT_NAME}-ompi_${PROJECT_VERSION}.a DESTINATION lib)
+endif()
+
+foreach(TARGET IN ITEMS ${TARGETS})
+    target_compile_options(${TARGET}
+        PUBLIC $<$<COMPILE_LANG_AND_ID:Fortran,GNU>:${GNU_FFLAGS}>
+               $<$<COMPILE_LANG_AND_ID:Fortran,Intel>:${Intel_FFLAGS}>
+               $<$<COMPILE_LANG_AND_ID:Fortran,Flang>:${Flang_FFLAGS}>
+               $<$<COMPILE_LANG_AND_ID:Fortran,PGI>:${PGI_FFLAGS}>
+               $<$<COMPILE_LANG_AND_ID:Fortran,NVHPC>:${PGI_FFLAGS}>)
+    add_dependencies(${TARGET}
+        ${PROJECT_NAME}_build_info
+        WhiteBoardFortranHeader)
+endforeach()
+
+install(TARGETS ${TARGETS})
 
 # Symbolic link for archive numbered version
 add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
@@ -157,7 +198,6 @@ file(GLOB PROJECT_INCLUDE_FILES src/PUBLIC_INCLUDES/rmn/*)
 # It must therefore be added explicitly
 list(APPEND PROJECT_INCLUDE_FILES ${CMAKE_CURRENT_BINARY_DIR}/include/rmn/WhiteBoard.hf)
 install(FILES ${PROJECT_INCLUDE_FILES} DESTINATION include/rmn)
-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/include/${PROJECT_NAME}_build_info.h DESTINATION include)
 add_custom_target(
     cprotos
     ${CMAKE_CURRENT_SOURCE_DIR}/extractProtos.bash ${CMAKE_CURRENT_SOURCE_DIR}/src ${PROJECT_C_FILES}

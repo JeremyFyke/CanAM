@@ -14,6 +14,22 @@ utilisée avec `#include <fnom.hf>`.
 - Ajout d'une interface explicite pour les fonctions de MGI.  Il suffit
 d'ajouter la ligne `#include <mgi.hf>` pour l'utiliser.
 
+- Ajout d'un nouveau type de coordonnée vertical pour IP1 (KIND=7) pour la profondeur
+en metres sous le niveau de la mer
+
+- Le contrôle du niveau de verbosité se fait maintenant a travers le package [App](https://gitlab.science.gc.ca/RPN-SI/App) et 
+on peut controler le niveau pour les différentes composantes avec les méthodes suivantes:
+
+  - C & Fortran: 
+     - previous=Lib_LogLevel(APP_LIB`[lib]`,"`[niveau]`")  
+     - previous=Lib_LogLevelNo(APP_LIB`[lib]`,`[niveau]`)
+  
+  - Environment: 
+     - export APP_VERBOSE_LIB`[lib]`=`[niveau]`
+    
+  - Où: 
+     - `[lib]` = RMN,FST,WB,GMM,VGRID ou INTERPV
+     - `[niveau]` = ERROR,WARNING,INFO,TRIVIAL,DEBUG,EXTRA ou QUIET
 
 # Bris de compatibilité
 
@@ -74,6 +90,10 @@ profilage.
 été déplacés dans le sous répertoire `rmn`.  Ainsi, il sera nécessaire
 de corriger le chemin d'accès dans les directives `#include`.  Par
 exemple, `#include <rpnmacros.h>` devient `#include <rmn/rpnmacros.h>`.
+
+- L'exécutable librmn_version n'est plus disponible. L'information de 
+version, architecture et bien plus peuvent être récupéré avec le script 
+`rmn-config`. ex: `rmn-config --version --arch`
 
 - GMM est maintenant disponible sous forme de module (`rmn_gmm`) et non
 plus sous forme de multiples fichiers *.hf
@@ -188,18 +208,9 @@ car ils ne devraient déjà plus être utilisés:
         - grid_to_grid
         - grid_to_grid_interp
         - grid_to_grid_coef
-        - FD1
-        - D1INT2
-        - INT1D1
-        - D1
         - DEFVEC
-        - FDM
-        - SPD
-        - D1INTR
-        - D1INT1
         - FCONW
         - mxma
-        - ROSSR3
     - primitives
         - unstakw
         - stkmemw
@@ -213,10 +224,10 @@ des appels aux fonctions et sous-routines qui ont été identifiées pour
 
 ```
 for fnctName in AFIX AFIX8 ALPAS2 ALPAS8 ALPDL2 ALPDL8 ALPDR2 ALPDR8 \
-    ALPNM2 ALPNM8 AMAX AMEAN AMIN D1 D1INT1 D1INT2 D1INTR DEFVEC \
-    DIMCAL EPSIL2 EPSIL8 EWFDR2 FASP2 FASP8 FCONW FD1 FDM GDADCN \
-    GDADGD GDMPGD GDSQRT GGASP0 GGASP8 GWAQD0 GWAQD8 INT1D1 IOPDATM PERM \
-    ROSSR3 SCOF2 SGLO SGLOGG SLL SPAF2 SPAF8 SPAGG0 SPAGG8 SPD SPS VLL \
+    ALPNM2 ALPNM8 AMAX AMEAN AMIN DEFVEC \
+    DIMCAL EPSIL2 EPSIL8 EWFDR2 FASP2 FASP8 FCONW GDADCN \
+    GDADGD GDMPGD GDSQRT GGASP0 GGASP8 GWAQD0 GWAQD8 IOPDATM PERM \
+    SCOF2 SGLO SGLOGG SLL SPAF2 SPAF8 SPAGG0 SPAGG8 SPS VLL \
     VPOLAGR VPS bmf_catalog bmf_char2i bmf_clear bmf_connect bmf_error \
     bmf_get bmf_get2 bmf_geth bmf_gobe bmf_i2char bmf_init bmf_list \
     bmf_perturb bmf_splitend bmf_splithalo bmf_splithole bmf_splitinit \

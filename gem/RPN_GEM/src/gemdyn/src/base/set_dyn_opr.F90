@@ -46,6 +46,8 @@
 
       if ( Dynamics_FISL_L ) call adz_set ()
 
+      call grid_area_mask (geomh_area_8,geomh_mask_8,geomh_area_mask_8,l_ni,l_nj)
+
       call adz_check_tracers()
 
 ! Common memory arena for temporary computations within OMP parallel regions

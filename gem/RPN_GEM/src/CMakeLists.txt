@@ -17,7 +17,7 @@ else()
     set(rmn_EXTRA_INCLUDE_DIR "${CMAKE_BINARY_DIR}/src/rmn/include" CACHE PATH "extra rmn include directory" FORCE)
     set(rmn_FOUND TRUE CACHE BOOL "Control whether rmn library was found")
     # TODO: move this declaration to "target_include_directories" in submodules
-    include_directories(${rmn_PUBLIC_INCLUDE_DIR} ${rmn_INCLUDE_DIRS} ${rmn_EXTRA_INCLUDE_DIR})
+    include_directories(${rmn_PUBLIC_INCLUDE_DIR} ${rmn_INCLUDE_DIRS} ${rmn_EXTRA_INCLUDE_DIR} "${CMAKE_BINARY_DIR}/src/rmn/App/src")
     add_subdirectory(rpn-si/rmn rmn)
    else()
      message(ERROR " -- (EC) No rmn directory found!")
@@ -77,9 +77,11 @@ endif()
 
 add_subdirectory(gemdyn gemdyn)
 add_subdirectory(gem gem)
-add_subdirectory(rpn-si/cclargs cclargs)
-add_subdirectory(rpn-si/fstinfo fstinfo)
-add_subdirectory(rpn-si/filetype filetype)
+if ((NOT DEFINED ENV{EC_ARCH} ) OR (NOT DEFINED ((WITH_SYSTEM_RPN) OR (CACHE WITH_SYSTEM_RPN) OR (ENV{WITH_SYSTEM_RPN}))))
+  add_subdirectory(rpn-si/cclargs cclargs)
+  add_subdirectory(rpn-si/fst-tools fst-tools)
+  add_subdirectory(rpn-si/filetype filetype)
+endif()
 
 # Declare the dependencies of all the components, whether sources where used or not
 if ( NOT "${vgrid_SRC}" STREQUAL "" OR NOT "${rpncomm_SRC}" STREQUAL "" OR NOT "${rmn_SRC}" STREQUAL "" OR NOT "${tdpack_SRC}" STREQUAL "")

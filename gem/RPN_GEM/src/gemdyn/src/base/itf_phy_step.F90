@@ -30,7 +30,6 @@
       use omp_timing
       use gmm_phy, only: phy_cplm, phy_cplt
       use dyn_fisl_options, only: Schm_phycpl_S, Cstv_bA_8, Cstv_bA_m_8
-      use step_options, only: Step_spinphy
       implicit none
 #include <arch_specific.hf>
 
@@ -47,7 +46,7 @@
 
       integer,external :: itf_phy_prefold_opr
 
-      integer :: err_input, err_step, err_smooth, err
+      integer :: err_geom, err_input, err_step, err_smooth, err
       logical :: cloudobj
 
 !
@@ -60,6 +59,7 @@
       if (Lun_out > 0) write (Lun_out,1001) F_lctl_step
 
       if (F_step_kount == 0) then
+         call itf_phy_geom (err_geom)
          if (NTR_Tr3d_ntr > 0) then
             err = wb_put('itf_phy/READ_TRACERS', &
                                 NTR_Tr3d_name_S(1:NTR_Tr3d_ntr))
@@ -87,7 +87,7 @@
             Path_phyincfg_S, Path_phy_S, 'GEOPHY/Gem_geophy.fst' )
 
       !if (F_step_kount == 0) call itf_phy_glbstat('Aftinp')
-      !call gem_error (err_input,'itf_phy_step','Problem with phy_input')
+      call gem_error (err_input,'itf_phy_step','Problem with phy_input')
       call gtmg_stop  ( 45 )
 
       ! Smooth the thermodynamic state variables on request
@@ -97,7 +97,7 @@
            ipf_smooth_fld('rdqi', 'rdqi_smt', 3, 1), &
            ipf_smooth_fld('tcond','tcond_smt',3) &
            )
-      !call gem_error (err_smooth,'itf_phy_step','Problem with ipf_smooth_fld')
+      call gem_error (err_smooth,'itf_phy_step','Problem with ipf_smooth_fld')
 
       ! Call digital filter to smooth Alfa, Beta surface fields
       if (sfcflxfilt_o > 1 .and. F_step_kount > 0) then
@@ -122,7 +122,7 @@
 !      call rpn_comm_barrier (RPN_COMM_ALLGRIDS, err)
       call gtmg_stop  ( 46 )
 
-      !call gem_error (err_step,'itf_phy_step','Problem with phy_step')
+      call gem_error (err_step,'itf_phy_step','Problem with phy_step')
       !call itf_phy_glbstat('aftphy')
 
       call set_num_threads ( Ptopo_nthreads_dyn, F_step_kount )
@@ -133,19 +133,17 @@
       !call pw_glbstat('PW_AFT')
 
       call gtmg_start ( 48, 'PHY_output', 40 )
-      call itf_phy_output ( F_step_kount, F_lctl_step )
+      call itf_phy_output ( F_lctl_step )
       call gtmg_stop  ( 48 )
 
+      call itf_phy_diag ()
+      
       if ( Init_mode_L ) then
          if (F_step_kount ==   Init_halfspan) then
             err = phy_snapshot('W')
          else if (F_step_kount == 2*Init_halfspan) then
             err = phy_snapshot('R')
          end if
-      end if
-
-      if (F_step_kount == Step_spinphy) then
-         call itf_phy_restart('W', .true.)
       end if
 
       call gtmg_stop ( 40 )

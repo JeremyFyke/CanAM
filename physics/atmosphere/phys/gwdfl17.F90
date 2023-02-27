@@ -346,6 +346,23 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
   !   turn-on of the drag by one level).
   ! ----------------------------------------------------------------------------
 
+  !     * look-up tables dp and tp
+
+  !       dp,tp - along-flow and normal-flow components of first gravity wave
+  !             launched.  the values depend on the aspect ratio of the
+  !             representative ellipse (gam) and the angle between the
+  !             minor axis of the ellipse and the direction of the flow
+  !             (uav,vav).
+  !     * the second wave may be obtained from the same look-up tables dp,tp
+  !       with dp(psi,gam) -> dp(-psi,gam) and
+  !          tp(psi,gam) -> -tp(-psi,gam)
+  !       npsi,ngam - number of points used in dp,tp
+  !       dpsi,dgam - increments in each direction
+  !       psist,gamst - start values of psi and gam
+
+  use gwdtabl,     only : dp, tp, npsi, ngam, dpsi, dgam, psist, gamst
+  use phys_consts, only : pi
+  !
   implicit none
   integer, intent(in) :: idamp !< 1/0 on/off switch for strong excess velocity drag applied in CMAM runs at top
                                   !!  of the model for first two weeks of a simulation to prevent crashes \f$[dimensionless]\f$
@@ -390,8 +407,6 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
 
   real, intent(in), dimension(ilg) :: env       !< Standard deviation of subgrid topography \f$[m]\f$
   real, intent(in), dimension(ilg) :: gam       !< Aspect ratio of representative ellipse 0<= GAM <=1 \f$[diemsionless]\f$
-  real, dimension(ilg) :: psim                  !< Angle that minor axis of ellipse makes with local model "i" coordinate
-                                                !! direction \f$[radians]\f$
   real, intent(in), dimension(ilg) :: alpha     !< Fraction of ENV associated with 2D ridge-like structure normal to
                                                 !! PSIM \f$[diemsionless]\f$
   real, intent(in), dimension(ilg) :: delta     !< Direction along principle axis of increasing slope of 2d
@@ -515,8 +530,6 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
   integer :: lengw
   integer :: lt
   integer :: lw
-  integer :: ngam
-  integer :: npsi
   real :: omega2
   real :: psisve
   real :: qvcrit
@@ -654,32 +667,9 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
   real, dimension(ilg) :: denfacp
   real, dimension(ilg) :: umav
 
+  real, dimension(ilg) :: psim   !< Angle that minor axis of ellipse makes with local model "i" coordinate
+                                 !! direction \f$[radians]\f$
   real, dimension(ilg) :: psim_sum
-
-  !     * look-up tables dp and tp
-
-  !       dp,tp - along-flow and normal-flow components of first gravity wave
-  !             launched.  the values depend on the aspect ratio of the
-  !             representative ellipse (gam) and the angle between the
-  !             minor axis of the ellipse and the direction of the flow
-  !             (uav,vav).
-  !     * the second wave may be obtained from the same look-up tables dp,tp
-  !       with dp(psi,gam) -> dp(-psi,gam) and
-  !          tp(psi,gam) -> -tp(-psi,gam)
-  !       npsi,ngam - number of points used in dp,tp
-  !       dpsi,dgam - increments in each direction
-  !       psist,gamst - start values of psi and gam
-
-  common /gwdtabl/pi,npsi,ngam,dpsi,dgam,psist,gamst, &
-                 dp(100,100),tp(100,100)
-  real*8 :: pi
-  real*8 :: dpsi
-  real*8 :: dgam
-  real*8 :: psist
-  real*8 :: gamst
-  real*8 :: dp
-  real*8 :: tp
-
   !
   !     * extra work arrays used for optimization
   !       izw,udu,udv,tv1,tv2,tv3,tv4,tv5,tv6,tf1
@@ -2501,9 +2491,9 @@ end
 !! substantially smaller timestep or using the semi-Lagrangian advection
 !! scheme associated with the GEM dynamical core.
 !!\n
-!! When the model is run in the high-top configuration with switch_mam=true 
-!! (ie MAM mode), a small enough, CFL stable, timestep is always used and the 
-!! overhead absorber switches to a non-zonal sponge (NS). The NP applies 
+!! When the model is run in the high-top configuration with switch_mam=true
+!! (ie MAM mode), a small enough, CFL stable, timestep is always used and the
+!! overhead absorber switches to a non-zonal sponge (NS). The NP applies
 !! Rayleigh friction in the zonal wind perturbations away from its zonal mean.
 !! In this way it tries to mimic an open upper boundary condition and prevents
 !! downward control, which requires a zonal-mean force to occur. In the present

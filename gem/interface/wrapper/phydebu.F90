@@ -28,6 +28,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
                                 ilg, ilgz, ilgl, ilgk, ilgw, ilgm
    use psizes_19,         only: idist, ican, ilglc, ilgim, nxloc
    use em_scenarios_defs, only: irefyra, irefyro, interp_ghgts
+   use gwdtabl,           only: gwlooku3
    use xcw_data,          only: calc_xcw_data
    use radcons_mod,       only: co2_ppm, set_mmr
    use cosp_defs,         only: use_vgrid

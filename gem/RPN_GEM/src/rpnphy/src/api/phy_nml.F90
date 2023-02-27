@@ -27,7 +27,7 @@ module phy_nml_mod
    public :: phy_nml
 
 !!!#include <arch_specific.hf>
-#include <msg.h>
+#include <rmn/msg.h>
 #include <rmnlib_basics.hf>
 
    include "rpnphy_version.inc"
@@ -223,6 +223,7 @@ contains
       istat = clib_toupper(rad_cond_rei)
       istat = clib_toupper(rad_cond_rew)
       istat = clib_toupper(rad_conserve)
+      istat = clib_toupper(rad_part_nomp)
       istat = clib_toupper(radia)
       istat = clib_toupper(stcond)
       istat = clib_toupper(tofd)
@@ -328,7 +329,7 @@ contains
          return
       endif
 
-      if (fluvert /= "SURFACE" .and. any(pcptype == (/'SPS_W19', 'SPS_FRC'/))) then
+      if (fluvert /= "SURFACE" .and. any(pcptype == (/'SPS_W19', 'SPS_FRC', 'SPS_H13'/))) then
          call msg(MSG_ERROR,'(phy_nml_check) pcptype = '//trim(pcptype)//' can only be used with fluvert = "SURFACE" ')
          return
       end if
@@ -338,6 +339,13 @@ contains
          call msg(MSG_ERROR,'(phy_nml_check) rad_atmpath = '//trim(rad_atmpath)//' : Should be one of: '//trim(msg_S))
          return
       end if
+
+      if (.not.any(rad_part_nomp == RAD_PART_NOMP_OPT)) then
+         call str_concat(msg_S,RAD_PART_NOMP_OPT,', ')
+         call msg(MSG_ERROR,'(phy_nml_check) rad_part_nomp = '//trim(rad_part_nomp)//' : Should be one of: '//trim(msg_S))
+         return
+      endif
+ 
 
       if (.not.RMN_IS_OK(str_toreal(rei_const,rad_cond_rei))) then
          if (.not.any(rad_cond_rei == RAD_COND_REI_OPT)) then
@@ -376,11 +384,6 @@ contains
      if (.not.any(tofd == TOFD_OPT)) then
          call str_concat(msg_S,TOFD_OPT,', ')
          call msg(MSG_ERROR,'(phy_nml_check) tofd = '//trim(tofd)//' : Should be one of: '//trim(msg_S))
-         return
-      endif
- 
-      if (simisccp) then
-         call msg(MSG_ERROR,'(phy_nml_check) simisccp=.true. -- no longuer supported')
          return
       endif
 

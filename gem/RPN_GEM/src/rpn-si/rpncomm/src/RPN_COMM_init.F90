@@ -54,7 +54,7 @@
      &   (err,err_all,1,MPI_INTEGER,MPI_MIN,WORLD_COMM_MPI,ierr)
 
       if (err_all.lt.0) then
-         if (pe_me2.eq.0) write (6,1001) 
+         if (pe_me2.eq.0) write (6,1001)
          call rpn_comm_FINALIZE(ierr)
          stop
       endif
@@ -588,7 +588,7 @@
       endif
       pe_bloc = pe_indomm
 
-      call MPI_Group_incl(pe_gr_indomm, 1, 0, pe_gr_blocmaster, ierr) 
+      call MPI_Group_incl(pe_gr_indomm, 1, 0, pe_gr_blocmaster, ierr)
       call MPI_Comm_create(pe_indomm,pe_gr_blocmaster, &
      &            pe_blocmaster, ierr)
 
@@ -619,7 +619,7 @@
 !      endif
 !
 !      allocate(grid_id_table(3,pe_tot_all_domains))
-!      id_table(1) = my_colors(1)*1024*1024 
+!      id_table(1) = my_colors(1)*1024*1024
 !      id_table(1) = id_table(1) + my_colors(2)*1024
 !      id_table(1) = id_table(1) + my_colors(3)   ! this will become a "grid id"
 !      id_table(2) = pe_me_grid   ! local rank in grid

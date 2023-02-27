@@ -96,14 +96,14 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                        betfrow, ndtfrow, netfrow, treerow, &
                        vegfrow, c3pfrow, c4pfrow, clndrow, &
   !
-                       islfd, itc, itg, itcg, izref, ials, ictemmod, ISNOALB, &
+                       islfd, itc, itg, itcg, izref, ials, ictemmod, isnoalb, &
                        kstart, kount, gmt, delt, iday, il1, il2, jlat, &
                        savebeg,saverad,save3hr, &
                        asvdrot, asidrot, zsnmin, zsnmax1, zsnmax2, reff0_land, &
                        pregat, & ! used in lakes/oceans components ...
   !
   ! For gas-phase chemistry, if needed:
-                       vddprow, vdsfrow)
+                       vddprow, vdsfrow, switch_gas_chem)
   ! ===========================================================================
   !
   !     * Feb 09/2022 - E. Chan.    - Merge updates from CanESM5 v5.1.0.
@@ -113,7 +113,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   !     * Mar 17/2020 - E. Chan.    - Land component split out from sfcproc2.
   !
   use psizes_19
-  use phys_parm_defs,  only : ap_drngat, switch_gas_chem
+  use phys_parm_defs,  only : ap_drngat
   use classw_mod,      only : classw
   use phys_consts,     only : daylnt
   use hydcon,          only : rhow, rhoice, clhmlt, tcsand
@@ -132,11 +132,12 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   integer, intent(in) :: kstart  !< Timestep at start of model job \f$[unitless]\f$
   integer, intent(in) :: ials
   integer, intent(in) :: islfd
-  integer, intent(in) :: ISNOALB
+  integer, intent(in) :: isnoalb
   integer, intent(in) :: itc
   integer, intent(in) :: itcg
   integer, intent(in) :: itg
   integer, intent(in) :: izref
+  logical, intent(in) :: switch_gas_chem !< Switch for gas-phase chemistry \f$[unitless]\f$
   real, intent(in) :: save3hr  !< Reciprocal of timestep interval to save 3-hour output \f$[unitless]\f$
   real, intent(in) :: savebeg  !< Reciprocal of timestep interval to save fields for coupling \f$[unitless]\f$
   real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
@@ -1689,7 +1690,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                  iday,   ilgm,   1,      nml, nbs, &
                  jlat,kount,ican,ican+1, ignd,   idisp,  izref, &
                  iwf,    ipai,   ihgt,   ialc,   ials,   ialg, &
-                 ISNOALB, vdlagat, vdlsgat)
+                 isnoalb, vdlagat, vdlsgat, switch_gas_chem)
     !-----------------------------------------------------------------------
     !        * surface temperature and flux calculations.
     !
@@ -1731,7 +1732,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                  tcsngat, gsnogat, &
                  itc,    itcg,   itg,    ilgm,   1,nml,  jlat,kount,ican, &
                  ignd,   izref,  islfd,  nlandcs,nlandgs,nlandc, nlandg, nlandi, &
-                 nbs, ISNOALB, vdragat, vdrbgat, vdrcgat)
+                 nbs, isnoalb, vdragat, vdrbgat, vdrcgat, switch_gas_chem)
 
     if (switch_gas_chem) then
     ! Calculate dry deposition velocities for the gas-phase chemistry species

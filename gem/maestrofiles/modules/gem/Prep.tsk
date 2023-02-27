@@ -56,7 +56,7 @@ ${TASK_BIN}/Upload_binaries.sh \
            -bindir ${MOD_GEM_bindir} -destination ${TASK_WORK}/BINMOD \
            -scp_cmd ${TASK_BIN}/scp_cmd -scp_opt "${scp_cmd_opt1}"
 # _status=$?
-# #TODO: if [[ ${_status} -gt 0 ]] ; then  
+# #TODO: if [[ ${_status} -gt 0 ]] ; then
 if [[ -d ${TASK_WORK}/BINMOD ]] ; then
    export PATH=${TASK_WORK}/BINMOD:${PATH}
 fi
@@ -76,8 +76,16 @@ printf "\n DONE with Um_upload.sh into ${TASK_OUTPUT}\n\n"
 ## Check configuration
 _checkpoint "Prep.tsk Check"
 first_domain=$(ls -1d ${TASK_OUTPUT}/cfg_* | sort | head -n 1)
-grid=$(fetchnml.sh grd_typ_s grid ${first_domain}/gem_settings.nml)
-#$(${TASK_BIN}/rpy.nml_get -u -f ${first_domain}/gem_settings.nml grid/Grd_typ_S)
+grid=$(rpy.nml_get -u -f ${first_domain}/gem_settings.nml -- grid/grd_typ_s 2> /dev/null)
+OPSCFG=$(rpy.nml_get -u -f ${first_domain}/gem_settings.nml -- ops_cfgs/Ops_configuration_S 2> /dev/null)
+if [ -z "${grid}" ] ; then
+    grid=LU
+    ngrids=1
+    if [ -n "${OPSCFG}" ] ; then
+       if [ $(echo $OPSCFG | grep ":" | wc -l) -gt 0 ] ; then ngrids=${OPSCFG##*:} ; fi
+    fi
+    if [ ${ngrids} -eq 2 ] ; then grid=GY ; fi
+fi
 if [[ "x${SEQ_LOOP_ARGS}" != "x" ]] ; then
    mult_found=$(nodeinfo -n ${SEQ_CONTAINER}/Runmod ${SEQ_LOOP_ARGS},Runmod=000 -f res | grep cpu\.multiplier= | cut -d= -f2)
 else
@@ -90,14 +98,14 @@ if [[ ${grid} == 'GY' ]] ; then
 fi
 mult_required=$((DOMAIN_wide * grid_mult))
 if [[ ${mult_found} != ${mult_required} ]] ; then
-   cat 1>&2 <<EOF 
-ERROR: A Runmod CPU multiplier of ${mult_found} is specified in the resource 
-       file, but ${mult_required} ${grid} domain(s) are requested by the 
+   cat 1>&2 <<EOF
+ERROR: A Runmod CPU multiplier of ${mult_found} is specified in the resource
+       file, but ${mult_required} ${grid} domain(s) are requested by the
        configuration (GEM_cfg=${domain_cfgs}).
-       To correct this problem, please make sure that the cpu.multiplier 
+       To correct this problem, please make sure that the cpu.multiplier
        field of the resource file.
        ${SEQ_EXP_HOME}/resources${SEQ_CONTAINER}/Runmod.xml is ${grid_mult}x${NDOMAINS}.
-       *** ABORT *** 
+       *** ABORT ***
 EOF
    exit 1
 fi
@@ -115,7 +123,7 @@ while [[ ${domain_number} -le ${DOMAIN_end} ]] ; do
 ERROR: all the following must be the same for all domains, not true for ${dname1}
        ${dname0} : ${setting0}
        ${dname1} : ${setting1}
-       *** ABORT *** 
+       *** ABORT ***
 EOF
          exit 1
       fi
@@ -142,7 +150,7 @@ if [[ ${node_cpu#*=} == 0 ]] ; then
    nodelogger -n ${SEQ_NODE} -s abort -m "${message}"
    cat 1>&2 <<EOF
 ERROR: ${message}
-       *** ABORT *** 
+       *** ABORT ***
 EOF
    exit 1
 fi

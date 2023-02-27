@@ -11,7 +11,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
                      bcsrow, tcsrow, cvmc, smct, cqfxrow, chfxrow, sclf,      &
                      xsrc, xsnk, scdn, slwc, lsvconv, lsvchem,                &
   ! Additional optional variables used by gas-phase chemistry:
-                     chnrya, chnryb, irnpos)
+                     chnrya, chnryb, irnpos, switch_gas_chem)
 
   !-------------------------------------------------------------------------
   !     * feb 02/2017 - m.lazare.    remove references to (unused) capen.
@@ -249,7 +249,6 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   use phys_consts, only : grav, rgas, rgasv, cpres, hv, eps1, eps2, a, b, tvfa
   use tracers_info_mod, only: modl_tracers
   use chem_params_mod,  only: jpwetr
-  use phys_parm_defs,   only: switch_gas_chem
 
   implicit none
 
@@ -273,6 +272,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   integer, intent(in) :: ntra_cnv    !< Total number of tracers in convection (sulfur cycle, convective momentum drag plus prognostic tracers) \f$[unitless]\f$
   logical, intent(in) :: lsvchem  !< Switch to save extra chemistry diagnostics \f$[unitless]\f$
   logical, intent(in) :: lsvconv  !< Switch to save extra convection diagnostics \f$[unitless]\f$
+  logical, intent(in) :: switch_gas_chem  !< Switch for gas-phase chemistry \f$[unitless]\f$
   !
   !     * multi-level i/o fields.
   !
@@ -780,7 +780,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
               rgas,tvfa,gamma,dadzf,wrk2,wrk3, &
               iskip,phsrow,ishall,lsvchem, &
               dct,dzo,dt,qlwc,scdn,ipam, &
-              aqfrac, chnrya, chnryb )
+              aqfrac, chnrya, chnryb, switch_gas_chem )
   !
   !     * limit cloud base mass flux to its theoretical maximum value.
   !

@@ -12,8 +12,6 @@ eval $(rpy.cclargs \
    -npey_high   "0"    "0"    "[upper bound for npey           ]"\
    -omp         "1"    "1"    "[number of omp threads          ]"\
    -smt         "1"    "2"    "[smt levels                     ]"\
-   -low         "0"    "0"    "[lower bound for number of nodes]"\
-   -high        "245"  "5000" "[upper bound for number of nodes]"\
    -nml         "gem_settings.nml" "gem_settings.nml" "[/PATH/TO/gem_settings.nml]"\
    ++ $*)
 
@@ -89,7 +87,7 @@ if [ $npey_high -lt 1 ] ; then
 fi
 
 # Machine specific (XC50)
-CORESperNODE=40
+CORESperNODE=80
 THREADSperCORE=${smt}
 THREADSperNODE=$((CORESperNODE*THREADSperCORE))
 
@@ -100,16 +98,7 @@ lis=${TMPDIR}/checkdmpartlis$$
 . r.call.dot checkdmpart.sh -gemnml ${nml} -npex ${npex_low},${npex_high} -npey ${npey_low},${npey_high} -verbose 1> $lis 2>&1
 
 if [ "${_status}" != 'OK' ] ; then
-   printf "Abort: Potential problem with namelists in ${nml}\n"
-   printf "       Checking namelist with: checknml --ref --types --nml='grid step' -- ${nml}\n"
-   checknml --ref --types --nml='grid step' -- ${nml}
-   if [[ $? -eq 1 ]] ; then
-      /bin/rm -f ${TMPDIR}/findtopolis$$ checkdmpart_status.dot
-      printf "Abort -- See above namelist errors\n"
-   else
-      printf "Abort -- For error details see: ${TMPDIR}/findtopolis$$ checkdmpart_status.dot\n"
-   fi
-   /bin/rm -f $lis
+   cat $lis ; /bin/rm -f $lis
    exit 1
 fi
 
@@ -131,10 +120,8 @@ while read line ; do
    cores=$(echo "scale=0; ${nodes} * ${CORESperNODE}" | bc -l)
    n=$((nthreads/THREADSperNODE))
 
-   if [ $n -ge $low -a $n -le $high ] ; then
-      printf ""TOPO:"%5i "x"%5i  "NODES="%8.2f  "CORES="%6.0f  "MPI="%6i "SUBDOMAINS="%5i "x"%5i %s\n"\
+   printf ""TOPO:"%5i "x"%5i  "NODES="%8.2f  "CORES="%6.0f  "MPI="%6i "SUBDOMAINS="%5i "x"%5i %s\n"\
          $npex $npey $nodes $cores $((npex*npey*mult)) $((GNI/npex)) $((GNJ/npey)) ${FULLNODE}
-   fi
 done < ${TMPDIR}/findtopolis$$
 /bin/rm -f ${TMPDIR}/findtopolis$$ $lis
 

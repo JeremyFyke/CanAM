@@ -15,17 +15,16 @@
 !C
 !
  subroutine phybusinit(ni, nk)
-  use phy_options, only : tr_hzd, tr_massc, tr_min, tr_monot
   use phybus
   use agcm_types_mod, only : options => phys_options
+  use agcm_types_mod, only : diag_options => phys_diag
   use compar,     only : nrmfld, kextt, isdust, isdiag, isdnum
   use msizes,     only : ntraca, ntracn, ntld, ilev, ilg, ntrac, im
   use psizes_19,  only : ictem, ican, ignd, levozc, levwf, levair, nlklm, nrfp
   use psizes_19,  only : nbs, nbl, levsa, levox, levoz
-  use gem_wrapper_mod, only: indxa, indxna
-  use tracers_info_mod, only: init_agcm_tracers, num_agcm_tracers
-  use phys_parm_defs, only : switch_gas_chem
-  use chem_params_mod, only: levssad, nlvarc, nchdg, nlso4, nsfcem, nvdep, nwflx
+  use tracers_info_mod, only: modl_tracers, num_agcm_tracers, indxa, indxna
+  use chem_params_mod,  only: levssad, nlvarc, nchdg, nlso4, nsfcem, nvdep, nwflx
+  use tracers_defs_mod, only : tr_hzd, tr_massc, tr_min, tr_monot
 
   implicit none
   integer, intent(in) :: ni, nk
@@ -38,7 +37,7 @@
   character(len=4) :: c_4, c_2, c_nlklm, c_ntld_2, c_ntld_ictemp1,  &
                       c_ilevp2, c_ilevp2_nrfp, c_nrfp, c_im_nrfp, c_kextt, &
                       c_kextt_nrmfld, c_nrmfld, c_isdnum,           &
-                      c_isdiag, c_isdust, c_ictem, c_levox, c_im_ilev
+                      c_isdiag, c_isdust, c_ictem, c_levox
   character(len=4) :: c_levsa_nbs, c_levsa_nbl, c_levsa
 
   character(len=4) :: c_levssad, c_nlvarc, c_nchdg, c_nlso4, c_nsfcem, c_nvdep, c_nwflx
@@ -79,7 +78,6 @@
   c_4="   4"
   c_2="   2"
   write(c_levox,              '(i4)') levox
-  write(c_im_ilev,            '(i4)') im * ilev
 
   if (options%explvol) then
      write(c_levsa_nbs,          '(i4)') levsa * nbs
@@ -87,7 +85,7 @@
      write(c_levsa,              '(i4)') levsa
   end if
 
-  if (options%radforce) then
+  if (diag_options%radforce) then
      write(c_ilevp2_nrfp,        '(i4)') (ilev + 2) * nrfp
      write(c_im_nrfp,            '(i4)') im * nrfp
      write(c_nrfp,               '(i4)') nrfp
@@ -97,14 +95,14 @@
      write(c_kextt,                '(i4)') kextt
      write(c_kextt_nrmfld,         '(i4)') kextt * nrmfld
      write(c_nrmfld,               '(i4)') nrmfld
-     if (options%xtrapla2) then
+     if (diag_options%xtrapla2) then
         write(c_isdiag,             '(i4)') isdiag
         write(c_isdnum,             '(i4)') isdnum
         write(c_isdust,             '(i4)') isdust
      end if
   end if
 
-  if (switch_gas_chem) then
+  if (options%gas_chem) then
      write(c_levssad, '(i4)') levssad
      write(c_nlvarc,  '(i4)') nlvarc
      write(c_nchdg,   '(i4)') nchdg
@@ -114,8 +112,10 @@
      write(c_nwflx,   '(i4)') nwflx
   end if
 
-#undef PHYVARSDCL
-#include "phyvars.inc"
+#include "phyvars_macros.inc"
+
+#include "phys_arrays.inc"
+#include "phyvars_gem_extras.inc"
   !
   !  * Add the tracers onto the bus
   !
@@ -151,8 +151,8 @@
   dyn_attr = ';min=' // trim(tmin_s) // ';monot=' // imono  // ';massc=' // imassc // ';hzd=' // ihzd
   do nm = 1, ntraca
      nn = indxa(nm)
-     trname = adjustl(init_agcm_tracers(nn) % name)
-     vdname = init_agcm_tracers(nn) % lng_name
+     trname = adjustl(modl_tracers(nn) % name)
+     vdname = modl_tracers(nn) % lng_name
      bus_string = 'VN=TR/' // trim(trname) // ':P' // trim(dyn_attr) // &
                    & '; ON=' // trim(trname) // ';VD=' // trim(vdname) // ';VS=T;VB=D1'
      call gesdict(ni, nk, tr_bus_offset(nn), trim(bus_string))
@@ -160,15 +160,12 @@
    ! Then setup the non-advected tracers on the permanent bus
   do nm = 1, ntracn
      nn = indxna(nm)
-     trname = adjustl(init_agcm_tracers(nn) % name)
-     vdname = init_agcm_tracers(nn) % lng_name
+     trname = adjustl(modl_tracers(nn) % name)
+     vdname = modl_tracers(nn) % lng_name
      bus_string = 'VN=' // trim(trname) // '; ON=' // trim(trname) // &
-                   & ';VD=' // trim(vdname) // ';VS=T;VB=P1'
+                   & ';VD=' // trim(vdname) // ';VS=T;VB=P0'
      call gesdict(ni, nk, tr_bus_offset(nn), trim(bus_string))
   end do
-
-   ! Free init_agcm_tracers
-  deallocate(init_agcm_tracers)
 
   return
  end subroutine phybusinit

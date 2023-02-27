@@ -35,7 +35,7 @@ Available values for OPTION include:
   --cflags       C compiler flags [${cflags}]
   --fflags       Fortran compiler flags [${fflags}]
   --defs         Preprocessor definitions [${defs}]
-  --version      rpnphy version [${version}]
+  --version      cccmaphy version [${version}]
   --env          environment version used [${env}]
   --arch         architecture of build [${arch}]
   --has-rmn      which version of librmn is it compiled with [${has_rmn}]
@@ -77,7 +77,7 @@ while test $# -gt 0; do
     --cflags)
        	echo ${cflags}
        	;;
-           
+
     --fflags)
        	echo ${fflags}
        	;;
@@ -93,7 +93,7 @@ while test $# -gt 0; do
     --has-rmn)
        	echo ${has_rmn:-no}
        	;;
-    
+
     --has-tdpack)
        	echo ${has_tdpack:-no}
        	;;
@@ -117,11 +117,11 @@ while test $# -gt 0; do
     --env)
        echo ${env}
        ;;
-       
+
     --arch)
        echo ${arch}
        ;;
-    
+
     *)
         echo "unknown option: $1"
 	usage 1

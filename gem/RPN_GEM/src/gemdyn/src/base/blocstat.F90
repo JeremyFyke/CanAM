@@ -20,9 +20,9 @@
       use dynkernel_options
       use gem_options
       use glb_ld
-      use gmm_itf_mod
+      use rmn_gmm
       use ptopo
-      use gem_timing
+      use omp_timing
       use mem_tracers
       implicit none
 #include <arch_specific.hf>
@@ -46,7 +46,7 @@
       flag = flag .or. F_forceit_L
 
       if (flag) then
-         call gemtime_start ( 99, 'BLOCSTAT', 1 )
+         call gtmg_start ( 99, 'BLOCSTAT', 1 )
 
          if (Ptopo_myproc == 0) write(output_unit,1000) Lctl_step
 
@@ -54,7 +54,6 @@
          j0 = 1 ; jn = G_nj
 !         i0 = 1-G_halox ; in = G_ni+G_halox
 !         j0 = 1-G_haloy ; jn = G_nj+G_haloy
-
          do n=1,stat_nombre
             indx = index(stat_liste(n),"TR/")
             if (indx == 0) then
@@ -96,15 +95,11 @@
             endif
          end do
 
-!         if ((Ptopo_numproc == 1).and.(Ctrl_theoc_L)) then
-!            call lipschitz(u, v, zd, LDIST_DIM, G_Nk, i0,in,j0,jn)
-!         end if
-
          if (Dynamics_FISL_L .and. Lctl_step > 0) call adz_cfl()
 
          if (Ptopo_myproc == 0) write(output_unit,1001)
          
-         call gemtime_stop ( 99 )
+         call gtmg_stop ( 99 )
 
       end if
 
@@ -124,8 +119,8 @@
       use dynkernel_options
       use gem_options
       use tr3d
-      use gmm_itf_mod
-      use gem_timing
+      use rmn_gmm
+      use omp_timing
       implicit none
 #include <arch_specific.hf>
 
@@ -144,6 +139,21 @@
          call low2up  (stat_liste(k),dumc_S)
          stat_liste(k) = dumc_S
 
+         if (stat_liste(k) == 'ALL_DYN_T2') then
+            cnt = cnt + 1
+            tmp_liste(cnt  ) = 'URT2'
+            tmp_liste(cnt+1) = 'VRT2'
+            tmp_liste(cnt+2) = 'ZDT2'
+            tmp_liste(cnt+3) = 'WT2'
+            tmp_liste(cnt+4) = 'TT2'
+            tmp_liste(cnt+5) = 'ST2'
+            cnt = cnt + 5
+            if((.not.Dynamics_hydro_L) .or. Dynamics_hauteur_L)then
+               tmp_liste(cnt+1) = 'QT2'
+               cnt = cnt + 1
+            end if
+            cycle
+         end if
          if ((stat_liste(k) == 'ALL_DYN_T1') .or. (stat_liste(k) == 'ALL')) then
             cnt = cnt + 1
             tmp_liste(cnt  ) = 'URT1'
@@ -172,6 +182,13 @@
                tmp_liste(cnt+1) = 'QT0'
                cnt = cnt + 1
             end if
+            cycle
+         end if
+         if (stat_liste(k) == 'ALL_TR_T2') then
+            do n=1,tr3d_ntr
+               cnt = cnt + 1
+               tmp_liste(cnt) = 'TR/'//trim(Tr3d_name_S(n))//':t2'
+            end do
             cycle
          end if
          if ((stat_liste(k) == 'ALL_TR_T1') .or. (stat_liste(k) == 'ALL')) then

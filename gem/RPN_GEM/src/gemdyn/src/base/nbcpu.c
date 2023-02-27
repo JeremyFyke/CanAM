@@ -6,7 +6,7 @@
 #include <string.h>
 #include <limits.h>
 
-int cpu_per_numa( MPI_Fint GEM_FORTRAN_COM_HANDLE ) {
+int cpu_per_numa(MPI_Fint GEM_FORTRAN_COM_HANDLE) {
    /* csubich -- 27 July 2021 */
 
    /* To implement the single-transpose solver with the minimum amount of communication,
@@ -25,7 +25,7 @@ int cpu_per_numa( MPI_Fint GEM_FORTRAN_COM_HANDLE ) {
 
       Instead, we will use the getcpu system call to interrogate the current processor/
       NUMA allocation.  This system call takes the form:
-      
+
       getcpu(&cpu,&numa,&unused)
 
       and it returns the current CPU being used by the active process (&cpu) along
@@ -38,11 +38,11 @@ int cpu_per_numa( MPI_Fint GEM_FORTRAN_COM_HANDLE ) {
 
       Unfortunately, this system call is not conveniently wrapped for us by the glibc
       library, so we must use the direct syscall interface. */
-   
+
    // convert fortran communicator to C handle
    MPI_Comm GEM_COMM;
    GEM_COMM = MPI_Comm_f2c(GEM_FORTRAN_COM_HANDLE);
-   
+
    int err = 0;
    unsigned cpu, node;
    err = syscall(SYS_getcpu, &cpu, &node, 0); // make the system call
@@ -61,7 +61,7 @@ int cpu_per_numa( MPI_Fint GEM_FORTRAN_COM_HANDLE ) {
    if (glb_err != 0) {
       return -1;
    }
-   
+
    // Proceed, since the system call was successful.
 
    /* cpu contains the current CPU, node contains the current NUMA node.  First,
@@ -70,7 +70,7 @@ int cpu_per_numa( MPI_Fint GEM_FORTRAN_COM_HANDLE ) {
    int max_node = 0;
    MPI_Allreduce(&node,&max_node,1,MPI_INT,MPI_MAX,GEM_COMM);
 
-   /* Now, we want to count the number of processes using each NUMA node 
+   /* Now, we want to count the number of processes using each NUMA node
       *per compute node*.  To do this, first create arrays of the potential
       NUMA node membership. */
    int numa_nodes_rank[max_node+1]; //For this individual rank only
@@ -128,5 +128,5 @@ int cpu_per_numa( MPI_Fint GEM_FORTRAN_COM_HANDLE ) {
    // Otherwise, return the maximum occupancy per numa node, which we've verified is the
    // same over all hosts
    return max_cpu_per_numa_global;
-   
+
 }

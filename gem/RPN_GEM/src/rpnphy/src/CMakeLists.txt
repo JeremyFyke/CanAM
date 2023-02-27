@@ -8,14 +8,6 @@ endif()
 file(GLOB F_FILES main/*.F90 api/*.F90 base/*.F90 series/*.F90 surface/*.F90 utils/*.F90)
 list(FILTER F_FILES EXCLUDE REGEX "${CMAKE_SOURCE_DIR}/src/rpnphy/main/main*" )
 
-# add CanCPL source files
-if (WITH_CANCPL)
-    set(CANCPL_F_FILES
-        ${CANCPL_SRC_LOCATION}/com_cpl.F90
-        ${CANCPL_SRC_LOCATION}/mpi_types.F90)
-	list(APPEND F_FILES ${CANCPL_F_FILES})
-endif()
-
 set(CMAKE_Fortran_MODULE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/modules )
 
 add_library(rpnphy STATIC ${F_FILES})
@@ -25,15 +17,10 @@ target_include_directories(rpnphy PRIVATE
   ${CMAKE_CURRENT_SOURCE_DIR}/../include 
   ${modelutils_INCLUDE_DIRS}
   ${modelutils_MODULES_DIR}
-  ${VGRID_INCLUDE_DIR}
+  ${vgrid_INCLUDE_DIRS}
   ${tdpack_INCLUDE_DIRS}
+  ${rmn_INCLUDE_DIRS}
   )
-
-# add include consideration for CanCPL source files
-if (WITH_CANCPL)
-	target_include_directories(rpnphy PRIVATE
-		${CANCPL_SRC_LOCATION})
-endif()
 
 set_target_properties(rpnphy PROPERTIES VERSION ${PROJECT_VERSION} )
 add_dependencies(rpnphy rpnphy_cpl_stubs ${PROJECT_NAME}_build_info)
@@ -49,8 +36,3 @@ target_include_directories(rpnphy_chm_stubs PRIVATE
   ${modelutils_MODULES_DIR}
   )
 
-install(TARGETS rpnphy rpnphy DESTINATION lib)
-install(TARGETS rpnphy_chm_stubs rpnphy_chm_stubs DESTINATION lib)
-install(TARGETS rpnphy_cpl_stubs rpnphy_cpl_stubs DESTINATION lib)
-install(DIRECTORY ${CMAKE_Fortran_MODULE_DIRECTORY}/ DESTINATION include)
-install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../include/ DESTINATION include)

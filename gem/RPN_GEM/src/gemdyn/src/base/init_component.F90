@@ -27,11 +27,9 @@
       use step_options
       use tdpack
       use numa
-      use gem_timing
       use omp_timing
       use version
       implicit none
-#include <arch_specific.hf>
 
       include 'rpn_comm.inc'
       include 'gemdyn_version.inc'
@@ -83,7 +81,12 @@
       Ptopo_last_domain_L = (Domains_fin == Domains_last)
 
       Grd_yinyang_L = .false. ; Grd_yinyang_S = ''
-      if (Domains_ngrids == 2) Grd_yinyang_L = .true.
+      if ((Domains_ngrids < 1) .or. (Domains_ngrids > 2)) then
+         write(6,'(/a,i4)') 'Unknown multigrid configuration: ABORT in init_component with Domains_ngrids=',Domains_ngrids
+         stop -1
+      else
+         if (Domains_ngrids == 2) Grd_yinyang_L = .true.
+      endif
 
       ! Obtain mydomain
       mydomain = RPN_COMM_get_my_domain(Domains_num, Domains_deb)
@@ -110,6 +113,13 @@
                      Ptopo_npex,Ptopo_npey,Domains_num,Domains_ngrids )
       ierr = RPN_COMM_mype (Ptopo_myproc, Ptopo_mycol, Ptopo_myrow)
 
+      COMM_world     = MPI_COMM_WORLD
+      COMM_grid      = RPN_COMM_comm ('GRID')
+      COMM_multigrid = RPN_COMM_comm ('MULTIGRID')
+      COMM_gridpeers = RPN_COMM_comm ('GRIDPEERS')
+      COMM_ew        = RPN_COMM_comm ('EW')
+      COMM_ns        = RPN_COMM_comm ('NS')
+
       lun_out     = -1
       Lun_debug_L = .false.
 
@@ -132,9 +142,9 @@
          ierr = exdb(trim(Version_title_S),trim(Version_number_S),'NON')
       endif
 
-      call gemtime_init ( Ptopo_myproc, 'MOD' )
+!      call gemtime_init ( Ptopo_myproc, 'MOD' )
       call gtmg_init ()
-      call gemtime_start ( 1, 'GEMDM', 0)
+      call gtmg_start ( 1, 'GEMDM', 0)
 
       ! Some MPI cummunicators + init colors
       Ptopo_intracomm = RPN_COMM_comm ('GRID')
@@ -145,6 +155,8 @@
 
          if (Ptopo_couleur == 0) Grd_yinyang_S = 'YIN'
          if (Ptopo_couleur == 1) Grd_yinyang_S = 'YAN'
+         if (Ptopo_myproc  == 0) ierr= clib_mkdir (trim(Grd_yinyang_S))
+         call rpn_comm_barrier("grid", ierr)
          ierr= clib_chdir(trim(Grd_yinyang_S))
          Ptopo_ncolors = 2
       else
@@ -153,7 +165,7 @@
          Ptopo_world_numproc = Ptopo_numproc
          Ptopo_world_myproc  = Ptopo_myproc
       end if
-      
+
       call numa_init ()
       
       ! Initialize OpenMP

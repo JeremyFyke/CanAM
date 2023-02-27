@@ -25,9 +25,9 @@ contains
     use phy_status, only: phy_error_L, phy_init_ctrl, PHY_CTRL_INI_OK, PHY_NONE
     use phy_options, only: delt, debug_initonly_L
     use phygridmap, only: phydim_ni, phydim_nj, phydim_nk
-    use physlb, only: physlb1
-    use cpl_itf   , only: cpl_step
-    use phybus, only: perbus, dynbus, volbus
+    use physlb,  only: physlb1
+    use cpl_itf, only: cpl_receive_fields_from_cpl, cpl_send_fields_to_cpl, cpl_send_init_fields_to_cpl
+    use phymem,  only: pbuslist, PHY_DBUSIDX, PHY_PBUSIDX, PHY_VBUSIDX
     implicit none
 
     !@objective Apply the physical processes: CMC/RPN package
@@ -41,7 +41,7 @@ contains
     !*@/
 #include <rmnlib_basics.hf>
 !!!#include <arch_specific.hf>
-#include <msg.h>
+#include <rmn/msg.h>
 
     integer, external :: phyput_input_param
 
@@ -68,15 +68,21 @@ contains
     istat = WB_OK
     istat = min(phyput_input_param(F_stepcount, F_stepdriver),istat)
     if (istat /= WB_OK) call msg(MSG_ERROR,'(phy_step)')
+    
+    if ( F_stepcount == 0 ) then
+        call cpl_send_init_fields_to_cpl()
+    end if
 
-    call cpl_step(F_stepcount, F_stepdriver)
+    call cpl_receive_fields_from_cpl(F_stepcount)
 
 !$omp parallel
-    call physlb1(dynbus, perbus, volbus, &
-         size(dynbus,1), size(perbus,1), size(volbus,1), &
+    call physlb1(pbuslist(PHY_DBUSIDX)%bptr, pbuslist(PHY_PBUSIDX)%bptr, pbuslist(PHY_VBUSIDX)%bptr, &
+         size(pbuslist(PHY_DBUSIDX)%bptr,1), size(pbuslist(PHY_PBUSIDX)%bptr,1), size(pbuslist(PHY_VBUSIDX)%bptr,1), &
          F_stepcount, phydim_ni, phydim_nj, phydim_nk, pslic)
 !$omp end parallel
     if (phy_error_L) return
+
+    call cpl_send_fields_to_cpl(F_stepcount)
 
     call timing_start2(460, 'phystats', 46)
     call phystats(F_stepcount, delt)

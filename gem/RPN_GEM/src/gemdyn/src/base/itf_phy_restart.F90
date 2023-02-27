@@ -20,11 +20,13 @@
       use HORgrid_options
       use cstv
       use lun
-      use gmm_itf_mod
+      use rmn_gmm
       use rstr
       use path
       use clib_itf_mod
       use ptopo
+      use phymem, only: phymem_gmmname, PHY_PBUSIDX
+
       implicit none
 
       character(len=*), intent(in) :: F_WorR_S
@@ -48,8 +50,9 @@
       real   rbuf(6)
       real*8 dayfrac
       real*8, parameter :: sec_in_day = 86400.0d0
-      type(gmm_metadata) :: meta_busper
-      real, pointer, dimension(:,:) :: BUSPER_3d
+      type(gmm_metadata) :: gmmmeta
+      real, pointer, dimension(:,:) :: busptr
+      character(len=32) :: gmmname
 !
 !     ---------------------------------------------------------------
 !
@@ -58,6 +61,8 @@
 ! Within phy_restart we should also see the
 ! call itf_cpl_restart(F_WorR_S) that we see below.
 ! That will bring the cpl interface to the proper level.
+      gmmname = phymem_gmmname(PHY_PBUSIDX)
+      nullify(busptr)
 
       if (F_WorR_S == 'W') then
 
@@ -77,9 +82,9 @@
 
       if (F_spin_L) then
          call datp2f (datstp,datev)
-         gmmstat = gmm_get ('BUSPER_3d',BUSPER_3d,meta_busper)
-         dim = (meta_busper%l(1)%high-meta_busper%l(1)%low+1)*&
-               (meta_busper%l(2)%high-meta_busper%l(2)%low+1)
+         gmmstat = gmm_get(gmmname, busptr, gmmmeta)
+         dim = (gmmmeta%l(1)%high - gmmmeta%l(1)%low + 1) * &
+               (gmmmeta%l(2)%high - gmmmeta%l(2)%low + 1)
 
          ibuf(1) = datstp
          ibuf(2) = dim
@@ -94,7 +99,7 @@
          rbuf(6) = Grd_xlat2
 
          write(unf) ibuf, rbuf
-         write(unf) BUSPER_3d
+         write(unf) busptr
       endif
 
       ier = fclos(unf)
@@ -151,9 +156,9 @@
          read (unf,err=999) ibuf,rbuf
          call datf2p (datev_infile,ibuf(1))
          dim_infile = ibuf(2)
-         gmmstat = gmm_get ('BUSPER_3d',BUSPER_3d,meta_busper)
-         dim = (meta_busper%l(1)%high-meta_busper%l(1)%low+1)*&
-               (meta_busper%l(2)%high-meta_busper%l(2)%low+1)
+         gmmstat = gmm_get(gmmname, busptr, gmmmeta)
+         dim = (gmmmeta%l(1)%high - gmmmeta%l(1)%low + 1) * &
+               (gmmmeta%l(2)%high - gmmmeta%l(2)%low + 1)
          if ( (datev_infile /= datev      )   .or.  &
               (dim_infile /= dim        )   .or. &
               (ibuf(3) /= Grd_ni     )   .or. &
@@ -167,7 +172,7 @@
             if (Lun_out > 0) write(Lun_out,2006) 'BUSPER4spinphy_'//trim(datev)
             goto 999
          else
-            read (unf,err=999) BUSPER_3d
+            read (unf,err=999) busptr
          endif
 !        Successful read of busper
          errcode= 0

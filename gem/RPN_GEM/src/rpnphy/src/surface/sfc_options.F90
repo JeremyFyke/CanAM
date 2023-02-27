@@ -48,7 +48,7 @@ module sfc_options
 
    !#
    logical           :: atm_external = .false.
-   logical           :: atm_tplus  = .true.
+   logical           :: atm_tplus  = .false.
    logical           :: climat     = .false.
    logical           :: cplocn     = .false.
    real              :: delt       = 0.
@@ -212,6 +212,27 @@ module sfc_options
         'TEB'  &
         /)
 
+   !# Lake surface processes
+   !# * 'NIL' :
+   !# * 'FLAKE' :
+   !# * 'CSLM' :
+   character(len=16) :: schmlake    = 'NIL'
+   namelist /surface_cfgs/ schmlake
+   character(len=*), parameter :: SCHMLAKE_OPT(3) = (/ &
+        'NIL  ', &
+        'FLAKE' , &
+        'CSLM ' &
+        /)
+
+   !# River surface processes
+   !# * 'NIL' :
+   character(len=16) :: schmriver    = 'NIL'
+   namelist /surface_cfgs/ schmriver
+   character(len=*), parameter :: SCHMRIVER_OPT(2) = (/ &
+        'NIL   ', &
+        'RIVERS' &
+        /)
+
    !# Minimum Obukhov length (L) for glaciers
    real           :: sl_Lmin_glacier = -1.
    namelist /surface_cfgs/ sl_Lmin_glacier
@@ -348,13 +369,17 @@ module sfc_options
    namelist /surface_cfgs/ z0min
 
    !# Momentum roughness length formulation over water
-   !# * 'CHARNOCK' : #TODO: define
+   !# * 'CHARNOCK' : Standard Charnock clipped at high wind speed
    !# * 'BELJAARS' : #TODO: define
+   !# * 'WRF1'     : ISFTCFLX=1 from WRF (Green and Zhang 2013)
+   !# * 'WRF2'     : ISFTCFLX=2 from WRF (Green and Zhang 2013)
    character(len=16) :: z0mtype     = 'CHARNOCK'
    namelist /surface_cfgs/ z0mtype
-   character(len=*), parameter :: Z0MTYPE_OPT(2) = (/ &
+   character(len=*), parameter :: Z0MTYPE_OPT(4) = (/ &
         'CHARNOCK', &
-        'BELJAARS'  &
+        'BELJAARS', &
+        'WRF1    ', &
+        'WRF2    ' &
         /)
 
    !# Roughness length for sea ice
@@ -365,12 +390,16 @@ module sfc_options
    !# * 'MOMENTUM' : Uses z0h = z0m (replaces key z0trdps300=.false.)
    !# * 'DEACU12'  : #TODO: define  (replaces key z0trdps300=.true.)
    !# * 'ECMWF'    : #TODO: define  (New formulation used by ECMWF)
+   !# * 'WRF1'     : ISFTCFLX=1 from WRF (Green and Zhang 2013)
+   !# * 'WRF2'     : ISFTCFLX=2 from WRF (Green and Zhang 2013)
    character(len=16) :: z0ttype     = 'MOMENTUM'
    namelist /surface_cfgs/ z0ttype
-   character(len=*), parameter :: Z0TTYPE_OPT(3) = (/ &
+   character(len=*), parameter :: Z0TTYPE_OPT(5) = (/ &
         'MOMENTUM', &
         'DEACU12 ', &
-        'ECMWF   '  &
+        'ECMWF   ', &
+        'WRF1    ', &
+        'WRF2    ' &
         /)
 
    !# Thermal roughness length formulation over vegetation
@@ -416,7 +445,7 @@ contains
       use sfclayer, only: sl_get, SL_OK
       implicit none
       integer :: F_istat
-#include <msg.h>
+#include <rmn/msg.h>
 #include <rmnlib_basics.hf>
       logical, save :: init_L = .false.
       F_istat = RMN_OK

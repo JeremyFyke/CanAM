@@ -3,20 +3,19 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine phystepinit(phys_arrays, ni, nk, kount, trnch)
+subroutine phystepinit(phys_arrays, ni, nk, trnch)
   use psizes_19
   use clip_boundary_values
-  use times_mod, only: kstart
+  use times_mod, only: kstart, kount
   use agcm_types_mod, only : phys_arrays_type
   use agcm_types_mod, only : options => phys_options
+  use agcm_types_mod, only : diag_options => phys_diag
   use tileinfo_mod, only : iulak, irlwt, irlic, iowat, iosic
   use phys_consts, only : grav, tfrez, gtfsw, sicmin
   use phybus
 
-  use phy_getmeta_mod, only: phy_getmeta
   use phy_options, only: debug_mem_L
-  use phy_typedef, only: phymeta
-  use phygetmetaplus_mod,   only: phymetaplus, phygetmetaplus
+  use phymem, only: phymeta, phyvar, pbuslist, phymem_find, PHY_DBUSIDX, PHY_VBUSIDX
   use, intrinsic :: iso_fortran_env, only: INT64
   use debug_mod, only: assert_not_naninf
 
@@ -24,11 +23,9 @@ subroutine phystepinit(phys_arrays, ni, nk, kount, trnch)
 
   integer,                intent(in)    :: ni     !< Number of grid point (along x)
   integer,                intent(in)    :: nk     !< Number of model vertical levels
-  integer,                intent(in)    :: kount  !< Current time step count (from start of model integration)
   integer,                intent(in)    :: trnch  !< Latitude slice index
   type(phys_arrays_type), intent(inout) :: phys_arrays
 
-  type(phymetaplus) :: pmeta
   integer :: i !<
   integer :: j !<
   integer :: k !<
@@ -55,14 +52,10 @@ subroutine phystepinit(phys_arrays, ni, nk, kount, trnch)
 #include <rmnlib_basics.hf>
   include "phyinput.inc"
 
-  logical,parameter :: SHORTMATCH_L = .true.
-  integer,parameter :: MYMAX = 2048
+  integer           :: ivar
 
-  character(len=1)  :: bus_S
-  integer           :: ivar, nvars, istat
-
-  type(phymetaplus) :: meta_m
-  type(phymeta), pointer :: metalist(:)
+  type(phyvar),  target  :: myphyvar(1)
+  type(phymeta), pointer :: vmeta
   real, pointer, dimension(:,:) :: tmp1, tmp2
 
   IF_DEBUG: if (debug_mem_L) then
@@ -70,47 +63,31 @@ subroutine phystepinit(phys_arrays, ni, nk, kount, trnch)
     !# Init diag level of dyn bus (copy down) if var not read
     !# this is needed in debug mode since the bus is init with NaN
     !# It needs to be done at kount==0 and at every restart
-    bus_S = 'D'
-    nullify(metalist)
-    nvars = phy_getmeta(metalist, '', F_npath='V', F_bpath=bus_S, &
-         F_maxmeta=MYMAX, F_shortmatch=SHORTMATCH_L)
-    do ivar = 1, nvars
-       istat = phygetmetaplus(meta_m, metalist(ivar)%vname, F_npath='V', &
-            F_bpath=bus_S, F_quiet=.true., F_shortmatch=.false.)
-       if (.not.any(meta_m%meta%vname == phyinread_list_s(1:phyinread_n))) then
+         do ivar = 1, pbuslist(PHY_DBUSIDX)%nvars
+            vmeta => pbuslist(PHY_DBUSIDX)%meta(ivar)
+            if (any(vmeta%vname == phyinread_list_s(1:phyinread_n))) cycle
+            if (vmeta%nk < nk) cycle
+            !#TODO: adapt for 4D vars (ni,nk,fmul,nj)
+            tmp1(1:ni,1:nk) => vmeta%bptr(vmeta%i0:vmeta%in,trnch)
+            if (RMN_IS_OK(assert_not_naninf(tmp1(:,nk)))) cycle
+            if (any(vmeta%vname == (/"pw_gz:m", "pw_wz:p"/)).or.&
+                 vmeta%vname(1:3) == "tr/") then
+               tmp1(:,nk) = 0
+            else
+               tmp1(:,nk) = tmp1(:,nk-1)
+            endif
+         enddo
 
-          if (meta_m%meta%nk >= nk) then
-             !#TODO: adapt for 4D vars (ni,nk,fmul,nj)
-             tmp1(1:ni,1:nk) => meta_m%vptr(:,trnch)
-             if (.not.RMN_IS_OK(assert_not_naninf(tmp1(:,nk)))) then
-                if (any(metalist(ivar)%vname == (/"pw_gz:m", "pw_wz:p"/)).or.&
-                     metalist(ivar)%vname(1:3) == "tr/") then
-                   tmp1(:,nk) = 0
-                else
-                   tmp1(:,nk) = tmp1(:,nk-1)
-                endif
-             endif
-          endif
-       endif
-    enddo
-    deallocate(metalist, stat=istat)
+         !# Reset Vol bus var to zero if var not read
+         !# this is needed in debug mode since the bus is init with NaN
+         do ivar = 1, pbuslist(PHY_VBUSIDX)%nvars
+            vmeta => pbuslist(PHY_VBUSIDX)%meta(ivar)
+            if (.not.any(vmeta%vname == phyinread_list_s(1:phyinread_n))) &
+                 vmeta%bptr(vmeta%i0:vmeta%in,trnch) = 0.
+         enddo
 
-    !# Reset Vol bus var to zero if var not read
-    !# this is needed in debug mode since the bus is init with NaN
-    bus_S = 'V'
-    nullify(metalist)
-    nvars = phy_getmeta(metalist, '', F_npath='V', F_bpath=bus_S, &
-         F_maxmeta=MYMAX, F_shortmatch=SHORTMATCH_L)
-    do ivar = 1, nvars
-       istat = phygetmetaplus(meta_m, metalist(ivar)%vname, F_npath='V', &
-            F_bpath=bus_S, F_quiet=.true., F_shortmatch=.false.)
-       if (.not.any(meta_m%meta%vname == phyinread_list_s(1:phyinread_n))) &
-            meta_m%vptr(:,trnch) = 0.
-    enddo
-    deallocate(metalist, stat=istat)
-
-    !#TODO: check that memgap is still filled with NANs on all buses
-  endif IF_DEBUG
+         !#TODO: check that memgap is still filled with NANs on all buses
+      endif IF_DEBUG
 
   ! Check that the (stratospheric aerosols) fields have been read into the entry bus before assigning them
   if (options%explvol .and. any(phyinread_list_S == 'swe1_row')) then
@@ -152,24 +129,27 @@ subroutine phystepinit(phys_arrays, ni, nk, kount, trnch)
 
   if (kount /= 0) then
      ! Load the SST from the entry bus after initial time (for non-coupled runs)
-     ier = phygetmetaplus(pmeta, 'WRK_SST', F_npath='V', F_bpath='P', &
+     ier = phymem_find(myphyvar, 'WRK_SST', F_npath='V', F_bpath='P', &
                           F_quiet=.true., F_shortmatch=.false.)
+     vmeta => myphyvar(1)%meta
      do i = 1, ni
         if (phys_arrays%farerot(i, iowat) > 0.0) then
-           phys_arrays%gtrot(i, iowat) = pmeta%vptr(i, trnch)
+           phys_arrays%gtrot(i, iowat) = vmeta%bptr(vmeta%i0 + i - 1, trnch)
         end if
      end do
   end if
 
   if (kount == 0) then
      ! Load sicrow and sicnrow from the entry bus at initial time
-     ier = phygetmetaplus(pmeta, 'SIC_ENT', F_npath='V', F_bpath='E', &
+     ier = phymem_find(myphyvar, 'SIC_ENT', F_npath='V', F_bpath='E', &
                           F_quiet=.true., F_shortmatch=.false.)
-     phys_arrays%sicrow(1:ni) = pmeta%vptr(1:ni, trnch)
+     vmeta => myphyvar(1)%meta
+     phys_arrays%sicrow(1:ni) = vmeta%bptr(vmeta%i0:vmeta%in, trnch)
 
-     ier = phygetmetaplus(pmeta, 'SICN_ENT', F_npath='V', F_bpath='E', &
+     ier = phymem_find(myphyvar, 'SICN_ENT', F_npath='V', F_bpath='E', &
                           F_quiet=.true., F_shortmatch=.false.)
-     phys_arrays%sicnrow(1:ni) = pmeta%vptr(1:ni, trnch)
+     vmeta => myphyvar(1)%meta
+     phys_arrays%sicnrow(1:ni) = vmeta%bptr(vmeta%i0:vmeta%in, trnch)
 
      do k = 1, levox
         do i = 1, ni
@@ -320,7 +300,7 @@ subroutine phystepinit(phys_arrays, ni, nk, kount, trnch)
                  call xit('PHYSTEPINIT', -3)
               end if
 !
-              do l = 1, phys_arrays%nlklrow(i)
+              do l = 1, nint(phys_arrays%nlklrow(i))
                  phys_arrays%tlakrow(i, l) = max(phys_arrays%gtrow(i), 277.16)
               end do
            end if
@@ -647,6 +627,12 @@ subroutine phystepinit(phys_arrays, ni, nk, kount, trnch)
      do i = 1, ni
         phys_arrays%phierow(i) = 0.0
      end do
+  !
+     if (diag_options%radforce) then
+  !     * initialize radiative forcing tropopause index
+  !
+        phys_arrays%kthrol(:) = diag_options%radforce_trop_idx
+     end if
 
   end if !kount
 
@@ -710,17 +696,19 @@ subroutine phystepinit(phys_arrays, ni, nk, kount, trnch)
     real, dimension(ni, nlev) :: array2d
     integer :: icnt, ier, ii, kk
 
-    ier = phygetmetaplus(pmeta, trim(fieldname), F_npath='V', F_bpath='E', &
-                         F_quiet=.true., F_shortmatch=.false.)
+    ier = phymem_find(myphyvar, trim(fieldname), F_npath='V', F_bpath='E', &
+                      F_quiet=.true., F_shortmatch=.false.)
     if (ier < 0) then
        call xit('READ_ENT_BUS_2D', -1)
     end if
 
+    vmeta => myphyvar(1)%meta
+!    array2d(1:ni, 1:nlev) = vmeta%bptr(vmeta%i0:vmeta%in, jlat)
     icnt = 0
     do kk = 1, nlev
        do ii = 1, ni
+          array2d(ii, kk) = vmeta%bptr(vmeta%i0 + icnt, jlat)
           icnt = icnt + 1
-          array2d(ii, kk) = pmeta%vptr(icnt, jlat)
        end do
     end do
 

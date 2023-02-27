@@ -88,11 +88,6 @@ module phy_options
         'TEND'  &
         /)
 
-   !# Fix to remove double convective tendency application (temporary)
-   logical :: cond_dbletd_fix = .false.
-   namelist /physics_cfgs/ cond_dbletd_fix
-   namelist /physics_cfgs_p/ cond_dbletd_fix
-
    !# Evaporation parameter for Sunqvist gridscale condensation
    real           :: cond_evap       = 2.e-4
    namelist /physics_cfgs/ cond_evap
@@ -157,15 +152,17 @@ module phy_options
    !# * 'MOISTKE': cloudy boundary layer formulation
    !# * 'SURFACE': TODO
    !# * 'SIMPLE ': a very simple mixing scheme for neutral PBLs
+   !# * 'YSU    ': Yonsei University PBL scheme (from WRF 4.2.1)
    character(len=16) :: fluvert      = 'NIL'
    namelist /physics_cfgs/ fluvert
    namelist /physics_cfgs_p/ fluvert
-   character(len=*), parameter :: FLUVERT_OPT(5) = (/ &
+   character(len=*), parameter :: FLUVERT_OPT(6) = (/ &
         'NIL    ', &
         'CLEF   ', &
         'MOISTKE', &
         'SURFACE', &
-        'SIMPLE '  &
+        'SIMPLE ', &
+        'YSU    ' &
         /)
 
    !# (MOISTKE only) Apply factor fnn_reduc
@@ -536,6 +533,11 @@ module phy_options
    namelist /physics_cfgs/ pbl_turbsl_depth
    namelist /physics_cfgs_p/ pbl_turbsl_depth
 
+   !# Use RPNphy solver for diffusion equations from YSU coefficients
+   logical           :: pbl_ysu_rpnsolve = .false.
+   namelist /physics_cfgs/ pbl_ysu_rpnsolve
+   namelist /physics_cfgs_p/ pbl_ysu_rpnsolve
+
    !# Relaxation timescale (s) for mixing length smoothing
    real              :: pbl_zntau    = 7200.
    namelist /physics_cfgs/ pbl_zntau
@@ -552,15 +554,17 @@ module phy_options
    !# * 'BOURGE3D':
    !# * 'SPS_W19 ': phase separation based on near-surface wet-bulb temperature (from Wang et al., 2019). Only for SPS
    !# * 'SPS_FRC ': fraction of each precipitation type is read directly in the atmospheric forcing (for SPS only)
+   !# * 'SPS_H13 ': phase separation based on near-surface hydrometeor temperature (from Harder and Pomeroy, 2013). Only for SPS
    character(len=16) :: pcptype      = 'NIL'
    namelist /physics_cfgs/ pcptype
    namelist /physics_cfgs_p/ pcptype
-   character(len=*), parameter :: PCPTYPE_OPT(5) = (/ &
+   character(len=*), parameter :: PCPTYPE_OPT(6) = (/ &
         'NIL     ', &
         'BOURGE  ', &
         'BOURGE3D', &
         'SPS_W19 ', &
-        'SPS_FRC ' &
+        'SPS_FRC ', &
+        'SPS_H13 ' &
         /)
 
    !# Print stats for phy_input read var
@@ -594,10 +598,6 @@ module phy_options
    namelist /physics_cfgs/ phystat_list_s
 !!$   namelist /physics_cfgs_p/ phystat_list_s
 
-   !# Fix Liquid solid separation in prep_cw_rad
-   logical           :: prep_cw_rad_fix_l = .false.
-   namelist /physics_cfgs/ prep_cw_rad_fix_l
-   namelist /physics_cfgs_p/ prep_cw_rad_fix_l
 
    !# CFC11 bckgrnd atmospheric concentration (PPMV)
    real              :: qcfc11       = -1.
@@ -641,16 +641,33 @@ module phy_options
         'LI06     '  &
         /)
 
+   !# Phase partition of total water content for radiation when CONSUN is used
+   !# * 'BOUOPS' : Boudala et al. (2004), QJRMS, 130, pp. 2919-2931 - bugged
+   !# * 'BOUDALA' :Boudala et al. (2004), QJRMS, 130, pp. 2919-2931
+   !# * 'ECMWF' : IFS docu CY25R1
+   !# * 'Rockel' : Rockel et al. Beitr. Atmos. Phy. 1991
+   character(len=16) :: rad_part_nomp  = 'BOUOPS'
+   namelist /physics_cfgs/ rad_part_nomp
+   namelist /physics_cfgs_p/ rad_part_nomp
+   character(len=*), parameter :: RAD_PART_NOMP_OPT(4) = (/ &
+        'BOUOPS  ', &
+        'BOUDALA ',  &
+        'ECMWF   ',  &
+        'ROCKEL  '  &
+        /)
+
    !# Optical properties of ice cloud from condensation scheme for radiation
    !# * 'CCCMA'      : Radius estimate from CCCMA
    !# * 'SIGMA'      : Altitude-dependent ice radius
+   !# * 'ECMWF'      : Radius estimate from ecmwf
    character(len=16) :: rad_cond_rei = '15.'
    real              :: rei_const    = -1.
    namelist /physics_cfgs/ rad_cond_rei
    namelist /physics_cfgs_p/ rad_cond_rei
-   character(len=*), parameter :: RAD_COND_REI_OPT(2) = (/ &
+   character(len=*), parameter :: RAD_COND_REI_OPT(3) = (/ &
         'CCCMA', &
-        'SIGMA'  &
+        'SIGMA',  &
+        'ECMWF'  &
         /)
 
    !# Optical properties of liquid cloud from condensation scheme for radiation
@@ -683,6 +700,11 @@ module phy_options
    namelist /physics_cfgs/ rad_esfc
    namelist /physics_cfgs_p/ rad_esfc
 
+   !# Compute and apply tendencies from longwave radiation
+   logical :: rad_lw = .true.
+   namelist /physics_cfgs/ rad_lw
+   namelist /physics_cfgs_p/ rad_lw
+   
    !# For calculation of DIAGNOSTIC low, mid and high TRUE and EFFECTIVE cloud covers in cldoppro and cldoppro_mp
    !# TRUE:      rad_siglim(1)=limit between low and mid clouds in sigma; rad_siglim(2)=limit between mid and high clouds in sigma; 
    !# EFFECTIVE: rad_siglim(3)=limit between low and mid clouds in sigma; rad_siglim(4)=limit between mid and high clouds in sigma; 
@@ -695,6 +717,11 @@ module phy_options
    namelist /physics_cfgs/ rad_sun_angle_fix_l
    namelist /physics_cfgs_p/ rad_sun_angle_fix_l
 
+   !# Compute and apply tendencies from shortwave radiation
+   logical :: rad_sw = .true.
+   namelist /physics_cfgs/ rad_sw
+   namelist /physics_cfgs_p/ rad_sw
+   
    !# For calculation of DIAGNOSTIC low, mid and high TRUE cloud covers in cldoppro and cldoppro_mp with height criteria for Calipso-GOCCP
    !# TRUE:      rad_zlim(1)=limit between low and mid clouds in height; rad_zlim(2)=limit between mid and high clouds in height; 
    real, dimension(2) :: rad_zlim = (/3200.,6500./)
@@ -820,12 +847,6 @@ module phy_options
    real, dimension(2) :: sgo_windfac = (/2.,0.01/)
    namelist /physics_cfgs/ sgo_windfac
    namelist /physics_cfgs_p/ sgo_windfac
-
-   !# (DEPRECATED) Run ISCCP cloud simulator (cccmarad only) if .true.
-   !# WARNING: This option is no longuer suppored, will be removed
-   logical           :: simisccp     = .false.
-   namelist /physics_cfgs/ simisccp
-   namelist /physics_cfgs_p/ simisccp
 
    !# Condensation scheme name
    !# * 'NIL       ' : No explicit condensation scheme used

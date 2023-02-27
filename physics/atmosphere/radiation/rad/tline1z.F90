@@ -48,21 +48,13 @@ subroutine tline1z(taug, coef1, s, dp, dip, dt, inpt, lev1, gh, &
   !     inpt: number of the level for the standard input data pressures  c
   !----------------------------------------------------------------------c
   implicit none
-  integer :: i
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: iplus
-  integer :: k
   integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
-  integer :: lay1
-  integer :: lay2
   integer, intent(in) :: lc
   integer, intent(in) :: lev1  !< Vertical level at which pressure becomes greater than 1 hPa \f$[unitless]\f$
-  integer :: m
-  integer :: n
-  real :: x1
-  real :: x2
   !
   real, intent(inout), dimension(ilg,lay) :: taug !< Gaseous optical depth \f$[1]\f$
   real, intent(in), dimension(5,lc) :: coef1 !< Polynomial coefficients for temperature \f$[0,K^{-1},K^{-2},K^{-3},K^{-4}]\f$
@@ -86,6 +78,15 @@ subroutine tline1z(taug, coef1, s, dp, dip, dt, inpt, lev1, gh, &
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
+  !
+  integer :: i
+  integer :: k
+  integer :: lay1
+  integer :: lay2
+  integer :: m
+  integer :: n
+  real :: x1
+  real :: x2
   !
   !=======================================================================
   if (gh) then
@@ -146,7 +147,7 @@ subroutine tline1z(taug, coef1, s, dp, dip, dt, inpt, lev1, gh, &
   end do ! loop 2000
   !
   return
-end
+end subroutine tline1z
 !> \file
 !> Calculate the optical depth for one gas due to line contribution only for a particular
 !! temperature and pressure.

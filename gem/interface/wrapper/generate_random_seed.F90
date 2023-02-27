@@ -32,7 +32,7 @@
    F_ran(:, :, :) = max(F_ran(:, :, :), R_ONE)
    F_ran(:, :, :) = max(F_ran(:, :, :), R_ONE)
 
-   istat = phy_put(F_ran, 'N_ISEEDROW', F_npath='V', F_bpath='P', F_quiet=.false.)
+   istat = phy_put(F_ran, 'RSEEDROW', F_npath='V', F_bpath='P', F_quiet=.false.)
 
    return
  end subroutine generate_random_seed

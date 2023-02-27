@@ -38,12 +38,11 @@ subroutine phybusinit(ni,nk)
    ! 003      L. Spacek  (Sep 2011) - Eliminate obsolete convection options
    !*@/
    
-#include <msg.h>
+#include <rmn/msg.h>
    include "surface.cdk"
-   include "mcica.cdk"
    include "clefcon.cdk"
 
-   character(len=6)  :: nag, ntp, nmar, wwz, nuv, isss
+   character(len=6)  :: nag, nmar, wwz, nuv, isss
    integer :: ier, iverb, nsurf, i
    logical :: lbourg3d, lbourg
    logical :: lrslp
@@ -73,8 +72,6 @@ subroutine phybusinit(ni,nk)
    !# nagg is the dimension of aggregrated variables
    write(nag,'(a,i2)') 'A*', nagrege
 
-   !# nipt is the number of tau/cloud top pressure bins in ISCCP histograms
-   write(ntp,'(a,i2)') 'A*', ntau*nptop
    write(nuv,'(a,i2)') 'A*', RAD_NUVBRANDS
 
    !# nmar is the number of 2d Markov fields
@@ -108,7 +105,8 @@ subroutine phybusinit(ni,nk)
         'BOURGE ', &
         'NIL    ', &
         'SPS_W19', &
-        'SPS_FRC'  &
+        'SPS_FRC', &
+        'SPS_H13'  &
         /))
    lmoistke= (fluvert == 'MOISTKE')
    lccc2   = (radia == 'CCCMARAD2')

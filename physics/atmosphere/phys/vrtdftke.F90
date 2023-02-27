@@ -107,7 +107,7 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg, &
   real, intent(inout), dimension(ilg,ilev)   :: tkeitm  !<
   real, intent(inout), dimension(ilg,ilev)   :: xlmtke !<
   real, intent(inout), dimension(ilg,ilev)   :: svar !<
-  real, intent(inout), dimension(ilg,ntile,ilev) :: xlmrot !<
+  real, intent(inout), dimension(ilg,ilev,ntile) :: xlmrot !<
   !
   !     * input fields.
   !
@@ -757,7 +757,7 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg, &
         tkeitmx(il,l) = tkeitmin(il,l)
         xlmtkex(il,l) = 0.
         if (fare(il)>0.) then
-          xlmtkex(il,l) = xlmrot(il,nt,l)
+          xlmtkex(il,l) = xlmrot(il,l,nt)
         end if
       end do
     end do
@@ -1628,7 +1628,7 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg, &
           xlmtkex(i,l)=0.
           sigma  (i,l)=0.
         end if
-        xlmrot(i,nt,l)=xlmtkex(i,l)
+        xlmrot(i,l,nt)=xlmtkex(i,l)
       end do ! loop 285
     end do ! loop 290
     !

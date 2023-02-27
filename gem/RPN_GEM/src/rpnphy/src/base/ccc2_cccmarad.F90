@@ -32,7 +32,10 @@ contains
       use debug_mod, only: init2nan
       use mu_jdate_mod, only: jdate_day_of_year, mu_js2ymdhms
       use tdpack_const, only: CAPPA, CONSOL2, GRAV, PI, STEFAN
-      use cldoppro_MP, only: cldoppro_MP2
+      use cldoppro_MP, only: cldoppro_MP3
+      use cldoppro_noMP, only: cldoppro_noMP1
+      use diagno_clouds, only: diagno_clouds2
+      use prep_cw_rad, only: prep_cw_rad3
       use phy_options
       use phy_status, only: phy_error_L
       use phybus
@@ -99,7 +102,7 @@ contains
       ! mcont               in raddriv
       ! lstart              in qozon3
       !*@/
-#include <msg.h>
+#include <rmn/msg.h>
 
       include "surface.cdk"
       include "clefcon.cdk"
@@ -109,7 +112,6 @@ contains
       include "ccc_tracegases.cdk"
       include "tables.cdk"
       include "phyinput.inc"
-      include "mcica.cdk"
 
       logical, parameter :: SLOPE_L = .true.
       logical, parameter :: DO_UV_ONLY = .true.
@@ -138,7 +140,7 @@ contains
       real(REAL64) :: hz_8
       real :: hz, ptopoz, alwcap, fwcap, albrmu, ws
       integer :: i, k, l, iuv, yy, mo, dd, hh, mn, ss, step
-      logical :: lcsw, lclw, aerosolback,thisstepisrad,nextstepisrad,thisstepisraduv
+      logical :: aerosolback,thisstepisrad,nextstepisrad,thisstepisraduv
       integer :: il1, il2
       character(len=1) :: niuv
 
@@ -146,26 +148,6 @@ contains
       real, dimension(ni,nk) :: dum2d, o3uv, o3_vmr, o3_mmr, ch4_vmr, n2o_vmr, cf11_vmr, cf12_vmr
       real, dimension(ni) :: vmod2, vdir, th_air, my_tdiag, my_udiag, my_vdiag
       
-      ! isccp
-
-      real :: &
-           liqwcin_s(ni, nkm1, nx_loc),  &! subcolumns of cloud liquid water
-           icewcin_s(ni, nkm1, nx_loc)    ! subcolumns of cloud ice water
-
-      real :: &
-           sigma_qcw(ni, nkm1),         &! std. dev. of cloud water/mean cloud water
-           rlc_cf(ni, nkm1),            &! decorelation length for cloud amount (km)
-           rlc_cw(ni, nkm1),            &! decorrelation length for cloud condensate(km)
-           cldtot(ni)                 ! total cloud fraction as computed using
-      ! stochastic cloud generator
-
-      integer :: &
-           ncldy(ni),                &! number of cloudy subcolumns
-           iseed(ni)                  ! integer pseudo-random number seed
-
-      real :: &
-           rseed                     ! real pseudo-random number seed
-
       real, target :: dummy1d(ni)
       
 #define PHYPTRDCL
@@ -173,7 +155,7 @@ contains
 
       include "solcons.cdk"
 
-      data lcsw, lclw, aerosolback / .true., .true., .true./
+      data aerosolback /.true./
       ! note: if you use lclw=false; must decomment some lines at end of raddriv.F90
 
       !----------------------------------------------------------------
@@ -181,17 +163,16 @@ contains
 
 #undef PHYPTRDCL
 #include "cccmarad_ptr.hf"
-
+      
       radlinoz_L = (rad_linoz_L .and. llinoz)
       radlinghg_L = (rad_linoz_L .and. llingh)
       if (.not.associated(zo3fk)) zo3fk => zo3s
 
       call init2nan(p1, p3, p4, p5, p6, pbl, albpla, fdl, ful, fslo)
-      call init2nan(rmu0, v1, p10, p11, p2, cldtot)
+      call init2nan(rmu0, v1, p10, p11, p2)
       call init2nan(shtj, tfull, co2, f113, f114, o2, salb)
-      call init2nan(sigma_qcw, rlc_cf, rlc_cw)
       call init2nan(tauae, exta, exoma, exomga, fa, taucs, omcs, gcs, absa, taucl)
-      call init2nan(omcl, gcl, liqwcin_s, icewcin_s)
+      call init2nan(omcl, gcl)
       call init2nan(dummy1, dummy2, dummy3, dummy4, vmod2, vdir, th_air, my_tdiag, my_udiag, my_vdiag)
       call init2nan(dum2d, o3uv, o3_vmr, o3_mmr, ch4_vmr, n2o_vmr, cf11_vmr, cf12_vmr)
       
@@ -304,17 +285,13 @@ contains
       zfcfb = 0.0
 
       ! calculate cloud optical properties and dependent diagnostic
-      ! cloud variables
-      ! such as cloud cover, effective and true; cloud top temp and pressure
-      ! called every timestep
-      !
+
       if (stcond(1:3)=='MP_') then
-         call cldoppro_MP2(dbus, fbus, vbus, &
+         call cldoppro_MP3(dbus, fbus, vbus, &
               taucs, omcs, gcs, taucl, omcl, gcl, &
               liqwcin, icewcin, &
               liqwpin, icewpin, cldfrac, &
-              temp, sig, zgztherm, ps, &   
-              ni, nkm1, nk, kount)
+              temp, sig, ps, ni, nkm1, nk, kount)
          if (phy_error_L) return
       else
          if (.not.associated(ztcsl)) ztcsl => dummy1d
@@ -323,16 +300,24 @@ contains
          if (.not.associated(ztczl)) ztczl => dummy1d
          if (.not.associated(ztczm)) ztczm => dummy1d
          if (.not.associated(ztczh)) ztczh => dummy1d
-         call cldoppro5(taucs, omcs, gcs, taucl, omcl, gcl, &
-              ztopthw, ztopthi, zecc,ztcc, &
-              zeccl, zeccm, zecch, &
-              ztcsl, ztcsm, ztcsh, &
-              ztczl, ztczm, ztczh, zgztherm, &     
-              zctp, zctt, liqwcin, icewcin, &
+         call prep_cw_rad3(fbus, dbus, &
+                 temp, qq, ps, sig, &
+                 cldfrac, liqwcin, icewcin, liqwpin, icewpin, &
+                 kount, ni, nk, nkm1)
+         call cldoppro_noMP1(fbus,vbus,taucs, omcs, gcs, taucl, omcl, gcl, &
+              liqwcin, icewcin, &
               liqwpin, icewpin, cldfrac, &
-              temp, sig, ps, zmg, zml, zmrk2, ni, &
+              temp, sig, ps, trnch, ni, &
               ni, nkm1, nk)
       endif
+
+      ! calculate diagnostic cloud variables
+      ! such as cloud cover, effective and true; cloud top temp and pressure
+
+      call diagno_clouds2(fbus, vbus,taucs, taucl,  &
+             zgztherm, cldfrac, &
+             temp, sig, ps, trnch, ni, &
+             ni, nkm1, nk)
 
       ! is this or next step a radiation timestep?
       thisstepisraduv = ((kntraduv_S /= '') .and. &
@@ -489,48 +474,6 @@ contains
          ! Initialize surface emissivity
          if (.not.rad_esfc) zemisr(:) = 1.0
 
-         IF_SIMISCCP: if (simisccp) then
-
-            ! ISCCP
-
-            ! seed random number generator
-
-            do i = 1, ni
-               ! generate the random number based on local latitude, longitude, hour
-               ! and julien day.  created so that the size of the seed should not
-               ! exceed 2^31-1.  if it does then there will be problems.
-
-               rseed = 1.0e5*((zdlat(i)+(pi/2.0))*2.0*pi+ zdlon(i)) &
-                    + hz*1.0e6 &
-                    + julien*100.0
-
-               iseed(i) = int(rseed)
-            end do
-
-            ! call random_seed(generator=2) ! specific to ibm
-            call random_seed(put=iseed)
-
-            ! define the cloud overlap parameters and horizontal variability
-
-            call prep_mcica(rlc_cf, rlc_cw, sigma_qcw, cldfrac, ni, il1, il2, nkm1)
-
-            ! generate sub-olumns of liquid and ice water contents
-
-            call mcica_cld_gen(cldfrac, liqwcin, icewcin, rlc_cf, rlc_cw, &
-                 sigma_qcw, temp, sig, ps, ni, il1, il2, nkm1, &
-                 ncldy, liqwcin_s, icewcin_s, cldtot)
-
-            ! call the ISCCP simulator
-
-            call isccp_sim_driver( &
-                 zitp, zictp, zitau, zicep, zitcf,  &! output
-                 zisun, &
-                 liqwcin_s, icewcin_s, ps, sig, shtj,         &! input
-                 il1, il2, ni, nkm1, nk, &
-                 zcosas, ztsrad, temp, qq, zmg, zml)
-
-         endif IF_SIMISCCP
-
          ! Use FK ozone above stratopause 1hPa and era5 (zo3ce) below
          if (.not.associated(zo3fk, zo3s)) zo3s = zo3fk  !kg /kg air mmr
          if (minval(zo3ce) >= 0.) then
@@ -613,7 +556,7 @@ contains
               zcf12, f113, f114, o2, zcosas, r0r, salb, zemisr, taucs, &
               omcs, gcs, taucl, omcl, gcl, &
               cldfrac, tauae, exta, exoma, exomga, &
-              fa, absa, lcsw, lclw, zmrk2, .not.DO_UV_ONLY, &
+              fa, absa, rad_sw, rad_lw, zmrk2, .not.DO_UV_ONLY, &
               il1, il2, ni, nkm1, nk)
 
          ! ti (t2): infrared (solar) cooling (heating) rate

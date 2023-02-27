@@ -3,14 +3,12 @@ module phybus
    public
    save
 
-#define PHYVARSDCL
-#include "phyvars.inc"
-   integer, dimension(:), allocatable :: tr_bus_offset
+#define PHYBUSINDDCL
+#include "array_operations.inc"
+#include "phys_arrays.inc"
+#include "phyvars_gem_extras.inc"
 
-   real, pointer :: entbus(:,:) => null()
-   real, pointer :: dynbus(:,:) => null()
-   real, pointer :: perbus(:,:) => null()
-   real, pointer :: volbus(:,:) => null()
+   integer, dimension(:), allocatable :: tr_bus_offset
 
 end module phybus
 

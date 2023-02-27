@@ -1,6 +1,7 @@
 cmake_minimum_required(VERSION 3.10)
 
-list(APPEND CMAKE_MODULE_PATH ${CMAKE_SOURCE_DIR}/cmake_rpn)
+#----- Append EC specific module path
+list(APPEND CMAKE_MODULE_PATH ${CMAKE_SOURCE_DIR}/cmake_rpn/modules $ENV{EC_CMAKE_MODULE_PATH})
 
 include(ec_init)           # Include EC specific cmake utils
 ec_git_version()           # Get the version from the git repository
@@ -17,25 +18,9 @@ enable_language(C)
 ec_build_info()            # Generate build include file
 include(ec_compiler_presets)
 
-# CMAKE_BUILD_TYPE can be one of Debug, Release, RelWithDebInfo, MinSizeRel
-if (NOT CMAKE_BUILD_TYPE)
-  message(STATUS "(EC) CMAKE_BUILD_TYPE can be one of Debug, Release, RelWithDebInfo, MinSizeRel")
-  set(CMAKE_BUILD_TYPE "RelWithDebInfo")
-  message(STATUS "(EC) No build type selected, default to ${CMAKE_BUILD_TYPE}")
-endif()
-message(STATUS "(EC) Configuring for ${CMAKE_BUILD_TYPE} build type")
-
 # To build without OpenMP, you have to add -DWITH_OPENMP=FALSE to the cmake command line
 set(WITH_OPENMP TRUE CACHE BOOL "Control whether to use OpenMP")
 include(ec_openmp)
-# necessary for rmn 19.7.0
-if (OPENMP_FOUND)
-  add_compile_definitions(WITH_OpenMP)
-  message(STATUS "(EC) Adding extra -DWITH_OpenMP")
-else()
-  add_compile_definitions(WITHOUT_OpenMP)
-  message(STATUS "(EC) Adding extra -DWITHOUT_OpenMP")
-endif()
 
 option(WITH_OPENACC "Build with OpenACC support" OFF)
 if (WITH_OPENACC)
@@ -70,7 +55,6 @@ if (("${CMAKE_Fortran_COMPILER_ID}" STREQUAL "Intel") AND NOT ("${CMAKE_SYSTEM_N
   endif()
 elseif("${CMAKE_Fortran_COMPILER_ID}" STREQUAL "GNU")
   set(CMAKE_Fortran_FLAGS_DEBUG "${CMAKE_Fortran_FLAGS_DEBUG} -Warray-temporaries -fdump-core")
-  set(CMAKE_Fortran_FLAGS_RELEASE "-O2 -ftree-vectorize")
   find_package(LAPACK)
   find_package(BLAS)
   if (EXTRA_CHECKS)
@@ -146,15 +130,11 @@ add_subdirectory(${CMAKE_SOURCE_DIR}/src src)
 
 # list of binaries depends on built sources
 list(APPEND BINARIES maingemdm cclargs_lite r.fstinfo r.filetype)
-if (NOT "${modelutils_SRC}" STREQUAL "" )
-  list(APPEND BINARIES yy2global flipit yydecode yyencode)
-endif()
-if (NOT "${rpnphy_SRC}" STREQUAL "" )
+list(APPEND BINARIES yy2global flipit yydecode yyencode)
+if ("${phy_SRC}" STREQUAL "rpnphy" )
   list(APPEND BINARIES feseri prphynml )
 endif()
-if (NOT "${gemdyn_SRC}" STREQUAL "" )
-  list(APPEND BINARIES gemgrid checkdmpart prgemnml toc2nml gem_monitor_output gem_monitor_end )
-endif()
+list(APPEND BINARIES gemgrid checkdmpart prgemnml toc2nml gem_monitor_output gem_monitor_end )
 
 install(TARGETS ${BINARIES} RUNTIME DESTINATION ${WORK_PREFIX}/bin)
 
@@ -162,7 +142,6 @@ add_custom_target(work
     COMMAND /bin/mkdir -p ${WORK_PREFIX}
     COMMAND /bin/mkdir -p ${WORK_PREFIX}/bin
     COMMAND /bin/ln -sf ${CMAKE_SOURCE_DIR}/configurations ${WORK_PREFIX}
-    COMMAND /bin/cp ${CMAKE_BINARY_DIR}/GEM-config ${WORK_PREFIX}
     COMMAND cd ${CMAKE_BINARY_DIR} && make install/local
 )
 

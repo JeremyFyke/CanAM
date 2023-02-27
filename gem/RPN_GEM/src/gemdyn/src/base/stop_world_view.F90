@@ -16,10 +16,10 @@
 !**s/r stop_world_view - Update status file and stop MPI
 
       subroutine stop_world_view
-      use phy_itf, only: phy_terminate
+      use phy_itf
       use step_options
       use gem_options
-      use dyn_fisl_options
+      use sol_options
       use ctrl
       use lun
       use path
@@ -29,10 +29,10 @@
       use numa
       use ptopo
       use version
-      use gem_timing
+      use omp_timing
       use omp_timing
       implicit none
-#include <arch_specific.hf>
+
       integer, external :: exfin
 
       character(len=256) :: postjob_S
@@ -67,8 +67,7 @@
       call gemtime ( Lun_out, 'END OF RUN', .true. )
       call memusage ( Lun_out )
 
-      call gemtime_stop ( 1 )
-      call gemtime_terminate( Ptopo_myproc, 'GEMDM' )
+      call gtmg_stop ( 1 )
       call gtmg_terminate( Ptopo_myproc )
 
 !     Free all one-sided MPI windows

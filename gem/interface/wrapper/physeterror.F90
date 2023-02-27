@@ -23,9 +23,9 @@ subroutine physeterror(F_from_S, F_msg_S)
    character(len=*), intent(in) :: &
         F_from_S, &  !# caller name
         F_msg_S      !# error message
-   !@author 
+   !@author
    !*@/
-#include <msg.h>
+#include <rmn/msg.h>
    !----------------------------------------------------------------
    call msg_toall(MSG_ERROR, '('//trim(F_from_S)//') '//trim(F_msg_S))
    phy_error_L = .true.

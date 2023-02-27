@@ -19,7 +19,7 @@
 
   use agcm_types_mod,  only : phys_arrays_type
   use agcm_types_mod,  only : phys_options
-  use phys_parm_defs,  only : switch_gas_chem
+  use agcm_types_mod,  only : phys_diag
   use psizes_19,       only : ilg, ilev, ntrac, levozc, levox, ioxtyp
   use chem_params_mod, only : nwflx
   use sdet_mod,        only : cossd, sinsd
@@ -155,12 +155,12 @@
         call xtchempam(xrow, throw, qrow, sgpp, dshj, shj,               &
                        pa%cszrol, zdayl, pressg, pa%sfrcrol,             &
                        ohphs, h2o2phs, ozchm, no3phs,                    &
-                       phys_options%xtrachem, dox4rox, doxdrox, noxdrox, &
+                       phys_diag%xtrachem, dox4rox, doxdrox, noxdrox,    &
                        zclf, zmratep, zfsnow, zfrain, zmlwc, zfevap,     &
                        clrfr, clrfs, zfsubl, atau, kount, dtadv,         &
                        ntrac, ilg, il1, il2, ilev, lev)
      !
-        if (phys_options%xtrachem) then
+        if (phys_diag%xtrachem) then
            pa%dox4row = pa%dox4row + dox4rox * saverad
            pa%doxdrow = pa%doxdrow + doxdrox * saverad
            pa%noxdrow = pa%noxdrow + noxdrox * saverad
@@ -173,14 +173,14 @@
                     ohphs, h2o2phs, ozchm, no3phs, hno3phs, nh3phs, nh4phs, &
                     wdldrox, wdlbrox, wdlorox, wdlsrox, slo3rox, slhprox,   &
                     phlrox, wdl4rox, wdl6rox, dox4rox, doxdrox, noxdrox,    &
-                    depbrol, phys_options%xtrachem,                         &
+                    depbrol, phys_diag%xtrachem,                            &
                     zclf, zmratep, zfsnow, zfrain, zmlwc, zfevap,           &
                     clrfr, clrfs, zfsubl, itrac, kount, dtadv,              &
                     ntrac, ilg, il1, il2, ilev, lev,                        &
   ! The following is used by gas-phase chemistry when it is active.
-                    wflxrox)
+                    wflxrox, phys_options%gas_chem)
      !
-     if (phys_options%xtrachem) then
+     if (phys_diag%xtrachem) then
         pa%phlrow = phlrox
         pa%wdldrow = pa%wdldrow + wdldrox * saverad
         pa%wdlbrow = pa%wdlbrow + wdlbrox * saverad
@@ -195,7 +195,7 @@
         pa%noxdrow = pa%noxdrow + noxdrox * saverad
      end if
 
-     if (switch_gas_chem) then
+     if (phys_options%gas_chem) then
         pa%wflxrow(:, 1:2) = pa%wflxrow(:, 1:2) + wflxrox(:, 1:2)*saverad
      end if
   end if

@@ -20,16 +20,13 @@ subroutine vraima3 (vtg,utg,tutg,tvtg,eg,ttg,sutg,svtg,xutg,xvtg, &
   !     * old model version used "BIG PEE" which acted like "-T".
   !
   implicit none
-  real, intent(inout) :: a
-  integer :: i
-  integer, intent(inout) :: ilev  !< Number of vertical levels \f$[unitless]\f$
-  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(inout) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
-  integer :: l
-  integer, intent(inout) :: levs  !< Number of moisture levels in the vertical \f$[unitless]\f$
-  integer, intent(inout) :: lon
-  integer :: n
-  integer, intent(inout) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
+  real, intent(in) :: a
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
+  integer, intent(in) :: levs  !< Number of moisture levels in the vertical \f$[unitless]\f$
+  integer, intent(in) :: lon
+  integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
 
   real, intent(inout), dimension(ilg,ilev) :: vtg !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: utg !< Variable description\f$[units]\f$
@@ -41,7 +38,7 @@ subroutine vraima3 (vtg,utg,tutg,tvtg,eg,ttg,sutg,svtg,xutg,xvtg, &
   real, intent(inout), dimension(ilg,ilev,ntrac) :: xvtg !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,levs) :: sutg !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,levs) :: svtg !< Variable description\f$[units]\f$
-  real*8, intent(in) , dimension(ilg) :: cosj !< Variable description\f$[units]\f$
+  real*8, intent(in) , dimension(lon) :: cosj !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -55,6 +52,9 @@ subroutine vraima3 (vtg,utg,tutg,tvtg,eg,ttg,sutg,svtg,xutg,xvtg, &
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
+  integer :: i
+  integer :: l
+  integer :: n
 
   !-------------------------------------------------------------------
   do l=1,ilev
@@ -85,7 +85,7 @@ subroutine vraima3 (vtg,utg,tutg,tvtg,eg,ttg,sutg,svtg,xutg,xvtg, &
   end do ! loop 400
   return
   !-----------------------------------------------------------------------
-end
+end subroutine vraima3
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

@@ -10,7 +10,6 @@ module cpl_gem_mod
                              glb_i0_j0, cpl_numproc, &
                              cpl_myproc, cpl_ptopo_color, cpl_debug_L, Grd_yinyang_L, &
                              cpl_window, cpl_comm_data
- use rpn_comm_itf_mod
  use, intrinsic :: iso_fortran_env, only: INT64, REAL64, REAL32, &
                                           stdout => output_unit, stderr => error_unit
 
@@ -37,7 +36,7 @@ module cpl_gem_mod
     !   Get global gem field, using the exchange name
     !   defined by "name"
     !
-    !   Currently returns a global field, ONLY on the 
+    !   Currently returns a global field, ONLY on the
     !   root task
     !
     !   Assumes cpl_bus_io has already been called
@@ -103,7 +102,7 @@ module cpl_gem_mod
     !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     ! VARIABLE IMPORT
     use cpl_gem_vars, only: cpl_recv_vars, cpl_recv_xch_names
-    
+
     implicit none
 
     ! INPUTS
@@ -672,7 +671,7 @@ module cpl_gem_mod
 
         if ( cpl_ptopo_color == 0 ) then
             ! We're on the root Yin task, which is the AGCM root within the agcm communicator
-             
+
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             ! Populate the Yin grid field
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -686,7 +685,7 @@ module cpl_gem_mod
 
         else
             ! We're on the root Yang task
-            
+
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             ! Receive send buffer from root Yin task, and populate grid_fld
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -721,7 +720,7 @@ module cpl_gem_mod
     call MPI_Win_Fence(0, cpl_window, ierr)
 
     if ( cpl_myproc == 0 ) then
-        
+
         !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         ! Populate local field on root grid tasks
         !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -732,7 +731,7 @@ module cpl_gem_mod
         end do
 
         !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        ! Place portion of grid field in RMA window to be 
+        ! Place portion of grid field in RMA window to be
         !   accessed by other tasks below
         !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         do proc_num = 2, cpl_numproc

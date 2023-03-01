@@ -11,14 +11,6 @@ file(GLOB PROJECT_F_FILES RPN_COMM*.F90  RPN_COMM*.f90)
 file(GLOB PROJECT_MPI_F_FILES RPN_MPI*.F90)
 list(APPEND PROJECT_F_FILES ${RPN_VERSION_FILE})
 
-# add cancpl files
-if (WITH_CANCPL)
-	file(GLOB CANCPL_F_FILES ${CANCPL_SRC_LOCATION}/*.F90)
-	file(GLOB CANCPL_INCLUDE_FILES ${CANCPL_SRC_LOCATION}/*.h)
-	list(APPEND PROJECT_F_FILES ${CANCPL_F_FILES})
-	list(APPEND PROJECT_INCLUDE_FILES ${CANCPL_INCLUDE_FILES})
-endif()
-
 #message(STATUS "(EC) RPN_COMM_VERSION_STRING = ${RPN_COMM_VERSION_STRING}")
 #message(STATUS "(EC) RPN_COMM_VERSION_MARKER = ${RPN_COMM_VERSION_MARKER}")
 
@@ -49,7 +41,7 @@ target_compile_options(
 add_executable(c_binding_extras c_binding_extras.c)
 add_custom_command(
   OUTPUT ${CMAKE_CURRENT_SOURCE_DIR}/c_binding_extras.hf
-  COMMAND ${CMAKE_CURRENT_BINARY_DIR}/c_binding_extras > ${CMAKE_CURRENT_SOURCE_DIR}/c_binding_extras.hf 
+  COMMAND ${CMAKE_CURRENT_BINARY_DIR}/c_binding_extras > ${CMAKE_CURRENT_SOURCE_DIR}/c_binding_extras.hf
   COMMENT "Generating c_binding_extras.hf"
   DEPENDS c_binding_extras
   BYPRODUCTS ${CMAKE_CURRENT_SOURCE_DIR}/c_binding_extras.hf
@@ -123,7 +115,7 @@ set(DISTINCLUDES
    RPN_COMM_is_null.inc
    ${CMAKE_CURRENT_BINARY_DIR}/RPN_COMM_interfaces.inc
    ${CMAKE_CURRENT_BINARY_DIR}/RPN_COMM_interfaces_int.inc
-   
+
    RPN_MPI.hf
    RPN_MPI_mpi_layout.hf
    RPN_MPI_macros.hf

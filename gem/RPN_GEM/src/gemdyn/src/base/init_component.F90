@@ -29,9 +29,11 @@
       use numa
       use omp_timing
       use version
+      use com_cpl, only: define_group
+      use rpn_comm_itf_mod
+      use rpn_comm, only: WORLD_COMM_MPI, WORLD_COMM_MPI_INIT
       implicit none
 
-      include 'rpn_comm.inc'
       include 'gemdyn_version.inc'
 #include <rmnlib_basics.hf>
 
@@ -57,7 +59,7 @@
                     'npex.', 'npey.', 'smtdyn.', 'smtphy.', 'ngrids.',&
                     'dom_start.', 'dom_end.', 'dom_last.', 'along_Y.',&
                     'input.', 'output.' ]
-                    
+
       val= [ '1  ', '1  ', '0  ', '0  ', '1  ', '0  ', '0  ', '0  ', '.t.', '   ', '   ' ]
       def= [ '1  ', '1  ', '0  ', '0  ', '1  ', '0  ', '0  ', '0  ', '.f.', '   ', '   ' ]
 
@@ -88,6 +90,9 @@
          if (Domains_ngrids == 2) Grd_yinyang_L = .true.
       endif
 
+      call define_group('atm', WORLD_COMM_MPI)
+      WORLD_COMM_MPI_INIT = .true.
+
       ! Obtain mydomain
       mydomain = RPN_COMM_get_my_domain(Domains_num, Domains_deb)
 
@@ -106,7 +111,7 @@
 
       Ptopo_alongY_L = alongY_L .or. (Ptopo_npey == 1)
       if (Ptopo_alongY_L) call RPN_COMM_set_petopo(1,999999)
-      
+
       ! Start MPI on a (Ptopo_npex x Ptopo_npey) processors topology and
       ! obtain Ptopo_myproc, Ptopo_numproc, Ptopo_mycol and Ptopo_myrow
       Ptopo_couleur= RPN_COMM_gridinit ( Ptopo_myproc,Ptopo_numproc, &
@@ -166,7 +171,7 @@
       end if
 
       call numa_init ()
-      
+
       ! Initialize OpenMP
       Ptopo_npeOpenMP = OMP_get_max_threads()
       if (Ptopo_nthreads_dyn < 1) Ptopo_nthreads_dyn=Ptopo_npeOpenMP

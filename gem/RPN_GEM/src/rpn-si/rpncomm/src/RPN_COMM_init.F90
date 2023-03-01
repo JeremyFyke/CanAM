@@ -20,7 +20,6 @@
 !InTf!
       subroutine RPN_COMM_mydomain (call_back, mydomain)             !InTf!
       use rpn_comm
-      use com_cpl, only: define_group
       implicit none                                                  !InTf!
 !
       external :: call_back                                          !InTf!
@@ -41,8 +40,7 @@
 
       if( .not. WORLD_COMM_MPI_INIT ) then ! world not set before, use MPI_COMM_WORLD
            WORLD_COMM_MPI_INIT=.true.
-           call define_group('atm', WORLD_COMM_MPI)
-           !WORLD_COMM_MPI=MPI_COMM_WORLD
+           WORLD_COMM_MPI=MPI_COMM_WORLD
       endif
 
       call mpi_comm_size (WORLD_COMM_MPI,pe_tot2,ierr)

@@ -105,8 +105,8 @@ subroutine hydlabt(lc,lg,lct,lgt,lctem,lctg,lctemg, &
     !    lctemg(mlcg) = 1000*l + k
     !  end do
     !end do
-    do l=1,ictemp1+1
-      do k=1,ignd
+    do k=1,ignd
+      do l=1,ictemp1+1
         mlcg         = mlcg+1
         lctemg(mlcg) = 1000*l + k
       end do
@@ -121,8 +121,8 @@ subroutine hydlabt(lc,lg,lct,lgt,lctem,lctg,lctemg, &
     end do
     !
     mlcg=0
-    do l=1,ictemp1+1
-      do k=1,ignd
+    do k=1,ignd
+      do l=1,ictemp1+1
         do m=1,ntld
           mlcg         = mlcg+1
           lctemg(mlcg) = 1000*l + k*m

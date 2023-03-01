@@ -45,6 +45,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
   use classicParams,      only : rsmn, qa50, vpda, vpdb, psga, psgb, delt_ => delt
   use ctemStateVars,      only : vrot, vgat, tracer, c_switch, ctem_tile, initRowVarsBioGeoChem
   use classStateVars,     only : class_gat, class_rot, initRowVarsPhysics
+  use landuseChange,      only : initializeLandCover
   use classGatherScatter, only : classGatherPrep
   use generalUtils,       only : findDaylength
 
@@ -219,6 +220,8 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
   real, dimension(ilg,im)   :: xdiffusrot !<
   real, dimension(ilg,ntld) :: co2rot             !< Variable description\f$[units]\f$
 
+  real, dimension(ilg,ntld) :: veg_mask
+
   ! =================================================================================
 
   ! FLAG: nml, ilmos, jlmos (needed below) are computed in gatprep/classGatherPrep  
@@ -230,16 +233,15 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
   if (nml > 0) then 
 
     !> FLAG: The CLASSIC timestep counter N is set to 0, which is used in main_core_driver to execute code
-    !! at the beginning of an offline run. But for CanAM, this probably needs to be done each time the 
-    !! routine is called.
+    !!       at the beginning of an offline run. 
   
-    !if ( kount == kstart ) N = 0
-    N = 0
+    if ( kount == kstart ) N = 0
+    !N = 0
   
     !> The daily averaging counter NCOUNT is set to 1, and the total number of
     !! timesteps in the day NDAY is calculated as the number of seconds
     !! in a day (86400) divided by the timestep length DELT.
-    !! For CanAM, it only matters when ncount == day in main_core_driver so that CTEM
+    !! For CanAM, it only matters when ncount == nday in main_core_driver so that CTEM
     !! runs at the end of a day. 
   
     nday = daylnt/nint(delt)
@@ -282,10 +284,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
     !> Initialize variables in preparation for the run
     call initRowVarsBioGeoChem
     call initRowVarsPhysics
-  
-    !> Regardless of whether lnduseon or not, we need to check the land cover that was read in
-    !! and assign the CLASS PFTs as they are not read in when ctem_on.
-    !call initializeLandCover  -- don't need if lnduseon since CLASS PFTS are set via luc routine?
   
     do l=1,ican
       rsmnrot(:,:,l) = rsmn(l)
@@ -396,8 +394,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
     
     class_rot%fclorow = pa%cldarol                    !< real, dimension(:) : 
     class_rot%depbrow = depbrow                       !< real, dimension(:) : 
-    
-    class_rot%igdrrot = pa%igdrrot                    !< integer, dimension(:,:) : 
+
     class_rot%albsrot = pa%anrot(:,1:ntld)            !< real, dimension(:,:) : 
     class_rot%cmairot = pa%mvrot                      !< real, dimension(:,:) : 
     class_rot%grorot  = pa%ttrot                      !< real, dimension(:,:) : 
@@ -443,7 +440,9 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
     ! FLAG: tgrot needs to be r8, even when code is compiled for 32-bit.
     class_rot%TBARROT = pa%tgrot                      !< real(r8), dimension(:,:,:) : 
   
-    class_rot%isndrot = pa%isndrot                    !< integer, dimension(:,:,:) : 
+    class_rot%igdrrot = nint(pa%igdrrot)              !< integer, dimension(:,:) : 
+    class_rot%isndrot = nint(pa%isndrot)              !< integer, dimension(:,:,:) : 
+
     class_rot%thicrot = pa%thicrot                    !< real, dimension(:,:,:) : 
     class_rot%thlqrot = pa%thlqrot                    !< real, dimension(:,:,:) : 
     class_rot%birot   = pa%birot                      !< real, dimension(:,:,:) : 
@@ -470,14 +469,14 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
     class_rot%rootrot = pa%rootrot                    !< real, dimension(:,:,:) : 
     class_rot%alicrot = pa%alicrot                    !< real, dimension(:,:,:) : 
     class_rot%alvcrot = pa%alvcrot                    !< real, dimension(:,:,:) : 
-    class_rot%fcanrot = pa%fcanrot                    !< real, dimension(:,:,:) : 
     class_rot%lnz0rot = pa%lnz0rot                    !< real, dimension(:,:,:) : 
     class_rot%tsfsrot = pa%tsfsrot                    !< real, dimension(:,:,:) : 
   
-    vrot%grclarearow  = arearow                       !< real, dimension(:) :
+    ! Convert arearow in m2 to km2.
+    vrot%grclarearow  = arearow * 1.0e-06             !< real, dimension(:) : 
   
-    vrot%lfstatus = pa%leafsrot                       !< integer, dimension(:,:,:) : 
-    vrot%pandays  = pa%posphrot                       !< integer, dimension(:,:,:) : 
+    vrot%lfstatus = nint(pa%leafsrot)                 !< integer, dimension(:,:,:) : 
+    vrot%pandays  = nint(pa%posphrot)                 !< integer, dimension(:,:,:) : 
     vrot%bleafmas = pa%bleafcrot                      !< real, dimension(:,:,:) :! 
   
     vrot%zolnc    = pa%zolncrot                       !< real, dimension(:,:,:) : 
@@ -518,12 +517,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
    
     vrot%rothrlos = pa%roothrot                       !< real, dimension(:,:,:) : 
    
-    ! FLAG: Input for lnduseon. Input to CanESM for these are yearly instead of monthly.
-    !       FYI: CLASS/CTEM lnduseon switch set to 1 (CLASSIC uses logical switch).
-    vrot%fcancmx  = pa%fcancrot                       !< real, dimension(:,:,:) : not used? 
-    vrot%pfcancmx = pa%prefrot                        !< real, dimension(:,:,:) : 
-    vrot%nfcancmx = pa%newfrot                        !< real, dimension(:,:,:) : 
-   
     vrot%alvsctm  = pa%calvcrot                       !< real, dimension(:,:,:) : 
     vrot%paic     = pa%paicrot                        !< real, dimension(:,:,:) : 
     vrot%slaic    = pa%slaicrot                       !< real, dimension(:,:,:) : 
@@ -556,14 +549,14 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
     vrot%dmoss             = pa%dmossrot              !< real, dimension(:,:) : 
     vrot%dry_season_length = pa%dryseason_lenrot      !< real, dimension(:,:) : 
     vrot%gdd5              = pa%gdd5rot               !< real, dimension(:,:) : 
-    vrot%colddays_harvest  = pa%colddays_harvrot      !< integer, dimension(:,:) :
-    vrot%colddays_leaffall = pa%colddays_lfalrot      !< integer, dimension(:,:) :
+    vrot%colddays_harvest  = nint(pa%colddays_harvrot)!< integer, dimension(:,:) :
+    vrot%colddays_leaffall = nint(pa%colddays_lfalrot)!< integer, dimension(:,:) :
     vrot%flhrloss_ns       = pa%flhrloss_nsrot        !< real, dimension(:,:,:) :
     vrot%flhrloss_s        = pa%flhrloss_srot         !< real, dimension(:,:,:) :
     vrot%lygleafmasmax     = pa%lygleafmasmaxrot      !< real, dimension(:,:,:) :
     vrot%lyrootmassmax     = pa%lyrootmassmaxrot      !< real, dimension(:,:,:) :
     vrot%lystemmassmax     = pa%lystemmassmaxrot      !< real, dimension(:,:,:) :
-    vrot%ipeatland         = pa%ipeatlandrot          !< integer, dimension(:,:) :
+    vrot%ipeatland         = nint(pa%ipeatlandrot)    !< integer, dimension(:,:) :
     vrot%nbleafmas         = pa%nbleafmasrot          !< real, dimension(:,:,:) :
     vrot%ngleafmas_ns      = pa%ngleafmas_nsrot       !< real, dimension(:,:,:) :
     vrot%ngleafmas_s       = pa%ngleafmas_srot        !< real, dimension(:,:,:) :
@@ -598,6 +591,9 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
     vrot%ngleafmas = vrot%ngleafmas_ns + vrot%ngleafmas_s
     vrot%nstemmass = vrot%nstemmass_ns + vrot%nstemmass_s
     vrot%nrootmass = vrot%nrootmass_ns + vrot%nrootmass_s
+
+    ! FLAG: Consider moving this section to after the call to main_core_driver. 
+    !       The only variable used before the call is emisgat and the full derived type name can be used instead.
   
     associate( &
       ilmos   => class_gat%ilmos,                   & !< integer, dimension(:) : index of gridcell corresponding to current element of gathered vector of land surface variables [ ]
@@ -820,6 +816,25 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
       end do
     !end if
 
+    ! Note: Input PFT fractions are now yearly instead of monthly.
+
+    if ( kount == kstart ) then
+      ! Ensure that all PFT fractions are zero for surface rock/glacier.
+      veg_mask = 1.0
+      where(pa%sandrot(:,:,1) < -2.5) veg_mask(:,:) = 0.0
+      do i = 1,ictem
+        pa%prefrot(:,:,i) = pa%prefrot(:,:,i) * veg_mask(:,:)
+        pa%newfrot(:,:,i) = pa%newfrot(:,:,i) * veg_mask(:,:)
+      end do
+      vrot%fcancmx  = pa%prefrot
+      call initializeLandCover    
+    else
+      class_rot%fcanrot = pa%fcanrot                  !< real, dimension(:,:,:) : 
+      vrot%fcancmx      = pa%fcancrot                 !< real, dimension(:,:,:) :
+    end if
+    vrot%pfcancmx = pa%prefrot                        !< real, dimension(:,:,:) : 
+    vrot%nfcancmx = pa%newfrot                        !< real, dimension(:,:,:) : 
+
     !***********************************************************************
     ! * Call CLASSIC.
     !***********************************************************************
@@ -830,8 +845,9 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
     ! Assign CanAM variables to equivalent CLASSIC variables.
     ! =================================================================================
   
-    ! Variables scattered out from CLASS.
+    ! Variables passed back out from CLASS.
   
+    pa%fcanrot = class_rot%fcanrot
     pa%tgrot   = class_rot%TBARROT 
     pa%thlqrot = class_rot%thlqrot 
     pa%thicrot = class_rot%thicrot 
@@ -847,6 +863,9 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
     pa%tavrot  = class_rot%tacrot  
     pa%qavrot  = class_rot%qacrot  
   
+    pa%igdrrot = class_rot%igdrrot 
+    pa%isndrot = class_rot%isndrot 
+
     pa%anrot(:,1:ntld)   = class_rot%albsrot 
     pa%tnrot(:,1:ntld)   = class_rot%tsnorot 
     pa%rhonrot(:,1:ntld) = class_rot%rhosrot 
@@ -869,7 +888,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
     pa%ailcrot    = vrot%ailc     
     pa%paicrot    = vrot%paic 
     pa%slaicrot   = vrot%slaic  
-    pa%fcancrot   = vrot%fcancmx
     pa%ailcgrot   = vrot%ailcg  
     pa%slairot    = vrot%slai  
     pa%calvcrot   = vrot%alvsctm
@@ -898,6 +916,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
     pa%cdebrot    = vrot%gavgltms 
     pa%chumrot    = vrot%gavgscms 
     pa%fcolrot    = vrot%nbp
+    pa%fcancrot   = vrot%fcancmx
     pa%prefrot    = vrot%pfcancmx 
     pa%newfrot    = vrot%nfcancmx
   

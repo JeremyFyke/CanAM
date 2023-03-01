@@ -6,12 +6,13 @@
 subroutine phystepinit(phys_arrays, ni, nk, trnch)
   use psizes_19
   use clip_boundary_values
-  use times_mod, only: kstart, kount
+  use times_mod,      only : kstart, kount
   use agcm_types_mod, only : phys_arrays_type
   use agcm_types_mod, only : options => phys_options
   use agcm_types_mod, only : diag_options => phys_diag
-  use tileinfo_mod, only : iulak, irlwt, irlic, iowat, iosic
-  use phys_consts, only : grav, tfrez, gtfsw, sicmin
+  use phy_options,    only : cplocn_l
+  use tileinfo_mod,   only : iulak, irlwt, irlic, iowat, iosic
+  use phys_consts,    only : grav, tfrez, gtfsw, sicmin
   use phybus
 
   use phy_options, only: debug_mem_L
@@ -127,8 +128,8 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
      phys_arrays%lw_ssa_sa_rol(:, :, 9) = read_ent_bus_2d('LWS9_ROW', ni, levsa, trnch)
   end if
 
-  if (kount /= 0) then
-     ! Load the SST from the entry bus after initial time (for non-coupled runs)
+  if (kount /= 0 .and. (.not. cplocn_l)) then
+     ! Load the SST read from input from the permanent bus after initial time (for non-coupled runs)
      ier = phymem_find(myphyvar, 'WRK_SST', F_npath='V', F_bpath='P', &
                           F_quiet=.true., F_shortmatch=.false.)
      vmeta => myphyvar(1)%meta

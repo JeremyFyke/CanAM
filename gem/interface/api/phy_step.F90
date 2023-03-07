@@ -69,7 +69,7 @@ contains
     istat = min(phyput_input_param(F_stepcount, F_stepdriver),istat)
     if (istat /= WB_OK) call msg(MSG_ERROR,'(phy_step)')
     
-    if ( F_stepcount == 0 ) then
+    if ( F_stepcount == 1 ) then
         call cpl_send_init_fields_to_cpl()
     end if
 

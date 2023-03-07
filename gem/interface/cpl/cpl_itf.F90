@@ -193,6 +193,9 @@ contains
             !
             !   Check if sending fields are necessary and
             !   execute sending if so.
+            !
+            !   NOTE: step count = 0 means we are going through
+            !       and AGCM init step! No transfers necessary
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             implicit none
 
@@ -209,17 +212,15 @@ contains
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             ! Begin by assuming we aren't sending anything
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            send_fields      = .false.
+            send_fields = .false.
 
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             ! Determine if we are sending anything
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            if ( present(force_send) .and. force_send ) then
-                ! ignore the step count and try to send coupling fields
-                send_fields = .true.
-            else
-                if ( F_stepcount == 0 ) then
-                    send_fields      = .true. 
+            if ( F_stepcount /= 0 ) then
+                if ( present(force_send) .and. force_send ) then
+                    ! ignore the step count and try to send coupling fields
+                    send_fields = .true.
                 else
                     time_elapsed = float(F_stepcount) * gem_step
                     if ( mod(time_elapsed, coupling_freq) == 0 ) then
@@ -259,6 +260,9 @@ contains
             !
             !   Check if we need to receive fields from the
             !   coupler and initiate communication if necessary
+            !
+            !   NOTE: step count = 0 means we are going through
+            !       and AGCM init step! No transfers necessary
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             implicit none
 
@@ -276,10 +280,8 @@ contains
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             ! Determine if we are sending anything
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            if ( F_stepcount == 0 ) then
-                recv_fields = .true. 
-            else
-                time_elapsed = float(F_stepcount) * gem_step
+            if ( F_stepcount /= 0 ) then
+                time_elapsed = float(F_stepcount - 1) * gem_step
                 if ( mod(time_elapsed, coupling_freq) == 0 ) then
                     recv_fields = .true.
                 end if
@@ -321,9 +323,6 @@ contains
           implicit none
           logical, intent(in) :: F_pcomm_L
 
-          ! Before shutting down the coupler, send the final physics fields to it so it can
-          !     store them in the restart. Step count will be ignored
-          call cpl_send_fields_to_cpl(F_stepcount = -99, force_send = .true. )
           return
       end subroutine cpl_terminate
 

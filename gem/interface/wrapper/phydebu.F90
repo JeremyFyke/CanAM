@@ -19,9 +19,8 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    use rpn_comm_itf_mod,  only: RPN_COMM_GRID
    use wb_itf_mod,        only: wb_get
    use phy_status,        only: PHY_ERROR, PHY_OK, phy_error_L
-   use phy_options,       only: delt, jdateo
-   use phybus,            only: entbus, perbus, dynbus, volbus
-   use phybusalloc,       only: phybusalloc1
+   use phy_options,       only: delt, jdateo, debug_mem_L
+   use phymem,            only: phymem_alloc
    use agcm_types_mod,    only: phys_dims, phys_options, phys_diag
    use msizes,            only: im, ntld, ntlk, ntwt, lonsz, &
                                 ilev, ilevp1, levs, lonsl, lonp, nlatj, &
@@ -109,7 +108,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    !          2) it reads the radiation files if necessary.
    !          3) it constructs the 3 main buses dictionaries.
    !*@/
-#include <msg.h>
+#include <rmn/msg.h>
 #include <rmnlib_basics.hf>
    character(len=512) :: fstfile
    integer :: rad_iu, sv_iu, tracers_ou
@@ -305,8 +304,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
       call open_close_fstfile(sv_iu, fstfile, 'C')
    end if
 
-   ! CONSTRUCTION OF THE 4 MAIN BUSES DICTIONARIES:
-   ! BUSENT, BUSDYN, BUSPER and BUSVOL
+   ! CONSTRUCTION OF THE MAIN BUSES DICTIONARIES:
    ! - - - - - - - - - - - - - - - - -
    call phybusinit(p_ni, p_nk)
    if (phy_error_L) then
@@ -314,8 +312,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
       return
    endif
 
-   nullify(entbus, perbus, dynbus, volbus)
-   ier = phybusalloc1(p_nj, entbus, perbus, dynbus, volbus)
+   ier = phymem_alloc(p_nj, debug_mem_L)
    if (phy_error_L .or. .not. RMN_IS_OK(ier)) return
 
    F_istat = PHY_OK

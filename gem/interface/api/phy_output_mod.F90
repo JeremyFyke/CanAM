@@ -37,7 +37,7 @@ module phy_output_mod
 !*@/
 !!!#include <arch_specific.hf>
 #include <rmnlib_basics.hf>
-#include <msg.h>
+#include <rmn/msg.h>
 
    interface phy_output
       module procedure phy_output0
@@ -48,22 +48,33 @@ module phy_output_mod
 contains
 
    !/@*
-   function phy_output0(F_step) result(F_istat)
+   function phy_output0(F_step, F_basedir_S) result(F_istat)
+      use rpn_comm_itf_mod,  only: RPN_COMM_GRID
       implicit none
       !@objective
       !@arguments
       integer,intent(in) :: F_step
+      character(len=*),intent(in) :: F_basedir_S
       !@return
       integer :: F_istat
    !*@/
       character(len=*),parameter :: OUTCFG_NAME = 'outcfg.out'
       integer,save :: reduc_core(4)
       integer(INT64),save :: jdateo = -1
+      integer :: mynode
       real(REAL64),save :: dt_8 = 0.D0
       character(len=1024),save :: outcfg_S,basedir_S
       character(len=1024) :: dateo_S,config_dir0_S,pwd_S
       !---------------------------------------------------------------------
       F_istat = RMN_OK
+
+      ! Save the TRACERS_INFO file to a suitable output directory
+      call rpn_comm_rank(RPN_COMM_GRID, mynode, F_istat)
+      if (mynode == 0) then
+         call system('mv TRACERS_INFO ' // trim(F_basedir_S) // '/../')
+      end if
+      return
+
       if (jdateo == -1) then
          F_istat = min(wb_get('time_run_start',dateo_S),F_istat)
          jdateo = jdate_from_print(dateo_S)
@@ -280,7 +291,7 @@ contains
       mykind = RMN_CONV_ARBITRARY
       do k=1,my_nk
          zp1 = real(k)
-         call convip(my_ip1list(k), zp1, mykind, RMN_CONV_P2IPNEW, ' ', .not.RMN_CONV_USEFORMAT_L)
+         call convip_plus(my_ip1list(k), zp1, mykind, RMN_CONV_P2IPNEW, ' ', .not.RMN_CONV_USEFORMAT_L)
       enddo
       !---------------------------------------------------------------------
       return

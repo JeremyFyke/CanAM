@@ -16,15 +16,16 @@
 !
  subroutine phybusinit(ni, nk)
   use phybus
-  use agcm_types_mod, only : options => phys_options
-  use agcm_types_mod, only : diag_options => phys_diag
-  use compar,     only : nrmfld, kextt, isdust, isdiag, isdnum
-  use msizes,     only : ntraca, ntracn, ntld, ilev, ilg, ntrac, im
-  use psizes_19,  only : ictem, ican, ignd, levozc, levwf, levair, nlklm, nrfp
-  use psizes_19,  only : nbs, nbl, levsa, levox, levoz
-  use tracers_info_mod, only: modl_tracers, num_agcm_tracers, indxa, indxna
-  use chem_params_mod,  only: levssad, nlvarc, nchdg, nlso4, nsfcem, nvdep, nwflx
+  use agcm_types_mod,   only : options => phys_options
+  use agcm_types_mod,   only : diag_options => phys_diag
+  use compar,           only : nrmfld, kextt, isdust, isdiag, isdnum
+  use msizes,           only : ntraca, ntracn, ntld, ilev, ilg, ntrac, im
+  use psizes_19,        only : ictem, ican, ignd, levozc, levwf, levair, nlklm, nrfp
+  use psizes_19,        only : nbs, nbl, levsa, levox, levoz
+  use tracers_info_mod, only : modl_tracers, num_agcm_tracers, indxa, indxna
+  use chem_params_mod,  only : levssad, nlvarc, nchdg, nlso4, nsfcem, nvdep, nwflx
   use tracers_defs_mod, only : tr_hzd, tr_massc, tr_min, tr_monot
+  use phy_options,      only : cplocn_l
 
   implicit none
   integer, intent(in) :: ni, nk
@@ -163,14 +164,13 @@
      trname = adjustl(modl_tracers(nn) % name)
      vdname = modl_tracers(nn) % lng_name
      bus_string = 'VN=' // trim(trname) // '; ON=' // trim(trname) // &
-                   & ';VD=' // trim(vdname) // ';VS=T;VB=P1'
+                   & ';VD=' // trim(vdname) // ';VS=T;VB=P0'
      call gesdict(ni, nk, tr_bus_offset(nn), trim(bus_string))
   end do
 
   return
  end subroutine phybusinit
 
-!!$OMP THREADPRIVATE (/ROW/)
 !!> \file
 !!> This is an example of adding text at the end of the routine.
 !!! Your detailed description of the routine can be put here, including scientific

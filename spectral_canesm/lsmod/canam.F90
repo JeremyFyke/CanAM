@@ -1865,7 +1865,6 @@ program canam
                   int(kount,kind=8),int(kfinal,kind=8),real(delt,kind=8),  &
                   rflndpak8,earth_radius,                                  &
                   lon_coord,lat_coord,gauss_wgt,cell_area,                 &
-                  logical(agcm_options%biogeochem,kind=4),                 &
                   logical(agcm_options%agcm_river_routing,kind=4))
 
 !    else

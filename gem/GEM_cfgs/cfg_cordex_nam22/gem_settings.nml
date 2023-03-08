@@ -92,8 +92,6 @@
 /
 
  &dyn_fisl
-  Sol_type_S = 'DIRECT'        , Sol_yyg_eps = 1.e-04
-
   Cstv_tstr_8     = 240.0
 
   Schm_nblendyy   = 1

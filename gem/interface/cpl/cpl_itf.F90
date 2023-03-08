@@ -1,0 +1,378 @@
+!-------------------------------------- LICENCE BEGIN ------------------------------------
+!Environment Canada - Atmospheric Science and Technology License/Disclaimer,
+!                     version 3; Last Modified: May 7, 2008.
+!This is free but copyrighted software; you can use/redistribute/modify it under the terms
+!of the Environment Canada - Atmospheric Science and Technology License/Disclaimer
+!version 3 or (at your option) any later version that should be found at:
+!http://collaboration.cmc.ec.gc.ca/science/rpn.comm/license.html
+!
+!This software is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+!without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+!See the above mentioned License/Disclaimer for more details.
+!You should have received a copy of the License/Disclaimer along with this software;
+!if not, you can write to: EC-RPN COMM Group, 2121 TransCanada, suite 500, Dorval (Quebec),
+!CANADA, H9P 1J3; or send e-mail to service.rpn@ec.gc.ca
+!-------------------------------------- LICENCE END --------------------------------------
+
+module cpl_itf
+
+    use mpi
+    use, intrinsic :: iso_fortran_env, only: REAL32, REAL64,        &
+                                             INT64,                 &
+                                             stdin => input_unit,   &
+                                             stdout => output_unit, &
+                                             stderr => error_unit
+    use cancpl_gem,  only: cpl_cancpl_init, cpl_cancpl_finalize_init
+    use cancpl_gem,  only: cpl_cancpl_send_fld, cpl_cancpl_recv_fld
+    use cancpl_gem,  only: cpl_cancpl_initiate_recv, cpl_cancpl_terminate_send
+    use cpl_gem_mod, only: cpl_init_grid_params, cpl_get_gem_fld
+    use cpl_gem_mod, only: cpl_scatter_gem_fld, cpl_store_temp_fld
+    use cpl_gem_vars,only: cpl_window, cpl_ocn_L
+
+    implicit none
+
+    !@authors Seinen, Clint
+    !@revision
+
+    !@objective
+    ! Fill the external interface (API) for the coupler package
+
+    ! Allow access to the full API
+    public
+
+    integer, parameter :: CPL_COMPATIBILITY_LVL = 2
+
+    external cpl_bus_io
+
+    real(kind = REAL32), private :: coupling_freq             ! seconds (currently hard coded for 3 hours)
+    real(kind = REAL32), private :: gem_step
+    integer, private :: myrank
+    integer, private :: model_communicator                    ! comm that encapsulates the entire model comm world (ocn, cpl, agcm)
+    integer, private :: rank_within_gridcomm
+    integer, private :: agcm_root_in_model_comm
+    character(32), allocatable, dimension(:) :: send_sequence ! defines the order of variables to be sent to the coupler
+    character(32), allocatable, dimension(:) :: recv_sequence ! defines the order of variables to be recv'd by the coupler
+
+contains
+      integer function cpl_nml (F_namelistf_S, F_unout)
+          implicit none
+!!!#include <arch_specific.hf>
+          character(len=*), intent(in) :: F_namelistf_S
+          integer, intent(in)          :: F_unout
+          cpl_nml= 0
+          if (F_namelistf_S == '' .and. F_unout >=0) print *,'cpl_nml (stub)',F_namelistf_S
+          return
+      end function cpl_nml
+
+      integer function cpl_init (F_path_S, F_print_L, F_unout, F_dateo, F_dt,    &
+                                 F_ni, F_nj, F_phy_gni, F_phy_gnj, F_nk,         &
+                                 F_phy_i0, F_phy_j0,                             &
+                                 F_isbeg, F_ntrac, F_im, F_iosic, F_iowat, itrac_co2, &
+                                 F_earths_radius, F_biogeochem_l, F_river_routing_l)
+
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            !> @author
+            !> Clint Seinen and Deji Akingunola
+            !
+            !> Initialize coupling
+            !
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+            implicit none
+!!!#include <arch_specific.hf>
+
+            ! INPUTS
+            character(len=*), intent(in) :: F_path_S
+            logical, intent(in)          :: F_print_L
+            integer, intent(in)          :: F_dateo, F_unout, F_nk, F_ni, F_nj, &
+                                            F_phy_gni, F_phy_gnj, F_phy_i0, F_phy_j0, &
+                                            F_ntrac, F_im, F_iosic, F_iowat, itrac_co2
+            integer, intent(in)          :: F_isbeg
+            logical, intent(in)          :: F_biogeochem_l, F_river_routing_l
+            real   , intent(in)          :: F_dt, F_earths_radius
+
+            ! LOCAL
+            integer :: steps_between_coupling_cycles, ierr
+            real(kind=REAL32), dimension(F_phy_gni,    F_phy_gnj   *2) :: cell_area_glb
+            real(kind=REAL32), dimension(F_phy_gni,    F_phy_gnj   *2) :: cell_weights_glb
+            real(kind=REAL32), dimension(F_phy_gni,    F_phy_gnj   *2) :: center_lon_coord_glb
+            real(kind=REAL32), dimension(F_phy_gni,    F_phy_gnj   *2) :: center_lat_coord_glb
+            real(kind=REAL32), dimension(F_phy_gni+1, (F_phy_gnj+1)*2) :: corner_lon_coord_glb
+            real(kind=REAL32), dimension(F_phy_gni+1, (F_phy_gnj+1)*2) :: corner_lat_coord_glb
+
+            ! EXTERNAL FUNCTIONS
+            ! TODO: any reason why we can't include cpl_gem_init in a module?
+            integer, external :: cpl_gem_init
+
+            !~~~~~~~~~~~~~~~~~~~~~~~~~
+            ! Intialize GEM machinery
+            !~~~~~~~~~~~~~~~~~~~~~~~~~
+            cpl_init = cpl_gem_init(F_path_S, F_print_L, F_unout, F_dateo, F_dt, &
+                                    F_ni, F_nj, F_phy_gni, F_phy_gnj, F_nk,      &
+                                    F_phy_i0, F_phy_j0,                          &
+                                    F_ntrac, F_im, F_iosic, F_iowat, itrac_co2,  &
+                                    F_biogeochem_l, F_river_routing_l,           &
+                                    rank_within_gridcomm)
+
+            ! gather global coordinate info onto root tasks for Yin/Yang
+            call cpl_init_grid_params(center_lon_coord_glb = center_lon_coord_glb, &
+                                      center_lat_coord_glb = center_lat_coord_glb, &
+                                      corner_lon_coord_glb = corner_lon_coord_glb, &
+                                      corner_lat_coord_glb = corner_lat_coord_glb, &
+                                      cell_area_glb = cell_area_glb,               &
+                                      cell_mask_glb = cell_weights_glb)
+
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            ! Initialize CanCPL machinery
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            ! Note that the global lon/lat arrays will only have valid data on root task
+            gem_step = F_dt
+            coupling_freq = F_isbeg
+            steps_between_coupling_cycles = coupling_freq / gem_step
+            call cpl_cancpl_init(number_of_longitudes  = F_phy_gni,               &
+                                 number_of_latitudes   = F_phy_gnj,               &
+                                 yinyang_center_lons   = center_lon_coord_glb,    &
+                                 yinyang_center_lats   = center_lat_coord_glb,    &
+                                 yinyang_corner_lons   = corner_lon_coord_glb,    &
+                                 yinyang_corner_lats   = corner_lat_coord_glb,    &
+                                 yinyang_cell_areas    = cell_area_glb,           &
+                                 yinyang_panel_weights = cell_weights_glb,        &
+                                 earths_radius         = F_earths_radius,         &
+                                 agcm_timestep         = F_dt,                    &
+                                 with_biogeochem       = F_biogeochem_l,          &
+                                 model_comm            = model_communicator,      &
+                                 agcm_root             = agcm_root_in_model_comm, &
+                                 send_sequence         = send_sequence,           &
+                                 recv_sequence         = recv_sequence,           &
+                                 number_of_steps_between_coupling = steps_between_coupling_cycles)
+
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            ! Store model communicator rank
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            call MPI_comm_rank(model_communicator, myrank, ierr)
+
+            return
+      end function cpl_init
+
+      subroutine cpl_send_init_fields_to_cpl()
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            !> @author
+            !> Clint Seinen
+            !
+            !   Send (additional) initialization fields to the
+            !   coupler that aren't available during the cpl_init
+            !   call.
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            implicit none
+            real, allocatable, dimension(:,:) :: global_fld
+
+            ! pull init fields into bus work space
+            call cpl_bus_io("INIT")
+
+            ! get a global version of the FLND
+            call cpl_get_gem_fld(global_fld, name = "FLND")
+
+            ! send to the coupler
+            if ( myrank == agcm_root_in_model_comm ) then
+                call cpl_cancpl_send_fld(global_fld, "FLND")
+            end if
+
+            ! finalize coupler initialization
+            call cpl_cancpl_finalize_init()
+
+            ! Clean up
+            if ( allocated(global_fld) ) then
+                deallocate(global_fld)
+            end if
+      end subroutine cpl_send_init_fields_to_cpl
+
+      subroutine cpl_send_fields_to_cpl(F_stepcount, force_send)
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            !> @author
+            !> Clint Seinen
+            !
+            !> Send coupling fields to the coupler
+            !
+            !   Check if sending fields are necessary and
+            !   execute sending if so.
+            !
+            !   NOTE: step count = 0 means we are going through
+            !       and AGCM init step! No transfers necessary
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            implicit none
+
+            ! INPUTS
+            integer, intent(in) :: F_stepcount
+            logical, intent(in), optional :: force_send
+
+            ! LOCAL
+            integer :: i
+            real    :: time_elapsed
+            logical :: send_fields
+            real, allocatable, dimension(:,:) :: global_fld
+
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            ! Begin by assuming we aren't sending anything
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            send_fields = .false.
+
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            ! Determine if we are sending anything
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            if ( F_stepcount /= 0 ) then
+                if ( present(force_send) .and. force_send ) then
+                    ! ignore the step count and try to send coupling fields
+                    send_fields = .true.
+                else
+                    time_elapsed = float(F_stepcount) * gem_step
+                    if ( mod(time_elapsed, coupling_freq) == 0 ) then
+                        send_fields = .true.
+                    end if
+                end if
+            end if
+
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            ! Send coupling fields if necessary
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            if ( send_fields ) then
+                call cpl_bus_io("SEND")
+                do i = 1, size(send_sequence)
+                    call cpl_get_gem_fld(global_fld, name = trim(send_sequence(i)))
+                    if ( myrank == agcm_root_in_model_comm ) then
+                        call cpl_cancpl_send_fld(global_fld, trim(send_sequence(i)) )
+                    end if
+                end do
+                call cpl_cancpl_terminate_send(myrank) ! tell the coupler we're done
+            end if
+
+            !~~~~~~~~~~
+            ! Clean up
+            !~~~~~~~~~~
+            if ( allocated(global_fld) ) then
+                deallocate(global_fld)
+            end if
+      end subroutine cpl_send_fields_to_cpl
+
+      subroutine cpl_receive_fields_from_cpl(F_stepcount)
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            !> @author
+            !> Clint Seinen
+            !
+            !> Receive coupling fields from the coupler
+            !
+            !   Check if we need to receive fields from the
+            !   coupler and initiate communication if necessary
+            !
+            !   NOTE: step count = 0 means we are going through
+            !       and AGCM init step! No transfers necessary
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            implicit none
+
+            ! INPUTS
+            integer, intent(in) :: F_stepcount
+
+            ! LOCAL
+            integer :: i
+            real    :: time_elapsed
+            logical :: recv_fields
+            real, allocatable, dimension(:,:) :: global_fld
+
+            recv_fields = .false.
+
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            ! Determine if we are sending anything
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            if ( F_stepcount /= 0 ) then
+                time_elapsed = float(F_stepcount - 1) * gem_step
+                if ( mod(time_elapsed, coupling_freq) == 0 ) then
+                    recv_fields = .true.
+                end if
+            end if
+
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            ! Receive main coupling fields if necessary
+            !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            if ( recv_fields ) then
+                call cpl_cancpl_initiate_recv(myrank) ! tell the coupler we're ready
+                do i = 1, size(recv_sequence)
+                    if ( myrank == agcm_root_in_model_comm ) then
+                        ! receive the field and put it into the temporary storage space
+                        !   on the root node
+                        call cpl_cancpl_recv_fld(global_fld, trim(recv_sequence(i)))
+                        call cpl_store_temp_fld(global_fld)
+                    end if
+                    ! scatter the temporary stored field across processes
+                    call cpl_scatter_gem_fld(name = trim(recv_sequence(i)))
+                end do
+                !call cpl_bus_io("RECV") ! update the bus with the new values
+            end if
+
+            !~~~~~~~~~~
+            ! Clean up
+            !~~~~~~~~~~
+            if ( allocated(global_fld) ) deallocate(global_fld)
+      end subroutine cpl_receive_fields_from_cpl
+
+      subroutine cpl_send_init (F_stepcount, F_stepdriver)
+          implicit none
+
+            ! INPUTS
+          integer, intent(in) :: F_stepcount
+          integer, intent(in) :: F_stepdriver
+
+          if (.not. cpl_ocn_L) return
+
+          if ( F_stepcount == 0 ) then
+             call cpl_send_init_fields_to_cpl()
+          end if
+
+          call cpl_receive_fields_from_cpl(F_stepcount)
+
+      end subroutine cpl_send_init
+
+      subroutine cpl_send_end (F_stepcount)
+          implicit none
+
+            ! INPUTS
+          integer, intent(in) :: F_stepcount
+
+          if (.not. cpl_ocn_L) return
+          call cpl_send_fields_to_cpl(F_stepcount)
+
+      end subroutine cpl_send_end
+
+      subroutine cpl_restart (F_WorR_S)
+          implicit none
+!!!#include <arch_specific.hf>
+          character(len=*),intent(in) :: F_WorR_S
+          if (CPL_COMPATIBILITY_LVL == 0) print *,'cpl_restart (stub)', F_WorR_S
+          return
+      end subroutine cpl_restart
+
+      subroutine cpl_terminate (F_pcomm_L)
+          implicit none
+          logical, intent(in) :: F_pcomm_L
+
+          integer ierr
+
+          if (.not. cpl_ocn_L) return
+
+          ! Before shutting down the coupler, send the final physics fields to it so it can
+          !     store them in the restart. Step count will be ignored
+          call cpl_send_fields_to_cpl(F_stepcount = -99, force_send = .true. )
+
+          ! Free the coupling interface's one-sided MPI windows
+          call MPI_Win_free(cpl_window, ierr)
+
+          return
+      end subroutine cpl_terminate
+
+      subroutine cpl_snapshot (F_mode)
+          implicit none
+!!!#include <arch_specific.hf>
+          character(len=*), intent(in) :: F_mode
+          if (CPL_COMPATIBILITY_LVL == 0) print *,'cpl_snapshot (stub)', F_mode
+          return
+      end subroutine cpl_snapshot
+
+end module cpl_itf

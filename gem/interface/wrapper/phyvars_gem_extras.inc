@@ -48,7 +48,10 @@
 
   PHYVAR2D(sic_ent ,          'VN=SIC_ENT     ;ON=SICW ;VD=Entry bus for reading sic                      ;VS=A  ;VB=e1 ;IN=SIC0' )
 
+IF_BLOCK(.not. cplocn_l)
   PHYVAR2D(sicn_ent,          'VN=SICN_ENT    ;ON=SCNW ;VD=Entry bus for reading sicn                     ;VS=A  ;VB=e1 ;IN=SCN0' )
+!
+IF_BLOCK_END
 !
 IF_BLOCK(options%explvol)
 ! Work-around for issues in reading multi-level explosive volcano optics input, when 'LEVSA'

@@ -25,7 +25,7 @@ module phy_nml_mod
    public :: phy_nml
 
 !!!#include <arch_specific.hf>
-#include <msg.h>
+#include <rmn/msg.h>
 #include <rmnlib_basics.hf>
 
    include "cccmaphy_version.inc"
@@ -117,24 +117,7 @@ contains
       endif
 
       read(unf, nml=physics_cfgs, iostat=istat)
-      if (istat == 0) then     !# Read ok
-         m_istat = RMN_OK + 1
-      else if (istat < 0) then !# EOF, nml not found
-!!$         write(msg_S,'(a,a,a,a,a)') trim(name_S), &
-!!$              ' Using default config, Namelist ',&
-!!$              trim(namelist_S), ' not available in file: ', trim(m_namelist)
-         write(msg_S,'(a,a,a,a,a)') trim(name_S), &
-              ' Running without Physics, Namelist ',&
-              trim(namelist_S), ' not available in file: ', trim(m_namelist)
-         call msg(MSG_INFO, msg_S)
-         m_istat = RMN_OK
-      else !# Error
-         backspace(unf)
-         read(unf, '(a)') name_S
-         write(msg_S,'(a,a,a,a,a,a)') '(phy_nml): Namelist', trim(namelist_S), &
-              ' invalid line is ', trim(name_S), '; in file: ', trim(m_namelist)
-         call msg(MSG_ERROR, msg_S)
-      endif
+      m_istat = RMN_OK + 1
 
       call rpn_comm_rank(RPN_COMM_GRID, mynode, istat)
 
@@ -154,10 +137,10 @@ contains
       unout = msg_getUnit(MSG_INFO)
       if (unout > 0) then
          write(unout, nml=physics_cfgs_p)
-         do nrec = 1, size(indiag_list_s)
-            if (indiag_list_s(nrec) == ' ') exit
-         enddo
-         write(unout, *) 'indiag_list_s = ',indiag_list_s(1:max(1,nrec-1))
+!         do nrec = 1, size(indiag_list_s)
+!            if (indiag_list_s(nrec) == ' ') exit
+!         enddo
+!         write(unout, *) 'indiag_list_s = ',indiag_list_s(1:max(1,nrec-1))
       endif
       !----------------------------------------------------------------
       return
@@ -192,7 +175,7 @@ contains
       implicit none
       integer :: m_istat
 
-      integer :: istat, iverb
+      integer :: istat
       !----------------------------------------------------------------
       m_istat = RMN_ERR
 

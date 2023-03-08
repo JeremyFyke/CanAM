@@ -1,0 +1,80 @@
+# How to get, compile and run GEM at the CMC.
+# For general information, a setup script and information on Maestro, see
+# README_general file
+
+Warning: 5.2_cmake and dev branches use submodules. Make sure you follow the
+instructions below.
+
+# getting gem git repository
+# choose one of the following methods
+
+# 1. cloning only the necessary component (cmake_rpn):
+git clone --branch 5.2_cmake --recurse-submodules=":(exclude)src/rpn-si/*" 5.2_cmake git@gitlab.science.gc.ca:cpi001/gem-devel.git
+cd gem-devel
+
+# 2. or cloning everything, including rpn-si libraries (rmn, vgrid, rpncomm, tdpack) in one step
+git clone --branch 5.2_cmake --recursive git@gitlab.science.gc.ca:cpi001/gem-devel.git
+cd gem-devel
+
+# 3. or cloning in several steps
+git clone git@gitlab.science.gc.ca:cpi001/gem-devel.git
+cd gem-devel
+git checkout 5.2_cmake
+# Update rpn-si libraries and cmake_rpn submodules
+git submodule update --init --recursive
+
+# preparing gem-devel compilation
+./scripts/link-dbase.sh
+
+# if you want, create your own branch
+git checkout -b mybranch
+
+. ./.eccc_setup_intel
+
+# Or with gnu
+# Please note you cannot compile with Intel and then with GNU in the same shell
+# Please also note that you should compile with RPN-SI libraries sources on science
+. ./.eccc_setup_gnu
+
+# Before the first build, or if you made important changes (such as updating
+# other submodules, or adding or removing source files):
+. ./.initial_setup
+
+# building and installing GEM
+# see Makefile for options
+# for example, make cmake-all compiles everything: we need to
+# update rpn-si submodules to use it (see above)
+# make cmake compiles only gemdyn, modelutils and rpnphy
+make cmake
+# compile
+make -j
+# install in working directory
+make work
+# you can also use make -j work to compile and install in the same step.
+
+# running GEM: example
+cd $GEM_WORK
+runprep.sh -dircfg ./configurations/GEM_cfgs_LU_FISL_H
+runmod.sh -dircfg ./configurations/GEM_cfgs_LU_FISL_H
+
+# structure of the working environment
+The following environment variables are created (examples):
+- GEM_DIR=/users/dor/armn/cpi/local/gem-devel_ubuntu-18.04-amd64-64-intel-19.0.3.199
+- GEM_GIT_DIR=/users/dor/armn/cpi/ords/gem/gem-devel
+- GEM_WORK=work-ubuntu-18.04-amd64-64-intel-19.0.3.199
+- GEM_ARCH=ubuntu-18.04-amd64-64-intel-19.0.3.199
+- COMPILER_SUITE=intel
+- COMPILER_VERSION=19.0.3.199
+
+The structure of the build and work directories is different whether the $storage_model environment variable exists:
+
+- Example if $storage_model exists:
+  - GEM_DIR=/users/dor/armn/cpi/local/gem-devel_ubuntu-18.04-amd64-64-intel-19.0.3.199
+  - in GEM_GIT_DIR:
+    . build-ubuntu-18.04-amd64-64-intel-19.0.3.199 -> /local/drive1/armn/armncpi/storage/goas/gem-devel_ubuntu-18.04-amd64-64-intel-19.0.3.199/build
+    . work-ubuntu-18.04-amd64-64-intel-19.0.3.199 -> /local/drive1/armn/armncpi/storage/goas/gem-devel_ubuntu-18.04-amd64-64-intel-19.0.3.199/work
+
+- Example if $storage_model doesn't exist:
+  - GEM_DIR=/users/dor/armn/cpi/ords/gem/gem-devel
+  - build-ubuntu-18.04-amd64-64-intel-19.0.3.199
+  - work-ubuntu-18.04-amd64-64-intel-19.0.3.199

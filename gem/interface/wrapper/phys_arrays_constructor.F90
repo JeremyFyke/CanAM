@@ -3,7 +3,7 @@
 
   contains
 
-  subroutine phys_arrays_constructor(pa, p, psiz, v, vsiz)
+  subroutine phys_arrays_constructor(pa, p, v)
 ! Dimensions that are defined in other modules
     use phybus
     use agcm_types_mod,  only : phys_arrays_type
@@ -19,10 +19,8 @@
     implicit none
     type(phys_arrays_type), intent(inout) :: pa
 
-    integer, intent(in) :: psiz !<
-    integer, intent(in) :: vsiz !<
-    real, target, dimension(psiz), intent(in) :: p !< Physics permanent bus
-    real, target, dimension(vsiz), intent(in) :: v !< Physics volatile bus
+    real, dimension(:), pointer, contiguous :: p !< Physics permanent bus
+    real, dimension(:), pointer, contiguous :: v !< Physics volatile bus
 
 #  undef PHYPTRDCL
 #  undef PHYARRDCL

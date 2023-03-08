@@ -502,7 +502,7 @@ IF_BLOCK_END
   !     * general tracer arrays.
   !
   MKARR2DN(xfsrow,           xfspak,               ILG,NTRAC             , XFxx, Average surface flux injection of tracer. [Kg/{m2-sec}]                                ,  p, 0, )
-  MKARR2DN(xsfxrol,          xsfxpal,              ILG,NTRAC             , XMxx, Specified mid-monthly surface flux injection of any generalized tracer [Kg/{m2-sec}]   ,  p, 1, )
+  MKARR2DN(xsfxrol,          xsfxpal,              ILG,NTRAC             , XMxx, Specified mid-monthly surface flux injection of any generalized tracer [Kg/{m2-sec}]   ,  p, 0, )
   MKARR2DN(xsfxrow,          xsfxpak,              ILG,NTRAC             , XSxx, Instantaneous surface flux injection of tracer [Kg/{m2-sec}]                           ,  p, 0, )
   MKARR2DN(xsrfrol,          xsrfpal,              ILG,NTRAC             , XLxx, Average lowest layer tracer amount over coupling interval [Kg/Kg]                      ,  p, 0, )
   MKARR2DN(xsrfrow,          xsrfpak,              ILG,NTRAC             , XKxx, Average lowest layer tracer amount over save interval [Kg/m3]                          ,  p, 0, )
@@ -553,7 +553,7 @@ IF_BLOCK_END
 ! * These set of arrays do not to be pack'ed in the spectral model
 !
 IF_BLOCK(PACKING_OPTION)
-  MKARR1DN(phierow,          phiepak,              ILG                   , PHIE, Orientation angle of due east relative to the local zonal direction for GWD [dimension ,  p, 1, )
+  MKARR1DN(phierow,          phiepak,              ILG                   , PHIE, Orientation angle of due east relative to the local zonal direction for GWD [dimension ,  p, 0, )
   MKARR1DN(flkrrow,          flkrpak,              ILG                   , FLKR, Fraction of resolved lake in grid cell {this is zero in this model version}. [dimensio ,  p, 1, )
   MKARR1DN(flkurow,          flkupak,              ILG                   , FLKU, Fraction of unresolved lake in grid cell. [dimensionless]                              ,  p, 1, )
   MKARR1DN(flndrow,          flndpak,              ILG                   , FLND, Fraction of land in grid cell. [dimensionless]                                         ,  p, 1, )
@@ -732,8 +732,8 @@ IF_BLOCK_END
   MKARR3DN(stemhrot,         stemhpat,             ILG,NTLD,ICTEM        , HSHL, Stem harvest loss for crop PFTs [KgC/m2]                                               ,  p, 1, )
   MKARR3DN(roothrot,         roothpat,             ILG,NTLD,ICTEM        , HRHL, Root harvest loss for crops PFTs [KgC/m2]                                              ,  p, 1, )
   MKARR3DN(tempcrot,         tempcpat,             ILG,NTLD,2            , HTMP, Cold days counter for tracking days below a certain temperature threshold for NDL DCD  ,  p, 1, )
-  MKARR3DN(ailcbrot,         ailcbpat,             ILG,NTLD,ICTEM        , AILB, Brown LAI for CTEM PFTs [m2/m2]                                                        ,  p, 1, )
-  MKARR3DN(bmasvrot,         bmasvpat,             ILG,NTLD,ICTEM        , BMSV, Above-ground biomass for CTEM PFTs [KgC/m2]                                            ,  p, 1, )
+  MKARR3DN(ailcbrot,         ailcbpat,             ILG,NTLD,ICTEM        , AILB, Brown LAI for CTEM PFTs [m2/m2]                                                        ,  p, 0, )
+  MKARR3DN(bmasvrot,         bmasvpat,             ILG,NTLD,ICTEM        , BMSV, Above-ground biomass for CTEM PFTs [KgC/m2]                                            ,  p, 0, )
   MKARR3DN(veghrot,          veghpat,              ILG,NTLD,ICTEM        , VEGH, Vegetation height for CTEM PFTs [m]                                                    ,  p, 0, )
   MKARR3DN(rootdrot,         rootdpat,             ILG,NTLD,ICTEM        , ROTD, 95% rooting depth [m]                                                                  ,  p, 0, )
   MKARR3DN(prefrot,          prefpat,              ILG,NTLD,ICTEM        , FCNP, Previous month_s fractional coverage of CTEM PFTs [fraction]                           ,  p, 1, )
@@ -810,7 +810,7 @@ IF_BLOCK_END
   MKARR1DN(vtaurow,          vtaupak,              ILG                   , VTAU, Explosive volcano optical thickness [dimensionless]                                    ,  p, 0, )
   MKARR1DN(troprow,          troppak,              ILG                   , TROP, Tropopause height [m]                                                                  ,  p, 0, )
 IF_BLOCK(options%explvol)
-  MKARR1DN(vtaurol,          vtaupal,              ILG                   , VTAL, Target interpolation field for VTAU [dimensionless]                                    ,  p, 1, )
+  MKARR1DN(vtaurol,          vtaupal,              ILG                   , VTAL, Target interpolation field for VTAU [dimensionless]                                    ,  p, 0, )
  MKSARR3DN(sw_ext_sa_row,    sw_ext_sa_pak,        ILG,LEVSA,NBS         , SWEx, Stratospheric aerosol extinction at solar wavelengths from forcing [1/m]               ,  p, 0, )
  MKSARR3DN(sw_ext_sa_rol,    sw_ext_sa_pal,        ILG,LEVSA,NBS         , SLEx, Stratospheric aerosol extinction at solar wavelengths from forcing [1/m]               ,  p, 0, )
  MKSARR3DN(sw_ssa_sa_row,    sw_ssa_sa_pak,        ILG,LEVSA,NBS         , SWSx, Stratospheric aerosol single scattering albedo at solar wavelengths from forcing       ,  p, 0, )

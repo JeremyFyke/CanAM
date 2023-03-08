@@ -21,9 +21,6 @@
    use inputio_mod,       only: inputio_t, inputio_add, inputio_nbvar
    use rpn_comm_itf_mod,  only: RPN_COMM_GRID
 
-   !GEMDYN module
-   use out_mod, only : Out_dirname_S
-
    implicit none
 
    integer, intent(in) :: F_stepcount     !< Step count incrementing from 0
@@ -122,11 +119,6 @@
       israd = max(1,nint(israd / delt)) ! 6 or 24 hrs output for gemlam cryj
       issp  = max(1,nint(issp / delt))  ! 1/2 day
       istr  = max(1,nint(istr / delt))  ! 1 day
-
-      ! Save the TRACERS_INFO file is a suitable output directory
-      if (mynode == 0) then
-         call system('mv TRACERS_INFO ' // trim(Out_dirname_S) // '/../')
-      end if
 
    else
       ! Increment physics step count

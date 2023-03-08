@@ -2,7 +2,6 @@ BUILDINFO
 __build__
 __dist__
 *.orig
-build*
 .rde.*
 .linkit.log
 BINMOD
@@ -16,10 +15,10 @@ Makefile.rules.mk
 MODEL_inrep
 cccdeck/*.dk.ftn
 .ccc_cards
-# following are created by linkit on xc50 
+# following are created by linkit on xc50
 Makefile.user.root.mk
 bin
-include
 lib
 share
+include/cccmaphy_version.inc
 

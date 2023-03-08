@@ -14,7 +14,7 @@
                          qlwc, qiwc, qc, rhc, dshj, shj, shtj, dzth, snow, rainls,     &
                          qcwvar, zfevap, zmratep, zfsnow, zmlwc, zfrain, zfsubl, zcdn, &
                          clrfr, clrfs, rmixrol, smixrol, rrefrol, srefrol, qtn, hmn,   &
-                         il1, il2, lev, dtadv, ipam, saverad)
+                         il1, il2, lev, dtadv, ipam, saverad, qcw)
   use agcm_types_mod, only : phys_arrays_type
   use agcm_types_mod, only : phys_options
   use agcm_types_mod, only : phys_diag
@@ -58,6 +58,8 @@
   real, intent(out)  , dimension(ilg,ilev)       :: srefrol !<
   real, intent(out)  , dimension(ilg,ilev)       :: qtn !<
   real, intent(out)  , dimension(ilg,ilev)       :: hmn !<
+  real, intent(out)  , dimension(ilg)            :: qcw !< total condensed water/ice (both phases)\f$[kg/kg]\f$
+
   !
   !     * vertical levelling information.
   !
@@ -170,7 +172,7 @@
               evprox, frhrox, frkrox, frsrox,                      &
               mltirox, mltsrox, raclrox, rainrox,                  &
               sacirox, saclrox, snowrox, subrox, sedirox, qtn, hmn,&
-              phys_options%use_tke)
+              phys_options%use_tke,qcw)
 
   if (phys_diag%canam_mach .or. phys_diag%xtrals) then
      do jk=1,ilev

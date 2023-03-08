@@ -28,7 +28,8 @@ subroutine lightning (cape,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
   integer, intent(in), dimension(ilg)      :: jb  !< level index of cloud-base\f$[unitless]\f$
 
   real, intent(in), dimension(ilg,ilev) :: qh !< specific humidity\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: qs !< saturation mixing ratio\f$[units]\f$
+ ! real, intent(in), dimension(ilg,ilev) :: qs !< saturation mixing ratio\f$[units]\f$
+  real, intent(in), dimension(ilg     ) :: qs !< mixed phase saturation mixing ratio\f$[kg/kg]\f$
   real, intent(in), dimension(ilg,ilev) :: p  !< pressure\f$[mb]\f$
   real, intent(in), dimension(ilg)      :: radj !< latitude \f$[radians]\f$
   real, intent(in), dimension(ilg)      :: phis !< surface geopotential \f$[m2/sec2]\f$
@@ -120,15 +121,15 @@ subroutine lightning (cape,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
   do i=il1,il2
      do k=1,ilev
         cwv(i) = cwv(i) + qh(i,k)*dp(i,k)
-        cwv_sat(i) = cwv_sat(i) + qs(i,k)*dp(i,k)
+        cwv_sat(i) = cwv_sat(i) + qs(i)/ilev*dp(i,k)
      enddo
   enddo
   do i=il1,il2
      r(i) = cwv(i)/cwv_sat(i)
   enddo
 
-     sum_r        = sum(r(il1:il2))
-     sum_cape    = sum(cape(il1:il2))
+     sum_r      = sum(r(il1:il2))
+     sum_cape   = sum(cape(il1:il2))
      sum_patlcl = sum(patlcl(il1:il2))
 
      ! standardize the input variables, cape, p(lcl), and r (add an 's'):

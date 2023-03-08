@@ -1951,12 +1951,9 @@ program canam
     call pkzeros2(slimpsh, ijpak,   1)
     call pkzeros2(slimplh, ijpak,   1)
     call pkzeros2(pmslpal, ijpak,   1)
-    call pkzeros2(swapal, ijpak,   1)
+    call pkzeros2(swapal,  ijpak,   1)
     call pkzeros2(rofpal,  ijpak,   1)
-
-    do n=1,ntrac
-      call pkzeros2(xsrfpal(1,n),ijpak,   1)
-    end do
+    call pkzeros2(co2srfpal,ijpak,  1)
 !
     mday=iday+nint(delt*float(ksteps)/daylnt)
 
@@ -3433,15 +3430,12 @@ program canam
     call putgg(slimplw ,lon1,ilat,khem,npgg,k,nupr,nc4to8("SPLW"),1)
     call putgg(slimplh ,lon1,ilat,khem,npgg,k,nupr,nc4to8("SPLH"),1)
     call putgg(slimpsh ,lon1,ilat,khem,npgg,k,nupr,nc4to8("SPSH"),1)
+    call putgg(co2srfpal,lon1,ilat,khem,npgg,k,nupr,nc4to8("CO2L"),1)
     do m=1,im
       call putgg(gtpax(1,m) ,lon1,ilat,khem,npgg,k,nupr,nc4to8(" GTX"),lswt(m))
     end do
     !--- done in coupler_out --- gtpax=0.
 !
-    do n=1,ntrac
-       call name2(nam,'XL',n)
-       call putgg(xsrfpal(1,n),lon1,ilat,khem,npgg,k,nupr,nam,1)
-    end do
 !
 !   * zero out rofpal. it is the only field accumulated over isbeg
 !   * that is not passed into coupler_out and zeroed there. that is
@@ -3481,7 +3475,7 @@ program canam
                           real(sicnpak,kind=8),real(snopat(:,iosic),kind=8), &
                           real(ofsgpal,kind=8), &
                           real(fsgopal,kind=8),real(fsgipal,kind=8),real(pmslpal,kind=8), &
-                          real(swapal,kind=8),real(xsrfpal(:,ico2),kind=8),real(slimpal,kind=8), &
+                          real(swapal,kind=8),real(co2srfpal,kind=8),real(slimpal,kind=8), &
                           real(slimplw,kind=8),real(slimpsh,kind=8),real(slimplh,kind=8), &
                           real(gtpax(:,iosic),kind=8), &
                           real(hseapal,kind=8),real(begopal,kind=8),real(begipal,kind=8), &
@@ -3490,12 +3484,12 @@ program canam
                           int(ntrac,kind=8),int(ijpak,kind=8), &
                           int(lon1,kind=8),int(ilat,kind=8),int(nlat,kind=8),mynode, &
                           int(luia,kind=8),int(khem,kind=8),int(npgg,kind=8), &
-                          int(k,kind=8),int(ngll,kind=8),int(ico2,kind=8))
+                          int(k,kind=8),int(ngll,kind=8))
 !    else
 !      call coupler_out(   ufspal,vfspal,ufsopal,vfsopal,ufsipal,vfsipal, &
 !                          rofopal,rivogrd, &
 !                          gtpat(1,iowat),sicpak,sicnpak,snopat(1,iosic),ofsgpal, &
-!                          fsgopal,fsgipal,pmslpal,swapal,xsrfpal(1,ico2),slimpal, &
+!                          fsgopal,fsgipal,pmslpal,swapal,co2srfpal,slimpal, &
 !                          slimplw,slimpsh,slimplh,gtpax(1,iosic), &
 !                          hseapal,begopal,begipal,rainspal,snowspal,bwgopal,bwgipal, &
 !                          ntrac,ijpak,lon1,ilat,nlat,mynode, &

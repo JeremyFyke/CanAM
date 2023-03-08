@@ -5,8 +5,7 @@
 !
  integer function cpl_gem_init (F_path_S, F_print_L, F_unout, F_dateo, F_dt, &
                                 F_ni, F_nj, F_phy_gni, F_phy_gnj, F_nk,      &
-                                F_phy_i0, F_phy_j0,                          &
-                                F_ntrac, F_im, F_iosic, F_iowat, itrac_co2,  &
+                                F_phy_i0, F_phy_j0, F_im, F_iosic, F_iowat,  &
                                 F_biogeochem_l, F_river_routing_l,           &
                                 rank_within_grid)
    use cpl_gem_vars
@@ -25,11 +24,11 @@
    logical, intent(in)          :: F_print_L
    integer, intent(in)          :: F_dateo, F_unout, F_nk, F_ni, F_nj, &
                                    F_phy_gni, F_phy_gnj, F_phy_i0, F_phy_j0, &
-                                   F_ntrac, F_im, F_iosic, F_iowat, itrac_co2
+                                   F_im, F_iosic, F_iowat
    logical, intent(in)          :: F_biogeochem_l, F_river_routing_l
    real   , intent(in)          :: F_dt
 
-   !--- intent(out) 
+   !--- intent(out)
    integer, intent(out) :: rank_within_grid
 
    ! LOCAL
@@ -55,8 +54,8 @@
    cpl_phy_lni = F_ni     ; cpl_phy_lnj  = F_nj
    cpl_phy_gni = F_phy_gni; cpl_phy_gnj  = F_phy_gnj
    cpl_lcl_i0  = F_phy_i0 ; cpl_lcl_j0   = F_phy_j0
-   cpl_ntrac   = F_ntrac  ; cpl_im       = F_im
-   iosic = F_iosic        ; iowat = F_iowat ; ico2 = itrac_co2
+   cpl_im       = F_im
+   iosic = F_iosic        ; iowat = F_iowat
 
    istat = WB_OK
    istat = min(wb_get('model/pe_color', cpl_ptopo_color), istat)
@@ -107,7 +106,7 @@
    CPL_VAR(ind_swal, 'SWAROL',   'SWMX', 'mixed 10 meter wind')
    if (F_biogeochem_l) then
    CPL_VAR(ind_psll, 'PMSLROL',  'PMSL', 'mean sea level pressure')
-   CPL_VAR(ind_xsrf, 'XSRFROL',  'CO2 ', 'atm co2 concentration')
+   CPL_VAR(ind_co2s, 'CO2SRFROL','CO2 ', 'atm co2 concentration')
    end if
 !   if (F_river_routing_l) then
 !   CPL_VAR(ind_rivo, 'RIVOGRD',  'RIVO', 'river discharge')

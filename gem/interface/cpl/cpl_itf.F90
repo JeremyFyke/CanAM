@@ -64,11 +64,11 @@ contains
           return
       end function cpl_nml
 
-      integer function cpl_init (F_path_S, F_print_L, F_unout, F_dateo, F_dt,    &
-                                 F_ni, F_nj, F_phy_gni, F_phy_gnj, F_nk,         &
-                                 F_phy_i0, F_phy_j0,                             &
-                                 F_isbeg, F_ntrac, F_im, F_iosic, F_iowat, itrac_co2, &
-                                 F_earths_radius, F_biogeochem_l, F_river_routing_l)
+      integer function cpl_init (F_path_S, F_print_L, F_unout, F_dateo, F_dt, &
+                                 F_ni, F_nj, F_phy_gni, F_phy_gnj, F_nk,      &
+                                 F_phy_i0, F_phy_j0, F_isbeg,                 &
+                                 F_im, F_iosic, F_iowat, F_earths_radius,     &
+                                 F_biogeochem_l, F_river_routing_l)
 
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             !> @author
@@ -86,7 +86,7 @@ contains
             logical, intent(in)          :: F_print_L
             integer, intent(in)          :: F_dateo, F_unout, F_nk, F_ni, F_nj, &
                                             F_phy_gni, F_phy_gnj, F_phy_i0, F_phy_j0, &
-                                            F_ntrac, F_im, F_iosic, F_iowat, itrac_co2
+                                            F_im, F_iosic, F_iowat
             integer, intent(in)          :: F_isbeg
             logical, intent(in)          :: F_biogeochem_l, F_river_routing_l
             real   , intent(in)          :: F_dt, F_earths_radius
@@ -109,8 +109,7 @@ contains
             !~~~~~~~~~~~~~~~~~~~~~~~~~
             cpl_init = cpl_gem_init(F_path_S, F_print_L, F_unout, F_dateo, F_dt, &
                                     F_ni, F_nj, F_phy_gni, F_phy_gnj, F_nk,      &
-                                    F_phy_i0, F_phy_j0,                          &
-                                    F_ntrac, F_im, F_iosic, F_iowat, itrac_co2,  &
+                                    F_phy_i0, F_phy_j0, F_im, F_iosic, F_iowat,  &
                                     F_biogeochem_l, F_river_routing_l,           &
                                     rank_within_gridcomm)
 

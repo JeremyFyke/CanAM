@@ -170,29 +170,34 @@
   facsf = dtadv * grav
   do nn = 1, ntrac
     xmmr = modl_tracers(nn)%bndc * modl_tracers(nn)%mw / air_mwg
-    if (modl_tracers(nn)%srf >= 1) then
-      do il = il1, il2
-        xsfxinj = pa%xsfxrow(il,nn)
-        if (nn == ico2 .and. phys_options%specified_co2) then
-          xsfxinj = 0.
-        end if
-        xrow(il,ilev,nn) = xrow(il,ilev,nn) + xsfxinj * facsf / dp(il,ilev)
-      end do
+    if (modl_tracers(nn)%srf >= 1 .and. nn == ico2) then
+       if (.not. phys_options%specified_co2) then
+          do il = il1, il2
+             xrow(il,ilev,nn) = xrow(il,ilev,nn) + &
+                                pa%xsfxrow(il, nn) * facsf / dp(il,ilev)
+          end do
+       end if
 
-      if (phys_options%carbon) then
-         if ((.not. phys_options%specified_co2) .and. &
-             (.not. phys_options%specified_anncycle_co2_lowlev)) then
+       if (phys_options%carbon) then
+          if ((.not. phys_options%specified_co2) .and. &
+              (.not. phys_options%specified_anncycle_co2_lowlev)) then
 !
 !     * apply correction every isbeg time step
 !
-            if (nn == ico2 .and. mod(kount, isbeg) == 0) then
-              do il = il1,il2
-                xrow(il,ilev,nn) = xrow(il,ilev,nn) + co2_xsfxcorr * facsf / dp(il,ilev)
-              end do
-            end if
-         end if
-      end if
+             if (mod(kount, isbeg) == 0) then
+                do il = il1,il2
+                   xrow(il,ilev,nn) = xrow(il,ilev,nn) + co2_xsfxcorr * facsf / dp(il,ilev)
+                end do
+             end if
+          end if
+       end if
     !
+    else if (modl_tracers(nn)%srf >= 1) then ! .and. nn /= ico2
+       do il = il1, il2
+          xrow(il,ilev,nn) = xrow(il,ilev,nn) + &
+                             pa%xsfxrow(il, nn) * facsf / dp(il,ilev)
+       end do
+
     else if (modl_tracers(nn)%srf == -1) then
       do il = il1, il2
         pa%xsfxrow(il,nn) = (xmmr - xrow(il,ilev,nn)) * dp(il,ilev) / facsf

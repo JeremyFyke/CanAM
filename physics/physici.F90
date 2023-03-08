@@ -1232,27 +1232,26 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   end do ! loop 955
 
   !====================================================================
-  ! * Accumulate the lowest model level ("SURFACE") tracer field.
+  ! * Accumulate the lowest model level ("SURFACE") CO2 tracer field.
   !
   do il = il1, il2
      rhoair = ph(il,ilev) / (rgas*throw(il,ilev))
-     do n = 1, ntrac
-        phys_arrays%xsrfrow(il,n)=phys_arrays%xsrfrow(il,n)+xrow(il,ilev,n)*rhoair*saverad
+     phys_arrays%co2srfrow(il) = phys_arrays%co2srfrow(il) + &
+                                 xrow(il,ilev,ico2) * rhoair * saverad
+  end do
+  if (phys_options%decoupled_bgc_co2) then
+!    for c4mip radiatively coupled simulation make ocean see pi co2
+!    i.e. biogeochemistry is decoupled
+     do il = il1, il2
+        phys_arrays%co2srfrol(il) = phys_arrays%co2srfrol(il) + &
+                                    284.317 * 1.5188126 * 1.e-6 * savebeg
      end do
-  end do
-  do n = 1, ntrac
-     if (n == ico2 .and. phys_options%decoupled_bgc_co2) then
-!        for c4mip radiatively coupled simulation make ocean see pi co2
-!        i.e. biogeochemistry is decoupled
-        do il = il1, il2
-           phys_arrays%xsrfrol(il,n)=phys_arrays%xsrfrol(il,n)+284.317*1.5188126*1.e-6*savebeg
-        end do
-     else
-        do il = il1, il2
-           phys_arrays%xsrfrol(il,n)=phys_arrays%xsrfrol(il,n)+xrow(il,ilev,n)*savebeg
-        end do
-     end if
-  end do
+  else
+     do il = il1, il2
+        phys_arrays%co2srfrol(il) = phys_arrays%co2srfrol(il) + &
+                                    xrow(il,ilev,ico2) * savebeg
+     end do
+  end if
   !=====================================================================
   !     * calculate total water.
   !

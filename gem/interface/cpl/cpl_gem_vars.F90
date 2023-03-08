@@ -14,7 +14,7 @@
   ! Global and Physics grid dimensions
   integer :: cpl_phy_gni, cpl_phy_gnj, cpl_phy_lni, cpl_phy_lnj
   integer :: cpl_lcl_i0, cpl_lcl_j0
-  integer :: cpl_drv_gnk, cpl_ntrac, cpl_im
+  integer :: cpl_drv_gnk, cpl_im
 
   integer :: cpl_myproc
   integer :: cpl_numproc
@@ -22,7 +22,7 @@
 
   logical :: Grd_yinyang_L
 
-  integer :: iosic, iowat, ico2
+  integer :: iosic, iowat
 
   real    :: cpl_drv_delt
 
@@ -57,7 +57,7 @@
   integer :: ind_slim = 0
   integer :: ind_swal = 0
   integer :: ind_psll = 0
-  integer :: ind_xsrf = 0
+  integer :: ind_co2s = 0
   integer :: cpl_send_nvars = 0
 
   character(len=16), allocatable, dimension(:)  :: cpl_send_bus_names

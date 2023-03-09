@@ -79,13 +79,14 @@ subroutine restart_classic(in, lu, lev, ibuf, kount, khem, gll)
   !-----------------------------------------------------------------------------------
   if (in==+1) then
 
-    ! Skip superlabel.
+    ! Skip first superlabel, if it exists.
      
     call fbuffin (lu,jbuf,-8,kk,klen)
-    if (jbuf(1) /= nc4to8("LABL") .or. kk >= 0 ) then
+    if (kk>=0) then
       print *, '0Problem reading CLASSIC restart file.'
       call xit('RESTART_CLASSIC',-10)
     end if
+    if (jbuf(1) /= nc4to8("LABL")) rewind(lu)
 
     ! Get the timestamp by reading IBUF of the first data record.
 

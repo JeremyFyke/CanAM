@@ -672,7 +672,7 @@
 ../glue/intervals.F90
 ../glue/agcm_types.F90
 ../external/CanCPL_open/strings.F90
-../../CLASSIC/src/classicParams.f90
+../../CLASSIC/src/classicParams.F90
 ../../CLASSIC/src/classStateVars.f90
 ../../CLASSIC/src/ctemStateVars.f90
 ../../CLASSIC/src/generalUtils.f90

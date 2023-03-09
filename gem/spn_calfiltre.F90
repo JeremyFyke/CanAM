@@ -74,10 +74,10 @@
 
                fxy_uv(i+Lam_pil_w+1,j+Lam_pil_s+1) = 0.0
 
-!            else if ( nkx > 1.0 ) then
-!
-!               fxy(i+Lam_pil_w+1,j+Lam_pil_s+1) = &
-!               (cos( (pi_8/2.0) * ((nkx-1.)/(nk_cut-1.)) ))**2
+            else if ( nkx > 1.0 ) then
+
+               fxy_uv(i+Lam_pil_w+1,j+Lam_pil_s+1) = &
+               (cos( (pi_8/2.0) * ((nkx-1.)/(nk_cut-1.)) ))**2
 
             else
 
@@ -108,6 +108,11 @@
             nkx = sqrt(nix*nix + njx*njx)
             if ( nkx > nk_cut ) then
                fxy_t(i+Lam_pil_w+1,j+Lam_pil_s+1) = 0.0
+
+            else if ( nkx > 1.0 ) then
+               fxy_t(i+Lam_pil_w+1,j+Lam_pil_s+1) = &
+               (cos( (pi_8/2.0) * ((nkx-1.)/(nk_cut-1.)) ))**2
+
             else
                fxy_t(i+Lam_pil_w+1,j+Lam_pil_s+1) = 1.0
             end if
@@ -134,6 +139,11 @@
             nkx = sqrt(nix*nix + njx*njx)
             if ( nkx > nk_cut ) then
                fxy_q(i+Lam_pil_w+1,j+Lam_pil_s+1) = 0.0
+
+            else if ( nkx > 1.0 ) then
+               fxy_q(i+Lam_pil_w+1,j+Lam_pil_s+1) = &
+               (cos( (pi_8/2.0) * ((nkx-1.)/(nk_cut-1.)) ))**2
+
             else
                fxy_q(i+Lam_pil_w+1,j+Lam_pil_s+1) = 1.0
             end if

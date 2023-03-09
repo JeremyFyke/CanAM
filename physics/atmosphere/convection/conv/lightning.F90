@@ -29,7 +29,7 @@ subroutine lightning (cape,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
 
   real, intent(in), dimension(ilg,ilev) :: qh !< specific humidity\f$[units]\f$
  ! real, intent(in), dimension(ilg,ilev) :: qs !< saturation mixing ratio\f$[units]\f$
-  real, intent(in), dimension(ilg     ) :: qs !< mixed phase saturation mixing ratio\f$[kg/kg]\f$
+  real, intent(in), dimension(ilg     ) :: qs !< mixed phase saturation mixing ratio, qcw from statcld\f$[kg/kg]\f$
   real, intent(in), dimension(ilg,ilev) :: p  !< pressure\f$[mb]\f$
   real, intent(in), dimension(ilg)      :: radj !< latitude \f$[radians]\f$
   real, intent(in), dimension(ilg)      :: phis !< surface geopotential \f$[m2/sec2]\f$
@@ -119,13 +119,26 @@ subroutine lightning (cape,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
   ! calculate r, the column saturation fraction - a measure of how humid the column is
   ! relative to its saturation specific humidity. r = sum(qh*dp)/sum(qs*dp)
   do i=il1,il2
-     do k=1,ilev
-        cwv(i) = cwv(i) + qh(i,k)*dp(i,k)
+    if (qs(i) .gt. 0.0) then
+      do k=1,ilev
+        qs(i)=qs(i)*1000.  ! convert from kg to g
+	cwv(i) = cwv(i) + qh(i,k)*dp(i,k)
         cwv_sat(i) = cwv_sat(i) + qs(i)/ilev*dp(i,k)
-     enddo
+      enddo
+    else
+      do k=1,ilev
+        cwv(i) = cwv(i)
+	cwv_sat(i) = cwv_sat(i)
+      enddo
+    endif
   enddo
+  
   do i=il1,il2
-     r(i) = cwv(i)/cwv_sat(i)
+     if (qs(i) .gt. 0.0) then
+       r(i) = cwv(i)/cwv_sat(i)
+     else
+       r(i) = 0.
+     endif
   enddo
 
      sum_r      = sum(r(il1:il2))

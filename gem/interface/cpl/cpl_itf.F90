@@ -310,24 +310,37 @@ contains
             if ( allocated(global_fld) ) deallocate(global_fld)
       end subroutine cpl_receive_fields_from_cpl
 
-      subroutine cpl_send_init (F_stepcount, F_stepdriver)
+      subroutine cpl_pre_phys_comms (F_stepcount)
+          !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+          ! Perform any communications necessary
+          !     before calling physics, which
+          !     includes sending the final initialized
+          !     fields, and receiving fields from
+          !     the ocean, via the coupler.
+          !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
           implicit none
 
             ! INPUTS
           integer, intent(in) :: F_stepcount
-          integer, intent(in) :: F_stepdriver
 
           if (.not. cpl_ocn_L) return
 
-          if ( F_stepcount == 0 ) then
+          if ( F_stepcount == 1 ) then
              call cpl_send_init_fields_to_cpl()
           end if
 
           call cpl_receive_fields_from_cpl(F_stepcount)
 
-      end subroutine cpl_send_init
+      end subroutine cpl_pre_phys_comms
 
-      subroutine cpl_send_end (F_stepcount)
+      subroutine cpl_post_phys_comms (F_stepcount)
+          !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+          ! Perform any communications necessary
+          !     after calling the physics, which
+          !     typically includes sending the
+          !     updated physics fields to the ocean,
+          !     via the coupler
+          !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
           implicit none
 
             ! INPUTS
@@ -336,11 +349,10 @@ contains
           if (.not. cpl_ocn_L) return
           call cpl_send_fields_to_cpl(F_stepcount)
 
-      end subroutine cpl_send_end
+      end subroutine cpl_post_phys_comms
 
       subroutine cpl_restart (F_WorR_S)
           implicit none
-!!!#include <arch_specific.hf>
           character(len=*),intent(in) :: F_WorR_S
           if (CPL_COMPATIBILITY_LVL == 0) print *,'cpl_restart (stub)', F_WorR_S
           return
@@ -354,10 +366,6 @@ contains
 
           if (.not. cpl_ocn_L) return
 
-          ! Before shutting down the coupler, send the final physics fields to it so it can
-          !     store them in the restart. Step count will be ignored
-          call cpl_send_fields_to_cpl(F_stepcount = -99, force_send = .true. )
-
           ! Free the coupling interface's one-sided MPI windows
           call MPI_Win_free(cpl_window, ierr)
 
@@ -366,7 +374,6 @@ contains
 
       subroutine cpl_snapshot (F_mode)
           implicit none
-!!!#include <arch_specific.hf>
           character(len=*), intent(in) :: F_mode
           if (CPL_COMPATIBILITY_LVL == 0) print *,'cpl_snapshot (stub)', F_mode
           return

@@ -482,6 +482,9 @@ subroutine statcld5(qcw,zclf,sigma,zcraut,qcwvar,ssh,cvsg, &
   end do
   !
   !     * print out problem points and abort, if they exist.
+  
+  ! [CW] check what values qcw has:
+  write(6,*) 'mean qcw',sum(qcw)/ilg)
   !
   if (ilbad /= 0) then
     il = ilbad

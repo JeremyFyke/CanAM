@@ -14,15 +14,13 @@
   ! Global and Physics grid dimensions
   integer :: cpl_phy_gni, cpl_phy_gnj, cpl_phy_lni, cpl_phy_lnj
   integer :: cpl_lcl_i0, cpl_lcl_j0
-  integer :: cpl_drv_gnk, cpl_im
+  integer :: cpl_drv_gnk
 
   integer :: cpl_myproc
   integer :: cpl_numproc
   integer :: cpl_ptopo_color
 
   logical :: Grd_yinyang_L
-
-  integer :: iosic, iowat
 
   real    :: cpl_drv_delt
 

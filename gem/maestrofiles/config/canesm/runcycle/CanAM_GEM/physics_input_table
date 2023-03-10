@@ -76,10 +76,6 @@ in=GT0 ; freq=0; search=GEOP;      hinterp=near;
 in=SIC0; freq=0; search=GEOP;      hinterp=near;
 in=SCN0; freq=0; search=GEOP;      hinterp=near;
 
-in=GT  ; freq=hour,0,24; search=MINPUT;      hinterp=linear; tinterp=linear;
-in=SIC ; freq=hour,0,24; search=MINPUT;      hinterp=linear; tinterp=linear;
-in=SICN; freq=hour,0,24; search=MINPUT;      hinterp=linear; tinterp=linear;
-
 in=BAIP; freq=hour,0,24; search=MINPUT;      hinterp=linear; tinterp=next;
 in=BSHP; freq=hour,0,24; search=MINPUT;      hinterp=linear; tinterp=next;
 in=BSFP; freq=hour,0,24; search=MINPUT;      hinterp=linear; tinterp=next;

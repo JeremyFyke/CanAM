@@ -28,7 +28,7 @@ contains
 !/@*
 subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
   !
-  use phy_options,       only : debug_mem_l, delt
+  use phy_options,       only : debug_mem_l, delt, cplocn_l
   use phybus
   use em_scenarios_defs, only : ivtau
   use agcm_types_mod,    only : phys_arrays_type
@@ -37,6 +37,7 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
   use tracers_info_mod,  only : modl_tracers, indxa, indxna
   use phys_consts,       only : pi, grav, rgas
   use tracers_defs_mod,  only : qmin
+  use tileinfo_mod,      only : iowat, iosic
   use cosp_defs,         only : allocate_cosp_acc_arrays, allocate_cosp_swath_acc_arrays, &
                                 deallocate_cosp_acc_arrays, deallocate_cosp_swath_acc_arrays, &
                                 nceres, misr_n_cth, &
@@ -177,8 +178,8 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
   ! * set itrac to one, since always running with tracers.
   itrac = 1
 
-  ! Set the minimum concentration for the non-advected tracers
   if (kount == 0) then
+  ! Set the minimum concentration for the non-advected tracers
      do n = 1, ntracn
         nn = indxna(n)
         indx = tr_bus_offset(nn)
@@ -188,6 +189,14 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
            end do
         end do
      end do
+
+   ! initialize the SST and sea ice snow water on the bus in coupled mode
+     if (cplocn_l) then
+        do i = 1, ni
+           fbus(cpl_sno + i - 1) = phys_arrays%snorot(i, iosic)
+           fbus(cpl_sst + i - 1) = phys_arrays%gtrot(i, iowat)
+        end do
+     end if
   end if
 
   !***********************************************************************

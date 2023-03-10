@@ -128,10 +128,26 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
      phys_arrays%lw_ssa_sa_rol(:, :, 9) = read_ent_bus_2d('LWS9_ROW', ni, levsa, trnch)
   end if
 
-  if (kount /= 0 .and. (.not. cplocn_l)) then
-     ! Load the SST read from input from the permanent bus after initial time (for non-coupled runs)
-     ier = phymem_find(myphyvar, 'WRK_SST', F_npath='V', F_bpath='P', &
+  if (kount /= 0) then
+     if (cplocn_l) then
+     ! Load the Snow water over sea ice  received from the coupler
+        ier = phymem_find(myphyvar, 'CPL_SNO', F_npath='V', F_bpath='P', &
                           F_quiet=.true., F_shortmatch=.false.)
+        vmeta => myphyvar(1)%meta
+        do i = 1, ni
+           if (phys_arrays%farerot(i, iosic) > 0.0) then
+              phys_arrays%snorot(i, iosic) = vmeta%bptr(vmeta%i0 + i - 1, trnch)
+           end if
+        end do
+
+     ! Load the SST received from the coupler
+        ier = phymem_find(myphyvar, 'CPL_SST', F_npath='V', F_bpath='P', &
+                          F_quiet=.true., F_shortmatch=.false.)
+     else
+     ! Load the SST read from input from the permanent bus after initial time (for non-coupled runs)
+        ier = phymem_find(myphyvar, 'WRK_SST', F_npath='V', F_bpath='P', &
+                          F_quiet=.true., F_shortmatch=.false.)
+     end if
      vmeta => myphyvar(1)%meta
      do i = 1, ni
         if (phys_arrays%farerot(i, iowat) > 0.0) then

@@ -42,16 +42,19 @@
   PHYVAR2D(dxdy    ,          'VN=dxdy        ;ON=DX   ;VD=Area of each model grid tile                   ;VS=A  ;VB=p0' )
   PHYVAR2D(tdmask  ,          'VN=tdmask      ;ON=MPTD ;VD=Horizontal weight for tendency application     ;VS=A  ;VB=p0' )
 
+IF_BLOCK(cplocn_l)
+  PHYVAR2D(cpl_sst ,          'VN=CPL_SST     ;ON=SSTC ;VD=SST received from the coupler in coupled mode  ;VS=A  ;VB=p0' )
+  PHYVAR2D(cpl_sno ,          'VN=CPL_SNO     ;ON=SSTC ;VD=Snow water from sea ice from the coupler       ;VS=A  ;VB=p0' )
+IF_BLOCK_ELSE
   PHYVAR2D(wrk_sst ,          'VN=WRK_SST     ;ON=SSTW ;VD=Working bus for reading sst                    ;VS=A  ;VB=p1 ;IN=GT' )
+IF_BLOCK_END
 
 ! BUS ENT
 
   PHYVAR2D(sic_ent ,          'VN=SIC_ENT     ;ON=SICW ;VD=Entry bus for reading sic                      ;VS=A  ;VB=e1 ;IN=SIC0' )
 
-IF_BLOCK(.not. cplocn_l)
   PHYVAR2D(sicn_ent,          'VN=SICN_ENT    ;ON=SCNW ;VD=Entry bus for reading sicn                     ;VS=A  ;VB=e1 ;IN=SCN0' )
 !
-IF_BLOCK_END
 !
 IF_BLOCK(options%explvol)
 ! Work-around for issues in reading multi-level explosive volcano optics input, when 'LEVSA'

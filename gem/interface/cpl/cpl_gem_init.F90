@@ -5,7 +5,7 @@
 !
  integer function cpl_gem_init (F_path_S, F_print_L, F_unout, F_dateo, F_dt, &
                                 F_ni, F_nj, F_phy_gni, F_phy_gnj, F_nk,      &
-                                F_phy_i0, F_phy_j0, F_im, F_iosic, F_iowat,  &
+                                F_phy_i0, F_phy_j0,                          &
                                 F_biogeochem_l, F_river_routing_l,           &
                                 rank_within_grid)
    use cpl_gem_vars
@@ -23,8 +23,7 @@
    character(len=*), intent(in) :: F_path_S
    logical, intent(in)          :: F_print_L
    integer, intent(in)          :: F_dateo, F_unout, F_nk, F_ni, F_nj, &
-                                   F_phy_gni, F_phy_gnj, F_phy_i0, F_phy_j0, &
-                                   F_im, F_iosic, F_iowat
+                                   F_phy_gni, F_phy_gnj, F_phy_i0, F_phy_j0
    logical, intent(in)          :: F_biogeochem_l, F_river_routing_l
    real   , intent(in)          :: F_dt
 
@@ -54,8 +53,6 @@
    cpl_phy_lni = F_ni     ; cpl_phy_lnj  = F_nj
    cpl_phy_gni = F_phy_gni; cpl_phy_gnj  = F_phy_gnj
    cpl_lcl_i0  = F_phy_i0 ; cpl_lcl_j0   = F_phy_j0
-   cpl_im       = F_im
-   iosic = F_iosic        ; iowat = F_iowat
 
    istat = WB_OK
    istat = min(wb_get('model/pe_color', cpl_ptopo_color), istat)
@@ -124,8 +121,8 @@
    nvars = 0
    CPL_VAR(ind_sicn, 'SICNROW', 'SICN  ', 'sea ice fraction')
    CPL_VAR(ind_sic,  'SICROW',  'SIC   ', 'ice water equivalent of sea ice (avg over ocn and ice')
-   CPL_VAR(ind_snot, 'SNOROT',  'SNO   ', 'snow water equivalent over sea ice')
-   CPL_VAR(ind_gtt,  'GTROT',   'GT    ', 'sea surface temperatures')
+   CPL_VAR(ind_snot, 'CPL_SNO', 'SNO   ', 'snow water equivalent over sea ice')
+   CPL_VAR(ind_gtt,  'CPL_SST', 'GT    ', 'sea surface temperatures')
    if (F_biogeochem_l) then
    CPL_VAR(ind_fco2, 'FSGOROL', 'CO2flx', 'CO2 flux')
    end if

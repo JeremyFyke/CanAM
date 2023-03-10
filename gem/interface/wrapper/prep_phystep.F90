@@ -5,7 +5,7 @@
 !
 
  subroutine prep_phystep(F_stepcount, F_dt, inputobj, nbvar_input)
-   use phy_options,       only: jdateo, run_start_s
+   use phy_options,       only: jdateo, run_start_s, cplocn_l
    use solvar,            only: solv, solvtimes, solvts, sv_nts
    use msizes,            only: lndcvrmod
    use ctem_time,         only: c_clim_time, month, lndcvryr2
@@ -141,6 +141,15 @@
    !---------------------------------------------------------------
    !
    if (first_call_L) then
+      ! Add SST, sea ice mass/concentration to the physics input list if not in coupled mode
+      if (.not. cplocn_l) then
+         incfg_S = '(prep_phystep) Adding SST, sea ice mass/concentration to the input list'
+         if (mynode == 0) write(*, *) trim(incfg_S)
+         incfg_S = 'freq=hour,0,24; search=MINPUT; hinterp=linear; tinterp=linear;'
+         istat = min(inputio_add(inputobj%cfg, 'in=GT  ; ' // trim(incfg_S)), istat)
+         istat = min(inputio_add(inputobj%cfg, 'in=SIC ; ' // trim(incfg_S)), istat)
+         istat = min(inputio_add(inputobj%cfg, 'in=SICN; ' // trim(incfg_S)), istat)
+      end if
       ! Add land cover fractions to the physics input list
       incfg_S = '(prep_phystep) Adding land cover fractions to the input list'
       if (mynode == 0) write(*, *) trim(incfg_S)

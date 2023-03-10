@@ -301,7 +301,7 @@ contains
                     ! scatter the temporary stored field across processes
                     call cpl_scatter_gem_fld(name = trim(recv_sequence(i)))
                 end do
-                !call cpl_bus_io("RECV") ! update the bus with the new values
+                call cpl_bus_io("RECV") ! update the bus with the new values
             end if
 
             !~~~~~~~~~~

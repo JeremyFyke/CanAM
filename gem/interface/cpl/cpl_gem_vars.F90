@@ -6,7 +6,7 @@
  module cpl_gem_vars
   implicit none
 
-  logical :: cpl_ocn_L = .false.   ! Activate coupling with ocean
+  logical :: cpl_ocn_L = .true.   ! Activate coupling with ocean
   logical :: cpl_rstn_L            ! Restart logic
   logical :: cpl_init_L = .false.  ! Initialization check
   logical :: cpl_debug_L = .false. ! Runtime debug flag

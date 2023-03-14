@@ -8,34 +8,6 @@ subroutine lwtran_mcica2(fut, fdt, &
                          taug, bf, bst, urbf, dbf, em0t, &
                          cld, nct, lev1, cut, itile, &
                          il1, il2, ilg, lay, lev, ntile)
-  !
-  !     * jun 02,2015 - m.lazare/ new version for gcm19:
-  !     *               j.cole:   - add tiled radiation calculations
-  !     *                           (ie "fut","fdt"), under control of
-  !     *                           "itilrad".
-  !     * feb 11,2009 - j.cole.  previous version lwtran_mcica2 for gcm15h
-  !     *                        through gcm18:
-  !     * feb 20/2007 - j. cole. previous version lwtran_mcica for gcm15g:
-  !     *                        - update to match lwtran2, automatic arrays.
-  !     *                        - used petri's hard work and modified to
-  !     *                          suit my version. no longer has subcolumns,
-  !     *                          works on only one subcolumn per gcm
-  !     *                          column.
-  !     * may 31/2004 - p.raisanen:
-  !
-  !     this code version has been updated for mcica radiation calculations
-  !
-  !       - clear-sky fluxes are calculated using mean profiles for the gcm
-  !         column, but cloudy-sky fluxes are calculated separately
-  !         for nsub subcolumns and then averaged. it is assumed that
-  !         there are equally many subcolumns for each gcm column il1...il2.
-  !
-  !       - treatment of cloud overlap and horizontal variability eliminated.
-  !         cloud fraction for subcolumns (cldsub) is still included as
-  !         input, but the code assumes it is either 0 or 1.
-  !
-  !
-  !     * feb 04,2004 - j.li, m.lazare.
   !----------------------------------------------------------------------
   !     calculation of longwave radiative transfer using absorption
   !     approximation, but including corrections for scattering
@@ -490,8 +462,6 @@ end subroutine lwtran_mcica2
 !!										<li>Treatment of cloud overlap and horizontal variability eliminated.						<br>
 !!										    Cloud fraction for subcolumns (cldsub) is still included as input, but the code assumes it is either 0 or 1.</li></ul></td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-!!<tr><td>Feb. 04,2004</td>		<td>J. Li <br> M. Lazare</td>		<td>Calculation of longwave radiative transfer using absorption approximation, but including corrections for 	     <br>
-!!										    scattering (unperturbed + backward scattering effect +  forward scattering effect + internal scattering effect   <br>
-!!										    (li and fu, jas 2000)											</td></tr>
+!!<tr><td>Feb. 04,2004</td>		<td>J. Li <br> M. Lazare</td>		<td>Initial commit											</td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
 !!</table>

@@ -9,31 +9,13 @@ subroutine hines_heat2 (heat,diffco,alt,m_alpha,specfac, &
                         kstar,slope,f1,f2,f3,f5,f6,naz, &
                         il1,il2,levbot,levtop,nlons,nlevs,nazmth)
   !
-  !  this routine calculates the gravity wave induced heating and eddy
+  !  This routine calculates the gravity wave induced heating and eddy
   !  diffusion coefficient on a longitude by altitude grid for the hines
   !  doppler spread parameterization scheme. the output is placed on the
   !  intermediate levels such that the highest (and lowest) levels for
   !  diffusion and heating are 1/2 grid step above (and below) the highest
   !  (and lowest) momentum levels. this routine can be used for a nonzero
   !  (constant) minimum cutoff wavenumber since its vertical derivative is zero.
-  !
-  !  aug. 6/95 - c. mclandress
-  !
-  !  modifications:
-  !  --------------
-  !
-  !  jun 16/06 - m. lazare     (replace constants by variables in
-  !                             intrinsic calls such as "max" to
-  !                             enable compiling in 32-bits with real(8).
-  !                             this change is cosmetic)
-  !  aug.25/99 - c. mclandress (incorrect heating formulation given in hines
-  !                             jastp,1997 corrected)
-  !  feb. 2/96 - c. mclandress (diffusion and heating calculated at half levels
-  !                             logical :: flags added; vertical derivative of
-  !                             cutoff wavenumber calculated in this routine
-  !                             molecular viscosity not used in calculation
-  !                             of eddy diffusion coefficient)
-  !  jul. 1/96 - c. mclandress (r1**r2 for r1<0 avoided in diffusion calc.)
   !
   !  output arguements:
   !  ------------------

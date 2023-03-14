@@ -2686,7 +2686,7 @@ end subroutine raddriv10
 !!										<li>Compute the direct beam using the unscaled cloud optical properties.				</li></ul></td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
 !!<tr><td>Jun. 25,2013</td>	<td>M. Lazare <br> J. Cole 																<br>
-!!				    J. Li <br> K. Vonsalzen</td>		<td>New version for gcm17:										<br>
+!!				    J. Li <br> K. von Salzen</td>		<td>New version for gcm17:										<br>
 !!									    <ul><li>Compute and save the band-mean values for fsd,fsf,fssb,csd,csf.					</li>
 !!										<li>Support for pam.											</li>
 !!										<li>Calculate heating rates in usual manner (aggregate into hrs or hrl rather than separate gas 	<br>
@@ -2741,7 +2741,7 @@ end subroutine raddriv10
 !!										<li>Gustiness field no longer passed in since effect is now already contained in zspd from physics.	</li>
 !!										<li>Calls to new routines.										</li></ul></td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-!!<tr><td>Jan. 13/2007</td>	<td>K. Vonsalzen <br> M. Lazare 															<br> 
+!!<tr><td>Jan. 13/2007</td>	<td>K. von Salzen <br> M. Lazare 															<br> 
 !!				    J. Li <br> P. Vaillancourt</td>		<td>Previous version raddriv4 for gcm15f.								</td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
 !!</table>

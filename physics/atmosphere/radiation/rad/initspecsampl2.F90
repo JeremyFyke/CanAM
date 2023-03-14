@@ -4,6 +4,20 @@
 !! @author Routine author name(s)
 subroutine initspecsampl2(nsample_sw, nsample_lw, nbs, nbl, &
                           maxng, ivers, lradforce, max_sam)
+  ! This code generates the spectral sampling for each ig correlated
+  ! k-distribution integration point within each ib wavelength interval.
+  ! the sampling was determined by tests by petri raisanen.
+  !
+  ! for each interval ib the spectral sampling is generated first for
+  ! the kgs points and then the kgsgh points.  i.e., for the first band
+  ! there are 7 values, 6 for kgs and 1 for kgsgh.  since for the kgsgh
+  ! points clouds are ignored due to large gas optical thicknesses, the
+  ! number of spectral samples is always 1.
+  !
+  ! there is more advanced sampling to be done based on location, i.e.,
+  ! over land, over ocean, over snow, minimized error in atm. heating,
+  ! surface forcing, etc..
+
   implicit none
 
   integer, intent(in) :: nbs   !< Number of wavelength intervals for solar radiative transfer \f$[unitless]\f$

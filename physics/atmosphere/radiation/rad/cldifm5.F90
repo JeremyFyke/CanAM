@@ -4,13 +4,7 @@
 !! @author Jiangnan Li
 !
 subroutine cldifm5(cldmin, cldmax, cld, a1, nblk, levc, cut, il1, il2, ilg, lay, lev)
-  !
-  !     * dec 05/07 - k.vonsalzen/ new version for gcm15g:
-  !     *             m.lazare.    - calculation of "anu" moved out to
-  !     *                            physics driver.
-  !     * jan 13/07 - k.vonsalzen/ previous version cldifm4 for gcm15f.
-  !     *             m.lazare.
-  !
+
   implicit none
   real, intent(in) :: cut
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$

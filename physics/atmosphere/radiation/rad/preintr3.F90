@@ -3,15 +3,6 @@
 !!
 !! @author Jiangnan Li
 subroutine preintr3 (inpr, dir, q, co2, rhc, il1, il2, ilg, lay)
-  !
-  !     * feb 09,2009 - j.li.     new version for gcm15h:
-  !     *                         - co2 passed directly, thus no need
-  !     *                           for "trace" common block.
-  !     * apr 21,2008 - l.solheim. previous version printr2 for gcm15g:
-  !     *                          - cosmetic change to add threadprivate
-  !     *                            for common block "trace", in support
-  !     *                            of "radforce" model option.
-  !     * apr 25,2003 - j.li.  previous version preintr for gcm15e/gcm15f.
   !----------------------------------------------------------------------c
   !     this subroutine determines the interpretion points for the ratio c
   !     of h2o and co2.                                                  c

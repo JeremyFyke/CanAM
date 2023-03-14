@@ -5,6 +5,10 @@
 !
 subroutine radlabt(lsw,llw,lswt,llwt,nbs,nbl,im)
 
+  !
+  ! Defines level index values for solar and longwave radiation.
+  !
+
   implicit none
 
   integer, intent(in) :: nbs   !< Number of solar wavelength intervals \f$[1]\f$
@@ -81,6 +85,6 @@ end
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
 !!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-!!<tr><td>Jan. 26/14</td>		<td>M. Lazare</td>			<td>New routine for gcm18. Defines level index values for solar and longwave radiation.			</td></tr>
+!!<tr><td>Jan. 26/14</td>		<td>M. Lazare</td>			<td>New routine for gcm18. 										</td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
 !!</table>

@@ -7,11 +7,8 @@ subroutine drydep6(xrow, flndrow, gtrowl, gtrowi, pressg, dshj, throw, &
                    shj, sicnrow, snorow, zsoi, qrow, hmfnrow, &
                    zfor, depb, dd4, dd6, ddd, ddb, ddo, dds, &
                    lsvchem, lpam, ztmst, ilg, il1, il2, ilev, ntrac)
-  !
-  !    this routine calculates the  dry deposition flux.
-  !
-  !    johann feichter          uni/hamburg         08/91
-  !    modified  u. schlese    dkrz-hamburg        jan-95
+  
+  !    This routine calculates the  dry deposition flux.
   !
   !    purpose
   !   ---------
@@ -280,7 +277,7 @@ end subroutine drydep6
 !!										<li>Gt over land (gtrowl) and seaice (gtrowi) are passed in, instead of general gtrow, and used in their 	<br>
 !!										    respective sections.											</li></ul></td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-!!<tr><td>Jun. 19/2013</td>		<td>K. Vonsalzen <br> M. Namazi 
+!!<tr><td>Jun. 19/2013</td>		<td>K. von Salzen <br> M. Namazi 
 !!					<br> M. Lazare	</td>			<td>Previous version drydep5 for gcm17:										<br>
 !!									    <ul><li>Pass in "ipam" switch to not do calculations/diagnostics on most fields (except iso2) if using pla.		</li>
 !!										<li>Also pass in and calculate bc deposition (depb) if using bulk.						</li></ul></td></tr>
@@ -297,7 +294,7 @@ end subroutine drydep6
 !!									    <ul><li>Use variable instead of constant in intrinsics such as "max", so that can compile in 32-bit mode 		</br>
 !!										    with real(8).												</li></ul></td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-!!<tr><td>Dec. 20/2002</td>		<td>K. Vonsalzen</td>			<td>Final previous version drydep for gcm15b/c/d/e:								<br>
+!!<tr><td>Dec. 20/2002</td>		<td>K. von Salzen</td>			<td>Final previous version drydep for gcm15b/c/d/e:								<br>
 !!									    <ul><li>Remove "itrind" common block and pass indices instead.							</li>
 !!										<li>Remove xaddrow calculations.										</li>
 !!										<li>Add dust fields.												</li>
@@ -307,5 +304,9 @@ end subroutine drydep6
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
 !!<tr><td>Nov. 16/2000</td>		<td>M. Lazare</td>			<td>Pass in sicnrow instead of sicrow to better define "alfa", and correct "if" condition on gcrow so 		<br>
 !!										    that first branch is water/ice instead of just water.							</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jan. 1995</td>		<td>U. Schlese</td>			<td>dkrz-hamburg												</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Aug. 1991</td>		<td>J. Feichter</td>			<td>uni/hamburg													</td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
 !!</table>

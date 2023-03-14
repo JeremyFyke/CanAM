@@ -5,30 +5,6 @@
 !
 subroutine sattenu6 (atten, ib, ig, rmu, o3, co2, ch4, o2, dp, &
                      dip, dt, dt0, inpt, gh, il1, il2, ilg, lay)
-  !
-  !     * jun 22,2013 - j.cole.   set the radiative effect of the moon
-  !     *                         layer to zero at end (atten=1.),
-  !     *                         so that balt=balx (full transmission).
-  !     * may 01,2012 - m.lazare. previous version sattenu5 for gcm16:
-  !     *                         - calls attenue5 instead of attenue4.
-  !     * feb 09,2009 - j.li.     previous version sattenu4 for gcm15h/i:
-  !     *                         - 3d ghg implemented, thus no need
-  !     *                           for "trace" common block or
-  !     *                           temporary work arrays to hold
-  !     *                           mixing ratios of ghg depending on
-  !     *                           a passed, specified option.
-  !     *                         - calls attenue4 instead of attenue3.
-  !     * apr 21,2008 - l.solheim/ previous version sattenu3 for gcm15g:
-  !     *               m.lazare/  - cosmetic change to add threadprivate
-  !     *               j.li.        for common block "trace", in support
-  !     *                            of "radforce" model option.
-  !     *                          - calls attenue3 instead of attenue2.
-  !     *                          - update o3 and add ch4 effect.
-  !     * may 05,2006 - m.lazare. previous version sattenu2 for gcm15e/f:
-  !     *                         - pass integer :: variables "init" and
-  !     *                           "nit" instead of actual integer
-  !     *                           values, to "attenue" routines.
-  !     * original version sattenu by jiangnan li.
   !----------------------------------------------------------------------c
   !     calculation of solar attenuation above the model top level. for  c
   !     band1 only o3 and o2 are considered, the contribution of other   c

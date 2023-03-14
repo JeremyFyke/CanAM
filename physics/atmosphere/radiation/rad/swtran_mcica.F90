@@ -620,3 +620,36 @@ end subroutine swtran_mcica
 !> Compute solar radiative transfer using delta-Eddington approximation and adding process for clear and
 !! all sky, the adding method by \cite Coakley1983. This code can deal with solar radiative transfer
 !! through atmosphere with cloud fraction either 1 or 0.
+!!
+!! Changes made before git 2018 and git version control can be found \ref swtran_mcica_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="swtran_mcica_change_log">Changelog for swtran_mcica</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Sept. 3/2018</td>		<td>J. Cole</td>			<td>Promoted more variables to real*8 hopefully this will make code more robust.			</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 10/2014</td>		<td>J. Li</td>				<td>Revised version for gcm18:										<br>
+!!									    <ul><li>Compute the direct beam using the unscaled cloud optical properties.				</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 20/2007</td>		<td>J. Cole</td>			<td>Updated code to follow changes made between swtran and swtran2					</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 11/2005</td>		<td>J. Cole</td>			<td>Used Petri's hard work and modified to suit my version. no longer has subcolumns, works on only 	</br>
+!!										    one column per gcm column.										</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May. 31/2004</td>		<td>P. Raisanen</td>			<td>This code version has been updated for mcica radiation calculations					<ul>
+!!										<li>Clear-sky reflectances and transmittances are calculated using mean profiles for the gcm column, 	<br>
+!!										    but cloudy-sky reflectances and transmittances are calculated separately for nsub subcolumns and 	<br>
+!!										    then averaged. it is assumed that there are equally many subcolumns for each gcm column i1...i2.	</li>
+!!										<li>Treatment of cloud overlap and horizontal variability eliminated. 					<br>
+!!										    Cloud fraction for subcolumns (cldsub) is still included as input, but the code assumes it is either 0 or 1.</li>
+!!										<li>Security checks added to avoid values of x2 and x4 equal to 1.					</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 25,2003</td>		<td>J. Li</td>				<td>Initial commit											</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

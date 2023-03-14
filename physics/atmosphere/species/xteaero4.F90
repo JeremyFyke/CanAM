@@ -180,16 +180,16 @@ end subroutine xteaero4
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
 !!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-!!<tr><td>Jun. 17/2013</td>		<td>K. Vonsalzen <br> M. Lazare</td>	<td>New version for gcm17+:										<br>
+!!<tr><td>Jun. 17/2013</td>		<td>K. von Salzen <br> M. Lazare</td>	<td>New version for gcm17+:										<br>
 !!									    <ul><li>Add condition to set wgt=1. for special case where hso2=lso2.					</li>
 !!										<li>Add support for pla option.										</li></ul></td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-!!<tr><td>Apr. 28/2012</td>		<td>K. Vonsalzen <br> M. Lazare</td>	<td>Previous version xteaero3 for gcm16:								<br>
+!!<tr><td>Apr. 28/2012</td>		<td>K. von Salzen <br> M. Lazare</td>	<td>Previous version xteaero3 for gcm16:								<br>
 !!									    <ul><li>Initialize lso2 and hso2 to ilev instead of zero, to avoid possible invalid memory references.	</li>
 !!										<li>Bugfix for incorrect memory reference:								<br>
 !!										    lso2(l)->lso2(il).											</li></ul></td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-!!<tr><td>Apr. 26/2010</td>		<td>K. Vonsalzen</td>			<td>Previous version xteaero2 for gcm15i:								<br>
+!!<tr><td>Apr. 26/2010</td>		<td>K. von Salzen</td>			<td>Previous version xteaero2 for gcm15i:								<br>
 !!									    <ul><li>zf and pf calculated one-time at beginning of physics and zf passed in, with internal calculation 	<br>
 !!										    thus removed and no need to pass in shbj, t.							</li>
 !!										<li>Emissions accumulated into general "xemis" array rather than updating xrow (xrow updated from 	</br>
@@ -197,7 +197,7 @@ end subroutine xteaero4
 !!										<li>Removal of diagnostic fields calculation, so no need to pass in "saverad" or "isvchem".		</li>
 !!										<li>wgt=0 (ie. No emissions in layer) if it is above top or below base of emissions.			</li></ul></td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-!!<tr><td>Feb. 05/2009</td>		<td>K. Vonsalzen</td>			<td>Previous version xteaero1 for gcm15h:								<br>
+!!<tr><td>Feb. 05/2009</td>		<td>K. von Salzen</td>			<td>Previous version xteaero1 for gcm15h:								<br>
 !!									    <ul><li>Remove natural emissions.										</li></ul></td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
 !!<tr><td>Jan. 18/2008</td>		<td>X. Ma <br> M. Lazare</td>		<td>Previous version xteaero for gcm15g.								</td></tr>

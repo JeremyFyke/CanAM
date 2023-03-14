@@ -224,12 +224,12 @@ end subroutine xttemi2
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
 !!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-!!<tr><td>Apr. 28/2012</td>		<td>K. Vonsalzen <br> M. Lazare</td>	<td>New version for gcm16:										<br>
+!!<tr><td>Apr. 28/2012</td>		<td>K. von Salzen <br> M. Lazare</td>	<td>New version for gcm16:										<br>
 !!									    <ul><li>Initialize llow and lhgh to ilev instead of zero, to avoid possible invalid memory references.	</li>
 !!										<li>Bugfix for incorrect memory reference:								<br> 
 !!										    llow(l)->llow(il).											</li>
 !!										<li>Eliminate resetting of llow to ilev if rlh is not positive.						</li></ul></td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-!!<tr><td>Apr. 26/2010</td>		<td>K. Vonsalzen</td>			<td>Previous version xttemi for gcm15h.									</td></tr>
+!!<tr><td>Apr. 26/2010</td>		<td>K. von Salzen</td>			<td>Previous version xttemi for gcm15h.									</td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
 !!</table>

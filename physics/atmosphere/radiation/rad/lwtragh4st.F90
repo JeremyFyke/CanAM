@@ -3,6 +3,21 @@
 !!
 !! @author Jiangnan Li
 !
+!     J.Li 2020.3 four_stream lw transfer for large optical case
+!
+!     in the g space with interval close 1(very large optical depth)
+!     or in the case with cloud absorption is very small or the weight
+!     of flux and cooling rate are very small. the cloud radiative
+!     process can be highly simplified. the absorption approximation
+!     method is used and cloud random and maximum overlap is
+!     considered,but cloud scattering and inhomogeneity are ignored.
+!     this can save computing time with small impact on accuracy.
+!     the exponential source planck function is used which is more
+!     accurate in the region above 200 mb in comparison with linear
+!     source function
+!
+
+
   subroutine lwtragh4st(fut, fdt, slwf, tauci, omci, taual, taug, bf, urbf, cld, &
                         em0t, bst, itile, cut, il1, il2, ilg, lay, lev, ntile)
   implicit none
@@ -203,13 +218,6 @@
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
 !!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-!!<tr><td>Mar. ?, 2020</td>		<td>J.li</td>			<td>Four_stream lw transfer for large optical case in the g space with interval close 1(very large optical depth)     <br>
-!!									    or in the case with cloud absorption is very small or the weight of flux and cooling rate are very small. 	      <br>
-!!									    The cloud radiative process can be highly simplified. 							      <br>
-!!									    The absorption approximation method is used and cloud random and maximum overlap is considered, but cloud 	      <br>
-!!									    scattering and inhomogeneity are ignored. 									      <br>
-!!									    This can save computing time with small impact on accuracy. 						      <br>
-!!									    The exponential source planck function is used which is more accurate in the region 			      </td>
-!!									    above 200 mb in comparison with linear source function							</td></tr>
+!!<tr><td>Mar. ?, 2020</td>		<td>J.li</td>			<td>Inital commit 												</td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
 !!</table>

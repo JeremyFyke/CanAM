@@ -8,19 +8,7 @@ subroutine sw_cld_props4(taucsg, tauomc, tauomgc, tauomgc_4str, f2, f2_4str,    
                          cld, wclw, wcli, radeqvw, radeqvi, taua, tauoma,       & ! input
                          tauomga, tauomga_4str, f1, anu, cldt, rmug, eta, isun, & ! input
                          use_mcica, cut, lengath, il1, il2, ilg, lay, ib, nstrm)  ! control
-  !
-  !     * feb 10/2015 - j.li.     new version for gcm18+:
-  !     *                         - revised ice cloud optical properties
-  !     *                           from yang et al (2012).
-  !     * jun 14/2013 - j. li.    previous version sw_cld_props3 for gcm17+:
-  !                               - add semi-direct effect.
-  !     * feb 10/2009 - m.lazare. previous version sw_cld_props2 for gcm15h
-  !     *                         through gcm16).
-  !     *                         - calculate optical properties regardless
-  !     *                           of cloud layer water content, it no
-  !     *                           cutoff to zero below certain threshold.
-  !     * oct 22/2007 - j.cole/   previous version sw_cld_props for gcm15g:
-  !     *               m.lazare. compute cloud s/w optical properties
+  !	*			  Compute cloud s/w optical properties
   !     *                         required for radiation. it is composed
   !     *                         of three parts:
   !     *                          1. assigns "cld" to "cldg".
@@ -360,12 +348,6 @@ end subroutine sw_cld_props4
 !!									    no cutoff to zero below certain threshold.									</li></ul></td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
 !!<tr><td>Oct. 22/2007</td>		<td>J. Cole <br> M. Lazare</td>	<td>Previous version sw_cld_props for gcm15g:									<br>
-!!									    Compute cloud s/w optical properties required for radiation. It is composed of three parts:			<br>
-!!									    1. assigns "cld" to "cldg". 										<br> 
-!!									    2. calculation of {taucs,omcs,gcs} migrated from clouds15 routines in physics				</br>
-!!									    (separated into s/w and l/w separate components). 								<br>
-!!									    3. calculation of resulting optical properties arrays required for radiation. 				<br>
-!!									    4. calculates wrka and wrkb as input to ensuing surface albedo calculation. 				<br>
-!!									    Note that this means {taucs,omcs,gcs} merely become internal work arrays.					</td></tr>
+!!									    Compute cloud s/w optical properties required for radiation. 						</td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
 !!</table>

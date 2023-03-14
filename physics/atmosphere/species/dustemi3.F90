@@ -719,13 +719,13 @@ end subroutine dustemi3
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
 !!<tr><th>Date</th>			<th>User</th>					<th><b>Comments</b></th>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-!!<tr><td>Sep. 13/2014</td>		<td>K. Vonsalzen <br> M. Lazare</td>		<td>New version for gcm18+:									<br>
+!!<tr><td>Sep. 13/2014</td>		<td>K. von Salzen <br> M. Lazare</td>		<td>New version for gcm18+:									<br>
 !!										    <ul><li>Ustarbs passed in and used to define "ustar", instead of previous definition.		</li>
 !!											<li>Passes in and uses flndrow instead of {gcrow,maskrow}.					</li>
 !!											<li>Bare soil surface wind speed (with gustiness effects) passed in (zspdsbs) instead of 	<br>
 !!											calculating via {sfcurow,sfcvrow,gustrol} which are now removed.				</li></ul></td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-!!<tr><td>Jun. 18/2013</td>		<td>K. Vonsalzen <br> M. Lazare</td>		<td>Previous version dustemi2 for gcm17+:							<br>
+!!<tr><td>Jun. 18/2013</td>		<td>K. von Salzen <br> M. Lazare</td>		<td>Previous version dustemi2 for gcm17+:							<br>
 !!										    <ul><li>Uses "duparm1" insted of "duparm", which has "cuscale" moved else where in the code 	<>
 !!											    allowing "duparm1" to be used by both bulk and pla aerosols. 				<br>
 !!											    "cuscale" is now passed in the call.							</li></ul></td></tr>

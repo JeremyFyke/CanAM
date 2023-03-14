@@ -13,24 +13,6 @@ subroutine hinesgw3 (ug,vg,th,tsg,pressg,sgj,shj,shxkj,dsgj, &
   !     * gwd parameterization of hines (jastp,97).
   !     ********************************************************************
 
-  !     * jun 27, 2006 - m.lazare.   new version for gcm15f based on hinesgw2:
-  !     *                           - replace constants by variables in
-  !     *                             intrinsic calls such as "MAX" to
-  !     *                             enable compiling in 32-bits with real(8).
-  !     *                           - work arrays are now local to the
-  !     *                             routine, ie not passed in with
-  !     *                             "WRK" pointers.
-  !     * author - c.mclandress nov. 29/99 (based on gwdords2; all hines input
-  !     *                                   parameters are specified here)
-  !     *                                  this is the previous version hinewgw2.
-  !     * modifications:
-  !     *   c.mcl (aug. 25/99) - options to use latitudinally-dependent
-  !     *                        horizontal wavenumber used by manzini &
-  !     *                        mcfarlane (jgr,98); gaussian-shaped
-  !     *                        rms wind with max at equator
-  !     *                        new routines with correct heating as well as
-  !     *                        nonzero m_min for different slopes are used)
-
   implicit none
   real :: bvfreq_min
   real :: dttdsf

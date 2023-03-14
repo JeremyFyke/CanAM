@@ -6,7 +6,24 @@
 subroutine bcconc(zsnow,gcrow,bcsno,depb,spcp,rofn,rhosno, &
                   delt,zsnmin,zsnmax,ilg,il1,il2,gcmin,gcmax)
   implicit none
+  
+  !                               - truncate bc concentrations to
+  !                                 avoid excessively large values
+  !                                 that may occur under special
+  !                                 circumstances given the simplicity
+  !                                 of the current bc/snow parameterization.
+  !                                 this will ensure that subsequent
+  !                                 albedo calculations will be
+  !                                 numerically robust.
+  !     *                         - no SNOW (wasn't being used).
+  !     *                         - two if branches combined into one
+  !     *                           for zsnow>zsnmin.
+  !     *                         - k decreased from 0.5 to 0.1 (tuning).
+  !     *
+  !     *              		    bc concentration in snow due to deposition
+  !     *             		    of bc and scavenging through melting.
 
+  
   integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$

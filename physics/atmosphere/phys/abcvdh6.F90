@@ -6,10 +6,6 @@
 subroutine abcvdh6 (a,b,c,cl, cdvlh,grav,il1,il2,ilg,ilev,lev, &
                     rgas,rkh,shtj,shtxkj,shj,shxkj,dshj, &
                     thl,tf,todt)
-
-  !     * jul 15/88 - m.lazare : reverse order of local sigma arrays.
-  !     * mar 14/88 - r.laprise: previous hybrid version for gcm3h.
-
   !     * calculates the three vectors forming the tri-diagonal matrix for
   !     * the implicit vertical diffusion of heat in hybrid version of
   !     * model. a is the lower diagonal, b is the main diagonal,

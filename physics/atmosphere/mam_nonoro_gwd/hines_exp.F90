@@ -5,6 +5,8 @@
 !
 subroutine hines_exp (data,data_zmax,alt,alt_exp,iorder, &
                       il1,il2,lev1,lev2,nlons,nlevs)
+  !  This routine exponentially damps a longitude by altitude array
+  !  of data above a specified altitude.
   !
   !  output arguement:
   !  -----------------

@@ -19,140 +19,6 @@ subroutine xtemiss10(xemis, xrow, ilg, il1, il2, ilev, ntrac, ztmst, th, &
   !     * (accumulation and coarse modes) and the volcanic dry
   !     * dry deposition flux.
   !
-  !     * jun 11/2018 - k.vonsalzen.  - increase cuscale from 1.0 to
-  !     *                               1.6 for cmip6.
-  !     * aug 09/2017 - m.lazare.     - remove unused "maskrow".
-  !     * aug 07/2017 - m.lazare.     - new git version.
-  !     * sep 13/2014 - k.vonsalzen/  new version for gcm18+:
-  !     *               m.lazare.     - ustarbs passed in and used to
-  !     *                               define ustar in dustemi3, instead
-  !     *                               of previous calculation.
-  !     *                             - unused snorow and cdm removed.
-  !     *                             - zspdsbs (surface bare soil averaged
-  !     *                               windspeed) is passed in and used
-  !     *                               (including passing in to dustemi3)
-  !     *                               rather than the grid-average surface
-  !     *                               wind components and gustiness separately.
-  !     *                             - zspdso (surface-level wind including
-  !     *                               gustiness, over oceans) is passed in and
-  !     *                               used instead of the grid-average lowest-
-  !     *                               level wind "zspd".
-  !     *                             - ictemmod removed since no longer
-  !     *                               needed to distinguish between
-  !     *                               surface flux for class vs ctem.
-  !     *                             - flndrow and fwatrow are passed in
-  !     *                               instead of {gcrow} and used
-  !     *                               to determine separate
-  !     *                               emissions over land/noland,
-  !     *                               as follows:
-  !     *                             - afac is scaled by
-  !     *                               fwatrow(il) in loop 10 and
-  !     *                               if condition on gc,mask modified to
-  !     *                               use flndrow instead.
-  !     *                             - zdmscon is scaled by fwatrow(il)
-  !     *                               in loop 20 and if condition on gc,mask
-  !     *                               modified to use flndrow instead.
-  !     *                             - edmsrow is scaled by flndrow(il) in
-  !     *                               loop 30 for dms emissions from land
-  !     *                               sources and if condition modified.
-  !     *                             - separate gtrow for land and water
-  !     *                               (gtrowbs and gtroww, respectively)
-  !     *                               are passed in rather than one
-  !     *                               gtrow. gtrowbs is passed on to
-  !     *                               the new dustemi3 while gtroww
-  !     *                               is used in the seasalt emissions.
-  !     *                             - a new version of the dust
-  !     *                               emissions is called (dustemi3)
-  !     *                               with {gcrow,maskrow} replaced
-  !     *                               by flndrow.
-  !     *                             - sicn_crt is used to determine
-  !     *                               open water for seasalt emissions.
-  !     * nov 15/2013 - k.vonsalzen/  cuscale value now dependant on
-  !     *               m.lazare.     ctem switch "ictemmod" (higher
-  !     *                             tuned value for ctem).
-  !     * jun 18/2013 - k.vonsalzen/  previous version xtemiss9 for gcm17+:
-  !     *               m.lazare.     - passes in "ipam" and skips around
-  !     *                               seasalt and dust emissions (**not**
-  !     *                               dms emissions) for pla.
-  !     *                             - uses "duparm1" with "cuscale"
-  !     *                               removed (defined in this routine now).
-  !     *                             - calls new "duinit1", passin in
-  !     *                               "cuscale".
-  !     *                             - calls new "dustemi2", passing in
-  !     *                               "cuscale".
-  !     *                             - more accurate schmidt number calculation.
-  !     * apr 24/2012 - y.peng/       previous version xtemiss8 for gcm16:
-  !     *               k.vonsalzen.  - new dust scheme.
-  !     *                               this includes new "duparm" module
-  !     *                               and new subroutines "duinit" and
-  !     *                               dustemi, which are called.
-  !     * apr 26/2010 - k.vonsalzen/  previous version xtemiss7 for gcm15i:
-  !     *               m.lazare.     - dafx,dafc replaced by esd (both modes).
-  !     *                             - bsfrac used for dust production,
-  !     *                               instead of equivilent (1.-vgfrac).
-  !     *                             - emissions now stored into general
-  !     *                               "emis" array, instead of updating
-  !     *                               xrow at this point.
-  !     *                             - a different upliftc is used for
-  !     *                               ctem (based on tuning), with "ictemmod"
-  !     *                               passed in accordingly.
-  !     *                             - virtual temperature effect is added
-  !     *                               to calculate moist air density,
-  !     *                               rather than just using dry air density
-  !     *                               for "zrho0".
-  !     * feb 16/2008 - k.vonsalzen.  previous version xtemiss6 for gcm15h:
-  !     *                             - add dms dust source over land.
-  !     * jan 17/2008 - k.vonsalzen/  previous version xtemiss5 for gcm15g:
-  !     *               m.lazare/     - add gustiness effect for all species
-  !     *               x.ma.           consistently through passing in and
-  !     *                               using "zspd" which has gustiness
-  !     *                               incorporated into it in physics driver.
-  !     *                             - remove calculation of removed tsem.
-  !     *                             - pass in "adelt" from physics as
-  !     *                               ztmst and use directly, rather than
-  !     *                               passing in delt and forming
-  !     *                               ztmst=2.*delt inside.
-  !     *                             - remove updating of so2 from old
-  !     *                               volcanoes formulation and remove
-  !     *                               passing in of now removed evol,hvol.
-  !     *                             - remove calculation of unused "tsem"
-  !     *                               and tdem->edso.
-  !     * jun 19/2006 - m.lazare.     previous version xtemiss4 for gcm15f:
-  !     *                             - use variable instead of constant
-  !     *                               in intrinsics such as "max",
-  !     *                               so that can compile in 32-bit mode
-  !     *                               with real(8).
-  !     *                             - "keeptim" common block removed (wasn't
-  !     *                               used).
-  !     *                             - work arrays now local.
-  !     * dec 12/2005 - c.reader/     previous version xtemiss3 for gcm15d/e:
-  !     *               m.lazare.     - drag partition formulation for spedt.
-  !     *                             - gustiness parameterization added for dust.
-  !     *                             - suppression of dust over frozen ground.
-  !     *                             - limit zsst to min(zsst,36.) so that
-  !     *                               schmidt number is positive and thus
-  !     *                               dms flux formulation is not ill-behaved.
-  !     * dec 07/2004 - c.reader/     previous version xtemiss2 for gcm15c:
-  !     *               m.lazare.     - volcanic emissions nowconsistent
-  !     *                               with specified "hvol" field being
-  !     *                               above ground and not sea-level
-  !     *                               (and volcanic eruptions permitted
-  !     *                               in lowest layer).
-  !     *                             - many changes to dust emissions
-  !     *                               (new upliftc, pass in cdm and use
-  !     *                               to calculate ustar,wlt1 and spedt
-  !     *                               now calculated rather than
-  !     *                               specified data constants,wlt2 and
-  !     *                               snowt no longer used and thus
-  !     *                               removed as well, plfx0=0. for
-  !     *                               ustar<=spedt).
-  !     * oct 24/2002 - k.vonsalzen/- previous version xtemiss for gcm15b
-  !     *               m.lazare/     (modified from lohman original).
-  !     *               c.reader.
-  !     * mike lazare,ulrike lohman  cccma,dalhousie   08/2000
-  !     * johann feichter          uni/hamburg         08/91
-  !     * modified  u. schlese    dkrz-hamburg        jan-95
-  !
   use phys_consts, only : grav, rgas
   use duparm1
   use tracers_info_mod, only: iso2, idms, issa, issc, idua, iduc
@@ -427,13 +293,13 @@ end subroutine xtemiss10
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
 !!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-!!<tr><td>Jun. 11/2018</td>		<td>K. Vonsalzen</td>			<td><ul><li>Increase cuscale from 1.0 to 1.6 for cmip6.							</li></ul></td></tr>
+!!<tr><td>Jun. 11/2018</td>		<td>K. von Salzen</td>			<td><ul><li>Increase cuscale from 1.0 to 1.6 for cmip6.							</li></ul></td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
 !!<tr><td>Aug. 09/2017</td>		<td>M. Lazare</td>			<td><ul><li>Remove unused "maskrow".									</li></ul></td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
 !!<tr><td>Aug. 07/2017</td>		<td>M. Lazare</td>			<td><ul><li>New git version.										</li></ul></td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-!!<tr><td>Sep. 13/2014</td>		<td>K. Vonsalzen <br> M. Lazare</td>	<td>New version for gcm18+:										<br>
+!!<tr><td>Sep. 13/2014</td>		<td>K. von Salzen <br> M. Lazare</td>	<td>New version for gcm18+:										<br>
 !!									    <ul><li>Ustarbs passed in and used to define ustar in dustemi3, instead of previous calculation.		</li>
 !!										<li>Unused snorow and cdm removed.</li><li>Zspdsbs (surface bare soil averaged windspeed) is passed in  <br>
 !!										    and used (including passing in to dustemi3) rather than the grid-average surface wind components 	<br>
@@ -450,20 +316,20 @@ end subroutine xtemiss10
 !!										<li>A new version of the dust emissions is called (dustemi3) with {gcrow,maskrow} replaced by flndrow.	</li>
 !!										<li>Sicn_crt is used to determine open water for seasalt emissions.					</li></ul></td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-!!<tr><td>Nov. 15/2013</td>		<td>K. Vonsalzen <br> M. Lazare</td>	<td>Cuscale value now dependant on ctem switch "ictemmod" (higher tuned value for ctem).		</td></tr>
+!!<tr><td>Nov. 15/2013</td>		<td>K. von Salzen <br> M. Lazare</td>	<td>Cuscale value now dependant on ctem switch "ictemmod" (higher tuned value for ctem).		</td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-!!<tr><td>Jun. 18/2013</td>		<td>K. Vonsalzen <br> M. Lazare</td>	<td>Previous version xtemiss9 for gcm17+:								<br>
+!!<tr><td>Jun. 18/2013</td>		<td>K. von Salzen <br> M. Lazare</td>	<td>Previous version xtemiss9 for gcm17+:								<br>
 !!									    <ul><li>Passes in "ipam" and skips around seasalt and dust emissions (**not** dms emissions) for pla.	</li>
 !!									       	<li>Uses "duparm1" with "cuscale" removed (defined in this routine now).				</li>
 !!									        <li>Calls new "duinit1", passin in "cuscale".								</li>
 !!									        <li>Calls new "dustemi2", passing in "cuscale".								</li>
 !!										<li>More accurate schmidt number calculation.								</li></ul></td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-!!<tr><td>Apr. 24/2012</td>		<td>Y. Peng <br> K. Vonsalzen</td>	<td>Previous version xtemiss8 for gcm16:								<br>
+!!<tr><td>Apr. 24/2012</td>		<td>Y. Peng <br> K. von Salzen</td>	<td>Previous version xtemiss8 for gcm16:								<br>
 !!									    <ul><li>New dust scheme. this includes new "duparm" module and new subroutines "duinit" and dustemi, 	<br>
 !!										    which are called.											</li></ul></td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-!!<tr><td>Apr. 26/2010</td>		<td>K. Vonsalzen <br> M. Lazare</td>	<td>Previous version xtemiss7 for gcm15i:								<br>
+!!<tr><td>Apr. 26/2010</td>		<td>K. von Salzen <br> M. Lazare</td>	<td>Previous version xtemiss7 for gcm15i:								<br>
 !!				    					    <ul><li>Dafx,dafc replaced by esd (both modes).								</li>
 !!										<li>Bsfrac used for dust production, instead of equivilent (1.-vgfrac).					</li>
 !!										<li>Emissions now stored into general "emis" array, instead of updating xrow at this point.		</li>
@@ -471,10 +337,10 @@ end subroutine xtemiss10
 !!										<li>Virtual temperature effect is added to calculate moist air density, rather than just using 		<br>
 !!										    dry air density for "zrho0".									</li></ul></td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-!!<tr><td>Feb. 16/2008</td>		<td>K. Vonsalzen</td>			<td>Previous version xtemiss6 for gcm15h:								<br>
+!!<tr><td>Feb. 16/2008</td>		<td>K. von Salzen</td>			<td>Previous version xtemiss6 for gcm15h:								<br>
 !!									    <ul><li>Add dms dust source over land.									</li></ul></td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-!!<tr><td>Jan. 17/2008</td>		<td>K. Vonsalzen <br> M. Lazare 														<br> 
+!!<tr><td>Jan. 17/2008</td>		<td>K. von Salzen <br> M. Lazare 														<br> 
 !!					    X. Ma			</td>   <td>Previous version xtemiss5 for gcm15g:								<br>
 !!									    <ul><li>Add gustiness effect for all species consistently through passing in and using "zspd" which has 
 !!										    gustiness incorporated into it in physics driver.							</li>
@@ -502,7 +368,7 @@ end subroutine xtemiss10
 !!										    now calculated rather than specified data constants,wlt2 and snowt no longer used and thus removed 	<br>
 !!										    as well, plfx0=0. for ustar<=spedt).								</li></ul></td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-!!<tr><td>Oct. 24/2002</td>		<td>K. Vonsalzen <br> M. Lazare 														<br> 
+!!<tr><td>Oct. 24/2002</td>		<td>K. von Salzen <br> M. Lazare 														<br> 
 !!					    C. Reader		</td>	<td><ul><li>Previous version xtemiss for gcm15b (modified from lohman original).				</li></ul></td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
 !!<tr><td>Aug. 2000</td>		<td>Mike Lazare <br> Ulrike Lohman</td>	<td>Cccma,dalhousie											</td></tr>

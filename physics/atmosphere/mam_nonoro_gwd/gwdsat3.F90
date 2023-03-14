@@ -715,10 +715,10 @@ end subroutine gwdsat3
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
 !!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-!!<tr><td>Apr. 29,. 2012</td>		<td>J. Scinocca</td>			<td>New version for gcm16:										<br>
+!!<tr><td>Apr. 29, 2012</td>		<td>J. Scinocca</td>			<td>New version for gcm16:										<br>
 !!									    <ul><li>Deposit all outgoing gwd in top layer.								</li></ul></td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-!!<tr><td>Jun. 27,. 2006</td>		<td>M. Lazare</td>			<td>Previous version gwdsat for gcm15f/g/h/i:								<br>
+!!<tr><td>Jun. 27, 2006</td>		<td>M. Lazare</td>			<td>Previous version gwdsat for gcm15f/g/h/i:								<br>
 !!									    <ul><li>Radj passed in and used as sin(radj) instead of passing in sinj (since sinj no longer in physics). 
 !!										    Note that it is real :: and not real(8).								</li>
 !!										<li>Work arrays are now local to the routine, ie not passed in with "wrk" pointers.			</li>

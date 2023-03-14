@@ -581,7 +581,7 @@ end subroutine nlclmxtke
 !!<tr><td>Jan. 13/2007</td>		<td>K.von Salzen</td>			<td>Previous version nlclmx4 for gcm15f.									<ul>
 !!										<li>Modified call to statcld2, in conjunction with changes to add "qcwvar".					</li></ul></td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-!!<tr><td>Nov. 28/2006</td>		<td>M. Lazare <br> K. Vonsalzen</td><td><ul><li>Add calculation for cndrol,deprol under control of "isavls".						</li>
+!!<tr><td>Nov. 28/2006</td>		<td>M. Lazare <br> K. von Salzen</td><td><ul><li>Add calculation for cndrol,deprol under control of "isavls".						</li>
 !!										<li>Move mixing of tracers to before calculation of mlse and total water, so profiles are well-mixed before 	<br>
 !!										    being processed. note that now cloud water and ice are mixed as well.					</li></ul></td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->

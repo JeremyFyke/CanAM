@@ -4,21 +4,7 @@
 !! @author Jiangnan Li
 !
  module ckdsw4
-  !
-  !     * may 1/2012 - j.li.   new version for gcm16:
-  !     *                       - add {cs2cs,cs2cf}.{cs3cs,cs3cf},
-  !     *                         {cs4cs,cs4cf} for bands 2-4.
-  !     *                         this represents a solar water
-  !     *                         vapour continuum.
-  !     * apr 22/2010 - j.cole. previous version ckdsw3 for gcm15i:
-  !     *                       - add new "swband" common block data
-  !     *                         at end for use in calculating "true"
-  !     *                         fso.
-  !     * sep 05,2007 - j.li.   previous version ckdsw2 for gcm15g/h:
-  !                             - new data including ch4.
-  !     * apr 25,2003 - j.li.   previous version ckdsw up to and
-  !     *                       including gcm15f.
-  !
+
   implicit none
   !
   !     * number of vertical levels in absorber pressure-based coefficient

@@ -7,15 +7,7 @@ subroutine lw_cld_props_4str(tauci, omci, gci, psi, f2,     & ! output
                          cld, wclw, wcli, radeqvw, radeqvi, & ! input
                          cut, il1, il2, ilg, lay, ib, nstrm)  ! control
   !
-  !     * feb 10/2015 - j.li.     new version for gcm18+:
-  !     *                         - revised ice cloud optical properties
-  !     *                           from yang et al (2012).
-  !     * feb 10/2009 - m.lazare. previous version lw_cld_props2 for gcm15h:
-  !     *                         - calculate optical properties regardless
-  !     *                           of cloud layer water content, it no
-  !     *                           cutoff to zero below certain threshold.
-  !     * oct 22/2007 - j.cole/   previous version lw_cld_props for gcm15g:
-  !     *               m.lazare. compute cloud l/w optical properties
+  !				  Compute cloud l/w optical properties
   !     *                         required for radiation. it is composed
   !     *                         of three parts:
   !     *                          1. assigns "cld" to "cldg".

@@ -840,7 +840,7 @@ end subroutine xtchemie6
 !!<tr><td>Jun. 20/2013</td>		<td>M. Namazi</td>				<td>New version for gcm17:									<br>
 !!									    	    <ul><li>Calculate "depb" and pass out to physics.							</li></ul></td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-!!<tr><td>Apr. 25/2010</td>		<td>M. Lazare <br> K. Vonsalzen</td>		<td>Previous version xtchemie5 for gcm15i/gcm16:						<br>
+!!<tr><td>Apr. 25/2010</td>		<td>M. Lazare <br> K. von Salzen</td>		<td>Previous version xtchemie5 for gcm15i/gcm16:						<br>
 !!										    <ul><li>Calls new oxistr3.</li><li>If condition for night-time chemistry now properly based on 	<br>
 !!											    "cszrow(il)<=0." instead of "cszrow(il)<0.".						</li>
 !!											<li>Under control of "isvchem" for additional diagnostic chemistry fields, {wdla,wdlc} 		<br>
@@ -849,12 +849,12 @@ end subroutine xtchemie6
 !!											    revised and streamlined.									</li>
 !!											<li>Asrso4 increased from 0.75 to 0.9.								</li></ul></td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-!!<tr><td>Feb. 16/2009</td>		<td>K. Vonsalzen</td>				<td>Previous version for gcm15h:								<br>
+!!<tr><td>Feb. 16/2009</td>		<td>K. von Salzen</td>				<td>Previous version for gcm15h:								<br>
 !!										    <ul><li>Initalize in-cloud and clear-sky tracer mixing ratios using the ratio of in-cloud over 	<br>
 !!											    clear-sky from the previous time step.							</li>
 !!											<li>Calls new wetdep4.										</li></ul></td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-!!<tr><td>Dec. 18/2007</td>		<td>K. Vonsalzen <br> M. Lazare</td>		<td>Previous version xtchemie3 for gcm15g:							<br>
+!!<tr><td>Dec. 18/2007</td>		<td>K. von Salzen <br> M. Lazare</td>		<td>Previous version xtchemie3 for gcm15g:							<br>
 !!										    <ul><li>Remove unused khans=.true. code.</li><li>Pass in "adelt" from physics as ztmst and 		<br>
 !!											    use directly, rather than passing in delt and forming ztmst=2.*delt inside.c		</li>
 !!											<li>Calls new wetdep3.										</li>
@@ -869,9 +869,9 @@ end subroutine xtchemie6
 !!											<li>Work arrays now local.									</li>
 !!											<li>Zzo3 now a work array and not passed (never really used in physics).			</li></ul></td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-!!<tr><td>Oct. 24/2002</td>		<td>K. Vonsalzen</td>				<td>Previous version xtchemie up to gcm15e.							</td></tr>
+!!<tr><td>Oct. 24/2002</td>		<td>K. von Salzen</td>				<td>Previous version xtchemie up to gcm15e.							</td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-!!<tr><td>Aug. 30/2000</td>		<td>M. Lazare <br> K. Vonsalzen</td>		<td>CCCma											</td></tr>
+!!<tr><td>Aug. 30/2000</td>		<td>M. Lazare <br> K. von Salzen</td>		<td>CCCma											</td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
 !!<tr><td>Jun. 30/1992</td>		<td>J. Feichter</td>				<td>Uni. Hamburg										</td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->

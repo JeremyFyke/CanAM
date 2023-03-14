@@ -1794,6 +1794,6 @@ end
 !!<tr><td>Feb. 22/2017</td>		<td>S. Kharin, M. Lazare</td>		<td>Modified to eliminate possibility of nan's developing due to code reorganizing with more 	<br>
 !!										    aggressive optimization levels.								</td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-!!<tr><td>Aug. 22/2013</td>		<td>M. Namazi, K. Vonsalzen, M. Lazare</td>												<td></td></tr>
+!!<tr><td>Aug. 22/2013</td>		<td>M. Namazi, K. von Salzen, M. Lazare</td>												<td></td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
 !!</table>

@@ -473,17 +473,17 @@ end subroutine statcld5
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
 !!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-!!<tr><td>Aug. 16/2013</td>		<td>K. Vonsalzen</td>			<td>Cosmetic change to abort condition where now is qcw>qt instead of qcw>=qt. 				<br>
+!!<tr><td>Aug. 16/2013</td>		<td>K. von Salzen</td>			<td>Cosmetic change to abort condition where now is qcw>qt instead of qcw>=qt. 				<br>
 !!										    This does not change the answer but prevents infrequent crashes with small downward 		<br>
 !!										    moisture fluxes causing very small negative total water.						</td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
 !!<tr><td>Jul. 31/2013</td>		<td>M. Lazare</td>			<td>Cosmetic change to pass in lvl and icall to aid in future debugging.</td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-!!<tr><td>Jun. 25/2013</td>		<td>K. Vonsalzen</td>			<td>New version for gcm17:										<br>
+!!<tr><td>Jun. 25/2013</td>		<td>K. von Salzen</td>			<td>New version for gcm17:										<br>
 !!									    <ul><li>Second indirect effect parameter i2ndie passed in and used.						</li>
 !!										<li>Function zcr replaces look-up table zcr to calculate autoconversion efficiency.			</li></ul></td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-!!<tr><td>Apr. 29/2012</td>		<td>K. Vonsalzen</td>			<td>Previous version statcld4 for gcm16:								<br>
+!!<tr><td>Apr. 29/2012</td>		<td>K. von Salzen</td>			<td>Previous version statcld4 for gcm16:								<br>
 !!										    Eliminate clouds and condensate if cloud fraction or condensate mixing ratio too low to ensure 	<br>
 !!										    consistent results for cloud fraction and cloud condensate.						</td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
@@ -491,17 +491,17 @@ end subroutine statcld5
 !!									    <ul><li>Use real(4) :: or real(8) :: argument to "erf", depending on the value of "machine", so will work 	<br>
 !!										    seamlessly on pgi compiler as well									</li></ul></td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-!!<tr><td>Dec. 19/2007</td>		<td>K. Vonsalzen <br> M. Lazare</td>	<td>Previous version statcld3 for gcm15g/h/i:								<br>
+!!<tr><td>Dec. 19/2007</td>		<td>K. von Salzen <br> M. Lazare</td>	<td>Previous version statcld3 for gcm15g/h/i:								<br>
 !!									    <ul><li>Eliminate unphysical results by not permitting the inferred water vapour mixing ratio (qcw) to 	<br>
 !!										    exceed a threshold (defined by qcwmax).								</li>
 !!										<li>Passes in adelt from physics as ztmst instead of ztmst=2.*delt.					</li></ul></td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-!!<tr><td>Jan. 13/2007</td>		<td>K. Vonsalzen</td>			<td>Calculate normalized cloud water variance to be used in cloud inhomogeneity (qcwvar).</td></tr>
+!!<tr><td>Jan. 13/2007</td>		<td>K. von Salzen</td>			<td>Calculate normalized cloud water variance to be used in cloud inhomogeneity (qcwvar).</td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
 !!<tr><td>Jun. 19/2006</td>		<td>M. Lazare</td>			<td>New version for gcm15f:										<br>
 !!									    <ul><li>Cosmetic: Use variable instead of constant in intrinsics such as "max", so that can compile 	<br>
 !!										    in 32-bit mode with real(8).									</li></ul></td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-!!<tr><td>May. 06/2006</td>		<td>M. Lazare <br> K. Vonsalzen</td>	<td>Previous version statcld for gcm15e.								</td></tr>
+!!<tr><td>May. 06/2006</td>		<td>M. Lazare <br> K. von Salzen</td>	<td>Previous version statcld for gcm15e.								</td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
 !!</table>

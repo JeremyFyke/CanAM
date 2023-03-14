@@ -14,7 +14,12 @@ subroutine hines_dsp2 (drag_u,drag_v,heat,diffco,flux_u,flux_v, &
                        f1,f2,f3,f5,f6,naz,il1,il2, &
                        levbot,levtop,nlons,nlevs,nazmth,wrk1,wrk2, &
                        wrk3)
-
+  !
+  !  Main routine for hines doppler spread gravity wave parameterization
+  !  scheme which calculates zonal and meridional components of gravity
+  !  wave drag, heating rates and diffusion coefficient on a longitude
+  !  by altitude grid.
+  !
   !  output arguements:
   !  ------------------
   !

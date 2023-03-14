@@ -15,7 +15,7 @@
                         evprol,frhrol,frkrol,frsrol,                          &
                         mltirol,mltsrol,raclrol,rainrol,                      &
                         sacirol,saclrol,snowrol,subrol,sedirol,               &
-                        qtnc,hmnnc, switch_use_tke,qcw)
+                        qtnc,hmnnc, switch_use_tke,qrn)
   !
   !     * aug 27/2020 - m.lazare/      new version supporting tke (xlmtke and
   !     *               n.mcfarlane.   svartke added, along with itke switch).
@@ -243,7 +243,7 @@
   !
   real, intent(inout), dimension(ilg,ilev,ntrac) :: xrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: th !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: qv !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: qv !< specific humidity\f$[units]\f$
   real, intent(out),   dimension(ilg,ilev) :: rh !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg,ilev) :: zclf !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: zcdn !< Variable description\f$[units]\f$
@@ -256,7 +256,7 @@
   real, intent(in),    dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
   real, intent(out),   dimension(ilg,ilev) :: qlwc !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg,ilev) :: qiwc !< Variable description\f$[units]\f$
-  real, intent(out),   dimension(ilg) :: qcw !< total condensed water/ice (both phases)\f$[kg/kg]\f$
+  real, intent(out),   dimension(ilg,ilev) :: qrn !< saturation mixing ratio\f$[kg/kg]\f$
   !
   real, intent(in),    dimension(ilg,ilev) :: dqldt !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg,ilev) :: zfevap !< Variable description\f$[units]\f$
@@ -512,6 +512,7 @@
   real  ,  dimension(ilg,ilev)  :: p
   real  ,  dimension(ilg,ilev)  :: hmnn
   real  ,  dimension(ilg,ilev)  :: qtn
+  real  ,  dimension(ilg,ilev)  :: dsrn ! conversion factor from mixing ratio to specific humidity 
   real  ,  dimension(ilg) :: zdp
   real  ,  dimension(ilg) :: zevp
   real  ,  dimension(ilg) :: zfrl
@@ -530,6 +531,7 @@
   real  ,  dimension(ilg) :: zfalli
   real  ,  dimension(ilg) :: zsaci
   real  ,  dimension(ilg) :: zsaut
+  real  ,  dimension(ilg) :: qcw
   real  ,  dimension(ilg) :: ssh
   real  ,  dimension(ilg) :: rrl
   real  ,  dimension(ilg) :: cpm
@@ -887,6 +889,10 @@
           rhc(il,jk) = rh(il,jk)
         end if
       end if
+      !
+      ![CW] added for use in lightning subroutine
+      dsrn(il,jk) = 1./(1.- qv(il,jk))
+      qrn(il,jk) = qc(il,jk) * dsrn(il,jk)
       !
       !       * diagnose liquid water static energy and total water
       !       * in the clear-sky environment of the cloud.

@@ -15,7 +15,7 @@
                        snow, rainls, prerow, depbrol, gustrol,           &
                        utendcv, vtendcv, ozchm, hno3phs, nh3phs, nh4phs, &
                        il1, il2, delt, dtadv, jlat, kount, itrac, ipam,  &
-                       lstag, saverad, save3hr, ishf, msg,qcw)
+                       lstag, saverad, save3hr, ishf, msg,qrn)
   use agcm_types_mod,   only : phys_arrays_type
   use agcm_types_mod,   only : phys_options
   use agcm_types_mod,   only : phys_diag
@@ -43,7 +43,7 @@
 
   real, intent(inout), dimension(ilg,ilev,ntrac) :: xrow    !< Tracers concentration
   real, intent(in)   , dimension(ilg)            :: pressg  !< Surface pressure \f$[Pa]\f$
-  real, intent(in)   , dimension(ilg)            :: qcw     !< mixed phase saturation mixing ratio\f$[kg/kg]\f$
+  real, intent(in)   , dimension(ilg,ilev)       :: qrn     !< saturation mixing ratio\f$[kg/kg]\f$
   real, intent(inout), dimension(ilg,ilev)       :: utendcv !< u-wind tendency (real).
   real, intent(inout), dimension(ilg,ilev)       :: vtendcv !< v-wind tendency (real).
   real, intent(inout), dimension(ilg,ilev)       :: throw !< Temperature at mid-layer.
@@ -223,7 +223,7 @@
               ! Additional optional variable used by lightning and/or gas-phase chemistry:
               emlnrox, elnirox, elcgrox, elccrox, elitrox, olitrox,       &
               plclrox, rrox, rsrox, wflxrox, radj, phys_options%gas_chem, &
-	      phys_options%lightning, capeprox, pa%phisrow,qcw)
+	      phys_options%lightning, capeprox, pa%phisrow,qrn)
 
   if (phys_diag%xtrachem) then
      pa%wdd4row =  pa%wdd4row + wdd4rox * saverad

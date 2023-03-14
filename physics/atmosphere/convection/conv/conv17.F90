@@ -21,7 +21,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   ! Additional optional variable used by lightning and/or gas-phase chemistry:
                    emlnrol, elnirol, elcgrol, elccrol, elitrol, olitrol, &
                    plclrol, rrol, rsrol, wflxrow, radj, switch_gas_chem, &
-		   switch_lightning, capep, phis,qcw)
+		   switch_lightning, capep, phis,qrn)
   !
   !     * feb 27/2017 - m.lazare.    nups removed.
   !     * jun 24/2013 - k.vonsalzen/ new routine for gcm18:
@@ -310,7 +310,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real, intent(in)     , dimension(ilg,ilev)        :: sgj  !< Eta-level for mid-point of the momentum layer \f$[unitless]\f$
   real, intent(in)     , dimension(ilg,ilev)        :: sgbj  !< Eta-level for base of momentum layers \f$[unitless]\f$
   real, intent(in)     , dimension(ilg)             :: radj  !< latitude \f$[radians]\f$
-  real, intent(in)     , dimension(ilg)             :: qcw   !< mixed phase saturation mixing ratio\f$[kg/kg]\f$
+  real, intent(in)     , dimension(ilg,ilev)        :: qrn   !< saturation mixing ratio\f$[kg/kg]\f$
 
   real, intent(inout)  , dimension(ilg)             :: pcp !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg)             :: pcps !< Variable description\f$[units]\f$
@@ -924,7 +924,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
                   ug,vg,betau,betad,capeg,tlg,lclg,lelg,jt,maxg,j0, &
                   delt,ilev,ilg,1,lengath,msg,capelmt)
     !
-    !! ** Do the lightning calculation using gathered values; capeg, lclg, and r=qhg/qs **
+    !! ** This branch doesn't do the lightning calculation using gathered, but full arrays **
     ! first need pressure thickness (dp) for all model columns (not just gathered, dp)
     do l = 1,ilev
       do k = il1,il2
@@ -934,7 +934,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
       
     if (switch_lightning) then
        call lightning(capep,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
-                      qh,qcw,ilev,ilg,il1,il2,dpa,jt,maxg,msg,du,radj, &
+                      qh,qrn,ilev,ilg,il1,il2,dpa,jt,maxg,msg,du,radj, &
                       r,rs,patlcl,pl,switch_gas_chem,phis)
       !
       ! instantaneous lightning fields:

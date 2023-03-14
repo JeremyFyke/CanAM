@@ -28,8 +28,7 @@ subroutine lightning (cape,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
   integer, intent(in), dimension(ilg)      :: jb  !< level index of cloud-base\f$[unitless]\f$
 
   real, intent(in), dimension(ilg,ilev) :: qh !< specific humidity\f$[units]\f$
- ! real, intent(in), dimension(ilg,ilev) :: qs !< saturation mixing ratio\f$[units]\f$
-  real, intent(in), dimension(ilg     ) :: qs !< mixed phase saturation mixing ratio, qcw from statcld\f$[kg/kg]\f$
+  real, intent(in), dimension(ilg,ilev) :: qs !< saturation mixing ratio from cond11 \f$[g/g]\f$
   real, intent(in), dimension(ilg,ilev) :: p  !< pressure\f$[mb]\f$
   real, intent(in), dimension(ilg)      :: radj !< latitude \f$[radians]\f$
   real, intent(in), dimension(ilg)      :: phis !< surface geopotential \f$[m2/sec2]\f$
@@ -121,9 +120,8 @@ subroutine lightning (cape,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
   do i=il1,il2
     if (qs(i) .gt. 0.0) then
       do k=1,ilev
-        qs(i)=qs(i)*1000.  ! convert from kg to g
 	cwv(i) = cwv(i) + qh(i,k)*dp(i,k)
-        cwv_sat(i) = cwv_sat(i) + qs(i)/ilev*dp(i,k)
+        cwv_sat(i) = cwv_sat(i) + qs(i,k)*dp(i,k)
       enddo
     else
       do k=1,ilev

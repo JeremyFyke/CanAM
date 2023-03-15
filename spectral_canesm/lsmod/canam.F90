@@ -1298,6 +1298,9 @@ program canam
   common /ipario/ ipio
   !
   call cpu_time(secm0)
+    ! call clock (sec2)
+    ! sec2 = dtime(tarray)
+  sec2 = 0.0
   !
   ! * 4-byte value of basic integers for mpi_allgather calls.
   !
@@ -3214,9 +3217,6 @@ program canam
     !     * this is also used generally for ctem output and restart data.
     !
     imdho=imdh
-    ! call clock (sec2)
-    ! sec2 = dtime(tarray)
-    sec2 = 0.0
     call gcmtym2x(iday,kount,ndays,nsecs,kfinal,ktotal, &
                       delt,incd,lday,sec2)
     !

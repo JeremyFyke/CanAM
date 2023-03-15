@@ -118,21 +118,14 @@ subroutine lightning (cape,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
   ! calculate r, the column saturation fraction - a measure of how humid the column is
   ! relative to its saturation specific humidity. r = sum(qh*dp)/sum(qs*dp)
   do i=il1,il2
-    if (qs(i) .gt. 0.0) then
-      do k=1,ilev
-	cwv(i) = cwv(i) + qh(i,k)*dp(i,k)
-        cwv_sat(i) = cwv_sat(i) + qs(i,k)*dp(i,k)
-      enddo
-    else
-      do k=1,ilev
-        cwv(i) = cwv(i)
-	cwv_sat(i) = cwv_sat(i)
-      enddo
-    endif
+    do k=1,ilev
+       cwv(i) = cwv(i) + qh(i,k)*dp(i,k)
+       cwv_sat(i) = cwv_sat(i) + qs(i,k)*dp(i,k)
+    enddo
   enddo
   
   do i=il1,il2
-     if (qs(i) .gt. 0.0) then
+     if (cwv_sat(i) .gt. 0.0) then
        r(i) = cwv(i)/cwv_sat(i)
      else
        r(i) = 0.

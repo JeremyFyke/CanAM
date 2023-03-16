@@ -6,7 +6,7 @@
  module cpl_gem_vars
   implicit none
 
-  logical :: cpl_ocn_L = .true.   ! Activate coupling with ocean
+  logical :: cpl_ocn_L = .false.   ! Activate coupling with ocean
   logical :: cpl_rstn_L            ! Restart logic
   logical :: cpl_init_L = .false.  ! Initialization check
   logical :: cpl_debug_L = .false. ! Runtime debug flag
@@ -74,10 +74,5 @@
   character(len=16), allocatable, dimension(:)  :: cpl_recv_bus_names
   character(len=16), allocatable, dimension(:)  :: cpl_recv_xch_names
   real, allocatable, target, dimension(:, :, :) :: cpl_recv_vars
-
-  ! Temporary storage space that is used to allow leader tasks to store
-  !     grid or global fields to avoid needing to send in spoofed or unallocated
-  !     objects to routines with intent(in)
-  real, allocatable, dimension(:,:) :: cpl_tmp_storage
 
 end module

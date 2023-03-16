@@ -26,7 +26,7 @@ module cpl_itf
     use cancpl_gem,  only: cpl_cancpl_send_fld, cpl_cancpl_recv_fld
     use cancpl_gem,  only: cpl_cancpl_initiate_recv, cpl_cancpl_terminate_send
     use cpl_gem_mod, only: cpl_init_grid_params, cpl_get_gem_fld
-    use cpl_gem_mod, only: cpl_scatter_gem_fld, cpl_store_temp_fld
+    use cpl_gem_mod, only: cpl_scatter_gem_fld
     use cpl_gem_vars,only: cpl_window, cpl_ocn_L
 
     implicit none
@@ -66,7 +66,7 @@ contains
 
       integer function cpl_init (F_path_S, F_print_L, F_unout, F_dateo, F_dt, &
                                  F_ni, F_nj, F_phy_gni, F_phy_gnj, F_nk,      &
-                                 F_phy_i0, F_phy_j0, F_isbeg,                 &
+                                 F_phy_i0, F_phy_j0, F_isbeg, F_cplocn_L,     &
                                  F_earths_radius, F_biogeochem_l, F_river_routing_l)
 
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -86,7 +86,7 @@ contains
             integer, intent(in)          :: F_dateo, F_unout, F_nk, F_ni, F_nj, &
                                             F_phy_gni, F_phy_gnj, F_phy_i0, F_phy_j0
             integer, intent(in)          :: F_isbeg
-            logical, intent(in)          :: F_biogeochem_l, F_river_routing_l
+            logical, intent(in)          :: F_biogeochem_l, F_river_routing_l, F_cplocn_L
             real   , intent(in)          :: F_dt, F_earths_radius
 
             ! LOCAL
@@ -105,11 +105,18 @@ contains
             !~~~~~~~~~~~~~~~~~~~~~~~~~
             ! Intialize GEM machinery
             !~~~~~~~~~~~~~~~~~~~~~~~~~
-            cpl_init = cpl_gem_init(F_path_S, F_print_L, F_unout, F_dateo, F_dt, &
-                                    F_ni, F_nj, F_phy_gni, F_phy_gnj, F_nk,      &
-                                    F_phy_i0, F_phy_j0,                          &
-                                    F_biogeochem_l, F_river_routing_l,           &
+            cpl_init = cpl_gem_init(F_path_S, F_print_L, F_unout, F_dateo, F_dt,   &
+                                    F_ni, F_nj, F_phy_gni, F_phy_gnj, F_nk,        &
+                                    F_phy_i0, F_phy_j0,                            &
+                                    F_biogeochem_l, F_river_routing_l, F_cplocn_L, &
                                     rank_within_gridcomm)
+
+            gem_step = F_dt
+            coupling_freq = F_isbeg
+            steps_between_coupling_cycles = coupling_freq / gem_step
+
+            if (.not. F_cplocn_L) return
+            cpl_ocn_L = F_cplocn_L
 
             ! gather global coordinate info onto root tasks for Yin/Yang
             call cpl_init_grid_params(center_lon_coord_glb = center_lon_coord_glb, &
@@ -123,9 +130,6 @@ contains
             ! Initialize CanCPL machinery
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             ! Note that the global lon/lat arrays will only have valid data on root task
-            gem_step = F_dt
-            coupling_freq = F_isbeg
-            steps_between_coupling_cycles = coupling_freq / gem_step
             call cpl_cancpl_init(number_of_longitudes  = F_phy_gni,               &
                                  number_of_latitudes   = F_phy_gnj,               &
                                  yinyang_center_lons   = center_lon_coord_glb,    &
@@ -296,10 +300,9 @@ contains
                         ! receive the field and put it into the temporary storage space
                         !   on the root node
                         call cpl_cancpl_recv_fld(global_fld, trim(recv_sequence(i)))
-                        call cpl_store_temp_fld(global_fld)
                     end if
                     ! scatter the temporary stored field across processes
-                    call cpl_scatter_gem_fld(name = trim(recv_sequence(i)))
+                    call cpl_scatter_gem_fld(global_fld, name = trim(recv_sequence(i)))
                 end do
                 call cpl_bus_io("RECV") ! update the bus with the new values
             end if
@@ -310,7 +313,7 @@ contains
             if ( allocated(global_fld) ) deallocate(global_fld)
       end subroutine cpl_receive_fields_from_cpl
 
-      subroutine cpl_pre_phys_comms (F_stepcount)
+      subroutine cpl_send (F_stepcount)
           !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
           ! Perform any communications necessary
           !     before calling physics, which
@@ -331,9 +334,10 @@ contains
 
           call cpl_receive_fields_from_cpl(F_stepcount)
 
-      end subroutine cpl_pre_phys_comms
+          return
+      end subroutine cpl_send
 
-      subroutine cpl_post_phys_comms (F_stepcount)
+      subroutine cpl_update (F_stepcount)
           !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
           ! Perform any communications necessary
           !     after calling the physics, which
@@ -346,10 +350,17 @@ contains
             ! INPUTS
           integer, intent(in) :: F_stepcount
 
-          if (.not. cpl_ocn_L) return
-          call cpl_send_fields_to_cpl(F_stepcount)
+          real :: time_elapsed
 
-      end subroutine cpl_post_phys_comms
+          if (cpl_ocn_L) call cpl_send_fields_to_cpl(F_stepcount)
+
+          time_elapsed = float(F_stepcount) * gem_step
+          if (mod(time_elapsed, coupling_freq) == 0) then
+             call cpl_bus_io("ZERO") ! Reset the coupling fields accumulators to zero
+          end if
+
+          return
+      end subroutine cpl_update
 
       subroutine cpl_restart (F_WorR_S)
           implicit none

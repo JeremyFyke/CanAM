@@ -3,10 +3,10 @@
 !!
 !! @author Routine author name(s)
 !
- integer function cpl_gem_init (F_path_S, F_print_L, F_unout, F_dateo, F_dt, &
-                                F_ni, F_nj, F_phy_gni, F_phy_gnj, F_nk,      &
-                                F_phy_i0, F_phy_j0,                          &
-                                F_biogeochem_l, F_river_routing_l,           &
+ integer function cpl_gem_init (F_path_S, F_print_L, F_unout, F_dateo, F_dt,   &
+                                F_ni, F_nj, F_phy_gni, F_phy_gnj, F_nk,        &
+                                F_phy_i0, F_phy_j0,                            &
+                                F_biogeochem_l, F_river_routing_l, F_cplocn_l, &
                                 rank_within_grid)
    use cpl_gem_vars
    use wb_itf_mod,       only: WB_OK, wb_get
@@ -24,7 +24,7 @@
    logical, intent(in)          :: F_print_L
    integer, intent(in)          :: F_dateo, F_unout, F_nk, F_ni, F_nj, &
                                    F_phy_gni, F_phy_gnj, F_phy_i0, F_phy_j0
-   logical, intent(in)          :: F_biogeochem_l, F_river_routing_l
+   logical, intent(in)          :: F_biogeochem_l, F_river_routing_l, F_cplocn_l
    real   , intent(in)          :: F_dt
 
    !--- intent(out)
@@ -64,13 +64,6 @@
    call rpn_comm_rank(RPN_COMM_GRID, cpl_myproc, istat)
    call rpn_comm_size(RPN_COMM_GRID, cpl_numproc, istat)
    rank_within_grid = cpl_myproc
-
-   cpl_ocn_l = .true.
-
-   ! allocate temporary storage space on leader tasks
-   if ( cpl_myproc == 0 ) then
-      allocate(cpl_tmp_storage(cpl_phy_gni, cpl_phy_gnj*2))
-   end if
 
    !Setup coupler_init fields' array indices and names
    nvars = 0
@@ -130,10 +123,12 @@
    cpl_recv_nvars = nvars
    !
    ! Allocate memory space for the 2D coupler_in array
-   allocate(cpl_recv_vars(cpl_phy_lni, cpl_phy_lnj, cpl_recv_nvars))
-   allocate(cpl_recv_bus_names(cpl_recv_nvars), cpl_recv_xch_names(cpl_recv_nvars))
-   cpl_recv_bus_names(1:cpl_recv_nvars) = vars_btmp(1:cpl_recv_nvars)
-   cpl_recv_xch_names(1:cpl_recv_nvars) = vars_ctmp(1:cpl_recv_nvars)
+   if (F_cplocn_l) then
+      allocate(cpl_recv_vars(cpl_phy_lni, cpl_phy_lnj, cpl_recv_nvars))
+      allocate(cpl_recv_bus_names(cpl_recv_nvars), cpl_recv_xch_names(cpl_recv_nvars))
+      cpl_recv_bus_names(1:cpl_recv_nvars) = vars_btmp(1:cpl_recv_nvars)
+      cpl_recv_xch_names(1:cpl_recv_nvars) = vars_ctmp(1:cpl_recv_nvars)
+   end if
 
    if (F_print_L) then
      write(F_unout, *) 'cpl_init INFO: cpl_init_nvars=', cpl_init_nvars
@@ -157,15 +152,17 @@
    deallocate(lcl_i0_j0)
 
    ! Initialize MPI RMA window
-   cpl_COMM= RPN_COMM_comm('GRID')
-   call MPI_sizeof(F_dt, sizeofreal, istat)
-   winsize   = cpl_phy_lni * cpl_phy_lnj * sizeofreal ! will allocate dim reals of 4 bytes each
-   disp_unit = sizeofreal                             ! window displacement unit = size of an integer
+   if (F_cplocn_l) then
+      cpl_COMM= RPN_COMM_comm('GRID')
+      call MPI_sizeof(F_dt, sizeofreal, istat)
+      winsize   = cpl_phy_lni * cpl_phy_lnj * sizeofreal ! will allocate dim reals of 4 bytes each
+      disp_unit = sizeofreal                             ! window displacement unit = size of an integer
 
-   call MPI_WIN_ALLOCATE(winsize, disp_unit, MPI_INFO_NULL, cpl_COMM, &
-                         basepntr, cpl_window, istat)
-   call c_f_pointer(basepntr, cpl_comm_data, shape=[cpl_phy_lni * cpl_phy_lnj] )
-   cpl_comm_data = 0.0
+      call MPI_WIN_ALLOCATE(winsize, disp_unit, MPI_INFO_NULL, cpl_COMM, &
+                            basepntr, cpl_window, istat)
+      call c_f_pointer(basepntr, cpl_comm_data, shape=[cpl_phy_lni * cpl_phy_lnj] )
+      cpl_comm_data = 0.0
+   end if
 
    cpl_gem_init = 1
 

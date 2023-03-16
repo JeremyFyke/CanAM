@@ -44,12 +44,24 @@
                       F_quiet=.true.)
      end do
 
-  else ! mode == "SEND"
-   ! Saved output fields from the coupler back into the bus
+  else if (mode == "SEND") then
+   ! Retrieve the coupling fields from the Physics bus
      do ivar = 1, cpl_send_nvars
         nullify(field)
         field => cpl_send_vars(1:lni, 1:lnj, ivar:ivar)
         ier = phy_get(field, trim(cpl_send_bus_names(ivar)), F_npath='V', F_bpath='P', &
+                      F_quiet=.true.)
+     end do
+
+  else if (mode == "ZERO") then
+   ! Zero out the coupling field accumulators in the Physics bus
+     cpl_send_vars = 0.0
+     l_maxx = l_minx + lni - 1
+     l_maxy = l_miny + lnj - 1
+     do ivar = 1, cpl_send_nvars
+        nullify(field)
+        field(l_minx:l_maxx, l_miny:l_maxy, 1:1) => cpl_send_vars(1:lni, 1:lnj, ivar:ivar)
+        ier = phy_put(field, trim(cpl_send_bus_names(ivar)), F_npath='V', F_bpath='P', &
                       F_quiet=.true.)
      end do
   end if

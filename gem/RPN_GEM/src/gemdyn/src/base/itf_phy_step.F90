@@ -17,7 +17,7 @@
 
       subroutine itf_phy_step ( F_step_kount, F_lctl_step )
       use iso_c_binding
-      use phy_itf, only: phy_input1, phy_step,phy_snapshot
+      use phy_itf, only: phy_input1, phy_step, phy_post, phy_snapshot
       use itf_phy_cloud_objects, only: cldobj_displace,cldobj_expand,CLDOBJ_OK
       use itf_phy_filter, only: ipf_smooth_fld, sfcflxfilt_o, nsurfag
       use init_options
@@ -137,6 +137,9 @@
       call gtmg_stop  ( 48 )
 
       call itf_phy_diag ()
+
+      err_step = phy_post ( F_step_kount, F_lctl_step )
+      call gem_error (err_step, 'itf_phy_step', 'Problem with phy_post')
 
       if ( Init_mode_L ) then
          if (F_step_kount ==   Init_halfspan) then

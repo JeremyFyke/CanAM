@@ -19,7 +19,6 @@ module cpl_gem_mod
  public  :: cpl_init_grid_params
  public  :: cpl_get_gem_fld
  public  :: cpl_scatter_gem_fld
- public  :: cpl_store_temp_fld
  private :: get_grid_params
  private :: priv_send_field
  private :: priv_recv_field
@@ -93,7 +92,7 @@ module cpl_gem_mod
 
   end subroutine cpl_get_gem_fld
 
-  subroutine cpl_scatter_gem_fld(name)
+  subroutine cpl_scatter_gem_fld(global_fld, name)
     !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     !   Retrieve a global field from the temporary
     !   storage on the AGCM root note, and scatter
@@ -107,7 +106,7 @@ module cpl_gem_mod
 
     ! INPUTS
     character(*), intent(in) :: name   ! field name - used to locate space in bus staging array
-
+    real, allocatable, dimension(:,:), intent(in) :: global_fld   ! for the full grid (only allocated on the main
     ! LOCAL
     real, dimension(lni,lnj)          :: lcl_fld    ! local to the mpi tile
     real, allocatable, dimension(:,:) :: grid_fld   ! for the full grid (only allocated on the main task for each grid)
@@ -119,15 +118,14 @@ module cpl_gem_mod
     if ( cpl_myproc == 0 ) then ! if this is a root task within either grids
         ! get the grid specifc field (by accessing the temp storage space beneath)
         !   and store the new field on the grid leaders
-        call yy_global_split(grid_fld)
-        call cpl_store_temp_fld(grid_fld)
+        call yy_global_split(grid_fld, global_fld)
     end if
 
     !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     ! Scatter the grid field across tiles
     !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     ! Note: the grid leaders access the gridded fields from the temp storage space
-    call scatter_grid_fld(lcl_fld, ierr)
+    call scatter_grid_fld(lcl_fld, grid_fld, ierr)
 
     !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     ! Put the local field into the bus work space
@@ -645,7 +643,7 @@ module cpl_gem_mod
    return
   end subroutine yy_global_coll
 
-  subroutine yy_global_split(grid_fld)
+  subroutine yy_global_split(grid_fld, global_fld)
     !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     ! Yin-Yang global split
     !
@@ -653,10 +651,11 @@ module cpl_gem_mod
     !   task and split it into grid fields on each
     !   grid leader
     !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    use cpl_gem_vars, only: cpl_tmp_storage
 
     implicit none
 
+    ! INPUTS
+    real, allocatable, dimension(:,:), intent(in) :: global_fld   ! for the full grid (only allocated on the main
     ! OUTPUTS
     real, allocatable, dimension(:,:), intent(out) :: grid_fld ! will only be allocated on root tasks within each grid
 
@@ -671,16 +670,20 @@ module cpl_gem_mod
 
         if ( cpl_ptopo_color == 0 ) then
             ! We're on the root Yin task, which is the AGCM root within the agcm communicator
+            if (.not. allocated(global_fld)) then
+               write(stderr, *) " Global coupling array not properly allocated! "
+               call xit("yy_global_split", -1)
+            end if
 
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             ! Populate the Yin grid field
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            grid_fld(:,:) = cpl_tmp_storage(1:gni, 1:gnj)
+            grid_fld(:,:) = global_fld(1:gni, 1:gnj)
 
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             ! Create send buffer and send to Yang grid root task
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            buffer = reshape(cpl_tmp_storage(1:gni, gnj+1:gnj*2), [gni * gnj])
+            buffer = reshape(global_fld(1:gni, gnj+1:gnj*2), [gni * gnj])
             call RPN_COMM_send(buffer, gni*gnj, 'MPI_REAL', 1, mpi_tag, 'GRIDPEERS', ierr)
 
         else
@@ -695,18 +698,19 @@ module cpl_gem_mod
     endif
   end subroutine yy_global_split
 
-  subroutine scatter_grid_fld(lcl_fld, ierr)
+  subroutine scatter_grid_fld(lcl_fld, grid_fld, ierr)
     !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     ! Assuming the temp storage space holds a grid field
     !   scatter it into local fields for every mpi process
     !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    use cpl_gem_vars, only: cpl_tmp_storage
     use mpi
     implicit none
 
+    ! INPUT
+    real, allocatable, dimension(:,:), intent(in) :: grid_fld   ! for the full grid (only allocated on the main task for each grid)
     ! OUTPUTS
-    real, dimension(:,:), intent(out) :: lcl_fld ! within mpi-rank
-    integer                           :: ierr
+    real, dimension(lni, lnj), intent(out) :: lcl_fld ! within mpi-rank
+    integer                                :: ierr
 
     ! LOCAL
     integer :: i, j
@@ -726,7 +730,7 @@ module cpl_gem_mod
         !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         do j = 1, lnj
             do i = 1, lni
-                lcl_fld(i,j) = cpl_tmp_storage(i,j)
+                lcl_fld(i,j) = grid_fld(i,j)
             end do
         end do
 
@@ -746,7 +750,7 @@ module cpl_gem_mod
             do j = glb_i0_j0(2, proc_num), glb_i0_j0(4, proc_num)
                 do i = glb_i0_j0(1, proc_num), glb_i0_j0(3, proc_num)
                     buffer_size = buffer_size + 1
-                    work_space(buffer_size) = cpl_tmp_storage(i,j)
+                    work_space(buffer_size) = grid_fld(i,j)
                 end do
             end do
 
@@ -775,50 +779,6 @@ module cpl_gem_mod
         end do
     end if
   end subroutine scatter_grid_fld
-
-  subroutine cpl_store_temp_fld(fld)
-    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    !> @author Clint Seinen
-    !
-    !> Store field in temporary space
-    !
-    !   To avoid sending in spoofed arrays, or unallocated arrays
-    !   as inputs into the array splitting/scattering routines,
-    !   we instead use this routine to place temporary fields
-    !   in the module level variable cpl_tmp_storage on leader
-    !   tasks. Then when we call a split/scatter routine, the leader
-    !   tasks simply access the data from here.
-    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    use cpl_gem_vars, only: cpl_tmp_storage
-
-    implicit none
-
-    ! INPUTS
-    real, dimension(:,:), intent(in) :: fld
-
-    ! LOCAL
-    integer :: fld_dim1_size
-    integer :: fld_dim2_size
-    character(:), allocatable :: curr_method
-
-    curr_method = "cpl_store_temp_fld"
-
-    ! Make sure size is valid
-    fld_dim1_size = size(fld,1)
-    fld_dim2_size = size(fld,2)
-    if ( (fld_dim1_size > size(cpl_tmp_storage,1)) .or. (fld_dim2_size > size(cpl_tmp_storage,2)) ) then
-        write(stderr,*) curr_method, "Size mismatch! The temp storage array is too small to handle input array!"
-        call xit(curr_method, -1)
-    end if
-
-    ! Clear current values in the storage space
-    cpl_tmp_storage(:,:) = 0
-
-    ! Store new array
-    cpl_tmp_storage(1:fld_dim1_size, 1:fld_dim2_size) = fld(1:fld_dim1_size,1:fld_dim2_size)
-
-    deallocate(curr_method)
-  end subroutine cpl_store_temp_fld
 
   subroutine gather_grid_fld(grd_fld, lcl_fld, ierr)
    implicit none

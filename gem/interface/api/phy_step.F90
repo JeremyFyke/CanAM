@@ -26,7 +26,7 @@ contains
     use phy_options, only: delt, debug_initonly_L
     use phygridmap, only: phydim_ni, phydim_nj, phydim_nk
     use physlb,  only: physlb1
-    use cpl_itf, only: cpl_pre_phys_comms, cpl_post_phys_comms
+    use cpl_itf, only: cpl_send
     use phymem,  only: pbuslist, PHY_DBUSIDX, PHY_PBUSIDX, PHY_VBUSIDX
     implicit none
 
@@ -69,7 +69,7 @@ contains
     istat = min(phyput_input_param(F_stepcount, F_stepdriver),istat)
     if (istat /= WB_OK) call msg(MSG_ERROR,'(phy_step)')
 
-    call cpl_pre_phys_comms(F_stepcount)
+    call cpl_send(F_stepcount)
 
 !$omp parallel
     call physlb1(pbuslist(PHY_DBUSIDX)%bptr, pbuslist(PHY_PBUSIDX)%bptr, pbuslist(PHY_VBUSIDX)%bptr, &
@@ -77,8 +77,6 @@ contains
          F_stepcount, phydim_ni, phydim_nj, phydim_nk, pslic)
 !$omp end parallel
     if (phy_error_L) return
-
-    call cpl_post_phys_comms(F_stepcount)
 
     call timing_start2(460, 'phystats', 46)
     call phystats(F_stepcount, delt)

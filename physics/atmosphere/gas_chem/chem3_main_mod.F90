@@ -14,9 +14,9 @@ contains
   subroutine chem3 (xrow, qrow, chltrow, chlsrow,          &
                     chdgrow, csadrow, wflxrow,             &
                     acemphs, sfemrow, vddprow,             &
-                    vdsfrow, sfsaphs, clifrow, heatch,     &
+                    vdsfrow, sfsaphs, clifrow,             &
                     csalrol, ssadphs, pressg, shj, shtj,   &
-                    throw, tfrow, cszchem, dtadv, saverad, &
+                    throw, tfrow, cszchem, dtadv, saverad,  &
                     iday, kount, il1, il2, msg, nbs)
 
   ! NB: Called by physici.F90. Main point of entry for gas-phase chemistry.
@@ -56,8 +56,7 @@ contains
   real, dimension(ilg,nvdep) , intent(in) :: vddprow
   real, dimension(ilg,nbs)   , intent(in) :: csalrol
 
-  real, dimension(ilg,ilev) , intent(inout) :: qrow
-  real, dimension(ilg,ilev) , intent(out)   :: heatch
+  real, dimension(ilg,ilev), intent(inout)  :: qrow
   real, dimension(ilg,ntrac), intent(inout) :: chltrow, chlsrow
   real, dimension(ilg,nwflx), intent(inout) :: wflxrow
   real, dimension(ilg,ilev,ntrac), intent(inout) :: xrow
@@ -69,13 +68,17 @@ contains
   real, dimension(ilg) :: asza, delzi
   real, dimension(ilg,ilev) :: apm, airrow, delm, ozcrow
   real, dimension(ilg,ilev) :: nocrow, zpos, oxlfr
-  real, dimension(ilg,ilev) :: emisln
+  real, dimension(ilg,ilev) :: emisln, heatch
   real, dimension(jpntjv,ilg,ilev) :: arj
   real, dimension(jpnrks,ilg,ilev) :: ark
   integer, dimension(ilg) :: indxtrp, indxlst
 
   integer :: i, k, n, idx, intwv, kst1, kst2
   real :: prx1, prx2, qconst, rdelt, pre90em, sf6bc
+
+  ! For debugging
+  integer*4 :: mynode
+  common /mpinfo/ mynode
 
 ! -----------------------------------------------------------------------------
 
@@ -258,7 +261,7 @@ contains
   call mamchmf2 (arj, ark, chltrow, chlsrow, chdgrow, csadrow, wflxrow,    &
                  emisln, acemphs, sfemrow, vddprow, vdsfrow, sfsaphs,      &
                  ssadphs, throw, airrow, delm, delzi, oxlfr, indxtrp,      &
-                 indxlst, dtadv, saverad, kount, il1, il2, msg,             &
+                 indxlst, dtadv, saverad, kount, il1, il2, msg,            &
           xrow(:,:,itox),xrow(:,:,itnx),  xrow(:,:,itc9),  xrow(:,:,itbx), &
           xrow(:,:,itn5),xrow(:,:,ithx),  xrow(:,:,itn7),  xrow(:,:,itt5), &
           xrow(:,:,ithb),xrow(:,:,itmm),  xrow(:,:,itco),  xrow(:,:,itha), &

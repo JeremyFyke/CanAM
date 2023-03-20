@@ -31,7 +31,7 @@ contains
 
 ! -----------------------------------------------------------------------------
 
-  subroutine setrk05 (ark, qtemp, qmair, ssadphs, h2ocpy, il1, il2, lpphc)
+  subroutine setrk05 (ark,qtemp,qmair,ssadphs,h2ocpy, il1,il2,lpphc,jphcsta)
 
   !   Calculates chemical reaction rate coefficients.
   !
@@ -127,11 +127,11 @@ contains
   ! ---------------------------------------------------------------------------
 
   use msizes, only: ilg, ilev
-  use chem_params_mod, only : jphcsta, jpnrks, vpugc, vppi
+  use chem_params_mod, only : jpnrks, vpugc, vppi
 
   implicit none
 
-  integer, intent(in) :: il1, il2
+  integer, intent(in) :: il1, il2, jphcsta
   real, dimension(ilg,ilev), intent(in) :: h2ocpy, qmair, qtemp, ssadphs
   logical, intent(in) :: lpphc
 
@@ -763,7 +763,7 @@ contains
 ! -----------------------------------------------------------------------------
 
   subroutine n2o5hydro (ark, chdgrow, qtemp, qmair, h2ocpy, sfsaphs, &
-                        saverad, il1, il2)
+                        saverad, il1, il2, jphcsta)
 
   ! ----------------------------------------------------------------------------
   ! D. Plummer, April 14, 2008
@@ -776,12 +776,12 @@ contains
   ! ----------------------------------------------------------------------------
 
   use msizes, only: ilg, ilev
-  use chem_params_mod, only : jphcsta, jpnrks, nchdg, vpbltz, vpugc, vppi
+  use chem_params_mod, only : jpnrks, nchdg, vpbltz, vpugc, vppi
   use phys_consts, only : t1s
 
   implicit none
 
-  integer, intent(in) :: il1, il2
+  integer, intent(in) :: il1, il2, jphcsta
 
   real, intent(in) :: saverad
   real, dimension(ilg,ilev), intent(in) :: h2ocpy, qmair, qtemp, sfsaphs
@@ -1415,7 +1415,7 @@ contains
 ! -----------------------------------------------------------------------------
 
   subroutine chdiag (chltrow, chlsrow, chdgrow, oxlfr, an2, an0, qmair, &
-                     delm, rj, rk, co2_ppm, saverad, step, indxtrp,      &
+                     delm, rj, rk, co2_ppm, saverad, step, indxtrp,     &
                      indxlst, il1, il2, ilg, ilev, ntrac, jpspcs)
 
   ! Tracer specification routine for CanESM5

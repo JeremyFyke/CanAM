@@ -84,7 +84,7 @@ contains
   ! HCl(s) during a chemical timestep artificially limits the rate of reaction. 
 
   call ternary (temp, sh2o, gh2o, shno3, ghno3, ghcl, csa, ws, vlm, &
-                xfs, hhocl, zmcl, il1, il2)
+                xfs, hhocl, zmcl, il1, il2, jphcsta, jphcsto)
 
   ! B) The call to subroutine HETRATES
   !
@@ -93,7 +93,7 @@ contains
   ! ice reactions) and ksulf (for STS and binary sulfate aerosols).
 
   call hetrates (kpsc2, ksulf, temp, ghcl, gh2o, sh2o, ws, vlm,   &
-                 xfs, hhocl, zmcl, csadwrk, il1, il2)
+                 xfs, hhocl, zmcl, csadwrk, il1, il2, jphcsta, jphcsto)
 
   ! C) The call to subroutine HET_NEWTON
   !
@@ -103,7 +103,7 @@ contains
 
   call het_newton (gclono2, ghocl, gcl2, gn2o5, gbrono2, ghobr, gbrcl,  &
                    gh2o, ghno3, ghcl, qmair, h2ocpy, kpsc2, ksulf, dt,  &
-                   il1, il2)
+                   il1, il2, jphcsta, jphcsto)
 
   ! Harmonize the diagnostic STS and ice surface areas with the condition on 
   ! where heterogeneous chemistry is performed, based on the local water vapour

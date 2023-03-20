@@ -85,9 +85,16 @@ module chem_params_mod
   integer, parameter :: jphnewt=10  !< size of PSC heterogeneous chemistry newtonian
   integer, parameter :: jpsrxn=6  !< number of reactions in heterogeneous chemistry
   integer, parameter :: jppsc2=6
-  integer, parameter :: jphcsta = 32  !< top of heterogeneous chemistry layer
-  integer, parameter :: jphcsto = 49  !< bottom of heterogeneous chemistry layer
   integer, parameter :: jpiter=99 !< maximum number of iterations in the chemistry solver
+
+  ! Limiting levels of the heterogeneous chemistry layer: these should point to
+  ! levels around 10hPa and 250hPa and differ for low (49 levels) and high-top 
+  ! (80 levels) configurations. The test for which configuration is in use will
+  ! be done in mamchmf2_mod.F90.
+  integer, parameter :: jphcsta_lo=32  !< top of het chem layer in low-top
+  integer, parameter :: jphcsto_lo=49  !< bottom of het chem layer in low-top
+  integer, parameter :: jphcsta_hi=33  !< top of het chem layer in high-top
+  integer, parameter :: jphcsto_hi=55  !< bottom of het chem layer in high-top
 
   ! Logical flags used in chem3 and mamchmf2, formerly set on common/chsw/.
   logical :: linto3 = .true. !< flag for interactive ozone (Default = .true.)

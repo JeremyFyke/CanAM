@@ -397,28 +397,28 @@
 
    if (relax_spc == 1) then
 !     get the reanalysis data at this time.
-      call getspn(iorelax_spc, anl_ps(1,irx), gll, latotal, lmtotal, &
+      call getspn(iorelax_spc, anl_ps(1,irx), latotal, lmtotal, &
                   la, lm, lsrtotal, nc4to8("SPEC"), iymdh, &
                   nc4to8("LNSP"), -1, ok)
       if (.not. ok)  call xit('GETANAL',-1)
       do l=1,ilev
-         call getspn(iorelax_spc, anl_t(1,l,irx), gll, latotal, lmtotal, &
+         call getspn(iorelax_spc, anl_t(1,l,irx), latotal, lmtotal, &
                      la, lm, lsrtotal, nc4to8("SPEC"), iymdh, &
                      nc4to8("TEMP"), -1, ok)
          if (.not. ok)  call xit('GETANAL',-2)
       end do
       do l=1,ilev
-         call getspn(iorelax_spc, anl_p(1,l,irx), gll, latotal, lmtotal, &
+         call getspn(iorelax_spc, anl_p(1,l,irx), latotal, lmtotal, &
                      la, lm, lsrtotal, nc4to8("SPEC"), iymdh, &
                      nc4to8("VORT"), -1, ok)
          if (.not. ok)  call xit('GETANAL',-3)
-         call getspn(iorelax_spc, anl_c(1,l,irx), gll, latotal, lmtotal, &
+         call getspn(iorelax_spc, anl_c(1,l,irx), latotal, lmtotal, &
                      la, lm, lsrtotal, nc4to8("SPEC"), iymdh, &
                      nc4to8(" DIV"), -1, ok)
          if (.not. ok)  call xit('GETANAL',-4)
       end do
       do l=1,ilev
-         call getspn(iorelax_spc, anl_es(1,l,irx), gll, latotal, lmtotal, &
+         call getspn(iorelax_spc, anl_es(1,l,irx), latotal, lmtotal, &
                      la, lm, lsrtotal, nc4to8("SPEC"), iymdh, &
                      nc4to8("  ES"), -1, ok)
          if (.not. ok)  call xit('GETANAL',-5)
@@ -429,28 +429,28 @@
 !     get tendency climatologies at this time
       iymdh_clm = mod(iymdh, 1000000)+1971000000
       if (mynode == 0) print *, 'iymdh0_spc_clm=', iymdh_clm
-      call getspn(iorelax_tspc, anc_ps(1,irx), gll, latotal, lmtotal, &
+      call getspn(iorelax_tspc, anc_ps(1,irx), latotal, lmtotal, &
                   la, lm, lsrtotal, nc4to8("SPEC"), iymdh_clm, &
                   nc4to8("LNSP"), -1, ok)
       if (.not. ok)  call xit('GETCLIM',-1)
       do l=1,ilev
-         call getspn(iorelax_tspc, anc_t(1,l,irx), gll, latotal, lmtotal, &
+         call getspn(iorelax_tspc, anc_t(1,l,irx), latotal, lmtotal, &
                      la, lm, lsrtotal, nc4to8("SPEC"), iymdh_clm, &
                      nc4to8("TEMP"),-1,ok)
          if (.not. ok)  call xit('GETCLIM',-2)
       end do
       do l=1,ilev
-         call getspn(iorelax_tspc, anc_p(1,l,irx), gll, latotal, lmtotal, &
+         call getspn(iorelax_tspc, anc_p(1,l,irx), latotal, lmtotal, &
                      la, lm, lsrtotal, nc4to8("SPEC"), iymdh_clm, &
                      nc4to8("VORT"), -1, ok)
          if (.not. ok)  call xit('GETCLIM',-3)
-         call getspn(iorelax_tspc, anc_c(1,l,irx), gll, latotal, lmtotal, &
+         call getspn(iorelax_tspc, anc_c(1,l,irx), latotal, lmtotal, &
                      la, lm, lsrtotal, nc4to8("SPEC"), iymdh_clm, &
                      nc4to8(" DIV"), -1, ok)
          if (.not. ok)  call xit('GETCLIM',-4)
       end do
       do l=1,ilev
-         call getspn(iorelax_tspc, anc_es(1,l,irx), gll, latotal, lmtotal, &
+         call getspn(iorelax_tspc, anc_es(1,l,irx), latotal, lmtotal, &
                      la, lm, lsrtotal, nc4to8("SPEC"), iymdh_clm, &
                      nc4to8("  ES"), -1, ok)
          if (.not. ok)  call xit('GETCLIM',-5)
@@ -787,8 +787,6 @@
    real, dimension(ip0j) :: obs_tg1 !<
    real, dimension(ip0j) :: obs_wg1 !<
 
-   real, dimension(1) :: wrks !<
-
    real :: fct_t_p
    real :: fct_t_c
    real :: fct_t_t
@@ -1007,10 +1005,9 @@
 !
    if (lssp) then
 !     save the nudging increments every time they are calculated
-      call putsptnd(nupr,tnd_ps,tnd_p,tnd_c,tnd_t,tnd_es, &
-      anl_ps,anl_p,anl_c,anl_t,anl_es, &
-      kount,la,lrlmt,ilev,levspec,ls,lh, &
-      lsrtotal,latotal,lmtotal,gll)
+      call putsptnd(nupr, tnd_ps, tnd_p, tnd_c, tnd_t, tnd_es, &
+                    anl_ps, anl_p, anl_c, anl_t, anl_es, &
+                    kount, la, lrlmt, ilev, levspec, ls, lh, latotal)
    end if
 !
 !     adjust surface pressure here (no zero component) since not updated
@@ -1311,9 +1308,9 @@
 !  save ttg1 nudging tendencies (6-hourly instanteneous values)
      if (lsgg) then
        call putgg(obs_tg1,lonsl+1,ilat,khem,nupr, &
-       kount,nupr,nc4to8("OTG1"),lg(1),gll,wrks)
+                  kount,nupr,nc4to8("OTG1"),lg(1))
        call putgg(tnd_tg1,lonsl+1,ilat,khem,nupr, &
-       kount,nupr,nc4to8("TTG1"),lg(1),gll,wrks)
+                  kount,nupr,nc4to8("TTG1"),lg(1))
      end if
    end if ! relax_tg1 || relax_tg1_bc
 
@@ -1415,9 +1412,9 @@
 !  save twg1 nudging tendencies (6-hourly instanteneous values)
      if (lsgg) then
        call putgg(obs_wg1,lonsl+1,ilat,khem,nupr, &
-       kount,nupr,nc4to8("OWG1"),lg(1),gll,wrks)
+                  kount,nupr,nc4to8("OWG1"),lg(1))
        call putgg(tnd_wg1,lonsl+1,ilat,khem,nupr, &
-       kount,nupr,nc4to8("TWG1"),lg(1),gll,wrks)
+                  kount,nupr,nc4to8("TWG1"),lg(1))
      end if
    end if ! relax_wg1 || relax_wg1_bc
 
@@ -1429,7 +1426,7 @@
 !
   subroutine relax_tnd_write(tnd_sbeg, tnd_sbei, tnd_sbes, tnd_tbeg, tnd_tbei, tnd_tbes, &
                              tnc_sbeg, tnc_sbei, tnc_sbes, tnc_tbeg, tnc_tbei, tnc_tbes, &
-                             obs_sic, obs_sicn, obs_sst, ijpak, kount, khem, gll)
+                             obs_sic, obs_sicn, obs_sst, ijpak, kount, khem)
 !   use relax_parm_defs,  only : relax_ocn, relax_ocn_bc
    use psizes_19, only : ngll, ip0j, lonsl, ilat
    use intervals, only : isbeg
@@ -1440,7 +1437,6 @@
    integer, intent(in)  :: khem
    integer, intent(in)  :: kount
    integer, intent(in)  :: ijpak
-   real, dimension(ngll),    intent(in)    :: gll !< Variable description\f$[units]\f$
 
    ! sst/sea-ice
    !     interpolated to the time step values
@@ -1472,8 +1468,6 @@
    real, intent(inout) :: tnc_sbeg(ip0j) !<
    real, intent(inout) :: tnc_sbei(ip0j) !<
    real, intent(inout) :: tnc_sbes(ip0j) !<
-
-   real, dimension(1) :: wrks !<
 
    integer :: i
    integer, external :: nc4to8
@@ -1513,24 +1507,24 @@
 !  output every coupling
 !  save the reference target
      call putgg(obs_sicn,lonsl+1,ilat,khem,nupr, &
-                kount,nupr,nc4to8("RSCN"),1,gll,wrks)
+                kount,nupr,nc4to8("RSCN"),1)
      call putgg(obs_sic,lonsl+1,ilat,khem,nupr, &
-                kount,nupr,nc4to8("RSIC"),1,gll,wrks)
+                kount,nupr,nc4to8("RSIC"),1)
      call putgg(obs_sst,lonsl+1,ilat,khem,nupr, &
-                kount,nupr,nc4to8("RSST"),1,gll,wrks)
+                kount,nupr,nc4to8("RSST"),1)
 !  save the nudging increments every time they are calculated
      call putgg(tnd_tbeg,lonsl+1,ilat,khem,nupr, &
-                kount,nupr,nc4to8("TBEG"),1,gll,wrks)
+                kount,nupr,nc4to8("TBEG"),1)
      call putgg(tnd_tbei,lonsl+1,ilat,khem,nupr, &
-                kount,nupr,nc4to8("TBEI"),1,gll,wrks)
+                kount,nupr,nc4to8("TBEI"),1)
      call putgg(tnd_tbes,lonsl+1,ilat,khem,nupr, &
-                kount,nupr,nc4to8("TBES"),1,gll,wrks)
+                kount,nupr,nc4to8("TBES"),1)
      call putgg(tnd_sbeg,lonsl+1,ilat,khem,nupr, &
-                kount,nupr,nc4to8("SBEG"),1,gll,wrks)
+                kount,nupr,nc4to8("SBEG"),1)
      call putgg(tnd_sbei,lonsl+1,ilat,khem,nupr, &
-                kount,nupr,nc4to8("SBEI"),1,gll,wrks)
+                kount,nupr,nc4to8("SBEI"),1)
      call putgg(tnd_sbes,lonsl+1,ilat,khem,nupr, &
-                kount,nupr,nc4to8("SBES"),1,gll,wrks)
+                kount,nupr,nc4to8("SBES"),1)
 
 !  reset tnd_tbeg to zero
      call pkzeros2(tnd_tbeg, ijpak,   1)

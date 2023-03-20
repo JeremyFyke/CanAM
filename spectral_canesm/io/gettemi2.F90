@@ -27,65 +27,55 @@ subroutine gettemi2 (sairpak,ssfcpak,sbiopak,sshipak, &
   !
   !     * read-in transient emission data.
   !
+  use msizes, only: ilat
   implicit none
-  real :: day1
-  real :: day2
-  real :: day3
-  integer :: i
   integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
   integer, intent(in) :: ijpak
-  integer :: imdh
   integer, intent(in) :: incd
   integer, intent(in) :: irefyr
-  integer :: isavdts
-  integer :: iyear
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
-  integer :: myrssti
   integer, intent(in) :: nlat
   integer, intent(in) :: nlon
   integer, intent(in) :: nuan
-  integer :: nc4to8
-  real :: w1
-  real :: w2
   !
   !     * 2d emission fields.
   !
   real, intent(inout), dimension(ijpak) :: sairpak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: sairpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: sairpal !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ijpak) :: ssfcpak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: ssfcpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: ssfcpal !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ijpak) :: sbiopak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: sbiopal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: sbiopal !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ijpak) :: sshipak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: sshipal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: sshipal !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ijpak) :: sstkpak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: sstkpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: sstkpal !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ijpak) :: sfirpak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: sfirpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: sfirpal !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ijpak) :: oairpak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: oairpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: oairpal !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ijpak) :: osfcpak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: osfcpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: osfcpal !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ijpak) :: obiopak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: obiopal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: obiopal !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ijpak) :: oshipak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: oshipal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: oshipal !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ijpak) :: ostkpak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: ostkpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: ostkpal !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ijpak) :: ofirpak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: ofirpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: ofirpal !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ijpak) :: bairpak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: bairpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: bairpal !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ijpak) :: bsfcpak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: bsfcpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: bsfcpal !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ijpak) :: bbiopak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: bbiopal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: bbiopal !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ijpak) :: bshipak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: bshipal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: bshipal !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ijpak) :: bstkpak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: bstkpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: bstkpal !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ijpak) :: bfirpak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: bfirpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: bfirpal !< Variable description\f$[units]\f$
   !
   !     * work space
   !
@@ -104,6 +94,18 @@ subroutine gettemi2 (sairpak,ssfcpak,sbiopak,sshipak, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
 
+  real :: day1
+  real :: day2
+  real :: day3
+  integer :: i
+  integer :: ijpakx
+  integer :: imdh
+  integer :: isavdts
+  integer :: iyear
+  integer :: myrssti
+  integer, external :: nc4to8
+  real :: w1
+  real :: w2
   !--- mynode used to control i/o to stdout
   integer*4 :: mynode
   common /mpinfo/ mynode
@@ -319,7 +321,8 @@ subroutine gettemi2 (sairpak,ssfcpak,sbiopak,sshipak, &
          ' using weights ',w1,w2
       end if
       !
-      do i = 1,ijpak
+      ijpakx = (nlon - 1) * ilat
+      do i = 1,ijpakx
         sairpak(i) = w1 * sairpal(i) + w2 * sairpak(i)
         ssfcpak(i) = w1 * ssfcpal(i) + w2 * ssfcpak(i)
         sbiopak(i) = w1 * sbiopal(i) + w2 * sbiopak(i)
@@ -365,8 +368,9 @@ subroutine gettemi2 (sairpak,ssfcpak,sbiopak,sshipak, &
       call getagbx(ofirpal,nc4to8("OFIR"),nuan,nlon,nlat,ib2n,gg)
     end if
   end if
+
   return
-end
+end subroutine gettemi2
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

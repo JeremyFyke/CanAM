@@ -3,7 +3,7 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine ingcm12(sg, sh, secpu, kfinal, avgps, levoz, nilev, nlevs, ntrac)
+subroutine ingcm12(sg, sh, idiv, kfinal, avgps, levoz, nilev, nlevs, ntrac)
 
   !     * jun 28/2018 - s.kharin.  keep kstart from ibuf(2) instead of f(1)
   !     *                          replace int(*) with nint(*).
@@ -44,8 +44,8 @@ subroutine ingcm12(sg, sh, secpu, kfinal, avgps, levoz, nilev, nlevs, ntrac)
   integer, intent(inout) :: nilev
   integer, intent(inout) :: nlevs
   integer, intent(inout) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
+  logical, intent(in)    :: idiv
 
-  real, intent(inout) :: secpu
   real, intent(inout), dimension(nilev) :: sg !< Variable description\f$[units]\f$
   real, intent(inout), dimension(nilev) :: sh !< Variable description\f$[units]\f$
 
@@ -62,7 +62,6 @@ subroutine ingcm12(sg, sh, secpu, kfinal, avgps, levoz, nilev, nlevs, ntrac)
   integer :: ilev
   integer :: ilg
   integer :: imdh
-  integer :: ios
   integer :: isavdts
   integer :: iyear
   integer :: jlatpr
@@ -71,7 +70,6 @@ subroutine ingcm12(sg, sh, secpu, kfinal, avgps, levoz, nilev, nlevs, ntrac)
   integer :: ksteps
   integer :: l
   integer :: lay
-  integer :: len
   integer :: levs
   integer :: levs1
   integer :: lrlmt
@@ -85,7 +83,6 @@ subroutine ingcm12(sg, sh, secpu, kfinal, avgps, levoz, nilev, nlevs, ntrac)
 
   integer, parameter :: imx = 2000
 
-  logical :: idiv !<
   logical :: ok !<
   real*4 , dimension(4) :: tarray !<
   real, dimension(imx) :: f !<
@@ -109,7 +106,6 @@ subroutine ingcm12(sg, sh, secpu, kfinal, avgps, levoz, nilev, nlevs, ntrac)
 
   character(len=4) :: icoordc
 
-  common /proces/ idiv
   common /sizes/  ilg,ilat,ilev,levs,lrlmt,icoord,lay,ptoit
   common /keeptim/iyear,imdh,myrssti,isavdts
   common /mpinfo/ mynode
@@ -122,10 +118,7 @@ subroutine ingcm12(sg, sh, secpu, kfinal, avgps, levoz, nilev, nlevs, ntrac)
   data mx/imx/
   data nfdm/1,32,60,91,121,152,182,213,244,274,305,335,366/
   !---------------------------------------------------------------------
-  !     call clock (secpu)
-  !     secpu=dtime(tarray)
   f=0.0
-  secpu=0.0
   !
   if (mynode==0)      write(6,6005)
 
@@ -165,18 +158,9 @@ subroutine ingcm12(sg, sh, secpu, kfinal, avgps, levoz, nilev, nlevs, ntrac)
   !     *   ktotal -> used to flag iterates that correspond to coupling steps
   if (kstart>=kfinal) then
     if (mynode==0) then
-
-      !       * SET THE SWITCH 'G0' IN THE FILE 'Switches' USED TO INDICATE
-      !       * successful completion of model run (used at the script level).
-
       write(STDOUT,6008)
-      call ofappnd(98,'Switches','FORMATTED',ios)
-      write(98,9000) 'g0 0'
-      close (98)
-      call                                      xit('INGCM12',-1)
-    else
-      call                                      xit('INGCM12',0)
     end if
+    call xit('INGCM12',0)
   end if
 
   ktotal=kstart+ksteps
@@ -361,7 +345,6 @@ subroutine ingcm12(sg, sh, secpu, kfinal, avgps, levoz, nilev, nlevs, ntrac)
   6060 format('0IYEAR,IMDH = ',i5,5x,i6/)
   6070 format('0RESTART FILE DOES NOT CONTAIN IYEAR/IMDH DATA,', &
         ' SO THESE INITIALIZED TO ZERO')
-  9000 format(a4)
 end subroutine ingcm12
 !> \file
 !> This is an example of adding text at the end of the routine.

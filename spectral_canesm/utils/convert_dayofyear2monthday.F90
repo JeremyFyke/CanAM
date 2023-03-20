@@ -25,7 +25,7 @@ subroutine convert_dayofyear2monthday(day_of_year, month, day)
 
     if ( day_of_year > 365 ) then
         write(STDERR,*) "convert_dayofyear2monthday: input 'day_of_year' can't be greater than 365"
-        call xit("convert_dayofyear2monthday", "-1")
+        call xit("convert_dayofyear2monthday", -1)
     end if
 
     do i = 1,12
@@ -40,4 +40,6 @@ subroutine convert_dayofyear2monthday(day_of_year, month, day)
     else
         day = day_of_year - month_end_days(month-1)
     end if
-end subroutine convert_dayofyear2monthday 
+
+   return
+end subroutine convert_dayofyear2monthday

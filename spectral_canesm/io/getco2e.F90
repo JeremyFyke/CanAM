@@ -17,30 +17,17 @@ subroutine getco2e(co2epak,co2epal,nlon1,nlat, &
   !***********************************************************************
 
   implicit none
-  real :: curr_year
-  real :: day1
-  real :: day2
-  real :: day3
-  integer :: i
-  integer :: ib2n
-  integer :: ib2p
   integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
   integer, intent(in) :: ijpak
-  integer :: isavdts
-  integer :: iyear
-  integer :: iymdh
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
-  integer :: myrssti
   integer, intent(in) :: nlat
   integer, intent(in) :: nlon1
   integer, intent(in) :: nuem
-  real :: w1
-  real :: w2
   integer, intent(in) :: irefyr !< Reference year\f$[units]\f$
   integer, intent(in) :: irefmn !< Reference month\f$[units]\f$
 
   real, intent(inout), dimension(ijpak) :: co2epak !< pak is the interpolated value\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: co2epal !< pal is the target value\f$[units]\f$
+  real, intent(out),   dimension(ijpak) :: co2epal !< pal is the target value\f$[units]\f$
 
   real, intent(in) :: gg( * ) !< Variable description\f$[units]\f$
 
@@ -59,11 +46,25 @@ subroutine getco2e(co2epak,co2epal,nlon1,nlat, &
   !==================================================================
 
   !--- local
+  real :: curr_year
+  real :: day1
+  real :: day2
+  real :: day3
+  integer :: i
+  integer :: ib2n
+  integer :: ib2p
+  integer :: isavdts
+  integer :: iyear
+  integer :: iymdh
+  integer :: myrssti
+  real :: w1
+  real :: w2
+
   integer :: year_prev
   integer :: year_next
   integer :: mon_prev
   integer :: mon_next
-  integer :: nc4to8
+  integer, external :: nc4to8
 
   !--- keeptime is required for iyear
   common /keeptim/ iyear,iymdh,myrssti,isavdts
@@ -193,7 +194,7 @@ subroutine getco2e(co2epak,co2epal,nlon1,nlat, &
   end if
 
   return
-end
+end subroutine getco2e
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

@@ -18,39 +18,29 @@ subroutine getch(ebocpak,ebocpal,ebbcpak,ebbcpal, &
   !     *                                ebbc,eobc,eabc,eaoc,easl,eash.
   !
   implicit none
-  real :: day1
-  real :: day2
-  real :: day3
-  integer :: i
   integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
   integer, intent(in) :: ijpak
-  integer :: imdh
   integer, intent(in) :: incd
   integer, intent(in) :: irefyr
-  integer :: isavdts
-  integer :: iyear
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
-  integer :: myrssti
   integer, intent(in) :: nlat
   integer, intent(in) :: nlon
   integer, intent(in) :: nuan
-  real :: w1
-  real :: w2
   !
   !     * surface emissions/concentrations.
   !
   real, intent(inout), dimension(ijpak) :: ebocpak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: ebocpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: ebocpal !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ijpak) :: ebbcpak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: ebbcpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: ebbcpal !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ijpak) :: eaocpak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: eaocpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: eaocpal !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ijpak) :: eabcpak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: eabcpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: eabcpal !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ijpak) :: easlpak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: easlpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: easlpal !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ijpak) :: eashpak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: eashpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: eashpal !< Variable description\f$[units]\f$
 
   !==================================================================
   ! physical (adjustable) parameters
@@ -66,7 +56,16 @@ subroutine getch(ebocpak,ebocpal,ebbcpak,ebbcpal, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
 
-
+  real :: day1
+  real :: day2
+  real :: day3
+  integer :: i
+  integer :: imdh
+  integer :: isavdts
+  integer :: iyear
+  integer :: myrssti
+  real :: w1
+  real :: w2
   !
   !     * work space
   !
@@ -87,7 +86,7 @@ subroutine getch(ebocpak,ebocpal,ebbcpak,ebbcpal, &
   integer :: ib2p
   integer :: ib2n
   integer :: curr_year
-  integer :: nc4to8
+  integer, external :: nc4to8
 
   !--- a list containing mid month days of the year
   integer, parameter, dimension(12) :: mm_doy = (/ 16,46,75,106,136,167,197,228,259,289,320,350 /)
@@ -261,8 +260,9 @@ subroutine getch(ebocpak,ebocpal,ebbcpak,ebbcpal, &
       call getggbx(eashpal,nc4to8("EASH"),nuan,nlon,nlat,ib2n,1,gg)
     end if
   end if
+
   return
-end
+end subroutine getch
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

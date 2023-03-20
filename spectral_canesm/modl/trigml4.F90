@@ -3,8 +3,8 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine trigml4(nlath,ilat,sr,wr,cr,radr,wosq,radbu,radbd, &
-                         srx,wrx,crx,radrx,wosqx,radbxu,radbxd,pi)
+subroutine trigml4(nlat,ilat,sr,wr,cr,radr,wosq,radbu,radbd, &
+                   srx,wrx,crx,radrx,wosqx,radbxu,radbxd,nntp,pi)
   !
   !     * mar 22/19 - j. cole    add code to compute the latitude boundaries.
   !     * jun 12/06 - m. lazare. new version for gcm15f:
@@ -36,33 +36,34 @@ subroutine trigml4(nlath,ilat,sr,wr,cr,radr,wosq,radbu,radbd, &
   !     *      wr = gaussian weights,  wosq = wr/(sr**2).
   !
   implicit none
-  integer, intent(inout) :: ilat
+  integer, intent(in) :: ilat
+  integer, intent(in) :: nlat
+  integer, intent(in) :: nntp
+  real, intent(in) :: pi
   integer :: j
   integer :: j0
   integer :: jend
   integer :: jq
   integer :: jstart
   integer :: nj
-  integer :: nlat
-  integer, intent(inout) :: nlath
+  integer :: nlath
   integer :: nlatq
-  real, intent(inout) :: pi
   real :: pih
   !
-  real*8, intent(inout) , dimension(1) :: srx !< Variable description\f$[units]\f$
-  real*8, intent(inout) , dimension(1) :: wrx !< Variable description\f$[units]\f$
-  real*8, intent(inout) , dimension(1) :: crx !< Variable description\f$[units]\f$
-  real*8, intent(inout) , dimension(1) :: radrx !< Variable description\f$[units]\f$
-  real*8, intent(inout) , dimension(1) :: wosqx !< Variable description\f$[units]\f$
-  real*8, intent(inout) , dimension(1) :: sr !< Variable description\f$[units]\f$
-  real*8, intent(inout) , dimension(1) :: wr !< Variable description\f$[units]\f$
-  real*8, intent(inout) , dimension(1) :: cr !< Variable description\f$[units]\f$
-  real*8, intent(inout) , dimension(1) :: radr !< Variable description\f$[units]\f$
-  real*8, intent(inout) , dimension(1) :: wosq !< Variable description\f$[units]\f$
-  real*8, intent(inout) , dimension(1) :: radbu !< Variable description\f$[units]\f$
-  real*8, intent(inout) , dimension(1) :: radbd !< Variable description\f$[units]\f$
-  real*8, intent(in) , dimension(1) :: radbxu !< Variable description\f$[units]\f$
-  real*8, intent(in) , dimension(1) :: radbxd !< Variable description\f$[units]\f$
+  real*8, intent(in) , dimension(nlat) :: srx !< Variable description\f$[units]\f$
+  real*8, intent(in) , dimension(nlat) :: wrx !< Variable description\f$[units]\f$
+  real*8, intent(in) , dimension(nlat) :: crx !< Variable description\f$[units]\f$
+  real*8, intent(in) , dimension(nlat) :: radrx !< Variable description\f$[units]\f$
+  real*8, intent(in) , dimension(nlat) :: wosqx !< Variable description\f$[units]\f$
+  real*8, intent(out), dimension(nntp) :: sr !< Variable description\f$[units]\f$
+  real*8, intent(out), dimension(nntp) :: wr !< Variable description\f$[units]\f$
+  real*8, intent(out), dimension(nntp) :: cr !< Variable description\f$[units]\f$
+  real*8, intent(out), dimension(nntp) :: radr !< Variable description\f$[units]\f$
+  real*8, intent(out), dimension(nntp) :: wosq !< Variable description\f$[units]\f$
+  real*8, intent(out), dimension(nntp) :: radbu !< Variable description\f$[units]\f$
+  real*8, intent(out), dimension(nntp) :: radbd !< Variable description\f$[units]\f$
+  real*8, intent(in) , dimension(nlat) :: radbxu !< Variable description\f$[units]\f$
+  real*8, intent(in) , dimension(nlat) :: radbxd !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -83,7 +84,7 @@ subroutine trigml4(nlath,ilat,sr,wr,cr,radr,wosq,radbu,radbd, &
   common /mpinfo/ mynode
   !--------------------------------------------------------------------
   pih=pi/2.
-  nlat=nlath*2
+  nlath=nlat/2
   if (mod(nlath,2)/=0)       call xit('TRIGML4',-1)
   nlatq=nlath/2
   !
@@ -155,7 +156,7 @@ subroutine trigml4(nlath,ilat,sr,wr,cr,radr,wosq,radbu,radbd, &
   end do ! loop 150
   !
   return
-end
+end subroutine trigml4
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

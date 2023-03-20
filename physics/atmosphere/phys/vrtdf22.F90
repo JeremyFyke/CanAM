@@ -1037,7 +1037,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
                   rkm,sgj,sgbj,shj,tsgb,todt,.true.)
 
     call implvd7 (a,b,c,cl,u,cl,il1,il2,ilg,ilev,todt, &
-                  tend,dsgj,raus,work,vint)
+                  tend,dsgj,raus,vint)
     !
     !     * combine the tendencies due to momentum diffusion.
     !
@@ -1065,7 +1065,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
     end do ! loop 500
 
     call implvd7 (a,b,c,cl,v,cl,il1,il2,ilg,ilev,todt, &
-                  tend,dsgj,raus,work,vint)
+                  tend,dsgj,raus,vint)
 
     do i = il1,il2
       if (fare(i) > 0.) then
@@ -1130,7 +1130,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
                       th(1,ilev),tf,todt)
 
         call implvd7(a,b,c,cl,xrow(:,:,n),zer,il1,il2,ilg,ilev, &
-                     todt,tend,dshj,raus,work,vint)
+                     todt,tend,dshj,raus,vint)
         !
         !        * now apply the tendency computed in implvd7:
         !
@@ -1162,7 +1162,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
                   th(1,ilev),tf,todt)
 
     call implvd7(a,b,c,cl,hmn,hmng,il1,il2,ilg,ilev, &
-                 todt,tend,dshj,raus,work,vint)
+                 todt,tend,dshj,raus,vint)
     !
     !     * now apply the tendency computed in implvd7:
     !
@@ -1178,7 +1178,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
                   th(1,ilev),tf,todt)
 
     call implvd7(a,b,c,cl,qt,qtg,il1,il2,ilg,ilev, &
-                 todt,tend,dshj,raus,work,vint)
+                 todt,tend,dshj,raus,vint)
     !
     !     * now apply the tendency computed in implvd7:
     !

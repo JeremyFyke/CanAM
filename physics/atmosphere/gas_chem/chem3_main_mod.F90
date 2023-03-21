@@ -57,12 +57,12 @@ contains
   real, dimension(ilg,nbs)   , intent(in) :: csalrol
 
   real, dimension(ilg,ilev), intent(inout)  :: qrow
-  real, dimension(ilg,ilev), intent(out)  :: heatch
   real, dimension(ilg,ntrac), intent(inout) :: chltrow, chlsrow
   real, dimension(ilg,nwflx), intent(inout) :: wflxrow
   real, dimension(ilg,ilev,ntrac), intent(inout) :: xrow
   real, dimension(ilg,ilev,nchdg), intent(inout) :: chdgrow
 
+  real, dimension(ilg,ilev), intent(out)  :: heatch
   real, dimension(ilg,ilev,2), intent(out) :: csadrow
 
   ! Locally defined workspace

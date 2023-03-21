@@ -27,7 +27,7 @@ module cpl_itf
     use cancpl_gem,  only: cpl_cancpl_initiate_recv, cpl_cancpl_terminate_send
     use cpl_gem_mod, only: cpl_init_grid_params, cpl_get_gem_fld
     use cpl_gem_mod, only: cpl_scatter_gem_fld
-    use cpl_gem_vars,only: cpl_window, cpl_ocn_L
+    use cpl_gem_vars,only: cpl_ocn_L
 
     implicit none
 
@@ -376,9 +376,6 @@ contains
           integer ierr
 
           if (.not. cpl_ocn_L) return
-
-          ! Free the coupling interface's one-sided MPI windows
-          call MPI_Win_free(cpl_window, ierr)
 
           return
       end subroutine cpl_terminate

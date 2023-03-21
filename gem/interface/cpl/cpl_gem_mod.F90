@@ -8,8 +8,7 @@ module cpl_gem_mod
                              gni => cpl_phy_gni, gnj => cpl_phy_gnj, &
                              l_minx => cpl_lcl_i0, l_miny => cpl_lcl_j0, &
                              glb_i0_j0, cpl_numproc, &
-                             cpl_myproc, cpl_ptopo_color, cpl_debug_L, Grd_yinyang_L, &
-                             cpl_window, cpl_comm_data
+                             cpl_myproc, cpl_ptopo_color, cpl_debug_L, Grd_yinyang_L
  use, intrinsic :: iso_fortran_env, only: INT64, REAL64, REAL32, &
                                           stdout => output_unit, stderr => error_unit
 
@@ -289,30 +288,6 @@ module cpl_gem_mod
     return
   end subroutine cpl_init_grid_params
 !
-  subroutine cpl_recv_fields(kount)
-    use cpl_gem_vars, only: cpl_recv_vars, cpl_recv_xch_names, cpl_recv_nvars
-
-    implicit none
-    integer, intent(in) :: kount
-
-    integer :: ivar
-    integer :: ier
-    character(len=16) :: cpl_name
-    real, dimension(lni, lnj) :: fld
-
-    !if (cpl_myproc == 0 .and. cpl_ptopo_color == 0) &
-    !   call recv_data_rec(msg, cpl_master, "MSG")
-    do ivar = 1, cpl_recv_nvars
-       cpl_name = trim(cpl_recv_xch_names(ivar)) // '_atm'
-       call priv_recv_field(fld, cpl_name, kount, ier)
-       cpl_recv_vars(1:lni, 1:lnj, ivar) = fld(1:lni, 1:lnj)
-    end do
-!
-!*    call cpl_bus_io("RECV")
-
-    return
-  end subroutine cpl_recv_fields
-!
   subroutine cpl_send_fields(kount)
     use cpl_gem_vars, only: cpl_send_vars, cpl_send_xch_names, cpl_send_nvars
 
@@ -495,113 +470,6 @@ module cpl_gem_mod
    return
   end subroutine priv_send_field
 
-  subroutine priv_recv_field(lcl_fld, cpl_name, kount, ierr)
-   use mpi
-   implicit none
-
-   integer, intent(in)  :: kount
-   integer, intent(out) :: ierr
-   character(len=16),         intent(in)  :: cpl_name
-   real, dimension(lni, lnj), intent(out) :: lcl_fld
-
-   real, allocatable, dimension(:, :) :: cpl_var_grd
-   real, allocatable, dimension(:, :) :: cpl_var_glb
-   real, allocatable, dimension(:)    :: vec1
-   real, allocatable, dimension(:, :) :: vec2
-   integer :: iproc
-   integer :: jbuf
-   integer :: stat
-   integer :: tag
-   integer :: ii
-   integer :: jj
-
-   if (cpl_myproc == 0) then
-      allocate(cpl_var_grd(gni, gnj))
-
-      if (Grd_yinyang_L) then
-         ! Receive the global data for the recv field ('cpl_var_glb') from the coupler
-         ! on the master PE of the Yin grid; and split it into the respective Yin and Yang grids
-         tag = 401
-         if (cpl_ptopo_color == 0) then
-            allocate(vec2(gni * gnj, 2))
-            allocate(cpl_var_glb(gni, gnj*2))
-
-            !call cancpl_recv_fld(cpl_var_glb, cpl_name)
-            cpl_var_glb = 0.0  !!! TEMP: To be removed !!!
-
-            ! Send data from Yin (couleur 0) to Yang (couleur 1)
-            ! reshape must have equal elements in src and destination
-            vec2 = reshape(cpl_var_glb(:, :), [gni * gnj, 2])
-            call RPN_COMM_send(vec2(:, 2), gni * gnj, 'MPI_REAL', 1, tag, 'GRIDPEERS', ierr)
-            cpl_var_grd(1:gni, 1:gnj) = cpl_var_glb(1:gni, 1:gnj)
-            deallocate(vec2, cpl_var_glb)
-
-         else
-            allocate(vec1(gni * gnj))
-            call RPN_COMM_recv(vec1, gni*gnj, 'MPI_REAL', 0, tag, 'GRIDPEERS', stat, ierr)
-            cpl_var_grd(1:gni, 1:gnj) = reshape(vec1, [gni, gnj])
-            deallocate(vec1)
-         end if
-
-      else ! if .not. Grd_yinyang_L
-
-         !call cancpl_recv_fld(cpl_var_grd, cpl_name)
-         cpl_var_grd = 0.0  !!! TEMP: To be removed !!!
-
-      end if
-      if (cpl_debug_L) &
-         write(stdout, *) "Receiving coupler field ", trim(cpl_name), " at ", kount !trim(cpl_time_string)
-!
-   end if
-
-   ! Distribute the data on the domain to each PE tile
-   call MPI_Win_Fence(0, cpl_window, ierr)
-   if (cpl_myproc == 0) then
-
-!     Copy local data (LD) segment to domain field on processor 1
-      do jj = 1, lnj
-         do ii = 1, lni
-            lcl_fld(ii, jj) = cpl_var_grd(ii, jj)
-         end do
-      end do
-
-!     Send local data (LD) segments from the root processor on the domain
-      allocate(vec2(gni * gnj, cpl_numproc))
-      do iproc = 2, cpl_numproc
-         jbuf = 0
-         do jj = glb_i0_j0(2, iproc), glb_i0_j0(4, iproc)
-            do ii = glb_i0_j0(1, iproc), glb_i0_j0(3, iproc)
-               jbuf = jbuf + 1
-               vec2(jbuf, iproc) = cpl_var_grd(ii, jj)
-            end do
-         end do
-!         target_disp = 0 !(ied - i0 + 1) * (jed - j0 + 1)
-!         target_rank = iproc
-         call MPI_put(vec2(1,iproc), jbuf, MPI_REAL, iproc-1, 0_mpi_address_kind, &
-                      jbuf, MPI_REAL, cpl_window, ierr)
-      end do
-
-   end if
-
-   call MPI_Win_Fence(0, cpl_window, ierr)
-
-   if (cpl_myproc == 0) then
-      deallocate(vec2)
-      deallocate(cpl_var_grd)
-   else
-!    Receive the local data (LD) segment from processor 1
-      jbuf = 0
-      do jj = 1 ,lnj
-         do ii = 1, lni
-            jbuf = jbuf + 1
-            lcl_fld(ii, jj) = cpl_comm_data(jbuf)
-         end do
-      end do
-   end if
-
-   return
-  end subroutine priv_recv_field
-
   subroutine yy_global_coll(cpl_var_glb, cpl_var_grd, ni, nj)
    implicit none
 
@@ -713,17 +581,18 @@ module cpl_gem_mod
     integer                                :: ierr
 
     ! LOCAL
-    integer :: i, j
+    integer :: i, j, k, tag, stat, grid_root_task
     integer :: proc_num, task_num
-    integer :: buffer_size, rma_window_index
-    real, dimension(gni*gni) :: work_space ! temporary work space (seems large..)
+    integer :: buffer_size
+    real, dimension(gni*gni) :: work_space
 
-    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    ! Synchronize processes to begin RMA exposure epoch
-    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    call MPI_Win_Fence(0, cpl_window, ierr)
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    ! Define vars for mpi communication
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    tag = 211
+    grid_root_task = 0
 
-    if ( cpl_myproc == 0 ) then
+    if ( cpl_myproc == grid_root_task ) then
 
         !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         ! Populate local field on root grid tasks
@@ -734,10 +603,9 @@ module cpl_gem_mod
             end do
         end do
 
-        !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        ! Place portion of grid field in RMA window to be
-        !   accessed by other tasks below
-        !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        ! Populate buffer and send to other tasks
+        !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         do proc_num = 2, cpl_numproc
             ! task index starts at 0
             task_num = proc_num - 1
@@ -754,27 +622,24 @@ module cpl_gem_mod
                 end do
             end do
 
-            ! place in RMA window for target process
-            call MPI_put(work_space(1), buffer_size, MPI_REAL, task_num, 0_mpi_address_kind, &
-                            buffer_size, MPI_REAL, cpl_window, ierr)
+            ! Send to non root tasks!
+            call RPN_COMM_send(work_space(1:buffer_size), buffer_size, 'MPI_REAL', &
+                                task_num, tag, 'GRID', ierr)
         end do
     end if
 
-    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    ! End RMA exposure epoch, synchronizing across tasks
-    !   before accessing the local field data
-    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    call MPI_Win_Fence(0, cpl_window, ierr)
-
-    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    ! Access data from RMA window to build lcl field on other processors
-    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    if ( cpl_myproc /= 0 ) then
-        rma_window_index = 0
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    ! Receive data on non-root tasks
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    if ( cpl_myproc /= grid_root_task ) then
+        work_space(:) = 0
+        call RPN_COMM_recv(work_space(1:lni*lnj), lni*lnj, 'MPI_REAL', &
+                            grid_root_task, tag, 'GRID', stat, ierr)
+        k = 0
         do j = 1, lnj
             do i = 1, lni
-                rma_window_index = rma_window_index + 1
-                lcl_fld(i,j) = cpl_comm_data(rma_window_index)
+                k = k + 1
+                lcl_fld(i,j) = work_space(k)
             end do
         end do
     end if

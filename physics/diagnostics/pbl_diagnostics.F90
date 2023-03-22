@@ -446,8 +446,7 @@ module pbl_diag_mod
                        z0_m_new    = max(z0_m_new,roughness_min)
                        z0_h_new    = z0_heat_rot(i,i_tile)
                        z0_h_new    = max(z0_h_new,roughness_min)
-                       !z0_q_new    = z0_heat_rot(i,i_tile)
-                 
+                       
                        ! Variables needed for Monin-Obukhov based on suface fluxes alone
                        ustar_2=wind_ilev*sqrt(cdmrot(i,i_tile))
                        rho_2 = p_therm_mid(i,ilev) / (rgas*throw(i,ilev))
@@ -459,9 +458,6 @@ module pbl_diag_mod
                        qstar_2 = -rfx_2/ustar_2
                        tstar_2=-virt_tpot_flx_2/ustar_2
 
-                       if (q_surf_ntile(i,i_tile)<0) then 
-                          print*, i, "surface:", q_surf_ntile(i,i_tile)
-                       end if 
                        ! Varibales needed for Monin-Obukhoc based on stability of lowest model level
                        crib=-grav*z_therm_mid(i,ilev)/(tvpot_2* wind_ilev**2)
                        tvirtg=t_surf_ntile(i,i_tile)* (1+tvfa * q_surf_ntile(i,i_tile))
@@ -672,34 +668,6 @@ module pbl_diag_mod
                      corr_fac_intercept_q = fact_q - corr_fac_slope_q * z_ref
                   end if 
 
-
-                  !print*, '======~~~~~~~~~~~======='
-                  !print*, f_area_ntile(i,:) 
-                  !print*, q_surf_zeta, q_surf_rb, surf_q_diff, corr_fac_slope_q
-                  !print*, '------------------------'
-                  !print*, 
-                  !if ( abs(surf_wind_diff(1)) <= abs(surf_wind_diff(2)) ) then
-                  !   print*, 'WIND_SURF',&
-                  !        wind_surf_zeta,wind_surf_rb, wind_surf_zeta*(z_ref * corr_fac_slope_wind + corr_fac_intercept_wind), & 
-                  !        wind_ilev
-                  !   print*, 'Factor:',z_ref * corr_fac_slope_wind + corr_fac_intercept_wind,10*corr_fac_slope_wind + corr_fac_intercept_wind
-                  !else if ( abs(surf_wind_diff(2)) <= abs(surf_wind_diff(1)) ) then
-                  !   print*, 'WIND_SURF', & 
-                  !        wind_surf_zeta,wind_surf_rb,wind_surf_rb*(z_ref * corr_fac_slope_wind + corr_fac_intercept_temp), &
-                  !        wind_ilev
-                  !   print*, 'Factor:',z_ref * corr_fac_slope_wind + corr_fac_intercept_wind,10*corr_fac_slope_wind + corr_fac_intercept_wind
-                  !end if
-                  !if ( abs(surf_temp_diff(1)) <= abs(surf_temp_diff(2)) ) then
-                  !       print*, 'T_SURF:',shxkj(i,ilev)*t_surf_zeta,&
-                  !        shxkj(i,ilev)*t_surf_zeta*(z_ref * corr_fac_slope_temp + corr_fac_intercept_temp), & 
-                  !        throw(i,ilev)
-                  !       print*, 'Factor:',z_ref * corr_fac_slope_temp + corr_fac_intercept_temp,2*corr_fac_slope_temp + corr_fac_intercept_temp
-                  !else if ( abs(surf_temp_diff(2)) <= abs(surf_temp_diff(1)) ) then
-                  !       print*, 'T_SURF:', & 
-                  !        t_surf_rb * shxkj(i,ilev) , & 
-                  !        t_surf_rb * shxkj(i,ilev) * (z_ref * corr_fac_slope_temp + corr_fac_intercept_temp), throw(i,ilev)
-                  !       print*, 'Factor:',z_ref * corr_fac_slope_temp + corr_fac_intercept_temp,2*corr_fac_slope_temp + corr_fac_intercept_temp
-                  !end if 
  
                   ! Best approximation is found. Loop over all surface layer levels 
                   do l_surf = 1,l              
@@ -782,7 +750,9 @@ module pbl_diag_mod
                                psi_h_zref_2 = stability_function_heat("canesm51_lakes",zeta=z_eval *mol_inv_2)
                                psi_h_z0_2   = stability_function_heat("canesm51_lakes",zeta=z0_h_new*mol_inv_2)
                             end if  
-                     
+                    
+                            
+                            ! Wind speeds are corrected for the 
                             if (approx_wind(i_tile) == 1) then 
                                 calc_wind = ustar_2/vkc * (log (z_eval/z0_m_new) + psi_m_z0_1 - psi_m_zref_1 )
                                 if (mol_inv_2< 0 ) then 
@@ -819,17 +789,34 @@ module pbl_diag_mod
                                                   corr_fac_intercept_wind_array(i_tile))
                                 end if                            
                             end if 
+                            
+                            if (wind_surf_print > wind_ilev) then 
+                               print*, 'Still a problem'
+                            end if 
+                            
+                            ! Correct temperature/specific humidity profiles in case the profiles 
+                            ! are out of the bounds from the surface and lowest model 
+                            ! level temperatues/specfic humidity. Some surface fluxes are simply 
+                            ! unrealistic and cause completely wrong profiles which need to be 
+                            ! corrected. This is partially caused by not having correct surface tile 
+                            ! information.  
+                              ! calc_temp and calc_q are potential values. Theoretically this should 
+                              ! be converted into temperature and specific humidity. 
+                              ! The heights in the atmospheric surface layer, however, are not particularly
+                              ! high and will decrease in the future such that they do not provide 
+                              ! substantial imrovements (<1%) when converted. For computational 
+                              ! efficieny the conversion is not done.  
                        
                             if (approx_temp(i_tile) == 1) then 
                                calc_temp = tstar_2/vkc* Prandtl_turb * ( &
                                            log (z_eval/z0_h_new) + psi_h_z0_1 -psi_h_zref_1) + & 
                                            t_surf_ntile(i,i_tile)
                                if (mol_inv_2 < 0) then 
-                                    t_surf_print  = calc_temp * & !shxkj(i,ilev) * & 
+                                    t_surf_print  = calc_temp * & 
                                                ( log(z_eval) * corr_fac_slope_temp_array(i_tile) + & 
                                                 corr_fac_intercept_temp_array(i_tile))
                                else if (mol_inv_2 >= 0) then 
-                                     t_surf_print  = calc_temp * & !shxkj(i,ilev) * & 
+                                     t_surf_print  = calc_temp * & 
                                                ( z_eval * corr_fac_slope_temp_array(i_tile) + & 
                                                 corr_fac_intercept_temp_array(i_tile))
                                end if 
@@ -838,11 +825,11 @@ module pbl_diag_mod
                                            log (z_eval/z0_h_new) + psi_h_z0_2 -psi_h_zref_2) + & 
                                            t_surf_ntile(i,i_tile)
                                if (ri_b < 0) then 
-                                     t_surf_print  = calc_temp * & !shxkj(i,ilev) * & 
+                                     t_surf_print  = calc_temp * & 
                                                ( log(z_eval) * corr_fac_slope_temp_array(i_tile) + & 
                                                 corr_fac_intercept_temp_array(i_tile))
                                else if (ri_b >= 0) then 
-                                     t_surf_print  = calc_temp * & !shxkj(i,ilev) * & 
+                                     t_surf_print  = calc_temp * & 
                                                ( z_eval * corr_fac_slope_temp_array(i_tile) + & 
                                                 corr_fac_intercept_temp_array(i_tile))
                                end if 
@@ -850,44 +837,37 @@ module pbl_diag_mod
 
                             if ((t_surf_print >= t_surf_ntile(i,i_tile) .and. t_surf_print > throw(i,ilev)) .or. & 
                                 (t_surf_print <= t_surf_ntile(i,i_tile) .and. t_surf_print < throw(i,ilev))) then  
-                                !print*, '~~~~~~~~~~~~~~~~~===========~~~~~~~~~~~~~~~~'
-                                !print*, 'DIFFERENCE:', abs(t_surf_ntile(i,i_tile)-throw(i,ilev))
                                 if (abs(t_surf_ntile(i,i_tile)-throw(i,ilev)) < 1.) then  
-                                    !print*, 'aa temp', t_surf,'/', t_surf_ntile(i,i_tile), t_surf_print, throw(i,ilev)
                                     call pw_linear_inter_1d(2, (/log(z_ref),log(z0_h_new)/), (/throw(i,ilev),t_surf_ntile(i,i_tile)/),   &
                                                             1, (/log(z_eval)/), pbl_trow(i,l_surf)) 
                                     t_surf_print=pbl_trow(i,l_surf)
-                                    !print*, 'aa temp', t_surf,'/', t_surf_ntile(i,i_tile), t_surf_print, throw(i,ilev)
                                 else 
                                     if ((approx_temp(i_tile) == 1 .and. mol_inv_2 > 0.1) .or. & 
                                          (approx_temp(i_tile) == 2 .and. ri_b > 1)) then
-                                        !print*, 'aa temp', t_surf,'/', t_surf_ntile(i,i_tile), t_surf_print, throw(i,ilev)
                                         call pw_linear_inter_1d(2, (/z_ref,z0_h_new/), (/throw(i,ilev),t_surf_ntile(i,i_tile)/),   &
                                                                 1, (/z_eval/), pbl_trow(i,l_surf)) 
                                         t_surf_print=pbl_trow(i,l_surf)
-                                        !print*, 'aa temp', t_surf,'/', t_surf_ntile(i,i_tile), t_surf_print, throw(i,ilev)
                                     else
-                                        !print*, 'aa temp', t_surf,'/', t_surf_ntile(i,i_tile), t_surf_print, throw(i,ilev)
                                         call pw_linear_inter_1d(2, (/log(z_ref),log(z0_h_new)/), (/throw(i,ilev),t_surf_ntile(i,i_tile)/),   &
                                                                 1, (/log(z_eval)/), pbl_trow(i,l_surf)) 
                                         t_surf_print=pbl_trow(i,l_surf)
-                                        !print*, 'aa temp', t_surf,'/', t_surf_ntile(i,i_tile), t_surf_print, throw(i,ilev)
                                     end if 
                                 end if 
                             end if 
+                            ! Aggregate the temperature in the grid box
                             t_surf  = t_surf + f_area_ntile(i,i_tile) * t_surf_print 
 
-                            
+                     
                             if (approx_q(i_tile) == 1) then 
                                calc_q = qstar_2/vkc* Prandtl_turb * ( &
                                         log (z_eval/z0_h_new) + psi_h_z0_1 -psi_h_zref_1) + & 
                                         q_surf_ntile(i,i_tile)
                                if (mol_inv_2 < 0) then 
-                                    q_surf_print  = calc_q * & !shxkj(i,ilev) * & 
+                                    q_surf_print  = calc_q * & 
                                                ( log(z_eval) * corr_fac_slope_q_array(i_tile) + & 
                                                 corr_fac_intercept_q_array(i_tile))
                                else if (mol_inv_2 >= 0) then 
-                                     q_surf_print  = calc_q * & !shxkj(i,ilev) * & 
+                                     q_surf_print  = calc_q * & 
                                                ( z_eval * corr_fac_slope_q_array(i_tile) + & 
                                                 corr_fac_intercept_q_array(i_tile))
                                end if 
@@ -908,133 +888,42 @@ module pbl_diag_mod
 
                             if ((q_surf_print >= q_surf_ntile(i,i_tile) .and. q_surf_print > qrow(i,ilev)) .or. & 
                                 (q_surf_print <= q_surf_ntile(i,i_tile) .and. q_surf_print < qrow(i,ilev))) then  
-                                !print*, '~~~~~~~~~~~~~~~~~===========~~~~~~~~~~~~~~~~'
-                                !print*, 'DIFFERENCE:', abs(q_surf_ntile(i,i_tile)-qrow(i,ilev))
                                 if (abs(q_surf_ntile(i,i_tile)-qrow(i,ilev)) < 1.E-3) then  
-                                    !print*, 'aa qq', q_surf,'/', q_surf_ntile(i,i_tile), q_surf_print, qrow(i,ilev)
                                     call pw_linear_inter_1d(2, (/log(z_ref),log(z0_h_new)/), (/qrow(i,ilev),q_surf_ntile(i,i_tile)/),   &
                                                             1, (/log(z_eval)/), pbl_qrow(i,l_surf)) 
                                     q_surf_print=pbl_qrow(i,l_surf)
-                                    !print*, 'aa qq', q_surf,'/', q_surf_ntile(i,i_tile), q_surf_print, qrow(i,ilev)
                                 else 
                                     if ((approx_q(i_tile) == 1 .and. mol_inv_2 > 0.1) .or. & 
                                          (approx_q(i_tile) == 2 .and. ri_b > 1)) then
-                                        !print*, 'aa qq', q_surf,'/', q_surf_ntile(i,i_tile), q_surf_print, qrow(i,ilev)
                                         call pw_linear_inter_1d(2, (/z_ref,z0_h_new/), (/qrow(i,ilev),q_surf_ntile(i,i_tile)/),   &
                                                                 1, (/z_eval/), pbl_qrow(i,l_surf)) 
                                         q_surf_print=pbl_qrow(i,l_surf)
-                                        !print*, 'aa qq', q_surf,'/', q_surf_ntile(i,i_tile), q_surf_print, qrow(i,ilev)
                                     else
-                                        !print*, 'aa qq', q_surf,'/', q_surf_ntile(i,i_tile), q_surf_print, qrow(i,ilev)
                                         call pw_linear_inter_1d(2, (/log(z_ref),log(z0_h_new)/), (/qrow(i,ilev),q_surf_ntile(i,i_tile)/),   &
                                                                 1, (/log(z_eval)/), pbl_qrow(i,l_surf)) 
                                         q_surf_print=pbl_qrow(i,l_surf)
-                                        !print*, 'aa qq', q_surf,'/', q_surf_ntile(i,i_tile), q_surf_print, qrow(i,ilev)
                                     end if 
                                 end if 
                             end if 
+                            ! Aggreagte specific humidity over the tiles
                             q_surf  = q_surf + f_area_ntile(i,i_tile) * q_surf_print 
 
-
-
-
-
-                            
-!                            if (approx_q(i_tile) == 1) then 
-!                               calc_q = qstar_2/vkc* Prandtl_turb * ( &
-!                                        log (z_eval/z0_h_new) + psi_h_z0_1 -psi_h_zref_1) + & 
-!                                        q_surf_ntile(i,i_tile)
-!                               if (mol_inv_2 < 0) then 
-!                                     q_surf  = q_surf + f_area_ntile(i,i_tile) * calc_q * & 
-!                                               ( log(z_eval) * corr_fac_slope_q_array(i_tile) + & 
-!                                                corr_fac_intercept_q_array(i_tile))
-!                                     q_surf_print  = calc_q * & 
-!                                               ( log(z_eval) * corr_fac_slope_q_array(i_tile) + & 
-!                                                corr_fac_intercept_q_array(i_tile))
-!                               else if (mol_inv_2 >= 0) then 
-!                                     q_surf  = q_surf + f_area_ntile(i,i_tile) * calc_q *  & 
-!                                               ( z_eval * corr_fac_slope_q_array(i_tile) + & 
-!                                                corr_fac_intercept_q_array(i_tile))
-!                                     q_surf_print  = calc_q *  & 
-!                                               ( z_eval * corr_fac_slope_q_array(i_tile) + & 
-!                                                corr_fac_intercept_q_array(i_tile))
-!                               end if 
-!                            else if (approx_q(i_tile) == 2 ) then 
-!                               calc_q = qstar_2/vkc* Prandtl_turb * ( &
-!                                        log (z_eval/z0_h_new) + psi_h_z0_2 -psi_h_zref_2) + & 
-!                                        q_surf_ntile(i,i_tile)
-!                               if (ri_b < 0) then 
-!                                     q_surf  = q_surf + f_area_ntile(i,i_tile) * calc_q * & 
-!                                               ( log(z_eval) * corr_fac_slope_q_array(i_tile) + & 
-!                                                corr_fac_intercept_q_array(i_tile))
-!                                     q_surf_print  = calc_q * & 
-!                                               ( log(z_eval) * corr_fac_slope_q_array(i_tile) + & 
-!                                                corr_fac_intercept_q_array(i_tile))
-!                               else if (ri_b >= 0) then 
-!                                     q_surf  = q_surf + f_area_ntile(i,i_tile) * calc_q *  & 
-!                                               ( z_eval * corr_fac_slope_q_array(i_tile) + & 
-!                                                corr_fac_intercept_q_array(i_tile))
-!                                     q_surf_print  = calc_q *  & 
-!                                               ( z_eval * corr_fac_slope_q_array(i_tile) + & 
-!                                                corr_fac_intercept_q_array(i_tile))
-!                               end if 
-!                            end if 
-
-                            
-                            !print*, 'wind', wind_surf,'/',wind_surf_print, wind_ilev
-                            !print*, (z_eval * corr_fac_slope_wind_array(i_tile) + corr_fac_intercept_wind_array(i_tile)),(z_ref * corr_fac_slope_wind_array(i_tile) + corr_fac_intercept_wind_array(i_tile))
-                            !print*, 'temp', t_surf,'/', t_surf_ntile(i,i_tile), t_surf_print, throw(i,ilev)
-                            !print*, ( z_eval * corr_fac_slope_temp_array(i_tile) + corr_fac_intercept_temp_array(i_tile)),( z_ref * corr_fac_slope_temp_array(i_tile) + corr_fac_intercept_temp_array(i_tile))
-                            !print*, 'q', q_surf,'/',q_surf_ntile(i,i_tile), q_surf_print, qrow(i,ilev)
-                            !print*, ( z_eval * corr_fac_slope_q_array(i_tile) + corr_fac_intercept_q_array(i_tile)), ( z_ref * corr_fac_slope_q_array(i_tile) + corr_fac_intercept_q_array(i_tile))
-                            !print*, 'z_eval:', z_eval, z0_m_new, z0_h_new, ri_b, mol_inv_2
-                            !print*, i_tile, f_area_ntile(i,:)
-                            !print*, '~~~~~~~~~~~~~~~~~===========~~~~~~~~~~~~~~~~'
-
-                            
-                            !q_surf    = q_surf + f_area_ntile(i,i_tile)*(qstar_2/vkc* Prandtl_turb * ( &
-                            !            log (z_eval/z0_h_new) + psi_h_z0 -psi_h_zref) + q_surf_ntile(i,i_tile))
-                            !z0_q      = z0_q + z0_h_new * f_area_ntile(i,i_tile)
-                            !q_at_z0   = q_at_z0 + q_surf_ntile(i,i_tile) * f_area_ntile(i,i_tile)
-                            !z0_m      = z0_m + z0_m_new * f_area_ntile(i,i_tile)
-                            !z_eval_final = z_eval_final + f_area_ntile(i,i_tile) * z_eval
-                            t_surface = t_surface + f_area_ntile(i,i_tile) * t_surf_ntile(i,i_tile)
-                            !q_surface = q_surface + f_area_ntile(i,i_tile) * q_surf_ntile(i,i_tile)
-                                        
                         end if 
                      end do
                     
-                     !wind_surf = wind_surf * ( z_eval_final * corr_fac_slope_wind + corr_fac_intercept_wind)
+                     ! Set the wind speed to minimal values in case it goes negative
+                     ! Happens particulalry under extremely stable conditions
+                     ! which are often produced particulalry over Antarctica when surface 
+                     ! fluxes can't physically reasonably be corrected to match 
+                     ! the pronostic lowest model level. This happens particulalry when 
+                     ! ocean and land/ice have substantially different surface temperatures
                      if (wind_surf < 0) then 
                         wind_surf = vmin
-                        print*, 'Carsten has a huge problem',z0_q,wind_surf, z0_m
                      end if 
+
+                     ! Write the work fiels in the phys_array type 
                      pbl_trow(i,l_surf) = t_surf 
-                     !if (q_surf < 0) then 
-                     if ( ((pbl_trow(i,l_surf) > t_surface .and. pbl_trow(i,l_surf) > throw(i,ilev)) .or. &
-                           (pbl_trow(i,l_surf) < t_surface .and. pbl_trow(i,l_surf) < throw(i,ilev))) .and. & 
-                           (abs(pbl_trow(i,l_surf)-throw(i,ilev))>3. .and. abs(pbl_trow(i,l_surf)-t_surface)>2. )) then
-                        !if (abs(t_surface-throw(i,ilev))<1.) then 
-                        !   call pw_linear_inter_1d(2, (/log(z_therm_mid(i,ilev)),log(z0_q)/), (/throw(i,ilev),t_surface/),   &
-                        !                          1, (/log(z_eval_final)/), pbl_trow(i,l_surf)) 
-                        !else
-                            print*, '=================~~~~~~~~~~~~~~========='
-                            print*, 'trouble', pbl_trow(i,l_surf), t_surface, throw(i,ilev), phys_diag%z_pbl_state(l_surf),i
-                            print*, 'trouble', f_area_ntile(i,1:2),f_area_ntile(i,5:6) 
-                            print*, 'trouble', shxkj(i,ilev) * t_surf
-                            print*, '==~~~~~~~~~~~~===========~~~~~~~~~~~~~~~'
-                        !end if 
-                     end if 
-                     pbl_qrow(i,l_surf) = q_surf !q_surf * ( z_eval_final * corr_fac_slope_q + corr_fac_intercept_q)
-                     !else
-                     if (pbl_qrow(i,l_surf)<0 ) then ! .and. phys_diag%z_pbl_state(l_surf)< z_ref) then
-                     !    pbl_qrow(i,l_surf)=q_at_z0
-                         print*, 'Carsten has to correct it', pbl_qrow(i,l_surf) 
-                     !    print*, q_at_z0, z0_q
-                     end if 
-                         
-                     !end if 
-                     !print*, "coming out:", wind_surf
+                     pbl_qrow(i,l_surf) = q_surf 
                      ! Calculate the wind components by keeping the ratio to each other
                      if ( urow(i,ilev) == 0 ) then 
                         pbl_urow(i,l_surf) = 0.
@@ -1050,7 +939,9 @@ module pbl_diag_mod
                   end do 
                
               end if 
-             ! print*, 'z_to_determine:', phys_diag%z_pbl_state(l+1:), (phys_diag%iz_pbl_state)-l
+            
+              ! Interpolate the to output levels when requested levels are 
+              ! within prognostic model leves
               call pw_linear_inter_1d(ilev, log(z_therm_mid(i,:)), throw(i,:),   &
                                      (phys_diag%iz_pbl_state)-l, log(phys_diag%z_pbl_state(l+1:)), pbl_trow(i,l+1:)) 
               call pw_linear_inter_1d(ilev, log(z_therm_mid(i,:)), urow(i,:),   &
@@ -1059,309 +950,11 @@ module pbl_diag_mod
                                      (phys_diag%iz_pbl_state)-l, log(phys_diag%z_pbl_state(l+1:)), pbl_vrow(i,l+1:)) 
               call pw_linear_inter_1d(ilev, log(z_therm_mid(i,:)), qrow(i,:),   &
                                      (phys_diag%iz_pbl_state)-l, log(phys_diag%z_pbl_state(l+1:)), pbl_qrow(i,l+1:)) 
-!              do trac = 1,ntrac
-!                 call pw_linear_inter_1d(ilev, log(z_therm_mid(i,:)), xrow(i,:,trac),   &
-!                                        (phys_diag%iz_pbl_state)-l, log(phys_diag%z_pbl_state(l+1:)), pbl_xrow(i,l+1:,trac)) 
-!              end do 
 
-              if (any(pbl_qrow(i,:) < 0 )) then 
-              print*, '----------------------------------------------'
-              print*, "z:", z_therm_mid(i,ilev-3:ilev)
-              print*, "PBL - u-row:", urow(i,ilev-3:ilev)
-              print*, "z-PBL", phys_diag%z_pbl_state
-              print*, "PBL - u-wind:", pbl_urow(i,:)
-!!             
-              print*, "z:", z_therm_mid(i,ilev-3:ilev)
-              print*, "PBL - v-row:", vrow(i,ilev-3:ilev)
-              print*, "z-PBL", phys_diag%z_pbl_state
-              print*, "PBL - v-wind:", pbl_vrow(i,:)
-!
-              print*, "z:", z_therm_mid(i,ilev-3:ilev)
-              print*, "PBL - tmep:", throw(i,ilev-3:ilev)
-              print*, "z-PBL", phys_diag%z_pbl_state
-              print*, "PBL - temp:", pbl_trow(i,:)
-
-              print*, "z:", z_therm_mid(i,ilev-3:ilev)
-              print*, "PBL - q:", qrow(i,ilev-3:ilev)
-              print*, "z-PBL", phys_diag%z_pbl_state
-              print*, "PBL - q:", pbl_qrow(i,:)
-
-
-              print*, '-----------------------------------------------'
-              end if 
            end do 
-
-
-              !              l=1
-!              
-!              if (phys_diag%z_pbl_state(1) < z_therm_mid(i,ilev)) then
-!                 wind_ilev = sqrt(urow(i,ilev)**2 + vrow(i,ilev)**2 )
-!                 wind_ilev = max(vmin,wind_ilev)
-!                 !tvirta = throw (i,ilev) * (1. + tvfa * qrow(i,ilev))
-!                 !ustar1=zspd(i)*sqrt(cdm(i))
-!                 ! Calcuatiopn of air density  
-!                 rho=100.*p_therm_mid(i,ilev)/(rgas*throw(i,ilev))
-!                 rfx = qfs(i)/rho
-!                 tpot = throw(i,ilev)/shxkj(i,ilev)
-                 ! Calculation of the water vapour mixing ratio (rwv) defined by the ratio 
-                 ! of water vapour mass of water vapour mass to mass of dry air 
-!                 rwv = qrow(i,ilev)/(1.-qrow(i,ilev))
-!                 ! Determining virtuell potential temperature in saturated or unsaturated
-!                 ! conditions
-!                 rsat = tvfa * esat / (p_therm_mid(i,ilev)-esat)   
-!                 if (rwv < rsat) then
-!                    tvpot=tpot*(1.+ tvfa*qrow(i,ilev)/(1.-qrow(i,ilev)))
-!                 else
-!                    ! Calculation of liquid and solid water mixing ratio
-!                    rli =  (xrow(i,l,ilwc) + xrow(i,l,iiwc))/(1.-qrow(i,ilev))
-!                    tvpot = tpot*(1.+ tvfa*rsat - rli)
-!                 end if  
-!                 ! Calcualtion of the virtuel heat flux
-!                 vptflx=(hfs(i)/(rho*cpres))*(1.+tvfa*q(i,ilev))+tvfa*rfx*tpot
-!                 moleninv(i)= -vkc*grav*vptflx/(tvpot*(ustar(i)**3))
-
-                 !print*, "--------------- PBL HEIGHTS ----------------"
-!                 do while (phys_diag%z_pbl_state(l) < z_therm_mid(i,ilev))
-!                    t_surf=0.
-!                    u_surf=0.
-!                    v_surf=0.
-!                    q_surf=0.
-!                    wind_test=0.
-!                    wind_surf=0.
-!                    wind_test_2=0.
-!                    wind_test_3=0.
-!                    wind_surf_rb=0.
-!                    wind_surf_zeta=0.
-!                    !print*, '--------------',i,il1,il2,'---------------'
-!                    !if ( wind_ilev < 1 ) then 
-!                    !print*, "wind ilev:", wind_ilev
-!                    
-!                     do i_tile=1,ntile
-!                       if ( f_area_ntile(i,i_tile) > 0 ) then 
-!                          z0_m_new    = z0_momentum_rot(i,i_tile)
-!                          z0_m_new    = max(z0_m_new,1E-6)
-!                          z0_h_new    = z0_heat_rot(i,i_tile)
-!                          z0_q_new    = z0_heat_rot(i,i_tile)
-!                      
-!                          ustar_2=wind_ilev*sqrt(cdmrot(i,i_tile))
-!                          rho_2 = p_therm_mid(i,ilev) / (rgas*throw(i,ilev))
-!                          rfx_2 = qfsrot(i,i_tile)/rho_2
-!                          tpot_2 = throw(i,ilev)/shxkj(i,ilev)
-!                          tvpot_2=tpot_2*(1.+tvfa*qrow(i,ilev))/(1.-qrow(i,ilev))
-!                          virt_tpot_flx_2=(hfsrot(i,i_tile)/(rho_2*cpres))*(1.+tvfa*qrow(i,ilev))+tvfa*rfx_2*tpot_2
-!                          mol_inv_2= -vkc*grav*virt_tpot_flx_2/(tvpot_2*(ustar_2**3))
-!                          qstar_2 = -rfx_2/ustar_2
-!                          tstar_2=vptflx_2/ustar_2
-!                          
-!                          crib=-grav*z_therm_mid(i,ilev)/(tvpot_2* wind_ilev**2)
-!                          tvirtg=t_surf_ntile(i,i_tile)* (1+tvfa * q_surf_ntile(i,i_tile))
-!                          ri_b = crib*(tvirtg-tvpot_2)
-!                          !print*, 'calculated MOLI and RiB'
-!                          !print*, mol_inv_2,ri_b
-!
-!                          ustar_new   = ustar_ntile(i,i_tile)
-!                          z_ref_new   = phys_diag%z_pbl_state(l)
-!                          z_ref_new   = z_therm_mid(i,ilev)
-!                          ustar_new   = ustar_ntile(i,i_tile)
-!                          ustar_recal = sqrt(cdmrot(i,i_tile)* (urow(i,ilev)**2 + vrow(i,ilev)**2))
-!                          tstar_new   = tstar_ntile(i,i_tile)
-!                          qstar_new   = qstar_ntile(i,i_tile)
-!                          mol_inv_new = mol_inv_ntile(i,i_tile)
-!                          ! Abdella approximation for all tiles except lakes
-!                          if (i_tile < 2 .or. i_tile > 4 ) then 
-!                             psi_m_zref  = stability_function_momentum("abdella1996",zeta=z_ref_new*mol_inv_new)
-!                             psi_m_z0    = stability_function_momentum("abdella1996",zeta=z0_m_new*mol_inv_new)
-!                          else
-!                             psi_m_zref  = stability_function_momentum("canesm51_lakes",zeta=z_ref_new*mol_inv_new)
-!                             psi_m_z0    = stability_function_momentum("canesm51_lakes",zeta=z0_m_new*mol_inv_new)
-!                          end if 
-!                          
-!                          if (i_tile < 2 .or. i_tile > 4 ) then 
-!                             psi_m_zref_2  = stability_function_momentum("abdella1996",zeta=z_ref_new*mol_inv_2)
-!                             psi_m_z0_2    = stability_function_momentum("abdella1996",zeta=z0_m_new*mol_inv_2)
-!                          else
-!                             psi_m_zref_2  = stability_function_momentum("canesm51_lakes",zeta=z_ref_new*mol_inv_2)
-!                             psi_m_z0_2    = stability_function_momentum("canesm51_lakes",zeta=z0_m_new*mol_inv_2)
-!                          end if 
-!                          
-!                          if (i_tile < 2 .or. i_tile > 4 ) then 
-!                             psi_m_zref_3  = stability_function_momentum("canesm51",Ri_b=ri_b,z0_momentum=z0_m_new, & 
-!                                                                       z0_heat=z0_h_new,z_ref=z_ref_new,z_eval=z_ref_new, & 
-!                                                                       tvirta=tvpot_2, tvirtg=tvirtg, mag_wind=wind_ilev, &
-!                                                                       crib=crib)
-!                             psi_m_z0_3    = stability_function_momentum("canesm51",Ri_b=ri_b,z0_momentum=z0_m_new, & 
-!                                                                       z0_heat=z0_h_new,z_ref=z_ref_new,z_eval=z0_m_new, & 
-!                                                                       tvirta=tvpot_2, tvirtg=tvirtg, mag_wind=wind_ilev, & 
-!                                                                       crib=crib)
-!                          else
-!                             psi_m_zref_3  = stability_function_momentum("canesm51_lakes",zeta=z_ref_new*mol_inv_2)
-!                             psi_m_z0_3    = stability_function_momentum("canesm51_lakes",zeta=z0_m_new*mol_inv_2)
-!                          end if 
-!                          wind_surf = wind_surf + f_area_ntile(i,i_tile)*ustar_new/vkc * ( & 
-!                                      log (z_ref_new/z0_m_new) + psi_m_z0 - psi_m_zref )
-!                          wind_test = wind_test + f_area_ntile(i,i_tile)*ustar_recal/vkc * ( & 
-!                                      log (z_ref_new/z0_m_new) + psi_m_z0 - psi_m_zref )
-!                          wind_test_2 = wind_test_2 + f_area_ntile(i,i_tile)*ustar_2/vkc * ( & 
-!                                      log (z_ref_new/z0_m_new) + psi_m_z0_2 - psi_m_zref_2 )
-!                          wind_test_3 = wind_test_3 + f_area_ntile(i,i_tile)*ustar_2/vkc * ( & 
-!                                      log (z_ref_new/z0_m_new) + psi_m_z0_3 - psi_m_zref_3 )
-!                          
-!                          !print*, 'ustar', ustar_new, ustar_recal, ustar_2
-!                          !print*, 'z_ref/z_0', z_ref_new, z0_m_new
-!                          !print*, 'psi_ref', psi_m_zref, psi_m_zref_2, psi_m_zref_3
-!                          !if ((wind_surf> zspd(i) + 1 .or. wind_surf< zspd(i) -1)) then
-!                          !    print*, "Final - loop -- C_ERROR:"
-!                          !    print*, ustar_new/vkc, log(z_ref_new/z0_m_new), psi_m_z0, psi_m_zref
-!                          !    print*, ustar_new/vkc * (log(z_ref_new/z0_m_new) + psi_m_z0 - psi_m_zref)
-!                          !end if 
-!                          !wind_test = wind_test + f_area_ntile(i,i_tile) * wind_surf
-!                   
-!                          !print*, "Fare:", f_area_ntile(i,:)
-!                          !print*, 'zo_momentum', z0_momentum_rot(i,i_tile),ustar_new/vkc,log(z_ref_new/z0_m_new),psi_m_z0,psi_m_zref
-!                          !print*, 'ustar**2/cdm',sqrt(ustar_ntile(i,i_tile)**2/cdmrot(i,i_tile))
-!                          !print*, 'calculations:',ustar_new/vkc *log (z_ref_new/z0_m_new) + psi_m_z0 - psi_m_zref 
-!                          !print*, 'ustar', ustar_ntile(i,i_tile)
-!                       end if ! End of tile fraction >0 conndition 
-!                     end do ! End of tiling looop
-!                    !end if ! END of low wind speed condition
-!                    
-!                    surf_wind_diff(1)=wind_test_2-wind_ilev
-!                    surf_wind_diff(2)=wind_test_3-wind_ilev
-!                    
-!                    !ind_min_diff=minloc(surf_wind_diff)
-!                    print*, 'minloc',minloc(surf_wind_diff)
-!                    if ( (all(surf_wind_diff > 0.1*wind_ilev) .and. wind_ilev < 3) .or. minval(abs(surf_wind_diff)) > 2. ) then 
-!                       wind_low_wind(1)=0
-!                       wind_low_wind(2)=wind_ilev
-!                       z_low_wind(1)=log(z0_m_new)
-!                       z_low_wind(2)=log(z_therm_mid(i,ilev))
-!                       call pw_linear_inter_1d(size(z_low_wind), z_low_wind, wind_low_wind, &
-!                                               size(z_low_wind), z_low_wind, wind_low_out)
-!                       wind_test=wind_low_out(2)                        
-!                       wind_test_2=wind_low_out(2)
-!                       wind_test_3=wind_low_out(2)
-!                       wind_surf=wind_low_out(2)
-!                  
-!                    else
-!                       if ( ind_min_diff == 1 ) then 
-!                       else if (ind_min_diff == 2) then 
-!                       end if 
-!                    end if
-!
-!
-!
-!                    if ( wind_ilev <= 2. ) then
-!
-!                       print*, "LOW WIND:,",wind_surf,wind_test,wind_test_2,wind_test_3,wind_ilev
-!                         
-!                    end if 
-!                    !else
-!               
-!                  
-!                  
-!                    if ( urow(i,ilev) == 0 ) then 
-!                       u_surf = 0.
-!                       v_surf = sign(wind_surf, vrow(i,ilev))
-!                    else if ( vrow(i,ilev) == 0 ) then 
-!                       u_surf = sign(wind_surf, urow(i,ilev))
-!                       v_surf = 0.
-!                    else 
-!                       u_surf = sign(sqrt(wind_surf**2/(1+vrow(i,ilev)**2/urow(i,ilev)**2)),urow(i,ilev))
-!                       v_surf = sign(sqrt(wind_surf**2/(1+urow(i,ilev)**2/vrow(i,ilev)**2)),vrow(i,ilev))
-!                    end if 
-!                   
-!
-!                    
-!
-!
-!                    surf_wind(1) = abs(wind_test-wind_ilev)
-!                    surf_wind(2) = abs(wind_test_2-wind_ilev)
-!                    surf_wind(3) = abs(wind_test_3-wind_ilev)
-!                   
-!                    
-!                   ! if ( minval(surf_wind) > 1.0 .and. wind_ilev < 1.5) then 
-!
-!                    
-!                    if ( minval(surf_wind) > 2. .and. wind_ilev < 10. ) then
-!                        !print*, "Final:"
-!                        !print*, ustar_new, ustar_recal, ustar_2 ! ustar_new/vkc, log(z_ref_new/z0_m_new), psi_m_z0, psi_m_zref
-!                   !     print*, "PROBLEM--CARSTEN"
-!                        print*, "fare",f_area_ntile(i,:)
-!                        !print*, "z0_momentum",z0_momentum_rot(i,:)
-!                        !print*, "ustar",ustar_ntile(i,:)
-!                        !print*, "MOL:",mol_inv_ntile(i,:)
-!                        !print*, "z:", z_ref_new , z_therm_mid(i,ilev)
-!                        print*, "W -surface:", wind_test, wind_test_2, wind_test_3, wind_surf !ustar_new*log(z_ref_new/z0_m_new)/vkc
-!                        !print*, "W -surface component:", sqrt(u_surf**2+v_surf**2)
-!                        print*, "U- sim:", wind_ilev
-!                        !if ( wind_ilev > 2. ) then
-!                        !   print*, "PROBLEM-LOW-WIND" 
-!                        !end if 
-!                        print*, "DIFF:", wind_test-wind_ilev, wind_test_2-wind_ilev, wind_test_3-wind_ilev
-!                        print*, "Minimum approximation is:", minloc(surf_wind), mol_inv_2, ri_b
-!                        if (minval(surf_wind)>3) then 
-!                           print*, "PROBLEM--CARSTEN"
-!                        end if 
-!                          !print*, mol_inv_2,ri_b
-!                        !print*, "u - surface:", u_surf
-!                        !print*, "u - sim:", urow(i,ilev)
-!                        !print*, "v - surface:", v_surf
-!                        !print*, "v - sim", vrow(i,ilev)
-!                    end if 
-!                 !print*, inv_monin_obukhov_length(i), vkc, ustar(i),ustar1,z0_momentum(i),z0_heat(i)
-!                    !#print*, cdh(i)/ustar(i)
-!                    !print*, "cdm over each tile:", cdmrot(i,:)
-!                    !print*, "cdm agg",cdm(i)
-!                    !print*, "farerot of each tile:", farerot(i,:)
-!                    !testing=0
-!                    !do i_tile=1,ntile
-!                    !    testing=testing+z0_momentum_rot(i,i_tile)*farerot(i,i_tile)
-!                    !end do
-!                    !print*, "z0_momentum over each tile", z0_momentum_rot(i,:)
-!                    !print*, "z0 momentum agg:", z0_momentum(i),testing
-!                    !testing=0
-!                    !do i_tile=1,ntile
-!                    !    testing=testing+z0_heat_rot(i,i_tile)*farerot(i,i_tile)
-!                    !end do
-!                    !print*, "z0_heat over each tile", z0_heat_rot(i,:)
-!                    !print*, "z0 heat agg:", z0_heat(i),testing
-!                    print*, '-----------------  END ---------------------'
-!                    l = l + 1
-!
-!                 end do ! end of height loop below lowest model level 
-!              end if ! enf ofg heights below lowest model level condition 
-              !print*, phys_diag%z_pbl_state(l:)
-              
-              !print*, "PBL - temp:", pbl_trow(i,:)
-              !print*, "SIM - temp:", throw(i,(ilev-phys_diag%iz_pbl_state):)
-              !print*, "PBL - u-wind:", pbl_urow(i,:)
-              !print*, "PBL - v-wind:", pbl_vrow(i,:)
-              !print*, "SIM - u-wind:", urow(i,(ilev-phys_diag%iz_pbl_state):)
-              !print*, "PBL - Q:", pbl_qrow(i,:)
-              !print*, "SIM - Q:", qrow(i,(ilev-phys_diag%iz_pbl_state):)
-              !print*, "CD :", cdm(i)
-              !print*, "surface wind", zspd(i), sqrt(urow(i,ilev)**2 + vrow(i,ilev)**2)
-              !do trac = 1,ntrac
-              !   print*, "PBL - X:", trac, pbl_xrow(i,:,trac)
-              !   print*, "SIM - X:", trac, xrow(i,(ilev-phys_diag%iz_pbl_state):,trac)
-              !end do
-          
-              !call bisect_direct_quadratic_regula_falsi("func_z0",ax,bx, & 
-              !      z_therm_mid(i,ilev),inv_monin_obukhov_length(i),     &
-              !      sqrt(urow(i,ilev)**2+vrow(i,ilev)**2),0.,1.,ustar(i),  & 
-              !      xzero,fzero,iflag)
-             
-              !if (xzero == bx) then
-              !   print*, "The estimated z0 = ",xzero, "MOL=", inv_monin_obukhov_length(i)
-              !   print*, "IFLAG is", iflag
-              !end if 
-              !
-              !print*, "--------------- END PBL HEIGHTS ----------------"
-              
-           !end do ! End of latitutde loop 
+           
            return
 
-          
        end subroutine pbl_state_heights
 
 

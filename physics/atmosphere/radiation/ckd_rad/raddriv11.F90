@@ -163,7 +163,7 @@
   integer, intent(in) :: nxloc  !< Number of cloud subcolumns in an atmospheric column \f$[unitless]\f$
   integer, intent(in) :: nbl    !< Number of longwave bands \f$[unitless]\f$
   integer, intent(in) :: nbs    !< Number of shortwave bands \f$[unitless]\f$
-  logical, intent(in) :: switch_mam   !< switch for mam model
+  logical, intent(in) :: switch_mam  !< True for running in high-top mode
   logical, intent(in) :: lradforce
   logical, intent(in) :: lrad_flux_profs
   logical, intent(in) :: use_mcica  !< Switch to use McICA or determinstic radiative transfer \f$[unitless]\f$

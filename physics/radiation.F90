@@ -353,7 +353,7 @@
   !       at 550 nm as needed by the ocean albedo scheme.
   !       other cloud field diagnostics computed at radiation timestep.
 
-  iseedrow = nint(pa%rseedrow)
+  iseedrow(il1:il2, :) = nint(pa%rseedrow(il1:il2, :))
   if (phys_options%use_mcica .or. phys_diag%use_cosp) then
 !   * have the random number generator produce a few numbers before we
 !   * start to use it.  just to avoid potential issues in the first
@@ -1408,7 +1408,7 @@
     integer, intent(in) :: nbl    !< Number of longwave bands \f$[unitless]\f$
     integer, intent(in) :: nbs    !< Number of shortwave bands \f$[unitless]\f$
     integer, intent(in) :: nxloc  !< Number of cloud subcolumns in an atmospheric column \f$[unitless]\f$
-    logical, intent(in) :: switch_mam
+    logical, intent(in) :: switch_mam  !< True for running in high-top mode
     logical, intent(in) :: lradforce
     logical, intent(in) :: lrad_flux_profs
     logical, intent(in) :: use_mcica  !< Switch to use McICA or determinstic radiative transfer \f$[unitless]\f$

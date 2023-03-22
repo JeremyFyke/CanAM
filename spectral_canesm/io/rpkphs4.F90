@@ -49,21 +49,16 @@ subroutine rpkphs4(nf,g,nlev,ibuf,lon,nlat,ilat,lev,lh,gg,ok)
   !     *                ok is false.
   !
   implicit none
-  integer :: i
   integer, intent(in) :: ilat
-  integer :: l
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: lon
-  integer :: lon1
   integer, intent(in) :: nf
   integer, intent(in) :: nlat
   integer, intent(in) :: nlev
-  integer :: nc4to8
 
   integer, intent(inout), dimension(8) :: ibuf !< Variable description\f$[units]\f$
-  integer, dimension(8) :: kbuf !< Variable description\f$[units]\f$
   integer, intent(in), dimension(nlev) :: lh !< Variable description\f$[units]\f$
-  real, intent(in) :: g (lon * ilat + 1, nlev) !< Variable description\f$[units]\f$
+  real, intent(inout) :: g (lon * ilat + 1, nlev) !< Variable description\f$[units]\f$
   real, intent(in) :: gg( (lon + 1) * nlat) !< Variable description\f$[units]\f$
   logical, intent(inout) :: ok !< Variable description\f$[units]\f$
   !==================================================================
@@ -80,6 +75,11 @@ subroutine rpkphs4(nf,g,nlev,ibuf,lon,nlat,ilat,lev,lh,gg,ok)
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
 
+  integer :: i
+  integer :: l
+  integer :: lon1
+  integer, external :: nc4to8
+  integer, dimension(8) :: kbuf !< Variable description\f$[units]\f$
   !-----------------------------------------------------------------------
   ok = .false.
   lon1 = lon + 1
@@ -111,9 +111,10 @@ subroutine rpkphs4(nf,g,nlev,ibuf,lon,nlat,ilat,lev,lh,gg,ok)
   end do ! loop 300
   !
   ok = .true.
+
   return
   !--------------------------------------------------------------------
-end
+end subroutine rpkphs4
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

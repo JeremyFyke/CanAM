@@ -15,13 +15,10 @@ subroutine idatec(month,mday,iday)
   !     *  iday = day of the year (1 to 365)
   !
   implicit none
-  integer :: i
-  integer, intent(inout) :: iday  !< Julian calendar day of year \f$[day]\f$
-  integer, intent(inout) :: mday  !< Julian calendar day of next mid-month \f$[day]\f$
+  integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
+  integer, intent(out) :: mday  !< Julian calendar day of next mid-month \f$[day]\f$
 
-  integer, dimension(13) :: nfdm !<
-  character*3 :: mon(12) !<
-  character*3, intent(inout) :: month !< Variable description\f$[units]\f$
+  character*3, intent(out) :: month !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -36,9 +33,10 @@ subroutine idatec(month,mday,iday)
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
 
-  data mon/'JAN','FEB','MAR','APR','MAY','JUN', &
-          'JUL','AUG','SEP','OCT','NOV','DEC'/
-  data nfdm/1,32,60,91,121,152,182,213,244,274,305,335,366/
+  integer :: i
+  integer, dimension(13), parameter :: nfdm  = [1,32,60,91,121,152,182,213,244,274,305,335,366]
+  character*3, dimension(12), parameter :: mon = ['JAN','FEB','MAR','APR','MAY','JUN', &
+                                                  'JUL','AUG','SEP','OCT','NOV','DEC']
   !--------------------------------------------------------------------
   !     * if iday is not between 1 and 365 (inclusive)
   !     * the month returns as xxx and mday is set to iday.
@@ -55,7 +53,7 @@ subroutine idatec(month,mday,iday)
   end do ! loop 210
   !
   return
-end
+end subroutine idatec
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

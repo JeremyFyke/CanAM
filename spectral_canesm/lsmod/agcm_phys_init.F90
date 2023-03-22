@@ -4,7 +4,8 @@
 !! @author Routine author name(s)
 !
  subroutine agcm_phys_init(mynode, shb, sg, ptoit, icosp)
-  use psizes_19,         only : ntlk, nbs, nbl, ican, ilev, ip0j, nxloc, ioztyp, levsa
+  use psizes_19,         only : ntlk, nbs, nbl, ican, ilev, ip0j, nxloc, ioztyp, levsa, &
+                                ioxtyp, levox
   use agcm_types_mod,    only : phys_options
   use agcm_types_mod,    only : phys_diag
   use comopen,           only : nurad1, nucoa, nuact, nurad1, nupf, nughg, nujtab1, nujtab2
@@ -58,6 +59,10 @@
         call xit('GCM_PHYS_INIT', -2)
      end if
   end if
+  !
+  ! * Consistency checks for oxidants levels.
+  !  * if oxidants are cmip6 ones on model thermodynamic levels, set levox to ilev
+  if (ioxtyp == 0) levox = ilev
   !
   if (phys_diag%radforce) then
 
@@ -137,9 +142,6 @@
         read(nujtab1) ( (rjvtab1(ii,jj,kk,ll),ii=1,jpnjt1), jj=1,jpntpl )
       enddo
     enddo
-    if (mynode==0) then
-      write(6,*) "agcm_phys_init gas-chem: rjvtab1", rjvtab1(1,2,3,4)
-    endif
 
     ! Read in the rates dependent on surface albedo (second table)
     write(6,*) "agcm_phys_init: reading albedo-dependent J-table from unit", nujtab2
@@ -192,9 +194,6 @@
         enddo
       enddo
     enddo
-    if (mynode==0) then
-      write(6,*) "agcm_phys_init: rjvtab2", rjvtab2(1,2,3,4,jpnalb)
-    endif
     !
   endif  ! end conditional on phys_options%gas_chem
   !

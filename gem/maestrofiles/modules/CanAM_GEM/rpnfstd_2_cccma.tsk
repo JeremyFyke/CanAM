@@ -62,7 +62,7 @@ EOF
         rm -f liste p1.dir
 
      else
-        ln -s ${TASK_INPUT}/model_out_dir/${modfile} ${modfile}
+        cp ${TASK_INPUT}/model_out_dir/${modfile} ${modfile}
      fi
 
      if [[ ${file_out_suffix} -eq ${file_out_start} ]]; then
@@ -95,21 +95,57 @@ EOF
       ${TASK_BIN}/editfst -s rivo_temp.fst -d ${modfile} -i 0
     ###
 
-    ### convert data from rpn format into ccc format
+     ### convert data from rpn format into ccc format
+     export BIG_TMPDIR=$(pwd)
+
      # generate px (in hPa) on-the-fly
-     [[ -z $(r.fstliste -izfst $modfile -nomvar "PX") && $(r.fstliste -izfst $modfile -nomvar "TT") ]] && ${TASK_BIN}/compute_pressure -s $modfile -d $modfile -var all_levels
+     if [[ -z $(${TASK_BIN}/r.fstliste -izfst $modfile -nomvar "PX") && $(${TASK_BIN}/r.fstliste -izfst $modfile -nomvar "TT") ]]; then
+       ${TASK_BIN}/compute_pressure -s $modfile -d $modfile -var all_levels
+     fi
 
      # remove ES from rpn file to avoid conflict with SHUM(HU), which will be converted into ES in ccc format
-     [[ -z $(${TASK_BIN}/r.fstliste -izfst $modfile -nomvar "ES") ]] && mv $modfile ccctmp0 || ${TASK_BIN}/r.diag enleve $modfile ./ccctmp0 -name es
+     if [[ -z $(${TASK_BIN}/r.fstliste -izfst $modfile -nomvar "ES") ]]; then
+       ${TASK_BIN}/r.diag enleve $modfile ccctmp1 -name es
+     else
+       cp $modfile ccctmp1 
+     fi
+
+     ### rotate uu vv; su sv; ufs vfs and oufs ovfs from tic/tac wind to lon/lat wind, if they exist
+     wind=""
+     for var in uu vv su sv ufs vfs oufs ovfs; do
+       [[ $(${TASK_BIN}/r.fstliste -izfst ccctmp1 |grep ${var^^}) ]] && wind="$wind $var"
+     done
+
+     rm -f $wind *.rot
+     ${TASK_BIN}/r.diag select ccctmp1 $wind -name $wind
+     ${TASK_BIN}/r.diag enleve ccctmp1 ccctmp2 -name $wind
+
+     if [[ -e uu ]]; then
+       ### sort uu and vv 
+       rm -f u1 v1
+       ${TASK_BIN}/r.diag fsttri -s uu -d u1 -ip1 1
+       ${TASK_BIN}/r.diag fsttri -s vv -d v1 -ip1 1
+       ### rotate sorted uu and vv
+       ${TASK_BIN}/r.diag ggvecz u1 v1 uu.rot vv.rot
+       rm -f u1 v1
+     fi
+
+     ### rotate surface vectors
+     [[ -e su   ]] && ${TASK_BIN}/r.diag ggvecz   su   sv   su.rot   sv.rot
+     [[ -e ufs  ]] && ${TASK_BIN}/r.diag ggvecz  ufs  vfs  ufs.rot  vfs.rot
+     [[ -e oufs ]] && ${TASK_BIN}/r.diag ggvecz oufs ovfs oufs.rot ovfs.rot
+
+     ${TASK_BIN}/r.diag joinup ccctmp3 ccctmp2 *.rot 
+     rm -f $wind *.rot
 
      # convert SHUM into ES. Don't forget to set moist=Q in ccc diag package
-     ${TASK_BIN}/r.diag convert -opktyp PK92 -es SHUM -pmslmb -rpn ccctmp0 -ccrn ./ccctmp1
+     ${TASK_BIN}/r.diag convert -opktyp PK92 -es SHUM -pmslmb -rpn ccctmp3 -ccrn ccctmp4
 
      # remove tictactoe
-     ${TASK_BIN}/sortlab ccctmp1 ccctmp2
+     ${TASK_BIN}/sortlab ccctmp4 ccctmp5
 
      # split all variables by name
-     ${TASK_BIN}/spltall ccctmp2
+     ${TASK_BIN}/spltall ccctmp5
 
       ### Create mask/soil parameters to go into data description
      if [[ ${mnt} -eq 0 ]]; then
@@ -173,7 +209,7 @@ EOF
           rm -f PMSL
         fi
 
-      # split px into thermal levels (APT) and momentum levels (APM)
+        # split px into thermal levels (APT) and momentum levels (APM)
         if [[ -f PX ]]; then
           ${TASK_BIN}/sortvar PX TEMP tempo
 
@@ -186,7 +222,7 @@ EOF
           rm -f PX
         fi
 
-      # keep/rename omeg on level 1 into 1000
+        # keep/rename omeg on level 1 into 1000
         if [[ -f OMEG ]]; then
           printf "C*RELABL   GRID           OMEG    1\nC*RELABL   GRID           OMEG 1000" | ${TASK_BIN}/ccc relabl OMEG tempo
           mv tempo OMEG
@@ -198,15 +234,15 @@ EOF
           rm -f GTO
         fi
 
-         # for all other steps of the month, all variables go to gs file
+        # for all other steps of the month, all variables go to gs file
         while read line; do
           var=$(echo $line | cut -d" " -f1)
-          cat $var >> ccctmp3
+          cat $var >> ccctmp6
           rm -f $var
         done < .VARTABLE
 
         # sort vertical levels monotonically
-        ${TASK_BIN}/sortlev ccctmp3 ccctmp4
+        ${TASK_BIN}/sortlev ccctmp6 ccctmp7
 
       # put data description at the begining of each gs file
         if [[ ${file_out_suffix} -eq ${file_out_start} ]]; then
@@ -243,11 +279,11 @@ EOF
 
           printf "C*XSAVE       DATA DESCRIPTION  \n\n"  > ic.xsave
           printf "C*XSAVE       MODEL OUTPUT      \n\n" >> ic.xsave
-          ${TASK_BIN}/xsave dummy datadesc ccctmp4 $gsfile input=ic.xsave
+          ${TASK_BIN}/xsave dummy datadesc ccctmp7 $gsfile input=ic.xsave
           rm -f ic.xsave dummy parm.* TRIN datadesc griddesc.ccc
         else
           # sort by time in case of GEM output are saved in daily files
-          ${TASK_BIN}/sortime ccctmp4
+          ${TASK_BIN}/sortime ccctmp7
           cat sortout* >> $gsfile
           rm -f sortout*
         fi

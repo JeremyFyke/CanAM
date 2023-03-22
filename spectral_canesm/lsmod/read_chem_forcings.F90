@@ -41,8 +41,8 @@
   integer :: mon_next
   integer :: n
   integer :: nam
+  real, dimension(:), pointer :: emistmp1, emistmp2
   integer, external :: nc4to8
-  real, allocatable, dimension(:) :: ssadi, ssadm  !< Work arrays for reading the stratospheric aerosol SAD
 
   if (is_init) then
   !
@@ -226,32 +226,36 @@
   end if
 
   if (phys_options%gas_chem) then
-    allocate (ssadi(levssad*nlat), ssadm(levssad*nlat))
-    call getssad (ssadpak, ssadpal, ssadi, ssadm, lsad, kount, &
-                  nlat, lonsl, ilat, ijpak, levssad, nussad)
-    deallocate (ssadi, ssadm)
+    call getssad (ssadpak, ssadpal, lsad, kount, nlat, lonsl, ilat, ijpak, &
+                  levssad, nussad)
 
       ! Read the 3-D tropospheric sulphate aerosol fields
-    call getsfsa (sfsapak, sfsapal, lon1, nlat, ijpak,  &
-                  iday, kount, nuso4, gll, ngll)
+    call getsfsa (sfsapak, sfsapal, lon1, nlat, ijpak, iday, kount, nuso4)
 
     ! Read the surface emissions for the gas-phase chemistry
-    call getemis (sfempak(1,1), sfempal(1,1), nusfcem, lon1, nlat, &
-                  ijpak, iday, kount, -1, gll, ngll, nc4to8("COBB"))
-    call getemis (sfempak(1,2), sfempal(1,2), nusfcem, lon1, nlat, &
-                  ijpak, iday, kount, -1, gll, ngll, nc4to8("COSF"))
-    call getemis (sfempak(1,3), sfempal(1,3), nusfcem, lon1, nlat, &
-                  ijpak, iday, kount, -1, gll, ngll, nc4to8("COSH"))
-    call getemis (sfempak(1,4), sfempal(1,4), nusfcem, lon1, nlat, &
-                  ijpak, iday, kount, -1, gll, ngll, nc4to8("NXBB"))
-    call getemis (sfempak(1,5), sfempal(1,5), nusfcem, lon1, nlat, &
-                  ijpak, iday, kount, -1, gll, ngll, nc4to8("NXSF"))
-    call getemis (sfempak(1,6), sfempal(1,6), nusfcem, lon1, nlat, &
-                  ijpak, iday, kount, -1, gll, ngll, nc4to8("NXSH"))
+    nullify(emistmp1, emistmp2)
+    emistmp1 => sfempak(:, 1) ; emistmp2 => sfempal(:, 1)
+    call getemis (emistmp1, emistmp2, nusfcem, lon1, nlat, &
+                  ijpak, iday, kount, -1, nc4to8("COBB"))
+    emistmp1 => sfempak(:, 2) ; emistmp2 => sfempal(:, 2)
+    call getemis (emistmp1, emistmp2, nusfcem, lon1, nlat, &
+                  ijpak, iday, kount, -1, nc4to8("COSF"))
+    emistmp1 => sfempak(:, 3) ; emistmp2 => sfempal(:, 3)
+    call getemis (emistmp1, emistmp2, nusfcem, lon1, nlat, &
+                  ijpak, iday, kount, -1, nc4to8("COSH"))
+    emistmp1 => sfempak(:, 4) ; emistmp2 => sfempal(:, 4)
+    call getemis (emistmp1, emistmp2, nusfcem, lon1, nlat, &
+                  ijpak, iday, kount, -1, nc4to8("NXBB"))
+    emistmp1 => sfempak(:, 5) ; emistmp2 => sfempal(:, 5)
+    call getemis (emistmp1, emistmp2, nusfcem, lon1, nlat, &
+                  ijpak, iday, kount, -1, nc4to8("NXSF"))
+    emistmp1 => sfempak(:, 6) ; emistmp2 => sfempal(:, 6)
+    call getemis (emistmp1, emistmp2, nusfcem, lon1, nlat, &
+                  ijpak, iday, kount, -1, nc4to8("NXSH"))
 
     ! Read the 3-D aircraft emissions
     call getacem(acempak, acempal, lace, nuacftem, lon1, nlat, ijpak, &
-                 iday, kount, gll, ngll, nc4to8("NXAC"))
+                 iday, kount, nc4to8("NXAC"))
   end if
 
   return

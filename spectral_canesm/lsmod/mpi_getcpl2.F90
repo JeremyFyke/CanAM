@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 
-subroutine mpi_getcpl2(ggpak,nlon,nlat,nl,tag)
+subroutine mpi_getcpl2(ggpak,nlon,nlat,ilat,nl,tag)
   !
   !     * apr 26/10 - m.lazare.     new version for gcm15i:
   !     *                           - remove unnecessary call
@@ -13,19 +13,20 @@ subroutine mpi_getcpl2(ggpak,nlon,nlat,nl,tag)
   !
   use com_cpl, only: recv_fld
   implicit none
-  integer :: iday
-  integer:: ilat
+  integer, intent(in):: ilat
   integer, intent(in) :: nlat
   integer, intent(in) :: nlon
+  integer, intent(in) :: nl !<
+  integer, intent(in), dimension(3) :: tag !< Variable description\f$[units]\f$
+  real, intent(out), dimension((nlon-1)*ilat) :: ggpak !< Variable description\f$[units]\f$
 
   !
   include 'mpif.h'
   !
-  integer, intent(in), dimension(3) :: tag !< Variable description\f$[units]\f$
   integer :: ibuf(8) !<
+  integer :: iday
   integer :: k !<
 
-  real, intent(in), dimension(1) :: ggpak !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -39,12 +40,8 @@ subroutine mpi_getcpl2(ggpak,nlon,nlat,nl,tag)
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
-  integer, intent(in) :: nl !<
 
   real, allocatable , dimension(:) :: gg !<
-
-  !
-  common /mpilat/ ilat
 
   integer*4 :: mynode !<
   common /mpinfo/ mynode
@@ -92,7 +89,7 @@ subroutine mpi_getcpl2(ggpak,nlon,nlat,nl,tag)
   return
   !-----------------------------------------------------------------------
   6020 format('0GRID',i10,1x,i6,5x,'SIZE',2i6,5x,'NOT FOUND')
-end
+end subroutine mpi_getcpl2
 
 subroutine rgtocg2_cpl(pako,paki,lon,nlat,ilat)
 
@@ -112,8 +109,13 @@ subroutine rgtocg2_cpl(pako,paki,lon,nlat,ilat)
   !     * "RGTOCG" should ** not ** be used.
   !
   implicit none
-  integer :: i
   integer, intent(in) :: ilat
+  integer, intent(in) :: lon
+  integer, intent(in) :: nlat
+  real, intent(inout) :: pako(lon*ilat) !<
+  real, intent(in) :: paki(lon+1,nlat) !<
+  !
+  integer :: i
   integer :: j
   integer :: jend
   integer :: jne
@@ -121,15 +123,11 @@ subroutine rgtocg2_cpl(pako,paki,lon,nlat,ilat)
   integer :: jse
   integer :: jsp
   integer :: jstart
-  integer, intent(in) :: lon
   integer :: ni
   integer :: nl
-  integer, intent(in) :: nlat
   integer :: nlath
   integer :: nlatq
   !
-  real, intent(inout) :: pako(lon*ilat) !<
-  real, intent(in) :: paki(lon+1,nlat) !<
   integer*4 :: mynode !<
   logical :: lrcm !<
   !

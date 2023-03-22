@@ -11,9 +11,9 @@ subroutine airlab(la,levair)
   !
   implicit none
   integer :: l
-  integer, intent(inout) :: levair  !< Variable description\f$[units]\f$
+  integer, intent(in) :: levair  !< Variable description\f$[units]\f$
   !
-  integer, intent(inout), dimension(levair) :: la !< Variable description\f$[units]\f$
+  integer, intent(out), dimension(levair) :: la !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -33,7 +33,7 @@ subroutine airlab(la,levair)
   end do ! loop 100
   !
   return
-end
+end subroutine airlab
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

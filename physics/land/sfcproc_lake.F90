@@ -203,7 +203,6 @@
   real, dimension(ilgm) :: rofgat !<
   real, dimension(ilgm) :: rofngat !<
   real, dimension(ilgm) :: drgat !<
-  real, dimension(ilgm) :: cdhngat !<
   real, dimension(ilgm) :: zngat !<
   real, dimension(ilgm) :: smltgat !<
   real, dimension(ilgm) :: fsggat !<
@@ -306,7 +305,7 @@
     qfxgat=0.  ; hflgat=0.  ; efgat=0.   ; qggat=0.   ; rofgat=0.
     sfctgat=0. ; sfcugat=0. ; sfcvgat=0. ; sfcqgat=0. ; sfchgat=0.
     salbgat=0. ; csalgat=0. ; emisgat=0.
-    smltgat=0. ; drgat=0.   ; cdhngat=0. ; zngat=0.   ; depbgat=0. ; fngat=0.
+    smltgat=0. ; drgat=0.   ; zngat=0.   ; depbgat=0. ; fngat=0.
     rpregat=0. ; spcpgat=0. ; rhsigat=0. ; petgat=0.
     cszgat=0.  ; zrfmgat=0. ; zrfhgat=0. ; zdmgat=0.  ; zdhgat=0.
     fsdbgat=0. ; fsfbgat=0. ; fssbgat=0.
@@ -366,7 +365,7 @@
               cdhgat,  cdmgat, z0_momentum_gat, z0_heat_gat, &
               hfsgat,  tfxgat, &
               hflgat,  qfsgat,  qfxgat,  petgat, &
-              efgat,   gtgat,   qggat,   drgat,   cdhngat,  tcsngat, gsnogat, &
+              efgat,   gtgat,   qggat,   drgat,   tcsngat, gsnogat, &
               sfctgat, sfcugat, sfcvgat, sfcqgat, sfchgat, &
               qlwavg,  alswgat, allwgat, &
               fsgggat, flgggat, hfsggat, hflggat, hmfggat, hfcggat, &

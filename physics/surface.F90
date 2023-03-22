@@ -431,7 +431,6 @@
   !     * land component.
   !***********************************************************************
   !
-  print*, "Carsten is in front of the land surface call"
   call sfcproc_land(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot, cdhrot,         &
                     z0_momentum_rot, z0_heat_rot, qgrot, qfsrot,               &
                     qgrow,  cdh, cdm, z0_momentum, z0_heat,                    &
@@ -453,7 +452,6 @@
   !     * lakes component.
   !***********************************************************************
   !
-  print*, "Carsten is in front of lake module"
   call sfcproc_lake(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot, cdhrot,                &
                     z0_momentum_rot, z0_heat_rot, &
                     qgrot, qfsrot,                &
@@ -469,7 +467,6 @@
   !     * water/ice component.
   !***********************************************************************
   !
-  print*, "Carsten can come out of lake module"
   call sfcproc_water(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot, cdhrot,                  &
                      z0_momentum_rot, z0_heat_rot, &
                      qgrot, qfsrot,                 &

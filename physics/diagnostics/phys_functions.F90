@@ -84,12 +84,19 @@ module phys_functions
 
 
 
-    subroutine liquid_water_mixing_ratio()
+    subroutine liquid_water_mixing_ratio() 
         !  * This routine calculates the liquid water mixing ratio as 
         !    from a mixture of liquid and solid wet water mixing ratios
 
         return
     end subroutine liquid_water_mixing_ratio
+
+    subroutine saturation_water_vapour_pressure()
+      !  * This routine calculates the saturation water vapour pressure
+
+      return 
+    end subroutine
+
 
 
 end module phys_functions

@@ -3,7 +3,7 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine drcoefl (cdm,z0_momentum,z0_heat,cdh,cdmn,cdhn,va,t0,ta,qa,pres,zrefm,zrefh, &
+subroutine drcoefl (cdm,z0_momentum,z0_heat,cdh,cdmn,va,t0,ta,qa,pres,zrefm,zrefh, &
                     fice,fls,ilg,il1,il2)
   !=======================================================================
   !     * dec 15/16 - m.lazare/   - nstep removed.
@@ -44,7 +44,6 @@ subroutine drcoefl (cdm,z0_momentum,z0_heat,cdh,cdmn,cdhn,va,t0,ta,qa,pres,zrefm
   real, intent(inout),dimension(ilg) :: z0_momentum !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: z0_heat !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: cdmn !< Variable description\f$[units]\f$
-  real, intent(inout),dimension(ilg) :: cdhn !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -82,7 +81,7 @@ subroutine drcoefl (cdm,z0_momentum,z0_heat,cdh,cdmn,cdhn,va,t0,ta,qa,pres,zrefm
   real :: tvirt
   real :: mol
   real :: z_l
-  !real :: cdhn
+  real :: cdhn
   real :: x
   real :: psih
   real :: psim
@@ -130,15 +129,15 @@ subroutine drcoefl (cdm,z0_momentum,z0_heat,cdh,cdmn,cdhn,va,t0,ta,qa,pres,zrefm
     if (fice(i) > (fls(i) + 0.001)) then
       xice = max(fice(i) - fls(i),0.0)
       cdmn(i) = (xice * cdmni + (1.0 - fice(i)) * cdmnw)/(1.0 - fls(i))
-      cdhn(i) = (xice * cdhni + (1.0 - fice(i)) * cdhnw)/(1.0 - fls(i))
+      cdhn = (xice * cdhni + (1.0 - fice(i)) * cdhnw)/(1.0 - fls(i))
     else
       cdmn(i) = cdmnw
-      cdhn(i) = cdhnw
+      cdhn = cdhnw
     end if
     !-----------------------------------------------------------------------
     ! initial trial values for transfer coefficients: set to neutral values
     !
-    cdh(i) = cdhn(i)
+    cdh(i) = cdhn
     cdm(i) = cdmn(i)
     !-----------------------------------------------------------------------
     ! iteratively compute drag coefficients until m.o. length converges
@@ -211,33 +210,33 @@ subroutine drcoefl (cdm,z0_momentum,z0_heat,cdh,cdmn,cdhn,va,t0,ta,qa,pres,zrefm
       if (denom < 1.0e-6) denom = 1.0e-6
       !        if (abs(denom)<1.0e-6) denom=sign(1.0e-6,denom)
       cdm(i) = cdmn(i)/denom
-      denom = (1.0 + (cdhn(i)/(vkc * vkc)) * (psim * psih &
-              - (vkc * psih/sqrt(cdmn(i))) - (vkc * psim * sqrt(cdmn(i))/cdhn(i))))
+      denom = (1.0 + (cdhn/(vkc * vkc)) * (psim * psih &
+              - (vkc * psih/sqrt(cdmn(i))) - (vkc * psim * sqrt(cdmn(i))/cdhn)))
       if (denom < 1.0e-6) denom = 1.0e-6
       !        if (abs(denom)<1.0e-6) denom=sign(1.0e-6,denom)
-      cdh(i) = cdhn(i)/denom
+      cdh(i) = cdhn/denom
 
       iter = iter + 1
     end do
 
     if (iter >= itmax) then
       cdm(i) = cdmn(i)
-      cdh(i) = cdhn(i)
+      cdh(i) = cdhn
     end if
 
     !     if (iter >= itmax) print*, "** max iters reached"
 
     if (cdh(i) < 0.0) then
-      cdh(i) = cdhn(i)
+      cdh(i) = cdhn
     end if
 
     if (cdm(i) < 0.0) then
       cdm(i) = cdmn(i)
     end if
 
-    cdhrat = cdh(i)/cdhn(i)
+    cdhrat = cdh(i)/cdhn
     if (cdhrat >= 8.0) then
-      cdh(i) = cdhn(i)
+      cdh(i) = cdhn
     end if
 
   end do ! loop 100

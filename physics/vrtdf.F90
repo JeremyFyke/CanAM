@@ -14,7 +14,8 @@
                   pressg, shj, shtj, sgj, sgbj, shtxkj, shxkj, dsgj, dshj, dzth,   &
                   utendcv, utendgw, vtendcv, vtendgw, zclf, wsub,                  &
                   zspd, qgrot, cdmrot, qfsrot, hfsrot, qgrow, cdm,     &
-                  qfsrol, hfsrol, iowat, iosic, ipam, saverad, savebeg, dtadv, il1, il2, ilg)
+                  qfsrol, hfsrol, iowat, iosic, ipam, saverad, savebeg, dtadv, il1, il2, ilg, &
+                  mol_inv_ntile,ustar_ntile,tstar_ntile,qstar_ntile)
 !
   use agcm_types_mod,   only: phys_arrays_type
   use agcm_types_mod,   only: phys_options
@@ -71,7 +72,11 @@
   real, intent(in),    dimension(ilg)        :: cdm    !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg)        :: qfsrol !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg)        :: hfsrol !< Variable description\f$[units]\f$  
-  real, intent(in),    dimension(ilg)        :: zspd   !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg)        :: zspd   !< wind speed at lowest model level sqrt(u**2+v**2) \f$[m s-1]\f$
+  real, intent(out),   dimension(ilg,im)    :: mol_inv_ntile !< Tiled inverse Monin-Obukhov length \f$[m-1]\f$
+  real, intent(out),   dimension(ilg,im)    :: ustar_ntile !< Tiled turbulence scale for momentum \f$[m s-1]\f$
+  real, intent(out),   dimension(ilg,im)    :: tstar_ntile !< Tiled turbulence scale for heat \f$[K]\f$
+  real, intent(out),   dimension(ilg,im)    :: qstar_ntile !< Tiled turbulence scale for moisture \f$[kg kg-1]\f$
 
 
   real    :: dtodt
@@ -98,13 +103,6 @@
   real, dimension(ilg) :: uerox !<
   real, dimension(ilg) :: ilmorox !<
 
-  ! Carsten -- this is for testing the initial setup for the boundary layer interpolation
-  ! Carsten -- this should be removed in the future
-  real, dimension(ilg,ilev) :: p_therm_mid            !< Pressure on thermodynamic mid-levels \f$[Pa]\f$
-  real, dimension(ilg,ilev) :: z_therm_mid            !< Physical height of thermodynamic mid-levels \f$[m]\f$
-  real, dimension(ilg,ilev) :: p_therm_interface      !< Pressure on thermodynamic interface-levels \f$[Pa]\f$
-  real, dimension(ilg,ilev) :: z_therm_interface      !< Physical height of thermod
-  ! Carsten  until here
 
   rcdt = 1.0 / dtadv
   !
@@ -158,6 +156,8 @@
                   pa%ufsinstrol, pa%vfsinstrol,                          &
                   pa%almxrow, pa%almcrow, pa%pbltrow, uerox, ilmorox,    &
                   cndrox, deprox, wsub, pa%rkmrol, pa%rkhrol, pa%rkqrol, &
+                  mol_inv_ntile, ustar_ntile, tstar_ntile, qstar_ntile,  &
+
 
      !-------- outputs or updated inputs are above this line,
      !-------- inputs are below.

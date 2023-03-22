@@ -242,7 +242,7 @@
   else
 
     call class_ctem(hfsrol, hflrol, qfsrol, pa%tfxrow, pa%qfxrow, hfsrot, cdmrot, &
-                    cdhrot, z0_momentum_rot, z0_heat_rot,                                 &
+                    cdhrot, z0_momentum_rot, z0_heat_rot,                         &
                     qgrot, qfsrot, qgrow, cdhrow, cdmrow, z0_momentum_row,        &
                     z0_heat_row, efrow, pa%gsnorow,                               &
                     pa%rof3hrol, fcrol, fgrol, fcsrol, fgsrol,                    &

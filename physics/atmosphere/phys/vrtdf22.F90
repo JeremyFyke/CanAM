@@ -8,6 +8,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
                    ufsrol, vfsrol,  ufs,     vfs,    ufsinst, vfsinst, &
                    almx,   almc,    pbltrow, uerol,  ilmorol,  &
                    cndrol, deprol,  wsub,    rkmrol, rkhrol,  rkqrol, &
+                   mol_inv_ntile, ustar_ntile, tstar_ntile, qstar_ntile,  &
                    !
                    !    -------------- outputs or updated inputs are above this line,
                    !    -------------- inputs are below.
@@ -237,7 +238,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
   !     *                e                b                e
   !     * sgb(5)=1. ////////////////////////////////////////////////// shb(5)=1.
   !     *
-  use phys_consts, only : grav, rgas, cpres, hs, hv, pi, tvfa, t1s, &
+  use phys_consts, only : grav, rgas, cpres, hs, hv, pi, tvfa, t1s, tfrez, &
                           rw1, rw2, rw3, ri1, ri2, ri3, vkc, vmin
   use phys_parm_defs, only : ap_rkxmin, &
                              ap_rkmn, &
@@ -431,6 +432,11 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
 
   integer, dimension(ilg) :: ipbl
   integer, dimension(ilg) :: ipblc
+
+  real, intent(out), dimension(ilg,ntile) :: ustar_ntile
+  real, intent(out), dimension(ilg,ntile) :: tstar_ntile
+  real, intent(out), dimension(ilg,ntile) :: qstar_ntile
+  real, intent(out), dimension(ilg,ntile) :: mol_inv_ntile
   !
   !==================================================================
   ! physical (adjustable) parameters
@@ -508,6 +514,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
   real      :: tpot
   real      :: tvpot
   real      :: vptflx
+  real      :: qstar
   integer   :: ntilend
   integer   :: l
   integer   :: i
@@ -543,6 +550,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
   real, parameter :: one = 1.
   !
   xlmin = ap_xlmin
+  
   !--------------------------------------------------------------------
   !     * set tiling loop index based on choice of "ITILVRT".
   !
@@ -615,6 +623,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
   !     * calculate vertically-integrated gravity-wave drag effects.
   !     * initialize other fields.
   !
+  
   do i = il1,il2
     ugwts(i)  = 0.
     vgwts(i)  = 0.
@@ -650,8 +659,13 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
     vfsinst(i) = vcvts(i)
   end do
   !
+  !     * initialize surface layer arrrays
+  mol_inv_ntile(:,:) = 0.
+  ustar_ntile(:,:) = 0.
+  tstar_ntile(:,:) = 0.
+  qstar_ntile(:,:) = 0.
   !     * initialize "CHG" arrays.
-  !
+  !  
   do n = 1,ntrac
     do l = 1,ilev
       do il = il1,il2
@@ -796,6 +810,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
       tvpot=tpot*(1.+tvfa*q(i,ilev))/(1.-q(i,ilev))
       vptflx=(hfs(i)/(rho*cpm(i,ilev)))*(1.+tvfa*q(i,ilev))+tvfa*rfx*tpot
       moleninv(i)= -vkc*grav*vptflx/(tvpot*(ustar(i)**3))
+      qstar = -rfx/ustar(i)
     end do
     !
     !     * evaluate dttds=d(theta)/d(sigma) at interface of thermodynamic
@@ -1298,6 +1313,13 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
        pbltrow(il) = pbltrow(il) + pbltx   (il)*fare(il)
        uerol  (il) = uerol  (il) + ustar   (il)*fare(il)
        ilmorol(il) = ilmorol(il) + moleninv(il)*fare(il)
+    
+       ! Tiling information of the turbulent scales and inverse Mominin Obukhov length
+       ! These quantities are important to calculate boundary layer diagnostics
+       mol_inv_ntile(il,nt)=moleninv(il)
+       ustar_ntile(il,nt)=ustar(il)
+       qstar_ntile(il,nt)=qstar
+       tstar_ntile(il,nt)=vptflx/ustar(il)
     end do
 
 800 continue   ! end of tiling loop !

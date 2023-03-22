@@ -336,7 +336,8 @@
     !       * initialize gathered work arrays for this routine, which
     !       * are in common with land.
     !
-    cdhgat=0.  ; cdmgat=0.  ; hfsgat=0.  ; tfxgat=0.  ; qfsgat=0.
+    cdhgat=0.  ; cdmgat=0.  ; z0_momentum_gat=0.; z0_heat_gat=0.
+    hfsgat=0.  ; tfxgat=0.  ; qfsgat=0.
     z0_momentum_no_land=0; z0_heat_no_land=0.
     qfxgat=0.  ; hflgat=0.  ; efgat=0.   ; qggat=0.   ; rofgat=0.
     sfctgat=0. ; sfcugat=0. ; sfcvgat=0. ; sfcqgat=0. ; sfchgat=0.

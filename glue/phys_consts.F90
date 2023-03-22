@@ -137,7 +137,9 @@ module phys_consts
 !
 ! * Monin-Obukov stability theory parameters.
 ! * These are used in routines vrtdftke.f and drcoef.f.
-
+! COMMENT: CARSTEN has moved these in the new atmospheric surface layer module in which 
+! stability functions are defined. Once that is harmonized with CLASSIC drag coefficient calculations 
+! these can be removed here
   real, parameter :: rmos1 = 16.0
   real, parameter :: rmos2 = 16.0
   !-----------------------------------------------------------------------

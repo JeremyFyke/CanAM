@@ -163,14 +163,14 @@
     iter(i) = 1
   enddo   ! loop 100
 
+  
+
 ! * Calculate stability-dependent surface drag coefficients and other related
 ! * quantities. Note that in the above loop fct=1 (ie, the whole grid cell is
 ! * open water) and iter=1 (ie, always execute the loop once only).
 !
   call drcoef (cdm, z0_momentum, z0_heat, cdh, rib, cflux, qg, qa, zosclm, zosclh, crib, gtv, &
                tav, va, fct, iter, ilg, il1, il2)
- 
-
 !
 ! * Remaining calculations.
 !
@@ -211,7 +211,7 @@
 
     if (switch_gas_chem) vdra(i,1) = 1.0 / cflux(i)
   enddo ! loop 500
-!
+  !
 ! * Screen level calculations.
 !
   if (islfd == 0) then

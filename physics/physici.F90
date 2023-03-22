@@ -834,6 +834,10 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   real,   dimension(ilg,im)           :: qgrot !<
   real,   dimension(ilg,im)           :: hfsrot !<
   real,   dimension(ilg,im)           :: qfsrot !<
+  real,   dimension(ilg,im)           :: mol_inv_ntile !< Tiled inverse Monin-Obukhov length \f$[m-1]\f$
+  real,   dimension(ilg,im)           :: ustar_ntile !< Tiled turbulence scale for momentum \f$[m s-1]\f$
+  real,   dimension(ilg,im)           :: tstar_ntile !< Tiled turbulence scale for heat \f$[K]\f$
+  real,   dimension(ilg,im)           :: qstar_ntile !< Tiled turbulence scale for moisture \f$[kg kg-1]\f$
   !
   real,   dimension(ilg,ilev,ntrac)   :: xprow !<
   !
@@ -1157,6 +1161,8 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
                gustrol, zsnm, zspd, zspdso, zspdsbs, gtrowbs, ustarbs, &
                radj,   dlonrow, arearow, jlat, il1, il2, ilg, iosic, &
                kount,  gmt, savebeg, saverad, save3hr, sicn_crt, lstag)
+  
+
   !=======================================================================
   !     * tracer-specific injections and sinks.
   !
@@ -1179,14 +1185,18 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   !
   !     * updating tfrow to be consistent with modified throw.
   !
+
   call thcal4 (tfrow, throw, phys_arrays%gtrow, &
                shj, shtj, shxkj, ilev, ilev+1, ilg, il1, il2)
   call vrtdf(phys_arrays, xrow, qrow, throw, urow, vrow, tfrow, tsgb, utg, vtg, &
              pressg, shj, shtj, sgj, sgbj, shtxkj, shxkj, dsgj, dshj, dzth,     &
              utendcv, utendgw, vtendcv, vtendgw, zclf, wsub,                    &
              zspd, qgrot, cdmrot, qfsrot, hfsrot, qgrow, cdm, qfsrol, hfsrol,   &
-             iowat, iosic, ipam, saverad, savebeg, dtadv, il1, il2, ilg)
+             iowat, iosic, ipam, saverad, savebeg, dtadv, il1, il2, ilg,        &
+             mol_inv_ntile, ustar_ntile, tstar_ntile, qstar_ntile )
   !
+
+
 !=====================================================================
 !     * piecewise lognormal approximation (pla) aerosol model (pam).
 !
@@ -1351,11 +1361,14 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   !=================== EXTRA BOUNDARY LAYER DIAGNOSTICS ========================
   !=============================================================================
   if (phys_diag%switch_pbl_diag) then
-    call pbl_diag(phys_arrays, xrow, qrow, throw, urow, vrow, tfrow, & 
-                  pressg,                                            &  
-                  shj, shtj, sgj, sgbj, shtxkj,                      & 
-                  ilev, ntrac, il1, il2, ilg,                        &
-                  cdm, cdh, zspd,ishf, z0_momentum, z0_heat) 
+    call pbl_diag(phys_arrays, xrow, qrow, throw, urow, vrow, tfrow,    & 
+                  pressg,                                               &  
+                  shj, shtj, sgj, sgbj, shtxkj, shxkj,                  & 
+                  ilev, ntrac, il1, il2, ilg, im,                       &
+                  cdm, cdh, zspd,ishf, z0_momentum, z0_heat,            &
+                  cdmrot, z0_momentum_rot, z0_heat_rot,                 &
+                  mol_inv_ntile, ustar_ntile, tstar_ntile, qstar_ntile, &
+                  qgrot, hfsrot, qfsrot) 
   end if 
   !=============================================================================
 

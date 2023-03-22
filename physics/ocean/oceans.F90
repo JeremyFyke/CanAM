@@ -5,14 +5,14 @@
 !
 subroutine oceans (snorot,  gtrot,   anrot,   tnrot, &
                          rhonrot, bcsnrot, refrot, emisrot, &
-                         cdmrot, z0_momentum_rot, z0_heat_rot, &
+                         cdmrot, cdhrot, z0_momentum_rot, z0_heat_rot, &
                          qgrot,   hfsrot,  qfsrot, fnrot, &
                          salbrot, csalrot, &
                          iwmos,   jwmos, &
                          nmw,nl,nm,ilg,nbs, &
                          snogat,  gtgat,   angat,   tngat, &
                          rhongat, bcsngat, refgat, emisgat, &
-                         cdmgat, z0_momentum_gat, z0_heat_gat, &
+                         cdmgat, cdhgat, z0_momentum_gat, z0_heat_gat, &
                          qggat,   hfsgat,  qfsgat, fngat, &
                          salbgat, csalgat)
   !
@@ -74,6 +74,7 @@ subroutine oceans (snorot,  gtrot,   anrot,   tnrot, &
   real, intent(out), dimension(nl,nm) :: refrot !< Variable description\f$[units]\f$
   real, intent(out), dimension(nl,nm) :: emisrot !< Variable description\f$[units]\f$
   real, intent(out), dimension(nl,nm) :: cdmrot !< Variable description\f$[units]\f$
+  real, intent(out), dimension(nl,nm) :: cdhrot !< Variable description\f$[units]\f$
   real, intent(out), dimension(nl,nm) :: z0_momentum_rot !< Variable description\f$[units]\f$
   real, intent(out), dimension(nl,nm) :: z0_heat_rot !< Variable description\f$[units]\f$
   real, intent(out), dimension(nl,nm) :: qgrot !< Variable description\f$[units]\f$
@@ -90,6 +91,7 @@ subroutine oceans (snorot,  gtrot,   anrot,   tnrot, &
   real, intent(in), dimension(ilg)   :: refgat !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg)   :: emisgat !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg)   :: cdmgat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg)   :: cdhgat !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg)   :: z0_momentum_gat !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg)   :: z0_heat_gat !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg)   :: qggat !< Variable description\f$[units]\f$
@@ -126,6 +128,7 @@ subroutine oceans (snorot,  gtrot,   anrot,   tnrot, &
     refrot (iwmos(k),jwmos(k))=refgat (k)
     emisrot(iwmos(k),jwmos(k))=emisgat(k)
     cdmrot (iwmos(k),jwmos(k))=cdmgat (k)
+    cdhrot (iwmos(k),jwmos(k))=cdhgat (k)
     z0_momentum_rot (iwmos(k),jwmos(k))=z0_momentum_gat (k)
     z0_heat_rot (iwmos(k),jwmos(k))=z0_heat_gat (k)
     qgrot  (iwmos(k),jwmos(k))=qggat  (k)

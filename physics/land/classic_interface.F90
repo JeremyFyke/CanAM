@@ -43,11 +43,11 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
 
   use mainCore,           only : main_core_driver
   use classicParams,      only : rsmn, qa50, vpda, vpdb, psga, psgb, delt_ => delt
-  use ctemStateVars,      only : vrot, vgat, tracer, c_switch, ctem_tile, initRowVarsBioGeoChem
+  use ctemStateVars,      only : vrot, vgat, tracer, c_switch, ctem_tile, initRowVarsBioGeoChem, resetMosaicAccum
   use classStateVars,     only : class_gat, class_rot, initRowVarsPhysics
   use landuseChange,      only : initializeLandCover
   use classGatherScatter, only : classGatherPrep
-  use generalUtils,       only : findDaylength
+  use generalUtils,       only : findDaylength, findPermafrostVars
 
   implicit none
    
@@ -235,8 +235,15 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
     !> FLAG: The CLASSIC timestep counter N is set to 0, which is used in main_core_driver to execute code
     !!       at the beginning of an offline run. 
   
-    if ( kount == kstart ) N = 0
-    !N = 0
+    if ( kount == kstart ) then
+      N = 0
+      !> Initialize variables in preparation for the run
+      call initRowVarsBioGeoChem
+      call initRowVarsPhysics    ! FLAG: is this needed?
+      call resetMosaicAccum
+    else
+      N = 1
+    end if
   
     !> The daily averaging counter NCOUNT is set to 1, and the total number of
     !! timesteps in the day NDAY is calculated as the number of seconds
@@ -281,10 +288,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
     ! Set delt used in CLASSIC routines.
     delt_ = delt 
 
-    !> Initialize variables in preparation for the run
-    call initRowVarsBioGeoChem
-    call initRowVarsPhysics
-  
     do l=1,ican
       rsmnrot(:,:,l) = rsmn(l)
       qa50rot(:,:,l) = qa50(l)
@@ -581,16 +584,18 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
     tracer%SoilCMassrot    = pa%tracSoilCMassrot      !< real, dimension(:,:,:,:) : Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$
     tracer%StemMassrot     = pa%tracStemMassrot       !< real, dimension(:,:,:) :   Tracer mass in the stem for each of the CTEM pfts, \f$kg c/m^2\f$
 
-    ! The following sums are normally done in modelStateDrivers, which only called when running CLASSIC offline.
+    ! The following sums are normally done in modelStateDrivers, which is only called when running CLASSIC offline.
 
     vrot%gleafmas = vrot%gleafmas_ns + vrot%gleafmas_s
     vrot%stemmass = vrot%stemmass_ns + vrot%stemmass_s
     vrot%rootmass = vrot%rootmass_ns + vrot%rootmass_s
     vrot%flhrloss = vrot%flhrloss_ns + vrot%flhrloss_s
 
-    vrot%ngleafmas = vrot%ngleafmas_ns + vrot%ngleafmas_s
-    vrot%nstemmass = vrot%nstemmass_ns + vrot%nstemmass_s
-    vrot%nrootmass = vrot%nrootmass_ns + vrot%nrootmass_s
+    if (c_switch%Ncycle_on) then
+      vrot%ngleafmas = vrot%ngleafmas_ns + vrot%ngleafmas_s
+      vrot%nstemmass = vrot%nstemmass_ns + vrot%nstemmass_s
+      vrot%nrootmass = vrot%nrootmass_ns + vrot%nrootmass_s
+    end if
 
     ! FLAG: Consider moving this section to after the call to main_core_driver. 
     !       The only variable used before the call is emisgat and the full derived type name can be used instead.
@@ -840,6 +845,17 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
     !***********************************************************************
   
     call main_core_driver(il2,nml,runyr,nday,ncount,iday,lastDOY,leapnow,N)
+
+    if (ncount == nday) then
+
+      ! Reset mosaic accumulator arrays.
+      if (c_switch%ctem_on) call resetMosaicAccum
+
+      ! Determine the active layer depth and depth to the frozen water table.
+      ! This only occurs once per day since they don't change rapidly.
+      call findPermafrostVars(ntld, il2, iday)
+
+    end if
   
     ! =================================================================================
     ! Assign CanAM variables to equivalent CLASSIC variables.
@@ -1044,15 +1060,44 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
     fcanrow=0.    ; lnz0row=0.
     fcrol=0.      ; fgrol=0.      ; fcsrol=0.     ; fgsrol=0.
     !
+    !-----------------------------------------------------------------------
+    !  * Zero out gathered variables.
+    !  * These are fields that exist for the water tile also.
     !
-    pa%cvegrow=0.  ; pa%cdebrow=0.  ; pa%chumrow=0.
-    pa%clairow=0.
-    !pa%cvglrow=0.  ; pa%cvgsrow=0.  ; pa%cvgrrow=0.
-    pa%curfrow=0.
+    smltgat=0. 
     !
-    !     additional cmip6 ctem output variables
-    !     name in code        cmip6 name
+    !  * These are the rest.
     !
+    pa%qfnrol=0.0 ; pa%qfvfrol=0.0
+    !--------------------------------------------------------------------
+    !        * set clear-sky and all-sky albedoes to "ALTG".
+    !        * this may also get upgraded later !! !
+    !
+    ! FLAG: not available from CLASSIC, adapted from classs/class_ctem.
+    do ib=1,nbs
+      do k=1,nml
+        pa%salbrot(ilmos(k),jlmos(k),ib)=altg(k,ib)
+        pa%csalrot(ilmos(k),jlmos(k),ib)=altg(k,ib)
+      end do
+    end do
+    !
+    !---------------------------------------------------------------
+
+    if (ncount == nday) then
+
+      ! FLAG: these need to be mapped.
+      !cfnlgat=0.  ; cfnsgat=0.  ; cfnrgat=0. ; ch4ngat=0.  ; cw2dgat=0. 
+      !
+      fcolgat=0.
+         
+      pa%cvegrow=0.  ; pa%cdebrow=0.  ; pa%chumrow=0.
+      pa%clairow=0.
+      !pa%cvglrow=0.  ; pa%cvgsrow=0.  ; pa%cvgrrow=0.
+      pa%curfrow=0.
+      !
+      !     additional cmip6 ctem output variables
+      !     name in code        cmip6 name
+      !
           pa%brfrrow=0.          ! baresoilfrac
           pa%c3crrow=0.          ! cropfracc3
           pa%c4crrow=0.          ! cropfracc4
@@ -1075,34 +1120,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
           pa%cfrvrol=0.0
           pa%cfrhrol=0.0
           pa%cfrdrol=0.0
-    !-----------------------------------------------------------------------
-    !  * Zero out gathered variables.
-    !  * These are fields that exist for the water tile also.
-    !
-    smltgat=0. 
-    !
-    !  * These are the rest.
-    !
-    pa%qfnrol=0.0 ; pa%qfvfrol=0.0
-    !--------------------------------------------------------------------
-    !        * set clear-sky and all-sky albedoes to "ALTG".
-    !        * this may also get upgraded later !! !
-    !
-    ! FLAG: not available from CLASSIC, adapted from classs/class_ctem.
-    do ib=1,nbs
-      do k=1,nml
-        pa%salbrot(ilmos(k),jlmos(k),ib)=altg(k,ib)
-        pa%csalrot(ilmos(k),jlmos(k),ib)=altg(k,ib)
-      end do
-    end do
-    !---------------------------------------------------------------
-    !
-    !-----------------------------------------------------------------------
-    !
-    ! FLAG: these need to be mapped.
-    !cfnlgat=0.  ; cfnsgat=0.  ; cfnrgat=0. ; ch4ngat=0.  ; cw2dgat=0. 
-         
-    fcolgat=0.
     !
     do k=1,nml
       fcolgat(k) = -1.0*cfnbgat(k)*1.e-6
@@ -1238,6 +1255,8 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
                             +fcancgat(k,9) &
                            )*farea                  ! c4pftfrac
     end do
+
+    end if ! end condition ncount==nday
 
     !=================================================================
     !        * final post-processing section common to all land tiles.

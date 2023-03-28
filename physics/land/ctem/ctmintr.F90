@@ -44,7 +44,7 @@ subroutine ctmintr(datain, ctmin,  ntin, &
 
   real, intent(in)     :: datain(imcjmc,ntin) !<
   real, intent(in)     :: ctmin(3,ntin) !<
-  real, intent(inout)     :: datout(imcjmc,ntout) !<
+  real, intent(inout)  :: datout(imcjmc,ntout) !<
   real, intent(in)     :: ctmout(3,ntout) !<
 
   real*8, dimension(1000) :: tin !<
@@ -111,4 +111,4 @@ subroutine ctmintr(datain, ctmin,  ntin, &
   !     ------------------------------------------------------------------
 
   return
-end
+end subroutine ctmintr

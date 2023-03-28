@@ -216,7 +216,7 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
   !
   use agcm_config_mod,  only: agcm_options
   use agcm_types_mod,   only: phys_options
-  use agcm_types_mod,  only : phys_diag  
+  use agcm_types_mod,  only : phys_diag
   use tracers_info_mod, only: spc_tracers, modl_tracers, ico2, indxa, indxna, &
                               offset_co2_mmr_lowlev, offset_co2_mmr_lowlevp,  &
                               xsrcrat, xsrcrm1, xpp, xp0, xpm, tficxm,        &
@@ -274,9 +274,9 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
   complex, intent(inout), dimension(la,ilev,ntraca) :: trac !< Variable description\f$[units]\f$
   complex, intent(inout), dimension(la,ilev,ntraca) :: tracm !< Variable description\f$[units]\f$
 
-  complex, intent(in), dimension(la) :: ps !< Variable description\f$[units]\f$
-  complex, intent(in), dimension(la) :: psm !< Variable description\f$[units]\f$
-  complex, intent(in), dimension(la) :: phis !< Variable description\f$[units]\f$
+  complex, intent(inout), dimension(la) :: ps !< Variable description\f$[units]\f$
+  complex, intent(inout), dimension(la) :: psm !< Variable description\f$[units]\f$
+  complex, intent(inout), dimension(la) :: phis !< Variable description\f$[units]\f$
 
   real, intent(in), dimension(ilev) :: sg !<
   real, intent(in), dimension(ilev) :: sh !<
@@ -412,62 +412,62 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
     call setlab (ibuf,nc4to8("SPEC"),kount,-1,-1,la,1,lrlmt,0)
 
     do l=1,ilev
-      call getspn (lu,p(1,l),gll,latotal,lmtotal,la,lm,lsrtotal, &
+      call getspn (lu,p(1,l),latotal,lmtotal,la,lm,lsrtotal, &
                       nc4to8("SPEC"),kount,nc4to8("   P"),ls(l), ok)
       if (.not.ok)  call xit('RSTARTH',-1)
     end do ! loop 10
     !
     do l=1,ilev
-      call getspn (lu,c(1,l),gll,latotal,lmtotal,la,lm,lsrtotal, &
+      call getspn (lu,c(1,l),latotal,lmtotal,la,lm,lsrtotal, &
                       nc4to8("SPEC"),kount,nc4to8("   C"),ls(l), ok)
       if (.not.ok)  call xit('RSTARTH',-2)
     end do ! loop 20
     !
     do l=1,ilev
-      call getspn (lu,t(1,l),gll,latotal,lmtotal,la,lm,lsrtotal, &
+      call getspn (lu,t(1,l),latotal,lmtotal,la,lm,lsrtotal, &
                       nc4to8("SPEC"),kount,nc4to8("   T"),lh(l), ok)
       if (.not.ok)  call xit('RSTARTH',-3)
     end do ! loop 30
     !
     do l=1,levs
-      call getspn (lu,es(1,l),gll,latotal,lmtotal,la,lm,lsrtotal, &
+      call getspn (lu,es(1,l),latotal,lmtotal,la,lm,lsrtotal, &
                       nc4to8("SPEC"),kount,nc4to8("  ES"),lh(l+msg), ok)
       if (.not.ok)  call xit('RSTARTH',-4)
     end do ! loop 40
     !
     do l=1,ilev
-      call getspn (lu,pm(1,l),gll,latotal,lmtotal,la,lm,lsrtotal, &
+      call getspn (lu,pm(1,l),latotal,lmtotal,la,lm,lsrtotal, &
                       nc4to8("SPEC"),kount,nc4to8(" PMA"),ls(l), ok)
       if (.not.ok)  call xit('RSTARTH',-5)
     end do ! loop 50
     !
     do l=1,ilev
-      call getspn (lu,cm(1,l),gll,latotal,lmtotal,la,lm,lsrtotal, &
+      call getspn (lu,cm(1,l),latotal,lmtotal,la,lm,lsrtotal, &
                       nc4to8("SPEC"),kount,nc4to8(" CMA"),ls(l), ok)
       if (.not.ok)  call xit('RSTARTH',-6)
     end do ! loop 60
     !
     do l=1,ilev
-      call getspn (lu,tm(1,l),gll,latotal,lmtotal,la,lm,lsrtotal, &
+      call getspn (lu,tm(1,l),latotal,lmtotal,la,lm,lsrtotal, &
                       nc4to8("SPEC"),kount,nc4to8(" TMA"),lh(l), ok)
       if (.not.ok)  call xit('RSTARTH',-7)
     end do ! loop 70
     !
     do l=1,levs
-      call getspn(lu,esm(1,l),gll,latotal,lmtotal,la,lm,lsrtotal, &
+      call getspn(lu,esm(1,l),latotal,lmtotal,la,lm,lsrtotal, &
                      nc4to8("SPEC"),kount,nc4to8("ESMA"),lh(l+msg), ok)
       if (.not.ok)  call xit('RSTARTH',-8)
     end do ! loop 80
 
-    call getspn (lu,ps  ,gll,latotal,lmtotal,la,lm,lsrtotal, &
+    call getspn (lu,ps  ,latotal,lmtotal,la,lm,lsrtotal, &
                     nc4to8("SPEC"), kount, nc4to8("  PS"),-1, ok)
     if (.not.ok)  call xit('RSTARTH',-9)
 
-    call getspn (lu,psm ,gll,latotal,lmtotal,la,lm,lsrtotal, &
+    call getspn (lu,psm ,latotal,lmtotal,la,lm,lsrtotal, &
                     nc4to8("SPEC"), kount, nc4to8(" PSM"),-1, ok)
     if (.not.ok)  call xit('RSTARTH',-10)
 
-    call getspn (lu,phis,gll,latotal,lmtotal,la,lm,lsrtotal, &
+    call getspn (lu,phis,latotal,lmtotal,la,lm,lsrtotal, &
                     nc4to8("SPEC"), kount, nc4to8("PHIS"),-1, ok)
     if (.not.ok)  call xit('RSTARTH',-11)
 
@@ -502,9 +502,8 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
              end if
 !
              do l=1,ilev
-              call getspn(lu,trac(1,l,na),gll,latotal,lmtotal,la,lm, &
-                     lsrtotal,nc4to8("SPEC"),kount,nam,lh(l), &
-                     ok)
+              call getspn(lu,trac(1,l,na),latotal,lmtotal,la,lm, &
+                     lsrtotal,nc4to8("SPEC"),kount,nam,lh(l), ok)
               if (.not.ok)  call xit('RSTARTH',-12)
              end do ! loop 82
           end do ! loop 81
@@ -513,9 +512,8 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
              n=indxa(na)
              call name2(nam,'XM',n)
              do l=1,ilev
-              call getspn(lu,tracm(1,l,na),gll,latotal,lmtotal,la,lm, &
-                     lsrtotal,nc4to8("SPEC"),kount,nam,lh(l), &
-                     ok)
+              call getspn(lu,tracm(1,l,na),latotal,lmtotal,la,lm, &
+                     lsrtotal,nc4to8("SPEC"),kount,nam,lh(l), ok)
               if (.not.ok)  call xit('RSTARTH',-13)
              end do ! loop 84
           end do ! loop 83
@@ -557,9 +555,8 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
              n=indxa(na)
              call name2(nam,'X0',n)
              do l=1,ilev
-              call getspn(lu,trac(1,l,na),gll,latotal,lmtotal,la,lm, &
-                     lsrtotal,nc4to8("SPEC"),kount,nam,lh(l), &
-                     ok)
+              call getspn(lu,trac(1,l,na),latotal,lmtotal,la,lm, &
+                     lsrtotal,nc4to8("SPEC"),kount,nam,lh(l), ok)
               if (.not.ok)  call xit('RSTARTH',-12)
              end do ! loop 86
           end do ! loop 85
@@ -568,9 +565,8 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
              n=indxa(na)
              call name2(nam,'XM',n)
              do l=1,ilev
-              call getspn(lu,tracm(1,l,na),gll,latotal,lmtotal,la,lm, &
-                     lsrtotal,nc4to8("SPEC"),kount,nam,lh(l), &
-                     ok)
+              call getspn(lu,tracm(1,l,na),latotal,lmtotal,la,lm, &
+                     lsrtotal,nc4to8("SPEC"),kount,nam,lh(l), ok)
               if (.not.ok)  call xit('RSTARTH',-13)
              end do ! loop 88
           end do ! loop 87
@@ -4360,84 +4356,62 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
     do l=1,ilev
       ibuf(3)=nc4to8("   P")
       ibuf(4)=ls(l)
-      call putspnr(lu,p(1,l),la, &
-                          lsrtotal,latotal,lmtotal,gll, &
-                          ibuf,ip0f,ipios,ok)
+      call putspnr(lu, p(1,l), la, lsrtotal, latotal, lmtotal, ibuf, ipios)
     end do
     !
     do l=1,ilev
       ibuf(3)=nc4to8("   C")
       ibuf(4)=ls(l)
-      call putspnr(lu,c(1,l),la, &
-                          lsrtotal,latotal,lmtotal,gll, &
-                          ibuf,ip0f,ipios,ok)
+      call putspnr(lu, c(1,l), la, lsrtotal, latotal, lmtotal, ibuf, ipios)
     end do
     !
     do l=1,ilev
       ibuf(3)=nc4to8("   T")
       ibuf(4)=lh(l)
-      call putspnr(lu,t(1,l),la, &
-                          lsrtotal,latotal,lmtotal,gll, &
-                          ibuf,ip0f,ipios,ok)
+      call putspnr(lu, t(1,l), la, lsrtotal, latotal, lmtotal, ibuf, ipios)
     end do
     !
     do l=1,levs
       ibuf(3)=nc4to8("  ES")
       ibuf(4)=lh(l+msg)
-      call putspnr(lu,es(1,l),la, &
-                          lsrtotal,latotal,lmtotal,gll, &
-                          ibuf,ip0f,ipios,ok)
+      call putspnr(lu, es(1,l), la, lsrtotal, latotal, lmtotal, ibuf, ipios)
     end do
     !
     do l=1,ilev
       ibuf(3)=nc4to8(" PMA")
       ibuf(4)=ls(l)
-      call putspnr(lu,pm(1,l),la, &
-                          lsrtotal,latotal,lmtotal,gll, &
-                          ibuf,ip0f,ipios,ok)
+      call putspnr(lu, pm(1,l), la, lsrtotal, latotal, lmtotal, ibuf, ipios)
     end do
     !
     do l=1,ilev
       ibuf(3)=nc4to8(" CMA")
       ibuf(4)=ls(l)
-      call putspnr(lu,cm(1,l),la, &
-                          lsrtotal,latotal,lmtotal,gll, &
-                          ibuf,ip0f,ipios,ok)
+      call putspnr(lu, cm(1,l), la, lsrtotal, latotal, lmtotal, ibuf, ipios)
     end do
     !
     do l=1,ilev
       ibuf(3)=nc4to8(" TMA")
       ibuf(4)=lh(l)
-      call putspnr(lu,tm(1,l),la, &
-                          lsrtotal,latotal,lmtotal,gll, &
-                          ibuf,ip0f,ipios,ok)
+      call putspnr(lu, tm(1,l), la, lsrtotal, latotal, lmtotal, ibuf, ipios)
     end do
     !
     do l=1,levs
       ibuf(3)=nc4to8("ESMA")
       ibuf(4)=lh(l+msg)
-      call putspnr(lu,esm(1,l),la, &
-                          lsrtotal,latotal,lmtotal,gll, &
-                          ibuf,ip0f,ipios,ok)
+      call putspnr(lu, esm(1,l), la, lsrtotal, latotal, lmtotal, ibuf, ipios)
     end do
     !
     ibuf(3)=nc4to8("  PS")
     ibuf(4)=1
-    call putspnr(lu,ps,la, &
-                       lsrtotal,latotal,lmtotal,gll, &
-                       ibuf,ip0f,ipios,ok)
+    call putspnr(lu, ps, la, lsrtotal, latotal, lmtotal, ibuf, ipios)
 
     ibuf(3)=nc4to8(" PSM")
     ibuf(4)=1
-    call putspnr(lu,psm,la, &
-                       lsrtotal,latotal,lmtotal,gll, &
-                       ibuf,ip0f,ipios,ok)
+    call putspnr(lu, psm, la, lsrtotal, latotal, lmtotal, ibuf, ipios)
 
     ibuf(3)=nc4to8("PHIS")
     ibuf(4)=1
-    call putspnr(lu,phis,la, &
-                       lsrtotal,latotal,lmtotal,gll, &
-                       ibuf,ip0f,ipios,ok)
+    call putspnr(lu, phis, la, lsrtotal, latotal, lmtotal, ibuf, ipios)
 
     if (phys_options%pla) then
        if (ntraca>0) then
@@ -4447,9 +4421,7 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
              ibuf(3)=nam
              do l=1,ilev
                ibuf(4)=lh(l)
-               call putspnr(lu,trac(1,l,na),la, &
-                      lsrtotal,latotal,lmtotal,gll, &
-                      ibuf,ip0f,ipios,ok)
+               call putspnr(lu, trac(1,l,na), la, lsrtotal, latotal, lmtotal, ibuf, ipios)
              end do
           end do
 
@@ -4459,9 +4431,7 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
              ibuf(3)=nam
              do l=1,ilev
                ibuf(4)=lh(l)
-               call putspnr(lu,tracm(1,l,na),la, &
-                      lsrtotal,latotal,lmtotal,gll, &
-                      ibuf,ip0f,ipios,ok)
+               call putspnr(lu, tracm(1,l,na), la, lsrtotal, latotal, lmtotal, ibuf, ipios)
              end do
           end do
        end if
@@ -4493,9 +4463,7 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
              ibuf(3)=nam
              do l=1,ilev
                ibuf(4)=lh(l)
-               call putspnr(lu,trac(1,l,na),la, &
-                      lsrtotal,latotal,lmtotal,gll, &
-                      ibuf,ip0f,ipios,ok)
+               call putspnr(lu, trac(1,l,na), la, lsrtotal, latotal, lmtotal,ibuf, ipios)
              end do
           end do
 
@@ -4505,9 +4473,7 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
              ibuf(3)=nam
              do l=1,ilev
                ibuf(4)=lh(l)
-               call putspnr(lu,tracm(1,l,na),la, &
-                      lsrtotal,latotal,lmtotal,gll, &
-                      ibuf,ip0f,ipios,ok)
+               call putspnr(lu, tracm(1,l,na), la, lsrtotal, latotal, lmtotal, ibuf, ipios)
              end do
           end do
        end if
@@ -5149,13 +5115,13 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
       do n=1,nsfcem
         call name2(nam,'SE',n)
         ibuf(3) = nam
-        call wpkphs4(lu,sfempak,   1,ibuf,lonsl,nlat,ilat, ilev,lev,lh)
+        call wpkphs4(lu,sfempak(1,n), 1,ibuf,lonsl,nlat,ilat, ilev,lev,lh)
       enddo
 
       do n=1,nsfcem
         call name2(nam,'SL',n)
         ibuf(3) = nam
-        call wpkphs4(lu,sfempal,   1,ibuf,lonsl,nlat,ilat, ilev,lev,lh)
+        call wpkphs4(lu,sfempal(1,n), 1,ibuf,lonsl,nlat,ilat, ilev,lev,lh)
       enddo
 
       ibuf(3) = nc4to8("ACEK")
@@ -5175,13 +5141,13 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
       do n=1,nwflx
         call name2(nam,'WF',n)
         ibuf(3) = nam
-        call wpkphs4(lu,wflxpak,   1,ibuf,lonsl,nlat,ilat, ilev,lev,lh)
+        call wpkphs4(lu,wflxpak(1,n), 1,ibuf,lonsl,nlat,ilat, ilev,lev,lh)
       enddo
 
       do n=1,nvdep
         call name2 (nam, 'VD', n)
         ibuf(3) = nam
-        call wpkphs4(lu,vddppak,   1,ibuf,lonsl,nlat,ilat, ilev,lev,lh)
+        call wpkphs4(lu,vddppak(1,n), 1,ibuf,lonsl,nlat,ilat, ilev,lev,lh)
       enddo
 
       ibuf(3) = nc4to8("SCHM")
@@ -5193,7 +5159,7 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
       do n=1,nchdg
         call name2(nam,'CH',n)
         ibuf(3) = nam
-        call wpkphs4(lu,chdgpak,ilev,ibuf,lonsl,nlat,ilat, ilev,lev,lh)
+        call wpkphs4(lu,chdgpak(1,1,n),ilev,ibuf,lonsl,nlat,ilat, ilev,lev,lh)
       enddo
 
       ibuf(3) = nc4to8("CSD1")
@@ -5217,13 +5183,13 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
       do n=1,ntrac
         call name2(nam,'LT',n)
         ibuf(3) = nam
-        call wpkphs4(lu,chltpak,   1,ibuf,lonsl,nlat,ilat, ilev,lev,lh)
+        call wpkphs4(lu,chltpak(1,n), 1,ibuf,lonsl,nlat,ilat, ilev,lev,lh)
       enddo
 
       do n=1,ntrac
         call name2 (nam, 'LS', n)
         ibuf(3) = nam
-        call wpkphs4 (lu,chlspak, 1,ibuf,lonsl,nlat,ilat, ilev,lev,lh)
+        call wpkphs4 (lu,chlspak(1,n), 1,ibuf,lonsl,nlat,ilat, ilev,lev,lh)
       enddo
     endif   ! end conditional on phys_options%gas_chem
     !

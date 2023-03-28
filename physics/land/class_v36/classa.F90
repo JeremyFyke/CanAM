@@ -266,7 +266,7 @@
   real, intent(inout) :: sno   (ilg) !<
   real, intent(inout) :: tsnow (ilg) !<
   real, intent(in) :: rhosno(ilg) !<
-  real, intent(in) :: albsno(ilg) !<
+  real, intent(inout) :: albsno(ilg) !<
   real, intent(in) :: fcloud(ilg) !<
   real, intent(in) :: ta    (ilg) !<
   real, intent(in) :: vpd   (ilg) !<

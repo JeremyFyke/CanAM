@@ -14,15 +14,12 @@ subroutine sptemp(in,p,  c,  t,  es,  ps,  trac, &
   !     *                       in = -1 => read  (fetch).
   !
   implicit none
-  integer, intent(inout) :: ilev  !< Number of vertical levels \f$[unitless]\f$
-  integer, intent(inout) :: in
-  integer, intent(inout) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
-  integer :: l
-  integer, intent(inout) :: la
-  integer, intent(inout) :: levs  !< Number of moisture levels in the vertical \f$[unitless]\f$
-  integer :: mn
-  integer :: n
-  integer, intent(inout) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: in
+  integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
+  integer, intent(in) :: la
+  integer, intent(in) :: levs  !< Number of moisture levels in the vertical \f$[unitless]\f$
+  integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
 
   complex, intent(inout) :: p  (la,ilev) !< Variable description\f$[units]\f$
   complex, intent(inout) :: c  (la,ilev) !< Variable description\f$[units]\f$
@@ -50,6 +47,9 @@ subroutine sptemp(in,p,  c,  t,  es,  ps,  trac, &
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
+  integer :: l
+  integer :: mn
+  integer :: n
 
   !=====================================================================
   if (in==+1) then
@@ -119,7 +119,7 @@ subroutine sptemp(in,p,  c,  t,  es,  ps,  trac, &
   end if
   !==================================================================
   return
-end
+end subroutine sptemp
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

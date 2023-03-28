@@ -17,22 +17,21 @@ subroutine getace(nf,ebbtpak,eobtpak,ebftpak,eoftpak, &
   integer, intent(in) :: nf
   integer, intent(in) :: nlat
   integer, intent(in) :: nlon
-  integer :: nc4to8
   !
   !     * invariant fields:
   !
-  real, intent(in), dimension(ijpak) :: ebbtpak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: eobtpak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: ebftpak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: eoftpak !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ijpak) :: ebbtpak !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ijpak) :: eobtpak !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ijpak) :: ebftpak !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ijpak) :: eoftpak !< Variable description\f$[units]\f$
   !
-  real, intent(in), dimension(ijpak) :: esdtpak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: esitpak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: esstpak !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ijpak) :: esdtpak !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ijpak) :: esitpak !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ijpak) :: esstpak !< Variable description\f$[units]\f$
   !
-  real, intent(in), dimension(ijpak) :: esotpak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: esptpak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: esrtpak !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ijpak) :: esotpak !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ijpak) :: esptpak !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ijpak) :: esrtpak !< Variable description\f$[units]\f$
   !
   !     * work field:
   !
@@ -51,6 +50,7 @@ subroutine getace(nf,ebbtpak,eobtpak,ebftpak,eoftpak, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
 
+  integer, external :: nc4to8
   !-----------------------------------------------------------------------
   !     * grids read from file nf.
 
@@ -69,7 +69,7 @@ subroutine getace(nf,ebbtpak,eobtpak,ebftpak,eoftpak, &
   call getggbx(esrtpak,nc4to8("ESRT"),nf,nlon,nlat,0,1,gg)
   !
   return
-end
+end subroutine getace
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

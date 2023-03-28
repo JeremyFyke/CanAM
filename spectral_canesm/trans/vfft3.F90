@@ -3,7 +3,7 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine vfft3(a, work,trigs,ifax,inc,jump,n,lot,isign)
+subroutine vfft3(a, trigs,ifax,inc,jump,n,lot,iisign)
   !
   !     * aug 01/03 - m.lazare. - generalized using "MAXLOT" passed in
   !     *                         common block, instead of hard-coded
@@ -31,7 +31,7 @@ subroutine vfft3(a, work,trigs,ifax,inc,jump,n,lot,isign)
   !     * jump is the increment between the start of each data vector
   !     * n is the length of the data vectors
   !     * lot is the number of data vectors
-  !     * isign = +1 for transform from spectral to gridpoint
+  !     * iisign = +1 for transform from spectral to gridpoint
   !     *       = -1 for transform from gridpoint to spectral
   !     *
   !     * ordering of coefficients:
@@ -49,42 +49,20 @@ subroutine vfft3(a, work,trigs,ifax,inc,jump,n,lot,isign)
   !     * definition of transforms:
   !     * -------------------------
   !     *
-  !     * isign=+1: x(j)=sum(k=0,...,n-1)(c(k)*exp(2*i*j*k*pi/n))
+  !     * iisign=+1: x(j)=sum(k=0,...,n-1)(c(k)*exp(2*i*j*k*pi/n))
   !     *     where c(k)=a(k)+i*b(k) and c(n-k)=a(k)-i*b(k)
   !     *
-  !     * isign=-1: a(k)=(1/n)*sum(j=0,...,n-1)(x(j)*cos(2*j*k*pi/n))
+  !     * iisign=-1: a(k)=(1/n)*sum(j=0,...,n-1)(x(j)*cos(2*j*k*pi/n))
   !     *           b(k)=-(1/n)*sum(j=0,...,n-1)(x(j)*sin(2*j*k*pi/n))
   !
   implicit none
-  integer :: i
-  integer :: ia
-  integer :: ibase
-  integer :: ierr
-  integer :: ifac
-  integer :: igo
-  integer :: ii
   integer, intent(in) :: inc
-  integer, intent(in) :: isign
-  integer :: istart
-  integer :: ix
-  integer :: iz
-  integer :: j
-  integer :: jbase
-  integer :: jj
+  integer, intent(in) :: iisign
   integer, intent(in) :: jump
-  integer :: k
-  integer :: la
   integer, intent(in) :: lot
-  integer :: maxlot
   integer, intent(in) :: n
-  integer :: nb
-  integer :: nblox
-  integer :: nfax
-  integer :: nvex
-  integer :: nx
 
-  real, intent(inout), dimension(n) :: a !< Variable description\f$[units]\f$
-  real, intent(in), dimension(n) :: work !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(jump*lot) :: a !< Variable description\f$[units]\f$
   real, intent(in), dimension(n) :: trigs !< Variable description\f$[units]\f$
   integer, intent(in) :: ifax(*) !< Variable description\f$[units]\f$
   !==================================================================
@@ -101,16 +79,41 @@ subroutine vfft3(a, work,trigs,ifax,inc,jump,n,lot,isign)
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
 
+  integer :: i
+  integer :: ia
+  integer :: ibase
+  integer :: ierr
+  integer :: ifac
+  integer :: igo
+  integer :: ii
+  integer :: istart
+  integer :: ix
+  integer :: iz
+  integer :: j
+  integer :: jbase
+  integer :: jj
+  integer :: k
+  integer :: la
+  integer :: maxlot
+  integer :: nb
+  integer :: nblox
+  integer :: ndim
+  integer :: nfax
+  integer :: nvex
+  integer :: nx
+  real, dimension(jump*lot) :: work !< Variable description\f$[units]\f$
+
   common /itrans/ maxlot
   !===================================================================
+  ndim = jump * lot
   nfax=ifax(1)
   nx=n+1
   if (mod(n,2)==1) nx=n
   nblox = 1 + (lot - 1)/maxlot
   nvex  = lot - (nblox - 1)*maxlot
-  if (isign/=-1) then
+  if (iisign/=-1) then
     !--------------------------------------------------------------------
-    !     * isign=+1, spectral to gridpoint transform
+    !     * iisign=+1, spectral to gridpoint transform
     !       -----------------------------------------
     istart=1
     do nb=1,nblox
@@ -136,10 +139,10 @@ subroutine vfft3(a, work,trigs,ifax,inc,jump,n,lot,isign)
         ierr=-1
         if (igo==-1) then
           call rpassf3(work(1),work(la+1),a(ia),a(ia+ifac*la*inc),trigs, &
-                      1,inc,nx,jump,nvex,n,ifac,la,ierr)
+                      1,inc,nx,jump,nvex,n,ndim,ifac,la,ierr)
         else
           call rpassf3(a(ia),a(ia+la*inc),work(1),work(ifac*la+1),trigs, &
-                      inc,1,jump,nx,nvex,n,ifac,la,ierr)
+                      inc,1,jump,nx,nvex,n,ndim,ifac,la,ierr)
         end if
         if (ierr/=0) go to 500
         la=ifac*la
@@ -178,7 +181,7 @@ subroutine vfft3(a, work,trigs,ifax,inc,jump,n,lot,isign)
     end do ! loop 220
     return
     !----------------------------------------------------------------------
-    !     * isign=-1, gridpoint to spectral transform
+    !     * iisign=-1, gridpoint to spectral transform
     !       -----------------------------------------
   end if
   istart=1
@@ -193,10 +196,10 @@ subroutine vfft3(a, work,trigs,ifax,inc,jump,n,lot,isign)
       ierr=-1
       if (igo==-1) then
         call qpassf3(work(1),work(ifac*la+1),a(ia),a(ia+la*inc),trigs, &
-                     1,inc,nx,jump,nvex,n,ifac,la,ierr)
+                     1,inc,nx,jump,nvex,n,ndim,ifac,la,ierr)
       else
         call qpassf3(a(ia),a(ia+ifac*la*inc),work(1),work(la+1),trigs, &
-                     inc,1,jump,nx,nvex,n,ifac,la,ierr)
+                     inc,1,jump,nx,nvex,n,ndim,ifac,la,ierr)
       end if
       if (ierr/=0) go to 500
       igo=-igo
@@ -258,7 +261,7 @@ subroutine vfft3(a, work,trigs,ifax,inc,jump,n,lot,isign)
   call xit('VFFT3',-1)
 
   return
-end
+end subroutine vfft3
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

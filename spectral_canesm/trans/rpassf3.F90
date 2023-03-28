@@ -3,7 +3,7 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine rpassf3(a,b,c,d,trigs,inc1,inc2,inc3,inc4,lot,n,ifac, &
+subroutine rpassf3(a,b,c,d,trigs,inc1,inc2,inc3,inc4,lot,n,ndim,ifac, &
                          la,ierr)
   !
   !     * dec 20/03 - m.lazare. change dimension of work arrays to 256
@@ -38,6 +38,35 @@ subroutine rpassf3(a,b,c,d,trigs,inc1,inc2,inc3,inc4,lot,n,ifac, &
   !              3 - ifac only catered for if la=n/ifac
   !-----------------------------------------------------------------------
   implicit none
+  integer, intent(inout) :: ierr
+  integer, intent(in) :: ifac
+  integer, intent(in) :: inc1
+  integer, intent(in) :: inc2
+  integer, intent(in) :: inc3
+  integer, intent(in) :: inc4
+  integer, intent(in) :: la
+  integer, intent(in) :: lot
+  integer, intent(in) :: n
+  integer, intent(in) :: ndim
+  !
+  real, intent(in), dimension(ndim) :: a !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ndim) :: b !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ndim) :: c !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ndim) :: d !< Variable description\f$[units]\f$
+  real, intent(in), dimension(n) :: trigs !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
   real :: c1
   real :: c2
   real :: c3
@@ -51,16 +80,10 @@ subroutine rpassf3(a,b,c,d,trigs,inc1,inc2,inc3,inc4,lot,n,ifac, &
   integer :: ic
   integer :: id
   integer :: ie
-  integer, intent(inout) :: ierr
   integer :: if
-  integer, intent(in) :: ifac
   integer :: igo
   integer :: iink
   integer :: ijk
-  integer, intent(in) :: inc1
-  integer, intent(in) :: inc2
-  integer, intent(in) :: inc3
-  integer, intent(in) :: inc4
   integer :: j
   integer :: ja
   integer :: jb
@@ -81,11 +104,8 @@ subroutine rpassf3(a,b,c,d,trigs,inc1,inc2,inc3,inc4,lot,n,ifac, &
   integer :: kf
   integer :: kstop
   integer :: l
-  integer, intent(in) :: la
-  integer, intent(in) :: lot
   integer :: m
   integer :: maxlot
-  integer, intent(in) :: n
   real :: qqrt5
   real :: qrt5
   real :: s1
@@ -101,25 +121,6 @@ subroutine rpassf3(a,b,c,d,trigs,inc1,inc2,inc3,inc4,lot,n,ifac, &
   real :: ssin45
   real :: ssin60
   real :: ssin72
-  !
-  real, intent(in), dimension(n) :: a !< Variable description\f$[units]\f$
-  real, intent(in), dimension(n) :: b !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(n) :: c !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(n) :: d !< Variable description\f$[units]\f$
-  real, intent(in), dimension(n) :: trigs !< Variable description\f$[units]\f$
-  !==================================================================
-  ! physical (adjustable) parameters
-  !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
-  !
-  ! here is an example,
-  !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-  !==================================================================
   !
   real :: a10(256) !<
   real :: a11(256) !<
@@ -838,8 +839,9 @@ subroutine rpassf3(a,b,c,d,trigs,inc1,inc2,inc3,inc4,lot,n,ifac, &
   ibad=0
 910 continue
   ierr=ibad
+
   return
-end
+end subroutine rpassf3
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

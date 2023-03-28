@@ -7,6 +7,7 @@
 
 integer function gaschem_tracers_init (start_idx)
 
+  use msizes,           only: ilev
   use tracers_info_mod, only: ntracgas, tracer_add, init_agcm_tracers, &
                               itox, itnx, itc9, itbx, itn5, ithx, itn7, itt5, &
                               ithb, itmm, itco, itha, itmh, ithd, itc7, itc4, &
@@ -129,10 +130,18 @@ integer function gaschem_tracers_init (start_idx)
     select case (init_agcm_tracers(idx)%name)
     case ("  OX")
       init_agcm_tracers(idx)%srf  = -2
-      init_agcm_tracers(idx)%bndc = 1.0000E-06  ! modified for lower lid
+      if (ilev == 80) then
+        init_agcm_tracers(idx)%bndc = 1.0000E-02  ! MAM setting
+      else
+        init_agcm_tracers(idx)%bndc = 1.0000E-06  ! low lid setting
+      endif
     case ("  NX")
       init_agcm_tracers(idx)%srf  = -2
-      init_agcm_tracers(idx)%bndc = 1.0000E-08  ! modified for lower lid
+      if (ilev == 80) then
+        init_agcm_tracers(idx)%bndc = 1.0000E-06  ! MAM setting
+      else
+        init_agcm_tracers(idx)%bndc = 1.0000E-08  ! low lid setting
+      endif
     case ("  T5")
       init_agcm_tracers(idx)%srf  = -1
       init_agcm_tracers(idx)%bndc = 3.1585E-07  ! N2O - year 2000
@@ -167,10 +176,10 @@ integer function gaschem_tracers_init (start_idx)
       init_agcm_tracers(idx)%srf  = -1
       init_agcm_tracers(idx)%bndc = 1.6653E-11  ! CH3Br - year 2000
     case ("  BF")
-      init_agcm_tracers(idx)%srf  = -1
+      init_agcm_tracers(idx)%srf  = -3
       init_agcm_tracers(idx)%bndc = 1.2000E-12  ! CHBr3
     case ("  DB")
-      init_agcm_tracers(idx)%srf  = -1
+      init_agcm_tracers(idx)%srf  = -3
       init_agcm_tracers(idx)%bndc = 1.2000E-12  ! CH2Br2
     case("  TA")
       init_agcm_tracers(idx)%xref = 1.50E-08    ! tropospheric NOx

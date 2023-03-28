@@ -7,24 +7,23 @@ module cpl_gem_mod
  use cpl_gem_vars,     only: lni => cpl_phy_lni, lnj => cpl_phy_lnj, &
                              gni => cpl_phy_gni, gnj => cpl_phy_gnj, &
                              l_minx => cpl_lcl_i0, l_miny => cpl_lcl_j0, &
+                             lni_max => cpl_lni_max, lnj_max => cpl_lnj_max, &
                              glb_i0_j0, cpl_numproc, &
-                             cpl_myproc, cpl_ptopo_color, cpl_debug_L, Grd_yinyang_L, &
-                             cpl_window, cpl_comm_data
+                             cpl_myproc, cpl_ptopo_color, Grd_yinyang_L, &
+                             cpl_window, cpl_comm_data, &
+                             xlon1, xlat1, xlon2, xlat2, rot_matrix
  use, intrinsic :: iso_fortran_env, only: INT64, REAL64, REAL32, &
                                           stdout => output_unit, stderr => error_unit
 
- public  :: cpl_init_fields
- public  :: cpl_recv_fields
- public  :: cpl_send_fields
  public  :: cpl_init_grid_params
  public  :: cpl_get_gem_fld
  public  :: cpl_scatter_gem_fld
+ public  :: rotate_wind
  private :: get_grid_params
- private :: priv_send_field
- private :: priv_recv_field
  private :: yy_global_coll
  private :: yy_global_split
  private :: scatter_grid_fld
+ private :: scatter_grid_fld_rma
  private :: get_var_index
  private :: gather_grid_fld
 
@@ -186,32 +185,6 @@ module cpl_gem_mod
 
   end function get_var_index
 
-  subroutine cpl_init_fields(kount)
-    use cpl_gem_vars, only: cpl_init_vars, cpl_init_l, ind_flkr, ind_flku, ind_flnd
-
-    implicit none
-    integer, intent(in) :: kount
-!
-! Local variables
-!
-    integer :: ivar
-    integer :: ier
-    character(len=16) :: cpl_name
-    real, dimension(lni, lnj) :: fld
-
-    if (.not. cpl_init_l) then
-       call cpl_bus_io("INIT")
-       fld(:, :) = cpl_init_vars(:, :, ind_flnd) + &
-                   cpl_init_vars(:, :, ind_flkr) + cpl_init_vars(:, :, ind_flku)
-       cpl_name = "FLND_atm"
-       call priv_send_field(fld, cpl_name, kount, ier)
-
-       cpl_init_l = .true.
-    end if
-
-    return
-  end subroutine cpl_init_fields
-
   subroutine cpl_init_grid_params(center_lon_coord_glb, center_lat_coord_glb, &
                                   corner_lon_coord_glb, corner_lat_coord_glb, &
                                   cell_area_glb, cell_mask_glb)
@@ -255,16 +228,16 @@ module cpl_gem_mod
        write(*, *) 'ERROR: missing GMM var=> GRDMASK'
     end if
 
+    ! Obtain the grid coordinate parameters
+    call get_grid_params(center_lon_coord_grd, center_lat_coord_grd, &
+                         corner_lon_coord_grd, corner_lat_coord_grd, cell_area_grd)
+
     if (cpl_myproc /= 0) then
        center_lon_coord_glb = 0.0 ; center_lat_coord_glb = 0.0
        corner_lon_coord_glb = 0.0 ; corner_lat_coord_glb = 0.0
        cell_area_glb = 0.0 ; cell_mask_glb = 0.0
        return
     end if
-
-    ! Obtain the grid coordinate parameters
-    call get_grid_params(center_lon_coord_grd, center_lat_coord_grd, &
-                         corner_lon_coord_grd, corner_lat_coord_grd, cell_area_grd)
 
     if (Grd_yinyang_L) then
 
@@ -289,59 +262,6 @@ module cpl_gem_mod
     return
   end subroutine cpl_init_grid_params
 !
-  subroutine cpl_recv_fields(kount)
-    use cpl_gem_vars, only: cpl_recv_vars, cpl_recv_xch_names, cpl_recv_nvars
-
-    implicit none
-    integer, intent(in) :: kount
-
-    integer :: ivar
-    integer :: ier
-    character(len=16) :: cpl_name
-    real, dimension(lni, lnj) :: fld
-
-    !if (cpl_myproc == 0 .and. cpl_ptopo_color == 0) &
-    !   call recv_data_rec(msg, cpl_master, "MSG")
-    do ivar = 1, cpl_recv_nvars
-       cpl_name = trim(cpl_recv_xch_names(ivar)) // '_atm'
-       call priv_recv_field(fld, cpl_name, kount, ier)
-       cpl_recv_vars(1:lni, 1:lnj, ivar) = fld(1:lni, 1:lnj)
-    end do
-!
-!*    call cpl_bus_io("RECV")
-
-    return
-  end subroutine cpl_recv_fields
-!
-  subroutine cpl_send_fields(kount)
-    use cpl_gem_vars, only: cpl_send_vars, cpl_send_xch_names, cpl_send_nvars
-
-    implicit none
-    integer, intent(in) :: kount
-
-    integer :: ivar
-    integer :: ier
-    character(len=16) :: cpl_name
-    real, dimension(lni, lnj) :: fld
-
-!   Retrieve the coupling fields from the PHYS. buses
-    call cpl_bus_io("SEND")
-
-!   Perform global gather of needed Physics fields
-    do ivar = 1, cpl_send_nvars
-       cpl_name = trim(cpl_send_xch_names(ivar)) // '_atm'
-       fld(1:lni, 1:lnj) = cpl_send_vars(1:lni, 1:lnj, ivar)
-
-       call priv_send_field(fld, cpl_name, kount, ier)
-    end do
-    ! if (cpl_myproc == 0 .and. cpl_ptopo_color == 0) then
-    !    msg(:) = 1
-    !    call send_data_rec(msg, cpl_master, "MSG")
-    ! end if
-
-    return
-  end subroutine cpl_send_fields
-
   subroutine get_grid_params(center_lon_coord, center_lat_coord, &
                              corner_lon_coord, corner_lat_coord, cell_area)
    use wb_itf_mod
@@ -380,6 +300,7 @@ module cpl_gem_mod
    real(kind=REAL64), allocatable, dimension(:) :: posy_8
    real(kind=REAL64) :: del_xg, del_yg, del_xy_8
    real(kind=REAL64) :: x0, xl, y0, yl
+   real(kind=REAL32), dimension(3, 3) :: r
    real(kind=REAL64), parameter :: deg2rad_8 = pi_8 / 180.0d0
 
    integer, external :: gdll, ezgdef_fmem
@@ -393,6 +314,25 @@ module cpl_gem_mod
    istat = min(wb_get('model/Hgrid/Grd_xl_8', Grd_xl_8), istat)
    istat = min(wb_get('model/Hgrid/Grd_y0_8', Grd_y0_8), istat)
    istat = min(wb_get('model/Hgrid/Grd_yl_8', Grd_yl_8), istat)
+
+   hgc_array = 0
+   istat = min(wb_get('model/Hgrid/hgcrot', hgc_array, ii), istat)
+  ! Hgc_ig1ro = hgc_array(1)
+  ! Hgc_ig2ro = hgc_array(2)
+  ! Hgc_ig3ro = hgc_array(3)
+  ! Hgc_ig4ro = hgc_array(4)
+
+  ! Obtain and save the rotational matrix for each MPI tile
+   call cigaxg ('E', xlat1, xlon1, xlat2, xlon2, hgc_array(1), &
+                     hgc_array(2), hgc_array(3), hgc_array(4))
+   call ez_crot(r, rot_matrix, xlon1, xlat1, xlon2, xlat2)
+
+   if (cpl_myproc /= 0) then
+      center_lon_coord = 0.0 ; center_lat_coord = 0.0
+      corner_lon_coord = 0.0 ; corner_lat_coord = 0.0
+      cell_area = 0.0
+      return
+   end if
 
    ! Set global grid halo points and Physics grid offset
    hx = 4; hy = 4
@@ -414,13 +354,6 @@ module cpl_gem_mod
    del_xg = posx_8(2) - posx_8(1)
    ! Distance between grid points in y direction
    del_yg = posy_8(2) - posy_8(1)
-
-   hgc_array = 0
-   istat = min(wb_get('model/Hgrid/hgcrot', hgc_array, ii), istat)
-  ! Hgc_ig1ro = hgc_array(1)
-  ! Hgc_ig2ro = hgc_array(2)
-  ! Hgc_ig3ro = hgc_array(3)
-  ! Hgc_ig4ro = hgc_array(4)
 
    gphy_i0 = 1 + offset
    gphy_in = Gdyn_ni - offset
@@ -460,148 +393,6 @@ module cpl_gem_mod
    return
   end subroutine get_grid_params
 !
-  subroutine priv_send_field(lcl_fld, cpl_name, kount, ierr)
-   implicit none
-
-   integer, intent(in)  :: kount
-   integer, intent(out) :: ierr
-   character(len=16),         intent(in) :: cpl_name
-   real, dimension(lni, lnj), intent(in) :: lcl_fld
-
-   real, allocatable, dimension(:, :)  :: cpl_var_grd
-   real, allocatable, dimension(:, :) :: cpl_var_glb
-
-   call gather_grid_fld(cpl_var_grd, lcl_fld, ierr)
-
-   ! Send the global data to the coupler
-   if (cpl_myproc == 0) then
-
-      if (cpl_debug_L) &
-         write(stdout, *) "Sending coupler field ", trim(cpl_name), " at ", kount
-      if (Grd_yinyang_L) then
-
-         allocate(cpl_var_glb(gni, gnj*2))
-         call yy_global_coll(cpl_var_glb, cpl_var_grd, gni, gnj)
-
-         deallocate(cpl_var_glb)
-      else ! if .not. Grd_yinyang_L
-
-         !call cancpl_send_fld(cpl_var_grd, cpl_name)
-      end if
-
-   end if
-   if ( allocated(cpl_var_grd) )deallocate(cpl_var_grd)
-
-   return
-  end subroutine priv_send_field
-
-  subroutine priv_recv_field(lcl_fld, cpl_name, kount, ierr)
-   use mpi
-   implicit none
-
-   integer, intent(in)  :: kount
-   integer, intent(out) :: ierr
-   character(len=16),         intent(in)  :: cpl_name
-   real, dimension(lni, lnj), intent(out) :: lcl_fld
-
-   real, allocatable, dimension(:, :) :: cpl_var_grd
-   real, allocatable, dimension(:, :) :: cpl_var_glb
-   real, allocatable, dimension(:)    :: vec1
-   real, allocatable, dimension(:, :) :: vec2
-   integer :: iproc
-   integer :: jbuf
-   integer :: stat
-   integer :: tag
-   integer :: ii
-   integer :: jj
-
-   if (cpl_myproc == 0) then
-      allocate(cpl_var_grd(gni, gnj))
-
-      if (Grd_yinyang_L) then
-         ! Receive the global data for the recv field ('cpl_var_glb') from the coupler
-         ! on the master PE of the Yin grid; and split it into the respective Yin and Yang grids
-         tag = 401
-         if (cpl_ptopo_color == 0) then
-            allocate(vec2(gni * gnj, 2))
-            allocate(cpl_var_glb(gni, gnj*2))
-
-            !call cancpl_recv_fld(cpl_var_glb, cpl_name)
-            cpl_var_glb = 0.0  !!! TEMP: To be removed !!!
-
-            ! Send data from Yin (couleur 0) to Yang (couleur 1)
-            ! reshape must have equal elements in src and destination
-            vec2 = reshape(cpl_var_glb(:, :), [gni * gnj, 2])
-            call RPN_COMM_send(vec2(:, 2), gni * gnj, 'MPI_REAL', 1, tag, 'GRIDPEERS', ierr)
-            cpl_var_grd(1:gni, 1:gnj) = cpl_var_glb(1:gni, 1:gnj)
-            deallocate(vec2, cpl_var_glb)
-
-         else
-            allocate(vec1(gni * gnj))
-            call RPN_COMM_recv(vec1, gni*gnj, 'MPI_REAL', 0, tag, 'GRIDPEERS', stat, ierr)
-            cpl_var_grd(1:gni, 1:gnj) = reshape(vec1, [gni, gnj])
-            deallocate(vec1)
-         end if
-
-      else ! if .not. Grd_yinyang_L
-
-         !call cancpl_recv_fld(cpl_var_grd, cpl_name)
-         cpl_var_grd = 0.0  !!! TEMP: To be removed !!!
-
-      end if
-      if (cpl_debug_L) &
-         write(stdout, *) "Receiving coupler field ", trim(cpl_name), " at ", kount !trim(cpl_time_string)
-!
-   end if
-
-   ! Distribute the data on the domain to each PE tile
-   call MPI_Win_Fence(0, cpl_window, ierr)
-   if (cpl_myproc == 0) then
-
-!     Copy local data (LD) segment to domain field on processor 1
-      do jj = 1, lnj
-         do ii = 1, lni
-            lcl_fld(ii, jj) = cpl_var_grd(ii, jj)
-         end do
-      end do
-
-!     Send local data (LD) segments from the root processor on the domain
-      allocate(vec2(gni * gnj, cpl_numproc))
-      do iproc = 2, cpl_numproc
-         jbuf = 0
-         do jj = glb_i0_j0(2, iproc), glb_i0_j0(4, iproc)
-            do ii = glb_i0_j0(1, iproc), glb_i0_j0(3, iproc)
-               jbuf = jbuf + 1
-               vec2(jbuf, iproc) = cpl_var_grd(ii, jj)
-            end do
-         end do
-!         target_disp = 0 !(ied - i0 + 1) * (jed - j0 + 1)
-!         target_rank = iproc
-         call MPI_put(vec2(1,iproc), jbuf, MPI_REAL, iproc-1, 0_mpi_address_kind, &
-                      jbuf, MPI_REAL, cpl_window, ierr)
-      end do
-
-   end if
-
-   call MPI_Win_Fence(0, cpl_window, ierr)
-
-   if (cpl_myproc == 0) then
-      deallocate(vec2)
-      deallocate(cpl_var_grd)
-   else
-!    Receive the local data (LD) segment from processor 1
-      jbuf = 0
-      do jj = 1 ,lnj
-         do ii = 1, lni
-            jbuf = jbuf + 1
-            lcl_fld(ii, jj) = cpl_comm_data(jbuf)
-         end do
-      end do
-   end if
-
-   return
-  end subroutine priv_recv_field
-
   subroutine yy_global_coll(cpl_var_glb, cpl_var_grd, ni, nj)
    implicit none
 
@@ -713,10 +504,89 @@ module cpl_gem_mod
     integer                                :: ierr
 
     ! LOCAL
+    integer :: i, j, k, tag, stat, grid_root_task
+    integer :: proc_num, task_num
+    integer :: buffer_size
+    real, dimension(lni_max*lnj_max) :: work_space
+
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    ! Define vars for mpi communication
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    tag = 211
+    grid_root_task = 0
+
+    if ( cpl_myproc == grid_root_task ) then
+
+        !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        ! Populate local field on root grid tasks
+        !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        do j = 1, lnj
+            do i = 1, lni
+                lcl_fld(i,j) = grid_fld(i,j)
+            end do
+        end do
+
+        !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        ! Populate buffer and send to other tasks
+        !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        do proc_num = 2, cpl_numproc
+            ! task index starts at 0
+            task_num = proc_num - 1
+
+            ! reset buffer and size counter for this processor
+            buffer_size   = 0
+            work_space(:) = 0
+
+            ! set buffer and size counter
+            do j = glb_i0_j0(2, proc_num), glb_i0_j0(4, proc_num)
+                do i = glb_i0_j0(1, proc_num), glb_i0_j0(3, proc_num)
+                    buffer_size = buffer_size + 1
+                    work_space(buffer_size) = grid_fld(i,j)
+                end do
+            end do
+
+            ! Send to non root tasks!
+            call RPN_COMM_send(work_space(1:buffer_size), buffer_size, 'MPI_REAL', &
+                                task_num, tag, 'GRID', ierr)
+        end do
+    end if
+
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    ! Receive data on non-root tasks
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    if ( cpl_myproc /= grid_root_task ) then
+        work_space(:) = 0
+        call RPN_COMM_recv(work_space(1:lni*lnj), lni*lnj, 'MPI_REAL', &
+                            grid_root_task, tag, 'GRID', stat, ierr)
+        k = 0
+        do j = 1, lnj
+            do i = 1, lni
+                k = k + 1
+                lcl_fld(i,j) = work_space(k)
+            end do
+        end do
+    end if
+  end subroutine scatter_grid_fld
+
+  subroutine scatter_grid_fld_rma(lcl_fld, grid_fld, ierr)
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    ! Assuming the temp storage space holds a grid field
+    !   scatter it into local fields for every mpi process
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    use mpi
+    implicit none
+
+    ! INPUT
+    real, allocatable, dimension(:,:), intent(in) :: grid_fld   ! for the full grid (only allocated on the main task for each grid)
+    ! OUTPUTS
+    real, dimension(lni, lnj), intent(out) :: lcl_fld ! within mpi-rank
+    integer                                :: ierr
+
+    ! LOCAL
     integer :: i, j
     integer :: proc_num, task_num
     integer :: buffer_size, rma_window_index
-    real, dimension(gni*gni) :: work_space ! temporary work space (seems large..)
+    real, dimension(lni_max*lnj_max) :: work_space ! temporary work space (seems large..)
 
     !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     ! Synchronize processes to begin RMA exposure epoch
@@ -755,8 +625,8 @@ module cpl_gem_mod
             end do
 
             ! place in RMA window for target process
-            call MPI_put(work_space(1), buffer_size, MPI_REAL, task_num, 0_mpi_address_kind, &
-                            buffer_size, MPI_REAL, cpl_window, ierr)
+            call MPI_put(work_space(1:buffer_size), buffer_size, MPI_REAL, task_num, &
+                         0_mpi_address_kind, buffer_size, MPI_REAL, cpl_window, ierr)
         end do
     end if
 
@@ -778,7 +648,7 @@ module cpl_gem_mod
             end do
         end do
     end if
-  end subroutine scatter_grid_fld
+  end subroutine scatter_grid_fld_rma
 
   subroutine gather_grid_fld(grd_fld, lcl_fld, ierr)
    implicit none
@@ -842,4 +712,58 @@ module cpl_gem_mod
 
    return
   end subroutine gather_grid_fld
+
+  subroutine rotate_wind()
+   use rmn_gmm
+   use tdpack_const, only: pi
+   use cpl_gem_vars, only: ind_ufsi, ind_ufso, ind_vfsi, ind_vfso, cpl_send_vars
+
+   implicit none
+
+   real, dimension(:, :), pointer :: uu, vv, grd_fld
+   real, dimension(lni, lnj) :: lond, latd
+   real, dimension(lni, lnj) :: xlongf, xlatgf
+   real, dimension(3, lni, lnj) :: xyz, uvcart
+   type(gmm_metadata) :: pmeta
+   integer :: ier
+   integer :: l_maxx, l_maxy
+   real, parameter :: rad2deg = 180.0 / pi
+
+   l_maxx = l_minx + lni - 1
+   l_maxy = l_miny + lnj - 1
+   nullify(grd_fld)
+   ier = gmm_get('DLAT', grd_fld, pmeta)
+   if (associated(grd_fld)) then
+      latd(1:lni, 1:lnj) = grd_fld(l_minx:l_maxx, l_miny:l_maxy) * rad2deg
+   else
+      ier = -1
+      write(*, *) 'ERROR: missing GMM var=> DLAT'
+      call xit('ROTATE_WIND', -1)
+   end if
+   nullify(grd_fld)
+   ier = gmm_get('DLON', grd_fld, pmeta)
+   if (associated(grd_fld)) then
+      lond(1:lni, 1:lnj) = (grd_fld(l_minx:l_maxx, l_miny:l_maxy) * rad2deg)
+   else
+      ier = -1
+      write(*, *) 'ERROR: missing GMM var=> DLON'
+      call xit('ROTATE_WIND', -2)
+   end if
+
+   call ez_gfxyfll(lond, latd, xlongf, xlatgf, &
+                   lni*lnj, xlat1, xlon1, xlat2, xlon2)
+
+   uu => cpl_send_vars(1:lni, 1:lnj, ind_ufsi)
+   vv => cpl_send_vars(1:lni, 1:lnj, ind_vfsi)
+   call ez_vrotf2(uu, vv, lond, latd, xlongf, xlatgf, &
+                  rot_matrix, xyz, uvcart, lni, lnj)
+
+   uu => cpl_send_vars(1:lni, 1:lnj, ind_ufso)
+   vv => cpl_send_vars(1:lni, 1:lnj, ind_vfso)
+   call ez_vrotf2(uu, vv, lond, latd, xlongf, xlatgf, &
+                  rot_matrix, xyz, uvcart, lni, lnj)
+
+   return
+  end subroutine rotate_wind
+
  end module cpl_gem_mod

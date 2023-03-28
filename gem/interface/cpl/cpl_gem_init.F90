@@ -38,6 +38,7 @@
    character(len=16), dimension(maxvars) :: vars_btmp
    character(len=16), dimension(maxvars) :: vars_ctmp
    integer, allocatable, dimension(:, :) :: lcl_i0_j0
+   integer, dimension(2,2)        :: lcl_dim, glb_max_dim
    integer(kind=MPI_ADDRESS_KIND) :: winsize
    type(c_ptr), save :: basepntr
    integer :: sizeofreal
@@ -72,7 +73,6 @@
    CPL_VAR(ind_flku, 'FLKUROW', 'FLKU', 'Unresolved Lake Fraction')
    cpl_init_nvars = nvars
    ! Allocate memory space for the 2D coupler_in array
-   allocate(cpl_init_vars(cpl_phy_lni, cpl_phy_lnj, cpl_init_nvars))
    allocate(cpl_init_bus_names(cpl_init_nvars))
    cpl_init_vars = 0.0
    cpl_init_bus_names(1:cpl_init_nvars) = vars_btmp(1:cpl_init_nvars)
@@ -104,9 +104,7 @@
    cpl_send_nvars = nvars
    !
    ! Allocate memory space for the 2D coupler_in array
-   allocate(cpl_send_vars(cpl_phy_lni, cpl_phy_lnj, cpl_send_nvars))
    allocate(cpl_send_bus_names(cpl_send_nvars), cpl_send_xch_names(cpl_send_nvars))
-   cpl_send_vars = 0.0
    cpl_send_bus_names(1:cpl_send_nvars) = vars_btmp(1:cpl_send_nvars)
    cpl_send_xch_names(1:cpl_send_nvars) = vars_ctmp(1:cpl_send_nvars)
 
@@ -124,7 +122,6 @@
    !
    ! Allocate memory space for the 2D coupler_in array
    if (F_cplocn_l) then
-      allocate(cpl_recv_vars(cpl_phy_lni, cpl_phy_lnj, cpl_recv_nvars))
       allocate(cpl_recv_bus_names(cpl_recv_nvars), cpl_recv_xch_names(cpl_recv_nvars))
       cpl_recv_bus_names(1:cpl_recv_nvars) = vars_btmp(1:cpl_recv_nvars)
       cpl_recv_xch_names(1:cpl_recv_nvars) = vars_ctmp(1:cpl_recv_nvars)
@@ -150,6 +147,19 @@
    call rpn_comm_reduce(lcl_i0_j0, glb_i0_j0, 4 * cpl_numproc, "MPI_INTEGER", &
                         "MPI_SUM", 0, RPN_COMM_GRID, istat)
    deallocate(lcl_i0_j0)
+
+   ! Find the maximum cpl_phy_lni and cpl_phy_lnj in the grid
+   lcl_dim(1, 1) = cpl_phy_lni; lcl_dim(1, 2) = cpl_phy_lnj
+   lcl_dim(2, :) = cpl_myproc
+   call rpn_comm_reduce(lcl_dim, glb_max_dim, 2, "MPI_2INTEGER", &
+                        "MPI_MAXLOC", 0, RPN_COMM_GRID, istat)
+   if (cpl_myproc == 0) then
+      cpl_lni_max = glb_max_dim(1, 1)
+      cpl_lnj_max = glb_max_dim(1, 2)
+   else
+      cpl_lni_max = 1
+      cpl_lnj_max = 1
+   end if
 
    ! Initialize MPI RMA window
    if (F_cplocn_l) then

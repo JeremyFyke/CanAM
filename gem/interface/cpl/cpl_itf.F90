@@ -25,9 +25,11 @@ module cpl_itf
     use cancpl_gem,  only: cpl_cancpl_init, cpl_cancpl_finalize_init
     use cancpl_gem,  only: cpl_cancpl_send_fld, cpl_cancpl_recv_fld
     use cancpl_gem,  only: cpl_cancpl_initiate_recv, cpl_cancpl_terminate_send
-    use cpl_gem_mod, only: cpl_init_grid_params, cpl_get_gem_fld
+    use cpl_gem_mod, only: cpl_init_grid_params, cpl_get_gem_fld, rotate_wind
     use cpl_gem_mod, only: cpl_scatter_gem_fld
-    use cpl_gem_vars,only: cpl_window, cpl_ocn_L
+    use cpl_gem_vars,only: cpl_window, cpl_ocn_L, cpl_phy_lni, cpl_phy_lnj
+    use cpl_gem_vars,only: cpl_send_nvars, cpl_send_vars, cpl_recv_nvars, cpl_recv_vars
+    use cpl_gem_vars,only: cpl_init_nvars, cpl_init_vars
 
     implicit none
 
@@ -115,9 +117,6 @@ contains
             coupling_freq = F_isbeg
             steps_between_coupling_cycles = coupling_freq / gem_step
 
-            if (.not. F_cplocn_L) return
-            cpl_ocn_L = F_cplocn_L
-
             ! gather global coordinate info onto root tasks for Yin/Yang
             call cpl_init_grid_params(center_lon_coord_glb = center_lon_coord_glb, &
                                       center_lat_coord_glb = center_lat_coord_glb, &
@@ -125,6 +124,9 @@ contains
                                       corner_lat_coord_glb = corner_lat_coord_glb, &
                                       cell_area_glb = cell_area_glb,               &
                                       cell_mask_glb = cell_weights_glb)
+
+            if (.not. F_cplocn_L) return
+            cpl_ocn_L = F_cplocn_L
 
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             ! Initialize CanCPL machinery
@@ -168,6 +170,7 @@ contains
             real, allocatable, dimension(:,:) :: global_fld
 
             ! pull init fields into bus work space
+            allocate(cpl_init_vars(cpl_phy_lni, cpl_phy_lnj, cpl_init_nvars))
             call cpl_bus_io("INIT")
 
             ! get a global version of the FLND
@@ -185,6 +188,7 @@ contains
             if ( allocated(global_fld) ) then
                 deallocate(global_fld)
             end if
+            deallocate(cpl_init_vars)
       end subroutine cpl_send_init_fields_to_cpl
 
       subroutine cpl_send_fields_to_cpl(F_stepcount, force_send)
@@ -236,7 +240,10 @@ contains
             ! Send coupling fields if necessary
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             if ( send_fields ) then
+                allocate(cpl_send_vars(cpl_phy_lni, cpl_phy_lnj, cpl_send_nvars))
                 call cpl_bus_io("SEND")
+                call rotate_wind()
+
                 do i = 1, size(send_sequence)
                     call cpl_get_gem_fld(global_fld, name = trim(send_sequence(i)))
                     if ( myrank == agcm_root_in_model_comm ) then
@@ -244,6 +251,7 @@ contains
                     end if
                 end do
                 call cpl_cancpl_terminate_send(myrank) ! tell the coupler we're done
+                deallocate(cpl_send_vars)
             end if
 
             !~~~~~~~~~~
@@ -295,6 +303,7 @@ contains
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             if ( recv_fields ) then
                 call cpl_cancpl_initiate_recv(myrank) ! tell the coupler we're ready
+                allocate(cpl_recv_vars(cpl_phy_lni, cpl_phy_lnj, cpl_recv_nvars))
                 do i = 1, size(recv_sequence)
                     if ( myrank == agcm_root_in_model_comm ) then
                         ! receive the field and put it into the temporary storage space
@@ -305,6 +314,7 @@ contains
                     call cpl_scatter_gem_fld(global_fld, name = trim(recv_sequence(i)))
                 end do
                 call cpl_bus_io("RECV") ! update the bus with the new values
+                deallocate(cpl_recv_vars)
             end if
 
             !~~~~~~~~~~

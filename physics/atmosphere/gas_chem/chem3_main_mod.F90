@@ -39,7 +39,7 @@ contains
   use chemistry_mod, only   : chemheat
   use mamchmf2_mod, only    : mamchmf2
   use chem_params_mod, only : jpntjv, nsfcem, nvdep, nchdg, nwflx, jpnrks, &
-                              vpavno, vpugc, vpmma, vpbltz, vppi, vpcv, linto3
+                              vpavno, vpugc, vpmma, vpbltz, vppi, vpcv
   use phys_consts, only : grav, rgas
 
   implicit none
@@ -83,12 +83,14 @@ contains
 
 ! -----------------------------------------------------------------------------
 
-  ! Add new parameter to determine interactive water option
-  if (linto3) then
+  ! The value of intwv formerly depended on LINTO3 being .true. But as this
+  ! routine is only called when chemistry is active, LINTO3 is always .true.,
+  ! and intwv can always be set as 1.
+  !if (linto3) then
     intwv = 1
-  else
-    intwv = 0
-  endif
+  !else
+  !  intwv = 0
+  !endif
 
   ! Convert water vapour from specific humidity to VMR
   do k = 1, ilev

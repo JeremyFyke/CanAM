@@ -38,6 +38,14 @@ module chem_params_mod
   real, parameter :: vplosch=2.69E+19     !< Loschmidt number [molec cm-3]
   real, parameter :: vpcv=18.0/28.964     !< ratio of molecular weight of water to dry air
 
+  ! To specify a repeating annual cycle of aircraft emissions, surface
+  ! emissions and stratospheric aerosols, set IDYOVR to a value greater than
+  ! zero. When IDYOVR>0, the value to which it is set indicates the calendar
+  ! year to use for the cycle.
+  ! TO DO: the year is actually set on the runmode, in order to get the right
+  ! setup script. There has to be some way to get it in here.
+  integer, parameter :: idyovr=2000       !< Year of annual cycle of emissions
+
   ! Julian mid-month days, required by subroutines getsfsa, getemis, getacem
   integer, dimension(12) :: mmd
   data mmd / 16, 46, 75, 106, 136, 167, 197, 228, 259, 289, 320, 350/
@@ -83,8 +91,8 @@ module chem_params_mod
   integer, parameter :: jpspcs=44  !< number of gas-phase species treated in the solver
   integer, parameter :: jpnewt=26  !< size of gas-phase chemistry newtonian
   integer, parameter :: jphnewt=10  !< size of PSC heterogeneous chemistry newtonian
-  integer, parameter :: jpsrxn=6  !< number of reactions in heterogeneous chemistry
-  integer, parameter :: jppsc2=6
+  integer, parameter :: jpsrxn=6  !< number of STS/PSC-I reactions in heterogeneous chemistry
+  integer, parameter :: jppsc2=6  !< number of PSC-II reactions in heterogeneous chemistry
   integer, parameter :: jpiter=99 !< maximum number of iterations in the chemistry solver
 
   ! Limiting levels of the heterogeneous chemistry layer: these should point to
@@ -97,8 +105,9 @@ module chem_params_mod
   integer, parameter :: jphcsto_hi=55  !< bottom of het chem layer in high-top
 
   ! Logical flags used in chem3 and mamchmf2, formerly set on common/chsw/.
-  logical :: linto3 = .true. !< flag for interactive ozone (Default = .true.)
-  logical :: lpphc  = .true. !< flag for heteregeneous chemistry (Default = .true.)
+  ! Obsolete! Hunt and remove!
+  !logical :: linto3 = .true. !< flag for interactive ozone (Default = .true.)
+  !logical :: lpphc  = .true. !< flag for heteregeneous chemistry (Default = .true.)
 
   ! Heights at which aircraft emissions are given (metres)
   ! Required by subroutines acemlab and acemlev.

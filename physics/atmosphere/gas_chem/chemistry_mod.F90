@@ -15,16 +15,17 @@ contains
   subroutine hetchem (gclono2, ghocl, gn2o5, gcl2, gbrono2, ghobr, &
                       gbrcl,   gh2o,  ghno3, ghcl, shno3,   sh2o,  &
                       temp, qmair, csa, h2ocpy, csadwrk, dt,       &
-                      il1, il2, ilg, ilev, jphcsta, jphcsto, jpsrxn, jppsc2)
+                      il1, il2, ilg, ilev, jphcsta, jphcsto)
 
 ! Called by mamchmf2.f.
 ! Calls     ternary.f, hetrates.f, het_newton.f, all contained in het_chem_mod.
 ! ------------------------------------------------------------------------------
 
+  use chem_params_mod, only : jppsc2, jpsrxn
   use het_chem_mod
   implicit none
 
-  integer, intent(in) :: il1, il2, ilg, ilev, jphcsta, jphcsto, jpsrxn, jppsc2
+  integer, intent(in) :: il1, il2, ilg, ilev, jphcsta, jphcsto
  
   real, intent(in) :: dt
   real, dimension(ilg,ilev), intent(in) :: temp, qmair, csa, h2ocpy

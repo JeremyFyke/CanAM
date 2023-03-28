@@ -49,7 +49,7 @@ contains
   use chem_params_mod, only : jpntjv, jpnrks, nsfcem, nvdep, nchdg, nwflx,    &
                               jpspcs, jpnewt, jphnewt, jpsrxn, jppsc2, vppi,  &
                               jphcsta_hi, jphcsto_hi, jphcsta_lo, jphcsto_lo, &
-                              vpbltz, lpphc
+                              vpbltz
   use mam_chem_mod
   use chemistry_mod, only   : hetchem
   use radcons_mod, only     : co2_ppm
@@ -249,26 +249,23 @@ contains
     stop
   endif
 
-  if (lpphc) then
-
-    do k = jphcsta, jphcsto
-      do i = il1, il2
-        qSHNO3(i,k) = max(qSHNO3(i,k),0.0)
-        qSHNO3(i,k) = min(qSHNO3(i,k),1.0)
-        qSH2O (i,k) = max(qSH2O (i,k),0.0)
-        qSH2O (i,k) = min(qSH2O (i,k),1.0)
-      enddo
+  do k = jphcsta, jphcsto
+    do i = il1, il2
+      qSHNO3(i,k) = max(qSHNO3(i,k),0.0)
+      qSHNO3(i,k) = min(qSHNO3(i,k),1.0)
+      qSH2O (i,k) = max(qSH2O (i,k),0.0)
+      qSH2O (i,k) = min(qSH2O (i,k),1.0)
     enddo
+  enddo
 
-    do k = jphcsta, jphcsto
-      do i = il1, il2
-        an2(27,i,k) = qH2O(i,k)  * (1.0-qSH2O(i,k))
-        an2(28,i,k) = qHNO3(i,k) * (1.0-qSHNO3(i,k))
-        an3(i,k,11) = qHNO3(i,k) * qSHNO3(i,k)
-        an3(i,k,12) = qH2O(i,k)  * qSH2O(i,k)
-      enddo
+  do k = jphcsta, jphcsto
+    do i = il1, il2
+      an2(27,i,k) = qH2O(i,k)  * (1.0-qSH2O(i,k))
+      an2(28,i,k) = qHNO3(i,k) * (1.0-qSHNO3(i,k))
+      an3(i,k,11) = qHNO3(i,k) * qSHNO3(i,k)
+      an3(i,k,12) = qH2O(i,k)  * qSH2O(i,k)
     enddo
-  endif  ! end conditional on lpphc
+  enddo
 
   do k = 1, ilev
     do i = il1, il2
@@ -391,7 +388,7 @@ contains
   enddo
 
   ! Calculate gas-phase reaction rates
-  call setrk05 (ark, qtemp, airrow, ssadphs, h2ocpy, il1, il2, lpphc, jphcsta)
+  call setrk05 (ark, qtemp, airrow, ssadphs, h2ocpy, il1, il2, jphcsta)
 
   ! Separate subroutine to calculate N2O5 hydrolysis on tropospheric aerosols
   call n2o5hydro (ark, chdgrow, qtemp, airrow, h2ocpy, sfsaphs, &
@@ -568,63 +565,60 @@ contains
 
   !***********************************************************************
 
-  if (lpphc) then
-    ! Pull out species required for heterogeneous chemistry
+  ! Pull out species required for heterogeneous chemistry
 
-    do k = 1, ilev
-      do i = il1, il2
-        an3(i,k,1)  = an2(14,i,k)
-        an3(i,k,2)  = an2(15,i,k)
-        an3(i,k,3)  = an2(11,i,k)
-        an3(i,k,4)  = an2(18,i,k)
-        an3(i,k,5)  = an2(23,i,k)
-        an3(i,k,6)  = an2(25,i,k)
-        an3(i,k,7)  = an2(22,i,k)
-        an3(i,k,8)  = an2(27,i,k)
-        an3(i,k,9)  = an2(28,i,k)
-        an3(i,k,10) = an2(16,i,k)
-      enddo
+  do k = 1, ilev
+    do i = il1, il2
+      an3(i,k,1)  = an2(14,i,k)
+      an3(i,k,2)  = an2(15,i,k)
+      an3(i,k,3)  = an2(11,i,k)
+      an3(i,k,4)  = an2(18,i,k)
+      an3(i,k,5)  = an2(23,i,k)
+      an3(i,k,6)  = an2(25,i,k)
+      an3(i,k,7)  = an2(22,i,k)
+      an3(i,k,8)  = an2(27,i,k)
+      an3(i,k,9)  = an2(28,i,k)
+      an3(i,k,10) = an2(16,i,k)
     enddo
+  enddo
 
-    call hetchem (an3(1,1,1), an3(1,1,2),  an3(1,1,3),  an3(1,1,4),  &
-                  an3(1,1,5), an3(1,1,6),  an3(1,1,7),  an3(1,1,8),  &
-                  an3(1,1,9), an3(1,1,10), an3(1,1,11), an3(1,1,12), &
-                  qtemp, airrow, ssadphs, h2ocpy, csadwrk, pcdelt,   &
-                  il1, il2, ilg, ilev, jphcsta, jphcsto, jpsrxn, jppsc2)
+  call hetchem (an3(1,1,1), an3(1,1,2),  an3(1,1,3),  an3(1,1,4),  &
+                an3(1,1,5), an3(1,1,6),  an3(1,1,7),  an3(1,1,8),  &
+                an3(1,1,9), an3(1,1,10), an3(1,1,11), an3(1,1,12), &
+                qtemp, airrow, ssadphs, h2ocpy, csadwrk, pcdelt,   &
+                il1, il2, ilg, ilev, jphcsta, jphcsto)
 
-    do k = 1, ilev
-      do i = il1, il2
-        an2(14,i,k) = an3(i,k,1)
-        an2(15,i,k) = an3(i,k,2)
-        an2(11,i,k) = an3(i,k,3)
-        an2(18,i,k) = an3(i,k,4)
-        an2(23,i,k) = an3(i,k,5)
-        an2(25,i,k) = an3(i,k,6)
-        an2(22,i,k) = an3(i,k,7)
-        an2(27,i,k) = an3(i,k,8)
-        an2(28,i,k) = an3(i,k,9)
-        an2(16,i,k) = an3(i,k,10)
-      enddo
+  do k = 1, ilev
+    do i = il1, il2
+      an2(14,i,k) = an3(i,k,1)
+      an2(15,i,k) = an3(i,k,2)
+      an2(11,i,k) = an3(i,k,3)
+      an2(18,i,k) = an3(i,k,4)
+      an2(23,i,k) = an3(i,k,5)
+      an2(25,i,k) = an3(i,k,6)
+      an2(22,i,k) = an3(i,k,7)
+      an2(27,i,k) = an3(i,k,8)
+      an2(28,i,k) = an3(i,k,9)
+      an2(16,i,k) = an3(i,k,10)
     enddo
+  enddo
 
-    ! Diagnostic output of stratospheric sulphate aerosol surface area
-    ! density in units of cm^2/cm^3
-    do k = 1, jphcsta-1
-      do i = il1, il2
-        csadrow(i,k,1) = 1.0e-08 * ssadphs(i,k)
-      enddo
+  ! Diagnostic output of stratospheric sulphate aerosol surface area
+  ! density in units of cm^2/cm^3
+  do k = 1, jphcsta-1
+    do i = il1, il2
+      csadrow(i,k,1) = 1.0e-08 * ssadphs(i,k)
     enddo
+  enddo
 
-    do k = jphcsta, jphcsto
-      do i = il1, il2
-        csadrow(i,k,1) = csadwrk(1,i,k)
-      enddo
-      do i = il1, il2
-        csadrow(i,k,2) = csadwrk(2,i,k)
-      enddo
+  do k = jphcsta, jphcsto
+    do i = il1, il2
+      csadrow(i,k,1) = csadwrk(1,i,k)
     enddo
-  !
-  endif   ! end conditional on LPPHC
+    do i = il1, il2
+      csadrow(i,k,2) = csadwrk(2,i,k)
+    enddo
+  enddo
   !
   ! HALF TIMESTEP OF DRY DEPOSITION
   !
@@ -782,16 +776,14 @@ contains
 
   ! For the range of model levels where heterogeneous chemistry is active,
   ! account for partitioning into the aerosol phase
-  if (lpphc) then
-    do k = jphcsta, jphcsto
-      do i = il1, il2
-        qHNO3(i,k)  = an2(28,i,k) + an3(i,k,11)
-        qH2O(i,k)   = an2(27,i,k) + an3(i,k,12)
-        qSHNO3(i,k) = an3(i,k,11)/qHNO3(i,k)
-        qSH2O(i,k)  = an3(i,k,12)/qH2O(i,k)
-      enddo
+  do k = jphcsta, jphcsto
+    do i = il1, il2
+      qHNO3(i,k)  = an2(28,i,k) + an3(i,k,11)
+      qH2O(i,k)   = an2(27,i,k) + an3(i,k,12)
+      qSHNO3(i,k) = an3(i,k,11)/qHNO3(i,k)
+      qSH2O(i,k)  = an3(i,k,12)/qH2O(i,k)
     enddo
-  endif
+  enddo
   !
   return
   end subroutine mamchmf2

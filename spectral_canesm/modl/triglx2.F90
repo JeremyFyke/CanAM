@@ -22,16 +22,9 @@ subroutine triglx2(nlath,ilat,sr,wr,cr,radr,wosq, &
   !     *      wr = gaussian weights,  wosq = wr/(sr**2).
   !
   implicit none
-  integer, intent(inout) :: ilat
-  integer :: j
-  integer :: jend
-  integer :: jstart
-  integer :: k
-  integer :: nl
-  integer :: nlat
-  integer, intent(inout) :: nlath
-  real, intent(inout) :: pi
-  real :: pih
+  integer, intent(in) :: ilat
+  integer, intent(in) :: nlath
+  real, intent(in) :: pi
   !
   real*8, intent(inout) , dimension(1) :: sr !< Variable description\f$[units]\f$
   real*8, intent(inout) , dimension(1) :: wr !< Variable description\f$[units]\f$
@@ -57,6 +50,14 @@ subroutine triglx2(nlath,ilat,sr,wr,cr,radr,wosq, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
   !
+  integer :: j
+  integer :: jend
+  integer :: jstart
+  integer :: k
+  integer :: nl
+  integer :: nlat
+  real :: pih
+
   integer*4 :: mynode !<
   !
   common /mpinfo/ mynode
@@ -98,7 +99,7 @@ subroutine triglx2(nlath,ilat,sr,wr,cr,radr,wosq, &
   end do ! loop 200
   !
   return
-end
+end subroutine triglx2
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

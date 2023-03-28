@@ -24,14 +24,14 @@ subroutine stawcl4 (stawsij, shbj,shbj1,shj, &
   real :: delk
   real :: delkp1
   integer :: i
-  integer, intent(inout) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: k
-  integer, intent(inout) :: nk
-  integer, intent(inout) :: nkm1
-  integer, intent(inout) :: nkp1
-  real, intent(inout) :: rgocp  !< Ideal gas constant divided by heat capacity for dry air \f$[unitless]\f$
+  integer, intent(in) :: nk
+  integer, intent(in) :: nkm1
+  integer, intent(in) :: nkp1
+  real, intent(in) :: rgocp  !< Ideal gas constant divided by heat capacity for dry air \f$[unitless]\f$
   real :: sfk
   real :: sfkp1
   real :: x

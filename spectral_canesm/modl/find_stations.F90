@@ -17,13 +17,6 @@ subroutine find_stations(lond, lonu, latd, latu, & ! input
   ! call once at the beginning of the run but if the points are moving
   ! (satellite ground track or maybe a ship) call as frequently as needed
   !
-
-  !
-  ! parameters
-  !
-  integer, parameter :: ng = 205120 ! number of grid points in a t213 grid
-
-  !
   ! input data
   !
 
@@ -33,11 +26,11 @@ subroutine find_stations(lond, lonu, latd, latu, & ! input
   integer, intent(in) :: ilg1   !< Variable description\f$[units]\f$
   integer, intent(in) :: ilat !< Variable description\f$[units]\f$
 
-  real, intent(in) , dimension(ng) :: latd !< LOWER LATITUDE IN DEGREES\f$[units]\f$
-  real, intent(in) , dimension(ng) :: latu !< UPPER LATITUDE IN DEGREES\f$[units]\f$
+  real, intent(in) , dimension(ilg1*ilat) :: latd !< LOWER LATITUDE IN DEGREES\f$[units]\f$
+  real, intent(in) , dimension(ilg1*ilat) :: latu !< UPPER LATITUDE IN DEGREES\f$[units]\f$
 
-  real, intent(in) , dimension(ng) :: lond !< LOWER LONGITUDE IN DEGREES\f$[units]\f$
-  real, intent(in) , dimension(ng) :: lonu !< UPPER LONGITUDE IN DEGREES\f$[units]\f$
+  real, intent(in) , dimension(ilg1*ilat) :: lond !< LOWER LONGITUDE IN DEGREES\f$[units]\f$
+  real, intent(in) , dimension(ilg1*ilat) :: lonu !< UPPER LONGITUDE IN DEGREES\f$[units]\f$
 
   real, intent(in) , dimension(nstations) :: lon_stat !< STATION LONGITUDES (DEGREES)\f$[units]\f$
   real, intent(in) , dimension(nstations) :: lat_stat !< STATION LATITUDES (DEGREES)\f$[units]\f$

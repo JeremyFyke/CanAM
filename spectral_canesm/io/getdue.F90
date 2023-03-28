@@ -17,27 +17,24 @@ subroutine getdue(nf,spotpak,st01pak,st02pak, &
   integer, intent(in) :: nf
   integer, intent(in) :: nlat
   integer, intent(in) :: nlon
-  integer :: nc4to8
-  real, intent(in) :: st01pak
   !
   !     * invariant fields:
   !
-  real, intent(in), dimension(ijpak) :: spotpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: st01pal !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: st02pak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: st03pak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: st04pak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: st06pak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: st13pak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: st14pak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: st15pak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: st16pak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: st17pak !< Variable description\f$[units]\f$
-
+  real, intent(out), dimension(ijpak) :: spotpak !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ijpak) :: st01pak
+  real, intent(out), dimension(ijpak) :: st02pak !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ijpak) :: st03pak !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ijpak) :: st04pak !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ijpak) :: st06pak !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ijpak) :: st13pak !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ijpak) :: st14pak !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ijpak) :: st15pak !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ijpak) :: st16pak !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ijpak) :: st17pak !< Variable description\f$[units]\f$
   !
   !     * work field:
   !
-  real, intent(in), dimension(1) :: gg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(*) :: gg !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -51,8 +48,8 @@ subroutine getdue(nf,spotpak,st01pak,st02pak, &
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
-
-
+  !
+  integer, external :: nc4to8
   !-----------------------------------------------------------------------
   !     * grids read from file nf.
 
@@ -71,7 +68,7 @@ subroutine getdue(nf,spotpak,st01pak,st02pak, &
   call getggbx(st17pak,nc4to8("ST17"),nf,nlon,nlat,0,1,gg)
   !
   return
-end
+end subroutine getdue
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

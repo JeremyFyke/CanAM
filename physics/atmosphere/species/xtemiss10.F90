@@ -324,7 +324,7 @@ subroutine xtemiss10(xemis, xrow, ilg, il1, il2, ilev, ntrac, ztmst, th, &
     end do ! loop 10
     !
     if (switch_new_duinit) then
-      call duinit1(uth,srel,srelv,su_srelv,cuscale) ! updated version of PAM/dust/duinit.F90 (Oct 2019, PAM commit 78460308)
+      call duinit1(uth,srel,srelv,su_srelv) ! updated version of PAM/dust/duinit.F90 (Oct 2019, PAM commit 78460308)
     else
       call duinit0(uth,srel,srelv,su_srelv,cuscale) ! older version of PAM/dust/duinit.F90
     endif

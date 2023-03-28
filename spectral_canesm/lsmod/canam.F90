@@ -489,6 +489,8 @@ program canam
 
   call canam_main(mynode, nnode, machine, intsize)
 
+  call xit ('GCM', 0)
+
   stop
 
   contains
@@ -617,7 +619,7 @@ program canam
   real :: co2_mmr_lowlev
   real :: day
   real :: deltc
-  real :: dofiltr
+  logical :: dofiltr
   real :: dt
   real :: dzg
   real :: facg
@@ -629,7 +631,6 @@ program canam
   real :: fx
 
   integer :: i
-  integer :: ibuf2
   integer :: icount
   integer :: icosp
   integer :: idd
@@ -637,6 +638,7 @@ program canam
   integer :: ij
   integer :: ijend
   integer :: ijpak
+  integer :: ijpakx
   integer :: ijpakz
   integer :: ijst
   integer :: il1
@@ -652,7 +654,6 @@ program canam
   integer :: invar
   integer :: ioff
   integer :: ioffz
-  integer :: ios
   integer :: ipio
   integer :: isptr
   integer :: isulf
@@ -1062,15 +1063,6 @@ program canam
   integer, dimension(20008) :: idat
   common /icom/ ibuf, idat
   !
-  !     * "WRKS" used to be in the "VHOLD2" common block with size
-  !     * determined by gcmparm. it is not used anymore in the i/o
-  !     * routines and was mainly required for non-interactive
-  !     * clouds many years ago. rather than change all the calls to
-  !     * pkgr,upgr,upgg and pkzeros2, we now simply give it a size of
-  !     * one and take it out of a common block which impedes effective
-  !     * parallelization.
-
-  real, dimension(1) :: wrks !<
   real, dimension(ngll) :: gll !<
   integer :: kfirst(lm+1) !<
   integer :: klast(lm+1) !<
@@ -1091,20 +1083,11 @@ program canam
   !     * real :: mode.
 
   common /jcom  / jbuf(8),jdat(8)
-  real, dimension(4) :: ocdata !<
-  !
-  !     * physics zonal average ozone cross-section arrays and workspace.
-  !
-  real, allocatable , dimension(:) :: ozzx !<
-  real, allocatable , dimension(:) :: ozzxl !<
   !
   !     * common deck to hold size to "SLICE" through transforms.
   !
   common /itrans/ maxlot
 
-  integer*8 :: ilatx !<
-  common /mpilat/ ilatx
-  !
   !     * integer :: work arrays for internal mpi transfer routines.
   !
   integer*4 , dimension(nnodex) :: sz !<
@@ -1235,8 +1218,7 @@ program canam
   common /sizes/  lonslx,nlatx,ilevx,levsx,lrlmt,icoord,lay, &
                   ptoit
   !
-  logical :: idiv
-  common /proces/ idiv
+  logical, parameter :: idiv = .true.
   !
   logical :: lrcm !<
   common /model/  lrcm
@@ -1259,7 +1241,6 @@ program canam
   data fx     /   0.05/
 
   data scrit  / 0.100 /
-  data idiv   /.true./
 !
 !ifndef agcm_classic 
 ! For CTEM:
@@ -1309,6 +1290,9 @@ program canam
 
   type(physici_signature_type) :: physici_entry_checkpoint
   type(physici_signature_type) :: physici_exit_checkpoint
+
+  integer :: pak_array_len
+  real, dimension(:), allocatable :: pak_array
   !
   !======================================================================
   !
@@ -1318,6 +1302,9 @@ program canam
   common /ipario/ ipio
   !
   call cpu_time(secm0)
+    ! call clock (sec2)
+    ! sec2 = dtime(tarray)
+  sec2 = 0.0
   !
   ! * 4-byte value of basic integers for mpi_allgather calls.
   !
@@ -1368,14 +1355,10 @@ program canam
   !
   if (ilgd>ilg_td) call xit('GCM',-4)
   !
-  ! * set value for use in "MPILAT" common block, equivilent to ilat.
-  ! * this is necessary because ilat is defined in a parameter statement.
-  ilatx=ilat
-  !
   ! * set itrac to one, since always running with tracers.
   itrac = 1
   !
-  call ingcm12(sg, sh, sec2, kfinal, avgps, levoz, ilev, levs, ntrac)
+  call ingcm12(sg, sh, idiv, kfinal, avgps, levoz, ilev, levs, ntrac)
   !
   call bascalx (sgb, shb, sg, sh, ilev, lay)
 
@@ -1414,7 +1397,10 @@ program canam
   !
   !     * Allocate the Physics PAK/PAL arrays
   !
-  call allocate_pak_arrays()
+  call calc_pak_indices(pak_array_len)
+
+  allocate(pak_array(pak_array_len))
+  call pak_arrays_constructor(pak_array_len, pak_array)
   !
   if (phys_options%carbon) then
      if (phys_options%specified_anncycle_co2_lowlev) then
@@ -1597,9 +1583,6 @@ program canam
       fourd2m => fourd2
       fourd3m => fourd3
 
-      allocate(four1pj(2, nlevi,  ilat,  ilh))
-      allocate(fourp1j(2, nlevop, ilat,  ilh))
-!
 !     * workspace for transfer routines.
 !     * note that nlevos does not factor into nlevsbuf calculation
 !     * since nlevos=levs and thus smaller than others.
@@ -1646,7 +1629,7 @@ program canam
   !
   iu=newunit(0)
   open(iu,file='SPFILT',form='UNFORMATTED')
-  call getspn (iu,hoskf,gll,latotal,lmtotal,la,lm,lsrtotal, &
+  call getspn (iu,hoskf,latotal,lmtotal,la,lm,lsrtotal, &
                nc4to8("SPEC"), -1, nc4to8("FILT"),-1, ok)
   close(iu)
   do i=1,la
@@ -1668,8 +1651,8 @@ program canam
   if (agcm_options%cf_sites) then
 ! Gather the boundaries for each gcm gridbox and save it for later use
 ! to locate points within the gcm.
-     allocate(flondpak(205120), flonupak(205120))
-     allocate(flatdpak(205120), flatupak(205120))
+     allocate(flondpak(lon1*ilat), flonupak(lon1*ilat))
+     allocate(flatdpak(lon1*ilat), flatupak(lon1*ilat))
 
      call gather_real_field(londpak,lon1,ilat,flondpak)
      call gather_real_field(lonupak,lon1,ilat,flonupak)
@@ -1746,6 +1729,9 @@ program canam
                     psm, pm, cm, tm, esm, tracm, indxa, indxna, &
                     qsrcratl, xsrcratl, ntrspec, levspec, idiv, &
                     kount, ijpak, ijpakz, lon1, rhow, rlim, gll, mynode)
+
+    xsfxtc = 0.0d0
+    xtvit0 = 0.0d0
 
   else
     ! Section 1-b. Input for a restart of the model.
@@ -1886,12 +1872,13 @@ end if
                             int(lonsl,kind=8),int(nlat,kind=8),real(pi,kind=8), earth_radius)
     !
     !--- coupler related initialization
-    rflndpak=flndpak+flkupak+flkrpak
+    ijpakx = lonsl * ilat
+    rflndpak(1:ijpakx) = flndpak(1:ijpakx) + flkupak(1:ijpakx) + flkrpak(1:ijpakx)
 
 !!NOTE: The current build system specifies that cpl_agcm module being built in 64bit;
 !!      therefore, the matching interface here needs the arguments to be in 64bit precision.
 !    if (agcm_options%use_canam_32bit) then
-      rflndpak8=rflndpak
+      rflndpak8(1:ijpakx) = rflndpak(1:ijpakx)
       call coupler_atm_init(                                               &
                   int(lonsl,kind=8),int(nlat,kind=8),int(ilat,kind=8),     &
                   int(ijpak,kind=8),int(kstart,kind=8),int(ksteps,kind=8), &
@@ -2015,17 +2002,17 @@ end if
        gtpat8=0
        sicpak8=0.
        sicnpak8=0.
-       snopat8=snopat(:,iosic)
+       snopat8(1:ijpakx)=snopat(1:ijpakx,iosic)
        fcoopak8=0.
 !
        call coupler_in(gtpat8,sicpak8,sicnpak8,snopat8,fcoopak8, &
                        int(ijpak,kind=8),int(lon1,kind=8), &
                        int(ilat,kind=8),int(nlat,kind=8))
 !
-       gtpat(:,iowat)=gtpat8
+       gtpat(1:ijpakx,iowat)=gtpat8(1:ijpakx)
        sicpak=sicpak8
        sicnpak=sicnpak8
-       snopat(:,iosic)=snopat8
+       snopat(1:ijpakx,iosic)=snopat8(1:ijpakx)
        fcoopak=fcoopak8
 !    else
 !       call coupler_in( gtpat(1,iowat),sicpak,sicnpak,snopat(1,iosic),fcoopak, &
@@ -2326,7 +2313,7 @@ end if
 
     call saveinp5(ps, p, c, t, es, phis, trac, tracna, &
                   ibuf, isavdts, ipio, iymdh, indxa, indxna, lrlmt, inp, &
-                  itrspec, ntrspec, levspec, kount, lon1, khem, gll, mynode)
+                  itrspec, ntrspec, levspec, kount, lon1, khem, mynode)
 
     if (agcm_options%timers) then
        call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
@@ -2777,11 +2764,14 @@ end if
       !
 #ifdef with_MPI_
 !
-!       * convert from all latitudes, some m => some latitudes, all m.
+       allocate(four1pj(2, nlevi,  ilat,  ilh))
+       allocate(fourp1j(2, nlevop, ilat,  ilh))
 !
-        nl2 = 2*nlevi
-        call spec_fwd_xfer2(nl2,ilat,nlat,lm,lmtotal,four1pm,four1pj, &
-                       sbuf,sz,soffset,roffset)
+!      * convert from all latitudes, some m => some latitudes, all m.
+!
+       nl2 = 2*nlevi
+       call spec_fwd_xfer2(nl2,ilat,nlat,lm,lmtotal,four1pm,four1pj, &
+                           sbuf,sz,soffset,roffset)
 #endif
 
     if (agcm_options%timers) then
@@ -2847,6 +2837,7 @@ end if
         nl2 = 2*nlevop
         call spec_bwd_xfer2(nl2,ilat,nlat,lm,lmtotal,fourp1j,fourp1m, &
                        sbuf,sz,soffset,roffset)
+        deallocate(four1pj, fourp1j)
 #endif
     if (agcm_options%timers) then
         call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
@@ -2864,7 +2855,7 @@ end if
     !     * the release of the memory will be done after the swapping.
     !
     nlev=3*ilev+levs+ntrspec*ilev
-    allocate(sptp(nlev,la))
+    allocate(sptp(nlev, la))
     !
     !     * legendre transform to spectral space, distributed in parallel
     !     * over m-space.
@@ -3126,8 +3117,7 @@ end if
 
     if (lsemon) then
       call putstg9last(nupr, ps, p, c, t, es, phis, &
-                       kount, la, lrlmt, ilev, levspec, ls, lh, &
-                       lsrtotal, latotal, lmtotal, gll)
+                       kount, la, lrlmt, ilev, levspec, ls, lh, latotal)
     end if
     !
     !     * READ-BACK X'(T), I.E. VALUES BEFORE NOUVAL.
@@ -3218,17 +3208,17 @@ end if
       k=0
       do l=1,ignd
         call putgg(dzgpak(1,l),lon1,ilat,khem,npgg,k,nuinv, &
-                       nc4to8(" DZG"),lg(l),gll,wrks)
+                       nc4to8(" DZG"),lg(l))
       end do
       !
       do l=1,ignd
         call putgg(porgpak(1,l),lon1,ilat,khem,npgg,k,nuinv, &
-                       nc4to8("PORG"),lg(l),gll,wrks)
+                       nc4to8("PORG"),lg(l))
       end do
       !
       do l=1,ignd
         call putgg(fcappak(1,l),lon1,ilat,khem,npgg,k,nuinv, &
-                       nc4to8("FCAP"),lg(l),gll,wrks)
+                       nc4to8("FCAP"),lg(l))
       end do
     end if
     !
@@ -3309,13 +3299,12 @@ end if
 !
 !    * save dynamics tendencies.
 !
-       call putdtnd(nupr,ptd,ctd,ttd,estd, &
-               kount,la,lrlmt,ilev,levs,ls,lh, &
-               lsrtotal,latotal,lmtotal,gll)
+       call putdtnd(nupr, ptd, ctd, ttd, estd, &
+                    kount, la, lrlmt, ilev, levs, ls, lh, latotal)
        end if
     end if
 
-    call saveacc6(imdh, imdho, iyear, ijpak, khem, lon1, gll, isavdts,      &
+    call saveacc6(imdh, imdho, iyear, ijpak, khem, lon1, isavdts,      &
                   kount, kount_inst_extragwd, lsinst_extragwd, agcm_options%cf_sites)
 
     if (agcm_options%timers) then
@@ -3354,10 +3343,10 @@ end if
 !
 !     * get model water budget fields required for input on full grid.
 !
-      call ctem_mpi_putfld(rof, rofpal, lon1,ilat,nlat,gll)
-      call ctem_mpi_putfld(rofo,rofopal,lon1,ilat,nlat,gll)
-      call ctem_mpi_putfld(flnd,flndpak,lon1,ilat,nlat,gll)
-      call ctem_mpi_putfld(flku,flkupak,lon1,ilat,nlat,gll)
+      call ctem_mpi_putfld(rof, rofpal, lon1,ilat,nlat)
+      call ctem_mpi_putfld(rofo,rofopal,lon1,ilat,nlat)
+      call ctem_mpi_putfld(flnd,flndpak,lon1,ilat,nlat)
+      call ctem_mpi_putfld(flku,flkupak,lon1,ilat,nlat)
 !-----------------------------------------------------------------------
 !     * river routing scheme.
 !     * note: although lon1 is passed in, calculations only
@@ -3427,66 +3416,39 @@ end if
 !   * also save flux fields on history files.
 !
     k=kount
-    call putgg(bwgpal,lon1,ilat,khem,npgg,k,nupr, &
-            nc4to8(" BWG"),1,gll,wrks)
-    call putgg(ufspal,lon1,ilat,khem,npgg,k,nupr, &
-            nc4to8("OUFS"),1,gll,wrks)
-    call putgg(vfspal,lon1,ilat,khem,npgg,k,nupr, &
-            nc4to8("OVFS"),1,gll,wrks)
-    call putgg(ufsipal,lon1,ilat,khem,npgg,k,nupr, &
-            nc4to8("UFSI"),1,gll,wrks)
-    call putgg(vfsipal,lon1,ilat,khem,npgg,k,nupr, &
-            nc4to8("VFSI"),1,gll,wrks)
-    call putgg(ufsopal,lon1,ilat,khem,npgg,k,nupr, &
-            nc4to8("UFSO"),1,gll,wrks)
-    call putgg(vfsopal,lon1,ilat,khem,npgg,k,nupr, &
-            nc4to8("VFSO"),1,gll,wrks)
-    call putgg(begipal,lon1,ilat,khem,npgg,k,nupr, &
-            nc4to8("BEGI"),1,gll,wrks)
-    call putgg(begopal,lon1,ilat,khem,npgg,k,nupr, &
-            nc4to8("BEGO"),1,gll,wrks)
-    call putgg(bwgipal,lon1,ilat,khem,npgg,k,nupr, &
-            nc4to8("BWGI"),1,gll,wrks)
-    call putgg(bwgopal,lon1,ilat,khem,npgg,k,nupr, &
-            nc4to8("BWGO"),1,gll,wrks)
-    call putgg(rofpal, lon1,ilat,khem,npgg,k,nupr, &
-            nc4to8(" RFL"),1,gll,wrks)
-    call putgg(rofopal,lon1,ilat,khem,npgg,k,nupr, &
-            nc4to8("RFOL"),1,gll,wrks)
-    call putgg(fsgipal,lon1,ilat,khem,npgg,k,nupr, &
-            nc4to8("FSGI"),1,gll,wrks)
-    call putgg(fsgopal,lon1,ilat,khem,npgg,k,nupr, &
-            nc4to8("FSGO"),1,gll,wrks)
-    call putgg(ofsgpal,lon1,ilat,khem,npgg,k,nupr, &
-            nc4to8("OFSG"),1,gll,wrks)
-    call putgg(hseapal,lon1,ilat,khem,npgg,k,nupr, &
-            nc4to8("HSEA"),1,gll,wrks)
-    call putgg(rainspal,lon1,ilat,khem,npgg,k,nupr, &
-            nc4to8("ORAI"),1,gll,wrks)
-    call putgg(snowspal,lon1,ilat,khem,npgg,k,nupr, &
-            nc4to8("OSNO"),1,gll,wrks)
-    call putgg(pmslpal,lon1,ilat,khem,npgg,k,nupr, &
-            nc4to8("PSLL"),1,gll,wrks)
-    call putgg(swapal ,lon1,ilat,khem,npgg,k,nupr, &
-            nc4to8("SWAL"),1,gll,wrks)
-    call putgg(slimpal ,lon1,ilat,khem,npgg,k,nupr, &
-            nc4to8("SLIM"),1,gll,wrks)
-    call putgg(slimplw ,lon1,ilat,khem,npgg,k,nupr, &
-            nc4to8("SPLW"),1,gll,wrks)
-    call putgg(slimplh ,lon1,ilat,khem,npgg,k,nupr, &
-            nc4to8("SPLH"),1,gll,wrks)
-    call putgg(slimpsh ,lon1,ilat,khem,npgg,k,nupr, &
-            nc4to8("SPSH"),1,gll,wrks)
+    call putgg(bwgpal,lon1,ilat,khem,npgg,k,nupr,nc4to8(" BWG"),1)
+    call putgg(ufspal,lon1,ilat,khem,npgg,k,nupr,nc4to8("OUFS"),1)
+    call putgg(vfspal,lon1,ilat,khem,npgg,k,nupr,nc4to8("OVFS"),1)
+    call putgg(ufsipal,lon1,ilat,khem,npgg,k,nupr,nc4to8("UFSI"),1)
+    call putgg(vfsipal,lon1,ilat,khem,npgg,k,nupr,nc4to8("VFSI"),1)
+    call putgg(ufsopal,lon1,ilat,khem,npgg,k,nupr,nc4to8("UFSO"),1)
+    call putgg(vfsopal,lon1,ilat,khem,npgg,k,nupr,nc4to8("VFSO"),1)
+    call putgg(begipal,lon1,ilat,khem,npgg,k,nupr,nc4to8("BEGI"),1)
+    call putgg(begopal,lon1,ilat,khem,npgg,k,nupr,nc4to8("BEGO"),1)
+    call putgg(bwgipal,lon1,ilat,khem,npgg,k,nupr,nc4to8("BWGI"),1)
+    call putgg(bwgopal,lon1,ilat,khem,npgg,k,nupr,nc4to8("BWGO"),1)
+    call putgg(rofpal, lon1,ilat,khem,npgg,k,nupr,nc4to8(" RFL"),1)
+    call putgg(rofopal,lon1,ilat,khem,npgg,k,nupr,nc4to8("RFOL"),1)
+    call putgg(fsgipal,lon1,ilat,khem,npgg,k,nupr,nc4to8("FSGI"),1)
+    call putgg(fsgopal,lon1,ilat,khem,npgg,k,nupr,nc4to8("FSGO"),1)
+    call putgg(ofsgpal,lon1,ilat,khem,npgg,k,nupr,nc4to8("OFSG"),1)
+    call putgg(hseapal,lon1,ilat,khem,npgg,k,nupr,nc4to8("HSEA"),1)
+    call putgg(rainspal,lon1,ilat,khem,npgg,k,nupr,nc4to8("ORAI"),1)
+    call putgg(snowspal,lon1,ilat,khem,npgg,k,nupr,nc4to8("OSNO"),1)
+    call putgg(pmslpal,lon1,ilat,khem,npgg,k,nupr,nc4to8("PSLL"),1)
+    call putgg(swapal ,lon1,ilat,khem,npgg,k,nupr,nc4to8("SWAL"),1)
+    call putgg(slimpal ,lon1,ilat,khem,npgg,k,nupr,nc4to8("SLIM"),1)
+    call putgg(slimplw ,lon1,ilat,khem,npgg,k,nupr,nc4to8("SPLW"),1)
+    call putgg(slimplh ,lon1,ilat,khem,npgg,k,nupr,nc4to8("SPLH"),1)
+    call putgg(slimpsh ,lon1,ilat,khem,npgg,k,nupr,nc4to8("SPSH"),1)
     do m=1,im
-      call putgg(gtpax(1,m) ,lon1,ilat,khem,npgg,k,nupr, &
-              nc4to8(" GTX"),lswt(m),gll,wrks)
+      call putgg(gtpax(1,m) ,lon1,ilat,khem,npgg,k,nupr,nc4to8(" GTX"),lswt(m))
     end do
     !--- done in coupler_out --- gtpax=0.
 !
     do n=1,ntrac
        call name2(nam,'XL',n)
-       call putgg(xsrfpal(1,n),lon1,ilat,khem,npgg,k,nupr, &
-               nam,1,gll,wrks)
+       call putgg(xsrfpal(1,n),lon1,ilat,khem,npgg,k,nupr,nam,1)
     end do
 !
 !   * zero out rofpal. it is the only field accumulated over isbeg
@@ -3501,7 +3463,7 @@ end if
 !
       call relax_tnd_write(tnd_sbeg, tnd_sbei, tnd_sbes, tnd_tbeg, tnd_tbei, tnd_tbes, &
                            tnc_sbeg, tnc_sbei, tnc_sbes, tnc_tbeg, tnc_tbei, tnc_tbes, &
-                           obs_sic, obs_sicn, obs_sst, ijpak, kount, khem, gll)
+                           obs_sic, obs_sicn, obs_sst, ijpak, kount, khem)
     end if
 !
     if (agcm_options%timers) then
@@ -3596,9 +3558,6 @@ end if
 999 continue
 #endif
 
-  deallocate(xfer)
-  deallocate(totxfer)
-
       !     * READ-BACK X'(T) INTO ARRAYS X BEFORE WRITING RESTART FILE.
 
   if (agcm_options%timers) then
@@ -3635,6 +3594,15 @@ end if
   call checksum_dynamic_state(p, c, t, es, ps, &
                               out_unit = chksum_file_unit)
   close(chksum_file_unit)
+
+  deallocate(spc_array)
+
+#ifdef with_MPI_
+     deallocate(sbuf)
+#endif
+
+  deallocate(xfer)
+  deallocate(totxfer)
 
   if (agcm_options%timers) then
      if (mynode == 0) then
@@ -3683,16 +3651,10 @@ end if
 #ifdef with_COUPLED_
         if (mynode==0) then
 !
-!         * SET THE SWITCH 'G0' IN THE FILE 'Switches' USED TO INDICATE
-!         * successful completion of model run (used at the script level)
-!         * and close output files.
+!         * Close output files.
 !
           write(6,6008)
  6008     format('0*** GCM RUN HAS COMPLETED SUCCESSFULLY ***')
-          call ofappnd(98,'Switches','FORMATTED',ios)
-          write(98,9000) 'g0 0'
- 9000     format(a4)
-          close (98)
           close (nupr)
           close (nutd)
           close (nuinv)
@@ -3701,7 +3663,10 @@ end if
           close (nusite)
         end if
 #endif
-      call xit ('GCM', 0)
+
+   call deallocate_pak_arrays()
+   deallocate(pak_array)
+
       !-----------------------------------------------------------------------
 
       6005 format ('NTRAC,NTRACA = ',2i5)

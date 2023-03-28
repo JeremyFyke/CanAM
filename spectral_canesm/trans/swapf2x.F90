@@ -23,15 +23,11 @@ subroutine swapf2x(f,ilev,nlat,ilh,lon,g)
   implicit none
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: ilh
-  integer :: j
-  integer :: k
-  integer :: lat
-  integer :: lev
   integer, intent(in) :: lon
   integer, intent(in) :: nlat
   !
-  real, intent(in) :: f(2*ilh,nlat,ilev) !< Variable description\f$[units]\f$
-  real, intent(inout) :: g(2*ilh*nlat+1,ilev) !< Variable description\f$[units]\f$
+  real, intent(in)  :: f(2*ilh,nlat,ilev) !< Variable description\f$[units]\f$
+  real, intent(out) :: g(2*ilh*nlat+1,ilev) !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -45,6 +41,10 @@ subroutine swapf2x(f,ilev,nlat,ilh,lon,g)
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
+  integer :: j
+  integer :: k
+  integer :: lat
+  integer :: lev
   !--------------------------------------------------------------------------
   do lev=1,ilev
     k = 1
@@ -57,7 +57,7 @@ subroutine swapf2x(f,ilev,nlat,ilh,lon,g)
   end do ! loop 200
   !
   return
-end
+end subroutine swapf2x
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

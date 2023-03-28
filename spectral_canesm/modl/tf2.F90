@@ -12,9 +12,8 @@ subroutine tf2 (x,xm,f,isiz)
   !     * x  is x (k).
   !
   implicit none
-  real, intent(inout) :: f
-  integer :: i
-  integer, intent(inout) :: isiz
+  real, intent(in) :: f
+  integer, intent(in) :: isiz
 
   complex, intent(in) :: x(isiz) !< Variable description\f$[units]\f$
   complex, intent(inout) :: xm(isiz) !< Variable description\f$[units]\f$
@@ -31,6 +30,7 @@ subroutine tf2 (x,xm,f,isiz)
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
+  integer :: i
 
   !-----------------------------------------------------------------------
   do i=1,isiz

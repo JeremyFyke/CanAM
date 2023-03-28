@@ -759,7 +759,7 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
   !     orientation of ellipse relative to due east, psim_east, and angle of
   !     due east relative to the local zonal direction, phie, used to set the
   !     the orientation angle of the ellipse relative to the local zonal direction
-  psim_sum = psim_east + phie
+  psim_sum(il1:il2) = psim_east(il1:il2) + phie(il1:il2)
   do il = il1,il2
     if (psim_sum(il) > pih) then
       psim(il) = psim_sum(il) - pi
@@ -2511,9 +2511,9 @@ end
 !! substantially smaller timestep or using the semi-Lagrangian advection
 !! scheme associated with the GEM dynamical core.
 !!\n
-!! When the model is run in the high-top configuration with switch_mam=true 
-!! (ie MAM mode), a small enough, CFL stable, timestep is always used and the 
-!! overhead absorber switches to a non-zonal sponge (NS). The NP applies 
+!! When the model is run in the high-top configuration with switch_mam=true
+!! (ie MAM mode), a small enough, CFL stable, timestep is always used and the
+!! overhead absorber switches to a non-zonal sponge (NS). The NP applies
 !! Rayleigh friction in the zonal wind perturbations away from its zonal mean.
 !! In this way it tries to mimic an open upper boundary condition and prevents
 !! downward control, which requires a zonal-mean force to occur. In the present

@@ -25,23 +25,17 @@ subroutine getggbx (ggpak, name, nf, nlon, nlat, itim, lvl, gg)
   !     * must be specified for ibuf(4), i.e. the level indicator (rather
   !     * than assuming ibuf(4)=1).
   !
+  use msizes, only: ilat
   implicit none
-  integer :: ibuf
-  integer :: idat
-  integer :: ilat
-  integer :: intsize
   integer, intent(in) :: itim
   integer, intent(in) :: lvl
-  integer :: machine
-  integer :: maxx
   integer, intent(in) :: name
   integer, intent(in) :: nf
   integer, intent(in) :: nlat
   integer, intent(in) :: nlon
-  integer :: nc4to8
   !
-  real, intent(in), dimension(1) :: ggpak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(nlon,nlat) :: gg !< Variable description\f$[units]\f$
+  real, intent(out), dimension((nlon-1)*ilat) :: ggpak !< Variable description\f$[units]\f$
+  real, intent(in),  dimension(nlon,nlat) :: gg !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -56,7 +50,13 @@ subroutine getggbx (ggpak, name, nf, nlon, nlat, itim, lvl, gg)
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
 
+  integer :: ibuf
+  integer :: idat
+  integer :: intsize
+  integer :: machine
+  integer :: maxx
 
+  integer, external :: nc4to8
   logical :: ok
   !
   !     * icom is a shared scm i/o area. it must be large enough
@@ -64,7 +64,6 @@ subroutine getggbx (ggpak, name, nf, nlon, nlat, itim, lvl, gg)
   !
   common /icom/ ibuf(8), idat(1)
   common /machtyp/ machine, intsize
-  common /mpilat/ ilat
   !-----------------------------------------------------------------------
   ! * Read the field.
   ! * Stop if it is not found, or if the wrong size is read.

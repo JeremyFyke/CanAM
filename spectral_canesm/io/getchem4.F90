@@ -46,39 +46,29 @@ subroutine getchem4(dmsopak,dmsopal,edmspak,edmspal, &
   !     * and interpolation will be done between the two adjacent
   !     * mid month days. "PAK" is the precedent, "PAL" is the target.
   !
+  use msizes, only: ilat
   implicit none
-  real :: day1
-  real :: day2
-  real :: day3
-  integer :: i
   integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
   integer, intent(in) :: ijpak
   integer, intent(in) :: incd
-  integer :: jour
-  integer :: jour1
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
-  integer :: l
-  integer :: lon
   integer, intent(in) :: mday  !< Julian calendar day of next mid-month \f$[day]\f$
   integer, intent(in) :: mday1 !< Variable description\f$[units]\f$
   integer, intent(in) :: nlat
   integer, intent(in) :: nlon
-  integer :: nc4to8
   integer, intent(in) :: nuch
   integer, intent(in) :: nuox
-  real :: w1
-  real :: w2
   !
   !     * surface emissions/concentrations.
   !
   real, intent(inout), dimension(ijpak) :: dmsopak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: dmsopal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: dmsopal !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ijpak) :: edmspak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: edmspal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: edmspal !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ijpak) :: suz0pak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: suz0pal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: suz0pal !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ijpak) :: pdsfpak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: pdsfpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: pdsfpal !< Variable description\f$[units]\f$
   !
   !     * multi-level species.
   !
@@ -115,6 +105,18 @@ subroutine getchem4(dmsopak,dmsopal,edmspak,edmspal, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
 
+  real :: day1
+  real :: day2
+  real :: day3
+  integer :: i
+  integer :: ijpakx
+  integer :: jour
+  integer :: jour1
+  integer :: l
+  integer :: lon
+  integer, external :: nc4to8
+  real :: w1
+  real :: w2
 
   integer*4 :: mynode
   !
@@ -122,6 +124,7 @@ subroutine getchem4(dmsopak,dmsopal,edmspak,edmspal, &
   !----------------------------------------------------------------------
   jour = mday
   jour1 = mday1
+  ijpakx = (nlon - 1) * ilat
   !
   if (incd == 0) then
     !
@@ -180,7 +183,7 @@ subroutine getchem4(dmsopak,dmsopal,edmspak,edmspal, &
                      lx(l),gg)
       end do ! loop 14
       do l = 1,levox
-        do i = 1,ijpak
+        do i = 1,ijpakx
           ohpal  (i,l) = ohpak  (i,l)
           h2o2pal(i,l) = h2o2pak(i,l)
           o3pal  (i,l) = o3pak  (i,l)
@@ -303,7 +306,7 @@ subroutine getchem4(dmsopak,dmsopal,edmspak,edmspal, &
       w2 = (day3 - day2)/(day3 - day1)
       if (mynode == 0) write(6,6000) iday,mday1,mday,w1,w2
       !
-      do i = 1,ijpak
+      do i = 1,ijpakx
         dmsopak(i) = w1 * dmsopal(i) + w2 * dmsopak(i)
         edmspak(i) = w1 * edmspal(i) + w2 * edmspak(i)
         suz0pak(i) = w1 * suz0pal(i) + w2 * suz0pak(i)
@@ -311,7 +314,7 @@ subroutine getchem4(dmsopak,dmsopal,edmspak,edmspal, &
       end do ! loop 125
       !
       do l = 1,levox
-        do i = 1,ijpak
+        do i = 1,ijpakx
           ohpak  (i,l) = w1 * ohpal  (i,l) + w2 * ohpak  (i,l)
           h2o2pak(i,l) = w1 * h2o2pal(i,l) + w2 * h2o2pak(i,l)
           o3pak  (i,l) = w1 * o3pal  (i,l) + w2 * o3pak  (i,l)
@@ -376,7 +379,7 @@ subroutine getchem4(dmsopak,dmsopal,edmspak,edmspal, &
   !---------------------------------------------------------------------
 6000 format(' INTERPOLATING FOR', i5, ' BETWEEN', i5, ' AND', &
         i5, ' WITH WEIGHTS = ', 2f7.3)
-end
+end subroutine getchem4
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

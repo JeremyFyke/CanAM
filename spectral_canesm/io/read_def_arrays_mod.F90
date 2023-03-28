@@ -7,9 +7,9 @@ module read_def_arrays_mod
 
 ! Read and define arrays coming from external files.
 !
-! The subroutines in this module are called from read_chem_forcings.F90 when 
+! The subroutines in this module are called from read_chem_forcings.F90 when
 ! the logical phys_options%gas_chem=TRUE.
-! The purpose of the subroutines contained here is to read the input fields 
+! The purpose of the subroutines contained here is to read the input fields
 ! for gas-phase chemistry from external files.
 !
 
@@ -21,8 +21,8 @@ contains
 
 ! -----------------------------------------------------------------------------
 
-  subroutine getssad (apak, apal, ai, am, lsad, kount,      &
-                      nlat, lon, ilat, ijpak, levssad, nfext)
+  subroutine getssad (apak, apal, lsad, kount, nlat, lon, ilat, ijpak, &
+                      levssad, nfext)
 ! ------------------------------------------------------------------------------
 ! Based on getzon9
 !     * Jul 23, 2021 - B.Winter  : adapt to CanAM5 and F90 syntax
@@ -41,7 +41,6 @@ contains
   integer, intent(in) :: nfext  !< unit number of external file: nussad=32
   !
   ! * Arrays for cross-sections read in from external file
-  real, dimension(nlat,levssad), intent(in) :: ai, am
   integer, dimension(levssad), intent(in) :: lsad
   !
   ! * Output 3-D pak fields (current and target).
@@ -59,6 +58,7 @@ contains
   integer :: i, iiday, imo, imot, inday, j, jend, jne, jnp, jse, jsp, jstart
   integer :: l, maxx, nc4to8, ni, nl, nlatq, nlath
   logical :: ok
+  real, dimension(nlat,levssad) :: ai, am
 
 ! ------------------------------------------------------------------------------
 
@@ -180,8 +180,7 @@ contains
 
 ! -----------------------------------------------------------------------------
 
-  subroutine getsfsa (sfsapak, sfsapal, nlon, nlat, ijpak, &
-                      iday, kount, nf, gg, ngg)
+  subroutine getsfsa (sfsapak, sfsapal, nlon, nlat, ijpak, iday, kount, nf)
   ! ----------------------------------------------------------------------------
   ! * Aug 19/2021 - B. Winter: modify to interpolate incoming SO4 horizontally
   ! * Sep 28/2004 - D. Plummer
@@ -202,9 +201,10 @@ contains
 
   integer, intent(in) :: nf      !< unit number of file to open: nuso4=33
   integer, intent(in) :: ijpak   !< ijpak = lonsl*ilat+1 = (128*(64/32)+1)
-  integer, intent(in) :: iday, kount, ngg, nlat, nlon
-  real, dimension(ngg), intent(in) :: gg
+  integer, intent(in) :: iday, kount, nlat, nlon
   real, dimension(ijpak,nlso4), intent(out) :: sfsapak, sfsapal
+
+  real, dimension(nlon, nlat) :: gg
 
   integer*4 :: mynode
   common /mpinfo/ mynode
@@ -253,7 +253,7 @@ contains
 ! ----------------------------------------------------------------------------
 
   subroutine getemis (sfempak, sfempal, nf, nlon, nlat, &
-                      ijpak, iday, kount, idyovr, gg, ngg, namts)
+                      ijpak, iday, kount, idyovr, namts)
 
 ! ------------------------------------------------------------------------------
 ! Read in monthly 2-D emission files
@@ -271,12 +271,12 @@ contains
 
   integer, intent(in) :: nf  !< unit number of file to read: nusfcem=30
   integer, intent(in) :: ijpak   !< ijpak = lonsl*ilat+1 (128*(64/32)+1)
-  integer, intent(in) :: iday, idyovr, kount, namts, ngg, nlon, nlat
-  real, dimension(ngg), intent(in) :: gg
+  integer, intent(in) :: iday, idyovr, kount, namts, nlon, nlat
   real, dimension(ijpak), intent(out) :: sfempak, sfempal
 
   integer :: incy, m, mbuf2, n
 
+  real, dimension(nlon, nlat) :: gg
   integer :: iyear, imdh, myrssti, isavdts
   common /keeptim/ iyear, imdh, myrssti, isavdts
 
@@ -316,7 +316,7 @@ contains
 ! ----------------------------------------------------------------------------
 
   subroutine getacem (acempak, acempal, lace, nf, nlon, nlat, ijpak,  &
-                      iday, kount, gg, ngg, namts)
+                      iday, kount, namts)
   !
   ! Called by gcm18_init.h and gcm18.F90
   !
@@ -326,12 +326,12 @@ contains
 
   integer, intent(in) :: nf  !< unit number of file to read: nuacftem=31
   integer, intent(in) :: ijpak   !< ijpak = lonsl*ilat+1 (128*(64/32)+1)
-  integer, intent(in) :: iday, kount, namts, ngg, nlat, nlon
+  integer, intent(in) :: iday, kount, namts, nlat, nlon
   integer, dimension(nlvarc), intent(in) :: lace
-  real, dimension(ngg), intent(in) :: gg
 
   real, dimension(ijpak,nlvarc), intent(out) :: acempak, acempal
 
+  real, dimension(nlon, nlat) :: gg
   integer :: i, k, m, n, incy, mbuf2
 
   integer :: iyear, imdh, myrssti, isavdts

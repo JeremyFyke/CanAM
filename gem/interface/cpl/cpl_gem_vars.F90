@@ -8,11 +8,10 @@
 
   logical :: cpl_ocn_L = .false.   ! Activate coupling with ocean
   logical :: cpl_rstn_L            ! Restart logic
-  logical :: cpl_init_L = .false.  ! Initialization check
-  logical :: cpl_debug_L = .false. ! Runtime debug flag
 
   ! Global and Physics grid dimensions
   integer :: cpl_phy_gni, cpl_phy_gnj, cpl_phy_lni, cpl_phy_lnj
+  integer :: cpl_lni_max, cpl_lnj_max
   integer :: cpl_lcl_i0, cpl_lcl_j0
   integer :: cpl_drv_gnk
 
@@ -25,6 +24,10 @@
   real    :: cpl_drv_delt
 
   integer, allocatable, dimension(:, :) :: glb_i0_j0
+
+  ! MPI RMA communication variables (in dev)
+  real, pointer, dimension(:) :: cpl_comm_data
+  integer :: cpl_window
 
   ! Coupler-init field arrays indices
   integer :: ind_flnd = 0
@@ -71,4 +74,6 @@
   character(len=16), allocatable, dimension(:)  :: cpl_recv_xch_names
   real, allocatable, target, dimension(:, :, :) :: cpl_recv_vars
 
+  real :: xlon1, xlat1, xlon2, xlat2
+  real, dimension(3, 3) :: rot_matrix
 end module

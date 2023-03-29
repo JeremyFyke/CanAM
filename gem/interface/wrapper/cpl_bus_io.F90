@@ -55,6 +55,7 @@
 
   else if (mode == "ZERO") then
    ! Zero out the coupling field accumulators in the Physics bus
+     if (.not. allocated(cpl_send_vars)) allocate(cpl_send_vars(lni, lnj, cpl_send_nvars))
      cpl_send_vars = 0.0
      l_maxx = l_minx + lni - 1
      l_maxy = l_miny + lnj - 1
@@ -64,6 +65,7 @@
         ier = phy_put(field, trim(cpl_send_bus_names(ivar)), F_npath='V', F_bpath='P', &
                       F_quiet=.true.)
      end do
+     if (allocated(cpl_send_vars)) deallocate(cpl_send_vars)
   end if
 
   return

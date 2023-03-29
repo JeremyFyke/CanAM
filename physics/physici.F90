@@ -16,7 +16,9 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
                    sgj, shj, sgbj, shtj, dsgj, dshj,      &
                    radj,   arearow,  ilsl, jl,  dlonrow,  &
                    ivtau, dtadv,  lev, il1, il2, ilgp,    &
-                   itrac, phys_arrays)
+                   itrac, phys_arrays,                    &
+                   ! These are non-zero when gas-chem runs in MAM config
+                   ihymrg, ihyfrc)
   !
   !     * Sep 07/2021 - B. Winter   - Added interface for gas-phase chemistry
   !     * Apr 19/2021 - M. Lazare/
@@ -576,7 +578,8 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   use agcm_types_mod,   only: phys_arrays_type
   use agcm_types_mod,   only: phys_options
   use agcm_types_mod,   only: phys_diag
-  use tracers_info_mod, only: iiwc, ilwc, ih2o, ico2, ibcy, offset_co2_mmr_lowlevp
+  use tracers_info_mod, only: iiwc, ilwc, ih2o, ico2, ibcy, itta, ittb, itn5, &
+                              itnx, offset_co2_mmr_lowlevp
   use tileinfo_mod,     only: iosic, iowat, iulak, irlic
   use radcons_mod,      only: rmco2
 
@@ -602,6 +605,8 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   integer, intent(in) :: ivtau  !< Switch for type of stratospheric aerosol \f$[unitless]\f$
   integer, intent(in) :: jlat
   integer, intent(in) :: lev    !< Number of vertical levels plus 1 \f$[unitless]\f$
+  integer, intent(in) :: ihymrg !< level index where the tropospheric hybrid tracers merge with the stratospheric mixing ratio tracers
+  integer, intent(in) :: ihyfrc !< level index where the hybrid tracer is forced to zero
   !
   !     * i/o arrays transformed from spectral domain.
   !
@@ -703,7 +708,9 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   data ncdim,nadim /15,4/
 
   ! Local gas-phase chemistry variables
+  real :: ctx1, dx1, dx2, prx1, xlv1, xlv2
   real, dimension(ilg)        :: cszchem
+  real, dimension(ilg,ilev+1,2) :: trprtw
   !
   !     * general internal work space.
   !
@@ -966,6 +973,70 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   end do
   !
   !==================================================================
+  if (phys_options%gas_chem .and. phys_options%mam) then
+    !
+    ! Modify partitioning of tropospheric and stratospheric tracers to maintain
+    ! the desired separation. Currently there are two tracer indices for NOx
+    ! (itnx and itta) and for HNO3 (itn5 and ittb).
+    ! The level of the merging between the two domains is given by the variable
+    ! IHYMRG set in core18p.F90.
+    ! Tracers in the wrong domain are decayed to zero with a time constant of
+    ! 10 days at the interface, decreasing to two days at the surface.
+
+    do l = 2, ihymrg+1
+      xlv1 = real(l)
+      xlv2 = real(ihymrg+1)
+      ctx1 = 8.208e+05*(xlv1/xlv2)**3 + 4.32e+04
+      prx1 = 1.0 - exp(-1.0*dtadv/ctx1)
+
+      do il = il1, il2
+              dx1 = (xrow(il,l,itta) - 1.0e-20)*prx1
+        xrow(il,l,itnx) = xrow(il,l,itnx) + dx1
+        xrow(il,l,itta) = xrow(il,l,itta) - dx1
+
+        dx2 = (xrow(il,l,ittb) - 1.0e-20)*prx1
+        xrow(il,l,itn5) = xrow(il,l,itn5) + dx2
+        xrow(il,l,ittb) = xrow(il,l,ittb) - dx2
+      enddo
+    enddo
+
+    do l = ihymrg+2, lev
+      xlv1 = real(lev-L)
+      xlv2 = real(lev-ihymrg-1)
+      ctx1 = 8.568e+5*(xlv1/xlv2)**3 + 7.2e+03
+      prx1 = 1.0 - exp(-1.0*dtadv/ctx1)
+
+      do il = il1, il2
+              dx1 = (xrow(il,l,itnx) - 1.0e-20)*prx1
+        xrow(il,l,itnx) = xrow(il,l,itnx) - dx1
+        xrow(il,l,itta) = xrow(il,l,itta) + dx1
+
+        dx2 = (xrow(il,l,itn5) - 1.0e-20)*prx1
+        xrow(il,l,itn5) = xrow(il,l,itn5) - dx2
+        xrow(il,l,ittb) = xrow(il,l,ittb) + dx2
+      enddo
+    enddo
+
+    ! Save the partitioning between the two separate NOx and HNO3 tracers
+    ! to be used later.
+    do l = 2, lev
+      do il = il1, il2
+        trprtw(il,l,1) = xrow(il,l,itnx)/(xrow(il,l,itnx) + xrow(il,l,itta))
+        trprtw(il,l,2) = xrow(il,l,itn5)/(xrow(il,l,itn5) + xrow(il,l,ittb))
+      enddo
+    enddo
+
+    ! Combine the two NOx and HNO3 tracers for physics and chemistry
+    do l = 2, lev
+      do il = il1, il2
+        xrow(il,l,itnx) = xrow(il,l,itnx) + xrow(il,l,itta)
+        xrow(il,l,itn5) = xrow(il,l,itn5) + xrow(il,l,ittb)
+      enddo
+    enddo
+
+  else  ! gas_chem and MAM are off
+  !
+  ! ========================================================================
   !     * modify specific humidity to proxy methane oxidation.
   !     * note that below pref=50 mbs, there is no change.
   !     * relaxation time corresponds to (1/100) day.
@@ -974,32 +1045,34 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   !     * the methane mixing ratio plus the water vapour mixing ratio
   !     * is a constant, approximately 6.8 ppmv.
   !
-  qreff=6.8e-6*eps1
-  tauscal=100.   ! days
-  pbot1=5000.
-  ptop1=150.
-  pbot2=20.
-  ptop2=0.1
-  do l=1,ilev
-    do il=il1,il2
-      dzth(il,l) = dp(il,l) / grav
-      if (ph(il,l) <= pbot1) then
-        qmr = qrow(il,l) / (1. - qrow(il,l))
-        x = ((max(ph(il,l), ptop1)) / ptop1)**1.50
-        fact1 = 1. / (tauscal*daylnt*x)
-        !
-        fact2 = 0.0
-        if (ph(il,l) < pbot2) then
-          x = 6000.0*(ph(il,l) / pbot2)**4 + &
-                  0.4*(max(ph(il,l), ptop2) / ptop2)**1.5 + 2.6
-          fact2 = 1./(x*daylnt)
+    qreff=6.8e-6*eps1
+    tauscal=100.   ! days
+    pbot1=5000.
+    ptop1=150.
+    pbot2=20.
+    ptop2=0.1
+    do l=1,ilev
+      do il=il1,il2
+        dzth(il,l) = dp(il,l) / grav
+        if (ph(il,l) <= pbot1) then
+          qmr = qrow(il,l) / (1. - qrow(il,l))
+          x = ((max(ph(il,l), ptop1)) / ptop1)**1.50
+          fact1 = 1. / (tauscal*daylnt*x)
+          !
+          fact2 = 0.0
+          if (ph(il,l) < pbot2) then
+            x = 6000.0*(ph(il,l) / pbot2)**4 + &
+                    0.4*(max(ph(il,l), ptop2) / ptop2)**1.5 + 2.6
+            fact2 = 1./(x*daylnt)
+          end if
+          !
+          qmra = (qmr+fact1*dtadv*qreff) / (1.+(fact1+fact2)*dtadv)
+          qrow(il,l) = qmra / (1.+qmra)
         end if
-        !
-        qmra = (qmr+fact1*dtadv*qreff) / (1.+(fact1+fact2)*dtadv)
-        qrow(il,l) = qmra / (1.+qmra)
-      end if
+      end do
     end do
-  end do
+  endif  ! end conditional on gas_chem and MAM
+  !
   !=======================================================================
   ! * Envelope gravity-wave drag and roof drag.
   !
@@ -1060,9 +1133,9 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   !       ----------------------------------------------
   !
   !=======================================================================
-  !     * store temperature in unotnd prior to convection, to be passed
-  !     * as input to radiation which is consistent with cloud optical properties.
-  !     * also calculate layer thickness to be used in several places.
+  ! * store temperature in unotnd prior to convection, to be passed
+  ! * as input to radiation which is consistent with cloud optical properties.
+  ! * also calculate layer thickness to be used in several places.
   !
   rog=rgas/grav
   do l = 1, ilev
@@ -1123,7 +1196,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   if (phys_options%gas_chem) then
 
      call gas_chem(phys_arrays, xrow, qrow, throw, tfrow, pressg, shj, shtj, &
-                   cszchem, saverad, dtadv, kount, msg, il1, il2, ilg)
+                   cszchem, saverad, delt, dtadv, kount, msg, il1, il2, ilg)
   end if
   !
   !=======================================================================
@@ -1271,13 +1344,45 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   phys_arrays%depbrow(il1:il2)=depbrol(il1:il2)
   !=======================================================================
   !
-  !     * accumulate the surface flux (real :: or implied).
+  ! * Accumulate the surface flux (real or implied).
   !
   do n=1,ntrac
     do il=il1,il2
       phys_arrays%xfsrow(il,n) = phys_arrays%xfsrow(il,n) + phys_arrays%xsfxrow(il,n)*saverad
     end do
   end do
+  !
+  if (phys_options%gas_chem .and. phys_options%mam) then
+    ! Repartition the NOx and HNO3 at the end of physics. Force all NOx to the
+    ! stratospheric tracer from the mid-stratosphere and up.
+
+    if (ihyfrc > 0) then
+      do l = 2, ihyfrc+1
+        do il = il1, il2
+          xrow(il,l,itnx) = xrow(il,l,itnx) - 1.0e-20
+          xrow(il,l,itta) = 1.0e-20
+          xrow(il,l,itn5) = xrow(il,l,itn5) - 1.0e-20
+          xrow(il,l,ittb) = 1.0e-20
+        enddo
+      enddo
+    endif
+
+    do l = ihyfrc+2, lev
+      do il = il1, il2
+        xrow(il,l,itta) = (1.0 - trprtw(il,l,1))*xrow(il,l,itnx)
+        xrow(il,l,ittb) = (1.0 - trprtw(il,l,2))*xrow(il,l,itn5)
+      enddo
+    enddo
+
+    do l = ihyfrc+2, lev
+      do il = il1, il2
+        xrow(il,l,itnx) = trprtw(il,l,1)*xrow(il,l,itnx)
+        xrow(il,l,itn5) = trprtw(il,l,2)*xrow(il,l,itn5)
+      enddo
+    enddo
+
+  endif ! end conditional on gas_chem and MAM
+  !
   !=======================================================================
   !     * calculate tendencies for temperature, specific humidity and
   !     * tracers. also output final specific humidity and tracer

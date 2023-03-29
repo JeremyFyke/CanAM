@@ -213,6 +213,7 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
   use tileinfo_mod,      only : iowat, iulak
   use cosp_defs
   use physics_mod,       only : physici
+  use chem_params_mod,   only : ihyfrc, ihymrg
   !
   implicit none
   real, intent(in) :: alfmod
@@ -517,6 +518,18 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
   call levcal3 (sgbj, shtj, sgj,shj, dsgj, dshj, &
                 ag, bg, ah, bh, acg, bcg, ach, bch, pressg, &
                 ilev, ilev + 1, ilg, il1, il2, j, ptoit)
+
+  ihymrg = 0
+  ihyfrc = 0
+  if (phys_options%gas_chem .and. phys_options%mam) then
+    ! Set IHYMRG, the level index where the tropospheric hybrid tracers merge
+    ! with the stratospheric mixing ratio tracers,
+    ! and IHYFRC, the level index where the hybrid tracer is forced to zero.
+    do l = 1, ilev
+      if (ach(l)/1.0e5+bch(l) < 0.3)  ihymrg = l
+      if (ach(l)/1.0e5+bch(l) < 0.02) ihyfrc = l
+    enddo
+  endif
   !
   call calcw (wg, phys_arrays%ometrow, &
               cg, ug, vg, tg, psdlg, psdpg, pressg, &
@@ -777,7 +790,9 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
                 sgj, shj, sgbj, shtj, dsgj, dshj,      &
                 radjn, arearow,  ilsl, jl,     dlon,   &
                 ivtau, dtadv, lev, il1, il2, ilg_tp,   &
-                itrac, phys_arrays)
+                itrac, phys_arrays,                    &
+                ! These are non-zero when gas-chem runs in MAM config
+                ihymrg, ihyfrc)
 
   call physici_exit_checkpoint%capture(               &
     xg, xtg, xorow, ug, utg, vg, vtg, tg, ttg,        &

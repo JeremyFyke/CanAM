@@ -16,8 +16,8 @@ contains
                     acemphs, sfemrow, vddprow,             &
                     vdsfrow, sfsaphs, clifrow, heatch,     &
                     csalrol, ssadphs, pressg, shj, shtj,   &
-                    throw, tfrow, cszchem, dtadv, saverad,  &
-                    iday, kount, il1, il2, msg, nbs)
+                    throw, tfrow, cszchem, delt, dtadv,    &
+                    saverad, iday, kount, il1, il2, msg, nbs)
 
   ! NB: Called by physici.F90. Main point of entry for gas-phase chemistry.
   !     Calls photolysis2.f, jayno.f, mamchmf2.f, chemheat.f.
@@ -46,7 +46,7 @@ contains
 
   integer, intent(in) :: iday, kount, il1, il2, msg, nbs
 
-  real, intent(in) :: dtadv, saverad
+  real, intent(in) :: delt, dtadv, saverad
   real, dimension(ilg), intent(in) :: cszchem, pressg, vdsfrow
 
   real, dimension(ilg,ilev),   intent(in) :: acemphs, clifrow, sfsaphs
@@ -146,7 +146,7 @@ contains
   do i = il1, il2
     do k = kst1, kst2, -1
       if (delm(i,k) >= -2.0 .and. 0.5*(delm(i,k-1) + delm(i,k-2)) >= -2.0 &
-                            .and. indxtrp(i) == 1) indxtrp(i)=k
+                            .and. indxtrp(i) == kst2) indxtrp(i)=k
     enddo
   enddo
 

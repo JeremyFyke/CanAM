@@ -54,6 +54,10 @@ module chem_params_mod
   ! required by subroutine physici.F90
   integer, dimension(jpwetr) :: irnpos   !< tracers undergoing wet deposition
 
+  ! Level indices for hybrid tracers
+  integer :: ihyfrc=0   !< level index where tropospheric hybrid tracers merge with the stratospheric mixing ratio tracers
+  integer :: ihymrg=0   !< level index where the hybrid tracer is forced to zero
+
   ! Constants for Henry's Law used for moderately soluble species.
   ! The last three are assumed to be almost completely in liquid phase.
   ! These are from JPL-2015 and give c_aq/c_gas (mol/L/atm) but have been

@@ -3,15 +3,12 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
-                   thflx,cdm,cvsg,pressg, &
-                   dt,msg,il1,il2,ilg,ilev, &
-                   ntrac,qt,hmn,dsr,chi,rrl,cpm,dsmix,hint, &
-                   qint,tvppbl,tau,xint,sxflx, &
-                   bcr,zer,qtn,hmnn, &
-                   almx,almc,vmodl, &
-                   almix,  dhldz,   drwdz, &
-                   imxl,cndrol,deprol,xlwrol,xicrol)
+subroutine nlclmx8(xrow, qh, th, p, z, zf, dshj, shxkj, &
+                   sqflx, tqflx, shflx, thflx, cdm, cvsg, pressg, &
+                   dt, msg, il1, il2, ilg, ilev, ntrac, &
+                   qt, hmn, dsr, chi, rrl, cpm, &
+                   zer, almx, almc, vmodl, &
+                   imxl, cndrol, deprol, xlwrol, xicrol)
 
   !
   !     * may 03/2018 - n.mcfarlane. added code to prevent statcld crashes.
@@ -119,11 +116,6 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
   real, intent(in), dimension(ilg) :: cdm !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
   real, intent(in), dimension(ilg) :: zer !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: qtn !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: hmnn !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: almix !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: dhldz !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: drwdz !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: vmodl !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: dsr !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: chi !< Variable description\f$[units]\f$
@@ -135,16 +127,8 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
   real, intent(inout), dimension(ilg,ilev) :: deprol   !<Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: xlwrol   !<Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: xicrol   !<Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: dsmix        !<Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: hint         !<Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: qint         !<Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: tvppbl !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: tau !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: bcr !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ntrac) :: xint !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ntrac) :: sxflx !< Variable description\f$[units]\f$
 
-  integer, intent(inout), dimension(ilg) :: imxl !< Variable description\f$[units]\f$
+  integer, intent(out), dimension(ilg) :: imxl !< Variable description\f$[units]\f$
   !
   real :: acor1
   real :: acort
@@ -156,9 +140,9 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
   real :: dqsum
   real :: drdqv
   real :: dst
+  real :: dtfac
   real :: dz
   real :: expm1
-  real :: fac
   integer :: icall
   integer :: icvsg
   integer :: idum
@@ -181,6 +165,7 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
   real :: tpot
   real :: tpv
   real :: tqflxt
+  real*8 :: tqflxt_8
   real :: tv
   real :: tvpot
   real :: ustar
@@ -205,12 +190,25 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
   real, dimension(ilg) :: x !< Variable description\f$[units]\f$
   real, dimension(ilg) :: qcwvar
   real, dimension(ilg) :: acor !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: almix !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: dhldz !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: drwdz !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: hmnn !< Variable description\f$[units]\f$
   real, dimension(ilg) :: hmnmin !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: qtn !< Variable description\f$[units]\f$
   real, dimension(ilg) :: qtmin !< Variable description\f$[units]\f$
   real, dimension(ilg) :: qcw !< Variable description\f$[units]\f$
   real, dimension(ilg) :: zclf !< Variable description\f$[units]\f$
   real, dimension(ilg) :: zcraut !< Variable description\f$[units]\f$
   real, dimension(ilg) :: ssh !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: bcr !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: dsmix        !<Variable description\f$[units]\f$
+  real, dimension(ilg) :: hint         !<Variable description\f$[units]\f$
+  real, dimension(ilg) :: qint         !<Variable description\f$[units]\f$
+  real, dimension(ilg) :: tvppbl !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: tau !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntrac) :: xint !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntrac) :: sxflx !< Variable description\f$[units]\f$
   real, dimension(ilg,ilev) :: sigma !< Variable description\f$[units]\f$
   !
   !=======================================================================
@@ -280,16 +278,20 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
         !
         !         * liq. water static energy and total water at top of mixed layer.
         !
-        fac = grav/(pressg(il) * dsmix(il))
+        dtfac = dt * grav/(pressg(il) * dsmix(il))
         weigh = min(max(tau(il)/(tau(il) + dt),zero),one)
         hmnmin(il) = min(hmnmin(il),hmn(il,l + 1))
-        thflxt = min(thflx(il),shflx(il) + ysec * hmnmin(il)/(dt * fac))
+        thflxt = min(thflx(il),shflx(il) + ysec * hmnmin(il)/dtfac)
         qtmin(il) = min(qtmin(il),qt(il,l + 1))
-        tqflxt = min(tqflx(il),sqflx(il) + ysec * qtmin(il)/(dt * fac))
+        tqflxt = min(tqflx(il),sqflx(il) + ysec * qtmin(il)/dtfac)
+        tqflxt_8 = min(tqflx(il),sqflx(il) + dble(ysec * qtmin(il))/dtfac)
         hmnn(il) = weigh * hmn(il,l + 1) + (1. - weigh) * hint(il)/dsmix(il) &
-                   + dt * fac * (shflx(il) - thflxt)
-        qtn (il) = weigh * qt (il,l + 1) + (1. - weigh) * qint(il)/dsmix(il) &
-                   + dt * fac * (sqflx(il) - tqflxt)
+                   + dtfac * (shflx(il) - thflxt)
+!        qtn (il) = weigh * qt (il,l + 1) + (1. - weigh) * qint(il)/dsmix(il) &
+!                   + dtfac * (sqflx(il) - tqflxt)
+        qtn (il) = real(weigh * dble(qt (il,l + 1)) + &
+                   (1. - weigh) * dble(qint(il))/dble(dsmix(il)) + &
+                   dtfac * (sqflx(il) - tqflxt_8))
         if (qtn(il) <= 0. ) call wrn('NLCLMX8', - 1)
         !       qt(il,l)=max(qt(il,l),0.)
         !
@@ -378,10 +380,10 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
             !             * perform semi-implicit time integration to determine
             !             * thermodynamic properties.
             !
-            fac = grav/(pressg(il) * dsmix(il))
+            dtfac = dt * grav/(pressg(il) * dsmix(il))
             weigh = min(max(tau(il)/(tau(il) + dt),0.),1.)
             xrow(il,l,n) = weigh * xrow(il,l,n) + (1. - weigh) * xint(il,n) &
-                               /dsmix(il) + dt * fac * sxflx(il,n)
+                               /dsmix(il) + dtfac * sxflx(il,n)
           end if
         end do
       end do ! loop 460
@@ -404,9 +406,9 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
   do l = ilev,msg + 1, - 1
     do il = il1,il2
       if (l >= imxl(il) ) then
-        fac = grav/(pressg(il) * dsmix(il))
+        dtfac = dt * grav/(pressg(il) * dsmix(il))
         weigh = min(max(tau(il)/(tau(il) + dt),zero),one)
-        dq1 = dt * fac * sqflx(il)
+        dq1 = dtfac * sqflx(il)
         dq2 = (1. - weigh) * (qint(il)/dsmix(il) - qt(il,l))
         dqsum = dq1 + dq2
         if (dqsum + qt(il,l) < 0.) then
@@ -431,12 +433,12 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
         !
         !         * liq. water static energy and total water.
         !
-        fac = grav/(pressg(il) * dsmix(il))
+        dtfac = dt * grav/(pressg(il) * dsmix(il))
         weigh = min(max(tau(il)/(tau(il) + dt),zero),one)
         hmnn(il) = weigh * hmn(il,l) + (1. - weigh) * hint(il)/dsmix(il) &
-                   + dt * fac * shflx(il)
+                   + dtfac * shflx(il)
         qtnadj = qt(il,l) + acor(il) * ((1. - weigh) * (qint(il)/ &
-                 dsmix(il) - qt(il,l)) + dt * fac * sqflx(il))
+                 dsmix(il) - qt(il,l)) + dtfac * sqflx(il))
         qtn (il) = qtnadj
         if (qtn(il) <= 0. ) call wrn('NLCLMX8', - 2)
         !         qtn(il)=max(qtn(il),0.)

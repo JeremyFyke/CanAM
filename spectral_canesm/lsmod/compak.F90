@@ -348,8 +348,6 @@ save
     deallocate(eco2pak  )
     deallocate(eco2pal  )
     deallocate(fcoopak  )
-    deallocate(ilslpak  )
-    deallocate(jlpak    )
     deallocate(latupak  )
     deallocate(latdpak  )
     deallocate(lonupak  )

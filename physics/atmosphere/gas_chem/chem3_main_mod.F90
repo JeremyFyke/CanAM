@@ -75,7 +75,7 @@ contains
   integer, dimension(ilg) :: indxtrp, indxlst
 
   integer :: i, k, n, idx, intwv, kst1, kst2
-  real :: prx1, prx2, qconst, rdelt, pre90em, sf6bc
+  real :: prx1, prx2, qconst, pre90em, sf6bc
 
   ! For debugging
   integer*4 :: mynode
@@ -310,19 +310,19 @@ contains
 
   ! Half-step of dry deposition
    do i = il1, il2
-     xrow(i,ilev,itx1) = xrow(i,ilev,itx1)*exp(-1.0*rdelt*vddprow(i,1)*delzi(i))
+     xrow(i,ilev,itx1) = xrow(i,ilev,itx1)*exp(-0.5*dtadv*vddprow(i,1)*delzi(i))
    enddo
 
   ! Full step of chemistry in the troposphere
   do i = il1, il2
     do k = indxtrp(i), ilev
-      xrow(i,k,itx1) = xrow(i,k,itx1) * exp(-2.0*rdelt*oxlfr(i,k))
+      xrow(i,k,itx1) = xrow(i,k,itx1) * exp(-1.0*dtadv*oxlfr(i,k))
     enddo
   enddo
 
   ! Half-step of dry deposition
   do i = il1, il2
-    xrow(i,ilev,itx1) = xrow(i,ilev,itx1) * exp(-1.0*rdelt*vddprow(i,1)*delzi(i))
+    xrow(i,ilev,itx1) =xrow(i,ilev,itx1) * exp(-0.5*dtadv*vddprow(i,1)*delzi(i))
   enddo
   !
   ! The E90 tracer
@@ -336,7 +336,7 @@ contains
   pre90em = 2.68470243e+11
 
   ! Half-step of emissions into the bottom two layers
-  prx1 = 0.5 * pre90em * rdelt
+  prx1 = 0.25 * pre90em * dtadv
   do k = ilev-1, ilev
     do i = il1, il2
       xrow(i,k,itx2) = xrow(i,k,itx2) + prx1/delm(i,k)
@@ -344,7 +344,7 @@ contains
   enddo
 
   ! Full step of chemistry
-  prx2 = exp( -2.0*rdelt/(90.0*86400.0) )
+  prx2 = exp( -1.0*dtadv/(90.0*86400.0) )
   do k = 1, ilev
     do i = il1, il2
       if(xrow(i,k,itx2) > 1.0e-16) xrow(i,k,itx2) = prx2*xrow(i,k,itx2)
@@ -352,7 +352,7 @@ contains
   enddo
 
   ! Half-step of emissions into the bottom two layers
-  prx1 = 0.5 * pre90em * rdelt
+  prx1 = 0.25 * pre90em * dtadv
   do k = ilev-1, ilev
     do i = il1, il2
       xrow(i,k,itx2) = xrow(i,k,itx2) + prx1/delm(i,k)
@@ -361,7 +361,7 @@ contains
 
   ! Modified age of air tracer: now using inert SF6-like tracer with a
   ! linearly increasing concentration at the surface.
-  sf6bc = 2.0e-12 + 2.0e-12*float(kount)*rdelt/(365.0*86400.0)
+  sf6bc = 2.0e-12 + 2.0e-12*float(kount)*delt/(365.0*86400.0)
   do k = ilev-6, ilev
     do i = il1, il2
       xrow(i,k,itx3) = sf6bc

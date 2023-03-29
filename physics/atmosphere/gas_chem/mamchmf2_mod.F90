@@ -14,7 +14,7 @@ contains
   subroutine mamchmf2 (arj, ark, chltrow, chlsrow, chdgrow, csadrow, wflxrow, &
                        emisln, acemphs, sfemrow, vddprow, vdsfrow, sfsaphs,   &
                        ssadphs, qtemp, airrow, delm, delzi, oxlfr, indxtrp,   &
-                       indxlst, pcdelt, saverad, kount, il1, il2, msg,        &
+                       indxlst, dtadv, saverad, kount, il1, il2, msg,        &
             qOx, qNOx   , qClOx  , qBrOx   , qHNO3  , qHOx  , qHNO4 , qN2O,   &
            qHBr, qCH4   , qCO    , qCH2O   , qCH3OOH, qH2   , qHCl  , qClONO2,&
          qCFC11, qCFC12 , qCCl4  , qCH3CCl3, qHCFC22, qCH3Cl, qCH3Br, qCHBr3, &
@@ -59,7 +59,7 @@ contains
   integer, intent(in) :: il1, il2, kount, msg
   integer, dimension(ilg), intent(in) :: indxlst, indxtrp
 
-  real, intent(in) :: pcdelt, saverad
+  real, intent(in) :: dtadv, saverad
   real, dimension(ilg), intent(in) :: delzi
   real, dimension(ilg), intent(in) :: vdsfrow  !< surface (2-D) emission field (molecules/cm^2/sec)
   real, dimension(ilg,ilev), intent(in) :: acemphs !< aircraft NOx emissions (molecules/cm^3/sec)
@@ -284,13 +284,13 @@ contains
   ! lightning emissions
   do k = msg+1, ilev
     do i = il1, il2
-      an2(8,i,k) = an2(8,i,k) + emisln(i,k) * airrow(i,k) * 0.5*pcdelt
+      an2(8,i,k) = an2(8,i,k) + emisln(i,k) * airrow(i,k) * 0.5*dtadv
     enddo
   enddo
 
   ! aircraft emissions
-  xf1 = 0.95 * 0.5 * pcdelt
-  xf2 = 0.05 * 0.5 * pcdelt
+  xf1 = 0.95 * 0.5 * dtadv
+  xf2 = 0.05 * 0.5 * dtadv
   do k = msg, ilev
     do i = il1, il2
       an2(8,i,k) = an2(8,i,k) + xf1*acemphs(i,k)
@@ -304,11 +304,11 @@ contains
   do k = ilev-1, ilev
     do i = il1, il2
       an2( 8,i,k) = an2( 8,i,k) &
-                  + xf1*0.95 * sfemrow(i,5) * airrow(i,k)*0.5 * pcdelt/delm(i,k)
+                  + xf1*0.95 * sfemrow(i,5) * airrow(i,k)*0.5 * dtadv/delm(i,k)
       an2( 9,i,k) = an2( 9,i,k) &
-                  + xf1*0.05 * sfemrow(i,5) * airrow(i,k)*0.5 * pcdelt/delm(i,k)
+                  + xf1*0.05 * sfemrow(i,5) * airrow(i,k)*0.5 * dtadv/delm(i,k)
       an2(34,i,k) = an2(34,i,k) &
-                  + xf1*sfemrow(i,2) * airrow(i,k)*0.5 * pcdelt/delm(i,k)
+                  + xf1*sfemrow(i,2) * airrow(i,k)*0.5 * dtadv/delm(i,k)
     enddo
   enddo
 
@@ -317,22 +317,22 @@ contains
   k = ilev
   do i = il1, il2
     an2( 8,i,k) = an2( 8,i,k)   &
-                + 0.095*sfemrow(i,4) * airrow(i,k)*0.5 * pcdelt/delm(i,k)
+                + 0.095*sfemrow(i,4) * airrow(i,k)*0.5 * dtadv/delm(i,k)
     an2( 9,i,k) = an2( 9,i,k)   &
-                + 0.005*sfemrow(i,4) * airrow(i,k)*0.5 * pcdelt/delm(i,k)
+                + 0.005*sfemrow(i,4) * airrow(i,k)*0.5 * dtadv/delm(i,k)
     an2(34,i,k) = an2(34,i,k)   &
-                + 0.100*sfemrow(i,1) * airrow(i,k)*0.5 * pcdelt/delm(i,k)
+                + 0.100*sfemrow(i,1) * airrow(i,k)*0.5 * dtadv/delm(i,k)
   enddo
 
   xf1 = 1.0 / 6.0
   do k = ilev-6, ilev-1
     do i = il1, il2
       an2( 8,i,k) = an2( 8,i,k)   &
-                  + xf1*0.855*sfemrow(i,4) * airrow(i,k)*0.5 * pcdelt/delm(i,k)
+                  + xf1*0.855*sfemrow(i,4) * airrow(i,k)*0.5 * dtadv/delm(i,k)
       an2( 9,i,k) = an2( 9,i,k)   &
-                  + xf1*0.045*sfemrow(i,4) * airrow(i,k)*0.5 * pcdelt/delm(i,k)
+                  + xf1*0.045*sfemrow(i,4) * airrow(i,k)*0.5 * dtadv/delm(i,k)
       an2(34,i,k) = an2(34,i,k)   &
-                  + xf1*0.900*sfemrow(i,1) * airrow(i,k)*0.5 * pcdelt/delm(i,k)
+                  + xf1*0.900*sfemrow(i,1) * airrow(i,k)*0.5 * dtadv/delm(i,k)
     enddo
   enddo
 
@@ -343,13 +343,13 @@ contains
   do k = ilev-1, ilev
     do i = il1, il2
       an2( 8,i,k) = an2( 8,i,k)   &
-                  + xf1*0.475*sfemrow(i,6) * airrow(i,k)*0.5 * pcdelt/delm(i,k)
+                  + xf1*0.475*sfemrow(i,6) * airrow(i,k)*0.5 * dtadv/delm(i,k)
       an2( 9,i,k) = an2( 9,i,k)   &
-                  + xf1*0.025*sfemrow(i,6) * airrow(i,k)*0.5 * pcdelt/delm(i,k)
+                  + xf1*0.025*sfemrow(i,6) * airrow(i,k)*0.5 * dtadv/delm(i,k)
       an2(28,i,k) = an2(28,i,k)   &
-                  + xf1*0.500*sfemrow(i,6) * airrow(i,k)*0.5 * pcdelt/delm(i,k)
+                  + xf1*0.500*sfemrow(i,6) * airrow(i,k)*0.5 * dtadv/delm(i,k)
       an2(34,i,k) = an2(34,i,k)   &
-                  + xf1*sfemrow(i,3) * airrow(i,k)*0.5 * pcdelt/delm(i,k)
+                  + xf1*sfemrow(i,3) * airrow(i,k)*0.5 * dtadv/delm(i,k)
     enddo
   enddo
 
@@ -358,18 +358,18 @@ contains
   ! See vdep1 subroutine for the composition of vddprow.
 
   ! Diagnostic calculation of dry deposition flux (units of moles/m^2/sec)
-  xf1 = 1.0e4 * saverad / (6.0221415E23*pcdelt)
+  xf1 = 1.0e4 * saverad / (6.0221415E23*dtadv)
   k = ilev
 
   do i = il1, il2
     wflxrow(i,3) = wflxrow(i,3) + xf1*delm(i,k)*an2(28,i,k)/airrow(i,k) &
-                 * (1.0 - exp(-0.5*pcdelt*vddprow(i,3)*delzi(i)))
+                 * (1.0 - exp(-0.5*dtadv*vddprow(i,3)*delzi(i)))
     wflxrow(i,4) = wflxrow(i,4) + xf1*delm(i,k)*an2( 2,i,k)/airrow(i,k) &
-                 * (1.0 - exp(-0.5*pcdelt*vddprow(i,1)*delzi(i)))
+                 * (1.0 - exp(-0.5*dtadv*vddprow(i,1)*delzi(i)))
     wflxrow(i,5) = wflxrow(i,5) + xf1*delm(i,k)*an2( 9,i,k)/airrow(i,k) &
-                 * (1.0 - exp(-0.5*pcdelt*vddprow(i,2)*delzi(i)))
+                 * (1.0 - exp(-0.5*dtadv*vddprow(i,2)*delzi(i)))
     wflxrow(i,6) = wflxrow(i,6) + xf1*delm(i,k)*an2( 2,i,k)/airrow(i,k) &
-                 * (1.0 - exp(-0.5*pcdelt*vdsfrow(i)*delzi(i)))
+                 * (1.0 - exp(-0.5*dtadv*vdsfrow(i)*delzi(i)))
   enddo
 
   ! Add dry deposition of HBr and HCl, assuming deposition velocity is equal
@@ -377,14 +377,14 @@ contains
   k = ilev
 
   do i = il1, il2
-    an2( 2,i,k) = an2( 2,i,k) * exp(-0.5*pcdelt*vddprow(i,1)*delzi(i))
-    an2( 9,i,k) = an2( 9,i,k) * exp(-0.5*pcdelt*vddprow(i,2)*delzi(i))
-    an2(16,i,k) = an2(16,i,k) * exp(-0.5*pcdelt*vddprow(i,3)*delzi(i))
-    an2(24,i,k) = an2(24,i,k) * exp(-0.5*pcdelt*vddprow(i,3)*delzi(i))
-    an2(28,i,k) = an2(28,i,k) * exp(-0.5*pcdelt*vddprow(i,3)*delzi(i))
-    an2(29,i,k) = an2(29,i,k) * exp(-0.5*pcdelt*vddprow(i,4)*delzi(i))
-    an2(32,i,k) = an2(32,i,k) * exp(-0.5*pcdelt*vddprow(i,5)*delzi(i))
-    an2(33,i,k) = an2(33,i,k) * exp(-0.5*pcdelt*vddprow(i,6)*delzi(i))
+    an2( 2,i,k) = an2( 2,i,k) * exp(-0.5*dtadv*vddprow(i,1)*delzi(i))
+    an2( 9,i,k) = an2( 9,i,k) * exp(-0.5*dtadv*vddprow(i,2)*delzi(i))
+    an2(16,i,k) = an2(16,i,k) * exp(-0.5*dtadv*vddprow(i,3)*delzi(i))
+    an2(24,i,k) = an2(24,i,k) * exp(-0.5*dtadv*vddprow(i,3)*delzi(i))
+    an2(28,i,k) = an2(28,i,k) * exp(-0.5*dtadv*vddprow(i,3)*delzi(i))
+    an2(29,i,k) = an2(29,i,k) * exp(-0.5*dtadv*vddprow(i,4)*delzi(i))
+    an2(32,i,k) = an2(32,i,k) * exp(-0.5*dtadv*vddprow(i,5)*delzi(i))
+    an2(33,i,k) = an2(33,i,k) * exp(-0.5*dtadv*vddprow(i,6)*delzi(i))
   enddo
 
   ! Calculate gas-phase reaction rates
@@ -470,7 +470,7 @@ contains
 
         call coefsetv2 (fb, an2(1:jpspcs,i,k), an0(1:jpspcs,i,k),          &
                         arj(1:jpntjv,i,k), ark(1:jpnrks,i,k), airrow(i,k), &
-                        pcdelt, co2_ppm )
+                        dtadv, co2_ppm )
 
         ijacdim = jpnewt
         if (machine==1 .and. intsize==1) then
@@ -526,7 +526,7 @@ contains
         ! Update the species not included in the Jacobian
         call semimpv2 (an2(1:jpspcs,i,k), an0(1:jpspcs,i,k), &
                        arj(1:jpntjv,i,k), ark(1:jpnrks,i,k), &
-                       airrow(i,k), pcdelt, co2_ppm )
+                       airrow(i,k), dtadv, co2_ppm )
 
         if (iclcl == 1) then
           iconv(i,k) = 1
@@ -552,7 +552,7 @@ contains
   ! Calculation of chemical diagnostics at the end of chemistry
   !
   call chdiag (chltrow, chlsrow, chdgrow, oxlfr, an2, an0, airrow, &
-               delm, arj, ark, co2_ppm, saverad, pcdelt, indxtrp,  &
+               delm, arj, ark, co2_ppm, saverad, dtadv, indxtrp,  &
                indxlst, il1, il2, ilg, ilev, ntrac, jpspcs)
 
   ! Supplementary diagnostic output of 3-D lightning NOx emission
@@ -585,7 +585,7 @@ contains
   call hetchem (an3(1,1,1), an3(1,1,2),  an3(1,1,3),  an3(1,1,4),  &
                 an3(1,1,5), an3(1,1,6),  an3(1,1,7),  an3(1,1,8),  &
                 an3(1,1,9), an3(1,1,10), an3(1,1,11), an3(1,1,12), &
-                qtemp, airrow, ssadphs, h2ocpy, csadwrk, pcdelt,   &
+                qtemp, airrow, ssadphs, h2ocpy, csadwrk, dtadv,   &
                 il1, il2, ilg, ilev, jphcsta, jphcsto)
 
   do k = 1, ilev
@@ -623,42 +623,42 @@ contains
   ! HALF TIMESTEP OF DRY DEPOSITION
   !
   ! Diagnostic calculation of dry deposition flux
-  xf1 = 1.0e4 * saverad / (6.0221415e23*pcdelt)
+  xf1 = 1.0e4 * saverad / (6.0221415e23*dtadv)
   k = ilev
 
   do i = il1, il2
     wflxrow(i,3) = wflxrow(i,3) + xf1*delm(i,k)*an2(28,i,k)/airrow(i,k) &
-                 * (1.0 - exp(-0.5*pcdelt*vddprow(i,3)*delzi(i)))
+                 * (1.0 - exp(-0.5*dtadv*vddprow(i,3)*delzi(i)))
     wflxrow(i,4) = wflxrow(i,4) + xf1*delm(i,k)*an2( 2,i,k)/airrow(i,k) &
-                 * (1.0 - exp(-0.5*pcdelt*vddprow(i,1)*delzi(i)))
+                 * (1.0 - exp(-0.5*dtadv*vddprow(i,1)*delzi(i)))
     wflxrow(i,5) = wflxrow(i,5) + xf1*delm(i,k)*an2( 9,i,k)/airrow(i,k) &
-                 * (1.0 - exp(-0.5*pcdelt*vddprow(i,2)*delzi(i)))
+                 * (1.0 - exp(-0.5*dtadv*vddprow(i,2)*delzi(i)))
     wflxrow(i,6) = wflxrow(i,6) + xf1*delm(i,k)*an2( 2,i,k)/airrow(i,k) &
-                 * (1.0 - exp(-0.5*pcdelt*vdsfrow(i)*delzi(i)))
+                 * (1.0 - exp(-0.5*dtadv*vdsfrow(i)*delzi(i)))
   enddo
 
   k = ilev
   do i = il1, il2
-    an2( 2,i,k) = an2( 2,i,k) * exp(-0.5*pcdelt*vddprow(i,1)*delzi(i))
-    an2( 9,i,k) = an2( 9,i,k) * exp(-0.5*pcdelt*vddprow(i,2)*delzi(i))
-    an2(16,i,k) = an2(16,i,k) * exp(-0.5*pcdelt*vddprow(i,3)*delzi(i))
-    an2(24,i,k) = an2(24,i,k) * exp(-0.5*pcdelt*vddprow(i,3)*delzi(i))
-    an2(28,i,k) = an2(28,i,k) * exp(-0.5*pcdelt*vddprow(i,3)*delzi(i))
-    an2(29,i,k) = an2(29,i,k) * exp(-0.5*pcdelt*vddprow(i,4)*delzi(i))
-    an2(32,i,k) = an2(32,i,k) * exp(-0.5*pcdelt*vddprow(i,5)*delzi(i))
-    an2(33,i,k) = an2(33,i,k) * exp(-0.5*pcdelt*vddprow(i,6)*delzi(i))
+    an2( 2,i,k) = an2( 2,i,k) * exp(-0.5*dtadv*vddprow(i,1)*delzi(i))
+    an2( 9,i,k) = an2( 9,i,k) * exp(-0.5*dtadv*vddprow(i,2)*delzi(i))
+    an2(16,i,k) = an2(16,i,k) * exp(-0.5*dtadv*vddprow(i,3)*delzi(i))
+    an2(24,i,k) = an2(24,i,k) * exp(-0.5*dtadv*vddprow(i,3)*delzi(i))
+    an2(28,i,k) = an2(28,i,k) * exp(-0.5*dtadv*vddprow(i,3)*delzi(i))
+    an2(29,i,k) = an2(29,i,k) * exp(-0.5*dtadv*vddprow(i,4)*delzi(i))
+    an2(32,i,k) = an2(32,i,k) * exp(-0.5*dtadv*vddprow(i,5)*delzi(i))
+    an2(33,i,k) = an2(33,i,k) * exp(-0.5*dtadv*vddprow(i,6)*delzi(i))
   enddo
 
   ! HALF TIMESTEP OF EMISSIONS
   !
   do k = msg+1, ilev
     do i = il1, il2
-      an2(8,i,k) = an2(8,i,k) + emisln(i,k)*airrow(i,k)*0.5*pcdelt
+      an2(8,i,k) = an2(8,i,k) + emisln(i,k)*airrow(i,k)*0.5*dtadv
     enddo
   enddo
 
-  xf1 = 0.95*0.5*pcdelt
-  xf2 = 0.05*0.5*pcdelt
+  xf1 = 0.95*0.5*dtadv
+  xf2 = 0.05*0.5*dtadv
   do k = msg+1, ilev
     do i = il1, il2
       an2(8,i,k) = an2(8,i,k) + xf1*acemphs(i,k)
@@ -671,11 +671,11 @@ contains
   do k=ilev-1,ilev
     do i=il1,il2
       an2( 8,i,k) = an2( 8,i,k)   &
-                  + xf1*0.95*sfemrow(i,5) * airrow(i,k)*0.5 * pcdelt/delm(i,k)
+                  + xf1*0.95*sfemrow(i,5) * airrow(i,k)*0.5 * dtadv/delm(i,k)
       an2( 9,i,k) = an2( 9,i,k)   &
-                  + xf1*0.05*sfemrow(i,5) * airrow(i,k)*0.5 * pcdelt/delm(i,k)
+                  + xf1*0.05*sfemrow(i,5) * airrow(i,k)*0.5 * dtadv/delm(i,k)
       an2(34,i,k) = an2(34,i,k)   &
-                  + xf1*sfemrow(i,2) * airrow(i,k)*0.5 * pcdelt/delm(i,k)
+                  + xf1*sfemrow(i,2) * airrow(i,k)*0.5 * dtadv/delm(i,k)
     enddo
   enddo
 
@@ -683,22 +683,22 @@ contains
   k=ilev
   do i=il1,il2
     an2( 8,i,k) = an2( 8,i,k)   &
-                + 0.095*sfemrow(i,4) * airrow(i,k)*0.5 * pcdelt/delm(i,k)
+                + 0.095*sfemrow(i,4) * airrow(i,k)*0.5 * dtadv/delm(i,k)
     an2( 9,i,k) = an2( 9,i,k)   &
-                + 0.005*sfemrow(i,4) * airrow(i,k)*0.5 * pcdelt/delm(i,k)
+                + 0.005*sfemrow(i,4) * airrow(i,k)*0.5 * dtadv/delm(i,k)
     an2(34,i,k) = an2(34,i,k)   &
-                + 0.100*sfemrow(i,1) * airrow(i,k)*0.5 * pcdelt/delm(i,k)
+                + 0.100*sfemrow(i,1) * airrow(i,k)*0.5 * dtadv/delm(i,k)
   enddo
 
   xf1 = 1.0/6.0
   do k=ilev-6,ilev-1
     do i=il1,il2
       an2( 8,i,k) = an2( 8,i,k)   &
-                  + xf1*0.855*sfemrow(i,4) * airrow(i,k)*0.5*pcdelt/delm(i,k)
+                  + xf1*0.855*sfemrow(i,4) * airrow(i,k)*0.5*dtadv/delm(i,k)
       an2( 9,i,k) = an2( 9,i,k)   &
-                  + xf1*0.045*sfemrow(i,4) * airrow(i,k)*0.5*pcdelt/delm(i,k)
+                  + xf1*0.045*sfemrow(i,4) * airrow(i,k)*0.5*dtadv/delm(i,k)
       an2(34,i,k) = an2(34,i,k)   &
-                  + xf1*0.900*sfemrow(i,1) * airrow(i,k)*0.5*pcdelt/delm(i,k)
+                  + xf1*0.900*sfemrow(i,1) * airrow(i,k)*0.5*dtadv/delm(i,k)
     enddo
   enddo
 
@@ -707,13 +707,13 @@ contains
   do k = ilev-1, ilev
     do i = il1, il2
       an2( 8,i,k) = an2( 8,i,k)   &
-                  + xf1*0.475*sfemrow(i,6) * airrow(i,k)*0.5*pcdelt/delm(i,k)
+                  + xf1*0.475*sfemrow(i,6) * airrow(i,k)*0.5*dtadv/delm(i,k)
       an2( 9,i,k) = an2( 9,i,k)   &
-                  + xf1*0.025*sfemrow(i,6) * airrow(i,k)*0.5*pcdelt/delm(i,k)
+                  + xf1*0.025*sfemrow(i,6) * airrow(i,k)*0.5*dtadv/delm(i,k)
       an2(28,i,k) = an2(28,i,k)   &
-                  + xf1*0.500*sfemrow(i,6) * airrow(i,k)*0.5*pcdelt/delm(i,k)
+                  + xf1*0.500*sfemrow(i,6) * airrow(i,k)*0.5*dtadv/delm(i,k)
       an2(34,i,k) = an2(34,i,k)   &
-                  + xf1*sfemrow(i,3) * airrow(i,k)*0.5 * pcdelt/delm(i,k)
+                  + xf1*sfemrow(i,3) * airrow(i,k)*0.5 * dtadv/delm(i,k)
     enddo
   enddo
 

@@ -96,7 +96,7 @@ module chem_params_mod
   integer, parameter :: jpiter=99 !< maximum number of iterations in the chemistry solver
 
   ! Limiting levels of the heterogeneous chemistry layer: these should point to
-  ! levels around 10hPa and 250hPa and differ for low (49 levels) and high-top 
+  ! levels around 10hPa and 270hPa and differ for low (49 levels) and high-top 
   ! (80 levels) configurations. The test for which configuration is in use will
   ! be done in mamchmf2_mod.F90.
   integer, parameter :: jphcsta_lo=32  !< top of het chem layer in low-top

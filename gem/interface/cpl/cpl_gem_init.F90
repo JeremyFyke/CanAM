@@ -6,8 +6,7 @@
  integer function cpl_gem_init (F_path_S, F_print_L, F_unout, F_dateo, F_dt,   &
                                 F_ni, F_nj, F_phy_gni, F_phy_gnj, F_nk,        &
                                 F_phy_i0, F_phy_j0,                            &
-                                F_biogeochem_l, F_river_routing_l, F_cplocn_l, &
-                                rank_within_grid)
+                                F_biogeochem_l, F_river_routing_l, F_cplocn_l)
    use cpl_gem_vars
    use wb_itf_mod,       only: WB_OK, wb_get
    use hgrid_wb,         only: hgrid_wb_get
@@ -26,9 +25,6 @@
                                    F_phy_gni, F_phy_gnj, F_phy_i0, F_phy_j0
    logical, intent(in)          :: F_biogeochem_l, F_river_routing_l, F_cplocn_l
    real   , intent(in)          :: F_dt
-
-   !--- intent(out)
-   integer, intent(out) :: rank_within_grid
 
    ! LOCAL
    integer :: phy_lcl_gid, phy_glb_gid, p_lcl_i0, p_lcl_j0, p_lni, p_lnj
@@ -64,7 +60,6 @@
 
    call rpn_comm_rank(RPN_COMM_GRID, cpl_myproc, istat)
    call rpn_comm_size(RPN_COMM_GRID, cpl_numproc, istat)
-   rank_within_grid = cpl_myproc
 
    !Setup coupler_init fields' array indices and names
    nvars = 0

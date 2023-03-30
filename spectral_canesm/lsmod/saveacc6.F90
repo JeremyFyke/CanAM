@@ -833,11 +833,11 @@
     call pkzeros2(petpak,ijpak,   1)
     call pkzeros2(uepak,ijpak,   1)
     !
-    call putgg(co2srfpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("CO2K"), 1)
-    call pkzeros2(co2srfpak, ijpak, 1)
     do n=1,ntrac
       call name2(nam,'XF',n)
       call putgg(xfspak (1,n), lon1, ilat, khem, npgg, k, nupr, nam, 1)
+      call name2(nam,'XK',n)
+      call putgg(xsrfpak(1,n), lon1, ilat, khem, npgg, k, nupr, nam, 1)
       call name2(nam,'VI',n)
       call putgg(xtvipak(1,n), lon1, ilat, khem, npgg, k, nupr, nam, 1)
       !

@@ -1232,13 +1232,18 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   end do ! loop 955
 
   !====================================================================
-  ! * Accumulate the lowest model level ("SURFACE") CO2 tracer field.
+  ! * Accumulate the lowest model level ("SURFACE") tracer fields.
   !
   do il = il1, il2
      rhoair = ph(il,ilev) / (rgas*throw(il,ilev))
-     phys_arrays%co2srfrow(il) = phys_arrays%co2srfrow(il) + &
-                                 xrow(il,ilev,ico2) * rhoair * saverad
+     do n = 1, ntrac
+        phys_arrays%xsrfrow(il,n) = phys_arrays%xsrfrow(il,n) + &
+                                    xrow(il,ilev,n) * rhoair * saverad
+     end do
   end do
+  ! * Accumulate the lowest model level ("SURFACE") CO2 tracer mixing ratio
+  ! * over the coupling intervals.
+  !
   if (phys_options%decoupled_bgc_co2) then
 !    for c4mip radiatively coupled simulation make ocean see pi co2
 !    i.e. biogeochemistry is decoupled

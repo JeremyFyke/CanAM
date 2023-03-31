@@ -50,7 +50,6 @@ module cpl_itf
     real(kind = REAL32), private :: gem_step
     integer, private :: myrank
     integer, private :: model_communicator                    ! comm that encapsulates the entire model comm world (ocn, cpl, agcm)
-    integer, private :: rank_within_gridcomm
     integer, private :: agcm_root_in_model_comm
     character(32), allocatable, dimension(:) :: send_sequence ! defines the order of variables to be sent to the coupler
     character(32), allocatable, dimension(:) :: recv_sequence ! defines the order of variables to be recv'd by the coupler
@@ -110,8 +109,7 @@ contains
             cpl_init = cpl_gem_init(F_path_S, F_print_L, F_unout, F_dateo, F_dt,   &
                                     F_ni, F_nj, F_phy_gni, F_phy_gnj, F_nk,        &
                                     F_phy_i0, F_phy_j0,                            &
-                                    F_biogeochem_l, F_river_routing_l, F_cplocn_L, &
-                                    rank_within_gridcomm)
+                                    F_biogeochem_l, F_river_routing_l, F_cplocn_L)
 
             gem_step = F_dt
             coupling_freq = F_isbeg

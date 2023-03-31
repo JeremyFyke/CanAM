@@ -78,8 +78,10 @@
   !     * CO2 concentration in ppv.
   real,   dimension(ilg,ilev)       :: co2chm !<
 
-  ! Fields required for wet deposition of gas-phase chemical species:
+  ! Local arrays for gas-phase chemistry:
   real, dimension(ilg, nwflx) :: wflxrox
+  real, dimension(ilg)        :: elccrox, elcgrox, elnirox  !< lightning diagnostics included in gas-phase chemistry
+  real, dimension(ilg,ilev)   :: emisln  !< 3D distribution of NOx emissions from lightning included in gas-phase chemistry
   !
   ! Local arrays for extra chemistry diagnostic fields
   real, dimension(ilg,ilev) :: phdrox !< Variable description\f$[units]\f$
@@ -209,8 +211,9 @@
               ilev, ilev-1, ilg, il1, il2, delt, dtadv, jlat, kount,  &
               phys_diag%xtrachem, phys_diag%xtraconv, ifizcon,        &
               ntrac, itrac, ipam, lstag,                              &
-              ! Optional variable for gas-phase chemistry
-              wflxrox, phys_options%gas_chem)
+              ! Variables for gas-phase chemistry, when switched on
+              phys_options%gas_chem, saverad, wflxrox, elnirox,       &
+              elcgrox, elccrox, emisln)
 
   if (phys_diag%xtrachem) then
      pa%wdd4row(il1:il2) =  pa%wdd4row(il1:il2) + wdd4rox(il1:il2) * saverad
@@ -257,8 +260,12 @@
      pa%cinhrow(il1:il2) = pa%cinhrow(il1:il2) + cinhrox(il1:il2) * saverad
   end if
 
+  ! Arrays used by gas-phase chemistry in conv17.
   if (phys_options%gas_chem) then
      pa%wflxrow(:, 1:2) = pa%wflxrow(:, 1:2) + wflxrox(:, 1:2)*saverad
+     pa%elccrow(:) = pa%elccrow(:) + elccrox(:)*saverad
+     pa%elcgrow(:) = pa%elcgrow(:) + elcgrox(:)*saverad
+     pa%elnirow(:) = pa%elnirow(:) + elnirox(:)*saverad
   end if
 
   if (phys_options%pla .and. phys_options%pam) then

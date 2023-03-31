@@ -11,7 +11,7 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
                      clrfr,clrfs,zfsubl,itrac,kount,ztmst, &
                      ntrac,ilg,il1,il2,ilev,lev, &
   ! Additional optional variable required by gas-phase chemistry
-                     wflxrow, switch_gas_chem)
+                     saverad, wflxrow, switch_gas_chem)
   !
   !**** *xtchemie5*  calculates dry and wet chemistry
   !
@@ -95,6 +95,7 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
+  real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
   logical, intent(in) :: lsvchem  !< Switch to save extra chemistry diagnostics \f$[unitless]\f$
   logical, intent(in) :: switch_gas_chem !< Switch for gas-phase chemistry \f$[unitless]\f$
   real, intent(in) :: ztmst
@@ -698,13 +699,16 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
         enddo
       enddo
 
+      ! Diagnostic wet deposition in units of moles/m^2/sec
+      ! => what is the magic number in the denominator?
       if (jt == irnpos(5)) then  ! irnpos(5)=itn5, the tracer index for HNO3
         do il = il1, il2
           atmp = 0.0
           do jk = 1, ilev
             atmp = atmp + zdep3d(il,jk)*dshj(il,jk)
           enddo
-          wflxrow(il,1) = wflxrow(il,1) + atmp*pcons2*pressg(il)
+          wflxrow(il,1) = wflxrow(il,1) &
+                        + saverad*atmp*pcons2*pressg(il)/0.02896
         enddo
       endif
 
@@ -714,7 +718,8 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
           do jk = 1, ilev
             atmp = atmp + zdep3d(il,jk)*dshj(il,jk)
           enddo
-          wflxrow(il,2) = wflxrow(il,2) + atmp*pcons2*pressg(il)
+          wflxrow(il,2) = wflxrow(il,2) &
+                        + saverad*atmp*pcons2*pressg(il)/0.02896
         enddo
       endif
 

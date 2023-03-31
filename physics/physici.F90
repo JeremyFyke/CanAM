@@ -962,9 +962,8 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
                 ilev, lev, il1, il2)
 
   ! relative humidity (computed as in diagnostics)
-  call layer_rh_diag(phys_arrays%rhrol, phys_arrays%tarol, phys_arrays%qarol, pressg, throw, &
-                     ilg, ilev, il1, il2)
-
+  call layer_rh_diag(phys_arrays%rhrol, phys_arrays%tarol, phys_arrays%qarol, &
+                     pressg, throw, ilg, ilev, il1, il2)
   !
   !* calculate pressure.
   do l = 1,ilev
@@ -1033,24 +1032,28 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
         xrow(il,l,itn5) = xrow(il,l,itn5) + xrow(il,l,ittb)
       enddo
     enddo
-
-  else  ! gas_chem and MAM are off
+  endif  ! end conditional on gas-phase chemistry in MAM mode
   !
   ! ========================================================================
-  !     * modify specific humidity to proxy methane oxidation.
-  !     * note that below pref=50 mbs, there is no change.
-  !     * relaxation time corresponds to (1/100) day.
   !
-  !     * this parametrization comes from obs that the sum of twice
-  !     * the methane mixing ratio plus the water vapour mixing ratio
-  !     * is a constant, approximately 6.8 ppmv.
+  ! * Modify the specific humidity to use as a proxy for methane oxidation.
+  ! * Note that below pref=50 hPa, there is no change.
+  ! * Relaxation time corresponds to (1/100) day.
   !
-    qreff=6.8e-6*eps1
-    tauscal=100.   ! days
-    pbot1=5000.
-    ptop1=150.
-    pbot2=20.
-    ptop2=0.1
+  ! * This parametrization comes from the observation that the sum of twice
+  ! * the methane mixing ratio plus the water vapour mixing ratio is a 
+  ! * constant, approximately 6.8 ppmv.
+  !
+  ! * This is calculated in high or low-lid mode, but chemistry must be off.
+  !
+  if (.not. phys_options%gas_chem) then
+    qreff   = 6.8e-6*eps1
+    tauscal = 100.   ! days
+    pbot1   = 5000.
+    ptop1   = 150.
+    pbot2   = 20.
+    ptop2   = 0.1
+
     do l=1,ilev
       do il=il1,il2
         dzth(il,l) = dp(il,l) / grav
@@ -1071,7 +1074,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
         end if
       end do
     end do
-  endif  ! end conditional on gas_chem and MAM
+  endif  ! end conditional on .not.gas_chem
   !
   !=======================================================================
   ! * Envelope gravity-wave drag and roof drag.
@@ -1223,7 +1226,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
                 docem1, docem2, docem3, docem4, dbcem1, dbcem2,                &
                 dbcem3, dbcem4, dsuem1, dsuem2, dsuem3, dsuem4, ogpp,          &
                 prerow, bsfrac, smfrac, fwatrow, fnrol, zspdso, zspdsbs, zsnm, &
-                iosic, iowat, irlic, iulak,                                    &
+                iosic, iowat, irlic, iulak,  radj,                             &
                 sicn_crt, saverad, isbeg, kount, dtadv, il1, il2, ilg)
   !
   !=======================================================================

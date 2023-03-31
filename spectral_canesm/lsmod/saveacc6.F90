@@ -1453,18 +1453,7 @@
         enddo
       enddo
 
-      do l=1,ilev
-        call putgg (csadpak(1,l,1), lon1, ilat, khem, npgg, k, nupr,  &
-                      nc4to8("CSD1"), lh(l))
-      enddo
-
-      do l=1,ilev
-        call putgg (csadpak(1,l,2), lon1, ilat, khem, npgg, k, nupr,  &
-                      nc4to8("CSD2"), lh(l))
-      enddo
-
-      call putgg (avsppak, lon1, ilat, khem, npgg, k, nupr,  &
-                    nc4to8("AVSP"), 1)
+      call putgg (avsppak, lon1, ilat, khem, npgg, k, nupr, nc4to8("AVSP"), 1)
 
     ! The CHLT and CHLS chemical diagnostic fields are defined to NTRAC
     ! but only the first 20 are currently used. See the CHDIAG subroutine
@@ -1487,7 +1476,7 @@
       call pkzeros2 (avsppak,ijpak,    1)
       call pkzeros2 (chltpak,ijpak,ntrac)
       call pkzeros2 (chlspak,ijpak,ntrac)
-    end if
+    end if   ! end conditional on gas_chem
 !
     if (phys_diag%xtrals) then
 !

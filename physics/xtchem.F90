@@ -177,8 +177,8 @@
                     zclf, zmratep, zfsnow, zfrain, zmlwc, zfevap,           &
                     clrfr, clrfs, zfsubl, itrac, kount, dtadv,              &
                     ntrac, ilg, il1, il2, ilev, lev,                        &
-  ! The following is used by gas-phase chemistry when it is active.
-                    wflxrox, phys_options%gas_chem)
+     ! The following are used by gas-phase chemistry when it is active.
+                    saverad, wflxrox, phys_options%gas_chem)
      !
      if (phys_diag%xtrachem) then
         pa%phlrow = phlrox

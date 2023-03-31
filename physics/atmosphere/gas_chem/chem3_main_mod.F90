@@ -19,8 +19,9 @@ contains
                     throw, tfrow, cszchem, delt, dtadv,    &
                     saverad, iday, kount, il1, il2, msg, nbs)
 
-  ! NB: Called by physici.F90. Main point of entry for gas-phase chemistry.
-  !     Calls photolysis2.f, jayno.f, mamchmf2.f, chemheat.f.
+  ! Main point of entry for gas-phase chemistry.
+  ! Called by /physics/convection.F90 (which is called by physici.F90).
+  ! Calls photolysis2.f, jayno.f, mamchmf2.f, chemheat.f.
   ! ---------------------------------------------------------------------------
 
   use msizes, only          : ilg, ilev, ntrac

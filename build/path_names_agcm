@@ -462,6 +462,7 @@
 ../physics/atmosphere/gas_chem/chemistry_mod.F90
 ../physics/atmosphere/gas_chem/het_chem_mod.F90
 ../physics/atmosphere/gas_chem/lightning_mod.F90
+../physics/atmosphere/gas_chem/trregrp_mod.F90
 ../physics/gas_chem.F90
 ../physics/physici.F90
 ../spectral_canesm/trans/swapf3x.F90

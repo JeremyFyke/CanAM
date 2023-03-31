@@ -115,15 +115,12 @@ module cpl_gem_mod
     ! Split the global field into grid fields
     !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     if ( cpl_myproc == 0 ) then ! if this is a root task within either grids
-        ! get the grid specifc field (by accessing the temp storage space beneath)
-        !   and store the new field on the grid leaders
         call yy_global_split(grid_fld, global_fld)
     end if
 
     !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     ! Scatter the grid field across tiles
     !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    ! Note: the grid leaders access the gridded fields from the temp storage space
     call scatter_grid_fld(lcl_fld, grid_fld, ierr)
 
     !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -507,7 +504,7 @@ module cpl_gem_mod
     integer :: i, j, k, tag, stat, grid_root_task
     integer :: proc_num, task_num
     integer :: buffer_size
-    real, dimension(lni_max*lnj_max) :: work_space
+    real, allocatable, dimension(:) :: work_space
 
     !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     ! Define vars for mpi communication
@@ -516,6 +513,7 @@ module cpl_gem_mod
     grid_root_task = 0
 
     if ( cpl_myproc == grid_root_task ) then
+        allocate(work_space(lni_max*lnj_max))
 
         !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         ! Populate local field on root grid tasks
@@ -555,6 +553,7 @@ module cpl_gem_mod
     ! Receive data on non-root tasks
     !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     if ( cpl_myproc /= grid_root_task ) then
+        allocate(work_space(lni*lnj))
         work_space(:) = 0
         call RPN_COMM_recv(work_space(1:lni*lnj), lni*lnj, 'MPI_REAL', &
                             grid_root_task, tag, 'GRID', stat, ierr)
@@ -566,6 +565,11 @@ module cpl_gem_mod
             end do
         end do
     end if
+
+    !~~~~~~~~~
+    ! Cleanup
+    !~~~~~~~~~
+    deallocate(work_space)
   end subroutine scatter_grid_fld
 
   subroutine scatter_grid_fld_rma(lcl_fld, grid_fld, ierr)
@@ -586,7 +590,7 @@ module cpl_gem_mod
     integer :: i, j
     integer :: proc_num, task_num
     integer :: buffer_size, rma_window_index
-    real, dimension(lni_max*lnj_max) :: work_space ! temporary work space (seems large..)
+    real, dimension(lni_max*lnj_max) :: work_space
 
     !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     ! Synchronize processes to begin RMA exposure epoch

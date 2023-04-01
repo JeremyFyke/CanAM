@@ -647,8 +647,8 @@
       end if
       cdmnl  (iw) = cdmnl  (iw) + cdmgat (k)*fareat
       !cdhnl  (iw) = cdhnl  (iw) + cdhgat (k)*fareat
-      z0_momentum_no_land  (iw) = z0_momentum_no_land  (iw) + z0_momentum_gat (k)*fareat
-      z0_heat_no_land  (iw) = z0_heat_no_land  (iw) + z0_heat_gat (k)*fareat
+      !z0_momentum_no_land  (iw) = z0_momentum_no_land  (iw) + z0_momentum_gat (k)*fareat
+      !z0_heat_no_land  (iw) = z0_heat_no_land  (iw) + z0_heat_gat (k)*fareat
       vmodso (iw) = vmodso (iw) + vmodsogat(k)*fareat
       !
       !         * energy and water balances.

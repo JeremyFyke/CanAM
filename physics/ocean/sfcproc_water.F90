@@ -44,8 +44,6 @@
   !
   real, intent(inout), dimension(ilg) :: cdhrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: cdmrow !< Variable description\f$[units]\f$
-  !real, intent(inout), dimension(ilg) :: z0_momentum_row !< Variable description\f$[units]\f$
-  !real, intent(inout), dimension(ilg) :: z0_heat_row !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: hfsrol !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: hflrol !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: qfsrol !< Variable description\f$[units]\f$
@@ -60,9 +58,6 @@
   real, intent(inout), dimension(ilg) :: smltrol !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg) :: vmodso !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg) :: cdmnl !< Variable description\f$[units]\f$
-  !real, intent(out),   dimension(ilg) :: cdhnl !< Variable description\f$[units]\f$
-  !real, intent(out),   dimension(ilg) :: z0_momentum_no_land !< Variable description\f$[units]\f$
-  !real, intent(out),   dimension(ilg) :: z0_heat_no_land !< Variable description\f$[units]\f$
   !
   real, intent(inout), dimension(ilg,im) :: cdmrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,im) :: cdhrot !< Variable description\f$[units]\f$
@@ -620,8 +615,6 @@
       farea = pa%farerot(iw,jwmos(k))
       cdhrow(iw)     = cdhrow (iw) + cdhgat (k)*farea
       cdmrow(iw)     = cdmrow (iw) + cdmgat (k)*farea
-      !z0_momentum_row(iw)     = z0_momentum_row (iw) + z0_momentum_gat (k)*farea
-      !z0_heat_row(iw)     = z0_heat_row (iw) + z0_heat_gat (k)*farea
       hfsrol(iw)     = hfsrol (iw) + hfsgat (k)*farea
       pa%tfxrow(iw)  = pa%tfxrow(iw) + tfxgat(k)*farea
       hflrol(iw)     = hflrol (iw) + hflgat (k)*farea
@@ -646,9 +639,6 @@
         fareat = 0.
       end if
       cdmnl  (iw) = cdmnl  (iw) + cdmgat (k)*fareat
-      !cdhnl  (iw) = cdhnl  (iw) + cdhgat (k)*fareat
-      !z0_momentum_no_land  (iw) = z0_momentum_no_land  (iw) + z0_momentum_gat (k)*fareat
-      !z0_heat_no_land  (iw) = z0_heat_no_land  (iw) + z0_heat_gat (k)*fareat
       vmodso (iw) = vmodso (iw) + vmodsogat(k)*fareat
       !
       !         * energy and water balances.

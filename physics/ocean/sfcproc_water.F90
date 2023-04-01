@@ -7,13 +7,11 @@
   subroutine sfcproc_water(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot, cdhrot,           &
                            z0_momentum_rot, z0_heat_rot, &
                            qgrot, qfsrot,                 &
-                           qgrow, cdhrow, cdmrow, z0_momentum_row, z0_heat_row,         & 
-                           efrow, prerow, sprerow, fwatrow,      &
+                           qgrow, cdhrow, cdmrow, efrow, prerow, sprerow, fwatrow,      &
                            sfctrow, sfcqrow, sfcurow, sfcvrow, sfchrow, znrol, smltrol, &
                            thlrow, ulrow, vlrow, vmodl, gustrol, tarow, qarow, zrfmrow, &
                            zrfhrow, presrow, depbrox, zdmrow, zdhrow, rhsirow, spcprow, &
-                           vmodso, cdmnl, cdhnl, z0_momentum_no_land, z0_heat_no_land, &
-                           vddprox, &
+                           vmodso, cdmnl, vddprox,                                      &
                            lfsdbrot, lfsfbrot, lcsdbrot, lcsfbrot, sicn_crt, reff0,     &
                            ksalb, zsnmin, zsnmax1, zsnmax2, jlat, islfd, il1, il2,      &
                            delt, savebeg, saverad)
@@ -46,8 +44,8 @@
   !
   real, intent(inout), dimension(ilg) :: cdhrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: cdmrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: z0_momentum_row !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: z0_heat_row !< Variable description\f$[units]\f$
+  !real, intent(inout), dimension(ilg) :: z0_momentum_row !< Variable description\f$[units]\f$
+  !real, intent(inout), dimension(ilg) :: z0_heat_row !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: hfsrol !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: hflrol !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: qfsrol !< Variable description\f$[units]\f$
@@ -62,9 +60,9 @@
   real, intent(inout), dimension(ilg) :: smltrol !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg) :: vmodso !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg) :: cdmnl !< Variable description\f$[units]\f$
-  real, intent(out),   dimension(ilg) :: cdhnl !< Variable description\f$[units]\f$
-  real, intent(out),   dimension(ilg) :: z0_momentum_no_land !< Variable description\f$[units]\f$
-  real, intent(out),   dimension(ilg) :: z0_heat_no_land !< Variable description\f$[units]\f$
+  !real, intent(out),   dimension(ilg) :: cdhnl !< Variable description\f$[units]\f$
+  !real, intent(out),   dimension(ilg) :: z0_momentum_no_land !< Variable description\f$[units]\f$
+  !real, intent(out),   dimension(ilg) :: z0_heat_no_land !< Variable description\f$[units]\f$
   !
   real, intent(inout), dimension(ilg,im) :: cdmrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,im) :: cdhrot !< Variable description\f$[units]\f$
@@ -235,9 +233,9 @@
   !       * initialize output-only arrays
   !
   cdmnl  = 0.
-  cdhnl  = 0.
-  z0_momentum_no_land =0.
-  z0_heat_no_land =0.
+  !cdhnl  = 0.
+  !z0_momentum_no_land =0.
+  !z0_heat_no_land =0.
   vmodso = 0.
   !
   !-----------------------------------------------------------------------
@@ -338,7 +336,6 @@
     !
     cdhgat=0.  ; cdmgat=0.  ; z0_momentum_gat=0.; z0_heat_gat=0.
     hfsgat=0.  ; tfxgat=0.  ; qfsgat=0.
-    z0_momentum_no_land=0; z0_heat_no_land=0.
     qfxgat=0.  ; hflgat=0.  ; efgat=0.   ; qggat=0.   ; rofgat=0.
     sfctgat=0. ; sfcugat=0. ; sfcvgat=0. ; sfcqgat=0. ; sfchgat=0.
     salbgat=0. ; csalgat=0. ; emisgat=0.
@@ -623,8 +620,8 @@
       farea = pa%farerot(iw,jwmos(k))
       cdhrow(iw)     = cdhrow (iw) + cdhgat (k)*farea
       cdmrow(iw)     = cdmrow (iw) + cdmgat (k)*farea
-      z0_momentum_row(iw)     = z0_momentum_row (iw) + z0_momentum_gat (k)*farea
-      z0_heat_row(iw)     = z0_heat_row (iw) + z0_heat_gat (k)*farea
+      !z0_momentum_row(iw)     = z0_momentum_row (iw) + z0_momentum_gat (k)*farea
+      !z0_heat_row(iw)     = z0_heat_row (iw) + z0_heat_gat (k)*farea
       hfsrol(iw)     = hfsrol (iw) + hfsgat (k)*farea
       pa%tfxrow(iw)  = pa%tfxrow(iw) + tfxgat(k)*farea
       hflrol(iw)     = hflrol (iw) + hflgat (k)*farea
@@ -649,7 +646,7 @@
         fareat = 0.
       end if
       cdmnl  (iw) = cdmnl  (iw) + cdmgat (k)*fareat
-      cdhnl  (iw) = cdhnl  (iw) + cdhgat (k)*fareat
+      !cdhnl  (iw) = cdhnl  (iw) + cdhgat (k)*fareat
       z0_momentum_no_land  (iw) = z0_momentum_no_land  (iw) + z0_momentum_gat (k)*fareat
       z0_heat_no_land  (iw) = z0_heat_no_land  (iw) + z0_heat_gat (k)*fareat
       vmodso (iw) = vmodso (iw) + vmodsogat(k)*fareat

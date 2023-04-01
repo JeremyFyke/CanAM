@@ -794,13 +794,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   real,   dimension(ilg)              :: gtrowbs !<
   real,   dimension(ilg)              :: ustarbs !<
   real,   dimension(ilg)              :: cdml !< drag coefficient for momentum over land \f$[unitless]\f$
-  !real,   dimension(ilg)              :: cdhl !<
-  !real,   dimension(ilg)              :: z0_momentum_land !<
-  !real,   dimension(ilg)              :: z0_heat_land !<
   real,   dimension(ilg)              :: cdmnl !< drag coefficiient for momentum over no land \f$[unitless]\f$
-  !real,   dimension(ilg)              :: cdhnl !<
-  !real,   dimension(ilg)              :: z0_momentum_no_land !<
-  !real,   dimension(ilg)              :: z0_heat_no_land !<
   real,   dimension(ilg)              :: zspd !< wind speed of lowest model level \f$[m s-1]\f$
   real,   dimension(ilg)              :: zspdso !<
   real,   dimension(ilg)              :: zspdsbs !<
@@ -808,9 +802,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   real,   dimension(ilg)              :: smfrac !<
   real,   dimension(ilg)              :: pblhrol !<
   real,   dimension(ilg)              :: cdm !< gridbox mean drag coefficient for momentum \f$[unitless]\f$
-  !real,   dimension(ilg)              :: cdh !<
-  !real,   dimension(ilg)              :: z0_momentum !<
-  !real,   dimension(ilg)              :: z0_heat !<
   real,   dimension(ilg)              :: pwatrol !< 
   real,   dimension(ilg)              :: hfsrol !<
   real,   dimension(ilg)              :: qfsrol !<

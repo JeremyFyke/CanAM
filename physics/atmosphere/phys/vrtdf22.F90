@@ -509,7 +509,6 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
   real      :: tpot
   real      :: tvpot
   real      :: vptflx
-  real      :: qstar
   integer   :: ntilend
   integer   :: l
   integer   :: i
@@ -800,7 +799,6 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
       tvpot=tpot*(1.+tvfa*q(i,ilev))/(1.-q(i,ilev))
       vptflx=(hfs(i)/(rho*cpm(i,ilev)))*(1.+tvfa*q(i,ilev))+tvfa*rfx*tpot
       moleninv(i)= -vkc*grav*vptflx/(tvpot*(ustar(i)**3))
-      qstar = -rfx/ustar(i)
     end do
     !
     !     * evaluate dttds=d(theta)/d(sigma) at interface of thermodynamic

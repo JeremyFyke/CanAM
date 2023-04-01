@@ -51,9 +51,6 @@
   real, intent(out),   dimension(ilg)  :: fgsrol !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg)  :: fcsrol !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg)  :: cdml !< Variable description\f$[units]\f$
-  !real, intent(out),   dimension(ilg)  :: cdhl !< Variable description\f$[units]\f$
-  !real, intent(out),   dimension(ilg)  :: z0_momentum_land !< Variable description\f$[units]\f$
-  !real, intent(out),   dimension(ilg)  :: z0_heat_land !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg)  :: vmodsbs !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg)  :: gtrowbs !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg)  :: ustarbs !< Variable description\f$[units]\f$
@@ -98,8 +95,6 @@
   real, intent(out), dimension(ilg) :: qfsrol !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: cdhrow !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: cdmrow !< Variable description\f$[units]\f$
-  !real, intent(out), dimension(ilg) :: z0_momentum_row !< Variable description\f$[units]\f$
-  !real, intent(out), dimension(ilg) :: z0_heat_row !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: efrow !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: qgrow !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: sfctrow !< Variable description\f$[units]\f$

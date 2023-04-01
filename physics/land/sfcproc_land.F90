@@ -4,18 +4,16 @@
 !! @author Routine author name(s)
 !
 
-  subroutine sfcproc_land(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot, cdhrot,                  &
+  subroutine sfcproc_land(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot, cdhrot,          &
                           z0_momentum_rot, z0_heat_rot, qgrot, qfsrot,                 &
-                          qgrow, cdhrow, cdmrow, z0_momentum_row, z0_heat_row,         &
-                          efrow, fcrol, fgrol, fcsrol, fgsrol,  &
+                          qgrow, cdhrow, cdmrow, efrow, fcrol, fgrol, fcsrol, fgsrol,  &
                           sfctrow, sfcqrow, sfcurow, sfcvrow, sfchrow, znrol, hmfnrol, &
                           ulrow, vlrow, vmodl, vmodsbs, ustarbs, gustrol, smltrol,     &
                           gtrowbs, gtrowl, snorowl, co2row, bsfrac, smfrac, prerow,    &
                           fcanrow, tarow, qarow, zrfmrow, zrfhrow, presrow,            &
                           radj, arearow, dlonrow, depbrox, vddprox, vdsfrox,           &
                           zdmrow,  zdhrow, vpdrow, tadprow, padrrow, rhoarow,          &
-                          rhsirow, rpcprow, trpcrow, spcprow, tspcrow, fnrol, cdml, cdhl,    &
-                          z0_momentum_land, z0_heat_land,                              &
+                          rhsirow, rpcprow, trpcrow, spcprow, tspcrow, fnrol, cdml,    &
                           lfsdbrot, lfsfbrot, lfssbrot, asvdrot, asidrot, pregat,      &
                           kstart, kount, gmt, delt, iday, il1, il2, jlat,              &
                           islfd, izref, ials, savebeg, saverad, save3hr,               &
@@ -53,9 +51,9 @@
   real, intent(out),   dimension(ilg)  :: fgsrol !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg)  :: fcsrol !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg)  :: cdml !< Variable description\f$[units]\f$
-  real, intent(out),   dimension(ilg)  :: cdhl !< Variable description\f$[units]\f$
-  real, intent(out),   dimension(ilg)  :: z0_momentum_land !< Variable description\f$[units]\f$
-  real, intent(out),   dimension(ilg)  :: z0_heat_land !< Variable description\f$[units]\f$
+  !real, intent(out),   dimension(ilg)  :: cdhl !< Variable description\f$[units]\f$
+  !real, intent(out),   dimension(ilg)  :: z0_momentum_land !< Variable description\f$[units]\f$
+  !real, intent(out),   dimension(ilg)  :: z0_heat_land !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg)  :: vmodsbs !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg)  :: gtrowbs !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg)  :: ustarbs !< Variable description\f$[units]\f$
@@ -100,8 +98,8 @@
   real, intent(out), dimension(ilg) :: qfsrol !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: cdhrow !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: cdmrow !< Variable description\f$[units]\f$
-  real, intent(out), dimension(ilg) :: z0_momentum_row !< Variable description\f$[units]\f$
-  real, intent(out), dimension(ilg) :: z0_heat_row !< Variable description\f$[units]\f$
+  !real, intent(out), dimension(ilg) :: z0_momentum_row !< Variable description\f$[units]\f$
+  !real, intent(out), dimension(ilg) :: z0_heat_row !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: efrow !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: qgrow !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: sfctrow !< Variable description\f$[units]\f$
@@ -190,7 +188,6 @@
   !     *        those are zeroed out after saving !
   !
   cdhrow = 0.  ; cdmrow  = 0. ; efrow   = 0. ; hfsrol  = 0.  ; hflrol = 0.
-  z0_momentum_row = 0.; z0_heat_row = 0.
   qfsrol = 0.  ; qgrow   = 0. ; smltrol = 0. ; znrol   = 0.
   sfctrow = 0. ; sfcurow = 0. ; sfcvrow = 0. ; sfcqrow = 0. ; sfchrow = 0.
   fnrol = 0.   ; gtrowl  = 0. ; snorowl = 0. ; hmfnrol = 0.
@@ -246,8 +243,7 @@
 
     call class_ctem(hfsrol, hflrol, qfsrol, pa%tfxrow, pa%qfxrow, hfsrot, cdmrot, &
                     cdhrot, z0_momentum_rot, z0_heat_rot,                         &
-                    qgrot, qfsrot, qgrow, cdhrow, cdmrow, z0_momentum_row,        &
-                    z0_heat_row, efrow, pa%gsnorow,                               &
+                    qgrot, qfsrot, qgrow, cdhrow, cdmrow, efrow, pa%gsnorow,                               &
                     pa%rof3hrol, fcrol, fgrol, fcsrol, fgsrol,                    &
                     sfctrow, sfcqrow, sfcurow, sfcvrow, sfchrow,                  &
                     pa%csalrol, pa%salbrol, pa%emisrow, pa%csalrot, pa%salbrot,   &
@@ -274,8 +270,7 @@
                     pa%thfcrot, pa%psiwrot, pa%thlwrot, pa%socirot, pa%zbtwrot,   &
                     lc_isndrot, lc_igdrrot, ulrow, vlrow, vmodl, gustrol, co2row, &
                     dlonrow, bsfrac, smfrac, gtrowl, snorowl, fnrol, vmodsbs,     &
-                    gtrowbs, ustarbs, cdml, cdhl, z0_momentum_land, z0_heat_land,       &
-                    fcanrow, lnz0row, tarow, qarow,       &
+                    gtrowbs, ustarbs, cdml, fcanrow, lnz0row, tarow, qarow,       &
                     zrfmrow, zrfhrow, prerow, pa%dpthrot, pa%drnrot, pa%tbasrot,  &
                     pa%fnrow, smltrol, pa%fsfrot, pa%fdlrot, pa%fsvrot, pa%fsirot, &
                     pa%fsgrot, pa%flgrot, pa%fvgrow, pa%fvnrow, pa%skygrow,       &

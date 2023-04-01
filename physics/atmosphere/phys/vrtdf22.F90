@@ -8,8 +8,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
                    ufsrol, vfsrol,  ufs,     vfs,    ufsinst, vfsinst, &
                    almx,   almc,    pbltrow, uerol,  ilmorol,  &
                    cndrol, deprol,  wsub,    rkmrol, rkhrol,  rkqrol, &
-                   mol_inv_ntile, ustar_ntile, tstar_ntile, qstar_ntile,  &
-                   !
+!
                    !    -------------- outputs or updated inputs are above this line,
                    !    -------------- inputs are below.
                    !
@@ -433,10 +432,6 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
   integer, dimension(ilg) :: ipbl
   integer, dimension(ilg) :: ipblc
 
-  real, intent(out), dimension(ilg,ntile) :: ustar_ntile
-  real, intent(out), dimension(ilg,ntile) :: tstar_ntile
-  real, intent(out), dimension(ilg,ntile) :: qstar_ntile
-  real, intent(out), dimension(ilg,ntile) :: mol_inv_ntile
   !
   !==================================================================
   ! physical (adjustable) parameters
@@ -659,11 +654,6 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
     vfsinst(i) = vcvts(i)
   end do
   !
-  !     * initialize surface layer arrrays
-  mol_inv_ntile(:,:) = 0.
-  ustar_ntile(:,:) = 0.
-  tstar_ntile(:,:) = 0.
-  qstar_ntile(:,:) = 0.
   !     * initialize "CHG" arrays.
   !  
   do n = 1,ntrac
@@ -1313,13 +1303,6 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
        pbltrow(il) = pbltrow(il) + pbltx   (il)*fare(il)
        uerol  (il) = uerol  (il) + ustar   (il)*fare(il)
        ilmorol(il) = ilmorol(il) + moleninv(il)*fare(il)
-    
-       ! Tiling information of the turbulent scales and inverse Mominin Obukhov length
-       ! These quantities are important to calculate boundary layer diagnostics
-       mol_inv_ntile(il,nt)=moleninv(il)
-       ustar_ntile(il,nt)=ustar(il)
-       qstar_ntile(il,nt)=qstar
-       tstar_ntile(il,nt)=vptflx/ustar(il)
     end do
 
 800 continue   ! end of tiling loop !

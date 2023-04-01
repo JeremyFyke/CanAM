@@ -4,11 +4,9 @@
 !! @author Routine author name(s)
 !
 
-  subroutine sfcproc_lake(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot, cdhrot,         & 
-                          z0_momentum_rot, z0_heat_rot, &
-                          qgrot, qfsrot,                 &
-                          qgrow, cdhrow, cdmrow, z0_momentum_row, z0_heat_row,        &
-                          efrow, zdmrow, zdhrow, depbrox,       &
+  subroutine sfcproc_lake(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot, cdhrot,          & 
+                          z0_momentum_rot, z0_heat_rot, qgrot, qfsrot,                 &
+                          qgrow, cdhrow, cdmrow, efrow, zdmrow, zdhrow, depbrox,       &
                           sfctrow, sfcqrow, sfcurow, sfcvrow, sfchrow, znrol, smltrol, &
                           ulrow, vlrow, tarow, qarow, zrfmrow, zrfhrow, presrow,       &
                           padrrow, rhoarow, rhsirow, rpcprow, trpcrow, spcprow, tspcrow, &
@@ -42,8 +40,6 @@
   !
   real, intent(inout), dimension(ilg) :: cdhrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: cdmrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: z0_momentum_row !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: z0_heat_row !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: hfsrol !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: hflrol !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: qfsrol !< Variable description\f$[units]\f$
@@ -482,8 +478,6 @@
         farea = pa%farerot(ik,iulak)
         cdhrow (ik)   = cdhrow (ik)+cdhgat (k)*farea
         cdmrow (ik)   = cdmrow (ik)+cdmgat (k)*farea
-        z0_momentum_row (ik)   = z0_momentum_row (ik)+z0_momentum_gat (k)*farea
-        z0_heat_row (ik)   = z0_heat_row (ik)+z0_heat_gat (k)*farea
         hfsrol (ik)   = hfsrol (ik)+hfsgat (k)*farea
         pa%tfxrow(ik) = pa%tfxrow (ik)+tfxgat (k)*farea
         hflrol (ik)   = hflrol (ik)+hflgat (k)*farea

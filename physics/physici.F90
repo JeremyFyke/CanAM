@@ -793,25 +793,25 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   real,   dimension(ilg)              :: prerow !<
   real,   dimension(ilg)              :: gtrowbs !<
   real,   dimension(ilg)              :: ustarbs !<
-  real,   dimension(ilg)              :: cdml !<
-  real,   dimension(ilg)              :: cdhl !<
-  real,   dimension(ilg)              :: z0_momentum_land !<
-  real,   dimension(ilg)              :: z0_heat_land !<
-  real,   dimension(ilg)              :: cdmnl !<
-  real,   dimension(ilg)              :: cdhnl !<
-  real,   dimension(ilg)              :: z0_momentum_no_land !<
-  real,   dimension(ilg)              :: z0_heat_no_land !<
-  real,   dimension(ilg)              :: zspd !<
+  real,   dimension(ilg)              :: cdml !< drag coefficient for momentum over land \f$[unitless]\f$
+  !real,   dimension(ilg)              :: cdhl !<
+  !real,   dimension(ilg)              :: z0_momentum_land !<
+  !real,   dimension(ilg)              :: z0_heat_land !<
+  real,   dimension(ilg)              :: cdmnl !< drag coefficiient for momentum over no land \f$[unitless]\f$
+  !real,   dimension(ilg)              :: cdhnl !<
+  !real,   dimension(ilg)              :: z0_momentum_no_land !<
+  !real,   dimension(ilg)              :: z0_heat_no_land !<
+  real,   dimension(ilg)              :: zspd !< wind speed of lowest model level \f$[m s-1]\f$
   real,   dimension(ilg)              :: zspdso !<
   real,   dimension(ilg)              :: zspdsbs !<
   real,   dimension(ilg)              :: zsnm !<
   real,   dimension(ilg)              :: smfrac !<
   real,   dimension(ilg)              :: pblhrol !<
-  real,   dimension(ilg)              :: cdm !<
-  real,   dimension(ilg)              :: cdh !<
-  real,   dimension(ilg)              :: z0_momentum !<
-  real,   dimension(ilg)              :: z0_heat !<
-  real,   dimension(ilg)              :: pwatrol !<
+  real,   dimension(ilg)              :: cdm !< gridbox mean drag coefficient for momentum \f$[unitless]\f$
+  !real,   dimension(ilg)              :: cdh !<
+  !real,   dimension(ilg)              :: z0_momentum !<
+  !real,   dimension(ilg)              :: z0_heat !<
+  real,   dimension(ilg)              :: pwatrol !< 
   real,   dimension(ilg)              :: hfsrol !<
   real,   dimension(ilg)              :: qfsrol !<
   real,   dimension(ilg)              :: gustrol !<
@@ -819,22 +819,18 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   real,   dimension(ilg)              :: rain !<
   real,   dimension(ilg)              :: snow !<
   real,   dimension(ilg)              :: depbrol !<
-  real,   dimension(ilg)              :: fc !<
-  real,   dimension(ilg)              :: fg !<
-  real,   dimension(ilg)              :: fcs !<
-  real,   dimension(ilg)              :: fgs !<
+  real,   dimension(ilg)              :: fc !< fraction of canopy within a land tile \f$[unitless]\f$
+  real,   dimension(ilg)              :: fg !< fraction of bare ground within a land tile \f$[unitless]\f$
+  real,   dimension(ilg)              :: fcs !< fraction of canopy with snow cover within a land tile \f$[unitless]\f$
+  real,   dimension(ilg)              :: fgs !< fractions of bare ground with snow cover within a land tile \f$[unitless]\f$
   real,   dimension(ilg)              :: fwatrow !<
-  real,   dimension(ilg,im)           :: cdmrot !<
-  real,   dimension(ilg,im)           :: cdhrot !<
-  real,   dimension(ilg,im)           :: z0_momentum_rot !<
-  real,   dimension(ilg,im)           :: z0_heat_rot !<
-  real,   dimension(ilg,im)           :: qgrot !<
-  real,   dimension(ilg,im)           :: hfsrot !<
-  real,   dimension(ilg,im)           :: qfsrot !<
-  real,   dimension(ilg,im)           :: mol_inv_ntile !< Tiled inverse Monin-Obukhov length \f$[m-1]\f$
-  real,   dimension(ilg,im)           :: ustar_ntile !< Tiled turbulence scale for momentum \f$[m s-1]\f$
-  real,   dimension(ilg,im)           :: tstar_ntile !< Tiled turbulence scale for heat \f$[K]\f$
-  real,   dimension(ilg,im)           :: qstar_ntile !< Tiled turbulence scale for moisture \f$[kg kg-1]\f$
+  real,   dimension(ilg,im)           :: cdmrot !< drag coefficient for momentum over each tile \f$[unitless]\f$
+  real,   dimension(ilg,im)           :: cdhrot !< drag coefficeint for heat over each tile \f$[unitless]\f$
+  real,   dimension(ilg,im)           :: z0_momentum_rot !< surface roughness for momentum \f$[m]\f$
+  real,   dimension(ilg,im)           :: z0_heat_rot !< surface roughness for heat \f$[m]\f$
+  real,   dimension(ilg,im)           :: qgrot !< specific humidity of atmosphere directly above surface for each tile \f$[kg kg-1]\f$
+  real,   dimension(ilg,im)           :: hfsrot !< surface moisture flux over each tile \f$[kg m-2 s-1]\f$ 
+  real,   dimension(ilg,im)           :: qfsrot !< surface heat flux over each tile \f$[W m-2]\f$ 
   !
   real,   dimension(ilg,ilev,ntrac)   :: xprow !<
   !
@@ -1152,8 +1148,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   call surface(phys_arrays, throw, qrow, urow, vrow, xrow, sgj, shj, shxkj, &
                pressg, hfsrol, qfsrol, hfsrot, cdmrot, cdhrot, z0_momentum_rot, &
                z0_heat_rot, qgrot, qfsrot, &
-               qgrow, cdm, cdh, z0_momentum, z0_heat, cdml, cdhl, z0_momentum_land, z0_heat_land, &
-               cdmnl, cdhnl, z0_momentum_no_land, z0_heat_no_land, fc, fg, fcs, fgs, bsfrac, smfrac, &
+               qgrow, cdm, cdml, cdmnl, fc, fg, fcs, fgs, bsfrac, smfrac, &
                fwatrow, fcanrow, prerow, rain, snow, gtrowl, snorowl, fnrol, &
                gustrol, zsnm, zspd, zspdso, zspdsbs, gtrowbs, ustarbs, &
                radj,   dlonrow, arearow, jlat, il1, il2, ilg, iosic, &
@@ -1189,8 +1184,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
              pressg, shj, shtj, sgj, sgbj, shtxkj, shxkj, dsgj, dshj, dzth,     &
              utendcv, utendgw, vtendcv, vtendgw, zclf, wsub,                    &
              zspd, qgrot, cdmrot, qfsrot, hfsrot, qgrow, cdm, qfsrol, hfsrol,   &
-             iowat, iosic, ipam, saverad, savebeg, dtadv, il1, il2, ilg,        &
-             mol_inv_ntile, ustar_ntile, tstar_ntile, qstar_ntile )
+             iowat, iosic, ipam, saverad, savebeg, dtadv, il1, il2, ilg)        
   !
 
 
@@ -1358,13 +1352,12 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   !=================== EXTRA BOUNDARY LAYER DIAGNOSTICS ========================
   !=============================================================================
   if (phys_diag%switch_pbl_diag) then
-    call pbl_diag(phys_arrays, xrow, qrow, throw, urow, vrow, tfrow,    & 
+    call pbl_diag(phys_arrays, qrow, throw, urow, vrow, tfrow,          & 
                   pressg,                                               &  
                   shj, shtj, sgj, sgbj, shtxkj, shxkj,                  & 
-                  ilev, ntrac, il1, il2, ilg, im,                       &
-                  cdm, cdh, zspd,ishf, z0_momentum, z0_heat,            &
+                  ilev, il1, il2, ilg, im,                              &
+                  ishf, lstag,                                          &
                   cdmrot, z0_momentum_rot, z0_heat_rot,                 &
-                  mol_inv_ntile, ustar_ntile, tstar_ntile, qstar_ntile, &
                   qgrot, hfsrot, qfsrot) 
   end if 
   !=============================================================================

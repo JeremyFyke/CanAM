@@ -13,8 +13,8 @@
  subroutine vrtdf(pa, xrow, qrow, throw, urow, vrow, tfrow, tsgb, utg, vtg,        &
                   pressg, shj, shtj, sgj, sgbj, shtxkj, shxkj, dsgj, dshj, dzth,   &
                   utendcv, utendgw, vtendcv, vtendgw, zclf, wsub,                  &
-                  zspd, qgrot, cdmrot, qfsrot, hfsrot, qgrow, cdm,     &
-                  qfsrol, hfsrol, iowat, iosic, ipam, saverad, savebeg, dtadv, il1, il2, ilg)
+                  zspd, qgrot, cdmrot, qfsrot, hfsrot, qgrow, cdm, qfsrol, hfsrol, &
+                  iowat, iosic, ipam, saverad, savebeg, dtadv, il1, il2, ilg)
 !
   use agcm_types_mod,   only: phys_arrays_type
   use agcm_types_mod,   only: phys_options
@@ -173,7 +173,7 @@
      pa%ilmorow(il)=pa%ilmorow(il)+ilmorox(il) * saverad
   end do
 !
-  if (phys_diag%canam_mach .or. phys_diag%switch_pbl_diag) then 
+  if (phys_diag%canam_mach) then 
      do il = il1,il2 
         pa%ilmorol(il) = ilmorox(il)
         pa%uerol(il)   = uerox(il)

@@ -20,14 +20,10 @@ module pbl_diag_mod
                            cdmrot,z0_momentum_rot,z0_heat_rot,                   &
                            qgrot,qfsrot,hfsrot)
 
-           use agcm_types_mod,  only: phys_arrays_type
+           use agcm_types_mod,  only: phys_arrays_type  !> derived type of physics variables  
+           use agcm_types_mod,  only: phys_diag         !> derived type for physical diagnostics
+           use phys_functions,  only: physical_height   !> routine to calculate the physical height above the surface
 
-           use agcm_types_mod,  only: phys_options,    &       !> derived type for physical options
-                                      phys_diag                !> derived type for physical diagnostics
-           use phys_functions,  only: physical_height          !> routine to calculate the physical height above the surface
-
-           use phys_consts,     only: vkc                      !> von Karman constant
-           
            implicit none
            
            class(phys_arrays_type), intent(inout) :: phys_arrays    !> derived type for physical arrays
@@ -41,7 +37,7 @@ module pbl_diag_mod
            integer, intent(in) :: ishf  !< Timestep interval to save high frequency output \f$[unitless]\f$
 
            ! Logical switches
-           logical :: lstag    !< Switch to indicate whether it is staggared or not (false = unstaggered; true = staggered)
+           logical, intent(in) :: lstag  !< Switch to indicate whether it is staggared or not (false = unstaggered; true = staggered)
    
            ! Prognostic variables on model levels
            real, intent(in), dimension(ilg,ilev)   :: qrow   !< specific humidity on model levels \f$[kg kg-1]\f$ 
@@ -66,8 +62,11 @@ module pbl_diag_mod
            real, intent(in), dimension(ilg,ntile)  :: qgrot           !< specific humidity in the atmospheric surface layer directly above the surface \f$[kg kg-1]\f$
 
            ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-           ! * internal arrays
+           ! * internal switches 
 
+           logical :: switch_staggered    !< Switch to determine whether prognostic levels are staggered
+
+           ! * internal arrays
            real, dimension(ilg,ilev) :: p_therm_mid              !< Pressure on thermodynamic mid-levels \f$[Pa]\f$
            real, dimension(ilg,ilev) :: z_therm_mid              !< Physical height of thermodynamic mid-levels \f$[m]\f$
            real, dimension(ilg,ilev) :: p_therm_interface        !< Pressure on thermodynamic interface-levels \f$[Pa]\f$
@@ -87,7 +86,7 @@ module pbl_diag_mod
            real, dimension(ilg,phys_diag%iz_pbl_state) :: pbl_q  !< estimated specific humidity at predifined levels in the planetary boundary layer \f$[kg k-1]\f$
            real, dimension(ilg,phys_diag%iz_pbl_state) :: pbl_u  !< estimated zonal wind component at predifined levels in the planetary boundary layer \f$[m s-1]\f$
            real, dimension(ilg,phys_diag%iz_pbl_state) :: pbl_v  !< estimated meridional wind component at predifined levels in the planetary boudnary layer \f$[m s-1]\f$
-           
+           real, dimension(phys_diag%iz_pbl_state)     :: z_pbl  !< heights of 
            
            ! Variables to translate CanAM names into different 
            real, dimension(ilg) :: p_surf   !> surface pressure \f$[Pa]\f$
@@ -109,6 +108,7 @@ module pbl_diag_mod
            ! Loop - indexing variables
            integer :: il   !< loop-index for latitudes 
            integer :: l    !< loop-index for atmospheric levels 
+           integer :: ipbl !< Number of diagnostic levels in the atmospheric boundary layer 
 
 
            ! Translate variables into names that are more intuitive for Carsten (this is not meant to be an insult) 
@@ -127,6 +127,14 @@ module pbl_diag_mod
            moist_flux_surface_ntile = qfsrot
            heat_flux_surface_ntile  = hfsrot
            cdm_surf_lay_ntile = cdmrot
+           fraction_surface_type_ntile = phys_arrays%farerot
+
+           ! Switches 
+           switch_staggered = lstag
+
+           ! Boundary layer 
+           ipbl = phys_diag%iz_pbl_state
+           z_pbl = phys_diag%z_pbl_state
 
 
            ! Derive the physical heights of the thermodynamic and dynamics layers
@@ -134,24 +142,23 @@ module pbl_diag_mod
                                  temp_therm_mid, temp_therm_interface, p_surf, t_surf,             &
                                  shj, shtj,                                                        &
                                  ilg, il1, il2, ilev)
-           print*, '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
-           print*, lstag, z_therm_mid(1,:),z_therm_interface(1,:)
-           print*, '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
            ! Estimate the boundary layer state variables at predefined heights above the surface
            ! The heights can be specified in canam_settings namelist
            if (phys_diag%switch_pbl_state_heights) then 
-               
+               print*, "" 
                call pbl_state_heights( pbl_t, pbl_q, pbl_u, pbl_v, t, q, u, v,                   &
-                                       z_therm_mid, shtxkj, shxkj, p_therm_mid,                  & 
-                                       ilg, il1, il2, ilev, ntile,                               & 
+                                       z_therm_mid, shtxkj, shxkj, p_therm_mid,                  &
+                                       p_therm_interface, z_therm_interface, z_pbl,              & 
+                                       ilg, il1, il2, ilev, ntile, ipbl, switch_staggered,       & 
                                        cdm_surf_lay_ntile, fraction_surface_type_ntile,          &
                                        z0_momentum_rot, z0_heat_rot, q_surf_ntile, t_surf_ntile, & 
                                        moist_flux_surface_ntile, heat_flux_surface_ntile)
 
+               ! Save the boundary layer output
                if (ishf/=0) then
                   savehf         = 1./real(ishf)
                   do il=il1,il2
-                    do l=1,phys_diag%iz_pbl_state
+                    do l=1,ipbl
                         phys_arrays%upblrol(il,l) = pbl_u(il,l)
                         phys_arrays%vpblrol(il,l) = pbl_v(il,l)
                         phys_arrays%tpblrol(il,l) = pbl_t(il,l)
@@ -175,17 +182,16 @@ module pbl_diag_mod
 
 
 
-       subroutine pbl_state_heights( pbl_t, pbl_q, pbl_u, pbl_v, t, q, u, v,             &
-                                     z_therm_mid,  shtxkj, shxkj, p_therm_mid,           &  
-                                     ilg, il1, il2, ilev,  ntile,                        &
-                                     cdm_surf_lay_ntile, fraction_surface_type_ntile,    &
-                                     z0_momentum_rot,z0_heat_rot,                        &
-                                     q_surf_ntile,t_surf_ntile,                          & 
+       subroutine pbl_state_heights( pbl_t, pbl_q, pbl_u, pbl_v, t, q, u, v,              &
+                                     z_therm_mid,  shtxkj, shxkj, p_therm_mid,            &  
+                                     p_therm_interface, z_therm_interface, z_pbl,         & 
+                                     ilg, il1, il2, ilev,  ntile, ipbl, switch_staggered, &
+                                     cdm_surf_lay_ntile, fraction_surface_type_ntile,     &
+                                     z0_momentum_rot,z0_heat_rot,                         &
+                                     q_surf_ntile,t_surf_ntile,                           & 
                                      moist_flux_surface_ntile, heat_flux_surface_ntile)
           
            use interpolation,   only: pw_linear_inter_1d       !> piecewise linear interpolation function 
-           use agcm_types_mod,  only: phys_options,    &       !> derived type for physical options
-                                      phys_diag                !> derived type for physical diagnostics
            use phys_consts,     only: vkc,       &             !> van Karman constant
                                       grav,      &             !> acceleration due to gravity 
                                       rgas,      &             !> gas constant of dry air 
@@ -198,144 +204,136 @@ module pbl_diag_mod
 
            implicit none 
 
-           real, dimension(ilg,phys_diag%iz_pbl_state), intent(inout) :: pbl_t  !> temperature estimated on defined heights in the planetary boundary layer \f$[K]\f$
-           real, dimension(ilg,phys_diag%iz_pbl_state), intent(inout) :: pbl_q  !> specific humidity estiamted on defined heights in the planetaray boundary layer \f$[m]\f$
-           real, dimension(ilg,phys_diag%iz_pbl_state), intent(inout) :: pbl_u  !> zonal wind estimated on defined heights in the planetary boundary layer \f$[m s^{-1}]\f$
-           real, dimension(ilg,phys_diag%iz_pbl_state), intent(inout) :: pbl_v  !> meridional wind estiamted on defined heights in the planetary boundary layer \f$[m s^{-1}]\f$
-           
-           real, dimension(ilg,ilev), intent(in) :: z_therm_mid    !< Physical height of thermodynamic mid-levels \f$[m]\f$
-           real, dimension(ilg,ilev), intent(in) :: shtxkj         !< sigma**(rgas/cpres) at layers tops \f$[unitless]\f$
-           real, dimension(ilg,ilev), intent(in) :: shxkj          !< sigma**(rgas/cpres) at layers tops \f$[unitless]\f$
-           real, dimension(ilg,ilev), intent(in) :: p_therm_mid    !< Pressure on thermodynamic mid-levels \f$[Pa]\f$
-
-           real, intent(in), dimension(ilg,ilev)       :: q  !< specific humidity on model levels \f$[kg kg^{-1}]\f$
-           real, intent(in), dimension(ilg,ilev)       :: u  !< zonal wind on model levels \f$[m s^{-1}]\f$
-           real, intent(in), dimension(ilg,ilev)       :: v  !< meridional wind on model levels \f$[m s^{-1}]\f$.
-           real, intent(in), dimension(ilg,ilev)       :: t  !< temperature on model levels \f$[K]\f$
-
-           real, intent(in), dimension(ilg,ntile)      :: moist_flux_surface_ntile !> surface moisture flux on tiles \f$[kg m-2 s-1]\f$
-           real, intent(in), dimension(ilg,ntile)      :: heat_flux_surface_ntile  !> surface heat flux on tiles \f$[W m-2]\f$ 
+           real, dimension(ilg,ipbl), intent(inout) :: pbl_t  !> temperature estimated on defined heights in the planetary boundary layer \f$[K]\f$
+           real, dimension(ilg,ipbl), intent(inout) :: pbl_q  !> specific humidity estiamted on defined heights in the planetaray boundary layer \f$[m]\f$
+           real, dimension(ilg,ipbl), intent(inout) :: pbl_u  !> zonal wind estimated on defined heights in the planetary boundary layer \f$[m s^{-1}]\f$
+           real, dimension(ilg,ipbl), intent(inout) :: pbl_v  !> meridional wind estiamted on defined heights in the planetary boundary layer \f$[m s^{-1}]\f$
+          
+           logical, intent(in) :: switch_staggered  !< Switch to determine whether prognostic values are staggered
 
            integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
            integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
            integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
            integer, intent(in) :: ilev  !< Total number of atmospheric levels \f$[unitless]\f$
            integer, intent(in) :: ntile !< Number of tiles \$[unitless]\f$
+           integer, intent(in) :: ipbl  !< Number of diagnostic levels in the atmospheric boundary layer \f$[unitless]\f$
+           
+           real, dimension(ilg,ilev), intent(in) :: z_therm_mid        !< Physical height of thermodynamic mid-levels \f$[m]\f$
+           real, dimension(ilg,ilev), intent(in) :: shtxkj             !< sigma**(rgas/cpres) at top of thermodynamic layers \f$[unitless]\f$
+           real, dimension(ilg,ilev), intent(in) :: shxkj              !< sigma**(rgas/cpres) at thermodynamic mid level layers \f$[unitless]\f$
+           real, dimension(ilg,ilev), intent(in) :: p_therm_mid        !< Pressure on thermodynamic mid-levels \f$[Pa]\f$
+           real, dimension(ilg,ilev), intent(in) :: z_therm_interface  !< Physical height of thermodynamic mid-levels \f$[m]\f$
+           real, dimension(ilg,ilev), intent(in) :: p_therm_interface  !< Pressure at top of thermodynamic layers \f$[Pa]\f$
+           real, dimension(ipbl), intent(in) :: z_pbl                  !< Physical heights of diagnostics levels within the atmospheric
+                                                                       !< boundary layer \f$[m]\f$
 
-           real, intent(in), dimension(ilg,ntile)     :: cdm_surf_lay_ntile !< Variable description\f$[units]\f$
-           real, intent(in), dimension(ilg,ntile)     :: z0_momentum_rot !< Variable description\f$[units]\f$
-           real, intent(in), dimension(ilg,ntile)     :: z0_heat_rot !< Variable description\f$[units]\f$
-           real, intent(in), dimension(ilg,ntile)     :: fraction_surface_type_ntile !< Variable description\f$[units]\f$
+           real, intent(in), dimension(ilg,ilev)   :: q      !< specific humidity on model levels \f$[kg kg^{-1}]\f$
+           real, intent(in), dimension(ilg,ilev)   :: u      !< zonal wind on model levels \f$[m s^{-1}]\f$
+           real, intent(in), dimension(ilg,ilev)   :: v      !< meridional wind on model levels \f$[m s^{-1}]\f$.
+           real, intent(in), dimension(ilg,ilev)   :: t      !< temperature on model levels \f$[K]\f$
 
-           real, intent(in),  dimension(ilg,ntile)       :: q_surf_ntile
-           real, intent(in),  dimension(ilg,ntile)       :: t_surf_ntile
+           real, intent(in), dimension(ilg,ntile) :: moist_flux_surface_ntile !> surface moisture flux on tiles \f$[kg m-2 s-1]\f$
+           real, intent(in), dimension(ilg,ntile) :: heat_flux_surface_ntile  !> surface heat flux on tiles \f$[W m-2]\f$ 
+
+           real, intent(in), dimension(ilg,ntile) :: cdm_surf_lay_ntile          !< drag coefficient of the surface layer over each tile \f$[unitless]\f$
+           real, intent(in), dimension(ilg,ntile) :: z0_momentum_rot             !< surface roughness length for momentum over each tile \f$[m]\f$
+           real, intent(in), dimension(ilg,ntile) :: z0_heat_rot                 !< surface roughness length for heat over each tile \f$[m]\f$
+           real, intent(in), dimension(ilg,ntile) :: fraction_surface_type_ntile !< Fraction of each surface type \f$[unitless]\f$
+
+           real, intent(in),  dimension(ilg,ntile) :: q_surf_ntile  !< specific humidity of the atmosphere directly above the surface \f$[kg kg-1]\f$
+           real, intent(in),  dimension(ilg,ntile) :: t_surf_ntile  !< atmospheric temperature directly above the surface \f$[K]\f$
              
-
            ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-           ! * internal work arrays
+           ! * internal work variables
 
-           real :: ustar   !< friction velocity \f$[m s^-1]\f$ 
-           real :: rho     !< density \f$[kg m^{-3}]\f$
-           real :: rfx     !< latent heat flux \f$[W m-2]\f$
-           real :: tpot    !< potential temperature \f$[K]\f$
-           real :: tvpot   !< virtuel potential temperatue \f$[K]\f$
-
-           real, dimension(3) :: surf_wind
-           integer            :: surf_wind_min_ind
-           real, dimension(2) :: surf_wind_diff
-           real, dimension(2) :: surf_temp_diff
-           real, dimension(2) :: surf_q_diff
 
            real, parameter :: roughness_min = 1E-6    !< Minimum surface rouhgness for heat and momentum \f$[m]\f$. This should be an adjustable parameter in 
                                                       !< future versions. It is generally necessary because some surface roughnesses are passed through the code 
                                                       !< as zeros. 
            real, parameter :: Prandtl_turb = 1.       !< Turbulent Prandtl number. This should be an adjustable parameter consistently 
                                                       !< throughout the code \f$[unitless]\f$
+           
+           ! * internal work array 
 
+           real, dimension(ilg,ilev+1) :: z_momentum_stag  !< Physical height of momentum mid-levels for staggered
+                                                           !< configuration (adds another level and extrapolates
+                                                           !< to lowest thermodynamic level) \f$[m]\f$
+           real, dimension(ilg,ilev+1) :: u_stag           !< zonal wind on model levels and extended 
+                                                           !< to lowest thermodynamic level \f$[m s-1]\f$
+           real, dimension(ilg,ilev+1) :: v_stag           !< meridional wind on model levels and extended 
+                                                           !< to lowest thermodynamic level \f$[m s-1]\f$
            ! Intger variables for loops
            integer :: i              ! index of the atmospheric column
            integer :: l              ! index of the atmospheric level
            integer :: l_surf         ! number of diagnostic levels within the atmospheric surface layer
            integer :: i_tile         ! index for tiling loop
 
-
-           real :: z_ref             ! height of lowest model level \f$[m]\f$
+           ! Work values 
+           real :: ustar          !< friction velocity \f$[m s^-1]\f$ 
+           real :: rho            !< density \f$[kg m^{-3}]\f$
+           real :: rfx            !< surface latent heat flux \f$[W m-2]\f$
+           real :: tpot           !< potential temperature \f$[K]\f$
+           real :: tvpot          !< virtuel potential temperatue \f$[K]\f$
+           real :: mol_inv        !< inverse of the Monin-Obukhov length \f$[m]\f$
+           real :: virt_tpot_flx  !< virtuell potential temperature flux \f$[K m s-1]\f$
+           real :: qstar          !< turbulent scale for moisture \f$[kg kg-1]\f$
+           real :: tstar          !< turbulent scale for temperature \f$[K]\f$
+           real :: tvirtg         !< virtuel temperature at the surface \f$[K]\f$
+           real :: z_ref          !< height of lowest model level \f$[m]\f$
+           real :: z0_h           !< surface roughness for heat \f$[m]\f$ 
+           real :: z0_m           !< surface roughness for momentum \f$[m]\f$
+           real :: wind_ilev      !< wind speed of the lowest model level \f$[m s-1]\f$        
+           real :: ri_b           !< Bulk Richardson number \f$[unitless]\f$
+           real :: crib           
+          
            
-           real :: z0_h              ! surface roughness for heat \f$[m]\f$ 
-           real :: z0_m              ! surface roughness for momentum \f$[m]\f$
+           real :: wind_surf      !< calculated wind in the surface layer aggregated over all tiles \f$[m s-1]\f$
+           real :: t_surf         !< calcualted temperature in the surface layer aggregated over all tiles \f$[K]\f$
+           real :: q_surf         !< calculated moisture in the surface layer aggregated over all tiles \f$[q]\f$
+           real :: fact_h         !< Factor for correcting temperature profile in surface layer to match 
+                                  !< prognostic level calculations \f$[unitless]\f$ 
+           real :: fact_m         !< Factor for correcting momentum profile in surface layer to match 
+                                  !< prognostic level calculations \f$[unitless]\f$
+           real :: fact_q         !< Factor for correcting humidity profile in surface layer to match 
+                                  !< prognostic level calculations \f$[unitless]\f$
+           real :: calc_temp_zeta !< temperature estimated at lowest model level 
+                                  !< using surface fulxes \f$[K]\f$
+           real :: calc_temp_rb   !< temperature estimated at lowest model level using 
+                                  !< flow stability between lowest model level and surface \f$[K]\f$
+           real :: calc_wind_zeta !< wind speed estimated at lowerst model leve using 
+                                  !< surface fluxes \f$[m s-1]\f$
+           real :: calc_wind_rb   !< wind speed estimated at lowest model level using flow 
+                                  !< stability between lowest model level and surface \f$[m s-1]\f$
+           real :: calc_q_zeta    !< humidity estiamted at lowest model level using 
+                                  !< surface fluxes \f$[kg kg-1]\f$
+           real :: calc_q_rb      !< humidity estimated at lowest model level using flow 
+                                  !< stability between lowest model levela and surface \f$[kg kg-1]\f$
            
-           
-           real :: wind_surf       
-           real :: wind_ilev          ! wind speed of the lowest model level 
-           
-       
-           real :: t_surf
-           real :: q_surf
-           real :: psi_m_z0
-           real :: psi_m_zref
-           real :: psi_m_z0_1
-           real :: psi_m_zref_1
-           real :: psi_m_z0_2
-           real :: psi_m_zref_2
-           real :: psi_m_z0_3
-           real :: psi_m_zref_3
-           real :: psi_h_z0
-           real :: psi_h_zref
-           real :: psi_h_z0_1
-           real :: psi_h_zref_1
-           real :: psi_h_z0_2
-           real :: psi_h_zref_2
-           real :: psi_h_z0_3
-           real :: psi_h_zref_3
+           real :: calc_temp      !< Calcualted temperature at evaluation height over a tile \f$[K]\f$
+           real :: calc_wind      !< calcualted wind at evaluation height over a tile \f$[m s-1]\f$
+           real :: calc_q         !< calculated specific humidity at evaluation height over a tile \f$[kg kg-1]\f$
 
-           
-           
-           real :: rfx_2
-           
-           
-           real :: virt_tpot_flx
-           real :: vptflx_2
-           real :: mol_inv
-           real :: qstar 
-           real :: tstar
 
-           real :: tvirta
-           real :: tvirtg
-           real :: ri_b 
-           real :: crib
-
-           real :: wind_surf_rb
-           real :: wind_surf_zeta
-
-           real :: t_surf_zeta
-           real :: t_surf_rb
-           
-           real :: q_surf_zeta
-           real :: q_surf_rb
-
-           real :: psi_m_z0_rb
-           real :: psi_m_zref_rb
-           real :: psi_m_z0_zeta
-           real :: psi_m_zref_zeta
-
-           real :: fact_h
-           real :: fact_m
-           real :: fact_q
-
-           real :: calc_temp_zeta
-           real :: calc_temp_rb
-           real :: calc_wind_zeta
-           real :: calc_wind_rb
-           real :: calc_q_zeta
-           real :: calc_q_rb
-
-           real :: calc_temp
-           real :: calc_wind
-           real :: calc_q
-
-           real :: wind_surf_print
-           real :: q_surf_print
-           real :: t_surf_print
+           real :: psi_m_zref_zeta !< stability correction at lowest model level for momentum using Monin-Obukhov 
+                                   !< similarity theory based on surface fluxes
+           real :: psi_m_z0_zeta   !< stability correction at the surface roughness height for momentum using 
+                                   !< Monin-Obukhov similarity theory based on surface fluxes
+           real :: psi_h_zref_zeta !< stability correction at lowest model level for heat using Monin-Obukhov
+                                   !< similarity theory based on surface fluxes
+           real :: psi_h_z0_zeta   !< stability correction at lowerst model level for heat using Monin-Obukhov
+                                   !< similarity theory based on surface fluxes
+           real :: psi_m_zref_rb   !< stability correction at lowest model level for momentum using Monin-Obukhov 
+                                   !< similarity theory based on dynamic stability between model and surface
+           real :: psi_m_z0_rb     !< stability correction at the surface roughness height for momentum using 
+                                   !< Monin-Obukhov similarity theory based on dynamic stability between model 
+                                   !< and surface 
+           real :: psi_h_zref_rb   !< stability correction at lowest model level for heat using Monin-Obukhov 
+                                   !< similarity theory based on dynamic stability between model and surface
+           real :: psi_h_z0_rb     !< stability correction at the surface roughness height for heat using 
+                                   !< Monin-Obukhov similarity theory based on dynamic stability between model 
+                                   !< and surface
+           real :: z_eval          !< Evaluation height in the boundary layer - when required evaluation height 
+                                   !< is within the surface roughness the height is adjusted \f$[m]\f$
 
            ! Arrays to hold parameter information of correctoin functions that ensure 
            ! to adjust the profiles towards values at the the lowest model level 
@@ -353,27 +351,59 @@ module pbl_diag_mod
            real, dimension(ntile)  ::  approx_wind
            real, dimension(ntile)  ::  approx_temp
            real, dimension(ntile)  ::  approx_q
+           !
+           ! *Calculation starts 
+           ! 
+           ! * Extrapolate wind from lowest momentum level to lowest thermodynamic level 
+           !   in case the model is staggered. This ensures that the stability for the 
+           !   surface layer can be consisntently determined. The wind profile is simply 
+           !   logarithmically extrapolated between the lowest thermodynamic level and the 
+           !   surface roughness 
+           if (switch_staggered) then 
+              do i = il1,il2
+                  z0_m = 0
+                  wind_ilev = max(sqrt(u(i,ilev)**2 + v(i,ilev)**2),vmin)
+                  u_stag (i,1:ilev) = u(i,:)
+                  v_stag (i,1:ilev) = v(i,:)
+                  z_momentum_stag (i,1:ilev) = z_therm_interface(i,:)
+                  z_momentum_stag (i,ilev+1) = z_therm_mid(i,ilev)
+                  do i_tile=1,ntile
+                     if ( fraction_surface_type_ntile(i,i_tile) > 0 ) then 
+                         z0_m = z0_m + fraction_surface_type_ntile (i,i_tile) * z0_momentum_rot(i,i_tile)
+                     end if 
+                  end do 
+                  call pw_linear_inter_1d(2, (/log(z_therm_interface(i,ilev)),log(z0_m)/), (/wind_ilev,0./),   &
+                                          1, (/log(z_therm_interface)/), v_stag(i,ilev+1))
+                  wind_ilev = v_stag(i,ilev+1)
+                  ! Calculate the wind components by keeping the ratio to each other
+                  ! This is consistent with a constant flux layer with basically no 
+                  ! rotation of the wind 
+                  if ( u(i,ilev) == 0. ) then 
+                      u_stag(i,ilev+1) = 0.
+                      v_stag(i,ilev+1) = sign(wind_ilev, v(i,ilev))
+                  else if ( v(i,ilev) == 0. ) then 
+                      u_stag(i,ilev+1) = sign(wind_ilev, u(i,ilev))
+                      v_stag(i,ilev+1) = 0.
+                  else 
+                      u_stag(i,ilev+1) = sign(sqrt(wind_ilev**2/(1+v(i,ilev)**2/u(i,ilev)**2)),u(i,ilev))
+                      v_stag(i,ilev+1) = sign(sqrt(wind_ilev**2/(1+u(i,ilev)**2/v(i,ilev)**2)),v(i,ilev))
+                  end if 
+                  
+              end do 
+           end if 
 
-           
-           
-          
-
-           real :: z_eval 
-           real :: z_eval_final
-           real :: t_surface
-
-          
+           !
            ! Loop over all latitudes
            do i = il1,il2
               l = 1
-              if (phys_diag%z_pbl_state(1) < z_therm_mid(i,ilev)) then
+              if (z_pbl(1) < z_therm_mid(i,ilev)) then
                  ! Determine the number of leves within the atmospheric surface levels for which 
                  ! Approximation between the surface and first model level have to be determined. 
                  ! Here, the approach is chosen to adjust profiles such that smooth profiles within 
                  ! the boundary layer are estimated. That approach, however, causes the surface fluxes
                  ! and derived profiles to be NOT in equilibrium. This will be revised in the future 
                  ! by CARSTEN 
-                 do while (phys_diag%z_pbl_state(l) < z_therm_mid(i,ilev))
+                 do while (z_pbl(l) < z_therm_mid(i,ilev))
                     l = l + 1
                  end do
                  l = l -1    
@@ -396,24 +426,18 @@ module pbl_diag_mod
 
                  ! Calculate variables that are required for the surface flux and lowest model level stabilities 
                  ! to correct logarithmic wind profiles 
-
-                 wind_ilev = sqrt(u(i,ilev)**2 + v(i,ilev)**2 )
+                 if (switch_staggered) then  
+                     wind_ilev = sqrt(u_stag(i,ilev+1)**2 + v_stag(i,ilev+1)**2)
+                 else 
+                     wind_ilev = sqrt(u(i,ilev)**2 + v(i,ilev)**2 )    
+                 end if 
                  wind_ilev = max(vmin,wind_ilev)
                  z_ref = z_therm_mid(i,ilev)                     
                 
-                 wind_surf_rb = 0 
-                 wind_surf_zeta = 0
-
-                 t_surf_rb = 0
-                 t_surf_zeta = 0
-
-                 q_surf_rb = 0
-                 q_surf_zeta = 0
-
                  approx_temp(:) = 0.
                  approx_wind(:) = 0.
                  approx_q(:)    = 0.
-
+                 
                  do i_tile=1,ntile
                     if ( fraction_surface_type_ntile(i,i_tile) > 0 ) then 
                        z0_m    = z0_momentum_rot(i,i_tile)
@@ -424,12 +448,12 @@ module pbl_diag_mod
                        ! Variables needed for Monin-Obukhov based on suface fluxes alone
                        ustar=wind_ilev*sqrt(cdm_surf_lay_ntile(i,i_tile))
                        rho = p_therm_mid(i,ilev) / (rgas*t(i,ilev))
-                       rfx_2 = moist_flux_surface_ntile(i,i_tile)/rho 
+                       rfx = moist_flux_surface_ntile(i,i_tile)/rho 
                        tpot = t(i,ilev)/shxkj(i,ilev)
                        tvpot=tpot*(1.+tvfa*q(i,ilev))/(1.-q(i,ilev))
-                       virt_tpot_flx=(heat_flux_surface_ntile(i,i_tile)/(rho*cpres))*(1.+tvfa*q(i,ilev))+tvfa*rfx_2*tpot
+                       virt_tpot_flx=(heat_flux_surface_ntile(i,i_tile)/(rho*cpres))*(1.+tvfa*q(i,ilev))+tvfa*rfx*tpot
                        mol_inv= -vkc*grav*virt_tpot_flx/(tvpot*(ustar**3))
-                       qstar = -rfx_2/ustar
+                       qstar = -rfx/ustar
                        tstar=-virt_tpot_flx/ustar
 
                        ! Varibales needed for Monin-Obukhoc based on stability of lowest model level
@@ -437,51 +461,52 @@ module pbl_diag_mod
                        tvirtg=t_surf_ntile(i,i_tile)* (1+tvfa * q_surf_ntile(i,i_tile))
                        ri_b = crib*(tvirtg-tvpot)
 
+                       ! calculate the two different stability correction approaches described above
                        if (i_tile < 2 .or. i_tile > 4 ) then 
-                           psi_m_zref_2  = stability_function_momentum("abdella1996",zeta=z_ref*mol_inv)
-                           psi_m_z0_2    = stability_function_momentum("abdella1996",zeta=z0_m*mol_inv)
-                           psi_h_zref_2  = stability_function_heat("abdella1996",zeta=z_ref*mol_inv)
-                           psi_h_z0_2    = stability_function_heat("abdella1996",zeta=z0_h*mol_inv)
-                       else
-                           psi_m_zref_2  = stability_function_momentum("canesm51_lakes",zeta=z_ref*mol_inv)
-                           psi_m_z0_2    = stability_function_momentum("canesm51_lakes",zeta=z0_m*mol_inv)
-                           psi_h_zref_2  = stability_function_heat("canesm51_lakes",zeta=z_ref*mol_inv)
-                           psi_h_z0_2    = stability_function_heat("canesm51_lakes",zeta=z0_h*mol_inv)
-                       end if 
-                          
-                       if (i_tile < 2 .or. i_tile > 4 ) then 
-                           psi_m_zref_3  = stability_function_momentum("canesm51",Ri_b=ri_b,z0_momentum=z0_m, & 
+                           psi_m_zref_zeta  = stability_function_momentum("abdella1996",zeta=z_ref*mol_inv)
+                           psi_m_z0_zeta    = stability_function_momentum("abdella1996",zeta=z0_m*mol_inv)
+                           psi_h_zref_zeta  = stability_function_heat("abdella1996",zeta=z_ref*mol_inv)
+                           psi_h_z0_zeta    = stability_function_heat("abdella1996",zeta=z0_h*mol_inv)
+                           psi_m_zref_rb = stability_function_momentum("canesm51",Ri_b=ri_b,z0_momentum=z0_m, & 
                                                                      z0_heat=z0_h,z_ref=z_ref,z_eval=z_ref, & 
                                                                      tvirta=tvpot, tvirtg=tvirtg, mag_wind=wind_ilev, &
                                                                      crib=crib)
-                           psi_m_z0_3    = stability_function_momentum("canesm51",Ri_b=ri_b,z0_momentum=z0_m, & 
+                           psi_m_z0_rb   = stability_function_momentum("canesm51",Ri_b=ri_b,z0_momentum=z0_m, & 
                                                                      z0_heat=z0_h,z_ref=z_ref,z_eval=z0_m, & 
                                                                      tvirta=tvpot, tvirtg=tvirtg, mag_wind=wind_ilev, & 
                                                                      crib=crib)
-                           psi_h_zref_3  = stability_function_heat("canesm51",Ri_b=ri_b,z0_momentum=z0_m, & 
+                           psi_h_zref_rb = stability_function_heat("canesm51",Ri_b=ri_b,z0_momentum=z0_m, & 
                                                                    z0_heat=z0_h,z_ref=z_ref,z_eval=z_ref, & 
                                                                    tvirta=tvpot, tvirtg=tvirtg, mag_wind=wind_ilev, &
                                                                    crib=crib)
-                           psi_h_z0_3    = stability_function_heat("canesm51",Ri_b=ri_b,z0_momentum=z0_m, & 
+                           psi_h_z0_rb   = stability_function_heat("canesm51",Ri_b=ri_b,z0_momentum=z0_m, & 
                                                                    z0_heat=z0_h,z_ref=z_ref,z_eval=z0_h, & 
                                                                    tvirta=tvpot, tvirtg=tvirtg, mag_wind=wind_ilev, & 
                                                                    crib=crib)
-                        else
-                           ! There is no approximation for lakes using the stability of the lowest model level 
-                           psi_m_zref_3  = stability_function_momentum("canesm51_lakes",zeta=z_ref*mol_inv)
-                           psi_m_z0_3    = stability_function_momentum("canesm51_lakes",zeta=z0_m*mol_inv)
-                           psi_h_zref_3  = stability_function_heat("canesm51_lakes",zeta=z_ref*mol_inv)
-                           psi_h_z0_3    = stability_function_heat("canesm51_lakes",zeta=z0_h*mol_inv)
-                        end if 
-
-                        ! Calculation of wind 
-                        calc_wind_zeta = ustar/vkc * (log (z_ref/z0_m) + psi_m_z0_2 - psi_m_zref_2 )
-                        calc_wind_rb   = ustar/vkc * (log (z_ref/z0_m) + psi_m_z0_3 - psi_m_zref_3 )
-                  
+                       else
+                           psi_m_zref_zeta  = stability_function_momentum("canesm51_lakes",zeta=z_ref*mol_inv)
+                           psi_m_z0_zeta    = stability_function_momentum("canesm51_lakes",zeta=z0_m*mol_inv)
+                           psi_h_zref_zeta  = stability_function_heat("canesm51_lakes",zeta=z_ref*mol_inv)
+                           psi_h_z0_zeta    = stability_function_heat("canesm51_lakes",zeta=z0_h*mol_inv)
+                           psi_m_zref_rb    = psi_m_zref_zeta
+                           psi_m_z0_rb      = psi_m_z0_zeta
+                           psi_h_zref_rb    = psi_h_zref_zeta
+                           psi_h_z0_rb      = psi_h_z0_zeta
+                       end if 
+                          
+                        ! Calculation of wind according to the two different approximations
+                        calc_wind_zeta = ustar/vkc * (log (z_ref/z0_m) + psi_m_z0_zeta - psi_m_zref_zeta )
+                        calc_wind_rb   = ustar/vkc * (log (z_ref/z0_m) + psi_m_z0_rb - psi_m_zref_rb )
+                        
+                        ! Determine correction factor needed at lowest model level in order to 
+                        ! match wind speed in lowest model level and determining which 
+                        ! approximation is better
                         if (abs(wind_ilev - calc_wind_zeta) <= abs(wind_ilev - calc_wind_rb) ) then
+                           ! Integer identifier for which approximation should be used for the
+                           ! acutal calcualtion
                            approx_wind(i_tile) = 1
                            fact_m = 1 + (wind_ilev - calc_wind_zeta) / calc_wind_zeta
-                           if (mol_inv < 0) then 
+                           if (mol_inv <= 0) then 
                               corr_fac_slope_wind_array(i_tile) = (fact_m -1) / (log(z_ref)-log(max(z0_m,roughness_min)))
                               corr_fac_intercept_wind_array(i_tile) = fact_m - corr_fac_slope_wind_array(i_tile) * log(z_ref)
                            else if (mol_inv > 0) then
@@ -489,9 +514,11 @@ module pbl_diag_mod
                               corr_fac_intercept_wind_array(i_tile) = fact_m - corr_fac_slope_wind_array(i_tile) * z_ref
                            end if 
                         else if (abs(wind_ilev - calc_wind_zeta) > abs(wind_ilev - calc_wind_rb) ) then
+                           ! Integer identifier for which approximation should be used for the
+                           ! acutal calcualtion
                            approx_wind(i_tile) = 2
                            fact_m = 1 + (wind_ilev - calc_wind_rb) / calc_wind_rb
-                           if (ri_b < 0) then 
+                           if (ri_b <= 0) then 
                               corr_fac_slope_wind_array(i_tile) = (fact_m -1) / (log(z_ref)-log(max(z0_m,roughness_min)))
                               corr_fac_intercept_wind_array(i_tile) = fact_m - corr_fac_slope_wind_array(i_tile) * log(z_ref)
                            else if (ri_b > 0) then
@@ -500,16 +527,21 @@ module pbl_diag_mod
                            end if 
                         end if 
 
-                        ! Calculation of temperature 
+                        ! Calculation of temperature according to different approximations
                         calc_temp_zeta = shxkj(i,ilev) * tstar/vkc * Prandtl_turb * &
-                                (log (z_ref/z0_h) + psi_h_z0_2 -psi_h_zref_2 ) + t_surf_ntile(i,i_tile)
+                                (log (z_ref/z0_h) + psi_h_z0_zeta -psi_h_zref_zeta ) + t_surf_ntile(i,i_tile)
                         calc_temp_rb   = shxkj(i,ilev) * tstar/vkc * Prandtl_turb * &
-                                (log (z_ref/z0_h) + psi_h_z0_3 -psi_h_zref_3 ) + t_surf_ntile(i,i_tile)
+                                (log (z_ref/z0_h) + psi_h_z0_rb -psi_h_zref_rb ) + t_surf_ntile(i,i_tile)
 
+                        ! Determine correction factor needed at lowest model level in order to 
+                        ! match temperature in lowest model level and determining which 
+                        ! approximation is better
                         if (abs(t(i,ilev)-calc_temp_zeta) <= abs(t(i,ilev)-calc_temp_rb)) then  
+                             ! Integer identifier for which approximation should be used for the
+                             ! acutal calcualtion
                              approx_temp(i_tile) = 1 
                              fact_h =  1 + (t(i,ilev)-calc_temp_zeta)/calc_temp_zeta
-                             if (mol_inv < 0) then 
+                             if (mol_inv <= 0) then 
                                 corr_fac_slope_temp_array(i_tile) = (fact_h -1.-(t_surf_ntile(i,i_tile)-tpot)/10./t_surf_ntile(i,i_tile)) / (log(z_ref)-log(max(z0_h,roughness_min)))
                                 corr_fac_intercept_temp_array(i_tile) = fact_h - corr_fac_slope_temp_array(i_tile) * log(z_ref)       
                              else if (mol_inv > 0) then
@@ -517,9 +549,11 @@ module pbl_diag_mod
                                 corr_fac_intercept_temp_array(i_tile) = fact_h - corr_fac_slope_temp_array(i_tile) * z_ref       
                              end if 
                         else if (abs(t(i,ilev)-calc_temp_zeta) > abs(t(i,ilev)-calc_temp_rb)) then 
+                             ! Integer identifier for which approximation should be used for the
+                             ! acutal calcualtion
                              approx_temp(i_tile) = 2
                              fact_h =  1 + (t(i,ilev)-calc_temp_rb)/calc_temp_rb
-                             if (ri_b < 0) then 
+                             if (ri_b <= 0) then 
                                 corr_fac_slope_temp_array(i_tile) = (fact_h -1.-(t_surf_ntile(i,i_tile)-tpot)/10./t_surf_ntile(i,i_tile)) / (log(z_ref)-log(max(z0_h,roughness_min)))
                                 corr_fac_intercept_temp_array(i_tile) = fact_h - corr_fac_slope_temp_array(i_tile) * log(z_ref)       
                              else if (ri_b > 0) then
@@ -531,14 +565,19 @@ module pbl_diag_mod
                       
                         ! Calculation of q and its correction in order to be consistent with the profiles of the prognostic levels                       
                         calc_q_zeta = qstar/vkc * Prandtl_turb * &
-                                (log (z_ref/z0_h) + psi_h_z0_2 -psi_h_zref_2 ) + q_surf_ntile(i,i_tile)
+                                (log (z_ref/z0_h) + psi_h_z0_zeta -psi_h_zref_zeta ) + q_surf_ntile(i,i_tile)
                         calc_q_rb   = qstar/vkc * Prandtl_turb * &
-                                (log (z_ref/z0_h) + psi_h_z0_3 -psi_h_zref_3 ) + q_surf_ntile(i,i_tile)
+                                (log (z_ref/z0_h) + psi_h_z0_rb -psi_h_zref_rb ) + q_surf_ntile(i,i_tile)
 
+                        ! Determine correction factor needed at lowest model level in order to 
+                        ! match mositure in lowest model level and determining which 
+                        ! approximation is better
                         if (abs(q(i,ilev)-calc_q_zeta) <= abs(q(i,ilev)-calc_q_rb)) then  
+                             ! Integer identifier for which approximation should be used for the
+                             ! acutal calcualtion
                              approx_q(i_tile) = 1 
                              fact_q =  1 + (q(i,ilev)-calc_q_zeta)/calc_q_zeta
-                             if (mol_inv < 0) then 
+                             if (mol_inv <= 0) then 
                                 corr_fac_slope_q_array(i_tile) = (fact_q -1 - (q_surf_ntile(i,i_tile)-q(i,ilev))/q_surf_ntile(i,i_tile))/ (log(z_ref)-log(max(z0_h,roughness_min)))
                                 corr_fac_intercept_q_array(i_tile) = fact_q - corr_fac_slope_q_array(i_tile) * log(z_ref)       
                              else if (mol_inv > 0) then
@@ -546,9 +585,11 @@ module pbl_diag_mod
                                 corr_fac_intercept_q_array(i_tile) = fact_q - corr_fac_slope_q_array(i_tile) * z_ref       
                              end if 
                         else if (abs(q(i,ilev)-calc_q_zeta) > abs(q(i,ilev)-calc_q_rb)) then 
+                             ! Integer identifier for which approximation should be used for the
+                             ! acutal calcualtion
                              approx_q(i_tile) = 2
                              fact_q =  1 + (q(i,ilev)-calc_q_rb)/calc_q_rb
-                             if (ri_b < 0) then 
+                             if (ri_b <= 0) then 
                                 corr_fac_slope_q_array(i_tile) = (fact_q -1 - (q_surf_ntile(i,i_tile)-q(i,ilev))/q_surf_ntile(i,i_tile)) / (log(z_ref)-log(max(z0_h,roughness_min)))
                                 corr_fac_intercept_q_array(i_tile) = fact_q - corr_fac_slope_q_array(i_tile) * log(z_ref)       
                              else if (ri_b > 0) then
@@ -562,41 +603,35 @@ module pbl_diag_mod
                   end do 
 
 
-                  ! Best approximation is found. Loop over all surface layer levels 
+                  ! Best approximation is found. Loop over all surface layer levels and recalcualte 
+                  ! variables on desired layers 
                   do l_surf = 1,l              
                      wind_surf = 0 
                      t_surf = 0
                      q_surf = 0 
-                     t_surface = 0
-
-                     
-                     z_eval_final = 0
                      
                      do i_tile=1,ntile
                         if ( fraction_surface_type_ntile(i,i_tile) > 0 ) then 
                             z0_m    = z0_momentum_rot(i,i_tile)
                             z0_m    = max(z0_m,roughness_min)
-                            !z0_m    = max(z0_m,1E-4)
                             z0_h    = z0_heat_rot(i,i_tile)
                             z0_h    = max(z0_h,roughness_min)
 
-                            if (phys_diag%z_pbl_state(l_surf) > z0_m ) then 
-                               z_eval = phys_diag%z_pbl_state(l_surf)
+                            if (z_pbl(l_surf) > z0_m ) then 
+                               z_eval = z_pbl(l_surf)
                             else
-                               z_eval = phys_diag%z_pbl_state(l_surf) + z0_m
+                               z_eval = z_pbl(l_surf) + z0_m
                             end if 
                            
-                           
-                  
                             ! Variables needed for Monin-Obukhov based on suface fluxes alone
                             ustar=wind_ilev*sqrt(cdm_surf_lay_ntile(i,i_tile))
                             rho = p_therm_mid(i,ilev) / (rgas*t(i,ilev))
-                            rfx_2 = moist_flux_surface_ntile(i,i_tile)/rho
+                            rfx = moist_flux_surface_ntile(i,i_tile)/rho
                             tpot = t(i,ilev)/shxkj(i,ilev)
                             tvpot=tpot*(1.+tvfa*q(i,ilev))/(1.-q(i,ilev))
-                            virt_tpot_flx=(heat_flux_surface_ntile(i,i_tile)/(rho*cpres))*(1.+tvfa*q(i,ilev))+tvfa*rfx_2*tpot
+                            virt_tpot_flx=(heat_flux_surface_ntile(i,i_tile)/(rho*cpres))*(1.+tvfa*q(i,ilev))+tvfa*rfx*tpot
                             mol_inv = -vkc*grav*virt_tpot_flx/(tvpot*(ustar**3))
-                            qstar = -rfx_2/ustar
+                            qstar = -rfx/ustar
                             tstar = -virt_tpot_flx/ustar
                                
                             ! Varibales needed for bulk Richardson number approximations to lowest model level
@@ -605,77 +640,59 @@ module pbl_diag_mod
                             ri_b = crib*(tvirtg-tvpot)
                             
                             if ( i_tile < 2 .or. i_tile > 4 ) then 
-                               psi_m_zref_1 = stability_function_momentum("abdella1996",zeta=z_eval*mol_inv)
-                               psi_m_z0_1   = stability_function_momentum("abdella1996",zeta=z0_m*mol_inv)
-                               psi_h_zref_1 = stability_function_heat("abdella1996",zeta=z_eval*mol_inv)
-                               psi_h_z0_1   = stability_function_heat("abdella1996",zeta=z0_h*mol_inv)
-                            else
-                               psi_m_zref_1 = stability_function_momentum("canesm51_lakes",zeta=z_eval*mol_inv)
-                               psi_m_z0_1   = stability_function_momentum("canesm51_lakes",zeta=z0_m*mol_inv)
-                               psi_h_zref_1 = stability_function_heat("canesm51_lakes",zeta=z_eval*mol_inv)
-                               psi_h_z0_1   = stability_function_heat("canesm51_lakes",zeta=z0_h*mol_inv)
-                            end if 
-
-                                
-                           if (i_tile < 2 .or. i_tile > 4 ) then 
-                               psi_m_zref_2 = stability_function_momentum("canesm51",Ri_b=ri_b,z0_momentum=z0_m, & 
+                               psi_m_zref_zeta = stability_function_momentum("abdella1996",zeta=z_eval*mol_inv)
+                               psi_m_z0_zeta   = stability_function_momentum("abdella1996",zeta=z0_m*mol_inv)
+                               psi_h_zref_zeta = stability_function_heat("abdella1996",zeta=z_eval*mol_inv)
+                               psi_h_z0_zeta   = stability_function_heat("abdella1996",zeta=z0_h*mol_inv)
+                               psi_m_zref_rb   = stability_function_momentum("canesm51",Ri_b=ri_b,z0_momentum=z0_m, & 
                                                                         z0_heat=z0_h,z_ref=z_ref,z_eval=z_eval, & 
                                                                         tvirta=tvpot, tvirtg=tvirtg, mag_wind=wind_ilev, &
                                                                         crib=crib)
-                               psi_m_z0_2   = stability_function_momentum("canesm51",Ri_b=ri_b,z0_momentum=z0_m, & 
+                               psi_m_z0_rb    = stability_function_momentum("canesm51",Ri_b=ri_b,z0_momentum=z0_m, & 
                                                                         z0_heat=z0_h,z_ref=z_ref,z_eval=z0_m, & 
                                                                         tvirta=tvpot, tvirtg=tvirtg, mag_wind=wind_ilev, & 
                                                                         crib=crib)
-                               psi_h_zref_2  = stability_function_heat("canesm51",Ri_b=ri_b,z0_momentum=z0_m, & 
+                               psi_h_zref_rb  = stability_function_heat("canesm51",Ri_b=ri_b,z0_momentum=z0_m, & 
                                                                      z0_heat=z0_h,z_ref=z_ref,z_eval=z_eval, & 
                                                                      tvirta=tvpot, tvirtg=tvirtg, mag_wind=wind_ilev, &
                                                                      crib=crib)
-                               psi_h_z0_2    = stability_function_heat("canesm51",Ri_b=ri_b,z0_momentum=z0_m, & 
+                               psi_h_z0_rb    = stability_function_heat("canesm51",Ri_b=ri_b,z0_momentum=z0_m, & 
                                                                      z0_heat=z0_h,z_ref=z_ref,z_eval=z0_h, & 
                                                                      tvirta=tvpot, tvirtg=tvirtg, mag_wind=wind_ilev, & 
                                                                      crib=crib)
                             else
-                               ! There is no approximation for lakes using the stability of the lowest model level 
-                               psi_m_zref_2 = stability_function_momentum("canesm51_lakes",zeta=z_eval*mol_inv)
-                               psi_m_z0_2   = stability_function_momentum("canesm51_lakes",zeta=z0_m*mol_inv)
-                               psi_h_zref_2 = stability_function_heat("canesm51_lakes",zeta=z_eval *mol_inv)
-                               psi_h_z0_2   = stability_function_heat("canesm51_lakes",zeta=z0_h*mol_inv)
-                            end if  
-                    
-                            
-                            ! Wind speeds are corrected for the 
+                               psi_m_zref_zeta  = stability_function_momentum("canesm51_lakes",zeta=z_eval*mol_inv)
+                               psi_m_z0_zeta    = stability_function_momentum("canesm51_lakes",zeta=z0_m*mol_inv)
+                               psi_h_zref_zeta  = stability_function_heat("canesm51_lakes",zeta=z_eval*mol_inv)
+                               psi_h_z0_zeta    = stability_function_heat("canesm51_lakes",zeta=z0_h*mol_inv)
+                               psi_m_zref_rb    = psi_m_zref_zeta
+                               psi_m_z0_rb      = psi_m_z0_zeta
+                               psi_h_zref_rb    = psi_h_zref_zeta
+                               psi_h_z0_rb      = psi_h_z0_zeta
+                            end if 
+
+                            ! Wind speeds are corrected with the corrections calculated
+                            ! to match the lowest model level as well. This allows for 
+                            ! a consistent wind profile 
                             if (approx_wind(i_tile) == 1) then 
-                                calc_wind = ustar/vkc * (log (z_eval/z0_m) + psi_m_z0_1 - psi_m_zref_1 )
-                                if (mol_inv< 0 ) then 
+                                calc_wind = ustar/vkc * (log (z_eval/z0_m) + psi_m_z0_zeta - psi_m_zref_zeta )
+                                if (mol_inv<= 0 ) then 
                                      wind_surf = wind_surf + fraction_surface_type_ntile(i,i_tile)* calc_wind * &  
                                                  (log(z_eval) * corr_fac_slope_wind_array(i_tile) + & 
                                                   corr_fac_intercept_wind_array(i_tile))
-                                     wind_surf_print = calc_wind * &  
-                                                 (log(z_eval) * corr_fac_slope_wind_array(i_tile) + & 
-                                                  corr_fac_intercept_wind_array(i_tile))
-                                             
-                                else if (mol_inv >= 0) then 
+                                else if (mol_inv > 0) then 
                                      wind_surf = wind_surf + fraction_surface_type_ntile(i,i_tile)* calc_wind * &  
-                                                 (z_eval * corr_fac_slope_wind_array(i_tile) + & 
-                                                  corr_fac_intercept_wind_array(i_tile))
-                                     wind_surf_print = calc_wind * &  
                                                  (z_eval * corr_fac_slope_wind_array(i_tile) + & 
                                                   corr_fac_intercept_wind_array(i_tile))
                                 end if                            
                             else if ((approx_wind(i_tile) == 2 )) then  
-                                calc_wind = ustar/vkc * (log (z_eval/z0_m) + psi_m_z0_2 - psi_m_zref_2 )
-                                if (ri_b< 0 ) then 
+                                calc_wind = ustar/vkc * (log (z_eval/z0_m) + psi_m_z0_rb - psi_m_zref_rb )
+                                if (ri_b<= 0 ) then 
                                      wind_surf = wind_surf + fraction_surface_type_ntile(i,i_tile)* calc_wind * &  
                                                  (log(z_eval) * corr_fac_slope_wind_array(i_tile) + & 
                                                   corr_fac_intercept_wind_array(i_tile))
-                                     wind_surf_print = calc_wind * &  
-                                                 (log(z_eval) * corr_fac_slope_wind_array(i_tile) + & 
-                                                  corr_fac_intercept_wind_array(i_tile))
-                                else if (ri_b >= 0) then 
+                                else if (ri_b > 0) then 
                                      wind_surf = wind_surf + fraction_surface_type_ntile(i,i_tile)* calc_wind * &  
-                                                 (z_eval * corr_fac_slope_wind_array(i_tile) + & 
-                                                  corr_fac_intercept_wind_array(i_tile))
-                                     wind_surf_print = calc_wind * &  
                                                  (z_eval * corr_fac_slope_wind_array(i_tile) + & 
                                                   corr_fac_intercept_wind_array(i_tile))
                                 end if                            
@@ -697,104 +714,114 @@ module pbl_diag_mod
                        
                             if (approx_temp(i_tile) == 1) then 
                                calc_temp = tstar/vkc* Prandtl_turb * ( &
-                                           log (z_eval/z0_h) + psi_h_z0_1 -psi_h_zref_1) + & 
+                                           log (z_eval/z0_h) + psi_h_z0_zeta -psi_h_zref_zeta) + & 
                                            t_surf_ntile(i,i_tile)
-                               if (mol_inv < 0) then 
-                                    t_surf_print  = calc_temp * & 
+                               if (mol_inv <= 0) then 
+                                    calc_temp  = calc_temp * & 
                                                ( log(z_eval) * corr_fac_slope_temp_array(i_tile) + & 
                                                 corr_fac_intercept_temp_array(i_tile))
-                               else if (mol_inv >= 0) then 
-                                     t_surf_print  = calc_temp * & 
+                               else if (mol_inv > 0) then 
+                                    calc_temp  = calc_temp * & 
                                                ( z_eval * corr_fac_slope_temp_array(i_tile) + & 
                                                 corr_fac_intercept_temp_array(i_tile))
                                end if 
                             else if (approx_temp(i_tile) == 2 ) then 
                                calc_temp = tstar/vkc* Prandtl_turb * ( &
-                                           log (z_eval/z0_h) + psi_h_z0_2 -psi_h_zref_2) + & 
+                                           log (z_eval/z0_h) + psi_h_z0_rb -psi_h_zref_rb) + & 
                                            t_surf_ntile(i,i_tile)
-                               if (ri_b < 0) then 
-                                     t_surf_print  = calc_temp * & 
+                               if (ri_b <= 0) then 
+                                     calc_temp  = calc_temp * & 
                                                ( log(z_eval) * corr_fac_slope_temp_array(i_tile) + & 
                                                 corr_fac_intercept_temp_array(i_tile))
-                               else if (ri_b >= 0) then 
-                                     t_surf_print  = calc_temp * & 
+                               else if (ri_b > 0) then 
+                                     calc_temp  = calc_temp * & 
                                                ( z_eval * corr_fac_slope_temp_array(i_tile) + & 
                                                 corr_fac_intercept_temp_array(i_tile))
                                end if 
                             end if 
 
-                            if ((t_surf_print >= t_surf_ntile(i,i_tile) .and. t_surf_print > t(i,ilev)) .or. & 
-                                (t_surf_print <= t_surf_ntile(i,i_tile) .and. t_surf_print < t(i,ilev))) then  
+                            ! Check if temperature is really within the lowest model level and surface temperature
+                            ! This is required in order to have a monotoneous profile consistent with 
+                            ! Monin-Obukhov similarity theory. In the future different profiles could be 
+                            ! constructed but this requires more research (Carsten 2023). If value is not within 
+                            ! the simulated bounds a simple logarithmic profiles is assumed. 
+                            if ((calc_temp >= t_surf_ntile(i,i_tile) .and. calc_temp > t(i,ilev)) .or. & 
+                                (calc_temp <= t_surf_ntile(i,i_tile) .and. calc_temp < t(i,ilev))) then  
                                 if (abs(t_surf_ntile(i,i_tile)-t(i,ilev)) < 1.) then  
                                     call pw_linear_inter_1d(2, (/log(z_ref),log(z0_h)/), (/t(i,ilev),t_surf_ntile(i,i_tile)/),   &
                                                             1, (/log(z_eval)/), pbl_t(i,l_surf)) 
-                                    t_surf_print=pbl_t(i,l_surf)
+                                    calc_temp=pbl_t(i,l_surf)
                                 else 
                                     if ((approx_temp(i_tile) == 1 .and. mol_inv > 0.1) .or. & 
                                          (approx_temp(i_tile) == 2 .and. ri_b > 1)) then
                                         call pw_linear_inter_1d(2, (/z_ref,z0_h/), (/t(i,ilev),t_surf_ntile(i,i_tile)/),   &
                                                                 1, (/z_eval/), pbl_t(i,l_surf)) 
-                                        t_surf_print=pbl_t(i,l_surf)
+                                        calc_temp=pbl_t(i,l_surf)
                                     else
                                         call pw_linear_inter_1d(2, (/log(z_ref),log(z0_h)/), (/t(i,ilev),t_surf_ntile(i,i_tile)/),   &
                                                                 1, (/log(z_eval)/), pbl_t(i,l_surf)) 
-                                        t_surf_print=pbl_t(i,l_surf)
+                                        calc_temp=pbl_t(i,l_surf)
                                     end if 
                                 end if 
                             end if 
                             ! Aggregate the temperature in the grid box
-                            t_surf  = t_surf + fraction_surface_type_ntile(i,i_tile) * t_surf_print 
+                            t_surf  = t_surf + fraction_surface_type_ntile(i,i_tile) * calc_temp 
 
-                     
+                            ! Same as before only for specific humidity  
                             if (approx_q(i_tile) == 1) then 
                                calc_q = qstar/vkc* Prandtl_turb * ( &
-                                        log (z_eval/z0_h) + psi_h_z0_1 -psi_h_zref_1) + & 
+                                        log (z_eval/z0_h) + psi_h_z0_zeta -psi_h_zref_zeta) + & 
                                         q_surf_ntile(i,i_tile)
-                               if (mol_inv < 0) then 
-                                    q_surf_print  = calc_q * & 
+                               if (mol_inv <= 0) then 
+                                    calc_q  = calc_q * & 
                                                ( log(z_eval) * corr_fac_slope_q_array(i_tile) + & 
                                                 corr_fac_intercept_q_array(i_tile))
-                               else if (mol_inv >= 0) then 
-                                     q_surf_print  = calc_q * & 
+                               else if (mol_inv > 0) then 
+                                     calc_q  = calc_q * & 
                                                ( z_eval * corr_fac_slope_q_array(i_tile) + & 
                                                 corr_fac_intercept_q_array(i_tile))
                                end if 
                             else if (approx_q(i_tile) == 2 ) then 
                                calc_q = qstar/vkc* Prandtl_turb * ( &
-                                        log (z_eval/z0_h) + psi_h_z0_2 -psi_h_zref_2) + & 
+                                        log (z_eval/z0_h) + psi_h_z0_rb -psi_h_zref_rb) + & 
                                         q_surf_ntile(i,i_tile)
-                               if (ri_b < 0) then 
-                                     q_surf_print  = calc_q * & 
+                               if (ri_b <= 0) then 
+                                     calc_q  = calc_q * & 
                                                ( log(z_eval) * corr_fac_slope_q_array(i_tile) + & 
                                                 corr_fac_intercept_q_array(i_tile))
-                               else if (ri_b >= 0) then 
-                                     q_surf_print  = calc_q * & 
+                               else if (ri_b > 0) then 
+                                     calc_q  = calc_q * & 
                                                ( z_eval * corr_fac_slope_q_array(i_tile) + & 
                                                 corr_fac_intercept_q_array(i_tile))
                                end if 
                             end if 
 
-                            if ((q_surf_print >= q_surf_ntile(i,i_tile) .and. q_surf_print > q(i,ilev)) .or. & 
-                                (q_surf_print <= q_surf_ntile(i,i_tile) .and. q_surf_print < q(i,ilev))) then  
+                            ! Check if humidity is really within the lowest model level and surface humidity
+                            ! This is required in order to have a monotoneous profile consistent with 
+                            ! Monin-Obukhov similarity theory. In the future different profiles could be 
+                            ! constructed but this requires more research (Carsten 2023). If value is not within 
+                            ! the simulated bounds a simple logarithmic profiles is assumed.
+                            if ((calc_q >= q_surf_ntile(i,i_tile) .and. calc_q > q(i,ilev)) .or. & 
+                                (calc_q <= q_surf_ntile(i,i_tile) .and. calc_q < q(i,ilev))) then  
                                 if (abs(q_surf_ntile(i,i_tile)-q(i,ilev)) < 1.E-3) then  
                                     call pw_linear_inter_1d(2, (/log(z_ref),log(z0_h)/), (/q(i,ilev),q_surf_ntile(i,i_tile)/),   &
                                                             1, (/log(z_eval)/), pbl_q(i,l_surf)) 
-                                    q_surf_print=pbl_q(i,l_surf)
+                                    calc_q=pbl_q(i,l_surf)
                                 else 
                                     if ((approx_q(i_tile) == 1 .and. mol_inv > 0.1) .or. & 
                                          (approx_q(i_tile) == 2 .and. ri_b > 1)) then
                                         call pw_linear_inter_1d(2, (/z_ref,z0_h/), (/q(i,ilev),q_surf_ntile(i,i_tile)/),   &
                                                                 1, (/z_eval/), pbl_q(i,l_surf)) 
-                                        q_surf_print=pbl_q(i,l_surf)
+                                        calc_q=pbl_q(i,l_surf)
                                     else
                                         call pw_linear_inter_1d(2, (/log(z_ref),log(z0_h)/), (/q(i,ilev),q_surf_ntile(i,i_tile)/),   &
                                                                 1, (/log(z_eval)/), pbl_q(i,l_surf)) 
-                                        q_surf_print=pbl_q(i,l_surf)
+                                        calc_q=pbl_q(i,l_surf)
                                     end if 
                                 end if 
                             end if 
                             ! Aggreagte specific humidity over the tiles
-                            q_surf  = q_surf + fraction_surface_type_ntile(i,i_tile) * q_surf_print 
+                            q_surf  = q_surf + fraction_surface_type_ntile(i,i_tile) * calc_q 
 
                         end if 
                      end do
@@ -803,12 +830,10 @@ module pbl_diag_mod
                      ! Happens particulalry under extremely stable conditions
                      ! which are often produced particulalry over Antarctica when surface 
                      ! fluxes can't physically reasonably be corrected to match 
-                     ! the pronostic lowest model level. This happens particulalry when 
+                     ! the prognostic lowest model level. This happens particulalry when 
                      ! ocean and land/ice have substantially different surface temperatures
-                     if (wind_surf < 0) then 
-                        wind_surf = vmin
-                     end if 
-
+                     wind_surf = max(vmin,wind_surf)
+                     
                      ! Write the work fiels in the phys_array type 
                      pbl_t(i,l_surf) = t_surf 
                      pbl_q(i,l_surf) = q_surf 
@@ -830,14 +855,31 @@ module pbl_diag_mod
             
               ! Interpolate variables to output levels when requested levels are 
               ! within prognostic model leves
+              if (switch_staggered) then 
+                 call pw_linear_inter_1d(ilev+1, log(z_momentum_stag(i,:)), u_stag(i,:),   &
+                                        ipbl-l, log(z_pbl(l+1:)), pbl_u(i,l+1:)) 
+                 call pw_linear_inter_1d(ilev+1, log(z_momentum_stag(i,:)), v_stag(i,:),   &
+                                        ipbl-l, log(z_pbl(l+1:)), pbl_v(i,l+1:)) 
+              else
+                 call pw_linear_inter_1d(ilev, log(z_therm_mid(i,:)), u(i,:),   &
+                                        ipbl-l, log(z_pbl(l+1:)), pbl_u(i,l+1:)) 
+                 call pw_linear_inter_1d(ilev, log(z_therm_mid(i,:)), v(i,:),   &
+                                        ipbl-l, log(z_pbl(l+1:)), pbl_v(i,l+1:)) 
+              end if 
               call pw_linear_inter_1d(ilev, log(z_therm_mid(i,:)), t(i,:),   &
-                                     (phys_diag%iz_pbl_state)-l, log(phys_diag%z_pbl_state(l+1:)), pbl_t(i,l+1:)) 
-              call pw_linear_inter_1d(ilev, log(z_therm_mid(i,:)), u(i,:),   &
-                                     (phys_diag%iz_pbl_state)-l, log(phys_diag%z_pbl_state(l+1:)), pbl_u(i,l+1:)) 
-              call pw_linear_inter_1d(ilev, log(z_therm_mid(i,:)), v(i,:),   &
-                                     (phys_diag%iz_pbl_state)-l, log(phys_diag%z_pbl_state(l+1:)), pbl_v(i,l+1:)) 
+                                     ipbl-l, log(z_pbl(l+1:)), pbl_t(i,l+1:)) 
               call pw_linear_inter_1d(ilev, log(z_therm_mid(i,:)), q(i,:),   &
-                                     (phys_diag%iz_pbl_state)-l, log(phys_diag%z_pbl_state(l+1:)), pbl_q(i,l+1:)) 
+                                     ipbl-l, log(z_pbl(l+1:)), pbl_q(i,l+1:)) 
+              print*, '-----------------------------'
+              print*, 'PBL - U :',pbl_u(i,:)
+              print*, 'U :', u(i,ilev-3:ilev)
+              print*, 'PBL - V :',pbl_v(i,:)
+              print*, 'V :', v(i,ilev-3:ilev)
+              print*, 'PBL - T :',pbl_t(i,:)
+              print*, 'T :', t(i,ilev-3:ilev)
+              print*, 'PBL - Q :',pbl_q(i,:)
+              print*, 'Q :', q(i,ilev-3:ilev)
+
 
            end do 
            

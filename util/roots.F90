@@ -443,10 +443,8 @@
     end select
 
 
-    print*, "Now I am here, close to the object initialization"
-
+    
     call s%initialize(func_wrapper,ftol,rtol,atol,maxiter)
-    print*, s%atol,s%maxiter
     call s%solve(ax,bx,xzero,fzero,iflag,fax,fbx,bisect_on_failure)
 
     contains

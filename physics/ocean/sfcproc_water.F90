@@ -228,9 +228,6 @@
   !       * initialize output-only arrays
   !
   cdmnl  = 0.
-  !cdhnl  = 0.
-  !z0_momentum_no_land =0.
-  !z0_heat_no_land =0.
   vmodso = 0.
   !
   !-----------------------------------------------------------------------

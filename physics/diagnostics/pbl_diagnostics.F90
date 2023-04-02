@@ -870,16 +870,6 @@ module pbl_diag_mod
                                      ipbl-l, log(z_pbl(l+1:)), pbl_t(i,l+1:)) 
               call pw_linear_inter_1d(ilev, log(z_therm_mid(i,:)), q(i,:),   &
                                      ipbl-l, log(z_pbl(l+1:)), pbl_q(i,l+1:)) 
-              print*, '-----------------------------'
-              print*, 'PBL - U :',pbl_u(i,:)
-              print*, 'U :', u(i,ilev-3:ilev)
-              print*, 'PBL - V :',pbl_v(i,:)
-              print*, 'V :', v(i,ilev-3:ilev)
-              print*, 'PBL - T :',pbl_t(i,:)
-              print*, 'T :', t(i,ilev-3:ilev)
-              print*, 'PBL - Q :',pbl_q(i,:)
-              print*, 'Q :', q(i,ilev-3:ilev)
-
 
            end do 
            

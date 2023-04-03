@@ -29,7 +29,7 @@ subroutine lflash (emlngat, elnigat, flshgat, cgfgat, pressgg, pg, tg, &
 ! -----------------------------------------------------------------------------
 
   use msizes, only : ilg, ilev
-  use phys_consts, only: grav, vpmma
+  use phys_consts, only: grav, mma_kg
 
   implicit none
 
@@ -166,7 +166,7 @@ subroutine lflash (emlngat, elnigat, flshgat, cgfgat, pressgg, pg, tg, &
 
 ! Constant to convert the pressure thickness (dp in mb) to a thickness 
 ! expressed as the number of moles of air per cm^2 in the layer
-  prc1 = 1.0e-02 / (grav*vpmma)
+  prc1 = 1.0e-02 / (grav*mma_kg)
 
 ! Fractional distribution of lightning NOx into different layers:
 ! 65% into the layers where the convective updraft detrains

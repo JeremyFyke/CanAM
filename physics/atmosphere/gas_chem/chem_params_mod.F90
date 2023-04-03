@@ -9,6 +9,7 @@ module chem_params_mod
   ! routines. They used to be spread out among the subroutines or in the sizes
   ! file psizes_19.
 
+  use phys_consts, only: mma_kg, mma_g
   implicit none
 
   ! Array dimensions for gas-phase chemistry
@@ -35,7 +36,7 @@ module chem_params_mod
   real, parameter :: vpbltz=vpugc/vpavno  !< Boltzmann's constant [JK-1 MOL-1]
   real, parameter :: vppi=4.0*atan(1.0)   !< pi [radians]
   real, parameter :: vplosch=2.69E+19     !< Loschmidt number [molec cm-3]
-  real, parameter :: vpcv=18.0/28.964     !< ratio of molecular weight of water to dry air
+  real, parameter :: vpcv=18.0/mma_g      !< ratio of molecular weight of water to dry air
 
   ! To specify a repeating annual cycle of aircraft emissions, surface
   ! emissions and stratospheric aerosols, set IDYOVR to a value greater than

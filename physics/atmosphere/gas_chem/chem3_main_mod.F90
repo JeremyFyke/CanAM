@@ -40,8 +40,8 @@ contains
   use chemistry_mod, only   : chemheat
   use mamchmf2_mod, only    : mamchmf2
   use chem_params_mod, only : jpntjv, nsfcem, nvdep, nchdg, nwflx, jpnrks, &
-                              vpavno, vpugc, vpmma, vpbltz, vppi, vpcv
-  use phys_consts, only : grav, rgas
+                              vpavno, vpugc, vpbltz, vppi, vpcv
+  use phys_consts, only : grav, rgas, mma_g
 
   implicit none
 
@@ -124,7 +124,7 @@ contains
   !
   ! Using DELM as a workspace, calculate the temperature lapse rate dT/dZ
   ! in units of k/km.
-  prx1 = -0.001*vpugc/(vpmma*grav)
+  prx1 = -0.001 * vpugc / (mma_g*grav)
   do k = 2, ilev
     do i = il1, il2
       delm(i,k) = (throw(i,k) - throw(i,k-1)) / ( prx1*0.5*(throw(i,k)+throw(i,k-1)) &
@@ -164,7 +164,7 @@ contains
 
   ! For the chemistry routines, calculate the thickness of each model layer
   ! in molecules/cm^2.
-  prx1 = 1.0e-4 * vpavno / (grav*vpmma)
+  prx1 = 1.0e-4 * vpavno / (grav*mma_g)
   do k = 1, ilev
     do i = il1, il2
       delm(i,k) = prx1*(shtj(i,k+1) - shtj(i,k))*pressg(i)
@@ -186,7 +186,7 @@ contains
   ! COLUMN OZONE CALCULATION FOR J-VALUE CALCULATION.
   !
   ! Column-integrated in units of molecules/cm^2
-  qconst = vpavno * 1.0e-4 / (grav*vpmma)
+  qconst = 1.0e-4 * vpavno / (grav*mma_g)
 
   do i = il1, il2
     ozcrow(i,1) = xrow(i,1,ito3) * qconst * pressg(i) * shj(i,1)

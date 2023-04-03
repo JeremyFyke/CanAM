@@ -12,7 +12,7 @@ public :: lflash
 contains
 
 subroutine lflash (emlngat, elnigat, flshgat, cgfgat, pressgg, pg, tg, &
-                   zg, dp, mu, du, mb, jt, jb, grav, msg, il1, il2)
+                   zg, dp, mu, du, mb, jt, jb, msg, il1, il2)
 
 ! -----------------------------------------------------------------------------
 ! Calculate NOx emission from lightning
@@ -29,11 +29,11 @@ subroutine lflash (emlngat, elnigat, flshgat, cgfgat, pressgg, pg, tg, &
 ! -----------------------------------------------------------------------------
 
   use msizes, only : ilg, ilev
+  use phys_consts, only: grav, vpmma
 
   implicit none
 
   integer, intent(in) :: il1, il2, msg
-  real, intent(in) :: grav
 
   real, dimension(ilg), intent(in) :: pressgg !< gathered sfc pressure (Pa)
   real, dimension(ilg,ilev), intent(in) :: pg !< gathered pressure (mb)
@@ -166,7 +166,7 @@ subroutine lflash (emlngat, elnigat, flshgat, cgfgat, pressgg, pg, tg, &
 
 ! Constant to convert the pressure thickness (dp in mb) to a thickness 
 ! expressed as the number of moles of air per cm^2 in the layer
-  prc1 = 1.0E-02/(grav*0.02897)
+  prc1 = 1.0e-02 / (grav*vpmma)
 
 ! Fractional distribution of lightning NOx into different layers:
 ! 65% into the layers where the convective updraft detrains

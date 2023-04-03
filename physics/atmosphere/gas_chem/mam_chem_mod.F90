@@ -777,7 +777,7 @@ contains
 
   use msizes, only: ilg, ilev
   use chem_params_mod, only : jpnrks, nchdg, vpbltz, vpugc, vppi
-  use phys_consts, only : t1s
+  use phys_consts, only : t1s, mma_kg
 
   implicit none
 
@@ -811,7 +811,7 @@ contains
   ! and must be converted to m2 / m3 of air
   ! The r1 constant converts number density of air (molec cm-3) to air density
   ! having units of kg/m3.
-  r1 = 1.0e+6 * 0.02896 / 6.0221415e+23
+  r1 = 1.0e+6 * mma_kg / 6.0221415e+23
   r2 = 8.0 * vpugc / (vppi*108.0)
 
   do k = ntop, ilev

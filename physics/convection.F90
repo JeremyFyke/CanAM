@@ -212,8 +212,7 @@
               phys_diag%xtrachem, phys_diag%xtraconv, ifizcon,        &
               ntrac, itrac, ipam, lstag,                              &
               ! Variables for gas-phase chemistry, when switched on
-              phys_options%gas_chem, saverad, wflxrox, elnirox,       &
-              elcgrox, elccrox, emisln)
+              phys_options%gas_chem, wflxrox, elnirox,elcgrox,elccrox, emisln)
 
   if (phys_diag%xtrachem) then
      pa%wdd4row(il1:il2) =  pa%wdd4row(il1:il2) + wdd4rox(il1:il2) * saverad

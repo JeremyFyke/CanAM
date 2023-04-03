@@ -11,7 +11,7 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
                      clrfr,clrfs,zfsubl,itrac,kount,ztmst, &
                      ntrac,ilg,il1,il2,ilev,lev, &
   ! Additional optional variable required by gas-phase chemistry
-                     saverad, wflxrow, switch_gas_chem)
+                     wflxrow, switch_gas_chem)
   !
   !**** *xtchemie5*  calculates dry and wet chemistry
   !
@@ -85,7 +85,7 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   use wetdep4gasphs_mod, only: wetdep4gasphs
   use tracers_info_mod,  only: modl_tracers, iso2, iso4, idms, ihpo, &
                                issa, issc, idua, iduc, ibco, ibcy, ioco, iocy
-  use phys_consts, only : grav, rgas, rgasv, eps1
+  use phys_consts, only : grav, rgas, rgasv, eps1, mma_kg
   implicit none
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
@@ -95,7 +95,6 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
-  real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
   logical, intent(in) :: lsvchem  !< Switch to save extra chemistry diagnostics \f$[unitless]\f$
   logical, intent(in) :: switch_gas_chem !< Switch for gas-phase chemistry \f$[unitless]\f$
   real, intent(in) :: ztmst
@@ -707,8 +706,7 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
           do jk = 1, ilev
             atmp = atmp + zdep3d(il,jk)*dshj(il,jk)
           enddo
-          wflxrow(il,1) = wflxrow(il,1) &
-                        + saverad*atmp*pcons2*pressg(il)/0.02896
+          wflxrow(il,1) = wflxrow(il,1) + atmp*pcons2*pressg(il) / mma_kg
         enddo
       endif
 
@@ -718,8 +716,7 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
           do jk = 1, ilev
             atmp = atmp + zdep3d(il,jk)*dshj(il,jk)
           enddo
-          wflxrow(il,2) = wflxrow(il,2) &
-                        + saverad*atmp*pcons2*pressg(il)/0.02896
+          wflxrow(il,2) = wflxrow(il,2) + atmp*pcons2*pressg(il) / mma_kg
         enddo
       endif
 

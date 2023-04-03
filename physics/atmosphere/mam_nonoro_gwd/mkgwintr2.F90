@@ -39,13 +39,14 @@ subroutine mkgwintr2(ug,vg,tfrow,throw, &
   !---------------- igw spectrum parameters: --------------------------
   ! modified desaubies spectrum
 
+  use phys_consts, only : grav
+
   implicit none
   real :: ampl
   real, intent(in) :: cpres  !< Heat capacity of dry air \f$[J kg^{-1} K^{-1}]\f$
   real :: dttdsf
   real :: dxkz
   real :: gcpres
-  real :: grav
   real :: gwkh
   integer :: i
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
@@ -144,7 +145,6 @@ subroutine mkgwintr2(ug,vg,tfrow,throw, &
   real, dimension(ilg) :: bvkh
   real, dimension(ilg) :: vv3
 
-  grav = 9.80616
   pi = 3.1415926
   rg = rgas/grav
   gcpres = grav/cpres

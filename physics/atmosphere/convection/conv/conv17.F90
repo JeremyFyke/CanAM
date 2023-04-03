@@ -19,8 +19,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
                    delt, ztmst, jlat, kount, lsvchem, lsvconv,           &
                    ifizcon, ntrac, itrac, ipam, lstag,                   &
   ! Additional variables used by gas-phase chemistry:
-                   switch_gas_chem, saverad, wflxrow, elnirow,           &
-                   elcgrow, elccrow, emisln)
+                   switch_gas_chem, wflxrow, elnirow, elcgrow, elccrow, emisln)
   !
   !     * feb 27/2017 - m.lazare.    nups removed.
   !     * jun 24/2013 - k.vonsalzen/ new routine for gcm18:
@@ -260,7 +259,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   !     ******************************************************************
   !
   use lightning_mod,    only: lflash
-  use phys_consts,      only: grav, rgas, rgasv, cpres, hv, depth
+  use phys_consts,      only: grav, rgas, rgasv, cpres, hv, depth, mma_kg
   use phys_parm_defs,   only: ap_c0fac
   use chem_params_mod,  only: nwflx, irnpos, chnrya, chnryb
   use tracers_info_mod, only: modl_tracers, iso2, iso4, ihpo, issa, issc, &
@@ -284,7 +283,6 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
 
   logical, intent(in) :: lstag
   logical, intent(in) :: switch_gas_chem
-  real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
   !
   !     * general i/o fields:
   !
@@ -938,13 +936,12 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     !
     if (switch_gas_chem) then
       call lflash (emlngat, elnigat, flshgat, cgfgat, pressgg, pg, tg,  &
-                   zg, dp, mu, du, mb, jt, maxg, grav, msg, 1, lengath)
+                   zg, dp, mu, du, mb, jt, maxg, msg, 1, lengath)
 
       do k = 1, lengath
-        elnirow(ideep(k)) = elnirow(ideep(k)) + saverad*elnigat(k)
-        elcgrow(ideep(k)) = elcgrow(ideep(k)) + saverad*cgfgat(k)*flshgat(k)
-        elccrow(ideep(k)) = elccrow(ideep(k)) &
-                          + saverad * (1.0 - cgfgat(k))*flshgat(k)
+        elnirow(ideep(k)) = elnirow(ideep(k)) + elnigat(k)
+        elcgrow(ideep(k)) = elcgrow(ideep(k)) + cgfgat(k)*flshgat(k)
+        elccrow(ideep(k)) = elccrow(ideep(k)) + (1.0 - cgfgat(k))*flshgat(k)
       enddo
       !
       ! Block for now; not passing lightning emissions to chemistry yet
@@ -1201,8 +1198,8 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     ! moles/m^2/sec. Assuming gas-phase species in volume mixing ratio.
     do k = 1, lengath
       il = ideep(k)
-      wflxrow(il,1) = wflxrow(il,1) + xsnk(k,irnpos(5)) * saverad / 0.02896
-      wflxrow(il,2) = wflxrow(il,2) + xsnk(k,irnpos(2)) * saverad / 0.02896
+      wflxrow(il,1) = wflxrow(il,1) + xsnk(k,irnpos(5)) / mma_kg
+      wflxrow(il,2) = wflxrow(il,2) + xsnk(k,irnpos(2)) / mma_kg
     enddo
   endif
   !
@@ -1401,8 +1398,8 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
       ! Wet deposition of nitrogen compounds by shallow convection.
       do k = 1, ilgg
         il = ishall(k)
-        wflxrow(il,1) = wflxrow(il,1) + xsnk(k,irnpos(5)) * saverad / 0.02896
-        wflxrow(il,2) = wflxrow(il,2) + xsnk(k,irnpos(2)) * saverad / 0.02896
+        wflxrow(il,1) = wflxrow(il,1) + xsnk(k,irnpos(5)) / mma_kg
+        wflxrow(il,2) = wflxrow(il,2) + xsnk(k,irnpos(2)) / mma_kg
       enddo
     endif
     !

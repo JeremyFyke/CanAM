@@ -30,11 +30,10 @@ module chem_params_mod
   integer, parameter :: jpwetr=7   !< no. species undergoing wet deposition
 
   ! Constants related to the ideal gas law
-  real, parameter :: vpavno=6.0221409E+26 !< Avogadros Number [KMOL-1]
-  real, parameter :: vpugc=8.31446E+03    !< Universal gas constant [JK-1KMOL-1]
-  real, parameter :: vpmma=28.97          !< Molecular mass of dry air
+  real, parameter :: vpavno=6.0221409E+26 !< Avogadros Number [1/kmol]
+  real, parameter :: vpugc=8.31446E+03    !< Universal gas constant [J/K/Kmol]
   real, parameter :: vpbltz=vpugc/vpavno  !< Boltzmann's constant [JK-1 MOL-1]
-  real, parameter :: vppi=3.1415926535898 !< pi [radians]
+  real, parameter :: vppi=4.0*atan(1.0)   !< pi [radians]
   real, parameter :: vplosch=2.69E+19     !< Loschmidt number [molec cm-3]
   real, parameter :: vpcv=18.0/28.964     !< ratio of molecular weight of water to dry air
 

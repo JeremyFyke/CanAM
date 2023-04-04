@@ -41,6 +41,8 @@
   integer :: mon_next
   integer :: n
   integer :: nam
+  logical :: pffrc
+  character(len=8) :: plafrc_file
   real, dimension(:), pointer :: emistmp1, emistmp2
   integer, external :: nc4to8
 
@@ -199,6 +201,13 @@
 
   if (phys_options%pla) then
      if (phys_diag%pfrc) then
+        ! Open the monthly PLAFRC file for reading
+        write(plafrc_file, "(A6,I0)") "PLAFRC", mon
+        inquire(file=trim(plafrc_file), exist=pffrc)
+        if (.not. pffrc)  call xit('CHEM_INPUT_FORCINGS', -1)
+
+        open(nupf, file=trim(plafrc_file), form="UNFORMATTED")
+
         call getfrc (amldfpak, reamfpak, veamfpak, fr1fpak,  fr2fpak,  &
                      ssldfpak, ressfpak, vessfpak, dsldfpak, redsfpak, &
                      vedsfpak, bcldfpak, rebcfpak, vebcfpak, ocldfpak, &

@@ -757,7 +757,7 @@ subroutine initialize_phys_diag( self, nml_unit, mynode )
   self%ssradfrc = ssradfrc
   self%dsradfrc = dsradfrc
   self%bcradfrc = bcradfrc
-  self%bcradfrc = ocradfrc
+  self%ocradfrc = ocradfrc
   self%rad_flux_profs = rad_flux_profs
   self%canam_mach = canam_mach
 

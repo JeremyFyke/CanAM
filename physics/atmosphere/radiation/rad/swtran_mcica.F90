@@ -10,6 +10,19 @@ subroutine swtran_mcica (refl, tran, itile, &
                          albsurt, csalbt, nct, cut, lev1, &
                          il1, il2, ilg, lay, lev, &
                          ntile)
+  !     This code version has been updated for mcica radiation calculations
+  !
+  !       - clear-sky reflectances and transmittances are calculated
+  !         using mean profiles for the gcm column, but cloudy-sky
+  !         reflectances and transmittances are calculated separately
+  !         for nsub subcolumns and then averaged. it is assumed that
+  !         there are equally many subcolumns for each gcm column i1...i2.
+  !
+  !       - treatment of cloud overlap and horizontal variability eliminated.
+  !         cloud fraction for subcolumns (cldsub) is still included as
+  !         input, but the code assumes it is either 0 or 1.
+  !
+  !       - security checks added to avoid values of x2 and x4 equal to 1.
   !----------------------------------------------------------------------c
   !     delta-eddington approximation and adding process for clear and   c
   !     all sky, the adding method by coakley et al (1983). this code    c

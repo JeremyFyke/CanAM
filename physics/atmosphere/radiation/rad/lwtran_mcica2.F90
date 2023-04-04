@@ -8,6 +8,16 @@ subroutine lwtran_mcica2(fut, fdt, &
                          taug, bf, bst, urbf, dbf, em0t, &
                          cld, nct, lev1, cut, itile, &
                          il1, il2, ilg, lay, lev, ntile)
+  !     This code version has been updated for mcica radiation calculations
+  !
+  !       - clear-sky fluxes are calculated using mean profiles for the gcm
+  !         column, but cloudy-sky fluxes are calculated separately
+  !         for nsub subcolumns and then averaged. it is assumed that
+  !         there are equally many subcolumns for each gcm column il1...il2.
+  !
+  !       - treatment of cloud overlap and horizontal variability eliminated.
+  !         cloud fraction for subcolumns (cldsub) is still included as
+  !         input, but the code assumes it is either 0 or 1.
   !----------------------------------------------------------------------
   !     calculation of longwave radiative transfer using absorption
   !     approximation, but including corrections for scattering

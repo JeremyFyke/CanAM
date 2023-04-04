@@ -5,43 +5,24 @@
 !
 subroutine lattenu6(atten, ib, ig, o3, q, co2, dp, dip, dt, dt0, &
                     inpt, il1, il2, ilg, lay)
-  !
-  !     * jun 22,2013 - j.cole.   set the radiative effect of the moon
-  !     *                         layer to zero at end (atten=0.),
-  !     *                         so that balt=balx.
-  !     * may 01,2012 - m.lazare. previous version lattenu5 for gcm16:
-  !     *                         - calls attenue5 instead of attenue4.
-  !     * feb 09,2009 - j.li.     previous version lattenu4 for gcm15h/i:
-  !     *                         - 3d ghg implemented, thus no need
-  !     *                           for "trace" common block or
-  !     *                           temporary work arrays to hold
-  !     *                           mixing ratios of ghg depending on
-  !     *                           a passed, specified option.
-  !     *                         - calls attenue4 instead of attenue3.
-  !     * apr 18,2008 - m.lazare/ previous version lattenu3 for gcm15g:
-  !     *               j.li.     - calls attenue3 instead of attenue2.
-  !     * may 05,2006 - m.lazare. previous version lattenu2 for gcm15e/f:
-  !     *                         - pass integer :: variables "init" and
-  !     *                           "nit" instead of actual integer
-  !     *                           values, to "attenue" routines.
   !     * original version lattenu by jiangnan li.
-  !----------------------------------------------------------------------c
-  !     calculation of the attenuation for the downward flux above the   c
-  !     model top level. since the temperature at 0.005 mb is unknown we c
-  !     assume it is the same as that of model top level                 c
-  !                                                                      c
-  !     atten: for solar: the attenuation factor for downward flux from  c
-  !            toa to the model top level; for longwave: the optical     c
-  !            / diffuse factor                                          c
-  !     dp:    here dp is only the pressure difference, different from   c
-  !            that defined in raddriv. so there is a factor 1.02        c
-  !     o3:    o3 mass mixing ratio                                      c
-  !     q:     water vapor mass mixing ratio                             c
-  !     dip:   interpretation factor for pressure between two            c
-  !            neighboring standard input data pressure levels           c
-  !     dt:    layer temperature - 250 k                                 c
-  !     dt0:   temperature in moon layer - 250 k                         c
-  !----------------------------------------------------------------------c
+  !----------------------------------------------------------------------!
+  !     calculation of the attenuation for the downward flux above the   !
+  !     model top level. since the temperature at 0.005 mb is unknown we !
+  !     assume it is the same as that of model top level                 !
+  !                                                                      !
+  !     atten: for solar: the attenuation factor for downward flux from  !
+  !            toa to the model top level; for longwave: the optical     !
+  !            / diffuse factor                                          !
+  !     dp:    here dp is only the pressure difference, different from   !
+  !            that defined in raddriv. so there is a factor 1.02        !
+  !     o3:    o3 mass mixing ratio                                      !
+  !     q:     water vapor mass mixing ratio                             !
+  !     dip:   interpretation factor for pressure between two            !
+  !            neighboring standard input data pressure levels           !
+  !     dt:    layer temperature - 250 k                                 !
+  !     dt0:   temperature in moon layer - 250 k                         !
+  !----------------------------------------------------------------------!
   use ckdlw4, only : cl1co2gh, cl3h2ogh, cl5o3gh, cl7co2gh, cl8h2ogh, cl9h2ogh, ntl
   implicit none
   integer, intent(in) :: ib

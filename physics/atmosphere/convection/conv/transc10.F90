@@ -11,7 +11,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
                      bcsrow, tcsrow, cvmc, smct, cqfxrow, chfxrow, sclf,      &
                      xsrc, xsnk, scdn, slwc, lsvconv, lsvchem,                &
   ! Additional optional variables used by gas-phase chemistry:
-  !                  chnrya, chnryb, irnpos, switch_gas_chem)
+                     chnrya, chnryb, irnpos, switch_gas_chem)
   !
   !     * performs transient shallow convection adjustment based on
   !     * mass-flux algorithm (von salzen and mcfarlane, jas, 2001).

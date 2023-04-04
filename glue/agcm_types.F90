@@ -108,6 +108,7 @@ module agcm_types_mod
    logical :: xtrapla2
    logical :: xtrals
    logical :: aodpth
+   logical :: aodpth_masked
    logical :: use_cosp
    logical :: xtradust
    logical :: x01
@@ -478,6 +479,7 @@ subroutine initialize_phys_diag( self, nml_unit, mynode )
   logical :: xtrapla2 = .false.
   logical :: xtrals = .false.
   logical :: aodpth = .false.
+  logical :: aodpth_masked = .false.
   logical :: use_cosp = .false.
   logical :: xtradust = .false.
   logical :: x01 = .false.
@@ -510,7 +512,7 @@ subroutine initialize_phys_diag( self, nml_unit, mynode )
            qconsav, tprhsc, qprhsc, uprhsc, vprhsc, xconsav, &
            xprhs, xprhsc, xtraconv, xtrachem, xtrapla1, xtrapla2, xtrals, aodpth, use_cosp, &
            xtradust, x01, x02, x03, x04, x05, x06, x07, x08, x09, pfrc, rad_flux_profs, &
-           cdncfrc, amradfrc, ssradfrc, dsradfrc, bcradfrc, ocradfrc, canam_mach
+           cdncfrc, amradfrc, ssradfrc, dsradfrc, bcradfrc, ocradfrc, aodpth_masked, canam_mach
 
 
   !> Parameters for COSP
@@ -737,6 +739,7 @@ subroutine initialize_phys_diag( self, nml_unit, mynode )
   self%xtrapla2 = xtrapla2
   self%xtrals = xtrals
   self%aodpth = aodpth
+  self%aodpth_masked = aodpth_masked
   self%use_cosp = use_cosp
   self%xtradust = xtradust
   self%x01 = x01

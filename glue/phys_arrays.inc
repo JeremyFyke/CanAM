@@ -1411,6 +1411,11 @@ IF_BLOCK(diag_options%aodpth)
   MKARR1DN(abs4rol,          abs4pal,              ILG                   , A4BL, Description [units]                                                                    ,  p, 0, )
   MKARR1DN(abs5rol,          abs5pal,              ILG                   , A5BL, Description [units]                                                                    ,  p, 0, )
   MKARR1DN(abstrol,          abstpal,              ILG                   , ATBL, Description [units]                                                                    ,  p, 0, )
+IF_BLOCK(diag_options%aodpth_masked)
+  MKARR1DN(odm3row,          odm3pak,              ILG                   , ODM3, Daytime and clear-sky masked dust AOD                                                  ,  p, 0, )
+  MKARR1DN(odmtrow,          odmtpak,              ILG                   , ODMT, Daytime and clear-sky masked total AOD                                                 ,  p, 0, )
+  MKARR1DN(odmkrow,          odmkpak,              ILG                   , ODMK, Daytime and clear-sky mask                                                             ,  p, 0, )
+IF_BLOCK_END
 IF_BLOCK_END
 IF_BLOCK(diag_options%use_cosp)
   MKARR2DN(rmixrow,          rmixpak,              ILG,ILEV              , RMIX, RAIN MIXING RATIO [dimensionless]                                                      ,  p, 0, )

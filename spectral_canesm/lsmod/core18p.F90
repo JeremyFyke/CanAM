@@ -256,9 +256,9 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
   real, intent(in), dimension(ilev) :: bg
   real, intent(in), dimension(ilev) :: bh
   real, intent(in), dimension(ilev) :: acg
-  real, intent(in), dimension(ilev) :: ach
   real, intent(in), dimension(ilev) :: bcg
-  real, intent(in), dimension(ilev) :: bch
+  real, intent(in), dimension(ilev) :: ach  !< coefficient for sigma level calculation
+  real, intent(in), dimension(ilev) :: bch  !< coefficient for sigma level calculation
   real, intent(in), dimension(ilev) :: db
   !
   integer, intent(in), dimension(10)    :: ifax
@@ -526,9 +526,11 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
     ! Set IHYMRG, the level index where the tropospheric hybrid tracers merge
     ! with the stratospheric mixing ratio tracers,
     ! and IHYFRC, the level index where the hybrid tracer is forced to zero.
+    ! Exit the loop when pressure levels are too far into the troposphere.
     do l = 1, ilev
-      if (ach(l)/1.0e5+bch(l) < 0.3)  ihymrg = l
-      if (ach(l)/1.0e5+bch(l) < 0.02) ihyfrc = l
+      if (ach(l)/1.0e5 + bch(l) < 0.3)  ihymrg = l
+      if (ach(l)/1.0e5 + bch(l) < 0.02) ihyfrc = l
+      if (ach(l)/1.0e5 + bch(l) > 0.3)  exit
     enddo
   endif
   !

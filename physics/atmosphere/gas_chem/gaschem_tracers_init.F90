@@ -18,6 +18,7 @@ integer function gaschem_tracers_init (start_idx)
                               itob, itbc, itbn, itt6, ith0, ithh, ith1, ith2, &
                               itm2, itc2, itbga1, itshno, itsh2o
   use chem_params_mod, only:  irnpos
+  use agcm_types_mod,   only: phys_options
 
   implicit none
 
@@ -130,14 +131,14 @@ integer function gaschem_tracers_init (start_idx)
     select case (init_agcm_tracers(idx)%name)
     case ("  OX")
       init_agcm_tracers(idx)%srf  = -2
-      if (ilev == 80) then
+      if (phys_options%mam) then
         init_agcm_tracers(idx)%bndc = 1.0000E-02  ! MAM setting
       else
         init_agcm_tracers(idx)%bndc = 1.0000E-06  ! low lid setting
       endif
     case ("  NX")
       init_agcm_tracers(idx)%srf  = -2
-      if (ilev == 80) then
+      if (phys_options%mam) then
         init_agcm_tracers(idx)%bndc = 1.0000E-06  ! MAM setting
       else
         init_agcm_tracers(idx)%bndc = 1.0000E-08  ! low lid setting

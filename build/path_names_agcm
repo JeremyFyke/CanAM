@@ -451,6 +451,7 @@
 ../physics/atmosphere/species/xteaero4.F90
 ../physics/atmosphere/species/xtesoa3.F90
 ../physics/atmosphere/species/intchem4.F90
+../physics/atmosphere/species/partition_mod.F90
 ../physics/atmosphere/gas_chem/gaschem_tracers_init.F90
 ../physics/atmosphere/gas_chem/chem_params_mod.F90
 ../physics/atmosphere/gas_chem/chem_input_interp_mod.F90

@@ -522,7 +522,7 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
 
   ihymrg = 0
   ihyfrc = 0
-  if (phys_options%gas_chem .and. phys_options%mam) then
+  if (phys_options%gas_chem) then
     ! Set IHYMRG, the level index where the tropospheric hybrid tracers merge
     ! with the stratospheric mixing ratio tracers,
     ! and IHYFRC, the level index where the hybrid tracer is forced to zero.
@@ -816,7 +816,7 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
                 radjn, arearow,  ilsl, jl,     dlon,   &
                 ivtau, dtadv, lev, il1, il2, ilg_tp,   &
                 itrac, phys_arrays,                    &
-                ! These are non-zero when gas-chem runs in MAM config
+                ! These are non-zero when gas-phase chemistry is active
                 ihymrg, ihyfrc)
 
   call physici_exit_checkpoint%capture(               &

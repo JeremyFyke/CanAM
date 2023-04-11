@@ -594,7 +594,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   use gwd_mod,          only : gwd
   use pam_driver_mod,   only : pam_driver
   use xtchem_mod,       only : xtchem
-  use partition_mod,    only : partition_pre, partition_post
+  use partition_mod
   !
   implicit none
 
@@ -710,7 +710,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
 
   ! Local gas-phase chemistry variables
   real, dimension(ilg)        :: cszchem
-  !real, dimension(ilg,ilev+1,2) :: trprtw
+  real, dimension(ilg,ilev+1,2) :: trprtw
   !
   !     * general internal work space.
   !
@@ -971,115 +971,22 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
      ph(il1:il2,l) = shj (il1:il2,l) * pressg(il1:il2)
   end do
   !
-  ! Partition tropospheric and stratospheric tracers. Modify the specific
-  ! humidity to use as a proxy for methane oxidation.
-  call partition_pre( il1, il2, ihymrg, dp, dtadv, ph, qrow, xrow, dzth )
+  ! When gas-phase chemistry is active, partition tropospheric and
+  ! stratospheric tracers.
+  if (phys_options%gas_chem) then
+    call partition_pre( il1, il2, ihymrg, dtadv, xrow, trprtw )
+  endif
 
   !==================================================================
-!  if (phys_options%gas_chem .and. phys_options%mam) then
-!    !
-!    ! Modify partitioning of tropospheric and stratospheric tracers to maintain
-!    ! the desired separation. Currently there are two tracer indices for NOx
-!    ! (itnx and itta) and for HNO3 (itn5 and ittb).
-!    ! The level of the merging between the two domains is given by the variable
-!    ! IHYMRG set in core18p.F90.
-!    ! Tracers in the wrong domain are decayed to zero with a time constant of
-!    ! 10 days at the interface, decreasing to two days at the surface.
-!
-!    do l = 2, ihymrg+1
-!      xlv1 = real(l)
-!      xlv2 = real(ihymrg+1)
-!      ctx1 = 8.208e+05*(xlv1/xlv2)**3 + 4.32e+04
-!      prx1 = 1.0 - exp(-1.0*dtadv/ctx1)
-!
-!      do il = il1, il2
-!              dx1 = (xrow(il,l,itta) - 1.0e-20)*prx1
-!        xrow(il,l,itnx) = xrow(il,l,itnx) + dx1
-!        xrow(il,l,itta) = xrow(il,l,itta) - dx1
-!
-!        dx2 = (xrow(il,l,ittb) - 1.0e-20)*prx1
-!        xrow(il,l,itn5) = xrow(il,l,itn5) + dx2
-!        xrow(il,l,ittb) = xrow(il,l,ittb) - dx2
-!      enddo
-!    enddo
-!
-!    do l = ihymrg+2, lev
-!      xlv1 = real(lev-L)
-!      xlv2 = real(lev-ihymrg-1)
-!      ctx1 = 8.568e+5*(xlv1/xlv2)**3 + 7.2e+03
-!      prx1 = 1.0 - exp(-1.0*dtadv/ctx1)
-!
-!      do il = il1, il2
-!              dx1 = (xrow(il,l,itnx) - 1.0e-20)*prx1
-!        xrow(il,l,itnx) = xrow(il,l,itnx) - dx1
-!        xrow(il,l,itta) = xrow(il,l,itta) + dx1
-!
-!        dx2 = (xrow(il,l,itn5) - 1.0e-20)*prx1
-!        xrow(il,l,itn5) = xrow(il,l,itn5) - dx2
-!        xrow(il,l,ittb) = xrow(il,l,ittb) + dx2
-!      enddo
-!    enddo
-!
-!    ! Save the partitioning between the two separate NOx and HNO3 tracers
-!    ! to be used later.
-!    do l = 2, lev
-!      do il = il1, il2
-!        trprtw(il,l,1) = xrow(il,l,itnx)/(xrow(il,l,itnx) + xrow(il,l,itta))
-!        trprtw(il,l,2) = xrow(il,l,itn5)/(xrow(il,l,itn5) + xrow(il,l,ittb))
-!      enddo
-!    enddo
-!
-!    ! Combine the two NOx and HNO3 tracers for physics and chemistry
-!    do l = 2, lev
-!      do il = il1, il2
-!        xrow(il,l,itnx) = xrow(il,l,itnx) + xrow(il,l,itta)
-!        xrow(il,l,itn5) = xrow(il,l,itn5) + xrow(il,l,ittb)
-!      enddo
-!    enddo
-!  endif  ! end conditional on gas-phase chemistry in MAM mode
-!  !
-!  ! ========================================================================
-!  !
-!  ! * Modify the specific humidity to use as a proxy for methane oxidation.
-!  ! * Note that below pref=50 hPa, there is no change.
-!  ! * Relaxation time corresponds to (1/100) day.
-!  !
-!  ! * This parametrization comes from the observation that the sum of twice
-!  ! * the methane mixing ratio plus the water vapour mixing ratio is a 
-!  ! * constant, approximately 6.8 ppmv.
-!  !
-!!  ! * This is calculated in high or low-lid mode, but chemistry must be off.
-!  !
-!  if (.not. phys_options%gas_chem) then
-!    qreff   = 6.8e-6*eps1
-!    tauscal = 100.   ! days
-!    pbot1   = 5000.
-!    ptop1   = 150.
-!    pbot2   = 20.
-!    ptop2   = 0.1
-!
-!    do l=1,ilev
-!      do il=il1,il2
-!        dzth(il,l) = dp(il,l) / grav
-!        if (ph(il,l) <= pbot1) then
-!          qmr = qrow(il,l) / (1. - qrow(il,l))
-!          x = ((max(ph(il,l), ptop1)) / ptop1)**1.50
-!          fact1 = 1. / (tauscal*daylnt*x)
-!          !
-!          fact2 = 0.0
-!          if (ph(il,l) < pbot2) then
-!            x = 6000.0*(ph(il,l) / pbot2)**4 + &
-!                    0.4*(max(ph(il,l), ptop2) / ptop2)**1.5 + 2.6
-!            fact2 = 1./(x*daylnt)
-!          end if
-!          !
-!          qmra = (qmr+fact1*dtadv*qreff) / (1.+(fact1+fact2)*dtadv)
-!          qrow(il,l) = qmra / (1.+qmra)
-!        end if
-!      end do
-!    end do
-!  endif  ! end conditional on .not.gas_chem
-!  !
+  !
+  ! * Modify the specific humidity to use as a proxy for methane oxidation.
+  ! * This is not done when gas-phase chemistry is active.
+  ! * The code used to be in-lined here but is now contained in subroutine
+  ! * methane_ox of module CanAM//physics/atmosphere/species/partition_mod.F90.
+  if (.not. phys_options%gas_chem) then
+    call methane_ox (il1, il2, dp, dtadv, ph, qrow, dzth)
+  endif
+
   !=======================================================================
   ! * Envelope gravity-wave drag and roof drag.
   !
@@ -1360,40 +1267,10 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   end do
   !
   ! Repartition NOx and HNO3 at the end of physics, if chemistry is on.
-  if (phys_options%gas_chem .and. phys_options%mam) then
-    call partition_post (il1, il2, ihyfrc, xrow)
+  if (phys_options%gas_chem) then
+    call partition_post (il1, il2, ihyfrc, trprtw, xrow)
   endif
 
-  !  ! Repartition the NOx and HNO3 at the end of physics. Force all NOx to the
-  !  ! stratospheric tracer from the mid-stratosphere and up.
-!
-!    if (ihyfrc > 0) then
-!      do l = 2, ihyfrc+1
-!        do il = il1, il2
-!          xrow(il,l,itnx) = xrow(il,l,itnx) - 1.0e-20
-!          xrow(il,l,itta) = 1.0e-20
-!          xrow(il,l,itn5) = xrow(il,l,itn5) - 1.0e-20
-!          xrow(il,l,ittb) = 1.0e-20
-!        enddo
-!      enddo
-!    endif
-!
-!    do l = ihyfrc+2, lev
-!      do il = il1, il2
-!        xrow(il,l,itta) = (1.0 - trprtw(il,l,1))*xrow(il,l,itnx)
-!        xrow(il,l,ittb) = (1.0 - trprtw(il,l,2))*xrow(il,l,itn5)
-!      enddo
-!    enddo
-!
-!    do l = ihyfrc+2, lev
-!      do il = il1, il2
-!        xrow(il,l,itnx) = trprtw(il,l,1)*xrow(il,l,itnx)
-!        xrow(il,l,itn5) = trprtw(il,l,2)*xrow(il,l,itn5)
-!      enddo
-!    enddo
-!
-!  endif ! end conditional on gas_chem and MAM
-  !
   !=======================================================================
   !     * calculate tendencies for temperature, specific humidity and
   !     * tracers. also output final specific humidity and tracer

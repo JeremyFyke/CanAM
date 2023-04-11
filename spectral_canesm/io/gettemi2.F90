@@ -189,16 +189,16 @@ subroutine gettemi2 (sairpak,ssfcpak,sbiopak,sshipak, &
     call xit("GETTEM", - 2)
   end if
 
-!  ! xxx
-!  if (year_prev == 1849 .and. mon_prev == 12) then
-!    year_prev = 1850
-!    mon_prev = 12
-!  end if
-!  if (year_next == 2001 .and. mon_next == 1) then
-!    year_next = 2000
-!    mon_next = 1
-!  end if
-!  ! xxx
+  ! xxx
+  if (year_prev == 1849 .and. mon_prev == 12) then
+    year_prev = 1850
+    mon_prev = 12
+  end if
+  if (year_next == 2001 .and. mon_next == 1) then
+    year_next = 2000
+    mon_next = 1
+  end if
+  ! xxx
 
   !--- determine time stamps (ibuf2 values) to be used to read
   !--- appropriate data from the file

@@ -284,6 +284,11 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
      ! shtj(i, 1)  = ptoit / pressg(i)
   end do
 
+  ! The following two are dummy variables since they refer to a calculation
+  ! undertaken in physici when pas-phase chemistry is active. In discussions
+  ! in April 2023 it was decided to move that calculation out of physici and 
+  ! into the spectral_canesm code body. Until that happens, these two dummies
+  ! must stay here for consistency in the physici call signature. -Barbara
   ihymrg = 0
   ihyfrc = 0
   if (phys_options%gas_chem) then

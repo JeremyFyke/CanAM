@@ -971,9 +971,9 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
      ph(il1:il2,l) = shj (il1:il2,l) * pressg(il1:il2)
   end do
   !
-  ! When gas-phase chemistry is active, partition tropospheric and
-  ! stratospheric tracers.
-  if (phys_options%gas_chem) then
+  ! When gas-phase chemistry is active and the dynamic core is spectral,
+  ! partition tropospheric and stratospheric tracers.
+  if (phys_options%gas_chem .and. .not. phys_options%use_gem) then
     call partition_pre( il1, il2, ihymrg, dtadv, xrow, trprtw )
   endif
 
@@ -1267,7 +1267,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   end do
   !
   ! Repartition NOx and HNO3 at the end of physics, if chemistry is on.
-  if (phys_options%gas_chem) then
+  if (phys_options%gas_chem .and. .not. phys_options%use_gem) then
     call partition_post (il1, il2, ihyfrc, trprtw, xrow)
   endif
 

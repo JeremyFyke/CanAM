@@ -17,8 +17,9 @@ integer function gaschem_tracers_init (start_idx)
                               itn4, itc1, itc6, itoc, itc3, itc5, itbr, itbo, &
                               itob, itbc, itbn, itt6, ith0, ithh, ith1, ith2, &
                               itm2, itc2, itbga1, itshno, itsh2o
-  use chem_params_mod, only:  irnpos
+  use chem_params_mod,  only: irnpos
   use agcm_types_mod,   only: phys_options
+  use phys_consts,      only: mma_g
 
   implicit none
 
@@ -119,9 +120,10 @@ integer function gaschem_tracers_init (start_idx)
     ! ratios. Aerosol quantities are generally given as mass mixing ratios, but
     ! this does not make sense for gas tracers. Dave Plummer therefore worked
     ! around it by setting all advected gas-phase species to have the same
-    ! molecular weight as dry air (28.970 g/mol), so that mass and volume mixing
-    ! ratios are numerically identical.
-    init_agcm_tracers(idx) % mw = 28.970  ! Only for advected tracers
+    ! molecular weight as dry air (28.9647 g/mol), so that mass and volume
+    ! mixing ratios are numerically identical.
+    ! This value now comes in from phys_consts.
+    init_agcm_tracers(idx) % mw = mma_g  ! Only for advected tracers
   enddo
 
   ! Set overrides for gas-phase species

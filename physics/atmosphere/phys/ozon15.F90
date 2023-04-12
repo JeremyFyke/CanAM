@@ -262,7 +262,8 @@ subroutine ozon15(oz, o3top, ozzxj, pressg, shtj1, shj, &
       lstart = min(lstart, nint(ris(i)))
       slope   = (ya(i) - ym(i)) / (xa(i) - xm(i))
       tercep  = ym(i) - slope * xm(i)
-      oz(i,l) = 48. / mma_g * (slope * ploc(i) + tercep)
+      !oz(i,l) = 48. / mma_g * (slope * ploc(i) + tercep)
+      oz(i,l) = 48. / 28.97 * (slope * ploc(i) + tercep)
     end do ! loop 160
   end do ! loop 180
   !
@@ -286,7 +287,8 @@ subroutine ozon15(oz, o3top, ozzxj, pressg, shtj1, shj, &
             end if
             dp       =  pref(k)
           end if
-          o3top(i)   = 48. / mma_g * o3moon / dp
+          !o3top(i)   = 48. / mma_g * o3moon / dp
+          o3top(i)   = 48. / 28.97 * o3moon / dp
         end do ! loop 210
       else
         !
@@ -294,7 +296,8 @@ subroutine ozon15(oz, o3top, ozzxj, pressg, shtj1, shj, &
         !           * obtained from our initial data).
         !
         o3moon   = 0.5 * (ozzxj(i,1) + 1.e-8)
-        o3top(i) = 48. / mma_g * o3moon
+        !o3top(i) = 48. / mma_g * o3moon
+        o3top(i) = 48. / 28.97 * o3moon
       end if
     end do ! loop 220
 

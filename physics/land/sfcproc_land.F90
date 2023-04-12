@@ -239,7 +239,7 @@
                            vpdrow, tadprow, padrrow, rhoarow, rhsirow,      &
                            rpcprow, trpcrow, spcprow, tspcrow,              &
                            lfsdbrot, lfsfbrot, lfssbrot,                    &
-                           kstart, kount, gmt, delt, iday, il1, il2, jlat,  &
+                           kstart, kount, gmt, delt, iday, il1, il2,        &
                            savebeg, saverad, save3hr,                       &
                            asvdrot, asidrot,                                &
                            pregat)                                          ! Used in lakes/oceans components ...

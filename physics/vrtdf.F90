@@ -22,7 +22,7 @@
   use psizes_19,        only: ilev, ntrac, im
   use times_mod,        only: delt
   use phys_consts,      only: grav
-  use phys_functions,   only: physical_height
+  
   implicit none
 
   real,    intent(in) :: dtadv   !< Advective timestep for atmospheric model \f$[seconds]\f$

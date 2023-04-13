@@ -1245,7 +1245,7 @@ IF_BLOCK(diag_options%xtradust)
 IF_BLOCK_END
 IF_BLOCK_END
 IF_BLOCK(diag_options%canam_mach .or. diag_options%switch_pbl_diag)
-  MKARR1DN(ilmorol,          ilmopal,              ILG                   , ILML, Sampled inverse of Monin-Obukhov roughness length [1/m]                                ,  v, 0, )
+  MKARR1DN(ilmorol,          ilmopal,              ILG                   , ILML, Instantaneous inverse of Monin-Obukhov roughness length [1/m]                                ,  v, 0, )
   MKARR1DN(uerol,            uepal,                ILG                   ,  UEL, Instantaneous friction velocity of air [m/s]                                           ,  v, 0, )
 IF_BLOCK_END
 IF_BLOCK(diag_options%canam_mach)

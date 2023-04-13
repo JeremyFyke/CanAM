@@ -8,7 +8,10 @@
 
 module surface_layer
 
-    use phys_consts, only : pi, vkc, grav
+    use phys_consts, only : pi,     &      !> Pi 
+                            vkc,    &      !> van Karman constant \f$[unitless]\f$
+                            grav           !> Acceleration due to gravity \f$[m s-1]\f$
+    use strings,     only : lowerc         !> routine to convert input strings into lower case characters
 
     implicit none
 
@@ -19,15 +22,13 @@ module surface_layer
     contains
 
 
-    function stability_function_momentum(stability_func_approx, zeta, mag_wind, & 
+    real function stability_function_momentum(stability_func_approx, zeta, mag_wind, & 
                                         Ri_b, z0_momentum, z0_heat, z_ref, z_eval, & 
                                         tvirta, tvirtg,crib) &
                                         result(psi_momentum)
         ! This function calculates the corrections to the 
         ! neutral turbulent gradient-momentum fluxes relationships for different atmospheric stabitlities
         implicit none
-
-        real :: psi_momentum
 
         real, intent(in), optional      :: zeta              !> height (z) divided by the 
                                                              !> Monin-Obukhov length (L_M)
@@ -101,7 +102,7 @@ module surface_layer
 
         ! Approximation to the stability functions according to 
         ! Abedalla and McFarlane 1996
-        if ( trim(stability_func_approx) .eq. "abdella1996") then 
+        if ( lowerc(trim(stability_func_approx)) .eq. "abdella1996") then 
             if (present(zeta)) then
             ! Calculation of the stable branch
                 if ( zeta .ge. 0. ) then     
@@ -123,7 +124,7 @@ module surface_layer
         ! Approxmation to the stability function accoriding to 
         ! CanESM 5.1 lake module
         
-        else if ( trim(stability_func_approx) == "canesm51_lakes" ) then 
+        else if ( lowerc(trim(stability_func_approx)) == "canesm51_lakes" ) then 
             if  (present(zeta)) then 
     
                 ! Calculation of the stable branch
@@ -150,7 +151,7 @@ module surface_layer
         ! Approxmation to the stability function according to 
         ! CanESM 5.1 operational version
        
-        else if ( trim(stability_func_approx) == "canesm51") then 
+        else if ( lowerc(trim(stability_func_approx)) == "canesm51") then 
             if ( present(Ri_b) .and. present(z0_momentum) .and. present(z0_heat) &
                  .and. present(z_ref) .and. present (z_eval) .and. present(mag_wind) & 
                  .and. present(tvirta) .and. present(tvirtg) .and. present(crib)) then
@@ -263,7 +264,7 @@ module surface_layer
     end function stability_function_momentum
 
 
-    function stability_function_heat(stability_func_approx, zeta, mag_wind, & 
+    real function stability_function_heat(stability_func_approx, zeta, mag_wind, & 
                                      Ri_b, z0_momentum, z0_heat, z_ref, z_eval, & 
                                      tvirta, tvirtg,crib) &
                                      result(psi_heat)
@@ -271,9 +272,6 @@ module surface_layer
         ! This function calculates the corrections to the 
         ! neutral turbulent gradient-heat fuluxes relationship for different stabitlities
         implicit none
-
-        !Result of the stability correction to vetical turbulent fluxes
-        real  :: psi_heat
 
         ! Define the form of the stability correction
         character(*), intent(in)  :: stability_func_approx  !> stability function approximation       
@@ -352,7 +350,7 @@ module surface_layer
 
         ! Approximation to the stability functions according to 
         ! Abedalla and McFarlane 1996
-        if ( stability_func_approx == "abdella1996" .and. present(zeta) ) then
+        if ( lowerc(trim(stability_func_approx)) == "abdella1996" .and. present(zeta) ) then
             if (present(zeta)) then 
             ! Calculation of the stable branch
                 if ( zeta >= 0. ) then     
@@ -368,7 +366,7 @@ module surface_layer
                 psi_heat = 1.
             end if 
             
-        else if ( trim(stability_func_approx) == "canesm51_lakes" .and. present(zeta)) then
+        else if ( lowerc(trim(stability_func_approx)) == "canesm51_lakes" .and. present(zeta)) then
             if (present(zeta)) then  
                 ! Calculation of the unstable branch
                 if (zeta < 0 ) then 
@@ -390,7 +388,7 @@ module surface_layer
 
         ! Approxmation to the stability function according to 
         ! CanESM 5.1 operational version
-        else if ( trim(stability_func_approx) == "canesm51") then 
+        else if ( lowerc(trim(stability_func_approx)) == "canesm51") then 
             if ( present(Ri_b) .and. present(z0_momentum) .and. present(z0_heat) &
                  .and. present(z_ref) .and. present (z_eval) .and. present(mag_wind) & 
                  .and. present(tvirta) .and. present(tvirtg) .and. present(crib)) then

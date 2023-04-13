@@ -106,7 +106,7 @@ module pbl_diag_mod
            real :: savehf  !< factor for aggregating variables to high-frequency output 
 
            ! Loop - indexing variables
-           integer :: il   !< loop-index for latitudes 
+           integer :: il   !< loop-index for longitudes 
            integer :: l    !< loop-index for atmospheric levels 
            integer :: ipbl !< Number of diagnostic levels in the atmospheric boundary layer 
 
@@ -201,6 +201,8 @@ module pbl_diag_mod
 
            use surface_layer,   only: stability_function_momentum,   &  !> Stability functions for momentum
                                       stability_function_heat           !> Stability functions for heat
+           
+           use tileinfo_mod,    only: iulak                             !> tile number of lakes 
 
            implicit none 
 
@@ -393,7 +395,7 @@ module pbl_diag_mod
            end if 
 
            !
-           ! Loop over all latitudes
+           ! Loop over all longitudes
            do i = il1,il2
               l = 1
               if (z_pbl(1) < z_therm_mid(i,ilev)) then
@@ -462,7 +464,16 @@ module pbl_diag_mod
                        ri_b = crib*(tvirtg-tvpot)
 
                        ! calculate the two different stability correction approaches described above
-                       if (i_tile < 2 .or. i_tile > 4 ) then 
+                       if (i_tile .eq. iulak) then 
+                           psi_m_zref_zeta  = stability_function_momentum("canesm51_lakes",zeta=z_ref*mol_inv)
+                           psi_m_z0_zeta    = stability_function_momentum("canesm51_lakes",zeta=z0_m*mol_inv)
+                           psi_h_zref_zeta  = stability_function_heat("canesm51_lakes",zeta=z_ref*mol_inv)
+                           psi_h_z0_zeta    = stability_function_heat("canesm51_lakes",zeta=z0_h*mol_inv)
+                           psi_m_zref_rb    = psi_m_zref_zeta
+                           psi_m_z0_rb      = psi_m_z0_zeta
+                           psi_h_zref_rb    = psi_h_zref_zeta
+                           psi_h_z0_rb      = psi_h_z0_zeta
+                       else 
                            psi_m_zref_zeta  = stability_function_momentum("abdella1996",zeta=z_ref*mol_inv)
                            psi_m_z0_zeta    = stability_function_momentum("abdella1996",zeta=z0_m*mol_inv)
                            psi_h_zref_zeta  = stability_function_heat("abdella1996",zeta=z_ref*mol_inv)
@@ -483,15 +494,6 @@ module pbl_diag_mod
                                                                    z0_heat=z0_h,z_ref=z_ref,z_eval=z0_h, & 
                                                                    tvirta=tvpot, tvirtg=tvirtg, mag_wind=wind_ilev, & 
                                                                    crib=crib)
-                       else
-                           psi_m_zref_zeta  = stability_function_momentum("canesm51_lakes",zeta=z_ref*mol_inv)
-                           psi_m_z0_zeta    = stability_function_momentum("canesm51_lakes",zeta=z0_m*mol_inv)
-                           psi_h_zref_zeta  = stability_function_heat("canesm51_lakes",zeta=z_ref*mol_inv)
-                           psi_h_z0_zeta    = stability_function_heat("canesm51_lakes",zeta=z0_h*mol_inv)
-                           psi_m_zref_rb    = psi_m_zref_zeta
-                           psi_m_z0_rb      = psi_m_z0_zeta
-                           psi_h_zref_rb    = psi_h_zref_zeta
-                           psi_h_z0_rb      = psi_h_z0_zeta
                        end if 
                           
                         ! Calculation of wind according to the two different approximations
@@ -639,7 +641,17 @@ module pbl_diag_mod
                             tvirtg=t_surf_ntile(i,i_tile)* (1+tvfa * q_surf_ntile(i,i_tile))
                             ri_b = crib*(tvirtg-tvpot)
                             
-                            if ( i_tile < 2 .or. i_tile > 4 ) then 
+                            if ( i_tile .eq. iulak) then 
+                               psi_m_zref_zeta  = stability_function_momentum("canesm51_lakes",zeta=z_eval*mol_inv)
+                               psi_m_z0_zeta    = stability_function_momentum("canesm51_lakes",zeta=z0_m*mol_inv)
+                               psi_h_zref_zeta  = stability_function_heat("canesm51_lakes",zeta=z_eval*mol_inv)
+                               psi_h_z0_zeta    = stability_function_heat("canesm51_lakes",zeta=z0_h*mol_inv)
+                               psi_m_zref_rb    = psi_m_zref_zeta
+                               psi_m_z0_rb      = psi_m_z0_zeta
+                               psi_h_zref_rb    = psi_h_zref_zeta
+                               psi_h_z0_rb      = psi_h_z0_zeta
+                            else
+
                                psi_m_zref_zeta = stability_function_momentum("abdella1996",zeta=z_eval*mol_inv)
                                psi_m_z0_zeta   = stability_function_momentum("abdella1996",zeta=z0_m*mol_inv)
                                psi_h_zref_zeta = stability_function_heat("abdella1996",zeta=z_eval*mol_inv)
@@ -660,15 +672,6 @@ module pbl_diag_mod
                                                                      z0_heat=z0_h,z_ref=z_ref,z_eval=z0_h, & 
                                                                      tvirta=tvpot, tvirtg=tvirtg, mag_wind=wind_ilev, & 
                                                                      crib=crib)
-                            else
-                               psi_m_zref_zeta  = stability_function_momentum("canesm51_lakes",zeta=z_eval*mol_inv)
-                               psi_m_z0_zeta    = stability_function_momentum("canesm51_lakes",zeta=z0_m*mol_inv)
-                               psi_h_zref_zeta  = stability_function_heat("canesm51_lakes",zeta=z_eval*mol_inv)
-                               psi_h_z0_zeta    = stability_function_heat("canesm51_lakes",zeta=z0_h*mol_inv)
-                               psi_m_zref_rb    = psi_m_zref_zeta
-                               psi_m_z0_rb      = psi_m_z0_zeta
-                               psi_h_zref_rb    = psi_h_zref_zeta
-                               psi_h_z0_rb      = psi_h_z0_zeta
                             end if 
 
                             ! Wind speeds are corrected with the corrections calculated

@@ -190,12 +190,16 @@ subroutine gettemi2 (sairpak,ssfcpak,sbiopak,sshipak, &
   end if
 
   ! xxx
-  if (year_prev == 1849 .and. mon_prev == 12) then
-    year_prev = 1850
+  if (any(year_prev == 1849) .and. mon_prev == 12) then
+    where(year_prev == 1849)
+        year_prev = 1850
+    end where
     mon_prev = 12
   end if
-  if (year_next == 2001 .and. mon_next == 1) then
-    year_next = 2000
+  if (any(year_next == 2001) .and. mon_next == 1) then
+    where(year_next == 2001)
+       year_next = 2000
+    end where
     mon_next = 1
   end if
   ! xxx

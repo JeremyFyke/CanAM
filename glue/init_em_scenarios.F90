@@ -21,9 +21,9 @@
 
    !-- Default aerosols emission scenario parameter
    em_aerosol_scn_mode = 0
-   em_aerosol_bc_scn_mode = -99999
-   em_aerosol_oc_scn_mode = -99999
-   em_aerosol_sulf_scn_mode = -99999
+   em_aerosol_bc_scn_mode = 99999
+   em_aerosol_oc_scn_mode = 99999
+   em_aerosol_sulf_scn_mode = 99999
    ind_bc = 1
    ind_oc = 2
    ind_sulf = 3
@@ -73,7 +73,7 @@
 
    ! If the BC, OC and sulfate emissions scenes are not set, then use the 
    ! scene for all aerosol emissions.
-   where (em_aerosol == -99999)
+   where (em_aerosol == 99999)
       em_aerosol = em_aerosol_scn_mode
    endwhere
    ! If the value of the scene is less than zero and written as -YYYYMM,

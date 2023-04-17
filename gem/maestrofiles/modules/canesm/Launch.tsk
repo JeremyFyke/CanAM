@@ -20,7 +20,7 @@ if [[ -n "${CANESM_start_module}" ]]; then
 
     for mod2sub in ${CANESM_start_module}; do
         ${SEQ_BIN}/nodelogger -n ${SEQ_NODE} -s infox -m "Submitting ${mod2sub} for date ${first_date}"
-        maestro -n ${mod2sub} -s submit -i -d ${first_date}
+        maestro -n ${mod2sub} -s submit -d ${first_date}
     done
     # Launch threads
     ${SEQ_BIN}/nodelogger -n ${SEQ_NODE} -s infox -m "Submitting ${SEQ_CONTAINER}/Next for date ${first_date}"

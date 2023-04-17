@@ -3,4 +3,4 @@
 	url = ../PAM.git
 [submodule "gem/RPN_GEM"]
 	path = gem/RPN_GEM
-	url = git@gitlab.science.gc.ca:MIG/gem.git
+	url = ../gem.git

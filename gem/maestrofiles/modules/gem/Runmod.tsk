@@ -73,17 +73,14 @@ if [[ "$_status" == "ED" ]] ; then
    clone=${Runmod}^last
    if [[ ${MOD_GEM_clean} -gt 0 ]] ; then
       /bin/rm -rf ${SEQ_WORKBASE}/${SEQ_CONTAINER}/StageIN${SEQ_CONTAINER_LOOP_EXT}/output/* &
-      #       if [[ ${SAME_MACH} -gt 0 ]] ; then
-      #          /bin/rm -rf ${SEQ_WORKBASE}/${SEQ_CONTAINER}/Prep${SEQ_CONTAINER_LOOP_EXT}/output/cfg_* &
-      #       fi
    fi
 elif [[ "$_status" == "RS" ]] ; then
-   # Restart for the next time-slice by creating a working directory linked 
+   # Restart for the next time-slice by creating a working directory linked
    #  back to the first slice
    if [[ ${SEQ_XFER} != "stop" ]] ; then
       action="submit"
    fi
-   nbclone=10#${Runmod}
+   nbclone=$(printf "%d" ${Runmod})
    clone=$(printf "%03d" $((${nbclone}+1)))
    for file in ${domain_list} ; do
       if [[ -d ${file} ]] ; then

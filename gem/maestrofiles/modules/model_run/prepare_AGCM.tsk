@@ -1,0 +1,197 @@
+#!/bin/bash
+#.*****************************************************************************
+#.
+#.     JOB NAME - prepare_AGCM
+#.
+#.     DESCRIPTION - Prepares forcings, analysis, and other input needed to run CanAM-GEM.
+#.
+#.*****************************************************************************
+
+# Update the input gem_setting outcfg.out with needed modifications
+cp ${TASK_INPUT}/gem_settings ${TASK_WORK}/gem_settings.nml
+# Append the canam_settings to the gem_settings namelist file
+cat ${TASK_INPUT}/canam_settings >> ${TASK_WORK}/gem_settings.nml
+cp ${TASK_INPUT}/outcfg ${TASK_WORK}/outcfg.out
+
+# set delt (time step of model run)
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml step/Step_dt=${CanAM_delt}
+
+# Set initial model run start datetime
+run_start_yyyymm=$(printf "%04d%02d" ${run_start_time%%:*} ${start_time##*:})
+CANAM_STRT_DT=$(echo ${run_start_yyyymm} | cut -c1-6)"01.000000"
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml canam_gem_cfgs/run_start_s=\'${CANAM_STRT_DT}\'
+
+# AMIP or Coupled (ESM) mode;
+if [[ "${CANESM_mode}" == "ESM" ]] ; then
+   cpl_mode=.true.
+else
+   cpl_mode=.false.
+fi
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml canam_gem_cfgs/cplocn_l=${cpl_mode}
+
+## set icsw/iclw (radiative transfer frequencies)
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml freq_cfgs/icsw=${icsw}
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml freq_cfgs/iclw=${iclw}
+## get israd (output frequency of accumulated variables
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml freq_cfgs/israd=${israd}
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml freq_cfgs/isbeg=${isbeg}
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml freq_cfgs/ishf=${ishf}
+
+# Set phy_options over-rides
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml phys_options/use_gem=${use_gem}
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml phys_options/with_solvar=${with_solvar}
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml diag_switches/canam_mach=${canam_mach_l}
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml phys_options/pam=${pam}
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml phys_options/pla=${pla}
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml diag_switches/xtrapla1=${xtrapla1}
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml diag_switches/xtrapla2=${xtrapla2}
+
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml ctem_params/lndcvrmod=${lndcvrmod}
+
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml em_scenario_cfgs/em_aerosol_scn_mode=${em_aerosol_scn_mode}
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml em_scenario_cfgs/em_co2_scn_mode=${em_co2_scn_mode}
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml em_scenario_cfgs/conc_ozone_scn_mode=${conc_ozone_scn_mode}
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml em_scenario_cfgs/ghg_ch4_scn_mode=${ghg_ch4_scn_mode}
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml em_scenario_cfgs/ghg_co2_scn_mode=${ghg_co2_scn_mode}
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml em_scenario_cfgs/ghg_n2o_scn_mode=${ghg_n2o_scn_mode}
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml em_scenario_cfgs/ghg_f11_scn_mode=${ghg_f11_scn_mode}
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml em_scenario_cfgs/ghg_f12_scn_mode=${ghg_f12_scn_mode}
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml em_scenario_cfgs/vtau_scn_mode=${vtau_scn_mode}
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml em_scenario_cfgs/vtaufile_type=${vtaufile_type}
+
+# Set tracer configurations
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml tracer_config/tr_monot=\'"${tr_monot}"\'
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml tracer_config/tr_massc=\'"${tr_massc}"\'
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml tracer_config/tr_hzd=${tr_hzd}
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml tracer_config/moistc=\'"${moistc}"\'
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml tracer_config/itrvarc=\'"${itrvarc}"\'
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml tracer_config/sref=${sref}
+
+eval $(${TASK_BIN}/rpy.nml_get -f ${TASK_WORK}/gem_settings.nml -n step Fcst_start_S -k)
+Fcst_start_S=${Fcst_start_S:-'0'}
+start_dt=$(${TASK_BIN}/r.date -V ${SEQ_DATE} +${Fcst_start_S})
+GEMSET_STRT_DT=$(echo ${start_dt} | cut -c1-8)"."$(echo ${start_dt} | cut -c9-14)
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml step/Step_runstrt_S=\'${GEMSET_STRT_DT}\'
+
+cp ${TASK_WORK}/gem_settings.nml ${TASK_OUTPUT}/gem_settings.nml
+
+# Update the output setting (outcfg.out);
+# First get the length of model run in hours
+eval $(${TASK_BIN}/rpy.nml_get Fcst_end_S -n step -f ${TASK_WORK}/gem_settings.nml -k)
+runlength=$(echo ${Fcst_end_S} | tr '[:lower:]' '[:upper:]')
+if [[ $runlength == *D ]] ; then
+  runlength=$((${runlength%D}*24))
+else
+  runlength=${runlength%H}
+fi
+runlength_m1=$(( runlength - __CANAM_GEM_outfreq ))
+sed -i 's/laststep_m1/'"${runlength_m1}"'/g' ${TASK_WORK}/outcfg.out
+sed -i 's/laststep/'"${runlength}"'/g' ${TASK_WORK}/outcfg.out
+sed -i 's/outfreq/'"${__CANAM_GEM_outfreq}"'/g' ${TASK_WORK}/outcfg.out
+
+cp ${TASK_WORK}/outcfg.out ${TASK_OUTPUT}/outcfg.out
+
+# Save restart file for the first year/first chunk of the run
+if [[ ${RUNCYCLE_year} == ${run_start_year} ]] ; then
+   cp ${TASK_INPUT}/canam_gem_initial_file ${TASK_OUTPUT}/restart_dir/${CANAM_GEM_init_file}
+fi
+
+#
+# Extract the fields for initial condition from the restart file into MODEL_ANALYSIS file (init.fst)
+mkdir -p ${TASK_OUTPUT}/gem_inrep
+if [ -L ${TASK_INPUT}/canam_gem_analysis_file ]; then
+   # Make a directive file for the dynamical fields
+   rm -f dyn_fields.dir
+   datev=$(${TASK_BIN}/r.date ${start_dt})
+   for fld in $(echo ${CANAM_GEM_dyn_fields} | xargs -n 9 -d , | tr ' ' ','); do
+      echo " desire(-1,['$(echo $fld | sed "s|,|','|g")'],-1,${datev})" >>dyn_fields.dir
+   done
+   for fld in $(echo ${CANAM_GEM_dyn_tracers} | xargs -n 9 -d , | tr ' ' ','); do
+      echo " desire(-1,['$(echo $fld | sed "s|,|','|g")'],-1,${datev})" >>dyn_fields.dir
+   done
+   echo " desire(-1,['^^','>>','^>','!!'])" >>dyn_fields.dir
+   ${TASK_BIN}/editfst -s ${TASK_INPUT}/canam_gem_analysis_file -d ${TASK_OUTPUT}/gem_inrep/init.fst -i dyn_fields
+
+   # Make the rest of the Physics fields available as the analysis file
+   ln -s ${TASK_INPUT}/canam_gem_analysis_file ${TASK_OUTPUT}/analysis.fst
+fi
+
+# Create the 'extra_input' directory to contain additional forcing data such as the CTEM input fields,
+# solar variability data and radiative forcing data (albedo, stratospheric aerosol optics, etc.)
+# This directory needs to be created whether or not these files are actually present.
+mkdir ${TASK_OUTPUT}/extra_input
+
+yyyy=$(echo ${SEQ_SHORT_DATE} | cut -c1-4)
+# Prepare the Physics analysis input by combining the transient data and AMIP data
+transient_file=$(echo ${TASK_INPUT}/canam_gem_transient_dir/*${yyyy}* | xargs -n 1 basename)
+amipdata_file=$(echo ${TASK_INPUT}/canam_gem_amip_input_dir/*${yyyy}* | xargs -n 1 basename)
+cp ${TASK_INPUT}/canam_gem_transient_dir/${transient_file} ${TASK_OUTPUT}/extra_input/canam_gem_forcings.fst
+${TASK_BIN}/editfst -s ${TASK_INPUT}/canam_gem_amip_input_dir/${amipdata_file} -d ${TASK_OUTPUT}/extra_input/canam_gem_forcings.fst -i 0
+
+if [ -L ${TASK_INPUT}/canam_gem_albtab_file ]; then
+    ln -s ${TASK_INPUT}/canam_gem_albtab_file ${TASK_OUTPUT}/extra_input/albtab.fst
+fi
+
+if [ -L ${TASK_INPUT}/canam_gem_varsolar_file ]; then
+    ln -s ${TASK_INPUT}/canam_gem_varsolar_file ${TASK_OUTPUT}/extra_input/varsolar.fst
+fi
+
+# Prepare PLA/PAM input files
+if [ -L ${TASK_INPUT}/pam_data_dir ]; then
+   ln -s ${TASK_INPUT}/pam_data_dir/coagdat.002 ${TASK_OUTPUT}/extra_input/COAGDAT
+   ln -s ${TASK_INPUT}/pam_data_dir/ssdat.002 ${TASK_OUTPUT}/extra_input/SSDAT
+   ln -s ${TASK_INPUT}/pam_data_dir/actdat1.002 ${TASK_OUTPUT}/extra_input/ACTDAT1
+fi
+
+# Prepare lateral boundary conditions for RCM
+if [ -L ${TASK_INPUT}/canam_gem_bc_dir ]; then
+   mkdir -p ${TASK_OUTPUT}/gem_inrep
+
+   for mnt_c in $(seq ${RUNCYCLE_start_month} $(( RUNCYCLE_stop_month + 1 ))) ; do
+      if [ ${mnt_c} -gt 12 ] ; then
+         mnt=$(( mnt_c % 12 ))
+         yyyy=$(( yyyy + 1 ))
+      else
+         mnt=${mnt_c}
+      fi
+      # Get the last day of the month (First day of the month + 1 month - 1 day)
+      mnt_end=$(date -d "$mnt/1 + 1 month - 1 day" "+%d")
+      yyyymm=$(printf "%04d%02d" ${yyyy} ${mnt})
+
+      # GEM setup requires the boundary condition input for the next Fcst_nesdt after last day of RUNCYCLE
+      if [ ${mnt_c} -le ${RUNCYCLE_stop_month} ] ; then
+         days=$(seq -w 1 ${mnt_end})
+      else
+         days=(01)
+      fi
+
+      # Loop through the days of the month and extract the 6-hourly fields
+      for day in ${days[@]} ; do
+         hourly=0
+         # The first hour of the first day is provided by the initial conditions (analysis file)
+         if [[ $day -eq 1 ]] && [[ ${mnt_c} -eq ${RUNCYCLE_start_month} ]] ; then
+            hrs=(06 12 18)
+            hourly=1
+         elif [ ${mnt_c} -gt ${RUNCYCLE_stop_month} ] ; then
+            hrs=(00)
+            hourly=1
+         fi
+         yyyymmdd=${yyyymm}${day}
+         thisday_file=$(echo ${TASK_INPUT}/canam_gem_bc_dir/*${yyyymmdd}* | xargs -n 1 basename)
+         if [[ $hourly -eq 0 ]] ; then
+            cp ${TASK_INPUT}/canam_gem_bc_dir/${thisday_file} ${TASK_OUTPUT}/gem_inrep/${thisday_file}
+         else
+            for hr in ${hrs[@]} ; do
+               thishr=${yyyymmdd}${hr}
+               datev=$(${TASK_BIN}/r.date ${thishr})
+               ${TASK_BIN}/editfst -s ${TASK_INPUT}/canam_gem_bc_dir/${thisday_file} -d ${TASK_OUTPUT}/gem_inrep/${thishr}_000 <<EOF
+  desire(-1,-1,-1,${datev})
+  desire(-1,['>>','^^','!!'])
+  end
+EOF
+            done
+         fi
+      done
+   done
+
+fi

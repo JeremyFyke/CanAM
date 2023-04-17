@@ -1,0 +1,20 @@
+#!/bin/bash
+#.*****************************************************************************
+#.
+#.     JOB NAME - prepare_model
+#.
+#.     DESCRIPTION - Combines and archive the coupler and Ocean model input files,
+#.                   in preparation ofr coupled GEM run.
+#.
+#.*****************************************************************************
+
+if [[ "${CANESM_mode}" == "ESM" ]] ; then
+  #  ----------------------------------- NEMO setup
+
+   mkdir -p ${TASK_OUTPUT}
+   cd ${TASK_INPUT}/coupler_dir
+   tar -cvf ${TASK_OUTPUT}/ocn_coupling.tar *
+   cd ${TASK_INPUT}/omip_dir
+   tar -rvf ${TASK_OUTPUT}/ocn_coupling.tar *
+   cd ${TASK_WORK}
+fi

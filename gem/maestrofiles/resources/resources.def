@@ -7,13 +7,14 @@ BACKEND_XFER_Q=development
 BACKEND_DEFAULT_Q=development
 FRONTEND_DEFAULT_Q=development
 
-CANESM_NEXT_DEPEND=/canesm/runcycle/CanAM_GEM/restart
+CANESM_NEXT_DEPEND=/canesm/runcycle/model_run/restart
 
 INCREMENT=365d
 
 # Runmod resources (other properties can be changed in their respective resource files)
-RUNMOD_MPI=10x8
+RUNMOD_MPI=22x8
 RUNMOD_OMP=2
-RUNMOD_MEM=3G
+RUNMOD_MEM=4G
 RUNMOD_TIME=150
 RUNMOD_CPU_MULT=2
+OCN_MPI=160

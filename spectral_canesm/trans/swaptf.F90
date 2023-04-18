@@ -22,9 +22,9 @@ subroutine swaptf(s, wrks, la, ilev, hoskf)
   implicit none
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: la
-  real, intent(inout), dimension(2,la,ilev) :: s !< Variable description\f$[units]\f$
-  real, intent(in), dimension(2,ilev,la) :: wrks !< Variable description\f$[units]\f$
-  real, intent(in), dimension(2,la) :: hoskf !< Variable description\f$[units]\f$
+  complex, intent(inout), dimension(la,ilev) :: s !< Variable description\f$[units]\f$
+  complex, intent(in), dimension(ilev,la) :: wrks !< Variable description\f$[units]\f$
+  complex, intent(in), dimension(la) :: hoskf !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -41,7 +41,7 @@ subroutine swaptf(s, wrks, la, ilev, hoskf)
   real :: flt
   integer :: i
   integer :: j
-  real, dimension(2,ilev,la+1) :: wrks1 !< Variable description\f$[units]\f$
+  complex, dimension(ilev,la+1) :: wrks1 !< Variable description\f$[units]\f$
   !-----------------------------------------------------------------------
   !     * first determine if la is an exact multiple of 32 to
   !     * see if bank conflicts may be a problem.
@@ -49,24 +49,21 @@ subroutine swaptf(s, wrks, la, ilev, hoskf)
   if (mod(la,32)/=0) then
     do j=1,ilev
       do i=1,la
-        flt=hoskf(1,i)
-        s(1,i,j) = s(1,i,j) + wrks(1,j,i)*flt
-        s(2,i,j) = s(2,i,j) + wrks(2,j,i)*flt
+        flt = real(hoskf(i))
+        s(i,j) = s(i,j) + wrks(j,i) * flt
       end do
     end do ! loop 10
   else
     do i=1,la
       do j=1,ilev
-        wrks1(1,j,i) = wrks(1,j,i)
-        wrks1(2,j,i) = wrks(2,j,i)
+        wrks1(j,i) = wrks(j,i)
       end do
     end do ! loop 20
     !
     do j=1,ilev
       do i=1,la
-        flt=hoskf(1,i)
-        s(1,i,j) = s(1,i,j) + wrks1(1,j,i)*flt
-        s(2,i,j) = s(2,i,j) + wrks1(2,j,i)*flt
+        flt = real(hoskf(i))
+        s(i,j) = s(i,j) + wrks1(j,i) * flt
       end do
     end do ! loop 30
   end if

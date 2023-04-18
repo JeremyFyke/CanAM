@@ -14,17 +14,17 @@ subroutine trigpak(wjpak,radjpak,dlonpak,latupak, &
   !     * gets pak fields of selected trig fields from zonal values.
   !
   implicit none
-  integer, intent(inout) :: ijpak
-  integer, intent(inout) :: ilat
-  integer, intent(inout) :: lonsl
+  integer, intent(in) :: ijpak
+  integer, intent(in) :: ilat
+  integer, intent(in) :: lonsl
   !
   !     * output pak fields.
   !
-  real*8, intent(inout), dimension(ijpak) :: wjpak !< Variable description\f$[units]\f$
-  real*8, intent(inout), dimension(ijpak) :: radjpak   !< Latitude \f$[radians]\f$
-  real, intent(inout), dimension(ijpak) :: dlonpak !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ijpak) :: latupak !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ijpak) :: latdpak !< Variable description\f$[units]\f$
+  real*8, intent(out), dimension(ijpak) :: wjpak !< Variable description\f$[units]\f$
+  real*8, intent(out), dimension(ijpak) :: radjpak   !< Latitude \f$[radians]\f$
+  real, intent(out), dimension(ijpak) :: dlonpak !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ijpak) :: latupak !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ijpak) :: latdpak !< Variable description\f$[units]\f$
   !
   !     * input zonal arrays.
   !

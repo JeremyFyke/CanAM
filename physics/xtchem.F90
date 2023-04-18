@@ -161,9 +161,9 @@
                        ntrac, ilg, il1, il2, ilev, lev)
      !
         if (phys_diag%xtrachem) then
-           pa%dox4row = pa%dox4row + dox4rox * saverad
-           pa%doxdrow = pa%doxdrow + doxdrox * saverad
-           pa%noxdrow = pa%noxdrow + noxdrox * saverad
+           pa%dox4row(il1:il2) = pa%dox4row(il1:il2) + dox4rox(il1:il2) * saverad
+           pa%doxdrow(il1:il2) = pa%doxdrow(il1:il2) + doxdrox(il1:il2) * saverad
+           pa%noxdrow(il1:il2) = pa%noxdrow(il1:il2) + noxdrox(il1:il2) * saverad
         end if
      end if
   else
@@ -182,17 +182,17 @@
      !
      if (phys_diag%xtrachem) then
         pa%phlrow = phlrox
-        pa%wdldrow = pa%wdldrow + wdldrox * saverad
-        pa%wdlbrow = pa%wdlbrow + wdlbrox * saverad
-        pa%wdlorow = pa%wdlorow + wdlorox * saverad
-        pa%wdlsrow = pa%wdlsrow + wdlsrox * saverad
-        pa%slo3row = pa%slo3row + slo3rox * saverad
-        pa%slhprow = pa%slhprow + slhprox * saverad
-        pa%wdl4row = pa%wdl4row + wdl4rox * saverad
-        pa%wdl6row = pa%wdl6row + wdl6rox * saverad
-        pa%dox4row = pa%dox4row + dox4rox * saverad
-        pa%doxdrow = pa%doxdrow + doxdrox * saverad
-        pa%noxdrow = pa%noxdrow + noxdrox * saverad
+        pa%wdldrow(il1:il2) = pa%wdldrow(il1:il2) + wdldrox(il1:il2) * saverad
+        pa%wdlbrow(il1:il2) = pa%wdlbrow(il1:il2) + wdlbrox(il1:il2) * saverad
+        pa%wdlorow(il1:il2) = pa%wdlorow(il1:il2) + wdlorox(il1:il2) * saverad
+        pa%wdlsrow(il1:il2) = pa%wdlsrow(il1:il2) + wdlsrox(il1:il2) * saverad
+        pa%slo3row(il1:il2) = pa%slo3row(il1:il2) + slo3rox(il1:il2) * saverad
+        pa%slhprow(il1:il2) = pa%slhprow(il1:il2) + slhprox(il1:il2) * saverad
+        pa%wdl4row(il1:il2) = pa%wdl4row(il1:il2) + wdl4rox(il1:il2) * saverad
+        pa%wdl6row(il1:il2) = pa%wdl6row(il1:il2) + wdl6rox(il1:il2) * saverad
+        pa%dox4row(il1:il2) = pa%dox4row(il1:il2) + dox4rox(il1:il2) * saverad
+        pa%doxdrow(il1:il2) = pa%doxdrow(il1:il2) + doxdrox(il1:il2) * saverad
+        pa%noxdrow(il1:il2) = pa%noxdrow(il1:il2) + noxdrox(il1:il2) * saverad
      end if
 
      if (phys_options%gas_chem) then

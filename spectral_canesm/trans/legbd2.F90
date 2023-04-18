@@ -48,52 +48,23 @@ subroutine legbd2(spec,four1,four2,four3, &
   !     *
   !
   implicit none
-  real :: beta
-  real :: bi
-  real :: f1tmp
-  real :: fms
-  real :: fsq
-  integer :: i
-  integer :: ief
-  integer :: iestf
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
-  integer :: ipressf
-  integer :: ipstf
-  integer :: isutf
-  integer :: isvtf
   integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
-  integer :: itractf
-  integer :: ittf
-  integer :: itutf
-  integer :: itvtf
-  integer :: iutf
-  integer :: iutmp
-  integer :: ivtf
-  integer :: ivtmp
-  integer :: ixutf
-  integer :: ixvtf
-  integer :: lat
-  integer :: lev
   integer, intent(in) :: levs  !< Number of moisture levels in the vertical \f$[unitless]\f$
   integer, intent(in) :: m
-  integer :: n
-  integer :: nilev
   integer, intent(in) :: nlat
-  integer :: nlev1
-  integer :: nlev2
-  integer :: nlev3
   integer, intent(in) :: ntot
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   !
   !     * input fourier coefficients.
   !
-  real, intent(inout) :: four1(2,3*ilev+levs+itrac*ntrac*ilev+2,nlat) !< Variable description\f$[units]\f$
-  real, intent(inout) :: four2(2,3*ilev+levs+itrac*ntrac*ilev,  nlat) !< Variable description\f$[units]\f$
-  real, intent(in) :: four3(2,2*ilev+levs+itrac*ntrac*ilev,  nlat) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: four1(3*ilev+levs+itrac*ntrac*ilev+2,nlat) !< Variable description\f$[units]\f$
+  complex, intent(inout) :: four2(3*ilev+levs+itrac*ntrac*ilev,  nlat) !< Variable description\f$[units]\f$
+  complex, intent(in) :: four3(2*ilev+levs+itrac*ntrac*ilev,  nlat) !< Variable description\f$[units]\f$
   !
   !     * output spectral tendencies.
   !
-  real, intent(inout), target :: spec(2,3*ilev+levs+itrac*ntrac*ilev+2,ntot) !< Variable description\f$[units]\f$
+  complex, intent(out), target :: spec(3*ilev+levs+itrac*ntrac*ilev+2,ntot) !< Variable description\f$[units]\f$
   !
   !     * other arrays.
   !
@@ -115,13 +86,44 @@ subroutine legbd2(spec,four1,four2,four3, &
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
+  real :: beta
+  real :: bi
+  real :: fms
+  real :: fsq
+  integer :: i
+  integer :: ief
+  integer :: iestf
+  integer :: ipressf
+  integer :: ipstf
+  integer :: isutf
+  integer :: isvtf
+  integer :: itractf
+  integer :: ittf
+  integer :: itutf
+  integer :: itvtf
+  integer :: iutf
+  integer :: iutmp
+  integer :: ivtf
+  integer :: ivtmp
+  integer :: ixutf
+  integer :: ixvtf
+  integer :: lat
+  integer :: lev
+  integer :: lev1
+  integer :: lev2
+  integer :: n
+  integer :: nilev
+  integer :: nlev1
+  integer :: nlev2
+  integer :: nlev3
   !
   !     * work arrays.
   !
-  real, allocatable, dimension(:,:,:) :: four4 !<
-  real, allocatable, dimension(:,:,:) :: spec0 !<
-  real, allocatable, dimension(:,:,:) :: spec2 !<
+  complex, allocatable, dimension(:,:) :: four4 !<
+  complex, allocatable, dimension(:,:) :: spec0 !<
+  complex, allocatable, dimension(:,:) :: spec2 !<
   !-----------------------------------------------------------------------
+  !
   fms = real(m-1)
   !
   !     * calculate various sizes.
@@ -171,63 +173,51 @@ subroutine legbd2(spec,four1,four2,four3, &
   !     * contributions to the "PT" and "CT" tendencies.
   !     * also negate the tvtg term.
   !
-  do lat=1,nlat
-    do i=1,2*ilev
-      four2(i,iutmp+1,lat) =  four1(i,iutf +1,lat)
-      four2(i,ivtmp+1,lat) =  four1(i,ivtf +1,lat)
-      four2(i,itvtf+1,lat) = -four2(i,itvtf+1,lat)
-    end do
-  end do ! loop 100
+  four2(iutmp+1:iutmp+ilev, :) =  four1(iutf+1:iutf+ilev, :)
+  four2(ivtmp+1:ivtmp+ilev, :) =  four1(ivtf+1:ivtf+ilev, :)
+  four2(itvtf+1:itvtf+ilev, :) = -four2(itvtf+1:itvtf+ilev, :)
   !
   !     * east - west derivative of fourier components.
   !     * special note:  note that "PUTF" and "PVTF" map to "VTG" and "UTG"
   !     * respectively in the call to "MHANL8".  this mapping is expressed
   !     * using the "iutf" and "ivtf" pointers below.
   !
-  do lat=1,nlat
-    fsq   = wocsl(lat)/wl(lat)
-    bi    = fsq*fms
-    do lev=1,ilev
-      four1(1,ittf+lev,lat) =    four1(1,ittf +lev,lat) &
-                                  - bi*four3(2,itutf+lev,lat)
-      four1(2,ittf+lev,lat) =    four1(2,ittf +lev,lat) &
-                                  + bi*four3(1,itutf+lev,lat)
+  do lat = 1, nlat
+    fsq   = wocsl(lat) / wl(lat)
+    bi    = fsq * fms
+    do lev = 1, ilev
+      lev1 = ittf + lev
+      lev2 = itutf + lev
+      four1(lev1, lat) = cmplx(real(four1(lev1, lat)) - bi * aimag(four3(lev2, lat)), &
+                               aimag(four1(lev1, lat)) + bi * real(four3(lev2, lat)))
     end do ! loop 320
     !
-    do lev=ivtf+1,ivtf+ilev
-      f1tmp                =      four1(1, lev, lat)
-      four1(1, lev, lat)   =   bi*four1(2, lev, lat)
-      four1(2, lev, lat)   =  -bi*f1tmp
+    do lev = 1, ilev
+      lev1 = ivtf + lev
+      four1(lev1, lat) = cmplx(bi * aimag(four1(lev1, lat)), &
+                               -bi * real(four1(lev1, lat)))
     end do ! loop 324
     !
-    do lev=iutf+1,iutf+ilev
-      f1tmp                =      four1(1, lev, lat)
-      four1(1, lev, lat)   =  -bi*four1(2, lev, lat)
-      four1(2, lev, lat)   =   bi*f1tmp
+    do lev = 1, ilev
+      lev1 = iutf + lev
+      four1(lev1, lat) = cmplx(-bi * aimag(four1(lev1, lat)), &
+                               bi * real(four1(lev1, lat)))
     end do ! loop 326
-  end do ! loop 330
   !
-  if (itrac /= 0) then
-    do lat=1,nlat
-      fsq   = wocsl(lat)/wl(lat)
-      bi    = fsq*fms
-      do lev=1,itrac*ntrac*ilev
-        four1(1,itractf+lev,lat) =    four1(1,itractf+lev,lat) &
-                                     + bi*four3(2,ixutf  +lev,lat)
-        four1(2,itractf+lev,lat) =    four1(2,itractf+lev,lat) &
-                                     - bi*four3(1,ixutf  +lev,lat)
+    if (itrac /= 0) then
+      do lev = 1, itrac*ntrac*ilev
+        lev1 = itractf + lev
+        lev2 = ixutf + lev
+        four1(lev1, lat) = cmplx(real(four1(lev1, lat)) + bi * aimag(four3(lev2, lat)), &
+                                 aimag(four1(lev1, lat)) - bi * real(four3(lev2, lat)))
       end do ! loop 335
-    end do ! loop 340
-  end if
+    end if
   !
-  do lat=1,nlat
-    fsq   = wocsl(lat)/wl(lat)
-    bi    = fsq*fms
-    do lev=1,levs
-      four1(1,iestf+lev,lat) =    four1(1,iestf+lev,lat) &
-                                   + bi*four3(2,isutf+lev,lat)
-      four1(2,iestf+lev,lat) =    four1(2,iestf+lev,lat) &
-                                   - bi*four3(1,isutf+lev,lat)
+    do lev = 1,levs
+      lev1 = iestf + lev
+      lev2 = isutf + lev
+      four1(lev1, lat) = cmplx(real(four1(lev1, lat)) + bi * aimag(four3(lev2, lat)), &
+                               aimag(four1(lev1, lat)) - bi * real(four3(lev2, lat)))
     end do ! loop 360
   end do ! loop 380
   !
@@ -241,21 +231,19 @@ subroutine legbd2(spec,four1,four2,four3, &
   !     *         +ilev*ntrac (for tractf, if itrac/=0)
   !
   beta=0.
-  call vfastx2(four1,spec,alp, &
-                   beta,nlev1,nlat,ntot)
+  call vfastx2(four1, spec, alp, beta, nlev1, nlat, ntot)
   !
   !     * north - south derivatives using dalp.
   !
-  allocate(spec0(2,nlev2,ntot))
+  allocate(spec0(nlev2, ntot))
   beta=0.
-  call vfastx2(four2,spec0,dalp, &
-                   beta,nlev2,nlat,ntot)
+  call vfastx2(four2, spec0, dalp, beta, nlev2, nlat, ntot)
   !
   !     * accumulate contribution for spec from array "SPEC0".
   !
-  do n=1,ntot
-    do i=1,2*nlev2
-      spec(i,1,n) = spec(i,1,n) + spec0(i,1,n)
+  do n = 1, ntot
+    do i = 1, nlev2
+      spec(i, n) = spec(i, n) + spec0(i, n)
     end do
   end do ! loop 400
   deallocate(spec0)
@@ -263,18 +251,17 @@ subroutine legbd2(spec,four1,four2,four3, &
   !     * calculate the laplacian contribution to the ct tendency.
   !     * first, copy ef (fourier transform of eg) into array "FOUR4".
   !
-  allocate(four4(2,ilev,nlat))
-  allocate(spec2(2,ilev,ntot))
+  allocate(four4(ilev,nlat))
+  allocate(spec2(ilev,ntot))
 
-  do lat=1,nlat
-    do i=1,2*ilev
-      four4(i,1,lat) = four3(i,ief+1,lat)
+  do lat = 1, nlat
+    do i = 1, ilev
+      four4(i, lat) = four3(ief+i, lat)
     end do
   end do ! loop 480
   !
   beta=0.
-  call vfastx2(four4,spec2,delalp, &
-                   beta,ilev,nlat,ntot)
+  call vfastx2(four4, spec2, delalp, beta, ilev, nlat, ntot)
   !
   deallocate(four4)
   !
@@ -282,15 +269,15 @@ subroutine legbd2(spec,four1,four2,four3, &
   !     * the "IUTF" pointer corresponds to the same range of levels
   !     * as for the "CT" spectral tendency.
   !
-  do n=1,ntot
-    do i=1,2*ilev
-      spec(i,iutf+1,n) = spec(i,iutf+1,n) + spec2(i,1,n)
+  do n = 1, ntot
+    do i = 1, ilev
+      spec(iutf+i, n) = spec(iutf+i, n) + spec2(i, n)
     end do
   end do ! loop 500
   deallocate(spec2)
   !
   return
-end
+end subroutine legbd2
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

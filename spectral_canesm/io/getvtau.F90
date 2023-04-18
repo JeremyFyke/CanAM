@@ -52,7 +52,7 @@ subroutine getvtau(vtaupak,vtaupal,nlon1,nlat, &
   integer, intent(in) :: irefmn !< Reference month\f$[units]\f$
 
   real, intent(inout), dimension(ijpak) :: vtaupak !< pak is the interpolated value\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: vtaupal !< pal is the target value\f$[units]\f$
+  real, intent(out),   dimension(ijpak) :: vtaupal !< pal is the target value\f$[units]\f$
 
   real, intent(in) :: gg( * ) !< Reference year\f$[units]\f$
   !==================================================================
@@ -202,7 +202,7 @@ subroutine getvtau(vtaupak,vtaupal,nlon1,nlat, &
   end if
 
   return
-end
+end subroutine getvtau
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

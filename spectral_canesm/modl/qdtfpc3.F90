@@ -25,12 +25,9 @@ subroutine qdtfpc3(q,d,p,c,rns2la,la,ilev,kase)
   !     * level 2,q,d,p,c
 
   implicit none
-  integer, intent(inout) :: ilev  !< Number of vertical levels \f$[unitless]\f$
-  integer :: k
-  integer, intent(inout) :: kase
-  integer :: l
-  integer, intent(inout) :: la
-  real :: rfns1
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: kase
+  integer, intent(in) :: la
 
   real, intent(in), dimension(la) :: rns2la !< Variable description\f$[units]\f$
   complex, intent(inout) :: q(la,ilev) !< Variable description\f$[units]\f$
@@ -50,6 +47,9 @@ subroutine qdtfpc3(q,d,p,c,rns2la,la,ilev,kase)
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
+  integer :: k
+  integer :: l
+  real :: rfns1
 
   !-------------------------------------------------------------------
   !     * kase = +1 converts p,c to q,d.
@@ -84,7 +84,7 @@ subroutine qdtfpc3(q,d,p,c,rns2la,la,ilev,kase)
   end do ! loop 390
   !
   return
-end
+end subroutine qdtfpc3
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

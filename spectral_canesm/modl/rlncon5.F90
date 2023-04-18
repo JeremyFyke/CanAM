@@ -36,12 +36,12 @@ subroutine rlncon5(tener,tficq,qsrcrat,qsrcrm1,wpp,wp0,wpm, &
   !     * qsrcrm1    correction apportee a la masse globale au temps t-1
   !
   implicit none
-  real, intent(inout) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
-  real, intent(inout) :: fs
-  integer, intent(inout) :: itradv
-  integer, intent(inout) :: itrvar
-  integer, intent(inout) :: kount  !< Current model timestep \f$[unitless]\f$
-  integer :: nc4to8
+  real, intent(in) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
+  real, intent(in) :: fs
+  integer, intent(in) :: itradv
+  integer, intent(in) :: itrvar
+  integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
+
   real, intent(inout) :: qscl0
   real, intent(inout) :: qsclm
   real, intent(inout) :: qsrc0
@@ -51,7 +51,6 @@ subroutine rlncon5(tener,tficq,qsrcrat,qsrcrm1,wpp,wp0,wpm, &
   real, intent(inout) :: qtot
   real, intent(inout) :: scal
   real, intent(inout) :: smin
-  real :: temp
   real, intent(inout) :: tener
   real, intent(inout) :: tficq
   real, intent(inout) :: tficqm
@@ -59,7 +58,10 @@ subroutine rlncon5(tener,tficq,qsrcrat,qsrcrm1,wpp,wp0,wpm, &
   real, intent(inout) :: wpm
   real, intent(inout) :: wpp
   !
-  logical, intent(inout) :: dofiltr !< Variable description\f$[units]\f$
+  logical, intent(out) :: dofiltr !< Variable description\f$[units]\f$
+
+  integer, external :: nc4to8
+  real :: temp
   logical :: pnt !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
@@ -90,6 +92,7 @@ subroutine rlncon5(tener,tficq,qsrcrat,qsrcrm1,wpp,wp0,wpm, &
     qsrcm=qsrc0
     qsclm=qscl0
     wpp=wp0 + delt*tficq
+    dofiltr=.false.
   else
     dofiltr=.true.
     temp=wpp
@@ -154,7 +157,7 @@ subroutine rlncon5(tener,tficq,qsrcrat,qsrcrm1,wpp,wp0,wpm, &
   end if
 
   return
-end
+end subroutine rlncon5
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

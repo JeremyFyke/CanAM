@@ -261,25 +261,50 @@ module compak
 !     *         at some point.
 !
     real,   allocatable, dimension(:,:) :: rivogrd
+
+#  undef PAKARRDCL
+#  define PHYBUSINDDCL
+#  include "array_operations.inc"
+#  include "phys_arrays.inc"
+
 save
 
  contains
 
-  subroutine allocate_pak_arrays()
-    use agcm_types_mod, only : options => phys_options
+  subroutine calc_pak_indices(pak_array_len)
+    use agcm_config_mod, only : agcm_options
+    use agcm_types_mod,  only : options => phys_options
+    use agcm_types_mod,  only : diag_options => phys_diag
+
+    implicit none
+    integer, intent(out) :: pak_array_len
+
+    pak_array_len = 0
+
+#undef PAKARRDCL
+#undef PHYBUSINDDCL
+#define PAKINDLEN_
+
+#  include "array_operations.inc"
+#  include "phys_arrays.inc"
+
+    return
+  end subroutine calc_pak_indices
+
+  subroutine pak_arrays_constructor(pak_array_len, pak_array)
+    use agcm_config_mod, only : agcm_options
+    use agcm_types_mod,  only : options => phys_options
     use agcm_types_mod,  only : diag_options => phys_diag
 
     implicit none
 
-#undef PHYARRDCL
+    integer, intent(in) :: pak_array_len
+    real, dimension(pak_array_len), target, intent(in) :: pak_array
+
 #undef PAKARRDCL
 #undef PHYBUSINDDCL
-#undef ALLOC_
-#undef ASSIGN_
-#undef DEALLOC_
-#undef PACK_
-#undef POINT_
-#define PAKALLOC_
+#undef PAKINDLEN_
+#define PAKPOINT_
 
 #  include "array_operations.inc"
 #  include "phys_arrays.inc"
@@ -298,18 +323,56 @@ save
     allocate(radjpak  (ip0j))
     allocate(wjpak    (ip0j))
 
-    allocate(ygwogrd(lonsl + 1,nlat))
-    allocate(ygwsgrd(lonsl + 1,nlat))
-    allocate(yswigrd(lonsl + 1,nlat))
-    allocate(yswogrd(lonsl + 1,nlat))
-    allocate(yswsgrd(lonsl + 1,nlat))
-    allocate(ydepgrd(lonsl + 1,nlat))
-    allocate(rvelgrd(lonsl + 1,nlat))
-    allocate(foulgrd(lonsl + 1,nlat))
-    allocate(rivogrd(lonsl + 1,nlat))
+    if (agcm_options%agcm_river_routing) then
+       allocate(ygwogrd(lonsl + 1,nlat))
+       allocate(ygwsgrd(lonsl + 1,nlat))
+       allocate(yswigrd(lonsl + 1,nlat))
+       allocate(yswogrd(lonsl + 1,nlat))
+       allocate(yswsgrd(lonsl + 1,nlat))
+       allocate(ydepgrd(lonsl + 1,nlat))
+       allocate(rvelgrd(lonsl + 1,nlat))
+       allocate(foulgrd(lonsl + 1,nlat))
+       allocate(rivogrd(lonsl + 1,nlat))
+    end if
 
     return
-  end subroutine
+  end subroutine pak_arrays_constructor
+
+  subroutine deallocate_pak_arrays()
+     use agcm_config_mod, only : agcm_options
+
+    implicit none
+
+    deallocate(dlatpak  )
+    deallocate(dlonpak  )
+    deallocate(eco2pak  )
+    deallocate(eco2pal  )
+    deallocate(fcoopak  )
+    deallocate(ilslpak  )
+    deallocate(jlpak    )
+    deallocate(latupak  )
+    deallocate(latdpak  )
+    deallocate(lonupak  )
+    deallocate(londpak  )
+    deallocate(randompak)
+    deallocate(rflndpak )
+    deallocate(radjpak  )
+    deallocate(wjpak    )
+
+    if (agcm_options%agcm_river_routing) then
+       deallocate(ygwogrd)
+       deallocate(ygwsgrd)
+       deallocate(yswigrd)
+       deallocate(yswogrd)
+       deallocate(yswsgrd)
+       deallocate(ydepgrd)
+       deallocate(rvelgrd)
+       deallocate(foulgrd)
+       deallocate(rivogrd)
+    end if
+
+    return
+  end subroutine deallocate_pak_arrays
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

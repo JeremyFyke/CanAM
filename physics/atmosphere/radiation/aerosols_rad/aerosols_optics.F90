@@ -342,19 +342,14 @@
            do i = il1,il2
               odb2(i) =  odb2(i) + extb(i,k,1) * 10000.0 * &
                         (ssload1(i,k) + ssload2(i,k)) * dp(i,k)
-              odbt(i) =  odbt(i) + odb2(i)
               exb2(i) =  exb2(i) + extb(i,k,1) / lay
               ofb2(i) =  ofb2(i) + odfb(i,k,1) * 10000.0 * ssload1(i,k) * dp(i,k)
-              ofbt(i) =  ofbt(i) + ofb2(i)
               abb2(i) =  abb2(i) + absb(i,k,1) * dp(i,k)
               ods2(i) =  ods2(i) + extb055(i,k) * 10000.0 * &
                         (ssload1(i,k) + ssload2(i,k)) * dp(i,k)
-              odst(i) =  odst(i) + ods2(i)
               exs2(i) =  exs2(i) + extb055(i,k) / lay
               ofs2(i) =  ofs2(i) + odf055(i,k) * 10000.0 * ssload1(i,k) * dp(i,k)
-              ofst(i) =  ofst(i) + ofs2(i)
               abs2(i) =  abs2(i) + abs055(i,k) * dp(i,k)
-              abst(i) =  abst(i) + abs2(i)
            end do
         end do
      end if
@@ -377,20 +372,24 @@
            do i = il1,il2
               odb3(i) =  odb3(i) + extb(i,k,1) * 10000.0 * &
                         (dsload1(i,k) + dsload2(i,k)) * dp(i,k)
-              odbt(i) =  odbt(i) + odb3(i)
               exb3(i) =  exb3(i) + extb(i,k,1) / lay
               ofb3(i) =  ofb3(i) + odfb(i,k,1) * 10000.0 * dsload1(i,k) *  dp(i,k)
-              ofbt(i) =  ofbt(i) + ofb3(i)
               abb3(i) =  abb3(i) + absb(i,k,1) * dp(i,k)
               ods3(i) =  ods3(i) + extb055(i,k) * 10000.0 * &
                         (dsload1(i,k) + dsload2(i,k)) * dp(i,k)
-              odst(i) =  odst(i) + ods3(i)
               exs3(i) =  exs3(i) + extb055(i,k) / lay
               ofs3(i) =  ofs3(i) + odf055(i,k) * 10000.0 * dsload1(i,k) *  dp(i,k)
-              ofst(i) =  ofst(i) + ofs3(i)
               abs3(i) =  abs3(i) + abs055(i,k) * dp(i,k)
-              abst(i) =  abst(i) + abs3(i)
            end do
+        end do
+        !
+        ! Sum up total column aerosol optical properties
+        do i = il1,il2
+           odbt(i) =  odbt(i) + odb2(i) + odb3(i)
+           ofbt(i) =  ofbt(i) + ofb2(i) + ofb3(i)
+           odst(i) =  odst(i) + ods2(i) + ods3(i)
+           ofst(i) =  ofst(i) + ofs2(i) + ofs3(i)
+           abst(i) =  abst(i) + abs2(i) + abs3(i)
         end do
      end if
     !

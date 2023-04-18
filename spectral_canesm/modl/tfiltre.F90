@@ -20,16 +20,16 @@ subroutine tfiltre(p,c,t,q,ps, pm,cm,tm,qm,psm, &
   !     * tf1 should be activated 1 step  after     a forward timestep.
   !
   implicit none
-  real, intent(inout) :: fc
-  real, intent(inout) :: fp
-  real, intent(inout) :: fps
-  real, intent(inout) :: fq
-  real, intent(inout) :: ft
-  integer, intent(inout) :: ilev  !< Number of vertical levels \f$[unitless]\f$
-  integer, intent(inout) :: la
-  integer, intent(inout) :: levs  !< Number of moisture levels in the vertical \f$[unitless]\f$
+  real, intent(in) :: fc
+  real, intent(in) :: fp
+  real, intent(in) :: fps
+  real, intent(in) :: fq
+  real, intent(in) :: ft
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: la
+  integer, intent(in) :: levs  !< Number of moisture levels in the vertical \f$[unitless]\f$
 
-  logical, intent(inout) :: ltf2 !< Variable description\f$[units]\f$
+  logical, intent(in) :: ltf2 !< Variable description\f$[units]\f$
   complex, intent(inout) :: p (la,ilev) !< Variable description\f$[units]\f$
   complex, intent(inout) :: c (la,ilev) !< Variable description\f$[units]\f$
   complex, intent(inout) :: t (la,ilev) !< Variable description\f$[units]\f$
@@ -73,7 +73,7 @@ subroutine tfiltre(p,c,t,q,ps, pm,cm,tm,qm,psm, &
   call tf1 (ps, psm, fps, la)
   !
   return
-end
+end subroutine tfiltre
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

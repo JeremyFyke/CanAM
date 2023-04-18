@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine getrac4 (nf,trac,la,lm,ilev,lh,itrac,ntrac,ntraca, &
-                    indxa,latotal,lmtotal,lsrtotal,gll)
+                    indxa,latotal,lmtotal,lsrtotal)
   !
   !     * nov 03/03 - m.lazare.   new version based on getrac3, which
   !     *                         calls new routine "GETSPEN" using
@@ -19,26 +19,25 @@ subroutine getrac4 (nf,trac,la,lm,ilev,lh,itrac,ntrac,ntraca, &
   implicit none
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
-  integer :: l
   integer, intent(in) :: la
   integer, intent(in) :: latotal
   integer, intent(in) :: lm
   integer, intent(in) :: lmtotal
-  integer :: n
-  integer :: na
-  integer :: nam
   integer, intent(in) :: nf
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   integer, intent(in) :: ntraca !< Variable description\f$[units]\f$
-  integer :: nc4to8
 
   complex, intent(inout) :: trac(la,ilev,ntraca) !< Variable description\f$[units]\f$
-  complex, intent(inout) :: gll(latotal)         !< Variable description\f$[units]\f$
   !
   integer, intent(in), dimension(ntrac) :: indxa !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ilev) :: lh !< Variable description\f$[units]\f$
   integer, intent(in) :: lsrtotal(2,lmtotal + 1) !< Variable description\f$[units]\f$
   !
+  integer :: l
+  integer :: n
+  integer :: na
+  integer :: nam
+  integer, external :: nc4to8
   logical :: ok
   !==================================================================
   ! physical (adjustable) parameters
@@ -62,7 +61,7 @@ subroutine getrac4 (nf,trac,la,lm,ilev,lh,itrac,ntrac,ntraca, &
     if (modl_tracers(n)%ic == 1) then
       nam = nc4to8(modl_tracers(n)%name)
       do l = 1,ilev
-        call getspn (nf,trac(1,l,na),gll,latotal,lmtotal,la,lm,lsrtotal, &
+        call getspn (nf,trac(1,l,na),latotal,lmtotal,la,lm,lsrtotal, &
                      nc4to8("SPEC"),0,nam,lh(l),ok)
       end do ! loop 200
     end if

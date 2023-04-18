@@ -12,9 +12,8 @@ subroutine undotf1(x,xm,f,isiz)
   !     * XM IS X''(K-1).
   !
   implicit none
-  real, intent(inout) :: f
-  integer :: i
-  integer, intent(inout) :: isiz
+  real, intent(in) :: f
+  integer, intent(in) :: isiz
 
   complex, intent(inout) :: x(isiz) !< Variable description\f$[units]\f$
   complex, intent(in) :: xm(isiz) !< Variable description\f$[units]\f$
@@ -31,13 +30,14 @@ subroutine undotf1(x,xm,f,isiz)
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
+  integer :: i
   !-----------------------------------------------------------------------
   do i=1,isiz
     x(i) = (x(i)-f*xm(i)) / (1.-2.*f)
   end do ! loop 100
   !
   return
-end
+end subroutine undotf1
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

@@ -9,6 +9,7 @@ module chem_params_mod
   ! routines. They used to be spread out among the subroutines or in the sizes
   ! file psizes_19.
 
+  use phys_consts, only: mma_kg, mma_g
   implicit none
 
   ! Array dimensions for gas-phase chemistry
@@ -30,13 +31,20 @@ module chem_params_mod
   integer, parameter :: jpwetr=7   !< no. species undergoing wet deposition
 
   ! Constants related to the ideal gas law
-  real, parameter :: vpavno=6.0221409E+26 !< Avogadros Number [KMOL-1]
-  real, parameter :: vpugc=8.31446E+03    !< Universal gas constant [JK-1KMOL-1]
-  real, parameter :: vpmma=28.97          !< Molecular mass of dry air
+  real, parameter :: vpavno=6.0221409E+26 !< Avogadros Number [1/kmol]
+  real, parameter :: vpugc=8.31446E+03    !< Universal gas constant [J/K/Kmol]
   real, parameter :: vpbltz=vpugc/vpavno  !< Boltzmann's constant [JK-1 MOL-1]
-  real, parameter :: vppi=3.1415926535898 !< pi [radians]
+  real, parameter :: vppi=4.0*atan(1.0)   !< pi [radians]
   real, parameter :: vplosch=2.69E+19     !< Loschmidt number [molec cm-3]
-  real, parameter :: vpcv=18.0/28.964     !< ratio of molecular weight of water to dry air
+  real, parameter :: vpcv=18.0/mma_g      !< ratio of molecular weight of water to dry air
+
+  ! To specify a repeating annual cycle of aircraft emissions, surface
+  ! emissions and stratospheric aerosols, set IDYOVR to a value greater than
+  ! zero. When IDYOVR>0, the value to which it is set indicates the calendar
+  ! year to use for the cycle.
+  ! TO DO: the year is actually set on the runmode, in order to get the right
+  ! setup script. There has to be some way to get it in here.
+  integer, parameter :: idyovr=2000       !< Year of annual cycle of emissions
 
   ! Julian mid-month days, required by subroutines getsfsa, getemis, getacem
   integer, dimension(12) :: mmd
@@ -45,6 +53,10 @@ module chem_params_mod
   ! Index numbers for wet-deposition calculations of trace gas species,
   ! required by subroutine physici.F90
   integer, dimension(jpwetr) :: irnpos   !< tracers undergoing wet deposition
+
+  ! Level indices for hybrid tracers
+  integer :: ihyfrc=0   !< level index where tropospheric hybrid tracers merge with the stratospheric mixing ratio tracers
+  integer :: ihymrg=0   !< level index where the hybrid tracer is forced to zero
 
   ! Constants for Henry's Law used for moderately soluble species.
   ! The last three are assumed to be almost completely in liquid phase.
@@ -83,15 +95,23 @@ module chem_params_mod
   integer, parameter :: jpspcs=44  !< number of gas-phase species treated in the solver
   integer, parameter :: jpnewt=26  !< size of gas-phase chemistry newtonian
   integer, parameter :: jphnewt=10  !< size of PSC heterogeneous chemistry newtonian
-  integer, parameter :: jpsrxn=6  !< number of reactions in heterogeneous chemistry
-  integer, parameter :: jppsc2=6
-  integer, parameter :: jphcsta = 32  !< top of heterogeneous chemistry layer
-  integer, parameter :: jphcsto = 49  !< bottom of heterogeneous chemistry layer
+  integer, parameter :: jpsrxn=6  !< number of STS/PSC-I reactions in heterogeneous chemistry
+  integer, parameter :: jppsc2=6  !< number of PSC-II reactions in heterogeneous chemistry
   integer, parameter :: jpiter=99 !< maximum number of iterations in the chemistry solver
 
+  ! Limiting levels of the heterogeneous chemistry layer: these should point to
+  ! levels around 10hPa and 270hPa and differ for low (49 levels) and high-top 
+  ! (80 levels) configurations. The test for which configuration is in use will
+  ! be done in mamchmf2_mod.F90.
+  integer, parameter :: jphcsta_lo=32  !< top of het chem layer in low-top
+  integer, parameter :: jphcsto_lo=49  !< bottom of het chem layer in low-top
+  integer, parameter :: jphcsta_hi=33  !< top of het chem layer in high-top
+  integer, parameter :: jphcsto_hi=55  !< bottom of het chem layer in high-top
+
   ! Logical flags used in chem3 and mamchmf2, formerly set on common/chsw/.
-  logical :: linto3 = .true. !< flag for interactive ozone (Default = .true.)
-  logical :: lpphc  = .true. !< flag for heteregeneous chemistry (Default = .true.)
+  ! Obsolete! Hunt and remove!
+  !logical :: linto3 = .true. !< flag for interactive ozone (Default = .true.)
+  !logical :: lpphc  = .true. !< flag for heteregeneous chemistry (Default = .true.)
 
   ! Heights at which aircraft emissions are given (metres)
   ! Required by subroutines acemlab and acemlev.

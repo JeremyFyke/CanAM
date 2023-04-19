@@ -318,17 +318,18 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real, intent(inout)  , dimension(ilg)             :: cbmf !< Variable description\f$[units]\f$
   !
   ! Fields required for wet deposition of gas-phase chemical species:
-  real, dimension(ilg,nwflx), intent(out) :: wflxrow
+  real, intent(out)    , dimension(ilg,nwflx)       :: wflxrow
   ! Diagnostics for lightning:
-  real, dimension(ilg), intent(out) :: elccrow, elcgrow, elnirow
+  real, intent(out)    , dimension(ilg)             :: elccrow
+  real, intent(out)    , dimension(ilg)             :: elcgrow
+  real, intent(out)    , dimension(ilg)             :: elnirow
   !
   ! 3D distribution of NOx emissions from lightning. For now this is not
   ! calculated, so it cannot have intent(out). For now it is set explicitly to
   ! zero in chem3_main_mod.F90 so it doesn't mess anything up
   ! TO DO: Cyndi uses the name EMISLN as well and it might be good to call the
   ! inactive gas-phase one something else, to avoid confusion.
-  !real, dimension(ilg,ilev), intent(out) :: emisln
-  real, dimension(ilg,ilev) :: emisln
+  real, intent(out)    , dimension(ilg,ilev)        :: emisln
   !
   !     * physics tendencies (only if ifizcon/=0):
   !
@@ -945,6 +946,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
       enddo
       !
       ! Block for now; not passing lightning emissions to chemistry yet
+      emisln = 0.0
 !      do l = msg + 1, ilev
 !        do k = 1, lengath
 !          emisln(ideep(k),l) = emlngat(k,l)

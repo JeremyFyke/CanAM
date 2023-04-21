@@ -595,6 +595,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   use pam_driver_mod,   only : pam_driver
   use xtchem_mod,       only : xtchem
   use partition_mod
+  use pbl_diag_mod,     only : pbl_diag
   !
   implicit none
 
@@ -799,15 +800,15 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   real,   dimension(ilg)              :: prerow !<
   real,   dimension(ilg)              :: gtrowbs !<
   real,   dimension(ilg)              :: ustarbs !<
-  real,   dimension(ilg)              :: cdml !<
-  real,   dimension(ilg)              :: cdmnl !<
-  real,   dimension(ilg)              :: zspd !<
+  real,   dimension(ilg)              :: cdml !< drag coefficient for momentum over land \f$[unitless]\f$
+  real,   dimension(ilg)              :: cdmnl !< drag coefficiient for momentum over no land \f$[unitless]\f$
+  real,   dimension(ilg)              :: zspd !< wind speed of lowest model level \f$[m s-1]\f$
   real,   dimension(ilg)              :: zspdso !<
   real,   dimension(ilg)              :: zspdsbs !<
   real,   dimension(ilg)              :: zsnm !<
   real,   dimension(ilg)              :: smfrac !<
   real,   dimension(ilg)              :: pblhrol !<
-  real,   dimension(ilg)              :: cdm !<
+  real,   dimension(ilg)              :: cdm !< gridbox mean drag coefficient for momentum \f$[unitless]\f$
   real,   dimension(ilg)              :: pwatrol !<
   real,   dimension(ilg)              :: hfsrol !<
   real,   dimension(ilg)              :: qfsrol !<
@@ -816,17 +817,22 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   real,   dimension(ilg)              :: rain !<
   real,   dimension(ilg)              :: snow !<
   real,   dimension(ilg)              :: depbrol !<
-  real,   dimension(ilg)              :: fc !<
-  real,   dimension(ilg)              :: fg !<
-  real,   dimension(ilg)              :: fcs !<
-  real,   dimension(ilg)              :: fgs !<
+  real,   dimension(ilg)              :: fc !< fraction of canopy within a land tile \f$[unitless]\f$
+  real,   dimension(ilg)              :: fg !< fraction of bare ground within a land tile \f$[unitless]\f$
+  real,   dimension(ilg)              :: fcs !< fraction of canopy with snow cover within a land tile \f$[unitless]\f$
+  real,   dimension(ilg)              :: fgs !< fractions of bare ground with snow cover within a land tile \f$[unitless]\f$
   real,   dimension(ilg)              :: fwatrow !<
-  real,   dimension(ilg,im)           :: cdmrot !<
-  real,   dimension(ilg,im)           :: qgrot !<
-  real,   dimension(ilg,im)           :: hfsrot !<
-  real,   dimension(ilg,im)           :: qfsrot !<
+  real,   dimension(ilg,im)           :: cdmrot !< drag coefficient for momentum over each tile \f$[unitless]\f$
+  real,   dimension(ilg,im)           :: cdhrot !< drag coefficeint for heat over each tile \f$[unitless]\f$
+  real,   dimension(ilg,im)           :: z0_momentum_rot !< surface roughness for momentum \f$[m]\f$
+  real,   dimension(ilg,im)           :: z0_heat_rot !< surface roughness for heat \f$[m]\f$
+  real,   dimension(ilg,im)           :: qgrot !< specific humidity of atmosphere directly above surface for each tile \f$[kg kg-1]\f$
+  real,   dimension(ilg,im)           :: hfsrot !< surface moisture flux over each tile \f$[kg m-2 s-1]\f$
+  real,   dimension(ilg,im)           :: qfsrot !< surface heat flux over each tile \f$[W m-2]\f$
   !
   real,   dimension(ilg,ilev,ntrac)   :: xprow !<
+  !
+  !
   !
   !==================================================================
   ! physical (adjustable) parameters
@@ -855,6 +861,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   ! * abort after initial timestep if any of incoming {sicn,sic,sno}
   ! * are negative.
   !
+
 
   if (kount>0) then
     do i=il1,il2
@@ -1117,12 +1124,14 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   !     * perform land surface processes calculations.
   !       --------------------------------------------
   call surface(phys_arrays, throw, qrow, urow, vrow, xrow, sgj, shj, shxkj, &
-               pressg, hfsrol, qfsrol, hfsrot, cdmrot, qgrot, qfsrot, &
+               pressg, hfsrol, qfsrol, hfsrot, cdmrot, cdhrot, z0_momentum_rot, &
+               z0_heat_rot, qgrot, qfsrot, &
                qgrow, cdm, cdml, cdmnl, fc, fg, fcs, fgs, bsfrac, smfrac, &
                fwatrow, fcanrow, prerow, rain, snow, gtrowl, snorowl, fnrol, &
                gustrol, zsnm, zspd, zspdso, zspdsbs, gtrowbs, ustarbs, &
                radj,   dlonrow, arearow, jlat, il1, il2, ilg, iosic, &
                kount,  gmt, savebeg, saverad, save3hr, sicn_crt, lstag)
+
 
   !=======================================================================
   !     * tracer-specific injections and sinks.
@@ -1146,6 +1155,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   !
   !     * updating tfrow to be consistent with modified throw.
   !
+
   call thcal4 (tfrow, throw, phys_arrays%gtrow, &
                shj, shtj, shxkj, ilev, ilev+1, ilg, il1, il2)
   call vrtdf(phys_arrays, xrow, qrow, throw, urow, vrow, tfrow, tsgb, utg, vtg, &
@@ -1154,6 +1164,8 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
              zspd, qgrot, cdmrot, qfsrot, hfsrot, qgrow, cdm, qfsrol, hfsrol,   &
              iowat, iosic, ipam, saverad, savebeg, dtadv, il1, il2, ilg)
   !
+
+
 !=====================================================================
 !     * piecewise lognormal approximation (pla) aerosol model (pam).
 !
@@ -1319,9 +1331,23 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   do il=il1,il2
     phys_arrays%pblhrow(il) = pblhrol(il)
   end do ! loop 976
-!
-!     * accumulate temperature tendency.
-!
+
+  !=============================================================================
+  !=================== EXTRA BOUNDARY LAYER DIAGNOSTICS ========================
+  !=============================================================================
+  if (phys_diag%switch_pbl_diag) then
+    call pbl_diag(phys_arrays, qrow, throw, urow, vrow, tfrow,          &
+                  pressg,                                               &
+                  shj, shtj, sgj, sgbj, shtxkj, shxkj,                  &
+                  ilev, il1, il2, ilg, im,                              &
+                  ishf, lstag,                                          &
+                  cdmrot, z0_momentum_rot, z0_heat_rot,                 &
+                  qgrot, hfsrot, qfsrot)
+  end if
+  !=============================================================================
+  !
+  !     * accumulate temperature tendency.
+  !
   if (phys_diag%tprhs) then
      do l = 1, ilev
         do il = il1, il2

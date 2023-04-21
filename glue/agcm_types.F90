@@ -652,7 +652,7 @@ subroutine initialize_phys_diag( self, nml_unit, mynode )
            z_pbl_state, z_pbl_gust
 
 
-  ! Read in namelists from >>INLINE_DIAG_NL<< and overwrite defaults
+  ! Read in namelists from >>canam_settings<< file and overwrite defaults
   rewind(nml_unit)
   read(nml_unit, nml=diag_switches)
 

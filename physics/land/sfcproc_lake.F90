@@ -4,7 +4,8 @@
 !! @author Routine author name(s)
 !
 
-  subroutine sfcproc_lake(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot, qgrot, qfsrot,   &
+  subroutine sfcproc_lake(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot, cdhrot,          & 
+                          z0_momentum_rot, z0_heat_rot, qgrot, qfsrot,                 &
                           qgrow, cdhrow, cdmrow, efrow, zdmrow, zdhrow, depbrox,       &
                           sfctrow, sfcqrow, sfcurow, sfcvrow, sfchrow, znrol, smltrol, &
                           ulrow, vlrow, tarow, qarow, zrfmrow, zrfhrow, presrow,       &
@@ -53,6 +54,9 @@
   real, intent(inout), dimension(ilg) :: smltrol !< Variable description\f$[units]\f$
 
   real, intent(inout), dimension(ilg,im) :: cdmrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,im) :: cdhrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,im) :: z0_momentum_rot  !< tiled surface roughness for momentum \f$[m]\f$ 
+  real, intent(inout), dimension(ilg,im) :: z0_heat_rot  !< tiled surface roughness for momentum \f$[m]\f$
   real, intent(inout), dimension(ilg,im) :: qgrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,im) :: hfsrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,im) :: qfsrot !< Variable description\f$[units]\f$
@@ -161,6 +165,8 @@
   !
   real, dimension(ilgm) :: cdhgat !<
   real, dimension(ilgm) :: cdmgat !<
+  real, dimension(ilgm) :: z0_momentum_gat !<
+  real, dimension(ilgm) :: z0_heat_gat !<
   real, dimension(ilgm) :: hfsgat !<
   real, dimension(ilgm) :: tfxgat !<
   real, dimension(ilgm) :: hflgat !<
@@ -291,6 +297,7 @@
     !       * are in common with both land and ocean.
     !
     cdhgat=0.  ; cdmgat=0.  ; hfsgat=0.  ; tfxgat=0.  ; qfsgat=0.
+    z0_momentum_gat=0.      ; z0_heat_gat=0.
     qfxgat=0.  ; hflgat=0.  ; efgat=0.   ; qggat=0.   ; rofgat=0.
     sfctgat=0. ; sfcugat=0. ; sfcvgat=0. ; sfcqgat=0. ; sfchgat=0.
     salbgat=0. ; csalgat=0. ; emisgat=0.
@@ -351,7 +358,8 @@
               t0lkgat, ldmxgat, lzicgat, sniceh,  roficeh, tsed, &
               expwgat, dtmpgat, tkelgat, delugat, gredgat, rhomgat, &
               snogat,  rhongat, tngat,   angat,   wsnogat, &
-              cdhgat,  cdmgat,  hfsgat,  tfxgat, &
+              cdhgat,  cdmgat, z0_momentum_gat, z0_heat_gat, &
+              hfsgat,  tfxgat, &
               hflgat,  qfsgat,  qfxgat,  petgat, &
               efgat,   gtgat,   qggat,   drgat,   tcsngat, gsnogat, &
               sfctgat, sfcugat, sfcvgat, sfcqgat, sfchgat, &
@@ -499,13 +507,15 @@
       !
       call oceans (pa%snorot,  pa%gtrot,   pa%anrot,  pa%tnrot, &
                      pa%rhonrot, pa%bcsnrot, pa%refrot, pa%emisrot, &
-                     cdmrot,  qgrot,   hfsrot, qfsrot, pa%fnrot, &
+                     cdmrot, cdhrot, z0_momentum_rot, z0_heat_rot, &  
+                     qgrot,   hfsrot, qfsrot, pa%fnrot, &
                      pa%salbrot, pa%csalrot, &
                      ikmos,   jkmos, &
                      nmk,ilg,im,ilgm,nbs, &
                      snogat,  gtgat,   angat,  tngat, &
                      rhongat, bcsngat, refgat, emisgat, &
-                     cdmgat,  qggat,   hfsgat, qfsgat, fngat, &
+                     cdmgat, cdhgat, z0_momentum_gat, z0_heat_gat, &
+                     qggat,   hfsgat, qfsgat, fngat, &
                      salbgat, csalgat)
       !--------------------------------------------------------------
       !       * accumulate the remaining fields over mosaic tiles.

@@ -841,6 +841,18 @@
       call pkzeros2(srefpak,ijpak,ilev)
   end if
 !
+
+! boundary layer output
+  if (phys_diag%switch_pbl_diag .and. phys_diag%switch_pbl_state_heights) then  
+     call pkzeros2(upblpak,ijpak,phys_diag%iz_pbl_state)
+     call pkzeros2(vpblpak,ijpak,phys_diag%iz_pbl_state)
+     call pkzeros2(tpblpak,ijpak,phys_diag%iz_pbl_state)
+     call pkzeros2(qpblpak,ijpak,phys_diag%iz_pbl_state)
+     call pkzeros2(upblpal,ijpak,phys_diag%iz_pbl_state)
+     call pkzeros2(vpblpal,ijpak,phys_diag%iz_pbl_state)
+     call pkzeros2(tpblpal,ijpak,phys_diag%iz_pbl_state)
+     call pkzeros2(qpblpal,ijpak,phys_diag%iz_pbl_state)
+  end if
   gapak = 0.
   gflxpak = 0.
   petpak = 0.

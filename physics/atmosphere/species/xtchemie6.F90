@@ -85,7 +85,7 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   use wetdep4gasphs_mod, only: wetdep4gasphs
   use tracers_info_mod,  only: modl_tracers, iso2, iso4, idms, ihpo, &
                                issa, issc, idua, iduc, ibco, ibcy, ioco, iocy
-  use phys_consts, only : grav, rgas, rgasv, eps1
+  use phys_consts, only : grav, rgas, rgasv, eps1, mma_kg
   implicit none
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
@@ -698,13 +698,15 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
         enddo
       enddo
 
+      ! Diagnostic wet deposition in units of moles/m^2/sec
+      ! => what is the magic number in the denominator?
       if (jt == irnpos(5)) then  ! irnpos(5)=itn5, the tracer index for HNO3
         do il = il1, il2
           atmp = 0.0
           do jk = 1, ilev
             atmp = atmp + zdep3d(il,jk)*dshj(il,jk)
           enddo
-          wflxrow(il,1) = wflxrow(il,1) + atmp*pcons2*pressg(il)
+          wflxrow(il,1) = wflxrow(il,1) + atmp*pcons2*pressg(il) / mma_kg
         enddo
       endif
 
@@ -714,7 +716,7 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
           do jk = 1, ilev
             atmp = atmp + zdep3d(il,jk)*dshj(il,jk)
           enddo
-          wflxrow(il,2) = wflxrow(il,2) + atmp*pcons2*pressg(il)
+          wflxrow(il,2) = wflxrow(il,2) + atmp*pcons2*pressg(il) / mma_kg
         enddo
       endif
 

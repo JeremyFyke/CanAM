@@ -33,6 +33,8 @@ subroutine gwdsat3(um,vm,tsg,tsgb,sgj,sgbj,pressg,radj, &
   !            expression for launch energy density
   !     ipreal - flag to indicate if p is integer :: or real -> used for optimization
 
+  use phys_consts, only: grav
+
   implicit none
   real :: a
   real :: afct
@@ -66,7 +68,6 @@ subroutine gwdsat3(um,vm,tsg,tsgb,sgj,sgbj,pressg,radj, &
   real :: fct2
   real :: fct3
   real :: gam
-  real :: grav
   real :: grsq
   integer :: i
   integer :: ia
@@ -181,7 +182,6 @@ subroutine gwdsat3(um,vm,tsg,tsgb,sgj,sgbj,pressg,radj, &
 
   real   :: ms_l
   real   :: ms
-  data grav /9.80616/
   data zero /0./
   data bvmmin /1.e-20/
   data p5 /0.5/

@@ -813,30 +813,6 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
               itrac,cpres,hv,grav,acor,acorx,dsr,wc,sc,ru, &
               auto,qlct,rhoa,pcp,dt,sclf,xsrc,xsnk,ishall)
 
-  !if (switch_gas_chem) then
-  ! Write temporary log files for debugging
-  ! => crashes "recursive I/O operation unit 6", sometimes also seg fault
-
-!    if (ilgg > 5) then
-!      il = 1 + (ilgg)/2
-!      write(6,*) "transc10: wet deposition out:"
-!      write(6,'(5i4)') il, ilgg, lnb(il), lcl(il), iskip(il)
-!      write(6,*) " "
-
-!      do n = 1, jpwetr
-!        ndx = irnpos(n)
-!        if (mynode == 5) then
-!          write(6,*) "transc10: Species n (ndx)", n,ndx,modl_tracers(ndx)%phs
-!          do jk = msg+2, ilev
-!            write(6,'(i3,1p11e12.4)') jk, tfe(il,jk), mc(il,jk), qlct(il,jk), &
-!                  wc(il,jk), auto(il,jk), aqfrac(il,jk,n), xg(il,jk,ndx), &
-!                  ru(il,jk,ndx), xf(il,jk,ndx), xct(il,jk,ndx), dxdt(il,jk,ndx)
-!          enddo
-!        endif
-!      enddo
-!    endif
-  !endif
-
   !
   !     * fluxes of total water mixing ratio and liquid water static energy
   !     * at cloud base. positive sign for upward fluxes.

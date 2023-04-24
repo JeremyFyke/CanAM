@@ -18,6 +18,7 @@ module cpl_gem_mod
  public  :: cpl_init_grid_params
  public  :: cpl_get_gem_fld
  public  :: cpl_scatter_gem_fld
+ public  :: cpl_scatter_gem_fld_rma
  public  :: rotate_wind
  private :: get_grid_params
  private :: yy_global_coll
@@ -138,6 +139,59 @@ module cpl_gem_mod
     if ( allocated(grid_fld) ) deallocate(grid_fld)
 
   end subroutine cpl_scatter_gem_fld
+
+  subroutine cpl_scatter_gem_fld_rma(global_fld, var_index, ftype)
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    !   Retrieve a global field from the temporary
+    !   storage on the AGCM root note, and scatter
+    !   it into local fields on each process in
+    !   to be stored in the bus staging space
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    ! VARIABLE IMPORT
+    use cpl_gem_vars, only: cpl_init_vars
+    use cpl_gem_vars, only: cpl_recv_vars
+
+    implicit none
+
+    ! INPUTS
+    integer,          intent(in) :: var_index   ! field index - used to locate space in bus staging array
+    character(len=4), intent(in) :: ftype  ! field type - 'init' or 'send' field
+    real, allocatable, dimension(:,:), intent(in) :: global_fld   ! for the full grid (only allocated on the main
+    ! LOCAL
+    real, dimension(lni,lnj)          :: lcl_fld    ! local to the mpi tile
+    real, allocatable, dimension(:,:) :: grid_fld   ! for the full grid (only allocated on the main task for each grid)
+    integer :: ierr
+
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    ! Split the global field into grid fields
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    if ( cpl_myproc == 0 ) then ! if this is a root task within either grids
+        ! get the grid specifc field (by accessing the temp storage space beneath)
+        !   and store the new field on the grid leaders
+        call yy_global_split(grid_fld, global_fld)
+    end if
+
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    ! Scatter the grid field across tiles
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    ! Note: the grid leaders access the gridded fields from the temp storage space
+    call scatter_grid_fld_rma(lcl_fld, grid_fld, ierr)
+
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    ! Put the local field into the bus work space
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    if (ftype == 'INIT') then
+       cpl_init_vars(:,:,var_index) = lcl_fld(:,:)
+    else
+       cpl_recv_vars(:,:,var_index) = lcl_fld(:,:)
+    end if
+
+    !~~~~~~~~~~
+    ! Clean up
+    !~~~~~~~~~~
+    if ( allocated(grid_fld) ) deallocate(grid_fld)
+
+  end subroutine cpl_scatter_gem_fld_rma
 
   function get_var_index(var_name, var_list) result(indx)
     !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

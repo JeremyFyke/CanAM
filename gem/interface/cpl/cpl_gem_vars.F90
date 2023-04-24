@@ -36,6 +36,7 @@
   integer :: cpl_init_nvars = 0
 
   character(len=16), allocatable, dimension(:)  :: cpl_init_bus_names
+  character(len=16), allocatable, dimension(:)  :: cpl_init_xch_names
   real, allocatable, target, dimension(:, :, :) :: cpl_init_vars
 
   ! Coupler-in field array indices

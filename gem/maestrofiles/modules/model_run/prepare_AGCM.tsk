@@ -91,12 +91,6 @@ sed -i 's/outfreq/'"${__CANAM_GEM_outfreq}"'/g' ${TASK_WORK}/outcfg.out
 
 cp ${TASK_WORK}/outcfg.out ${TASK_OUTPUT}/outcfg.out
 
-# Save restart file for the first year/first chunk of the run
-if [[ ${RUNCYCLE_year} == ${run_start_year} ]] ; then
-   cp ${TASK_INPUT}/canam_gem_initial_file ${TASK_OUTPUT}/restart_dir/${CANAM_GEM_init_file}
-fi
-
-#
 # Extract the fields for initial condition from the restart file into MODEL_ANALYSIS file (init.fst)
 mkdir -p ${TASK_OUTPUT}/gem_inrep
 if [ -L ${TASK_INPUT}/canam_gem_analysis_file ]; then

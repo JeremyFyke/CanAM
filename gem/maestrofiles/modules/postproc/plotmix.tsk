@@ -11,7 +11,7 @@ set -e
 RUNCYCLE_current_date=$(echo ${SEQ_SHORT_DATE} | cut -c1-6)
 RUNCYCLE_end_date=${run_stop_time}${RUNCYCLE_start_month}
 
-if [[ ${RUNCYCLE_end_date} = ${RUNCYCLE_current_date} && "${CANESM_mode}" = "GCM" ]] ; then
+if [[ ${RUNCYCLE_end_date} = ${RUNCYCLE_current_date} && "${CANAM_GEM_mode}" = "GCM" ]] ; then
 
   pool_uxxx=pa
   run=${runid}

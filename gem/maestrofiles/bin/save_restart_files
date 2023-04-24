@@ -88,7 +88,7 @@ fi
 #~~~~~~~~~~~~~~~~~~~~~~~~~
 # Set inherited variables
 #~~~~~~~~~~~~~~~~~~~~~~~~~
-run_namelist_dir=${WRK_DIR}/config/namelists
+run_namelist_dir=${namelist_dir:-${WRK_DIR}/config/namelists}
 
 # parent information is taken from canesm.cfg file but can be overwritten below
 runid_in_a=${override_restart_runid:-$parent_runid}     # Parent runid to be used as AGCM restart

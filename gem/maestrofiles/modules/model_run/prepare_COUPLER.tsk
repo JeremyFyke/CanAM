@@ -7,6 +7,9 @@
 #.
 #.*****************************************************************************
 
+# get useful shell functions
+source ${CANESM_REF_PATH}/CCCma_tools/tools/CanESM_shell_functions.sh
+
 if [[ "${CANESM_mode}" == "ESM" ]] ; then
   #  ----------------------------------- CanCPL setup
    cp ${TASK_INPUT}/namelist_file ${TASK_OUTPUT}/nl_coupler_par
@@ -15,14 +18,6 @@ if [[ "${CANESM_mode}" == "ESM" ]] ; then
    cp ${TASK_INPUT}/namelist_file config/namelists/nl_coupler_par
    WRK_DIR=${TASK_WORK} ; export WRK_DIR
 
-   # Save restart file for the first year/first chunk of the run
-   if [[ ${RUNCYCLE_year} == ${run_start_year} ]] ; then
-     RUNPATH=${TASK_WORK} ; export RUNPATH
-     export runid=$runid ; export runid_env=$runid
-     export config=COUPLER
-     ${TASK_BIN}/save_restart_files config_file=${SEQ_EXP_HOME}/config/canesm.cfg
-   fi
-
    coupler_namelists=(nl_coupler_par) ; export coupler_namelists
    export EXEC_STORAGE_DIR=${TASK_BIN}
    export coupler_exec=coupler_exec
@@ -30,8 +25,11 @@ if [[ "${CANESM_mode}" == "ESM" ]] ; then
    source ${TASK_BIN}/cpl_prelude
    rm -rf config
    mv * ${TASK_OUTPUT}/
+
+   if [[ ${RUNCYCLE_year} == ${run_start_year} ]] ; then
    ##
    ## Special HACK for CPL_GEM initial restart files
-   rm -f ${TASK_OUTPUT}/cpl_history.nc ; cp /home/aya001/data/hall5/cpl_gem_test_data/cpl_history.nc ${TASK_OUTPUT}/
-   rm -f ${TASK_OUTPUT}/cpl_restart.nc ; cp /home/aya001/data/hall5/cpl_gem_test_data/cpl_restart.nc ${TASK_OUTPUT}/
+      rm -f ${TASK_OUTPUT}/cpl_history.nc ; cp /home/aya001/data/hall5/cpl_gem_test_data/cpl_history.nc ${TASK_OUTPUT}/
+      rm -f ${TASK_OUTPUT}/cpl_restart.nc ; cp /home/aya001/data/hall5/cpl_gem_test_data/cpl_restart.nc ${TASK_OUTPUT}/
+   fi
 fi

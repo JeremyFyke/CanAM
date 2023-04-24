@@ -1,20 +1,20 @@
-FRONTEND=ppp6
-BACKEND=robert
-SEQ_DEFAULT_MACHINE=ppp6
+FRONTEND=ppp5
+BACKEND=underhill
+SEQ_DEFAULT_MACHINE=ppp5
 
 FRONTEND_XFER_Q=development
 BACKEND_XFER_Q=development
 BACKEND_DEFAULT_Q=development
 FRONTEND_DEFAULT_Q=development
 
-CANESM_NEXT_DEPEND=/canesm/runcycle/model_run/restart
+CANESM_NEXT_DEPEND=/canesm/runcycle/model_run/model_restarts
 
 INCREMENT=365d
 
 # Runmod resources (other properties can be changed in their respective resource files)
-RUNMOD_MPI=22x8
-RUNMOD_OMP=2
+RUNMOD_MPI=257x1
+RUNMOD_OMP=1
 RUNMOD_MEM=4G
-RUNMOD_TIME=150
+RUNMOD_TIME=120
 RUNMOD_CPU_MULT=2
 OCN_MPI=160

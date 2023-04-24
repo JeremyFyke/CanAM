@@ -7,20 +7,18 @@
 #.
 #.*****************************************************************************
 
+# get useful shell functions
+source ${CANESM_REF_PATH}/CCCma_tools/tools/CanESM_shell_functions.sh
+
 if [[ "${CANESM_mode}" == "ESM" ]] ; then
   #  ----------------------------------- NEMO setup
 
+   WRK_DIR=${TASK_WORK} ; export WRK_DIR
    mkdir -p config
    cp -r ${TASK_INPUT}/namelist_dir config/namelists
-   WRK_DIR=${TASK_WORK} ; export WRK_DIR
-
-   # Save restart file for the first year/first chunk of the run
-   if [[ ${RUNCYCLE_year} == ${run_start_year} ]] ; then
-     RUNPATH=${TASK_WORK} ; export RUNPATH
-     export runid=$runid ; export runid_env=$runid
-     export config=OMIP
-     ${TASK_BIN}/save_restart_files config_file=${SEQ_EXP_HOME}/config/canesm.cfg
-   fi
+   cn_exp=$runid
+   nn_date0=$(echo ${RUNCYCLE_DATE} | cut -c1-8)
+   mod_nl config/namelists/namelist _char_cn_exp nn_date0
 
    export EXEC_STORAGE_DIR=${TASK_BIN}
    source ${TASK_BIN}/nemo_prelude

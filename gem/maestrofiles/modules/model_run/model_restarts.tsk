@@ -7,7 +7,6 @@
 #.                   from the GEM_xfer directory to the restart directory.
 #.
 #.*****************************************************************************
-
 # get model delt (time step of GEM run)
 delt=$(${TASK_BIN}/rpy.nml_get Step_dt -n step -f ${TASK_INPUT}/gem_settings.nml | sed 's/\.//')
 
@@ -34,5 +33,30 @@ cp  $(${TASK_BIN}/readlink ${TASK_INPUT}/model_xfer_dir)/model/${laststep} ${TAS
 # Move the restart file to the restart directory as well
 restart_files=(${TASK_INPUT}/model_xfer_dir/${CANAM_GEM_restart_file}*.tar)
 if [ -e "${restart_files[0]}" ] ; then
-   mv ${TASK_INPUT}/model_xfer_dir/${CANAM_GEM_restart_file}*.tar ${TASK_OUTPUT}/restart_dir/
+   cp ${TASK_INPUT}/model_xfer_dir/${CANAM_GEM_restart_file}*.tar ${TASK_OUTPUT}/restart_dir/
+fi
+
+if [[ "${CANESM_mode}" == "ESM" ]] ; then
+  # get useful shell functions
+   source ${CANESM_REF_PATH}/CCCma_tools/tools/CanESM_shell_functions.sh
+
+   mkdir -p ${RUNPATH}
+
+   rm -rf tempdir
+   mkdir -p tempdir
+   cd tempdir ; tar -xvf ${TASK_INPUT}/model_xfer_dir/ocn_cpl_output.tar
+
+  #  ----------------------------------- CanCPL setup
+   coupler_exec=$(basename $(${TASK_BIN}/readlink ${TASK_INPUT}/coupler_exec))
+   cp $(${TASK_BIN}/readlink ${TASK_INPUT}/coupler_exec) ./
+   mv cpl_restart.nc cpl_restart_out.nc
+   source ${TASK_BIN}/cpl_postlude
+
+  #  ----------------------------------- CanNEMO setup
+   nemo_exec=$(basename $(${TASK_BIN}/readlink ${TASK_INPUT}/nemo.exe))
+   cp $(${TASK_BIN}/readlink ${TASK_INPUT}/nemo.exe) ./
+   source ${TASK_BIN}/nemo_postlude
+
+   cd ../
+   rm -rf tempdir
 fi

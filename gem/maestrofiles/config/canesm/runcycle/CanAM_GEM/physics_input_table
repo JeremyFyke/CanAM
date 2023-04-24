@@ -15,14 +15,6 @@ in=ROOT; freq=0; search=GEOP;      hinterp=near; levels= 1,4;
 in=SAND; freq=0; search=GEOP;      hinterp=near; levels= 1,3;
 in=SOCI; freq=0; search=GEOP;      hinterp=near;
 in=GICN; freq=0; search=GEOP;      hinterp=near;
-in=FLND; freq=0; search=GEOP;      hinterp=near;
-in=FLKU; freq=0; search=GEOP;      hinterp=near;
-in=LDEP; freq=0; search=GEOP;      hinterp=near;
-in=LLAK; freq=0; search=GEOP;      hinterp=near;
-in=BLAK; freq=0; search=GEOP;      hinterp=near;
-in=FLKR; freq=0; search=GEOP;      hinterp=near;
-in=LUIN; freq=0; search=GEOP;      hinterp=near;
-in=LUIM; freq=0; search=GEOP;      hinterp=near;
 in=LRIN; freq=0; search=GEOP;      hinterp=near;
 in=LRIM; freq=0; search=GEOP;      hinterp=near;
 

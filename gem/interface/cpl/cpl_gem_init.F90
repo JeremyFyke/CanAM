@@ -64,13 +64,13 @@
    !Setup coupler_init fields' array indices and names
    nvars = 0
    CPL_VAR(ind_flnd, 'FLNDROW', 'FLND', 'Land mask')
-   CPL_VAR(ind_flkr, 'FLKRROW', 'FLKR', 'Resolved Lake Fraction')
    CPL_VAR(ind_flku, 'FLKUROW', 'FLKU', 'Unresolved Lake Fraction')
+   CPL_VAR(ind_flkr, 'FLKRROW', 'FLKR', 'Resolved Lake Fraction')
    cpl_init_nvars = nvars
    ! Allocate memory space for the 2D coupler_in array
-   allocate(cpl_init_bus_names(cpl_init_nvars))
-   cpl_init_vars = 0.0
+   allocate(cpl_init_bus_names(cpl_init_nvars), cpl_init_xch_names(cpl_init_nvars))
    cpl_init_bus_names(1:cpl_init_nvars) = vars_btmp(1:cpl_init_nvars)
+   cpl_init_xch_names(1:cpl_init_nvars) = vars_ctmp(1:cpl_init_nvars)
 
    !Setup coupler_in fields' array indices and names
    ! Fields sent from the atmosphere to the coupler
@@ -157,7 +157,7 @@
    end if
 
    ! Initialize MPI RMA window
-   if (F_cplocn_l) then
+!   if (F_cplocn_l) then
       cpl_COMM= RPN_COMM_comm('GRID')
       call MPI_sizeof(F_dt, sizeofreal, istat)
       winsize   = cpl_phy_lni * cpl_phy_lnj * sizeofreal ! will allocate dim reals of 4 bytes each
@@ -167,7 +167,7 @@
                             basepntr, cpl_window, istat)
       call c_f_pointer(basepntr, cpl_comm_data, shape=[cpl_phy_lni * cpl_phy_lnj] )
       cpl_comm_data = 0.0
-   end if
+!   end if
 
    cpl_gem_init = 1
 

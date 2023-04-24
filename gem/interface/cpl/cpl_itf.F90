@@ -383,7 +383,7 @@ contains
 
           integer ierr
 
-          if (.not. cpl_ocn_L) return
+         ! if (.not. cpl_ocn_L) return
 
           return
       end subroutine cpl_terminate

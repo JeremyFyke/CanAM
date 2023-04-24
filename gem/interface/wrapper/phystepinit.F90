@@ -282,9 +282,6 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
            phys_arrays%farerot(i, irlic) = phys_arrays%lrinrow(i) * phys_arrays%flkrrow(i)
         end do
      end if
-     if ((iulak + irlwt + irlic) <= 0) then
-        call xit('PHYSTEPINIT', -1)
-     end if
 
      do i = 1, ni
         if (phys_arrays%flkurow(i) /= 0.0) then
@@ -310,11 +307,11 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
 !             * ABORT CONDITIONS FOR CSLM.
 !
               if (phys_arrays%nlklrow(i) > real(nlklm)) then
-                 call xit('PHYSTEPINIT', -2)
+                 call xit('PHYSTEPINIT', -1)
               end if
 !
               if (phys_arrays%gredrow(i) <= 0.) then
-                 call xit('PHYSTEPINIT', -3)
+                 call xit('PHYSTEPINIT', -2)
               end if
 !
               do l = 1, nint(phys_arrays%nlklrow(i))
@@ -337,7 +334,7 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
         end do
      end if
      if ((iowat + iosic) <= 0) then
-        call xit('PHYSTEPINIT', -4)
+        call xit('PHYSTEPINIT', -3)
      end if
 
      do i = 1, ni
@@ -384,6 +381,9 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
            do n = 1, ntld
               phys_arrays%tvrot(i, n) = phys_arrays%gtrow(i)
            end do
+           ! If the first land tile soil layer temperature is not set, set all layers to gtrow
+           if (phys_arrays%tgrot(i, 1, 1) < 100.0) &
+              phys_arrays%tgrot(i, :, :) = phys_arrays%gtrow(i)
         else
            do n = 1, ntld
               phys_arrays%ttrot(i, n) = 2.0

@@ -27,7 +27,7 @@
     use cpl_gem_vars, only: lni => cpl_phy_lni, lnj => cpl_phy_lnj, &
                             gni => cpl_phy_gni, gnj => cpl_phy_gnj, &
                             l_minx => cpl_lcl_i0, l_miny => cpl_lcl_j0
-    use phy_itf,      only: phy_put
+    use phy_put_mod,  only: phy_put
     implicit none
 
     character(len=*) :: F_basedir_S  !- base path for input data file

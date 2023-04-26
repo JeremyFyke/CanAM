@@ -227,6 +227,7 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
 
   use compar
   use sdparm
+  use relax_cslm_param_defs, only : llak_max
 
   use compak
   use radcons_mod, only : co2_ppm, rmco2
@@ -1028,6 +1029,14 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
       go to 500
     end if
 
+    if (phys_options%relax_lake /= 0) then
+       if(llak_max > 0.) then
+          do i=1,ip0j
+             llakpak(i)=min(llakpak(i),llak_max)
+          end do
+       end if
+    end if
+
     ibuf(3) = nc4to8("LDMX")
     call rpkphs4(lu,ldmxpak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
     if (.not.ok) then
@@ -1091,6 +1100,27 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
          ibufbad=ibuf(3)
          go to 500
        end if
+
+       call fbuffin (-lu,lwrk,-8,kk,klen)
+       if(kk.ge.0) then
+          ibufbad=lwrk(3)
+          go to 500
+       endif
+       backspace (lu)
+       if (lwrk(3).ne.nc4to8("TSLK")) then
+          write(6,*) 'rstarth: TSLK not in restart file.'
+          write(6,*) 'setting to T0LK'
+          tslkpak=t0lkpak
+          goto 799
+       endif
+       
+       ibuf(3) = nc4to8("TSLK")
+       call rpkphs4(lu,tslkpak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
+       if (.not.ok) then
+         ibufbad=ibuf(3)
+         go to 500
+       end if
+799    continue
 
        ibuf(3) = nc4to8("TKEL")
        call rpkphs4(lu,tkelpak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
@@ -4704,6 +4734,9 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
 
        ibuf(3) = nc4to8("T0LK")
        call wpkphs4(lu,t0lkpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
+
+       ibuf(3) = nc4to8("TSLK")
+       call wpkphs4(lu,tslkpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
        ibuf(3) = nc4to8("TKEL")
        call wpkphs4(lu,tkelpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)

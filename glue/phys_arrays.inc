@@ -360,6 +360,7 @@ IF_BLOCK(PACKING_OPTION)
 IF_BLOCK_END
   MKARR1DN(rhomrow,          rhompak,              ILG                   , RHOM, Mean density of mixed layer of unresolved lakes in grid cell [Kg/m3]                   ,  p, 0, )
   MKARR1DN(t0lkrow,          t0lkpak,              ILG                   , T0LK, Average unresolved lake surface temperature in grid cell [K]                           ,  p, 0, )
+  MKARR1DN(tslkrow,          tslkpak,              ILG                   , TSLK, Effective unresolved lake surface temperature seen by the atmosphere cell [K]          ,  p, 0, )
   MKARR1DN(tkelrow,          tkelpak,              ILG                   , TKEL, Mean mixed layer TKE per unit mass of unresolved lakes in grid cell [m2/sec2]          ,  p, 0, )
   MKARR2DN(tlakrow,          tlakpak,              ILG,NLKLM             , TLAK, Temperature profile of unresolved lake tile [K]                                        ,  p, 0, )
   MKARR1DN(flglrow,          flglpak,              ILG                   , FLGL, Average net downward thermal flux over unresolved lakes in grid cell [W/m2]            ,  p, 0, )
@@ -372,6 +373,18 @@ IF_BLOCK_END
   MKARR1DN(pilrow,           pilpak,               ILG                   ,  PIL, Average total water input {regardless of source} reaching surface of unresolved lakes [,  p, 0, )
   MKARR1DN(qflrow,           qflpak,               ILG                   ,  QFL, Average evaporation rate from surface of unresolved lakes in grid cell [Kg/{m2-sec}]   ,  p, 0, )
 IF_BLOCK_END
+  !
+  ! * Lake nudging
+  !
+IF_BLOCK(options%relax_lake > 0)
+IF_BLOCK(PACKING_OPTION)
+  MKARR1DN(tref_row,         tref_pak,             ILG                   , ARCT, Reference lake teperature at current timestep [K]                                 ,  p, 1, )
+  MKARR1DN(ifracref_row,     ifracref_pak,         ILG                   , ICON, Reference lake ice fraction at current timestep [-]                                   ,  p, 1, )
+  MKARR1DN(amsk_row,         amsk_pak,             ILG                   , AMSK, Weight of lake nudging at current timestep [0 and 1]                                      ,  p, 1, )
+IF_BLOCK_END
+  MKARR1DN(laksbc_row,       laksbc_pak,           ILG                   , LSBC, Skin layer bias correction at current timestep [W/m2]                              ,  p, 1, )
+IF_BLOCK_END
+
   !
   !     * emissions.
   !

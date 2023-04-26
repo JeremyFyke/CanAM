@@ -120,7 +120,7 @@ module hydcon
   real, parameter :: delmax   = 5.0
   real, parameter :: delmin   = 0.5
   real, parameter :: delzlk   = 0.5
-  real, parameter :: delskin  = 0.050
+  real, parameter :: delskin  = 0.05
   !
   !==================================================================
 end module hydcon

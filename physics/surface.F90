@@ -98,8 +98,6 @@
   integer :: ksalb
   integer :: ib
   integer :: il
-  integer :: jj
-  integer :: nt
   integer :: mm
   real, parameter :: co2_mwg = 44.011
   !     * molecular weight of dry air for conversion between vmr and mmr.
@@ -444,7 +442,7 @@
                     z0_momentum_rot, z0_heat_rot, qgrot, qfsrot,                &
                     qgrow, cdh, cdm, efrow, zdmrow, zdhrow, depbrox,            &
                     sfctrow, sfcqrow, sfcurow, sfcvrow, sfchrow, znrol, smlt,   &
-                    uref, vref, tsrow, qsrow, zref, zref, pressg,               &
+                    uref, vref, tsrow, qsrow, zref, zref, pressg, dlonrow,      &
                     padrrow, rhoarow, rhsirow, rpcprow, trpcrow, spcprow, tspcrow, &
                     pregat, lfsdbrot, lfsfbrot, lfssbrot, asvdrot, asidrot,     &
                     radj, reff0_land, jlat, islfd, izref, ials, &

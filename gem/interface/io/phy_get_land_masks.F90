@@ -27,7 +27,7 @@
     use cpl_gem_vars, only: lni => cpl_phy_lni, lnj => cpl_phy_lnj, &
                             gni => cpl_phy_gni, gnj => cpl_phy_gnj, &
                             l_minx => cpl_lcl_i0, l_miny => cpl_lcl_j0
-    use phy_itf,      only: phy_put
+    use phy_put_mod,  only: phy_put
     implicit none
 
     character(len=*) :: F_basedir_S  !- base path for input data file
@@ -38,6 +38,7 @@
     integer :: ier
     integer :: ivar
     integer :: F_status
+    integer :: nvars_tmp
     character(len=512) :: F_filename_S
     character(len=4)   :: F_nomvar_S
     real, allocatable, dimension(:,:) :: global_fld
@@ -48,6 +49,8 @@
     character(len=4), dimension(geophy_nvars) :: geophy_labls
     character(len=7), dimension(geophy_nvars) :: phys_bus_names
     !*
+
+    nvars_tmp = cpl_init_nvars  ! Save the copy of cpl_init_nvars ffrom the coupler interface setup
     cpl_init_nvars = geophy_nvars
     F_filename_S = trim(F_basedir_S) // F_geoname_S
     allocate(cpl_init_vars(lni, lnj, geophy_nvars))
@@ -73,6 +76,7 @@
 
     if (allocated(global_fld)) deallocate(global_fld)
     deallocate(cpl_init_vars)
+    cpl_init_nvars = nvars_tmp
 
     return
   end subroutine phy_get_flno

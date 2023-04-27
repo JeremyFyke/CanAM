@@ -94,10 +94,11 @@ module cpl_gem_mod
 
   subroutine cpl_scatter_gem_fld(global_fld, name)
     !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    !   Retrieve a global field from the temporary
-    !   storage on the AGCM root note, and scatter
-    !   it into local fields on each process in
-    !   to be stored in the bus staging space
+    !   Retrieve a global field from the AGCM root node
+    !   and scatter it into local fields on each process in
+    !   to be stored in the bus staging space, where
+    !   it is stored in the appropriate location via
+    !   its variable name
     !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     ! VARIABLE IMPORT
     use cpl_gem_vars, only: cpl_recv_vars, cpl_recv_xch_names
@@ -106,7 +107,7 @@ module cpl_gem_mod
 
     ! INPUTS
     character(*), intent(in) :: name   ! field name - used to locate space in bus staging array
-    real, allocatable, dimension(:,:), intent(in) :: global_fld   ! for the full grid (only allocated on the main
+    real, allocatable, dimension(:,:), intent(in) :: global_fld   ! for the full grid (only allocated on the main agcm task)
     ! LOCAL
     real, dimension(lni,lnj)          :: lcl_fld    ! local to the mpi tile
     real, allocatable, dimension(:,:) :: grid_fld   ! for the full grid (only allocated on the main task for each grid)
@@ -137,12 +138,13 @@ module cpl_gem_mod
 
   end subroutine cpl_scatter_gem_fld
 
-  subroutine cpl_scatter_gem_fld_rma(global_fld, var_index, ftype)
+  subroutine cpl_scatter_gem_fld_byindex(global_fld, var_index, ftype)
     !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    !   Retrieve a global field from the temporary
-    !   storage on the AGCM root note, and scatter
-    !   it into local fields on each process in
-    !   to be stored in the bus staging space
+    !   Retrieve a global field from the AGCM root node
+    !   and scatter it into local fields on each process in
+    !   to be stored in the bus staging space, where
+    !   it is stored in the appropriate location via
+    !   its variable index
     !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     ! VARIABLE IMPORT
     use cpl_gem_vars, only: cpl_init_vars
@@ -152,8 +154,8 @@ module cpl_gem_mod
 
     ! INPUTS
     integer,          intent(in) :: var_index   ! field index - used to locate space in bus staging array
-    character(len=4), intent(in) :: ftype  ! field type - 'init' or 'send' field
-    real, allocatable, dimension(:,:), intent(in) :: global_fld   ! for the full grid (only allocated on the main
+    character(len=4), intent(in) :: ftype       ! field type - 'init' or 'recv' field
+    real, allocatable, dimension(:,:), intent(in) :: global_fld   ! for the full grid (only allocated on the main agcm task)
     ! LOCAL
     real, dimension(lni,lnj)          :: lcl_fld    ! local to the mpi tile
     real, allocatable, dimension(:,:) :: grid_fld   ! for the full grid (only allocated on the main task for each grid)
@@ -163,16 +165,14 @@ module cpl_gem_mod
     ! Split the global field into grid fields
     !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     if ( cpl_myproc == 0 ) then ! if this is a root task within either grids
-        ! get the grid specifc field (by accessing the temp storage space beneath)
-        !   and store the new field on the grid leaders
         call yy_global_split(grid_fld, global_fld)
     end if
 
     !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     ! Scatter the grid field across tiles
     !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    ! Note: the grid leaders access the gridded fields from the temp storage space
-    call scatter_grid_fld_rma(lcl_fld, grid_fld, ierr)
+    !call scatter_grid_fld_rma(lcl_fld, grid_fld, ierr) ! Currently non-functional for certain MPI topologies
+    call scatter_grid_fld(lcl_fld, grid_fld, ierr)
 
     !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     ! Put the local field into the bus work space
@@ -188,7 +188,7 @@ module cpl_gem_mod
     !~~~~~~~~~~
     if ( allocated(grid_fld) ) deallocate(grid_fld)
 
-  end subroutine cpl_scatter_gem_fld_rma
+  end subroutine cpl_scatter_gem_fld_byindex
 
   function get_var_index(var_name, var_list) result(indx)
     !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

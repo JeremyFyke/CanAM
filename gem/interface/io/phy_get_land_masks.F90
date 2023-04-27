@@ -21,7 +21,7 @@
   contains
 
   subroutine phy_get_flno(F_basedir_S, F_geoname_S)
-    use cpl_gem_mod,  only: cpl_scatter_gem_fld_rma
+    use cpl_gem_mod,  only: cpl_scatter_gem_fld_byindex
     use cpl_gem_vars, only: cpl_init_nvars, cpl_init_vars !, &
 !                            cpl_init_xch_names, cpl_init_bus_names
     use cpl_gem_vars, only: lni => cpl_phy_lni, lnj => cpl_phy_lnj, &
@@ -63,7 +63,7 @@
        call phy_get_field(global_fld, gni, gnj*2, F_nomvar_S, F_filename_S, F_status)
        if (F_status < 0) call xit('PHY_GET_FIELD', -1)
 
-       call cpl_scatter_gem_fld_rma(global_fld, var_index = ivar, ftype = "INIT")
+       call cpl_scatter_gem_fld_byindex(global_fld, var_index = ivar, ftype = "INIT")
 
        nullify(field)
        field(l_minx:l_maxx, l_miny:l_maxy, 1:1) => cpl_init_vars(1:lni, 1:lnj, ivar:ivar)

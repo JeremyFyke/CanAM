@@ -41,7 +41,7 @@ target_compile_options(
 add_executable(c_binding_extras c_binding_extras.c)
 add_custom_command(
   OUTPUT ${CMAKE_CURRENT_SOURCE_DIR}/c_binding_extras.hf
-  COMMAND ${CMAKE_CURRENT_BINARY_DIR}/c_binding_extras > ${CMAKE_CURRENT_SOURCE_DIR}/c_binding_extras.hf
+  COMMAND ${CMAKE_CURRENT_BINARY_DIR}/c_binding_extras > ${CMAKE_CURRENT_SOURCE_DIR}/c_binding_extras.hf 
   COMMENT "Generating c_binding_extras.hf"
   DEPENDS c_binding_extras
   BYPRODUCTS ${CMAKE_CURRENT_SOURCE_DIR}/c_binding_extras.hf
@@ -115,7 +115,7 @@ set(DISTINCLUDES
    RPN_COMM_is_null.inc
    ${CMAKE_CURRENT_BINARY_DIR}/RPN_COMM_interfaces.inc
    ${CMAKE_CURRENT_BINARY_DIR}/RPN_COMM_interfaces_int.inc
-
+   
    RPN_MPI.hf
    RPN_MPI_mpi_layout.hf
    RPN_MPI_macros.hf

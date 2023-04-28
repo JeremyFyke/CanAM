@@ -3,9 +3,42 @@
 #.
 #.     JOB NAME - Launch
 #.
-#.     DESCRIPTION - This task launches '${MAIN_start_module}' at the first date in the list.
+#.     DESCRIPTION - This task creates the initial 'restart' file for the model run; and
+#.                   launches '${MAIN_start_module}' at the first date in the list.
 #.
 #.*****************************************************************************
+
+WRK_DIR=${TASK_WORK} ; export WRK_DIR
+RUNPATH=${TASK_WORK} ; export RUNPATH
+export runid=$runid ; export runid_env=$runid
+# get useful shell functions
+source ${CANESM_REF_PATH}/CCCma_tools/tools/CanESM_shell_functions.sh
+
+# Prepare the AGCM (GEMdyn) initial restart file(s)
+year_out=$(( run_start_year - 1 ))
+prev_yeardate=$(printf "%04d%02d%02d" ${year_out} ${run_start_month} ${run_start_day})"00"
+CANAM_GEM_init_file=${prev_yeardate}"_laststep.fst"
+cp ${TASK_INPUT}/canam_gem_initial_file ${TASK_OUTPUT}/restart_dir/${CANAM_GEM_init_file}
+
+#
+if [[ "${CANESM_mode}" == "ESM" ]] ; then
+   mkdir -p config
+
+   # Prepare the ocean model restart file(s)
+   cp -r ${TASK_INPUT}/ocn_namelist_dir config/namelists
+   cn_exp=$runid
+   mod_nl config/namelists/namelist _char_cn_exp
+   export config=OMIP
+   ${TASK_BIN}/save_restart_files config_file=${SEQ_EXP_HOME}/config/canesm.cfg
+   rm -rf config/namelists
+
+   # Prepare the ocean model restart file(s)
+   mkdir -p config/namelists
+   cp ${TASK_INPUT}/cpl_namelist_file config/namelists/nl_coupler_par
+   export config=COUPLER
+   ${TASK_BIN}/save_restart_files config_file=${SEQ_EXP_HOME}/config/canesm.cfg
+   rm -rf config/namelists
+fi
 
 
 if [[ -n "${CANESM_start_module}" ]]; then
@@ -20,7 +53,7 @@ if [[ -n "${CANESM_start_module}" ]]; then
 
     for mod2sub in ${CANESM_start_module}; do
         ${SEQ_BIN}/nodelogger -n ${SEQ_NODE} -s infox -m "Submitting ${mod2sub} for date ${first_date}"
-        maestro -n ${mod2sub} -s submit -i -d ${first_date}
+        maestro -n ${mod2sub} -s submit -d ${first_date}
     done
     # Launch threads
     ${SEQ_BIN}/nodelogger -n ${SEQ_NODE} -s infox -m "Submitting ${SEQ_CONTAINER}/Next for date ${first_date}"

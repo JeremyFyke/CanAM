@@ -504,6 +504,7 @@ IF_BLOCK_END
   MKARR2DN(xfsrow,           xfspak,               ILG,NTRAC             , XFxx, Average surface flux injection of tracer. [Kg/{m2-sec}]                                ,  p, 0, )
   MKARR2DN(xsfxrol,          xsfxpal,              ILG,NTRAC             , XMxx, Specified mid-monthly surface flux injection of any generalized tracer [Kg/{m2-sec}]   ,  p, 0, )
   MKARR2DN(xsfxrow,          xsfxpak,              ILG,NTRAC             , XSxx, Instantaneous surface flux injection of tracer [Kg/{m2-sec}]                           ,  p, 0, )
+  MKARR2DN(xsrfrow,          xsrfpak,              ILG,NTRAC             , XKxx, Average lowest layer tracer amount over save interval [Kg/m3]                          ,  p, 0, )
   MKARR2DN(xtviros,          xtvipas,              ILG,NTRAC             , VSxx, Sampled vertically-integrated tracer amount [Kg/m2]                                    ,  p, 0, )
   MKARR2DN(xtvirow,          xtvipak,              ILG,NTRAC             , VIxx, Average vertically-integrated tracer amount over save period [Kg/m2]                   ,  p, 0, )
   MKARR2DN(xtvirom,          xtvipam,              ILG,NTRAC             , VMxx, Monthly-average vertically-integrated tracer amount [Kg/m2]                            ,  p, 0, )
@@ -514,7 +515,6 @@ IF_BLOCK_END
   MKARR1DN(qtphrom,          qtphpam,              ILG                   ,  QHM, Monthly-saved vertically-integrated QTPH [Kg/{m2-sec}]                                 ,  p, 0, )
   MKARR1DN(qtptrom,          qtptpam,              ILG                   ,  QTM, Monthly-averaged vertically-integrated QTPT [Kg/{m2-sec}]                              ,  p, 0, )
   MKARR1DN(co2srfrol,        co2srfpal,            ILG                   , CO2L, Average lowest layer CO2 tracer amount over coupling interval [Kg/Kg]                  ,  p, 0, )
-  MKARR1DN(co2srfrow,        co2srfpak,            ILG                   , CO2K, Average lowest layer CO2 tracer amount over save interval [Kg/m3]                      ,  p, 0, )
   !
   !     * land surface scheme arrays.
   !

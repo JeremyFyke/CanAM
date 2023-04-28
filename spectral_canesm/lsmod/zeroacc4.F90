@@ -262,7 +262,6 @@
      qflpak = 0.
   end if
 !
-  call pkzeros2(co2srfpak, ijpak,  1)
   do n = 1,ntrac
     call pkzeros2(xfspak(1,n)  ,ijpak,   1)
     call pkzeros2(xsrfpak(1,n)  ,ijpak,   1)

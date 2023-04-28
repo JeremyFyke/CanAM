@@ -385,6 +385,9 @@ contains
 
          ! if (.not. cpl_ocn_L) return
 
+          ! Free the coupling interface's one-sided MPI windows
+          call MPI_Win_free(cpl_window, ierr)
+
           return
       end subroutine cpl_terminate
 

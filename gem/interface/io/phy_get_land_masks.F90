@@ -38,6 +38,7 @@
     integer :: ier
     integer :: ivar
     integer :: F_status
+    integer :: nvars_tmp
     character(len=512) :: F_filename_S
     character(len=4)   :: F_nomvar_S
     real, allocatable, dimension(:,:) :: global_fld
@@ -48,6 +49,8 @@
     character(len=4), dimension(geophy_nvars) :: geophy_labls
     character(len=7), dimension(geophy_nvars) :: phys_bus_names
     !*
+
+    nvars_tmp = cpl_init_nvars  ! Save the copy of cpl_init_nvars ffrom the coupler interface setup
     cpl_init_nvars = geophy_nvars
     F_filename_S = trim(F_basedir_S) // F_geoname_S
     allocate(cpl_init_vars(lni, lnj, geophy_nvars))
@@ -73,6 +76,7 @@
 
     if (allocated(global_fld)) deallocate(global_fld)
     deallocate(cpl_init_vars)
+    cpl_init_nvars = nvars_tmp
 
     return
   end subroutine phy_get_flno

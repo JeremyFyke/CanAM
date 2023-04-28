@@ -152,8 +152,8 @@
       cpl_lni_max = glb_max_dim(1, 1)
       cpl_lnj_max = glb_max_dim(1, 2)
    else
-      cpl_lni_max = 1
-      cpl_lnj_max = 1
+      cpl_lni_max = cpl_phy_lni
+      cpl_lnj_max = cpl_phy_lnj
    end if
 
    ! Initialize MPI RMA window

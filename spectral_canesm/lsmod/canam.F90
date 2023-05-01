@@ -579,7 +579,8 @@ program canam
                           coupler_atm_coords, coupler_atm_init, &
                           coupler_in, coupler_out
   !
-  use phys_parm_defs,    only : pp_rdm_num_pert, print_phys_checksums
+  use phys_parm_defs,    only : pp_rdm_num_pert, print_phys_checksums, &
+                                pp_mam_damp_gw_time
 
   use em_scenarios_defs, only : ivtau, interp_ghgts
   use agcm_relax,  only : relax_init, relax_input, relax_step, relax_dyn_read, &
@@ -2442,8 +2443,8 @@ end if
     !
     ! * Swap prognostic spectral data to a format more suitable for transforms.
     ! * The result is stored in work arrays "SPEC1"/"SPEC2".
-    !     * NOTE: The 'p' array is used to access the 'c', 't', 'es' and 'trac' arrays
-    !             which are contiguously next to it in memory
+    ! * NOTE: The 'p' array is used to access the 'c', 't', 'es' and 'trac'
+    ! *       arrays which are contiguously next to it in memory
     !
     call swapf(spec1, spec2, ps, p, fvort, &
                la, ilev, levs, ntrspec, unitf)
@@ -2701,14 +2702,22 @@ end if
 
     call qdtfpc3 (p, c, p, c, rns2la, la, ilev, -1)
     !
-    !     * swap prognostic spectral data to format more suitable for
-    !     * transforms. the result is stored in work arrays "SPEC1"/"SPEC2".
-    !     * NOTE: The 'p' array is used to access the 'c', 't', 'es' and 'trac' arrays
-    !             which are contiguously next to it in memory
+    ! * swap prognostic spectral data to format more suitable for
+    ! * transforms. the result is stored in work arrays "SPEC1"/"SPEC2".
+    ! * NOTE: The 'p' array is used to access the 'c', 't', 'es' and 'trac'
+    !         arrays which are contiguously next to it in memory
+    ! * When running with gas-phase chemistry in MAM mode, don't use the filter
+    ! * for the first two weeks. At present this is same lag time as is given
+    ! * by the parameter pp_mam_damp_gw_time.
     !
-    call swapf(spec1, spec2, ps, p, fvort, &
-               la, ilev, levs, ntrspec, hoskf)
-      !==================================================================
+    if (phys_options%gas_chem .and. phys_options%mam .and. kount*delt<int(pp_mam_damp_gw_time)) then
+      call swapf (spec1, spec2, ps, p, fvort, &
+                  la, ilev, levs, ntrspec, unitf)
+    else
+      call swapf (spec1, spec2, ps, p, fvort, &
+                  la, ilev, levs, ntrspec, hoskf)
+    endif
+    !==================================================================
 
     if (agcm_options%timers) then
         call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
@@ -2897,7 +2906,14 @@ end if
     end do
     !$omp end parallel do
     !
-    call swaptf(tt, sptp, la, nlev, hoskf)
+    ! When running with gas-phase chemistry in MAM mode, don't use the filter
+    ! for the first two weeks. At present this is same lag time as is given
+    ! by the parameter pp_mam_damp_gw_time.
+    if (phys_options%gas_chem .and. phys_options%mam .and. kount*delt<int(pp_mam_damp_gw_time)) then
+      call swaptf(tt, sptp, la, nlev, unitf)
+    else
+      call swaptf(tt, sptp, la, nlev, hoskf)
+    endif
     deallocate(sptp)
 
     if (agcm_options%timers) then

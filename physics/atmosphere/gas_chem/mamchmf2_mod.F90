@@ -14,7 +14,7 @@ contains
   subroutine mamchmf2 (arj, ark, chltrow, chlsrow, chdgrow, csadrow, wflxrow, &
                        emisln, acemphs, sfemrow, vddprow, vdsfrow, sfsaphs,   &
                        ssadphs, qtemp, airrow, delm, delzi, oxlfr, indxtrp,   &
-                       indxlst, dtadv, saverad, kount, il1, il2, msg,          &
+                       indxlst, dtadv, saverad, kount, il1, il2, msg,        &
             qOx, qNOx   , qClOx  , qBrOx   , qHNO3  , qHOx  , qHNO4 , qN2O,   &
            qHBr, qCH4   , qCO    , qCH2O   , qCH3OOH, qH2   , qHCl  , qClONO2,&
          qCFC11, qCFC12 , qCCl4  , qCH3CCl3, qHCFC22, qCH3Cl, qCH3Br, qCHBr3, &
@@ -46,9 +46,10 @@ contains
   ! ----------------------------------------------------------------------------
 
   use msizes, only          : ilg, ilev, ntrac
-  use chem_params_mod, only : jpntjv, jpnrks, nsfcem, nvdep, nchdg, nwflx, &
-                              jpspcs, jpnewt, jphnewt, jpsrxn, jppsc2,     &
-                              jphcsta, jphcsto, vpbltz, vppi, lpphc
+  use chem_params_mod, only : jpntjv, jpnrks, nsfcem, nvdep, nchdg, nwflx,    &
+                              jpspcs, jpnewt, jphnewt, jpsrxn, jppsc2, vppi,  &
+                              jphcsta_hi, jphcsto_hi, jphcsta_lo, jphcsto_lo, &
+                              vpbltz
   use mam_chem_mod
   use chemistry_mod, only   : hetchem
   use radcons_mod, only     : co2_ppm
@@ -58,8 +59,7 @@ contains
   integer, intent(in) :: il1, il2, kount, msg
   integer, dimension(ilg), intent(in) :: indxlst, indxtrp
 
-  real, intent(in) :: dtadv     !< Advective timestep for CanAM5
-  real, intent(in) :: saverad
+  real, intent(in) :: dtadv, saverad
   real, dimension(ilg), intent(in) :: delzi
   real, dimension(ilg), intent(in) :: vdsfrow  !< surface (2-D) emission field (molecules/cm^2/sec)
   real, dimension(ilg,ilev), intent(in) :: acemphs !< aircraft NOx emissions (molecules/cm^3/sec)
@@ -120,6 +120,7 @@ contains
   integer :: machine, intsize !<
   common /machtyp/ machine, intsize
   !
+  integer :: jphcsta, jphcsto  !< top and bottom layers of the heterogen chem
   integer :: i, iclcl, idamp, it, j, k, n, nrep
   real :: cOxold, cHOxold, cNOxold, cClOxold, cBrOxold, hcmin, xf1, xf2, xmin
 
@@ -234,26 +235,37 @@ contains
 
   ! For the range of model levels where heterogeneous chemistry is active,
   ! account for partitioning into the aerosol phase.
-  if (lpphc) then
+  ! First, determine whether the low-top or high-top settings of jphcsta/o
+  ! should be used. These are the limiting levels of heterogeneous chemistry.
+  if (ilev == 49) then
+    jphcsta = jphcsta_lo
+    jphcsto = jphcsto_lo
+  elseif (ilev == 80) then
+    jphcsta = jphcsta_hi
+    jphcsto = jphcsto_hi
+  else
+    write(6,*) "mamchmf2: ILEV must be 49 or 80 in order to set the right"
+    write(6,*) "          values for jphcsta/o. Stopping. ILEV is", ilev
+    stop
+  endif
 
-    do k = jphcsta, jphcsto
-      do i = il1, il2
-        qSHNO3(i,k) = max(qSHNO3(i,k),0.0)
-        qSHNO3(i,k) = min(qSHNO3(i,k),1.0)
-        qSH2O (i,k) = max(qSH2O (i,k),0.0)
-        qSH2O (i,k) = min(qSH2O (i,k),1.0)
-      enddo
+  do k = jphcsta, jphcsto
+    do i = il1, il2
+      qSHNO3(i,k) = max(qSHNO3(i,k),0.0)
+      qSHNO3(i,k) = min(qSHNO3(i,k),1.0)
+      qSH2O (i,k) = max(qSH2O (i,k),0.0)
+      qSH2O (i,k) = min(qSH2O (i,k),1.0)
     enddo
+  enddo
 
-    do k = jphcsta, jphcsto
-      do i = il1, il2
-        an2(27,i,k) = qH2O(i,k)  * (1.0-qSH2O(i,k))
-        an2(28,i,k) = qHNO3(i,k) * (1.0-qSHNO3(i,k))
-        an3(i,k,11) = qHNO3(i,k) * qSHNO3(i,k)
-        an3(i,k,12) = qH2O(i,k)  * qSH2O(i,k)
-      enddo
+  do k = jphcsta, jphcsto
+    do i = il1, il2
+      an2(27,i,k) = qH2O(i,k)  * (1.0-qSH2O(i,k))
+      an2(28,i,k) = qHNO3(i,k) * (1.0-qSHNO3(i,k))
+      an3(i,k,11) = qHNO3(i,k) * qSHNO3(i,k)
+      an3(i,k,12) = qH2O(i,k)  * qSH2O(i,k)
     enddo
-  endif  ! end conditional on lpphc
+  enddo
 
   do k = 1, ilev
     do i = il1, il2
@@ -376,11 +388,11 @@ contains
   enddo
 
   ! Calculate gas-phase reaction rates
-  call setrk05 (ark, qtemp, airrow, ssadphs, h2ocpy, il1, il2, lpphc)
+  call setrk05 (ark, qtemp, airrow, ssadphs, h2ocpy, il1, il2, jphcsta)
 
   ! Separate subroutine to calculate N2O5 hydrolysis on tropospheric aerosols
   call n2o5hydro (ark, chdgrow, qtemp, airrow, h2ocpy, sfsaphs, &
-                  saverad, il1, il2)
+                  saverad, il1, il2, jphcsta)
 
   ! Prevent halocarbons from decaying below the hole-filling minimum
   ! by turning off the decay as the concentration gets very small
@@ -540,7 +552,7 @@ contains
   ! Calculation of chemical diagnostics at the end of chemistry
   !
   call chdiag (chltrow, chlsrow, chdgrow, oxlfr, an2, an0, airrow, &
-               delm, arj, ark, co2_ppm, saverad, dtadv, indxtrp,   &
+               delm, arj, ark, co2_ppm, saverad, dtadv, indxtrp,  &
                indxlst, il1, il2, ilg, ilev, ntrac, jpspcs)
 
   ! Supplementary diagnostic output of 3-D lightning NOx emission
@@ -553,63 +565,60 @@ contains
 
   !***********************************************************************
 
-  if (lpphc) then
-    ! Pull out species required for heterogeneous chemistry
+  ! Pull out species required for heterogeneous chemistry
 
-    do k = 1, ilev
-      do i = il1, il2
-        an3(i,k,1)  = an2(14,i,k)
-        an3(i,k,2)  = an2(15,i,k)
-        an3(i,k,3)  = an2(11,i,k)
-        an3(i,k,4)  = an2(18,i,k)
-        an3(i,k,5)  = an2(23,i,k)
-        an3(i,k,6)  = an2(25,i,k)
-        an3(i,k,7)  = an2(22,i,k)
-        an3(i,k,8)  = an2(27,i,k)
-        an3(i,k,9)  = an2(28,i,k)
-        an3(i,k,10) = an2(16,i,k)
-      enddo
+  do k = 1, ilev
+    do i = il1, il2
+      an3(i,k,1)  = an2(14,i,k)
+      an3(i,k,2)  = an2(15,i,k)
+      an3(i,k,3)  = an2(11,i,k)
+      an3(i,k,4)  = an2(18,i,k)
+      an3(i,k,5)  = an2(23,i,k)
+      an3(i,k,6)  = an2(25,i,k)
+      an3(i,k,7)  = an2(22,i,k)
+      an3(i,k,8)  = an2(27,i,k)
+      an3(i,k,9)  = an2(28,i,k)
+      an3(i,k,10) = an2(16,i,k)
     enddo
+  enddo
 
-    call hetchem (an3(1,1,1), an3(1,1,2),  an3(1,1,3),  an3(1,1,4),  &
-                  an3(1,1,5), an3(1,1,6),  an3(1,1,7),  an3(1,1,8),  &
-                  an3(1,1,9), an3(1,1,10), an3(1,1,11), an3(1,1,12), &
-                  qtemp, airrow, ssadphs, h2ocpy, csadwrk, dtadv,   &
-                  il1, il2, ilg, ilev, jphcsta, jphcsto, jpsrxn, jppsc2)
+  call hetchem (an3(1,1,1), an3(1,1,2),  an3(1,1,3),  an3(1,1,4),  &
+                an3(1,1,5), an3(1,1,6),  an3(1,1,7),  an3(1,1,8),  &
+                an3(1,1,9), an3(1,1,10), an3(1,1,11), an3(1,1,12), &
+                qtemp, airrow, ssadphs, h2ocpy, csadwrk, dtadv,   &
+                il1, il2, ilg, ilev, jphcsta, jphcsto)
 
-    do k = 1, ilev
-      do i = il1, il2
-        an2(14,i,k) = an3(i,k,1)
-        an2(15,i,k) = an3(i,k,2)
-        an2(11,i,k) = an3(i,k,3)
-        an2(18,i,k) = an3(i,k,4)
-        an2(23,i,k) = an3(i,k,5)
-        an2(25,i,k) = an3(i,k,6)
-        an2(22,i,k) = an3(i,k,7)
-        an2(27,i,k) = an3(i,k,8)
-        an2(28,i,k) = an3(i,k,9)
-        an2(16,i,k) = an3(i,k,10)
-      enddo
+  do k = 1, ilev
+    do i = il1, il2
+      an2(14,i,k) = an3(i,k,1)
+      an2(15,i,k) = an3(i,k,2)
+      an2(11,i,k) = an3(i,k,3)
+      an2(18,i,k) = an3(i,k,4)
+      an2(23,i,k) = an3(i,k,5)
+      an2(25,i,k) = an3(i,k,6)
+      an2(22,i,k) = an3(i,k,7)
+      an2(27,i,k) = an3(i,k,8)
+      an2(28,i,k) = an3(i,k,9)
+      an2(16,i,k) = an3(i,k,10)
     enddo
+  enddo
 
-    ! Diagnostic output of stratospheric sulphate aerosol surface area
-    ! density in units of cm^2/cm^3
-    do k = 1, jphcsta-1
-      do i = il1, il2
-        csadrow(i,k,1) = 1.0e-08 * ssadphs(i,k)
-      enddo
+  ! Diagnostic output of stratospheric sulphate aerosol surface area
+  ! density in units of cm^2/cm^3
+  do k = 1, jphcsta-1
+    do i = il1, il2
+      csadrow(i,k,1) = 1.0e-08 * ssadphs(i,k)
     enddo
+  enddo
 
-    do k = jphcsta, jphcsto
-      do i = il1, il2
-        csadrow(i,k,1) = csadwrk(1,i,k)
-      enddo
-      do i = il1, il2
-        csadrow(i,k,2) = csadwrk(2,i,k)
-      enddo
+  do k = jphcsta, jphcsto
+    do i = il1, il2
+      csadrow(i,k,1) = csadwrk(1,i,k)
     enddo
-  !
-  endif   ! end conditional on LPPHC
+    do i = il1, il2
+      csadrow(i,k,2) = csadwrk(2,i,k)
+    enddo
+  enddo
   !
   ! HALF TIMESTEP OF DRY DEPOSITION
   !
@@ -767,16 +776,14 @@ contains
 
   ! For the range of model levels where heterogeneous chemistry is active,
   ! account for partitioning into the aerosol phase
-  if (lpphc) then
-    do k = jphcsta, jphcsto
-      do i = il1, il2
-        qHNO3(i,k)  = an2(28,i,k) + an3(i,k,11)
-        qH2O(i,k)   = an2(27,i,k) + an3(i,k,12)
-        qSHNO3(i,k) = an3(i,k,11)/qHNO3(i,k)
-        qSH2O(i,k)  = an3(i,k,12)/qH2O(i,k)
-      enddo
+  do k = jphcsta, jphcsto
+    do i = il1, il2
+      qHNO3(i,k)  = an2(28,i,k) + an3(i,k,11)
+      qH2O(i,k)   = an2(27,i,k) + an3(i,k,12)
+      qSHNO3(i,k) = an3(i,k,11)/qHNO3(i,k)
+      qSH2O(i,k)  = an3(i,k,12)/qH2O(i,k)
     enddo
-  endif
+  enddo
   !
   return
   end subroutine mamchmf2

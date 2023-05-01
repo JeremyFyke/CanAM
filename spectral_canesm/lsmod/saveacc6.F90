@@ -583,6 +583,47 @@
     call pkzeros2(pchfpak,ijpak,   1)
     call pkzeros2(plhfpak,ijpak,   1)
     call pkzeros2(pshfpak,ijpak,   1)
+
+    !     * save boundary layer output
+    !
+    if (phys_diag%switch_pbl_diag .and. phys_diag%switch_pbl_state_heights) then
+        do l=1,phys_diag%iz_pbl_state
+          call putgg( upblpal(1,l), lon1, ilat, khem, npgg, k, nupr, &
+                      nc4to8("UBLI"), int(phys_diag%z_pbl_state(l)))
+        end do
+        do l=1,phys_diag%iz_pbl_state
+          call putgg( vpblpal(1,l), lon1, ilat, khem, npgg, k, nupr, &
+                      nc4to8("VBLI"), int(phys_diag%z_pbl_state(l)))
+        end do
+        do l=1,phys_diag%iz_pbl_state
+          call putgg( tpblpal(1,l), lon1, ilat, khem, npgg, k, nupr, &
+                      nc4to8("TBLI"), int(phys_diag%z_pbl_state(l)))
+        end do
+        do l=1,phys_diag%iz_pbl_state
+          call putgg( qpblpal(1,l), lon1, ilat, khem, npgg, k, nupr, &
+                      nc4to8("QBLI"), int(phys_diag%z_pbl_state(l)))
+        end do
+        do l=1,phys_diag%iz_pbl_state
+          call putgg( upblpak(1,l), lon1, ilat, khem, npgg, k, nupr, &
+                      nc4to8("UBLH"), int(phys_diag%z_pbl_state(l)))
+        end do
+        do l=1,phys_diag%iz_pbl_state
+          call putgg( vpblpak(1,l), lon1, ilat, khem, npgg, k, nupr, &
+                      nc4to8("VBLH"), int(phys_diag%z_pbl_state(l)))
+        end do
+        do l=1,phys_diag%iz_pbl_state
+          call putgg( tpblpak(1,l), lon1, ilat, khem, npgg, k, nupr, &
+                      nc4to8("TBLH"), int(phys_diag%z_pbl_state(l)))
+        end do
+        do l=1,phys_diag%iz_pbl_state
+          call putgg( qpblpak(1,l), lon1, ilat, khem, npgg, k, nupr, &
+                      nc4to8("QBLH"), int(phys_diag%z_pbl_state(l)))
+        end do
+        call pkzeros2(upblpak,ijpak,phys_diag%iz_pbl_state)
+        call pkzeros2(vpblpak,ijpak,phys_diag%iz_pbl_state)
+        call pkzeros2(tpblpak,ijpak,phys_diag%iz_pbl_state)
+        call pkzeros2(qpblpak,ijpak,phys_diag%iz_pbl_state)
+    end if 
   end if
 
   if (phys_options%gas_chem) then
@@ -1453,18 +1494,7 @@
         enddo
       enddo
 
-      do l=1,ilev
-        call putgg (csadpak(1,l,1), lon1, ilat, khem, npgg, k, nupr,  &
-                      nc4to8("CSD1"), lh(l))
-      enddo
-
-      do l=1,ilev
-        call putgg (csadpak(1,l,2), lon1, ilat, khem, npgg, k, nupr,  &
-                      nc4to8("CSD2"), lh(l))
-      enddo
-
-      call putgg (avsppak, lon1, ilat, khem, npgg, k, nupr,  &
-                    nc4to8("AVSP"), 1)
+      call putgg (avsppak, lon1, ilat, khem, npgg, k, nupr, nc4to8("AVSP"), 1)
 
     ! The CHLT and CHLS chemical diagnostic fields are defined to NTRAC
     ! but only the first 20 are currently used. See the CHDIAG subroutine
@@ -1487,7 +1517,7 @@
       call pkzeros2 (avsppak,ijpak,    1)
       call pkzeros2 (chltpak,ijpak,ntrac)
       call pkzeros2 (chlspak,ijpak,ntrac)
-    end if
+    end if   ! end conditional on gas_chem
 !
     if (phys_diag%xtrals) then
 !
@@ -2616,6 +2646,8 @@
       end if ! ivtau
     end if
   end if
+
+!    
 !
 !     * save gwd diagnostic fields under control of switch.
 !
@@ -3772,6 +3804,8 @@
       end if ! lsst
 
   end if ! cf_sites
+
+
 
  end subroutine saveacc6
 !> \file

@@ -5,8 +5,10 @@
 !
 
 subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
-                       hfsrot, cdmrot, qgrot,  qfsrot, &
-                       qgrow,  cdhrow, cdmrow,  efrow, gsnorow, &
+                       hfsrot, cdmrot, cdhrot, z0_momentum_rot, z0_heat_rot, &
+                       qgrot,  qfsrot, &
+                       qgrow,  cdhrow, cdmrow, & 
+                       efrow, gsnorow, &
                        rof3hrol, &
                        fcrol,   fgrol,   fcsrol,       fgsrol, &
                        sfctrow,sfcqrow,sfcurow,sfcvrow,sfchrow, &
@@ -189,6 +191,9 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(inout), dimension(ilg,im) :: bcsnrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,im) :: emisrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,im) :: cdmrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,im) :: cdhrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,im) :: z0_momentum_rot  !< tiled surface roughness for momentum \f$[m]\f$ 
+  real, intent(inout), dimension(ilg,im) :: z0_heat_rot  !< tiled surface roughness for momentum \f$[m]\f$
   real, intent(inout), dimension(ilg,im) :: qgrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,im) :: hfsrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,im) :: qfsrot !< Variable description\f$[units]\f$
@@ -411,6 +416,9 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(out),   dimension(ilg) :: gtrowbs !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg) :: ustarbs !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg) :: cdml !< Variable description\f$[units]\f$
+  !real, intent(out),   dimension(ilg) :: cdhl !< Variable description\f$[units]\f$
+  !real, intent(out),   dimension(ilg) :: z0_momentum_land !< Variable description\f$[units]\f$
+  !real, intent(out),   dimension(ilg) :: z0_heat_land !< Variable description\f$[units]\f$
   !=============================================================================
   !     * ctem variables (dimensioned even if not used).
   !
@@ -789,6 +797,8 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
 
   real, dimension(ilgm) :: cdhgat !<
   real, dimension(ilgm) :: cdmgat !<
+  real, dimension(ilgm) :: z0_momentum_gat !<
+  real, dimension(ilgm) :: z0_heat_gat !<
   real, dimension(ilgm) :: hfsgat !<
   real, dimension(ilgm) :: tfxgat !<
   real, dimension(ilgm) :: hflgat !<
@@ -1279,8 +1289,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   ttrow=0.   ; mvrow=0.   ; wsnorow=0.
   wgfrow=0.  ; wglrow=0.  ; dzgrow=0.  ; porgrow=0.  ; fcaprow=0.
   bsfrac=0.  ; smfrac=0.  ; gtrowbs=0.  ; vmodsbs=0.
-  ustarbs=0. ; cdml=0.
-  fcanrow=0. ; lnz0row=0.
+  ustarbs=0. ; cdml=0.    ; fcanrow=0. ; lnz0row=0.
   fcrol=0.   ; fgrol=0.   ; fcsrol=0.  ; fgsrol=0.
   !
   !-----------------------------------------------------------------------
@@ -1334,6 +1343,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
     ! * These are fields that exist for the water tile also.
     !
     cdhgat=0.  ; cdmgat=0.  ; hfsgat=0.  ; tfxgat=0.  ; qfsgat=0.
+    z0_momentum_gat=0.; z0_heat_gat=0.
     qfxgat=0.  ; hflgat=0.  ; efgat=0.   ; qggat=0.
     sfctgat=0. ; sfcugat=0. ; sfcvgat=0. ; sfcqgat=0. ; sfchgat=0.
     zngat=0.   ; smltgat=0. ; fngat=0.   ; drgat=0.
@@ -1701,7 +1711,8 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                  evapc,  evapcg, evapg,  evapcs, evpcsg, evapgs, tcano,  tcans, &
                  raican, snocan, raicns, snocns, chcap,  chcaps, tpondc, tpondg, &
                  tpndcs, tpndgs, tsnocs, tsnogs, wsnocs, wsnogs, rhoscs, rhosgs, &
-                 itctgat,cdhgat, cdmgat, hfsgat, tfxgat, hflgat, qfsgat, &
+                 itctgat,cdhgat, cdmgat, z0_momentum_gat, z0_heat_gat, &
+                 hfsgat, tfxgat, hflgat, qfsgat, &
                  petgat, gagat,  efgat,  gtgat,  qggat, &
                  sfctgat,sfcugat,sfcvgat,sfcqgat,sfchgat, &
                  gtrowbsgat,sfcubsgat,sfcvbsgat,ustarbsgat, &
@@ -2157,15 +2168,16 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                  snorot, gtrot,  tvrot,  wvlrot, wvfrot, &
                  ttrot,  mvrot,  tacrot, qacrot, wsnorot, &
                  refrot, bcsnrot,emisrot,salbrot,csalrot, &
-                 cdmrot, qgrot,  hfsrot, qfsrot, fnrot, &
-                 ilmos,jlmos, &
+                 cdmrot, cdhrot, z0_momentum_rot, z0_heat_rot,    &
+                 qgrot,  hfsrot, qfsrot, fnrot, ilmos,jlmos, &
                  nml,ilg,ntld,im,ilgm,ignd,ican,ican+1,nbs, &
                  tggat,  thlqgat,thicgat,tsfsgat,tpndgat, &
                  zpndgat,tbasgat,angat,  tngat,  rhongat, &
                  snogat, gtgat,  tvgat,  wvlgat, wvfgat, &
                  ttgat,  mvgat,  tacgat, qacgat, wsnogat, &
                  refgat, bcsngat,emisgat,salbgat,csalgat, &
-                 cdmgat, qggat,  hfsgat, qfsgat, fngat)
+                 cdmgat, cdhgat, z0_momentum_gat, z0_heat_gat,   &
+                 qggat,  hfsgat, qfsgat, fngat)
     !
     call ctems (rmatcrot,rtctmrot, &
            ailcrot,paicrot,slaicrot, &

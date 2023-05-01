@@ -14,7 +14,7 @@ contains
 ! -----------------------------------------------------------------------------
 
   subroutine ternary (temp, sh2o, gh2o, shno3, ghno3, ghcl, csa, ws, vlm, &
-                      xfs, hhocl, zmcl, il1, il2 )
+                      xfs, hhocl, zmcl, il1, il2, jphcsta, jphcsto )
 
   ! ---------------------------------------------------------------------------
   ! Adapted from Carslaw et al. 1995, GRL, vol 22, 14, pg 1877-1880
@@ -22,11 +22,11 @@ contains
   ! ---------------------------------------------------------------------------
 
   use msizes, only : ilg, ilev
-  use chem_params_mod, only : jphcsta, jphcsto
 
   implicit none
 
   integer, intent(in) :: il1, il2
+  integer, intent(in) :: jphcsta, jphcsto !< limiting levels of heterogen chem
   real, dimension(ilg,ilev), intent(in) :: csa   !< aka ssadphs; from physici
   real, dimension(ilg,ilev), intent(in) :: temp  !< aka qtemp, aka throw(1,2)
   real, dimension(ilg,ilev), intent(in) :: gh2o, ghcl, sh2o !< elements of an3
@@ -285,16 +285,17 @@ contains
 ! -----------------------------------------------------------------------------
 
   subroutine hetrates (kpsc2, ksulf, temp, ghcl, gh2o, sh2o, ws, vlm,  &
-                       xfs, hhocl, zmcl, csadwrk, il1, il2)
+                       xfs, hhocl, zmcl, csadwrk, il1, il2, jphcsta, jphcsto)
 
 ! Called by hetchem.f.
 
   use msizes, only : ilg, ilev
-  use chem_params_mod, only : jpsrxn, jppsc2, jphcsta, jphcsto
+  use chem_params_mod, only : jpsrxn, jppsc2
 
   implicit none
 
   integer, intent(in) :: il1, il2
+  integer, intent(in) :: jphcsta, jphcsto !< limiting levels of heterogen chem
 
   real, dimension(ilg,ilev), intent(in) :: temp  !< aka qtemp, aka throw(1,2)
   real, dimension(ilg,ilev), intent(in) :: ghcl  !< element of array an3
@@ -510,14 +511,14 @@ contains
 
   subroutine het_newton (gclono2, ghocl, gcl2, gn2o5, gbrono2, ghobr, gbrcl,  &
                          gh2o, ghno3, ghcl, qmair, h2ocpy, kpsc2, ksulf, dt,  &
-                         il1, il2)
+                         il1, il2, jphcsta, jphcsto)
 
   use msizes, only : ilg, ilev
-  use chem_params_mod, only : jphcsta, jphcsto
 
   implicit none
 
   integer, intent(in) :: il1, il2
+  integer, intent(in) :: jphcsta, jphcsto !< limiting levels of heterogen chem
   real, intent(in) :: dt
 
   real, dimension(ilg,ilev), intent(in) :: qmair, h2ocpy

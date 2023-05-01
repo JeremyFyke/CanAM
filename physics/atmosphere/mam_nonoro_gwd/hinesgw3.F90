@@ -31,6 +31,8 @@ subroutine hinesgw3 (ug,vg,th,tsg,pressg,sgj,shj,shxkj,dsgj, &
   !     *                        new routines with correct heating as well as
   !     *                        nonzero m_min for different slopes are used)
 
+  use phys_consts, only : grav
+
   implicit none
   real :: bvfreq_min
   real :: dttdsf
@@ -52,7 +54,6 @@ subroutine hinesgw3 (ug,vg,th,tsg,pressg,sgj,shj,shxkj,dsgj, &
   integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
   real, intent(in) :: rgas   !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
   real, intent(in) :: rgocp   !< Ideal gas constant divided by heat capacity for dry air \f$[unitless]\f$
-  real :: grav !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: ug !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: vg !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: th !< Variable description\f$[units]\f$
@@ -207,7 +208,6 @@ subroutine hinesgw3 (ug,vg,th,tsg,pressg,sgj,shj,shxkj,dsgj, &
   !
   !     * specify constants needed for hines gwd calculations.
   !
-  grav = 9.80616
   jilg = ilg
   jilev = ilev
   levbot = ilev

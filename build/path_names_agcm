@@ -12,6 +12,10 @@
 ../physics/kissvec.F90
 ../physics/diagnostics/calc_gph.F90
 ../physics/diagnostics/layer_rh_diag.F90
+../physics/diagnostics/phys_functions.F90
+../physics/diagnostics/pbl_diagnostics.F90
+../physics/diagnostics/util/interpolation.F90
+../physics/diagnostics/util/roots.F90
 ../physics/surface.F90
 ../physics/land/sfcproc_lake.F90
 ../physics/land/sfcproc_land.F90
@@ -179,6 +183,7 @@
 ../physics/atmosphere/phys/sdet_mod.F90
 ../physics/atmosphere/phys/angles.F90
 ../physics/atmosphere/phys/int_vert_strat_aerosol_eth.F90
+../physics/atmosphere/phys/surface_layer.F90
 ../physics/xtchem.F90
 ../physics/gwd.F90
 ../physics/vrtdf.F90
@@ -452,6 +457,7 @@
 ../physics/atmosphere/species/xteaero4.F90
 ../physics/atmosphere/species/xtesoa3.F90
 ../physics/atmosphere/species/intchem4.F90
+../physics/atmosphere/species/partition_mod.F90
 ../physics/atmosphere/gas_chem/gaschem_tracers_init.F90
 ../physics/atmosphere/gas_chem/chem_params_mod.F90
 ../physics/atmosphere/gas_chem/chem_input_interp_mod.F90
@@ -462,6 +468,8 @@
 ../physics/atmosphere/gas_chem/vdep_mod.F90
 ../physics/atmosphere/gas_chem/chemistry_mod.F90
 ../physics/atmosphere/gas_chem/het_chem_mod.F90
+../physics/atmosphere/gas_chem/lightning_mod.F90
+../physics/atmosphere/gas_chem/trregrp_mod.F90
 ../physics/gas_chem.F90
 ../physics/physici.F90
 ../spectral_canesm/trans/swapf3x.F90

@@ -22,6 +22,7 @@
   use psizes_19,        only: ilev, ntrac, im
   use times_mod,        only: delt
   use phys_consts,      only: grav
+  
   implicit none
 
   real,    intent(in) :: dtadv   !< Advective timestep for atmospheric model \f$[seconds]\f$
@@ -69,8 +70,8 @@
   real, intent(in),    dimension(ilg)        :: qgrow  !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg)        :: cdm    !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg)        :: qfsrol !< Variable description\f$[units]\f$
-  real, intent(in),    dimension(ilg)        :: hfsrol !< Variable description\f$[units]\f$
-  real, intent(in),    dimension(ilg)        :: zspd   !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg)        :: hfsrol !< Variable description\f$[units]\f$  
+  real, intent(in),    dimension(ilg)        :: zspd   !< wind speed at lowest model level sqrt(u**2+v**2) \f$[m s-1]\f$
 
 
   real    :: dtodt
@@ -150,19 +151,20 @@
                   pa%ufsinstrol, pa%vfsinstrol,                          &
                   pa%almxrow, pa%almcrow, pa%pbltrow, uerox, ilmorox,    &
                   cndrox, deprox, wsub, pa%rkmrol, pa%rkhrol, pa%rkqrol, &
+                 
 
      !-------- outputs or updated inputs are above this line,
      !-------- inputs are below.
 
-                  pa%gtrot, qgrot, cdmrot, qfsrot, hfsrot,    &
-                  pa%gtrow, qgrow, cdm, qfsrol, hfsrol,       &
-                  pa%farerot, pressg, zspd, pa%flndrow,       &
-                  pa%cqfxrow, pa%chfxrow, tsgb, tfrow,        &
-                  utendcv, vtendcv, utendgw, vtendgw,         &
-                  sgj, sgbj, shtxkj, shxkj, shtj, shj,        &
-                  dsgj, dshj, pa%cvsgrow, zclf, iowat, iosic, &
-                  dtadv, ilg, il1, il2, im, ilev, ilev+1,     &
-                  ntrac, ipam, &
+                  pa%gtrot, qgrot, cdmrot, qfsrot, hfsrot,            &
+                  pa%gtrow, qgrow, cdm, qfsrol, hfsrol,               &
+                  pa%farerot, pressg, zspd, pa%flndrow,               &
+                  pa%cqfxrow, pa%chfxrow, tsgb, tfrow,                &
+                  utendcv, vtendcv, utendgw, vtendgw,                 &
+                  sgj, sgbj, shtxkj, shxkj, shtj, shj,                &
+                  dsgj, dshj, pa%cvsgrow, zclf, iowat, iosic,         &
+                  dtadv, ilg, il1, il2, im, ilev, ilev+1,             &
+                  ntrac, ipam,                                        &
                   phys_diag%xtrals, phys_diag%canam_mach, saverad, savebeg)
   end if
 !
@@ -171,11 +173,15 @@
      pa%ilmorow(il)=pa%ilmorow(il)+ilmorox(il) * saverad
   end do
 !
-  if (phys_diag%canam_mach) then
-     do il = il1,il2
-        pa%uerol(il)   = uerox(il)
+  if (phys_diag%canam_mach) then 
+     do il = il1,il2 
         pa%ilmorol(il) = ilmorox(il)
-     end do
+        pa%uerol(il)   = uerox(il)
+     end do 
+  end if 
+
+
+  if (phys_diag%canam_mach) then
 !
 !     * sum up sampled condensation and deposition contributions from microphysics and vertical diffusion.
 !

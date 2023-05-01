@@ -286,23 +286,11 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
 
   ! The following two are dummy variables since they refer to a calculation
   ! undertaken in physici when pas-phase chemistry is active. In discussions
-  ! in April 2023 it was decided to move that calculation out of physici and 
+  ! in April 2023 it was decided to move that calculation out of physici and
   ! into the spectral_canesm code body. Until that happens, these two dummies
   ! must stay here for consistency in the physici call signature. -Barbara
   ihymrg = 0
   ihyfrc = 0
-  if (phys_options%gas_chem) then
-    ! Set IHYMRG, the level index where the tropospheric hybrid tracers merge
-    ! with the stratospheric mixing ratio tracers,
-    ! and IHYFRC, the level index where the hybrid tracer is forced to zero.
-    ! Exit the loop when pressure levels are too far into the troposphere.
-    ! TO DO: find the gem equivalent to ach, bch for choosing levels
-    !do l = 1, ilev
-    !  if (ach(l)/1.0e5 + bch(l) < 0.3)  ihymrg = l
-    !  if (ach(l)/1.0e5 + bch(l) < 0.02) ihyfrc = l
-    !  if (ach(l)/1.0e5 + bch(l) > 0.3)  exit
-    !enddo
-  endif
 
   ! calculte sigma(shtj) at flux levels
   do i = 1, ni

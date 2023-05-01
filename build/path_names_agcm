@@ -14,6 +14,8 @@
 ../physics/diagnostics/layer_rh_diag.F90
 ../physics/diagnostics/phys_functions.F90
 ../physics/diagnostics/pbl_diagnostics.F90
+../physics/diagnostics/util/interpolation.F90
+../physics/diagnostics/util/roots.F90
 ../physics/surface.F90
 ../physics/land/sfcproc_lake.F90
 ../physics/land/sfcproc_land.F90
@@ -673,5 +675,3 @@
 ../glue/intervals.F90
 ../glue/agcm_types.F90
 ../external/CanCPL_open/strings.F90
-../util/interpolation.F90
-../util/roots.F90

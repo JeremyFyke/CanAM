@@ -147,7 +147,7 @@ for i in ${cfglist} ; do
        mkdir -p ${REP}
        runid=${SEQ_EXP_NAME}
        rm -f ${REP}/ocn_cpl_output.tar
-       tar -cvf ${REP}/ocn_cpl_output.tar cpl_history.nc cpl_restart*.nc nl_coupler_par
+       tar -cvf ${REP}/ocn_cpl_output.tar cpl_history.nc cpl_restart_out.nc nl_coupler_par
        ocn_restart_files="time.step ocean.output final.state timing.output xnemo_access_log"
        ocn_restart_files="${ocn_restart_files} $(find ./ -type f -name "namelist*")"
        ocn_restart_files="${ocn_restart_files} $(find ./ -type f -name "restart*.nc")"

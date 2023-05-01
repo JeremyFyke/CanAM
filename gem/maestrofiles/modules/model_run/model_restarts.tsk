@@ -49,7 +49,6 @@ if [[ "${CANESM_mode}" == "ESM" ]] ; then
   #  ----------------------------------- CanCPL setup
    coupler_exec=$(basename $(${TASK_BIN}/readlink ${TASK_INPUT}/coupler_exec))
    cp $(${TASK_BIN}/readlink ${TASK_INPUT}/coupler_exec) ./
-   mv cpl_restart.nc cpl_restart_out.nc
    source ${TASK_BIN}/cpl_postlude
 
   #  ----------------------------------- CanNEMO setup

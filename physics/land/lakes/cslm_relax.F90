@@ -3,29 +3,20 @@
 !!
 !! @author John Scinocca
 !
-subroutine cslm_relax(tau_s,t_ref_in,icon_ref, &
-                        amsk,ithresh,flx_skin, &
-                        llak,t0,tlak,lkiceh,dmix_in, &
-                        radj,dlon, &
-                        ilg,il1,il2)
-  use times_mod, only : delt
-  use hydcon, only : tfrez, tcice, delskin, delzlk, hcpw, hcpice, rhow, rhoice, clhmlt
+subroutine cslm_relax(t_ref_in, icon_ref, amsk, flx_skin, &
+                      t0, lkiceh, dmix_in, ilg, il1, il2)
+  use hydcon, only : tfrez, delskin, hcpw, hcpice, rhoice, clhmlt
+  use relax_cslm_param_defs, only : tau_lake_sref, ithresh
 
   implicit none
-
-  real, intent(in) :: tau_s !< timescale of relaxation for skin layer \f$[hr]\f$
 
   real, intent(in),dimension(ilg) :: t_ref_in !< reference lake surface water temperature \f$[K]\f$
   real, intent(in),dimension(ilg) :: icon_ref !< reference lake ice concentration [0,100] \f$[%]\f$
   real, intent(in),dimension(ilg) :: amsk !< weight applied to lake nudging [0,1] \f$[n/a]\f$
-  real, intent(inout),dimension(ilg) :: flx_skin !< heating/cooling flux applied to top of skin-layer \f$[W/m^2 = J/s]\f$
-  real, intent(in),dimension(ilg) :: llak !< lake fetch \f$[m]\f$
+  real, intent(out),dimension(ilg) :: flx_skin !< heating/cooling flux applied to top of skin-layer \f$[W/m^2 = J/s]\f$
   real, intent(in),dimension(ilg) :: t0 !< skin layer temperature \f$[K]\f$
-  real, intent(in),dimension(ilg) :: tlak !< first layer below skin layer temperature \f$[K]\f$
   real, intent(in),dimension(ilg) :: lkiceh !< average lake ice thickness over whole lake \f$[m]\f$
   real, intent(in),dimension(ilg) :: dmix_in !< depth of mixed layer depth \f$[m]\f$
-  real, intent(in),dimension(ilg) :: radj !< real latitude \f$[radians]\f$
-  real, intent(in),dimension(ilg) :: dlon !< real longitude \f$[degrees]\f$
 
   integer, intent(in) :: ilg !< dimension of row arrays \f$[n/a]\f$
   integer, intent(in) :: il1,il2 !< start end indices of gathered arrays \f$[n/a]\f$
@@ -36,31 +27,22 @@ subroutine cslm_relax(tau_s,t_ref_in,icon_ref, &
   real :: t_ref !< adjusted t_ref_in
   integer :: il
   real :: hinc_skin ! top of skin-layer heating/cooling increment [J / m^2 ]
-  real :: icelim ! ice thickness value that just causes ice fraction to be 1 from Lepparanta and Wang (2008) [m]
   real :: tau_ss !< timescale of lake skin layer relaxation \f$[s]\f$
-  real :: ds ! delskin - depth of skin layer
-  real :: dz ! layer depth below skin layer
-  real :: ithresh ! ice threshold for nudging ice
-  real :: icebot ! bottom of ice
   real :: dmix ! local value of mixed-layer depth
   real :: w1,w2 ! t_ref adjustment
 
 
   ifrac_ref=icon_ref/100. ! change % to fraction
-  tau_ss=3600.*tau_s
-  ds=delskin
-  dz=delzlk
+  tau_ss=3600.*tau_lake_sref
 
 
 ! loop over gathered longitudes
   do il=il1,il2
-     dmix=max(ds,dmix_in(il)) ! dim no smaller than ds
+     dmix=max(delskin,dmix_in(il)) ! dim no smaller than ds
+     hinc_skin=0. ! initialize ice heat increment to zero
      if (amsk(il) > 0. .and. t_ref_in(il) > 0.) then ! if the lakes represented by the current GCM grid cell have
         ! a non-zero portion of ARC-lakes with reference nudging data
-        hinc_skin=0. ! initialize ice heat increment to zero
-        icelim=llak(il) * 1.0e-5  ! ice thickness threshold for ice fraction = 1
         t_ref=t_ref_in(il)
-        icebot=lkiceh(il)*rhoice/rhow
         if (ifrac_ref(il) >= ithresh) then ! set t_ref to freezing when ice is in reference data
              t_ref=tfrez
         endif
@@ -79,9 +61,9 @@ subroutine cslm_relax(tau_s,t_ref_in,icon_ref, &
         elseif(lkiceh(il) == 0.) then ! zero ice is present in cslm and ice present in the reference
            hinc_skin = dmix * hcpw * (tfrez-t0(il)) ! mix layer cooling to tfrez to encourage ice growth
         endif
-! construct increment
-        flx_skin(il)= amsk(il)*hinc_skin/tau_ss
      endif
+! construct increment
+     flx_skin(il)= amsk(il)*hinc_skin/tau_ss
   enddo
 
   return

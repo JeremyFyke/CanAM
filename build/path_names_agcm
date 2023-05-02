@@ -106,7 +106,6 @@
 ../physics/land/lakes/drcoefl.F90
 ../physics/land/lakes/cslm_relax.F90
 ../physics/land/lakes/cslm_relax_gat.F90
-../physics/land/lakes/cslm_bc_gat.F90
 ../physics/land/river_routing/getrparm.F90
 ../physics/land/river_routing/river_routing.F90
 ../physics/land/river_routing/getstrtok.F90

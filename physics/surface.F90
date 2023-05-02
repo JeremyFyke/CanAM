@@ -66,7 +66,7 @@
   real, intent(out),   dimension(ilg,im)   :: qgrot  !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg,im)   :: cdmrot !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg,im)   :: cdhrot !< Variable description\f$[units]\f$
-  real, intent(out),   dimension(ilg,im)   :: z0_momentum_rot  !< tiled surface roughness for momentum \f$[m]\f$ 
+  real, intent(out),   dimension(ilg,im)   :: z0_momentum_rot  !< tiled surface roughness for momentum \f$[m]\f$
   real, intent(out),   dimension(ilg,im)   :: z0_heat_rot  !< tiled surface roughness for momentum \f$[m]\f$
   real, intent(out),   dimension(ilg,im)   :: qfsrot !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg,im)   :: hfsrot !< Variable description\f$[units]\f$
@@ -442,7 +442,7 @@
                     z0_momentum_rot, z0_heat_rot, qgrot, qfsrot,                &
                     qgrow, cdh, cdm, efrow, zdmrow, zdhrow, depbrox,            &
                     sfctrow, sfcqrow, sfcurow, sfcvrow, sfchrow, znrol, smlt,   &
-                    uref, vref, tsrow, qsrow, zref, zref, pressg, dlonrow,      &
+                    uref, vref, tsrow, qsrow, zref, zref, pressg,               &
                     padrrow, rhoarow, rhsirow, rpcprow, trpcrow, spcprow, tspcrow, &
                     pregat, lfsdbrot, lfsfbrot, lfssbrot, asvdrot, asidrot,     &
                     radj, reff0_land, jlat, islfd, izref, ials, &

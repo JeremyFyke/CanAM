@@ -1300,6 +1300,9 @@ program canam
   common /ipario/ ipio
   !
   call cpu_time(secm0)
+    ! call clock (sec2)
+    ! sec2 = dtime(tarray)
+  sec2 = 0.0
   !
   ! * 4-byte value of basic integers for mpi_allgather calls.
   !

@@ -364,8 +364,6 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
   real  ,  dimension(ilg,ilev)  :: xlwrol
   real  ,  dimension(ilg,ilev)  :: xicrol
   real  ,  dimension(ilg,ilev)  :: wsubx
-  real  ,  dimension(ilg,ntrac) :: xint
-  real  ,  dimension(ilg,ntrac) :: sxflx
 
   real  ,  dimension(ilg)   :: gt
   real  ,  dimension(ilg)   :: qg
@@ -373,14 +371,10 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
   real  ,  dimension(ilg)   :: qfs
   real  ,  dimension(ilg)   :: hfs
   real  ,  dimension(ilg)   :: fare
-  real  ,  dimension(ilg)   :: dsmix
-  real  ,  dimension(ilg)   :: hint
   real  ,  dimension(ilg)   :: cdvlh
   real  ,  dimension(ilg)   :: cdvlm
   real  ,  dimension(ilg)   :: vmodl
-  real  ,  dimension(ilg)   :: qint
   real  ,  dimension(ilg)   :: qtg
-  real  ,  dimension(ilg)   :: bcr
   real  ,  dimension(ilg)   :: hmng
   real  ,  dimension(ilg)   :: cl
   real  ,  dimension(ilg)   :: dvdz
@@ -392,8 +386,6 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
   real  ,  dimension(ilg)   :: cdvlt
   real  ,  dimension(ilg)   :: zer
   real  ,  dimension(ilg)   :: un
-  real  ,  dimension(ilg)   :: wrkrl
-  real  ,  dimension(ilg)   :: wrkr
   real  ,  dimension(ilg)   :: ucvts
   real  ,  dimension(ilg)   :: vcvts
   real  ,  dimension(ilg)   :: ugwts
@@ -715,16 +707,12 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
     !
     !     * perform non-local mixing.
     !
-    call nlclmx8(xrow,q,th,p,z,zf,dshj,shxkj, &
-                 qfs,cqfxrow,hfs,chfxrow,cdm,cvsg, &
-                 pressg,ztmst, &
-                 msg,il1,il2,ilg,ilev, &
-                 ntrac,qt,hmn,dsr,chi,rrl,cpm,dsmix,hint, &
-                 qint,wrkr,wrkrl,xint,sxflx, &
-                 bcr,zer,qtg,hmng, &
-                 almxin,almcin,vmodl, &
-                 almix,dhldz,drwdz, &
-                 ipbl,cndrolx,deprolx,xlwrol,xicrol)
+    call nlclmx8(xrow, q, th, p, z, zf, dshj, shxkj, &
+                 qfs, cqfxrow, hfs, chfxrow, cdm, cvsg, pressg, &
+                 ztmst, msg, il1, il2, ilg, ilev, ntrac, &
+                 qt, hmn, dsr, chi, rrl, cpm, &
+                 zer, almxin, almcin, vmodl, &
+                 ipbl, cndrolx, deprolx, xlwrol, xicrol)
     !
     !-----------------------------------------------------------------------
     !     * calculate the vertical diffusion coefficients, (rkh,rkm).

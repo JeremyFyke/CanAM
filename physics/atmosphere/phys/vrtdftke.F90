@@ -186,8 +186,6 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
   real  ,  dimension(ilg,ilev)  :: xlwrol !<
   real  ,  dimension(ilg,ilev)  :: xicrol !<
   real  ,  dimension(ilg,ilev)  :: wsubx !<
-  real  ,  dimension(ilg,ntrac) :: xint !<
-  real  ,  dimension(ilg,ntrac) :: sxflx !<
 
   real  ,  dimension(ilg)   :: gt !<
   real  ,  dimension(ilg)   :: qg !<
@@ -195,14 +193,10 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
   real  ,  dimension(ilg)   :: qfs !<
   real  ,  dimension(ilg)   :: hfs !<
   real  ,  dimension(ilg)   :: fare !<
-  real  ,  dimension(ilg)   :: dsmix !<
-  real  ,  dimension(ilg)   :: hint !<
   real  ,  dimension(ilg)   :: cdvlh !<
   real  ,  dimension(ilg)   :: cdvlm !<
   real  ,  dimension(ilg)   :: vmodl !<
-  real  ,  dimension(ilg)   :: qint !<
   real  ,  dimension(ilg)   :: qtg !<
-  real  ,  dimension(ilg)   :: bcr !<
   real  ,  dimension(ilg)   :: hmng !<
   real  ,  dimension(ilg)   :: cl !<
   real  ,  dimension(ilg)   :: dvdz !<
@@ -214,12 +208,10 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
   real  ,  dimension(ilg)   :: cdvlt !<
   real  ,  dimension(ilg)   :: zer !<
   real  ,  dimension(ilg)   :: un !<
-  real  ,  dimension(ilg)   :: wrkrl !<
   real  ,  dimension(ilg)   :: ucvts
   real  ,  dimension(ilg)   :: vcvts
   real  ,  dimension(ilg)   :: ugwts
   real  ,  dimension(ilg)   :: vgwts
-  real  ,  dimension(ilg)   :: wrkr !<
   real  ,  dimension(ilg)   :: qcw !<
   real  ,  dimension(ilg)   :: qcwvar !<
   real  ,  dimension(ilg)   :: zclf !<
@@ -841,16 +833,12 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
     !     * perform non-local mixing.
     !
     !-----------------------------------------------------------------
-    call nlclmxtke(xrow,q,th,p,z,zf,dshj,shxkj, &
-                     qfs,cqfxrow,hfs,chfxrow,cdm,cvsg, &
-                     pressg,ztmst, &
-                     msg,il1,il2,ilg,ilev, &
-                     ntrac,qt,hmn,dsr,chi,rrl,cpm,dsmix,hint, &
-                     qint,wrkr,wrkrl,xint,sxflx, &
-                     bcr,zer,qtg,hmng,vmodl, &
-                     almix,dhldz,drwdz, &
-                     ipbl,cndrolx,deprolx,xlwrol,xicrol, &
-                     xlmtkex,cld_he)
+    call nlclmxtke(xrow, q, th, p, z, zf, dshj, shxkj, &
+                   qfs, cqfxrow, hfs, chfxrow, cdm, cvsg, pressg, &
+                   ztmst, msg, il1, il2, ilg, ilev, ntrac, &
+                   qt, hmn, dsr, chi, rrl, cpm, zer, vmodl, &
+                   ipbl, cndrolx, deprolx, xlwrol, xicrol, &
+                   xlmtkex, cld_he)
     !
     do i=il1,il2
       imix_he(i) = min(ipbl(i),ilev)

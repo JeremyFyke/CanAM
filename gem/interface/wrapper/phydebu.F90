@@ -25,7 +25,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    use msizes,            only: im, ntld, ntlk, ntwt, lonsz, &
                                 ilev, ilevp1, levs, lonsl, lonp, nlatj, &
                                 ilg, ilgz, ilgl, ilgk, ilgw, ilgm
-   use psizes_19,         only: idist, ican, ilglc, ilgim, nxloc
+   use psizes_19,         only: idist, ican, ilglc, ilgim, nxloc, ioxtyp, levox
    use em_scenarios_defs, only: irefyra, irefyro, interp_ghgts
    use gwdtabl,           only: gwlooku3
    use xcw_data,          only: calc_xcw_data
@@ -195,6 +195,10 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
 !     * and more simplified code above ("lev1").
 !
    call toplw(hybm, real(ptoit_8, kind=4), p_nk-1)
+!
+! * Consistency checks for oxidants levels.
+!     * if oxidants are cmip6 ones on model thermodynamic levels, set levox to ilev
+   if (ioxtyp == 0) levox = ilev
 !
 !     * initialize aerosol properties and set up pla calculations.
 !

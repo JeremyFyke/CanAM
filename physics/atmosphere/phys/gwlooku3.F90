@@ -8,12 +8,12 @@ module gwdtabl
   implicit none
   integer, parameter :: ngam = 100
   integer, parameter :: npsi = 100
-  real*8 :: dpsi
-  real*8 :: dgam
-  real*8 :: psist
-  real*8 :: gamst
-  real*8, dimension(ngam, npsi) :: dp
-  real*8, dimension(ngam, npsi) :: tp
+  real :: dpsi
+  real :: dgam
+  real :: psist
+  real :: gamst
+  real, dimension(ngam, npsi) :: dp
+  real, dimension(ngam, npsi) :: tp
 
   private :: ef3
   private :: kf3
@@ -47,7 +47,7 @@ module gwdtabl
   !     * dpsi,dgam - grid increments in each direction
   !     * psist,gamst - starting value of each dimension
   !
-  use phys_consts, only: pi => pi_8
+  use phys_consts, only: pi
   implicit none
   real*8 :: apsi
   real*8 :: b1
@@ -58,6 +58,7 @@ module gwdtabl
   real*8 :: gam
   integer :: i
   integer :: j
+  real*8 :: pih
   real*8 :: psi
   real*8 :: d3p
   real*8 :: d3m
@@ -93,8 +94,9 @@ module gwdtabl
   !------------------------------------------------------------------
   gamst = 0.
   dgam = 0.999/float(ngam - 1)
-  psist = - pi/2
+  psist = - pi * 0.5
   dpsi = pi/float(npsi - 1)
+  pih = dble(pi * 0.5)
 
   do i = 1,ngam
     gam = real(i - 1) * dgam + gamst
@@ -106,31 +108,31 @@ module gwdtabl
       fct1 = sqrt(csp ** 2 + gams * snp ** 2)
       fct2 = sqrt(snp ** 2 + gams * csp ** 2)
       apsi = abs(psi)
-      ba1 = sqrt(1. - gam ** 2)
+      ba1 = sqrt(1.0d0 - gam ** 2)
       b1 = (ef3(ba1,apsi) - kf3(ba1,apsi) * gam ** 2)/(ba1 ** 2)
-      b2 = (ef3(ba1,pi/2. - apsi) - kf3(ba1,pi/2. - apsi) * gam ** 2) &
+      b2 = (ef3(ba1,pih - apsi) - kf3(ba1,pih - apsi) * gam ** 2) &
            /(ba1 ** 2)
       bb = b1 + b2
-      bpi = (ef3(ba1,pi/2.) - kf3(ba1,pi/2.) * gam ** 2)/(ba1 ** 2)
+      bpi = (ef3(ba1,pih) - kf3(ba1,pih) * gam ** 2)/(ba1 ** 2)
       c1 = (kf3(ba1,apsi) - ef3(ba1,apsi))/(ba1 ** 2)
-      c2 = (kf3(ba1,pi/2. - apsi) - ef3(ba1,pi/2. - apsi))/(ba1 ** 2)
+      c2 = (kf3(ba1,pih - apsi) - ef3(ba1,pih - apsi))/(ba1 ** 2)
       cc = c1 + c2
-      cpi = (kf3(ba1,pi/2.) - ef3(ba1,pi/2.))/(ba1 ** 2)
-      if (psi >= 0.) then
+      cpi = (kf3(ba1,pih) - ef3(ba1,pih))/(ba1 ** 2)
+      if (psi >= 0.0d0) then
         bp = bb
         cp = cc
-        bm = 2. * bpi - bb
-        cm = 2. * cpi - cc
+        bm = 2.d0 * bpi - bb
+        cm = 2.d0 * cpi - cc
       else
-        bp = 2. * bpi - bb
-        cp = 2. * cpi - cc
+        bp = 2.d0 * bpi - bb
+        cp = 2.d0 * cpi - cc
         bm = bb
         cm = cc
       end if
       dp(i,j) = csp ** 2 * bp + gams * snp ** 2 * cp &
-                - 2. * gam * csp * snp * (fct2 - fct1)/(gams - 1.)
+                - 2.0d0 * gam * csp * snp * (fct2 - fct1)/(gams - 1.0d0)
       tp(i,j) = csp * snp * bp - gams * csp * snp * cp &
-                + gam * (csp ** 2 - snp ** 2) * (fct2 - fct1)/(gams - 1.)
+                + gam * (csp ** 2 - snp ** 2) * (fct2 - fct1)/(gams - 1.0d0)
     end do
   end do
 
@@ -156,10 +158,10 @@ module gwdtabl
   rksq = rk ** 2
 
   x = cos(arg) ** 2
-  y = 1.e0 - rksq * sin(arg) ** 2
-  z = 1.e0
+  y = 1.d0 - rksq * sin(arg) ** 2
+  z = 1.d0
 
-  ef3 = sin(arg) * rf3(x,y,z) - rksq * sin(arg) ** 3 * rd3(x,y,z) / 3.e0
+  ef3 = sin(arg) * rf3(x,y,z) - rksq * sin(arg) ** 3 * rd3(x,y,z) / 3.d0
 
   return
  end function ef3
@@ -182,8 +184,8 @@ module gwdtabl
   rksq = rk ** 2
 
   x = cos(arg) ** 2
-  y = 1.e0 - rksq * sin(arg) ** 2
-  z = 1.e0
+  y = 1.d0 - rksq * sin(arg) ** 2
+  z = 1.d0
 
   kf3 = sin(arg) * rf3(x,y,z)
 
@@ -217,9 +219,9 @@ module gwdtabl
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
 
-  real*8, parameter :: errtol = 0.05e0, dtiny = 1.d-50, big = 4.5d42, &
-                       c1 = 3.e0/14.e0, c2 = 1.e0/6.e0, c3 = 9.e0/22.e0, &
-                       c4 = 3.e0/26.e0, c5 = 0.25e0 * c3, c6 = 1.5e0 * c4
+  real*8, parameter :: errtol = 0.05d0, dtiny = 1.d-50, big = 4.5d42, &
+                       c1 = 3.d0/14.d0, c2 = 1.d0/6.d0, c3 = 9.d0/22.d0, &
+                       c4 = 3.d0/26.d0, c5 = 0.25d0 * c3, c6 = 1.5d0 * c4
 
   real*8 :: alamb
   real*8 :: ave
@@ -235,12 +237,12 @@ module gwdtabl
   real*8 :: sqrtx
   real*8 :: sqrty
   real*8 :: sqrtz
-  real*8 :: sum
+  real*8 :: ssum
   real*8 :: xt
   real*8 :: yt
   real*8 :: zt
   !======================================================================
-  if (min(x,y) < 0.e0 .or. min(x + y,z) < dtiny .or. max(x,y,z) > big) then
+  if (min(x,y) < 0.d0 .or. min(x + y,z) < dtiny .or. max(x,y,z) > big) then
     write(6,'(A)') ' INVALID ARGUMENTS IN RD'
     call xit ('RD3', - 1)
   end if
@@ -248,8 +250,8 @@ module gwdtabl
   xt = x
   yt = y
   zt = z
-  sum = 0.e0
-  fac = 1.e0
+  ssum = 0.d0
+  fac = 1.d0
 
   delx = big
   do while (max(abs(delx),abs(dely),abs(delz)) > errtol)
@@ -257,12 +259,12 @@ module gwdtabl
      sqrty = sqrt(yt)
      sqrtz = sqrt(zt)
      alamb = sqrtx * (sqrty + sqrtz) + sqrty * sqrtz
-     sum = sum + fac/(sqrtz * (zt + alamb))
-     fac = 0.25e0 * fac
-     xt = 0.25e0 * (xt + alamb)
-     yt = 0.25e0 * (yt + alamb)
-     zt = 0.25e0 * (zt + alamb)
-     ave = 0.2e0 * (xt + yt + 3.e0 * zt)
+     ssum = ssum + fac/(sqrtz * (zt + alamb))
+     fac = 0.25d0 * fac
+     xt = 0.25d0 * (xt + alamb)
+     yt = 0.25d0 * (yt + alamb)
+     zt = 0.25d0 * (zt + alamb)
+     ave = 0.2d0 * (xt + yt + 3.d0 * zt)
      delx = (ave - xt)/ave
      dely = (ave - yt)/ave
      delz = (ave - zt)/ave
@@ -271,9 +273,9 @@ module gwdtabl
   ea = delx * dely
   eb = delz * delz
   ec = ea - eb
-  ed = ea - 6.e0 * eb
+  ed = ea - 6.d0 * eb
   ee = ed + ec + ec
-  rd3 = 3.e0 * sum + fac * (1.e0 + ed * ( - c1 + c5 * ed - c6 * delz * ee) &
+  rd3 = 3.d0 * ssum + fac * (1.d0 + ed * ( - c1 + c5 * ed - c6 * delz * ee) &
         + delz * (c2 * ee + delz * ( - c3 * ec + delz * c4 * ea))) &
         / (ave * sqrt(ave))
 
@@ -307,8 +309,8 @@ module gwdtabl
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
 
-  real*8, parameter :: errtol = 0.08e0, dtiny = 1.5d-76, big = 3.d74, third = 1.e0/3.e0, &
-                       c1 = 1.e0/24.e0, c2 = 0.1e0, c3 = 3.e0/44.e0, c4 = 1.e0/14.e0
+  real*8, parameter :: errtol = 0.08d0, dtiny = 1.5d-42, big = 3.d42, third = 1.d0/3.d0, &
+                       c1 = 1.d0/24.d0, c2 = 0.1d0, c3 = 3.d0/44.d0, c4 = 1.d0/14.d0
 
   real*8 :: alamb
   real*8 :: ave
@@ -324,9 +326,9 @@ module gwdtabl
   real*8 :: yt
   real*8 :: zt
   !======================================================================
-  if (min(x,y,z) < 0.e0 .or. min(x + y,x + z,y + z) < dtiny .or. max(x,y,z) > big) then
+  if (min(x,y,z) < 0.d0 .or. min(x + y,x + z,y + z) < dtiny .or. max(x,y,z) > big) then
     write(6,'(A)') ' INVALID ARGUMENTS IN RF3'
-    call                                       xit ('RF3', - 1)
+    call xit ('RF3', - 1)
   end if
 
   xt = x
@@ -339,9 +341,9 @@ module gwdtabl
      sqrty = sqrt(yt)
      sqrtz = sqrt(zt)
      alamb = sqrtx * (sqrty + sqrtz) + sqrty * sqrtz
-     xt = 0.25e0 * (xt + alamb)
-     yt = 0.25e0 * (yt + alamb)
-     zt = 0.25e0 * (zt + alamb)
+     xt = 0.25d0 * (xt + alamb)
+     yt = 0.25d0 * (yt + alamb)
+     zt = 0.25d0 * (zt + alamb)
      ave = third * (xt + yt + zt)
      delx = (ave - xt)/ave
      dely = (ave - yt)/ave
@@ -350,7 +352,7 @@ module gwdtabl
 
   e2 = delx * dely - delz ** 2
   e3 = delx * dely * delz
-  rf3 = (1.e0 + (c1 * e2 - c2 - c3 * e3) * e2 + c4 * e3)/sqrt(ave)
+  rf3 = (1.d0 + (c1 * e2 - c2 - c3 * e3) * e2 + c4 * e3)/sqrt(ave)
 
   return
  end function rf3

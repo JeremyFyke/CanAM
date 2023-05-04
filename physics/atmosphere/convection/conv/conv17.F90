@@ -325,8 +325,8 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real, intent(out)    , dimension(ilg)             :: elnirow
   !
   ! 3D distribution of NOx emissions from lightning. For now this is not
-  ! calculated, so it cannot have intent(out). For now it is set explicitly to
-  ! zero in chem3_main_mod.F90 so it doesn't mess anything up
+  ! calculated, and instead is set explicitly to zero in this routine as well
+  ! as in chem3_main_mod.F90 so it doesn't mess anything up.
   ! TO DO: Cyndi uses the name EMISLN as well and it might be good to call the
   ! inactive gas-phase one something else, to avoid confusion.
   real, intent(out)    , dimension(ilg,ilev)        :: emisln

@@ -22,7 +22,6 @@ contains
   ! * the methane mixing ratio plus the water vapour mixing ratio is a
   ! * constant, approximately 6.8 ppmv.
 
-
   use psizes_19
   use phys_consts, only: daylnt, eps1, grav
 
@@ -81,11 +80,9 @@ contains
   subroutine partition_pre(il1, il2, ihymrg, dtadv, xrow, trprtw)
 
   ! This subroutine deals with treatments of basic chemical tracers.
-  ! First, tropospheric and stratospheric tracers are partitioned when the
-  ! gas-phase chemistry is active in the MAM configuration (new with MR!118). 
-  ! Then, specific humidity is used as a proxy for methane oxidation (used to be
-  ! in-lined in physici.F90 after the call to layer_rh and a calculation of
-  ! ph and dp fields).
+  ! Two species, NOx and HNO3, have sufficiently different reference
+  ! concentrations in the troposphere and the stratosphere that they are
+  ! each partitioned when the gas-phase chemistry is active.
 
   use psizes_19
   use tracers_info_mod, only: itta, ittb, itn5, itnx
@@ -114,10 +111,8 @@ contains
   ! * Tracers in the wrong domain are decayed to zero with a time constant of
   ! * 10 days at the interface, decreasing to two days at the surface.
   
-   !do l = 2, ihymrg+1
   do l = 1, ihymrg
     xlv1 = real(l)
-    !xlv2 = real(ihymrg+1)
     xlv2 = real(ihymrg)
     ctx1 = 8.208e+05*(xlv1/xlv2)**3 + 4.32e+04
     prx1 = 1.0 - exp(-1.0*dtadv/ctx1)
@@ -133,7 +128,6 @@ contains
     enddo
   enddo
 
-  !do l = ihymrg+2, ilev+1
   do l = ihymrg+1, ilev
     xlv1 = real(ilev-l)
     xlv2 = real(ilev-ihymrg-1)
@@ -153,7 +147,6 @@ contains
 
   ! Save the partitioning between the two separate NOx and HNO3 tracers
   ! to be used later.
-  !do l = 2, ilev+1
   do l = 1, ilev
     do il = il1, il2
       trprtw(il,l,1) = xrow(il,l,itnx)/(xrow(il,l,itnx) + xrow(il,l,itta))
@@ -162,7 +155,6 @@ contains
   enddo
 
   ! Combine the two NOx and HNO3 tracers for physics and chemistry
-  !do l = 2, ilev+1
   do l = 1, ilev
     do il = il1, il2
       xrow(il,l,itnx) = xrow(il,l,itnx) + xrow(il,l,itta)
@@ -197,7 +189,6 @@ contains
 ! ------------------------------------------------------------------------------
 
   if (ihyfrc > 0) then
-    !do l = 2, ihyfrc+1
     do l = 1, ihyfrc
       do il = il1, il2
         xrow(il,l,itnx) = xrow(il,l,itnx) - 1.0e-20
@@ -208,7 +199,6 @@ contains
     enddo
   endif
 
-  !do l = ihyfrc+2, ilev+1
   do l = ihyfrc+1, ilev
     do il = il1, il2
       xrow(il,l,itta) = (1.0 - trprtw(il,l,1))*xrow(il,l,itnx)
@@ -216,7 +206,6 @@ contains
     enddo
   enddo
 
-  !do l = ihyfrc+2, ilev+1
   do l = ihyfrc+1, ilev
     do il = il1, il2
       xrow(il,l,itnx) = trprtw(il,l,1)*xrow(il,l,itnx)

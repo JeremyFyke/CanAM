@@ -213,7 +213,6 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
   use tileinfo_mod,      only : iowat, iulak
   use cosp_defs
   use physics_mod,       only : physici
-  use chem_params_mod,   only : ihyfrc, ihymrg
   use trregrp_mod
   !
   implicit none
@@ -392,6 +391,11 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
   integer, dimension(ilg)           :: jl !<
   integer, dimension(ilg)           :: ilsl !<
   integer, dimension(ntrac)         :: itradv
+
+  ! For gas-phase chemistry, two indices are required to set the vertical levels
+  ! associated with partitioning between tropospheric and stratospheric tracers.
+  ! They are needed only in the spectral model, and are treated as local.
+  integer :: ihyfrc, ihymrg
   !
   !     * there are two options for running with "Q" for moisture and/or tracers.
   !     * the default is to borrow around a latitude circle first if possible

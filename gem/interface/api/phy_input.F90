@@ -46,8 +46,6 @@ module phy_input
 
    use rmn_gmm
 
-   use  phy_get_land_masks, only: phy_get_flno
-
    private
    public :: phy_input1
 
@@ -103,8 +101,9 @@ contains
       type(phymeta), pointer :: meta1, meta2
       type(phyvar) :: myphyvar(1)
       real :: vmin, vmax
-      logical :: prep_vinterp_done_L, prep_land_mask = .false.
+      logical :: prep_vinterp_done_L
       integer :: F_step_c
+
       ! ---------------------------------------------------------------------
       call msg_verbosity_get(iverb)
       if (debug_trace_L) call msg_verbosity(MSG_DEBUG)
@@ -146,13 +145,10 @@ contains
          return
       endif
 
-      if (.not. prep_land_mask) then
-         call phy_get_flno(F_basedir_S, F_geoname_S)
-         prep_land_mask = .true.
-      end if
+      ! Direct input file reading of (selected) geophysical input fields
       ! Runtime physics input table manipulation, CanAM date/time parameters settings,
       ! per time-step input (GHG and land cover) time-interpolation, and random seed generation
-      call prep_phystep(F_step, delt, inputobj, nbvar)
+      call prep_phystep(F_basedir_S, F_geoname_S, F_step, delt, inputobj, nbvar)
       !
       if (phy_error_l) F_istat = RMN_ERR
       call collect_error(F_istat)

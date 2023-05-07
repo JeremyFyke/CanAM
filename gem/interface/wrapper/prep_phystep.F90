@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 
- subroutine prep_phystep(F_stepcount, F_dt, inputobj, nbvar_input)
+ subroutine prep_phystep(F_basedir_S, F_basename_S, F_stepcount, F_dt, inputobj, nbvar_input)
    use phy_options,       only: jdateo, run_start_s, cplocn_l
    use solvar,            only: solv, solvtimes, solvts, sv_nts
    use msizes,            only: lndcvrmod
@@ -17,6 +17,7 @@
    use times_mod,         only: delt, kstart, iday, lday, mday, mdayt, ndays, nsecs, &
                                 ktotal, incd, ifdiff, newrun, gmt, kount, stepsm
    use phys_consts,       only: daylnt
+   use phy_get_field_mod, only: phy_get_field
    use mu_jdate_mod,      only: jdate_to_cmc, jdate_to_print, jdate_day_of_year, jdate_from_print
    use inputio_mod,       only: inputio_t, inputio_add, inputio_nbvar
    use rpn_comm_itf_mod,  only: RPN_COMM_GRID
@@ -27,6 +28,8 @@
    real,    intent(in) :: F_dt            !< Time step length (secs)
    type(inputio_t), intent(inout) :: inputobj
    integer(kind=4), intent(inout) :: nbvar_input
+   character(len=*), intent(in) :: F_basedir_S      !- base path for input data file
+   character(len=*), intent(in) :: F_basename_S     !- name of geophys file
 
    integer(kind=8) :: jdatev, jdate_init
    character(len=15) :: datetime_s  ! Current date.time (YYYYMMDD.HHMMSS)
@@ -52,6 +55,10 @@
    integer, dimension(12), parameter :: start_days_of_months = &
                                         [1,32,60,91,121,152,182,213,244,274,305,335]
 
+   integer :: F_istat
+   integer, parameter :: F_nvars = 14
+   character(len=4), dimension(F_nvars) :: F_field_lbls
+   character(len=7), dimension(F_nvars) :: F_bus_names
    character(len=128) :: incfg_S, freq_S
    !
    istat = 0
@@ -164,6 +171,17 @@
       istat = min(inputio_add(inputobj%cfg, 'in=FCNN; ' // trim(freq_S) // trim(incfg_S)), istat)
 
       nbvar_input = inputio_nbvar(inputobj)
+
+      F_field_lbls = ["FLND", "FLKU", "FLKR", "PHIS", "LUIM", "LUIN", "LLAK", "BLAK", "LDEP", "LRIM", "LRIN", "GICN", "SOCI", "SNO "]
+      F_bus_names = ["FLNDROW", "FLKUROW", "FLKRROW", "PHISROW", "LUIMROW", "LUINROW", "LLAKROW", "BLAKROW", "HLAKROW", "LRIMROW", "LRINROW", "GICNROW", "SOCIROT", "SNOROW "]
+
+      call phy_get_field(F_basedir_S, F_basename_S, F_field_lbls, F_bus_names, F_nvars, F_istat)
+      istat = min(F_istat, istat)
+
+      if (istat < 0) then
+         call physeterror('prep_phystep', 'error adding input initialization and forcing fields')
+         return
+      end if
    end if
    !
    !---------------------------------------------------------------
@@ -199,7 +217,7 @@
    if (interp_ghgts .and. lsday) then
         !--- Interpolate GHG scenario values to the current time
       curr_time = year+rday/365.     ! change this when have info!!!
-      call interp_ghg_scenario2(curr_time, F_stepcount, mynode)
+      call interp_ghg_scenario2(curr_time, kount, mynode)
    end if
 
    first_call_L = .false.
@@ -208,15 +226,10 @@
    !* Section 4: Generate random seeds for Radiative transfer
    !---------------------------------------------------------------
    !
-   call generate_random_seed(F_stepcount)
+   call generate_random_seed(kount)
    !
    !---------------------------------------------------------------
-   if (istat < 0) then
-      call physeterror('prep_phystep', 'error adding area emissions inputs')
-      return
-   end if
 
-    !
    return
  end subroutine prep_phystep
 !> \file

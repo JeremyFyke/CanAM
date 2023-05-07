@@ -17,20 +17,19 @@ module cpl_gem_mod
 
  public  :: cpl_init_grid_params
  public  :: cpl_get_gem_fld
- public  :: cpl_scatter_gem_fld
- public  :: cpl_scatter_gem_fld_rma
+ public  :: scatter_global_fld
  public  :: rotate_wind
+ public  :: get_var_index
  private :: get_grid_params
  private :: yy_global_coll
  private :: yy_global_split
  private :: scatter_grid_fld
  private :: scatter_grid_fld_rma
- private :: get_var_index
  private :: gather_grid_fld
 
  contains
 
-  subroutine cpl_get_gem_fld(fld, name)
+  subroutine cpl_get_gem_fld(fld, lcl_fld)
     !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     !   Get global gem field, using the exchange name
     !   defined by "name"
@@ -46,31 +45,13 @@ module cpl_gem_mod
 
     implicit none
 
-    ! INPUTS
-    character(*), intent(in) :: name
-
     ! OUTPUTS
     real, allocatable, dimension(:,:), intent(out) :: fld ! only populated on root task of ENTIRE AGCM
+    real, dimension(lni, lnj),         intent(in)  :: lcl_fld  ! for the local mpi tile
 
     ! LOCAL
-    real, dimension(lni, lnj) :: lcl_fld            ! for the local mpi tile
     real, allocatable, dimension(:,:) :: grid_fld   ! for the full grid (only allocated for the main grid task)
-    integer :: var_index, ierr
-
-
-    !~~~~~~~~~~~~~~~~~~~~~
-    ! Get the local field
-    !~~~~~~~~~~~~~~~~~~~~~
-    if ( trim(name) == "FLND" ) then
-        lcl_fld(:,:) = cpl_init_vars(:, :, ind_flnd) + & ! Land Fraction
-                       cpl_init_vars(:, :, ind_flkr) + & ! Resolved Lake Fraction
-                       cpl_init_vars(:, :, ind_flku)     ! Unresolved Lake Fraction
-    else
-        ! find index in exchange list and use it to get the local field
-        !   from the send space
-        var_index    = get_var_index(var_name = name, var_list = cpl_send_xch_names)
-        lcl_fld(:,:) = cpl_send_vars(:,:,var_index)
-    end if
+    integer :: ierr
 
     !~~~~~~~~~~~~~~~~~~~~~~~~~
     ! Get the full grid field
@@ -91,104 +72,6 @@ module cpl_gem_mod
     if ( allocated(grid_fld) ) deallocate(grid_fld)
 
   end subroutine cpl_get_gem_fld
-
-  subroutine cpl_scatter_gem_fld(global_fld, name)
-    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    !   Retrieve a global field from the AGCM root node
-    !   and scatter it into local fields on each process in
-    !   to be stored in the bus staging space, where
-    !   it is stored in the appropriate location via
-    !   its variable name
-    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    ! VARIABLE IMPORT
-    use cpl_gem_vars, only: cpl_recv_vars, cpl_recv_xch_names
-
-    implicit none
-
-    ! INPUTS
-    character(*), intent(in) :: name   ! field name - used to locate space in bus staging array
-    real, allocatable, dimension(:,:), intent(in) :: global_fld   ! for the full grid (only allocated on the main agcm task)
-    ! LOCAL
-    real, dimension(lni,lnj)          :: lcl_fld    ! local to the mpi tile
-    real, allocatable, dimension(:,:) :: grid_fld   ! for the full grid (only allocated on the main task for each grid)
-    integer :: var_index, ierr
-
-    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    ! Split the global field into grid fields
-    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    if ( cpl_myproc == 0 ) then ! if this is a root task within either grids
-        call yy_global_split(grid_fld, global_fld)
-    end if
-
-    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    ! Scatter the grid field across tiles
-    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    call scatter_grid_fld(lcl_fld, grid_fld, ierr)
-
-    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    ! Put the local field into the bus work space
-    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    var_index = get_var_index(var_name = name, var_list = cpl_recv_xch_names)
-    cpl_recv_vars(:,:,var_index) = lcl_fld(:,:)
-
-    !~~~~~~~~~~
-    ! Clean up
-    !~~~~~~~~~~
-    if ( allocated(grid_fld) ) deallocate(grid_fld)
-
-  end subroutine cpl_scatter_gem_fld
-
-  subroutine cpl_scatter_gem_fld_byindex(global_fld, var_index, ftype)
-    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    !   Retrieve a global field from the AGCM root node
-    !   and scatter it into local fields on each process in
-    !   to be stored in the bus staging space, where
-    !   it is stored in the appropriate location via
-    !   its variable index
-    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    ! VARIABLE IMPORT
-    use cpl_gem_vars, only: cpl_init_vars
-    use cpl_gem_vars, only: cpl_recv_vars
-
-    implicit none
-
-    ! INPUTS
-    integer,          intent(in) :: var_index   ! field index - used to locate space in bus staging array
-    character(len=4), intent(in) :: ftype       ! field type - 'init' or 'recv' field
-    real, allocatable, dimension(:,:), intent(in) :: global_fld   ! for the full grid (only allocated on the main agcm task)
-    ! LOCAL
-    real, dimension(lni,lnj)          :: lcl_fld    ! local to the mpi tile
-    real, allocatable, dimension(:,:) :: grid_fld   ! for the full grid (only allocated on the main task for each grid)
-    integer :: ierr
-
-    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    ! Split the global field into grid fields
-    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    if ( cpl_myproc == 0 ) then ! if this is a root task within either grids
-        call yy_global_split(grid_fld, global_fld)
-    end if
-
-    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    ! Scatter the grid field across tiles
-    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    !call scatter_grid_fld_rma(lcl_fld, grid_fld, ierr) ! Currently non-functional for certain MPI topologies
-    call scatter_grid_fld(lcl_fld, grid_fld, ierr)
-
-    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    ! Put the local field into the bus work space
-    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    if (ftype == 'INIT') then
-       cpl_init_vars(:,:,var_index) = lcl_fld(:,:)
-    else
-       cpl_recv_vars(:,:,var_index) = lcl_fld(:,:)
-    end if
-
-    !~~~~~~~~~~
-    ! Clean up
-    !~~~~~~~~~~
-    if ( allocated(grid_fld) ) deallocate(grid_fld)
-
-  end subroutine cpl_scatter_gem_fld_byindex
 
   function get_var_index(var_name, var_list) result(indx)
     !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -444,6 +327,44 @@ module cpl_gem_mod
    return
   end subroutine get_grid_params
 !
+  subroutine scatter_global_fld(global_fld, lcl_fld)
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    !   Retrieve a global field from the AGCM root node
+    !   and scatter it into local fields on each process in
+    !   to be stored in the bus staging space
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+    implicit none
+
+    ! INPUTS
+    real, allocatable, dimension(:,:), intent(in) :: global_fld ! for the full grid (only allocated on the main agcm task)
+    real, dimension(lni, lnj), intent(out)        :: lcl_fld    ! local to the mpi tile
+
+    ! LOCAL
+    real, allocatable, dimension(:,:) :: grid_fld   ! for the full grid (only allocated on the main task for each grid)
+    integer :: ierr
+
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    ! Split the global field into grid fields
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    if ( cpl_myproc == 0 ) then ! if this is a root task within either grids
+        call yy_global_split(grid_fld, global_fld)
+    end if
+
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    ! Scatter the grid field across tiles
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    call scatter_grid_fld_rma(lcl_fld, grid_fld, ierr)
+    !call scatter_grid_fld(lcl_fld, grid_fld, ierr)
+
+    !~~~~~~~~~~
+    ! Clean up
+    !~~~~~~~~~~
+    if ( allocated(grid_fld) ) deallocate(grid_fld)
+
+    return
+  end subroutine scatter_global_fld
+
   subroutine yy_global_coll(cpl_var_glb, cpl_var_grd, ni, nj)
    implicit none
 
@@ -698,6 +619,7 @@ module cpl_gem_mod
     ! Receive data on non-root tasks
     !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     if ( cpl_myproc /= 0 ) then
+        rma_window_index = 0
         do j = 1, lnj
             do i = 1, lni
                 rma_window_index = rma_window_index + 1

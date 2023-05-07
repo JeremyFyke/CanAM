@@ -26,9 +26,10 @@ module cpl_itf
     use cancpl_gem,  only: cpl_cancpl_send_fld, cpl_cancpl_recv_fld
     use cancpl_gem,  only: cpl_cancpl_initiate_recv, cpl_cancpl_terminate_send
     use cpl_gem_mod, only: cpl_init_grid_params, cpl_get_gem_fld, rotate_wind
-    use cpl_gem_mod, only: cpl_scatter_gem_fld
+    use cpl_gem_mod, only: scatter_global_fld, get_var_index
     use cpl_gem_vars,only: cpl_window, cpl_ocn_L, cpl_phy_lni, cpl_phy_lnj
-    use cpl_gem_vars,only: cpl_send_nvars, cpl_send_vars, cpl_recv_nvars, cpl_recv_vars
+    use cpl_gem_vars,only: cpl_send_nvars, cpl_send_vars, cpl_send_xch_names
+    use cpl_gem_vars,only: cpl_recv_nvars, cpl_recv_vars, cpl_recv_xch_names
     use cpl_gem_vars,only: cpl_init_nvars, cpl_init_vars
 
     implicit none
@@ -164,15 +165,20 @@ contains
             !   coupler that aren't available during the cpl_init
             !   call.
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            use cpl_gem_vars, only: ind_flkr, ind_flku, ind_flnd
             implicit none
             real, allocatable, dimension(:,:) :: global_fld
+            real, dimension(cpl_phy_lni, cpl_phy_lnj) :: local_fld
 
             ! pull init fields into bus work space
             allocate(cpl_init_vars(cpl_phy_lni, cpl_phy_lnj, cpl_init_nvars))
             call cpl_bus_io("INIT")
 
             ! get a global version of the FLND
-            call cpl_get_gem_fld(global_fld, name = "FLND")
+            local_fld(:,:) = cpl_init_vars(:, :, ind_flnd) + & ! Land Fraction
+                             cpl_init_vars(:, :, ind_flkr) + & ! Resolved Lake Fraction
+                             cpl_init_vars(:, :, ind_flku)     ! Unresolved Lake Fraction
+            call cpl_get_gem_fld(global_fld, local_fld)
 
             ! send to the coupler
             if ( myrank == agcm_root_in_model_comm ) then
@@ -210,9 +216,11 @@ contains
 
             ! LOCAL
             integer :: i
+            integer :: var_index
             real    :: time_elapsed
             logical :: send_fields
             real, allocatable, dimension(:,:) :: global_fld
+            real, dimension(cpl_phy_lni, cpl_phy_lnj) :: local_fld
 
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             ! Begin by assuming we aren't sending anything
@@ -243,7 +251,12 @@ contains
                 call rotate_wind()
 
                 do i = 1, size(send_sequence)
-                    call cpl_get_gem_fld(global_fld, name = trim(send_sequence(i)))
+                    ! find index in exchange list and use it to get the local field
+                    !   from the send space
+                    var_index    = get_var_index(var_name = trim(send_sequence(i)), &
+                                                 var_list = cpl_send_xch_names)
+                    local_fld(:,:) = cpl_send_vars(:,:,var_index)
+                    call cpl_get_gem_fld(global_fld, local_fld)
                     if ( myrank == agcm_root_in_model_comm ) then
                         call cpl_cancpl_send_fld(global_fld, trim(send_sequence(i)) )
                     end if
@@ -280,9 +293,11 @@ contains
 
             ! LOCAL
             integer :: i
+            integer :: var_index
             real    :: time_elapsed
             logical :: recv_fields
             real, allocatable, dimension(:,:) :: global_fld
+            real, dimension(cpl_phy_lni, cpl_phy_lnj) :: local_fld
 
             recv_fields = .false.
 
@@ -308,8 +323,16 @@ contains
                         !   on the root node
                         call cpl_cancpl_recv_fld(global_fld, trim(recv_sequence(i)))
                     end if
+
                     ! scatter the temporary stored field across processes
-                    call cpl_scatter_gem_fld(global_fld, name = trim(recv_sequence(i)))
+                    call scatter_global_fld(global_fld, local_fld)
+
+                    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                    ! Put the local field into the bus work space
+                    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                    var_index = get_var_index(var_name = trim(recv_sequence(i)), &
+                                              var_list = cpl_recv_xch_names)
+                    cpl_recv_vars(:,:,var_index) = local_fld(:,:)
                 end do
                 call cpl_bus_io("RECV") ! update the bus with the new values
                 deallocate(cpl_recv_vars)
@@ -382,8 +405,6 @@ contains
           logical, intent(in) :: F_pcomm_L
 
           integer ierr
-
-         ! if (.not. cpl_ocn_L) return
 
           ! Free the coupling interface's one-sided MPI windows
           call MPI_Win_free(cpl_window, ierr)

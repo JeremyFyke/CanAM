@@ -42,7 +42,7 @@
    integer :: cpl_COMM
 
 #define CPL_VAR(ivar, BNAME, CNAME, DESC) nvars = nvars + 1 ; ivar = nvars ; \
-  vars_btmp(ivar) = BNAME ; vars_ctmp(ivar) = CNAME
+   vars_btmp(ivar) = BNAME ; vars_ctmp(ivar) = CNAME
 
    cpl_gem_init = -1
 
@@ -157,17 +157,15 @@
    end if
 
    ! Initialize MPI RMA window
-!   if (F_cplocn_l) then
-      cpl_COMM= RPN_COMM_comm('GRID')
-      call MPI_sizeof(F_dt, sizeofreal, istat)
-      winsize   = cpl_phy_lni * cpl_phy_lnj * sizeofreal ! will allocate dim reals of 4 bytes each
-      disp_unit = sizeofreal                             ! window displacement unit = size of an integer
+   cpl_COMM= RPN_COMM_comm('GRID')
+   call MPI_sizeof(F_dt, sizeofreal, istat)
+   winsize   = cpl_phy_lni * cpl_phy_lnj * sizeofreal ! will allocate dim reals of 4 bytes each
+   disp_unit = sizeofreal                             ! window displacement unit = size of an integer
 
-      call MPI_WIN_ALLOCATE(winsize, disp_unit, MPI_INFO_NULL, cpl_COMM, &
-                            basepntr, cpl_window, istat)
-      call c_f_pointer(basepntr, cpl_comm_data, shape=[cpl_phy_lni * cpl_phy_lnj] )
-      cpl_comm_data = 0.0
-!   end if
+   call MPI_WIN_ALLOCATE(winsize, disp_unit, MPI_INFO_NULL, cpl_COMM, &
+                         basepntr, cpl_window, istat)
+   call c_f_pointer(basepntr, cpl_comm_data, shape=[cpl_phy_lni * cpl_phy_lnj] )
+   cpl_comm_data = 0.0
 
    cpl_gem_init = 1
 

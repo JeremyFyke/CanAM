@@ -49,11 +49,6 @@ IF_BLOCK_ELSE
   PHYVAR2D(wrk_sst ,          'VN=WRK_SST     ;ON=SSTW ;VD=Working bus for reading sst                    ;VS=A  ;VB=p1 ;IN=GT' )
 IF_BLOCK_END
 
-!BUS PHY
-  PHYVAR3D(spnutend,          'VN=SPNUTEND     ;ON=USPN  ;VD=spn tendency for u   ;VS=M        ;VB=p1; IN=SPNU' )
-  PHYVAR3D(spnvtend,          'VN=SPNVTEND     ;ON=VSPN  ;VD=spn tendency for v   ;VS=M        ;VB=p1; IN=SPNV' )
-  PHYVAR3D(spnttend,          'VN=SPNTTEND     ;ON=TSPN  ;VD=spn tendency for t   ;VS=T        ;VB=p1; IN=SPNT' )
-  PHYVAR3D(spnqtend,          'VN=SPNQTEND     ;ON=QSPN  ;VD=spn tendency for q   ;VS=T        ;VB=p1; IN=SPNQ' )
 ! BUS ENT
 
   PHYVAR2D(sic_ent ,          'VN=SIC_ENT     ;ON=SICW ;VD=Entry bus for reading sic                      ;VS=A  ;VB=e1 ;IN=SIC0' )

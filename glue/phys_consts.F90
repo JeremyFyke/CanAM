@@ -64,7 +64,6 @@ module phys_consts
   real, parameter :: sbc    = 5.66796e-8
   real, parameter :: snomax = 10.
 
-  !real, parameter :: coni   = 2.25              !< thermal conductivity of ice (w m k-1)
   real, parameter :: deni   = 913.              !< sea ice density (kg m-3)
   real, parameter :: sicmin = 45.0
   real, parameter :: dfsic  = 0.05              !< thickness of 'thin' ice

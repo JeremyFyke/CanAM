@@ -351,7 +351,6 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   !
   !     * local constants.
   !
-  !real, parameter :: gamma = 5.
   real, parameter :: adef  = - 9.
   real, parameter :: asec  = 0.99
   real, parameter :: idef  = - 9

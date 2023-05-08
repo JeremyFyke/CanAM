@@ -54,7 +54,7 @@ subroutine cslm_relax(t_ref_in, icon_ref, amsk, flx_skin, &
            if (lkiceh(il) > 0.) then ! non-zero ice is present in cslm
                  hinc_skin = lkiceh(il) * hcpice * (tfrez - t0(il)) ! heat required to raise temperature of ice to tfrez
                  hinc_skin = hinc_skin + lkiceh(il) * rhoice * clhmlt ! heat required to melt ice
-                 hinc_skin = hinc_skin + dmix * hcpw * (t_ref-tfrez)! warm the water from tfrez to t_ref
+!!                 hinc_skin = hinc_skin + dmix * hcpw * (t_ref-tfrez)! warm the water from tfrez to t_ref
            else ! no ice in model and ref so just nudge the temperature
                  hinc_skin = dmix * hcpw * (t_ref-t0(il))! warm/cool the water in skin layer based on mixed-layer depth this will get mixed down
            endif

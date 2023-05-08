@@ -11,12 +11,11 @@ public :: physici
 
 contains
 
-subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
-                   qorow, xorow, qtg, ttg, xtg, utg, vtg, &
-                   sgj, shj, sgbj, shtj, dsgj, dshj,      &
-                   radj,   arearow,  ilsl, jl,  dlonrow,  &
-                   ivtau, dtadv,  lev, il1, il2, ilgp,    &
-                   itrac, phys_arrays,                    &
+subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,    &
+                   qorow, xorow, qtg, ttg, xtg, utg, vtg,   &
+                   sgj, shj, sgbj, shtj, dsgj, dshj,        &
+                   radj, arearow, dlonrow, ivtau, dtadv,    &
+                   lev, il1, il2, ilgp, itrac, phys_arrays, &
                    ! These are non-zero when gas-chem runs in MAM config
                    ihymrg, ihyfrc)
   !
@@ -641,8 +640,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   real, intent(in),   dimension(ilg) :: radj   !< Latitude \f$[radians]\f$
   real, intent(in),   dimension(ilg) :: arearow !< Variable description\f$[units]\f$
   real, intent(in),   dimension(ilg) :: dlonrow !< Variable description\f$[units]\f$
-  integer, intent(in),dimension(ilg) :: ilsl !< Variable description\f$[units]\f$
-  integer, intent(in),dimension(ilg) :: jl !<
   !
   type(phys_arrays_type), intent(inout) :: phys_arrays
   !
@@ -918,7 +915,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   !=======================================================================
   !     * interpolate selected Physics input fields to current timestep.
   !
-  call input_interp(phys_arrays, gmt, ivtau, il1, il2, ilg)
+  call input_interp(phys_arrays, ivtau, il1, il2, ilg)
   !
   !=======================================================================
   !     * scaling factors for saving accumulated fields.

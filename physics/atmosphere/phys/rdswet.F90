@@ -9,6 +9,7 @@ subroutine rdswet(snow,wsnow,reff,gcrow,reff0,delt,ilg,il1,il2)
   !     * only over land happens.
   !     * for the rest of regions keep the same value,
   !
+  use phys_consts, only: pi
   implicit none
 
   !     * integer :: and real :: constants.
@@ -39,7 +40,6 @@ subroutine rdswet(snow,wsnow,reff,gcrow,reff0,delt,ilg,il1,il2)
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
   integer :: i
-  real, parameter :: pi = 3.1415927
   real, parameter :: c1 = 4.22e-13
 
   !     * internal work arrays.
@@ -58,7 +58,7 @@ subroutine rdswet(snow,wsnow,reff,gcrow,reff0,delt,ilg,il1,il2)
   end do ! loop 100
 
   return
-end
+end subroutine rdswet
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

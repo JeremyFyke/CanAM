@@ -23,7 +23,7 @@
   use agcm_types_mod,   only: phys_arrays_type
   use agcm_types_mod,   only: phys_options
   use agcm_types_mod,   only: phys_diag
-  use psizes_19,        only: ilev, ntrac, im, ican, ilgm, nbs
+  use psizes_19,        only: ilev, ntrac, im, ican, nbs
   use times_mod,        only: delt, iday, kstart
   use phys_consts,      only: grav, rgas, sbc
   use tracers_info_mod, only: ico2
@@ -66,7 +66,7 @@
   real, intent(out),   dimension(ilg,im)   :: qgrot  !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg,im)   :: cdmrot !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg,im)   :: cdhrot !< Variable description\f$[units]\f$
-  real, intent(out),   dimension(ilg,im)   :: z0_momentum_rot  !< tiled surface roughness for momentum \f$[m]\f$ 
+  real, intent(out),   dimension(ilg,im)   :: z0_momentum_rot  !< tiled surface roughness for momentum \f$[m]\f$
   real, intent(out),   dimension(ilg,im)   :: z0_heat_rot  !< tiled surface roughness for momentum \f$[m]\f$
   real, intent(out),   dimension(ilg,im)   :: qfsrot !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg,im)   :: hfsrot !< Variable description\f$[units]\f$
@@ -161,8 +161,6 @@
   real, dimension(ilg,im,nbs) :: lfssbrot !<
   real, dimension(ilg,im,nbs) :: lcsdbrot !<
   real, dimension(ilg,im,nbs) :: lcsfbrot !<
-  !
-  real, dimension(ilgm) :: pregat !<  !!! Bug Alert: Really should not be here !!!
   !
   real, parameter :: zsnmin=5.e-2 !<
   real            :: zsnmax1 !<
@@ -406,9 +404,9 @@
   !     * rate from classi.
   !
   do il=il1, il2
-    pa%pcpnrow(il)  = pa%pcpnrow(il)   + spcprow(il)*rhsirow(il) * saverad
-    pa%pcpn3hrow(il)= pa%pcpn3hrow(il) + spcprow(il)*rhsirow(il) * save3hr
-    pa%pcpnrol(il)  = spcprow(il)*rhsirow(il)
+    pa%pcpnrol(il)  = spcprow(il) * rhsirow(il)
+    pa%pcpnrow(il)  = pa%pcpnrow(il)   + pa%pcpnrol(il) * saverad
+    pa%pcpn3hrow(il)= pa%pcpn3hrow(il) + pa%pcpnrol(il) * save3hr
   end do
   !
   if (phys_options%pla) then
@@ -431,7 +429,7 @@
                     radj, arearow, dlonrow, depbrox, vddprox, vdsfrox,         &
                     zdmrow, zdhrow, vpdrow, tadprow, padrrow, rhoarow,         &
                     rhsirow, rpcprow, trpcrow, spcprow, tspcrow, fnrol, cdml,  &
-                    lfsdbrot, lfsfbrot, lfssbrot, asvdrot, asidrot, pregat,    &
+                    lfsdbrot, lfsfbrot, lfssbrot, asvdrot, asidrot,            &
                     kstart, kount, gmt, delt, iday, il1, il2, jlat,            &
                     islfd, izref, ials, savebeg, saverad, save3hr,             &
                     zsnmin, zsnmax1, zsnmax2, reff0_land)
@@ -446,7 +444,7 @@
                     sfctrow, sfcqrow, sfcurow, sfcvrow, sfchrow, znrol, smlt,   &
                     uref, vref, tsrow, qsrow, zref, zref, pressg,               &
                     padrrow, rhoarow, rhsirow, rpcprow, trpcrow, spcprow, tspcrow, &
-                    pregat, lfsdbrot, lfsfbrot, lfssbrot, asvdrot, asidrot,     &
+                    prerow, lfsdbrot, lfsfbrot, lfssbrot, asvdrot, asidrot,     &
                     radj, reff0_land, jlat, islfd, izref, ials, &
                     zsnmin, zsnmax1, zsnmax2, il1, il2, delt, savebeg, saverad)
   !***********************************************************************

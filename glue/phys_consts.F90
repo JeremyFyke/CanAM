@@ -28,6 +28,7 @@ module phys_consts
   !     * rgocp = rgas/(dry air specific heat)
   !     * fvort = vorticity of earth rotation.
   !
+  use, intrinsic :: iso_fortran_env, only: REAL64
   implicit none
   !
   !     * parameters used in AGCM (physics and dynamics !).
@@ -46,8 +47,8 @@ module phys_consts
   real, parameter :: cpresv = 1870.
   real, parameter :: rgasv  = 461.50            !< Ideal gas constant for water vapor \f$[J kg^{-1} K^{-1}]\f$
   !
-  real, parameter :: pi     = 3.1415926535898
-  ! real, parameter :: pi     = 4. * atan(1.0)
+  real, parameter :: pi     = 4. * atan(1.0)
+  real(kind=REAL64), parameter :: pi_8 = real(pi, REAL64)
 
   real, parameter :: rvord  = 0.622
   real, parameter :: tfrez  = 273.16            !< freezing temperature of fresh water or melting point of snow (k)

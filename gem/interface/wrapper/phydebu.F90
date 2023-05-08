@@ -16,26 +16,24 @@
 !/@*
 function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    use iso_c_binding
-   use rpn_comm_itf_mod, only: RPN_COMM_GRID
-   use wb_itf_mod, only: wb_get
-   use phy_status, only: PHY_ERROR, PHY_OK, phy_error_L
-   use phy_options, only: delt, jdateo
-   use phybus, only: entbus, perbus, dynbus, volbus
-   use phybusalloc, only: phybusalloc1
-   use ezgrid_mod, only: ezgrid_find_ij0
-   use phygridmap, only: phy_lcl_gid, drv_glb_gid
-   use gem_wrapper_mod, only: lcl_i0, lcl_j0, ptoit, mynode
-   use agcm_types_mod, only : phys_dims, phys_options, phys_diag
-   use msizes,    only : im, ntld, ntlk, ntwt, lonsz, &
-                         ilev, ilevp1, levs, lonsl, lonp, nlatj, &
-                         ilg, ilgz, ilgl, ilgk, ilgw, ilgm
-   use psizes_19, only : idist, ican, ilglc, ilgim, nxloc, ioxtyp, levox
-   use em_scenarios_defs, only : irefyra, irefyro, interp_ghgts
-   use xcw_data, only: calc_xcw_data
-   use radcons_mod, only : co2_ppm, set_mmr
-   use cosp_defs, only : use_vgrid
-   use phys_cosp_itf, only : llidar, lradar
-   use rad_force2, only : init_radforce_scenario, set_radforce_trop_idx
+   use rpn_comm_itf_mod,  only: RPN_COMM_GRID
+   use wb_itf_mod,        only: wb_get
+   use phy_status,        only: PHY_ERROR, PHY_OK, phy_error_L
+   use phy_options,       only: delt, jdateo
+   use phybus,            only: entbus, perbus, dynbus, volbus
+   use phybusalloc,       only: phybusalloc1
+   use agcm_types_mod,    only: phys_dims, phys_options, phys_diag
+   use msizes,            only: im, ntld, ntlk, ntwt, lonsz, &
+                                ilev, ilevp1, levs, lonsl, lonp, nlatj, &
+                                ilg, ilgz, ilgl, ilgk, ilgw, ilgm
+   use psizes_19,         only: idist, ican, ilglc, ilgim, nxloc, ioxtyp, levox
+   use em_scenarios_defs, only: irefyra, irefyro, interp_ghgts
+   use gwdtabl,           only: gwlooku3
+   use xcw_data,          only: calc_xcw_data
+   use radcons_mod,       only: co2_ppm, set_mmr
+   use cosp_defs,         only: use_vgrid
+   use phys_cosp_itf,     only: llidar, lradar
+   use rad_force2,        only: init_radforce_scenario, set_radforce_trop_idx
 
    implicit none
 !!!#include <arch_specific.hf>
@@ -115,7 +113,6 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
 #include <rmnlib_basics.hf>
    character(len=512) :: fstfile
    integer :: rad_iu, sv_iu, tracers_ou
-   integer :: lcl_lni, lcl_lnj
    integer :: ksalb
    real    :: pinv
    real*8  :: ptoit_8
@@ -130,6 +127,8 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    integer :: nuact
    integer :: nurad
    integer :: nupf
+
+   integer :: mynode
 
    integer, parameter :: bitness = bit_size(0_C_INTPTR_T)
    integer :: machine
@@ -154,7 +153,6 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
 
    ier = wb_get('model/Vgrid/ptop', ptoit_8)
    ier = wb_get('model/Vgrid/hybm', hybm, nlevs)
-   ptoit = ptoit_8
 
 ! --------------------------------------------------------
    ! Set 'msizes' fields
@@ -197,7 +195,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
 !     * define level which serves as interface between full l/w radiation
 !     * and more simplified code above ("lev1").
 !
-   call toplw(hybm, ptoit, p_nk-1)
+   call toplw(hybm, real(ptoit_8, kind=4), p_nk-1)
 !
 ! * Consistency checks for oxidants levels.
 !     * if oxidants are cmip6 ones on model thermodynamic levels, set levox to ilev
@@ -285,7 +283,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
      ! is SCINOCCA. Other options are HINES and MEDKLA (for Medvedev-Klaassen).
      write(6,*) "phydebu: choice of non-oro GWD scheme is ", trim(phys_options%scheme_nogwd)
 
-     call mamrad_init3(hybm, ptoit, co2_ppm)
+     call mamrad_init3(hybm, real(ptoit_8, kind=4), co2_ppm)
    end if
 
    if (phys_options%transient_aerosol_emissions) then
@@ -310,9 +308,6 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
       call read_solar_variability_gem(sv_iu, mynode)
       call open_close_fstfile(sv_iu, fstfile, 'C')
    end if
-
-   ! Set PE (MPI tile) grid indices
-   ier = ezgrid_find_ij0(phy_lcl_gid, drv_glb_gid, lcl_i0, lcl_j0, lcl_lni, lcl_lnj)
 
    ! CONSTRUCTION OF THE 4 MAIN BUSES DICTIONARIES:
    ! BUSENT, BUSDYN, BUSPER and BUSVOL

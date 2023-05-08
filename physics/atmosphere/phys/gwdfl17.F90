@@ -345,12 +345,27 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
   !   highest model level (although the 3-point vertical smoother lowers the
   !   turn-on of the drag by one level).
   ! ----------------------------------------------------------------------------
+  !     * look-up tables dp and tp
 
+  !       dp,tp - along-flow and normal-flow components of first gravity wave
+  !             launched.  the values depend on the aspect ratio of the
+  !             representative ellipse (gam) and the angle between the
+  !             minor axis of the ellipse and the direction of the flow
+  !             (uav,vav).
+  !     * the second wave may be obtained from the same look-up tables dp,tp
+  !       with dp(psi,gam) -> dp(-psi,gam) and
+  !          tp(psi,gam) -> -tp(-psi,gam)
+  !       npsi,ngam - number of points used in dp,tp
+  !       dpsi,dgam - increments in each direction
+  !       psist,gamst - start values of psi and gam
+
+  use gwdtabl,     only : dp, tp, npsi, ngam, dpsi, dgam, psist, gamst
+  use phys_consts, only : grav, pi
+  !
   use phys_parm_defs, only : ap_gwd_fcrit, &   ! critical inverse Froude number (gwdfl17) \f$[unitless]\f$
                              ap_gwd_gphil, &   ! topographic sharpness parameter (gwdfl17) \f$[]\f$
                              ap_gwd_cdblk2d, & ! bulk drag coefficients for the 2D components of the sub-grid orography (gwdfl17) \f$[]\f$
                              ap_gwd_cdblk3d     ! bulk drag coefficients for the 3D components of the sub-grid orography (gwdfl17) \f$[]\f$
-
   implicit none
   integer, intent(in) :: idamp !< 1/0 on/off switch for strong excess velocity drag applied in CMAM runs at top
                                   !!  of the model for first two weeks of a simulation to prevent crashes \f$[dimensionless]\f$
@@ -381,7 +396,6 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
   real, intent(inout), dimension(ilg,ilev) :: tdox !< Net eastward gravity wave tendencies\f$[m/s^2]\f$
   real, intent(inout), dimension(ilg,ilev) :: tdoy !< Net northward gravity wave tendencies\f$[m/s^2]\f$
 
-
   !     * arrays which specify sub-grid scale topography
 
   !     env  - sub-grid standard deviation field
@@ -395,8 +409,6 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
 
   real, intent(in), dimension(ilg) :: env       !< Standard deviation of subgrid topography \f$[m]\f$
   real, intent(in), dimension(ilg) :: gam       !< Aspect ratio of representative ellipse 0<= GAM <=1 \f$[diemsionless]\f$
-  real, dimension(ilg) :: psim                  !< Angle that minor axis of ellipse makes with local model "i" coordinate
-                                                !! direction \f$[radians]\f$
   real, intent(in), dimension(ilg) :: alpha     !< Fraction of ENV associated with 2D ridge-like structure normal to
                                                 !! PSIM \f$[diemsionless]\f$
   real, intent(in), dimension(ilg) :: delta     !< Direction along principle axis of increasing slope of 2d
@@ -430,7 +442,6 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
                                                     !! drag processes \f$[m/s]\f$
   real, intent(inout), dimension(ilg,ilev) :: vfrow !< meridional-wind adjusted by all orographic, non-orographic,
                                                     !! and roof drag processes \f$[m/s]\f$
-
   !     * logical :: switches to control roof drag and envelop gw drag.
 
   logical, intent(in) :: dampfac
@@ -464,9 +475,6 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
 
   real :: bfac
   real :: brklev
-  real :: bvfmin
-  real :: cdblk2d
-  real :: cdblk3d
   real :: csm
   real :: csp
   real :: denom
@@ -474,7 +482,6 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
   real :: dflx
   real :: dfl
   real :: dft
-  real :: dmpscal
   real :: dpg
   real :: drg
   real :: drgb
@@ -487,7 +494,6 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
   real :: dz
   real :: dzp
   real :: enh
-  real :: enhance
   real :: fcrit
   real :: fcsq
   real :: fct1
@@ -497,14 +503,11 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
   real :: fr
   real :: frat
   real :: fs
-  real :: gphil
-  real :: grav
   real :: grsq
   real :: hb2d
   real :: hb3d
   real :: hbeff
   real :: hbtot
-  real :: hmin
   real :: hsq
   real :: hsqmax
   integer :: i
@@ -520,12 +523,9 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
   integer :: lengw
   integer :: lt
   integer :: lw
-  integer :: ngam
-  integer :: npsi
   real :: omega2
   real :: psisve
   real :: qvcrit
-  real :: radea
   real :: ratio
   real :: rfct
   real :: rft
@@ -536,27 +536,23 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
   real :: spng_depth
   real :: spng_coef
   real :: spsi
-  real :: taufac
   real :: tendfac
   real :: tfnc
   real :: tnd
   real :: tnd_max
   real :: umag
   real :: umm
-  real :: un
   real :: unitmx
   real :: unitmy
   real :: unitpx
   real :: unitpy
   real :: upp
-  real :: v0
   real :: vdm
   real :: vdmu
   real :: vdp
   real :: vdpu
   real :: velmod
   real :: velrat
-  real :: vmin
   real :: vtm
   real :: vtmu
   real :: vtp
@@ -566,7 +562,6 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
   real :: zav
   real :: zbreak
   real :: zdiff
-  real :: zero
   real :: zeta
   real :: zex
   real :: zscht
@@ -659,32 +654,9 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
   real, dimension(ilg) :: denfacp
   real, dimension(ilg) :: umav
 
+  real, dimension(ilg) :: psim   !< Angle that minor axis of ellipse makes with local model "i" coordinate
+                                 !! direction \f$[radians]\f$
   real, dimension(ilg) :: psim_sum
-
-  !     * look-up tables dp and tp
-
-  !       dp,tp - along-flow and normal-flow components of first gravity wave
-  !             launched.  the values depend on the aspect ratio of the
-  !             representative ellipse (gam) and the angle between the
-  !             minor axis of the ellipse and the direction of the flow
-  !             (uav,vav).
-  !     * the second wave may be obtained from the same look-up tables dp,tp
-  !       with dp(psi,gam) -> dp(-psi,gam) and
-  !          tp(psi,gam) -> -tp(-psi,gam)
-  !       npsi,ngam - number of points used in dp,tp
-  !       dpsi,dgam - increments in each direction
-  !       psist,gamst - start values of psi and gam
-
-  common /gwdtabl/pi,npsi,ngam,dpsi,dgam,psist,gamst, &
-                 dp(100,100),tp(100,100)
-  real*8 :: pi
-  real*8 :: dpsi
-  real*8 :: dgam
-  real*8 :: psist
-  real*8 :: gamst
-  real*8 :: dp
-  real*8 :: tp
-
   !
   !     * extra work arrays used for optimization
   !       izw,udu,udv,tv1,tv2,tv3,tv4,tv5,tv6,tf1
@@ -728,17 +700,19 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
   !     * taufac   = 1/(length scale).
   !     * hmin     = miminum envelope height required to produce gw rag.
   !     * v0       = value of wind that approximates zero.
-  !     * radea    = radius of earth (m)
   !     * gphil    = mountain sharpness number
   !     * cdblk    = drag coefficient for low-level blocking
 
-  data    vmin  /    2.0 /, v0       / 1.e-10 /, &
-         taufac/ 1.0e-5 /, hmin     /   3.0 /, &
-         zero  /    0.0 /, un       /    1.0 /, &
-         grav  /9.80616 /, dmpscal  / 6.5e+6 /, radea /6.37e+6/, &
-         enhance /3.0/
-  !
-  data    bvfmin /1.e-10/
+  real, parameter :: vmin = 2.0
+  real, parameter :: v0 = 1.e-10
+  real, parameter :: taufac = 1.0e-5
+  real, parameter :: hmin = 3.0
+  real, parameter :: zero = 0.0
+  real, parameter :: un = 1.0
+  real, parameter :: dmpscal = 6.5e+6  !(un-used)
+  real, parameter :: enhance = 3.0
+
+  real, parameter :: bvfmin = 1.e-10
   !-----------------------------------------------------------------------
 
   ! Import the adjustable parameters from the namelist into the routine
@@ -754,7 +728,7 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
   imcons = 1
   omega2 = 2. * 7.2722e-5
 
-  pih = pi/2
+  pih = pi * 0.5
 
   !     orientation of ellipse relative to due east, psim_east, and angle of
   !     due east relative to the local zonal direction, phie, used to set the
@@ -778,20 +752,12 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
     qvcrit = 90.
   end if
   !
-
-
-  !
-  !     * override gcm13 setting of gphil for mam runs
-  !
-  if (switch_mam) gphil = 1.0
-  !
   ilevm = ilev - 1
   dpg = dpsi * dgam
   grsq = grav ** 2
   !
   fcsq = fcrit ** 2
   brklev = 3 * pih
-
 
   !     get u,v on momentum base levels
 
@@ -808,9 +774,6 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
     u(i,ilev) = u(i,ilev - 1)
     v(i,ilev) = v(i,ilev - 1)
   end do ! loop 60
-
-
-
   !
   !     * test for application of gwd scheme
   !     * drag references the points where gw calculations will be done,
@@ -818,7 +781,6 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
   !     * ask for it and c- if envelope height >= hmin)
   !     * drag=1. for points that satisfy the above, else drag=-1.
   !
-
   lengw = 0
 
   if (envelop) then
@@ -836,12 +798,9 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
       izb(i) = ilev - 2
     end do ! loop 110
   end if
-
-
   !
   !     * initialize necessary arrays.
   !
-
   utendgw = zero
   vtendgw = zero
   utenddw = zero
@@ -851,9 +810,7 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
   um = urow
   vm = vrow
 
-
-  if (lengw == 0)                                        go to 500
-
+  if (lengw == 0) go to 500
   !
   !     * get vertical elevations z in meters
   !
@@ -891,14 +848,11 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
       zm(il,l) = zm(il,l + 1) + rog * tsgb(il,l) * log(p(il,l + 1)/p(il,l))
     end do
   end do ! loop 165
-
-
   !
   !     * get level index of base (izt) just below sd2
   !       izt will be at least ilev-1 in order that we average u,v,bvfreq etc.
   !       over at least the first two levels
   !
-
   do l = ilev - 2,2, - 1
     do il = il1,il2
       if (drag(il) > 0. .and. zm(il,l + 1) < sd2(il)) then
@@ -906,13 +860,9 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
       end if
     end do
   end do ! loop 170
-
-
-
   !
   !     * calculate  b v frequency
   !
-
   do l = 2,ilev
     do i = il1,il2
       if (drag(i) > 0.) then
@@ -928,8 +878,6 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
       bvm(i,1) = bvm(i,2)
     end if
   end do ! loop 190
-
-
 
   !     get bvfreq on momentum base levels
 
@@ -959,8 +907,6 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
     end do
   end do ! loop 200
 
-
-
   do l = 2,ilev
     do i = il1,il2
       if (drag(i) > 0.) then
@@ -970,7 +916,6 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
       end if
     end do
   end do ! loop 202
-
   !
   !     * evaluate averages up to height sd2
   !
@@ -1008,12 +953,9 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
       nouav(il) = nav(il)/sqrt(uav(il) ** 2 + vav(il) ** 2)
     end if
   end do ! loop 215
-
-
   !
   !     * perform last check on magnitude of wind to set value of drag.
   !
-
   do il = il1,il2
     if (drag(il) > 0.) then
       umav(il) = sqrt(uav(il) ** 2 + vav(il) ** 2)
@@ -1027,9 +969,7 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
     end if
   end do ! loop 220
 
-
-  if (lengw == 0)                                        go to 500
-
+  if (lengw == 0) go to 500
   !
   !     * determine next model level above height of potential
   !     * blocked layer. note that for cases in which the launch inverse
@@ -1037,7 +977,6 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
   !     * that is, the vertical flux of horizontal momentum is constant in at
   !     * least the first two levels.
   !
-
   do l = ilev - 2,2, - 1
     do il = il1,il2
       if (drag(il) > 0. .and. &
@@ -1046,9 +985,6 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
       end if
     end do
   end do ! loop 230
-
-
-
   !
   !     * get unit vector in direction of (uav,vav)
   !     * use look-up tables (dp,tp), which may be used to derive the
@@ -1060,7 +996,6 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
   !       dp and tp are interpolated to determine the components (vdp,vtp) of
   !       the first wave and the components (vdm,vtm) of the second wave.
   !
-
   do il = il1,il2
     if (drag(il) > 0.) then
       tfnc = sigx(il) * gphil * 0.25/env(il)
@@ -1070,14 +1005,11 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
       phi = atan2(vb(il),ub(il))
       cpsim(il) = cos(psim(il))
       spsim(il) = sin(psim(il))
-
-
       !
       !     * angle of wind from x-axis phi, and
       !       angle of the principle axis of the topography from x-axis psim
       !       determine the relative angle of separation psi=psim-phi
       !
-
       psi = psim(il) - phi
       psisve = psi
 
@@ -1086,12 +1018,10 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
       !
       if (psi > pih)  psi = psi - pi
       if (psi < - pih) psi = psi + pi
-
       !
       !     * now find indices, ipsi and igam,of dp and tp look-up
       !       tables that are just below the values of psi and gam
       !
-
       ipsi = (psi - psist)/dpsi + 1
       if (ipsi == npsi) ipsi = npsi - 1
       pwlo = psi - ((ipsi - 1) * dpsi + psist)
@@ -1111,12 +1041,10 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
       vtpu = ( gwhi * (pwhi * tp(igam,ipsi) + pwlo * tp(igam,ipsi + 1)) &
              + gwlo * (pwhi * tp(igam + 1,ipsi) + pwlo * tp(igam + 1,ipsi + 1)) ) &
              /dpg
-
       !
       !     * use symmetry to obtain values for second wave vdmu and vtmu
       !       from same look-up table
       !
-
       psi = - psi
       ipsi = (psi - psist)/dpsi + 1
       if (ipsi == npsi) ipsi = npsi - 1
@@ -1128,7 +1056,6 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
       vtmu = - ( gwhi * (pwhi * tp(igam,ipsi) + pwlo * tp(igam,ipsi + 1)) &
              + gwlo * (pwhi * tp(igam + 1,ipsi) + pwlo * tp(igam + 1,ipsi + 1)) ) &
              /dpg
-
       !
       !     * note: (vdpu,vtpu), (vdmu,vtmu) are vectors decomposed into a direction
       !            parallel to the wind, vdp,vdm      and a direction
@@ -1138,7 +1065,6 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
       !       this results in (vdp,vtp) and (vdm,vtm) which are wrt the model
       !       (x,y) (ie zonal and meridional directions)
       !
-
       vdp = (vdpu * ub(il) - vtpu * vb(il))
       vtp = (vdpu * vb(il) + vtpu * ub(il))
       vdm = (vdmu * ub(il) - vtmu * vb(il))
@@ -1197,17 +1123,11 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
       end if
     end if
   end do ! loop 250
-
-
-
-
-
   !
   !     * from here on we treat only single wave momentum fluxes
   !     * determine profiles of (negative) momentum flux for each wave
   !       taup and taum
   !
-
   do il = il1,il2
     if (drag(il) > 0.) then
       umag = uav(il) * uvdp(il) + vav(il) * uvtp(il)
@@ -1217,7 +1137,6 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
       tv1(il) = kp(il) * gops(il) * bfac * hpsq(il)
     end if
   end do ! loop 255
-
 
   do l = ilev,1, - 1
     do il = il1,il2
@@ -1291,16 +1210,11 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
     end do ! loop 350
 
   end if
-
-
-
   !
   !     * calculate gw tendencies (top and bottom layers first).
   !     * bottom layer keeps initialized value of zero.
   !     * apply gw drag on (um,vm) work arrays to be passed to vrtdfs.
   !
-
-
   !     below is the default for imcons=0 (i.e no forcing in upper layer)
   do i = il1,il2
     if (drag(i) > 0.) then
@@ -1338,10 +1252,6 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
       end if
     end do
   end do ! loop 370
-
-
-
-
   !     do upper layer for imcons=1
   !     in this case the flux is zero above the highest mid level
   !     and it is assummed that the horizontal wavenumber is constant
@@ -1402,7 +1312,6 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
   !     * also get wind normal to pa and store in gops
   !       since this array is not required any more
   !
-
   if (ibflg + idflg > 0 .and. iwflg >= 0) then
     do il = il1,il2
       if (drag(il) > 0.) then
@@ -1418,22 +1327,16 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
       end do
     end do ! loop 382
   end if
-
-
-
   !
   !     * low-level wave-breaking parameterization
   !
   if (idflg == 0 .or. iwflg < 0) goto 450
-
   !
   !     * check for drag enhancement due to wavebreaking near
   !       the surface
   !     * check for upslope flow on 2d topography
   !       and do not allow low-level breaking
   !
-
-
   do il = il1,il2
     if (drag(il) > 0.) then
       fr = nouav(il) * sd2(il)
@@ -1505,10 +1408,6 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
       end if
     end if
   end do ! loop 390
-
-
-
-
   !
   !     * now perform wkb integration in vertical
   !     * store model level just below breaking level in tv2(il)
@@ -1541,8 +1440,6 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
     end do
   end do ! loop 400
 
-
-
   do il = il1,il2
     if (drag(il) > 0. .and. &
         tv1(il) > 0.5) then
@@ -1559,7 +1456,6 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
       vm(il,l) = vm(il,l) + ztmst * vtenddw(il,l)
     end if
   end do ! loop 410
-
 
   do l = ilev,1, - 1
     do il = il1,il2
@@ -1581,11 +1477,7 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
     end do
   end do ! loop 420
 
-
 450 continue
-
-
-
   !
   !     * low-level blocking parameterization
   !
@@ -1670,8 +1562,6 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
       end if
     end do
   end do ! loop 470
-
-
   !
   !     * first do end-point tendencies of blocking layers
   !
@@ -1698,7 +1588,6 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
 
       umag = max(spsi &
              * (urow(il,lw) * cpsim(il) + vrow(il,lw) * spsim(il)),v0)
-
 
       !
       !     * set the maximum alowable tendecy based on umag
@@ -1758,7 +1647,6 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
 
       end if
 
-
       !
       !     * apply 3d blocking tendecies in direction normal to pa
       !
@@ -1784,8 +1672,6 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
     end if
 
   end do ! loop 480
-
-
 
   !
   !
@@ -1858,9 +1744,7 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
     end do
   end do ! loop 490
 
-
 500 continue
-
 
   do l = 1,ilev
     do i = il1,il2
@@ -1898,16 +1782,10 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
     end do
   end do
 
-
 1550 format(i4,5e24.17)
 1551 format(i4,2e24.17)
 
-
 124 format(i4,4e24.17)
-
-
-
-
 
   if (ifizgwd /= 0) then
 
@@ -1949,7 +1827,6 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
       end do
     end do ! loop 530
   end if
-
 
   !
   !     * apply roof drag.
@@ -2003,7 +1880,6 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
         end do
       end do ! loop 602
 
-
       !       * calculate zonal mean winds if using nonzonal sponge.
       !       * the use of chained latitudes means that the zonal average
       !       * must be calculated for each latitude.
@@ -2026,8 +1902,6 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
           dzav(i,l)  = dsum(l) / flonsl
         end do ! loop 610
       end do ! loop 620
-
-
 
       !       * use parabolic-shaped profile.
 

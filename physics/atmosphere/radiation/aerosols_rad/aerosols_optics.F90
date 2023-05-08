@@ -12,8 +12,7 @@
  contains
  subroutine aerosols_optics(aerin, exta055, exta, exoma, exomga, fa, absa, &
                      rh, dp, ipam, isvaod, idimr, il1, il2, ilg, lay,      &
-                     exb1, exb2, exb3, exb4, exb5, exbt, odb1, odb2, odb3, odb4, odb5, odbt, &
-                     ofb1, ofb2, ofb3, ofb4, ofb5, ofbt, abb1, abb2, abb3, abb4, abb5, abbt, &
+                     exb2, exb3, exbt, odb2, odb3, odbt, ofb2, ofb3, ofbt, abb2, abb3, abbt, &
                      exs1, exs2, exs3, exs4, exs5, exst, ods1, ods2, ods3, ods4, ods5, odst, &
                      ofs1, ofs2, ofs3, ofs4, ofs5, ofst, abs1, abs2, abs3, abs4, abs5, abst)
 
@@ -37,29 +36,17 @@
   real, intent(out), dimension(ilg,lay,nbs)  :: fa     !<
   real, intent(out), dimension(ilg,lay,nbl)  :: absa   !< Aerosol longwave absorption coefficient
 
-  real, intent(out), dimension(ilg), optional :: exb1 !<
   real, intent(out), dimension(ilg), optional :: exb2 !<
   real, intent(out), dimension(ilg), optional :: exb3 !<
-  real, intent(out), dimension(ilg), optional :: exb4 !<
-  real, intent(out), dimension(ilg), optional :: exb5 !<
   real, intent(out), dimension(ilg), optional :: exbt !<
-  real, intent(out), dimension(ilg), optional :: odb1 !<
   real, intent(out), dimension(ilg), optional :: odb2 !<
   real, intent(out), dimension(ilg), optional :: odb3 !<
-  real, intent(out), dimension(ilg), optional :: odb4 !<
-  real, intent(out), dimension(ilg), optional :: odb5 !<
   real, intent(out), dimension(ilg), optional :: odbt !<
-  real, intent(out), dimension(ilg), optional :: ofb1 !<
   real, intent(out), dimension(ilg), optional :: ofb2 !<
   real, intent(out), dimension(ilg), optional :: ofb3 !<
-  real, intent(out), dimension(ilg), optional :: ofb4 !<
-  real, intent(out), dimension(ilg), optional :: ofb5 !<
   real, intent(out), dimension(ilg), optional :: ofbt !<
-  real, intent(out), dimension(ilg), optional :: abb1 !<
   real, intent(out), dimension(ilg), optional :: abb2 !<
   real, intent(out), dimension(ilg), optional :: abb3 !<
-  real, intent(out), dimension(ilg), optional :: abb4 !<
-  real, intent(out), dimension(ilg), optional :: abb5 !<
   real, intent(out), dimension(ilg), optional :: abbt !<
   !
   real, intent(out), dimension(ilg), optional :: exs1 !<
@@ -230,29 +217,17 @@
   if (isvaod /= 0) then
      do i = il1, il2
       !
-        exb1(i) = 0.0
         exb2(i) = 0.0
         exb3(i) = 0.0
-        exb4(i) = 0.0
-        exb5(i) = 0.0
         exbt(i) = 0.0
-        odb1(i) = 0.0
         odb2(i) = 0.0
         odb3(i) = 0.0
-        odb4(i) = 0.0
-        odb5(i) = 0.0
         odbt(i) = 0.0
-        ofb1(i) = 0.0
         ofb2(i) = 0.0
         ofb3(i) = 0.0
-        ofb4(i) = 0.0
-        ofb5(i) = 0.0
         ofbt(i) = 0.0
-        abb1(i) = 0.0
         abb2(i) = 0.0
         abb3(i) = 0.0
-        abb4(i) = 0.0
-        abb5(i) = 0.0
         abbt(i) = 0.0
         !
         exs1(i) = 0.0

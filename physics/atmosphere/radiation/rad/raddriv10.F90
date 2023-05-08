@@ -21,7 +21,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
                      salbt, csalt, em0t, gtt, faret,                        &
                      colnum_sw, colnum_lw, max_sam, iseedrow, lcsw, lclw,   &
                      il1, il2, ilg, lay, lev, lev1, nxloc, ntile, cldwatmin,&
-                     ivers, jlat, kount, nbl, nbs, rrsq, solar_c,           &
+                     ivers, jlat, kount, nbl, nbs, rrsq, solar_c, pi,       &
                      use_mcica, lradforce, lrad_flux_profs, iactive_rt,     &
                      itilerad, lrefract, l_zero_lwsrc, nstrm)
   !
@@ -142,6 +142,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
   implicit none
 
   real, intent(in) :: cldwatmin  !< Minimum threshold for cloud water content \f$[kg/kg]\f$
+  real, intent(in) :: pi        !< Physical constant \f$[unitless]\f$
   real, intent(in) :: rrsq      !< ratio of square mean annual value orbital radius
                                 !< (due eccentricc orbit) to the current value \f$[unitless]\f$
   real, intent(in) :: solar_c   !< Solar constant \f$[unitless]\f$
@@ -545,7 +546,6 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
   real, dimension(4) :: band_gw
   !
   !=======================================================================
-  real, parameter :: pi =  3.1415926
   !
   !----------------------------------------------------------------------
   !     scale mean (annual) value of solar constant by rrsq accounting

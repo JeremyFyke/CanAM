@@ -1,6 +1,6 @@
 subroutine ctem_init(nlu,newfrac,prefrac,c_clim_time, &
                      month,iyear,iday, &
-                     lndcvryr1,lndcvryr2,lndcvrmod,lndcvr_offset, &
+                     lndcvryr2,lndcvrmod,lndcvr_offset, &
                      nlon,nlat,ijpak,gg)
   !
   !     * feb 29, 2016 - m.lazare. new routine based on first part of ctem_init.dk
@@ -15,42 +15,38 @@ subroutine ctem_init(nlu,newfrac,prefrac,c_clim_time, &
   implicit none
   !
   integer, intent(in) :: nlu ! i/o unit number for file that contains land cover + may be other variables
+  integer, intent(in) :: iyear ! compressed time year    (... -2, -1, 0, 1, 2....)
+  integer, intent(in) :: iday ! compressed time day     (1, 2, 3...   364, 365)  !< Julian calendar day of year \f$[day]\f$
+  integer, intent(in) :: ijpak
+  integer, intent(in) :: month ! extended time month     (1, 2, 3...  12)
+  integer, intent(in) :: lndcvrmod
+  integer, intent(in) :: lndcvr_offset
+  integer, intent(in) :: nlon
+  integer, intent(in) :: nlat
   !
-  !     * output fields:
-  !
-  real, intent(inout), dimension(ijpak,ntld,ictem) :: newfrac
-  real, intent(in), dimension(ijpak,ntld,ictem) :: prefrac
-  real, intent(inout), dimension(3,2) :: c_clim_time
-
-  integer*4 :: mynode
-  common /mpinfo/ mynode
+  integer, intent(inout) :: lndcvryr2
   !
   !     * i/o work array.
   !
   real, intent(in) :: gg( * )
   !
-  integer, dimension(12) :: mid_month_days
+  !     * output fields:
   !
-  integer, intent(in) :: iyear ! compressed time year    (... -2, -1, 0, 1, 2....)
-  integer, intent(in) :: iday ! compressed time day     (1, 2, 3...   364, 365)  !< Julian calendar day of year \f$[day]\f$
-  integer, intent(in) :: month ! extended time month     (1, 2, 3...  12)
+  real, intent(out), dimension(ijpak,ntld,ictem) :: newfrac
+  real, intent(out), dimension(ijpak,ntld,ictem) :: prefrac
+  real, intent(out), dimension(3,2) :: c_clim_time
   !
-  integer, intent(in) :: lndcvryr1
-  integer, intent(inout) :: lndcvryr2
-  integer, intent(in) :: lndcvrmod
-  integer, intent(in) :: lndcvr_offset
+  integer, dimension(12), parameter :: mid_month_days = &
+                                       [15, 46, 74, 105, 135, 166, 196, 227, 258, 288, 319, 349]
+  !
+  !
   integer :: monthl1
   integer :: tmestmp1
   integer :: tmestmp2
   integer :: nc4to8
-  integer, intent(in) :: ijpak
   integer :: k
   integer :: m
-  integer, intent(in) :: nlon
-  integer, intent(in) :: nlat
   !
-  data mid_month_days /15,46,74,105,135,166,196,227,258,288,319, &
- 349/
   !-----------------------------------------------------------------------------
   if (lndcvrmod == 12345) then
     lndcvryr2 = iyear + lndcvr_offset ! year for which we want to get the land cover

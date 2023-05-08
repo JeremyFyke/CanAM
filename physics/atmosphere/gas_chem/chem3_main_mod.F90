@@ -16,11 +16,12 @@ contains
                     acemphs, sfemrow, vddprow,             &
                     vdsfrow, sfsaphs, clifrow, heatch,     &
                     csalrol, ssadphs, pressg, shj, shtj,   &
-                    throw, tfrow, cszchem, dtadv, saverad, &
-                    iday, kount, il1, il2, msg, nbs)
+                    throw, tfrow, cszchem, delt, dtadv,    &
+                    saverad, iday, kount, il1, il2, msg, nbs)
 
-  ! NB: Called by physici.F90. Main point of entry for gas-phase chemistry.
-  !     Calls photolysis2.f, jayno.f, mamchmf2.f, chemheat.f.
+  ! Main point of entry for gas-phase chemistry.
+  ! Called by /physics/convection.F90 (which is called by physici.F90).
+  ! Calls photolysis2.f, jayno.f, mamchmf2.f, chemheat.f.
   ! ---------------------------------------------------------------------------
 
   use msizes, only          : ilg, ilev, ntrac
@@ -39,14 +40,14 @@ contains
   use chemistry_mod, only   : chemheat
   use mamchmf2_mod, only    : mamchmf2
   use chem_params_mod, only : jpntjv, nsfcem, nvdep, nchdg, nwflx, jpnrks, &
-                              vpavno, vpugc, vpmma, vpbltz, vppi, vpcv, linto3
-  use phys_consts, only : grav, rgas
+                              vpavno, vpugc, vpbltz, vppi, vpcv
+  use phys_consts, only : grav, rgas, mma_g
 
   implicit none
 
   integer, intent(in) :: iday, kount, il1, il2, msg, nbs
 
-  real, intent(in) :: dtadv, saverad
+  real, intent(in) :: delt, dtadv, saverad
   real, dimension(ilg), intent(in) :: cszchem, pressg, vdsfrow
 
   real, dimension(ilg,ilev),   intent(in) :: acemphs, clifrow, sfsaphs
@@ -56,13 +57,13 @@ contains
   real, dimension(ilg,nvdep) , intent(in) :: vddprow
   real, dimension(ilg,nbs)   , intent(in) :: csalrol
 
-  real, dimension(ilg,ilev) , intent(inout) :: qrow
-  real, dimension(ilg,ilev) , intent(out)   :: heatch
+  real, dimension(ilg,ilev), intent(inout)  :: qrow
   real, dimension(ilg,ntrac), intent(inout) :: chltrow, chlsrow
   real, dimension(ilg,nwflx), intent(inout) :: wflxrow
   real, dimension(ilg,ilev,ntrac), intent(inout) :: xrow
   real, dimension(ilg,ilev,nchdg), intent(inout) :: chdgrow
 
+  real, dimension(ilg,ilev), intent(out)  :: heatch
   real, dimension(ilg,ilev,2), intent(out) :: csadrow
 
   ! Locally defined workspace
@@ -75,16 +76,22 @@ contains
   integer, dimension(ilg) :: indxtrp, indxlst
 
   integer :: i, k, n, idx, intwv, kst1, kst2
-  real :: prx1, prx2, qconst, rdelt, pre90em, sf6bc
+  real :: prx1, prx2, qconst, pre90em, sf6bc
+
+  ! For debugging
+  integer*4 :: mynode
+  common /mpinfo/ mynode
 
 ! -----------------------------------------------------------------------------
 
-  ! Add new parameter to determine interactive water option
-  if (linto3) then
+  ! The value of intwv formerly depended on LINTO3 being .true. But as this
+  ! routine is only called when chemistry is active, LINTO3 is always .true.,
+  ! and intwv can always be set as 1.
+  !if (linto3) then
     intwv = 1
-  else
-    intwv = 0
-  endif
+  !else
+  !  intwv = 0
+  !endif
 
   ! Convert water vapour from specific humidity to VMR
   do k = 1, ilev
@@ -117,7 +124,7 @@ contains
   !
   ! Using DELM as a workspace, calculate the temperature lapse rate dT/dZ
   ! in units of k/km.
-  prx1 = -0.001*vpugc/(vpmma*grav)
+  prx1 = -0.001 * vpugc / (mma_g*grav)
   do k = 2, ilev
     do i = il1, il2
       delm(i,k) = (throw(i,k) - throw(i,k-1)) / ( prx1*0.5*(throw(i,k)+throw(i,k-1)) &
@@ -140,7 +147,7 @@ contains
   do i = il1, il2
     do k = kst1, kst2, -1
       if (delm(i,k) >= -2.0 .and. 0.5*(delm(i,k-1) + delm(i,k-2)) >= -2.0 &
-                            .and. indxtrp(i) == 1) indxtrp(i)=k
+                            .and. indxtrp(i) == kst2) indxtrp(i)=k
     enddo
   enddo
 
@@ -157,7 +164,7 @@ contains
 
   ! For the chemistry routines, calculate the thickness of each model layer
   ! in molecules/cm^2.
-  prx1 = 1.0e-4 * vpavno / (grav*vpmma)
+  prx1 = 1.0e-4 * vpavno / (grav*mma_g)
   do k = 1, ilev
     do i = il1, il2
       delm(i,k) = prx1*(shtj(i,k+1) - shtj(i,k))*pressg(i)
@@ -179,7 +186,7 @@ contains
   ! COLUMN OZONE CALCULATION FOR J-VALUE CALCULATION.
   !
   ! Column-integrated in units of molecules/cm^2
-  qconst = vpavno * 1.0e-4 / (grav*vpmma)
+  qconst = 1.0e-4 * vpavno / (grav*mma_g)
 
   do i = il1, il2
     ozcrow(i,1) = xrow(i,1,ito3) * qconst * pressg(i) * shj(i,1)
@@ -258,7 +265,7 @@ contains
   call mamchmf2 (arj, ark, chltrow, chlsrow, chdgrow, csadrow, wflxrow,    &
                  emisln, acemphs, sfemrow, vddprow, vdsfrow, sfsaphs,      &
                  ssadphs, throw, airrow, delm, delzi, oxlfr, indxtrp,      &
-                 indxlst, dtadv, saverad, kount, il1, il2, msg,             &
+                 indxlst, dtadv, saverad, kount, il1, il2, msg,            &
           xrow(:,:,itox),xrow(:,:,itnx),  xrow(:,:,itc9),  xrow(:,:,itbx), &
           xrow(:,:,itn5),xrow(:,:,ithx),  xrow(:,:,itn7),  xrow(:,:,itt5), &
           xrow(:,:,ithb),xrow(:,:,itmm),  xrow(:,:,itco),  xrow(:,:,itha), &
@@ -304,19 +311,19 @@ contains
 
   ! Half-step of dry deposition
    do i = il1, il2
-     xrow(i,ilev,itx1) = xrow(i,ilev,itx1)*exp(-1.0*rdelt*vddprow(i,1)*delzi(i))
+     xrow(i,ilev,itx1) = xrow(i,ilev,itx1)*exp(-0.5*dtadv*vddprow(i,1)*delzi(i))
    enddo
 
   ! Full step of chemistry in the troposphere
   do i = il1, il2
     do k = indxtrp(i), ilev
-      xrow(i,k,itx1) = xrow(i,k,itx1) * exp(-2.0*rdelt*oxlfr(i,k))
+      xrow(i,k,itx1) = xrow(i,k,itx1) * exp(-1.0*dtadv*oxlfr(i,k))
     enddo
   enddo
 
   ! Half-step of dry deposition
   do i = il1, il2
-    xrow(i,ilev,itx1) = xrow(i,ilev,itx1) * exp(-1.0*rdelt*vddprow(i,1)*delzi(i))
+    xrow(i,ilev,itx1) =xrow(i,ilev,itx1) * exp(-0.5*dtadv*vddprow(i,1)*delzi(i))
   enddo
   !
   ! The E90 tracer
@@ -330,7 +337,7 @@ contains
   pre90em = 2.68470243e+11
 
   ! Half-step of emissions into the bottom two layers
-  prx1 = 0.5 * pre90em * rdelt
+  prx1 = 0.25 * pre90em * dtadv
   do k = ilev-1, ilev
     do i = il1, il2
       xrow(i,k,itx2) = xrow(i,k,itx2) + prx1/delm(i,k)
@@ -338,7 +345,7 @@ contains
   enddo
 
   ! Full step of chemistry
-  prx2 = exp( -2.0*rdelt/(90.0*86400.0) )
+  prx2 = exp( -1.0*dtadv/(90.0*86400.0) )
   do k = 1, ilev
     do i = il1, il2
       if(xrow(i,k,itx2) > 1.0e-16) xrow(i,k,itx2) = prx2*xrow(i,k,itx2)
@@ -346,7 +353,7 @@ contains
   enddo
 
   ! Half-step of emissions into the bottom two layers
-  prx1 = 0.5 * pre90em * rdelt
+  prx1 = 0.25 * pre90em * dtadv
   do k = ilev-1, ilev
     do i = il1, il2
       xrow(i,k,itx2) = xrow(i,k,itx2) + prx1/delm(i,k)
@@ -355,7 +362,7 @@ contains
 
   ! Modified age of air tracer: now using inert SF6-like tracer with a
   ! linearly increasing concentration at the surface.
-  sf6bc = 2.0e-12 + 2.0e-12*float(kount)*rdelt/(365.0*86400.0)
+  sf6bc = 2.0e-12 + 2.0e-12*float(kount)*delt/(365.0*86400.0)
   do k = ilev-6, ilev
     do i = il1, il2
       xrow(i,k,itx3) = sf6bc

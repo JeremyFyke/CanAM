@@ -92,7 +92,7 @@
   integer, parameter :: iorelax_sic  =  42   ! sic reference
   integer, parameter :: iorelax_sss  =  43   ! sss reference
 
-  ! if defined gaschem
+  ! if defined gas_chem
   integer, parameter :: nujtab1  = 28
   integer, parameter :: nujtab2  = 29
   integer, parameter :: nusfcem  = 30

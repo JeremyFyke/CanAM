@@ -5,7 +5,7 @@
 !
 subroutine hinesgw3 (ug,vg,th,tsg,pressg,sgj,shj,shxkj,dsgj, &
                      radj,utendgw,vtendgw,heat,diffco,urms, &
-                     rgas,rgocp,ilev,il1,il2,ilg,nazmth)
+                     grav, rgas,rgocp,ilev,il1,il2,ilg,nazmth)
   !
   !     ********************************************************************
   !     * this routine calculates the horizontal wind tendencies,
@@ -32,27 +32,16 @@ subroutine hinesgw3 (ug,vg,th,tsg,pressg,sgj,shj,shxkj,dsgj, &
   !     *                        nonzero m_min for different slopes are used)
 
   implicit none
-  real :: bvfreq_min
-  real :: dttdsf
-  real :: hscal
-  integer :: i
-  integer :: ierror
-  integer :: jilev
-  integer :: jilg
-  integer :: l
-  integer :: n
-  integer, intent(in) :: nazmth
-  real :: ratio
-
   !     * input variables and arrays:
 
   integer, intent(in) :: ilev   !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  real, intent(in) :: grav  !< Gravity on Earth \f$[m s^{-2}]\f$
   real, intent(in) :: rgas   !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
   real, intent(in) :: rgocp   !< Ideal gas constant divided by heat capacity for dry air \f$[unitless]\f$
-  real :: grav !< Variable description\f$[units]\f$
+  integer, intent(in) :: nazmth
   real, intent(in), dimension(ilg,ilev) :: ug !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: vg !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: th !< Variable description\f$[units]\f$
@@ -126,6 +115,17 @@ subroutine hinesgw3 (ug,vg,th,tsg,pressg,sgj,shj,shxkj,dsgj, &
   real, dimension(ilg) :: wrk1
   real, dimension(ilg) :: wrk2
   real, dimension(nazmth) :: wrk3
+
+  real :: bvfreq_min
+  real :: dttdsf
+  real :: hscal
+  integer :: i
+  integer :: ierror
+  integer :: jilev
+  integer :: jilg
+  integer :: l
+  integer :: n
+  real :: ratio
 
   !     * flags to control printout:
   !     * ifl     = flag indicating first call to this routine ("SAVE" it)
@@ -207,7 +207,6 @@ subroutine hinesgw3 (ug,vg,th,tsg,pressg,sgj,shj,shxkj,dsgj, &
   !
   !     * specify constants needed for hines gwd calculations.
   !
-  grav = 9.80616
   jilg = ilg
   jilev = ilev
   levbot = ilev

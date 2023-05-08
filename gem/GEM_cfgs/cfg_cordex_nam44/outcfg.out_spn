@@ -30,8 +30,7 @@
  sortie_p([SICN,TBAS,GTO,GTA,SNO,SIC,AN,RHON,TV,TN,WVL,WVF,MV,TFX,GR,
            QFX,CHFX,CQFX,PBLT,TCV,PBLH,TG,WGL,WGF,FARE,SNOT,GTT]             , grid, 1, levels, 1, steps, 8)
 
- sortie_p([CLD,TACN,RH,CLW,CIC,OMET,STMX,STMN,SRHN,SRHX,SWX,SWXU,SWXV,
-           VIXX,XFXX,XKXX,XLXX]                                              , grid, 1, levels, 1, steps, 3)
+ sortie_p([CLD,TACN,RH,CLW,CIC,OMET,STMX,STMN,SRHN,SRHX,SWX,SWXU,SWXV]       , grid, 1, levels, 1, steps, 3)
 
  sortie_p([SRH,SWA,PWAT,DR,FSO,FSG,FSD,FSV,FSS,FSSC,FDLC,
            FDL,FLG,FSLO,CLDT,CLDO,FSGC,FLGC,FN,SMLT,CLWT,CICT,HFL,HFS,PCP,
@@ -42,8 +41,9 @@
            HFLV,HFLN,HFLG,ZN,PSA,FVN,
            FVG,SKYG,SKYN,HFCG,QFVG,HMFG,BEGL,BEGK,BEGO,BEGI,
            FSR,FSRC,OLR,OLRC,FSAM,FLAM,FSAN,FLAN,
-           OFSG,HSEA,WSNO,ZPND,GA,GFLX,HBL,ILMO,PET,ROFB,ROFS,UE,WTAB]       , grid, 1, levels, 1, steps, 8, accum)
+           OFSG,HSEA,WSNO,ZPND,GA,GFLX,HBL,ILMO,PET,ROFB,ROFS,UE,WTAB,
+           VIXX,XFXX,XKXX,XLXX]                                              , grid, 1, levels, 1, steps, 8, accum)
 
- sortie_p([PWM,QHM,QFM,QTM]                                                  , grid, 1, levels, 1, steps, 7, accum)
+ sortie_p([PWM,QHM,QFM,QTM,VMXX,VFXX,VHXX,VTXX]                              , grid, 1, levels, 1, steps, 7, accum)
 
 

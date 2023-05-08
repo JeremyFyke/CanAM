@@ -18,8 +18,8 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
                    ilev, ilevm, ilg, il1, il2,                           &
                    delt, ztmst, jlat, kount, lsvchem, lsvconv,           &
                    ifizcon, ntrac, itrac, ipam, lstag,                   &
-  ! Additional optional variable used by gas-phase chemistry:
-                   wflxrow, switch_gas_chem)
+  ! Additional variables used by gas-phase chemistry:
+                   switch_gas_chem, wflxrow, elnirow, elcgrow, elccrow, emisln)
   !
   !     * feb 27/2017 - m.lazare.    nups removed.
   !     * jun 24/2013 - k.vonsalzen/ new routine for gcm18:
@@ -258,7 +258,8 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   !  wg * zg       grid slice of gathered values of z.
   !     ******************************************************************
   !
-  use phys_consts,      only: grav, rgas, rgasv, cpres, hv, depth
+  use lightning_mod,    only: lflash
+  use phys_consts,      only: grav, rgas, rgasv, cpres, hv, depth, mma_kg
   use phys_parm_defs,   only: ap_c0fac
   use chem_params_mod,  only: nwflx, irnpos, chnrya, chnryb
   use tracers_info_mod, only: modl_tracers, iso2, iso4, ihpo, issa, issc, &
@@ -317,7 +318,18 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real, intent(inout)  , dimension(ilg)             :: cbmf !< Variable description\f$[units]\f$
   !
   ! Fields required for wet deposition of gas-phase chemical species:
-  real, dimension(ilg,nwflx), intent(out)           :: wflxrow
+  real, intent(out)    , dimension(ilg,nwflx)       :: wflxrow
+  ! Diagnostics for lightning:
+  real, intent(out)    , dimension(ilg)             :: elccrow
+  real, intent(out)    , dimension(ilg)             :: elcgrow
+  real, intent(out)    , dimension(ilg)             :: elnirow
+  !
+  ! 3D distribution of NOx emissions from lightning. For now this is not
+  ! calculated, so it cannot have intent(out). For now it is set explicitly to
+  ! zero in chem3_main_mod.F90 so it doesn't mess anything up
+  ! TO DO: Cyndi uses the name EMISLN as well and it might be good to call the
+  ! inactive gas-phase one something else, to avoid confusion.
+  real, intent(out)    , dimension(ilg,ilev)        :: emisln
   !
   !     * physics tendencies (only if ifizcon/=0):
   !
@@ -555,8 +567,15 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   integer,dimension(ilg)             :: ishall
   integer,dimension(ilg)             :: lpbl
 
-  c0fac = ap_c0fac
+  ! Arrays for the lightning parametrization included in gas-phase chemistry
+  real, dimension(ilg) :: cgfgat  !< gathered fraction of total flashes that are cloud-to-ground
+  real, dimension(ilg) :: flshgat !< gathered total flash rate (flashs/cm^2/sec)
+  real, dimension(ilg) :: elnigat !< vertically integrated NOx emission
+  real, dimension(ilg,ilev) :: emlngat !< 3-D lightning NOx emission in each model level (molec/cm^2/sec)
+
   !-----------------------------------------------------------------------
+  c0fac = ap_c0fac
+  !
   !     * initialize necessary arrays.
   !
   iu = 1
@@ -658,7 +677,13 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
      smcrow  = 0.0
   end if
 
-  if (switch_gas_chem) wflxrow(:, 1:2) = 0.0
+  ! Initialize gas-phase chemistry arrays
+  if (switch_gas_chem) then
+    wflxrow(:, 1:2) = 0.0
+    elnirow(:) = 0.0
+    elccrow(:) = 0.0
+    elcgrow(:) = 0.0
+  endif
   !
   if (itrac /= 0) then
     !
@@ -910,6 +935,25 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
       if(jt(k).eq.ilev.or. maxg(k).eq.1) mb(k)=0.
     end do ! loop 192
     !
+    if (switch_gas_chem) then
+      call lflash (emlngat, elnigat, flshgat, cgfgat, pressgg, pg, tg,  &
+                   zg, dp, mu, du, mb, jt, maxg, msg, 1, lengath)
+
+      do k = 1, lengath
+        elnirow(ideep(k)) = elnirow(ideep(k)) + elnigat(k)
+        elcgrow(ideep(k)) = elcgrow(ideep(k)) + cgfgat(k)*flshgat(k)
+        elccrow(ideep(k)) = elccrow(ideep(k)) + (1.0 - cgfgat(k))*flshgat(k)
+      enddo
+      !
+      ! Block for now; not passing lightning emissions to chemistry yet
+      emisln = 0.0
+!      do l = msg + 1, ilev
+!        do k = 1, lengath
+!          emisln(ideep(k),l) = emlngat(k,l)
+!        enddo
+!      enddo
+    endif   ! end conditional on switch_gas_chem
+    !
     do l = msg + 1,ilev
       do k = 1,lengath
         mu(k,l) = mu(k,l) * mb(k)
@@ -1152,11 +1196,12 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   end if
   !
   if (switch_gas_chem) then
-  ! * Wet deposition of nitrogen compounds by deep convection.
+    ! Wet deposition of nitrogen compounds by deep convection in units of
+    ! moles/m^2/sec. Assuming gas-phase species in volume mixing ratio.
     do k = 1, lengath
       il = ideep(k)
-      wflxrow(il,1) = wflxrow(il,1) + xsnk(k,irnpos(5))
-      wflxrow(il,2) = wflxrow(il,2) + xsnk(k,irnpos(2))
+      wflxrow(il,1) = wflxrow(il,1) + xsnk(k,irnpos(5)) / mma_kg
+      wflxrow(il,2) = wflxrow(il,2) + xsnk(k,irnpos(2)) / mma_kg
     enddo
   endif
   !
@@ -1352,11 +1397,11 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     end if
     !
     if (switch_gas_chem) then
-    ! Wet deposition of nitrogen compounds by shallow convection.
+      ! Wet deposition of nitrogen compounds by shallow convection.
       do k = 1, ilgg
         il = ishall(k)
-        wflxrow(il,1) = wflxrow(il,1) + xsnk(k,irnpos(5))
-        wflxrow(il,2) = wflxrow(il,2) + xsnk(k,irnpos(2))
+        wflxrow(il,1) = wflxrow(il,1) + xsnk(k,irnpos(5)) / mma_kg
+        wflxrow(il,2) = wflxrow(il,2) + xsnk(k,irnpos(2)) / mma_kg
       enddo
     endif
     !

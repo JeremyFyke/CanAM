@@ -22,6 +22,7 @@
   use psizes_19,        only: ilev, ntrac, im
   use times_mod,        only: delt
   use phys_consts,      only: grav
+
   implicit none
 
   real,    intent(in) :: dtadv   !< Advective timestep for atmospheric model \f$[seconds]\f$
@@ -70,7 +71,7 @@
   real, intent(in),    dimension(ilg)        :: cdm    !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg)        :: qfsrol !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg)        :: hfsrol !< Variable description\f$[units]\f$
-  real, intent(in),    dimension(ilg)        :: zspd   !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg)        :: zspd   !< wind speed at lowest model level sqrt(u**2+v**2) \f$[m s-1]\f$
 
 
   real    :: dtodt
@@ -235,9 +236,13 @@
 !
   if (phys_diag%canam_mach) then
      do il = il1,il2
-        pa%uerol(il)   = uerox(il)
         pa%ilmorol(il) = ilmorox(il)
+        pa%uerol(il)   = uerox(il)
      end do
+  end if
+
+
+  if (phys_diag%canam_mach) then
 !
 !     * sum up sampled condensation and deposition contributions from microphysics and vertical diffusion.
 !

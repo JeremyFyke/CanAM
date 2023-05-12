@@ -711,7 +711,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
 
   ! Local gas-phase chemistry variables
   real, dimension(ilg)        :: cszchem
-  real, dimension(ilg,ilev+1,2) :: trprtw
+  real, dimension(ilg,ilev,2) :: trprtw
   !
   !     * general internal work space.
   !

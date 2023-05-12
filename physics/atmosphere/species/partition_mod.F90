@@ -79,10 +79,11 @@ contains
 ! -----------------------------------------------------------------------------
   subroutine partition_pre(il1, il2, ihymrg, dtadv, xrow, trprtw)
 
-  ! This subroutine deals with treatments of basic chemical tracers.
+  ! This subroutine deals with treatments of basic chemical tracers and is only
+  ! called when gas-phase chemistry is active.
   ! Two species, NOx and HNO3, have sufficiently different reference
   ! concentrations in the troposphere and the stratosphere that they are
-  ! each partitioned when the gas-phase chemistry is active.
+  ! each partitioned into a tropospheric and a stratospheric tracer.
 
   use psizes_19
   use tracers_info_mod, only: itta, ittb, itn5, itnx
@@ -115,7 +116,8 @@ contains
     xlv1 = real(l)
     xlv2 = real(ihymrg)
     ctx1 = 8.208e+05*(xlv1/xlv2)**3 + 4.32e+04
-    prx1 = 1.0 - exp(-1.0*dtadv/ctx1)
+    prx1 = 1.0 - exp(-1.0*dtadv/ctx1)   ! 1007b
+    !prx1 = 1.0 - exp(-2.0*delt /ctx1)   ! gcm13e
 
     do il = il1, il2
       dx1 = (xrow(il,l,itta) - 1.0e-20)*prx1
@@ -132,7 +134,8 @@ contains
     xlv1 = real(ilev-l)
     xlv2 = real(ilev-ihymrg-1)
     ctx1 = 8.568e+5*(xlv1/xlv2)**3 + 7.2e+03
-    prx1 = 1.0 - exp(-1.0*dtadv/ctx1)
+    prx1 = 1.0 - exp(-1.0*dtadv/ctx1)   ! 1007b
+    !prx1 = 1.0 - exp(-2.0*delt /ctx1)   ! gcm13e
 
     do il = il1, il2
       dx1 = (xrow(il,l,itnx) - 1.0e-20)*prx1
@@ -149,8 +152,8 @@ contains
   ! to be used later.
   do l = 1, ilev
     do il = il1, il2
-      trprtw(il,l,1) = xrow(il,l,itnx)/(xrow(il,l,itnx) + xrow(il,l,itta))
-      trprtw(il,l,2) = xrow(il,l,itn5)/(xrow(il,l,itn5) + xrow(il,l,ittb))
+      trprtw(il,l,1) = xrow(il,l,itnx) / (xrow(il,l,itnx) + xrow(il,l,itta))
+      trprtw(il,l,2) = xrow(il,l,itn5) / (xrow(il,l,itn5) + xrow(il,l,ittb))
     enddo
   enddo
 
@@ -197,21 +200,22 @@ contains
         xrow(il,l,ittb) = 1.0e-20
       enddo
     enddo
+
+    do l = ihyfrc+1, ilev
+      do il = il1, il2
+        xrow(il,l,itta) = (1.0 - trprtw(il,l,1)) * xrow(il,l,itnx)
+        xrow(il,l,ittb) = (1.0 - trprtw(il,l,2)) * xrow(il,l,itn5)
+      enddo
+    enddo
+
+    do l = ihyfrc+1, ilev
+      do il = il1, il2
+        xrow(il,l,itnx) = trprtw(il,l,1) * xrow(il,l,itnx)
+        xrow(il,l,itn5) = trprtw(il,l,2) * xrow(il,l,itn5)
+      enddo
+    enddo
+
   endif
-
-  do l = ihyfrc+1, ilev
-    do il = il1, il2
-      xrow(il,l,itta) = (1.0 - trprtw(il,l,1))*xrow(il,l,itnx)
-      xrow(il,l,ittb) = (1.0 - trprtw(il,l,2))*xrow(il,l,itn5)
-    enddo
-  enddo
-
-  do l = ihyfrc+1, ilev
-    do il = il1, il2
-      xrow(il,l,itnx) = trprtw(il,l,1)*xrow(il,l,itnx)
-      xrow(il,l,itn5) = trprtw(il,l,2)*xrow(il,l,itn5)
-    enddo
-  enddo
 
   end subroutine partition_post
 

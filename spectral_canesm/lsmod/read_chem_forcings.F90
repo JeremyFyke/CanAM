@@ -14,7 +14,7 @@
   use times_mod,         only : iday, mday, mdayt, incd
   use tracers_info_mod,  only : itraflx, modl_tracers
   use em_scenarios_defs, only : irefmne, irefyre, irefyrv, irefmnv, irefyro, irefyra, &
-                                ioffyrv, ivtau
+                                ioffyrv, ivtau, num_em_aero, ind_bc, ind_oc, ind_sulf
 
   use chem_params_mod,   only : nlvarc, levssad
   use agcm_types_mod,    only : phys_options
@@ -193,7 +193,8 @@
                       oairpal, osfcpal, obiopal, oshipal, ostkpal, ofirpal, &
                       bairpak, bsfcpak, bbiopak, bshipak, bstkpak, bfirpak, &
                       bairpal, bsfcpal, bbiopal, bshipal, bstkpal, bfirpal, &
-                      lon1, nlat, incd, irefyra, iday, kount, ijpak, nutr, gll)
+                      lon1, nlat, incd, irefyra, iday, kount, ijpak, nutr,  & 
+                      num_em_aero, ind_bc, ind_oc, ind_sulf, gll)
     endif
   end if
 

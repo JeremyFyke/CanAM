@@ -24,6 +24,13 @@ module times_mod
 
   real    :: stepsm          !< Number of timesteps from current step to mid-month \f$[unitless]\f$
 
+  !
+  integer, dimension(14), parameter :: mid_month_days = &
+                          [ 0, 16, 46, 75,106,136,167,197,228,259,289,320,350,365]
+  integer, dimension(12), parameter :: lndcvr_mid_month_days = &       !<
+                          [15, 46, 74, 105, 135, 166, 196, 227, 258, 288, 319, 349]
+  integer, dimension(12), parameter :: start_days_of_months = &
+                          [1, 32, 60, 91, 121, 152, 182, 213, 244, 274, 305, 335]
   save
 end module times_mod
 !> \file

@@ -21,7 +21,7 @@
   use compar,           only : nrmfld, kextt, isdust, isdiag, isdnum
   use msizes,           only : ntraca, ntracn, ntld, ilev, ilg, ntrac, im
   use psizes_19,        only : ictem, ican, ignd, levozc, levwf, levair, nlklm, nrfp
-  use psizes_19,        only : nbs, nbl, levsa, levox, levoz
+  use psizes_19,        only : nbs, nbl, levsa, levox, levoz, lndcvrmod
   use tracers_info_mod, only : modl_tracers, num_agcm_tracers, indxa, indxna
   use chem_params_mod,  only : levssad, nlvarc, nchdg, nlso4, nsfcem, nvdep, nwflx
   use tracers_defs_mod, only : tr_hzd, tr_massc, tr_min, tr_monot

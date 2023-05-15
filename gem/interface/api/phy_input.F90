@@ -102,7 +102,6 @@ contains
       type(phyvar) :: myphyvar(1)
       real :: vmin, vmax
       logical :: prep_vinterp_done_L
-      integer :: F_step_c
 
       ! ---------------------------------------------------------------------
       call msg_verbosity_get(iverb)
@@ -251,15 +250,10 @@ contains
 !!$            print *,'(phy_input)0 ',trim(meta1%vname),icat,'/',icat1,':',trim(inname_S),meta1%nk,meta1%fmul ; call flush(6)
 
             nullify(data, data2)
-            if (F_step == 0) then
-               F_step_c = F_step
-            else
-               F_step_c = F_step + 1
-            end if
             if (input_type == 'GEM_4.8') then
-               istat = input_get(inputid, ivar, F_step_c, phy_lcl_gid, vgrid_S, data, data2, F_ovname1_S=inname_S, F_ovname2_S=inname2_S)
+               istat = input_get(inputid, ivar, F_step, phy_lcl_gid, vgrid_S, data, data2, F_ovname1_S=inname_S, F_ovname2_S=inname2_S)
             else
-               istat = inputio_get(inputobj, ivar, F_step_c, data, data2, &
+               istat = inputio_get(inputobj, ivar, F_step, data, data2, &
                     F_vgrid_S=vgrid_S, F_ovname1_S=inname_S, F_ovname2_S=inname2_S)
             endif
 !!$            print *,'(phy_input)1 ',trim(meta1%vname),icat,'/',icat1,':',trim(inname_S),meta1%nk,meta1%fmul ; call flush(6)

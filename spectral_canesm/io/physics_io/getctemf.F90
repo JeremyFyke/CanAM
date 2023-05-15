@@ -4,6 +4,7 @@ subroutine getctemf (nlu,newfrac,prefrac,c_clim_time,month,iday, &
   !     * feb 29, 2016 - m.lazare. new routine based on first part of ctem_interpol_land_cover.dk
   !     *                          to obtain next mid-month ctem vegetation fraction fields.
   !
+  use times_mod, only: lndcvr_mid_month_days, start_days_of_months
   implicit none
 
   integer, intent(in) :: nlu ! i/o unit number for file that contains land cover + may be other variables
@@ -34,10 +35,6 @@ subroutine getctemf (nlu,newfrac,prefrac,c_clim_time,month,iday, &
   integer :: m
   integer :: nc4to8
   !
-  integer, dimension(12), parameter :: start_days_of_months = &
-                          [1, 32, 60, 91, 121, 152, 182, 213, 244, 274, 305, 335]
-  integer, dimension(12), parameter :: mid_month_days = &
-                          [15, 46, 74, 105, 135, 166, 196, 227, 258, 288, 319, 349]
   integer :: monthp1
   integer :: tmestmp2
   integer :: lndcvryr1
@@ -58,20 +55,20 @@ subroutine getctemf (nlu,newfrac,prefrac,c_clim_time,month,iday, &
   end if
   !
   c_clim_time(1,1) = lndcvryr2
-  c_clim_time(2,1) = mid_month_days(month)
+  c_clim_time(2,1) = lndcvr_mid_month_days(month)
   c_clim_time(3,1) = 0.0
   !
   monthp1 = month + 1
   if (monthp1 /= 13) then
     tmestmp2 = lndcvryr2 * 100 + month + 1
     c_clim_time(1,2) = lndcvryr2
-    c_clim_time(2,2) = mid_month_days(month + 1)
+    c_clim_time(2,2) = lndcvr_mid_month_days(month + 1)
     c_clim_time(3,2) = 0.0
   else if (monthp1 == 13) then
     tmestmp2 = (lndcvryr2 + 1) * 100 + 1 ! january of next year
     if (tmestmp2 > 210012) tmestmp2 = 210012
     c_clim_time(1,2) = lndcvryr2 + 1
-    c_clim_time(2,2) = mid_month_days(1)
+    c_clim_time(2,2) = lndcvr_mid_month_days(1)
     c_clim_time(3,2) = 0.0
   end if
   !
@@ -90,4 +87,4 @@ subroutine getctemf (nlu,newfrac,prefrac,c_clim_time,month,iday, &
   end do
   !
   return
-end
+end subroutine getctemf

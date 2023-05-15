@@ -21,6 +21,7 @@ subroutine getmdayt(mdayt,mdayt1,iday,mon,mon1)
   !     * getwfh2,getach2 where month index (1-12) is used
   !     * instead in ibuf(2).
   !
+  use times_mod, only: mid_month_days
   implicit none
   !
   integer, intent(in)  :: iday   !< Julian calendar day of year \f$[day]\f$
@@ -29,7 +30,6 @@ subroutine getmdayt(mdayt,mdayt1,iday,mon,mon1)
   integer, intent(out) :: mon !< Variable description\f$[units]\f$
   integer, intent(out) :: mon1 !< Variable description\f$[units]\f$
   integer*4 :: mynode !<
-  integer, dimension(12) :: mmd !<
   integer :: l !<
   integer :: m !<
   integer :: n !<
@@ -51,16 +51,15 @@ subroutine getmdayt(mdayt,mdayt1,iday,mon,mon1)
   !
   common /mpinfo/ mynode
   !
-  data  mmd/ 16, 46, 75,106,136,167,197,228,259,289,320,350/
   !----------------------------------------------------------------------
   !     * get new mid-month day.
   !
   m=0
   do n=1,12
-    if (iday>=mmd(n)) m=n+1
+    if (iday>=mid_month_days(n+1)) m=n+1
   end do ! loop 5
   if (m==0 .or. m==13) m=1
-  mdayt=mmd(m)
+  mdayt=mid_month_days(m+1)
   mon=m
   if (mynode==0) write(6,6020) mdayt
   !
@@ -68,7 +67,7 @@ subroutine getmdayt(mdayt,mdayt1,iday,mon,mon1)
   !
   l=m-1
   if (l==0) l=12
-  mdayt1=mmd(l)
+  mdayt1=mid_month_days(l+1)
   mon1=l
   !---------------------------------------------------------------------
   6020 format('0',3x,' MDAYT RESET TO',i6)

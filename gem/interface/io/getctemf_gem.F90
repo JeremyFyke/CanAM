@@ -1,12 +1,13 @@
  subroutine getctemf_gem(c_clim_time, iyear, iday, lndcvryr2)
-  use msizes, only: lndcvr_offset, lndcvrmod
+  use msizes,    only: lndcvr_offset, lndcvrmod
+  use times_mod, only: lndcvr_mid_month_days
 
   implicit none
   !
   !     * output fields.
   !
-  real, dimension(3,2), intent(out)   :: c_clim_time !<
-  integer,              intent(inout) :: lndcvryr2 !<
+  real, dimension(3,2), intent(out) :: c_clim_time !<
+  integer,              intent(out) :: lndcvryr2 !<
   !
   !     * input variables.
   !
@@ -14,10 +15,6 @@
   integer, intent(in) :: iyear ! current model year
   !
   !     * internal.
-  !
-  integer, dimension(12), parameter :: mid_month_days = &       !<
-                          [16, 46, 75, 106, 136, 167, 197, 228, 259, 289, 320, 350]
-                         ! [15, 46, 74, 105, 135, 166, 196, 227, 258, 288, 319, 349]
   integer :: ii
   integer :: monthl1
   integer :: monthp1
@@ -32,7 +29,7 @@
      monthl1 = 0
      monthp1 = 0
      do ii = 1, 12
-        if (mid_month_days(ii) > iday) then
+        if (lndcvr_mid_month_days(ii) > iday) then
            monthp1 = ii
            monthl1 = ii - 1
            exit
@@ -42,25 +39,25 @@
         monthl1 = 12
         monthp1 = 1
         c_clim_time(1,1) = real(lndcvryr2)
-        c_clim_time(2,1) = real(mid_month_days(monthl1))
+        c_clim_time(2,1) = real(lndcvr_mid_month_days(monthl1))
         c_clim_time(3,1) = 0.0
         c_clim_time(1,2) = real(lndcvryr2+1)
-        c_clim_time(2,2) = real(mid_month_days(monthp1))
+        c_clim_time(2,2) = real(lndcvr_mid_month_days(monthp1))
         c_clim_time(3,2) = 0.0
      else if (monthp1 == 1) then
         monthl1 = 12
         c_clim_time(1,1) = real(lndcvryr2-1)
-        c_clim_time(2,1) = real(mid_month_days(monthl1))
+        c_clim_time(2,1) = real(lndcvr_mid_month_days(monthl1))
         c_clim_time(3,1) = 0.0
         c_clim_time(1,2) = real(lndcvryr2)
-        c_clim_time(2,2) = real(mid_month_days(monthp1))
+        c_clim_time(2,2) = real(lndcvr_mid_month_days(monthp1))
         c_clim_time(3,2) = 0.0
      else
         c_clim_time(1,1) = real(lndcvryr2)
-        c_clim_time(2,1) = real(mid_month_days(monthl1))
+        c_clim_time(2,1) = real(lndcvr_mid_month_days(monthl1))
         c_clim_time(3,1) = 0.0
         c_clim_time(1,2) = real(lndcvryr2)
-        c_clim_time(2,2) = real(mid_month_days(monthp1))
+        c_clim_time(2,2) = real(lndcvr_mid_month_days(monthp1))
         c_clim_time(3,2) = 0.
      end if
     !

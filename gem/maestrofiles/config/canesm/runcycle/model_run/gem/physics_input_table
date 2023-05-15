@@ -1,5 +1,3 @@
-in=PHIS; freq=0; search=GEOP;      hinterp=near;
-
 in=ALIC; freq=0; search=GEOP;      hinterp=near; levels= 1,5;
 in=ALVC; freq=0; search=GEOP;      hinterp=near; levels= 1,5;
 in=CLAY; freq=0; search=GEOP;      hinterp=near; levels= 1,3;
@@ -13,12 +11,7 @@ in=LNZ0; freq=0; search=GEOP;      hinterp=near; levels= 1,5;
 in=ORGM; freq=0; search=GEOP;      hinterp=near; levels= 1,3;
 in=ROOT; freq=0; search=GEOP;      hinterp=near; levels= 1,4;
 in=SAND; freq=0; search=GEOP;      hinterp=near; levels= 1,3;
-in=SOCI; freq=0; search=GEOP;      hinterp=near;
-in=GICN; freq=0; search=GEOP;      hinterp=near;
-in=LRIN; freq=0; search=GEOP;      hinterp=near;
-in=LRIM; freq=0; search=GEOP;      hinterp=near;
 
-in=SNO ; freq=0; search=GEOP;      hinterp=near;
 in=TBAR; freq=0; search=GEOP;      hinterp=near; levels= 1,3;
 in=THIC; freq=0; search=GEOP;      hinterp=near; levels= 1,3;
 in=THLQ; freq=0; search=GEOP;      hinterp=near; levels= 1,3;
@@ -88,8 +81,7 @@ in=SFIP; freq=hour,0,24; search=MINPUT;      hinterp=linear; tinterp=next;
 in=SBIP; freq=hour,0,24; search=MINPUT;      hinterp=linear; tinterp=next;
 in=OZ  ; freq=hour,0,24; search=MINPUT;      hinterp=linear; tinterp=next; levels= 1,49;
 
-in=FCNP; freq=hour,0,24; search=MINPUT;      hinterp=linear; tinterp=step; levels= 1,9;
-in=FCNN; freq=hour,0,24; search=MINPUT;      hinterp=linear; tinterp=next; levels= 1,9;
+in=FCNP; freq=0;         search=MINPUT;      hinterp=linear;               levels= 1,9;
 
 in=SWS1; freq=hour,0,24; search=MINPUT;      hinterp=linear; tinterp=next; levels= 1,70;
 in=SWS2; freq=hour,0,24; search=MINPUT;      hinterp=linear; tinterp=next; levels= 1,70;

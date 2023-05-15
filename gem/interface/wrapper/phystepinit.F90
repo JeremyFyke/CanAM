@@ -6,12 +6,13 @@
 subroutine phystepinit(phys_arrays, ni, nk, trnch)
   use psizes_19
   use clip_boundary_values
-  use times_mod,      only : kstart, kount
+  use times_mod,      only : kstart, kount, iday, gmt, lndcvr_mid_month_days
   use agcm_types_mod, only : phys_arrays_type
   use agcm_types_mod, only : options => phys_options
   use agcm_types_mod, only : diag_options => phys_diag
   use phy_options,    only : cplocn_l
   use tileinfo_mod,   only : iulak, irlwt, irlic, iowat, iosic
+  use ctem_time,      only : month
   use phys_consts,    only : grav, tfrez, gtfsw, sicmin
   use phybus
 
@@ -167,6 +168,14 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
                           F_quiet=.true., F_shortmatch=.false.)
      vmeta => myphyvar(1)%meta
      phys_arrays%sicnrow(1:ni) = vmeta%bptr(vmeta%i0:vmeta%in, trnch)
+
+     if (lndcvrmod == 12345) then
+        ! Load initial PREFROT and NEWFROT from the entry bus at initial time
+!        phys_arrays%prefrot = read_ent_bus_3d('FCNP_ENT', ni, ntld, ictem, trnch)
+        phys_arrays%newfrot = read_ent_bus_3d('FRAC_ENT', ni, ntld, ictem, trnch)
+     else
+        phys_arrays%newfrot(:, :, :) = phys_arrays%prefrot(:, :, :)
+     end if
 
      do k = 1, levox
         do i = 1, ni
@@ -658,10 +667,6 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
   call apply_clipping_gt_sic_sicn(gtrot_wat, gtano, phys_arrays%sicrow, phys_arrays%sicnrow, &
                                   phys_arrays%flndrow, ni, 1, ni, sicmin, gtfsw)
 
-  if (lndcvrmod /= 12345) then
-     phys_arrays%newfrot(:, :, :) = phys_arrays%prefrot(:, :, :)
-  end if
-
   if (kstart == kount) then
 !
 !ctem - initialize intercellular co2 concentrations to zero
@@ -700,6 +705,15 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
            end do
         end do
      end do
+
+  else
+
+     if (gmt == 0. .and. lndcvrmod == 12345 .and. &
+         iday == lndcvr_mid_month_days(month)) then
+        phys_arrays%prefrot(:, :, :) = phys_arrays%newfrot(:, :, :)
+        phys_arrays%newfrot = read_ent_bus_3d('FRAC_ENT', ni, ntld, ictem, trnch)
+     end if
+
   end if
 
  return
@@ -734,6 +748,37 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
     end do
 
  end function read_ent_bus_2d
+
+ function read_ent_bus_3d(fieldname, ni, ndim1, ndim2, jlat) result(array3d)
+    implicit none
+
+    integer,          intent(in) :: ni
+    integer,          intent(in) :: ndim1
+    integer,          intent(in) :: ndim2
+    integer,          intent(in) :: jlat
+    character(len=*), intent(in) :: fieldname
+
+    real, dimension(ni, ndim1, ndim2) :: array3d
+    integer :: icnt, ier, ii, jj, kk
+
+    ier = phymem_find(myphyvar, trim(fieldname), F_npath='V', F_bpath='E', &
+                      F_quiet=.true., F_shortmatch=.false.)
+    if (ier < 0) then
+       call xit('READ_ENT_BUS_3D', -1)
+    end if
+
+    vmeta => myphyvar(1)%meta
+    icnt = 0
+    do kk = 1, ndim2
+       do jj = 1, ndim1
+          do ii = 1, ni
+             array3d(ii, jj, kk) = vmeta%bptr(vmeta%i0 + icnt, jlat)
+             icnt = icnt + 1
+          end do
+       end do
+    end do
+
+ end function read_ent_bus_3d
 
 end subroutine phystepinit
 !> \file

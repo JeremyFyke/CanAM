@@ -122,6 +122,12 @@ amipdata_file=$(echo ${TASK_INPUT}/canam_gem_amip_input_dir/*${yyyy}* | xargs -n
 cp ${TASK_INPUT}/canam_gem_transient_dir/${transient_file} ${TASK_OUTPUT}/extra_input/canam_gem_forcings.fst
 ${TASK_BIN}/editfst -s ${TASK_INPUT}/canam_gem_amip_input_dir/${amipdata_file} -d ${TASK_OUTPUT}/extra_input/canam_gem_forcings.fst -i 0
 
+# Prepare Land cover input fields
+if [ $((10#$lndcvrmod)) == 12345  ] || [ ${run_start_year} == ${yyyy} ] ; then
+  source lndcvr_prep.sh
+  cp lndcvr_file.fst ${TASK_OUTPUT}/extra_input/
+fi
+
 if [ -L ${TASK_INPUT}/canam_gem_albtab_file ]; then
     ln -s ${TASK_INPUT}/canam_gem_albtab_file ${TASK_OUTPUT}/extra_input/albtab.fst
 fi

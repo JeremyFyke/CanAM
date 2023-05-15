@@ -12,6 +12,7 @@ subroutine ctem_init(nlu,newfrac,prefrac,c_clim_time, &
   !
   use psizes_19, only : ntld, ictem
   use io_labels, only : lctem
+  use times_mod, only : lndcvr_mid_month_days
   implicit none
   !
   integer, intent(in) :: nlu ! i/o unit number for file that contains land cover + may be other variables
@@ -36,9 +37,6 @@ subroutine ctem_init(nlu,newfrac,prefrac,c_clim_time, &
   real, intent(out), dimension(ijpak,ntld,ictem) :: prefrac
   real, intent(out), dimension(3,2) :: c_clim_time
   !
-  integer, dimension(12), parameter :: mid_month_days = &
-                                       [15, 46, 74, 105, 135, 166, 196, 227, 258, 288, 319, 349]
-  !
   !
   integer :: monthl1
   integer :: tmestmp1
@@ -55,17 +53,17 @@ subroutine ctem_init(nlu,newfrac,prefrac,c_clim_time, &
     if (monthl1 /= 0) then
       tmestmp1 = lndcvryr2 * 100 + monthl1
       c_clim_time(1,1) = real(lndcvryr2)
-      c_clim_time(2,1) = real(mid_month_days(monthl1))
+      c_clim_time(2,1) = real(lndcvr_mid_month_days(monthl1))
       c_clim_time(3,1) = 0.0
     else if (monthl1 == 0) then
       tmestmp1 = (lndcvryr2 - 1) * 100 + 12 ! december of last year
       c_clim_time(1,1) = real(lndcvryr2 - 1)
-      c_clim_time(2,1) = real(mid_month_days(12))
+      c_clim_time(2,1) = real(lndcvr_mid_month_days(12))
       c_clim_time(3,1) = 0.0
     end if
     tmestmp2 = lndcvryr2 * 100 + month
     c_clim_time(1,2) = real(lndcvryr2)
-    c_clim_time(2,2) = real(mid_month_days(month))
+    c_clim_time(2,2) = real(lndcvr_mid_month_days(month))
     c_clim_time(3,2) = 0.0
   else
     !

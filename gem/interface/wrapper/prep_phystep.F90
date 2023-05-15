@@ -15,7 +15,8 @@
    use agcm_types_mod,    only: options => phys_options
    use agcm_types_mod,    only: diag_options => phys_diag
    use times_mod,         only: delt, kstart, iday, lday, mday, mdayt, ndays, nsecs, &
-                                ktotal, incd, ifdiff, newrun, gmt, kount, stepsm
+                                ktotal, incd, ifdiff, newrun, gmt, kount, stepsm,    &
+                                mid_month_days
    use phys_consts,       only: daylnt
    use phy_get_field_mod, only: phy_get_field
    use mu_jdate_mod,      only: jdate_to_cmc, jdate_to_print, jdate_day_of_year, jdate_from_print
@@ -46,14 +47,10 @@
    integer :: istat
    integer :: mynode
    integer :: year
-   integer, dimension(14), parameter :: mmd = [ 0, 16, 46, 75,106,136,167,197,228,259,289,320,350,365]
    integer, dimension(12), parameter :: lmd = [32, 60, 91,121,152,182,213,244,274,305,335,1]
    integer, dimension(12), parameter :: nmd = [31,28,31,30,31,30,31,31,30,31,30,31]
 
    integer :: iscosp
-
-   integer, dimension(12), parameter :: start_days_of_months = &
-                                        [1,32,60,91,121,152,182,213,244,274,305,335]
 
    integer :: F_istat
    integer, parameter :: F_nvars = 14
@@ -87,7 +84,8 @@
    read(datetime_s(5:6), '(I2)') month
 
    do ii = 1, 13
-      if (iday >= mmd(ii) .and. iday < mmd(ii + 1)) mday = mmd(ii + 1)
+      if (iday >= mid_month_days(ii) .and. iday < mid_month_days(ii + 1)) &
+         mday = mid_month_days(ii + 1)
    end do
    if (mday == 365) mday=16
 
@@ -157,18 +155,15 @@
          istat = min(inputio_add(inputobj%cfg, 'in=SIC ; ' // trim(incfg_S)), istat)
          istat = min(inputio_add(inputobj%cfg, 'in=SICN; ' // trim(incfg_S)), istat)
       end if
+
       ! Add land cover fractions to the physics input list
-      incfg_S = '(prep_phystep) Adding land cover fractions to the input list'
-      if (mynode == 0) write(*, *) trim(incfg_S)
       if (lndcvrmod == 12345) then
-         freq_S = 'freq=hour,0,24; '
-      else
-         freq_S = 'freq=0; '
+         incfg_S = '(prep_phystep) Adding land cover fractions to the input list'
+         if (mynode == 0) write(*, *) trim(incfg_S)
+         freq_S = 'freq=week,0,2; '
+         incfg_S = 'search=MINPUT; hinterp=linear; tinterp=next; levels= 1,9;'
+         istat = min(inputio_add(inputobj%cfg, 'in=FRAC; ' // trim(freq_S) // trim(incfg_S)), istat)
       end if
-      incfg_S = 'search=MINPUT; hinterp=linear; tinterp=step; levels= 1,9;'
-      istat = min(inputio_add(inputobj%cfg, 'in=FCNP; ' // trim(freq_S) // trim(incfg_S)), istat)
-      incfg_S = 'search=MINPUT; hinterp=linear; tinterp=next; levels= 1,9;'
-      istat = min(inputio_add(inputobj%cfg, 'in=FCNN; ' // trim(freq_S) // trim(incfg_S)), istat)
 
       nbvar_input = inputio_nbvar(inputobj)
 
@@ -188,12 +183,9 @@
    !* Section 3: Per-Physics step input time-interpolations
    !---------------------------------------------------------------
    !
-   !  * get land cover for first step of each job (current and next month).
    !  * And, update ctem interpolation variables if have reach new
    !  * mid-month on final coupling step of day.
 
-!   if (first_call_L .or. (gmt == 0. .and. lndcvrmod == 12345 .and. &
-!                         iday == start_days_of_months(month)+14 )) then
    if ((lndcvrmod == 12345) .or. first_call_L) then
       call getctemf_gem(c_clim_time, year, iday, lndcvryr2)
    end if

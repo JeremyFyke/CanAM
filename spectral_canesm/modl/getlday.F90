@@ -10,15 +10,11 @@ subroutine getlday(lday,iday)
   !
   !     * sets "LDAY", ie first day ofnext target month.
   !
+  use times_mod, only: start_days_of_months
   implicit none
   !
-  integer*4 :: mynode !<
-  integer, dimension(12) :: nfdm !<
-  integer :: l !<
-  integer :: n !<
-  integer, intent(in) :: iday   !< Julian calendar day of year \f$[day]\f$
-  integer, intent(inout) :: lday   !< Julian calendar day of next first-day-of-month \f$[day]\f$
-  logical :: ok !<
+  integer, intent(in)  :: iday   !< Julian calendar day of year \f$[day]\f$
+  integer, intent(out) :: lday   !< Julian calendar day of next first-day-of-month \f$[day]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -33,24 +29,27 @@ subroutine getlday(lday,iday)
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
 
+  integer*4 :: mynode !<
+  integer :: l !<
+  integer :: n !<
+  logical :: ok !<
   !
   common /mpinfo/ mynode
   !
-  data nfdm/1,32,60,91,121,152,182,213,244,274,305,335/
   !---------------------------------------------------------------------
   !     * reset lday to first day of the next month.
   !
   l=0
   do n=1,12
-    if (iday>=nfdm(n)) l=n+1
+    if (iday>=start_days_of_months(n)) l=n+1
   end do
   if (l==13) l=1
-  lday=nfdm(l)
+  lday=start_days_of_months(l)
   if (mynode==0) write(6,6020) lday
   !---------------------------------------------------------------------
   6020 format('0',3x,' LDAY RESET TO',i6)
   return
-end
+end subroutine getlday
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

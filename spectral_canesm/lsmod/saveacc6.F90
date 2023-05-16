@@ -119,8 +119,7 @@
   use compak
   use cf_sites_defs
   use agcm_types_mod,   only : phys_options
-  use agcm_types_mod,    only : phys_diag
-  use em_scenarios_defs, only : ivtau
+  use agcm_types_mod,   only : phys_diag
 
   implicit none
   integer, intent(in)    :: ijpak
@@ -498,16 +497,6 @@
           end if
        end if
     end if
-    if (phys_diag%aodpth) then
-!         call putgg(odstpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ODST"), 1)
-!         call putgg(abstpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ABST"), 1)
-!         call putgg(odsvpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ODSV"), 1)
-!         call putgg(ofstpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("OFST"), 1)
-    end if
-  !        do l=1,nbs
-  !           call putgg(salbpal(1,l), lon1, ilat, khem, npgg, k, nupr,
-  !    1                                nc4to8("SALB"),l)
-  !        end do
 
     do l=1,ignd
       call putgg(tgpak(1,l), lon1, ilat, khem, npgg, k, nupr,  nc4to8("  TG"),lg(l))
@@ -2479,9 +2468,11 @@
 !
        if (phys_options%explvol) then
           call putgg(odbvpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ODBV"), 1)
-          call putgg(odsvpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ODSV"), 1)
           call pkzeros2(odbvpak,ijpak,   1)
-          call pkzeros2(odsvpak,ijpak,   1)
+          if (ivtau == 1) then
+             call putgg(odsvpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ODSV"), 1)
+             call pkzeros2(odsvpak,ijpak,   1)
+          end if
        end if
 
        if (.not. phys_options%pla) then

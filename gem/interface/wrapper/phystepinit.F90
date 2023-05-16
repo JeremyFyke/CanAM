@@ -12,6 +12,7 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
   use agcm_types_mod, only : diag_options => phys_diag
   use phy_options,    only : cplocn_l
   use tileinfo_mod,   only : iulak, irlwt, irlic, iowat, iosic
+  use em_scenarios_defs, only : ivtau
   use ctem_time,      only : month
   use phys_consts,    only : grav, tfrez, gtfsw, sicmin
   use phybus
@@ -92,7 +93,7 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
       endif IF_DEBUG
 
   ! Check that the (stratospheric aerosols) fields have been read into the entry bus before assigning them
-  if (options%explvol .and. any(phyinread_list_S == 'swe1_row')) then
+  if (options%explvol .and. ivtau == 2 .and. any(phyinread_list_S == 'swe1_row')) then
      phys_arrays%sw_ext_sa_rol(:, :, 1) = read_ent_bus_2d('SWE1_ROW', ni, levsa, trnch)
      phys_arrays%sw_ext_sa_rol(:, :, 2) = read_ent_bus_2d('SWE2_ROW', ni, levsa, trnch)
      phys_arrays%sw_ext_sa_rol(:, :, 3) = read_ent_bus_2d('SWE3_ROW', ni, levsa, trnch)
@@ -263,6 +264,31 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
               phys_arrays%pressure_sa_row(i, k) = phys_arrays%pressure_sa_rol(i, k)
            end do
         end do
+     end if
+
+     if (options%explvol) then
+        phys_arrays%troprow(:) = phys_arrays%troprol(:)
+
+        if (ivtau == 1) then
+           phys_arrays%vtaurow(:) = phys_arrays%vtaurol(:)
+
+        else if (ivtau == 2) then
+
+           phys_arrays%sw_ext_sa_row(:, :, :) = phys_arrays%sw_ext_sa_rol(:, :, :)
+           phys_arrays%sw_ssa_sa_row(:, :, :) = phys_arrays%sw_ssa_sa_rol(:, :, :)
+           phys_arrays%sw_g_sa_row(:, :, :) = phys_arrays%sw_g_sa_rol(:, :, :)
+
+           phys_arrays%lw_ext_sa_row(:, :, :) = phys_arrays%lw_ext_sa_rol(:, :, :)
+           phys_arrays%lw_ssa_sa_row(:, :, :) = phys_arrays%lw_ssa_sa_rol(:, :, :)
+
+           do k = 1,levsa
+              do i = 1, ni
+                 phys_arrays%w055_ext_sa_row(i, k) = phys_arrays%w055_ext_sa_rol(i, k)
+                 phys_arrays%w110_ext_sa_row(i, k) = phys_arrays%w110_ext_sa_rol(i, k)
+                 phys_arrays%pressure_sa_row(i, k) = phys_arrays%pressure_sa_rol(i, k)
+              end do
+           end do
+        end if
      end if
 
      do i = 1, ni

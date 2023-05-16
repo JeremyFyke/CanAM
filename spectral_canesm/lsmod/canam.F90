@@ -581,7 +581,7 @@ program canam
   !
   use phys_parm_defs,    only : pp_rdm_num_pert, print_phys_checksums
 
-  use em_scenarios_defs, only : ivtau, interp_ghgts
+  use em_scenarios_defs, only : interp_ghgts
   use agcm_relax,  only : relax_init, relax_input, relax_step, relax_dyn_read, &
                           relax_ocn_read, relax_ocn_clm_read, relax_tnd_write, &
                           relax_lnd_read, relax_lnd_clm_read
@@ -1635,7 +1635,7 @@ program canam
     ! ccc     write(6,*) "i,hoskf,unitf ",i,hoskf(i),unitf(i)
   end do
 !
-  call zeroacc4(ijpak, ivtau)
+  call zeroacc4(ijpak)
   !
   !--------------------------------------------------------------------------
   ! * Define all the time-invariant constants for the physics.
@@ -1769,13 +1769,11 @@ program canam
     ! NB: we send in '-1' instead of KOUNT so rstarth doesn't compare KOUNT to
     !     the one in the restart (this is already done in ingcm)
 
-    call rstarth (+1, nusp, lev,   ibuf,   ijpak,                              &
-                  -1,  lrlmt,   khem,     sg,     sh,  gll,                    &
-                delt,   iday,   lday,   mday,  mdayt,  ndays,  nsecs,  avgps,  &
-                imdh,  iyear,                                                  &
-                lay, icoord,  ptoit,  moist, itrvar, ivtau,                    &
-                tracna(1,inp), tracna(1,inm),                                  &
-                xsfxt, xsfxtc, xtvit0, xtvit, xsfxcorr,                        &
+    call rstarth (+1, nusp, lev,   ibuf,   ijpak,                       &
+                  -1,  lrlmt,  khem,   sg, sh, gll, avgps, imdh, iyear, &
+                lay, icoord,  ptoit,  moist, itrvar,                    &
+                tracna(1,inp), tracna(1,inm),                           &
+                xsfxt, xsfxtc, xtvit0, xtvit, xsfxcorr,                 &
                 p, c, t, es, pm, cm, tm, esm, ps, psm, phis, trac, tracm)
 
     ! WRITE OUT ARRAYS X WHICH CONTAIN X'(T).
@@ -2801,7 +2799,7 @@ program canam
                      four1p,    fourp1,  &
 #endif
                      alfmod, il1,  il2,   il1z, il2z, lev, dt, &
-                     tracna, ntrspec, inp,  ivtau, itrac, ptoit, ifax, trigs, &
+                     tracna, ntrspec, inp,  itrac, ptoit, ifax, trigs, &
                      ag, ah, bg, bh, acg, ach, bcg, bch, db, &
                      tficqj, tficxj, tmomj, totenerj, tphsxj, tracolj, tscalj, &
                      qmomj, scalj, bwgk, qfso, xsfx, xtvi, &
@@ -3567,14 +3565,12 @@ program canam
 
   !     * restart data is saved on file nurs before ending job.
 
-  call rstarth(-1, nusp, lev,   ibuf,   ijpak,                         &
-       kount,  lrlmt,   khem,     sg,     sh,   gll,                   &
-       delt,   iday,   lday,   mday,  mdayt,  ndays,  nsecs,  avgps,   &
-       imdh,  iyear,                                                   &
-       lay, icoord,  ptoit,  moist, itrvar, ivtau,                     &
-       tracna(1,inp), tracna(1,inm),                                   &
-       xsfxt, xsfxtc, xtvit0, xtvit, xsfxcorr,                         &
-       p, c, t, es, pm, cm, tm, esm, ps, psm, phis, trac, tracm)
+  call rstarth(-1, nusp, lev,   ibuf,   ijpak, kount,           &
+               lrlmt, khem, sg, sh, gll, avgps,  imdh,  iyear,  &
+               lay, icoord,  ptoit,  moist, itrvar,             &
+               tracna(1,inp), tracna(1,inm),                    &
+               xsfxt, xsfxtc, xtvit0, xtvit, xsfxcorr,          &
+               p, c, t, es, pm, cm, tm, esm, ps, psm, phis, trac, tracm)
 
   open(newunit=chksum_file_unit, file='agcm.final.state')
   call checksum_dynamic_state(p, c, t, es, ps, &

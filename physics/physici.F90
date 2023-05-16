@@ -14,7 +14,7 @@ contains
 subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
                    qorow, xorow, qtg, ttg, xtg, utg, vtg, &
                    sgj, shj, sgbj, shtj, dsgj, dshj,      &
-                   radj, arearow, dlonrow, ivtau, dtadv,  &
+                   radj, arearow, dlonrow, dtadv,         &
                    lev, il1, il2, ilgp, itrac, phys_arrays)
   !
   !     * Sep 07/2021 - B. Winter   - Added interface for gas-phase chemistry
@@ -598,7 +598,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilgp !< physics "chained latitude" dimension \f$[unitless]\f$
   integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
-  integer, intent(in) :: ivtau  !< Switch for type of stratospheric aerosol \f$[unitless]\f$
   integer, intent(in) :: jlat
   integer, intent(in) :: lev    !< Number of vertical levels plus 1 \f$[unitless]\f$
   !
@@ -901,7 +900,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   !=======================================================================
   !     * interpolate selected Physics input fields to current timestep.
   !
-  call input_interp(phys_arrays, ivtau, il1, il2, ilg)
+  call input_interp(phys_arrays, il1, il2, ilg)
   !
   !=======================================================================
   !     * scaling factors for saving accumulated fields.
@@ -1101,10 +1100,10 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
 !
 ! =============================================================================
 !
-  call radiation(phys_arrays, xrow, unotnd, rhc, pressg, shtj, shj, shxkj, dshj, dz,    &
-                 tfrow, hrow, qlwc, qiwc, qcwvar, rmixrol, smixrol, rrefrol, srefrol,   &
-                 zclf, zcdn, sclfrow_pre, scdnrow_pre, slwcrow_pre, bcyload, dlonrow,   &
-                 qc, lclw, lcsw,  lscosp, radj, kount, jlat, ipam, idimr, ivtau, israd, &
+  call radiation(phys_arrays, xrow, unotnd, rhc, pressg, shtj, shj, shxkj, dshj, dz,  &
+                 tfrow, hrow, qlwc, qiwc, qcwvar, rmixrol, smixrol, rrefrol, srefrol, &
+                 zclf, zcdn, sclfrow_pre, scdnrow_pre, slwcrow_pre, bcyload, dlonrow, &
+                 qc, lclw, lcsw,  lscosp, radj, kount, jlat, ipam, idimr, israd,      &
                  saverad, savebeg, save3hr, il1, il2, lev)
   !
   !=======================================================================

@@ -15,6 +15,7 @@
     use psizes_19,       only : ictem, ican, ignd, levozc, levwf, levair, nlklm, nrfp
     use rdmod,           only : nbs, nbl
     use chem_params_mod, only : levssad, nlvarc, nchdg, nlso4, nsfcem, nvdep, nwflx
+    use em_scenarios_defs, only : ivtau
 
     implicit none
     type(phys_arrays_type), intent(inout) :: pa

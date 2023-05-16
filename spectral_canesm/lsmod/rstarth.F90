@@ -5,10 +5,8 @@
 !
 
 subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
-                   lrlmt, khem, sg, sh, gll, &
-                   delt,iday, lday, mday,  mdayt, ndays,  nsecs,  avgps, &
-                   imdh, iyear, &
-                   lay, icoord,  ptoit,  moist, itrvar, ivtau, tnap, tnam, &
+                   lrlmt, khem, sg, sh, gll, avgps, imdh, iyear, &
+                   lay, icoord,  ptoit,  moist, itrvar, tnap, tnam, &
                    xsfxt, xsfxtc, xtvit0, xtvit, xsfxcorr, &
                    p, c, t, es, pm, cm, tm, esm, &
                    ps, psm, phis, trac, tracm)
@@ -216,12 +214,13 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
   !
   use agcm_config_mod,  only: agcm_options
   use agcm_types_mod,   only: phys_options
-  use agcm_types_mod,  only : phys_diag
+  use agcm_types_mod,   only: phys_diag
   use tracers_info_mod, only: spc_tracers, modl_tracers, ico2, indxa, indxna, &
                               offset_co2_mmr_lowlev, offset_co2_mmr_lowlevp,  &
                               xsrcrat, xsrcrm1, xpp, xp0, xpm, tficxm,        &
                               xsrc0,  xsrcm, xscl0, xsclm, wp0, wpm, wpp,     &
                               qscl0, qsclm, qsrc0, qsrcm, qsrcrat, qsrcrm1, tficqm
+  use times_mod,        only: delt, iday, lday, mday, mdayt, ndays, nsecs
 
   use tracers_defs_mod, only: itrlvf, itrlvs
 
@@ -237,28 +236,20 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
   implicit none
 
   real, intent(in) :: avgps
-  real, intent(in) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
 
   integer, intent(in) :: icoord
-  integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
   integer, intent(in) :: ijpak
   integer, intent(in) :: in
   integer, intent(in) :: itrvar
-  integer, intent(in) :: ivtau  !< Switch for type of stratospheric aerosol \f$[unitless]\f$
   integer, intent(in) :: imdh
   integer, intent(in) :: iyear
   integer, intent(in) :: khem
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
-  integer, intent(in) :: lday  !< Julian calendar day of next first-day-of-month \f$[day]\f$
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: lrlmt
   integer, intent(in) :: lu
-  integer, intent(in) :: mday  !< Julian calendar day of next mid-month \f$[day]\f$
-  integer, intent(in) :: mdayt  !< Julian calendar day of next mid-month for forcing fields \f$[day]\f$
   integer, intent(in) :: moist
-  integer, intent(in) :: ndays
-  integer, intent(in) :: nsecs
   real, intent(in) :: ptoit
   !
   ! * Arrays in common with gcm program (see ensuing comments for array sizes)
@@ -3363,21 +3354,6 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
               go to 500
             end if
 
-            ibuf(3) = nc4to8("TROP")
-            call rpkphs4(lu,troppak,   1,ibuf,lonsl,nlat,ilat,lev,lh, &
-                    gll, ok)
-            if (.not.ok) then
-              ibufbad=ibuf(3)
-              go to 500
-            end if
-
-            ibuf(3) = nc4to8("TROL")
-            call rpkphs4(lu,troppal,   1,ibuf,lonsl,nlat,ilat,lev,lh, &
-                    gll, ok)
-            if (.not.ok) then
-               ibufbad=ibuf(3)
-               go to 500
-            end if
            end if ! jbuf
           else if (ivtau == 2) then ! ethz data
            if (jbuf(3)/=nc4to8("SWE1")) then
@@ -3400,7 +3376,6 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
                 w110_ext_sa_pak(:,:) = w110_ext_sa_pal(:,:)
                 pressure_sa_pak(:,:) = pressure_sa_pal(:,:)
 
-                troppak(:)           = troppal(:)
            else
 
 ! read zonal fields
@@ -3571,28 +3546,29 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
               go to 500
             end if
 
-! read grid fields
-            call setlab(ibuf,nc4to8("GRID"),kount,-1,-1,lonsl+1,nlat, &
-                   khem,0)
-
-            ibuf(3) = nc4to8("TROP")
-            call rpkphs4(lu,troppak,   1,ibuf,lonsl,nlat,ilat,lev,lh, &
-                    gll, ok)
-            if (.not.ok) then
-              ibufbad=ibuf(3)
-              go to 500
-            end if
-
-            ibuf(3) = nc4to8("TROL")
-            call rpkphs4(lu,troppal,   1,ibuf,lonsl,nlat,ilat,lev,lh, &
-                    gll, ok)
-            if (.not.ok) then
-              ibufbad=ibuf(3)
-              go to 500
-            end if
-
            end if ! jbuf
           end if ! ivtau
+
+! read grid fields
+          call setlab(ibuf,nc4to8("GRID"),kount,-1,-1,lonsl+1,nlat, &
+                   khem,0)
+
+          ibuf(3) = nc4to8("TROP")
+          call rpkphs4(lu,troppak,   1,ibuf,lonsl,nlat,ilat,lev,lh, &
+                    gll, ok)
+          if (.not.ok) then
+            ibufbad=ibuf(3)
+            go to 500
+          end if
+
+          ibuf(3) = nc4to8("TROL")
+          call rpkphs4(lu,troppal,   1,ibuf,lonsl,nlat,ilat,lev,lh, &
+                  gll, ok)
+          if (.not.ok) then
+            ibufbad=ibuf(3)
+            go to 500
+          end if
+
     end if
 
     if (phys_options%pla .and. phys_options%pam) then

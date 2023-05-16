@@ -60,7 +60,7 @@
 !     * general diagnostic fields not under control of cpp directives
 !     * and not used in coupler.
 !
- subroutine zeroacc4(ijpak, ivtau)
+ subroutine zeroacc4(ijpak)
   use compak
   use agcm_types_mod,    only : phys_options
   use agcm_types_mod,    only : phys_diag
@@ -68,7 +68,6 @@
   implicit none
 
   integer, intent(in) :: ijpak
-  integer, intent(in) :: ivtau
 
   integer :: isf
   integer :: n
@@ -517,9 +516,11 @@
   if (phys_diag%aodpth) then
      if (phys_options%explvol) then
         call pkzeros2(odbvpak,ijpak,   1)
-        call pkzeros2(odsvpak,ijpak,   1)
         call pkzeros2(odbvpal,ijpak,   1)
-        call pkzeros2(odsvpal,ijpak,   1)
+        if (ivtau == 1) then
+           call pkzeros2(odsvpak,ijpak,   1)
+           call pkzeros2(odsvpal,ijpak,   1)
+        end if
      end if
      if (.not. phys_options%pla) then
         call pkzeros2(exb2pak,ijpak,   1)

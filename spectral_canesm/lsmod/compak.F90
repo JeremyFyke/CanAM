@@ -214,8 +214,9 @@
 module compak
 
   use psizes_19
-  use compar,          only : nrmfld, kextt, isdust, isdiag, isdnum
-  use chem_params_mod, only : levssad, nlvarc, nchdg, nlso4, nsfcem, nvdep, nwflx
+  use compar,            only : nrmfld, kextt, isdust, isdiag, isdnum
+  use chem_params_mod,   only : levssad, nlvarc, nchdg, nlso4, nsfcem, nvdep, nwflx
+  use em_scenarios_defs, only : ivtau
 
   implicit none
 

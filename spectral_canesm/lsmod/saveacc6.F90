@@ -587,42 +587,42 @@
     !     * save boundary layer output
     !
     if (phys_diag%switch_pbl_diag .and. phys_diag%switch_pbl_state_heights) then
-        do l=1,phys_diag%iz_pbl_state
+        do l=1,phys_diag%iz_pbl_momentum_state
           call putgg( upblpal(1,l), lon1, ilat, khem, npgg, k, nupr, &
-                      nc4to8("UBLI"), int(phys_diag%z_pbl_state(l)))
+                      nc4to8("UBLI"), int(phys_diag%z_pbl_momentum_state(l)))
         end do
-        do l=1,phys_diag%iz_pbl_state
+        do l=1,phys_diag%iz_pbl_momentum_state
           call putgg( vpblpal(1,l), lon1, ilat, khem, npgg, k, nupr, &
-                      nc4to8("VBLI"), int(phys_diag%z_pbl_state(l)))
+                      nc4to8("VBLI"), int(phys_diag%z_pbl_momentum_state(l)))
         end do
-        do l=1,phys_diag%iz_pbl_state
+        do l=1,phys_diag%iz_pbl_thermo_state
           call putgg( tpblpal(1,l), lon1, ilat, khem, npgg, k, nupr, &
-                      nc4to8("TBLI"), int(phys_diag%z_pbl_state(l)))
+                      nc4to8("TBLI"), int(phys_diag%z_pbl_thermo_state(l)))
         end do
-        do l=1,phys_diag%iz_pbl_state
+        do l=1,phys_diag%iz_pbl_thermo_state
           call putgg( qpblpal(1,l), lon1, ilat, khem, npgg, k, nupr, &
-                      nc4to8("QBLI"), int(phys_diag%z_pbl_state(l)))
+                      nc4to8("QBLI"), int(phys_diag%z_pbl_thermo_state(l)))
         end do
-        do l=1,phys_diag%iz_pbl_state
+        do l=1,phys_diag%iz_pbl_momentum_state
           call putgg( upblpak(1,l), lon1, ilat, khem, npgg, k, nupr, &
-                      nc4to8("UBLH"), int(phys_diag%z_pbl_state(l)))
+                      nc4to8("UBLH"), int(phys_diag%z_pbl_momentum_state(l)))
         end do
-        do l=1,phys_diag%iz_pbl_state
+        do l=1,phys_diag%iz_pbl_momentum_state
           call putgg( vpblpak(1,l), lon1, ilat, khem, npgg, k, nupr, &
-                      nc4to8("VBLH"), int(phys_diag%z_pbl_state(l)))
+                      nc4to8("VBLH"), int(phys_diag%z_pbl_momentum_state(l)))
         end do
-        do l=1,phys_diag%iz_pbl_state
+        do l=1,phys_diag%iz_pbl_thermo_state
           call putgg( tpblpak(1,l), lon1, ilat, khem, npgg, k, nupr, &
-                      nc4to8("TBLH"), int(phys_diag%z_pbl_state(l)))
+                      nc4to8("TBLH"), int(phys_diag%z_pbl_thermo_state(l)))
         end do
-        do l=1,phys_diag%iz_pbl_state
+        do l=1,phys_diag%iz_pbl_thermo_state
           call putgg( qpblpak(1,l), lon1, ilat, khem, npgg, k, nupr, &
-                      nc4to8("QBLH"), int(phys_diag%z_pbl_state(l)))
+                      nc4to8("QBLH"), int(phys_diag%z_pbl_thermo_state(l)))
         end do
-        call pkzeros2(upblpak,ijpak,phys_diag%iz_pbl_state)
-        call pkzeros2(vpblpak,ijpak,phys_diag%iz_pbl_state)
-        call pkzeros2(tpblpak,ijpak,phys_diag%iz_pbl_state)
-        call pkzeros2(qpblpak,ijpak,phys_diag%iz_pbl_state)
+        call pkzeros2(upblpak,ijpak,phys_diag%iz_pbl_momentum_state)
+        call pkzeros2(vpblpak,ijpak,phys_diag%iz_pbl_momentum_state)
+        call pkzeros2(tpblpak,ijpak,phys_diag%iz_pbl_thermo_state)
+        call pkzeros2(qpblpak,ijpak,phys_diag%iz_pbl_thermo_state)
     end if 
   end if
 

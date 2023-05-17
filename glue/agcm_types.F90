@@ -231,11 +231,11 @@ module agcm_types_mod
    logical :: switch_pbl_wind_gust           ! Switch to turn on diagnostic estimates of wind gusts
 
    ! Parameters for the planetary boundary layer
-   integer :: iz_pbl_state      ! Number of height levels for boundary layer state diagnostics
-   integer :: iz_pbl_gust       ! Number of height levels for wind gust diagnostics
+   integer :: iz_pbl_thermo_state      ! Number of height levels for boundary layer state diagnostics on thermodyamic variables
+   integer :: iz_pbl_momentum_state    ! Number of height levels for boundary layer state diagnostics on momentum variables 
 
-   real, allocatable, dimension(:) :: z_pbl_state  ! Heights above ground at which to evaluate the boundary layer state
-   real, allocatable, dimension(:) :: z_pbl_gust   ! Heights above ground at which to evaluate wind gusts
+   real, allocatable, dimension(:) :: z_pbl_thermo_state     ! Heights above ground at which to evaluate the thermodynamic boundary layer state
+   real, allocatable, dimension(:) :: z_pbl_momentum_state   ! Heights above ground at which to evaluate the momentum boundary layer 
 
    contains
    ! Initialization of the diagnostic class
@@ -449,6 +449,9 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
 end subroutine initialize_phys_options
 
 subroutine initialize_phys_diag( self, nml_unit, mynode )
+  use psizes_19, only : izpblm, izpblt
+  implicit none
+
   class(phys_diag_type), intent(inout) :: self      !< Contains all configurable parameters affecting phys_diag
   integer,               intent(in   ) :: nml_unit  !< Handle to the namelist file
   integer,               intent(in   ) :: mynode    !< MPI CPU tileg
@@ -625,8 +628,8 @@ subroutine initialize_phys_diag( self, nml_unit, mynode )
 
   !> Parameters for planetary boundary layer diagnostics
   !> Switches for branching within boundary layer diagnostics
-  logical :: switch_pbl_state_heights   = .false.    ! Switch to calculate state variables on predefined heights (z_pbl_state)
-  logical :: switch_pbl_wind_gust       = .false.    ! Switch to estimate wind gusts on predefined heights (z_pbl_gust)
+  logical :: switch_pbl_state_heights   = .false.    ! Switch to calculate state variables on predefined heights (z_pbl_thermo_state, z_pbl_momentum_state)
+  logical :: switch_pbl_wind_gust       = .false.    ! Switch to estimate wind gusts on predefined heights (z_pbl_momentum_state)
 
   !> Namelist for planatary boundary layer switches
   namelist / pbl_diag_switches / &
@@ -636,20 +639,20 @@ subroutine initialize_phys_diag( self, nml_unit, mynode )
   ! Carsten Abraham :  I have not identified a work around yet to define defaults
   !                    for the arrays of evaluating different heights in the
   !                    boundary layer -> Deji - any ideas?
-  integer :: iz_pbl_state         ! Dimension of the array z_pbl_state which prescribes heights to
-                                   ! evaluate boundary layer state variables
-  integer :: iz_pbl_gust          ! Dimension of the array z_pbl_wust which prescribes heights to
-                                   ! evaluate wind gusts in the boundary layer
+  integer :: iz_pbl_thermo_state    = 0   ! Dimension of the array z_pbl_thermo_state which prescribes heights to
+                                          ! evaluate boundary layer state variables
+  integer :: iz_pbl_momentum_state  = 0   ! Dimension of the array z_pbl_momentum_state which prescribes heights to
+                                          ! evaluate wind gusts in the boundary layer
   namelist / pbl_diag_init / &
-           iz_pbl_state, iz_pbl_gust
+           iz_pbl_thermo_state, iz_pbl_momentum_state
 
    !> Parameters for planetary boundary layer diagnostics
-  real, allocatable, dimension(:) :: z_pbl_state
-  real, allocatable, dimension(:) :: z_pbl_gust
+  real, allocatable, dimension(:) :: z_pbl_thermo_state
+  real, allocatable, dimension(:) :: z_pbl_momentum_state
 
   ! Namelist for parameters for planetary boundary layer diagnostics
   namelist / pbl_diag_param / &
-           z_pbl_state, z_pbl_gust
+           z_pbl_thermo_state, z_pbl_momentum_state
 
 
   ! Read in namelists from >>canam_settings<< file and overwrite defaults
@@ -696,8 +699,11 @@ subroutine initialize_phys_diag( self, nml_unit, mynode )
       end if
 
       !Initialize allocatable arrays
-      allocate(z_pbl_state (iz_pbl_state))
-      allocate(z_pbl_gust (iz_pbl_gust))
+      allocate(z_pbl_thermo_state (iz_pbl_thermo_state))
+      allocate(z_pbl_momentum_state (iz_pbl_momentum_state))
+
+      izpblt = iz_pbl_thermo_state
+      izpblm = iz_pbl_momentum_state
 
       rewind(nml_unit)
       read(nml_unit, nml=pbl_diag_param, iostat = istat)
@@ -834,14 +840,14 @@ subroutine initialize_phys_diag( self, nml_unit, mynode )
   if (switch_pbl_diag) then
     if (switch_pbl_state_heights) then
       self%switch_pbl_state_heights  = switch_pbl_state_heights
-      self%z_pbl_state               = z_pbl_state
-      self%iz_pbl_state              = iz_pbl_state
+      self%z_pbl_thermo_state        = z_pbl_thermo_state
+      self%iz_pbl_thermo_state       = iz_pbl_thermo_state
+      self%z_pbl_momentum_state      = z_pbl_momentum_state
+      self%iz_pbl_momentum_state     = iz_pbl_momentum_state
     end if
 
     if (switch_pbl_wind_gust) then
       self%switch_pbl_wind_gust      = switch_pbl_wind_gust
-      self%z_pbl_gust                = z_pbl_gust
-      self%iz_pbl_gust               = iz_pbl_gust
     end if
   end if
 

@@ -43,5 +43,9 @@ EOF
 done
 
 # Now add the lake mask and coord info from the reference lake data
-${TASK_BIN}/editfst -s ${lkn_iref_src} ${lkn_tref_src} -d lkn_data_file -i ./dir_coord
-${TASK_BIN}/editfst -s ${TASK_INPUT}/cslmamskfile -d lkn_data_file -i 0
+${TASK_BIN}/editfst -s ${lkn_tref_src} -d lkn_data_file -i ./dir_coord
+${TASK_BIN}/editfst -s ${TASK_INPUT}/cslmamskfile -d lkn_data_file -i << EOF
+ desire(-1,"AMSK",-1,-1,-1,-1,-1)
+ end
+EOF
+

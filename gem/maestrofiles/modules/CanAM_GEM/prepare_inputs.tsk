@@ -40,6 +40,8 @@ ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml diag_switches/xtrapla2=
 
 ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml phys_options/relax_lake=${relax_lake:-0}
 ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml phys_options/cslm_mod=${cslm_mod:-.false.}
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml relax_cslm_param/lake_ref_year=${lake_ref_year:-2004}
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml relax_cslm_param/lake_param=${lake_param:-0}
 
 ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml ctem_params/lndcvrmod=${lndcvrmod}
 
@@ -134,7 +136,7 @@ if [ -L ${TASK_INPUT}/pam_data_dir ]; then
 fi
 
 # Prepare Lake nudging input files
-if [ ${relax_lake} -gt 0 ] ; then
+if [ ${relax_lake} -gt 0 ] || [ ${lake_param} -gt 0 ] ; then
   source ${TASK_BIN}/lkn_prep_script
   mv lkn_data_file ${TASK_OUTPUT}/extra_input/
 fi

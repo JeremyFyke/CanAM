@@ -377,7 +377,7 @@ IF_BLOCK_END
   ! * Lake nudging
   !
 IF_BLOCK(options%relax_lake > 0)
-IF_BLOCK(PACKING_OPTION)
+IF_BLOCK(options%relax_lake == 1 .and. PACKING_OPTION)
   MKARR1DN(tref_row,         tref_pak,             ILG                   , ARCT, Reference lake teperature at current timestep [K]                                 ,  p, 1, )
   MKARR1DN(ifracref_row,     ifracref_pak,         ILG                   , ICON, Reference lake ice fraction at current timestep [-]                                   ,  p, 1, )
   MKARR1DN(amsk_row,         amsk_pak,             ILG                   , AMSK, Weight of lake nudging at current timestep [0 and 1]                                      ,  p, 1, )
@@ -1490,4 +1490,3 @@ IF_BLOCK(diag_options%switch_pbl_diag)
   MKARR2DN(qpblrol,          qpblpal,              ILG,diag_options%iz_pbl_state   , QBLI, Instantaneous specific humidity at heights above ground [kg/kg]                                   ,  p, 0, )
  IF_BLOCK_END
 IF_BLOCK_END
- 

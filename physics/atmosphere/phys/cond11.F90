@@ -892,7 +892,7 @@
       !
       ![CW] added for use in lightning subroutine
       dsrn(il,jk) = 1./(1.- qv(il,jk))
-      qrn(il,jk) = qc(il,jk) * dsrn(il,jk)
+      qrn(il,jk) = qc(il,jk) ! * dsrn(il,jk)
       !
       !       * diagnose liquid water static energy and total water
       !       * in the clear-sky environment of the cloud.

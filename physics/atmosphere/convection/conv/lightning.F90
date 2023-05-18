@@ -173,16 +173,21 @@ subroutine lightning (cape,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
 
 
   ! from total flashrate, set a fraction to cloud-to-ground and the rest cloud-to-cloud.
-  ! Note, global average c-to-g is 25% with 50% at high-lats and 10% in tropics. To be adjusted with a linear parameterization later.
-  do i=il1,il2
+ ! ! Note, global average c-to-g is 25% with 50% at high-lats and 10% in tropics. To be adjusted with a parameterization later.
+ ! do i=1,lengath
+ !    lat = radj(i) * 180.0 / pi  ! convert radians to degrees
+ !    if (abs(lat) > 55) then
+ !       cgfgat(i) = 0.5
+ !    else if (abs(lat) < 15) then
+ !       cgfgat(i) = 0.1
+ !    else
+ !       cgfgat(i) = 0.25
+ !    endif
+ ! enddo
+   ! Testing a linear parameterization of cloud-to-ground fraction
+   do i=1,lengath
      lat = radj(i) * 180.0 / pi  ! convert radians to degrees
-     if (abs(lat) > 55) then
-        cgfgat(i) = 0.5
-     else if (abs(lat) < 15) then
-        cgfgat(i) = 0.1
-     else
-        cgfgat(i) = 0.25
-     endif
+     cgfgat(i) = 0.1 + abs(lat) * 0.3/45 ! linear parameterization (0.1 at equator, 0.4 at 45 deg)
   enddo
 
   if (switch_gas_chem) then

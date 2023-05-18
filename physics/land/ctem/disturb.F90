@@ -162,7 +162,7 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
   real, intent(in)  :: fieldsm(ilg,ig) !<
   real, intent(in)  :: vmod(ilg) !<
   real, intent(in)  :: fcancmx(ilg,icc) !<
-  real, intent(in)  :: lightng(ilg) !< total lightning from climatology \f$[flashes/(km^2.year)]\f$ 
+  real, intent(in)  :: lightng(ilg) !< total (actually c-to-g fraction) lightning from climatology \f$[flashes/(km^2.year)]\f$ 
   real, intent(in)  :: elcgrow(ilg) !< cloud-to-ground lightning from CanAM \f$[flashes/(cm^2.sec)]\f$
   logical, intent(in) :: switch_lightning
   real, intent(in)  :: litrmass(ilg,icc+1) !<
@@ -693,7 +693,7 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
          c2glgtng(i)=elcgrow(i) * 3.154E17 ! factor to convert flashes/cm2/sec to flashes/km2/year
       else
         !use climatological lightning
-	c2glgtng(i)=0.25*lightng(i)
+	c2glgtng(i)=lightng(i)    ! [CW] removed the 0.25* factor b/c the input file has been pre-processed to be c-to-g
       end if
       
       if (c2glgtng(i)<=lwrlthrs) then

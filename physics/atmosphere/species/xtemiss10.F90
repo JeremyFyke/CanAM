@@ -12,7 +12,7 @@ subroutine xtemiss10(xemis, xrow, ilg, il1, il2, ilev, ntrac, ztmst, th, &
                      st17row, suz0row, pdsfrow, lsvdust, &
                      fallrow, fa10row, fa2row, fa1row, &
                      duwdrow, dustrow, duthrow, usmkrow, esdrow, &
-                     bsfrac, smfrac, lpam, sicn_crt, lsvchem, switch_new_duinit)
+                     bsfrac, smfrac, lpam, sicn_crt, lsvchem)
   !
   !     * this routine calculates the oceanic surface dms emission
   !     * (from specified concentrations), the surface dust emissions
@@ -167,7 +167,6 @@ subroutine xtemiss10(xemis, xrow, ilg, il1, il2, ilev, ntrac, ztmst, th, &
   logical, intent(in) :: lpam     !< Switch to use PAM aerosol scheme \f$[unitless]\f$
   logical, intent(in) :: lsvdust  !< Switch to save extra aerosol (dust) diagnostics \f$[unitless]\f$
   logical, intent(in) :: lsvchem  !< Switch to save extra chemistry diagnostics \f$[unitless]\f$
-  logical, intent(in) :: switch_new_duinit  !<
   real, intent(in) :: sicn_crt
   real, intent(in) :: ztmst
   !
@@ -324,11 +323,7 @@ subroutine xtemiss10(xemis, xrow, ilg, il1, il2, ilev, ntrac, ztmst, th, &
       end if
     end do ! loop 10
     !
-    if (switch_new_duinit) then
-      call duinit1(uth,srel,srelv,su_srelv) ! updated version of PAM/dust/duinit.F90 (Oct 2019, PAM commit 78460308)
-    else
-      call duinit0(uth,srel,srelv,su_srelv,cuscale) ! older version of PAM/dust/duinit.F90
-    endif
+    call duinit(uth,srel,srelv,su_srelv)
     !
     call dustemi3 &
      (flndrow,gtrowbs,pressg,dshj,smfrac,fnrol,bsfrac, &

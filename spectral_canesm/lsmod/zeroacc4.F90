@@ -618,6 +618,12 @@
       call pkzeros2(abs4pal,ijpak,   1)
       call pkzeros2(abs5pal,ijpak,   1)
       call pkzeros2(abstpal,ijpak,   1)
+
+      if (phys_diag%aodpth_masked) then
+         call pkzeros2(odm3pak,ijpak,   1)
+         call pkzeros2(odmtpak,ijpak,   1)
+         call pkzeros2(odmkpak,ijpak,   1)
+      end if
   end if
 
   if (phys_options%pla .and. phys_options%pam) then

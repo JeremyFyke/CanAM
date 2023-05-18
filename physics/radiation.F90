@@ -1243,6 +1243,18 @@
         pa%abs5row(il) = pa%abs5row(il) + pa%abs5rol(il)*saverad
         pa%abstrow(il) = pa%abstrow(il) + pa%abstrol(il)*saverad
      end do
+
+!   save the dust and total aerosol optical depth only for daytime/clear conditions
+!   save mask for aerosol optical depth only for daytime/clear conditions in odmk
+     if (phys_diag%aodpth_masked) then
+        do il=il1,il2
+           if (pa%cszrol(il) > 0.001 .and. pa%cldtrol(il) < 0.5) then
+              pa%odm3row(il) = pa%odm3row(il) + pa%ods3rol(il) * saverad
+              pa%odmtrow(il) = pa%odmtrow(il) + pa%odstrol(il) * saverad
+              pa%odmkrow(il) = pa%odmkrow(il) + 1.0 * saverad
+           end if
+        end do
+     end if
   end if
   !=======================================================================
   !     * accumulate the physical effects contributions.

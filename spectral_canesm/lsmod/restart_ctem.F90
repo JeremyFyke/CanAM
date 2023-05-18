@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 
-subroutine restart_ctem(in, lu, lev, ibuf, kount, khem, gll)
+subroutine restart_ctem(in, lu, lev, ibuf, kount, khem)
   !
   !     * may 21/2016 - m.lazare.    fcancpat removed (not used).
   !     * feb 14/2016 - m.lazare.    new version for gcm19, based on
@@ -29,10 +29,6 @@ subroutine restart_ctem(in, lu, lev, ibuf, kount, khem, gll)
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: lu
-  !
-  !     * work field for i/o.
-  !
-  real, intent(in) :: gll(*) !< Variable description\f$[units]\f$
   !
   !     * input/output work arrays (must be contiguous).
   !
@@ -87,7 +83,7 @@ subroutine restart_ctem(in, lu, lev, ibuf, kount, khem, gll)
     ntlc1=ntld*ictemp1
     ibuf(3) = nc4to8("CSOC")
     call rpkphs4(lu,soilcpat, ntlc1,ibuf,lonsl,nlat,ilat,lev, &
-                       lctem,gll,ok)
+                       lctem,ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
@@ -95,7 +91,7 @@ subroutine restart_ctem(in, lu, lev, ibuf, kount, khem, gll)
 
     ibuf(3) = nc4to8("CLTR")
     call rpkphs4(lu,litrcpat, ntlc1,ibuf,lonsl,nlat,ilat,lev, &
-                       lctem,gll,ok)
+                       lctem,ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
@@ -104,7 +100,7 @@ subroutine restart_ctem(in, lu, lev, ibuf, kount, khem, gll)
     ntlc=ntld*ictem
     ibuf(3) = nc4to8("CRTM")
     call rpkphs4(lu,rootcpat,  ntlc,ibuf,lonsl,nlat,ilat,lev, &
-                       lctem,gll,ok)
+                       lctem,ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
@@ -112,7 +108,7 @@ subroutine restart_ctem(in, lu, lev, ibuf, kount, khem, gll)
 
     ibuf(3) = nc4to8("CSTM")
     call rpkphs4(lu,stemcpat,  ntlc,ibuf,lonsl,nlat,ilat,lev, &
-                       lctem,gll,ok)
+                       lctem,ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
@@ -120,7 +116,7 @@ subroutine restart_ctem(in, lu, lev, ibuf, kount, khem, gll)
 
     ibuf(3) = nc4to8("CGLF")
     call rpkphs4(lu,gleafcpat, ntlc,ibuf,lonsl,nlat,ilat,lev, &
-                       lctem,gll,ok)
+                       lctem,ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
@@ -128,7 +124,7 @@ subroutine restart_ctem(in, lu, lev, ibuf, kount, khem, gll)
 
     ibuf(3) = nc4to8("CBLF")
     call rpkphs4(lu,bleafcpat, ntlc,ibuf,lonsl,nlat,ilat,lev, &
-                       lctem,gll,ok)
+                       lctem,ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
@@ -136,7 +132,7 @@ subroutine restart_ctem(in, lu, lev, ibuf, kount, khem, gll)
 
     ibuf(3) = nc4to8("HFHL")
     call rpkphs4(lu,fallhpat,  ntlc,ibuf,lonsl,nlat,ilat,lev, &
-                       lctem,gll,ok)
+                       lctem,ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
@@ -144,7 +140,7 @@ subroutine restart_ctem(in, lu, lev, ibuf, kount, khem, gll)
 
     ibuf(3) = nc4to8("HPAD")
     call rpkphs4(lu,posphpat,  ntlc,ibuf,lonsl,nlat,ilat,lev, &
-                       lctem,gll,ok)
+                       lctem,ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
@@ -152,7 +148,7 @@ subroutine restart_ctem(in, lu, lev, ibuf, kount, khem, gll)
 
     ibuf(3) = nc4to8("HLST")
     call rpkphs4(lu,leafspat,  ntlc,ibuf,lonsl,nlat,ilat,lev, &
-                       lctem,gll,ok)
+                       lctem,ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
@@ -160,7 +156,7 @@ subroutine restart_ctem(in, lu, lev, ibuf, kount, khem, gll)
 
     ibuf(3) = nc4to8("HGEF")
     call rpkphs4(lu,growtpat,  ntlc,ibuf,lonsl,nlat,ilat,lev, &
-                       lctem,gll,ok)
+                       lctem,ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
@@ -168,7 +164,7 @@ subroutine restart_ctem(in, lu, lev, ibuf, kount, khem, gll)
 
     ibuf(3) = nc4to8("HCST")
     call rpkphs4(lu,lastspat,  ntlc,ibuf,lonsl,nlat,ilat,lev, &
-                       lctem,gll,ok)
+                       lctem,ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
@@ -176,7 +172,7 @@ subroutine restart_ctem(in, lu, lev, ibuf, kount, khem, gll)
 
     ibuf(3) = nc4to8("HCRT")
     call rpkphs4(lu,lastrpat,  ntlc,ibuf,lonsl,nlat,ilat,lev, &
-                       lctem,gll,ok)
+                       lctem,ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
@@ -184,7 +180,7 @@ subroutine restart_ctem(in, lu, lev, ibuf, kount, khem, gll)
 
     ibuf(3) = nc4to8("HLAI")
     call rpkphs4(lu,thisylpat, ntlc,ibuf,lonsl,nlat,ilat,lev, &
-                       lctem,gll,ok)
+                       lctem,ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
@@ -197,7 +193,7 @@ subroutine restart_ctem(in, lu, lev, ibuf, kount, khem, gll)
     lctemx=ntld*5+1
     ibuf(3) = nc4to8("HSHL")
     call rpkphs4(lu,stemhpat(1,1,6),ntlc,ibuf,lonsl,nlat,ilat,lev, &
-                       lctem(lctemx),gll,ok)
+                       lctem(lctemx),ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
@@ -206,7 +202,7 @@ subroutine restart_ctem(in, lu, lev, ibuf, kount, khem, gll)
     roothpat=0.
     ibuf(3) = nc4to8("HRHL")
     call rpkphs4(lu,roothpat(1,1,6),ntlc,ibuf,lonsl,nlat,ilat,lev, &
-                       lctem(lctemx),gll,ok)
+                       lctem(lctemx),ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
@@ -217,7 +213,7 @@ subroutine restart_ctem(in, lu, lev, ibuf, kount, khem, gll)
     tempcpat=0.
     ibuf(3) = nc4to8("HTMP")
     call rpkphs4(lu,tempcpat,  ntlc,ibuf,lonsl,nlat,ilat,lev, &
-                       lctem,gll,ok)
+                       lctem,ok)
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
@@ -247,7 +243,7 @@ subroutine restart_ctem(in, lu, lev, ibuf, kount, khem, gll)
 
       ibuf(3) = nc4to8("ARCS")
       call rpkphs4(lu,cfluxcspat,ntld,ibuf,lonsl,nlat,ilat,lev, &
-                         lct,gll,ok)
+                         lct,ok)
       !
       if (.not.ok) then
         ibufbad=ibuf(3)
@@ -256,7 +252,7 @@ subroutine restart_ctem(in, lu, lev, ibuf, kount, khem, gll)
 
       ibuf(3) = nc4to8("ARCG")
       call rpkphs4(lu,cfluxcgpat,ntld,ibuf,lonsl,nlat,ilat,lev, &
-                         lct,gll,ok)
+                         lct,ok)
       if (.not.ok) then
         ibufbad=ibuf(3)
         go to 500
@@ -265,7 +261,7 @@ subroutine restart_ctem(in, lu, lev, ibuf, kount, khem, gll)
       ntlc=ntld*ictem
       ibuf(3) = nc4to8("CCG1")
       call rpkphs4(lu,co2cg1pat,ntlc,ibuf,lonsl,nlat,ilat,lev, &
-                         lctem,gll,ok)
+                         lctem,ok)
       if (.not.ok) then
         ibufbad=ibuf(3)
         go to 500
@@ -273,7 +269,7 @@ subroutine restart_ctem(in, lu, lev, ibuf, kount, khem, gll)
 
       ibuf(3) = nc4to8("CCG2")
       call rpkphs4(lu,co2cg2pat,ntlc,ibuf,lonsl,nlat,ilat,lev, &
-                         lctem,gll,ok)
+                         lctem,ok)
       if (.not.ok) then
         ibufbad=ibuf(3)
         go to 500
@@ -281,7 +277,7 @@ subroutine restart_ctem(in, lu, lev, ibuf, kount, khem, gll)
 
       ibuf(3) = nc4to8("CCS1")
       call rpkphs4(lu,co2cs1pat,ntlc,ibuf,lonsl,nlat,ilat,lev, &
-                         lctem,gll,ok)
+                         lctem,ok)
       if (.not.ok) then
         ibufbad=ibuf(3)
         go to 500
@@ -289,7 +285,7 @@ subroutine restart_ctem(in, lu, lev, ibuf, kount, khem, gll)
 
       ibuf(3) = nc4to8("CCS2")
       call rpkphs4(lu,co2cs2pat,ntlc,ibuf,lonsl,nlat,ilat,lev, &
-                         lctem,gll,ok)
+                         lctem,ok)
       if (.not.ok) then
         ibufbad=ibuf(3)
         go to 500
@@ -297,7 +293,7 @@ subroutine restart_ctem(in, lu, lev, ibuf, kount, khem, gll)
 
       ibuf(3) = nc4to8("FCOL")
       call rpkphs4(lu,fcolpat,   ntld,ibuf,lonsl,nlat,ilat,lev, &
-                         lct,gll,ok)
+                         lct,ok)
       if (.not.ok) then
         ibufbad=ibuf(3)
         go to 500

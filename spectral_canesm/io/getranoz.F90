@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine getranoz(ozpak,ozpal,name,lo,levoz,nlon,nlat, &
-                    incd,irefyr,iday,kount,ijpak,nuan,gg)
+                    incd,irefyr,kount,ijpak,nuan)
   !
   !     * april 17, 2015 - m.lazare.     cosmetic revision (same name kept)
   !     *                                to have "keeptim" common block
@@ -18,7 +18,6 @@ subroutine getranoz(ozpak,ozpal,name,lo,levoz,nlon,nlat, &
   !
   use msizes, only: ilat
   implicit none
-  integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
   integer, intent(in) :: ijpak
   integer, intent(in) :: incd
   integer, intent(in) :: irefyr
@@ -37,10 +36,6 @@ subroutine getranoz(ozpak,ozpal,name,lo,levoz,nlon,nlat, &
   !     * integer :: level index array for ozone.
   !
   integer, intent(in), dimension(levoz) :: lo !< Variable description\f$[units]\f$
-  !
-  !     * work space
-  !
-  real, intent(in) :: gg( * ) !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -55,119 +50,30 @@ subroutine getranoz(ozpak,ozpal,name,lo,levoz,nlon,nlat, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
 
-  real :: day1
-  real :: day2
-  real :: day3
-  integer :: i
-  integer :: ijpakx
-  integer :: imdh
-  integer :: isavdts
-  integer :: iyear
-  integer :: l
-  integer :: myrssti
-  real :: w1
-  real :: w2
-
   !--- mynode used to control i/o to stdout
   integer*4 :: mynode
   common /mpinfo/ mynode
 
-  !--- keeptime is required for iyear
-  common /keeptim/ iyear,imdh,myrssti,isavdts
-
   !--- local
-  integer :: year_prev
-  integer :: year_next
-  integer :: mon_prev
-  integer :: mon_next
   integer :: ib2p
   integer :: ib2n
-  integer :: curr_year
+  integer :: ijpakx
+  integer :: ll
+  integer, external :: nc4to8
+  real :: w1
+  real :: w2
+  real, dimension((nlon - 1) * ilat) :: array1d
 
-  !--- a list containing mid month days of the year
-  integer, parameter, dimension(12) :: mm_doy = (/ 16,46,75,106,136,167,197,228,259,289,320,350 /)
-
-  !--- a list containing mid month days for each month
-  integer, parameter, dimension(12) :: mm_dom = (/ 16,14,16,15,16,15,16,16,15,16,15,16 /)
   !----------------------------------------------------------------------
   !
   if (mynode == 0) then
     write(6, * )'    GETRANOZ: NEW OZONE REQUIRED'
   end if
 
-  !.....determine the year for which data is required
-  if (irefyr > 0) then
-    !--- when irefyr > 0 read emissions from the data file for
-    !--- a repeated annual cycle of year irefyr
-    curr_year = irefyr
-  else
-    !--- otherwise read time dependent emissions from the data
-    !--- file using iyear to determine the current year
-    curr_year = iyear
-  end if
+  ijpakx = (nlon - 1) * ilat
 
-  !.....check on iday
-  if (iday < 1 .or. iday > 365) then
-    if (mynode == 0) then
-      write(6, * )'GETRANOZ: IDAY is out of range. IDAY = ',iday
-    end if
-    call xit("GETRANOZ", - 1)
-  end if
+  call transients_io_params(irefyr, 0, ib2n, ib2p, w1, w2, "GETRANOZ", .false.)
 
-  !.....determine previous and next year/month, relative to iday
-  mon_prev = 0
-  if (iday >= 1 .and. iday < mm_doy(1)) then
-    year_prev = curr_year - 1
-    year_next = curr_year
-    mon_prev = 12
-    mon_next = 1
-  else if (iday >= mm_doy(12) .and. iday <= 365) then
-    year_prev = curr_year
-    year_next = curr_year + 1
-    mon_prev = 12
-    mon_next = 1
-  else
-    do i = 2,12
-      if (iday >= mm_doy(i - 1) .and. iday < mm_doy(i)) then
-        year_prev = curr_year
-        year_next = curr_year
-        mon_prev = i - 1
-        mon_next = i
-        exit
-      end if
-    end do
-  end if
-
-  if (mon_prev == 0) then
-    if (mynode == 0) then
-      write(6, * )'GETRANOZ: Problem setting year/month on IDAY = ',iday
-    end if
-    call xit("GETRANOZ", - 2)
-  end if
-
-  ! xxx
-  if (year_prev == 1849 .and. mon_prev == 12) then
-    year_prev = 1850
-    mon_prev = 12
-  end if
-  if (year_next == 2001 .and. mon_next == 1) then
-    year_next = 2000
-    mon_next = 1
-  end if
-  ! xxx
-
-  !--- determine time stamps (ibuf2 values) to be used to read
-  !--- appropriate data from the file
-  ! ib2p=1000000*year_prev+10000*mon_prev+100*mm_dom(mon_prev)
-  ! ib2n=1000000*year_next+10000*mon_next+100*mm_dom(mon_next)
-  ib2p = year_prev * 100 + mon_prev
-  ib2n = year_next * 100 + mon_next
-
-  if (mynode == 0) then
-    write(6, * )'GETRANOZ: year_prev,mon_prev,year_next,mon_next: ', &
-                        year_prev,mon_prev,year_next,mon_next
-    write(6, * )'GETRANOZ: ib2p,ib2n: ',ib2p,ib2n
-  end if
   !
   !     * get new boundary fields for next mid-month day.
   !
@@ -181,13 +87,13 @@ subroutine getranoz(ozpak,ozpal,name,lo,levoz,nlon,nlat, &
       !         * initialize target fields as well, although not used.
       !
       rewind nuan
-      do l = 1,levoz
-        call getggbx(ozpak(1,l),name,nuan,nlon,nlat,ib2n,lo(l),gg)
+      do ll = 1,levoz
+        call getggbx(array1d, name, nuan, nlon, nlat, ib2n, lo(ll))
+        ozpak(1:ijpakx, ll) = array1d(1:ijpakx)
       end do
       !
-      rewind nuan
-      do l = 1,levoz
-        call getggbx(ozpal(1,l),name,nuan,nlon,nlat,ib2n,lo(l),gg)
+      do ll = 1,levoz
+        ozpal(1:ijpakx, ll) = ozpak(1:ijpakx, ll)
       end do
 
     end if
@@ -201,44 +107,32 @@ subroutine getranoz(ozpak,ozpal,name,lo,levoz,nlon,nlat, &
       !         * start-up time. get fields for previous and target mid-month days.
       !
       rewind nuan
-      do l = 1,levoz
-        call getggbx(ozpak(1,l),name,nuan,nlon,nlat,ib2p,lo(l),gg)
+      do ll = 1,levoz
+        call getggbx(array1d, name, nuan, nlon, nlat, ib2p, lo(ll))
+        ozpak(1:ijpakx, ll) = array1d(1:ijpakx)
       end do
       !
+      !--- get field for next mid-month day
       rewind nuan
-      do l = 1,levoz
-        call getggbx(ozpal(1,l),name,nuan,nlon,nlat,ib2n,lo(l),gg)
+      do ll = 1,levoz
+        call getggbx(array1d, name, nuan, nlon, nlat, ib2n, lo(ll))
+        ozpal(1:ijpakx, ll) = array1d(1:ijpakx)
       end do
       !
-      !--- interpolate to current day
-      day1 = real(mm_doy(mon_prev))
-      day2 = real(iday)
-      day3 = real(mm_doy(mon_next))
-      if (day2 < day1) day2 = day2 + 365.
-      if (day3 < day2) day3 = day3 + 365.
-      w1 = (day2 - day1)/(day3 - day1)
-      w2 = (day3 - day2)/(day3 - day1)
-      if (mynode == 0) then
-        write(6, * ) &
-         'GETRANOZ: Interpolating at ',curr_year,' day',iday, &
-         ' between ',year_prev,' day',mm_doy(mon_prev), &
-         ' and ',year_next,' day',mm_doy(mon_next), &
-         ' using weights ',w1,w2
-      end if
       !
       ijpakx = (nlon - 1) * ilat
-      do l = 1,levoz
-        do i = 1,ijpakx
-          ozpak(i,l) = w1 * ozpal(i,l) + w2 * ozpak(i,l)
-        end do
+      do ll = 1,levoz
+         ozpak(1:ijpakx,ll) = w1 * ozpal(1:ijpakx,ll) + w2 * ozpak(1:ijpakx,ll)
       end do
     else
       !
       !         * this is in the middle of a run.
       !
+      !--- get field for next mid-month day
       rewind nuan
-      do l = 1,levoz
-        call getggbx(ozpal(1,l),name,nuan,nlon,nlat,ib2n,lo(l),gg)
+      do ll = 1,levoz
+        call getggbx(array1d, name, nuan, nlon, nlat, ib2n, lo(ll))
+        ozpal(1:ijpakx, ll) = array1d(1:ijpakx)
       end do
     end if
   end if

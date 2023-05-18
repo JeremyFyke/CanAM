@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine getwfh2(fbbcpak,fbbcpal,nlon,nlat,levwf,incd,iday, &
-                   mday,mday1,mon,mon1,kount,ijpak,nuan,lf,gg)
+                   mday,mday1,mon,mon1,kount,ijpak,nuan,lf)
   !
   !     * may 10/2012 - m.lazare. new version for gcm16:
   !     *                         - mdayt,mdayt1 passed in (as
@@ -37,8 +37,6 @@ subroutine getwfh2(fbbcpak,fbbcpal,nlon,nlat,levwf,incd,iday, &
   !
   real, intent(inout), dimension(ijpak,levwf) :: fbbcpak !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ijpak,levwf) :: fbbcpal !< Variable description\f$[units]\f$
-  !
-  real, intent(in) :: gg( * ) !< Variable description\f$[units]\f$
   !
   integer, intent(in), dimension(levwf) :: lf !< Variable description\f$[units]\f$
   !==================================================================
@@ -84,8 +82,7 @@ subroutine getwfh2(fbbcpak,fbbcpal,nlon,nlat,levwf,incd,iday, &
       !
       rewind nuan
       do   l = 1,levwf
-        call getggbx(fbbcpak(1,l),nc4to8("FBBC"),nuan,nlon,nlat,mon1, &
-                     levf(l),gg)
+        call getggbx(fbbcpak(1,l),nc4to8("FBBC"),nuan,nlon,nlat,mon1,levf(l))
       end do ! loop 8
       !
       do l = 1,levwf
@@ -109,15 +106,13 @@ subroutine getwfh2(fbbcpak,fbbcpal,nlon,nlat,levwf,incd,iday, &
       rewind nuan
       !
       do  l = 1,levwf
-        call getggbx(fbbcpak(1,l),nc4to8("FBBC"),nuan,nlon,nlat,mon1, &
-                     levf(l),gg)
+        call getggbx(fbbcpak(1,l),nc4to8("FBBC"),nuan,nlon,nlat,mon1,levf(l))
       end do ! loop 20
       !
       rewind nuan
       !
       do  l = 1,levwf
-        call getggbx(fbbcpal(1,l),nc4to8("FBBC"),nuan,nlon,nlat,mon, &
-                     levf(l),gg)
+        call getggbx(fbbcpal(1,l),nc4to8("FBBC"),nuan,nlon,nlat,mon,levf(l))
       end do ! loop 30
       !
       lon = nlon - 1
@@ -142,8 +137,7 @@ subroutine getwfh2(fbbcpak,fbbcpal,nlon,nlat,levwf,incd,iday, &
       rewind nuan
       !
       do  l = 1,levwf
-        call getggbx(fbbcpal(1,l),nc4to8("FBBC"),nuan,nlon,nlat,mon, &
-                     levf(l),gg)
+        call getggbx(fbbcpal(1,l),nc4to8("FBBC"),nuan,nlon,nlat,mon,levf(l))
       end do ! loop 230
     end if
     !

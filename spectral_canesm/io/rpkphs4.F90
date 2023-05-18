@@ -3,7 +3,7 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine rpkphs4(nf,g,nlev,ibuf,lon,nlat,ilat,lev,lh,gg,ok)
+subroutine rpkphs4(nf,g,nlev,ibuf,lon,nlat,ilat,lev,lh,ok)
 
   !     * jul 10/03 - m. lazare. new routine, based on rpkphs3, but using
   !     *                        code similar to other input routines to
@@ -42,7 +42,6 @@ subroutine rpkphs4(nf,g,nlev,ibuf,lon,nlat,ilat,lev,lh,gg,ok)
   !     *        ilat  = number of gaussian latitudes on each node.
   !     *         lev  = ilev+1
   !     *          lh  = vector of model half-level sigma values.
-  !     *          gg  = work field to do actual i/o.
   !     *
   !     * output: g    = packed array.
   !     *         ok   = logical :: switch. when the execution is incorrect
@@ -59,7 +58,6 @@ subroutine rpkphs4(nf,g,nlev,ibuf,lon,nlat,ilat,lev,lh,gg,ok)
   integer, intent(inout), dimension(8) :: ibuf !< Variable description\f$[units]\f$
   integer, intent(in), dimension(nlev) :: lh !< Variable description\f$[units]\f$
   real, intent(inout) :: g (lon * ilat + 1, nlev) !< Variable description\f$[units]\f$
-  real, intent(in) :: gg( (lon + 1) * nlat) !< Variable description\f$[units]\f$
   logical, intent(inout) :: ok !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
@@ -103,7 +101,7 @@ subroutine rpkphs4(nf,g,nlev,ibuf,lon,nlat,ilat,lev,lh,gg,ok)
       kbuf(4) = lh(l)
     end if
     !
-    call getggbx(g(1,l),kbuf(3),nf,lon1,nlat,kbuf(2),kbuf(4),gg)
+    call getggbx(g(1,l),kbuf(3),nf,lon1,nlat,kbuf(2),kbuf(4))
   end do ! loop 100
   !
   do i = 1,8

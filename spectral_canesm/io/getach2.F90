@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine getach2(fairpak,fairpal,nlon,nlat,levair,incd,iday, &
-                   mday,mday1,mon,mon1,kount,ijpak,nuan,la,gg)
+                   mday,mday1,mon,mon1,kount,ijpak,nuan,la)
   !
   !     * may 10/2012 - m.lazare. new version for gcm16:
   !     *                         - mdayt,mdayt1 passed in (as
@@ -36,8 +36,6 @@ subroutine getach2(fairpak,fairpal,nlon,nlat,levair,incd,iday, &
   !
   real, intent(inout), dimension(ijpak,levair) :: fairpak !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ijpak,levair) :: fairpal !< Variable description\f$[units]\f$
-  !
-  real, intent(in) :: gg( * ) !< Variable description\f$[units]\f$
   !
   integer, intent(in), dimension(levair) :: la !< Variable description\f$[units]\f$
   !==================================================================
@@ -81,8 +79,7 @@ subroutine getach2(fairpak,fairpal,nlon,nlat,levair,incd,iday, &
       !
       rewind nuan
       do   l = 1,levair
-        call getggbx(fairpak(1,l),nc4to8("FAIR"),nuan,nlon,nlat,mon1, &
-                     la(l),gg)
+        call getggbx(fairpak(1,l),nc4to8("FAIR"),nuan,nlon,nlat,mon1,la(l))
       end do ! loop 8
       !
       do l = 1,levair
@@ -106,15 +103,13 @@ subroutine getach2(fairpak,fairpal,nlon,nlat,levair,incd,iday, &
       rewind nuan
       !
       do  l = 1,levair
-        call getggbx(fairpak(1,l),nc4to8("FAIR"),nuan,nlon,nlat,mon1, &
-                     la(l),gg)
+        call getggbx(fairpak(1,l),nc4to8("FAIR"),nuan,nlon,nlat,mon1,la(l))
       end do ! loop 20
       !
       rewind nuan
       !
       do  l = 1,levair
-        call getggbx(fairpal(1,l),nc4to8("FAIR"),nuan,nlon,nlat,mon, &
-                     la(l),gg)
+        call getggbx(fairpal(1,l),nc4to8("FAIR"),nuan,nlon,nlat,mon,la(l))
       end do ! loop 30
       !
       lon = nlon - 1
@@ -139,8 +134,7 @@ subroutine getach2(fairpak,fairpal,nlon,nlat,levair,incd,iday, &
       rewind nuan
       !
       do  l = 1,levair
-        call getggbx(fairpal(1,l),nc4to8("FAIR"),nuan,nlon,nlat,mon, &
-                     la(l),gg)
+        call getggbx(fairpal(1,l),nc4to8("FAIR"),nuan,nlon,nlat,mon,la(l))
       end do ! loop 230
     end if
     !

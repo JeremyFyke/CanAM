@@ -26,7 +26,6 @@ subroutine get_strat_aerosol_optics(sw_ext_sa_pak, & ! output
                                     irefyr, &
                                     irefmn, &
                                     ioffyr, &
-                                    iday, &
                                     ilat_in, &
                                     nuan, &
                                     ijpakz, &
@@ -41,24 +40,6 @@ subroutine get_strat_aerosol_optics(sw_ext_sa_pak, & ! output
   !                                  latitude resolved optical properties.
 
   implicit none
-
-  ! parameters
-  integer, parameter :: mon_per_yr = 12
-  integer, parameter :: day_per_yr = 365
-  integer, parameter :: n_opt_var = 3
-  integer, parameter :: n_ext_diag = 3
-
-  !--- a list containing mid month days of the year
-  integer, parameter, dimension(mon_per_yr) :: mm_doy = (/ 16,46,75,106,136,167,197,228,259,289,320,350 /)
-
-  !--- a list containing mid month days for each month
-  integer, parameter, dimension(mon_per_yr) :: mm_dom = (/ 16,14,16,15,16,15,16,16,15,16,15,16 /)
-
-  character(len = 3), parameter :: sw_opt_vars(n_opt_var) = (/"SWE","SWS","SWG"/)
-  character(len = 3), parameter :: lw_opt_vars(n_opt_var) = (/"LWE","LWS","LWG"/)
-
-  character(len = 4), parameter :: diag_opt_vars(n_ext_diag) = (/"E055","E110","PRES"/)
-
 
   ! output data
 
@@ -88,7 +69,6 @@ subroutine get_strat_aerosol_optics(sw_ext_sa_pak, & ! output
   integer, intent(in) :: irefyr !< Variable description\f$[units]\f$
   integer, intent(in) :: irefmn !< Variable description\f$[units]\f$
   integer, intent(in) :: ioffyr !< Variable description\f$[units]\f$
-  integer, intent(in) :: iday   !< Julian calendar day of year \f$[day]\f$
   integer, intent(in) :: ilat_in !< Variable description\f$[units]\f$
   integer, intent(in) :: nuan !< Variable description\f$[units]\f$
   integer, intent(in) :: ijpakz !< Variable description\f$[units]\f$
@@ -114,29 +94,17 @@ subroutine get_strat_aerosol_optics(sw_ext_sa_pak, & ! output
 
   ! local data
 
-  integer :: year_prev
-  integer :: year_next
-  integer :: mon_prev
-  integer :: mon_next
   integer :: ib2p
   integer :: ib2n
-  integer :: curr_year
   integer :: i
   integer :: ij
   integer :: iz
   integer :: ib
-  integer :: iyear
   integer :: ivar
-  integer :: imdh
-  integer :: rssti
-  integer :: isavdts
   integer :: ijpak_loc
 
   integer*4 :: mynode
 
-  real :: day1
-  real :: day2
-  real :: day3
   real :: w1
   real :: w2
   real :: e
@@ -154,12 +122,19 @@ subroutine get_strat_aerosol_optics(sw_ext_sa_pak, & ! output
 
   character(len = 4) :: name
 
+  ! parameters
+  integer, parameter :: n_opt_var = 3
+  integer, parameter :: n_ext_diag = 3
+
+  character(len = 3), parameter :: sw_opt_vars(n_opt_var) = (/"SWE","SWS","SWG"/)
+  character(len = 3), parameter :: lw_opt_vars(n_opt_var) = (/"LWE","LWS","LWG"/)
+
+  character(len = 4), parameter :: diag_opt_vars(n_ext_diag) = (/"E055","E110","PRES"/)
+
+
   ! common data
   !--- mynode used to control i/o to stdout
   common /mpinfo/ mynode
-
-  !--- keeptime is required for iyear
-  common /keeptim/ iyear,imdh,rssti,isavdts
 
   !----------------------------------------------------------------------
   !
@@ -191,83 +166,7 @@ subroutine get_strat_aerosol_optics(sw_ext_sa_pak, & ! output
   !
   ! figure out the year and month to use for the interpolation in time.
   !
-
-  !.....determine the year for which data is required
-
-  if (irefyr > 0) then
-    !--- when irefyr > 0 read emissions from the data file for
-    !--- a repeated annual cycle of year irefyr
-    curr_year = irefyr
-  else
-    !--- otherwise read time dependent emissions from the data
-    !--- file using iyear to determine the current year
-    curr_year = iyear + ioffyr
-  end if
-
-  !.....check on iday
-
-  if (iday < 1 .or. iday > day_per_yr) then
-    if (mynode == 0) then
-      write(6, * )'GET_STRAT_AEROSOL_OPTICS: IDAY is out of range.', &
-                 'IDAY = ',iday
-    end if
-    call xit("GET_STRAT_AEROSOL_OPTICS", - 1)
-  end if
-
-  !.....determine previous and next year/month, relative to iday
-
-  mon_prev = 0
-  if (irefmn < 0) then
-    !--- the month is transient.
-    if (iday >= 1 .and. iday < mm_doy(1)) then
-      year_prev = curr_year - 1
-      year_next = curr_year
-      mon_prev = 12
-      mon_next = 1
-    else if (iday >= mm_doy(mon_per_yr) &
-                     .and. iday <= day_per_yr) then
-      year_prev = curr_year
-      year_next = curr_year + 1
-      mon_prev = mon_per_yr
-      mon_next = 1
-    else
-      do i = 2,mon_per_yr
-        if (iday >= mm_doy(i - 1) .and. &
-            iday < mm_doy(i)) then
-          year_prev = curr_year
-          year_next = curr_year
-          mon_prev = i - 1
-          mon_next = i
-          exit
-        end if
-      end do
-    end if
-  else
-    !--- the month is not changing.
-    mon_prev = irefmn
-    mon_next = irefmn
-  end if
-
-  if (mon_prev == 0) then
-    if (mynode == 0) then
-      write(6, * )'GET_STRAT_AEROSOL_OPTICS: Problem setting year', &
-                 '/month on IDAY = ',iday
-    end if
-    call xit("GET_STRAT_AEROSOL_OPTICS", - 2)
-  end if
-
-  !.... determine time stamps (ibuf2 values) to be used to read
-  !.... appropriate data from the file
-
-  ib2p = year_prev * 100 + mon_prev
-  ib2n = year_next * 100 + mon_next
-
-  if (mynode == 0) then
-    write(6, * )'GET_STRAT_AEROSOL_OPTICS: year_prev,mon_prev,', &
-             'year_next,mon_next: ', &
-              year_prev,mon_prev,year_next,mon_next
-    write(6, * )'GET_STRAT_AEROSOL_OPTICS: ib2p,ib2n: ',ib2p,ib2n
-  end if
+  call transients_io_params(irefyr, irefmn, ib2n, ib2p, w1, w2, "GETSTRAT", .false.)
 
   !
   !     * get new boundary fields for next mid-month day.
@@ -604,25 +503,6 @@ subroutine get_strat_aerosol_optics(sw_ext_sa_pak, & ! output
 
       end do ! ivar
 
-      !--- interpolate to current day
-      day1 = real(mm_doy(mon_prev))
-      day2 = real(iday)
-      day3 = real(mm_doy(mon_next))
-
-      if (day2 < day1) day2 = day2 + 365.
-      if (day3 < day2) day3 = day3 + 365.
-
-      w1 = (day2 - day1)/(day3 - day1)
-      w2 = (day3 - day2)/(day3 - day1)
-
-      if (mynode == 0) then
-        write(6, * ) &
-         'GET_STRAT_AEROSOL_OPTICS: Interpolating at ',curr_year, &
-         'day',iday,' between ',year_prev,' day',mm_doy(mon_prev), &
-         ' and ',year_next,' day',mm_doy(mon_next), &
-         ' using weights ',w1,w2
-      end if
-
       ijpak_loc = ijpakz - 1
 
       do ib = 1, nbs
@@ -813,7 +693,7 @@ subroutine get_strat_aerosol_optics(sw_ext_sa_pak, & ! output
 101 format(a3,i1)
 
   return
-end
+end subroutine get_strat_aerosol_optics
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

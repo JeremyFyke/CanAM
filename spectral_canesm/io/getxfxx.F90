@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine getxfxx(nf,xsfxpak,xsfxpal,nlon,nlat, &
-                   incd,iday,mday,kount,gg,namts)
+                   incd,iday,mday,kount,ijpak,namts)
   !
   !     * may 28, 2003 - m. lazare. new version which removes "ROW"
   !     *                           fields and internal packing densities.
@@ -23,9 +23,8 @@ subroutine getxfxx(nf,xsfxpak,xsfxpal,nlon,nlat, &
   !     * mid month days. xsfxpak is the precedent, xsfxpal the following.
   !
   implicit none
-  real, intent(inout), dimension(1) :: xsfxpak !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(1) :: xsfxpal !< Variable description\f$[units]\f$
-  real, intent(in), dimension(1) :: gg !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: xsfxpak !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: xsfxpal !< Variable description\f$[units]\f$
 
   integer, intent(in) :: nf !< Variable description\f$[units]\f$
   integer, intent(in) :: nlon !< Variable description\f$[units]\f$
@@ -35,6 +34,7 @@ subroutine getxfxx(nf,xsfxpak,xsfxpal,nlon,nlat, &
   integer, intent(inout) :: mday   !< Julian calendar day of next mid-month \f$[day]\f$
   integer, intent(in) :: kount   !< Current model timestep \f$[unitless]\f$
   integer, intent(in) :: namts !< Variable description\f$[units]\f$
+  integer, intent(in) :: ijpak
 
   integer :: imo
   integer :: imot
@@ -83,7 +83,7 @@ subroutine getxfxx(nf,xsfxpak,xsfxpal,nlon,nlat, &
       !         * start-up time. read-in xsfx for average of month.
       !         *
       !          mday=iday
-      call getagbx(xsfxpak,namts,nf,nlon,nlat,iday,gg)
+      call getggbx(xsfxpak,namts,nf,nlon,nlat,iday,1)
       return
     else
       !         *
@@ -110,8 +110,8 @@ subroutine getxfxx(nf,xsfxpak,xsfxpal,nlon,nlat, &
       if (l == 0 .or. l == 13) l = 1
       mday = mmd(l)
       write(6,6020) mday
-      call getagbx(xsfxpak,namts,nf,nlon,nlat,iymdh,gg)
-      call getagbx(xsfxpal,namts,nf,nlon,nlat,iymdh,gg)
+      call getggbx(xsfxpak,namts,nf,nlon,nlat,iymdh,1)
+      call getggbx(xsfxpal,namts,nf,nlon,nlat,iymdh,1)
 
       return
     else
@@ -141,9 +141,9 @@ subroutine getxfxx(nf,xsfxpak,xsfxpal,nlon,nlat, &
       else
         mbuf2 = iyrmot
       end if
-      print * ,'BEFORE GETAGBX - - IDAY, MDAY = ',iday,' ',mday
-      call getagbx(xsfxpal,namts,nf,nlon,nlat,mbuf2,gg)
-      print * ,'AFTER GETAGBX - - IDAY, MDAY = ',iday,' ',mday
+      print * ,'BEFORE GETGGBX - - IDAY, MDAY = ',iday,' ',mday
+      call getggbx(xsfxpal,namts,nf,nlon,nlat,mbuf2,1)
+      print * ,'AFTER GETGGBX - - IDAY, MDAY = ',iday,' ',mday
       return
 
     end if

@@ -15,7 +15,7 @@ subroutine getgg14(nf,tbarpat,thlqpat,thicpat, &
                    hlakpak,llakpak,blakpak, &
                    flkupak,flkrpak,gicnpak,flndpak, &
                    lc,lg,lct,lgt,ican,icanp1,ignd,ntld,ijpak, &
-                   nlon,nlat,iday,gg)
+                   nlon,nlat,iday)
   !
   !     * aug 14/18 - m.lazare. remove maskpak.
   !     * nov 29/16 - m.lazare. new version for gcm19+:
@@ -106,10 +106,6 @@ subroutine getgg14(nf,tbarpat,thlqpat,thicpat, &
   real, intent(out), dimension(ijpak) :: flkrpak !< Variable description\f$[units]\f$
   real, intent(out), dimension(ijpak) :: phispak !< Variable description\f$[units]\f$
   !
-  !     * work field:
-  !
-  real, intent(in), dimension(*) :: gg !< Variable description\f$[units]\f$
-  !
   !     * level index input arrays:
   !
   integer, intent(in), dimension(icanp1) :: lc !< Variable description\f$[units]\f$
@@ -138,58 +134,58 @@ subroutine getgg14(nf,tbarpat,thlqpat,thicpat, &
 
   rewind nf
 
-  call getggbx(sicnpak,nc4to8("SICN"),nf,nlon,nlat,iday,1,gg)
-  call getggbx(sicpak ,nc4to8(" SIC"),nf,nlon,nlat,iday,1,gg)
-  call getggbx(luinpak,nc4to8("LUIN"),nf,nlon,nlat,iday,1,gg)
-  call getggbx(luimpak,nc4to8("LUIM"),nf,nlon,nlat,iday,1,gg)
-  call getggbx(lrinpak,nc4to8("LRIN"),nf,nlon,nlat,iday,1,gg)
-  call getggbx(lrimpak,nc4to8("LRIM"),nf,nlon,nlat,iday,1,gg)
-  call getggbx(gtpak  ,nc4to8("  GT"),nf,nlon,nlat,iday,1,gg)
-  call getggbx(snopak ,nc4to8(" SNO"),nf,nlon,nlat,iday,1,gg)
+  call getggbx(sicnpak,nc4to8("SICN"),nf,nlon,nlat,iday,1)
+  call getggbx(sicpak ,nc4to8(" SIC"),nf,nlon,nlat,iday,1)
+  call getggbx(luinpak,nc4to8("LUIN"),nf,nlon,nlat,iday,1)
+  call getggbx(luimpak,nc4to8("LUIM"),nf,nlon,nlat,iday,1)
+  call getggbx(lrinpak,nc4to8("LRIN"),nf,nlon,nlat,iday,1)
+  call getggbx(lrimpak,nc4to8("LRIM"),nf,nlon,nlat,iday,1)
+  call getggbx(gtpak  ,nc4to8("  GT"),nf,nlon,nlat,iday,1)
+  call getggbx(snopak ,nc4to8(" SNO"),nf,nlon,nlat,iday,1)
   !
   ml = 0
   do l = 1,ignd
     do m = 1,ntld
       ml = ml + 1
       call getggbx(tbarpat(1,m,l),nc4to8("TBAR"),nf,nlon,nlat,iday, &
-                   lgt(ml),gg)
+                   lgt(ml))
       call getggbx(thlqpat(1,m,l),nc4to8("THLQ"),nf,nlon,nlat,iday, &
-                   lgt(ml),gg)
+                   lgt(ml))
       call getggbx(thicpat(1,m,l),nc4to8("THIC"),nf,nlon,nlat,iday, &
-                   lgt(ml),gg)
+                   lgt(ml))
     end do
   end do ! loop 10
   !
-  call getggbx(envpak,nc4to8("  SD"),nf,nlon,nlat,0,1,gg)
-  call getggbx(gampak,nc4to8(" GAM"),nf,nlon,nlat,0,1,gg)
-  call getggbx(psipak,nc4to8(" PSI"),nf,nlon,nlat,0,1,gg)
-  call getggbx(alphpak,nc4to8("ALPH"),nf,nlon,nlat,0,1,gg)
-  call getggbx(deltpak,nc4to8("DELT"),nf,nlon,nlat,0,1,gg)
-  call getggbx(sigxpak,nc4to8("SIGX"),nf,nlon,nlat,0,1,gg)
+  call getggbx(envpak,nc4to8("  SD"),nf,nlon,nlat,0,1)
+  call getggbx(gampak,nc4to8(" GAM"),nf,nlon,nlat,0,1)
+  call getggbx(psipak,nc4to8(" PSI"),nf,nlon,nlat,0,1)
+  call getggbx(alphpak,nc4to8("ALPH"),nf,nlon,nlat,0,1)
+  call getggbx(deltpak,nc4to8("DELT"),nf,nlon,nlat,0,1)
+  call getggbx(sigxpak,nc4to8("SIGX"),nf,nlon,nlat,0,1)
   !
   do m = 1,ntld
-    call getggbx(dpthpat(1,m),nc4to8("DPTH"),nf,nlon,nlat,0,m,gg)
-    call getggbx(drnpat(1,m),nc4to8(" DRN"),nf,nlon,nlat,0,m,gg)
-    call getggbx(socipat(1,m),nc4to8("SOCI"),nf,nlon,nlat,0,m,gg)
+    call getggbx(dpthpat(1,m),nc4to8("DPTH"),nf,nlon,nlat,0,m)
+    call getggbx(drnpat(1,m),nc4to8(" DRN"),nf,nlon,nlat,0,m)
+    call getggbx(socipat(1,m),nc4to8("SOCI"),nf,nlon,nlat,0,m)
   end do
   !
   do l = 1,ignd
     do m = 1,ntld
       ml = (l - 1) * ntld + m
       call getggbx(sandpat(1,m,l),nc4to8("SAND"),nf,nlon,nlat,0, &
-                   lgt(ml),gg)
+                   lgt(ml))
     end do
 
     do m = 1,ntld
       ml = (l - 1) * ntld + m
       call getggbx(claypat(1,m,l),nc4to8("CLAY"),nf,nlon,nlat,0, &
-                   lgt(ml),gg)
+                   lgt(ml))
     end do
 
     do m = 1,ntld
       ml = (l - 1) * ntld + m
       call getggbx(orgmpat(1,m,l),nc4to8("ORGM"),nf,nlon,nlat,0, &
-                   lgt(ml),gg)
+                   lgt(ml))
     end do
   end do ! loop 20
   !
@@ -197,49 +193,49 @@ subroutine getgg14(nf,tbarpat,thlqpat,thicpat, &
     do m = 1,ntld
       ml = (l - 1) * ntld + m
       call getggbx(fcanpat(1,m,l),nc4to8("FCAN"),nf,nlon,nlat,0, &
-                   lct(ml),gg)
+                   lct(ml))
     end do
 
     do m = 1,ntld
       ml = (l - 1) * ntld + m
       call getggbx(alvcpat(1,m,l),nc4to8("ALVC"),nf,nlon,nlat,0, &
-                   lct(ml),gg)
+                   lct(ml))
     end do
 
     do m = 1,ntld
       ml = (l - 1) * ntld + m
       call getggbx(alicpat(1,m,l),nc4to8("ALIC"),nf,nlon,nlat,0, &
-                   lct(ml),gg)
+                   lct(ml))
     end do
 
     do m = 1,ntld
       ml = (l - 1) * ntld + m
       call getggbx(lnz0pat(1,m,l),nc4to8("LNZ0"),nf,nlon,nlat,0, &
-                   lct(ml),gg)
+                   lct(ml))
     end do
 
     do m = 1,ntld
       ml = (l - 1) * ntld + m
       call getggbx(lamxpat(1,m,l),nc4to8("LAMX"),nf,nlon,nlat,0, &
-                   lct(ml),gg)
+                   lct(ml))
     end do
 
     do m = 1,ntld
       ml = (l - 1) * ntld + m
       call getggbx(lamnpat(1,m,l),nc4to8("LAMN"),nf,nlon,nlat,0, &
-                   lct(ml),gg)
+                   lct(ml))
     end do
 
     do m = 1,ntld
       ml = (l - 1) * ntld + m
       call getggbx(cmaspat(1,m,l),nc4to8("CMAS"),nf,nlon,nlat,0, &
-                   lct(ml),gg)
+                   lct(ml))
     end do
 
     do m = 1,ntld
       ml = (l - 1) * ntld + m
       call getggbx(rootpat(1,m,l),nc4to8("ROOT"),nf,nlon,nlat,0, &
-                   lct(ml),gg)
+                   lct(ml))
     end do
   end do ! loop 30
   !
@@ -247,36 +243,36 @@ subroutine getgg14(nf,tbarpat,thlqpat,thicpat, &
   do m = 1,ntld
     ml = (l - 1) * ntld + m
     call getggbx(fcanpat(1,m,l),nc4to8("FCAN"),nf,nlon,nlat,0, &
-                 lct(ml),gg)
+                 lct(ml))
   end do
 
   do m = 1,ntld
     ml = (l - 1) * ntld + m
     call getggbx(alvcpat(1,m,l),nc4to8("ALVC"),nf,nlon,nlat,0, &
-                 lct(ml),gg)
+                 lct(ml))
   end do
 
   do m = 1,ntld
     ml = (l - 1) * ntld + m
     call getggbx(alicpat(1,m,l),nc4to8("ALIC"),nf,nlon,nlat,0, &
-                 lct(ml),gg)
+                 lct(ml))
   end do
 
   do m = 1,ntld
     ml = (l - 1) * ntld + m
     call getggbx(lnz0pat(1,m,l),nc4to8("LNZ0"),nf,nlon,nlat,0, &
-                 lct(ml),gg)
+                 lct(ml))
   end do
   !
-  call getggbx(gicnpak,nc4to8("GICN"),nf,nlon,nlat,0,1,gg)
-  call getggbx(flndpak,nc4to8("FLND"),nf,nlon,nlat,0,1,gg)
-  call getggbx(flkupak,nc4to8("FLKU"),nf,nlon,nlat,0,1,gg)
-  call getggbx(hlakpak,nc4to8("LDEP"),nf,nlon,nlat,0,1,gg)
-  call getggbx(llakpak,nc4to8("LLAK"),nf,nlon,nlat,0,1,gg)
-  call getggbx(blakpak,nc4to8("BLAK"),nf,nlon,nlat,0,1,gg)
-  call getggbx(flkrpak,nc4to8("FLKR"),nf,nlon,nlat,0,1,gg)
+  call getggbx(gicnpak,nc4to8("GICN"),nf,nlon,nlat,0,1)
+  call getggbx(flndpak,nc4to8("FLND"),nf,nlon,nlat,0,1)
+  call getggbx(flkupak,nc4to8("FLKU"),nf,nlon,nlat,0,1)
+  call getggbx(hlakpak,nc4to8("LDEP"),nf,nlon,nlat,0,1)
+  call getggbx(llakpak,nc4to8("LLAK"),nf,nlon,nlat,0,1)
+  call getggbx(blakpak,nc4to8("BLAK"),nf,nlon,nlat,0,1)
+  call getggbx(flkrpak,nc4to8("FLKR"),nf,nlon,nlat,0,1)
   !
-  call getggbx(phispak,nc4to8("PHIS"),nf,nlon,nlat,0,1,gg)
+  call getggbx(phispak,nc4to8("PHIS"),nf,nlon,nlat,0,1)
 
   return
 end subroutine getgg14

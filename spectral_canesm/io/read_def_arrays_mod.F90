@@ -189,11 +189,7 @@ contains
   ! Incoming fields are on a 129x64 horizontal grid, with 17 pressure levels.
   ! Time and vertical interpolation are called from physici.F90.
   !
-  ! Reference from msizes: size of gg array, whatever it is
-  ! ngg = max(ilgsld * nlatd,((ilev + 2) ** 2) * nlatd
-  !     = max((192+2)* 96   ,((  49 + 2) ** 2) * 96
-  !
-  ! Called by gcm18_init.h and gcm18.F90
+  ! Called by read_chem_forcings.F90
   ! ----------------------------------------------------------------------------
 
   use chem_params_mod, only : nlso4, pso4, mmd
@@ -203,8 +199,6 @@ contains
   integer, intent(in) :: ijpak   !< ijpak = lonsl*ilat+1 = (128*(64/32)+1)
   integer, intent(in) :: iday, kount, nlat, nlon
   real, dimension(ijpak,nlso4), intent(out) :: sfsapak, sfsapal
-
-  real, dimension(nlon, nlat) :: gg
 
   integer*4 :: mynode
   common /mpinfo/ mynode
@@ -223,7 +217,6 @@ contains
   !if (mynode == 0) then
   !  write(6,*) "getsfsa: Reading SO4 fields from unit =", nf
   !  write(6,*) "         iday, mdayr, nlso4", iday, mdayr, nlso4
-  !  write(6,*) "         gg(1:10)", gg(1:10)
   !endif
 
   rewind nf
@@ -234,17 +227,17 @@ contains
   if (kount == 0) then
     do l = 1, nlso4
       call getggbx (sfsapak(1,l), nc4to8(" SO4"), nf, nlon, nlat, &
-                    mdayr, int(pso4(l)), gg)
+                    mdayr, int(pso4(l)))
     enddo
     rewind nf
     do l = 1, nlso4
       call getggbx (sfsapal(1,l), nc4to8(" SO4"), nf, nlon, nlat, &
-                    mdayr, int(pso4(l)), gg)
+                    mdayr, int(pso4(l)))
     enddo
   else
     do l = 1, nlso4
       call getggbx (sfsapal(1,l), nc4to8(" SO4"), nf, nlon, nlat, &
-                    mdayr, int(pso4(l)), gg)
+                    mdayr, int(pso4(l)))
     enddo
   endif
   !
@@ -276,7 +269,6 @@ contains
 
   integer :: incy, m, mbuf2, n
 
-  real, dimension(nlon, nlat) :: gg
   integer :: iyear, imdh, myrssti, isavdts
   common /keeptim/ iyear, imdh, myrssti, isavdts
 
@@ -305,10 +297,10 @@ contains
  ! write(6,*) 'getemis: Reading new emission fields', iday, mbuf2
 
   if (kount == 0) then
-    call getagbx (sfempak, namts, nf, nlon, nlat, mbuf2, gg)
-    call getagbx (sfempal, namts, nf, nlon, nlat, mbuf2, gg)
+    call getggbx (sfempak, namts, nf, nlon, nlat, mbuf2, 1)
+    call getggbx (sfempal, namts, nf, nlon, nlat, mbuf2, 1)
   else
-    call getagbx (sfempal, namts, nf, nlon, nlat, mbuf2, gg)
+    call getggbx (sfempal, namts, nf, nlon, nlat, mbuf2, 1)
   endif
   !
   end subroutine getemis
@@ -331,7 +323,6 @@ contains
 
   real, dimension(ijpak,nlvarc), intent(out) :: acempak, acempal
 
-  real, dimension(nlon, nlat) :: gg
   integer :: i, k, m, n, incy, mbuf2
 
   integer :: iyear, imdh, myrssti, isavdts
@@ -365,16 +356,16 @@ contains
   if (mbuf2 > 192000) then
     if (kount == 0) then
       do k = 1, nlvarc
-        call getggbx (acempak(1,k), namts, nf, nlon, nlat, mbuf2, lace(k), gg)
+        call getggbx (acempak(1,k), namts, nf, nlon, nlat, mbuf2, lace(k))
       enddo
 
       rewind nf
       do k = 1, nlvarc
-        call getggbx (acempal(1,k), namts, nf, nlon, nlat, mbuf2, lace(k), gg)
+        call getggbx (acempal(1,k), namts, nf, nlon, nlat, mbuf2, lace(k))
       enddo
     else
       do k = 1, nlvarc
-        call getggbx (acempal(1,k), namts, nf, nlon, nlat, mbuf2, lace(k), gg)
+        call getggbx (acempal(1,k), namts, nf, nlon, nlat, mbuf2, lace(k))
       enddo
     endif
 

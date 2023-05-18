@@ -566,7 +566,7 @@ program canam
   use agcm_types_mod,  only : phys_diag
   use times_mod,   only : delt, ifdiff, kstart, ktotal, ndays,  &
                           nsecs, iday, lday, mday, mdayt, incd, &
-                          kount, gmt, stepsm
+                          kount, gmt, stepsm, iyear
   use phys_consts, only : grav, rgas, rgocp, rayon, pi_8, fvort, daylnt, tfrez, &
                           hs, hv, gtfsw
   use core_arrays_mod
@@ -582,9 +582,7 @@ program canam
   use phys_parm_defs,    only : pp_rdm_num_pert, print_phys_checksums
 
   use em_scenarios_defs, only : interp_ghgts
-  use agcm_relax,  only : relax_init, relax_input, relax_step, relax_dyn_read, &
-                          relax_ocn_read, relax_ocn_clm_read, relax_tnd_write, &
-                          relax_lnd_read, relax_lnd_clm_read
+  use agcm_relax,  only : relax_init, relax_input, relax_step, relax_tnd_write
   use cf_sites_defs
   use agcm_checksum,     only : init_agcm_checksum
   use agcm_checksum,     only : checksum_dynamic_state
@@ -1227,9 +1225,9 @@ program canam
   !
   integer :: imdh
   integer :: isavdts
-  integer :: iyear
+  integer :: iyearc
   integer :: myrssti
-  common /keeptim/ iyear,imdh,myrssti,isavdts
+  common /keeptim/ iyearc,imdh,myrssti,isavdts
   !
   !     * time filter coefficients.
   !
@@ -1676,7 +1674,7 @@ program canam
   ! * we are running with specified_co2. That ensures we can
   ! * save these emissions for all cases.
   !
-  call read_chem_forcings(kount, .true., .false., ijpak, ijpakz, lon1, gll, mynode)
+  call read_chem_forcings(kount, .true., .false., ijpak, ijpakz, lon1, mynode)
   !
 
   if (agcm_options%relax) then
@@ -1685,7 +1683,7 @@ program canam
                       tnc_sbeg, tnc_sbei, tnc_sbes,        &
                       tnc_tbeg, tnc_tbei, tnc_tbes, rec_tg1, rec_wg1, &
                       ref_sic, ref_sicn, ref_sst, ref_tg1, ref_wg1,   &
-                      mynode, gll)
+                      mynode)
   end if
 
   if (agcm_options%agcm_river_routing) then
@@ -1726,7 +1724,7 @@ program canam
     call canam_init(ps, p, c, t, es, phis, trac, tracna, itrac, inp, inm, &
                     psm, pm, cm, tm, esm, tracm, indxa, indxna, &
                     qsrcratl, xsrcratl, ntrspec, levspec, idiv, &
-                    kount, ijpak, ijpakz, lon1, rhow, rlim, gll, mynode)
+                    kount, ijpak, ijpakz, lon1, rhow, rlim, mynode)
 
     xsfxtc = 0.0d0
     xtvit0 = 0.0d0
@@ -1769,12 +1767,12 @@ program canam
     ! NB: we send in '-1' instead of KOUNT so rstarth doesn't compare KOUNT to
     !     the one in the restart (this is already done in ingcm)
 
-    call rstarth (+1, nusp, lev,   ibuf,   ijpak,                       &
-                  -1,  lrlmt,  khem,   sg, sh, gll, avgps, imdh, iyear, &
-                lay, icoord,  ptoit,  moist, itrvar,                    &
-                tracna(1,inp), tracna(1,inm),                           &
-                xsfxt, xsfxtc, xtvit0, xtvit, xsfxcorr,                 &
-                p, c, t, es, pm, cm, tm, esm, ps, psm, phis, trac, tracm)
+    call rstarth (+1, nusp, lev,   ibuf,   ijpak,           &
+                  -1,  lrlmt,  khem,   sg, sh, avgps, imdh, &
+                  lay, icoord,  ptoit,  moist, itrvar,      &
+                  tracna(1,inp), tracna(1,inm),             &
+                  xsfxt, xsfxtc, xtvit0, xtvit, xsfxcorr,   &
+                  p, c, t, es, pm, cm, tm, esm, ps, psm, phis, trac, tracm)
 
     ! WRITE OUT ARRAYS X WHICH CONTAIN X'(T).
     call sptemp(+1, p, c, t, es, ps, trac, &
@@ -1838,7 +1836,7 @@ program canam
                     month,lon1,nlat,ijpak,gll)
 
 !   * read ctem restart.
-    call restart_ctem(+1, luts, lev, ibuf, iymd, khem, gll)
+    call restart_ctem(+1, luts, lev, ibuf, iymd, khem)
 
 !   * initialize ctem timekeeping variables.
     lndcvryr2 = iyear + lndcvr_offset ! year for which we want to get the land cover
@@ -2085,7 +2083,7 @@ program canam
       !
       ! * Read specified chemistry forcings
       !
-       call read_chem_forcings(kount, .false., .true., ijpak, ijpakz, lon1, gll, mynode)
+       call read_chem_forcings(kount, .false., .true., ijpak, ijpakz, lon1, mynode)
       !
     end if
     !
@@ -2681,7 +2679,7 @@ program canam
                        rec_tg1, rec_wg1, ref_tg1, ref_wg1, ref_sic, ref_sicn, ref_sst, &
                        obs_sic, obs_sicn, obs_sst, &
                        fgprof_c, fgprof_p, fhprof_t, fhprof_e, &
-                       tnd_tg1, tnd_wg1, rhoice, rhow, kount, lrlmt, levspec, mynode, khem, gll)
+                       tnd_tg1, tnd_wg1, rhoice, rhow, kount, lrlmt, levspec, mynode, khem)
     end if
 
     !     * calculate psi,chi from,vort,div for upcoming physics loop.
@@ -3561,15 +3559,15 @@ program canam
 !
 ! * write out ctem restart.
 !
-  call restart_ctem(-1, nuts, lev, ibuf, iymd, khem, gll)
+  call restart_ctem(-1, nuts, lev, ibuf, iymd, khem)
 
   !     * restart data is saved on file nurs before ending job.
 
-  call rstarth(-1, nusp, lev,   ibuf,   ijpak, kount,           &
-               lrlmt, khem, sg, sh, gll, avgps,  imdh,  iyear,  &
-               lay, icoord,  ptoit,  moist, itrvar,             &
-               tracna(1,inp), tracna(1,inm),                    &
-               xsfxt, xsfxtc, xtvit0, xtvit, xsfxcorr,          &
+  call rstarth(-1, nusp, lev,   ibuf,   ijpak, kount,  &
+               lrlmt, khem, sg, sh, avgps,  imdh,      &
+               lay, icoord,  ptoit,  moist, itrvar,    &
+               tracna(1,inp), tracna(1,inm),           &
+               xsfxt, xsfxtc, xtvit0, xtvit, xsfxcorr, &
                p, c, t, es, pm, cm, tm, esm, ps, psm, phis, trac, tracm)
 
   open(newunit=chksum_file_unit, file='agcm.final.state')

@@ -99,15 +99,8 @@ subroutine enersvb (ener,ttrac,t,es,trac,phis,ps,press, &
   real :: avlnps
   real :: avps
   integer :: i
-  integer :: ibuf
-  integer :: ibuf2
-  integer :: idat
-  integer :: imdh
-  integer :: isavdts
-  integer :: iyear
   integer :: l
   integer :: m
-  integer :: myrssti
   integer :: n
   integer :: na
   integer :: nc4to8
@@ -127,25 +120,11 @@ subroutine enersvb (ener,ttrac,t,es,trac,phis,ps,press, &
   !
   logical :: pnt !<
   !
-  common /keeptim/ iyear,imdh,myrssti,isavdts
   common /mpinfo/ mynode
 
-  !     * icom is a shared i/o area. it must be large enough
-  !     * for an 8 word label followed by a packed gaussian grid.
-  !
-  common /icom/ ibuf(8),idat(1)
   !
   data smin / 1.e-09 /
   !----------------------------------------------------------------------
-  !     * determine proper ibuf(2) to use for saved fields, based on
-  !     * value of option switch "ISAVDTS".
-  !
-  if (isavdts/=0) then
-    !        * in 32-bit, this only works until iyear=2147 !
-    ibuf2=1000000*iyear + imdh
-  else
-    ibuf2=kount
-  end if
   !
   if (iepr>0) then
     if (mod(kount,iepr)==0 .and. mynode==0) then

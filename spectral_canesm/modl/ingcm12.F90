@@ -31,7 +31,7 @@ subroutine ingcm12(sg, sh, idiv, kfinal, avgps, levoz, nilev, nlevs, ntrac)
   use iso_fortran_env, only : STDERR => error_unit, STDOUT => output_unit
   use comopen,   only : modl_dat_iu, nusp
   use times_mod, only : delt, ifdiff, kstart, ktotal, newrun, &
-                        ndays, nsecs, iday, lday, mday, mdayt, incd
+                        ndays, nsecs, iday, lday, mday, mdayt, incd, iyear
   use intervals, only : isbeg
   use tracers_info_mod, only: xsrcrat, xsrcrm1, xpp, xp0, xpm, tficxm, &
                               xsrc0,  xsrcm, xscl0, xsclm, wp0, wpm, wpp, &
@@ -63,7 +63,7 @@ subroutine ingcm12(sg, sh, idiv, kfinal, avgps, levoz, nilev, nlevs, ntrac)
   integer :: ilg
   integer :: imdh
   integer :: isavdts
-  integer :: iyear
+  integer :: iyearc
   integer :: jlatpr
   integer :: k
   integer :: kstart_from_restart
@@ -107,7 +107,7 @@ subroutine ingcm12(sg, sh, idiv, kfinal, avgps, levoz, nilev, nlevs, ntrac)
   character(len=4) :: icoordc
 
   common /sizes/  ilg,ilat,ilev,levs,lrlmt,icoord,lay,ptoit
-  common /keeptim/iyear,imdh,myrssti,isavdts
+  common /keeptim/iyearc,imdh,myrssti,isavdts
   common /mpinfo/ mynode
 
   common /icom/ ibuf(8), idat(imx)
@@ -296,6 +296,7 @@ subroutine ingcm12(sg, sh, idiv, kfinal, avgps, levoz, nilev, nlevs, ntrac)
   ! initialize time parameters from kstart and delt
   call init_time_params(kstart, delt, iyear, iday, lday, mday, mdayt, &
                         ndays, nsecs, imdh)
+  iyearc = iyear
 
   if (ilev/=nilev) call                      xit('INGCM12',-11)
   if (levs/=nlevs) call                      xit('INGCM12',-12)

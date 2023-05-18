@@ -12,8 +12,7 @@ subroutine gettemi2 (sairpak,ssfcpak,sbiopak,sshipak, &
                      bairpak,bsfcpak,bbiopak,bshipak, &
                      bstkpak,bfirpak,bairpal,bsfcpal, &
                      bbiopal,bshipal,bstkpal,bfirpal, &
-                     nlon,nlat,incd,irefyr,iday,kount, &
-                     ijpak,nuan,gg)
+                     nlon,nlat,incd,irefyr,kount,ijpak,nuan)
   !
   !     * april 17, 2015 - m.lazare.     cosmetic revision (same name kept)
   !     *                                to have "keeptim" common block
@@ -29,7 +28,6 @@ subroutine gettemi2 (sairpak,ssfcpak,sbiopak,sshipak, &
   !
   use msizes, only: ilat
   implicit none
-  integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
   integer, intent(in) :: ijpak
   integer, intent(in) :: incd
   integer, intent(in) :: irefyr
@@ -79,133 +77,28 @@ subroutine gettemi2 (sairpak,ssfcpak,sbiopak,sshipak, &
   !
   !     * work space
   !
-  real, intent(in) :: gg( * ) !< Variable description\f$[units]\f$
-  !==================================================================
-  ! physical (adjustable) parameters
-  !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
-  !
-  ! here is an example,
-  !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-  !==================================================================
-
-  real :: day1
-  real :: day2
-  real :: day3
-  integer :: i
-  integer :: ijpakx
-  integer :: imdh
-  integer :: isavdts
-  integer :: iyear
-  integer :: myrssti
-  integer, external :: nc4to8
-  real :: w1
-  real :: w2
   !--- mynode used to control i/o to stdout
   integer*4 :: mynode
   common /mpinfo/ mynode
 
-  !--- keeptime is required for iyear
-  common /keeptim/ iyear,imdh,myrssti,isavdts
-
   !--- local
-  integer :: year_prev
-  integer :: year_next
-  integer :: mon_prev
-  integer :: mon_next
   integer :: ib2p
   integer :: ib2n
-  integer :: curr_year
+  integer :: ijpakx
+  integer :: ii
+  integer, external :: nc4to8
+  real :: w1
+  real :: w2
 
-  !--- a list containing mid month days of the year
-  integer, parameter, dimension(12) :: mm_doy = (/ 16,46,75,106,136,167,197,228,259,289,320,350 /)
-
-  !--- a list containing mid month days for each month
-  integer, parameter, dimension(12) :: mm_dom = (/ 16,14,16,15,16,15,16,16,15,16,15,16 /)
   !----------------------------------------------------------------------
   !
   if (mynode == 0) then
     write(6, * )'    GETTEM: NEW CHEMISTRY FORCING REQUIRED'
   end if
 
-  !.....determine the year for which data is required
-  if (irefyr > 0) then
-    !--- when irefyr > 0 read emissions from the data file for
-    !--- a repeated annual cycle of year irefyr
-    curr_year = irefyr
-  else
-    !--- otherwise read time dependent emissions from the data
-    !--- file using iyear to determine the current year
-    curr_year = iyear
-  end if
+  ijpakx = (nlon - 1) * ilat
 
-  !.....check on iday
-  if (iday < 1 .or. iday > 365) then
-    if (mynode == 0) then
-      write(6, * )'GETTEM: IDAY is out of range. IDAY = ',iday
-    end if
-    call xit("GETTEM", - 1)
-  end if
-
-  !.....determine previous and next year/month, relative to iday
-  mon_prev = 0
-  if (iday >= 1 .and. iday < mm_doy(1)) then
-    year_prev = curr_year - 1
-    year_next = curr_year
-    mon_prev = 12
-    mon_next = 1
-  else if (iday >= mm_doy(12) .and. iday <= 365) then
-    year_prev = curr_year
-    year_next = curr_year + 1
-    mon_prev = 12
-    mon_next = 1
-  else
-    do i = 2,12
-      if (iday >= mm_doy(i - 1) .and. iday < mm_doy(i)) then
-        year_prev = curr_year
-        year_next = curr_year
-        mon_prev = i - 1
-        mon_next = i
-        exit
-      end if
-    end do
-  end if
-
-  if (mon_prev == 0) then
-    if (mynode == 0) then
-      write(6, * )'GETTEM: Problem setting year/month on IDAY = ',iday
-    end if
-    call xit("GETTEM", - 2)
-  end if
-
-  ! xxx
-  if (year_prev == 1849 .and. mon_prev == 12) then
-    year_prev = 1850
-    mon_prev = 12
-  end if
-  if (year_next == 2001 .and. mon_next == 1) then
-    year_next = 2000
-    mon_next = 1
-  end if
-  ! xxx
-
-  !--- determine time stamps (ibuf2 values) to be used to read
-  !--- appropriate data from the file
-  ! ib2p=1000000*year_prev+10000*mon_prev+100*mm_dom(mon_prev)
-  ! ib2n=1000000*year_next+10000*mon_next+100*mm_dom(mon_next)
-  ib2p = year_prev * 100 + mon_prev
-  ib2n = year_next * 100 + mon_next
-
-  if (mynode == 0) then
-    write(6, * )'GETTEM: year_prev,mon_prev,year_next,mon_next: ', &
-                     year_prev,mon_prev,year_next,mon_next
-    write(6, * )'GETTEM: ib2p,ib2n: ',ib2p,ib2n
-  end if
+  call transients_io_params(irefyr, 0, ib2n, ib2p, w1, w2, "GETTEM  ", .false.)
   !
   !     * get new boundary fields for next mid-month day.
   !
@@ -218,43 +111,45 @@ subroutine gettemi2 (sairpak,ssfcpak,sbiopak,sshipak, &
       !         * start-up time. read-in fields for average of month.
       !         * initialize target fields as well, although not used.
       !
-      call getagbx(sairpak,nc4to8("SAIR"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(ssfcpak,nc4to8("SSFC"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(sbiopak,nc4to8("SBIO"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(sshipak,nc4to8("SSHP"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(sstkpak,nc4to8("SSTK"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(sfirpak,nc4to8("SFIR"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(bairpak,nc4to8("BAIR"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(bsfcpak,nc4to8("BSFC"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(bbiopak,nc4to8("BBIO"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(bshipak,nc4to8("BSHP"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(bstkpak,nc4to8("BSTK"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(bfirpak,nc4to8("BFIR"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(oairpak,nc4to8("OAIR"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(osfcpak,nc4to8("OSFC"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(obiopak,nc4to8("OBIO"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(oshipak,nc4to8("OSHP"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(ostkpak,nc4to8("OSTK"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(ofirpak,nc4to8("OFIR"),nuan,nlon,nlat,ib2n,gg)
-      !
-      call getagbx(sairpal,nc4to8("SAIR"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(ssfcpal,nc4to8("SSFC"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(sbiopal,nc4to8("SBIO"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(sshipal,nc4to8("SSHP"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(sstkpal,nc4to8("SSTK"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(sfirpal,nc4to8("SFIR"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(bairpal,nc4to8("BAIR"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(bsfcpal,nc4to8("BSFC"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(bbiopal,nc4to8("BBIO"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(bshipal,nc4to8("BSHP"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(bstkpal,nc4to8("BSTK"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(bfirpal,nc4to8("BFIR"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(oairpal,nc4to8("OAIR"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(osfcpal,nc4to8("OSFC"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(obiopal,nc4to8("OBIO"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(oshipal,nc4to8("OSHP"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(ostkpal,nc4to8("OSTK"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(ofirpal,nc4to8("OFIR"),nuan,nlon,nlat,ib2n,gg)
+      call getggbx(sairpal,nc4to8("SAIR"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(ssfcpal,nc4to8("SSFC"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(sbiopal,nc4to8("SBIO"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(sshipal,nc4to8("SSHP"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(sstkpal,nc4to8("SSTK"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(sfirpal,nc4to8("SFIR"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(bairpal,nc4to8("BAIR"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(bsfcpal,nc4to8("BSFC"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(bbiopal,nc4to8("BBIO"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(bshipal,nc4to8("BSHP"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(bstkpal,nc4to8("BSTK"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(bfirpal,nc4to8("BFIR"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(oairpal,nc4to8("OAIR"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(osfcpal,nc4to8("OSFC"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(obiopal,nc4to8("OBIO"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(oshipal,nc4to8("OSHP"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(ostkpal,nc4to8("OSTK"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(ofirpal,nc4to8("OFIR"),nuan,nlon,nlat,ib2n,1)
+
+      do ii = 1,ijpakx
+        sairpak(ii) = w1 * sairpal(ii) + w2 * sairpak(ii)
+        ssfcpak(ii) = w1 * ssfcpal(ii) + w2 * ssfcpak(ii)
+        sbiopak(ii) = w1 * sbiopal(ii) + w2 * sbiopak(ii)
+        sshipak(ii) = w1 * sshipal(ii) + w2 * sshipak(ii)
+        sstkpak(ii) = w1 * sstkpal(ii) + w2 * sstkpak(ii)
+        sfirpak(ii) = w1 * sfirpal(ii) + w2 * sfirpak(ii)
+        oairpak(ii) = w1 * oairpal(ii) + w2 * oairpak(ii)
+        osfcpak(ii) = w1 * osfcpal(ii) + w2 * osfcpak(ii)
+        obiopak(ii) = w1 * obiopal(ii) + w2 * obiopak(ii)
+        oshipak(ii) = w1 * oshipal(ii) + w2 * oshipak(ii)
+        ostkpak(ii) = w1 * ostkpal(ii) + w2 * ostkpak(ii)
+        ofirpak(ii) = w1 * ofirpal(ii) + w2 * ofirpak(ii)
+        bairpak(ii) = w1 * bairpal(ii) + w2 * bairpak(ii)
+        bsfcpak(ii) = w1 * bsfcpal(ii) + w2 * bsfcpak(ii)
+        bbiopak(ii) = w1 * bbiopal(ii) + w2 * bbiopak(ii)
+        bshipak(ii) = w1 * bshipal(ii) + w2 * bshipak(ii)
+        bstkpak(ii) = w1 * bstkpal(ii) + w2 * bstkpak(ii)
+        bfirpak(ii) = w1 * bfirpal(ii) + w2 * bfirpak(ii)
+      end do
     end if
     !
   else
@@ -266,81 +161,64 @@ subroutine gettemi2 (sairpak,ssfcpak,sbiopak,sshipak, &
       !         * start-up time. get fields for previous and target mid-month days.
       !
       rewind nuan
-      call getagbx(sairpak,nc4to8("SAIR"),nuan,nlon,nlat,ib2p,gg)
-      call getagbx(ssfcpak,nc4to8("SSFC"),nuan,nlon,nlat,ib2p,gg)
-      call getagbx(sbiopak,nc4to8("SBIO"),nuan,nlon,nlat,ib2p,gg)
-      call getagbx(sshipak,nc4to8("SSHP"),nuan,nlon,nlat,ib2p,gg)
-      call getagbx(sstkpak,nc4to8("SSTK"),nuan,nlon,nlat,ib2p,gg)
-      call getagbx(sfirpak,nc4to8("SFIR"),nuan,nlon,nlat,ib2p,gg)
-      call getagbx(bairpak,nc4to8("BAIR"),nuan,nlon,nlat,ib2p,gg)
-      call getagbx(bsfcpak,nc4to8("BSFC"),nuan,nlon,nlat,ib2p,gg)
-      call getagbx(bbiopak,nc4to8("BBIO"),nuan,nlon,nlat,ib2p,gg)
-      call getagbx(bshipak,nc4to8("BSHP"),nuan,nlon,nlat,ib2p,gg)
-      call getagbx(bstkpak,nc4to8("BSTK"),nuan,nlon,nlat,ib2p,gg)
-      call getagbx(bfirpak,nc4to8("BFIR"),nuan,nlon,nlat,ib2p,gg)
-      call getagbx(oairpak,nc4to8("OAIR"),nuan,nlon,nlat,ib2p,gg)
-      call getagbx(osfcpak,nc4to8("OSFC"),nuan,nlon,nlat,ib2p,gg)
-      call getagbx(obiopak,nc4to8("OBIO"),nuan,nlon,nlat,ib2p,gg)
-      call getagbx(oshipak,nc4to8("OSHP"),nuan,nlon,nlat,ib2p,gg)
-      call getagbx(ostkpak,nc4to8("OSTK"),nuan,nlon,nlat,ib2p,gg)
-      call getagbx(ofirpak,nc4to8("OFIR"),nuan,nlon,nlat,ib2p,gg)
+      call getggbx(sairpak,nc4to8("SAIR"),nuan,nlon,nlat,ib2p,1)
+      call getggbx(ssfcpak,nc4to8("SSFC"),nuan,nlon,nlat,ib2p,1)
+      call getggbx(sbiopak,nc4to8("SBIO"),nuan,nlon,nlat,ib2p,1)
+      call getggbx(sshipak,nc4to8("SSHP"),nuan,nlon,nlat,ib2p,1)
+      call getggbx(sstkpak,nc4to8("SSTK"),nuan,nlon,nlat,ib2p,1)
+      call getggbx(sfirpak,nc4to8("SFIR"),nuan,nlon,nlat,ib2p,1)
+      call getggbx(bairpak,nc4to8("BAIR"),nuan,nlon,nlat,ib2p,1)
+      call getggbx(bsfcpak,nc4to8("BSFC"),nuan,nlon,nlat,ib2p,1)
+      call getggbx(bbiopak,nc4to8("BBIO"),nuan,nlon,nlat,ib2p,1)
+      call getggbx(bshipak,nc4to8("BSHP"),nuan,nlon,nlat,ib2p,1)
+      call getggbx(bstkpak,nc4to8("BSTK"),nuan,nlon,nlat,ib2p,1)
+      call getggbx(bfirpak,nc4to8("BFIR"),nuan,nlon,nlat,ib2p,1)
+      call getggbx(oairpak,nc4to8("OAIR"),nuan,nlon,nlat,ib2p,1)
+      call getggbx(osfcpak,nc4to8("OSFC"),nuan,nlon,nlat,ib2p,1)
+      call getggbx(obiopak,nc4to8("OBIO"),nuan,nlon,nlat,ib2p,1)
+      call getggbx(oshipak,nc4to8("OSHP"),nuan,nlon,nlat,ib2p,1)
+      call getggbx(ostkpak,nc4to8("OSTK"),nuan,nlon,nlat,ib2p,1)
+      call getggbx(ofirpak,nc4to8("OFIR"),nuan,nlon,nlat,ib2p,1)
       !
       rewind nuan
-      call getagbx(sairpal,nc4to8("SAIR"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(ssfcpal,nc4to8("SSFC"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(sbiopal,nc4to8("SBIO"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(sshipal,nc4to8("SSHP"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(sstkpal,nc4to8("SSTK"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(sfirpal,nc4to8("SFIR"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(bairpal,nc4to8("BAIR"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(bsfcpal,nc4to8("BSFC"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(bbiopal,nc4to8("BBIO"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(bshipal,nc4to8("BSHP"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(bstkpal,nc4to8("BSTK"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(bfirpal,nc4to8("BFIR"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(oairpal,nc4to8("OAIR"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(osfcpal,nc4to8("OSFC"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(obiopal,nc4to8("OBIO"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(oshipal,nc4to8("OSHP"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(ostkpal,nc4to8("OSTK"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(ofirpal,nc4to8("OFIR"),nuan,nlon,nlat,ib2n,gg)
+      call getggbx(sairpal,nc4to8("SAIR"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(ssfcpal,nc4to8("SSFC"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(sbiopal,nc4to8("SBIO"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(sshipal,nc4to8("SSHP"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(sstkpal,nc4to8("SSTK"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(sfirpal,nc4to8("SFIR"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(bairpal,nc4to8("BAIR"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(bsfcpal,nc4to8("BSFC"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(bbiopal,nc4to8("BBIO"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(bshipal,nc4to8("BSHP"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(bstkpal,nc4to8("BSTK"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(bfirpal,nc4to8("BFIR"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(oairpal,nc4to8("OAIR"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(osfcpal,nc4to8("OSFC"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(obiopal,nc4to8("OBIO"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(oshipal,nc4to8("OSHP"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(ostkpal,nc4to8("OSTK"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(ofirpal,nc4to8("OFIR"),nuan,nlon,nlat,ib2n,1)
       !
-      !--- interpolate to current day
-      day1 = real(mm_doy(mon_prev))
-      day2 = real(iday)
-      day3 = real(mm_doy(mon_next))
-      if (day2 < day1) day2 = day2 + 365.
-      if (day3 < day2) day3 = day3 + 365.
-      w1 = (day2 - day1)/(day3 - day1)
-      w2 = (day3 - day2)/(day3 - day1)
-      if (mynode == 0) then
-        write(6, * ) &
-         'GETTEM: Interpolating at ',curr_year,' day',iday, &
-         ' between ',year_prev,' day',mm_doy(mon_prev), &
-         ' and ',year_next,' day',mm_doy(mon_next), &
-         ' using weights ',w1,w2
-      end if
-      !
-      ijpakx = (nlon - 1) * ilat
-      do i = 1,ijpakx
-        sairpak(i) = w1 * sairpal(i) + w2 * sairpak(i)
-        ssfcpak(i) = w1 * ssfcpal(i) + w2 * ssfcpak(i)
-        sbiopak(i) = w1 * sbiopal(i) + w2 * sbiopak(i)
-        sshipak(i) = w1 * sshipal(i) + w2 * sshipak(i)
-        sstkpak(i) = w1 * sstkpal(i) + w2 * sstkpak(i)
-        sfirpak(i) = w1 * sfirpal(i) + w2 * sfirpak(i)
-        oairpak(i) = w1 * oairpal(i) + w2 * oairpak(i)
-        osfcpak(i) = w1 * osfcpal(i) + w2 * osfcpak(i)
-        obiopak(i) = w1 * obiopal(i) + w2 * obiopak(i)
-        oshipak(i) = w1 * oshipal(i) + w2 * oshipak(i)
-        ostkpak(i) = w1 * ostkpal(i) + w2 * ostkpak(i)
-        ofirpak(i) = w1 * ofirpal(i) + w2 * ofirpak(i)
-        bairpak(i) = w1 * bairpal(i) + w2 * bairpak(i)
-        bsfcpak(i) = w1 * bsfcpal(i) + w2 * bsfcpak(i)
-        bbiopak(i) = w1 * bbiopal(i) + w2 * bbiopak(i)
-        bshipak(i) = w1 * bshipal(i) + w2 * bshipak(i)
-        bstkpak(i) = w1 * bstkpal(i) + w2 * bstkpak(i)
-        bfirpak(i) = w1 * bfirpal(i) + w2 * bfirpak(i)
+      do ii = 1,ijpakx
+        sairpak(ii) = w1 * sairpal(ii) + w2 * sairpak(ii)
+        ssfcpak(ii) = w1 * ssfcpal(ii) + w2 * ssfcpak(ii)
+        sbiopak(ii) = w1 * sbiopal(ii) + w2 * sbiopak(ii)
+        sshipak(ii) = w1 * sshipal(ii) + w2 * sshipak(ii)
+        sstkpak(ii) = w1 * sstkpal(ii) + w2 * sstkpak(ii)
+        sfirpak(ii) = w1 * sfirpal(ii) + w2 * sfirpak(ii)
+        oairpak(ii) = w1 * oairpal(ii) + w2 * oairpak(ii)
+        osfcpak(ii) = w1 * osfcpal(ii) + w2 * osfcpak(ii)
+        obiopak(ii) = w1 * obiopal(ii) + w2 * obiopak(ii)
+        oshipak(ii) = w1 * oshipal(ii) + w2 * oshipak(ii)
+        ostkpak(ii) = w1 * ostkpal(ii) + w2 * ostkpak(ii)
+        ofirpak(ii) = w1 * ofirpal(ii) + w2 * ofirpak(ii)
+        bairpak(ii) = w1 * bairpal(ii) + w2 * bairpak(ii)
+        bsfcpak(ii) = w1 * bsfcpal(ii) + w2 * bsfcpak(ii)
+        bbiopak(ii) = w1 * bbiopal(ii) + w2 * bbiopak(ii)
+        bshipak(ii) = w1 * bshipal(ii) + w2 * bshipak(ii)
+        bstkpak(ii) = w1 * bstkpal(ii) + w2 * bstkpak(ii)
+        bfirpak(ii) = w1 * bfirpal(ii) + w2 * bfirpak(ii)
       end do
     else
       !
@@ -348,24 +226,24 @@ subroutine gettemi2 (sairpak,ssfcpak,sbiopak,sshipak, &
       !
       rewind nuan
       !
-      call getagbx(sairpal,nc4to8("SAIR"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(ssfcpal,nc4to8("SSFC"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(sbiopal,nc4to8("SBIO"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(sshipal,nc4to8("SSHP"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(sstkpal,nc4to8("SSTK"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(sfirpal,nc4to8("SFIR"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(bairpal,nc4to8("BAIR"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(bsfcpal,nc4to8("BSFC"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(bbiopal,nc4to8("BBIO"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(bshipal,nc4to8("BSHP"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(bstkpal,nc4to8("BSTK"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(bfirpal,nc4to8("BFIR"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(oairpal,nc4to8("OAIR"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(osfcpal,nc4to8("OSFC"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(obiopal,nc4to8("OBIO"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(oshipal,nc4to8("OSHP"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(ostkpal,nc4to8("OSTK"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(ofirpal,nc4to8("OFIR"),nuan,nlon,nlat,ib2n,gg)
+      call getggbx(sairpal,nc4to8("SAIR"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(ssfcpal,nc4to8("SSFC"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(sbiopal,nc4to8("SBIO"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(sshipal,nc4to8("SSHP"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(sstkpal,nc4to8("SSTK"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(sfirpal,nc4to8("SFIR"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(bairpal,nc4to8("BAIR"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(bsfcpal,nc4to8("BSFC"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(bbiopal,nc4to8("BBIO"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(bshipal,nc4to8("BSHP"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(bstkpal,nc4to8("BSTK"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(bfirpal,nc4to8("BFIR"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(oairpal,nc4to8("OAIR"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(osfcpal,nc4to8("OSFC"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(obiopal,nc4to8("OBIO"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(oshipal,nc4to8("OSHP"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(ostkpal,nc4to8("OSTK"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(ofirpal,nc4to8("OFIR"),nuan,nlon,nlat,ib2n,1)
     end if
   end if
 

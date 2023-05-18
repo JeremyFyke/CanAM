@@ -35,7 +35,7 @@ subroutine getggbx (ggpak, name, nf, nlon, nlat, itim, lvl, gg)
   integer, intent(in) :: nlon
   !
   real, intent(out), dimension((nlon-1)*ilat) :: ggpak !< Variable description\f$[units]\f$
-  real, intent(in),  dimension(nlon,nlat) :: gg !< Variable description\f$[units]\f$
+  real, intent(in),  dimension(nlon,nlat), optional :: gg !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -50,6 +50,7 @@ subroutine getggbx (ggpak, name, nf, nlon, nlat, itim, lvl, gg)
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
 
+  real, dimension(nlon,nlat) :: buffer !< Variable description\f$[units]\f$
   integer :: ibuf
   integer :: idat
   integer :: intsize
@@ -70,7 +71,9 @@ subroutine getggbx (ggpak, name, nf, nlon, nlat, itim, lvl, gg)
   !
   maxx = ( nlon * nlat + 8) * machine
 
-  call getfld2 (nf, gg, nc4to8("GRID"), itim, name, lvl, ibuf, maxx, ok)
+  if (lvl == 1) rewind nf
+
+  call getfld2 (nf, buffer, nc4to8("GRID"), itim, name, lvl, ibuf, maxx, ok)
   if (.not. ok) then
     ! * error exit - stop if grid is missing or is the wrong size.
     write(6,*), "GETGGBX error: Input grid missing or the wrong size!"
@@ -95,7 +98,7 @@ subroutine getggbx (ggpak, name, nf, nlon, nlat, itim, lvl, gg)
   !
   !     * convert to ordered s-n pairs.
   !
-  call rgtocg2(ggpak,gg,nlon - 1,nlat,ilat)
+  call rgtocg2(ggpak,buffer,nlon - 1,nlat,ilat)
 
   return
   !
@@ -103,7 +106,7 @@ subroutine getggbx (ggpak, name, nf, nlon, nlat, itim, lvl, gg)
   !-----------------------------------------------------------------------
 6020 format('getggbx: GRID',i10,1x,a4,i10,5x,'SIZE ',2i6,5x,'NOT FOUND')
 6025 format(1h ,a4,i10,1x,a4,5i6)
-end
+end subroutine getggbx
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

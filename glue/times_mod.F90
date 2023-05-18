@@ -9,6 +9,7 @@ module times_mod
   integer :: iday            !< Julian calendar day of year \f$[day]\f$
   integer :: ifdiff          !<  1 for forward step, 0 for leapfrog step.
   integer :: incd            !<  0 to keep iday fixed, 1 to increment iday normally.
+  integer :: iyear           !< year which model starts from (i.e. '1979').
   integer :: kstart
   integer :: ktotal
   integer :: lday            !<  Julian calendar day of next first-day-of-month \f$[day]\f$

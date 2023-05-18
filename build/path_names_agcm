@@ -490,7 +490,6 @@
 ../spectral_canesm/io/getrac4.F90
 ../spectral_canesm/io/getwildf2.F90
 ../spectral_canesm/io/putstg9.F90
-../spectral_canesm/io/getch.F90
 ../spectral_canesm/io/getranoz.F90
 ../spectral_canesm/io/getfrc.F90
 ../spectral_canesm/io/getace.F90
@@ -500,14 +499,11 @@
 ../spectral_canesm/io/pkzeros2.F90
 ../spectral_canesm/io/rgtocg2.F90
 ../spectral_canesm/io/putstg9last.F90
-../spectral_canesm/io/getgbnrx.F90
 ../spectral_canesm/io/getxfxx.F90
 ../spectral_canesm/io/getach2.F90
-../spectral_canesm/io/getbndx.F90
 ../spectral_canesm/io/rpknaphs.F90
 ../spectral_canesm/io/putdtnd.F90
 ../spectral_canesm/io/getracna3.F90
-../spectral_canesm/io/getozon2.F90
 ../spectral_canesm/io/get_zonal.F90
 ../spectral_canesm/io/putspnr.F90
 ../spectral_canesm/io/getgg14.F90
@@ -517,7 +513,6 @@
 ../spectral_canesm/io/getvtau.F90
 ../spectral_canesm/io/get_strat_aerosol_optics.F90
 ../spectral_canesm/io/expand_zonal_2D.F90
-../spectral_canesm/io/getagbx.F90
 ../spectral_canesm/io/getcac2.F90
 ../spectral_canesm/io/getspn.F90
 ../spectral_canesm/io/putgg.F90
@@ -526,6 +521,7 @@
 ../spectral_canesm/io/read_def_arrays_mod.F90
 ../spectral_canesm/io/io_labels.F90
 ../spectral_canesm/io/getrparm.F90
+../spectral_canesm/io/transients_io_params.F90
 ../spectral_canesm/io/physics_io/init_snow_rt_lut.F90
 ../spectral_canesm/io/physics_io/ctem_init.F90
 ../spectral_canesm/io/physics_io/init_surface_albedo2.F90

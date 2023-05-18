@@ -287,9 +287,9 @@
                          tnc_sbeg, tnc_sbei, tnc_sbes,        &
                          tnc_tbeg, tnc_tbei, tnc_tbes, rec_tg1, rec_wg1, &
                          ref_sic, ref_sicn, ref_sst, ref_tg1, ref_wg1,   &
-                         mynode, gll)
+                         mynode)
    use times_mod, only : delt, kstart
-   use psizes_19, only : ilev, levs, ip0j, la, ngll
+   use psizes_19, only : ilev, levs, ip0j, la
    implicit none
 
    integer,                       intent(in)    :: mynode
@@ -317,54 +317,53 @@
    real, dimension(ip0j, 2),      intent(inout) :: ref_wg1 !<
    real, dimension(ip0j, 2),      intent(inout) :: rec_tg1  !<
    real, dimension(ip0j, 2),      intent(inout) :: rec_wg1 !<
-   real, dimension(ngll),         intent(in)    :: gll !< Variable description\f$[units]\f$
 
    call relax_dyn_read(anl_c, anl_es, anl_p, anl_ps, anl_t, &
                        anc_c, anc_es, anc_p, anc_ps, anc_t, &
-                       irx1, kount_rs, iymdh0_spc, iymdh0_spc_clm, gll, mynode)
+                       irx1, kount_rs, iymdh0_spc, iymdh0_spc_clm, mynode)
 
    call relax_dyn_read(anl_c, anl_es, anl_p, anl_ps, anl_t, &
                        anc_c, anc_es, anc_p, anc_ps, anc_t, &
-                       irx2, kount_re, iymdh0_spc, iymdh0_spc_clm, gll, mynode)
+                       irx2, kount_re, iymdh0_spc, iymdh0_spc_clm, mynode)
 
 !  read first time step (ocean)
    call relax_ocn_read(ref_sic, ref_sicn, ref_sst,  &
-                       irx1_ocn, kount_rs_ocn, gll, mynode, '1')
+                       irx1_ocn, kount_rs_ocn, mynode, '1')
 
 !  read second time step (ocean)
    call relax_ocn_read(ref_sic, ref_sicn, ref_sst,  &
-                       irx2_ocn, kount_re_ocn, gll, mynode, '2')
+                       irx2_ocn, kount_re_ocn, mynode, '2')
 
 !  read first time step (ocean b-c)
    call relax_ocn_clm_read(tnc_sbeg, tnc_sbei, tnc_sbes,  &
                            tnc_tbeg, tnc_tbei, tnc_tbes,  &
-                           kount_rs_ocn_clm, gll, mynode)
+                           kount_rs_ocn_clm, mynode)
 
 !  read first time step (land)
-   call relax_lnd_read(ref_tg1, ref_wg1, irx1_lnd, kount_rs_lnd, gll, mynode, '1')
+   call relax_lnd_read(ref_tg1, ref_wg1, irx1_lnd, kount_rs_lnd, mynode, '1')
 
 !  read second time step (land)
-   call relax_lnd_read(ref_tg1, ref_wg1, irx2_lnd, kount_re_lnd, gll, mynode, '2')
+   call relax_lnd_read(ref_tg1, ref_wg1, irx2_lnd, kount_re_lnd, mynode, '2')
 
 !  read first time step (land b-c)
    call relax_lnd_clm_read(rec_tg1, rec_wg1, irx1_lnd_clm, kount_rs_lnd_clm, &
-                           gll, mynode, '1')
+                           mynode, '1')
 
 !  read second time step (land b-c)
    call relax_lnd_clm_read(rec_tg1, rec_wg1, irx2_lnd_clm, kount_re_lnd_clm, &
-                           gll, mynode, '2')
+                           mynode, '2')
 
    return
   end subroutine relax_input
 
   subroutine relax_dyn_read(anl_c, anl_es, anl_p, anl_ps, anl_t, &
                             anc_c, anc_es, anc_p, anc_ps, anc_t, &
-                            irx, kount_r, iymdh, iymdh_clm, gll, mynode)
+                            irx, kount_r, iymdh, iymdh_clm, mynode)
 !   use relax_parm_defs, only : relax_spc, relax_spc_bc, iyr0, imn0, idy0, ihr0
    use comopen,   only : iorelax_spc, iorelax_tspc
    use io_labels, only : lsrtotal
    use times_mod, only : delt
-   use psizes_19, only : ilev, levs, la, latotal, lm, lmtotal, ngll
+   use psizes_19, only : ilev, levs, la, latotal, lm, lmtotal
    implicit none
 
    integer, intent(in)    :: irx
@@ -385,7 +384,6 @@
    complex, dimension(la,ilev,2), intent(inout) :: anc_t !<
    complex, dimension(la,levs,2), intent(inout) :: anc_es !<
    complex, dimension(la,2),      intent(inout) :: anc_ps !<
-   real,    dimension(ngll),      intent(in)    :: gll !< Variable description\f$[units]\f$
 
    integer :: l
    integer, external :: nc4to8
@@ -460,12 +458,12 @@
    return
   end subroutine relax_dyn_read
 
-  subroutine relax_ocn_read(ref_sic, ref_sicn, ref_sst, irx, kount_r, gll, mynode, str)
+  subroutine relax_ocn_read(ref_sic, ref_sicn, ref_sst, irx, kount_r, mynode, str)
 !   use relax_parm_defs, only : relax_ocn, iyr0, imn0, idy0, ihr0,  &
 !                               iymdh0_ocn, iymdh0_ocn_sic, iymdh0_ocn_sicn
    use comopen,   only : iorelax_sst, iorelax_sicn, iorelax_sic
    use times_mod, only : delt
-   use psizes_19, only : lonsl, nlat, ip0j, ngll
+   use psizes_19, only : lonsl, nlat, ip0j
    implicit none
 
    integer, intent(in)  :: irx
@@ -476,7 +474,6 @@
    real, dimension(ip0j, 2), intent(inout) :: ref_sst  !<
    real, dimension(ip0j, 2), intent(inout) :: ref_sicn !<
    real, dimension(ip0j, 2), intent(inout) :: ref_sic  !<
-   real, dimension(ngll),    intent(in)    :: gll !< Variable description\f$[units]\f$
 
    integer, external :: nc4to8
 
@@ -486,7 +483,7 @@
 !  get the reference data at this time.
       if (mynode == 0) print *, 'read SST' // str, iymdh0_ocn
       call getggbx(ref_sst(1, irx), nc4to8(" SST"), &
-                   -iorelax_sst, lonsl+1, nlat, iymdh0_ocn, -1, gll)
+                   -iorelax_sst, lonsl+1, nlat, iymdh0_ocn, -1)
 !  use 1958-1962 climatology for years before 1958 (labeled as year 1957)
       if (iyr0 < 1958) then
          iymdh0_ocn_sicn = 1957*1000000+imn0*10000+idy0*100+ihr0
@@ -496,7 +493,7 @@
 
       if (mynode == 0) print *, 'read SICN' // str, iymdh0_ocn_sicn
       call getggbx(ref_sicn(1, irx), nc4to8("SICN"), &
-                   -iorelax_sicn, lonsl+1, nlat, iymdh0_ocn_sicn, -1, gll)
+                   -iorelax_sicn, lonsl+1, nlat, iymdh0_ocn_sicn, -1)
 !  re-use year 1948 for earlier years
       if (iyr0 < 1948) then
          iymdh0_ocn_sic = mod(iymdh0_ocn,1000000)/100+19480000
@@ -505,7 +502,7 @@
       end if
       if (mynode == 0) print *, 'read SIC' // str, iymdh0_ocn_sic
       call getggbx(ref_sic(1, irx), nc4to8(" SIC"), &
-                   -iorelax_sic, lonsl+1, nlat, iymdh0_ocn_sic, -1, gll)
+                   -iorelax_sic, lonsl+1, nlat, iymdh0_ocn_sic, -1)
    end if ! relax_ocn
 
    return
@@ -513,11 +510,11 @@
 
   subroutine relax_ocn_clm_read(tnc_sbeg, tnc_sbei, tnc_sbes,  &
                                 tnc_tbeg, tnc_tbei, tnc_tbes,  &
-                                kount_r, gll, mynode)
+                                kount_r, mynode)
 !   use relax_parm_defs, only : relax_ocn_bc, iyr0, imn0, idy0, ihr0, iymdh0_ocn_clm
    use comopen,   only : iorelax_tgrd
    use times_mod, only : delt
-   use psizes_19, only : ip0j, lonsl, nlat, ngll
+   use psizes_19, only : ip0j, lonsl, nlat
    implicit none
 
    integer, intent(in)  :: kount_r
@@ -538,7 +535,6 @@
    real, dimension(ip0j), intent(inout) :: tnc_sbeg  !<
    real, dimension(ip0j), intent(inout) :: tnc_sbei !<
    real, dimension(ip0j), intent(inout) :: tnc_sbes  !<
-   real, dimension(ngll), intent(in)    :: gll !< Variable description\f$[units]\f$
 
    integer, external :: nc4to8
 
@@ -550,27 +546,27 @@
 !  read climatological :: tendencies
       if (mynode == 0) print *, 'read TBEG1', iymdh0_ocn_clm
       call getggbx(tnc_tbeg, nc4to8("TBEG"), &
-                   -iorelax_tgrd, lonsl+1, nlat, iymdh0_ocn_clm, -1, gll)
+                   -iorelax_tgrd, lonsl+1, nlat, iymdh0_ocn_clm, -1)
       call getggbx(tnc_tbei, nc4to8("TBEI"), &
-                   -iorelax_tgrd, lonsl+1, nlat, iymdh0_ocn_clm, -1, gll)
+                   -iorelax_tgrd, lonsl+1, nlat, iymdh0_ocn_clm, -1)
       call getggbx(tnc_tbes, nc4to8("TBES"), &
-                   -iorelax_tgrd, lonsl+1, nlat, iymdh0_ocn_clm, -1, gll)
+                   -iorelax_tgrd, lonsl+1, nlat, iymdh0_ocn_clm, -1)
       call getggbx(tnc_sbeg, nc4to8("SBEG"), &
-                   -iorelax_tgrd, lonsl+1, nlat, iymdh0_ocn_clm, -1, gll)
+                   -iorelax_tgrd, lonsl+1, nlat, iymdh0_ocn_clm, -1)
       call getggbx(tnc_sbei, nc4to8("SBEI"), &
-                   -iorelax_tgrd, lonsl+1, nlat, iymdh0_ocn_clm, -1, gll)
+                   -iorelax_tgrd, lonsl+1, nlat, iymdh0_ocn_clm, -1)
       call getggbx(tnc_sbes, nc4to8("SBES"), &
-                   -iorelax_tgrd, lonsl+1, nlat, iymdh0_ocn_clm, -1, gll)
+                   -iorelax_tgrd, lonsl+1, nlat, iymdh0_ocn_clm, -1)
    end if ! relax_ocn_bc
 
    return
   end subroutine relax_ocn_clm_read
 
-  subroutine relax_lnd_read(ref_tg1, ref_wg1, irx, kount_r, gll, mynode, str)
+  subroutine relax_lnd_read(ref_tg1, ref_wg1, irx, kount_r, mynode, str)
 !   use relax_parm_defs, only : relax_tg1, relax_wg1, iyr0, imn0, idy0, ihr0, iymdh0_lnd
    use comopen,   only : iorelax_tg1, iorelax_wg1
    use times_mod, only : delt
-   use psizes_19, only : lonsl, nlat, ip0j, ngll
+   use psizes_19, only : lonsl, nlat, ip0j
    implicit none
 
    integer, intent(in)  :: irx
@@ -580,7 +576,6 @@
   ! soil  land ref data 24hr end points
    real, dimension(ip0j, 2), intent(inout) :: ref_tg1  !<
    real, dimension(ip0j, 2), intent(inout) :: ref_wg1 !<
-   real, dimension(ngll),    intent(in)    :: gll !< Variable description\f$[units]\f$
 
    integer :: i
    integer, external :: nc4to8
@@ -594,7 +589,7 @@
 !  soit data are available only from 1958...
          if (mynode == 0) print *, 'read SOIT', iymdh0_lnd
          call getggbx(ref_tg1(1,irx), nc4to8("SOIT"), &
-                      -iorelax_tg1, lonsl+1, nlat, iymdh0_lnd, 0, gll)
+                      -iorelax_tg1, lonsl+1, nlat, iymdh0_lnd, 0)
       else
          if (mynode == 0) print *, 'set SOIT=1e38'
          do i=1, ip0j
@@ -608,7 +603,7 @@
 !  soim data are available only from 1958...
          if (mynode == 0) print *, 'read SOIM', iymdh0_lnd
          call getggbx(ref_wg1(1, irx), nc4to8("SOIM"), &
-                      -iorelax_wg1, lonsl+1, nlat, iymdh0_lnd, 0, gll)
+                      -iorelax_wg1, lonsl+1, nlat, iymdh0_lnd, 0)
       else
          if (mynode == 0) print *, 'set SOIM=1e38'
          do i=1,ip0j
@@ -620,12 +615,12 @@
    return
   end subroutine relax_lnd_read
 
-  subroutine relax_lnd_clm_read(rec_tg1, rec_wg1, irx, kount_r, gll, mynode, str)
+  subroutine relax_lnd_clm_read(rec_tg1, rec_wg1, irx, kount_r, mynode, str)
 !   use relax_parm_defs, only : relax_tg1_bc, relax_wg1_bc, iyr0, imn0, idy0, ihr0, &
 !                               iymdh0_lnd_clm
    use comopen,   only : iorelax_tgrd
    use times_mod, only : delt
-   use psizes_19, only : lonsl, nlat, ip0j, ngll
+   use psizes_19, only : lonsl, nlat, ip0j
    implicit none
 
    integer, intent(in)  :: irx
@@ -635,7 +630,6 @@
   ! climatological :: tendency due to delta tg1 and delta wg1
    real, dimension(ip0j, 2), intent(inout) :: rec_tg1  !<
    real, dimension(ip0j, 2), intent(inout) :: rec_wg1 !<
-   real, dimension(ngll),    intent(in)    :: gll !< Variable description\f$[units]\f$
 
    integer, external :: nc4to8
 
@@ -646,13 +640,13 @@
    if (relax_tg1_bc == 1) then
       if (mynode == 0) print *, 'iymdh0_lnd_clm TTG' // str // '=', iymdh0_lnd_clm
       call getggbx(rec_tg1(1, irx), nc4to8("TTG1"), &
-                   -iorelax_tgrd, lonsl+1, nlat, iymdh0_lnd_clm, -1, gll)
+                   -iorelax_tgrd, lonsl+1, nlat, iymdh0_lnd_clm, -1)
    end if ! relax_tg1_bc
 
    if (relax_wg1_bc == 1) then
       if (mynode == 0)print *, 'iymdh0_lnd_clm TWG' // str // '=', iymdh0_lnd_clm
       call getggbx(rec_wg1(1, irx), nc4to8("TWG1"), &
-                   -iorelax_tgrd, lonsl+1, nlat, iymdh0_lnd_clm, -1, gll)
+                   -iorelax_tgrd, lonsl+1, nlat, iymdh0_lnd_clm, -1)
    end if ! relax_wg1_bc
 
    return
@@ -667,8 +661,8 @@
                         rec_tg1, rec_wg1, ref_tg1, ref_wg1, ref_sic, ref_sicn, ref_sst, &
                         obs_sic, obs_sicn, obs_sst, &
                         fgprof_c, fgprof_p, fhprof_t, fhprof_e, &
-                        tnd_tg1, tnd_wg1, rhoice, rhow, kount, lrlmt, levspec, mynode, khem, gll)
-   use psizes_19, only : ngll, ilev, levs, rl, la, ip0j, latotal, lmtotal, ntld, lonsl, ilat, rs
+                        tnd_tg1, tnd_wg1, rhoice, rhow, kount, lrlmt, levspec, mynode, khem)
+   use psizes_19, only : ilev, levs, rl, la, ip0j, latotal, lmtotal, ntld, lonsl, ilat, rs
    use intervals, only : lsgg, lssp
    use io_labels, only : lg, ls, lh, lsrtotal
    use comopen,   only : nupr
@@ -686,7 +680,6 @@
    integer, intent(in)  :: mynode
    real,    intent(in)  :: rhoice
    real,    intent(in)  :: rhow
-   real, dimension(ngll),    intent(in)    :: gll !< Variable description\f$[units]\f$
 
    complex, intent(inout), dimension(la) :: ps !< Variable description\f$[units]\f$
    complex, intent(in),    dimension(rl) :: p !< Variable description\f$[units]\f$
@@ -855,7 +848,7 @@
       kount_re=kount_re+kchunk
       call relax_dyn_read(anl_c, anl_es, anl_p, anl_ps, anl_t, &
                           anc_c, anc_es, anc_p, anc_ps, anc_t, &
-                          irx2, kount_re, iymdh0, iymdh0_clm, gll, mynode)
+                          irx2, kount_re, iymdh0, iymdh0_clm, mynode)
    end if
 !
    rlx1=float(kount_re-kount)/rkchunk
@@ -1054,7 +1047,7 @@
      kount_rs_ocn=kount_rs_ocn+kchunk_ocn
      kount_re_ocn=kount_re_ocn+kchunk_ocn
      call relax_ocn_read(ref_sic, ref_sicn, ref_sst,  &
-                         irx2_ocn, kount_re_ocn, gll, mynode, '3')
+                         irx2_ocn, kount_re_ocn, mynode, '3')
    end if
    rlx1_ocn=float(kount_re_ocn-kount)/rkchunk_ocn
    rlx2_ocn=float(kount-kount_rs_ocn)/rkchunk_ocn
@@ -1199,7 +1192,7 @@
       kount_re_ocn_clm=kount_re_ocn_clm+kchunk_ocn_clm
       call relax_ocn_clm_read(tnc_sbeg, tnc_sbei, tnc_sbes,  &
                               tnc_tbeg, tnc_tbei, tnc_tbes,  &
-                              kount_rs_ocn_clm, gll, mynode)
+                              kount_rs_ocn_clm, mynode)
    end if
 
 !  read next time step (land)
@@ -1213,7 +1206,7 @@
       irx2_lnd=irx3_lnd
       kount_rs_lnd=kount_rs_lnd+kchunk_lnd
       kount_re_lnd=kount_re_lnd+kchunk_lnd
-      call relax_lnd_read(ref_tg1, ref_wg1, irx2_lnd, kount_re_lnd, gll, mynode, '3')
+      call relax_lnd_read(ref_tg1, ref_wg1, irx2_lnd, kount_re_lnd, mynode, '3')
    end if
    rlx1_lnd=float(kount_re_lnd-kount)/rkchunk_lnd
    rlx2_lnd=float(kount-kount_rs_lnd)/rkchunk_lnd
@@ -1231,7 +1224,7 @@
       kount_rs_lnd_clm=kount_rs_lnd_clm+kchunk_lnd_clm
       kount_re_lnd_clm=kount_re_lnd_clm+kchunk_lnd_clm
       call relax_lnd_clm_read(rec_tg1, rec_wg1, irx2_lnd_clm, kount_re_lnd_clm, &
-                              gll, mynode, '3')
+                              mynode, '3')
    end if
    rlx1_lnd_clm=float(kount_re_lnd_clm-kount)/rkchunk_lnd_clm
    rlx2_lnd_clm=float(kount-kount_rs_lnd_clm)/rkchunk_lnd_clm
@@ -1428,7 +1421,7 @@
                              tnc_sbeg, tnc_sbei, tnc_sbes, tnc_tbeg, tnc_tbei, tnc_tbes, &
                              obs_sic, obs_sicn, obs_sst, ijpak, kount, khem)
 !   use relax_parm_defs,  only : relax_ocn, relax_ocn_bc
-   use psizes_19, only : ngll, ip0j, lonsl, ilat
+   use psizes_19, only : ip0j, lonsl, ilat
    use intervals, only : isbeg
    use comopen,   only : nupr
    use compak,    only : farepat, begopal

@@ -10,7 +10,7 @@ subroutine getchem4(dmsopak,dmsopal,edmspak,edmspal, &
                     no3pak, no3pal,hno3pak,hno3pal, &
                     nh3pak, nh3pal, nh4pak, nh4pal, &
                     nlon,nlat,levox,incd,iday,mday,mday1, &
-                    kount,ijpak,nuch,nuox,lx,gg)
+                    kount,ijpak,nuch,nuox,lx)
   !
   !     * jun 11, 2018 - m.lazare. Read from unit number nuch ("llchem" file)
   !     *                          instead of nugg for non-transient chemistry
@@ -87,8 +87,6 @@ subroutine getchem4(dmsopak,dmsopal,edmspak,edmspal, &
   real, intent(inout), dimension(ijpak,levox) :: nh4pak !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ijpak,levox) :: nh4pal !< Variable description\f$[units]\f$
   !
-  real, intent(in) :: gg( * ) !< Variable description\f$[units]\f$
-  !
   integer, intent(in), dimension(levox) :: lx !< Variable description\f$[units]\f$
   integer, intent(in) :: levox  !< Variable description\f$[units]\f$
   !==================================================================
@@ -137,50 +135,43 @@ subroutine getchem4(dmsopak,dmsopal,edmspak,edmspal, &
       !
       rewind nuch
       !
-      call getagbx(dmsopak,nc4to8("DMSO"),nuch,nlon,nlat,iday,gg)
-      call getagbx(dmsopal,nc4to8("DMSO"),nuch,nlon,nlat,iday,gg)
-      call getagbx(edmspak,nc4to8("EDMS"),nuch,nlon,nlat,iday,gg)
-      call getagbx(edmspal,nc4to8("EDMS"),nuch,nlon,nlat,iday,gg)
-      call getagbx(suz0pak,nc4to8("SUZ0"),nuch,nlon,nlat,iday,gg)
-      call getagbx(suz0pal,nc4to8("SUZ0"),nuch,nlon,nlat,iday,gg)
-      call getagbx(pdsfpak,nc4to8("SLAI"),nuch,nlon,nlat,iday,gg)
-      call getagbx(pdsfpal,nc4to8("SLAI"),nuch,nlon,nlat,iday,gg)
+      call getggbx(dmsopak,nc4to8("DMSO"),nuch,nlon,nlat,iday,1)
+      call getggbx(dmsopal,nc4to8("DMSO"),nuch,nlon,nlat,iday,1)
+      call getggbx(edmspak,nc4to8("EDMS"),nuch,nlon,nlat,iday,1)
+      call getggbx(edmspal,nc4to8("EDMS"),nuch,nlon,nlat,iday,1)
+      call getggbx(suz0pak,nc4to8("SUZ0"),nuch,nlon,nlat,iday,1)
+      call getggbx(suz0pal,nc4to8("SUZ0"),nuch,nlon,nlat,iday,1)
+      call getggbx(pdsfpak,nc4to8("SLAI"),nuch,nlon,nlat,iday,1)
+      call getggbx(pdsfpal,nc4to8("SLAI"),nuch,nlon,nlat,iday,1)
       !
       rewind nuox
       !
       do   l = 1,levox
-        call getggbx(ohpak(1,l),nc4to8("  OH"),nuox,nlon,nlat,iday, &
-                     lx(l),gg)
+        call getggbx(ohpak(1,l),nc4to8("  OH"),nuox,nlon,nlat,iday,lx(l))
       end do ! loop 8
       !
       do   l = 1,levox
-        call getggbx(h2o2pak(1,l),nc4to8("H2O2"),nuox,nlon,nlat,iday, &
-                     lx(l),gg)
+        call getggbx(h2o2pak(1,l),nc4to8("H2O2"),nuox,nlon,nlat,iday,lx(l))
       end do ! loop 9
       !
       do  l = 1,levox
-        call getggbx(o3pak(1,l),nc4to8("  O3"),nuox,nlon,nlat,iday, &
-                     lx(l),gg)
+        call getggbx(o3pak(1,l),nc4to8("  O3"),nuox,nlon,nlat,iday,lx(l))
       end do ! loop 10
       !
       do  l = 1,levox
-        call getggbx(no3pak(1,l),nc4to8(" NO3"),nuox,nlon,nlat,iday, &
-                     lx(l),gg)
+        call getggbx(no3pak(1,l),nc4to8(" NO3"),nuox,nlon,nlat,iday,lx(l))
       end do ! loop 11
       !
       do  l = 1,levox
-        call getggbx(hno3pak(1,l),nc4to8("HNO3"),nuox,nlon,nlat,iday, &
-                     lx(l),gg)
+        call getggbx(hno3pak(1,l),nc4to8("HNO3"),nuox,nlon,nlat,iday,lx(l))
       end do ! loop 12
       !
       do  l = 1,levox
-        call getggbx(nh3pak(1,l),nc4to8(" NH3"),nuox,nlon,nlat,iday, &
-                     lx(l),gg)
+        call getggbx(nh3pak(1,l),nc4to8(" NH3"),nuox,nlon,nlat,iday,lx(l))
       end do ! loop 13
       !
       do  l = 1,levox
-        call getggbx(nh4pak(1,l),nc4to8(" NH4"),nuox,nlon,nlat,iday, &
-                     lx(l),gg)
+        call getggbx(nh4pak(1,l),nc4to8(" NH4"),nuox,nlon,nlat,iday,lx(l))
       end do ! loop 14
       do l = 1,levox
         do i = 1,ijpakx
@@ -210,90 +201,76 @@ subroutine getchem4(dmsopak,dmsopal,edmspak,edmspal, &
       !
       rewind nuch
       !
-      call getggbx(dmsopak,nc4to8("DMSO"),nuch,nlon,nlat,jour1,1,gg)
-      call getggbx(edmspak,nc4to8("EDMS"),nuch,nlon,nlat,jour1,1,gg)
-      call getggbx(suz0pak,nc4to8("SUZ0"),nuch,nlon,nlat,jour1,1,gg)
-      call getggbx(pdsfpak,nc4to8("SLAI"),nuch,nlon,nlat,jour1,1,gg)
+      call getggbx(dmsopak,nc4to8("DMSO"),nuch,nlon,nlat,jour1,1)
+      call getggbx(edmspak,nc4to8("EDMS"),nuch,nlon,nlat,jour1,1)
+      call getggbx(suz0pak,nc4to8("SUZ0"),nuch,nlon,nlat,jour1,1)
+      call getggbx(pdsfpak,nc4to8("SLAI"),nuch,nlon,nlat,jour1,1)
       !
       rewind nuox
       !
       do  l = 1,levox
-        call getggbx(ohpak(1,l),nc4to8("  OH"),nuox,nlon,nlat,jour1, &
-                     lx(l),gg)
+        call getggbx(ohpak(1,l),nc4to8("  OH"),nuox,nlon,nlat,jour1,lx(l))
       end do ! loop 20
       !
       do  l = 1,levox
-        call getggbx(h2o2pak(1,l),nc4to8("H2O2"),nuox,nlon,nlat,jour1, &
-                     lx(l),gg)
+        call getggbx(h2o2pak(1,l),nc4to8("H2O2"),nuox,nlon,nlat,jour1,lx(l))
       end do ! loop 21
       !
       do  l = 1,levox
-        call getggbx(o3pak(1,l),nc4to8("  O3"),nuox,nlon,nlat,jour1, &
-                     lx(l),gg)
+        call getggbx(o3pak(1,l),nc4to8("  O3"),nuox,nlon,nlat,jour1,lx(l))
       end do ! loop 22
       !
       do  l = 1,levox
-        call getggbx(no3pak(1,l),nc4to8(" NO3"),nuox,nlon,nlat,jour1, &
-                     lx(l),gg)
+        call getggbx(no3pak(1,l),nc4to8(" NO3"),nuox,nlon,nlat,jour1,lx(l))
       end do ! loop 23
       !
       do  l = 1,levox
-        call getggbx(hno3pak(1,l),nc4to8("HNO3"),nuox,nlon,nlat,jour1, &
-                     lx(l),gg)
+        call getggbx(hno3pak(1,l),nc4to8("HNO3"),nuox,nlon,nlat,jour1,lx(l))
       end do ! loop 24
       !
       do  l = 1,levox
-        call getggbx(nh3pak(1,l),nc4to8(" NH3"),nuox,nlon,nlat,jour1, &
-                     lx(l),gg)
+        call getggbx(nh3pak(1,l),nc4to8(" NH3"),nuox,nlon,nlat,jour1,lx(l))
       end do ! loop 25
       !
       do  l = 1,levox
-        call getggbx(nh4pak(1,l),nc4to8(" NH4"),nuox,nlon,nlat,jour1, &
-                     lx(l),gg)
+        call getggbx(nh4pak(1,l),nc4to8(" NH4"),nuox,nlon,nlat,jour1,lx(l))
       end do ! loop 26
       !
       rewind nuch
       !
-      call getggbx(dmsopal,nc4to8("DMSO"),nuch,nlon,nlat,jour,1,gg)
-      call getggbx(edmspal,nc4to8("EDMS"),nuch,nlon,nlat,jour,1,gg)
-      call getggbx(suz0pal,nc4to8("SUZ0"),nuch,nlon,nlat,jour,1,gg)
-      call getggbx(pdsfpal,nc4to8("SLAI"),nuch,nlon,nlat,jour,1,gg)
+      call getggbx(dmsopal,nc4to8("DMSO"),nuch,nlon,nlat,jour,1)
+      call getggbx(edmspal,nc4to8("EDMS"),nuch,nlon,nlat,jour,1)
+      call getggbx(suz0pal,nc4to8("SUZ0"),nuch,nlon,nlat,jour,1)
+      call getggbx(pdsfpal,nc4to8("SLAI"),nuch,nlon,nlat,jour,1)
       !
       rewind nuox
       !
       do  l = 1,levox
-        call getggbx(ohpal(1,l),nc4to8("  OH"),nuox,nlon,nlat,jour, &
-                     lx(l),gg)
+        call getggbx(ohpal(1,l),nc4to8("  OH"),nuox,nlon,nlat,jour,lx(l))
       end do ! loop 30
       !
       do  l = 1,levox
-        call getggbx(h2o2pal(1,l),nc4to8("H2O2"),nuox,nlon,nlat,jour, &
-                     lx(l),gg)
+        call getggbx(h2o2pal(1,l),nc4to8("H2O2"),nuox,nlon,nlat,jour,lx(l))
       end do ! loop 31
       !
       do  l = 1,levox
-        call getggbx(o3pal(1,l),nc4to8("  O3"),nuox,nlon,nlat,jour, &
-                     lx(l),gg)
+        call getggbx(o3pal(1,l),nc4to8("  O3"),nuox,nlon,nlat,jour,lx(l))
       end do ! loop 32
       !
       do  l = 1,levox
-        call getggbx(no3pal(1,l),nc4to8(" NO3"),nuox,nlon,nlat,jour, &
-                     lx(l),gg)
+        call getggbx(no3pal(1,l),nc4to8(" NO3"),nuox,nlon,nlat,jour,lx(l))
       end do ! loop 33
       !
       do  l = 1,levox
-        call getggbx(hno3pal(1,l),nc4to8("HNO3"),nuox,nlon,nlat,jour, &
-                     lx(l),gg)
+        call getggbx(hno3pal(1,l),nc4to8("HNO3"),nuox,nlon,nlat,jour,lx(l))
       end do ! loop 34
       !
       do  l = 1,levox
-        call getggbx(nh3pal(1,l),nc4to8(" NH3"),nuox,nlon,nlat,jour, &
-                     lx(l),gg)
+        call getggbx(nh3pal(1,l),nc4to8(" NH3"),nuox,nlon,nlat,jour,lx(l))
       end do ! loop 35
       !
       do  l = 1,levox
-        call getggbx(nh4pal(1,l),nc4to8(" NH4"),nuox,nlon,nlat,jour, &
-                     lx(l),gg)
+        call getggbx(nh4pal(1,l),nc4to8(" NH4"),nuox,nlon,nlat,jour,lx(l))
       end do ! loop 36
       !
       lon = nlon - 1
@@ -331,46 +308,39 @@ subroutine getchem4(dmsopak,dmsopal,edmspak,edmspal, &
       !
       rewind nuch
       !
-      call getggbx(dmsopal,nc4to8("DMSO"),nuch,nlon,nlat,jour,1,gg)
-      call getggbx(edmspal,nc4to8("EDMS"),nuch,nlon,nlat,jour,1,gg)
-      call getggbx(suz0pal,nc4to8("SUZ0"),nuch,nlon,nlat,jour,1,gg)
-      call getggbx(pdsfpal,nc4to8("SLAI"),nuch,nlon,nlat,jour,1,gg)
+      call getggbx(dmsopal,nc4to8("DMSO"),nuch,nlon,nlat,jour,1)
+      call getggbx(edmspal,nc4to8("EDMS"),nuch,nlon,nlat,jour,1)
+      call getggbx(suz0pal,nc4to8("SUZ0"),nuch,nlon,nlat,jour,1)
+      call getggbx(pdsfpal,nc4to8("SLAI"),nuch,nlon,nlat,jour,1)
       !
       rewind nuox
       !
       do  l = 1,levox
-        call getggbx(ohpal(1,l),nc4to8("  OH"),nuox,nlon,nlat,jour, &
-                     lx(l),gg)
+        call getggbx(ohpal(1,l),nc4to8("  OH"),nuox,nlon,nlat,jour,lx(l))
       end do ! loop 230
       !
       do  l = 1,levox
-        call getggbx(h2o2pal(1,l),nc4to8("H2O2"),nuox,nlon,nlat,jour, &
-                     lx(l),gg)
+        call getggbx(h2o2pal(1,l),nc4to8("H2O2"),nuox,nlon,nlat,jour,lx(l))
       end do ! loop 231
       !
       do  l = 1,levox
-        call getggbx(o3pal(1,l),nc4to8("  O3"),nuox,nlon,nlat,jour, &
-                     lx(l),gg)
+        call getggbx(o3pal(1,l),nc4to8("  O3"),nuox,nlon,nlat,jour,lx(l))
       end do ! loop 232
       !
       do  l = 1,levox
-        call getggbx(no3pal(1,l),nc4to8(" NO3"),nuox,nlon,nlat,jour, &
-                     lx(l),gg)
+        call getggbx(no3pal(1,l),nc4to8(" NO3"),nuox,nlon,nlat,jour,lx(l))
       end do ! loop 233
       !
       do  l = 1,levox
-        call getggbx(hno3pal(1,l),nc4to8("HNO3"),nuox,nlon,nlat,jour, &
-                     lx(l),gg)
+        call getggbx(hno3pal(1,l),nc4to8("HNO3"),nuox,nlon,nlat,jour,lx(l))
       end do ! loop 234
       !
       do  l = 1,levox
-        call getggbx(nh3pal(1,l),nc4to8(" NH3"),nuox,nlon,nlat,jour, &
-                     lx(l),gg)
+        call getggbx(nh3pal(1,l),nc4to8(" NH3"),nuox,nlon,nlat,jour,lx(l))
       end do ! loop 235
       !
       do  l = 1,levox
-        call getggbx(nh4pal(1,l),nc4to8(" NH4"),nuox,nlon,nlat,jour, &
-                     lx(l),gg)
+        call getggbx(nh4pal(1,l),nc4to8(" NH4"),nuox,nlon,nlat,jour,lx(l))
       end do ! loop 236
     end if
 

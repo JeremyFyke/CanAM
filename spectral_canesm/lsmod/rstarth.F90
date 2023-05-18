@@ -227,6 +227,7 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
 
   use compar
   use sdparm
+  use relax_cslm_param_defs, only : llak_max
 
   use compak
   use radcons_mod, only : co2_ppm, rmco2
@@ -1026,6 +1027,14 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
     if (.not.ok) then
       ibufbad=ibuf(3)
       go to 500
+    end if
+
+    if (phys_options%relax_lake /= 0) then
+       if(llak_max > 0.) then
+          do i=1,ip0j
+             llakpak(i)=min(llakpak(i),llak_max)
+          end do
+       end if
     end if
 
     ibuf(3) = nc4to8("LDMX")

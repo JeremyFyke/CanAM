@@ -66,7 +66,7 @@
   real, intent(out),   dimension(ilg,im)   :: qgrot  !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg,im)   :: cdmrot !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg,im)   :: cdhrot !< Variable description\f$[units]\f$
-  real, intent(out),   dimension(ilg,im)   :: z0_momentum_rot  !< tiled surface roughness for momentum \f$[m]\f$ 
+  real, intent(out),   dimension(ilg,im)   :: z0_momentum_rot  !< tiled surface roughness for momentum \f$[m]\f$
   real, intent(out),   dimension(ilg,im)   :: z0_heat_rot  !< tiled surface roughness for momentum \f$[m]\f$
   real, intent(out),   dimension(ilg,im)   :: qfsrot !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg,im)   :: hfsrot !< Variable description\f$[units]\f$
@@ -98,8 +98,6 @@
   integer :: ksalb
   integer :: ib
   integer :: il
-  integer :: jj
-  integer :: nt
   integer :: mm
   real, parameter :: co2_mwg = 44.011
   !     * molecular weight of dry air for conversion between vmr and mmr.

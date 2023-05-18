@@ -222,6 +222,7 @@
         nlklpak = 0.
         rhompak = 0.
         t0lkpak = 0.
+        tslkpak = 0.
         tkelpak = 0.
         do l = 1,nlklm
           tlakpak(:,l) = 0.
@@ -232,6 +233,7 @@
              nlklpak(i) = real(nint(hlakpak(i)/0.50))    ! delzlk=0.5
              delupak(i) = 0.
              t0lkpak(i) = max(gtpak(i), 277.16)
+             tslkpak(i) = max(gtpak(i), 277.16)
              tkelpak(i) = 1.0e-12                ! tkemin=1.0e-12
              ldmxpak(i) = 0.5 * nint(nlklpak(i)) - 1
              dtmppak(i) = 0.

@@ -623,7 +623,7 @@
         call pkzeros2(vpblpak,ijpak,phys_diag%iz_pbl_state)
         call pkzeros2(tpblpak,ijpak,phys_diag%iz_pbl_state)
         call pkzeros2(qpblpak,ijpak,phys_diag%iz_pbl_state)
-    end if 
+    end if
   end if
 
   if (phys_options%gas_chem) then
@@ -927,6 +927,8 @@
                   nc4to8("RHOM"), 1)
           call putgg(t0lkpak, lon1, ilat, khem, npgg, k, nupr, &
                   nc4to8("T0LK"), 1)
+          call putgg(tslkpak, lon1, ilat, khem, npgg, k, nupr, &
+                  nc4to8("TSLK"), 1)
           call putgg(tkelpak, lon1, ilat, khem, npgg, k, nupr, &
                   nc4to8("TKEL"), 1)
           do l=1,100
@@ -955,6 +957,13 @@
           hmflpak=0.
           pilpak =0.
           qflpak =0.
+    end if
+!
+!         * accumulated fields.
+!
+    if (phys_options%relax_lake == 1) then
+       call putgg(laksbc_pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("LSBC"), 1)
+       laksbc_pak=0.
     end if
 
     if (phys_diag%xtraconv) then
@@ -2658,7 +2667,7 @@
     end if
   end if
 
-!    
+!
 !
 !     * save gwd diagnostic fields under control of switch.
 !

@@ -20,7 +20,7 @@ subroutine cslm_relax_setup(tref_in, iref_in, sbc_in, kount, work_io, relax_lake
 
   integer, intent(in)    :: kount !< timestep number [-]
   integer, intent(in)    :: relax_lake !< Model option: 1 relaxation, 2 bias correction, 0 return
-  real, intent (inout), dimension(ngll) :: work_io ! i/o work array
+  real, intent(inout), dimension(ngll) :: work_io ! i/o work array
 
 
   real, intent(inout), dimension(ip0j,2) :: tref_in !< time end points of reference lake teperature  [K]

@@ -232,10 +232,10 @@ module agcm_types_mod
 
    ! Parameters for the planetary boundary layer
    integer :: iz_pbl_thermo_state      ! Number of height levels for boundary layer state diagnostics on thermodyamic variables
-   integer :: iz_pbl_momentum_state    ! Number of height levels for boundary layer state diagnostics on momentum variables 
+   integer :: iz_pbl_momentum_state    ! Number of height levels for boundary layer state diagnostics on momentum variables
 
    real, allocatable, dimension(:) :: z_pbl_thermo_state     ! Heights above ground at which to evaluate the thermodynamic boundary layer state
-   real, allocatable, dimension(:) :: z_pbl_momentum_state   ! Heights above ground at which to evaluate the momentum boundary layer 
+   real, allocatable, dimension(:) :: z_pbl_momentum_state   ! Heights above ground at which to evaluate the momentum boundary layer
 
    contains
    ! Initialization of the diagnostic class
@@ -631,29 +631,19 @@ subroutine initialize_phys_diag( self, nml_unit, mynode )
   logical :: switch_pbl_state_heights   = .false.    ! Switch to calculate state variables on predefined heights (z_pbl_thermo_state, z_pbl_momentum_state)
   logical :: switch_pbl_wind_gust       = .false.    ! Switch to estimate wind gusts on predefined heights (z_pbl_momentum_state)
 
+  ! Set maximum number of diagnostic boundary layer heights
+  integer, parameter :: iz_pbl_max = 20
+  !> Diagnostic Planetary boundary layer height levels
+  real, dimension(iz_pbl_max) :: z_pbl_thermo_state
+  real, dimension(iz_pbl_max) :: z_pbl_momentum_state
+
   !> Namelist for planatary boundary layer switches
-  namelist / pbl_diag_switches / &
-           switch_pbl_state_heights, switch_pbl_wind_gust
-
-  !> Parameters to initialize boundary layer arrays
-  ! Carsten Abraham :  I have not identified a work around yet to define defaults
-  !                    for the arrays of evaluating different heights in the
-  !                    boundary layer -> Deji - any ideas?
-  integer :: iz_pbl_thermo_state    = 0   ! Dimension of the array z_pbl_thermo_state which prescribes heights to
-                                          ! evaluate boundary layer state variables
-  integer :: iz_pbl_momentum_state  = 0   ! Dimension of the array z_pbl_momentum_state which prescribes heights to
-                                          ! evaluate wind gusts in the boundary layer
-  namelist / pbl_diag_init / &
-           iz_pbl_thermo_state, iz_pbl_momentum_state
-
-   !> Parameters for planetary boundary layer diagnostics
-  real, allocatable, dimension(:) :: z_pbl_thermo_state
-  real, allocatable, dimension(:) :: z_pbl_momentum_state
-
-  ! Namelist for parameters for planetary boundary layer diagnostics
-  namelist / pbl_diag_param / &
+  namelist / pbl_diag_options / &
+           switch_pbl_state_heights, switch_pbl_wind_gust, &
            z_pbl_thermo_state, z_pbl_momentum_state
 
+  z_pbl_momentum_state = -1.
+  z_pbl_thermo_state = -1.
 
   ! Read in namelists from >>canam_settings<< file and overwrite defaults
   rewind(nml_unit)
@@ -680,42 +670,31 @@ subroutine initialize_phys_diag( self, nml_unit, mynode )
 
   if (switch_pbl_diag) then
       rewind(nml_unit)
-      read(nml_unit, nml=pbl_diag_switches, iostat = istat)
+      read(nml_unit, nml=pbl_diag_options, iostat = istat)
       if (istat < 0) then
-         if (mynode == 0) write(6, *) 'pbl_diag_switches namelist section is missing '
+         if (mynode == 0) write(6, *) 'pbl_diag_options namelist section is missing '
          call xit('AGCM_TYPES_MOD', -6)
       end if
 
-      rewind(nml_unit)
-      read(nml_unit, nml=pbl_diag_init, iostat = istat)
-      if (istat < 0) then
-         if (mynode == 0) write(6, *) 'pbl_diag_init namelist section is missing '
-         call xit('AGCM_TYPES_MOD', -7)
-      end if
-
+      izpblt = count(z_pbl_thermo_state > 0.0)
+      izpblm = count(z_pbl_momentum_state > 0.0)
       if (mynode == 0) then
-         write(6, *) "Planetary boundary layer diagnostics to be executed in physics"
-         write(6, nml = pbl_diag_switches)
+         write(6, *) "Diagnostic PBL momentum and thermodyamic state parameters"
+         write(6, nml = pbl_diag_options)
+         write(6, *) 'izpblm and izpblt are: ', izpblm, izpblt
       end if
 
-      !Initialize allocatable arrays
-      allocate(z_pbl_thermo_state (iz_pbl_thermo_state))
-      allocate(z_pbl_momentum_state (iz_pbl_momentum_state))
-
-      izpblt = iz_pbl_thermo_state
-      izpblm = iz_pbl_momentum_state
-
-      rewind(nml_unit)
-      read(nml_unit, nml=pbl_diag_param, iostat = istat)
-      if (istat < 0) then
-         if (mynode == 0) write(6, *) 'pbl_diag_param namelist section is missing '
+      if (izpblm == 0 .and. izpblt == 0) then
+         if (mynode == 0) write(6, *) 'The switch_pbl_diag switch is set, but no thermodynamic '
+         if (mynode == 0) write(6, *) 'state height levels (z_pbl_thermo_state array), nor the '
+         if (mynode == 0) write(6, *) 'momentum state height levels (z_pbl_momentum_state array) are set '
          call xit('AGCM_TYPES_MOD', -8)
       end if
 
-      if (mynode == 0) then
-         write(6, *) "Parameters for PBL diagnostics to be executed in physics"
-         write(6, nml = pbl_diag_param)
-      end if
+      !Allocatable diagnostic state heights arrays
+      allocate(self%z_pbl_thermo_state (izpblt))
+      allocate(self%z_pbl_momentum_state (izpblm))
+
   end if
 
   ! Add switches
@@ -839,15 +818,15 @@ subroutine initialize_phys_diag( self, nml_unit, mynode )
   ! Planetary boundary layer diagnostics
   if (switch_pbl_diag) then
     if (switch_pbl_state_heights) then
-      self%switch_pbl_state_heights  = switch_pbl_state_heights
-      self%z_pbl_thermo_state        = z_pbl_thermo_state
-      self%iz_pbl_thermo_state       = iz_pbl_thermo_state
-      self%z_pbl_momentum_state      = z_pbl_momentum_state
-      self%iz_pbl_momentum_state     = iz_pbl_momentum_state
+      self%switch_pbl_state_heights = switch_pbl_state_heights
+      self%z_pbl_thermo_state       = pack(z_pbl_thermo_state, z_pbl_thermo_state > 0.0)
+      self%iz_pbl_thermo_state      = izpblt
+      self%z_pbl_momentum_state     = pack(z_pbl_momentum_state, z_pbl_momentum_state > 0.0)
+      self%iz_pbl_momentum_state    = izpblm
     end if
 
     if (switch_pbl_wind_gust) then
-      self%switch_pbl_wind_gust      = switch_pbl_wind_gust
+      self%switch_pbl_wind_gust     = switch_pbl_wind_gust
     end if
   end if
 

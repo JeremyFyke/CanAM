@@ -39,7 +39,8 @@ subroutine init_phys_parm(phys_parm_iu, mynode)
   !==================================================================
 
   !--- Local
-  integer :: phys_parm_err = 0
+  integer :: phys_parm_err
+  character(len=128) :: line
 
   !-----------------------------------------------------------------------
   !--- Set the physical parameter defaults
@@ -54,8 +55,8 @@ subroutine init_phys_parm(phys_parm_iu, mynode)
 
   !##############################################################################
   !--- Set the adjustable parameter defaults
-  
-  ! Aeroslds 
+
+  ! Aeroslds
   ap_aero_cuscale = 1.6     ! scale factor for wind stress threshold in dust emiision \f$[]\f$
 
   ! Convection, precipitation, cloud paramters
@@ -64,12 +65,12 @@ subroutine init_phys_parm(phys_parm_iu, mynode)
   ap_facacc = 15.0          ! Accretion on cloud microphysics (cond11) \f$[]\f$
   ap_cdnc_fac = 60          ! Scaling factor for cloud droplet number concentration (cond11) \f$[]\f$
   ap_cdnc_exp = 0.2         ! Exponent for cloud droplet number concentration in (cond11) \f$[]\f$
-  ap_scale_scmbf = 0.03     ! Shallow convection cloud base mass flux, CBMF (evalsc3) \f$[]\f$ 
+  ap_scale_scmbf = 0.03     ! Shallow convection cloud base mass flux, CBMF (evalsc3) \f$[]\f$
   ap_weight = 0.75          ! Downdraft evaporation efficiency (cldprpc) \f$[]\f$
   ap_fmax = 0.0002          ! maximum updraft fractional entrainment rate (cldprpc) \f$[]\f$
   ap_alf = 5.0E8            ! Prognostic closure limiting value of convective mass flux (closur10) \f$[]\f$
   ap_taus1 = 21600.0        ! Dissipation timescale (closur10) \f$[s]\f$
-  ap_c0fac = 0.02           ! Magnitude of the updraft precipitation conversion rate (conv17, contra9, and cldprpc) \f$[]\f$ 
+  ap_c0fac = 0.02           ! Magnitude of the updraft precipitation conversion rate (conv17, contra9, and cldprpc) \f$[]\f$
   ap_scale_cvsg = 3.0E-3    ! Convective variance in statistical cloud scheme (statcld5) \f$[]\f$
   ap_csigma = 0.2           ! Large-scale variance in statistical cloud scheme (statcld5) \f$[]\f$
   ap_gamma = 5              !    (scprp8, transc10) \f$[]\f$
@@ -111,8 +112,8 @@ subroutine init_phys_parm(phys_parm_iu, mynode)
     write(STDOUT,*)' '
     write(STDOUT,phys_parm)
     write(STDOUT,*)' '
-    call flush(STDOUT)
   endif
+
   rewind(PHYS_PARM_IU)
   read(PHYS_PARM_IU,nml=phys_debug,iostat=phys_parm_err)
   if (mynode == 0 .and. phys_parm_err /= 0) then
@@ -120,17 +121,21 @@ subroutine init_phys_parm(phys_parm_iu, mynode)
   endif
 
   rewind(phys_parm_iu)
-  read(phys_parm_iu,nml=adjustable_parm, iostat=phys_parm_err)
+  read(phys_parm_iu, nml=adjustable_parm, iostat=phys_parm_err)
   if (mynode == 0) then
     write(STDOUT,*)' '
-    if ( phys_parm_err.eq.0 ) then
+    if ( phys_parm_err == 0 ) then
       write(STDOUT,adjustable_parm)
+    else if ( phys_parm_err > 0 ) then
+      write(STDOUT, *) ' Error in reading the adjustable_parm namelist section '
+      backspace(phys_parm_iu)
+      read(phys_parm_iu, '(A)') line
+      write(STDOUT, *) ' Invalid line in namelist is ', trim(line)
     else
       write(6,*) "WARNING: Unable to read the adjustable_parm", &
            " namelist from PHYS_PARM - using the default values."
     end if
     write(STDOUT,*)' '
-    call flush(6)
   end if
 
 end subroutine init_phys_parm

@@ -713,6 +713,11 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
   real, parameter :: enhance = 3.0
 
   real, parameter :: bvfmin = 1.e-10
+
+  real :: gphil
+  real :: cdblk2d
+  real :: cdblk3d
+
   !-----------------------------------------------------------------------
 
   ! Import the adjustable parameters from the namelist into the routine

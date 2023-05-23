@@ -115,14 +115,12 @@ fi
 # This directory needs to be created whether or not these files are actually present.
 mkdir ${TASK_OUTPUT}/extra_input
 
-yyyy=$(echo ${SEQ_SHORT_DATE} | cut -c1-4)
 # Prepare the Physics analysis input by combining the transient data and AMIP data
-transient_file=$(echo ${TASK_INPUT}/canam_gem_transient_dir/*${yyyy}* | xargs -n 1 basename)
-amipdata_file=$(echo ${TASK_INPUT}/canam_gem_amip_input_dir/*${yyyy}* | xargs -n 1 basename)
-cp ${TASK_INPUT}/canam_gem_transient_dir/${transient_file} ${TASK_OUTPUT}/extra_input/canam_gem_forcings.fst
-${TASK_BIN}/editfst -s ${TASK_INPUT}/canam_gem_amip_input_dir/${amipdata_file} -d ${TASK_OUTPUT}/extra_input/canam_gem_forcings.fst -i 0
+source forcings_prep.sh
+mv canam_gem_forcings.fst ${TASK_OUTPUT}/extra_input/canam_gem_forcings.fst
 
 # Prepare Land cover input fields
+yyyy=$(echo ${SEQ_SHORT_DATE} | cut -c1-4)
 if [ $((10#$lndcvrmod)) == 12345  ] || [ ${run_start_year} == ${yyyy} ] ; then
   source lndcvr_prep.sh
   cp lndcvr_file.fst ${TASK_OUTPUT}/extra_input/

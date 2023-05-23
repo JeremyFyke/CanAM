@@ -245,10 +245,8 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
      end if
 
      if (options%explvol) then
-        do i = 1, ni
-           phys_arrays%vtaurow(i) = phys_arrays%vtaurol(i)
-           phys_arrays%troprow(i) = phys_arrays%troprol(i)
-        end do
+        if (ivtau == 1) phys_arrays%vtaurow(:) = phys_arrays%vtaurol(:)
+        phys_arrays%troprow(:) = phys_arrays%troprol(:)
 
         phys_arrays%sw_ext_sa_row(:, :, :) = phys_arrays%sw_ext_sa_rol(:, :, :)
         phys_arrays%sw_ssa_sa_row(:, :, :) = phys_arrays%sw_ssa_sa_rol(:, :, :)

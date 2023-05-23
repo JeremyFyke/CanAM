@@ -89,6 +89,7 @@ else
       [ -f ${rank_out_file} ] && sed -e "s/^/$rank_id/" ${rank_out_file} >> $component_output_file
   done
   ln -sf $component_output_file stdout
+  cat $component_output_file
   rm -f ${RANK_OUTPUT_PRFX}.*.${RANK_OUTPUT_SFX}
 fi
 

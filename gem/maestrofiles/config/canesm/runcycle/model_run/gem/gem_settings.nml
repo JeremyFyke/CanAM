@@ -106,7 +106,7 @@
 /
 
  &inp
-  Inp_npes   = 37 ,
+  Inp_npes   = 49 ,
 /
 
  &out

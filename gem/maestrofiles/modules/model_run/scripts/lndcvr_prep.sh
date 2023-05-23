@@ -68,7 +68,7 @@ else
   thishr=$(printf "%02d" $(( mm - 1 )))
   thismm=$(printf "%02d" ${mm})
   indatev=${lndcvr_ref_year}0101${thishr}0000
-  outdatev=${modelyear}${thismm}01000000
+  outdatev=${modelyear}0101000000
   incmcdate=$(${TASK_BIN}/r.date ${indatev})
   oucmcdate=$(${TASK_BIN}/r.date ${outdatev})
   cat << EOF2 > ./dir_frac

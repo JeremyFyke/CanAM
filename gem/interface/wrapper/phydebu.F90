@@ -26,7 +26,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
                                 ilev, ilevp1, levs, lonsl, lonp, nlatj, &
                                 ilg, ilgz, ilgl, ilgk, ilgw, ilgm
    use psizes_19,         only: idist, ican, ilglc, ilgim, nxloc, ioxtyp, levox
-   use em_scenarios_defs, only: irefyra, irefyro, interp_ghgts
+   use em_scenarios_defs, only: interp_ghgts
    use gwdtabl,           only: gwlooku3
    use xcw_data,          only: calc_xcw_data
    use radcons_mod,       only: co2_ppm, set_mmr
@@ -283,16 +283,6 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
      write(6,*) "phydebu: choice of non-oro GWD scheme is ", trim(phys_options%scheme_nogwd)
 
      call mamrad_init3(hybm, real(ptoit_8, kind=4), co2_ppm)
-   end if
-
-   if (phys_options%transient_aerosol_emissions) then
-      ! Reset the model namelist input value
-      irefyra=0
-   end if
-
-   if (phys_options%transient_ozone_concentrations) then
-      ! Reset the model namelist input value
-      irefyro=0
    end if
 
 ! Close the input file containing the radiation forcing fields.

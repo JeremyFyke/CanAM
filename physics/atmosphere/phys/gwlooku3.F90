@@ -254,6 +254,8 @@ module gwdtabl
   fac = 1.d0
 
   delx = big
+  dely = big
+  delz = big
   do while (max(abs(delx),abs(dely),abs(delz)) > errtol)
      sqrtx = sqrt(xt)
      sqrty = sqrt(yt)
@@ -336,6 +338,8 @@ module gwdtabl
   zt = z
 
   delx = big
+  dely = big
+  delz = big
   do while (max(abs(delx),abs(dely),abs(delz)) > errtol)
      sqrtx = sqrt(xt)
      sqrty = sqrt(yt)

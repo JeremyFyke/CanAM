@@ -92,6 +92,13 @@
   integer, parameter :: iorelax_sic  =  42   ! sic reference
   integer, parameter :: iorelax_sss  =  43   ! sss reference
 
+  ! Lake nudging
+  integer :: iorelax_cslm_tref      ! unit number of lake temp reference
+  integer :: iorelax_cslm_iref      ! unit number of lake ice reference
+  integer :: iorelax_cslm_sbc        ! unit number of skin layer lake bias correction
+  integer :: iorelax_cslm_amsk      ! unit number of weight applied to lake nudging
+  integer :: iorelax_cslm_param     ! unit number of scaled LLAK
+
   ! if defined gas_chem
   integer, parameter :: nujtab1  = 28
   integer, parameter :: nujtab2  = 29
@@ -199,6 +206,11 @@
       call init_relax_parm(modl_dat_iu, mynode)
    end if
   !
+  ! * Read CSLM (Lake) nudging parameters
+   if (phys_options%relax_lake > 0) then
+      call init_relax_cslm_param(canam_settings_iu, mynode)
+   end if
+  !
   !     * read/intiialize the site information if necessary
   !
    call init_cf_sites(mynode, agcm_options%cf_sites)
@@ -212,6 +224,8 @@
    use agcm_types_mod,    only : phys_options
    use em_scenarios_defs, only : interp_ghgts
    use ghgts_defs,        only : ghgts_fn
+   use relax_cslm_param_defs, only : lake_param
+
    implicit none
 
    integer, intent(in)  :: mynode
@@ -341,6 +355,21 @@
       end if
     end if
   !
+  if (phys_options%relax_lake == 1) then
+     iorelax_cslm_tref=newunit(0) ! lake temp reference
+     open(iorelax_cslm_tref,file = 'CSLMTREFFILE',form = 'UNFORMATTED')
+     iorelax_cslm_iref=newunit(0) ! lake ice reference
+     open(iorelax_cslm_iref,file = 'CSLMIREFFILE',form = 'UNFORMATTED')
+     iorelax_cslm_amsk=newunit(0) ! weight applied to lake nudging
+     open(iorelax_cslm_amsk,file = 'CSLMAMSKFILE',form = 'UNFORMATTED')
+  else if(phys_options%relax_lake == 2) then
+     iorelax_cslm_sbc=newunit(0) ! lake skin-layer bias correction
+     open(iorelax_cslm_sbc,file = 'CSLMSBCFILE',form = 'UNFORMATTED')
+  end if
+  if (lake_param /= 0) then
+     iorelax_cslm_param=newunit(0)
+     open(iorelax_cslm_param,file = 'LAKEPARAMFILE',form = 'UNFORMATTED')
+  endif
   ! Create the 'TRACERS_INFO' output file
    if (mynode == 0) then
       tracers_info_ou=newunit(0)

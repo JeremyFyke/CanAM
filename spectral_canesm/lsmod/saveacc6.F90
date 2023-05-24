@@ -498,16 +498,6 @@
           end if
        end if
     end if
-    if (phys_diag%aodpth) then
-!         call putgg(odstpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ODST"), 1)
-!         call putgg(abstpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ABST"), 1)
-!         call putgg(odsvpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ODSV"), 1)
-!         call putgg(ofstpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("OFST"), 1)
-    end if
-  !        do l=1,nbs
-  !           call putgg(salbpal(1,l), lon1, ilat, khem, npgg, k, nupr,
-  !    1                                nc4to8("SALB"),l)
-  !        end do
 
     do l=1,ignd
       call putgg(tgpak(1,l), lon1, ilat, khem, npgg, k, nupr,  nc4to8("  TG"),lg(l))
@@ -587,43 +577,43 @@
     !     * save boundary layer output
     !
     if (phys_diag%switch_pbl_diag .and. phys_diag%switch_pbl_state_heights) then
-        do l=1,phys_diag%iz_pbl_state
+        do l=1,phys_diag%iz_pbl_momentum_state
           call putgg( upblpal(1,l), lon1, ilat, khem, npgg, k, nupr, &
-                      nc4to8("UBLI"), int(phys_diag%z_pbl_state(l)))
+                      nc4to8("UBLI"), int(phys_diag%z_pbl_momentum_state(l)))
         end do
-        do l=1,phys_diag%iz_pbl_state
+        do l=1,phys_diag%iz_pbl_momentum_state
           call putgg( vpblpal(1,l), lon1, ilat, khem, npgg, k, nupr, &
-                      nc4to8("VBLI"), int(phys_diag%z_pbl_state(l)))
+                      nc4to8("VBLI"), int(phys_diag%z_pbl_momentum_state(l)))
         end do
-        do l=1,phys_diag%iz_pbl_state
+        do l=1,phys_diag%iz_pbl_thermo_state
           call putgg( tpblpal(1,l), lon1, ilat, khem, npgg, k, nupr, &
-                      nc4to8("TBLI"), int(phys_diag%z_pbl_state(l)))
+                      nc4to8("TBLI"), int(phys_diag%z_pbl_thermo_state(l)))
         end do
-        do l=1,phys_diag%iz_pbl_state
+        do l=1,phys_diag%iz_pbl_thermo_state
           call putgg( qpblpal(1,l), lon1, ilat, khem, npgg, k, nupr, &
-                      nc4to8("QBLI"), int(phys_diag%z_pbl_state(l)))
+                      nc4to8("QBLI"), int(phys_diag%z_pbl_thermo_state(l)))
         end do
-        do l=1,phys_diag%iz_pbl_state
+        do l=1,phys_diag%iz_pbl_momentum_state
           call putgg( upblpak(1,l), lon1, ilat, khem, npgg, k, nupr, &
-                      nc4to8("UBLH"), int(phys_diag%z_pbl_state(l)))
+                      nc4to8("UBLH"), int(phys_diag%z_pbl_momentum_state(l)))
         end do
-        do l=1,phys_diag%iz_pbl_state
+        do l=1,phys_diag%iz_pbl_momentum_state
           call putgg( vpblpak(1,l), lon1, ilat, khem, npgg, k, nupr, &
-                      nc4to8("VBLH"), int(phys_diag%z_pbl_state(l)))
+                      nc4to8("VBLH"), int(phys_diag%z_pbl_momentum_state(l)))
         end do
-        do l=1,phys_diag%iz_pbl_state
+        do l=1,phys_diag%iz_pbl_thermo_state
           call putgg( tpblpak(1,l), lon1, ilat, khem, npgg, k, nupr, &
-                      nc4to8("TBLH"), int(phys_diag%z_pbl_state(l)))
+                      nc4to8("TBLH"), int(phys_diag%z_pbl_thermo_state(l)))
         end do
-        do l=1,phys_diag%iz_pbl_state
+        do l=1,phys_diag%iz_pbl_thermo_state
           call putgg( qpblpak(1,l), lon1, ilat, khem, npgg, k, nupr, &
-                      nc4to8("QBLH"), int(phys_diag%z_pbl_state(l)))
+                      nc4to8("QBLH"), int(phys_diag%z_pbl_thermo_state(l)))
         end do
-        call pkzeros2(upblpak,ijpak,phys_diag%iz_pbl_state)
-        call pkzeros2(vpblpak,ijpak,phys_diag%iz_pbl_state)
-        call pkzeros2(tpblpak,ijpak,phys_diag%iz_pbl_state)
-        call pkzeros2(qpblpak,ijpak,phys_diag%iz_pbl_state)
-    end if 
+        call pkzeros2(upblpak,ijpak,phys_diag%iz_pbl_momentum_state)
+        call pkzeros2(vpblpak,ijpak,phys_diag%iz_pbl_momentum_state)
+        call pkzeros2(tpblpak,ijpak,phys_diag%iz_pbl_thermo_state)
+        call pkzeros2(qpblpak,ijpak,phys_diag%iz_pbl_thermo_state)
+    end if
   end if
 
   if (phys_options%gas_chem) then
@@ -927,6 +917,8 @@
                   nc4to8("RHOM"), 1)
           call putgg(t0lkpak, lon1, ilat, khem, npgg, k, nupr, &
                   nc4to8("T0LK"), 1)
+          call putgg(tslkpak, lon1, ilat, khem, npgg, k, nupr, &
+                  nc4to8("TSLK"), 1)
           call putgg(tkelpak, lon1, ilat, khem, npgg, k, nupr, &
                   nc4to8("TKEL"), 1)
           do l=1,100
@@ -955,6 +947,13 @@
           hmflpak=0.
           pilpak =0.
           qflpak =0.
+    end if
+!
+!         * accumulated fields.
+!
+    if (phys_options%relax_lake == 1) then
+       call putgg(laksbc_pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("LSBC"), 1)
+       laksbc_pak=0.
     end if
 
     if (phys_diag%xtraconv) then
@@ -2550,55 +2549,66 @@
           call pkzeros2(abbtpak,ijpak,   1)
        end if
 !
-          call putgg(exs1pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EXS1")   , 1)
-          call putgg(exs2pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EXS2")   , 1)
-          call putgg(exs3pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EXS3")   , 1)
-          call putgg(exs4pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EXS4")   , 1)
-          call putgg(exs5pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EXS5")   , 1)
-          call putgg(exstpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EXST")   , 1)
-          call putgg(ods1pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ODS1")   , 1)
-          call putgg(ods2pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ODS2")   , 1)
-          call putgg(ods3pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ODS3")   , 1)
-          call putgg(ods4pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ODS4")   , 1)
-          call putgg(ods5pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ODS5")   , 1)
-          call putgg(odstpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ODST")   , 1)
-          call putgg(ofs1pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("OFS1")   , 1)
-          call putgg(ofs2pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("OFS2")   , 1)
-          call putgg(ofs3pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("OFS3")   , 1)
-          call putgg(ofs4pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("OFS4")   , 1)
-          call putgg(ofs5pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("OFS5")   , 1)
-          call putgg(ofstpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("OFST")   , 1)
-          call putgg(abs1pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ABS1")   , 1)
-          call putgg(abs2pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ABS2")   , 1)
-          call putgg(abs3pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ABS3")   , 1)
-          call putgg(abs4pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ABS4")   , 1)
-          call putgg(abs5pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ABS5")   , 1)
-          call putgg(abstpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ABST")   , 1)
+       call putgg(exs1pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EXS1")   , 1)
+       call putgg(exs2pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EXS2")   , 1)
+       call putgg(exs3pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EXS3")   , 1)
+       call putgg(exs4pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EXS4")   , 1)
+       call putgg(exs5pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EXS5")   , 1)
+       call putgg(exstpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EXST")   , 1)
+       call putgg(ods1pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ODS1")   , 1)
+       call putgg(ods2pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ODS2")   , 1)
+       call putgg(ods3pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ODS3")   , 1)
+       call putgg(ods4pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ODS4")   , 1)
+       call putgg(ods5pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ODS5")   , 1)
+       call putgg(odstpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ODST")   , 1)
+       call putgg(ofs1pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("OFS1")   , 1)
+       call putgg(ofs2pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("OFS2")   , 1)
+       call putgg(ofs3pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("OFS3")   , 1)
+       call putgg(ofs4pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("OFS4")   , 1)
+       call putgg(ofs5pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("OFS5")   , 1)
+       call putgg(ofstpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("OFST")   , 1)
+       call putgg(abs1pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ABS1")   , 1)
+       call putgg(abs2pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ABS2")   , 1)
+       call putgg(abs3pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ABS3")   , 1)
+       call putgg(abs4pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ABS4")   , 1)
+       call putgg(abs5pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ABS5")   , 1)
+       call putgg(abstpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ABST")   , 1)
 !
-          call pkzeros2(exs1pak,ijpak,   1)
-          call pkzeros2(exs2pak,ijpak,   1)
-          call pkzeros2(exs3pak,ijpak,   1)
-          call pkzeros2(exs4pak,ijpak,   1)
-          call pkzeros2(exs5pak,ijpak,   1)
-          call pkzeros2(exstpak,ijpak,   1)
-          call pkzeros2(ods1pak,ijpak,   1)
-          call pkzeros2(ods2pak,ijpak,   1)
-          call pkzeros2(ods3pak,ijpak,   1)
-          call pkzeros2(ods4pak,ijpak,   1)
-          call pkzeros2(ods5pak,ijpak,   1)
-          call pkzeros2(odstpak,ijpak,   1)
-          call pkzeros2(ofs1pak,ijpak,   1)
-          call pkzeros2(ofs2pak,ijpak,   1)
-          call pkzeros2(ofs3pak,ijpak,   1)
-          call pkzeros2(ofs4pak,ijpak,   1)
-          call pkzeros2(ofs5pak,ijpak,   1)
-          call pkzeros2(ofstpak,ijpak,   1)
-          call pkzeros2(abs1pak,ijpak,   1)
-          call pkzeros2(abs2pak,ijpak,   1)
-          call pkzeros2(abs3pak,ijpak,   1)
-          call pkzeros2(abs4pak,ijpak,   1)
-          call pkzeros2(abs5pak,ijpak,   1)
-          call pkzeros2(abstpak,ijpak,   1)
+       call pkzeros2(exs1pak,ijpak,   1)
+       call pkzeros2(exs2pak,ijpak,   1)
+       call pkzeros2(exs3pak,ijpak,   1)
+       call pkzeros2(exs4pak,ijpak,   1)
+       call pkzeros2(exs5pak,ijpak,   1)
+       call pkzeros2(exstpak,ijpak,   1)
+       call pkzeros2(ods1pak,ijpak,   1)
+       call pkzeros2(ods2pak,ijpak,   1)
+       call pkzeros2(ods3pak,ijpak,   1)
+       call pkzeros2(ods4pak,ijpak,   1)
+       call pkzeros2(ods5pak,ijpak,   1)
+       call pkzeros2(odstpak,ijpak,   1)
+       call pkzeros2(ofs1pak,ijpak,   1)
+       call pkzeros2(ofs2pak,ijpak,   1)
+       call pkzeros2(ofs3pak,ijpak,   1)
+       call pkzeros2(ofs4pak,ijpak,   1)
+       call pkzeros2(ofs5pak,ijpak,   1)
+       call pkzeros2(ofstpak,ijpak,   1)
+       call pkzeros2(abs1pak,ijpak,   1)
+       call pkzeros2(abs2pak,ijpak,   1)
+       call pkzeros2(abs3pak,ijpak,   1)
+       call pkzeros2(abs4pak,ijpak,   1)
+       call pkzeros2(abs5pak,ijpak,   1)
+       call pkzeros2(abstpak,ijpak,   1)
+
+       if (phys_diag%aodpth_masked) then
+          call putgg(odm3pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ODM3")   , 1)
+          call putgg(odmtpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ODMT")   , 1)
+          call putgg(odmkpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ODMK")   , 1)
+!
+          call pkzeros2(odm3pak,ijpak,   1)
+          call pkzeros2(odmtpak,ijpak,   1)
+          call pkzeros2(odmkpak,ijpak,   1)
+       end if
+
     end if
 
     if (phys_options%explvol) then
@@ -2623,7 +2633,7 @@
     end if
   end if
 
-!    
+!
 !
 !     * save gwd diagnostic fields under control of switch.
 !

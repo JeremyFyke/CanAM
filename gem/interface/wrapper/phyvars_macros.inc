@@ -15,6 +15,8 @@
 
 #define PHYVAR2D12(NAME, DESC1, DIMS, DESC2) PHYVAR2D13(NAME, DESC1 ## DIMS ##  DESC2)
 
+# define ILG_IZPBLM_DIM                        A*"//C_IZPBLM//"
+# define ILG_IZPBLT_DIM                        A*"//C_IZPBLT//"
 # define ILG_NLKLM_DIM                         A*"//C_NLKLM//"
 # define ILG_LEVWF_DIM                         A*"//C_LEVWF//"
 # define ILG_LEVOX_DIM                         A*"//C_LEVOX//"

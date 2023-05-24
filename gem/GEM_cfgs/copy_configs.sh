@@ -12,7 +12,7 @@ BACKEND=${TRUE_HOST}
 
 if [[ $FRONTEND == ppp* ]]; then
   sed -i -e "s/FRONTEND=.*/FRONTEND=$FRONTEND/" -e "s/BACKEND=.*/BACKEND=$BACKEND/" -e "s/SEQ_DEFAULT_MACHINE=.*/SEQ_DEFAULT_MACHINE=$FRONTEND/" $dircfg/resources.def
-fi 
+fi
 
 cp canesm.cfg          ${dircfg%/GEM_cfgs*}/maestrofiles/config
 cp CanAM_GEM.cfg       ${dircfg%/GEM_cfgs*}/maestrofiles/config/canesm/runcycle
@@ -21,5 +21,7 @@ cp outcfg.out          ${dircfg%/GEM_cfgs*}/maestrofiles/config/canesm/runcycle/
 cp gem_settings.nml    ${dircfg%/GEM_cfgs*}/maestrofiles/config/canesm/runcycle/CanAM_GEM
 cp physics_input_table ${dircfg%/GEM_cfgs*}/maestrofiles/config/canesm/runcycle/CanAM_GEM
 cp resources.def       ${dircfg%/GEM_cfgs*}/maestrofiles/resources
-
+if [[ -e canam_settings ]]; then
+  cp canam_settings    ${dircfg%/GEM_cfgs*}/maestrofiles/config/canesm/runcycle/CanAM_GEM/canam_settings
+fi
 

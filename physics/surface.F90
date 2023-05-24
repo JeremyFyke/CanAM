@@ -98,8 +98,6 @@
   integer :: ksalb
   integer :: ib
   integer :: il
-  integer :: jj
-  integer :: nt
   integer :: mm
   real, parameter :: co2_mwg = 44.011
   !     * molecular weight of dry air for conversion between vmr and mmr.

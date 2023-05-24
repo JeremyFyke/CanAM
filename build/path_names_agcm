@@ -104,6 +104,8 @@
 ../physics/land/lakes/lktrans.F90
 ../physics/land/lakes/cslmg.F90
 ../physics/land/lakes/drcoefl.F90
+../physics/land/lakes/cslm_relax.F90
+../physics/land/lakes/cslm_relax_gat.F90
 ../physics/land/river_routing/river_routing.F90
 ../physics/land/river_routing/getstrtok.F90
 ../physics/land/river_routing/lenstr.F90
@@ -488,6 +490,7 @@
 ../spectral_canesm/relax/truncfilt.F90
 ../spectral_canesm/relax/agcm_relax.F90
 ../spectral_canesm/relax/relax_parm_defs.F90
+../spectral_canesm/relax/cslm_relax_setup.F90
 ../spectral_canesm/io/getco2e.F90
 ../spectral_canesm/io/putnatr3.F90
 ../spectral_canesm/io/getwfh2.F90
@@ -631,6 +634,8 @@
 ../spectral_canesm/lsmod/physics_interface/phys_arrays_pack.F90
 ../spectral_canesm/lsmod/physics_interface/phys_arrays_setup.F90
 ../spectral_canesm/lsmod/physics_interface/cosp_io.F90
+../glue/init_relax_cslm_param.F90
+../glue/relax_cslm_param_defs.F90
 ../glue/phys_arrays.inc
 ../glue/psizes_19.F90
 ../glue/solvar.F90

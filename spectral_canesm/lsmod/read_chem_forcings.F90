@@ -14,7 +14,7 @@
   use times_mod,         only : iday, mday, mdayt, incd
   use tracers_info_mod,  only : itraflx, modl_tracers
   use em_scenarios_defs, only : irefmne, irefyre, irefyrv, irefmnv, irefyro, irefyra, &
-                                ioffyrv, ivtau
+                                ioffyrv, ivtau, num_em_aero, ind_bc, ind_oc, ind_sulf
 
   use chem_params_mod,   only : nlvarc, levssad
   use agcm_types_mod,    only : phys_options
@@ -41,6 +41,8 @@
   integer :: mon_next
   integer :: n
   integer :: nam
+  logical :: pffrc
+  character(len=8) :: plafrc_file
   real, dimension(:), pointer :: emistmp1, emistmp2
   integer, external :: nc4to8
 
@@ -193,12 +195,20 @@
                       oairpal, osfcpal, obiopal, oshipal, ostkpal, ofirpal, &
                       bairpak, bsfcpak, bbiopak, bshipak, bstkpak, bfirpak, &
                       bairpal, bsfcpal, bbiopal, bshipal, bstkpal, bfirpal, &
-                      lon1, nlat, incd, irefyra, iday, kount, ijpak, nutr, gll)
+                      lon1, nlat, incd, irefyra, iday, kount, ijpak, nutr,  & 
+                      num_em_aero, ind_bc, ind_oc, ind_sulf, gll)
     endif
   end if
 
   if (phys_options%pla) then
      if (phys_diag%pfrc) then
+        ! Open the monthly PLAFRC file for reading
+        write(plafrc_file, "(A6,I0)") "PLAFRC", mon
+        inquire(file=trim(plafrc_file), exist=pffrc)
+        if (.not. pffrc)  call xit('CHEM_INPUT_FORCINGS', -1)
+
+        open(nupf, file=trim(plafrc_file), form="UNFORMATTED")
+
         call getfrc (amldfpak, reamfpak, veamfpak, fr1fpak,  fr2fpak,  &
                      ssldfpak, ressfpak, vessfpak, dsldfpak, redsfpak, &
                      vedsfpak, bcldfpak, rebcfpak, vebcfpak, ocldfpak, &

@@ -10,7 +10,6 @@ subroutine cloud_top_props(reliq,reice,cldliq, & ! output
                            rei_sub, cdd, dz, &
                            cldwatmin,ilg,il1,il2,ilev,nxloc)
 
-  ! june 02, 2013 - jason cole.
   ! this subroutine computes the cloud top effective radius for liquid and ice.
   ! this subroutine only works when the stochastic cloud generator is turned on.
   ! the code is very simple and works subcolumn-by-subcolumn
@@ -205,3 +204,18 @@ end
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref cloud_top_props_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="cloud_top_props_change_log">Changelog for cloud_top_props</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>June. 02,. 2013</td>		<td>J. Cole</td>			<td>Initial commit											</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

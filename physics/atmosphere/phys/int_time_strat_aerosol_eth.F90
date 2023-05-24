@@ -28,8 +28,6 @@ subroutine int_time_strat_aerosol_eth(sw_ext_sa_row, & ! output
                                       stepsm)
 
   !
-  !     * jan 10/17 - j. cole
-  !
   !     * interpolate stratospheric aerosol data from ethz down to
   !     * current timestep.
   !
@@ -186,3 +184,18 @@ end subroutine int_time_strat_aerosol_eth
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref int_time_strat_aerosol_eth_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="int_time_strat_aerosol_eth_change_log">Changelog for int_time_strat_aerosol_eth</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jan. 10/17</td>		<td>J. Cole</td>			<td>Initial commit											</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

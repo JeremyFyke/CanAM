@@ -114,3 +114,18 @@
 !!             Most Of All Can Become Greater Than 2 Pi Radians As
 !!             "Day" Increases (They Are Not Setted To Zero After Each
 !!             Complete Revolution.
+!!
+!! Changes made before git 2018 and git version control can be found \ref angles_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="angles_change_log">Changelog for angles</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Ov. 02/1993</td>		<td>B. Denis</td>			<td>Initial commit											</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

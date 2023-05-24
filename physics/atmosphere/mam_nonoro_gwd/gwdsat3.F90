@@ -7,22 +7,7 @@ subroutine gwdsat3(um,vm,tsg,tsgb,sgj,sgbj,pressg,radj, &
                    rgas,rgocp,ilev,il1,il2,ilg,laun_z,eplaunch, &
                    ftne,ftnw,ftny,tdnx,tdny,rhog, &
                    nadim,ncdim,utend,vtend,twodti,grav,pi)
-  !
-  !     * apr 29, 2012 - j.scinocca. new version for gcm16:
-  !     *                            - deposit all outgoing gwd in top
-  !     *                              layer.
-  !     * jun 27, 2006 - m.lazare.   previous version gwdsat for gcm15f/g/h/i:
-  !     *                            - radj passed in and used as sin(radj)
-  !     *                              instead of passing in sinj (since
-  !     *                              sinj no longer in physics). note
-  !     *                              that it is real :: and not real(8).
-  !     *                            - work arrays are now local to the
-  !     *                              routine, ie not passed in with
-  !     *                              "WRK" pointers.
-  !     *                            - replace constants by variables in
-  !     *                              intrinsic calls such as "MAX" to
-  !     *                              enable compiling in 32-bits with real(8).
-  !
+
   !     non-orographic gravity-wave drag parameterization scinocca (jas 2003).
   !     exact hydrostatic, non-rotating, version of warner and mcintyre (1996)
   !     this version includes a critical-level correction that prevents the momemtum
@@ -718,3 +703,25 @@ end subroutine gwdsat3
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref gwdsat3_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="gwdsat3_change_log">Changelog for gwdsat3</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 29, 2012</td>		<td>J. Scinocca</td>			<td>New version for gcm16:										<br>
+!!									    <ul><li>Deposit all outgoing gwd in top layer.								</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 27, 2006</td>		<td>M. Lazare</td>			<td>Previous version gwdsat for gcm15f/g/h/i:								<br>
+!!									    <ul><li>Radj passed in and used as sin(radj) instead of passing in sinj (since sinj no longer in physics). 
+!!										    Note that it is real :: and not real(8).								</li>
+!!										<li>Work arrays are now local to the routine, ie not passed in with "wrk" pointers.			</li>
+!!										<li>Replace constants by variables in intrinsic calls such as "max" to enable compiling in 32-bits with real(8).</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

@@ -4,9 +4,6 @@
 !! @author Routine author name(s)
 !
 subroutine tgcal2 (tsg, tsgb, tsh, sg, sgb, sh, ilev, ilg, il1, il2)
-  !
-  !     * jul 15/88 - m.lazare - change (nk,i) arrays to proper (i,nk).
-  !     * jan 29/88 - r.laprise.
   !     * set temperature arrays for physics on momentum levels
   !     * for hybrid version of model.
   !     * sgb are momentum layer interfaces,
@@ -112,3 +109,20 @@ end subroutine tgcal2
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref tgcal2_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="tgcal2_change_log">Changelog for tgcal2</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jul. 15/1988</td>		<td>M. Lazare</td>			<td>Change (nk,i) arrays to proper (i,nk).								</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jan. 29/1988</td>		<td>R. Laprise</td>			<td>Initial commit											</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

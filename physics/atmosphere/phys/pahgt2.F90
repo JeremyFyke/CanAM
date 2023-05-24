@@ -5,17 +5,6 @@
 !
 subroutine pahgt2(pf, ph, zf, zh, throw, tfrow, shj, shtj, pressg, &
                   ilg, ilev, il1, il2, ilevp1)
-  !
-  !     * may 24/2017 - m.lazare.        for conversion to new xc40:
-  !     *                                - replace ibm intrinsics by generic
-  !     *                                  for portability.
-  !     * knut von salzen - jun 03,2013. new version for gcm17+ which
-  !     *                                also calculates mid-layer
-  !     *                                information (ph,zh).
-  !     * knut von salzen - jul 27,2009. previous version pahgt2 for gcm15h+
-  !     *                                for calculation of pressure and
-  !     *                                height at model levels.
-  !
   use phys_consts, only : grav, rgas
   implicit none
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
@@ -102,3 +91,23 @@ end subroutine pahgt2
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref pahgt2_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="pahgt2_change_log">Changelog for pahgt2</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May. 24/2017</td>		<td>M. Lazare</td>			<td>For conversion to new xc40:										<br>
+!!									    <ul><li>Replace ibm intrinsics by generic for portability.							</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 03,2013</td>		<td>Knut Von Salzen</td>		<td>New version for gcm17+ which also calculates mid-layer information (ph,zh).				</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jul. 27,2009</td>		<td>Knut Von Salzen</td>		<td>Previous version pahgt2 for gcm15h+ for calculation of pressure and height at model levels.		</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

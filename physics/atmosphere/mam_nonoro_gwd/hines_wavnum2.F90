@@ -15,17 +15,6 @@ subroutine hines_wavnum2(m_alpha,sigma_alpha,sigsqh_alpha,sigma_t, &
   !  variances on a longitude by altitude grid needed for the Hines' Doppler
   !  spread gravity wave drag parameterization scheme.
   !
-  !  aug. 10/95 - c. mclandress
-  !
-  !  modifications
-  !  -------------
-  !  aug. 8/99 - c. mclandress (nonzero m_min for all other values of slope)
-  !  feb. 2/96 - c. mclandress (added: minimum cutoff wavenumber m_min
-  !                             12 and 16 azimuths; inclusion of introwaves
-  !                             by ubot and vbot; diffusion and heating
-  !                             calculated at half level; logical :: flags
-  !                             new print routine)
-  !
   !  output arguments:
   !  ------------------
   !
@@ -413,3 +402,23 @@ end subroutine hines_wavnum2
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref hines_wavnum2_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="hines_wavnum2_change_log">Changelog for hines_wavnum2</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Aug. 8/99</td>		<td>C. Mclandress</td>			<td>(nonzero m_min for all other values of slope)								</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 2/96</td>		<td>C. Mclandress</td>			<td>(added: minimum cutoff wavenumber m_min 12 and 16 azimuths; inclusion of introwaves by ubot and vbot; 	<br>
+!!										     diffusion and heating calculated at half level; logical :: flags new print routine)			</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Aug. 10/95</td>		<td>C. Mclandress</td>			<td>Initial commit												</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

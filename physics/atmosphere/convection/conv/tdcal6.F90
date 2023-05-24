@@ -10,26 +10,6 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
                    itrac,cpres,rrl,grav,acor,acorx,dsr,wc,sc,ru, &
                    auto,qlct,rhoa,pcp,dt,sclf,xsrc,xsnk,ishall)
   !-----------------------------------------------------------------------
-  !     * jun 25/2013 - m.lazare.    new version for gcm17:
-  !     *                            - always do loop 950(not just for
-  !     *                              isvchem as was previously the case).
-  !     * apr 23/2010 - k.vonsalzen. previous version tdcal5 for gcm15i/16:
-  !     *                            - addition of calculation of explicit
-  !     *                              sources and sink arrays.
-  !     * dec 18/2007 - m.lazare/    previous version tdcal4 for gcm15g/h:
-  !     *               k.vonsalzen. add calculations for diagnostic fields
-  !     *                            wds4rol,wds6rol.
-  !     * nov 25/2006 - m.lazare.    previous version tdcal3 for gcm15f.
-  !     *                            - selective promotion of variables to
-  !     *                              real(8) :: to support 32-bit mode.
-  !     * jun 15/2006 - m.lazare.    - "ZERO" data constant added and used
-  !     *                              in call to intrinsics.
-  !     * dec 13/2005 - k.vonsalzen. previous version for gcm15d/gcm15e:
-  !     *                            - define shallow cloud amount (sclf)
-  !     *                              and pass out to transc3.
-  !     * may 14/2004 - m.lazare/    previous version tdcal for gcm15b/c.
-  !     *               k.vonsalzen.
-  !
   !     * calculates final tendencies from vertical fluxes and
   !     * cloud properties with an explicit method. updrafts and
   !     * downdrafts are determined for the same environmental
@@ -677,4 +657,38 @@ end subroutine tdcal6
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref tdcal6_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!!
+!!<table>
+!!<caption id="tdcal6_change_log">Changelog for tdcal6</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>                   <th>User</th>                      	       <th><b>Comments</b></th>		 					   	</tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>June 25/2013 </td>          <td>M. Lazare</td>              		        <td>New version for gcm17:						   	<br>
+!!										    <ul><li>Always do loop 950(not just for 	        				</br>
+!! 										       	    isvchem as was previously the case).   					</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 23/2010 </td>          <td>K.von Salzen</td>              		<td>Previous version tdcal5 for gcm15i/16:					<br>
+!!										    <ul><li>Addition of calculation of explicit	sources and sink arrays.		</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Dec. 18/2007 </td>          <td>M. Lazare <br> K.von Salzen</td>    		<td>Previous version tdcal4 for gcm15g/h:				   	<br>
+!!										            Add calculations for diagnostic fields wds4rol, wds6rol.			</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Nov. 25/2006 </td>          <td>M. Lazare</td>              		        <td>Previous version tdcal3 for gcm15f.							<br>
+!!										    <ul><li>Selective promotion of variables to				    		</br>
+!!											    real(8) :: to support 32-bit mode.						</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>June 15/2006 </td>          <td>M. Lazare</td>              	       <td><ul><li>"ZERO" data constant added and used	in call to intrinsics.			</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Dec. 13/2005 </td>          <td>K.von Salzen</td>				<td>Previous version for gcm15d/gcm15e:						<br>
+!!										    <ul><li>Define shallow cloud amount (sclf) and pass out to transc3.			</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May 14/2004 </td>          <td>M. Lazare <br> K.von Salzen</td>              <td> Previous version tdcal for gcm15b/c.						</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>
 

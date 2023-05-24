@@ -5,8 +5,8 @@
 !
 subroutine bcconc(zsnow,gcrow,bcsno,depb,spcp,rofn,rhosno, &
                   delt,zsnmin,zsnmax,ilg,il1,il2,gcmin,gcmax)
-
-  !     * feb 10/2015 - j.cole.   new version for gcm18:
+  implicit none
+  
   !                               - truncate bc concentrations to
   !                                 avoid excessively large values
   !                                 that may occur under special
@@ -15,18 +15,15 @@ subroutine bcconc(zsnow,gcrow,bcsno,depb,spcp,rofn,rhosno, &
   !                                 this will ensure that subsequent
   !                                 albedo calculations will be
   !                                 numerically robust.
-  !     * nov 15/2013 - m.lazare. previous version for gcm17.
   !     *                         - no SNOW (wasn't being used).
   !     *                         - two if branches combined into one
   !     *                           for zsnow>zsnmin.
   !     *                         - k decreased from 0.5 to 0.1 (tuning).
   !     *
-  !     * aug 06/2013 - m. namazi &  k. v. salzen.
-  !     *              bc concentration in snow due to deposition
-  !     *              of bc and scavenging through melting.
+  !     *              		    bc concentration in snow due to deposition
+  !     *             		    of bc and scavenging through melting.
 
-  implicit none
-
+  
   integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
@@ -103,3 +100,28 @@ end subroutine bcconc
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref bcconc_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="bcconc_change_log">Changelog for bcconc</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 10/2015</td>		<td>J. Cole</td>			<td>New version for gcm18:										<br><ul>
+!!										<li>Truncate bc concentrations to avoid excessively large values that may occur under special 
+!!										    circumstances given the simplicity of the current bc/snow parameterization. 			<br>
+!!										    This will ensure that subsequent albedo calculations will be numerically robust.			</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Nov. 15/2013</td>		<td>M. Lazare</td>			<td>Previous version for gcm17.										<ul><li>
+!!										    No snow (wasn't being used).									</li><li>
+!!										    Two if branches combined into one for zsnow>zsnmin.							</li>
+!!										<li>k decreased from 0.5 to 0.1 (tuning).								</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Aug. 06/2013</td>		<td>M. Namazi <br> K.von Salzen</td>	<td>bc concentration in snow due to deposition of bc and scavenging through melting.			</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

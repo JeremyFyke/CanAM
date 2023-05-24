@@ -7,57 +7,8 @@ subroutine drydep6(xrow, flndrow, gtrowl, gtrowi, pressg, dshj, throw, &
                    shj, sicnrow, snorow, zsoi, qrow, hmfnrow, &
                    zfor, depb, dd4, dd6, ddd, ddb, ddo, dds, &
                    lsvchem, lpam, ztmst, ilg, il1, il2, ilev, ntrac)
-  !
-  !    this routine calculates the  dry deposition flux.
-  !
-  !     * may 12/2014 - m.lazare.   new version for gcm18+:
-  !     *                           - fractional land (flndrow) replaces
-  !     *                             discrete ground cover (gcrow).
-  !     *                           - changed call sequences.
-  !     *                           - gt over land (gtrowl) and seaice
-  !     *                             (gtrowi) are passed in, instead of
-  !     *                             general gtrow, and used in their
-  !     *                             respective sections.
-  !     * jun 19/2013 - k.vonsalzen/previous version drydep5 for gcm17:
-  !     *               m.namazi/   - pass in "ipam" switch to not do
-  !     *               m.lazare.     calculations/diagnostics on most
-  !     *                             fields (except iso2) if using pla.
-  !     *                           - also pass in and calculate bc deposition
-  !     *                             (depb) if using bulk.
-  !     * apr 25/2010 - m.lazare.   previous version drydep4 for gcm15i,gcm16:
-  !     *                           - dda,ddc removed and
-  !     *                             ddd,ddb,ddo,dds added for
-  !     *                             diagnostic fields under
-  !     *                             control of "isvchem" (dust,
-  !     *                             black carbon, organic
-  !     *                             carbon and sea-salt, respectively).
-  !     * dec 18/2007 - m.lazare.   previous version for gcm15g/h:
-  !     *                           pass in "adelt" from physics as
-  !     *                           ztmst and use directly, rather than
-  !     *                           passing in delt and forming
-  !     *                           ztmst=2.*delt inside.
-  !     * jun 20/06 -  m. lazare.   previous version drydep2 for gcm15f:
-  !     *                           - use variable instead of constant
-  !     *                             in intrinsics such as "max",
-  !     *                             so that can compile in 32-bit mode
-  !     *                             with real(8).
-  !     * dec 20/02 -  k. vonsalzen.final previous version drydep for
-  !     *                           gcm15b/c/d/e:
-  !     *                           - remove "itrind" common block
-  !     *                             and pass indices instead.
-  !     *                           - remove xaddrow calculations.
-  !     *                           - add dust fields.
-  !     *                           - optimize loops.
-  !     * sep 21/2001 k.von salzen. correct calculation of xaddrow.
-  !     *                           now optionally save  dd4, dd6.
-  !     * m.lazare - nov 16/2000. pass in sicnrow instead of sicrow
-  !     *                         to better define "alfa", and
-  !     *                         correct "if" condition on gcrow
-  !     *                         so that first branch is water/ice
-  !     *                         instead of just water.
-  !
-  !    johann feichter          uni/hamburg         08/91
-  !    modified  u. schlese    dkrz-hamburg        jan-95
+  
+  !    This routine calculates the  dry deposition flux.
   !
   !    purpose
   !   ---------
@@ -308,3 +259,54 @@ end subroutine drydep6
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref drydep6_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="drydep6_change_log">Changelog for drydep6</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May. 12/2014</td>		<td>M. Lazare</td>			<td>New version for gcm18+:											<br>
+!!									    <ul><li>Fractional land (flndrow) replaces discrete ground cover (gcrow).						</li>
+!!										<li>Changed call sequences.											</li>
+!!										<li>Gt over land (gtrowl) and seaice (gtrowi) are passed in, instead of general gtrow, and used in their 	<br>
+!!										    respective sections.											</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 19/2013</td>		<td>K. von Salzen <br> M. Namazi 
+!!					<br> M. Lazare	</td>			<td>Previous version drydep5 for gcm17:										<br>
+!!									    <ul><li>Pass in "ipam" switch to not do calculations/diagnostics on most fields (except iso2) if using pla.		</li>
+!!										<li>Also pass in and calculate bc deposition (depb) if using bulk.						</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 25/2010</td>		<td>M. Lazare</td>			<td>Previous version drydep4 for gcm15i,gcm16:									<br>
+!!									    <ul><li>Dda,ddc removed and ddd,ddb,ddo,dds added for diagnostic fields under control of "isvchem" 			<br>
+!!										    (dust, black carbon, organic carbon and sea-salt, respectively).						</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Dec. 18/2007</td>		<td>M. Lazare</td>			<td>Previous version for gcm15g/h:										<br>
+!!										    Pass in "adelt" from physics as ztmst and use directly, rather than passing in delt and forming ztmst=2.	</br>
+!!										    *delt inside.												</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 20/2006</td>		<td>M. Lazare</td>			<td>Previous version drydep2 for gcm15f:									<br>
+!!									    <ul><li>Use variable instead of constant in intrinsics such as "max", so that can compile in 32-bit mode 		</br>
+!!										    with real(8).												</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Dec. 20/2002</td>		<td>K. von Salzen</td>			<td>Final previous version drydep for gcm15b/c/d/e:								<br>
+!!									    <ul><li>Remove "itrind" common block and pass indices instead.							</li>
+!!										<li>Remove xaddrow calculations.										</li>
+!!										<li>Add dust fields.												</li>
+!!										<li>Optimize loops.												</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Sep. 21/2001</td>		<td>K. Von Salzen</td>			<td>Correct calculation of xaddrow. now optionally save  dd4, dd6.						</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Nov. 16/2000</td>		<td>M. Lazare</td>			<td>Pass in sicnrow instead of sicrow to better define "alfa", and correct "if" condition on gcrow so 		<br>
+!!										    that first branch is water/ice instead of just water.							</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jan. 1995</td>		<td>U. Schlese</td>			<td>dkrz-hamburg												</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Aug. 1991</td>		<td>J. Feichter</td>			<td>uni/hamburg													</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

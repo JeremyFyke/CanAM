@@ -9,12 +9,6 @@ subroutine moment2(dudt,dvdt,du,alpha,dp,ed,eu,mc,md,mu, &
                    dsr,dsubcld,jb,jd,jt, &
                    msg,dt,ilev,il1g,il2g,ilg,jlat)
   !
-  !     * may 27/2006 - m.lazare.    new version for gcm15f:
-  !     *                            - now uses internal work arrays
-  !     *                              instead of passed workspace.
-  !     * may 05/03 - k.vonsalzen    previous version moment up to gcm15e.
-  !     * july 17/92. - guang jun zhang, m.lazare. original port.
-  !
   !     * performs momentum mixing due to cumulus parametrization.
   !
   use phys_consts, only : grav, rgas, cpres
@@ -555,3 +549,22 @@ end subroutine moment2
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!! Changes made before git 2018 and git version control can be found \ref moment2_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!!
+!!<table>
+!!<caption id="moment2_change_log">Changelog for moment2</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>                  <th>User</th>                      	       <th><b>Comments</b></th>		 					   </tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May 27/2006 </td>          <td>M. Lazare</td>                 	       <td> New version for gcm15f:						   	   
+!!										   <ul><li> Now uses internal work arrays instead of passed workspace.	           </li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May 05/2003 </td>          <td>K.von Salzen</td>                 	       <td> Previous version moment up to gcm15e.				   </td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>July 17/1992 </td>         <td>Guang Jun Zhang <br> M. Lazare</td>           <td> Original port.					   		   </td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

@@ -15,15 +15,6 @@ subroutine hines_intgrl2 (i_alpha,v_alpha,m_alpha,bvfb, &
   !        solutions are used for small |qm| and analytical solutions
   !        for remaining values.
   !
-  !  aug. 8/95 - c. mclandress
-  !
-  !  modifications:
-  !  --------------
-  !  aug. 8/99 - c. mclandress (nonzero m_min for all other values of slope
-  !                             code for slope=3 added)
-  !  feb. 2/96 - c. mclandress (added minimum cutoff wavenumber m_min and
-  !                             logical :: flags; i_alpha < 0 disallowed)
-  !
   !  output arguements:
   !  ------------------
   !
@@ -334,3 +325,22 @@ end subroutine hines_intgrl2
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref hines_intgrl2_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="hines_intgrl2_change_log">Changelog for hines_intgrl2</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Aug. 8/99</td>		<td>C. Mclandress</td>			<td>(nonzero m_min for all other values of slope code for slope=3 added)				</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 2/96</td>		<td>C. Mclandress</td>			<td>(added minimum cutoff wavenumber m_min and logical :: flags; i_alpha < 0 disallowed)		</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Aug. 8/95</td>		<td>C. Mclandress</td>			<td>Empty comment											</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

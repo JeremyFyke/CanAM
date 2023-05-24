@@ -5,11 +5,8 @@
 !
 subroutine hines_exp (data,data_zmax,alt,alt_exp,iorder, &
                       il1,il2,lev1,lev2,nlons,nlevs)
-  !
-  !  this routine exponentially damps a longitude by altitude array
+  !  This routine exponentially damps a longitude by altitude array
   !  of data above a specified altitude.
-  !
-  !  aug. 13/95 - c. mclandress
   !
   !  output arguement:
   !  -----------------
@@ -123,3 +120,18 @@ end
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref hines_exp_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="hines_exp_change_log">Changelog for hines_exp</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Aug. 13/95</td>		<td>C.  Mclandress</td>			<td>This routine exponentially damps a longitude by altitude array of data above a specified altitude.	</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

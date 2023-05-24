@@ -6,9 +6,6 @@
 subroutine abcvdm6 (a,b,c, cl,cdvlm,il1,il2,ilg,ilev, &
                     rkm,sgj,sgbj,shj,tsgb,todt,nogwdrg)
 
-  !     * jul 15/88 - m.lazare : reverse order of local sigma arrays.
-  !     * jan 29/88 - r.laprise: previous hybrid version for gcm3h.
-
   !     * generalize for hybrid version of model
   !     * made from abcvdmu.
   !     * calculates the three vectors forming the tri-diagonal matrix
@@ -121,3 +118,20 @@ end subroutine abcvdm6
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref abcvdm6_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="abcvdm6_change_log">Changelog for abcvdm6</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jul. 15/1988</td>		<td>M. Lazare</td>			<td>Reverse order of local sigma arrays.								</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jan. 29/1988</td>		<td>R. Laprise</td>			<td>Previous hybrid version for gcm3h.									</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

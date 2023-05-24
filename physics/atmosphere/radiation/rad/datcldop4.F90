@@ -4,16 +4,6 @@
 !! @author Routine author name(s)
 !
 module datcldop4
-  !
-  !     * feb 10/2015 - j.li.     new version for gcm18+:
-  !     *                         - revised ice cloud optical properties
-  !     *                           from yang et al (2012).
-  !     * jun 04/2013 - j.li.   previous version datcldop2 for gcm17+:
-  !     *                       - data for semi-direct effect
-  !     *                         added (arrays "SOM" and "SG").
-  !     * dec 15/2003 - j.li.   previous version datcldop for
-  !     *                       gcm15b+.
-  !
   use psizes_19, only: nbs, nbl
   implicit none
   !
@@ -330,3 +320,24 @@ end module datcldop4
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref datcldop4_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="datcldop4_change_log">Changelog for datcldop4</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>			<th><b>Comments												</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 10/2015</td>		<td>J. Li</td>			<td>New version for gcm18+:										<br>
+!!									<li>Revised ice cloud optical properties from yang et al (2012).					</li></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 04/2013</td>		<td>J. Li</td>			<td>Previous version datcldop2 for gcm17+:								<br>
+!!									<ul><li>Data for semi-direct effect added (arrays "som" and "sg").					</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Dec. 15/2003</td>		<td>J. Li</td>			<td>Previous version datcldop for gcm15b+.								</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

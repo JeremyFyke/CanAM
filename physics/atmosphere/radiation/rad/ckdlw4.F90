@@ -4,20 +4,6 @@
 !! @author Jiangnan Li
 !
 module ckdlw4
-  !
-  !     * feb 02/2018 - j.li. corrects the water vapour continuum in band 6
-  !     *                     which was not accurate for much warmer temps.
-  !     * apr 21/2010 - j.li. new version for gcm15i:
-  !     *                     - revision of many bands for greater
-  !     *                       accuracy.
-  !     * may 10/2006 - j.li. previous version ckdlw3 for gcm15f/g/h:
-  !     *                      - revised for more accurate co2, ch4, n2o.
-  !     * dec 07/2004 - j.li. previous version ckdlw2 for gcm15c/d/e:
-  !     *                     bugfix for cl6cs and cl6cf second
-  !     *                     dimension size (should be 4 and not
-  !     *                     18 !).
-  !     * apr 25/2003 - j.li. previous version ckdlw for gcm15b.
-  !
   implicit none
   !
   !----------------------------------------------------------------------c
@@ -3042,3 +3028,28 @@ module ckdlw4
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!! Changes made before git 2018 and git version control can be found \ref ckdlw4_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="ckdlw4_change_log">Changelog for ckdlw4</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 02/2018</td>		<td>J. Li</td>			<td>Corrects the water vapour continuum in band 6 which was not accurate for much warmer temps.</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 21/2010</td>		<td>J. Li</td>			<td>New version for gcm15i:									<br>
+!!									<ul><li>Revision of many bands for greater accuracy.						</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May. 10/2006</td>		<td>J. Li</td>			<td>Previous version ckdlw3 for gcm15f/g/h:							<br>
+!!								    <ul><li>Revised for more accurate co2, ch4, n2o.							</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Dec. 07/2004</td>		<td>J. Li</td>			<td>Previous version ckdlw2 for gcm15c/d/e:							<br>
+!!									    Bugfix for cl6cs and cl6cf second dimension size (should be 4 and not 18 !).		</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 25/2003</td>		<td>J. Li</td>			<td>Previous version ckdlw for gcm15b.</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

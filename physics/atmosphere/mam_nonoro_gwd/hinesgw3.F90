@@ -13,24 +13,6 @@ subroutine hinesgw3 (ug,vg,th,tsg,pressg,sgj,shj,shxkj,dsgj, &
   !     * gwd parameterization of hines (jastp,97).
   !     ********************************************************************
 
-  !     * jun 27, 2006 - m.lazare.   new version for gcm15f based on hinesgw2:
-  !     *                           - replace constants by variables in
-  !     *                             intrinsic calls such as "MAX" to
-  !     *                             enable compiling in 32-bits with real(8).
-  !     *                           - work arrays are now local to the
-  !     *                             routine, ie not passed in with
-  !     *                             "WRK" pointers.
-  !     * author - c.mclandress nov. 29/99 (based on gwdords2; all hines input
-  !     *                                   parameters are specified here)
-  !     *                                  this is the previous version hinewgw2.
-  !     * modifications:
-  !     *   c.mcl (aug. 25/99) - options to use latitudinally-dependent
-  !     *                        horizontal wavenumber used by manzini &
-  !     *                        mcfarlane (jgr,98); gaussian-shaped
-  !     *                        rms wind with max at equator
-  !     *                        new routines with correct heating as well as
-  !     *                        nonzero m_min for different slopes are used)
-
   implicit none
   !     * input variables and arrays:
 
@@ -431,3 +413,26 @@ end subroutine hinesgw3
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref hinesgw3_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="hinesgw3_change_log">Changelog for hinesgw3</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 27,2006</td>		<td>M. Lazare</td>			<td>New version for gcm15f based on hinesgw2:									<br>
+!!									    <ul><li>Replace constants by variables in intrinsic calls such as "max" to enable compiling in 32-bits with real(8).</li>
+!!										<li>Work arrays are now local to the routine, ie not passed in with "wrk" pointers.		</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Nov. 29,1999</td>		<td>C. Mclandress</td>			<td>(Based on gwdords2; all hines input parameters are specified here) this is the previous version hinewgw2. 	</br>
+!!										     c.mcl													<br>
+!!									    <ul><li>Options to use latitudinally-dependent horizontal wavenumber used by manzini & mcfarlane (jgr,98); 		<br>
+!!										    gaussian-shaped rms wind with max at equator new routines with correct heating as well as 			<br>
+!!										    nonzero m_min for different slopes are used)						</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

@@ -5,14 +5,6 @@
 !
 subroutine calcanu2(anu, & ! output
                     cld, qcwvar, il1, il2, ilg, lay, use_mcica)     ! input
-
-  !     * feb 13/2008 - jason cole. new version for gcm15h:
-  !     *                           no cloud block minimum anu if mcica.
-  !     * dec 05/2007 - jason cole. previous version calcanu for gcm15g:
-  !     *                           calculates cloud inhomogeneity
-  !     *                           factor "ANU".
-  !     *
-
   implicit none
   !
   !     * output data
@@ -119,3 +111,22 @@ end subroutine calcanu2
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref calcanu2_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="calcanu2_change_log">Changelog for calcanu2</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 13/2008</td>		<td>J. Cole</td>			<td>New version for gcm15h:										<br>
+!!										    No cloud block minimum anu if mcica.								</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Dec. 05/2007</td>		<td>J. Cole</td>			<td>Previous version calcanu for gcm15g:								<br>
+!!										    Calculates cloud inhomogeneity factor "anu".							</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

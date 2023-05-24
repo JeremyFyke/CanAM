@@ -7,9 +7,6 @@ subroutine mkgwd(u,pf,ph,tf,th,bvfr,dp,gwkh,rg, &
                  ax,axx,usq,sigma,zkzr,omeg,alpha,beta, &
                  rms,ilev,nhar,levgws,lupp,ilg,il1,il2, &
                  v2,drag,gwkhu,vv2,xx,dz,bvkh,vv)
-
-  ! vectorized version:  a. medvedev (1998)   oct 27
-  !
   ! input parameters:
   !     u(ilg,ilev)   - array of background wind
   !    pf(ilg,ilev)   - standard pressure levels in "FULL" points
@@ -239,3 +236,18 @@ end
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref mkgwd_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="mkgwd_change_log">Changelog for mkgwd</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Oct. 27/1998</td>		<td>A. Medvedev</td>			<td>Vectorized version											</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

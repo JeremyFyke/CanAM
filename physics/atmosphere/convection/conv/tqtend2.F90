@@ -8,16 +8,7 @@ subroutine tqtend2(dqdt,dsdt,q,s,qs,qu,su,mc,du,qhat,shat,dp, &
                    mu,md,sd,qd,ql,dqldt,dsr, &
                    dsubcld,mb,jt,mx, &
                    dt,ilev,ilg,il1g,il2g,msg)
-  !
-  !     * may 03/2018 - n.mcfarlane. added code to prevent statcld crashes.
-  !     * may 27/2006 - m.lazare.    new version for gcm15f:
-  !     *                            - now uses internal work arrays
-  !     *                              instead of passed workspace.
-  !     * may 05/2003 - k.vonsalzen. previous version tqtend:
-  !     *                            - correct problems with moisture and
-  !     *                              energy conservation (i.e. air density).
-  !     * sep 21/2001 - k.vonsalzen. previous version q1q26.
-  !
+ 
   use phys_consts, only : cpres
   implicit none
   real, intent(in) :: dt
@@ -216,4 +207,27 @@ end subroutine tqtend2
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref tqtend2_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!!
+!!<table>
+!!<caption id="tqtend2_change_log">Changelog for tqtend2</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>                   <th>User</th>                      	       <th><b>Comments</b></th>		 					   	</tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May 03/2018 </td>          <td>N. Mcfarlane</td>              		<td>Added code to prevent statcld crashes.					</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May 27/2006 </td>          <td>M. Lazare</td>    				<td>New version for gcm15f:							<br>
+!!										    <ul><li>Now uses internal work arrays instead of passed workspace.			</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May 05/2003 </td>          <td>K.von Salzen</td>			    	<td>Previous version tqtend:							<br>
+!!										    <ul><li>Correct problems with moisture and energy conservation (i.e. air density).	</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Sept. 21/2001 </td>        <td>K.von Salzen</td>              		<td>Previous version q1q26.							</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>
 

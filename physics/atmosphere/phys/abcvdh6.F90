@@ -6,10 +6,6 @@
 subroutine abcvdh6 (a,b,c,cl, cdvlh,grav,il1,il2,ilg,ilev,lev, &
                     rgas,rkh,shtj,shtxkj,shj,shxkj,dshj, &
                     thl,tf,todt)
-
-  !     * jul 15/88 - m.lazare : reverse order of local sigma arrays.
-  !     * mar 14/88 - r.laprise: previous hybrid version for gcm3h.
-
   !     * calculates the three vectors forming the tri-diagonal matrix for
   !     * the implicit vertical diffusion of heat in hybrid version of
   !     * model. a is the lower diagonal, b is the main diagonal,
@@ -131,3 +127,20 @@ end
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref abcvdh6_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="abcvdh6_change_log">Changelog for abcvdh6</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jul. 15/1988</td>		<td>M. Lazare</td>			<td>Reverse order of local sigma arrays.</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Mar. 14/1988</td>		<td>R. Laprise</td>			<td>Previous hybrid version for gcm3h.</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

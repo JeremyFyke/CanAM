@@ -10,19 +10,6 @@ subroutine buoyana(z,p,pf,t,q,pressg,ilev,ilevm,ilg,il1,il2, &
                    msg,maxi,lcl,lnb,lpbl,tl,cape,capep, &
                    tc,qstc,hmn,pblt)
   !
-  !     * nov 24/2006 - m.lazare.    - calls new tincld3 instead of tincld2.
-  !     *                            - selective promotion of variables to
-  !     *                              real(8) :: to support 32-bit mode.`
-  !     * jun 15/2006 - m.lazare.    new version for gcm15f:
-  !     *                            - now uses internal work arrays
-  !     *                              instead of passed workspace.
-  !     *                            - "ZERO" data constant added
-  !     *                              and used in call to intrinsics.
-  !     * may 04/2006 - m.lazare/    previous version buoyan9 for gcm15e:
-  !     *               k.vonsalzen. - calls new tincld2.
-  !     *                              this requires passing in eps2.
-  !     * may 05/2001 - k.vonsalzen. previous version buoyan8 for gcm15d.
-  !
   !     * calculates properties of undiluted air parcel ascending
   !     * from the pbl to its level of neutral buoyancy.
   !
@@ -354,7 +341,7 @@ end subroutine buoyana
 !! ) at the level of free convetion (LFC). At any level the temperature,
 !! specific humidity, and water content of the parcel are evaluated in tincld3.f.
 !! \n
-!! \subsection ssec_lnb Level of nuetral buoyancy, cloud base, cloud top, parcel vertical velocity}
+!! \subsection ssec_lnb Level of neutral buoyancy, cloud base, cloud top, parcel vertical velocity}
 !! \n
 !! Once the parcel properties have been determined via the subroutine
 !! TINCLD3, the parcel buoyancy is readily determined. This quantitly
@@ -392,4 +379,33 @@ end subroutine buoyana
 !! LNB (\f$z_{t})\f$is assumed to lie below the level where the \f$w_{(p)}\f$
 !! becomes negative. It is defined to be located at the top of the highest
 !! layer that is nuetrally or positivly buoyant below this level.
+!!
+!!
+!! Changes made before git 2018 and git version control can be found \ref buoyana_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!!
+!!<table>
+!!<caption id="buoyana_change_log">Changelog for buoyana </caption>
+!!<!-------------------------------------------------------------------------------------------------------->
+!!<tr> <th>Date</th> 	       <th>User</th> 	      	        <th><b>Comments</b></th>		                            </tr>
+!!<!-------------------------------------------------------------------------------------------------------->
+!!<tr> <td>Nov. 24/2006</td>   <td>M. Lazare</td>     		<td> - Calls new tincld3 instead of tincld2. 			    <br>
+!!                                             	           	     - Selective promotion of variables to 
+!!								       real(8) :: to support 32-bit mode. 			    </td></tr>
+!!<!-------------------------------------------------------------------------------------------------------->                               
+!!<tr> <td>June 15/2006</td>   <td>M. Lazare</td>   	           <td> New version for gcm15f: 			            </br>
+!!                                                                    - Now uses internal work arrays instead of passed workspace.  </br>
+!!                                                                    - "ZERO" data constant added
+!!                                                                      and used in call to intrinsics.			            </td></tr>
+!!<!-------------------------------------------------------------------------------------------------------->
+!!<tr> <td>May 04/2006</td>   <td>M. Lazare <br> K.von Salzen</td>  <td> Previous version buoyan9 for gcm15e: 	   	            </br>
+!!                                                                      - Calls new tincld2.					    </br>
+!!                                   				          This requires passing in eps2.			    </td></tr>
+!!<!-------------------------------------------------------------------------------------------------------->
+!!<tr> <td>May 05/2001</td>   <td>K.von Salzen</td>     		   <td> Previous version buoyan8 for gcm15d.			    </td></tr>
+!!<!-------------------------------------------------------------------------------------------------------->
+!!</table>
 

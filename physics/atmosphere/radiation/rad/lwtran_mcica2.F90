@@ -8,22 +8,7 @@ subroutine lwtran_mcica2(fut, fdt, &
                          taug, bf, bst, urbf, dbf, em0t, &
                          cld, nct, lev1, cut, itile, &
                          il1, il2, ilg, lay, lev, ntile)
-  !
-  !     * jun 02,2015 - m.lazare/ new version for gcm19:
-  !     *               j.cole:   - add tiled radiation calculations
-  !     *                           (ie "fut","fdt"), under control of
-  !     *                           "itilrad".
-  !     * feb 11,2009 - j.cole.  previous version lwtran_mcica2 for gcm15h
-  !     *                        through gcm18:
-  !     * feb 20/2007 - j. cole. previous version lwtran_mcica for gcm15g:
-  !     *                        - update to match lwtran2, automatic arrays.
-  !     *                        - used petri's hard work and modified to
-  !     *                          suit my version. no longer has subcolumns,
-  !     *                          works on only one subcolumn per gcm
-  !     *                          column.
-  !     * may 31/2004 - p.raisanen:
-  !
-  !     this code version has been updated for mcica radiation calculations
+  !     This code version has been updated for mcica radiation calculations
   !
   !       - clear-sky fluxes are calculated using mean profiles for the gcm
   !         column, but cloudy-sky fluxes are calculated separately
@@ -33,9 +18,6 @@ subroutine lwtran_mcica2(fut, fdt, &
   !       - treatment of cloud overlap and horizontal variability eliminated.
   !         cloud fraction for subcolumns (cldsub) is still included as
   !         input, but the code assumes it is either 0 or 1.
-  !
-  !
-  !     * feb 04,2004 - j.li, m.lazare.
   !----------------------------------------------------------------------
   !     calculation of longwave radiative transfer using absorption
   !     approximation, but including corrections for scattering
@@ -461,3 +443,35 @@ end subroutine lwtran_mcica2
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref lwtran_mcica2_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="lwtran_mcica2_change_log">Changelog for lwtran_mcica2</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 02,2015</td>		<td>M. Lazare <br> J. Cole</td>		<td>New version for gcm19:										<br>
+!!									    <ul><li>Add tiled radiation calculations (ie "fut","fdt"), under control of "itilrad".			</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 11,2009</td>		<td>J. Cole</td>			<td>Previous version lwtran_mcica2 for gcm15h through gcm18:						</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 20/2007</td>		<td>J.  Cole</td>			<td>Previous version lwtran_mcica for gcm15g:								<br>
+!!									    <ul><li>Update to match lwtran2, automatic arrays.								</li>
+!!										<li>Used Petri's hard work and modified to suit my version.						<br>
+!!										    No longer has subcolumns, works on only one subcolumn per gcm column.				</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May 31/2004</td>		<td>P. Raisanen</td>			<td>This code version has been updated for mcica radiation calculations.					<br>
+!!									    <ul><li>Clear-sky fluxes are calculated using mean profiles for the gcm column, but cloudy-sky fluxes are 		<br>
+!!										    calculated separately for nsub subcolumns and then averaged.						<br>
+!!										    It is assumed that there are equally many subcolumns for each gcm column il1...il2.				</li>
+!!										<li>Treatment of cloud overlap and horizontal variability eliminated.						<br>
+!!										    Cloud fraction for subcolumns (cldsub) is still included as input, but the code assumes it is either 0 or 1.</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 04,2004</td>		<td>J. Li <br> M. Lazare</td>		<td>Initial commit											</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

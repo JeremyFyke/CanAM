@@ -6,22 +6,6 @@
 subroutine prep_cld_gen2(sigma_qcw, rlc_cf, rlc_cw, & ! output
                          anu, & ! input
                          il1, il2, ilg, lay)
-  !
-  !      * dec 12/2007 - jason cole.   new version for gcm15g:
-  !      *                             - handle 3 different overlap
-  !      *                               methods (defined using ioverlap).
-  !      *                             - remove code related to setting
-  !      *                               lpph and imaxran since now using
-  !      *                               ipph and ioverlap.
-  !   * j. cole. oct. 4, 2006  stripped down version for gcm15e.2 and gcm15.
-  !   * j. cole, k. von salzen. june 5, 2006. modify subroutine to use new method to compute
-  !                                           nu in gcm.  it is computed in cond4 and so is
-  !                                           simply passed into this subroutine.
-  !   * j. cole. jan 16, 2006. subroutine to set the various parameters needed
-  !                            in the stochastic cloud generator.  also set
-  !                            various fields diagnosed from cloud properties
-  !                            such as cloud amount, cloud water content
-
   implicit none
 
   !
@@ -111,3 +95,28 @@ end
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref prep_cld_gen2_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="prep_cld_gen2_change_log">Changelog for prep_cld_gen2</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Dec. 12/2007</td>		<td>Jason Cole</td>			<td>New version for gcm15g:										<br>
+!!									    <ul><li>Handle 3 different overlap methods (defined using ioverlap).					</li>
+!!										<li>Remove code related to setting lpph and imaxran since now using ipph and ioverlap.			</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Oct. 4, 2006</td>		<td>J. Cole</td>			<td>Stripped down version for gcm15e.2 and gcm15.							</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>June. 5,. 2006</td>		<td>J. Cole <br> K.von Salzen</td>		<td>Modify subroutine to use new method to compute nu in gcm.  						<br>
+!!										    It is computed in cond4 and so is simply passed into this subroutine.				</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jan. 16,. 2006</td>		<td>J. Cole</td>			<td>Subroutine to set the various parameters needed in the stochastic cloud generator.  		<br>
+!!										    Also set various fields diagnosed from cloud properties such as cloud amount, cloud water content	</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

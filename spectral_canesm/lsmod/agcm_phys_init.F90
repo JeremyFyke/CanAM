@@ -8,7 +8,7 @@
                                 ioxtyp, levox
   use agcm_types_mod,    only : phys_options
   use agcm_types_mod,    only : phys_diag
-  use comopen,           only : nurad1, nucoa, nuact, nurad1, nupf, nughg, nujtab1, nujtab2
+  use comopen,           only : nurad1, nucoa, nuact, nurad1, nughg, nujtab1, nujtab2
   use io_labels,         only : lh
   use intervals,         only : icsw
   use compak,            only : kthpal
@@ -91,7 +91,7 @@
   !     * initialize aerosol properties and set up pla calculations.
   !
   if (phys_options%pla) then
-      call init_pla_pam(nucoa, nuact, nurad1, nupf, './', mynode)
+      call init_pla_pam(nucoa, nuact, nurad1, './', mynode)
   end if
   !
   if (phys_options%gas_chem) then

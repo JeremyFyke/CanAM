@@ -927,6 +927,8 @@
                   nc4to8("RHOM"), 1)
           call putgg(t0lkpak, lon1, ilat, khem, npgg, k, nupr, &
                   nc4to8("T0LK"), 1)
+          call putgg(tslkpak, lon1, ilat, khem, npgg, k, nupr, &
+                  nc4to8("TSLK"), 1)
           call putgg(tkelpak, lon1, ilat, khem, npgg, k, nupr, &
                   nc4to8("TKEL"), 1)
           do l=1,100
@@ -955,6 +957,13 @@
           hmflpak=0.
           pilpak =0.
           qflpak =0.
+    end if
+!
+!         * accumulated fields.
+!
+    if (phys_options%relax_lake == 1) then
+       call putgg(laksbc_pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("LSBC"), 1)
+       laksbc_pak=0.
     end if
 
     if (phys_diag%xtraconv) then
@@ -2522,7 +2531,7 @@
           call pkzeros2(odsvpak,ijpak,   1)
        end if
 
-       if (.not. phys_options%pla) then
+!       if (.not. phys_options%pla) then
           call putgg(exb1pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EXB1") , 1)
           call putgg(exb2pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EXB2")   , 1)
           call putgg(exb3pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EXB3")   , 1)
@@ -2572,7 +2581,7 @@
           call pkzeros2(abb4pak,ijpak,   1)
           call pkzeros2(abb5pak,ijpak,   1)
           call pkzeros2(abbtpak,ijpak,   1)
-       end if
+!       end if
 !
           call putgg(exs1pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EXS1")   , 1)
           call putgg(exs2pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EXS2")   , 1)
@@ -2623,6 +2632,17 @@
           call pkzeros2(abs4pak,ijpak,   1)
           call pkzeros2(abs5pak,ijpak,   1)
           call pkzeros2(abstpak,ijpak,   1)
+
+       if (phys_diag%aodpth_masked) then
+          call putgg(odm3pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ODM3")   , 1)
+          call putgg(odmtpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ODMT")   , 1)
+          call putgg(odmkpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ODMK")   , 1)
+!
+          call pkzeros2(odm3pak,ijpak,   1)
+          call pkzeros2(odmtpak,ijpak,   1)
+          call pkzeros2(odmkpak,ijpak,   1)
+       end if
+
     end if
 
     if (phys_options%explvol) then
@@ -2647,7 +2667,7 @@
     end if
   end if
 
-!    
+!
 !
 !     * save gwd diagnostic fields under control of switch.
 !

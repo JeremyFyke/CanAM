@@ -1289,6 +1289,11 @@ program canam
   real, allocatable, dimension(:) :: flatupak !<
   !
 
+  real, dimension(ip0j,2) :: cslm_tref !  time end points of reference lake teperature  [K]
+  real, dimension(ip0j,2) :: cslm_iref !  time end points of reference lake ice fraction [%]
+  real, dimension(ip0j,2) :: cslm_sbc !< time end points of skin layer bias correction [W/m^2]
+
+
   type(physici_signature_type) :: physici_entry_checkpoint
   type(physici_signature_type) :: physici_exit_checkpoint
 
@@ -2209,6 +2214,9 @@ end if
         rseedpak(i,l)  = real(iseedpak)
       end do ! i
     end do  ! l
+    !
+    call cslm_relax_setup(cslm_tref, cslm_iref, cslm_sbc, kount, gll, &
+                          phys_options%relax_lake)
     !
     ! * Ensure calculating shortwave radiation if this is a full longwave
     ! * radiation step, since the full longwave radiation calculation requires

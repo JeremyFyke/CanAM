@@ -350,7 +350,7 @@ module surface_layer
 
         ! Approximation to the stability functions according to 
         ! Abedalla and McFarlane 1996
-        if ( lowerc(trim(stability_func_approx)) == "abdella1996" .and. present(zeta) ) then
+        if ( lowerc(trim(stability_func_approx)) == "abdella1996") then
             if (present(zeta)) then 
             ! Calculation of the stable branch
                 if ( zeta >= 0. ) then     
@@ -366,7 +366,7 @@ module surface_layer
                 psi_heat = 1.
             end if 
             
-        else if ( lowerc(trim(stability_func_approx)) == "canesm51_lakes" .and. present(zeta)) then
+        else if ( lowerc(trim(stability_func_approx)) == "canesm51_lakes") then
             if (present(zeta)) then  
                 ! Calculation of the unstable branch
                 if (zeta < 0 ) then 

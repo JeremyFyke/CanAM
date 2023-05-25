@@ -36,6 +36,10 @@
     ! Set the various computational and output frequencies.
     call intervals_nml_input(unf, mynode)
 
+    !
+    ! * Read CSLM (Lake) nudging parameters
+    call init_relax_cslm_param(unf, mynode)
+
     !  Read the canam_gem_cfgs input namelist
     rewind(unf)
     read(unf, nml = canam_gem_cfgs, iostat = istat)

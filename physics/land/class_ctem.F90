@@ -7,7 +7,7 @@
 subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                        hfsrot, cdmrot, cdhrot, z0_momentum_rot, z0_heat_rot, &
                        qgrot,  qfsrot, &
-                       qgrow,  cdhrow, cdmrow, & 
+                       qgrow,  cdhrow, cdmrow, &
                        efrow, gsnorow, &
                        rof3hrol, &
                        fcrol,   fgrol,   fcsrol,       fgsrol, &
@@ -192,7 +192,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(inout), dimension(ilg,im) :: emisrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,im) :: cdmrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,im) :: cdhrot !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,im) :: z0_momentum_rot  !< tiled surface roughness for momentum \f$[m]\f$ 
+  real, intent(inout), dimension(ilg,im) :: z0_momentum_rot  !< tiled surface roughness for momentum \f$[m]\f$
   real, intent(inout), dimension(ilg,im) :: z0_heat_rot  !< tiled surface roughness for momentum \f$[m]\f$
   real, intent(inout), dimension(ilg,im) :: qgrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,im) :: hfsrot !< Variable description\f$[units]\f$
@@ -2180,43 +2180,43 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                  qggat,  hfsgat, qfsgat, fngat)
     !
     call ctems (rmatcrot,rtctmrot, &
-           ailcrot,paicrot,slaicrot, &
-           fcancrot,todfcrot,ailcgrot,slairot, &
-           cfcanrot,calvcrot,calicrot, &
-           zolncrot,cmascrot, &
-           cfluxcgrot,cfluxcsrot, &
-           co2cg1rot,co2cg2rot,co2cs1rot,co2cs2rot, &
-           tartl,fsnowrtl,tcanortl,tcansrtl, &
-           tbarrtl,tbarcrtl,tbarcsrtl,tbargrtl, &
-           tbargsrtl,thliqcrtl,thliqgrtl,thicecrtl, &
-           ancsrtl,ancgrtl,rmlcsrtl,rmlcgrtl, &
-           soilcrot,litrcrot,rootcrot,stemcrot, &
-           gleafcrot,bleafcrot,fallhrot,posphrot, &
-           leafsrot,growtrot,lastrrot,lastsrot, &
-           thisylrot,stemhrot,roothrot,tempcrot, &
-           ailcbrot,bmasvrot,veghrot,rootdrot, &
-           cvegrot,cdebrot,chumrot,fcolrot, &
-           prefrot,newfrot, &
-           ilmos,jlmos, &
-           nml,ilg,ntld,ilgm,ignd,ican,icanp1,ictem,ictemp1, &
-           rmatcgat,rtctmgat, &
-           ailcgat,paicgat,slaicgat, &
-           fcancgat,todfcgat,ailcggat,slaigat, &
-           cfcangat,calvcgat,calicgat, &
-           zolncgat,cmascgat, &
-           cfluxcggat,cfluxcsgat, &
-           co2cg1gat,co2cg2gat,co2cs1gat,co2cs2gat, &
-           tagtl,fsnowgtl,tcanogtl,tcansgtl, &
-           tbargtl,tbarcgtl,tbarcsgtl,tbarggtl, &
-           tbargsgtl,thliqcgtl,thliqggtl,thicecgtl, &
-           ancsgtl,ancggtl,rmlcsgtl,rmlcggtl, &
-           soilcgat,litrcgat,rootcgat,stemcgat, &
-           gleafcgat,bleafcgat,fallhgat,posphgat, &
-           leafsgat,growtgat,lastrgat,lastsgat, &
-           thisylgat,stemhgat,roothgat,tempcgat, &
-           ailcbgat,bmasvgat,veghgat,rootdgat, &
-           cveggat,cdebgat,chumgat,fcolgat, &
-           prefgat,newfgat)
+                ailcrot,paicrot,slaicrot, &
+                fcancrot,todfcrot,ailcgrot,slairot, &
+                cfcanrot,calvcrot,calicrot, &
+                zolncrot,cmascrot, &
+                cfluxcgrot,cfluxcsrot, &
+                co2cg1rot,co2cg2rot,co2cs1rot,co2cs2rot, &
+                tartl,fsnowrtl,tcanortl,tcansrtl, &
+                tbarrtl,tbarcrtl,tbarcsrtl,tbargrtl, &
+                tbargsrtl,thliqcrtl,thliqgrtl,thicecrtl, &
+                ancsrtl,ancgrtl,rmlcsrtl,rmlcgrtl, &
+                soilcrot,litrcrot,rootcrot,stemcrot, &
+                gleafcrot,bleafcrot,fallhrot,posphrot, &
+                leafsrot,growtrot,lastrrot,lastsrot, &
+                thisylrot,stemhrot,roothrot,tempcrot, &
+                ailcbrot,bmasvrot,veghrot,rootdrot, &
+                cvegrot,cdebrot,chumrot,fcolrot, &
+                prefrot,newfrot, &
+                ilmos,jlmos, &
+                nml,ilg,ntld,ilgm,ignd,ican,icanp1,ictem,ictemp1, &
+                rmatcgat,rtctmgat, &
+                ailcgat,paicgat,slaicgat, &
+                fcancgat,todfcgat,ailcggat,slaigat, &
+                cfcangat,calvcgat,calicgat, &
+                zolncgat,cmascgat, &
+                cfluxcggat,cfluxcsgat, &
+                co2cg1gat,co2cg2gat,co2cs1gat,co2cs2gat, &
+                tagtl,fsnowgtl,tcanogtl,tcansgtl, &
+                tbargtl,tbarcgtl,tbarcsgtl,tbarggtl, &
+                tbargsgtl,thliqcgtl,thliqggtl,thicecgtl, &
+                ancsgtl,ancggtl,rmlcsgtl,rmlcggtl, &
+                soilcgat,litrcgat,rootcgat,stemcgat, &
+                gleafcgat,bleafcgat,fallhgat,posphgat, &
+                leafsgat,growtgat,lastrgat,lastsgat, &
+                thisylgat,stemhgat,roothgat,tempcgat, &
+                ailcbgat,bmasvgat,veghgat,rootdgat, &
+                cveggat,cdebgat,chumgat,fcolgat, &
+                prefgat,newfgat)
 !
 !   * zero out urban fields for {cfcan,calvc,calic}.
 !   * these are always zero **for now**.

@@ -24,19 +24,6 @@ module gwdtabl
 
  subroutine gwlooku3
   !
-  !     * jun 15/2013 - m.lazare.   new version for gcm17+:
-  !     *                           - numerical recipe functions
-  !     *                             which this routine uses
-  !     *                             have been upgraded for
-  !     *                             accuracy, so new names
-  !     *                             called {ef3,kf3,rf3,rd3}.
-  !     * sep 11/2006 - f.majaess.  previous version for gcm15f:
-  !     *                           - hard-coded to real*8 :: and
-  !     *                             calls new function names
-  !     *                             now is "MODEL" instead of
-  !     *                             "COMM", treated similarily.
-  !     * mar 24/1999 - j scinocca. original version gwlooku.
-  !
   !     * this subroutine fills two look-up tables dp and tp
   !     * used by gwdfl14. dp and tp are derived by numerically
   !     * integrating incomplete elliptic integrals.  the numerical
@@ -254,6 +241,8 @@ module gwdtabl
   fac = 1.d0
 
   delx = big
+  dely = big
+  delz = big
   do while (max(abs(delx),abs(dely),abs(delz)) > errtol)
      sqrtx = sqrt(xt)
      sqrty = sqrt(yt)
@@ -336,6 +325,8 @@ module gwdtabl
   zt = z
 
   delx = big
+  dely = big
+  delz = big
   do while (max(abs(delx),abs(dely),abs(delz)) > errtol)
      sqrtx = sqrt(xt)
      sqrty = sqrt(yt)
@@ -370,3 +361,25 @@ end module gwdtabl
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref gwlooku3_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="gwlooku3_change_log">Changelog for gwlooku3</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 15/2013</td>		<td>M. Lazare</td>			<td>New version for gcm17+:										<br>
+!!									    <ul><li>Numerical recipe functions which this routine uses have been upgraded for accuracy, so new names 	</br>
+!!										    called {ef3,kf3,rf3,rd3}.										</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Sep. 11/2006</td>		<td>F. Majaess</td>			<td>Previous version for gcm15f:									<br>
+!!									    <ul><li>Hard-coded to real*8 ::and calls new function names now is "model" instead of "comm", treated similarily.</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Mar. 24/1999</td>		<td>J. Scinocca</td>			<td>Original version gwlooku.										</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

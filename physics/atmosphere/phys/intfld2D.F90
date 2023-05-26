@@ -4,10 +4,6 @@
 !! @author Routine author name(s)
 !
 subroutine intfld2D(row2D, rol2D, ilg, il1, il2, nlevs, stepsm)
-  !
-  !     * mike lazare - jul 31,2009. new routine to do interpolation
-  !     *                            of transient ozone.
-  !
   implicit none
   real, intent(in) :: stepsm  !< Number of timesteps from current step to date of target field \f$[unitless]\f$
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
@@ -41,3 +37,18 @@ end subroutine intfld2D
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref intfld2D_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!!
+!!<table> 
+!!<caption id="intfld2D_change_log">Changelog for intfld2D</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jul. 31,2009</td>		<td>M. Lazare</td>			<td>New routine to do interpolation of transient ozone.							</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

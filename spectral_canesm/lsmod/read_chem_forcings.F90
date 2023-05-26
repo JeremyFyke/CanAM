@@ -14,7 +14,7 @@
   use times_mod,         only : iday, mday, mdayt, incd
   use tracers_info_mod,  only : itraflx, modl_tracers
   use em_scenarios_defs, only : irefmne, irefyre, irefyrv, irefmnv, irefyro, irefyra, &
-                                ioffyrv, ivtau
+                                ioffyrv, ivtau, num_em_aero, ind_bc, ind_oc, ind_sulf
 
   use chem_params_mod,   only : nlvarc, levssad
   use agcm_types_mod,    only : phys_options
@@ -40,6 +40,8 @@
   integer :: mon_next
   integer :: n
   integer :: nam
+  logical :: pffrc
+  character(len=8) :: plafrc_file
   real, dimension(:), pointer :: emistmp1, emistmp2
   integer, external :: nc4to8
 
@@ -187,16 +189,28 @@
   !
         call gettemi2(sairpak, ssfcpak, sbiopak, sshipak, sstkpak, sfirpak, &
                       sairpal, ssfcpal, sbiopal, sshipal, sstkpal, sfirpal, &
-                      oairpak, osfcpak, obiopak, oshipak, ostkpak, ofirpak, &
+                      "SAIR", "SSFC", "SBIO", "SSHP", "SSTK", "SFIR",       &
+                      lon1, nlat, incd, irefyra(ind_sulf), kount, ijpak, nutr)
+        call gettemi2(oairpak, osfcpak, obiopak, oshipak, ostkpak, ofirpak, &
                       oairpal, osfcpal, obiopal, oshipal, ostkpal, ofirpal, &
-                      bairpak, bsfcpak, bbiopak, bshipak, bstkpak, bfirpak, &
+                      "OAIR", "OSFC", "OBIO", "OSHP", "OSTK", "OFIR",       &
+                      lon1, nlat, incd, irefyra(ind_oc), kount, ijpak, nutr)
+        call gettemi2(bairpak, bsfcpak, bbiopak, bshipak, bstkpak, bfirpak, &
                       bairpal, bsfcpal, bbiopal, bshipal, bstkpal, bfirpal, &
-                      lon1, nlat, incd, irefyra, kount, ijpak, nutr)
+                      "BAIR", "BSFC", "BBIO", "BSHP", "BSTK", "BFIR",       &
+                      lon1, nlat, incd, irefyra(ind_bc), kount, ijpak, nutr)
     endif
   end if
 
   if (phys_options%pla) then
      if (phys_diag%pfrc) then
+        ! Open the monthly PLAFRC file for reading
+        write(plafrc_file, "(A6,I0)") "PLAFRC", mon
+        inquire(file=trim(plafrc_file), exist=pffrc)
+        if (.not. pffrc)  call xit('CHEM_INPUT_FORCINGS', -1)
+
+        open(nupf, file=trim(plafrc_file), form="UNFORMATTED")
+
         call getfrc (amldfpak, reamfpak, veamfpak, fr1fpak,  fr2fpak,  &
                      ssldfpak, ressfpak, vessfpak, dsldfpak, redsfpak, &
                      vedsfpak, bcldfpak, rebcfpak, vebcfpak, ocldfpak, &
@@ -224,8 +238,8 @@
   end if
 
   if (phys_options%gas_chem) then
-    call getssad (ssadpak, ssadpal, lsad, kount, nlat, lonsl, ilat, ijpak, &
-                  levssad, nussad)
+    call getssad (ssadpak, ssadpal, lsad, kount, nlat, lonsl, &
+                  ilat, ijpak, levssad, nussad)
 
       ! Read the 3-D tropospheric sulphate aerosol fields
     call getsfsa (sfsapak, sfsapal, lon1, nlat, ijpak, iday, kount, nuso4)
@@ -234,22 +248,22 @@
     nullify(emistmp1, emistmp2)
     emistmp1 => sfempak(:, 1) ; emistmp2 => sfempal(:, 1)
     call getemis (emistmp1, emistmp2, nusfcem, lon1, nlat, &
-                  ijpak, iday, kount, -1, nc4to8("COBB"))
+                  ijpak, iday, kount, nc4to8("COBB"))
     emistmp1 => sfempak(:, 2) ; emistmp2 => sfempal(:, 2)
     call getemis (emistmp1, emistmp2, nusfcem, lon1, nlat, &
-                  ijpak, iday, kount, -1, nc4to8("COSF"))
+                  ijpak, iday, kount, nc4to8("COSF"))
     emistmp1 => sfempak(:, 3) ; emistmp2 => sfempal(:, 3)
     call getemis (emistmp1, emistmp2, nusfcem, lon1, nlat, &
-                  ijpak, iday, kount, -1, nc4to8("COSH"))
+                  ijpak, iday, kount, nc4to8("COSH"))
     emistmp1 => sfempak(:, 4) ; emistmp2 => sfempal(:, 4)
     call getemis (emistmp1, emistmp2, nusfcem, lon1, nlat, &
-                  ijpak, iday, kount, -1, nc4to8("NXBB"))
+                  ijpak, iday, kount, nc4to8("NXBB"))
     emistmp1 => sfempak(:, 5) ; emistmp2 => sfempal(:, 5)
     call getemis (emistmp1, emistmp2, nusfcem, lon1, nlat, &
-                  ijpak, iday, kount, -1, nc4to8("NXSF"))
+                  ijpak, iday, kount, nc4to8("NXSF"))
     emistmp1 => sfempak(:, 6) ; emistmp2 => sfempal(:, 6)
     call getemis (emistmp1, emistmp2, nusfcem, lon1, nlat, &
-                  ijpak, iday, kount, -1, nc4to8("NXSH"))
+                  ijpak, iday, kount, nc4to8("NXSH"))
 
     ! Read the 3-D aircraft emissions
     call getacem(acempak, acempal, lace, nuacftem, lon1, nlat, ijpak, &

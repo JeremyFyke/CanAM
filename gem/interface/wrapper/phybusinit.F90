@@ -22,6 +22,7 @@
   use msizes,           only : ntraca, ntracn, ntld, ilev, ilg, ntrac, im
   use psizes_19,        only : ictem, ican, ignd, levozc, levwf, levair, nlklm, nrfp
   use psizes_19,        only : nbs, nbl, levsa, levox, levoz, lndcvrmod
+  use psizes_19,        only : izpblm, izpblt
   use tracers_info_mod, only : modl_tracers, num_agcm_tracers, indxa, indxna
   use chem_params_mod,  only : levssad, nlvarc, nchdg, nlso4, nsfcem, nvdep, nwflx
   use em_scenarios_defs, only : ivtau
@@ -33,8 +34,8 @@
 
   character(len=4) :: c_im_nbs,c_nbs,c_im,c_ignd,c_levoz,c_levozc,c_ntrac,c_levwf,  &
                       c_levair,c_ntld,c_ntld_ican,c_ntld_icanp1,c_ntld_ignd,c_ntld_4,c_2_ntrac,  &
-                      c_ntld_ican_ignd,c_ntld_ictem_ignd,c_ntld_ictem,n_nk
-
+                      c_ntld_ican_ignd,c_ntld_ictem_ignd,c_ntld_ictem,n_nk, &
+                      c_izpblm, c_izpblt
 
   character(len=4) :: c_4, c_2, c_nlklm, c_ntld_2, c_ntld_ictemp1,  &
                       c_ilevp2, c_ilevp2_nrfp, c_nrfp, c_im_nrfp, c_kextt, &
@@ -112,6 +113,14 @@
      write(c_nsfcem,  '(i4)') nsfcem
      write(c_nvdep,   '(i4)') nvdep
      write(c_nwflx,   '(i4)') nwflx
+  end if
+
+  if (diag_options%switch_pbl_state_heights) then
+     write(c_izpblt,  '(i4)') izpblt
+     write(c_izpblm,  '(i4)') izpblm
+  end if
+  if (diag_options%switch_pbl_wind_gust) then
+     write(c_izpblm,  '(i4)') izpblm
   end if
 
 #include "phyvars_macros.inc"

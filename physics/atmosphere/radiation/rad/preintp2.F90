@@ -4,11 +4,6 @@
 !! @author Jiangnan Li
 !
 subroutine preintp2(inpt, inptm, dip, dip0, p, il1, il2, ilg, lay)
-  !
-  !     * may 05,2006 - m.lazare. new version for gcm15e:
-  !     *                         - implement rpn fix for inpt/inptm and
-  !     *                           cosmetic reorganization.
-  !     * original version preintp by jiangnan li.
   !----------------------------------------------------------------------c
   !     this subroutine determines the pressure interpretation points    c
   !                                                                      c
@@ -146,3 +141,20 @@ end
 !> Determines nearest pressure interpretation points for each layer.
 !! INPT for 28 pressure level up to 0.001 mb which used in GH case
 !! INPTM for 18 pressure level up to 1 mb which used in non GH case 
+!!
+!! Changes made before git 2018 and git version control can be found \ref preintp2_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="preintp2_change_log">Changelog for preintp2</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May. 05,2006</td>		<td>M. Lazare</td>			<td>New version for gcm15e:										<br>
+!!									    <ul><li>Implement rpn fix for inpt/inptm and cosmetic reorganization. 					<br>
+!!										    Original version preintp by Jiangnan Li.								</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

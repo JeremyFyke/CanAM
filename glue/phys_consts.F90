@@ -39,6 +39,8 @@ module phys_consts
   real, parameter :: asq    = rayon * rayon
   real, parameter :: grav   = 9.80616           !< Gravity on Earth \f$[m s^{-2}]\f$
   real, parameter :: rgas   = 287.04            !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
+  real, parameter :: mma_kg = 0.0289647         !< Molecular mass of dry air [kg/mol]
+  real, parameter :: mma_g  = 28.9647           !< Molecular mass of dry air [g/mol]
   real, parameter :: rgocp  = 2./7.             !< Ideal gas constant divided by heat capacity for dry air \f$[unitless]\f$
   real, parameter :: rgoasq = rgas/asq
   real, parameter :: cpres  = rgas/rgocp        !< Heat capacity of dry air \f$[J kg^{-1} K^{-1}]\f$
@@ -63,7 +65,6 @@ module phys_consts
   real, parameter :: sbc    = 5.66796e-8
   real, parameter :: snomax = 10.
 
-  real, parameter :: coni   = 2.25              !< thermal conductivity of ice (w m k-1)
   real, parameter :: deni   = 913.              !< sea ice density (kg m-3)
   real, parameter :: sicmin = 45.0
   real, parameter :: dfsic  = 0.05              !< thickness of 'thin' ice
@@ -138,7 +139,9 @@ module phys_consts
 !
 ! * Monin-Obukov stability theory parameters.
 ! * These are used in routines vrtdftke.f and drcoef.f.
-
+! COMMENT: CARSTEN will move these in the new atmospheric surface layer module in which 
+! stability functions are defined. Once that is harmonized with CLASSIC drag coefficient calculations 
+! these can be removed here
   real, parameter :: rmos1 = 16.0
   real, parameter :: rmos2 = 16.0
   !-----------------------------------------------------------------------

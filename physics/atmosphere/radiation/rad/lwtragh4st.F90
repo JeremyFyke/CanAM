@@ -3,10 +3,7 @@
 !!
 !! @author Jiangnan Li
 !
-  subroutine lwtragh4st(fut, fdt, slwf, tauci, omci, taual, taug, bf, urbf, cld, &
-                        em0t, bst, itile, cut, il1, il2, ilg, lay, lev, ntile)
-!
-!      j.li 2020.3 four_stream lw transfer for large optical case
+!     J.Li 2020.3 four_stream lw transfer for large optical case
 !
 !     in the g space with interval close 1(very large optical depth)
 !     or in the case with cloud absorption is very small or the weight
@@ -19,7 +16,10 @@
 !     accurate in the region above 200 mb in comparison with linear
 !     source function
 !
-!
+
+
+  subroutine lwtragh4st(fut, fdt, slwf, tauci, omci, taual, taug, bf, urbf, cld, &
+                        em0t, bst, itile, cut, il1, il2, ilg, lay, lev, ntile)
   implicit none
 !
   integer, intent(in)                  :: il1, il2, ilg, lay, lev
@@ -194,3 +194,30 @@
 !
   return
   end subroutine lwtragh4st
+
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}
+!! Changes made before git 2018 and git version control can be found \ref lwtragh4st_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="lwtragh4st_change_log">Changelog for lwtragh4st</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Mar. ?, 2020</td>		<td>J.li</td>			<td>Inital commit 												</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

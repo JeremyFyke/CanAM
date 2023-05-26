@@ -31,7 +31,7 @@ contains
 
 ! -----------------------------------------------------------------------------
 
-  subroutine setrk05 (ark, qtemp, qmair, ssadphs, h2ocpy, il1, il2, lpphc)
+  subroutine setrk05 (ark, qtemp, qmair, ssadphs, h2ocpy, il1, il2, jphcsta)
 
   !   Calculates chemical reaction rate coefficients.
   !
@@ -127,13 +127,12 @@ contains
   ! ---------------------------------------------------------------------------
 
   use msizes, only: ilg, ilev
-  use chem_params_mod, only : jphcsta, jpnrks, vpugc, vppi
+  use chem_params_mod, only : jpnrks, vpugc, vppi
 
   implicit none
 
-  integer, intent(in) :: il1, il2
+  integer, intent(in) :: il1, il2, jphcsta
   real, dimension(ilg,ilev), intent(in) :: h2ocpy, qmair, qtemp, ssadphs
-  logical, intent(in) :: lpphc
 
   ! Reaction rate coefficients. All array values calculated here except for
   ! two calculated in n2o5hydro
@@ -709,33 +708,34 @@ contains
   !
   ! These are treated as part of gas-phase chemistry if
   !  1) heterogeneous chemistry is NOT being used, or
+  !     => BW: heterogeneous chemistry is always on for gas-phase chemistry
   !  2) point is above the region where heterogeneous chemistry is calculated
   ! In the troposphere, depending on the water vapour mixing ratio, the rate is
   ! set by N2O5HYDRO.
 
-  if (.not. lpphc) then
-
-    prx1 = 8.0 * vpugc / (vppi*108.0)
-    prx2 = 8.0 * vpugc / (vppi*142.0)
-
-    do k = 1, ilev
-      do i = il1, il2
-        if (h2ocpy(i,k) <= 1.0e-05) then
-
-          ! aerosols 1: N2O5 + H2O(a) ---> 2 HNO3
-          ark(99,i,k) = 0.1 * sqrt(prx1*qtemp(i,k)) * 0.25*ssadphs(i,k)*1.0e-6
-
-          ! aerosols 2: BRONO2 + H2O(a) ---> HOBR + HNO3
-          ark(100,i,k) = 0.8 * sqrt(prx2*qtemp(i,k)) * 0.25*ssadphs(i,k)*1.0e-6
-
-        else
-          ark(99,i,k) = 0.0
-          ark(100,i,k) = 0.0
-        endif
-      enddo
-    enddo
-
-  else
+!  if (.not. lpphc) then
+!
+!    prx1 = 8.0 * vpugc / (vppi*108.0)
+!    prx2 = 8.0 * vpugc / (vppi*142.0)
+!
+!    do k = 1, ilev
+!      do i = il1, il2
+!        if (h2ocpy(i,k) <= 1.0e-05) then
+!
+!          ! aerosols 1: N2O5 + H2O(a) ---> 2 HNO3
+!          ark(99,i,k) = 0.1 * sqrt(prx1*qtemp(i,k)) * 0.25*ssadphs(i,k)*1.0e-6
+!
+!          ! aerosols 2: BRONO2 + H2O(a) ---> HOBR + HNO3
+!          ark(100,i,k) = 0.8 * sqrt(prx2*qtemp(i,k)) * 0.25*ssadphs(i,k)*1.0e-6
+!
+!        else
+!          ark(99,i,k) = 0.0
+!          ark(100,i,k) = 0.0
+!        endif
+!      enddo
+!    enddo
+!
+!  else
 
     prx1 = 8.0 * vpugc / (vppi*108.0)
     prx2 = 8.0 * vpugc / (vppi*142.0)
@@ -756,14 +756,14 @@ contains
         ark(100,i,k) = 0.0
       enddo
     enddo
-  endif
+!  endif
   !
   end subroutine setrk05
 
 ! -----------------------------------------------------------------------------
 
   subroutine n2o5hydro (ark, chdgrow, qtemp, qmair, h2ocpy, sfsaphs, &
-                        saverad, il1, il2)
+                        saverad, il1, il2, jphcsta)
 
   ! ----------------------------------------------------------------------------
   ! D. Plummer, April 14, 2008
@@ -776,12 +776,12 @@ contains
   ! ----------------------------------------------------------------------------
 
   use msizes, only: ilg, ilev
-  use chem_params_mod, only : jphcsta, jpnrks, nchdg, vpbltz, vpugc, vppi
-  use phys_consts, only : t1s
+  use chem_params_mod, only : jpnrks, nchdg, vpbltz, vpugc, vppi
+  use phys_consts, only : t1s, mma_kg
 
   implicit none
 
-  integer, intent(in) :: il1, il2
+  integer, intent(in) :: il1, il2, jphcsta
 
   real, intent(in) :: saverad
   real, dimension(ilg,ilev), intent(in) :: h2ocpy, qmair, qtemp, sfsaphs
@@ -811,7 +811,7 @@ contains
   ! and must be converted to m2 / m3 of air
   ! The r1 constant converts number density of air (molec cm-3) to air density
   ! having units of kg/m3.
-  r1 = 1.0e+6 * 0.02896 / 6.0221415e+23
+  r1 = 1.0e+6 * mma_kg / 6.0221415e+23
   r2 = 8.0 * vpugc / (vppi*108.0)
 
   do k = ntop, ilev
@@ -1415,7 +1415,7 @@ contains
 ! -----------------------------------------------------------------------------
 
   subroutine chdiag (chltrow, chlsrow, chdgrow, oxlfr, an2, an0, qmair, &
-                     delm, rj, rk, co2_ppm, saverad, step, indxtrp,      &
+                     delm, rj, rk, co2_ppm, saverad, step, indxtrp,     &
                      indxlst, il1, il2, ilg, ilev, ntrac, jpspcs)
 
   ! Tracer specification routine for CanESM5

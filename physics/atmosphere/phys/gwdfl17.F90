@@ -24,72 +24,6 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
                    usrow, vsrow, ufrow, vfrow, unotnd, vnotnd, &
                    switch_mam )
   !
-  !     * oct 2018  - m.lazare. - work arrays {ufrow,vfrow} added to properly calculate
-  !     *                         evd/sponge tendencies.
-  !     * sept 2018 - j. cole   - apply excess velocity drag at all levels instead of
-  !                               above some level.
-  !     * apr 2018 - m.lazare.  - remove unused definition of "DZ" in code john added.
-  !     * feb 2016 - j.scinocca - backport all changes from official code into
-  !                               code that has been used for cmam work over the
-  !                               past 10 years - mostly diagnostic output
-  !                             - cmam changes include evaluation of the momentum
-  !                               fluxes on momentun base levels
-  !                             - additional output diagnostics:
-  !     ftox,ftoy - (ilg,ilev) vertical profile of net eastward and northward gw fluxes
-  !     taup_x,taup_y,taum_x,taum_y - (ilg,ilev) vertical profile of net eastward and
-  !                               northward gw fluxes for the "P" and "M" waves in the scheme
-  !     tdox,tdoy - (ilg,ilev) vertical profile of net eastward and northward gw tendencies
-  !                            due to the freely propagating wave component
-  !     tndp_x,tndp_y,tndm_x,tndm_y - (ilg,ilev) vertical profile of net eastward and
-  !                            northward gw fluxes due to the freely propagating wave
-  !                            component for the "P" and "M" waves in the scheme
-  !                             - orientation angle or representative ellipse now
-  !                               relative to due east rather than local zonal
-  !                               direction of native grid
-  !
-  !     backported changes include:
-  !           * feb 10/2015 - m.laxare.  new version for gcm18:
-  !           *                          - remove unused gcrow.
-  !           * apr 29/2012 - j.scinocca/previous version gwdfl16 for gcm16/gcm17:
-  !           *                          - unused code removed.
-  !           *                          - tuning adjustments to gphil and fcrit.
-  !           *                          - deposit outgoing gwd in top layer.
-  !           * oct 02/2007 - m.lazare.  previous version gwdfl15 for gcm15h/i:
-  !           *                          "COSMETIC" change to pass in and
-  !           *                          use advective timescale ("ZTMST")
-  !           *                          rather than "DELT", to work for both
-  !           *                          spectral model (2.*delt) or gem (delt).
-  !           *                          thus, "DEUX" can be removed.
-  !           * jun 30/2006 - m.lazare.  previous version gwdfl14 for gcm15f/g.
-  !           *                          input wind fields are now {urow,vrow}
-  !           *                          instead of {u,v}, in conjunction with
-  !           *                          change to define {urow,vrow} in the
-  !           *                          physics driver such that possibly
-  !           *                          convert from native real :: to real(8).
-  !           *                          also cleaner and more user-friendly.
-  !           *                          in addition, initialization to zero
-  !           *                          of {utendgw,vtendgw} removed since now
-  !           *                          done explicitly in physics).
-  !           * jun 27/2006 - m.lazare.  unused cosj removed.
-  !           * jun 19/2006 - m.lazare.  cosmetic: use variable instead of
-  !           *                          constant in intrinsics such as "MAX",
-  !           *                          so that can compile in 32-bit mode
-  !           *                          with real(8).
-  !           * may 22/2006 - m.lazare.  new version for gcm15f, based on gwdfl13:
-  !           *                          - work arrays are now local to the
-  !           *                            routine, ie not passed in with
-  !           *                            "WRK" pointers.
-
-
-  !
-  !     * mar 31/04 - j.scinocca.  - do roof drag for mam as well if in
-  !     *                            spinup period ("IDAMP" passed in
-  !     *                            and used, with qvcrit adjusted lower).
-  !     *                          - lower gphil to 0.5 for mam runs.
-  !     * feb  4/00 - j.scinocca.  previous version gwdfl12.
-  !     * may 17/99 - m. lazare/   previous version gwdfl11 for gcm12.
-  !     *             j. scinocca.
-  !
   ! new version of gravity wave drag parameterization.  this scheme requires
   ! 6 quantities which characterize the sub-grid topography in each
   ! gaussian grid cell.  given a representation of the sub-grid topographic
@@ -345,7 +279,6 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
   !   highest model level (although the 3-point vertical smoother lowers the
   !   turn-on of the drag by one level).
   ! ----------------------------------------------------------------------------
-
   !     * look-up tables dp and tp
 
   !       dp,tp - along-flow and normal-flow components of first gravity wave
@@ -363,6 +296,10 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
   use gwdtabl,     only : dp, tp, npsi, ngam, dpsi, dgam, psist, gamst
   use phys_consts, only : grav, pi
   !
+  use phys_parm_defs, only : ap_gwd_fcrit, &   ! critical inverse Froude number (gwdfl17) \f$[unitless]\f$
+                             ap_gwd_gphil, &   ! topographic sharpness parameter (gwdfl17) \f$[]\f$
+                             ap_gwd_cdblk2d, & ! bulk drag coefficients for the 2D components of the sub-grid orography (gwdfl17) \f$[]\f$
+                             ap_gwd_cdblk3d     ! bulk drag coefficients for the 3D components of the sub-grid orography (gwdfl17) \f$[]\f$
   implicit none
   integer, intent(in) :: idamp !< 1/0 on/off switch for strong excess velocity drag applied in CMAM runs at top
                                   !!  of the model for first two weeks of a simulation to prevent crashes \f$[dimensionless]\f$
@@ -707,14 +644,25 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
   real, parameter :: zero = 0.0
   real, parameter :: un = 1.0
   real, parameter :: dmpscal = 6.5e+6  !(un-used)
-  real, parameter :: gphil = 1.0   ! should this be a runtime setting (for MAM) ?
-  real, parameter :: cdblk2d = 1.0
-  real, parameter :: cdblk3d = 0.5
   real, parameter :: enhance = 3.0
 
   real, parameter :: bvfmin = 1.e-10
+
+  real :: gphil
+  real :: cdblk2d
+  real :: cdblk3d
+
   !-----------------------------------------------------------------------
 
+  ! Import the adjustable parameters from the namelist into the routine
+  ! Carsten: In the future the "ap_" variables can be embedded into the code
+  !          * This will be done when the subroutine is updated to modern 
+  !          * coding standards -> removal of common blocks etc. 
+  gphil = ap_gwd_gphil
+  cdblk2d = ap_gwd_cdblk2d
+  cdblk3d = ap_gwd_cdblk3d
+  fcrit = ap_gwd_fcrit
+  
   !     mc for ogw -> for conservation make imcons=1 otherwise imcons=0
   imcons = 1
   omega2 = 2. * 7.2722e-5
@@ -747,8 +695,6 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
   dpg = dpsi * dgam
   grsq = grav ** 2
   !
-  fcrit = 0.22
-  !     fcrit=0.375
   fcsq = fcrit ** 2
   brklev = 3 * pih
 
@@ -2492,4 +2438,66 @@ end
 !! coefficients \f$C^{2D}\f$ and \f$C^{3D}\f$ for which we assume \f$C^{2D} >
 !! C^{3D}\f$ and that each is O(1). We use the values \f$C^{2D}
 !! = 1.0\f$ and \f$C^{3D}=0.5\f$.
-
+!!
+!! Changes made before git 2018 and git version control can be found \ref gwdfl17_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="gwdfl17_change_log">Changelog for gwdfl17</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Oct. 2018</td>		<td>M.Lazare.</td>			<td>Work arrays {ufrow,vfrow} added to properly calculate evd/sponge tendencies.</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Sept. 2018</td>		<td>J. Cole</td>			<td>Apply excess velocity drag at all levels instead of above some level.</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 2018</td>		<td>M.Lazare.</td>			<td>Remove unused definition of "dz" in code john added.</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 2016</td>		<td>J. Scinocca</td>			<td>Backport all changes from official code into code that has been used for cmam work over the past 10 years	<ul>
+!!										<li>Mostly diagnostic output</li><li>Cmam changes include evaluation of the momentum fluxes on momentun 	</br>
+!!										    base levels													</li>
+!!										<li>Additional output diagnostics:										<br>
+!!										    ftox,ftoy - (ilg,ilev) vertical profile of net eastward and northward gw fluxes taup_x,taup_y,taum_x,	<br>
+!!										    taum_y - (ilg,ilev) vertical profile of net eastward and northward gw fluxes for the "p" and "m" waves in 	<br>
+!!										    the scheme tdox,tdoy - (ilg,ilev) vertical profile of net eastward and northward gw tendencies due to 	<br>
+!!										    the freely propagating wave component tndp_x,tndp_y,tndm_x,tndm_y - (ilg,ilev) vertical profile of net 	<br>
+!!										    eastward and northward gw fluxes due to the freely propagating wave component for the "p" and "m" waves 	<br>
+!!										    in the scheme - orientation angle or representative ellipse now relative to due east rather than 		<br>
+!!										    local zonal direction of native grid									</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 10/2015</td>		<td>M. Laxare</td>			<td>New version for gcm18:										<br>
+!!									    <ul><li>Remove unused gcrow.</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 29/2012</td>		<td>J. Scinocca</td>			<td>Previous version gwdfl16 for gcm16/gcm17:								<br>
+!!									    <ul><li>Unused code removed.</li><li>Tuning adjustments to gphil and fcrit.					</li>
+!!										<li>Deposit outgoing gwd in top layer.									</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Oct. 02/2007</td>		<td>M. Lazare</td>			<td>Previous version gwdfl15 for gcm15h/i:								<br>
+!!										    "Cosmetic" change to pass in and use advective timescale ("ztmst") rather than "delt", to work for 	<br>
+!!										     both spectral model (2.*delt) or gem (delt). thus, "deux" can be removed.				</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 30/2006</td>		<td>M. Lazare</td>			<td>Previous version gwdfl14 for gcm15f/g. Input wind fields are now {urow,vrow} instead of {u,v}, in 	<br>
+!!										    conjunction with change to define {urow,vrow} in the physics driver such that possibly convert 	<br>
+!!										    from native real :: to real(8). Also cleaner and more user-friendly. in addition, initialization to	<br>
+!!										    zero of {utendgw,vtendgw} removed since now done explicitly in physics).				</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 27/2006</td>		<td>M. Lazare</td>			<td>Unused cosj removed.										</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 19/2006</td>		<td>M. Lazare</td>			<td>Cosmetic:												<br>
+!!										    Use variable instead of constant in intrinsics such as "max", so that can compile in 32-bit 	<br>
+!!										    mode with real(8).											</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May 22/2006</td>		<td>M. Lazare</td>			<td>New version for gcm15f, based on gwdfl13:								<br>
+!!									    <ul><li>Work arrays are now local to the routine, ie not passed in with "wrk" pointers.			</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Mar. 31/2004</td>		<td>J. Scinocca</td>		<td><ul><li>Do roof drag for mam as well if in spinup period ("idamp" passed in and used, with qvcrit adjusted lower).</li>
+!!										<li>Lower gphil to 0.5 for mam runs.									</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 4/2000</td>		<td>J. Scinocca</td>			<td>Previous version gwdfl12.										</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May 17/1999</td>		<td>M. Lazare <br> J. Scinocca</td>	<td>Previous version gwdfl11 for gcm12.									</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

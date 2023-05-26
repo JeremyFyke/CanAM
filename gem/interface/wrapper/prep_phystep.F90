@@ -165,6 +165,22 @@
          istat = min(inputio_add(inputobj%cfg, 'in=FRAC; ' // trim(freq_S) // trim(incfg_S)), istat)
       end if
 
+      ! Add lake nudging input reference data to the physics input list
+      if (options%relax_lake > 0) then
+         incfg_S = '(prep_phystep) Adding lake nudging input reference fields to the input list'
+         if (mynode == 0) write(*, *) trim(incfg_S)
+         if (options%relax_lake == 1) then
+            incfg_S = 'in=AMSK; freq=0; search=MINPUT; hinterp=near; tinterp=any;'
+            istat = min(inputio_add(inputobj%cfg, trim(incfg_S)), istat)
+            incfg_S = 'freq=step,0,1; search=MINPUT; hinterp=near; tinterp=linear;'
+            istat = min(inputio_add(inputobj%cfg, 'in=ARCT; ' // trim(incfg_S)), istat)
+            istat = min(inputio_add(inputobj%cfg, 'in=ICON; ' // trim(incfg_S)), istat)
+         else if (options%relax_lake == 2) then
+            incfg_S = 'in=LSBC; freq=hour,0,24; search=MINPUT; hinterp=linear; tinterp=linear;'
+            istat = min(inputio_add(inputobj%cfg, trim(incfg_S)), istat)
+         end if
+      end if
+
       nbvar_input = inputio_nbvar(inputobj)
 
       F_field_lbls = ["FLND", "FLKU", "FLKR", "PHIS", "LUIM", "LUIN", "LLAK", "BLAK", "LDEP", "LRIM", "LRIN", "GICN", "SOCI", "SNO "]

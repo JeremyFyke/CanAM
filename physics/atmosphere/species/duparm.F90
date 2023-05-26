@@ -8,11 +8,6 @@ module duparm
   !     purpose:
   !     --------
   !     basic constants and arrays for dust emission.
-  !
-  !     history:
-  !     --------
-  !     * aug 10/2007 - y. peng   new.
-  !
   !-----------------------------------------------------------------------
   !
   use phys_consts, only: grav, pi
@@ -76,6 +71,7 @@ module duparm
   !
   real, parameter :: w0 = 0.25 ! soil moisture threshold
   logical         :: cccmabf = .true. ! use cccma bare soil fraction or not
+
   !
   !      * soil type data
   !
@@ -164,3 +160,18 @@ end module duparm
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref duparm_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="duparm_change_log">Changelog for duparm</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Aug. 10/2007</td>		<td>Y. Peng</td>			<td>New													</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

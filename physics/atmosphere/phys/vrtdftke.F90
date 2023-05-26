@@ -21,8 +21,6 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
                     ntile,   ilev,  lev,  ntrac, itilvrt,  &
                     xtrals_l, canam_mach_l)
   !
-  !     * jun 2020    - y.he and n. mcfarlane, new tke scheme version 1.
-  !
   !     * calculate the tendencies of u,v,lwse,qt,x due to vertical diffusion.
   !     *
   !     *            momentum                         thermodynamics
@@ -1138,7 +1136,7 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
           fm_he(i,l) = prnum
         end if
         !*pscal
-        ztp=min(zf(i,l)/zf(imix_he(i),l),1.)
+        ztp=min(zf(i,l)/zf(i,imix_he(i)),1.)
         psclf=ztp*(2.-ztp)
         prandtl_he(i,l)=prandtl_he(i,l)/psclf
         !*pscal
@@ -1936,3 +1934,18 @@ end subroutine vrtdftke
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref vrtdftke_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="vrtdftke_change_log">Changelog for vrtdftke</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 2020</td>		<td>Y.He <br> N. Mcfarlane</td>		<td>New tke scheme version 1.										</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

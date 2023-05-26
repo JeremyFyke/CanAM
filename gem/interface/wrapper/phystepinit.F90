@@ -326,6 +326,10 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
               phys_arrays%tkelrow(i) = 1.0e-12                ! tkemin=1.0e-12
               phys_arrays%ldmxrow(i) = 0.5*nint(phys_arrays%nlklrow(i)) - 1
               phys_arrays%dtmprow(i) = 0.
+
+              if (options%relax_lake > 0) then
+                 phys_arrays%ldmxrow(i) = 0.5
+              end if
 !
 !             * initial mixed layer temp (celsius), density, expansivity,
 !             * and reduced gravity.

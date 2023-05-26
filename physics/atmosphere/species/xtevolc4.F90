@@ -7,54 +7,6 @@ subroutine xtevolc4(xemis, pressg, dshj, zf, &
                     escvrow, ehcvrow, esevrow, ehevrow, esvcrow, &
                     esverow, dsu, psuef, iso2, lsvchem, lpam, &
                     ilg, il1, il2, ilev, ntrac, ztmst)
-  !
-  !     * jun 18/2013 - k.vonsalzen/ new version for gcm17+:
-  !     *               m.lazare.    - add condition to set wgt=1. for
-  !     *                              special case where hso2=lso2.
-  !     *                            - add support for the pla option
-  !     *                              "doc" array, "ipam" switch now passed.
-  !     *                            - remove "ehcvrow" and "ehevrow"
-  !     *                              from if conditions.
-  !     * apr 28/2012 - k.vonsalzen/ previous version xtevolc3 for gcm16:
-  !     *               m.lazare.    - initialize lso2 and hso2 to
-  !     *                              ilev instead of zero, to
-  !     *                              avoid possible invalid
-  !     *                              memory references.
-  !     *                            - bugfix to include ratio of
-  !     *                              molecular weights in
-  !     *                              calculation of continuous
-  !     *                              volcanic emissions.
-  !     * apr 26/2010 - k.vonsalzen/ previous version xtevolc2 for gcm15i:
-  !     *               m.lazare.    - zf passed in (calculated in
-  !     *                              physics) rather than calculated
-  !     *                              internally (no need to pass in
-  !     *                              t or shbj).
-  !     *                            - explosive volcanoes not controlled
-  !     *                              by passed-in "iexplvol" switch
-  !     *                              rather a new logical :: internal
-  !     *                              variable "volcexp" is used
-  !     *                              default "off") which can be
-  !     *                              updated to be activated. we
-  !     *                              do explosive volcanoes externally
-  !     *                              to this routine generally now.
-  !     *                            - emissions now stored into general
-  !     *                              "emis" array, instead of updating
-  !     *                              xrow at this point.
-  !     *                            - bugfix to vertical loop 205 where
-  !     *                              should start from "ilev" and not
-  !     *                              "lev" (otherwise memory out of
-  !     *                              bounds).
-  !     *                            - more accurate calculation of "wgt".
-  !     * feb 07,2009 - k.vonsalzen/ previous routine xtevolc for gcm15h:
-  !     *               m.lazare:    - apply emissions from volcanoes.
-  !     *                              this used to be in old xteaero.
-  !     *               **note**:      we pass in and use integer :: switch
-  !     *                              "iexplvol" to control whether
-  !     *                              explosive volcano code in this
-  !     *                              routine is activated (iexplvol=0)
-  !     *                              or is handled else where in the
-  !     *                              code (iexplvol=1).
-  !
   use phys_consts, only : grav
   implicit none
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
@@ -206,6 +158,7 @@ subroutine xtevolc4(xemis, pressg, dshj, zf, &
   !
   return
 end subroutine xtevolc4
+!Doxygen HTML table generated using A. Ukhin's AutoDOXY v1.2 script
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
@@ -218,3 +171,38 @@ end subroutine xtevolc4
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref xtevolc4_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="xtevolc4_change_log">Changelog for xtevolc4</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 18/2013</td>		<td>K.von Salzen <br> M. Lazare</td>	<td>New version for gcm17+:										<br>
+!!									    <ul><li>Add condition to set wgt=1. for special case where hso2=lso2.					</li>
+!!										<li>Add support for the pla option "doc" array, "ipam" switch now passed.				</li>
+!!										<li>Remove "ehcvrow" and "ehevrow" from if conditions.							</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 28/2012</td>		<td>K.von Salzen <br> M. Lazare</td>	<td>Previous version xtevolc3 for gcm16:								<br>
+!!									    <ul><li>Initialize lso2 and hso2 to ilev instead of zero, to avoid possible invalid memory references.	</li>
+!!										<li>Bugfix to include ratio of molecular weights in calculation of continuous volcanic emissions.	</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 26/2010</td>		<td>K.von Salzen <br> M. Lazare</td>	<td>Previous version xtevolc2 for gcm15i:									<br>
+!!									    <ul><li>zf passed in (calculated in physics) rather than calculated internally (no need to pass in t or shbj). 	<br>
+!!										    By passed-in "iexplvol" switch rather a new logical :: internal variable "volcexp" is used default "off")   <br>
+!!										    which can be updated to be activated. we do explosive volcanoes externally to this routine generally now.   </li>
+!!										<li>Emissions now stored into general "emis" array, instead of updating xrow at this point.			</li>
+!!										<li>Bugfix to vertical loop 205 where should start from "ilev" and not "lev" (otherwise memory out of bounds).  </li>
+!!										<li>More accurate calculation of "wgt".									</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 07,2009</td>		<td>K.von Salzen <br> M. Lazare</td>	<td>Previous routine xtevolc for gcm15h:									<br>
+!!									    <ul><li>Apply emissions from volcanoes. this used to be in old xteaero. 						<br>
+!!										  **Note**: We pass in and use integer :: switch "iexplvol" to control whether explosive volcano code in 	<br>
+!!										    this routine is activated (iexplvol=0) or is handled else where in the code (iexplvol=1).	            </li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

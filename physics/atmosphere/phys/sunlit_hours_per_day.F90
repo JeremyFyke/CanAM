@@ -87,3 +87,5 @@
 ! https://gist.github.com/anttilipp/ed3ab35258c7636d87de6499475301ce
 !\n
 ! NOTE: This subroutine actually returns the inverse of the number of sunlit hours
+!!
+!!There is no pre-git comments, as such there is no pre-git history

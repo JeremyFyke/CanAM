@@ -12,10 +12,6 @@ subroutine inttemi2(sairrow,sairrol,ssfcrow,ssfcrol,sbiorow, &
                     bshirow,bshirol,bstkrow,bstkrol,bfirrow, &
                     bfirrol,ilg,il1,il2,stepsm)
   !
-  !     * jun 18/2013 - k.vonsalzen. new version for gcm17+:
-  !     *                            - add {sbio,sshi,obio,oshi,bbio,bshi}.
-  !     * apr 20/2010 - k.vonsalzen. previous version inttemi for gcm15i+.
-  !
   !     * interpolate transient emission data.
   !
   implicit none
@@ -100,3 +96,21 @@ end subroutine inttemi2
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref inttemi2_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="inttemi2_change_log">Changelog for inttemi2</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 18/2013</td>		<td>K. von Salzen</td>			<td>New version for gcm17+:										<br>
+!!									    <ul><li>Add {sbio,sshi,obio,oshi,bbio,bshi}.								</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 20/2010</td>		<td>K. von Salzen</td>			<td>Previous version inttemi for gcm15i+.								</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

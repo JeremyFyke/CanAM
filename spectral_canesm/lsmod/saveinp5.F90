@@ -287,22 +287,28 @@
     end do
 
     if (phys_diag%qconsav) then
-       do l=1,ilev
-              call putgg(qwf0pal(1,l),lon1,ilat,khem,npgg,k,nupr, &
-                                   nc4to8("QWF0"),lh(l))
-              call putgg(qwfmpal(1,l),lon1,ilat,khem,npgg,k,nupr, &
-                                   nc4to8("QWFM"),lh(l))
-       end do
+      do l=1,ilev
+        call putgg( qwf0pal(1,l), lon1, ilat, khem, npgg, k, nupr, &
+                    nc4to8("QWF0"), lh(l))
+        call putgg( qwfmpal(1,l), lon1, ilat, khem, npgg, k, nupr, &
+                    nc4to8("QWFM"), lh(l))
+      end do
     end if
-  !
+    !
     if (phys_options%gas_chem) then
-       do l=1,ilev
-        ! * Write the instantaneous chemical heating rates.
+      do l=1,ilev
 
-        call putgg (cmhfpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
-                      nc4to8("CMHF"),lh(l))
-       end do
-    end if
+        ! Write the instantaneous chemical heating rates.
+        call putgg( cmhfpak(1,l), lon1, ilat, khem, npgg, k, nupr, &
+                    nc4to8("CMHF"), lh(l) )
+
+        ! Diagnostic output of PSC surface area (cm^2/cm^3)
+        call putgg ( csadpak(1,l,1), lon1, ilat, khem, npgg, k, nupr,  &
+                     nc4to8("CSD1"), lh(l) )
+        call putgg ( csadpak(1,l,2), lon1, ilat, khem, npgg, k, nupr,  &
+                     nc4to8("CSD2"), lh(l) )
+      enddo
+    endif
 
     !
     ! * tke fields.

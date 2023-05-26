@@ -259,7 +259,9 @@
      hmflpak = 0.
      pilpak = 0.
      qflpak = 0.
+     tslkpak = 0.
   end if
+  laksbc_pak=0.
 !
   do n = 1,ntrac
     call pkzeros2(xfspak(1,n)  ,ijpak,   1)
@@ -599,6 +601,12 @@
       call pkzeros2(abs4pal,ijpak,   1)
       call pkzeros2(abs5pal,ijpak,   1)
       call pkzeros2(abstpal,ijpak,   1)
+
+      if (phys_diag%aodpth_masked) then
+         call pkzeros2(odm3pak,ijpak,   1)
+         call pkzeros2(odmtpak,ijpak,   1)
+         call pkzeros2(odmkpak,ijpak,   1)
+      end if
   end if
 
   if (phys_options%pla .and. phys_options%pam) then
@@ -822,6 +830,18 @@
       call pkzeros2(srefpak,ijpak,ilev)
   end if
 !
+
+! boundary layer output
+  if (phys_diag%switch_pbl_diag .and. phys_diag%switch_pbl_state_heights) then  
+     call pkzeros2(upblpak,ijpak,phys_diag%iz_pbl_momentum_state)
+     call pkzeros2(vpblpak,ijpak,phys_diag%iz_pbl_momentum_state)
+     call pkzeros2(tpblpak,ijpak,phys_diag%iz_pbl_thermo_state)
+     call pkzeros2(qpblpak,ijpak,phys_diag%iz_pbl_thermo_state)
+     call pkzeros2(upblpal,ijpak,phys_diag%iz_pbl_momentum_state)
+     call pkzeros2(vpblpal,ijpak,phys_diag%iz_pbl_momentum_state)
+     call pkzeros2(tpblpal,ijpak,phys_diag%iz_pbl_thermo_state)
+     call pkzeros2(qpblpal,ijpak,phys_diag%iz_pbl_thermo_state)
+  end if
   gapak = 0.
   gflxpak = 0.
   petpak = 0.

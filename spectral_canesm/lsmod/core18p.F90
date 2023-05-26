@@ -213,6 +213,8 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
   use tileinfo_mod,      only : iowat, iulak
   use cosp_defs
   use physics_mod,       only : physici
+  use chem_params_mod,   only : ihyfrc, ihymrg
+  use trregrp_mod
   !
   implicit none
   real, intent(in) :: alfmod
@@ -253,9 +255,9 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
   real, intent(in), dimension(ilev) :: bg
   real, intent(in), dimension(ilev) :: bh
   real, intent(in), dimension(ilev) :: acg
-  real, intent(in), dimension(ilev) :: ach
   real, intent(in), dimension(ilev) :: bcg
-  real, intent(in), dimension(ilev) :: bch
+  real, intent(in), dimension(ilev) :: ach  !< coefficient for sigma level calculation
+  real, intent(in), dimension(ilev) :: bch  !< coefficient for sigma level calculation
   real, intent(in), dimension(ilev) :: db
   !
   integer, intent(in), dimension(10)    :: ifax
@@ -512,6 +514,20 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
   call levcal3 (sgbj, shtj, sgj,shj, dsgj, dshj, &
                 ag, bg, ah, bh, acg, bcg, ach, bch, pressg, &
                 ilev, ilev + 1, ilg, il1, il2, j, ptoit)
+
+  ihymrg = 0
+  ihyfrc = 0
+  if (phys_options%gas_chem) then
+    ! Set IHYMRG, the level index where the tropospheric hybrid tracers merge
+    ! with the stratospheric mixing ratio tracers,
+    ! and IHYFRC, the level index where the hybrid tracer is forced to zero.
+    ! Exit the loop when pressure levels are too far into the troposphere.
+    do l = 1, ilev
+      if (ach(l)/1.0e5 + bch(l) < 0.3)  ihymrg = l
+      if (ach(l)/1.0e5 + bch(l) < 0.02) ihyfrc = l
+      if (ach(l)/1.0e5 + bch(l) > 0.3)  exit
+    enddo
+  endif
   !
   call calcw (wg, phys_arrays%ometrow, &
               cg, ug, vg, tg, psdlg, psdpg, pressg, &
@@ -686,27 +702,31 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
   !
   do n = 1,ntrac
     if (spc_tracers(n)%adv /= 0) then
-       if (phys_options%specified_co2) then
-          if (n == ico2) then
-            cycle
-          end if
+      if (phys_options%specified_co2) then
+        if (n == ico2) then
+          cycle
         end if
+      end if
       if (itrvar == nc4to8("   Q") .or. spc_tracers(n)%xref == 0.) then
         !
-        !           * fill in "HOLES" in tracer field if tracer variable is
-        !           * specific concentration. the array xaddrol represents the
-        !           * tracer quantity added to the system.
+        ! * Fill in "HOLES" in tracer field if tracer variable is specific
+        ! * concentration. The array XADDROL represents the tracer quantity
+        ! * added to the system.
+        ! * When gas-phase chemistry is active, skip the call to holefil3. In
+        ! * this case, XADDROL carries the mass added to fill holes regardless
+        ! * of whether SPECCOR is true or false.
         !
         do l = 1,ilev
-          if (speccor) then
-            call holefil3(xg(1,l,n), xaddrol(1,l,n), modl_tracers(n)%tmin, &
-                          ilg, lonsl, il1, il2)
+          if (speccor .and. .not. phys_options%gas_chem) then
+            call holefil3( xg(1,l,n), xaddrol(1,l,n), modl_tracers(n)%tmin, &
+                           ilg, lonsl, il1, il2)
           else
             do i = il1,il2
               xaddrol(i,l,n) = max(modl_tracers(n)%tmin - xg(i,l,n),0.)
               xg     (i,l,n) = max(xg(i,l,n), modl_tracers(n)%tmin)
             end do
           end if
+
           if (phys_diag%xconsav) then
              do i = il1,il2
                phys_arrays%xtpfrow(i,l,n)   = phys_arrays%xtpfrow(i,l,n) + &
@@ -716,32 +736,50 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
         end do
       end if
       !
-      !         * conserve tracer based on ratio of time-stepped global tracer
-      !         * to actual tracer amount derived from gaussian quadrature
-      !         * on grid (lagged by 2 timesteps to avoid de-coupling).
-      !         * treat non-hybrid tracers "Q" in the same way as "QHYB"
-      !         * tracers w.r.t. conservation.
+      if (phys_options%gas_chem) then
+        ! Force the sum of certain tracers to be equal to that of the larger
+        ! family, and turn off any mass correction for those tracers
+        ! constrained by the larger family.
+        call trregrpa (xg, xaddrol, modl_tracers(:)%tmin, il1, il2)
+      endif
       !
-      do l = 1,ilev
-        do il = il1,il2
-          xold  = xg(il,l,n)
-          afact = (1. - xsclm(n)) * xsrcm(n) * phys_arrays%xwfmrol(il,l,n) &
-                    + xsclm(n)
-          xg(il,l,n) = xg(il,l,n) * (1. + (xsrcrm1(n) - 1.) * afact)
-          dx    = xg(il,l,n) - xold
-          const = dshj(il,l) * pressg(il) * fac
-          phys_arrays%xtphrom(il,n)   = phys_arrays%xtphrom(il,n)   + const * dx * savemon
-          if (phys_diag%xconsav) then
-            dx2             = dx * dx
-            phys_arrays%xtphrow(il,1,n) = phys_arrays%xtphrow(il,1,n) + const * dx * saverad
-            phys_arrays%xtphrow(il,2,n) = phys_arrays%xtphrow(il,2,n) + const * dx2 * saverad
-          end if
-        end do
-      end do
+      ! * Conserve tracer based on the ratio of time-stepped global tracer
+      ! * to actual tracer amount, derived from Gaussian quadrature on grid
+      ! * (lagged by two timesteps to avoid de-coupling).
+      ! * In general, treat non-hybrid tracers "Q" in the same way as "QHYB"
+      ! * tracers with respect to conservation.
+      ! * NB: When gas-phase chemistry is active, consider only hybrid tracers
+      ! *     and CO2!
+      !
+      if (.not. phys_options%gas_chem   &
+          .or. (phys_options%gas_chem .and. &
+                 (itrvar/=nc4to8("   Q") .and. spc_tracers(n)%xref>0.0 &
+                  .or. modl_tracers(n)%name == " CO2")) ) then
+        do l = 1,ilev
+          do il = il1,il2
+
+            xold  = xg(il,l,n)
+            afact = (1. - xsclm(n)) * xsrcm(n) * phys_arrays%xwfmrol(il,l,n) &
+                  + xsclm(n)
+            xg(il,l,n) = xg(il,l,n) * (1. + (xsrcrm1(n) - 1.) * afact)
+            dx    = xg(il,l,n) - xold
+            const = dshj(il,l) * pressg(il) * fac
+            phys_arrays%xtphrom(il,n) = phys_arrays%xtphrom(il,n) &
+                                      + const * dx * savemon
+            if (phys_diag%xconsav) then
+              dx2 = dx * dx
+              phys_arrays%xtphrow(il,1,n) = phys_arrays%xtphrow(il,1,n) &
+                                          + const * dx * saverad
+              phys_arrays%xtphrow(il,2,n) = phys_arrays%xtphrow(il,2,n) &
+                                          + const * dx2 * saverad
+            end if
+          end do
+        enddo   ! end loop over ILEV
+      endif  ! end conditional on gas-phase chemistry consideration
     end if
-  end do
+  enddo   ! end loop over NTRAC
   !
-  !     * add offset at kount=0.
+  ! * Add offset at kount=0.
   !
   if (kount == 0) then
     do n = 1,ntrac
@@ -767,11 +805,13 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
   !
   !     * perform physics calculations.
   !
-  call physici (j, qg, tg, xg, ug, vg, pressg, wg,     &
-                qorow, xorow, qtg, ttg, xtg, utg, vtg, &
-                sgj, shj, sgbj, shtj, dsgj, dshj,      &
-                radjn, arearow, dlon, dtadv,           &
-                lev, il1, il2, ilg_tp, itrac, phys_arrays)
+  call physici (j, qg, tg, xg, ug, vg, pressg, wg,         &
+                qorow, xorow, qtg, ttg, xtg, utg, vtg,     &
+                sgj, shj, sgbj, shtj, dsgj, dshj,          &
+                radjn, arearow, dlon, dtadv,               &
+                lev, il1, il2, ilg_tp, itrac, phys_arrays, &
+                ! These are non-zero when gas-phase chemistry is active
+                ihymrg, ihyfrc)
 
   call physici_exit_checkpoint%capture(               &
     xg, xtg, xorow, ug, utg, vg, vtg, tg, ttg,        &
@@ -815,6 +855,12 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
       end if
     end do
   end if
+  !
+  if (phys_options%gas_chem) then
+    ! Reflect changes in the concentration of individual advected species
+    ! in the concentration of the larger family.
+    call trregrpb (xorow, il1, il2)
+  endif
   !
   ! * Model variable tendencies.
   ! * ** note ! ** If not running with hybrid variable, typically ESTG will be

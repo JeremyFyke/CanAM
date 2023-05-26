@@ -6,35 +6,6 @@
 subroutine gasoptl7(taug, gw, dp, ib, ig, o3, q, co2, ch4, an2o, &
                     f11, f12, f113, f114, inptr, inpt, mcont, &
                     dir, dip, dt, lev1, gh, il1, il2, ilg, lay)
-  !
-  !     * feb 02/2018 - j.li. corrects the water vapour continuum in band 6
-  !     *                     which was not accurate for much warmer temps.
-  !     * apr 21/2010 - j.li.     new version for gcm15i:
-  !     *                         - revision of many bands for greater
-  !     *                           accuracy.
-  !     * feb 09,2009 - j.li.     previous version gasoptl6 for gcm15h:
-  !     *                         - 3d ghg implemented, thus no need
-  !     *                           for "trace" common block or
-  !     *                           temporary work arrays to hold
-  !     *                           mixing ratios of ghg depending on
-  !     *                           a passed, specified option.
-  !     *                         - calls tline{1,2,3}z instead of
-  !     *                           tline{1,2,3}y. also calls tlinehc4,
-  !     *                           tconthl4 instead of tlinehc3,tconthl3.
-  !     * apr 18,2008 - m.lazare/ previous version gasoptl5 for gcm15g:
-  !     *               l.solheim/- cosmetic change to add threadprivate
-  !     *               j.li.       for common block "trace", in support
-  !     *                         - calls tline{1,2,3}y instead of
-  !     *                           tline{1,2,3}x. also calls tlinehc3,
-  !     *                           tconthl3 instead of tlinehc2,tconthl2.
-  !     * jun 21,2006 - j.li.     previous version gasoptl4 for gcm15f:
-  !     *                         - update the minor gas absorption.
-  !     *                         - calls new tconthl2.
-  !     * may 05,2006 - m.lazare. previous version gasoptl3 for gcm15e:
-  !     *                         - pass integer :: variables "init" and
-  !     *                           "mit" instead of actual integer
-  !     *                           values, to "tline_" routines.
-  !     * dec 07/2004 - j.li.     previous version gasoptl2 for gcm15d.
   !----------------------------------------------------------------------c
   !     calculation of the optical depths due to nongray gaseous         c
   !     absorption for the infrared, in each layer for a given band ib   c
@@ -364,3 +335,41 @@ end subroutine gasoptl7
 !! region is 11.9006 w / m2
 !! tline, etc., deal with line absorption and tcontl and tconthl
 !! deal with water vapor continuum.
+!!
+!! Changes made before git 2018 and git version control can be found \ref gasoptl7_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="gasoptl7_change_log">Changelog for gasoptl7</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 02/2018</td>		<td>J. Li</td>				<td>Corrects the water vapour continuum in band 6 which was not accurate for much warmer temps.</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 21/2010</td>		<td>J. Li</td>				<td>New version for gcm15i:								       		<br>
+!!									    <ul><li>Revision of many bands for greater accuracy.</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 09,2009</td>		<td>J. Li</td>			    <td><li>Previous version gasoptl6 for gcm15h:								<br>
+!!									    <ul><li>3d ghg implemented, thus no need for "trace" common block or temporary work arrays to 	    	<br>
+!!									       	    hold mixing ratios of ghg depending on a passed, specified option.					<br>
+!!										<li>Calls tline{1,2,3}z instead of tline{1,2,3}y. 							<br>
+!!									            Also calls tlinehc4, tconthl4 instead of tlinehc3,tconthl3.						</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 18,2008</td>		<td>M. Lazare <br> L. Solheim <br> J. Li</td>	<td>Previous version gasoptl5 for gcm15g:							<br>
+!!											<ul><li>Cosmetic change to add threadprivate for common block "trace", in support		</li>
+!!											<li>Calls tline{1,2,3}y instead of tline{1,2,3}x. 						<br>
+!!											Also calls tlinehc3, tconthl3 instead of tlinehc2,tconthl2.					</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 21,2006</td>		<td>J. Li</td>			<td>Previous version gasoptl4 for gcm15f:									<br>
+!!									<ul><li>Update the minor gas absorption.</li><li>Calls new tconthl2.						</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May. 05,2006</td>		<td>M. Lazare</td>			<td>Previous version gasoptl3 for gcm15e:								<br>
+!!										<li>Pass integer :: variables "init" and "mit" instead of actual integer values, to "tline_" routines.  </li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Dec. 07/2004</td>		<td>J. Li</td>			<td>Previous version gasoptl2 for gcm15d.</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>
+

@@ -111,6 +111,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
 #include <rmn/msg.h>
 #include <rmnlib_basics.hf>
    character(len=512) :: fstfile
+   character(len=512) :: inputdir
    integer :: rad_iu, sv_iu, tracers_ou
    integer :: ksalb
    real    :: pinv
@@ -125,7 +126,6 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    integer :: nucoa
    integer :: nuact
    integer :: nurad
-   integer :: nupf
 
    integer :: mynode
 
@@ -180,6 +180,8 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    ! Set land surface (class) gathered array sizes.
    ilglc = ilgl * ican !<
    ilgim = ilg * im !<
+
+   inputdir = trim(F_path_S) // '/MODEL_INPUT'
 !
 !   * Set up the model tracers (sets ntrac, ntraca, and ntracn)
 !
@@ -205,12 +207,11 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    if (phys_options%pla) then
       ! Set unit numbers for PLA/PAM input files
       if (mynode == 0) then
-         nucoa = 77 ; nuact = 78 ; nurad = 79 ; nupf = 81
+         nucoa = 77 ; nuact = 78 ; nurad = 79
       else
-         nucoa = -1 ; nuact = -1 ; nurad = -1 ; nupf = -1
+         nucoa = -1 ; nuact = -1 ; nurad = -1
       end if
-      call init_pla_pam(nucoa, nuact, nurad, nupf, &
-                        trim(F_path_S)//'/MODEL_INPUT', mynode)
+      call init_pla_pam(nucoa, nuact, nurad, inputdir, mynode)
    end if
 !
 !     * call subroutines that fills look-up table for new gwd and
@@ -246,7 +247,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
 !
 !
 ! Open the input file containing the surface albedo forcing fields.
-   fstfile = trim(F_path_S)//'/MODEL_INPUT/albtab.fst'
+   fstfile = trim(inputdir) // '/albtab.fst'
    call open_close_fstfile(rad_iu, fstfile, 'O')
 
 !     * initialize surface albedo parameters
@@ -292,7 +293,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
 !.........READ TIME SERIES FOR VARIABILITY OF SOLAR CONTSTANT
 !         THERE IS ONE TIME SERIES FOR EACH RADIATION BAND
     ! Open the input file containing the radiation forcing fields.
-      fstfile = trim(F_path_S)//'/MODEL_INPUT/varsolar.fst'
+      fstfile = trim(inputdir) // '/varsolar.fst'
       call open_close_fstfile(sv_iu, fstfile, 'O')
       call read_solar_variability_gem(sv_iu, mynode)
       call open_close_fstfile(sv_iu, fstfile, 'C')

@@ -15,58 +15,6 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   !
   !**** *xtchemie5*  calculates dry and wet chemistry
   !
-  !     * jun 20/2013 - m.namazi.     new version for gcm17:
-  !     *                             - calculate "depb" and pass out
-  !     *                               to physics.
-  !     * apr 25/2010 - m.lazare/     previous version xtchemie5 for
-  !     *               k.vonsalzen.  gcm15i/gcm16:
-  !     *                             - calls new oxistr3.
-  !     *                             - if condition for night-time
-  !     *                               chemistry now properly based
-  !     *                               on "cszrow(il)<=0." instead
-  !     *                               of "cszrow(il)<0.".
-  !     *                             - under control of "isvchem" for
-  !     *                               additional diagnostic chemistry
-  !     *                               fields, {wdla,wdlc} removed and
-  !     *                               {wdld,wdlb,wdlo,wdls} (for dust,
-  !     *                               black carbon, organic carbon and
-  !     *                               sea-salt, respectively) added.
-  !     *                               also, clphrow removed and
-  !     *                               calculation of all diagnostic
-  !     *                               fields revised and streamlined.
-  !     *                             - asrso4 increased from 0.75 to 0.9.
-  !     * feb 16/2009 - k.vonsalzen.  previous version for gcm15h:
-  !     *                             - initalize in-cloud and clear-sky
-  !     *                               tracer mixing ratios using the
-  !     *                               ratio of in-cloud over clear-sky
-  !     *                               from the previous time step.
-  !     *                             - calls new wetdep4.
-  !     * dec 18/2007 - k.vonsalzen/  previous version xtchemie3 for gcm15g:
-  !     *               m.lazare.     - remove unused khans=.true. code.
-  !     *                             - pass in "adelt" from physics as
-  !     *                               ztmst and use directly, rather than
-  !     *                               passing in delt and forming
-  !     *                               ztmst=2.*delt inside.c
-  !     *                             - calls new wetdep3.
-  !     *                             - remove setting of zclf to zero in
-  !     *                               loop 210 if zclf<1.e-4.
-  !     * nov 23/2006 - m.lazare.     previous version xtchemie2 for gcm15f:
-  !     *                             - optimized to avoid unnecessary
-  !     *                               calculations for khans=.true.
-  !     *                             - zdep now an internal work array
-  !     *                               and not passed out.
-  !     *                             - calls revised wetdep2 and oxistr2.
-  !     *                             - use variable instead of constant
-  !     *                               in intrinsics such as "max",
-  !     *                               so that can compile in 32-bit mode
-  !     *                               with real(8).
-  !     *                             - work arrays now local.
-  !     *                             - zzo3 now a work array and not
-  !     *                               passed (never really used in physics).
-  !     * oct 24/2002 - k.vonsalzen.  previous version xtchemie up to gcm15e.
-  !      m.lazare/k.vonsalzen    cccma          30/08/2000.
-  !      j. feichter             uni hamburg    30/06/92
-  !
   !      purpose
   !      ---------
   !      this routine computes the oxidation and the wet scavenging
@@ -85,7 +33,7 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   use wetdep4gasphs_mod, only: wetdep4gasphs
   use tracers_info_mod,  only: modl_tracers, iso2, iso4, idms, ihpo, &
                                issa, issc, idua, iduc, ibco, ibcy, ioco, iocy
-  use phys_consts, only : grav, rgas, rgasv, eps1
+  use phys_consts, only : grav, rgas, rgasv, eps1, mma_kg
   implicit none
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
@@ -698,13 +646,15 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
         enddo
       enddo
 
+      ! Diagnostic wet deposition in units of moles/m^2/sec
+      ! => what is the magic number in the denominator?
       if (jt == irnpos(5)) then  ! irnpos(5)=itn5, the tracer index for HNO3
         do il = il1, il2
           atmp = 0.0
           do jk = 1, ilev
             atmp = atmp + zdep3d(il,jk)*dshj(il,jk)
           enddo
-          wflxrow(il,1) = wflxrow(il,1) + atmp*pcons2*pressg(il)
+          wflxrow(il,1) = wflxrow(il,1) + atmp*pcons2*pressg(il) / mma_kg
         enddo
       endif
 
@@ -714,7 +664,7 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
           do jk = 1, ilev
             atmp = atmp + zdep3d(il,jk)*dshj(il,jk)
           enddo
-          wflxrow(il,2) = wflxrow(il,2) + atmp*pcons2*pressg(il)
+          wflxrow(il,2) = wflxrow(il,2) + atmp*pcons2*pressg(il) / mma_kg
         enddo
       endif
 
@@ -877,3 +827,54 @@ end subroutine xtchemie6
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref xtchemie6_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="xtchemie6_change_log">Changelog for xtchemie6</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>					<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 20/2013</td>		<td>M. Namazi</td>				<td>New version for gcm17:									<br>
+!!									    	    <ul><li>Calculate "depb" and pass out to physics.							</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 25/2010</td>		<td>M. Lazare <br> K. von Salzen</td>		<td>Previous version xtchemie5 for gcm15i/gcm16:						<br>
+!!										    <ul><li>Calls new oxistr3.</li><li>If condition for night-time chemistry now properly based on 	<br>
+!!											    "cszrow(il)<=0." instead of "cszrow(il)<0.".						</li>
+!!											<li>Under control of "isvchem" for additional diagnostic chemistry fields, {wdla,wdlc} 		<br>
+!!											    removed and {wdld,wdlb,wdlo,wdls} (for dust, black carbon, organic carbon and sea-salt, 	<br>
+!!											    respectively) added. also, clphrow removed and calculation of all diagnostic fields 	</br>
+!!											    revised and streamlined.									</li>
+!!											<li>Asrso4 increased from 0.75 to 0.9.								</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 16/2009</td>		<td>K. von Salzen</td>				<td>Previous version for gcm15h:								<br>
+!!										    <ul><li>Initalize in-cloud and clear-sky tracer mixing ratios using the ratio of in-cloud over 	<br>
+!!											    clear-sky from the previous time step.							</li>
+!!											<li>Calls new wetdep4.										</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Dec. 18/2007</td>		<td>K. von Salzen <br> M. Lazare</td>		<td>Previous version xtchemie3 for gcm15g:							<br>
+!!										    <ul><li>Remove unused khans=.true. code.</li><li>Pass in "adelt" from physics as ztmst and 		<br>
+!!											    use directly, rather than passing in delt and forming ztmst=2.*delt inside.c		</li>
+!!											<li>Calls new wetdep3.										</li>
+!!											<li>Remove setting of zclf to zero in loop 210 if zclf<1.e-4.					</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Nov. 23/2006</td>		<td>M. Lazare</td>				<td>Previous version xtchemie2 for gcm15f:							<br>
+!!									    	    <ul><li>Optimized to avoid unnecessary calculations for khans=.true.				</li>
+!!											<li>Zdep now an internal work array and not passed out.						</li>
+!!											<li>Calls revised wetdep2 and oxistr2.								</li>
+!!!											<li>Use variable instead of constant in intrinsics such as "max", so that can 			<br>
+!!											    compile in 32-bit mode with real(8).							</li>
+!!											<li>Work arrays now local.									</li>
+!!											<li>Zzo3 now a work array and not passed (never really used in physics).			</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Oct. 24/2002</td>		<td>K. von Salzen</td>				<td>Previous version xtchemie up to gcm15e.							</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Aug. 30/2000</td>		<td>M. Lazare <br> K. von Salzen</td>		<td>CCCma											</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 30/1992</td>		<td>J. Feichter</td>				<td>Uni. Hamburg										</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

@@ -5,11 +5,6 @@
 !
 subroutine rdswet_seaice(snow,dens,reff,gc,gt, &
                          reff0,delt,ilg,il1,il2,gc_min,gc_max,pi)
-
-  !
-  !     * 26 april 2018 - j. cole -> modified version of rdswet for sea-ice
-  !     *                            that estimate amount of liquid in snow.
-
   !
   ! use phys_consts, only : pi !, hs, hv, cice
   implicit none
@@ -124,3 +119,18 @@ end subroutine rdswet_seaice
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref rdswet_seaice_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="rdswet_seaice_change_log">Changelog for rdswet_seaice</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 26/2018</td>		<td>J. Cole</td>			<td>-> modified version of rdswet for sea-ice that estimate amount of liquid in snow.			</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

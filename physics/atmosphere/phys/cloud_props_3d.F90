@@ -9,7 +9,6 @@ subroutine cloud_props_3d(reliq,reice,cldliq, & ! output
                           rei_sub, cdd, &
                           cldwatmin,ilg,il1,il2,ilev,nxloc)
 
-  ! june 02, 2013 - jason cole.
   ! this subroutine computes the 3d effective radius for liquid and ice as
   ! well as the particle number concentrations.
 
@@ -147,3 +146,18 @@ end
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref cloud_props_3d_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="cloud_props_3d_change_log">Changelog for cloud_props_3d</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>June. 02, 2013</td>		<td>J. Cole</td>			<td>Initial commit.											</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

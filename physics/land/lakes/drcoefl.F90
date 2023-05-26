@@ -3,11 +3,11 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine drcoefl (cdm,cdh,cdmn,va,t0,ta,qa,pres,zrefm,zrefh, &
+subroutine drcoefl (cdm,z0_momentum,z0_heat,cdh,cdmn,va,t0,ta,qa,pres,zrefm,zrefh, &
                     fice,fls,ilg,il1,il2)
   !=======================================================================
   !     * dec 15/16 - m.lazare/   - nstep removed.
-  !     *             d.verseghy. - bugfix in accounting for effect
+  !     *          less  d.verseghy. - bugfix in accounting for effect
   !     *                           of fice on drag coefficients.
   !     * jan 25/16 - m.mackay.   fractional ice cover included
   !     *                         bug fix for near sfc humidity
@@ -32,16 +32,18 @@ subroutine drcoefl (cdm,cdh,cdmn,va,t0,ta,qa,pres,zrefm,zrefh, &
   real, intent(in),dimension(ilg) :: ta !< Variable description\f$[units]\f$
   real, intent(in),dimension(ilg) :: qa !< Variable description\f$[units]\f$
   real, intent(in),dimension(ilg) :: pres !< Variable description\f$[units]\f$
-  real, intent(in),dimension(ilg) :: zrefm !< Variable description\f$[units]\f$
-  real, intent(in),dimension(ilg) :: zrefh !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: zrefm !< height of lowest model momentum level \f$[m]\f$
+  real, intent(in),dimension(ilg) :: zrefh !< height of lowerst model thermodynamic level \f$[m]\f$
   real, intent(in),dimension(ilg) :: fice !< Variable description\f$[units]\f$
   real, intent(in),dimension(ilg) :: fls !< Variable description\f$[units]\f$
   !
   ! ----* output fields *------------------------------------------------
   !
-  real, intent(inout),dimension(ilg) :: cdh !< Variable description\f$[units]\f$
-  real, intent(inout),dimension(ilg) :: cdm !< Variable description\f$[units]\f$
-  real, intent(inout),dimension(ilg) :: cdmn !< Variable description\f$[units]\f$
+  real, intent(inout),dimension(ilg) :: cdh !< drag coefficient for heat \f$[unitless]\f$
+  real, intent(inout),dimension(ilg) :: cdm !< drag coefficient for momentum \f$[unitless]\f$
+  real, intent(inout),dimension(ilg) :: z0_momentum !< surface roughness height for momentum \f$[m]\f$
+  real, intent(inout),dimension(ilg) :: z0_heat !< surface roughnes height for heat \f$[m]\f$
+  real, intent(inout),dimension(ilg) :: cdmn !< neutral drag coefficent for momentum \f$[unitless]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -92,6 +94,9 @@ subroutine drcoefl (cdm,cdh,cdmn,va,t0,ta,qa,pres,zrefm,zrefh, &
   real :: cdhni
   real :: denom
   real :: xice
+  real :: z0_momentum_water  !< surface roughness for momentum calculated over water
+  real :: z0_heat_water      !< surface roughness for heat calculated over water
+
   !
   ! ----* local parameters *--------------------------------------------
   !
@@ -108,7 +113,7 @@ subroutine drcoefl (cdm,cdh,cdmn,va,t0,ta,qa,pres,zrefm,zrefh, &
     !  iterative routine to solve for cdn based on charnock relation for
     !  roughness
     !
-    cdhnw = 1.35e-3
+    cdhnw = 1.35e-3       ! Carsten: heat coefficient for water is not dynamically derived - why? 
     cdmnw = 1.0e-3        ! initial trial value
     vsq = va(i) * va(i)
     resid = 999.0
@@ -119,6 +124,9 @@ subroutine drcoefl (cdm,cdh,cdmn,va,t0,ta,qa,pres,zrefm,zrefh, &
               (charn * cold * vsq)))
       resid = cdmnw - cold
     end do
+    ! Calculation of the surface roughness
+    z0_momentum_water = (charn * cold * vsq)/g
+    z0_heat_water = (charn * cdhnw * vsq)/g
     !
     cdmni = (vkc/(log(zrefm(i)/0.002))) ** 2
     cdhni = (vkc/(log(zrefh(i)/0.00067))) ** 2
@@ -126,9 +134,13 @@ subroutine drcoefl (cdm,cdh,cdmn,va,t0,ta,qa,pres,zrefm,zrefh, &
       xice = max(fice(i) - fls(i),0.0)
       cdmn(i) = (xice * cdmni + (1.0 - fice(i)) * cdmnw)/(1.0 - fls(i))
       cdhn = (xice * cdhni + (1.0 - fice(i)) * cdhnw)/(1.0 - fls(i))
+      z0_momentum(i) = (xice * 0.002 + (1.0 - fice(i)) * z0_momentum_water)/(1.0-fls(i))
+      z0_heat(i) = (xice * 0.00067 + (1.0 - fice(i)) * z0_heat_water )/(1.0-fls(i))
     else
       cdmn(i) = cdmnw
       cdhn = cdhnw
+      z0_momentum(i) = z0_momentum_water
+      z0_heat(i) = z0_heat_water
     end if
     !-----------------------------------------------------------------------
     ! initial trial values for transfer coefficients: set to neutral values

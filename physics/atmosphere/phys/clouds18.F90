@@ -8,40 +8,6 @@ subroutine clouds18(ccld, cld, rh, clw, cic, &
                     shj,  dz,   qlwc, qiwc, t, h, &
                     zclf, zcdn, sclf, scdn, slwc, psfc, bcyload, &
                     il1, il2, ilg, lay, lev, ipam)
-  !
-  !     * apr 26/2018 - j.cole removed calculation of clwt, cict, cldt
-  !     * jun 25/2013 - k.vonsalzen/new version for gcm17:
-  !     *               j.li.       - implement pam option.
-  !     *                           - implement semi-direct
-  !     *                             effect updates. eta calculated
-  !     *                             and passed out, rho promoted to
-  !     *                             an internal array.
-  !     * feb 12/2009 - jason cole.  previous version clouds17 for
-  !     *                            gcm15h/gcm15i/gcm16:
-  !     *                            - hard-coded value of 75.46 for
-  !     *                              liquid equivilent radius is
-  !     *                              now properly decomposed into
-  !     *                              pifac=62.035 and the "TUNABLE"
-  !     *                              factor beta (increased to 1.3
-  !     *                             to give better agreement with
-  !     *                             observations of liquid equivilent
-  !     *                             radius).
-  !     * oct 15/2007 - m.lazare.    previous version clouds16 for gcm15g:
-  !     *                            - dz now input array from physics
-  !     *                              and not calculated inside, so
-  !     *                              shtj not required and thus removed.
-  !     *                            - wcdw and wcdi are now physics
-  !     *                              work arrays and are thus passed
-  !     *                              out. we use instead wclw and
-  !     *                              wcli work arrays to calculate
-  !     *                              total cloud at the end.
-  !     *                            - code related to cloud optical
-  !     *                              properties removed.
-  !     *                            - cosmetic re-organization of input/
-  !     *                              output fields.
-  !     *                            - removal of unused parameters.
-  !     * jan 13/2007 - m.lazare.    previous version clouds15 for gcm15f.
-  !
   use phys_consts, only : rgas, actfrc
   implicit none
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
@@ -257,3 +223,36 @@ end subroutine clouds18
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref clouds18_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="clouds18_change_log">Changelog for clouds18</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 26/2018</td>		<td>J. Cole</td>			<td>Removed calculation of clwt, cict, cldt</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 25/2013</td>		<td>K. von Salzen <br> J. Li</td>	<td>New version for gcm17:										<br>
+!!									    <ul><li>Implement pam option.</li><li>Implement semi-direct effect updates. eta calculated and passed out, 	</br>
+!!										    rho promoted to an internal array.									</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 12/2009</td>		<td>J. Cole</td>			<td>Previous version clouds17 for gcm15h/gcm15i/gcm16:							<br>
+!!									    <ul><li>Hard-coded value of 75.46 for liquid equivilent radius is now properly decomposed into 		<br>
+!!										    pifac=62.035 and the "tunable" factor beta (increased to 1.3 to give better agreement with 		<br>
+!!										    observations of liquid equivilent radius).								</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Oct. 15/2007</td>		<td>M. Lazare</td>			<td>Previous version clouds16 for gcm15g:								<br>
+!!									    <ul><li>dz now input array from physics and not calculated inside, so shtj not required and thus removed.	</li>
+!!										<li>wcdw and wcdi are now physics work arrays and are thus passed out. we use instead wclw and wcli work <br>
+!!										    arrays to calculate total cloud at the end.</li><li>Code related to cloud optical properties removed.</li>
+!!										<li>Cosmetic re-organization of input/output fields.							</li>
+!!										<li>Removal of unused parameters.									</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jan. 13/2007</td>		<td>M. Lazare</td>			<td>Previous version clouds15 for gcm15f.								</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

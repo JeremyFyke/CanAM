@@ -6,12 +6,6 @@
 subroutine mkgwintr2(ug, vg, tfrow, throw, shxkj, shj, tsg, rgocp, &
                      sgj, sgbj, utendgw, vtendgw, urms, pressg,    &
                      rgas, cpres, grav, pi, ilev, ilg, il1, il2, nhar)
-  !
-  !    * jun 27/2006 - m.lazare.   new version for gcm15f based on mkgwintr:
-  !    *                           - work arrays are now local to the
-  !    *                             routine, ie not passed in with
-  !    *                             "WRK" pointers.
-  !    * oct 27/1998 - a.medvedev. original version mkgwintr.
   ! isotropic case: waves in 4 directions (nwse)
   ! exact copy of mam4 version
   !
@@ -341,3 +335,21 @@ end subroutine mkgwintr2
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref mkgwintr2_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="mkgwintr2_change_log">Changelog for mkgwintr2</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 27/2006</td>		<td>M. Lazare</td>			<td>New version for gcm15f based on mkgwintr:								<br>
+!!									    <ul><li>Work arrays are now local to the routine, ie not passed in with "wrk" pointers.			</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Oct. 27/1998</td>		<td>A. Medvedev</td>			<td>Original version mkgwintr.										</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

@@ -21,182 +21,6 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
                    ilev,    lev,  ntrac,   ipam, itilvrt, &
                    xtrals_l, canam_mach_l)
   !
-  !     * may 03/2018 - n.mcfarlane.   added code to prevent statcld crashes.
-  !     *                              removed unused {esteff,htvocp} statement functions.
-  !     * feb 24/2018 - m.lazare.      bugfix to ensure convective contribution
-  !     *                              is seen in stresses passed to coupler:
-  !     *                              - arrays {utendcv,vtendcv} passed in from
-  !     *                                physics and used.
-  !     *                              - new internal arrays {ucvts,vcvts} defined
-  !     *                                and used, to hold vertically-integrated tendencies
-  !     *                                due to convection, analagous to {ugwts,vgwts}.
-  !     * jun 22/2016 - m.lazare.      new tiled version for gcm19:
-  !     *                              - {gt,qg,qfs,hfs,cdm} are now tiled
-  !     *                                input and {ufsrol,vfsrol} are
-  !     *                                tiled output. number of tiles
-  !     *                                (ntile) and tile fractional area
-  !     *                                (farerot) are passed in.
-  !     *                              - {th,q,u,v,xrow} are now internal
-  !     *                                work arrays, set to incoming
-  !     *                                values {tio,qio,uio,vio,xio} at
-  !     *                                the start of the tiling loop. for
-  !     *                                each pass through the tiling loop,
-  !     *                                tendencies are calculated for
-  !     *                                each tile and after the tiling loop,
-  !     *                                new values of {tio,qio,uio,vio,xio}
-  !     *                                are determined by aggregating over
-  !     *                                the tiled tendencies weighted by
-  !     *                                the tile fractional area.
-  !     *                              - {utg,vtg} are new output fields passed
-  !     *                                out after taking into account
-  !     *                                contributions from gwd and convection
-  !     *                                (in incoming {utendgw,vtendgw} and
-  !     *                                this routine. the setting of
-  !     *                                {utendgw,vtendgw} to {utg,vtg} in the
-  !     *                                physics is therefore removed.
-  !     *                              - the diagnostic {ufs,vfs} is determined
-  !     *                                by also aggregating over the tile
-  !     *                                stresses and then the {ugwts,vgwts}
-  !     *                                contribution is added in.
-  !     *                              - all non-tile calculations are done
-  !     *                                first, before the tiled loop starts.
-  !     *                              - we have left in the option to revert
-  !     *                                to the old way with no tiling. under
-  !     *                                that option, defined by itilvrt=0,
-  !     *                                we use the non-tiled input fields
-  !     *                                and set the tile loop index to one.
-  !     *                              - rkxmin now local and not passed in.
-  !     *                              - "PARAMS","PARAM1" and "PARAM3" common
-  !     *                                blocks added, so {tfrez,hs,hv,pi,cpres}
-  !     *                                removed from call.
-  !     *                              - itrac removed from call after two
-  !     *                                if conditional sections changed to always
-  !     *                                be true.
-  !     *                              - savegg changed to real :: name saverad
-  !     *                                (variable name in call).
-  !     *                              - {hfs,qfs} used directly instead of
-  !     *                                copied {shflx,sqflx} in nlclmx8 call,
-  !     *                                so these two work arrays removed.
-  !     *                              - {pblt,almx,almc} aggregated over tiles.
-  !     *                              - {xlwrol,xicrol} now internal work arrays.
-  !     * feb 10/2015 - m.lazare/      previous version vrtdf21 for gcm18:
-  !     *               k.vonsalzen:   - comment-out lower bound on total
-  !     *                                water (don't think we need it
-  !     *                                any more due to implemented
-  !     *                                improvements and bugfixes else where).
-  !     *                              - revised call to new nlclmx8.
-  !     * jul 31/2013 - m.lazare.      previous version vrtdf20 for gcm17:
-  !     *                              - statcld5 not done above 10 hpa.
-  !     *                              - print out warning if qtn<0 before
-  !     *                                calling statcld5, then limit
-  !     *                                it to be non-negative.
-  !     *                              - pass in lvl and icall to statcld5
-  !     *                                to aid in future debugging.
-  !     * jun 26/2013 - k.vonsalzen/   previous version for gcm17:
-  !     *               m.lazare.      - revise calls for new statcld5 and
-  !     *                                nlclmx7.
-  !     *                              - add the calculation of the subgrid-
-  !     *                                scale component of the vertical
-  !     *                                velocity (to determine aerosol
-  !     *                                activation). this is passed out
-  !     *                                as new i/o array wsub.
-  !     *                              - pass in ipam to determine if bulk
-  !     *                                or pla aerosols are being used and
-  !     *                                choose between different calculations
-  !     *                                of cloudy asymptotic mixing length
-  !     *                                (almc) depending on choice of ipam.
-  !     *                              - Don't call statcld above 10 mbs to
-  !     *                                avoid spurious crashes.
-  !     * apr 28/2012 - k.vonsalzen/   previous version vrtdf19 for gcm16:
-  !     *               m.lazare:      - rkmin,rkqmin increased from
-  !     *                                0.01 to 0.1.
-  !     *                              - statistical cloud scheme only
-  !     *                                called for l>lev1 (defined in rad
-  !     *                                and passed in itoplw common block)
-  !     *                                and est<1.01*p.
-  !     *                              - revision of surface wind stress
-  !     *                                calculation to remove double
-  !     *                                counting of vertical diffusion
-  !     *                                going into {ufs,vfs}.
-  !     *                              - calls new nlclmx6 and statcld4.
-  !     * apr 21/2010 - m.lazare.      previous version vrtdf18 for gcm15i:
-  !     *                              - remove unused calculation of "OMET"
-  !     *                                and accordingly from physics so
-  !     *                                it can be used in the new core15pi
-  !     *                                to save the new vertical velocity
-  !     *                                diagnostic field.
-  !     * feb 17/2009 - k.vonsalzen/   previous version vrtdf17 for gcm15h:
-  !     *               M.LAZARE.      - MINIMUM RK'S REDUCED BY ORDER
-  !     *                                of magnitude.
-  !     *                              - unified clear/cloud mixing lengths.
-  !     * jan 17/2008 - k.vonsalzen/   previous version vrtdf16 for gcm15g:
-  !     *               m.lazare.      - calls new nlclmx5 and statcld3.
-  !     *                              - bugfix for calculation of zf.
-  !     *                              - uses roeckel fractional probability
-  !     *                                of water phase function.
-  !     *                              - uses clear-sky and all-sky mixing
-  !     *                                lengths (almc and almx, respectively)
-  !     *                                to define a consistent total
-  !     *                                mixing length (almix) passed to
-  !     *                                statcld3.
-  !     *                              - passes in adelt=2.*delt from physics
-  !     *                                as ztmst which is used throughout
-  !     *                                routine in place of hard-coded 2.*delt.
-  !     *                              - consistent pbl useage (lpbl=nint(pblt)).
-  !     *                              - gustiness effect now included
-  !     *                                since is now already contained in zspd
-  !     *                                from physics.
-  !     * jan 13/2007 - k.vonsalzen.   previous verstion vrtdf15 for gcm15f.
-  !     *                              - modified call to statcld2, in
-  !     *                                conjunction with changes to add
-  !     *                                "QCWVAR".
-  !     * nov 28/2006 - m.lazare/      - add calculation for cndrol,deprol
-  !     *               k.vonsalzen.     under control of "ISAVLS".
-  !     *                              - move mixing of tracers to before
-  !     *                                calculation of mlse and total
-  !     *                                water, so profiles are well-mixed
-  !     *                                before being processed.
-  !     *                                note that now cloud water and ice
-  !     *                                are mixed as well, which required
-  !     *                                that rkx had to be defined
-  !     *                                regardless of whether tracer is
-  !     *                                advected or not.
-  !     * nov 24/2006 - m.lazare.      - remove xfs from routine, and
-  !     *                                DON'T PASS OUT RKMIN,RKQMIN
-  !     *                                (all not needed).
-  !     * jul 30/2006 - m.lazare.      - bugfix: "IL"->"I" in calculation
-  !     *                                of alwc.
-  !     * jun 30/2006 - m.lazare.      - update and pass out {utendgw,vtendgw}
-  !     *                                instead of {utg,vtg} since these
-  !     *                                latter (total) tendencies are
-  !     *                                calculated subsequently now in the
-  !     *                                physics driver.
-  !     *                              - use variable instead of
-  !     *                                constant in intrinsics such as "MAX",
-  !     *                                so that can compile in 32-bit mode
-  !     *                                with real(8).
-  !     *                              - calls new statcld2 and nlclmx4.
-  !     *                              - work arrays now local.
-  !     *                              - define almix,dhldz,drwdz
-  !     *                                outside of conditional test on
-  !     *                                ES<P, TO AVOID NAN'S ENTERING
-  !     *                                statcld2.
-  !     * may 06/2006 - k.vonsalzen/   previous version vrtdf14 for gcm15e:
-  !     *               m.lazare.      - mixes total water and liquid water
-  !     *                                static energy rather than
-  !     *                                temperature and moisture, then
-  !     *                                unravels consistently via the
-  !     *                                new common subroutine statcld to
-  !     *                                get all thermodynamic fields.
-  !     *                              - calls new nlclmx3 instead of nlclmx2.
-  !     *                              - mixing is now done for complete
-  !     *                                vertical domain, so "MSGPHYS" is
-  !     *                                no longer passed in; rather "MSG=0"
-  !     *                                is defined and passed to new
-  !     *                                nlclmx3.
-  !     * feb 03/2006 - k.vonsalzen/   previous version vrtdf13 for gcm15d.
-  !     *               m.lazare.
-  !
   !     * calculate the tendencies of u,v,lwse,qt,x due to vertical diffusion.
   !     *
   !     *            momentum                         thermodynamics
@@ -236,13 +60,18 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
   !     *
   use phys_consts, only : grav, rgas, cpres, hs, hv, pi, tvfa, t1s, &
                           rw1, rw2, rw3, ri1, ri2, ri3, vkc, vmin
-  use phys_parm_defs, only : ap_rkxmin, &
-                             ap_rkmn, &
-                             ap_rkhmin, &
-                             ap_rkqmin, &
-                             ap_xlmin, &
-                             ap_almc_min
+  use phys_parm_defs, only : ap_vrtdf_rkxmin, &         ! background vertical diffusivity of tracers (vrtdf22) \f$[m s^{-2}]\f$   
+                             ap_vrtdf_rkmn, &           ! background vertical diffusivity of momentum (vrtdf22) \f$[m s^{-2}]\f$  
+                             ap_vrtdf_rkhmin, &         ! background vertical diffusivity of temperature (vrtd22) \f$[m s^{-2}]\f$ 
+                             ap_vrtdf_rkqmin, &         ! background vertical diffusivity of moisture (vrtdf22) \f$[m s^{-2}]\f$  
+                             ap_vrtdf_xlmin, &          ! minimal turbulent mixing length (vrtdf22) \f$[m]\f$ 
+                             ap_vrtdf_almc_min_land, &  ! Asymptotic cloudy mixing length over land (vrtdf22) \f$[m]\f$  
+                             ap_vrtdf_almc_min_ocean, & ! Asymptotic cloudy mixing length over ocean (vrtdf22) \f$[m]\f$  
+                             ap_vrtdf_riinf, &          ! Asymptotic flux Richardson number for stability cut-off (vrtdf22) \f$[]\f$
+                             ap_vrtdf_prandtl_max       ! Maximum Prandtl number (vrtdf22) \f$[]\f$
+
   use tracers_info_mod, only: modl_tracers, iiwc, ilwc
+  use agcm_types_mod,   only: phys_options
 
   implicit none
   !
@@ -405,6 +234,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
 
   integer, dimension(ilg) :: ipbl
   integer, dimension(ilg) :: ipblc
+
   !
   !==================================================================
   ! physical (adjustable) parameters
@@ -417,7 +247,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
   integer, parameter :: msg = 0
   !
   real, parameter :: prandtl_min = 1.
-  real, parameter :: prandtl_max = 3.
+  !real, parameter :: prandtl_max = 3.
   real :: xlmin
   !
   !==================================================================
@@ -513,10 +343,12 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
   real, parameter :: zero = 0.
   real, parameter :: one = 1.
   !
-  xlmin = ap_xlmin
+
+  xlmin = ap_vrtdf_xlmin
   !--------------------------------------------------------------------
   !     * set tiling loop index based on choice of "ITILVRT".
   !
+
   if (itilvrt == 1) then
     ntilend = ntile
   else
@@ -552,6 +384,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
       zf(il,l) = zf(il,l + 1) + rog * tio(il,l) * log(pf(il,l + 1)/pf(il,l))
     end do
   end do ! loop 40
+
   !
   !     * parameters for moist physics.
   !
@@ -585,6 +418,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
   !     * calculate vertically-integrated gravity-wave drag effects.
   !     * initialize other fields.
   !
+
   do i = il1,il2
     raus (i)  = pressg(i)/grav
     cdvlh(i)  = 0.
@@ -794,7 +628,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
     !
     fact = vkc * rgas * 273.
     rineut = 1.
-    riinf = 0.25
+    riinf = ap_vrtdf_riinf
     do l = 2,ilev
       !
       !        * calculate the diffusion coefficients (rkh,rkm)
@@ -838,10 +672,11 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
           xinglh = 10. + (ximint - 10.) * fac
           xinglm = 10. + (ximint - 10.) * fac
           if (ipam == 1) then
-            almcx(i,l) = flnd(i) * 600. + (1. - flnd(i)) * 100.
+            almcx(i,l) = flnd(i) * ap_vrtdf_almc_min_land + (1. - flnd(i)) * ap_vrtdf_almc_min_ocean
             almcx(i,l) = min(almcx(i,l) * fac,vkc * (z(i,l) - zf(i,lpbl)))
           else
-            almcx(i,l)=min(ap_almc_min*fac,vkc*(z(i,l) - zf(i,lpbl)))
+            almcx(i,l) = flnd(i) * ap_vrtdf_almc_min_land + (1. - flnd(i)) * ap_vrtdf_almc_min_ocean
+            almcx(i,l)=min(almcx(i,l)*fac, vkc*(z(i,l) - zf(i,lpbl)))
           end if
         end if
         almxx(i,l) = xinglh
@@ -886,7 +721,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
           atmp = rineut * exp( - ri(i,l)/(rineut * riinf))
         end if
         prandtl = atmp + ri(i,l)/riinf
-        prandtl = min(max(prandtl,prandtl_min),prandtl_max)
+        prandtl = min(max(prandtl,prandtl_min),ap_vrtdf_prandtl_max)
         rkm(i,l) = rkm(i,l) * prandtl
       end do ! loop 250
     end do ! loop 260
@@ -938,10 +773,20 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
     !
     !     * SET A LOWER BOUND TO RK'S.
     !
-    rkmn=ap_rkmn
-    rkhmn=ap_rkhmin
-    rkqmn=ap_rkqmin
-    rkxmin(:)=ap_rkxmin
+    if ( trim(phys_options%scheme_min_background_vrtdf) == "equal" ) then
+      rkmn = ap_vrtdf_rkmn
+      rkhmn = ap_vrtdf_rkmn
+      rkqmn = ap_vrtdf_rkmn
+      rkxmin(:) = ap_vrtdf_rkmn
+    else if ( trim(phys_options%scheme_min_background_vrtdf) == "variable" ) then  
+      rkmn=ap_vrtdf_rkmn
+      rkhmn=ap_vrtdf_rkhmin
+      rkqmn=ap_vrtdf_rkqmin
+      rkxmin(:)=ap_vrtdf_rkxmin
+    else 
+      call xit('An undefined scheme for the minmal background diffusion has been declared', -1)
+    end if 
+    !
     !
     do l = 1,ilev
       do i = il1,il2
@@ -1259,3 +1104,118 @@ end subroutine vrtdf22
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref vrtdf22_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="vrtdf22_change_log">Changelog for vrtdf22</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May 03/2018</td>		<td>N. Mcfarlane</td>			<td>Added code to prevent statcld crashes. removed unused {esteff,htvocp} statement functions.			</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 24/2018</td>		<td>M. Lazare</td>			<td>Bugfix to ensure convective contribution is seen in stresses passed to coupler:				<br>
+!!									    <ul><li>Arrays {utendcv,vtendcv} passed in from physics and used.							</li>
+!!										<li>New internal arrays {ucvts,vcvts} defined and used, to hold vertically-integrated tendencies due to 	<br>
+!!										    convection, analagous to {ugwts,vgwts}.									</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 22/2016</td>		<td>M. Lazare</td>			<td>New tiled version for gcm19:										<br>
+!!									    <ul><li>{gt,qg,qfs,hfs,cdm} are now tiled input and {ufsrol,vfsrol} are tiled output. number of tiles (ntile) 	<br>
+!!										    and tile fractional area (farerot) are passed in.</li><li>{th,q,u,v,xrow} are now internal work arrays, 	<br>
+!!										    set to incoming values {tio,qio,uio,vio,xio} at the start of the tiling loop. for each pass through the 	<br>
+!!										    tiling loop, tendencies are calculated for each tile and after the tiling loop, new values of 		<br>
+!!										    {tio,qio,uio,vio,xio} are determined by aggregating over the tiled tendencies weighted by the tile 		</br>
+!!										    fractional area.												</li>
+!!										<li>{utg,vtg} are new output fields passed out after taking into account contributions from gwd and convection 	<br>
+!!										    (in incoming {utendgw,vtendgw} and this routine. the setting of {utendgw,vtendgw} to {utg,vtg} in the 	</br>
+!!										    physics is therefore removed.										</li>
+!!										<li>The diagnostic {ufs,vfs} is determined by also aggregating over the tile stresses and then the 		<br>
+!!										    {ugwts,vgwts} contribution is added in.									</li>
+!!										<li>All non-tile calculations are done first, before the tiled loop starts.					</li>
+!!										<li>We have left in the option to revert to the old way with no tiling. under that option, defined by i		<br>
+!!										    tilvrt=0, we use the non-tiled input fields and set the tile loop index to one.				</li>
+!!										<li>rkxmin now local and not passed in.										</li>
+!!										<li>"params","param1" and "param3" common blocks added, so {tfrez,hs,hv,pi,cpres} removed from call.		</li>
+!!										<li>Itrac removed from call after two if conditional sections changed to always be true.			</li>
+!!										<li>Savegg changed to real :: name saverad (variable name in call).						</li>
+!!										<li>{hfs,qfs} used directly instead of copied {shflx,sqflx} in nlclmx8 call, so these two work arrays removed.	</li>
+!!										<li>{pblt,almx,almc} aggregated over tiles.									</li>
+!!										<li>{xlwrol,xicrol} now internal work arrays.									</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 10/2015</td>		<td>M. Lazare <br> K. von Salzen</td>	<td>Previous version vrtdf21 for gcm18:										<br>
+!!									    <ul><li>Comment-out lower bound on total water (don't think we need it any more due to implemented improvements 	<br>
+!!										    and bugfixes else where).</li><li>Revised call to new nlclmx8.						</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jul. 31/2013</td>		<td>M. Lazare</td>			<td>Previous version vrtdf20 for gcm17:									        <br>
+!!									    <ul><li>Statcld5 not done above 10 hpa.										</li>
+!!										<li>Print out warning if qtn<0 before calling statcld5, then limit it to be non-negative.			</li>
+!!										<li>Pass in lvl and icall to statcld5 to aid in future debugging.						</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 26/2013</td>		<td>K. von Salzen <br> M. Lazare</td>	<td>Previous version for gcm17:											<br>
+!!									    <ul><li>Revise calls for new statcld5 and nlclmx7.									</li>
+!!										<li>Add the calculation of the subgrid-scale component of the vertical velocity (to determine aerosol 		<br>
+!!										    activation). this is passed out as new i/o array wsub.							</li>
+!!										<li>Pass in ipam to determine if bulk or pla aerosols are being used and choose between different 		<br>
+!!										    calculations of cloudy asymptotic mixing length (almc) depending on choice of ipam.				</li>
+!!										<li>Don't call statcld above 10 mbs to avoid spurious crashes.							</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 28/2012</td>		<td>K. von Salzen <br> M. Lazare</td>	<td>Previous version vrtdf19 for gcm16:									   	<br>
+!!									    <ul><li>rkmin,rkqmin increased from 0.01 to 0.1.									</li>
+!!										<li>Statistical cloud scheme only called for l>lev1 (defined in rad and passed in itoplw common block) 		</br>
+!!										    and est<1.01*p.												</li>
+!!										<li>Revision of surface wind stress calculation to remove double counting of vertical diffusion going into 	</br>
+!!										    {ufs,vfs}.													</li>
+!!										<li>Calls new nlclmx6 and statcld4.										</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 21/2010</td>		<td>M. Lazare</td>			<td>Previous version vrtdf18 for gcm15i:									<br>
+!!									    <ul><li>Remove unused calculation of "omet" and accordingly from physics so it can be used in the new core15pi to 	<br>
+!!										    save the new vertical velocity diagnostic field.								</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 17/2009</td>		<td>K. von Salzen <br> M. Lazare</td>	<td>Previous version vrtdf17 for gcm15h:									<br>
+!!									    <ul><li>Minimum rk's reduced by order of magnitude.									</li>
+!!										<li>Unified clear/cloud mixing lengths.										</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jan. 17/2008</td>		<td>K. von Salzen <br> M. Lazare</td>	<td>Previous version vrtdf16 for gcm15g:									<br>
+!!									    <ul><li>Calls new nlclmx5 and statcld3.										</li>
+!!										<li>Bugfix for calculation of zf.</li><li>Uses roeckel fractional probability of water phase function.		</li>
+!!										<li>Uses clear-sky and all-sky mixing lengths (almc and almx, respectively) to define a consistent total 	<br>
+!!										    mixing length (almix) passed to statcld3.									</li>
+!!										<li>Passes in adelt=2.*delt from physics as ztmst which is used throughout routine in place of hard-coded 2.	</br>
+!!										    *delt.													</li>
+!!										<li>Consistent pbl useage (lpbl=nint(pblt)).									</li>
+!!										<li>Gustiness effect now included since is now already contained in zspd from physics.				</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jan. 13/2007</td>		<td>K. von Salzen</td>			<td>Previous verstion vrtdf15 for gcm15f.									<br>
+!!									    <ul><li>Modified call to statcld2, in conjunction with changes to add "qcwvar".					</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Nov. 28/2006</td>		<td>M. Lazare <br> K. von Salzen</td><td><ul><li>Add calculation for cndrol,deprol under control of "isavls".						</li>
+!!										<li>Move mixing of tracers to before calculation of mlse and total water, so profiles are well-mixed before 	</br>
+!!										    being processed. 												<br>
+!!										    Note that now cloud water and ice are mixed as well, which required that rkx had to be defined regardless 	<br>
+!!										    of whether tracer is advected or not.									</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Nov. 24/2006</td>		<td>M. Lazare</td>			<td><ul><li>Remove xfs from routine, and don't pass out rkmin,rkqmin (all not needed).				</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jul. 30/2006</td>		<td>M. Lazare</td>		<td><ul><li>Bugfix: il"->"i" in calculation of alwc.									</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 30/2006</td>		<td>M. Lazare</td>		<td><ul><li>Update and pass out {utendgw,vtendgw} instead of {utg,vtg} since these latter (total) tendencies are 	<br>
+!!										    calculated subsequently now in the physics driver.								</li>
+!!										<li>Use variable instead of constant in intrinsics such as "max", so that can compile in 32-bit mode with real(8).</li>
+!!										<li>Calls new statcld2 and nlclmx4.										</li>
+!!										<li>Work arrays now local.											</li>
+!!										<li>Define almix,dhldz,drwdz outside of conditional test on es<p, to avoid nan's entering statcld2.		</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May 06/2006</td>		<td>K. von Salzen <br> M. Lazare</td>	<td>Previous version vrtdf14 for gcm15e:									<br>
+!!									    <ul><li>Mixes total water and liquid water static energy rather than temperature and moisture, then unravels 	<br>
+!!										    consistently via the new common subroutine statcld to get all thermodynamic fields.				</li>
+!!										<li>Calls new nlclmx3 instead of nlclmx2.									</li>
+!!										<li>Mixing is now done for complete vertical domain, so "msgphys" is no longer passed in; rather "msg=0" 	<br>
+!!										    is defined and passed to new nlclmx3.									</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 03/2006</td>		<td>K. von Salzen <br> M. Lazare</td>	<td>Previous version vrtdf13 for gcm15d.									</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

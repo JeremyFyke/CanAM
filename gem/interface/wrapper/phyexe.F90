@@ -30,7 +30,6 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
   !
   use phy_options,       only : debug_mem_l, delt, cplocn_l
   use phybus
-  use em_scenarios_defs, only : ivtau
   use agcm_types_mod,    only : phys_arrays_type
   use agcm_types_mod,    only : phys_diag
   use physics_mod,       only : physici
@@ -44,6 +43,7 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
                                 a_nummodistaubins, a_nummodispressurebins, &
                                 a_nummodisreffliqbins, a_nummodisrefficebins
   use phys_arrays_constructor_mod, only : phys_arrays_constructor
+  use chem_params_mod,   only : ihyfrc, ihymrg
 
 ! Dimensions that are defined in other modules
   use psizes_19, only : ignd, nxloc
@@ -92,10 +92,7 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
   !
   !     general variables:
   !
-  integer :: i !<
-  integer :: k !<
-  integer :: n !<
-  integer :: nn !<
+  integer :: i, k, l, n, nn !<
   real :: tracp !<
   real :: rad2deg !<
   real :: dtadv !<
@@ -290,6 +287,14 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
      sgbj(i, nk - 1) = 1.0
   end do
 
+  ! The following two are dummy variables since they refer to a calculation
+  ! undertaken in physici when pas-phase chemistry is active. In discussions
+  ! in April 2023 it was decided to move that calculation out of physici and
+  ! into the spectral_canesm code body. Until that happens, these two dummies
+  ! must stay here for consistency in the physici call signature. -Barbara
+  ihymrg = 0
+  ihyfrc = 0
+
   ! calculte sigma(shtj) at flux levels
   do i = 1, ni
      shtj(i, 1) = shj(i, 1) * sqrt(shj(i, 1) / shj(i, 2))
@@ -355,8 +360,10 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
   call physici(trnch, qg, tempg, xg, ug, vg, pressg, wg, &
                qorow, xorow, qtg, ttg, xtg,  utg,  vtg,  &
                sgj, shj, sgbj, shtj, dsgj, dshj,         &
-               radj, arearow, deglon, ivtau, dtadv,      &
-               nk, 1, ni, ni, itrac, phys_arrays)
+               radj, arearow, deglon, dtadv,             &
+               nk, 1, ni, ni, itrac, phys_arrays,        &
+               ! These are non-zero when gas-phase chemistry is active
+               ihymrg, ihyfrc)
   !====================================================================
 
   do k=1,nk-1

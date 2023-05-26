@@ -11,18 +11,6 @@ subroutine intchem4(dmsorow, dmsorol, edmsrow, edmsrol, &
                     nh4row,  nh4rol,                    &
                     il1, il2, ilg, levox, stepsm)
   !
-  !     * apr 25,2012 - y.peng.    new version for gcm16:
-  !     *                          add suz0,pdsf for new dust scheme.
-  !     * feb 07,09 - k.vonsalzen. previous version intchem3 for gcm15h/i:
-  !     *                          eost removed (now in separate
-  !     *                          routine intcac).
-  !     * jan 17/08 - x.ma/     previous version intchem2 for gcm15g:
-  !     *             m.lazare.
-  !     * apr 23/04 - m.lazare. previous version intchem up to gcm15f.
-
-  !     *                       interpolation of chemistry fields, based
-  !     *                       on subroutine "getgtio" (for imask=0 case).
-  !
   !     * xxrow  = chemistry field    for previous timestep.
   !     * xxrol  = chemistry field    at next physics time.
   !
@@ -101,3 +89,25 @@ end subroutine intchem4
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref intchem4_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="intchem4_change_log">Changelog for intchem4</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 25/2012</td>		<td>Y. Peng</td>			<td>New version for gcm16: add suz0,pdsf for new dust scheme.						</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 07/2009</td>		<td>K. von Salzen</td>			<td>Previous version intchem3 for gcm15h/i: eost removed (now in separate routine intcac).		</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jan. 17/2008</td>		<td>X. Ma <br> M. Lazare</td>		<td>Previous version intchem2 for gcm15g:								<br></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 23/2004</td>		<td>M. Lazare</td>			<td>Previous version intchem up to gcm15f. 								<br>
+!!										    Interpolation of chemistry fields, based on subroutine "getgtio" (for imask=0 case).		</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

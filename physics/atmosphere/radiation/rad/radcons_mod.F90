@@ -4,7 +4,7 @@
 !! @author Jiangnan Li and Deji Akingunola
 !
 module radcons_mod
-  !
+  
   !     * apr 30/2012 - m.lazare. new version for gcm16:
   !     *                         solar_c reduced from 1365 to 1361 in
   !     *                         line with newer sattellite obs.
@@ -20,12 +20,11 @@ module radcons_mod
   !     *                            set_mmr).
   !     * apr  3/2003 - m.lazare/ previous version radcons for gcm15f
   !     *               j.li.     and earlier.
-  !
   !     *                        defines constants in common blocks
   !     *                        at start of model, used in li radiation.
   !
   !     * original common block containin ppm constants.
-  !
+
   implicit none
   !==================================================================
   !      physical parameters for radiation
@@ -105,3 +104,28 @@ module radcons_mod
 end module radcons_mod
 !> \file
 !> Radiative constants used in radiatived transfer.
+!!
+!! Changes made before git 2018 and git version control can be found \ref radcons_mod_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="radcons_mod_change_log">Changelog for radcons_mod</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 30/2012</td>		<td>M. Lazare</td>			<td>New version for gcm16:										<br>
+!!										    solar_c reduced from 1365 to 1361 in line with newer sattellite obs.				</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 13/2009</td>		<td>M. Lazare</td>			<td>Previous version radcons3 for gcm15h/i:	<br> remove cfc-13 and cfc-14 effect since uncertain.	</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 18/2007</td>		<td>L. Solheim</td>			<td>Previous version radcons2 for gcm15g:								<br>
+!!									    <ul><li>Mmr of trace gases now defined in separate routine set_mmr (also called else where in code). 	<br>
+!!										    Thus "trace" common block explicit in this routine removed (now in set_mmr).			</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 3/2003</td>		<td>M. Lazare <br> J. Li</td>		<td>Previous version radcons for gcm15f and earlier. defines constants in common blocks at 		<br>
+!!										    start of model, used in li radiation. original common block containing ppm constants.		</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

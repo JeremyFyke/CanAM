@@ -170,7 +170,7 @@
 !
         call hinesgw3 (urow, vrow, throw, tsg, pressg, sgj, shj, shxkj,   &
                        dsgj, radj, unotnd, vnotnd, heatgw, diffgw, rmsgw, &
-                       rgas, rgocp, ilev, il1, il2, ilg, nazmth)
+                       grav, rgas, rgocp, ilev, il1, il2, ilg, nazmth)
 
      end if
   end if

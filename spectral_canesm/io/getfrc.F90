@@ -610,7 +610,7 @@ subroutine getfrc  (amldfpak,reamfpak,veamfpak,fr1fpak,fr2fpak, &
   !---------------------------------------------------------------------
 6000 format(' INTERPOLATING FOR', i5, ' BETWEEN', i5, ' AND', &
         i5, ' WITH WEIGHTS = ', 2f7.3)
-end
+end subroutine getfrc
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

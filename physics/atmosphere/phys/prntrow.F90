@@ -5,10 +5,6 @@
 !
 subroutine prntrow (fld,name,loc,nlev,loff,ilg,il1,il2,jlat)
   !
-  !     * m.lazare. - aug 13/90. add second dimension to use of "FLD" for
-  !     *                        single-level fields, as should be.
-  !     * m.lazare. - oct 20/88.
-  !
   !     * prints out row values (between il1 and il2) of array fld,
   !     * for each of nlev levels at "JLAT" latitude row inside routine.
   !     *
@@ -90,3 +86,20 @@ end
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref prntrow_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="prntrow_change_log">Changelog for prntrow</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Aug. 13/1990</td>		<td>M. Lazare</td>			<td>Add second dimension to use of "fld" for single-level fields, as should be.				</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Oct. 20/1988</td>		<td>M. Lazare</td>			<td>Initial commit											</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

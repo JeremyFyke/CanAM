@@ -6,37 +6,6 @@
 subroutine gasoptlgh6(taug, gwgh, dp, ib, ig, o3, q, co2, ch4, &
                       an2o, inpt, mcont, dir, dip, dt, lev1, gh, &
                       il1, il2, ilg, lay)
-  !
-  !     * apr 22/2010 - j.li.     new version for gcm15i:
-  !     *                         - add one extra term to bandl4gh for
-  !     *                           greater accuracy.
-  !     * feb 09,2009 - j.li.     previous version gasoptlgh5 for gcm15h:
-  !     *                         - 3d ghg implemented, thus no need
-  !     *                           for "trace" common block or
-  !     *                           temporary work arrays to hold
-  !     *                           mixing ratios of ghg depending on
-  !     *                           a passed, specified option.
-  !     *                         - calls tline{1,2,3}z instead of
-  !     *                           tline{1,2,3}y.
-  !     * apr 18,2008 - m.lazare/ previous version gasoptlgh4 for gcm15g:
-  !     *               j.li.     - cosmetic change to use scalar variable
-  !     *                           "initaug" (=2) in calls to tline1y
-  !     *                           instead of the actual number itself.
-  !     *                           similar cosmetic change to use ntl(=28)
-  !     *                           scalar variable instead of the actual
-  !     *                           number itself in calls to all "tline_"
-  !     *                           routines.
-  !     *                         - calls tline{1,2,3}y instead of
-  !     *                           tline{1,2,3}x.
-  !     * may 05/2006 - m.lazare. previous version gasoptlgh3 for gcm15e/f:
-  !     *                         - calls new versions of:
-  !     *                           tline1x,tline2x,tline3y,tcontl1,
-  !     *                           tconthl1.
-  !     * dec 07/2004 - j.li. previous version gasoptlgh2 for gcm15c/gcm15d:
-  !     *                     bugfix to reverse cl4n2ogh and cl4ch4gh
-  !     *                     in bandl4gh common block to be consistent
-  !     *                     with data defined in ckdlw2.
-  !     * apr 25/2003 - j.li. previous version gasoptlgh for gcm15b.
   !----------------------------------------------------------------------c
   !     the same as gasoptl but for intervals close to 1 in the          c
   !     accumulated probability space                                    c
@@ -265,3 +234,38 @@ end subroutine gasoptlgh6
 !! the radiative transfer can be much simplified.
 !! using tlinE, etc. to deal with line absorption and tcontl to
 !! deal with water vapor continuum
+!!
+!! Changes made before git 2018 and git version control can be found \ref gasoptlgh6_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="gasoptlgh6_change_log">Changelog for gasoptlgh6</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>			<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 22/2010</td>		<td>J. Li</td>			<td>New version for gcm15i:										<br>
+!!									<ul><li>Add one extra term to bandl4gh for greater accuracy.						</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 09,2009</td>		<td>J. Li</td>			<td>Previous version gasoptlgh5 for gcm15h:								<br>
+!!								    <ul><li>3d ghg implemented, thus no need for "trace" common block or temporary work arrays to hold mixing   <br>
+!!									    ratios of ghg depending on a passed, specified option.						</li>
+!!								        <li>Calls tline{1,2,3}z instead of tline{1,2,3}y.							</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 18,2008</td>		<td>M. Lazare <br> J. Li</td>	<td>Previous version gasoptlgh4 for gcm15g:										<br>
+!!									<li>Cosmetic change to use scalar variable "initaug" (=2) in calls to tline1y instead of the actual number itself. 	<br>
+!!									    Similar cosmetic change to use ntl(=28) scalar variable instead of the actual number itself in calls 		</br>
+!!									    to all "tline_" routines.</li><li>Calls tline{1,2,3}y instead of tline{1,2,3}x.			</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May. 05/2006</td>		<td>M. Lazare</td>		<td>Previous version gasoptlgh3 for gcm15e/f:								<br>
+!!								    <ul><li>Calls new versions of:										<br>
+!!									tline1x,tline2x,tline3y,tcontl1, tconthl1.								</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Dec. 07/2004</td>		<td>J. Li</td>			<td>Previous version gasoptlgh2 for gcm15c/gcm15d:							<br>
+!!									    Bugfix to reverse cl4n2ogh and cl4ch4gh in bandl4gh common block to be consistent with data defined in ckdlw2.</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 25/2003</td>		<td>J. Li</td>			<td>Previous version gasoptlgh for gcm15b.</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

@@ -6,9 +6,6 @@
 subroutine rdsdps(snow,zsnow,spcp,rhosno,reff,gcrow, &
                   reff0,delt,zsnmin,zsnmax,ilg,il1,il2,gcmin, &
                   gcmax)
-  !
-  !     * m. namazi &  k. v. salzen,snow grain due to deposition.
-  !
   implicit none
 
   real, intent(in) :: reff0
@@ -86,3 +83,18 @@ end
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref rdsdps_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="rdsdps_change_log">Changelog for rdsdps</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>No date</td>		<td>M. Namazi <br> K.Von Salzen</td>		<td>Snow grain due to deposition.									</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

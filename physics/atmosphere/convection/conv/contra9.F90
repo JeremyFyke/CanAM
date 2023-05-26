@@ -13,53 +13,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
                     msg,dt,neqp,lsvchem,ipam,lstag,pstag,pfstag, &
   ! Additional optional signature variables for gas-phase chemistry:
                     chnrya, chnryb, irnpos, switch_gas_chem)
-  !-----------------------------------------------------------------------
-  !     * feb 01/2018 - m.lazare.    bugfixes to handle cases where euo~duo.
-  !     * feb 10/2015 - k.vonsalzen. new routine for gcm18:
-  !     *                            - scavenging now allowed for so2.
-  !     * jun 20/2013 - k.vonsalzen/ previous version contra8 for gcm17:
-  !     *               m.lazare.    - add support for pla.
-  !     *                            - cosmetic cleanup of loop numbers.
-  !     *                            - remove "ISULF", including call.
-  !     * apr 30/2012 - m.lazare.    previous version contra7 for gcm16:
-  !     *                            - ccu,ccd decreased from 0.55 to zero.
-  !     *                            - calls new xtend5.
-  !     * apr 23/2010 - m.lazare/    previous version contra6 for gcm15i:
-  !     *               k.vonsalzen. - calls new xtend4.
-  !     *                            - explicit source/sink terms.
-  !     *                            - revised diagnostic fields.
-  !     * jul 15/2009 - m.lazare/    bugfix to tracer dimension for
-  !     *               k.vonsalzen. input array "X" (ntrac instead of
-  !     *                            ntra_cnv). cosmetic only for non-scm
-  !     *                            because we pass by address not value.
-  !     * feb 16/2009 - m.lazare/    previous version contra5 for gcm15h:
-  !     *               k.vonsalzen. accuracy restriction on calculation
-  !     *                            of facv to handle 0/0 unusual case.
-  !     * dec 18/2007 - m.lazare/    previous version contra4 for gcm15g:
-  !     *               k.vonsalzen. add calculations for diagnostic field
-  !     *                            wdd4row.
-  !     * nov 23/2006 - m.lazare/    previous version contra3 for gcm15f:
-  !     *               k.vonsalzen. - various changes to avoid pathalogical
-  !     *                              cases for small values in 32-bit
-  !     *                              mode, particularily in definition of
-  !     *                              "ATMP".
-  !     * jul 30/2006 - m.lazare.    - c0fac now passed in from convection
-  !     *                              driver, to ensure consistent useage
-  !     *                              in cldprp and contra.
-  !     * jun 15/2006 - m.lazare.    - "ZERO","ONE","OPEM1","OPEM10"
-  !     *                              data constants added and used in
-  !     *                              calls to intrinsics.
-  !     *                            - now uses internal work arrays
-  !     *                              instead of passed workspace.
-  !     *                            - calls revised xtend3.
-  !     * dec 13/2005 - k. von salzen. previous version contra2 for gcm15d/e:
-  !     *                              - adds code for momentum, including
-  !     *                                calling revised xtend2 and passing
-  !     *                                in edo from new cldprp9.
-  !     * may 14/2004 - m.lazare/      previous version contra for gcm15b/c.
-  !     *               k. von salzen.
-  !     * sep 18/2000 - k. von salzen. original version based on narcm code.
-  !-----------------------------------------------------------------------
+  
   use phys_consts, only : grav, rgas, t1s
   use tracers_info_mod, only: modl_tracers, iso2, iso4, ihpo, issa, issc
   use chem_params_mod, only: jpwetr
@@ -1067,3 +1021,69 @@ end subroutine contra9
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref contra9_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!!
+!!<table>
+!!<caption id="contra9_change_log">Changelog for contra9</caption>
+!!<!-------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>                  <th>User</th>                      <th><b>Comments</b></th>		   						   </tr>
+!!<!-------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 01/2018</td>          <td>M. Lazare</td>                 		<td> Bugfixes to handle cases where euo~duo.				   </td></tr>
+!!<!-------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 10/2015</td>          <td>K.von Salzen</td>              		<td> New routine for gcm18:						   </br>
+!!                                 				    			- Scavenging now allowed for so2.					   </td></tr>
+!!<!-------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>June 20/2013</td>          <td>K.von Salzen <br> M. Lazare</td>              <td> Previous version contra8 for gcm17:				   	   <br>
+!!                            							   		- Add support for pla.						   <br>
+!!                            							   		- Cosmetic cleanup of loop numbers.				   <br>
+!!                                 							  	- Remove "ISULF", including call.				   </td></tr>
+!!<!-------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 30/2012</td>          <td>M. Lazare</td>                 		<td> Previous version contra7 for gcm16:			   </br>
+!!                                 							- ccu,ccd decreased from 0.55 to zero.				   </br>
+!!                                 							- Calls new xtend5.						   </td></tr>
+!!<!-------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 23/2012</td>          <td>M. Lazare <br> K.von Salzen</td> 		<td>Previous version contra6 for gcm15i:			   </br>
+!!                    		   							    - Calls new xtend4.						   </br>
+!!                    		   							    - Explicit source/sink terms.				   </br>
+!!                    		   							    - Revised diagnostic fields.				   </td></tr>
+!!<!-------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>July 15/2009</td>          <td>M. Lazare <br> K.von Salzen</td>                <td> Bugfix to tracer dimension for 						   </br>
+!!											     input array "X" (ntrac instead of ntra_cnv).   
+!!											     Cosmetic only for non-scm because we pass by address not value.		   </td></tr>
+!!<!-------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 16/2009 </td>          <td>M. Lazare <br> K.von Salzen</td>                <td> Previous version contra5 for gcm15h:			   <br>
+!!                    		   							      Accuracy restriction on calculation			   </br>
+!!                    		   							      of facv to handle 0/0 unusual case.			   </td></tr>
+!!<!-------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Dec. 18/2007</td>          <td>M. Lazare <br> K.von Salzen</td>                 <td> Previous version contra4 for gcm15g:			   <br>
+!!                    		   							      Add calculations for diagnostic field wdd4row.		   </td></tr>
+!!<!-------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Nov. 23/2006</td>          <td>M. Lazare <br> K.von Salzen</td>                 <td> Previous version contra3 for gcm15f:			   <br>
+!!                    		   							      - Various changes to avoid pathalogical			   </br>
+!!                                   								cases for small values in 32-bit			   </br>
+!!                                   								mode, particularily in definition of "ATMP".		   </td></tr>
+!!<!-------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>July  30/2006</td>          <td>M. Lazare</td>                 		      <td> 
+!!											    - c0fac now passed in from convection		   	   </br>
+!!                    		   							      driver, to ensure consistent useage			   </br>
+!!                                   							      in cldprp and contra.			   		   </td></tr>
+!!<!-------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>June 15/2006</td>          <td>M. Lazare</td> 			 <td><ul><li>"ZERO","ONE","OPEM1","OPEM10" data constants added and used in calls to intrinsics.	   </li>
+!!                    		   							 <li> Explicit source/sink terms.				   				   </li>
+!!                    		   							 <li> Revised diagnostic fields.				   			           </ul></td></tr>
+!!<!-------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Dec. 13/2005</td>          <td>K.von Salzen</td>                 		 <td> Previous version contra2 for gcm15d/e:							<br>
+!!                                   								- Adds code for momentum, including 							</br>
+!!                                     								calling revised xtend2 and passing 							</br>
+!!                                     								in edo from new cldprp9.		   						</td></tr>
+!!<!-------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May 14/2004</td>          <td>M. Lazare <br> K.von Salzen</td>              	<td> Previous version contra for gcm15b/c							</td></tr>
+!!<!-------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Sept. 18/2000</td>          <td>K.von Salzen</td>                 		<td> Original version based on narcm code.				   			</td></tr>
+!!<!-------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

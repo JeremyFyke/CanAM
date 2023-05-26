@@ -12,52 +12,6 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
                      xsrc, xsnk, scdn, slwc, lsvconv, lsvchem,                &
   ! Additional optional variables used by gas-phase chemistry:
                      chnrya, chnryb, irnpos, switch_gas_chem)
-
-  !-------------------------------------------------------------------------
-  !     * feb 02/2017 - m.lazare.    remove references to (unused) capen.
-  !     * may 01/2015 - m.lazare.    new version for gcm18:
-  !     *                            - calls new parprp4 instead of parprp3.
-  !     *                            - unused gcrow removed; this was only
-  !     *                              in call to scprp7 so new scprp8
-  !     *                              called.
-  !     * jun 16/2013 - k.vonsalzen. previous routine transc9 for gcm17:
-  !     *                            - passes "IPAM" through to new scprp7
-  !     *                              to support pla option.
-  !     *                            - calls new tdcal6.
-  !     * apr 23/2010 - m.lazare/    previous version transc8 for gcm15i+:
-  !     *               k.vonsalzen. - calls new scprp6,tdcal5.
-  !     *                            - modified diagnostic fields.
-  !     * feb 16/2009 - m.lazare.    previous version transc7 for gcm15h:
-  !     *                            - calls new scprp5.
-  !     * dec 18/2007 - m.lazare/    previous version transc6 for gcm15g:
-  !     *               k.vonsalzen. add calculations for diagnostic fields
-  !     *                            wds4rol,wds6rol. this includes call
-  !     *                            to new tdcal4 accordingly.
-  !     * nov 26/2006 - m.lazare/    previous version transc5 for gcm15f.
-  !     *               k.vonsalzen. - pass in and calculate new diagnostic
-  !     *                              field "SMCT" under control of "ISVCONV".
-  !     * nov 24/2006 - m.lazare.    - selected variables promoted to real(8)
-  !     *                              to work in 32-bit mode.
-  !     *                            - optimize expression for atempo.
-  !     * jun 15/2006 - m.lazare.    - now uses internal work arrays
-  !     *                              instead of passed workspace.
-  !     *                            - calls new versions of parprp3,
-  !     *                              scprp4 and tdcal3.
-  !     *                            - "ZERO" data constant added and used
-  !     *                              in call to intrinsics.
-  !     * may 04/2006 - m.lazare/    previous version transc4 for gcm15e:
-  !     *               k.vonsalzen. - calls new parprp2,scprp3.
-  !     *                              this requires passing in eps2.
-  !     *                            - calculation of saturation vapour
-  !     *                              pressure modified to work over
-  !     *                              complete vertical domain, by
-  !     *                              specifying limit as es->p.
-  !     *                            - store mass flux in new prognostic
-  !     *                              array "CVMC", to be used
-  !     *                              subsequently in providing convective
-  !     *                              contribution to cloud variance.
-  !     * dec 15/2005 - k.vonsalzen/ previous version transc3 for gcm15d.
-  !     *               m.lazare.
   !
   !     * performs transient shallow convection adjustment based on
   !     * mass-flux algorithm (von salzen and mcfarlane, jas, 2001).
@@ -250,6 +204,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   use tracers_info_mod, only: modl_tracers
   use chem_params_mod,  only: jpwetr
 
+  use phys_parm_defs, only:  ap_gamma
   implicit none
 
   real, intent(in) :: dt
@@ -350,7 +305,6 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   !
   !     * local constants.
   !
-  real, parameter :: gamma = 5.
   real, parameter :: adef  = - 9.
   real, parameter :: asec  = 0.99
   real, parameter :: idef  = - 9
@@ -777,7 +731,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
               hv,grav,cpres,eps1,eps2,a,b,buoy,tdry,tfe,wc,tstar, &
               tauc,dz,tc,dc,ec,pe,pd,alpha,wrk1,hct,qct,qlct, &
               xct,neqp,xcta,xga,sc,rhoa,amhval, &
-              rgas,tvfa,gamma,dadzf,wrk2,wrk3, &
+              rgas,tvfa,ap_gamma,dadzf,wrk2,wrk3, &
               iskip,phsrow,ishall,lsvchem, &
               dct,dzo,dt,qlwc,scdn,ipam, &
               aqfrac, chnrya, chnryb, switch_gas_chem )
@@ -811,30 +765,6 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
               ilev,ilevm,ilg,ilgg,msgg,msg,ntrac, &
               itrac,cpres,hv,grav,acor,acorx,dsr,wc,sc,ru, &
               auto,qlct,rhoa,pcp,dt,sclf,xsrc,xsnk,ishall)
-
-  !if (switch_gas_chem) then
-  ! Write temporary log files for debugging
-  ! => crashes "recursive I/O operation unit 6", sometimes also seg fault
-
-!    if (ilgg > 5) then
-!      il = 1 + (ilgg)/2
-!      write(6,*) "transc10: wet deposition out:"
-!      write(6,'(5i4)') il, ilgg, lnb(il), lcl(il), iskip(il)
-!      write(6,*) " "
-
-!      do n = 1, jpwetr
-!        ndx = irnpos(n)
-!        if (mynode == 5) then
-!          write(6,*) "transc10: Species n (ndx)", n,ndx,modl_tracers(ndx)%phs
-!          do jk = msg+2, ilev
-!            write(6,'(i3,1p11e12.4)') jk, tfe(il,jk), mc(il,jk), qlct(il,jk), &
-!                  wc(il,jk), auto(il,jk), aqfrac(il,jk,n), xg(il,jk,ndx), &
-!                  ru(il,jk,ndx), xf(il,jk,ndx), xct(il,jk,ndx), dxdt(il,jk,ndx)
-!          enddo
-!        endif
-!      enddo
-!    endif
-  !endif
 
   !
   !     * fluxes of total water mixing ratio and liquid water static energy
@@ -924,5 +854,59 @@ end subroutine transc10
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref transc10_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!!
+!!<table> 
+!!<caption id="transc10_change_log">Changelog for transc10</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 02/2017</td>		<td>M. Lazare</td>			<td>Remove references to (unused) capen.									</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May. 01/2015</td>		<td>M. Lazare</td>			<td>New version for gcm18:											<br>
+!!									    <ul><li>Calls new parprp4 instead of parprp3.									</li>
+!!										<li>Unused gcrow removed; this was only in call to scprp7 so new scprp8 called.					</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 16/2013</td>		<td>K. von Salzen</td>			<td>Previous routine transc9 for gcm17:										<br>
+!!									    <ul><li>Passes "ipam" through to new scprp7 to support pla option.							</li>
+!!										<li>Calls new tdcal6.												</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 23/2010</td>		<td>M. Lazare <br> K. von Salzen</td>	<td>Previous version transc8 for gcm15i+:									<br>
+!!									    <ul><li>Calls new scprp6,tdcal5.											</li>
+!!										<li>Modified diagnostic fields.											</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 16/2009</td>		<td>M. Lazare</td>			<td>Previous version transc7 for gcm15h:									<br>
+!!									    <ul><li>Calls new scprp5.												</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Dec. 18/2007</td>		<td>M. Lazare <br> K. von Salzen</td>	<td>Previous version transc6 for gcm15g:									<br>
+!!										    Add calculations for diagnostic fields wds4rol,wds6rol. 							<br>
+!!										    This includes call to new tdcal4 accordingly.								</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Nov. 26/2006</td>		<td>M. Lazare <br> K. von Salzen</td>	<td>Previous version transc5 for gcm15f.									<br>
+!!									    <ul><li>Pass in and calculate new diagnostic field "smct" under 							<br>
+!!										    control of "isvconv".											</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Nov. 24/2006</td>		<td>M. Lazare</td>		<td><ul><li>Selected variables promoted to real(8) to work in 32-bit mode.						</li>
+!!										<li>Optimize expression for atempo.										</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 15/2006</td>		<td>M. Lazare</td>		<td><ul><li>Now uses internal work arrays instead of passed workspace.							</li>
+!!										<li>Calls new versions of parprp3, scprp4 and tdcal3.								</li>
+!!										<li>"zero" data constant added and used in call to intrinsics.							</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May. 04/2006</td>		<td>M. Lazare <br> K. von Salzen</td>	<td>Previous version transc4 for gcm15e:									<br>
+!!									    <ul><li>Calls new parprp2,scprp3. this requires passing in eps2.							</li>
+!!										<li>Calculation of saturation vapour 										<br>
+!!										    pressure modified to work over complete vertical domain, by specifying limit as es->p.			</li>
+!!										<li>Store mass flux in new prognostic array "cvmc", to be used subsequently in providing convective 		<br>
+!!										    contribution to cloud variance.										</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Dec. 15/2005</td>		<td>K. von Salzen <br> M. Lazare</td>	<td>Previous version transc3 for gcm15d.									</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>
 
 

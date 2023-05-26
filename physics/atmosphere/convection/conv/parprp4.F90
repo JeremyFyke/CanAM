@@ -9,29 +9,6 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
                    wc,dz,pf,tfe,iskip,rrl,grav,cpres,eps1,eps2, &
                    a,b,rgas,rgasv,tvfa,adef,ltm,mb,pg,fact)
   !-------------------------------------------------------------------------
-  !     * feb 02/2017 - m.lazare.    remove (unused) capen.
-  !     * may 01/2015 - k.vonsalzen: new version for gcm18+:
-  !     *                            - loops 250/260 modified to handle
-  !     *                              pathalogical :: case where lcl is
-  !     *                              exactly at the same height as a
-  !     *                              model level base (just happened
-  !     *                              for the first time in almost 10 years).
-  !     *                              the modifications give bit-for-bit
-  !     *                              otherwise.
-  !     * nov 25/2006 - m.lazare.    previous version parprp3 for gcm15f->gcm17.
-  !                                  - calls new tincld3 instead of tincld2.
-  !     *                            - selective promotion of variables to
-  !     *                              real(8) :: to support 32-bit mode.
-  !     * jun 14/2006 - m.lazare.    new version for gcm15f:
-  !     *                            - "ZERO","P999999" data constants
-  !     *                              added and used in call to
-  !     *                              intrinsics.
-  !     * may 04/2006 - m.lazare/    previous version parprp2 for gcm15e:
-  !     *               k.vonsalzen. - calls new tincld2.
-  !     *                              this requires passing in eps2.
-  !     * may 05/2001 - k.vonsalzen/ previous version parprp for gcm15d.
-  !     *               n.mcfarlane.
-  !
   !     * calculates properties of undiluted air parcel ascending
   !     * from the pbl to its level of neutral buoyancy.
   !-------------------------------------------------------------------------
@@ -262,4 +239,37 @@ end subroutine parprp4
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
-
+!!
+!!
+!! Changes made before git 2018 and git version control can be found \ref parprp4_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!!
+!!<table>
+!!<caption id="parprp4_change_log">Changelog for parprp4</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>                   <th>User</th>                      	       <th><b>Comments</b></th>		 					   </tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 02/2017 </td>          <td>M. Lazare</td>                 	       <td> Remove (unused) capen.						   </td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May 01/2015</td>           <td>K.von Salzen</td>     	       		       <td>New version for gcm18+:			  			   	   <br>
+!!										   <ul><li>Loops 250/260 modified to handle pathalogical :: case where lcl is 	   	   </br>
+!! 										       	   exactly at the same height as a model level base    	   			   <br>
+!!											   (just happened for the first time in almost 10 years).		  	   </br>
+!!											   The modifications give bit-for-bit otherwise.         			   </li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Nov. 25/2006</td>           <td>M. Lazare</td>     	       		       <td>Previous version parprp3 for gcm15f->gcm17.			  			   <br>
+!!										   <ul><li>Calls new tincld3 instead of tincld2.					   </li><br>
+!!										       <li>Selective promotion of variables to real(8) :: to support 32-bit mode.	   </li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>June 14/2006</td>           <td>M. Lazare</td>     	       		       <td>New version for gcm15f:			  			   	   <br>
+!!										   <ul><li>"ZERO","P999999" data constants added and used in call to intrinsics.   	   </li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May 04/2006</td>           <td>M. Lazare <br> K.von Salzen</td>     	        <td>Previous version parprp2 for gcm15e:				   	   <br>
+!!										   <ul><li>Calls new tincld2. This requires passing in eps2.  	   </li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May 05/2001</td>           <td>K.von Salzen <br> N. Mcfarlane</td>     	<td>Previous version parprp for gcm15d.			  			   </td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

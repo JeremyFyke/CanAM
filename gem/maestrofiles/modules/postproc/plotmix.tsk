@@ -24,7 +24,7 @@ if [[ ${RUNCYCLE_end_date} = ${RUNCYCLE_current_date} && "${CANAM_GEM_mode}" = "
   lrt="   63"; lmt="   63"; typ="    2";
   lon="  128"; lat="   64"; npg="    3";
   ncx="    2"; ncy="    2";
-  resol=128_64;
+#  resol=360_180;
 
 #  * ............................ Condef Parameters ............................
 

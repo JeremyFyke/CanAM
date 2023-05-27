@@ -15,13 +15,13 @@ if [[ $FRONTEND == ppp* ]]; then
 fi
 
 cp canesm.cfg          ${dircfg%/GEM_cfgs*}/maestrofiles/config
-cp CanAM_GEM.cfg       ${dircfg%/GEM_cfgs*}/maestrofiles/config/canesm/runcycle
-cp CanDIAG.cfg         ${dircfg%/GEM_cfgs*}/maestrofiles/config/canesm/runcycle
-cp outcfg.out          ${dircfg%/GEM_cfgs*}/maestrofiles/config/canesm/runcycle/CanAM_GEM
-cp gem_settings.nml    ${dircfg%/GEM_cfgs*}/maestrofiles/config/canesm/runcycle/CanAM_GEM
-cp physics_input_table ${dircfg%/GEM_cfgs*}/maestrofiles/config/canesm/runcycle/CanAM_GEM
+cp model_run.cfg       ${dircfg%/GEM_cfgs*}/maestrofiles/config/canesm/runcycle
+cp postproc.cfg        ${dircfg%/GEM_cfgs*}/maestrofiles/config/canesm/runcycle
+cp outcfg.out          ${dircfg%/GEM_cfgs*}/maestrofiles/config/canesm/runcycle/model_run/gem
+cp gem_settings.nml    ${dircfg%/GEM_cfgs*}/maestrofiles/config/canesm/runcycle/model_run/gem
+cp physics_input_table ${dircfg%/GEM_cfgs*}/maestrofiles/config/canesm/runcycle/model_run/gem
 cp resources.def       ${dircfg%/GEM_cfgs*}/maestrofiles/resources
 if [[ -e canam_settings ]]; then
-  cp canam_settings    ${dircfg%/GEM_cfgs*}/maestrofiles/config/canesm/runcycle/CanAM_GEM/canam_settings
+  cp canam_settings    ${dircfg%/GEM_cfgs*}/maestrofiles/config/canesm/runcycle/model_run/gem/canam_settings
 fi
 

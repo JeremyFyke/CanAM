@@ -22,6 +22,7 @@
    use mu_jdate_mod,      only: jdate_to_cmc, jdate_to_print, jdate_day_of_year, jdate_from_print
    use inputio_mod,       only: inputio_t, inputio_add, inputio_nbvar
    use rpn_comm_itf_mod,  only: RPN_COMM_GRID
+   use wb_itf_mod,        only: WB_OK, wb_get
 
    implicit none
 
@@ -53,6 +54,7 @@
    integer :: iscosp
 
    integer :: F_istat
+   logical :: Grd_yinyang_L
    integer, parameter :: F_nvars = 14
    character(len=4), dimension(F_nvars) :: F_field_lbls
    character(len=7), dimension(F_nvars) :: F_bus_names
@@ -183,11 +185,17 @@
 
       nbvar_input = inputio_nbvar(inputobj)
 
-      F_field_lbls = ["FLND", "FLKU", "FLKR", "PHIS", "LUIM", "LUIN", "LLAK", "BLAK", "LDEP", "LRIM", "LRIN", "GICN", "SOCI", "SNO "]
-      F_bus_names = ["FLNDROW", "FLKUROW", "FLKRROW", "PHISROW", "LUIMROW", "LUINROW", "LLAKROW", "BLAKROW", "HLAKROW", "LRIMROW", "LRINROW", "GICNROW", "SOCIROT", "SNOROW "]
+      if (wb_get('model/Hgrid/Grd_yy_L', Grd_yinyang_L) /= WB_OK) istat = -1
 
-      call phy_get_field(F_basedir_S, F_basename_S, F_field_lbls, F_bus_names, F_nvars, F_istat)
-      istat = min(F_istat, istat)
+      if (Grd_yinyang_L) then
+         F_field_lbls = ["FLND", "FLKU", "FLKR", "PHIS", "LUIM", "LUIN", "LLAK", &
+                         "BLAK", "LDEP", "LRIM", "LRIN", "GICN", "SOCI", "SNO "]
+         F_bus_names = ["FLNDROW", "FLKUROW", "FLKRROW", "PHISROW", "LUIMROW", "LUINROW", "LLAKROW", &
+                        "BLAKROW", "HLAKROW", "LRIMROW", "LRINROW", "GICNROW", "SOCIROT", "SNOROW "]
+
+         call phy_get_field(F_basedir_S, F_basename_S, F_field_lbls, F_bus_names, F_nvars, F_istat)
+         istat = min(F_istat, istat)
+      end if
 
       if (istat < 0) then
          call physeterror('prep_phystep', 'error adding input initialization and forcing fields')

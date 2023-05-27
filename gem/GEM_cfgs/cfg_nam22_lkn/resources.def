@@ -7,7 +7,7 @@ BACKEND_XFER_Q=development
 BACKEND_DEFAULT_Q=development
 FRONTEND_DEFAULT_Q=development
 
-CANESM_NEXT_DEPEND=/canesm/runcycle/CanAM_GEM/restart
+CANESM_NEXT_DEPEND=/canesm/runcycle/model_run/restart
 
 INCREMENT=365d
 

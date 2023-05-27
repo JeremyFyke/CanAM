@@ -78,8 +78,7 @@
 
  &gem_cfgs
 
-  Tr3d_list_S =
-              'HU,hzd=1,mono=1,mass=0,min=0.',
+  Tr3d_list_S = 'HU,hzd=1,mono=1,mass=0,min=0.',
 /
 
  &dyn_fisl
@@ -88,7 +87,7 @@
   Schm_nblendyy   = 1
   Schm_itcn       = 2          ,
   Schm_itnlh      = 2          ,
-  Schm_hzdadw_L     = .true.
+  Schm_hzdadw_L   = .true.
   Schm_wload_L    = .false.     , Schm_psadj        = 1
   Schm_dry_mixing_ratio_L = .false.
 /
@@ -106,11 +105,11 @@
 /
 
  &inp
-  Inp_npes   = 37 ,
+  Inp_npes   = 49 ,
 /
 
  &out
-  Out3_etik_s     = "gcm18"   ,
+  Out3_etik_s     = "CanAM5"   ,
   Out3_lieb_levels= 5000., 4900., 4800., 4700., 4600., 4500., 4400., 4300., 4200., 4100.,
                     4000., 3900., 3800., 3700., 3600., 3500., 3400., 3300., 3200., 3100.,
                     3000., 2900., 2800., 2700., 2600., 2500., 2400., 2300., 2200., 2100.,
@@ -139,4 +138,5 @@
  canam_init_run_l = .true.
  zt = 2.0,
  zu = 10.0,
+ cplocn_l = .true.
 /

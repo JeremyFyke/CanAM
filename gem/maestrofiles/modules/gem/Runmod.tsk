@@ -10,9 +10,12 @@ if [[ ${BASE_ARCH} = Linux ]] ; then
    . r.load.dot mpich2
 fi
 
+if [[ ${MOD_GEM_ptopo_override} != "" ]] ; then
+   ptopo=${MOD_GEM_ptopo_override}
+elif
 # Obtain sequencer information and adjust settings file
-ptopo=$(nodeinfo -n ${SEQ_NODE} -f res | grep node\.cpu= | cut -d '=' -f 2)
-ptopo=22x8x1
+   ptopo=$(nodeinfo -n ${SEQ_NODE} -f res | grep node\.cpu= | cut -d '=' -f 2)
+fi
 
 # We currently do not allow over-comitting of OMP threads
 omp_nthreads=$(echo ${ptopo} | cut -d "x" -f 3)

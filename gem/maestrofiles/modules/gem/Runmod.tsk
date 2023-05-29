@@ -12,7 +12,7 @@ fi
 
 if [[ ${MOD_GEM_ptopo_override} != "" ]] ; then
    ptopo=${MOD_GEM_ptopo_override}
-elif
+else
 # Obtain sequencer information and adjust settings file
    ptopo=$(nodeinfo -n ${SEQ_NODE} -f res | grep node\.cpu= | cut -d '=' -f 2)
 fi

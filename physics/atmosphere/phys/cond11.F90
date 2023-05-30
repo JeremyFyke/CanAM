@@ -263,8 +263,8 @@
   real, intent(out),   dimension(ilg,ilev) :: zmratep !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg,ilev) :: zfsnow !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg,ilev) :: zmlwc !< Variable description\f$[units]\f$
-  real, intent(out),   dimension(ilg,ilev) :: qc !< Variable description\f$[units]\f$
-  real, intent(out),   dimension(ilg,ilev) :: rhc !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,ilev) :: qc !< Clear sky specific humidity\f$[units]\f$
+  real, intent(out),   dimension(ilg,ilev) :: rhc !< clear-sky relative humidity\f$[units]\f$
   real, intent(in),    dimension(ilg,ilev) :: cvar !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg,ilev) :: almx !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: almc !< Variable description\f$[units]\f$

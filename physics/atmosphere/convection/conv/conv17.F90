@@ -261,7 +261,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   !  wg * zg       grid slice of gathered values of z.
   !     ******************************************************************
   !
-  use phys_consts,      only: grav, rgas, rgasv, cpres, hv, depth
+  use phys_consts,      only: grav, rgas, rgasv, cpres, hv, depth, eps1, eps2, rw1, rw2, rw3
   use phys_parm_defs,   only: ap_c0fac
   use chem_params_mod,  only: nwflx, irnpos, chnrya, chnryb
   use tracers_info_mod, only: modl_tracers, iso2, iso4, ihpo, issa, issc, &
@@ -310,7 +310,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real, intent(in)     , dimension(ilg,ilev)        :: sgj  !< Eta-level for mid-point of the momentum layer \f$[unitless]\f$
   real, intent(in)     , dimension(ilg,ilev)        :: sgbj  !< Eta-level for base of momentum layers \f$[unitless]\f$
   real, intent(in)     , dimension(ilg)             :: radj  !< latitude \f$[radians]\f$
-  real, intent(in)     , dimension(ilg,ilev)        :: qrn   !< saturation mixing ratio\f$[kg/kg]\f$
+  real, intent(in)     , dimension(ilg,ilev)        :: qrn   !< saturation mixing ratio\f$[kg/kg]\f$ ! to remove if new calculation works instead
 
   real, intent(inout)  , dimension(ilg)             :: pcp !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg)             :: pcps !< Variable description\f$[units]\f$
@@ -333,7 +333,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real, intent(out) , dimension(ilg)                :: rsrol !< standardized r
   real, intent(out) , dimension(ilg)                :: plclrol !< pressure at LCL level
   real, intent(in)  , dimension(ilg)                :: phis    !< surface geopotential \f$[m2/sec2]\f$
-  real,  intent(out) , dimension(ilg)                :: capep   !< convective available potential energy, p \f$[J/kg]\f$
+  real,  intent(out) , dimension(ilg)               :: capep   !< convective available potential energy, p \f$[J/kg]\f$
 
   ! Fields required for wet deposition of gas-phase chemical species:
   real, dimension(ilg,nwflx), intent(out)           :: wflxrow
@@ -412,6 +412,12 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
 
   real, parameter :: zero = 0.
   !
+  !     * statement function to calculate saturation vapour pressure
+  !     * over water.
+  real :: esw
+  esw(ttt)    = exp(rw1 + rw2/ttt) * ttt ** rw3
+  
+  !
   !***************************************************
   !     * internal work fields:
   !***************************************************
@@ -443,6 +449,9 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real :: qdifr
   real :: rog
   real :: sdifr
+  real :: epslim
+  real :: estref
+  real :: etmp
 
   integer, parameter :: ntra_cnv = 6
   integer, parameter :: neqp = 13
@@ -480,7 +489,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real  , dimension(ilg)             :: wrk
   real  , dimension(ilg)             :: acor
   integer,dimension(ilg)             :: lcl
-  integer,dimension(ilg)             :: lel
+  integer,dimension(ilg)             :: lel !< level of neutral bouyancy for an undiluted parcel ascending from the base level\f$[1]\f$
   integer,dimension(ilg)             :: lon
   integer,dimension(ilg)             :: maxi
   integer,dimension(ilg)             :: ideep
@@ -569,6 +578,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real, dimension(ilg)               :: rs
   real, dimension(ilg)               :: patlcl
   real, dimension(ilg)               :: pl ! probability for lightning occurrence
+  real, dimension(ilg,ilev)          :: qse ! saturation mixing ratio everywhere
   !
   !     * work arrays for shallow convection adjustment.
   !
@@ -931,10 +941,30 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
          dpa(k,l) = 0.01 * pressg(k) * del(k,l)
       end do 
     end do
+    
+    ! Now I need saturation mixing ratio everywhere (qse), not just gathered (which is qs). 
+    ! Set up calculation as in cldprpc.F90, but using non-gathered arrays:
+    epslim = 0.001
+    do l = 1,ilev
+      do k = il1,il2
+         etmp = esw(t(il,k))
+         estref = p(il,k) * (1. - epslim)/(1. - epslim * eps2)
+         if (etmp < estref) then
+          est(il) = etmp
+         else
+           est(il) = estref
+        end if
+         if (k >= lel(il)) then
+           qse(il,k) = eps1 * est(il)/(p(il,k) - est(il))
+         else
+           qse(il,k) = q(il,k)
+         end if
+      end do
+    end do
       
     if (switch_lightning) then
        call lightning(capep,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
-                      qh,qrn,ilev,ilg,il1,il2,dpa,jt,maxg,msg,du,radj, &
+                      qh,qse,ilev,ilg,il1,il2,dpa,jt,maxg,msg,du,radj, &
                       r,rs,patlcl,pl,switch_gas_chem,phis)
       !
       ! instantaneous lightning fields:

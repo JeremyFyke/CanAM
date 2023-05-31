@@ -15,6 +15,7 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
   use em_scenarios_defs, only : ivtau
   use ctem_time,      only : month
   use phys_consts,    only : grav, tfrez, gtfsw, sicmin
+  use intervals,      only : lsday_prev
   use phybus
 
   use phy_options, only: debug_mem_L
@@ -38,6 +39,7 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
   real :: fwat !<
   real :: sandx !<
   real :: depthx !<
+  real :: largex
   integer :: ier !<
   integer :: indx !<
   integer :: n !<
@@ -663,8 +665,6 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
         phys_arrays%pbltrow(i) = real(ilev)
         phys_arrays%tcvrow (i) = real(ilev)
         phys_arrays%gtarow (i) = phys_arrays%gtrow(i)
-        phys_arrays%stmxrow(i) = phys_arrays%gtrow(i)
-        phys_arrays%stmnrow(i) = phys_arrays%gtrow(i)
      enddo
 
      do n = 1, ntrac
@@ -742,6 +742,16 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
         phys_arrays%newfrot = read_ent_bus_3d('FRAC_ENT', ni, ntld, ictem, trnch)
      end if
 
+  end if
+
+  ! Reset Daily minimum/maximum diagnostic fields
+  if (lsday_prev) then
+     largex = huge(largex)
+     phys_arrays%srhnrow(:) = largex
+     phys_arrays%srhxrow(:) = -largex
+     phys_arrays%stmxrow(:) = -largex
+     phys_arrays%stmnrow(:) = largex
+     phys_arrays%swxrow(:)  = -largex
   end if
 
  return

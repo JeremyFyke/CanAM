@@ -112,6 +112,7 @@ EOF
      ${TASK_BIN}/spltall ccctmp2
 
       ### Create mask/soil parameters to go into data description
+     desc_vars=(MASK DZG PORG FLND FLKU FLKR PLAT PLON CLON CLAT ZTIC ZTAC)
      if [[ ${mnt} -eq 0 ]]; then
         if [[ -f LO ]]; then
           echo "C*  NEWNAM ZLON"|${TASK_BIN}/ccc newnam LO PLON
@@ -125,7 +126,7 @@ EOF
           rm -f LA
         fi
 
-        for var in MASK DZG PORG FLND FLKU FLKR PLAT PLON CLON CLAT ZTIC ZTAC ; do
+        for var in ${desc_vars[@]} ; do
            if [[ -f $var ]] ; then
               cat $var >> griddesc.tmp
            fi
@@ -192,11 +193,13 @@ EOF
           mv tempo OMEG
         fi
 
-        if [[ -f GTO ]]; then
-          echo "C*  NEWNAM   GT"|${TASK_BIN}/ccc newnam GTO GT
-          sed -i '0,/ GTO /s//  GT /' .VARTABLE
-          rm -f GTO
-        fi
+        # Avoid doubly-listing fields in the data description superlabel
+        for var in ${desc_vars[@]} ; do
+           if [[ -f $var ]] ; then
+              rm -f $var
+              sed -i '/'$var'/d' .VARTABLE
+           fi
+        done
 
          # for all other steps of the month, all variables go to gs file
         while read line; do
@@ -211,17 +214,24 @@ EOF
       # put data description at the begining of each gs file
         if [[ ${file_out_suffix} -eq ${file_out_start} ]]; then
 
+          delt=${CanAM_delt%.*}
+          # Reset output intervals in units of model time-step
+          # get israd (steps of output frequency of accumulated variables)
+          israd=$((israd/delt))
+          # get isgg and isbeg (unit in steps)
+          isgg=$((isgg/delt))
+          isbeg=$((isbeg/delt))
           rm -f dummy parm.*
           echo " +PARM                                         "   > parm.txt
-          echo "    gem_settings.nml/outcfg.out                "  >> parm.txt
-          cat ${TASK_INPUT}/gem_settings                          >> parm.txt
-          cat ${SEQ_EXP_HOME}/config/${SEQ_CURRENT_CONTAINER}.cfg >> parm.txt
-          cat ${TASK_INPUT}/outcfg                                >> parm.txt
+          #echo "    gem_settings.nml/outcfg.out                "  >> parm.txt
+          #cat ${TASK_INPUT}/gem_settings                          >> parm.txt
+          #cat ${SEQ_EXP_HOME}/config/${SEQ_CURRENT_CONTAINER}.cfg >> parm.txt
+          #cat ${TASK_INPUT}/outcfg                                >> parm.txt
           echo "    nlat=${nlat}                               "  >> parm.txt
-          echo "    lonsl=${lonsl}                             "  >> parm.txt
+          echo "    lonsl=$(( lonsl - 1 ))                     "  >> parm.txt
           echo "    ilev=${ilev}                               "  >> parm.txt
           echo "    levs=$(( ilev + 1 ))                       "  >> parm.txt
-          echo "    delt=${CanAM_delt}                         "  >> parm.txt
+          echo "    delt=${delt}                               "  >> parm.txt
           echo "    isgg=${isgg}                               "  >> parm.txt
           echo "    isbeg=${isbeg}                             "  >> parm.txt
           echo "    israd=${israd}                             "  >> parm.txt
@@ -291,7 +301,8 @@ else
   setintx=cubique
 fi
 
-outfreq=${__CANAM_GEM_outfreq}
+issp=${issp:-21600}         # dynamic fields output interval in seconds
+outfreq=$(( issp / 3600 ))  # in hours
 
 mkdir -p ${DATAPATH}
 # Create an empty database (at $DATAPATH_DB), if one does not yet exist
@@ -309,5 +320,6 @@ for mm in $(seq ${RUNCYCLE_start_month} ${RUNCYCLE_stop_month}) ; do
 done
 
 wait
+rm -rf ${TASK_WORK}/monthly_convert_00
 
 echo "model history files in CCCma format created"

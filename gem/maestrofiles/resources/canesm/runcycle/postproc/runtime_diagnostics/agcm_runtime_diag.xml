@@ -1,0 +1,12 @@
+<?xml version="1.0" ?>
+<NODE_RESOURCES>
+  <BATCH
+      machine="${FRONTEND}"
+      memory="80G"
+      mpi="1"
+      queue="${FRONTEND_DEFAULT_Q}"
+      wallclock="180"
+      soumet_args="-tmpfs 64G -shell bash"
+  />
+  <ABORT_ACTION name="stop"/>
+</NODE_RESOURCES>

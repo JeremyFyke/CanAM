@@ -1,6 +1,13 @@
 <MODULE name="postproc">
 
+  <SUBMITS sub_name="runtime_diagnostics"/>
   <SUBMITS sub_name="diagnostics"/>
+
+  <FAMILY name="runtime_diagnostics">
+    <SUBMITS sub_name="agcm_runtime_diag" />
+    <TASK name="agcm_runtime_diag" />
+  </FAMILY>
+
   <TASK name="diagnostics">
     <SUBMITS sub_name="pooling"/>
     <SUBMITS sub_name="spltdiag"/>

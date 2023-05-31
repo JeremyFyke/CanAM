@@ -89,10 +89,20 @@ if [[ $runlength == *D ]] ; then
 else
   runlength=${runlength%H}
 fi
-runlength_m1=$(( runlength - __CANAM_GEM_outfreq ))
+isbeg_hr=$(( isbeg / 3600 ))
+israd_hr=$(( israd / 3600 ))
+issp_hr=$(( issp / 3600 ))
+if [[ $isgg -lt $isbeg ]] ; then
+  outfreq=${issp_hr}
+else
+  outfreq=${isbeg_hr}
+fi
+runlength_m1=$(( runlength - issp_hr ))
 sed -i 's/laststep_m1/'"${runlength_m1}"'/g' ${TASK_WORK}/outcfg.out
 sed -i 's/laststep/'"${runlength}"'/g' ${TASK_WORK}/outcfg.out
-sed -i 's/outfreq/'"${__CANAM_GEM_outfreq}"'/g' ${TASK_WORK}/outcfg.out
+sed -i 's/outfreq/'"${outfreq}"'/g' ${TASK_WORK}/outcfg.out
+sed -i 's/isbeg_hr/'"${isbeg_hr}"'/g' ${TASK_WORK}/outcfg.out
+sed -i 's/israd_hr/'"${israd_hr}"'/g' ${TASK_WORK}/outcfg.out
 
 cp ${TASK_WORK}/outcfg.out ${TASK_OUTPUT}/outcfg.out
 

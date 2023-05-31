@@ -119,17 +119,24 @@
       kount = kstart
       if (mynode == 0) write (*, *) 'Initial physics step count = ', kount
 
+      ! Convert from units of seconds to unit of model time-step
       icsw  = max(1,nint(icsw / delt))  ! 1 hour
       iclw  = max(1,nint(iclw / delt))  ! 1 hour
       isbeg = max(1,nint(isbeg / delt)) ! 1 day
-      isgg  = max(1,nint(isgg / delt))  ! 1/2 day
       israd = max(1,nint(israd / delt)) ! 6 or 24 hrs output for gemlam cryj
-      issp  = max(1,nint(issp / delt))  ! 1/2 day
-      istr  = max(1,nint(istr / delt))  ! 1 day
+      lsrad_prev = .true.
+      lsbeg_prev = .true.
+      lsday_prev = .true.
 
    else
       ! Increment physics step count
       kount = kount + 1
+
+      ! Save the state of selected interval switches in the previous model time-step
+      ! before the call to saving9
+      lsrad_prev = (lclw .or. lcsw)
+      lsbeg_prev = lsbeg
+      lsday_prev = lsday
    end if
 !
    if (diag_options%use_cosp) then

@@ -1,0 +1,10 @@
+#!/bin/bash
+#
+
+#-----------------------------------------
+set -x
+#Runtime diagnostics job
+CCC_TMPFSDIR=${CCC_TMPFSDIR:-${PBSTMPFSDIR}}
+
+year_rtdiag_start=$runyear
+source ${TASK_BIN}/rtd_diag_script

@@ -15,7 +15,7 @@
                         evprol,frhrol,frkrol,frsrol,                          &
                         mltirol,mltsrol,raclrol,rainrol,                      &
                         sacirol,saclrol,snowrol,subrol,sedirol,               &
-                        qtnc,hmnnc, switch_use_tke,qrn)
+                        qtnc,hmnnc, switch_use_tke)
   !
   !     * aug 27/2020 - m.lazare/      new version supporting tke (xlmtke and
   !     *               n.mcfarlane.   svartke added, along with itke switch).
@@ -256,7 +256,6 @@
   real, intent(in),    dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
   real, intent(out),   dimension(ilg,ilev) :: qlwc !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg,ilev) :: qiwc !< Variable description\f$[units]\f$
-  real, intent(out),   dimension(ilg,ilev) :: qrn !< saturation mixing ratio\f$[kg/kg]\f$
   !
   real, intent(in),    dimension(ilg,ilev) :: dqldt !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg,ilev) :: zfevap !< Variable description\f$[units]\f$
@@ -889,10 +888,6 @@
           rhc(il,jk) = rh(il,jk)
         end if
       end if
-      !
-      ![CW] added for use in lightning subroutine
-      dsrn(il,jk) = 1./(1.- qv(il,jk))
-      qrn(il,jk) = qc(il,jk) ! * dsrn(il,jk)
       !
       !       * diagnose liquid water static energy and total water
       !       * in the clear-sky environment of the cloud.

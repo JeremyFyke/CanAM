@@ -735,7 +735,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   real,   dimension(ilg,ilev)         :: qc !<
   real,   dimension(ilg,ilev)         :: rhc !<
   real,   dimension(ilg,ilev)         :: qcwvar !<
-  real,   dimension(ilg,ilev)         :: qrn !< saturation mixing ratio\f$[kg/kg]\f$
   real,   dimension(ilg,ilev)         :: dz !<
   real,   dimension(ilg,ilev)         :: ozchm !<
   real,   dimension(ilg,ilev)         :: o3phs
@@ -1036,7 +1035,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
                     qlwc, qiwc, qc, rhc, dshj, shj, shtj, dzth, snow, rainls,     &
                     qcwvar, zfevap, zmratep, zfsnow, zmlwc, zfrain, zfsubl, zcdn, &
                     clrfr, clrfs, rmixrol, smixrol, rrefrol, srefrol, qtn, hmn,   &
-                    il1, il2, lev, dtadv, ipam, saverad, qrn)
+                    il1, il2, lev, dtadv, ipam, saverad)
   !=======================================================================
   !
   call xtchem(phys_arrays, throw, qrow, xrow, pressg, dlonrow, radj, dshj, &
@@ -1097,7 +1096,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
                   prerow, depbrol, gustrol,                                   &
                   utendcv, vtendcv, ozchm, hno3phs, nh3phs, nh4phs,           &
                   il1, il2, delt, dtadv, jlat, kount, itrac, ipam, lstag,     &
-                  saverad, save3hr, ishf, msg, qrn)
+                  saverad, save3hr, ishf, msg)
 
 !
   if (phys_options%carbon .and. phys_options%specified_co2) then

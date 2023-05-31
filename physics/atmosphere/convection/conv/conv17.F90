@@ -21,7 +21,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   ! Additional optional variable used by lightning and/or gas-phase chemistry:
                    emlnrol, elnirol, elcgrol, elccrol, elitrol, olitrol, &
                    plclrol, rrol, rsrol, wflxrow, radj, switch_gas_chem, &
-		   switch_lightning, capep, phis,qrn)
+		   switch_lightning, capep, phis)
   !
   !     * feb 27/2017 - m.lazare.    nups removed.
   !     * jun 24/2013 - k.vonsalzen/ new routine for gcm18:
@@ -310,8 +310,6 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real, intent(in)     , dimension(ilg,ilev)        :: sgj  !< Eta-level for mid-point of the momentum layer \f$[unitless]\f$
   real, intent(in)     , dimension(ilg,ilev)        :: sgbj  !< Eta-level for base of momentum layers \f$[unitless]\f$
   real, intent(in)     , dimension(ilg)             :: radj  !< latitude \f$[radians]\f$
-  real, intent(in)     , dimension(ilg,ilev)        :: qrn   !< saturation mixing ratio\f$[kg/kg]\f$ ! to remove if new calculation works instead
-
   real, intent(inout)  , dimension(ilg)             :: pcp !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg)             :: pcps !< Variable description\f$[units]\f$
   real, intent(out)    , dimension(ilg)             :: tcv !< Variable description\f$[units]\f$
@@ -412,12 +410,6 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
 
   real, parameter :: zero = 0.
   !
-  !     * statement function to calculate saturation vapour pressure
-  !     * over water.
-  real :: esw
-  esw(ttt)    = exp(rw1 + rw2/ttt) * ttt ** rw3
-  
-  !
   !***************************************************
   !     * internal work fields:
   !***************************************************
@@ -452,6 +444,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real :: epslim
   real :: estref
   real :: etmp
+  real :: ttt
 
   integer, parameter :: ntra_cnv = 6
   integer, parameter :: neqp = 13
@@ -578,7 +571,8 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real, dimension(ilg)               :: rs
   real, dimension(ilg)               :: patlcl
   real, dimension(ilg)               :: pl ! probability for lightning occurrence
-  real, dimension(ilg,ilev)          :: qse ! saturation mixing ratio everywhere
+  real, dimension(ilg)               :: est
+  real, dimension(ilg,ilev)          :: qse ! saturation mixing ratio everywhere [kg/kg]
   !
   !     * work arrays for shallow convection adjustment.
   !
@@ -591,8 +585,14 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   integer,dimension(ilg)             :: iclos
   integer,dimension(ilg)             :: ishall
   integer,dimension(ilg)             :: lpbl
-
+  !
+  !     * statement function to calculate saturation vapour pressure
+  !     * over water.
+  real :: esw
+  esw(ttt)    = exp(rw1 + rw2/ttt) * ttt ** rw3
+  
   c0fac = ap_c0fac
+  
   !-----------------------------------------------------------------------
   !     * initialize necessary arrays.
   !
@@ -947,17 +947,17 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     epslim = 0.001
     do l = 1,ilev
       do k = il1,il2
-         etmp = esw(t(il,k))
-         estref = p(il,k) * (1. - epslim)/(1. - epslim * eps2)
+         etmp = esw(t(k,l))
+         estref = p(k,l) * (1. - epslim)/(1. - epslim * eps2)
          if (etmp < estref) then
-          est(il) = etmp
+          est(k) = etmp
          else
-           est(il) = estref
+           est(k) = estref
         end if
-         if (k >= lel(il)) then
-           qse(il,k) = eps1 * est(il)/(p(il,k) - est(il))
+         if (l >= lel(k)) then
+           qse(k,l) = eps1 * est(k)/(p(k,l) - est(k))
          else
-           qse(il,k) = q(il,k)
+           qse(k,l) = q(k,l)
          end if
       end do
     end do

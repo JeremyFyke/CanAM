@@ -154,17 +154,17 @@ subroutine lightning (cape,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
   ! Then compute lightning flash rate (flshgat in flashes/sec/km^2) from the probability occurence result
   ! (pl), based on observed mean ISS LIS flash rate and occurrence:
   do i=il1,il2
-     litmod(i) = b0 + b1*capes(i) + b2*lcls(i) + b3*rs(i) + b4*capes(i)*lcls(i) + &
+     if (ele(i)<1500.) then
+        litmod(i) = b0 + b1*capes(i) + b2*lcls(i) + b3*rs(i) + b4*capes(i)*lcls(i) + &
                  b5*capes(i)*rs(i) + b6*lcls(i)*rs(i)
+     else
+        litmod(i) = b0 + b1*capes(i) + b3*rs(i) + b4*capes(i)*lcls(i) + b5*capes(i)*rs(i) + b6*lcls(i)*rs(i) ! remove main lcl term in the mountains
+     endif       
      pl(i) = exp(litmod(i)) / (1.0 + exp(litmod(i)))
-     
-     if (ele(i)>1500) then    ! set an upper limit in the mountains (if topography > 1500 m)
-        pl(i)=min(pl(i),0.051)
-     endif   
      
      if (pl(i) > 0.05 .and. cape(i) > 0.) then  ! if probability is > 0.05 and cape > 0, then lightning flash occurs:
         litocc(i)=1
-        flshgat(i)=pl(i)*100.0	! roughly 1% (0.01) flash occurance probability corresponds with ~1(or 20) flashes/year/km^2 in the LIS obs.
+        flshgat(i)=pl(i)*500.0	! roughly 1% (0.01) flash occurance probability corresponds with ~1(or 20) flashes/year/km^2 in the LIS obs.
      else
         litocc(i)=0
         flshgat(i)=0.0

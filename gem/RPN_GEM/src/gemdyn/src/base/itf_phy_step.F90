@@ -47,12 +47,20 @@
 
       integer,external :: itf_phy_prefold_opr
 
-      integer :: err_input, err_step, err_smooth, err
+      integer :: err_geom, err_input, err_step, err_smooth, err
       logical :: cloudobj
 
 !
 !     ---------------------------------------------------------------
 !
+      if (F_step_kount == 0) then
+         call itf_phy_geom (err_geom)
+         if (NTR_Tr3d_ntr > 0) then
+            err = wb_put('itf_phy/READ_TRACERS', &
+                                NTR_Tr3d_name_S(1:NTR_Tr3d_ntr))
+         end if
+      end if
+
       if ( Rstri_user_busper_L .and. (F_step_kount == 0) ) return
 
       call gtmg_start ( 40, 'PHYSTEP', 1 )
@@ -60,10 +68,6 @@
       if (Lun_out > 0) write (Lun_out,1001) F_lctl_step
 
       if (F_step_kount == 0) then
-         if (NTR_Tr3d_ntr > 0) then
-            err = wb_put('itf_phy/READ_TRACERS', &
-                                NTR_Tr3d_name_S(1:NTR_Tr3d_ntr))
-         end if
          select case (Schm_phycpl_S)
          case ('RHS')
             phy_cplm(:,:) = 0.

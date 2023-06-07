@@ -50,7 +50,7 @@
 #include <rmnlib_basics.hf>
 
       type(vgrid_descriptor) :: vcoord, vcoordt
-      integer :: err_geom, err,zuip,ztip,vtype
+      integer :: err,zuip,ztip,vtype
       integer, dimension(:), pointer :: ip1m, ip1t
       real :: zu,zt,gwd_sig,lhn_sig
       real, dimension(:,:), pointer :: ptr2d
@@ -102,8 +102,6 @@
 
       if (Lun_out > 0) write(Lun_out,1000)
 
-      call itf_phy_geom (err_geom)
-
 ! Collect the list of potentialy requested output physics vars
       n = 0
       varlist_S(:) = ' '
@@ -128,9 +126,6 @@
       err= min(wb_put('itf_phy/TLIFT'       , tlift        , WB_REWRITE_AT_RESTART), err)
       err= min(wb_put('itf_phy/DYNOUT'      , Out3_accavg_L, WB_REWRITE_AT_RESTART), err)
       err= min(wb_put('itf_phy/slt_winds'   , Adz_slt_winds, WB_REWRITE_AT_RESTART), err)
-
-      err= min(wb_put('itf_phy/Step_total'  , Step_total,    WB_REWRITE_AT_RESTART), err)
-      err= min(wb_put('itf_phy/Step_initial', Step_initial,  WB_REWRITE_AT_RESTART), err)
 
 ! Complete physics initialization (see phy_init for interface content)
 

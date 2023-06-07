@@ -84,7 +84,7 @@ subroutine nlclmx8(xrow, qh, th, p, z, zf, dshj, shxkj, &
   real :: qcwx
   real :: qiwc
   real :: qlwc
-  real :: qtnadj
+  real*8 :: qtnadj
   real :: qv
   real :: qve
   real :: qvn
@@ -94,7 +94,6 @@ subroutine nlclmx8(xrow, qh, th, p, z, zf, dshj, shxkj, &
   real :: tn
   real :: tpot
   real :: tpv
-  real :: tqflxt
   real*8 :: tqflxt_8
   real :: tv
   real :: tvpot
@@ -213,7 +212,6 @@ subroutine nlclmx8(xrow, qh, th, p, z, zf, dshj, shxkj, &
         hmnmin(il) = min(hmnmin(il),hmn(il,l + 1))
         thflxt = min(thflx(il),shflx(il) + ysec * hmnmin(il)/dtfac)
         qtmin(il) = min(qtmin(il),qt(il,l + 1))
-        tqflxt = min(tqflx(il),sqflx(il) + ysec * qtmin(il)/dtfac)
         tqflxt_8 = min(tqflx(il),sqflx(il) + dble(ysec * qtmin(il))/dtfac)
         hmnn(il) = weigh * hmn(il,l + 1) + (1. - weigh) * hint(il)/dsmix(il) &
                    + dtfac * (shflx(il) - thflxt)
@@ -367,9 +365,12 @@ subroutine nlclmx8(xrow, qh, th, p, z, zf, dshj, shxkj, &
         weigh = min(max(tau(il)/(tau(il) + dt),zero),one)
         hmnn(il) = weigh * hmn(il,l) + (1. - weigh) * hint(il)/dsmix(il) &
                    + dtfac * shflx(il)
-        qtnadj = qt(il,l) + acor(il) * ((1. - weigh) * (qint(il)/ &
-                 dsmix(il) - qt(il,l)) + dtfac * sqflx(il))
-        qtn (il) = qtnadj
+        qtnadj = dble(acor(il)) * ((1.0d0 - dble(weigh)) * &
+                 (dble(qint(il)) / dble(dsmix(il)) - dble(qt(il,l))) + &
+                 dble(dtfac) * dble(sqflx(il)))
+!        qtnadj = qt(il,l) + acor(il) * ((1. - weigh) * (qint(il)/ &
+!                 dsmix(il) - qt(il,l)) + dtfac * sqflx(il))
+        qtn (il) = real(dble(qt(il,l)) + qtnadj)
         if (qtn(il) <= 0. ) call wrn('NLCLMX8', - 2)
         !         qtn(il)=max(qtn(il),0.)
         !
@@ -440,10 +441,10 @@ end subroutine nlclmx8
 !! Changes made before git 2018 and git version control can be found \ref nlclmx8_change_log "here" while changes after
 !! this time can be found in git (logs and histories)
 !!
-!> \file 
+!> \file
 !> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
-!! 
-!!<table> 
+!!
+!!<table>
 !!<caption id="nlclmx8_change_log">Changelog for nlclmx8</caption>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
 !!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>

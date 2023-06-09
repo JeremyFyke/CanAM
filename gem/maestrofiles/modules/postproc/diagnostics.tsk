@@ -56,7 +56,6 @@ echo chunk_size=$chunk_size
 year=${runyear}
 diag_uxxx=da
 diagpath=${DATAPATH}
-datatype=${CANESM_datatype}
 plid="$(printf "%10.2f" $plid)" # 10-character plid
 
 debug=${CanDIAG_debug}

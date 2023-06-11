@@ -10,7 +10,7 @@
     use agcm_types_mod,  only : options => phys_options
     use agcm_types_mod,  only : diag_options => phys_diag
     use compar,          only : nrmfld, kextt, isdust, isdiag, isdnum
-    use msizes,          only : ntld, ilev, ilg, ntrac, im
+    use msizes,          only : ntld, ilev, ilevp2, ilg, ntrac, im
     use psizes_19,       only : levoz, levox, levsa, ictemp1, icanp1
     use psizes_19,       only : ictem, ican, ignd, levozc, levwf, levair, nlklm, nrfp
     use rdmod,           only : nbs, nbl

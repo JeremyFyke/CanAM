@@ -19,7 +19,7 @@
   use agcm_types_mod, only : options => phys_options
   use agcm_types_mod, only : diag_options => phys_diag
   use compar,     only : nrmfld, kextt, isdust, isdiag, isdnum
-  use msizes,     only : ntraca, ntracn, ntld, ilev, ilg, ntrac, im
+  use msizes,     only : ntraca, ntracn, ntld, ilev, ilevp2, ilg, ntrac, im
   use psizes_19,  only : ictem, ican, ignd, levozc, levwf, levair, nlklm, nrfp
   use psizes_19,  only : nbs, nbl, levsa, levox, levoz
   use tracers_info_mod, only: modl_tracers, num_agcm_tracers, indxa, indxna

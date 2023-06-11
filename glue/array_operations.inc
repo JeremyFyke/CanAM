@@ -21,8 +21,6 @@
 #  define PACKING_OPTION .true.
 #endif
 
-#define ILEVP2  ILEV + 2
-
 ! This block is used for declaring the Phys_arrays derived type components in the agcm_types module
 #if defined(PHYARRDCL)
 

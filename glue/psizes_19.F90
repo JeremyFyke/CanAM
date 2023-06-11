@@ -186,6 +186,9 @@ module psizes_19
    integer, parameter :: ipph_re = 0
    integer, parameter :: ivers = 1
 
+   integer :: izpblt  ! Number of diagnostic PBL thermodynamic state levels
+   integer :: izpblm  ! Number of diagnostic PBL momentum state levels
+
 contains
 
   subroutine inparms_16(ipid)

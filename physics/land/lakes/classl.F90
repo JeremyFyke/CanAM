@@ -4,10 +4,11 @@
 !! @author Routine author name(s)
 !
 subroutine classl (hlak, llak, blak, nlak, tlak, &
-                   t0, hdpth, lkiceh, sniceh, roficeh, tsed, &
+                   t0, tslk, hdpth, lkiceh, sniceh, roficeh, tsed, &
                    expw, dtemp, tke, delu, gred, rhomix, &
                    sno, rhosno, tsnow, albsno, wsnow, &
-                   cdh, cdm, qsens, tflux, qevap, evap, qflux, &
+                   cdh, cdm, z0_momentum, z0_heat, &
+                   qsens, tflux, qevap, evap, qflux, &
                    evppot, evapb, gt, qsurf, drag, tcsnow, gsnow, &
                    st, su, sv, sq, sh, qlwavg, alvs, alir, &
                    fsgl, flgl, hfsl, hevl, hmfl, htcl, &
@@ -18,7 +19,7 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
                    zdiagm, zdiagh, r, tr, s, ts, rhosni, radj, &
                    asvdat, asidat, fsdb, fsfb, fssb, refsn, bcsn, &
                    ilg, il1, il2, jl, nlakmax, islfd, izref, itg, &
-                   ials, nbs, isnoalb, igl)
+                   ials, nbs, isnoalb, igl, flx_skin, relax_lake, cslm_mod)
   !
   !=======================================================================
   !     * apr 06/18 - m.mackay.   - reset sniceh if ice has completely melted
@@ -94,6 +95,7 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   real, intent(in),dimension(ilg) :: llak !< Variable description\f$[units]\f$
   real, intent(in),dimension(ilg) :: blak !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: t0 !< Variable description\f$[units]\f$
+  real, intent(inout),dimension(ilg) :: tslk !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: hdpth !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: lkiceh !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: sniceh !< Variable description\f$[units]\f$
@@ -128,6 +130,8 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   integer, intent(in) :: nbs   !< Number of wavelength intervals for solar radiative transfer \f$[unitless]\f$
   integer, intent(in) :: isnoalb !< Variable description\f$[units]\f$
   integer, intent(in) :: igl !< Variable description\f$[units]\f$
+  integer, intent(in) :: relax_lake !< nudge/bias correction flag (1,2) \f$[unitless]\f$
+  logical, intent(in) :: cslm_mod !< modified/standard cslm (.true. or .false.) \f$[unitless]\f$
   !
   ! ----* input fields *------------------------------------------------
   !
@@ -183,6 +187,8 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   real, intent(inout),dimension(ilg) :: rofn !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: cdh !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: cdm !< Variable description\f$[units]\f$
+  real, intent(inout),dimension(ilg) :: z0_momentum !< Variable description\f$[units]\f$
+  real, intent(inout),dimension(ilg) :: z0_heat !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: qsens !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: tflux !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: qevap !< Variable description\f$[units]\f$
@@ -203,6 +209,7 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   real, intent(inout),dimension(ilg) :: qlwavg !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: alvs !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: alir !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: flx_skin !< heating/cooling flux applied to top of skin-layer \f$[W/m^2 = J/s]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -248,6 +255,8 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   real,dimension(ilg) :: cq3bi
   real,dimension(ilg) :: cdhl
   real,dimension(ilg) :: cdml
+  real,dimension(ilg) :: z0_momentum_lake
+  real,dimension(ilg) :: z0_heat_lake
   real,dimension(ilg) :: hrpcpl
   real,dimension(ilg) :: hspcpl
   real,dimension(ilg) :: hconv
@@ -341,6 +350,8 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   real, dimension(ilg) :: qmelts
   real, dimension(ilg) :: cdhs
   real, dimension(ilg) :: cdms
+  real, dimension(ilg) :: z0_momentum_snow
+  real, dimension(ilg) :: z0_heat_snow
   real, dimension(ilg) :: ribs
   real, dimension(ilg) :: cfluxs
   real, dimension(ilg) :: ftemps
@@ -457,6 +468,12 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   real :: qsed
   real :: xxx
   integer, parameter :: dp = selected_real_kind(15,307)
+
+  real, dimension(ilg) :: flgla
+  real, dimension(ilg) :: hfsla
+  real, dimension(ilg) :: hevla
+  real, dimension(ilg) :: qsurfla
+
   ! tst  real(dp) :: tbar,rho1,rho2,tc1,tc2
   !
   ! sediment properties  ------------------------------------------------
@@ -488,17 +505,29 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
     fice(i) = min(icelim,lkiceh(i))/icelim    ! cmdm
     ftot(i) = 1.0
     if (sno(i) > 0.0) then
-      zsnow(i) = sno(i)/rhosno(i)
-      if (zsnow(i) >= (snolim - 0.00001)) then
-        fls(i) = 1.0
-      else
-        fls(i) = zsnow(i)/snolim
-        zsnow(i) = snolim
-        wsnow(i) = wsnow(i)/fls(i)
-      end if
+       zsnow(i) = sno(i)/rhosno(i)
+       ! In the default scheme, the snow is not restricted to be only over ice
+       ! frequently, the snow fraction, fls, can be the greater than fice and so over water
+       if(cslm_mod) then
+          if (zsnow(i) >= (snolim - 0.00001)) then
+             fls(i)=min(fice(i),1.) ! limit fls to be over ice
+          else
+             fls(i) = min(fice(i),1.)*zsnow(i)/snolim
+             zsnow(i) = snolim
+             wsnow(i) = wsnow(i)/fls(i)
+          end if
+       else
+          if (zsnow(i) >= (snolim - 0.00001)) then
+             fls(i) = 1.0
+          else
+             fls(i) = zsnow(i)/snolim
+             zsnow(i) = snolim
+             wsnow(i) = wsnow(i)/fls(i)
+          end if
+       endif
     else
-      zsnow(i) = 0.0
-      fls(i) = 0.0
+       zsnow(i) = 0.0
+       fls(i) = 0.0
     end if
     if (s(i) > 0.0) then
       if (lkiceh(i) >= delskin) then
@@ -561,6 +590,9 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
     trpcn (i) = 0.
     cdms  (i) = 0.
     cdhs  (i) = 0.
+    z0_momentum_snow  (i) = 0.
+    z0_heat_snow  (i) = 0.
+    cdhs  (i) = 0.
     drags (i) = 0.
     tzeros(i) = 0.
     qzeros(i) = 0.
@@ -616,7 +648,9 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
                zdiagm,zdiagh,ta,qa,va,izref,ilg,il1,il2,igl,jl)
   call tsolve(isnow,fls, &
               qswns,qlwos,qtransl,qsenss,qevaps,evaps, &
-              tzeros,qzeros,gsnow,qmelts,cdhs,cdms,ribs,cfluxs, &
+              tzeros,qzeros,gsnow,qmelts,cdhs,cdms, &
+              z0_momentum_snow, z0_heat_snow, &
+              ribs,cfluxs, &
               ftemps,fvaps,ilmos,ues,hs, &
               qlwin,tpota,qa,va,padry,rhoair, &
               alvssn,alirsn,cribs,cphchs,cevap,tvirta, &
@@ -788,7 +822,8 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   !-----------------------------------------------------------------------
   !     * lake drag coefficients
   !
-  call drcoefl (cdml,cdhl,dragl,va,t0,ta,qa,pres,zrefm,zrefh,fice, &
+  call drcoefl (cdml, z0_momentum_lake,z0_heat_lake, &
+               cdhl,dragl,va,t0,ta,qa,pres,zrefm,zrefh,fice, &
                 fls,ilg,il1,il2)
   !-----------------------------------------------------------------------
   !     * total solar radiation, and water friction velocity
@@ -819,13 +854,14 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   ! --- * compute surface energy balance for current timestep and step
   ! --- * forward skin temp t0.  compute ice cover in skin layer.
   !
-  call tsolvl(tlak,t0,lkiceh,q0,f0,qsurfl, &
+  call tsolvl(tlak,t0,tslk,lkiceh,q0,f0,qsurfl, &
               fsgl,flgl,hfsl,hevl,qfl,alvsl,alirl, &
               qswin,qlwin,csz,ta,qa,va,pres,rhoair,cdhl, &
               gzerosl,qtransl,htcl,fls,fice,albw,albi, &
               cq1a,cq1b,cq2a,cq2b,cq3a,cq3b, &
               cq1bi,cq2bi,cq3bi,g0, &
-              nlakmax,ilg,il1,il2)
+              nlakmax,ilg,il1,il2,flx_skin,relax_lake,cslm_mod, &
+              flgla,hfsla,hevla,qsurfla,llak)
   !
   !-----------------------------------------------------------------------
   ! --- * compute solar flux (qflx) for current timestep
@@ -1076,8 +1112,9 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
       !          print*, "MIXING UNDER ICE"
       do j = 1,jmix
         ztop = delskin + (j - 1) * delzlk
-        if (icebot <= ztop) then
-          tlak(i,j) = tmix
+        if (icebot <= ztop) then 
+             if (.not. cslm_mod) tlak(i,j) = tmix ! turn off mixing under lake ice to prevent
+                                                  ! ice from getting stuck at level interfaces
         end if
       end do ! loop 530
     end if
@@ -1200,12 +1237,19 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   !
   do i = il1,il2
     cdm(i) = fls(i) * cdms(i) + (1.0 - fls(i)) * cdml(i)
+    z0_momentum(i) = fls(i) * z0_momentum_snow(i) + (1.0 - fls(i)) * z0_momentum_lake(i)
+    z0_heat(i) = fls(i) * z0_heat_snow(i) + (1.0 - fls(i)) * z0_heat_lake(i)
     cdh(i) = fls(i) * cdhs(i) + (1.0 - fls(i)) * cdhl(i)
     drag(i) = fls(i) * drags(i) + (1.0 - fls(i)) * dragl(i)
     zom(i) = zrefm(i)/exp(vkc/sqrt(drag(i)))
     zoh(i) = zom(i)/3.0
-    tsurf(i) = fls(i) * tzeros(i) + (1.0 - fls(i)) * t0(i)
-    qsurf(i) = fls(i) * qzeros(i) + (1.0 - fls(i)) * qsurfl(i)
+    if(cslm_mod) then
+       tsurf(i) = fls(i) * tzeros(i) + (1.0 - fls(i)) * tslk(i)
+       qsurf(i) = fls(i) * qzeros(i) + (1.0 - fls(i)) * qsurfla(i)
+    else
+       tsurf(i) = fls(i) * tzeros(i) + (1.0 - fls(i)) * t0(i)
+       qsurf(i) = fls(i) * qzeros(i) + (1.0 - fls(i)) * qsurfl(i)
+    endif
     alvs(i) = fls(i) * alvssn(i) + (1.0 - fls(i)) * alvsl(i)
     alir(i) = fls(i) * alirsn(i) + (1.0 - fls(i)) * alirl(i)
   end do
@@ -1251,15 +1295,22 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
     hevs(i) = fls(i) * qevaps(i)
     htcs(i) = htcs(i) - (fls(i) * gzerosl(i))
     htcl(i) = htcl(i) + (fls(i) * gzerosl(i))
-    qlwavg(i) = fls(i) * qlwos(i) + (1.0 - fls(i)) * qlwin(i) - flgl(i)
-    qsens(i) = hfsl(i) + hfss(i)
+    if(cslm_mod) then
+       qlwavg(i) = fls(i) * qlwos(i) + (1.0 - fls(i)) * qlwin(i) - flgla(i)
+       qsens(i) = hfsla(i) + hfss(i)
+       qevap(i) = hevla(i) + hevs(i)
+       gt(i) = fls(i) * tzeros(i) + (1.0 - fls(i)) * tslk(i)
+    else
+       qlwavg(i) = fls(i) * qlwos(i) + (1.0 - fls(i)) * qlwin(i) - flgl(i)
+       qsens(i) = hfsl(i) + hfss(i)
+       qevap(i) = hevl(i) + hevs(i)
+       gt(i) = fls(i) * tzeros(i) + (1.0 - fls(i)) * t0(i)
+    endif
     tflux(i) = - qsens(i)/(rhoair(i) * sphair)
-    qevap(i) = hevl(i) + hevs(i)
     evap(i) = qfl(i) + qfn(i)
     qflux(i) = - evap(i)/rhoair(i)
     evppot(i) = evap(i)
     evapb(i) = 1.0
-    gt(i) = fls(i) * tzeros(i) + (1.0 - fls(i)) * t0(i)
   end do
   !
   return

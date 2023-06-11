@@ -326,7 +326,7 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
   !   allows us not to use the implicit scheme in the deposition.
   ! - the efficiency factor taufac is only used when the option iwflg=-1 is
   !   used.  otherwise, the new factor out front of the drag is:
-  !                   (l**2/4ab) * (b*gphil/l**2) = gphil/4a ~ gphil*0.25*sigx/env
+  !             (l**2/4ab) * (b*gphil/l**2) = gphil/4a ~ gphil*0.25*sigx/env
   !
   !       where gphil (eq 6.6 phillips, 1984) is a constant which depends
   !             on mountain sharpness it has a value in the range 1<= gphil <=2.
@@ -727,18 +727,17 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
   !     * gphil    = mountain sharpness number
   !     * cdblk    = drag coefficient for low-level blocking
 
-  data    vmin  /    2.0 /, v0       / 1.e-10 /, &
-         taufac/ 1.0e-5 /, hmin     /   3.0 /, &
+  data   vmin  /    2.0 /, v0       / 1.e-10 /, &
+         taufac/ 1.0e-5 /, hmin     /    3.0 /, &
          zero  /    0.0 /, un       /    1.0 /, &
          grav  /9.80616 /, dmpscal  / 6.5e+6 /, radea /6.37e+6/, &
-         gphil /1.0/, cdblk2d /1.0/, cdblk3d /0.5/, &
-         enhance /3.0/
+         cdblk2d  /  1.0/, cdblk3d  /     0.5/, enhance /3.0/
   !
-  data    bvfmin /1.e-10/
+  data   bvfmin  /1.e-10/
   !-----------------------------------------------------------------------
 
 
-  !     mc for ogw -> for conservation make imcons=1 otherwise imcons=0
+  ! mc for ogw -> for conservation make imcons=1 otherwise imcons=0
   imcons = 1
   omega2 = 2. * 7.2722e-5
 
@@ -769,16 +768,31 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
 
 
   !
-  !     * override gcm13 setting of gphil for mam runs
+  ! * GPHIL and FCRIT when the model is run in MAM mode:
   !
-  if (switch_mam) gphil = 1.0
+  ! * Charles McLandress' testing of the 71-level dynamical MAM based on
+  ! * CanAM4.3 led to optimal values of gphil=0.33 and fcrit=0.7.
+  ! * Michael Sigmond's tests with CanAM3 led to the values gphil=1.0 and
+  ! * fcrit=0.22, but he found these produced an overly strong, cold vortex in
+  ! * CanAM5. 
+  ! * It was therefore decided to use Charles' values as a starting point for
+  ! * for the 80-level MAM based on CanAMv5.1, with more tuning to come.
+  ! * rbw001, April 2023
+  ! * Don't like hard-coded parameters? You are not alone! And Carsten is on
+  ! * the verge of making it all better with runmode-level control over these.
+  !
+  if (switch_mam) then
+    fcrit = 0.7
+    gphil = 0.33
+  else
+    fcrit = 0.22
+    gphil = 1.0
+  endif
   !
   ilevm = ilev - 1
   dpg = dpsi * dgam
   grsq = grav ** 2
   !
-  fcrit = 0.22
-  !     fcrit=0.375
   fcsq = fcrit ** 2
   brklev = 3 * pih
 
@@ -1018,15 +1032,13 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
   end do ! loop 220
 
 
-  if (lengw == 0)                                        go to 500
+  if (lengw == 0) go to 500
 
-  !
-  !     * determine next model level above height of potential
-  !     * blocked layer. note that for cases in which the launch inverse
-  !     * froude number sd2*nouav is less that fcrit (ie no blocking) izb=ilev-2.
-  !     * that is, the vertical flux of horizontal momentum is constant in at
-  !     * least the first two levels.
-  !
+  ! * Determine the next model level above the height of a potential
+  ! * blocked layer. Note that for cases in which the launch inverse-Froude
+  ! * number sd2*nouav is less that fcrit (ie no blocking) izb=ilev-2.
+  ! * That is, the vertical flux of horizontal momentum is constant in at
+  ! * least the first two levels.
 
   do l = ilev - 2,2, - 1
     do il = il1,il2

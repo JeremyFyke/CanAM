@@ -8,7 +8,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
                    ufsrol, vfsrol,  ufs,     vfs,    ufsinst, vfsinst, &
                    almx,   almc,    pbltrow, uerol,  ilmorol,  &
                    cndrol, deprol,  wsub,    rkmrol, rkhrol,  rkqrol, &
-                   !
+!
                    !    -------------- outputs or updated inputs are above this line,
                    !    -------------- inputs are below.
                    !
@@ -431,6 +431,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
 
   integer, dimension(ilg) :: ipbl
   integer, dimension(ilg) :: ipblc
+
   !
   !==================================================================
   ! physical (adjustable) parameters
@@ -543,6 +544,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
   real, parameter :: one = 1.
   !
   xlmin = ap_xlmin
+
   !--------------------------------------------------------------------
   !     * set tiling loop index based on choice of "ITILVRT".
   !
@@ -581,6 +583,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
       zf(il,l) = zf(il,l + 1) + rog * tio(il,l) * log(pf(il,l + 1)/pf(il,l))
     end do
   end do ! loop 40
+
   !
   !     * parameters for moist physics.
   !
@@ -614,6 +617,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
   !     * calculate vertically-integrated gravity-wave drag effects.
   !     * initialize other fields.
   !
+
   do i = il1,il2
     ugwts(i)  = 0.
     vgwts(i)  = 0.

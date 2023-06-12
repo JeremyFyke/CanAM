@@ -47,14 +47,8 @@ for transients in su_emis bc_emis oc_emis oz_conc vtau ${amip_bc} ; do
          refmnt=$((10#${refmnt}))
       fi
    elif [ "${transients}" == "gt_sic_sicn" ] ; then
-      transients_mode=-1
+      transients_mode=${amip_bc_mode}
       transient_fields=${amip_bc_fields}
-      input_file=input_amipbc_tmp.fst
-      refyear_is_modelyear=1
-
-      refyear=${modelyear}
-      amipdata_file=$(echo ${TASK_INPUT}/canam_gem_amip_input_dir/*${refyear}* | xargs -n 1 basename)
-      ln -sf ${TASK_INPUT}/canam_gem_amip_input_dir/${amipdata_file} input_amipbc_tmp.fst
    fi
 
    transients_mode=${transients_mode#-}
@@ -67,7 +61,13 @@ for transients in su_emis bc_emis oc_emis oz_conc vtau ${amip_bc} ; do
    fi
 
    transient_file=$(echo ${TASK_INPUT}/canam_gem_transient_dir/*${refyear}* | xargs -n 1 basename)
-   ln -sf ${TASK_INPUT}/canam_gem_transient_dir/${transient_file} input_transient_tmp.fst
+   ln -sf ${TASK_INPUT}/canam_gem_transient_dir/${transient_file} ${input_file}
+
+   if [ "${transients}" == "gt_sic_sicn" ] ; then
+      input_file=input_amipbc_tmp.fst
+      amipdata_file=$(echo ${TASK_INPUT}/canam_gem_amip_input_dir/*${refyear}* | xargs -n 1 basename)
+      ln -sf ${TASK_INPUT}/canam_gem_amip_input_dir/${amipdata_file} ${input_file}
+   fi
 
 #read -a datevs <<< $(${TASK_BIN}/r.fstliste -izfst input_transient_tmp.fst -nomvar "OZ" -unique -col 11)
 #refdatetime=$(echo ${datevs[0]} | cut -c 5-)

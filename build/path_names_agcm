@@ -637,7 +637,7 @@
 ../glue/solvar.F90
 ../glue/toplw.F90
 ../glue/interp_ghg_scenario2.F90
-../glue/init_pla_pam.F90
+../glue/init_aerosols.F90
 ../glue/init_ghg_scenario2.F90
 ../glue/init_em_scenarios.F90
 ../glue/init_phys_parm.F90

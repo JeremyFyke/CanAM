@@ -60,8 +60,9 @@ subroutine nlclmx8(xrow, qh, th, p, z, zf, dshj, shxkj, &
 
   integer, intent(out), dimension(ilg) :: imxl !< Variable description\f$[units]\f$
   !
-  real :: acor1
-  real :: acort
+  real*8 :: acor
+  real*8 :: acor1
+  real*8 :: acort
   real :: buoy
   real :: csigma
   real :: dpbl
@@ -70,7 +71,6 @@ subroutine nlclmx8(xrow, qh, th, p, z, zf, dshj, shxkj, &
   real :: dqsum
   real :: drdqv
   real :: dst
-  real :: dtfac
   real :: dz
   real :: expm1
   integer :: icall
@@ -90,6 +90,7 @@ subroutine nlclmx8(xrow, qh, th, p, z, zf, dshj, shxkj, &
   real :: qvn
   real :: rfx
   real :: rho
+  real :: tau
   real :: thflxt
   real :: tn
   real :: tpot
@@ -99,7 +100,6 @@ subroutine nlclmx8(xrow, qh, th, p, z, zf, dshj, shxkj, &
   real :: tvpot
   real :: ustar
   real :: vptflx
-  real :: weigh
   real :: wstar
   real :: yfr
   real :: zepclc
@@ -118,7 +118,6 @@ subroutine nlclmx8(xrow, qh, th, p, z, zf, dshj, shxkj, &
   !
   real, dimension(ilg) :: x !< Variable description\f$[units]\f$
   real, dimension(ilg) :: qcwvar
-  real, dimension(ilg) :: acor !< Variable description\f$[units]\f$
   real, dimension(ilg) :: almix !< Variable description\f$[units]\f$
   real, dimension(ilg) :: dhldz !< Variable description\f$[units]\f$
   real, dimension(ilg) :: drwdz !< Variable description\f$[units]\f$
@@ -132,10 +131,11 @@ subroutine nlclmx8(xrow, qh, th, p, z, zf, dshj, shxkj, &
   real, dimension(ilg) :: ssh !< Variable description\f$[units]\f$
   real, dimension(ilg) :: bcr !< Variable description\f$[units]\f$
   real, dimension(ilg) :: dsmix        !<Variable description\f$[units]\f$
+  real, dimension(ilg) :: dtfac        !<Variable description\f$[units]\f$
   real, dimension(ilg) :: hint         !<Variable description\f$[units]\f$
   real, dimension(ilg) :: qint         !<Variable description\f$[units]\f$
   real, dimension(ilg) :: tvppbl !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: tau !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: weigh !< Variable description\f$[units]\f$
   real, dimension(ilg,ntrac) :: xint !< Variable description\f$[units]\f$
   real, dimension(ilg,ntrac) :: sxflx !< Variable description\f$[units]\f$
   real, dimension(ilg,ilev) :: sigma !< Variable description\f$[units]\f$
@@ -177,10 +177,27 @@ subroutine nlclmx8(xrow, qh, th, p, z, zf, dshj, shxkj, &
     hint(il) = hmn(il,l) * dshj(il,l)
     qint(il) = qt (il,l) * dshj(il,l)
     dsmix(il) = dshj(il,l)
+    dtfac(il) = dt * grav/(pressg(il) * dsmix(il))
     imxl(il) = l
     bcr(il) = 9.e+20
     hmnmin(il) = hmn(il,l)
     qtmin(il) = qt(il,l)
+  end do ! loop 100
+        !
+        !         * adjustment time scale in mixed layer.
+        !
+  do il = il1,il2
+     rho = 100. * p(il,ilev)/(rgas * th(il,ilev))
+     drdqv = 1.
+     rfx = sqflx(il) * drdqv/rho
+     tpot = th(il,ilev)/shxkj(il,ilev)
+     vptflx = (shflx(il)/(rho * cpm(il,ilev))) * (1. + tvfa * qh(il,ilev)) &
+              + tvfa * rfx * tpot
+     dpbl = zf(il,ilev)
+     wstar = max(grav * vptflx * dpbl/(tvppbl(il)/dpbl),zero) ** (1./3.)
+     ustar = sqrt(cdm(il)) * vmodl(il)
+     tau = tauprp * dpbl/max(sqrt(0.6 * wstar ** 2 + ustar ** 2),pz3)
+     weigh(il) = min(max(tau/(tau + dt),zero),one)
   end do ! loop 100
   !
   !     * perform semi-implicit time integration to determine
@@ -192,34 +209,19 @@ subroutine nlclmx8(xrow, qh, th, p, z, zf, dshj, shxkj, &
     do il = il1,il2
       if (imxl(il) == (l + 1) ) then
         !
-        !         * adjustment time scale in mixed layer.
-        !
-        rho = 100. * p(il,ilev)/(rgas * th(il,ilev))
-        drdqv = 1.
-        rfx = sqflx(il) * drdqv/rho
-        tpot = th(il,ilev)/shxkj(il,ilev)
-        vptflx = (shflx(il)/(rho * cpm(il,ilev))) * (1. + tvfa * qh(il,ilev)) &
-                 + tvfa * rfx * tpot
-        dpbl = zf(il,l + 1)
-        wstar = max(grav * vptflx * dpbl/(tvppbl(il)/dpbl),zero) ** (1./3.)
-        ustar = sqrt(cdm(il)) * vmodl(il)
-        tau(il) = tauprp * dpbl/max(sqrt(0.6 * wstar ** 2 + ustar ** 2),pz3)
-        !
         !         * liq. water static energy and total water at top of mixed layer.
         !
-        dtfac = dt * grav/(pressg(il) * dsmix(il))
-        weigh = min(max(tau(il)/(tau(il) + dt),zero),one)
         hmnmin(il) = min(hmnmin(il),hmn(il,l + 1))
-        thflxt = min(thflx(il),shflx(il) + ysec * hmnmin(il)/dtfac)
+        thflxt = min(thflx(il),shflx(il) + ysec * hmnmin(il)/dtfac(il))
         qtmin(il) = min(qtmin(il),qt(il,l + 1))
-        tqflxt_8 = min(tqflx(il),sqflx(il) + dble(ysec * qtmin(il))/dtfac)
-        hmnn(il) = weigh * hmn(il,l + 1) + (1. - weigh) * hint(il)/dsmix(il) &
-                   + dtfac * (shflx(il) - thflxt)
-!        qtn (il) = weigh * qt (il,l + 1) + (1. - weigh) * qint(il)/dsmix(il) &
-!                   + dtfac * (sqflx(il) - tqflxt)
-        qtn (il) = real(weigh * dble(qt (il,l + 1)) + &
-                   (1. - weigh) * dble(qint(il))/dble(dsmix(il)) + &
-                   dtfac * (sqflx(il) - tqflxt_8))
+        tqflxt_8 = min(tqflx(il),sqflx(il) + dble(ysec * qtmin(il))/dtfac(il))
+        hmnn(il) = weigh(il) * hmn(il,l + 1) + (1. - weigh(il)) * hint(il)/dsmix(il) &
+                   + dtfac(il) * (shflx(il) - thflxt)
+!        qtn (il) = weigh(il) * qt (il,l + 1) + (1. - weigh(il)) * qint(il)/dsmix(il) &
+!                   + dtfac(il) * (sqflx(il) - tqflxt)
+        qtn (il) = real(weigh(il) * dble(qt (il,l + 1)) + &
+                   (1. - weigh(il)) * dble(qint(il))/dble(dsmix(il)) + &
+                   dtfac(il) * (sqflx(il) - tqflxt_8))
         if (qtn(il) <= 0. ) call wrn('NLCLMX8', - 1)
         !       qt(il,l)=max(qt(il,l),0.)
         !
@@ -281,6 +283,8 @@ subroutine nlclmx8(xrow, qh, th, p, z, zf, dshj, shxkj, &
           qint(il) = qint(il) + qt (il,l) * dshj(il,l)
           dsmix(il) = dsmix(il) + dshj(il,l)
           bcr(il) = buoy
+          ! Update dtfac
+          dtfac(il) = dt * grav/(pressg(il) * dsmix(il))
         end if
       end if
     end do ! loop 150
@@ -308,10 +312,8 @@ subroutine nlclmx8(xrow, qh, th, p, z, zf, dshj, shxkj, &
             !             * perform semi-implicit time integration to determine
             !             * thermodynamic properties.
             !
-            dtfac = dt * grav/(pressg(il) * dsmix(il))
-            weigh = min(max(tau(il)/(tau(il) + dt),0.),1.)
-            xrow(il,l,n) = weigh * xrow(il,l,n) + (1. - weigh) * xint(il,n) &
-                               /dsmix(il) + dtfac * sxflx(il,n)
+            xrow(il,l,n) = weigh(il) * xrow(il,l,n) + (1. - weigh(il)) * xint(il,n) &
+                               /dsmix(il) + dtfac(il) * sxflx(il,n)
           end if
         end do
       end do ! loop 460
@@ -327,28 +329,6 @@ subroutine nlclmx8(xrow, qh, th, p, z, zf, dshj, shxkj, &
     end do
   end do ! loop 470
   !
-  do il = il1,il2
-    acor(il) = 1.
-  end do ! loop 480
-
-  do l = ilev,msg + 1, - 1
-    do il = il1,il2
-      if (l >= imxl(il) ) then
-        dtfac = dt * grav/(pressg(il) * dsmix(il))
-        weigh = min(max(tau(il)/(tau(il) + dt),zero),one)
-        dq1 = dtfac * sqflx(il)
-        dq2 = (1. - weigh) * (qint(il)/dsmix(il) - qt(il,l))
-        dqsum = dq1 + dq2
-        if (dqsum + qt(il,l) < 0.) then
-          call wrn('NLCLMX8', - 3)
-          acort = - max(qt(il,l),0.)/dqsum
-          acor1 = max(min(acor(il),acort),0.)
-          acor(il) = (3. - 2. * acor1) * acor1 ** 3
-        end if
-      end if
-    end do
-  end do ! loop 485
-  !
   !=======================================================================
   !     * calculate new thermodynamic values in mixed layer for given
   !     * mixed layer depth and surface fluxes. effects of fluxes
@@ -361,17 +341,34 @@ subroutine nlclmx8(xrow, qh, th, p, z, zf, dshj, shxkj, &
         !
         !         * liq. water static energy and total water.
         !
-        dtfac = dt * grav/(pressg(il) * dsmix(il))
-        weigh = min(max(tau(il)/(tau(il) + dt),zero),one)
-        hmnn(il) = weigh * hmn(il,l) + (1. - weigh) * hint(il)/dsmix(il) &
-                   + dtfac * shflx(il)
-        qtnadj = dble(acor(il)) * ((1.0d0 - dble(weigh)) * &
-                 (dble(qint(il)) / dble(dsmix(il)) - dble(qt(il,l))) + &
-                 dble(dtfac) * dble(sqflx(il)))
-!        qtnadj = qt(il,l) + acor(il) * ((1. - weigh) * (qint(il)/ &
-!                 dsmix(il) - qt(il,l)) + dtfac * sqflx(il))
-        qtn (il) = real(dble(qt(il,l)) + qtnadj)
-        if (qtn(il) <= 0. ) call wrn('NLCLMX8', - 2)
+        hmnn(il) = weigh(il) * hmn(il,l) + (1. - weigh(il)) * hint(il)/dsmix(il) &
+                   + dtfac(il) * shflx(il)
+        dq1 = dtfac(il) * sqflx(il)
+        dq2 = (1. - weigh(il)) * (qint(il)/dsmix(il) - qt(il,l))
+        dqsum = dq1 + dq2
+        acor = 1.0d0
+        if (dqsum + qt(il,l) < 0.) then
+          call wrn('NLCLMX8', -2)
+          acort = - max(dble(qt(il,l)), 0.0d0) / dble(dqsum)
+          acor1 = max(min(acor, acort), 0.0d0)
+          acor = (3.0d0 - 2.0d0 * acor1) * acor1 ** 3
+          write(*,*) 'dsmix, weigh, acor, qint, sqflx, dtfac', dsmix(il), weigh(il), &
+                     acor, qint(il), sqflx(il), dtfac(il)
+          write(*,*) 'dq1, dq2, qt', dq1, dq2, qt(il,l)
+        end if
+        qtn = qt(il,l) + real(acor) * dqsum
+        if (qtn(il) <= 0.) then
+           qtnadj = acor * ((1.0d0 - dble(weigh(il))) * &
+                    (dble(qint(il)) / dble(dsmix(il)) - dble(qt(il,l))) + &
+                    dble(dtfac(il)) * dble(sqflx(il)))
+           qtn (il) = real(dble(qt(il,l)) + qtnadj)
+           if (qtn(il) <= 0.) then
+              call wrn('NLCLMX8', -3)
+              write(*, *) 'qtn, qtnadj: ', qtn(il), qtnadj
+              qtn(il) =  qt(il,l) + real(qtnadj) + tiny(dq1)
+              write(*, *) 'qtn: ', qtn(il)
+           end if
+        end if
         !         qtn(il)=max(qtn(il),0.)
         !
         dz       = z   (il,l - 1) - z  (il,l)

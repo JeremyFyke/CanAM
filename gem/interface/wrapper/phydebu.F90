@@ -204,15 +204,13 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
 !
 !     * initialize aerosol properties and set up pla calculations.
 !
-   if (phys_options%pla) then
-      ! Set unit numbers for PLA/PAM input files
-      if (mynode == 0) then
-         nucoa = 77 ; nuact = 78 ; nurad = 79
-      else
-         nucoa = -1 ; nuact = -1 ; nurad = -1
-      end if
-      call init_pla_pam(nucoa, nuact, nurad, inputdir, mynode)
+  ! Set unit numbers for PLA/PAM input files
+   if (phys_options%pla .and. mynode == 0) then
+      nucoa = 77 ; nuact = 78 ; nurad = 79
+   else
+      nucoa = -1 ; nuact = -1 ; nurad = -1
    end if
+   call init_aerosols(nucoa, nuact, nurad, inputdir, mynode)
 !
 !     * call subroutines that fills look-up table for new gwd and
 !     * define land-surface parameters.

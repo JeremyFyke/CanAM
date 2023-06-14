@@ -94,14 +94,12 @@ contains
             ! LOCAL
             integer :: steps_between_coupling_cycles, ierr
             real(kind=REAL32), dimension(F_phy_gni,    F_phy_gnj   *2) :: cell_area_glb
-            real(kind=REAL32), dimension(F_phy_gni,    F_phy_gnj   *2) :: cell_weights_glb
             real(kind=REAL32), dimension(F_phy_gni,    F_phy_gnj   *2) :: center_lon_coord_glb
             real(kind=REAL32), dimension(F_phy_gni,    F_phy_gnj   *2) :: center_lat_coord_glb
             real(kind=REAL32), dimension(F_phy_gni+1, (F_phy_gnj+1)*2) :: corner_lon_coord_glb
             real(kind=REAL32), dimension(F_phy_gni+1, (F_phy_gnj+1)*2) :: corner_lat_coord_glb
 
             ! EXTERNAL FUNCTIONS
-            ! TODO: any reason why we can't include cpl_gem_init in a module?
             integer, external :: cpl_gem_init
 
             !~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -121,8 +119,7 @@ contains
                                       center_lat_coord_glb = center_lat_coord_glb, &
                                       corner_lon_coord_glb = corner_lon_coord_glb, &
                                       corner_lat_coord_glb = corner_lat_coord_glb, &
-                                      cell_area_glb = cell_area_glb,               &
-                                      cell_mask_glb = cell_weights_glb)
+                                      cell_area_glb = cell_area_glb)
 
             if (.not. F_cplocn_L) return
             cpl_ocn_L = F_cplocn_L
@@ -131,14 +128,13 @@ contains
             ! Initialize CanCPL machinery
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             ! Note that the global lon/lat arrays will only have valid data on root task
-            call cpl_cancpl_init(number_of_longitudes  = F_phy_gni,               &
-                                 number_of_latitudes   = F_phy_gnj,               &
+            call cpl_cancpl_init(num_lon               = F_phy_gni,               &
+                                 num_lat               = F_phy_gnj,               &
                                  yinyang_center_lons   = center_lon_coord_glb,    &
                                  yinyang_center_lats   = center_lat_coord_glb,    &
                                  yinyang_corner_lons   = corner_lon_coord_glb,    &
                                  yinyang_corner_lats   = corner_lat_coord_glb,    &
                                  yinyang_cell_areas    = cell_area_glb,           &
-                                 yinyang_panel_weights = cell_weights_glb,        &
                                  earths_radius         = F_earths_radius,         &
                                  agcm_timestep         = F_dt,                    &
                                  with_biogeochem       = F_biogeochem_l,          &
@@ -165,7 +161,7 @@ contains
             !   coupler that aren't available during the cpl_init
             !   call.
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            use cpl_gem_vars, only: ind_flkr, ind_flku, ind_flnd
+            use cpl_gem_vars, only: ind_flkr, ind_flku, ind_flnd, ind_gmsk
             implicit none
             real, allocatable, dimension(:,:) :: global_fld
             real, dimension(cpl_phy_lni, cpl_phy_lnj) :: local_fld
@@ -183,6 +179,15 @@ contains
             ! send to the coupler
             if ( myrank == agcm_root_in_model_comm ) then
                 call cpl_cancpl_send_fld(global_fld, "FLND")
+            end if
+
+            ! get a global version of the grid mask (panel weights)
+            local_fld(:,:) = cpl_init_vars(:, :, ind_gmsk)
+            call cpl_get_gem_fld(global_fld, local_fld)
+
+            ! send to the coupler
+            if ( myrank == agcm_root_in_model_comm ) then
+                call cpl_cancpl_send_fld(global_fld, "GMSK")
             end if
 
             ! finalize coupler initialization

@@ -41,6 +41,7 @@
   PHYVAR2D(dlon    ,          'VN=dlon        ;ON=LO   ;VD=Longitude                                      ;VS=A  ;VB=p0' )
   PHYVAR2D(dxdy    ,          'VN=dxdy        ;ON=DX   ;VD=Area of each model grid tile                   ;VS=A  ;VB=p0' )
   PHYVAR2D(tdmask  ,          'VN=tdmask      ;ON=MPTD ;VD=Horizontal weight for tendency application     ;VS=A  ;VB=p0' )
+  PHYVAR2D(grdmask ,          'VN=grdmask     ;ON=GMSK ;VD=Grid cell mask - Panel weights - for YY      ;VS=A  ;VB=p0' )
 
 IF_BLOCK(cplocn_l)
   PHYVAR2D(cpl_sst ,          'VN=CPL_SST     ;ON=SSTC ;VD=SST received from the coupler in coupled mode  ;VS=A  ;VB=p0' )

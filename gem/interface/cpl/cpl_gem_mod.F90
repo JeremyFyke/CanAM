@@ -121,13 +121,11 @@ module cpl_gem_mod
 
   subroutine cpl_init_grid_params(center_lon_coord_glb, center_lat_coord_glb, &
                                   corner_lon_coord_glb, corner_lat_coord_glb, &
-                                  cell_area_glb, cell_mask_glb)
-    use rmn_gmm
+                                  cell_area_glb)
 
     implicit none
 
     real(kind=REAL32), dimension(gni,   gnj*2),     intent(out) :: cell_area_glb
-    real(kind=REAL32), dimension(gni,   gnj*2),     intent(out) :: cell_mask_glb
     real(kind=REAL32), dimension(gni,   gnj*2),     intent(out) :: center_lon_coord_glb
     real(kind=REAL32), dimension(gni,   gnj*2),     intent(out) :: center_lat_coord_glb
     real(kind=REAL32), dimension(gni+1, (gnj+1)*2), intent(out) :: corner_lon_coord_glb
@@ -138,40 +136,15 @@ module cpl_gem_mod
     real(kind=REAL32), dimension(gni,   gnj)   :: center_lat_coord_grd
     real(kind=REAL32), dimension(gni+1, gnj+1) :: corner_lon_coord_grd
     real(kind=REAL32), dimension(gni+1, gnj+1) :: corner_lat_coord_grd
-    real(kind=REAL32), allocatable, dimension(:, :) :: cell_mask_grd
-
-    type(gmm_metadata) :: pmeta
-    real, pointer,     dimension(:, :) :: var2d
-    real, allocatable, dimension(:, :) :: fld
-    integer :: ier
-    integer :: l_maxx, l_maxy
 
     ! Obtain the grid coordinate parameters
     call get_grid_params(center_lon_coord_grd, center_lat_coord_grd, &
                          corner_lon_coord_grd, corner_lat_coord_grd, cell_area_grd)
 
-    if (Grd_yinyang_L) then
-       ! Obtain the grid cell mask, or the "panel weights", for YY grid, which
-       !   represent what portion of each grid cell is contained in the non-overlapping region
-       nullify(var2d)
-       ier = gmm_get('GRDMASK', var2d, pmeta)
-       if (associated(var2d)) then
-          l_maxx = l_minx + lni - 1
-          l_maxy = l_miny + lnj - 1
-          allocate(fld(lni, lnj))
-          fld(1:lni, 1:lnj) = var2d(l_minx:l_maxx, l_miny:l_maxy)
-          call gather_grid_fld(cell_mask_grd, fld, ier)
-          deallocate(fld)
-       else
-          ier = -1
-          write(*, *) 'ERROR: missing GMM var=> GRDMASK'
-       end if
-    end if
-
     if (cpl_myproc /= 0) then
        center_lon_coord_glb = 0.0 ; center_lat_coord_glb = 0.0
        corner_lon_coord_glb = 0.0 ; corner_lat_coord_glb = 0.0
-       cell_area_glb = 0.0 ; cell_mask_glb = 0.0
+       cell_area_glb = 0.0
        return
     end if
 
@@ -182,7 +155,6 @@ module cpl_gem_mod
        call yy_global_coll(corner_lat_coord_glb, corner_lat_coord_grd, gni+1, gnj+1)
        call yy_global_coll(corner_lon_coord_glb, corner_lon_coord_grd, gni+1, gnj+1)
        call yy_global_coll(cell_area_glb, cell_area_grd, gni, gnj)
-       call yy_global_coll(cell_mask_glb, cell_mask_grd, gni, gnj)
 
     else
 
@@ -191,10 +163,8 @@ module cpl_gem_mod
        corner_lat_coord_glb(1:gni+1, 1:gnj+1) = corner_lat_coord_grd(1:gni+1, 1:gnj+1)
        corner_lon_coord_glb(1:gni+1, 1:gnj+1) = corner_lon_coord_grd(1:gni+1, 1:gnj+1)
        cell_area_glb(1:gni, 1:gnj) = cell_area_grd(1:gni, 1:gnj)
-       cell_mask_glb(1:gni, 1:gnj) = 1.0
     end if
 
-    if ( allocated(cell_mask_grd) ) deallocate(cell_mask_grd)
     return
   end subroutine cpl_init_grid_params
 !

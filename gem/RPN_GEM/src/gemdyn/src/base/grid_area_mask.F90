@@ -25,7 +25,6 @@
       use lun
       use ptopo
       use tdpack
-      use gmm_table
       use, intrinsic :: iso_fortran_env
       implicit none
 
@@ -62,9 +61,6 @@
 
       logical :: almost_zero,nj_even_L,ni_even_L,between_L,line_L
       logical :: glbsum_L
-
-      real(kind=REAL32), dimension(:, :), pointer :: wrk1
-      type(gmm_metadata) :: mymeta
 !
 !---------------------------------------------------------------------
 !
@@ -511,15 +507,6 @@
       do j = 1,F_nj
          do i = 1,F_ni
             F_mask_8(i,j) = l_mask_8(i,j)
-         end do
-      end do
-
-      nullify(wrk1)
-      err = gmm_create('GRDMASK', wrk1, mymeta, GMM_FLAG_RSTR)
-      gmm_cnt=gmm_cnt+1 ; GMM_tbl%vname(gmm_cnt)='GRDMASK'; GMM_tbl%ara(gmm_cnt)='QQ' ; GMM_tbl%cn(gmm_cnt)='SF' ; GMM_tbl%fst(gmm_cnt)='GMSK'
-      do j = 1,F_nj
-         do i = 1,F_ni
-             wrk1(i,j) = real(F_mask_8(i,j), kind=REAL32)
          end do
       end do
 

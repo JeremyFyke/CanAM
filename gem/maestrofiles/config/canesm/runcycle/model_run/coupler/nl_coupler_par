@@ -114,6 +114,8 @@
     ! GENERAL ATM VARS THAT CANCPL NEEDS TO KNOW ABOUT
     atm_var_list(47) = "FLND_atm_yin",  "FLND", "Non ocean fraction (from ATM)", "1", 0, "atm_yin",  "misc", "", "", .false.
     atm_var_list(48) = "FLND_atm_yang", "FLND", "Non ocean fraction (from ATM)", "1", 0, "atm_yang", "misc", "", "", .false.
+    atm_var_list(49) = "GMSK_atm_yin",  "GMSK", "Grid cell mask (from ATM)", "1", 0, "atm_yin",  "misc", "", "", .false.
+    atm_var_list(50) = "GMSK_atm_yang", "GMSK", "Grid cell mask (from ATM)", "1", 0, "atm_yang", "misc", "", "", .false.
 
     ! OCN 2 CPL (no regridding required)
     ocn_var_list(1)= "O_SSTSST", "NEMO", "Ocean Surface Temp",                  "K",        273.15, "ocn", "send_to_cpl", "", "", .false., .false.

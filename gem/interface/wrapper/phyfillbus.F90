@@ -42,11 +42,12 @@ function phyfillbus1(F_kount) result(F_istat)
 #include <rmnlib_basics.hf>
 
    integer, parameter :: MUST_INIT = 1
-   character(len=*), parameter :: FLD_INIT(4) = (/ &
-        'TDMASK', &
-        'DLAT  ', &
-        'DLON  ', &
-        'DXDY  '  &
+   character(len=*), parameter :: FLD_INIT(5) = (/ &
+        'GRDMASK', &
+        'TDMASK ', &
+        'DLAT   ', &
+        'DLON   ', &
+        'DXDY   '  &
         /)
 
    type(gmm_metadata) :: gmeta

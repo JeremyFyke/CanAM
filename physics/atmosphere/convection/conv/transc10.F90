@@ -641,7 +641,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
                ilg,ilgg,msgg,lmag,lcl,fcb,tdry,zfg,tstar,wc,dz, &
                pfg,tfe,iskip,hv,grav,cpres,eps1,eps2,a,b,rgas, &
                rgasv,tvfa,adef,ltm,mbg,pg,wrk3,vvcbg, &
-               hmng,qg,gamma)
+               hmng,qg,ap_gamma)
   !
   !     * restrict vertical domain to levels with can be reached by
   !     * the undiluted parcel (i.e. wc > 0).

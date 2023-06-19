@@ -92,8 +92,8 @@ module psizes_19
   !     * number of soil layers in classic
   !
   integer, parameter  :: ignd_20 = 20
-  real, target, dimension(ignd_20) :: delz_20 = (/0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.2,0.3,0.4,0.5,1.0,3.0,5.0,15.0,30.0,5.0/)
-  real, target, dimension(ignd_20) :: zbot_20 = (/0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1.0,1.2,1.5,1.9,2.4,3.4,6.4,11.4,26.4,56.4,61.4/)
+  real, target, dimension(ignd_20) :: delz_20 = (/0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.2, 0.4, 0.6, 0.8, 1.0, 3.0, 5.0, 10.0, 20.0, 20.0/)
+  real, target, dimension(ignd_20) :: zbot_20 = (/0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.2, 1.6, 2.2, 3.0, 4.0, 7.0, 12.0, 22.0, 42.0, 62.0/)
   !
   !     * number of soil layers in class/ctem
   !

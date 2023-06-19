@@ -3,16 +3,9 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine mkgwintr2(ug,vg,tfrow,throw, &
-                     shxkj,shj,tsg,rgocp, &
-                     sgj,sgbj,utendgw,vtendgw,urms, &
-                     pressg,rgas,cpres,ilev,ilg,il1,il2,nhar)
-  !
-  !    * jun 27/2006 - m.lazare.   new version for gcm15f based on mkgwintr:
-  !    *                           - work arrays are now local to the
-  !    *                             routine, ie not passed in with
-  !    *                             "WRK" pointers.
-  !    * oct 27/1998 - a.medvedev. original version mkgwintr.
+subroutine mkgwintr2(ug, vg, tfrow, throw, shxkj, shj, tsg, rgocp, &
+                     sgj, sgbj, utendgw, vtendgw, urms, pressg,    &
+                     rgas, cpres, grav, pi, ilev, ilg, il1, il2, nhar)
   ! isotropic case: waves in 4 directions (nwse)
   ! exact copy of mam4 version
   !
@@ -39,45 +32,17 @@ subroutine mkgwintr2(ug,vg,tfrow,throw, &
   !---------------- igw spectrum parameters: --------------------------
   ! modified desaubies spectrum
 
-  use phys_consts, only : grav
-
   implicit none
-  real :: ampl
-  real, intent(in) :: cpres  !< Heat capacity of dry air \f$[J kg^{-1} K^{-1}]\f$
-  real :: dttdsf
-  real :: dxkz
-  real :: gcpres
-  real :: gwkh
-  integer :: i
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
-  integer :: ilevgws
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer :: l
-  integer :: levgws
-  integer :: ll
-  integer :: lupp
   integer, intent(in) :: nhar
-  real :: pi
-  real :: psd
-  real :: ratio
-  real :: rg
+  real, intent(in) :: cpres  !< Heat capacity of dry air \f$[J kg^{-1} K^{-1}]\f$
+  real, intent(in) :: grav  !< Gravity on Earth \f$[m s^{-2}]\f$
+  real, intent(in) :: pi  !< Natural constant \f$[unitless]\f$
   real, intent(in) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
   real, intent(in) :: rgocp  !< Ideal gas constant divided by heat capacity for dry air \f$[unitless]\f$
-  real :: tndmax
-  real :: wavelen
-  real :: x1
-  real :: x2
-  real :: xkz1
-  real :: xkz2
-  real :: xm
-
-  !      parameter(nhar=15)
-  parameter(xkz1 = 19.e3, xkz2 = 900.)
-  parameter(ilevgws = 16)
-  parameter(ampl = 200., xm = 0.006, wavelen = 3.0e5)
-  parameter(tndmax = 500./86400.) !  maximum allowed tendency (in m/s/
 
   real, intent(in), dimension(ilg,ilev) :: ug !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: vg !< Variable description\f$[units]\f$
@@ -92,6 +57,22 @@ subroutine mkgwintr2(ug,vg,tfrow,throw, &
   real, intent(in), dimension(ilg,ilev) :: tsg !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: urms !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
+  !
+  real :: dttdsf
+  real :: dxkz
+  real :: gcpres
+  real :: gwkh
+  integer :: i
+  integer :: l
+  integer :: levgws
+  integer :: ll
+  integer :: lupp
+  real :: psd
+  real :: ratio
+  real :: rg
+  real :: x1
+  real :: x2
+
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -104,6 +85,11 @@ subroutine mkgwintr2(ug,vg,tfrow,throw, &
   ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !      parameter(nhar=15)
+  integer, parameter :: ilevgws = 16
+  real, parameter :: xkz1 = 19.e3, xkz2 = 900.
+  real, parameter :: ampl = 200., xm = 0.006, wavelen = 3.0e5
+  real, parameter :: tndmax = 500./86400. !  maximum allowed tendency (in m/s/
   !==================================================================
 
   !
@@ -145,7 +131,6 @@ subroutine mkgwintr2(ug,vg,tfrow,throw, &
   real, dimension(ilg) :: bvkh
   real, dimension(ilg) :: vv3
 
-  pi = 3.1415926
   rg = rgas/grav
   gcpres = grav/cpres
 
@@ -337,7 +322,7 @@ subroutine mkgwintr2(ug,vg,tfrow,throw, &
   end do
   !
   return
-end
+end subroutine mkgwintr2
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
@@ -350,3 +335,21 @@ end
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref mkgwintr2_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="mkgwintr2_change_log">Changelog for mkgwintr2</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 27/2006</td>		<td>M. Lazare</td>			<td>New version for gcm15f based on mkgwintr:								<br>
+!!									    <ul><li>Work arrays are now local to the routine, ie not passed in with "wrk" pointers.			</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Oct. 27/1998</td>		<td>A. Medvedev</td>			<td>Original version mkgwintr.										</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

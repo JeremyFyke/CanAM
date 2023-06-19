@@ -1,47 +1,10 @@
 !> \file
-!>\brief Attenuation of radiation between the top of model and top of atmosphere.
+!> \brief Attenuation of radiation between the top of model and top of atmosphere.
 !!
 !! @author Jiangnan Li
 !
 subroutine attenue5(atten, coef1, s1, dp, dip, dt, dt0, rmu, &
                     inpt, lc, isl, il1, il2, ilg)
-  !
-  !     * may 01,2012 - m.lazare. new version for gcm16:
-  !     *                         - corrects bug which (it turns out)
-  !     *                           doesn't change the bit-pattern
-  !     *                           because of pfull(1)~0.5 being
-  !     *                           between pressure levels in
-  !     *                           standp of routine preintp2, this
-  !     *                           part of the routine is never
-  !     *                           activated at the moment.
-  !     *                           otherwise, there would have been a
-  !     *                           memory fault. this refers to the
-  !     *                           calculation of "n" at the start of
-  !     *                           loop 2000.
-  !     * feb 09,2009 - j.li.     previous version attenue4 for gcm15h/i:
-  !     *                         - 3d ghg implemented, thus no need
-  !     *                           for "trace" common block or
-  !     *                           temporary work arrays to hold
-  !     *                           mixing ratios of ghg depending on
-  !     *                           a passed, specified option.
-  !     * apr 18,2008 - m.lazare. previous version attenue3 for gcm15g:
-  !     *                         - cosmetic change of n->lc passed
-  !     *                           in and used in dimension of coef
-  !     *                           array(s), so that it is not redefined
-  !     *                           and passed back out to calling
-  !     *                           routine, changing value in data
-  !     *                           statement !
-  !     *                         - cosmetic change to add threadprivate
-  !     *                           for common block "trace", in support
-  !     *                           of "radforce" model option.
-  !     * dec 05,2007 - m.lazare/ new version for gcm15g:
-  !     *               j.li.     - work array "s1" now local instead
-  !     *                           of passed in.
-  !     *                         - methane contribution added through
-  !     *                           ng=4.
-  !     * may 05,2006 - m.lazare. previous version attenue2 for gcm15e/f:
-  !     *                         - implement rpn fix for inpt.
-  !     *                         previous version attenue by jiangnan li.
   !----------------------------------------------------------------------c
   !     this subroutine calculates the downward flux attenuation above   c
   !     the model top level                                              c
@@ -174,13 +137,51 @@ subroutine attenue5(atten, coef1, s1, dp, dip, dt, dt0, rmu, &
   !
   return
 end subroutine attenue5
+
 !> \file
 !> Calculates the transmission factor for downward flux attenuation between the 
 !! the model top level and the top of the atmosphere for both solar and
 !! thermal radiation.  For solar radiation Beer's law is used and the attenuation
 !! is \f$exp(\frac{\tau}{\mu})\f$ and for thermal radiation the radiation is 
 !! diffuse and the attenuation is computed using \f$exp(\frac{\tau}{\mu_{diffuse}})\f$
-!! where \f$\mu_{diffuse}f$ is the diffuse factor.
+!! where \f$\mu_{diffuse}\f$ is the diffuse factor.
 !!\n
 !! It is assumed that the top of atmosphere has a pressure of 0.0005 hPa and a 
 !! temperature of 210 K.
+!!
+!! Changes made before git 2018 and git version control can be found \ref attenue5_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="attenue5_change_log">Changelog for attenue5</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May. 01/2012</td>	        <td>M. Lazare</td>			<td>New version for gcm16:									<br>
+!!										<ul><li>Corrects bug which (it turns out) doesn't change the bit-pattern because of pfull(1)~0.5<br>
+!!										    being between pressure levels in standp of routine preintp2, this part of the routine is 	<br>
+!!										    never activated at the moment. otherwise, there would have been a memory fault. 	        <br>
+!!										    This refers to the calculation of "n" at the start of loop 2000.				</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 09/2009</td>		<td>J. Li</td>				<td>Previous version attenue4 for gcm15h/i:							<br>
+!!									    <ul><li>3d ghg implemented, thus no need for "trace" common block or temporary work arrays  	</br>
+!!										    to hold mixing ratios of ghg depending on a passed, specified option.			</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 18/2008</td>		<td>M. Lazare</td>			   <td>Previous version attenue3 for gcm15g:							<br>
+!!										<ul><li>Cosmetic change of n->lc passed in and used in dimension of coef array(s), 		</br>
+!!											so that it is not redefined and passed back out to calling routine, 		        <br>
+!!											changing value in data statement!							</li>
+!!										    <li>Cosmetic change to add threadprivate for common block "trace", </br>
+!!											in support of "radforce" model option.							</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Dec. 05/2007</td>		<td>M. Lazare <br> J. Li</td>		<td>New version for gcm15g:									<br>
+!!									    <ul><li>Work array "s1" now local instead of passed in.
+!!										</li><li>Methane contribution added through ng=4.						</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May. 05/2006</td>		<td>M. Lazare</td>			<td>Previous version attenue2 for gcm15e/f:							<br>
+!!									    <ul><li>Implement rpn fix for inpt. Previous version attenue by jiangnan li.			</li></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

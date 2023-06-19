@@ -47,7 +47,6 @@ module agcm_types_mod
    logical :: solar_refraction    !< Switch to control if the direct-beam is refracted in solar radiative transfer \f$[unitless]\f$
    logical :: zero_thermal_source !< Switch to control if the thermal sources in thermal radiative transfer \f$[unitless]\f$
    logical :: gas_chem !< Switch to run with trace gas chemistry \f$[T,F]\f$
-   logical :: new_duinit !< Switch to control if using updated version of routine to initialize soil fields for dust emission \f$[T,F]\f$
    logical :: cslm_mod
    logical :: with_2022_emissions !< Use 2022 updated non-transient aerosol emission file
    logical :: use_gem
@@ -55,6 +54,13 @@ module agcm_types_mod
 ! scheme. Presently the three options are SCINOCCA, HINES and MEDKLA (Medvedev-
 ! Klaassen). The default is SCINOCCA.
    character (len=10) :: scheme_nogwd
+! Character string indicating the choice of minimal vertical background diffusivity.
+! Presently the two options are "equal" and "variable" with the default being "equal"
+! In "equal" mode the minimal background vertical diffusivities of momentum, heat, moisture
+! and all tracers are equal and by default set to the value defined by momentum `ap_rkmn`.
+! In the variable case background diffusivities between momentum, heat, moisture, and other tracers
+! can vary
+   character (len=8) :: scheme_min_background_vrtdf
 ! Character string indicating the choice of radiative transfer scheme.
 ! Current options are 'RADDRIV10' and 'RADDRIV11'
    character (len=16) :: scheme_rad
@@ -366,7 +372,6 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   logical :: zero_thermal_source = .false. ! Default is .false., include thermal sources in thermal radiative transfer
   logical :: gas_chem = .false.            ! Default is .false., do not run gas chemistry
   logical :: use_tke = .false.             ! Default is .false., do not use tke
-  logical :: new_duinit = .false.          ! Default is .false., do not use updated version of routine to initialize soil fields for dust emission
   logical :: cslm_mod = .false.
   logical :: with_2022_emissions = .false. ! Use 2022 updated non-transient aerosol emission file
 
@@ -375,6 +380,8 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   !--- Set the default value for the non-orographic GWD scheme
   character(len=10) :: scheme_nogwd = "SCINOCCA"     ! Default is Scinocca. Other options are
                          ! Hines (HINES) or Medvedev-Klaassen (MEDKLA)
+  !--- Set the default for the minaml background vertical diffusivity
+  character (len=8) :: scheme_min_background_vrtdf = "variable"
   !--- Set the default radiative transfer scheme
   character(len=16) :: scheme_rad = "RADDRIV10"      ! Other option is 'RADDRIV11'
   !--- Set the default deep convection sceheme
@@ -387,8 +394,8 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
     with_solvar, use_mcica, transient_ozone_concentrations, salbform1, salbtable, specified_co2, &
     specified_anncycle_co2_lowlev, decoupled_bgc_co2, decoupled_rad_co2, &
     decay_strat_aerosol, use_tke, solar_refraction, zero_thermal_source, &
-    gas_chem, scheme_nogwd, scheme_rad, rad_flux_nstrm, new_duinit, with_2022_emissions, &
-    envelop, relax_lake, cslm_mod, use_gem, scheme_deep_conv
+    gas_chem, scheme_nogwd, scheme_rad, rad_flux_nstrm, with_2022_emissions, &
+    envelop, relax_lake, cslm_mod, use_gem, scheme_min_background_vrtdf, scheme_deep_conv
 
   rewind(nml_unit)
   read(nml_unit, nml=phys_options)
@@ -431,10 +438,10 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   self%zero_thermal_source = zero_thermal_source
   self%gas_chem = gas_chem
   self%use_tke = use_tke
-  self%new_duinit = new_duinit
   self%with_2022_emissions = with_2022_emissions
   self%use_gem = use_gem
   self%scheme_nogwd = scheme_nogwd
+  self%scheme_min_background_vrtdf = scheme_min_background_vrtdf
   self%scheme_rad = scheme_rad
   self%scheme_deep_conv = scheme_deep_conv
 

@@ -6,34 +6,10 @@
 subroutine xtsink3(xrow, pressg, dshj, shj, th, rh, shtj1, &
                    ilg, il1, il2, ilev, ntrac, ztmst)
   !
-  !     * may 24/2017 - m.lazare. for conversion to xc40 supercomputer:
-  !                               - replace ibm intrinsics by generic
-  !                                 for portability.
-  !     * dec 18/2007 - m.lazare. new version for gcm15g:
-  !     *                         pass in "adelt" from physics as
-  !     *                         ztmst and use directly, rather than
-  !     *                         passing in delt and forming
-  !     *                         ztmst=2.*delt inside.
-  !     * nov 23/2006 - m.lazare. previous version xtsink2 for gcm15f:
-  !     *                         add 32-bit calls to ibm vector libraries
-  !     *                         for  the exp intrinsic (controlled by
-  !     *                         the value of "machine" ("machtyp" common
-  !     *                         block had to be added).
-  !     * jun 19/2006 - m.lazare. new version for gcm15f:
-  !     *                         - use variable instead of constant
-  !     *                           in intrinsics such as "max",
-  !     *                           so that can compile in 32-bit mode
-  !     *                           with real(8).
-  !     *                         - work arrays now local.
-  !     * jan 25/2004 - m.lazare. previous version xtsink (up to gcm15e).
-  !
-  !     johann feichter          uni/hamburg         08/91
-  !     modified  u. schlese    dkrz-hamburg        jan-95
-  !
   !     * calculates change due to sedimentation for black/organic carbon,
   !     * coarse-mode dust and coarse-mode seasalt.
   !
-  use phys_consts, only : grav, rgas
+  use phys_consts, only : grav, rgas, pi
   use tracers_info_mod, only: ibco, ibcy, ioco, iocy, issc, iduc
 
   implicit none
@@ -120,7 +96,6 @@ subroutine xtsink3(xrow, pressg, dshj, shj, th, rh, shtj1, &
   real :: zlambda0
   real :: zmass
   real :: zmin
-  real :: zpi
   real :: zpref
   real :: zrd
   real :: zrdini
@@ -177,8 +152,7 @@ subroutine xtsink3(xrow, pressg, dshj, shj, th, rh, shtj1, &
   zb = 0.4                    ! needed for the calculation
   zc = - 1.1                   ! of the fall speed
   zmin = 1.e-20               ! lower limit of tracer
-  zpi = 3.141592654           ! pi
-  sqrtzpi = sqrt(zpi)
+  sqrtzpi = sqrt(pi)
   inc = 10                    ! number of classes in the size distr.
   zdelta = 1.2                ! integration interval in micrometers
   !
@@ -227,7 +201,7 @@ subroutine xtsink3(xrow, pressg, dshj, shj, th, rh, shtj1, &
     !
     z1 = exp( - (log(zrd/zszd2)/zszd3) ** 2)
     rsdmdn = z1 * dfac/zrd
-    rsdmd(isd) = 4. * zpi/3. * rsddensd * (zrd * 0.0001) ** 3 * rsdmdn * 0.001
+    rsdmd(isd) = 4. * pi/3. * rsddensd * (zrd * 0.0001) ** 3 * rsdmdn * 0.001
     rsdmsd = rsdmsd + rsdmd(isd)
     zrd = zrd + zdelta
   end do ! loop 300
@@ -303,7 +277,7 @@ subroutine xtsink3(xrow, pressg, dshj, shj, th, rh, shtj1, &
       do il = il1,il2
         z2 = exp( - (log(zrs/awrk(il,jk + 1))/zszs3) ** 2)
         rsdmsn = z2 * sfac/zrs
-        rsdms = 4. * zpi/3. * rsddenss * (zrs * 0.0001) ** 3 &
+        rsdms = 4. * pi/3. * rsddenss * (zrs * 0.0001) ** 3 &
                 * rsdmsn * 0.001
         rsdmss(il) = rsdmss(il) + rsdms
         cfacts = rsdms * 0.01
@@ -378,3 +352,38 @@ end subroutine xtsink3
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref xtsink3_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="xtsink3_change_log">Changelog for xtsink3</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May. 24/2017</td>		<td>M. Lazare</td>			<td>For conversion to xc40 supercomputer:									<br>
+!!									    <ul><li>Replace ibm intrinsics by generic for portability.						</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Dec. 18/2007</td>		<td>M. Lazare</td>			<td>New version for gcm15g:											<br> 
+!!										    Pass in "adelt" from physics as ztmst and use directly, rather than passing in delt and forming ztmst=2.	</br>
+!!										    *delt inside.												</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Nov. 23/2006</td>		<td>M. Lazare</td>			<td>Previous version xtsink2 for gcm15f:									<br>
+!!										    Add 32-bit calls to ibm vector libraries for the exp intrinsic (controlled by the value of "machine" 	<br>
+!!										    ("machtyp" common block had to be added).									</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 19/2006</td>		<td>M. Lazare</td>			<td>New version for gcm15f:											<br>
+!!									    <ul><li>Use variable instead of constant in intrinsics such as "max", so that can compile in 32-bit mode 		</br>
+!!										    with real(8).												</li>
+!!										<li>Work arrays now local.									 </li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jan. 25/2004</td>		<td>M. Lazare</td>			<td>Previous version xtsink (up to gcm15e).									</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Aug. 1991</td>		<td>J. Feichter</td>		<td>Uni/hamburg													</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jan. 1995</td>		<td>U. Schlese</td>			<td>dkrz-hamburg												</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

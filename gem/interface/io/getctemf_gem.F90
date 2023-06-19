@@ -1,55 +1,90 @@
-subroutine getctemf_gem (c_clim_time,lndcvryr1,month,iday,lndcvryr2)
+ subroutine getctemf_gem(c_clim_time, iyear, iday, lndcvryr2)
+  use msizes, only: lndcvr_offset, lndcvrmod
 
   implicit none
   !
   !     * output fields.
   !
-  real, intent(out), dimension(3,2) :: c_clim_time !<
-  integer, intent(out) :: lndcvryr1 !<
+  real, dimension(3,2), intent(out)   :: c_clim_time !<
+  integer,              intent(inout) :: lndcvryr2 !<
   !
   !     * input variables.
   !
-  integer, intent(in) :: iday ! compressed time day     (1, 2, 3...   364, 365)
-  integer, intent(in) :: month ! extended time month     (1, 2, 3...  12)
-  integer, intent(in) :: lndcvryr2 !<
+  integer, intent(in) :: iday  ! compressed time day     (1, 2, 3...   364, 365)
+  integer, intent(in) :: iyear ! current model year
   !
   !     * internal.
   !
-  integer, dimension(12), parameter :: start_days_of_months = & !<
-                                 [1,32,60,91,121,152,182,213,244,274,305,335]
   integer, dimension(12), parameter :: mid_month_days = &       !<
-                                 [15,46,74,105,135,166,196,227,258,288,319,349]
-  integer :: monthp1 !<
+                          [16, 46, 75, 106, 136, 167, 197, 228, 259, 289, 320, 350]
+                         ! [15, 46, 74, 105, 135, 166, 196, 227, 258, 288, 319, 349]
+  integer :: ii
+  integer :: monthl1
+  integer :: monthp1
   !
   !-----------------------------------------------------------------------------
   !     * find the land cover for the current day using values
   !     * previously extracted.
   !
-  lndcvryr1 = lndcvryr2*10000 + month * 100 + iday - &
-                  start_days_of_months(month) + 1 ! for use in writecs
-  !
-  !     * at this time i do not have land cover beyond 2100 so the time stamp
-  !     * used in saving land cover in the cm file in writecs subroutine cannot
-  !     * be greater than the last day of 2100.
-  !
-  if (lndcvryr1>21001231) then
-    lndcvryr1 = 21001231
-  end if
-  !
-  c_clim_time(1,1)=lndcvryr2
-  c_clim_time(2,1)=mid_month_days(month)
-  c_clim_time(3,1)=0.0
-  !
-  monthp1 = month + 1
-  if (monthp1/=13) then
-    c_clim_time(1,2)=lndcvryr2
-    c_clim_time(2,2)=mid_month_days(month+1)
-    c_clim_time(3,2)=0.0
-  else if (monthp1==13) then
-    c_clim_time(1,2)=lndcvryr2+1
-    c_clim_time(2,2)=mid_month_days(1)
-    c_clim_time(3,2)=0.0
+  if (lndcvrmod == 12345) then
+     lndcvryr2 = iyear + lndcvr_offset ! year for which we want to get the land cover
+
+     monthl1 = 0
+     monthp1 = 0
+     do ii = 1, 12
+        if (mid_month_days(ii) > iday) then
+           monthp1 = ii
+           monthl1 = ii - 1
+           exit
+        end if
+     end do
+     if (monthp1 == 0) then
+        monthl1 = 12
+        monthp1 = 1
+        c_clim_time(1,1) = real(lndcvryr2)
+        c_clim_time(2,1) = real(mid_month_days(monthl1))
+        c_clim_time(3,1) = 0.0
+        c_clim_time(1,2) = real(lndcvryr2+1)
+        c_clim_time(2,2) = real(mid_month_days(monthp1))
+        c_clim_time(3,2) = 0.0
+     else if (monthp1 == 1) then
+        monthl1 = 12
+        c_clim_time(1,1) = real(lndcvryr2-1)
+        c_clim_time(2,1) = real(mid_month_days(monthl1))
+        c_clim_time(3,1) = 0.0
+        c_clim_time(1,2) = real(lndcvryr2)
+        c_clim_time(2,2) = real(mid_month_days(monthp1))
+        c_clim_time(3,2) = 0.0
+     else
+        c_clim_time(1,1) = real(lndcvryr2)
+        c_clim_time(2,1) = real(mid_month_days(monthl1))
+        c_clim_time(3,1) = 0.0
+        c_clim_time(1,2) = real(lndcvryr2)
+        c_clim_time(2,2) = real(mid_month_days(monthp1))
+        c_clim_time(3,2) = 0.
+     end if
+    !
+  else
+    !
+    !        *  get land cover for the particular year, lndcvrmod. since land
+    !        *  cover data are at monthly resolution we get the values for the
+    !        *  1st of july for this year
+    !
+     lndcvryr2 = lndcvrmod
+    !
+    !        * however, for interpolation using warren's subroutine i do need
+    !        * c_clim_time so lets set them as the start and end of the given
+    !        * year
+    !
+     c_clim_time(1,1) = real(lndcvryr2)
+     c_clim_time(2,1) = 1.0
+     c_clim_time(3,1) = 0.0
+    !
+     c_clim_time(1,2) = real(lndcvryr2+1)
+     c_clim_time(2,2) = 1.0
+     c_clim_time(3,2) = 0.0
+
   end if
   !
   return
-end subroutine getctemf_gem
+ end subroutine getctemf_gem

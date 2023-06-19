@@ -6,20 +6,6 @@
 subroutine tlinehc4(taug, coef1u, coef1d, coef2u, coef2d, q, co2, &
                     dp, dip, dir, dt, inptr, inpt, lev1, &
                     il1, il2, ilg, lay)
-  !
-  !     * feb 09,2009 - j.li.     new version for gcm15h:
-  !     *                         - 3d ghg implemented, thus no need
-  !     *                           for "trace" common block or
-  !     *                           temporary work arrays to hold
-  !     *                           mixing ratios of ghg depending on
-  !     *                           a passed, specified option.
-  !     * apr 18,2008 - m.lazare. previous version tlinehc3 for gcm15g:
-  !     *                         - cosmetic change to add threadprivate
-  !     *                           for common block "trace", in support
-  !     *                           of "radforce" model option.
-  !     * may 05,2006 - m.lazare. previoius version tlinehc2 for gcm15e:
-  !     *                         - implement rpn fix for inpt.
-  !     * apr 25,2003 - j.li.     previous version tlinehc for gcm15d.
   !----------------------------------------------------------------------c
   !     this subroutine determines the optical depth for h2o and co2 in  c
   !     the region of 540-800 cm-1                                      c
@@ -347,3 +333,28 @@ end
 !! in unit cm^2/gram.
 !!\n
 !! The more details are in \cite Li2005a.
+!!
+!! Changes made before git 2018 and git version control can be found \ref tlinehc4_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="tlinehc4_change_log">Changelog for tlinehc4</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 09,2009</td>		<td>J. Li</td>				<td>New version for gcm15h:										<br>
+!!									    <ul><li>3d ghg implemented, thus no need for "trace" common block or temporary work arrays to hold 
+!!										    mixing ratios of ghg depending on a passed, specified option.					</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 18,2008</td>		<td>M. Lazare</td>			<td>Previous version tlinehc3 for gcm15g:								<br>
+!!									    <ul><li>Cosmetic change to add threadprivate for common block "trace", in support of "radforce" model option.</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May. 05,2006</td>		<td>M. Lazare</td>			<td>Previoius version tlinehc2 for gcm15e:								<br>
+!!									    <ul><li>Implement rpn fix for inpt.										</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 25,2003</td>		<td>J. Li</td>				<td>Previous version tlinehc for gcm15d.								</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

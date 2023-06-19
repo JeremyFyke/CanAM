@@ -10,18 +10,6 @@ subroutine wetdep4(ilg,il1,il2,ilev,pxtp10, &
   !
   !     *wetdep4* calculates the wet deposition of trace gases or aerosols
   !
-  !     * feb 18/2009 - k.vonsalzen. new version for gcm15h:
-  !     *                            - add diagnostics for in-cloud and
-  !     *                              clear-sky sources and sinks of
-  !     *                              tracers.
-  !     * dec 16/07 -  k. vonsalzen. previous version wetdep3 for gcm15g:
-  !     *                            - bugfixes for scavenging.
-  !     * jun 20/06 -  m. lazare.    previous version wetdep2 for gcm15f:
-  !     *                            - use variable instead of constant
-  !     *                              in intrinsics such as "max",
-  !     *                              so that can compile in 32-bit mode
-  !     *                              with real(8).
-  !
   !   purpose
   !  ---------
   !   to calculate the wet scavenging of gases or aerosols in clouds
@@ -216,3 +204,26 @@ end subroutine wetdep4
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref wetdep4_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="wetdep4_change_log">Changelog for wetdep4</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 18/2009</td>		<td>K. von Salzen</td>			<td>New version for gcm15h:										<br>
+!!									    <ul><li>Add diagnostics for in-cloud and clear-sky sources and sinks of tracers.				</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Dec. 16/2007</td>		<td>K. von Salzen</td>			<td>Previous version wetdep3 for gcm15g:								<br>
+!!									    <ul><li>Bugfixes for scavenging.										</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 20/2006</td>		<td>M. Lazare</td>			<td>Previous version wetdep2 for gcm15f:								<br>
+!!									    <ul><li>Use variable instead of constant in intrinsics such as "max", so that it can 			<br>
+!!										    compile in 32-bit mode with real(8).								</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

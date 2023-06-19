@@ -6,31 +6,6 @@
 subroutine gasopts5 (taug, gw, dp, ib, ig, o3, q, co2, ch4, o2, &
                      inpt, mcont, dip, dt, rmu3, lev1, gh, &
                      il1, il2, ilg, lay)
-  !
-  !     * may 01,2012 - j.li.     new version for gcm16:
-  !     *                         - include water vapour continuum
-  !     *                           (bands 2-4).
-  !     * feb 09,2009 - j.li.     previous version gasopts4 for gcm15h/i:
-  !     *                         - 3d ghg implemented, thus no need
-  !     *                           for "trace" common block or
-  !     *                           temporary work arrays to hold
-  !     *                           mixing ratios of ghg depending on
-  !     *                           a passed, specified option.
-  !     *                         - calls tline{1,2,3}z instead of
-  !     *                           tline{1,2,3}y.
-  !     * apr 18,2008 - m.lazare/ previous version gasopts3 for gcm15g:
-  !     *               l.solheim/- cosmetic change to add threadprivate
-  !     *               j.li.       for common block "trace", in support
-  !     *                         - calls tline{1,2,3}y instead of
-  !     *                           tline{1,2,3}x.
-  !     *                         - using temperture dependent o3 absorption
-  !     *                           data, adding ch4 in solar range, using
-  !     *                           kuruz solar function.
-  !     * may 05,2006 - m.lazare. previous version gasopts2 for gcm15e/f:
-  !     *                         - pass integer :: variables "init" and
-  !     *                           "mit" instead of actual integer
-  !     *                           values, to "tline_" routines.
-  !     * apr 25,2003 - j.li.     previous version gasopts for gcm15d.
   !----------------------------------------------------------------------c
   !     calculation of the optical depths due to nongray gaseous         c
   !     absorption for the solar, in each layer for a given band ib and  c
@@ -310,3 +285,35 @@ end subroutine gasopts5
 !! This results in a total relative solar energy from 0.2 - 4 \f$\mu\f$m of
 !! 1356.0300 W/m2 and there is 11.9096 W/m2 for wavelengths greater than 4 \f$\mu\f$m,
 !! with a total of 1367.9396 W/m2.
+!!
+!! Changes made before git 2018 and git version control can be found \ref gasopts5_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="gasopts5_change_log">Changelog for gasopts5</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>					<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May. 01,2012</td>		<td>J. Li</td>					   <td>New version for gcm16:									<br>
+!!										       <ul><li>Include water vapour continuum (bands 2-4).</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 09,2009</td>		<td>J. Li</td>					<td>Previous version gasopts4 for gcm15h/i:							<br>
+!!										    <ul><li>3d ghg implemented, thus no need for "trace" common block or temporary work arrays 		<br>
+!!											    to hold mixing ratios of ghg depending on a passed, specified option.			<br>
+!!										   </li><li>Calls tline{1,2,3}z instead of tline{1,2,3}y.						</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 18,2008</td>		<td>M. Lazare <br> L. Solheim <br> J. Li</td>	<td><li>Previous version gasopts3 for gcm15g:							<br>
+!!										   	    <li>Cosmetic change to add threadprivate for common block "trace", in support		</li>
+!!											    <li>Calls tline{1,2,3}y instead of tline{1,2,3}x.						</li>
+!!											    <li>Using temperture dependent o3 absorption data, 						<br>
+!!												adding ch4 in solar range, using kuruz solar function.					</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May. 05,2006</td>		<td>M. Lazare</td>			<td>Previous version gasopts2 for gcm15e/f:								<br><ul>
+!!										<li>Pass integer :: variables "init" and "mit" instead of actual integer values, to "tline_" routines.	</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 25,2003</td>		<td>J. Li</td>				<td>Previous version gasopts for gcm15d.								</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

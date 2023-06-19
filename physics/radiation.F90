@@ -246,44 +246,59 @@
   real,    dimension(ilg,im,nbs)     :: fssbrot_r !<
   real,    dimension(ilg,im,nbs)     :: fsscbrot_r !<
 
-  real,   dimension(ilg,ilev)         :: xrso4_r !<
-  real,   dimension(ilg,ilev)         :: xrssa_r !<
-  real,   dimension(ilg,ilev)         :: xrssc_r !<
-  real,   dimension(ilg,ilev)         :: xrdua_r !<
-  real,   dimension(ilg,ilev)         :: xrduc_r !<
-  real,   dimension(ilg,ilev)         :: xrbco_r !<
-  real,   dimension(ilg,ilev)         :: xrbcy_r !<
-  real,   dimension(ilg,ilev)         :: xroco_r !<
-  real,   dimension(ilg,ilev)         :: xrocy_r !<
+  real,   dimension(ilg,ilev)        :: xrso4_r !<
+  real,   dimension(ilg,ilev)        :: xrssa_r !<
+  real,   dimension(ilg,ilev)        :: xrssc_r !<
+  real,   dimension(ilg,ilev)        :: xrdua_r !<
+  real,   dimension(ilg,ilev)        :: xrduc_r !<
+  real,   dimension(ilg,ilev)        :: xrbco_r !<
+  real,   dimension(ilg,ilev)        :: xrbcy_r !<
+  real,   dimension(ilg,ilev)        :: xroco_r !<
+  real,   dimension(ilg,ilev)        :: xrocy_r !<
 
-  real,   dimension(ilg,ilev)         :: pa_hrsrow_r
-  real,   dimension(ilg,ilev)         :: pa_hrlrow_r
-  real,   dimension(ilg,ilev)         :: pa_hrscrow_r
-  real,   dimension(ilg,ilev)         :: pa_hrlcrow_r
-  real,   dimension(ilg,ilev+2)       :: pa_fsaurol_r
-  real,   dimension(ilg,ilev+2)       :: pa_fsadrol_r
-  real,   dimension(ilg,ilev+2)       :: pa_flaurol_r
-  real,   dimension(ilg,ilev+2)       :: pa_fladrol_r
-  real,   dimension(ilg,ilev+2)       :: pa_fscurol_r
-  real,   dimension(ilg,ilev+2)       :: pa_fscdrol_r
-  real,   dimension(ilg,ilev+2)       :: pa_flcurol_r
-  real,   dimension(ilg,ilev+2)       :: pa_flcdrol_r
-  real,   dimension(ilg)              :: pa_fsgrol_r
-  real,   dimension(ilg)              :: pa_fdlrol_r
-  real,   dimension(ilg)              :: pa_flgrol_r
-  real,   dimension(ilg)              :: pa_fdlcrol_r
-  real,   dimension(ilg)              :: pa_csbrol_r
-  real,   dimension(ilg)              :: pa_clbrol_r
-  real,   dimension(ilg)              :: pa_fsrrol_r
-  real,   dimension(ilg)              :: pa_fsrcrol_r
-  real,   dimension(ilg)              :: pa_olrrol_r
-  real,   dimension(ilg)              :: pa_olrcrol_r
-  real,   dimension(ilg)              :: pa_fslorol_r
-  real,   dimension(ilg)              :: pa_fsorol_r
-  real,   dimension(ilg,im)           :: pa_fsgrot_r
-  real,   dimension(ilg,im)           :: pa_flgrot_r
-  real,   dimension(ilg,im)           :: pa_csbrot_r
-  real,   dimension(ilg,im)           :: pa_clbrot_r
+  real,   dimension(ilg,ilev)        :: pa_hrsrow_r
+  real,   dimension(ilg,ilev)        :: pa_hrlrow_r
+  real,   dimension(ilg,ilev)        :: pa_hrscrow_r
+  real,   dimension(ilg,ilev)        :: pa_hrlcrow_r
+  real,   dimension(ilg,ilev+2)      :: pa_fsaurol_r
+  real,   dimension(ilg,ilev+2)      :: pa_fsadrol_r
+  real,   dimension(ilg,ilev+2)      :: pa_flaurol_r
+  real,   dimension(ilg,ilev+2)      :: pa_fladrol_r
+  real,   dimension(ilg,ilev+2)      :: pa_fscurol_r
+  real,   dimension(ilg,ilev+2)      :: pa_fscdrol_r
+  real,   dimension(ilg,ilev+2)      :: pa_flcurol_r
+  real,   dimension(ilg,ilev+2)      :: pa_flcdrol_r
+  real,   dimension(ilg)             :: pa_fsgrol_r
+  real,   dimension(ilg)             :: pa_fdlrol_r
+  real,   dimension(ilg)             :: pa_flgrol_r
+  real,   dimension(ilg)             :: pa_fdlcrol_r
+  real,   dimension(ilg)             :: pa_csbrol_r
+  real,   dimension(ilg)             :: pa_clbrol_r
+  real,   dimension(ilg)             :: pa_fsrrol_r
+  real,   dimension(ilg)             :: pa_fsrcrol_r
+  real,   dimension(ilg)             :: pa_olrrol_r
+  real,   dimension(ilg)             :: pa_olrcrol_r
+  real,   dimension(ilg)             :: pa_fslorol_r
+  real,   dimension(ilg)             :: pa_fsorol_r
+  real,   dimension(ilg,im)          :: pa_fsgrot_r
+  real,   dimension(ilg,im)          :: pa_flgrot_r
+  real,   dimension(ilg,im)          :: pa_csbrot_r
+  real,   dimension(ilg,im)          :: pa_clbrot_r
+  !
+  !     * instantaneous aerosol optical properties (for bulk aerosol scheme only).
+  !
+  real,    dimension(ilg)            :: exb2rox !<
+  real,    dimension(ilg)            :: exb3rox !<
+  real,    dimension(ilg)            :: exbtrox !<
+  real,    dimension(ilg)            :: odb2rox !<
+  real,    dimension(ilg)            :: odb3rox !<
+  real,    dimension(ilg)            :: odbtrox !<
+  real,    dimension(ilg)            :: ofb2rox !<
+  real,    dimension(ilg)            :: ofb3rox !<
+  real,    dimension(ilg)            :: ofbtrox !<
+  real,    dimension(ilg)            :: abb2rox
+  real,    dimension(ilg)            :: abb3rox
+  real,    dimension(ilg)            :: abbtrox
   !
   real :: const
   real :: csdf
@@ -413,7 +428,7 @@
                                pa%w055_gcm_sa_rol, pa%w110_gcm_sa_rol, &
                                ivtau, il1, il2, ilg, ilev, lev, delt, lcsw, lclw, &
                                phys_options%decay_strat_aerosol)
-     if (ipam == 0 .and. isvaod /= 0 .and. (lcsw .or. lclw)) then
+     if (isvaod /= 0 .and. (lcsw .or. lclw)) then
         do il = il1, il2
            pa%odbvrol(il) = 0.0
            pa%odsvrol(il) = pa%vtaurow(il)
@@ -427,9 +442,6 @@
      vsssa(:, :, :) = 0.0
      vsg(:, :, :)   = 0.0
      vsabs(:, :, :) = 0.0
-
-     pa%odsvrol(il1:il2) = 0.0
-     pa%odbvrol(il1:il2) = 0.0
   end if
   !
   !=======================================================================
@@ -603,12 +615,10 @@
     end do
     !
     ! Evaluate the aerosols optical properties for radiative transfer
-    call aerosols_optics(aerin, exta055, exta, exoma, exomga, fa, absa,               &
-              rhc, delp, ipam, isvaod, idimr, il1, il2, ilg, ilev,                    &
-              pa%exb1rol, pa%exb2rol, pa%exb3rol, pa%exb4rol, pa%exb5rol, pa%exbtrol, &
-              pa%odb1rol, pa%odb2rol, pa%odb3rol, pa%odb4rol, pa%odb5rol, pa%odbtrol, &
-              pa%ofb1rol, pa%ofb2rol, pa%ofb3rol, pa%ofb4rol, pa%ofb5rol, pa%ofbtrol, &
-              pa%abb1rol, pa%abb2rol, pa%abb3rol, pa%abb4rol, pa%abb5rol, pa%abbtrol, &
+    call aerosols_optics(aerin, exta055, exta, exoma, exomga, fa, absa,        &
+                         rhc, delp, ipam, isvaod, idimr, il1, il2, ilg, ilev,  &
+                         exb2rox, exb3rox, exbtrox, odb2rox, odb3rox, odbtrox, &
+                         ofb2rox, ofb3rox, ofbtrox, abb2rox, abb3rox, abbtrox, &
               pa%exs1rol, pa%exs2rol, pa%exs3rol, pa%exs4rol, pa%exs5rol, pa%exstrol, &
               pa%ods1rol, pa%ods2rol, pa%ods3rol, pa%ods4rol, pa%ods5rol, pa%odstrol, &
               pa%ofs1rol, pa%ofs2rol, pa%ofs3rol, pa%ofs4rol, pa%ofs5rol, pa%ofstrol, &
@@ -616,6 +626,23 @@
 
     pa%ea55rol(:, :) = exta055(:, :)
     !
+     if (ipam == 0) then
+        do il = il1, il2
+           pa%exb2rol(il) = exb2rox(il)
+           pa%exb3rol(il) = exb3rox(il)
+           pa%exbtrol(il) = exbtrox(il)
+           pa%odb2rol(il) = odb2rox(il)
+           pa%odb3rol(il) = odb3rox(il)
+           pa%odbtrol(il) = odbtrox(il)
+           pa%ofb2rol(il) = ofb2rox(il)
+           pa%ofb3rol(il) = ofb3rox(il)
+           pa%ofbtrol(il) = ofbtrox(il)
+           pa%abb2rol(il) = abb2rox(il)
+           pa%abb3rol(il) = abb3rox(il)
+           pa%abbtrol(il) = abbtrox(il)
+        end do
+     end if
+     !
     itilerad=1
     if (itilerad == 0)    call xit('RADIATION_DRIVER', -1)
     call raddriv(pa%hrsrow, pa%hrlrow, pa%hrscrow, pa%hrlcrow,             &
@@ -1190,33 +1217,31 @@
   end if
 
   if (phys_diag%aodpth) then
+     if (phys_options%explvol) then
+        do il=il1,il2
+           pa%odbvrow(il) = pa%odbvrow(il) + pa%odbvrol(il)*saverad
+           pa%odsvrow(il) = pa%odsvrow(il) + pa%odsvrol(il)*saverad
+        end do
+     end if
+     !
+     if (ipam == 0) then
+        do il=il1,il2
+           pa%exb2row(il) = pa%exb2row(il) + pa%exb2rol(il)*saverad
+           pa%exb3row(il) = pa%exb3row(il) + pa%exb3rol(il)*saverad
+           pa%exbtrow(il) = pa%exbtrow(il) + pa%exbtrol(il)*saverad
+           pa%odb2row(il) = pa%odb2row(il) + pa%odb2rol(il)*saverad
+           pa%odb3row(il) = pa%odb3row(il) + pa%odb3rol(il)*saverad
+           pa%odbtrow(il) = pa%odbtrow(il) + pa%odbtrol(il)*saverad
+           pa%ofb2row(il) = pa%ofb2row(il) + pa%ofb2rol(il)*saverad
+           pa%ofb3row(il) = pa%ofb3row(il) + pa%ofb3rol(il)*saverad
+           pa%ofbtrow(il) = pa%ofbtrow(il) + pa%ofbtrol(il)*saverad
+           pa%abb2row(il) = pa%abb2row(il) + pa%abb2rol(il)*saverad
+           pa%abb3row(il) = pa%abb3row(il) + pa%abb3rol(il)*saverad
+           pa%abbtrow(il) = pa%abbtrow(il) + pa%abbtrol(il)*saverad
+        end do
+     end if
+     !
      do il=il1,il2
-        pa%exb1row(il) = pa%exb1row(il) + pa%exb1rol(il)*saverad
-        pa%exb2row(il) = pa%exb2row(il) + pa%exb2rol(il)*saverad
-        pa%exb3row(il) = pa%exb3row(il) + pa%exb3rol(il)*saverad
-        pa%exb4row(il) = pa%exb4row(il) + pa%exb4rol(il)*saverad
-        pa%exb5row(il) = pa%exb5row(il) + pa%exb5rol(il)*saverad
-        pa%exbtrow(il) = pa%exbtrow(il) + pa%exbtrol(il)*saverad
-        pa%odb1row(il) = pa%odb1row(il) + pa%odb1rol(il)*saverad
-        pa%odb2row(il) = pa%odb2row(il) + pa%odb2rol(il)*saverad
-        pa%odb3row(il) = pa%odb3row(il) + pa%odb3rol(il)*saverad
-        pa%odb4row(il) = pa%odb4row(il) + pa%odb4rol(il)*saverad
-        pa%odb5row(il) = pa%odb5row(il) + pa%odb5rol(il)*saverad
-        pa%odbtrow(il) = pa%odbtrow(il) + pa%odbtrol(il)*saverad
-        pa%odbvrow(il) = pa%odbvrow(il) + pa%odbvrol(il)*saverad
-        pa%ofb1row(il) = pa%ofb1row(il) + pa%ofb1rol(il)*saverad
-        pa%ofb2row(il) = pa%ofb2row(il) + pa%ofb2rol(il)*saverad
-        pa%ofb3row(il) = pa%ofb3row(il) + pa%ofb3rol(il)*saverad
-        pa%ofb4row(il) = pa%ofb4row(il) + pa%ofb4rol(il)*saverad
-        pa%ofb5row(il) = pa%ofb5row(il) + pa%ofb5rol(il)*saverad
-        pa%ofbtrow(il) = pa%ofbtrow(il) + pa%ofbtrol(il)*saverad
-        pa%abb1row(il) = pa%abb1row(il) + pa%abb1rol(il)*saverad
-        pa%abb2row(il) = pa%abb2row(il) + pa%abb2rol(il)*saverad
-        pa%abb3row(il) = pa%abb3row(il) + pa%abb3rol(il)*saverad
-        pa%abb4row(il) = pa%abb4row(il) + pa%abb4rol(il)*saverad
-        pa%abb5row(il) = pa%abb5row(il) + pa%abb5rol(il)*saverad
-        pa%abbtrow(il) = pa%abbtrow(il) + pa%abbtrol(il)*saverad
-!
         pa%exs1row(il) = pa%exs1row(il) + pa%exs1rol(il)*saverad
         pa%exs2row(il) = pa%exs2row(il) + pa%exs2rol(il)*saverad
         pa%exs3row(il) = pa%exs3row(il) + pa%exs3rol(il)*saverad
@@ -1229,7 +1254,6 @@
         pa%ods4row(il) = pa%ods4row(il) + pa%ods4rol(il)*saverad
         pa%ods5row(il) = pa%ods5row(il) + pa%ods5rol(il)*saverad
         pa%odstrow(il) = pa%odstrow(il) + pa%odstrol(il)*saverad
-        pa%odsvrow(il) = pa%odsvrow(il) + pa%odsvrol(il)*saverad
         pa%ofs1row(il) = pa%ofs1row(il) + pa%ofs1rol(il)*saverad
         pa%ofs2row(il) = pa%ofs2row(il) + pa%ofs2rol(il)*saverad
         pa%ofs3row(il) = pa%ofs3row(il) + pa%ofs3rol(il)*saverad
@@ -1631,7 +1655,7 @@
                       salbt, csalt, em0t, gtt, faret,                        &
                       colnum_sw, colnum_lw, max_sam, iseedrow, lcsw, lclw,   &
                       il1, il2, ilg, lay, lev, lev1, nxloc, ntile, cldwatmin,&
-                      ivers, jlat, kount, nbl, nbs, rrsq, solar_c,           &
+                      ivers, jlat, kount, nbl, nbs, rrsq, solar_c, pi,       &
                       use_mcica, lradforce, lrad_flux_profs, iactive_rt,     &
                       itilerad, lrefract, l_zero_lwsrc, nstrm)
     end if

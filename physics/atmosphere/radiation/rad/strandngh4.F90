@@ -8,30 +8,6 @@ subroutine strandngh4 (trant, itile, &
                        tauomc, cld, rmu, dp, o3, q, co2, ch4, o2, &
                        ib, ig, inpt, dip, dt, lev1, gh, cut, &
                        il1, il2, ilg, lay, lev, ntile)
-  !
-  !     * jun 02,2015 - m.lazare/ new version for gcm19:
-  !     *               j.cole:   - add tiled radiation calculations
-  !     *                           (ie "trant")
-  !     * feb 09,2009 - j.li.     previous version strandngh4 for gcm15h
-  !     *                         through gcm18:
-  !     *                         - 3d ghg implemented, thus no need
-  !     *                           for "trace" common block or
-  !     *                           temporary work arrays to hold
-  !     *                           mixing ratios of ghg depending on
-  !     *                           a passed, specified option.
-  !     *                         - calls tline{1,2}z instead of tline{1,2}y.
-  !     * apr 18,2008 - m.lazare/ previous version strandngh3 for gcm15g:
-  !     *               l.solheim/- cosmetic change to add threadprivate
-  !     *               j.li.       for common block "trace", in support
-  !     *                           of "radforce" model option.
-  !     *                         - calls tline{1,2}y instead of tline{1,2}x.
-  !     *                         - updating o3, adding ch4 and using
-  !     *                           kurucz solar function.
-  !     * may 05,2006 - m.lazare. previous version strandngh2 for gcm15e/f:
-  !     *                         - pass integer :: variables "init" and
-  !     *                           "nit" instead of actual integer
-  !     *                           values, to "tline_" routines.
-  !     * apr 25,2003 - j.li.     previous version strandngh for gcm15d.
   !----------------------------------------------------------------------c
   !     calculation of the downward solar flux under the condition that  c
   !     the extinction coefficient of gas is very large, the scattering  c
@@ -341,3 +317,34 @@ end subroutine strandngh4
 !! scattering effects can be neglected, thus no upward flux. Since
 !! the cloud optical depth is much smaller than the gaseous optical depth,
 !! the cloud effect is very small and be treated simply by beer's law
+!!
+!! Changes made before git 2018 and git version control can be found \ref strandngh4_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="strandngh4_change_log">Changelog for strandngh4</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>		<th>User</th>					<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 02,2015</td>	<td>M. Lazare <br> J. Cole</td>			<td>New version for gcm19:										<br>
+!!									    <ul><li>Add tiled radiation calculations (ie "trant")							</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 09,2009</td>	<td>J. Li</td>					<td>Previous version strandngh4 for gcm15h through gcm18:						<br>
+!!									    <ul><li>3d ghg implemented, thus no need for "trace" common block or temporary work arrays to hold 		<br>
+!!										    mixing ratios of ghg depending on a passed, specified option.					</li>
+!!										<li>Calls tline{1,2}z instead of tline{1,2}y.								</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 18,2008</td>	<td>M. Lazare <br> L. Solheim <br> J. Li</td>	<td>Previous version strandngh3 for gcm15g:								<br>
+!!									    <ul><li>Cosmetic change to add threadprivate for common block "trace", in support of "radforce" model option.</li>
+!!										<li>Calls tline{1,2}y instead of tline{1,2}x.								</li>
+!!										<li>Updating o3, adding ch4 and using kurucz solar function.						</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May. 05,2006</td>		<td>M. Lazare</td>			<td>Previous version strandngh2 for gcm15e/f:	<br><ul><li>Pass integer ::				<br> 
+!!										    Variables "init" and "nit" instead of actual integer values, to "tline_" routines.			</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 25,2003</td>		<td>J. Li</td>				<td>Previous version strandngh for gcm15d.								</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

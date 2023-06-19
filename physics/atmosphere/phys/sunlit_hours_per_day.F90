@@ -7,18 +7,13 @@
  subroutine sunlit_hours_per_day(latitude,         & ! Input
                                  sin_declination,  &
                                  cos_declination,  &
+                                 pi,               &
                                  il1,              &
                                  il2,              &
                                  ilg,              &
                                  inv_frac_sunlit_hours ) ! Output
 
    implicit none
-
-! Parameters
-   real, parameter :: pi=3.1415926535898
-   real, parameter :: rad2deg = 180.0/pi
-   real, parameter :: hours_per_day = 24.0 ! Hours per day [hours]
-   real, parameter :: earth_rotation_rate = 15.0 ! Rotation rate of Earth [degrees/hour]
 
 ! Input
 
@@ -28,6 +23,7 @@
 
    real, intent(in)    :: sin_declination !< Sine   of declination angle for current timestep \f$[unitless]\f$
    real, intent(in)    :: cos_declination !< Cosine of declination angle for current timestep \f$[unitless]\f$
+   real, intent(in)    :: pi              !< Physical constant \f$[unitless]\f$
 
    real, intent(in), dimension(ilg) :: latitude !< Latitude for atmospheric columns \f$[degrees (radians?)]\f$
 
@@ -35,14 +31,21 @@
 
    real, intent(out), dimension(ilg) :: inv_frac_sunlit_hours !< Inverse of the fraction of sunlit hours in a day for current latitude and timestep \f$[unitless]\f$
 
+! Parameters
+   real, parameter :: hours_per_day = 24.0 ! Hours per day [hours]
+   real, parameter :: earth_rotation_rate = 15.0 ! Rotation rate of Earth [degrees/hour]
+
 ! Local
 
    integer :: il
    real :: cos_sunrise_hour_angle ! Cosine of the solar hour angle at sunrise [unitless]
    real :: sunrise_hour_angle     ! Solar hour angle at sunrise [degrees]
+   real :: rad2deg
 
    real, dimension(ilg) :: sunlit_hours ! Number of sunlit hours [hours]
    real, dimension(ilg) :: frac_sunlit_hours !< Fraction of sunlit hours in a day for current latitude and timestep \f$[unitless]\f$
+
+   rad2deg = 180.0/pi
 
    ! Initialize arrays
    sunlit_hours      = 0.0
@@ -84,3 +87,5 @@
 ! https://gist.github.com/anttilipp/ed3ab35258c7636d87de6499475301ce
 !\n
 ! NOTE: This subroutine actually returns the inverse of the number of sunlit hours
+!!
+!!There is no pre-git comments, as such there is no pre-git history

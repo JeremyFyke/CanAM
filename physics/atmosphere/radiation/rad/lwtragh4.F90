@@ -8,26 +8,6 @@ subroutine lwtragh4(fut, fdt, &
                     urbf, cld, em0t, bst, itile, cut, &
                     il1, il2, ilg, lay, lev, &
                     ntile)
-  !
-  !     * jun 02,2015 - m.lazare/ new version for gcm19:
-  !     *               j.cole:   - add tiled radiation calculations
-  !     *                           (ie "fut","fdt")
-  !     * feb 11,2009 - j.cole.  previous version lwtragh4 for gcm15h
-  !     *                        through gcm18:
-  !     *                         - correct bug in specification of abse0.
-  !     *                         - initialize clear-sky fx in top layer.
-  !     *                         - change any work arrays having a middle
-  !     *                           dimension of "4" to "2", as this is
-  !     *                           what is used.
-  !     * dec 05,2007 - m.lazare. previous version lwtragh3 for gcm15g:
-  !     *                         - support added for emissivity<1.
-  !     * nov 22/2006 - m.lazare. previous version lwtragh2 for gcm15f:
-  !     *                         - bound of 1.e-10 used for 1-cld
-  !     *                           instead of subtracting an epsilon.
-  !     *                         - work arays for this routine now
-  !     *                           are automatic arrays and their
-  !     *                           space is not passed in.
-  !     * aug 29,2003 - j.li.       previous version lwtragh up to gcm15e.
   implicit none
   real, intent(in) :: cut
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
@@ -323,3 +303,33 @@ end subroutine lwtragh4
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref lwtragh4_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="lwtragh4_change_log">Changelog for lwtragh4</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>					<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 02,2015</td>		<td>M. Lazare <br> J. Cole</td>		<td>New version for gcm19:									<br>
+!!									    <ul><li>Add tiled radiation calculations (ie "fut","fdt")						</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 11,2009</td>		<td>J. Cole</td>			<td>Previous version lwtragh4 for gcm15h through gcm18:						<br>
+!!									    <ul><li>Correct bug in specification of abse0.							</li>
+!!									        <li>Initialize clear-sky fx in top layer.							</li>
+!!										<li>Change any work arrays having a middle dimension of "4" to "2", as this is what is used.	</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Dec. 05,2007</td>		<td>M. Lazare</td>			<td>Previous version lwtragh3 for gcm15g:							<br>
+!!									    <ul><li>Support added for emissivity<1.								</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Nov. 22/2006</td>		<td>M. Lazare</td>			<td>Previous version lwtragh2 for gcm15f:							<br>
+!!									    <ul><li>Bound of 1.e-10 used for 1-cld instead of subtracting an epsilon.				</li>
+!!										<li>Work arrays for this routine now are automatic arrays and their space is not passed in.	</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Aug. 29,2003</td>		<td>J. Li</td>				<td>Previous version lwtragh up to gcm15e.							</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

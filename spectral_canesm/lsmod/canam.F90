@@ -566,8 +566,8 @@ program canam
   use agcm_types_mod,  only : phys_diag
   use times_mod,   only : delt, ifdiff, kstart, ktotal, ndays,  &
                           nsecs, iday, lday, mday, mdayt, incd, &
-                          kount, gmt
-  use phys_consts, only : grav, rgas, rgocp, rayon, pi, fvort, daylnt, tfrez, &
+                          kount, gmt, stepsm
+  use phys_consts, only : grav, rgas, rgocp, rayon, pi_8, fvort, daylnt, tfrez, &
                           hs, hv, gtfsw
   use core_arrays_mod
   use compak
@@ -604,6 +604,7 @@ program canam
 
   use radcons_mod, only : co2_ppm, ch4_ppm, n2o_ppm, f11_ppm, f12_ppm, &
                           f113_ppm, f114_ppm
+  use ctem_time,   only : c_clim_time, month, lndcvryr2
   use sdet_mod,    only : sdet4
   implicit none
 
@@ -619,12 +620,14 @@ program canam
   real :: co2_lowlev_anncycle
   real :: co2_mmr_lowlev
   real :: day
+  real :: daysm
   real :: deltc
   logical :: dofiltr
   real :: dt
   real :: dzg
   real :: facg
   real :: fc
+  real :: fmday
   real :: fp
   real :: fps
   real :: fs
@@ -725,6 +728,7 @@ program canam
   real :: secm2
   real :: secm3
   real :: secm4
+  real :: stepsmx
   real :: tficq
   real :: tref
   real :: twodti
@@ -1068,8 +1072,6 @@ program canam
   integer :: kfirst(lm+1) !<
   integer :: klast(lm+1) !<
   integer :: nfirst(lm+1) !<
-
-#include "ctem_time.h"
 
   !     * rsmxsz common block holds the maximum size of all restart input
   !     * records in the gcm, corresponding to ((lonsl+1)*ilat+8).
@@ -1851,12 +1853,12 @@ program canam
 
     call ctem_init(nuluc,newfpat,prefpat,c_clim_time,             &
                     month,iyear,iday,                             &
-                    lndcvryr1,lndcvryr2,lndcvrmod,lndcvr_offset,  &
+                    lndcvryr2,lndcvrmod,lndcvr_offset,  &
                     lon1,nlat,ijpak,gll)
 
     !--- define agcm coordinates and grid cell area for use in the coupler
     call coupler_atm_coords(lon_coord,lat_coord,gauss_wgt,cell_area, &
-                            int(lonsl,kind=8),int(nlat,kind=8),real(pi,kind=8), earth_radius)
+                            int(lonsl,kind=8),int(nlat,kind=8),pi_8, earth_radius)
     !
     !--- coupler related initialization
     ijpakx = lonsl * ilat
@@ -2032,7 +2034,14 @@ program canam
        ijst=1
        ijend=lonsl*ilat
        deltc=real(isbeg)*delt
-       call intfld(eco2pak,eco2pal,ijst,ijend,ip0j,deltc,gmt,iday,mdaytx)
+       !--------------------------------------------------------------------
+       !     * compute the number of timesteps from here to mdaytx.
+       fmday = real(mdaytx)
+       day = float(iday) + gmt / daylnt
+       if (fmday < day) fmday = fmday + 365.
+       daysm = fmday - day
+       stepsmx = daysm * daylnt / deltc
+       call intfld(eco2pak, eco2pal, ijst, ijend, ip0j, stepsmx)
 !
        do i=1,lonsl*ilat
          xsfxpak(i,ico2) = xsfxpak(i,ico2) + eco2pak(i)
@@ -2094,15 +2103,23 @@ program canam
     !
     gmt = float(nsecs)
     day = float(iday)+gmt/daylnt
-    call sdet4(month,day)
-  !
-  ! * get new ctem vegegation fraction set if have reached
-  ! * new mid-month on final coupling step of day.
-  !
+    call sdet4(month, day)
+    !
+    !--------------------------------------------------------------------
+    !     * compute the number of timesteps from here to mdayt.
+    !
+    fmday = real(mdayt)
+    if (fmday < day) fmday = fmday + 365.
+    daysm = fmday - day
+    stepsm = daysm * daylnt / delt
+    !
+    ! * get new ctem vegegation fraction set if have reached
+    ! * new mid-month on final coupling step of day.
+    !
     if (gmt == 0. .and. iday == start_days_of_months(month)+14 &
                 .and. lndcvrmod == 12345) then
       call getctemf (nuluc,newfpat,prefpat,c_clim_time, month,iday, &
-                    lndcvryr1,lndcvryr2, lctem,ictem,ntld,lon1,nlat,ijpak,gll)
+                    lndcvryr2, lctem,ictem,ntld,lon1,nlat,ijpak,gll)
     endif
 
     if (phys_options%with_solvar) then
@@ -3362,7 +3379,7 @@ program canam
                       lat1x,lon1x,lat2x,lon2x,lat3x,lon3x, &
                       lat4x,lon4x,lat5x,lon5x,lat6x,lon6x, &
                       lat7x,lon7x,gc, &
-                      delt,isbeg,lonsl,lon1,nlat)
+                      delt,isbeg,lonsl,lon1,nlat,real(cell_area, kind=4))
 !
 !       * enforce cyclic conditions on river_routing variables.
 !

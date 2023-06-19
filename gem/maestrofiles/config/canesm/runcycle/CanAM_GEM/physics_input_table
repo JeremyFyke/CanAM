@@ -105,9 +105,6 @@ in=SFIP; freq=hour,0,24; search=MINPUT;      hinterp=linear; tinterp=next;
 in=SBIP; freq=hour,0,24; search=MINPUT;      hinterp=linear; tinterp=next;
 in=OZ  ; freq=hour,0,24; search=MINPUT;      hinterp=linear; tinterp=next; levels= 1,49;
 
-in=FCNP; freq=hour,0,24; search=MINPUT;      hinterp=linear; tinterp=step; levels= 1,9;
-in=FCNN; freq=hour,0,24; search=MINPUT;      hinterp=linear; tinterp=next; levels= 1,9;
-
 in=SWS1; freq=hour,0,24; search=MINPUT;      hinterp=linear; tinterp=next; levels= 1,70;
 in=SWS2; freq=hour,0,24; search=MINPUT;      hinterp=linear; tinterp=next; levels= 1,70;
 in=SWS3; freq=hour,0,24; search=MINPUT;      hinterp=linear; tinterp=next; levels= 1,70;

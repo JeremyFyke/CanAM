@@ -5,8 +5,6 @@ ignore:
     - ./external
     - ./build
     - ./gem
-  files:
-    - ./spectral_canesm/lsmod/cosp5.F
 
 # Rules for various checks
 rules:
@@ -16,8 +14,7 @@ rules:
     level: error
   goto:            # go to statements and arithmetic if's
     level: error
-    exceptions: 
-        - ./spectral_canesm/lsmod/canam.F90
+    exceptions:
         - ./spectral_canesm/lsmod/restart_ctem.F90
         - ./spectral_canesm/lsmod/rstarth.F90
         - ./spectral_canesm/trans/rpassf3.F90
@@ -37,13 +34,11 @@ rules:
         - ./physics/land/class_v36/wflow.F90
         - ./physics/land/class_v36/tsolve.F90
         - ./physics/land/class_v36/phtsyn3.F90
-  single_var:      # single variable declaration per statement 
-    level: warning    
+  single_var:      # single variable declaration per statement
+    level: warning
   decl_separation: # all variable declarations require ::
-    level: error 
+    level: error
   fixed_form:      # no fixed form Fortran
-    level: error      
-  hollerith_var:   # no hollerith (e.g. string = 5HHELLO) variables 
-    level: error   
-    exceptions:
-        - ./glue/comrow12.h
+    level: error
+  hollerith_var:   # no hollerith (e.g. string = 5HHELLO) variables
+    level: error

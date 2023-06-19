@@ -9,28 +9,6 @@ subroutine evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
                    mscb)
 ! >>>>> CA: End new inclusion from John 647 <<<<< 
   !-------------------------------------------------------------------------
-  !     * may 27/2006 - m.lazare.    new version for gcm15f:
-  !     *                            - now uses internal work arrays
-  !     *                              instead of passed workspace.
-  !     *                            - "ZERO" data constant added and used
-  !     *                              in call to intrinsics.
-  !     * dec 12/05 - k.vonsalzen.   previous version evalsc2 for gcm15d/gcm15e:
-  !     *                            - wstar passed out to physics (as wst,
-  !     *                              becoming wstar in physics, for use in
-  !     *                              gustiness parameterization in physics
-  !     *                              driver.
-  !     * may 05/03 - k.vonsalzen.   final frozen version evalsc for gcm15b/c.
-  !     *                            correct problems with moisture and
-  !     *                            energy conservation (i.e. air density).
-  !     * sep 09/02 - k. von salzen. cloud-base mass flux uses 0.03
-  !     *                            instead of 0.045.
-  !     * jun 13/01 - k. von salzen. tuned version for gcm15.
-  !     * may 16/01 - k. von salzen. expression for mb now uses 0.045*...
-  !     *                            instead of 0.03*...
-  !     * oct  3/00 - k. von salzen. revised and adapted for gcm.
-  !     * nov 24/99 - k. von salzen/ test version for bomex.
-  !                   n. mcfarlane.
-  !
   !     * calculates cloud-base mass flux in shallow cumulus cloud
   !     * ensemble and other parameters needed in subroutine transc.
   !     * parameterization of cloud-base mass flux according to
@@ -201,3 +179,38 @@ end subroutine evalsc3
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!! Changes made before git 2018 and git version control can be found \ref evalsc3_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!!
+!!<table>
+!!<caption id="evalsc3_change_log">Changelog for evalsc3</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>                  <th>User</th>                      	       <th><b>Comments</b></th>		 					   </tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May 27/2006 </td>          <td>M. Lazare</td>                 	       <td> New version for gcm15f:							   </br>
+!!                    		   						       <ul><li>Now uses internal work arrays instead of passed workspace.		   </li><br>
+!!                    		   							       "ZERO" data constant added and used in call to intrinsics.		   </li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Dec. 12/2005 </td>          <td>K.von Salzen</td>                 	       <td> Previous version evalsc2 for gcm15d/gcm15e:							   <br>
+!!                    		   						       <ul><li>wstar passed out to physics (as wst, becoming wstar in physics, for use in		   </br>
+!!                    		   							       gustiness parameterization in physics driver.		   		    </li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May 05/2003 </td>          <td>K.von Salzen</td>                 	       <td> Final frozen version evalsc for gcm15b/c.					   <br>
+!!											    Correct problems with moisture and energy conservation (i.e. air density).	   </td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Sept. 09/2002 </td>        <td>K.von Salzen</td>                 	       <td> Cloud-base mass flux uses 0.03 instead of 0.045.				   </td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>June 13/2001 </td>         <td>K.von Salzen</td>                 	       <td> Tuned version for gcm15.							   </td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May 16/2001 </td>          <td>K.von Salzen</td>                 	       <td> Expression for mb now uses 0.045*... instead of 0.03*...			   </td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Oct. 03/2000 </td>          <td>K.von Salzen</td>                 	       <td> Revised and adapted for gcm.						   </td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Nov. 24/1999 </td>          <td>K.von Salzen <br> N. Mcfarlane</td>          <td> Test version for bomex.							   </td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>
+
+  

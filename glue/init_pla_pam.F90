@@ -5,8 +5,11 @@
 !
  subroutine init_pla_pam(nucoa, nuact, nurad, input_dir, mynode)
    use compar,         only : kxtra1, kxtra2
+   use duparm1,        only : cuscpla
    use agcm_types_mod, only : phys_options
    use agcm_types_mod, only : phys_diag
+   use phys_parm_defs, only : ap_aero_cuscale
+
    implicit none
 
    integer, intent(in) :: nucoa
@@ -44,6 +47,9 @@
       end if
       open(nuact, file=trim(input_dir)//'/ACTDAT1')
       !
+      ! * Re-set the cuscpla tuning parameter for pla dust with the adjustable_parameters setting
+      cuscpla = ap_aero_cuscale
+
       call sdconf(nucoa, mynode)
       call sdpemi
       call scconf

@@ -12,8 +12,6 @@ subroutine hines_prnt2 (m_alpha,sigma_alpha,vel_u,vel_v, &
   !  background winds at each horizontal azimuth for the hines doppler spread
   !  gravity wave parameterization scheme.
   !
-  !  feb. 2/96 - c. mclandress
-  !
 
   implicit none
   real :: zkm
@@ -183,3 +181,18 @@ end
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref hines_prnt2_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="hines_prnt2_change_log">Changelog for hines_prnt2</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 02/1996</td>		<td>C. Mclandress</td>			<td>Initial Commit											</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

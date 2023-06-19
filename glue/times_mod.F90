@@ -22,6 +22,8 @@ module times_mod
   integer :: kount           !< Current model timestep (since initialization) \f$[unitless]\f$
   real    :: gmt             !< Real value of number of elapsed seconds in current day \f$[seconds]\f$
 
+  real    :: stepsm          !< Number of timesteps from current step to mid-month \f$[unitless]\f$
+
   save
 end module times_mod
 !> \file

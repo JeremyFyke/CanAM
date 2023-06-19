@@ -39,7 +39,8 @@ subroutine init_phys_parm(phys_parm_iu, mynode)
   !==================================================================
 
   !--- Local
-  integer :: phys_parm_err = 0
+  integer :: phys_parm_err
+  character(len=128) :: line
 
   !-----------------------------------------------------------------------
   !--- Set the physical parameter defaults
@@ -52,30 +53,58 @@ subroutine init_phys_parm(phys_parm_iu, mynode)
 
   print_phys_checksums = .false.           ! If true, print checksums of physici
 
+  !##############################################################################
   !--- Set the adjustable parameter defaults
-  ap_uicefac = 4200.0
-  ap_facaut = 0.1203704
-  ap_facacc = 15.0
-  ap_cdnc_fac = 100.0
-  ap_cdnc_exp = 0.2
-  ap_cdnc_scale = 0.6
-  ap_ct = 1.00E-3
-  ap_scale_scmbf = 0.03
-  ap_weight = 0.75
-  ap_fmax = 0.0002
-  ap_alf = 5.0E8
-  ap_taus1 = 21600.0
-  ap_c0fac = 0.02
-  ap_rkxmin = 0.1
-  ap_rkmn = 0.1
-  ap_rkhmin = 0.1
-  ap_rkqmin = 0.1
-  ap_xlmin = 10.0
-  ap_almc_min = 600.0
-  ap_csigma = 0.2
-  ap_scale_cvsg = 3.0E-3
-  ap_drngat = 0.1
 
+  ! Aeroslds
+  ap_aero_cuscale = 1.6     ! scale factor for wind stress threshold in dust emiision \f$[]\f$
+
+  ! Convection, precipitation, cloud paramters
+  ap_uicefac = 4200.0       ! Ice crystal fall velocity in microphysics (cond11) \f$[s^{-1}]\f$
+  ap_facaut = 0.1203704     ! Autoconversion in Microphysics (cond11) \f$[]\f$
+  ap_facacc = 15.0          ! Accretion on cloud microphysics (cond11) \f$[]\f$
+  ap_cdnc_fac = 60          ! Scaling factor for cloud droplet number concentration (cond11) \f$[]\f$
+  ap_cdnc_exp = 0.2         ! Exponent for cloud droplet number concentration in (cond11) \f$[]\f$
+  ap_scale_scmbf = 0.03     ! Shallow convection cloud base mass flux, CBMF (evalsc3) \f$[]\f$
+  ap_weight = 0.75          ! Downdraft evaporation efficiency (cldprpc) \f$[]\f$
+  ap_fmax = 0.0002          ! maximum updraft fractional entrainment rate (cldprpc) \f$[]\f$
+  ap_alf = 5.0E8            ! Prognostic closure limiting value of convective mass flux (closur10) \f$[]\f$
+  ap_taus1 = 21600.0        ! Dissipation timescale (closur10) \f$[s]\f$
+  ap_c0fac = 0.02           ! Magnitude of the updraft precipitation conversion rate (conv17, contra9, and cldprpc) \f$[]\f$
+  ap_scale_cvsg = 3.0E-3    ! Convective variance in statistical cloud scheme (statcld5) \f$[]\f$
+  ap_csigma = 0.2           ! Large-scale variance in statistical cloud scheme (statcld5) \f$[]\f$
+  ap_gamma = 5              !    (scprp8, transc10) \f$[]\f$
+  ap_amu = 4.5              ! lateral cloud mixing of shallow convection (scprp8) \f$[]\f$
+  ap_aphi = 4.E-04          ! cloud-top mixing of shallow convection (scprp8) \f$[]\f$
+
+
+  ! Gravity wave drag
+  ap_gwd_fcrit = 0.22  ! critical inverse Froude number (gwdfl17) \f$[unitless]\f$
+  ap_gwd_gphil = 1.0   ! topographic sharpness parameter (gwdfl17) \f$[]\f$
+  ap_gwd_cdblk2d = 1.0 ! bulk drag coefficients for the 2D components of the sub-grid orography (gwdfl17) \f$[]\f$
+  ap_gwd_cdblk3d = 0.5 ! bulk drag coefficients for the 3D components of the sub-grid orography (gwdfl17) \f$[]\f$
+
+  ! Vertical diffusion
+  ap_vrtdf_rkxmin = 0.1           ! background vertical diffusivity of tracers (vrtdf22) \f$[m s^{-2}]\f$
+  ap_vrtdf_rkmn = 0.1             ! background vertical diffusivity of momentum (vrtdf22) \f$[m s^{-2}]\f$
+  ap_vrtdf_rkhmin = 0.1           ! background vertical diffusivity of temperature (vrtdf22) \f$[m s^{-2}]\f$
+  ap_vrtdf_rkqmin = 0.1           ! background vertical diffusivity of moisture (vrtdf22) \f$[m s^{-2}]\f$
+  ap_vrtdf_xlmin = 10.0           ! minimal turbulent mixing length (vrtdf22) \f$[m]\f$
+  ap_vrtdf_almc_min_land = 600.0  ! Asymptotic cloudy mixing length over land (vrtdf22) \f$[m]\f$
+  ap_vrtdf_almc_min_ocean = 600.0 ! Asymptotic cloudy mixing length over ocean (vrtdf22) \f$[m]\f$
+  ap_vrtdf_riinf = 0.25           ! Asymptotic flux Richardson number for stability cut-off (vrtdf22) \f$[]\f$
+  ap_vrtdf_prandtl_max = 3        ! Maximum Prandtl number (vrtdf22) \f$[]\f$
+
+  ! Land module
+  ap_drngat = 0.1           ! soil drainage parameter \f$[]\f$
+  ap_ct = 1.00E-3           ! Heat Ventilation Rate over water (hydcon5) \f$[]\f$
+
+  ! Sea-ice module
+  ap_seaice_cons = 0.3054645  ! Thermal conductivity of snow (oifpst10) \f$[W m^{-1} K^{-1}]\f$
+  ap_seaice_coni = 2.25       ! Thermal conductivity of sea-ice (oifpst10) \f$[W m^{-1} K^{-1}]\f$
+
+
+  !###################################################################################3
   !--- Read physical parameter set in parmsub from a namelist
   rewind(phys_parm_iu)
   read(phys_parm_iu,nml=phys_parm)
@@ -83,8 +112,8 @@ subroutine init_phys_parm(phys_parm_iu, mynode)
     write(STDOUT,*)' '
     write(STDOUT,phys_parm)
     write(STDOUT,*)' '
-    call flush(STDOUT)
   endif
+
   rewind(PHYS_PARM_IU)
   read(PHYS_PARM_IU,nml=phys_debug,iostat=phys_parm_err)
   if (mynode == 0 .and. phys_parm_err /= 0) then
@@ -92,17 +121,21 @@ subroutine init_phys_parm(phys_parm_iu, mynode)
   endif
 
   rewind(phys_parm_iu)
-  read(phys_parm_iu,nml=adjustable_parm, iostat=phys_parm_err)
+  read(phys_parm_iu, nml=adjustable_parm, iostat=phys_parm_err)
   if (mynode == 0) then
     write(STDOUT,*)' '
-    if ( phys_parm_err.eq.0 ) then
+    if ( phys_parm_err == 0 ) then
       write(STDOUT,adjustable_parm)
+    else if ( phys_parm_err > 0 ) then
+      write(STDOUT, *) ' Error in reading the adjustable_parm namelist section '
+      backspace(phys_parm_iu)
+      read(phys_parm_iu, '(A)') line
+      write(STDOUT, *) ' Invalid line in namelist is ', trim(line)
     else
       write(6,*) "WARNING: Unable to read the adjustable_parm", &
            " namelist from PHYS_PARM - using the default values."
     end if
     write(STDOUT,*)' '
-    call flush(6)
   end if
 
 end subroutine init_phys_parm

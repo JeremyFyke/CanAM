@@ -14,14 +14,14 @@
                           radj, arearow, dlonrow, depbrox, vddprox, vdsfrox,           &
                           zdmrow,  zdhrow, vpdrow, tadprow, padrrow, rhoarow,          &
                           rhsirow, rpcprow, trpcrow, spcprow, tspcrow, fnrol, cdml,    &
-                          lfsdbrot, lfsfbrot, lfssbrot, asvdrot, asidrot, pregat,      &
+                          lfsdbrot, lfsfbrot, lfssbrot, asvdrot, asidrot,              &
                           kstart, kount, gmt, delt, iday, il1, il2, jlat,              &
                           islfd, izref, ials, savebeg, saverad, save3hr,               &
                           zsnmin, zsnmax1, zsnmax2, reff0)
   !
   use agcm_types_mod,   only: phys_arrays_type
   use agcm_types_mod,   only: phys_options
-  use psizes_19,        only: ilg, im, ican, ignd, ntld, ilgm, nbs, icanp1
+  use psizes_19,        only: ilg, im, ican, ignd, ntld, nbs, icanp1
   use chem_params_mod,  only: nvdep
   !
   implicit none
@@ -55,7 +55,6 @@
   real, intent(out),   dimension(ilg)  :: gtrowbs !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg)  :: ustarbs !< Variable description\f$[units]\f$
 
-  real, intent(out),   dimension(ilgm) :: pregat !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg)  :: bsfrac !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg)  :: smfrac !< Variable description\f$[units]\f$
 
@@ -311,7 +310,6 @@
                     kstart, kount, gmt, delt, iday, il1, il2, jlat, &
                     savebeg, saverad, save3hr, asvdrot, asidrot,    &
                     zsnmin, zsnmax1, zsnmax2, reff0, &
-                    pregat, & ! used in lakes/oceans components ...
                     !
                     ! For gas-phase chemistry, if needed:
                     vddprox, vdsfrox, phys_options%gas_chem)

@@ -6,28 +6,6 @@
 subroutine tline3z(taug, coef1, coef2, coef3, s1, s2, s3, &
                    dp, dip, dt, inpt, lev1, gh, lc, &
                    il1, il2, ilg, lay)
-  !
-  !     * feb 09,2009 - j.li.     new version for gcm15h:
-  !     *                         - 3d ghg implemented, thus no need
-  !     *                           for "trace" common block or
-  !     *                           temporary work arrays to hold
-  !     *                           mixing ratios of ghg depending on
-  !     *                           a passed, specified option.
-  !     * apr 18,2008 - m.lazare. previous version tline3y for gcm15g:
-  !     *                         - cosmetic change of n->lc passed
-  !     *                           in and used in dimension of coef
-  !     *                           array(s), so that it is not redefined
-  !     *                           and passed back out to calling
-  !     *                           routine, changing value in data
-  !     *                           statement !
-  !     *                         - add threadprivate for common block
-  !     *                           "trace", in support of "radforce"
-  !     *                           model option. this requires a new
-  !     *                           version so that gcm15f remains
-  !     *                           undisturbed.
-  !     * may 05,2006 - m.lazare. previous version tline3x for gcm15e:
-  !     *                         - implement rpn fix for inpt.
-  !     * oct 24,2003 - j.li.     previous version tline3 for gcm15d.
   !----------------------------------------------------------------------c
   !     the same as tlinel, but with three mixed gases. one with varying c
   !     mixing ratio the other two with constant mixing ratio            c
@@ -197,3 +175,31 @@ end
 !! temperature T based on the pre-calculated results at 5 temperatures. 
 !! Then, do the linear interoplation for between two pressure levels,
 !! as X1 and X2.
+!!
+!! Changes made before git 2018 and git version control can be found \ref tline3z_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="tline3z_change_log">Changelog for tline3z</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 09,2009</td>		<td>J. Li</td>				<td>New version for gcm15h:										<br>
+!!									    <ul><li>3d ghg implemented, thus no need for "trace" common block or temporary work arrays to hold 		<br>
+!!										    mixing ratios of ghg depending on a passed, specified option.					</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 18,2008</td>		<td>M. Lazare</td>			<td>Previous version tline3y for gcm15g:								<br>
+!!									    <ul><li>Cosmetic change of n->lc passed in and used in dimension of coef array(s), so that it is not 	<br>
+!!										    redefined and passed back out to calling routine, changing value in data statement!			</li>
+!!										<li>Add threadprivate for common block "trace", in support of "radforce" model option.			<br>
+!!										    This requires a new version so that gcm15f remains undisturbed.					</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May. 05,2006</td>		<td>M. Lazare</td>			<td>Previous version tline3x for gcm15e:								<br>
+!!									    <ul><li>Implement rpn fix for inpt.										</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Oct. 24,2003</td>		<td>J. Li</td>				<td>Previous version tline3 for gcm15d.									</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

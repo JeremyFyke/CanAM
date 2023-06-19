@@ -15,16 +15,6 @@ subroutine snow_albval(albdif, & ! output
                        il2, &
                        ilg, &
                        nbnd)
-  !
-  !     * feb 10/2015 - j.cole. new version for gcm18:
-  !                             - nbc increased from 12 to 20.
-  !                               therefor lbc_conc data statement
-  !                               changed accordingly.
-  !     * jan 24/2013 - j.cole. previous version for gcm17:
-  !                    - computes the direct and diffuse snow albedo
-  !                      using lookup table and current snow conditions.
-  !
-
   implicit none
 
   !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -299,3 +289,23 @@ end
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref snow_albval_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="snow_albval_change_log">Changelog for snow_albval</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 10/2015</td>		<td>J. Cole</td>			<td>New version for gcm18:										<br>
+!!									    <ul><li>nbc increased from 12 to 20. 									<br>
+!!										    Therefore lbc_conc data statement changed accordingly.						</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jan. 24/2013</td>		<td>J. Cole</td>			<td>Previous version for gcm17:										<br>
+!!									    <ul><li>Computes the direct and diffuse snow albedo using lookup table and current snow conditions.		</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

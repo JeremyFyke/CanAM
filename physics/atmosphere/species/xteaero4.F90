@@ -10,39 +10,6 @@ subroutine xteaero4(xemis,pressg,dshj,zf, &
                     dsuem3,psuef2,psuef3, &
                     ioco,iocy,ibco,ibcy,iso2, &
                     ilg,il1,il2,ilev,lev,ntrac,ztmst)
-  !
-  !     * jun 17/2013 - k.vonsalzen/ new version for gcm17+:
-  !     *               m.lazare.    - add condition to set wgt=1. for
-  !     *                              special case where hso2=lso2.
-  !     *                            - add support for pla option.
-  !     * apr 28/2012 - k.vonsalzen/ previous version xteaero3 for gcm16:
-  !     *               m.lazare.    - initialize lso2 and hso2 to
-  !     *                              ilev instead of zero, to
-  !     *                              avoid possible invalid
-  !     *                              memory references.
-  !     *                            - bugfix for incorrect memory
-  !     *                              reference: lso2(l)->lso2(il).
-  !     * apr 26/2010 - k.vonsalzen. previous version xteaero2 for gcm15i:
-  !     *                            - zf and pf calculated one-time at
-  !     *                              beginning of physics and zf
-  !     *                              passed in, with internal calculation
-  !     *                              thus removed and no need to pass
-  !     *                              in shbj,t.
-  !     *                            - emissions accumulated into general
-  !     *                              "xemis" array rather than updating
-  !     *                              xrow (xrow updated from xemis in
-  !     *                              the physics).
-  !     *                            - removal of diagnostic fields
-  !     *                              calculation, so no need to pass
-  !     *                              in "saverad" or "isvchem".
-  !     *                            - wgt=0 (ie no emissions in layer)
-  !     *                              if it is above top or below base
-  !     *                              of emissions.
-  !     * feb 05/09 - k.vonsalzen. previous version xteaero1 for gcm15h:
-  !                                - remove natural emissions.
-  !     * jan 18/08 - x.ma/     previous version xteaero for gcm15g.
-  !                   m.lazare.
-  !
   use phys_consts, only : grav
   implicit none
   integer, intent(in) :: ibco  !< Tracer index for black carbon (hydrophobic) \f$[unitless]\f$
@@ -201,3 +168,38 @@ end subroutine xteaero4
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref xteaero4_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="xteaero4_change_log">Changelog for xteaero4</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 17/2013</td>		<td>K. von Salzen <br> M. Lazare</td>	<td>New version for gcm17+:										<br>
+!!									    <ul><li>Add condition to set wgt=1. for special case where hso2=lso2.					</li>
+!!										<li>Add support for pla option.										</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 28/2012</td>		<td>K. von Salzen <br> M. Lazare</td>	<td>Previous version xteaero3 for gcm16:								<br>
+!!									    <ul><li>Initialize lso2 and hso2 to ilev instead of zero, to avoid possible invalid memory references.	</li>
+!!										<li>Bugfix for incorrect memory reference:								<br>
+!!										    lso2(l)->lso2(il).											</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 26/2010</td>		<td>K. von Salzen</td>			<td>Previous version xteaero2 for gcm15i:								<br>
+!!									    <ul><li>zf and pf calculated one-time at beginning of physics and zf passed in, with internal calculation 	<br>
+!!										    thus removed and no need to pass in shbj, t.							</li>
+!!										<li>Emissions accumulated into general "xemis" array rather than updating xrow (xrow updated from 	</br>
+!!										    xemis in the physics).										</li>
+!!										<li>Removal of diagnostic fields calculation, so no need to pass in "saverad" or "isvchem".		</li>
+!!										<li>wgt=0 (ie. No emissions in layer) if it is above top or below base of emissions.			</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 05/2009</td>		<td>K. von Salzen</td>			<td>Previous version xteaero1 for gcm15h:								<br>
+!!									    <ul><li>Remove natural emissions.										</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jan. 18/2008</td>		<td>X. Ma <br> M. Lazare</td>		<td>Previous version xteaero for gcm15g.								</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

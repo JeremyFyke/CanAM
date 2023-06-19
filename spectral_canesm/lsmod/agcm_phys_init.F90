@@ -16,6 +16,7 @@
   use rad_force2,        only : set_radforce_trop_idx
   use radcons_mod,       only : set_mmr, co2_ppm
   use xcw_data,          only : calc_xcw_data
+  use gwdtabl,           only : gwlooku3
   use chem_params_mod,   only : jpnjt1, jpnjt2, jpnalb, jpntpl, jpntsza, jpntoz, &
                                 jpidx1, jpidx2, qralb, qo3srat, qo3c, qpref, &
                                 qzenang, rjvtab1, rjvtab2
@@ -200,6 +201,7 @@
   !     * call subroutines that fills look-up table for new gwd.
   !
   call gwlooku3
+  !
   if (phys_options%use_mcica .or. phys_diag%use_cosp) then
 ! jnsc add call to read xcw
       call calc_xcw_data()

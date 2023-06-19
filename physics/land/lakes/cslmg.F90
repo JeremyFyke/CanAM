@@ -12,8 +12,8 @@ subroutine cslmg (hlakgat,llakgat,blakgat,nlakgat, &
                   zrfmgat,zrfhgat,zdmgat,zdhgat,rpcpgat, &
                   trpcgat,spcpgat,tspcgat,rhsigat,radjgat, &
                   asvdgat,asidgat,fsdbgat,fsfbgat,fssbgat, &
-                  refgat,bcsngat,depbgat, &
-                  ikmos,jkmos,nlakmax,nmk,nl,nm,ilg,nbs, &
+                  refgat,bcsngat,depbgat,pregat, &
+                  ikmos,iulak,nlakmax,nmk,nl,nm,ilg,nbs, &
                   hlakrow,llakrow,blakrow,nlakrow, &
                   tlakrow,t0lakrow,tslkrow,hicelrow,hdpthrow, &
                   expwrow,dtmprow,tkelrow,delurow,gredrow,rhomrow, &
@@ -23,7 +23,7 @@ subroutine cslmg (hlakgat,llakgat,blakgat,nlakgat, &
                   zrfmrow,zrfhrow,zdmrow,zdhrow,rpcprow, &
                   trpcrow,spcprow,tspcrow,rhsirow,radjrow, &
                   asvdrot,asidrot,fsdbrot,fsfbrot,fssbrot, &
-                  refrot,bcsnrot,depbrow)
+                  refrot,bcsnrot,depbrow,prerow)
   !
   !     * dec 04/16 - m.lazare. - remove tile dimension for several lake fields.
   !     *                       - change "ROT" -> "ROW" for non-tiled fields.
@@ -38,13 +38,11 @@ subroutine cslmg (hlakgat,llakgat,blakgat,nlakgat, &
   integer, intent(in) :: nl
   integer, intent(in) :: nm
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer :: k
-  integer :: l
   integer, intent(in) :: nlakmax
   integer, intent(in) :: nbs  !< Number of wavelength intervals for solar radiative transfer \f$[unitless]\f$
   !
+  integer, intent(in) :: iulak
   integer, intent(in), dimension(ilg) :: ikmos
-  integer, intent(in), dimension(ilg) :: jkmos
   !
   !     * lake and snow fields.
   !
@@ -62,6 +60,7 @@ subroutine cslmg (hlakgat,llakgat,blakgat,nlakgat, &
   real, intent(in), dimension(nl) :: gredrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(nl) :: rhomrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(nl) :: depbrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl) :: prerow !< Variable description\f$[units]\f$
   real, intent(in), dimension(nl) :: nlakrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(nl,nlakmax) :: tlakrow !< Variable description\f$[units]\f$
 
@@ -80,37 +79,38 @@ subroutine cslmg (hlakgat,llakgat,blakgat,nlakgat, &
   real, intent(in), dimension(nl,nm) :: refrot !< Variable description\f$[units]\f$
   real, intent(in), dimension(nl,nm) :: bcsnrot !< Variable description\f$[units]\f$
   !
-  real, intent(inout), dimension(ilg) :: hlakgat !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: llakgat !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: blakgat !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: t0lakgat !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: tslkgat !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: hicelgat !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: hdpthgat !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: expwgat !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: dtmpgat !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: tkelgat !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: delugat !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: gredgat !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: rhomgat !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: depbgat !< Variable description\f$[units]\f$
-  integer, intent(inout), dimension(ilg) :: nlakgat !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,nlakmax) :: tlakgat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: hlakgat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: llakgat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: blakgat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: t0lakgat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: tslkgat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: hicelgat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: hdpthgat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: expwgat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: dtmpgat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: tkelgat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: delugat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: gredgat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: rhomgat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: depbgat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: pregat  !< Variable description\f$[units]\f$
+  integer, intent(out), dimension(ilg) :: nlakgat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,nlakmax) :: tlakgat !< Variable description\f$[units]\f$
 
-  real, intent(inout), dimension(ilg) :: snogat !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: rhongat !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: tngat !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: angat !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: wsnogat !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: fsvgat !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: fsigat !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: fdlgat !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: fsggat !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: flggat !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: asvdgat !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: asidgat !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: refgat !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: bcsngat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: snogat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: rhongat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: tngat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: angat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: wsnogat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: fsvgat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: fsigat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: fdlgat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: fsggat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: flggat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: asvdgat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: asidgat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: refgat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: bcsngat !< Variable description\f$[units]\f$
   !
   !     * atmospheric and grid-constant input variables.
   !
@@ -137,28 +137,28 @@ subroutine cslmg (hlakgat,llakgat,blakgat,nlakgat, &
   real, intent(in), dimension(nl,nm,nbs) :: fsfbrot !< Variable description\f$[units]\f$
   real, intent(in), dimension(nl,nm,nbs) :: fssbrot !< Variable description\f$[units]\f$
   !
-  real, intent(inout), dimension(ilg) :: cszgat !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: ulgat !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: vlgat !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: tagat !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: qagat !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: presgat !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: rhoagat !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: padrgat !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: zrfmgat !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: zrfhgat !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: zdmgat !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: zdhgat !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: rpcpgat !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: trpcgat !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: spcpgat !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: tspcgat !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: rhsigat !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: radjgat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: cszgat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: ulgat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: vlgat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: tagat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: qagat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: presgat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: rhoagat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: padrgat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: zrfmgat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: zrfhgat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: zdmgat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: zdhgat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: rpcpgat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: trpcgat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: spcpgat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: tspcgat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: rhsigat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: radjgat !< Variable description\f$[units]\f$
   !
-  real, intent(inout), dimension(ilg,nbs) :: fsdbgat !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,nbs) :: fsfbgat !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,nbs) :: fssbgat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,nbs) :: fsdbgat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,nbs) :: fsfbgat !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,nbs) :: fssbgat !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -172,6 +172,9 @@ subroutine cslmg (hlakgat,llakgat,blakgat,nlakgat, &
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
+  integer :: ik
+  integer :: k
+  integer :: l
 
   !----------------------------------------------------------------------
   if (nmk > 0) then
@@ -180,74 +183,79 @@ subroutine cslmg (hlakgat,llakgat,blakgat,nlakgat, &
     !       * lake-tile gat arrays
     !
     do k = 1,nmk
-      snogat (k) = snorot (ikmos(k),jkmos(k))
-      rhongat(k) = rhonrot(ikmos(k),jkmos(k))
-      tngat  (k) = tnrot  (ikmos(k),jkmos(k))
-      angat  (k) = anrot  (ikmos(k),jkmos(k))
-      asvdgat(k) = asvdrot(ikmos(k),jkmos(k))
-      asidgat(k) = asidrot(ikmos(k),jkmos(k))
-      refgat (k) = refrot (ikmos(k),jkmos(k))
-      bcsngat(k) = bcsnrot(ikmos(k),jkmos(k))
-      wsnogat(k) = wsnorot(ikmos(k),jkmos(k))
-      fsvgat (k) = fsvrot (ikmos(k),jkmos(k))
-      fsigat (k) = fsirot (ikmos(k),jkmos(k))
-      fdlgat (k) = fdlrot (ikmos(k),jkmos(k))
-      fsggat (k) = fsgrot (ikmos(k),jkmos(k))
-      fsigat (k) = fsirot (ikmos(k),jkmos(k))
+      ik = ikmos(k)
+      snogat (k) = snorot (ik,iulak)
+      rhongat(k) = rhonrot(ik,iulak)
+      tngat  (k) = tnrot  (ik,iulak)
+      angat  (k) = anrot  (ik,iulak)
+      asvdgat(k) = asvdrot(ik,iulak)
+      asidgat(k) = asidrot(ik,iulak)
+      refgat (k) = refrot (ik,iulak)
+      bcsngat(k) = bcsnrot(ik,iulak)
+      wsnogat(k) = wsnorot(ik,iulak)
+      fsvgat (k) = fsvrot (ik,iulak)
+      fsigat (k) = fsirot (ik,iulak)
+      fdlgat (k) = fdlrot (ik,iulak)
+      fsggat (k) = fsgrot (ik,iulak)
+      flggat (k) = flgrot (ik,iulak)
+      fsigat (k) = fsirot (ik,iulak)
     end do ! loop 100
     !
     do k = 1,nmk
-      hlakgat (k) = hlakrow (ikmos(k))
-      llakgat (k) = llakrow (ikmos(k))
-      blakgat (k) = blakrow (ikmos(k))
-      nlakgat (k) = nint(nlakrow (ikmos(k)))
-      t0lakgat(k) = t0lakrow(ikmos(k))
-      tslkgat(k) = tslkrow(ikmos(k))
-      hicelgat(k) = hicelrow(ikmos(k))
-      hdpthgat(k) = hdpthrow(ikmos(k))
-      expwgat (k) = expwrow (ikmos(k))
-      dtmpgat (k) = dtmprow (ikmos(k))
-      tkelgat (k) = tkelrow (ikmos(k))
-      delugat (k) = delurow (ikmos(k))
-      gredgat (k) = gredrow (ikmos(k))
-      rhomgat (k) = rhomrow (ikmos(k))
-      depbgat (k) = depbrow (ikmos(k))
+      ik = ikmos(k)
+      hlakgat (k) = hlakrow (ik)
+      llakgat (k) = llakrow (ik)
+      blakgat (k) = blakrow (ik)
+      nlakgat (k) = nint(nlakrow (ik))
+      t0lakgat(k) = t0lakrow(ik)
+      tslkgat (k) = tslkrow (ik)
+      hicelgat(k) = hicelrow(ik)
+      hdpthgat(k) = hdpthrow(ik)
+      expwgat (k) = expwrow (ik)
+      dtmpgat (k) = dtmprow (ik)
+      tkelgat (k) = tkelrow (ik)
+      delugat (k) = delurow (ik)
+      gredgat (k) = gredrow (ik)
+      rhomgat (k) = rhomrow (ik)
+      depbgat (k) = depbrow (ik)
       do l = 1,nlakgat(k)
-        tlakgat(k,l) = tlakrow(ikmos(k),l)
+        tlakgat(k,l) = tlakrow(ik,l)
       end do
     end do ! loop 200
 
     !       * atmospheric forcing variables needed for lake tiles
     !
     do k = 1,nmk
-      cszgat (k) = cszrow (ikmos(k))
-      ulgat  (k) = ulrow  (ikmos(k))
-      vlgat  (k) = vlrow  (ikmos(k))
-      tagat  (k) = tarow  (ikmos(k))
-      qagat  (k) = qarow  (ikmos(k))
-      rhoagat(k) = rhoarow(ikmos(k))
-      padrgat(k) = padrrow(ikmos(k))
-      presgat(k) = presrow(ikmos(k))
-      zrfmgat(k) = zrfmrow(ikmos(k))
-      zrfhgat(k) = zrfhrow(ikmos(k))
-      zdmgat (k) = zdmrow (ikmos(k))
-      zdhgat (k) = zdhrow (ikmos(k))
-      rpcpgat(k) = rpcprow(ikmos(k))
-      trpcgat(k) = trpcrow(ikmos(k))
-      spcpgat(k) = spcprow(ikmos(k))
-      tspcgat(k) = tspcrow(ikmos(k))
-      rhsigat(k) = rhsirow(ikmos(k))
-      radjgat(k) = radjrow(ikmos(k))
+      ik = ikmos(k)
+      cszgat (k) = cszrow (ik)
+      ulgat  (k) = ulrow  (ik)
+      vlgat  (k) = vlrow  (ik)
+      tagat  (k) = tarow  (ik)
+      qagat  (k) = qarow  (ik)
+      rhoagat(k) = rhoarow(ik)
+      padrgat(k) = padrrow(ik)
+      presgat(k) = presrow(ik)
+      zrfmgat(k) = zrfmrow(ik)
+      zrfhgat(k) = zrfhrow(ik)
+      zdmgat (k) = zdmrow (ik)
+      zdhgat (k) = zdhrow (ik)
+      rpcpgat(k) = rpcprow(ik)
+      trpcgat(k) = trpcrow(ik)
+      spcpgat(k) = spcprow(ik)
+      tspcgat(k) = tspcrow(ik)
+      rhsigat(k) = rhsirow(ik)
+      radjgat(k) = radjrow(ik)
+      pregat (k) = prerow (ik)
       do l = 1,nbs
-        fsdbgat(k,l) = fsdbrot(ikmos(k),jkmos(k),l)
-        fsfbgat(k,l) = fsfbrot(ikmos(k),jkmos(k),l)
-        fssbgat(k,l) = fssbrot(ikmos(k),jkmos(k),l)
+        fsdbgat(k,l) = fsdbrot(ik,iulak,l)
+        fsfbgat(k,l) = fsfbrot(ik,iulak,l)
+        fssbgat(k,l) = fssbrot(ik,iulak,l)
       end do
     end do ! loop 300
   end if
 
   return
-end
+end subroutine cslmg
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

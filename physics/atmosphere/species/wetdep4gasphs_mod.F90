@@ -11,10 +11,6 @@ contains
                             pdclr,pdcld, ztmst, ibcwash, ilg,il1,il2,ilev)
 
 ! ------------------------------------------------------------------------------
-! * July 19 2021 - B. Winter  - adjusted for CanAM5 with F90 syntax
-! * June 14 2019 - D. Plummer - first version derived from WETDEP4
-! *                             See historical notes in wetdep4.F90.
-! *
 ! * Purpose  : Calculate the wet scavenging of gas-phase species in clouds.
 ! * Interface: This routine is called from xtchemie6.F90 when switch_gas_chem=T
 ! ------------------------------------------------------------------------------
@@ -129,3 +125,34 @@ contains
   !
   end subroutine wetdep4gasphs
 end module wetdep4gasphs_mod
+
+
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref wetdep4gasphs_mod_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="wetdep4gasphs_mod_change_log">Changelog for wetdep4gasphs_mod</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>July. 19. 2021</td>		<td>B. Winter</td>			<td><ul><li>Adjusted for canam5 with f90 syntax							</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>June. 14. 2019</td>		<td>D. Plummer</td>			<td><ul><li>First version derived from wetdep4 see historical notes in wetdep4.F90.		</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

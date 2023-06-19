@@ -5,9 +5,6 @@
 !
 subroutine sigxk2x(shtxkj,shxkj, shj,shtj, nk,nk1,ilg,il1,il2,rgocp)
   !
-  !     * jun 10/03 - mlazare.  change 1,lon to il1,il2 (passed in).
-  !     * jul 15/88 - m.lazare. previous version sigxk2.
-  !
   !     * define sigma**(rgas/cpres) at layers centres and tops.
   !
   implicit none
@@ -60,3 +57,20 @@ end subroutine sigxk2x
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref sigxk2x_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="sigxk2x_change_log">Changelog for sigxk2x</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 10/2003</td>		<td>M. Lazare</td>			<td>Change 1,lon to il1,il2 (passed in).								</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jul. 15/1988</td>		<td>M. Lazare</td>			<td>Previous version sigxk2.										</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

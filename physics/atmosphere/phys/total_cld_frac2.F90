@@ -6,9 +6,6 @@
 subroutine total_cld_frac2(cldt,cldo,clwt,cict, & ! output
                            clw, cic, rel, rei, dz, & ! input
                            cldwatmin, ilg, il1, il2, ilev, nxloc)
-
-  !     apr 29/2012 - m. lazare.  separate cloud water/ice calculation.
-  !     feb 5, 2009 - jason cole. original version total_cld_frac for gcm15g/h/i.
   !
   ! subroutine to compute the total cloud fraction using subcolumns from
   ! the stochastic cloud generator (cld_gen_driver2).  done in two ways:
@@ -187,3 +184,20 @@ end
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref total_cld_frac2_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="total_cld_frac2_change_log">Changelog for total_cld_frac2</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 29/2012</td>		<td>M. Lazare</td>			<td>Separate cloud water/ice calculation.								</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 5,. 2009</td>		<td>Jason Cole</td>			<td>Original version total_cld_frac for gcm15g/h/i.							</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

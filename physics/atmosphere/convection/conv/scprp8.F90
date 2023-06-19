@@ -18,40 +18,16 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
                   aqfrac, chnrya, chnryb, switch_gas_chem)
 
   !-----------------------------------------------------------------------
-  !     * feb 10/2015 - m.lazare/    new routine for gcm18:
-  !     *               K.VONSALZEN. - GCROW removed (wasn't being used).
-  !     *                            - scavenging now allowed for so2.
-  !     *                            - bugfix to possible accuracy
-  !     *                              issue in zinte, especially at 32-bit.
-  !     * jun 16/2013 - k.vonsalzen. previous version scprp7 for gcm17:
-  !     *                            - add in pla option (through "IPAM").
-  !     * apr 23/2010 - k.vonsalzen. previous version scprp6 for gcm15i+:
-  !     *                            - modified diagnostic fields.
-  !     *                            - asrso4 increased from 0.75 to 0.90.
-  !     *                            - slightly less indirect effect (pcdnc).
-  !     * feb 16/2009 - k.vonsalzen. previous version scprp5 for gcm15h:
-  !     *                            - revised cloud droplet density
-  !     *                              (pcdnc) calculation, consistent
-  !     *                              with largescale.
-  !     * nov 25/2006 - m.lazare.    previous version scprp4 for gcm15g.
-  !     *                            - selected promotion of variables to
-  !     *                              64bit and revised expressions,
-  !     *                              to work in 32-bit mode.
-  !     *                            - calls new oequip2 and tincld3.
-  !     * jun 14/2006 - m.lazare.    previous version scprp3 for gcm15f:
-  !     *                            - data constants added and used
-  !     *                              in call to intrinsics.
-  !     * may 04/2006 - m.lazare/    previous version scprp3 for gcm15e:
-  !     *               k.vonsalzen. - calls new tincld2.
-  !     *                              this requires passing in eps2.
-  !     * dec 13/2005 - k.vonsalzen/ previous version scprp2 for gcm15d.
-  !
   !     * calculates cloud properties and fluxes in transient shallow
   !     * cumulus clouds.
   !-----------------------------------------------------------------------
 
   use tracers_info_mod, only: modl_tracers, iso2, iso4, ihpo, issa, issc
   use chem_params_mod, only : jpwetr
+  use phys_parm_defs, only: ap_amu, &
+                            ap_aphi, & 
+                            ap_cdnc_fac, & 
+                            ap_cdnc_exp
 
   implicit none
   real, intent(in) :: a
@@ -293,8 +269,12 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   !
   !     * local constants.
   !
-  real, parameter :: amu    = 4.5         ! determines lateral mixing
-  real, parameter :: aphi   = 4.e-04      ! determines cloud-top mixing
+  !real, parameter :: amu    = 4.5         ! determines lateral mixing
+  !real, parameter :: aphi   = 4.e-04      ! determines cloud-top mixing
+
+  real :: amu    ! determines lateral mixing
+  real :: aphi   ! determines cloud-top mixing
+
   real, parameter :: aeps   = 0.
   logical, parameter :: kctdet = .false.     ! switch for cloud-top detrainmen
   logical, parameter :: keqprob = .false.    ! switch for version eqprob
@@ -346,9 +326,14 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
                      2. * (1./arg2) * (arg1 + (1./arg2) * (1 - arg1))))))
   !
   !-----------------------------------------------------------------------
+  ! Initialize from adjustable parameters  
   !
+  amu = ap_amu
+  aphi = ap_aphi
+
   !     * initializations.
   !
+
   yefpa = exp(yfpa)
   apa0 = yfpb * zinte(yefpa,yfpa) - yfpc/6.
   tvfap1 = tvfa + 1.
@@ -862,8 +847,7 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
           css = xct(il,l,issa) * ssamass * zrho0 * 1.e+09 &
                 + xct(il,l,issc) * sscmass * zrho0 * 1.e+09
           suraer = cso4 + 0.27 * css
-          pcdnc = 100. * cso4 ** 0.2
-          pcdnc = pcdnc * 0.6
+          pcdnc = ap_cdnc_fac * cso4 ** ap_cdnc_exp
           pcdnc = max(1.e+06 * pcdnc,zcdnmin)
         else
           pcdnc = 1.e+08
@@ -1691,3 +1675,44 @@ end subroutine scprp8
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref scprp8_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!!
+!!<table>
+!!<caption id="scprp8_change_log">Changelog for scprp8</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>                   <th>User</th>                      	       <th><b>Comments</b></th>		 					   	</tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 10/2015 </td>          <td>M. Lazare <br> K.von Salzen</td>              <td>New routine for gcm18:						   	<br>
+!!										    <ul><li>GCROW removed (wasn't being used). 	        				<li>
+!! 										       	    Scavenging now allowed for so2.    	   					<li>
+!!											    Bugfix to possible accuracy issue in zinte, especially at 32-bit.        	</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>June 16/2013 </td>          <td>K.von Salzen</td>              		<td>Previous version scprp7 for gcm17:						<br>
+!!										    <ul><li>Add in pla option (through "IPAM"). 	        			</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 23/2010 </td>          <td>K.von Salzen</td>              		<td>Previous version scprp6 for gcm15i+:				   	<br>
+!!										    <ul><li>Modified diagnostic fields. 	        				<li>
+!! 										       	    Asrso4 increased from 0.75 to 0.90.    	   				<li>
+!!											    Slightly less indirect effect (pcdnc).        			 	</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 16/2009 </td>          <td>K.von Salzen</td>              		<td>Previous version scprp5 for gcm15h:						<br>
+!!										    <ul><li>Revised cloud droplet density (pcdnc) calculation,		    		</br>
+!!											    consistent with largescale.							</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Nov. 25/2006 </td>          <td>M. Lazare</td>              			<td>Previous version scprp4 for gcm15g.						<br>
+!!										    <ul><li>Selected promotion of variables to 64bit and revised expressions,  		</br>
+!!											    to work in 32-bit mode.							</li>
+!!											<li>Calls new oequip2 and tincld3.						</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May 04/2006 </td>          <td>M. Lazare <br> K.von Salzen</td>		<td>Previous version scprp3 for gcm15e:						<br>
+!!										    <ul><li>Calls new tincld2.  							<br>
+!!											    This requires passing in eps2.						</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Dec. 13/2005 </td>          <td>K.von Salzen</td>                 	       <td> Previous version scprp2 for gcm15d.						</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

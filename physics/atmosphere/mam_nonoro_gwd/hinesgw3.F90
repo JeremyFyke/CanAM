@@ -5,7 +5,7 @@
 !
 subroutine hinesgw3 (ug,vg,th,tsg,pressg,sgj,shj,shxkj,dsgj, &
                      radj,utendgw,vtendgw,heat,diffco,urms, &
-                     rgas,rgocp,ilev,il1,il2,ilg,nazmth)
+                     grav, rgas,rgocp,ilev,il1,il2,ilg,nazmth)
   !
   !     ********************************************************************
   !     * this routine calculates the horizontal wind tendencies,
@@ -13,47 +13,17 @@ subroutine hinesgw3 (ug,vg,th,tsg,pressg,sgj,shj,shxkj,dsgj, &
   !     * gwd parameterization of hines (jastp,97).
   !     ********************************************************************
 
-  !     * jun 27, 2006 - m.lazare.   new version for gcm15f based on hinesgw2:
-  !     *                           - replace constants by variables in
-  !     *                             intrinsic calls such as "MAX" to
-  !     *                             enable compiling in 32-bits with real(8).
-  !     *                           - work arrays are now local to the
-  !     *                             routine, ie not passed in with
-  !     *                             "WRK" pointers.
-  !     * author - c.mclandress nov. 29/99 (based on gwdords2; all hines input
-  !     *                                   parameters are specified here)
-  !     *                                  this is the previous version hinewgw2.
-  !     * modifications:
-  !     *   c.mcl (aug. 25/99) - options to use latitudinally-dependent
-  !     *                        horizontal wavenumber used by manzini &
-  !     *                        mcfarlane (jgr,98); gaussian-shaped
-  !     *                        rms wind with max at equator
-  !     *                        new routines with correct heating as well as
-  !     *                        nonzero m_min for different slopes are used)
-
-  use phys_consts, only : grav
-
   implicit none
-  real :: bvfreq_min
-  real :: dttdsf
-  real :: hscal
-  integer :: i
-  integer :: ierror
-  integer :: jilev
-  integer :: jilg
-  integer :: l
-  integer :: n
-  integer, intent(in) :: nazmth
-  real :: ratio
-
   !     * input variables and arrays:
 
   integer, intent(in) :: ilev   !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  real, intent(in) :: grav  !< Gravity on Earth \f$[m s^{-2}]\f$
   real, intent(in) :: rgas   !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
   real, intent(in) :: rgocp   !< Ideal gas constant divided by heat capacity for dry air \f$[unitless]\f$
+  integer, intent(in) :: nazmth
   real, intent(in), dimension(ilg,ilev) :: ug !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: vg !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: th !< Variable description\f$[units]\f$
@@ -127,6 +97,17 @@ subroutine hinesgw3 (ug,vg,th,tsg,pressg,sgj,shj,shxkj,dsgj, &
   real, dimension(ilg) :: wrk1
   real, dimension(ilg) :: wrk2
   real, dimension(nazmth) :: wrk3
+
+  real :: bvfreq_min
+  real :: dttdsf
+  real :: hscal
+  integer :: i
+  integer :: ierror
+  integer :: jilev
+  integer :: jilg
+  integer :: l
+  integer :: n
+  real :: ratio
 
   !     * flags to control printout:
   !     * ifl     = flag indicating first call to this routine ("SAVE" it)
@@ -432,3 +413,26 @@ end subroutine hinesgw3
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref hinesgw3_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="hinesgw3_change_log">Changelog for hinesgw3</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 27,2006</td>		<td>M. Lazare</td>			<td>New version for gcm15f based on hinesgw2:									<br>
+!!									    <ul><li>Replace constants by variables in intrinsic calls such as "max" to enable compiling in 32-bits with real(8).</li>
+!!										<li>Work arrays are now local to the routine, ie not passed in with "wrk" pointers.		</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Nov. 29,1999</td>		<td>C. Mclandress</td>			<td>(Based on gwdords2; all hines input parameters are specified here) this is the previous version hinewgw2. 	</br>
+!!										     c.mcl													<br>
+!!									    <ul><li>Options to use latitudinally-dependent horizontal wavenumber used by manzini & mcfarlane (jgr,98); 		<br>
+!!										    gaussian-shaped rms wind with max at equator new routines with correct heating as well as 			<br>
+!!										    nonzero m_min for different slopes are used)						</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

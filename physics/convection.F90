@@ -211,6 +211,7 @@
               ilev, ilev-1, ilg, il1, il2, delt, dtadv, jlat, kount,  &
               phys_diag%xtrachem, phys_diag%xtraconv, ifizcon,        &
               ntrac, itrac, ipam, lstag,                              &
+              phys_options%scheme_deep_conv, pa%cbmsrol, pa%rscalrol, &
               ! Variables for gas-phase chemistry, when switched on
               phys_options%gas_chem, wflxrox, elnirox,elcgrox,elccrox, emisln)
 

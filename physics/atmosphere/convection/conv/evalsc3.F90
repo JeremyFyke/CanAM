@@ -5,7 +5,9 @@
 !
 
 subroutine evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
-                   iclos,ishall,ilg,ilgg,il1,il2,ilev,msg,wst)
+                   iclos,ishall,ilg,ilgg,il1,il2,ilev,msg,wst, &
+                   mscb)
+! >>>>> CA: End new inclusion from John 647 <<<<< 
   !-------------------------------------------------------------------------
   !     * may 27/2006 - m.lazare.    new version for gcm15f:
   !     *                            - now uses internal work arrays
@@ -34,7 +36,7 @@ subroutine evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
   !     * parameterization of cloud-base mass flux according to
   !     * grant (2001) from pbl instability.
   !-------------------------------------------------------------------------
-  use phys_consts, only : grav, rgas, rgasv, rgocp, eps1, tvfa
+  use phys_consts, only : grav, rgas, rgasv, rgocp, eps1, tvfa,pi
   use phys_parm_defs, only : ap_scale_scmbf
   implicit none
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
@@ -43,6 +45,13 @@ subroutine evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(inout) :: ilgg    !< Total number of gathered atmospheric columns with shallow convection \f$[unitless]\f$
   integer, intent(in) :: msg
+  
+  real :: wfconv 
+  real :: wthr
+  real :: wtail  
+  real :: anum
+  real :: denom 
+ 
   !
   !     * multi-level i/o fields.
   !
@@ -65,6 +74,8 @@ subroutine evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
   integer, intent(inout),dimension(ilg)  :: iclos !< Variable description\f$[units]\f$
   integer, intent(in),dimension(ilg)  :: lpbl !< Variable description\f$[units]\f$
   integer, intent(inout),dimension(ilg)  :: ishall !< Variable description\f$[units]\f$
+
+  real, intent(in)  , dimension(ilg)  :: mscb
 
   !==================================================================
   ! physical (adjustable) parameters
@@ -98,7 +109,9 @@ subroutine evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
   real  , dimension(ilg)  :: tvppbl
   real  , dimension(ilg)  :: dpbl
   integer,dimension(ilg)  :: lptmp
-  !
+  
+  real, parameter :: wmin = 0.35
+  real, parameter :: lambw = 2.77 
   real, parameter :: zero = 0.
   !-------------------------------------------------------------------------
   !
@@ -153,7 +166,7 @@ subroutine evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
     vptflx = - tfxrow(il) * (1. + tvfa * q(il,ilev)) - tvfa * rfx * tpot
     wstar = max(grav * vptflx * dpbl(il)/tvppbl(il),zero) ** (1./3.)
     wst(il) = wstar
-    mb(il) = ap_scale_scmbf * zrho * wstar
+    mb(il) = mscb(il)
     if (mb(il) == 0. ) iclos(il) = 0
   end do ! loop 160
   !

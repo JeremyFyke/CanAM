@@ -1,7 +1,7 @@
 !> \file
 !> \brief Brief description of the routine purpose.
 !!
-!! @author Routine author name(s)
+!! @author Norman McFarlane, John Scinocca, Carsten Abraham
 !
 
 subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
@@ -10,8 +10,12 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
                      inh3, ihno3, io3, ico2, ipam, phsrow, cscbrol,           &
                      bcsrow, tcsrow, cvmc, smct, cqfxrow, chfxrow, sclf,      &
                      xsrc, xsnk, scdn, slwc, lsvconv, lsvchem,                &
+                     tincr,qincr,vvcb,                                        &          
   ! Additional optional variables used by gas-phase chemistry:
-                     chnrya, chnryb, irnpos, switch_gas_chem)
+                     chnrya, chnryb, irnpos, switch_gas_chem)                 
+                    
+
+
 
   !-------------------------------------------------------------------------
   !     * feb 02/2017 - m.lazare.    remove references to (unused) capen.
@@ -315,6 +319,11 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   ! Variables for wet deposition in gas-phase chemical species
   real,    dimension(jpwetr), intent(in) :: chnrya, chnryb
   integer, dimension(jpwetr), intent(in) :: irnpos
+  real, intent(in), dimension(ilg) :: vvcb
+  real, intent(in), dimension(ilg) :: tincr
+  real, intent(in), dimension(ilg) :: qincr
+
+
   !
   integer :: jk, ndx
 
@@ -333,6 +342,16 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   integer :: n
   real :: qst
   real :: rgasd
+
+
+
+  real, dimension(ilg) :: tincrg
+  real, dimension(ilg) :: qincrg
+  real, dimension(ilg) :: vvcbg
+
+  real :: mfrat
+  real, parameter :: scalfac = 1.0 
+
 
   !==================================================================
   ! physical (adjustable) parameters
@@ -496,6 +515,10 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   do il = 1,ilgg
     mbg  (il) = mb    (ishall(il))
     lmag (il) = lalma (ishall(il))
+    vvcbg (il) = vvcb (ishall(il))
+    tincrg (il) = tincr(ishall(il))
+    qincrg (il) = qincr(ishall(il))
+
   end do ! loop 220
   do l = msg + 1,ilev
     do il = 1,ilgg
@@ -604,7 +627,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   end do ! loop 480
   do l = ilev,msg + 2, - 1
     do il = 1,ilgg
-      if (lnb(il) == idef .and. tfe(il,l) <= 273. ) then
+      if (lnb(il) == idef .and. tfe(il,l) <= 258. ) then
         msgg = min(msgg,l - 2)
         lnb(il) = l
       end if
@@ -622,8 +645,9 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   !
   do il = 1,ilgg
     l = lmag(il)
-    qmg  (il) = qg  (il,l)
-    hmnmg(il) = hmng(il,l)
+     hmnmg(il) = hmng(il,l) + scalfac*(cpres*tincrg(il)+hv*qincrg(il))
+     qmg(il) = qg(il,l) + scalfac*qincrg(il)
+
   end do ! loop 540
   !
   do l = msgg + 1,ilev
@@ -631,7 +655,8 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
       if (l >= lmag(il) ) then
         qct(il,l) = qmg  (il)
         hct(il,l) = hmnmg(il)
-        dct(il,l) = dsng(il,lmag(il))
+        dct(il,l) = dsng(il,lmag(il)) + cpres*scalfac*tincrg(il)       
+
       end if
     end do
   end do ! loop 550
@@ -664,7 +689,8 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   call parprp4(buoy,tc,qstc,hmnc,hmnmg,qc,qmg,qf,ilev,ilevm, &
                ilg,ilgg,msgg,lmag,lcl,fcb,tdry,zfg,tstar,wc,dz, &
                pfg,tfe,iskip,hv,grav,cpres,eps1,eps2,a,b,rgas, &
-               rgasv,tvfa,adef,ltm,mbg,pg,wrk3)
+               rgasv,tvfa,adef,ltm,mbg,pg,wrk3,vvcbg, &
+               hmng,qg,gamma)
   !
   !     * restrict vertical domain to levels with can be reached by
   !     * the undiluted parcel (i.e. wc > 0).
@@ -720,11 +746,10 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   !
   do l = ilevm,msgg + 2, - 1
     do il = 1,ilgg
-      if (l < lmag(il) .and. l >= (lcl(il) + 1) &
-          .and. iskip(il) == 0) then
-        qct(il,l) = qct(il,l + 1)
-        dct(il,l) = dct(il,l + 1)
-        hct(il,l) = hct(il,l + 1)
+      if (l < lmag(il) .and. iskip(il) == 0) then
+        qct(il,l) = qc(il,l)
+        hct(il,l) = hmnc(il,l)
+        dct(il,l) = hmnc(il,l)-hv*qc(il,l)       
       end if
     end do
   end do ! loop 640
@@ -734,7 +759,10 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
         do l = ilevm,msgg + 2, - 1
           do il = 1,ilgg
             if (l < lmag(il) .and. l >= (lcl(il) + 1) .and. iskip(il) == 0) then
-              xct(il,l,n) = xct(il,l + 1,n)
+              mfrat=(zf(il,l+1)/zf(il,l))**(1./3.)
+              xct(il,l,n) = xct(il,l + 1,n)*mfrat+xg(il,l,n)*(1.-mfrat)
+
+
             end if
           end do
         end do ! loop 660
@@ -744,7 +772,10 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
       do l = ilevm,msgg + 2, - 1
         do il = 1,ilgg
           if (l < lmag(il) .and. l >= (lcl(il) + 1) .and. iskip(il) == 0) then
-            xcta(il,l,n) = xcta(il,l + 1,n)
+            mfrat=(zf(il,l+1)/zf(il,l))**(1./3.)
+            xcta(il,l,n) = xcta(il,l + 1,n)*mfrat+xga(il,l,n)*(1.-mfrat)
+
+
           end if
         end do
       end do
@@ -816,23 +847,12 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   !     * fluxes of total water mixing ratio and liquid water static energy
   !     * at cloud base. positive sign for upward fluxes.
   !
-  do il = 1,ilgg
-    if (iskip(il) == 0) then
-      l = lcl(il) + 1
-      cqfxrow(ishall(il)) = cqfxrow(ishall(il)) &
-                            + mbg(il) * mc(il,l) * (qlct(il,l) + qct(il,l) - qfo(il,l - 1))
-      chfxrow(ishall(il)) = chfxrow(ishall(il)) &
-                            + mbg(il) * mc(il,l) * ((dct(il,l) - hv * qlct(il,l)) &
-                            - dsnfo(il,l - 1))
-    end if
-  end do ! loop 710
   !
   !     * calculate shallow cloud liquid water content.
   !
   do l = msgg + 2,ilevm
     do il = 1,ilgg
-      if (iskip(il) == 0. .and. l <= lcl(il) .and. l >= (lnb(il) - 1) &
-          ) then
+      if (iskip(il) == 0. .and. l <= lcl(il) .and. l >= (lnb(il) - 1)) then
         slwc(ishall(il),l) = wrk3(il,l) * .5 * (qlwc(il,l) + qlwc(il,l + 1))
       end if
     end do

@@ -239,6 +239,11 @@ IF_BLOCK(options%use_tke)
   MKARR3DN(xlmrot,           xlmpat,               ILG,ILEV,IM           , XLMx, Mixing length for each tile [m]                                                        ,  p, 0, )
 IF_BLOCK_END
   !
+  !     deep convection additional fields
+  !
+  MKARR1DN(rscalrol,         rscalpal,             ILG                   , RSCL, Scaling of mass flux in deep convection [dimensionless]                                ,  p, 0, )
+  MKARR1DN(cbmsrol,          cbmspal,              ILG                   , CBMS, Cloud-base mass flux in shallow convection [kg m-2 s-1]                                ,  p, 0, )
+  !
   !     instantaneous variables for sampling
   !
   MKARR1DN(swrol,            swpal,                ILG                   ,  SWI, Instantaneous wind speed [m/sec]                                                       ,  v, 0, )

@@ -7,7 +7,10 @@
 subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
                    ilg,ilgg,msg,lmag,lcl,fcb,tdry,zf,tstar, &
                    wc,dz,pf,tfe,iskip,rrl,grav,cpres,eps1,eps2, &
-                   a,b,rgas,rgasv,tvfa,adef,ltm,mb,pg,fact)
+                   a,b,rgas,rgasv,tvfa,adef,ltm,mb,pg,fact,    &
+                   vvcbg,hmng,qg, gamma)
+
+
   !-------------------------------------------------------------------------
   !     * feb 02/2017 - m.lazare.    remove (unused) capen.
   !     * may 01/2015 - k.vonsalzen: new version for gcm18+:
@@ -78,12 +81,30 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
 
   real, intent(in),       dimension(ilg)      :: hmnm !< Variable description\f$[units]\f$
   real, intent(in),       dimension(ilg)      :: qm !< Variable description\f$[units]\f$
-  real, intent(in),       dimension(ilg)      :: mb !< Variable description\f$[units]\f$
+  real, intent(inout),    dimension(ilg)      :: mb !< Variable description\f$[units]\f$
 
-  integer, intent(in),    dimension(ilg)      :: lmag !< Variable description\f$[units]\f$
-  integer, intent(inout), dimension(ilg)      :: lcl !< Variable description\f$[units]\f$
-  integer, intent(inout), dimension(ilg)      :: iskip !< Variable description\f$[units]\f$
-  integer, intent(inout), dimension(ilg)      :: ltm !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilg) :: lmag !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(ilg) :: lcl !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(ilg) :: iskip !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(ilg) :: ltm !< Variable description\f$[units]\f$
+
+! >>>>> CA: Inclusion of code from John 647 <<<<<
+  real, dimension(ilg,ilev) :: mu
+  real, dimension(ilg,ilev) :: eu 
+ 
+  real, intent(in), dimension(ilg,ilev) :: hmng
+  real, intent(in), dimension(ilg,ilev) :: qg
+  real, intent(in), dimension(ilg)      :: vvcbg
+  real, intent(in) :: gamma 
+
+  real :: zratio  
+
+  real :: anumse
+  real :: anumqt
+  
+  integer :: j
+! >>>>> CA: End new inclusion from John 647 <<<<< 
+  
 
   !==================================================================
   ! physical (adjustable) parameters
@@ -109,22 +130,57 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
   integer :: l
   real :: tpv
   real :: tv
-  !
-  !    * calculate temperature of undiluted air parcel.
+
+
+! Initialize core updraft mass flux to zero
+!
+  do l = msg + 2,ilev
+    do il = 1,ilgg
+     mu(il,l) = 0.0
+    end do
+  end do
+  !-----------------------------------------------------------------------
+  ! set core updraft properties at and below the launch level
   !
   do il = 1,ilgg
     iskip(il) = 0
   end do ! loop 100
   do l = msg + 2,ilev
     do il = 1,ilgg
-      qc  (il,l) = qm(il)
-      hmnc(il,l) = hmnm(il)
+
+      if(l>=lmag(il)) then
+        qc  (il,l) = qm(il)
+        hmnc(il,l) = hmnm(il)
+        mu(il,l) = 1.0
+
+      end if 
     end do
   end do ! loop 140
+
+
+
+!!
+! Evaluate properties of  weakly diluted core updraft parcel with fr. entrainment rate = 1/(3z)
+!!
+  do j = ilev,msg +2,-1
+    do il = 1,ilgg
+     if(j < lmag(il)) then
+            mu(il,j)=mu(il,j+1)*(zf(il,j)/zf(il,j+1))**(1./3.) 
+            eu(il,j)=(mu(il,j)-mu(il,j+1))/dz(il,j)
+
+            anumse=mu(il,j+1)*hmnc(il,j+1) &
+                   +dz(il,j)*eu(il,j)*hmng(il,j)
+            hmnc(il,j)=anumse/mu(il,j) 
+            anumqt=mu(il,j+1)*qc(il,j+1) &
+                   +dz(il,j)*eu(il,j)*qg(il,j)           
+            qc(il,j)=anumqt/mu(il,j) 
+      end if 
+    end do
+  end do 
   call tincld3(tc,ilg,ilev,msg,1,ilgg,lmag,tdry,hmnc,qc,qstc,zf, &
                pf,rrl,grav,cpres,eps1,eps2,a,b,iskip)
   !
-  !    * buoyancy of undiulted air parcel.
+  !    * buoyancy of air parcel.
   !
   do l = msg + 1,ilev
     do il = 1,ilgg
@@ -137,7 +193,7 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
         tv = tfe(il,l) * (1. + tvfa * qf(il,l))
         tpv = tc(il,l) * (1. + tvfa * qc(il,l) &
               - (1. + tvfa) * max(qc(il,l) - qstc(il,l),zero))
-        buoy(il,l) = grav * ( tpv - tv)/tv
+        buoy(il,l) = (grav/(1.+gamma)) * ( tpv - tv)/tv
         fact(il,l) = rgas * buoy(il,l) * tfe(il,l) &
                      * log(pg(il,l)/pg(il,l - 1))/grav
       end if
@@ -193,27 +249,33 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
   end do ! loop 295
   do il = 1,ilgg
     if (iskip(il) == 0) then
-      l = lcl(il)
-      !
-      !           *** set cloud-base velocity to 0.25 m/s.
-      !
-      wc(il,l + 1) = 0.25
+      l = lmag(il)-1
+      wc(il,l + 1) = max(vvcbg(il),0.)
+
     end if
   end do ! loop 300
   do l = ilevm,msg + 2, - 1
     do il = 1,ilgg
-      if (l <= lcl(il) .and. iskip(il) == 0 &
+      if (l < lmag(il) .and. iskip(il) == 0 &
           .and. wc(il,l + 1) >= 0.            ) then
         dxdg = ( buoy(il,l) - buoy(il,l + 1) )/dz(il,l)
         atmp = (buoy(il,l + 1) - dxdg * zf(il,l + 1)) * dz(il,l) &
                + .5 * dxdg * (zf(il,l) ** 2 - zf(il,l + 1) ** 2)
-        atmp = wc(il,l + 1) ** 2 + 2. * atmp
+        zratio =(zf(il,l+1)/zf(il,l))**(2./(3.*(1.+gamma)))
+        atmp = (wc(il,l + 1) ** 2)*zratio + atmp*(1.+zratio)
         wc(il,l) = sign(sqrt(abs(atmp)),atmp)
       end if
     end do
   end do ! loop 310
   do il = 1,ilgg
     ltm(il) = msg + 2
+    if(wc(il,lcl(il)) <= 0.0) then
+      mb(il)=0.0
+      iskip(il) = 1
+    else
+      mb(il)=mb(il)*mu(il,lcl(il))
+    end if
+
   end do ! loop 330
   do l = ilevm,msg + 2, - 1
     do il = 1,ilgg
@@ -224,7 +286,7 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
     end do
   end do ! loop 350
   !
-  !     * time at which parcel reaches a certain level.
+  !     * time at which parcel reaches a certain level above the LCL.
   !
   do l = msg + 1,ilev
     do il = 1,ilgg

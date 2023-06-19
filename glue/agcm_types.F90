@@ -58,6 +58,9 @@ module agcm_types_mod
 ! Character string indicating the choice of radiative transfer scheme.
 ! Current options are 'RADDRIV10' and 'RADDRIV11'
    character (len=16) :: scheme_rad
+! Character string indicating the choice of the deep convection scheme.
+! Options are ZM, AED (adaptive entrainment and detrainment)
+   character (len=4)  :: scheme_deep_conv
 
    contains
 
@@ -374,7 +377,9 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
                          ! Hines (HINES) or Medvedev-Klaassen (MEDKLA)
   !--- Set the default radiative transfer scheme
   character(len=16) :: scheme_rad = "RADDRIV10"      ! Other option is 'RADDRIV11'
-
+  !--- Set the default deep convection sceheme
+  character(len=4)  :: scheme_deep_conv = "ZM"       ! Default is the Zhang-McFarlane scheme
+                         ! Other option is "AED" (adaptive entrainment and detrainment)
 
   namelist / phys_options / &
     carbon, ilaun, mam, cslm, transient_aerosol_emissions, emists, explvol, agcm_classic, &
@@ -383,7 +388,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
     specified_anncycle_co2_lowlev, decoupled_bgc_co2, decoupled_rad_co2, &
     decay_strat_aerosol, use_tke, solar_refraction, zero_thermal_source, &
     gas_chem, scheme_nogwd, scheme_rad, rad_flux_nstrm, new_duinit, with_2022_emissions, &
-    envelop, relax_lake, cslm_mod, use_gem
+    envelop, relax_lake, cslm_mod, use_gem, scheme_deep_conv
 
   rewind(nml_unit)
   read(nml_unit, nml=phys_options)
@@ -431,6 +436,8 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   self%use_gem = use_gem
   self%scheme_nogwd = scheme_nogwd
   self%scheme_rad = scheme_rad
+  self%scheme_deep_conv = scheme_deep_conv
+
   !
   ! * Consistency check for annual cycle CO2 in lowest level CPP directive.
   !

@@ -2,10 +2,15 @@
 
   <SUBMITS sub_name="runtime_diagnostics"/>
   <SUBMITS sub_name="diagnostics"/>
+  <SUBMITS sub_name="rebuild_ocean_tiles"/>
 
   <FAMILY name="runtime_diagnostics">
     <SUBMITS sub_name="agcm_runtime_diag" />
+    <SUBMITS sub_name="ocean_runtime_diag" />
     <TASK name="agcm_runtime_diag" />
+    <TASK name="ocean_runtime_diag">
+        <DEPENDS_ON dep_name="/canesm/runcycle/postproc/rebuild_ocean_tiles"/>
+    </TASK>
   </FAMILY>
 
   <TASK name="diagnostics">
@@ -13,6 +18,7 @@
     <SUBMITS sub_name="spltdiag"/>
   </TASK>
 
+  <TASK name="rebuild_ocean_tiles"/>
   <TASK name="spltdiag"/>
   <TASK name="pooling">
     <SUBMITS sub_name="plotmix"/>

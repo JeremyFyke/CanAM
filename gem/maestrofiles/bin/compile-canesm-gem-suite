@@ -1,0 +1,124 @@
+#!/bin/bash
+set -e
+function check_env(){
+    [[ -z ${CANESM_SOURCE_DIR} ]] && { echo "${CANESM_SOURCE_DIR} must be defined! Source the environment and try again!"; return 1; }
+    [[ -z ${WRK_DIR} ]] && { echo "${WRK_DIR} must be defined! Source the environment and try again!"; return 1; }
+    return 0
+}
+
+function set_spoofed_tag(){
+    local spoofed_tag=$1
+    local tag_present
+
+    # check if its present
+    tag_present=1
+    git tag -l | grep "${spoofed_tag}" > /dev/null || tag_present=0
+    if (( tag_present == 0 )); then
+        # tag isn't present.. add spoofed tag
+        git tag $spoofed_tag
+    fi
+    return 0
+}
+
+function compile_CanAM(){
+    local build_dir work_dir exec_exists
+    cd ${CANESM_SOURCE_DIR}/CanAM/gem/RPN_GEM
+    source .eccc_setup_intel > $canam_bld_log 2>&1
+
+    # Add spoofed tag if not already present
+    set_spoofed_tag "v9.9.9"
+
+    # check for existing build directories
+    build_dir=build-${GEM_ARCH}
+    work_dir=work-${GEM_ARCH}
+    if [[ ! -d $build_dir ]] || [[ ! -d $work_dir ]]; then
+        # need to initiate the build directories
+        source .initial_setup > $canam_bld_log 2>&1
+    fi
+
+    # check if the cmake files have been generated and make them if needed
+    if [[ ! -d ${build_dir}/CMakeFiles ]]; then
+        make cmake-all > $canam_bld_log 2>&1
+    fi
+
+    make -j work >> $canam_bld_log 2>&1
+
+    # first check if the exec exists
+    exec_exists=0
+    find ${work_dir}/bin -name "maingemdm" | grep . > /dev/null && exec_exists=1
+
+    if (( exec_exists == 1 )); then
+       # Update maestro suite variables and paths
+       ln -sf ${gem_DIR}/${GEM_WORK}/bin/maingemdm ${CANESM_SOURCE_DIR}/CanAM/gem/maestrofiles/bin/maingemdm
+       sed -i 's|${gem_DIR}|'"${gem_DIR}"'|g' ${CANESM_SOURCE_DIR}/CanAM/gem/maestrofiles/config/canesm/runcycle/model_run.cfg
+       sed -i 's|${GEM_WORK}|'"${GEM_WORK}"'|g' ${CANESM_SOURCE_DIR}/CanAM/gem/maestrofiles/config/canesm/runcycle/model_run.cfg
+       sed -i 's|${ATM_MODEL_VERSION}|'"${ATM_MODEL_VERSION}"'|g' ${CANESM_SOURCE_DIR}/CanAM/gem/maestrofiles/config/canesm/runcycle/model_run.cfg
+       echo "Built maingemdm"
+    else
+       echo "Failed to build maingemdm!"
+    fi
+    return 0
+}
+
+function compile_CanCPL(){
+    cd ${CANESM_SOURCE_DIR}
+    source CONFIG/PLATFORM/eccc-u2/compilation_environment > $cancpl_bld_log 2>&1
+    cd CanCPL/cmake_build
+    [[ ! -d "build" ]] && mkdir build
+    cd build
+    if [[ ! -d CMakeFiles ]]; then
+        cmake ../  > $cancpl_bld_log 2>&1
+    fi
+    make > $cancpl_bld_log 2>&1
+
+    # first check if the exec exists
+    exec_exists=0
+    find ./ -name "cancpl_gem" | grep . > /dev/null && exec_exists=1
+
+    if (( exec_exists == 1 )); then
+       ln -sf ${CANESM_SOURCE_DIR}/CanCPL/cmake_build/build/cancpl_gem ${CANESM_SOURCE_DIR}/CanAM/gem/maestrofiles/bin/cancpl_gem
+       echo "Built cancpl_gem"
+    else
+       echo "Failed to build cancpl_gem!"
+    fi
+    return 0
+}
+
+function compile_CanNEMO(){
+    OCN_CFG=CCC_CANCPL_ORCA1_LIM_CMOC
+    nemo_repo_path=${CANESM_SOURCE_DIR}/CanNEMO
+    comp_env=${CANESM_SOURCE_DIR}/CONFIG/PLATFORM/eccc-u2/compilation_environment
+    nemo_arch=intel.eccc-u2
+    util_arch=${CANESM_SOURCE_DIR}/CONFIG/PLATFORM/eccc-u2/make.template.intel
+    nemo_exec=nemo.exe
+
+    cd $nemo_repo_path
+    ${CANESM_SOURCE_DIR}/CanNEMO/bin/build-nemo srcpath=${nemo_repo_path} exec=${nemo_exec} cfg=$OCN_CFG nemo_arch=${nemo_arch} util_arch=${util_arch} comp_env=${comp_env} > $cannemo_bld_log 2>&1
+
+    # first check if the exec exists
+    exec_exists=0
+    find ./ -name "nemo.exe" | grep . > /dev/null && exec_exists=1
+
+    if (( exec_exists == 1 )); then
+       find ${CANESM_SOURCE_DIR}/CanNEMO/nemo/CONFIG/${OCN_CFG} -name "nemo.exe" -exec ln -sf {} ${CANESM_SOURCE_DIR}/CanAM/gem/maestrofiles/bin/nemo.exe \;
+       echo "Built nemo.exe"
+    else
+       echo "Failed to build nemo.exe"
+    fi
+
+    return 0
+}
+
+#~~~~~~~~~~~~~~
+# Main Program
+#~~~~~~~~~~~~~~
+check_env
+echo "Compiling!"
+canam_bld_log="${WRK_DIR}/.compile-canam_$$.log"
+cancpl_bld_log="${WRK_DIR}/.compile-cancpl_$$.log"
+cannemo_bld_log="${WRK_DIR}/.compile-cannemo_$$.log"
+compile_CanAM
+compile_CanCPL
+compile_CanNEMO
+
+echo "Compilation complete! See .compile_*.log files for errors"

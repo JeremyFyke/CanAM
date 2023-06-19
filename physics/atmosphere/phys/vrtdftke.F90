@@ -1199,7 +1199,7 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg, &
           fm_he(i,l) = prnum
         end if
         !*pscal
-        ztp=min(zf(i,l)/zf(imix_he(i),l),1.)
+        ztp=min(zf(i,l)/zf(i,imix_he(i)),1.)
         psclf=ztp*(2.-ztp)
         prandtl_he(i,l)=prandtl_he(i,l)/psclf
         !*pscal

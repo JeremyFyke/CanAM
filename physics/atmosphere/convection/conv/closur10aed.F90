@@ -11,20 +11,13 @@ subroutine closur10aed(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
                     delt,ilev,ilg,il1g,il2g,msg,capelmt,       &
                     ms,rs,sdet,sdhat,qdet,qdhat,qld,qicd)
 
-  !     * apr 30/2012 - m.lazare.    new version for gcm16:
-  !     *                            alf increased from 1.e8 to 5.e8.
-  !     * dec 18/2007 - m.lazare     previous version closur9 for gcm15g/h/i:
-  !     *                            alf decreased from 1.e9 to 1.e8.
-  !     * jun 15/2006 - m.lazare.    previous version closur8 for gcm15f:
-  !     *                            - now uses internal work arrays
-  !     *                              instead of passed workspace.
-  !     *                            - "ZERO" data constant added
-  !     *                               and used in call to intrinsics.
-  !     * dec 07/2004 - m.lazare.    previous version closur7 for gcm15c/d/e:
-  !     *                            prognostic closure now default (iclos=1).
-  !
   use phys_consts, only : grav, rgas, cpres, eps1, t1s, hs, hv
-  use phys_parm_defs, only : ap_alf, ap_taus1
+  use phys_parm_defs, only : ap_alf,                &  
+                             ap_taus1,              &
+                             ap_deep_conv_wrkthres, &
+                             ap_deep_conv_lambda,   & 
+                             ap_deep_conv_yp_pwr,   & 
+                             ap_deep_conv_taudis 
   implicit none
   real, intent(in) :: capelmt
   real, intent(in) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
@@ -194,7 +187,7 @@ subroutine closur10aed(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
   real, parameter :: shpar = 5.0 
   real :: gffac 
   real, parameter :: wrkmin = 1.0 
-  real, parameter :: wrkthres = 10.0
+  real :: wrkthres     ! Minimum work funciton threshold for the onset of convection
   real, parameter :: rsmin = 0.1
   real :: cvelsc
   real :: req
@@ -205,15 +198,20 @@ subroutine closur10aed(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
   logical :: switch_genclosdyn
   logical :: switch_genclosfix 
   real, parameter :: mfref = 0.01   !
-  real, parameter :: lambda = 5.0E+5 ! -> Make adjustable
-  real, parameter :: taudis = 2500   ! Dissipation time scale
-  real, parameter :: pwr = 1./3.     ! power of the relationship K ~ m_b ** (1+pwr) -> Ca: For now should be fixed
-                                     ! at 1./3. but in the future it should be made an adjustable parameter
+  real :: lambda   ! proportionality relating mass base flux to vertically integrated convective kinetic energy
+  real :: taudis   ! Dissipation time scale
+  real :: pwr      ! power of the relationship K ~ m_b ** (1+pwr) -> Ca: For now should be fixed
+                   ! at 1./3. but in the future it should be made an adjustable parameter
   real :: fac1 
   real :: fac2  
   real :: fac3
   
- 
+  ! Set adjustable parameters:
+  
+  lambda   = ap_deep_conv_lambda
+  pwr      = ap_deep_conv_yp_pwr
+  taudis   = ap_deep_conv_taudis
+  wrkthres = ap_deep_conv_wrkthres
 
   !---------------------------------------------------------------------------
   ! cc   *************************************************************

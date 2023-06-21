@@ -774,7 +774,7 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
   ! * CanAM4.3 led to optimal values of gphil=0.33 and fcrit=0.7.
   ! * Michael Sigmond's tests with CanAM3 led to the values gphil=1.0 and
   ! * fcrit=0.22, but he found these produced an overly strong, cold vortex in
-  ! * CanAM5. 
+  ! * CanAM5.
   ! * It was therefore decided to use Charles' values as a starting point for
   ! * for the 80-level MAM based on CanAMv5.1, with more tuning to come.
   ! * rbw001, April 2023

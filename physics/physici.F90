@@ -936,7 +936,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
 
   !     * define slice of dry-adiabatic layer definition for physics.
 
-  call sigxk2x (shtxkj,shxkj, shj,shtj, ilev,ilev+1, ilg, il1,il2, rgocp)
+  call sigxk2x (shtxkj, shxkj, shj, shtj, ilev, ilev+1, ilg, il1, il2, rgocp)
   !
   !     * initialize momentum work fields (urow,vrow) to incoming (ug,vg)
   !     * and initialize momentum tendency fields.
@@ -976,6 +976,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   do l = 1,ilev
      dp(il1:il2,l) = pressg(il1:il2) * dshj(il1:il2,l)
      ph(il1:il2,l) = shj (il1:il2,l) * pressg(il1:il2)
+     dzth(il1:il2,l) = dp(il1:il2,l) / grav
   end do
   !
   ! When gas-phase chemistry is active and the dynamic core is spectral,
@@ -991,7 +992,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   ! * The code used to be in-lined here but is now contained in subroutine
   ! * methane_ox of module CanAM//physics/atmosphere/species/partition_mod.F90.
   if (.not. phys_options%gas_chem) then
-    call methane_ox (il1, il2, dp, dtadv, ph, qrow, dzth)
+    call methane_ox (il1, il2, dtadv, ph, qrow)
   endif
 
   !=======================================================================

@@ -261,10 +261,10 @@
 
   ! Arrays used by gas-phase chemistry in conv17.
   if (phys_options%gas_chem) then
-     pa%wflxrow(:, 1:2) = pa%wflxrow(:, 1:2) + wflxrox(:, 1:2)*saverad
-     pa%elccrow(:) = pa%elccrow(:) + elccrox(:)*saverad
-     pa%elcgrow(:) = pa%elcgrow(:) + elcgrox(:)*saverad
-     pa%elnirow(:) = pa%elnirow(:) + elnirox(:)*saverad
+     pa%wflxrow(il1:il2, 1:2) = pa%wflxrow(il1:il2, 1:2) + wflxrox(il1:il2, 1:2)*saverad
+     pa%elccrow(il1:il2) = pa%elccrow(il1:il2) + elccrox(il1:il2)*saverad
+     pa%elcgrow(il1:il2) = pa%elcgrow(il1:il2) + elcgrox(il1:il2)*saverad
+     pa%elnirow(il1:il2) = pa%elnirow(il1:il2) + elnirox(il1:il2)*saverad
   end if
 
   if (phys_options%pla .and. phys_options%pam) then

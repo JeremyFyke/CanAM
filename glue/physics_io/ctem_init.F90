@@ -19,7 +19,7 @@ subroutine ctem_init(nlu,newfrac,prefrac,c_clim_time, &
   !     * output fields:
   !
   real, intent(inout), dimension(ijpak,ntld,ictem) :: newfrac
-  real, intent(in), dimension(ijpak,ntld,ictem) :: prefrac
+  real, intent(inout), dimension(ijpak,ntld,ictem) :: prefrac
   real, intent(inout), dimension(3,2) :: c_clim_time
 
   integer*4 :: mynode

@@ -1062,7 +1062,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
                     ntra_cnv,iu,iv,inh3,ihno3,io3,ico2, &
                     c0fac,rog,ilg,ilev,1,lengath, &
                     msg,ztmst,neqp,lsvchem,ipam,lstag,pstag,pfstag, &
-                    chnrya, chnryb, irnpos, switch_gas_chem)
+                    switch_gas_chem)
     end if
     !
     !     * compute momentum changes due to convection, if desired (i.e
@@ -1255,8 +1255,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
                    ilgg, il1, il2, msg, msgg, ntrac, itrac, neqp, ntra_cnv, &
                    inh3, ihno3, io3, ico2, ipam, phsrow, cscbrol,           &
                    bcsrol, tcsrol, cvmcrow, smct, cqfxrow, chfxrow, sclf,   &
-                   xsrc, xsnk, scdn, slwc, lsvconv, lsvchem,                &
-                   chnrya, chnryb, irnpos, switch_gas_chem)
+                   xsrc, xsnk, scdn, slwc, lsvconv, lsvchem, switch_gas_chem)
     !
     ! * Calculate correction factor for shallow tendencies in order to avoid
     ! * negative values, in the event that the total tendencies (deep+shallow)
@@ -1296,7 +1295,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
             do il = 1,ilgg
               dxdtmin = - (afs * (x(ishall(il),l,n) &
                         + dxfdt(ishall(il),l,n) * ztmst))/ztmst
-              if (dxdt(il,l,n) < dxdtmin) then
+              if (dxdt(il,l,n) < dxdtmin .and. dxdt(il,l,n) > 0.0) then
                 acort = - (afs * (x(ishall(il),l,n) &
                         + dxfdt(ishall(il),l,n) * ztmst)) &
                         /(dxdt(il,l,n) * ztmst)

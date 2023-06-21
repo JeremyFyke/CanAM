@@ -749,7 +749,7 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
         ! Force the sum of certain tracers to be equal to that of the larger
         ! family, and turn off any mass correction for those tracers
         ! constrained by the larger family.
-        call trregrpa (xg, xaddrol, modl_tracers(:)%tmin, il1, il2)
+        call trregrpa (xg, xaddrol, il1, il2)
       endif
       !
       ! * Conserve tracer based on the ratio of time-stepped global tracer

@@ -223,9 +223,9 @@
           xmmrf = (xmmr-6.0e-13) * 0.5 * (1.0 + cos(36.0*(prx1-0.34907)/5.0)) &
                 + 6.0e-13
         endif
-        pa%xsfxrow(il,nn) = (xmmrf-xrow(il,ilev+1,nn)) &
+        pa%xsfxrow(il,nn) = (xmmrf-xrow(il,ilev,nn)) &
                           * (dshj(il,ilev)*pressg(il)) / facsf
-        xrow(il,ilev+1,nn) = xmmrf
+        xrow(il,ilev,nn) = xmmrf
       enddo
     endif
   enddo  ! end loop NN over NTRAC tracers

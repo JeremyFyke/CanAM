@@ -262,7 +262,7 @@
      qflpak = 0.
      tslkpak = 0.
   end if
-  laksbc_pak=0.
+  if (phys_options%relax_lake == 1) laksbc_pak=0.
 !
   do n = 1,ntrac
     call pkzeros2(xfspak(1,n)  ,ijpak,   1)
@@ -851,7 +851,7 @@
 !
 
 ! boundary layer output
-  if (phys_diag%switch_pbl_diag .and. phys_diag%switch_pbl_state_heights) then  
+  if (phys_diag%switch_pbl_diag .and. phys_diag%switch_pbl_state_heights) then
      call pkzeros2(upblpak,ijpak,phys_diag%iz_pbl_momentum_state)
      call pkzeros2(vpblpak,ijpak,phys_diag%iz_pbl_momentum_state)
      call pkzeros2(tpblpak,ijpak,phys_diag%iz_pbl_thermo_state)

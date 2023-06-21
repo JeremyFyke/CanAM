@@ -196,7 +196,7 @@
      end if
 
      if (phys_options%gas_chem) then
-        pa%wflxrow(:, 1:2) = pa%wflxrow(:, 1:2) + wflxrox(:, 1:2)*saverad
+        pa%wflxrow(il1:il2, 1:2) = pa%wflxrow(il1:il2, 1:2) + wflxrox(il1:il2, 1:2)*saverad
      end if
   end if
   !

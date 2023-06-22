@@ -1,5 +1,7 @@
-subroutine getcteman2(nuan,wetfpat,wetspat,lghtpak, &
-                      month,nlon,nlat,ijpak,gg)
+subroutine getcteman2(nuan,wetfpat,wetspat,lightpak, &
+                      nlon,nlat,ijpak,gg)
+  !
+  !     * Jun 19/2023 - E.Chan. Revised to read all 12 months of lightning LGT1 
   !
   !     * Nov 02/2021 - E.Chan. Based on getcteman and revised to 
   !                             read input consistent with CLASSIC:
@@ -24,9 +26,9 @@ subroutine getcteman2(nuan,wetfpat,wetspat,lghtpak, &
   !
   !     * fields read:
   !
-  real, intent(out), dimension(ijpak,ntld) :: wetfpat
+  real, intent(out), dimension(ijpak,ntld)         :: wetfpat
   real, intent(out), dimension(ijpak,ntld,nslopes) :: wetspat
-  real, intent(out), dimension(ijpak) :: lghtpak
+  real, intent(out), dimension(ijpak,12)           :: lightpak
   !
   real, intent(in) :: gg( * )
   !
@@ -34,7 +36,6 @@ subroutine getcteman2(nuan,wetfpat,wetspat,lghtpak, &
   integer, intent(in) :: nlat
   integer, intent(in) :: ijpak
   integer, intent(in) :: nuan
-  integer, intent(in) :: month
   !
   !integer*4 :: mynode
   !common /mpinfo/ mynode
@@ -97,13 +98,15 @@ subroutine getcteman2(nuan,wetfpat,wetspat,lghtpak, &
     end do
   end do
 
-  !
-  !     * lightning frequency for the current month.
-  !
+  ! Read lightning frequency for all 12 months.
+
   call recget(nuan,nc4to8("LABL"), - 1,nc4to8("LABL"), - 1,ibuf,maxx,ok)
-  call getggbx(lghtpak,nc4to8("LGT1"),nuan,nlon,nlat,month,1,gg)
   if (.not. ok)                           call xit('GETCTEMAN2', - 2)
-  !
+
+  do n = 1, 12
+    call getggbx(lightpak(1,n),nc4to8("LGT1"),nuan,nlon,nlat,n,1,gg)
+  end do
+   
   close(nuan)
 
   return

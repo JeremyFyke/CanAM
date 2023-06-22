@@ -134,6 +134,7 @@
   integer :: nutp = 0
   integer :: nucteman = 0
   integer :: nuluc    = 0
+  integer :: nupopd   = 0
   integer :: nuts     = 0
   integer :: nurt     = 0
   integer :: nughg    = 0
@@ -338,6 +339,11 @@
 !
    nuluc=newunit(70)
    open(nuluc, file='LNDCVR18502100', form='UNFORMATTED')
+!
+!     * open the classic population density input file.
+!
+   nupopd=newunit(70)
+   open(nupopd, file='POPULATION_DENSITY', form='UNFORMATTED')
 !
 !     * assign the output ctem restart file unit number,
 !     * for "OUTTS", ie "..._ts".

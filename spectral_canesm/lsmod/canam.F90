@@ -1844,18 +1844,22 @@ program canam
     iymd = iyear*10000+imdh/100
 
 if (phys_options%agcm_classic) then
+
 !   * Read CLASSIC input file for wetland fractions and lightning strikes.
-    call getcteman2(nucteman,wetfpat,wetspat,lghtpak, &
-                    month,lon1,nlat,ijpak,gll)
+    call getcteman2(nucteman,wetfpat,wetspat,lightpak, &
+                    lon1,nlat,ijpak,gll)
 
 !   * Read CLASSIC restart file.
     call restart_classic(+1, luts, lev, ibuf, iymd, khem, gll)
 
-!   * Read CLASSIC PFT file.
-    call init_pfts(nuluc,newfpat,prefpat,iyear,        &
-                   lndcvrmod,lndcvr_offset,            &
+!   * Read CLASSIC land cover file.
+    call init_pfts(nuluc,newfpat,prefpat,iyear, &
+                   lndcvrmod,lndcvr_offset,     &
                    lon1,nlat,ijpak,gll)
 
+!   * Read CLASSIC population density file. 
+!   * Use the same year information as for the land cover.
+    call init_popd(nupopd,popdpak,iyear,lon1,nlat,ijpak,gll)
 else
 !   * read ctem an file.
     call getcteman(nucteman,wetfpak,wetspak,lghtpak, &

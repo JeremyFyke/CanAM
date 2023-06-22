@@ -660,6 +660,7 @@
 ../glue/physics_io/getcteman.F90
 ../glue/physics_io/getcteman2.F90
 ../glue/physics_io/init_pfts.F90
+../glue/physics_io/init_popd.F90
 ../glue/interp_ghg_scenario2.F90
 ../glue/init_classic_parm.F90
 ../glue/init_pla_pam.F90

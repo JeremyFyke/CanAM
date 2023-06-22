@@ -217,9 +217,13 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
   integer :: N            !< timestep counter
 
   real, dimension(ilg,im)   :: xdiffusrot !<
-  real, dimension(ilg,ntld) :: co2rot             !< Variable description\f$[units]\f$
-
   real, dimension(ilg,ntld) :: veg_mask
+
+  integer, dimension(13), parameter :: day1_of_month = [1,32,60,91,121,152,182,213,244,274,305,335,366]
+  integer :: month
+  integer :: ndays_total
+  integer :: ndays_in_month
+  real    :: fraction_month
 
   ! =================================================================================
 
@@ -611,26 +615,40 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
       end do
     end do
 
-    ! FLAG: lightning is not currently used (set dofire=.false. in CLASSIC_PARMS namelist)
-    ! NB: lght read in as monthly fields whereas CLASSIC expects daily input.
-    !     Also, only gat version is available in CLASSIC
-    !vgat%lightng  = lghtgat                 & !< real, dimension(:) :
+    ! FLAG: Lightning is not currently used (dofire=.false. in CLASSIC_PARMS namelist)
+    !
+    ! NB: Lightning is read in as monthly fields whereas CLASSIC expects daily input,
+    !     Also, only the gathered version is available in CLASSIC offline.
+    !     Do the gather operation and the interpolation to daily here. 
+
+    ndays_total = 1
+
+    do i=1,12
+      ndays_in_month  = day1_of_month(i+1) - day1_of_month(i)
+      if (iday >= day1_of_month(i) .and. iday < day1_of_month(i+1)) then
+        month=i
+        exit
+      end if
+      ndays_total = ndays_total + ndays_in_month
+    end do
+
+    fraction_month = float(iday - ndays_total) / float(ndays_in_month)
+
+    do k=1,nml
+      vgat%lightng(k) = (1-fraction_month)*pa%lightrow(ilmos(k),month) + fraction_month*(pa%lightrow(ilmos(k),month+1)
+    end do
 
     !-----------------------------------------------------------------------
-    !     * set population density to zero but eventually this needs
-    !     * to be read in.
-    !
-    vgat%popdin = 0.
 
     class_rot%z0orrow = 0.   !< real, dimension(ilg) : Orographic roughness length \f$[m]\f$
     class_rot%zsnlrot = 0.10 !< real, dimension(ilg,ntld) : Limiting snow depth \f$[m]\f$ 
     class_rot%ggeorow = 0.   !< real, dimension(ilg) : Geothermal heat flux \f$[W/m2]\f$
 
-    ! Tiled version is required by CLASSIC.
+    ! Tiled versions are required by CLASSIC.
     do m=1,ntld
-      co2rot(:,m) = co2row(:)
+      vrot%popdin (:,m) = pa%popdrow(:)  !< population density \f$(people / km^2)\f$
+      vrot%co2conc(:,m) = co2row(:)      !< atmospheric CO2 concentration in ppm
     end do
-    vrot%co2conc = co2rot
 
     ! Fraction of diffused radiation
     ! * find xdiffus that is used in the two-leaf photosynthesis

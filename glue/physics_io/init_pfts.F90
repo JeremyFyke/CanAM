@@ -66,8 +66,8 @@ subroutine init_pfts(nlu,newfrac,prefrac,iyear, &
   if (timestamp1 > 201501) then
     timestamp1 = 201501
   end if
-  if (timestamp2 > 210012) then
-    timestamp2 = 210012
+  if (timestamp2 > 201501) then
+    timestamp2 = 201501
   end if
   !
   !     * If any time stamp is less than 185001 then set it to

@@ -25,6 +25,7 @@
       use path
       use clib_itf_mod
       use ptopo
+      use gem_options, only: Phy_rstr_anydate_L
       use phymem, only: phymem_gmmname, PHY_PBUSIDX
 
       implicit none
@@ -45,7 +46,7 @@
 
       character(len=512) ::  fn
       character(len=16)  ::  datev,datev_infile,startindx
-      logical spin_L,have_userbus_L
+      logical spin_L,have_userbus_L,valid_date
       integer dim,unf,ier,ibuf(4),datstp,gmmstat,errcode,yela,tousla,dim_infile
       real   rbuf(6)
       real*8 dayfrac
@@ -159,8 +160,9 @@
          gmmstat = gmm_get(gmmname, busptr, gmmmeta)
          dim = (gmmmeta%l(1)%high - gmmmeta%l(1)%low + 1) * &
                (gmmmeta%l(2)%high - gmmmeta%l(2)%low + 1)
-         if ( (datev_infile /= datev      )   .or.  &
-              (dim_infile /= dim        )   .or. &
+         valid_date = (datev_infile == datev) .or. Phy_rstr_anydate_L
+         if ( (.not. valid_date      )   .or. &
+              (dim_infile /= dim     )   .or. &
               (ibuf(3) /= Grd_ni     )   .or. &
               (ibuf(4) /= Grd_nj     )   .or. &
               (rbuf(1) /= Grd_dx     )   .or. &

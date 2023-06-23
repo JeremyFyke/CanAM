@@ -96,6 +96,11 @@ module gem_options
    namelist /gem_cfgs  / Tr3d_anydate_L
    namelist /gem_cfgs_p/ Tr3d_anydate_L
 
+   !# True-> tracers validity time does not have to match analysis
+   logical :: Phy_rstr_anydate_L= .false.
+   namelist /gem_cfgs  / Phy_rstr_anydate_L
+   namelist /gem_cfgs_p/ Phy_rstr_anydate_L
+
    !Vtopo
 
    !# Time at which to start evolving topography toward target

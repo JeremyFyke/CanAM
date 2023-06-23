@@ -17,7 +17,13 @@ cp ${TASK_INPUT}/outcfg ${TASK_WORK}/outcfg.out
 ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml step/Step_dt=${CanAM_delt}
 
 # Set initial model run start datetime
-run_start_yyyymm=$(printf "%04d%02d" ${run_start_time%%:*} ${start_time##*:})
+if [ -z ${COLDSTART_BUSPER} ] ; then
+   run_start_yyyymm=$(printf "%04d%02d" ${run_start_time%%:*} ${start_time##*:})
+else
+  # if initiating a cold-start with a BUSPER.tar, set the start year to one year prior
+  run_start_yyyy=$(( run_start_year - 1 ))
+  run_start_yyyymm=$(printf "%04d%02d" ${run_start_yyyy} ${start_time##*:})
+fi
 CANAM_STRT_DT=$(echo ${run_start_yyyymm} | cut -c1-6)"01.000000"
 ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml canam_gem_cfgs/run_start_s=\'${CANAM_STRT_DT}\'
 

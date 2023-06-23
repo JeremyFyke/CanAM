@@ -115,7 +115,7 @@
    if (first_call_L) then
     ! Set the initial physics step count
       jdate_init = jdate_from_print(run_start_s)
-      kstart = int(jdatev - jdate_init) / nint(delt)
+      kstart = (jdatev - jdate_init) / nint(delt)
       kount = kstart
       if (mynode == 0) write (*, *) 'Initial physics step count = ', kount
 

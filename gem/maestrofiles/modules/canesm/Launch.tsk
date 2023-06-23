@@ -19,7 +19,9 @@ year_out=$(( run_start_year - 1 ))
 prev_yeardate=$(printf "%04d%02d%02d" ${year_out} ${run_start_month} ${run_start_day})"00"
 CANAM_GEM_init_file=${prev_yeardate}"_laststep.fst"
 cp ${TASK_INPUT}/canam_gem_initial_file ${TASK_OUTPUT}/restart_dir/${CANAM_GEM_init_file}
-
+if [ -L ${TASK_INPUT}/canam_gem_busper ] ; then
+  cp ${TASK_INPUT}/canam_gem_busper ${TASK_OUTPUT}/restart_dir/BUSPER4spinphy_${run_start_year}0101.000000.tar
+fi
 #
 if [[ "${CANESM_mode}" == "ESM" ]] ; then
    mkdir -p config

@@ -221,6 +221,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
 
   integer, dimension(13), parameter :: day1_of_month = [1,32,60,91,121,152,182,213,244,274,305,335,366]
   integer :: month
+  integer :: month1
   integer :: ndays_total
   integer :: ndays_in_month
   real    :: fraction_month
@@ -632,10 +633,16 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
       ndays_total = ndays_total + ndays_in_month
     end do
 
+    if (month == 12) then
+      month1=1
+    else
+      month1=month+1
+    end if
+
     fraction_month = float(iday - ndays_total) / float(ndays_in_month)
 
     do k=1,nml
-      vgat%lightng(k) = (1-fraction_month)*pa%lightrow(ilmos(k),month) + fraction_month*(pa%lightrow(ilmos(k),month+1)
+      vgat%lightng(k) = (1-fraction_month)*pa%lightrow(ilmos(k),month) + fraction_month*(pa%lightrow(ilmos(k),month1)
     end do
 
     !-----------------------------------------------------------------------

@@ -16,3 +16,4 @@ makelinks -d $HOME/.suites/.default_links
 
 # store necessary vars in experiment.cfg file
 echo "CANESM_SRC_ROOT=${CANESM_SOURCE_DIR}" >> experiment.cfg
+cat ${WRK_DIR}/gem_build_env >> experiment.cfg

@@ -50,9 +50,11 @@ function compile_CanAM(){
     if (( exec_exists == 1 )); then
        # Update maestro suite variables and paths
        ln -sf ${gem_DIR}/${GEM_WORK}/bin/maingemdm ${CANESM_SOURCE_DIR}/CanAM/gem/maestrofiles/bin/maingemdm
-       sed -i 's|${gem_DIR}|'"${gem_DIR}"'|g' ${CANESM_SOURCE_DIR}/CanAM/gem/maestrofiles/config/canesm/runcycle/model_run.cfg
-       sed -i 's|${GEM_WORK}|'"${GEM_WORK}"'|g' ${CANESM_SOURCE_DIR}/CanAM/gem/maestrofiles/config/canesm/runcycle/model_run.cfg
-       sed -i 's|${ATM_MODEL_VERSION}|'"${ATM_MODEL_VERSION}"'|g' ${CANESM_SOURCE_DIR}/CanAM/gem/maestrofiles/config/canesm/runcycle/model_run.cfg
+       if [[ ! -e ${WRK_DIR}/gem_build_env ]] ; then
+          echo "export gem_DIR=${gem_DIR}"                        > ${WRK_DIR}/gem_build_env
+          echo "export GEM_WORK=${GEM_WORK}"                     >> ${WRK_DIR}/gem_build_env
+          echo "export ATM_MODEL_VERSION=${ATM_MODEL_VERSION}"   >> ${WRK_DIR}/gem_build_env
+       fi
        echo "Built maingemdm"
     else
        echo "Failed to build maingemdm!"

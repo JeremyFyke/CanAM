@@ -181,7 +181,6 @@
 
 &canam_gem_cfgs
  run_start_s      = 'YYYYMMDD.HHMMSS',
- canam_init_run_l = .true.
  zt = 2.0,
  zu = 10.0,
 /

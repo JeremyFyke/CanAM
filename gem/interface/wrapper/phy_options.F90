@@ -137,8 +137,6 @@ module phy_options
    !-------------------------------------------------------------
    !--- Set up namelists to hold general CanAM-GEM settings
    !-------------------------------------------------------------
-   ! Logical to indicate if model execution is an initialization run
-   logical           :: canam_init_run_l = .true.
    ! CanAM run starting date (YYYYMMDD.HHMMSS)
    character(len=15) :: run_start_s      = "YYYYMMDD.HHMMSS"
 !
@@ -154,7 +152,7 @@ module phy_options
    logical           :: biogeochem_l = .true.
    ! Logical to indicate if the river routing option is enabled or not
    logical           :: river_routing_l = .false.
-   namelist /canam_gem_cfgs/ run_start_s, canam_init_run_l, zt, zu, &
+   namelist /canam_gem_cfgs/ run_start_s, zt, zu, &
                              cplocn_l, biogeochem_l, river_routing_l
 
  contains

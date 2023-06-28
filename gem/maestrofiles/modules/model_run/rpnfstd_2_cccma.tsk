@@ -16,6 +16,14 @@ function monthly_convert {
   #number of days before the begining of the month
   nmd=(0 31 59 90 120 151 181 212 243 273 304 334 365)
 
+  # Single-level tracer diagnostics.
+  # VInn - vertical integral,
+  # XKnn/XLnn - lowest level concentration,
+  # XFnn - surface flux.
+  #tracer diagnostics
+  tracer_diag_fields=(VIXX XFXX XKXX XLXX)
+  source ${CANAM_GEM_xfer}/TRACERS_INFO
+
   #Obtain and process each model output file within the month
   # Note: This assumes the output are requested from outcfg.out in hourly steps
   if [[ $mnt -gt 0 ]] ; then
@@ -196,6 +204,28 @@ EOF
         # Avoid doubly-listing fields in the data description superlabel
         for var in ${desc_vars[@]} ; do
            if [[ -f $var ]] ; then
+              rm -f $var
+              sed -i '/'$var'/d' .VARTABLE
+           fi
+        done
+
+        #Split up single-level tracer diagnostic fields into component vectors
+        for var in ${tracer_diag_fields[@]} ; do
+           if [[ -f $var ]] ; then
+              ntr=1
+              while [ $ntr -le $ntrac ] ; do
+                 i2=$(printf "%02d" ${ntr})
+                 eval xn=\${it$i2}
+                 if [ -n ${xn} ] ; then
+                    xnnn="${var:0:2}$i2"
+                    rm -f $xnnn TMP0
+                    echo "SELECT    STEPS         1 999999999    1 LEVS   $i2   $i2 NAME $var" | ccc ${TASK_BIN}/select $var TMP0 || true
+                    printf "C*RELABL   GRID           $var  $i2\nC*RELABL   GRID           $xnnn   1" | ${TASK_BIN}/ccc relabl TMP0 $xnnn
+                    rm -f TMP0
+                    echo $xnnn >> .VARTABLE
+                 fi
+                 ntr=$(( ntr + 1 ))
+              done
               rm -f $var
               sed -i '/'$var'/d' .VARTABLE
            fi

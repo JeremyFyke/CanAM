@@ -13,6 +13,7 @@ delt=$(${TASK_BIN}/rpy.nml_get Step_dt -n step -f ${TASK_INPUT}/gem_settings.nml
 # get the length of model run in hours
 eval $(${TASK_BIN}/rpy.nml_get Fcst_end_S -n step -f ${TASK_INPUT}/gem_settings.nml -k)
 runlength=$(echo ${Fcst_end_S} | tr '[:lower:]' '[:upper:]')
+model_end_date=$(${TASK_BIN}/r.date -V ${SEQ_DATE} +${runlength})
 if [[ $runlength == *D ]] ; then
   runlength=$((${runlength%D}*24))
 else
@@ -31,9 +32,10 @@ laststep=${CANAM_GEM_DATE}_$(printf "%08d" ${runlength})
 cp  $(${TASK_BIN}/readlink ${TASK_INPUT}/model_xfer_dir)/model/${laststep} ${TASK_OUTPUT}/restart_dir/${CANAM_GEM_DATE}_laststep.fst
 
 # Move the restart file to the restart directory as well
-restart_files=(${TASK_INPUT}/model_xfer_dir/${CANAM_GEM_restart_file}*.tar)
-if [ -e "${restart_files[0]}" ] ; then
-   cp ${TASK_INPUT}/model_xfer_dir/${CANAM_GEM_restart_file}*.tar ${TASK_OUTPUT}/restart_dir/
+restart_file_suffix=$(echo ${model_end_date} | cut -c1-8)".000000.tar"
+restart_tar_file=${TASK_INPUT}/model_xfer_dir/${CANAM_GEM_restart_file}"_"${restart_file_suffix}
+if [ -e ${restart_tar_file} ] ; then
+   cp ${restart_tar_file} ${TASK_OUTPUT}/restart_dir/
 fi
 
 if [[ "${CANESM_mode}" == "ESM" ]] ; then

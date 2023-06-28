@@ -39,8 +39,8 @@ subroutine init_popd(nupopd,popdpak,iyear,nlon,nlat,ijpak,gg)
     ! Get current year population density.
     timestamp = iyear * 100 + 1 
   else
-    ! Get population density a particular year, lndcvrmod.
-    timestamp = c_switch%fixedYearPOPD * 100 + 1   ! 1 for Jan
+    ! Get population density for a particular year.
+    timestamp = c_switch%fixedYearPOPD * 100 + 1
   end if
    
   ! If any time stamp is greater than 201401 than set it to

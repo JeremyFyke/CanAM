@@ -242,7 +242,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
     if ( kount == kstart ) then
       !> Initialize variables in preparation for the run
       call initRowVarsBioGeoChem
-      call initRowVarsPhysics    ! FLAG: is this needed?
+      call initRowVarsPhysics 
       call resetMosaicAccum
     end if
   
@@ -616,8 +616,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
       end do
     end do
 
-    ! FLAG: Lightning is not currently used (dofire=.false. in CLASSIC_PARMS namelist)
-    !
     ! NB: Lightning is read in as monthly fields whereas CLASSIC expects daily input,
     !     Also, only the gathered version is available in CLASSIC offline.
     !     Do the gather operation and the interpolation to daily here. 
@@ -642,7 +640,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
     fraction_month = float(iday - ndays_total) / float(ndays_in_month)
 
     do k=1,nml
-      vgat%lightng(k) = (1-fraction_month)*pa%lightrow(ilmos(k),month) + fraction_month*(pa%lightrow(ilmos(k),month1)
+      vgat%lightng(k) = (1-fraction_month)*pa%lightrow(ilmos(k),month) + fraction_month*pa%lightrow(ilmos(k),month1)
     end do
 
     !-----------------------------------------------------------------------

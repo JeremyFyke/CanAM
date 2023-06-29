@@ -14,8 +14,8 @@
   Step_runstrt_S = "19490101.000000"
   Fcst_nesdt_S   = '6h'
   Fcst_end_S     = "365d"
-  Fcst_rstrt_S   = "365d"
-  Fcst_gstat_s   = '240h'
+  Fcst_rstrt_S   = "465d"
+  Fcst_gstat_s   = '30d'
   Fcst_spinphy_S = '365d'
   Step_dt        =  1200.
   Step_leapyears_L = .false.
@@ -76,44 +76,8 @@
   hyb_rcoef = 3., 15.
 /
 
-&spn
- Spn_nudging_S='uvt'
- Spn_step=1200.
- Spn_trans_shape_S='COS2'
-
- Spn_cutoff_scale_small_uv =250.
- Spn_cutoff_scale_large_uv =550.
-
- Spn_cutoff_scale_small_t =250.
- Spn_cutoff_scale_large_t =550.
-
- Spn_cutoff_scale_small_q =250.
- Spn_cutoff_scale_large_q =550.
-
- Spn_relax_hours_top_uv =24.
- Spn_relax_hours_bottom_uv =24.
-
- Spn_relax_hours_top_t =24.
- Spn_relax_hours_bottom_t =24.
-
- Spn_relax_hours_top_q =24.
- Spn_relax_hours_bottom_q =24.
-
- Spn_bottom_lev_uv=0.8
- Spn_top_lev_uv=0.0
-
- Spn_bottom_lev_t=0.8
- Spn_top_lev_t=0.0
-
- Spn_bottom_lev_q=0.8
- Spn_top_lev_q=0.0
-
-/
-
-
  &lam
   Lam_blend_H = 10
-  Lam_blend_tau = 24.
 /
 
  &dyn_kernel
@@ -151,11 +115,11 @@
 /
 
  &inp
-  Inp_npes   = 37 ,
+  Inp_npes   = 49 ,
 /
 
  &out
-  Out3_etik_s     = "gcm18"   ,
+  Out3_etik_s     = "CanRCM5"   ,
   Out3_lieb_levels= 5000., 4900., 4800., 4700., 4600., 4500., 4400., 4300., 4200., 4100.,
                     4000., 3900., 3800., 3700., 3600., 3500., 3400., 3300., 3200., 3100.,
                     3000., 2900., 2800., 2700., 2600., 2500., 2400., 2300., 2200., 2100.,
@@ -181,7 +145,6 @@
 
 &canam_gem_cfgs
  run_start_s      = 'YYYYMMDD.HHMMSS',
- canam_init_run_l = .true.
  zt = 2.0,
  zu = 10.0,
 /

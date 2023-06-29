@@ -346,6 +346,12 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
   !   turn-on of the drag by one level).
   ! ----------------------------------------------------------------------------
 
+  use phys_parm_defs, only : ap_gwd_fcrit, &   ! critical inverse Froude number (gwdfl17) \f$[unitless]\f$
+                             ap_gwd_gphil, &   ! topographic sharpness parameter (gwdfl17) \f$[]\f$
+                             ap_gwd_cdblk2d, & ! bulk drag coefficients for the 2D components of the sub-grid orography (gwdfl17) \f$[]\f$
+                             ap_gwd_cdblk3d     ! bulk drag coefficients for the 3D components of the sub-grid orography (gwdfl17) \f$[]\f$
+
+
   implicit none
   integer, intent(in) :: idamp !< 1/0 on/off switch for strong excess velocity drag applied in CMAM runs at top
                                   !!  of the model for first two weeks of a simulation to prevent crashes \f$[dimensionless]\f$
@@ -731,10 +737,20 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
          taufac/ 1.0e-5 /, hmin     /    3.0 /, &
          zero  /    0.0 /, un       /    1.0 /, &
          grav  /9.80616 /, dmpscal  / 6.5e+6 /, radea /6.37e+6/, &
-         cdblk2d  /  1.0/, cdblk3d  /     0.5/, enhance /3.0/
+         enhance /3.0/
   !
   data   bvfmin  /1.e-10/
   !-----------------------------------------------------------------------
+
+  ! Import the adjustable parameters from the namelist into the routine
+  ! Carsten: In the future the "ap_" variables can be embedded into the code
+  !          * This will be done when the subroutine is updated to modern 
+  !          * coding standards -> removal of common blocks etc. 
+  gphil = ap_gwd_gphil
+  cdblk2d = ap_gwd_cdblk2d
+  cdblk3d = ap_gwd_cdblk3d
+  fcrit = ap_gwd_fcrit
+
 
 
   ! mc for ogw -> for conservation make imcons=1 otherwise imcons=0
@@ -781,13 +797,13 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
   ! * Don't like hard-coded parameters? You are not alone! And Carsten is on
   ! * the verge of making it all better with runmode-level control over these.
   !
-  if (switch_mam) then
-    fcrit = 0.7
-    gphil = 0.33
-  else
-    fcrit = 0.22
-    gphil = 1.0
-  endif
+  !if (switch_mam) then
+  !  fcrit = 0.7
+  !  gphil = 0.33
+  !else
+  !  fcrit = 0.22
+  !  gphil = 1.0
+  !endif
   !
   ilevm = ilev - 1
   dpg = dpsi * dgam

@@ -378,8 +378,8 @@ contains
                  * (1.0 - exp(-0.5*dtadv*vddprow(i,1)*delzi(i)))
     wflxrow(i,5) = wflxrow(i,5) + xf1*delm(i,k)*an2( 9,i,k)/airrow(i,k) &
                  * (1.0 - exp(-0.5*dtadv*vddprow(i,2)*delzi(i)))
-    wflxrow(i,6) = 0.0 !wflxrow(i,6) + xf1*delm(i,k)*an2( 2,i,k)/airrow(i,k) &
-                 !* (1.0 - exp(-0.5*dtadv*vdsfrow(i)*delzi(i)))
+    wflxrow(i,6) = wflxrow(i,6) + xf1*delm(i,k)*an2( 2,i,k)/airrow(i,k) &
+                 * (1.0 - exp(-0.5*dtadv*vdsfrow(i)*delzi(i)))
   enddo
 
   ! Add dry deposition of HBr and HCl, assuming deposition velocity is equal
@@ -643,8 +643,8 @@ contains
                  * (1.0 - exp(-0.5*dtadv*vddprow(i,1)*delzi(i)))
     wflxrow(i,5) = wflxrow(i,5) + xf1*delm(i,k)*an2( 9,i,k)/airrow(i,k) &
                  * (1.0 - exp(-0.5*dtadv*vddprow(i,2)*delzi(i)))
-    wflxrow(i,6) = 0.0 !wflxrow(i,6) + xf1*delm(i,k)*an2( 2,i,k)/airrow(i,k) &
-                 !* (1.0 - exp(-0.5*dtadv*vdsfrow(i)*delzi(i)))
+    wflxrow(i,6) = wflxrow(i,6) + xf1*delm(i,k)*an2( 2,i,k)/airrow(i,k) &
+                 * (1.0 - exp(-0.5*dtadv*vdsfrow(i)*delzi(i)))
   enddo
 
   k = ilev

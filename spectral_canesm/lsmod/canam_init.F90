@@ -839,6 +839,7 @@
     if (phys_options%gas_chem) then
       call pkzeros2 (wflxpak, ijpak,  nwflx)
       call pkzeros2 (vddppak, ijpak,  nvdep)
+      call pkzeros2 (vdsfpak, ijpak,      1)
       call pkzeros2 (elnipak, ijpak,      1)
       call pkzeros2 (elcgpak, ijpak,      1)
       call pkzeros2 (elccpak, ijpak,      1)

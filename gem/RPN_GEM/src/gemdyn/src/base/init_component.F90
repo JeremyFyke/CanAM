@@ -31,23 +31,20 @@
       use wb_itf_mod
       use omp_timing
       use version
-      use com_cpl, only: define_group
-      use rpn_comm_itf_mod
-      use rpn_comm, only: WORLD_COMM_MPI, WORLD_COMM_MPI_INIT
       implicit none
 
+      include 'rpn_comm.inc'
       include 'gemdyn_version.inc'
 #include <rmnlib_basics.hf>
 
       integer, external :: model_timeout_alarm, OMP_get_max_threads
 
       character(len=256) :: my_dir
-      logical :: is_official_L, alongY_L
+      logical :: alongY_L
       integer :: ierr, mydomain
       integer, parameter :: nargs=11, npos=0
       character(len=16) listec(nargs)
       character(len=2048) def(nargs), val(nargs)
-      character(len=50) :: DSTP,name_S,arch_S,compil_S,user_S
 !
 !--------------------------------------------------------------------
 !
@@ -61,7 +58,7 @@
                     'npex.', 'npey.', 'smtdyn.', 'smtphy.', 'ngrids.',&
                     'dom_start.', 'dom_end.', 'dom_last.', 'along_Y.',&
                     'input.', 'output.' ]
-
+                    
       val= [ '1  ', '1  ', '0  ', '0  ', '1  ', '0  ', '0  ', '0  ', '.t.', '   ', '   ' ]
       def= [ '1  ', '1  ', '0  ', '0  ', '1  ', '0  ', '0  ', '0  ', '.f.', '   ', '   ' ]
 
@@ -92,12 +89,7 @@
          if (Domains_ngrids == 2) Grd_yinyang_L = .true.
       endif
 
-      ierr = wb_put( 'model/Hgrid/is_yinyang',Grd_yinyang_L,&
-                       WB_REWRITE_NONE+WB_IS_LOCAL )
-      ierr = Lib_LogLevelNo(APP_LIBVGRID,APP_FATAL)
-
-      call define_group('atm', WORLD_COMM_MPI)
-      WORLD_COMM_MPI_INIT = .true.
+      ierr = Lib_LogLevelNo(APP_LIBVGRID,APP_FATAL)  
 
       ! Obtain mydomain
       mydomain = RPN_COMM_get_my_domain(Domains_num, Domains_deb)
@@ -117,7 +109,7 @@
 
       Ptopo_alongY_L = alongY_L .or. (Ptopo_npey == 1)
       if (Ptopo_alongY_L) call RPN_COMM_set_petopo(1,999999)
-
+      
       ! Start MPI on a (Ptopo_npex x Ptopo_npey) processors topology and
       ! obtain Ptopo_myproc, Ptopo_numproc, Ptopo_mycol and Ptopo_myrow
       Ptopo_couleur= RPN_COMM_gridinit ( Ptopo_myproc,Ptopo_numproc, &
@@ -140,17 +132,6 @@
 
          call  open_status_file3 (trim(Path_output_S)//'/status_MOD.dot')
          call write_status_file3 ('_status=ABORT' )
-
-         call atm_model_getversion2 (name_S,Version_number_S,DSTP,&
-                              arch_S,compil_S,user_S,is_official_L)
-         if (is_official_L) then
-            Version_title_S=trim(name_S)//' --- Release of: '//trim(DSTP)
-         else
-            Version_title_S=trim(name_S)//' --- '//trim(user_S)//&
-                              ' Build: '//trim(DSTP)
-         end if
-
-         ierr = exdb(trim(Version_title_S),trim(Version_number_S),'NON')
       endif
 
       call gtmg_init ( Ptopo_myproc, 'MOD' )
@@ -177,7 +158,7 @@
       end if
 
       call numa_init ()
-
+      
       ! Initialize OpenMP
       Ptopo_npeOpenMP = OMP_get_max_threads()
       if (Ptopo_nthreads_dyn < 1) Ptopo_nthreads_dyn=Ptopo_npeOpenMP
@@ -194,6 +175,8 @@
       call msg_set_can_write (Ptopo_myproc == 0)
 
       call pe_all_topo()
+      ierr = wb_put( 'model/Hgrid/is_yinyang',Grd_yinyang_L,&
+                       WB_REWRITE_NONE+WB_IS_LOCAL )
 
       ! Initialize local sub domain boundaries flags
       G_periodx = .false.

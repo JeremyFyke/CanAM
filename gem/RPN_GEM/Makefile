@@ -9,19 +9,39 @@ MAKEFLAGS += --no-print-directory
 
 # Using installed RPN libraries (rmn, vgrid, rpncomm, tdpack)
 cmake:
-	( cd build-${GEM_ARCH} && cd `/bin/pwd` && cmake -DWITH_SYSTEM_RPN=TRUE ${gem_DIR} )
+	( cd build-${GEM_ARCH} && cd `/bin/pwd` && cmake ${gem_DIR} )
+
+# Using installed RPN libraries (rmn, vgrid, rpncomm, tdpack) and static Intel libraries
+cmake-static:
+	( cd build-${GEM_ARCH} && cd `/bin/pwd` && cmake -DSTATIC_INTEL=ON ${gem_DIR} )
 
 # Compiling everything: you need to update rpn-si libraries (rmn, vgrid, rpncomm, tdpack) submodules to do this
 cmake-all:
-	( cd build-${GEM_ARCH} && cd `/bin/pwd` && cmake -DWITH_SYSTEM_RPN=FALSE ${gem_DIR} )
+	( export WITH_SYSTEM_RPN=FALSE && cd build-${GEM_ARCH} && cd `/bin/pwd` && cmake ${gem_DIR} )
 
 # with CMAKE_BUILD_TYPE=Debug
 cmake-debug:
-	( cd build-${GEM_ARCH} && cd `/bin/pwd` && cmake -DCMAKE_BUILD_TYPE=Debug -DWITH_SYSTEM_RPN=TRUE ${gem_DIR} )
+	( cd build-${GEM_ARCH} && cd `/bin/pwd` && cmake -DCMAKE_BUILD_TYPE=Debug ${gem_DIR} )
 
 # Extra debug (see extra checks defined in cmake_rpn compiler presets and in CMakeLists.txt)
 cmake-debug-extra:
-	( cd build-${GEM_ARCH} && cd `/bin/pwd` && cmake -DCMAKE_BUILD_TYPE=Debug -DWITH_SYSTEM_RPN=TRUE -DEXTRA_CHECKS=ON ${gem_DIR} )
+	( cd build-${GEM_ARCH} && cd `/bin/pwd` && cmake -DCMAKE_BUILD_TYPE=Debug -DEXTRA_CHECKS=ON ${gem_DIR} )
+
+# Use installed RPN libraries and add MACH package
+cmake-mach:
+	( cd build-${GEM_ARCH} && cd `/bin/pwd` && cmake -DWITH_MACH=TRUE ${gem_DIR} )
+
+# Using installed RPN libraries (rmn, vgrid, rpncomm, tdpack) and static Intel libraries
+cmake-mach-static:
+	( cd build-${GEM_ARCH} && cd `/bin/pwd` && cmake -DWITH_MACH=TRUE -DSTATIC_INTEL=ON ${gem_DIR} )
+
+# Use installed RPN libraries and add MACH package with debug
+cmake-mach-debug:
+	( cd build-${GEM_ARCH} && cd `/bin/pwd` && cmake -DCMAKE_BUILD_TYPE=Debug -DWITH_MACH=TRUE ${gem_DIR} )
+
+# Compiling everything with MACH package
+cmake-all-mach:
+	( export WITH_SYSTEM_RPN=FALSE && cd build-${GEM_ARCH} && cd `/bin/pwd` && cmake -DWITH_MACH=TRUE ${gem_DIR} )
 
 .PHONY: build
 build:
@@ -35,12 +55,8 @@ package:
 	( cd build-${GEM_ARCH} && cd `/bin/pwd` && $(MAKE) package )
 
 # make clean in build directory, to remove compiler and linker generated files
-buildclean:
-	( cd build-${GEM_ARCH} && cd `/bin/pwd` && $(MAKE) clean )
-
-# Delete and recreate build and work directories, to start from a clean plate
 clean:
-	. ./.initial_setup
+	( cd build-${GEM_ARCH} && cd `/bin/pwd` && $(MAKE) clean )
 
 # Delete the build and work directories
 distclean:

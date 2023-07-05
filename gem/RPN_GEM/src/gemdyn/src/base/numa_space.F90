@@ -32,7 +32,6 @@ contains
 
       subroutine numa_init
       use hwdetect
-      use rpn_comm, only: WORLD_COMM_MPI
       implicit none
 
       character(len=64) fmt,ni
@@ -41,7 +40,7 @@ contains
       integer, dimension(2,0:Ptopo_npey-1,0:Ptopo_npex-1) :: NuRNuP,GNU
 !
 !     ---------------------------------------------------------------
-!
+!      
       call RPN_COMM_split_by_socket ( Ptopo_intracomm, nodecomm     ,&
               Numa_sockcomm, Numa_peercomm, noderank, Numa_sockrank,&
               Numa_peerrank, isiz, ierr )
@@ -50,7 +49,7 @@ contains
                       "MPI_INTEGER","MPI_MAX","grid",ierr)
       Numa_active_cores_per_socket= ns
 
-      ns = cpu_per_numa(WORLD_COMM_MPI) ! Returns -1 on error such as nonuniform allocation
+      ns = cpu_per_numa() ! Returns -1 on error such as nonuniform allocation
 
       if (ns <= 0) then
          Numa_uniform_L = .false.
@@ -91,7 +90,7 @@ contains
 !
       return
       end subroutine numa_init
-
+      
       subroutine numa_space (F_pntr, F_msize, F_err)
       implicit none
 
@@ -129,5 +128,5 @@ contains
 !
       return
       end subroutine numa_space
-
+      
 end module numa

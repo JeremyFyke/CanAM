@@ -578,7 +578,7 @@ static void print_std_parms(
     }
 
     if (header==-1) {
-       Lib_Log(APP_LIBFST,APP_DEBUG,"%s %s %s %s %s %s %s %s %s %s %s %s %s %s  %s  %s\n",
+       Lib_Log(APP_LIBFST,APP_INFO,"%s %s %s %s %s %s %s %s %s %s %s %s %s %s  %s  %s\n",
            pre,v_nomv,v_typv,v_etiq,v_dims,v_dateo,v_stampo,v_datev,v_level,v_decoded,v_ip1,v_ip23,v_deet,v_npas,v_dty,v_grid);
     } else {
        fprintf(stdout, "%s %s %s %s %s %s %s %s %s %s %s %s %s %s  %s  %s\n",
@@ -2337,11 +2337,11 @@ int c_fstluk(
             }
 
 
-            case 4:
+            case 4: {
                 // Signed integer
                 // printf("Debug+ fstluk - Signed integer\n");
 #ifdef use_old_signed_pack_unpack_code
-                !! fprintf(stderr, "OLD UNPACK CODE ======================================\n");
+                // fprintf(stderr, "OLD UNPACK CODE ======================================\n");
                 int *field_out;
                 short *s_field_out;
                 signed char *b_field_out;
@@ -2364,7 +2364,7 @@ int c_fstluk(
                     }
                 }
 #else
-                !! fprintf(stderr, "NEW UNPACK CODE ======================================\n");
+                // fprintf(stderr, "NEW UNPACK CODE ======================================\n");
                 if (xdf_short) {
                     ier = compact_short(field, (void *) NULL, buf->data, nelm, stdf_entry.nbits, 0, xdf_stride, 8);
                 } else if (xdf_byte) {
@@ -2374,7 +2374,7 @@ int c_fstluk(
                 }
 #endif
                 break;
-
+            }
             case 5:
             case 8: {
                 // IEEE representation
@@ -4640,6 +4640,9 @@ int32_t f77name(fstmsq)(int32_t *f_iun, int32_t *f_mip1, int32_t *f_mip2,
     *f_mip1 = (int32_t) mip1;
     *f_mip2 = (int32_t) mip2;
     *f_mip3 = (int32_t) mip3;
+
+    const int num_chars = Min(12, l1);
+    strncpy(f_metiket, metiket, num_chars);
   }
   return err;
 }

@@ -50,7 +50,7 @@
 #include <rmnlib_basics.hf>
 
       type(vgrid_descriptor) :: vcoord, vcoordt
-      integer :: err,zuip,ztip,vtype
+      integer err,zuip,ztip,vtype
       integer, dimension(:), pointer :: ip1m, ip1t
       real :: zu,zt,gwd_sig,lhn_sig
       real, dimension(:,:), pointer :: ptr2d
@@ -94,7 +94,7 @@
       istat = gmm_get (gmmk_diag_hu_s, qdiag)
       istat = gmm_get (gmmk_diag_uu_s, udiag)
       istat = gmm_get (gmmk_diag_vv_s, vdiag)
-
+           
       Out3_sfcdiag_L= .false.
 
       ! Continue only if the physics is being run
@@ -129,8 +129,6 @@
 
 ! Complete physics initialization (see phy_init for interface content)
 
-      call save_extra_options()
-
       istat = ptopo_io_set(Inp_npes) !#TODO mv this in phy... pass npes as arg
       call timing_start2(41, 'PHY_init', 40 )
       err= phy_init ( Path_phy_S, Step_CMCdate0, real(Cstv_dt_8), &
@@ -140,9 +138,6 @@
                       G_nk+1, Ver_std_p_prof%m, &
                       VGRID_M_S, VGRID_T_S)
       call timing_stop(41)
-
-! Read restart busper (if present)
-      call itf_phy_restart('R', .true.)
 
 ! Option consistency check
       if (WB_IS_OK(wb_get('phy/input_type', input_type_S))) then

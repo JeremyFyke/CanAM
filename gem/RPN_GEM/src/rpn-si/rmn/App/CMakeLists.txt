@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.16)
 
 #----- Append EC specific module path
-list(APPEND CMAKE_MODULE_PATH $ENV{EC_CMAKE_MODULE_PATH} ${CMAKE_SOURCE_DIR}/cmake_rpn/modules)
+list(APPEND CMAKE_MODULE_PATH ${CMAKE_SOURCE_DIR}/cmake_rpn/modules $ENV{EC_CMAKE_MODULE_PATH})
 
 include(ec_init)           # Initialise compilers and ec specific functions
 ec_git_version()           # Get version from git state
@@ -23,11 +23,11 @@ set(CMAKE_CXX_STANDARD 11)
 
 add_compile_definitions(_${CMAKE_SYSTEM_NAME}_ _GNU_SOURCE)
 
-find_package(MPI REQUIRED COMPONENTS)
-set(CMAKE_Fortran_COMPILER ${MPI_Fortran_COMPILER})
-set(CMAKE_C_COMPILER ${MPI_C_COMPILER})
-
-find_package(OpenMP REQUIRED COMPONENTS)
+option(WITH_OMPI "Compile with OpenMP/MPI support" TRUE)
+if (WITH_OMPI)
+   find_package(MPI REQUIRED)
+   find_package(OpenMP REQUIRED)
+endif()
 
 add_subdirectory(src src)
 add_subdirectory(test)
@@ -51,6 +51,15 @@ write_basic_package_version_file(
     "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}ConfigVersion.cmake"
     COMPATIBILITY SameMajorVersion
 )
+
+install(EXPORT ${PROJECT_NAME}-shared-targets
+    NAMESPACE ${PROJECT_NAME}::
+    DESTINATION ${CONFIG_INSTALL_DIR})
+
+install(EXPORT ${PROJECT_NAME}-static-targets
+    NAMESPACE ${PROJECT_NAME}::
+    DESTINATION ${CONFIG_INSTALL_DIR})
+
 install(FILES   "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}Config.cmake"
                 "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}ConfigVersion.cmake"
     DESTINATION "${CONFIG_INSTALL_DIR}"

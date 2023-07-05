@@ -17,7 +17,7 @@
 
       subroutine itf_phy_step ( F_step_kount, F_lctl_step )
       use iso_c_binding
-      use phy_itf, only: phy_input1, phy_step, phy_post, phy_snapshot
+      use phy_itf, only: phy_input1, phy_step,phy_snapshot
       use itf_phy_cloud_objects, only: cldobj_displace,cldobj_expand,CLDOBJ_OK
       use itf_phy_filter, only: ipf_smooth_fld, sfcflxfilt_o, nsurfag
       use init_options
@@ -30,7 +30,8 @@
       use omp_timing
       use gmm_phy, only: phy_cplm, phy_cplt
       use dyn_fisl_options, only: Schm_phycpl_S, Cstv_bA_8, Cstv_bA_m_8
-      use step_options, only: Step_spinphy
+      use phy_itf, only: phy_get,phy_put
+      use ens_options, only: ens_skeb_tndfix
       implicit none
 #include <arch_specific.hf>
 
@@ -50,17 +51,11 @@
       integer :: err_geom, err_input, err_step, err_smooth, err
       logical :: cloudobj
 
+      real, dimension(:,:,:), pointer :: zud, zvd
+
 !
 !     ---------------------------------------------------------------
 !
-      if (F_step_kount == 0) then
-         call itf_phy_geom (err_geom)
-         if (NTR_Tr3d_ntr > 0) then
-            err = wb_put('itf_phy/READ_TRACERS', &
-                                NTR_Tr3d_name_S(1:NTR_Tr3d_ntr))
-         end if
-      end if
-
       if ( Rstri_user_busper_L .and. (F_step_kount == 0) ) return
 
       call gtmg_start ( 40, 'PHYSTEP', 1 )
@@ -68,6 +63,11 @@
       if (Lun_out > 0) write (Lun_out,1001) F_lctl_step
 
       if (F_step_kount == 0) then
+         call itf_phy_geom (err_geom)
+         if (NTR_Tr3d_ntr > 0) then
+            err = wb_put('itf_phy/READ_TRACERS', &
+                                NTR_Tr3d_name_S(1:NTR_Tr3d_ntr))
+         end if
          select case (Schm_phycpl_S)
          case ('RHS')
             phy_cplm(:,:) = 0.
@@ -137,24 +137,29 @@
       !call pw_glbstat('PW_AFT')
 
       call gtmg_start ( 48, 'PHY_output', 40 )
-      call itf_phy_output ( F_step_kount, F_lctl_step )
+      call itf_phy_output ( F_lctl_step )
       call gtmg_stop  ( 48 )
 
       call itf_phy_diag ()
-
-      err_step = phy_post ( F_step_kount, F_lctl_step )
-      call gem_error (err_step, 'itf_phy_step', 'Problem with phy_post')
-
+      
       if ( Init_mode_L ) then
          if (F_step_kount ==   Init_halfspan) then
             err = phy_snapshot('W')
          else if (F_step_kount == 2*Init_halfspan) then
+            if (.not. ens_skeb_tndfix) then
+               nullify(zud, zvd)
+               err = phy_get(zud, 'phytd_udis', F_npath='V', F_bpath='P')
+               err = min(err, phy_get(zvd, 'phytd_vdis', F_npath='V', F_bpath='P'))
+               call gem_error (err, 'itf_phy_step', 'Cannot retrieve dissipations')
+            endif
             err = phy_snapshot('R')
+            if (.not. ens_skeb_tndfix) then
+               err = phy_put(zud, 'phytd_udis', F_npath='V', F_bpath='P')
+               err = min(err, phy_put(zvd, 'phytd_vdis', F_npath='V', F_bpath='P'))
+               call gem_error (err, 'itf_phy_step', 'Cannot reset dissipations')
+               deallocate(zud, zvd)
+            endif
          end if
-      end if
-
-      if (F_step_kount == Step_spinphy) then
-         call itf_phy_restart('W', .true.)
       end if
 
       call gtmg_stop ( 40 )

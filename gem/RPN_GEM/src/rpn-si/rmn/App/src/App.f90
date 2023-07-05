@@ -7,7 +7,7 @@ module app
           APP_TRIVIAL=6, APP_DEBUG=7, APP_EXTRA=8, APP_QUIET=9
        enumerator :: APP_MAIN=0, APP_LIBRMN=1, APP_LIBFST=2, APP_LIBWB=3, APP_LIBGMM=4, APP_LIBVGRID=5, APP_LIBINTERPV=6,       &
           APP_LIBGEOREF=7, APP_LIBRPNMPI=8, APP_LIBIRIS=9, APP_LIBIO=10, APP_LIBMDLUTIL=11, APP_LIBGEMDYN=12, APP_LIBRPNPHY=13, &
-          APP_LIBMIDAS=14, APP_LIBEER=15
+          APP_LIBMIDAS=14, APP_LIBEER=15, APP_LIBTDPACK=16
        enumerator :: APP_MASTER=0, APP_THREAD=1
     end enum
     
@@ -23,7 +23,7 @@ module app
     !
 
 !   TApp *App_Init(int Type,char* Name,char* Version,char* Desc,char* Stamp);
-    type(C_PTR) FUNCTION app_init(type,name,version,desc,stamp) BIND(C,name="App_Init")
+    type(C_PTR) FUNCTION app_init4fortran(type,name,version,desc,stamp) BIND(C,name="App_Init")
         use, intrinsic :: iso_c_binding
         implicit none
         integer(C_INT), value :: type
@@ -111,7 +111,7 @@ module app
 !    int   App_ParseInput(void *Def,char *File,TApp_InputParseProc *ParseProc);
 
 !   int   App_ParseBool(char *Param,char *Value,char *Var);
-    integer(C_INT) FUNCTION app_parsebool(param,value,var) BIND(C, name="App_ParseBool")
+    logical(C_BOOL) FUNCTION app_parsebool(param,value,var) BIND(C, name="App_ParseBool")
         use, intrinsic :: iso_c_binding
         implicit none
         character(kind=C_CHAR), dimension(*), intent(in) :: param
@@ -174,27 +174,27 @@ module app
     end SUBROUTINE
 
 !   int   App_IsDone(void); 
-    integer(C_INT) FUNCTION app_isdone() BIND(C, name="App_IsDone")
+    logical(C_BOOL) FUNCTION app_isdone() BIND(C, name="App_IsDone")
         use, intrinsic :: iso_c_binding
     end FUNCTION
 
 !   int   App_IsMPI(void);
-    integer(C_INT) FUNCTION app_ismpi() BIND(C, name="App_IsMPI")
+    logical(C_BOOL) FUNCTION app_ismpi() BIND(C, name="App_IsMPI")
         use, intrinsic :: iso_c_binding
     end FUNCTION
 
 !   int   App_IsOMP(void);
-    integer(C_INT) FUNCTION app_isomp() BIND(C, name="App_IsOMP")
+    logical(C_BOOL) FUNCTION app_isomp() BIND(C, name="App_IsOMP")
         use, intrinsic :: iso_c_binding
     end FUNCTION
 
 !   int   App_IsSingleNode(void);
-    integer(C_INT) FUNCTION app_issinglenode() BIND(C, name="App_IsSingleNode")
+    logical(C_BOOL) FUNCTION app_issinglenode() BIND(C, name="App_IsSingleNode")
         use, intrinsic :: iso_c_binding
     end FUNCTION
 
 !   int   App_IsAloneNode(void);
-    integer(C_INT) FUNCTION app_isalonenode() BIND(C, name="App_IsAloneNode")
+    logical(C_BOOL) FUNCTION app_isalonenode() BIND(C, name="App_IsAloneNode")
         use, intrinsic :: iso_c_binding
     end FUNCTION
 
@@ -212,6 +212,17 @@ module app
 end interface
 
 contains
+    type(C_PTR) FUNCTION app_init(type,name,version,desc,stamp)
+        use, intrinsic :: iso_c_binding
+        implicit none
+        integer(C_INT), value :: type
+        character(len=*) :: name
+        character(len=*) :: version
+        character(len=*) :: desc
+        character(len=*) :: stamp
+        app_init = app_init4fortran(type,name//achar(0),version//achar(0),desc//achar(0),stamp//achar(0))
+    end FUNCTION
+    
     SUBROUTINE app_log(level,msg)
         use, intrinsic :: iso_c_binding
         implicit none

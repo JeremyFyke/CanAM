@@ -4,7 +4,7 @@ cmake_minimum_required(VERSION 3.20)
 message(STATUS "(EC) Generating librmn Makefile")
 
 # Append EC specific module path
-list(APPEND CMAKE_MODULE_PATH $ENV{EC_CMAKE_MODULE_PATH} ${CMAKE_SOURCE_DIR}/cmake_rpn/modules)
+list(APPEND CMAKE_MODULE_PATH ${CMAKE_SOURCE_DIR}/cmake_rpn/modules $ENV{EC_CMAKE_MODULE_PATH})
 
 include(ec_init)           # Initialise compilers and ec specific functions
 ec_git_version()           # Get version from git state
@@ -14,6 +14,7 @@ project(${NAME} DESCRIPTION "${DESCRIPTION}" LANGUAGES C Fortran)
 set(PROJECT_VERSION ${VERSION}${STATE})
 set(rmn_VERSION ${PROJECT_VERSION} CACHE INTERNAL "rmn version" FORCE) # Needed for cascaded version identification
 message(STATUS "(EC) ${PROJECT_NAME} version = ${PROJECT_VERSION}")
+string(REGEX MATCH "([0-9]+)" SOVERSION ${PROJECT_VERSION})
 
 ec_build_info()            # Generate build information
 
@@ -23,8 +24,12 @@ include(ec_compiler_presets)
 add_compile_definitions(HAVE_RMN=\"${PROJECT_VERSION}\")
 add_subdirectory(App App)
 
-set(WITH_OPENMP TRUE CACHE BOOL "Control whether to use OpenMP")
-include(ec_openmp)          # Enable OpenMP (-DWITH_OPENMP=TRUE)
+option(WITH_OMPI "Compile with OpenMP/MPI support" TRUE) # Enable with(-DWITH_OMPI=TRUE)
+if (WITH_OMPI)
+   find_package(MPI REQUIRED)
+   find_package(OpenMP REQUIRED)
+endif()
+
 include(ec_doxygen)         # Doxygen target doc
 
 # Fortran compiler options required to build this project
@@ -38,10 +43,6 @@ set(PGI_FFLAGS -byteswapio)
 set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -ldl -pthread")
 set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -ldl -pthread")
 set(CMAKE_EXE_LINKER_FLAGS_INIT "${CMAKE_EXE_LINKER_FLAGS_INIT} -ldl -pthread")
-
-find_package(MPI)
-#set(CMAKE_Fortran_COMPILER ${MPI_Fortran_COMPILER})
-#set(CMAKE_C_COMPILER ${MPI_C_COMPILER})
 
 #set(CMAKE_VERBOSE_MAKEFILE TRUE)
 set(CMAKE_C_STANDARD 99)
@@ -84,15 +85,9 @@ file(GLOB PROJECT_H_FILES
    src/*/*.tpl*
 )
 
-# This really isn't the ideal solution; the compiler should be called with all
-# the definitions and options as if it was processing a source file
-
 file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/include/rmn)
 include_directories(${CMAKE_CURRENT_BINARY_DIR}/include)
-
-# App package module directory
-get_property(moduleDir TARGET App PROPERTY Fortran_MODULE_DIRECTORY)
-include_directories(${moduleDir})
+set(MODULE_DIR ${CMAKE_CURRENT_BINARY_DIR}/include)
 
 # We need to create a file here because gfortran won't process a file nammmed *.hf
 file(GLOB WHITEBOARD_HEADER_DEPS ${CMAKE_CURRENT_SOURCE_DIR}/src/whiteboard/*.tmpl90 ${CMAKE_CURRENT_SOURCE_DIR}/src/whiteboard/*.hf)
@@ -112,60 +107,81 @@ add_custom_command(
 # Add a custom target to regenerate WhiteBoard.hf
 add_custom_target(WhiteBoardFortranHeader DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/include/rmn/WhiteBoard.hf)
 
-string(REGEX MATCH "([0-9]+)" SOVERSION ${PROJECT_VERSION})
+# Build static library from source files
+add_library(rmn-static STATIC ${PROJECT_C_FILES} ${PROJECT_F_FILES})
+target_link_libraries(rmn-static PUBLIC App-static)
+target_include_directories(rmn-static INTERFACE $<BUILD_INTERFACE:${MODULE_DIR}>)
+add_dependencies(rmn-static rmn_build_info)
 
-add_library(rmn STATIC ${PROJECT_C_FILES} ${PROJECT_F_FILES})
-set_target_properties(rmn PROPERTIES
+# Build shared library from object of rmn
+add_library(rmn-shared SHARED $<TARGET_OBJECTS:rmn-static>)
+target_link_libraries(rmn-shared PUBLIC App-shared)
+
+set_target_properties(rmn-static rmn-shared PROPERTIES
     VERSION ${PROJECT_VERSION}
+    Fortran_MODULE_DIRECTORY ${MODULE_DIR}
     PUBLIC_HEADER ${CMAKE_CURRENT_SOURCE_DIR}/src/PUBLIC_INCLUDES/rmn.h
+    INTERFACE_COMPILE_DEFINITIONS HAVE_RMN="${PROJECT_VERSION}"
+    INTERFACE_INCLUDE_DIRECTORIES $<BUILD_INTERFACE:${MODULE_DIR}>
     POSITION_INDEPENDENT_CODE ON
-    OUTPUT_NAME rmn)
-target_link_libraries(rmn PUBLIC App)
+    OUTPUT_NAME rmn
+    SOVERSION ${SOVERSION})
 
-add_library(rmnshared SHARED ${PROJECT_C_FILES} ${PROJECT_F_FILES})
-set_target_properties(rmnshared PROPERTIES
-    VERSION ${PROJECT_VERSION}
-    PUBLIC_HEADER ${CMAKE_CURRENT_SOURCE_DIR}/src/PUBLIC_INCLUDES/rmn.h
-    POSITION_INDEPENDENT_CODE ON
-    SOVERSION ${SOVERSION}
-    OUTPUT_NAME rmn)
-target_link_libraries(rmnshared PUBLIC App)
+set(TARGETS rmn-static rmn-shared)
+set(shared_targets rmn-shared)
+set(static_targets rmn-static)
 
-# Required to prevent missing Fortran modules when building in parallel
-# (make -j) with GNU compilers
-add_dependencies(rmn App)
-add_dependencies(rmnshared rmn)
+#----- Needed when used as sbumodule/subtree
+add_library(rmn::rmn-shared ALIAS rmn-shared)
+add_library(rmn::rmn-static ALIAS rmn-static)
+if(BUILD_SHARED_LIBS)
+    add_library(rmn::rmn ALIAS rmn-shared)
+else()
+    add_library(rmn::rmn ALIAS rmn-static)
+endif()
 
-set(TARGETS rmn rmnshared)
+if(WITH_OMPI AND OpenMP_FOUND AND MPI_FOUND) 
+   set(TARGETS rmn-static rmn-shared rmn-ompi-static rmn-ompi-shared)
 
-if(OpenMP_FOUND)
-   set(TARGETS rmn rmnshared rmn-ompi rmnshared-ompi)
-   add_library(rmn-ompi STATIC ${PROJECT_C_FILES} ${PROJECT_F_FILES})
-   add_library(rmnshared-ompi SHARED ${PROJECT_C_FILES} ${PROJECT_F_FILES})
-   add_dependencies(rmn-ompi App-ompi)
-   add_dependencies(rmnshared-ompi rmn-ompi)
+   # Build static library from source files
+   add_library(rmn-ompi-static STATIC  ${PROJECT_C_FILES} ${PROJECT_F_FILES})
+   set_target_properties(rmn-ompi-static PROPERTIES
+       POSITION_INDEPENDENT_CODE ON
+       Fortran_MODULE_DIRECTORY ${MODULE_DIR}/ompi
+   )
+   target_link_libraries(rmn-ompi-static PUBLIC App-ompi-static OpenMP::OpenMP_C OpenMP::OpenMP_Fortran MPI::MPI_C MPI::MPI_Fortran)
+   target_compile_definitions(rmn-ompi-static PUBLIC HAVE_MPI HAVE_OPENMP)
+   add_dependencies(rmn-ompi-static rmn_build_info)
 
-   set_target_properties(rmn-ompi PROPERTIES
+   # Build shared library from objects of rmn-ompi
+   add_library(rmn-ompi-shared SHARED $<TARGET_OBJECTS:rmn-ompi-static>)
+   target_link_libraries(rmn-ompi-shared PUBLIC App-ompi-shared OpenMP::OpenMP_C OpenMP::OpenMP_Fortran MPI::MPI_C MPI::MPI_Fortran)
+   target_compile_definitions(rmn-ompi-shared PUBLIC HAVE_MPI HAVE_OPENMP)
+
+   set_target_properties(rmn-ompi-static rmn-ompi-shared PROPERTIES
       VERSION ${PROJECT_VERSION}
       PUBLIC_HEADER ${CMAKE_CURRENT_SOURCE_DIR}/src/PUBLIC_INCLUDES/rmn.h
-      POSITION_INDEPENDENT_CODE ON
-      OUTPUT_NAME rmn-ompi)
-   target_link_libraries(rmn-ompi PUBLIC App-ompi OpenMP::OpenMP_C OpenMP::OpenMP_Fortran MPI::MPI_C MPI::MPI_Fortran)
-   target_compile_definitions(rmn-ompi PUBLIC HAVE_MPI HAVE_OPENMP)
-
-   set_target_properties(rmnshared-ompi PROPERTIES
-      VERSION ${PROJECT_VERSION}
-      PUBLIC_HEADER ${CMAKE_CURRENT_SOURCE_DIR}/src/PUBLIC_INCLUDES/rmn.h
-      POSITION_INDEPENDENT_CODE ON
-      SOVERSION ${SOVERSION}
-      OUTPUT_NAME rmn-ompi)
-   target_link_libraries(rmnshared-ompi PUBLIC App-ompi OpenMP::OpenMP_C OpenMP::OpenMP_Fortran MPI::MPI_C MPI::MPI_Fortran)
-   target_compile_definitions(rmnshared-ompi PUBLIC HAVE_MPI HAVE_OPENMP)
+      INTERFACE_COMPILE_DEFINITIONS HAVE_RMN="${PROJECT_VERSION}"
+      INTERFACE_INCLUDE_DIRECTORIES $<BUILD_INTERFACE:${MODULE_DIR}/ompi>
+      OUTPUT_NAME rmn-ompi
+      SOVERSION ${SOVERSION})
 
    # Symbolic link for archive numbered version
-   add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+   add_custom_command(TARGET rmn-static POST_BUILD
        COMMAND ln -sfv lib${PROJECT_NAME}-ompi.a lib${PROJECT_NAME}-ompi_${PROJECT_VERSION}.a)
    install(FILES ${CMAKE_CURRENT_BINARY_DIR}/lib${PROJECT_NAME}-ompi_${PROJECT_VERSION}.a DESTINATION lib)
+
+   list(APPEND shared_targets rmn-ompi-shared)
+   list(APPEND static_targets rmn-ompi-static)
+
+   #----- Needed when used as sbumodule/subtree
+   add_library(rmn::rmn-ompi-shared ALIAS rmn-ompi-shared)
+   add_library(rmn::rmn-ompi-static ALIAS rmn-ompi-static)
+   if(BUILD_SHARED_LIBS)
+       add_library(rmn::rmn-ompi ALIAS rmn-ompi-shared)
+   else()
+       add_library(rmn::rmn-ompi ALIAS rmn-ompi-static)
+   endif()
 endif()
 
 foreach(TARGET IN ITEMS ${TARGETS})
@@ -178,19 +194,32 @@ foreach(TARGET IN ITEMS ${TARGETS})
     add_dependencies(${TARGET}
         ${PROJECT_NAME}_build_info
         WhiteBoardFortranHeader)
+    target_include_directories(${TARGET} INTERFACE
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src/PUBLIC_INCLUDES>
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/> # Fortran modules
+    )
 endforeach()
 
-install(TARGETS ${TARGETS})
+install(TARGETS ${shared_targets}
+    EXPORT rmn-shared-targets
+    INCLUDES DESTINATION include
+    PUBLIC_HEADER DESTINATION include)
+
+install(TARGETS ${static_targets}
+    EXPORT rmn-static-targets
+    INCLUDES DESTINATION include
+    PUBLIC_HEADER DESTINATION include)
 
 # Symbolic link for archive numbered version
-add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+add_custom_command(TARGET rmn-static POST_BUILD
     COMMAND ln -sfv lib${PROJECT_NAME}.a lib${PROJECT_NAME}_${PROJECT_VERSION}.a)
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/lib${PROJECT_NAME}_${PROJECT_VERSION}.a DESTINATION lib)
 
 # Fortran modules are installed in the include directory for now
 install(FILES
-    ${CMAKE_CURRENT_BINARY_DIR}/rmn_jar.mod
-    ${CMAKE_CURRENT_BINARY_DIR}/rmn_gmm.mod
+    ${MODULE_DIR}/rmn_jar.mod
+    ${MODULE_DIR}/rmn_gmm.mod
+    ${MODULE_DIR}/convert_ip123_int.mod
     DESTINATION include)
 
 file(GLOB PROJECT_INCLUDE_FILES src/PUBLIC_INCLUDES/rmn/*)
@@ -209,6 +238,14 @@ add_custom_target(
 set(INCLUDE_INSTALL_DIR include)
 set(LIB_INSTALL_DIR lib)
 set(CONFIG_INSTALL_DIR "${LIB_INSTALL_DIR}/cmake/${PROJECT_NAME}-${PROJECT_VERSION}")
+
+install(EXPORT rmn-shared-targets
+    NAMESPACE rmn::
+    DESTINATION ${CONFIG_INSTALL_DIR})
+
+install(EXPORT rmn-static-targets
+    NAMESPACE rmn::
+    DESTINATION ${CONFIG_INSTALL_DIR})
 
 include(CMakePackageConfigHelpers)
 configure_package_config_file(
@@ -244,5 +281,9 @@ set(CPACK_PACKAGE_FILE_NAME "${PACKAGE_NAME}")
 set(CPACK_SOURCE_PACKAGE_FILE_NAME "${NAME}_${PROJECT_VERSION}")
 include(CPack)
 
-add_subdirectory(tests)
+if (EC_INIT_DONE LESS 2)
+   include(CTest)
+   add_subdirectory(tests)
+endif()
+
 

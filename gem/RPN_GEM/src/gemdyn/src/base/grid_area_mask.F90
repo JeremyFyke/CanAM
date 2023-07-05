@@ -132,7 +132,7 @@
       ic1_8 = 1+(0.50*pi_8-G_xg_8(1))/geomh_hx_8 !Range [0,2 PI]
       jc1_8 = 1+(0.25*pi_8-G_yg_8(1))/geomh_hy_8
 
-      L1:do j = (G_nj+1)/2,G_nj
+   L1:do j = (G_nj+1)/2,G_nj
          do i = 1,i_middle
 
             if (iu_8(i-1)<=ic1_8.and.ic1_8<=iu_8(i).and. &

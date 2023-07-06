@@ -595,7 +595,7 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
         do l = msgg + 2,ilev
           do il = 1,ilgg
             dxdtmin = - afs * xg(il,l,n)/dt
-            if (dxdt(il,l,n) < dxdtmin .and. iskip(il) == 0 .and. dxdt(il,l,n) > 0.0) then
+            if (dxdt(il,l,n) < dxdtmin .and. iskip(il) == 0 .and. dxdt(il,l,n) /= 0.0) then
               acorx(il,n) = max(min( - afs * xg(il,l,n) &
                             /(dxdt(il,l,n) * dt),acorx(il,n)),zero)
             end if

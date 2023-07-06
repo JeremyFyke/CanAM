@@ -1091,13 +1091,20 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
                   gustrol, utendcv, vtendcv, ozchm, hno3phs, nh3phs, nh4phs,         &
                   il1, il2, delt, dtadv, jlat, kount, itrac, ipam, lstag,            &
                   saverad, save3hr, ishf, msg)
+!
+! =============================================================================
+! Call the interface to gas-phase chemistry, when phys_options%gas_chem = TRUE
+  if (phys_options%gas_chem) then
 
+     call gas_chem(phys_arrays, xrow, qrow, throw, tfrow, pressg, shj, shtj, &
+                   cszchem, saverad, delt, dtadv, kount, msg, il1, il2, ilg)
+  end if
+!
+! =============================================================================
 !
   if (phys_options%carbon .and. phys_options%specified_co2) then
         xrow(1:ilg,1:ilev,ico2) = rmco2
   end if
-!
-! =============================================================================
 !
   call radiation(phys_arrays, xrow, unotnd, rhc, pressg, shtj, shj, shxkj, dshj, dz,    &
                  tfrow, hrow, qlwc, qiwc, qcwvar, rmixrol, smixrol, rrefrol, srefrol,   &
@@ -1112,14 +1119,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
       ttg(il,l) = ttg(il,l) + phys_arrays%hrsrow(il,l) + phys_arrays%hrlrow(il,l)
     end do
   end do ! loop 350
-!
-! =============================================================================
-! Call the interface to gas-phase chemistry, when phys_options%gas_chem = TRUE
-  if (phys_options%gas_chem) then
-
-     call gas_chem(phys_arrays, xrow, qrow, throw, tfrow, pressg, shj, shtj, &
-                   cszchem, saverad, delt, dtadv, kount, msg, il1, il2, ilg)
-  end if
   !
   !=======================================================================
   !     * perform land surface processes calculations.

@@ -1295,7 +1295,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
             do il = 1,ilgg
               dxdtmin = - (afs * (x(ishall(il),l,n) &
                         + dxfdt(ishall(il),l,n) * ztmst))/ztmst
-              if (dxdt(il,l,n) < dxdtmin .and. dxdt(il,l,n) > 0.0) then
+              if (dxdt(il,l,n) < dxdtmin .and. dxdt(il,l,n) /= 0.0) then
                 acort = - (afs * (x(ishall(il),l,n) &
                         + dxfdt(ishall(il),l,n) * ztmst)) &
                         /(dxdt(il,l,n) * ztmst)

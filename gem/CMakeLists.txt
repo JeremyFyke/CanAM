@@ -18,29 +18,25 @@ enable_language(C Fortran)
 
 ec_build_info()            # Generate build information
 include(ec_compiler_presets)
+
+# To build without OpenMP, you have to add -DWITH_OPENMP=FALSE to the cmake command line
+set(WITH_OPENMP TRUE CACHE BOOL "Control whether to use OpenMP")
 include(ec_openmp)
 
-# necessary for rmn 19.7.0
-if (OPENMP_FOUND)
-  add_compile_definitions(WITH_OpenMP)
-else()
-  add_compile_definitions(WITHOUT_OpenMP)
-endif()
-
 if (NOT rmn_FOUND)
-  find_package(rmn ${RMN_REQ_VERSION} CONFIG)
+  find_package(rmn ${rmn_REQ_VERSION} COMPONENTS static ompi REQUIRED)
 endif()
 
 if (NOT rpncomm_FOUND)
-   find_package(rpncomm ${rpncomm_REQ_VERSION} CONFIG)
+  find_package(rpncomm ${rpncomm_REQ_VERSION} REQUIRED)
 endif()
 
 if (NOT tdpack_FOUND)
-  find_package(tdpack ${tdpack_REQ_VERSION} CONFIG)
+  find_package(tdpack ${tdpack_REQ_VERSION} COMPONENTS static REQUIRED)
 endif()
 
 if (NOT vgrid_FOUND)
-  find_package(vgrid ${vgrid_REQ_VERSION} CONFIG)
+  find_package(vgrid ${vgrid_REQ_VERSION} COMPONENTS static REQUIRED)
 endif()
 
 # Adding specific flags for cccmaphy
@@ -71,18 +67,5 @@ configure_file(${CMAKE_CURRENT_SOURCE_DIR}/include/cccmaphy_version.in ${CMAKE_C
 add_subdirectory(../ cccmaphy)
 
 #----- Packaging
-ec_package_name()                 # Define package prefix
 ec_build_config()                 # Create build configuration script
-#ec_prepare_ssm()                  # Prepare ssm packaging files
-
-set(CPACK_GENERATOR "TGZ")
-set(CPACK_PACKAGE_VENDOR "ECCC")
-set(CPACK_PACKAGE_CONTACT "${MAINTAINER}")
-set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE.txt")
-set(CPACK_RESOURCE_FILE_README "${CMAKE_CURRENT_SOURCE_DIR}/README.org")
-set(CPACK_OUTPUT_FILE_PREFIX "${CMAKE_CURRENT_BINARY_DIR}/package")
-set(CPACK_PACKAGE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
-set(CPACK_PACKAGE_FILE_NAME "${PACKAGE_NAME}")
-set(CPACK_SOURCE_PACKAGE_FILE_NAME "${NAME}_${PROJECT_VERSION}")
-include(CPack)
 

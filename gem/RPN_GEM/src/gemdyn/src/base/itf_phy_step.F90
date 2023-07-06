@@ -17,7 +17,7 @@
 
       subroutine itf_phy_step ( F_step_kount, F_lctl_step )
       use iso_c_binding
-      use phy_itf, only: phy_input1, phy_step,phy_snapshot
+      use phy_itf, only: phy_input1, phy_step, phy_post, phy_snapshot
       use itf_phy_cloud_objects, only: cldobj_displace,cldobj_expand,CLDOBJ_OK
       use itf_phy_filter, only: ipf_smooth_fld, sfcflxfilt_o, nsurfag
       use init_options
@@ -32,6 +32,7 @@
       use dyn_fisl_options, only: Schm_phycpl_S, Cstv_bA_8, Cstv_bA_m_8
       use phy_itf, only: phy_get,phy_put
       use ens_options, only: ens_skeb_tndfix
+      use step_options, only: Step_spinphy
       implicit none
 #include <arch_specific.hf>
 
@@ -56,6 +57,14 @@
 !
 !     ---------------------------------------------------------------
 !
+      if (F_step_kount == 0) then
+         call itf_phy_geom (err_geom)
+         if (NTR_Tr3d_ntr > 0) then
+            err = wb_put('itf_phy/READ_TRACERS', &
+                                NTR_Tr3d_name_S(1:NTR_Tr3d_ntr))
+         end if
+      end if
+
       if ( Rstri_user_busper_L .and. (F_step_kount == 0) ) return
 
       call gtmg_start ( 40, 'PHYSTEP', 1 )
@@ -63,11 +72,6 @@
       if (Lun_out > 0) write (Lun_out,1001) F_lctl_step
 
       if (F_step_kount == 0) then
-         call itf_phy_geom (err_geom)
-         if (NTR_Tr3d_ntr > 0) then
-            err = wb_put('itf_phy/READ_TRACERS', &
-                                NTR_Tr3d_name_S(1:NTR_Tr3d_ntr))
-         end if
          select case (Schm_phycpl_S)
          case ('RHS')
             phy_cplm(:,:) = 0.
@@ -137,11 +141,14 @@
       !call pw_glbstat('PW_AFT')
 
       call gtmg_start ( 48, 'PHY_output', 40 )
-      call itf_phy_output ( F_lctl_step )
+      call itf_phy_output ( F_step_kount, F_lctl_step )
       call gtmg_stop  ( 48 )
 
       call itf_phy_diag ()
-      
+
+      err_step = phy_post ( F_step_kount, F_lctl_step )
+      call gem_error (err_step, 'itf_phy_step', 'Problem with phy_post')
+
       if ( Init_mode_L ) then
          if (F_step_kount ==   Init_halfspan) then
             err = phy_snapshot('W')
@@ -160,6 +167,10 @@
                deallocate(zud, zvd)
             endif
          end if
+      end if
+
+      if (F_step_kount == Step_spinphy) then
+         call itf_phy_restart('W', .true.)
       end if
 
       call gtmg_stop ( 40 )

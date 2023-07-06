@@ -11,7 +11,7 @@ if ((WITH_SYSTEM_RPN) OR (CACHE WITH_SYSTEM_RPN) OR ($ENV{WITH_SYSTEM_RPN}))
   find_package(tdpack ${tdpack_REQ_VERSION} COMPONENTS static REQUIRED)
   find_package(rpncomm ${rpncomm_REQ_VERSION} REQUIRED)
   find_package(vgrid ${vgrid_REQ_VERSION} COMPONENTS static REQUIRED)
-  
+
 # Use sources for RPN libraries (WITH_SYSTEM_RPN=FALSE)
 else()
   if (EXISTS ${CMAKE_SOURCE_DIR}/src/rpn-si/rmn/CMakeLists.txt)
@@ -42,7 +42,12 @@ endif()
 
 add_subdirectory(modelutils modelutils)
 
-if (EXISTS ${CMAKE_SOURCE_DIR}/src/rpnphy/CMakeLists.txt)
+if (EXISTS ${CMAKE_SOURCE_DIR}/../CMakeLists.txt)
+  set(phy_LIBRARIES cccmaphy CACHE STRING "cccmaphy library")
+  set(cpl_LIBRARIES cccmaphy_cpl CACHE STRING "cccmaphy coupling library")
+  add_subdirectory(../../ cccmaphy)
+else()
+#if (EXISTS ${CMAKE_SOURCE_DIR}/src/rpnphy/CMakeLists.txt)
   set(phy_LIBRARIES rpnphy CACHE STRING "rpnphy library")
   set(cpl_LIBRARIES rpnphy_cpl_stubs CACHE STRING "rpnphy coupling library")
   set(chm_LIBRARIES rpnphy_chm_stubs CACHE STRING "rpnphy chemistry stub library")
@@ -90,4 +95,3 @@ install(CODE "
      ")
 
 install(FILES "${CMAKE_SOURCE_DIR}/share/nml_ref/gem_settings.${GEM_VERSION}.ref" DESTINATION share/nml_ref)
-install(FILES "${CMAKE_SOURCE_DIR}/src/rpnphy/include/physics_input_table_GENERIC" DESTINATION share/rpnphy RENAME physics_input_table)

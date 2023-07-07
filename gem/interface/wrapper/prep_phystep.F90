@@ -192,7 +192,7 @@
 
       nbvar_input = inputio_nbvar(inputobj)
 
-      if (wb_get('model/Hgrid/Grd_yy_L', Grd_yinyang_L) /= WB_OK) istat = -1
+      if (wb_get('model/Hgrid/is_yinyang', Grd_yinyang_L) /= WB_OK) istat = -1
 
       if (Grd_yinyang_L) then
          F_field_lbls = ["FLND", "FLKU", "FLKR", "PHIS", "LUIM", "LUIN", "LLAK", &

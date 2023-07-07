@@ -53,7 +53,7 @@
 
    istat = WB_OK
    istat = min(wb_get('model/pe_color', cpl_ptopo_color), istat)
-   istat = min(wb_get('model/Hgrid/Grd_yy_L', Grd_yinyang_L), istat)
+   istat = min(wb_get('model/Hgrid/is_yinyang', Grd_yinyang_L), istat)
    istat = min(hgrid_wb_get('model/Hgrid/lclphy', phy_lcl_gid), istat)
    istat = min(hgrid_wb_get('model/Hgrid/glbphy', phy_glb_gid), istat)
    if (istat /= WB_OK) return

@@ -17,8 +17,6 @@
   ! These can possibly be placed in set_geomh.F90
   istat = min(wb_put('model/Hgrid/Grd_dx', Grd_dx, options), istat)
   istat = min(wb_put('model/Hgrid/Grd_dy', Grd_dy, options), istat)
-  istat = min(wb_put('model/Hgrid/Grd_yy_S', Grd_yinyang_S, options), istat)
-  istat = min(wb_put('model/Hgrid/Grd_yy_L', Grd_yinyang_L, options), istat)
   istat = min(wb_put('model/Hgrid/Grd_x0_8', Grd_x0_8, options), istat)
   istat = min(wb_put('model/Hgrid/Grd_xl_8', Grd_xl_8, options), istat)
   istat = min(wb_put('model/Hgrid/Grd_y0_8', Grd_y0_8, options), istat)

@@ -792,18 +792,8 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
   ! * fcrit=0.22, but he found these produced an overly strong, cold vortex in
   ! * CanAM5.
   ! * It was therefore decided to use Charles' values as a starting point for
-  ! * for the 80-level MAM based on CanAMv5.1, with more tuning to come.
+  ! * for the all MAM runmodes, with more tuning to come.
   ! * rbw001, April 2023
-  ! * Don't like hard-coded parameters? You are not alone! And Carsten is on
-  ! * the verge of making it all better with runmode-level control over these.
-  !
-  !if (switch_mam) then
-  !  fcrit = 0.7
-  !  gphil = 0.33
-  !else
-  !  fcrit = 0.22
-  !  gphil = 1.0
-  !endif
   !
   ilevm = ilev - 1
   dpg = dpsi * dgam

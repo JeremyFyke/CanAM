@@ -59,6 +59,7 @@ function setup_gem_configs(){
     cp gem_settings.nml    ${maestro_dest_dir}/config/canesm/runcycle/model_run/gem
     cp physics_input_table ${maestro_dest_dir}/config/canesm/runcycle/model_run/gem
     cp resources.def       ${maestro_dest_dir}/resources
+    cp model_restarts.xml  ${maestro_dest_dir}/resources/canesm/runcycle/model_run
     if [[ -e canam_settings ]]; then
       cp canam_settings    ${maestro_dest_dir}/config/canesm/runcycle/model_run/gem/canam_settings
     fi

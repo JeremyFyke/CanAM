@@ -23,7 +23,9 @@
   <TASK name="model_restarts">
     <SUBMITS sub_name="rpnfstd_2_cccma"/>
   </TASK>
-  <TASK name="rpnfstd_2_cccma"/>
+  <TASK name="rpnfstd_2_cccma">
+    <DEPENDS_ON dep_name="./gem" status="end" type="node"/>
+  </TASK>
 
   <TASK name="clean">
     <DEPENDS_ON dep_name="./gem" status="end" type="node"/>

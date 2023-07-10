@@ -29,7 +29,6 @@ if [[ "${CANESM_mode}" == "ESM" ]] ; then
    if [[ ${RUNCYCLE_year} == ${run_start_year} ]] ; then
    ##
    ## Special HACK for CPL_GEM initial restart files
-      rm -f ${TASK_OUTPUT}/cpl_history.nc ; cp /home/aya001/data/hall5/cpl_gem_test_data/cpl_history.nc ${TASK_OUTPUT}/
       rm -f ${TASK_OUTPUT}/cpl_restart.nc ; cp /home/aya001/data/hall5/cpl_gem_test_data/cpl_restart.nc ${TASK_OUTPUT}/
    fi
 fi

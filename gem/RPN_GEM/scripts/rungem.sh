@@ -81,6 +81,7 @@ else
   RANK_OUTPUT_PRFX="rank"
   RANK_OUTPUT_SFX="oe"
   component_output_file=agcm_stdout_stderr.txt
+  cpl_output_file=${RANK_OUTPUT_PRFX}.${npe_total}.${RANK_OUTPUT_SFX}
   touch $component_output_file
   for rank in $(seq 0 $(( npe_total - 1 ))); do
       echo "========== Runmod mpi rank ${rank} =============" >> $component_output_file
@@ -90,6 +91,7 @@ else
   done
   ln -sf $component_output_file stdout
   cat $component_output_file
+  mv $cpl_output_file cpl_stdout_stderr.txt
   rm -f ${RANK_OUTPUT_PRFX}.*.${RANK_OUTPUT_SFX}
 fi
 

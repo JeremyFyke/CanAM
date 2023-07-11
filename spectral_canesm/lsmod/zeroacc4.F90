@@ -849,6 +849,34 @@
       call pkzeros2(srefpak,ijpak,ilev)
   end if
 !
+!
+! Initialize CTEM daily accumulators
+  call pkzeros2(cfnppak,ijpak,   1)
+  call pkzeros2(cfnepak,ijpak,   1)
+  call pkzeros2(cfrvpak,ijpak,   1)
+  call pkzeros2(cfgppak,ijpak,   1)
+  call pkzeros2(cfnbpak,ijpak,   1)
+  call pkzeros2(cffvpak,ijpak,   1)
+  call pkzeros2(cffdpak,ijpak,   1)
+  call pkzeros2(cflvpak,ijpak,   1)
+  call pkzeros2(cfldpak,ijpak,   1)
+  call pkzeros2(cflhpak,ijpak,   1)
+  call pkzeros2(cbrnpak,ijpak,   1)
+  call pkzeros2(cfrhpak,ijpak,   1)
+  call pkzeros2(cfhtpak,ijpak,   1)
+  call pkzeros2(cflfpak,ijpak,   1)
+  call pkzeros2(cfrdpak,ijpak,   1)
+  call pkzeros2(cfrgpak,ijpak,   1)
+  call pkzeros2(cfrmpak,ijpak,   1)
+  call pkzeros2(cfnlpak,ijpak,   1)
+  call pkzeros2(cfnspak,ijpak,   1)
+  call pkzeros2(cfnrpak,ijpak,   1)
+  call pkzeros2(ch4hpak,ijpak,   1)
+  call pkzeros2(ch4npak,ijpak,   1)
+  call pkzeros2(wfrapak,ijpak,   1)
+  call pkzeros2(cw1dpak,ijpak,   1)
+  call pkzeros2(cw2dpak,ijpak,   1)
+  call pkzeros2(fcolpak,ijpak,   1)
 
 ! boundary layer output
   if (phys_diag%switch_pbl_diag .and. phys_diag%switch_pbl_state_heights) then

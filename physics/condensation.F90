@@ -140,15 +140,15 @@
 
 ! TKE scheme's mixing length
   if (phys_options%use_tke) xlmrox = pa%xlmrow
-
+!
   if (phys_options%pla) then
 !
 !     * overwrite emiprically-based cdnc by results from pla calculations.
 !
      if (phys_diag%pfrc .and. phys_diag%cdncfrc) then
-        zcdn=max(pa%zcdnfrow,1.e+06)
+        zcdn(il1:il2, 1:ilev)=max(pa%zcdnfrow(il1:il2, 1:ilev),1.e+06)
      else
-        zcdn=max(pa%zcdnrow,1.e+06)
+        zcdn(il1:il2, 1:ilev)=max(pa%zcdnrow(il1:il2, 1:ilev),1.e+06)
      end if
   end if
   !

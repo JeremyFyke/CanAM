@@ -3394,6 +3394,8 @@ program canam
         foulgrd=0.
         rvelgrd=0.
       end if
+    else
+      rivogrd = 0.0
     end if
 !
 !   * scale bwgopal to conserve total water with lakes.

@@ -172,31 +172,31 @@
   !     * aerosol input information.
   !
   if (ipam == 0) then
-     so4load = aerin(:,:,1)
-     ssload1 = aerin(:,:,2)
-     ssload2 = aerin(:,:,3)
-     dsload1 = aerin(:,:,4)
-     dsload2 = aerin(:,:,5)
-     bcoload = aerin(:,:,6)
-     bcyload = aerin(:,:,7)
-     ocoload = aerin(:,:,8)
-     ocyload = aerin(:,:,9)
+     so4load(il1:il2,1:lay) = aerin(il1:il2,1:lay,1)
+     ssload1(il1:il2,1:lay) = aerin(il1:il2,1:lay,2)
+     ssload2(il1:il2,1:lay) = aerin(il1:il2,1:lay,3)
+     dsload1(il1:il2,1:lay) = aerin(il1:il2,1:lay,4)
+     dsload2(il1:il2,1:lay) = aerin(il1:il2,1:lay,5)
+     bcoload(il1:il2,1:lay) = aerin(il1:il2,1:lay,6)
+     bcyload(il1:il2,1:lay) = aerin(il1:il2,1:lay,7)
+     ocoload(il1:il2,1:lay) = aerin(il1:il2,1:lay,8)
+     ocyload(il1:il2,1:lay) = aerin(il1:il2,1:lay,9)
   else
-     am3load = aerin(:,:,1)
-     ream3  = aerin(:,:,2)
-     veam3  = aerin(:,:,3)
-     fr1    = aerin(:,:,4)
-     fr2    = aerin(:,:,5)
-     ssload = aerin(:,:,6)
-     ress   = aerin(:,:,7)
-     vess   = aerin(:,:,8)
-     dsload = aerin(:,:,9)
-     reds   = aerin(:,:,10)
-     veds   = aerin(:,:,11)
-     bcload = aerin(:,:,12)
-     rebc   = aerin(:,:,13)
-     vebc   = aerin(:,:,14)
-     ocload = aerin(:,:,15)
+     am3load(il1:il2,1:lay) = aerin(il1:il2,1:lay,1)
+     ream3  (il1:il2,1:lay) = aerin(il1:il2,1:lay,2)
+     veam3  (il1:il2,1:lay) = aerin(il1:il2,1:lay,3)
+     fr1    (il1:il2,1:lay) = aerin(il1:il2,1:lay,4)
+     fr2    (il1:il2,1:lay) = aerin(il1:il2,1:lay,5)
+     ssload (il1:il2,1:lay) = aerin(il1:il2,1:lay,6)
+     ress   (il1:il2,1:lay) = aerin(il1:il2,1:lay,7)
+     vess   (il1:il2,1:lay) = aerin(il1:il2,1:lay,8)
+     dsload (il1:il2,1:lay) = aerin(il1:il2,1:lay,9)
+     reds   (il1:il2,1:lay) = aerin(il1:il2,1:lay,10)
+     veds   (il1:il2,1:lay) = aerin(il1:il2,1:lay,11)
+     bcload (il1:il2,1:lay) = aerin(il1:il2,1:lay,12)
+     rebc   (il1:il2,1:lay) = aerin(il1:il2,1:lay,13)
+     vebc   (il1:il2,1:lay) = aerin(il1:il2,1:lay,14)
+     ocload (il1:il2,1:lay) = aerin(il1:il2,1:lay,15)
   end if
   !
   !----------------------------------------------------------------------
@@ -538,7 +538,7 @@
      call dustaerop1(exta, exoma, exomga, fa, absa, dexta055, dexta086, &
                      dssa055, dsload, reds, veds, il1, il2, ilg, lay)
     !
-     exta055(:, :) = sexta055(:, :) + dexta055(:, :)
+     exta055(il1:il2, 1:lay) = sexta055(il1:il2, 1:lay) + dexta055(il1:il2, 1:lay)
     !
      if (isvaod /= 0) then
         do k = 1, lay

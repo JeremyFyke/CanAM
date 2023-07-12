@@ -41,7 +41,7 @@ function compile_CanAM(){
         make cmake-all > $canam_bld_log 2>&1
     fi
 
-    make -j 8 work >> $canam_bld_log 2>&1
+    make -j 16 work >> $canam_bld_log 2>&1
 
     # first check if the exec exists
     exec_exists=0

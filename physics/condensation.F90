@@ -11,7 +11,7 @@
 
  contains
  subroutine condensation(pa, throw, qrow, xrow, pressg, tfrow, hrow, zclf,             &
-                         qlwc, qiwc, qc, rhc, dshj, shj, shtj, dzth, snow, rainls,     &
+                         qlwc, qiwc, qc, rhc, dshj, shj, shtj, dpog, snow, rainls,     &
                          qcwvar, zfevap, zmratep, zfsnow, zmlwc, zfrain, zfsubl, zcdn, &
                          clrfr, clrfs, rmixrol, smixrol, rrefrol, srefrol, qtn, hmn,   &
                          il1, il2, lev, dtadv, ipam, saverad)
@@ -64,7 +64,7 @@
   real, intent(in),    dimension(ilg,ilev+1)     :: shtj !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
   real, intent(in),    dimension(ilg,ilev)       :: shj  !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
   real, intent(in),    dimension(ilg,ilev)       :: dshj !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
-  real, intent(in),    dimension(ilg,ilev)       :: dzth !< Thickness of thermodynamic layers in height coordinates \f$[m]\f$
+  real, intent(in),    dimension(ilg,ilev)       :: dpog !< Mass of air in grid cell area \f$[kg/m2]\f$
 
   real,   dimension(ilg,ilev)         :: dqldt !<
 !
@@ -214,21 +214,21 @@
         pa%subrow (il,jk) = pa%subrow (il,jk) + subrox (il,jk)*saverad
         pa%sedirow(il,jk) = pa%sedirow(il,jk) + sedirox(il,jk)*saverad
 !
-        pa%vaggrow(il) = pa%vaggrow(il) + dzth(il,jk)*aggrox (il,jk)*saverad
-        pa%vautrow(il) = pa%vautrow(il) + dzth(il,jk)*autrox (il,jk)*saverad
-        pa%vcndrow(il) = pa%vcndrow(il) + dzth(il,jk)*cndrox (il,jk)*saverad
-        pa%vdeprow(il) = pa%vdeprow(il) + dzth(il,jk)*deprox (il,jk)*saverad
-        pa%vevprow(il) = pa%vevprow(il) + dzth(il,jk)*evprox (il,jk)*saverad
-        pa%vfrhrow(il) = pa%vfrhrow(il) + dzth(il,jk)*frhrox (il,jk)*saverad
-        pa%vfrkrow(il) = pa%vfrkrow(il) + dzth(il,jk)*frkrox (il,jk)*saverad
-        pa%vfrsrow(il) = pa%vfrsrow(il) + dzth(il,jk)*frsrox (il,jk)*saverad
-        pa%vmlirow(il) = pa%vmlirow(il) + dzth(il,jk)*mltirox(il,jk)*saverad
-        pa%vmlsrow(il) = pa%vmlsrow(il) + dzth(il,jk)*mltsrox(il,jk)*saverad
-        pa%vrclrow(il) = pa%vrclrow(il) + dzth(il,jk)*raclrox(il,jk)*saverad
-        pa%vscirow(il) = pa%vscirow(il) + dzth(il,jk)*sacirox(il,jk)*saverad
-        pa%vsclrow(il) = pa%vsclrow(il) + dzth(il,jk)*saclrox(il,jk)*saverad
-        pa%vsubrow(il) = pa%vsubrow(il) + dzth(il,jk)*subrox (il,jk)*saverad
-        pa%vsedirow(il) = pa%vsedirow(il) + dzth(il,jk)*sedirox (il,jk)*saverad
+        pa%vaggrow(il) = pa%vaggrow(il) + dpog(il,jk)*aggrox (il,jk)*saverad
+        pa%vautrow(il) = pa%vautrow(il) + dpog(il,jk)*autrox (il,jk)*saverad
+        pa%vcndrow(il) = pa%vcndrow(il) + dpog(il,jk)*cndrox (il,jk)*saverad
+        pa%vdeprow(il) = pa%vdeprow(il) + dpog(il,jk)*deprox (il,jk)*saverad
+        pa%vevprow(il) = pa%vevprow(il) + dpog(il,jk)*evprox (il,jk)*saverad
+        pa%vfrhrow(il) = pa%vfrhrow(il) + dpog(il,jk)*frhrox (il,jk)*saverad
+        pa%vfrkrow(il) = pa%vfrkrow(il) + dpog(il,jk)*frkrox (il,jk)*saverad
+        pa%vfrsrow(il) = pa%vfrsrow(il) + dpog(il,jk)*frsrox (il,jk)*saverad
+        pa%vmlirow(il) = pa%vmlirow(il) + dpog(il,jk)*mltirox(il,jk)*saverad
+        pa%vmlsrow(il) = pa%vmlsrow(il) + dpog(il,jk)*mltsrox(il,jk)*saverad
+        pa%vrclrow(il) = pa%vrclrow(il) + dpog(il,jk)*raclrox(il,jk)*saverad
+        pa%vscirow(il) = pa%vscirow(il) + dpog(il,jk)*sacirox(il,jk)*saverad
+        pa%vsclrow(il) = pa%vsclrow(il) + dpog(il,jk)*saclrox(il,jk)*saverad
+        pa%vsubrow(il) = pa%vsubrow(il) + dpog(il,jk)*subrox (il,jk)*saverad
+        pa%vsedirow(il) = pa%vsedirow(il) + dpog(il,jk)*sedirox (il,jk)*saverad
       end do
       end do
   end if

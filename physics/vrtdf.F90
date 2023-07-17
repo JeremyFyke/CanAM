@@ -11,7 +11,7 @@
 
  contains
  subroutine vrtdf(pa, xrow, qrow, throw, urow, vrow, tfrow, tsgb, utg, vtg,        &
-                  pressg, shj, shtj, sgj, sgbj, shtxkj, shxkj, dsgj, dshj, dzth,   &
+                  pressg, shj, shtj, sgj, sgbj, shtxkj, shxkj, dsgj, dshj, dpog,   &
                   utendcv, utendgw, vtendcv, vtendgw, zclf, wsub,                  &
                   zspd, qgrot, cdmrot, qfsrot, hfsrot, qgrow, cdm, qfsrol, hfsrol, &
                   iowat, iosic, ipam, saverad, savebeg, dtadv, il1, il2, ilg)
@@ -22,7 +22,7 @@
   use psizes_19,        only: ilev, ntrac, im
   use times_mod,        only: delt
   use phys_consts,      only: grav
-  
+
   implicit none
 
   real,    intent(in) :: dtadv   !< Advective timestep for atmospheric model \f$[seconds]\f$
@@ -50,9 +50,9 @@
   real, intent(in),    dimension(ilg,ilev)   :: sgbj   !< Eta-level for base of momentum layers \f$[unitless]\f$
   real, intent(in),    dimension(ilg,ilev+1) :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
   real, intent(in),    dimension(ilg,ilev)   :: shj    !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
-  real, intent(in),    dimension(ilg,ilev)   :: dshj !< Thickness of thermodynamic layers in eta  coordinates \f$[unitless]\f$
+  real, intent(in),    dimension(ilg,ilev)   :: dshj   !< Thickness of thermodynamic layers in eta  coordinates \f$[unitless]\f$
   real, intent(in),    dimension(ilg,ilev)   :: dsgj   !< Thickness of momentum layers in eta coordinates \f$[unitless]\f$
-  real, intent(in),    dimension(ilg,ilev)   :: dzth !< Thickness of thermodynamic layers in height coordinates \f$[m]\f$
+  real, intent(in),    dimension(ilg,ilev)   :: dpog   !< Mass of air in grid cell area \f$[kg/m2]\f$
   real, intent(in),    dimension(ilg,ilev)   :: shtxkj !< sigma**(rgas/cpres) at layers tops \f$[unitless]\f$
   real, intent(in),    dimension(ilg,ilev)   :: shxkj !< sigma**(rgas/cpres) at layers centres \f$[unitless]\f$
 
@@ -70,7 +70,7 @@
   real, intent(in),    dimension(ilg)        :: qgrow  !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg)        :: cdm    !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg)        :: qfsrol !< Variable description\f$[units]\f$
-  real, intent(in),    dimension(ilg)        :: hfsrol !< Variable description\f$[units]\f$  
+  real, intent(in),    dimension(ilg)        :: hfsrol !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg)        :: zspd   !< wind speed at lowest model level sqrt(u**2+v**2) \f$[m s-1]\f$
 
 
@@ -151,7 +151,7 @@
                   pa%ufsinstrol, pa%vfsinstrol,                          &
                   pa%almxrow, pa%almcrow, pa%pbltrow, uerox, ilmorox,    &
                   cndrox, deprox, wsub, pa%rkmrol, pa%rkhrol, pa%rkqrol, &
-                 
+
 
      !-------- outputs or updated inputs are above this line,
      !-------- inputs are below.
@@ -173,12 +173,12 @@
      pa%ilmorow(il)=pa%ilmorow(il)+ilmorox(il) * saverad
   end do
 !
-  if (phys_diag%canam_mach) then 
-     do il = il1,il2 
+  if (phys_diag%canam_mach) then
+     do il = il1,il2
         pa%ilmorol(il) = ilmorox(il)
         pa%uerol(il)   = uerox(il)
-     end do 
-  end if 
+     end do
+  end if
 
 
   if (phys_diag%canam_mach) then
@@ -200,8 +200,8 @@
         do il = il1, il2
            pa%cndrow (il,jk) = pa%cndrow(il,jk) + cndrox(il,jk) * saverad
            pa%deprow (il,jk) = pa%deprow(il,jk) + deprox(il,jk) * saverad
-           pa%vcndrow(il) = pa%vcndrow(il) + dzth(il,jk) * cndrox(il,jk) * saverad
-           pa%vdeprow(il) = pa%vdeprow(il) + dzth(il,jk) * deprox(il,jk) * saverad
+           pa%vcndrow(il) = pa%vcndrow(il) + dpog(il,jk) * cndrox(il,jk) * saverad
+           pa%vdeprow(il) = pa%vdeprow(il) + dpog(il,jk) * deprox(il,jk) * saverad
         end do
      end do
   end if

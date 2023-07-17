@@ -11,7 +11,7 @@
 
  contains
  subroutine convection(pa, throw, qrow, urow, vrow, xrow, pressg, tfrow, prerow,      &
-                       dzth, dshj, shj, sgj, shtj, sgbj, rain, snow, rainls, depbrol, &
+                       dpog, dshj, shj, sgj, shtj, sgbj, rain, snow, rainls, depbrol, &
                        gustrol, utendcv, vtendcv, ozchm, hno3phs, nh3phs, nh4phs,     &
                        il1, il2, delt, dtadv, jlat, kount, itrac, ipam, lstag,        &
                        saverad, save3hr, ishf, msg)
@@ -67,7 +67,7 @@
   real, intent(in),    dimension(ilg,ilev)       :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
   real, intent(in),    dimension(ilg,ilev)       :: sgbj   !< Eta-level for base of momentum layers \f$[unitless]\f$
   real, intent(in),    dimension(ilg,ilev)       :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
-  real, intent(in),    dimension(ilg,ilev)       :: dzth !<
+  real, intent(in),    dimension(ilg,ilev)       :: dpog   !< Mass of air in grid cell area \f$[kg/m2]\f$
   !
   !
   real,   dimension(ilg)            :: raindc !<
@@ -189,7 +189,7 @@
 !     * save aerosol burdens before convection.
 !
      call trburd (voabrd1,vbcbrd1,vasbrd1,vmdbrd1,vssbrd1,xrow, &
-                  dzth,ntrac,iaindt,il1,il2,ilg,ilev,msg)
+                  dpog,ntrac,iaindt,il1,il2,ilg,ilev,msg)
   end if
   !
   !     * deep and shallow convection driver.
@@ -272,7 +272,7 @@
 ! * Save aerosol burdens after convection.
 !
      call trburd (voabrd2,vbcbrd2,vasbrd2,vmdbrd2,vssbrd2,xrow, &
-                  dzth,ntrac,iaindt,il1,il2,ilg,ilev,msg)
+                  dpog,ntrac,iaindt,il1,il2,ilg,ilev,msg)
 !
 !     * diagnose vertical integral of convective aerosol sources/sinks.
 !

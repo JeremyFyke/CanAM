@@ -425,7 +425,6 @@
 ../physics/atmosphere/species/xttemip.F90
 ../physics/atmosphere/species/xtewfp.F90
 ../physics/atmosphere/species/xtsink3.F90
-../physics/atmosphere/species/duparm.F90
 ../physics/atmosphere/species/wetdep4.F90
 ../physics/atmosphere/species/wetdep4gasphs_mod.F90
 ../physics/atmosphere/species/wildflab.F90

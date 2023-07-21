@@ -47,7 +47,7 @@
            CFNP,CFNE,CFRV,CFGP,CFNB,CFFV,CFFD,CFLV,CFLD,CFLH,CBRN,CFRH,
            CFHT,CFLF,CFRD,CFRG,CFRM,CFNL,CFNS,CFNR,CH4H,CH4N,WFRA,CW1D,
            CW2D,FCOL,BRFR,C3CR,C4CR,CRPF,C3GR,C4GR,GRSF,BDTF,BETF,NDTF,
-           NETF,TREE,VEGF,C3PF,C4PF,CLND]                       , grid, 1, levels, 1, steps, 2, accum)
+           NETF,TREE,VEGF,C3PF,C4PF,CLND,VIXX,XFXX,XKXX,XLXX]   , grid, 1, levels, 1, steps, 2, accum)
 
  sortie_p([DMC,DMCD,DMCU,SMC]                                   , grid, 1, levels, 1, steps, 3, accum)
 

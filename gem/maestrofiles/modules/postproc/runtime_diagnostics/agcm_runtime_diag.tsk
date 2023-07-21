@@ -4,8 +4,11 @@
 #-----------------------------------------
 set -x
 #Runtime diagnostics job
-CCC_TMPFSDIR=${CCC_TMPFSDIR:-${PBSTMPFSDIR}}
+if [[ "${CANAM_GEM_mode}" = "GCM" ]] ; then
 
-year_rtdiag_start=${CANESM_start_year}
-month_rtdiag_start=${RUNCYCLE_start_month}
-source ${TASK_BIN}/rtd_diag_script
+   CCC_TMPFSDIR=${CCC_TMPFSDIR:-${PBSTMPFSDIR}}
+
+   year_rtdiag_start=${CANESM_start_year}
+   month_rtdiag_start=${RUNCYCLE_start_month}
+   source ${TASK_BIN}/rtd_diag_script
+fi

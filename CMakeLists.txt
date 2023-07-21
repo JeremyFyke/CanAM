@@ -6,21 +6,30 @@ if (MPI_FOUND)
 endif()
 
 file(GLOB_RECURSE F_FILES glue/*.F90 physics/*.F90 gem/interface/*.F90 external/COSP/*.F external/PAM/*.F90 external/CanCPL_open/*.F90 physics/atmosphere/clouds/isccp_simulator/*.f)
-list(FILTER F_FILES EXCLUDE REGEX "glue/physics_io/*" )
 
 set(CMAKE_Fortran_MODULE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/modules )
+set(PROJECT_INCLUDE_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/gem/include)
 
 add_library(cccmaphy STATIC ${F_FILES})
+
+target_compile_definitions(cccmaphy PUBLIC ECCCGEM)
+
+target_include_directories(cccmaphy PUBLIC $<BUILD_INTERFACE:${PROJECT_INCLUDE_DIRECTORY}>)
+target_include_directories(cccmaphy PUBLIC $<BUILD_INTERFACE:${CMAKE_Fortran_MODULE_DIRECTORY}>)
+
 target_include_directories(cccmaphy PRIVATE
   glue
   gem/include
   gem/interface/wrapper
-  ${CMAKE_CURRENT_SOURCE_DIR}/../include
-  ${modelutils_INCLUDE_DIRS}
-  ${modelutils_MODULES_DIR}
-  ${vgrid_INCLUDE_DIRS}
-  ${tdpack_INCLUDE_DIRS}
-  ${rmn_INCLUDE_DIRS}
+  )
+
+target_link_libraries(cccmaphy PUBLIC
+  OpenMP::OpenMP_Fortran
+  OpenMP::OpenMP_C
+  vgrid::vgrid
+  tdpack::tdpack
+  modelutils
+  cccmaphy_cpl
   )
 
 set_target_properties(cccmaphy PROPERTIES VERSION ${PROJECT_VERSION} )
@@ -37,8 +46,12 @@ add_library(cccmaphy_cpl STATIC
    gem/interface/cpl/cpl_itf.F90
   )
 add_dependencies(cccmaphy_cpl ${PROJECT_NAME}_build_info)
-target_include_directories(cccmaphy_cpl PRIVATE
-  ${modelutils_INCLUDE_DIRS}
-  ${modelutils_MODULES_DIR}
-  ${tdpack_INCLUDE_DIRS}
-  )
+target_include_directories(cccmaphy_cpl PUBLIC $<BUILD_INTERFACE:${PROJECT_INCLUDE_DIRECTORY}>)
+target_include_directories(cccmaphy_cpl PUBLIC $<BUILD_INTERFACE:${CMAKE_Fortran_MODULE_DIRECTORY}>)
+
+target_link_libraries(cccmaphy_cpl PUBLIC modelutils)
+
+install(TARGETS cccmaphy
+    LIBRARY       DESTINATION lib
+    ARCHIVE       DESTINATION lib)
+install(DIRECTORY ${CMAKE_Fortran_MODULE_DIRECTORY}/ DESTINATION include)

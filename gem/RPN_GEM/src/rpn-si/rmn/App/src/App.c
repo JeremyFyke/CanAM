@@ -4,7 +4,6 @@
 #include <stdarg.h>
 #include <string.h>
 #include <time.h>
-#include <malloc.h>
 #include <alloca.h>
 #include <errno.h>
 #include <limits.h>
@@ -14,6 +13,7 @@
 #include <unistd.h>
 #include <sys/time.h>
 #include <sys/signal.h>
+#include <signal.h>
 #ifndef _AIX
    #include <sys/syscall.h>
 #endif
@@ -26,8 +26,8 @@ static TApp AppInstance;                             ///< Static App instance
 __thread TApp *App=&AppInstance;                     ///< Per thread App pointer
 static __thread char APP_LASTERROR[APP_ERRORSIZE];   ///< Last error is accessible through this
 
-static char* AppLibNames[]    = { "main", "rmn", "fst", "wb", "gmm", "vgrid", "interpv", "georef", "rpnmpi", "iris", "io", "mdlutil", "gemdyn", "rpnphy", "midas","eer" };
-static char* AppLibLog[]      = { "","RMN|", "FST|", "WB|", "GMM|", "VGRID|","INTERPV|","GEOREF|","RPNMPI|","IRIS|", "IO|", "MDLUTIL|", "GEMDYN|", "RPNPHY|", "MIDAS|", "EER|" };
+static char* AppLibNames[]    = { "main", "rmn", "fst", "wb", "gmm", "vgrid", "interpv", "georef", "rpnmpi", "iris", "io", "mdlutil", "gemdyn", "rpnphy", "midas", "eer", "tdpack" };
+static char* AppLibLog[]      = { "","RMN|", "FST|", "WB|", "GMM|", "VGRID|","INTERPV|","GEOREF|","RPNMPI|","IRIS|", "IO|", "MDLUTIL|", "GEMDYN|", "RPNPHY|", "MIDAS|", "EER|", "TDPACK|" };
 static char* AppLevelNames[]  = { "INFO","FATAL","SYSTEM","ERROR","WARNING","INFO","TRIVIAL","DEBUG","EXTRA" };
 static char* AppLevelColors[] = { "", APP_COLOR_RED, APP_COLOR_RED, APP_COLOR_RED, APP_COLOR_YELLOW, "", "", APP_COLOR_LIGHTCYAN, APP_COLOR_CYAN };
 
@@ -86,7 +86,8 @@ void App_InitEnv(){
    App->LogColor=FALSE;
    App->LogTime=FALSE;
    App->LogSplit=FALSE;
-   App->LogRank=-1;
+   App->LogFlush=FALSE;
+   App->LogRank=0;
 
    // Default log level is WARNING
    for(l=0;l<APP_LIBSMAX;l++) App->LogLevel[l]=APP_WARNING;
@@ -112,6 +113,9 @@ void App_InitEnv(){
    }
    if ((c=getenv("APP_LOG_STREAM"))) {
       App->LogFile=strdup(c);
+   }
+   if ((c=getenv("APP_LOG_FLUSH"))) {
+      App->LogFlush=TRUE;
    }
    if ((c=getenv("APP_TOLERANCE"))) {
       App_ToleranceLevel(c);
@@ -206,12 +210,18 @@ TApp *App_Init(int Type,char *Name,char *Version,char *Desc,char* Stamp) {
    App->OMPSeed=NULL;
    App->Seed=time(NULL);
    App->Signal=0;
+   App->LogWarning=0;
+   App->LogError=0;
 
 #ifdef HAVE_MPI
    App->Comm=MPI_COMM_WORLD;
    App->NodeComm=MPI_COMM_NULL;
    App->NodeHeadComm=MPI_COMM_NULL;
 #endif
+
+   // Trap signals (preemption)
+   App_Trap(SIGUSR2);
+   App_Trap(SIGTERM);
 
    App_InitEnv();
 
@@ -346,6 +356,9 @@ int App_NodePrint() {
          APP_MPI_CHK( MPI_Get_processor_name(node,&i) );
          APP_MPI_CHK( MPI_Gather(node,MPI_MAX_PROCESSOR_NAME,MPI_CHAR,NULL,0,MPI_DATATYPE_NULL,0,App->Comm) );
       }
+
+      // Allow the master node time to print the list uninterrupted
+      APP_MPI_CHK( MPI_Barrier(App->Comm) );
 #endif
    }
    return(APP_OK);
@@ -368,6 +381,7 @@ int App_ThreadPlace(void) {
       return(TRUE);
    
 #ifdef HAVE_OPENMP
+#ifndef __APPLE__
    if (App->NbThread>1) {
       
       int nbcpu=sysconf(_SC_NPROCESSORS_ONLN);   // Get number of available  cores
@@ -398,6 +412,9 @@ int App_ThreadPlace(void) {
          sched_setaffinity(tid,sizeof(set),&set);
       }
    }
+#else
+#warning "App: Setting affinity is not yet implemented for Apple App_ThreadPlace will be a no-op"
+#endif
 #endif
 #endif
    return(TRUE);
@@ -413,15 +430,7 @@ void App_Start(void) {
    char *env=NULL;
    int   t,mpi,l;
 
-   // Trap signals (preemption)
-   App_Trap(SIGUSR2);
-   App_Trap(SIGTERM);
-
    App->State      = APP_RUN;
-   App->LogWarning = 0;
-   App->LogError   = 0;
-   App->Percent    = 0.0;
-   App->Signal     = 0;
 
    gettimeofday(&App->Time,NULL);
 
@@ -581,7 +590,7 @@ int App_End(int Status) {
       if (Status!=EXIT_SUCCESS) {
          App_Log(APP_VERBATIM,"Status         : Error(%i) (%i Errors) (%i Warnings)\n",Status,App->LogError,App->LogWarning);
       } else if (App->LogError) {
-         App_Log(APP_VERBATIM,"Status         : Ok (%i Errors) (%i Warnings)\n",Status,App->LogError,App->LogWarning);
+         App_Log(APP_VERBATIM,"Status         : Ok (%i Errors) (%i Warnings)\n",App->LogError,App->LogWarning);
       } else if (App->LogWarning) {
          App_Log(APP_VERBATIM,"Status         : Ok (%i Warnings)\n",App->LogWarning);
       } else {
@@ -607,7 +616,7 @@ int App_End(int Status) {
  */
 void App_TrapProcess(int Signal) {
 
-   App_Log(APP_DEBUG,"Trapped signal %i\n",Signal);
+   App_Log(APP_INFO,"Trapped signal %i\n",Signal);
    App->Signal=Signal;
    
    switch(Signal) {
@@ -770,13 +779,16 @@ void Lib_Log(TApp_Lib Lib,TApp_LogLevel Level,const char *Format,...) {
                case APP_MSECOND:
                   timersub(&now,&App->Time,&diff);
                   snprintf(time,32,"%-8li ",diff.tv_sec*1000+diff.tv_usec/1000);
+                  break;
+               case APP_NODATE:
+                  break;
             }
          } else {
             time[0]='\0';
          }
 
 #ifdef HAVE_MPI
-         if (App_IsMPI())
+         if (App_IsMPI() && App->LogRank==-1)
             if (App->Step) {
                fprintf(App->LogStream,"%s%sP%03d (%s) #%d %s",color,time,App->RankMPI,AppLevelNames[Level],App->Step,AppLibLog[Lib]);
             } else {
@@ -795,8 +807,9 @@ void Lib_Log(TApp_Lib Lib,TApp_LogLevel Level,const char *Format,...) {
       vfprintf(App->LogStream,Format,args);
       va_end(args);
 
-      if (App->LogColor)
+      if (App->LogColor) {
          fprintf(App->LogStream,APP_COLOR_RESET);
+      }
       
       if (Level==APP_ERROR || Level==APP_FATAL || Level==APP_SYSTEM) {
          // On errors, save for extenal to use (ex: Tcl)
@@ -808,7 +821,10 @@ void Lib_Log(TApp_Lib Lib,TApp_LogLevel Level,const char *Format,...) {
          if (Level==APP_SYSTEM) {
             perror(APP_LASTERROR);
          }
-         // Force flush on error to garantee we'll see it
+      }
+
+      // Force flush on error, when using colors of if APP_LOG_FLUSH flush is defined
+      if (App->LogFlush || App->LogColor || Level==APP_ERROR || Level==APP_FATAL || Level==APP_SYSTEM) {
          fflush(App->LogStream);
       }
    }

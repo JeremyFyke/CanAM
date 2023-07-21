@@ -50,7 +50,7 @@
 #include <rmnlib_basics.hf>
 
       type(vgrid_descriptor) :: vcoord, vcoordt
-      integer :: err,zuip,ztip,vtype
+      integer err,zuip,ztip,vtype
       integer, dimension(:), pointer :: ip1m, ip1t
       real :: zu,zt,gwd_sig,lhn_sig
       real, dimension(:,:), pointer :: ptr2d

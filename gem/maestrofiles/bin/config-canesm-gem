@@ -1,0 +1,133 @@
+#!/bin/bash
+set -e
+# Executable script that takes in a CanAM-GEM configuration type and
+# and setup the maestro suite to run the model with the stated
+# configuration.
+#
+# Functions are defined at the top. See code below MAIN PROGRAM for how they are called
+
+THIS_SCRIPT_PATH=$(type $0|awk '{print $3}') # pathname of this script
+THIS_SCRIPT_NAME=$(basename $THIS_SCRIPT_PATH)
+#~~~~~~~~~~
+# Functions
+#~~~~~~~~~~
+function usage(){
+    echo "$(basename $0): cfg=default"
+    echo ""
+    echo "  Configure the maestro suite for canesm experiment, adding the appropriate  "
+    echo "      configuration files to the 'config' directory (i.e. namelists, input/output config files,"
+    echo "      etc."
+    echo ""
+    echo "  cfg     : (optional) The (directory) name of thhe configuration to use for the experiment."
+    echo "                  Defaults to the 'default' configuration in GEM_cfgs directory in the repo."
+    echo ""
+}
+
+function setup_maestro_suite(){
+    local maestro_src_dir maestro_dest_dir
+
+    maestro_src_dir=${CANESM_SOURCE_DIR}/CanAM/gem/maestrofiles
+    maestro_dest_dir=${suite_dir}/${CANESM_RUNID}
+    rsync -az --exclude=listings --exclude=hub --exclude=sequencing --exclude=logs ${maestro_src_dir}/ ${maestro_dest_dir}
+
+    cd ${maestro_dest_dir}
+    mkdir -p logs sequencing listings hub
+    export SEQ_EXP_HOME=${PWD}
+    makelinks -d $HOME/.suites/.default_links
+}
+
+function setup_gem_configs(){
+    local cfg_base_dir maestro_dest_dir
+
+    cfg_base_dir=${CANESM_SOURCE_DIR}/CanAM/gem/GEM_cfgs
+    maestro_dest_dir=${suite_dir}/${CANESM_RUNID}
+
+    ### make sure machine names are correctly defined
+    FRONTEND=${TRUE_HOST}
+    [[ $TRUE_HOST == underhill ]] && FRONTEND=ppp5
+    [[ $TRUE_HOST == robert   ]] && FRONTEND=ppp6
+    BACKEND=${TRUE_HOST}
+    [[ $TRUE_HOST == *ppp5 ]] && BACKEND=underhill
+    [[ $TRUE_HOST == *ppp6 ]] && BACKEND=robert
+
+    cd ${cfg_base_dir}/${cfg_dir}
+
+    cp canesm.cfg          ${maestro_dest_dir}/config
+    cp model_run.cfg       ${maestro_dest_dir}/config/canesm/runcycle
+    cp postproc.cfg        ${maestro_dest_dir}/config/canesm/runcycle
+    cp outcfg.out          ${maestro_dest_dir}/config/canesm/runcycle/model_run/gem
+    cp gem_settings.nml    ${maestro_dest_dir}/config/canesm/runcycle/model_run/gem
+    cp physics_input_table ${maestro_dest_dir}/config/canesm/runcycle/model_run/gem
+    cp resources.def       ${maestro_dest_dir}/resources
+    cp model_restarts.xml  ${maestro_dest_dir}/resources/canesm/runcycle/model_run
+    if [[ -e canam_settings ]]; then
+      cp canam_settings    ${maestro_dest_dir}/config/canesm/runcycle/model_run/gem/canam_settings
+    fi
+
+    if [[ $FRONTEND == ppp* ]]; then
+      sed -i -e "s/FRONTEND=.*/FRONTEND=$FRONTEND/" -e "s/BACKEND=.*/BACKEND=$BACKEND/" -e "s/SEQ_DEFAULT_MACHINE=.*/SEQ_DEFAULT_MACHINE=$FRONTEND/" ${maestro_dest_dir}/resources/resources.def
+    fi
+}
+
+function parse_arguments(){
+    local var val arg opt
+
+    # Flags
+    while getopts h opt; do
+        case $opt in
+            h) usage; exit 0;;
+            ?) echo "Invalid flag! --> $opt <--"; usage; exit 1;;
+        esac
+    done
+    shift $(( OPTIND - 1 ))
+
+    # Arguments
+    cfg_dir=""
+    suite_dir=""
+    for arg in "$@"; do
+        case $arg in
+            *=*)
+                var=$(echo $arg | awk -F\= '{printf "%s",$1}')
+                val=$(echo $arg | awk -F\= '{printf "%s",$2}')
+                case $var in
+                    cfg_dir) cfg_dir="$val" ;; # file containing high level config settings
+                    suite_dir) suite_dir="$val" ;; # file containing high level config settings
+                            *) echo "Invalid command line arg --> $arg <--"; usage; exit 1 ;;
+                esac ;;
+              *)
+                echo "Invalid command line arg --> $arg <--"; usage; exit 1 ;;
+        esac
+    done
+
+    # if the config file isn't given, assume we are looking for canesm.cfg in the calling directory
+    [[ -z $cfg_dir ]] && cfg_dir="default"
+    [[ -z ${suite_dir} ]] && suite_dir=${HOME}/.suites/canesm
+    return 0
+}
+
+#*********************************************#
+#           MAIN PROGRAM
+#*********************************************#
+[[ -z "${CANESM_SOURCE_DIR}" ]] && { echo "CANESM_SOURCE_DIR must bet set. Source env_setup_file"; exit 1; }
+
+call_dir=$(pwd)
+
+#~~~~~~~~~~~~~~~~~
+# Parse Arguments
+#~~~~~~~~~~~~~~~~~
+parse_arguments $@
+
+#~~~~~~~~~~~~~~~~~
+# Setup the maestro suite
+#~~~~~~~~~~~~~~~~~
+setup_maestro_suite
+cd ${call_dir}
+
+#~~~~~~~~~~~~~~~~~
+# Populate the maestro suite with the requested configuration files
+#~~~~~~~~~~~~~~~~~
+setup_gem_configs
+
+# store necessary vars in experiment.cfg file
+echo "CANESM_SRC_ROOT=${CANESM_SOURCE_DIR}" >> ${suite_dir}/${CANESM_RUNID}/experiment.cfg
+cat ${WRK_DIR}/gem_build_env >> ${suite_dir}/${CANESM_RUNID}/experiment.cfg

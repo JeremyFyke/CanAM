@@ -37,7 +37,8 @@ This packages manages various standard tasks needed by applications like:
 - APP_TOLERANCE     : Tolerance level trigerring an exit (ERROR,SYSTEM,FATAL,QUIET) default:QUIET
 - APP_LOG_SPLIT     : Split log stream/file per MPI PE
 - APP_LOG_STREAM    : Define log stream/file (stdout,stderr,filename) default:stderr
-   
+- APP_LOG_FLUSH     : Force flush of buffers at every message (default flush only on error)
+
 - CMCLNG           : Language to use (francais,english)
 - OMP_NUM_THREADS  : Number of openMP threads (for internal purposes)
 
@@ -173,7 +174,7 @@ This will load the specified compiler and define the ECCI_DATA_DIR variable for 
 #+begin_src
 mkdir build
 cd build
-cmake .. -DCMAKE_INSTALL_PREFIX=[your install path]-Drmn_ROOT=[rmnlib location]
+cmake .. -DCMAKE_INSTALL_PREFIX=[your install path]-DWITH_OMPI=[TRUE|FALSE] -Drmn_ROOT=[rmnlib location]
 make -j 4
 make test
 make install

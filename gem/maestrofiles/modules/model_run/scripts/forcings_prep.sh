@@ -67,6 +67,11 @@ for transients in su_emis bc_emis oc_emis oz_conc vtau ${amip_bc} ; do
       input_file=input_amipbc_tmp.fst
       amipdata_file=$(echo ${TASK_INPUT}/canam_gem_amip_input_dir/*${refyear}* | xargs -n 1 basename)
       ln -sf ${TASK_INPUT}/canam_gem_amip_input_dir/${amipdata_file} ${input_file}
+
+      # Exit the for loop if we're running the RCM, 'cos the AMIP BC are hourly instead of monthly
+      if [ "${CANAM_GEM_mode}" == "RCM" ] ; then
+         break
+      fi
    fi
 
 #read -a datevs <<< $(${TASK_BIN}/r.fstliste -izfst input_transient_tmp.fst -nomvar "OZ" -unique -col 11)
@@ -114,6 +119,14 @@ EOF
    done
 
 done #transients_loop
+
+#For RCM, simply add all the GT,SIC,SICN from the input file, assuming the right datetime stamps.
+if [ "${CANAM_GEM_mode}" == "RCM" ] ; then
+    ${TASK_BIN}/editfst -s input_amipbc_tmp.fst -d canam_gem_forcings.fst -i << EOF
+ desire(-1,['GT','SIC','SICN'])
+ end
+EOF
+fi
 
 ${TASK_BIN}/editfst -s input_transient_tmp.fst -d canam_gem_forcings.fst -i << EOF
  desire(-1,['^^','>>','^>'])

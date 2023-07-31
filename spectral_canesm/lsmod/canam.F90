@@ -1289,6 +1289,7 @@ program canam
   !     * arrays for communication with coupler_in/out
   !
   real*8, dimension(ip0j) :: gtpat8 !<
+  real*8, dimension(ip0j) :: gtpat_iosic8 !< Ground temperature over sea ice, from the ocean [K]
   real*8, dimension(ip0j) :: sicpak8 !<
   real*8, dimension(ip0j) :: sicnpak8 !<
   real*8, dimension(ip0j) :: snopat8 !<
@@ -1993,20 +1994,22 @@ program canam
 ! * not read in the coupler. this is true for amip mode.
 !
        gtpat8=0
+       gtpat_iosic8=0.
        sicpak8=0.
        sicnpak8=0.
        snopat8=snopat(:,iosic)
        fcoopak8=0.
 !
-       call coupler_in(gtpat8,sicpak8,sicnpak8,snopat8,fcoopak8, &
+       call coupler_in(gtpat8,sicpak8,sicnpak8,snopat8,fcoopak8,gtpat_iosic8, &
                        int(ijpak,kind=8),int(lon1,kind=8), &
                        int(ilat,kind=8),int(nlat,kind=8))
 !
-       gtpat(:,iowat)=gtpat8
-       sicpak=sicpak8
-       sicnpak=sicnpak8
-       snopat(:,iosic)=snopat8
-       fcoopak=fcoopak8
+       gtpat(:,iowat) = gtpat8(:)
+       gtpat(:,iosic) = gtpat_iosic8(:)
+       sicpak  = sicpak8
+       sicnpak = sicnpak8
+       snopat(:,iosic) = snopat8(:)
+       fcoopak = fcoopak8
 !    else
 !       call coupler_in( gtpat(1,iowat),sicpak,sicnpak,snopat(1,iosic),fcoopak, &
 !                        ijpak,lon1,ilat,nlat)

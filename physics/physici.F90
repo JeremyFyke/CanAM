@@ -1166,7 +1166,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,    &
 !=====================================================================
 !     * piecewise lognormal approximation (pla) aerosol model (pam).
 !
-   if (phys_options%pla .and. phys_options%pam) then
+   if (phys_options%pam .and. (mod(kount, phys_options%pam_step_factor) == 0)) then
       call pam_driver(phys_arrays, xrow, throw, qrow, hrow, pressg, rhc, &
                       cdml, cdmnl, fc, fg, fcs, fgs, bsfrac, smfrac, &
                       fwatrow, fcanrow, fnrol, gtrowbs, ustarbs, &

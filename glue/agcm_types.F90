@@ -15,6 +15,7 @@ module agcm_types_mod
  type, public :: phys_options_type
 
    real    :: co2_mult
+   integer :: pam_step_factor !< Factor of model time-step at which PAM is run
    integer :: ilaun
    integer :: relax_lake
    integer :: rad_flux_nstrm  !< RT flux approximation type; => 0 (Default) Legacy method; => 2 for 2-stream approximation; => 4 for 4-stream approximation.
@@ -338,6 +339,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   integer,                  intent(in   ) :: mynode   !< MPI CPU tile
 
   real    :: co2_mult = 1.0
+  integer :: pam_step_factor = 1
   integer :: ilaun = 0
   integer :: relax_lake = 0
   integer :: rad_flux_nstrm = 0
@@ -390,7 +392,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
     specified_anncycle_co2_lowlev, decoupled_bgc_co2, decoupled_rad_co2, &
     decay_strat_aerosol, use_tke, solar_refraction, zero_thermal_source, &
     gas_chem, scheme_nogwd, scheme_rad, rad_flux_nstrm, with_2022_emissions, &
-    envelop, relax_lake, cslm_mod, use_gem, scheme_min_background_vrtdf
+    envelop, relax_lake, cslm_mod, use_gem, scheme_min_background_vrtdf, pam_step_factor
 
   rewind(nml_unit)
   read(nml_unit, nml=phys_options)
@@ -414,6 +416,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   self%explvol = explvol
   self%pla = pla
   self%pam = pam
+  self%pam_step_factor = pam_step_factor
   self%agcm_classic = agcm_classic
   self%cfc11_effective = cfc11_effective
   self%co2_1ppy = co2_1ppy

@@ -11,7 +11,7 @@
 
  contains
  subroutine vrtdf(pa, xrow, qrow, throw, urow, vrow, tfrow, tsgb, utg, vtg,        &
-                  pressg, shj, shtj, sgj, sgbj, shtxkj, shxkj, dsgj, dshj, dzth,   &
+                  pressg, shj, shtj, sgj, sgbj, shtxkj, shxkj, dsgj, dshj, dpog,   &
                   utendcv, utendgw, vtendcv, vtendgw, zclf, wsub,                  &
                   zspd, qgrot, cdmrot, qfsrot, hfsrot, qgrow, cdm, qfsrol, hfsrol, &
                   iowat, iosic, ipam, saverad, savebeg, dtadv, il1, il2, ilg)
@@ -50,9 +50,9 @@
   real, intent(in),    dimension(ilg,ilev)   :: sgbj   !< Eta-level for base of momentum layers \f$[unitless]\f$
   real, intent(in),    dimension(ilg,ilev+1) :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
   real, intent(in),    dimension(ilg,ilev)   :: shj    !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
-  real, intent(in),    dimension(ilg,ilev)   :: dshj !< Thickness of thermodynamic layers in eta  coordinates \f$[unitless]\f$
+  real, intent(in),    dimension(ilg,ilev)   :: dshj   !< Thickness of thermodynamic layers in eta  coordinates \f$[unitless]\f$
   real, intent(in),    dimension(ilg,ilev)   :: dsgj   !< Thickness of momentum layers in eta coordinates \f$[unitless]\f$
-  real, intent(in),    dimension(ilg,ilev)   :: dzth !< Thickness of thermodynamic layers in height coordinates \f$[m]\f$
+  real, intent(in),    dimension(ilg,ilev)   :: dpog   !< Mass of air in grid cell area \f$[kg/m2]\f$
   real, intent(in),    dimension(ilg,ilev)   :: shtxkj !< sigma**(rgas/cpres) at layers tops \f$[unitless]\f$
   real, intent(in),    dimension(ilg,ilev)   :: shxkj !< sigma**(rgas/cpres) at layers centres \f$[unitless]\f$
 
@@ -261,8 +261,8 @@
         do il = il1, il2
            pa%cndrow (il,jk) = pa%cndrow(il,jk) + cndrox(il,jk) * saverad
            pa%deprow (il,jk) = pa%deprow(il,jk) + deprox(il,jk) * saverad
-           pa%vcndrow(il) = pa%vcndrow(il) + dzth(il,jk) * cndrox(il,jk) * saverad
-           pa%vdeprow(il) = pa%vdeprow(il) + dzth(il,jk) * deprox(il,jk) * saverad
+           pa%vcndrow(il) = pa%vcndrow(il) + dpog(il,jk) * cndrox(il,jk) * saverad
+           pa%vdeprow(il) = pa%vdeprow(il) + dpog(il,jk) * deprox(il,jk) * saverad
         end do
      end do
   end if

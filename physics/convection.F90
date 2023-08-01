@@ -11,7 +11,7 @@
 
  contains
  subroutine convection(pa, throw, qrow, urow, vrow, xrow, pressg, tfrow, prerow,      &
-                       dzth, dshj, shj, sgj, shtj, sgbj, rain, snow, rainls, depbrol, &
+                       dpog, dshj, shj, sgj, shtj, sgbj, rain, snow, rainls, depbrol, &
                        gustrol, utendcv, vtendcv, ozchm, hno3phs, nh3phs, nh4phs,     &
                        il1, il2, delt, dtadv, jlat, kount, itrac, ipam, lstag,        &
                        saverad, save3hr, ishf, msg)
@@ -67,7 +67,7 @@
   real, intent(in),    dimension(ilg,ilev)       :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
   real, intent(in),    dimension(ilg,ilev)       :: sgbj   !< Eta-level for base of momentum layers \f$[unitless]\f$
   real, intent(in),    dimension(ilg,ilev)       :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
-  real, intent(in),    dimension(ilg,ilev)       :: dzth !<
+  real, intent(in),    dimension(ilg,ilev)       :: dpog   !< Mass of air in grid cell area \f$[kg/m2]\f$
   !
   !
   real,   dimension(ilg)            :: raindc !<
@@ -189,7 +189,7 @@
 !     * save aerosol burdens before convection.
 !
      call trburd (voabrd1,vbcbrd1,vasbrd1,vmdbrd1,vssbrd1,xrow, &
-                  dzth,ntrac,iaindt,il1,il2,ilg,ilev,msg)
+                  dpog,ntrac,iaindt,il1,il2,ilg,ilev,msg)
   end if
   !
   !     * deep and shallow convection driver.
@@ -261,10 +261,10 @@
 
   ! Arrays used by gas-phase chemistry in conv17.
   if (phys_options%gas_chem) then
-     pa%wflxrow(:, 1:2) = pa%wflxrow(:, 1:2) + wflxrox(:, 1:2)*saverad
-     pa%elccrow(:) = pa%elccrow(:) + elccrox(:)*saverad
-     pa%elcgrow(:) = pa%elcgrow(:) + elcgrox(:)*saverad
-     pa%elnirow(:) = pa%elnirow(:) + elnirox(:)*saverad
+     pa%wflxrow(il1:il2, 1:2) = pa%wflxrow(il1:il2, 1:2) + wflxrox(il1:il2, 1:2)*saverad
+     pa%elccrow(il1:il2) = pa%elccrow(il1:il2) + elccrox(il1:il2)*saverad
+     pa%elcgrow(il1:il2) = pa%elcgrow(il1:il2) + elcgrox(il1:il2)*saverad
+     pa%elnirow(il1:il2) = pa%elnirow(il1:il2) + elnirox(il1:il2)*saverad
   end if
 
   if (phys_options%pla .and. phys_options%pam) then
@@ -272,7 +272,7 @@
 ! * Save aerosol burdens after convection.
 !
      call trburd (voabrd2,vbcbrd2,vasbrd2,vmdbrd2,vssbrd2,xrow, &
-                  dzth,ntrac,iaindt,il1,il2,ilg,ilev,msg)
+                  dpog,ntrac,iaindt,il1,il2,ilg,ilev,msg)
 !
 !     * diagnose vertical integral of convective aerosol sources/sinks.
 !

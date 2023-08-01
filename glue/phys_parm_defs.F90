@@ -36,20 +36,20 @@ real :: ap_facaut         ! Autoconversion in Microphysics (cond11) \f$[]\f$
 real :: ap_facacc         ! Accretion on cloud microphysics (cond11) \f$[]\f$
 real :: ap_cdnc_fac       ! -->parameters for cloud droplet distribution? (cond11) \f$[]\f$
 real :: ap_cdnc_exp       ! --> (cond11) \f$[]\f$
-real :: ap_scale_scmbf    ! Shallow convection cloud base mass flux, CBMF (evalsc3) \f$[]\f$ 
+real :: ap_scale_scmbf    ! Shallow convection cloud base mass flux, CBMF (evalsc3) \f$[]\f$
 real :: ap_weight         ! Downdraft evaporation efficiency (cldprpc) \f$[]\f$
 real*8 :: ap_fmax         ! maximum updraft fractional entrainment rate (cldprpc) \f$[]\f$
 real :: ap_alf            ! Prognostic closure limiting value of convective mass flux (closur10) \f$[]\f$
 real :: ap_taus1          ! Dissipation timescale (closur10) \f$[s]\f$
-real :: ap_c0fac          ! Magnitude of the updraft precipitation conversion rate (conv17, contra9, and cldprpc) \f$[]\f$ 
+real :: ap_c0fac          ! Magnitude of the updraft precipitation conversion rate (conv17, contra9, and cldprpc) \f$[]\f$
 real :: ap_scale_cvsg     ! Convective variance in statistical cloud scheme (statcld5) \f$[]\f$
 real :: ap_csigma         ! Large-scale variance in statistical cloud scheme (statcld5) \f$[]\f$
 real :: ap_gamma          ! (scprp8, transc10)
 real :: ap_amu            ! lateral cloud mixing of shallow convection (scprp8) \f$[]\f$
 real :: ap_aphi           ! cloud-top mixing of shallow convection (scprp8) \f$[]\f$
 
-! Gravity wave drag 
-real :: ap_gwd_fcrit      ! critical inverse Froude number (gwdfl17) \f$[unitless]\f$                                 
+! Gravity wave drag
+real :: ap_gwd_fcrit      ! critical inverse Froude number (gwdfl17) \f$[unitless]\f$
 real :: ap_gwd_gphil      ! topographic sharpness parameter  (gwdfl17) \f$[]\f$
 real :: ap_gwd_cdblk2d    ! bulk drag coefficients for the 2D components of the sub-grid orography (gwdfl17) \f$[]\f$
 real :: ap_gwd_cdblk3d    ! bulk drag coefficients for the 3D components of the sub-grid orography (gwdfl17) \f$[]\f$
@@ -112,14 +112,14 @@ namelist /adjustable_parm/ ap_uicefac,              &
                            ap_csigma,               &
                            ap_scale_cvsg,           &
                            ap_drngat,               &
-                           ap_gwd_fcrit,            &                            
+                           ap_gwd_fcrit,            &
                            ap_gwd_gphil,            &
-                           ap_gwd_cdblk2d,          & 
+                           ap_gwd_cdblk2d,          &
                            ap_gwd_cdblk3d,          &
                            ap_gamma,                &
                            ap_seaice_cons,          &
-                           ap_seaice_coni,          & 
-                           ap_aero_cuscale   
+                           ap_seaice_coni,          &
+                           ap_aero_cuscale
 
 namelist /phys_debug/ print_phys_checksums
 

@@ -11,12 +11,10 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
                     ntra_cnv,iu,iv,inh3,ihno3,io3,ico2, &
                     c0fac,rog,ilg,ilev,il1g,il2g, &
                     msg,dt,neqp,lsvchem,ipam,lstag,pstag,pfstag, &
-  ! Additional optional signature variables for gas-phase chemistry:
-                    chnrya, chnryb, irnpos, switch_gas_chem)
-  
+                    switch_gas_chem)
   use phys_consts, only : grav, rgas, t1s
   use tracers_info_mod, only: modl_tracers, iso2, iso4, ihpo, issa, issc
-  use chem_params_mod, only: jpwetr
+  use chem_params_mod,  only: chnrya, chnryb, irnpos, jpwetr
 
   implicit none
   real, intent(in) :: c0fac
@@ -94,10 +92,6 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   integer, intent(in),dimension(ilg)             :: mx !< Variable description\f$[units]\f$
   integer, intent(in),dimension(ilg)             :: jd !< Variable description\f$[units]\f$
   integer, intent(in),dimension(ilg)             :: ideep !< Variable description\f$[units]\f$
-  !
-  ! Fields required for wet deposition for gas-phase chemical species:
-  integer, dimension(jpwetr), intent(in)         :: irnpos
-  real, dimension(jpwetr), intent(in)            :: chnrya, chnryb
   !
   !==================================================================
   ! physical (adjustable) parameters
@@ -1053,7 +1047,7 @@ end subroutine contra9
 !!                    		   							    - Revised diagnostic fields.				   </td></tr>
 !!<!-------------------------------------------------------------------------------------------------------------------------------------------->
 !!<tr><td>July 15/2009</td>          <td>M. Lazare <br> K.von Salzen</td>                <td> Bugfix to tracer dimension for 						   </br>
-!!											     input array "X" (ntrac instead of ntra_cnv).   
+!!											     input array "X" (ntrac instead of ntra_cnv).
 !!											     Cosmetic only for non-scm because we pass by address not value.		   </td></tr>
 !!<!-------------------------------------------------------------------------------------------------------------------------------------------->
 !!<tr><td>Feb. 16/2009 </td>          <td>M. Lazare <br> K.von Salzen</td>                <td> Previous version contra5 for gcm15h:			   <br>
@@ -1068,7 +1062,7 @@ end subroutine contra9
 !!                                   								cases for small values in 32-bit			   </br>
 !!                                   								mode, particularily in definition of "ATMP".		   </td></tr>
 !!<!-------------------------------------------------------------------------------------------------------------------------------------------->
-!!<tr><td>July  30/2006</td>          <td>M. Lazare</td>                 		      <td> 
+!!<tr><td>July  30/2006</td>          <td>M. Lazare</td>                 		      <td>
 !!											    - c0fac now passed in from convection		   	   </br>
 !!                    		   							      driver, to ensure consistent useage			   </br>
 !!                                   							      in cldprp and contra.			   		   </td></tr>

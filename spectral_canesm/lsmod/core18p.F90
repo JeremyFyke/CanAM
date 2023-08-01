@@ -213,7 +213,6 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
   use tileinfo_mod,      only : iowat, iulak
   use cosp_defs
   use physics_mod,       only : physici
-  use chem_params_mod,   only : ihyfrc, ihymrg
   use trregrp_mod
   !
   implicit none
@@ -390,6 +389,11 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
   real(kind=8), dimension(ilg)      :: wj !<
   real(kind=8), dimension(ilg)      :: radj !<
   integer, dimension(ntrac)         :: itradv
+
+  ! For gas-phase chemistry, two indices are required to set the vertical levels
+  ! associated with partitioning between tropospheric and stratospheric tracers.
+  ! They are needed only in the spectral model, and are treated as local.
+  integer :: ihyfrc, ihymrg
   !
   !     * there are two options for running with "Q" for moisture and/or tracers.
   !     * the default is to borrow around a latitude circle first if possible
@@ -741,7 +745,7 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
         ! Force the sum of certain tracers to be equal to that of the larger
         ! family, and turn off any mass correction for those tracers
         ! constrained by the larger family.
-        call trregrpa (xg, xaddrol, modl_tracers(:)%tmin, il1, il2)
+        call trregrpa (xg, xaddrol, il1, il2)
       endif
       !
       ! * Conserve tracer based on the ratio of time-stepped global tracer

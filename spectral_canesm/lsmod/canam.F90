@@ -1366,6 +1366,10 @@ program canam
   !
   call bascalx (sgb, shb, sg, sh, ilev, lay)
 
+  if (phys_diag%rad_flux_profs .or. phys_diag%radforce) then
+     call init_radforce_scenario(mynode)
+  end if
+
   ! Set label values to use in reading/writing I/O files
   call set_labels(sg, sh, sgb, shb, ptoit)
 !
@@ -1393,10 +1397,6 @@ program canam
      tref = 1500.00
   else
      tref = 300.0
-  end if
-  !
-  if (phys_diag%rad_flux_profs .or. phys_diag%radforce) then
-     call init_radforce_scenario(mynode)
   end if
   !
   !     * Allocate the Physics PAK/PAL arrays
@@ -3411,6 +3411,8 @@ program canam
         foulgrd=0.
         rvelgrd=0.
       end if
+    else
+      rivogrd = 0.0
     end if
 !
 !   * scale bwgopal to conserve total water with lakes.

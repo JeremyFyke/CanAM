@@ -24,7 +24,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    use phybusalloc,       only: phybusalloc1
    use agcm_types_mod,    only: phys_dims, phys_options, phys_diag
    use msizes,            only: im, ntld, ntlk, ntwt, lonsz, &
-                                ilev, ilevp1, levs, lonsl, lonp, nlatj, &
+                                ilev, ilevp1, ilevp2, levs, lonsl, lonp, nlatj, &
                                 ilg, ilgz, ilgl, ilgk, ilgw, ilgm
    use psizes_19,         only: idist, ican, ilglc, ilgim, nxloc, ioxtyp, levox
    use em_scenarios_defs, only: irefyra, irefyro, interp_ghgts
@@ -176,6 +176,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
 !       * number of model levels
    ilev  = p_nk - 1
    ilevp1 = ilev + 1
+   ilevp2 = ilev + 2
    levs = ilev
 !
    ! Set land surface (class) gathered array sizes.

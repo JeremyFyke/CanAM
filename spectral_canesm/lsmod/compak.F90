@@ -332,8 +332,8 @@ save
        allocate(ydepgrd(lonsl + 1,nlat))
        allocate(rvelgrd(lonsl + 1,nlat))
        allocate(foulgrd(lonsl + 1,nlat))
-       allocate(rivogrd(lonsl + 1,nlat))
     end if
+    allocate(rivogrd(lonsl + 1,nlat))
 
     return
   end subroutine pak_arrays_constructor
@@ -366,8 +366,8 @@ save
        deallocate(ydepgrd)
        deallocate(rvelgrd)
        deallocate(foulgrd)
-       deallocate(rivogrd)
     end if
+    deallocate(rivogrd)
 
     return
   end subroutine deallocate_pak_arrays

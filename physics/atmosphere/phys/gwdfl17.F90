@@ -260,7 +260,7 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
   !   allows us not to use the implicit scheme in the deposition.
   ! - the efficiency factor taufac is only used when the option iwflg=-1 is
   !   used.  otherwise, the new factor out front of the drag is:
-  !                   (l**2/4ab) * (b*gphil/l**2) = gphil/4a ~ gphil*0.25*sigx/env
+  !             (l**2/4ab) * (b*gphil/l**2) = gphil/4a ~ gphil*0.25*sigx/env
   !
   !       where gphil (eq 6.6 phillips, 1984) is a constant which depends
   !             on mountain sharpness it has a value in the range 1<= gphil <=2.
@@ -656,13 +656,13 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
 
   ! Import the adjustable parameters from the namelist into the routine
   ! Carsten: In the future the "ap_" variables can be embedded into the code
-  !          * This will be done when the subroutine is updated to modern 
-  !          * coding standards -> removal of common blocks etc. 
+  !          * This will be done when the subroutine is updated to modern
+  !          * coding standards -> removal of common blocks etc.
   gphil = ap_gwd_gphil
   cdblk2d = ap_gwd_cdblk2d
   cdblk3d = ap_gwd_cdblk3d
   fcrit = ap_gwd_fcrit
-  
+
   !     mc for ogw -> for conservation make imcons=1 otherwise imcons=0
   imcons = 1
   omega2 = 2. * 7.2722e-5
@@ -749,377 +749,333 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
   um = urow
   vm = vrow
 
-  if (lengw == 0) go to 500
+  if (lengw /= 0) then
   !
   !     * get vertical elevations z in meters
   !
-  do il = il1,il2
-    pb(il,1) = sgbj(il,1) * pressg(il)
-    p(il,1)  = sgj(il,1)  * pressg(il)
-    gops(il) = grav/pressg(il)
-  end do ! loop 130
-
-  do l = 2,ilev
     do il = il1,il2
-      pb(il,l)   = sgbj(il,l)   * pressg(il)
-      p(il,l)    = sgj(il,l)    * pressg(il)
-    end do
-  end do ! loop 140
+      pb(il,1) = sgbj(il,1) * pressg(il)
+      p(il,1)  = sgj(il,1)  * pressg(il)
+      gops(il) = grav/pressg(il)
+    end do ! loop 130
 
-  rog = rgas/grav
-  do il = il1,il2
-    zb(il,ilev) = 0.
-  end do ! loop 150
+    do l = 2,ilev
+      do il = il1,il2
+        pb(il,l)   = sgbj(il,l)   * pressg(il)
+        p(il,l)    = sgj(il,l)    * pressg(il)
+      end do
+    end do ! loop 140
 
-  do l = ilevm,1, - 1
+    rog = rgas/grav
     do il = il1,il2
-      zb(il,l) = zb(il,l + 1) + rog * tsg(il,l + 1) * log(pb(il,l + 1)/pb(il,l))
-    end do
-  end do ! loop 160
+      zb(il,ilev) = 0.
+    end do ! loop 150
 
-  !     get mid-level heights
-  do il = il1,il2
-    zm(il,ilev) = rog * tsgb(il,ilev) * log(pressg(il)/p(il,ilev))
-  end do ! loop 162
+    do l = ilevm,1, - 1
+      do il = il1,il2
+        zb(il,l) = zb(il,l + 1) + rog * tsg(il,l + 1) * log(pb(il,l + 1)/pb(il,l))
+      end do
+    end do ! loop 160
 
-  do l = ilevm,1, - 1
+    !     get mid-level heights
     do il = il1,il2
-      zm(il,l) = zm(il,l + 1) + rog * tsgb(il,l) * log(p(il,l + 1)/p(il,l))
-    end do
-  end do ! loop 165
-  !
-  !     * get level index of base (izt) just below sd2
-  !       izt will be at least ilev-1 in order that we average u,v,bvfreq etc.
-  !       over at least the first two levels
-  !
-  do l = ilev - 2,2, - 1
-    do il = il1,il2
-      if (drag(il) > 0. .and. zm(il,l + 1) < sd2(il)) then
-        izt(il) = l
-      end if
-    end do
-  end do ! loop 170
-  !
-  !     * calculate  b v frequency
-  !
-  do l = 2,ilev
+      zm(il,ilev) = rog * tsgb(il,ilev) * log(pressg(il)/p(il,ilev))
+    end do ! loop 162
+
+    do l = ilevm,1, - 1
+      do il = il1,il2
+        zm(il,l) = zm(il,l + 1) + rog * tsgb(il,l) * log(p(il,l + 1)/p(il,l))
+      end do
+    end do ! loop 165
+    !
+    !     * get level index of base (izt) just below sd2
+    !       izt will be at least ilev-1 in order that we average u,v,bvfreq etc.
+    !       over at least the first two levels
+    !
+    do l = ilev - 2,2, - 1
+      do il = il1,il2
+        if (drag(il) > 0. .and. zm(il,l + 1) < sd2(il)) then
+          izt(il) = l
+        end if
+      end do
+    end do ! loop 170
+    !
+    !     * calculate  b v frequency
+    !
+    do l = 2,ilev
+      do i = il1,il2
+        if (drag(i) > 0.) then
+          dtds = - sgj(i,l)/tsg(i,l) * (tsgb(i,l) - tsgb(i,l - 1))/dsgj(i,l) &
+                 + rgocp
+          bvfreq(i,l) = max(grsq * (dtds/(rgas * tsg(i,l))),bvfmin)
+          bvm(i,l) = sqrt(bvfreq(i,l))
+        end if
+      end do
+    end do ! loop 180
     do i = il1,il2
       if (drag(i) > 0.) then
-        dtds = - sgj(i,l)/tsg(i,l) * (tsgb(i,l) - tsgb(i,l - 1))/dsgj(i,l) &
-               + rgocp
-        bvfreq(i,l) = max(grsq * (dtds/(rgas * tsg(i,l))),bvfmin)
-        bvm(i,l) = sqrt(bvfreq(i,l))
+        bvm(i,1) = bvm(i,2)
       end if
-    end do
-  end do ! loop 180
-  do i = il1,il2
-    if (drag(i) > 0.) then
-      bvm(i,1) = bvm(i,2)
-    end if
-  end do ! loop 190
+    end do ! loop 190
 
-  !     get bvfreq on momentum base levels
+    !     get bvfreq on momentum base levels
 
-  do l = 1,ilev - 1
+    do l = 1,ilev - 1
+      do i = il1,il2
+        if (drag(i) > 0.) then
+          fct1 = log(sgj (i,l)/sgbj(i,l))
+          fct2 = log(sgbj(i,l)/sgj(i,l + 1))
+          fct3 = 1./log(sgj (i,l)/sgj(i,l + 1))
+          bvfreq(i,l) = (bvm(i,l + 1) * fct1 + bvm(i,l) * fct2) * fct3
+        end if
+      end do ! loop 192
+    end do ! loop 193
     do i = il1,il2
       if (drag(i) > 0.) then
-        fct1 = log(sgj (i,l)/sgbj(i,l))
-        fct2 = log(sgbj(i,l)/sgj(i,l + 1))
-        fct3 = 1./log(sgj (i,l)/sgj(i,l + 1))
-        bvfreq(i,l) = (bvm(i,l + 1) * fct1 + bvm(i,l) * fct2) * fct3
+        bvfreq(i,ilev) = bvfreq(i,ilev - 1)
       end if
-    end do ! loop 192
-  end do ! loop 193
-  do i = il1,il2
-    if (drag(i) > 0.) then
-      bvfreq(i,ilev) = bvfreq(i,ilev - 1)
-    end if
-  end do ! loop 195
+    end do ! loop 195
 
-  do l = 2,ilev
-    do i = il1,il2
-      if (drag(i) > 0.) then
-        ratio = 5. * log(sgbj(i,l)/sgbj(i,l - 1))
-        bvfreq(i,l) = (bvfreq(i,l - 1) + ratio * bvfreq(i,l)) &
-                      /(1. + ratio)
-      end if
-    end do
-  end do ! loop 200
+    do l = 2,ilev
+      do i = il1,il2
+        if (drag(i) > 0.) then
+          ratio = 5. * log(sgbj(i,l)/sgbj(i,l - 1))
+          bvfreq(i,l) = (bvfreq(i,l - 1) + ratio * bvfreq(i,l)) &
+                        /(1. + ratio)
+        end if
+      end do
+    end do ! loop 200
 
-  do l = 2,ilev
-    do i = il1,il2
-      if (drag(i) > 0.) then
-        ratio = 5. * log(sgj(i,l)/sgj(i,l - 1))
-        bvm(i,l) = (bvm(i,l - 1) + ratio * bvm(i,l)) &
-                   /(1. + ratio)
-      end if
-    end do
-  end do ! loop 202
-  !
-  !     * evaluate averages up to height sd2
-  !
-  do il = il1,il2
-    if (drag(il) > 0.) then
-      dz = zm(il,ilev)
-      tv1(il) = dz
-      uav(il) = dz * u(il,ilev)
-      vav(il) = dz * v(il,ilev)
-      nav(il) = dz * bvfreq(il,ilev)
-      rav(il) = dz * pb(il,ilev)/(rgas * tsgb(il,ilev))
-    end if
-  end do ! loop 205
-
-  do l = ilev - 1,2, - 1
-    do il = il1,il2
-      if (drag(il) > 0. .and. l >= izt(il)) then
-        dz = zm(il,l) - zm(il,l + 1)
-        tv1(il) = tv1(il) + dz
-        uav(il) = uav(il) + dz * u(il,l)
-        vav(il) = vav(il) + dz * v(il,l)
-        nav(il) = nav(il) + dz * bvfreq(il,l)
-        rav(il) = rav(il) + dz * pb(il,l)/(rgas * tsgb(il,l))
-      end if
-    end do
-  end do ! loop 210
-
-  do il = il1,il2
-    if (drag(il) > 0.) then
-      zav = tv1(il)
-      uav(il) = uav(il)/zav
-      vav(il) = vav(il)/zav
-      nav(il) = nav(il)/zav
-      rav(il) = rav(il)/zav
-      nouav(il) = nav(il)/sqrt(uav(il) ** 2 + vav(il) ** 2)
-    end if
-  end do ! loop 215
-  !
-  !     * perform last check on magnitude of wind to set value of drag.
-  !
-  do il = il1,il2
-    if (drag(il) > 0.) then
-      umav(il) = sqrt(uav(il) ** 2 + vav(il) ** 2)
-      if (umav(il) < vmin) then
-        lengw = lengw - 1
-        drag(il) = - 1.
-      else
-        hwav(il) = min(sd2(il),fcrit/nouav(il))
-        hblk(il) = sd2(il) - hwav(il)
-      end if
-    end if
-  end do ! loop 220
-
-  if (lengw == 0) go to 500
-  !
-  !     * determine next model level above height of potential
-  !     * blocked layer. note that for cases in which the launch inverse
-  !     * froude number sd2*nouav is less that fcrit (ie no blocking) izb=ilev-2.
-  !     * that is, the vertical flux of horizontal momentum is constant in at
-  !     * least the first two levels.
-  !
-  do l = ilev - 2,2, - 1
-    do il = il1,il2
-      if (drag(il) > 0. .and. &
-          zm(il,l + 1) < hblk(il)) then
-        izb(il) = l - 1
-      end if
-    end do
-  end do ! loop 230
-  !
-  !     * get unit vector in direction of (uav,vav)
-  !     * use look-up tables (dp,tp), which may be used to derive the
-  !       components of pressure force of each wave on topography
-  !       (NEGATIVE OF REYNOLD'S STRESS) IN THE DIRECTION OF THE WIND (DP)
-  !       and normal to the wind (tp).
-  !       dp and tp are a function of eccentricity, gam, and orientation of
-  !       topography with respect to the direction of the wind.
-  !       dp and tp are interpolated to determine the components (vdp,vtp) of
-  !       the first wave and the components (vdm,vtm) of the second wave.
-  !
-  do il = il1,il2
-    if (drag(il) > 0.) then
-      tfnc = sigx(il) * gphil * 0.25/env(il)
-      umag = umav(il)
-      ub(il) = uav(il)/umag
-      vb(il) = vav(il)/umag
-      phi = atan2(vb(il),ub(il))
-      cpsim(il) = cos(psim(il))
-      spsim(il) = sin(psim(il))
-      !
-      !     * angle of wind from x-axis phi, and
-      !       angle of the principle axis of the topography from x-axis psim
-      !       determine the relative angle of separation psi=psim-phi
-      !
-      psi = psim(il) - phi
-      psisve = psi
-
-      !
-      !     * psi must be in the range (-pi/2, pi/2)
-      !
-      if (psi > pih)  psi = psi - pi
-      if (psi < - pih) psi = psi + pi
-      !
-      !     * now find indices, ipsi and igam,of dp and tp look-up
-      !       tables that are just below the values of psi and gam
-      !
-      ipsi = (psi - psist)/dpsi + 1
-      if (ipsi == npsi) ipsi = npsi - 1
-      pwlo = psi - ((ipsi - 1) * dpsi + psist)
-      pwhi = dpsi - pwlo
-      igam = (gam(il) - gamst)/dgam + 1
-      if (igam == ngam) igam = ngam - 1
-      gwlo = gam(il) - ((igam - 1) * dgam + gamst)
-      gwhi = dgam - gwlo
-
-      !
-      !     * interpolate to obtain vdpu and vtpu
-      !
-
-      vdpu = ( gwhi * (pwhi * dp(igam  ,ipsi) + pwlo * dp(igam  ,ipsi + 1)) &
-             + gwlo * (pwhi * dp(igam + 1,ipsi) + pwlo * dp(igam + 1,ipsi + 1)) ) &
-             /dpg
-      vtpu = ( gwhi * (pwhi * tp(igam,ipsi) + pwlo * tp(igam,ipsi + 1)) &
-             + gwlo * (pwhi * tp(igam + 1,ipsi) + pwlo * tp(igam + 1,ipsi + 1)) ) &
-             /dpg
-      !
-      !     * use symmetry to obtain values for second wave vdmu and vtmu
-      !       from same look-up table
-      !
-      psi = - psi
-      ipsi = (psi - psist)/dpsi + 1
-      if (ipsi == npsi) ipsi = npsi - 1
-      pwlo = psi - ((ipsi - 1) * dpsi + psist)
-      pwhi = dpsi - pwlo
-      vdmu = ( gwhi * (pwhi * dp(igam,ipsi) + pwlo * dp(igam,ipsi + 1)) &
-             + gwlo * (pwhi * dp(igam + 1,ipsi) + pwlo * dp(igam + 1,ipsi + 1)) ) &
-             /dpg
-      vtmu = - ( gwhi * (pwhi * tp(igam,ipsi) + pwlo * tp(igam,ipsi + 1)) &
-             + gwlo * (pwhi * tp(igam + 1,ipsi) + pwlo * tp(igam + 1,ipsi + 1)) ) &
-             /dpg
-      !
-      !     * note: (vdpu,vtpu), (vdmu,vtmu) are vectors decomposed into a direction
-      !            parallel to the wind, vdp,vdm      and a direction
-      !            normal   to the wind, vtp,vtm     (using right-hand rule)
-      !     * (vdpu,vtpu) and (vdmu,vtmu) must be rotated through the angle phi,
-      !       which the wind makes with the model x-axis
-      !       this results in (vdp,vtp) and (vdm,vtm) which are wrt the model
-      !       (x,y) (ie zonal and meridional directions)
-      !
-      vdp = (vdpu * ub(il) - vtpu * vb(il))
-      vtp = (vdpu * vb(il) + vtpu * ub(il))
-      vdm = (vdmu * ub(il) - vtmu * vb(il))
-      vtm = (vdmu * vb(il) + vtmu * ub(il))
-      !
-      !     * now must represent pressure drag of each wave from representative
-      !       ellipse, at angles thetp and thetm say, by single wave formulas:
-      !
-      !       kp*rav*nav*uav*cos(thetp)*hp**2
-      !       km*rav*nav*uav*cos(thetm)*hm**2
-      !
-      !       that is, we must determine kp and hp, and, km and hm
-      !       in order that the single-wave formulas provide the same drag
-      !       as (vdp,vtp) and (vdm,vtm)
-      !
-      !     * note: that (uvdp,uvtp) and (uvdm,uvtm) are the components of unit
-      !       vectors of the first and second wave in the model coordinates (x,y)
-      !     * for the case of one wave, only the first wave will be used (ie
-      !       (uvdp,uvtp) etc.).
-      !
-      if (iwflg == 2) then
-        rmp = sqrt(vdp ** 2 + vtp ** 2)
-        uvdp(il) = vdp/rmp
-        uvtp(il) = vtp/rmp
-        rmm = sqrt(vdm ** 2 + vtm ** 2)
-        uvdm(il) = vdm/rmm
-        uvtm(il) = vtm/rmm
-        csp = vdpu/rmp
-        csm = vdmu/rmm
-        kp(il) = tfnc * rmp/csp ** 3
-        km(il) = tfnc * rmm/csm ** 3
-        hpsq(il) = (hwav(il) * csp) ** 2
-        hmsq(il) = (hwav(il) * csm) ** 2
-      else if (iwflg == 1) then
-        vdp = vdp + vdm
-        vtp = vtp + vtm
-        rmp = sqrt(vdp ** 2 + vtp ** 2)
-        uvdp(il) = vdp/rmp
-        uvtp(il) = vtp/rmp
-        csp = (vdpu + vdmu)/rmp
-        kp(il) = tfnc * rmp/csp ** 3
-        hpsq(il) = (hwav(il) * csp) ** 2
-      else if (iwflg == 0) then
-        vdp = vdp + vdm
-        vtp = vtp + vtm
-        rmp = sqrt(vdp ** 2 + vtp ** 2)
-        uvdp(il) = ub(il)
-        uvtp(il) = vb(il)
-        kp(il) = tfnc * rmp
-        hpsq(il) = (hwav(il)) ** 2
-      else if (iwflg == - 1) then
-        uvdp(il) = ub(il)
-        uvtp(il) = vb(il)
-        kp(il) = taufac
-        hpsq(il) = (hwav(il)) ** 2
-      end if
-    end if
-  end do ! loop 250
-  !
-  !     * from here on we treat only single wave momentum fluxes
-  !     * determine profiles of (negative) momentum flux for each wave
-  !       taup and taum
-  !
-  do il = il1,il2
-    if (drag(il) > 0.) then
-      umag = uav(il) * uvdp(il) + vav(il) * uvtp(il)
-      bfac = rav(il) * nav(il) * umag
-      ampbsq(il) = bfac
-      hitesq(il) = hpsq(il)
-      tv1(il) = kp(il) * gops(il) * bfac * hpsq(il)
-    end if
-  end do ! loop 255
-
-  do l = ilev,1, - 1
+    do l = 2,ilev
+      do i = il1,il2
+        if (drag(i) > 0.) then
+          ratio = 5. * log(sgj(i,l)/sgj(i,l - 1))
+          bvm(i,l) = (bvm(i,l - 1) + ratio * bvm(i,l)) &
+                     /(1. + ratio)
+        end if
+      end do
+    end do ! loop 202
+    !
+    !     * evaluate averages up to height sd2
+    !
     do il = il1,il2
       if (drag(il) > 0.) then
-        if (l > izb(il)) then
-          tf1(il,l) = tv1(il)
+        dz = zm(il,ilev)
+        tv1(il) = dz
+        uav(il) = dz * u(il,ilev)
+        vav(il) = dz * v(il,ilev)
+        nav(il) = dz * bvfreq(il,ilev)
+        rav(il) = dz * pb(il,ilev)/(rgas * tsgb(il,ilev))
+      end if
+    end do ! loop 205
+
+    do l = ilev - 1,2, - 1
+      do il = il1,il2
+        if (drag(il) > 0. .and. l >= izt(il)) then
+          dz = zm(il,l) - zm(il,l + 1)
+          tv1(il) = tv1(il) + dz
+          uav(il) = uav(il) + dz * u(il,l)
+          vav(il) = vav(il) + dz * v(il,l)
+          nav(il) = nav(il) + dz * bvfreq(il,l)
+          rav(il) = rav(il) + dz * pb(il,l)/(rgas * tsgb(il,l))
+        end if
+      end do
+    end do ! loop 210
+
+    do il = il1,il2
+      if (drag(il) > 0.) then
+        zav = tv1(il)
+        uav(il) = uav(il)/zav
+        vav(il) = vav(il)/zav
+        nav(il) = nav(il)/zav
+        rav(il) = rav(il)/zav
+        nouav(il) = nav(il)/sqrt(uav(il) ** 2 + vav(il) ** 2)
+      end if
+    end do ! loop 215
+    !
+    !     * perform last check on magnitude of wind to set value of drag.
+    !
+    do il = il1,il2
+      if (drag(il) > 0.) then
+        umav(il) = sqrt(uav(il) ** 2 + vav(il) ** 2)
+        if (umav(il) < vmin) then
+          lengw = lengw - 1
+          drag(il) = - 1.
         else
-          umag = max(u(il,l) * uvdp(il) + v(il,l) * uvtp(il),v0)
-          bfac = umag * bvfreq(il,l) * pb(il,l)/(rgas * tsgb(il,l))
-          hsqmax = fcsq * (umag/bvfreq(il,l)) ** 2
-          ratio = ampbsq(il)/bfac
-          hsq = min(ratio * hitesq(il),hsqmax)
-          hitesq(il) = hsq
-          ampbsq(il) = bfac
-          tf1(il,l) = kp(il) * gops(il) * bfac * hsq
+          hwav(il) = min(sd2(il),fcrit/nouav(il))
+          hblk(il) = sd2(il) - hwav(il)
         end if
       end if
-    end do
-  end do ! loop 270
+    end do ! loop 220
 
-  do l = 1,ilev
+  end if ! lengw conditional
+    !
+    ! * Determine the next model level above the height of a potential
+    ! * blocked layer. Note that for cases in which the launch inverse-Froude
+    ! * number sd2*nouav is less that fcrit (ie no blocking) izb=ilev-2.
+    ! * That is, the vertical flux of horizontal momentum is constant in at
+    ! * least the first two levels.
+  if (lengw /= 0) then
+    do l = ilev - 2,2, - 1
+      do il = il1,il2
+        if (drag(il) > 0. .and. &
+            zm(il,l + 1) < hblk(il)) then
+          izb(il) = l - 1
+        end if
+      end do
+    end do ! loop 230
+    !
+    !     * get unit vector in direction of (uav,vav)
+    !     * use look-up tables (dp,tp), which may be used to derive the
+    !       components of pressure force of each wave on topography
+    !       (NEGATIVE OF REYNOLD'S STRESS) IN THE DIRECTION OF THE WIND (DP)
+    !       and normal to the wind (tp).
+    !       dp and tp are a function of eccentricity, gam, and orientation of
+    !       topography with respect to the direction of the wind.
+    !       dp and tp are interpolated to determine the components (vdp,vtp) of
+    !       the first wave and the components (vdm,vtm) of the second wave.
+    !
     do il = il1,il2
       if (drag(il) > 0.) then
-        taup(il,l) = tf1(il,l)
+        tfnc = sigx(il) * gphil * 0.25/env(il)
+        umag = umav(il)
+        ub(il) = uav(il)/umag
+        vb(il) = vav(il)/umag
+        phi = atan2(vb(il),ub(il))
+        cpsim(il) = cos(psim(il))
+        spsim(il) = sin(psim(il))
+        !
+        !     * angle of wind from x-axis phi, and
+        !       angle of the principle axis of the topography from x-axis psim
+        !       determine the relative angle of separation psi=psim-phi
+        !
+        psi = psim(il) - phi
+        psisve = psi
+
+        !
+        !     * psi must be in the range (-pi/2, pi/2)
+        !
+        if (psi > pih)  psi = psi - pi
+        if (psi < - pih) psi = psi + pi
+        !
+        !     * now find indices, ipsi and igam,of dp and tp look-up
+        !       tables that are just below the values of psi and gam
+        !
+        ipsi = (psi - psist)/dpsi + 1
+        if (ipsi == npsi) ipsi = npsi - 1
+        pwlo = psi - ((ipsi - 1) * dpsi + psist)
+        pwhi = dpsi - pwlo
+        igam = (gam(il) - gamst)/dgam + 1
+        if (igam == ngam) igam = ngam - 1
+        gwlo = gam(il) - ((igam - 1) * dgam + gamst)
+        gwhi = dgam - gwlo
+
+        !
+        !     * interpolate to obtain vdpu and vtpu
+        !
+
+        vdpu = ( gwhi * (pwhi * dp(igam  ,ipsi) + pwlo * dp(igam  ,ipsi + 1)) &
+               + gwlo * (pwhi * dp(igam + 1,ipsi) + pwlo * dp(igam + 1,ipsi + 1)) ) &
+               /dpg
+        vtpu = ( gwhi * (pwhi * tp(igam,ipsi) + pwlo * tp(igam,ipsi + 1)) &
+               + gwlo * (pwhi * tp(igam + 1,ipsi) + pwlo * tp(igam + 1,ipsi + 1)) ) &
+               /dpg
+        !
+        !     * use symmetry to obtain values for second wave vdmu and vtmu
+        !       from same look-up table
+        !
+        psi = - psi
+        ipsi = (psi - psist)/dpsi + 1
+        if (ipsi == npsi) ipsi = npsi - 1
+        pwlo = psi - ((ipsi - 1) * dpsi + psist)
+        pwhi = dpsi - pwlo
+        vdmu = ( gwhi * (pwhi * dp(igam,ipsi) + pwlo * dp(igam,ipsi + 1)) &
+               + gwlo * (pwhi * dp(igam + 1,ipsi) + pwlo * dp(igam + 1,ipsi + 1)) ) &
+               /dpg
+        vtmu = - ( gwhi * (pwhi * tp(igam,ipsi) + pwlo * tp(igam,ipsi + 1)) &
+               + gwlo * (pwhi * tp(igam + 1,ipsi) + pwlo * tp(igam + 1,ipsi + 1)) ) &
+               /dpg
+        !
+        !     * note: (vdpu,vtpu), (vdmu,vtmu) are vectors decomposed into a direction
+        !            parallel to the wind, vdp,vdm      and a direction
+        !            normal   to the wind, vtp,vtm     (using right-hand rule)
+        !     * (vdpu,vtpu) and (vdmu,vtmu) must be rotated through the angle phi,
+        !       which the wind makes with the model x-axis
+        !       this results in (vdp,vtp) and (vdm,vtm) which are wrt the model
+        !       (x,y) (ie zonal and meridional directions)
+        !
+        vdp = (vdpu * ub(il) - vtpu * vb(il))
+        vtp = (vdpu * vb(il) + vtpu * ub(il))
+        vdm = (vdmu * ub(il) - vtmu * vb(il))
+        vtm = (vdmu * vb(il) + vtmu * ub(il))
+        !
+        !     * now must represent pressure drag of each wave from representative
+        !       ellipse, at angles thetp and thetm say, by single wave formulas:
+        !
+        !       kp*rav*nav*uav*cos(thetp)*hp**2
+        !       km*rav*nav*uav*cos(thetm)*hm**2
+        !
+        !       that is, we must determine kp and hp, and, km and hm
+        !       in order that the single-wave formulas provide the same drag
+        !       as (vdp,vtp) and (vdm,vtm)
+        !
+        !     * note: that (uvdp,uvtp) and (uvdm,uvtm) are the components of unit
+        !       vectors of the first and second wave in the model coordinates (x,y)
+        !     * for the case of one wave, only the first wave will be used (ie
+        !       (uvdp,uvtp) etc.).
+        !
+        if (iwflg == 2) then
+          rmp = sqrt(vdp ** 2 + vtp ** 2)
+          uvdp(il) = vdp/rmp
+          uvtp(il) = vtp/rmp
+          rmm = sqrt(vdm ** 2 + vtm ** 2)
+          uvdm(il) = vdm/rmm
+          uvtm(il) = vtm/rmm
+          csp = vdpu/rmp
+          csm = vdmu/rmm
+          kp(il) = tfnc * rmp/csp ** 3
+          km(il) = tfnc * rmm/csm ** 3
+          hpsq(il) = (hwav(il) * csp) ** 2
+          hmsq(il) = (hwav(il) * csm) ** 2
+        else if (iwflg == 1) then
+          vdp = vdp + vdm
+          vtp = vtp + vtm
+          rmp = sqrt(vdp ** 2 + vtp ** 2)
+          uvdp(il) = vdp/rmp
+          uvtp(il) = vtp/rmp
+          csp = (vdpu + vdmu)/rmp
+          kp(il) = tfnc * rmp/csp ** 3
+          hpsq(il) = (hwav(il) * csp) ** 2
+        else if (iwflg == 0) then
+          vdp = vdp + vdm
+          vtp = vtp + vtm
+          rmp = sqrt(vdp ** 2 + vtp ** 2)
+          uvdp(il) = ub(il)
+          uvtp(il) = vb(il)
+          kp(il) = tfnc * rmp
+          hpsq(il) = (hwav(il)) ** 2
+        else if (iwflg == - 1) then
+          uvdp(il) = ub(il)
+          uvtp(il) = vb(il)
+          kp(il) = taufac
+          hpsq(il) = (hwav(il)) ** 2
+        end if
       end if
-    end do
-  end do ! loop 300
-
-745 format(i4,3e24.17)
-
-  !
-  !     * if two-wave scheme then determine stress for second wave
-  !
-  if (iwflg == 2) then
-
+    end do ! loop 250
+    !
+    !     * from here on we treat only single wave momentum fluxes
+    !     * determine profiles of (negative) momentum flux for each wave
+    !       taup and taum
+    !
     do il = il1,il2
       if (drag(il) > 0.) then
-        umag = uav(il) * uvdm(il) + vav(il) * uvtm(il)
+        umag = uav(il) * uvdp(il) + vav(il) * uvtp(il)
         bfac = rav(il) * nav(il) * umag
         ampbsq(il) = bfac
-        hitesq(il) = hmsq(il)
-        tv1(il) = km(il) * gops(il) * bfac * hmsq(il)
+        hitesq(il) = hpsq(il)
+        tv1(il) = kp(il) * gops(il) * bfac * hpsq(il)
       end if
-    end do ! loop 305
+    end do ! loop 255
 
     do l = ilev,1, - 1
       do il = il1,il2
@@ -1127,563 +1083,607 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
           if (l > izb(il)) then
             tf1(il,l) = tv1(il)
           else
-            umag = max(u(il,l) * uvdm(il) + v(il,l) * uvtm(il),v0)
+            umag = max(u(il,l) * uvdp(il) + v(il,l) * uvtp(il),v0)
             bfac = umag * bvfreq(il,l) * pb(il,l)/(rgas * tsgb(il,l))
             hsqmax = fcsq * (umag/bvfreq(il,l)) ** 2
             ratio = ampbsq(il)/bfac
             hsq = min(ratio * hitesq(il),hsqmax)
             hitesq(il) = hsq
             ampbsq(il) = bfac
-            tf1(il,l) = km(il) * gops(il) * bfac * hsq
+            tf1(il,l) = kp(il) * gops(il) * bfac * hsq
           end if
         end if
       end do
-    end do ! loop 320
+    end do ! loop 270
 
     do l = 1,ilev
       do il = il1,il2
         if (drag(il) > 0.) then
-          taum(il,l) = tf1(il,l)
+          taup(il,l) = tf1(il,l)
         end if
       end do
-    end do ! loop 350
+    end do ! loop 300
 
-  end if
-  !
-  !     * calculate gw tendencies (top and bottom layers first).
-  !     * bottom layer keeps initialized value of zero.
-  !     * apply gw drag on (um,vm) work arrays to be passed to vrtdfs.
-  !
-  !     below is the default for imcons=0 (i.e no forcing in upper layer)
-  do i = il1,il2
-    if (drag(i) > 0.) then
-      utendgw(i,1) = 0.
-      vtendgw(i,1) = 0.
+    !
+    !     * if two-wave scheme then determine stress for second wave
+    !
+    if (iwflg == 2) then
+
+      do il = il1,il2
+        if (drag(il) > 0.) then
+          umag = uav(il) * uvdm(il) + vav(il) * uvtm(il)
+          bfac = rav(il) * nav(il) * umag
+          ampbsq(il) = bfac
+          hitesq(il) = hmsq(il)
+          tv1(il) = km(il) * gops(il) * bfac * hmsq(il)
+        end if
+      end do ! loop 305
+
+      do l = ilev,1, - 1
+        do il = il1,il2
+          if (drag(il) > 0.) then
+            if (l > izb(il)) then
+              tf1(il,l) = tv1(il)
+            else
+              umag = max(u(il,l) * uvdm(il) + v(il,l) * uvtm(il),v0)
+              bfac = umag * bvfreq(il,l) * pb(il,l)/(rgas * tsgb(il,l))
+              hsqmax = fcsq * (umag/bvfreq(il,l)) ** 2
+              ratio = ampbsq(il)/bfac
+              hsq = min(ratio * hitesq(il),hsqmax)
+              hitesq(il) = hsq
+              ampbsq(il) = bfac
+              tf1(il,l) = km(il) * gops(il) * bfac * hsq
+            end if
+          end if
+        end do
+      end do ! loop 320
+
+      do l = 1,ilev
+        do il = il1,il2
+          if (drag(il) > 0.) then
+            taum(il,l) = tf1(il,l)
+          end if
+        end do
+      end do ! loop 350
+
     end if
-  end do ! loop 360
-
-
-  tndp_x(:,1) = 0.0
-  tndp_y(:,1) = 0.0
-  tndm_x(:,1) = 0.0
-  tndm_y(:,1) = 0.0
-
-  do l = 2,ilev
+    !
+    !     * calculate gw tendencies (top and bottom layers first).
+    !     * bottom layer keeps initialized value of zero.
+    !     * apply gw drag on (um,vm) work arrays to be passed to vrtdfs.
+    !
+    !     below is the default for imcons=0 (i.e no forcing in upper layer)
     do i = il1,il2
       if (drag(i) > 0.) then
-        dflx = taup(i,l) - taup(i,l - 1)
-        denom = sgbj(i,l) - sgbj(i,l - 1)
-        tendfac = dflx/denom
-        utendgw(i,l) = - tendfac * uvdp(i)
-        vtendgw(i,l) = - tendfac * uvtp(i)
-        tndp_x(i,l) = utendgw(i,l)
-        tndp_y(i,l) = vtendgw(i,l)
-        if (iwflg == 2) then
-          dflx = taum(i,l) - taum(i,l - 1)
-          tendfac = dflx/denom
-          utendgw(i,l) = utendgw(i,l) - tendfac * uvdm(i)
-          vtendgw(i,l) = vtendgw(i,l) - tendfac * uvtm(i)
-          tndm_x(i,l) = - tendfac * uvdm(i)
-          tndm_y(i,l) = - tendfac * uvtm(i)
-        end if
-        um(i,l) = um(i,l) + ztmst * utendgw(i,l)
-        vm(i,l) = vm(i,l) + ztmst * vtendgw(i,l)
+        utendgw(i,1) = 0.
+        vtendgw(i,1) = 0.
       end if
-    end do
-  end do ! loop 370
-  !     do upper layer for imcons=1
-  !     in this case the flux is zero above the highest mid level
-  !     and it is assummed that the horizontal wavenumber is constant
-  !     the wkb component is zero on the upper level
+    end do ! loop 360
 
-      !     modified logic for imcons=1
-      !     previously the total remaining momentum in the wave feild (taup(i,1),taum(i,1))
-      !     was deposited in the top model layer to get the downward control effect
-      !     however, that amount of momentum could be too much and result in driving the mean flow
-      !     in the direction of each wave through the phase speed of the wave (cp=0 for oro)
-      !
-      !     in this modified version, a check is put in place to ensure that the amount of momentum
-      !     being deposited does not exceed the maximum permissible for each wave. any excess momentum
-      !     is deposited in successive layers below with the same checks.
-      if(imcons == 1) then
-         do i=il1,il2
-            if(drag(i) > 0.) then
-               !     dfl - the amount of momentum we would like to deposit in the current level
-               !     dft - the amount of momentum we can deposit in the current level
-               dfl=taup(i,1)
-               do l=1,ilev
-                  !     denom - model thickness
-                  !     umag - magnitude of the wind in the direction of the wave carrying the momentum
-                  denom=dsgj(i,l)
-                  umag=max(um(i,l)*uvdp(i)+vm(i,l)*uvtp(i),zero)
-                  dft=max(min(dfl,umag*denom/ztmst),zero)
-                  !     if dft is zero all momentum has been deposited so exit the loop
-                  if (dft == zero) then
-                    exit
-                  else
-                    dfl=dfl-dft
-                    um(i,l) = um(i,l) - ztmst*dft*uvdp(i)/denom
-                    vm(i,l) = vm(i,l) - ztmst*dft*uvtp(i)/denom
-                  endif
-               enddo
-               if(iwflg == 2) then
-                  dfl=taum(i,1)
-                  do l=1,ilev
-                     denom=dsgj(i,l)
-                     umag=max(um(i,l)*uvdm(i)+vm(i,l)*uvtm(i),zero)
-                     dft=max(min(dfl,umag*denom/ztmst),zero)
-                     if (dft == zero) then
-                       exit
-                     else
-                       dfl=dfl-dft
-                       um(i,l) = um(i,l) - ztmst*dft*uvdm(i)/denom
-                       vm(i,l) = vm(i,l) - ztmst*dft*uvtm(i)/denom
-                     endif
-                  enddo
-               endif
-            endif
-         enddo
-      endif
-  !
-  !     * if required, get wind along principle
-  !       axis (upsi) used for both low-level blocking and
-  !       low-level breaking
-  !     * also get wind normal to pa and store in gops
-  !       since this array is not required any more
-  !
-  if (ibflg + idflg > 0 .and. iwflg >= 0) then
-    do il = il1,il2
-      if (drag(il) > 0.) then
-        upsi(il) = uav(il) * cpsim(il) + vav(il) * spsim(il)
-        vpsi(il) = vav(il) * cpsim(il) - uav(il) * spsim(il)
-      end if
-    end do ! loop 380
-    do l = ilev - 2,2, - 1
-      do il = il1,il2
-        if (drag(il) > 0. .and. zb(il,l) < sd2(il)) then
-          izt(il) = l
+
+    tndp_x(:,1) = 0.0
+    tndp_y(:,1) = 0.0
+    tndm_x(:,1) = 0.0
+    tndm_y(:,1) = 0.0
+
+    do l = 2,ilev
+      do i = il1,il2
+        if (drag(i) > 0.) then
+          dflx = taup(i,l) - taup(i,l - 1)
+          denom = sgbj(i,l) - sgbj(i,l - 1)
+          tendfac = dflx/denom
+          utendgw(i,l) = - tendfac * uvdp(i)
+          vtendgw(i,l) = - tendfac * uvtp(i)
+          tndp_x(i,l) = utendgw(i,l)
+          tndp_y(i,l) = vtendgw(i,l)
+          if (iwflg == 2) then
+            dflx = taum(i,l) - taum(i,l - 1)
+            tendfac = dflx/denom
+            utendgw(i,l) = utendgw(i,l) - tendfac * uvdm(i)
+            vtendgw(i,l) = vtendgw(i,l) - tendfac * uvtm(i)
+            tndm_x(i,l) = - tendfac * uvdm(i)
+            tndm_y(i,l) = - tendfac * uvtm(i)
+          end if
+          um(i,l) = um(i,l) + ztmst * utendgw(i,l)
+          vm(i,l) = vm(i,l) + ztmst * vtendgw(i,l)
         end if
       end do
-    end do ! loop 382
-  end if
-  !
-  !     * low-level wave-breaking parameterization
-  !
-  if (idflg == 0 .or. iwflg < 0) goto 450
-  !
-  !     * check for drag enhancement due to wavebreaking near
-  !       the surface
-  !     * check for upslope flow on 2d topography
-  !       and do not allow low-level breaking
-  !
-  do il = il1,il2
-    if (drag(il) > 0.) then
-      fr = nouav(il) * sd2(il)
-      fs = fr/fcrit
-      if (fs > 1. .and. fs < 3. .and. &
-          (alpha(il) < 0.75 .or. &
-          abs(delta(il)) < 0.75 .or. &
-          upsi(il) * delta(il) < 0.)) then
+    end do ! loop 370
+    !     do upper layer for imcons=1
+    !     in this case the flux is zero above the highest mid level
+    !     and it is assummed that the horizontal wavenumber is constant
+    !     the wkb component is zero on the upper level
 
-        enh = (1. + 2. * alpha(il)) * enhance/3.
-        if (fs <= 1.5) then
-          zeta = 2. * enh * (fs - 1.0)
-        else
-          zeta = ((3. - fs)/1.5) ** 2 * (1. + enh - (1./1.5) ** 2) &
-                 + (1./fs ** 2) - 1.
+        !     modified logic for imcons=1
+        !     previously the total remaining momentum in the wave feild (taup(i,1),taum(i,1))
+        !     was deposited in the top model layer to get the downward control effect
+        !     however, that amount of momentum could be too much and result in driving the mean flow
+        !     in the direction of each wave through the phase speed of the wave (cp=0 for oro)
+        !
+        !     in this modified version, a check is put in place to ensure that the amount of momentum
+        !     being deposited does not exceed the maximum permissible for each wave. any excess momentum
+        !     is deposited in successive layers below with the same checks.
+        if(imcons == 1) then
+           do i=il1,il2
+              if(drag(i) > 0.) then
+                 !     dfl - the amount of momentum we would like to deposit in the current level
+                 !     dft - the amount of momentum we can deposit in the current level
+                 dfl=taup(i,1)
+                 do l=1,ilev
+                    !     denom - model thickness
+                    !     umag - magnitude of the wind in the direction of the wave carrying the momentum
+                    denom=dsgj(i,l)
+                    umag=max(um(i,l)*uvdp(i)+vm(i,l)*uvtp(i),zero)
+                    dft=max(min(dfl,umag*denom/ztmst),zero)
+                    !     if dft is zero all momentum has been deposited so exit the loop
+                    if (dft == zero) then
+                      exit
+                    else
+                      dfl=dfl-dft
+                      um(i,l) = um(i,l) - ztmst*dft*uvdp(i)/denom
+                      vm(i,l) = vm(i,l) - ztmst*dft*uvtp(i)/denom
+                    endif
+                 enddo
+                 if(iwflg == 2) then
+                    dfl=taum(i,1)
+                    do l=1,ilev
+                       denom=dsgj(i,l)
+                       umag=max(um(i,l)*uvdm(i)+vm(i,l)*uvtm(i),zero)
+                       dft=max(min(dfl,umag*denom/ztmst),zero)
+                       if (dft == zero) then
+                         exit
+                       else
+                         dfl=dfl-dft
+                         um(i,l) = um(i,l) - ztmst*dft*uvdm(i)/denom
+                         vm(i,l) = vm(i,l) - ztmst*dft*uvtm(i)/denom
+                       endif
+                    enddo
+                 endif
+              endif
+           enddo
+        endif
+    !
+    !     * if required, get wind along principle
+    !       axis (upsi) used for both low-level blocking and
+    !       low-level breaking
+    !     * also get wind normal to pa and store in gops
+    !       since this array is not required any more
+    !
+    if (ibflg + idflg > 0 .and. iwflg >= 0) then
+      do il = il1,il2
+        if (drag(il) > 0.) then
+          upsi(il) = uav(il) * cpsim(il) + vav(il) * spsim(il)
+          vpsi(il) = vav(il) * cpsim(il) - uav(il) * spsim(il)
         end if
-        frat = (1. + zeta) * fr ** 2 - fcrit ** 2
-        if (iwflg == 2) then
-          upp = (uav(il) * uvdp(il) + vav(il) * uvtp(il))
-          umm = (uav(il) * uvdm(il) + vav(il) * uvtm(il))
-          drgx = (upp ** 3 * kp(il) * uvdp(il) + &
-                 umm ** 3 * km(il) * uvdm(il))
-          drgy = (upp ** 3 * kp(il) * uvtp(il) + &
-                 umm ** 3 * km(il) * uvtm(il))
-
-          drg = sqrt(drgx ** 2 + drgy ** 2)
-          udu(il) = drgx/drg
-          udv(il) = drgy/drg
-        else
-          upp = (uav(il) * uvdp(il) + vav(il) * uvtp(il))
-          drgx = (upp ** 3 * kp(il) * uvdp(il))
-          drgy = (upp ** 3 * kp(il) * uvtp(il))
-          drg = sqrt(drgx ** 2 + drgy ** 2)
-          udu(il) = uvdp(il)
-          udv(il) = uvtp(il)
-        end if
-
-        !
-        !       get the magnitude of the wind in the direction
-        !       of the pressure force
-        !
-        umag = uav(il) * udu(il) + vav(il) * udv(il)
-        sgnm = sign(un,umag)
-        drgd = drg * (rav(il)/nav(il)) * frat
-
-        !
-        !     * find 3/4 lambda_z wave-breaking level
-        !     * first assume that u and n are const up to izt
-        !     * since fr/fcrit -> [1.,3.] breaking level must
-        !       be higher than izt.
-        !
-        !     * store phase up to izt level in tv2
-        !       store sign of inner product of wind and pressure force
-        !             direction in tv3
-        !       store magnitude of pressure force in tv4
-        !       store last level below breaking level in izw
-
-        tv2(il) = (zb(il,izt(il)) - zb(il,ilev)) * nav(il)/umag
-        tv3(il) = sgnm
-        tv4(il) = drgd
-        izw(il) = izt(il)
-
-        !
-        !     * tv1 is flag to indicate whether this parameterization is active
-        !
-        tv1(il) = fs
-      else
-        tv1(il) = 0.
-      end if
-    end if
-  end do ! loop 390
-  !
-  !     * now perform wkb integration in vertical
-  !     * store model level just below breaking level in tv2(il)
-  !
-  do l = ilev - 1,2, - 1
-    do il = il1,il2
-      if (drag(il) > 0. .and. &
-          tv1(il) > 0.5) then
-        if (l < izt(il) .and. izw(il) == l + 1) then
-          umag = max(tv3(il) &
-                 * (urow(il,l) * udu(il) + vrow(il,l) * udv(il)),v0)
-          dzp = (zb(il,l) - zb(il,l + 1)) * bvm(il,l)/umag
-          tv2(il) = tv2(il) + dzp
-          if (tv2(il) < brklev) then
-            izw(il) = l
-          else
-            zbreak = zb(il,izw(il))
-            zdiff = brklev - (tv2(il) - dzp)
-            zex = zdiff * umag/bvm(il,l)
-            zbreak = zbreak + zex
-            tv4(il) = tv4(il)/zbreak
-            !
-            !     * store additional fractional drag force in tv5
-            !
-            tv5(il) = tv4(il) * zex/ &
-                      (zb(il,izw(il) - 1) - zb(il,izw(il)))
+      end do ! loop 380
+      do l = ilev - 2,2, - 1
+        do il = il1,il2
+          if (drag(il) > 0. .and. zb(il,l) < sd2(il)) then
+            izt(il) = l
           end if
-        end if
-      end if
-    end do
-  end do ! loop 400
-
-  do il = il1,il2
-    if (drag(il) > 0. .and. &
-        tv1(il) > 0.5) then
-
-      l = izw(il)
-      rfct = rgas * tsg(il,l)/p(il,l)
-      umag = max(tv3(il) * (urow(il,l) * udu(il) + vrow(il,l) * udv(il)),v0)
-      tnd_max = umag/(ztmst)
-      tnd = - rfct * tv5(il)
-      if (abs(tnd) > tnd_max) tnd = - tv3(il) * tnd_max
-      utenddw(il,l) = tnd * udu(il)
-      vtenddw(il,l) = tnd * udv(il)
-      um(il,l) = um(il,l) + ztmst * utenddw(il,l)
-      vm(il,l) = vm(il,l) + ztmst * vtenddw(il,l)
+        end do
+      end do ! loop 382
     end if
-  end do ! loop 410
+    !
+    !     * low-level wave-breaking parameterization
+    !
+    if (idflg /= 0 .or. iwflg >= 0) then
+       !
+       !     * check for drag enhancement due to wavebreaking near
+       !       the surface
+       !     * check for upslope flow on 2d topography
+       !       and do not allow low-level breaking
+       !
+       do il = il1,il2
+         if (drag(il) > 0.) then
+           fr = nouav(il) * sd2(il)
+           fs = fr/fcrit
+           if (fs > 1. .and. fs < 3. .and. &
+               (alpha(il) < 0.75 .or. &
+               abs(delta(il)) < 0.75 .or. &
+               upsi(il) * delta(il) < 0.)) then
 
-  do l = ilev,1, - 1
-    do il = il1,il2
-      if (drag(il) > 0. .and. &
-          tv1(il) > 0.5) then
+             enh = (1. + 2. * alpha(il)) * enhance/3.
+             if (fs <= 1.5) then
+               zeta = 2. * enh * (fs - 1.0)
+             else
+               zeta = ((3. - fs)/1.5) ** 2 * (1. + enh - (1./1.5) ** 2) &
+                      + (1./fs ** 2) - 1.
+             end if
+             frat = (1. + zeta) * fr ** 2 - fcrit ** 2
+             if (iwflg == 2) then
+               upp = (uav(il) * uvdp(il) + vav(il) * uvtp(il))
+               umm = (uav(il) * uvdm(il) + vav(il) * uvtm(il))
+               drgx = (upp ** 3 * kp(il) * uvdp(il) + &
+                      umm ** 3 * km(il) * uvdm(il))
+               drgy = (upp ** 3 * kp(il) * uvtp(il) + &
+                      umm ** 3 * km(il) * uvtm(il))
 
-        if (l > izw(il)) then
-          rfct = rgas * tsg(il,l)/p(il,l)
-          umag = max(tv3(il) * (urow(il,l) * udu(il) + vrow(il,l) * udv(il)),v0)
-          tnd_max = umag/(ztmst)
-          tnd = - rfct * tv4(il)
-          if (abs(tnd) > tnd_max) tnd = - tv3(il) * tnd_max
-          utenddw(il,l) = tnd * udu(il)
-          vtenddw(il,l) = tnd * udv(il)
-          um(il,l) = um(il,l) + ztmst * utenddw(il,l)
-          vm(il,l) = vm(il,l) + ztmst * vtenddw(il,l)
-        end if
-      end if
-    end do
-  end do ! loop 420
+               drg = sqrt(drgx ** 2 + drgy ** 2)
+               udu(il) = drgx/drg
+               udv(il) = drgy/drg
+             else
+               upp = (uav(il) * uvdp(il) + vav(il) * uvtp(il))
+               drgx = (upp ** 3 * kp(il) * uvdp(il))
+               drgy = (upp ** 3 * kp(il) * uvtp(il))
+               drg = sqrt(drgx ** 2 + drgy ** 2)
+               udu(il) = uvdp(il)
+               udv(il) = uvtp(il)
+             end if
 
-450 continue
-  !
-  !     * low-level blocking parameterization
-  !
+             !
+             !       get the magnitude of the wind in the direction
+             !       of the pressure force
+             !
+             umag = uav(il) * udu(il) + vav(il) * udv(il)
+             sgnm = sign(un,umag)
+             drgd = drg * (rav(il)/nav(il)) * frat
 
-  if (ibflg == 0 .or. iwflg < 0) goto 500
-  !
-  !     * do low-level blocking
-  !
-  do il = il1,il2
-    if (drag(il) > 0. .and. &
-        hblk(il) > hmin) then
+             !
+             !     * find 3/4 lambda_z wave-breaking level
+             !     * first assume that u and n are const up to izt
+             !     * since fr/fcrit -> [1.,3.] breaking level must
+             !       be higher than izt.
+             !
+             !     * store phase up to izt level in tv2
+             !       store sign of inner product of wind and pressure force
+             !             direction in tv3
+             !       store magnitude of pressure force in tv4
+             !       store last level below breaking level in izw
 
-      hb2d = alpha(il) * hblk(il)
-      hb3d = (1. - alpha(il)) * hblk(il)
+             tv2(il) = (zb(il,izt(il)) - zb(il,ilev)) * nav(il)/umag
+             tv3(il) = sgnm
+             tv4(il) = drgd
+             izw(il) = izt(il)
 
-      !
-      !     * get effective 2d blocking height
-      !
-      hbeff = hb2d
+             !
+             !     * tv1 is flag to indicate whether this parameterization is active
+             !
+             tv1(il) = fs
+           else
+             tv1(il) = 0.
+           end if
+         end if
+       end do ! loop 390
+       !
+       !     * now perform wkb integration in vertical
+       !     * store model level just below breaking level in tv2(il)
+       !
+       do l = ilev - 1,2, - 1
+         do il = il1,il2
+           if (drag(il) > 0. .and. &
+               tv1(il) > 0.5) then
+             if (l < izt(il) .and. izw(il) == l + 1) then
+               umag = max(tv3(il) &
+                      * (urow(il,l) * udu(il) + vrow(il,l) * udv(il)),v0)
+               dzp = (zb(il,l) - zb(il,l + 1)) * bvm(il,l)/umag
+               tv2(il) = tv2(il) + dzp
+               if (tv2(il) < brklev) then
+                 izw(il) = l
+               else
+                 zbreak = zb(il,izw(il))
+                 zdiff = brklev - (tv2(il) - dzp)
+                 zex = zdiff * umag/bvm(il,l)
+                 zbreak = zbreak + zex
+                 tv4(il) = tv4(il)/zbreak
+                 !
+                 !     * store additional fractional drag force in tv5
+                 !
+                 tv5(il) = tv4(il) * zex/ &
+                           (zb(il,izw(il) - 1) - zb(il,izw(il)))
+               end if
+             end if
+           end if
+         end do
+       end do ! loop 400
 
-      !
-      !     * if 2d portion of variance has most of slope in wrong
-      !       direction (ie upsi and delta opposite sign) then reduce
-      !       2d blocking height appropriately
-      !
-      if (upsi(il) * delta(il) < 0) then
-        hbeff = hbeff * (1. - abs(delta(il)))
-      end if
+       do il = il1,il2
+         if (drag(il) > 0. .and. &
+             tv1(il) > 0.5) then
 
-      !
-      !     * store magnitude of blocking force along p.a. in tv4 (note this
-      !         must be multiplied by the bulk drag coeff cdblk2d or cdblk3d)
-      !       store magnitude of blocking force normal to p.a. in tv6
-      !         (note this is total magnitude unlike tv4)
-      !       store direction vector of principle axis in udu and udv
-      !       store sign of inner product of wind and principle axis
-      !             direction in tv3
-      !       store sign of inner product of wind and major axis
-      !             direction in tv5
-      !       store effective 2d blocking height in tv1
-      !       store 3d blocking height in tv2
-      !       store next model base level below 2d blocking height in izw
-      !       store next model base level below elevated 3d blocking height
-      !             in izt
-      !       store next model base level below 3d blocking height in izb
+           l = izw(il)
+           rfct = rgas * tsg(il,l)/p(il,l)
+           umag = max(tv3(il) * (urow(il,l) * udu(il) + vrow(il,l) * udv(il)),v0)
+           tnd_max = umag/(ztmst)
+           tnd = - rfct * tv5(il)
+           if (abs(tnd) > tnd_max) tnd = - tv3(il) * tnd_max
+           utenddw(il,l) = tnd * udu(il)
+           vtenddw(il,l) = tnd * udv(il)
+           um(il,l) = um(il,l) + ztmst * utenddw(il,l)
+           vm(il,l) = vm(il,l) + ztmst * vtenddw(il,l)
+         end if
+       end do ! loop 410
 
-      tfnc = sigx(il) * 0.25/env(il)
-      tv4(il) = 0.5 * tfnc * rav(il) * upsi(il) * abs(upsi(il))
-      tv6(il) = 0.5 * tfnc * cdblk3d * rav(il) * vpsi(il) * abs(vpsi(il))
-      tv3(il) = sign(un,upsi(il))
-      tv5(il) = sign(un,vpsi(il))
-      tv1(il) = hbeff
-      tv2(il) = hb3d
-      izw(il) = ilev
-      izt(il) = ilev
-      izb(il) = ilev
-    else
-      tv1(il) = - 1.
-    end if
-  end do ! loop 460
+       do l = ilev,1, - 1
+         do il = il1,il2
+           if (drag(il) > 0. .and. &
+               tv1(il) > 0.5) then
 
-  !
-  !     * find height of 2d, elevated 3d, and 3d blocking level
-  !
-  do l = ilev - 1,2, - 1
-    do il = il1,il2
-      if (drag(il) > 0. .and. &
-          tv1(il) > - 0.5) then
-
-        hbeff = tv1(il)
-        hb3d = tv2(il)
-        hbtot = hbeff + hb3d
-        if (zb(il,l) <= hbeff) then
-          izw(il) = l
-        end if
-        if (zb(il,l) <= hbtot) then
-          izt(il) = l
-        end if
-        if (zb(il,l) <= hb3d) then
-          izb(il) = l
-        end if
-      end if
-    end do
-  end do ! loop 470
-  !
-  !     * first do end-point tendencies of blocking layers
-  !
-  do il = il1,il2
-    if (drag(il) > 0. .and. &
-        tv1(il) > - 0.5) then
-
-      lw = izw(il)
-      lt = izt(il)
-      lb = izb(il)
-      hbeff = tv1(il)
-      hb3d = tv2(il)
-      hbtot = hbeff + hb3d
-      spsi = tv3(il)
-
-      !
-      !     * evaluate blocking tendency at top of 2d layer
-      !
-
-      drgb = cdblk2d * tv4(il)
-      drgtop = drgb * (hbeff - zb(il,lw))/ &
-               (zb(il,lw - 1) - zb(il,lw))
-      rfct = rgas * tsg(il,lw)/p(il,lw)
-
-      umag = max(spsi &
-             * (urow(il,lw) * cpsim(il) + vrow(il,lw) * spsim(il)),v0)
-
-      !
-      !     * set the maximum alowable tendecy based on umag
-      !       note umag, and therefore tnd_max, is positive.
-      !
-      tnd_max = umag/(ztmst)
-      !
-      !     * tnd is the tendency we would like to impose (with
-      !       the correct sign)
-      !
-      tnd = - rfct * drgtop
-      !
-      !     * check to see if it exceeds the maximum.  if it
-      !       does then set tnd to tnd_max with correct sign
-      !
-      if (abs(tnd) > tnd_max) tnd = - spsi * tnd_max
-      utendllb(il,lw) = tnd * cpsim(il) + utendllb(il,lw)
-      vtendllb(il,lw) = tnd * spsim(il) + vtendllb(il,lw)
-
-      !
-      !     * evaluate blocking tendency at top and bottom
-      !       of elevated 3d layer
-      !
-
-      !
-      !     * if not even one level extra then leave out 3d blocking
-      !
-      if (lw > lt) then
-
-        !
-        !     * apply 3d blocking tendecies in direction along pa
-        !
-
-        drgb = cdblk3d * tv4(il)
-        drgbot = drgb * (zb(il,lw - 1) - hbeff)/ &
-                 (zb(il,lw - 1) - zb(il,lw))
-        drgtop = drgb * (hbtot - zb(il,lt))/ &
-                 (zb(il,lt - 1) - zb(il,lt))
-
-        rfct = rgas * tsg(il,lw)/p(il,lw)
-        umag = max(spsi &
-               * (urow(il,lw) * cpsim(il) + vrow(il,lw) * spsim(il)),v0)
-        tnd_max = umag/(ztmst)
-        tnd = - rfct * drgbot
-        if (abs(tnd) > tnd_max) tnd = - spsi * tnd_max
-        utendllb(il,lw) = tnd * cpsim(il) + utendllb(il,lw)
-        vtendllb(il,lw) = tnd * spsim(il) + vtendllb(il,lw)
-
-        rfct = rgas * tsg(il,lt)/p(il,lt)
-        umag = max(spsi &
-               * (urow(il,lt) * cpsim(il) + vrow(il,lt) * spsim(il)),v0)
-        tnd_max = umag/(ztmst)
-        tnd = - rfct * drgtop
-        if (abs(tnd) > tnd_max) tnd = - spsi * tnd_max
-        utendllb(il,lt) = tnd * cpsim(il) + utendllb(il,lt)
-        vtendllb(il,lt) = tnd * spsim(il) + vtendllb(il,lt)
-
-      end if
-
-      !
-      !     * apply 3d blocking tendecies in direction normal to pa
-      !
-
-      spsi = tv5(il)
-      drgb = tv6(il)
-      drgtop = drgb * (hbeff - zb(il,lb))/ &
-               (zb(il,lb - 1) - zb(il,lb))
-
-      rfct = rgas * tsg(il,lb)/p(il,lb)
-
-      !
-      !     * rotate unit vectors to point normal to principle axis
-      !
-      umag = max(spsi &
-             * ( - urow(il,lb) * spsim(il) + vrow(il,lb) * cpsim(il)),v0)
-      tnd_max = umag/(ztmst)
-      tnd = - rfct * drgtop
-      if (abs(tnd) > tnd_max) tnd = - spsi * tnd_max
-      utendllb(il,lb) = - tnd * spsim(il) + utendllb(il,lb)
-      vtendllb(il,lb) = tnd * cpsim(il) + vtendllb(il,lb)
+             if (l > izw(il)) then
+               rfct = rgas * tsg(il,l)/p(il,l)
+               umag = max(tv3(il) * (urow(il,l) * udu(il) + vrow(il,l) * udv(il)),v0)
+               tnd_max = umag/(ztmst)
+               tnd = - rfct * tv4(il)
+               if (abs(tnd) > tnd_max) tnd = - tv3(il) * tnd_max
+               utenddw(il,l) = tnd * udu(il)
+               vtenddw(il,l) = tnd * udv(il)
+               um(il,l) = um(il,l) + ztmst * utenddw(il,l)
+               vm(il,l) = vm(il,l) + ztmst * vtenddw(il,l)
+             end if
+           end if
+         end do
+       end do ! loop 420
 
     end if
+    !
+    !     * low-level blocking parameterization
+    !
 
-  end do ! loop 480
+    if (ibflg /= 0 .and. iwflg >= 0) then
+       !
+       !     * do low-level blocking
+       !
+       do il = il1,il2
+         if (drag(il) > 0. .and. &
+             hblk(il) > hmin) then
 
-  !
-  !
-  do l = ilev,1, - 1
-    do il = il1,il2
-      if (drag(il) > 0. .and. &
-          tv1(il) > - 0.5) then
+           hb2d = alpha(il) * hblk(il)
+           hb3d = (1. - alpha(il)) * hblk(il)
 
-        lw = izw(il)
-        lt = izt(il)
-        lb = izb(il)
+           !
+           !     * get effective 2d blocking height
+           !
+           hbeff = hb2d
 
-        !
-        !     * 2d blocking layer tendencies
-        !
-        if (l > lw) then
-          rfct = rgas * tsg(il,l)/p(il,l)
-          spsi = tv3(il)
-          umag = max(spsi &
-                 * (urow(il,l) * cpsim(il) + vrow(il,l) * spsim(il)),v0)
-          drgb = cdblk2d * tv4(il)
-          tnd_max = umag/(ztmst)
-          tnd = - rfct * drgb
-          if (abs(tnd) > tnd_max) tnd = - spsi * tnd_max
-          utendllb(il,l) = tnd * cpsim(il) + utendllb(il,l)
-          vtendllb(il,l) = tnd * spsim(il) + vtendllb(il,l)
-        end if
+           !
+           !     * if 2d portion of variance has most of slope in wrong
+           !       direction (ie upsi and delta opposite sign) then reduce
+           !       2d blocking height appropriately
+           !
+           if (upsi(il) * delta(il) < 0) then
+             hbeff = hbeff * (1. - abs(delta(il)))
+           end if
 
-        !
-        !     * elevated 3d blocking layer tendencies
-        !
-        if (l < lw .and. l > lt) then
-          rfct = rgas * tsg(il,l)/p(il,l)
-          spsi = tv3(il)
-          umag = max(spsi &
-                 * (urow(il,l) * cpsim(il) + vrow(il,l) * spsim(il)),v0)
-          drgb = cdblk3d * tv4(il)
-          tnd_max = umag/(ztmst)
-          tnd = - rfct * drgb
-          if (abs(tnd) > tnd_max) tnd = - spsi * tnd_max
-          utendllb(il,l) = tnd * cpsim(il) + utendllb(il,l)
-          vtendllb(il,l) = tnd * spsim(il) + vtendllb(il,l)
-        end if
+           !
+           !     * store magnitude of blocking force along p.a. in tv4 (note this
+           !         must be multiplied by the bulk drag coeff cdblk2d or cdblk3d)
+           !       store magnitude of blocking force normal to p.a. in tv6
+           !         (note this is total magnitude unlike tv4)
+           !       store direction vector of principle axis in udu and udv
+           !       store sign of inner product of wind and principle axis
+           !             direction in tv3
+           !       store sign of inner product of wind and major axis
+           !             direction in tv5
+           !       store effective 2d blocking height in tv1
+           !       store 3d blocking height in tv2
+           !       store next model base level below 2d blocking height in izw
+           !       store next model base level below elevated 3d blocking height
+           !             in izt
+           !       store next model base level below 3d blocking height in izb
 
-        !
-        !     * 3d blocking layer tendencies
-        !
-        if (l > lb) then
-          rfct = rgas * tsg(il,l)/p(il,l)
-          spsi = tv5(il)
-          drgb = tv6(il)
-          umag = max(spsi &
-                 * ( - urow(il,l) * spsim(il) + vrow(il,l) * cpsim(il)),v0)
-          tnd_max = umag/(ztmst)
-          tnd = - rfct * drgb
-          if (abs(tnd) > tnd_max) tnd = - spsi * tnd_max
-          utendllb(il,l) = - tnd * spsim(il) + utendllb(il,l)
-          vtendllb(il,l) = tnd * cpsim(il) + vtendllb(il,l)
-        end if
+           tfnc = sigx(il) * 0.25/env(il)
+           tv4(il) = 0.5 * tfnc * rav(il) * upsi(il) * abs(upsi(il))
+           tv6(il) = 0.5 * tfnc * cdblk3d * rav(il) * vpsi(il) * abs(vpsi(il))
+           tv3(il) = sign(un,upsi(il))
+           tv5(il) = sign(un,vpsi(il))
+           tv1(il) = hbeff
+           tv2(il) = hb3d
+           izw(il) = ilev
+           izt(il) = ilev
+           izb(il) = ilev
+         else
+           tv1(il) = - 1.
+         end if
+       end do ! loop 460
 
-        !
-        !     * update um and vm
-        !
-        um(il,l) = um(il,l) + ztmst * utendllb(il,l)
-        vm(il,l) = vm(il,l) + ztmst * vtendllb(il,l)
+       !
+       !     * find height of 2d, elevated 3d, and 3d blocking level
+       !
+       do l = ilev - 1,2, - 1
+         do il = il1,il2
+           if (drag(il) > 0. .and. &
+               tv1(il) > - 0.5) then
+
+             hbeff = tv1(il)
+             hb3d = tv2(il)
+             hbtot = hbeff + hb3d
+             if (zb(il,l) <= hbeff) then
+               izw(il) = l
+             end if
+             if (zb(il,l) <= hbtot) then
+               izt(il) = l
+             end if
+             if (zb(il,l) <= hb3d) then
+               izb(il) = l
+             end if
+           end if
+         end do
+       end do ! loop 470
+       !
+       !     * first do end-point tendencies of blocking layers
+       !
+       do il = il1,il2
+         if (drag(il) > 0. .and. &
+             tv1(il) > - 0.5) then
+
+           lw = izw(il)
+           lt = izt(il)
+           lb = izb(il)
+           hbeff = tv1(il)
+           hb3d = tv2(il)
+           hbtot = hbeff + hb3d
+           spsi = tv3(il)
+
+           !
+           !     * evaluate blocking tendency at top of 2d layer
+           !
+
+           drgb = cdblk2d * tv4(il)
+           drgtop = drgb * (hbeff - zb(il,lw))/ &
+                    (zb(il,lw - 1) - zb(il,lw))
+           rfct = rgas * tsg(il,lw)/p(il,lw)
+
+           umag = max(spsi &
+                  * (urow(il,lw) * cpsim(il) + vrow(il,lw) * spsim(il)),v0)
+
+           !
+           !     * set the maximum alowable tendecy based on umag
+           !       note umag, and therefore tnd_max, is positive.
+           !
+           tnd_max = umag/(ztmst)
+           !
+           !     * tnd is the tendency we would like to impose (with
+           !       the correct sign)
+           !
+           tnd = - rfct * drgtop
+           !
+           !     * check to see if it exceeds the maximum.  if it
+           !       does then set tnd to tnd_max with correct sign
+           !
+           if (abs(tnd) > tnd_max) tnd = - spsi * tnd_max
+           utendllb(il,lw) = tnd * cpsim(il) + utendllb(il,lw)
+           vtendllb(il,lw) = tnd * spsim(il) + vtendllb(il,lw)
+
+           !
+           !     * evaluate blocking tendency at top and bottom
+           !       of elevated 3d layer
+           !
+
+           !
+           !     * if not even one level extra then leave out 3d blocking
+           !
+           if (lw > lt) then
+
+             !
+             !     * apply 3d blocking tendecies in direction along pa
+             !
+
+             drgb = cdblk3d * tv4(il)
+             drgbot = drgb * (zb(il,lw - 1) - hbeff)/ &
+                      (zb(il,lw - 1) - zb(il,lw))
+             drgtop = drgb * (hbtot - zb(il,lt))/ &
+                      (zb(il,lt - 1) - zb(il,lt))
+
+             rfct = rgas * tsg(il,lw)/p(il,lw)
+             umag = max(spsi &
+                    * (urow(il,lw) * cpsim(il) + vrow(il,lw) * spsim(il)),v0)
+             tnd_max = umag/(ztmst)
+             tnd = - rfct * drgbot
+             if (abs(tnd) > tnd_max) tnd = - spsi * tnd_max
+             utendllb(il,lw) = tnd * cpsim(il) + utendllb(il,lw)
+             vtendllb(il,lw) = tnd * spsim(il) + vtendllb(il,lw)
+
+             rfct = rgas * tsg(il,lt)/p(il,lt)
+             umag = max(spsi &
+                    * (urow(il,lt) * cpsim(il) + vrow(il,lt) * spsim(il)),v0)
+             tnd_max = umag/(ztmst)
+             tnd = - rfct * drgtop
+             if (abs(tnd) > tnd_max) tnd = - spsi * tnd_max
+             utendllb(il,lt) = tnd * cpsim(il) + utendllb(il,lt)
+             vtendllb(il,lt) = tnd * spsim(il) + vtendllb(il,lt)
+
+           end if
+
+           !
+           !     * apply 3d blocking tendecies in direction normal to pa
+           !
+
+           spsi = tv5(il)
+           drgb = tv6(il)
+           drgtop = drgb * (hbeff - zb(il,lb))/ &
+                    (zb(il,lb - 1) - zb(il,lb))
+
+           rfct = rgas * tsg(il,lb)/p(il,lb)
+
+           !
+           !     * rotate unit vectors to point normal to principle axis
+           !
+           umag = max(spsi &
+                  * ( - urow(il,lb) * spsim(il) + vrow(il,lb) * cpsim(il)),v0)
+           tnd_max = umag/(ztmst)
+           tnd = - rfct * drgtop
+           if (abs(tnd) > tnd_max) tnd = - spsi * tnd_max
+           utendllb(il,lb) = - tnd * spsim(il) + utendllb(il,lb)
+           vtendllb(il,lb) = tnd * cpsim(il) + vtendllb(il,lb)
+
+         end if
+
+       end do ! loop 480
+
+       !
+       !
+       do l = ilev,1, - 1
+         do il = il1,il2
+           if (drag(il) > 0. .and. &
+               tv1(il) > - 0.5) then
+
+             lw = izw(il)
+             lt = izt(il)
+             lb = izb(il)
+
+             !
+             !     * 2d blocking layer tendencies
+             !
+             if (l > lw) then
+               rfct = rgas * tsg(il,l)/p(il,l)
+               spsi = tv3(il)
+               umag = max(spsi &
+                      * (urow(il,l) * cpsim(il) + vrow(il,l) * spsim(il)),v0)
+               drgb = cdblk2d * tv4(il)
+               tnd_max = umag/(ztmst)
+               tnd = - rfct * drgb
+               if (abs(tnd) > tnd_max) tnd = - spsi * tnd_max
+               utendllb(il,l) = tnd * cpsim(il) + utendllb(il,l)
+               vtendllb(il,l) = tnd * spsim(il) + vtendllb(il,l)
+             end if
+
+             !
+             !     * elevated 3d blocking layer tendencies
+             !
+             if (l < lw .and. l > lt) then
+               rfct = rgas * tsg(il,l)/p(il,l)
+               spsi = tv3(il)
+               umag = max(spsi &
+                      * (urow(il,l) * cpsim(il) + vrow(il,l) * spsim(il)),v0)
+               drgb = cdblk3d * tv4(il)
+               tnd_max = umag/(ztmst)
+               tnd = - rfct * drgb
+               if (abs(tnd) > tnd_max) tnd = - spsi * tnd_max
+               utendllb(il,l) = tnd * cpsim(il) + utendllb(il,l)
+               vtendllb(il,l) = tnd * spsim(il) + vtendllb(il,l)
+             end if
+
+             !
+             !     * 3d blocking layer tendencies
+             !
+             if (l > lb) then
+               rfct = rgas * tsg(il,l)/p(il,l)
+               spsi = tv5(il)
+               drgb = tv6(il)
+               umag = max(spsi &
+                      * ( - urow(il,l) * spsim(il) + vrow(il,l) * cpsim(il)),v0)
+               tnd_max = umag/(ztmst)
+               tnd = - rfct * drgb
+               if (abs(tnd) > tnd_max) tnd = - spsi * tnd_max
+               utendllb(il,l) = - tnd * spsim(il) + utendllb(il,l)
+               vtendllb(il,l) = tnd * cpsim(il) + vtendllb(il,l)
+             end if
+
+             !
+             !     * update um and vm
+             !
+             um(il,l) = um(il,l) + ztmst * utendllb(il,l)
+             vm(il,l) = vm(il,l) + ztmst * vtendllb(il,l)
 
 
-      end if
+           end if
 
-    end do
-  end do ! loop 490
+         end do
+       end do ! loop 490
 
-500 continue
+    end if
+
+  end if ! lengw conditional
 
   do l = 1,ilev
     do i = il1,il2
@@ -1720,11 +1720,6 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
       end if
     end do
   end do
-
-1550 format(i4,5e24.17)
-1551 format(i4,2e24.17)
-
-124 format(i4,4e24.17)
 
   if (ifizgwd /= 0) then
 
@@ -1883,7 +1878,7 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
 
   !-----------------------------------------------------------------------------
   return
-end
+end subroutine gwdfl17
 !> \file
 !! \htmlonly
 !!\(
@@ -2442,10 +2437,10 @@ end
 !! Changes made before git 2018 and git version control can be found \ref gwdfl17_change_log "here" while changes after
 !! this time can be found in git (logs and histories)
 !!
-!> \file 
+!> \file
 !> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
-!! 
-!!<table> 
+!!
+!!<table>
 !!<caption id="gwdfl17_change_log">Changelog for gwdfl17</caption>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
 !!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>

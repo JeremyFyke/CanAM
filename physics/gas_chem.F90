@@ -29,7 +29,8 @@
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
-  integer, intent(in) :: msg  !<
+  integer, intent(in) :: msg  !< msg=ilev-levs (total levels - moisture levels)
+
 
   type(phys_arrays_type), intent(inout)    :: pa
 

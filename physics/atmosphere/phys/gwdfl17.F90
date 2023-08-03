@@ -346,10 +346,10 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
   !   turn-on of the drag by one level).
   ! ----------------------------------------------------------------------------
 
-  use phys_parm_defs, only : ap_gwd_fcrit, &   ! critical inverse Froude number (gwdfl17) \f$[unitless]\f$
-                             ap_gwd_gphil, &   ! topographic sharpness parameter (gwdfl17) \f$[]\f$
+  use phys_parm_defs, only : ap_gwd_fcrit,   & ! critical inverse Froude number (gwdfl17) \f$[unitless]\f$
+                             ap_gwd_gphil,   & ! topographic sharpness parameter (gwdfl17) \f$[]\f$
                              ap_gwd_cdblk2d, & ! bulk drag coefficients for the 2D components of the sub-grid orography (gwdfl17) \f$[]\f$
-                             ap_gwd_cdblk3d     ! bulk drag coefficients for the 3D components of the sub-grid orography (gwdfl17) \f$[]\f$
+                             ap_gwd_cdblk3d    ! bulk drag coefficients for the 3D components of the sub-grid orography (gwdfl17) \f$[]\f$
 
 
   implicit none

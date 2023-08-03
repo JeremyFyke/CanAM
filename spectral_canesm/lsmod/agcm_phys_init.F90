@@ -105,7 +105,6 @@
     write(6,*) jp1, jp2, jp3, jp4
     write(6,*) "agcm_phys_init: compare to jpnjt1, jpntpl, jpntsza, jpntoz:"
     write(6,*) jpnjt1, jpntpl, jpntsza, jpntoz
-! To do: a XIT call would be better here
     if (itjtab /= 0) then
       stop "agcm_phys_init gas-chem: A) mis-match between J-table dimensions coming from the file and those coming from the model. Stopping."
     endif
@@ -245,10 +244,9 @@
 
   if (phys_options%mam) then
   ! Character string "scheme_nogwd" gives the choice of non-orographic
-  ! gravity-wave drag scheme. It is set on PHYS_PARM and the default scheme
+  ! gravity-wave drag scheme. It is set on canam-settings. The default scheme
   ! is SCINOCCA. Other options are HINES and MEDKLA (for Medvedev-Klaassen).
-     ! write(6,*) "agcm_phys_init: choice of non-oro GWD scheme is ",trim(phys_options%scheme_nogwd)
-      !
+      write(6,*) "agcm_phys_init: choice of non-oro GWD scheme is ",trim(phys_options%scheme_nogwd)
       call mamrad_init3(sg, ptoit, co2_ppm)
   end if
 

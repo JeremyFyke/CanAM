@@ -110,9 +110,8 @@ contains
   do l = 1, ihymrg
     xlv1 = real(l)
     xlv2 = real(ihymrg)
-    ctx1 = 8.208e+05*(xlv1/xlv2)**3 + 4.32e+04
-    prx1 = 1.0 - exp(-1.0*dtadv/ctx1)   ! 1007b
-    !prx1 = 1.0 - exp(-2.0*delt /ctx1)   ! gcm13e
+    ctx1 = 8.208e+05*(xlv1/xlv2)**3 + 4.32e+04   ! 10 days
+    prx1 = 1.0 - exp(-1.0*dtadv/ctx1)
 
     do il = il1, il2
       dx1 = (xrow(il,l,itta) - 1.0e-20)*prx1
@@ -129,8 +128,7 @@ contains
     xlv1 = real(ilev-l)
     xlv2 = real(ilev-ihymrg-1)
     ctx1 = 8.568e+5*(xlv1/xlv2)**3 + 7.2e+03
-    prx1 = 1.0 - exp(-1.0*dtadv/ctx1)   ! 1007b
-    !prx1 = 1.0 - exp(-2.0*delt /ctx1)   ! gcm13e
+    prx1 = 1.0 - exp(-1.0*dtadv/ctx1)
 
     do il = il1, il2
       dx1 = (xrow(il,l,itnx) - 1.0e-20)*prx1

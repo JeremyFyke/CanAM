@@ -56,7 +56,8 @@ contains
 
   implicit none
 
-  integer, intent(in) :: il1, il2, kount, msg
+  integer, intent(in) :: il1, il2, kount
+  integer, intent(in) :: msg  !< msg=ilev-levs (total levels - moisture levels)
   integer, dimension(ilg), intent(in) :: indxlst, indxtrp
 
   real, intent(in) :: dtadv, saverad
@@ -368,7 +369,7 @@ contains
   ! See vdep1 subroutine for the composition of vddprow.
 
   ! Diagnostic calculation of dry deposition flux (units of moles/m^2/sec)
-  xf1 = 1.0e4 * saverad / (6.0221415E23*dtadv)
+  xf1 = 1.0e4 * saverad / (6.0221415e23*dtadv)
   k = ilev
 
   do i = il1, il2

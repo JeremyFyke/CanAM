@@ -20,7 +20,7 @@ contains
                     saverad, iday, kount, il1, il2, msg, nbs)
 
   ! Main point of entry for gas-phase chemistry.
-  ! Called by /physics/convection.F90 (which is called by physici.F90).
+  ! Called by /physics/gas_chem3.F90 (which is called by physici.F90).
   ! Calls photolysis2.f, jayno.f, mamchmf2.f, chemheat.f.
   ! ---------------------------------------------------------------------------
 
@@ -45,7 +45,8 @@ contains
 
   implicit none
 
-  integer, intent(in) :: iday, kount, il1, il2, msg, nbs
+  integer, intent(in) :: iday, kount, il1, il2, nbs
+  integer, intent(in) :: msg  !< msg=ilev-levs (total levels - moisture levels)
 
   real, intent(in) :: delt, dtadv, saverad
   real, dimension(ilg), intent(in) :: cszchem, pressg, vdsfrow
@@ -84,14 +85,8 @@ contains
 
 ! -----------------------------------------------------------------------------
 
-  ! The value of intwv formerly depended on LINTO3 being .true. But as this
-  ! routine is only called when chemistry is active, LINTO3 is always .true.,
-  ! and intwv can always be set as 1.
-  !if (linto3) then
-    intwv = 1
-  !else
-  !  intwv = 0
-  !endif
+  ! Add new parameter to determine interactive water option
+  intwv = 1
 
   ! Convert water vapour from specific humidity to VMR
   do k = 1, ilev
@@ -127,8 +122,8 @@ contains
   prx1 = -0.001 * vpugc / (mma_g*grav)
   do k = 2, ilev
     do i = il1, il2
-      delm(i,k) = (throw(i,k) - throw(i,k-1)) / ( prx1*0.5*(throw(i,k)+throw(i,k-1)) &
-                  *log(shj(i,k)/shj(i,k-1)) )
+      delm(i,k) = (throw(i,k) - throw(i,k-1)) & 
+                / (prx1*0.5*(throw(i,k)+throw(i,k-1))*log(shj(i,k)/shj(i,k-1)))
     enddo
   enddo
 
@@ -175,7 +170,7 @@ contains
   ! the bottom layer (in units of m-1)
   prx1 = rgas / grav
   do i = il1, il2
-    delzi(i) = 1.0 / ( prx1*throw(i,ilev)*log(1.0/shtj(i,ilev)) )
+    delzi(i) = 1.0 / ( prx1 * throw(i,ilev) * log(1.0/shtj(i,ilev)) )
   enddo
 
   ! Get solar zenith angle from cosine array (units=degrees)
@@ -260,6 +255,7 @@ contains
   ! Note that the order of tracers is important in the call to mamchmf2!
 
   ! 1004: there are no lightning emissions yet, so set emisln to zero.
+  ! Also 1007b, for the moment.
   emisln = 0.0
 
   call mamchmf2 (arj, ark, chltrow, chlsrow, chdgrow, csadrow, wflxrow,    &
@@ -281,7 +277,7 @@ contains
           xrow(:,:,itc2),xrow(:,:,itbga1),xrow(:,:,itshno),xrow(:,:,itsh2o))
 
   ! Chemical heating is calculated to correct the solar heating. If there is no
-  ! chemical heating, use chemical potential (see switch CHHSWTCH in RADNEW6).
+  ! chemical heating, use chemical potential.
   call chemheat (heatch, xrow(:,:,itoo), xrow(:,:,ito3), xrow(:,:,ith0), &
                  xrow(:,:,ith1), xrow(:,:,ith2), airrow, ark, il1, il2 )
 

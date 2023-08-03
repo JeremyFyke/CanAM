@@ -513,7 +513,8 @@ contains
                          gh2o, ghno3, ghcl, qmair, h2ocpy, kpsc2, ksulf, dt,  &
                          il1, il2, jphcsta, jphcsto)
 
-  use msizes, only : ilg, ilev
+  use msizes,          only : ilg, ilev
+  use chem_params_mod, only : jppsc2, jpsrxn
 
   implicit none
 
@@ -522,7 +523,8 @@ contains
   real, intent(in) :: dt
 
   real, dimension(ilg,ilev), intent(in) :: qmair, h2ocpy
-  real, dimension(6,ilg,ilev), intent(in) :: kpsc2, ksulf
+  real, dimension(jppsc2,ilg,ilev), intent(in) :: kpsc2
+  real, dimension(jpsrxn,ilg,ilev), intent(in) :: ksulf
 
   ! Densities of gas-phase and condensed species will be changed by het_newton.
   real, dimension(ilg,ilev), intent(inout) :: gclono2, ghocl, gcl2, gn2o5

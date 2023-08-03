@@ -851,7 +851,7 @@
       call pkzeros2 (cmhfpak, ijpak,   ilev)
     end if
 
-    ! Initialize river routine fields
+    ! Initialize river routing fields
     if (agcm_options%agcm_river_routing) then
        ygwogrd = 0.0
        ygwsgrd = 0.0

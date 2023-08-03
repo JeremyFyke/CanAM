@@ -108,11 +108,6 @@ module chem_params_mod
   integer, parameter :: jphcsta_hi=33  !< top of het chem layer in high-top
   integer, parameter :: jphcsto_hi=55  !< bottom of het chem layer in high-top
 
-  ! Logical flags used in chem3 and mamchmf2, formerly set on common/chsw/.
-  ! Obsolete! Hunt and remove!
-  !logical :: linto3 = .true. !< flag for interactive ozone (Default = .true.)
-  !logical :: lpphc  = .true. !< flag for heteregeneous chemistry (Default = .true.)
-
   ! Heights at which aircraft emissions are given (metres)
   ! Required by subroutines acemlab and acemlev.
   real, dimension(nlvarc) :: zed

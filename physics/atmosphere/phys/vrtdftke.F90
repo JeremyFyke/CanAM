@@ -1,7 +1,7 @@
 !> \file
 !> \brief Brief description of the routine purpose.
 !!
-!! @author Routine author name(s)
+!! @author Carsten Abraham
 !
 subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
                     pbltrow, uerol,   ilmorol,                        &

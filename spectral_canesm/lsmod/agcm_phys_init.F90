@@ -91,9 +91,7 @@
   !
   !     * initialize aerosol properties and set up pla calculations.
   !
-  if (phys_options%pla) then
-      call init_pla_pam(nucoa, nuact, nurad1, './', mynode)
-  end if
+  call init_aerosols(nucoa, nuact, nurad1, './', mynode)
   !
   if (phys_options%gas_chem) then
 

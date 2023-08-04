@@ -1,9 +1,10 @@
 !>\file
-!>\brief Read and process input files and namelist configurations for PLA/PAM
+!>\brief Initialize common parameters for the Physics aerosol schemes, including
+!>       reading and processing input files and namelist configurations for PLA/PAM
 !!
 !! @author D. Akingunola (Spring, 2022)
 !
- subroutine init_pla_pam(nucoa, nuact, nurad, input_dir, mynode)
+ subroutine init_aerosols(nucoa, nuact, nurad, input_dir, mynode)
    use compar,         only : kxtra1, kxtra2
    use duparm1,        only : cuscpla
    use agcm_types_mod, only : phys_options
@@ -23,9 +24,14 @@
    logical :: kcoagd
    logical :: kactd
    logical :: krad
-!
-!     * initialize aerosol properties and set up pla calculations.
-!
+   !
+   ! * Re-set the cuscpla tuning parameter for dust scheme with the adjustable_parameters setting
+   cuscpla = ap_aero_cuscale
+
+   if (.not. phys_options%pla) return
+   !
+   !     * initialize aerosol properties and set up pla calculations.
+   !
    inquire(file=trim(input_dir)//"/SSDAT", exist=krad)
    if (.not. krad) then
       call xit('GCM:PLA_INIT',-3)
@@ -37,18 +43,15 @@
    if (phys_options%pam) then
       inquire(file=trim(input_dir)//"/COAGDAT", exist=kcoagd)
       if (.not. kcoagd) then
-         call xit('GCM:PLA_INIT',-4)
+         call xit('GCM:PLA_INIT',-1)
       end if
       open(nucoa, file=trim(input_dir)//'/COAGDAT')
       !
       inquire(file=trim(input_dir)//"/ACTDAT1", exist=kactd)
       if (.not. kactd) then
-         call xit('GCM:PLA_INIT',-5)
+         call xit('GCM:PLA_INIT',-2)
       end if
       open(nuact, file=trim(input_dir)//'/ACTDAT1')
-      !
-      ! * Re-set the cuscpla tuning parameter for pla dust with the adjustable_parameters setting
-      cuscpla = ap_aero_cuscale
 
       call sdconf(nucoa, mynode)
       call sdpemi
@@ -63,9 +66,9 @@
    end if
 
    if ((.not. phys_options%pam) .and. (.not. phys_diag%pfrc)) then
-      call xit('GCM:PLA_INIT', -6)
+      call xit('GCM:PLA_INIT', -3)
    end if
 
    return
 
- end subroutine init_pla_pam
+ end subroutine init_aerosols

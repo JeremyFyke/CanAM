@@ -56,7 +56,7 @@ subroutine init_phys_parm(phys_parm_iu, mynode)
   !##############################################################################
   !--- Set the adjustable parameter defaults
 
-  ! Aeroslds
+  ! Aerosols
   ap_aero_cuscale = 1.6     ! scale factor for wind stress threshold in dust emiision \f$[]\f$
 
   ! Convection, precipitation, cloud paramters

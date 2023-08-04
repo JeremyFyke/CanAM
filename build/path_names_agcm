@@ -428,7 +428,6 @@
 ../physics/atmosphere/species/xttemip.F90
 ../physics/atmosphere/species/xtewfp.F90
 ../physics/atmosphere/species/xtsink3.F90
-../physics/atmosphere/species/duparm.F90
 ../physics/atmosphere/species/wetdep4.F90
 ../physics/atmosphere/species/wetdep4gasphs_mod.F90
 ../physics/atmosphere/species/wildflab.F90
@@ -644,7 +643,7 @@
 ../glue/solvar.F90
 ../glue/toplw.F90
 ../glue/interp_ghg_scenario2.F90
-../glue/init_pla_pam.F90
+../glue/init_aerosols.F90
 ../glue/init_ghg_scenario2.F90
 ../glue/init_em_scenarios.F90
 ../glue/init_phys_parm.F90

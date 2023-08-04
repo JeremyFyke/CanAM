@@ -15,45 +15,21 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
                    ilev,ilg,il1g,il2g,c0fac,msg, &
                    sdet,sdhat,qdet,qdhat,qld,qicd, &
                    sent,qent,wtail,tincrll,qincrll,lcl)
-  !
-  !     * feb 02/2017 - m.lazare.    loop 378 modified to support bounds
-  !     *                            array checking explicitly.
-  !     * feb 16/2009 - m.lazare.    new version for gcm15h:
-  !     *                            - add accuracy restriction on eps0.
-  !     * mar 27/2007 - m.lazare.    previous version cldprpb for gcm15g:
-  !     *                            - weight increased from 0.25 to 0.75.
-  !     *                            - selective promotion of variables
-  !     *                              in real(8) :: mode to work in 32-bit.
-  !     *                            - c0fac now passed in from convection
-  !     *                              driver, to ensure consistent useage
-  !     *                              in cldprp and contra.
-  !     *                            - weight changed from 0.50 to 0.25
-  !     *                              for tuning purposes.
-  !     * jun 15/2006 - m.lazare.    previous version cldprpa for gcm15f:
-  !     *                            - now uses internal work arrays
-  !     *                              instead of passed workspace.
-  !     *                            - "ZERO","ONE","FMAX" data constants
-  !     *                              added and used in call to
-  !     *                              intrinsics.
-  !     * may 08/2006 - m.lazare/    previous version cldprpa for gcm15e:
-  !     *               k.vonsalzen. - calculation of saturation vapour
-  !     *                              pressure modified to work over
-  !     *                              complete vertical domain, by
-  !     *                              specifying limit as es->p.
-  !     *                            - c0 increased from 4.e-3 to 6.e-3
-  !     *                              for reduced cloud forcing in tropics.
-  !     * dec 12/2005 - m.lazare/    previous version cldprp9 for gcm15d:
-  !     *               k.vonsalzen.
+  
   use phys_consts, only : grav, rgas, cpres, eps1, eps2, t1s, hv, hs, rw1, rw2, rw3, tfrez, pi
-  use phys_parm_defs, only : ap_weight, &
-                             ap_fmax
+  use phys_parm_defs, only : ap_weight,   &
+                             ap_fmax,     & 
+                             ap_deep_conv_vmasfc,   &     ! virtual mass parameter
+                             ap_deep_conv_dragfac,  &     ! momentum drag factor caused by the vertical motions of the deep convection cells
+                             ap_deep_conv_c0sund,   &     ! inverse length scale to obtain conversion rates of water vapour to liquid
+                             ap_deep_conv_qlthres         ! condensate mixing ratio threshold for precipitation production
 
   implicit none
   real, intent(in) :: c0fac
   integer, intent(in) :: il1g  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2g  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
-  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: msg
   !
   !     * i/o fields:
@@ -292,12 +268,12 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   real  , parameter :: one = 1.
 
   real, parameter :: rmf = 3.
-  real, parameter :: vmasfc = 0.8
-  real, parameter :: dragfac = 0.0001
+  real :: vmasfc 
+  real :: dragfac = 0.0001
   real, parameter :: vvsqmin = 0.0001
   real, parameter :: fmmin = 0.00001 
-  real, parameter :: qlthres =0.0005   ! make adjustable 
-  real, parameter :: c0Sund = 0.002    ! make adjustable
+  real :: qlthres  
+  real :: c0Sund 
   
 
   ! Variables to include new precipitation rates
@@ -319,6 +295,13 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   esi(ttt) = 6.11*exp(22.493*(1.-273.16/ttt))
   esteff(ttt,uuu) = uuu*esw(ttt) + (1.-uuu)*esi(ttt) 
 ! CA: End of inclusion into centralized functions 
+
+  ! Set adjustable parameters
+  c0Sund  = ap_deep_conv_c0sund
+  dragfac = ap_deep_conv_dragfac
+  qlthres = ap_deep_conv_qlthres
+  vmasfc  = ap_deep_conv_vmasfc
+
 
   !! Switch for saturated downdrafts
 !

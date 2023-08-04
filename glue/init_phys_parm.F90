@@ -60,23 +60,35 @@ subroutine init_phys_parm(phys_parm_iu, mynode)
   ap_aero_cuscale = 1.6     ! scale factor for wind stress threshold in dust emiision \f$[]\f$
 
   ! Convection, precipitation, cloud paramters
-  ap_uicefac = 4200.0       ! Ice crystal fall velocity in microphysics (cond11) \f$[s^{-1}]\f$
-  ap_facaut = 0.1203704     ! Autoconversion in Microphysics (cond11) \f$[]\f$
-  ap_facacc = 15.0          ! Accretion on cloud microphysics (cond11) \f$[]\f$
-  ap_cdnc_fac = 60          ! Scaling factor for cloud droplet number concentration (cond11) \f$[]\f$
-  ap_cdnc_exp = 0.2         ! Exponent for cloud droplet number concentration in (cond11) \f$[]\f$
-  ap_scale_scmbf = 0.03     ! Shallow convection cloud base mass flux, CBMF (evalsc3) \f$[]\f$
-  ap_weight = 0.75          ! Downdraft evaporation efficiency (cldprpc) \f$[]\f$
-  ap_fmax = 0.0002          ! maximum updraft fractional entrainment rate (cldprpc) \f$[]\f$
-  ap_alf = 5.0E8            ! Prognostic closure limiting value of convective mass flux (closur10) \f$[]\f$
-  ap_taus1 = 21600.0        ! Dissipation timescale (closur10) \f$[s]\f$
-  ap_c0fac = 0.02           ! Magnitude of the updraft precipitation conversion rate (conv17, contra9, and cldprpc) \f$[]\f$
-  ap_scale_cvsg = 3.0E-3    ! Convective variance in statistical cloud scheme (statcld5) \f$[]\f$
-  ap_csigma = 0.2           ! Large-scale variance in statistical cloud scheme (statcld5) \f$[]\f$
-  ap_gamma = 5              !    (scprp8, transc10) \f$[]\f$
-  ap_amu = 4.5              ! lateral cloud mixing of shallow convection (scprp8) \f$[]\f$
-  ap_aphi = 4.E-04          ! cloud-top mixing of shallow convection (scprp8) \f$[]\f$
-
+  ap_uicefac = 4200.0         ! Ice crystal fall velocity in microphysics (cond11) \f$[s^{-1}]\f$
+  ap_facaut = 0.1203704       ! Autoconversion in Microphysics (cond11) \f$[]\f$
+  ap_facacc = 15.0            ! Accretion on cloud microphysics (cond11) \f$[]\f$
+  ap_cdnc_fac = 60            ! Scaling factor for cloud droplet number concentration (cond11) \f$[]\f$
+  ap_cdnc_exp = 0.2           ! Exponent for cloud droplet number concentration in (cond11) \f$[]\f$
+  ap_scale_scmbf = 0.03       ! Shallow convection cloud base mass flux, CBMF (evalsc3) \f$[]\f$
+  ap_weight = 0.75            ! Downdraft evaporation efficiency (cldprpc) \f$[]\f$
+  ap_fmax = 0.0002            ! maximum updraft fractional entrainment rate (cldprpc) \f$[]\f$
+  ap_alf = 5.0E8              ! Prognostic closure limiting value of convective mass flux (closur10) \f$[]\f$
+  ap_taus1 = 21600.0          ! Dissipation timescale (closur10) \f$[s]\f$
+  ap_c0fac = 0.02             ! Magnitude of the updraft precipitation conversion rate (conv17, contra9, and cldprpc) \f$[]\f$
+  ap_scale_cvsg = 3.0E-3      ! Convective variance in statistical cloud scheme (statcld5) \f$[]\f$
+  ap_csigma = 0.2             ! Large-scale variance in statistical cloud scheme (statcld5) \f$[]\f$
+  ap_gamma = 5                !    (scprp8, transc10) \f$[]\f$
+  ap_amu = 4.5                ! lateral cloud mixing of shallow convection (scprp8) \f$[]\f$
+  ap_aphi = 4.E-04            ! cloud-top mixing of shallow convection (scprp8) \f$[]\f$
+  ap_deep_conv_vmasfc = 0.5   ! virtual mass parameter (cldprpcaed.F90)
+  ap_deep_conv_dragfac = 2e-4 ! momentum drag factor caused by the vertical motions of the deep convection cells (cldprpcaed.F90)
+  ap_deep_conv_c0sund = 2e-2  ! inverse length scale to obtain conversion rates of water vapour to liquid (cldprpcaed.F90)
+  ap_deep_conv_qlthres = 5e-4 ! condensate mixing ratio threshold for precipitation production (cldprpcaed.F90)
+  ap_deep_conv_vmasfc = 0.5   ! virtual mass parameter (cldprpcaed.F90)
+  ap_deep_conv_dragfac = 2e-4 ! momentum drag factor caused by the vertical motions of the deep convection cells (cldprpcaed.F90)
+  ap_deep_conv_c0sund = 2e-2  ! inverse length scale to obtain conversion rates of water vapour to liquid (cldprpcaed.F90)
+  ap_deep_conv_qlthres = 5e-4 ! condensate mixing ratio threshold for precipitation production (cldprpcaed.F90)
+  ap_deep_conv_wrkthres = 10. ! minimal required energy for deep convection (closur10aed.F90)
+  ap_deep_conv_lambda = 5e+5  ! proportionality relating vertically integrated convective kinetic energy to mass base flux (closur10aed.F90)
+  ap_deep_conv_yp_pwr = 1./3. ! power of the vertically integrated convective kinetic energy and how it relates to the mass base flux (closur10aed.F90)
+  ap_deep_conv_taudis = 2500. ! Dissipation time scale for fixed decay of convection (closur10aed.F90)
+ 
 
   ! Gravity wave drag
   ap_gwd_fcrit = 0.22  ! critical inverse Froude number (gwdfl17) \f$[unitless]\f$

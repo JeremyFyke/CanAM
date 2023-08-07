@@ -745,13 +745,6 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
         end do
       end if
       !
-      if (phys_options%gas_chem) then
-        ! Force the sum of certain tracers to be equal to that of the larger
-        ! family, and turn off any mass correction for those tracers
-        ! constrained by the larger family.
-        call trregrpa (xg, xaddrol, il1, il2)
-      endif
-      !
       ! * Conserve tracer based on the ratio of time-stepped global tracer
       ! * to actual tracer amount, derived from Gaussian quadrature on grid
       ! * (lagged by two timesteps to avoid de-coupling).
@@ -787,6 +780,13 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
       endif  ! end conditional on gas-phase chemistry consideration
     end if
   enddo   ! end loop over NTRAC
+  !
+  if (phys_options%gas_chem) then
+    ! Force the sum of certain tracers to be equal to that of the larger
+    ! family, and turn off any mass correction for those tracers
+    ! constrained by the larger family.
+      call trregrpa (xg, xaddrol, il1, il2)
+  endif
   !
   ! * Add offset at kount=0.
   !

@@ -591,6 +591,7 @@ program canam
   use agcm_checksum,     only : checksum_dynamic_state
   use physics_checksums, only : physici_signature_type
   use core18p_mod, only : core18p
+  use restart_mod, only : rstarth
 
   use io_labels,   only : set_labels, lsr, lsrtotal, ls, lh, lg, lswt, lctem, mindex
   use tracers_info_mod,  only : spc_tracers, ico2, itraflx, itrinit, indxa, indxna, &
@@ -1776,7 +1777,7 @@ program canam
     !     the one in the restart (this is already done in ingcm)
 
     call rstarth (+1, nusp, lev,   ibuf,   ijpak,                              &
-                  -1,  lrlmt,   khem,     sg,     sh,  gll,                    &
+                  -1,  lrlmt,   khem,     sg,     sh,                          &
                 delt,   iday,   lday,   mday,  mdayt,  ndays,  nsecs,  avgps,  &
                 imdh,  iyear,                                                  &
                 lay, icoord,  ptoit,  moist, itrvar, ivtau,                    &
@@ -1846,7 +1847,7 @@ program canam
                     month,lon1,nlat,ijpak,gll)
 
 !   * read ctem restart.
-    call restart_ctem(+1, luts, lev, ibuf, iymd, khem, gll)
+    call restart_ctem(+1, luts, lev, ibuf, iymd, khem)
 
 !   * initialize ctem timekeeping variables.
     lndcvryr2 = iyear + lndcvr_offset ! year for which we want to get the land cover
@@ -3593,12 +3594,12 @@ program canam
 !
 ! * write out ctem restart.
 !
-  call restart_ctem(-1, nuts, lev, ibuf, iymd, khem, gll)
+  call restart_ctem(-1, nuts, lev, ibuf, iymd, khem)
 
   !     * restart data is saved on file nurs before ending job.
 
   call rstarth(-1, nusp, lev,   ibuf,   ijpak,                         &
-       kount,  lrlmt,   khem,     sg,     sh,   gll,                   &
+       kount,  lrlmt,   khem,     sg,     sh,                          &
        delt,   iday,   lday,   mday,  mdayt,  ndays,  nsecs,  avgps,   &
        imdh,  iyear,                                                   &
        lay, icoord,  ptoit,  moist, itrvar, ivtau,                     &

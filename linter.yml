@@ -1,7 +1,6 @@
 # Directories and files to ignore
 ignore:
   directories:
-    - ./physics/atmosphere/clouds/isccp_simulator
     - ./external
     - ./build
     - ./gem
@@ -15,11 +14,6 @@ rules:
   goto:            # go to statements and arithmetic if's
     level: error
     exceptions:
-        - ./spectral_canesm/lsmod/restart_ctem.F90
-        - ./spectral_canesm/lsmod/rstarth.F90
-        - ./spectral_canesm/trans/rpassf3.F90
-        - ./spectral_canesm/trans/vfft3.F90
-        - ./spectral_canesm/trans/qpassf3.F90
         - ./physics/land/river_routing/lenstr.F90
         - ./physics/land/river_routing/getstrtok.F90
   single_var:      # single variable declaration per statement

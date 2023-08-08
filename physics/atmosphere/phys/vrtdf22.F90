@@ -60,13 +60,13 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
   !     *
   use phys_consts, only : grav, rgas, cpres, hs, hv, pi, tvfa, t1s, &
                           rw1, rw2, rw3, ri1, ri2, ri3, vkc, vmin
-  use phys_parm_defs, only : ap_vrtdf_rkxmin, &         ! background vertical diffusivity of tracers (vrtdf22) \f$[m s^{-2}]\f$   
-                             ap_vrtdf_rkmn, &           ! background vertical diffusivity of momentum (vrtdf22) \f$[m s^{-2}]\f$  
-                             ap_vrtdf_rkhmin, &         ! background vertical diffusivity of temperature (vrtd22) \f$[m s^{-2}]\f$ 
-                             ap_vrtdf_rkqmin, &         ! background vertical diffusivity of moisture (vrtdf22) \f$[m s^{-2}]\f$  
-                             ap_vrtdf_xlmin, &          ! minimal turbulent mixing length (vrtdf22) \f$[m]\f$ 
-                             ap_vrtdf_almc_min_land, &  ! Asymptotic cloudy mixing length over land (vrtdf22) \f$[m]\f$  
-                             ap_vrtdf_almc_min_ocean, & ! Asymptotic cloudy mixing length over ocean (vrtdf22) \f$[m]\f$  
+  use phys_parm_defs, only : ap_vrtdf_rkxmin, &         ! background vertical diffusivity of tracers (vrtdf22) \f$[m s^{-2}]\f$
+                             ap_vrtdf_rkmn, &           ! background vertical diffusivity of momentum (vrtdf22) \f$[m s^{-2}]\f$
+                             ap_vrtdf_rkhmin, &         ! background vertical diffusivity of temperature (vrtd22) \f$[m s^{-2}]\f$
+                             ap_vrtdf_rkqmin, &         ! background vertical diffusivity of moisture (vrtdf22) \f$[m s^{-2}]\f$
+                             ap_vrtdf_xlmin, &          ! minimal turbulent mixing length (vrtdf22) \f$[m]\f$
+                             ap_vrtdf_almc_min_land, &  ! Asymptotic cloudy mixing length over land (vrtdf22) \f$[m]\f$
+                             ap_vrtdf_almc_min_ocean, & ! Asymptotic cloudy mixing length over ocean (vrtdf22) \f$[m]\f$
                              ap_vrtdf_riinf, &          ! Asymptotic flux Richardson number for stability cut-off (vrtdf22) \f$[]\f$
                              ap_vrtdf_prandtl_max       ! Maximum Prandtl number (vrtdf22) \f$[]\f$
 
@@ -478,7 +478,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
   !     * note that the following is all contained in the tiling loop,
   !     * due to dependance on tiled input fields !
   !
-  do nt = 1,ntilend
+  tiling_loop: do nt = 1,ntilend
     !
     !     * set input fields according to value of "ITILVRT".
     !
@@ -518,7 +518,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
     !
     !     * skip calculations if no tiled points in this pass.
     !
-    if (faretot == 0.) go to 800
+    if (faretot == 0.) cycle tiling_loop
     !
     !     * reset work fields to input fields.
     !
@@ -778,14 +778,14 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
       rkhmn = ap_vrtdf_rkmn
       rkqmn = ap_vrtdf_rkmn
       rkxmin(:) = ap_vrtdf_rkmn
-    else if ( trim(phys_options%scheme_min_background_vrtdf) == "variable" ) then  
+    else if ( trim(phys_options%scheme_min_background_vrtdf) == "variable" ) then
       rkmn=ap_vrtdf_rkmn
       rkhmn=ap_vrtdf_rkhmin
       rkqmn=ap_vrtdf_rkqmin
       rkxmin(:)=ap_vrtdf_rkxmin
-    else 
+    else
       call xit('An undefined scheme for the minmal background diffusion has been declared', -1)
-    end if 
+    end if
     !
     !
     do l = 1,ilev
@@ -1067,8 +1067,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
        ilmorol(il) = ilmorol(il) + moleninv(il)*fare(il)
     end do
 
-800 continue   ! end of tiling loop !
-  end do ! loop 800
+  end do tiling_loop
   !
   !     * calculate the new prognostic thermodynamic values.
   !
@@ -1108,10 +1107,10 @@ end subroutine vrtdf22
 !! Changes made before git 2018 and git version control can be found \ref vrtdf22_change_log "here" while changes after
 !! this time can be found in git (logs and histories)
 !!
-!> \file 
+!> \file
 !> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
-!! 
-!!<table> 
+!!
+!!<table>
 !!<caption id="vrtdf22_change_log">Changelog for vrtdf22</caption>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
 !!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>

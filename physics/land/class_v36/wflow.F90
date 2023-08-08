@@ -123,197 +123,197 @@ subroutine wflow(wmove,tmove,lzf,ninf,trmdr,tpond,zpond, &
     end do
   end do ! loop 75
   !
-100 continue
-
-  !     * beginning of iteration sequence.
-  !     * set or reset number of points to be processed on the current
-  !     * latitude circle(s).
-  !
-  npnts=0
-  !
-  !     * if the water content of the current soil layer equals or exceeds
-  !     * the water content behind the wetting front, instantaneously
-  !     * relocate wetting front to bottom of current soil layer
-  !     * re-evaluate infiltration parameters, update water movement
-  !     * matrix, set switch "ISIMP" to 1 and drop to end of iteration
-  !     * loop.
-  !     * (some arrays are gathered (on lzf) to avoid multiple indirect-
-  !     * addressing references in the ensuing loops.)
-  !
-  do i=il1,il2
-    if (iter(i)==1) then
-      thlnlz(i)=thlinf(i,lzf(i))
-      thlqlz(i)=thliqx(i,lzf(i))
-      if (thlqlz(i)>(thlnlz(i)-1.0e-6) .and. lzf(i)<igp1 &
-          .and. thlqlz(i)>0.0001) then
-        zf(i)=zbotx(i,lzf(i))
-        wmove(i,ninf(i))=thlqlz(i)*delzx(i,lzf(i))
-        tmove(i,ninf(i))=tbarwx(i,lzf(i))
-        finf=grkinf(i,lzf(i))*(zf(i)+zpond(i)+psif (i,lzf(i)))/ &
-                  zf(i)
-        fmax(i)=min(fmax(i),finf)
-        lzf(i)=lzf(i)+1
-        ninf(i)=ninf(i)+1
-        isimp(i)=1
-      else
-        isimp(i)=0
-      end if
-    else
-      isimp(i)=0
-    end if
-  end do ! loop 200
-  !
-  !     * infiltration calculations taking finite time. set timestep of
-  !     * current iteration pass and check hydraulic conductivity of
-  !     * current soil layer. if zero, recalculate pond depth and pond
-  !     * temperature and set "ISIMP" to -1; else set "ISIMP" to -2.
-  !
-  do i=il1,il2
-    if (iter(i)==1 .and. isimp(i)/=1) then
-      dtflow(i)=min(trmdr(i),120.)
-      if (grkinf(i,lzf(i))>1.0e-12) then
-        isimp(i)=-2
-      else
-        tpond(i)=(zpond(i)*tpond(i)+r(i)*dtflow(i)*tr(i))/ &
-                      (zpond(i)+r(i)*dtflow(i))
-        if (abs(r(i)-evap(i))>1.0e-11) then
-          zptest=zpond(i)+(r(i)-evap(i))*dtflow(i)
-        else
-          zptest=zpond(i)
-        end if
-        if (zptest<0.) then
-          dtflow(i)=zpond(i)/(evap(i)-r(i))
-          zpond(i)=0.0
-        else
-          zpond(i)=zptest
-        end if
-        isimp(i)=-1
-      end if
-    end if
-  end do ! loop 300
-  !
-  !     * "ISIMP"=-2: normal saturated infiltration under piston-flow
-  !     * conditions. calculate current infiltration rate (finf); water
-  !     * infiltrating during current iteration pass (winf); soil water
-  !     * displaced into empty pores ahead of wetting front (wdisp)
-  !     * and soil water overtaken by displaced soil water (wabs).
-  !     * re-evaluate pond temperature and pond depth; update water
-  !     * movement matrix; adjust current position of wetting front.
-  !
-  do i=il1,il2
-    if (iter(i)==1 .and. isimp(i)==-2) then
-      if (lzf(i)<igp1) then
-        if (zf(i)>1.0e-7) then
-          finf=grkinf(i,lzf(i))*(zf(i)+zpond(i)+ &
-                      psif (i,lzf(i)))/zf(i)
-        else
-          finf=grkinf(i,1)
-        end if
-      else
-        finf=grkinf(i,lzf(i))*(zf(i)+zpond(i))/zf(i)
-      end if
-      if (zpond(i)<1.0e-8 .and. finf>r(i))      finf=r(i)
-      if (finf>fmax(i)) finf=fmax(i)
-      winf=finf*dtflow(i)
-      if (lzf(i)<igp1) then
-        dzf(i)=winf/thlnlz(i)
-        wdisp(i)=dzf(i)*thlqlz(i)
-        dzdisp(i)=wdisp(i)/(thlnlz(i)-thlqlz(i))
-        wabs(i)=dzdisp(i)*thlqlz(i)
-        if ((zf(i)+dzf(i)+dzdisp(i))>zbotx(i,lzf(i))) then
-          dtflow(i)=(zbotx(i,lzf(i))-zf(i))/ &
-                          (finf/thlnlz(i)+ &
-                          (finf*thlqlz(i))/ &
-                          (thlnlz(i)* &
-                          (thlnlz(i)-thlqlz(i))))
-          winf=finf*dtflow(i)
-          dzf(i)=winf/thlnlz(i)
-          wdisp(i)=dzf(i)*thlqlz(i)
-          dzdisp(i)=wdisp(i)/(thlnlz(i)-thlqlz(i))
-          wabs(i)=dzdisp(i)*thlqlz(i)
-        end if
-      end if
-      if (zpond(i)+r(i)*dtflow(i)>1.0e-8) then
-        tpond(i)=(zpond(i)*tpond(i)+r(i)*dtflow(i)*tr(i))/ &
-                      (zpond(i)+r(i)*dtflow(i))
-      end if
-      if (abs(r(i)-finf-evap(i))>1.0e-11) then
-        zptest=zpond(i)+r(i)*dtflow(i)-winf-evap(i)* &
-                    dtflow(i)
-      else
-        zptest=zpond(i)
-      end if
-      if (zptest<0.) then
-        dtflow(i)=zpond(i)/(finf+evap(i)-r(i))
-        winf=finf*dtflow(i)
-        zpond(i)=0.0
-        if (lzf(i)<igp1) then
-          dzf(i)=winf/thlnlz(i)
-          wdisp(i)=dzf(i)*thlqlz(i)
-          dzdisp(i)=wdisp(i)/(thlnlz(i)-thlqlz(i))
-          wabs(i)=dzdisp(i)*thlqlz(i)
-        end if
-      else
-        zpond(i)=zptest
-      end if
-      if ((wmove(i,1)+winf)>0.) then
-        tmove(i,1)=(wmove(i,1)*tmove(i,1)+winf*tpond(i))/ &
-                       (wmove(i,1)+winf)
-      end if
-      wmove(i,1)=wmove(i,1)+winf
-    end if
-  end do ! loop 400
-  !
-  !     * (this portion of the above do-loop was split off on the cray
-  !     * because it would not vectorize. one might try and re-combine
-  !     * it on the sx-3 (goes in first part of if block)).
-  !
-  do i=il1,il2
-    if (iter(i)==1 .and. isimp(i)==-2 .and. &
-        lzf(i)<igp1) then
-      wmove(i,ninf(i))=wmove(i,ninf(i))+wdisp(i)+wabs(i)
-      zf(i)=zf(i)+dzf(i)+dzdisp(i)
-    end if
-  end do ! loop 450
-  !
-  !     * calculate remaining iteration time; re-evaluate infiltration
-  !     * parameters.
-  !
-  do i=il1,il2
-    if (iter(i)==1 .and. isimp(i)/=1) then
-      trmdr(i)=trmdr(i)-dtflow(i)
-      if (abs(zf(i)-zbotx(i,lzf(i)))<1.0e-6 .and. &
-          trmdr(i)>0. .and. lzf(i)<igp1 .and. &
-          thlqlz(i)>0.0001) then
-        finf=grkinf(i,lzf(i))*(zbotx(i,lzf(i))+zpond(i)+ &
-                  psif (i,lzf(i)))/zbotx(i,lzf(i))
-        fmax(i)=min(fmax(i),finf)
-        lzf(i)=lzf(i)+1
-        ninf(i)=ninf(i)+1
-        tmove(i,ninf(i))=tbarwx(i,lzf(i))
-      end if
-    end if
-  end do ! loop 500
-  !
-  !     * increment iteration counter ("NIT") and see if any points still
-  !     * remain to be done (using "NPNTS"). if so, return to beginning
-  !     * to complete these remaining points.
-  !
-  nit=nit+1
-  !
-  do i=il1,il2
-    if (igrn(i)>0) then
-      if (nit<=nend(i) .and. iter(i)==1 .and. &
-          (zpond(i)>1.0e-8 .or. r(i)>0.)  .and. &
-          trmdr(i)>0.) then
-        npnts=npnts+1
-      else
-        iter(i)=0
-      end if
-    end if
-  end do ! loop 600
-  !
-  if (npnts>0)                                         go to 100
+  npnts = 1
+  do while (npnts > 0)
+     !     * beginning of iteration sequence.
+     !     * set or reset number of points to be processed on the current
+     !     * latitude circle(s).
+     !
+     npnts=0
+     !
+     !     * if the water content of the current soil layer equals or exceeds
+     !     * the water content behind the wetting front, instantaneously
+     !     * relocate wetting front to bottom of current soil layer
+     !     * re-evaluate infiltration parameters, update water movement
+     !     * matrix, set switch "ISIMP" to 1 and drop to end of iteration
+     !     * loop.
+     !     * (some arrays are gathered (on lzf) to avoid multiple indirect-
+     !     * addressing references in the ensuing loops.)
+     !
+     do i=il1,il2
+       if (iter(i)==1) then
+         thlnlz(i)=thlinf(i,lzf(i))
+         thlqlz(i)=thliqx(i,lzf(i))
+         if (thlqlz(i)>(thlnlz(i)-1.0e-6) .and. lzf(i)<igp1 &
+             .and. thlqlz(i)>0.0001) then
+           zf(i)=zbotx(i,lzf(i))
+           wmove(i,ninf(i))=thlqlz(i)*delzx(i,lzf(i))
+           tmove(i,ninf(i))=tbarwx(i,lzf(i))
+           finf=grkinf(i,lzf(i))*(zf(i)+zpond(i)+psif (i,lzf(i)))/ &
+                     zf(i)
+           fmax(i)=min(fmax(i),finf)
+           lzf(i)=lzf(i)+1
+           ninf(i)=ninf(i)+1
+           isimp(i)=1
+         else
+           isimp(i)=0
+         end if
+       else
+         isimp(i)=0
+       end if
+     end do ! loop 200
+     !
+     !     * infiltration calculations taking finite time. set timestep of
+     !     * current iteration pass and check hydraulic conductivity of
+     !     * current soil layer. if zero, recalculate pond depth and pond
+     !     * temperature and set "ISIMP" to -1; else set "ISIMP" to -2.
+     !
+     do i=il1,il2
+       if (iter(i)==1 .and. isimp(i)/=1) then
+         dtflow(i)=min(trmdr(i),120.)
+         if (grkinf(i,lzf(i))>1.0e-12) then
+           isimp(i)=-2
+         else
+           tpond(i)=(zpond(i)*tpond(i)+r(i)*dtflow(i)*tr(i))/ &
+                         (zpond(i)+r(i)*dtflow(i))
+           if (abs(r(i)-evap(i))>1.0e-11) then
+             zptest=zpond(i)+(r(i)-evap(i))*dtflow(i)
+           else
+             zptest=zpond(i)
+           end if
+           if (zptest<0.) then
+             dtflow(i)=zpond(i)/(evap(i)-r(i))
+             zpond(i)=0.0
+           else
+             zpond(i)=zptest
+           end if
+           isimp(i)=-1
+         end if
+       end if
+     end do ! loop 300
+     !
+     !     * "ISIMP"=-2: normal saturated infiltration under piston-flow
+     !     * conditions. calculate current infiltration rate (finf); water
+     !     * infiltrating during current iteration pass (winf); soil water
+     !     * displaced into empty pores ahead of wetting front (wdisp)
+     !     * and soil water overtaken by displaced soil water (wabs).
+     !     * re-evaluate pond temperature and pond depth; update water
+     !     * movement matrix; adjust current position of wetting front.
+     !
+     do i=il1,il2
+       if (iter(i)==1 .and. isimp(i)==-2) then
+         if (lzf(i)<igp1) then
+           if (zf(i)>1.0e-7) then
+             finf=grkinf(i,lzf(i))*(zf(i)+zpond(i)+ &
+                         psif (i,lzf(i)))/zf(i)
+           else
+             finf=grkinf(i,1)
+           end if
+         else
+           finf=grkinf(i,lzf(i))*(zf(i)+zpond(i))/zf(i)
+         end if
+         if (zpond(i)<1.0e-8 .and. finf>r(i))      finf=r(i)
+         if (finf>fmax(i)) finf=fmax(i)
+         winf=finf*dtflow(i)
+         if (lzf(i)<igp1) then
+           dzf(i)=winf/thlnlz(i)
+           wdisp(i)=dzf(i)*thlqlz(i)
+           dzdisp(i)=wdisp(i)/(thlnlz(i)-thlqlz(i))
+           wabs(i)=dzdisp(i)*thlqlz(i)
+           if ((zf(i)+dzf(i)+dzdisp(i))>zbotx(i,lzf(i))) then
+             dtflow(i)=(zbotx(i,lzf(i))-zf(i))/ &
+                             (finf/thlnlz(i)+ &
+                             (finf*thlqlz(i))/ &
+                             (thlnlz(i)* &
+                             (thlnlz(i)-thlqlz(i))))
+             winf=finf*dtflow(i)
+             dzf(i)=winf/thlnlz(i)
+             wdisp(i)=dzf(i)*thlqlz(i)
+             dzdisp(i)=wdisp(i)/(thlnlz(i)-thlqlz(i))
+             wabs(i)=dzdisp(i)*thlqlz(i)
+           end if
+         end if
+         if (zpond(i)+r(i)*dtflow(i)>1.0e-8) then
+           tpond(i)=(zpond(i)*tpond(i)+r(i)*dtflow(i)*tr(i))/ &
+                         (zpond(i)+r(i)*dtflow(i))
+         end if
+         if (abs(r(i)-finf-evap(i))>1.0e-11) then
+           zptest=zpond(i)+r(i)*dtflow(i)-winf-evap(i)* &
+                       dtflow(i)
+         else
+           zptest=zpond(i)
+         end if
+         if (zptest<0.) then
+           dtflow(i)=zpond(i)/(finf+evap(i)-r(i))
+           winf=finf*dtflow(i)
+           zpond(i)=0.0
+           if (lzf(i)<igp1) then
+             dzf(i)=winf/thlnlz(i)
+             wdisp(i)=dzf(i)*thlqlz(i)
+             dzdisp(i)=wdisp(i)/(thlnlz(i)-thlqlz(i))
+             wabs(i)=dzdisp(i)*thlqlz(i)
+           end if
+         else
+           zpond(i)=zptest
+         end if
+         if ((wmove(i,1)+winf)>0.) then
+           tmove(i,1)=(wmove(i,1)*tmove(i,1)+winf*tpond(i))/ &
+                          (wmove(i,1)+winf)
+         end if
+         wmove(i,1)=wmove(i,1)+winf
+       end if
+     end do ! loop 400
+     !
+     !     * (this portion of the above do-loop was split off on the cray
+     !     * because it would not vectorize. one might try and re-combine
+     !     * it on the sx-3 (goes in first part of if block)).
+     !
+     do i=il1,il2
+       if (iter(i)==1 .and. isimp(i)==-2 .and. &
+           lzf(i)<igp1) then
+         wmove(i,ninf(i))=wmove(i,ninf(i))+wdisp(i)+wabs(i)
+         zf(i)=zf(i)+dzf(i)+dzdisp(i)
+       end if
+     end do ! loop 450
+     !
+     !     * calculate remaining iteration time; re-evaluate infiltration
+     !     * parameters.
+     !
+     do i=il1,il2
+       if (iter(i)==1 .and. isimp(i)/=1) then
+         trmdr(i)=trmdr(i)-dtflow(i)
+         if (abs(zf(i)-zbotx(i,lzf(i)))<1.0e-6 .and. &
+             trmdr(i)>0. .and. lzf(i)<igp1 .and. &
+             thlqlz(i)>0.0001) then
+           finf=grkinf(i,lzf(i))*(zbotx(i,lzf(i))+zpond(i)+ &
+                     psif (i,lzf(i)))/zbotx(i,lzf(i))
+           fmax(i)=min(fmax(i),finf)
+           lzf(i)=lzf(i)+1
+           ninf(i)=ninf(i)+1
+           tmove(i,ninf(i))=tbarwx(i,lzf(i))
+         end if
+       end if
+     end do ! loop 500
+     !
+     !     * increment iteration counter ("NIT") and see if any points still
+     !     * remain to be done (using "NPNTS"). if so, return to beginning
+     !     * to complete these remaining points.
+     !
+     nit=nit+1
+     !
+     do i=il1,il2
+       if (igrn(i)>0) then
+         if (nit<=nend(i) .and. iter(i)==1 .and. &
+             (zpond(i)>1.0e-8 .or. r(i)>0.)  .and. &
+             trmdr(i)>0.) then
+           npnts=npnts+1
+         else
+           iter(i)=0
+         end if
+       end if
+     end do ! loop 600
+     !
+  end do
   !
   return
 end subroutine wflow

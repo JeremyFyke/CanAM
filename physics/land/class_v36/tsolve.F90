@@ -338,205 +338,207 @@ subroutine tsolve(isnow,fi, &
   !     * loop is repeated until solutions have been found for all points
   !     * on the current latitude circle(s).
   !
-100 continue
-  !
-  numit=0
-  nit=0
-  do i=il1,il2
-    if (fi(i)>0. .and. iter(i)==1) then
-      nit=nit+1
-      cfluxm(i)=cflux(i)
-      if (tzero(i)>=tfrez) then
-        a(i)=17.269
-        b(i)=35.86
-      else
-        a(i)=21.874
-        b(i)=7.66
-      end if
-      wzero(i)=0.622*611.0*exp(a(i)*(tzero(i)-tfrez)/ &
-               (tzero(i)-b(i)))/padry(i)
-      q0sat(i)=wzero(i)/(1.0+wzero(i))
-      if (iwater(i)>0) then
-        evbeta(i)=1.0
-        qzero(i)=q0sat(i)
-      else
-        evbeta(i)=cevap(i)
-        qzero(i)=evbeta(i)*q0sat(i)+(1.0-evbeta(i))*qa(i)
-        if (qzero(i)>qa(i) .and. ievap(i)==0) then
-          evbeta(i)=0.0
-          qzero(i)=qa(i)
-        end if
-      end if
-      tvirts(i)=tzero(i)*(1.0+0.61*qzero(i))
-    end if
-  end do ! loop 150
-  !
-  if (nit>0) then
-    !
-    !     * calculate surface drag coefficients (stability-dependent) and
-    !     * other related quantities.
-    !
-    if (islfd<2) then
-      call drcoef (cdm,z0_momentum,z0_heat,cdh,rib,cflux,qzero,qa,zosclm,zosclh, &
-                         crib,tvirts,tvirta,va,fi,iter, &
-                         ilg,il1,il2)
-    else
-      call flxsurfz(cdm,cdh,cflux,rib,ftemp,fvap,ilmo, &
-                          ue,fcor,tpota,qa,zrslfm,zrslfh,va, &
-                          tzero,qzero,h,zom,zoh, &
-                          lzz0,lzz0t,fm,fh,ilg,il1,il2,fi,iter,jl)
-    end if
-    !
-    !     * remaining calculations.
-    !
-    do i=il1,il2
-      if (fi(i)>0. .and. iter(i)==1) then
-        qlwout(i)=sbc*tzero(i)*tzero(i)*tzero(i)*tzero(i)
-        if (tzero(i)<tpota(i)) then
-          qsens(i)=(rhoair(i)*sphair*cflux(i)+ezero)*(tzero(i)- &
-                 tpota(i))
-        else
-          qsens(i)=rhoair(i)*sphair*cflux(i)*(tzero(i)- &
-                 tpota(i))
-        end if
-        evap(i)=rhoair(i)*cflux(i)*(qzero(i)-qa(i))
-        if (evap(i)>evpmax(i)) evap(i)=evpmax(i)
-        qevap(i)=cphch(i)*evap(i)
-        gzero(i)=gcoeff(i)*tzero(i)+gconst(i)
-        resid(i)=qswnet(i)+qlwin(i)-qlwout(i)-qsens(i)-qevap(i)- &
-                  gzero(i)
-        if (abs(resid(i))<5.0)                       iter(i)=0
-        if (abs(tstep(i))< 1.0e-2)                   iter(i)=0
-        if (niter(i)==itermx .and. iter(i)==1)      iter(i)=-1
-      end if
-    end do ! loop 175
-  end if
-  !
-  if (itg<2) then
-    !
-    !     * option #1: bisection iteration method.
-    !
-    if (nit>0) then
-      do i=il1,il2
-        if (fi(i)>0. .and. iter(i)==1) then
-          if (niter(i)==1) then
-            if (resid(i)>0.0) then
-              tzero(i)=tzero(i)+1.0
-            else
-              tzero(i)=tzero(i)-1.0
-            end if
-          else
-            if ((resid(i)>0. .and. tstep(i)<0.) .or. &
-                (resid(i)<0. .and. tstep(i)>0.)) then
-              tstep(i)=-tstep(i)/2.0
-            end if
-            tzero(i)=tzero(i)+tstep(i)
-          end if
-        end if
-        !
-        if (fi(i)>0. .and. iter(i)==1) then
-          niter(i)=niter(i)+1
-          numit=numit+1
-        end if
-      end do ! loop 180
-    end if
-    !
-    !     do 185 i=il1,il2
-    !         if (fi(i)>0. .and. iter(i)==-1)                      then
-    !             write(6,6250) i,jl,resid(i),tzero(i),rib(i)
-    ! 6250         FORMAT('0GROUND ITERATION LIMIT',3X,2I3,3(F8.2,E12.4))
-    !         end if
-    ! 185 continue
-    !
-    if (numit>0)                                    go to 100
-    !
-  else
-    !
-    !     * option #2: newton-raphson iteration method.
-    !
-    if (nit>0) then
-      do i=il1,il2
-        if (fi(i)>0. .and. iter(i)==1) then
-          if (niter(i)>1) then
-            dcflux=(cflux(i)-cfluxm(i))/ &
-                 sign(max(.001,abs(tstep(i))),tstep(i))
-            if (abs(tvirta(i)-tvirts(i))<0.4) &
-                dcflux=max(dcflux,0.8*dcflxm(i))
-            dcflxm(i)=dcflux
-          else
-            dcflux=0.
-          end if
-          drdt0= -4.0*sbc*tzero(i)**3 &
-                     -rhoair(i)*sphair*(cflux(i)+max(0.,tzero(i)-tpota(i)) &
-                     *dcflux) -gcoeff(i) &
-                     +cphch(i)*rhoair(i)*(cflux(i)*wzero(i)*a(i) &
-                     *evbeta(i)*(b(i)-tfrez)/((tzero(i)-b(i))* &
-                     (1.0+wzero(i)))**2-(qzero(i)-qa(i))*dcflux)
-          tstep(i)=-resid(i)/drdt0
-          tstep(i)=max(-10.,min(5.,tstep(i)))
-          tzero(i)=tzero(i)+tstep(i)
-          niter(i)=niter(i)+1
-          numit=numit+1
-        end if
-      end do ! loop 190
-    end if
-    !
-    if (numit>0)                                    go to 100
-    !
-    !     * if convergence has not been reached, calculate temperature and
-    !     * fluxes assuming neutral stability.
-    !
-    do i=il1,il2
-      numit=0
-      jevap(i)=0
-      if (fi(i)>0. .and.iter(i)==-1) then
-        tzerot=tvirta(i)/(1.0+0.61*qzero(i))
-        if (abs(resid(i))>50.) then
-          tzero(i)=tzerot
-          if (tzero(i)>=tfrez) then
-            a(i)=17.269
-            b(i)=35.86
-          else
-            a(i)=21.874
-            b(i)=7.66
-          end if
-          wzero(i)=0.622*611.0*exp(a(i)*(tzero(i)-tfrez)/ &
-                 (tzero(i)-b(i)))/padry(i)
-          q0sat(i)=wzero(i)/(1.0+wzero(i))
-          qzero(i)=evbeta(i)*q0sat(i)+(1.0-evbeta(i))*qa(i)
-          qlwout(i)=sbc*tzero(i)*tzero(i)*tzero(i)*tzero(i)
-          gzero(i)=gcoeff(i)*tzero(i)+gconst(i)
-          resid(i)=qswnet(i)+qlwin(i)-qlwout(i)-gzero(i)
-          if (resid(i)>0.) then
-            qevap(i)=resid(i)
-          else
-            qevap(i)=resid(i)*0.5
-          end if
-          if (ievap(i)==0) qevap(i)=0.0
-          qsens(i)=resid(i)-qevap(i)
-          resid(i)=0.
-          evap(i)=qevap(i)/cphch(i)
-          tvirts(i)=tzero(i)*(1.0+0.61*qzero(i))
-          jevap(i)=1
-          numit=numit+1
-        end if
-      end if
-    end do ! loop 195
-    !
-    if (numit>0) then
-      if (islfd<2) then
-        call drcoef (cdm,z0_momentum,z0_heat,cdh,rib,cflux,qzero,qa,zosclm,zosclh, &
-                         crib,tvirts,tvirta,va,fi,jevap, &
-                         ilg,il1,il2)
-      else
-        call flxsurfz(cdm,cdh,cflux,rib,ftemp,fvap,ilmo, &
-                          ue,fcor,tpota,qa,zrslfm,zrslfh,va, &
-                          tzero,qzero,h,zom,zoh, &
-                          lzz0,lzz0t,fm,fh,ilg,il1,il2,fi,jevap,jl)
-      end if
-    end if
-    !
-  end if
+  numit = 1
+  iter_loop: do while (numit > 0)
+     !
+     numit=0
+     nit=0
+     do i=il1,il2
+       if (fi(i)>0. .and. iter(i)==1) then
+         nit=nit+1
+         cfluxm(i)=cflux(i)
+         if (tzero(i)>=tfrez) then
+           a(i)=17.269
+           b(i)=35.86
+         else
+           a(i)=21.874
+           b(i)=7.66
+         end if
+         wzero(i)=0.622*611.0*exp(a(i)*(tzero(i)-tfrez)/ &
+                  (tzero(i)-b(i)))/padry(i)
+         q0sat(i)=wzero(i)/(1.0+wzero(i))
+         if (iwater(i)>0) then
+           evbeta(i)=1.0
+           qzero(i)=q0sat(i)
+         else
+           evbeta(i)=cevap(i)
+           qzero(i)=evbeta(i)*q0sat(i)+(1.0-evbeta(i))*qa(i)
+           if (qzero(i)>qa(i) .and. ievap(i)==0) then
+             evbeta(i)=0.0
+             qzero(i)=qa(i)
+           end if
+         end if
+         tvirts(i)=tzero(i)*(1.0+0.61*qzero(i))
+       end if
+     end do ! loop 150
+     !
+     if (nit>0) then
+       !
+       !     * calculate surface drag coefficients (stability-dependent) and
+       !     * other related quantities.
+       !
+       if (islfd<2) then
+         call drcoef (cdm,z0_momentum,z0_heat,cdh,rib,cflux,qzero,qa,zosclm,zosclh, &
+                            crib,tvirts,tvirta,va,fi,iter, &
+                            ilg,il1,il2)
+       else
+         call flxsurfz(cdm,cdh,cflux,rib,ftemp,fvap,ilmo, &
+                             ue,fcor,tpota,qa,zrslfm,zrslfh,va, &
+                             tzero,qzero,h,zom,zoh, &
+                             lzz0,lzz0t,fm,fh,ilg,il1,il2,fi,iter,jl)
+       end if
+       !
+       !     * remaining calculations.
+       !
+       do i=il1,il2
+         if (fi(i)>0. .and. iter(i)==1) then
+           qlwout(i)=sbc*tzero(i)*tzero(i)*tzero(i)*tzero(i)
+           if (tzero(i)<tpota(i)) then
+             qsens(i)=(rhoair(i)*sphair*cflux(i)+ezero)*(tzero(i)- &
+                    tpota(i))
+           else
+             qsens(i)=rhoair(i)*sphair*cflux(i)*(tzero(i)- &
+                    tpota(i))
+           end if
+           evap(i)=rhoair(i)*cflux(i)*(qzero(i)-qa(i))
+           if (evap(i)>evpmax(i)) evap(i)=evpmax(i)
+           qevap(i)=cphch(i)*evap(i)
+           gzero(i)=gcoeff(i)*tzero(i)+gconst(i)
+           resid(i)=qswnet(i)+qlwin(i)-qlwout(i)-qsens(i)-qevap(i)- &
+                     gzero(i)
+           if (abs(resid(i))<5.0)                       iter(i)=0
+           if (abs(tstep(i))< 1.0e-2)                   iter(i)=0
+           if (niter(i)==itermx .and. iter(i)==1)      iter(i)=-1
+         end if
+       end do ! loop 175
+     end if
+     !
+     if (itg<2) then
+       !
+       !     * option #1: bisection iteration method.
+       !
+       if (nit>0) then
+         do i=il1,il2
+           if (fi(i)>0. .and. iter(i)==1) then
+             if (niter(i)==1) then
+               if (resid(i)>0.0) then
+                 tzero(i)=tzero(i)+1.0
+               else
+                 tzero(i)=tzero(i)-1.0
+               end if
+             else
+               if ((resid(i)>0. .and. tstep(i)<0.) .or. &
+                   (resid(i)<0. .and. tstep(i)>0.)) then
+                 tstep(i)=-tstep(i)/2.0
+               end if
+               tzero(i)=tzero(i)+tstep(i)
+             end if
+           end if
+           !
+           if (fi(i)>0. .and. iter(i)==1) then
+             niter(i)=niter(i)+1
+             numit=numit+1
+           end if
+         end do ! loop 180
+       end if
+       !
+       !     do 185 i=il1,il2
+       !         if (fi(i)>0. .and. iter(i)==-1)                      then
+       !             write(6,6250) i,jl,resid(i),tzero(i),rib(i)
+       ! 6250         FORMAT('0GROUND ITERATION LIMIT',3X,2I3,3(F8.2,E12.4))
+       !         end if
+       ! 185 continue
+       !
+       if (numit > 0) cycle iter_loop
+       !
+     else
+       !
+       !     * option #2: newton-raphson iteration method.
+       !
+       if (nit>0) then
+         do i=il1,il2
+           if (fi(i)>0. .and. iter(i)==1) then
+             if (niter(i)>1) then
+               dcflux=(cflux(i)-cfluxm(i))/ &
+                    sign(max(.001,abs(tstep(i))),tstep(i))
+               if (abs(tvirta(i)-tvirts(i))<0.4) &
+                   dcflux=max(dcflux,0.8*dcflxm(i))
+               dcflxm(i)=dcflux
+             else
+               dcflux=0.
+             end if
+             drdt0= -4.0*sbc*tzero(i)**3 &
+                        -rhoair(i)*sphair*(cflux(i)+max(0.,tzero(i)-tpota(i)) &
+                        *dcflux) -gcoeff(i) &
+                        +cphch(i)*rhoair(i)*(cflux(i)*wzero(i)*a(i) &
+                        *evbeta(i)*(b(i)-tfrez)/((tzero(i)-b(i))* &
+                        (1.0+wzero(i)))**2-(qzero(i)-qa(i))*dcflux)
+             tstep(i)=-resid(i)/drdt0
+             tstep(i)=max(-10.,min(5.,tstep(i)))
+             tzero(i)=tzero(i)+tstep(i)
+             niter(i)=niter(i)+1
+             numit=numit+1
+           end if
+         end do ! loop 190
+       end if
+       !
+       if (numit > 0) cycle iter_loop
+       !
+       !     * if convergence has not been reached, calculate temperature and
+       !     * fluxes assuming neutral stability.
+       !
+       do i=il1,il2
+         numit=0
+         jevap(i)=0
+         if (fi(i)>0. .and.iter(i)==-1) then
+           tzerot=tvirta(i)/(1.0+0.61*qzero(i))
+           if (abs(resid(i))>50.) then
+             tzero(i)=tzerot
+             if (tzero(i)>=tfrez) then
+               a(i)=17.269
+               b(i)=35.86
+             else
+               a(i)=21.874
+               b(i)=7.66
+             end if
+             wzero(i)=0.622*611.0*exp(a(i)*(tzero(i)-tfrez)/ &
+                    (tzero(i)-b(i)))/padry(i)
+             q0sat(i)=wzero(i)/(1.0+wzero(i))
+             qzero(i)=evbeta(i)*q0sat(i)+(1.0-evbeta(i))*qa(i)
+             qlwout(i)=sbc*tzero(i)*tzero(i)*tzero(i)*tzero(i)
+             gzero(i)=gcoeff(i)*tzero(i)+gconst(i)
+             resid(i)=qswnet(i)+qlwin(i)-qlwout(i)-gzero(i)
+             if (resid(i)>0.) then
+               qevap(i)=resid(i)
+             else
+               qevap(i)=resid(i)*0.5
+             end if
+             if (ievap(i)==0) qevap(i)=0.0
+             qsens(i)=resid(i)-qevap(i)
+             resid(i)=0.
+             evap(i)=qevap(i)/cphch(i)
+             tvirts(i)=tzero(i)*(1.0+0.61*qzero(i))
+             jevap(i)=1
+             numit=numit+1
+           end if
+         end if
+       end do ! loop 195
+       !
+       if (numit>0) then
+         if (islfd<2) then
+           call drcoef (cdm,z0_momentum,z0_heat,cdh,rib,cflux,qzero,qa,zosclm,zosclh, &
+                            crib,tvirts,tvirta,va,fi,jevap, &
+                            ilg,il1,il2)
+         else
+           call flxsurfz(cdm,cdh,cflux,rib,ftemp,fvap,ilmo, &
+                             ue,fcor,tpota,qa,zrslfm,zrslfh,va, &
+                             tzero,qzero,h,zom,zoh, &
+                             lzz0,lzz0t,fm,fh,ilg,il1,il2,fi,jevap,jl)
+         end if
+       end if
+       !
+     end if
+  end do iter_loop
   !
   !     * check for bad iteration temperatures.
   !

@@ -223,9 +223,9 @@
           xmmrf = (xmmr-6.0e-13) * 0.5 * (1.0 + cos(36.0*(prx1-0.34907)/5.0)) &
                 + 6.0e-13
         endif
-        pa%xsfxrow(il,nn) = (xmmrf-xrow(il,ilev+1,nn)) &
+        pa%xsfxrow(il,nn) = (xmmrf-xrow(il,ilev,nn)) &
                           * (dshj(il,ilev)*pressg(il)) / facsf
-        xrow(il,ilev+1,nn) = xmmrf
+        xrow(il,ilev,nn) = xmmrf
       enddo
     endif
   enddo  ! end loop NN over NTRAC tracers
@@ -346,13 +346,13 @@
                  pa%flndrow, fwatrow, fnrol, pa%spotrow, pa%st01row,             &
                  pa%st02row, pa%st03row, pa%st04row, pa%st06row,                 &
                  pa%st13row, pa%st14row, pa%st15row, pa%st16row,                 &
-                 pa%st17row, pa%suz0row, pa%pdsfrow, phys_diag%xtradust,      &
+                 pa%st17row, pa%suz0row, pa%pdsfrow, phys_diag%xtradust,         &
                  fallrox, fa10rox, fa2rox, fa1rox, duwdrox, dustrox, duthrox,    &
                  usmkrox, esdrox, bsfrac, smfrac,                                &
-                 phys_options%pla, sicn_crt, phys_diag%xtrachem,              &
+                 phys_options%pla, sicn_crt, phys_diag%xtrachem,                 &
                  phys_options%new_duinit)
 
-  if (phys_diag%xtradust) then
+  if (phys_diag%xtradust .and. (.not. phys_options%pla)) then
      do il = il1, il2
         pa%fallrow(il) = pa%fallrow(il) + fallrox(il) * saverad
         pa%fa10row(il) = pa%fa10row(il) + fa10rox(il) * saverad

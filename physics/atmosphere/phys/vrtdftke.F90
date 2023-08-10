@@ -1653,7 +1653,7 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg, &
     !     * aerosol activation is obtained by applying a scaling factor
     !     * to the velocity standard deviation (scalf).
     !
-    atune=flnd*1.+(1.-flnd)*0.05
+    atune(il1:il2)=flnd(il1:il2)*1.+(1.-flnd(il1:il2))*0.05
     scalf=0.7
     facts=scalf*sqrt(2.*pi)
     do l=1,ilevm

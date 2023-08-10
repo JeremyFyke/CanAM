@@ -14,7 +14,7 @@ contains
   subroutine mamchmf2 (arj, ark, chltrow, chlsrow, chdgrow, csadrow, wflxrow, &
                        emisln, acemphs, sfemrow, vddprow, vdsfrow, sfsaphs,   &
                        ssadphs, qtemp, airrow, delm, delzi, oxlfr, indxtrp,   &
-                       indxlst, dtadv, saverad, kount, il1, il2, msg,        &
+                       indxlst, dtadv, saverad, kount, il1, il2, msg,         &
             qOx, qNOx   , qClOx  , qBrOx   , qHNO3  , qHOx  , qHNO4 , qN2O,   &
            qHBr, qCH4   , qCO    , qCH2O   , qCH3OOH, qH2   , qHCl  , qClONO2,&
          qCFC11, qCFC12 , qCCl4  , qCH3CCl3, qHCFC22, qCH3Cl, qCH3Br, qCHBr3, &
@@ -98,6 +98,7 @@ contains
   ! Local parameters
   integer, parameter :: maxitr = 50    !< maximum number of iterations
   real, parameter :: qcpmin = 1.0e-35  !< minimum mixing ratio
+  real, parameter :: qcpmin2 = 1.0e-30  !< minimum mixing ratio
   real, parameter :: xtol = 5.0e-5     !< convergence criteria
   real, parameter :: eps = 1.0e-30     !< minimum diagonal element of Jacobian
 
@@ -167,35 +168,42 @@ contains
                + 2.0*(qCl2(i,k) + qCl2O2(i,k))
       cBrOxold = qBrO(i,k) + qHOBr(i,k) + qBr(i,k) + qBrCl(i,k) + qBrONO2(i,k)
 
-      an2(1,i,k)  = qO3P(i,k)*qOx(i,k)/cOxold
-      an2(2,i,k)  = qO3(i,k)*qOx(i,k)/cOxold
-      an2(3,i,k)  = qO1D(i,k)*qOx(i,k)/cOxold
-      an2(4,i,k)  = qH(i,k)*qHOx(i,k)/cHOxold
-      an2(5,i,k)  = qOH(i,k)*qHOx(i,k)/cHOxold
-      an2(6,i,k)  = qHO2(i,k)*qHOx(i,k)/cHOxold
+      ! Add qcpmin to avoid division by zero
+      cOxold   = qOx(i,k) / (cOxold + qcpmin2)
+      cHOxold  = qHOx(i,k) / (cHOxold + qcpmin2)
+      cNOxold  = qNOx(i,k) / (cNOxold + qcpmin2)
+      cClOxold = qClOx(i,k) / (cClOxold + qcpmin2)
+      cBrOxold = qBrOx(i,k) / (cBrOxold + qcpmin2)
+
+      an2(1,i,k)  = qO3P(i,k)*cOxold
+      an2(2,i,k)  = qO3(i,k)*cOxold
+      an2(3,i,k)  = qO1D(i,k)*cOxold
+      an2(4,i,k)  = qH(i,k)*cHOxold
+      an2(5,i,k)  = qOH(i,k)*cHOxold
+      an2(6,i,k)  = qHO2(i,k)*cHOxold
       an2(7,i,k)  = qHNO4(i,k)
-      an2(8,i,k)  = qNO(i,k)*qNOx(i,k)/cNOxold
-      an2(9,i,k)  = qNO2(i,k)*qNOx(i,k)/cNOxold
-      an2(10,i,k) = qNO3(i,k)*qNOx(i,k)/cNOxold
-      an2(11,i,k) = qN2O5(i,k)*qNOx(i,k)/cNOxold
-      an2(12,i,k) = qCl(i,k)*qClOx(i,k)/cClOxold
-      an2(13,i,k) = qClO(i,k)*qClOx(i,k)/cClOxold
+      an2(8,i,k)  = qNO(i,k)*cNOxold
+      an2(9,i,k)  = qNO2(i,k)*cNOxold
+      an2(10,i,k) = qNO3(i,k)*cNOxold
+      an2(11,i,k) = qN2O5(i,k)*cNOxold
+      an2(12,i,k) = qCl(i,k)*cClOxold
+      an2(13,i,k) = qClO(i,k)*cClOxold
       an2(14,i,k) = qClONO2(i,k)
-      an2(15,i,k) = qHOCl(i,k)*qClOx(i,k)/cClOxold
+      an2(15,i,k) = qHOCl(i,k)*cClOxold
       an2(16,i,k) = qHCl(i,k)
-      an2(17,i,k) = qCl2O2(i,k)*qClOx(i,k)/cClOxold
-      an2(18,i,k) = qCl2(i,k)*qClOx(i,k)/cClOxold
-      an2(19,i,k) = qOClO(i,k)*qClOx(i,k)/cClOxold
-      an2(20,i,k) = qBr(i,k)*qBrOx(i,k)/cBrOxold
-      an2(21,i,k) = qBrO(i,k)*qBrOx(i,k)/cBrOxold
-      an2(22,i,k) = qBrCl(i,k)*qBrOx(i,k)/cBrOxold
-      an2(23,i,k) = qBrONO2(i,k)*qBrOx(i,k)/cBrOxold
+      an2(17,i,k) = qCl2O2(i,k)*cClOxold
+      an2(18,i,k) = qCl2(i,k)*cClOxold
+      an2(19,i,k) = qOClO(i,k)*cClOxold
+      an2(20,i,k) = qBr(i,k)*cBrOxold
+      an2(21,i,k) = qBrO(i,k)*cBrOxold
+      an2(22,i,k) = qBrCl(i,k)*cBrOxold
+      an2(23,i,k) = qBrONO2(i,k)*cBrOxold
       an2(24,i,k) = qHBr(i,k)
-      an2(25,i,k) = qHOBr(i,k)*qBrOx(i,k)/cBrOxold
+      an2(25,i,k) = qHOBr(i,k)*cBrOxold
       an2(26,i,k) = qCH3O2(i,k)
       an2(27,i,k) = qH2O(i,k)
       an2(28,i,k) = qHNO3(i,k)
-      an2(29,i,k) = qH2O2(i,k)*qHOx(i,k)/cHOxold
+      an2(29,i,k) = qH2O2(i,k)*cHOxold
       an2(30,i,k) = qN2O(i,k)
       an2(31,i,k) = qCH4(i,k)
       an2(32,i,k) = qCH2O(i,k)
@@ -258,6 +266,8 @@ contains
     enddo
   enddo
 
+  an3(:, :, 11:12) = qcpmin   ! Initialize
+
   do k = jphcsta, jphcsto
     do i = il1, il2
       an2(27,i,k) = qH2O(i,k)  * (1.0-qSH2O(i,k))
@@ -291,7 +301,7 @@ contains
   ! aircraft emissions
   xf1 = 0.95 * 0.5 * dtadv
   xf2 = 0.05 * 0.5 * dtadv
-  do k = msg, ilev
+  do k = msg+1, ilev
     do i = il1, il2
       an2(8,i,k) = an2(8,i,k) + xf1*acemphs(i,k)
       an2(9,i,k) = an2(9,i,k) + xf2*acemphs(i,k)

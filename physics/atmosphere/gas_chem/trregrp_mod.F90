@@ -12,43 +12,45 @@ public :: trregrpa, trregrpb
 contains
 
 ! ------------------------------------------------------------------------------
-subroutine trregrpa (xg, xaddrol, tmin, il1, il2)
+subroutine trregrpa (xg, xaddrol, il1, il2)
 
-! This subroutine corrects the concentration of certain species coming into 
-! physics by constraining their sum by an additional, more loosely defined 
+! This subroutine corrects the concentration of certain species coming into
+! physics by constraining their sum by an additional, more loosely defined
 ! family.
 !
-! The larger family does occasionally have 'holes', so a special case is 
-! required to deal with the partitioning to avoid returning extremely small 
+! The larger family does occasionally have 'holes', so a special case is
+! required to deal with the partitioning to avoid returning extremely small
 ! values created by the product of two minimum values.
 !
-! NOTE: the HOLEFIL3 routine is called just before TRREGRPA so that each 
+! NOTE: the HOLEFIL3 routine is called just before TRREGRPA so that each
 !       individual tracer has positive values.
 !
 ! Called by: core18p.F90
 ! ------------------------------------------------------------------------------
 
   use msizes, only : ilg, ilev, ntrac
-  use tracers_info_mod, only: itnx, itny, itn5, itn7, itc4, itcy, itcz, & 
+  use tracers_info_mod, only: itnx, itny, itn5, itn7, itc4, itcy, itcz, &
                               itf1, itf2, itf3, itf4, itf5, itf6, itc7, &
-                              itc9, itbz, itbx, ithb, itcb, itbf, itdb
-  
+                              itc9, itbz, itbx, ithb, itcb, itbf, itdb, &
+                              modl_tracers
+
   implicit none
 
   integer, intent(in) :: il1, il2
 
-  real, dimension(ntrac),          intent(in)     :: tmin
-  real, dimension(ilg,ilev,ntrac), intent(inout)  :: xg
-  real, dimension(ilev,ntrac),     intent(inout)  :: xaddrol
+  real, dimension(ilg,ilev,ntrac), intent(inout) :: xg
+  real, dimension(ilg,ilev,ntrac), intent(out)   :: xaddrol
 
 ! Local variables
   integer :: i, l
 
   real :: wrk1, wrk2
   real, dimension(ilg,ilev) :: trrewrk
+  real, dimension(ntrac)    :: tmin
 
 ! ------------------------------------------------------------------------------
 
+  tmin(1:ntrac) = modl_tracers(1:ntrac)%tmin
 ! NOx, HNO3, HNO4 and ClONO2 are constrained by advected NOy family
   do l=1,ilev
     do i=il1,il2
@@ -96,7 +98,7 @@ subroutine trregrpa (xg, xaddrol, tmin, il1, il2)
     enddo
   enddo
 
-! Apply constraint on reactive chlorine. This correction over-writes the 
+! Apply constraint on reactive chlorine. This correction over-writes the
 ! earlier modification on ClONO2.
   do l = 1, ilev
     do i = il1, il2
@@ -140,7 +142,7 @@ subroutine trregrpa (xg, xaddrol, tmin, il1, il2)
     enddo
   enddo
 
-! BrOy, HBr, CH3Br, CHBr3 and CH2Br2 are constrained by the advected 
+! BrOy, HBr, CH3Br, CHBr3 and CH2Br2 are constrained by the advected
 ! total Br (Brz) family
   do l = 1, ilev
     do i = il1, il2
@@ -163,26 +165,26 @@ subroutine trregrpa (xg, xaddrol, tmin, il1, il2)
     enddo
   enddo
 
-! Set the hole-filling mass to zero to turn off the mass correction for 
+! Set the hole-filling mass to zero to turn off the mass correction for
 ! the species constrained by the larger families
-  xaddrol(:,itnx) = 0.0
-  xaddrol(:,itn5) = 0.0
-  xaddrol(:,itn7) = 0.0
-  xaddrol(:,itc9) = 0.0
-  xaddrol(:,itc7) = 0.0
-  xaddrol(:,itc4) = 0.0
-  xaddrol(:,itcy) = 0.0
-  xaddrol(:,itf1) = 0.0
-  xaddrol(:,itf2) = 0.0
-  xaddrol(:,itf3) = 0.0
-  xaddrol(:,itf4) = 0.0
-  xaddrol(:,itf5) = 0.0
-  xaddrol(:,itf6) = 0.0
-  xaddrol(:,itbx) = 0.0
-  xaddrol(:,ithb) = 0.0
-  xaddrol(:,itcb) = 0.0
-  xaddrol(:,itbf) = 0.0
-  xaddrol(:,itdb) = 0.0
+  xaddrol(:,:,itnx) = 0.0
+  xaddrol(:,:,itn5) = 0.0
+  xaddrol(:,:,itn7) = 0.0
+  xaddrol(:,:,itc9) = 0.0
+  xaddrol(:,:,itc7) = 0.0
+  xaddrol(:,:,itc4) = 0.0
+  xaddrol(:,:,itcy) = 0.0
+  xaddrol(:,:,itf1) = 0.0
+  xaddrol(:,:,itf2) = 0.0
+  xaddrol(:,:,itf3) = 0.0
+  xaddrol(:,:,itf4) = 0.0
+  xaddrol(:,:,itf5) = 0.0
+  xaddrol(:,:,itf6) = 0.0
+  xaddrol(:,:,itbx) = 0.0
+  xaddrol(:,:,ithb) = 0.0
+  xaddrol(:,:,itcb) = 0.0
+  xaddrol(:,:,itbf) = 0.0
+  xaddrol(:,:,itdb) = 0.0
 
   return
 end subroutine trregrpa
@@ -191,7 +193,7 @@ end subroutine trregrpa
 
 subroutine trregrpb (xorow, il1, il2)
 
-! On exiting from physics, the larger families are set as the sum of the 
+! On exiting from physics, the larger families are set as the sum of the
 ! individual advected components.
 !
 ! Advected NOy is the sum of advected NOx, HNO3, HNO4 and ClONO2
@@ -213,7 +215,7 @@ subroutine trregrpb (xorow, il1, il2)
 
   real, dimension(ilg,ilev,ntrac), intent(inout) :: xorow
 
-! Local variables 
+! Local variables
   integer :: i,l
   real :: wrk1
 

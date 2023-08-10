@@ -11,8 +11,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
                     ntra_cnv,iu,iv,inh3,ihno3,io3,ico2, &
                     c0fac,rog,ilg,ilev,il1g,il2g, &
                     msg,dt,neqp,lsvchem,ipam,lstag,pstag,pfstag, &
-  ! Additional optional signature variables for gas-phase chemistry:
-                    chnrya, chnryb, irnpos, switch_gas_chem)
+                    switch_gas_chem)
   !-----------------------------------------------------------------------
   !     * feb 01/2018 - m.lazare.    bugfixes to handle cases where euo~duo.
   !     * feb 10/2015 - k.vonsalzen. new routine for gcm18:
@@ -62,7 +61,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   !-----------------------------------------------------------------------
   use phys_consts, only : grav, rgas, t1s
   use tracers_info_mod, only: modl_tracers, iso2, iso4, ihpo, issa, issc
-  use chem_params_mod, only: jpwetr
+  use chem_params_mod,  only: chnrya, chnryb, irnpos, jpwetr
 
   implicit none
   real, intent(in) :: c0fac
@@ -140,10 +139,6 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   integer, intent(in),dimension(ilg)             :: mx !< Variable description\f$[units]\f$
   integer, intent(in),dimension(ilg)             :: jd !< Variable description\f$[units]\f$
   integer, intent(in),dimension(ilg)             :: ideep !< Variable description\f$[units]\f$
-  !
-  ! Fields required for wet deposition for gas-phase chemical species:
-  integer, dimension(jpwetr), intent(in)         :: irnpos
-  real, dimension(jpwetr), intent(in)            :: chnrya, chnryb
   !
   !==================================================================
   ! physical (adjustable) parameters

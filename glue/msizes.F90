@@ -41,6 +41,7 @@ module msizes
   !     * number of model levels
   integer :: ilev
   integer :: ilevp1
+  integer :: ilevp2
   !     * number of moisture levels
   integer :: levs
 

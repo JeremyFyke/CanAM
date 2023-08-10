@@ -12,7 +12,7 @@ subroutine getctemf (nlu,newfrac,prefrac,c_clim_time, &
   !
   !     * i/o fields:
   !
-  real, intent(in), dimension(ijpak,ntld,icc) :: newfrac
+  real, intent(inout), dimension(ijpak,ntld,icc) :: newfrac
   real, intent(inout), dimension(ijpak,ntld,icc) :: prefrac
   real, intent(inout), dimension(3,2) :: c_clim_time
   !

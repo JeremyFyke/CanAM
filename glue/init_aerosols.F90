@@ -5,7 +5,7 @@
 !! @author D. Akingunola (Spring, 2022)
 !
  subroutine init_aerosols(nucoa, nuact, nurad, input_dir, mynode)
-   use compar,         only : iavgprd, iupdatp, icfrq
+   use compar,         only : iavgprd, iupdatp, icfrq, pamfq
    use compar,         only : kxtra1, kxtra2
    use duparm1,        only : cuscpla
    use agcm_types_mod, only : phys_options
@@ -46,6 +46,7 @@
       iavgprd = iavgprd * phys_options%pam_step_factor
       iupdatp = iupdatp * phys_options%pam_step_factor
       icfrq   = icfrq   * phys_options%pam_step_factor
+      pamfq   = phys_options%pam_step_factor
 
       inquire(file=trim(input_dir)//"/COAGDAT", exist=kcoagd)
       if (.not. kcoagd) then

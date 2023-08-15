@@ -114,7 +114,6 @@
   integer :: ilga
   integer :: leva
 
-  real :: dt
   real :: savepam
 
   real,   dimension(ilg)   :: zfsh !< height of surface (bottom of atmosphere) (m)
@@ -261,7 +260,6 @@
   ilga = il2 - il1 + 1
   tmin(:) = modl_tracers(:) % tmin
   savepam = saverad * real(phys_options%pam_step_factor)
-  dt      = dtadv * real(phys_options%pam_step_factor) !PAM time step (sec)
 
   call pamdriv(pa%oednrow, pa%oercrow, pa%oidnrow, &
                pa%oircrow, pa%svvbrow, &
@@ -284,7 +282,7 @@
                pa%st16row, pa%st17row, pa%suz0row, bsfrac, &
                pa%pdsfrow, atau, zfsh, pressg, &
                sgpp, ogpp, docem1, docem2, docem3, docem4, dbcem1, dbcem2, dbcem3, dbcem4, &
-               dsuem1, dsuem2, dsuem3, dsuem4, o3phs, hno3phs, nh3phs, nh4phs, dt, &
+               dsuem1, dsuem2, dsuem3, dsuem4, o3phs, hno3phs, nh3phs, nh4phs, dtadv, &
                co2_ppm, kount, tmin, pa%zcdnrow, pa%bcicrow, depbrol, &
                cornrox, cormrox, rsn1rox, rsm1rox, vrn1rox, vrm1rox, rsn2rox, rsm2rox, vrn2rox, &
                vrm2rox, rsn3rox, rsm3rox, vrn3rox, vrm3rox, vncnrox, vasnrox, vscdrox, vgsprox, &

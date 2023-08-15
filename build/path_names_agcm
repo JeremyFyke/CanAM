@@ -372,9 +372,7 @@
 ../external/PAM/gen/cornmi.F90
 ../external/PAM/gen/fpdef_mod.F90
 ../external/PAM/gen/mbnds_mod.F90
-../external/PAM/gen/nm2par.F90
-../external/PAM/gen/nm2pari.F90
-../external/PAM/gen/nm2parx.F90
+../external/PAM/gen/nm2par_mod.F90
 ../external/PAM/gen/nm2pla.F90
 ../external/PAM/gen/pam.F90
 ../external/PAM/gen/pla2nm.F90

@@ -216,7 +216,7 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
   !
   use agcm_config_mod,  only: agcm_options
   use agcm_types_mod,   only: phys_options
-  use agcm_types_mod,  only : phys_diag
+  use agcm_types_mod,   only: phys_diag
   use tracers_info_mod, only: spc_tracers, modl_tracers, ico2, indxa, indxna, &
                               offset_co2_mmr_lowlev, offset_co2_mmr_lowlevp,  &
                               xsrcrat, xsrcrm1, xpp, xp0, xpm, tficxm,        &
@@ -225,8 +225,8 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
 
   use tracers_defs_mod, only: itrlvf, itrlvs
 
-  use compar
-  use sdparm
+  use compar, only: kextt
+  use sdparm, only: yna
   use relax_cslm_param_defs, only : llak_max
 
   use compak
@@ -340,7 +340,6 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
   integer :: ind
   integer :: isi
   integer :: k
-  integer :: nrmfldl
   integer :: kx
 
 
@@ -3637,24 +3636,19 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
            oercpak=yna
            oidnpak=yna
            oircpak=yna
-           svvbpak=0.
-           psvvpak=yna
+           svvbpak=yna
            svmbpak=0.
            svcbpak=0.
-           devbpak=0.
-           pdevpak=yna
+           devbpak=yna
            dembpak=0.
            decbpak=0.
-           divbpak=0.
-           pdivpak=yna
+           divbpak=yna
            dimbpak=0.
            dicbpak=0.
            revbpak=yna
-           prevpak=yna
            rembpak=0.
            recbpak=0.
            rivbpak=yna
-           privpak=yna
            rimbpak=0.
            ricbpak=0.
            if (phys_diag%radforce) then
@@ -3853,34 +3847,19 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
          go to 500
        end if
 
-       ibuf(3) = nc4to8("S101")
-       call rpkphs4(lu,psvvpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
+       ibuf(3) = nc4to8(" SVM")
+       call rpkphs4(lu,svmbpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll,ok)
        if (.not.ok) then
          ibufbad=ibuf(3)
          go to 500
        end if
 
-
-       nrmfldl=ceiling(real(iavgprd)/real(iupdatp))
-       do ind=1,nrmfldl
-         call name2(nam,'S2',ind)
-         ibuf(3) = nam
-         call rpkphs4(lu,svmbpak(1,1,ind),ilev,ibuf,lonsl,nlat,ilat, &
-                                                 lev,lh,gll,ok)
-         if (.not.ok) then
-           ibufbad=ibuf(3)
-           go to 500
-         end if
-
-         call name2(nam,'S3',ind)
-         ibuf(3) = nam
-         call rpkphs4(lu,svcbpak(1,1,ind),ilev,ibuf,lonsl,nlat,ilat, &
-                                                 lev,lh,gll,ok)
-         if (.not.ok) then
-           ibufbad=ibuf(3)
-           go to 500
-         end if
-       end do
+       ibuf(3) = nc4to8(" SVC")
+       call rpkphs4(lu,svcbpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll,ok)
+       if (.not.ok) then
+         ibufbad=ibuf(3)
+         go to 500
+       end if
 
        indt=0
        do kx=1,kextt
@@ -3897,35 +3876,22 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
          indt=indt+1
          call name3(nam,'D',indt)
          ibuf(3) = nam
-         call rpkphs4(lu,pdevpak(1,1,kx),ilev,ibuf,lonsl,nlat,ilat, &
+         call rpkphs4(lu,dembpak(1,1,kx),ilev,ibuf,lonsl,nlat,ilat, &
                                                 lev,lh,gll,ok)
          if (.not.ok) then
            ibufbad=ibuf(3)
            go to 500
          end if
 
-         nrmfldl=ceiling(real(iavgprd)/real(iupdatp))
-         do ind=1,nrmfldl
-           indt=indt+1
-           call name3(nam,'D',indt)
-           ibuf(3) = nam
-           call rpkphs4(lu,dembpak(1,1,kx,ind),ilev,ibuf,lonsl,nlat, &
-                                           ilat,lev,lh,gll,ok)
-           if (.not.ok) then
-             ibufbad=ibuf(3)
-             go to 500
-           end if
-
-           indt=indt+1
-           call name3(nam,'D',indt)
-           ibuf(3) = nam
-           call rpkphs4(lu,decbpak(1,1,kx,ind),ilev,ibuf,lonsl,nlat, &
-                                           ilat,lev,lh,gll,ok)
-           if (.not.ok) then
-             ibufbad=ibuf(3)
-             go to 500
-           end if
-         end do
+         indt=indt+1
+         call name3(nam,'D',indt)
+         ibuf(3) = nam
+         call rpkphs4(lu,decbpak(1,1,kx),ilev,ibuf,lonsl,nlat,ilat, &
+                                                lev,lh,gll,ok)
+         if (.not.ok) then
+           ibufbad=ibuf(3)
+           go to 500
+         end if
        end do
 
        indt=indt+1
@@ -3940,34 +3906,20 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
        indt=indt+1
        call name3(nam,'D',indt)
        ibuf(3) = nam
-       call rpkphs4(lu,pdivpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
+       call rpkphs4(lu,dimbpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll,ok)
        if (.not.ok) then
          ibufbad=ibuf(3)
          go to 500
        end if
 
-       nrmfldl=ceiling(real(iavgprd)/real(iupdatp))
-       do ind=1,nrmfldl
-         indt=indt+1
-         call name3(nam,'D',indt)
-         ibuf(3) = nam
-         call rpkphs4(lu,dimbpak(1,1,ind),ilev,ibuf,lonsl,nlat,ilat, &
-                                                 lev,lh,gll,ok)
-         if (.not.ok) then
-           ibufbad=ibuf(3)
-           go to 500
-         end if
-
-         indt=indt+1
-         call name3(nam,'D',indt)
-         ibuf(3) = nam
-         call rpkphs4(lu,dicbpak(1,1,ind),ilev,ibuf,lonsl,nlat,ilat, &
-                                                 lev,lh,gll,ok)
-         if (.not.ok) then
-           ibufbad=ibuf(3)
-           go to 500
-         end if
-       end do
+       indt=indt+1
+       call name3(nam,'D',indt)
+       ibuf(3) = nam
+       call rpkphs4(lu,dicbpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll,ok)
+       if (.not.ok) then
+         ibufbad=ibuf(3)
+         go to 500
+       end if
 
        indt=0
        do kx=1,kextt
@@ -3984,35 +3936,22 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
          indt=indt+1
          call name3(nam,'R',indt)
          ibuf(3) = nam
-         call rpkphs4(lu,prevpak(1,1,kx),ilev,ibuf,lonsl,nlat,ilat, &
+         call rpkphs4(lu,rembpak(1,1,kx),ilev,ibuf,lonsl,nlat,ilat, &
                                                 lev,lh,gll,ok)
          if (.not.ok) then
            ibufbad=ibuf(3)
            go to 500
          end if
 
-         nrmfldl=ceiling(real(iavgprd)/real(iupdatp))
-         do ind=1,nrmfldl
-           indt=indt+1
-           call name3(nam,'R',indt)
-           ibuf(3) = nam
-           call rpkphs4(lu,rembpak(1,1,kx,ind),ilev,ibuf,lonsl,nlat, &
-                                           ilat,lev,lh,gll,ok)
-           if (.not.ok) then
-             ibufbad=ibuf(3)
-             go to 500
-           end if
-
-           indt=indt+1
-           call name3(nam,'R',indt)
-           ibuf(3) = nam
-           call rpkphs4(lu,recbpak(1,1,kx,ind),ilev,ibuf,lonsl,nlat, &
-                                           ilat,lev,lh,gll,ok)
-           if (.not.ok) then
-             ibufbad=ibuf(3)
-             go to 500
-           end if
-         end do
+         indt=indt+1
+         call name3(nam,'R',indt)
+         ibuf(3) = nam
+         call rpkphs4(lu,recbpak(1,1,kx),ilev,ibuf,lonsl,nlat,ilat, &
+                                                lev,lh,gll,ok)
+         if (.not.ok) then
+           ibufbad=ibuf(3)
+           go to 500
+         end if
        end do
 
        indt=indt+1
@@ -4027,34 +3966,21 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
        indt=indt+1
        call name3(nam,'R',indt)
        ibuf(3) = nam
-       call rpkphs4(lu,privpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
+       call rpkphs4(lu,rimbpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll,ok)
        if (.not.ok) then
          ibufbad=ibuf(3)
          go to 500
        end if
 
-       nrmfldl=ceiling(real(iavgprd)/real(iupdatp))
-       do ind=1,nrmfldl
-         indt=indt+1
-         call name3(nam,'R',indt)
-         ibuf(3) = nam
-         call rpkphs4(lu,rimbpak(1,1,ind),ilev,ibuf,lonsl,nlat,ilat, &
-                                                 lev,lh,gll,ok)
-         if (.not.ok) then
-           ibufbad=ibuf(3)
-           go to 500
-         end if
+       indt=indt+1
+       call name3(nam,'R',indt)
+       ibuf(3) = nam
+       call rpkphs4(lu,ricbpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll,ok)
+       if (.not.ok) then
+         ibufbad=ibuf(3)
+         go to 500
+       end if
 
-         indt=indt+1
-         call name3(nam,'R',indt)
-         ibuf(3) = nam
-         call rpkphs4(lu,ricbpak(1,1,ind),ilev,ibuf,lonsl,nlat,ilat, &
-                                                 lev,lh,gll,ok)
-         if (.not.ok) then
-           ibufbad=ibuf(3)
-           go to 500
-         end if
-       end do
        if (phys_diag%radforce) then
           ibuf(3) = nc4to8("SULI")
           call rpkphs4(lu,sulipak,ilev,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
@@ -5823,20 +5749,11 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
        ibuf(3) = nc4to8("S100")
        call wpkphs4(lu,svvbpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
-       ibuf(3) = nc4to8("S101")
-       call wpkphs4(lu,psvvpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
+       ibuf(3) = nc4to8(" SVM")
+       call wpkphs4(lu,svmbpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
-       nrmfldl=ceiling(real(iavgprd)/real(iupdatp))
-       do ind=1,nrmfldl
-         call name2(nam,'S2',ind)
-         ibuf(3) = nam
-         call wpkphs4(lu,svmbpak(1,1,ind),ilev,ibuf,lonsl,nlat,ilat, &
-                                                   ilev,lev,lh)
-         call name2(nam,'S3',ind)
-         ibuf(3) = nam
-         call wpkphs4(lu,svcbpak(1,1,ind),ilev,ibuf,lonsl,nlat,ilat, &
-                                                   ilev,lev,lh)
-       end do
+       ibuf(3) = nc4to8(" SVC")
+       call wpkphs4(lu,svcbpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
        indt=0
        do kx=1,kextt
@@ -5848,22 +5765,13 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
          indt=indt+1
          call name3(nam,'D',indt)
          ibuf(3) = nam
-         call wpkphs4(lu,pdevpak(1,1,kx),ilev,ibuf,lonsl,nlat,ilat, &
+         call wpkphs4(lu,dembpak(1,1,kx),ilev,ibuf,lonsl,nlat,ilat, &
                                                   ilev,lev,lh)
-
-         nrmfldl=ceiling(real(iavgprd)/real(iupdatp))
-         do ind=1,nrmfldl
-           indt=indt+1
-           call name3(nam,'D',indt)
-           ibuf(3) = nam
-           call wpkphs4(lu,dembpak(1,1,kx,ind),ilev,ibuf,lonsl,nlat, &
-                                             ilat,ilev,lev,lh)
-           indt=indt+1
-           call name3(nam,'D',indt)
-           ibuf(3) = nam
-           call wpkphs4(lu,decbpak(1,1,kx,ind),ilev,ibuf,lonsl,nlat, &
-                                             ilat,ilev,lev,lh)
-         end do
+         indt=indt+1
+         call name3(nam,'D',indt)
+         ibuf(3) = nam
+         call wpkphs4(lu,decbpak(1,1,kx),ilev,ibuf,lonsl,nlat,ilat, &
+                                             ilev,lev,lh)
        end do
 
        indt=indt+1
@@ -5874,21 +5782,12 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
        indt=indt+1
        call name3(nam,'D',indt)
        ibuf(3) = nam
-       call wpkphs4(lu,pdivpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
+       call wpkphs4(lu,dimbpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
-       nrmfldl=ceiling(real(iavgprd)/real(iupdatp))
-       do ind=1,nrmfldl
-         indt=indt+1
-         call name3(nam,'D',indt)
-         ibuf(3) = nam
-         call wpkphs4(lu,dimbpak(1,1,ind),ilev,ibuf,lonsl,nlat,ilat, &
-                                                   ilev,lev,lh)
-         indt=indt+1
-         call name3(nam,'D',indt)
-         ibuf(3) = nam
-         call wpkphs4(lu,dicbpak(1,1,ind),ilev,ibuf,lonsl,nlat,ilat, &
-                                                   ilev,lev,lh)
-       end do
+       indt=indt+1
+       call name3(nam,'D',indt)
+       ibuf(3) = nam
+       call wpkphs4(lu,dicbpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
        indt=0
        do kx=1,kextt
@@ -5897,25 +5796,18 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
          ibuf(3) = nam
          call wpkphs4(lu,revbpak(1,1,kx),ilev,ibuf,lonsl,nlat,ilat, &
                                                   ilev,lev,lh)
+
          indt=indt+1
          call name3(nam,'R',indt)
          ibuf(3) = nam
-         call wpkphs4(lu,prevpak(1,1,kx),ilev,ibuf,lonsl,nlat,ilat, &
+         call wpkphs4(lu,rembpak(1,1,kx),ilev,ibuf,lonsl,nlat,ilat, &
                                                   ilev,lev,lh)
 
-         nrmfldl=ceiling(real(iavgprd)/real(iupdatp))
-         do ind=1,nrmfldl
-           indt=indt+1
-           call name3(nam,'R',indt)
-           ibuf(3) = nam
-           call wpkphs4(lu,rembpak(1,1,kx,ind),ilev,ibuf,lonsl,nlat, &
-                                             ilat,ilev,lev,lh)
-           indt=indt+1
-           call name3(nam,'R',indt)
-           ibuf(3) = nam
-           call wpkphs4(lu,recbpak(1,1,kx,ind),ilev,ibuf,lonsl,nlat, &
-                                             ilat,ilev,lev,lh)
-         end do
+         indt=indt+1
+         call name3(nam,'R',indt)
+         ibuf(3) = nam
+         call wpkphs4(lu,recbpak(1,1,kx),ilev,ibuf,lonsl,nlat,ilat, &
+                                                  ilev,lev,lh)
        end do
 
        indt=indt+1
@@ -5926,20 +5818,13 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
        indt=indt+1
        call name3(nam,'R',indt)
        ibuf(3) = nam
-       call wpkphs4(lu,privpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-       nrmfldl=ceiling(real(iavgprd)/real(iupdatp))
-       do ind=1,nrmfldl
-         indt=indt+1
-         call name3(nam,'R',indt)
-         ibuf(3) = nam
-         call wpkphs4(lu,rimbpak(1,1,ind),ilev,ibuf,lonsl,nlat,ilat, &
-                                                   ilev,lev,lh)
-         indt=indt+1
-         call name3(nam,'R',indt)
-         ibuf(3) = nam
-         call wpkphs4(lu,ricbpak(1,1,ind),ilev,ibuf,lonsl,nlat,ilat, &
-                                                   ilev,lev,lh)
-       end do
+       call wpkphs4(lu,rimbpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
+
+       indt=indt+1
+       call name3(nam,'R',indt)
+       ibuf(3) = nam
+       call wpkphs4(lu,ricbpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
+
        if (phys_diag%radforce) then
           ibuf(3) = nc4to8("SULI")
           call wpkphs4(lu,sulipak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)

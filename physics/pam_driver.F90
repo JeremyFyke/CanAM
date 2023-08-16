@@ -261,14 +261,12 @@
   tmin(:) = modl_tracers(:) % tmin
   savepam = saverad * real(phys_options%pam_step_factor)
 
-  call pamdriv(pa%oednrow, pa%oercrow, pa%oidnrow, &
-               pa%oircrow, pa%svvbrow, &
-               pa%psvvrow, pa%svmbrow, pa%svcbrow, &
-               pa%devbrow, pa%pdevrow, pa%dembrow, pa%decbrow, &
-               pa%divbrow, pa%pdivrow, pa%dimbrow, &
-               pa%dicbrow, pa%revbrow, &
-               pa%prevrow, pa%rembrow, pa%recbrow, &
-               pa%rivbrow, pa%privrow, pa%rimbrow, pa%ricbrow, &
+  call pamdriv(pa%oednrow, pa%oercrow, pa%oidnrow, pa%oircrow, &
+               pa%svvbrow, pa%svmbrow, pa%svcbrow, &
+               pa%devbrow, pa%dembrow, pa%decbrow, &
+               pa%divbrow, pa%dimbrow, pa%dicbrow, &
+               pa%revbrow, pa%rembrow, pa%recbrow, &
+               pa%rivbrow, pa%rimbrow, pa%ricbrow, &
                xrow, pa%sfrcrol, iaindt, ilg, ntrac, &
                il1, il2, iso2, ihpo, igs6, igsp, ntracp, &
                ilev, ican, zh, zf, ph, pf, dp, throw, qrow, &

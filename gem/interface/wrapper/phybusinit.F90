@@ -18,7 +18,7 @@
   use phybus
   use agcm_types_mod, only : options => phys_options
   use agcm_types_mod, only : diag_options => phys_diag
-  use compar,     only : nrmfld, kextt, isdust, isdiag, isdnum
+  use compar,     only : kextt, isdust, isdiag, isdnum
   use msizes,     only : ntraca, ntracn, ntld, ilev, ilevp2, ilg, ntrac, im
   use psizes_19,  only : ictem, ican, ignd, levozc, levwf, levair, nlklm, nrfp
   use psizes_19,  only : nbs, nbl, levsa, levox, levoz
@@ -35,11 +35,10 @@
                       c_ntld_ican_ignd,c_ntld_ictem_ignd,c_ntld_ictem,n_nk, &
                       c_izpblm, c_izpblt
 
-  character(len=4) :: c_4, c_2, c_nlklm, c_ntld_2, c_ntld_ictemp1,  &
-                      c_ilevp2, c_ilevp2_nrfp, c_nrfp, c_im_nrfp, c_kextt, &
-                      c_kextt_nrmfld, c_nrmfld, c_isdnum,           &
-                      c_isdiag, c_isdust, c_ictem, c_levox
-  character(len=4) :: c_levsa_nbs, c_levsa_nbl, c_levsa
+  character(len=4) :: c_4, c_2, c_nlklm, c_ntld_2, c_ictem, c_ntld_ictemp1,  &
+                      c_ilevp2, c_ilevp2_nrfp, c_nrfp, c_im_nrfp, &
+                      c_kextt, c_isdnum, c_isdiag, c_isdust
+  character(len=4) :: c_levsa_nbs, c_levsa_nbl, c_levsa, c_levox
 
   character(len=4) :: c_levssad, c_nlvarc, c_nchdg, c_nlso4, c_nsfcem, c_nvdep, c_nwflx
 
@@ -94,8 +93,6 @@
 
   if (options%pla .and. options%pam) then
      write(c_kextt,                '(i4)') kextt
-     write(c_kextt_nrmfld,         '(i4)') kextt * nrmfld
-     write(c_nrmfld,               '(i4)') nrmfld
      if (diag_options%xtrapla2) then
         write(c_isdiag,             '(i4)') isdiag
         write(c_isdnum,             '(i4)') isdnum

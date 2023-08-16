@@ -214,7 +214,7 @@
 module compak
 
   use psizes_19
-  use compar,          only : nrmfld, kextt, isdust, isdiag, isdnum
+  use compar,          only : kextt, isdust, isdiag, isdnum
   use chem_params_mod, only : levssad, nlvarc, nchdg, nlso4, nsfcem, nvdep, nwflx
 
   implicit none

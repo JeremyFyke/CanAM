@@ -66,7 +66,6 @@
   integer :: ii
   integer :: ijpakx
   integer :: isf
-  integer :: isg
   integer :: ntbs
   logical :: is_init
 
@@ -783,40 +782,25 @@
       end do
       oidnpak = yna
       oircpak = yna
-      call pkzeros2(svvbpak,ijpak,ilev)
-      psvvpak = yna
-      do isf = 1,nrmfld
-        call pkzeros2(svmbpak(1,1,isf),ijpak,ilev)
-        call pkzeros2(svcbpak(1,1,isf),ijpak,ilev)
-      end do
+      svvbpak = yna
+      call pkzeros2(svmbpak,ijpak,ilev)
+      call pkzeros2(svcbpak,ijpak,ilev)
+      devbpak = yna
       do isf = 1,kextt
-        call pkzeros2(devbpak(1,1,isf),ijpak,ilev)
-        pdevpak(:,:,isf) = yna
-        do isg = 1,nrmfld
-          call pkzeros2(dembpak(1,1,isf,isg),ijpak,ilev)
-          call pkzeros2(decbpak(1,1,isf,isg),ijpak,ilev)
-        end do
+        call pkzeros2(dembpak(1,1,isf),ijpak,ilev)
+        call pkzeros2(decbpak(1,1,isf),ijpak,ilev)
       end do
-      call pkzeros2(divbpak,ijpak,ilev)
-      pdivpak = yna
-      do isf = 1,nrmfld
-        call pkzeros2(dimbpak(1,1,isf),ijpak,ilev)
-        call pkzeros2(dicbpak(1,1,isf),ijpak,ilev)
-      end do
+      divbpak = yna
+      call pkzeros2(dimbpak,ijpak,ilev)
+      call pkzeros2(dicbpak,ijpak,ilev)
+      revbpak = yna
       do isf = 1,kextt
-        revbpak(:,:,isf) = yna
-        prevpak(:,:,isf) = yna
-        do isg = 1,nrmfld
-          call pkzeros2(rembpak(1,1,isf,isg),ijpak,ilev)
-          call pkzeros2(recbpak(1,1,isf,isg),ijpak,ilev)
-        end do
+        call pkzeros2(rembpak(1,1,isf),ijpak,ilev)
+        call pkzeros2(recbpak(1,1,isf),ijpak,ilev)
       end do
       rivbpak = yna
-      privpak = yna
-      do isf = 1,nrmfld
-        call pkzeros2(rimbpak(1,1,isf),ijpak,ilev)
-        call pkzeros2(ricbpak(1,1,isf),ijpak,ilev)
-      end do
+      call pkzeros2(rimbpak,ijpak,ilev)
+      call pkzeros2(ricbpak,ijpak,ilev)
       if (phys_diag%radforce) then
          call pkzeros2(sulipak,ijpak,ilev)
          call pkzeros2(rsuipak,ijpak,ilev)

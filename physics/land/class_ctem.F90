@@ -6,7 +6,7 @@
 
 subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                        hfsrot, cdmrot, cdhrot, z0_momentum_rot, z0_heat_rot, &
-                       qgrot,  qfsrot, &
+                       qgrot,  qfsrot, hflrot, &
                        qgrow,  cdhrow, cdmrow, &
                        efrow, gsnorow, &
                        rof3hrol, &
@@ -195,6 +195,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(inout), dimension(ilg,im) :: z0_momentum_rot  !< tiled surface roughness for momentum \f$[m]\f$
   real, intent(inout), dimension(ilg,im) :: z0_heat_rot  !< tiled surface roughness for momentum \f$[m]\f$
   real, intent(inout), dimension(ilg,im) :: qgrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,im) :: hflrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,im) :: hfsrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,im) :: qfsrot !< Variable description\f$[units]\f$
   !
@@ -2168,7 +2169,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                  ttrot,  mvrot,  tacrot, qacrot, wsnorot, &
                  refrot, bcsnrot,emisrot,salbrot,csalrot, &
                  cdmrot, cdhrot, z0_momentum_rot, z0_heat_rot,    &
-                 qgrot,  hfsrot, qfsrot, fnrot, ilmos,jlmos, &
+                 qgrot,  hfsrot, qfsrot, fnrot, hflrot, ilmos, jlmos, &
                  nml,ilg,ntld,im,ilgm,ignd,ican,ican+1,nbs, &
                  tggat,  thlqgat,thicgat,tsfsgat,tpndgat, &
                  zpndgat,tbasgat,angat,  tngat,  rhongat, &
@@ -2176,7 +2177,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                  ttgat,  mvgat,  tacgat, qacgat, wsnogat, &
                  refgat, bcsngat,emisgat,salbgat,csalgat, &
                  cdmgat, cdhgat, z0_momentum_gat, z0_heat_gat,   &
-                 qggat,  hfsgat, qfsgat, fngat)
+                 qggat,  hfsgat, qfsgat, fngat, hflgat)
     !
     call ctems (rmatcrot,rtctmrot, &
                 ailcrot,paicrot,slaicrot, &

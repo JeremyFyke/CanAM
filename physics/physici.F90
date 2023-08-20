@@ -824,8 +824,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,    &
   real,   dimension(ilg,im)           :: z0_momentum_rot !< surface roughness for momentum \f$[m]\f$
   real,   dimension(ilg,im)           :: z0_heat_rot !< surface roughness for heat \f$[m]\f$
   real,   dimension(ilg,im)           :: qgrot !< specific humidity of atmosphere directly above surface for each tile \f$[kg kg-1]\f$
-  real,   dimension(ilg,im)           :: hfsrot !< surface moisture flux over each tile \f$[kg m-2 s-1]\f$
-  real,   dimension(ilg,im)           :: qfsrot !< surface heat flux over each tile \f$[W m-2]\f$
   !
   real,   dimension(ilg,ilev,ntrac)   :: xprow !<
   !
@@ -1121,8 +1119,8 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,    &
   !     * perform land surface processes calculations.
   !       --------------------------------------------
   call surface(phys_arrays, throw, qrow, urow, vrow, xrow, sgj, shj, shxkj, &
-               pressg, hfsrol, qfsrol, hfsrot, cdmrot, cdhrot, z0_momentum_rot, &
-               z0_heat_rot, qgrot, qfsrot, &
+               pressg, hfsrol, qfsrol, cdmrot, cdhrot, z0_momentum_rot, &
+               z0_heat_rot, qgrot, &
                qgrow, cdm, cdml, cdmnl, fc, fg, fcs, fgs, bsfrac, smfrac, &
                fwatrow, fcanrow, prerow, rain, snow, gtrowl, snorowl, fnrol, &
                gustrol, zsnm, zspd, zspdso, zspdsbs, gtrowbs, ustarbs, &
@@ -1158,7 +1156,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,    &
   call vrtdf(phys_arrays, xrow, qrow, throw, urow, vrow, tfrow, tsgb, utg, vtg, &
              pressg, shj, shtj, sgj, sgbj, shtxkj, shxkj, dsgj, dshj, dpog,     &
              utendcv, utendgw, vtendcv, vtendgw, zclf, wsub,                    &
-             zspd, qgrot, cdmrot, qfsrot, hfsrot, qgrow, cdm, qfsrol, hfsrol,   &
+             zspd, qgrot, cdmrot, qgrow, cdm, qfsrol, hfsrol,                   &
              iowat, iosic, ipam, saverad, savebeg, dtadv, il1, il2, ilg)
   !
 
@@ -1333,13 +1331,10 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,    &
   !=================== EXTRA BOUNDARY LAYER DIAGNOSTICS ========================
   !=============================================================================
   if (phys_diag%switch_pbl_diag) then
-    call pbl_diag(phys_arrays, qrow, throw, urow, vrow, tfrow,          &
-                  pressg,                                               &
-                  shj, shtj, sgj, sgbj, shtxkj, shxkj,                  &
-                  ilev, il1, il2, ilg, im,                              &
-                  ishf, lstag,                                          &
-                  cdmrot, z0_momentum_rot, z0_heat_rot,                 &
-                  qgrot, hfsrot, qfsrot)
+    call pbl_diag(phys_arrays, qrow, throw, urow, vrow, tfrow, &
+                  pressg, shj, shtj, sgj, sgbj, shtxkj, shxkj, &
+                  ilev, il1, il2, ilg, im, ishf, lstag,        &
+                  cdmrot, z0_momentum_rot, z0_heat_rot, qgrot)
   end if
   !=============================================================================
   !

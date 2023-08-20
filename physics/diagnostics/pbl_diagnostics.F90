@@ -16,8 +16,8 @@ module pbl_diag_mod
        subroutine pbl_diag(pa, qq, tt, uu, vv, temp_therm_interface,           &
                            p_surf, shj, shtj, sgj, sgbj, shtxkj, shxkj,        &
                            ilev, il1, il2, ilg, ntile, ishf, switch_staggered, &
-                           cdm_surf_lay_ntile, z0_momentum_rot,z0_heat_rot,    &
-                           q_surf_ntile, moist_flux_surface_ntile, heat_flux_surface_ntile)
+                           cdm_surf_lay_ntile, z0_momentum_rot, z0_heat_rot,   &
+                           q_surf_ntile)
 
            use agcm_types_mod,  only: phys_arrays_type  !> derived type of physics variables  
            use agcm_types_mod,  only: phys_diag         !> derived type for physical diagnostics
@@ -56,8 +56,6 @@ module pbl_diag_mod
            real, intent(in), dimension(ilg,ntile)  :: cdm_surf_lay_ntile       !< surface layer drag coefficient for momentum over each tile \f$[unitless]\f$
            real, intent(in), dimension(ilg,ntile)  :: z0_momentum_rot          !< surface roughness for momentum over each tile \f$[m]\f$
            real, intent(in), dimension(ilg,ntile)  :: z0_heat_rot              !< surface roughness for heat over each tile \f$[m]\f$
-           real, intent(in), dimension(ilg,ntile)  :: moist_flux_surface_ntile !< surface moisture flux over each tile \f$[kg m-2 s-1]\f$
-           real, intent(in), dimension(ilg,ntile)  :: heat_flux_surface_ntile  !< surface heat flux over each tile \f$[W m-2]\f$
            real, intent(in), dimension(ilg,ntile)  :: q_surf_ntile             !< specific humidity in the atmospheric surface layer directly above the surface \f$[kg kg-1]\f$
 
            ! * internal arrays
@@ -106,7 +104,7 @@ module pbl_diag_mod
                                        switch_staggered,                                        &
                                        cdm_surf_lay_ntile, pa%farerot,                          &
                                        z0_momentum_rot, z0_heat_rot, q_surf_ntile, pa%gtrot,    &
-                                       moist_flux_surface_ntile, heat_flux_surface_ntile)
+                                       pa%qfsrot, pa%hfsrot)
 
                ! Save the boundary layer output
                do il=il1,il2

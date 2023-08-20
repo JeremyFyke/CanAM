@@ -389,6 +389,7 @@ program canam
                               define_group, cpl_master, atm_master
   use comopen
   use agcm_config_mod, only : agcm_config_type
+  use agcm_config_mod, only : agcm_options
   use agcm_types_mod,  only : phys_config_type
   implicit none
 
@@ -400,6 +401,7 @@ program canam
   type(phys_config_type) :: phys_config
   integer, external :: inteflt
   integer, external :: me32o64
+  integer, external :: newunit
   !
 #ifdef with_COUPLED_
   integer :: me !<
@@ -470,6 +472,7 @@ program canam
   !              Set buffer units and grid slice dimension sizes.
   !
   !  Open modl.dat and PHYS_PARM input namelists (via the comopen module).
+  canam_settings_iu=newunit(0)
   call open_modl_namelists()
   !
   ! * Initialize Physics configuration options
@@ -479,10 +482,11 @@ program canam
   call agcm_config%initialize(modl_dat_iu, mynode)
   !
   !  Read input namelists (via the comopen module).
-  call read_phys_namelists(mynode, machine)
+  call read_phys_namelists(canam_settings_iu, mynode, machine)
   !
   !  Set buffer units and open input files for reading (via the comopen module).
-  call open_io_files(mynode)
+  call open_io_files(mynode, agcm_options%relax, agcm_options%myrssti, &
+                     agcm_options%agcm_river_routing)
   !
   ! * Define number and attributes of model tracers.
   call trinfo(mynode, machine, tracers_info_ou)
@@ -573,7 +577,6 @@ program canam
   use compak
   use intervals
   use solvar
-  use rad_force2,  only : init_radforce_scenario
   !--- cpl_agcm contains agcm procedures used when coupled with cancpl
   use cpl_agcm,    only : send_data_rec, recv_data_rec, &
                           coupler_atm_coords, coupler_atm_init, &
@@ -1367,12 +1370,11 @@ program canam
   !
   call bascalx (sgb, shb, sg, sh, ilev, lay)
 
-  if (phys_diag%rad_flux_profs .or. phys_diag%radforce) then
-     call init_radforce_scenario(mynode)
-  end if
-
   ! Set label values to use in reading/writing I/O files
   call set_labels(sg, sh, sgb, shb, ptoit)
+
+  ptoit = max(ptoit,ptmin)
+  if (ptoit > ptmin) alfmod=1.
 !
 #if defined with_MPI_ || defined with_COUPLED_
 !
@@ -1393,6 +1395,10 @@ program canam
       call init_agcm_checksum(agcm_commwrld, atm_master, mynode)
 #endif
   !
+  !--------------------------------------------------------------------------
+  ! * Define all the time-invariant constants for the physics.
+  !
+  call agcm_phys_init(mynode, shb, sg, ptoit, icosp, lh, './')
   !
   if (phys_options%mam) then
      tref = 1500.00
@@ -1407,6 +1413,16 @@ program canam
   allocate(pak_array(pak_array_len))
   call pak_arrays_constructor(pak_array_len, pak_array)
   !
+
+  if (phys_diag%radforce) then
+     !--- initialize the tropopause height index array kthpal
+     !--- this should be set to the index of the model level that is
+     !--- closest to the tropopause. setting kthpal(:)==0 will result
+     !--- in instantaneous radiative forcing while any kthpal(:)/=0
+     !--- implies adjusted radiative forcing.
+     kthpal(:) = phys_diag%radforce_trop_idx
+  end if
+
   if (phys_options%carbon) then
      if (phys_options%specified_anncycle_co2_lowlev) then
 !
@@ -1446,12 +1462,14 @@ program canam
   call core_arrays_indices_init()
 
   if (agcm_options%relax) then
-!
-!     Initialize relaxation settings
-!
+     !     * set all relaxation parameters that should be defined in the
+     !     * relax_parm namelist in the modl.dat file.
+     call init_relax_parm(modl_dat_iu, mynode)
+     !
+     !     Initialize relaxation settings
+     !
      call relax_init(mynode, sg, sh, fgprof_c, fgprof_p, fhprof_t, fhprof_e, &
                      truncf_c, truncf_es, truncf_p, truncf_ps, truncf_t, tnd_tg1, tnd_wg1)
-!
   end if
   !
   ! * Set itrvar and moist
@@ -1604,7 +1622,7 @@ program canam
   !     * calculate "EPSILON" spectral information used to generate
   !     * legendre polynomials.
   !
-  call epscal  (epsi,lsrtotal,lmtotal)
+  call epscal (epsi,lsrtotal,lmtotal)
   !
   !     * calculate invariant spectral triangle array of conversion
   !     * factor representing laplacian (used later to convert from
@@ -1615,9 +1633,6 @@ program canam
   ! * Calculate needed trignometric arrays and compute model geometries.
   call compute_geom(ijpak, lon_coord, lat_coord, gauss_wgt, cell_area, &
                     cld, slda, wlda, wocslda, sla, wla, wocsla)
-
-  ptoit = max(ptoit,ptmin)
-  if (ptoit > ptmin) alfmod=1.
 
   call coordab (acg, bcg, ilev, sg , icoord, ptoit)
   call coordab (ach, bch, ilev, sh , icoord, ptoit)
@@ -1644,18 +1659,17 @@ program canam
 !
   call zeroacc4(ijpak, ivtau)
   !
-  !--------------------------------------------------------------------------
-  ! * Define all the time-invariant constants for the physics.
-  !
-  call agcm_phys_init(mynode, shb, sg, ptoit, icosp)
-  !
   call physici_entry_checkpoint%initialize('physici entry',print_phys_checksums)
   call physici_exit_checkpoint%initialize( 'physici exit', print_phys_checksums)
 
-
   if (agcm_options%cf_sites) then
-! Gather the boundaries for each gcm gridbox and save it for later use
-! to locate points within the gcm.
+     !
+     !     * read/intiialize the site information if necessary
+     !
+     call init_cf_sites(mynode, agcm_options%cf_sites)
+     !
+     ! Gather the boundaries for each gcm gridbox and save it for later use
+     ! to locate points within the gcm.
      allocate(flondpak(lon1*ilat), flonupak(lon1*ilat))
      allocate(flatdpak(lon1*ilat), flatupak(lon1*ilat))
 
@@ -1933,7 +1947,7 @@ program canam
       !
       ! * Open new files at the beginning of each month
       !
-       call open_monthly_io_files(iyear, imm, mynode, ipio)
+       call open_monthly_io_files(iyear, imm, mynode, ipio, agcm_options%cf_sites)
     end if
 !
 !   * Initialize coupling accumulation fields.

@@ -3,52 +3,82 @@
 !!
 !! @author Routine author name(s)
 !
- subroutine open_close_fstfile(funit, fst_filename, mode)
-   implicit none
+ module canam_phys_fst_io
+   use agcm_types_mod, only : phys_options
+   use comopen,        only : nualb, nughg, nusv, nusno
 
-   integer,          intent(inout) :: funit         !> File unit to open (if fst_filename is present) or close
-   character(len=*), intent(in)    :: fst_filename  !> FST file to open or close
-   character(len=1), intent(in)    :: mode          !> 'O' (open) or 'C' (close)
+   public  :: open_phys_inputfiles
+   public  :: close_phys_inputfiles
+   private :: open_fstfile
 
-   integer :: ier
-   integer, external :: fnom, fstouv, fstfrm, fclos
+   contains
 
-   if (mode(1:1) == 'O') then
-    !.... Get an available unit number
-      funit = 0
+   subroutine open_phys_inputfiles(inputdir)
+    implicit none
 
-      ier = fnom(funit, trim(fst_filename), 'STD+RND+R/O', 0 )
-      if (ier >= 0) then
-         ier = fstouv(funit, 'RND' )
-         if (ier<0) then
-            write(6, *) 'GEM:FST_OPEN: fstouv ,', ier, &
-                 'Error accessing ', trim(fst_filename)
-            call xit('GEM:FST_OPEN:',-1)
-         end if
-      else
-         write(6, *) 'GEM:FST_READ_FILE: fnom,', 'Error opening input file'
-         call xit('GEM:FST_OPEN:',-1)
-      end if
+    character(len=*), intent(in) :: inputdir  !> Input file(s) directory
 
-   else
-      ! Close the opened fst file
-      ier = fstfrm(funit)
-      ier = fclos(funit)
-   end if
+    integer :: iun
+    character(len=512) :: fstfile
 
-   return
- end subroutine open_close_fstfile
+    fstfile = trim(inputdir) // '/albtab.fst'
+    call open_fstfile(iun, fstfile)
+    nualb = iun
+    nughg = iun
+    nusno = iun
+
+    if (phys_options%with_solvar) then
+       fstfile = trim(inputdir) // '/varsolar.fst'
+       call open_fstfile(iun, fstfile)
+       nusv = iun
+    end if
+
+    return
+   end subroutine open_phys_inputfiles
 
 
-!> \file
-!> This is an example of adding text at the end of the routine.
-!! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.
-!! Doxygen should be able to translate LaTeX and it is possible to include
-!! references using "\cite", for example, \cite vonSalzen2013.
-!! Equations can be included as well, as inline equations \f$ F=ma \f$,
-!! or in the equation environment \n
-!! (NOTE that HTML will not number the equation but it will in LaTeX),
-!! \f{equation}{
-!!  F_1=ma_1
-!! \f}
+   subroutine open_fstfile(funit, fst_filename)
+    implicit none
+
+    character(len=*), intent(in)  :: fst_filename  !> Path to FST file to open
+    integer,          intent(out) :: funit
+
+    integer :: ier
+    integer, external :: fnom, fstouv
+
+    funit = 0
+    ier = fnom(funit, trim(fst_filename), 'STD+RND+R/O', 0 )
+    if (ier >= 0) then
+       ier = fstouv(funit, 'RND' )
+       if (ier < 0) then
+          write(6, *) 'GEM:FST_OPEN: fstouv ,', ier, &
+                      'Error accessing ', trim(fst_filename)
+          call xit('GEM:FST_OPEN:',-1)
+       end if
+    else
+       write(6, *) 'GEM:FST_READ_FILE: fnom,', 'Error opening input file'
+       call xit('GEM:FST_OPEN:', -1)
+    end if
+
+    return
+   end subroutine open_fstfile
+
+   subroutine close_phys_inputfiles()
+    implicit none
+
+    integer :: ier
+    integer, external :: fstfrm, fclos
+
+    ! Close the opened fst file
+    ier = fstfrm(nualb)
+    ier = fclos(nualb)
+
+    if (phys_options%with_solvar) then
+       ier = fstfrm(nusv)
+       ier = fclos(nusv)
+    end if
+
+    return
+   end subroutine close_phys_inputfiles
+
+ end module canam_phys_fst_io

@@ -531,7 +531,6 @@
 ../spectral_canesm/io/physics_io/init_surface_albedo2.F90
 ../spectral_canesm/io/physics_io/getctemf.F90
 ../spectral_canesm/io/physics_io/getcteman.F90
-../spectral_canesm/lsmod/agcm_phys_init.F90
 ../spectral_canesm/lsmod/spec_fwd_xfer2.F90
 ../spectral_canesm/lsmod/core15di.F90
 ../spectral_canesm/lsmod/wrap_gather.F90
@@ -550,7 +549,6 @@
 ../spectral_canesm/lsmod/canam_init.F90
 ../spectral_canesm/lsmod/core_arrays_mod.F90
 ../spectral_canesm/lsmod/saveacc6.F90
-../spectral_canesm/lsmod/comopen10.F90
 ../spectral_canesm/lsmod/save_ctem.h
 ../spectral_canesm/lsmod/cf_sites_defs.F90
 ../spectral_canesm/lsmod/init_relax_parm.F90
@@ -624,6 +622,8 @@
 ../spectral_canesm/lsmod/physics_interface/phys_arrays_pack.F90
 ../spectral_canesm/lsmod/physics_interface/phys_arrays_setup.F90
 ../spectral_canesm/lsmod/physics_interface/cosp_io.F90
+../glue/agcm_phys_init.F90
+../glue/comopen10.F90
 ../glue/init_relax_cslm_param.F90
 ../glue/relax_cslm_param_defs.F90
 ../glue/phys_arrays.inc

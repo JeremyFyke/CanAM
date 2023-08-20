@@ -1,5 +1,5 @@
 !> !> !! !! !
-subroutine init_snow_rt_lut_gem(F_iu, mynode)
+subroutine init_snow_rt_lut(F_iu, mynode)
 
   !
   !     * Jun 04/2018 - Y.Jiao. Modified to be used by GEM4
@@ -61,10 +61,10 @@ subroutine init_snow_rt_lut_gem(F_iu, mynode)
   snow_tran_lut_init = 0
 
   ! Read the albedo lookup tables
-  if (mynode.eq.0) then
+  if (mynode == 0) then
     write(6,*)'INIT_SNOW_SURFACE_ALBEDO: Initializing snow albedo' &
               ,' lookup table with data from a file.'
-  endif
+  end if
 
   ier = fstopc('MSGLVL', 'WARNIN', 0)
 
@@ -105,5 +105,5 @@ subroutine init_snow_rt_lut_gem(F_iu, mynode)
   snow_tran_lut_init = 1
 
   return
-end subroutine init_snow_rt_lut_gem
+end subroutine init_snow_rt_lut
 !> !> !! !! ! !! ! !! ! !! ! !! ! !! !

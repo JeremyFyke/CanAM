@@ -952,8 +952,8 @@
 !         * accumulated fields.
 !
     if (phys_options%relax_lake == 1) then
-       call putgg(laksbc_pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("LSBC"), 1)
-       laksbc_pak=0.
+       call putgg(lakflx_pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("LFLX"), 1)
+       lakflx_pak=0.
     end if
 
     if (phys_diag%xtraconv) then

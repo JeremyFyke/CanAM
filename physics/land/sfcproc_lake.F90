@@ -375,9 +375,9 @@
            call cslm_relax(tref_gat, ifracref_gat, amsk_gat, flx_skin_gat, &
                            t0lkgat, lzicgat, ldmxgat, ilgm, 1, nmk)
 
-           ! accumulate modification and scatter into laksbc_row when doing nudging
+           ! accumulate modification and scatter into lakflx_row when doing nudging
            do k=1,nmk
-              pa%laksbc_row(ikmos(k))=pa%laksbc_row(ikmos(k)) + flx_skin_gat(k) * saverad
+              pa%lakflx_row(ikmos(k))=pa%lakflx_row(ikmos(k)) + flx_skin_gat(k) * saverad
            end do
 
 

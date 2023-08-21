@@ -262,7 +262,7 @@
      qflpak = 0.
      tslkpak = 0.
   end if
-  if (phys_options%relax_lake == 1) laksbc_pak=0.
+  if (phys_options%relax_lake == 1) lakflx_pak=0.
 !
   do n = 1,ntrac
     call pkzeros2(xfspak(1,n)  ,ijpak,   1)

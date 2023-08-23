@@ -61,11 +61,11 @@ module phy_options
    namelist /physics_cfgs/ debug_trace_L
    namelist /physics_cfgs_p/ debug_trace_L
 
-!   !# Comma-separated list of diagnostic level inputs to read.
-!   !# Default: indiag_list_s(1) = 'DEFAULT LIST',
-!   !# expanded to: UU, VV, TT, HU + all dynamic Tracers
-!   character(len=32) :: indiag_list_s(128) = ' '
-!   namelist /physics_cfgs/ indiag_list_s
+   !# Comma-separated list of diagnostic level inputs to read.
+   !# Default: indiag_list_s(1) = 'DEFAULT LIST',
+   !# expanded to: UU, VV, TT, HU + all dynamic Tracers
+   character(len=32) :: indiag_list_s(128) = ' '
+   namelist /physics_cfgs/ indiag_list_s
 
    !# Type of input system used
    !# * 'DIST   ' : GEM 5.0 input system, RPN_COMM_IO/RPN_COMM_ezshuf_dist based

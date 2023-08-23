@@ -51,7 +51,7 @@
   character(len=4)   :: trname
   character(len=12)  :: tmin_s
   character(len=80)  :: vdname      ! Tracer descriptive name
-  character(len=28)  :: dyn_attr
+  character(len=40)  :: dyn_attr
   character(len=128) :: bus_string
 
   write(c_ignd,               '(i4)') ignd
@@ -141,7 +141,7 @@
   end if
   write(imono, '(i1)') ioption
 
-  if (trim(tr_massc) == 'BC') then
+  if (trim(adjustl(tr_massc)) == 'BC') then
      ioption = 1
   else ! assumes trim(tr_massc) == 'NIL'
      ioption = 0

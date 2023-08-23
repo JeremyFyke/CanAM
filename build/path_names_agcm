@@ -308,6 +308,7 @@
 ../external/PAM/cloud/ccnc.F90
 ../external/PAM/cloud/ccnpar.F90
 ../external/PAM/cloud/cdncem.F90
+../external/PAM/cloud/cloc.F90
 ../external/PAM/cloud/cnbnds.F90
 ../external/PAM/cloud/cncdnca.F90
 ../external/PAM/cloud/cncdncb.F90
@@ -325,6 +326,7 @@
 ../external/PAM/cloud/cnsbnd.F90
 ../external/PAM/cloud/cntscl.F90
 ../external/PAM/cloud/colleff.F90
+../external/PAM/cloud/cshpe.F90
 ../external/PAM/cloud/equip.F90
 ../external/PAM/cloud/fillh.F90
 ../external/PAM/cloud/scconf.F90

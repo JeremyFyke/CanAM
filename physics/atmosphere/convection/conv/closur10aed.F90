@@ -190,7 +190,6 @@ subroutine closur10aed(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
   real :: wrkthres     ! Minimum work funciton threshold for the onset of convection
   real, parameter :: rsmin = 0.1
   real :: cvelsc
-  real :: req
   real, parameter :: zero = 0.
 
   logical :: switch_yppr
@@ -509,7 +508,7 @@ subroutine closur10aed(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
             end if
           else
             mb(il)=0.0
-            rs(il)=max(rsmin,req)
+            rs(il)=rsmin
           end if
 
         else

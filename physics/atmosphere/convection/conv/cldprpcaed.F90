@@ -164,7 +164,12 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   real :: eutst  
   real :: huinc
   real :: ddentinc
-  
+  !aug23***
+  real :: hdens
+  real :: ddragf
+  logical :: dyndrag
+  logical :: dynent
+!***
   logical :: switch_saturated_downdraft
   
   !     *** the following must be promoted for accuracy 
@@ -274,8 +279,13 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   real, parameter :: fmmin = 0.00001 
   real :: qlthres  
   real :: c0Sund 
-  
-
+  !aug23* 
+  real :: ddragfc
+  real :: befscaldy
+  real :: buoyfac
+  real :: vvsqtst2
+  real :: vvsqtst1
+!aug23*
   ! Variables to include new precipitation rates
   real :: alphamp
   real :: qltmp
@@ -300,8 +310,9 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   c0Sund  = ap_deep_conv_c0sund
   dragfac = ap_deep_conv_dragfac
   qlthres = ap_deep_conv_qlthres
-  vmasfc  = ap_deep_conv_vmasfc
-
+  !aug23**  vmasfc  = ap_deep_conv_vmasfc
+  ddragfc=0.5+vmasfc
+!**
 
   !! Switch for saturated downdrafts
 !
@@ -606,10 +617,13 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
         fafcn=0.
         famult=1.
         befscal=2.*dz(il,j)/(1.+vmasfc)
-        wexfac=befscal*max(dragfac, 1.e-6)
-        wfac1=exp(-wexfac)
-        wxrat=min((1.-wfac1)/wexfac, 1.)
-        dbfac=min((1.-wxrat)/wexfac,wxrat)
+        !aug23**        wexfac=befscal*max(dragfac, 1.e-6)
+        !aug23**        wfac1=exp(-wexfac)
+        !aug23**        wxrat=min((1.-wfac1)/wexfac, 1.)
+        !aug23**        dbfac=min((1.-wxrat)/wexfac,wxrat)
+!aug23**
+        dyndrag =.false.
+        dynent = .false. 
 !
 !   initial updraft calculations
 !
@@ -719,16 +733,45 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
            end if
            buoybar=0.5*(buoyan(il,j)+buoyan(il,j+1))
            fmbar=0.5*(mu(il,j)+mu(il,j+1))
-
-           dreff=dragfac &
-                +eu(il,j)/max(fmbar,fmmin)
-           wexfac=befscal*max(dreff, 1.e-6)
+! To correctly implement dynamical entrainment 
+! Evaluate the updraft vertical velocity at the upper interface for both both minimum and 
+! dynamical entrainment rates and use the minimum of the two estimates 
+!aug23**
+              befscaldy=2.*dz(il,j)/((2.+vmasfc))
+              dbuoy=buoyan(il,j)-buoyan(il,j+1)
+           wexfac=befscaldy/hdens
+              wfac1=exp(wexfac)
+              buoyfac=buoyan(il,j+1)+dbuoy/wexfac
+              vvsqtst1=vvsq(il,j+1)*wfac1 &
+                       +hdens*(buoyfac*(wfac1-1.)-dbuoy)
+!aug23
+              dreff=max((fmexp/mu(il,j+1)-1.)/dz(il,j),1.e-6)
+wexfac=befscal*dreff
            wfac1=exp(-wexfac)
-           wxrat=min((1.-wfac1)/wexfac, 1.)
-           dbfac=min((1.-wxrat)/wexfac,wxrat)
+           buoyfac=buoyan(il,j+1)-dbuoy/wexfac
+              vvsqtst2=vvsq(il,j+1)*wfac1 &
+                       +(buoyfac*(1.-wfac1)+dbuoy)/dreff       
+!aug23
+           If (dynent) then
+              vvsqtst=min(vvsqtst1,vvsqtst2)
+           else
+              vvsqtst = vvsqtst2 
+           end if
+!aug23
+           if(dyndrag) then 
+!aug23
+           befscaldy=2.*dz(il,j)/(1.+vmasfc-ddragfc)
+           dreff=(1.+ddragfc)*max(fmexp/mu(il,j+1)-1.,0.)/dz(il,j)&
+               + (ddragfc)/hdens
+           wexfac=befscaldy*max(dreff, 1.e-6)
+           wfac1=exp(-wexfac)
            dbuoy=buoyan(il,j)-buoyan(il,j+1)
-           buoybar=buoyan(il,j+1)*wxrat+dbuoy*dbfac
-           vvsqtst=vvsq(il,j+1)*wfac1 + befscal*buoybar
+           buoyfac=buoyan(il,j+1)-dbuoy/wexfac
+           vvsqtst1=vvsq(il,j+1)*wfac1 &
+                       +(buoyfac*(1.-wfac1)+dbuoy)/dreff       
+           vvsqtst=min(vvsqtst,vvsqtst1)          
+           end if
+!aug23
            vvsq(il,j)=max(vvsqtst,vvsqmin)
            vvfac=sqrt(vvsq(il,j)/vvsq(il,j+1))
            dfafc=vvfac*rhorat(il,j)/rhorat(il,j+1)
@@ -873,15 +916,44 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
                       +.608*that(il,j)*(qu(il,j)-qhat(il,j))
                  buoyan(il,j)=grav*(dtvbuoy/that(il,j)-ql(il,j))
                  buoybar=0.5*(buoyan(il,j)+buoyan(il,j+1))
-                 dreff=dragfac &
-                      +eu(il,j)/max(fmbar,fmmin)
-                 wexfac=befscal*max(dreff, 1.e-6)
+                 !aug22*
+!aug23**
+              befscaldy=2.*dz(il,j)/((2.+vmasfc))
+              dbuoy=buoyan(il,j)-buoyan(il,j+1)
+                 wexfac=befscaldy/hdens
+              wfac1=exp(wexfac)
+              buoyfac=buoyan(il,j+1)+dbuoy/wexfac
+              vvsqtst1=vvsq(il,j+1)*wfac1 &
+                       +hdens*(buoyfac*(wfac1-1.)-dbuoy)
+!aug23
+              dreff=max((fmexp/mu(il,j+1)-1.)/dz(il,j),1.e-6)
+wexfac=befscal*dreff
                  wfac1=exp(-wexfac)
-                 wxrat=min((1.-wfac1)/wexfac, 1.)
-                 dbfac=min((1.-wxrat)/wexfac,wxrat)
+                 buoyfac=buoyan(il,j+1)-dbuoy/wexfac
+              vvsqtst2=vvsq(il,j+1)*wfac1 &
+                       +(buoyfac*(1.-wfac1)+dbuoy)/dreff       
+!aug23
+           If (dynent) then
+              vvsqtst=min(vvsqtst1,vvsqtst2)
+           else
+              vvsqtst = vvsqtst2 
+           end if
+!aug23
+           if(dyndrag) then 
+!aug23
+           befscaldy=2.*dz(il,j)/(1.+vmasfc-ddragfc)
+           dreff=(1.+ddragfc)*max(fmexp/mu(il,j+1)-1.,0.)/dz(il,j)&
+               + (ddragfc)/hdens
+           wexfac=befscaldy*max(dreff, 1.e-6)
+           wfac1=exp(-wexfac)
                  dbuoy=buoyan(il,j)-buoyan(il,j+1)
-                 buoybar=buoyan(il,j+1)*wxrat+dbuoy*dbfac
-                 vvsqtst=vvsq(il,j+1)*wfac1 + befscal*buoybar
+                 buoyfac=buoyan(il,j+1)-dbuoy/wexfac
+                 vvsqtst1=vvsq(il,j+1)*wfac1 &
+                       +(buoyfac*(1.-wfac1)+dbuoy)/dreff       
+           vvsqtst=min(vvsqtst,vvsqtst1)          
+           end if
+!aug23           
+!aug22*
                  vvsq(il,j)=max(vvsqtst,vvsqmin)
               end if
               if(qld(il,j) > 0.) then

@@ -1342,7 +1342,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
                   ilev, il1, il2, ilg, im,                              &
                   ishf, lstag,                                          &
                   cdmrot, z0_momentum_rot, z0_heat_rot,                 &
-                  qgrot, hfsrot, qfsrot)
+                  qgrot, qfsrot, hfsrot)
   end if
   !=============================================================================
   !

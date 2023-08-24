@@ -215,11 +215,16 @@ module pbl_diag_mod
            ! * internal work variables
 
 
-           real, parameter :: roughness_min = 1E-6    !< Minimum surface rouhgness for heat and momentum \f$[m]\f$. This should be an adjustable parameter in 
+           real, parameter :: roughness_min = 1E-6    !< Minimum surface rouhgness for momentum \f$[m]\f$. This should be an adjustable parameter in 
                                                       !< future versions. It is generally necessary because some surface roughnesses are passed through the code 
                                                       !< as zeros. 
+           real, parameter :: roughness_min_h = 1E-8  !< Minimum surface roughness for heat \f$[m]\f$. As roughness_min this might be adjustable.
            real, parameter :: Prandtl_turb = 1.       !< Turbulent Prandtl number. This should be an adjustable parameter consistently 
                                                       !< throughout the code \f$[unitless]\f$
+           real, parameter :: zeta_cutoff = 2.2       !< Zeta stability cutoff to change between logarithmic profiles to others under strong stability (GRL: A non-dimensional 
+                                                      !< index for characterizing the transition of turbulence regimes in stable atmospheric boundary layers, Shao et al.).
+           real, parameter :: rib_cutoff = 0.24       !< Stability cut-off to change between lagarithmic profiles to others under strong stability (GRL: A non-dimensional 
+                                                      !< index for characterizing the transition of turbulence regimes in stable atmospheric boundary layers, Shao et al.).
            
            ! * internal work array 
 
@@ -444,7 +449,7 @@ module pbl_diag_mod
                        z0_m    = z0_momentum_rot(i,i_tile)
                        z0_m    = max(z0_m,roughness_min)
                        z0_h    = z0_heat_rot(i,i_tile)
-                       z0_h    = max(z0_h,roughness_min)
+                       z0_h    = max(z0_h,roughness_min_h)
                        
                        ! Variables needed for Monin-Obukhov based on suface fluxes alone
                        ustar=wind_ilev*sqrt(max(1.0e-6, cdm_surf_lay_ntile(i,i_tile)))
@@ -509,11 +514,11 @@ module pbl_diag_mod
                            ! acutal calcualtion
                            approx_wind(i_tile) = 1
                            fact_m = 1 + (wind_ilev - calc_wind_zeta) / calc_wind_zeta
-                           if (mol_inv <= 0) then 
+                           if (mol_inv* z_ref <= zeta_cutoff) then 
                               log_scalar1 = log(z_ref)
                               corr_fac_slope_wind_array(i_tile) = (fact_m -1) / (log_scalar1-log(max(z0_m,roughness_min)))
                               corr_fac_intercept_wind_array(i_tile) = fact_m - corr_fac_slope_wind_array(i_tile) * log_scalar1
-                           else if (mol_inv > 0) then
+                           else if (mol_inv* z_ref > zeta_cutoff) then
                               corr_fac_slope_wind_array(i_tile) = (fact_m -1) / (z_ref-max(z0_m,roughness_min))
                               corr_fac_intercept_wind_array(i_tile) = fact_m - corr_fac_slope_wind_array(i_tile) * z_ref
                            end if 
@@ -522,11 +527,11 @@ module pbl_diag_mod
                            ! acutal calcualtion
                            approx_wind(i_tile) = 2
                            fact_m = 1 + (wind_ilev - calc_wind_rb) / calc_wind_rb
-                           if (ri_b <= 0) then 
+                           if (ri_b <= rib_cutoff ) then 
                               log_scalar1 = log(z_ref)
                               corr_fac_slope_wind_array(i_tile) = (fact_m -1) / (log_scalar1 -log(max(z0_m,roughness_min)))
                               corr_fac_intercept_wind_array(i_tile) = fact_m - corr_fac_slope_wind_array(i_tile) * log_scalar1
-                           else if (ri_b > 0) then
+                           else if (ri_b > rib_cutoff ) then
                               corr_fac_slope_wind_array(i_tile) = (fact_m -1) / (z_ref-max(z0_m,roughness_min))
                               corr_fac_intercept_wind_array(i_tile) = fact_m - corr_fac_slope_wind_array(i_tile) * z_ref
                            end if 
@@ -547,12 +552,12 @@ module pbl_diag_mod
                              ! acutal calcualtion
                              approx_temp(i_tile) = 1 
                              fact_h =  1 + (tt(i,ilev)-calc_temp_zeta)/calc_temp_zeta
-                             if (mol_inv <= 0) then 
+                             if (mol_inv * z_ref <= zeta_cutoff ) then 
                                 log_scalar2 = log(z_ref)
-                                corr_fac_slope_temp_array(i_tile) = (fact_h -1.-(t_surf_ntile(i,i_tile)-tpot)/10./t_surf_ntile(i,i_tile)) / (log_scalar2 - log(max(z0_h,roughness_min)))
+                                corr_fac_slope_temp_array(i_tile) = (fact_h -1.-(t_surf_ntile(i,i_tile)-tpot)/10./t_surf_ntile(i,i_tile)) / (log_scalar2 - log(max(z0_h,roughness_min_h)))
                                 corr_fac_intercept_temp_array(i_tile) = fact_h - corr_fac_slope_temp_array(i_tile) * log_scalar2
-                             else if (mol_inv > 0) then
-                                corr_fac_slope_temp_array(i_tile) = (fact_h -1 - max(z0_h,roughness_min)/z_ref) / (z_ref-max(z0_h,roughness_min))
+                             else if (mol_inv * z_ref > zeta_cutoff ) then
+                                corr_fac_slope_temp_array(i_tile) = (fact_h -1 - max(z0_h,roughness_min)/z_ref) / (z_ref-max(z0_h,roughness_min_h))
                                 corr_fac_intercept_temp_array(i_tile) = fact_h - corr_fac_slope_temp_array(i_tile) * z_ref       
                              end if 
                         else if (abs(tt(i,ilev)-calc_temp_zeta) > abs(tt(i,ilev)-calc_temp_rb)) then 
@@ -560,12 +565,12 @@ module pbl_diag_mod
                              ! acutal calcualtion
                              approx_temp(i_tile) = 2
                              fact_h =  1 + (tt(i,ilev)-calc_temp_rb)/calc_temp_rb
-                             if (ri_b <= 0) then 
+                             if (ri_b <= rib_cutoff ) then 
                                 log_scalar2 = log(z_ref)
-                                corr_fac_slope_temp_array(i_tile) = (fact_h -1.-(t_surf_ntile(i,i_tile)-tpot)/10./t_surf_ntile(i,i_tile)) / (log_scalar2-log(max(z0_h,roughness_min)))
+                                corr_fac_slope_temp_array(i_tile) = (fact_h -1.-(t_surf_ntile(i,i_tile)-tpot)/10./t_surf_ntile(i,i_tile)) / (log_scalar2-log(max(z0_h,roughness_min_h)))
                                 corr_fac_intercept_temp_array(i_tile) = fact_h - corr_fac_slope_temp_array(i_tile) * log_scalar2
-                             else if (ri_b > 0) then
-                                corr_fac_slope_temp_array(i_tile) = (fact_h -1 - max(z0_h,roughness_min)/z_ref) / (z_ref-max(z0_h,roughness_min))
+                             else if (ri_b > rib_cutoff ) then
+                                corr_fac_slope_temp_array(i_tile) = (fact_h -1 - max(z0_h,roughness_min)/z_ref) / (z_ref-max(z0_h,roughness_min_h))
                                 corr_fac_intercept_temp_array(i_tile) = fact_h - corr_fac_slope_temp_array(i_tile) * z_ref       
                              end if 
                         end if 
@@ -585,12 +590,12 @@ module pbl_diag_mod
                              ! acutal calcualtion
                              approx_q(i_tile) = 1 
                              fact_q =  1 + (qq(i,ilev)-calc_q_zeta)/calc_q_zeta
-                             if (mol_inv <= 0) then 
+                             if (mol_inv * z_ref <= zeta_cutoff) then 
                                 log_scalar2 = log(z_ref)
-                                corr_fac_slope_q_array(i_tile) = (fact_q -1 - (q_surf_ntile(i,i_tile)-qq(i,ilev))/q_surf_ntile(i,i_tile))/ (log_scalar2 -log(max(z0_h,roughness_min)))
+                                corr_fac_slope_q_array(i_tile) = (fact_q -1 - (q_surf_ntile(i,i_tile)-qq(i,ilev))/q_surf_ntile(i,i_tile))/ (log_scalar2 -log(max(z0_h,roughness_min_h)))
                                 corr_fac_intercept_q_array(i_tile) = fact_q - corr_fac_slope_q_array(i_tile) * log_scalar2
-                             else if (mol_inv > 0) then
-                                corr_fac_slope_q_array(i_tile) = (fact_q -1 - max(z0_h,roughness_min)/z_ref) / (z_ref-max(z0_h,roughness_min))
+                             else if (mol_inv * z_ref > zeta_cutoff) then
+                                corr_fac_slope_q_array(i_tile) = (fact_q -1 - max(z0_h,roughness_min)/z_ref) / (z_ref-max(z0_h,roughness_min_h))
                                 corr_fac_intercept_q_array(i_tile) = fact_q - corr_fac_slope_q_array(i_tile) * z_ref       
                              end if 
                         else if (abs(qq(i,ilev)-calc_q_zeta) > abs(qq(i,ilev)-calc_q_rb)) then 
@@ -598,12 +603,12 @@ module pbl_diag_mod
                              ! acutal calcualtion
                              approx_q(i_tile) = 2
                              fact_q =  1 + (qq(i,ilev)-calc_q_rb)/calc_q_rb
-                             if (ri_b <= 0) then 
+                             if (ri_b <= rib_cutoff) then 
                                 log_scalar2 = log(z_ref)
-                                corr_fac_slope_q_array(i_tile) = (fact_q -1 - (q_surf_ntile(i,i_tile)-qq(i,ilev))/q_surf_ntile(i,i_tile)) / (log_scalar2 -log(max(z0_h,roughness_min)))
+                                corr_fac_slope_q_array(i_tile) = (fact_q -1 - (q_surf_ntile(i,i_tile)-qq(i,ilev))/q_surf_ntile(i,i_tile)) / (log_scalar2 -log(max(z0_h,roughness_min_h)))
                                 corr_fac_intercept_q_array(i_tile) = fact_q - corr_fac_slope_q_array(i_tile) * log_scalar2
-                             else if (ri_b > 0) then
-                                corr_fac_slope_q_array(i_tile) = (fact_q -1 -max(z0_h,roughness_min)/z_ref) / (z_ref-max(z0_h,roughness_min))
+                             else if (ri_b > rib_cutoff) then
+                                corr_fac_slope_q_array(i_tile) = (fact_q -1 -max(z0_h,roughness_min)/z_ref) / (z_ref-max(z0_h,roughness_min_h))
                                 corr_fac_intercept_q_array(i_tile) = fact_q - corr_fac_slope_q_array(i_tile) * z_ref       
                              end if 
                              
@@ -624,7 +629,7 @@ module pbl_diag_mod
                             z0_m    = z0_momentum_rot(i,i_tile)
                             z0_m    = max(z0_m,roughness_min)
                             z0_h    = z0_heat_rot(i,i_tile)
-                            z0_h    = max(z0_h,roughness_min)
+                            z0_h    = max(z0_h,roughness_min_h)
 
                             if (z_pbl_t(l_surf) > z0_m ) then 
                                z_eval = z_pbl_t(l_surf)
@@ -689,11 +694,11 @@ module pbl_diag_mod
                                calc_temp = tstar/vkc* Prandtl_turb * ( &
                                            log_scalar1 + psi_h_z0_zeta -psi_h_zref_zeta) + &
                                            t_surf_ntile(i,i_tile)
-                               if (mol_inv <= 0) then 
+                               if (mol_inv * z_ref <= zeta_cutoff) then 
                                     calc_temp  = calc_temp * & 
                                                ( log(z_eval) * corr_fac_slope_temp_array(i_tile) + & 
                                                 corr_fac_intercept_temp_array(i_tile))
-                               else if (mol_inv > 0) then 
+                               else if (mol_inv * z_ref > zeta_cutoff) then 
                                     calc_temp  = calc_temp * & 
                                                ( z_eval * corr_fac_slope_temp_array(i_tile) + & 
                                                 corr_fac_intercept_temp_array(i_tile))
@@ -702,11 +707,11 @@ module pbl_diag_mod
                                calc_temp = tstar/vkc* Prandtl_turb * ( &
                                            log_scalar1 + psi_h_z0_rb -psi_h_zref_rb) + &
                                            t_surf_ntile(i,i_tile)
-                               if (ri_b <= 0) then 
+                               if (ri_b <= rib_cutoff) then 
                                      calc_temp  = calc_temp * & 
                                                ( log(z_eval) * corr_fac_slope_temp_array(i_tile) + & 
                                                 corr_fac_intercept_temp_array(i_tile))
-                               else if (ri_b > 0) then 
+                               else if (ri_b > rib_cutoff) then 
                                      calc_temp  = calc_temp * & 
                                                ( z_eval * corr_fac_slope_temp_array(i_tile) + & 
                                                 corr_fac_intercept_temp_array(i_tile))
@@ -725,8 +730,8 @@ module pbl_diag_mod
                                     work_2d_arr1 = [log(z_ref), log(z0_h)]
                                     work_1d_arr1 = [log(z_eval)]
                                 else 
-                                    if ((approx_temp(i_tile) == 1 .and. mol_inv > 0.1) .or. & 
-                                         (approx_temp(i_tile) == 2 .and. ri_b > 1)) then
+                                    if ((approx_temp(i_tile) == 1 .and. mol_inv * z_ref > zeta_cutoff) .or. & 
+                                         (approx_temp(i_tile) == 2 .and. ri_b > rib_cutoff )) then
                                         work_2d_arr1 = [z_ref, z0_h]
                                         work_1d_arr1 = [z_eval]
                                     else
@@ -747,11 +752,11 @@ module pbl_diag_mod
                                calc_q = qstar/vkc* Prandtl_turb * ( &
                                         log_scalar1 + psi_h_z0_zeta -psi_h_zref_zeta) + &
                                         q_surf_ntile(i,i_tile)
-                               if (mol_inv <= 0) then 
+                               if (mol_inv * z_ref <= zeta_cutoff ) then 
                                     calc_q  = calc_q * & 
                                                ( log(z_eval) * corr_fac_slope_q_array(i_tile) + & 
                                                 corr_fac_intercept_q_array(i_tile))
-                               else if (mol_inv > 0) then 
+                               else if (mol_inv * z_ref > zeta_cutoff) then 
                                      calc_q  = calc_q * & 
                                                ( z_eval * corr_fac_slope_q_array(i_tile) + & 
                                                 corr_fac_intercept_q_array(i_tile))
@@ -760,11 +765,11 @@ module pbl_diag_mod
                                calc_q = qstar/vkc* Prandtl_turb * ( &
                                         log_scalar1 + psi_h_z0_rb -psi_h_zref_rb) + &
                                         q_surf_ntile(i,i_tile)
-                               if (ri_b <= 0) then 
+                               if (ri_b <= rib_cutoff) then 
                                      calc_q  = calc_q * & 
                                                ( log(z_eval) * corr_fac_slope_q_array(i_tile) + & 
                                                 corr_fac_intercept_q_array(i_tile))
-                               else if (ri_b > 0) then 
+                               else if (ri_b > rib_cutoff) then 
                                      calc_q  = calc_q * & 
                                                ( z_eval * corr_fac_slope_q_array(i_tile) + & 
                                                 corr_fac_intercept_q_array(i_tile))
@@ -783,8 +788,8 @@ module pbl_diag_mod
                                     work_2d_arr1 = [log(z_ref), log(z0_h)]
                                     work_1d_arr1 = [log(z_eval)]
                                 else 
-                                    if ((approx_q(i_tile) == 1 .and. mol_inv > 0.1) .or. & 
-                                         (approx_q(i_tile) == 2 .and. ri_b > 1)) then
+                                    if ((approx_q(i_tile) == 1 .and. mol_inv * z_ref > zeta_cutoff) .or. & 
+                                         (approx_q(i_tile) == 2 .and. ri_b > rib_cutoff)) then
                                         work_2d_arr1 = [z_ref, z0_h]
                                         work_1d_arr1 = [z_eval]
                                     else
@@ -821,7 +826,7 @@ module pbl_diag_mod
                             z0_m    = z0_momentum_rot(i,i_tile)
                             z0_m    = max(z0_m,roughness_min)
                             z0_h    = z0_heat_rot(i,i_tile)
-                            z0_h    = max(z0_h,roughness_min)
+                            z0_h    = max(z0_h,roughness_min_h)
 
                             if (z_pbl_m(l_surf) > z0_m ) then 
                                z_eval = z_pbl_m(l_surf)
@@ -873,20 +878,20 @@ module pbl_diag_mod
                             if (approx_wind(i_tile) == 1) then 
                                 calc_wind = ustar/vkc * (log_scalar1 + psi_m_z0_zeta - psi_m_zref_zeta )
                                 
-                                if (mol_inv<= 0 ) then 
+                                if (mol_inv * z_ref <= zeta_cutoff) then 
                                      calc_wind = calc_wind * (log(z_eval) * corr_fac_slope_wind_array(i_tile) + & 
                                                   corr_fac_intercept_wind_array(i_tile))
-                                else if (mol_inv > 0) then 
+                                else if (mol_inv * z_ref > zeta_cutoff) then 
                                      calc_wind = calc_wind * (z_eval * corr_fac_slope_wind_array(i_tile) + & 
                                                   corr_fac_intercept_wind_array(i_tile))
                                 end if                            
                             else if ((approx_wind(i_tile) == 2 )) then  
                                 calc_wind = ustar/vkc * (log_scalar1 + psi_m_z0_rb - psi_m_zref_rb )
                                 
-                                if (ri_b<= 0 ) then 
+                                if (ri_b <= rib_cutoff ) then 
                                      calc_wind =  calc_wind * (log(z_eval) * corr_fac_slope_wind_array(i_tile) + & 
                                                   corr_fac_intercept_wind_array(i_tile))
-                                else if (ri_b > 0) then 
+                                else if (ri_b > rib_cutoff) then 
                                      calc_wind = calc_wind * (z_eval * corr_fac_slope_wind_array(i_tile) + & 
                                                   corr_fac_intercept_wind_array(i_tile))
                                 end if                            
@@ -897,8 +902,8 @@ module pbl_diag_mod
                             ! atmospheric boundary layer is harmonized
                             if (calc_wind >= wind_ilev+10 ) then  
                                 work_2d_arr2 = [wind_ilev, 0.]
-                                if ((approx_wind(i_tile) == 1 .and. mol_inv > 0.1) .or. & 
-                                         (approx_wind(i_tile) == 2 .and. ri_b > 1)) then
+                                if ((approx_wind(i_tile) == 1 .and. mol_inv *z_ref > zeta_cutoff) .or. & 
+                                         (approx_wind(i_tile) == 2 .and. ri_b > rib_cutoff)) then
                                     work_2d_arr1 = [z_ref, z0_h]
                                     work_1d_arr1 = [z_eval]
                                 else

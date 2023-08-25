@@ -1505,15 +1505,15 @@
 
       call putgg (avsppak, lon1, ilat, khem, npgg, k, nupr, nc4to8("AVSP"), 1)
 
-    ! The CHLT and CHLS chemical diagnostic fields are defined to NTRAC
+    ! The CHLT and CHLS chemical diagnostic fields are defined to NCHL
     ! but only the first 20 are currently used. See the CHDIAG subroutine
     ! for how they are filled.
 
-      do n = 1, 20
+      do n = 1, nchl
         call name2 (nam, 'LT', n)
         call putgg (chltpak(1,n), lon1, ilat, khem, npgg, k, nupr,nam, 1)
       enddo
-      do n = 1, 20
+      do n = 1, nchl
         call name2 (nam, 'LS', n)
         call putgg (chlspak(1,n), lon1, ilat, khem, npgg, k, nupr,nam, 1)
       enddo
@@ -1524,8 +1524,8 @@
       call pkzeros2 (elccpak,ijpak,    1)
       call pkzeros2 (chdgpak,ijpak,nchdg*ilev)
       call pkzeros2 (avsppak,ijpak,    1)
-      call pkzeros2 (chltpak,ijpak,ntrac)
-      call pkzeros2 (chlspak,ijpak,ntrac)
+      call pkzeros2 (chltpak,ijpak,nchl)
+      call pkzeros2 (chlspak,ijpak,nchl)
     end if   ! end conditional on gas_chem
 !
     if (phys_diag%xtrals) then

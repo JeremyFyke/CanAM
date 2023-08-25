@@ -1171,7 +1171,7 @@ program canam
   !
   real, dimension(ip0j * ilev * ntracn,2) :: tracna
   !
-  !     * Trigonometri functions for vfft.
+  !     * Trigonometric functions for vfft.
   !
   integer, dimension(10)     :: ifax
   integer, dimension(10)     :: ifaxd

@@ -2250,7 +2250,7 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
         go to 500
       endif
 
-      do n=1,ntrac
+      do n=1,nchl
         call name2(nam,'LT',n)
         ibuf(3) = nam
         call rpkphs4(lu,chltpak(1,n),  1,ibuf,lonsl,nlat,ilat, lev,lh,gll,ok)
@@ -2260,7 +2260,7 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
         endif
       enddo
 
-      do n=1,ntrac
+      do n=1,nchl
         call name2(nam,'LS',n)
         ibuf(3) = nam
         call rpkphs4(lu,chlspak(1,n),  1,ibuf,lonsl,nlat,ilat, lev,lh,gll,ok)
@@ -5189,13 +5189,13 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
       ibuf(3) = nc4to8("CLIF")
       call wpkphs4(lu,clifpak,ilev,ibuf,lonsl,nlat,ilat, ilev,lev,lh)
 
-      do n=1,ntrac
+      do n=1,nchl
         call name2(nam,'LT',n)
         ibuf(3) = nam
         call wpkphs4(lu,chltpak(1,n), 1,ibuf,lonsl,nlat,ilat, ilev,lev,lh)
       enddo
 
-      do n=1,ntrac
+      do n=1,nchl
         call name2 (nam, 'LS', n)
         ibuf(3) = nam
         call wpkphs4 (lu,chlspak(1,n), 1,ibuf,lonsl,nlat,ilat, ilev,lev,lh)

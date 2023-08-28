@@ -17,14 +17,14 @@ implicit none ; private
 contains
 
   ! Compute the saturation vapour pressure over water
-  real(kind=rc) function esw(ttt) result(esw_result)
+  real(kind=rc) :: function esw(ttt) result(esw_result)
   real(kind=rc), intent(in) :: ttt
 
   esw_result = exp(rw1 + rw2/ttt) * ttt ** rw3
   end function esw
 
   ! Compute the saturation vapour pressure over ice
-  real(kind=rc) function esi(ttt) result(esi_result)
+  real(kind=rc) :: function esi(ttt) result(esi_result)
   real(kind=rc), intent(in) :: ttt
 
   esi_result = exp(ri1 + ri2/ttt) * ttt ** ri3

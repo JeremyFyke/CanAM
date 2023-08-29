@@ -3,9 +3,9 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine oifprp10(sno,evapf,qg,albs,dens, &   !output
-                          snow,gt,gc,ps,    &   ! input
-                          delt,ilg,iis,iif)
+subroutine oifprp10(evapf,qg,albs,dens, &   !output
+                    sno,snow,gt,gc,ps,  &   ! input
+                    delt,ilg,iis,iif)
   !
   !     * feb 13/21 - m.lazare. pass in snow density and define to lim2
   !                       value when new snow falls.
@@ -27,7 +27,6 @@ subroutine oifprp10(sno,evapf,qg,albs,dens, &   !output
   !
   !     * output or i/o fields:
   !
-  real, intent(inout), dimension(ilg) :: sno    !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg)   :: evapf  !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg)   :: qg     !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg)   :: albs   !< Variable description\f$[units]\f$
@@ -35,6 +34,7 @@ subroutine oifprp10(sno,evapf,qg,albs,dens, &   !output
   !
   !     * input fields:
   !
+  real, intent(in), dimension(ilg) :: sno  !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: snow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: gt !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: gc !< Variable description\f$[units]\f$
@@ -99,13 +99,11 @@ subroutine oifprp10(sno,evapf,qg,albs,dens, &   !output
     est=esteff(gt(i),fracw)
     qg(i)=q(est, .01*ps(i), eps1, eps2)
     !
-    !       * update snow amount and possibly snow albedo and snow density
-    !       * snow accumulates over pack ice.
+    !       * update snow albedo for fresh snow and set snow density
     !
     if (gc(i)==1.) then
       dens(i)=0.
       if (snow(i) > 0.) then
-        sno(i)=sno(i)+snow(i)*delt
         albs(i)=0.84
       endif
       if(sno(i) > 0.) then

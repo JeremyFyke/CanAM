@@ -20,7 +20,7 @@ subroutine lightning (cape,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: msg  !< ??
   logical, intent(in) :: switch_gas_chem  !< ??
-  real, intent(in), dimension(ilg) :: cape   !< convective available potential energy (capep) \f$[J/kg]\f$
+  real, intent(in), dimension(ilg) :: cape   !< convective available potential energy (capex) \f$[J/kg]\f$
   integer, intent(in), dimension(ilg)   :: lcl  !< base level index of deep cumulus convection (lifting condensation level)\f$[unitless]\f$
   real,    intent(in), dimension(ilg,ilev) :: dp  !< pressure thickness of each level\f$[mb]\f$
   real,    intent(in), dimension(ilg,ilev) :: du  !< detrainment of updraft\f$[1/mb]\f$
@@ -108,7 +108,7 @@ subroutine lightning (cape,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
 
   ! this 2-D field of pressure levels at LCL height. Called "LCL" in lightning model documentation
   do i=il1,il2
-    if ((lcl(i) > 0) .and. (lcl(i) < ilg)) then
+    if ((lcl(i) > 0) .and. (lcl(i) < ilev)) then
       patlcl(i) = p(i,lcl(i))
     else
       patlcl(i) = 0.0

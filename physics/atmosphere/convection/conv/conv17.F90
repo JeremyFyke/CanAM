@@ -472,6 +472,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real  , dimension(ilg,ilev)        :: psta
   real  , dimension(ilg,ilev)        :: pfsta
   real  , dimension(ilg)             :: cape
+  real  , dimension(ilg)             :: capex
   real  , dimension(ilg)             :: tl
   real  , dimension(ilg)             :: sumq
   real  , dimension(ilg,ilev)        :: zxql !< Variable description\f$[units]\f$
@@ -776,7 +777,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   !     * evaluate convective available potential energy (cape).
   !
   call buoyana(z,p,pf,t,q,pressg,ilev,ilevm,ilg,il1,il2, &
-               msg,maxi,lcl,lel,lpbl,tl,cape,capep, &
+               msg,maxi,lcl,lel,lpbl,tl,cape,capep,capex, &
                tp,qstp,hmn,pblt)
   !
   !     *****************************************************************
@@ -842,7 +843,6 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     do k = 1,lengath
       pressgg(k) = pressg(ideep(k))
       capeg  (k) = cape  (ideep(k))
-      capepg (k) = capep (ideep(k)) ! [CW] added so that lightning can use capep, instead of cape
       lclg   (k) = lcl   (ideep(k))
       lelg   (k) = lel   (ideep(k))
       long   (k) = lon   (ideep(k))
@@ -953,17 +953,13 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
           est(k) = etmp
          else
            est(k) = estref
-        end if
-         if (l >= lel(k)) then
-           qse(k,l) = eps1 * est(k)/(p(k,l) - est(k))
-         else
-           qse(k,l) = q(k,l)
          end if
+         qse(k,l) = eps1 * est(k)/(p(k,l) - est(k))
       end do
     end do
       
     if (switch_lightning) then
-       call lightning(capep,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
+       call lightning(capex,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
                       qh,qse,ilev,ilg,il1,il2,dpa,jt,maxg,msg,du,radj, &
                       r,rs,patlcl,pl,switch_gas_chem,phis)
       !

@@ -1731,14 +1731,14 @@
       call putgg (plclpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("PLCL"), 1, gll, wrks)
       call putgg (rpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("RNEW"), 1, gll, wrks)
       call putgg (rspak, lon1, ilat, khem, npgg, k, nupr, nc4to8("RSNW"), 1, gll, wrks)
-      call putgg (capeppak, lon1, ilat, khem, npgg, k, nupr, nc4to8("CAPP"), 1, gll, wrks)
+      call putgg (capexpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("CAPX"), 1, gll, wrks)
 
       call pkzeros2 (elitpak, ijpak, 1)
       call pkzeros2 (olitpak, ijpak, 1)
       call pkzeros2 (plclpak, ijpak, 1)
       call pkzeros2 (rpak, ijpak, 1)
       call pkzeros2 (rspak, ijpak, 1)
-      call pkzeros2 (capeppak, ijpak, 1)
+      call pkzeros2 (capexpak, ijpak, 1)
     end if
 
     if (phys_options%gas_chem .or. phys_options%lightning) then

@@ -21,7 +21,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   ! Additional optional variable used by lightning and/or gas-phase chemistry:
                    emlnrol, elnirol, elcgrol, elccrol, elitrol, olitrol, &
                    plclrol, rrol, rsrol, wflxrow, radj, switch_gas_chem, &
-		   switch_lightning, capep, phis)
+		   switch_lightning, capex, phis)
   !
   !     * feb 27/2017 - m.lazare.    nups removed.
   !     * jun 24/2013 - k.vonsalzen/ new routine for gcm18:
@@ -331,7 +331,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real, intent(out) , dimension(ilg)                :: rsrol !< standardized r
   real, intent(out) , dimension(ilg)                :: plclrol !< pressure at LCL level
   real, intent(in)  , dimension(ilg)                :: phis    !< surface geopotential \f$[m2/sec2]\f$
-  real,  intent(out) , dimension(ilg)               :: capep   !< convective available potential energy, p \f$[J/kg]\f$
+  real,  intent(out) , dimension(ilg)               :: capex   !< convective available potential energy, p \f$[J/kg]\f$
 
   ! Fields required for wet deposition of gas-phase chemical species:
   real, dimension(ilg,nwflx), intent(out)           :: wflxrow
@@ -506,7 +506,6 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real  , dimension(ilg,ilev)        :: pfstag
   real  , dimension(ilg)             :: pressgg
   real  , dimension(ilg)             :: capeg
-  real  , dimension(ilg)             :: capepg
   real  , dimension(ilg)             :: tlg
   integer,dimension(ilg)             :: lclg
   integer,dimension(ilg)             :: lelg

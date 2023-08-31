@@ -113,7 +113,7 @@
   real, dimension(ilg) :: plclrox
   real, dimension(ilg) :: rrox
   real, dimension(ilg) :: rsrox
-  real, dimension(ilg) :: capeprox
+  real, dimension(ilg) :: capexrox
   real, dimension(ilg,ilev) :: emlnrox
   !
   ! Local arrays for extra convection diagnostic fields
@@ -222,7 +222,7 @@
               ! Additional optional variable used by lightning and/or gas-phase chemistry:
               emlnrox, elnirox, elcgrox, elccrox, elitrox, olitrox,       &
               plclrox, rrox, rsrox, wflxrox, radj, phys_options%gas_chem, &
-	      phys_options%lightning, capeprox, pa%phisrow)
+	      phys_options%lightning, capexrox, pa%phisrow)
 
   if (phys_diag%xtrachem) then
      pa%wdd4row =  pa%wdd4row + wdd4rox * saverad
@@ -276,7 +276,7 @@
      pa%rrow(:)    = pa%rrow(:) + rrox(:)*saverad       
      pa%rsrow(:)   = pa%rsrow(:) + rsrox(:)*saverad     
      pa%plclrow(:) = pa%plclrow(:) + plclrox(:)*saverad 
-     pa%capeprow(:) = pa%capeprow(:) + capeprox(:)*saverad 
+     pa%capexrow(:) = pa%capexrow(:) + capexrox(:)*saverad 
 
      pa%elnirow(:) = pa%elnirow(:) + elnirox(:) * saverad
      pa%emlnrow(:,:) = pa%emlnrow(:,:) + emlnrox(:,:)*saverad

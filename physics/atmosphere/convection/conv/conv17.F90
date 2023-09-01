@@ -331,7 +331,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real, intent(out) , dimension(ilg)                :: rsrol !< standardized r
   real, intent(out) , dimension(ilg)                :: plclrol !< pressure at LCL level
   real, intent(in)  , dimension(ilg)                :: phis    !< surface geopotential \f$[m2/sec2]\f$
-  real,  intent(out) , dimension(ilg)               :: capex   !< convective available potential energy, p \f$[J/kg]\f$
+  real, intent(out) , dimension(ilg)                :: capex   !< convective available potential energy \f$[J/kg]\f$
 
   ! Fields required for wet deposition of gas-phase chemical species:
   real, dimension(ilg,nwflx), intent(out)           :: wflxrow
@@ -472,7 +472,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real  , dimension(ilg,ilev)        :: psta
   real  , dimension(ilg,ilev)        :: pfsta
   real  , dimension(ilg)             :: cape
-  real  , dimension(ilg)             :: capex
+  real  , dimension(ilg)             :: capep
   real  , dimension(ilg)             :: tl
   real  , dimension(ilg)             :: sumq
   real  , dimension(ilg,ilev)        :: zxql !< Variable description\f$[units]\f$

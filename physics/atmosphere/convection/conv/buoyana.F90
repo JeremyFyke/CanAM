@@ -112,7 +112,7 @@ subroutine buoyana(z,p,pf,t,q,pressg,ilev,ilevm,ilg,il1,il2, &
     maxgr(il) = 9.e+20
     cape (il) = 0.
     capep(il) = 0.
-    capex(id) = 0.
+    capex(il) = 0.
   end do ! loop 20
   !
   do l = 1,ilev

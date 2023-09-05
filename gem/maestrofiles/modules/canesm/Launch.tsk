@@ -15,7 +15,7 @@ export runid=$runid ; export runid_env=$runid
 source ${CANESM_REF_PATH}/CCCma_tools/tools/CanESM_shell_functions.sh
 
 # Prepare the AGCM (GEMdyn) initial restart file(s)
-year_out=$(( run_start_year - 1 ))
+year_out=$(expr $((10#${run_start_year})) - 1 )
 prev_yeardate=$(printf "%04d%02d%02d" ${year_out} ${run_start_month} ${run_start_day})"00"
 CANAM_GEM_init_file=${prev_yeardate}"_laststep.fst"
 cp ${TASK_INPUT}/canam_gem_initial_file ${TASK_OUTPUT}/restart_dir/${CANAM_GEM_init_file}

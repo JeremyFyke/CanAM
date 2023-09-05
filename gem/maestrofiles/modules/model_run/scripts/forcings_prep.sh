@@ -19,6 +19,7 @@ if [ "${CANESM_mode}" == "AMIP" ] ; then
 fi
 
 modelyear=$(echo ${SEQ_SHORT_DATE} | cut -c1-4)
+modelyear=$((10#${modelyear}))
 modelyear_prev=$(( modelyear - 1 ))
 
 monthdates=(121600000000 011600000000 021412000000 031600000000 041512000000 051600000000 061512000000 071600000000 081600000000 091512000000 101600000000 111512000000 121600000000 011600000000)
@@ -49,6 +50,8 @@ for transients in su_emis bc_emis oc_emis oz_conc vtau ${amip_bc} ; do
    elif [ "${transients}" == "gt_sic_sicn" ] ; then
       transients_mode=${amip_bc_mode}
       transient_fields=${amip_bc_fields}
+      input_file=input_amipbc_tmp.fst
+      monthdates=(120112000000 010112000000 020112000000 030112000000 040112000000 050112000000 060112000000 070112000000 080112000000 090112000000 100112000000 110112000000 120112000000 010112000000)
    fi
 
    transients_mode=${transients_mode#-}
@@ -60,18 +63,18 @@ for transients in su_emis bc_emis oc_emis oz_conc vtau ${amip_bc} ; do
       refyear_is_modelyear=0
    fi
 
-   transient_file=$(echo ${TASK_INPUT}/canam_gem_transient_dir/*${refyear}* | xargs -n 1 basename)
-   ln -sf ${TASK_INPUT}/canam_gem_transient_dir/${transient_file} ${input_file}
-
+   drefyear=$(printf "%04d" ${refyear})
    if [ "${transients}" == "gt_sic_sicn" ] ; then
-      input_file=input_amipbc_tmp.fst
-      amipdata_file=$(echo ${TASK_INPUT}/canam_gem_amip_input_dir/*${refyear}* | xargs -n 1 basename)
+      amipdata_file=$(echo ${TASK_INPUT}/canam_gem_amip_input_dir/*${drefyear}* | xargs -n 1 basename)
       ln -sf ${TASK_INPUT}/canam_gem_amip_input_dir/${amipdata_file} ${input_file}
 
       # Exit the for loop if we're running the RCM, 'cos the AMIP BC are hourly instead of monthly
       if [ "${CANAM_GEM_mode}" == "RCM" ] ; then
          break
       fi
+   else 
+      transient_file=$(echo ${TASK_INPUT}/canam_gem_transient_dir/*${drefyear}* | xargs -n 1 basename)
+      ln -sf ${TASK_INPUT}/canam_gem_transient_dir/${transient_file} ${input_file}
    fi
 
 #read -a datevs <<< $(${TASK_BIN}/r.fstliste -izfst input_transient_tmp.fst -nomvar "OZ" -unique -col 11)
@@ -80,27 +83,31 @@ for transients in su_emis bc_emis oc_emis oz_conc vtau ${amip_bc} ; do
    refdatetime=()
 
    refyear_prev=$(( refyear - 1 ))
-   refdatetime+=( $(echo ${refyear_prev}${monthdates[0]}) )
+   drefyear_prev=$(printf "%04d" ${refyear_prev})
+   dmodelyear=$(printf "%04d" ${modelyear})
+   refdatetime+=( $(echo ${drefyear_prev}${monthdates[0]}) )
    #modeldatetime+=( $(echo ${modelyear_prev}${monthdates[0]}) )
-   modeldatetime+=( $(echo ${modelyear}"010100") )
+   modeldatetime+=( $(echo ${dmodelyear}"010100") )
    if [ ${refmnt} == 0 ] ; then
       for mm in {1..12} ; do
-         refdatetime+=( $(echo ${refyear}${monthdates[$mm]}) )
-         modeldatetime+=( $(echo ${modelyear}${monthdates[$mm]}) )
+         refdatetime+=( $(echo ${drefyear}${monthdates[$mm]}) )
+         modeldatetime+=( $(echo ${dmodelyear}${monthdates[$mm]}) )
       done
       modelyear_next=$(( modelyear + 1 ))
       refyear_next=$(( refyear + 1 ))
-      refdatetime+=( $(echo ${refyear_next}${monthdates[13]}) )
-      modeldatetime+=( $(echo ${modelyear_next}${monthdates[13]}) )
+      drefyear_next=$(printf "%04d" ${refyear_next})
+      dmodelyear_next=$(printf "%04d" ${modelyear_next})
+      refdatetime+=( $(echo ${drefyear_next}${monthdates[13]}) )
+      modeldatetime+=( $(echo ${dmodelyear_next}${monthdates[13]}) )
    else
-      refdatetime+=( $(echo ${refyear}${monthdates[$refmnt]}) )
-      modeldatetime+=( $(echo ${modelyear}"010100") )
+      refdatetime+=( $(echo ${drefyear}${monthdates[$refmnt]}) )
+      modeldatetime+=( $(echo ${dmodelyear}"010100") )
    fi
 
    for dt in ${!refdatetime[@]} ; do
       incmcdate=$(${TASK_BIN}/r.date ${refdatetime[$dt]})
       rm -f dir_transients
-      for fld in $(echo ${transient_fields} | xargs -n 6 -d , | tr ' ' ','); do
+      for fld in $(echo ${transient_fields} | xargs -n 5 -d , | tr ' ' ','); do
          select_fld=$(echo $fld | sed "s|,|','|g")
          echo " desire(-1,['$(echo $fld | sed "s|,|','|g")'],-1,${incmcdate},-1,-1,-1)" >>dir_transients
       done

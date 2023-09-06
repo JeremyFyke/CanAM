@@ -1862,39 +1862,39 @@ program canam
     month=imdh/10000
     iymd = iyear*10000+imdh/100
 
-if (phys_options%agcm_classic) then
-
-!   * Read CLASSIC input file for wetland fractions and lightning strikes.
-    call getcteman2(nucteman,wetfpat,wetspat,lightpak, &
-                    lon1,nlat,ijpak,gll)
-
-!   * Read CLASSIC restart file.
-    call restart_classic(+1, luts, lev, ibuf, iymd, khem, gll)
-
-!   * Read CLASSIC land cover file.
-    call init_pfts(nuluc,newfpat,prefpat,iyear, &
-                   lndcvrmod,lndcvr_offset,     &
-                   lon1,nlat,ijpak,gll)
-
-!   * Read CLASSIC population density file. 
-!   * Use the same year information as for the land cover.
-    call init_popd(nupopd,popdpak,iyear,lon1,nlat,ijpak,gll)
-else
-!   * read ctem an file.
-    call getcteman(nucteman,wetfpak,wetspak,lghtpak, &
-                    month,lon1,nlat,ijpak,gll)
-
-!   * read ctem restart.
-    call restart_ctem(+1, luts, lev, ibuf, iymd, khem)
-
-!   * initialize ctem timekeeping variables.
-    lndcvryr2 = iyear + lndcvr_offset ! year for which we want to get the land cover
-
-    call ctem_init(nuluc,newfpat,prefpat,c_clim_time,             &
-                    month,iyear,iday,                             &
-                    lndcvryr2,lndcvrmod,lndcvr_offset,  &
-                    lon1,nlat,ijpak,gll)
-end if
+    if (phys_options%agcm_classic) then
+    
+    !   * Read CLASSIC input file for wetland fractions and lightning strikes.
+        call getcteman2(nucteman,wetfpat,wetspat,lightpak, &
+                        lon1,nlat,ijpak,gll)
+    
+    !   * Read CLASSIC restart file.
+        call restart_classic(+1, luts, lev, ibuf, iymd, khem)
+    
+    !   * Read CLASSIC land cover file.
+        call init_pfts(nuluc,newfpat,prefpat,iyear, &
+                       lndcvrmod,lndcvr_offset,     &
+                       lon1,nlat,ijpak,gll)
+    
+    !   * Read CLASSIC population density file. 
+    !   * Use the same year information as for the land cover.
+        call init_popd(nupopd,popdpak,iyear,lon1,nlat,ijpak,gll)
+    else
+    !   * read ctem an file.
+        call getcteman(nucteman,wetfpak,wetspak,lghtpak, &
+                        month,lon1,nlat,ijpak,gll)
+    
+    !   * read ctem restart.
+        call restart_ctem(+1, luts, lev, ibuf, iymd, khem)
+    
+    !   * initialize ctem timekeeping variables.
+        lndcvryr2 = iyear + lndcvr_offset ! year for which we want to get the land cover
+    
+        call ctem_init(nuluc,newfpat,prefpat,c_clim_time,             &
+                        month,iyear,iday,                             &
+                        lndcvryr2,lndcvrmod,lndcvr_offset,  &
+                        lon1,nlat,ijpak,gll)
+    end if
 
     !--- define agcm coordinates and grid cell area for use in the coupler
     call coupler_atm_coords(lon_coord,lat_coord,gauss_wgt,cell_area, &
@@ -3637,7 +3637,7 @@ end if
   if (phys_options%agcm_classic) then
   !
   ! * Write out CLASSIC or ctem restart.
-    call restart_classic(-1, nuts, lev, ibuf, iymd, khem, gll)
+    call restart_classic(-1, nuts, lev, ibuf, iymd, khem)
   !
   else
   !

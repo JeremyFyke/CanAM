@@ -76,13 +76,6 @@ real :: ap_ct             ! Heat Ventilation Rate over water (hydcon5) \f$[]\f$
 real :: ap_seaice_cons    ! Thermal conductivity of snow (oifpst) \f$[W m^{-1} K^{-1}]\f$
 real :: ap_seaice_coni    ! Thermal conductivity of sea-ice (oifpst) \f$[W m^{-1} K^{-1}]\f$
 
-! Gravity wave drag 
-real :: ap_gwd_fcrit      ! critical inverse Froude number (gwdfl17) \f$[unitless]\f$                                 
-real :: ap_gwd_gphil      ! topographic sharpness parameter  (gwdfl17) \f$[]\f$
-real :: ap_gwd_cdblk2d    ! bulk drag coefficients for the 2D components of the sub-grid orography (gwdfl17) \f$[]\f$
-real :: ap_gwd_cdblk3d    ! bulk drag coefficients for the 3D components of the sub-grid orography (gwdfl17) \f$[]\f$
-
-
 !--- namelist used to read in parmsub parameters
 !--- This namelist is read in init_phys_parm
 

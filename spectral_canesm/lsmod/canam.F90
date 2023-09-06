@@ -1247,12 +1247,10 @@ program canam
 
   data scrit  / 0.100 /
 !
-!ifndef agcm_classic 
 ! For CTEM:
 !
   integer, dimension(12), parameter :: start_days_of_months  = &!<
                            [1,32,60,91,121,152,182,213,244,274,305,335]
-!endif
 
   data alfmod/1.0/
   data ptmin  /  1.e-10/
@@ -1371,10 +1369,6 @@ program canam
   call ingcm12(sg, sh, idiv, kfinal, avgps, levoz, ilev, levs, ntrac)
   !
   call bascalx (sgb, shb, sg, sh, ilev, lay)
-
-  if (phys_diag%rad_flux_profs .or. phys_diag%radforce) then
-     call init_radforce_scenario(mynode)
-  end if
 
   ! Set label values to use in reading/writing I/O files
   call set_labels(sg, sh, sgb, shb, ptoit)

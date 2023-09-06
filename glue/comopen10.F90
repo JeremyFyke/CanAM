@@ -55,8 +55,9 @@
   ! * putggb3 to use kount in ibuf(2) even when running with multi-year
   ! * date-time stamp (ie when running with interactive ocean).
   !
-  integer, parameter :: modl_dat_iu = 5        !< modl.dat unit number
-  integer            :: canam_settings_iu = 0  !< canam_settings unit number
+  integer, parameter :: modl_dat_iu = 5         !< modl.dat unit number
+  integer            :: canam_settings_iu = 0   !< canam_settings unit number
+  integer            :: classic_settings_iu = 0 !< classic_settings unit number
 
   integer, parameter :: npgg   = 0
   integer, parameter :: nusp   = 11
@@ -134,6 +135,7 @@
   integer :: nutp = 0
   integer :: nucteman = 0
   integer :: nuluc    = 0
+  integer :: nupopd   = 0
   integer :: nuts     = 0
   integer :: nurt     = 0
   integer :: nusv     = 0
@@ -145,6 +147,8 @@
   contains
 
   subroutine open_modl_namelists()
+
+   use agcm_types_mod,    only : phys_options
    implicit none
 
    logical :: ok
@@ -160,6 +164,18 @@
    else
      write(6, *)'Namelist file canam_settings is missing.'
      call xit("COMOPEN", -1)
+   end if
+
+   ! Namelists for CLASSIC: classic_settings is a concatenation of 
+   ! CLASSIC namelists from the job options and run parameters files.
+   ! Note: When CLASS/CTEM is no longer needed, should xit if file is missing.
+   inquire(file='classic_settings',exist=ok)
+   if (ok) then
+     classic_settings_iu=newunit(0)
+     open(classic_settings_iu,file='classic_settings',form='formatted', action='READ')
+   else
+     write(6,*)'Namelist file classic_settings is missing.'
+     !call xit("COMOPEN", -2)
    end if
 
    return
@@ -183,6 +199,11 @@
   ! * canam_settings namelist in the canam_settings file.
    call init_phys_parm(phys_nml_iu, mynode)
   !
+   if (phys_options%agcm_classic) then
+     ! * Set land-surface parameters and options for CLASSIC via the classic_settings namelist.
+     call init_classic_parm(phys_nml_iu)
+   end if
+   
   ! * read the aerosol, co2, ghg, ozone, and stratospheric aerosol scenarios namelist
    call init_em_scenarios(phys_nml_iu, mynode)
 
@@ -325,6 +346,11 @@
 !
    nuluc=newunit(70)
    open(nuluc, file='LNDCVR18502100', form='UNFORMATTED')
+!
+!     * open the classic population density input file.
+!
+   nupopd=newunit(70)
+   open(nupopd, file='POPULATION_DENSITY', form='UNFORMATTED')
 !
 !     * assign the output ctem restart file unit number,
 !     * for "OUTTS", ie "..._ts".

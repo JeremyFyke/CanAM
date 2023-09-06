@@ -663,7 +663,7 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
   cdblk3d = ap_gwd_cdblk3d
   fcrit = ap_gwd_fcrit
 
-  !     mc for ogw -> for conservation make imcons=1 otherwise imcons=0
+  ! mc for ogw -> for conservation make imcons=1 otherwise imcons=0
   imcons = 1
   omega2 = 2. * 7.2722e-5
 

@@ -471,8 +471,9 @@ program canam
   ! * Section 0. Read model controls and initialize constants.
   !              Set buffer units and grid slice dimension sizes.
   !
-  !  Open modl.dat and PHYS_PARM input namelists (via the comopen module).
+  !  Open modl.dat, canam and classic input namelists (via the comopen module).
   canam_settings_iu=newunit(0)
+  classic_settings_iu=newunit(0)
   call open_modl_namelists()
   !
   ! * Initialize Physics configuration options
@@ -482,7 +483,7 @@ program canam
   call agcm_config%initialize(modl_dat_iu, mynode)
   !
   !  Read input namelists (via the comopen module).
-  call read_phys_namelists(canam_settings_iu, mynode, machine)
+  call read_phys_namelists(canam_settings_iu, classic_settings_iu, mynode, machine)
   !
   !  Set buffer units and open input files for reading (via the comopen module).
   call open_io_files(mynode, agcm_options%relax, agcm_options%myrssti, &

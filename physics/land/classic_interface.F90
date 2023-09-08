@@ -4,8 +4,8 @@
 !! @author E. Chan
 !
 
-subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
-                             qgrot, qfsrot, qgrow, cdhrow, cdmrow, efrow,     &
+subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
+                             qgrot, qgrow, cdhrow, cdmrow, efrow,             &
                              fcrol, fgrol, fcsrol, fgsrol,                    &
                              sfctrow, sfcqrow, sfcurow, sfcvrow, sfchrow,     &
                              znrol, hmfnrol, ilmorow, uerow,                  &
@@ -20,8 +20,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
                              lfsdbrot, lfsfbrot, lfssbrot,                    &
                              kstart, kount, gmt, delt, iday, il1, il2,        &
                              savebeg, saverad, save3hr,                       &
-                             asvdrot, asidrot,                                &
-                             pregat)                                          ! Used in lakes/oceans components ...
+                             asvdrot, asidrot)
                              !vddprox, vdsfrox, switch_gas_chem)              ! For gas-phase chemistry, not supported yet.
 
   !****************************************************************************
@@ -116,8 +115,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
   !
   real, intent(inout), dimension(ilg,im) :: cdmrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,im) :: qgrot  !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,im) :: hfsrot !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,im) :: qfsrot !< Variable description\f$[units]\f$
   !
   !     * land surface diagnostic variables.
   !
@@ -157,8 +154,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
   real, intent(inout), dimension(ilg) :: gtrowbs !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: ustarbs !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: cdml    !< Variable description\f$[units]\f$
-
-  real, intent(inout), dimension(ilgm) :: pregat !<
   !
   !=============================================================================
   !
@@ -418,8 +413,8 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
     class_rot%cdmrot   = cdmrot(:,1:ntld)             !< real, dimension(:,:) : 
     class_rot%fsnorot  = pa%fnrot(:,1:ntld)           !< real, dimension(:,:) : 
     class_rot%gtrot    = pa%gtrot(:,1:ntld)           !< real, dimension(:,:) : diagnosed effective surface black-body temperature [k] 
-    class_rot%hfsrot   = hfsrot(:,1:ntld)             !< real, dimension(:,:) : 
-    class_rot%qfsrot   = qfsrot(:,1:ntld)             !< real, dimension(:,:) : 
+    class_rot%hfsrot   = pa%hfsrot(:,1:ntld)          !< real, dimension(:,:) : 
+    class_rot%qfsrot   = pa%qfsrot(:,1:ntld)          !< real, dimension(:,:) : 
     class_rot%qgrot    = qgrot(:,1:ntld)              !< real, dimension(:,:) : 
   
     ! FLAG: To do - tgrot needs to be r8, even when code is compiled for 32-bit.
@@ -745,8 +740,8 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
     pa%emisrot(:,1:ntld) = class_rot%emisrot
     cdmrot(:,1:ntld)     = class_rot%cdmrot   
     qgrot(:,1:ntld)      = class_rot%qgrot    
-    hfsrot(:,1:ntld)     = class_rot%hfsrot   
-    qfsrot(:,1:ntld)     = class_rot%qfsrot   
+    pa%hfsrot(:,1:ntld)  = class_rot%hfsrot   
+    pa%qfsrot(:,1:ntld)  = class_rot%qfsrot   
     pa%fnrot(:,1:ntld)   = class_rot%fsnorot  
   
     ! Variables scattered out from CTEM.
@@ -1294,9 +1289,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
         pa%wsnorow(i) = pa%wsnorow(i) + pa%wsnorot(i,m)*facg
       end do
     end do
-
-    ! Passed out to sfcproc2. Only populate ilgl=ilg*ntld number of elements.
-    pregat(1:ilgl) = class_gat%pregat
 
     !
     !        * calculate snow-melting rate over land. the corresponding

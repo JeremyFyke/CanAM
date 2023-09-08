@@ -171,7 +171,6 @@
    ! Note: When CLASS/CTEM is no longer needed, should xit if file is missing.
    inquire(file='classic_settings',exist=ok)
    if (ok) then
-     classic_settings_iu=newunit(0)
      open(classic_settings_iu,file='classic_settings',form='formatted', action='READ')
    else
      write(6,*)'Namelist file classic_settings is missing.'
@@ -181,7 +180,7 @@
    return
   end subroutine open_modl_namelists
 
-  subroutine read_phys_namelists(phys_nml_iu, mynode, machine)
+  subroutine read_phys_namelists(phys_nml_iu, classic_nml_iu, mynode, machine)
    use agcm_types_mod,    only : phys_options
    use agcm_types_mod,    only : phys_diag
    use tracers_defs_mod,  only : tracers_nml_input
@@ -190,6 +189,7 @@
    implicit none
 
    integer, intent(in)  :: phys_nml_iu
+   integer, intent(in)  :: classic_nml_iu
    integer, intent(in)  :: mynode
    integer, intent(in)  :: machine
 
@@ -201,7 +201,7 @@
   !
    if (phys_options%agcm_classic) then
      ! * Set land-surface parameters and options for CLASSIC via the classic_settings namelist.
-     call init_classic_parm(phys_nml_iu)
+     call init_classic_parm(classic_nml_iu)
    end if
    
   ! * read the aerosol, co2, ghg, ozone, and stratospheric aerosol scenarios namelist

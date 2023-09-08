@@ -227,8 +227,8 @@
 
   if (phys_options%agcm_classic) then
 
-    call classic_interface(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot,      &
-                           qgrot, qfsrot, qgrow, cdhrow, cdmrow, efrow,     &
+    call classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
+                           qgrot, qgrow, cdhrow, cdmrow, efrow,             &
                            fcrol, fgrol, fcsrol, fgsrol,                    &
                            sfctrow, sfcqrow, sfcurow, sfcvrow, sfchrow,     &
                            znrol, hmfnrol, ilmorow, uerow,                  &
@@ -243,8 +243,7 @@
                            lfsdbrot, lfsfbrot, lfssbrot,                    &
                            kstart, kount, gmt, delt, iday, il1, il2,        &
                            savebeg, saverad, save3hr,                       &
-                           asvdrot, asidrot,                                &
-                           pregat)                                          ! Used in lakes/oceans components ...
+                           asvdrot, asidrot)
                            !vddprox, vdsfrox, phys_options%gas_chem)        ! For gas-phase chemistry, not supported yet.
 
   else

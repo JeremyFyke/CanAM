@@ -694,7 +694,6 @@
 ../../CLASSIC/src/ctemUtilities.f90
 ../../CLASSIC/src/calcLandSurfParams.f90
 ../../CLASSIC/src/groundAlbedo.f90
-../../CLASSIC/src/mvidx.f90
 ../../CLASSIC/src/fourBandAlbedo.f90
 ../../CLASSIC/src/SNOW_ALBVAL2.f90
 ../../CLASSIC/src/SNOW_TRANVAL2.f90

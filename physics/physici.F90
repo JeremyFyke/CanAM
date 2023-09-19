@@ -665,7 +665,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   integer :: jlatt
   integer :: l
   logical :: lstag !< Variable description\f$[units]\f$
-  integer :: msg
+  integer :: msg  !< msg=ilev-levs (total levels minus moisture levels)
   integer :: n
   !real :: pbot1
   !real :: pbot2
@@ -979,22 +979,21 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
      dpog(il1:il2,l) = dp(il1:il2,l) / grav
   end do
   !
+  !==========================================================================
   ! When gas-phase chemistry is active and the dynamic core is spectral,
   ! partition tropospheric and stratospheric tracers.
   if (phys_options%gas_chem .and. .not. phys_options%use_gem) then
     call partition_pre( il1, il2, ihymrg, dtadv, xrow, trprtw )
   endif
-
-  !==================================================================
   !
   ! * Modify the specific humidity to use as a proxy for methane oxidation.
   ! * This is not done when gas-phase chemistry is active.
   ! * The code used to be in-lined here but is now contained in subroutine
-  ! * methane_ox of module CanAM//physics/atmosphere/species/partition_mod.F90.
+  ! * methane_ox of module CanAM/physics/atmosphere/species/partition_mod.F90.
   if (.not. phys_options%gas_chem) then
     call methane_ox (il1, il2, dtadv, ph, qrow)
   endif
-
+  !
   !=======================================================================
   ! * Envelope gravity-wave drag and roof drag.
   !

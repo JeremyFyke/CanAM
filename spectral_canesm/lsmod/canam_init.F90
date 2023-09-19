@@ -846,12 +846,12 @@
       call pkzeros2 (chdgpak, ijpak, nchdg*ilev)
       call pkzeros2 (csadpak, ijpak, 2*ilev)
       call pkzeros2 (avsppak, ijpak,      1)
-      call pkzeros2 (chltpak, ijpak,  ntrac)
-      call pkzeros2 (chlspak, ijpak,  ntrac)
+      call pkzeros2 (chltpak, ijpak,   nchl)
+      call pkzeros2 (chlspak, ijpak,   nchl)
       call pkzeros2 (cmhfpak, ijpak,   ilev)
     end if
 
-    ! Initialize river routine fields
+    ! Initialize river routing fields
     if (agcm_options%agcm_river_routing) then
        ygwogrd = 0.0
        ygwsgrd = 0.0

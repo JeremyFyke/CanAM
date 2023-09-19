@@ -849,6 +849,12 @@
       call pkzeros2(srefpak,ijpak,ilev)
   end if
 !
+  if (phys_options%gas_chem) then
+     call pkzeros2 (wflxpak,ijpak,nwflx)
+     call pkzeros2 (chdgpak,ijpak,nchdg*ilev)
+     call pkzeros2 (chlspak,ijpak,nchl)
+     call pkzeros2 (chlspak,ijpak,nchl)
+  end if
 !
 ! Initialize CTEM daily accumulators
   call pkzeros2(cfnppak,ijpak,   1)

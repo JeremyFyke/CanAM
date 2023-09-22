@@ -13,7 +13,7 @@
  subroutine radiation(pa, xrow, unotnd, rhc, pressg, shtj, shj, shxkj, dshj, dz, tfrow, &
                       hrow, qlwc, qiwc, qcwvar, rmixrol, smixrol, rrefrol, srefrol,     &
                       zclf, zcdn, sclfrow, scdnrow, slwcrow, bcyload, dlonrow, qc,      &
-                      lclw, lcsw, lscosp, radj, kount, jlat, ipam, idimr, ivtau, israd, &
+                      lclw, lcsw, lscosp, radj, kount, jlat, idimr, ivtau, israd,       &
                       saverad, savebeg, save3hr, il1, il2, lev)
 
   use times_mod,        only : delt
@@ -39,7 +39,6 @@
 
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
   integer, intent(in) :: idimr  !< Number of aerosol tracers \f$[unitless]\f$
   integer, intent(in) :: israd  !< Timestep interval to save radiative transfer output \f$[unitless]\f$
   integer, intent(in) :: ivtau  !< Switch for type of stratospheric aerosol \f$[unitless]\f$
@@ -336,7 +335,7 @@
                 pa%cicrow, wcdw, wcdi, radeqvw, radeqvi, cldcdd, eta, &
                 shj, dz, qlwc, qiwc, unotnd, hrow, zclf, zcdn, &
                 sclfrow, scdnrow, slwcrow, pressg, bcyload, &
-                il1, il2, ilg, ilev, lev, ipam)
+                il1, il2, ilg, ilev, lev, phys_options%pla)
   !
   call calcanu2 (anu, & ! output
                  ccld, qcwvar, il1, il2, ilg, ilev, phys_options%use_mcica)  ! input
@@ -404,16 +403,14 @@
                                pa%sw_ssa_sa_row, pa%sw_g_sa_row, &
                                pa%lw_ext_sa_row, pa%lw_ssa_sa_row, &
                                pa%w055_ext_sa_row, pa%w110_ext_sa_row, &
-                               pa%pressure_sa_row, pa%pressure_sa_rol, &
-                               pa%vtaurol, pa%troprol, pa%sw_ext_sa_rol, &
-                               pa%sw_ssa_sa_rol, pa%sw_g_sa_rol, &
-                               pa%lw_ext_sa_rol, pa%lw_ssa_sa_rol, &
+                               pa%pressure_sa_row, pa%vtaurol, &
+                               pa%sw_ext_sa_rol, pa%lw_ext_sa_rol, &
                                pa%w055_ext_sa_rol, pa%w110_ext_sa_rol, &
                                pa%w055_vtau_sa_rol, pa%w110_vtau_sa_rol, &
                                pa%w055_gcm_sa_rol, pa%w110_gcm_sa_rol, &
                                ivtau, il1, il2, ilg, ilev, lev, delt, lcsw, lclw, &
                                phys_options%decay_strat_aerosol)
-     if (ipam == 0 .and. isvaod /= 0 .and. (lcsw .or. lclw)) then
+     if ((.not. phys_options%pla) .and. isvaod /= 0 .and. (lcsw .or. lclw)) then
         do il = il1, il2
            pa%odbvrol(il) = 0.0
            pa%odsvrol(il) = pa%vtaurow(il)
@@ -604,7 +601,7 @@
     !
     ! Evaluate the aerosols optical properties for radiative transfer
     call aerosols_optics(aerin, exta055, exta, exoma, exomga, fa, absa,               &
-              rhc, delp, ipam, isvaod, idimr, il1, il2, ilg, ilev,                    &
+              rhc, delp, phys_options%pla, isvaod, idimr, il1, il2, ilg, ilev,        &
               pa%exb1rol, pa%exb2rol, pa%exb3rol, pa%exb4rol, pa%exb5rol, pa%exbtrol, &
               pa%odb1rol, pa%odb2rol, pa%odb3rol, pa%odb4rol, pa%odb5rol, pa%odbtrol, &
               pa%ofb1rol, pa%ofb2rol, pa%ofb3rol, pa%ofb4rol, pa%ofb5rol, pa%ofbtrol, &
@@ -988,7 +985,7 @@
             ! Evaluate the aerosols optical properties for radiative transfer with radforce
             isvaod = 0  ! Trun off aerosol radiation diagnostics with 'radforce' call
             call aerosols_optics(aerin, exta055, exta, exoma, exomga, fa, absa, &
-                           rhc, delp, ipam, isvaod, idimr, il1, il2, ilg, ilev)
+                           rhc, delp, phys_options%pla, isvaod, idimr, il1, il2, ilg, ilev)
           end if
 
           itilerad = 1

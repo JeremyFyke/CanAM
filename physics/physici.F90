@@ -658,7 +658,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   integer :: il
   integer :: ilbad
   integer :: ilen
-  integer :: ipam
   integer :: istagg
   integer :: iunstagg
   integer :: jk
@@ -1003,17 +1002,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
             gspong, phys_options%scheme_nogwd, ncdim, nadim, nazmth, nhar, &
             kount, saverad, dtadv, il1, il2, ilg)
   !
-  !=======================================================================
-  !     * set switch to select type of aerosol scheme.
-  !
-  if (phys_options%pla) then
-     ipam = 1
-     idimr = 17
-  else
-     ipam = 0
-     idimr = 9
-  end if
-  !
   !====================================================================
   !     * cloud microphysics.
   !
@@ -1029,7 +1017,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
                     qlwc, qiwc, qc, rhc, dshj, shj, shtj, dpog, snow, rainls,     &
                     qcwvar, zfevap, zmratep, zfsnow, zmlwc, zfrain, zfsubl, zcdn, &
                     clrfr, clrfs, rmixrol, smixrol, rrefrol, srefrol, qtn, hmn,   &
-                    il1, il2, lev, dtadv, ipam, saverad)
+                    il1, il2, lev, dtadv, saverad)
   !=======================================================================
   !
   call xtchem(phys_arrays, throw, qrow, xrow, pressg, dlonrow, radj, dshj, &
@@ -1067,12 +1055,14 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   end do
   !
   if (phys_options%pla) then
+     idimr = 17
      if (phys_diag%pfrc) then
         bcyload(il1:il2, 1:ilev) = phys_arrays%bcicfrow(il1:il2, 1:ilev)
      else
         bcyload(il1:il2, 1:ilev) = phys_arrays%bcicrow(il1:il2, 1:ilev)
      end if
   else
+     idimr = 9
      bcyload(il1:il2, 1:ilev) = xrow(il1:il2,1:ilev,ibcy)
   end if
   !
@@ -1088,7 +1078,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   call convection(phys_arrays, throw, qrow, urow, vrow, xrow, pressg, tfrow, prerow, &
                   dpog, dshj, shj, sgj, shtj, sgbj, rain, snow, rainls, depbrol,     &
                   gustrol, utendcv, vtendcv, ozchm, hno3phs, nh3phs, nh4phs,         &
-                  il1, il2, delt, dtadv, jlat, kount, itrac, ipam, lstag,            &
+                  il1, il2, delt, dtadv, jlat, kount, itrac, lstag,                  &
                   saverad, save3hr, ishf, msg)
 !
 ! =============================================================================
@@ -1105,10 +1095,10 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
         xrow(1:ilg,1:ilev,ico2) = rmco2
   end if
 !
-  call radiation(phys_arrays, xrow, unotnd, rhc, pressg, shtj, shj, shxkj, dshj, dz,    &
-                 tfrow, hrow, qlwc, qiwc, qcwvar, rmixrol, smixrol, rrefrol, srefrol,   &
-                 zclf, zcdn, sclfrow_pre, scdnrow_pre, slwcrow_pre, bcyload, dlonrow,   &
-                 qc, lclw, lcsw,  lscosp, radj, kount, jlat, ipam, idimr, ivtau, israd, &
+  call radiation(phys_arrays, xrow, unotnd, rhc, pressg, shtj, shj, shxkj, dshj, dz,  &
+                 tfrow, hrow, qlwc, qiwc, qcwvar, rmixrol, smixrol, rrefrol, srefrol, &
+                 zclf, zcdn, sclfrow_pre, scdnrow_pre, slwcrow_pre, bcyload, dlonrow, &
+                 qc, lclw, lcsw,  lscosp, radj, kount, jlat, idimr, ivtau, israd,     &
                  saverad, savebeg, save3hr, il1, il2, lev)
   !
   !=======================================================================
@@ -1161,7 +1151,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
              pressg, shj, shtj, sgj, sgbj, shtxkj, shxkj, dsgj, dshj, dpog,     &
              utendcv, utendgw, vtendcv, vtendgw, zclf, wsub,                    &
              zspd, qgrot, cdmrot, qfsrot, hfsrot, qgrow, cdm, qfsrol, hfsrol,   &
-             iowat, iosic, ipam, saverad, savebeg, dtadv, il1, il2, ilg)
+             iowat, iosic, saverad, savebeg, dtadv, il1, il2, ilg)
   !
 
 

@@ -21,7 +21,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
                    shj,    dsgj,   dshj,    cvsg,  zclfc, &
                    iowat,  iosic, &
                    ztmst,    ilg,    il1,    il2,  ntile, &
-                   ilev,    lev,   ntrac,   ipam, &
+                   ilev,    lev,   ntrac,   switch_pla, &
                    xtrals_l, canam_mach_l, saverad,savebeg)
   !
   !     * may 03/2018 - n.mcfarlane.   added code to prevent statcld crashes.
@@ -334,7 +334,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
   integer, intent(in)   :: ntrac   !< Total number of tracers in atmospheric model \f$[unitless]\f$
   integer, intent(in)   :: iowat !< Open water surface tile index \f$[unitless]\f$
   integer, intent(in)   :: iosic !< Sea-ice tile index \f$[unitless]\f$
-  integer, intent(in)   :: ipam   !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
+  logical, intent(in)   :: switch_pla  !< Switch to use PAM or bulk aerosol scheme \f$[unitless]\f$
   logical, intent(in)   :: xtrals_l    !< Switch to save extra cloud microphysic diagnostics \f$[unitless]\f$
   logical, intent(in)   :: canam_mach_l !< Switch to enable CanAM-MACH \f$[unitless]\f$
   !
@@ -898,7 +898,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
           fac = (p(i,l)/pf(i,lpbl)) ** 2.
           xinglh = 10. + (ximint - 10.) * fac
           xinglm = 10. + (ximint - 10.) * fac
-          if (ipam == 1) then
+          if (switch_pla) then
             almcx(i,l) = flnd(i) * 600. + (1. - flnd(i)) * 100.
             almcx(i,l) = min(almcx(i,l) * fac,vkc * (z(i,l) - zf(i,lpbl)))
           else

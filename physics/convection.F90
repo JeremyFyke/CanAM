@@ -13,7 +13,7 @@
  subroutine convection(pa, throw, qrow, urow, vrow, xrow, pressg, tfrow, prerow,      &
                        dpog, dshj, shj, sgj, shtj, sgbj, rain, snow, rainls, depbrol, &
                        gustrol, utendcv, vtendcv, ozchm, hno3phs, nh3phs, nh4phs,     &
-                       il1, il2, delt, dtadv, jlat, kount, itrac, ipam, lstag,        &
+                       il1, il2, delt, dtadv, jlat, kount, itrac, lstag,              &
                        saverad, save3hr, ishf, msg)
   use agcm_types_mod,   only : phys_arrays_type
   use agcm_types_mod,   only : phys_options
@@ -26,7 +26,6 @@
 
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
   integer, intent(in) :: ishf  !< Timestep interval to save high frequency output \f$[unitless]\f$
   integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer, intent(in) :: jlat
@@ -210,14 +209,14 @@
               tprow, tcrow, qprow, qcrow, xprow, xcrow,               &
               ilev, ilev-1, ilg, il1, il2, delt, dtadv, jlat, kount,  &
               phys_diag%xtrachem, phys_diag%xtraconv, ifizcon,        &
-              ntrac, itrac, ipam, lstag,                              &
+              ntrac, itrac, lstag, phys_options%pla,                  &
               ! Variables for gas-phase chemistry, when switched on
               phys_options%gas_chem, wflxrox, elnirox,elcgrox,elccrox, emisln)
 
   if (phys_diag%xtrachem) then
      pa%wdd4row(il1:il2) =  pa%wdd4row(il1:il2) + wdd4rox(il1:il2) * saverad
      pa%wds4row(il1:il2) =  pa%wds4row(il1:il2) + wds4rox(il1:il2) * saverad
-     if (ipam == 0) then
+     if (.not. phys_options%pla) then
         pa%phsrow = phsrox
         pa%phdrow = phdrox
         pa%sdo3row(il1:il2) = pa%sdo3row(il1:il2) + sdo3rox(il1:il2) * saverad

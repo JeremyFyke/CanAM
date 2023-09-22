@@ -10,8 +10,8 @@
  public :: aerosols_optics
 
  contains
- subroutine aerosols_optics(aerin, exta055, exta, exoma, exomga, fa, absa, &
-                     rh, dp, ipam, isvaod, idimr, il1, il2, ilg, lay,      &
+ subroutine aerosols_optics(aerin, exta055, exta, exoma, exomga, fa, absa,  &
+                     rh, dp, switch_pla, isvaod, idimr, il1, il2, ilg, lay, &
                      exb1, exb2, exb3, exb4, exb5, exbt, odb1, odb2, odb3, odb4, odb5, odbt, &
                      ofb1, ofb2, ofb3, ofb4, ofb5, ofbt, abb1, abb2, abb3, abb4, abb5, abbt, &
                      exs1, exs2, exs3, exs4, exs5, exst, ods1, ods2, ods3, ods4, ods5, odst, &
@@ -24,9 +24,9 @@
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
   integer, intent(in) :: isvaod  !< Switch to save extra aerosol diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
   integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
+  logical, intent(in) :: switch_pla !< Switch to use PAM or bulk aerosol scheme \f$[unitless]\f$
   real, intent(in), dimension(ilg,lay,idimr) :: aerin !< Aerosol mixing ratio \f$[gram/gram]\f$
   real, intent(in), dimension(ilg,lay)       :: rh    !< Relative humidity \f$[\%]\f$
   real, intent(in), dimension(ilg,lay)       :: dp    !< Air mass path for a model layer (Pressure thickness/grav) \f$[m]\f$
@@ -171,7 +171,7 @@
   !
   !     * aerosol input information.
   !
-  if (ipam == 0) then
+  if (.not. switch_pla) then
      so4load(il1:il2,1:lay) = aerin(il1:il2,1:lay,1)
      ssload1(il1:il2,1:lay) = aerin(il1:il2,1:lay,2)
      ssload2(il1:il2,1:lay) = aerin(il1:il2,1:lay,3)
@@ -282,7 +282,7 @@
      end do
   end if
   !
-  if (ipam == 0) then
+  if (.not. switch_pla) then
   !
   !----------------------------------------------------------------------
   !     calculate the sulfate aerosol optical properties, the aerosol is

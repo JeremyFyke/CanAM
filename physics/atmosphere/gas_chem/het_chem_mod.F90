@@ -342,6 +342,9 @@ contains
   real(kind=rc) :: dbpr, xx1, gex, zkii, sk, hrootd, adiv1, eadiv
   real(kind=rc) :: eadivi, tfac, thadi, fff, dcalc, xx2, sa2
 
+  ! Work array to collect diagnostic of PSC surface area density
+  csadwrk(:,:,:) = 0.0_rc
+
   ! ---------------------------------------------------------------------------
   do k = jphcsta, jphcsto
     ksulf(:,:,k) = 0.0_rc

@@ -29,7 +29,7 @@ contains
   real(kind=rc), dimension(ilg,ilev,12), intent(inout) :: an3  !< heterogeneous chemistry species array
   real(kind=rc), dimension(ilg,ilev),    intent(in)    :: temp, qmair, csa, h2ocpy
 
-  real(kind=rc), dimension(2,ilg,ilev),  intent(inout) :: csadwrk
+  real(kind=rc), dimension(2,ilg,ilev),  intent(out)   :: csadwrk
 
   ! In the following, leading G denotes gas phase and S denotes solid phase.
   ! They are the elements of the AN3 array in the calling routine mamchmf2.

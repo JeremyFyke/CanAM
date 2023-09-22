@@ -138,8 +138,8 @@ contains
     enddo
   enddo
 
-  ! Work array to collect diagnostic of PSC surface area density
-  csadwrk(:,:,:) = 0.0_rc
+  ! Output array to save PSC surface area density diagnostics
+  csadrow(:,:,:) = 0.0
 
   ! For the range of model levels where heterogeneous chemistry is active,
   ! account for partitioning into the aerosol phase.

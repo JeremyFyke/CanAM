@@ -15,7 +15,7 @@
 !
   use agcm_types_mod,   only: phys_arrays_type
   use psizes_19,        only: ilev, nbs, ntrac
-  use times_mod,        only: iday
+  use times_mod,        only: iday, kstart
   use phys_consts,      only: grav, rgas
   use tracers_info_mod, only: ito3
   use chem3_main_mod,   only: chem3
@@ -60,6 +60,12 @@
   ! Interpolate sulphate field onto model levels
   call sfsalev (sfsaphs, pa%sfsarow, pressg, shj, ilev, il1, il2, ilg)
 
+  ! Initialize the deposition rate fields at the start of every model launch
+  if (kount == kstart) then
+     pa%vddprow(il1:il2, :) = 0.0
+     pa%vdsfrow(il1:il2)    = 0.0
+  end if
+
   ! Call the gas-phase chemistry. Subroutine chem3 (wrapped in module
   ! chem3_main_mod.F90) is the main interface to the gas-phase chemistry code.
   ! The gas-phase chemistry includes emissions and dry deposition.
@@ -81,6 +87,8 @@
                              + saverad * real(chdgrox(il1:il2, 1:ilev, 1:nchdg))
   pa%wflxrow(il1:il2, 1:nwflx) = pa%wflxrow(il1:il2, 1:nwflx) &
                                + saverad * real(wflxrox(il1:il2, 1:nwflx))
+
+  pa%avsprow(il1:il2) = pa%avsprow(il1:il2) + pressg(il1:il2) * saverad
   !=======================================================================
 
   return

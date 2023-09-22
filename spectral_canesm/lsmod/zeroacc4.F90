@@ -853,8 +853,12 @@
      call pkzeros2 (wflxpak,ijpak,nwflx)
      call pkzeros2 (chdgpak,ijpak,nchdg*ilev)
      call pkzeros2 (chlspak,ijpak,nchl)
-     call pkzeros2 (chlspak,ijpak,nchl)
-  end if
+     call pkzeros2 (chltpak,ijpak,nchl)
+     call pkzeros2 (elnipak,ijpak,1)
+     call pkzeros2 (elcgpak,ijpak,1)
+     call pkzeros2 (elccpak,ijpak,1)
+     call pkzeros2 (avsppak,ijpak,1)
+    end if
 !
 ! Initialize CTEM daily accumulators
   call pkzeros2(cfnppak,ijpak,   1)

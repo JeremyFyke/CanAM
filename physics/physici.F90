@@ -1217,9 +1217,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
     phys_arrays%pwat3hrow(il) = phys_arrays%pwat3hrow(il) + pwatrol(il) * save3hr
     phys_arrays%psarow (il)   = phys_arrays%psarow (il) + 0.01 * pressg (il) * saverad
     phys_arrays%pwatirol(il)  = pwatrol(il)
-    if (phys_options%gas_chem) then
-      phys_arrays%avsprow(il) = phys_arrays%avsprow(il) + pressg(il)*saverad
-    endif
   end do ! loop 955
 
   !====================================================================

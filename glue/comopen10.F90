@@ -151,6 +151,7 @@
    use agcm_types_mod,    only : phys_options
    implicit none
 
+   integer, external :: newunit
    logical :: ok
 
    open(modl_dat_iu, file='modl.dat')
@@ -158,6 +159,7 @@
    ! Namelists for physical parameters for the AGCM including branching
    ! switches for physics, adjustable parameters
    inquire(file='canam_settings', exist=ok)
+   canam_settings_iu=newunit(modl_dat_iu)
    write(6, *) 'CanAM namelist settings file unit: ', canam_settings_iu
    if (ok) then
      open(canam_settings_iu, file='canam_settings', form='formatted', action='READ')
@@ -169,7 +171,8 @@
    ! Namelists for CLASSIC: classic_settings is a concatenation of 
    ! CLASSIC namelists from the job options and run parameters files.
    ! Note: When CLASS/CTEM is no longer needed, should xit if file is missing.
-   inquire(file='classic_settings',exist=ok)
+   inquire(file='classic_settings', exist=ok)
+   classic_settings_iu=newunit(canam_settings_iu)
    if (ok) then
      open(classic_settings_iu,file='classic_settings',form='formatted', action='READ')
    else

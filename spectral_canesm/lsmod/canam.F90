@@ -472,8 +472,6 @@ program canam
   !              Set buffer units and grid slice dimension sizes.
   !
   !  Open modl.dat, canam and classic input namelists (via the comopen module).
-  canam_settings_iu=newunit(0)
-  classic_settings_iu=newunit(0)
   call open_modl_namelists()
   !
   ! * Initialize Physics configuration options

@@ -346,10 +346,29 @@ monthly_convert $thismnt > ${TASK_WORK}/monthly_convert_${thismnt}_job.log 2>&1
 for mm in $(seq ${RUNCYCLE_start_month} ${RUNCYCLE_stop_month}) ; do
   thismnt=$(printf "%02d" ${mm})
   (monthly_convert $thismnt > ${TASK_WORK}/monthly_convert_${thismnt}_job.log 2>&1) &
+  pids[${mm}]=$!
   sleep 3
 done
 
-wait
+# Wait for each pid explicitly and check their exit status
+failures=""
+for mm in $(seq ${RUNCYCLE_start_month} ${RUNCYCLE_stop_month}); do
+    wait ${pids[${mm}]} || failures="${failures} $mm"
+done
+if [[ -z ${failures} ]]; then
+    echo "All conversion tasks completed successfully!"
+    echo "  Model history files in CCCma format created"
+else
+    >&2 echo "Failures detected!"
+    for mm in ${failures}; do
+        padded_mnth=$(printf "%02d" ${mm})
+        >&2 echo "=================== Output from conversion in failed month $padded_mnth ========================"
+        cat ${TASK_WORK}/monthly_convert_${padded_mnth}_job.log
+        >&2 echo ""
+    done
+    exit 1
+fi
+
 rm -rf ${TASK_WORK}/monthly_convert_00
 
 echo "model history files in CCCma format created"

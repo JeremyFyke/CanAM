@@ -388,6 +388,7 @@
 ../external/PAM/gen/sdread.F90
 ../external/PAM/gen/sdsum.F90
 ../external/PAM/gen/sdtblf_mod.F90
+../external/PAM/gen/sdtblf_calc.F90
 ../external/PAM/gen/sdtmp_mod.F90
 ../external/PAM/gen/trc2nm.F90
 ../external/PAM/gen/wrn.F90

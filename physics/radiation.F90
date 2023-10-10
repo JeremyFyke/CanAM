@@ -409,6 +409,13 @@
                                      il1, il2, ilg, ilev, lev, nxloc, ipph_re)
 
   end if
+  
+  if (phys_options%use_mcica) then
+     call total_cld_frac2(pa%cldtrol, pa%cldorol, &
+                          pa%clwtrol, pa%cictrol, & ! output
+                          clw_sub, cic_sub, rel_sub, rei_sub, dz, & ! input
+                          cldwatmin, ilg, il1, il2, ilev, nxloc)
+  end if
   !
   ! * Stratospheric aerosols optical depth, single scattering albedo and absorption coefficients.
   !
@@ -466,22 +473,8 @@
                                pa%cllncrol, clw_sub, cic_sub, rel_sub, & ! input
                                rei_sub, cldcdd, dz, cldwatmin, ilg, il1, il2, ilev, nxloc)
        end if
-       if (phys_options%use_mcica) then
-          call total_cld_frac2(pa%cldtrol, pa%cldorol, &
-                               pa%clwtrol, pa%cictrol, & ! output
-                               clw_sub, cic_sub, rel_sub, rei_sub, dz, & ! input
-                               cldwatmin, ilg, il1, il2, ilev, nxloc)
-       end if
     end if
 !
-    if (.not. phys_options%use_mcica) then
-!     * copy cldtrol into cldorol since equivilent calculations
-!     * cannot be easily reproduced in a non-mcica world.
-!
-       do il = il1, il2
-         pa%cldorol(il) = pa%cldtrol(il)
-       end do ! il
-    end if
     !====================================================================
     !       * radiation calculations (only done every icsw steps).
     !

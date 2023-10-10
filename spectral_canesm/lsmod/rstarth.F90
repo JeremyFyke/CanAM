@@ -894,27 +894,6 @@ module restart_mod
     ibuf(3) = nc4to8("O3CL")
     call rpkphs4(lu,o3cpal,levozc,ibuf,lonsl,nlat,ilat,lev,lh)
 
-    ibuf(3) = nc4to8("CLDT")
-    call rpkphs4(lu,cldtpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8("CLDO")
-    call rpkphs4(lu,cldopal,1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    !--- read the label at the current file pointer then reposition
-    !--- the pointer at the start of this label
-    call fbuffin (-lu,jbuf,-8,kk,klen)
-    if (kk>=0) call print_ibufbad(jbuf(3), -3)
-    backspace (lu)
-
-    if (jbuf(3)/=nc4to8("CLDA")) then
-      !--- if clda missing, set to cldt
-      cldapal(:) = cldtpal(:)
-    else
-
-      ibuf(3) = nc4to8("CLDA")
-      call rpkphs4(lu,cldapal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-    end if
-
     ibuf(3) = nc4to8(" TFX")
     call rpkphs4(lu, tfxpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
 
@@ -2958,15 +2937,6 @@ module restart_mod
 
     ibuf(3) = nc4to8("O3CL")
     call wpkphs4(lu,o3cpal,levozc,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("CLDT")
-    call wpkphs4(lu,cldtpal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("CLDO")
-    call wpkphs4(lu,cldopal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("CLDA")
-    call wpkphs4(lu,cldapal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
     ibuf(3) = nc4to8(" TFX")
     call wpkphs4(lu, tfxpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)

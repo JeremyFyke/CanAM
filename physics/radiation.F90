@@ -353,7 +353,7 @@
   !       other cloud field diagnostics computed at radiation timestep.
 
   iseedrow(il1:il2, :) = nint(pa%rseedrow(il1:il2, :))
-  if (phys_options%use_mcica .or. phys_diag%use_cosp) then
+  if (phys_options%use_mcica .or. phys_diag%switch_cosp_diag) then
 !   * have the random number generator produce a few numbers before we
 !   * start to use it.  just to avoid potential issues in the first
 !   * few numbers.
@@ -436,7 +436,7 @@
     call ozon15(ozphs,oztop,pa%ozrow,pressg,shtj,shj, &
                 levoz,ilev,il1,il2,ilg,ioztyp)
     !
-    if (phys_options%use_mcica .or. phys_diag%use_cosp) then
+    if (phys_options%use_mcica .or. phys_diag%switch_cosp_diag) then
 
        if (phys_diag%xtrals) then
 ! compute the 3d cloud microphysical properties
@@ -651,7 +651,7 @@
                  phys_options%zero_thermal_source, rad_scheme_s,           &
                  phys_options%rad_flux_nstrm)
     !
-    if (phys_diag%use_cosp) then
+    if (phys_diag%switch_cosp_diag) then
       savecosp = 1./real(israd/iscosp)
       iceres(il1:il2) = 1
       iswath          = 0
@@ -1342,7 +1342,7 @@
      end do
   end if
   !
-  if (phys_diag%xtrals .and. (phys_options%use_mcica .or. phys_diag%use_cosp)) then
+  if (phys_diag%xtrals .and. (phys_options%use_mcica .or. phys_diag%switch_cosp_diag)) then
      do il = il1, il2
         pa%reliqrow(il)  = pa%reliqrow(il) + (pa%reliqrol(il)*pa%cldliqrol(il))*saverad
         pa%reicerow(il)  = pa%reicerow(il) + (pa%reicerol(il)*pa%cldicerol(il))*saverad

@@ -1666,7 +1666,7 @@
           call pkzeros2(cllncpak,ijpak,  1)
     end if
   !
-    if (phys_diag%use_cosp) then
+    if (phys_diag%switch_cosp_diag) then
 ! cosp input for cloudsat simulator
           if (lradar_sim) then
            do l=1,ilev

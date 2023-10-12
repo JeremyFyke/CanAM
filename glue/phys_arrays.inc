@@ -1432,7 +1432,7 @@ IF_BLOCK(diag_options%aodpth_masked)
   MKARR1DN(odmkrow,          odmkpak,              ILG                   , ODMK, Daytime and clear-sky mask                                                             ,  p, 0, )
 IF_BLOCK_END
 IF_BLOCK_END
-IF_BLOCK(diag_options%use_cosp)
+IF_BLOCK(diag_options%switch_cosp_diag)
   MKARR2DN(rmixrow,          rmixpak,              ILG,ILEV              , RMIX, RAIN MIXING RATIO [dimensionless]                                                      ,  p, 0, )
   MKARR2DN(smixrow,          smixpak,              ILG,ILEV              , SMIX, SNOW MIXING RATIO [dimensionless]                                                      ,  p, 0, )
   MKARR2DN(rrefrow,          rrefpak,              ILG,ILEV              , RREF, RAIN EFFECTIVE PARTICLE RADIUS [m]                                                     ,  p, 0, )

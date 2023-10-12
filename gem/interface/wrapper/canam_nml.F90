@@ -60,7 +60,7 @@
     end if
 
     !  Read COSP namelist settings
-    if (phys_diag%use_cosp) then
+    if (phys_diag%switch_cosp_diag) then
        rewind(unf)
        call read_cosp_namelist(mynode, unf)
     end if

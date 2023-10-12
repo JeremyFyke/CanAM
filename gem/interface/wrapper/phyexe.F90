@@ -230,7 +230,7 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   !
   !     * setup for cosp.
   !
-  if (phys_diag%use_cosp) then
+  if (phys_diag%switch_cosp_diag) then
      call allocate_cosp_acc_arrays(ni, nk - 1, nxloc,  &
                                    nceres, misr_n_cth, &
                                    a_nummodistaubins, &
@@ -426,7 +426,7 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
      end do
   end do
 
-  if (phys_diag%use_cosp) then
+  if (phys_diag%switch_cosp_diag) then
      call deallocate_cosp_acc_arrays()
      call deallocate_cosp_swath_acc_arrays()
   end if

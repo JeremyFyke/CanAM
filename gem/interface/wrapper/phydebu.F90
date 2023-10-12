@@ -230,7 +230,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
       if (phys_diag%radforce) call set_radforce_trop_idx(mynode, lh)
    end if
 
-   if (phys_diag%use_cosp) then
+   if (phys_diag%switch_cosp_diag) then
 ! If use_vgrid=.true. then grid defined in cosp_sim_driver
 ! If not, need to put "flipped" levels in lh into llidar and lradar
       if (.not. use_vgrid) then
@@ -244,7 +244,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
       call init_cosp(p_ni*p_nj, ilev, nxloc)
    end if
 
-   if (phys_options%use_mcica .or. phys_diag%use_cosp) then
+   if (phys_options%use_mcica .or. phys_diag%switch_cosp_diag) then
 ! jnsc add call to read xcw
       call calc_xcw_data
    end if

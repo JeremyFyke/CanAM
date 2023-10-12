@@ -121,7 +121,7 @@
       qprow(il1:il2, 1:ilev) = 0.0
   end if
 !
-  if (phys_diag%use_cosp) then
+  if (phys_diag%switch_cosp_diag) then
 ! zero work arrays
       do jk=1,ilev
          do il=il1,il2
@@ -165,7 +165,7 @@
               evprox, frhrox, frkrox, frsrox,                      &
               mltirox, mltsrox, raclrox, rainrox,                  &
               sacirox, saclrox, snowrox, subrox, sedirox, qtn, hmn,&
-              phys_options%use_tke, phys_options%pla, phys_diag%use_cosp)
+              phys_options%use_tke, phys_options%pla, phys_diag%switch_cosp_diag)
 
   if (phys_diag%canam_mach .or. phys_diag%xtrals) then
      do jk=1,ilev

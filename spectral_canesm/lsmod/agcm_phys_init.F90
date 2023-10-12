@@ -199,13 +199,13 @@
   !     * call subroutines that fills look-up table for new gwd.
   !
   call gwlooku3
-  if (phys_options%use_mcica .or. phys_diag%use_cosp) then
+  if (phys_options%use_mcica .or. phys_diag%switch_cosp_diag) then
 ! jnsc add call to read xcw
       call calc_xcw_data()
   end if
 
   icosp=0
-  if (phys_diag%use_cosp) then
+  if (phys_diag%switch_cosp_diag) then
      icosp=icsw
      call init_cosp(ip0j, ilev, nxloc)
   end if

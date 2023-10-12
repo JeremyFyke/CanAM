@@ -432,7 +432,7 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
   !
   call phys_arrays_constructor(phys_arrays)
 
-  if (phys_diag%use_cosp) then
+  if (phys_diag%switch_cosp_diag) then
      call allocate_cosp_acc_arrays(ilg,ilev,nxloc, &
                                    nceres,misr_n_cth, &
                                    a_nummodistaubins, &
@@ -1019,7 +1019,7 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
   !
 ! cosp output
 ! put the accumulating arrays from cosp into the output arrays
-  if (phys_diag%use_cosp) then
+  if (phys_diag%switch_cosp_diag) then
      call canam_cosp_output(ioff, il1, il2, ilev)
 
      call deallocate_cosp_acc_arrays()

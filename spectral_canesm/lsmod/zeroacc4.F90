@@ -841,7 +841,7 @@
 
   end if
 
-  if (phys_diag%use_cosp) then
+  if (phys_diag%switch_cosp_diag) then
 ! cosp input for cloudsat simulator
       call pkzeros2(rmixpak,ijpak,ilev)
       call pkzeros2(smixpak,ijpak,ilev)

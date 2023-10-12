@@ -81,7 +81,7 @@
    call siglab2 (ls, lh, sg, sh, ilev)
    call siglab2 (lsb, lhb, sgb, shb, ilev)
 
-   if (phys_diag%use_cosp) then
+   if (phys_diag%switch_cosp_diag) then
       ! If use_vgrid=.true. then grid defined in cosp_sim_driver
       ! If not, need to put "flipped" levels in lh into llidar and lradar
       if (.not. use_vgrid) then

@@ -852,36 +852,6 @@ module restart_mod
     ibuf(3) = nc4to8("SALB")
     call rpkphs4(lu,salbpal,nbs,ibuf,lonsl,nlat,ilat,lev,lsw)
 
-    ibuf(3) = nc4to8(" CSD")
-    call rpkphs4(lu, csdpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8(" CSF")
-    call rpkphs4(lu, csfpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8("FSDB")
-    call rpkphs4(lu, fsdbpal,nbs,ibuf,lonsl,nlat,ilat,lev,lsw)
-
-    ibuf(3) = nc4to8("FSFB")
-    call rpkphs4(lu, fsfbpal,nbs,ibuf,lonsl,nlat,ilat,lev,lsw)
-
-    ibuf(3) = nc4to8("FSSB")
-    call rpkphs4(lu, fssbpal,nbs,ibuf,lonsl,nlat,ilat,lev,lsw)
-
-    ibuf(3) = nc4to8("CSDB")
-    call rpkphs4(lu, csdbpal,nbs,ibuf,lonsl,nlat,ilat,lev,lsw)
-
-    ibuf(3) = nc4to8("CSFB")
-    call rpkphs4(lu, csfbpal,nbs,ibuf,lonsl,nlat,ilat,lev,lsw)
-
-    ibuf(3) = nc4to8("FSCB")
-    call rpkphs4(lu,fsscbpal,nbs,ibuf,lonsl,nlat,ilat,lev,lsw)
-
-    ibuf(3) = nc4to8("WRKA")
-    call rpkphs4(lu, wrkapal,nbs,ibuf,lonsl,nlat,ilat,lev,lsw)
-
-    ibuf(3) = nc4to8("WRKB")
-    call rpkphs4(lu, wrkbpal,nbs,ibuf,lonsl,nlat,ilat,lev,lsw)
-
     ibuf(3) = nc4to8("  OZ")
     call rpkphs4(lu,  ozpak,levoz,ibuf,lonsl,nlat,ilat,lev,lo)
 
@@ -908,12 +878,6 @@ module restart_mod
 
     ibuf(3) = nc4to8("CBMF")
     call rpkphs4(lu,cbmfpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8(" HRL")
-    call rpkphs4(lu, hrlpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8(" HRS")
-    call rpkphs4(lu, hrspak,ilev,ibuf,lonsl,nlat,ilat,lev,lh)
 
     ibuf(3) = nc4to8(" CLD")
     call rpkphs4(lu, cldpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh)
@@ -1387,74 +1351,11 @@ module restart_mod
     ibuf(3) = nc4to8(" SIC")
     call rpkphs4(lu, sicpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
 
-    ibuf(3) = nc4to8(" FSO")
-    call rpkphs4(lu, fsopal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
     ibuf(3) = nc4to8(" CSZ")
     call rpkphs4(lu, cszpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
 
     ibuf(3) = nc4to8("PBLH")
     call rpkphs4(lu,pblhpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8(" FSG")
-    call rpkphs4(lu, fsgpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8(" FSD")
-    call rpkphs4(lu, fsdpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8(" FSF")
-    call rpkphs4(lu, fsfpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8(" FSV")
-    call rpkphs4(lu, fsvpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8(" FSI")
-    call rpkphs4(lu, fsipal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8(" FSR")
-    call rpkphs4(lu, fsrpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8("FSRC")
-    call rpkphs4(lu,fsrcpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8(" FDL")
-    call rpkphs4(lu, fdlpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8("FDLC")
-    call rpkphs4(lu,fdlcpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8(" FLG")
-    call rpkphs4(lu, flgpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8("FSLO")
-    call rpkphs4(lu,fslopal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8("FLAM")
-    call rpkphs4(lu,flampal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8("FSAM")
-    call rpkphs4(lu,fsampal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8("FLAN")
-    call rpkphs4(lu,flanpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8("FSAN")
-    call rpkphs4(lu,fsanpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8(" PAR")
-    call rpkphs4(lu, parpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8(" OLR")
-    call rpkphs4(lu, olrpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8("OLRC")
-    call rpkphs4(lu,olrcpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8(" CSB")
-    call rpkphs4(lu, csbpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8(" CLB")
-    call rpkphs4(lu, clbpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
 
     ibuf(3) = nc4to8("GICN")
     call rpkphs4(lu,gicnpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
@@ -1506,99 +1407,6 @@ module restart_mod
 
     ibuf(3) = nc4to8("WTAB")
     call rpkphs4(lu,wtabpak,   1,ibuf,lonsl,nlat,ilat,lev,lg)
-    !
-    !         * read the label at the current file pointer then reposition the
-    !         * pointer at the start of this label.
-    !
-    call fbuffin (-lu,jbuf,-8,kk,klen)
-    if (kk>=0) call print_ibufbad(jbuf(3), -5)
-    backspace (lu)
-    if (jbuf(3)/=nc4to8(" CLB")) then
-      do m=1,im
-        clbpat (:,m) = clbpal(:)
-        csbpat (:,m) = csbpal(:)
-        csdpat (:,m) = csdpal(:)
-        csfpat (:,m) = csfpal (:)
-        fdlpat (:,m) = fdlpal (:)
-        fdlcpat(:,m) = fdlcpal(:)
-        flgpat (:,m) = flgpal (:)
-        fsdpat (:,m) = fsdpal (:)
-        fsfpat (:,m) = fsfpal (:)
-        fsgpat (:,m) = fsgpal (:)
-        fsipat (:,m) = fsipal (:)
-        fsvpat (:,m) = fsvpal (:)
-        parpat (:,m) = parpal (:)
-        !
-        do l=1,nbs
-          fsdbpat (:,m,l) = fsdbpal (:,l)
-          fsfbpat (:,m,l) = fsfbpal (:,l)
-          fssbpat (:,m,l) = fssbpal (:,l)
-          csdbpat (:,m,l) = csdbpal (:,l)
-          csfbpat (:,m,l) = csfbpal (:,l)
-          fsscbpat(:,m,l) = fsscbpal(:,l)
-        end do
-      end do
-
-    else
-
-      ibuf(3) = nc4to8(" CLB")
-      call rpkphs4(lu, clbpat,  im,ibuf,lonsl,nlat,ilat,lev,llwt)
-
-      ibuf(3) = nc4to8(" CSB")
-      call rpkphs4(lu, csbpat,  im,ibuf,lonsl,nlat,ilat,lev,lswt)
-
-      ibuf(3) = nc4to8(" CSD")
-      call rpkphs4(lu, csdpat,  im,ibuf,lonsl,nlat,ilat,lev,lswt)
-
-      ibuf(3) = nc4to8(" CSF")
-      call rpkphs4(lu, csfpat,  im,ibuf,lonsl,nlat,ilat,lev,lswt)
-
-      ibuf(3) = nc4to8(" FDL")
-      call rpkphs4(lu, fdlpat,  im,ibuf,lonsl,nlat,ilat,lev,llwt)
-
-      ibuf(3) = nc4to8("FDLC")
-      call rpkphs4(lu,fdlcpat,  im,ibuf,lonsl,nlat,ilat,lev,llwt)
-
-      ibuf(3) = nc4to8(" FLG")
-      call rpkphs4(lu, flgpat,  im,ibuf,lonsl,nlat,ilat,lev,llwt)
-
-      ibuf(3) = nc4to8(" FSD")
-      call rpkphs4(lu, fsdpat,  im,ibuf,lonsl,nlat,ilat,lev,lswt)
-
-      ibuf(3) = nc4to8(" FSF")
-      call rpkphs4(lu, fsfpat,  im,ibuf,lonsl,nlat,ilat,lev,lswt)
-
-      ibuf(3) = nc4to8(" FSG")
-      call rpkphs4(lu, fsgpat,  im,ibuf,lonsl,nlat,ilat,lev,lswt)
-
-      ibuf(3) = nc4to8(" FSI")
-      call rpkphs4(lu, fsipat,  im,ibuf,lonsl,nlat,ilat,lev,lswt)
-
-      ibuf(3) = nc4to8(" FSV")
-      call rpkphs4(lu, fsvpat,  im,ibuf,lonsl,nlat,ilat,lev,lswt)
-
-      ibuf(3) = nc4to8(" PAR")
-      call rpkphs4(lu, parpat,  im,ibuf,lonsl,nlat,ilat,lev,lswt)
-
-      ntbs=im*nbs
-      ibuf(3) = nc4to8("FSDB")
-      call rpkphs4(lu,fsdbpat,ntbs,ibuf,lonsl,nlat,ilat,lev,lswt)
-
-      ibuf(3) = nc4to8("FSFB")
-      call rpkphs4(lu,fsfbpat,ntbs,ibuf,lonsl,nlat,ilat,lev,lswt)
-
-      ibuf(3) = nc4to8("FSSB")
-      call rpkphs4(lu,fssbpat,ntbs,ibuf,lonsl,nlat,ilat,lev,lswt)
-
-      ibuf(3) = nc4to8("CSDB")
-      call rpkphs4(lu,csdbpat,ntbs,ibuf,lonsl,nlat,ilat,lev,lswt)
-
-      ibuf(3) = nc4to8("CSFB")
-      call rpkphs4(lu,csfbpat,ntbs,ibuf,lonsl,nlat,ilat,lev,lswt)
-
-      ibuf(3) = nc4to8("FSCB")
-      call rpkphs4(lu,fsscbpat,ntbs,ibuf,lonsl,nlat,ilat,lev,lswt)
-    end if
 
     ntrac_loop2: do n=1,ntrac
       call name2(nam,'SF',n)
@@ -2896,36 +2704,6 @@ module restart_mod
     ibuf(3) = nc4to8("SALB")
     call wpkphs4(lu,salbpal,nbs,ibuf,lonsl,nlat,ilat,ilev,lev,lsw)
 
-    ibuf(3) = nc4to8(" CSD")
-    call wpkphs4(lu, csdpal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8(" CSF")
-    call wpkphs4(lu, csfpal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("FSDB")
-    call wpkphs4(lu,fsdbpal,nbs,ibuf,lonsl,nlat,ilat,ilev,lev,lsw)
-
-    ibuf(3) = nc4to8("FSFB")
-    call wpkphs4(lu,fsfbpal,nbs,ibuf,lonsl,nlat,ilat,ilev,lev,lsw)
-
-    ibuf(3) = nc4to8("FSSB")
-    call wpkphs4(lu,fssbpal,nbs,ibuf,lonsl,nlat,ilat,ilev,lev,lsw)
-
-    ibuf(3) = nc4to8("CSDB")
-    call wpkphs4(lu,csdbpal,nbs,ibuf,lonsl,nlat,ilat,ilev,lev,lsw)
-
-    ibuf(3) = nc4to8("CSFB")
-    call wpkphs4(lu,csfbpal,nbs,ibuf,lonsl,nlat,ilat,ilev,lev,lsw)
-
-    ibuf(3) = nc4to8("FSCB")
-    call wpkphs4(lu,fsscbpal,nbs,ibuf,lonsl,nlat,ilat,ilev,lev,lsw)
-
-    ibuf(3) = nc4to8("WRKA")
-    call wpkphs4(lu,wrkapal,nbs,ibuf,lonsl,nlat,ilat,ilev,lev,lsw)
-
-    ibuf(3) = nc4to8("WRKB")
-    call wpkphs4(lu,wrkbpal,nbs,ibuf,lonsl,nlat,ilat,ilev,lev,lsw)
-
     ibuf(3) = nc4to8("  OZ")
     call wpkphs4(lu, ozpak,levoz,ibuf,lonsl,nlat,ilat,ilev,lev,lo)
 
@@ -2952,12 +2730,6 @@ module restart_mod
 
     ibuf(3) = nc4to8("CBMF")
     call wpkphs4(lu,cbmfpal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8(" HRL")
-    call wpkphs4(lu, hrlpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8(" HRS")
-    call wpkphs4(lu, hrspak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
     ibuf(3) = nc4to8(" CLD")
     call wpkphs4(lu, cldpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
@@ -3378,74 +3150,11 @@ module restart_mod
     ibuf(3) = nc4to8(" SIC")
     call wpkphs4(lu, sicpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
-    ibuf(3) = nc4to8(" FSO")
-    call wpkphs4(lu, fsopal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
     ibuf(3) = nc4to8(" CSZ")
     call wpkphs4(lu, cszpal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
     ibuf(3) = nc4to8("PBLH")
     call wpkphs4(lu,pblhpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8(" FSG")
-    call wpkphs4(lu, fsgpal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8(" FSD")
-    call wpkphs4(lu, fsdpal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8(" FSF")
-    call wpkphs4(lu, fsfpal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8(" FSV")
-    call wpkphs4(lu, fsvpal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8(" FSI")
-    call wpkphs4(lu, fsipal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8(" FSR")
-    call wpkphs4(lu, fsrpal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("FSRC")
-    call wpkphs4(lu,fsrcpal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8(" FDL")
-    call wpkphs4(lu, fdlpal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("FDLC")
-    call wpkphs4(lu,fdlcpal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8(" FLG")
-    call wpkphs4(lu, flgpal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("FSLO")
-    call wpkphs4(lu,fslopal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("FLAM")
-    call wpkphs4(lu,flampal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("FSAM")
-    call wpkphs4(lu,fsampal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("FLAN")
-    call wpkphs4(lu,flanpal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("FSAN")
-    call wpkphs4(lu,fsanpal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8(" PAR")
-    call wpkphs4(lu, parpal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8(" OLR")
-    call wpkphs4(lu, olrpal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("OLRC")
-    call wpkphs4(lu,olrcpal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8(" CSB")
-    call wpkphs4(lu, csbpal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8(" CLB")
-    call wpkphs4(lu, clbpal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
     ibuf(3) = nc4to8("GICN")
     call wpkphs4(lu,gicnpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
@@ -3497,64 +3206,6 @@ module restart_mod
 
     ibuf(3) = nc4to8("WTAB")
     call wpkphs4(lu,wtabpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8(" CLB")
-    call wpkphs4(lu, clbpat,  im,ibuf,lonsl,nlat,ilat,ilev, lev,llwt)
-
-    ibuf(3) = nc4to8(" CSB")
-    call wpkphs4(lu, csbpat,  im,ibuf,lonsl,nlat,ilat,ilev, lev,lswt)
-
-    ibuf(3) = nc4to8(" CSD")
-    call wpkphs4(lu, csdpat,  im,ibuf,lonsl,nlat,ilat,ilev, lev,lswt)
-
-    ibuf(3) = nc4to8(" CSF")
-    call wpkphs4(lu, csfpat,  im,ibuf,lonsl,nlat,ilat,ilev, lev,lswt)
-
-    ibuf(3) = nc4to8(" FDL")
-    call wpkphs4(lu, fdlpat,  im,ibuf,lonsl,nlat,ilat,ilev, lev,llwt)
-
-    ibuf(3) = nc4to8("FDLC")
-    call wpkphs4(lu,fdlcpat,  im,ibuf,lonsl,nlat,ilat,ilev, lev,llwt)
-
-    ibuf(3) = nc4to8(" FLG")
-    call wpkphs4(lu, flgpat,  im,ibuf,lonsl,nlat,ilat,ilev, lev,llwt)
-
-    ibuf(3) = nc4to8(" FSD")
-    call wpkphs4(lu, fsdpat,  im,ibuf,lonsl,nlat,ilat,ilev, lev,lswt)
-
-    ibuf(3) = nc4to8(" FSF")
-    call wpkphs4(lu, fsfpat,  im,ibuf,lonsl,nlat,ilat,ilev, lev,lswt)
-
-    ibuf(3) = nc4to8(" FSG")
-    call wpkphs4(lu, fsgpat,  im,ibuf,lonsl,nlat,ilat,ilev, lev,lswt)
-
-    ibuf(3) = nc4to8(" FSI")
-    call wpkphs4(lu, fsipat,  im,ibuf,lonsl,nlat,ilat,ilev, lev,lswt)
-
-    ibuf(3) = nc4to8(" FSV")
-    call wpkphs4(lu, fsvpat,  im,ibuf,lonsl,nlat,ilat,ilev, lev,lswt)
-
-    ibuf(3) = nc4to8(" PAR")
-    call wpkphs4(lu, parpat,  im,ibuf,lonsl,nlat,ilat,ilev, lev,lswt)
-
-    ntbs=im*nbs
-    ibuf(3) = nc4to8("FSDB")
-    call wpkphs4(lu, fsdbpat,ntbs,ibuf,lonsl,nlat,ilat,ilev, lev,lswt)
-
-    ibuf(3) = nc4to8("FSFB")
-    call wpkphs4(lu, fsfbpat,ntbs,ibuf,lonsl,nlat,ilat,ilev, lev,lswt)
-
-    ibuf(3) = nc4to8("FSSB")
-    call wpkphs4(lu, fssbpat,ntbs,ibuf,lonsl,nlat,ilat,ilev, lev,lswt)
-
-    ibuf(3) = nc4to8("CSDB")
-    call wpkphs4(lu, csdbpat,ntbs,ibuf,lonsl,nlat,ilat,ilev, lev,lswt)
-
-    ibuf(3) = nc4to8("CSFB")
-    call wpkphs4(lu, csfbpat,ntbs,ibuf,lonsl,nlat,ilat,ilev, lev,lswt)
-
-    ibuf(3) = nc4to8("FSCB")
-    call wpkphs4(lu,fsscbpat,ntbs,ibuf,lonsl,nlat,ilat,ilev, lev,lswt)
 
     do n=1,ntrac
       call name2(nam,'SF',n)

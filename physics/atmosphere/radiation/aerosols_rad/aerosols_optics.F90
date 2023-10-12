@@ -156,6 +156,12 @@
   ! * Set minimum AOD vvalue used in calculating the angstrom parameter
   real, parameter :: aodmin = 1.e-05
   !
+  !     There are two schemes for aerosol radiative treatment, bulk and
+  !     PLA, in bulk scheme the aerosol size is considered for only two
+  !     modes, in PLA the spectral size distribution is considered. Five
+  !     types of aerosols of so4, bc, oc, sea salt and dust are included,
+  !     for PLA the internal mixing of so4, bc and oc is used.
+  !
   !     * aerosol input information.
   !
   if (.not. switch_pla) then

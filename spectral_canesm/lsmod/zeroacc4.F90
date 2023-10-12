@@ -759,14 +759,6 @@
       call pkzeros2(flcupak,ijpak,ilev + 2)
       call pkzeros2(flcdpak,ijpak,ilev + 2)
   end if
-  call pkzeros2(fsaupal,ijpak,ilev + 2)
-  call pkzeros2(fsadpal,ijpak,ilev + 2)
-  call pkzeros2(flaupal,ijpak,ilev + 2)
-  call pkzeros2(fladpal,ijpak,ilev + 2)
-  call pkzeros2(fscupal,ijpak,ilev + 2)
-  call pkzeros2(fscdpal,ijpak,ilev + 2)
-  call pkzeros2(flcupal,ijpak,ilev + 2)
-  call pkzeros2(flcdpal,ijpak,ilev + 2)
 
   if (phys_diag%radforce) then
       do nrf = 1,nrfp
@@ -779,16 +771,6 @@
          call pkzeros2(flcupak_r(1,1,nrf),ijpak,ilev + 2)
          call pkzeros2(flcdpak_r(1,1,nrf),ijpak,ilev + 2)
 
-         call pkzeros2(fsaupal_r(1,1,nrf),ijpak,ilev + 2)
-         call pkzeros2(fsadpal_r(1,1,nrf),ijpak,ilev + 2)
-         call pkzeros2(flaupal_r(1,1,nrf),ijpak,ilev + 2)
-         call pkzeros2(fladpal_r(1,1,nrf),ijpak,ilev + 2)
-         call pkzeros2(fscupal_r(1,1,nrf),ijpak,ilev + 2)
-         call pkzeros2(fscdpal_r(1,1,nrf),ijpak,ilev + 2)
-         call pkzeros2(flcupal_r(1,1,nrf),ijpak,ilev + 2)
-         call pkzeros2(flcdpal_r(1,1,nrf),ijpak,ilev + 2)
-
-!
          call pkzeros2(rdtpak_r(1,1,nrf),ijpak,ilev)
          call pkzeros2(rdtpal_r(1,1,nrf),ijpak,ilev)
          call pkzeros2(rdtpam_r(1,1,nrf),ijpak,ilev)
@@ -797,27 +779,7 @@
          call pkzeros2(hrscpak_r(1,1,nrf),ijpak,ilev)
          call pkzeros2(hrlcpak_r(1,1,nrf),ijpak,ilev)
 
-         call pkzeros2(csbpat_r(1,1,nrf),ijpak,im)
-         call pkzeros2(clbpat_r(1,1,nrf),ijpak,im)
-         call pkzeros2(fsgpat_r(1,1,nrf),ijpak,im)
-         call pkzeros2(flgpat_r(1,1,nrf),ijpak,im)
-
        end do ! nrfp
-
-       call pkzeros2(csbpal_r,ijpak,nrfp)
-       call pkzeros2(fsgpal_r,ijpak,nrfp)
-       call pkzeros2(fsspal_r,ijpak,nrfp)
-       call pkzeros2(fsscpal_r,ijpak,nrfp)
-       call pkzeros2(clbpal_r,ijpak,nrfp)
-       call pkzeros2(flgpal_r,ijpak,nrfp)
-       call pkzeros2(fdlpal_r,ijpak,nrfp)
-       call pkzeros2(fdlcpal_r,ijpak,nrfp)
-       call pkzeros2(fsrpal_r,ijpak,nrfp)
-       call pkzeros2(fsrcpal_r,ijpak,nrfp)
-       call pkzeros2(fsopal_r,ijpak,nrfp)
-       call pkzeros2(olrpal_r,ijpak,nrfp)
-       call pkzeros2(olrcpal_r,ijpak,nrfp)
-       call pkzeros2(fslopal_r,ijpak,nrfp)
 
   end if
 

@@ -67,7 +67,6 @@
   integer :: ijpakx
   integer :: isf
   integer :: isg
-  integer :: ntbs
   logical :: is_init
 
   real :: tzeroc, fveg, sandx, depthx, fwat
@@ -591,61 +590,6 @@
   !
   !     * initialize remaining packed arrays to zero.
   !
-  ntbs = im*nbs
-  call pkzeros2(clbpat,ijpak,  im)
-  call pkzeros2(csbpat,ijpak,  im)
-  call pkzeros2(csdpat,ijpak,  im)
-  call pkzeros2(csfpat,ijpak,  im)
-  call pkzeros2(fdlpat,ijpak,  im)
-  call pkzeros2(fdlcpat,ijpak,  im)
-  call pkzeros2(flgpat,ijpak,  im)
-  call pkzeros2(fsdpat,ijpak,  im)
-  call pkzeros2(fsfpat,ijpak,  im)
-  call pkzeros2(fsgpat,ijpak,  im)
-  call pkzeros2(fsipat,ijpak,  im)
-  call pkzeros2(fsvpat,ijpak,  im)
-  call pkzeros2(parpat,ijpak,  im)
-  call pkzeros2(fsdbpat,ijpak,ntbs)
-  call pkzeros2(fsfbpat,ijpak,ntbs)
-  call pkzeros2(fssbpat,ijpak,ntbs)
-  call pkzeros2(csdbpat,ijpak,ntbs)
-  call pkzeros2(csfbpat,ijpak,ntbs)
-  call pkzeros2(fsscbpat,ijpak,ntbs)
-  !
-  call pkzeros2(fsopal,ijpak,   1)
-  call pkzeros2(csalpal,ijpak, nbs)
-  call pkzeros2(salbpal,ijpak, nbs)
-  call pkzeros2(csdpal,ijpak,   1)
-  call pkzeros2(csfpal,ijpak,   1)
-  call pkzeros2(fsdbpal,ijpak, nbs)
-  call pkzeros2(fsfbpal,ijpak, nbs)
-  call pkzeros2(fssbpal,ijpak, nbs)
-  call pkzeros2(csdbpal,ijpak, nbs)
-  call pkzeros2(csfbpal,ijpak, nbs)
-  call pkzeros2(fsscbpal,ijpak, nbs)
-  call pkzeros2(wrkapal,ijpak, nbs)
-  call pkzeros2(wrkbpal,ijpak, nbs)
-  call pkzeros2(fsgpal,ijpak,   1)
-  call pkzeros2(fsdpal,ijpak,   1)
-  call pkzeros2(fsfpal,ijpak,   1)
-  call pkzeros2(fsvpal,ijpak,   1)
-  call pkzeros2(fsipal,ijpak,   1)
-  call pkzeros2(fsrpal,ijpak,   1)
-  call pkzeros2(fsrcpal,ijpak,   1)
-  call pkzeros2(fdlpal,ijpak,   1)
-  call pkzeros2(fdlcpal,ijpak,   1)
-  call pkzeros2(flgpal,ijpak,   1)
-  call pkzeros2(fslopal,ijpak,   1)
-  call pkzeros2(parpal,ijpak,   1)
-  call pkzeros2(olrpal,ijpak,   1)
-  call pkzeros2(olrcpal,ijpak,   1)
-  call pkzeros2(csbpal,ijpak,   1)
-  call pkzeros2(clbpal,ijpak,   1)
-  call pkzeros2(flampal,ijpak,   1)
-  call pkzeros2(fsampal,ijpak,   1)
-  call pkzeros2(flanpal,ijpak,   1)
-  call pkzeros2(fsanpal,ijpak,   1)
-  !
   call pkzeros2(pblhpak,ijpak,   1)
   call pkzeros2(clwtpal,ijpak,   1)
   call pkzeros2(cictpal,ijpak,   1)
@@ -657,17 +601,12 @@
   call pkzeros2(qtpfpam,ijpak,   1)
   call pkzeros2(qtptpam,ijpak,   1)
   !
-  call pkzeros2(cldtpal,ijpak,   1)
-  call pkzeros2(cldopal,ijpak,   1)
-  !
   call pkzeros2(tfxpak,ijpak,   1)
   call pkzeros2(qfxpak,ijpak,   1)
   call pkzeros2(chfxpak,ijpak,   1)
   call pkzeros2(cqfxpak,ijpak,   1)
   call pkzeros2(cbmfpal,ijpak,   1)
   !
-  call pkzeros2(hrspak,ijpak,ilev)
-  call pkzeros2(hrlpak,ijpak,ilev)
   call pkzeros2(cldpak,ijpak,ilev)
   call pkzeros2(tacnpak,ijpak,ilev)
   call pkzeros2(rhpak,ijpak,ilev)

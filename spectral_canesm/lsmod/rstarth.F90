@@ -1310,59 +1310,12 @@ module restart_mod
       ibuf(3) = nc4to8("SADM")
       call rpkphs4(lu,ssadpal,levssad,ibuf,lonsl,nlat,ilat, levssad+1,lsad)
 
-      do n=1,nwflx
-        call name2(nam,'WF',n)
-        ibuf(3) = nam
-        call rpkphs4(lu,wflxpak(1,n),  1,ibuf,lonsl,nlat,ilat, lev,lh)
-      enddo
-
-      do n=1,nvdep
-        call name2(nam,'VD',n)
-        ibuf(3) = nam
-        call rpkphs4(lu,vddppak(1,n),  1,ibuf,lonsl,nlat,ilat, lev,lh)
-      enddo
-
-      ibuf(3) = nc4to8("SCHM")
-      call rpkphs4(lu,schmpak,   1,ibuf,lonsl,nlat,ilat, lev,lh)
-
-      ibuf(3) = nc4to8("VDSF")
-      call rpkphs4(lu,vdsfpak,   1,ibuf,lonsl,nlat,ilat, lev,lh)
-
-      do n=1,nchdg
-        call name2(nam,'CH',n)
-        ibuf(3) = nam
-        call rpkphs4(lu,chdgpak(1,1,n),ilev,ibuf,lonsl,nlat,ilat, lev,lh)
-      enddo
-
-      ibuf(3) = nc4to8("CSD1")
-      call rpkphs4(lu,csadpak(1,1,1),ilev,ibuf,lonsl,nlat,ilat, lev,lh)
-
-      ibuf(3) = nc4to8("CSD2")
-      call rpkphs4(lu,csadpak(1,1,2),ilev,ibuf,lonsl,nlat,ilat, lev,lh)
-
-      ibuf(3) = nc4to8("AVSP")
-      call rpkphs4(lu,avsppak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
       ibuf(3) = nc4to8("SFSP")
       call rpkphs4(lu,sfsapak,ilev,ibuf,lonsl,nlat,ilat, lev,lh)
 
       ibuf(3) = nc4to8("SFSL")
       call rpkphs4(lu,sfsapal,ilev,ibuf,lonsl,nlat,ilat, lev,lh)
 
-      ibuf(3) = nc4to8("CLIF")
-      call rpkphs4(lu,clifpak,ilev,ibuf,lonsl,nlat,ilat, lev,lh)
-
-      do n=1,ntrac
-        call name2(nam,'LT',n)
-        ibuf(3) = nam
-        call rpkphs4(lu,chltpak(1,n),  1,ibuf,lonsl,nlat,ilat, lev,lh)
-      enddo
-
-      do n=1,ntrac
-        call name2(nam,'LS',n)
-        ibuf(3) = nam
-        call rpkphs4(lu,chlspak(1,n),  1,ibuf,lonsl,nlat,ilat, lev,lh)
-      enddo
     endif     ! end conditional on phys_options%gas_chem
     !
     ibuf(3) = nc4to8("  SD")
@@ -3357,59 +3310,12 @@ module restart_mod
       call wpkphs4(lu,ssadpal,levssad,ibuf,lonsl,nlat,ilat, levssad, &
                    levssad+1,lsad)
 
-      do n=1,nwflx
-        call name2(nam,'WF',n)
-        ibuf(3) = nam
-        call wpkphs4(lu,wflxpak(1,n), 1,ibuf,lonsl,nlat,ilat, ilev,lev,lh)
-      enddo
-
-      do n=1,nvdep
-        call name2 (nam, 'VD', n)
-        ibuf(3) = nam
-        call wpkphs4(lu,vddppak(1,n), 1,ibuf,lonsl,nlat,ilat, ilev,lev,lh)
-      enddo
-
-      ibuf(3) = nc4to8("SCHM")
-      call wpkphs4(lu,schmpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-      ibuf(3) = nc4to8("VDSF")
-      call wpkphs4(lu,vdsfpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-      do n=1,nchdg
-        call name2(nam,'CH',n)
-        ibuf(3) = nam
-        call wpkphs4(lu,chdgpak(1,1,n),ilev,ibuf,lonsl,nlat,ilat, ilev,lev,lh)
-      enddo
-
-      ibuf(3) = nc4to8("CSD1")
-      call wpkphs4(lu,csadpak(1,1,1),ilev,ibuf,lonsl,nlat,ilat, ilev,lev,lh)
-
-      ibuf(3) = nc4to8("CSD2")
-      call wpkphs4(lu,csadpak(1,1,2),ilev,ibuf,lonsl,nlat,ilat, ilev,lev,lh)
-
-      ibuf(3) = nc4to8("AVSP")
-      call wpkphs4(lu,avsppak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
       ibuf(3) = nc4to8("SFSP")
       call wpkphs4(lu,sfsapak,ilev,ibuf,lonsl,nlat,ilat, ilev,lev,lh)
 
       ibuf(3) = nc4to8("SFSL")
       call wpkphs4(lu,sfsapal,ilev,ibuf,lonsl,nlat,ilat, ilev,lev,lh)
 
-      ibuf(3) = nc4to8("CLIF")
-      call wpkphs4(lu,clifpak,ilev,ibuf,lonsl,nlat,ilat, ilev,lev,lh)
-
-      do n=1,ntrac
-        call name2(nam,'LT',n)
-        ibuf(3) = nam
-        call wpkphs4(lu,chltpak(1,n), 1,ibuf,lonsl,nlat,ilat, ilev,lev,lh)
-      enddo
-
-      do n=1,ntrac
-        call name2 (nam, 'LS', n)
-        ibuf(3) = nam
-        call wpkphs4 (lu,chlspak(1,n), 1,ibuf,lonsl,nlat,ilat, ilev,lev,lh)
-      enddo
     endif   ! end conditional on phys_options%gas_chem
     !
     ibuf(3) = nc4to8("  SD")

@@ -3,19 +3,19 @@
 !!
 !! @author Routine author name(s)
 !
-      subroutine cond11(xrow,th,qv,rh,zclf,zcdn,dshj,shj,shtj,                &
-                        zrfl,zsfl,pressg,qlwc,                                &
-                        qiwc,tf,dqldt,zfevap,zmratep,zfsnow,zmlwc,            &
-                        clrfr,zfrain,cvar,cvdu,cvsg,pblt,qc,rhc,              &
-                        clrfs,zfsubl,qcwvar,xlmtke,                           &
-                        almc,almx,ztmst,ntrac,ilg,il1,il2,ilev,lev,           &
-                        ipam,icosp,                                           &
-                        rmixrol,smixrol,rrefrol,srefrol,                      &
-                        aggrol,autrol,cndrol,deprol,                          &
-                        evprol,frhrol,frkrol,frsrol,                          &
-                        mltirol,mltsrol,raclrol,rainrol,                      &
-                        sacirol,saclrol,snowrol,subrol,sedirol,               &
-                        qtnc,hmnnc, switch_use_tke)
+      subroutine cond11(xrow,th,qv,rh,zclf,zcdn,dshj,shj,shtj,      &
+                        zrfl,zsfl,pressg,qlwc,                      &
+                        qiwc,tf,dqldt,zfevap,zmratep,zfsnow,zmlwc,  &
+                        clrfr,zfrain,cvar,cvdu,cvsg,pblt,qc,rhc,    &
+                        clrfs,zfsubl,qcwvar,xlmtke,                 &
+                        almc,almx,ztmst,ntrac,ilg,il1,il2,ilev,lev, &
+                        rmixrol,smixrol,rrefrol,srefrol,            &
+                        aggrol,autrol,cndrol,deprol,                &
+                        evprol,frhrol,frkrol,frsrol,                &
+                        mltirol,mltsrol,raclrol,rainrol,            &
+                        sacirol,saclrol,snowrol,subrol,sedirol,     &
+                        qtnc,hmnnc, switch_use_tke, switch_use_pam, &
+                        switch_use_cosp)
   !**** *cond4* - computes large-scale water phase changes and cloud cover.
   !
   !     subject.
@@ -73,15 +73,15 @@
                              ap_cdnc_exp
   use tracers_info_mod, only: ilwc, iiwc, iso4, issa, issc
   implicit none
-  integer, intent(in) :: icosp
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   logical, intent(in) :: switch_use_tke
+  logical, intent(in) :: switch_use_pam  !< Switch to use PAM or bulk aerosol scheme \f$[unitless]\f$
+  logical, intent(in) :: switch_use_cosp
   real, intent(in) :: ztmst
   !
   !     * arrays shared with physics.
@@ -146,7 +146,7 @@
   real, intent(out), dimension(ilg,ilev) :: qtnc !< Variable description\f$[units]\f$
 
   !
-  !     * diagnostic output arrays, under control of "ICOSP".
+  !     * diagnostic output arrays, under control of "switch_use_cosp".
   !
   real, dimension(ilg,ilev), intent(out) :: rmixrol !< Rain mixing ratio (kg/kg)\f$[units]\f$
   real, dimension(ilg,ilev), intent(out) :: smixrol !< Snow mixing ratio (kg/kg)\f$[units]\f$
@@ -463,7 +463,7 @@
   !     * accretion and second indirect effect, based on whether pam
   !     * approach is being used or not.
   !
-  if (ipam /= 1) then
+  if (.not. switch_use_pam) then
     i2ndie = 1
     coaut = 3.
     facaut=ap_facaut
@@ -738,7 +738,7 @@
     end do ! loop 220
   end do ! loop 240
   !
-  if (ipam /= 1) then
+  if (.not. switch_use_pam) then
     !
     !       * mass scaling factor. assume that all sulphate aerosol
     !       * is in the form of so4.
@@ -1382,7 +1382,7 @@
     !
     !     * extra cosp fields.
     !
-    if (icosp == 1) then
+    if (switch_use_cosp) then
       do il = il1,il2
         !
         !         * rain parameters.

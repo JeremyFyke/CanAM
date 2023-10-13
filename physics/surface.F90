@@ -462,8 +462,8 @@
   !===========================================================================
   !
   if (phys_options%gas_chem) then
-     pa%vddprow = vddprox
-     pa%vdsfrow = vdsfrox
+     pa%vddprow(il1:il2, :) = vddprox(il1:il2, :)
+     pa%vdsfrow(il1:il2) = vdsfrox(il1:il2)
   end if
   !
   shjlev(il1:il2) = shj(il1:il2,ilev)

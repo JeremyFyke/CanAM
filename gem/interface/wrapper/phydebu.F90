@@ -195,7 +195,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    shb = hybt(1:p_nk-1)
    lh = nint(hybm(1:p_nk) * 1000.0)
    ptoit = real(ptoit_8, kind=4)
-   if (phys_diag%use_cosp .and. (.not. use_vgrid)) then
+   if (phys_diag%switch_cosp_diag .and. (.not. use_vgrid)) then
 ! If use_vgrid=.true. then grid defined in cosp_sim_driver
 ! If not, need to put "flipped" levels in lh into llidar and lradar
       do ii = 1, ilev

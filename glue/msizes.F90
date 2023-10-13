@@ -131,18 +131,18 @@ module msizes
 
   integer :: lon_td
 
-  !     * number of itterations in physics lattitude loop
+  !     * number of iterations in physics latitude loop
   integer :: ntask_p
 
-  !     * number of itterations in dynamics lattitude loop
+  !     * number of iterations in dynamics latitude loop
   integer :: ntask_d
 
   integer :: ntask_m
 
-  !     * number of itterations in physics lattitude loop for sublatitude case
+  !     * number of iterations in physics latitude loop for sublatitude case
   integer :: ntask_tp
 
-  !     * number of itterations in dynamics lattitude loop for sublatitude case
+  !     * number of iterations in dynamics latitude loop for sublatitude case
   integer :: ntask_td
 
   !.....spectral parameters

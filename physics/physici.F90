@@ -655,14 +655,13 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,    &
   integer :: il
   integer :: ilbad
   integer :: ilen
-  integer :: ipam
   integer :: istagg
   integer :: iunstagg
   integer :: jk
   integer :: jlatt
   integer :: l
   logical :: lstag !< Variable description\f$[units]\f$
-  integer :: msg
+  integer :: msg  !< msg=ilev-levs (total levels minus moisture levels)
   integer :: n
   !real :: pbot1
   !real :: pbot2
@@ -974,22 +973,21 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,    &
      dpog(il1:il2,l) = dp(il1:il2,l) / grav
   end do
   !
+  !==========================================================================
   ! When gas-phase chemistry is active and the dynamic core is spectral,
   ! partition tropospheric and stratospheric tracers.
   if (phys_options%gas_chem .and. .not. phys_options%use_gem) then
     call partition_pre( il1, il2, ihymrg, dtadv, xrow, trprtw )
   endif
-
-  !==================================================================
   !
   ! * Modify the specific humidity to use as a proxy for methane oxidation.
   ! * This is not done when gas-phase chemistry is active.
   ! * The code used to be in-lined here but is now contained in subroutine
-  ! * methane_ox of module CanAM//physics/atmosphere/species/partition_mod.F90.
+  ! * methane_ox of module CanAM/physics/atmosphere/species/partition_mod.F90.
   if (.not. phys_options%gas_chem) then
     call methane_ox (il1, il2, dtadv, ph, qrow)
   endif
-
+  !
   !=======================================================================
   ! * Envelope gravity-wave drag and roof drag.
   !
@@ -998,17 +996,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,    &
             radj, utendcv, utendgw, vtendcv, vtendgw, &
             gspong, phys_options%scheme_nogwd, ncdim, nadim, nazmth, nhar, &
             kount, saverad, dtadv, il1, il2, ilg)
-  !
-  !=======================================================================
-  !     * set switch to select type of aerosol scheme.
-  !
-  if (phys_options%pla) then
-     ipam = 1
-     idimr = 17
-  else
-     ipam = 0
-     idimr = 9
-  end if
   !
   !====================================================================
   !     * cloud microphysics.
@@ -1025,7 +1012,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,    &
                     qlwc, qiwc, qc, rhc, dshj, shj, shtj, dpog, snow, rainls,     &
                     qcwvar, zfevap, zmratep, zfsnow, zmlwc, zfrain, zfsubl, zcdn, &
                     clrfr, clrfs, rmixrol, smixrol, rrefrol, srefrol, qtn, hmn,   &
-                    il1, il2, lev, dtadv, ipam, saverad)
+                    il1, il2, lev, dtadv, saverad)
   !=======================================================================
   !
   call xtchem(phys_arrays, throw, qrow, xrow, pressg, dlonrow, radj, dshj, &
@@ -1063,12 +1050,14 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,    &
   end do
   !
   if (phys_options%pla) then
+     idimr = 17
      if (phys_diag%pfrc) then
         bcyload(il1:il2, 1:ilev) = phys_arrays%bcicfrow(il1:il2, 1:ilev)
      else
         bcyload(il1:il2, 1:ilev) = phys_arrays%bcicrow(il1:il2, 1:ilev)
      end if
   else
+     idimr = 9
      bcyload(il1:il2, 1:ilev) = xrow(il1:il2,1:ilev,ibcy)
   end if
   !
@@ -1084,7 +1073,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,    &
   call convection(phys_arrays, throw, qrow, urow, vrow, xrow, pressg, tfrow, prerow, &
                   dpog, dshj, shj, sgj, shtj, sgbj, rain, snow, rainls, depbrol,     &
                   gustrol, utendcv, vtendcv, ozchm, hno3phs, nh3phs, nh4phs,         &
-                  il1, il2, delt, dtadv, jlat, kount, itrac, ipam, lstag,            &
+                  il1, il2, delt, dtadv, jlat, kount, itrac, lstag,                  &
                   saverad, save3hr, ishf, msg)
 !
 ! =============================================================================
@@ -1101,10 +1090,10 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,    &
         xrow(1:ilg,1:ilev,ico2) = rmco2
   end if
 !
-  call radiation(phys_arrays, xrow, unotnd, rhc, pressg, shtj, shj, shxkj, dshj, dz,    &
-                 tfrow, hrow, qlwc, qiwc, qcwvar, rmixrol, smixrol, rrefrol, srefrol,   &
-                 zclf, zcdn, sclfrow_pre, scdnrow_pre, slwcrow_pre, bcyload, dlonrow,   &
-                 qc, lclw, lcsw,  lscosp, radj, kount, jlat, ipam, idimr, ivtau, israd, &
+  call radiation(phys_arrays, xrow, unotnd, rhc, pressg, shtj, shj, shxkj, dshj, dz,  &
+                 tfrow, hrow, qlwc, qiwc, qcwvar, rmixrol, smixrol, rrefrol, srefrol, &
+                 zclf, zcdn, sclfrow_pre, scdnrow_pre, slwcrow_pre, bcyload, dlonrow, &
+                 qc, lclw, lcsw,  lscosp, radj, kount, jlat, idimr, ivtau, israd,     &
                  saverad, savebeg, save3hr, il1, il2, lev)
   !
   !=======================================================================
@@ -1157,7 +1146,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,    &
              pressg, shj, shtj, sgj, sgbj, shtxkj, shxkj, dsgj, dshj, dpog,     &
              utendcv, utendgw, vtendcv, vtendgw, zclf, wsub,                    &
              zspd, qgrot, cdmrot, qgrow, cdm, qfsrol, hfsrol,                   &
-             iowat, iosic, ipam, saverad, savebeg, dtadv, il1, il2, ilg)
+             iowat, iosic, saverad, savebeg, dtadv, il1, il2, ilg)
   !
 
 
@@ -1223,9 +1212,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,    &
     phys_arrays%pwat3hrow(il) = phys_arrays%pwat3hrow(il) + pwatrol(il) * save3hr
     phys_arrays%psarow (il)   = phys_arrays%psarow (il) + 0.01 * pressg (il) * saverad
     phys_arrays%pwatirol(il)  = pwatrol(il)
-    if (phys_options%gas_chem) then
-      phys_arrays%avsprow(il) = phys_arrays%avsprow(il) + pressg(il)*saverad
-    endif
   end do ! loop 955
 
   !====================================================================

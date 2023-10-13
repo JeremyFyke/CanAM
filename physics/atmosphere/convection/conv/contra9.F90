@@ -10,7 +10,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
                     xsrc,xsnk,phdrow,dsr,ntrac, &
                     ntra_cnv,iu,iv,inh3,ihno3,io3,ico2, &
                     c0fac,rog,ilg,ilev,il1g,il2g, &
-                    msg,dt,neqp,lsvchem,ipam,lstag,pstag,pfstag, &
+                    msg,dt,neqp,lsvchem,switch_pla,lstag,pstag,pfstag, &
                     switch_gas_chem)
   use phys_consts, only : grav, rgas, t1s
   use tracers_info_mod, only: modl_tracers, iso2, iso4, ihpo, issa, issc
@@ -27,7 +27,6 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: inh3
   integer, intent(in) :: io3
-  integer, intent(in) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
   integer, intent(in) :: iu
   integer, intent(in) :: iv
   integer, intent(in) :: msg
@@ -35,6 +34,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   integer, intent(in) :: ntra_cnv    !< Total number of tracers in convection (sulfur cycle, convective momentum drag plus prognostic tracers) \f$[unitless]\f$
   logical, intent(in) :: lsvchem  !< Switch to save extra chemistry diagnostics \f$[unitless]\f$
+  logical, intent(in) :: switch_pla  !< Switch to use PAM or bulk aerosol scheme \f$[unitless]\f$
   logical, intent(in) :: switch_gas_chem  !< Switch for gas-phase chemistry \f$[unitless]\f$
   real, intent(in) :: rog
   !
@@ -266,7 +266,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
     enddo
   enddo
   !
-  if (lsvchem .and. ipam == 0) phdrow = 0.0 ! initialize
+  if (lsvchem .and. (.not. switch_pla)) phdrow = 0.0 ! initialize
   !
   !     * set cloud base updraft properties.
   !
@@ -299,7 +299,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
     end if
   end do
   !
-  if (switch_gas_chem .or. ipam == 0) then
+  if (switch_gas_chem .or. (.not.  switch_pla)) then
     do l = msg+1, ilev
       do il = il1g, il2g
         alwcvmr(il,l) = 0.0
@@ -390,12 +390,12 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
     end do
   end do ! loop 162
   !
-  if (kchem .and. ipam == 0) then
+  if (kchem .and. (.not. switch_pla)) then
   ! * Compute Henry's Law constants.
     call oequip2 (ilg, ilev, neqp, msg+1, il1g, il2g, achpa, t)
   endif
 
-  if (kchem .and. ipam==0 .or. switch_gas_chem) then
+  if ((kchem .and. (.not. switch_pla)) .or. switch_gas_chem) then
     ! * Calculate liquid water volume mixing ratios (m3 of H2O / m3 of air).
 
     do l = ilev, msg+2, -1
@@ -465,7 +465,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
           facv(il) = 0.
         end if
         c0v(il) = 0.
-        if (ipam == 0) then
+        if (.not. switch_pla) then
           so2t = max(x(il,l,iso2) + (xu(il,l + 1,iso2) - x(il,l,iso2)) &
                  * atmp,zero)
           so4t = max(x(il,l,iso4) + (xu(il,l + 1,iso4) - x(il,l,iso4)) &
@@ -694,7 +694,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
           xu(il,l,iso2) = max(xu(il,l,iso2),zero)
           xu(il,l,iso4) = max(xu(il,l,iso4),zero)
           xu(il,l,ihpo) = max(xu(il,l,ihpo),zero)
-        else                                               ! ipam
+        else                                               ! switch_pla
           fac = max(t(il,jb(il)) - .5 * (t(il,l + 1) + t(il,l)),zero) &
                 /max(t(il,jb(il)) - t1s, one)
           c0 = 0.
@@ -702,7 +702,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
             c0 = c0fac * min(fac ** 2, one) * mu(il,l)/mbc(il)
           end if
           c0v(il) = c0
-        end if                                              ! ipam
+        end if                                              ! switch_pla
       end if
     end do ! loop 240
     !
@@ -711,7 +711,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
     !         *** by scavenging.
     !
     do n = 1,ntrac
-      if (ipam == 0) then
+      if (.not. switch_pla) then
         krit1 = modl_tracers(n)%cch /= 0 .and. &
                 (n /= iso2 .and. n /= iso4 .and. n /= ihpo)
         krit2 = modl_tracers(n)%cch == - 1
@@ -758,7 +758,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
     !
     !      *** diagnostic calculations for ph.
     !
-    if (lsvchem .and. ipam == 0) then
+    if (lsvchem .and. (.not. switch_pla)) then
       do il = il1g,il2g
         if (amhval(il) > 1.e-20) then
           phdrow(ideep(il),l) = - log10(amhval(il))

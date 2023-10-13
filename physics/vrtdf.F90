@@ -14,7 +14,7 @@
                   pressg, shj, shtj, sgj, sgbj, shtxkj, shxkj, dsgj, dshj, dpog,   &
                   utendcv, utendgw, vtendcv, vtendgw, zclf, wsub,                  &
                   zspd, qgrot, cdmrot, qgrow, cdm, qfsrol, hfsrol,                 &
-                  iowat, iosic, ipam, saverad, savebeg, dtadv, il1, il2, ilg)
+                  iowat, iosic, saverad, savebeg, dtadv, il1, il2, ilg)
 !
   use agcm_types_mod,   only: phys_arrays_type
   use agcm_types_mod,   only: phys_options
@@ -31,7 +31,6 @@
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: ipam  !<
   integer, intent(in) :: iowat !< Open water surface tile index \f$[unitless]\f$
   integer, intent(in) :: iosic !< Sea-ice tile index \f$[unitless]\f$
 
@@ -197,7 +196,7 @@
                   sgj, sgbj, shtxkj, shxkj, shtj, shj,        &
                   dsgj, dshj, pa%cvsgrow, zclf,               &
                   dtadv, ilg, il1, il2, im, ilev, ilev+1,     &
-                  ntrac, ipam, itilvrt,                       &
+                  ntrac, phys_options%pla, itilvrt,           &
                   phys_diag%xtrals, phys_diag%canam_mach)
   end if
 !

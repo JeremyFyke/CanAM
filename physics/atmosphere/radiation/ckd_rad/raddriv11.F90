@@ -929,14 +929,16 @@
           end do
         end do
 
-        if (nstrm == 2 .or. nstrm == 4) then
+        if (nstrm == 4) then
           do k = 1, lay
             do i = il1g, il2g
               if (taua(i,k) > 1.0e-12) then
                 j = isun(i)
-                tauomga_4str(i,k,1) =  exomga(j,k,ib) ** 2 * dpg(i,k) + x3 * vsg(j,k,ib)
-                tauomga_4str(i,k,2) =  exomga(j,k,ib) ** 3 * dpg(i,k) + x3 * vsg(j,k,ib) ** 2
-                f1(i,k)             =  exomga(j,k,ib) ** 4 * dpg(i,k) + x3 * vsg(j,k,ib) ** 3
+                x1                  =  exomga(j,k,ib) / exoma(j,k,ib)
+                x3                  =  vstau(j,k,ib) *  vsssa(j,k,ib) * vsg(j,k,ib)
+                tauomga_4str(i,k,1) =  exomga(j,k,ib) * x1 * dpg(i,k) + x3 * vsg(j,k,ib)
+                tauomga_4str(i,k,2) =  exomga(j,k,ib) * x1**2 * dpg(i,k) + x3 * vsg(j,k,ib)**2
+                f1(i,k)             =  exomga(j,k,ib) * x1**3 * dpg(i,k) + x3 * vsg(j,k,ib)**3
               else
                 tauomga(i,k)        =  0.0
                 tauomga_4str(i,k,:) =  0.0
@@ -946,6 +948,13 @@
           end do
         else
           tauomga_4str(:, :, :)     =  0.0
+          do k = 1, lay
+            do i = il1g, il2g
+              if (taua(i,k) <= 1.0e-12) then
+                f1(i,k) =  0.0
+              end if
+            end do
+          end do
         end if
         !
         !     raylei, near-ir rayleigh scattering, it is independent of ig.
@@ -1059,10 +1068,6 @@
                             inptg, mcont, omci, dt, rmu3g, il1g, il2g, ilg, lay)
               !
               if (nstrm == 2 .or. nstrm == 0) then
-                 if (nstrm == 2) then
-                    f1(:, :) =  tauomga_4str(:, :, 1)
-                    f2(:, :) =  tauomgc_4str(:, :, 1)
-                 end if
                  call swtran_mcica2(reflt, trant, itileg, cumdtr, attens,  &
                                     taua, taur, taug, tauoma, tauomga, f1, &
                                     f2, taucsg, tauomc, tauomgc, cldg,     &

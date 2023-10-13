@@ -133,7 +133,7 @@
       kount = kount + 1
    end if
 !
-   if (diag_options%use_cosp) then
+   if (diag_options%switch_cosp_diag) then
       iscosp = icsw
    else
       iscosp = 0

@@ -589,9 +589,9 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
 ! Gas-phase chemistry
 ! Dry deposition for gas-phase chemistry species:
   real, dimension(ilg,nvdep), intent(inout) :: vddprow
-  real, dimension(ilg)      , intent(inout) :: vdsfrow
+  real, dimension(ilg)      , intent(out) :: vdsfrow
   !
-  !==================================================================================
+  !=============================================================================
   !
   real :: barefrac
   real :: bsf
@@ -1288,9 +1288,11 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   tvrow=0.   ; wvlrow=0.  ; wvfrow=0.
   ttrow=0.   ; mvrow=0.   ; wsnorow=0.
   wgfrow=0.  ; wglrow=0.  ; dzgrow=0.  ; porgrow=0.  ; fcaprow=0.
-  bsfrac=0.  ; smfrac=0.  ; gtrowbs=0.  ; vmodsbs=0.
+  bsfrac=0.  ; smfrac=0.  ; gtrowbs=0. ; vmodsbs=0.
   ustarbs=0. ; cdml=0.    ; fcanrow=0. ; lnz0row=0.
   fcrol=0.   ; fgrol=0.   ; fcsrol=0.  ; fgsrol=0.
+  !
+  vdsfrow = 0.0
   !
   !-----------------------------------------------------------------------
   !     * calculate indices for land gather/scatter in mosaic framework.
@@ -2348,7 +2350,6 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
         enddo
       enddo
 
-      vdsfrow(:) = 0.0
       do k = 1, nml
         farea = farerot(ilmos(k),jlmos(k))
         vdsfrow(ilmos(k)) = vdsfrow(ilmos(k)) + farea*vdsfgat(k)

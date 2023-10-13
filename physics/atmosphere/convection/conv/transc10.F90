@@ -7,7 +7,7 @@
 subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
                      ishall, lalma, mb, pressg, pcp, dt, ilev, ilevm, ilg,    &
                      ilgg, il1, il2, msg, msgg, ntrac, itrac, neqp, ntra_cnv, &
-                     inh3, ihno3, io3, ico2, ipam, phsrow, cscbrol,           &
+                     inh3, ihno3, io3, ico2, switch_pla, phsrow, cscbrol,     &
                      bcsrow, tcsrow, cvmc, smct, cqfxrow, chfxrow, sclf,      &
                      xsrc, xsnk, scdn, slwc, lsvconv, lsvchem, switch_gas_chem)
   !
@@ -216,7 +216,6 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   integer, intent(inout) :: ilgg    !< Total number of gathered atmospheric columns with shallow convection \f$[unitless]\f$
   integer, intent(in) :: inh3
   integer, intent(in) :: io3
-  integer, intent(in) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
   integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer, intent(in) :: msg
   integer, intent(inout) :: msgg
@@ -225,6 +224,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   integer, intent(in) :: ntra_cnv    !< Total number of tracers in convection (sulfur cycle, convective momentum drag plus prognostic tracers) \f$[unitless]\f$
   logical, intent(in) :: lsvchem  !< Switch to save extra chemistry diagnostics \f$[unitless]\f$
   logical, intent(in) :: lsvconv  !< Switch to save extra convection diagnostics \f$[unitless]\f$
+  logical, intent(in) :: switch_pla !< Switch to use PAM or bulk aerosol scheme \f$[unitless]\f$
   logical, intent(in) :: switch_gas_chem  !< Switch for gas-phase chemistry \f$[unitless]\f$
   !
   !     * multi-level i/o fields.
@@ -728,7 +728,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
               xct,neqp,xcta,xga,sc,rhoa,amhval, &
               rgas,tvfa,ap_gamma,dadzf,wrk2,wrk3, &
               iskip,phsrow,ishall,lsvchem, &
-              dct,dzo,dt,qlwc,scdn,ipam, &
+              dct,dzo,dt,qlwc,scdn,switch_pla, &
               aqfrac, chnrya, chnryb, switch_gas_chem )
   !
   !     * limit cloud base mass flux to its theoretical maximum value.

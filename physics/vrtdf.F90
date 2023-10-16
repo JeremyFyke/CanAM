@@ -160,6 +160,10 @@
   !
   if (phys_options%use_tke) then
   !
+  !  * Abort if "ITILVRT" is zero (no longer supported).
+  !
+     if (itilvrt /= 1) call xit('VRTDF', -1)
+  !
      call vrtdftke(throw, qrow, urow, vrow, xrow, utg, vtg,        &
                    pa%pbltrow, uerox, ilmorox, cndrox,             &
                    deprox, wsub, pa%rkmrol, pa%rkhrol, pa%rkqrol,  &
@@ -176,7 +180,7 @@
                    sgj, sgbj, shtxkj, shxkj, shtj, shj,     &
                    dsgj, dshj, pa%cvsgrow,                  &
                    dtadv, delt, ilg, il1, il2, im, ilev,    &
-                   ilev+1, ntrac, itilvrt,                  &
+                   ilev+1, ntrac,                           &
                    phys_diag%xtrals, phys_diag%canam_mach)
 !
   else

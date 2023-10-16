@@ -377,7 +377,11 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
               end if
               aintt = aintt + zmean(xg(il,l - 1,n),dpldh,zfm,zfh, &
                       dp(il,l - 1))
-              afrac = xg(il,l - 1,n)/aintt
+              if (aintt == 0.0) then
+                 afrac = 0.0
+              else
+                 afrac = xg(il,l - 1,n)/aintt
+              end if
               wrkx(il,l,n) = aintp * afrac * dp(il,l - 1) &
                              /(dt * grav * dsr(il,l))
             end if

@@ -18,7 +18,7 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
                     sgj,   sgbj, shtxkj,  shxkj,   shtj,   &
                     shj,   dsgj,   dshj,   cvsg,           &
                     ztmst,   delt,  ilg,    il1,    il2,   &
-                    ntile,   ilev,  lev,  ntrac, itilvrt,  &
+                    ntile,   ilev,  lev,  ntrac,           &
                     xtrals_l, canam_mach_l)
   !
   !     * calculate the tendencies of u,v,lwse,qt,x due to vertical diffusion.
@@ -137,7 +137,6 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
   integer, intent(in)   :: ilev   !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in)   :: lev   !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in)   :: ntrac   !< Total number of tracers in atmospheric model \f$[unitless]\f$
-  integer, intent(in)   :: itilvrt   !< Switch to control tiling (0=disable. 1=enable) \f$[unitless]\f$
   logical, intent(in)   :: xtrals_l    !< Switch to save extra cloud microphysic diagnostics \f$[unitless]\f$
   logical, intent(in)   :: canam_mach_l !< Switch to enable CanAM-MACH \f$[unitless]\f$
   !
@@ -197,10 +196,8 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
   real  ,  dimension(ilg)   :: qtg !<
   real  ,  dimension(ilg)   :: hmng !<
   real  ,  dimension(ilg)   :: cl !<
-  real  ,  dimension(ilg)   :: dvdz !<
   real  ,  dimension(ilg)   :: x !<
   real  ,  dimension(ilg)   :: pbltx !<
-  real  ,  dimension(ilg)   :: heat !<
   real  ,  dimension(ilg)   :: raus !<
   real  ,  dimension(ilg)   :: vint !<
   real  ,  dimension(ilg)   :: cdvlt !<
@@ -223,18 +220,15 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
 
   real, dimension(ilg) :: vptflx_he !<
   !
-  real  ,  dimension(ilg,ilev)  :: ri_dry !<
   real  ,  dimension(ilg,ilev)  :: tketot_he !<
   real  ,  dimension(ilg,ilev)  :: prandtl_he !<
   real  ,  dimension(ilg,ilev)  :: thetv_he !<
   real  ,  dimension(ilg,ilev)  :: fm_he !<
   real  ,  dimension(ilg,ilev)  :: dvdz_he !<
-  real  ,  dimension(ilg,ilev)  :: dtdz_he !<
   real  ,  dimension(ilg,ilev)  :: entfcn_he !<
   real  ,  dimension(ilg,ilev)  :: zol_he !<
   real  ,  dimension(ilg,ilev)  :: gsl_he !<
   real  ,  dimension(ilg,ilev)  :: fim_he !<
-  real  ,  dimension(ilg,ilev)  :: qcwx1_he !<
   !
   real  ,  dimension(ilg)       :: afamax !<
   real  ,  dimension(ilg,ilev)  :: estar_he !<
@@ -268,7 +262,6 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
   ! buoyancy flux
   real  ,  dimension(ilg,ilev)  :: qt_he !<
   real  ,  dimension(ilg,ilev)  :: hmn1_he !<
-  real  ,  dimension(ilg,ilev)  :: rent_he !<
   ! dycoms
   real  ,  dimension(ilg,ilev)  :: thliq_he !<
   real  ,  dimension(ilg,ilev)  :: ql_he !<
@@ -339,11 +332,11 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
   real      :: fracw !<
   real      :: qcwi !<
   real      :: qcwl !<
+  real      :: qcwx1_he !<
   real      :: faretot !<
   real      :: acor !<
   real      :: acort !<
   real      :: acor1 !<
-  integer   :: ntilend !<
   integer   :: l !<
   integer   :: i !<
   integer   :: il !<
@@ -363,9 +356,7 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
   integer   :: itmax !<
   integer   :: lltop !<
   integer   :: nrswitch !<
-  real      :: a0 !<
   real      :: a1 !<
-  real      :: a2 !<
   real      :: a3 !<
   real      :: aa !<
   real      :: aa1 !<
@@ -376,10 +367,7 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
   real      :: ap2 !<
   real      :: app !<
   real      :: asfact !<
-  real      :: atke !<
   real      :: awgt !<
-  real      :: ax1 !<
-  real      :: ax2 !<
   real      :: bb !<
   real      :: bb1 !<
   real      :: bb2 !<
@@ -443,14 +431,12 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
   real      :: d_afa !<
   real      :: rent1 !<
   real      :: rkentfac !<
-  real      :: rkh_ent !<
   real      :: xri2 !<
   real      :: cafa_he !<
   real      :: c0_he !<
   real      :: d_he !<
   real      :: dqtdz_he !<
   real      :: dsldz_he !<
-  real      :: dvadz_he !<
   real      :: dz_he !<
   real      :: gamma_he !<
   real      :: hmn2_he !<
@@ -544,14 +530,6 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
       tkeitm(il,l)=0.
     end do
   end do
-  !
-  !     * abort if "ITILVRT" is zero (no longer supported).
-  !
-  if (itilvrt==1) then
-    ntilend=ntile
-  else
-    call xit('VRTDFTKE',-1)
-  end if
   !
   rog=rgas/grav
   ilevm=ilev-1
@@ -666,7 +644,7 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
   !     * note that the following is all contained in the tiling loop,
   !     * due to dependance on tiled input fields !
   !
-  tiling_loop: do nt=1,ntilend
+  tiling_loop: do nt=1,ntile
     !
     !     * set input fields.
     !
@@ -734,37 +712,28 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
     ! 0122pv3
     do l=1,ilev
       do il=il1,il2
-        ri_dry(il,l)=0.
         tketot_he(il,l)=0.
         prandtl_he(il,l)=prandtl_min
-        thetv_he(il,l)=0.
         fm_he(il,l)=0.
-        dvdz_he(il,l)=0.
-        dtdz_he(il,l)=0.
         entfcn_he(il,l)=0.
         zol_he(il,l)=0.
         gsl_he(il,l)=0.
         fim_he(il,l)=0.
-        qcwx1_he(il,l)=0.
         estar_he(il,l)=0.
-        el_he(il,l)=0.
         yc_he(il,l)=0.
         xinglsl(il,l)=0.
         xinglm_he(il,l)=xlmin
         afa_he(il,l)=0.
-        afa0(il,l)=0.
         cld_he(il,l)=0.
         ch_he(il,l)=0.
         cq_he(il,l)=0.
         cldmid(il,l)=0.
         xwslsum(il,l)=0.
         xwqsum(il,l)=0.
-        rent_he(il,l)=0.
         !
         buoyf_nl(il,l)=0.
         ! itke20, make sure q>=0. (no negative value for q)
-        a1=q(il,l)
-        q(il,l)=max(a1,0.)
+        q(il,l)=max(q(il,l),0.)
       end do
     end do ! loop 48
 
@@ -790,32 +759,15 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
 
     do l=1,ilev
       do il=il1,il2
-        alwc=xrow(il,l,ilwc)+xrow(il,l,iiwc)
-        aa = 1.+tvfa*q(il,l)/(1.-q(il,l))-(1.+tvfa)*alwc
-        thetv_he(il,l)=th(il,l)*aa/shxkj(il,l)
         ! prepare thliq_he and qt_he for buoyancy calculation
-        qcwx1_he(il,l)=(xrow(il,l,ilwc)+xrow(il,l,iiwc))*dsr(il,l)
-        hmn1_he(il,l)=cpm(il,l)*th(il,l)+grav*z(il,l) &
-                -rrl(il,l)*qcwx1_he(il,l)
+        qcwx1_he=(xrow(il,l,ilwc)+xrow(il,l,iiwc))*dsr(il,l)
+        hmn1_he(il,l)=cpm(il,l)*th(il,l)+grav*z(il,l)-rrl(il,l)*qcwx1_he
         ! dycoms
         thliq_he(il,l)=hmn1_he(il,l)/cpm(il,l)
         ql_he(il,l)=xrow(il,l,ilwc)
-        qt_he(il,l)=q(il,l)+qcwx1_he(il,l)
+        qt_he(il,l)=q(il,l)+qcwx1_he
       end do
     end do ! loop 60
-
-    ! calculate dttds
-    do i=il1,il2
-      do l=2,ilev
-        alwc=xrow(i,l,ilwc)+xrow(i,l,iiwc)
-        thetvp=th(i,l)*(1.+tvfa*q(i,l)/(1.-q(i,l))-(1.+tvfa)*alwc)/shxkj(i,l)
-        !        alwc1=xrow(i,l-1,ilwc)+xrow(i,l-1,iiwc)
-        !        a1 = 1.+tvfa*q(i,l-1)/(1.-q(i,l-1))-(1.+tvfa)*alwc1
-        a1 = 1.+tvfa*q(i,l-1)/(1.-q(i,l))-(1.+tvfa)*alwc
-        thetvm=th(i,l-1)*a1/shxkj(i,l-1)
-        dttds(i,l)=(thetvp-thetvm)/(shj(i,l)-shj(i,l-1))
-      end do
-    end do ! loop 70
     !
     !     * put surface fluxes into surface layer (first model layer).
     !
@@ -847,9 +799,7 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
     ! interpolate cld to mid-point top-down (bp2009,p3427)
     do l=2,ilev-1
       do i=il1,il2
-        a1=cld_he(i,l-1)
-        a2=cld_he(i,l)
-        cldmid(i,l)=min(a1,(a1+a2)*0.5)
+        cldmid(i,l)=min(cld_he(i,l-1), (cld_he(i,l-1)+cld_he(i,l))*0.5)
       end do
     end do ! loop 98
     do i=il1,il2
@@ -858,16 +808,7 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
     !
     do l=2,ilev
       do i=il1,il2
-        hmn2_he=hmn(i,l)
         qcwx2=(xrow(i,l,ilwc)+xrow(i,l,iiwc))*1.0
-        qt1_he=qt_he(i,l)
-        qt2_he=qt(i,l)
-        awgt=rgas*dshj(i,l)/shj(i,l)
-        ! ? 03232017
-        !         xwsl=awgt*(hmn2_he-hmn1_he(i,l))/ztmst
-        !         xwq=awgt*(qt2_he-qt1_he)/ztmst
-        xwsl=awgt*(hmn2_he-hmn1_he(i,l))/ztmst
-        xwq=awgt*(qt2_he-qt1_he)/ztmst
         aa=1.+0.61*qt(i,l)-1.61*qcwx2
         sv_he=cpm(i,l)*th(i,l)*aa+grav*z(i,l)
         ! ch_he and cq_he (bp2009, p3427)
@@ -888,7 +829,6 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
         cqu1d_he=1.0*cafa_he*cpm(i,l)*tvfa
         ch_he(i,l)=cldmid(i,l)*chs1d_he+(1.-cldmid(i,l))*chu1d_he
         cq_he(i,l)=cldmid(i,l)*cqs1d_he+(1.-cldmid(i,l))*cqu1d_he
-        bb=th(i,l)/grav ! (t/g)
       end do
     end do ! loop 104
     !
@@ -899,7 +839,6 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
     tauadj=ztmst
     do i=il1,il2
       cdvlm(i)=cdm(i)*vmodl(i)
-      heat(i)=tauadj*grav*shxkj(i,ilev)/(rgas*th(i,ilev))
       ! itke99 dvds
       asfact = 1./(0.4*max(z(i,ilev),10.))
       sfact = asfact*rgas*tf(i,ilev)/(grav*shtj(i,ilev))
@@ -969,7 +908,7 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
     !     * layers.
     !
     xwslmin=-5.0
-    do l=msg+2,ilev
+    do l=2,ilev
       do i=il1,il2
         ! tkev1 yanping p15
         qcwx2=(xrow(i,l,ilwc)+xrow(i,l,iiwc))*dsr(i,l)
@@ -1004,7 +943,7 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
     !     * dttds
     !
     !      do 128 l=2,ilev
-    do l=msg+2,ilev
+    do l=2,ilev
       do i=il1,il2
         alwc=xrow(i,l,ilwc)+xrow(i,l,iiwc)
         a1=1.+tvfa*q(i,l)/(1.-q(i,l))-(1.+tvfa)*alwc
@@ -1041,9 +980,8 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
     !     * determine planetary boundary layer top as level index above
     !     * which the richardson number exceeds the critical value of 1.00.
     !
-    do l=ilev,msg+2,-1
+    do l=ilev,2,-1
       do i=il1,il2
-        aa=dvds(i,l)
         dvds(i,l)=max( dvmins/shtj(i,l), &
                     (dvds(i,l-1)*(sgbj(i,l)-shtj(i,l)) &
                     +dvds(i,l)*(shtj(i,l)-sgbj(i,l-1))) / dsgj(i,l) )
@@ -1052,10 +990,8 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
         dqtdz_he=(qt(i,l-1)-qt(i,l))/dz_he
         ! method: a and b (jas1993, v50,p3906)
         an2cld_he(i)=ch_he(i,l)*dsldz_he+cq_he(i,l)*dqtdz_he
-        dvadz_he=dvds(i,l)*grav*shtj(i,l)/(rgas*tf(i,l))
-        xri2=an2cld_he(i)/(dvadz_he**2)
-        ri_dry(i,l)=-rgas*shtxkj(i,l)*dttds(i,l) &
-               /(shtj(i,l)*dvds(i,l)**2)
+        dvdz_he(i,l)=dvds(i,l)*grav*shtj(i,l)/(rgas*tf(i,l))
+        xri2=an2cld_he(i)/(dvdz_he(i,l)**2)
         ri(i,l)=xri2
         !
         if (ri(i,l)<1.00 .and. ipbl(i)==1) then
@@ -1096,16 +1032,6 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
       !        * high xingl used since not previously mixed "INSTANTANEOUSLY".
       !
       !        * unstable case (ri <= 0.) - stable case (ri > 0.) .
-      !
-      do i=il1,il2
-        dvdz(i)=dvds(i,l)*grav*shtj(i,l) / (rgas*tf(i,l))
-        dvdz_he(i,l) = dvdz(i)
-        dtdz_he(i,l) = dttds(i,l)*grav*shtj(i,l)/(rgas*tf(i,l))
-        ! track 04052017
-        !               if (l>48) then
-        !            write(*,*)L,'DVDZ=',DVDZ(I)
-        !               end if
-      end do ! loop 180
       !
       do i=il1,il2
         fact0=fact*log(shtj(i,l))
@@ -1220,11 +1146,6 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
         alden=1.+alden1*ratio
         ald=(xlmin*(alden-1.)+.26*hh)/alden
         xinglm_he(i,l)=xinglsl(i,l)*ald/(xinglsl(i,l)+ald)
-        ! tkev1: define boundary layer mixing length.
-        !**set local equilibrium tke ***
-        cc= fm_he(i,l)*(1.-ri(i,l)/prandtl_he(i,l))
-        bb = sqrt(c0_he)*xinglm_he(i,l)*dvdz_he(i,l)
-        el_he(i,l) = max(0.,bb*bb*cc)
       end do ! loop 265
       !*apr20
       !*apr20 revised version of the alpha profile
@@ -1250,18 +1171,9 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
         cc= fm_he(i,l)*(1.-ri(i,l)/prandtl_he(i,l))
         bb = sqrt(c0_he)*xinglm_he(i,l)*dvdz_he(i,l)
         el_he(i,l) = max(0.,bb*bb*cc)
-        taumax=0.
-        bb=taumax*sqrt(c0_he*dvdz_he(i,l)**2)
-        elfac1=bb*bb*max(ri(i,l),0.)
-        dz_he=z(i,l)-z(i,ilev)
-        aa1=1.-exp(-dz_he/100.)
-        etaa=(3.-2.*aa1)*(aa1**2)
-        taueff=etaa*taumax/sqrt(1.+elfac1)
         !
         an2 = ri(i,l)*(dvdz_he(i,l)**2)
         d_he = (1./yc_he(i,l))**2
-        ax1=taueff*an2*c0_he*xinglm_he(i,l)*fm_he(i,l)/d_he
-        ax2=xinglm_he(i,l)*sqrt(c0_he*max(an2,0.))/d_he
         if (an2>an2min) then
           aa1 = afa_he(i,l)*entfcn_he(i,l)*yc_he(i,l)**2
           ! in prognostic tke eq.,add tkeitm term
@@ -1354,17 +1266,8 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
                !
                !            if ((iter0>5).and.(estar_old>1.e-6)) then
                if ((iter0>2).and.(estar_old>1.e-6)) then
-                 taumax=0.
-                 bb=taumax*sqrt(c0_he*dvdz_he(i,l)**2)
-                 elfac1=bb*bb*max(ri(i,l),0.)
-                 dz_he=z(i,l)-z(i,ilev)
-                 aa1=1.-exp(-dz_he/100.)
-                 etaa=(3.-2.*aa1)*(aa1**2)
-                 taueff=etaa*taumax/sqrt(1.+elfac1)
                  an2 = ri(i,l)*(dvdz_he(i,l)**2)
                  d_he = (1./yc_he(i,l))**2
-                 ax1=taueff*an2*c0_he*xinglm_he(i,l)*fm_he(i,l)/d_he
-                 ax2=xinglm_he(i,l)*sqrt(c0_he*max(an2,0.))/d_he
                  if (an2>an2min) then
                    aa1 = afa_he(i,l)*entfcn_he(i,l)*yc_he(i,l)**2
                    if (itkep==1) then
@@ -1413,21 +1316,8 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
            !         write(*,*)'v loop-275 ok'
 
            do l=ilev,2,-1
-             cc=fm_he(i,l)*(1.-ri(i,l)/prandtl_he(i,l))
-             bb=sqrt(c0_he)*xinglm_he(i,l)*dvdz_he(i,l)
-             el_he(i,l)=max(0.,bb*bb*cc)
-             taumax=0.
-             bb=taumax*sqrt(c0_he*dvdz_he(i,l)**2)
-             elfac1=bb*bb*max(ri(i,l),0.)
-             dz_he=z(i,l)-z(i,ilev)
-             aa1=1.-exp(-dz_he/100.)
-             etaa=(3.-2.*aa1)*(aa1**2)
-             taueff=etaa*taumax/sqrt(1.+elfac1)
-             bb1=sqrt(c0_he)*dvdz_he(i,l)*yc_he(i,l)
              an2 = ri(i,l)*(dvdz_he(i,l)**2)
              d_he = (1./yc_he(i,l))**2
-             ax1=taueff*an2*c0_he*xinglm_he(i,l)*fm_he(i,l)/d_he
-             ax2=xinglm_he(i,l)*sqrt(c0_he*max(an2,0.))/d_he
              if (an2>an2min) then
                aa1 = afa_he(i,l)*entfcn_he(i,l)*yc_he(i,l)**2
                if (itkep==1) then
@@ -1478,14 +1368,10 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
            !
            destar = abs(estar_new - estar_old)
            restar = destar/max(abs(estar_new),0.1)
-           if (iter0>=20) then
-             a1=estar_new
-             a2=estar_old
-           end if
            if ((iter0>=itmax).and.(restar>0.05)) then
              write(*,*)i,iter0,'v: estar= ',estar_new,estar_old,restar
              write(*,*)i,'HFS, Lent, GT= ',hfs(i),l_ent(i),gt(i)
-             stop
+             call xit('VRTDFTKE', -1)
            end if
            iter0 = iter0 + 1
            estar_old=estar_new
@@ -1521,21 +1407,13 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
         !
         cc = sqrt(tketot_he(i,l)/c0_he)*fm_he(i,l)
         rkm(i,l)=max(xinglm_he(i,l)*cc,0.)
-        a0=xinglm_he(i,l)
-        a1=tketot_he(i,l)
-        a2=ri(i,l)
-        a3=fm_he(i,l)
-        atke = tketot_he(i,l)
         an2 = ri(i,l)*(dvdz_he(i,l)**2)
-        aa=max(an2,an2min)*xinglm_he(i,l)
         ! itke44 reduce entfac effect when pbl deep
         zblr = max(z(i,l_ent(i))/200.,1.0)
         !         entr=2.*zblr/(1.+zblr**2)
         rkentfac=afa_he(i,l)*entfac
         rent1 = rkentfac*tketot_he(i,l)*sqrt(1./max(an2,an2min))
         ! 1110ref1
-        rkh_ent = rent1
-        rent_he(i,l)=rkh_ent
         !
         taumax = 0.
         bb=taumax*sqrt(c0_he*dvdz_he(i,l)**2)
@@ -1547,7 +1425,7 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
         ap1=1./prandtl_he(i,l)
         ap2=taueff*sqrt(tketot_he(i,l))/xinglm_he(i,l)
         prineff = ap1 + ap2
-        rkh(i,l)=rkm(i,l)*prineff + rkh_ent
+        rkh(i,l)=rkm(i,l)*prineff + rent1
         !
         alfc1=sqrt((c0_he**3)/max(tketot_he(i,l),1.e-6))
         almxt(i,l)=sqrt(alfc1*xinglm_he(i,l)*rkh(i,l))

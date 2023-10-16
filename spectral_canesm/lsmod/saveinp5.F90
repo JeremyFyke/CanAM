@@ -262,8 +262,6 @@
     do l=1,ilev
       call putgg(cldpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
                          nc4to8(" CLD"),lh(l))
-      call putgg(tacnpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
-                         nc4to8("TACN"),lh(l))
       call putgg(rhpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
                          nc4to8("  RH"),lh(l))
       call putgg(clwpak(1,l),lon1,ilat,khem,npgg,k,nupr, &

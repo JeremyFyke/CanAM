@@ -105,6 +105,13 @@
   !     * switch to control tiling (general).
   !
   integer, parameter :: itilvrt = 1
+  !
+  ! TKE switch (diagnostic=0, prognostic=1)
+  !     * Note:!! ! In order to consider using ITKEP=1 (prognostic TKE):
+  !     *          1. must add prognostic tracer with name itke which must be tiled.
+  !
+  integer, parameter :: itkep = 0 !<
+  real, dimension(ilg,ilev,im) :: tkemrox !<
 
   rcdt = 1.0 / dtadv
   !
@@ -160,10 +167,16 @@
   !
   if (phys_options%use_tke) then
   !
+     if (itkep == 0) then
+        tkemrox(il1:il2, 1:ilev,1:im) = 0.
+!     else
+!        tkemrox(il1:il2, 1:ilev,1:im) = pa%tkemrot(il1:il2, 1:ilev, 1:im)
+     end if
+     
      call vrtdftke(throw, qrow, urow, vrow, xrow, utg, vtg,        &
                    pa%pbltrow, uerox, ilmorox, cndrox,             &
                    deprox, wsub, pa%rkmrol, pa%rkhrol, pa%rkqrol,  &
-                   pa%xlmrow, pa%tkemrow, pa%svarrow, pa%xlmrot,   &
+                   pa%xlmrow, pa%svarrow, tkemrox, pa%xlmrot,      &
                    uvdts,   vvdts,  &
 
       !-------- outputs or updated inputs are above this line,
@@ -177,7 +190,13 @@
                    dsgj, dshj, pa%cvsgrow,                  &
                    dtadv, delt, ilg, il1, il2, im, ilev,    &
                    ilev+1, ntrac, itilvrt,                  &
-                   phys_diag%xtrals, phys_diag%canam_mach)
+                   itkep, phys_diag%xtrals, phys_diag%canam_mach)
+!
+     if (itkep == 0) then
+        pa%tkemrow(il1:il2, 1:ilev) = tkemrox(il1:il2, 1:ilev,1)
+!     else
+!        pa%tkemrot(il1:il2, 1:ilev, 1:im) = tkemrox(il1:il2, 1:ilev,1:im)
+     end if
 !
   else
 !

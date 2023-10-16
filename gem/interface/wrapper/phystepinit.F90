@@ -631,10 +631,10 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
 
      do i = 1, ni
         phys_arrays%pbltrow(i) = real(ilev)
-        phys_arrays%tcvrow (i) = real(ilev)
         phys_arrays%gtarow (i) = phys_arrays%gtrow(i)
         phys_arrays%stmxrow(i) = phys_arrays%gtrow(i)
         phys_arrays%stmnrow(i) = phys_arrays%gtrow(i)
+        phys_arrays%zdetrow(i, 1:ilev) = 0.0
      enddo
 
      do n = 1, ntrac

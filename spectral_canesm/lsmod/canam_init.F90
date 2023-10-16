@@ -582,19 +582,12 @@
   tsfspat(:,:,4) = tgpat(:,:,1)
   !
   pbltpak = real(ilev)
-  tcvpak  = real(ilev)
   gtapak(1:ijpakx)  = gtpak(1:ijpakx)
   stmxpak(1:ijpakx) = gtpak(1:ijpakx)
   stmnpak(1:ijpakx) = gtpak(1:ijpakx)
   !----------------------------------------------------------------------
   !
   !     * initialize remaining packed arrays to zero.
-  !
-  call pkzeros2(pblhpak,ijpak,   1)
-  call pkzeros2(clwtpal,ijpak,   1)
-  call pkzeros2(cictpal,ijpak,   1)
-  call pkzeros2(wvlpak,ijpak,   1)
-  call pkzeros2(wvfpak,ijpak,   1)
   !
   call pkzeros2(pwatpam,ijpak,   1)
   call pkzeros2(qtphpam,ijpak,   1)
@@ -603,16 +596,8 @@
   !
   call pkzeros2(tfxpak,ijpak,   1)
   call pkzeros2(qfxpak,ijpak,   1)
-  call pkzeros2(chfxpak,ijpak,   1)
-  call pkzeros2(cqfxpak,ijpak,   1)
   call pkzeros2(cbmfpal,ijpak,   1)
   !
-  call pkzeros2(cldpak,ijpak,ilev)
-  call pkzeros2(tacnpak,ijpak,ilev)
-  call pkzeros2(rhpak,ijpak,ilev)
-  call pkzeros2(clwpak,ijpak,ilev)
-  call pkzeros2(cicpak,ijpak,ilev)
-  call pkzeros2(cvarpak,ijpak,ilev)
   call pkzeros2(cvmcpak,ijpak,ilev)
   call pkzeros2(cvsgpak,ijpak,ilev)
   call pkzeros2(almxpak,ijpak,ilev)
@@ -622,17 +607,14 @@
   ! * TKE.
   !
   if (phys_options%use_tke) then
-     tkempak=0.
-     xlmpak=0.
-     svarpak=0.
      xlmpat=0.
+!     tkempat=0.
   end if
   !
   ! * OTHERS.
   !
 
   wsnopak = 0.
-  wtabpak = 0.
   zpndpak = 0.
   depbpak = 0.
   !
@@ -645,9 +627,7 @@
   call pkzeros2(sclfpak,ijpak,ilev)
   call pkzeros2(scdnpak,ijpak,ilev)
   call pkzeros2(slwcpak,ijpak,ilev)
-  call pkzeros2(ometpak,ijpak,ilev)
   call pkzeros2(zdetpak,ijpak,ilev)
-  call pkzeros2(clcvpak,ijpak,ilev)
   call pkzeros2(qwf0pal,ijpak,ilev)
   call pkzeros2(qwfmpal,ijpak,ilev)
   !

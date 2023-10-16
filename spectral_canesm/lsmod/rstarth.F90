@@ -730,19 +730,14 @@ module restart_mod
     call rpkphs4(lu,tsfspat,ntl4,ibuf,lonsl,nlat,ilat,lev,lct)
 
     if(phys_options%use_tke) then
-        ibuf(3) = nc4to8("TKEM")
-        call rpkphs4(lu,tkempak,ilev,ibuf,lonsl,nlat,ilat,lev,lh)
-
-        ibuf(3) = nc4to8(" XLM")
-        call rpkphs4(lu, xlmpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh)
-
-        ibuf(3) = nc4to8("SVAR")
-        call rpkphs4(lu,svarpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh)
-
         do n=1,im
           call name2(nam,'XLM',n)
           ibuf(3) = nam
           call rpkphs4(lu, xlmpat(1,1,n),ilev,ibuf,lonsl,nlat,ilat,lev,lh)
+          
+!          call name2(nam,'TKE',n)
+!          ibuf(3) = nam
+!          call rpkphs4(lu, tkempat(1,1,n),ilev,ibuf,lonsl,nlat,ilat,lev,lh)
         end do
     endif
 
@@ -870,32 +865,8 @@ module restart_mod
     ibuf(3) = nc4to8(" QFX")
     call rpkphs4(lu, qfxpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
 
-    ibuf(3) = nc4to8("CHFX")
-    call rpkphs4(lu,chfxpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8("CQFX")
-    call rpkphs4(lu,cqfxpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
     ibuf(3) = nc4to8("CBMF")
     call rpkphs4(lu,cbmfpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8(" CLD")
-    call rpkphs4(lu, cldpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8("TACN")
-    call rpkphs4(lu,tacnpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8("  RH")
-    call rpkphs4(lu,  rhpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8(" CLW")
-    call rpkphs4(lu, clwpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8(" CIC")
-    call rpkphs4(lu, cicpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8("CVAR")
-    call rpkphs4(lu,cvarpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh)
 
     ibuf(3) = nc4to8("CVMC")
     call rpkphs4(lu,cvmcpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh)
@@ -1351,23 +1322,11 @@ module restart_mod
     ibuf(3) = nc4to8(" SIC")
     call rpkphs4(lu, sicpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
 
-    ibuf(3) = nc4to8(" CSZ")
-    call rpkphs4(lu, cszpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8("PBLH")
-    call rpkphs4(lu,pblhpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
     ibuf(3) = nc4to8("GICN")
     call rpkphs4(lu,gicnpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
 
     ibuf(3) = nc4to8("SICN")
     call rpkphs4(lu,sicnpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8("CLWT")
-    call rpkphs4(lu,clwtpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8("CICT")
-    call rpkphs4(lu,cictpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
 
     ibuf(3) = nc4to8("STMX")
     call rpkphs4(lu,stmxpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
@@ -1396,17 +1355,8 @@ module restart_mod
     ibuf(3) = nc4to8("PBLT")
     call rpkphs4(lu,pbltpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
 
-    ibuf(3) = nc4to8(" TCV")
-    call rpkphs4(lu, tcvpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8(" VER")
-    call rpkphs4(lu,ometpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh)
-
     ibuf(3) = nc4to8(" DET")
     call rpkphs4(lu,zdetpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8("WTAB")
-    call rpkphs4(lu,wtabpak,   1,ibuf,lonsl,nlat,ilat,lev,lg)
 
     ntrac_loop2: do n=1,ntrac
       call name2(nam,'SF',n)
@@ -1424,9 +1374,6 @@ module restart_mod
       ibuf(3)=nam
       call rpkphs4(lu,sfrcpal(1,1,n),ilev,ibuf,lonsl,nlat,ilat,lev,lh)
     end do ntrac_loop2
-
-    ibuf(3) = nc4to8(" CCV")
-    call rpkphs4(lu,clcvpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh)
 
     !--- read the label at the current file pointer then reposition
     !--- the pointer at the start of this label
@@ -2588,22 +2535,18 @@ module restart_mod
     ntl4=ntld*4
     ibuf(3) = nc4to8("TSFS")
     call wpkphs4(lu,tsfspat,ntl4,ibuf,lonsl,nlat,ilat,ilev, lev,lct)
-    if(phys_options%use_tke) then
-        ibuf(3) = nc4to8("TKEM")
-        call wpkphs4(lu,tkempak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-        ibuf(3) = nc4to8(" XLM")
-        call wpkphs4(lu, xlmpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-        ibuf(3) = nc4to8("SVAR")
-        call wpkphs4(lu,svarpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-        do n=1,im
+    
+    if (phys_options%use_tke) then
+       do n=1,im
           call name2(nam, 'XLM',n)
           ibuf(3) = nam
           call wpkphs4(lu, xlmpat(1,1,n),ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-        end do
-    endif
+          
+!          call name2(nam, 'TKE',n)
+!          ibuf(3) = nam
+!          call wpkphs4(lu, tkempat(1,1,n),ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
+       end do
+    end if
 
     ibuf(3) = nc4to8("FLND")
     call wpkphs4(lu,flndpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
@@ -2722,32 +2665,8 @@ module restart_mod
     ibuf(3) = nc4to8(" QFX")
     call wpkphs4(lu, qfxpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
-    ibuf(3) = nc4to8("CHFX")
-    call wpkphs4(lu,chfxpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("CQFX")
-    call wpkphs4(lu,cqfxpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
     ibuf(3) = nc4to8("CBMF")
     call wpkphs4(lu,cbmfpal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8(" CLD")
-    call wpkphs4(lu, cldpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("TACN")
-    call wpkphs4(lu,tacnpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("  RH")
-    call wpkphs4(lu,  rhpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8(" CLW")
-    call wpkphs4(lu, clwpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8(" CIC")
-    call wpkphs4(lu, cicpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("CVAR")
-    call wpkphs4(lu,cvarpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
     ibuf(3) = nc4to8("CVMC")
     call wpkphs4(lu,cvmcpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
@@ -3150,23 +3069,11 @@ module restart_mod
     ibuf(3) = nc4to8(" SIC")
     call wpkphs4(lu, sicpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
-    ibuf(3) = nc4to8(" CSZ")
-    call wpkphs4(lu, cszpal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("PBLH")
-    call wpkphs4(lu,pblhpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
     ibuf(3) = nc4to8("GICN")
     call wpkphs4(lu,gicnpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
     ibuf(3) = nc4to8("SICN")
     call wpkphs4(lu,sicnpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("CLWT")
-    call wpkphs4(lu,clwtpal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("CICT")
-    call wpkphs4(lu,cictpal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
     ibuf(3) = nc4to8("STMX")
     call wpkphs4(lu,stmxpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
@@ -3195,26 +3102,14 @@ module restart_mod
     ibuf(3) = nc4to8("PBLT")
     call wpkphs4(lu,pbltpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
-    ibuf(3) = nc4to8(" TCV")
-    call wpkphs4(lu, tcvpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8(" VER")
-    call wpkphs4(lu,ometpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
     ibuf(3) = nc4to8(" DET")
     call wpkphs4(lu,zdetpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("WTAB")
-    call wpkphs4(lu,wtabpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
     do n=1,ntrac
       call name2(nam,'SF',n)
       ibuf(3) =nam
       call wpkphs4(lu,sfrcpal(1,1,n),ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
     end do
-
-    ibuf(3) = nc4to8(" CCV")
-    call wpkphs4(lu,clcvpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
     ibuf(3) = nc4to8("ECO2")
     call wpkphs4(lu,eco2pak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)

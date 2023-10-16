@@ -157,7 +157,7 @@
               dshj, shj, shtj, rainls, snow, pressg, qlwc,         &
               qiwc, tfrow, dqldt, zfevap, zmratep, zfsnow, zmlwc,  &
               clrfr, zfrain, pa%cvarrow, pa%cvmcrow, pa%cvsgrow,   &
-              pa%pbltrow, qc, rhc, clrfs, zfsubl, qcwvar,          &
+              qc, rhc, clrfs, zfsubl, qcwvar,                      &
               xlmrox, pa%almcrow, pa%almxrow,                      &
               dtadv, ntrac, ilg, il1, il2, ilev, lev,              &
               rmixrol, smixrol, rrefrol, srefrol,                  &

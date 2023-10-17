@@ -953,7 +953,11 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
          else
            est(k) = estref
          end if
-         qse(k,l) = eps1 * est(k)/(p(k,l) - est(k))
+         if (l >= lel(k)) then
+	   qse(k,l) = eps1 * est(k)/(p(k,l) - est(k))
+	 else
+	   qse(k,l) = q(k,l)
+	 end if
       end do
     end do
       

@@ -75,7 +75,7 @@ subroutine oequip2 (ilg,ilev,neqp,ilevi,il1,il2,achpa,atemp)
   end do ! loop 100
   !
   return
-end
+end subroutine oequip2
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

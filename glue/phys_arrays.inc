@@ -155,7 +155,6 @@ IF_BLOCK_END
   MKARR3DN(csfbrot,          csfbpat,              ILG,IM,NBS            , CSFX, Instantaneous tiled clear-sky diffuse solar flux received at the surface for each tile ,  p, 0, 0, )
   MKARR3DN(fssbrot,          fssbpat,              ILG,IM,NBS            , FSSX, Instantaneous tiled all-sky solar flux received at the surface for each tile and for e ,  p, 0, 0, )
   MKARR1DN(gamrow,           gampak,               ILG                   ,  GAM, Aspect ratio of representative ellipse for GWD {0<= GAM <=1} [dimensionless]           ,  p, 1, 1, )
-  MKARR1DN(gicnrow,          gicnpak,              ILG                   , GICN, Fraction of land ice {glacier} in grid cell. [dimensionless]                           ,  p, 1, 0, )
   MKARR1DN(gtarow,           gtapak,               ILG                   ,  GTA, Diurnally-averaged ground temperature [K]                                              ,  p, 0, 1, )
   MKARR1DN(gtrow,            gtpak,                ILG                   ,  GTO, Instantaneous ground temperature aggregated over all tiles [K]                         ,  p, 1, 1, IN= GT0)
   MKARR2DN(gtrot,            gtpat,                ILG,IM                ,  GTT, Tiled ground temperature [K]                                                           ,  p, 0, 1, )
@@ -339,7 +338,6 @@ IF_BLOCK_END
   !     * lakes.
   !
   MKARR1DN(ldmxrow,          ldmxpak,              ILG                   , LDMX, Average unresolved lake mixed-layer depth in grid cell [m]                             ,  p, 0, 0, )
-  MKARR1DN(lrimrow,          lrimpak,              ILG                   , LRIM, Average resolved lake-ice mass in grid cell [Kg/m2]                                    ,  p, 1, 0, )
   MKARR1DN(lrinrow,          lrinpak,              ILG                   , LRIN, Average resolved lake-ice fraction in grid cell [dimensionless]                        ,  p, 1, 0, )
   MKARR1DN(luimrow,          luimpak,              ILG                   , LUIM, Average unresolved lake-ice mass in grid cell [Kg/m2]                                  ,  p, 1, 0, )
   MKARR1DN(luinrow,          luinpak,              ILG                   , LUIN, Average unresolved lake-ice fraction in grid cell [dimensionless]                      ,  p, 1, 0, )

@@ -77,14 +77,14 @@
 
   call getgg14(nugg,tgpat,thlqpat,thicpat, &
                sicnpak,sicpak,gtpak,snopak, &
-               luinpak,luimpak,lrinpak,lrimpak, &
+               luinpak,luimpak,lrinpak, &
                envpak,gampak,psipak,alphpak,deltpak,sigxpak, &
                phispak, &
                sandpat,claypat,orgmpat,dpthpat,drnpat,socipat, &
                fcanpat,alvcpat,alicpat,lnz0pat, &
                lamxpat,lamnpat,cmaspat,rootpat, &
                hlakpak,llakpak,blakpak, &
-               flkupak,flkrpak,gicnpak,flndpak, &
+               flkupak,flkrpak,flndpak, &
                lc,lg,lct,lgt,ican,icanp1,ignd,ntld,ijpak, &
                lon1,nlat,iday,gll)
   !

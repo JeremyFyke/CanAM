@@ -750,9 +750,6 @@ module restart_mod
     ibuf(3) = nc4to8("FLKU")
     call rpkphs4(lu,flkupak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
 
-    ibuf(3) = nc4to8("LRIM")
-    call rpkphs4(lu,lrimpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
     ibuf(3) = nc4to8("LRIN")
     call rpkphs4(lu,lrinpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
 
@@ -1321,9 +1318,6 @@ module restart_mod
 
     ibuf(3) = nc4to8(" SIC")
     call rpkphs4(lu, sicpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8("GICN")
-    call rpkphs4(lu,gicnpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
 
     ibuf(3) = nc4to8("SICN")
     call rpkphs4(lu,sicnpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
@@ -2557,9 +2551,6 @@ module restart_mod
     ibuf(3) = nc4to8("FLKU")
     call wpkphs4(lu,flkupak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
-    ibuf(3) = nc4to8("LRIM")
-    call wpkphs4(lu,lrimpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
     ibuf(3) = nc4to8("LRIN")
     call wpkphs4(lu,lrinpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
@@ -3068,9 +3059,6 @@ module restart_mod
 
     ibuf(3) = nc4to8(" SIC")
     call wpkphs4(lu, sicpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("GICN")
-    call wpkphs4(lu,gicnpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
     ibuf(3) = nc4to8("SICN")
     call wpkphs4(lu,sicnpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)

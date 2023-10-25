@@ -895,8 +895,6 @@
     !         * general lake fields.
     !
     call putgg(ldmxpak, lon1, ilat, khem, npgg, k, nupr,nc4to8("LDMX"), 1)
-    call putgg(lrimpak, lon1, ilat, khem, npgg, k, nupr,nc4to8("LRIM"), 1)
-    call putgg(lrinpak, lon1, ilat, khem, npgg, k, nupr,nc4to8("LRIN"), 1)
     call putgg(luimpak, lon1, ilat, khem, npgg, k, nupr,nc4to8("LUIM"), 1)
     call putgg(luinpak, lon1, ilat, khem, npgg, k, nupr,nc4to8("LUIN"), 1)
     call putgg(lzicpak, lon1, ilat, khem, npgg, k, nupr,nc4to8("LZIC"), 1)

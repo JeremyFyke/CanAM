@@ -17,8 +17,8 @@
 #  define KOUNT_OPTION .true.
 #endif
 
-#if !defined(PACKING_OPTION)
-#  define PACKING_OPTION .true.
+#if !defined(PHY_INVARIANTS)
+#  define PHY_INVARIANTS .true.
 #endif
 
 ! This block is used for declaring the Phys_arrays derived type components in the agcm_types module

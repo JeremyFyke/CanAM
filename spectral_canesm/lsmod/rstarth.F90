@@ -814,27 +814,6 @@ module restart_mod
        call rpkphs4(lu,tlakpak,nlklm,ibuf,lonsl,nlat,ilat,lev,llake)
     end if
 
-    ibuf(3) = nc4to8(" SNO")
-    call rpkphs4(lu, snopak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8("EMIS")
-    call rpkphs4(lu,emispak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8("  AN")
-    call rpkphs4(lu,  anpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8("  TN")
-    call rpkphs4(lu,  tnpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8(" REF")
-    call rpkphs4(lu, refpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8("RHON")
-    call rpkphs4(lu,rhonpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8("BCSN")
-    call rpkphs4(lu,bcsnpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
     ibuf(3) = nc4to8("DEPB")
     call rpkphs4(lu,depbpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
 
@@ -2607,27 +2586,6 @@ module restart_mod
        ibuf(3) = nc4to8("TLAK")
        call wpkphs4(lu,tlakpak,nlklm,ibuf,lonsl,nlat,ilat,ilev,lev,llake)
     end if
-
-    ibuf(3) = nc4to8(" SNO")
-    call wpkphs4(lu, snopak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("EMIS")
-    call wpkphs4(lu,emispak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("  AN")
-    call wpkphs4(lu,  anpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("  TN")
-    call wpkphs4(lu,  tnpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8(" REF")
-    call wpkphs4(lu, refpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("RHON")
-    call wpkphs4(lu,rhonpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("BCSN")
-    call wpkphs4(lu,bcsnpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
     ibuf(3) = nc4to8("DEPB")
     call wpkphs4(lu,depbpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)

@@ -211,22 +211,22 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   !
   !     * grid-averaged versions of land surface prognostic variables (output).
   !
-  real, intent(inout), dimension(ilg,ignd) :: tgrow !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,ignd) :: tgrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ignd) :: gflxrow !< Variable description\f$[units]\f$
   !
-  real, intent(inout), dimension(ilg) :: zpndrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: tbasrow !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg) :: zpndrow !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg) :: tbasrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: anrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: tnrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: rhonrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: snorow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: gtrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: tvrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: wvlrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: wvfrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: ttrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: mvrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: wsnorow !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg) :: tvrow !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg) :: wvlrow !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg) :: wvfrow !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg) :: ttrow !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg) :: mvrow !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg) :: wsnorow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: refrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: bcsnrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: emisrow !< Variable description\f$[units]\f$
@@ -370,10 +370,10 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(inout), dimension(ilg) :: wtrnrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: wtrgrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: drrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: wtabrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: ilmorow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: uerow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: hblrow !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg) :: wtabrow !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg) :: ilmorow !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg) :: uerow !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg) :: hblrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: fnrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: hmfnrol !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: znrol !< Variable description\f$[units]\f$
@@ -391,18 +391,18 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   !
   !     * arrays used for output and display purposes.
   !
-  real, intent(inout), dimension(ilg,ignd)    :: wgfrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ignd)    :: wglrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ignd)    :: dzgrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ignd)    :: porgrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ignd)    :: fcaprow !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,ignd)    :: wgfrow !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,ignd)    :: wglrow !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,ignd)    :: dzgrow !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,ignd)    :: porgrow !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,ignd)    :: fcaprow !< Variable description\f$[units]\f$
   !
   real, intent(inout), dimension(ilg) :: rof3hrol !< Variable description\f$[units]\f$
   !
   !     * arrays used for other purposes in physics.
   !
-  real, intent(inout), dimension(ilg,icanp1)  :: fcanrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,icanp1)  :: lnz0row !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,icanp1)  :: fcanrow !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,icanp1)  :: lnz0row !< Variable description\f$[units]\f$
 
   real, intent(inout), dimension(ilg) :: fvgrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: fvnrow !< Variable description\f$[units]\f$

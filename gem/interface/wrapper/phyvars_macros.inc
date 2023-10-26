@@ -7,8 +7,8 @@
 #  define KOUNT_OPTION .true.
 #endif
 
-#if !defined(PACKING_OPTION)
-#  define PACKING_OPTION .true.
+#if !defined(PHY_INVARIANTS)
+#  define PHY_INVARIANTS .true.
 #endif
 
 #define PHYVAR2D13(NAME, DESC) call gesdict(ni, nk, NAME, # DESC)

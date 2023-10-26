@@ -22,7 +22,7 @@
     ioff2 = ioff + il2
 
 #define KOUNT_OPTION  kount == kstart
-#define PACKING_OPTION  .false.
+#define PHY_INVARIANTS  .false.
 
 #undef PHYARRDCL
 #undef ALLOC_

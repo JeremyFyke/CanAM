@@ -864,15 +864,20 @@
     call pkzeros2(petpak,ijpak,   1)
     call pkzeros2(uepak,ijpak,   1)
     !
+    if (itraflx /= 0) then
+       do n=1,ntrac
+         call name2(nam,'XF',n)
+         call putgg(xfspak (1,n), lon1, ilat, khem, npgg, k, nupr, nam, 1)
+         !
+         call pkzeros2(xfspak (1,n),ijpak,   1)
+       end do
+    end if
     do n=1,ntrac
-      call name2(nam,'XF',n)
-      call putgg(xfspak (1,n), lon1, ilat, khem, npgg, k, nupr, nam, 1)
       call name2(nam,'XK',n)
       call putgg(xsrfpak(1,n), lon1, ilat, khem, npgg, k, nupr, nam, 1)
       call name2(nam,'VI',n)
       call putgg(xtvipak(1,n), lon1, ilat, khem, npgg, k, nupr, nam, 1)
       !
-      call pkzeros2(xfspak (1,n),ijpak,   1)
       call pkzeros2(xsrfpak(1,n),ijpak,   1)
       call pkzeros2(xtvipak(1,n),ijpak,   1)
     end do ! loop 534

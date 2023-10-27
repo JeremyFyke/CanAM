@@ -264,10 +264,18 @@
   end if
   if (phys_options%relax_lake == 1) lakflx_pak=0.
 !
+  if (itraflx /= 0) then
+     do n = 1,ntrac
+        call pkzeros2(xfspak(1,n)  ,ijpak,   1)
+     end do
+  end if
   do n = 1,ntrac
-    call pkzeros2(xfspak(1,n)  ,ijpak,   1)
     call pkzeros2(xsrfpak(1,n)  ,ijpak,   1)
     call pkzeros2(xtvipak(1,n)  ,ijpak,   1)
+    call pkzeros2(xtvipam(1,n)  ,ijpak,   1)
+    call pkzeros2(xtphpam(1,n)  ,ijpak,   1)
+    call pkzeros2(xtpfpam(1,n)  ,ijpak,   1)
+    call pkzeros2(xtptpam(1,n)  ,ijpak,   1)
   end do
   !
   if (phys_options%explvol) then

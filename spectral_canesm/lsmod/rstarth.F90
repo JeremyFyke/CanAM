@@ -1438,20 +1438,14 @@ module restart_mod
     !
     ntrac_loop3: do n=1,ntrac
 
-      call name2(nam,'XS',n)
+      call name2(nam,'W0',n)
       if (phys_options%pla) then
          call fbuffin (-lu,lwrk,-8,kk,klen)
          if (kk>=0) call print_ibufbad(lwrk(3), -8)
          backspace (lu)
          if (lwrk(3)/=nam) then
-            write(6,*) 'RSTARTH: XS',n,' not in restart file.'
+            write(6,*) 'RSTARTH: W0',n,' not in restart file.'
             write(6,*) 'Setting to zero.'
-            xsfxpak(:,:)=0.
-            xsfxpal(:,:)=0.
-            xtvipam(:,:)=0.
-            xtphpam(:,:)=0.
-            xtpfpam(:,:)=0.
-            xtptpam(:,:)=0.
             xwf0pal(:,:,:)=0.
             xwfmpal(:,:,:)=0.
             write(6,*) 'Resetting tracer mass conservation.'
@@ -1468,30 +1462,6 @@ module restart_mod
             exit ntrac_loop3
          end if
       end if
-      ibuf(3)=nam
-      call rpkphs4(lu,xsfxpak(1,n),   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-      call name2(nam,'XT',n)
-      ibuf(3)=nam
-      call rpkphs4(lu,xsfxpal(1,n),   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-      call name2(nam,'VM',n)
-      ibuf(3)=nam
-      call rpkphs4(lu,xtvipam(1,n),   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-      call name2(nam,'VH',n)
-      ibuf(3)=nam
-      call rpkphs4(lu,xtphpam(1,n),   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-      call name2(nam,'VF',n)
-      ibuf(3)=nam
-      call rpkphs4(lu,xtpfpam(1,n),   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-      call name2(nam,'VT',n)
-      ibuf(3)=nam
-      call rpkphs4(lu,xtptpam(1,n),   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-      call name2(nam,'W0',n)
       ibuf(3)=nam
       call rpkphs4(lu,xwf0pal(1,1,n),ilev,ibuf,lonsl,nlat,ilat,lev,lh)
 
@@ -3129,30 +3099,6 @@ module restart_mod
     ! * Tracer fields.
     !
     do n=1,ntrac
-
-      call name2(nam,'XS',n)
-      ibuf(3) =nam
-      call wpkphs4(lu,xsfxpak(1,n),   1,ibuf,lonsl,nlat,ilat,ilev, lev,lh)
-
-      call name2(nam,'XT',n)
-      ibuf(3) =nam
-      call wpkphs4(lu,xsfxpal(1,n),   1,ibuf,lonsl,nlat,ilat,ilev, lev,lh)
-
-      call name2(nam,'VM',n)
-      ibuf(3) =nam
-      call wpkphs4(lu,xtvipam(1,n),   1,ibuf,lonsl,nlat,ilat,ilev, lev,lh)
-
-      call name2(nam,'VH',n)
-      ibuf(3) =nam
-      call wpkphs4(lu,xtphpam(1,n),   1,ibuf,lonsl,nlat,ilat,ilev, lev,lh)
-
-      call name2(nam,'VF',n)
-      ibuf(3) =nam
-      call wpkphs4(lu,xtpfpam(1,n),   1,ibuf,lonsl,nlat,ilat,ilev, lev,lh)
-
-      call name2(nam,'VT',n)
-      ibuf(3) =nam
-      call wpkphs4(lu,xtptpam(1,n),   1,ibuf,lonsl,nlat,ilat,ilev, lev,lh)
 
       call name2(nam,'W0',n)
       ibuf(3) =nam

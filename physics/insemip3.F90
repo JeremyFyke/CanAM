@@ -151,7 +151,6 @@
   real :: rden
   real :: rnum
   real :: xmmr
-  real :: xsfxinj
   integer :: il
   integer :: jk
   integer :: nn
@@ -176,26 +175,8 @@
     xmmr = modl_tracers(nn)%bndc * modl_tracers(nn)%mw / air_mwg
     if (modl_tracers(nn)%srf >= 1) then
       do il = il1, il2
-        xsfxinj = pa%xsfxrow(il,nn)
-        if (nn == ico2 .and. phys_options%specified_co2) then
-          xsfxinj = 0.
-        end if
-        xrow(il,ilev,nn) = xrow(il,ilev,nn) + xsfxinj * facsf / dp(il,ilev)
+         xrow(il,ilev,nn) = xrow(il,ilev,nn) + pa%xsfxrow(il,nn) * facsf / dp(il,ilev)
       end do
-
-      if (phys_options%carbon) then
-         if ((.not. phys_options%specified_co2) .and. &
-             (.not. phys_options%specified_anncycle_co2_lowlev)) then
-!
-!     * apply correction every isbeg time step
-!
-            if (nn == ico2 .and. mod(kount, isbeg) == 0) then
-              do il = il1,il2
-                xrow(il,ilev,nn) = xrow(il,ilev,nn) + co2_xsfxcorr * facsf / dp(il,ilev)
-              end do
-            end if
-         end if
-      end if
     !
     else if (modl_tracers(nn)%srf == -1) then
       do il = il1, il2
@@ -214,21 +195,34 @@
       do il = il1, il2
         if (abs(radj(il)) < 0.34907) then
           xmmrf = xmmr
-        elseif (radj(il) > 0.0) then
+        else if (radj(il) > 0.0) then
           prx1 = min(radj(il), 0.785398)
           xmmrf = (xmmr-4.0E-13) *0.5 * (1.0 + cos(36.0*(prx1-0.34907)/5.0)) &
                 + 4.0e-13
-        elseif (radj(il) < 0.0) then
+        else if (radj(il) < 0.0) then
           prx1 = min(-1.0*radj(il), 0.785398)
           xmmrf = (xmmr-6.0e-13) * 0.5 * (1.0 + cos(36.0*(prx1-0.34907)/5.0)) &
                 + 6.0e-13
-        endif
+        end if
         pa%xsfxrow(il,nn) = (xmmrf-xrow(il,ilev,nn)) &
                           * (dshj(il,ilev)*pressg(il)) / facsf
         xrow(il,ilev,nn) = xmmrf
-      enddo
-    endif
-  enddo  ! end loop NN over NTRAC tracers
+      end do
+    end if
+  end do  ! end loop NN over NTRAC tracers
+  
+  if (phys_options%carbon .and. &
+      (.not. phys_options%specified_co2) .and. &
+      (.not. phys_options%specified_anncycle_co2_lowlev)) then
+!
+!    * apply correction every isbeg time step
+!
+     if (mod(kount, isbeg) == 0) then
+        do il = il1,il2
+           xrow(il,ilev,ico2) = xrow(il,ilev,ico2) + co2_xsfxcorr * facsf / dp(il,ilev)
+        end do
+     end if
+  end if
 !
 ! Return if running PLA without PAM
   if (.not. ((phys_options%pla .and. phys_options%pam) .or. &
@@ -393,7 +387,8 @@
 !
 !     * adjust tracer mixing ratios to account for emissions.
 !
-  xrow(il1:il2,1:ilev,:)=xrow(il1:il2,1:ilev,:) + xemis(il1:il2,1:ilev,:)
+  xrow(il1:il2,1:ilev,:) = xrow(il1:il2,1:ilev,:) + xemis(il1:il2,1:ilev,:)
+  pa%xsfxrow(il1:il2,:)  = pa%xsfxrow(il1:il2,:) + xemis(il1:il2,ilev,:)
 !
 !     * diagnose emissions.
 !

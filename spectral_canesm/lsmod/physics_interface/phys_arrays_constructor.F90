@@ -8,6 +8,7 @@
     use agcm_types_mod,  only : diag_options => phys_diag
     use chem_params_mod, only : levssad, nlvarc, nchdg, nlso4, nsfcem, nvdep, &
                                 nwflx, nchl
+    use tracers_info_mod, only: itraflx
     use compar,          only : nrmfld, kextt, isdust, isdiag, isdnum
     use msizes,          only : lonsz, ntld, ilev, ilevp2, ilg, ntrac, im
     use psizes_19,       only : levoz, levox, levsa, icanp1, ictemp1
@@ -40,6 +41,7 @@
     use agcm_types_mod,  only : phys_arrays_type
     use agcm_types_mod,  only : options => phys_options
     use agcm_types_mod,  only : diag_options => phys_diag
+    use tracers_info_mod, only: itraflx
 
     implicit none
     type(phys_arrays_type), intent(inout) :: pa   !< The phys_arrays type to be all allocated

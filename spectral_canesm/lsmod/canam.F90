@@ -2026,11 +2026,9 @@ program canam
       write(6,6012) kount,(secm2-secm1)*1000.
     end if
 
-    do i=1,lonsl*ilat
-      xsfxpak(i,ico2)=0.
-    end do
-
-    if (phys_options%carbon) then
+    xsfxpak = 0.0
+    
+    if (phys_options%carbon .and. (.not. phys_options%specified_co2)) then
 !
 !     * obtain interpolated co2 surface emissions to current timestep and
 !     * add to "XSFX" array.
@@ -2059,7 +2057,7 @@ program canam
        call intfld(eco2pak, eco2pal, ijst, ijend, ip0j, stepsmx)
 !
        do i=1,lonsl*ilat
-         xsfxpak(i,ico2) = xsfxpak(i,ico2) + eco2pak(i)
+         xsfxpak(i,ico2) = eco2pak(i)
        end do
 
        if (agcm_options%biogeochem) then

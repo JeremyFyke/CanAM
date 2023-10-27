@@ -707,6 +707,9 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
            end do
         end do
      end do
+  !
+     ! Initial tracers' surface flux injection array
+     phys_arrays%xsfxrow = 0.0
   end if
 
  return

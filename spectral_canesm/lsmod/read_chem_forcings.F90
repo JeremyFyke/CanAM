@@ -138,19 +138,6 @@
         call getggbx(troppal, nc4to8("TROP"), nutp, lon1, nlat, mon_next, 1, gll)
      end if
     !
-     if (itraflx /= 0) then
-       !
-       ! * Read specified tracer surface flux from a file as run is progressing.
-       !
-       do n=1,ntrac
-         if (modl_tracers(n)%srf == 1) then
-            nam = nc4to8(modl_tracers(n)%name)
-            call getxfxx(nuxsfx, xsfxpak(1,n), xsfxpal(1,n), &
-                         lon1, nlat, incd, iday, mdaytp, kount, gll, nam)
-         end if
-       end do
-     end if
-    !
   end if
 
   !     * input of tracer emissions.

@@ -85,18 +85,6 @@
      end if
   end if
   !
-  if (itraflx /= 0) then
-    ! * Connect the monthly tracer surface flux values by a straight line
-    ! * to interpolate to current timestep.
-    !
-     do nn = 1, ntrac
-        if (modl_tracers(nn)%srf == 1) then
-           call intfld (pa%xsfxrow(:,nn), pa%xsfxrol(:,nn), il1, il2, ilg, stepsm)
-        end if
-     end do
-  end if
-  !
-  !
   if (phys_options%gas_chem) then
   ! * Connect the monthly GAS-PHASE chemistry emissions by a straight line
   ! * to interpolate to the current timestep.

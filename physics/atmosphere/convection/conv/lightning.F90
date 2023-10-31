@@ -8,7 +8,7 @@
 
 subroutine lightning (cape,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
                       qh,qs,ilev,ilg,il1,il2,dp,jt,jb,msg,du,radj, &
-                      r,rs,patlcl,pl,switch_gas_chem,phis)
+                      r,rs,patlcl,pl,switch_gas_chem,phis,pressg)
 
   use phys_consts, only : grav, pi
 
@@ -26,6 +26,7 @@ subroutine lightning (cape,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
   real,    intent(in), dimension(ilg,ilev) :: du  !< detrainment of updraft\f$[1/mb]\f$
   integer, intent(in), dimension(ilg)      :: jt  !< level index of cloud-top\f$[unitless]\f$
   integer, intent(in), dimension(ilg)      :: jb  !< level index of cloud-base\f$[unitless]\f$
+  real,    intent(in), dimension(ilg)      :: pressg  !< surface pressure \f$[Pa]\f$
 
   real, intent(in), dimension(ilg,ilev) :: qh !< specific humidity\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: qs !< saturation mixing ratio from cond11 \f$[g/g]\f$
@@ -93,7 +94,7 @@ subroutine lightning (cape,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
     pl(i)=0.0
     cwv(i)=0.0
     cwv_sat(i)=0.0
-    patlcl(i)=0.0
+    patlcl(i)=pressg(i) ! changed from 0.0 to surface pressure
   enddo
 
   do k=1,ilev

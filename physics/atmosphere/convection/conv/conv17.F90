@@ -964,7 +964,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     if (switch_lightning) then
        call lightning(capex,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
                       qh,qse,ilev,ilg,il1,il2,dpa,jt,maxg,msg,du,radj, &
-                      r,rs,patlcl,pl,switch_gas_chem,phis)
+                      r,rs,patlcl,pl,switch_gas_chem,phis,pressg)
       !
       ! instantaneous lightning fields:
        do k=il1,il2

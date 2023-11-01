@@ -232,7 +232,7 @@
    end if
    !
    !  Read COSP namelist settings
-   if (phys_diag%use_cosp) then
+   if (phys_diag%switch_cosp_diag) then
       rewind(phys_nml_iu)
       call read_cosp_namelist(mynode, phys_nml_iu)
    end if

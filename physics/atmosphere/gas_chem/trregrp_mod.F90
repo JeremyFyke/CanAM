@@ -50,7 +50,9 @@ subroutine trregrpa (xg, xaddrol, il1, il2)
 
 ! ------------------------------------------------------------------------------
 
+! Minimum values for tracers
   tmin(1:ntrac) = modl_tracers(1:ntrac)%tmin
+
 ! NOx, HNO3, HNO4 and ClONO2 are constrained by advected NOy family
   do l=1,ilev
     do i=il1,il2

@@ -12,6 +12,13 @@ module chem_params_mod
   use phys_consts, only: mma_kg, mma_g
   implicit none
 
+  integer, parameter :: dp = kind(1.0d0)
+  ! Set the numerical precision kind for the chemical solver
+  ! 8-byte (double precision) real kind
+  integer, parameter :: rc = selected_real_kind(15)
+  ! 4-byte (single precision) real kind
+  !integer, parameter :: rc = selected_real_kind(6)
+
   ! Array dimensions for gas-phase chemistry
   integer, parameter :: jpntjv=43  !< total size of J-value look-up table
   integer, parameter :: jpnjt1=19  !< no. of J-values in EUV look-up table
@@ -26,6 +33,7 @@ module chem_params_mod
   integer, parameter :: nsfcem=6   !< number of separate categories for surface-based emissions
   integer, parameter :: nvdep=6    !< number of dry deposition velocities
   integer, parameter :: nchdg=14   !< number of 3-D chemical diagnostic fields
+  integer, parameter :: nchl=20    !< number of chltrow/chlsrow chemical diagnostic fields
   integer, parameter :: nwflx=6    !< no. diagnostic chem fluxes accumulated
   integer, parameter :: jpnrks=114 !< total gas-phase chemical reactions
   integer, parameter :: jpwetr=7   !< no. species undergoing wet deposition
@@ -33,10 +41,10 @@ module chem_params_mod
   ! Constants related to the ideal gas law
   real, parameter :: vpavno=6.0221409E+26 !< Avogadros Number [1/kmol]
   real, parameter :: vpugc=8.31446E+03    !< Universal gas constant [J/K/Kmol]
-  real, parameter :: vpbltz=vpugc/vpavno  !< Boltzmann's constant [JK-1 MOL-1]
   real, parameter :: vppi=4.0*atan(1.0)   !< pi [radians]
   real, parameter :: vplosch=2.69E+19     !< Loschmidt number [molec cm-3]
   real, parameter :: vpcv=18.0/mma_g      !< ratio of molecular weight of water to dry air
+  real (kind=rc), parameter :: vpbltz=real(vpugc/vpavno, kind=rc)  !< Boltzmann's constant [JK-1 MOL-1]
 
   ! To specify a repeating annual cycle of aircraft emissions, surface
   ! emissions and stratospheric aerosols, set IDYOVR to a value greater than
@@ -80,7 +88,6 @@ module chem_params_mod
   ! the compiler, regardless of compiler/platform changes. Trying this below.
   ! These variables are needed in gcm18.F90, for reading the external files,
   ! and in chem3.F90, for photolysis calculations.
-  integer, parameter :: dp = kind(1.0d0)
   integer (kind=dp), dimension(jpnjt1) :: jpidx1
   integer (kind=dp), dimension(jpnjt2) :: jpidx2
 
@@ -100,18 +107,13 @@ module chem_params_mod
   integer, parameter :: jpiter=99 !< maximum number of iterations in the chemistry solver
 
   ! Limiting levels of the heterogeneous chemistry layer: these should point to
-  ! levels around 10hPa and 270hPa and differ for low (49 levels) and high-top 
+  ! levels around 10hPa and 270hPa and differ for low (49 levels) and high-top
   ! (80 levels) configurations. The test for which configuration is in use will
   ! be done in mamchmf2_mod.F90.
   integer, parameter :: jphcsta_lo=32  !< top of het chem layer in low-top
   integer, parameter :: jphcsto_lo=49  !< bottom of het chem layer in low-top
   integer, parameter :: jphcsta_hi=33  !< top of het chem layer in high-top
   integer, parameter :: jphcsto_hi=55  !< bottom of het chem layer in high-top
-
-  ! Logical flags used in chem3 and mamchmf2, formerly set on common/chsw/.
-  ! Obsolete! Hunt and remove!
-  !logical :: linto3 = .true. !< flag for interactive ozone (Default = .true.)
-  !logical :: lpphc  = .true. !< flag for heteregeneous chemistry (Default = .true.)
 
   ! Heights at which aircraft emissions are given (metres)
   ! Required by subroutines acemlab and acemlev.

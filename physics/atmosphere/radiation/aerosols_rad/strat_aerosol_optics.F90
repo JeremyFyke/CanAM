@@ -27,9 +27,8 @@
   subroutine strat_aerosol_optics(vstau, vsssa, vsg, vsabs, shtj, shj, dz, pressg, &
                            vtaurow, troprow, sw_ext_sa_row, sw_ssa_sa_row, sw_g_sa_row, &
                            lw_ext_sa_row, lw_ssa_sa_row, w055_ext_sa_row, w110_ext_sa_row, &
-                           pressure_sa_row, pressure_sa_rol, &
-                           vtaurol, troprol, sw_ext_sa_rol, sw_ssa_sa_rol, sw_g_sa_rol, &
-                           lw_ext_sa_rol, lw_ssa_sa_rol, w055_ext_sa_rol, w110_ext_sa_rol, &
+                           pressure_sa_row, vtaurol, &
+                           sw_ext_sa_rol, lw_ext_sa_rol, w055_ext_sa_rol, w110_ext_sa_rol, &
                            w055_vtau_sa_rol, w110_vtau_sa_rol, &
                            w055_ext_gcm_sa_rol, w110_ext_gcm_sa_rol, &
                            ivtau, il1, il2, ilg, lay, lev, delt, lcsw, lclw, &
@@ -75,14 +74,9 @@
     real, dimension(ilg, levsa),      intent(inout) :: w055_ext_sa_row
     real, dimension(ilg, levsa),      intent(inout) :: w110_ext_sa_row
     real, dimension(ilg, levsa),      intent(inout) :: pressure_sa_row
-    real, dimension(ilg, levsa),      intent(in)    :: pressure_sa_rol
     real, dimension(ilg),             intent(inout) :: vtaurol !< Stratospheric aerosol optical depth at 0.55\f$\mu\f$m \f$[1]\f$
-    real, dimension(ilg),             intent(inout) :: troprol !< Height of tropopause \f$[m]\f$
     real, dimension(ilg, levsa, nbs), intent(inout) :: sw_ext_sa_rol ! input
-    real, dimension(ilg, levsa, nbs), intent(in)    :: sw_ssa_sa_rol
-    real, dimension(ilg, levsa, nbs), intent(in)    :: sw_g_sa_rol
     real, dimension(ilg, levsa, nbl), intent(inout) :: lw_ext_sa_rol
-    real, dimension(ilg, levsa, nbl), intent(in)    :: lw_ssa_sa_rol
     real, dimension(ilg, levsa),      intent(inout) :: w055_ext_sa_rol
     real, dimension(ilg, levsa),      intent(inout) :: w110_ext_sa_rol
     real, dimension(ilg),             intent(inout) :: w055_vtau_sa_rol
@@ -107,9 +101,8 @@
           ! Exponential decay of initial optical depth to a user specified background
           do il = il1, il2
              if (vtaurow(il) > 0.0) then
-                vtaurow(il) = max(sa_decay_rate * vtaurow(il), &
-                                              pp_vtau_background)
-                vtaurol(il) = pp_vtau_background
+               vtaurol(il) = pp_vtau_background
+               vtaurow(il) = max(sa_decay_rate * vtaurow(il), vtaurol(il))
              end if
           end do ! il
        end if
@@ -126,11 +119,11 @@
              do jk = 1, levsa
                 do il = il1, il2
                    if (sw_ext_sa_row(il,jk,ib) > 0.0) then
-                      sw_ext_sa_row(il,jk,ib) = &
+                     sw_ext_sa_rol(il,jk,ib) = pp_ext_sa_background * &
+                     sw_sa_weight(ib)
+                     sw_ext_sa_row(il,jk,ib) = &
                         max(sa_decay_rate * sw_ext_sa_row(il,jk,ib), &
-                        pp_ext_sa_background * sw_sa_weight(ib))
-                      sw_ext_sa_rol(il,jk,ib) = pp_ext_sa_background * &
-                        sw_sa_weight(ib)
+                            sw_ext_sa_rol(il,jk,ib))
                    end if ! sw_ext_sa_row
                 end do ! il
              end do ! jk
@@ -140,10 +133,10 @@
              do jk = 1, levsa
                 do il = il1, il2
                    if (lw_ext_sa_row(il,jk,ib) > 0.0) then
-                      lw_ext_sa_row(il,jk,ib) = max(sa_decay_rate * &
+                     lw_ext_sa_rol(il,jk,ib) = pp_ext_sa_background * lw_sa_weight(ib)
+                     lw_ext_sa_row(il,jk,ib) = max(sa_decay_rate * &
                                             lw_ext_sa_row(il,jk,ib), &
-                                            pp_ext_sa_background * lw_sa_weight(ib))
-                      lw_ext_sa_rol(il,jk,ib) = pp_ext_sa_background * lw_sa_weight(ib)
+                                            lw_ext_sa_rol(il,jk,ib))
                    end if ! lw_ext_sa_row
                 end do ! il
              end do ! jk
@@ -154,14 +147,13 @@
 
           do jk = 1, levsa
              do il = il1, il2
-                w055_ext_sa_row(il,jk) = max(sa_decay_rate * w055_ext_sa_row(il,jk), &
-                                            pp_ext_sa_background)
+               w055_ext_sa_rol(il,jk) = pp_ext_sa_background
+               w110_ext_sa_rol(il,jk) = pp_ext_sa_background * lw_sa_weight(ib)
+               w055_ext_sa_row(il,jk) = max(sa_decay_rate * w055_ext_sa_row(il,jk), &
+                                            w055_ext_sa_rol(il,jk))
 
                 w110_ext_sa_row(il,jk) = max(sa_decay_rate * w110_ext_sa_row(il,jk), &
-                                            pp_ext_sa_background*lw_sa_weight(ib))
-
-                w055_ext_sa_rol(il,jk) = pp_ext_sa_background
-                w110_ext_sa_rol(il,jk) = pp_ext_sa_background * lw_sa_weight(ib)
+                                             w110_ext_sa_rol(il,jk))
              end do ! il
           end do ! jk
        endif

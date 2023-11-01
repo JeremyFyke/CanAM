@@ -296,10 +296,10 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
   use gwdtabl,     only : dp, tp, npsi, ngam, dpsi, dgam, psist, gamst
   use phys_consts, only : grav, pi
   !
-  use phys_parm_defs, only : ap_gwd_fcrit, &   ! critical inverse Froude number (gwdfl17) \f$[unitless]\f$
-                             ap_gwd_gphil, &   ! topographic sharpness parameter (gwdfl17) \f$[]\f$
+  use phys_parm_defs, only : ap_gwd_fcrit,   & ! critical inverse Froude number (gwdfl17) \f$[unitless]\f$
+                             ap_gwd_gphil,   & ! topographic sharpness parameter (gwdfl17) \f$[]\f$
                              ap_gwd_cdblk2d, & ! bulk drag coefficients for the 2D components of the sub-grid orography (gwdfl17) \f$[]\f$
-                             ap_gwd_cdblk3d     ! bulk drag coefficients for the 3D components of the sub-grid orography (gwdfl17) \f$[]\f$
+                             ap_gwd_cdblk3d    ! bulk drag coefficients for the 3D components of the sub-grid orography (gwdfl17) \f$[]\f$
   implicit none
   integer, intent(in) :: idamp !< 1/0 on/off switch for strong excess velocity drag applied in CMAM runs at top
                                   !!  of the model for first two weeks of a simulation to prevent crashes \f$[dimensionless]\f$
@@ -656,8 +656,8 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
 
   ! Import the adjustable parameters from the namelist into the routine
   ! Carsten: In the future the "ap_" variables can be embedded into the code
-  !          * This will be done when the subroutine is updated to modern
-  !          * coding standards -> removal of common blocks etc.
+  !          * This will be done when the subroutine is updated to modern 
+  !          * coding standards -> removal of common blocks etc. 
   gphil = ap_gwd_gphil
   cdblk2d = ap_gwd_cdblk2d
   cdblk3d = ap_gwd_cdblk3d
@@ -690,6 +690,18 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
   else
     qvcrit = 90.
   end if
+  !
+  !
+  ! * GPHIL and FCRIT when the model is run in MAM mode:
+  !
+  ! * Charles McLandress' testing of the 71-level dynamical MAM based on
+  ! * CanAM4.3 led to optimal values of gphil=0.33 and fcrit=0.7.
+  ! * Michael Sigmond's tests with CanAM3 led to the values gphil=1.0 and
+  ! * fcrit=0.22, but he found these produced an overly strong, cold vortex in
+  ! * CanAM5.
+  ! * It was therefore decided to use Charles' values as a starting point for
+  ! * for the all MAM runmodes, with more tuning to come.
+  ! * rbw001, April 2023
   !
   ilevm = ilev - 1
   dpg = dpsi * dgam

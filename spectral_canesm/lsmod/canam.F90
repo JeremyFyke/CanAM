@@ -419,10 +419,10 @@ program canam
   common /mpinfo/ mynode
   !
   ! * machine constants for packing routines.
-  !     * "MACHINE" has a value of 1 for 64-bit machines (integer :: size)
-  !     * and a value of 2 for 32-bit machines (integer :: size).
+  !     * "MACHINE" has a value of 1 for 64-bit machines (integer size)
+  !     * and a value of 2 for 32-bit machines (integer size).
   !     * "INTSIZE" is the ratio of the floating-point word size to
-  !     * integer :: size (i.e. is unity unless running real*8 :: on a 32-bit
+  !     * integer size (i.e. is unity unless running real*8 on a 32-bit
   !     * machine).
   !
   common /machtyp/ machine, intsize
@@ -1021,7 +1021,7 @@ program canam
   real :: tnd_sbeg(ip0j) !<
   real :: tnd_sbei(ip0j) !<
   real :: tnd_sbes(ip0j) !<
-  !     climatological :: tendencies due to delta sic
+  !     climatological tendencies due to delta sic
   real :: tnc_sbeg(ip0j) !<
   real :: tnc_sbei(ip0j) !<
   real :: tnc_sbes(ip0j) !<
@@ -1033,7 +1033,7 @@ program canam
   !     tendency first soil level
   real :: tnd_tg1(ip0j) !<
   real :: tnd_wg1(ip0j) !<
-  !     climatological :: tendency due to delta tg1 and delta wg1
+  !     climatological tendency due to delta tg1 and delta wg1
   real :: rec_tg1(ip0j,2) !<
   real :: rec_wg1(ip0j,2) !<
   !
@@ -1081,10 +1081,10 @@ program canam
 
   common /rsmxsz/ lrec8
 
-  !     * i/o array for saves to ocean interactive file (at end of job).
-  !     * note that the size of "JDAT" must be twice that of "OCDATA"
+  !     * I/O array for saves to ocean interactive file (at end of job).
+  !     * Note that the size of "JDAT" must be twice that of "OCDATA"
   !     * in order to work properly on 32-bit machines running in 64-bit
-  !     * real :: mode.
+  !     * real mode.
 
   common /jcom  / jbuf(8),jdat(8)
   !
@@ -1098,9 +1098,9 @@ program canam
   integer*4 , dimension(nnodex) :: soffset !<
   integer*4 , dimension(nnodex) :: roffset !<
   !
-  !     * on the ibm, the mpi_integer :: is 32 bits.  mpi_int_sz is the number of
-  !     * mpi_integers that comprise an integer :: so normally mpi_int_sz
-  !     * is 2.  that is there are 232 bit integers in a 64-bit integer.
+  !     * On the IBM, the mpi_integer is 32 bits.  mpi_int_sz is the number of
+  !     * mpi_integers that comprise an integer so normally mpi_int_sz
+  !     * is 2.  That is there are two 32 bit integers in a 64-bit integer.
   !
   integer*4 :: mpi_int_sz !<
   common /mpisize/ mpi_int_sz
@@ -1143,7 +1143,7 @@ program canam
   !
   real*8 :: cld   (nlatjd,ntask_td) !<
   !
-  !     * complex :: spectral arrays.
+  !     * complex spectral arrays.
   !
   complex, pointer, dimension(:)   :: phis
   complex, pointer, dimension(:)   :: tt
@@ -1163,7 +1163,7 @@ program canam
   complex, pointer, dimension(:)   :: spc_array
   !
   !====================================================================
-  !     * arrays used to hold intermediate values of transforms.
+  !     * Arrays used to hold intermediate values of transforms.
   !     * "SPEC1" is filled prior to forward legendre transform loops.
   !
   !     * "SPEC2" is similar to "SPEC1" but only applies to {p,c} as
@@ -1176,7 +1176,7 @@ program canam
   !
   real, dimension(ip0j * ilev * ntracn,2) :: tracna
   !
-  !     * Trigo. func. for vfft.
+  !     * Trigonometric functions for vfft.
   !
   integer, dimension(10)     :: ifax
   integer, dimension(10)     :: ifaxd
@@ -1185,7 +1185,7 @@ program canam
   !
   !     * idiv controls use of t=0 divergence.
   !     * fp,...,fs are time filter coefficients.
-  !     * ltf2 is logical :: switch for centred timestep (ltf2=.true.).
+  !     * ltf2 is logical switch for centred timestep (ltf2=.true.).
   !
   logical :: lsemon !<
   logical :: lsinst_extragwd !<
@@ -1290,7 +1290,7 @@ program canam
   real, allocatable, dimension(:) :: flatupak !<
   !
 
-  real, dimension(ip0j,2) :: cslm_tref !  time end points of reference lake teperature  [K]
+  real, dimension(ip0j,2) :: cslm_tref !  time end points of reference lake temperature  [K]
   real, dimension(ip0j,2) :: cslm_iref !  time end points of reference lake ice fraction [%]
   real, dimension(ip0j,2) :: cslm_sbc !< time end points of skin layer bias correction [W/m^2]
 
@@ -1377,7 +1377,7 @@ program canam
 !
 #if defined with_MPI_ || defined with_COUPLED_
 !
-!     * must set the real :: and complex :: types used.
+!     * must set the real and complex types used.
 !
       my_cmplx_type = mpi_double_complex
       my_real_type  = mpi_double_precision
@@ -2181,7 +2181,7 @@ program canam
     ! * Calculate monthly saving frequency for current timestep.
     call monsav(ismon,iday,delt)
     !
-    ! * Calculate end of month saving logical :: switch lsemon
+    ! * Calculate end of month saving logical switch lsemon
     call emonsav(lsemon,iday,nsecs,delt)
     !
     if (interp_ghgts .and. (lsday .or. kount<=kstart)) then
@@ -2961,12 +2961,12 @@ program canam
        wc_legbp   = wc_legbp   + (w2_legbp - w1_legbp)
     end if
     !
-    !     * finalization of the contribution of each latitude set (task)
-    !     * to the total accumulators for energetics, fixers ect..
-    !     * they were all initialized to zero at the begin of section 3
+    !     * Finalization of the contribution of each latitude set (task)
+    !     * to the total accumulators for energetics, fixers etc..
+    !     * They were all initialized to zero at the beginning of section 3
     !     * just before the s-l latitude loop.
     !
-    !     * using mpi_allgather to perform the same calculation on all nodes
+    !     * Using mpi_allgather to perform the same calculation on all nodes
     !     * in the same order.
     !
     if (agcm_options%timers) then

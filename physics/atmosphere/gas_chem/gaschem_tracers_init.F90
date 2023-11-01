@@ -151,9 +151,6 @@ integer function gaschem_tracers_init (start_idx)
     case ("  MM")
       init_agcm_tracers(idx)%srf  = -1
       init_agcm_tracers(idx)%bndc = 1.7510E-06  ! CH4 - year 2000
-    case ("  CO")
-      init_agcm_tracers(idx)%srf  = -1
-      init_agcm_tracers(idx)%bndc = 6.0000E-08
     case ("  HD")
       init_agcm_tracers(idx)%srf  = -1
       init_agcm_tracers(idx)%bndc = 5.0000E-07  ! H2

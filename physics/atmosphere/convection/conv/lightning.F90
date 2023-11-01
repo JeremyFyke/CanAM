@@ -110,11 +110,11 @@ subroutine lightning (cape,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
 
   ! this 2-D field of pressure levels at LCL height. Called "LCL" in lightning model documentation
   do i=il1,il2
-   ! if ((lcl(i) > 0) .and. (lcl(i) < ilev)) then
+    if ((lcl(i) > 0) .and. (lcl(i) < ilev)) then
       patlcl(i) = p(i,lcl(i))
-   ! else
-   !   patlcl(i) = 0.0
-   ! end if
+    else
+      patlcl(i) = pressg(i)  ! changed from 0.0
+    end if
   enddo
 
   ! calculate r, the column saturation fraction - a measure of how humid the column is

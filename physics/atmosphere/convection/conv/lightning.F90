@@ -110,10 +110,11 @@ subroutine lightning (cape,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
 
   ! this 2-D field of pressure levels at LCL height. Called "LCL" in lightning model documentation
   do i=il1,il2
-    if ((lcl(i) > 0) .and. (lcl(i) < ilev)) then
+    if (lcl(i) > 1) then	! .and. (lcl(i) < ilev)) 
       patlcl(i) = p(i,lcl(i))
     else
-      patlcl(i) = pressg(i)  ! changed from 0.0
+      patlcl(i) = pressg(i)	! changed from 0.0
+      write(6,*) "lcl is 0 or 1 at i=",i
     end if
   enddo
 

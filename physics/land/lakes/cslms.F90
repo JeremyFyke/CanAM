@@ -3,11 +3,11 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine cslms (tlakrow,t0lakrow,hicelrow,hdpthrow,expwrow, &
+subroutine cslms (tlakrow,t0lakrow,tslkrow,hicelrow,hdpthrow,expwrow, &
                   dtmprow,tkelrow,delurow,gredrow,rhomrow, &
                   luinrow,luimrow,wsnolrot, &
                   ikmos,jkmos,nlakmax,nmk,nl,nm,ilg, &
-                  tlakgat,t0lakgat,hicelgat,hdpthgat,expwgat, &
+                  tlakgat,t0lakgat,tslkgat,hicelgat,hdpthgat,expwgat, &
                   dtmpgat,tkelgat,delugat,gredgat,rhomgat, &
                   luingat,luimgat,wsnolgat,nlakgat)
   !
@@ -37,6 +37,7 @@ subroutine cslms (tlakrow,t0lakrow,hicelrow,hdpthrow,expwrow, &
   !     * lake tile parameters
   !
   real, intent(inout), dimension(nl) :: t0lakrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nl) :: tslkrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(nl) :: hicelrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(nl) :: hdpthrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(nl) :: expwrow !< Variable description\f$[units]\f$
@@ -51,6 +52,7 @@ subroutine cslms (tlakrow,t0lakrow,hicelrow,hdpthrow,expwrow, &
   real, intent(inout), dimension(nl,nlakmax) :: tlakrow !< Variable description\f$[units]\f$
   !
   real, intent(in), dimension(ilg) :: t0lakgat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: tslkgat !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: hicelgat !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: hdpthgat !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: expwgat !< Variable description\f$[units]\f$
@@ -87,6 +89,7 @@ subroutine cslms (tlakrow,t0lakrow,hicelrow,hdpthrow,expwrow, &
   !
   do k = 1,nmk
     t0lakrow(ikmos(k)) = t0lakgat(k)
+    tslkrow(ikmos(k)) = tslkgat(k)
     hicelrow(ikmos(k)) = hicelgat(k)
     hdpthrow(ikmos(k)) = hdpthgat(k)
     expwrow (ikmos(k)) = expwgat (k)

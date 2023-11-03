@@ -73,7 +73,7 @@ subroutine fourf(pressf,four1j,nlev, &
   !
   !     * output array (contiguous at this starting address).
   !
-  real, intent(in) :: pressf(*) !< Variable description\f$[units]\f$
+  real, intent(out) :: pressf(*) !< Variable description\f$[units]\f$
   !
   !     * input array.
   !
@@ -102,8 +102,8 @@ subroutine fourf(pressf,four1j,nlev, &
   !
   !     * work arrays.
   !
-  real, dimension(2,  ilh, nlat, nlev) :: four1 !< Variable description\f$[units]\f$
-  real, dimension(2,  ilh, nlat, nlev) :: wrks !< Variable description\f$[units]\f$
+  real, dimension(2,  ilh, nlat, nlev), target :: four1 !< Variable description\f$[units]\f$
+  real, dimension(:, :), pointer :: four1_ptr
   !--------------------------------------------------------------------
   ir       = lm - 1
   ilg      = 2*ilh
@@ -116,7 +116,8 @@ subroutine fourf(pressf,four1j,nlev, &
   !     * now call the fft.
   !
   nlevn=nlev*nlat
-  call ffgfw4(ilg,four1,ilh,ir,lon,wrks,nlevn,ifax,trigs)
+  four1_ptr(1:ilg,1:nlevn) => four1
+  call ffgfw4(ilg,four1_ptr,ilh,ir,lon,nlevn,ifax,trigs)
 
   !     * finally, store the data into the format used by the physics routines.
   !     * four1(2*ilh,nlat,nlev) --> g(2*ilh*nlat+1,nlev)

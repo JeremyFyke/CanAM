@@ -69,7 +69,7 @@ subroutine hines_intgrl2 (i_alpha,v_alpha,m_alpha,bvfb, &
   ! ccc      logical  :: drag(nlons), do_alpha(nlons,nazmth)
   integer, intent(inout), dimension(nlons) :: drag !< Variable description\f$[units]\f$
   integer, intent(inout), dimension(nlons,nazmth) :: do_alpha !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(nlons,nazmth) :: i_alpha !< Variable description\f$[units]\f$
+  real, intent(out), dimension(nlons,nazmth) :: i_alpha !< Variable description\f$[units]\f$
   real, intent(in), dimension(nlons,nazmth) :: v_alpha !< Variable description\f$[units]\f$
   real, intent(in), dimension(nlons,nlevs,nazmth) :: m_alpha !< Variable description\f$[units]\f$
   real, intent(in), dimension(nlons) :: bvfb !< Variable description\f$[units]\f$
@@ -321,7 +321,7 @@ subroutine hines_intgrl2 (i_alpha,v_alpha,m_alpha,bvfb, &
   !
   return
   !-----------------------------------------------------------------------
-end
+end subroutine hines_intgrl2
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

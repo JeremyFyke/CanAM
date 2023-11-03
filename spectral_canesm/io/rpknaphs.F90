@@ -9,22 +9,18 @@ subroutine rpknaphs(nf,g,nlev,ibuf,lon,nlat,ilat,lev, &
   !     *                        new routine, based on rpkphs4, for na tracers
   !
   implicit none
-  integer :: i
   integer, intent(in) :: ilat
   integer, intent(in) :: itrlvf
   integer, intent(in) :: itrlvs
-  integer :: l
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: lon
-  integer :: lon1
   integer, intent(in) :: nf
   integer, intent(in) :: nlat
   integer, intent(in) :: nlev
 
   integer, intent(inout), dimension(8) :: ibuf !< Variable description\f$[units]\f$
-  integer, dimension(8) :: kbuf
   integer, intent(in), dimension(nlev) :: lh !< Variable description\f$[units]\f$
-  real, intent(in) :: g (lon * ilat + 1, nlev) !< Variable description\f$[units]\f$
+  real, intent(inout) :: g (lon * ilat + 1, nlev) !< Variable description\f$[units]\f$
   real, intent(in) :: gg( (lon + 1) * nlat) !< Variable description\f$[units]\f$
   logical, intent(inout) :: ok !< Variable description\f$[units]\f$
   !==================================================================
@@ -40,6 +36,10 @@ subroutine rpknaphs(nf,g,nlev,ibuf,lon,nlat,ilat,lev, &
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
+  integer :: i
+  integer :: l
+  integer :: lon1
+  integer, dimension(8) :: kbuf
 
   !-----------------------------------------------------------------------
   ok = .false.
@@ -61,7 +61,7 @@ subroutine rpknaphs(nf,g,nlev,ibuf,lon,nlat,ilat,lev, &
   ok = .true.
   return
   !--------------------------------------------------------------------
-end
+end subroutine rpknaphs
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

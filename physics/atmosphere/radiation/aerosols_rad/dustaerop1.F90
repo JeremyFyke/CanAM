@@ -317,12 +317,17 @@ subroutine dustaerop1(exta, exoma, exomga, fa, absa, exta055, &
       fr2(i,k)        = -1.66666663 * r1 * r3
       fr3(i,k)        =  0.35087719 * r1 * r2
       !
-      re_num(i,k)     =  int((10.0 * re(i,k) - 1.0) / 3.25 + 1.0)
+      re_num(i,k)     =  min(int((10.0 * re(i,k) - 1.0) / 3.25 + 1.0), 10)
       l               =  re_num(i,k)
       delta(i,k)      = (re(i,k) - re_tab(l)) / 0.325
       sload(i,k)      =  10000.0 * aload(i,k)
     end do
   end do
+  !
+  ! Initialisation
+  exta055(:, :) = 1.0e-20
+  ssa055(:, :)  = 0.0
+  exta086(:, :) = 0.0
   !
   do j = 1, nbs
     do k = 1, lay
@@ -330,6 +335,7 @@ subroutine dustaerop1(exta, exoma, exomga, fa, absa, exta055, &
         if (aload(i,k) >= 1.e-12) then
            l             =  re_num(i,k)
            lp1           =  l + 1
+           if (delta(i,k) == 0.0) lp1 = l
            ext1          =  de1(j,l) + delta(i,k) * (de1(j,lp1) - de1(j,l))
            ext2          =  de2(j,l) + delta(i,k) * (de2(j,lp1) - de2(j,l))
            ext3          =  de3(j,l) + delta(i,k) * (de3(j,lp1) - de3(j,l))
@@ -384,10 +390,6 @@ subroutine dustaerop1(exta, exoma, exomga, fa, absa, exta055, &
              !
              exta086(i,k)=  ext1 * fr1(i,k) + ext2 * fr2(i,k) + ext3 * fr3(i,k)
            end if
-        else
-           exta055(i,k) = 1.0e-20
-           ssa055(i,k)  = 0.0
-           exta086(i,k) = 0.0
         end if
       end do
     end do
@@ -401,6 +403,7 @@ subroutine dustaerop1(exta, exoma, exomga, fa, absa, exta055, &
         if (aload(i,k) < 1.e-12) cycle
         l             =  re_num(i,k)
         lp1           =  l + 1
+        if (delta(i,k) == 0.0) lp1 = l
         sab1          =  da1(j,l) + delta(i,k) * (da1(j,lp1) - da1(j,l))
         sab2          =  da2(j,l) + delta(i,k) * (da2(j,lp1) - da2(j,l))
         sab3          =  da3(j,l) + delta(i,k) * (da3(j,lp1) - da3(j,l))

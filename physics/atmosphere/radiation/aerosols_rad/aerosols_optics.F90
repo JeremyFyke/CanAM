@@ -10,8 +10,8 @@
  public :: aerosols_optics
 
  contains
- subroutine aerosols_optics(aerin, exta055, exta, exoma, exomga, fa, absa, &
-                     rh, dp, ipam, isvaod, idimr, il1, il2, ilg, lay,      &
+ subroutine aerosols_optics(aerin, exta055, exta, exoma, exomga, fa, absa,  &
+                     rh, dp, switch_pla, isvaod, idimr, il1, il2, ilg, lay, &
                      exb1, exb2, exb3, exb4, exb5, exbt, odb1, odb2, odb3, odb4, odb5, odbt, &
                      ofb1, ofb2, ofb3, ofb4, ofb5, ofbt, abb1, abb2, abb3, abb4, abb5, abbt, &
                      exs1, exs2, exs3, exs4, exs5, exst, ods1, ods2, ods3, ods4, ods5, odst, &
@@ -24,9 +24,9 @@
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
   integer, intent(in) :: isvaod  !< Switch to save extra aerosol diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
   integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
+  logical, intent(in) :: switch_pla !< Switch to use PAM or bulk aerosol scheme \f$[unitless]\f$
   real, intent(in), dimension(ilg,lay,idimr) :: aerin !< Aerosol mixing ratio \f$[gram/gram]\f$
   real, intent(in), dimension(ilg,lay)       :: rh    !< Relative humidity \f$[\%]\f$
   real, intent(in), dimension(ilg,lay)       :: dp    !< Air mass path for a model layer (Pressure thickness/grav) \f$[m]\f$
@@ -171,32 +171,32 @@
   !
   !     * aerosol input information.
   !
-  if (ipam == 0) then
-     so4load = aerin(:,:,1)
-     ssload1 = aerin(:,:,2)
-     ssload2 = aerin(:,:,3)
-     dsload1 = aerin(:,:,4)
-     dsload2 = aerin(:,:,5)
-     bcoload = aerin(:,:,6)
-     bcyload = aerin(:,:,7)
-     ocoload = aerin(:,:,8)
-     ocyload = aerin(:,:,9)
+  if (.not. switch_pla) then
+     so4load(il1:il2,1:lay) = aerin(il1:il2,1:lay,1)
+     ssload1(il1:il2,1:lay) = aerin(il1:il2,1:lay,2)
+     ssload2(il1:il2,1:lay) = aerin(il1:il2,1:lay,3)
+     dsload1(il1:il2,1:lay) = aerin(il1:il2,1:lay,4)
+     dsload2(il1:il2,1:lay) = aerin(il1:il2,1:lay,5)
+     bcoload(il1:il2,1:lay) = aerin(il1:il2,1:lay,6)
+     bcyload(il1:il2,1:lay) = aerin(il1:il2,1:lay,7)
+     ocoload(il1:il2,1:lay) = aerin(il1:il2,1:lay,8)
+     ocyload(il1:il2,1:lay) = aerin(il1:il2,1:lay,9)
   else
-     am3load = aerin(:,:,1)
-     ream3  = aerin(:,:,2)
-     veam3  = aerin(:,:,3)
-     fr1    = aerin(:,:,4)
-     fr2    = aerin(:,:,5)
-     ssload = aerin(:,:,6)
-     ress   = aerin(:,:,7)
-     vess   = aerin(:,:,8)
-     dsload = aerin(:,:,9)
-     reds   = aerin(:,:,10)
-     veds   = aerin(:,:,11)
-     bcload = aerin(:,:,12)
-     rebc   = aerin(:,:,13)
-     vebc   = aerin(:,:,14)
-     ocload = aerin(:,:,15)
+     am3load(il1:il2,1:lay) = aerin(il1:il2,1:lay,1)
+     ream3  (il1:il2,1:lay) = aerin(il1:il2,1:lay,2)
+     veam3  (il1:il2,1:lay) = aerin(il1:il2,1:lay,3)
+     fr1    (il1:il2,1:lay) = aerin(il1:il2,1:lay,4)
+     fr2    (il1:il2,1:lay) = aerin(il1:il2,1:lay,5)
+     ssload (il1:il2,1:lay) = aerin(il1:il2,1:lay,6)
+     ress   (il1:il2,1:lay) = aerin(il1:il2,1:lay,7)
+     vess   (il1:il2,1:lay) = aerin(il1:il2,1:lay,8)
+     dsload (il1:il2,1:lay) = aerin(il1:il2,1:lay,9)
+     reds   (il1:il2,1:lay) = aerin(il1:il2,1:lay,10)
+     veds   (il1:il2,1:lay) = aerin(il1:il2,1:lay,11)
+     bcload (il1:il2,1:lay) = aerin(il1:il2,1:lay,12)
+     rebc   (il1:il2,1:lay) = aerin(il1:il2,1:lay,13)
+     vebc   (il1:il2,1:lay) = aerin(il1:il2,1:lay,14)
+     ocload (il1:il2,1:lay) = aerin(il1:il2,1:lay,15)
   end if
   !
   !----------------------------------------------------------------------
@@ -282,7 +282,7 @@
      end do
   end if
   !
-  if (ipam == 0) then
+  if (.not. switch_pla) then
   !
   !----------------------------------------------------------------------
   !     calculate the sulfate aerosol optical properties, the aerosol is
@@ -367,19 +367,14 @@
            do i = il1,il2
               odb2(i) =  odb2(i) + extb(i,k,1) * 10000.0 * &
                         (ssload1(i,k) + ssload2(i,k)) * dp(i,k)
-              odbt(i) =  odbt(i) + odb2(i)
               exb2(i) =  exb2(i) + extb(i,k,1) / lay
               ofb2(i) =  ofb2(i) + odfb(i,k,1) * 10000.0 * ssload1(i,k) * dp(i,k)
-              ofbt(i) =  ofbt(i) + ofb2(i)
               abb2(i) =  abb2(i) + absb(i,k,1) * dp(i,k)
               ods2(i) =  ods2(i) + extb055(i,k) * 10000.0 * &
                         (ssload1(i,k) + ssload2(i,k)) * dp(i,k)
-              odst(i) =  odst(i) + ods2(i)
               exs2(i) =  exs2(i) + extb055(i,k) / lay
               ofs2(i) =  ofs2(i) + odf055(i,k) * 10000.0 * ssload1(i,k) * dp(i,k)
-              ofst(i) =  ofst(i) + ofs2(i)
               abs2(i) =  abs2(i) + abs055(i,k) * dp(i,k)
-              abst(i) =  abst(i) + abs2(i)
            end do
         end do
      end if
@@ -402,20 +397,24 @@
            do i = il1,il2
               odb3(i) =  odb3(i) + extb(i,k,1) * 10000.0 * &
                         (dsload1(i,k) + dsload2(i,k)) * dp(i,k)
-              odbt(i) =  odbt(i) + odb3(i)
               exb3(i) =  exb3(i) + extb(i,k,1) / lay
               ofb3(i) =  ofb3(i) + odfb(i,k,1) * 10000.0 * dsload1(i,k) *  dp(i,k)
-              ofbt(i) =  ofbt(i) + ofb3(i)
               abb3(i) =  abb3(i) + absb(i,k,1) * dp(i,k)
               ods3(i) =  ods3(i) + extb055(i,k) * 10000.0 * &
                         (dsload1(i,k) + dsload2(i,k)) * dp(i,k)
-              odst(i) =  odst(i) + ods3(i)
               exs3(i) =  exs3(i) + extb055(i,k) / lay
               ofs3(i) =  ofs3(i) + odf055(i,k) * 10000.0 * dsload1(i,k) *  dp(i,k)
-              ofst(i) =  ofst(i) + ofs3(i)
               abs3(i) =  abs3(i) + abs055(i,k) * dp(i,k)
-              abst(i) =  abst(i) + abs3(i)
            end do
+        end do
+        !
+        ! Sum up total column aerosol optical properties
+        do i = il1,il2
+           odbt(i) =  odbt(i) + odb2(i) + odb3(i)
+           ofbt(i) =  ofbt(i) + ofb2(i) + ofb3(i)
+           odst(i) =  odst(i) + ods2(i) + ods3(i)
+           ofst(i) =  ofst(i) + ofs2(i) + ofs3(i)
+           abst(i) =  abst(i) + abs2(i) + abs3(i)
         end do
      end if
     !
@@ -539,7 +538,7 @@
      call dustaerop1(exta, exoma, exomga, fa, absa, dexta055, dexta086, &
                      dssa055, dsload, reds, veds, il1, il2, ilg, lay)
     !
-     exta055(:, :) = sexta055(:, :) + dexta055(:, :)
+     exta055(il1:il2, 1:lay) = sexta055(il1:il2, 1:lay) + dexta055(il1:il2, 1:lay)
     !
      if (isvaod /= 0) then
         do k = 1, lay

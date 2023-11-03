@@ -27,27 +27,27 @@ subroutine getrparm(nfl,slope,width,length,direction,gw_delay, &
   integer, intent(in) :: nlat !< Variable description\f$[units]\f$
   integer, intent(in) :: nfl !< Variable description\f$[units]\f$
 
-  real, intent(in), dimension(nlon,nlat) :: slope !< Variable description\f$[units]\f$
-  real, intent(in), dimension(nlon,nlat) :: width !< Variable description\f$[units]\f$
-  real, intent(in), dimension(nlon,nlat) :: length !< Variable description\f$[units]\f$
-  real, intent(in), dimension(nlon,nlat) :: direction !< Variable description\f$[units]\f$
-  real, intent(in), dimension(nlon,nlat) :: gw_delay !< Variable description\f$[units]\f$
+  real, intent(out), dimension(nlon,nlat) :: slope !< Variable description\f$[units]\f$
+  real, intent(out), dimension(nlon,nlat) :: width !< Variable description\f$[units]\f$
+  real, intent(out), dimension(nlon,nlat) :: length !< Variable description\f$[units]\f$
+  real, intent(out), dimension(nlon,nlat) :: direction !< Variable description\f$[units]\f$
+  real, intent(out), dimension(nlon,nlat) :: gw_delay !< Variable description\f$[units]\f$
 
-  real, intent(in), dimension(nlon,nlat) :: lat1 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(nlon,nlat) :: lat2 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(nlon,nlat) :: lat3 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(nlon,nlat) :: lat4 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(nlon,nlat) :: lat5 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(nlon,nlat) :: lat6 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(nlon,nlat) :: lat7 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(nlon,nlat) :: lon1 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(nlon,nlat) :: lon2 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(nlon,nlat) :: lon3 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(nlon,nlat) :: lon4 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(nlon,nlat) :: lon5 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(nlon,nlat) :: lon6 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(nlon,nlat) :: lon7 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(nlon,nlat) :: landmask !< Variable description\f$[units]\f$
+  real, intent(out), dimension(nlon,nlat) :: lat1 !< Variable description\f$[units]\f$
+  real, intent(out), dimension(nlon,nlat) :: lat2 !< Variable description\f$[units]\f$
+  real, intent(out), dimension(nlon,nlat) :: lat3 !< Variable description\f$[units]\f$
+  real, intent(out), dimension(nlon,nlat) :: lat4 !< Variable description\f$[units]\f$
+  real, intent(out), dimension(nlon,nlat) :: lat5 !< Variable description\f$[units]\f$
+  real, intent(out), dimension(nlon,nlat) :: lat6 !< Variable description\f$[units]\f$
+  real, intent(out), dimension(nlon,nlat) :: lat7 !< Variable description\f$[units]\f$
+  real, intent(out), dimension(nlon,nlat) :: lon1 !< Variable description\f$[units]\f$
+  real, intent(out), dimension(nlon,nlat) :: lon2 !< Variable description\f$[units]\f$
+  real, intent(out), dimension(nlon,nlat) :: lon3 !< Variable description\f$[units]\f$
+  real, intent(out), dimension(nlon,nlat) :: lon4 !< Variable description\f$[units]\f$
+  real, intent(out), dimension(nlon,nlat) :: lon5 !< Variable description\f$[units]\f$
+  real, intent(out), dimension(nlon,nlat) :: lon6 !< Variable description\f$[units]\f$
+  real, intent(out), dimension(nlon,nlat) :: lon7 !< Variable description\f$[units]\f$
+  real, intent(out), dimension(nlon,nlat) :: landmask !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -177,7 +177,7 @@ subroutine getrparm(nfl,slope,width,length,direction,gw_delay, &
   end if
 
   return
-end
+end subroutine getrparm
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

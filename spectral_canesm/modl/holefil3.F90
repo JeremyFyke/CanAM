@@ -22,25 +22,10 @@ subroutine holefil3(qrow,qaddrol,qmin,ilg,lonsl,il1,il2)
   !     * correction subsequently done in spectral space.
   !
   implicit none
-  integer :: i
-  integer, intent(inout) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer :: j
-  integer :: k
-  integer, intent(inout) :: lonsl
-  integer :: nlatj
-  real :: qd1
-  real :: qd2
-  real :: qdef
-  real :: qdif
-  real :: qexc
-  real :: qnew
-  real :: qold
-  real :: ratio
-  real :: sumqdef
-  real :: sumqex
-  real :: zero
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: lonsl
   !
   real, intent(inout), dimension(ilg) :: qrow   !< Physics internal field for specific humidity, including moon layer at atmospheric model top \f$[kg kg^{-1}]\f$
   real, intent(inout), dimension(ilg) :: qaddrol !< Variable description\f$[units]\f$
@@ -59,8 +44,21 @@ subroutine holefil3(qrow,qaddrol,qmin,ilg,lonsl,il1,il2)
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
 
-  !
-  data zero /0./
+  integer :: i
+  integer :: j
+  integer :: k
+  integer :: nlatj
+  real :: qd1
+  real :: qd2
+  real :: qdef
+  real :: qdif
+  real :: qexc
+  real :: qnew
+  real :: qold
+  real :: ratio
+  real :: sumqdef
+  real :: sumqex
+  real, parameter :: zero = 0.
   !----------------------------------------------------------------
   !     * calculate number of chained latitudes.
   !
@@ -110,7 +108,7 @@ subroutine holefil3(qrow,qaddrol,qmin,ilg,lonsl,il1,il2)
   end do
   !
   return
-end
+end subroutine holefil3
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

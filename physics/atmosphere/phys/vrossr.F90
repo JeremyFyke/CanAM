@@ -3,7 +3,7 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine vrossr(p, a,b,c,d,delta,ilg,il1,il2,m)
+subroutine vrossr(p, a, b, c, d, ilg, il1, il2, m)
 
   !     * ccrn mars 18/85 - b.dugas. (vectoriser...)
   !     * programmer  andrew staniforth, rpn.
@@ -30,20 +30,16 @@ subroutine vrossr(p, a,b,c,d,delta,ilg,il1,il2,m)
   !     * delta is a working array of dimension ilg x m.
 
   implicit none
-  integer :: i
-  integer, intent(inout) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer :: l
-  integer, intent(inout) :: m
-  real :: x
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: m
 
-  real, intent(inout), dimension(ilg,1) :: p !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,1) :: a !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,1) :: b !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,1) :: c !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,1) :: d !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,1) :: delta   !< Timestep for atmospheric model \f$[seconds]\f$
+  real, intent(inout), dimension(ilg,m) :: p !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg,m) :: a !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg,m) :: b !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,m) :: c !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg,m) :: d !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -57,6 +53,10 @@ subroutine vrossr(p, a,b,c,d,delta,ilg,il1,il2,m)
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
+  integer :: i
+  integer :: l
+  real :: x
+  real, dimension(ilg,m) :: delta   !< Timestep for atmospheric model \f$[seconds]\f$
   !-----------------------------------------------------------------------
   do i = il1,il2
     c(i,m) = 0.
@@ -87,7 +87,7 @@ subroutine vrossr(p, a,b,c,d,delta,ilg,il1,il2,m)
   end do ! loop 70
 
   return
-end
+end subroutine vrossr
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

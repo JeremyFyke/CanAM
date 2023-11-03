@@ -21,9 +21,9 @@ subroutine ctm2etm(cyear,cday,csec, &
 
   integer  :: m !<
 
-  real, intent(in)     :: cyear !<
-  real, intent(in)     :: cday !<
-  real, intent(in)     :: csec !<
+  real, intent(inout)     :: cyear !<
+  real, intent(inout)     :: cday !<
+  real, intent(inout)     :: csec !<
   real, intent(inout)     :: eyear !<
   real, intent(inout)     :: emon !<
   real, intent(inout)     :: eday !<
@@ -65,4 +65,4 @@ subroutine ctm2etm(cyear,cday,csec, &
   eyear = cyear
 
   return
-end
+end subroutine ctm2etm

@@ -15,26 +15,25 @@ subroutine getso2(nf,ebbtpak,eobtpak,ebftpak,eoftpak, &
   integer, intent(in) :: nf
   integer, intent(in) :: nlat
   integer, intent(in) :: nlon
-  integer :: nc4to8
   !
   !     * invariant fields:
   !
-  real, intent(in), dimension(ijpak) :: escvpak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: ehcvpak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: esevpak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: ehevpak !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ijpak) :: escvpak !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ijpak) :: ehcvpak !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ijpak) :: esevpak !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ijpak) :: ehevpak !< Variable description\f$[units]\f$
 
-  real, intent(in), dimension(ijpak) :: ebbtpak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: eobtpak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: ebftpak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: eoftpak !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ijpak) :: ebbtpak !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ijpak) :: eobtpak !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ijpak) :: ebftpak !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ijpak) :: eoftpak !< Variable description\f$[units]\f$
   !
-  real, intent(in), dimension(ijpak) :: esdtpak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: esitpak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: esstpak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: esotpak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: esptpak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak) :: esrtpak !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ijpak) :: esdtpak !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ijpak) :: esitpak !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ijpak) :: esstpak !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ijpak) :: esotpak !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ijpak) :: esptpak !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ijpak) :: esrtpak !< Variable description\f$[units]\f$
   !
   !     * work field:
   !
@@ -52,6 +51,7 @@ subroutine getso2(nf,ebbtpak,eobtpak,ebftpak,eoftpak, &
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
+  integer, external :: nc4to8
   !-----------------------------------------------------------------------
   !     * grids read from file nf.
 
@@ -75,7 +75,7 @@ subroutine getso2(nf,ebbtpak,eobtpak,ebftpak,eoftpak, &
   call getggbx(ehevpak,nc4to8("EHEV"),nf,nlon,nlat,0,1,gg)
 
   return
-end
+end subroutine getso2
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

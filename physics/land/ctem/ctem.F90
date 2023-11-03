@@ -236,12 +236,7 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   !
   implicit none
   !
-  integer     :: kk !<
-
-  parameter(kk=12)  ! product of class pfts and l2max (4 x 3 = 12)
-  !
   logical, intent(in)   :: dofire !<
-  logical   :: do_mortality !<
 
   integer, intent(in)      :: ic !<
   integer, intent(in)      :: icc !<
@@ -250,24 +245,14 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   integer, intent(in)      :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in)      :: ig !<
   integer, intent(in)      :: iday   !< Julian calendar day of year \f$[day]\f$
-  integer      :: i !<
-  integer      :: j !<
-  integer      :: k !<
-  integer      :: icheck !<
-  integer      :: icount !<
-  integer      :: n !<
-  integer      :: m !<
-  integer      :: sort(icc) !<
   integer, intent(in)      :: l2max !<
   integer, intent(in)      :: nol2pfts(ic) !<
-  integer      :: k1 !<
-  integer      :: k2 !<
   integer, intent(in)      :: lnduseon !<
   integer, intent(in)      :: spinfast !<
   !
-  integer, intent(in)       :: pandays(ilg,icc) !<
-  integer, intent(in)       :: colddays(ilg,2) !<
-  integer, intent(in)       :: lfstatus(ilg,icc) !<
+  integer, intent(inout)    :: pandays(ilg,icc) !<
+  integer, intent(inout)    :: colddays(ilg,2) !<
+  integer, intent(inout)    :: lfstatus(ilg,icc) !<
   integer, intent(in)       :: isand(ilg,ig) !<
   !
   real, intent(in) :: fsnow(ilg) !<
@@ -294,7 +279,6 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   real, intent(in) :: thicec(ilg,ig) !<
   real, intent(in) :: soildpth(ilg) !<
   real, intent(in) :: todfrac(ilg,icc) !<
-  real :: yesfrac(ilg,icc) !<
   !
   real, intent(inout)  :: stemmass(ilg,icc) !<
   real, intent(inout)  :: rootmass(ilg,icc) !<
@@ -319,8 +303,6 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   real, intent(inout)  :: cmasvegc(ilg,ic) !<
   real, intent(inout)  :: veghght(ilg,icc) !<
   real, intent(inout)  :: rootdpth(ilg,icc) !<
-  real  :: gppcsveg(ilg,icc) !<
-  real  :: gppcgveg(ilg,icc) !<
   real, intent(inout)  :: pfcancmx(ilg,icc) !<
   real, intent(inout)  :: fcanmx(ilg,ic) !<
   real, intent(in)  :: nfcancmx(ilg,icc) !<
@@ -342,13 +324,74 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   real, intent(inout)   :: dstcemls1(ilg) !<
   real, intent(inout)   :: litrfall(ilg) !<
   real, intent(inout)   :: humiftrs(ilg) !<
-  real   :: galtcels(ilg) !<
-  real   :: dstcemls2(ilg) !<
   real, intent(inout)   :: lucemcom(ilg) !<
   real, intent(inout)   :: lucltrin(ilg) !<
   real, intent(inout)   :: lucsocin(ilg) !<
   real, intent(inout)   :: dstcemls3(ilg) !<
+
+  real, intent(inout)    :: rms(ilg) !<
+  real, intent(inout)    :: rmr(ilg) !<
+  real, intent(inout)    :: litres(ilg) !<
+  real, intent(inout)    :: socres(ilg) !<
   !
+  real, intent(inout) :: roottemp(ilg,icc) !<
+  real, intent(inout) :: leaflitr(ilg,icc) !<
+  real, intent(inout) :: flhrloss(ilg,icc) !<
+  real, intent(inout) :: stmhrlos(ilg,icc) !<
+  real, intent(inout) :: rothrlos(ilg,icc) !<
+  !
+  real, intent(inout)     :: gavgnplf(ilg) !<
+  real, intent(inout)     :: gavgnpst(ilg) !<
+  real, intent(inout)     :: gavgnprt(ilg) !<
+  !
+  real, intent(inout) :: grwtheff(ilg,icc) !<
+  real, intent(inout) :: lystmmas(ilg,icc) !<
+  real, intent(inout) :: lyrotmas(ilg,icc) !<
+  real, intent(inout) :: tymaxlai(ilg,icc) !<
+
+  real, intent(in)      :: area(ilg) !<
+  real, intent(in)         :: vmod(ilg) !<
+  real, intent(in)         :: lightng(ilg) !<
+
+  real, intent(inout)      :: burnfrac(ilg) !<
+  real, intent(inout)      :: probfire(ilg) !<
+  real, intent(inout) :: tltrleaf(ilg,icc) !<
+  real, intent(inout) :: tltrstem(ilg,icc) !<
+  real, intent(inout) :: tltrroot(ilg,icc) !<
+  !
+  real, intent(inout)  :: paicgat(ilg,ic) !<
+  real, intent(inout)  :: slaicgat(ilg,ic) !<
+  real, intent(in)  :: popdin(ilg) !<
+  !
+  real, intent(in)    :: wetfrac(ilg) !<
+  real, intent(inout) :: ch4wet1(ilg) !<
+  real, intent(inout) :: ch4wet2(ilg) !<
+  real, intent(in)    :: wetfrac_s(ilg) !<
+  real, intent(inout) :: wetfdyn(ilg) !<
+  real, intent(inout) :: ch4dyn1(ilg) !<
+  real, intent(inout) :: ch4dyn2(ilg) !<
+  !
+  integer     :: kk !<
+
+  parameter(kk=12)  ! product of class pfts and l2max (4 x 3 = 12)
+  !
+  logical   :: do_mortality !<
+  integer      :: i !<
+  integer      :: j !<
+  integer      :: k !<
+  integer      :: icheck !<
+  integer      :: icount !<
+  integer      :: n !<
+  integer      :: m !<
+  integer      :: sort(icc) !<
+  integer      :: k1 !<
+  integer      :: k2 !<
+
+  real :: yesfrac(ilg,icc) !<
+  real  :: gppcsveg(ilg,icc) !<
+  real  :: gppcgveg(ilg,icc) !<
+  real   :: galtcels(ilg) !<
+  real   :: dstcemls2(ilg) !<
   real    :: fc(ilg) !<
   real    :: fg(ilg) !<
   real    :: fcs(ilg) !<
@@ -356,11 +399,7 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   real    :: fcans(ilg,ic) !<
   real    :: fcan(ilg,ic) !<
   real    :: zero !<
-  real, intent(inout)    :: rms(ilg) !<
-  real, intent(inout)    :: rmr(ilg) !<
   real    :: grescoef(kk) !<
-  real, intent(inout)    :: litres(ilg) !<
-  real, intent(inout)    :: socres(ilg) !<
   real    :: humicfac(kk) !<
   real    :: kn(kk) !<
   real    :: term !<
@@ -420,18 +459,13 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   real :: screstep(ilg,icc+1) !<
   real :: hutrstep(ilg,icc+1) !<
   !
-  real, intent(inout) :: roottemp(ilg,icc) !<
   real :: tbarccs(ilg,ig) !<
-  real, intent(inout) :: leaflitr(ilg,icc) !<
   real :: fieldsm(ilg,ig) !<
-  real, intent(in) :: flhrloss(ilg,icc) !<
   real :: wiltsm(ilg,ig) !<
   !
   real :: rootlitr(ilg,icc) !<
   real :: stemlitr(ilg,icc) !<
-  real, intent(in) :: stmhrlos(ilg,icc) !<
-  real, intent(in) :: rothrlos(ilg,icc) !<
-  !
+
   real  :: afrleaf(ilg,icc) !<
   real  :: afrstem(ilg,icc) !<
   real  :: afrroot(ilg,icc) !<
@@ -450,14 +484,6 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   real  :: nppleaf(ilg,icc) !<
   real  :: nppstem(ilg,icc) !<
   real  :: npproot(ilg,icc) !<
-  real, intent(inout)     :: gavgnplf(ilg) !<
-  real, intent(inout)     :: gavgnpst(ilg) !<
-  real, intent(inout)     :: gavgnprt(ilg) !<
-  !
-  real, intent(in) :: grwtheff(ilg,icc) !<
-  real, intent(in) :: lystmmas(ilg,icc) !<
-  real, intent(in) :: lyrotmas(ilg,icc) !<
-  real, intent(in) :: tymaxlai(ilg,icc) !<
   real :: stemltrm(ilg,icc) !<
   real :: rootltrm(ilg,icc) !<
   real :: glealtrm(ilg,icc) !<
@@ -465,7 +491,6 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   real :: intrmort(ilg,icc) !<
   !
   real      :: currlat(ilg) !<
-  real, intent(in)      :: area(ilg) !<
   real      :: grclarea(ilg) !<
   !
   real, intent(in)         :: vmod(ilg) !<
@@ -485,10 +510,8 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   real         :: stcaemls(ilg,icc) !<
   real         :: ltrcemls(ilg,icc) !<
   real         :: pftareaa(ilg,icc) !<
-  real, intent(inout)      :: burnfrac(ilg) !<
   real         :: dscemlv1(ilg,icc) !<
   real         :: dscemlv2(ilg,icc) !<
-  real, intent(inout)      :: probfire(ilg) !<
   real         :: burnveg(ilg,icc) !<
   !
   real     :: emit_co2(ilg) !<
@@ -503,22 +526,6 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   real     :: emit_tc(ilg) !<
   real     :: emit_oc(ilg) !<
   real     :: emit_bc(ilg) !<
-  !
-  real, intent(inout) :: tltrleaf(ilg,icc) !<
-  real, intent(inout) :: tltrstem(ilg,icc) !<
-  real, intent(inout) :: tltrroot(ilg,icc) !<
-  !
-  real, intent(inout)  :: paicgat(ilg,ic) !<
-  real, intent(inout)  :: slaicgat(ilg,ic) !<
-  real, intent(in)  :: popdin(ilg) !<
-  !
-  real, intent(in)      :: wetfrac(ilg) !<
-  real, intent(in)      :: ch4wet1(ilg) !<
-  real, intent(in)      :: ch4wet2(ilg) !<
-  real, intent(in)    :: wetfrac_s(ilg) !<
-  real, intent(in)    :: wetfdyn(ilg) !<
-  real, intent(in)      :: ch4dyn1(ilg) !<
-  real, intent(in)      :: ch4dyn2(ilg) !<
   !
   common /ctem1/ eta, kappa, kn
   common /ctem2/ lfespany, fracbofg, specsla

@@ -36,6 +36,10 @@
     ! Set the various computational and output frequencies.
     call intervals_nml_input(unf, mynode)
 
+    !
+    ! * Read CSLM (Lake) nudging parameters
+    call init_relax_cslm_param(unf, mynode)
+
     !  Read the canam_gem_cfgs input namelist
     rewind(unf)
     read(unf, nml = canam_gem_cfgs, iostat = istat)
@@ -56,7 +60,7 @@
     end if
 
     !  Read COSP namelist settings
-    if (phys_diag%use_cosp) then
+    if (phys_diag%switch_cosp_diag) then
        rewind(unf)
        call read_cosp_namelist(mynode, unf)
     end if

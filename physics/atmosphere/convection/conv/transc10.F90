@@ -7,11 +7,9 @@
 subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
                      ishall, lalma, mb, pressg, pcp, dt, ilev, ilevm, ilg,    &
                      ilgg, il1, il2, msg, msgg, ntrac, itrac, neqp, ntra_cnv, &
-                     inh3, ihno3, io3, ico2, ipam, phsrow, cscbrol,           &
+                     inh3, ihno3, io3, ico2, switch_pla, phsrow, cscbrol,     &
                      bcsrow, tcsrow, cvmc, smct, cqfxrow, chfxrow, sclf,      &
-                     xsrc, xsnk, scdn, slwc, lsvconv, lsvchem,                &
-  ! Additional optional variables used by gas-phase chemistry:
-                     chnrya, chnryb, irnpos, switch_gas_chem)
+                     xsrc, xsnk, scdn, slwc, lsvconv, lsvchem, switch_gas_chem)
 
   !-------------------------------------------------------------------------
   !     * feb 02/2017 - m.lazare.    remove references to (unused) capen.
@@ -248,7 +246,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   !
   use phys_consts, only : grav, rgas, rgasv, cpres, hv, eps1, eps2, a, b, tvfa
   use tracers_info_mod, only: modl_tracers
-  use chem_params_mod,  only: jpwetr
+  use chem_params_mod,  only: chnrya, chnryb, irnpos, jpwetr
 
   implicit none
 
@@ -263,7 +261,6 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   integer, intent(inout) :: ilgg    !< Total number of gathered atmospheric columns with shallow convection \f$[unitless]\f$
   integer, intent(in) :: inh3
   integer, intent(in) :: io3
-  integer, intent(in) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
   integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer, intent(in) :: msg
   integer, intent(inout) :: msgg
@@ -272,6 +269,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   integer, intent(in) :: ntra_cnv    !< Total number of tracers in convection (sulfur cycle, convective momentum drag plus prognostic tracers) \f$[unitless]\f$
   logical, intent(in) :: lsvchem  !< Switch to save extra chemistry diagnostics \f$[unitless]\f$
   logical, intent(in) :: lsvconv  !< Switch to save extra convection diagnostics \f$[unitless]\f$
+  logical, intent(in) :: switch_pla !< Switch to use PAM or bulk aerosol scheme \f$[unitless]\f$
   logical, intent(in) :: switch_gas_chem  !< Switch for gas-phase chemistry \f$[unitless]\f$
   !
   !     * multi-level i/o fields.
@@ -312,9 +310,6 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
 
   real, intent(inout), dimension(ilg,ntrac)       :: xsrc
   real, intent(inout), dimension(ilg,ntrac)       :: xsnk
-  ! Variables for wet deposition in gas-phase chemical species
-  real,    dimension(jpwetr), intent(in) :: chnrya, chnryb
-  integer, dimension(jpwetr), intent(in) :: irnpos
   !
   integer :: jk, ndx
 
@@ -779,7 +774,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
               xct,neqp,xcta,xga,sc,rhoa,amhval, &
               rgas,tvfa,gamma,dadzf,wrk2,wrk3, &
               iskip,phsrow,ishall,lsvchem, &
-              dct,dzo,dt,qlwc,scdn,ipam, &
+              dct,dzo,dt,qlwc,scdn,switch_pla, &
               aqfrac, chnrya, chnryb, switch_gas_chem )
   !
   !     * limit cloud base mass flux to its theoretical maximum value.
@@ -811,30 +806,6 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
               ilev,ilevm,ilg,ilgg,msgg,msg,ntrac, &
               itrac,cpres,hv,grav,acor,acorx,dsr,wc,sc,ru, &
               auto,qlct,rhoa,pcp,dt,sclf,xsrc,xsnk,ishall)
-
-  !if (switch_gas_chem) then
-  ! Write temporary log files for debugging
-  ! => crashes "recursive I/O operation unit 6", sometimes also seg fault
-
-!    if (ilgg > 5) then
-!      il = 1 + (ilgg)/2
-!      write(6,*) "transc10: wet deposition out:"
-!      write(6,'(5i4)') il, ilgg, lnb(il), lcl(il), iskip(il)
-!      write(6,*) " "
-
-!      do n = 1, jpwetr
-!        ndx = irnpos(n)
-!        if (mynode == 5) then
-!          write(6,*) "transc10: Species n (ndx)", n,ndx,modl_tracers(ndx)%phs
-!          do jk = msg+2, ilev
-!            write(6,'(i3,1p11e12.4)') jk, tfe(il,jk), mc(il,jk), qlct(il,jk), &
-!                  wc(il,jk), auto(il,jk), aqfrac(il,jk,n), xg(il,jk,ndx), &
-!                  ru(il,jk,ndx), xf(il,jk,ndx), xct(il,jk,ndx), dxdt(il,jk,ndx)
-!          enddo
-!        endif
-!      enddo
-!    endif
-  !endif
 
   !
   !     * fluxes of total water mixing ratio and liquid water static energy

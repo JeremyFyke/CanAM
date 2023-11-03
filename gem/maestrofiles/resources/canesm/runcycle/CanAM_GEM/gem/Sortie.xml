@@ -1,5 +1,5 @@
 <?xml version="1.0" ?>
 <NODE_RESOURCES>
-  <BATCH catchup="3" cpu="1" machine="${FRONTEND}" memory="3G" mpi="0" queue="${FRONTEND_DEFAULT_Q}" wallclock="120"/>
+  <BATCH catchup="3" cpu="5" machine="${FRONTEND}" memory="5G" mpi="0" queue="${FRONTEND_DEFAULT_Q}" wallclock="120"/>
   <ABORT_ACTION name="stop"/>
 </NODE_RESOURCES>

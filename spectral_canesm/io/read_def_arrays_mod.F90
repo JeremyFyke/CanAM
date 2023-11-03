@@ -7,9 +7,9 @@ module read_def_arrays_mod
 
 ! Read and define arrays coming from external files.
 !
-! The subroutines in this module are called from read_chem_forcings.F90 when 
+! The subroutines in this module are called from read_chem_forcings.F90 when
 ! the logical phys_options%gas_chem=TRUE.
-! The purpose of the subroutines contained here is to read the input fields 
+! The purpose of the subroutines contained here is to read the input fields
 ! for gas-phase chemistry from external files.
 !
 
@@ -21,8 +21,8 @@ contains
 
 ! -----------------------------------------------------------------------------
 
-  subroutine getssad (apak, apal, ai, am, lsad, kount,      &
-                      nlat, lon, ilat, ijpak, levssad, nfext)
+  subroutine getssad (apak, apal, lsad, kount, nlat, lon, &
+                      ilat, ijpak, levssad, nfext)
 ! ------------------------------------------------------------------------------
 ! Based on getzon9
 !     * Jul 23, 2021 - B.Winter  : adapt to CanAM5 and F90 syntax
@@ -30,9 +30,10 @@ contains
 !     * Jun 04, 2008 - J.Scinocca: modify for CCMVAL sulphate aerosols
 !
 ! Incoming fields are zonal means on 64 latitudes and 61 pressure levels.
-! Called by gcm18_init.h and gcm18.F
+! Called by /lsmod/read_chem_forcings.F90
 ! ------------------------------------------------------------------------------
 
+  use chem_params_mod, only : idyovr
   implicit none
 
   integer, intent(in) :: ijpak   !< ijpak = lonsl*ilat+1 (128*(64/32)+1)
@@ -41,7 +42,6 @@ contains
   integer, intent(in) :: nfext  !< unit number of external file: nussad=32
   !
   ! * Arrays for cross-sections read in from external file
-  real, dimension(nlat,levssad), intent(in) :: ai, am
   integer, dimension(levssad), intent(in) :: lsad
   !
   ! * Output 3-D pak fields (current and target).
@@ -59,6 +59,7 @@ contains
   integer :: i, iiday, imo, imot, inday, j, jend, jne, jnp, jse, jsp, jstart
   integer :: l, maxx, nc4to8, ni, nl, nlatq, nlath
   logical :: ok
+  real, dimension(nlat,levssad) :: ai, am
 
 ! ------------------------------------------------------------------------------
 
@@ -82,6 +83,12 @@ contains
   if (iyear < 1850) then
     iiday = 185000 + imo
     inday = 185000 + imot
+  endif
+
+    ! When this is true, IDYOVR gives the year to use for emissions.
+  if (idyovr > 0) then
+    iiday = 100*idyovr + imo
+    inday = 100*idyovr + imot
   endif
 
   if (kount == 0) inday = iiday
@@ -180,8 +187,7 @@ contains
 
 ! -----------------------------------------------------------------------------
 
-  subroutine getsfsa (sfsapak, sfsapal, nlon, nlat, ijpak, &
-                      iday, kount, nf, gg, ngg)
+  subroutine getsfsa (sfsapak, sfsapal, nlon, nlat, ijpak, iday, kount, nf)
   ! ----------------------------------------------------------------------------
   ! * Aug 19/2021 - B. Winter: modify to interpolate incoming SO4 horizontally
   ! * Sep 28/2004 - D. Plummer
@@ -194,7 +200,7 @@ contains
   ! ngg = max(ilgsld * nlatd,((ilev + 2) ** 2) * nlatd
   !     = max((192+2)* 96   ,((  49 + 2) ** 2) * 96
   !
-  ! Called by gcm18_init.h and gcm18.F90
+  ! Called by /lsmod/read_chem_forcings.F90
   ! ----------------------------------------------------------------------------
 
   use chem_params_mod, only : nlso4, pso4, mmd
@@ -202,9 +208,10 @@ contains
 
   integer, intent(in) :: nf      !< unit number of file to open: nuso4=33
   integer, intent(in) :: ijpak   !< ijpak = lonsl*ilat+1 = (128*(64/32)+1)
-  integer, intent(in) :: iday, kount, ngg, nlat, nlon
-  real, dimension(ngg), intent(in) :: gg
+  integer, intent(in) :: iday, kount, nlat, nlon
   real, dimension(ijpak,nlso4), intent(out) :: sfsapak, sfsapal
+
+  real, dimension(nlon, nlat) :: gg
 
   integer*4 :: mynode
   common /mpinfo/ mynode
@@ -253,30 +260,32 @@ contains
 ! ----------------------------------------------------------------------------
 
   subroutine getemis (sfempak, sfempal, nf, nlon, nlat, &
-                      ijpak, iday, kount, idyovr, gg, ngg, namts)
+                      ijpak, iday, kount, namts)
 
 ! ------------------------------------------------------------------------------
 ! Read in monthly 2-D emission files
 !
-! The date read cycles over year 2000 for a timeslice run and advances
-! through time based on iyear for a transient run.
-! The idyovr flag allows for an override of the standard date calculation
-! if it is greater than zero.
+! When reading the date, a timeslice run will cycle over the year given by
+! IDYOVR (currently hard-coded to be 2000), while the transient run advances
+! through time based on IYEAR.
+! The IDYOVR flag allows for an override of the standard date calculation
+! if it is greater than zero. When IDYOVR>0, a repeating annual cycle for the
+! year given by IDYOVR is read.
 ! Incoming horizontal grid is 129x64.
-! Called by gcm18_init.h and gcm18.F90
+! Called by /lsmod/read_chem_forcings.F90
 ! ------------------------------------------------------------------------------
 
-  use chem_params_mod, only : mmd
+  use chem_params_mod, only : idyovr, mmd
   implicit none
 
   integer, intent(in) :: nf  !< unit number of file to read: nusfcem=30
   integer, intent(in) :: ijpak   !< ijpak = lonsl*ilat+1 (128*(64/32)+1)
-  integer, intent(in) :: iday, idyovr, kount, namts, ngg, nlon, nlat
-  real, dimension(ngg), intent(in) :: gg
+  integer, intent(in) :: iday, kount, namts, nlon, nlat
   real, dimension(ijpak), intent(out) :: sfempak, sfempal
 
   integer :: incy, m, mbuf2, n
 
+  real, dimension(nlon, nlat) :: gg
   integer :: iyear, imdh, myrssti, isavdts
   common /keeptim/ iyear, imdh, myrssti, isavdts
 
@@ -300,7 +309,7 @@ contains
     mbuf2 = 100*(iyear+incy) + m
   endif
 
-  if (idyovr > 0) mbuf2 = idyovr
+  if (idyovr > 0) mbuf2 = 100*idyovr + m
 
  ! write(6,*) 'getemis: Reading new emission fields', iday, mbuf2
 
@@ -316,22 +325,27 @@ contains
 ! ----------------------------------------------------------------------------
 
   subroutine getacem (acempak, acempal, lace, nf, nlon, nlat, ijpak,  &
-                      iday, kount, gg, ngg, namts)
+                      iday, kount, namts)
   !
-  ! Called by gcm18_init.h and gcm18.F90
+  ! Read in the 3-D fields of monthly aircraft emissions that are provided on
+  ! a constant-height grid. The IDYOVR flag allows overriding the standard date
+  ! calculation when it is set to a value greater than zero. When this is the
+  ! case, a repeating annual cycle for the year given by IDYOVR is read.
   !
-  use chem_params_mod, only : mmd, nlvarc
+  ! Called by /lsmod/read_chem_forcings.F90
+  !
+  use chem_params_mod, only : idyovr, mmd, nlvarc
 
   implicit none
 
   integer, intent(in) :: nf  !< unit number of file to read: nuacftem=31
   integer, intent(in) :: ijpak   !< ijpak = lonsl*ilat+1 (128*(64/32)+1)
-  integer, intent(in) :: iday, kount, namts, ngg, nlat, nlon
+  integer, intent(in) :: iday, kount, namts, nlat, nlon
   integer, dimension(nlvarc), intent(in) :: lace
-  real, dimension(ngg), intent(in) :: gg
 
   real, dimension(ijpak,nlvarc), intent(out) :: acempak, acempal
 
+  real, dimension(nlon, nlat) :: gg
   integer :: i, k, m, n, incy, mbuf2
 
   integer :: iyear, imdh, myrssti, isavdts
@@ -355,6 +369,7 @@ contains
   else
     mbuf2 = 100*(iyear+incy) + m
   endif
+  if (idyovr > 0) mbuf2 = 100*idyovr + m
 
 !  write(6,*) "getemis: Reading new ACFT emission fields", iday, mbuf2
   rewind nf

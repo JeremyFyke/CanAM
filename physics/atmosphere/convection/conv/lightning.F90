@@ -188,7 +188,7 @@ subroutine lightning (cape,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
  !    endif
  ! enddo
    ! Testing a linear parameterization of cloud-to-ground fraction
-   do i=1,il1,il2
+   do i=il1,il2
      lat = radj(i) * 180.0 / pi  ! convert radians to degrees
      cgfgat(i) = 0.1 + abs(lat) * 0.3/45 ! linear parameterization (0.1 at equator, 0.4 at 45 deg)
   enddo

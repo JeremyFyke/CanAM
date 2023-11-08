@@ -570,13 +570,12 @@ program canam
   use agcm_types_mod,  only : phys_diag
   use times_mod,   only : delt, ifdiff, kstart, ktotal, ndays,  &
                           nsecs, iday, lday, mday, mdayt, incd, &
-                          kount, gmt, stepsm
+                          kount, gmt
   use phys_consts, only : grav, rgas, rgocp, rayon, pi_8, fvort, daylnt, tfrez, &
                           hs, hv, gtfsw
   use core_arrays_mod
   use compak
   use intervals
-  use solvar
   !--- cpl_agcm contains agcm procedures used when coupled with cancpl
   use cpl_agcm,    only : send_data_rec, recv_data_rec, &
                           coupler_atm_coords, coupler_atm_init, &
@@ -585,7 +584,7 @@ program canam
   use phys_parm_defs,    only : pp_rdm_num_pert, print_phys_checksums, &
                                 pp_mam_damp_gw_time
 
-  use em_scenarios_defs, only : ivtau, interp_ghgts
+  use em_scenarios_defs, only : ivtau
   use agcm_relax,  only : relax_init, relax_input, relax_step, relax_dyn_read, &
                           relax_ocn_read, relax_ocn_clm_read, relax_tnd_write, &
                           relax_lnd_read, relax_lnd_clm_read
@@ -604,12 +603,12 @@ program canam
                               ! tracer correction parameters
                                reset_tracer_at_kount, &
                                reset_tracer_corr, reset_xsfx_corr
-  use tileinfo_mod,      only : iosic, iowat, iulak
+  use tileinfo_mod,       only : iosic, iowat, iulak
 
-  use radcons_mod, only : co2_ppm, ch4_ppm, n2o_ppm, f11_ppm, f12_ppm, &
-                          f113_ppm, f114_ppm
-  use ctem_time,   only : c_clim_time, month, lndcvryr2
-  use sdet_mod,    only : sdet4
+  use radcons_mod,        only : co2_ppm, ch4_ppm, n2o_ppm, f11_ppm, f12_ppm, &
+                                 f113_ppm, f114_ppm
+  use ctem_time,          only : c_clim_time, month, lndcvryr2
+  use agcm_phys_init_mod, only: agcm_phys_init, phys_curr_step_init
   implicit none
 
   integer, intent(in) :: intsize
@@ -621,7 +620,6 @@ program canam
   real :: asq
   real :: avgps
   real :: bwgkt
-  real :: co2_lowlev_anncycle
   real :: co2_mmr_lowlev
   real :: day
   real :: daysm
@@ -640,7 +638,6 @@ program canam
 
   integer :: i
   integer :: icount
-  integer :: icosp
   integer :: idd
   integer :: ihh
   integer :: ij
@@ -1062,12 +1059,6 @@ program canam
   real, dimension(ilev,ntrac) :: tmom !<
   real, dimension(ilev,ntrac) :: tscal !<
   !
-  ! * 8 byte variables to hold time in years info used by interpolation
-  real*8 :: steps_per_year !<
-  real*8 :: steps_this_year !<
-  real*8 :: curr_time !<
-  !
-  !
   integer, dimension(8)     :: ibuf
   integer, dimension(20008) :: idat
   common /icom/ ibuf, idat
@@ -1398,7 +1389,7 @@ program canam
   !--------------------------------------------------------------------------
   ! * Define all the time-invariant constants for the physics.
   !
-  call agcm_phys_init(mynode, shb, sg, ptoit, icosp, lh, './')
+  call agcm_phys_init(mynode, shb, sg, ptoit, lh, './')
   !
   if (phys_options%mam) then
      tref = 1500.00
@@ -1501,32 +1492,8 @@ program canam
   lrec8  = (lonsl+1)*ilat+8
   ksteps = ktotal-kstart
   !
-  ! * interpolate GHG values to current day.
-  !
-  steps_per_year=31536000.0/delt
-  if (nint(steps_per_year) /= steps_per_year) then
-    write(6,*)'GCM: *** ERROR *** There is not an integer ', &
-             'number of time steps in 1 year'
-    write(6,*)'                        DELT = ',delt
-    write(6,*)'              STEPS_PER_YEAR = ',steps_per_year
-    call xit('GCM:STEPS',-1)
-  end if
-  !
   ! * Define whether running with RCM or not.
   lrcm = .false.
-  !
-  ! * Abort if shortwave calculations are not done at every full longwave
-  ! * calculation (need ozone which is controlled by "ICSW", in longwave).
-  ! * Also abort if shortwave calculations (and hence cloud calculations)
-  ! * are not done at every save step for diagnostic fields (for calculation
-  ! * of total cloud cover diagnostic, etc.).
-  !
-  if (mod(iclw, icsw)/=0)  call xit ('GCM', -12)
-  if (mod(israd,icsw)/=0)  call xit ('GCM', -13)
-
-  if (mod(isgg, icsw)/=0)  call xit ('GCM', -14)
-  !--- remove this line in order to couple more frequently than 1 day
-  !     IF (MOD(KSTEPS, ISRAD)/=0)              CALL XIT ('GCM', -44)
   !
   lr=lmtotal   ! always triangular truncation !! !
   ktr=2        ! always triangular truncation !! !
@@ -1864,11 +1831,14 @@ program canam
     call restart_ctem(+1, luts, lev, ibuf, iymd, khem)
 
 !   * initialize ctem timekeeping variables.
-    lndcvryr2 = iyear + lndcvr_offset ! year for which we want to get the land cover
+    if (lndcvrmod == 12345) then
+       lndcvryr2 = iyear + lndcvr_offset ! year for which we want to get the land cover
+    else
+       lndcvryr2 = lndcvrmod
+    end if
 
-    call ctem_init(nuluc,newfpat,prefpat,c_clim_time,             &
-                    month,iyear,iday,                             &
-                    lndcvryr2,lndcvrmod,lndcvr_offset,  &
+    call ctem_init(nuluc,newfpat,prefpat,c_clim_time,      &
+                    month,iyear,iday,lndcvryr2,lndcvrmod,  &
                     lon1,nlat,ijpak,gll)
 
     !--- define agcm coordinates and grid cell area for use in the coupler
@@ -1937,11 +1907,6 @@ program canam
     idd=(imdh-imm*10000)/100
     ihh=imdh-imm*10000-idd*100
     !
-    ! * Update ctem timekeeping variables.
-    !
-    if (lndcvrmod==12345) then
-      lndcvryr2 = iyear + lndcvr_offset ! year for which to get the land cover
-    end if
 
     if (idd*100+ihh == 100) then
       !
@@ -2105,6 +2070,8 @@ program canam
       !
       call getlday(lday,iday)
     end if
+    gmt = float(nsecs)
+    !
 
     if (incd /= 0 .and. iday == mdayt) then
       !
@@ -2113,18 +2080,6 @@ program canam
        call read_chem_forcings(kount, .false., .true., ijpak, ijpakz, lon1, gll, mynode)
       !
     end if
-    !
-    gmt = float(nsecs)
-    day = float(iday)+gmt/daylnt
-    call sdet4(month, day)
-    !
-    !--------------------------------------------------------------------
-    !     * compute the number of timesteps from here to mdayt.
-    !
-    fmday = real(mdayt)
-    if (fmday < day) fmday = fmday + 365.
-    daysm = fmday - day
-    stepsm = daysm * daylnt / delt
     !
     ! * get new ctem vegegation fraction set if have reached
     ! * new mid-month on final coupling step of day.
@@ -2135,54 +2090,14 @@ program canam
                     lndcvryr2, lctem,ictem,ntld,lon1,nlat,ijpak,gll)
     endif
 
-    if (phys_options%with_solvar) then
-        !
-        ! * interpolate solar constant variability to current time step.
-        steps_this_year=mod(kount,nint(steps_per_year))
-        curr_time = iyear+steps_this_year/steps_per_year
-
-        call tsint(solv,curr_time,solvtimes,solvts,12,12,sv_nts)
-    end if
-    !
-    call saving9(icosp)
-    !
-    ! * Abort if first timestep of a run is not a full radiation calculation.
-    ! * This is necessary since we don't save the intermediate instantaneous
-    ! * radiative fluxes or heating rates in the restart !
-    !
-    if (kount <= kstart .and. (.not. lcsw .or. .not. lclw)) then
-      call xit('GCM',-24)
-    endif
-    !
-    ! * Calculate monthly saving frequency for current timestep.
-    call monsav(ismon,iday,delt)
+    ! * Interpolate ghg scenario values, solar constant variability, and
+    ! * intra-annual co2 (if "specified_anncycle_co2_lowlev") to the current time
+    ! * Also set the solar declination for current day, and
+    ! * call saving9() to set the output frequency intervals
+    call phys_curr_step_init(iyear, month, co2_mmr_lowlev, mynode)
     !
     ! * Calculate end of month saving logical switch lsemon
     call emonsav(lsemon,iday,nsecs,delt)
-    !
-    if (interp_ghgts .and. (lsday .or. kount<=kstart)) then
-
-      !--- curr_time is years since 1850
-      !--- this assumes kount=0 corresponds to 00z jan 1, of iyear
-      !--- where iyear is the value of iyear on initial start up
-      steps_this_year=mod(kount,nint(steps_per_year))
-      curr_time = iyear+steps_this_year/steps_per_year
-
-      !--- interpolate ghg scenario values to the current time
-      call interp_ghg_scenario2(curr_time, kount, mynode)
-    endif
-
-    if (phys_options%carbon) then
-       if (phys_options%specified_anncycle_co2_lowlev) then
-        !--- interpolate intra-annual co2 range to current day and add
-        !--- to current daily ppm value.
-        !--- for ppmv->mmr conversion for co2, 1.5188126 = 44. / 28.97
-
-           call interp_specified_anncycle_co2(co2_lowlev_anncycle, &
-                                              delt,gmt,iday,mdayt)
-           co2_mmr_lowlev = 1.5188126*(co2_ppm + 1.e-6*co2_lowlev_anncycle)
-       end if
-    end if
     !
     ! Create the random number seed for the rng
     !
@@ -2223,12 +2138,6 @@ program canam
     !
     call cslm_relax_setup(cslm_tref, cslm_iref, cslm_sbc, kount, gll, &
                           phys_options%relax_lake)
-    !
-    ! * Ensure calculating shortwave radiation if this is a full longwave
-    ! * radiation step, since the full longwave radiation calculation requires
-    ! * ozone, which is calculated at each shortwave radiation step.
-    !
-    if (lclw) lcsw=.true.
     !
     ! * Initialize t-1 fields and write-out t fields at first (forward) timestep.
     !
@@ -3278,7 +3187,7 @@ program canam
     !     * first call saving settings routine again to ensure proper
     !     * logical :: switches set for these fields.
     !
-    call saving9(icosp)
+    call saving9()
     !
     if (agcm_options%timers) then
        call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)

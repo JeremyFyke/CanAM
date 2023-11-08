@@ -664,14 +664,7 @@
   sfrcpal = 1.
     !
   do n = 1,ntrac
-    call pkzeros2(xsfxpak(1,n)  ,ijpak,   1)
-    call pkzeros2(xsfxpal(1,n)  ,ijpak,   1)
     call pkzeros2(xsrfpal(1,n)  ,ijpak,   1)
-    call pkzeros2(xtpfpam(1,n)  ,ijpak,   1)
-    call pkzeros2(xtphpam(1,n)  ,ijpak,   1)
-    call pkzeros2(xtvipak(1,n)  ,ijpak,   1)
-    call pkzeros2(xtvipam(1,n)  ,ijpak,   1)
-    call pkzeros2(xtptpam(1,n)  ,ijpak,   1)
     call pkzeros2(xwf0pal(1,1,n),ijpak,ilev)
     call pkzeros2(xwfmpal(1,1,n),ijpak,ilev)
     !

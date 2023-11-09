@@ -239,7 +239,7 @@ module restart_mod
   use compak
   use radcons_mod, only : co2_ppm, rmco2
   use io_labels,   only : lc,  lg, lo, lf, lair, ls, lh, lx, lsw, llw, &
-                          lct, lgt, lctem, lswt, llwt, lsa, lace, lsad, lsrtotal
+                          lct, lgt, lswt, llwt, lsa, lace, lsad, lsrtotal
 
   !
   implicit none

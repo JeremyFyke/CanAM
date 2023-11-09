@@ -471,8 +471,7 @@ program canam
   ! * Section 0. Read model controls and initialize constants.
   !              Set buffer units and grid slice dimension sizes.
   !
-  !  Open modl.dat and PHYS_PARM input namelists (via the comopen module).
-  canam_settings_iu=newunit(0)
+  !  Open modl.dat, canam and classic input namelists (via the comopen module).
   call open_modl_namelists()
   !
   ! * Initialize Physics configuration options
@@ -482,7 +481,7 @@ program canam
   call agcm_config%initialize(modl_dat_iu, mynode)
   !
   !  Read input namelists (via the comopen module).
-  call read_phys_namelists(canam_settings_iu, mynode, machine)
+  call read_phys_namelists(canam_settings_iu, classic_settings_iu, mynode, machine)
   !
   !  Set buffer units and open input files for reading (via the comopen module).
   call open_io_files(mynode, agcm_options%relax, agcm_options%myrssti, &
@@ -1813,23 +1812,42 @@ program canam
     month=imdh/10000
     iymd = iyear*10000+imdh/100
 
-!   * read ctem an file.
-    call getcteman(nucteman,wetfpak,wetspak,lghtpak, &
-                    month,lon1,nlat,ijpak,gll)
-
-!   * read ctem restart.
-    call restart_ctem(+1, luts, lev, ibuf, iymd, khem)
-
-!   * initialize ctem timekeeping variables.
-    if (lndcvrmod == 12345) then
-       lndcvryr2 = iyear + lndcvr_offset ! year for which we want to get the land cover
+    if (phys_options%agcm_classic) then
+    
+    !   * Read CLASSIC input file for wetland fractions and lightning strikes.
+        call getcteman2(nucteman,wetfpat,wetspat,lightpak, &
+                        lon1,nlat,ijpak,gll)
+    
+    !   * Read CLASSIC restart file.
+        call restart_classic(+1, luts, lev, ibuf, iymd, khem)
+    
+    !   * Read CLASSIC land cover file.
+        call init_pfts(nuluc,newfpat,prefpat,iyear, &
+                       lndcvrmod,lndcvr_offset,     &
+                       lon1,nlat,ijpak,gll)
+    
+    !   * Read CLASSIC population density file. 
+    !   * Use the same year information as for the land cover.
+        call init_popd(nupopd,popdpak,iyear,lon1,nlat,ijpak,gll)
     else
-       lndcvryr2 = lndcvrmod
+    !   * read ctem an file.
+        call getcteman(nucteman,wetfpak,wetspak,lghtpak, &
+                        month,lon1,nlat,ijpak,gll)
+    
+    !   * read ctem restart.
+        call restart_ctem(+1, luts, lev, ibuf, iymd, khem)
+    
+    !   * initialize ctem timekeeping variables.
+        if (lndcvrmod == 12345) then
+           lndcvryr2 = iyear + lndcvr_offset ! year for which we want to get the land cover
+        else
+           lndcvryr2 = lndcvrmod
+        end if
+    
+        call ctem_init(nuluc,newfpat,prefpat,c_clim_time,      &
+                        month,iyear,iday,lndcvryr2,lndcvrmod,  &
+                        lon1,nlat,ijpak,gll)
     end if
-
-    call ctem_init(nuluc,newfpat,prefpat,c_clim_time,      &
-                    month,iyear,iday,lndcvryr2,lndcvrmod,  &
-                    lon1,nlat,ijpak,gll)
 
     !--- define agcm coordinates and grid cell area for use in the coupler
     call coupler_atm_coords(lon_coord,lat_coord,gauss_wgt,cell_area, &
@@ -1897,7 +1915,6 @@ program canam
     idd=(imdh-imm*10000)/100
     ihh=imdh-imm*10000-idd*100
     !
-
     if (idd*100+ihh == 100) then
       !
       ! * Open new files at the beginning of each month
@@ -2018,14 +2035,16 @@ program canam
       !
     end if
     !
-    ! * get new ctem vegegation fraction set if have reached
-    ! * new mid-month on final coupling step of day.
-    !
-    if (gmt == 0. .and. iday == start_days_of_months(month)+14 &
-                .and. lndcvrmod == 12345) then
-      call getctemf (nuluc,newfpat,prefpat,c_clim_time, month,iday, &
-                    lndcvryr2, lctem,ictem,ntld,lon1,nlat,ijpak,gll)
-    endif
+    if (.not. phys_options%agcm_classic) then
+      ! * get new ctem vegegation fraction set if have reached
+      ! * new mid-month on final coupling step of day.
+      !
+      if (gmt == 0. .and. iday == start_days_of_months(month)+14 &
+                  .and. lndcvrmod == 12345) then
+        call getctemf (nuluc,newfpat,prefpat,c_clim_time, month,iday, &
+                      lndcvryr2, lctem,ictem,ntld,lon1,nlat,ijpak,gll)
+      endif
+    end if
 
     ! * Interpolate ghg scenario values, solar constant variability, and
     ! * intra-annual co2 (if "specified_anncycle_co2_lowlev") to the current time
@@ -3448,10 +3467,17 @@ program canam
               pmb, cmb, tmb, esmb, psmb, tracmb, &
               itrspec, ntrspec, ilev, levspec, la)
   !
-!
-! * write out ctem restart.
-!
-  call restart_ctem(-1, nuts, lev, ibuf, iymd, khem)
+  if (phys_options%agcm_classic) then
+  !
+  ! * Write out CLASSIC or ctem restart.
+    call restart_classic(-1, nuts, lev, ibuf, iymd, khem)
+  !
+  else
+  !
+  ! * write out ctem restart.
+    call restart_ctem(-1, nuts, lev, ibuf, iymd, khem)
+  !  
+  end if
 
   !     * restart data is saved on file nurs before ending job.
 

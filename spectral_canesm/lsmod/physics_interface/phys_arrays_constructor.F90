@@ -10,8 +10,8 @@
                                 nwflx, nchl
     use compar,          only : nrmfld, kextt, isdust, isdiag, isdnum
     use msizes,          only : lonsz, ntld, ilev, ilevp2, ilg, ntrac, im
-    use psizes_19,       only : levoz, levox, levsa, icanp1, ictemp1
-    use psizes_19,       only : ictem, ican, ignd, levozc, levwf, levair, nlklm, nrfp
+    use psizes_19,       only : levoz, levox, levsa, icanp1, ictemp1, ictemp2
+    use psizes_19,       only : ictem, ican, ignd, nslopes, levozc, levwf, levair, nlklm, nrfp
     use psizes_19,       only : izpblm, izpblt
     use rdmod,           only : nbs, nbl
 

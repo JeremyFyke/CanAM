@@ -146,8 +146,10 @@
 
 !   if (first_call_L .or. (gmt == 0. .and. lndcvrmod == 12345 .and. &
 !                         iday == start_days_of_months(month)+14 )) then
-   if ((lndcvrmod == 12345) .or. first_call_L) then
-      call getctemf_gem(c_clim_time, iyear, iday, lndcvryr2)
+   if (.not. options%agcm_classic) then
+      if ((lndcvrmod == 12345) .or. first_call_L) then
+         call getctemf_gem(c_clim_time, iyear, iday, lndcvryr2)
+      end if
    end if
 !
 !      * Ensure GHG interpolation can be done at the beginning of restarts

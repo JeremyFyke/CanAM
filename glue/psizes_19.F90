@@ -89,19 +89,31 @@ module psizes_19
   integer, parameter :: ican = 4
   integer, parameter :: icanp1 = ican + 1
   !
-  !     * number of soil layers in class
+  !     * number of soil layers in classic
   !
-  integer, parameter :: ignd = 3
-  real, parameter , dimension(ignd) :: delz = (/0.10,0.25,3.75/)
-  real, parameter , dimension(ignd) :: zbot = (/0.10,0.35,4.10/)
+  integer, parameter  :: ignd_20 = 20
+  real, target, dimension(ignd_20) :: delz_20 = (/0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.2, 0.4, 0.6, 0.8, 1.0, 3.0, 5.0, 10.0, 20.0, 20.0/)
+  real, target, dimension(ignd_20) :: zbot_20 = (/0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.2, 1.6, 2.2, 3.0, 4.0, 7.0, 12.0, 22.0, 42.0, 62.0/)
+  !
+  !     * number of soil layers in class/ctem
+  !
+  integer, parameter :: ignd_3 = 3
+  real, target, dimension(ignd_3) :: delz_3 = (/0.10,0.25,3.75/)
+  real, target, dimension(ignd_3) :: zbot_3 = (/0.10,0.35,4.10/)
+  !
+  integer :: ignd
+  real, pointer, dimension(:) :: delz, zbot
   !
   !     * number of vegetation types
   !
   integer, parameter :: ictem = 9
   integer, parameter :: ictemp1 = ictem + 1
+  integer, parameter :: ictemp2 = ictem + 2 ! iccp2 in classicParams (classic)
 
   integer, dimension(4), parameter :: nol2pfts = (/ 2, 3, 2, 2 /)
   integer, parameter :: l2max = 3
+  !
+  integer, parameter :: nslopes = 8
   !
   !     * maximum number of lake levels in cslm.
   !

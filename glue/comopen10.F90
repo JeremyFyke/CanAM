@@ -55,8 +55,9 @@
   ! * putggb3 to use kount in ibuf(2) even when running with multi-year
   ! * date-time stamp (ie when running with interactive ocean).
   !
-  integer, parameter :: modl_dat_iu = 5        !< modl.dat unit number
-  integer            :: canam_settings_iu = 0  !< canam_settings unit number
+  integer, parameter :: modl_dat_iu = 5         !< modl.dat unit number
+  integer            :: canam_settings_iu = 0   !< canam_settings unit number
+  integer            :: classic_settings_iu = 0 !< classic_settings unit number
 
   integer, parameter :: npgg   = 0
   integer, parameter :: nusp   = 11
@@ -134,6 +135,7 @@
   integer :: nutp = 0
   integer :: nucteman = 0
   integer :: nuluc    = 0
+  integer :: nupopd   = 0
   integer :: nuts     = 0
   integer :: nurt     = 0
   integer :: nusv     = 0
@@ -145,8 +147,11 @@
   contains
 
   subroutine open_modl_namelists()
+
+   use agcm_types_mod,    only : phys_options
    implicit none
 
+   integer, external :: newunit
    logical :: ok
 
    open(modl_dat_iu, file='modl.dat')
@@ -154,6 +159,7 @@
    ! Namelists for physical parameters for the AGCM including branching
    ! switches for physics, adjustable parameters
    inquire(file='canam_settings', exist=ok)
+   canam_settings_iu=newunit(modl_dat_iu)
    write(6, *) 'CanAM namelist settings file unit: ', canam_settings_iu
    if (ok) then
      open(canam_settings_iu, file='canam_settings', form='formatted', action='READ')
@@ -162,10 +168,22 @@
      call xit("COMOPEN", -1)
    end if
 
+   ! Namelists for CLASSIC: classic_settings is a concatenation of 
+   ! CLASSIC namelists from the job options and run parameters files.
+   ! Note: When CLASS/CTEM is no longer needed, should xit if file is missing.
+   inquire(file='classic_settings', exist=ok)
+   classic_settings_iu=newunit(canam_settings_iu)
+   if (ok) then
+     open(classic_settings_iu,file='classic_settings',form='formatted', action='READ')
+   else
+     write(6,*)'Namelist file classic_settings is missing.'
+     !call xit("COMOPEN", -2)
+   end if
+
    return
   end subroutine open_modl_namelists
 
-  subroutine read_phys_namelists(phys_nml_iu, mynode, machine)
+  subroutine read_phys_namelists(phys_nml_iu, classic_nml_iu, mynode, machine)
    use agcm_types_mod,    only : phys_options
    use agcm_types_mod,    only : phys_diag
    use tracers_defs_mod,  only : tracers_nml_input
@@ -174,6 +192,7 @@
    implicit none
 
    integer, intent(in)  :: phys_nml_iu
+   integer, intent(in)  :: classic_nml_iu
    integer, intent(in)  :: mynode
    integer, intent(in)  :: machine
 
@@ -183,6 +202,11 @@
   ! * canam_settings namelist in the canam_settings file.
    call init_phys_parm(phys_nml_iu, mynode)
   !
+   if (phys_options%agcm_classic) then
+     ! * Set land-surface parameters and options for CLASSIC via the classic_settings namelist.
+     call init_classic_parm(classic_nml_iu)
+   end if
+   
   ! * read the aerosol, co2, ghg, ozone, and stratospheric aerosol scenarios namelist
    call init_em_scenarios(phys_nml_iu, mynode)
 
@@ -325,6 +349,11 @@
 !
    nuluc=newunit(70)
    open(nuluc, file='LNDCVR18502100', form='UNFORMATTED')
+!
+!     * open the classic population density input file.
+!
+   nupopd=newunit(70)
+   open(nupopd, file='POPULATION_DENSITY', form='UNFORMATTED')
 !
 !     * assign the output ctem restart file unit number,
 !     * for "OUTTS", ie "..._ts".

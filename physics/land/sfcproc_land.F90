@@ -227,9 +227,24 @@
 
   if (phys_options%agcm_classic) then
 
-    ! call classic_interface()
-    print *,'call classic_interface not yet supported'
-    stop
+    call classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
+                           qgrot, qgrow, cdhrow, cdmrow, efrow,             &
+                           fcrol, fgrol, fcsrol, fgsrol,                    &
+                           sfctrow, sfcqrow, sfcurow, sfcvrow, sfchrow,     &
+                           znrol, hmfnrol, ilmorow, uerow,                  &
+                           ulrow, vlrow, vmodl, gustrol, co2row,            &
+                           dlonrow, bsfrac, smfrac, gtrowl, snorowl, fnrol, &
+                           vmodsbs, gtrowbs, ustarbs, cdml,                 &
+                           fcanrow, lnz0row, tarow, qarow,                  &
+                           zrfmrow, zrfhrow, prerow, smltrol, presrow,      &
+                           radj, arearow, depbrox, zdmrow, zdhrow, zbldrow, &
+                           vpdrow, tadprow, padrrow, rhoarow, rhsirow,      &
+                           rpcprow, trpcrow, spcprow, tspcrow,              &
+                           lfsdbrot, lfsfbrot, lfssbrot,                    &
+                           kstart, kount, gmt, delt, iday, il1, il2,        &
+                           savebeg, saverad, save3hr,                       &
+                           asvdrot, asidrot)
+                           !vddprox, vdsfrox, phys_options%gas_chem)        ! For gas-phase chemistry, not supported yet.
 
   else
 

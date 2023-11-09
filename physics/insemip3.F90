@@ -40,7 +40,7 @@
   use agcm_types_mod,   only: phys_arrays_type
   use agcm_types_mod,   only: phys_options
   use agcm_types_mod,   only: phys_diag
-  use psizes_19,        only: ilev, levair, levwf, ntrac, ican
+  use psizes_19,        only: ilev, levair, levwf, ntrac, ican, ntld
   use phys_consts,      only: grav
   use tracers_info_mod, only: modl_tracers, ico2, iso2, ibco, ibcy,  ioco, iocy, co2_xsfxcorr
   use sdemi,            only: sue1, sue2, sue3, sue4
@@ -170,6 +170,24 @@
   !=======================================================================
   !     * inject general tracer.
   !
+  pa%xsfxrow = 0.0
+  if (phys_options%carbon .and. (.not. phys_options%specified_co2) .and. &
+      mod(kount, isbeg) == 0) then
+     pa%xsfxrow(il1:il2, ico2) = pa%xsfxrow(il1:il2, ico2) + pa%eco2row(il1:il2)
+     !       
+     !* Add CO2 flux from coupler over non-land (fcoorow > 0.0 only if the coupler's
+     !  biogemchemistry option is set).      
+     pa%xsfxrow(il1:il2, ico2) = pa%xsfxrow(il1:il2, ico2) + pa%fcoorow(il1:il2) * &
+                                (1. - pa%flndrow(il1:il2) - pa%flkurow(il1:il2))
+     !       
+     ! * Add co2 flux from CTEM to that (passed from the coupler) for the ocean.
+     !       
+     do nn = 1, ntld
+        pa%xsfxrow(il1:il2, ico2) = pa%xsfxrow(il1:il2, ico2) + &
+                               (pa%fcolrot(il1:il2, nn) * 0.044011) * pa%farerot(il1:il2, nn)
+     end do
+  end if
+  
   facsf = dtadv * grav
   do nn = 1, ntrac
     xmmr = modl_tracers(nn)%bndc * modl_tracers(nn)%mw / air_mwg

@@ -1348,29 +1348,31 @@ module restart_mod
       call rpkphs4(lu,sfrcpal(1,1,n),ilev,ibuf,lonsl,nlat,ilat,lev,lh)
     end do ntrac_loop2
 
-    !--- read the label at the current file pointer then reposition
-    !--- the pointer at the start of this label
-    call fbuffin (-lu,jbuf,-8,kk,klen)
-    if (kk>=0) call print_ibufbad(jbuf(3), -7)
-    backspace (lu)
-
-    if (jbuf(3)/=nc4to8("ECO2")) then
-      !--- if eco2 is missing from the restart then
-      !--- all 2 fields associated with co2 emissions
-      !--- are missing. copy the pal array into the pak
-      !--- array (ie the pal arrays only is read in section 0
-      ! since kount/=0).
-      eco2pak(:)=eco2pal(:)
-    else
-      !--- otherwise read the 2 fields from the restart as usual.
-
-      ibuf(3) = nc4to8("ECO2")
-      call rpkphs4(lu,eco2pak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-      ibuf(3) = nc4to8("ECOL")
-      call rpkphs4(lu,eco2pal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    end if ! jbuf
+    if (phys_options%carbon .and. (.not. phys_options%specified_co2) ) then
+      !--- read the label at the current file pointer then reposition
+      !--- the pointer at the start of this label
+      call fbuffin (-lu,jbuf,-8,kk,klen)
+      if (kk>=0) call print_ibufbad(jbuf(3), -7)
+      backspace (lu)
+      
+      if (jbuf(3)/=nc4to8("ECO2")) then
+        !--- if eco2 is missing from the restart then
+        !--- all 2 fields associated with co2 emissions
+        !--- are missing. copy the pal array into the pak
+        !--- array (ie the pal arrays only is read in section 0
+        ! since kount/=0).
+        eco2pak(:)=eco2pal(:)
+      else
+        !--- otherwise read the 2 fields from the restart as usual.
+      
+        ibuf(3) = nc4to8("ECO2")
+        call rpkphs4(lu,eco2pak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+      
+        ibuf(3) = nc4to8("ECOL")
+        call rpkphs4(lu,eco2pal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+      
+      end if ! jbuf
+    end if
 
     ibuf(3) = nc4to8("QWF0")
     call rpkphs4(lu,qwf0pal,ilev,ibuf,lonsl,nlat,ilat,lev,lh)
@@ -3027,11 +3029,13 @@ module restart_mod
       call wpkphs4(lu,sfrcpal(1,1,n),ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
     end do
 
-    ibuf(3) = nc4to8("ECO2")
-    call wpkphs4(lu,eco2pak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
+    if (phys_options%carbon .and. (.not. phys_options%specified_co2) ) then
+      ibuf(3) = nc4to8("ECO2")
+      call wpkphs4(lu,eco2pak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
-    ibuf(3) = nc4to8("ECOL")
-    call wpkphs4(lu,eco2pal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
+      ibuf(3) = nc4to8("ECOL")
+      call wpkphs4(lu,eco2pal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
+    end if
 
     ibuf(3) = nc4to8("QWF0")
     call wpkphs4(lu,qwf0pal,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)

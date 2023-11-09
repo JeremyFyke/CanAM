@@ -622,14 +622,11 @@ program canam
   real :: bwgkt
   real :: co2_mmr_lowlev
   real :: day
-  real :: daysm
-  real :: deltc
   logical :: dofiltr
   real :: dt
   real :: dzg
   real :: facg
   real :: fc
-  real :: fmday
   real :: fp
   real :: fps
   real :: fs
@@ -641,11 +638,9 @@ program canam
   integer :: idd
   integer :: ihh
   integer :: ij
-  integer :: ijend
   integer :: ijpak
   integer :: ijpakx
   integer :: ijpakz
-  integer :: ijst
   integer :: il1
   integer :: il1z
   integer :: il2
@@ -689,14 +684,10 @@ program canam
   integer :: m
   integer :: maxc
   integer :: maxlot
-  integer :: mdaytx
-  integer :: mdaytx1
   integer :: mm
   integer :: mn
   integer :: mnk
   integer :: mon
-  integer :: monx
-  integer :: monx1
   integer :: n
   integer :: n_iseed
   integer :: na
@@ -729,7 +720,6 @@ program canam
   real :: secm2
   real :: secm3
   real :: secm4
-  real :: stepsmx
   real :: tficq
   real :: tref
   real :: twodti
@@ -1991,59 +1981,6 @@ program canam
       write(6,6012) kount,(secm2-secm1)*1000.
     end if
 
-    xsfxpak = 0.0
-    
-    if (phys_options%carbon .and. (.not. phys_options%specified_co2)) then
-!
-!     * obtain interpolated co2 surface emissions to current timestep and
-!     * add to "XSFX" array.
-!
-!     * for anthropogenic emissions, since mdayt is not changed until
-!     * call to routine "GETMDAYT" further down, call this with the coupling
-!     * "DELT" and with dummy names for other variables before calling "INTFLD",
-!     * to preserve the integrity of the subsequent call.
-!
-       mdaytx=mdayt
-       if (incd/=0 .and. iday==mdayt) then
-        call getmdayt(mdaytx,mdaytx1,iday,monx,monx1)
-       end if
-!
-       gmt=float(nsecs)
-       ijst=1
-       ijend=lonsl*ilat
-       deltc=real(isbeg)*delt
-       !--------------------------------------------------------------------
-       !     * compute the number of timesteps from here to mdaytx.
-       fmday = real(mdaytx)
-       day = float(iday) + gmt / daylnt
-       if (fmday < day) fmday = fmday + 365.
-       daysm = fmday - day
-       stepsmx = daysm * daylnt / deltc
-       call intfld(eco2pak, eco2pal, ijst, ijend, ip0j, stepsmx)
-!
-       do i=1,lonsl*ilat
-         xsfxpak(i,ico2) = eco2pak(i)
-       end do
-
-       if (agcm_options%biogeochem) then
-!
-!   * add co2 flux from coupler over non-land.
-!
-          do i=1,lonsl*ilat
-            xsfxpak(i,ico2) = xsfxpak(i,ico2) + &
-                              fcoopak(i)*(1.-flndpak(i)-flkupak(i))
-          end do
-       end if
-!
-!   * add co2 flux from ctem to that (passed from the coupler) for the ocean.
-!
-       do m=1,ntld
-          do i=1,lonsl*ilat
-             xsfxpak(i,ico2) = xsfxpak(i,ico2) + &
-                               (fcolpat(i,m)*0.044011)*farepat(i,m)
-          end do
-       end do
-    end if
 #endif
   !---------------------------------------------------------------------
   if (agcm_options%timers) then
@@ -3180,8 +3117,7 @@ program canam
     !     * this is also used generally for ctem output and restart data.
     !
     imdho=imdh
-    call gcmtym2x(iday,kount,ndays,nsecs,kfinal,ktotal, &
-                      delt,incd,lday,sec2)
+    call gcmtym2x(iday, kount, ndays, nsecs, delt, incd, lday, sec2)
     !
     !     * save accumulated fields if requested.
     !     * first call saving settings routine again to ensure proper

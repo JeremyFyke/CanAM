@@ -74,6 +74,11 @@ IF_BLOCK(options%mam)
   MKARR2DN(tdnyrow,          tdnypak,              ILG,ILEV              , TDNY, y component of non-oro gravity wave tendency [m/sec2]                                  ,  p, 0, 0, )
   MKARR2DN(rhogrow,          rhogpak,              ILG,ILEV              , RHOG, density as seen in non-oro gravity wave scheme [kg/m3]                                 ,  p, 0, 0, )
 IF_BLOCK_END
+IF_BLOCK(options%carbon .and. (.not. options%specified_co2))
+  MKARR1DN(eco2rol,          eco2pal,              ILG                   , ECOL, Mid-month CO2 surface emissions [m3/m3{VMR}]                                           ,  p, 0, 1, IN= CO2)
+  MKARR1DN(eco2row,          eco2pak,              ILG                   , ECO2, Time-interpolated CO2 Surface emissions [m3/m3{VMR}]                                   ,  p, 0, 1, )
+IF_BLOCK_END
+  MKARR1DN(fcoorow,          fcoopak,              ILG                   , FCOO, CO2 flux over ocean tile [Kg/{m2-sec}]                                                 ,  p, 0, 0, )
   MKARR1DN(begirol,          begipal,              ILG                   , BEGI, Net surface energy flux {positive downward} over seaice tile [W/m2]                    ,  p, 0, 0, )
   MKARR1DN(begkrol,          begkpal,              ILG                   , BEGK, Net surface energy flux {positive downward} over unresolved lake tile [W/m2]           ,  p, 0, 0, )
   MKARR1DN(beglrol,          beglpal,              ILG                   , BEGL, Net surface energy flux {positive downward} over land tiles [W/m2]                     ,  p, 0, 0, )

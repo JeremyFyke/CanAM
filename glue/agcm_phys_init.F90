@@ -19,6 +19,12 @@
   use chem_params_mod,   only : jpnjt1, jpnjt2, jpnalb, jpntpl, jpntsza, jpntoz, &
                                 jpidx1, jpidx2, qralb, qo3srat, qo3c, qpref, &
                                 qzenang, rjvtab1, rjvtab2, dp
+  use psizes_19,         only : ntld, icanp1, ictem, ictemp1, ictemp2, ignd, l2max, ilg, ilgl                                
+  ! To avoid name conflicts between CanAM and CLASSIC modules, variables
+  ! with the same name are referenced locally from CanAM modules with
+  ! an underscore appended to the name.
+  use classicParams,     only : ican_ => ican, icc, l2max_ => l2max, icp1, iccp1, iccp2, &
+                                ignd_ => ignd, nlat, nmos, ilg_ => ilg, nbs_ => nbs
 
   implicit none
 
@@ -255,6 +261,30 @@
   if (phys_options%with_solvar) then
       call read_solar_variability(nusv, mynode)
   endif
+
+  if (phys_options%agcm_classic) then
+  !--- Check to ensure that equivalent parameters defined independently
+  !    for CanAM and CLASSIC have the same values.
+  !    In the future, consider using defining these in one place.
+
+  ! Number of PFTs considered by the physics subroutines. 
+  !ican = 4 
+  ! Number of CTEM level PFTs.
+  !icc = 9 
+  ! Maximum number of level 2 CTEM PFTs. This is the maximum number of CTEM PFTs associated with a single CLASS PFT.
+  !l2max = 3 
+     nlat  = ilg
+     nmos  = ntld
+     ilg_  = ilgl
+     ignd_ = ignd
+     nbs_  = nbs
+     if (ican  /= ican_)   call xit('AGCM_PHY_INIT:CLASSIC', -1)
+     if (icc   /= ictem)   call xit('AGCM_PHY_INIT:CLASSIC', -2)
+     if (l2max /= l2max_)  call xit('AGCM_PHY_INIT:CLASSIC', -3)
+     if (icp1  /= icanp1)  call xit('AGCM_PHY_INIT:CLASSIC', -4)
+     if (iccp1 /= ictemp1) call xit('AGCM_PHY_INIT:CLASSIC', -5)
+     if (iccp2 /= ictemp2) call xit('AGCM_PHY_INIT:CLASSIC', -6)
+  end if
 
   return
  end subroutine agcm_phys_init

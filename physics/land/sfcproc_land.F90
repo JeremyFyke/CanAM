@@ -241,7 +241,8 @@
                            vpdrow, tadprow, padrrow, rhoarow, rhsirow,      &
                            rpcprow, trpcrow, spcprow, tspcrow,              &
                            lfsdbrot, lfsfbrot, lfssbrot,                    &
-                           kstart, kount, gmt, delt, iday, il1, il2,        &
+                           lc_isndrot, lc_igdrrot,                          &
+                           kstart, kount, gmt, delt, iday, il1, il2, jlat,  &
                            savebeg, saverad, save3hr,                       &
                            asvdrot, asidrot)
                            !vddprox, vdsfrox, phys_options%gas_chem)        ! For gas-phase chemistry, not supported yet.
@@ -326,12 +327,12 @@
                     !
                     ! For gas-phase chemistry, if needed:
                     vddprox, vdsfrox, phys_options%gas_chem)
-                    !
-  end if
 
+  end if
+  
   ! Save isndrot and igdrrot indices
   pa%isndrot(il1:il2, :, :) = real(lc_isndrot(il1:il2, :, :))
   pa%igdrrot(il1:il2, :)    = real(lc_igdrrot(il1:il2, :))
-
+  !
   return
   end subroutine sfcproc_land

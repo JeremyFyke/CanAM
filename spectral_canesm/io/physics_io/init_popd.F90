@@ -12,7 +12,7 @@ subroutine init_popd(nupopd,popdpak,iyear,nlon,nlat,ijpak,gg)
   !
   !     * Read in population density.
   !
-  use ctemStateVars, only : c_switch
+  use classicParams, only : c_switch
   !
   implicit none
   !

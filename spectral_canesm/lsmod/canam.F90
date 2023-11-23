@@ -609,6 +609,7 @@ program canam
                           f113_ppm, f114_ppm
   use ctem_time,   only : c_clim_time, month, lndcvryr2
   use sdet_mod,    only : sdet4
+  use classicParams, only: delt_ => delt
   implicit none
 
   integer, intent(in) :: intsize
@@ -2207,6 +2208,9 @@ program canam
            co2_mmr_lowlev = 1.5188126*(co2_ppm + 1.e-6*co2_lowlev_anncycle)
        end if
     end if
+  
+    ! Set delt used in CLASSIC routines.
+    delt_ = delt 
     !
     ! Create the random number seed for the rng
     !

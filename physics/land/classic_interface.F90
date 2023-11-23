@@ -41,9 +41,9 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   !use vdep_mod,        only : vdep2
 
   use mainCore,           only : main_core_driver
-  use classicParams,      only : rsmn, qa50, vpda, vpdb, psga, psgb, delt_ => delt
-  use ctemStateVars,      only : vrot, vgat, tracer, c_switch, ctem_tile, initRowVarsBioGeoChem, resetMosaicAccum
-  use classStateVars,     only : class_gat, class_rot, initRowVarsPhysics
+  use classicParams,      only : rsmn, qa50, vpda, vpdb, psga, psgb, c_switch
+  use ctemStateVars,      only : veg_rot, veg_gat, ctem_tile_level, tracersType, resetMosaicAccum
+  use classStateVars,     only : class_gather, class_rotated
   use landuseChange,      only : initializeLandCover
   use classGatherScatter, only : classGatherPrep
   use generalUtils,       only : findDaylength, findPermafrostVars
@@ -221,6 +221,13 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   integer :: ndays_in_month
   real    :: fraction_month
 
+  ! CLASSIC state variables
+  type(class_gather(ilgl, ignd, nbs))       :: class_gat
+  type(class_rotated(ilg, ntld, ignd, nbs)) :: class_rot
+  type(veg_rot(ilg, ntld, ignd))            :: vrot
+  type(veg_gat(ilgl, ignd))                 :: vgat
+  type(tracersType(ilg, ntld, ignd, ilgl))  :: tracer
+  type(ctem_tile_level(ilg, ignd))          :: ctem_tile
   ! =================================================================================
 
   associate(ilmos => class_gat%ilmos, jlmos => class_gat%jlmos)
@@ -236,9 +243,9 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   
     if ( kount == kstart ) then
       !> Initialize variables in preparation for the run
-      call initRowVarsBioGeoChem
-      call initRowVarsPhysics 
-      call resetMosaicAccum
+      call vrot%initRowVarsBioGeoChem()
+      call class_rot%initRowVarsPhysics(ntld,ilg) 
+      call resetMosaicAccum(vgat, ctem_tile, ilgl, ignd)
     end if
   
     !> The daily averaging counter NCOUNT is set to 1, and the total number of
@@ -274,9 +281,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   
     ! Variables set in this section are stored via derived types defined in modules, Although they are not used
     ! explicitly in this routine, they need to initialized before being used in other routines.
-  
-    ! Set delt used in CLASSIC routines.
-    delt_ = delt 
 
     do l=1,ican
       rsmnrot(:,:,l) = rsmn(l)
@@ -681,7 +685,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
         pa%newfrot(:,:,i) = pa%newfrot(:,:,i) * veg_mask(:,:)
       end do
       vrot%fcancmx  = pa%prefrot
-      call initializeLandCover    
+      call initializeLandCover(vrot, class_rot)    
     else
       class_rot%fcanrot = pa%fcanrot                  !< real, dimension(:,:,:) : 
       vrot%fcancmx      = pa%fcancrot                 !< real, dimension(:,:,:) :
@@ -693,16 +697,17 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     ! * Call CLASSIC.
     !***********************************************************************
   
-    call main_core_driver(il2,nml,nday,ncount,iday,lastDOY,leapnow,N)
+    call main_core_driver(class_gat, class_rot, vrot, vgat, ctem_tile, tracer, &
+                          il2,nml,nday,ncount,iday,lastDOY,leapnow,N)
 
     if (ncount == nday) then
 
       ! Reset mosaic accumulator arrays.
-      if (c_switch%ctem_on) call resetMosaicAccum
+      if (c_switch%ctem_on) call resetMosaicAccum(vgat, ctem_tile, ilgl, ignd)
 
       ! Determine the active layer depth and depth to the frozen water table.
       ! This only occurs once per day since they don't change rapidly.
-      call findPermafrostVars(ntld, il2, iday)
+      call findPermafrostVars(ntld, il2, iday, class_rot, class_gat)
 
     end if
   

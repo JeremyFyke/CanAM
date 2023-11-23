@@ -918,15 +918,12 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     !
     do l = msg + 1,ilev - 1
       do k = 1,lengath
-        eu(k,ilev) = eu(k,ilev)*zfg(k,ilev)*dsrg(k,ilev)/dp(k,ilev)        
-        du(k,l) = du(k,l) * (zfg(k,l) - zfg(k,l + 1)) * dsrg(k,l)/dp(k,l)
+         du(k,l) = du(k,l) * (zfg(k,l) - zfg(k,l + 1)) * dsrg(k,l)/dp(k,l)
       end do
     end do ! loop 185
     !
     do k = 1,lengath
-      eu(k,ilev) = eu(k,ilev)*zfg(k,ilev)*dsrg(k,ilev)/dp(k,ilev)      
-
-      du(k,ilev) = du(k,ilev) * zfg(k,ilev) * dsrg(k,ilev)/dp(k,ilev)
+       du(k,ilev) = du(k,ilev) * zfg(k,ilev) * dsrg(k,ilev)/dp(k,ilev)
     end do ! loop 188
     !
     if (trim(scheme_deep_conv) == "AED" ) then
@@ -934,7 +931,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
                   qhat,shat,dp,qstpg,zfg,ql,dsubcld,mb,qdb,sdb,dsrg, &
                   ug,vg,betau,betad,capeg,tlg,lclg,lelg,jt,maxg,j0, &
                   delt,ilev,ilg,1,lengath,msg,capelmt,              &
-                  ms,rs,sdet,sdhat,qdet,qdhat,qld,qicd)
+                  mscbg,rs,sdet,sdhat,qdet,qdhat,qld,qicd)
     else if (trim(scheme_deep_conv) == "ZM" ) then 
         call closur10(qg,tg,pg,zg,sg,tpg,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
                   qhat,shat,dp,qstpg,zfg,ql,dsubcld,mb,qdb,sdb,dsrg, &

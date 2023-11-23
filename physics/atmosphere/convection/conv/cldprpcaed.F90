@@ -167,6 +167,7 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   !aug23***
   real :: hdens
   real :: ddragf
+  real :: rmfac
   logical :: dyndrag
   logical :: dynent
 !***
@@ -310,7 +311,7 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   c0Sund  = ap_deep_conv_c0sund
   dragfac = ap_deep_conv_dragfac
   qlthres = ap_deep_conv_qlthres
-  !aug23**  vmasfc  = ap_deep_conv_vmasfc
+  vmasfc  = ap_deep_conv_vmasfc
   ddragfc=0.5+vmasfc
 !**
 
@@ -570,7 +571,9 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
 !c*    set updraft launch level conditions
 !c*
      vvsq(il,jb(il))=vvel(il)**2
-     
+     !aug28
+     rmfac=(2.*rmf/max(rmf-1,0.001))**(rmf/(1.+rmf))
+     zbref(il)=min(zbref(il),rmfac*zf(il,jb(il)))
      mfb(il)= (zf(il,jb(il))/zbref(il))**1./rmf
      epsmax=((1.+rmf)*mfb(il)/ &
             (rmf*zbref(il)*(rmf-1.+2.*(mfb(il)**(1.+rmf)))))
@@ -779,28 +782,39 @@ wexfac=befscal*dreff
 !*
 !*         correction step 
 !*
-           if(zf(il,j) <= zbref(il)) then
+           if(zf(il,j) <= max(zbref(il), zf(il,jlcl(il)) )) then
               deltfm=0.0
            else    
 !*
 !* get corrected mass flux at the upper interface and updraft properties
-!* if required
+!* if dynamical entrainment is active.
 !*          
               fmtest=mu(il,j+1)*dfafc*famult 
               deltfm=fmtest-mu(il,j)
               if(deltfm > 0.) then
+!aug24
+                if(zf(il, j) > zbref(il)) then
+                dynent=.true.
+                end if
+!aug24
 !*
 !* limit the dynamical component of the entrainment to the region above the lfc of cloudy air
 !*
                  if((j < jlfc(il)) .and. (zf(il,j) > zbref(il)))  then 
+                  if(dynent) then
                     mu(il,j)=fmtest 
                     eutst= (mu(il,j)-mu(il,j+1))/dz(il,j)
                     eu(il,j)=max(eu(il,j),eutst) 
-                 else 
+                  else 
                     famult=mu(il,j)/fmtest
                     dfarea(il,j)=famult*dfarea(il,j+1) 
                     famult=1. 
-                 end if
+                  end if
+                 else
+                  famult=mu(il,j)/fmtest
+                  dfarea(il,j)=famult*dfarea(il,j+1) 
+                  famult=1. 
+                end if
                  fmbar=0.5*(mu(il,j)+mu(il,j+1))
                  summf(il)=summf(il)+dz(il,j)*fmbar
               else
@@ -811,6 +825,9 @@ wexfac=befscal*dreff
                  fmbar=0.5*(mu(il,j)+mu(il,j+1))
                  summf(il)=summf(il)+dz(il,j)*fmbar
                  du(il,j)=max(fmexp-mu(il,j),0.)/dz(il,j)
+                 if (du(il, j) > 0.0) then
+                 dyndrag=.true.
+                 end if
               end if
 !*
 !* correction step for updraft properties for enhanced entrainment  

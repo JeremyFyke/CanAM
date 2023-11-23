@@ -9,7 +9,7 @@ subroutine closur10aed(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
                     qhat,shat,dp,qstp,zf,ql,dsubcld,mb,qdb,sdb,dsr, &
                     ug,vg,betau,betad,cape,tl,lcl,lel,jt,mx,j0, &
                     delt,ilev,ilg,il1g,il2g,msg,capelmt,       &
-                    ms,rs,sdet,sdhat,qdet,qdhat,qld,qicd)
+                    mscb,rs,sdet,sdhat,qdet,qdhat,qld,qicd)
 
   use phys_consts, only : grav, rgas, cpres, eps1, t1s, hs, hv
   use phys_parm_defs, only : ap_alf,                &  
@@ -69,8 +69,7 @@ subroutine closur10aed(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
   integer, intent(in),dimension(ilg) :: jt !< Index of the top of the convective layer \f$[1]\f$
   integer, intent(in),dimension(ilg) :: mx !< Base level index \f$[1]\f$
   integer, intent(in),dimension(ilg) :: j0 !< Index of the level of the base of the detrainment layer \f$[1]\f$
-
-  real, intent(inout)  , dimension(ilg) :: ms !< 
+  real, intent(inout)  , dimension(ilg) :: mscb !< 
   real, intent(inout)  , dimension(ilg) :: rs !< 
   real, intent(inout)  , dimension(ilg,ilev) :: sdet  
   real, intent(inout)  , dimension(ilg,ilev) :: sdhat 
@@ -187,23 +186,30 @@ subroutine closur10aed(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
   real, parameter :: shpar = 5.0 
   real :: gffac 
   real, parameter :: wrkmin = 1.0 
-  real :: wrkthres     ! Minimum work funciton threshold for the onset of convection
+  real :: wrkthres                 ! Minimum work funciton threshold for the onset of convection
   real, parameter :: rsmin = 0.1
   real :: cvelsc
-  real, parameter :: zero = 0.
-
+  real, parameter :: tscalfac = 2.0
+  real, parameter :: rgm=3./4.
+  real, parameter :: rhm=1.0
+  
   logical :: switch_yppr
   logical :: switch_modyp
   logical :: switch_genclosdyn
   logical :: switch_genclosfix 
+  logical :: blswitch
+  
   real, parameter :: mfref = 0.01   !
   real :: lambda   ! proportionality relating mass base flux to vertically integrated convective kinetic energy
   real :: taudis   ! Dissipation time scale
   real :: pwr      ! power of the relationship K ~ m_b ** (1+pwr) -> Ca: For now should be fixed
                    ! at 1./3. but in the future it should be made an adjustable parameter
+
+  real :: tauref
   real :: fac1 
   real :: fac2  
   real :: fac3
+  real :: blfac
   
   ! Set adjustable parameters:
   
@@ -211,6 +217,7 @@ subroutine closur10aed(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
   pwr      = ap_deep_conv_yp_pwr
   taudis   = ap_deep_conv_taudis
   wrkthres = ap_deep_conv_wrkthres
+  blfac= 0.5
 
   !---------------------------------------------------------------------------
   ! cc   *************************************************************
@@ -229,6 +236,7 @@ subroutine closur10aed(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
   switch_modyp=.true.
   switch_genclosdyn=.false.
   switch_genclosfix=.false.
+  blswitch = .false.
   gffac = gamma(1.+1./shpar)
   
   !
@@ -316,6 +324,9 @@ subroutine closur10aed(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
         svu=su(il,j)+that(il,j)*(.608*qu(il,j)-ql(il,j))
         dsv=svu-svhat
         wrkint= rgas*mu(il,j)*dsv
+        svd=sd(il,j)+that(il,j)*0.608*qd(il,j)
+        dsv=svd-svhat
+        wrkint=wrkint+rgas*max(md(il, j)*dsv,0.) 
         workfn(il)=workfn(il)+wrkint*log(p(il,j)/p(il,j-1))  
       end if
     end do
@@ -448,7 +459,7 @@ subroutine closur10aed(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
     do il = il1g,il2g
       mb(il)      = 0.
       dltaa = - 1. * (cape(il) - capelmt)
-      if (dadt(il) /= 0.)     mb(il) = max(dltaa/tau/dadt(il),zero)
+      if (dadt(il) /= 0.)     mb(il) = max(dltaa/tau/dadt(il),0.)
     end do ! loop 350
     !
   else  ! New prognostic closure -> In the future make it possible to run with old Scinocca 2004 scheme
@@ -476,21 +487,38 @@ subroutine closur10aed(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
          
           if(mb(il) > 0.0 .or. workfn(il)>= wrkthres) then
             if(switch_modyp) then 
-                !!! Modified YP version with dynamical time scale
-                phi = exp(-(fac1**shpar))
-                tscaldyn=sqrt((bdens*cdepth**3)/(lambda*mfref))
-                !   Pure dynamical time scale version version
-                fac1=0.5*delt/tscaldyn
-                fac2=1.-0.5*delt*(phi*workfn(il)/lambda)
-                fac3=(0.5/fac1)*(-fac2+sqrt(fac2**2+4.*fac1*rs(il)))
+!!oct18                phi = exp(-(fac1**shpar))
+!!oct18                tscaldyn=sqrt((bdens*cdepth**3)/(lambda*mfref))
+!!oct18                !   Pure dynamical time scale version version
+                !!! Modified YP version with new adaptive time scale and revised A/E function
+                !!! Euler-backward time stepping for the transformed mass flux variable 
+                !!nov12                phi=0.5*(1.0+tanh(workfn(il)/wrkthres-wrkthres/workfn(il)))
+                fac1=workfn(il)/wrkthres-wrkthres/workfn(il)
+                if(blswitch) then
+                   fac2=(mscb(il)/mfref)-mfref/max(mscb(il), 1.e-6)
+                   phi=0.5*(1.+tanh(fac1))*(1.+blfac*tanh(fac2))/(1.+blfac)
+                else
+                   phi=0.5*(1.+tanh(fac1))
+                end if
+!nov9
+                fac1=(((mfref*phi*workfn(il)/bdens)**(1./3.))/cdepth)**rgm
+                fac2=(workfn(il)*phi/lambda)**(1.-rgm)
+                tscaldyn=1/(fac1*fac2)
+                tauref = sqrt((bdens*cdepth**3)/(lambda*mfref))
+                fac1=(rgm*rhm/3.)*delt/tscaldyn
+                fac2=(rgm/3.)*delt*(workfn(il)*phi/lambda-(1.-rhm)/tauref)-1.
+                fac3=(0.5/fac1)*(fac2+sqrt(fac2**2+4.*fac1*rs(il)))
                 rs(il)=fac3
-                mb(il)=phi*mfref*rs(il)**2
-
+                mb(il)=phi*mfref*rs(il)**(3/rgm)
+                fac1=mb(il)/(mscb(il)+mb(il))
+                mscb(il)=mscb(il)*(1.-fac1)
+!nov9
             end if
             if(switch_genclosdyn) then 
                 !   Generalized closure with dynamical time scale
-                phi=fac1**(3./4.)
-                tscaldyn=sqrt((bdens*cdepth**3)/(lambda*mfref))                 
+                phi=0.5*(1.0+tanh(workfn(il)/wrkthres-wrkthres/workfn(il)))
+                tscaldyn=tscalfac*cdepth/sqrt(workfn(il)*sqrt(phi*mfref*cdepth/(bdens*lambda)))
+!****                 
                 fac1=4.*tscaldyn/delt
                 fac2=fac1*rs(il)+phi*tscaldyn*workfn(il)/lambda
                 fac3=(fac1/3.)**3+(fac2/2.)**2

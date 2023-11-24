@@ -1329,168 +1329,166 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
       if ((afamax(i)>0.1).and.(l_ent(i)<ilev)) then
         iter0 = 0
         estar_old=tkesf_he(i)
- 1010   continue
-        x1 = 0.
-        x2 = 0.
-        x3 = 0.
-        x4 = 0.
+        restar = 0.1
+        do while ((iter0 < itmax) .and. (restar > 0.05))
+           x1 = 0.
+           x2 = 0.
+           x3 = 0.
+           x4 = 0.
 
-        !          write(*,*)'v bef loop-270'
-        do l=ilev,2,-1
-          dsig_nm =z(i,l-1)-z(i,l)
-          a1 = 0.
-          aa = 1. + afa_he(i,l)*c0_he**1.5 + a1
-          a1 = afa_he(i,l)*c0_he**1.5
-          a3 = afa_he(i,l)*dsig_nm/xinglm_he(i,l)
-          w0_he = a3*sqrt(estar_he(i,l))
-          x1 = x1 + w0_he
-          x2 = x2 + w0_he*estar_he(i,l)
-          ! tkev1: switch to newton-raphson iteration after the 3rd iteration if not converged
-          !
-          if (nrswitch==1) then
-            !
-            !
-            !            if ((iter0>5).and.(estar_old>1.e-6)) then
-            if ((iter0>2).and.(estar_old>1.e-6)) then
-              taumax=0.
-              bb=taumax*sqrt(c0_he*dvdz_he(i,l)**2)
-              elfac1=bb*bb*max(ri(i,l),0.)
-              dz_he=z(i,l)-z(i,ilev)
-              aa1=1.-exp(-dz_he/100.)
-              etaa=(3.-2.*aa1)*(aa1**2)
-              taueff=etaa*taumax/sqrt(1.+elfac1)
-              an2 = ri(i,l)*(dvdz_he(i,l)**2)
-              d_he = (1./yc_he(i,l))**2
-              ax1=taueff*an2*c0_he*xinglm_he(i,l)*fm_he(i,l)/d_he
-              ax2=xinglm_he(i,l)*sqrt(c0_he*max(an2,0.))/d_he
-              if (an2>an2min) then
-                aa1 = afa_he(i,l)*entfcn_he(i,l)*yc_he(i,l)**2
-                if (itkep==1) then
-                  app = xinglm_he(i,l)*(c0_he**1.5)/delt/d_he
-                else
-                  app = 0.
-                end if
-                ! 1115ref1
-                !                xx1 = aa1*sqrt(c0_he*an2)*xinglm_he(i,l) + app
-                xx1 = aa1*sqrt(an2)*xinglm_he(i,l) + app
-                !
-              else
-                xx1 = 0.
-              end if
-              bb1=3.*aa*estar_he(i,l)
-              bb2=2.*aa*xx1*estar_he(i,l)**0.5
-              ff1=bb1+bb2-tketot_he(i,l)*aa
-              fact1=a1/max(ff1,1.e-6)
-              fact2=estar_old-3*estar_he(i,l)
-              x3=x3+w0_he*(1.+fact1*fact2)
-              x4=x4+w0_he*(estar_old-estar_he(i,l))
-            end if
+           !          write(*,*)'v bef loop-270'
+           do l=ilev,2,-1
+             dsig_nm =z(i,l-1)-z(i,l)
+             a1 = 0.
+             aa = 1. + afa_he(i,l)*c0_he**1.5 + a1
+             a1 = afa_he(i,l)*c0_he**1.5
+             a3 = afa_he(i,l)*dsig_nm/xinglm_he(i,l)
+             w0_he = a3*sqrt(estar_he(i,l))
+             x1 = x1 + w0_he
+             x2 = x2 + w0_he*estar_he(i,l)
+             ! tkev1: switch to newton-raphson iteration after the 3rd iteration if not converged
+             !
+             if (nrswitch==1) then
+               !
+               !
+               !            if ((iter0>5).and.(estar_old>1.e-6)) then
+               if ((iter0>2).and.(estar_old>1.e-6)) then
+                 taumax=0.
+                 bb=taumax*sqrt(c0_he*dvdz_he(i,l)**2)
+                 elfac1=bb*bb*max(ri(i,l),0.)
+                 dz_he=z(i,l)-z(i,ilev)
+                 aa1=1.-exp(-dz_he/100.)
+                 etaa=(3.-2.*aa1)*(aa1**2)
+                 taueff=etaa*taumax/sqrt(1.+elfac1)
+                 an2 = ri(i,l)*(dvdz_he(i,l)**2)
+                 d_he = (1./yc_he(i,l))**2
+                 ax1=taueff*an2*c0_he*xinglm_he(i,l)*fm_he(i,l)/d_he
+                 ax2=xinglm_he(i,l)*sqrt(c0_he*max(an2,0.))/d_he
+                 if (an2>an2min) then
+                   aa1 = afa_he(i,l)*entfcn_he(i,l)*yc_he(i,l)**2
+                   if (itkep==1) then
+                     app = xinglm_he(i,l)*(c0_he**1.5)/delt/d_he
+                   else
+                     app = 0.
+                   end if
+                   ! 1115ref1
+                   !                xx1 = aa1*sqrt(c0_he*an2)*xinglm_he(i,l) + app
+                   xx1 = aa1*sqrt(an2)*xinglm_he(i,l) + app
+                   !
+                 else
+                   xx1 = 0.
+                 end if
+                 bb1=3.*aa*estar_he(i,l)
+                 bb2=2.*aa*xx1*estar_he(i,l)**0.5
+                 ff1=bb1+bb2-tketot_he(i,l)*aa
+                 fact1=a1/max(ff1,1.e-6)
+                 fact2=estar_old-3*estar_he(i,l)
+                 x3=x3+w0_he*(1.+fact1*fact2)
+                 x4=x4+w0_he*(estar_old-estar_he(i,l))
+               end if
 
-          end if
+             end if
 
-        end do ! loop 270
-        !
-        if (x1>0.) then
-          ! 0229pv2
-          if (nrswitch==1) then
-            !           if (nrswtich==1) then
-            if ((iter0>2).and.(min(x1,x3)>0.)) then
-              estar_new=estar_old-x4/x3
-            else
-              estar_new = x2/x1
-            end if
-          else
-            estar_new=x2/x1
-          end if
-        else
-          estar_new=tkesf_he(i)
-        end if
-        ! end nr iteration
-        !
-        ! x4: vertical integrated tke transport term
-        !         write(*,*)'v loop-275 ok'
+           end do ! loop 270
+           !
+           if (x1>0.) then
+             ! 0229pv2
+             if (nrswitch==1) then
+               !           if (nrswtich==1) then
+               if ((iter0>2).and.(min(x1,x3)>0.)) then
+                 estar_new=estar_old-x4/x3
+               else
+                 estar_new = x2/x1
+               end if
+             else
+               estar_new=x2/x1
+             end if
+           else
+             estar_new=tkesf_he(i)
+           end if
+           ! end nr iteration
+           !
+           ! x4: vertical integrated tke transport term
+           !         write(*,*)'v loop-275 ok'
 
-        do l=ilev,2,-1
-          cc=fm_he(i,l)*(1.-ri(i,l)/prandtl_he(i,l))
-          bb=sqrt(c0_he)*xinglm_he(i,l)*dvdz_he(i,l)
-          el_he(i,l)=max(0.,bb*bb*cc)
-          taumax=0.
-          bb=taumax*sqrt(c0_he*dvdz_he(i,l)**2)
-          elfac1=bb*bb*max(ri(i,l),0.)
-          dz_he=z(i,l)-z(i,ilev)
-          aa1=1.-exp(-dz_he/100.)
-          etaa=(3.-2.*aa1)*(aa1**2)
-          taueff=etaa*taumax/sqrt(1.+elfac1)
-          bb1=sqrt(c0_he)*dvdz_he(i,l)*yc_he(i,l)
-          an2 = ri(i,l)*(dvdz_he(i,l)**2)
-          d_he = (1./yc_he(i,l))**2
-          ax1=taueff*an2*c0_he*xinglm_he(i,l)*fm_he(i,l)/d_he
-          ax2=xinglm_he(i,l)*sqrt(c0_he*max(an2,0.))/d_he
-          if (an2>an2min) then
-            aa1 = afa_he(i,l)*entfcn_he(i,l)*yc_he(i,l)**2
-            if (itkep==1) then
-              app = xinglm_he(i,l)*(c0_he**1.5)/delt/d_he
-            else
-              app = 0.
-            end if
-            ! 1115ref1
-            !              xx1 = aa1*sqrt(c0_he*an2)*xinglm_he(i,l) + app
-            xx1 = aa1*sqrt(an2)*xinglm_he(i,l) + app
-          else
-            xx1 = 0.
-          end if
-          a1=afa_he(i,l)*estar_new*c0_he**1.5
-          tketot_he(i,l)=(yc_he(i,l)**2)*(el_he(i,l)+a1)
-          ae1 = tketot_he(i,l)+0.25*xx1**2
-          estar_he(i,l)=(-0.5*xx1+sqrt(ae1))**2
-          bnf=max(buoyf_nl(i,l),0.)
-          !
-          tkefc = xinglm_he(i,l)*(c0_he**(1.5))*bnf/d_he
-          tkescal=tketot_he(i,l)**1.5
-          angl=0.
-          discmod=0.
-          if (abs(tkefc)>tkefmin) then
-            qfac=tketot_he(i,l)+2.*xx1*xx1/9.
-            qcub=tkefc-xx1*qfac/3.
-            pcub=tketot_he(i,l)+xx1*xx1/3.
-            disc=0.25*qcub**2-(pcub**3)/27.
-            if (disc>0.) then
-              x1 = qcub/2. + sqrt(disc)
-              x2 = qcub/2. - sqrt(disc)
-              zz = x1**(1./3.) + max(0.,x2)**(1./3.)
-              tkeadj = zz - xx1/3.
-            else
-              discmod=sqrt(max(-disc,0.))
-              if (qcub>0.) then
-                angl=atan(2.*discmod/abs(qcub))
-              else
-                angl=pi-atan(2.*discmod/abs(qcub))
-              end if
-              zz = (2./sqrt(3.))*sqrt(pcub)*cos(angl/3.)
-              tkeadj =  zz - xx1/3.
-            end if
-            estar_he(i,l)=tkeadj**2
-          end if
+           do l=ilev,2,-1
+             cc=fm_he(i,l)*(1.-ri(i,l)/prandtl_he(i,l))
+             bb=sqrt(c0_he)*xinglm_he(i,l)*dvdz_he(i,l)
+             el_he(i,l)=max(0.,bb*bb*cc)
+             taumax=0.
+             bb=taumax*sqrt(c0_he*dvdz_he(i,l)**2)
+             elfac1=bb*bb*max(ri(i,l),0.)
+             dz_he=z(i,l)-z(i,ilev)
+             aa1=1.-exp(-dz_he/100.)
+             etaa=(3.-2.*aa1)*(aa1**2)
+             taueff=etaa*taumax/sqrt(1.+elfac1)
+             bb1=sqrt(c0_he)*dvdz_he(i,l)*yc_he(i,l)
+             an2 = ri(i,l)*(dvdz_he(i,l)**2)
+             d_he = (1./yc_he(i,l))**2
+             ax1=taueff*an2*c0_he*xinglm_he(i,l)*fm_he(i,l)/d_he
+             ax2=xinglm_he(i,l)*sqrt(c0_he*max(an2,0.))/d_he
+             if (an2>an2min) then
+               aa1 = afa_he(i,l)*entfcn_he(i,l)*yc_he(i,l)**2
+               if (itkep==1) then
+                 app = xinglm_he(i,l)*(c0_he**1.5)/delt/d_he
+               else
+                 app = 0.
+               end if
+               ! 1115ref1
+               !              xx1 = aa1*sqrt(c0_he*an2)*xinglm_he(i,l) + app
+               xx1 = aa1*sqrt(an2)*xinglm_he(i,l) + app
+             else
+               xx1 = 0.
+             end if
+             a1=afa_he(i,l)*estar_new*c0_he**1.5
+             tketot_he(i,l)=(yc_he(i,l)**2)*(el_he(i,l)+a1)
+             ae1 = tketot_he(i,l)+0.25*xx1**2
+             estar_he(i,l)=(-0.5*xx1+sqrt(ae1))**2
+             bnf=max(buoyf_nl(i,l),0.)
+             !
+             tkefc = xinglm_he(i,l)*(c0_he**(1.5))*bnf/d_he
+             tkescal=tketot_he(i,l)**1.5
+             angl=0.
+             discmod=0.
+             if (abs(tkefc)>tkefmin) then
+               qfac=tketot_he(i,l)+2.*xx1*xx1/9.
+               qcub=tkefc-xx1*qfac/3.
+               pcub=tketot_he(i,l)+xx1*xx1/3.
+               disc=0.25*qcub**2-(pcub**3)/27.
+               if (disc>0.) then
+                 x1 = qcub/2. + sqrt(disc)
+                 x2 = qcub/2. - sqrt(disc)
+                 zz = x1**(1./3.) + max(0.,x2)**(1./3.)
+                 tkeadj = zz - xx1/3.
+               else
+                 discmod=sqrt(max(-disc,0.))
+                 if (qcub>0.) then
+                   angl=atan(2.*discmod/abs(qcub))
+                 else
+                   angl=pi-atan(2.*discmod/abs(qcub))
+                 end if
+                 zz = (2./sqrt(3.))*sqrt(pcub)*cos(angl/3.)
+                 tkeadj =  zz - xx1/3.
+               end if
+               estar_he(i,l)=tkeadj**2
+             end if
 
-        end do ! loop 275
-        !
-        destar = abs(estar_new - estar_old)
-        restar = destar/max(abs(estar_new),0.1)
-        if (iter0>=20) then
-          a1=estar_new
-          a2=estar_old
-        end if
-        ! 0226pv2
-        if ((iter0<itmax).and.(restar>0.05)) then
-          !         if ((iter0<itmax).and.(destar>0.1)) then ! 0503
-          iter0 = iter0 + 1
-          estar_old=estar_new
-          go to 1010
-        else if ((iter0>=itmax).and.(restar>0.05)) then
-          write(*,*)i,iter0,'v: estar= ',estar_new,estar_old,restar
-          write(*,*)i,'HFS, Lent, GT= ',hfs(i),l_ent(i),gt(i)
-          stop
-        end if
+           end do ! loop 275
+           !
+           destar = abs(estar_new - estar_old)
+           restar = destar/max(abs(estar_new),0.1)
+           if (iter0>=20) then
+             a1=estar_new
+             a2=estar_old
+           end if
+           if ((iter0>=itmax).and.(restar>0.05)) then
+             write(*,*)i,iter0,'v: estar= ',estar_new,estar_old,restar
+             write(*,*)i,'HFS, Lent, GT= ',hfs(i),l_ent(i),gt(i)
+             stop
+           end if
+           iter0 = iter0 + 1
+           estar_old=estar_new
+        end do
       end if
       !
       ! update lpbl based on l_ent
@@ -1589,7 +1587,7 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
     !     * aerosol activation is obtained by applying a scaling factor
     !     * to the velocity standard deviation (scalf).
     !
-    atune=flnd*1.+(1.-flnd)*0.05
+    atune(il1:il2)=flnd(il1:il2)*1.+(1.-flnd(il1:il2))*0.05
     scalf=0.7
     facts=scalf*sqrt(2.*pi)
     do l=1,ilevm
@@ -1937,10 +1935,10 @@ end subroutine vrtdftke
 !! Changes made before git 2018 and git version control can be found \ref vrtdftke_change_log "here" while changes after
 !! this time can be found in git (logs and histories)
 !!
-!> \file 
+!> \file
 !> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
-!! 
-!!<table> 
+!!
+!!<table>
 !!<caption id="vrtdftke_change_log">Changelog for vrtdftke</caption>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
 !!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>

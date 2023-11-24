@@ -24,7 +24,7 @@ subroutine ctem_init(nlu,newfrac,prefrac,c_clim_time, &
   integer, intent(in) :: nlon
   integer, intent(in) :: nlat
   !
-  integer, intent(inout) :: lndcvryr2
+  integer, intent(out) :: lndcvryr2
   !
   !     * i/o work array.
   !
@@ -140,4 +140,4 @@ subroutine ctem_init(nlu,newfrac,prefrac,c_clim_time, &
   end if
 
   return
-end
+end subroutine ctem_init

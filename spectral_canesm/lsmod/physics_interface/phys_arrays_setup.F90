@@ -39,7 +39,7 @@
 #include "array_operations.inc"
 #include "phys_arrays.inc"
 
-     if (diag_options%use_cosp) call cosp_canesm_input(ioff, il1, il2)
+     if (diag_options%switch_cosp_diag) call cosp_canesm_input(ioff, il1, il2, ilev)
 
   end subroutine phys_arrays_setup
 

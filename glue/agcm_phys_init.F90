@@ -3,31 +3,32 @@
 !!
 !! @author Routine author name(s)
 !
- subroutine agcm_phys_init(mynode, shb, sg, ptoit, icosp)
+ subroutine agcm_phys_init(mynode, shb, sg, ptoit, icosp, lh, inputdir)
   use psizes_19,         only : ntlk, nbs, nbl, ican, ilev, ip0j, nxloc, ioztyp, levsa, &
                                 ioxtyp, levox
   use agcm_types_mod,    only : phys_options
   use agcm_types_mod,    only : phys_diag
-  use comopen,           only : nurad1, nucoa, nuact, nurad1, nughg, nujtab1, nujtab2
-  use io_labels,         only : lh
+  use comopen,           only : nurad1, nucoa, nuact, nurad1, nughg, nujtab1, nujtab2, &
+                                nualb, nusv, nusno
   use intervals,         only : icsw
-  use compak,            only : kthpal
   use em_scenarios_defs, only : interp_ghgts
-  use rad_force2,        only : set_radforce_trop_idx
+  use rad_force2,        only : init_radforce_scenario, set_radforce_trop_idx
   use radcons_mod,       only : set_mmr, co2_ppm
   use xcw_data,          only : calc_xcw_data
   use gwdtabl,           only : gwlooku3
   use chem_params_mod,   only : jpnjt1, jpnjt2, jpnalb, jpntpl, jpntsza, jpntoz, &
                                 jpidx1, jpidx2, qralb, qo3srat, qo3c, qpref, &
-                                qzenang, rjvtab1, rjvtab2
+                                qzenang, rjvtab1, rjvtab2, dp
 
   implicit none
 
-  integer,                  intent(in)  :: mynode
-  integer,                  intent(out) :: icosp
-  real,                     intent(in)  :: ptoit
-  real,    dimension(ilev), intent(in)  :: sg
-  real,    dimension(ilev), intent(in)  :: shb
+  integer,                    intent(in)  :: mynode
+  integer,                    intent(out) :: icosp
+  real,                       intent(in)  :: ptoit
+  real,    dimension(ilev),   intent(in)  :: sg
+  real,    dimension(ilev),   intent(in)  :: shb
+  integer, dimension(ilev+1), intent(in)  :: lh
+  character(len=*),           intent(in)  :: inputdir
 
   integer :: ksalb
 
@@ -39,7 +40,6 @@
 
   ! Additional variables related to gas-phase chemistry.
   integer :: itjtab
-  integer, parameter :: dp = kind(1.0d0)
   integer (kind=dp) :: jp1, jp2, jp3, jp4, jp5   !< reference J-table dimensions
   !
   ! * Consistency checks for lakes.
@@ -65,16 +65,10 @@
   !  * if oxidants are cmip6 ones on model thermodynamic levels, set levox to ilev
   if (ioxtyp == 0) levox = ilev
   !
-  if (phys_diag%radforce) then
 
-     call set_radforce_trop_idx(mynode, lh)
-     !--- initialize the tropopause height index array kthpal
-     !--- this should be set to the index of the model level that is
-     !--- closest to the tropopause. setting kthpal(:)==0 will result
-     !--- in instantaneous radiative forcing while any kthpal(:)/=0
-     !--- implies adjusted radiative forcing.
-     kthpal(:) = phys_diag%radforce_trop_idx
-
+  if (phys_diag%rad_flux_profs .or. phys_diag%radforce) then
+     call init_radforce_scenario(mynode)
+     if (phys_diag%radforce) call set_radforce_trop_idx(mynode, lh)
   end if
   !
   ! * Abort if this is not the correct number of bands for this model version.
@@ -91,9 +85,12 @@
   !
   !     * initialize aerosol properties and set up pla calculations.
   !
-  call init_aerosols(nucoa, nuact, nurad1, './', mynode)
+  call init_aerosols(nucoa, nuact, nurad1, inputdir, mynode)
   !
   if (phys_options%gas_chem) then
+
+    open(nujtab1,  file=trim(inputdir) // 'JTAB1',    form='unformatted')
+    open(nujtab2,  file=trim(inputdir) // 'JTAB2',    form='unformatted')
 
     ! * Read in the first photolysis rate look-up table.
     write(6,*) "agcm_phys_init: reading albedo-independent J-table from unit", nujtab1
@@ -104,7 +101,6 @@
     write(6,*) jp1, jp2, jp3, jp4
     write(6,*) "agcm_phys_init: compare to jpnjt1, jpntpl, jpntsza, jpntoz:"
     write(6,*) jpnjt1, jpntpl, jpntsza, jpntoz
-! To do: a XIT call would be better here
     if (itjtab /= 0) then
       stop "agcm_phys_init gas-chem: A) mis-match between J-table dimensions coming from the file and those coming from the model. Stopping."
     endif
@@ -200,13 +196,13 @@
   !
   call gwlooku3
   !
-  if (phys_options%use_mcica .or. phys_diag%use_cosp) then
+  if (phys_options%use_mcica .or. phys_diag%switch_cosp_diag) then
 ! jnsc add call to read xcw
       call calc_xcw_data()
   end if
 
   icosp=0
-  if (phys_diag%use_cosp) then
+  if (phys_diag%switch_cosp_diag) then
      icosp=icsw
      call init_cosp(ip0j, ilev, nxloc)
   end if
@@ -225,10 +221,13 @@
      ksalb=0
   end if
 
-  call init_surface_albedo2 (ksalb)
-  call init_snow_rt_lut()
+  call init_surface_albedo2 (nualb, ksalb, mynode)
+  call init_snow_rt_lut(nusno, mynode)
   !
   if (interp_ghgts) then
+      !--- Initialize GHG time series arrays
+      !--- NOTE: If interp_ghgts (in em_scenarios_defs module) is set to .False. then
+      !--- GHG time series arrays are initializated to zero
     call read_ghg_timeseries(nughg, mynode)
     call init_ghg_scenario2(mynode)
   else
@@ -245,15 +244,16 @@
 
   if (phys_options%mam) then
   ! Character string "scheme_nogwd" gives the choice of non-orographic
-  ! gravity-wave drag scheme. It is set on PHYS_PARM and the default scheme
+  ! gravity-wave drag scheme. It is set on canam-settings. The default scheme
   ! is SCINOCCA. Other options are HINES and MEDKLA (for Medvedev-Klaassen).
-     ! write(6,*) "agcm_phys_init: choice of non-oro GWD scheme is ",trim(phys_options%scheme_nogwd)
-      !
+      write(6,*) "agcm_phys_init: choice of non-oro GWD scheme is ",trim(phys_options%scheme_nogwd)
       call mamrad_init3(sg, ptoit, co2_ppm)
   end if
 
+  !.........READ TIME SERIES FOR VARIABILITY OF SOLAR CONTSTANT
+  !         THERE IS ONE TIME SERIES FOR EACH RADIATION BAND
   if (phys_options%with_solvar) then
-      call read_solar_variability()
+      call read_solar_variability(nusv, mynode)
   endif
 
   return

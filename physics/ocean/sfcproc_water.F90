@@ -4,9 +4,8 @@
 !! @author Routine author name(s)
 !
 
-  subroutine sfcproc_water(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot, cdhrot,           &
-                           z0_momentum_rot, z0_heat_rot, &
-                           qgrot, qfsrot,                 &
+  subroutine sfcproc_water(pa, hfsrol, hflrol, qfsrol, cdmrot, cdhrot,                  &
+                           z0_momentum_rot, z0_heat_rot, qgrot,                         &
                            qgrow, cdhrow, cdmrow, efrow, prerow, sprerow, fwatrow,      &
                            sfctrow, sfcqrow, sfcurow, sfcvrow, sfchrow, znrol, smltrol, &
                            thlrow, ulrow, vlrow, vmodl, gustrol, tarow, qarow, zrfmrow, &
@@ -64,8 +63,6 @@
   real, intent(inout), dimension(ilg,im) :: z0_momentum_rot  !< tiled surface roughness for momentum \f$[m]\f$ 
   real, intent(inout), dimension(ilg,im) :: z0_heat_rot  !< tiled surface roughness for momentum \f$[m]\f$
   real, intent(inout), dimension(ilg,im) :: qgrot !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,im) :: hfsrot !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,im) :: qfsrot !< Variable description\f$[units]\f$
 
   real, intent(in),    dimension(ilg)    :: depbrox !< Variable description\f$[units]\f$
 
@@ -563,14 +560,14 @@
     call oceans (pa%snorot,  pa%gtrot,   pa%anrot,  pa%tnrot, &
                      pa%rhonrot, pa%bcsnrot, pa%refrot, pa%emisrot, &
                      cdmrot, cdhrot, z0_momentum_rot, z0_heat_rot, &
-                     qgrot,   hfsrot, qfsrot, pa%fnrot, &
+                     qgrot, pa%hflrot, pa%hfsrot, pa%qfsrot, pa%fnrot, &
                      pa%salbrot, pa%csalrot, &
                      iwmos,   jwmos, &
                      nmw,ilg,im,ilgm,nbs, &
                      snogat,  gtgat,   angat,  tngat, &
                      rhongat, bcsngat, refgat, emisgat, &
                      cdmgat, cdhgat, z0_momentum_gat, z0_heat_gat, &
-                     qggat,   hfsgat, qfsgat, fngat, &
+                     qggat, hflgat,  hfsgat, qfsgat, fngat, &
                      salbgat, csalgat)
     !----------------------------------------------------------
     !       * accumulate over mosaic tiles.

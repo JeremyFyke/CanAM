@@ -221,7 +221,7 @@ subroutine aeromx3op1(exta, exoma, exomga, fa, absa, taua055, absa055, taua086, 
       labsa(:,:)     =  0.0
       !
       sbo            =  so4m + bcym + ocym
-      tot            =  sbo + so4n + bcyn  + ocyn + bco  + oco
+      tot            =  sbo + so4n + bcyn + ocyn + bco + oco
       if (tot > 5.e-09) then
         !
         re           =  max(min (ream3(i,k), 0.3), 0.03)
@@ -432,8 +432,7 @@ subroutine aeromx3op1(exta, exoma, exomga, fa, absa, taua055, absa055, taua086, 
                                   tf1(iff1 - if1 + 1) * tf2(iff2 - if2 + 1)
                   if (wtt > 0) then
                   !
-                  irec         = (ihh - 1) * nr * nv * nf1 * nf2 + &
-                                 (irr - 1) * nv * nf1 * nf2 + &
+                  irec         = (irr - 1) * nv * nf1 * nf2 + &
                                  (ivv - 1) * nf1 * nf2 + &
                                  (iff1 - 1) * nf2 + iff2
                   !
@@ -464,11 +463,8 @@ subroutine aeromx3op1(exta, exoma, exomga, fa, absa, taua055, absa055, taua086, 
         if (ocym > 1.e-10 .or. ocyn > 1.e-10) then
           re          =  max(min (reocy(i,k), 0.3), 0.03)
           ve          =  max(min (veocy(i,k), 2.0), 0.2)
-          ih          =  mvidx(rhnode, nh, rh)
           ir          =  mvidx(renode, nr, re)
           iv          =  mvidx(venode, nv, ve)
-          th(2)       = (rh - rhnode(ih)) / (rhnode(ih + 1) - rhnode(ih))
-          th(1)       =  1.0 - th(2)
           tr(2)       = (re - renode(ir)) / (renode(ir + 1) - renode(ir))
           tr(1)       =  1.0 - tr(2)
           tv(2)       = (ve - venode(iv)) / (venode(iv + 1) - venode(iv))
@@ -544,8 +540,7 @@ subroutine aeromx3op1(exta, exoma, exomga, fa, absa, taua055, absa055, taua086, 
                                   tf1(iff1 - if1 + 1) * tf2(iff2 - if2 + 1)
                   if (wtt > 0) then
                   !
-                  irec         = (ihh - 1) * nr * nv * nf1 * nf2 + &
-                                 (irr - 1) * nv * nf1 * nf2 + &
+                  irec         = (irr - 1) * nv * nf1 * nf2 + &
                                  (ivv - 1) * nf1 * nf2 + &
                                  (iff1 - 1) * nf2 + iff2
                   !

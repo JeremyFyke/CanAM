@@ -87,6 +87,7 @@ real :: ap_ct             ! Heat Ventilation Rate over water (hydcon5) \f$[]\f$
 real :: ap_seaice_cons    ! Thermal conductivity of snow (oifpst) \f$[W m^{-1} K^{-1}]\f$
 real :: ap_seaice_coni    ! Thermal conductivity of sea-ice (oifpst) \f$[W m^{-1} K^{-1}]\f$
 
+
 !--- namelist used to read in parmsub parameters
 !--- This namelist is read in init_phys_parm
 
@@ -131,9 +132,9 @@ namelist /adjustable_parm/ ap_uicefac,              &
                            ap_csigma,               &
                            ap_scale_cvsg,           &
                            ap_drngat,               &
-                           ap_gwd_fcrit,            &                            
+                           ap_gwd_fcrit,            &
                            ap_gwd_gphil,            &
-                           ap_gwd_cdblk2d,          & 
+                           ap_gwd_cdblk2d,          &
                            ap_gwd_cdblk3d,          &
                            ap_gamma,                &
                            ap_seaice_cons,          &

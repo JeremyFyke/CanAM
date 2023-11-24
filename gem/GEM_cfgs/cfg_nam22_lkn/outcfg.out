@@ -40,7 +40,7 @@
            FVG,SKYG,SKYN,HFCG,QFVG,HMFG,BEGL,BEGK,BEGO,BEGI,
            FSR,FSRC,OLR,OLRC,FSAM,FLAM,FSAN,FLAN,
            OFSG,HSEA,WSNO,ZPND,GA,GFLX,HBL,ILMO,PET,ROFB,ROFS,UE,WTAB,
-           LSBC,VIXX,XFXX,XKXX,XLXX]                                   , grid, 1, levels, 1, steps, 8, accum)
+           LFLX,VIXX,XFXX,XKXX,XLXX]                                   , grid, 1, levels, 1, steps, 8, accum)
 
  sortie_p([PWM,QHM,QFM,QTM,VMXX,VFXX,VHXX,VTXX]                        , grid, 1, levels, 1, steps, 7, accum)
 

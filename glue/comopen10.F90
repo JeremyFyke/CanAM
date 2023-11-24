@@ -55,8 +55,9 @@
   ! * putggb3 to use kount in ibuf(2) even when running with multi-year
   ! * date-time stamp (ie when running with interactive ocean).
   !
-  integer, parameter :: modl_dat_iu = 5        !< modl.dat unit number
-  integer            :: canam_settings_iu = 0  !< canam_settings unit number
+  integer, parameter :: modl_dat_iu = 5         !< modl.dat unit number
+  integer            :: canam_settings_iu = 0   !< canam_settings unit number
+  integer            :: classic_settings_iu = 0 !< classic_settings unit number
 
   integer, parameter :: npgg   = 0
   integer, parameter :: nusp   = 11
@@ -128,31 +129,37 @@
   integer, parameter :: nupf   = 81
 
   integer :: luts = 0
+  integer :: nualb = 0
   integer :: nuem = 0
   integer :: nuvt = 0
   integer :: nutp = 0
   integer :: nucteman = 0
   integer :: nuluc    = 0
+  integer :: nupopd   = 0
   integer :: nuts     = 0
   integer :: nurt     = 0
+  integer :: nusv     = 0
   integer :: nughg    = 0
+  integer :: nusno    = 0
   !
   integer :: tracers_info_ou = 0
 
   contains
 
   subroutine open_modl_namelists()
+
+   use agcm_types_mod,    only : phys_options
    implicit none
 
-   logical :: ok
    integer, external :: newunit
+   logical :: ok
 
    open(modl_dat_iu, file='modl.dat')
 
    ! Namelists for physical parameters for the AGCM including branching
    ! switches for physics, adjustable parameters
    inquire(file='canam_settings', exist=ok)
-   canam_settings_iu=newunit(0)
+   canam_settings_iu=newunit(modl_dat_iu)
    write(6, *) 'CanAM namelist settings file unit: ', canam_settings_iu
    if (ok) then
      open(canam_settings_iu, file='canam_settings', form='formatted', action='READ')
@@ -161,17 +168,31 @@
      call xit("COMOPEN", -1)
    end if
 
+   ! Namelists for CLASSIC: classic_settings is a concatenation of 
+   ! CLASSIC namelists from the job options and run parameters files.
+   ! Note: When CLASS/CTEM is no longer needed, should xit if file is missing.
+   inquire(file='classic_settings', exist=ok)
+   classic_settings_iu=newunit(canam_settings_iu)
+   if (ok) then
+     open(classic_settings_iu,file='classic_settings',form='formatted', action='READ')
+   else
+     write(6,*)'Namelist file classic_settings is missing.'
+     !call xit("COMOPEN", -2)
+   end if
+
    return
   end subroutine open_modl_namelists
 
-  subroutine read_phys_namelists(mynode, machine)
-   use agcm_config_mod,   only : agcm_options
+  subroutine read_phys_namelists(phys_nml_iu, classic_nml_iu, mynode, machine)
    use agcm_types_mod,    only : phys_options
+   use agcm_types_mod,    only : phys_diag
    use tracers_defs_mod,  only : tracers_nml_input
    use tileinfo_mod,      only : sfc_tileinfo
    use intervals,         only : intervals_nml_input
    implicit none
 
+   integer, intent(in)  :: phys_nml_iu
+   integer, intent(in)  :: classic_nml_iu
    integer, intent(in)  :: mynode
    integer, intent(in)  :: machine
 
@@ -179,48 +200,49 @@
   !
   ! * Set all of the physical parameters that should be defined in the
   ! * canam_settings namelist in the canam_settings file.
-   call init_phys_parm(canam_settings_iu, mynode)
+   call init_phys_parm(phys_nml_iu, mynode)
   !
+   if (phys_options%agcm_classic) then
+     ! * Set land-surface parameters and options for CLASSIC via the classic_settings namelist.
+     call init_classic_parm(classic_nml_iu)
+   end if
+   
   ! * read the aerosol, co2, ghg, ozone, and stratospheric aerosol scenarios namelist
-   call init_em_scenarios(canam_settings_iu, mynode)
+   call init_em_scenarios(phys_nml_iu, mynode)
 
   !  Read the tracer-config input namelist
-   err = tracers_nml_input (canam_settings_iu, mynode, machine)
+   err = tracers_nml_input (phys_nml_iu, mynode, machine)
    if (err < 0) call xit('COMOPEN', -2)
   !
   ! * Define surface tile indices.
-   call sfc_tileinfo(canam_settings_iu, mynode)
+   call sfc_tileinfo(phys_nml_iu, mynode)
   !
   ! * Set the various computational and output frequencies.
-   call intervals_nml_input(canam_settings_iu, mynode)
+   call intervals_nml_input(phys_nml_iu, mynode)
   !
   ! * Read PLA/PAM namelist settings.
-   if (phys_options%pla) then
-      call sdread(canam_settings_iu)
+   if (phys_options%pam) then
+      rewind(phys_nml_iu)
+      call sdread(phys_nml_iu)
    end if
 
-   if (agcm_options%relax) then
-  !     * set all relaxation parameters that should be defined in the
-  !     * relax_parm namelist in the modl.dat file.
-
-      call init_relax_parm(modl_dat_iu, mynode)
-   end if
-  !
   ! * Read CSLM (Lake) nudging parameters
    if (phys_options%relax_lake > 0) then
-      call init_relax_cslm_param(canam_settings_iu, mynode)
+      call init_relax_cslm_param(phys_nml_iu, mynode)
    end if
-  !
-  !     * read/intiialize the site information if necessary
-  !
-   call init_cf_sites(mynode, agcm_options%cf_sites)
+   !
+   !  Read COSP namelist settings
+   if (phys_diag%switch_cosp_diag) then
+      rewind(phys_nml_iu)
+      call read_cosp_namelist(mynode, phys_nml_iu)
+   end if
 
    return
   end subroutine read_phys_namelists
 
 
-  subroutine open_io_files(mynode)
-   use agcm_config_mod,   only : agcm_options
+  subroutine open_io_files(mynode, agcm_relax_option, agcm_myrssti_option, &
+                           agcm_river_routing_option)
    use agcm_types_mod,    only : phys_options
    use em_scenarios_defs, only : interp_ghgts
    use ghgts_defs,        only : ghgts_fn
@@ -228,12 +250,23 @@
 
    implicit none
 
-   integer, intent(in)  :: mynode
+   integer, intent(in) :: mynode
+   logical, intent(in) :: agcm_relax_option
+   logical, intent(in) :: agcm_myrssti_option
+   logical, intent(in) :: agcm_river_routing_option
 
    logical :: ok
    integer, external :: newunit
 
-   !
+  ! Create the 'TRACERS_INFO' output file
+   if (mynode == 0) then
+      tracers_info_ou=newunit(0)
+      write(6,*) 'AGCM TRACERS_INFO_OU:', tracers_info_ou
+      open(tracers_info_ou, file='TRACERS_INFO', form='formatted', action='WRITE')
+   else
+      tracers_info_ou = -1
+   end if
+
    open(nusp, file = 'OLDRS', form = 'UNFORMATTED')
    open(nugg, file = 'AN',    form = 'UNFORMATTED')
    open(nuch, file = 'CHEM',  form = 'UNFORMATTED')
@@ -248,15 +281,13 @@
    end if
 
    if (phys_options%gas_chem) then
-     open(nujtab1,  file='JTAB1',    form='unformatted')
-     open(nujtab2,  file='JTAB2',    form='unformatted')
      open(nusfcem,  file='SFCEMIS',  form='unformatted')
      open(nuacftem, file='ACFTEMIS', form='unformatted')
      open(nussad,   file='SSADF',    form='unformatted')
      open(nuso4,    file='SULPHATE', form='unformatted')
    end if
-
-   if (agcm_options%relax) then
+   !
+   if (agcm_relax_option) then
      open(iorelax_spc,  file = 'SPCFILE',  form = 'UNFORMATTED')
      open(iorelax_tspc, file = 'TSPCCLIM', form = 'UNFORMATTED')
      open(iorelax_tgrd, file = 'TGRDCLIM', form = 'UNFORMATTED')
@@ -273,7 +304,7 @@
    !     * define units for multi-year sst/ice input files and set
    !     * myrssti switch and "AN" access units accordingly.
    !
-   if (agcm_options%myrssti) then
+   if (agcm_myrssti_option) then
    !
       open(lugc,  file = 'NUGC',  form = 'UNFORMATTED')
       open(lugt,  file = 'NUGT',  form = 'UNFORMATTED')
@@ -319,12 +350,17 @@
    nuluc=newunit(70)
    open(nuluc, file='LNDCVR18502100', form='UNFORMATTED')
 !
+!     * open the classic population density input file.
+!
+   nupopd=newunit(70)
+   open(nupopd, file='POPULATION_DENSITY', form='UNFORMATTED')
+!
 !     * assign the output ctem restart file unit number,
 !     * for "OUTTS", ie "..._ts".
 !
    nuts=newunit(70)
 
-   if (agcm_options%agcm_river_routing) then
+   if (agcm_river_routing_option) then
 !
 !     * open the file containing river-routing target info.
 !
@@ -353,46 +389,72 @@
          write(6,*)'FILE GHGTS IS MISSING.'
          call xit('COMOPEN:GHGTS', -4)
       end if
-    end if
+   end if
+
+   ! open the solar variability file.
+   if (phys_options%with_solvar) then
+      inquire(file='SOLVAR', exist=ok)
+      if (ok) then
+        nusv=newunit(70)
+        open(nusv, file='SOLVAR', form='unformatted')
+      else
+        write(6,*)'file SOLVAR is missing.'
+        call xit('COMOPEN:SOLVAR', -5)
+      endif
+   end if
   !
-  if (phys_options%relax_lake == 1) then
-     iorelax_cslm_tref=newunit(0) ! lake temp reference
-     open(iorelax_cslm_tref,file = 'CSLMTREFFILE',form = 'UNFORMATTED')
-     iorelax_cslm_iref=newunit(0) ! lake ice reference
-     open(iorelax_cslm_iref,file = 'CSLMIREFFILE',form = 'UNFORMATTED')
-     iorelax_cslm_amsk=newunit(0) ! weight applied to lake nudging
-     open(iorelax_cslm_amsk,file = 'CSLMAMSKFILE',form = 'UNFORMATTED')
-  else if(phys_options%relax_lake == 2) then
-     iorelax_cslm_sbc=newunit(0) ! lake skin-layer bias correction
-     open(iorelax_cslm_sbc,file = 'CSLMSBCFILE',form = 'UNFORMATTED')
-  end if
-  if (lake_param /= 0) then
-     iorelax_cslm_param=newunit(0)
-     open(iorelax_cslm_param,file = 'LAKEPARAMFILE',form = 'UNFORMATTED')
-  endif
-  ! Create the 'TRACERS_INFO' output file
-   if (mynode == 0) then
-      tracers_info_ou=newunit(0)
-      write(6,*) 'GCM18 TRACERS_INFO_OU:', tracers_info_ou
-      open(tracers_info_ou, file='TRACERS_INFO', form='formatted', action='WRITE')
-   else
-      tracers_info_ou = -1
+   if (phys_options%salbtable) then
+      !.........get an available unit number
+      nualb = newunit(60)
+
+      !.........open the file containing the albedo lookup table
+      inquire(file = "ALBTABLE", exist = ok)
+      if (.not. ok) then
+        write(6, * )'COMOPEN module - open_io_files: ', &
+                     'Error accessing nasa_albedo_lookup_table2'
+        call xit('COMOPEN:INIT_SURFACE_ALBEDO', - 6)
+      end if
+      open(nualb, file = 'ALBTABLE', form = 'UNFORMATTED')
+   end if
+
+   !.........get an available unit number
+   nusno = newunit(80)
+
+   !.........open the file containing the lookup tables
+   inquire(file = "SNOWRTLUT", exist = ok)
+   if (.not. ok) then
+      write(6, * )'INIT_SNOW_RT_LUT: ', 'Error accessing SNOW_ALB_TRAN_LUT'
+      call xit('COMOPEN:INIT_SNOW_RT_LUT', - 6)
+   end if
+   open(nusno, file = 'SNOWRTLUT', form = 'UNFORMATTED')
+
+   if (phys_options%relax_lake == 1) then
+      iorelax_cslm_tref=newunit(80) ! lake temp reference
+      open(iorelax_cslm_tref,file = 'CSLMTREFFILE',form = 'UNFORMATTED')
+      iorelax_cslm_iref=newunit(80) ! lake ice reference
+      open(iorelax_cslm_iref,file = 'CSLMIREFFILE',form = 'UNFORMATTED')
+      iorelax_cslm_amsk=newunit(80) ! weight applied to lake nudging
+      open(iorelax_cslm_amsk,file = 'CSLMAMSKFILE',form = 'UNFORMATTED')
+   else if(phys_options%relax_lake == 2) then
+      iorelax_cslm_sbc=newunit(80) ! lake skin-layer bias correction
+      open(iorelax_cslm_sbc,file = 'CSLMSBCFILE',form = 'UNFORMATTED')
+   end if
+   if (lake_param /= 0) then
+      iorelax_cslm_param=newunit(80)
+      open(iorelax_cslm_param,file = 'LAKEPARAMFILE',form = 'UNFORMATTED')
    end if
 
    return
   end subroutine open_io_files
 
-  subroutine open_monthly_io_files(iyear, imm, mynode, ipio)
-   use agcm_config_mod,   only : agcm_options
-   use agcm_types_mod,    only : phys_options
-   use em_scenarios_defs, only : interp_ghgts
-   use ghgts_defs,        only : ghgts_fn
+  subroutine open_monthly_io_files(iyear, imm, mynode, ipio, cf_sites_l)
    implicit none
 
    integer, intent(in) :: iyear
    integer, intent(in) :: imm
    integer, intent(in) :: mynode
    integer, intent(in) :: ipio
+   logical, intent(in) :: cf_sites_l
 
    ! * string arrays for defining outgcm,outend,outinv,outtm unit names.
    !
@@ -425,7 +487,7 @@
    write(sname((nlngth+1):(nlngth+6)),'(I0.4,I0.2)') iyear, imm
    nlngth=nlngth+6
 
-   if (agcm_options%cf_sites) then
+   if (cf_sites_l) then
       write(6,*) 'SNAME=', sname(1:nlngth)
       open(nusite, file=sname(1:nlngth), form='UNFORMATTED')
    end if

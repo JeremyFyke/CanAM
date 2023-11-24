@@ -19,6 +19,7 @@
   use chem_params_mod,  only : nchdg, nvdep, nwflx
   use agcm_types_mod,   only : phys_options
   use agcm_types_mod,   only : phys_diag
+  use agcm_config_mod,  only : agcm_options
 
   implicit none
 
@@ -749,6 +750,7 @@
     call pkzeros2(xsrfpal(1,n)  ,ijpak,   1)
     call pkzeros2(xtpfpam(1,n)  ,ijpak,   1)
     call pkzeros2(xtphpam(1,n)  ,ijpak,   1)
+    call pkzeros2(xtvipak(1,n)  ,ijpak,   1)
     call pkzeros2(xtvipam(1,n)  ,ijpak,   1)
     call pkzeros2(xtptpam(1,n)  ,ijpak,   1)
     call pkzeros2(xwf0pal(1,1,n),ijpak,ilev)
@@ -834,18 +836,17 @@
       end if
     end if
 
-    if (phys_options%gas_chem) then
-      call pkzeros2 (wflxpak, ijpak,  nwflx)
-      call pkzeros2 (vddppak, ijpak,  nvdep)
-      call pkzeros2 (elnipak, ijpak,      1)
-      call pkzeros2 (elcgpak, ijpak,      1)
-      call pkzeros2 (elccpak, ijpak,      1)
-      call pkzeros2 (chdgpak, ijpak, nchdg*ilev)
-      call pkzeros2 (csadpak, ijpak, 2*ilev)
-      call pkzeros2 (avsppak, ijpak,      1)
-      call pkzeros2 (chltpak, ijpak,  ntrac)
-      call pkzeros2 (chlspak, ijpak,  ntrac)
-      call pkzeros2 (cmhfpak, ijpak,   ilev)
+    ! Initialize river routine fields
+    if (agcm_options%agcm_river_routing) then
+       ygwogrd = 0.0
+       ygwsgrd = 0.0
+       yswigrd = 0.0
+       yswogrd = 0.0
+       yswsgrd = 0.0
+       ydepgrd = 0.0
+       rvelgrd = 0.0
+       foulgrd = 0.0
+       rivogrd = 0.0
     end if
 
   return

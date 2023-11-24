@@ -430,7 +430,7 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
   !
   call phys_arrays_constructor(phys_arrays)
 
-  if (phys_diag%use_cosp) then
+  if (phys_diag%switch_cosp_diag) then
      call allocate_cosp_acc_arrays(ilg,ilev,nxloc, &
                                    nceres,misr_n_cth, &
                                    a_nummodistaubins, &
@@ -741,13 +741,6 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
         end do
       end if
       !
-      if (phys_options%gas_chem) then
-        ! Force the sum of certain tracers to be equal to that of the larger
-        ! family, and turn off any mass correction for those tracers
-        ! constrained by the larger family.
-        call trregrpa (xg, xaddrol, modl_tracers(:)%tmin, il1, il2)
-      endif
-      !
       ! * Conserve tracer based on the ratio of time-stepped global tracer
       ! * to actual tracer amount, derived from Gaussian quadrature on grid
       ! * (lagged by two timesteps to avoid de-coupling).
@@ -783,6 +776,13 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
       endif  ! end conditional on gas-phase chemistry consideration
     end if
   enddo   ! end loop over NTRAC
+  !
+  if (phys_options%gas_chem) then
+    ! Force the sum of certain tracers to be equal to that of the larger
+    ! family, and turn off any mass correction for those tracers
+    ! constrained by the larger family.
+      call trregrpa (xg, xaddrol, il1, il2)
+  endif
   !
   ! * Add offset at kount=0.
   !
@@ -1014,7 +1014,7 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
   !
 ! cosp output
 ! put the accumulating arrays from cosp into the output arrays
-  if (phys_diag%use_cosp) then
+  if (phys_diag%switch_cosp_diag) then
      call canam_cosp_output(ioff, il1, il2, ilev)
 
      call deallocate_cosp_acc_arrays()

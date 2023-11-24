@@ -25,7 +25,6 @@ module agcm_types_mod
    logical :: transient_aerosol_emissions
    logical :: emists
    logical :: explvol
-   logical :: use_cosp
    logical :: pla
    logical :: pam
    logical :: agcm_classic
@@ -120,7 +119,6 @@ module agcm_types_mod
    logical :: xtrals
    logical :: aodpth
    logical :: aodpth_masked
-   logical :: use_cosp
    logical :: xtradust
    logical :: x01
    logical :: x02
@@ -274,7 +272,8 @@ module agcm_types_mod
 subroutine initialize_phys_dims( self, nml_unit, mynode )
   use psizes_19, only : ntld, ntlk, ntwt, levoz, levox, ioxtyp, ioztyp, &
                         initpool, lndcvrmod, lndcvr_offset, &
-                        im, levsa, nxloc, ntlkd
+                        im, levsa, nxloc, ntlkd, &
+                        ignd, delz, zbot, ignd_3, delz_3, zbot_3, ignd_20, delz_20, zbot_20
   implicit none
 
   class(phys_dims_type), intent(inout) :: self     !< phys_arrays_dims type to be initialized
@@ -327,7 +326,18 @@ subroutine initialize_phys_dims( self, nml_unit, mynode )
   if (phys_options%explvol) levsa = 70
   self%levsa = levsa
 
-  if (phys_options%use_mcica .or. phys_options%use_cosp) nxloc = 150
+  if (phys_options%use_mcica .or. phys_diag%switch_cosp_diag) nxloc = 150
+
+  ! Set number of soil layers for land surface model.
+  if (phys_options%agcm_classic) then
+    ignd = ignd_20
+    delz => delz_20
+    zbot => zbot_20
+  else
+    ignd = ignd_3
+    delz => delz_3
+    zbot => zbot_3
+  end if
 
 end subroutine initialize_phys_dims
 
@@ -503,7 +513,6 @@ subroutine initialize_phys_diag( self, nml_unit, mynode )
   logical :: xtrals = .false.
   logical :: aodpth = .false.
   logical :: aodpth_masked = .false.
-  logical :: use_cosp = .false.
   logical :: xtradust = .false.
   logical :: x01 = .false.
   logical :: x02 = .false.
@@ -533,7 +542,7 @@ subroutine initialize_phys_diag( self, nml_unit, mynode )
            switch_cosp_diag, switch_pbl_diag, &
            radforce, radforce_scenario, radforce_trop_idx, tprhs, qprhs, uprhs, vprhs, &
            qconsav, tprhsc, qprhsc, uprhsc, vprhsc, xconsav, &
-           xprhs, xprhsc, xtraconv, xtrachem, xtrapla1, xtrapla2, xtrals, aodpth, use_cosp, &
+           xprhs, xprhsc, xtraconv, xtrachem, xtrapla1, xtrapla2, xtrals, aodpth, &
            xtradust, x01, x02, x03, x04, x05, x06, x07, x08, x09, pfrc, rad_flux_profs, &
            cdncfrc, amradfrc, ssradfrc, dsradfrc, bcradfrc, ocradfrc, aodpth_masked, canam_mach
 
@@ -745,7 +754,6 @@ subroutine initialize_phys_diag( self, nml_unit, mynode )
   self%xtrals = xtrals
   self%aodpth = aodpth
   self%aodpth_masked = aodpth_masked
-  self%use_cosp = use_cosp
   self%xtradust = xtradust
   self%x01 = x01
   self%x02 = x02

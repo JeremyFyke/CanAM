@@ -1,5 +1,5 @@
 !> !> !! !! !
-  subroutine init_surface_albedo_gem (ksalb_in,F_iu,mynode)
+  subroutine init_surface_albedo2 (F_iu, ksalb_in, mynode)
     !***********************************************************************
     !     * feb 05/07 - f.majaess  adjusted in support of 32-bits mode.
     !     * mar 17/04 - l.solheim. modified dec 08/04 to remove threadprivate.
@@ -58,8 +58,8 @@
 
    if (ksalb==1) then
 
-     if (mynode==0) then
-       WRITE(6,*)'INIT_SURFACE_ALBEDO: Initializing albedo' &
+     if (mynode == 0) then
+        write(6,*)'INIT_SURFACE_ALBEDO: Initializing albedo' &
                 ,' lookup table with data from a file.'
      endif
 
@@ -87,5 +87,5 @@
     endif
 
     return
-  end subroutine init_surface_albedo_gem
+  end subroutine init_surface_albedo2
 !> !> !! !! ! !! ! !! ! !! ! !! ! !! !

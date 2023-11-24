@@ -12,7 +12,7 @@ public :: methane_ox, partition_pre, partition_post
 contains
 
 ! ------------------------------------------------------------------------------
-  subroutine methane_ox (il1, il2, dp, dtadv, ph, qrow, dzth)
+  subroutine methane_ox (il1, il2, dtadv, ph, qrow)
 
   ! * Modify the specific humidity to use as a proxy for methane oxidation.
   ! * Note that below pref=50 hPa, there is no change.
@@ -22,20 +22,17 @@ contains
   ! * the methane mixing ratio plus the water vapour mixing ratio is a
   ! * constant, approximately 6.8 ppmv.
 
-  use psizes_19
+  use psizes_19,   only: ilg, ilev
   use phys_consts, only: daylnt, eps1, grav
 
   implicit none
 
   integer, intent(in) :: il1    !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2    !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  real, dimension(ilg,ilev), intent(in) :: dp !< pressure
   real, intent(in) :: dtadv     !< Advective timestep for atmospheric model \f$[seconds]\f$
 
-  real, dimension(ilg,ilev), intent(inout) :: ph
+  real, dimension(ilg,ilev), intent(in)    :: ph
   real, dimension(ilg,ilev), intent(inout) :: qrow
-
-  real, dimension(ilg,ilev), intent(out) :: dzth !<
 
   ! Local variables
   integer :: il, l
@@ -53,8 +50,6 @@ contains
   do l = 1, ilev
     do il = il1, il2
 
-      dzth(il,l) = dp(il,l) / grav
-
       if (ph(il,l) <= pbot1) then
         qmr = qrow(il,l) / (1. - qrow(il,l))
         x = ((max(ph(il,l), ptop1)) / ptop1)**1.50
@@ -71,7 +66,7 @@ contains
         qrow(il,l) = qmra / (1.+qmra)
       endif
 
-      enddo
+    enddo
   enddo
 
   end subroutine methane_ox
@@ -111,13 +106,12 @@ contains
   ! * IHYMRG set in core18p.F90.
   ! * Tracers in the wrong domain are decayed to zero with a time constant of
   ! * 10 days at the interface, decreasing to two days at the surface.
-  
+
   do l = 1, ihymrg
     xlv1 = real(l)
     xlv2 = real(ihymrg)
-    ctx1 = 8.208e+05*(xlv1/xlv2)**3 + 4.32e+04
-    prx1 = 1.0 - exp(-1.0*dtadv/ctx1)   ! 1007b
-    !prx1 = 1.0 - exp(-2.0*delt /ctx1)   ! gcm13e
+    ctx1 = 8.208e+05*(xlv1/xlv2)**3 + 4.32e+04   ! 10 days
+    prx1 = 1.0 - exp(-1.0*dtadv/ctx1)
 
     do il = il1, il2
       dx1 = (xrow(il,l,itta) - 1.0e-20)*prx1

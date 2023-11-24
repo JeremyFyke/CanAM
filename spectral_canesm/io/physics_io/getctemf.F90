@@ -90,4 +90,4 @@ subroutine getctemf (nlu,newfrac,prefrac,c_clim_time,month,iday, &
   end do
   !
   return
-end
+end subroutine getctemf

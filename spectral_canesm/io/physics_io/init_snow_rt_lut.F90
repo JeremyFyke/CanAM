@@ -1,5 +1,5 @@
 !> !> !! !! !
-subroutine init_snow_rt_lut()
+subroutine init_snow_rt_lut(iu, mynode)
 
   !
   !     * feb 10/2015 - j.cole. new version for gcm18:
@@ -9,6 +9,9 @@ subroutine init_snow_rt_lut()
   !                      required for new albedo parameterizations.
 
   implicit none
+
+  integer, intent(in) :: iu
+  integer, intent(in) :: mynode
 
   !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   ! this subroutine reads in a single cccma formatted file that contains
@@ -21,13 +24,11 @@ subroutine init_snow_rt_lut()
   ! of values which needs to be reshaped into five dimensional arrays.
   !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-  integer :: iu
   integer :: isbuf
   integer :: isdat
   integer :: i
   integer :: ivar
-  integer :: newunit
-  integer :: nc4to8
+  integer, external :: nc4to8
 
   integer :: ismu
   integer :: isalb
@@ -69,13 +70,6 @@ subroutine init_snow_rt_lut()
 
   common /iscom/ isbuf(8), isdat(lrec)
 
-  integer :: machine
-  integer :: intsize
-  common /machtyp/ machine, intsize
-
-  integer*4 :: mynode
-  common /mpinfo/ mynode
-
   integer :: snow_alb_lut_init
   integer :: snow_tran_lut_init
 
@@ -93,17 +87,10 @@ subroutine init_snow_rt_lut()
   snow_alb_lut_init  = 0
   snow_tran_lut_init = 0
 
-  !.........get an available unit number
-  iu = newunit(80)
-
-  !.........open the file containing the lookup tables
-  inquire(file = "SNOWRTLUT",exist = ok)
-  if (.not.ok) then
-    write(6, * )'INIT_SNOW_RT_LUT: ', &
-                   'Error accessing SNOW_ALB_TRAN_LUT'
-    call xit('INIT_SNOW_RT_LUT', - 1)
+  if (mynode == 0) then
+    write(6,*)'INIT_SNOW_SURFACE_ALBEDO: Initializing snow albedo' &
+              ,' lookup table with data from a file.'
   end if
-  open(iu,file = 'SNOWRTLUT',form = 'UNFORMATTED')
 
   ivar = 1
 
@@ -133,7 +120,7 @@ subroutine init_snow_rt_lut()
     write(cnam,1001) "ADR",i
     call getfld2(iu,datat, &
                  nc4to8("GRID"),ivar,nc4to8(cnam),1,isbuf,lrec,ok)
-    if (.not.ok) call xit('INIT_SNOW_RT_LUT', - 3)
+    if (.not. ok) call xit('INIT_SNOW_RT_LUT', - 3)
     ipnt = 1
     do isalb = 1, nsfa
       do ismu = 1, nsmu
@@ -154,7 +141,7 @@ subroutine init_snow_rt_lut()
     write(cnam,1001) "TDF",i
     call getfld2(iu,datat, &
                  nc4to8("GRID"),ivar,nc4to8(cnam),1,isbuf,lrec,ok)
-    if (.not.ok) call xit('INIT_SNOW_RT_LUT', - 4)
+    if (.not. ok) call xit('INIT_SNOW_RT_LUT', - 4)
     ipnt = 1
     do isalb = 1, nsfa
       do ismu = 1, nsmu
@@ -174,7 +161,7 @@ subroutine init_snow_rt_lut()
     write(cnam,1001) "TDR",i
     call getfld2(iu,datat, &
                  nc4to8("GRID"),ivar,nc4to8(cnam),1,isbuf,lrec,ok)
-    if (.not.ok) call xit('INIT_SNOW_RT_LUT', - 5)
+    if (.not. ok) call xit('INIT_SNOW_RT_LUT', - 5)
     ipnt = 1
     do isalb = 1, nsfa
       do ismu = 1, nsmu
@@ -198,5 +185,5 @@ subroutine init_snow_rt_lut()
   return
 1001 format(a,i1)
 
-end subroutine init_snow_rt_lut 
+end subroutine init_snow_rt_lut
 !> !> !! !! ! !! ! !! ! !! ! !! ! !! !

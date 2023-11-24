@@ -13,7 +13,7 @@
  subroutine radiation(pa, xrow, unotnd, rhc, pressg, shtj, shj, shxkj, dshj, dz, tfrow, &
                       hrow, qlwc, qiwc, qcwvar, rmixrol, smixrol, rrefrol, srefrol,     &
                       zclf, zcdn, sclfrow, scdnrow, slwcrow, bcyload, dlonrow, qc,      &
-                      lclw, lcsw, lscosp, radj, kount, jlat, ipam, idimr, ivtau, israd, &
+                      lclw, lcsw, lscosp, radj, kount, jlat, idimr, ivtau, israd,       &
                       saverad, savebeg, save3hr, il1, il2, lev)
 
   use times_mod,        only : delt
@@ -39,7 +39,6 @@
 
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
   integer, intent(in) :: idimr  !< Number of aerosol tracers \f$[unitless]\f$
   integer, intent(in) :: israd  !< Timestep interval to save radiative transfer output \f$[unitless]\f$
   integer, intent(in) :: ivtau  !< Switch for type of stratospheric aerosol \f$[unitless]\f$
@@ -351,7 +350,7 @@
                 pa%cicrow, wcdw, wcdi, radeqvw, radeqvi, cldcdd, eta, &
                 shj, dz, qlwc, qiwc, unotnd, hrow, zclf, zcdn, &
                 sclfrow, scdnrow, slwcrow, pressg, bcyload, &
-                il1, il2, ilg, ilev, lev, ipam)
+                il1, il2, ilg, ilev, lev, phys_options%pla)
   !
   call calcanu2 (anu, & ! output
                  ccld, qcwvar, il1, il2, ilg, ilev, phys_options%use_mcica)  ! input
@@ -369,7 +368,7 @@
   !       other cloud field diagnostics computed at radiation timestep.
 
   iseedrow(il1:il2, :) = nint(pa%rseedrow(il1:il2, :))
-  if (phys_options%use_mcica .or. phys_diag%use_cosp) then
+  if (phys_options%use_mcica .or. phys_diag%switch_cosp_diag) then
 !   * have the random number generator produce a few numbers before we
 !   * start to use it.  just to avoid potential issues in the first
 !   * few numbers.
@@ -419,10 +418,8 @@
                                pa%sw_ssa_sa_row, pa%sw_g_sa_row, &
                                pa%lw_ext_sa_row, pa%lw_ssa_sa_row, &
                                pa%w055_ext_sa_row, pa%w110_ext_sa_row, &
-                               pa%pressure_sa_row, pa%pressure_sa_rol, &
-                               pa%vtaurol, pa%troprol, pa%sw_ext_sa_rol, &
-                               pa%sw_ssa_sa_rol, pa%sw_g_sa_rol, &
-                               pa%lw_ext_sa_rol, pa%lw_ssa_sa_rol, &
+                               pa%pressure_sa_row, pa%vtaurol, &
+                               pa%sw_ext_sa_rol, pa%lw_ext_sa_rol, &
                                pa%w055_ext_sa_rol, pa%w110_ext_sa_rol, &
                                pa%w055_vtau_sa_rol, pa%w110_vtau_sa_rol, &
                                pa%w055_gcm_sa_rol, pa%w110_gcm_sa_rol, &
@@ -451,7 +448,7 @@
     call ozon15(ozphs,oztop,pa%ozrow,pressg,shtj,shj, &
                 levoz,ilev,il1,il2,ilg,ioztyp)
     !
-    if (phys_options%use_mcica .or. phys_diag%use_cosp) then
+    if (phys_options%use_mcica .or. phys_diag%switch_cosp_diag) then
 
        if (phys_diag%xtrals) then
 ! compute the 3d cloud microphysical properties
@@ -518,83 +515,83 @@
     if (phys_options%pla) then
        if (phys_diag%pfrc) then
           if (phys_diag%amradfrc) then
-             aerin(:,:,1) = pa%amldfrow
-             aerin(:,:,2) = pa%reamfrow
-             aerin(:,:,3) = pa%veamfrow
-             aerin(:,:,4) = pa%fr1frow
-             aerin(:,:,5) = pa%fr2frow
+             aerin(il1:il2,1:ilev,1) = pa%amldfrow(il1:il2,1:ilev)
+             aerin(il1:il2,1:ilev,2) = pa%reamfrow(il1:il2,1:ilev)
+             aerin(il1:il2,1:ilev,3) = pa%veamfrow(il1:il2,1:ilev)
+             aerin(il1:il2,1:ilev,4) = pa%fr1frow (il1:il2,1:ilev)
+             aerin(il1:il2,1:ilev,5) = pa%fr2frow (il1:il2,1:ilev)
           else
-             aerin(:,:,1) = pa%amldrow
-             aerin(:,:,2) = pa%reamrow
-             aerin(:,:,3) = pa%veamrow
-             aerin(:,:,4) = pa%fr1row
-             aerin(:,:,5) = pa%fr2row
+             aerin(il1:il2,1:ilev,1) = pa%amldrow(il1:il2,1:ilev)
+             aerin(il1:il2,1:ilev,2) = pa%reamrow(il1:il2,1:ilev)
+             aerin(il1:il2,1:ilev,3) = pa%veamrow(il1:il2,1:ilev)
+             aerin(il1:il2,1:ilev,4) = pa%fr1row (il1:il2,1:ilev)
+             aerin(il1:il2,1:ilev,5) = pa%fr2row (il1:il2,1:ilev)
           end if
           if (phys_diag%ssradfrc) then
-             aerin(:,:,6) = pa%ssldfrow
-             aerin(:,:,7) = pa%ressfrow
-             aerin(:,:,8) = pa%vessfrow
+             aerin(il1:il2,1:ilev,6) = pa%ssldfrow(il1:il2,1:ilev)
+             aerin(il1:il2,1:ilev,7) = pa%ressfrow(il1:il2,1:ilev)
+             aerin(il1:il2,1:ilev,8) = pa%vessfrow(il1:il2,1:ilev)
           else
-             aerin(:,:,6) = pa%ssldrow
-             aerin(:,:,7) = pa%ressrow
-             aerin(:,:,8) = pa%vessrow
+             aerin(il1:il2,1:ilev,6) = pa%ssldrow(il1:il2,1:ilev)
+             aerin(il1:il2,1:ilev,7) = pa%ressrow(il1:il2,1:ilev)
+             aerin(il1:il2,1:ilev,8) = pa%vessrow(il1:il2,1:ilev)
           end if
           if (phys_diag%dsradfrc) then
-              aerin(:,:,9)  = pa%dsldfrow
-              aerin(:,:,10) = pa%redsfrow
-              aerin(:,:,11) = pa%vedsfrow
+              aerin(il1:il2,1:ilev,9)  = pa%dsldfrow(il1:il2,1:ilev)
+              aerin(il1:il2,1:ilev,10) = pa%redsfrow(il1:il2,1:ilev)
+              aerin(il1:il2,1:ilev,11) = pa%vedsfrow(il1:il2,1:ilev)
           else
-              aerin(:,:,9)  = pa%dsldrow
-              aerin(:,:,10) = pa%redsrow
-              aerin(:,:,11) = pa%vedsrow
+              aerin(il1:il2,1:ilev,9)  = pa%dsldrow(il1:il2,1:ilev)
+              aerin(il1:il2,1:ilev,10) = pa%redsrow(il1:il2,1:ilev)
+              aerin(il1:il2,1:ilev,11) = pa%vedsrow(il1:il2,1:ilev)
           end if
           if (phys_diag%bcradfrc) then
-              aerin(:,:,12) = pa%bcldfrow
-              aerin(:,:,13) = pa%rebcfrow
-              aerin(:,:,14) = pa%vebcfrow
+              aerin(il1:il2,1:ilev,12) = pa%bcldfrow(il1:il2,1:ilev)
+              aerin(il1:il2,1:ilev,13) = pa%rebcfrow(il1:il2,1:ilev)
+              aerin(il1:il2,1:ilev,14) = pa%vebcfrow(il1:il2,1:ilev)
           else
-              aerin(:,:,12) = pa%bcldrow
-              aerin(:,:,13) = pa%rebcrow
-              aerin(:,:,14) = pa%vebcrow
+              aerin(il1:il2,1:ilev,12) = pa%bcldrow(il1:il2,1:ilev)
+              aerin(il1:il2,1:ilev,13) = pa%rebcrow(il1:il2,1:ilev)
+              aerin(il1:il2,1:ilev,14) = pa%vebcrow(il1:il2,1:ilev)
           end if
           if (phys_diag%ocradfrc) then
-              aerin(:,:,15) = pa%ocldfrow
-              aerin(:,:,16) = pa%reocfrow
-              aerin(:,:,17) = pa%veocfrow
+              aerin(il1:il2,1:ilev,15) = pa%ocldfrow(il1:il2,1:ilev)
+              aerin(il1:il2,1:ilev,16) = pa%reocfrow(il1:il2,1:ilev)
+              aerin(il1:il2,1:ilev,17) = pa%veocfrow(il1:il2,1:ilev)
           else
-              aerin(:,:,15) = pa%ocldrow
-              aerin(:,:,16) = pa%reocrow
-              aerin(:,:,17) = pa%veocrow
+              aerin(il1:il2,1:ilev,15) = pa%ocldrow (il1:il2,1:ilev)
+              aerin(il1:il2,1:ilev,16) = pa%reocrow (il1:il2,1:ilev)
+              aerin(il1:il2,1:ilev,17) = pa%veocrow (il1:il2,1:ilev)
           end if
        else
-          aerin(:,:,1)  = pa%amldrow
-          aerin(:,:,2)  = pa%reamrow
-          aerin(:,:,3)  = pa%veamrow
-          aerin(:,:,4)  = pa%fr1row
-          aerin(:,:,5)  = pa%fr2row
-          aerin(:,:,6)  = pa%ssldrow
-          aerin(:,:,7)  = pa%ressrow
-          aerin(:,:,8)  = pa%vessrow
-          aerin(:,:,9)  = pa%dsldrow
-          aerin(:,:,10) = pa%redsrow
-          aerin(:,:,11) = pa%vedsrow
-          aerin(:,:,12) = pa%bcldrow
-          aerin(:,:,13) = pa%rebcrow
-          aerin(:,:,14) = pa%vebcrow
-          aerin(:,:,15) = pa%ocldrow
-          aerin(:,:,16) = pa%reocrow
-          aerin(:,:,17) = pa%veocrow
+          aerin(il1:il2,1:ilev,1)  = pa%amldrow(il1:il2,1:ilev)
+          aerin(il1:il2,1:ilev,2)  = pa%reamrow(il1:il2,1:ilev)
+          aerin(il1:il2,1:ilev,3)  = pa%veamrow(il1:il2,1:ilev)
+          aerin(il1:il2,1:ilev,4)  = pa%fr1row (il1:il2,1:ilev)
+          aerin(il1:il2,1:ilev,5)  = pa%fr2row (il1:il2,1:ilev)
+          aerin(il1:il2,1:ilev,6)  = pa%ssldrow(il1:il2,1:ilev)
+          aerin(il1:il2,1:ilev,7)  = pa%ressrow(il1:il2,1:ilev)
+          aerin(il1:il2,1:ilev,8)  = pa%vessrow(il1:il2,1:ilev)
+          aerin(il1:il2,1:ilev,9)  = pa%dsldrow(il1:il2,1:ilev)
+          aerin(il1:il2,1:ilev,10) = pa%redsrow(il1:il2,1:ilev)
+          aerin(il1:il2,1:ilev,11) = pa%vedsrow(il1:il2,1:ilev)
+          aerin(il1:il2,1:ilev,12) = pa%bcldrow(il1:il2,1:ilev)
+          aerin(il1:il2,1:ilev,13) = pa%rebcrow(il1:il2,1:ilev)
+          aerin(il1:il2,1:ilev,14) = pa%vebcrow(il1:il2,1:ilev)
+          aerin(il1:il2,1:ilev,15) = pa%ocldrow(il1:il2,1:ilev)
+          aerin(il1:il2,1:ilev,16) = pa%reocrow(il1:il2,1:ilev)
+          aerin(il1:il2,1:ilev,17) = pa%veocrow(il1:il2,1:ilev)
        end if
     else
-       aerin(:,:,1) = xrow(:,:,iso4)
-       aerin(:,:,2) = xrow(:,:,issa)
-       aerin(:,:,3) = xrow(:,:,issc)
-       aerin(:,:,4) = xrow(:,:,idua)
-       aerin(:,:,5) = xrow(:,:,iduc)
-       aerin(:,:,6) = xrow(:,:,ibco)
-       aerin(:,:,7) = xrow(:,:,ibcy)
-       aerin(:,:,8) = xrow(:,:,ioco)
-       aerin(:,:,9) = xrow(:,:,iocy)
+       aerin(il1:il2,1:ilev,1) = xrow(il1:il2,1:ilev,iso4)
+       aerin(il1:il2,1:ilev,2) = xrow(il1:il2,1:ilev,issa)
+       aerin(il1:il2,1:ilev,3) = xrow(il1:il2,1:ilev,issc)
+       aerin(il1:il2,1:ilev,4) = xrow(il1:il2,1:ilev,idua)
+       aerin(il1:il2,1:ilev,5) = xrow(il1:il2,1:ilev,iduc)
+       aerin(il1:il2,1:ilev,6) = xrow(il1:il2,1:ilev,ibco)
+       aerin(il1:il2,1:ilev,7) = xrow(il1:il2,1:ilev,ibcy)
+       aerin(il1:il2,1:ilev,8) = xrow(il1:il2,1:ilev,ioco)
+       aerin(il1:il2,1:ilev,9) = xrow(il1:il2,1:ilev,iocy)
     end if
     !
     !----------------------------------------------------------------------
@@ -616,7 +613,7 @@
     !
     ! Evaluate the aerosols optical properties for radiative transfer
     call aerosols_optics(aerin, exta055, exta, exoma, exomga, fa, absa,        &
-                         rhc, delp, ipam, isvaod, idimr, il1, il2, ilg, ilev,  &
+                         rhc, delp, phys_options%pla, isvaod, idimr, il1, il2, ilg, ilev,  &
                          exb2rox, exb3rox, exbtrox, odb2rox, odb3rox, odbtrox, &
                          ofb2rox, ofb3rox, ofbtrox, abb2rox, abb3rox, abbtrox, &
               pa%exs1rol, pa%exs2rol, pa%exs3rol, pa%exs4rol, pa%exs5rol, pa%exstrol, &
@@ -624,9 +621,9 @@
               pa%ofs1rol, pa%ofs2rol, pa%ofs3rol, pa%ofs4rol, pa%ofs5rol, pa%ofstrol, &
               pa%abs1rol, pa%abs2rol, pa%abs3rol, pa%abs4rol, pa%abs5rol, pa%abstrol)
 
-    pa%ea55rol(:, :) = exta055(:, :)
+    pa%ea55rol(il1:il2,1:ilev) = exta055(il1:il2,1:ilev)
     !
-     if (ipam == 0) then
+     if (.not. phys_options%pla) then
         do il = il1, il2
            pa%exb2rol(il) = exb2rox(il)
            pa%exb3rol(il) = exb3rox(il)
@@ -681,7 +678,7 @@
                  phys_options%zero_thermal_source, rad_scheme_s,           &
                  phys_options%rad_flux_nstrm)
     !
-    if (phys_diag%use_cosp) then
+    if (phys_diag%switch_cosp_diag) then
       savecosp = 1./real(israd/iscosp)
       iceres(il1:il2) = 1
       iswath          = 0
@@ -862,6 +859,7 @@
                              rmso4, rmssa, rmssc, rmdua, rmduc, rmbco, rmbcy, rmoco, rmocy, &
                              rmai, rmso4i, rmoci, rmbci, rmoc, rmbc, rmdu, rmss)
 !
+        if (.not. phys_options%pla) then
           do jk=1,ilev
             do il=il1,il2
                 xrso4_r(il,jk)=xrow(il,jk,iso4)*rmso4
@@ -875,6 +873,7 @@
                 xrduc_r(il,jk)=xrow(il,jk,iduc)*rmduc
             end do
           end do
+        end if
 !
 !       * fill the ghg rox variables with mass mixing ratios RF's ghg_scenario3
 !       * This is a temporary kludge to get 3d values of ghg variables into the
@@ -897,90 +896,90 @@
 
           iactive_rt = 0
           if (.not. phys_options%pla) then
-             aerin(:,:,1) = xrso4_r(:,:)
-             aerin(:,:,2) = xrssa_r(:,:)
-             aerin(:,:,3) = xrssc_r(:,:)
-             aerin(:,:,4) = xrdua_r(:,:)
-             aerin(:,:,5) = xrduc_r(:,:)
-             aerin(:,:,6) = xrbco_r(:,:)
-             aerin(:,:,7) = xrbcy_r(:,:)
-             aerin(:,:,8) = xroco_r(:,:)
-             aerin(:,:,9) = xrocy_r(:,:)
+             aerin(il1:il2,1:ilev,1) = xrso4_r(il1:il2,1:ilev)
+             aerin(il1:il2,1:ilev,2) = xrssa_r(il1:il2,1:ilev)
+             aerin(il1:il2,1:ilev,3) = xrssc_r(il1:il2,1:ilev)
+             aerin(il1:il2,1:ilev,4) = xrdua_r(il1:il2,1:ilev)
+             aerin(il1:il2,1:ilev,5) = xrduc_r(il1:il2,1:ilev)
+             aerin(il1:il2,1:ilev,6) = xrbco_r(il1:il2,1:ilev)
+             aerin(il1:il2,1:ilev,7) = xrbcy_r(il1:il2,1:ilev)
+             aerin(il1:il2,1:ilev,8) = xroco_r(il1:il2,1:ilev)
+             aerin(il1:il2,1:ilev,9) = xrocy_r(il1:il2,1:ilev)
           else
             if (phys_options%pam) then
               if (nint(rmso4i)==1 .and. nint(rmbci)==1 .and. nint(rmoci)==1) then
-                aerin(:,:,1) = pa%amldrow
-                aerin(:,:,2) = pa%reamrow
-                aerin(:,:,3) = pa%veamrow
-                aerin(:,:,4) = pa%fr1row
-                aerin(:,:,5) = pa%fr2row
+                aerin(il1:il2,1:ilev,1) = pa%amldrow(il1:il2,1:ilev)
+                aerin(il1:il2,1:ilev,2) = pa%reamrow(il1:il2,1:ilev)
+                aerin(il1:il2,1:ilev,3) = pa%veamrow(il1:il2,1:ilev)
+                aerin(il1:il2,1:ilev,4) = pa%fr1row (il1:il2,1:ilev)
+                aerin(il1:il2,1:ilev,5) = pa%fr2row (il1:il2,1:ilev)
               else if (nint(rmso4i)==0 .and. nint(rmbci)==0 .and. nint(rmoci)==0) then
-                aerin(:,:,1) = 0.
-                aerin(:,:,2) = pa%reamrow
-                aerin(:,:,3) = pa%veamrow
-                aerin(:,:,4) = pa%fr1row
-                aerin(:,:,5) = pa%fr2row
+                aerin(il1:il2,1:ilev,1) = 0.
+                aerin(il1:il2,1:ilev,2) = pa%reamrow(il1:il2,1:ilev)
+                aerin(il1:il2,1:ilev,3) = pa%veamrow(il1:il2,1:ilev)
+                aerin(il1:il2,1:ilev,4) = pa%fr1row (il1:il2,1:ilev)
+                aerin(il1:il2,1:ilev,5) = pa%fr2row (il1:il2,1:ilev)
               else if (nint(rmso4i)==0 .and. nint(rmbci)==1 .and. nint(rmoci)==1) then
-                aerin(:,:,1) = pa%sulirow
-                aerin(:,:,2) = pa%rsuirow
-                aerin(:,:,3) = pa%vsuirow
-                aerin(:,:,4) = pa%f1surow
-                aerin(:,:,5) = pa%f2surow
+                aerin(il1:il2,1:ilev,1) = pa%sulirow(il1:il2,1:ilev)
+                aerin(il1:il2,1:ilev,2) = pa%rsuirow(il1:il2,1:ilev)
+                aerin(il1:il2,1:ilev,3) = pa%vsuirow(il1:il2,1:ilev)
+                aerin(il1:il2,1:ilev,4) = pa%f1surow(il1:il2,1:ilev)
+                aerin(il1:il2,1:ilev,5) = pa%f2surow(il1:il2,1:ilev)
               else if (nint(rmso4i)==1 .and. nint(rmbci)==0 .and. nint(rmoci)==1) then
-                aerin(:,:,1) = pa%bclirow
-                aerin(:,:,2) = pa%rbcirow
-                aerin(:,:,3) = pa%vbcirow
-                aerin(:,:,4) = pa%f1bcrow
-                aerin(:,:,5) = pa%f2bcrow
+                aerin(il1:il2,1:ilev,1) = pa%bclirow(il1:il2,1:ilev)
+                aerin(il1:il2,1:ilev,2) = pa%rbcirow(il1:il2,1:ilev)
+                aerin(il1:il2,1:ilev,3) = pa%vbcirow(il1:il2,1:ilev)
+                aerin(il1:il2,1:ilev,4) = pa%f1bcrow(il1:il2,1:ilev)
+                aerin(il1:il2,1:ilev,5) = pa%f2bcrow(il1:il2,1:ilev)
               else if (nint(rmso4i)==1 .and. nint(rmbci)==1 .and. nint(rmoci)==0) then
-                aerin(:,:,1) = pa%oclirow
-                aerin(:,:,2) = pa%rocirow
-                aerin(:,:,3) = pa%vocirow
-                aerin(:,:,4) = pa%f1ocrow
-                aerin(:,:,5) = pa%f2ocrow
+                aerin(il1:il2,1:ilev,1) = pa%oclirow(il1:il2,1:ilev)
+                aerin(il1:il2,1:ilev,2) = pa%rocirow(il1:il2,1:ilev)
+                aerin(il1:il2,1:ilev,3) = pa%vocirow(il1:il2,1:ilev)
+                aerin(il1:il2,1:ilev,4) = pa%f1ocrow(il1:il2,1:ilev)
+                aerin(il1:il2,1:ilev,5) = pa%f2ocrow(il1:il2,1:ilev)
               else
                 call xit('RADIATION_DRIVER',-2)
               end if
-              aerin(:,:,6) = pa%ssldrow*rmss
-              aerin(:,:,7) = pa%ressrow*rmss
-              aerin(:,:,8) = pa%vessrow*rmss
-              aerin(:,:,9) = pa%dsldrow*rmdu
-              aerin(:,:,10) = pa%redsrow*rmdu
-              aerin(:,:,11) = pa%vedsrow*rmdu
-              aerin(:,:,12) = pa%bcldrow*rmbc
-              aerin(:,:,13) = pa%rebcrow*rmbc
-              aerin(:,:,14) = pa%vebcrow*rmbc
-              aerin(:,:,15) = pa%ocldrow*rmoc
-              aerin(:,:,16) = pa%reocrow*rmoc
-              aerin(:,:,17) = pa%veocrow*rmoc
+              aerin(il1:il2,1:ilev,6)  = pa%ssldrow(il1:il2,1:ilev)*rmss
+              aerin(il1:il2,1:ilev,7)  = pa%ressrow(il1:il2,1:ilev)*rmss
+              aerin(il1:il2,1:ilev,8)  = pa%vessrow(il1:il2,1:ilev)*rmss
+              aerin(il1:il2,1:ilev,9)  = pa%dsldrow(il1:il2,1:ilev)*rmdu
+              aerin(il1:il2,1:ilev,10) = pa%redsrow(il1:il2,1:ilev)*rmdu
+              aerin(il1:il2,1:ilev,11) = pa%vedsrow(il1:il2,1:ilev)*rmdu
+              aerin(il1:il2,1:ilev,12) = pa%bcldrow(il1:il2,1:ilev)*rmbc
+              aerin(il1:il2,1:ilev,13) = pa%rebcrow(il1:il2,1:ilev)*rmbc
+              aerin(il1:il2,1:ilev,14) = pa%vebcrow(il1:il2,1:ilev)*rmbc
+              aerin(il1:il2,1:ilev,15) = pa%ocldrow(il1:il2,1:ilev)*rmoc
+              aerin(il1:il2,1:ilev,16) = pa%reocrow(il1:il2,1:ilev)*rmoc
+              aerin(il1:il2,1:ilev,17) = pa%veocrow(il1:il2,1:ilev)*rmoc
             else
               if (nint(rmso4i)==1 .and. nint(rmbci)==1 .and. nint(rmoci)==1) then
-                aerin(:,:,1) = pa%amldfrow
-                aerin(:,:,2) = pa%reamfrow
-                aerin(:,:,3) = pa%veamfrow
-                aerin(:,:,4) = pa%fr1frow
-                aerin(:,:,5) = pa%fr2frow
+                aerin(il1:il2,1:ilev,1) = pa%amldfrow(il1:il2,1:ilev)
+                aerin(il1:il2,1:ilev,2) = pa%reamfrow(il1:il2,1:ilev)
+                aerin(il1:il2,1:ilev,3) = pa%veamfrow(il1:il2,1:ilev)
+                aerin(il1:il2,1:ilev,4) = pa%fr1frow (il1:il2,1:ilev)
+                aerin(il1:il2,1:ilev,5) = pa%fr2frow (il1:il2,1:ilev)
               else if (nint(rmso4i)==0 .and. nint(rmbci)==0 .and. nint(rmoci)==0) then
-                aerin(:,:,1) = 0.
-                aerin(:,:,2) = pa%reamfrow
-                aerin(:,:,3) = pa%veamfrow
-                aerin(:,:,4) = pa%fr1frow
-                aerin(:,:,5) = pa%fr2frow
+                aerin(il1:il2,1:ilev,1) = 0.
+                aerin(il1:il2,1:ilev,2) = pa%reamfrow(il1:il2,1:ilev)
+                aerin(il1:il2,1:ilev,3) = pa%veamfrow(il1:il2,1:ilev)
+                aerin(il1:il2,1:ilev,4) = pa%fr1frow (il1:il2,1:ilev)
+                aerin(il1:il2,1:ilev,5) = pa%fr2frow (il1:il2,1:ilev)
               else
                 call xit('RADIATION_DRIVER',-3)
               end if
-              aerin(:,:,6) = pa%ssldfrow*rmss
-              aerin(:,:,7) = pa%ressfrow*rmss
-              aerin(:,:,8) = pa%vessfrow*rmss
-              aerin(:,:,9) = pa%dsldfrow*rmdu
-              aerin(:,:,10) = pa%redsfrow*rmdu
-              aerin(:,:,11) = pa%vedsfrow*rmdu
-              aerin(:,:,12) = pa%bcldfrow*rmbc
-              aerin(:,:,13) = pa%rebcfrow*rmbc
-              aerin(:,:,14) = pa%vebcfrow*rmbc
-              aerin(:,:,15) = pa%ocldfrow*rmoc
-              aerin(:,:,16) = pa%reocfrow*rmoc
-              aerin(:,:,17) = pa%veocfrow*rmoc
+              aerin(il1:il2,1:ilev,6)  = pa%ssldfrow(il1:il2,1:ilev)*rmss
+              aerin(il1:il2,1:ilev,7)  = pa%ressfrow(il1:il2,1:ilev)*rmss
+              aerin(il1:il2,1:ilev,8)  = pa%vessfrow(il1:il2,1:ilev)*rmss
+              aerin(il1:il2,1:ilev,9)  = pa%dsldfrow(il1:il2,1:ilev)*rmdu
+              aerin(il1:il2,1:ilev,10) = pa%redsfrow(il1:il2,1:ilev)*rmdu
+              aerin(il1:il2,1:ilev,11) = pa%vedsfrow(il1:il2,1:ilev)*rmdu
+              aerin(il1:il2,1:ilev,12) = pa%bcldfrow(il1:il2,1:ilev)*rmbc
+              aerin(il1:il2,1:ilev,13) = pa%rebcfrow(il1:il2,1:ilev)*rmbc
+              aerin(il1:il2,1:ilev,14) = pa%vebcfrow(il1:il2,1:ilev)*rmbc
+              aerin(il1:il2,1:ilev,15) = pa%ocldfrow(il1:il2,1:ilev)*rmoc
+              aerin(il1:il2,1:ilev,16) = pa%reocfrow(il1:il2,1:ilev)*rmoc
+              aerin(il1:il2,1:ilev,17) = pa%veocfrow(il1:il2,1:ilev)*rmoc
             end if
           end if
 
@@ -1013,7 +1012,7 @@
             ! Evaluate the aerosols optical properties for radiative transfer with radforce
             isvaod = 0  ! Trun off aerosol radiation diagnostics with 'radforce' call
             call aerosols_optics(aerin, exta055, exta, exoma, exomga, fa, absa, &
-                           rhc, delp, ipam, isvaod, idimr, il1, il2, ilg, ilev)
+                           rhc, delp, phys_options%pla, isvaod, idimr, il1, il2, ilg, ilev)
           end if
 
           itilerad = 1
@@ -1062,34 +1061,34 @@
              pa%fsscrol_r(il,nrf) = max(csdf, zero)
           end do  ! il
 
-          pa%hrsrow_r(:,:,nrf)  = pa_hrsrow_r
-          pa%hrlrow_r(:,:,nrf)  = pa_hrlrow_r
-          pa%hrscrow_r(:,:,nrf) = pa_hrscrow_r
-          pa%hrlcrow_r(:,:,nrf) = pa_hrlcrow_r
-          pa%fsaurol_r(:,:,nrf) = pa_fsaurol_r
-          pa%fsadrol_r(:,:,nrf) = pa_fsadrol_r
-          pa%flaurol_r(:,:,nrf) = pa_flaurol_r
-          pa%fladrol_r(:,:,nrf) = pa_fladrol_r
-          pa%fscurol_r(:,:,nrf) = pa_fscurol_r
-          pa%fscdrol_r(:,:,nrf) = pa_fscdrol_r
-          pa%flcurol_r(:,:,nrf) = pa_flcurol_r
-          pa%flcdrol_r(:,:,nrf) = pa_flcdrol_r
-          pa%fsgrol_r(:,nrf)  = pa_fsgrol_r
-          pa%fdlrol_r(:,nrf)  = pa_fdlrol_r
-          pa%flgrol_r(:,nrf)  = pa_flgrol_r
-          pa%fdlcrol_r(:,nrf) = pa_fdlcrol_r
-          pa%csbrol_r(:,nrf)  = pa_csbrol_r
-          pa%clbrol_r(:,nrf)  = pa_clbrol_r
-          pa%fsrrol_r(:,nrf)  = pa_fsrrol_r
-          pa%fsrcrol_r(:,nrf) = pa_fsrcrol_r
-          pa%olrrol_r(:,nrf)  = pa_olrrol_r
-          pa%olrcrol_r(:,nrf) = pa_olrcrol_r
-          pa%fslorol_r(:,nrf) = pa_fslorol_r
-          pa%fsorol_r(:,nrf)  = pa_fsorol_r
-          pa%fsgrot_r(:,:,nrf) = pa_fsgrot_r
-          pa%flgrot_r(:,:,nrf) = pa_flgrot_r
-          pa%csbrot_r(:,:,nrf) = pa_csbrot_r
-          pa%clbrot_r(:,:,nrf) = pa_clbrot_r
+          pa%hrsrow_r (il1:il2,1:ilev,nrf) = pa_hrsrow_r (il1:il2,1:ilev)
+          pa%hrlrow_r (il1:il2,1:ilev,nrf) = pa_hrlrow_r (il1:il2,1:ilev)
+          pa%hrscrow_r(il1:il2,1:ilev,nrf) = pa_hrscrow_r(il1:il2,1:ilev)
+          pa%hrlcrow_r(il1:il2,1:ilev,nrf) = pa_hrlcrow_r(il1:il2,1:ilev)
+          pa%fsaurol_r(il1:il2,1:ilev+2,nrf) = pa_fsaurol_r(il1:il2,1:ilev+2)
+          pa%fsadrol_r(il1:il2,1:ilev+2,nrf) = pa_fsadrol_r(il1:il2,1:ilev+2)
+          pa%flaurol_r(il1:il2,1:ilev+2,nrf) = pa_flaurol_r(il1:il2,1:ilev+2)
+          pa%fladrol_r(il1:il2,1:ilev+2,nrf) = pa_fladrol_r(il1:il2,1:ilev+2)
+          pa%fscurol_r(il1:il2,1:ilev+2,nrf) = pa_fscurol_r(il1:il2,1:ilev+2)
+          pa%fscdrol_r(il1:il2,1:ilev+2,nrf) = pa_fscdrol_r(il1:il2,1:ilev+2)
+          pa%flcurol_r(il1:il2,1:ilev+2,nrf) = pa_flcurol_r(il1:il2,1:ilev+2)
+          pa%flcdrol_r(il1:il2,1:ilev+2,nrf) = pa_flcdrol_r(il1:il2,1:ilev+2)
+          pa%fsgrol_r (il1:il2,nrf)   = pa_fsgrol_r (il1:il2)
+          pa%fdlrol_r (il1:il2,nrf)   = pa_fdlrol_r (il1:il2)
+          pa%flgrol_r (il1:il2,nrf)   = pa_flgrol_r (il1:il2)
+          pa%fdlcrol_r(il1:il2,nrf)   = pa_fdlcrol_r(il1:il2)
+          pa%csbrol_r (il1:il2,nrf)   = pa_csbrol_r (il1:il2)
+          pa%clbrol_r (il1:il2,nrf)   = pa_clbrol_r (il1:il2)
+          pa%fsrrol_r (il1:il2,nrf)   = pa_fsrrol_r (il1:il2)
+          pa%fsrcrol_r(il1:il2,nrf)   = pa_fsrcrol_r(il1:il2)
+          pa%olrrol_r (il1:il2,nrf)   = pa_olrrol_r (il1:il2)
+          pa%olrcrol_r(il1:il2,nrf)   = pa_olrcrol_r(il1:il2)
+          pa%fslorol_r(il1:il2,nrf)   = pa_fslorol_r(il1:il2)
+          pa%fsorol_r (il1:il2,nrf)   = pa_fsorol_r (il1:il2)
+          pa%fsgrot_r (il1:il2,1:im,nrf) = pa_fsgrot_r(il1:il2,1:im)
+          pa%flgrot_r (il1:il2,1:im,nrf) = pa_flgrot_r(il1:il2,1:im)
+          pa%csbrot_r (il1:il2,1:im,nrf) = pa_csbrot_r(il1:il2,1:im)
+          pa%clbrot_r (il1:il2,1:im,nrf) = pa_clbrot_r(il1:il2,1:im)
 
        end do ! nrf
 
@@ -1224,7 +1223,7 @@
         end do
      end if
      !
-     if (ipam == 0) then
+     if (.not. phys_options%pla) then
         do il=il1,il2
            pa%exb2row(il) = pa%exb2row(il) + pa%exb2rol(il)*saverad
            pa%exb3row(il) = pa%exb3row(il) + pa%exb3rol(il)*saverad
@@ -1367,7 +1366,7 @@
      end do
   end if
   !
-  if (phys_diag%xtrals .and. (phys_options%use_mcica .or. phys_diag%use_cosp)) then
+  if (phys_diag%xtrals .and. (phys_options%use_mcica .or. phys_diag%switch_cosp_diag)) then
      do il = il1, il2
         pa%reliqrow(il)  = pa%reliqrow(il) + (pa%reliqrol(il)*pa%cldliqrol(il))*saverad
         pa%reicerow(il)  = pa%reicerow(il) + (pa%reicerol(il)*pa%cldicerol(il))*saverad

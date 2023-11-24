@@ -335,6 +335,7 @@ subroutine dustaerop1(exta, exoma, exomga, fa, absa, exta055, &
         if (aload(i,k) >= 1.e-12) then
            l             =  re_num(i,k)
            lp1           =  l + 1
+           if (delta(i,k) == 0.0) lp1 = l
            ext1          =  de1(j,l) + delta(i,k) * (de1(j,lp1) - de1(j,l))
            ext2          =  de2(j,l) + delta(i,k) * (de2(j,lp1) - de2(j,l))
            ext3          =  de3(j,l) + delta(i,k) * (de3(j,lp1) - de3(j,l))
@@ -402,6 +403,7 @@ subroutine dustaerop1(exta, exoma, exomga, fa, absa, exta055, &
         if (aload(i,k) < 1.e-12) cycle
         l             =  re_num(i,k)
         lp1           =  l + 1
+        if (delta(i,k) == 0.0) lp1 = l
         sab1          =  da1(j,l) + delta(i,k) * (da1(j,lp1) - da1(j,l))
         sab2          =  da2(j,l) + delta(i,k) * (da2(j,lp1) - da2(j,l))
         sab3          =  da3(j,l) + delta(i,k) * (da3(j,lp1) - da3(j,l))

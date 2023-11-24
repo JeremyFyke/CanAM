@@ -886,7 +886,7 @@ contains
            xrow(i,k,itc9) = real(an2(12,i,k) + an2(13,i,k) + an2(15,i,k) + &
                                  2.0_rc*(an2(17,i,k) + an2(18,i,k)) + &
                                  an2(19,i,k))
-           xrow(i,k,itbx) = real(an2(20,i,k) + an2(21,i,k) + an2(22,i,k) +
+           xrow(i,k,itbx) = real(an2(20,i,k) + an2(21,i,k) + an2(22,i,k) + &
                                  an2(23,i,k) + an2(25,i,k))
        enddo
      enddo

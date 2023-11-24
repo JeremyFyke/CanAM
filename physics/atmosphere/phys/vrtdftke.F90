@@ -61,6 +61,10 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
   use phys_consts, only : grav, rgas, cpres, hs, hv, pi, tvfa, t1s, vkc, vmin, &
                           rw1, rw2, rw3, ri1, ri2, ri3, eps1, eps2, rmos1
   use tracers_info_mod, only: modl_tracers, iiwc, ilwc
+  use phys_parm_defs, only : ap_vrtdftke_c0, &       ! Proportionality factor to relate surface Reynolds 
+                                                     ! stresses to surface-layer TKE 
+                             ap_vrtdftke_an2min, &   ! 
+                             ap_vrtdftke_tkefmin     ! Minimal TKE value for thresholds
 
   implicit none
   !
@@ -440,7 +444,6 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
   real      :: an2 !<
   real      :: an2min !<
   real      :: cbeta !<
-  real      :: d_afa !<
   real      :: rent1 !<
   real      :: rkentfac !<
   real      :: rkh_ent !<
@@ -519,14 +522,13 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
   !     *          1. must add prognostic tracer with name itke which must be tiled.
   !
   itkep = 0
-  !*mar19      c0_he = 3.75
-  c0_he = 5.88
-  !
+  
+  ! Set the adjustable parameters
+  c0_he=ap_vrtdftke_c0
+  an2min=ap_vrtdftke_an2min
+  tkefmin=ap_vrtdftke_tkefmin
   !*jun2018      entfac=0.30/(c0_he**1.5)
   entfac=0.7/(c0_he**1.5)
-  an2min = 5.e-6
-  tkefmin=1.e-3
-  d_afa=10.
   !
   !     * define a copy of input tkeitm, then initialize (xlm,tkem) for subsequent aggregation over tiles for output.
   !     * initialize svar for subsequent aggregation from sigma over tiles.
@@ -863,9 +865,6 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
         qt1_he=qt_he(i,l)
         qt2_he=qt(i,l)
         awgt=rgas*dshj(i,l)/shj(i,l)
-        ! ? 03232017
-        !         xwsl=awgt*(hmn2_he-hmn1_he(i,l))/ztmst
-        !         xwq=awgt*(qt2_he-qt1_he)/ztmst
         xwsl=awgt*(hmn2_he-hmn1_he(i,l))/ztmst
         xwq=awgt*(qt2_he-qt1_he)/ztmst
         aa=1.+0.61*qt(i,l)-1.61*qcwx2

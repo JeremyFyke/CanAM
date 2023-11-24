@@ -72,6 +72,9 @@ real :: ap_vrtdf_almc_min_land  ! Asymptotic cloudy mixing length over land (vrt
 real :: ap_vrtdf_almc_min_ocean ! Asymptotic cloudy mixing length over ocean (vrtdf22) \f$[m]\f$
 real :: ap_vrtdf_riinf          ! Asymptotic flux Richardson number for stability cut-off (vrtdf22) \f$[]\f$
 real :: ap_vrtdf_prandtl_max    ! Maximum Prandtl number (vrtdf22) \f$[]\f$
+real :: ap_vrtdftke_c0          ! Proportionality factor to relate surface Reynolds stresses to surface-layer TKE (vrtdftke) \f$[]\f$
+real :: ap_vrtdftke_an2min      ! (vrtdftke) \f$[]\f$
+real :: ap_vrtdftke_tkefmin     ! Minimal TKE-value (vrtdftke) \f$[m^{2} s^{-2}]\f$
 
 !--- Aerosols
 real :: ap_aero_cuscale              ! scale factor for wind stress threshold for dust emissions
@@ -135,7 +138,10 @@ namelist /adjustable_parm/ ap_uicefac,              &
                            ap_gamma,                &
                            ap_seaice_cons,          &
                            ap_seaice_coni,          & 
-                           ap_aero_cuscale   
+                           ap_aero_cuscale,         &
+                           ap_vrtdftke_c0,          &          
+                           ap_vrtdftke_an2min,      &     
+                           ap_vrtdftke_tkefmin    
 
 namelist /phys_debug/ print_phys_checksums
 

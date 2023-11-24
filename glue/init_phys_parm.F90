@@ -106,7 +106,10 @@ subroutine init_phys_parm(phys_parm_iu, mynode)
   ap_vrtdf_almc_min_ocean = 600.0 ! Asymptotic cloudy mixing length over ocean (vrtdf22) \f$[m]\f$
   ap_vrtdf_riinf = 0.25           ! Asymptotic flux Richardson number for stability cut-off (vrtdf22) \f$[]\f$
   ap_vrtdf_prandtl_max = 3        ! Maximum Prandtl number (vrtdf22) \f$[]\f$
-
+  ap_vrtdftke_c0 = 5.88           ! Proportionality factor to relate surface Reynolds stresses to surface-layer TKE (vrtdftke) \f$[]\f$
+  ap_vrtdftke_an2min = 5e-6       ! (vrtdftke) \f$[]\f$
+  ap_vrtdftke_tkefmin = 10        ! Minimal TKE-value (vrtdftke) \f$[m^{2} s^{-2}]\f$
+  
   ! Land module
   ap_drngat = 0.1           ! soil drainage parameter \f$[]\f$
   ap_ct = 1.00E-3           ! Heat Ventilation Rate over water (hydcon5) \f$[]\f$

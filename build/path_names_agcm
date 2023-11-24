@@ -690,7 +690,6 @@
 ../../CLASSIC/src/base/applyAllometry.f90
 ../../CLASSIC/src/base/photosynCanopyConduct.f90 
 ../../CLASSIC/src/base/canopyWaterUpdate.f90
-../../CLASSIC/src/base/atmosphericVarsCalc.f90
 ../../CLASSIC/src/base/canopyPhaseChange.f90 
 ../../CLASSIC/src/base/iceSheetBalance.f90 
 ../../CLASSIC/src/base/waterUnderCanopy.f90 

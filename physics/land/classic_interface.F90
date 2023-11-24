@@ -43,8 +43,9 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
 
   use mainCore,           only : main_core_driver
   use classicParams,      only : rsmn, qa50, vpda, vpdb, psga, psgb, c_switch
-  use ctemStateVars,      only : veg_rot, veg_gat, ctem_tile_level, tracersType
-  use classStateVars,     only : class_gather, class_rotated
+  use ctemStateVars,      only : veg_rot, veg_gat, ctem_tile_level, tracersType, &
+                                 initRowVarsBioGeoChem
+  use classStateVars,     only : class_gather, class_rotated !, initRowVarsPhysics
   use landuseChange,      only : initializeLandCover
   use classGatherScatter, only : classGatherPrep
   use generalUtils,       only : findDaylength
@@ -253,8 +254,8 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   
     if ( kount == kstart ) then
       !> Initialize variables in preparation for the run
-      call vrot%initRowVarsBioGeoChem
-!      call clr%initRowVarsPhysics(ntld,ilg) 
+      call initRowVarsBioGeoChem(vrot, ilg, ntld, ignd)
+!      call initRowVarsPhysics(clr,ntld,ilg,ignd,nbs) 
       do m = 1, ntld
          do i = il1, il2
             clr%actLyrThisYrROT(i,m) = 0.0 

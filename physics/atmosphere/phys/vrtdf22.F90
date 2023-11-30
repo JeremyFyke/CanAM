@@ -747,16 +747,21 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
     !     * aerosol activation is obtained by applying a scaling factor
     !     * to the velocity standard deviation (scalf).
     !
-    atune(il1:il2) = flnd(il1:il2) * 1. + (1. - flnd(il1:il2)) * 0.05
-    scalf = 0.7
-    facts = scalf * sqrt(2. * pi)
-    do l = 1,ilevm
-      wsubx(il1:il2,l) = facts * atune(il1:il2) * rkh(il1:il2,l) &
-                         /(zf(il1:il2,l) - zf(il1:il2,l + 1))
-    end do
-    wsubx(il1:il2,ilev) = facts * atune(il1:il2) * rkh(il1:il2,ilev) &
-                          /zf(il1:il2,ilev)
-    wsubx(il1:il2,:) = min(max(0.01,wsubx(il1:il2,:)),.5)
+    if (switch_pla) then
+       ! atune(il1:il2) = flnd(il1:il2) * 1. + (1. - flnd(il1:il2)) * 0.05
+       atune(il1:il2) = 1.0
+       scalf = 0.7
+       facts = scalf * sqrt(2. * pi)
+       do l = 1,ilevm
+         wsubx(il1:il2,l) = facts * atune(il1:il2) * rkh(il1:il2,l) &
+                            /(zf(il1:il2,l) - zf(il1:il2,l + 1))
+       end do
+       wsubx(il1:il2,ilev) = facts * atune(il1:il2) * rkh(il1:il2,ilev) &
+                             /zf(il1:il2,ilev)
+       wsubx(il1:il2,:) = min(max(0.01,wsubx(il1:il2,:)),.5)
+    else
+       wsubx = 0.0
+    end if
     !
     !     * interpolate rkm to ** bottom ** interface of momentum layers.
     !     * this is required for use in the routine "ABCVDM6" which was

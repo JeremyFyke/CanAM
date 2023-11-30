@@ -463,19 +463,11 @@
   !     * accretion and second indirect effect, based on whether pam
   !     * approach is being used or not.
   !
-  if (.not. switch_use_pam) then
-    i2ndie = 1
-    coaut = 3.
-    facaut=ap_facaut
-    facacc=ap_facacc
-    uicefac=ap_uicefac
-  else
-    i2ndie = 1
-    coaut = 3.
-    facaut = 2.e+09/1.08e+10
-    facacc = 10.
-    uicefac = 4200.
-  end if
+  i2ndie = 1
+  coaut = 3.
+  facaut=ap_facaut
+  facacc=ap_facacc
+  uicefac=ap_uicefac
 
   coacc = 1.15
   cotmp1 = coaut - 2.

@@ -388,6 +388,12 @@
               pa%obiorow, pa%oshirow, pa%ostkrow, pa%ofirrow, pa%fbbcrow, &
               pa%fairrow, pressg, dshj, zf, zfs, dtadv, zair,             &
               levwf, levair, iso2, il1, il2, ilg, ilev, ntrac)
+              
+        ! Half of the terpene emissions forms new particles near emission 
+        ! sources, the other half can condense onto existing aerosol.
+        docem2(il1:il2,:) = docem2(il1:il2,:) + ogpp(il1:il2,:)*0.5
+        ogpp(il1:il2,:) = ogpp(il1:il2,:)*0.5
+              
      end if
   end if
 !

@@ -13,7 +13,7 @@
  subroutine radiation(pa, xrow, unotnd, rhc, pressg, shtj, shj, shxkj, dshj, dz, tfrow, &
                       hrow, qlwc, qiwc, qcwvar, rmixrol, smixrol, rrefrol, srefrol,     &
                       zclf, zcdn, sclfrow, scdnrow, slwcrow, bcyload, dlonrow, qc,      &
-                      lclw, lcsw, lscosp, radj, kount, jlat, ipam, idimr, ivtau, israd, &
+                      lclw, lcsw, lscosp, radj, kount, jlat, idimr, ivtau, israd,       &
                       saverad, savebeg, save3hr, il1, il2, lev)
 
   use times_mod,        only : delt
@@ -39,7 +39,6 @@
 
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
   integer, intent(in) :: idimr  !< Number of aerosol tracers \f$[unitless]\f$
   integer, intent(in) :: israd  !< Timestep interval to save radiative transfer output \f$[unitless]\f$
   integer, intent(in) :: ivtau  !< Switch for type of stratospheric aerosol \f$[unitless]\f$
@@ -351,7 +350,7 @@
                 pa%cicrow, wcdw, wcdi, radeqvw, radeqvi, cldcdd, eta, &
                 shj, dz, qlwc, qiwc, unotnd, hrow, zclf, zcdn, &
                 sclfrow, scdnrow, slwcrow, pressg, bcyload, &
-                il1, il2, ilg, ilev, lev, ipam)
+                il1, il2, ilg, ilev, lev, phys_options%pla)
   !
   call calcanu2 (anu, & ! output
                  ccld, qcwvar, il1, il2, ilg, ilev, phys_options%use_mcica)  ! input
@@ -369,7 +368,7 @@
   !       other cloud field diagnostics computed at radiation timestep.
 
   iseedrow(il1:il2, :) = nint(pa%rseedrow(il1:il2, :))
-  if (phys_options%use_mcica .or. phys_diag%use_cosp) then
+  if (phys_options%use_mcica .or. phys_diag%switch_cosp_diag) then
 !   * have the random number generator produce a few numbers before we
 !   * start to use it.  just to avoid potential issues in the first
 !   * few numbers.
@@ -419,10 +418,8 @@
                                pa%sw_ssa_sa_row, pa%sw_g_sa_row, &
                                pa%lw_ext_sa_row, pa%lw_ssa_sa_row, &
                                pa%w055_ext_sa_row, pa%w110_ext_sa_row, &
-                               pa%pressure_sa_row, pa%pressure_sa_rol, &
-                               pa%vtaurol, pa%troprol, pa%sw_ext_sa_rol, &
-                               pa%sw_ssa_sa_rol, pa%sw_g_sa_rol, &
-                               pa%lw_ext_sa_rol, pa%lw_ssa_sa_rol, &
+                               pa%pressure_sa_row, pa%vtaurol, &
+                               pa%sw_ext_sa_rol, pa%lw_ext_sa_rol, &
                                pa%w055_ext_sa_rol, pa%w110_ext_sa_rol, &
                                pa%w055_vtau_sa_rol, pa%w110_vtau_sa_rol, &
                                pa%w055_gcm_sa_rol, pa%w110_gcm_sa_rol, &
@@ -451,7 +448,7 @@
     call ozon15(ozphs,oztop,pa%ozrow,pressg,shtj,shj, &
                 levoz,ilev,il1,il2,ilg,ioztyp)
     !
-    if (phys_options%use_mcica .or. phys_diag%use_cosp) then
+    if (phys_options%use_mcica .or. phys_diag%switch_cosp_diag) then
 
        if (phys_diag%xtrals) then
 ! compute the 3d cloud microphysical properties
@@ -616,7 +613,7 @@
     !
     ! Evaluate the aerosols optical properties for radiative transfer
     call aerosols_optics(aerin, exta055, exta, exoma, exomga, fa, absa,        &
-                         rhc, delp, ipam, isvaod, idimr, il1, il2, ilg, ilev,  &
+                         rhc, delp, phys_options%pla, isvaod, idimr, il1, il2, ilg, ilev,  &
                          exb2rox, exb3rox, exbtrox, odb2rox, odb3rox, odbtrox, &
                          ofb2rox, ofb3rox, ofbtrox, abb2rox, abb3rox, abbtrox, &
               pa%exs1rol, pa%exs2rol, pa%exs3rol, pa%exs4rol, pa%exs5rol, pa%exstrol, &
@@ -626,7 +623,7 @@
 
     pa%ea55rol(il1:il2,1:ilev) = exta055(il1:il2,1:ilev)
     !
-     if (ipam == 0) then
+     if (.not. phys_options%pla) then
         do il = il1, il2
            pa%exb2rol(il) = exb2rox(il)
            pa%exb3rol(il) = exb3rox(il)
@@ -681,7 +678,7 @@
                  phys_options%zero_thermal_source, rad_scheme_s,           &
                  phys_options%rad_flux_nstrm)
     !
-    if (phys_diag%use_cosp) then
+    if (phys_diag%switch_cosp_diag) then
       savecosp = 1./real(israd/iscosp)
       iceres(il1:il2) = 1
       iswath          = 0
@@ -1015,7 +1012,7 @@
             ! Evaluate the aerosols optical properties for radiative transfer with radforce
             isvaod = 0  ! Trun off aerosol radiation diagnostics with 'radforce' call
             call aerosols_optics(aerin, exta055, exta, exoma, exomga, fa, absa, &
-                           rhc, delp, ipam, isvaod, idimr, il1, il2, ilg, ilev)
+                           rhc, delp, phys_options%pla, isvaod, idimr, il1, il2, ilg, ilev)
           end if
 
           itilerad = 1
@@ -1226,7 +1223,7 @@
         end do
      end if
      !
-     if (ipam == 0) then
+     if (.not. phys_options%pla) then
         do il=il1,il2
            pa%exb2row(il) = pa%exb2row(il) + pa%exb2rol(il)*saverad
            pa%exb3row(il) = pa%exb3row(il) + pa%exb3rol(il)*saverad
@@ -1369,7 +1366,7 @@
      end do
   end if
   !
-  if (phys_diag%xtrals .and. (phys_options%use_mcica .or. phys_diag%use_cosp)) then
+  if (phys_diag%xtrals .and. (phys_options%use_mcica .or. phys_diag%switch_cosp_diag)) then
      do il = il1, il2
         pa%reliqrow(il)  = pa%reliqrow(il) + (pa%reliqrol(il)*pa%cldliqrol(il))*saverad
         pa%reicerow(il)  = pa%reicerow(il) + (pa%reicerol(il)*pa%cldicerol(il))*saverad

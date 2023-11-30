@@ -80,6 +80,7 @@ in=AMSK; freq=0; search=MINPUT;    hinterp=near; tinterp=any;
 
 in=ARCT; freq=step,0,1; search=MINPUT;      hinterp=near; tinterp=linear;
 in=ICON; freq=step,0,1; search=MINPUT;      hinterp=near; tinterp=linear;
+in=LSBC; freq=step,0,1; search=MINPUT;      hinterp=near; tinterp=linear;
 
 in=GT  ; freq=hour,0,24; search=MINPUT;      hinterp=linear; tinterp=linear;
 in=SIC ; freq=hour,0,24; search=MINPUT;      hinterp=linear; tinterp=linear;

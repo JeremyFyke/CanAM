@@ -11,8 +11,8 @@
 
  contains
  subroutine surface(pa, throw, qrow, urow, vrow, xrow, sgj, shj, shxkj, &
-                    pressg, hfsrol, qfsrol, hfsrot, cdmrot, cdhrot, &
-                    z0_momentum_rot, z0_heat_rot, qgrot, qfsrot, &
+                    pressg, hfsrol, qfsrol, cdmrot, cdhrot, &
+                    z0_momentum_rot, z0_heat_rot, qgrot, &
                     qgrow, cdm, cdml, cdmnl, &
                     fc, fg, fcs, fgs, bsfrac, smfrac, &
                     fwatrow, fcanrow, prerow, rain, snow, gtrowl, snorowl, fnrol, &
@@ -68,8 +68,6 @@
   real, intent(out),   dimension(ilg,im)   :: cdhrot !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg,im)   :: z0_momentum_rot  !< tiled surface roughness for momentum \f$[m]\f$
   real, intent(out),   dimension(ilg,im)   :: z0_heat_rot  !< tiled surface roughness for momentum \f$[m]\f$
-  real, intent(out),   dimension(ilg,im)   :: qfsrot !< Variable description\f$[units]\f$
-  real, intent(out),   dimension(ilg,im)   :: hfsrot !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg)      :: qgrow  !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg)      :: cdm    !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg)      :: cdml   !< Variable description\f$[units]\f$
@@ -333,6 +331,7 @@
   !
   !     * zero out fields corresponding to rot variables which are used
   !     * over both land and water.
+  pa%hflrot = 0.0 ; pa%hfsrot = 0.0 ; pa%qfsrot = 0.0
   !
   pa%snorow = 0.  ; pa%gtrow = 0.    ; pa%anrow = 0.   ; pa%tnrow = 0.
   pa%refrow = 0.  ; pa%bcsnrow = 0.  ; pa%emisrow = 0. ; pa%rhonrow = 0.
@@ -417,8 +416,8 @@
   !     * land component.
   !***********************************************************************
   !
-  call sfcproc_land(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot, cdhrot,         &
-                    z0_momentum_rot, z0_heat_rot, qgrot, qfsrot,               &
+  call sfcproc_land(pa, hfsrol, hflrol, qfsrol, cdmrot, cdhrot,                &
+                    z0_momentum_rot, z0_heat_rot, qgrot,                       &
                     qgrow,  cdh, cdm, efrow, fc, fg, fcs, fgs,                 &
                     sfctrow, sfcqrow, sfcurow, sfcvrow, sfchrow, znrol, zsnm,  &
                     uref, vref, zspd, zspdsbs, ustarbs, gustrol, smlt,         &
@@ -436,8 +435,8 @@
   !     * lakes component.
   !***********************************************************************
   !
-  call sfcproc_lake(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot, cdhrot,         &
-                    z0_momentum_rot, z0_heat_rot, qgrot, qfsrot,                &
+  call sfcproc_lake(pa, hfsrol, hflrol, qfsrol, cdmrot, cdhrot,                 &
+                    z0_momentum_rot, z0_heat_rot, qgrot,                        &
                     qgrow, cdh, cdm, efrow, zdmrow, zdhrow, depbrox,            &
                     sfctrow, sfcqrow, sfcurow, sfcvrow, sfchrow, znrol, smlt,   &
                     uref, vref, tsrow, qsrow, zref, zref, pressg,               &
@@ -449,8 +448,8 @@
   !     * water/ice component.
   !***********************************************************************
   !
-  call sfcproc_water(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot, cdhrot,          &
-                     z0_momentum_rot, z0_heat_rot, qgrot, qfsrot,                 &
+  call sfcproc_water(pa, hfsrol, hflrol, qfsrol, cdmrot, cdhrot,                  &
+                     z0_momentum_rot, z0_heat_rot, qgrot,                         &
                      qgrow, cdh, cdm, efrow, prerow, snow, fwatrow,               &
                      sfctrow, sfcqrow, sfcurow, sfcvrow, sfchrow, znrol, smlt,    &
                      tref, uref, vref, zspd, gustrol, tsrow, qsrow, zref, zref,   &
@@ -463,8 +462,8 @@
   !===========================================================================
   !
   if (phys_options%gas_chem) then
-     pa%vddprow = vddprox
-     pa%vdsfrow = vdsfrox
+     pa%vddprow(il1:il2, :) = vddprox(il1:il2, :)
+     pa%vdsfrow(il1:il2) = vdsfrox(il1:il2)
   end if
   !
   shjlev(il1:il2) = shj(il1:il2,ilev)

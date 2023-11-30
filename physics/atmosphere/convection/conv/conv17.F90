@@ -17,7 +17,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
                    ttpm, ttpc, qtpm, qtpc, xtpm, xtpc,                   &
                    ilev, ilevm, ilg, il1, il2,                           &
                    delt, ztmst, jlat, kount, lsvchem, lsvconv,           &
-                   ifizcon, ntrac, itrac, ipam, lstag,                   &
+                   ifizcon, ntrac, itrac, lstag, switch_pla,             &
   ! Additional variables used by gas-phase chemistry:
                    switch_gas_chem, wflxrow, elnirow, elcgrow, elccrow, emisln)
   !
@@ -179,13 +179,13 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: ilevm  !< Number of vertical levels minus 1\f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
   integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer, intent(in) :: jlat
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   logical, intent(in) :: lsvchem  !< Switch to save extra chemistry diagnostics \f$[unitless]\f$
   logical, intent(in) :: lsvconv  !< Switch to save extra convection diagnostics \f$[unitless]\f$
+  logical, intent(in) :: switch_pla !< Switch to use PAM or bulk aerosol scheme  \f$[unitless]\f$
   real, intent(in) :: ztmst
 
   logical, intent(in) :: lstag
@@ -551,7 +551,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   if (lsvchem) then
      wds4row = 0.0
      wdd4row = 0.0
-     if (ipam == 0) then
+     if (.not. switch_pla) then
         sshprow = 0.0
         sso3row = 0.0
         wdsdrow = 0.0
@@ -968,7 +968,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
                     xsrc,xsnk,phdrow,dsrg,ntrac, &
                     ntra_cnv,iu,iv,inh3,ihno3,io3,ico2, &
                     c0fac,rog,ilg,ilev,1,lengath, &
-                    msg,ztmst,neqp,lsvchem,ipam,lstag,pstag,pfstag, &
+                    msg,ztmst,neqp,lsvchem,switch_pla,lstag,pstag,pfstag, &
                     switch_gas_chem)
     end if
     !
@@ -1066,7 +1066,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     !
     xsrc1(1:lengath,:) = 0.
     xsrc2(1:lengath,:) = 0.
-    if (ipam == 0) then
+    if (.not. switch_pla) then
       xsrc1(1:lengath,iso4) = xsrc(1:lengath,iso4) &
                               + xsrc(1:lengath,ihpo)
       xsrc2(1:lengath,iso4) = - xsrc(1:lengath,ihpo)
@@ -1082,7 +1082,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
       do k = 1,lengath
         il = ideep(k)
         wdd4row(il) = xsnk (k,iso2)
-        if (ipam == 0) then
+        if (.not. switch_pla) then
           sdo3row(il) = xsrc1(k,iso4)
           sdhprow(il) = xsrc2(k,iso4)
           wdd6row(il) = xsnk (k,iso4)
@@ -1094,7 +1094,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
       end do
     end if
     !
-    if (ipam == 0) then
+    if (.not. switch_pla) then
       do k = 1,lengath
         il = ideep(k)
         depbrol(il) = depbrol(il) + xsnk(k,ibco) + xsnk(k,ibcy)
@@ -1160,7 +1160,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     call transc10 (t, q, x, xga, p, pf, z, zf, dsdt, dqdt, dxdt, mct,       &
                    ishall, maxi, mb, pressg, pcps, ztmst, ilev, ilevm, ilg, &
                    ilgg, il1, il2, msg, msgg, ntrac, itrac, neqp, ntra_cnv, &
-                   inh3, ihno3, io3, ico2, ipam, phsrow, cscbrol,           &
+                   inh3, ihno3, io3, ico2, switch_pla, phsrow, cscbrol,     &
                    bcsrol, tcsrol, cvmcrow, smct, cqfxrow, chfxrow, sclf,   &
                    xsrc, xsnk, scdn, slwc, lsvconv, lsvchem, switch_gas_chem)
     !
@@ -1267,7 +1267,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     !
     xsrc1(1:ilgg,:) = 0.
     xsrc2(1:ilgg,:) = 0.
-    if (ipam == 0) then
+    if (.not. switch_pla) then
       xsrc1(1:ilgg,iso4) = (xsrc(1:ilgg,iso4) &
                            + xsrc(1:ilgg,ihpo)) * acorx(1:ilgg,iso4)
       xsrc2(1:ilgg,iso4) = - xsrc(1:ilgg,ihpo) * acorx(1:ilgg,iso4)
@@ -1283,7 +1283,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
       do k = 1,ilgg
         il = ishall(k)
         wds4row(il) = xsnk (k,iso2)
-        if (ipam == 0) then
+        if (.not. switch_pla) then
           sso3row(il) = xsrc1(k,iso4)
           sshprow(il) = xsrc2(k,iso4)
           wds6row(il) = xsnk (k,iso4)
@@ -1295,7 +1295,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
       end do
     end if
     !
-    if (ipam == 0) then
+    if (.not. switch_pla) then
       do k = 1,ilgg
         il = ishall(k)
         depbrol(il) = depbrol(il) + xsnk(k,ibco) + xsnk(k,ibcy)

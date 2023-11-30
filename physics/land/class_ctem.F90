@@ -6,7 +6,7 @@
 
 subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                        hfsrot, cdmrot, cdhrot, z0_momentum_rot, z0_heat_rot, &
-                       qgrot,  qfsrot, &
+                       qgrot,  qfsrot, hflrot, &
                        qgrow,  cdhrow, cdmrow, &
                        efrow, gsnorow, &
                        rof3hrol, &
@@ -195,6 +195,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(inout), dimension(ilg,im) :: z0_momentum_rot  !< tiled surface roughness for momentum \f$[m]\f$
   real, intent(inout), dimension(ilg,im) :: z0_heat_rot  !< tiled surface roughness for momentum \f$[m]\f$
   real, intent(inout), dimension(ilg,im) :: qgrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,im) :: hflrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,im) :: hfsrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,im) :: qfsrot !< Variable description\f$[units]\f$
   !
@@ -588,9 +589,9 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
 ! Gas-phase chemistry
 ! Dry deposition for gas-phase chemistry species:
   real, dimension(ilg,nvdep), intent(inout) :: vddprow
-  real, dimension(ilg)      , intent(inout) :: vdsfrow
+  real, dimension(ilg)      , intent(out) :: vdsfrow
   !
-  !==================================================================================
+  !=============================================================================
   !
   real :: barefrac
   real :: bsf
@@ -1287,9 +1288,11 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   tvrow=0.   ; wvlrow=0.  ; wvfrow=0.
   ttrow=0.   ; mvrow=0.   ; wsnorow=0.
   wgfrow=0.  ; wglrow=0.  ; dzgrow=0.  ; porgrow=0.  ; fcaprow=0.
-  bsfrac=0.  ; smfrac=0.  ; gtrowbs=0.  ; vmodsbs=0.
+  bsfrac=0.  ; smfrac=0.  ; gtrowbs=0. ; vmodsbs=0.
   ustarbs=0. ; cdml=0.    ; fcanrow=0. ; lnz0row=0.
   fcrol=0.   ; fgrol=0.   ; fcsrol=0.  ; fgsrol=0.
+  !
+  vdsfrow = 0.0
   !
   !-----------------------------------------------------------------------
   !     * calculate indices for land gather/scatter in mosaic framework.
@@ -2168,7 +2171,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                  ttrot,  mvrot,  tacrot, qacrot, wsnorot, &
                  refrot, bcsnrot,emisrot,salbrot,csalrot, &
                  cdmrot, cdhrot, z0_momentum_rot, z0_heat_rot,    &
-                 qgrot,  hfsrot, qfsrot, fnrot, ilmos,jlmos, &
+                 qgrot,  hfsrot, qfsrot, fnrot, hflrot, ilmos, jlmos, &
                  nml,ilg,ntld,im,ilgm,ignd,ican,ican+1,nbs, &
                  tggat,  thlqgat,thicgat,tsfsgat,tpndgat, &
                  zpndgat,tbasgat,angat,  tngat,  rhongat, &
@@ -2176,7 +2179,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                  ttgat,  mvgat,  tacgat, qacgat, wsnogat, &
                  refgat, bcsngat,emisgat,salbgat,csalgat, &
                  cdmgat, cdhgat, z0_momentum_gat, z0_heat_gat,   &
-                 qggat,  hfsgat, qfsgat, fngat)
+                 qggat,  hfsgat, qfsgat, fngat, hflgat)
     !
     call ctems (rmatcrot,rtctmrot, &
                 ailcrot,paicrot,slaicrot, &
@@ -2347,7 +2350,6 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
         enddo
       enddo
 
-      vdsfrow(:) = 0.0
       do k = 1, nml
         farea = farerot(ilmos(k),jlmos(k))
         vdsfrow(ilmos(k)) = vdsfrow(ilmos(k)) + farea*vdsfgat(k)

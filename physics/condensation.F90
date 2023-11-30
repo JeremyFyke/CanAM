@@ -14,7 +14,7 @@
                          qlwc, qiwc, qc, rhc, dshj, shj, shtj, dpog, snow, rainls,     &
                          qcwvar, zfevap, zmratep, zfsnow, zmlwc, zfrain, zfsubl, zcdn, &
                          clrfr, clrfs, rmixrol, smixrol, rrefrol, srefrol, qtn, hmn,   &
-                         il1, il2, lev, dtadv, ipam, saverad)
+                         il1, il2, lev, dtadv, saverad)
   use agcm_types_mod, only : phys_arrays_type
   use agcm_types_mod, only : phys_options
   use agcm_types_mod, only : phys_diag
@@ -23,7 +23,6 @@
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
-  integer, intent(in) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
   real, intent(in) :: dtadv  !< Timestep for atmospheric model \f$[seconds]\f$
   real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
 
@@ -38,7 +37,7 @@
   real, intent(out)  , dimension(ilg,ilev)       :: qiwc !<
   real, intent(out)  , dimension(ilg,ilev)       :: qlwc !<
   real, intent(out)  , dimension(ilg,ilev)       :: zclf !<
-  real, intent(inout), dimension(ilg,ilev)       :: zcdn !<
+  real, intent(out)  , dimension(ilg,ilev)       :: zcdn !<
   real, intent(out)  , dimension(ilg)            :: snow !<
   real, intent(out)  , dimension(ilg)            :: rainls !<
   real, intent(out)  , dimension(ilg,ilev)       :: qc !<
@@ -95,7 +94,6 @@
   real,   dimension(ilg,ilev)         :: xlmrox !<
 !
   integer :: il
-  integer :: icosp
   integer :: jk
   integer :: lev1
   real    :: dtodt
@@ -123,8 +121,7 @@
       qprow(il1:il2, 1:ilev) = 0.0
   end if
 !
-  if (phys_diag%use_cosp) then
-      icosp = 1
+  if (phys_diag%switch_cosp_diag) then
 ! zero work arrays
       do jk=1,ilev
          do il=il1,il2
@@ -134,8 +131,6 @@
             srefrol(il,jk) = 0.0
          end do ! il
       end do  ! l
-  else
-      icosp = 0
   end if
 
 ! TKE scheme's mixing length
@@ -164,13 +159,13 @@
               clrfr, zfrain, pa%cvarrow, pa%cvmcrow, pa%cvsgrow,   &
               pa%pbltrow, qc, rhc, clrfs, zfsubl, qcwvar,          &
               xlmrox, pa%almcrow, pa%almxrow,                      &
-              dtadv, ntrac, ilg, il1, il2, ilev, lev, ipam, icosp, &
+              dtadv, ntrac, ilg, il1, il2, ilev, lev,              &
               rmixrol, smixrol, rrefrol, srefrol,                  &
               aggrox, autrox, cndrox, deprox,                      &
               evprox, frhrox, frkrox, frsrox,                      &
               mltirox, mltsrox, raclrox, rainrox,                  &
               sacirox, saclrox, snowrox, subrox, sedirox, qtn, hmn,&
-              phys_options%use_tke)
+              phys_options%use_tke, phys_options%pla, phys_diag%switch_cosp_diag)
 
   if (phys_diag%canam_mach .or. phys_diag%xtrals) then
      do jk=1,ilev

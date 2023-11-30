@@ -6,14 +6,14 @@
 subroutine oceans (snorot,  gtrot,   anrot,   tnrot, &
                          rhonrot, bcsnrot, refrot, emisrot, &
                          cdmrot, cdhrot, z0_momentum_rot, z0_heat_rot, &
-                         qgrot,   hfsrot,  qfsrot, fnrot, &
+                         qgrot,  hflrot, hfsrot,  qfsrot, fnrot, &
                          salbrot, csalrot, &
                          iwmos,   jwmos, &
                          nmw,nl,nm,ilg,nbs, &
                          snogat,  gtgat,   angat,   tngat, &
                          rhongat, bcsngat, refgat, emisgat, &
                          cdmgat, cdhgat, z0_momentum_gat, z0_heat_gat, &
-                         qggat,   hfsgat,  qfsgat, fngat, &
+                         qggat, hflgat, hfsgat,  qfsgat, fngat, &
                          salbgat, csalgat)
   !
   !     * jun 20, 2014 - m.lazare. new version called by "sfcproc3"
@@ -52,9 +52,6 @@ subroutine oceans (snorot,  gtrot,   anrot,   tnrot, &
   integer, intent(in) :: nl !< Variable description\f$[units]\f$
   integer, intent(in) :: nm !< Variable description\f$[units]\f$
   integer, intent(in) :: ilg !< Variable description\f$[units]\f$
-  integer :: k !< Variable description\f$[units]\f$
-  integer :: l !< Variable description\f$[units]\f$
-  integer :: m !< Variable description\f$[units]\f$
   integer, intent(in) :: nbs !<
   !
   !     * ocean prognostic variables.
@@ -78,6 +75,7 @@ subroutine oceans (snorot,  gtrot,   anrot,   tnrot, &
   real, intent(out), dimension(nl,nm) :: z0_momentum_rot !< Variable description\f$[units]\f$
   real, intent(out), dimension(nl,nm) :: z0_heat_rot !< Variable description\f$[units]\f$
   real, intent(out), dimension(nl,nm) :: qgrot !< Variable description\f$[units]\f$
+  real, intent(out), dimension(nl,nm) :: hflrot !< Variable description\f$[units]\f$
   real, intent(out), dimension(nl,nm) :: hfsrot !< Variable description\f$[units]\f$
   real, intent(out), dimension(nl,nm) :: qfsrot !< Variable description\f$[units]\f$
   real, intent(out), dimension(nl,nm) :: fnrot !< Variable description\f$[units]\f$
@@ -95,6 +93,7 @@ subroutine oceans (snorot,  gtrot,   anrot,   tnrot, &
   real, intent(in), dimension(ilg)   :: z0_momentum_gat !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg)   :: z0_heat_gat !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg)   :: qggat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg)   :: hflgat !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg)   :: hfsgat !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg)   :: qfsgat !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg)   :: fngat !< Variable description\f$[units]\f$
@@ -116,36 +115,45 @@ subroutine oceans (snorot,  gtrot,   anrot,   tnrot, &
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
+  integer :: k !< Variable description\f$[units]\f$
+  integer :: l !< Variable description\f$[units]\f$
+  integer :: m !< Variable description\f$[units]\f$
+  integer :: iwk !< Variable description\f$[units]\f$
+  integer :: jwk !< Variable description\f$[units]\f$
 
   !----------------------------------------------------------------------
   do k=1,nmw
-    snorot (iwmos(k),jwmos(k))=snogat (k)
-    gtrot  (iwmos(k),jwmos(k))=gtgat  (k)
-    anrot  (iwmos(k),jwmos(k))=angat  (k)
-    tnrot  (iwmos(k),jwmos(k))=tngat  (k)
-    rhonrot(iwmos(k),jwmos(k))=rhongat(k)
-    bcsnrot(iwmos(k),jwmos(k))=bcsngat(k)
-    refrot (iwmos(k),jwmos(k))=refgat (k)
-    emisrot(iwmos(k),jwmos(k))=emisgat(k)
-    cdmrot (iwmos(k),jwmos(k))=cdmgat (k)
-    cdhrot (iwmos(k),jwmos(k))=cdhgat (k)
-    z0_momentum_rot (iwmos(k),jwmos(k))=z0_momentum_gat (k)
-    z0_heat_rot (iwmos(k),jwmos(k))=z0_heat_gat (k)
-    qgrot  (iwmos(k),jwmos(k))=qggat  (k)
-    hfsrot (iwmos(k),jwmos(k))=hfsgat (k)
-    qfsrot (iwmos(k),jwmos(k))=qfsgat (k)
-    fnrot  (iwmos(k),jwmos(k))=fngat  (k)
+    iwk = iwmos(k)
+    jwk = jwmos(k)
+    snorot (iwk,jwk)=snogat (k)
+    gtrot  (iwk,jwk)=gtgat  (k)
+    anrot  (iwk,jwk)=angat  (k)
+    tnrot  (iwk,jwk)=tngat  (k)
+    rhonrot(iwk,jwk)=rhongat(k)
+    bcsnrot(iwk,jwk)=bcsngat(k)
+    refrot (iwk,jwk)=refgat (k)
+    emisrot(iwk,jwk)=emisgat(k)
+    cdmrot (iwk,jwk)=cdmgat (k)
+    cdhrot (iwk,jwk)=cdhgat (k)
+    z0_momentum_rot (iwk,jwk)=z0_momentum_gat (k)
+    z0_heat_rot (iwk,jwk)=z0_heat_gat (k)
+    qgrot  (iwk,jwk)=qggat  (k)
+    hfsrot (iwk,jwk)=hfsgat (k)
+    qfsrot (iwk,jwk)=qfsgat (k)
+    fnrot  (iwk,jwk)=fngat  (k)
   end do ! loop 100
   !
   do l=1,nbs
     do k=1,nmw
-      salbrot(iwmos(k),jwmos(k),l)=salbgat(k,l)
-      csalrot(iwmos(k),jwmos(k),l)=csalgat(k,l)
+      iwk = iwmos(k)
+      jwk = jwmos(k)
+      salbrot(iwk,jwk,l)=salbgat(k,l)
+      csalrot(iwk,jwk,l)=csalgat(k,l)
     end do
   end do ! loop 200
   !--------------------------------------------------------------------
   return
-end
+end subroutine oceans
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

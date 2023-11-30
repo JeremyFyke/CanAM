@@ -77,7 +77,6 @@ subroutine init_phys_parm(phys_parm_iu, mynode)
   ap_amu = 4.5              ! lateral cloud mixing of shallow convection (scprp8) \f$[]\f$
   ap_aphi = 4.E-04          ! cloud-top mixing of shallow convection (scprp8) \f$[]\f$
 
-
   ! Gravity wave drag
   ap_gwd_fcrit = 0.22  ! critical inverse Froude number (gwdfl17) \f$[unitless]\f$
   ap_gwd_gphil = 1.0   ! topographic sharpness parameter (gwdfl17) \f$[]\f$

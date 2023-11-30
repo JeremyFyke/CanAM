@@ -389,6 +389,7 @@ program canam
                               define_group, cpl_master, atm_master
   use comopen
   use agcm_config_mod, only : agcm_config_type
+  use agcm_config_mod, only : agcm_options
   use agcm_types_mod,  only : phys_config_type
   implicit none
 
@@ -400,6 +401,7 @@ program canam
   type(phys_config_type) :: phys_config
   integer, external :: inteflt
   integer, external :: me32o64
+  integer, external :: newunit
   !
 #ifdef with_COUPLED_
   integer :: me !<
@@ -417,10 +419,10 @@ program canam
   common /mpinfo/ mynode
   !
   ! * machine constants for packing routines.
-  !     * "MACHINE" has a value of 1 for 64-bit machines (integer :: size)
-  !     * and a value of 2 for 32-bit machines (integer :: size).
+  !     * "MACHINE" has a value of 1 for 64-bit machines (integer size)
+  !     * and a value of 2 for 32-bit machines (integer size).
   !     * "INTSIZE" is the ratio of the floating-point word size to
-  !     * integer :: size (i.e. is unity unless running real*8 :: on a 32-bit
+  !     * integer size (i.e. is unity unless running real*8 on a 32-bit
   !     * machine).
   !
   common /machtyp/ machine, intsize
@@ -469,7 +471,7 @@ program canam
   ! * Section 0. Read model controls and initialize constants.
   !              Set buffer units and grid slice dimension sizes.
   !
-  !  Open modl.dat and PHYS_PARM input namelists (via the comopen module).
+  !  Open modl.dat, canam and classic input namelists (via the comopen module).
   call open_modl_namelists()
   !
   ! * Initialize Physics configuration options
@@ -479,10 +481,11 @@ program canam
   call agcm_config%initialize(modl_dat_iu, mynode)
   !
   !  Read input namelists (via the comopen module).
-  call read_phys_namelists(mynode, machine)
+  call read_phys_namelists(canam_settings_iu, classic_settings_iu, mynode, machine)
   !
   !  Set buffer units and open input files for reading (via the comopen module).
-  call open_io_files(mynode)
+  call open_io_files(mynode, agcm_options%relax, agcm_options%myrssti, &
+                     agcm_options%agcm_river_routing)
   !
   ! * Define number and attributes of model tracers.
   call trinfo(mynode, machine, tracers_info_ou)
@@ -573,7 +576,6 @@ program canam
   use compak
   use intervals
   use solvar
-  use rad_force2,  only : init_radforce_scenario
   !--- cpl_agcm contains agcm procedures used when coupled with cancpl
   use cpl_agcm,    only : send_data_rec, recv_data_rec, &
                           coupler_atm_coords, coupler_atm_init, &
@@ -591,6 +593,7 @@ program canam
   use agcm_checksum,     only : checksum_dynamic_state
   use physics_checksums, only : physici_signature_type
   use core18p_mod, only : core18p
+  use restart_mod, only : rstarth
 
   use io_labels,   only : set_labels, lsr, lsrtotal, ls, lh, lg, lswt, lctem, mindex
   use tracers_info_mod,  only : spc_tracers, ico2, itraflx, itrinit, indxa, indxna, &
@@ -1018,7 +1021,7 @@ program canam
   real :: tnd_sbeg(ip0j) !<
   real :: tnd_sbei(ip0j) !<
   real :: tnd_sbes(ip0j) !<
-  !     climatological :: tendencies due to delta sic
+  !     climatological tendencies due to delta sic
   real :: tnc_sbeg(ip0j) !<
   real :: tnc_sbei(ip0j) !<
   real :: tnc_sbes(ip0j) !<
@@ -1030,7 +1033,7 @@ program canam
   !     tendency first soil level
   real :: tnd_tg1(ip0j) !<
   real :: tnd_wg1(ip0j) !<
-  !     climatological :: tendency due to delta tg1 and delta wg1
+  !     climatological tendency due to delta tg1 and delta wg1
   real :: rec_tg1(ip0j,2) !<
   real :: rec_wg1(ip0j,2) !<
   !
@@ -1078,10 +1081,10 @@ program canam
 
   common /rsmxsz/ lrec8
 
-  !     * i/o array for saves to ocean interactive file (at end of job).
-  !     * note that the size of "JDAT" must be twice that of "OCDATA"
+  !     * I/O array for saves to ocean interactive file (at end of job).
+  !     * Note that the size of "JDAT" must be twice that of "OCDATA"
   !     * in order to work properly on 32-bit machines running in 64-bit
-  !     * real :: mode.
+  !     * real mode.
 
   common /jcom  / jbuf(8),jdat(8)
   !
@@ -1095,9 +1098,9 @@ program canam
   integer*4 , dimension(nnodex) :: soffset !<
   integer*4 , dimension(nnodex) :: roffset !<
   !
-  !     * on the ibm, the mpi_integer :: is 32 bits.  mpi_int_sz is the number of
-  !     * mpi_integers that comprise an integer :: so normally mpi_int_sz
-  !     * is 2.  that is there are 232 bit integers in a 64-bit integer.
+  !     * On the IBM, the mpi_integer is 32 bits.  mpi_int_sz is the number of
+  !     * mpi_integers that comprise an integer so normally mpi_int_sz
+  !     * is 2.  That is there are two 32 bit integers in a 64-bit integer.
   !
   integer*4 :: mpi_int_sz !<
   common /mpisize/ mpi_int_sz
@@ -1140,7 +1143,7 @@ program canam
   !
   real*8 :: cld   (nlatjd,ntask_td) !<
   !
-  !     * complex :: spectral arrays.
+  !     * complex spectral arrays.
   !
   complex, pointer, dimension(:)   :: phis
   complex, pointer, dimension(:)   :: tt
@@ -1160,7 +1163,7 @@ program canam
   complex, pointer, dimension(:)   :: spc_array
   !
   !====================================================================
-  !     * arrays used to hold intermediate values of transforms.
+  !     * Arrays used to hold intermediate values of transforms.
   !     * "SPEC1" is filled prior to forward legendre transform loops.
   !
   !     * "SPEC2" is similar to "SPEC1" but only applies to {p,c} as
@@ -1173,7 +1176,7 @@ program canam
   !
   real, dimension(ip0j * ilev * ntracn,2) :: tracna
   !
-  !     * Trigo. func. for vfft.
+  !     * Trigonometric functions for vfft.
   !
   integer, dimension(10)     :: ifax
   integer, dimension(10)     :: ifaxd
@@ -1182,7 +1185,7 @@ program canam
   !
   !     * idiv controls use of t=0 divergence.
   !     * fp,...,fs are time filter coefficients.
-  !     * ltf2 is logical :: switch for centred timestep (ltf2=.true.).
+  !     * ltf2 is logical switch for centred timestep (ltf2=.true.).
   !
   logical :: lsemon !<
   logical :: lsinst_extragwd !<
@@ -1287,7 +1290,7 @@ program canam
   real, allocatable, dimension(:) :: flatupak !<
   !
 
-  real, dimension(ip0j,2) :: cslm_tref !  time end points of reference lake teperature  [K]
+  real, dimension(ip0j,2) :: cslm_tref !  time end points of reference lake temperature  [K]
   real, dimension(ip0j,2) :: cslm_iref !  time end points of reference lake ice fraction [%]
   real, dimension(ip0j,2) :: cslm_sbc !< time end points of skin layer bias correction [W/m^2]
 
@@ -1366,16 +1369,15 @@ program canam
   !
   call bascalx (sgb, shb, sg, sh, ilev, lay)
 
-  if (phys_diag%rad_flux_profs .or. phys_diag%radforce) then
-     call init_radforce_scenario(mynode)
-  end if
-
   ! Set label values to use in reading/writing I/O files
   call set_labels(sg, sh, sgb, shb, ptoit)
+
+  ptoit = max(ptoit,ptmin)
+  if (ptoit > ptmin) alfmod=1.
 !
 #if defined with_MPI_ || defined with_COUPLED_
 !
-!     * must set the real :: and complex :: types used.
+!     * must set the real and complex types used.
 !
       my_cmplx_type = mpi_double_complex
       my_real_type  = mpi_double_precision
@@ -1392,6 +1394,10 @@ program canam
       call init_agcm_checksum(agcm_commwrld, atm_master, mynode)
 #endif
   !
+  !--------------------------------------------------------------------------
+  ! * Define all the time-invariant constants for the physics.
+  !
+  call agcm_phys_init(mynode, shb, sg, ptoit, icosp, lh, './')
   !
   if (phys_options%mam) then
      tref = 1500.00
@@ -1406,6 +1412,16 @@ program canam
   allocate(pak_array(pak_array_len))
   call pak_arrays_constructor(pak_array_len, pak_array)
   !
+
+  if (phys_diag%radforce) then
+     !--- initialize the tropopause height index array kthpal
+     !--- this should be set to the index of the model level that is
+     !--- closest to the tropopause. setting kthpal(:)==0 will result
+     !--- in instantaneous radiative forcing while any kthpal(:)/=0
+     !--- implies adjusted radiative forcing.
+     kthpal(:) = phys_diag%radforce_trop_idx
+  end if
+
   if (phys_options%carbon) then
      if (phys_options%specified_anncycle_co2_lowlev) then
 !
@@ -1445,12 +1461,14 @@ program canam
   call core_arrays_indices_init()
 
   if (agcm_options%relax) then
-!
-!     Initialize relaxation settings
-!
+     !     * set all relaxation parameters that should be defined in the
+     !     * relax_parm namelist in the modl.dat file.
+     call init_relax_parm(modl_dat_iu, mynode)
+     !
+     !     Initialize relaxation settings
+     !
      call relax_init(mynode, sg, sh, fgprof_c, fgprof_p, fhprof_t, fhprof_e, &
                      truncf_c, truncf_es, truncf_p, truncf_ps, truncf_t, tnd_tg1, tnd_wg1)
-!
   end if
   !
   ! * Set itrvar and moist
@@ -1603,7 +1621,7 @@ program canam
   !     * calculate "EPSILON" spectral information used to generate
   !     * legendre polynomials.
   !
-  call epscal  (epsi,lsrtotal,lmtotal)
+  call epscal (epsi,lsrtotal,lmtotal)
   !
   !     * calculate invariant spectral triangle array of conversion
   !     * factor representing laplacian (used later to convert from
@@ -1614,9 +1632,6 @@ program canam
   ! * Calculate needed trignometric arrays and compute model geometries.
   call compute_geom(ijpak, lon_coord, lat_coord, gauss_wgt, cell_area, &
                     cld, slda, wlda, wocslda, sla, wla, wocsla)
-
-  ptoit = max(ptoit,ptmin)
-  if (ptoit > ptmin) alfmod=1.
 
   call coordab (acg, bcg, ilev, sg , icoord, ptoit)
   call coordab (ach, bch, ilev, sh , icoord, ptoit)
@@ -1643,18 +1658,17 @@ program canam
 !
   call zeroacc4(ijpak, ivtau)
   !
-  !--------------------------------------------------------------------------
-  ! * Define all the time-invariant constants for the physics.
-  !
-  call agcm_phys_init(mynode, shb, sg, ptoit, icosp)
-  !
   call physici_entry_checkpoint%initialize('physici entry',print_phys_checksums)
   call physici_exit_checkpoint%initialize( 'physici exit', print_phys_checksums)
 
-
   if (agcm_options%cf_sites) then
-! Gather the boundaries for each gcm gridbox and save it for later use
-! to locate points within the gcm.
+     !
+     !     * read/intiialize the site information if necessary
+     !
+     call init_cf_sites(mynode, agcm_options%cf_sites)
+     !
+     ! Gather the boundaries for each gcm gridbox and save it for later use
+     ! to locate points within the gcm.
      allocate(flondpak(lon1*ilat), flonupak(lon1*ilat))
      allocate(flatdpak(lon1*ilat), flatupak(lon1*ilat))
 
@@ -1776,7 +1790,7 @@ program canam
     !     the one in the restart (this is already done in ingcm)
 
     call rstarth (+1, nusp, lev,   ibuf,   ijpak,                              &
-                  -1,  lrlmt,   khem,     sg,     sh,  gll,                    &
+                  -1,  lrlmt,   khem,     sg,     sh,                          &
                 delt,   iday,   lday,   mday,  mdayt,  ndays,  nsecs,  avgps,  &
                 imdh,  iyear,                                                  &
                 lay, icoord,  ptoit,  moist, itrvar, ivtau,                    &
@@ -1841,20 +1855,39 @@ program canam
     month=imdh/10000
     iymd = iyear*10000+imdh/100
 
-!   * read ctem an file.
-    call getcteman(nucteman,wetfpak,wetspak,lghtpak, &
-                    month,lon1,nlat,ijpak,gll)
-
-!   * read ctem restart.
-    call restart_ctem(+1, luts, lev, ibuf, iymd, khem, gll)
-
-!   * initialize ctem timekeeping variables.
-    lndcvryr2 = iyear + lndcvr_offset ! year for which we want to get the land cover
-
-    call ctem_init(nuluc,newfpat,prefpat,c_clim_time,             &
-                    month,iyear,iday,                             &
-                    lndcvryr2,lndcvrmod,lndcvr_offset,  &
-                    lon1,nlat,ijpak,gll)
+    if (phys_options%agcm_classic) then
+    
+    !   * Read CLASSIC input file for wetland fractions and lightning strikes.
+        call getcteman2(nucteman,wetfpat,wetspat,lightpak, &
+                        lon1,nlat,ijpak,gll)
+    
+    !   * Read CLASSIC restart file.
+        call restart_classic(+1, luts, lev, ibuf, iymd, khem)
+    
+    !   * Read CLASSIC land cover file.
+        call init_pfts(nuluc,newfpat,prefpat,iyear, &
+                       lndcvrmod,lndcvr_offset,     &
+                       lon1,nlat,ijpak,gll)
+    
+    !   * Read CLASSIC population density file. 
+    !   * Use the same year information as for the land cover.
+        call init_popd(nupopd,popdpak,iyear,lon1,nlat,ijpak,gll)
+    else
+    !   * read ctem an file.
+        call getcteman(nucteman,wetfpak,wetspak,lghtpak, &
+                        month,lon1,nlat,ijpak,gll)
+    
+    !   * read ctem restart.
+        call restart_ctem(+1, luts, lev, ibuf, iymd, khem)
+    
+    !   * initialize ctem timekeeping variables.
+        lndcvryr2 = iyear + lndcvr_offset ! year for which we want to get the land cover
+    
+        call ctem_init(nuluc,newfpat,prefpat,c_clim_time,             &
+                        month,iyear,iday,                             &
+                        lndcvryr2,lndcvrmod,lndcvr_offset,  &
+                        lon1,nlat,ijpak,gll)
+    end if
 
     !--- define agcm coordinates and grid cell area for use in the coupler
     call coupler_atm_coords(lon_coord,lat_coord,gauss_wgt,cell_area, &
@@ -1924,15 +1957,17 @@ program canam
     !
     ! * Update ctem timekeeping variables.
     !
-    if (lndcvrmod==12345) then
-      lndcvryr2 = iyear + lndcvr_offset ! year for which to get the land cover
+    if (.not. phys_options%agcm_classic) then
+      if (lndcvrmod==12345) then
+        lndcvryr2 = iyear + lndcvr_offset ! year for which to get the land cover
+      end if
     end if
 
     if (idd*100+ihh == 100) then
       !
       ! * Open new files at the beginning of each month
       !
-       call open_monthly_io_files(iyear, imm, mynode, ipio)
+       call open_monthly_io_files(iyear, imm, mynode, ipio, agcm_options%cf_sites)
     end if
 !
 !   * Initialize coupling accumulation fields.
@@ -2112,15 +2147,17 @@ program canam
     if (fmday < day) fmday = fmday + 365.
     daysm = fmday - day
     stepsm = daysm * daylnt / delt
-    !
-    ! * get new ctem vegegation fraction set if have reached
-    ! * new mid-month on final coupling step of day.
-    !
-    if (gmt == 0. .and. iday == start_days_of_months(month)+14 &
-                .and. lndcvrmod == 12345) then
-      call getctemf (nuluc,newfpat,prefpat,c_clim_time, month,iday, &
-                    lndcvryr2, lctem,ictem,ntld,lon1,nlat,ijpak,gll)
-    endif
+    if (.not. phys_options%agcm_classic) then
+      !
+      ! * get new ctem vegegation fraction set if have reached
+      ! * new mid-month on final coupling step of day.
+      !
+      if (gmt == 0. .and. iday == start_days_of_months(month)+14 &
+                  .and. lndcvrmod == 12345) then
+        call getctemf (nuluc,newfpat,prefpat,c_clim_time, month,iday, &
+                      lndcvryr2, lctem,ictem,ntld,lon1,nlat,ijpak,gll)
+      end if
+    end if
 
     if (phys_options%with_solvar) then
         !
@@ -2144,7 +2181,7 @@ program canam
     ! * Calculate monthly saving frequency for current timestep.
     call monsav(ismon,iday,delt)
     !
-    ! * Calculate end of month saving logical :: switch lsemon
+    ! * Calculate end of month saving logical switch lsemon
     call emonsav(lsemon,iday,nsecs,delt)
     !
     if (interp_ghgts .and. (lsday .or. kount<=kstart)) then
@@ -2924,12 +2961,12 @@ program canam
        wc_legbp   = wc_legbp   + (w2_legbp - w1_legbp)
     end if
     !
-    !     * finalization of the contribution of each latitude set (task)
-    !     * to the total accumulators for energetics, fixers ect..
-    !     * they were all initialized to zero at the begin of section 3
+    !     * Finalization of the contribution of each latitude set (task)
+    !     * to the total accumulators for energetics, fixers etc..
+    !     * They were all initialized to zero at the beginning of section 3
     !     * just before the s-l latitude loop.
     !
-    !     * using mpi_allgather to perform the same calculation on all nodes
+    !     * Using mpi_allgather to perform the same calculation on all nodes
     !     * in the same order.
     !
     if (agcm_options%timers) then
@@ -3590,15 +3627,22 @@ program canam
               pmb, cmb, tmb, esmb, psmb, tracmb, &
               itrspec, ntrspec, ilev, levspec, la)
   !
-!
-! * write out ctem restart.
-!
-  call restart_ctem(-1, nuts, lev, ibuf, iymd, khem, gll)
+  if (phys_options%agcm_classic) then
+  !
+  ! * Write out CLASSIC or ctem restart.
+    call restart_classic(-1, nuts, lev, ibuf, iymd, khem)
+  !
+  else
+  !
+  ! * write out ctem restart.
+    call restart_ctem(-1, nuts, lev, ibuf, iymd, khem)
+  !  
+  end if
 
   !     * restart data is saved on file nurs before ending job.
 
   call rstarth(-1, nusp, lev,   ibuf,   ijpak,                         &
-       kount,  lrlmt,   khem,     sg,     sh,   gll,                   &
+       kount,  lrlmt,   khem,     sg,     sh,                          &
        delt,   iday,   lday,   mday,  mdayt,  ndays,  nsecs,  avgps,   &
        imdh,  iyear,                                                   &
        lay, icoord,  ptoit,  moist, itrvar, ivtau,                     &

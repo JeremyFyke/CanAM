@@ -13,8 +13,8 @@
  subroutine vrtdf(pa, xrow, qrow, throw, urow, vrow, tfrow, tsgb, utg, vtg,        &
                   pressg, shj, shtj, sgj, sgbj, shtxkj, shxkj, dsgj, dshj, dpog,   &
                   utendcv, utendgw, vtendcv, vtendgw, zclf, wsub,                  &
-                  zspd, qgrot, cdmrot, qfsrot, hfsrot, qgrow, cdm, qfsrol, hfsrol, &
-                  iowat, iosic, ipam, saverad, savebeg, dtadv, il1, il2, ilg)
+                  zspd, qgrot, cdmrot, qgrow, cdm, qfsrol, hfsrol,                 &
+                  iowat, iosic, saverad, savebeg, dtadv, il1, il2, ilg)
 !
   use agcm_types_mod,   only: phys_arrays_type
   use agcm_types_mod,   only: phys_options
@@ -31,7 +31,6 @@
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: ipam  !<
   integer, intent(in) :: iowat !< Open water surface tile index \f$[unitless]\f$
   integer, intent(in) :: iosic !< Sea-ice tile index \f$[unitless]\f$
 
@@ -64,8 +63,6 @@
   real, intent(in),    dimension(ilg,ilev)   :: tsgb   !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg,im)     :: qgrot  !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg,im)     :: cdmrot !< Variable description\f$[units]\f$
-  real, intent(in),    dimension(ilg,im)     :: qfsrot !< Variable description\f$[units]\f$
-  real, intent(in),    dimension(ilg,im)     :: hfsrot !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg,im)     :: zclf   !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg)        :: qgrow  !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg)        :: cdm    !< Variable description\f$[units]\f$
@@ -172,7 +169,7 @@
       !-------- outputs or updated inputs are above this line,
       !-------- inputs are below.
 
-                   pa%gtrot, qgrot, cdmrot, qfsrot, hfsrot, &
+                   pa%gtrot, qgrot, cdmrot, pa%qfsrot, pa%hfsrot, &
                    pa%gtrow, qgrow, cdm, qfsrol, hfsrol,    &
                    pa%farerot, pressg, zspd, pa%flndrow,    &
                    pa%cqfxrow, pa%chfxrow, tsgb, tfrow,     &
@@ -192,14 +189,14 @@
      !-------- outputs or updated inputs are above this line,
      !-------- inputs are below.
 
-                  pa%gtrot, qgrot, cdmrot, qfsrot, hfsrot,    &
+                  pa%gtrot, qgrot, cdmrot, pa%qfsrot, pa%hfsrot,         &
                   pa%gtrow, qgrow, cdm, qfsrol, hfsrol,       &
                   pa%farerot, pressg, zspd, pa%flndrow,       &
                   pa%cqfxrow, pa%chfxrow, tsgb, tfrow,        &
                   sgj, sgbj, shtxkj, shxkj, shtj, shj,        &
                   dsgj, dshj, pa%cvsgrow, zclf,               &
                   dtadv, ilg, il1, il2, im, ilev, ilev+1,     &
-                  ntrac, ipam, itilvrt,                       &
+                  ntrac, phys_options%pla, itilvrt,           &
                   phys_diag%xtrals, phys_diag%canam_mach)
   end if
 !

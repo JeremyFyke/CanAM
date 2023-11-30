@@ -4,8 +4,8 @@
 !! @author Routine author name(s)
 !
 
-  subroutine sfcproc_lake(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot, cdhrot,          &
-                          z0_momentum_rot, z0_heat_rot, qgrot, qfsrot,                 &
+  subroutine sfcproc_lake(pa, hfsrol, hflrol, qfsrol, cdmrot, cdhrot,                  &
+                          z0_momentum_rot, z0_heat_rot, qgrot,                         &
                           qgrow, cdhrow, cdmrow, efrow, zdmrow, zdhrow, depbrox,       &
                           sfctrow, sfcqrow, sfcurow, sfcvrow, sfchrow, znrol, smltrol, &
                           ulrow, vlrow, tarow, qarow, zrfmrow, zrfhrow, presrow,       &
@@ -60,8 +60,6 @@
   real, intent(inout), dimension(ilg,im) :: z0_momentum_rot  !< tiled surface roughness for momentum \f$[m]\f$
   real, intent(inout), dimension(ilg,im) :: z0_heat_rot  !< tiled surface roughness for momentum \f$[m]\f$
   real, intent(inout), dimension(ilg,im) :: qgrot !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,im) :: hfsrot !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,im) :: qfsrot !< Variable description\f$[units]\f$
 
   real, intent(in),    dimension(ilg,im) :: asvdrot !<
   real, intent(in),    dimension(ilg,im) :: asidrot !<
@@ -377,9 +375,9 @@
            call cslm_relax(tref_gat, ifracref_gat, amsk_gat, flx_skin_gat, &
                            t0lkgat, lzicgat, ldmxgat, ilgm, 1, nmk)
 
-           ! accumulate modification and scatter into laksbc_row when doing nudging
+           ! accumulate modification and scatter into lakflx_row when doing nudging
            do k=1,nmk
-              pa%laksbc_row(ikmos(k))=pa%laksbc_row(ikmos(k)) + flx_skin_gat(k) * saverad
+              pa%lakflx_row(ikmos(k))=pa%lakflx_row(ikmos(k)) + flx_skin_gat(k) * saverad
            end do
 
 
@@ -561,14 +559,14 @@
       call oceans (pa%snorot,  pa%gtrot,   pa%anrot,  pa%tnrot, &
                      pa%rhonrot, pa%bcsnrot, pa%refrot, pa%emisrot, &
                      cdmrot, cdhrot, z0_momentum_rot, z0_heat_rot, &
-                     qgrot,   hfsrot, qfsrot, pa%fnrot, &
+                     qgrot, pa%hflrot, pa%hfsrot, pa%qfsrot, pa%fnrot, &
                      pa%salbrot, pa%csalrot, &
                      ikmos,   jkmos, &
-                     nmk,ilg,im,ilgm,nbs, &
+                     nmk, ilg, im, ilgm, nbs, &
                      snogat,  gtgat,   angat,  tngat, &
                      rhongat, bcsngat, refgat, emisgat, &
                      cdmgat, cdhgat, z0_momentum_gat, z0_heat_gat, &
-                     qggat,   hfsgat, qfsgat, fngat, &
+                     qggat, hflgat, hfsgat, qfsgat, fngat, &
                      salbgat, csalgat)
       !--------------------------------------------------------------
       !       * accumulate the remaining fields over mosaic tiles.

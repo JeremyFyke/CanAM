@@ -20,7 +20,7 @@
   use agcm_types_mod, only : diag_options => phys_diag
   use compar,     only : kextt, isdust, isdiag, isdnum
   use msizes,     only : ntraca, ntracn, ntld, ilev, ilevp2, ilg, ntrac, im
-  use psizes_19,  only : ictem, ican, ignd, levozc, levwf, levair, nlklm, nrfp
+  use psizes_19,  only : ictem, ican, ignd, nslopes, levozc, levwf, levair, nlklm, nrfp
   use psizes_19,  only : nbs, nbl, levsa, levox, levoz
   use psizes_19,  only : izpblm, izpblt
   use tracers_info_mod, only: modl_tracers, num_agcm_tracers, indxa, indxna
@@ -35,10 +35,11 @@
                       c_ntld_ican_ignd,c_ntld_ictem_ignd,c_ntld_ictem,n_nk, &
                       c_izpblm, c_izpblt
 
-  character(len=4) :: c_4, c_2, c_nlklm, c_ntld_2, c_ictem, c_ntld_ictemp1,  &
+  character(len=4) :: c_4, c_2, c_12, c_nlklm, c_ntld_2, c_ictem, c_ntld_ictemp1,  &
                       c_ilevp2, c_ilevp2_nrfp, c_nrfp, c_im_nrfp, &
                       c_kextt, c_isdnum, c_isdiag, c_isdust
   character(len=4) :: c_levsa_nbs, c_levsa_nbl, c_levsa, c_levox
+  character(len=4) :: c_ntld_ictemp2, c_ntld_ictemp2_ignd, c_ntld_nslopes
 
   character(len=4) :: c_levssad, c_nlvarc, c_nchdg, c_nlso4, c_nsfcem, c_nvdep, c_nwflx
 
@@ -79,6 +80,13 @@
   c_2="   2"
   write(c_levox,              '(i4)') levox
 
+  if (options%agcm_classic) then
+     write(c_ntld_ictemp2_ignd,  '(i4)') ntld * (ictem + 2) * ignd
+     write(c_ntld_ictemp2,       '(i4)') ntld * (ictem + 2)
+     write(c_ntld_nslopes,       '(i4)') ntld * nslopes
+     c_12 = "  12"
+  end if
+  
   if (options%explvol) then
      write(c_levsa_nbs,          '(i4)') levsa * nbs
      write(c_levsa_nbl,          '(i4)') levsa * nbl

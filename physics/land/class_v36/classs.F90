@@ -4,8 +4,8 @@ subroutine classs (tbarrot,thlqrot,thicrot,tsfsrot,tpndrot, &
                          grorot, cmairot,tacrot, qacrot, wsnorot, &
                          refrot, bcsnrot,emisrot,salbrot,csalrot, &
                          cdmrot, cdhrot, z0_momentum_rot, z0_heat_rot,    & 
-                         qgrot,  hfsrot, qfsrot,fnrot, &
-                         ilmos,jlmos, &
+                         qgrot,  hfsrot, qfsrot, fnrot, hflrot, &
+                         ilmos, jlmos, &
                          nml,nl,nt,nm,ilg,ig,ic,icp1,nbs, &
                          tbargat,thlqgat,thicgat,tsfsgat,tpndgat, &
                          zpndgat,tbasgat,albsgat,tsnogat,rhosgat, &
@@ -13,7 +13,7 @@ subroutine classs (tbarrot,thlqrot,thicrot,tsfsrot,tpndrot, &
                          grogat, cmaigat,tacgat, qacgat, wsnogat, &
                          refgat, bcsngat,emisgat,salbgat,csalgat, &
                          cdmgat, cdhgat, z0_momentum_gat, z0_heat_gat,    &
-                         qggat,  hfsgat, qfsgat,fngat)
+                         qggat,  hfsgat, qfsgat, fngat, hflgat)
   !
   !     * jun 20, 2014 - m.lazare. new version for gcm18, called
   !     *                          by new "sfcproc3":
@@ -64,9 +64,6 @@ subroutine classs (tbarrot,thlqrot,thicrot,tsfsrot,tpndrot, &
   integer, intent(in) :: ic !<
   integer, intent(in) :: icp1 !<
   integer, intent(in) :: nbs   !< Number of wavelength intervals for solar radiative transfer \f$[unitless]\f$
-  integer :: k !<
-  integer :: l !<
-  integer :: m !<
   !
   !     * land surface prognostic variables.
   !
@@ -103,6 +100,7 @@ subroutine classs (tbarrot,thlqrot,thicrot,tsfsrot,tpndrot, &
   real, intent(inout)    :: z0_momentum_rot (nl,nm) !<
   real, intent(inout)    :: z0_heat_rot (nl,nm) !<
   real, intent(inout)    :: qgrot  (nl,nm) !<
+  real, intent(inout)    :: hflrot (nl,nm) !<
   real, intent(inout)    :: hfsrot (nl,nm) !<
   real, intent(inout)    :: qfsrot (nl,nm) !<
   real, intent(inout)    :: fnrot  (nl,nm) !<
@@ -140,6 +138,7 @@ subroutine classs (tbarrot,thlqrot,thicrot,tsfsrot,tpndrot, &
   real, intent(in)    :: z0_momentum_gat (ilg) !<
   real, intent(in)    :: z0_heat_gat (ilg) !<
   real, intent(in)    :: qggat  (ilg) !<
+  real, intent(in)    :: hflgat (ilg) !<
   real, intent(in)    :: hfsgat (ilg) !<
   real, intent(in)    :: qfsgat (ilg) !<
   real, intent(in)    :: fngat  (ilg) !<
@@ -149,48 +148,61 @@ subroutine classs (tbarrot,thlqrot,thicrot,tsfsrot,tpndrot, &
   integer, intent(in)  :: ilmos (ilg) !<
   integer, intent(in)  :: jlmos  (ilg) !<
   !----------------------------------------------------------------------
+  integer :: k !<
+  integer :: l !<
+  integer :: m !<
+  integer :: ilk !<
+  integer :: jlk !<
+  !
   do k=1,nml
-    tpndrot(ilmos(k),jlmos(k))=tpndgat(k)
-    zpndrot(ilmos(k),jlmos(k))=zpndgat(k)
-    tbasrot(ilmos(k),jlmos(k))=tbasgat(k)
-    albsrot(ilmos(k),jlmos(k))=albsgat(k)
-    tsnorot(ilmos(k),jlmos(k))=tsnogat(k)
-    rhosrot(ilmos(k),jlmos(k))=rhosgat(k)
-    snorot (ilmos(k),jlmos(k))=snogat (k)
-    gtrot  (ilmos(k),jlmos(k))=gtgat  (k)
-    wsnorot(ilmos(k),jlmos(k))=wsnogat(k)
-    tcanrot(ilmos(k),jlmos(k))=tcangat(k)
-    rcanrot(ilmos(k),jlmos(k))=rcangat(k)
-    scanrot(ilmos(k),jlmos(k))=scangat(k)
-    grorot (ilmos(k),jlmos(k))=grogat (k)
-    tacrot (ilmos(k),jlmos(k))=tacgat (k)
-    qacrot (ilmos(k),jlmos(k))=qacgat (k)
-    cmairot(ilmos(k),jlmos(k))=cmaigat(k)
-    refrot (ilmos(k),jlmos(k))=refgat (k)
-    bcsnrot(ilmos(k),jlmos(k))=bcsngat(k)
-    emisrot(ilmos(k),jlmos(k))=emisgat(k)
-    cdmrot (ilmos(k),jlmos(k))=cdmgat (k)
-    cdhrot (ilmos(k),jlmos(k))=cdhgat (k)
-    z0_momentum_rot (ilmos(k),jlmos(k))=z0_momentum_gat (k)
-    z0_heat_rot (ilmos(k),jlmos(k))=z0_heat_gat (k)
-    qgrot  (ilmos(k),jlmos(k))=qggat  (k)
-    hfsrot (ilmos(k),jlmos(k))=hfsgat (k)
-    qfsrot (ilmos(k),jlmos(k))=qfsgat (k)
-    fnrot  (ilmos(k),jlmos(k))=fngat  (k)
+    ilk = ilmos(k)
+    jlk = jlmos(k)
+    tpndrot(ilk,jlk)=tpndgat(k)
+    zpndrot(ilk,jlk)=zpndgat(k)
+    tbasrot(ilk,jlk)=tbasgat(k)
+    albsrot(ilk,jlk)=albsgat(k)
+    tsnorot(ilk,jlk)=tsnogat(k)
+    rhosrot(ilk,jlk)=rhosgat(k)
+    snorot (ilk,jlk)=snogat (k)
+    gtrot  (ilk,jlk)=gtgat  (k)
+    wsnorot(ilk,jlk)=wsnogat(k)
+    tcanrot(ilk,jlk)=tcangat(k)
+    rcanrot(ilk,jlk)=rcangat(k)
+    scanrot(ilk,jlk)=scangat(k)
+    grorot (ilk,jlk)=grogat (k)
+    tacrot (ilk,jlk)=tacgat (k)
+    qacrot (ilk,jlk)=qacgat (k)
+    cmairot(ilk,jlk)=cmaigat(k)
+    refrot (ilk,jlk)=refgat (k)
+    bcsnrot(ilk,jlk)=bcsngat(k)
+    emisrot(ilk,jlk)=emisgat(k)
+    cdmrot (ilk,jlk)=cdmgat (k)
+    cdhrot (ilk,jlk)=cdhgat (k)
+    z0_momentum_rot (ilk,jlk)=z0_momentum_gat (k)
+    z0_heat_rot (ilk,jlk)=z0_heat_gat (k)
+    qgrot  (ilk,jlk)=qggat  (k)
+    hflrot (ilk,jlk)=hflgat (k)
+    hfsrot (ilk,jlk)=hfsgat (k)
+    qfsrot (ilk,jlk)=qfsgat (k)
+    fnrot  (ilk,jlk)=fngat  (k)
   end do ! loop 100
   !
   do l=1,nbs
     do k=1,nml
-      salbrot(ilmos(k),jlmos(k),l)=salbgat(k,l)
-      csalrot(ilmos(k),jlmos(k),l)=csalgat(k,l)
+      ilk = ilmos(k)
+      jlk = jlmos(k)
+      salbrot(ilk,jlk,l)=salbgat(k,l)
+      csalrot(ilk,jlk,l)=csalgat(k,l)
     end do
   end do ! loop 200
   !
   do l=1,ig
     do k=1,nml
-      tbarrot(ilmos(k),jlmos(k),l)=tbargat(k,l)
-      thlqrot(ilmos(k),jlmos(k),l)=thlqgat(k,l)
-      thicrot(ilmos(k),jlmos(k),l)=thicgat(k,l)
+      ilk = ilmos(k)
+      jlk = jlmos(k)
+      tbarrot(ilk,jlk,l)=tbargat(k,l)
+      thlqrot(ilk,jlk,l)=thlqgat(k,l)
+      thicrot(ilk,jlk,l)=thicgat(k,l)
     end do
   end do ! loop 300
   !
@@ -201,4 +213,4 @@ subroutine classs (tbarrot,thlqrot,thicrot,tsfsrot,tpndrot, &
   end do ! loop 400
   !
   return
-end
+end subroutine classs

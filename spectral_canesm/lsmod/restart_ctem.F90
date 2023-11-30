@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 
-subroutine restart_ctem(in, lu, lev, ibuf, kount, khem, gll)
+subroutine restart_ctem(in, lu, lev, ibuf, kount, khem)
   !
   !     * may 21/2016 - m.lazare.    fcancpat removed (not used).
   !     * feb 14/2016 - m.lazare.    new version for gcm19, based on
@@ -21,7 +21,7 @@ subroutine restart_ctem(in, lu, lev, ibuf, kount, khem, gll)
   !
   use psizes_19
   use compak
-  use io_labels, only : lct, lgt, lctem, lctg, lctemg
+  use io_labels, only : lct, lctem
   !
   implicit none
   integer, intent(in) :: in
@@ -30,15 +30,10 @@ subroutine restart_ctem(in, lu, lev, ibuf, kount, khem, gll)
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: lu
   !
-  !     * work field for i/o.
-  !
-  real, intent(in) :: gll(*) !< Variable description\f$[units]\f$
-  !
   !     * input/output work arrays (must be contiguous).
   !
   integer, intent(inout), dimension(8) :: ibuf !< Variable description\f$[units]\f$
 
-  integer :: ibufbad
   integer :: itime
   integer :: kk
   integer :: klen
@@ -71,9 +66,9 @@ subroutine restart_ctem(in, lu, lev, ibuf, kount, khem, gll)
     !         pointer at the start of this label
     !
     call fbuffin (-lu,jbuf,-8,kk,klen)
-    if (kk>=0) then
-      ibufbad=jbuf(3)
-      go to 500
+    if (kk >= 0) then
+       write(6, *) 'BAD RESTART ORDER FOR FIELD: ', jbuf(3)
+       call xit('RESTART_CTEM', -1)
     end if
     itime=jbuf(2)
     backspace (lu)
@@ -86,109 +81,44 @@ subroutine restart_ctem(in, lu, lev, ibuf, kount, khem, gll)
 
     ntlc1=ntld*ictemp1
     ibuf(3) = nc4to8("CSOC")
-    call rpkphs4(lu,soilcpat, ntlc1,ibuf,lonsl,nlat,ilat,lev, &
-                       lctem,gll,ok)
-    if (.not.ok) then
-      ibufbad=ibuf(3)
-      go to 500
-    end if
+    call rpkphs4(lu,soilcpat, ntlc1,ibuf,lonsl,nlat,ilat,lev,lctem)
 
     ibuf(3) = nc4to8("CLTR")
-    call rpkphs4(lu,litrcpat, ntlc1,ibuf,lonsl,nlat,ilat,lev, &
-                       lctem,gll,ok)
-    if (.not.ok) then
-      ibufbad=ibuf(3)
-      go to 500
-    end if
+    call rpkphs4(lu,litrcpat, ntlc1,ibuf,lonsl,nlat,ilat,lev,lctem)
 
     ntlc=ntld*ictem
     ibuf(3) = nc4to8("CRTM")
-    call rpkphs4(lu,rootcpat,  ntlc,ibuf,lonsl,nlat,ilat,lev, &
-                       lctem,gll,ok)
-    if (.not.ok) then
-      ibufbad=ibuf(3)
-      go to 500
-    end if
+    call rpkphs4(lu,rootcpat,  ntlc,ibuf,lonsl,nlat,ilat,lev,lctem)
 
     ibuf(3) = nc4to8("CSTM")
-    call rpkphs4(lu,stemcpat,  ntlc,ibuf,lonsl,nlat,ilat,lev, &
-                       lctem,gll,ok)
-    if (.not.ok) then
-      ibufbad=ibuf(3)
-      go to 500
-    end if
+    call rpkphs4(lu,stemcpat,  ntlc,ibuf,lonsl,nlat,ilat,lev,lctem)
 
     ibuf(3) = nc4to8("CGLF")
-    call rpkphs4(lu,gleafcpat, ntlc,ibuf,lonsl,nlat,ilat,lev, &
-                       lctem,gll,ok)
-    if (.not.ok) then
-      ibufbad=ibuf(3)
-      go to 500
-    end if
+    call rpkphs4(lu,gleafcpat, ntlc,ibuf,lonsl,nlat,ilat,lev,lctem)
 
     ibuf(3) = nc4to8("CBLF")
-    call rpkphs4(lu,bleafcpat, ntlc,ibuf,lonsl,nlat,ilat,lev, &
-                       lctem,gll,ok)
-    if (.not.ok) then
-      ibufbad=ibuf(3)
-      go to 500
-    end if
+    call rpkphs4(lu,bleafcpat, ntlc,ibuf,lonsl,nlat,ilat,lev,lctem)
 
     ibuf(3) = nc4to8("HFHL")
-    call rpkphs4(lu,fallhpat,  ntlc,ibuf,lonsl,nlat,ilat,lev, &
-                       lctem,gll,ok)
-    if (.not.ok) then
-      ibufbad=ibuf(3)
-      go to 500
-    end if
+    call rpkphs4(lu,fallhpat,  ntlc,ibuf,lonsl,nlat,ilat,lev,lctem)
 
     ibuf(3) = nc4to8("HPAD")
-    call rpkphs4(lu,posphpat,  ntlc,ibuf,lonsl,nlat,ilat,lev, &
-                       lctem,gll,ok)
-    if (.not.ok) then
-      ibufbad=ibuf(3)
-      go to 500
-    end if
+    call rpkphs4(lu,posphpat,  ntlc,ibuf,lonsl,nlat,ilat,lev,lctem)
 
     ibuf(3) = nc4to8("HLST")
-    call rpkphs4(lu,leafspat,  ntlc,ibuf,lonsl,nlat,ilat,lev, &
-                       lctem,gll,ok)
-    if (.not.ok) then
-      ibufbad=ibuf(3)
-      go to 500
-    end if
+    call rpkphs4(lu,leafspat,  ntlc,ibuf,lonsl,nlat,ilat,lev,lctem)
 
     ibuf(3) = nc4to8("HGEF")
-    call rpkphs4(lu,growtpat,  ntlc,ibuf,lonsl,nlat,ilat,lev, &
-                       lctem,gll,ok)
-    if (.not.ok) then
-      ibufbad=ibuf(3)
-      go to 500
-    end if
+    call rpkphs4(lu,growtpat,  ntlc,ibuf,lonsl,nlat,ilat,lev,lctem)
 
     ibuf(3) = nc4to8("HCST")
-    call rpkphs4(lu,lastspat,  ntlc,ibuf,lonsl,nlat,ilat,lev, &
-                       lctem,gll,ok)
-    if (.not.ok) then
-      ibufbad=ibuf(3)
-      go to 500
-    end if
+    call rpkphs4(lu,lastspat,  ntlc,ibuf,lonsl,nlat,ilat,lev,lctem)
 
     ibuf(3) = nc4to8("HCRT")
-    call rpkphs4(lu,lastrpat,  ntlc,ibuf,lonsl,nlat,ilat,lev, &
-                       lctem,gll,ok)
-    if (.not.ok) then
-      ibufbad=ibuf(3)
-      go to 500
-    end if
+    call rpkphs4(lu,lastrpat,  ntlc,ibuf,lonsl,nlat,ilat,lev,lctem)
 
     ibuf(3) = nc4to8("HLAI")
-    call rpkphs4(lu,thisylpat, ntlc,ibuf,lonsl,nlat,ilat,lev, &
-                       lctem,gll,ok)
-    if (.not.ok) then
-      ibufbad=ibuf(3)
-      go to 500
-    end if
+    call rpkphs4(lu,thisylpat, ntlc,ibuf,lonsl,nlat,ilat,lev,lctem)
     !
     !         * THE FOLLOWING TWO SETS ARE FOR BARE-SOIL PFT'S (6,7) ONLY.
     !
@@ -196,32 +126,17 @@ subroutine restart_ctem(in, lu, lev, ibuf, kount, khem, gll)
     ntlc=ntld*2
     lctemx=ntld*5+1
     ibuf(3) = nc4to8("HSHL")
-    call rpkphs4(lu,stemhpat(1,1,6),ntlc,ibuf,lonsl,nlat,ilat,lev, &
-                       lctem(lctemx),gll,ok)
-    if (.not.ok) then
-      ibufbad=ibuf(3)
-      go to 500
-    end if
+    call rpkphs4(lu,stemhpat(1,1,6),ntlc,ibuf,lonsl,nlat,ilat,lev,lctem(lctemx))
 
     roothpat=0.
     ibuf(3) = nc4to8("HRHL")
-    call rpkphs4(lu,roothpat(1,1,6),ntlc,ibuf,lonsl,nlat,ilat,lev, &
-                       lctem(lctemx),gll,ok)
-    if (.not.ok) then
-      ibufbad=ibuf(3)
-      go to 500
-    end if
+    call rpkphs4(lu,roothpat(1,1,6),ntlc,ibuf,lonsl,nlat,ilat,lev,lctem(lctemx))
     !
     !         * the following set is for two cold days only (1,2).
     !
     tempcpat=0.
     ibuf(3) = nc4to8("HTMP")
-    call rpkphs4(lu,tempcpat,  ntlc,ibuf,lonsl,nlat,ilat,lev, &
-                       lctem,gll,ok)
-    if (.not.ok) then
-      ibufbad=ibuf(3)
-      go to 500
-    end if
+    call rpkphs4(lu,tempcpat,  ntlc,ibuf,lonsl,nlat,ilat,lev,lctem)
 
     ntlc=ntld*ictem
     !
@@ -239,76 +154,35 @@ subroutine restart_ctem(in, lu, lev, ibuf, kount, khem, gll)
     !         * pointer at the start of this label.
     !
     call fbuffin (-lu,jbuf,-8,kk,klen)
-    if (kk>=0) go to 500
+    if (kk >= 0) then
+       write(6, *) '0BAD RESTART ORDER FOR FIELD: ', jbuf(3)
+       call xit('RESTART_CTEM', -2)
+    end if
     backspace (lu)
-    if (jbuf(3)/=nc4to8("ARCS")) then
-      go to 410
-    else
+    if (jbuf(3) == nc4to8("ARCS")) then
 
       ibuf(3) = nc4to8("ARCS")
-      call rpkphs4(lu,cfluxcspat,ntld,ibuf,lonsl,nlat,ilat,lev, &
-                         lct,gll,ok)
-      !
-      if (.not.ok) then
-        ibufbad=ibuf(3)
-        go to 500
-      end if
+      call rpkphs4(lu,cfluxcspat,ntld,ibuf,lonsl,nlat,ilat,lev,lct)
 
       ibuf(3) = nc4to8("ARCG")
-      call rpkphs4(lu,cfluxcgpat,ntld,ibuf,lonsl,nlat,ilat,lev, &
-                         lct,gll,ok)
-      if (.not.ok) then
-        ibufbad=ibuf(3)
-        go to 500
-      end if
+      call rpkphs4(lu,cfluxcgpat,ntld,ibuf,lonsl,nlat,ilat,lev,lct)
 
       ntlc=ntld*ictem
       ibuf(3) = nc4to8("CCG1")
-      call rpkphs4(lu,co2cg1pat,ntlc,ibuf,lonsl,nlat,ilat,lev, &
-                         lctem,gll,ok)
-      if (.not.ok) then
-        ibufbad=ibuf(3)
-        go to 500
-      end if
+      call rpkphs4(lu,co2cg1pat,ntlc,ibuf,lonsl,nlat,ilat,lev,lctem)
 
       ibuf(3) = nc4to8("CCG2")
-      call rpkphs4(lu,co2cg2pat,ntlc,ibuf,lonsl,nlat,ilat,lev, &
-                         lctem,gll,ok)
-      if (.not.ok) then
-        ibufbad=ibuf(3)
-        go to 500
-      end if
+      call rpkphs4(lu,co2cg2pat,ntlc,ibuf,lonsl,nlat,ilat,lev,lctem)
 
       ibuf(3) = nc4to8("CCS1")
-      call rpkphs4(lu,co2cs1pat,ntlc,ibuf,lonsl,nlat,ilat,lev, &
-                         lctem,gll,ok)
-      if (.not.ok) then
-        ibufbad=ibuf(3)
-        go to 500
-      end if
+      call rpkphs4(lu,co2cs1pat,ntlc,ibuf,lonsl,nlat,ilat,lev,lctem)
 
       ibuf(3) = nc4to8("CCS2")
-      call rpkphs4(lu,co2cs2pat,ntlc,ibuf,lonsl,nlat,ilat,lev, &
-                         lctem,gll,ok)
-      if (.not.ok) then
-        ibufbad=ibuf(3)
-        go to 500
-      end if
+      call rpkphs4(lu,co2cs2pat,ntlc,ibuf,lonsl,nlat,ilat,lev,lctem)
 
       ibuf(3) = nc4to8("FCOL")
-      call rpkphs4(lu,fcolpat,   ntld,ibuf,lonsl,nlat,ilat,lev, &
-                         lct,gll,ok)
-      if (.not.ok) then
-        ibufbad=ibuf(3)
-        go to 500
-      end if
+      call rpkphs4(lu,fcolpat,   ntld,ibuf,lonsl,nlat,ilat,lev,lct)
 
-    end if
-410 continue
-
-    500     if (.not.ok) then
-      print *, '0BAD RESTART ORDER FOR FIELD: ',ibufbad
-      call xit('RESTART_CTEM',-50)
     end if
 
     close(lu)
@@ -332,57 +206,44 @@ subroutine restart_ctem(in, lu, lev, ibuf, kount, khem, gll)
 
     ntlc1=ntld*ictemp1
     ibuf(3) = nc4to8("CSOC")
-    call wpkphs4(lu,soilcpat, ntlc1,ibuf,lonsl,nlat,ilat,ilev,lev, &
-                       lctem)
+    call wpkphs4(lu,soilcpat, ntlc1,ibuf,lonsl,nlat,ilat,ilev,lev,lctem)
 
     ibuf(3) = nc4to8("CLTR")
-    call wpkphs4(lu,litrcpat, ntlc1,ibuf,lonsl,nlat,ilat,ilev,lev, &
-                       lctem)
+    call wpkphs4(lu,litrcpat, ntlc1,ibuf,lonsl,nlat,ilat,ilev,lev,lctem)
 
     ntlc=ntld*ictem
     ibuf(3) = nc4to8("CRTM")
-    call wpkphs4(lu,rootcpat,  ntlc,ibuf,lonsl,nlat,ilat,ilev,lev, &
-                       lctem)
+    call wpkphs4(lu,rootcpat,  ntlc,ibuf,lonsl,nlat,ilat,ilev,lev,lctem)
 
     ibuf(3) = nc4to8("CSTM")
-    call wpkphs4(lu,stemcpat,  ntlc,ibuf,lonsl,nlat,ilat,ilev,lev, &
-                       lctem)
+    call wpkphs4(lu,stemcpat,  ntlc,ibuf,lonsl,nlat,ilat,ilev,lev,lctem)
 
     ibuf(3) = nc4to8("CGLF")
-    call wpkphs4(lu,gleafcpat, ntlc,ibuf,lonsl,nlat,ilat,ilev,lev, &
-                       lctem)
+    call wpkphs4(lu,gleafcpat, ntlc,ibuf,lonsl,nlat,ilat,ilev,lev,lctem)
 
     ibuf(3) = nc4to8("CBLF")
-    call wpkphs4(lu,bleafcpat, ntlc,ibuf,lonsl,nlat,ilat,ilev,lev, &
-                       lctem)
+    call wpkphs4(lu,bleafcpat, ntlc,ibuf,lonsl,nlat,ilat,ilev,lev,lctem)
 
     ibuf(3) = nc4to8("HFHL")
-    call wpkphs4(lu,fallhpat,  ntlc,ibuf,lonsl,nlat,ilat,ilev,lev, &
-                       lctem)
+    call wpkphs4(lu,fallhpat,  ntlc,ibuf,lonsl,nlat,ilat,ilev,lev,lctem)
 
     ibuf(3) = nc4to8("HPAD")
-    call wpkphs4(lu,posphpat,  ntlc,ibuf,lonsl,nlat,ilat,ilev,lev, &
-                       lctem)
+    call wpkphs4(lu,posphpat,  ntlc,ibuf,lonsl,nlat,ilat,ilev,lev,lctem)
 
     ibuf(3) = nc4to8("HLST")
-    call wpkphs4(lu,leafspat,  ntlc,ibuf,lonsl,nlat,ilat,ilev,lev, &
-                       lctem)
+    call wpkphs4(lu,leafspat,  ntlc,ibuf,lonsl,nlat,ilat,ilev,lev,lctem)
 
     ibuf(3) = nc4to8("HGEF")
-    call wpkphs4(lu,growtpat,  ntlc,ibuf,lonsl,nlat,ilat,ilev,lev, &
-                       lctem)
+    call wpkphs4(lu,growtpat,  ntlc,ibuf,lonsl,nlat,ilat,ilev,lev,lctem)
 
     ibuf(3) = nc4to8("HCST")
-    call wpkphs4(lu,lastspat,  ntlc,ibuf,lonsl,nlat,ilat,ilev,lev, &
-                       lctem)
+    call wpkphs4(lu,lastspat,  ntlc,ibuf,lonsl,nlat,ilat,ilev,lev,lctem)
 
     ibuf(3) = nc4to8("HCRT")
-    call wpkphs4(lu,lastrpat,  ntlc,ibuf,lonsl,nlat,ilat,ilev,lev, &
-                       lctem)
+    call wpkphs4(lu,lastrpat,  ntlc,ibuf,lonsl,nlat,ilat,ilev,lev,lctem)
 
     ibuf(3) = nc4to8("HLAI")
-    call wpkphs4(lu,thisylpat, ntlc,ibuf,lonsl,nlat,ilat,ilev,lev, &
-                       lctem)
+    call wpkphs4(lu,thisylpat, ntlc,ibuf,lonsl,nlat,ilat,ilev,lev,lctem)
     !
     !         * THE FOLLOWING TWO SETS ARE FOR BARE-SOIL PFT'S (6,7) ONLY.
     !
@@ -399,38 +260,30 @@ subroutine restart_ctem(in, lu, lev, ibuf, kount, khem, gll)
     !         * the following set is for two cold days only (1,2).
     !
     ibuf(3) = nc4to8("HTMP")
-    call wpkphs4(lu,tempcpat,  ntlc,ibuf,lonsl,nlat,ilat,ilev,lev, &
-                       lctem)
+    call wpkphs4(lu,tempcpat,  ntlc,ibuf,lonsl,nlat,ilat,ilev,lev,lctem)
 
     ntlc=ntld*ictem
     ibuf(3) = nc4to8("ARCS")
-    call wpkphs4(lu,cfluxcspat,ntld,ibuf,lonsl,nlat,ilat,ilev, &
-                       lev,lct)
+    call wpkphs4(lu,cfluxcspat,ntld,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
 
     ibuf(3) = nc4to8("ARCG")
-    call wpkphs4(lu,cfluxcgpat,ntld,ibuf,lonsl,nlat,ilat,ilev, &
-                       lev,lct)
+    call wpkphs4(lu,cfluxcgpat,ntld,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
 
     ntlc=ntld*ictem
     ibuf(3) = nc4to8("CCG1")
-    call wpkphs4(lu,co2cg1pat,ntlc,ibuf,lonsl,nlat,ilat,ilev, &
-                       lev,lctem)
+    call wpkphs4(lu,co2cg1pat,ntlc,ibuf,lonsl,nlat,ilat,ilev,lev,lctem)
 
     ibuf(3) = nc4to8("CCG2")
-    call wpkphs4(lu,co2cg2pat,ntlc,ibuf,lonsl,nlat,ilat,ilev, &
-                       lev,lctem)
+    call wpkphs4(lu,co2cg2pat,ntlc,ibuf,lonsl,nlat,ilat,ilev,lev,lctem)
 
     ibuf(3) = nc4to8("CCS1")
-    call wpkphs4(lu,co2cs1pat,ntlc,ibuf,lonsl,nlat,ilat,ilev, &
-                       lev,lctem)
+    call wpkphs4(lu,co2cs1pat,ntlc,ibuf,lonsl,nlat,ilat,ilev,lev,lctem)
 
     ibuf(3) = nc4to8("CCS2")
-    call wpkphs4(lu,co2cs2pat,ntlc,ibuf,lonsl,nlat,ilat,ilev, &
-                       lev,lctem)
+    call wpkphs4(lu,co2cs2pat,ntlc,ibuf,lonsl,nlat,ilat,ilev,lev,lctem)
 
     ibuf(3) = nc4to8("FCOL")
-    call wpkphs4(lu,fcolpat,   ntld,ibuf,lonsl,nlat,ilat,ilev,lev, &
-                       lct)
+    call wpkphs4(lu,fcolpat,   ntld,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
 
     close(lu)
 

@@ -6,11 +6,12 @@
     use agcm_types_mod,  only : phys_arrays_type
     use agcm_types_mod,  only : options => phys_options
     use agcm_types_mod,  only : diag_options => phys_diag
-    use chem_params_mod, only : levssad, nlvarc, nchdg, nlso4, nsfcem, nvdep, nwflx
+    use chem_params_mod, only : levssad, nlvarc, nchdg, nlso4, nsfcem, nvdep, &
+                                nwflx, nchl
     use compar,          only : kextt, isdust, isdiag, isdnum
     use msizes,          only : lonsz, ntld, ilev, ilevp2, ilg, ntrac, im
-    use psizes_19,       only : levoz, levox, levsa, icanp1, ictemp1
-    use psizes_19,       only : ictem, ican, ignd, levozc, levwf, levair, nlklm, nrfp
+    use psizes_19,       only : levoz, levox, levsa, icanp1, ictemp1, ictemp2
+    use psizes_19,       only : ictem, ican, ignd, nslopes, levozc, levwf, levair, nlklm, nrfp
     use psizes_19,       only : izpblm, izpblt
     use rdmod,           only : nbs, nbl
 

@@ -5,9 +5,10 @@
 !
 module het_chem_mod
 
-implicit none ; private
+  use chem_params_mod, only : rc
+  implicit none ; private
 
-public :: ternary, hetrates, het_newton 
+  public :: ternary, hetrates, het_newton
 
 contains
 
@@ -27,48 +28,50 @@ contains
 
   integer, intent(in) :: il1, il2
   integer, intent(in) :: jphcsta, jphcsto !< limiting levels of heterogen chem
-  real, dimension(ilg,ilev), intent(in) :: csa   !< aka ssadphs; from physici
-  real, dimension(ilg,ilev), intent(in) :: temp  !< aka qtemp, aka throw(1,2)
-  real, dimension(ilg,ilev), intent(in) :: gh2o, ghcl, sh2o !< elements of an3
+  real(kind=rc), dimension(ilg,ilev), intent(in) :: csa   !< aka ssadphs; from physici
+  real(kind=rc), dimension(ilg,ilev), intent(in) :: temp  !< aka qtemp, aka throw(1,2)
+  real(kind=rc), dimension(ilg,ilev), intent(in) :: gh2o, ghcl, sh2o !< elements of an3
 
-  real, dimension(ilg,ilev), intent(inout) :: ghno3, shno3  !< elements of an3
-  real, dimension(ilg,ilev), intent(out) :: hhocl, vlm, ws, xfs, zmcl
+  real(kind=rc), dimension(ilg,ilev), intent(inout) :: ghno3, shno3  !< elements of an3
+  real(kind=rc), dimension(ilg,ilev), intent(out) :: hhocl, vlm, ws, xfs, zmcl
   !
   ! * Locally defined parameters
-  real, parameter :: pi=3.141592654
-  real, parameter :: zln760=6.6333184, zln10=2.3025851
-  real, parameter :: z0=0.0, z1=1.0, z2=2.0
-  real, parameter :: z3=3.0, z4=4.0
-  real, parameter :: mwh2so4=9.8076e-02
-  real, parameter :: mwhno3=6.3012e-02
-  real, parameter :: rgc=8.20578e-5       !m^3 atm/mol/K
+  real(kind=rc), parameter :: pi=3.141592654_rc
+  real(kind=rc), parameter :: zln760=6.6333184_rc, zln10=2.3025851_rc
+  real(kind=rc), parameter :: z0=0.0_rc, z1=1.0_rc, z2=2.0_rc
+  real(kind=rc), parameter :: z3=3.0_rc, z4=4.0_rc
+  real(kind=rc), parameter :: mwh2so4=9.8076e-02_rc
+  real(kind=rc), parameter :: mwhno3=6.3012e-02_rc
+  real(kind=rc), parameter :: rgc=8.20578e-5_rc       !m^3 atm/mol/K
 
-  real, dimension(10) :: qn, qs
-  data qn / 14.5734e0,   6.15994e-2, -1.14895e0,  &
-            6.91693e-1, -9.8863e-2,   5.15790e-3, &
-            1.23472e-1, -1.15574e-1,  1.10113e-2, 9.7914e-3 /
- 
-  data qs / 14.4700e0,    6.38795e-2, -3.29597e0,  &
-             1.778224e0, -2.23244e-1,  8.6486e-3,  &
-             5.36695e-1, -3.35164e-1,  2.65153e-2, 1.5755e-2 /
+  real(kind=rc), dimension(10), parameter :: qn = &
+          [ 14.5734e0_rc,   6.15994e-2_rc, -1.14895e0_rc,  &
+            6.91693e-1_rc, -9.8863e-2_rc,   5.15790e-3_rc, &
+            1.23472e-1_rc, -1.15574e-1_rc,  1.10113e-2_rc, 9.7914e-3_rc ]
 
-  real, dimension(7) :: kn, ks
-  data kn / -3.9136e1,  6.3584e3,  8.329e1, &
-            -1.7650e4,  1.9853e2, -1.1948e4, -2.8469e1 /
+  real(kind=rc), dimension(10), parameter :: qs = &
+          [ 14.4700e0_rc,    6.38795e-2_rc, -3.29597e0_rc,  &
+             1.778224e0_rc, -2.23244e-1_rc,  8.6486e-3_rc,  &
+             5.36695e-1_rc, -3.35164e-1_rc,  2.65153e-2_rc, 1.5755e-2_rc ]
 
-  data ks / -2.1661e1,  2.7242e3,  5.181e1, &
-            -1.5732e4,  4.7004e1, -6.9690e3, -4.6183e0 /
+  real(kind=rc), dimension(7), parameter :: kn = &
+          [ -3.9136e1_rc,  6.3584e3_rc,  8.329e1_rc, &
+            -1.7650e4_rc,  1.9853e2_rc, -1.1948e4_rc, -2.8469e1_rc ]
+
+  real(kind=rc), dimension(7), parameter :: ks = &
+          [ -2.1661e1_rc,  2.7242e3_rc,  5.181e1_rc, &
+            -1.5732e4_rc,  4.7004e1_rc, -6.9690e3_rc, -4.6183e0_rc ]
 
   integer :: i, k
-  real :: tmod, th2o, pw, tice, ticem, zmint, t, temp2, tinv
-  real :: betainv, pn0, phcl0, ccsa, ns, tr, zlpw
-  real :: pr, tt, zlogt, ks2ot, k3k4ot, akarg, msb
-  real :: hn, hnnb, hs, hnsb, akn2ot, ak3k4t, zarg, xfn, mnb
-  real :: mnb2, msb2, mnbmsb, mnbmmsb, a, b, c
-  real :: aa, bb, cc, argg1, phi, argg2, ms, mn, mnpms, pn
-  real :: mstmw, mntmw, opmwf, wn, msbtmw, rhos, rhon, rho
-  real :: dswn, dsws, wn2, ws2, wntws, hhcl, tinvor, mcl
-  real :: conv, wcl, phcl, hhoclp
+  real(kind=rc) :: tmod, th2o, pw, tice, ticem, zmint, t, temp2, tinv
+  real(kind=rc) :: betainv, pn0, phcl0, ccsa, ns, tr, zlpw
+  real(kind=rc) :: pr, tt, zlogt, ks2ot, k3k4ot, akarg, msb
+  real(kind=rc) :: hn, hnnb, hs, hnsb, akn2ot, ak3k4t, zarg, xfn, mnb
+  real(kind=rc) :: mnb2, msb2, mnbmsb, mnbmmsb, a, b, c
+  real(kind=rc) :: aa, bb, cc, argg1, phi, argg2, ms, mn, mnpms, pn
+  real(kind=rc) :: mstmw, mntmw, opmwf, wn, msbtmw, rhos, rhon, rho
+  real(kind=rc) :: dswn, dsws, wn2, ws2, wntws, hhcl, tinvor, mcl
+  real(kind=rc) :: conv, wcl, phcl, hhoclp
 ! ------------------------------------------------------------------------------
 
   do k = jphcsta, jphcsto
@@ -77,34 +80,30 @@ contains
       th2o = gh2o(i,k) + sh2o(i,k)
 
       ! Total water needed to properly estimate other condensed species
-      pw = 1.362603504e-22 * th2o * tmod  ! water in atm
+      pw = 1.362603504e-22_rc * th2o * tmod  ! water in atm
 
       ! This model is valid between 2.d-5 and 2.d-3 hPa of water vapour
       ! or between 1.973846533E-8 and 1.973846533E-6 atm
 
-      if (pw < 1.973846533e-8) then
-        pw = 1.973846533e-8
-      endif
-      if (pw > 1.973846533e-6) then
-        pw = 1.973846533e-6
-      endif
-      tice = 2.6687e3 / (10.4310 - (log(pw)+zln760)/zln10)
+      pw = max(pw, 1.973846533e-8_rc)
+      pw = min(pw, 1.973846533e-6_rc)
+      tice = 2.6687e3_rc / (10.4310_rc - (log(pw)+zln760)/zln10)
 
       ! Critical ice saturation temperature to be used in hetrates subroutine
       ! (from Tabazadeh et al GRL 24, 2007, 1997).
       !xx        zlnpwmb=log(pw*1.01325e3)
       !xx        tcrit(i,k)=248.65+9.9427*zlnpwmb+2.9414e-1*zlnpwmb*zlnpwmb
 
-      ! This model is only valid between max(185, Tice-3) to 240 K. 
+      ! This model is only valid between max(185, Tice-3) to 240 K.
       ! Force the temperatures into this range if necessary.
       !
-      ticem = tice - 2.0     ! supersaturation of 2K
-      zmint = max(185.0, ticem)
+      ticem = tice - 2.0_rc     ! supersaturation of 2K
+      zmint = max(185.0_rc, ticem)
       t = max(zmint, tmod)
-      t = min(240.0, t)
+      t = min(240.0_rc, t)
       temp2 = t**2
       tinv = z1 / t
-      betainv = 1.362603504e-22 * t
+      betainv = 1.362603504e-22_rc * t
 
       ! Pressure of pw, pn0, phcl0, shno3, shcl is in units of molecules/cm^3
       ! but units in atmospheres are required for this routine.
@@ -113,13 +112,13 @@ contains
 
       ! NS is also in molecules/cm^3, and the model requires mol/m^3.
       ! For reference, this was the original conversion: ns=ccsa**1.16*5.e-9
-      ccsa = max(csa(i,k), 0.05)
-      ns   = 1.2e-09 * ccsa**1.16
+      ccsa = max(csa(i,k), 0.05_rc)
+      ns   = 1.2e-09_rc * ccsa**1.16
 
-      tr  = 1.e4 * (tinv-4.34782608e-3)
+      tr  = 1.e4_rc * (tinv-4.34782608e-3_rc)
 
       zlpw  = log(pw)
-      pr    = zlpw + 18.4
+      pr    = zlpw + 18.4_rc
       tt    = rgc * t * ns
       zlogt = log(t)
 
@@ -128,16 +127,16 @@ contains
       k3k4ot = ks(3) + ks(4) / t
       akarg = (ks(1)+ks2ot)**2   &
             - z4 * k3k4ot * (ks(5) + ks(6)/t + ks(7)*zlogt - zlpw)
-      akarg = max(akarg, 0.0)
+      akarg = max(akarg, 0.0_rc)
       xfs(i,k) = (-ks(1) - ks2ot - sqrt(akarg)) / (z2*k3k4ot)
 
       ! MSB = binary solution concentration of H2SO4 (mol/(kilogram of water))
-      xfs(i,k) = max(xfs(i,k), 0.01)
-      msb = 5.550868e1 * xfs(i,k) / (z1-xfs(i,k))
+      xfs(i,k) = max(xfs(i,k), 0.01_rc)
+      msb = 5.550868e1_rc * xfs(i,k) / (z1-xfs(i,k))
 
-      ! If the temperature is less than 205K, deal with potential dissolved 
+      ! If the temperature is less than 205K, deal with potential dissolved
       ! HNO3 and HCl in the aerosols.
-      if (t <= 205.0) then
+      if (t <= 205.0_rc) then
 
         ! Binary Henry's Law coefficients for H2SO4 (hnsb) and HNO3 (hnnb)
         ! i.e. each of those with just water
@@ -157,10 +156,10 @@ contains
         ak3k4t = kn(3) + kn(4) / t
         zarg = (kn(1) + akn2ot)**2  &
              - z4 * ak3k4t * (kn(5) + kn(6)/t + kn(7)*zlogt - zlpw)
-        zarg = max(zarg, 0.0)
+        zarg = max(zarg, 0.0_rc)
         xfn = (-kn(1) - akn2ot - sqrt(zarg)) / (z2*ak3k4t)
-        xfn = max(xfn, 1.e-5)
-        mnb = 5.550868e1 * xfn / (z1-xfn)
+        xfn = max(xfn, 1.e-5_rc)
+        mnb = 5.550868e1_rc * xfn / (z1-xfn)
 
         mnb2 = mnb**2
         msb2 = msb**2
@@ -177,26 +176,26 @@ contains
         c = (tt*hnnb*mnb*msb2) / mnbmmsb
 
         aa = z4 * (a*a - z3*b)**3
-        cc = -z2*a*a*a + 9.0*a*b - 27.0*c
+        cc = -z2*a*a*a + 9.0_rc*a*b - 27.0_rc*c
         bb = cc * cc
-        argg1 = max(aa-bb, 0.0)
+        argg1 = max(aa-bb, 0.0_rc)
         phi   = atan(sqrt(argg1)/cc)
 
         if (phi < z0) phi = phi + pi
 
         ! MS, MN = concentration of H2SO4 and HNO3 (mole/(kg of water))
-        argg2 = max(a*a - z3*b, 0.0)
+        argg2 = max(a*a - z3*b, 0.0_rc)
         ms = min(msb, -(a + z2*sqrt(argg2)*cos((pi+phi)/z3)) / z3)
 
         ! Maximum values reset to 1e-8 (Jun2004 correction KS).
-        ms = max(ms, 1.e-8)
-        mn = max(mnb * (z1 - ms/msb), 1.e-8)
+        ms = max(ms, 1.e-8_rc)
+        mn = max(mnb * (z1 - ms/msb), 1.e-8_rc)
         mnpms = mn + ms
 
         ! PN = HNO3 vapour pressure after partitioning into aerosol
-        pn = min( max( mn / (hnnb*mn/mnpms+hnsb*ms/mnpms), 0.0), pn0)
+        pn = min( max( mn / (hnnb*mn/mnpms+hnsb*ms/mnpms), 0.0_rc), pn0)
 
-        ! WS, WN = weight fraction of H2SO4 and HNO3 in the aerosol 
+        ! WS, WN = weight fraction of H2SO4 and HNO3 in the aerosol
         mstmw = ms * mwh2so4
         mntmw = mn * mwhno3
         opmwf = z1 + mstmw + mntmw
@@ -211,25 +210,25 @@ contains
         msbtmw = msb * mwh2so4
         ws(i,k) = msbtmw / (z1+msbtmw)
         wn = z0
-        pn = pn0 
+        pn = pn0
       endif  ! end conditional on T<=205.0
 
       ! Densities of aerosols in kg/m^3
-      rhos = 1.e3 + (1.2364e2 - 5.6e-4*temp2) * ms       &
-                  - (2.954e1 - 1.810e-4*temp2) * ms**1.5 &
-                  + (2.343e0 - 1.487e-3*t - 1.324e-5*temp2) * ms**2
+      rhos = 1.e3_rc + (1.2364e2_rc - 5.6e-4_rc*temp2) * ms       &
+                  - (2.954e1_rc - 1.810e-4_rc*temp2) * ms**1.5 &
+                  + (2.343e0_rc - 1.487e-3_rc*t - 1.324e-5_rc*temp2) * ms**2
 
-      rhon = 1.e3 + (8.511e1 - 5.04e-4*temp2) * mn       &
-                  - (1.896e1 - 1.427e-4*temp2) * mn**1.5 &
-                  + (1.458e0 - 1.198e-3*t - 9.703e-6*temp2) * mn**2
+      rhon = 1.e3_rc + (8.511e1_rc - 5.04e-4_rc*temp2) * mn       &
+                  - (1.896e1_rc - 1.427e-4_rc*temp2) * mn**1.5 &
+                  + (1.458e0_rc - 1.198e-3_rc*t - 9.703e-6_rc*temp2) * mn**2
 
       rho = z1 / ((z1/rhos)*ms/mnpms + (z1/rhon)*mn/mnpms)
 
-      ! VLM = specific aerosol volume (dimensionless, but assume 
+      ! VLM = specific aerosol volume (dimensionless, but assume
       !       cm^3 aerosol / cm^3 air)
       vlm(i,k) = ns * mwh2so4 / (ws(i,k)*rho)
 
-      ! The solubility of HCl and HBr: h* (mol/kg/atm), adapted from 
+      ! The solubility of HCl and HBr: h* (mol/kg/atm), adapted from
       ! Luo et al., GRL, vol 22 pg 247 (1995). Calculated concentrations assume
       ! that each is a trace component of the aerosol.
 
@@ -240,36 +239,36 @@ contains
       ws2 = ws(i,k) * ws(i,k)
       wntws = wn * ws(i,k)
 
-      hhcl = exp(-(21.0 + 46.61*wn + 4.069*ws(i,k) - 4.837*dswn + 2.186*dsws  &
-                 - 63.0*wn2 - 40.17*wntws - 1.571*ws2) &
-                 - tinv * (-7437.0 - 8327.8*wn + 1300.9*ws(i,k) + 1087.2*dswn &
-                 - 242.71*dsws + 18749.*wn2 + 18500.0*wntws + 5632.0*ws2)     &
-                 - log(wn + 0.61*ws(i,k))              &
-                 - log(36.461/(1.e3 + 98.076*ms + 63.012*mn)))*1.01325e3
+      hhcl = exp(-(21.0_rc + 46.61_rc*wn + 4.069_rc*ws(i,k) - 4.837_rc*dswn + 2.186_rc*dsws  &
+                 - 63.0_rc*wn2 - 40.17_rc*wntws - 1.571_rc*ws2) &
+                 - tinv * (-7437.0_rc - 8327.8_rc*wn + 1300.9_rc*ws(i,k) + 1087.2_rc*dswn &
+                 - 242.71_rc*dsws + 18749._rc*wn2 + 18500.0_rc*wntws + 5632.0_rc*ws2)     &
+                 - log(wn + 0.61_rc*ws(i,k))              &
+                 - log(36.461_rc/(1.e3_rc + 98.076_rc*ms + 63.012_rc*mn)))*1.01325e3_rc
 
       ! Concentration of HCl in molality
       tinvor = tinv / rgc
-      mcl = max( (tinvor*phcl0) / (ns/ms + tinvor/hhcl), 1.e-15)
+      mcl = max( (tinvor*phcl0) / (ns/ms + tinvor/hhcl), 1.e-15_rc)
 
       ! Convert from molality to molarity
-      conv = (rho/1.e3) / (z1 + ms*mwh2so4)
+      conv = (rho/1.e3_rc) / (z1 + ms*mwh2so4)
 
       ! WCL = weight fraction of HCl in the aerosol
-      wcl = mcl * 36.461e0 / (1.0e3 + 98.076*ms + 63.012*mn)
+      wcl = mcl * 36.461e0_rc / (1.0e3_rc + 98.076_rc*ms + 63.012_rc*mn)
 
-      ! ZMCL = molarity of dissolved HCl 
-      zmcl(i,k) = wcl * rho / 36.461e0
+      ! ZMCL = molarity of dissolved HCl
+      zmcl(i,k) = wcl * rho / 36.461e0_rc
 
       ! The solubility of HOCl,  Huthwelker et al. J. Atmos. Chem. (1995)
       ! Solubilities of these next two are small that it is not necesary to
       ! partition between the gas and condensed phases.
-      hhoclp = exp( 6.4946 - (-0.04107 + 54.56/t) * mnpms  &
-                           - 5862.0 * (z1/298.150 - tinv))
+      hhoclp = exp( 6.4946_rc - (-0.04107_rc + 54.56_rc/t) * mnpms  &
+                           - 5862.0_rc * (z1/298.150_rc - tinv))
       hhoclp = hhoclp * conv
 
       ! Enhancement factor for high acidity, taken from Donaldson et al,
       ! JPC 101, 4717, 1997.
-      hhocl(i,k) = hhoclp * (z1 + 1.052 * exp(27.3*(ws(i,k) - 6.566e-1)))
+      hhocl(i,k) = hhoclp * (z1 + 1.052_rc * exp(27.3_rc*(ws(i,k) - 6.566e-1_rc)))
 
       ! Convert numbers back to number density
       pn  = pn  / betainv
@@ -280,6 +279,7 @@ contains
     enddo  ! loop 200
   enddo
   !
+  return
   end subroutine ternary
 
 ! -----------------------------------------------------------------------------
@@ -297,35 +297,36 @@ contains
   integer, intent(in) :: il1, il2
   integer, intent(in) :: jphcsta, jphcsto !< limiting levels of heterogen chem
 
-  real, dimension(ilg,ilev), intent(in) :: temp  !< aka qtemp, aka throw(1,2)
-  real, dimension(ilg,ilev), intent(in) :: ghcl  !< element of array an3
-  real, dimension(ilg,ilev), intent(in) :: ws    !< calculated by ternary
-  real, dimension(ilg,ilev), intent(inout) :: gh2o, hhocl, sh2o, vlm, xfs, zmcl
+  real(kind=rc), dimension(ilg,ilev), intent(in) :: temp  !< aka qtemp, aka throw(1,2)
+  real(kind=rc), dimension(ilg,ilev), intent(in) :: ghcl  !< element of array an3
+  real(kind=rc), dimension(ilg,ilev), intent(in) :: ws    !< calculated by ternary
+  real(kind=rc), dimension(ilg,ilev), intent(inout) :: gh2o, hhocl, sh2o, vlm, xfs, zmcl
 
-  real, dimension(2,ilg,ilev), intent(out) :: csadwrk
-  real, dimension(jppsc2,ilg,ilev), intent(out) :: kpsc2
-  real, dimension(jpsrxn,ilg,ilev), intent(out) :: ksulf
+  real(kind=rc), dimension(2,ilg,ilev), intent(out) :: csadwrk
+  real(kind=rc), dimension(jppsc2,ilg,ilev), intent(out) :: kpsc2
+  real(kind=rc), dimension(jpsrxn,ilg,ilev), intent(out) :: ksulf
 
-  real, parameter :: z0=0.0, z1=1.0
-  real, parameter :: a0=1.69e7, b0=256.8
-  real, parameter :: zln760=6.6333184, zln10=2.3025851
+  real(kind=rc), parameter :: z0=0.0_rc, z1=1.0_rc
+  real(kind=rc), parameter :: a0=1.69e7_rc, b0=256.8_rc
+  real(kind=rc), parameter :: zln760=6.6333184_rc, zln10=2.3025851_rc
 
   ! Reaction probabilities for water ice
-  real, dimension(6), parameter :: gam2 = (/ 0.3, 0.02, 0.2, 0.3, 0.3, 0.3 /)
+  real(kind=rc), dimension(6), parameter :: gam2 = &
+                 (/ 0.3_rc, 0.02_rc, 0.2_rc, 0.3_rc, 0.3_rc, 0.3_rc /)
 
   ! Reaction probabilities on binary aerosol or STS particles
   ! Most of these are calculated on the fly except N2O5 hydrolysis
-  real, dimension(6) :: grs
+  real(kind=rc), dimension(6) :: grs
   ! Reaction probability for N2O5 hydrolysis on sulphate aerosol
-  real, parameter :: grs1 = 0.1
+  real(kind=rc), parameter :: grs1 = 0.1_rc
 
   ! Square root of the masses of the gases colliding with sulphate aerosols
-  real, dimension(6), parameter ::    &
-           mass  = (/ 350.1, 368.4, 368.4, 502.3, 305.4, 369.6 /)
+  real(kind=rc), dimension(6), parameter ::    &
+           mass  = (/ 350.1_rc, 368.4_rc, 368.4_rc, 502.3_rc, 305.4_rc, 369.6_rc /)
 
   ! Square root of the masses of the gases colliding with water ice aerosols
-  real, dimension(6), parameter ::    &
-           massp = (/ 368.4, 350.1, 502.3, 305.4, 369.6, 368.4 /)
+  real(kind=rc), dimension(6), parameter ::    &
+           massp = (/ 368.4_rc, 350.1_rc, 502.3_rc, 305.4_rc, 369.6_rc, 368.4_rc /)
   ! Leftover reference from Dave's code; don't see how these numbers relate to
   ! their alleged square roots, cf above.
   ! masses of the gases bumping into the aerosols [sic]
@@ -334,58 +335,61 @@ contains
 
   ! Local scalars
   integer :: i, k
-  real :: th2o, wh2so4, h2oeq, stheq, sqrtt, rf
-  real :: h2odiff, saa, sqtsa, sqogh2o, sqoghcl, zexp
-  real :: betainv, dr2, ah2o, dl, drel, ds, zkr1, zkr2, db
-  real :: zl, fx, fxi, eppfx, epnfx, epun, epud, efacs, frl
-  real :: dbpr, xx1, gex, zkii, sk, hrootd, adiv1, eadiv
-  real :: eadivi, tfac, thadi, fff, dcalc, xx2, sa2
+  real(kind=rc) :: th2o, wh2so4, h2oeq, stheq, sqrtt, rf
+  real(kind=rc) :: h2odiff, saa, sqtsa, sqogh2o, sqoghcl, zexp
+  real(kind=rc) :: betainv, dr2, ah2o, dl, drel, ds, zkr1, zkr2, db
+  real(kind=rc) :: zl, fx, fxi, eppfx, epnfx, epun, epud, efacs, frl
+  real(kind=rc) :: dbpr, xx1, gex, zkii, sk, hrootd, adiv1, eadiv
+  real(kind=rc) :: eadivi, tfac, thadi, fff, dcalc, xx2, sa2
+
+  ! Work array to collect diagnostic of PSC surface area density
+  csadwrk(:,:,:) = 0.0_rc
 
   ! ---------------------------------------------------------------------------
   do k = jphcsta, jphcsto
-    ksulf(:,:,k) = 0.0
-    kpsc2(:,:,k) = 0.0
+    ksulf(:,:,k) = 0.0_rc
+    kpsc2(:,:,k) = 0.0_rc
   enddo
 
   do k = jphcsta, jphcsto
     do i = il1, il2
-      zmcl(i,k)  = max(zmcl(i,k), 1.e-15)
-      hhocl(i,k) = max(hhocl(i,k), 1.e-15)
-      vlm(i,k)   = max(vlm(i,k), 3.0e-15)
-      xfs(i,k)   = max(xfs(i,k), 0.01)
+      zmcl(i,k)  = max(zmcl(i,k), 1.e-15_rc)
+      hhocl(i,k) = max(hhocl(i,k), 1.e-15_rc)
+      vlm(i,k)   = max(vlm(i,k), 3.0e-15_rc)
+      xfs(i,k)   = max(xfs(i,k), 0.01_rc)
     enddo
   enddo
 
   do k = jphcsta, jphcsto
     do i = il1, il2
 
-      ! H2O equilibrium vapour pressure (Pa), converted to no. density (cm^-3) 
+      ! H2O equilibrium vapour pressure (Pa), converted to no. density (cm^-3)
       ! from Marti and Mauersberger, GRL, vol 20, 366, 1993
-      h2oeq = 10.0**( -2663.5/temp(i,k) + 12.537 ) * 7.24297e+16 / temp(i,k)
+      h2oeq = 10.0_rc**( -2663.5_rc/temp(i,k) + 12.537_rc ) * 7.24297e+16_rc / temp(i,k)
 
       ! Supersaturation ratio from Considine et al JGR 108, 3955, 2000
       ! Approximately equivalent to 2K supersaturation temperature.
-      ! Supersaturation only limits the original appearance of ice PSCs, 
+      ! Supersaturation only limits the original appearance of ice PSCs,
       ! otherwise equilibrium with the ice phase is assumed.
-      if (sh2o(i,k) > 1.0e+06) then
+      if (sh2o(i,k) > 1.0e+06_rc) then
         stheq = h2oeq
       else
         stheq = 1.4*h2oeq
       endif
 
       th2o = gh2o(i,k) + sh2o(i,k)
-      sh2o(i,k) = max(th2o - stheq, 0.0)
+      sh2o(i,k) = max(th2o - stheq, 0.0_rc)
       gh2o(i,k) = th2o - sh2o(i,k)
 
       sqrtt = temp(i,k)**0.5
 
       ! From from Grainger et al; JGR 100,  16507, 1995: [but what IS rf??]
-      rf = 0.357e-4 * (vlm(i,k)*1.e12)**0.249
+      rf = 0.357e-4_rc * (vlm(i,k)*1.e12_rc)**0.249
 
       ! The expression below relates volume (microns^3/cm^3) to surface area
-      ! (microns^2/cm^3) (Massie et al JGR, 103, 5773, 1998). This takes into 
+      ! (microns^2/cm^3) (Massie et al JGR, 103, 5773, 1998). This takes into
       ! account surface area increases due to uptake of HNO3 and H2O.
-      saa = 7.26e-8 * (vlm(i,k)*1.e12)**0.86
+      saa = 7.26e-8_rc * (vlm(i,k)*1.e12_rc)**0.86
       sqtsa = sqrtt * saa
       csadwrk(1,i,k) = saa
 
@@ -394,7 +398,7 @@ contains
       sqoghcl = sqtsa / ghcl(i,k)
 
       ! Convert weight fraction into weight percentage
-      wh2so4 = max(ws(i,k)*100.0, 1.0)
+      wh2so4 = max(ws(i,k)*100.0_rc, 1.0_rc)
 
       ! Sulfate/STS reactions
       ! grs(1)=0.1        : N2O5 + H2O(a) -> 2HNO3  (set as a parameter at top)
@@ -406,87 +410,87 @@ contains
       grs(1) = grs1
 
       ! Calculate grs(5)
-      zexp = exp(0.245*wh2so4 - 17.832)
-      grs(5) = z1 / (1.136363636 + zexp)
+      zexp = exp(0.245_rc*wh2so4 - 17.832_rc)
+      grs(5) = z1 / (1.136363636_rc + zexp)
 
       ! Calculate grs(2) and grs(3)
-      betainv = 1.362603504e-22 * temp(i,k)
+      betainv = 1.362603504e-22_rc * temp(i,k)
 
-      dr2 = exp( -0.393 - 13.13*xfs(i,k) - 50.914*xfs(i,k)*xfs(i,k) )
-      ah2o = 10.0**( 0.151 - 3.338*xfs(i,k) - 11.896*xfs(i,k)*xfs(i,k) )
-      dl = 10.0**( -7.815 + 5.679*xfs(i,k) - 29.252*xfs(i,k)*xfs(i,k) )
-      drel = dl * 1.e8
+      dr2 = exp( -0.393_rc - 13.13_rc*xfs(i,k) - 50.914_rc*xfs(i,k)*xfs(i,k) )
+      ah2o = 10.0_rc**( 0.151_rc - 3.338_rc*xfs(i,k) - 11.896_rc*xfs(i,k)*xfs(i,k) )
+      dl = 10.0_rc**( -7.815_rc + 5.679_rc*xfs(i,k) - 29.252_rc*xfs(i,k)*xfs(i,k) )
+      drel = dl * 1.e8_rc
       ds = b0 * ah2o * zmcl(i,k)
       zkr1 = a0 * drel * zmcl(i,k)
-      zkr2 = 10.0**( 5.243 - 5.749*xfs(i,k) - 25.348*xfs(i,k)*xfs(i,k) )
+      zkr2 = 10.0_rc**( 5.243_rc - 5.749_rc*xfs(i,k) - 25.348_rc*xfs(i,k)*xfs(i,k) )
       db = dr2 * sqrt(1.0 + zkr1/zkr2)
       zl = sqrt(dl / (zkr1+zkr2))
-      fx = min(rf/zl, 50.0)       ! allows for exp(fx) below
+      fx = min(rf/zl, 50.0_rc)       ! allows for exp(fx) below
       fxi = zl/rf
       eppfx = exp(fx)
       epnfx = z1 / eppfx
       epun = eppfx + epnfx
-      epud = max(eppfx-epnfx, 1.e-3)
+      epud = max(eppfx-epnfx, 1.e-3_rc)
       efacs = epun / epud
-      frl = max(efacs-fxi, 0.0)
-      dbpr = frl * db * 10.0 / (frl*db + 10.0)
+      frl = max(efacs-fxi, 0.0_rc)
+      dbpr = frl * db * 10.0_rc / (frl*db + 10.0_rc)
       xx1 = dbpr + ds
-      gex = (xx1 / (1.0+xx1))
+      gex = (xx1 / (1.0_rc+xx1))
 
       ! According to Hanson, uptake of HNO3 affects this gamma and the
       ! upper limit is about 0.35.
-      grs(2) = (ds + dbpr*zkr1/(zkr1+zkr2)) / (1.0+xx1)   !clono2+hcl
-      grs(2) = min(0.35, grs(2))
+      grs(2) = (ds + dbpr*zkr1/(zkr1+zkr2)) / (1.0_rc+xx1)   !clono2+hcl
+      grs(2) = min(0.35_rc, grs(2))
 
-      if (gex.gt.0.35) then  ! low temperatures
-        grs(3) = max(0.35-grs(2), 5.e-3)               !clono2+h2o
+      if (gex > 0.35_rc) then  ! low temperatures
+        grs(3) = max(0.35_rc-grs(2), 5.e-3_rc)               !clono2+h2o
       else                   ! higher temperatures
-        grs(3) = max(gex-grs(2), 1.e-5)                !clono2+h2o
+        grs(3) = max(gex-grs(2), 1.e-5_rc)                !clono2+h2o
       endif
 
       ! Calculate grs(4), the bulk reaction HOCL+HCl(a) gamma
       ! Second-order rate constant is from Donaldson et al, JPC 101, 4717, 1997
-      zkii = exp(2.303*(6.08 - 1.050e3/temp(i,k) + 7.47e-2*wh2so4))
+      zkii = exp(2.303_rc*(6.08_rc - 1.050e3_rc/temp(i,k) + 7.47e-2_rc*wh2so4))
       sk = zkii * zmcl(i,k)
-      hrootd = hhocl(i,k) * 9.4868e-5
-      adiv1 = min(rf*sqrt(sk)/9.4868e-5,50.)
+      hrootd = hhocl(i,k) * 9.4868e-5_rc
+      adiv1 = min(rf*sqrt(sk)/9.4868e-5_rc,50._rc)
       eadiv = exp(adiv1)
       eadivi = z1/eadiv
-      tfac = max(eadiv-eadivi,1.e-5)
+      tfac = max(eadiv-eadivi,1.e-5_rc)
       thadi = (eadiv+eadivi) / tfac
       fff = thadi - z1/adiv1
-      dcalc = 2.25e-5 * (temp(i,k)*52.5*sk)**0.5 * hrootd
+      dcalc = 2.25e-5_rc * (temp(i,k)*52.5_rc*sk)**0.5 * hrootd
       xx2 = dcalc * fff
 
-      grs(4) = max( (xx2/(xx2+z1)), 1.e-5 )
-      grs(4) = min(grs(4), 1.0)
+      grs(4) = max( (xx2/(xx2+z1)), 1.e-5_rc )
+      grs(4) = min(grs(4), 1.0_rc)
 
       ksulf(1,i,k) = grs(1) * mass(1) * sqogh2o
       ksulf(2,i,k) = grs(2) * mass(2) * sqoghcl
       ksulf(3,i,k) = grs(3) * mass(3) * sqogh2o
       ksulf(4,i,k) = grs(4) * mass(4) * sqoghcl
       ksulf(5,i,k) = grs(5) * mass(5) * sqogh2o
-      ksulf(6,i,k) = ksulf(4,i,k) * 10.        ! Hendricks JGR 104,5531,1999
+      ksulf(6,i,k) = ksulf(4,i,k) * 10._rc        ! Hendricks JGR 104,5531,1999
 
-      if (sh2o(i,k) > 1.0e4) then
+      if (sh2o(i,k) > 1.0e4_rc) then
 
         ! values below from DeMore et al 2000
         !                                           gamma  gammaf
-        !                                           (NAT)  (ice) 
+        !                                           (NAT)  (ice)
         !                                           =====  =====
-        !  1 clono2 & sh2o   =    hocl   &    hno3  0.004   0.3 
+        !  1 clono2 & sh2o   =    hocl   &    hno3  0.004   0.3
         !  2 n2o5   & sh2o   = 2.00hno3             0.0004  0.02
-        !  3 hocl   & shcl   =    cl2    &    h2o   0.1     0.2 
-        !  4 brono2 & shcl   =    brcl   &    hno3  0.3     0.3 
-        !  5 hobr   & shcl   =    brcl   &    h2o   0.1     0.3 
-        !  6 clono2 & shcl   =    cl2    &    hno3  0.2     0.3 
+        !  3 hocl   & shcl   =    cl2    &    h2o   0.1     0.2
+        !  4 brono2 & shcl   =    brcl   &    hno3  0.3     0.3
+        !  5 hobr   & shcl   =    brcl   &    h2o   0.1     0.3
+        !  6 clono2 & shcl   =    cl2    &    hno3  0.2     0.3
         !
         ! The surface area is determined by
         !            saa = 3*molecular mass*condensed H2O / density / <r>
         ! molecular mass = 18amu
         !            <r> = 10 microns
         !        density = 0.928 g/cm^3
-        sa2 = 9.66e-20 * sh2o(i,k)
+        sa2 = 9.66e-20_rc * sh2o(i,k)
         sqtsa = sqrtt * sa2
         csadwrk(2,i,k) = sa2
 
@@ -505,6 +509,7 @@ contains
     enddo  ! inner loop 300 over i=il1,il2
   enddo    ! outer loop 300 over k=jphcsta,jphcsto
 
+  return
   end subroutine hetrates
 
 ! -----------------------------------------------------------------------------
@@ -519,40 +524,40 @@ contains
 
   integer, intent(in) :: il1, il2
   integer, intent(in) :: jphcsta, jphcsto !< limiting levels of heterogen chem
-  real, intent(in) :: dt
+  real(kind=rc), intent(in) :: dt
 
-  real, dimension(ilg,ilev), intent(in) :: qmair, h2ocpy
-  real, dimension(6,ilg,ilev), intent(in) :: kpsc2, ksulf
+  real(kind=rc), dimension(ilg,ilev), intent(in) :: qmair, h2ocpy
+  real(kind=rc), dimension(6,ilg,ilev), intent(in) :: kpsc2, ksulf
 
   ! Densities of gas-phase and condensed species will be changed by het_newton.
-  real, dimension(ilg,ilev), intent(inout) :: gclono2, ghocl, gcl2, gn2o5
-  real, dimension(ilg,ilev), intent(inout) :: gbrono2, ghobr, gbrcl, gh2o
-  real, dimension(ilg,ilev), intent(inout) :: ghno3, ghcl
+  real(kind=rc), dimension(ilg,ilev), intent(inout) :: gclono2, ghocl, gcl2, gn2o5
+  real(kind=rc), dimension(ilg,ilev), intent(inout) :: gbrono2, ghobr, gbrcl, gh2o
+  real(kind=rc), dimension(ilg,ilev), intent(inout) :: ghno3, ghcl
 
   ! Parameters directly related to the heterogeneous chemistry solver
   integer, parameter :: nsp   = 10
   integer, parameter :: nr    = 12
   integer, parameter :: maxcy = 30
-  real, parameter    :: anval = 1.0e-30
-  real, parameter    :: eps   = 1.0e-04
+  real(kind=rc), parameter    :: anval = 1.0e-30_rc
+  real(kind=rc), parameter    :: eps   = 1.0e-04_rc
 
   ! Locally defined workspace
-  real, dimension(nsp) :: an, an1, emcy, p, zl
-  real, dimension(nr) :: rk
-  real, dimension(nsp,nsp+1) :: fbhet
+  real(kind=rc), dimension(nsp) :: an, an1, emcy, p, zl
+  real(kind=rc), dimension(nr) :: rk
+  real(kind=rc), dimension(nsp,nsp+1) :: fbhet
 
   integer :: i, ier, iert, isafe, jk, k, n, ncl, nrw
-  real :: xfac, tempp, anmrm
+  real(kind=rc) :: xfac, tempp, anmrm
 
   ! ---------------------------------------------------------------------------
-  ! Array AN(NSP) is a local array of all gaseous and condensed species 
+  ! Array AN(NSP) is a local array of all gaseous and condensed species
   ! involved in the heterogeneous reactions.
   isafe = 0
 
   do k = jphcsta, jphcsto
     do i = il1, il2
 
-      if (h2ocpy(i,k) <= 2.0e-05) then
+      if (h2ocpy(i,k) <= 2.0e-05_rc) then
 
         an(1)  = gclono2(i,k)
         an(2)  = ghocl(i,k)
@@ -584,7 +589,7 @@ contains
 
         ! Top of the iteration loop
         do jk = 1, maxcy
-          fbhet(:,:) = 0.0
+          fbhet(:,:) = 0.0_rc
 
           fbhet(1,8)  = dt * (rk(1)+rk(9)) * an(1)
           fbhet(1,10) = dt * (rk(6)+rk(8)) * an(1)
@@ -630,11 +635,11 @@ contains
           fbhet(10,5) = dt * rk(4) * an(10)
           fbhet(10,6) = dt * an(10) * (rk(5)+rk(12))
 
-          p(1) = 0.0
+          p(1) = 0.0_rc
           p(2) = (rk(1)+rk(9)) * an(1) * an(8)
           p(3) = (rk(3)+rk(10))*an(2)*an(10) + (rk(6)+rk(8))*an(1)*an(10)
-          p(4) = 0.0
-          p(5) = 0.0
+          p(4) = 0.0_rc
+          p(5) = 0.0_rc
 
           p(6) = rk(11) * an(5) * an(8)
           p(7) = rk(4)*an(5)*an(10) + (rk(5)+rk(12))*an(6)*an(10)
@@ -642,24 +647,24 @@ contains
           p(9) = (rk(1)+rk(9))*an(1)*an(8)   &
                + (2.0*rk(2) + 2.0*rk(7))*an(4)*an(8) + rk(4)*an(5)*an(10) &
                + (rk(6) + rk(8))*an(1)*an(10) + rk(11)*an(5)*an(8)
-          p(10)= 0.0
+          p(10)= 0.0_rc
 
           zl(1) = (rk(1)+rk(9))*an(8) + (rk(6)+rk(8))*an(10)
           zl(2) = (rk(3)+rk(10)) * an(10)
-          zl(3) = 0.0
+          zl(3) = 0.0_rc
           zl(4) = (rk(2)+rk(7)) * an(8)
           zl(5) = rk(4)*an(10) + rk(11)*an(8)
 
           zl(6) = (rk(5)+rk(12)) * an(10)
-          zl(7) = 0.0
+          zl(7) = 0.0_rc
           zl(8) = (rk(1)+rk(9))*an(1) + (rk(2)+rk(7))*an(4)  &
                 + rk(11)*an(5)
-          zl(9) = 0.0
+          zl(9) = 0.0_rc
           zl(10)= (rk(3)+rk(10))*an(2) + rk(4)*an(5)  &
                 + (rk(5)+rk(12))*an(6) + (rk(6)+rk(8))*an(1)
 
           do n = 1, nsp
-            fbhet(n,n)     = fbhet(n,n) + dt*zl(n) + 1.0
+            fbhet(n,n)     = fbhet(n,n) + dt*zl(n) + 1.0_rc
             fbhet(n,nsp+1) = -an(n) + an1(n) + dt*(p(n)-an(n)*zl(n))
           enddo
 
@@ -682,7 +687,7 @@ contains
           ! Back substitution
           if (ier == 0) then
             do nrw = nsp, 1, -1
-              tempp = 0.0
+              tempp = 0.0_rc
               do ncl = nrw+1, nsp
                 tempp = tempp + fbhet(nrw,ncl)*fbhet(ncl,nsp+1)
               enddo
@@ -726,6 +731,7 @@ contains
     enddo ! inner loop over i=il1,il2
   enddo   ! outer loop 400 k=jphcsta,jphcsto over the grid points
 
+  return
   end subroutine het_newton
 
 ! -----------------------------------------------------------------------------

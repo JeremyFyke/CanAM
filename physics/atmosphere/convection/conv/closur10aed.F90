@@ -17,7 +17,10 @@ subroutine closur10aed(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
                              ap_deep_conv_wrkthres, &
                              ap_deep_conv_lambda,   & 
                              ap_deep_conv_yp_pwr,   & 
-                             ap_deep_conv_taudis 
+                             ap_deep_conv_taudis ,  & 
+                             ap_deep_conv_tscalfac, &
+                             ap_deep_conv_mfref
+ 
   implicit none
   real, intent(in) :: capelmt
   real, intent(in) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
@@ -189,7 +192,7 @@ subroutine closur10aed(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
   real :: wrkthres                 ! Minimum work funciton threshold for the onset of convection
   real, parameter :: rsmin = 0.1
   real :: cvelsc
-  real, parameter :: tscalfac = 2.0
+  real :: tscalfac
   real, parameter :: rgm=3./4.
   real, parameter :: rhm=1.0
   
@@ -199,12 +202,11 @@ subroutine closur10aed(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
   logical :: switch_genclosfix 
   logical :: blswitch
   
-  real, parameter :: mfref = 0.01   !
+  real :: mfref    ! Reference mass flux can range between 0.001 and 0.05 kg m-2 s-1
   real :: lambda   ! proportionality relating mass base flux to vertically integrated convective kinetic energy
   real :: taudis   ! Dissipation time scale
-  real :: pwr      ! power of the relationship K ~ m_b ** (1+pwr) -> Ca: For now should be fixed
-                   ! at 1./3. but in the future it should be made an adjustable parameter
-
+  real :: pwr      ! power of the relationship K ~ m_b ** (1+pwr) -> Ca: Now set to
+                   ! at 1./2. to be consistent with the adaptive damping time scale (tauref).
   real :: tauref
   real :: fac1 
   real :: fac2  
@@ -217,6 +219,8 @@ subroutine closur10aed(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
   pwr      = ap_deep_conv_yp_pwr
   taudis   = ap_deep_conv_taudis
   wrkthres = ap_deep_conv_wrkthres
+  tscalfac = ap_deep_conv_tscalfac
+  mfref    = ap_deep_conv_mfref
   blfac= 0.5
 
   !---------------------------------------------------------------------------
@@ -233,9 +237,9 @@ subroutine closur10aed(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
   !     * constants for prognostic closure scheme.
   !
   switch_yppr = .true.
-  switch_modyp=.true.
+  switch_modyp=.false.
   switch_genclosdyn=.false.
-  switch_genclosfix=.false.
+  switch_genclosfix=.true.
   blswitch = .false.
   gffac = gamma(1.+1./shpar)
   
@@ -527,12 +531,27 @@ subroutine closur10aed(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
             end if
             if(switch_genclosfix) then
                 !   Generalized closure with fixed time scale (taudis)
-                mfqe=(max(mb(il)/mfref,0.01))**pwr
-                fac1=delt*pwr/(taudis*(1.+pwr)) 
-                fac2=workfn(il)*taudis/lambda
-                fac3=mfqe*exp(-fac1)+fac2*(1.-exp(-fac1))
-                mb(il)=mfref*(fac3**(1./pwr))
-
+                !! Revised version, Nov 24, 2023 using adaptive time scale (tauref)
+                !! with pwr=1/2. 
+                !
+!nov23                mfqe=(max(mb(il)/mfref,0.001))**pwr
+                !nov22                fac1=delt*pwr/(taudis*(1.+pwr)) 
+                !nov22                fac2=workfn(il)*taudis/lambda
+                phi=0.5*(1.0+tanh(workfn(il)/wrkthres-wrkthres/workfn(il)))
+                tauref = tscalfac*sqrt((bdens*cdepth**3)/(lambda*mfref)) 
+                mfqe=phi**(1./(1.+pwr))                
+                fac1=delt*pwr/(tauref*(1.+pwr)) 
+                fac2=delt*pwr*workfn(il)*mfqe/(lambda*(1.+pwr))
+                fac3=(rs(il)+fac2)/(1.+fac1)
+                rs(il)=fac3
+                mb(il)=mfref*mfqe*fac3**(1./pwr)
+!nov25
+            ! Adjust residual boundary layer mass flux for shallow cumulus
+!
+                fac1=max(mscb(il)-mb(il),0.0)
+                fac2=0.5*(fac1+sqrt(fac1**2 +4.*mb(il)*fac1))
+                mscb(il)=fac2
+!
             end if
           else
             mb(il)=0.0

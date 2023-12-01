@@ -55,6 +55,8 @@ real :: ap_deep_conv_wrkthres ! minimal required energy for deep convection (clo
 real :: ap_deep_conv_lambda   ! proportionality relating vertically integrated convective kinetic energy to mass base flux (closur10aed.F90)
 real :: ap_deep_conv_yp_pwr   ! power of the vertically integrated convective kinetic energy and how it relates to the mass base flux (closur10aed.F90)
 real :: ap_deep_conv_taudis   ! Dissipation time scale for fixed decay of convection (closur10aed.F90)
+real :: ap_deep_conv_tscalfac ! Sacling factor in dynamical depletion timescale of deep convection (closur10aed.F90)
+real :: ap_deep_conv_mfref    ! Reference mass flux for a deep convective cell (closur10aed.F90)
   
 ! Gravity wave drag 
 real :: ap_gwd_fcrit      ! critical inverse Froude number (gwdfl17) \f$[unitless]\f$                                 
@@ -120,6 +122,8 @@ namelist /adjustable_parm/ ap_uicefac,              &
                            ap_deep_conv_lambda,     &   
                            ap_deep_conv_yp_pwr,     &   
                            ap_deep_conv_taudis,     &   
+                           ap_deep_conv_tscalfac,   &
+                           ap_deep_conv_mfref,      &    
                            ap_vrtdf_rkxmin,         &
                            ap_vrtdf_rkmn,           &
                            ap_vrtdf_rkhmin,         &

@@ -338,7 +338,6 @@ module restart_mod
 !
   integer :: nax
   integer :: nx
-  integer :: indt
   integer :: ind
   integer :: isi
   integer :: k
@@ -2127,19 +2126,16 @@ module restart_mod
           ibuf(3) = nc4to8("BCIC")
           call rpkphs4(lu,bcicpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh)
 
-          indt=0
-          do ind=1,kextt
-            indt=indt+1
-            call name2(nam,'OE',indt)
-            ibuf(3) = nam
-            call rpkphs4(lu,oednpak(1,1,ind),ilev,ibuf,lonsl,nlat,ilat, &
-                                                    lev,lh)
+          do kx=1,kextt
+            write(vnam, '(A3,I1)') "OED", kx
+            ibuf(3) =  nc4to8(vnam)
+            call rpkphs4(lu,oednpak(1,1,kx),ilev,ibuf,lonsl,nlat,ilat, &
+                                                   lev,lh)
 
-            indt=indt+1
-            call name2(nam,'OE',indt)
-            ibuf(3) = nam
-            call rpkphs4(lu,oercpak(1,1,ind),ilev,ibuf,lonsl,nlat,ilat, &
-                                                    lev,lh)
+            write(vnam, '(A3,I1)') "OER", kx
+            ibuf(3) =  nc4to8(vnam)
+            call rpkphs4(lu,oercpak(1,1,kx),ilev,ibuf,lonsl,nlat,ilat, &
+                                                   lev,lh)
           end do
 
           ibuf(3) = nc4to8("OI01")
@@ -2158,7 +2154,7 @@ module restart_mod
           call rpkphs4(lu,svcbpak,ilev,ibuf,lonsl,nlat,ilat,lev,lh)
 
           do kx=1,kextt
-            write(vnam, '(A3,I1)') "DVB", kx
+            write(vnam, '(A3,I1)') "DEV", kx
             ibuf(3) =  nc4to8(vnam)
             call rpkphs4(lu,devbpak(1,1,kx),ilev,ibuf,lonsl,nlat,ilat, &
                                                    lev,lh)
@@ -3841,19 +3837,15 @@ module restart_mod
        ibuf(3) = nc4to8("BCIC")
        call wpkphs4(lu,bcicpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
-       indt=0
-       do ind=1,kextt
-         indt=indt+1
-         call name2(nam,'OE',indt)
-         ibuf(3) = nam
-         call wpkphs4(lu,oednpak(1,1,ind),ilev,ibuf,lonsl,nlat,ilat, &
-                                                   ilev,lev,lh)
-
-         indt=indt+1
-         call name2(nam,'OE',indt)
-         ibuf(3) = nam
-         call wpkphs4(lu,oercpak(1,1,ind),ilev,ibuf,lonsl,nlat,ilat, &
-                                                   ilev,lev,lh)
+       do kx=1,kextt
+         write(vnam, '(A3,I1)') "OED", kx
+         ibuf(3) =  nc4to8(vnam)
+         call wpkphs4(lu,oednpak(1,1,kx),ilev,ibuf,lonsl,nlat,ilat, &
+                                                  ilev,lev,lh)
+         write(vnam, '(A3,I1)') "OER", kx
+         ibuf(3) =  nc4to8(vnam)
+         call wpkphs4(lu,oercpak(1,1,kx),ilev,ibuf,lonsl,nlat,ilat, &
+                                                  ilev,lev,lh)
        end do
 
        ibuf(3) = nc4to8("OI01")
@@ -3871,74 +3863,54 @@ module restart_mod
        ibuf(3) = nc4to8(" SVC")
        call wpkphs4(lu,svcbpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
-       indt=0
        do kx=1,kextt
-         indt=indt+1
-         call name3(nam,'D',indt)
-         ibuf(3) = nam
+         write(vnam, '(A3,I1)') "DEV", kx
+         ibuf(3) =  nc4to8(vnam)
          call wpkphs4(lu,devbpak(1,1,kx),ilev,ibuf,lonsl,nlat,ilat, &
                                                   ilev,lev,lh)
-         indt=indt+1
-         call name3(nam,'D',indt)
-         ibuf(3) = nam
+         write(vnam, '(A3,I1)') "DEM", kx
+         ibuf(3) =  nc4to8(vnam)
          call wpkphs4(lu,dembpak(1,1,kx),ilev,ibuf,lonsl,nlat,ilat, &
                                                   ilev,lev,lh)
-         indt=indt+1
-         call name3(nam,'D',indt)
-         ibuf(3) = nam
+         write(vnam, '(A3,I1)') "DEC", kx
+         ibuf(3) =  nc4to8(vnam)
          call wpkphs4(lu,decbpak(1,1,kx),ilev,ibuf,lonsl,nlat,ilat, &
                                              ilev,lev,lh)
        end do
 
-       indt=indt+1
-       call name3(nam,'D',indt)
-       ibuf(3) = nam
+       ibuf(3) = nc4to8("DIVB")
        call wpkphs4(lu,divbpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
-       indt=indt+1
-       call name3(nam,'D',indt)
-       ibuf(3) = nam
+       ibuf(3) = nc4to8(" DIM")
        call wpkphs4(lu,dimbpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
-       indt=indt+1
-       call name3(nam,'D',indt)
-       ibuf(3) = nam
+       ibuf(3) = nc4to8(" DIC")
        call wpkphs4(lu,dicbpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
-       indt=0
        do kx=1,kextt
-         indt=indt+1
-         call name3(nam,'R',indt)
-         ibuf(3) = nam
+         write(vnam, '(A3,I1)') "REV", kx
+         ibuf(3) =  nc4to8(vnam)
          call wpkphs4(lu,revbpak(1,1,kx),ilev,ibuf,lonsl,nlat,ilat, &
                                                   ilev,lev,lh)
 
-         indt=indt+1
-         call name3(nam,'R',indt)
-         ibuf(3) = nam
+         write(vnam, '(A3,I1)') "REM", kx
+         ibuf(3) =  nc4to8(vnam)
          call wpkphs4(lu,rembpak(1,1,kx),ilev,ibuf,lonsl,nlat,ilat, &
                                                   ilev,lev,lh)
 
-         indt=indt+1
-         call name3(nam,'R',indt)
-         ibuf(3) = nam
+         write(vnam, '(A3,I1)') "REC", kx
+         ibuf(3) =  nc4to8(vnam)
          call wpkphs4(lu,recbpak(1,1,kx),ilev,ibuf,lonsl,nlat,ilat, &
                                                   ilev,lev,lh)
        end do
 
-       indt=indt+1
-       call name3(nam,'R',indt)
-       ibuf(3) = nam
+       ibuf(3) = nc4to8("RIVB")
        call wpkphs4(lu,rivbpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
-       indt=indt+1
-       call name3(nam,'R',indt)
-       ibuf(3) = nam
+       ibuf(3) = nc4to8(" RIM")
        call wpkphs4(lu,rimbpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
-       indt=indt+1
-       call name3(nam,'R',indt)
-       ibuf(3) = nam
+       ibuf(3) = nc4to8(" RIC")
        call wpkphs4(lu,ricbpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
        if (phys_diag%radforce) then

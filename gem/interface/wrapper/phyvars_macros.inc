@@ -59,6 +59,7 @@
 # define ILG_NSFCEM_DIM                        A*"//C_NSFCEM//"
 # define ILG_NLVARC_DIM                        A*"//C_NLVARC//"
 # define ILG_NLSO4_DIM                         A*"//C_NLSO4//"
+# define ILG_NCHL_DIM                          A*"//C_NCHL//"
 # define ILG_12_DIM                            A*"//C_12//"
 # define ILG_4_DIM                             A*"//C_4//"
 # define ILG_2_DIM                             A*"//C_2//"

@@ -1295,12 +1295,6 @@ module restart_mod
     ibuf(3) = nc4to8(" GTA")
     call rpkphs4(lu, gtapak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
 
-    ibuf(3) = nc4to8(" SIC")
-    call rpkphs4(lu, sicpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8("SICN")
-    call rpkphs4(lu,sicnpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
     ibuf(3) = nc4to8("STMX")
     call rpkphs4(lu,stmxpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
 
@@ -2986,12 +2980,6 @@ module restart_mod
 
     ibuf(3) = nc4to8(" GTA")
     call wpkphs4(lu, gtapak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8(" SIC")
-    call wpkphs4(lu, sicpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("SICN")
-    call wpkphs4(lu,sicnpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
     ibuf(3) = nc4to8("STMX")
     call wpkphs4(lu,stmxpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)

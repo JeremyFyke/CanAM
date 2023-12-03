@@ -568,8 +568,7 @@ program canam
   use agcm_types_mod,  only : phys_options
   use agcm_types_mod,  only : phys_diag
   use times_mod,   only : delt, ifdiff, kstart, ktotal, ndays,  &
-                          nsecs, iday, lday, mday, mdayt, incd, &
-                          kount, gmt
+                          nsecs, iday, mday, mdayt, incd, kount, gmt
   use phys_consts, only : grav, rgas, rgocp, rayon, pi_8, fvort, daylnt, tfrez, &
                           hs, hv, gtfsw
   use core_arrays_mod
@@ -620,7 +619,6 @@ program canam
   real :: avgps
   real :: bwgkt
   real :: co2_mmr_lowlev
-  real :: day
   logical :: dofiltr
   real :: dt
   real :: dzg
@@ -1695,10 +1693,6 @@ program canam
     ! Section 1-a. Input for initial start of the model, i.e. kount=0.
     !              Get grid physics from nugg and spectral fields from nusp.
     !
-    ! * Get lday value.
-    !
-    call getlday(lday,iday)
-
     call canam_init(ps, p, c, t, es, phis, trac, tracna, itrac, inp, inm, &
                     psm, pm, cm, tm, esm, tracm, indxa, indxna, &
                     qsrcratl, xsrcratl, ntrspec, levspec, idiv, &
@@ -1745,14 +1739,12 @@ program canam
     ! NB: we send in '-1' instead of KOUNT so rstarth doesn't compare KOUNT to
     !     the one in the restart (this is already done in ingcm)
 
-    call rstarth (+1, nusp, lev,   ibuf,   ijpak,                              &
-                  -1,  lrlmt,   khem,     sg,     sh,                          &
-                delt,   iday,   lday,   mday,  mdayt,  ndays,  nsecs,  avgps,  &
-                imdh,  iyear,                                                  &
-                lay, icoord,  ptoit,  moist, itrvar, ivtau,                    &
-                tracna(1,inp), tracna(1,inm),                                  &
-                xsfxt, xsfxtc, xtvit0, xtvit, xsfxcorr,                        &
-                p, c, t, es, pm, cm, tm, esm, ps, psm, phis, trac, tracm)
+    call rstarth (+1, nusp, lev, ibuf, ijpak, -1,            &
+                 lrlmt, khem, sg, sh, avgps, imdh, iyear,    &
+                 lay, icoord, ptoit,  moist, itrvar, ivtau,  &
+                 tracna(1,inp), tracna(1,inm),               &
+                 xsfxt, xsfxtc, xtvit0, xtvit, xsfxcorr,     &
+                 p, c, t, es, pm, cm, tm, esm, ps, psm, phis, trac, tracm)
 
     ! WRITE OUT ARRAYS X WHICH CONTAIN X'(T).
     call sptemp(+1, p, c, t, es, ps, trac, &
@@ -1882,12 +1874,6 @@ program canam
     full_loop: do while (.true.)
 !
       mday=iday+nint(delt*float(ksteps)/daylnt)
-      if (incd/=0 .and. iday==lday) then
-        !
-        !         * get new lday value.
-        !
-        call getlday(lday,iday)
-      end if
       gmt = float(nsecs)
       !
       if (mod(kount, isbeg) == 0) then
@@ -2042,6 +2028,12 @@ program canam
         !
       end if
       !
+      ! * Interpolate ghg scenario values, solar constant variability, and
+      ! * intra-annual co2 (if "specified_anncycle_co2_lowlev") to the current time
+      ! * Also set the solar declination for current day, and
+      ! * call saving9() to set the output frequency intervals
+      call phys_curr_step_init(iyear, month, co2_mmr_lowlev, mynode)
+      !
       ! * get new ctem vegegation fraction set if have reached
       ! * new mid-month on final coupling step of day.
       !
@@ -2050,12 +2042,6 @@ program canam
         call getctemf (nuluc,newfpat,prefpat,c_clim_time, month,iday, &
                       lndcvryr2, lctem,ictem,ntld,lon1,nlat,ijpak,gll)
       endif
-      !
-      ! * Interpolate ghg scenario values, solar constant variability, and
-      ! * intra-annual co2 (if "specified_anncycle_co2_lowlev") to the current time
-      ! * Also set the solar declination for current day, and
-      ! * call saving9() to set the output frequency intervals
-      call phys_curr_step_init(iyear, month, co2_mmr_lowlev, mynode)
       !
       ! * Calculate end of month saving logical switch lsemon
       call emonsav(lsemon,iday,nsecs,delt)
@@ -3141,7 +3127,7 @@ program canam
       !     * this is also used generally for ctem output and restart data.
       !
       imdho=imdh
-      call gcmtym2x(iday,kount,ndays,nsecs,delt,incd,lday,sec2)
+      call gcmtym2x(iday,kount,ndays,nsecs,delt,incd,sec2)
       !
       !     * save accumulated fields if requested.
       !     * first call saving settings routine again to ensure proper
@@ -3488,14 +3474,12 @@ program canam
 
   !     * restart data is saved on file nurs before ending job.
 
-  call rstarth(-1, nusp, lev,   ibuf,   ijpak,                         &
-       kount,  lrlmt,   khem,     sg,     sh,                          &
-       delt,   iday,   lday,   mday,  mdayt,  ndays,  nsecs,  avgps,   &
-       imdh,  iyear,                                                   &
-       lay, icoord,  ptoit,  moist, itrvar, ivtau,                     &
-       tracna(1,inp), tracna(1,inm),                                   &
-       xsfxt, xsfxtc, xtvit0, xtvit, xsfxcorr,                         &
-       p, c, t, es, pm, cm, tm, esm, ps, psm, phis, trac, tracm)
+  call rstarth(-1, nusp, lev, ibuf, ijpak, kount,          &
+               lrlmt, khem, sg, sh, avgps, imdh,  iyear,   &
+               lay, icoord,  ptoit,  moist, itrvar, ivtau, &
+               tracna(1,inp), tracna(1,inm),               &
+               xsfxt, xsfxtc, xtvit0, xtvit, xsfxcorr,     &
+               p, c, t, es, pm, cm, tm, esm, ps, psm, phis, trac, tracm)
 
   open(newunit=chksum_file_unit, file='agcm.final.state')
   call checksum_dynamic_state(p, c, t, es, ps, &

@@ -160,7 +160,7 @@
   if (phys_options%specified_co2) then
      init_agcm_tracers(ico2) % srf = 0
   else if (phys_options%carbon) then
-     if (modl_tracers(ico2)%srf /= 2) then
+     if (init_agcm_tracers(ico2)%srf /= 2) then
         write(6,*)'TRINFO: modl_tracers(ico2)%srf /= 2 with carbon turned on.'
         call xit("TRINFO", -4)
      end if

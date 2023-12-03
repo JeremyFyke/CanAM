@@ -12,9 +12,7 @@ module restart_mod
  contains
 
  subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
-                    lrlmt, khem, sg, sh, &
-                    delt,iday, lday, mday,  mdayt, ndays,  nsecs,  avgps, &
-                    imdh, iyear, &
+                    lrlmt, khem, sg, sh, avgps, imdh, iyear, &
                     lay, icoord,  ptoit,  moist, itrvar, ivtau, tnap, tnam, &
                     xsfxt, xsfxtc, xtvit0, xtvit, xsfxcorr, &
                     p, c, t, es, pm, cm, tm, esm, &
@@ -240,15 +238,14 @@ module restart_mod
   use radcons_mod, only : co2_ppm, rmco2
   use io_labels,   only : lc,  lg, lo, lf, lair, ls, lh, lx, lsw, llw, &
                           lct, lgt, lswt, llwt, lsa, lace, lsad, lsrtotal
+  use times_mod,   only : delt, iday, lday, mday, mdayt, ndays, nsecs  
 
   !
   implicit none
 
   real, intent(in) :: avgps
-  real, intent(in) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
 
   integer, intent(in) :: icoord
-  integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
   integer, intent(in) :: ijpak
   integer, intent(in) :: in
   integer, intent(in) :: itrvar
@@ -258,15 +255,10 @@ module restart_mod
   integer, intent(in) :: khem
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
-  integer, intent(in) :: lday  !< Julian calendar day of next first-day-of-month \f$[day]\f$
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: lrlmt
   integer, intent(in) :: lu
-  integer, intent(in) :: mday  !< Julian calendar day of next mid-month \f$[day]\f$
-  integer, intent(in) :: mdayt  !< Julian calendar day of next mid-month for forcing fields \f$[day]\f$
   integer, intent(in) :: moist
-  integer, intent(in) :: ndays
-  integer, intent(in) :: nsecs
   real, intent(in) :: ptoit
   !
   ! * Arrays in common with gcm program (see ensuing comments for array sizes)

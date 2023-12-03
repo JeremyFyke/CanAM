@@ -3,7 +3,7 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine gcmtym2x(iday,kount,ndays,nsecs,delt,incd,lday,sec2)
+subroutine gcmtym2x(iday,kount,ndays,nsecs,delt,incd,sec2)
   !
   !     * may 24/17 - m.lazare.  for conversion to xc40:
   !     *                        - replace "DTIME" by "CPU_TIME".
@@ -20,16 +20,16 @@ subroutine gcmtym2x(iday,kount,ndays,nsecs,delt,incd,lday,sec2)
   !     * nsecs = number of seconds elapsed in the current day.
   !     * delt = model timestep length (seconds).
   !     * incd = iday progress switch.
-  !     * lday = date of next available physics grids.
+  !     * lday = date of next available physics grids (Julian calendar day of next first-day-of-month).
   !     * sec2 = current c.p. clock time
   !
+  use times_mod, only : lday
   implicit none
   
   real, intent(inout) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
   integer, intent(inout) :: iday  !< Julian calendar day of year \f$[day]\f$
   integer, intent(inout) :: incd
   integer, intent(inout) :: kount  !< Current model timestep \f$[unitless]\f$
-  integer, intent(inout) :: lday  !< Julian calendar day of next first-day-of-month \f$[day]\f$
   integer, intent(inout) :: ndays
   integer, intent(inout) :: nsecs
   real, intent(inout) :: sec2
@@ -71,6 +71,12 @@ subroutine gcmtym2x(iday,kount,ndays,nsecs,delt,incd,lday,sec2)
   common /mpinfo/ mynode
   common /keeptim/ iyear,imdh,myrssti,isavdts
   !--------------------------------------------------------------------
+  if (incd/=0 .and. iday==lday) then
+  !
+  ! * get new lday value.
+  !
+     call getlday(lday,iday)
+  end if
   !     * calculate "OLD" value of hour.
   !     * incrememt kount by 1 and nsecs by delt.
   !

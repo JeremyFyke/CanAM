@@ -275,7 +275,7 @@ module agcm_phys_init_mod
    implicit none
    
    integer, intent(in)  :: iyear
-   integer, intent(in)  :: imonth
+   integer, intent(out) :: imonth
    integer, intent(in)  :: mynode
    real,    intent(out) :: co2_mmr_lowlev
    
@@ -287,11 +287,22 @@ module agcm_phys_init_mod
    real*8 :: steps_per_year !<
    real*8 :: steps_this_year !<
    real*8 :: curr_time !<
-   integer :: imnth
+   integer :: mm
+   integer :: month_end_days 
    integer, dimension(12), parameter :: nmd = [31,28,31,30,31,30,31,31,30,31,30,31]
    
     day = float(iday) + gmt / daylnt
     call sdet4(day)
+    !
+    ! * Evaluate current (numeric) month
+    month_end_days = 0
+    do mm = 1, 12
+       month_end_days = month_end_days + nmd(mm)
+       if (iday <= month_end_days) then
+          imonth = mm
+          exit
+       end if
+    end do
     !
     !--------------------------------------------------------------------
     !     * compute the number of timesteps from here to mdayt.

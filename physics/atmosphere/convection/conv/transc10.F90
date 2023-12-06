@@ -572,7 +572,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   !
   msgg = ilev
 
-  if (trim(scheme_deep_conv) == 'v5.1') then 
+  if (trim(scheme_deep_conv) == "v5.1") then 
      freezing_thres = 273.
   else
      freezing_thres = 258.

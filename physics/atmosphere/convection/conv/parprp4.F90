@@ -277,7 +277,7 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
   end do ! loop 310
   do il = 1,ilgg
     ltm(il) = msg + 2
-    if (trim(scheme_deep_conv) \= 'v5.1') then 
+    if (trim(scheme_deep_conv) \= "v5.1") then 
       if(wc(il,lcl(il)) <= 0.0) then
         mb(il)=0.0
         iskip(il) = 1

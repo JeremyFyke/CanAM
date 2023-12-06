@@ -1259,7 +1259,8 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   !     * define gathered points upon which shallow will act.
   !
   call evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
-               iclos,ishall,ilg,ilgg,il1,il2,ilev,msg,wst,mscb)
+               iclos,ishall,ilg,ilgg,il1,il2,ilev,msg,wst,mscb, & 
+               scheme_deep_conv)
   !
   !     * initialize fields in case no shallow points around chained
   !     * latitude circle.
@@ -1294,13 +1295,14 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     end if
     !
     !
-    call transc10 (t, q, x, xga, p, pf, z, zf, dsdt, dqdt, dxdt, mct,       &
-                   ishall, maxi, mb, pressg, pcps, ztmst, ilev, ilevm, ilg, &
-                   ilgg, il1, il2, msg, msgg, ntrac, itrac, neqp, ntra_cnv, &
-                   inh3, ihno3, io3, ico2, switch_pla, phsrow, cscbrol,     &
-                   bcsrol, tcsrol, cvmcrow, smct, cqfxrow, chfxrow, sclf,   &
-                   tincrll,qincrll,wtail,                                   &
-                   xsrc, xsnk, scdn, slwc, lsvconv, lsvchem, switch_gas_chem)
+    call transc10 (t, q, x, xga, p, pf, z, zf, dsdt, dqdt, dxdt, mct,         &
+                   ishall, maxi, mb, pressg, pcps, ztmst, ilev, ilevm, ilg,   &
+                   ilgg, il1, il2, msg, msgg, ntrac, itrac, neqp, ntra_cnv,   &
+                   inh3, ihno3, io3, ico2, switch_pla, phsrow, cscbrol,       &
+                   bcsrol, tcsrol, cvmcrow, smct, cqfxrow, chfxrow, sclf,     &
+                   tincrll,qincrll,wtail,                                     &
+                   xsrc, xsnk, scdn, slwc, lsvconv, lsvchem, switch_gas_chem, & 
+                   scheme_deep_conv)
     !
     ! * Calculate correction factor for shallow tendencies in order to avoid
     ! * negative values, in the event that the total tendencies (deep+shallow)

@@ -8,7 +8,7 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
                    ilg,ilgg,msg,lmag,lcl,fcb,tdry,zf,tstar, &
                    wc,dz,pf,tfe,iskip,rrl,grav,cpres,eps1,eps2, &
                    a,b,rgas,rgasv,tvfa,adef,ltm,mb,pg,fact,    &
-                   vvcbg,hmng,qg, gamma)
+                   vvcbg,hmng,qg, ap_gamma,scheme_deep_conv)
 
 
   !-------------------------------------------------------------------------
@@ -32,6 +32,7 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
   real,    intent(in) :: rgasv  !< Ideal gas constant for moist air \f$[J kg^{-1} K^{-1}]\f$
   real,    intent(in) :: rrl
   real,    intent(in) :: tvfa
+  character(len=*),intent(in) :: scheme_deep_conv  !< String to switch the deep-convection scheme
   !
   !     * work fields (first set are promoted for consistency
   !     * with rest of shallow).
@@ -72,7 +73,7 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
   real, intent(in), dimension(ilg,ilev) :: hmng
   real, intent(in), dimension(ilg,ilev) :: qg
   real, intent(in), dimension(ilg)      :: vvcbg
-  real, intent(in) :: gamma 
+  real, intent(in) :: ap_gamma 
 
   real :: zratio  
 
@@ -111,11 +112,13 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
 
 ! Initialize core updraft mass flux to zero
 !
-  do l = msg + 2,ilev
-    do il = 1,ilgg
-     mu(il,l) = 0.0
+  if (trim(scheme_deep_conv) == "AED") then
+    do l = msg + 2,ilev
+      do il = 1,ilgg
+        mu(il,l) = 0.0
+      end do
     end do
-  end do
+  end if 
   !-----------------------------------------------------------------------
   ! set core updraft properties at and below the launch level
   !
@@ -124,36 +127,42 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
   end do ! loop 100
   do l = msg + 2,ilev
     do il = 1,ilgg
-
-      if(l>=lmag(il)) then
+      if (trim(scheme_deep_conv) == "v5.1") then 
         qc  (il,l) = qm(il)
         hmnc(il,l) = hmnm(il)
-        mu(il,l) = 1.0
-
-      end if 
+      else
+        if(l>=lmag(il)) then
+          qc  (il,l) = qm(il)
+          hmnc(il,l) = hmnm(il)
+          mu(il,l) = 1.0
+        end if
+      end if  
     end do
   end do ! loop 140
 
 
-
+  if (trim(scheme_deep_conv) /= "v5.1") then 
 !!
 ! Evaluate properties of  weakly diluted core updraft parcel with fr. entrainment rate = 1/(3z)
 !!
-  do j = ilev,msg +2,-1
-    do il = 1,ilgg
-     if(j < lmag(il)) then
-            mu(il,j)=mu(il,j+1)*(zf(il,j)/zf(il,j+1))**(1./3.) 
-            eu(il,j)=(mu(il,j)-mu(il,j+1))/dz(il,j)
+    do j = ilev,msg +2,-1
+      do il = 1,ilgg
+        if(j < lmag(il)) then
+              mu(il,j)=mu(il,j+1)*(zf(il,j)/zf(il,j+1))**(1./3.) 
+              eu(il,j)=(mu(il,j)-mu(il,j+1))/dz(il,j)
+  
+              anumse=mu(il,j+1)*hmnc(il,j+1) &
+                     +dz(il,j)*eu(il,j)*hmng(il,j)
+              hmnc(il,j)=anumse/mu(il,j) 
+              anumqt=mu(il,j+1)*qc(il,j+1) &
+                     +dz(il,j)*eu(il,j)*qg(il,j)           
+              qc(il,j)=anumqt/mu(il,j) 
+        end if 
+      end do
+    end do 
 
-            anumse=mu(il,j+1)*hmnc(il,j+1) &
-                   +dz(il,j)*eu(il,j)*hmng(il,j)
-            hmnc(il,j)=anumse/mu(il,j) 
-            anumqt=mu(il,j+1)*qc(il,j+1) &
-                   +dz(il,j)*eu(il,j)*qg(il,j)           
-            qc(il,j)=anumqt/mu(il,j) 
-      end if 
-    end do
-  end do 
+  end if 
+
   call tincld3(tc,ilg,ilev,msg,1,ilgg,lmag,tdry,hmnc,qc,qstc,zf, &
                pf,rrl,grav,cpres,eps1,eps2,a,b,iskip)
   !
@@ -170,7 +179,11 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
         tv = tfe(il,l) * (1. + tvfa * qf(il,l))
         tpv = tc(il,l) * (1. + tvfa * qc(il,l) &
               - (1. + tvfa) * max(qc(il,l) - qstc(il,l),zero))
-        buoy(il,l) = (grav/(1.+gamma)) * ( tpv - tv)/tv
+        if (trim(scheme_deep_conv) == 'v5.1') then 
+          buoy(il,l) = grav * ( tpv - tv)/tv
+        else
+          buoy(il,l) = (grav/(1.+ ap_gamma)) * ( tpv - tv)/tv
+        end if 
         fact(il,l) = rgas * buoy(il,l) * tfe(il,l) &
                      * log(pg(il,l)/pg(il,l - 1))/grav
       end if
@@ -226,32 +239,52 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
   end do ! loop 295
   do il = 1,ilgg
     if (iskip(il) == 0) then
-      l = lmag(il)-1
-      wc(il,l + 1) = max(vvcbg(il),0.)
-
+      if (trim(scheme_deep_conv) == 'v5.1') then 
+        l = lcl(il)
+        !
+        !           *** set cloud-base velocity to 0.25 m/s.
+        !
+        wc(il,l + 1) = 0.25
+      else
+        l = lmag(il)-1
+        wc(il,l + 1) = max(vvcbg(il),0.)
+      end if 
     end if
   end do ! loop 300
   do l = ilevm,msg + 2, - 1
     do il = 1,ilgg
-      if (l < lmag(il) .and. iskip(il) == 0 &
-          .and. wc(il,l + 1) >= 0.            ) then
-        dxdg = ( buoy(il,l) - buoy(il,l + 1) )/dz(il,l)
-        atmp = (buoy(il,l + 1) - dxdg * zf(il,l + 1)) * dz(il,l) &
-               + .5 * dxdg * (zf(il,l) ** 2 - zf(il,l + 1) ** 2)
-        zratio =(zf(il,l+1)/zf(il,l))**(2./(3.*(1.+gamma)))
-        atmp = (wc(il,l + 1) ** 2)*zratio + atmp*(1.+zratio)
-        wc(il,l) = sign(sqrt(abs(atmp)),atmp)
-      end if
+      if (trim(scheme_deep_conv) == "v5.1") then  
+        if (l <= lcl(il) .and. iskip(il) == 0 &
+            .and. wc(il,l + 1) >= 0.            ) then
+          dxdg = ( buoy(il,l) - buoy(il,l + 1) )/dz(il,l)
+          atmp = (buoy(il,l + 1) - dxdg * zf(il,l + 1)) * dz(il,l) &
+                 + .5 * dxdg * (zf(il,l) ** 2 - zf(il,l + 1) ** 2)
+          atmp = wc(il,l + 1) ** 2 + 2. * atmp
+          wc(il,l) = sign(sqrt(abs(atmp)),atmp)
+        end if
+      else 
+        if (l < lmag(il) .and. iskip(il) == 0 &
+            .and. wc(il,l + 1) >= 0.            ) then
+          dxdg = ( buoy(il,l) - buoy(il,l + 1) )/dz(il,l)
+          atmp = (buoy(il,l + 1) - dxdg * zf(il,l + 1)) * dz(il,l) &
+                 + .5 * dxdg * (zf(il,l) ** 2 - zf(il,l + 1) ** 2)
+          zratio =(zf(il,l+1)/zf(il,l))**(2./(3.*(1.+ap_gamma)))
+          atmp = (wc(il,l + 1) ** 2)*zratio + atmp*(1.+zratio)
+          wc(il,l) = sign(sqrt(abs(atmp)),atmp)
+        end if
+      end if 
     end do
   end do ! loop 310
   do il = 1,ilgg
     ltm(il) = msg + 2
-    if(wc(il,lcl(il)) <= 0.0) then
-      mb(il)=0.0
-      iskip(il) = 1
-    else
-      mb(il)=mb(il)*mu(il,lcl(il))
-    end if
+    if (trim(scheme_deep_conv) \= 'v5.1') then 
+      if(wc(il,lcl(il)) <= 0.0) then
+        mb(il)=0.0
+        iskip(il) = 1
+      else
+        mb(il)=mb(il)*mu(il,lcl(il))
+      end if
+    end if 
 
   end do ! loop 330
   do l = ilevm,msg + 2, - 1

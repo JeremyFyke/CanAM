@@ -6,8 +6,8 @@
 
 subroutine evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
                    iclos,ishall,ilg,ilgg,il1,il2,ilev,msg,wst, &
-                   mscb)
-! >>>>> CA: End new inclusion from John 647 <<<<< 
+                   mscb,scheme_deep_conv)
+
   !-------------------------------------------------------------------------
   !     * calculates cloud-base mass flux in shallow cumulus cloud
   !     * ensemble and other parameters needed in subroutine transc.
@@ -24,12 +24,6 @@ subroutine evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
   integer, intent(inout) :: ilgg    !< Total number of gathered atmospheric columns with shallow convection \f$[unitless]\f$
   integer, intent(in) :: msg
   
-  real :: wfconv 
-  real :: wthr
-  real :: wtail  
-  real :: anum
-  real :: denom 
- 
   !
   !     * multi-level i/o fields.
   !
@@ -54,6 +48,9 @@ subroutine evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
   integer, intent(inout),dimension(ilg)  :: ishall !< Variable description\f$[units]\f$
 
   real, intent(in)  , dimension(ilg)  :: mscb
+  
+  ! Setting the deep convection scheme
+  character(len=*), intent(in) :: scheme_deep_conv  !< String to switch the deep-convection scheme
 
   !==================================================================
   ! physical (adjustable) parameters
@@ -88,8 +85,6 @@ subroutine evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
   real  , dimension(ilg)  :: dpbl
   integer,dimension(ilg)  :: lptmp
   
-  real, parameter :: wmin = 0.35
-  real, parameter :: lambw = 2.77 
   real, parameter :: zero = 0.
   !-------------------------------------------------------------------------
   !
@@ -144,7 +139,11 @@ subroutine evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
     vptflx = - tfxrow(il) * (1. + tvfa * q(il,ilev)) - tvfa * rfx * tpot
     wstar = max(grav * vptflx * dpbl(il)/tvppbl(il),zero) ** (1./3.)
     wst(il) = wstar
-    mb(il) = mscb(il)
+    if (trim(scheme_deep_conv) == "v5.1") then 
+       mb(il) = ap_scale_scmbf * zrho * wstar
+    else
+       mb(il) = mscb(il)
+    end if  
     if (mb(il) == 0. ) iclos(il) = 0
   end do ! loop 160
   !

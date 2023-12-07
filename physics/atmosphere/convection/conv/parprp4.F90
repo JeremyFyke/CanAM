@@ -112,7 +112,7 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
 
 ! Initialize core updraft mass flux to zero
 !
-  if (trim(scheme_deep_conv) == "AED") then
+  if (trim(scheme_deep_conv) /= "v5.1") then
     do l = msg + 2,ilev
       do il = 1,ilgg
         mu(il,l) = 0.0

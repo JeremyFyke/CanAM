@@ -120,13 +120,13 @@
   integer :: nuxsfx = 0
 !
   !if (defined(pla) && defined(pam))
-  integer, parameter :: nucoa  = 77
-  integer, parameter :: nuact  = 78
-  integer, parameter :: nurad1 = 79
-  integer, parameter :: nurad2 = 80
+  integer, parameter :: nucoa  = 55
+  integer, parameter :: nuact  = 56
+  integer, parameter :: nurad1 = 57
+  integer, parameter :: nurad2 = 58
 
   !if defined (pla)
-  integer, parameter :: nupf   = 81
+  integer, parameter :: nupf   = 59
 
   integer :: luts = 0
   integer :: nualb = 0

@@ -24,7 +24,7 @@
   use psizes_19,  only : nbs, nbl, levsa, levox, levoz
   use psizes_19,  only : izpblm, izpblt
   use tracers_info_mod, only: modl_tracers, num_agcm_tracers, indxa, indxna
-  use chem_params_mod,  only: levssad, nlvarc, nchdg, nlso4, nsfcem, nvdep, nwflx
+  use chem_params_mod,  only: levssad, nlvarc, nchdg, nlso4, nsfcem, nvdep, nwflx, nchl
   use tracers_defs_mod, only : tr_hzd, tr_massc, tr_min, tr_monot
 
   implicit none
@@ -41,7 +41,7 @@
   character(len=4) :: c_levsa_nbs, c_levsa_nbl, c_levsa, c_levox
   character(len=4) :: c_ntld_ictemp2, c_ntld_ictemp2_ignd, c_ntld_nslopes
 
-  character(len=4) :: c_levssad, c_nlvarc, c_nchdg, c_nlso4, c_nsfcem, c_nvdep, c_nwflx
+  character(len=4) :: c_levssad, c_nlvarc, c_nchdg, c_nlso4, c_nsfcem, c_nvdep, c_nwflx, c_nchl
 
   integer :: nm, nn
   integer :: ioption
@@ -116,6 +116,7 @@
      write(c_nsfcem,  '(i4)') nsfcem
      write(c_nvdep,   '(i4)') nvdep
      write(c_nwflx,   '(i4)') nwflx
+     write(c_nchl,    '(i4)') nchl
   end if
 
   if (diag_options%switch_pbl_state_heights) then

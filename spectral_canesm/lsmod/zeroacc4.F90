@@ -625,6 +625,11 @@
       call pkzeros2(acbcpak,ijpak,ilev)
       call pkzeros2(acsspak,ijpak,ilev)
       call pkzeros2(acmdpak,ijpak,ilev)
+      if (phys_options%pam_knitrate) then
+        call pkzeros2(acno3pak,ijpak,ilev)
+        call pkzeros2(acnh4pak,ijpak,ilev)
+        call pkzeros2(acsltpak,ijpak,ilev*kints)
+      end if
       call pkzeros2(ntpak,ijpak,ilev)
       call pkzeros2(n20pak,ijpak,ilev)
       call pkzeros2(n50pak,ijpak,ilev)
@@ -676,6 +681,7 @@
       call pkzeros2(vas3pak,ijpak,   1)
       call pkzeros2(vccnpak,ijpak,   1)
       call pkzeros2(vcnepak,ijpak,   1)
+      xfrcpak = 0.0
     end if
     if (phys_diag%xtrapla2) then
       call pkzeros2(cornpak,ijpak,ilev)

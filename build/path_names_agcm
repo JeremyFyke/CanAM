@@ -385,9 +385,11 @@
 ../external/PAM/gen/trc2nm.F90
 ../external/PAM/gen/wrn.F90
 ../external/PAM/gen/intfrc.F90
+../external/PAM/gtpconv/ammnit_activity.F90
 ../external/PAM/gtpconv/bhnucl.F90
 ../external/PAM/gtpconv/dunnepar.F90
 ../external/PAM/gtpconv/dunucl.F90
+../external/PAM/gtpconv/gasdiff.F90
 ../external/PAM/gtpconv/grwtrm.F90
 ../external/PAM/gtpconv/gtpcnv.F90
 ../external/PAM/gtpconv/gtsoa.F90
@@ -395,9 +397,11 @@
 ../external/PAM/gtpconv/pgrpar.F90
 ../external/PAM/gtpconv/pgrwth0.F90
 ../external/PAM/gtpconv/pgrwthc.F90
+../external/PAM/gtpconv/pgrwthm.F90
 ../external/PAM/gtpconv/pgrwthn.F90
 ../external/PAM/gtpconv/pgrwths.F90
 ../external/PAM/gtpconv/tbnucl.F90
+../external/PAM/gtpconv/tdeqsfc.F90
 ../external/PAM/iface/compar_mod.F90
 ../external/PAM/iface/pamdiag.F90
 ../external/PAM/iface/pamdriv.F90

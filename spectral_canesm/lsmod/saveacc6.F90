@@ -114,6 +114,7 @@
   use chem_params_mod,  only : nchdg, nvdep, nwflx
   use rad_force2,       only : rfp_id, rfname
   use compar,           only : isdiag, isdnum, isdust
+  use sdparm,           only : kints
   use cosp_defs
   use phys_cosp_itf,    only : llidar, lradar, llidartemp
   use compak
@@ -1166,6 +1167,17 @@
                       nc4to8("ACSS"), lh(l))
               call putgg(acmdpak(1,l), lon1, ilat, khem, npgg, k, nupr, &
                       nc4to8("ACMD"), lh(l))
+              if (phys_options%pam_knitrate) then
+                 call putgg(acno3pak(1,l), lon1, ilat, khem, npgg, k, nupr, &
+                         nc4to8("ACN3"), lh(l))
+                 call putgg(acnh4pak(1,l), lon1, ilat, khem, npgg, k, nupr, &
+                         nc4to8("ACN4"), lh(l))
+                 do n = 1, kints
+                    call name2 (nam,'ACS',n)
+                    call putgg(acsltpak(1,l,n), lon1, ilat, khem, npgg, k, &
+                         nupr,nam, lh(l))
+                 enddo
+              end if
               call putgg(ntpak(1,l), lon1, ilat, khem, npgg, k, nupr, &
                       nc4to8(" N00"), lh(l))
               call putgg(n20pak(1,l), lon1, ilat, khem, npgg, k, nupr, &
@@ -1291,6 +1303,11 @@
           call pkzeros2(acbcpak,ijpak,ilev)
           call pkzeros2(acsspak,ijpak,ilev)
           call pkzeros2(acmdpak,ijpak,ilev)
+          if (phys_options%pam_knitrate) then
+            call pkzeros2(acno3pak,ijpak,ilev)
+            call pkzeros2(acnh4pak,ijpak,ilev)
+            call pkzeros2(acsltpak,ijpak,ilev*kints)
+          end if
           call pkzeros2(ntpak,ijpak,ilev)
           call pkzeros2(n20pak,ijpak,ilev)
           call pkzeros2(n50pak,ijpak,ilev)

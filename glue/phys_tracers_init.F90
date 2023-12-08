@@ -28,6 +28,10 @@
      ! their Physics and dynamics attributes. It returns the index of the last
      ! tracer defined in PLA/PAM.
      idx = pam_tracers_init(idx)
+     if (phys_options%pam_knitrate) then
+        call tracer_add(idx, ihno3, 'HNO3', 'NITRIC ACID               ', 1,  1,  0,  0,  1,  1,  0, -1.00, 2.00E-11, 1.00)
+        call tracer_add(idx, inh3,  ' NH3', 'AMMONIA                   ', 1,  1,  0,  0,  1,  1,  0, -1.00, 2.20E-10, 1.00)
+     end if
 
    else
 

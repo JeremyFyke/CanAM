@@ -26,9 +26,10 @@
   use agcm_types_mod,   only: phys_diag
   use psizes_19,        only: ilev, ntrac, ican, im
   use phys_consts,      only: grav, rgas, sbc
-  use tracers_info_mod, only: modl_tracers, iso2, ihpo, igs6, igsp, ntracp, iaindt
+  use tracers_info_mod, only: modl_tracers, iso2, ihpo, igs6, igsp, ihno3, inh3, ntracp, iaindt
   use radcons_mod,      only: co2_ppm
-  use compar,           only: isdiag, isdust, isdnum
+  use compar,           only: isaintt, isdiag, isdust, isdnum
+  use sdparm,           only: isaint, kints
 
   use pamdiag_mod,      only: pamdiag
   use pamdriv_mod,      only: pamdriv
@@ -172,6 +173,9 @@
   real, dimension(ilg,ilev) :: acbcrox
   real, dimension(ilg,ilev) :: acssrox
   real, dimension(ilg,ilev) :: acmdrox
+  real, dimension(ilg,ilev) :: acno3rox
+  real, dimension(ilg,ilev) :: acnh4rox
+  real, dimension(ilg,ilev,kints) :: acsltrox
   real, dimension(ilg,ilev) :: h2o2frox
   real, dimension(ilg,isdiag) :: defxrox
   real, dimension(ilg,isdiag) :: defnrox
@@ -254,7 +258,15 @@
   real, dimension(ilg,ilev)        :: pm10rox
   real, dimension(ilg,ilev)        :: dm25rox
   real, dimension(ilg,ilev)        :: dm10rox
+  real, dimension(ilg,ilev,3)      :: xfrcrox
 
+  !TODO: Needs to be passed
+  real, dimension(ilg,ilev,isaintt) :: ghno3phs !< pla internal array
+  real, dimension(ilg,ilev,isaintt) :: gnh4no3phs !< pla internal array
+  ghno3phs   = 0.0
+  gnh4no3phs = 0.0
+  !**
+  !
   zfsh(il1:il2) = 0.
   leva = 22
   ilga = il2 - il1 + 1
@@ -268,7 +280,7 @@
                pa%revbrow, pa%rembrow, pa%recbrow, &
                pa%rivbrow, pa%rimbrow, pa%ricbrow, &
                xrow, pa%sfrcrol, iaindt, ilg, ntrac, &
-               il1, il2, iso2, ihpo, igs6, igsp, ntracp, &
+               il1, il2, iso2, ihpo, igs6, igsp, ihno3, inh3, ntracp, &
                ilev, ican, zh, zf, ph, pf, dp, throw, qrow, &
                qtn, hmn, rhc, hrow, wg, wsub, zmratep, zmlwc, zfsnow, &
                zfrain, zclf, clrfr, clrfs, zfevap, zfsubl, &
@@ -281,12 +293,13 @@
                pa%pdsfrow, atau, zfsh, pressg, &
                sgpp, ogpp, docem1, docem2, docem3, docem4, dbcem1, dbcem2, dbcem3, dbcem4, &
                dsuem1, dsuem2, dsuem3, dsuem4, o3phs, hno3phs, nh3phs, nh4phs, dtadv, &
+               ghno3phs, gnh4no3phs, &
                co2_ppm, kount, tmin, pa%zcdnrow, pa%bcicrow, depbrol, &
                cornrox, cormrox, rsn1rox, rsm1rox, vrn1rox, vrm1rox, rsn2rox, rsm2rox, vrn2rox, &
                vrm2rox, rsn3rox, rsm3rox, vrn3rox, vrm3rox, vncnrox, vasnrox, vscdrox, vgsprox, &
                sncnrox, ssunrox, scndrox, sgsprox, defxrox, defnrox, acasrox, acoarox, acbcrox, &
-               acssrox, acmdrox, ntrox, n20rox, n50rox, n100rox, n200rox, &
-               wtrox, w20rox, w50rox, w100rox, w200rox, &
+               acssrox, acmdrox, acno3rox, acnh4rox, acsltrox, ntrox, n20rox, n50rox, n100rox, &
+               n200rox, wtrox, w20rox, w50rox, w100rox, w200rox, &
                ccnrox, ccnerox, cc02rox, cc04rox, cc08rox, cc16rox, rcrirox, supsrox, &
                voaerox, vbcerox, vaserox, vmderox, vsserox, voawrox, vbcwrox, vaswrox, &
                vmdwrox, vsswrox, voadrox, vbcdrox, vasdrox, vmddrox, vssdrox, voagrox, &
@@ -294,7 +307,7 @@
                henrrox, o3frox, h2o2frox, wparrox, vccnrox, vcnerox, dmacrox, dmcorox, &
                dnacrox, dncorox, duwdrox, dustrox, duthrox, fallrox, fa10rox, fa2rox,  &
                fa1rox ,usmkrox, defarox, defcrox, &
-               sicn_crt, phys_diag%xtradust, leva, ilga, mynode)
+               sicn_crt, phys_diag%xtradust, phys_options%pam_knitrate, leva, ilga, mynode)
 
   if (phys_diag%xtrapla1) then
      pa%vncnrow(il1:il2)    = pa%vncnrow(il1:il2)   +   vncnrox(il1:il2) * savepam
@@ -310,6 +323,11 @@
      pa%acbcrow(il1:il2, :) = pa%acbcrow(il1:il2, :)   +   acbcrox(il1:il2, :) * savepam
      pa%acssrow(il1:il2, :) = pa%acssrow(il1:il2, :)   +   acssrox(il1:il2, :) * savepam
      pa%acmdrow(il1:il2, :) = pa%acmdrow(il1:il2, :)   +   acmdrox(il1:il2, :) * savepam
+     if (phys_options%pam_knitrate) then
+     pa%acno3row(il1:il2, :) = pa%acno3row(il1:il2, :) +   acno3rox(il1:il2, :) * savepam
+     pa%acnh4row(il1:il2, :) = pa%acnh4row(il1:il2, :) +   acnh4rox(il1:il2, :) * savepam
+     pa%acsltrow(il1:il2, :, :) = pa%acsltrow(il1:il2, :, :) + acsltrox(il1:il2, :, :) * savepam
+     end if
      pa%ntrow  (il1:il2, :) = pa%ntrow  (il1:il2, :)   +     ntrox(il1:il2, :) * savepam
      pa%n20row (il1:il2, :) = pa%n20row (il1:il2, :)   +    n20rox(il1:il2, :) * savepam
      pa%n50row (il1:il2, :) = pa%n50row (il1:il2, :)   +    n50rox(il1:il2, :) * savepam
@@ -419,13 +437,16 @@
                tnmdrox, tniarox, tmssrox, tmmdrox, tmocrox, tmbcrox, tmsprox, snssrox, &
                snmdrox, sniarox, smssrox, smmdrox, smocrox, smbcrox, smsprox, siwhrox, &
                sewhrox, pm25rox, pm10rox, dm25rox, dm10rox, &
-               rtstep, radfrc)
+               xfrcrox, rtstep, radfrc)
 
   if (phys_diag%xtrapla1) then
      pa%pm25row(il1:il2, :) = pa%pm25row(il1:il2, :) + pm25rox(il1:il2, :) * savepam
      pa%pm10row(il1:il2, :) = pa%pm10row(il1:il2, :) + pm10rox(il1:il2, :) * savepam
      pa%dm25row(il1:il2, :) = pa%dm25row(il1:il2, :) + dm25rox(il1:il2, :) * savepam
      pa%dm10row(il1:il2, :) = pa%dm10row(il1:il2, :) + dm10rox(il1:il2, :) * savepam
+     if (isaint >= 3) then
+        pa%xfrcrow(il1:il2, :, :) = pa%xfrcrow(il1:il2, :, :) + xfrcrox(il1:il2, :, :) * savepam
+     end if
   end if
 
   if (phys_diag%xtrapla2) then

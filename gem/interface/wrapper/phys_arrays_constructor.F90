@@ -10,12 +10,13 @@
     use agcm_types_mod,  only : options => phys_options
     use agcm_types_mod,  only : diag_options => phys_diag
     use compar,          only : kextt, isdust, isdiag, isdnum
+    use sdparm,          only : isaint, kints
     use msizes,          only : ntld, ilev, ilevp2, ilg, ntrac, im
     use psizes_19,       only : levoz, levox, levsa, ictemp1, ictemp2, icanp1
     use psizes_19,       only : ictem, ican, ignd, nslopes, levozc, levwf, levair, nlklm, nrfp
     use psizes_19,       only : izpblm, izpblt
     use rdmod,           only : nbs, nbl
-    use chem_params_mod, only : levssad, nlvarc, nchdg, nlso4, nsfcem, nvdep, nwflx, nchl
+    use chem_params_mod, only : levssad, nlvarc, nchdg, nlso4, nsfcem, nvdep, nwflx
 
     implicit none
     type(phys_arrays_type), intent(inout) :: pa

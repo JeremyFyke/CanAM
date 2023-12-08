@@ -28,6 +28,7 @@ module agcm_types_mod
    logical :: explvol
    logical :: pla
    logical :: pam
+   logical :: pam_knitrate  ! Switch to turn on/off PAM's prognostic nitrate and ammonium
    logical :: agcm_classic
    logical :: cfc11_effective
    logical :: co2_1ppy
@@ -362,6 +363,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   logical :: explvol = .false.
   logical :: pla = .false.
   logical :: pam = .false.
+  logical :: pam_knitrate = .false.
   logical :: agcm_classic = .false.
   logical :: cfc11_effective = .false.
   logical :: co2_1ppy = .false.
@@ -397,7 +399,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
 
   namelist / phys_options / &
     carbon, ilaun, mam, cslm, transient_aerosol_emissions, emists, explvol, agcm_classic, &
-    pla, pam, cfc11_effective, isnoalb, co2_mult, co2_1ppy, co2_rev1ppy, &
+    pla, pam, pam_knitrate, cfc11_effective, isnoalb, co2_mult, co2_1ppy, co2_rev1ppy, &
     with_solvar, use_mcica, transient_ozone_concentrations, salbform1, salbtable, specified_co2, &
     specified_anncycle_co2_lowlev, decoupled_bgc_co2, decoupled_rad_co2, &
     decay_strat_aerosol, use_tke, solar_refraction, zero_thermal_source, &
@@ -426,6 +428,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   self%explvol = explvol
   self%pla = pla
   self%pam = pam
+  self%pam_knitrate = pam_knitrate
   self%pam_step_factor = pam_step_factor
   self%agcm_classic = agcm_classic
   self%cfc11_effective = cfc11_effective

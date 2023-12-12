@@ -63,6 +63,9 @@ module agcm_types_mod
 ! Character string indicating the choice of radiative transfer scheme.
 ! Current options are 'RADDRIV10' and 'RADDRIV11'
    character (len=16) :: scheme_rad
+! Character string indicating the choice of the aeromx3data_resoln which indicates which level of interpolation lookup-table should be called
+! for the optical properties of black carbon. Current possibilities are "LOW" for low resolution and "HIGH" for high resolution
+   character (len=4)  :: aeromxdata_resoln
 
    contains
 
@@ -390,7 +393,8 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   !--- Set the default for the minaml background vertical diffusivity
   character (len=8) :: scheme_min_background_vrtdf = "variable"
   !--- Set the default radiative transfer scheme
-  character(len=16) :: scheme_rad = "RADDRIV10"      ! Other option is 'RADDRIV11'
+  character(len=16) :: scheme_rad = "RADDRIV10"     ! Other option is 'RADDRIV11'
+  character(len=4)  :: aeromxdata_resoln = "LOW "   ! Other option is 'HIGH' (Default for PAM)
 
 
   namelist / phys_options / &
@@ -400,7 +404,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
     specified_anncycle_co2_lowlev, decoupled_bgc_co2, decoupled_rad_co2, &
     decay_strat_aerosol, use_tke, solar_refraction, zero_thermal_source, &
     gas_chem, scheme_nogwd, scheme_rad, rad_flux_nstrm, with_2022_emissions, &
-    envelop, relax_lake, cslm_mod, use_gem, scheme_min_background_vrtdf
+    envelop, relax_lake, cslm_mod, use_gem, scheme_min_background_vrtdf, aeromxdata_resoln
 
   rewind(nml_unit)
   read(nml_unit, nml=phys_options)
@@ -448,6 +452,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   self%scheme_nogwd = scheme_nogwd
   self%scheme_min_background_vrtdf = scheme_min_background_vrtdf
   self%scheme_rad = scheme_rad
+  self%aeromxdata_resoln = aeromxdata_resoln
   !
   ! * Consistency check for annual cycle CO2 in lowest level CPP directive.
   !

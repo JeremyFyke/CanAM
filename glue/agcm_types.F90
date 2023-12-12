@@ -50,6 +50,8 @@ module agcm_types_mod
    logical :: cslm_mod
    logical :: with_2022_emissions !< Use 2022 updated non-transient aerosol emission file
    logical :: use_gem
+   logical :: switch_shallow_convection !< Switch to turn on/off shallow convection
+
 ! Character string indicating the choice of non-orographic gravity-wave drag
 ! scheme. Presently the three options are SCINOCCA, HINES and MEDKLA (Medvedev-
 ! Klaassen). The default is SCINOCCA.

@@ -572,9 +572,9 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   !
   msgg = ilev
 
-  if (trim(scheme_deep_conv) == "v5.1") then 
+  if (trim(scheme_deep_conv) == "ZM") then 
      freezing_thres = 273.
-  else
+  else if (trim(scheme_deep_conv) == "AED") then 
      freezing_thres = 258.
   end if 
 
@@ -601,10 +601,10 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   !
   do il = 1,ilgg
     l = lmag(il)
-    if (trim(scheme_deep_conv) == "v5.1" ) then
+    if (trim(scheme_deep_conv) == "ZM" ) then
       qmg  (il) = qg  (il,l)
       hmnmg(il) = hmng(il,l)
-    else
+    else if (trim(scheme_deep_conv) == "AED") then 
       hmnmg(il) = hmng(il,l) + scalfac*(cpres*tincrg(il)+hv*qincrg(il))
       qmg(il) = qg(il,l) + scalfac*qincrg(il)
     end if 
@@ -615,9 +615,9 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
       if (l >= lmag(il) ) then
         qct(il,l) = qmg  (il)
         hct(il,l) = hmnmg(il)
-        if (trim(scheme_deep_conv) == "v5.1" ) then
+        if (trim(scheme_deep_conv) == "ZM" ) then
           dct(il,l) = dsng(il,lmag(il)) 
-        else
+        else if (trim(scheme_deep_conv) == "AED") then 
           dct(il,l) = dsng(il,lmag(il)) + cpres*scalfac*tincrg(il)       
         end if 
       end if
@@ -746,9 +746,9 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
       do l = ilevm,msgg + 2, - 1
         do il = 1,ilgg
           if (l < lmag(il) .and. l >= (lcl(il) + 1) .and. iskip(il) == 0) then
-            if (trim(scheme_deep_conv) == 'v5.1') then 
+            if (trim(scheme_deep_conv) == "ZM") then 
               xcta(il,l,n) = xcta(il,l + 1,n)
-            else 
+            else if (trim(scheme_deep_conv) == "AED") then 
               mfrat=(zf(il,l+1)/zf(il,l))**(1./3.)
               xcta(il,l,n) = xcta(il,l + 1,n)*mfrat+xga(il,l,n)*(1.-mfrat)
             end if 
@@ -825,7 +825,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   !     * at cloud base. positive sign for upward fluxes.
   !
 
-  if (trim(scheme_deep_conv) == 'v5.1') then 
+  if (trim(scheme_deep_conv) == "ZM") then 
     do il = 1,ilgg
       if (iskip(il) == 0) then
         l = lcl(il) + 1

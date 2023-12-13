@@ -897,7 +897,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
                        ilev,ilg,1,lengath,c0fac,msg, &
                        sdet,sdhat,qdet,qdhat,qld,qicd, &
                        sent,qent,wtailg,tincrllg,qincrllg,lclg)
-    else if (trim(scheme_deep_conv) == "ZM" .or. trim(scheme_deep_conv) == "v5.1") then 
+    else if (trim(scheme_deep_conv) == "ZM") then 
         call cldprpc(qg,tg,pg,zg,sg,mu,eu,du,md,ed,sd,qd,mc,qu,su,zfg,qs, &
                  hmn,hsat,alpha,shat,ql, &
                  euo,edo,dzo,duo,mdo,eps0, &
@@ -932,7 +932,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
                   ug,vg,betau,betad,capeg,tlg,lclg,lelg,jt,maxg,j0, &
                   delt,ilev,ilg,1,lengath,msg,capelmt,              &
                   mscbg,rs,sdet,sdhat,qdet,qdhat,qld,qicd)
-    else if (trim(scheme_deep_conv) == "ZM" .or. trim(scheme_deep_conv) == "v5.1") then 
+    else if (trim(scheme_deep_conv) == "ZM") then 
         call closur10(qg,tg,pg,zg,sg,tpg,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
                   qhat,shat,dp,qstpg,zfg,ql,dsubcld,mb,qdb,sdb,dsrg, &
                   ug,vg,betau,betad,capeg,tlg,lclg,lelg,jt,maxg,j0, &
@@ -956,7 +956,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     do k = 1,lengath
       mb(k) = max( mb(k) , zero)
       ms(k) = max( ms(k) , zero)
-      if ((trim(scheme_deep_conv) == "ZM" .or. trim(scheme_deep_conv) == "v5.1") &
+      if ((trim(scheme_deep_conv) == "ZM") &
                 .and. tg(k,jt(k)) >= 273. .or. lclg(k) <= j0(k))    mb(k) = 0.
       ! eliminate pathological cases where convection is impossible
       if(jt(k).eq.ilev.or. maxg(k).eq.1) then 
@@ -1005,7 +1005,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     !     * fluxes of total water mixing ratio and liquid water static energy
     !     * at cloud base. positive sign for upward fluxes.
     !
-    if (trim(scheme_deep_conv) == "ZM" .or. trim(scheme_deep_conv) == "v5.1") then 
+    if (trim(scheme_deep_conv) == "ZM") then 
         do k = 1,lengath
           l = maxg(k)
           cqfxrow(ideep(k)) = mb(k) * 100./grav &
@@ -1025,7 +1025,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
                  dsubcld,mb,jt,maxg, &
                  ztmst,ilev,ilg,1,lengath,msg, & 
                  eu,sdet,qdet,qld,qicd,sdhat,qdhat,sent,qent)
-    else if (trim(scheme_deep_conv) == "ZM" .or. trim(scheme_deep_conv) == "v5.1") then 
+    else if (trim(scheme_deep_conv) == "ZM") then 
         call tqtend2(dqdt,dsdt,qg,sg,qs,qu,su,mc,du,qhat,shat,dp, &
                  mu,md,sd,qd,ql,dqldtg,dsrg, &
                  dsubcld,mb,jt,maxg, &

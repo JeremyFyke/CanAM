@@ -139,7 +139,7 @@ subroutine evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
     vptflx = - tfxrow(il) * (1. + tvfa * q(il,ilev)) - tvfa * rfx * tpot
     wstar = max(grav * vptflx * dpbl(il)/tvppbl(il),zero) ** (1./3.)
     wst(il) = wstar
-    if (trim(scheme_deep_conv) == "v5.1") then 
+    if (trim(scheme_deep_conv) == "ZM") then 
        mb(il) = ap_scale_scmbf * zrho * wstar
     else
        mb(il) = mscb(il)

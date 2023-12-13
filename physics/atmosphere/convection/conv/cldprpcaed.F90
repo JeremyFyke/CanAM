@@ -35,7 +35,7 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   !     * i/o fields:
   !
   real, intent(in)  , dimension(ilg,ilev) :: q !< Large-scale mean water vapor mixing ratio at layer mid-levels \f$[g/g]\f$
-  real, intent(in)  , dimension(ilg,ilev) :: t !< Large-scale meant temperature at layer mid-levels \f$[K]\f$
+  real, intent(in)  , dimension(ilg,ilev) :: t !< Large-scale mean temperature at layer mid-levels \f$[K]\f$
   real, intent(in)  , dimension(ilg,ilev) :: p !< Large-scale pressure at layer mid-levels \f$[hPa]\f$
   real, intent(in)  , dimension(ilg,ilev) :: z !< Height above the local column surface of the layer mid-levels \f$[m]\f$
   real, intent(in)  , dimension(ilg,ilev) :: s !< Ratio of the large-scale dry static energy to the specific heat at constant pressure \f$[K]\f$
@@ -620,6 +620,8 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
         fafcn=0.
         famult=1.
         befscal=2.*dz(il,j)/(1.+vmasfc)
+        hdens = rgas * t(il,j) / grav ! Calculation of density scale height of atmosphere
+
         !aug23**        wexfac=befscal*max(dragfac, 1.e-6)
         !aug23**        wfac1=exp(-wexfac)
         !aug23**        wxrat=min((1.-wfac1)/wexfac, 1.)
@@ -869,7 +871,7 @@ wexfac=befscal*dreff
                     ! Also add conversion rate enhancement for mixed and water phase condensate
                         fac=max(268.13-ttst,0.)/15.
                         alphamp=(1.+0.5*exp(-fac**2)) 
-                        qltmp=max(qtot(il,j)-qu(il,j)-qlthres,0.)
+                        qltmp=max(qtot(il,j)-qu(il,j),0.)
                         bffac = 1.0
                         facerfc=qlthres/(bffac*max(qltmp,qlthres/1000.)) 
                         fac=bffac*(1.+facerfc)*exp(-2.*facerfc)       

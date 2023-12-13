@@ -871,7 +871,7 @@ wexfac=befscal*dreff
                     ! Also add conversion rate enhancement for mixed and water phase condensate
                         fac=max(268.13-ttst,0.)/15.
                         alphamp=(1.+0.5*exp(-fac**2)) 
-                        qltmp=max(qtot(il,j)-qu(il,j)-qlthres,0.)
+                        qltmp=max(qtot(il,j)-qu(il,j),0.)
                         bffac = 1.0
                         facerfc=qlthres/(bffac*max(qltmp,qlthres/1000.)) 
                         fac=bffac*(1.+facerfc)*exp(-2.*facerfc)       

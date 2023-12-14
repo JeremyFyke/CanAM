@@ -14,7 +14,7 @@ subroutine evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
   !     * parameterization of cloud-base mass flux according to
   !     * grant (2001) from pbl instability.
   !-------------------------------------------------------------------------
-  use phys_consts, only : grav, rgas, rgasv, rgocp, eps1, tvfa,pi
+  use phys_consts, only : grav, rgas, rgasv, rgocp, eps1, tvfa
   use phys_parm_defs, only : ap_scale_scmbf
   implicit none
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$

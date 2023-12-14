@@ -686,7 +686,7 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
                  ! Bergeron-Findeisen process. The conversion time scale (sec) is set to  1/c0fac. 
                  ! Use updraft velocity at the lower interface as a first guess to estimate fractional area.
                  ! Also add conversion rate enhancement for mixed and water phase condensate
-                 fac=max(268.13-ttst,0.)/15.
+                 !fac=max(268.13-ttst,0.)/15.
                  alphamp=1.
                  qltmp=max(qtot(il,j)-qu(il,j),0.)
                  ! Modified version based on linear precipitation generation formulation
@@ -869,8 +869,8 @@ wexfac=befscal*dreff
                     if(j < jlcl(il)) then
                     ! Sundqvist et al 1989. Use updated vertical velocity at the upper interface for consistency.
                     ! Also add conversion rate enhancement for mixed and water phase condensate
-                        fac=max(268.13-ttst,0.)/15.
-                        alphamp=(1.+0.5*exp(-fac**2)) 
+                        !fac=max(268.13-ttst,0.)/15.
+                        alphamp=1. !(1.+0.5*exp(-fac**2)) 
                         qltmp=max(qtot(il,j)-qu(il,j),0.)
                         bffac = 1.0
                         facerfc=qlthres/(bffac*max(qltmp,qlthres/1000.)) 

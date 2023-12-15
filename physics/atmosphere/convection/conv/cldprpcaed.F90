@@ -681,16 +681,26 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
 !             * rain production above the lcl
 !
               ttst=su(il,j)-grav*zf(il,j)/cpres
+!!Dec14_2023
+                    t1=235.16
+                    t2=273.16
+                    friw=0.
+                    if(ttst < t2 .and. ttst > t1) then
+                       friw=(t2-ttst)/(t2-t1)  
+                    else 
+                       if(ttst <= t1) then
+                          friw=1.
+                       end if
+                    end if
+!!dec14_2023
               if(j < jlcl(il)) then
-                 ! Sundqvist et al., 1989 formulation including the parameterized 
-                 ! Bergeron-Findeisen process. The conversion time scale (sec) is set to  1/c0fac. 
-                 ! Use updraft velocity at the lower interface as a first guess to estimate fractional area.
-                 ! Also add conversion rate enhancement for mixed and water phase condensate
-                 !fac=max(268.13-ttst,0.)/15.
-                 alphamp=1.
-                 qltmp=max(qtot(il,j)-qu(il,j),0.)
-                 ! Modified version based on linear precipitation generation formulation
-                 bffac = 1.0
+                 !!dec14_2023
+            !Precipitation formation and fallout similar to D'Andrea et al. (2014) 
+            ! except applied only to the liquid water component in mixed phase cloud. 
+            ! "softened" conversion/fallout rate based on a specified threshold condensed water content (qlthres).
+                 alphamp=1.-friw
+                 qltmp=(1.-friw)*max(qtot(il,j)-qu(il,j),0.)
+                                  bffac = 1.0
                  facerfc=qlthres/(bffac*max(qltmp,qlthres/1000.)) 
                  fac=bffac*(1.+facerfc)*exp(-2.*facerfc)
                  c0=alphamp*fac*c0Sund/sqrt(max(vvsq(il, j+1),vvsqmin))                   
@@ -701,16 +711,7 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
               qtest=(qtot(il,j)+qlfac*qu(il,j))/(1.+qlfac)
               qtot(il,j)=max(qtest, qu(il,j))
               ql(il,j)=qtot(il,j)-qu(il,j)
-              t1=235.16
-              t2=273.16
-              friw=0.
-              if(ttst < t2 .and. ttst > t1) then
-                 friw=(t2-ttst)/(t2-t1) 
-              else 
-                 if(ttst <= t1) then
-                    friw=1.
-                 end if
-              end if
+              !!dec14
               qld(il,j)=(1.-friw)*ql(il,j)
               qicd(il,j)=friw*ql(il,j)
               !
@@ -866,12 +867,24 @@ wexfac=befscal*dreff
 !* rain production above the lcl
 !*
                     ttst=su(il,j)-grav*zf(il,j)/cpres
+!!Dec14_2023
+                    t1=235.16
+                    t2=273.16
+                    friw=0.
+                    if(ttst < t2 .and. ttst > t1) then
+                       friw = (t2-ttst)/(t2-t1)  
+                    else 
+                       if(ttst <= t1) then
+                          friw=1.
+                       end if
+                    end if
+!!dec13_2023
                     if(j < jlcl(il)) then
-                    ! Sundqvist et al 1989. Use updated vertical velocity at the upper interface for consistency.
-                    ! Also add conversion rate enhancement for mixed and water phase condensate
-                        !fac=max(268.13-ttst,0.)/15.
-                        alphamp=1. !(1.+0.5*exp(-fac**2)) 
-                        qltmp=max(qtot(il,j)-qu(il,j),0.)
+                    !
+                    ! Precipitation formation and fallout for the correction step 
+                    ! 
+                        alphamp=1.-friw 
+                        qltmp=(1.-friw)*max(qtot(il,j)-qu(il,j),0.)
                         bffac = 1.0
                         facerfc=qlthres/(bffac*max(qltmp,qlthres/1000.)) 
                         fac=bffac*(1.+facerfc)*exp(-2.*facerfc)       
@@ -883,17 +896,7 @@ wexfac=befscal*dreff
                     qtest=(qtot(il,j)+qlfac*qu(il,j))/(1.+qlfac)
                     qtot(il,j)=max(qtest, qu(il,j))
                     ql(il,j)=qtot(il,j)-qu(il,j)
-
-                    t1=235.16
-                    t2=273.16
-                    friw=0.
-                    if(ttst < t2 .and. ttst > t1) then
-                       friw=(t2-ttst)/(t2-t1) 
-                    else 
-                       if(ttst <= t1) then
-                          friw=1.
-                       end if
-                    end if
+!!dec14
                     qld(il,j)=(1.-friw)*ql(il,j)
                     qicd(il,j)=friw*ql(il,j)
                     

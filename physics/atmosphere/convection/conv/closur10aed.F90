@@ -19,7 +19,8 @@ subroutine closur10aed(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
                              ap_deep_conv_yp_pwr,   & 
                              ap_deep_conv_taudis ,  & 
                              ap_deep_conv_tscalfac, &
-                             ap_deep_conv_mfref
+                             ap_deep_conv_mfref,    &
+                             ap_deep_conv_depmin
  
   implicit none
   real, intent(in) :: capelmt
@@ -207,6 +208,7 @@ subroutine closur10aed(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
   real :: taudis   ! Dissipation time scale
   real :: pwr      ! power of the relationship K ~ m_b ** (1+pwr) -> Ca: Now set to
                    ! at 1./2. to be consistent with the adaptive damping time scale (tauref).
+  real :: depmin   ! Minimal depth of deep convective clouds to initiate deep_convection code
   real :: tauref
   real :: fac1 
   real :: fac2  
@@ -221,6 +223,7 @@ subroutine closur10aed(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
   wrkthres = ap_deep_conv_wrkthres
   tscalfac = ap_deep_conv_tscalfac
   mfref    = ap_deep_conv_mfref
+  depmin   = ap_deep_conv_depmin
   blfac= 0.5
 
   !---------------------------------------------------------------------------
@@ -480,7 +483,7 @@ subroutine closur10aed(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
 
     do il = il1g,il2g
       
-      if (dadt(il) < 0. .and. workfn(il) > wrkmin) then
+      if (zf(il,jt(il)) >= depmin .and. dadt(il) < 0. .and. workfn(il) > wrkmin) then
         if(switch_yppr) then
 
           bdens=100.*pmax(il)/(rgas*t(il,mx(il)))

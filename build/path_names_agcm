@@ -281,12 +281,15 @@
 ../physics/atmosphere/clouds/xcw_data.F90
 ../physics/atmosphere/convection/conv/parprp4.F90
 ../physics/atmosphere/convection/conv/tqtend2.F90
+../physics/atmosphere/convection/conv/tqtend2aed.F90
 ../physics/atmosphere/convection/conv/closur10.F90
+../physics/atmosphere/convection/conv/closur10aed.F90
 ../physics/atmosphere/convection/conv/evalsc3.F90
 ../physics/atmosphere/convection/conv/contra9.F90
 ../physics/atmosphere/convection/conv/transc10.F90
 ../physics/atmosphere/convection/conv/scprp8.F90
 ../physics/atmosphere/convection/conv/cldprpc.F90
+../physics/atmosphere/convection/conv/cldprpcaed.F90
 ../physics/atmosphere/convection/conv/xtend5.F90
 ../physics/atmosphere/convection/conv/buoyana.F90
 ../physics/atmosphere/convection/conv/conv17.F90

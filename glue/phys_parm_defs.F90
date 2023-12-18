@@ -31,25 +31,36 @@ logical :: print_phys_checksums
 !--- Adjustable parameters
 
 ! Convection, precipitation, clouds
-real :: ap_uicefac        ! Ice crystal fall velocity in microphysics (cond11) \f$[cm s$^{-1}]\f$
-real :: ap_facaut         ! Autoconversion in Microphysics (cond11) \f$[]\f$
-real :: ap_facacc         ! Accretion on cloud microphysics (cond11) \f$[]\f$
-real :: ap_cdnc_fac       ! -->parameters for cloud droplet distribution? (cond11) \f$[]\f$
-real :: ap_cdnc_exp       ! --> (cond11) \f$[]\f$
-real :: ap_scale_scmbf    ! Shallow convection cloud base mass flux, CBMF (evalsc3) \f$[]\f$
-real :: ap_weight         ! Downdraft evaporation efficiency (cldprpc) \f$[]\f$
-real*8 :: ap_fmax         ! maximum updraft fractional entrainment rate (cldprpc) \f$[]\f$
-real :: ap_alf            ! Prognostic closure limiting value of convective mass flux (closur10) \f$[]\f$
-real :: ap_taus1          ! Dissipation timescale (closur10) \f$[s]\f$
-real :: ap_c0fac          ! Magnitude of the updraft precipitation conversion rate (conv17, contra9, and cldprpc) \f$[]\f$
-real :: ap_scale_cvsg     ! Convective variance in statistical cloud scheme (statcld5) \f$[]\f$
-real :: ap_csigma         ! Large-scale variance in statistical cloud scheme (statcld5) \f$[]\f$
-real :: ap_gamma          ! (scprp8, transc10)
-real :: ap_amu            ! lateral cloud mixing of shallow convection (scprp8) \f$[]\f$
-real :: ap_aphi           ! cloud-top mixing of shallow convection (scprp8) \f$[]\f$
-
-! Gravity wave drag
-real :: ap_gwd_fcrit      ! critical inverse Froude number (gwdfl17) \f$[unitless]\f$
+real :: ap_uicefac            ! Ice crystal fall velocity in microphysics (cond11) \f$[cm s$^{-1}]\f$
+real :: ap_facaut             ! Autoconversion in Microphysics (cond11) \f$[]\f$
+real :: ap_facacc             ! Accretion on cloud microphysics (cond11) \f$[]\f$
+real :: ap_cdnc_fac           ! -->parameters for cloud droplet distribution? (cond11) \f$[]\f$
+real :: ap_cdnc_exp           ! --> (cond11) \f$[]\f$
+real :: ap_scale_scmbf        ! Shallow convection cloud base mass flux, CBMF (evalsc3) \f$[]\f$ 
+real :: ap_weight             ! Downdraft evaporation efficiency (cldprpc) \f$[]\f$
+real*8 :: ap_fmax             ! maximum updraft fractional entrainment rate (cldprpc) \f$[]\f$
+real :: ap_alf                ! Prognostic closure limiting value of convective mass flux (closur10) \f$[]\f$
+real :: ap_taus1              ! Dissipation timescale (closur10) \f$[s]\f$
+real :: ap_c0fac              ! Magnitude of the updraft precipitation conversion rate (conv17, contra9, and cldprpc) \f$[]\f$ 
+real :: ap_scale_cvsg         ! Convective variance in statistical cloud scheme (statcld5) \f$[]\f$
+real :: ap_csigma             ! Large-scale variance in statistical cloud scheme (statcld5) \f$[]\f$
+real :: ap_gamma              ! (scprp8, transc10)
+real :: ap_amu                ! lateral cloud mixing of shallow convection (scprp8) \f$[]\f$
+real :: ap_aphi               ! cloud-top mixing of shallow convection (scprp8) \f$[]\f$
+real :: ap_deep_conv_vmasfc   ! virtual mass parameter (cldprpcaed.F90)
+real :: ap_deep_conv_dragfac  ! momentum drag factor caused by the vertical motions of the deep convection cells (cldprpcaed.F90)
+real :: ap_deep_conv_c0sund   ! inverse length scale to obtain conversion rates of water vapour to liquid (cldprpcaed.F90)
+real :: ap_deep_conv_qlthres  ! condensate mixing ratio threshold for precipitation production (cldprpcaed.F90)
+real :: ap_deep_conv_wrkthres ! minimal required energy for deep convection (closur10aed.F90)
+real :: ap_deep_conv_lambda   ! proportionality relating vertically integrated convective kinetic energy to mass base flux (closur10aed.F90)
+real :: ap_deep_conv_yp_pwr   ! power of the vertically integrated convective kinetic energy and how it relates to the mass base flux (closur10aed.F90)
+real :: ap_deep_conv_taudis   ! Dissipation time scale for fixed decay of convection (closur10aed.F90)
+real :: ap_deep_conv_tscalfac ! Sacling factor in dynamical depletion timescale of deep convection (closur10aed.F90)
+real :: ap_deep_conv_mfref    ! Reference mass flux for a deep convective cell (closur10aed.F90)
+real :: ap_deep_conv_depmin   ! Minimal deep convective cloud height in order to initiate the deep convection code (closur10aed.F90)
+  
+! Gravity wave drag 
+real :: ap_gwd_fcrit      ! critical inverse Froude number (gwdfl17) \f$[unitless]\f$                                 
 real :: ap_gwd_gphil      ! topographic sharpness parameter  (gwdfl17) \f$[]\f$
 real :: ap_gwd_cdblk2d    ! bulk drag coefficients for the 2D components of the sub-grid orography (gwdfl17) \f$[]\f$
 real :: ap_gwd_cdblk3d    ! bulk drag coefficients for the 3D components of the sub-grid orography (gwdfl17) \f$[]\f$
@@ -64,6 +75,9 @@ real :: ap_vrtdf_almc_min_land  ! Asymptotic cloudy mixing length over land (vrt
 real :: ap_vrtdf_almc_min_ocean ! Asymptotic cloudy mixing length over ocean (vrtdf22) \f$[m]\f$
 real :: ap_vrtdf_riinf          ! Asymptotic flux Richardson number for stability cut-off (vrtdf22) \f$[]\f$
 real :: ap_vrtdf_prandtl_max    ! Maximum Prandtl number (vrtdf22) \f$[]\f$
+real :: ap_vrtdftke_c0          ! Proportionality factor to relate surface Reynolds stresses to surface-layer TKE (vrtdftke) \f$[]\f$
+real :: ap_vrtdftke_an2min      ! (vrtdftke) \f$[]\f$
+real :: ap_vrtdftke_tkefmin     ! Minimal TKE-value (vrtdftke) \f$[m^{2} s^{-2}]\f$
 
 !--- Aerosols
 real :: ap_aero_cuscale              ! scale factor for wind stress threshold for dust emissions
@@ -101,6 +115,17 @@ namelist /adjustable_parm/ ap_uicefac,              &
                            ap_c0fac,                &
                            ap_amu,                  &
                            ap_aphi,                 &
+                           ap_deep_conv_vmasfc,     & 
+                           ap_deep_conv_dragfac,    & 
+                           ap_deep_conv_c0sund,     & 
+                           ap_deep_conv_qlthres,    &
+                           ap_deep_conv_wrkthres,   &
+                           ap_deep_conv_lambda,     &   
+                           ap_deep_conv_yp_pwr,     &   
+                           ap_deep_conv_taudis,     &   
+                           ap_deep_conv_tscalfac,   &
+                           ap_deep_conv_mfref,      &
+                           ap_deep_conv_depmin,     &    
                            ap_vrtdf_rkxmin,         &
                            ap_vrtdf_rkmn,           &
                            ap_vrtdf_rkhmin,         &
@@ -119,8 +144,11 @@ namelist /adjustable_parm/ ap_uicefac,              &
                            ap_gwd_cdblk3d,          &
                            ap_gamma,                &
                            ap_seaice_cons,          &
-                           ap_seaice_coni,          &
-                           ap_aero_cuscale
+                           ap_seaice_coni,          & 
+                           ap_aero_cuscale,         &
+                           ap_vrtdftke_c0,          &          
+                           ap_vrtdftke_an2min,      &     
+                           ap_vrtdftke_tkefmin    
 
 namelist /phys_debug/ print_phys_checksums
 

@@ -66,6 +66,9 @@ module agcm_types_mod
 ! Character string indicating the choice of the aeromx3data_resoln which indicates which level of interpolation lookup-table should be called
 ! for the optical properties of black carbon. Current possibilities are "LOW" for low resolution and "HIGH" for high resolution
    character (len=4)  :: aeromxdata_resoln
+! Character string indicating the choice of the deep convection scheme.
+! Options are ZM, AED (adaptive entrainment and detrainment)
+   character (len=4)  :: scheme_deep_conv
 
    contains
 
@@ -395,7 +398,9 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   !--- Set the default radiative transfer scheme
   character(len=16) :: scheme_rad = "RADDRIV10"     ! Other option is 'RADDRIV11'
   character(len=4)  :: aeromxdata_resoln = "LOW "   ! Other option is 'HIGH' (Default for PAM)
-
+  !--- Set the default deep convection sceheme
+  character(len=4)  :: scheme_deep_conv = "ZM"       ! Default is the Zhang-McFarlane scheme
+                         ! Other option is "AED" (adaptive entrainment and detrainment)
 
   namelist / phys_options / &
     carbon, ilaun, mam, cslm, transient_aerosol_emissions, emists, explvol, agcm_classic, &
@@ -404,7 +409,8 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
     specified_anncycle_co2_lowlev, decoupled_bgc_co2, decoupled_rad_co2, &
     decay_strat_aerosol, use_tke, solar_refraction, zero_thermal_source, &
     gas_chem, scheme_nogwd, scheme_rad, rad_flux_nstrm, with_2022_emissions, &
-    envelop, relax_lake, cslm_mod, use_gem, scheme_min_background_vrtdf, aeromxdata_resoln
+    envelop, relax_lake, cslm_mod, use_gem, scheme_min_background_vrtdf, aeromxdata_resoln, &
+    scheme_deep_conv
 
   rewind(nml_unit)
   read(nml_unit, nml=phys_options)
@@ -453,6 +459,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   self%scheme_min_background_vrtdf = scheme_min_background_vrtdf
   self%scheme_rad = scheme_rad
   self%aeromxdata_resoln = aeromxdata_resoln
+  self%scheme_deep_conv = scheme_deep_conv
   !
   ! * Consistency check for annual cycle CO2 in lowest level CPP directive.
   !

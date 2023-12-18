@@ -399,7 +399,6 @@
     !        * save i/o grids on file nupr every isbeg steps, if requested.
     !
     k=kount
-    call putgg(eco2pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ECO2"), 1)
     call putgg(fcoopak, lon1, ilat, khem, npgg, k, nupr, nc4to8("FCOO"), 1)
     call putgg(qfslpal, lon1, ilat, khem, npgg, k, nupr, nc4to8("QFSL"), 1)
     call putgg(qfsopal, lon1, ilat, khem, npgg, k, nupr, nc4to8("QFSO"), 1)
@@ -895,8 +894,6 @@
     !         * general lake fields.
     !
     call putgg(ldmxpak, lon1, ilat, khem, npgg, k, nupr,nc4to8("LDMX"), 1)
-    call putgg(lrimpak, lon1, ilat, khem, npgg, k, nupr,nc4to8("LRIM"), 1)
-    call putgg(lrinpak, lon1, ilat, khem, npgg, k, nupr,nc4to8("LRIN"), 1)
     call putgg(luimpak, lon1, ilat, khem, npgg, k, nupr,nc4to8("LUIM"), 1)
     call putgg(luinpak, lon1, ilat, khem, npgg, k, nupr,nc4to8("LUIN"), 1)
     call putgg(lzicpak, lon1, ilat, khem, npgg, k, nupr,nc4to8("LZIC"), 1)

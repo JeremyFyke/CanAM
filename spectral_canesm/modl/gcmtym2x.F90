@@ -3,8 +3,7 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine gcmtym2x(iday,kount,ndays,nsecs,kfinal,ktotal, &
-                          delt,incd,lday,sec2)
+subroutine gcmtym2x(iday,kount,ndays,nsecs,delt,incd,sec2)
   !
   !     * may 24/17 - m.lazare.  for conversion to xc40:
   !     *                        - replace "DTIME" by "CPU_TIME".
@@ -19,38 +18,37 @@ subroutine gcmtym2x(iday,kount,ndays,nsecs,kfinal,ktotal, &
   !     * kount = current timestep number
   !     * ndays = number of days elapsed since the start (kount=0).
   !     * nsecs = number of seconds elapsed in the current day.
-  !     * kfinal,ktotal = last step number of this job,run.
   !     * delt = model timestep length (seconds).
   !     * incd = iday progress switch.
-  !     * lday = date of next available physics grids.
+  !     * lday = date of next available physics grids (Julian calendar day of next first-day-of-month).
   !     * sec2 = current c.p. clock time
   !
+  use times_mod, only : lday
   implicit none
-  real :: cpsec
+  
   real, intent(inout) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
-  real :: hour
   integer, intent(inout) :: iday  !< Julian calendar day of year \f$[day]\f$
+  integer, intent(inout) :: incd
+  integer, intent(inout) :: kount  !< Current model timestep \f$[unitless]\f$
+  integer, intent(inout) :: ndays
+  integer, intent(inout) :: nsecs
+  real, intent(inout) :: sec2
+  
+  real :: cpsec
+  real :: hour
   integer :: idd
   integer :: ihh
   integer :: ihhold
   integer :: imdh
   integer :: imo
   integer :: imoprev
-  integer, intent(inout) :: incd
   integer :: isavdts
   integer :: iyear
   integer :: jumpd
-  integer, intent(inout) :: kfinal
-  integer, intent(inout) :: kount  !< Current model timestep \f$[unitless]\f$
-  integer, intent(inout) :: ktotal
-  integer, intent(inout) :: lday  !< Julian calendar day of next first-day-of-month \f$[day]\f$
   integer :: mday
   integer :: myrssti
-  integer, intent(inout) :: ndays
-  integer, intent(inout) :: nsecs
   integer :: nusecs
   real :: sec1
-  real, intent(inout) :: sec2
 
   real*4 , dimension(4) :: tarray !<
   integer*4 :: mynode !<
@@ -73,6 +71,12 @@ subroutine gcmtym2x(iday,kount,ndays,nsecs,kfinal,ktotal, &
   common /mpinfo/ mynode
   common /keeptim/ iyear,imdh,myrssti,isavdts
   !--------------------------------------------------------------------
+  if (incd/=0 .and. iday==lday) then
+  !
+  ! * get new lday value.
+  !
+     call getlday(lday,iday)
+  end if
   !     * calculate "OLD" value of hour.
   !     * incrememt kount by 1 and nsecs by delt.
   !
@@ -156,7 +160,7 @@ subroutine gcmtym2x(iday,kount,ndays,nsecs,kfinal,ktotal, &
         3x,'IDAY =',i4,49x,a3,i3,f8.2,' HRS')
   6020 format('0*** NEW PHYSICS FIELDS REQUIRED FOR DAY',i6)
   6030 format('0NEW IYEAR,IMDH = ',i5,5x,i6)
-end
+end subroutine gcmtym2x
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

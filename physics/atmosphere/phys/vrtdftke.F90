@@ -6,7 +6,7 @@
 subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
                     pbltrow, uerol,   ilmorol,                        &
                     cndrol,  deprol,  wsub,   rkmrol, rkhrol, rkqrol, &
-                    xlmtke,  tkeitm,  svar,   xlmrot, uvdts,  vvdts,  &
+                    xlmtke,  svar,    tkeitm, xlmrot, uvdts,  vvdts,  &
   !
   !    -------------- outputs or updated inputs are above this line,
   !    -------------- inputs are below.
@@ -19,7 +19,7 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
                     shj,   dsgj,   dshj,   cvsg,           &
                     ztmst,   delt,  ilg,    il1,    il2,   &
                     ntile,   ilev,  lev,  ntrac, itilvrt,  &
-                    xtrals_l, canam_mach_l)
+                    itkep, xtrals_l, canam_mach_l)
   !
   !     * calculate the tendencies of u,v,lwse,qt,x due to vertical diffusion.
   !     *
@@ -93,9 +93,9 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
   real, intent(inout), dimension(ilg,ilev) :: rkqrol !< Variable description\f$[units]\f$
 
   ! tkeprog
-  real, intent(inout), dimension(ilg,ilev)   :: tkeitm  !<
-  real, intent(inout), dimension(ilg,ilev)   :: xlmtke !<
-  real, intent(inout), dimension(ilg,ilev)   :: svar !<
+  real, intent(out),   dimension(ilg,ilev)   :: xlmtke !<
+  real, intent(out),   dimension(ilg,ilev)   :: svar !<
+  real, intent(inout), dimension(ilg,ilev,ntile) :: tkeitm  !<
   real, intent(inout), dimension(ilg,ilev,ntile) :: xlmrot !<
   !
   !     * input fields.
@@ -142,6 +142,7 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
   integer, intent(in)   :: lev   !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in)   :: ntrac   !< Total number of tracers in atmospheric model \f$[unitless]\f$
   integer, intent(in)   :: itilvrt   !< Switch to control tiling (0=disable. 1=enable) \f$[unitless]\f$
+  integer, intent(in)   :: itkep  !< Switch for diagnostic TKE=0, or prognostic TKE=1 \f$[unitless]\f$
   logical, intent(in)   :: xtrals_l    !< Switch to save extra cloud microphysic diagnostics \f$[unitless]\f$
   logical, intent(in)   :: canam_mach_l !< Switch to enable CanAM-MACH \f$[unitless]\f$
   !
@@ -283,8 +284,6 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
   integer, dimension(ilg) :: l_bnd !<
   integer, dimension(ilg) :: ifind_ent !<
 
-  ! p15 (tke switch for diagnostic=0, prognostic=1)
-  integer :: itkep !<
   !
   integer, dimension(ilg) :: ipbl !<
   integer, dimension(ilg) :: ipblc !<
@@ -516,13 +515,6 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
   real, parameter :: one = 1.
   !
   !---------------------------------------------------------------
-  ! itke
-  !
-  !     * note:!! ! In order to consider using ITKEP=1 (prognostic TKE):
-  !     *          1. must add prognostic tracer with name itke which must be tiled.
-  !
-  itkep = 0
-  
   ! Set the adjustable parameters
   c0_he=ap_vrtdftke_c0
   an2min=ap_vrtdftke_an2min
@@ -530,20 +522,13 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
   !*jun2018      entfac=0.30/(c0_he**1.5)
   entfac=0.7/(c0_he**1.5)
   !
-  !     * define a copy of input tkeitm, then initialize (xlm,tkem) for subsequent aggregation over tiles for output.
+  !     * initialize xlm for subsequent aggregation over tiles for output.
   !     * initialize svar for subsequent aggregation from sigma over tiles.
   !
   do l=1,ilev
     do il=il1,il2
       xlmtke (il,l)=0.
       svar(il,l)=0.
-      !
-      if (itkep==0) then
-        tkeitmin(il,l)=0.
-      else
-        tkeitmin(il,l)=tkeitm(il,l)
-      end if
-      tkeitm(il,l)=0.
     end do
   end do
   !
@@ -686,24 +671,24 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
         cdm (il) = cdmagg (il)
         gt  (il) = gtagg  (il)
         qg  (il) = qgagg  (il)
+        tkeitmx(il,:) = 0.0
+        xlmtkex(il,:) = 0.
       else
         hfs (il) = hfsrot (il,nt)
         qfs (il) = qfsrot (il,nt)
         cdm (il) = cdmrot (il,nt)
         gt  (il) = gtrot  (il,nt)
         qg  (il) = qgrot  (il,nt)
+        !
+        !     * initialize tke fields.
+        !
+        do l=1,ilev
+           xlmtkex(il,l) = xlmrot(il,l,nt)
+           tkeitmx(il,l) = tkeitm(il,l,nt)
+        end do
       end if
       faretot  = faretot + fare(il)
       !
-      !       * initialize tke fields.
-      !
-      do l=1,ilev
-        tkeitmx(il,l) = tkeitmin(il,l)
-        xlmtkex(il,l) = 0.
-        if (fare(il)>0.) then
-          xlmtkex(il,l) = xlmrot(il,l,nt)
-        end if
-      end do
     end do
     !
     !     * skip calculations if no tiled points in this pass.
@@ -1877,7 +1862,6 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
         chgv(il,l)  = chgv(il,l) + (v (il,l)-vio(il,l))*fare(il)
         !
         xlmtke(il,l)= xlmtke(il,l) + xlmtkex(il,l)*fare(il)
-        tkeitm(il,l)= tkeitm(il,l) + tkeitmx(il,l)*fare(il)
         svar  (il,l)= svar  (il,l) + sigma  (il,l)*fare(il)
         wsub(il,l)  = wsub(il,l) + wsubx(il,l)*fare(il)
         if (xtrals_l .or. canam_mach_l) then
@@ -1886,6 +1870,21 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
         end if
       end do
     end do
+    
+    if (itkep == 0) then
+      ! Aggregate diagnostic TKE array over the first index of the last rank of tkeitm
+       do l = 1,ilev
+          do il = il1, il2
+             tkeitm(il,l,1) = tkeitm(il,l,1) + tkeitmx(il,l)*fare(il)
+          end do
+       end do
+    else
+       do l = 1,ilev
+          do il = il1, il2
+             tkeitm(il, l, nt) = tkeitmx(il,l)
+          end do
+       end do
+    end if
     !
     !     * calculate the remaining aggregate fields.
     !

@@ -6,8 +6,7 @@
 module sdet_mod
   !
   !     this routine calculates for a given day the solar declination
-  !     and a ratio factor that modulates the solar constant. it also
-  !     calculates the month of which the day belong.
+  !     and a ratio factor that modulates the solar constant. 
   !     -----------------------------------------------------------------
   !
   !                       D  i  c  t  i  o  n  a  r  y
@@ -80,39 +79,14 @@ module sdet_mod
   !     -----------------------------------------------------------------
  contains
 
-  subroutine sdet4 (mnth, day)
+  subroutine sdet4 (day)
    implicit none
-   real, intent(inout) :: day
-   integer, intent(inout) :: mnth
+   real, intent(in) :: day
 
-   integer, dimension(12) :: month = [31,28,31,30,31,30,31,31,30,31,30,31]
-   integer :: jdy
-   integer :: jdyacc
-   integer :: jyr
-   integer :: l
-   integer :: lval
-   integer :: maxday
    real :: tanomal
    real :: tlambda
   !
   !     * all angles are in radians beyond here.
-  !
-   maxday = daypyr + 1.0e-2
-   jdy = day + 1.0e-2
-   jyr = jdy/maxday
-   jdy = jdy - jyr * maxday
-  !
-  !     * to keep all days which are multiple of 365 in december
-  !
-   if (jdy == 0) jdy = 365
-  !
-   jdyacc = 0
-   do l = 1,12
-      lval = l
-      jdyacc = jdyacc + month(l)
-      if (jdy <= jdyacc) exit
-   end do ! loop 251
-   mnth = lval
   !
   !     * get the true anomaly(tanomal) and the true longitude (tlambda).
   !

@@ -4,7 +4,7 @@
 !! @author Jiangnan Li
 !
 subroutine sw_cld_props4(taucsg, tauomc, tauomgc, tauomgc_4str, f2, f2_4str,    & !input
-                         wrka, wrkb,                                            & ! output
+                         wrka,                                                  & ! output
                          cld, wclw, wcli, radeqvw, radeqvi, taua, tauoma,       & ! input
                          tauomga, tauomga_4str, f1, anu, cldt, rmug, eta, isun, & ! input
                          use_mcica, cut, lengath, il1, il2, ilg, lay, ib, nstrm)  ! control
@@ -38,7 +38,6 @@ subroutine sw_cld_props4(taucsg, tauomc, tauomgc, tauomgc_4str, f2, f2_4str,    
   real, intent(out) , dimension(ilg,lay) :: f2_4str!< TAUOMGC times asymmetry factor \f$[1]\f$
 
   real, intent(out) , dimension(ilg) :: wrka!< Vertically integrated aerosol optical thickness \f$[1]\f$
-  real, intent(out) , dimension(ilg) :: wrkb!< Vertically integrated aerosol absorption thickness \f$[1]\f$
   !
   !     * input data.
   !
@@ -253,7 +252,7 @@ subroutine sw_cld_props4(taucsg, tauomc, tauomgc, tauomgc_4str, f2, f2_4str,    
   end do
   !
   wrka(1:lengath) = 0.
-  wrkb(1:lengath) = 0.
+!  wrkb(1:lengath) = 0.
   !
   do i = 1, lengath
     vi_taucs(i) = 0.
@@ -304,7 +303,7 @@ subroutine sw_cld_props4(taucsg, tauomc, tauomgc, tauomgc_4str, f2, f2_4str,    
       end if
       !
       wrka(i) = wrka(i) + taua(i,k)
-      wrkb(i) = wrkb(i) + x_cas * taucsi + taua(i,k)
+!      wrkb(i) = wrkb(i) + x_cas * taucsi + taua(i,k)
     end do
   end do
 

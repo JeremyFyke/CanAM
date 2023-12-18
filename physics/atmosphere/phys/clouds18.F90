@@ -20,17 +20,17 @@ subroutine clouds18(ccld, cld, rh, clw, cic, &
   !     * output arrays...
   !
 
-  real, intent(inout), dimension(ilg,lay) :: ccld !< Variable description \f$[units]\f$
-  real, intent(inout), dimension(ilg,lay) :: cld !< Variable description \f$[units]\f$
-  real, intent(inout), dimension(ilg,lay) :: rh !< Variable description \f$[units]\f$
-  real, intent(inout), dimension(ilg,lay) :: clw !< Variable description \f$[units]\f$
-  real, intent(inout), dimension(ilg,lay) :: cic !< Variable description \f$[units]\f$
-  real, intent(inout), dimension(ilg,lay) :: wcdw !< Variable description \f$[units]\f$
-  real, intent(inout), dimension(ilg,lay) :: wcdi !< Variable description \f$[units]\f$
-  real, intent(inout), dimension(ilg,lay) :: radeqvw !< Variable description \f$[units]\f$
-  real, intent(inout), dimension(ilg,lay) :: radeqvi !< Variable description \f$[units]\f$
-  real, intent(inout), dimension(ilg,lay) :: cldcdd !< Variable description \f$[units]\f$
-  real, intent(inout), dimension(ilg,lay) :: eta !< Variable description \f$[units]\f$
+  real, intent(out),   dimension(ilg,lay) :: ccld !< Variable description \f$[units]\f$
+  real, intent(out),   dimension(ilg,lay) :: cld !< Variable description \f$[units]\f$
+  real, intent(out),   dimension(ilg,lay) :: rh !< Variable description \f$[units]\f$
+  real, intent(out),   dimension(ilg,lay) :: clw !< Variable description \f$[units]\f$
+  real, intent(out),   dimension(ilg,lay) :: cic !< Variable description \f$[units]\f$
+  real, intent(out),   dimension(ilg,lay) :: wcdw !< Variable description \f$[units]\f$
+  real, intent(out),   dimension(ilg,lay) :: wcdi !< Variable description \f$[units]\f$
+  real, intent(out),   dimension(ilg,lay) :: radeqvw !< Variable description \f$[units]\f$
+  real, intent(out),   dimension(ilg,lay) :: radeqvi !< Variable description \f$[units]\f$
+  real, intent(out),   dimension(ilg,lay) :: cldcdd !< Variable description \f$[units]\f$
+  real, intent(out),   dimension(ilg,lay) :: eta !< Variable description \f$[units]\f$
 
   !     * input arrays...
 

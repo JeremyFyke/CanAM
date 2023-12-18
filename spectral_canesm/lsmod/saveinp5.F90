@@ -166,14 +166,14 @@
                         nc4to8("HLAK"),1)
      call putgg(llakpak,lon1,ilat,khem,npgg,k,nuinv, &
                         nc4to8("LLAK"),1)
+     call putgg(lrinpak,lon1,ilat,khem,npgg,k,nuinv, &
+                        nc4to8("LRIN"), 1)
      if (phys_options%cslm) then
         call putgg(nlklpak,lon1,ilat,khem,npgg,k,nuinv, &
                    nc4to8("NLAK"),1)
      end if
      call putgg(flndpak,lon1,ilat,khem,npgg,k,nuinv, &
                         nc4to8("FLND"),1)
-     call putgg(gicnpak,lon1,ilat,khem,npgg,k,nuinv, &
-                        nc4to8("GICN"),1)
   end if
   !
   !     * save spectral fields every issp timesteps.
@@ -262,8 +262,6 @@
     do l=1,ilev
       call putgg(cldpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
                          nc4to8(" CLD"),lh(l))
-      call putgg(tacnpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
-                         nc4to8("TACN"),lh(l))
       call putgg(rhpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
                          nc4to8("  RH"),lh(l))
       call putgg(clwpak(1,l),lon1,ilat,khem,npgg,k,nupr, &

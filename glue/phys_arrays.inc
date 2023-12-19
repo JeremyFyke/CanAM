@@ -226,13 +226,13 @@ IF_BLOCK(options%use_tke)
   MKARR2DN(xlmrow,           xlmpak,               ILG,ILEV              ,  XLM, Mixing length aggregated over all tiles [m]                                            ,  v, 0, 0, )
   MKARR2DN(svarrow,          svarpak,              ILG,ILEV              , SVAR, Standard deviation  of the Mellors supersaturation {defined in statcld5} [Kg/Kg]       ,  v, 0, 0, )
   MKARR3DN(xlmrot,           xlmpat,               ILG,ILEV,IM           , XLMx, Mixing length for each tile [m]                                                        ,  p, 0, 1, )
-!  MKARR2DN(tkemrot,          tkempat,              ILG,ILEV,IM           , TKEx, Tiled turbulent kinetic energy per unit mass [m^2/s^2]                                 ,  p, 0, 1, )
+!  MKARR3DN(tkemrot,          tkempat,              ILG,ILEV,IM           , TKEx, Tiled turbulent kinetic energy per unit mass [m^2/s^2]                                 ,  p, 0, 1, )
 IF_BLOCK_END
   !
   !     deep convection additional fields
   !
-  MKARR1DN(rscalrol,         rscalpal,             ILG                   , RSCL, Scaling of mass flux in deep convection [dimensionless]                                ,  p, 0, )
-  MKARR1DN(cbmsrol,          cbmspal,              ILG                   , CBMS, Cloud-base mass flux in shallow convection [kg m-2 s-1]                                ,  p, 0, )
+  MKARR1DN(rscalrol,         rscalpal,             ILG                   , RSCL, Scaling of mass flux in deep convection [dimensionless]                                ,  p, 0, 0, )
+  MKARR1DN(cbmsrol,          cbmspal,              ILG                   , CBMS, Cloud-base mass flux in shallow convection [kg m-2 s-1]                                ,  p, 0, 0, )
   !
   !     instantaneous variables for sampling
   !

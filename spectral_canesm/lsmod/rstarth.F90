@@ -483,7 +483,7 @@ module restart_mod
              if (kk>=0) call print_ibufbad(lwrk(3), -1)
              backspace (lu)
              if (lwrk(3) /= nam) then
-               write(6,*) 'RSTARTEH: X0',n,' not in restart file.'
+               write(6,*) 'RSTARTH: X0',n,' not in restart file.'
                write(6,*) 'Setting all tracers to zero.'
                do nax=1,ntraca
                  nx=indxa(nax)
@@ -721,17 +721,28 @@ module restart_mod
     ibuf(3) = nc4to8("TSFS")
     call rpkphs4(lu,tsfspat,ntl4,ibuf,lonsl,nlat,ilat,lev,lct)
 
-    if(phys_options%use_tke) then
-        do n=1,im
-          call name2(nam,'XLM',n)
-          ibuf(3) = nam
-          call rpkphs4(lu, xlmpat(1,1,n),ilev,ibuf,lonsl,nlat,ilat,lev,lh)
+    if (phys_options%use_tke) then
+       call fbuffin (-lu,lwrk,-8,kk,klen)
+       if (kk>=0) call print_ibufbad(lwrk(3), -4)
+       backspace (lu)
+       if (lwrk(3)/=nc4to8("XLM1")) then
+          write(6,*) 'RSTARTH: TKE MIXING LENGTH VARIABLES not in restart file.'
+          write(6,*) 'Setting to zero.'
+          xlmpat = 0.
+       !
+       else
+       !
+          do n=1,im
+            call name2(nam,'XLM',n)
+            ibuf(3) = nam
+            call rpkphs4(lu, xlmpat(1,1,n),ilev,ibuf,lonsl,nlat,ilat,lev,lh)
           
-!          call name2(nam,'TKE',n)
-!          ibuf(3) = nam
-!          call rpkphs4(lu, tkempat(1,1,n),ilev,ibuf,lonsl,nlat,ilat,lev,lh)
-        end do
-    endif
+!            call name2(nam,'TKE',n)
+!            ibuf(3) = nam
+!            call rpkphs4(lu, tkempat(1,1,n),ilev,ibuf,lonsl,nlat,ilat,lev,lh)
+          end do
+       end if
+    end if
 
     ibuf(3) = nc4to8("FLND")
     call rpkphs4(lu,flndpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)

@@ -19,12 +19,12 @@
   use chem_params_mod,  only : nchdg, nvdep, nwflx
   use agcm_types_mod,   only : phys_options
   use agcm_types_mod,   only : phys_diag
+  use agcm_config_mod,  only : agcm_options
 
   implicit none
 
   integer, intent(in)    :: inp
   integer, intent(in)    :: inm
-  integer, intent(in)    :: idiv
   integer, intent(in)    :: ijpak
   integer, intent(in)    :: ijpakz
   integer, intent(in)    :: itrac
@@ -33,6 +33,7 @@
   integer, intent(in)    :: kount
   integer, intent(in)    :: lon1
   integer, intent(in)    :: mynode
+  logical, intent(in)    :: idiv
   real,    intent(in)    :: rhow
   real,    intent(in)    :: rlim
   real,    dimension(ngll), intent(in) :: gll !< Variable description\f$[units]\f$
@@ -63,6 +64,7 @@
   integer :: m
   integer :: n
   integer :: ii
+  integer :: ijpakx
   integer :: isf
   integer :: isg
   integer :: ntbs
@@ -95,7 +97,7 @@
                ijpak,lon1,nlat,gll)
 
   call getspex (nusp,phis,ps, t ,p,c,es,la,lm,ilev,levspec, &
-                ls,lh,idiv,latotal,lmtotal,lsrtotal,gll)
+                ls,lh,idiv,latotal,lmtotal,lsrtotal)
   !
   ! * Initialize tracer fields about to be read.
   ! * Then read from start file if not using surface input.
@@ -105,7 +107,7 @@
   if (itrinit /= 0) then
     if (ntraca > 0)  then
       call getrac4 (nusp,trac,la,lm,ilev,lh,itrac,ntrac,ntraca, &
-                    indxa,latotal,lmtotal,lsrtotal,gll)
+                    indxa,latotal,lmtotal,lsrtotal)
     end if
     !
     if (ntracn > 0) then
@@ -189,19 +191,20 @@
 !     * important !! !! THE USER MUST HAND-CODE CHANGES HERE
 !     *               when tiling changes !! !
 !
+  ijpakx = lonsl * ilat
   do n = 1,ntld
-    farepat(:,n) = flndpak(:)
+    farepat(1:ijpakx,n) = flndpak(1:ijpakx)
   end do
 !
   if (ntlk > 0) then
      if (iulak > 0) then
-        farepat(:, iulak) = flkupak(:)
+        farepat(1:ijpakx, iulak) = flkupak(1:ijpakx)
      end if
      if (irlwt > 0) then
-        farepat(:, irlwt) = (1. - lrinpak(:)) * flkrpak(:)
+        farepat(1:ijpakx, irlwt) = (1. - lrinpak(1:ijpakx)) * flkrpak(1:ijpakx)
      end if
      if (irlic > 0) then
-        farepat(:, irlic) = lrinpak(:) * flkrpak(:)
+        farepat(1:ijpakx, irlic) = lrinpak(1:ijpakx) * flkrpak(1:ijpakx)
      end if
      if ((iulak + irlwt + irlic) <= 0) then
         call xit('INIT12', - 4)
@@ -209,6 +212,9 @@
   !
      ldmxpak = 0.
      lzicpak = 0.
+     do i = 1,lonsl * ilat
+        if (flkupak(i) /= 0.) lzicpak(i) = luimpak(i) / 913.
+     end do
      if (phys_options%cslm) then
         delupak = 0.
         dtmppak = 0.
@@ -217,34 +223,33 @@
         nlklpak = 0.
         rhompak = 0.
         t0lkpak = 0.
+        tslkpak = 0.
         tkelpak = 0.
         do l = 1,nlklm
           tlakpak(:,l) = 0.
         end do
-     end if
-     where (flkupak /= 0.) lzicpak = luimpak/913.
-     if (phys_options%cslm) then
-        where (flkupak /= 0.)
-          nlklpak = real(nint(hlakpak/0.50))    ! delzlk=0.5
-          delupak = 0.
-          t0lkpak = max(gtpak,277.16)
-          tkelpak = 1.0e-12                ! tkemin=1.0e-12
-          ldmxpak(:) = 0.5 * nint(nlklpak(:)) - 1
-          dtmppak = 0.
+        !
+        do i = 1,lonsl * ilat
+          if (flkupak(i) /= 0.) then
+             nlklpak(i) = real(nint(hlakpak(i)/0.50))    ! delzlk=0.5
+             delupak(i) = 0.
+             t0lkpak(i) = max(gtpak(i), 277.16)
+             tslkpak(i) = max(gtpak(i), 277.16)
+             tkelpak(i) = 1.0e-12                ! tkemin=1.0e-12
+             ldmxpak(i) = 0.5 * nint(nlklpak(i)) - 1
+             dtmppak(i) = 0.
 !
-!         * initial mixed layer temp (celsius), density, expansivity,
-!         * and reduced gravity
+!            * initial mixed layer temp (celsius), density, expansivity,
+!            * and reduced gravity
 !
-          rhompak(:) = 999.975 * &
-                (1. - 8.2545e-6 * ((t0lkpak(:) - tfrez) - 3.9816) * &
-                ((t0lkpak(:) - tfrez) - 3.9816))
-          expwpak(:) = - 1.0 * ( - 2. * 999.975 * 8.2545e-6 * &
-                ((t0lkpak(:) - tfrez) - 3.9816))/rhompak(:)
-          gredpak(:) = grav * abs(rhow - rhompak(:))/rhow
-        end where
-     end if
-
-     if (phys_options%cslm) then
+             rhompak(i) = 999.975 * &
+                   (1. - 8.2545e-6 * ((t0lkpak(i) - tfrez) - 3.9816) * &
+                   ((t0lkpak(i) - tfrez) - 3.9816))
+             expwpak(i) = - 1.0 * ( - 2. * 999.975 * 8.2545e-6 * &
+                   ((t0lkpak(i) - tfrez) - 3.9816))/rhompak(i)
+             gredpak(i) = grav * abs(rhow - rhompak(i))/rhow
+          end if
+        end do
 !
 !       * abort conditions for cslm.
 !
@@ -269,12 +274,12 @@
   end if ! ntlk>0
 !
   if (iowat > 0) then
-     farepat(:, iowat) = (1. - sicnpak(:)) * &
-                           (1. - flndpak(:) - flkupak(:) - flkrpak(:))
+     farepat(1:ijpakx, iowat) = (1. - sicnpak(1:ijpakx)) * &
+                           (1. - flndpak(1:ijpakx) - flkupak(1:ijpakx) - flkrpak(1:ijpakx))
   end if
   if (iosic > 0) then
-     farepat(:, iosic) = sicnpak(:) * &
-                           (1. - flndpak(:) - flkupak(:) - flkrpak(:))
+     farepat(1:ijpakx, iosic) = sicnpak(1:ijpakx) * &
+                           (1. - flndpak(1:ijpakx) - flkupak(1:ijpakx) - flkrpak(1:ijpakx))
   end if
   if ((iowat + iosic) <= 0) then
       call xit('INIT12', - 1)
@@ -302,27 +307,32 @@
 !      end if
 !-------------------------------------------------------------
 !
-  where (sandpat(:,1,1) == - 4. .and. snopak > 60.) snopak = 60.
+  do i = 1, ijpakx
+     if (sandpat(i, 1, 1) == -4 .and. snopak(i) > 60.0) &
+        snopak(i) = 60.0
+  end do
 !
 !     * zero out values of sno below 1.e-3.
 !
-  where (snopak > 1.e-3)
-    rhonpak = 300.
-    anpak = 0.84
-    fnpak = 1.
-    refpak = 5.45256270447e-05
-    bcsnpak = 0.
-  else where
-    snopak = 0.
-    rhonpak = 0.
-    anpak = 0.
-    fnpak = 0.
-    refpak = 0.
-    bcsnpak = 0.
-  end where
+  do i = 1, ijpakx
+     if (snopak(i) > 1.e-3) then
+        rhonpak (i)= 300.
+        anpak(i) = 0.84
+        fnpak(i) = 1.
+        refpak(i) = 5.45256270447e-05
+        bcsnpak(i) = 0.
+     else
+        snopak(i) = 0.
+        rhonpak(i) = 0.
+        anpak(i) = 0.
+        fnpak(i) = 0.
+        refpak(i) = 0.
+        bcsnpak(i) = 0.
+     end if
+  end do
   emispak = 1.
   !
-  tnpak = min(gtpak,tzeroc)
+  tnpak(1:ijpakx) = min(gtpak(1:ijpakx), tzeroc)
   !
   do i = 1,lonsl * ilat
     !
@@ -375,25 +385,27 @@
   !
   !     * Initialization of grid-average (untiled) albedoes.
   !
-  where (sicnpak >= 0.15 .or. snopak > 0.)
-    salbpal(:,1) = 0.778
-    salbpal(:,2) = 0.443
-    salbpal(:,3) = 0.055
-    salbpal(:,4) = 0.036
-    csalpal(:,1) = 0.778
-    csalpal(:,2) = 0.443
-    csalpal(:,3) = 0.055
-    csalpal(:,4) = 0.036
-  elsewhere
-    salbpal(:,1) = 0.15
-    salbpal(:,2) = 0.15
-    salbpal(:,3) = 0.15
-    salbpal(:,4) = 0.15
-    csalpal(:,1) = 0.15
-    csalpal(:,2) = 0.15
-    csalpal(:,3) = 0.15
-    csalpal(:,4) = 0.15
-  end where
+  do i = 1, ijpakx
+     if (sicnpak(i) >= 0.15 .or. snopak(i) > 0.) then
+        salbpal(i,1) = 0.778
+        salbpal(i,2) = 0.443
+        salbpal(i,3) = 0.055
+        salbpal(i,4) = 0.036
+        csalpal(i,1) = 0.778
+        csalpal(i,2) = 0.443
+        csalpal(i,3) = 0.055
+        csalpal(i,4) = 0.036
+     else
+        salbpal(i,1) = 0.15
+        salbpal(i,2) = 0.15
+        salbpal(i,3) = 0.15
+        salbpal(i,4) = 0.15
+        csalpal(i,1) = 0.15
+        csalpal(i,2) = 0.15
+        csalpal(i,3) = 0.15
+        csalpal(i,4) = 0.15
+     end if
+  end do
   !
   !     * other tiled fields which exist over all tiles.
   !
@@ -549,15 +561,19 @@
   !
   !     * set tt for glaciers.
   !
-  where(sandpat(:,:,1) == - 4.) ttpat = - 2.
+  do m = 1, ntld
+    do i = 1,lonsl * ilat
+       if (sandpat(i,m,1) == - 4.) ttpat(i, m) = - 2.
+    end do
+  end do
   !
   !     * initialize the bedrock temperature, the temperature and humidity
   !     * of the air in the canopy space, and the vegetation canopy mass.
   !
-  tbaspat = tgpat(:,:,ignd)
-  tavpat = tvpat
-  qavpat = 0.5e-4
-  mvpat = 0.
+  tbaspat(1:ijpakx,:) = tgpat(1:ijpakx,:,ignd)
+  tavpat(1:ijpakx,:) = tvpat(1:ijpakx,:)
+  qavpat(1:ijpakx,:) = 0.5e-4
+  mvpat(1:ijpakx,:) = 0.
   !
   !     * initialize the temperature of the ground/snow surface
   !     * for each of the 4 subareas.
@@ -568,9 +584,9 @@
   !
   pbltpak = real(ilev)
   tcvpak  = real(ilev)
-  gtapak  = gtpak
-  stmxpak = gtpak
-  stmnpak = gtpak
+  gtapak(1:ijpakx)  = gtpak(1:ijpakx)
+  stmxpak(1:ijpakx) = gtpak(1:ijpakx)
+  stmnpak(1:ijpakx) = gtpak(1:ijpakx)
   !----------------------------------------------------------------------
   !
   !     * initialize remaining packed arrays to zero.
@@ -734,6 +750,7 @@
     call pkzeros2(xsrfpal(1,n)  ,ijpak,   1)
     call pkzeros2(xtpfpam(1,n)  ,ijpak,   1)
     call pkzeros2(xtphpam(1,n)  ,ijpak,   1)
+    call pkzeros2(xtvipak(1,n)  ,ijpak,   1)
     call pkzeros2(xtvipam(1,n)  ,ijpak,   1)
     call pkzeros2(xtptpam(1,n)  ,ijpak,   1)
     call pkzeros2(xwf0pal(1,1,n),ijpak,ilev)
@@ -819,18 +836,17 @@
       end if
     end if
 
-    if (phys_options%gas_chem) then
-      call pkzeros2 (wflxpak, ijpak,  nwflx)
-      call pkzeros2 (vddppak, ijpak,  nvdep)
-      call pkzeros2 (elnipak, ijpak,      1)
-      call pkzeros2 (elcgpak, ijpak,      1)
-      call pkzeros2 (elccpak, ijpak,      1)
-      call pkzeros2 (chdgpak, ijpak, nchdg*ilev)
-      call pkzeros2 (csadpak, ijpak, 2*ilev)
-      call pkzeros2 (avsppak, ijpak,      1)
-      call pkzeros2 (chltpak, ijpak,  ntrac)
-      call pkzeros2 (chlspak, ijpak,  ntrac)
-      call pkzeros2 (cmhfpak, ijpak,   ilev)
+    ! Initialize river routing fields
+    if (agcm_options%agcm_river_routing) then
+       ygwogrd = 0.0
+       ygwsgrd = 0.0
+       yswigrd = 0.0
+       yswogrd = 0.0
+       yswsgrd = 0.0
+       ydepgrd = 0.0
+       rvelgrd = 0.0
+       foulgrd = 0.0
+       rivogrd = 0.0
     end if
 
   return

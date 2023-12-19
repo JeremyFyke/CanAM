@@ -7,7 +7,7 @@
 !! @author Norm McFarlane, John Scinocca
 !
 subroutine buoyana(z,p,pf,t,q,pressg,ilev,ilevm,ilg,il1,il2, &
-                   msg,maxi,lcl,lnb,lpbl,tl,cape,capep, &
+                   msg,maxi,lcl,lnb,lpbl,tl,cape,capep,capex, &
                    tc,qstc,hmn,pblt)
   !
   !     * nov 24/2006 - m.lazare.    - calls new tincld3 instead of tincld2.
@@ -51,6 +51,7 @@ subroutine buoyana(z,p,pf,t,q,pressg,ilev,ilevm,ilg,il1,il2, &
   real, intent(inout), dimension(ilg) :: cape !< Convective available potential energy defined to include the entire region between
                                  !! the MAXI level and the LNBVariable description \f$[J/kg]\f$
   real, intent(inout), dimension(ilg) :: capep !< The contribution to the value of CAPE associated with the region above the LCL \f$[J/kg]\f$
+  real, intent(inout), dimension(ilg) :: capex !< standard CAPE for lightning \f$[J/kg]\f$
   real, intent(in)   , dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
   real, intent(in)   , dimension(ilg) :: pblt !< Index of the level closest to the top of the boundary layer \f$[1]\f$
 
@@ -111,6 +112,7 @@ subroutine buoyana(z,p,pf,t,q,pressg,ilev,ilevm,ilg,il1,il2, &
     maxgr(il) = 9.e+20
     cape (il) = 0.
     capep(il) = 0.
+    capex(il) = 0.
   end do ! loop 20
   !
   do l = 1,ilev
@@ -273,6 +275,7 @@ subroutine buoyana(z,p,pf,t,q,pressg,ilev,ilevm,ilg,il1,il2, &
       if (idoc(il) /= 0 .and. l < maxi(il) .and. l >= lnb(il)) then
         cape(il) = cape(il) + fact(il,l)
         if (l <= lcl(il) ) capep(il) = capep(il) + fact(il,l)
+	if (fact(il,l) >= 0. ) capex(il) = capex(il) + fact(il,l)
       end if
     end do
   end do ! loop 600

@@ -11,10 +11,10 @@
 
  contains
  subroutine vrtdf(pa, xrow, qrow, throw, urow, vrow, tfrow, tsgb, utg, vtg,        &
-                  pressg, shj, shtj, sgj, sgbj, shtxkj, shxkj, dsgj, dshj, dzth,   &
+                  pressg, shj, shtj, sgj, sgbj, shtxkj, shxkj, dsgj, dshj, dpog,   &
                   utendcv, utendgw, vtendcv, vtendgw, zclf, wsub,                  &
                   zspd, qgrot, cdmrot, qfsrot, hfsrot, qgrow, cdm, qfsrol, hfsrol, &
-                  iowat, iosic, ipam, saverad, savebeg, dtadv, il1, il2, ilg)
+                  iowat, iosic, saverad, savebeg, dtadv, il1, il2, ilg)
 !
   use agcm_types_mod,   only: phys_arrays_type
   use agcm_types_mod,   only: phys_options
@@ -22,6 +22,7 @@
   use psizes_19,        only: ilev, ntrac, im
   use times_mod,        only: delt
   use phys_consts,      only: grav
+
   implicit none
 
   real,    intent(in) :: dtadv   !< Advective timestep for atmospheric model \f$[seconds]\f$
@@ -30,7 +31,6 @@
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: ipam  !<
   integer, intent(in) :: iowat !< Open water surface tile index \f$[unitless]\f$
   integer, intent(in) :: iosic !< Sea-ice tile index \f$[unitless]\f$
 
@@ -49,9 +49,9 @@
   real, intent(in),    dimension(ilg,ilev)   :: sgbj   !< Eta-level for base of momentum layers \f$[unitless]\f$
   real, intent(in),    dimension(ilg,ilev+1) :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
   real, intent(in),    dimension(ilg,ilev)   :: shj    !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
-  real, intent(in),    dimension(ilg,ilev)   :: dshj !< Thickness of thermodynamic layers in eta  coordinates \f$[unitless]\f$
+  real, intent(in),    dimension(ilg,ilev)   :: dshj   !< Thickness of thermodynamic layers in eta  coordinates \f$[unitless]\f$
   real, intent(in),    dimension(ilg,ilev)   :: dsgj   !< Thickness of momentum layers in eta coordinates \f$[unitless]\f$
-  real, intent(in),    dimension(ilg,ilev)   :: dzth !< Thickness of thermodynamic layers in height coordinates \f$[m]\f$
+  real, intent(in),    dimension(ilg,ilev)   :: dpog   !< Mass of air in grid cell area \f$[kg/m2]\f$
   real, intent(in),    dimension(ilg,ilev)   :: shtxkj !< sigma**(rgas/cpres) at layers tops \f$[unitless]\f$
   real, intent(in),    dimension(ilg,ilev)   :: shxkj !< sigma**(rgas/cpres) at layers centres \f$[unitless]\f$
 
@@ -70,7 +70,7 @@
   real, intent(in),    dimension(ilg)        :: cdm    !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg)        :: qfsrol !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg)        :: hfsrol !< Variable description\f$[units]\f$
-  real, intent(in),    dimension(ilg)        :: zspd   !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg)        :: zspd   !< wind speed at lowest model level sqrt(u**2+v**2) \f$[m s-1]\f$
 
 
   real    :: dtodt
@@ -151,18 +151,19 @@
                   pa%almxrow, pa%almcrow, pa%pbltrow, uerox, ilmorox,    &
                   cndrox, deprox, wsub, pa%rkmrol, pa%rkhrol, pa%rkqrol, &
 
+
      !-------- outputs or updated inputs are above this line,
      !-------- inputs are below.
 
-                  pa%gtrot, qgrot, cdmrot, qfsrot, hfsrot,    &
-                  pa%gtrow, qgrow, cdm, qfsrol, hfsrol,       &
-                  pa%farerot, pressg, zspd, pa%flndrow,       &
-                  pa%cqfxrow, pa%chfxrow, tsgb, tfrow,        &
-                  utendcv, vtendcv, utendgw, vtendgw,         &
-                  sgj, sgbj, shtxkj, shxkj, shtj, shj,        &
-                  dsgj, dshj, pa%cvsgrow, zclf, iowat, iosic, &
-                  dtadv, ilg, il1, il2, im, ilev, ilev+1,     &
-                  ntrac, ipam, &
+                  pa%gtrot, qgrot, cdmrot, qfsrot, hfsrot,            &
+                  pa%gtrow, qgrow, cdm, qfsrol, hfsrol,               &
+                  pa%farerot, pressg, zspd, pa%flndrow,               &
+                  pa%cqfxrow, pa%chfxrow, tsgb, tfrow,                &
+                  utendcv, vtendcv, utendgw, vtendgw,                 &
+                  sgj, sgbj, shtxkj, shxkj, shtj, shj,                &
+                  dsgj, dshj, pa%cvsgrow, zclf, iowat, iosic,         &
+                  dtadv, ilg, il1, il2, im, ilev, ilev+1,             &
+                  ntrac, phys_options%pla,                            &
                   phys_diag%xtrals, phys_diag%canam_mach, saverad, savebeg)
   end if
 !
@@ -173,9 +174,13 @@
 !
   if (phys_diag%canam_mach) then
      do il = il1,il2
-        pa%uerol(il)   = uerox(il)
         pa%ilmorol(il) = ilmorox(il)
+        pa%uerol(il)   = uerox(il)
      end do
+  end if
+
+
+  if (phys_diag%canam_mach) then
 !
 !     * sum up sampled condensation and deposition contributions from microphysics and vertical diffusion.
 !
@@ -194,8 +199,8 @@
         do il = il1, il2
            pa%cndrow (il,jk) = pa%cndrow(il,jk) + cndrox(il,jk) * saverad
            pa%deprow (il,jk) = pa%deprow(il,jk) + deprox(il,jk) * saverad
-           pa%vcndrow(il) = pa%vcndrow(il) + dzth(il,jk) * cndrox(il,jk) * saverad
-           pa%vdeprow(il) = pa%vdeprow(il) + dzth(il,jk) * deprox(il,jk) * saverad
+           pa%vcndrow(il) = pa%vcndrow(il) + dpog(il,jk) * cndrox(il,jk) * saverad
+           pa%vdeprow(il) = pa%vdeprow(il) + dpog(il,jk) * deprox(il,jk) * saverad
         end do
      end do
   end if

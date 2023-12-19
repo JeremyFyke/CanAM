@@ -13,15 +13,19 @@ subroutine ctm2sec(cyear,cday,csec,sec)
 
   integer  :: m !<
 
-  real, intent(in)     :: cyear !<
-  real, intent(in)     :: cday !<
-  real, intent(in)     :: csec !<
-  real*8, intent(inout)     :: sec !<
+  real, intent(in)    :: cyear !<
+  real, intent(in)    :: cday !<
+  real, intent(in)    :: csec !<
+  real*8, intent(out) :: sec !<
 
-  call timeck(cyear,cday,csec,1)
+  ! * Add the following temporary variables to "intent" specifications in timeck
+  real :: cyear_tmp, cday_tmp, csec_tmp
+
+  cyear_tmp = cyear; cday_tmp = cday; csec_tmp = csec
+  call timeck(cyear_tmp, cday_tmp, csec_tmp, 1)
 
   sec = real(csec,kind=8) + &
             (real(cday,kind=8)-1.+(real(cyear,kind=8)-1.)*365.)*86400.
 
   return
-end
+end subroutine ctm2sec

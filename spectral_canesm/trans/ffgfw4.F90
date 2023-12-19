@@ -3,7 +3,7 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine ffgfw4 (ilg,fc,ilh,ir,lon,wrk,ilev,ifax,trigs)
+subroutine ffgfw4 (ilg,fc,ilh,ir,lon,ilev,ifax,trigs)
   !
   !     * aug 01/03 - m.lazare. - generalized using "MAXLOT" passed in
   !     *                         common block, instead of hard-coded
@@ -23,11 +23,9 @@ subroutine ffgfw4 (ilg,fc,ilh,ir,lon,wrk,ilev,ifax,trigs)
   !     *         actually fc is declared real :: for convenience.
   !     * ir    = maximum east-west wave number (m=0,ir),
   !     * lon   = number of distinct longitudes,
-  !     * wrk   = work space,
   !     * ilev  = number of levels.
   !
   implicit none
-  integer :: i
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: ilh
@@ -35,7 +33,6 @@ subroutine ffgfw4 (ilg,fc,ilh,ir,lon,wrk,ilev,ifax,trigs)
   integer, intent(in) :: lon
 
   real, intent(inout), dimension(ilg,ilev) :: fc !< Variable description\f$[units]\f$
-  real, intent(in) :: wrk(ilg*maxlot) !< Variable description\f$[units]\f$
   real, intent(in), dimension(lon) :: trigs !< Variable description\f$[units]\f$
   integer, intent(in) :: ifax(*) !< Variable description\f$[units]\f$
   !==================================================================
@@ -51,9 +48,10 @@ subroutine ffgfw4 (ilg,fc,ilh,ir,lon,wrk,ilev,ifax,trigs)
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
+  integer :: i
   integer :: inc
   integer :: ir121
-  integer :: isign
+  integer :: iisign
   integer :: l
   integer :: length
   integer :: maxlot
@@ -64,7 +62,7 @@ subroutine ffgfw4 (ilg,fc,ilh,ir,lon,wrk,ilev,ifax,trigs)
 
   common /itrans/ maxlot
   !-----------------------------------------------------------------
-  isign = +1
+  iisign = +1
   inc   =  1
   ir121 =  (ir+1)*2 +1
   if (ilg<lon+2) call xit('FFGFW4',-1)
@@ -97,7 +95,8 @@ subroutine ffgfw4 (ilg,fc,ilh,ir,lon,wrk,ilev,ifax,trigs)
   !     * do the fourier transforms.
   !
   do n=1,ntimes
-    call vfft3(fc(1,nstart),wrk,trigs,ifax,inc,ilg,lon,length,isign)
+!    fc_ptr(1:ilg, 1:length) => fc(1:ilg, nstart:nstart+length-1)
+    call vfft3(fc(1,nstart),trigs,ifax,inc,ilg,lon,length,iisign)
     nstart=nstart+length
     length=maxlot
   end do ! loop 300

@@ -13,7 +13,7 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
                   xct,neqp,xcta,xga,sc,rhoa,amhval, &
                   rgas,tvfa,gamma,dadzf,wrk,afmax, &
                   iskip,phsrow,ishall,lsvchem, &
-                  dct,dzo,dto,qlwc,scdn,ipam,  &
+                  dct,dzo,dto,qlwc,scdn,switch_pla,  &
   ! Optional; used when gas-phase chemistry is active:
                   aqfrac, chnrya, chnryb, switch_gas_chem)
 
@@ -71,13 +71,13 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   integer, intent(in) :: ilgg    !< Total number of gathered atmospheric columns with shallow convection \f$[unitless]\f$
   integer, intent(in) :: inh3
   integer, intent(in) :: io3
-  integer, intent(in) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
   integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer, intent(in) :: msg
   integer, intent(in) :: neqp
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   integer, intent(in) :: ntraca    !< Total number of tracers in convection (sulfur cycle, convective momentum drag plus prognostic tracers) \f$[unitless]\f$
   logical, intent(in) :: lsvchem  !< Switch to save extra chemistry diagnostics \f$[unitless]\f$
+  logical, intent(in) :: switch_pla !< Switch to use PAM or bulk aerosol scheme \f$[unitless]\f$
   logical, intent(in) :: switch_gas_chem  !< Switch for gas-phase chemistry \f$[unitless]\f$
   real, intent(in) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
   real, intent(in) :: rrl
@@ -856,7 +856,7 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
         ath = pe(il,l) - (alpha(il,l)/(1. + alpha(il,l))) &
               * pd(il,l)
         !
-        if (ipam == 0) then
+        if (.not. switch_pla) then
           zrho0 = 100. * pf(il,l)/(rgas * tfe(il,l))
           cso4 = xct(il,l,iso4) * so4mass * zrho0 * 1.e+09
           css = xct(il,l,issa) * ssamass * zrho0 * 1.e+09 &
@@ -1115,7 +1115,7 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
     !      *** non-reactive tracers.
     !
     do n = 1,ntrac
-      if (ipam == 0) then
+      if (.not. switch_pla) then
         krit1 = modl_tracers(n)%phs > 0 &
                 .and. ( (n /= iso2 .and. n /= iso4 .and. n /= ihpo) &
                 .or. .not.kchem)
@@ -1142,7 +1142,7 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
                 apa = beta * qlct(il,l + 1) + (1. - beta) * qlct(il,l)
                 apb = beta * auto(il,l + 1) + (1. - beta) * auto(il,l)
                 !
-                if (ipam == 0) then
+                if (.not. switch_pla) then
                   krit2 = modl_tracers(n)%cch == - 1
                 else
                   krit2 = modl_tracers(n)%cch == - 1 .or. n == ihpo
@@ -1229,7 +1229,7 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
       enddo
     endif  ! end conditional on switch_gas_chem
 
-    if (ipam == 0) then
+    if (.not. switch_pla) then
       !
       !        * s(iv) oxidation. chemical sources/sinks are considered
       !        * for sulphur dioxide, hydrogen peroxide, ozone. they

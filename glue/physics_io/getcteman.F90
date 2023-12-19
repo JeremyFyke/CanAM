@@ -18,8 +18,8 @@ subroutine getcteman(nuan,wetfpak,wetspak,lghtpak,popdpak, &
   !     * fields read:
   !
   real, intent(inout), dimension(ijpak) :: wetfpak
-  real, intent(in), dimension(ijpak) :: wetspak
-  real, intent(in), dimension(ijpak) :: lghtpak
+  real, intent(inout), dimension(ijpak) :: wetspak
+  real, intent(inout), dimension(ijpak) :: lghtpak
   real, intent(inout), dimension(ijpak) :: popdpak
   !
   real, intent(in) :: gg( * )

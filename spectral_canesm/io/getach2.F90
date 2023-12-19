@@ -15,28 +15,20 @@ subroutine getach2(fairpak,fairpal,nlon,nlat,levair,incd,iday, &
   !     *                                gcm15i to read in aircraft
   !     *                                emissions.
   !
+  use msizes, only: ilat
   implicit none
-  real :: day1
-  real :: day2
-  real :: day3
-  integer :: i
   integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
   integer, intent(in) :: ijpak
   integer, intent(in) :: incd
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
-  integer :: l
   integer, intent(in) :: levair !< Variable description\f$[units]\f$
-  integer :: lon
   integer, intent(in) :: mday  !< Julian calendar day of next mid-month \f$[day]\f$
   integer, intent(in) :: mday1  !< Variable description\f$[units]\f$
   integer, intent(in) :: mon
   integer, intent(in) :: mon1
   integer, intent(in) :: nlat
-  integer :: nc4to8
   integer, intent(in) :: nlon
   integer, intent(in) :: nuan
-  real :: w1
-  real :: w2
   !
   !     * aircraft emissions.
   !
@@ -62,11 +54,22 @@ subroutine getach2(fairpak,fairpal,nlon,nlat,levair,incd,iday, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
 
+  real :: day1
+  real :: day2
+  real :: day3
+  integer :: i
+  integer :: ijpakx
+  integer :: l
+  integer :: lon
+  integer, external :: nc4to8
+  real :: w1
+  real :: w2
 
   integer*4 :: mynode
   !
   common /mpinfo/ mynode
   !----------------------------------------------------------------------
+  ijpakx = (nlon - 1) * ilat
   if (incd == 0) then
     !
     !       * model is stationary.
@@ -83,7 +86,7 @@ subroutine getach2(fairpak,fairpal,nlon,nlat,levair,incd,iday, &
       end do ! loop 8
       !
       do l = 1,levair
-        do i = 1,ijpak
+        do i = 1,ijpakx
           fairpal(i,l) = fairpak(i,l)
         end do
       end do ! loop 16
@@ -125,7 +128,7 @@ subroutine getach2(fairpak,fairpal,nlon,nlat,levair,incd,iday, &
       if (mynode == 0) write(6,6000) iday,mday1,mday,w1,w2
       !
       do l = 1,levair
-        do i = 1,ijpak
+        do i = 1,ijpakx
           fairpak(i,l) = w1 * fairpal(i,l) + w2 * fairpak(i,l)
         end do
       end do ! loop 150
@@ -142,12 +145,13 @@ subroutine getach2(fairpak,fairpal,nlon,nlat,levair,incd,iday, &
     end if
     !
   end if
+
   return
   !---------------------------------------------------------------------
 6000 format(' INTERPOLATING FOR', i5, ' BETWEEN', i5, ' AND', &
         i5, ' WITH WEIGHTS = ', 2f7.3)
   !
-end
+end subroutine getach2
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

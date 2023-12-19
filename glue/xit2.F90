@@ -99,7 +99,7 @@ integer(4) :: n4 !<
   if (mynode == 0) then
     io5 = 5
     io6 = 6
-    print * , '0Closing data I/O units'
+    write(6, *) '0Closing data I/O units'
     do iou = 1,100
       if (iou /= io5 .and. iou /= io6) close (iou)
     end do
@@ -109,14 +109,13 @@ integer(4) :: n4 !<
   if (n >= 0 .or. n < - 100) then
 
 #if defined with_MPI_ || defined with_COUPLED_
-        call system('sleep 3')
-        print * , '0got to before mpi_finalize'
+        write(6, *) '0got to before mpi_finalize'
         call flush(6)
+        call MPI_Barrier(agcm_commwrld, ierr)
         call mpi_finalize(ierr)
-        print * , '0got to after mpi_finalize'
+        write(6, *) '0got to after mpi_finalize'
         call flush(6)
 #endif
-    stop
   else
 #if defined with_MPI_ || defined with_COUPLED_
         n4 = n
@@ -125,11 +124,11 @@ integer(4) :: n4 !<
 #endif
     call abort
   end if
+
+  return
   !
   !---------------------------------------------------------------------
-  6008 format('0*** GCM RUN HAS COMPLETED SUCCESSFULLY ***')
   6010 format('0',a,'  END  ',a,1x,a,i8)
-  9000 format(a4)
 end subroutine xit
 !> \file
 !> This is an example of adding text at the end of the routine.

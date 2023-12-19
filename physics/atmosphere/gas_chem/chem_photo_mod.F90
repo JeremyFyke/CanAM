@@ -4,16 +4,17 @@
 !! @author David Plummer
 !
 module chem_photo_mod
+  use chem_params_mod, only : rc
 
-implicit none ; private
+  implicit none ; private
 
-public :: photolysis2, interp2, jayno, cldcorr
+  public :: photolysis2, interp2, jayno, cldcorr
 
 contains
 
 ! -----------------------------------------------------------------------------
 
-  subroutine photolysis2 (arj, zpos, apm, asza, ozcrow, csalrol, il1,il2, nbs)
+  subroutine photolysis2 (arj, zpos, apm, ozcrow, cszchem, csalrol, il1,il2, nbs)
 
   ! ---------------------------------------------------------------------------
   ! This subroutine finds appropriate values of photolysis rates in the
@@ -24,40 +25,42 @@ contains
   ! ---------------------------------------------------------------------------
 
   use msizes, only          : ilg, ilev
-  use chem_params_mod, only : jpntjv, jpntpl, jpntsza, qpref, qzenang
-  use sdet_mod, only : rrsq
+  use chem_params_mod, only : jpntjv, jpntpl, jpntsza, qpref, qzenang, vppi
+  use sdet_mod, only        : rrsq
 
   implicit none
 
   integer, intent(in) :: il1, il2, nbs
 
-  real, dimension(ilg), intent(in) :: asza
-  real, dimension(ilg,ilev),intent(in) :: apm, ozcrow
-  real, dimension(ilg,nbs), intent(in) :: csalrol
+  real(kind=rc), dimension(ilg,ilev),intent(in) :: apm
+  real(kind=rc), dimension(ilg,ilev),intent(in) :: ozcrow
+  real,          dimension(ilg,nbs), intent(in) :: csalrol
+  real,          dimension(ilg),     intent(in) :: cszchem
 
-  real, dimension(ilg,ilev), intent(out) :: zpos
-  real, dimension(jpntjv,ilg,ilev), intent(out) :: arj
+  real(kind=rc), dimension(ilg,ilev),intent(out) :: zpos
+  real(kind=rc), dimension(jpntjv,ilg,ilev), intent(out), target :: arj
 
   ! Locally arrays and variables
-  real, dimension(400) :: zs
+  real(kind=rc), dimension(400) :: zs
 
   integer :: i, ii, ik, n, impt
-  real :: sralb, rjmin, rjmax
+  real(kind=rc) :: asza, sralb, rjmin, rjmax
+  real(kind=rc), dimension(:), pointer :: arj_ptr
 
   ! Log-pressure scale height (m)
-  real, parameter :: qsh=7500.0
+  real(kind=rc), parameter :: qsh=7500.0_rc
 
   ! ---------------------------------------------------------------------------
 
   if (jpntpl > 400) call xit ('photolysis: jpntpl error', -1)
 
-  arj(:,:,:) = 0.0
+  arj(:,:,:) = 0.0_rc
 
   ! Compute fixed standard-profile log-p height (once).
   ! ZS (alternative coordinate) is -H.ln(p/po), where H and po are arbitary.
-  zs(1) = 0.0
+  zs(1) = 0.0_rc
   do i = 2, jpntpl
-    zs(i) = -qsh * log( qpref(i)/qpref(1) )
+    zs(i) = -qsh * real(log( qpref(i)/qpref(1) ), kind=rc)
   enddo
 
   ! Divide the SZA search in two to avoid always searching through the large
@@ -69,11 +72,14 @@ contains
 
   ! Use the clear-sky albedo in the visible band for photolysis rate look-up.
   do ii = il1, il2
-    if (asza(ii) < 100.0) then
+    if (cszchem(ii) < 1.74532) then ! ~100.0 degrees
+      ! Get solar zenith angle from cosine array (units=degrees)
+      asza = real(acos(cszchem(ii)) * 180.0 / vppi, kind=rc)
+      sralb = real(csalrol(ii,1), kind=rc)
       do ik = 1, ilev
-        sralb = csalrol(ii,1)
 
-        call interp2 (arj(1,ii,ik), zpos(ii,ik), ozcrow(ii,ik), asza(ii),  &
+        arj_ptr => arj(1:jpntjv,ii,ik)
+        call interp2 (arj_ptr, zpos(ii,ik), ozcrow(ii,ik), asza,  &
                       apm(ii,ik), sralb, zs, qsh, impt)
       enddo
     endif
@@ -83,8 +89,8 @@ contains
   arj(:,:,:) = rrsq * arj(:,:,:)
 
   ! Set J-value limits
-  rjmin = 1.0e-20
-  rjmax = 1.0
+  rjmin = 1.0e-20_rc
+  rjmax = 1.0_rc
 
   do ik = 1, ilev
     do ii = il1, il2
@@ -95,6 +101,7 @@ contains
     enddo
   enddo
   !
+  return
   end subroutine photolysis2
 
 ! -----------------------------------------------------------------------------
@@ -110,29 +117,29 @@ contains
 
   integer, intent(in) :: impt
 
-  real, intent(in) :: pto3     !< ozone column
-  real, intent(in) :: pang     !< solar zenith angle
-  real, intent(in) :: pr       !< pressure of mid point of layer (Pa)
-  real, intent(in) :: sralb    !< surface albedo
-  real, intent(in) :: qsh
-  real, dimension(400), intent(in) :: zs
+  real(kind=rc), intent(in) :: pto3     !< ozone column
+  real(kind=rc), intent(in) :: pang     !< solar zenith angle
+  real(kind=rc), intent(in) :: pr       !< pressure of mid point of layer (Pa)
+  real(kind=rc), intent(in) :: sralb    !< surface albedo
+  real(kind=rc), intent(in) :: qsh
+  real(kind=rc), dimension(400), intent(in) :: zs
 
-  real, intent(out) :: zpos  !< position of current point in the height index of the J-value look-up table
-  real, dimension(jpntjv), intent(out) :: arj  !< photolysis rates
+  real(kind=rc), intent(out) :: zpos  !< position of current point in the height index of the J-value look-up table
+  real(kind=rc), dimension(jpntjv), intent(out) :: arj  !< photolysis rates
 
   ! Local work
   integer :: i, j, k, nn
   integer :: ia, ia1, ix, iz, iz1, i3, i31, is, is1, i1, j1, k1
-  real :: qfak, p0, zstr, qdzr, qo3std, qo3rat, dalb
-  real :: qsum, qsum1, qsum2
-  real, dimension(3) :: delta
-  real, dimension(2,2,2) :: weight
+  real(kind=rc) :: qfak, p0, zstr, qdzr, qo3std, qo3rat, dalb
+  real(kind=rc) :: qsum, qsum1, qsum2
+  real(kind=rc), dimension(3) :: delta
+  real(kind=rc), dimension(2,2,2) :: weight
 ! ------------------------------------------------------------------
 
   if (jpntsza > 100) call xit ('interp2: jpntsza error', -1)
   if (jpntoz  > 100) call xit ('interp2: jpntoz error', -2)
 
-  qfak = log(10.0)
+  qfak = log(10.0_rc)
   p0 = qpref(1)
 
   ! Find the position of the current solar zenith angle
@@ -153,11 +160,11 @@ contains
   ! Compute Z* from reference P and local pressure.
   ! Interpolate table for local Z* relative to ref Z*.
   zstr = -qsh * log(pr/p0)
-  if (zstr < 0.0) zstr = 0.0
+  if (zstr < 0.0_rc) zstr = 0.0_rc
 
   ! Slow search [sic]. The denominator of 575.0 is chosen to be close to, but
   ! below, the actual point.
-  ix = int(zstr / 575.0)
+  ix = int(zstr / 575.0_rc)
   if (ix > jpntpl-1) ix = jpntpl - 1
   if (ix < 1) ix = 1
 
@@ -176,9 +183,9 @@ contains
   qo3std = qo3c(iz)  + (qo3c(iz+1)-qo3c(iz))*qdzr
   qo3rat = pto3/qo3std
 
-  qo3rat = max(qo3rat, qo3srat(1)+0.00001)
+  qo3rat = max(qo3rat, qo3srat(1)+0.00001_rc)
   qo3rat = min(qo3rat, qo3srat(jpntoz))
-  i3 = int(qo3rat*4)
+  i3 = int(qo3rat*4.0_rc)
 
   ! Find the position of the current albedo
   is = 1
@@ -187,8 +194,8 @@ contains
   enddo
 
   dalb = (sralb-qralb(is)) / (qralb(is+1)-qralb(is))
-  dalb = max(dalb, 0.0)
-  dalb = min(dalb, 1.0)
+  dalb = max(dalb, 0.0_rc)
+  dalb = min(dalb, 1.0_rc)
 
   delta(1) =  qdzr
   delta(2) = (pang - qzenang(ia))/(qzenang(ia+1)-qzenang(ia))
@@ -197,7 +204,7 @@ contains
     delta(3) = (qo3rat - qo3srat(i3))/(qo3srat(i3+1)-qo3srat(i3))
     i31 = i3 + 1
   else
-    delta(3) = 0.0
+    delta(3) = 0.0_rc
     i31 = i3
   endif
 
@@ -212,14 +219,14 @@ contains
       do k = 1,2
         k1 = mod(k,2)
 
-        weight(i,j,k) = (2.0-i-delta(1)) * (2.0-j-delta(2)) * (2.0-k-delta(3))
+        weight(i,j,k) = (2-i-delta(1)) * (2-j-delta(2)) * (2-k-delta(3))
         if (mod(i1+j1+k1,2) == 1) weight(i,j,k) = -weight(i,j,k)
       enddo
     enddo
   enddo
 
   do nn = 1, jpnjt1
-    qsum = 0.e0
+    qsum = 0.0_rc
     qsum = weight(1,1,1)*rjvtab1(nn,iz,ia,i3)   &
          + weight(1,1,2)*rjvtab1(nn,iz,ia,i31)  &
          + weight(1,2,1)*rjvtab1(nn,iz,ia1,i3)  &
@@ -229,13 +236,13 @@ contains
          + weight(2,2,1)*rjvtab1(nn,iz1,ia1,i3) &
          + weight(2,2,2)*rjvtab1(nn,iz1,ia1,i31)
 
-    if (qsum <= 0.0) qsum=0.0
+    if (qsum <= 0.0_rc) qsum=0.0_rc
     arj(jpidx1(nn)) = exp(-qfak*qsum)
   enddo
 
   do nn = 1, jpnjt2
-    qsum1 = 0.e0
-    qsum2 = 0.e0
+    qsum1 = 0.0_rc
+    qsum2 = 0.0_rc
     qsum1 = weight(1,1,1)*rjvtab2(nn,iz,ia,i3,is)   &
           + weight(1,1,2)*rjvtab2(nn,iz,ia,i31,is)  &
           + weight(1,2,1)*rjvtab2(nn,iz,ia1,i3,is)  &
@@ -254,10 +261,10 @@ contains
           + weight(2,2,1)*rjvtab2(nn,iz1,ia1,i3,is1) &
           + weight(2,2,2)*rjvtab2(nn,iz1,ia1,i31,is1)
 
-    if (qsum1 <= 0.0) qsum1 = 0.0
-    if (qsum2 <= 0.0) qsum2 = 0.0
+    if (qsum1 <= 0.0_rc) qsum1 = 0.0_rc
+    if (qsum2 <= 0.0_rc) qsum2 = 0.0_rc
 
-    arj(jpidx2(nn)) = exp( -qfak*((1.0-dalb)*qsum1 + dalb*qsum2) )
+    arj(jpidx2(nn)) = exp( -qfak*((1.0_rc-dalb)*qsum1 + dalb*qsum2) )
   enddo
   !
   return
@@ -285,87 +292,87 @@ contains
 
   integer, intent(in) :: il1, il2
 
-  real, intent(in) :: apm(ilg,ilev)    !< pressure on model levels (Pa)
-  real, intent(in) :: airrow(ilg,ilev) !< background number density (molecules cm-3)
-  real, intent(in) :: cszchem(ilg)     !< cosine of solar zenith angle
-  real, intent(in) :: ozcrow(ilg,ilev) !< vertical O3 column above each model level (molec. cm-2)
-  real, intent(in) :: nocrow(ilg,ilev) !< vertical NO column above each model level (molec. cm-2)
-  real, intent(in) :: qconst           !< scalar constant to convert pressure in Pa to a column of air in (molec. cm-2)
+  real(kind=rc), intent(in) :: qconst !< scalar constant to convert pressure in Pa to a column of air in (molec. cm-2)
+  real,          dimension(ilg), intent(in) :: cszchem     !< cosine of solar zenith angle
+  real(kind=rc), dimension(ilg,ilev), intent(in) :: apm    !< pressure on model levels (Pa)
+  real(kind=rc), dimension(ilg,ilev), intent(in) :: airrow !< background number density (molecules cm-3)
+  real(kind=rc), dimension(ilg,ilev), intent(in) :: ozcrow !< vertical O3 column above each model level (molec. cm-2)
+  real(kind=rc), dimension(ilg,ilev), intent(in) :: nocrow !< vertical NO column above each model level (molec. cm-2)
 
-  real, intent(inout) :: arj(jpntjv,ilg,ilev) !< photolysis rates on model levels (s-1)
+  real(kind=rc), dimension(jpntjv,ilg,ilev), intent(inout) :: arj !< photolysis rates on model levels (s-1)
 
   ! Local variables
   integer :: i, j, jz, k, l, m
-  real :: o2tra, prx, scolo2, tauno
+  real(kind=rc) :: o2tra, prx, scolo2, tauno, csza
 
-  real, save :: cwork(3)
-!$OMP THREADPRIVATE (cwork)
+  real(kind=rc) :: cwork(3)
 
   ! Constants for the NO photolysis parameterization
   ! Parameterization sums contribution to NO photolysis from three different
   ! bands. The contribution from each of these three bands is calculated using
   ! a quadrature based on six sub-bands.
-  real, save :: inot(3) = (/ 9.154e+11, 3.315e+11, 3.450e+11 /)
-  real, save :: cso3(3) = (/ 4.80e-19,  6.88e-19,  7.29e-19 /)
-  real, save :: cso2(3,6)
-  real, save, dimension(3,6,2) :: wght, csno
-!$OMP THREADPRIVATE (inot,cso3,cso2,wght,csno)
+  real(kind=rc), dimension(3), parameter :: inot    = (/ 9.154e+11_rc, 3.315e+11_rc, 3.450e+11_rc /)
+  real(kind=rc), dimension(3), parameter :: cso3(3) = (/  4.80e-19_rc,  6.88e-19_rc,  7.29e-19_rc /)
+  real(kind=rc), dimension(3,6)   :: cso2
+  real(kind=rc), dimension(3,6,2) :: wght, csno
 
   ! 1)  the O2 (5-0) band, NO d(0-0) band, 190.2 - 192.5nm
-  data cso2(1,:) /1.117e-23,2.447e-23,7.188e-23, 3.042e-22,1.748e-21,1.112e-20/
-  data wght(1,:,1) /0.00e+00, 5.12e-02, 1.36e-01, 1.65e-01, 1.41e-01, 4.50e-02/
-  data wght(1,:,2) /0.00e+00, 5.68e-03, 1.52e-02, 1.83e-02, 1.57e-02, 5.00e-03/
-  data csno(1,:,1) /0.00e+00, 1.32e-18, 6.35e-19, 7.09e-19, 2.18e-19, 4.67e-19/
-  data csno(1,:,2) /0.00e+00, 4.41e-17, 4.45e-17, 4.50e-17, 2.94e-17, 4.35e-17/
+  data cso2(1,:) /1.117e-23_rc,2.447e-23_rc,7.188e-23_rc, 3.042e-22_rc,1.748e-21_rc,1.112e-20_rc/
+  data wght(1,:,1) /0.00e+00_rc, 5.12e-02_rc, 1.36e-01_rc, 1.65e-01_rc, 1.41e-01_rc, 4.50e-02_rc/
+  data wght(1,:,2) /0.00e+00_rc, 5.68e-03_rc, 1.52e-02_rc, 1.83e-02_rc, 1.57e-02_rc, 5.00e-03_rc/
+  data csno(1,:,1) /0.00e+00_rc, 1.32e-18_rc, 6.35e-19_rc, 7.09e-19_rc, 2.18e-19_rc, 4.67e-19_rc/
+  data csno(1,:,2) /0.00e+00_rc, 4.41e-17_rc, 4.45e-17_rc, 4.50e-17_rc, 2.94e-17_rc, 4.35e-17_rc/
 
   ! 2) the O2 (9-0) band, NO d(1-0) band, 183.1 - 184.6nm
-  data cso2(2,:) /1.350e-22,2.991e-22,7.334e-22, 3.074e-21,1.689e-20,1.658e-19/
-  data wght(2,:,1) /0.00e+00, 0.00e+00, 1.93e-03, 9.73e-02, 9.75e-02, 3.48e-02/
-  data wght(2,:,2) /0.00e+00, 0.00e+00, 2.14e-04, 1.08e-02, 1.08e-02, 3.86e-03/
-  data csno(2,:,1) /0.00e+00, 0.00e+00, 3.05e-21, 5.76e-19, 2.29e-18, 2.21e-18/
-  data csno(2,:,2) /0.00e+00, 0.00e+00, 3.20e-21, 5.71e-17, 9.09e-17, 6.00e-17/
+  data cso2(2,:) /1.350e-22_rc,2.991e-22_rc,7.334e-22_rc, 3.074e-21_rc,1.689e-20_rc,1.658e-19_rc/
+  data wght(2,:,1) /0.00e+00_rc, 0.00e+00_rc, 1.93e-03_rc, 9.73e-02_rc, 9.75e-02_rc, 3.48e-02_rc/
+  data wght(2,:,2) /0.00e+00_rc, 0.00e+00_rc, 2.14e-04_rc, 1.08e-02_rc, 1.08e-02_rc, 3.86e-03_rc/
+  data csno(2,:,1) /0.00e+00_rc, 0.00e+00_rc, 3.05e-21_rc, 5.76e-19_rc, 2.29e-18_rc, 2.21e-18_rc/
+  data csno(2,:,2) /0.00e+00_rc, 0.00e+00_rc, 3.20e-21_rc, 5.71e-17_rc, 9.09e-17_rc, 6.00e-17_rc/
 
   ! 3) the O2 (10-0) band, NO d(1-0) band, 181.6 - 183.1nm
-  data cso2(3,:) /2.968e-22,5.831e-22,2.053e-21, 8.192e-21,4.802e-20,2.655e-19/
-  data wght(3,:,1) /4.50e-02, 1.80e-01, 2.25e-01, 2.25e-01, 1.80e-01, 4.50e-02/
-  data wght(3,:,2) /5.00e-03, 2.00e-02, 2.50e-02, 2.50e-02, 2.00e-02, 5.00e-03/
-  data csno(3,:,1) /1.80e-18, 1.50e-18, 5.01e-19, 7.20e-20, 6.72e-20, 1.49e-21/
-  data csno(3,:,2) /1.40e-16, 1.52e-16, 7.00e-17, 2.83e-17, 2.73e-17, 6.57e-18/
+  data cso2(3,:) /2.968e-22_rc,5.831e-22_rc,2.053e-21_rc, 8.192e-21_rc,4.802e-20_rc,2.655e-19_rc/
+  data wght(3,:,1) /4.50e-02_rc, 1.80e-01_rc, 2.25e-01_rc, 2.25e-01_rc, 1.80e-01_rc, 4.50e-02_rc/
+  data wght(3,:,2) /5.00e-03_rc, 2.00e-02_rc, 2.50e-02_rc, 2.50e-02_rc, 2.00e-02_rc, 5.00e-03_rc/
+  data csno(3,:,1) /1.80e-18_rc, 1.50e-18_rc, 5.01e-19_rc, 7.20e-20_rc, 6.72e-20_rc, 1.49e-21_rc/
+  data csno(3,:,2) /1.40e-16_rc, 1.52e-16_rc, 7.00e-17_rc, 2.83e-17_rc, 2.73e-17_rc, 6.57e-18_rc/
 
   ! ---------------------------------------------------------------------------
 
   do j = 1, ilev
     do i = il1, il2
-      scolo2 = 0.21 * apm(i,j) * qconst / cszchem(i)
-      if (cszchem(i) > 0.0 .and. scolo2 < 1.0e24) then
+      arj(36,i,j) = 1.0e-15_rc   ! Initialization
+      if (cszchem(i) > 0.0) then
+        csza = real(cszchem(i), kind=rc)
+        scolo2 = 0.21_rc * apm(i,j) * qconst / csza
+        if (scolo2 < 1.0e24_rc) then
 
         do k = 1, 3
-          cwork(k) = 0.0
+          cwork(k) = 0.0_rc
           do l = 1, 6
-            o2tra = exp(-1.0*scolo2*cso2(k,l))
+            o2tra = exp(-1.0_rc*scolo2*cso2(k,l))
             do m = 1, 2
-              tauno = csno(k,l,m) * nocrow(i,j) / cszchem(i)
-              if (tauno < 50.0) then
+              tauno = csno(k,l,m) * nocrow(i,j) / csza
+              if (tauno < 50.0_rc) then
                 cwork(k) = cwork(k)   &
-                         + o2tra * csno(k,l,m) * wght(k,l,m) * exp(-1.0*tauno)
+                         + o2tra * csno(k,l,m) * wght(k,l,m) * exp(-1.0_rc*tauno)
               endif
             enddo
           enddo
         enddo
 
-        prx = 1.65e+09 / (5.1e+07 + 1.65e+09 + 1.5e-09*0.79*airrow(i,j))
-        arj(36,i,j) = prx*inot(1)*cwork(1) * exp( -1.0*cso3(1)*ozcrow(i,j) &
-                    / cszchem(i) )   &
-                    + inot(2)*cwork(2)*exp(-1.0*cso3(2)*ozcrow(i,j)/cszchem(i))&
-                    + inot(3)*cwork(3)*exp(-1.0*cso3(3)*ozcrow(i,j)/cszchem(i))
-        arj(36,i,j) = max(arj(36,i,j),1.0e-15)
+        prx = 1.65e+09_rc / (5.1e+07_rc + 1.65e+09_rc + 1.5e-09_rc*0.79_rc*airrow(i,j))
+        arj(36,i,j) = prx*inot(1)*cwork(1) * exp( -1.0_rc*cso3(1)*ozcrow(i,j) / csza )   &
+                    + inot(2)*cwork(2)*exp(-1.0_rc*cso3(2)*ozcrow(i,j)/csza) &
+                    + inot(3)*cwork(3)*exp(-1.0_rc*cso3(3)*ozcrow(i,j)/csza)
+        arj(36,i,j) = max(arj(36,i,j),1.0e-15_rc)
 
-      else
-        arj(36,i,j) = 1.0e-15
+        end if
       endif
     enddo  ! loop 150 over i=il1,il2
   enddo  ! loop 100 over j=1,ilev
   !
+  return
   end subroutine jayno
 
 ! -----------------------------------------------------------------------------
@@ -394,12 +401,13 @@ contains
 
   real, intent(in) :: vppi
   real, dimension(ilg), intent(in) :: alswrol, cszchem
-  real, dimension(ilg,ilev), intent(in) :: shj, zpos
+  real, dimension(ilg,ilev), intent(in) :: shj
   real, dimension(ilg, lev), intent(in) :: shtj
   real, dimension(ilg,lev+1,lev+1), intent(in) :: cmtx
   real, dimension(ilg,nintsw, lev), intent(in) :: cg, omega, tac
 
-  real, dimension(jpntjv,lon,ilevc), intent(inout) :: arj
+  real(kind=rc), dimension(ilg,ilev), intent(in) :: zpos
+  real(kind=rc), dimension(jpntjv,lon,ilevc), intent(inout) :: arj
 
   ! Locally defined work arrays
   integer, dimension(ilg) :: ibot, isun, itop
@@ -415,24 +423,24 @@ contains
   ! Position in the J-value array (not the look-up tables, the array holding the
   ! interpolated values) for those reactions that require a cloud correction.
   ! This is all the reactions in the 'visible' look-up table.
-  integer, save :: jindx(ncorr)
-  data jindx /  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12,   &
-               13, 14, 15, 16, 17, 19, 22, 23, 30, 34, 42 /
+  integer, dimension(ncorr), parameter :: jindx = &
+          [  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12,   &
+               13, 14, 15, 16, 17, 19, 22, 23, 30, 34, 42 ]
 
   ! Reaction-specific alpha parameter to tune the cloud correction for the
   ! different photolysis reactions. In general, alpha < 1.0 for reactions
   ! driven in the UV and alpha > 1.0 for reactions largely from light further
   ! out into the visible.
-  real, save :: alpha(ncorr)
-  data alpha / 0.85, 1.15, 0.90, 1.00, 1.20, 1.20, 0.90, 0.90,  &
+  real, dimension(ncorr), parameter :: alpha = &
+             [ 0.85, 1.15, 0.90, 1.00, 1.20, 1.20, 0.90, 0.90,  &
                0.90, 1.00, 0.95, 0.95, 1.00, 0.95, 1.00, 1.10,  &
-               1.00, 0.90, 0.90, 0.90, 1.00, 0.85 /
+               1.00, 0.90, 0.90, 0.90, 1.00, 0.85 ]
 
   ! Reaction specific maximum solar zenith angle
-  real, save :: szamax(ncorr)
-  data szamax / 60.0, 75.0, 65.0, 70.0, 75.0, 75.0, 65.0, 65.0,  &
+  real, dimension(ncorr), parameter :: szamax = &
+              [ 60.0, 75.0, 65.0, 70.0, 75.0, 75.0, 65.0, 65.0,  &
                 65.0, 65.0, 65.0, 65.0, 65.0, 65.0, 65.0, 65.0,  &
-                70.0, 60.0, 60.0, 60.0, 65.0, 60.0 /
+                70.0, 60.0, 60.0, 60.0, 65.0, 60.0 ]
 
   ! Local work arrays
   integer :: i, ipt, is, itc, j, jno, jyes, k, km1, kp1, kpct,kplc, lengath, n
@@ -440,11 +448,9 @@ contains
   real :: alb, cneb, corr, crat, cut, epsi, facor, qfak, sza, szab, taux, zfac
   real, dimension(ncorr) :: alph2, alph3
 
-  real, dimension(ncorr), save ::  acfac, bcfac, crat0, tcfac
-!$OMP THREADPRIVATE (bcfac, tcfac, acfac, crat0)
+  real, dimension(ncorr) ::  acfac, bcfac, crat0, tcfac
 
-  real, dimension(100), save :: jwork
-!$OMP THREADPRIVATE (jwork)
+  real, dimension(100) :: jwork
 
   ! ---------------------------------------------------------------------------
   ! Threshold for fractional cloudiness in a single layer
@@ -669,9 +675,9 @@ contains
       ! Above-cloud enhancement must be attenuated as the distance above
       ! cloud-top increases. Attenuation follows the change in the photolysis
       ! rates in the look-up table to a change in surface albedo.
-      kpct = ifix(zpos(ipt,itop(i)))
+      kpct = int(zpos(ipt,itop(i)))
       zfac = zpos(ipt,itop(i)) - float(kpct)
-      is   = ifix((sza+5.0)/10.0) + 1
+      is   = int((sza+5.0)/10.0) + 1
 
       do n = 1, ncorr
         crat0(n) = exp( -qfak*((1.0 - zfac)*rjvtab2(n,kpct,is,itc,jpnalb)  &
@@ -682,7 +688,7 @@ contains
 
       do k=1,itop(i)-1
         kp1 = k - ilevcs + 1
-        kplc = ifix(zpos(ipt,k))
+        kplc = int(zpos(ipt,k))
 
         do n = 1, ncorr
           crat = exp( -qfak*((1.0 - zfac)*rjvtab2(n,kplc,is,itc,jpnalb) &

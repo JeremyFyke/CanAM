@@ -16,17 +16,17 @@ year_offset=$((runyear-1))
 delt=${CanAM_delt%.*}
 
 # get issp (steps of output frequency of dynamic variables)
-issp=$((issp*3600/delt))
+issp=$((issp/delt))
 
 # get israd (steps of output frequency of accumulated variables)
-israd=$((israd*3600/delt))
+israd=$((israd/delt))
 
 # get ishp
-ishp=$((ishp*3600/delt))
+ishp=$((ishp/delt))
 
 # get isgg and isbeg (unit in steps)
-isgg=$((isgg*3600/delt))
-isbeg=$((isbeg*3600/delt))
+isgg=$((isgg/delt))
+isbeg=$((isbeg/delt))
 
 # get vertical levels and plid
 ilev=${ilev} #

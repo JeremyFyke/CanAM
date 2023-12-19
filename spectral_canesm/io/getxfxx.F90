@@ -23,11 +23,9 @@ subroutine getxfxx(nf,xsfxpak,xsfxpal,nlon,nlat, &
   !     * mid month days. xsfxpak is the precedent, xsfxpal the following.
   !
   implicit none
-  real, intent(in), dimension(1) :: xsfxpak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(1) :: xsfxpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(1) :: xsfxpak !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(1) :: xsfxpal !< Variable description\f$[units]\f$
   real, intent(in), dimension(1) :: gg !< Variable description\f$[units]\f$
-  integer, dimension(12) :: nfdm
-  integer, dimension(12) :: mmd
 
   integer, intent(in) :: nf !< Variable description\f$[units]\f$
   integer, intent(in) :: nlon !< Variable description\f$[units]\f$
@@ -57,8 +55,8 @@ subroutine getxfxx(nf,xsfxpak,xsfxpal,nlon,nlat, &
   integer :: isavdts
   common /keeptim/ iyear,imdh,myrssti,isavdts
   !
-  data nfdm/  1, 32, 60, 91,121,152,182,213,244,274,305,335/
-  data  mmd/ 16, 46, 75,106,136,167,197,228,259,289,320,350/
+  integer, dimension(12), parameter :: nfdm = [1, 32, 60, 91,121,152,182,213,244,274,305,335]
+  integer, dimension(12), parameter :: mmd = [16, 46, 75,106,136,167,197,228,259,289,320,350]
   !----------------------------------------------------------------------
   !     * value to search for in ibuf(2) is dependant on whether run
   !     * is using standard boundary forcing or multi-year conditions.
@@ -150,7 +148,10 @@ subroutine getxfxx(nf,xsfxpak,xsfxpal,nlon,nlat, &
 
     end if
   end if
+
+  return
   !---------------------------------------------------------------------
 6010 format('0    NEW TRACER SURFACE FLUX FIELDS REQUIRED')
 6020 format('0    MDAYT RESET TO',i6)
-end
+
+end subroutine getxfxx

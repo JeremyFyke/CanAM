@@ -16,11 +16,11 @@ subroutine monsav(ismon,iday,delt)
   !
   implicit none
 
-  integer, intent(inout) :: ismon   !< Timestep interval to save monthly output \f$[unitless]\f$
-  integer, intent(in) :: iday   !< Julian calendar day of year \f$[day]\f$
+  integer, intent(out) :: ismon  !< Timestep interval to save monthly output \f$[unitless]\f$
+  integer, intent(in)  :: iday   !< Julian calendar day of year \f$[day]\f$
+  real,    intent(in)  :: delt   !< Timestep for atmospheric model \f$[seconds]\f$
   integer :: mdum !<
   integer :: daysinmon !<
-  real, intent(in) :: delt   !< Timestep for atmospheric model \f$[seconds]\f$
   character*3 :: month !<
   !==================================================================
   ! physical (adjustable) parameters
@@ -64,7 +64,7 @@ subroutine monsav(ismon,iday,delt)
 
   return
   !--------------------------------------------------------------------
-end
+end subroutine monsav
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

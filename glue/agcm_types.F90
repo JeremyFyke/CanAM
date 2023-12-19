@@ -16,6 +16,7 @@ module agcm_types_mod
 
    real    :: co2_mult
    integer :: ilaun
+   integer :: relax_lake
    integer :: rad_flux_nstrm  !< RT flux approximation type; => 0 (Default) Legacy method; => 2 for 2-stream approximation; => 4 for 4-stream approximation.
    logical :: carbon
    logical :: envelop
@@ -24,7 +25,6 @@ module agcm_types_mod
    logical :: transient_aerosol_emissions
    logical :: emists
    logical :: explvol
-   logical :: use_cosp
    logical :: pla
    logical :: pam
    logical :: agcm_classic
@@ -45,11 +45,12 @@ module agcm_types_mod
    logical :: use_tke             !< Switch to control whether the TKE scheme is active or not \f$[unitless]\f$
    logical :: solar_refraction    !< Switch to control if the direct-beam is refracted in solar radiative transfer \f$[unitless]\f$
    logical :: zero_thermal_source !< Switch to control if the thermal sources in thermal radiative transfer \f$[unitless]\f$
-   logical :: gas_chem      !< Switch to run with trace gas chemistry \f$[T,F]\f$
-   logical :: lightning     !< Switch to enable the lightning scheme \f$[T,F]\f$
    logical :: ctem_fire     !< Switch to enable ctem fire emissions in atmosphere instead of from file \f$[T,F]\f$
    logical :: cffeps_plume  !< Switch to enable cffeps plume height instead of climatological vertical distribution \f$[T,F]\f$
-   logical :: new_duinit    !< Switch to control if using updated version of routine to initialize soil fields for dust emission \f$[T,F]\f$
+   logical :: gas_chem !< Switch to run with trace gas chemistry \f$[T,F]\f$
+   logical :: lightning !< Switch to enable the lightning scheme \f$[T,F]\f$
+   logical :: new_duinit !< Switch to control if using updated version of routine to initialize soil fields for dust emission \f$[T,F]\f$
+   logical :: cslm_mod
    logical :: with_2022_emissions !< Use 2022 updated non-transient aerosol emission file
    logical :: use_gem
 ! Character string indicating the choice of non-orographic gravity-wave drag
@@ -111,7 +112,7 @@ module agcm_types_mod
    logical :: xtrapla2
    logical :: xtrals
    logical :: aodpth
-   logical :: use_cosp
+   logical :: aodpth_masked
    logical :: xtradust
    logical :: x01
    logical :: x02
@@ -234,11 +235,11 @@ module agcm_types_mod
    logical :: switch_pbl_wind_gust           ! Switch to turn on diagnostic estimates of wind gusts
 
    ! Parameters for the planetary boundary layer
-   integer :: iz_pbl_state      ! Number of height levels for boundary layer state diagnostics
-   integer :: iz_pbl_gust       ! Number of height levels for wind gust diagnostics
+   integer :: iz_pbl_thermo_state      ! Number of height levels for boundary layer state diagnostics on thermodyamic variables
+   integer :: iz_pbl_momentum_state    ! Number of height levels for boundary layer state diagnostics on momentum variables
 
-   real, allocatable, dimension(:) :: z_pbl_state  ! Heights above ground at which to evaluate the boundary layer state
-   real, allocatable, dimension(:) :: z_pbl_gust   ! Heights above ground at which to evaluate wind gusts
+   real, allocatable, dimension(:) :: z_pbl_thermo_state     ! Heights above ground at which to evaluate the thermodynamic boundary layer state
+   real, allocatable, dimension(:) :: z_pbl_momentum_state   ! Heights above ground at which to evaluate the momentum boundary layer
 
    contains
    ! Initialization of the diagnostic class
@@ -318,7 +319,7 @@ subroutine initialize_phys_dims( self, nml_unit, mynode )
   if (phys_options%explvol) levsa = 70
   self%levsa = levsa
 
-  if (phys_options%use_mcica .or. phys_options%use_cosp) nxloc = 150
+  if (phys_options%use_mcica .or. phys_diag%switch_cosp_diag) nxloc = 150
 
 end subroutine initialize_phys_dims
 
@@ -333,6 +334,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
 
   real    :: co2_mult = 1.0
   integer :: ilaun = 0
+  integer :: relax_lake = 0
   integer :: rad_flux_nstrm = 0
   logical :: carbon = .false.
   logical :: envelop = .true.
@@ -366,6 +368,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   logical :: cffeps_plume = .false.        ! Default is .false., do not use CFFEPS for fire plume vertical distribution (instead climatological values)
   logical :: use_tke = .false.             ! Default is .false., do not use tke
   logical :: new_duinit = .false.          ! Default is .false., do not use updated version of routine to initialize soil fields for dust emission
+  logical :: cslm_mod = .false.
   logical :: with_2022_emissions = .false. ! Use 2022 updated non-transient aerosol emission file
 
   logical :: use_gem = .false.
@@ -383,8 +386,8 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
     with_solvar, use_mcica, transient_ozone_concentrations, salbform1, salbtable, specified_co2, &
     specified_anncycle_co2_lowlev, decoupled_bgc_co2, decoupled_rad_co2, &
     decay_strat_aerosol, use_tke, solar_refraction, zero_thermal_source, &
-    gas_chem, lightning, ctem_fire, cffeps_plume, scheme_nogwd, scheme_rad, rad_flux_nstrm, new_duinit, &
-    with_2022_emissions, envelop, use_gem
+    gas_chem, lightning, ctem_fire, cffeps_plume, scheme_nogwd, scheme_rad, rad_flux_nstrm, new_duinit, with_2022_emissions, &
+    envelop, relax_lake, cslm_mod, use_gem
 
   rewind(nml_unit)
   read(nml_unit, nml=phys_options)
@@ -401,6 +404,8 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   self%envelop = envelop
   self%ilaun = ilaun
   self%cslm = cslm
+  self%relax_lake = relax_lake
+  self%cslm_mod = cslm_mod
   self%transient_aerosol_emissions = transient_aerosol_emissions
   self%emists = emists
   self%explvol = explvol
@@ -458,6 +463,9 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
 end subroutine initialize_phys_options
 
 subroutine initialize_phys_diag( self, nml_unit, mynode )
+  use psizes_19, only : izpblm, izpblt
+  implicit none
+
   class(phys_diag_type), intent(inout) :: self      !< Contains all configurable parameters affecting phys_diag
   integer,               intent(in   ) :: nml_unit  !< Handle to the namelist file
   integer,               intent(in   ) :: mynode    !< MPI CPU tileg
@@ -487,7 +495,7 @@ subroutine initialize_phys_diag( self, nml_unit, mynode )
   logical :: xtrapla2 = .false.
   logical :: xtrals = .false.
   logical :: aodpth = .false.
-  logical :: use_cosp = .false.
+  logical :: aodpth_masked = .false.
   logical :: xtradust = .false.
   logical :: x01 = .false.
   logical :: x02 = .false.
@@ -517,9 +525,9 @@ subroutine initialize_phys_diag( self, nml_unit, mynode )
            switch_cosp_diag, switch_pbl_diag, &
            radforce, radforce_scenario, radforce_trop_idx, tprhs, qprhs, uprhs, vprhs, &
            qconsav, tprhsc, qprhsc, uprhsc, vprhsc, xconsav, &
-           xprhs, xprhsc, xtraconv, xtrachem, xtrapla1, xtrapla2, xtrals, aodpth, use_cosp, &
+           xprhs, xprhsc, xtraconv, xtrachem, xtrapla1, xtrapla2, xtrals, aodpth, &
            xtradust, x01, x02, x03, x04, x05, x06, x07, x08, x09, pfrc, rad_flux_profs, &
-           cdncfrc, amradfrc, ssradfrc, dsradfrc, bcradfrc, ocradfrc, canam_mach
+           cdncfrc, amradfrc, ssradfrc, dsradfrc, bcradfrc, ocradfrc, aodpth_masked, canam_mach
 
 
   !> Parameters for COSP
@@ -634,34 +642,24 @@ subroutine initialize_phys_diag( self, nml_unit, mynode )
 
   !> Parameters for planetary boundary layer diagnostics
   !> Switches for branching within boundary layer diagnostics
-  logical :: switch_pbl_state_heights   = .false.    ! Switch to calculate state variables on predefined heights (z_pbl_state)
-  logical :: switch_pbl_wind_gust       = .false.    ! Switch to estimate wind gusts on predefined heights (z_pbl_gust)
+  logical :: switch_pbl_state_heights   = .false.    ! Switch to calculate state variables on predefined heights (z_pbl_thermo_state, z_pbl_momentum_state)
+  logical :: switch_pbl_wind_gust       = .false.    ! Switch to estimate wind gusts on predefined heights (z_pbl_momentum_state)
+
+  ! Set maximum number of diagnostic boundary layer heights
+  integer, parameter :: iz_pbl_max = 20
+  !> Diagnostic Planetary boundary layer height levels
+  real, dimension(iz_pbl_max) :: z_pbl_thermo_state
+  real, dimension(iz_pbl_max) :: z_pbl_momentum_state
 
   !> Namelist for planatary boundary layer switches
-  namelist / pbl_diag_switches / &
-           switch_pbl_state_heights, switch_pbl_wind_gust
+  namelist / pbl_diag_options / &
+           switch_pbl_state_heights, switch_pbl_wind_gust, &
+           z_pbl_thermo_state, z_pbl_momentum_state
 
-  !> Parameters to initialize boundary layer arrays
-  ! Carsten Abraham :  I have not identified a work around yet to define defaults
-  !                    for the arrays of evaluating different heights in the
-  !                    boundary layer -> Deji - any ideas?
-  integer :: iz_pbl_state         ! Dimension of the array z_pbl_state which prescribes heights to
-                                   ! evaluate boundary layer state variables
-  integer :: iz_pbl_gust          ! Dimension of the array z_pbl_wust which prescribes heights to
-                                   ! evaluate wind gusts in the boundary layer
-  namelist / pbl_diag_init / &
-           iz_pbl_state, iz_pbl_gust
+  z_pbl_momentum_state = -1.
+  z_pbl_thermo_state = -1.
 
-   !> Parameters for planetary boundary layer diagnostics
-  real, allocatable, dimension(:) :: z_pbl_state
-  real, allocatable, dimension(:) :: z_pbl_gust
-
-  ! Namelist for parameters for planetary boundary layer diagnostics
-  namelist / pbl_diag_param / &
-           z_pbl_state, z_pbl_gust
-
-
-  ! Read in namelists from >>INLINE_DIAG_NL<< and overwrite defaults
+  ! Read in namelists from >>canam_settings<< file and overwrite defaults
   rewind(nml_unit)
   read(nml_unit, nml=diag_switches)
 
@@ -686,39 +684,31 @@ subroutine initialize_phys_diag( self, nml_unit, mynode )
 
   if (switch_pbl_diag) then
       rewind(nml_unit)
-      read(nml_unit, nml=pbl_diag_switches, iostat = istat)
+      read(nml_unit, nml=pbl_diag_options, iostat = istat)
       if (istat < 0) then
-         if (mynode == 0) write(6, *) 'pbl_diag_switches namelist section is missing '
+         if (mynode == 0) write(6, *) 'pbl_diag_options namelist section is missing '
          call xit('AGCM_TYPES_MOD', -6)
       end if
 
-      rewind(nml_unit)
-      read(nml_unit, nml=pbl_diag_init, iostat = istat)
-      if (istat < 0) then
-         if (mynode == 0) write(6, *) 'pbl_diag_init namelist section is missing '
-         call xit('AGCM_TYPES_MOD', -7)
-      end if
-
+      izpblt = count(z_pbl_thermo_state > 0.0)
+      izpblm = count(z_pbl_momentum_state > 0.0)
       if (mynode == 0) then
-         write(6, *) "Planetary boundary layer diagnostics to be executed in physics"
-         write(6, nml = pbl_diag_switches)
+         write(6, *) "Diagnostic PBL momentum and thermodyamic state parameters"
+         write(6, nml = pbl_diag_options)
+         write(6, *) 'izpblm and izpblt are: ', izpblm, izpblt
       end if
 
-      !Initialize allocatable arrays
-      allocate(z_pbl_state (iz_pbl_state))
-      allocate(z_pbl_gust (iz_pbl_gust))
-
-      rewind(nml_unit)
-      read(nml_unit, nml=pbl_diag_param, iostat = istat)
-      if (istat < 0) then
-         if (mynode == 0) write(6, *) 'pbl_diag_param namelist section is missing '
+      if (izpblm == 0 .and. izpblt == 0) then
+         if (mynode == 0) write(6, *) 'The switch_pbl_diag switch is set, but no thermodynamic '
+         if (mynode == 0) write(6, *) 'state height levels (z_pbl_thermo_state array), nor the '
+         if (mynode == 0) write(6, *) 'momentum state height levels (z_pbl_momentum_state array) are set '
          call xit('AGCM_TYPES_MOD', -8)
       end if
 
-      if (mynode == 0) then
-         write(6, *) "Parameters for PBL diagnostics to be executed in physics"
-         write(6, nml = pbl_diag_param)
-      end if
+      !Allocatable diagnostic state heights arrays
+      allocate(self%z_pbl_thermo_state (izpblt))
+      allocate(self%z_pbl_momentum_state (izpblm))
+
   end if
 
   ! Add switches
@@ -746,7 +736,7 @@ subroutine initialize_phys_diag( self, nml_unit, mynode )
   self%xtrapla2 = xtrapla2
   self%xtrals = xtrals
   self%aodpth = aodpth
-  self%use_cosp = use_cosp
+  self%aodpth_masked = aodpth_masked
   self%xtradust = xtradust
   self%x01 = x01
   self%x02 = x02
@@ -763,7 +753,7 @@ subroutine initialize_phys_diag( self, nml_unit, mynode )
   self%ssradfrc = ssradfrc
   self%dsradfrc = dsradfrc
   self%bcradfrc = bcradfrc
-  self%bcradfrc = ocradfrc
+  self%ocradfrc = ocradfrc
   self%rad_flux_profs = rad_flux_profs
   self%canam_mach = canam_mach
 
@@ -842,15 +832,15 @@ subroutine initialize_phys_diag( self, nml_unit, mynode )
   ! Planetary boundary layer diagnostics
   if (switch_pbl_diag) then
     if (switch_pbl_state_heights) then
-      self%switch_pbl_state_heights  = switch_pbl_state_heights
-      self%z_pbl_state               = z_pbl_state
-      self%iz_pbl_state              = iz_pbl_state
+      self%switch_pbl_state_heights = switch_pbl_state_heights
+      self%z_pbl_thermo_state       = pack(z_pbl_thermo_state, z_pbl_thermo_state > 0.0)
+      self%iz_pbl_thermo_state      = izpblt
+      self%z_pbl_momentum_state     = pack(z_pbl_momentum_state, z_pbl_momentum_state > 0.0)
+      self%iz_pbl_momentum_state    = izpblm
     end if
 
     if (switch_pbl_wind_gust) then
-      self%switch_pbl_wind_gust      = switch_pbl_wind_gust
-      self%z_pbl_gust                = z_pbl_gust
-      self%iz_pbl_gust               = iz_pbl_gust
+      self%switch_pbl_wind_gust     = switch_pbl_wind_gust
     end if
   end if
 

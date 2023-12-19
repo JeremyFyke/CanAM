@@ -3,10 +3,9 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine putsptnd(nf ,ps,p,c,t,es, &
-                          ref_ps,ref_p,ref_c,ref_t,ref_es, &
-                          kount,la,lrlmt,ilev,levs,ls,lh, &
-                          lsrtotal,latotal,lmtotal,gll)
+subroutine putsptnd(nf, ps, p, c, t, es, &
+                    ref_ps, ref_p, ref_c, ref_t, ref_es, &
+                    kount, la, lrlmt, ilev, levs, ls, lh, latotal)
 
   !     * nov 04/03 - m.lazare. new version to support mpi, which uses
   !     *                       new routine "PUTSPN" and work array "GLL".
@@ -17,33 +16,12 @@ subroutine putsptnd(nf ,ps,p,c,t,es, &
   !     * ls,lh = output label values for full,half levels.
   !
   implicit none
-  integer :: ibuf2
-  integer :: idiv
-  integer :: idivr
-  integer :: ies
-  integer :: iesr
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
-  integer :: ilnsp
-  integer :: ilnspr
-  integer :: imdh
-  integer :: ipio
-  integer :: isavdts
-  integer :: itmp
-  integer :: itmpr
-  integer :: ivort
-  integer :: ivortr
-  integer :: iyear
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
-  integer :: l
   integer, intent(in) :: la
   integer, intent(in) :: latotal
   integer, intent(in) :: levs  !< Number of moisture levels in the vertical \f$[unitless]\f$
-  integer, intent(in) :: lmtotal
   integer, intent(in) :: lrlmt
-  integer :: max
-  integer :: myrssti
-  integer :: n
-  integer :: nc4to8
   integer, intent(in) :: nf
 
   complex, intent(inout) :: ps(la) !< Variable description\f$[units]\f$
@@ -56,12 +34,9 @@ subroutine putsptnd(nf ,ps,p,c,t,es, &
   complex, intent(inout) :: ref_p(la,ilev) !< Variable description\f$[units]\f$
   complex, intent(inout) :: ref_c(la,ilev) !< Variable description\f$[units]\f$
   complex, intent(inout) :: ref_es(la,levs) !< Variable description\f$[units]\f$
-  complex, intent(inout) :: gll(latotal) !< Variable description\f$[units]\f$
 
-  integer, intent(in) :: lsrtotal(2,lmtotal+1) !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ilev) :: ls !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ilev) :: lh !< Variable description\f$[units]\f$
-  integer, dimension(8) :: ibuf !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -76,12 +51,30 @@ subroutine putsptnd(nf ,ps,p,c,t,es, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
 
-  logical :: ok !<
+  integer :: ibuf2
+  integer :: idiv
+  integer :: idivr
+  integer :: ies
+  integer :: iesr
+  integer :: ilnsp
+  integer :: ilnspr
+  integer :: imdh
+  integer :: ipio
+  integer :: isavdts
+  integer :: itmp
+  integer :: itmpr
+  integer :: ivort
+  integer :: ivortr
+  integer :: iyear
+  integer :: l
+  integer :: myrssti
+  integer :: n
+  integer, external :: nc4to8
+  integer, dimension(8) :: ibuf !< Variable description\f$[units]\f$
 
   common /ipario/  ipio
   common /keeptim/ iyear,imdh,myrssti,isavdts
   !--------------------------------------------------------------------
-  max=2*latotal
   !
   ilnsp=nc4to8("LSPN")
   itmp=nc4to8("TMPN")
@@ -109,25 +102,19 @@ subroutine putsptnd(nf ,ps,p,c,t,es, &
   !     * surface geopotential (mountains) are saved every time.
   !
   ! ccc      ibuf(3)=iphis
-  ! ccc      call putspn (nf,phis,la,
-  ! ccc     1             lsrtotal,latotal,lmtotal,gll,
-  ! ccc     2             ibuf,max,ipio,ok)
+  ! ccc      call putspn (nf, phis, la, latotal, ibuf, ipio)
   !
   !     * save ln(ps) in pascals.
   !
   ibuf(3)=ilnsp
-  call putspn (nf,ps,la, &
-                   lsrtotal,latotal,lmtotal,gll, &
-                   ibuf,max,ipio,ok)
+  call putspn (nf, ps, la, latotal, ibuf, ipio)
   !
   !     * save temperature for ilev levels.
   !
   ibuf(3)=itmp
   do l=1,ilev
     ibuf(4)=lh(l)
-    call putspn (nf,t(1,l),la, &
-                      lsrtotal,latotal,lmtotal,gll, &
-                      ibuf,max,ipio,ok)
+    call putspn (nf, t(1,l), la, latotal, ibuf, ipio)
   end do ! loop 310
   !
   !     * save vorticity and divergence in pairs for each level.
@@ -136,14 +123,10 @@ subroutine putsptnd(nf ,ps,p,c,t,es, &
     ibuf(4)=ls(l)
 
     ibuf(3)=ivort
-    call putspn (nf,p(1,l),la, &
-                      lsrtotal,latotal,lmtotal,gll, &
-                      ibuf,max,ipio,ok)
+    call putspn (nf, p(1,l), la, latotal, ibuf, ipio)
 
     ibuf(3)=idiv
-    call putspn (nf,c(1,l),la, &
-                      lsrtotal,latotal,lmtotal,gll, &
-                      ibuf,max,ipio,ok)
+    call putspn (nf, c(1,l), la, latotal, ibuf, ipio)
   end do ! loop 410
   !
   !     * moisture variable saved for levs levels.
@@ -153,26 +136,20 @@ subroutine putsptnd(nf ,ps,p,c,t,es, &
   do n=1,levs
     l=(ilev-levs)+n
     ibuf(4)=lh(l)
-    call putspn (nf,es(1,n),la, &
-                      lsrtotal,latotal,lmtotal,gll, &
-                      ibuf,max,ipio,ok)
+    call putspn (nf, es(1,n), la, latotal, ibuf, ipio)
   end do ! loop 510
   !
   !     * save ln(ps) in pascals.
   !
   ibuf(3)=ilnspr
-  call putspn (nf,ref_ps,la, &
-                   lsrtotal,latotal,lmtotal,gll, &
-                   ibuf,max,ipio,ok)
+  call putspn (nf, ref_ps,la, latotal, ibuf, ipio)
   !
   !     * save temperature for ilev levels.
   !
   ibuf(3)=itmpr
   do l=1,ilev
     ibuf(4)=lh(l)
-    call putspn (nf,ref_t(1,l),la, &
-                      lsrtotal,latotal,lmtotal,gll, &
-                      ibuf,max,ipio,ok)
+    call putspn (nf, ref_t(1,l), la, latotal, ibuf, ipio)
   end do ! loop 315
   !
   !     * save vorticity and divergence in pairs for each level.
@@ -181,14 +158,10 @@ subroutine putsptnd(nf ,ps,p,c,t,es, &
     ibuf(4)=ls(l)
 
     ibuf(3)=ivortr
-    call putspn (nf,ref_p(1,l),la, &
-                      lsrtotal,latotal,lmtotal,gll, &
-                      ibuf,max,ipio,ok)
+    call putspn (nf, ref_p(1,l), la, latotal, ibuf, ipio)
 
     ibuf(3)=idivr
-    call putspn (nf,ref_c(1,l),la, &
-                      lsrtotal,latotal,lmtotal,gll, &
-                      ibuf,max,ipio,ok)
+    call putspn (nf, ref_c(1,l), la, latotal, ibuf, ipio)
   end do ! loop 415
   !
   !     * moisture variable saved for levs levels.
@@ -198,14 +171,12 @@ subroutine putsptnd(nf ,ps,p,c,t,es, &
   do n=1,levs
     l=(ilev-levs)+n
     ibuf(4)=lh(l)
-    call putspn (nf,ref_es(1,n),la, &
-                      lsrtotal,latotal,lmtotal,gll, &
-                      ibuf,max,ipio,ok)
+    call putspn (nf, ref_es(1,n), la, latotal, ibuf, ipio)
   end do ! loop 515
   !
   return
   !-----------------------------------------------------------------------
-end
+end subroutine putsptnd
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

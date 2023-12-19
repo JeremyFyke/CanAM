@@ -44,18 +44,19 @@ subroutine enersvb (ener,ttrac,t,es,trac,phis,ps,press, &
                               xsrc0,  xsrcm, xscl0, xsclm, wp0, wpm, wpp, &
                               qscl0, qsclm, qsrc0, qsrcm, qsrcrat, qsrcrm1, tficqm
   implicit none
-  real, intent(inout) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
-  real, intent(inout) :: fs
-  real, intent(inout) :: fx
-  integer, intent(inout) :: iepr
-  integer, intent(inout) :: ilev  !< Number of vertical levels \f$[unitless]\f$
-  integer, intent(inout) :: itrvar
-  integer, intent(inout) :: kount  !< Current model timestep \f$[unitless]\f$
-  integer, intent(inout) :: la
-  integer, intent(inout) :: levs  !< Number of moisture levels in the vertical \f$[unitless]\f$
-  integer, intent(inout) :: moist
-  integer, intent(inout) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
-  integer, intent(inout) :: ntraca !< Variable description\f$[units]\f$
+  real, intent(in) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
+  real, intent(in) :: fs
+  real, intent(in) :: fx
+  integer, intent(in) :: iepr
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: itrvar
+  integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
+  integer, intent(in) :: la
+  integer, intent(in) :: levs  !< Number of moisture levels in the vertical \f$[unitless]\f$
+  integer, intent(in) :: moist
+  integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
+  integer, intent(in) :: ntraca !< Variable description\f$[units]\f$
+
   real, intent(inout) :: tficq
   !
   complex, intent(inout) :: t(la,ilev) !< Variable description\f$[units]\f$
@@ -80,7 +81,7 @@ subroutine enersvb (ener,ttrac,t,es,trac,phis,ps,press, &
   real, intent(inout), dimension(ilev,ntrac) :: tficxl !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilev,ntrac) :: tphsxl !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ntrac) :: tficx !< Variable description\f$[units]\f$
-  logical, intent(inout) :: dofiltr !<
+  logical, intent(out) :: dofiltr !<
   !==================================================================
   ! physical (adjustable) parameters
   !

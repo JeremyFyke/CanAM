@@ -243,7 +243,7 @@ subroutine nlclmxtke(xrow, qh, th, p, z, zf, dshj, shxkj, &
         weigh(il)=0.
         hmnn(il)=weigh(il)*hmn(il,l+1)+(1.-weigh(il))*hint(il)/dsmix(il)
         qtn (il)=weigh(il)*qt (il,l+1)+(1.-weigh(il) )*qint(il)/dsmix(il)
-        qtn(il,l)=max(qtn(il,l),0.)
+        qtn (il)=max(qtn(il),0.)
         !
         dz       =z   (il,l-1)-z  (il,l)
         dhldz(il)=(hmn(il,l-1)-hmn(il,l))/dz

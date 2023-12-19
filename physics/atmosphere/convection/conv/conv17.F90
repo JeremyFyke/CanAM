@@ -18,7 +18,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
                    ilev, ilevm, ilg, il1, il2,                           &
                    delt, ztmst, jlat, kount, lsvchem, lsvconv,           &
                    ifizcon, ntrac, itrac, lstag, switch_pla,             &
-                   scheme_deep_conv, cbms, rscal,                        &
+                   scheme_deep_conv, rscal,                              &
   ! Additional variables used by gas-phase chemistry:
                    switch_gas_chem, wflxrow, elnirow, elcgrow, elccrow, emisln)
   !
@@ -226,7 +226,6 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real, intent(in)     , dimension(ilg)             :: qfxrow !< Variable description\f$[units]\f$
   real, intent(in)     , dimension(ilg)             :: tfxrow !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg)             :: cbmf !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg)             :: cbms !<  
   real, intent(inout)  , dimension(ilg)             :: rscal 
   !
   ! Fields required for wet deposition of gas-phase chemical species:
@@ -499,7 +498,6 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real  , dimension(ilg)             :: wfconv  
   real  , dimension(ilg)             :: wthr  
   real  , dimension(ilg)             :: rs  
-  real  , dimension(ilg)             :: ms  
   real  , dimension(ilg)             :: mscbg  
   real  , dimension(ilg)             :: wtailg    
   real  , dimension(ilg)             :: tincrllg
@@ -776,8 +774,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     else
       jno         = jno  - 1
       ideep(jno)  = il
-      rscal(il)=rsmin
-
+      rscal(il)   = rsmin
     end if
     !
     if (lsvconv) then
@@ -829,7 +826,6 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
       maxg   (k) = maxi  (ideep(k))
       tlg    (k) = tl    (ideep(k))
       mb     (k) = cbmf  (ideep(k))
-      ms     (k) = cbms  (ideep(k))
       rs     (k) = rscal  (ideep(k))
       mscbg  (k) = mscb  (ideep(k))
       wtailg (k) = wtail (ideep(k)) 
@@ -955,13 +951,11 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     !
     do k = 1,lengath
       mb(k) = max( mb(k) , zero)
-      ms(k) = max( ms(k) , zero)
       if ((trim(scheme_deep_conv) == "ZM") &
                 .and. tg(k,jt(k)) >= 273. .or. lclg(k) <= j0(k))    mb(k) = 0.
       ! eliminate pathological cases where convection is impossible
       if(jt(k).eq.ilev.or. maxg(k).eq.1) then 
         mb(k)=0.
-        ms(k) = 0.
       end if 
     end do ! loop 192
     !
@@ -1130,7 +1124,6 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     do k = 1,lengath
       tcv (ideep(k)) = float(jt(k))
       cbmf(ideep(k)) = mb(k)
-      cbms(ideep(k)) = ms(k)
       rscal(ideep(k)) = rs(k)
       mscb(ideep(k)) = mscbg(k)      
 
@@ -1253,7 +1246,6 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   !
   do k = lengath + 1,il2
     cbmf(ideep(k)) = 0.
-    cbms(ideep(k)) = 0.
   end do ! loop 501
   !
   !     * obtain initial parcel and cloud base mass flux.

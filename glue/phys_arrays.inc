@@ -231,8 +231,7 @@ IF_BLOCK_END
   !
   !     deep convection additional fields
   !
-  MKARR1DN(rscalrol,         rscalpal,             ILG                   , RSCL, Scaling of mass flux in deep convection [dimensionless]                                ,  p, 0, 0, )
-  MKARR1DN(cbmsrol,          cbmspal,              ILG                   , CBMS, Cloud-base mass flux in shallow convection [kg m-2 s-1]                                ,  p, 0, 0, )
+  MKARR1DN(rscalrow,         rscalpak,             ILG                   , RSCL, Scaling of mass flux in deep convection [dimensionless]                                ,  p, 0, 0, )
   !
   !     instantaneous variables for sampling
   !

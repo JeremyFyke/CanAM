@@ -2034,14 +2034,16 @@ program canam
       ! * call saving9() to set the output frequency intervals
       call phys_curr_step_init(iyear, month, co2_mmr_lowlev, mynode)
       !
-      ! * get new ctem vegegation fraction set if have reached
-      ! * new mid-month on final coupling step of day.
-      !
-      if (gmt == 0. .and. iday == start_days_of_months(month)+14 &
-                  .and. lndcvrmod == 12345) then
-        call getctemf (nuluc,newfpat,prefpat,c_clim_time, month,iday, &
-                      lndcvryr2, lctem,ictem,ntld,lon1,nlat,ijpak,gll)
-      endif
+      if (.not. phys_options%agcm_classic) then
+         ! * get new ctem vegegation fraction set if have reached
+         ! * new mid-month on final coupling step of day.
+         !
+         if (gmt == 0. .and. iday == start_days_of_months(month)+14 &
+                     .and. lndcvrmod == 12345) then
+           call getctemf (nuluc,newfpat,prefpat,c_clim_time, month,iday, &
+                         lndcvryr2, lctem,ictem,ntld,lon1,nlat,ijpak,gll)
+         end if
+      end if
       !
       ! * Calculate end of month saving logical switch lsemon
       call emonsav(lsemon,iday,nsecs,delt)

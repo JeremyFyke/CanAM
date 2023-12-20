@@ -8,10 +8,9 @@
                       fsau, fsad, flau, flad, fscu, fscd, flcu, flcd,       &
                       fsg,  fsd,  fsf,  fsv,  fsi,  fdl,  flg,  fdlc,       &
                       csb,  clb,  fsr,  fsrc, olr,  olrc, par,  csd,        &
-                      csf,  fslo, fsamoon, flamoon, fso, fsdb, fsfb, csdb,  &
-                      csfb, fssb, fsscb, wrka, wrkb, fsgt, fsdt, fsft,      &
-                      fsvt, fsit, fdlt, flgt, fdlct, csbt, clbt, csdt,      &
-                      csft, fsdbt, fsfbt, csdbt, csfbt, fssbt, fsscbt,      &
+                      csf,  fslo, fsamoon, flamoon, fso, wrka,              &
+                      fsgt, fsdt, fsft, fsvt, fsit, fdlt, flgt, csbt, clbt, &
+                      csdt, csft, fsdbt, fsfbt, csdbt, csfbt, fssbt,        &
                       tbnd, shtj, tfull, shj, dp, dz, t, o3, q,             &
                       co2, ch4, an2o, f11, f12, anu, eta, switch_mam,       &
                       salb, csal, pressg, gt, o3top, rmu, solv,             &
@@ -170,50 +169,43 @@
   !
   !     * output arrays.
   !
-  real, intent(inout), dimension(ilg,lay)   :: hrs !< All sky solar heating rate \f$[K/sec]\f$
-  real, intent(inout), dimension(ilg,lay)   :: hrl !< All sky longwave heating rate \f$[K/sec]\f$
-  real, intent(inout), dimension(ilg,lay)   :: hrsc !< Clear sky solar heating rate \f$[K/sec]\f$
-  real, intent(inout), dimension(ilg,lay)   :: hrlc !< Clear sky longwave heating rate \f$[K/sec]\f$
-  real, intent(inout), dimension(ilg,lay,3) :: hrsh2o !< H2O solar heating rate \f$[K/sec]\f$
-  real, intent(inout), dimension(ilg,lay,9) :: hrso3 !< O3 solar heating rate \f$[K/sec]\f$
-  real, intent(inout), dimension(ilg,lay,9) :: hrlh2o !< H2O longwave heating rate \f$[K/sec]\f$
-  real, intent(inout), dimension(ilg,lay,2) :: hrso2 !< O2 solar heating rate \f$[K/sec]\f$
-  real, intent(inout), dimension(ilg,lay,2) :: hrlco2 !< CO2 longwave heating rate \f$[K/sec]\f$
-  real, intent(inout), dimension(ilg,lay)   :: hrsco2 !< CO2 solar heating rate \f$[K/sec]\f$
-  real, intent(inout), dimension(ilg,lay)   :: hrsch4 !< CH4 solar heating rate \f$[K/sec]\f$
-  real, intent(inout), dimension(ilg,lay)   :: hrlo3 !< O3 longwave heating rate \f$[K/sec]\f$
-  real, intent(inout), dimension(ilg,lay)   :: hrlch4 !< CH4 longwave heating rate \f$[K/sec]\f$
-  real, intent(inout), dimension(ilg,lay)   :: hrln2o !< N2O longwave heating rate \f$[K/sec]\f$
+  real, intent(out), dimension(ilg,lay)   :: hrs !< All sky solar heating rate \f$[K/sec]\f$
+  real, intent(out), dimension(ilg,lay)   :: hrl !< All sky longwave heating rate \f$[K/sec]\f$
+  real, intent(out), dimension(ilg,lay)   :: hrsc !< Clear sky solar heating rate \f$[K/sec]\f$
+  real, intent(out), dimension(ilg,lay)   :: hrlc !< Clear sky longwave heating rate \f$[K/sec]\f$
+  real, intent(out), dimension(ilg,lay,3) :: hrsh2o !< H2O solar heating rate \f$[K/sec]\f$
+  real, intent(out), dimension(ilg,lay,9) :: hrso3 !< O3 solar heating rate \f$[K/sec]\f$
+  real, intent(out), dimension(ilg,lay,9) :: hrlh2o !< H2O longwave heating rate \f$[K/sec]\f$
+  real, intent(out), dimension(ilg,lay,2) :: hrso2 !< O2 solar heating rate \f$[K/sec]\f$
+  real, intent(out), dimension(ilg,lay,2) :: hrlco2 !< CO2 longwave heating rate \f$[K/sec]\f$
+  real, intent(out), dimension(ilg,lay)   :: hrsco2 !< CO2 solar heating rate \f$[K/sec]\f$
+  real, intent(out), dimension(ilg,lay)   :: hrsch4 !< CH4 solar heating rate \f$[K/sec]\f$
+  real, intent(out), dimension(ilg,lay)   :: hrlo3 !< O3 longwave heating rate \f$[K/sec]\f$
+  real, intent(out), dimension(ilg,lay)   :: hrlch4 !< CH4 longwave heating rate \f$[K/sec]\f$
+  real, intent(out), dimension(ilg,lay)   :: hrln2o !< N2O longwave heating rate \f$[K/sec]\f$
 
-  real, intent(inout), dimension(ilg)     :: fsg !< Net downward solar flux at the surface \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: fsd !< Direct downward all sky solar flux at the surface \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: fsf !< Diffuse downward all sky solar flux at the surface \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: fsv !< Visible downward all sky solar flux at the surface \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: fsi !< Near infrared downward all sky solar flux at the surface \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: fdl !< Downward all sky longwave flux at the surface \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: flg !< Net downward all sky longwave flux at the surface \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: fdlc !< Clear sky downward longwave flux at the surface \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: csb !< Net downward clear sky solar flux at the surface \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: clb !< Net downward clear sky longwave flux at the surface \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: par !< Photosynthetically active radiation at the surface \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: fsr !< Upward all-sky solar flux at the top of atmosphere \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: fsrc !< Upward clear-sky solar flux at the top of atmosphere \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: olr !< Upward all-sky longwave flux at the top of atmosphere \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: olrc !< Upward clear-sky longwave flux at the top of atmosphere \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: csd !< Direct downward clear sky solar flux at the surface \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: csf !< Diffuse downward clear sky flux at the surface\f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: fslo !< Incident solar flux at top of atmosphere for wavelengths > 4 \f$\mu\f$ \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: fsamoon !< All-sky solar flux absorbed in layer between model top and top of atmosphere \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: flamoon !< All-sky longwave flux absorbed in layer between model top and top of atmosphere \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: fso  !< Total solar radiation incident at top of atmosphere \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,nbs) :: fsdb !< Direct downward solar flux at surface for each wavelength band \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,nbs) :: fsfb !< Diffuse downward all sky solar flux at surface for each wavelength band \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,nbs) :: csdb !< Direct downward clear sky solar flux at surface for each wavelength band \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,nbs) :: csfb !< Diffuse downward clear sky solar flux at surface for each wavelength band \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,nbs) :: fssb !< Downward all sky solar flux at surface for each wavelength band \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,nbs) :: fsscb!< Downward clear sky solar flux at surface for each wavelength band \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,nbs) :: wrka !< Vertical integral of aerosol optical depth for each wavelength band \f$[1]\f$
-  real, intent(inout), dimension(ilg,nbs) :: wrkb !< Vertical integral of aerosol absorption depth for each wavelength band \f$[1]\f$
+  real, intent(out), dimension(ilg)       :: fsg !< Net downward solar flux at the surface \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: fsd !< Direct downward all sky solar flux at the surface \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: fsf !< Diffuse downward all sky solar flux at the surface \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: fsv !< Visible downward all sky solar flux at the surface \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: fsi !< Near infrared downward all sky solar flux at the surface \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: fdl !< Downward all sky longwave flux at the surface \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: flg !< Net downward all sky longwave flux at the surface \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: fdlc !< Clear sky downward longwave flux at the surface \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: csb !< Net downward clear sky solar flux at the surface \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: clb !< Net downward clear sky longwave flux at the surface \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: par !< Photosynthetically active radiation at the surface \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: fsr !< Upward all-sky solar flux at the top of atmosphere \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: fsrc !< Upward clear-sky solar flux at the top of atmosphere \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: olr !< Upward all-sky longwave flux at the top of atmosphere \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: olrc !< Upward clear-sky longwave flux at the top of atmosphere \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: csd !< Direct downward clear sky solar flux at the surface \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: csf !< Diffuse downward clear sky flux at the surface\f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: fslo !< Incident solar flux at top of atmosphere for wavelengths > 4 \f$\mu\f$ \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: fsamoon !< All-sky solar flux absorbed in layer between model top and top of atmosphere \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: flamoon !< All-sky longwave flux absorbed in layer between model top and top of atmosphere \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: fso  !< Total solar radiation incident at top of atmosphere \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,nbs)   :: wrka !< Vertical integral of aerosol optical depth for each wavelength band \f$[1]\f$
   !
   !     * tiled radiation arrays.
   !
@@ -227,24 +219,22 @@
   !
   !     * output:
   !
-  real, intent(inout), dimension(ilg,ntile) :: fsgt !< Net downward solar flux at the surface (tiled) \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,ntile) :: fsdt !< Direct downward all sky solar flux at the surface (tiled) \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,ntile) :: fsft !< Diffuse downward all sky solar flux at the surface (tiled) \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,ntile) :: fsvt !< Visible downward all sky solar flux at the surface (tiled) \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,ntile) :: fsit !< Near infrared downward all sky solar flux at the surface (tiled) \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,ntile) :: fdlt !< Downward all sky longwave flux at the surface (tiled) \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,ntile) :: flgt !< Net downward all sky longwave flux at the surface (tiled) \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,ntile) :: fdlct!< Clear sky downward longwave flux at the surface (tiled) \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,ntile) :: csbt !< Net downward clear sky solar flux at the surface (tiled) \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,ntile) :: clbt !< Net downward clear sky longwave flux at the surface (tiled) \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,ntile) :: csdt !< Direct downward clear sky solar flux at the surface (tiled) \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,ntile) :: csft !< Diffuse downward clear sky flux at the surface\f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,ntile,nbs) :: fsdbt !< Direct downward solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,ntile,nbs) :: fsfbt !< Diffuse downward all sky solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,ntile,nbs) :: csdbt !< Direct downward clear sky solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,ntile,nbs) :: csfbt !< Diffuse downward clear sky solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,ntile,nbs) :: fssbt !< Downward all sky solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,ntile,nbs) :: fsscbt!< Downward clear sky solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,ntile)   :: fsgt !< Net downward solar flux at the surface (tiled) \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,ntile)   :: fsdt !< Direct downward all sky solar flux at the surface (tiled) \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,ntile)   :: fsft !< Diffuse downward all sky solar flux at the surface (tiled) \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,ntile)   :: fsvt !< Visible downward all sky solar flux at the surface (tiled) \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,ntile)   :: fsit !< Near infrared downward all sky solar flux at the surface (tiled) \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,ntile)   :: fdlt !< Downward all sky longwave flux at the surface (tiled) \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,ntile)   :: flgt !< Net downward all sky longwave flux at the surface (tiled) \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,ntile)   :: csbt !< Net downward clear sky solar flux at the surface (tiled) \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,ntile)   :: clbt !< Net downward clear sky longwave flux at the surface (tiled) \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,ntile)   :: csdt !< Direct downward clear sky solar flux at the surface (tiled) \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,ntile)   :: csft !< Diffuse downward clear sky flux at the surface\f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,ntile,nbs)   :: fsdbt !< Direct downward solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,ntile,nbs)   :: fsfbt !< Diffuse downward all sky solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,ntile,nbs)   :: csdbt !< Direct downward clear sky solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,ntile,nbs)   :: csfbt !< Diffuse downward clear sky solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,ntile,nbs)   :: fssbt !< Downward all sky solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
   !
   !     * input arrays.
   !
@@ -266,7 +256,7 @@
                                                       !! cloud horizontal variability \f$[1]\f$
   real, intent(in), dimension(ilg,lay)       :: eta   !< Volume fraction of black carbon in cloud droplet
                                                       !! (for semi-direct effect) \f$[m^3/m^3]\f$
-  real, intent(inout), dimension(ilg,lay)    :: tbnd  !< Occurrences of temperature beyond the specified max/min \f$[K]\f$
+  real, intent(out), dimension(ilg,lay)      :: tbnd  !< Occurrences of temperature beyond the specified max/min \f$[K]\f$
   real, intent(in), dimension(ilg,nbs)       :: salb  !< All sky surface albedo \f$[1]\f$
   real, intent(in), dimension(ilg,nbs)       :: csal  !< Clear sky surface albedo \f$[1]\f$
   real, intent(in), dimension(ilg)           :: pressg   !< Surface presure \f$[Pa]\f$
@@ -298,14 +288,14 @@
   !
   !--- solar (fs*) and thermal (fl*) all-sky and clear-sky
   !--- upward and downward
-  real, intent(inout), dimension(ilg,lay + 2) :: fsau !< All sky solar upward flux profile \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,lay + 2) :: fsad !< All sky solar downward flux profile \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,lay + 2) :: flau !< All sky thermal upward flux profile \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,lay + 2) :: flad !< All sky thermal downward flux profile \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,lay + 2) :: fscu !< Clear sky solar upward flux profile \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,lay + 2) :: fscd !< Clear sky solar downward flux profile \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,lay + 2) :: flcu !< Clear sky thermal upward flux profile \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,lay + 2) :: flcd !< Clear sky thermal downward flux profile \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,lay + 2) :: fsau !< All sky solar upward flux profile \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,lay + 2) :: fsad !< All sky solar downward flux profile \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,lay + 2) :: flau !< All sky thermal upward flux profile \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,lay + 2) :: flad !< All sky thermal downward flux profile \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,lay + 2) :: fscu !< Clear sky solar upward flux profile \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,lay + 2) :: fscd !< Clear sky solar downward flux profile \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,lay + 2) :: flcu !< Clear sky thermal upward flux profile \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,lay + 2) :: flcd !< Clear sky thermal downward flux profile \f$[W/m^2]\f$
 
   ! inout arrays used for random number generator
   integer, intent(inout), dimension(ilg,4)    :: iseedrow !< Components of the the "seeds" for
@@ -390,6 +380,14 @@
   !****************************
   !     * internal work arrays:
   !****************************
+  real, dimension(ilg,nbs)       :: csdb !< Direct downward clear sky solar flux at surface for each wavelength band \f$[W/m^2]\f$
+  real, dimension(ilg,nbs)       :: csfb !< Diffuse downward clear sky solar flux at surface for each wavelength band \f$[W/m^2]\f$
+  real, dimension(ilg,nbs)       :: fsdb !< Direct downward solar flux at surface for each wavelength band \f$[W/m^2]\f$
+  real, dimension(ilg,nbs)       :: fsfb !< Diffuse downward all sky solar flux at surface for each wavelength band \f$[W/m^2]\f$
+  real, dimension(ilg,nbs)       :: fssb !< Downward all sky solar flux at surface for each wavelength band \f$[W/m^2]\f$
+  real, dimension(ilg,nbs)       :: fsscb!< Downward clear sky solar flux at surface for each wavelength band \f$[W/m^2]\f$
+  real, dimension(ilg,ntile,nbs) :: fsscbt!< Downward clear sky solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
+  real, dimension(ilg,ntile)     :: fdlct!< Clear sky downward longwave flux at the surface (tiled) \f$[W/m^2]\f$
   !
   !     * general work arrays.
   !
@@ -405,15 +403,8 @@
   !     very weak, the radiative transfer can be much simlified. The same
   !     is longwave. This method saves a lot of computing time.
   !
-  !     The McICA is used to deal with cloud overlap and and internal
-  !     inhomogenity
+  !     The McICA is used to deal with cloud overlap and and internal inhomogenity
   !     There are two schemes for aerosol radiative treatment, bulk and
-  !     PLA, in bulk scheme the aerosol size is considered for only two
-  !     modes, in PLA the spectral size distribution is considered. Five
-  !     types of aerosols of so4, bc, oc, sea salt and dust are included,
-  !     for PLA the internal mixing of so4, bc and oc is used.
-  !     For solar and longwave radiation there is a moon layer to deal
-  !     with the space from toa to teh top level of the cloud.
   !
   !     following working arrays are defined in each subrotines
   !==================================================================
@@ -467,7 +458,6 @@
   real  ,  dimension(ilg)         :: o3topg
   real  ,  dimension(ilg)         :: rmug
   real  ,  dimension(ilg)         :: wrkag
-  real  ,  dimension(ilg)         :: wrkbg
   real  ,  dimension(ilg)         :: cldtg
   integer, dimension(ilg,lay)     :: inptg
   integer, dimension(ilg)         :: isun
@@ -707,7 +697,6 @@
     fssb(il1:il2,1:nbs)  = 0.0
     fsscb(il1:il2,1:nbs) = 0.0
     wrka(il1:il2,1:nbs)  = 0.0
-    wrkb(il1:il2,1:nbs)  = 0.0
     csdt(il1:il2,1:ntile) = 0.0
     csft(il1:il2,1:ntile) = 0.0
     csbt(il1:il2,1:ntile) = 0.0
@@ -736,9 +725,7 @@
     do k = 1, lay
       do i = il1, il2
         hrs(i,k)      =  0.0
-        hrl(i,k)      =  0.0
         hrsc(i,k)     =  0.0
-        hrlc(i,k)     =  0.0
         hrsh2o(i,k,:) =  0.0
         hrso3 (i,k,:) =  0.0
         hrsco2(i,k)   =  0.0
@@ -753,12 +740,8 @@
         do il = il1, il2
           fsau(il,l) =  0.0
           fsad(il,l) =  0.0
-          flau(il,l) =  0.0
-          flad(il,l) =  0.0
           fscu(il,l) =  0.0
           fscd(il,l) =  0.0
-          flcu(il,l) =  0.0
-          flcd(il,l) =  0.0
         end do
       end do
     end if
@@ -1043,7 +1026,7 @@
             ! and cloudy sub-column
             !
             call sw_cld_props4(taucsg, tauomc, tauomgc, tauomgc_4str, f2, f2_4str, & ! output
-                               wrkag, wrkbg,                                       & ! output
+                               wrkag,                                              & ! output
                                cf_mcica, wclw, wcli, rel, rei, taua, tauoma,       & ! input
                                tauomga, tauomga_4str, f1, anu, cldtg, rmug, eta,   & ! input
                                isun, use_mcica, cut, lengath, il1, il2, ilg, lay, ib, nstrm) ! control
@@ -1151,7 +1134,6 @@
                                cldt(j) * cumdtr(i,2,lev)
                 sgwt(i)     =  rgw * rmu(j)
                 wrka(j,ib)  =  wrka(j,ib) + wrkag(i) * www / real(kgs(ib))
-                wrkb(j,ib)  =  wrkb(j,ib) + wrkbg(i) * www / real(kgs(ib))
                 fsd(j)      =  fsd(j) + x * sgwt(i)
                 fsr(j)      =  fsr (j) + refl(i,2,1) * attens(i) * sgwt(i)
                 fsrc(j)     =  fsrc(j) + refl(i,1,1) * attens(i) * sgwt(i)
@@ -1518,6 +1500,7 @@
     do m = 1, ntile
       do i = il1, il2
         clbt (i,m) =  0.0
+        fdlt (i,m) =  0.0
         fdlct(i,m) =  0.0
         flgt (i,m) =  0.0
       end do
@@ -1533,6 +1516,18 @@
         end do
       end do
     end do
+    !
+    if (lrad_flux_profs) then
+      ! initialize radiative flux profiles to zero
+      do l = 1, lay + 2
+        do il = il1, il2
+          flau(il,l) =  0.0
+          flad(il,l) =  0.0
+          flcu(il,l) =  0.0
+          flcd(il,l) =  0.0
+        end do
+      end do
+    end if
     !
     !     determination of the interpretation points in the ratio of co2
     !     to water vapor for tlinehc. reuse the space of pg for dir.

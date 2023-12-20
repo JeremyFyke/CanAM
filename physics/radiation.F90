@@ -222,20 +222,12 @@
   real,    dimension(ilg,ilev)       :: throw_r !<
   real,    dimension(ilg,ilev+1)     :: tfrow_r !<
   real,    dimension(ilg,ilev+1)     :: wrk_r !<
-  real,    dimension(ilg,nbs)        :: fsdbrol_r !<
-  real,    dimension(ilg,nbs)        :: fsfbrol_r !<
-  real,    dimension(ilg,nbs)        :: csdbrol_r !<
-  real,    dimension(ilg,nbs)        :: csfbrol_r !<
-  real,    dimension(ilg,nbs)        :: fssbrol_r !<
-  real,    dimension(ilg,nbs)        :: fsscbrol_r !<
   real,    dimension(ilg,nbs)        :: wrkarol_r !<
-  real,    dimension(ilg,nbs)        :: wrkbrol_r !<
   real,    dimension(ilg,im)         :: fsdrot_r !<
   real,    dimension(ilg,im)         :: fsfrot_r !<
   real,    dimension(ilg,im)         :: fsvrot_r !<
   real,    dimension(ilg,im)         :: fsirot_r !<
   real,    dimension(ilg,im)         :: fdlrot_r !<
-  real,    dimension(ilg,im)         :: fdlcrot_r !<
   real,    dimension(ilg,im)         :: csdrot_r !<
   real,    dimension(ilg,im)         :: csfrot_r !<
   real,    dimension(ilg,im,nbs)     :: fsdbrot_r !<
@@ -243,7 +235,6 @@
   real,    dimension(ilg,im,nbs)     :: csdbrot_r !<
   real,    dimension(ilg,im,nbs)     :: csfbrot_r !<
   real,    dimension(ilg,im,nbs)     :: fssbrot_r !<
-  real,    dimension(ilg,im,nbs)     :: fsscbrot_r !<
 
   real,   dimension(ilg,ilev)        :: xrso4_r !<
   real,   dimension(ilg,ilev)        :: xrssa_r !<
@@ -259,14 +250,14 @@
   real,   dimension(ilg,ilev)        :: pa_hrlrow_r
   real,   dimension(ilg,ilev)        :: pa_hrscrow_r
   real,   dimension(ilg,ilev)        :: pa_hrlcrow_r
-  real,   dimension(ilg,ilev+2)      :: pa_fsaurol_r
-  real,   dimension(ilg,ilev+2)      :: pa_fsadrol_r
-  real,   dimension(ilg,ilev+2)      :: pa_flaurol_r
-  real,   dimension(ilg,ilev+2)      :: pa_fladrol_r
-  real,   dimension(ilg,ilev+2)      :: pa_fscurol_r
-  real,   dimension(ilg,ilev+2)      :: pa_fscdrol_r
-  real,   dimension(ilg,ilev+2)      :: pa_flcurol_r
-  real,   dimension(ilg,ilev+2)      :: pa_flcdrol_r
+  real,   dimension(ilg,ilev+2)      :: fsaurox
+  real,   dimension(ilg,ilev+2)      :: fsadrox
+  real,   dimension(ilg,ilev+2)      :: flaurox
+  real,   dimension(ilg,ilev+2)      :: fladrox
+  real,   dimension(ilg,ilev+2)      :: fscurox
+  real,   dimension(ilg,ilev+2)      :: fscdrox
+  real,   dimension(ilg,ilev+2)      :: flcurox
+  real,   dimension(ilg,ilev+2)      :: flcdrox
   real,   dimension(ilg)             :: pa_fsgrol_r
   real,   dimension(ilg)             :: pa_fdlrol_r
   real,   dimension(ilg)             :: pa_flgrol_r
@@ -409,6 +400,13 @@
                                      il1, il2, ilg, ilev, lev, nxloc, ipph_re)
 
   end if
+  
+  if (phys_options%use_mcica) then
+     call total_cld_frac2(pa%cldtrol, pa%cldorol, &
+                          pa%clwtrol, pa%cictrol, & ! output
+                          clw_sub, cic_sub, rel_sub, rei_sub, dz, & ! input
+                          cldwatmin, ilg, il1, il2, ilev, nxloc)
+  end if
   !
   ! * Stratospheric aerosols optical depth, single scattering albedo and absorption coefficients.
   !
@@ -466,22 +464,8 @@
                                pa%cllncrol, clw_sub, cic_sub, rel_sub, & ! input
                                rei_sub, cldcdd, dz, cldwatmin, ilg, il1, il2, ilev, nxloc)
        end if
-       if (phys_options%use_mcica) then
-          call total_cld_frac2(pa%cldtrol, pa%cldorol, &
-                               pa%clwtrol, pa%cictrol, & ! output
-                               clw_sub, cic_sub, rel_sub, rei_sub, dz, & ! input
-                               cldwatmin, ilg, il1, il2, ilev, nxloc)
-       end if
     end if
 !
-    if (.not. phys_options%use_mcica) then
-!     * copy cldtrol into cldorol since equivilent calculations
-!     * cannot be easily reproduced in a non-mcica world.
-!
-       do il = il1, il2
-         pa%cldorol(il) = pa%cldtrol(il)
-       end do ! il
-    end if
     !====================================================================
     !       * radiation calculations (only done every icsw steps).
     !
@@ -642,23 +626,20 @@
      !
     itilerad=1
     if (itilerad == 0)    call xit('RADIATION_DRIVER', -1)
-    call raddriv(pa%hrsrow, pa%hrlrow, pa%hrscrow, pa%hrlcrow,             &
-                 hrsh2orow, hrso3row, hrsco2row, hrso2row, hrsch4row,      &
-                 hrlh2orow, hrlo3row, hrlco2row, hrlch4row,hrln2orow,      &
-                 pa%fsaurol, pa%fsadrol, pa%flaurol, pa%fladrol,           &
-                 pa%fscurol, pa%fscdrol, pa%flcurol, pa%flcdrol,           &
-                 pa%fsgrol, pa%fsdrol, pa%fsfrol, pa%fsvrol,               &
-                 pa%fsirol, pa%fdlrol, pa%flgrol, pa%fdlcrol,              &
-                 pa%csbrol, pa%clbrol, pa%fsrrol, pa%fsrcrol,              &
-                 pa%olrrol, pa%olrcrol, pa%parrol, pa%csdrol,              &
-                 pa%csfrol, pa%fslorol, pa%fsamrol, pa%flamrol,            &
-                 pa%fsorol, pa%fsdbrol, pa%fsfbrol, pa%csdbrol,            &
-                 pa%csfbrol, pa%fssbrol,pa%fsscbrol,pa%wrkarol,            &
-                 pa%wrkbrol, pa%fsgrot, pa%fsdrot, pa%fsfrot,              &
-                 pa%fsvrot, pa%fsirot, pa%fdlrot, pa%flgrot,               &
-                 pa%fdlcrot, pa%csbrot, pa%clbrot, pa%csdrot,              &
-                 pa%csfrot, pa%fsdbrot, pa%fsfbrot, pa%csdbrot,            &
-                 pa%csfbrot, pa%fssbrot, pa%fsscbrot, pa%tbndrol,          &
+    call raddriv(pa%hrsrow,  pa%hrlrow,  pa%hrscrow, pa%hrlcrow,           &
+                 hrsh2orow,  hrso3row,   hrsco2row,  hrso2row,  hrsch4row, &
+                 hrlh2orow,  hrlo3row,   hrlco2row,  hrlch4row, hrln2orow, &
+                 fsaurox,    fsadrox,    flaurox,    fladrox,              &
+                 fscurox,    fscdrox,    flcurox,    flcdrox,              &
+                 pa%fsgrol,  pa%fsdrol,  pa%fsfrol,  pa%fsvrol,            &
+                 pa%fsirol,  pa%fdlrol,  pa%flgrol,  pa%fdlcrol,           &
+                 pa%csbrol,  pa%clbrol,  pa%fsrrol,  pa%fsrcrol,           &
+                 pa%olrrol,  pa%olrcrol, pa%parrol,  pa%csdrol,            &
+                 pa%csfrol,  pa%fslorol, pa%fsamrol, pa%flamrol,           &
+                 pa%fsorol,  pa%wrkarol, pa%fsgrot,  pa%fsdrot,            &
+                 pa%fsfrot,  pa%fsvrot,  pa%fsirot,  pa%fdlrot, pa%flgrot, &
+                 pa%csbrot,  pa%clbrot,  pa%csdrot,  pa%csfrot, pa%fsdbrot,&
+                 pa%fsfbrot, pa%csdbrot, pa%csfbrot, pa%fssbrot, pa%tbndrol,&
                  shtj, tfrow, shj, delp, dz, unotnd,                       &
                  ozphs, qc, co2rox, ch4rox, n2orox,                        &
                  f11rox, f12rox, f113rox, f114rox,                         &
@@ -736,6 +717,17 @@
       end if
     end if
 !
+    if (phys_diag%rad_flux_profs) then
+       pa%fsaurol(il1:il2,1:ilev+2) = fsaurox(il1:il2,1:ilev+2)
+       pa%fsadrol(il1:il2,1:ilev+2) = fsadrox(il1:il2,1:ilev+2)
+       pa%flaurol(il1:il2,1:ilev+2) = flaurox(il1:il2,1:ilev+2)
+       pa%fladrol(il1:il2,1:ilev+2) = fladrox(il1:il2,1:ilev+2)
+       pa%fscurol(il1:il2,1:ilev+2) = fscurox(il1:il2,1:ilev+2)
+       pa%fscdrol(il1:il2,1:ilev+2) = fscdrox(il1:il2,1:ilev+2)
+       pa%flcurol(il1:il2,1:ilev+2) = flcurox(il1:il2,1:ilev+2)
+       pa%flcdrol(il1:il2,1:ilev+2) = flcdrox(il1:il2,1:ilev+2)
+    end if
+!    
     if (phys_options%mam) then
 !
 !     * Since Victor has not treated ch4, put it into hrsh2o(j,k,3) for now.
@@ -798,11 +790,9 @@
 !     * that subsequent vertical integral of these fields work transparently
 !     * with/without non-lte radiation.
 !
-      do jk = 1, ilev
-         do il = il1, il2
-            pa%fsanrol(il) = 0.
-            pa%flanrol(il) = 0.
-         end do
+      do il = il1, il2
+         pa%fsanrol(il) = 0.
+         pa%flanrol(il) = 0.
       end do
     end if  ! end conditional on phys_options%mam
     !
@@ -814,28 +804,6 @@
 !       * the first radiation calculation
 !
       do nrf = 1, nrfp
-        !--- use temporary space for the following variables so that values
-        !--- determined from the first radiation call are not overwitten
-        fsdrol_r(:) = 0.0
-        fsfrol_r(:) = 0.0
-        fsvrol_r(:) = 0.0
-        fsirol_r(:) = 0.0
-        parrol_r(:) = 0.0
-        csdrol_r(:) = 0.0
-        csfrol_r(:) = 0.0
-        hrsco2row_r(:,:)   = 0.0
-        hrsch4row_r(:,:)   = 0.0
-        hrlo3row_r (:,:)   = 0.0
-        hrlch4row_r(:,:)   = 0.0
-        hrln2orow_r(:,:)   = 0.0
-        hrso3row_r (:,:,:) = 0.0
-        hrsh2orow_r(:,:,:) = 0.0
-        hrlh2orow_r(:,:,:) = 0.0
-        hrso2row_r (:,:,:) = 0.0
-        hrlco2row_r(:,:,:) = 0.0
-        fsamrol_r(:) = 0.0
-        flamrol_r(:) = 0.0
-
         !--- assign thermodynamic mid layer (throw_r) and layer interface
         !--- (tfrow_r) temperatures for the current rf perturbation
         if (rf_adj) then
@@ -1019,23 +987,21 @@
 
           if (trim(rf_scenario) == "RT_TEST") rad_scheme_s = "RADDRIV11"
 
-          call raddriv(pa_hrsrow_r, pa_hrlrow_r, pa_hrscrow_r, pa_hrlcrow_r,           &
-                       hrsh2orow_r, hrso3row_r, hrsco2row_r, hrso2row_r,  hrsch4row_r, &
-                       hrlh2orow_r, hrlo3row_r, hrlco2row_r, hrlch4row_r, hrln2orow_r, &
-                       pa_fsaurol_r, pa_fsadrol_r, pa_flaurol_r, pa_fladrol_r,         &
-                       pa_fscurol_r, pa_fscdrol_r, pa_flcurol_r, pa_flcdrol_r,         &
-                       pa_fsgrol_r,  fsdrol_r,     fsfrol_r,     fsvrol_r,             &
-                       fsirol_r,     pa_fdlrol_r,  pa_flgrol_r,  pa_fdlcrol_r,         &
-                       pa_csbrol_r,  pa_clbrol_r,  pa_fsrrol_r,  pa_fsrcrol_r,         &
-                       pa_olrrol_r,  pa_olrcrol_r, parrol_r,     csdrol_r,             &
-                       csfrol_r,     pa_fslorol_r, fsamrol_r,    flamrol_r,            &
-                       pa_fsorol_r,  fsdbrol_r,    fsfbrol_r,    csdbrol_r,            &
-                       csfbrol_r,    fssbrol_r,    fsscbrol_r,   wrkarol_r,            &
-                       wrkbrol_r,    pa_fsgrot_r,  fsdrot_r,     fsfrot_r,             &
-                       fsvrot_r,     fsirot_r,     fdlrot_r,     pa_flgrot_r,          &
-                       fdlcrot_r,    pa_csbrot_r,  pa_clbrot_r,  csdrot_r,             &
-                       csfrot_r,     fsdbrot_r,    fsfbrot_r,                          &
-                       csdbrot_r,    csfbrot_r,    fssbrot_r,    fsscbrot_r,           &
+          call raddriv(pa_hrsrow_r, pa_hrlrow_r,  pa_hrscrow_r, pa_hrlcrow_r,         &
+                       hrsh2orow,   hrso3row,     hrsco2row,    hrso2row,  hrsch4row, &
+                       hrlh2orow,   hrlo3row,     hrlco2row,    hrlch4row, hrln2orow, &
+                       fsaurox,     fsadrox,      flaurox,      fladrox,              &
+                       fscurox,     fscdrox,      flcurox,      flcdrox,              &
+                       pa_fsgrol_r, fsdrol_r,     fsfrol_r,     fsvrol_r,             &
+                       fsirol_r,    pa_fdlrol_r,  pa_flgrol_r,  pa_fdlcrol_r,         &
+                       pa_csbrol_r, pa_clbrol_r,  pa_fsrrol_r,  pa_fsrcrol_r,         &
+                       pa_olrrol_r, pa_olrcrol_r, parrol_r,     csdrol_r,             &
+                       csfrol_r,    pa_fslorol_r, fsamrol_r,    flamrol_r,            &
+                       pa_fsorol_r, wrkarol_r,    pa_fsgrot_r,                        &
+                       fsdrot_r,    fsfrot_r,     fsvrot_r,     fsirot_r,             &
+                       fdlrot_r,    pa_flgrot_r,  pa_csbrot_r,                        &
+                       pa_clbrot_r, csdrot_r,     csfrot_r,     fsdbrot_r,            &
+                       fsfbrot_r,   csdbrot_r,    csfbrot_r,    fssbrot_r,            &
                        tbndrol_r, shtj, tfrow_r, shj, delp, dz, throw_r, ozphs,        &
                        qc, co2rox, ch4rox, n2orox, f11rox, f12rox, f113rox, f114rox,   &
                        ccld, anu, eta, phys_options%mam,                               &
@@ -1065,14 +1031,14 @@
           pa%hrlrow_r (il1:il2,1:ilev,nrf) = pa_hrlrow_r (il1:il2,1:ilev)
           pa%hrscrow_r(il1:il2,1:ilev,nrf) = pa_hrscrow_r(il1:il2,1:ilev)
           pa%hrlcrow_r(il1:il2,1:ilev,nrf) = pa_hrlcrow_r(il1:il2,1:ilev)
-          pa%fsaurol_r(il1:il2,1:ilev+2,nrf) = pa_fsaurol_r(il1:il2,1:ilev+2)
-          pa%fsadrol_r(il1:il2,1:ilev+2,nrf) = pa_fsadrol_r(il1:il2,1:ilev+2)
-          pa%flaurol_r(il1:il2,1:ilev+2,nrf) = pa_flaurol_r(il1:il2,1:ilev+2)
-          pa%fladrol_r(il1:il2,1:ilev+2,nrf) = pa_fladrol_r(il1:il2,1:ilev+2)
-          pa%fscurol_r(il1:il2,1:ilev+2,nrf) = pa_fscurol_r(il1:il2,1:ilev+2)
-          pa%fscdrol_r(il1:il2,1:ilev+2,nrf) = pa_fscdrol_r(il1:il2,1:ilev+2)
-          pa%flcurol_r(il1:il2,1:ilev+2,nrf) = pa_flcurol_r(il1:il2,1:ilev+2)
-          pa%flcdrol_r(il1:il2,1:ilev+2,nrf) = pa_flcdrol_r(il1:il2,1:ilev+2)
+          pa%fsaurol_r(il1:il2,1:ilev+2,nrf) = fsaurox(il1:il2,1:ilev+2)
+          pa%fsadrol_r(il1:il2,1:ilev+2,nrf) = fsadrox(il1:il2,1:ilev+2)
+          pa%flaurol_r(il1:il2,1:ilev+2,nrf) = flaurox(il1:il2,1:ilev+2)
+          pa%fladrol_r(il1:il2,1:ilev+2,nrf) = fladrox(il1:il2,1:ilev+2)
+          pa%fscurol_r(il1:il2,1:ilev+2,nrf) = fscurox(il1:il2,1:ilev+2)
+          pa%fscdrol_r(il1:il2,1:ilev+2,nrf) = fscdrox(il1:il2,1:ilev+2)
+          pa%flcurol_r(il1:il2,1:ilev+2,nrf) = flcurox(il1:il2,1:ilev+2)
+          pa%flcdrol_r(il1:il2,1:ilev+2,nrf) = flcdrox(il1:il2,1:ilev+2)
           pa%fsgrol_r (il1:il2,nrf)   = pa_fsgrol_r (il1:il2)
           pa%fdlrol_r (il1:il2,nrf)   = pa_fdlrol_r (il1:il2)
           pa%flgrol_r (il1:il2,nrf)   = pa_flgrol_r (il1:il2)
@@ -1401,10 +1367,9 @@
                      fsau, fsad, flau, flad, fscu, fscd, flcu, flcd,       &
                      fsg,  fsd,  fsf,  fsv,  fsi,  fdl,  flg,  fdlc,       &
                      csb,  clb,  fsr,  fsrc, olr,  olrc, par,  csd,        &
-                     csf,  fslo, fsamoon, flamoon, fso, fsdb, fsfb, csdb,  &
-                     csfb, fssb, fsscb, wrka, wrkb, fsgt, fsdt, fsft,      &
-                     fsvt, fsit, fdlt, flgt, fdlct, csbt, clbt, csdt,      &
-                     csft, fsdbt, fsfbt, csdbt, csfbt, fssbt, fsscbt,      &
+                     csf,  fslo, fsamoon, flamoon, fso, wrka,              &
+                     fsgt, fsdt, fsft, fsvt, fsit, fdlt, flgt, csbt, clbt, &
+                     csdt, csft, fsdbt, fsfbt, csdbt, csfbt, fssbt,        &
                      tbnd, shtj, tfull, shj, dp, dz, t, o3, q,             &
                      co2, ch4, an2o, f11, f12, f113, f114,                 &
                      cld, anu, eta, switch_mam,                            &
@@ -1450,50 +1415,43 @@
     !
     !     * output arrays.
     !
-    real, intent(inout), dimension(ilg,lay) :: hrs !< All sky solar heating rate \f$[K/sec]\f$
-    real, intent(inout), dimension(ilg,lay) :: hrl !< All sky longwave heating rate \f$[K/sec]\f$
-    real, intent(inout), dimension(ilg,lay) :: hrsc !< Clear sky solar heating rate \f$[K/sec]\f$
-    real, intent(inout), dimension(ilg,lay) :: hrlc !< Clear sky longwave heating rate \f$[K/sec]\f$
-    real, intent(inout), dimension(ilg,lay,3) :: hrsh2o !< H2O solar heating rate \f$[K/sec]\f$
-    real, intent(inout), dimension(ilg,lay,9) :: hrso3 !< O3 solar heating rate \f$[K/sec]\f$
-    real, intent(inout), dimension(ilg,lay,9) :: hrlh2o !< H2O longwave heating rate \f$[K/sec]\f$
-    real, intent(inout), dimension(ilg,lay,2) :: hrso2 !< O2 solar heating rate \f$[K/sec]\f$
-    real, intent(inout), dimension(ilg,lay,2) :: hrlco2 !< CO2 longwave heating rate \f$[K/sec]\f$
-    real, intent(inout), dimension(ilg,lay)   :: hrsco2 !< CO2 solar heating rate \f$[K/sec]\f$
-    real, intent(inout), dimension(ilg,lay)   :: hrsch4 !< CH4 solar heating rate \f$[K/sec]\f$
-    real, intent(inout), dimension(ilg,lay)   :: hrlo3 !< O3 longwave heating rate \f$[K/sec]\f$
-    real, intent(inout), dimension(ilg,lay)   :: hrlch4 !< CH4 longwave heating rate \f$[K/sec]\f$
-    real, intent(inout), dimension(ilg,lay)   :: hrln2o !< N2O longwave heating rate \f$[K/sec]\f$
+    real, intent(out), dimension(ilg,lay)   :: hrs !< All sky solar heating rate \f$[K/sec]\f$
+    real, intent(out), dimension(ilg,lay)   :: hrl !< All sky longwave heating rate \f$[K/sec]\f$
+    real, intent(out), dimension(ilg,lay)   :: hrsc !< Clear sky solar heating rate \f$[K/sec]\f$
+    real, intent(out), dimension(ilg,lay)   :: hrlc !< Clear sky longwave heating rate \f$[K/sec]\f$
+    real, intent(out), dimension(ilg,lay,3) :: hrsh2o !< H2O solar heating rate \f$[K/sec]\f$
+    real, intent(out), dimension(ilg,lay,9) :: hrso3 !< O3 solar heating rate \f$[K/sec]\f$
+    real, intent(out), dimension(ilg,lay,9) :: hrlh2o !< H2O longwave heating rate \f$[K/sec]\f$
+    real, intent(out), dimension(ilg,lay,2) :: hrso2 !< O2 solar heating rate \f$[K/sec]\f$
+    real, intent(out), dimension(ilg,lay,2) :: hrlco2 !< CO2 longwave heating rate \f$[K/sec]\f$
+    real, intent(out), dimension(ilg,lay)   :: hrsco2 !< CO2 solar heating rate \f$[K/sec]\f$
+    real, intent(out), dimension(ilg,lay)   :: hrsch4 !< CH4 solar heating rate \f$[K/sec]\f$
+    real, intent(out), dimension(ilg,lay)   :: hrlo3 !< O3 longwave heating rate \f$[K/sec]\f$
+    real, intent(out), dimension(ilg,lay)   :: hrlch4 !< CH4 longwave heating rate \f$[K/sec]\f$
+    real, intent(out), dimension(ilg,lay)   :: hrln2o !< N2O longwave heating rate \f$[K/sec]\f$
 
-    real, intent(inout), dimension(ilg)     :: fsg !< Net downward solar flux at the surface \f$[W/m^2]\f$
-    real, intent(inout), dimension(ilg)     :: fsd !< Direct downward all sky solar flux at the surface \f$[W/m^2]\f$
-    real, intent(inout), dimension(ilg)     :: fsf !< Diffuse downward all sky solar flux at the surface \f$[W/m^2]\f$
-    real, intent(inout), dimension(ilg)     :: fsv !< Visible downward all sky solar flux at the surface \f$[W/m^2]\f$
-    real, intent(inout), dimension(ilg)     :: fsi !< Near infrared downward all sky solar flux at the surface \f$[W/m^2]\f$
-    real, intent(inout), dimension(ilg)     :: fdl !< Downward all sky longwave flux at the surface \f$[W/m^2]\f$
-    real, intent(inout), dimension(ilg)     :: flg !< Net downward all sky longwave flux at the surface \f$[W/m^2]\f$
-    real, intent(inout), dimension(ilg)     :: fdlc !< Clear sky downward longwave flux at the surface \f$[W/m^2]\f$
-    real, intent(inout), dimension(ilg)     :: csb !< Net downward clear sky solar flux at the surface \f$[W/m^2]\f$
-    real, intent(inout), dimension(ilg)     :: clb !< Net downward clear sky longwave flux at the surface \f$[W/m^2]\f$
-    real, intent(inout), dimension(ilg)     :: par !< Photosynthetically active radiation at the surface \f$[W/m^2]\f$
-    real, intent(inout), dimension(ilg)     :: fsr !< Upward all-sky solar flux at the top of atmosphere \f$[W/m^2]\f$
-    real, intent(inout), dimension(ilg)     :: fsrc !< Upward clear-sky solar flux at the top of atmosphere \f$[W/m^2]\f$
-    real, intent(inout), dimension(ilg)     :: olr !< Upward all-sky longwave flux at the top of atmosphere \f$[W/m^2]\f$
-    real, intent(inout), dimension(ilg)     :: olrc !< Upward clear-sky longwave flux at the top of atmosphere \f$[W/m^2]\f$
-    real, intent(inout), dimension(ilg)     :: csd !< Direct downward clear sky solar flux at the surface \f$[W/m^2]\f$
-    real, intent(inout), dimension(ilg)     :: csf !< Diffuse downward clear sky flux at the surface\f$[W/m^2]\f$
-    real, intent(inout), dimension(ilg)     :: fslo !< Incident solar flux at top of atmosphere for wavelengths > 4 \f$\mu\f$ \f$[W/m^2]\f$
-    real, intent(inout), dimension(ilg)     :: fsamoon !< All-sky solar flux absorbed in layer between model top and top of atmosphere \f$[W/m^2]\f$
-    real, intent(inout), dimension(ilg)     :: flamoon !< All-sky longwave flux absorbed in layer between model top and top of atmosphere \f$[W/m^2]\f$
-    real, intent(inout), dimension(ilg)     :: fso !< Total solar radiation incident at top of atmosphere \f$[W/m^2]\f$
-    real, intent(inout), dimension(ilg,nbs) :: fsdb !< Direct downward solar flux at surface for each wavelength band \f$[W/m^2]\f$
-    real, intent(inout), dimension(ilg,nbs) :: fsfb !< Diffuse downward all sky solar flux at surface for each wavelength band \f$[W/m^2]\f$
-    real, intent(inout), dimension(ilg,nbs) :: csdb !< Direct downward clear sky solar flux at surface for each wavelength band \f$[W/m^2]\f$
-    real, intent(inout), dimension(ilg,nbs) :: csfb !< Diffuse downward clear sky solar flux at surface for each wavelength band \f$[W/m^2]\f$
-    real, intent(inout), dimension(ilg,nbs) :: fssb !< Downward all sky solar flux at surface for each wavelength band \f$[W/m^2]\f$
-    real, intent(inout), dimension(ilg,nbs) :: fsscb !< Downward clear sky solar flux at surface for each wavelength band \f$[W/m^2]\f$
-    real, intent(inout), dimension(ilg,nbs) :: wrka !< Vertical integral of aerosol optical depth for each wavelength band \f$[1]\f$
-    real, intent(inout), dimension(ilg,nbs) :: wrkb !< Vertical integral of aerosol absorption depth for each wavelength band \f$[1]\f$
+    real, intent(out), dimension(ilg)       :: fsg !< Net downward solar flux at the surface \f$[W/m^2]\f$
+    real, intent(out), dimension(ilg)       :: fsd !< Direct downward all sky solar flux at the surface \f$[W/m^2]\f$
+    real, intent(out), dimension(ilg)       :: fsf !< Diffuse downward all sky solar flux at the surface \f$[W/m^2]\f$
+    real, intent(out), dimension(ilg)       :: fsv !< Visible downward all sky solar flux at the surface \f$[W/m^2]\f$
+    real, intent(out), dimension(ilg)       :: fsi !< Near infrared downward all sky solar flux at the surface \f$[W/m^2]\f$
+    real, intent(out), dimension(ilg)       :: fdl !< Downward all sky longwave flux at the surface \f$[W/m^2]\f$
+    real, intent(out), dimension(ilg)       :: flg !< Net downward all sky longwave flux at the surface \f$[W/m^2]\f$
+    real, intent(out), dimension(ilg)       :: fdlc !< Clear sky downward longwave flux at the surface \f$[W/m^2]\f$
+    real, intent(out), dimension(ilg)       :: csb !< Net downward clear sky solar flux at the surface \f$[W/m^2]\f$
+    real, intent(out), dimension(ilg)       :: clb !< Net downward clear sky longwave flux at the surface \f$[W/m^2]\f$
+    real, intent(out), dimension(ilg)       :: par !< Photosynthetically active radiation at the surface \f$[W/m^2]\f$
+    real, intent(out), dimension(ilg)       :: fsr !< Upward all-sky solar flux at the top of atmosphere \f$[W/m^2]\f$
+    real, intent(out), dimension(ilg)       :: fsrc !< Upward clear-sky solar flux at the top of atmosphere \f$[W/m^2]\f$
+    real, intent(out), dimension(ilg)       :: olr !< Upward all-sky longwave flux at the top of atmosphere \f$[W/m^2]\f$
+    real, intent(out), dimension(ilg)       :: olrc !< Upward clear-sky longwave flux at the top of atmosphere \f$[W/m^2]\f$
+    real, intent(out), dimension(ilg)       :: csd !< Direct downward clear sky solar flux at the surface \f$[W/m^2]\f$
+    real, intent(out), dimension(ilg)       :: csf !< Diffuse downward clear sky flux at the surface\f$[W/m^2]\f$
+    real, intent(out), dimension(ilg)       :: fslo !< Incident solar flux at top of atmosphere for wavelengths > 4 \f$\mu\f$ \f$[W/m^2]\f$
+    real, intent(out), dimension(ilg)       :: fsamoon !< All-sky solar flux absorbed in layer between model top and top of atmosphere \f$[W/m^2]\f$
+    real, intent(out), dimension(ilg)       :: flamoon !< All-sky longwave flux absorbed in layer between model top and top of atmosphere \f$[W/m^2]\f$
+    real, intent(out), dimension(ilg)       :: fso !< Total solar radiation incident at top of atmosphere \f$[W/m^2]\f$
+    real, intent(out), dimension(ilg,nbs)   :: wrka !< Vertical integral of aerosol optical depth for each wavelength band \f$[1]\f$
     !
     !     * tiled radiation arrays.
     !
@@ -1507,24 +1465,22 @@
     !
     !     * output:
     !
-    real, intent(inout), dimension(ilg,ntile) :: fsgt !< Net downward solar flux at the surface (tiled) \f$[W/m^2]\f$
-    real, intent(inout), dimension(ilg,ntile) :: fsdt !< Direct downward all sky solar flux at the surface (tiled) \f$[W/m^2]\f$
-    real, intent(inout), dimension(ilg,ntile) :: fsft !< Diffuse downward all sky solar flux at the surface (tiled) \f$[W/m^2]\f$
-    real, intent(inout), dimension(ilg,ntile) :: fsvt !< Visible downward all sky solar flux at the surface (tiled) \f$[W/m^2]\f$
-    real, intent(inout), dimension(ilg,ntile) :: fsit !< Near infrared downward all sky solar flux at the surface (tiled) \f$[W/m^2]\f$
-    real, intent(inout), dimension(ilg,ntile) :: fdlt !< Downward all sky longwave flux at the surface (tiled) \f$[W/m^2]\f$
-    real, intent(inout), dimension(ilg,ntile) :: flgt !< Net downward all sky longwave flux at the surface (tiled) \f$[W/m^2]\f$
-    real, intent(inout), dimension(ilg,ntile) :: fdlct !< Clear sky downward longwave flux at the surface (tiled) \f$[W/m^2]\f$
-    real, intent(inout), dimension(ilg,ntile) :: csbt !< Net downward clear sky solar flux at the surface (tiled) \f$[W/m^2]\f$
-    real, intent(inout), dimension(ilg,ntile) :: clbt !< Net downward clear sky longwave flux at the surface (tiled) \f$[W/m^2]\f$
-    real, intent(inout), dimension(ilg,ntile) :: csdt !< Direct downward clear sky solar flux at the surface (tiled) \f$[W/m^2]\f$
-    real, intent(inout), dimension(ilg,ntile) :: csft !< Diffuse downward clear sky flux at the surface\f$[W/m^2]\f$
-    real, intent(inout), dimension(ilg,ntile,nbs) :: fsdbt !< Direct downward solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
-    real, intent(inout), dimension(ilg,ntile,nbs) :: fsfbt !< Diffuse downward all sky solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
-    real, intent(inout), dimension(ilg,ntile,nbs) :: csdbt !< Direct downward clear sky solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
-    real, intent(inout), dimension(ilg,ntile,nbs) :: csfbt !< Diffuse downward clear sky solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
-    real, intent(inout), dimension(ilg,ntile,nbs) :: fssbt !< Downward all sky solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
-    real, intent(inout), dimension(ilg,ntile,nbs) :: fsscbt !< Downward clear sky solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
+    real, intent(out), dimension(ilg,ntile)   :: fsgt !< Net downward solar flux at the surface (tiled) \f$[W/m^2]\f$
+    real, intent(out), dimension(ilg,ntile)   :: fsdt !< Direct downward all sky solar flux at the surface (tiled) \f$[W/m^2]\f$
+    real, intent(out), dimension(ilg,ntile)   :: fsft !< Diffuse downward all sky solar flux at the surface (tiled) \f$[W/m^2]\f$
+    real, intent(out), dimension(ilg,ntile)   :: fsvt !< Visible downward all sky solar flux at the surface (tiled) \f$[W/m^2]\f$
+    real, intent(out), dimension(ilg,ntile)   :: fsit !< Near infrared downward all sky solar flux at the surface (tiled) \f$[W/m^2]\f$
+    real, intent(out), dimension(ilg,ntile)   :: fdlt !< Downward all sky longwave flux at the surface (tiled) \f$[W/m^2]\f$
+    real, intent(out), dimension(ilg,ntile)   :: flgt !< Net downward all sky longwave flux at the surface (tiled) \f$[W/m^2]\f$
+    real, intent(out), dimension(ilg,ntile)   :: csbt !< Net downward clear sky solar flux at the surface (tiled) \f$[W/m^2]\f$
+    real, intent(out), dimension(ilg,ntile)   :: clbt !< Net downward clear sky longwave flux at the surface (tiled) \f$[W/m^2]\f$
+    real, intent(out), dimension(ilg,ntile)   :: csdt !< Direct downward clear sky solar flux at the surface (tiled) \f$[W/m^2]\f$
+    real, intent(out), dimension(ilg,ntile)   :: csft !< Diffuse downward clear sky flux at the surface\f$[W/m^2]\f$
+    real, intent(out), dimension(ilg,ntile,nbs)   :: fsdbt !< Direct downward solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
+    real, intent(out), dimension(ilg,ntile,nbs)   :: fsfbt !< Diffuse downward all sky solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
+    real, intent(out), dimension(ilg,ntile,nbs)   :: csdbt !< Direct downward clear sky solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
+    real, intent(out), dimension(ilg,ntile,nbs)   :: csfbt !< Diffuse downward clear sky solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
+    real, intent(out), dimension(ilg,ntile,nbs)   :: fssbt !< Downward all sky solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
     !
     !     * input arrays.
     !
@@ -1549,7 +1505,7 @@
                                                       !! cloud horizontal variability \f$[1]\f$
     real, intent(in), dimension(ilg,lay)       :: eta !< Volume fraction of black carbon in cloud droplet
                                                       !! (for semi-direct effect) \f$[m^3/m^3]\f$
-    real, intent(inout), dimension(ilg,lay)    :: tbnd !< Occurrences of temperature beyond the specified max/min \f$[K]\f$
+    real, intent(out), dimension(ilg,lay)      :: tbnd !< Occurrences of temperature beyond the specified max/min \f$[K]\f$
     real, intent(in), dimension(ilg,nbs)       :: salb !< All sky surface albedo \f$[1]\f$
     real, intent(in), dimension(ilg,nbs)       :: csal !< Clear sky surface albedo \f$[1]\f$
     real, intent(in), dimension(ilg)           :: pressg   !< Surface presure \f$[Pa]\f$
@@ -1581,14 +1537,14 @@
     !
     !--- solar (fs*) and thermal (fl*) all-sky and clear-sky
     !--- upward and downward
-    real, intent(inout), dimension(ilg,lay + 2) :: fsau !< All sky solar upward flux profile \f$[W/m^2]\f$
-    real, intent(inout), dimension(ilg,lay + 2) :: fsad !< All sky solar downward flux profile \f$[W/m^2]\f$
-    real, intent(inout), dimension(ilg,lay + 2) :: flau !< All sky thermal upward flux profile \f$[W/m^2]\f$
-    real, intent(inout), dimension(ilg,lay + 2) :: flad !< All sky thermal downward flux profile \f$[W/m^2]\f$
-    real, intent(inout), dimension(ilg,lay + 2) :: fscu !< Clear sky solar upward flux profile \f$[W/m^2]\f$
-    real, intent(inout), dimension(ilg,lay + 2) :: fscd !< Clear sky solar downward flux profile \f$[W/m^2]\f$
-    real, intent(inout), dimension(ilg,lay + 2) :: flcu !< Clear sky thermal upward flux profile \f$[W/m^2]\f$
-    real, intent(inout), dimension(ilg,lay + 2) :: flcd !< Clear sky thermal downward flux profile \f$[W/m^2]\f$
+    real, intent(out), dimension(ilg,lay + 2) :: fsau !< All sky solar upward flux profile \f$[W/m^2]\f$
+    real, intent(out), dimension(ilg,lay + 2) :: fsad !< All sky solar downward flux profile \f$[W/m^2]\f$
+    real, intent(out), dimension(ilg,lay + 2) :: flau !< All sky thermal upward flux profile \f$[W/m^2]\f$
+    real, intent(out), dimension(ilg,lay + 2) :: flad !< All sky thermal downward flux profile \f$[W/m^2]\f$
+    real, intent(out), dimension(ilg,lay + 2) :: fscu !< Clear sky solar upward flux profile \f$[W/m^2]\f$
+    real, intent(out), dimension(ilg,lay + 2) :: fscd !< Clear sky solar downward flux profile \f$[W/m^2]\f$
+    real, intent(out), dimension(ilg,lay + 2) :: flcu !< Clear sky thermal upward flux profile \f$[W/m^2]\f$
+    real, intent(out), dimension(ilg,lay + 2) :: flcd !< Clear sky thermal downward flux profile \f$[W/m^2]\f$
 
     ! inout arrays used for random number generator
     integer, intent(inout), dimension(ilg,4)    :: iseedrow !< Components of the the "seeds" for
@@ -1617,10 +1573,9 @@
                       fsau, fsad, flau, flad, fscu, fscd, flcu, flcd,       &
                       fsg,  fsd,  fsf,  fsv,  fsi,  fdl,  flg,  fdlc,       &
                       csb,  clb,  fsr,  fsrc, olr,  olrc, par,  csd,        &
-                      csf,  fslo, fsamoon, flamoon, fso, fsdb, fsfb, csdb,  &
-                      csfb, fssb, fsscb, wrka, wrkb, fsgt, fsdt, fsft,      &
-                      fsvt, fsit, fdlt, flgt, fdlct, csbt, clbt, csdt,      &
-                      csft, fsdbt, fsfbt, csdbt, csfbt, fssbt, fsscbt,      &
+                      csf,  fslo, fsamoon, flamoon, fso, wrka,              &
+                      fsgt, fsdt, fsft, fsvt, fsit, fdlt, flgt, csbt, clbt, &
+                      csdt, csft, fsdbt, fsfbt, csdbt, csfbt, fssbt,        &
                       tbnd, shtj, tfull, shj, dp, dz, t, o3, q,             &
                       co2, ch4, an2o, f11, f12, anu, eta, switch_mam,       &
                       salb, csal, pressg, gt, o3top, rmu, solv,             &
@@ -1641,10 +1596,9 @@
                       fsau, fsad, flau, flad, fscu, fscd, flcu, flcd,        &
                       fsg,  fsd,  fsf,  fsv,  fsi,  fdl,  flg,  fdlc,        &
                       csb,  clb,  fsr,  fsrc, olr,  olrc, par,  csd,         &
-                      csf, fslo, fsamoon, flamoon, fso, fsdb, fsfb, csdb,    &
-                      csfb, fssb, fsscb, wrka, wrkb, fsgt, fsdt, fsft,       &
-                      fsvt, fsit, fdlt, flgt, fdlct, csbt, clbt, csdt,       &
-                      csft, fsdbt, fsfbt, csdbt, csfbt, fssbt, fsscbt,       &
+                      csf, fslo, fsamoon, flamoon, fso, wrka,                &
+                      fsgt, fsdt, fsft, fsvt, fsit, fdlt, flgt, csbt, clbt,  &
+                      csdt, csft, fsdbt, fsfbt, csdbt, csfbt, fssbt,         &
                       tbnd, shtj, tfull, shj, dp, dz, t, o3, q, co2, ch4,    &
                       an2o, f11, f12, f113, f114, cld, anu, eta, switch_mam, &
                       salb, csal, pressg, gt, o3top, rmu, solv,              &

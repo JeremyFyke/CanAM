@@ -53,7 +53,7 @@
 
 ! array
 
-   integer :: ibuf(8), idat(1)
+   integer :: ibuf(8), idat(2*sv_nts_max)
    common /icom/ ibuf,idat
 
    real, dimension(sv_nts_max) :: sv_wrk

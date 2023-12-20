@@ -147,10 +147,8 @@ subroutine nlclmxtke(xrow, qh, th, p, z, zf, dshj, shxkj, &
   real, parameter :: qcwcrit = 0.
   real, parameter :: tauprp = 1.0
   real, parameter :: ysec = 0.999
-  !*oct19/28
   real, parameter :: cstar=0.6
   real, parameter :: alph=0.6
-  !*oct19/28
   !
   real, parameter :: pz3 = 0.03
   !
@@ -201,11 +199,9 @@ subroutine nlclmxtke(xrow, qh, th, p, z, zf, dshj, shxkj, &
     qtmin(il)=qt(il,l)
     wcinv(il)=0.
     acor(il) = 1.0d0
-    !*oct19
     hmnn(il)=hmn(il,l)
     qtn(il) =qt(il,l)
     ustar(il)=max(sqrt(cdm(il))*vmodl(il),pz3)
-    !*oct19
   end do ! loop 100
   !
   !     * perform semi-implicit time integration to determine
@@ -232,17 +228,8 @@ subroutine nlclmxtke(xrow, qh, th, p, z, zf, dshj, shxkj, &
         !         wstar(il)=max(grav*vptflx*dpbl/(tvppbl(il)/dpbl),0.)**(1./3.)
         wstar(il)=max(grav*vptflx(il)*dpbl/(tvppbl(il)/dpbl),pz3**3)** &
                (1./3.)
-        !*oct19          ustar=sqrt(cdm(il))*vmodl(il)
-        !*fc         tau(il)=tauprp*dpbl/max(sqrt(0.6*wstar**2+ustar**2),pz3)
-        !*oct19          wc(il,l+1)=max((ustar**3
-        !*oct19     1                  +0.6*(z(il,l+1)/dpbl)*wstar**3)**(1./3.),pz3)
-        !*oct19          wcinv(il)=wcinv(il)
-        !*oct19     1                  +rgas*th(il,ilev)*dshj(il,l+1)/(grav*wc(il,l+1))
-        !*oct19          tau(il)=tauprp*wcinv(il)
-        !*oct19          fcwgt(il,l+1)=(1./wc(il,l+1)
-        !*oct19     1                  -wcinv(il)*grav/(rgas*th(il,ilev)*dsmix(il)))
 
-        !*oct20 revised definition of the convective velocity variable
+        !* revised definition of the convective velocity variable
         eta=min(zf(il,l+1)/dpbl,1.)
         eta1=eta**(1./3.)
         ustaref=sqrt(ustar(il)**2+0.55*cdm(il)*wstar(il)**2)
@@ -253,20 +240,10 @@ subroutine nlclmxtke(xrow, qh, th, p, z, zf, dshj, shxkj, &
         !
         !         * liq. water static energy and total water at top of mixed layer.
         !
-        !*fc         weigh=min(max(tau(il)/(tau(il)+dt),zero),one)
-        !*oct19          weigh=exp(-dt/tau(il))
         weigh(il)=0.
-        !*fc
-        !*oct19          hmnmin(il)=min(hmnmin(il),hmn(il,l+1))
-        !*oct19          thflxt=min(thflx(il),shflx(il)+ysec*hmnmin(il)/dtfac)
-        !*oct19          qtmin(il)=min(qtmin(il),qt(il,l+1))
-        !*oct19          tqflxt=min(tqflx(il),sqflx(il)+ysec*qtmin(il)/dtfac)
         hmnn(il)=weigh(il)*hmn(il,l+1)+(1.-weigh(il))*hint(il)/dsmix(il)
-        !*oct19     1            +dtfac*(shflx(il)-thflxt)
         qtn (il)=weigh(il)*qt (il,l+1)+(1.-weigh(il) )*qint(il)/dsmix(il)
-        !*oct19     1            +dtfac*(sqflx(il)-tqflxt)
-        if (qtn(il)<=0. ) call wrn('NLCLMXTKE',-1)
-        !            qt(il,l)=max(qt(il,l),0.)
+        qtn (il)=max(qtn(il),0.)
         !
         dz       =z   (il,l-1)-z  (il,l)
         dhldz(il)=(hmn(il,l-1)-hmn(il,l))/dz
@@ -277,10 +254,7 @@ subroutine nlclmxtke(xrow, qh, th, p, z, zf, dshj, shxkj, &
       else
         x(il)=0.
       end if
-      !*fc
-      !*oct19       qtnef (il)=qtn (il)+(1.-weigh)*sqflx(il)*fcwgt(il,l+1)
-      !*oct19       hmnnef(il)=hmnn(il)+(1.-weigh)*shflx(il)*fcwgt(il,l+1)
-      qtnef(il)=qtn  (il)+sqflx(il)/wc(il,l+1)
+      qtnef(il)=max(qtn  (il)+sqflx(il)/wc(il,l+1), 0.0)
       hmnnef(il)=hmnn(il)+shflx(il)/wc(il,l+1)
     end do ! loop 125
     !
@@ -357,7 +331,6 @@ subroutine nlclmxtke(xrow, qh, th, p, z, zf, dshj, shxkj, &
     tau=tauprp*wcinv(il)
     weigh(il)=exp(-dt/tau)
   end do ! loop 206
-  !*oct19
   !*fc
   !*fc update the free convective increment profile function.
   !*fc
@@ -393,9 +366,6 @@ subroutine nlclmxtke(xrow, qh, th, p, z, zf, dshj, shxkj, &
             !             * perform semi-implicit time integration to determine
             !             * thermodynamic properties.
             !
-            !*fc          weigh=min(max(tau(il)/(tau(il)+dt),0.),1.)
-            !*fc          xrow(il,l,n)=weigh*xrow(il,l,n)+(1.-weigh)*xint(il,n)
-            !*fc     1                                /dsmix(il)+dtfac*sxflx(il,n)
             xintef=xint(il,n)+ sxflx(il,n)*fcwgt(il,l)*dsmix(il)
             xrow(il,l,n)=weigh(il)*xrow(il,l,n)+(1.-weigh(il))*xintef &
                                 /dsmix(il)+dtfac(il)*sxflx(il,n)
@@ -433,24 +403,24 @@ subroutine nlclmxtke(xrow, qh, th, p, z, zf, dshj, shxkj, &
               (dble(qint(il)) / dble(dsmix(il)) - dble(qt(il,l)))
         dqsum = dq1 + dq2
         if (dqsum + dble(qt(il,l)) < 0.0d0) then
-          call wrn('NLCLMX8', -2)
+          call wrn('NLCLMXTKE', -2)
           acort = - max(dble(qt(il,l)), 0.0d0) / dqsum
           acor1 = max(min(acor(il), acort), 0.0d0)
           acor(il) = (3.0d0 - 2.0d0 * acor1) * acor1 ** 3
         end if
         qtn (il) = real(dble(qt(il,l)) + acor(il) * dqsum)
         if (qtn(il) <= 0. ) then
-           call wrn('NLCLMX8', -3)
+           call wrn('NLCLMXTKE', -3)
            write(*,*) 'dsmix, qt, weigh,qint,sqflx,dtfac', dsmix(il),qt(il,l),weigh(il),&
                  qint(il), sqflx(il),dtfac(il)
            write(*, *) 'qtn, dqsum, acor: ', qtn(il), dqsum, acor(il)
            qtn(il) =  qt(il,l) + real(acor(il) * dqsum) + tiny(qt)
            if (qtn(il) <= 0.) then
-              call wrn('NLCLMX8', -4)
+              call wrn('NLCLMXTKE', -4)
               write(*, *) 'qtn: ', qtn(il)
            end if
         end if
-        !         qtn(il)=max(qtn(il),0.)
+        qtn(il)  = max(qtn(il),0.)
         !
         dz       =z   (il,l-1)-z  (il,l)
         dhldz(il)=(hmn(il,l-1)-hmn(il,l))/dz
@@ -491,10 +461,6 @@ subroutine nlclmxtke(xrow, qh, th, p, z, zf, dshj, shxkj, &
         !
         !         * adjusted water vapour mixing ratio and temperature.
         !
-        !*fc      qvn=qtn(il)-qcw(il)
-        !*fc      qh(il,l)=qvn/dsr(il,l)
-        !*fc      th(il,l)=(hv*qlwc+hs*qiwc-grav*z(il,l)+hmnn(il))/cpm(il,l)
-        !*fc
         qtnef (il)=qtn (il)+(1.-weigh(il))*sqflx(il)*fcwgt(il,l)
         hmnnef(il)=hmnn(il)+(1.-weigh(il))*shflx(il)*fcwgt(il,l)
         qvnef=qtnef(il)-qcw(il)

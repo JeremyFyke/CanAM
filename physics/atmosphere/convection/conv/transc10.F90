@@ -1,7 +1,7 @@
 !> \file
 !> \brief Brief description of the routine purpose.
 !!
-!! @author Routine author name(s)
+!! @author Norman McFarlane, John Scinocca, Carsten Abraham
 !
 
 subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
@@ -9,7 +9,9 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
                      ilgg, il1, il2, msg, msgg, ntrac, itrac, neqp, ntra_cnv, &
                      inh3, ihno3, io3, ico2, switch_pla, phsrow, cscbrol,     &
                      bcsrow, tcsrow, cvmc, smct, cqfxrow, chfxrow, sclf,      &
-                     xsrc, xsnk, scdn, slwc, lsvconv, lsvchem, switch_gas_chem)
+                     tincr,qincr,vvcb,                                        &
+                     xsrc, xsnk, scdn, slwc, lsvconv, lsvchem, switch_gas_chem, & 
+                     scheme_deep_conv)
   !
   !     * performs transient shallow convection adjustment based on
   !     * mass-flux algorithm (von salzen and mcfarlane, jas, 2001).
@@ -226,6 +228,9 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   logical, intent(in) :: lsvconv  !< Switch to save extra convection diagnostics \f$[unitless]\f$
   logical, intent(in) :: switch_pla !< Switch to use PAM or bulk aerosol scheme \f$[unitless]\f$
   logical, intent(in) :: switch_gas_chem  !< Switch for gas-phase chemistry \f$[unitless]\f$
+  ! Setting the deep convection scheme
+  character(len=*),intent(in) :: scheme_deep_conv  !< String to switch the deep-convection scheme
+
   !
   !     * multi-level i/o fields.
   !
@@ -265,6 +270,9 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
 
   real, intent(inout), dimension(ilg,ntrac)       :: xsrc
   real, intent(inout), dimension(ilg,ntrac)       :: xsnk
+  real, intent(in), dimension(ilg) :: vvcb
+  real, intent(in), dimension(ilg) :: tincr
+  real, intent(in), dimension(ilg) :: qincr
   !
   integer :: jk, ndx
 
@@ -283,6 +291,16 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   integer :: n
   real :: qst
   real :: rgasd
+
+
+
+  real, dimension(ilg) :: tincrg
+  real, dimension(ilg) :: qincrg
+  real, dimension(ilg) :: vvcbg
+
+  real :: mfrat
+  real, parameter :: scalfac = 1.0 
+
 
   !==================================================================
   ! physical (adjustable) parameters
@@ -385,6 +403,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   integer,dimension(ilg)           :: lmag
   integer,dimension(ilg)           :: ltm
   integer,dimension(ilg)           :: iskip
+  real                             :: freezing_thres
   ! Local variables needed for gas-phase chemistry
   real, dimension(ilg,ilev,jpwetr) :: aqfrac
   real :: zintp
@@ -445,6 +464,10 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   do il = 1,ilgg
     mbg  (il) = mb    (ishall(il))
     lmag (il) = lalma (ishall(il))
+    vvcbg (il) = vvcb (ishall(il))
+    tincrg (il) = tincr(ishall(il))
+    qincrg (il) = qincr(ishall(il))
+
   end do ! loop 220
   do l = msg + 1,ilev
     do il = 1,ilgg
@@ -548,12 +571,19 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   !     * a minimum of 4 levels is required in total.
   !
   msgg = ilev
+
+  if (trim(scheme_deep_conv) == "ZM") then 
+     freezing_thres = 273.
+  else if (trim(scheme_deep_conv) == "AED") then 
+     freezing_thres = 258.
+  end if 
+
   do il = 1,ilgg
     lnb(il) = idef
   end do ! loop 480
   do l = ilev,msg + 2, - 1
     do il = 1,ilgg
-      if (lnb(il) == idef .and. tfe(il,l) <= 273. ) then
+      if (lnb(il) == idef .and. tfe(il,l) <= freezing_thres ) then
         msgg = min(msgg,l - 2)
         lnb(il) = l
       end if
@@ -571,8 +601,13 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   !
   do il = 1,ilgg
     l = lmag(il)
-    qmg  (il) = qg  (il,l)
-    hmnmg(il) = hmng(il,l)
+    if (trim(scheme_deep_conv) == "ZM" ) then
+      qmg  (il) = qg  (il,l)
+      hmnmg(il) = hmng(il,l)
+    else if (trim(scheme_deep_conv) == "AED") then 
+      hmnmg(il) = hmng(il,l) + scalfac*(cpres*tincrg(il)+hv*qincrg(il))
+      qmg(il) = qg(il,l) + scalfac*qincrg(il)
+    end if 
   end do ! loop 540
   !
   do l = msgg + 1,ilev
@@ -580,7 +615,11 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
       if (l >= lmag(il) ) then
         qct(il,l) = qmg  (il)
         hct(il,l) = hmnmg(il)
-        dct(il,l) = dsng(il,lmag(il))
+        if (trim(scheme_deep_conv) == "ZM" ) then
+          dct(il,l) = dsng(il,lmag(il)) 
+        else if (trim(scheme_deep_conv) == "AED") then 
+          dct(il,l) = dsng(il,lmag(il)) + cpres*scalfac*tincrg(il)       
+        end if 
       end if
     end do
   end do ! loop 550
@@ -613,7 +652,8 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   call parprp4(buoy,tc,qstc,hmnc,hmnmg,qc,qmg,qf,ilev,ilevm, &
                ilg,ilgg,msgg,lmag,lcl,fcb,tdry,zfg,tstar,wc,dz, &
                pfg,tfe,iskip,hv,grav,cpres,eps1,eps2,a,b,rgas, &
-               rgasv,tvfa,adef,ltm,mbg,pg,wrk3)
+               rgasv,tvfa,adef,ltm,mbg,pg,wrk3,vvcbg, &
+               hmng,qg,ap_gamma,scheme_deep_conv)
   !
   !     * restrict vertical domain to levels with can be reached by
   !     * the undiluted parcel (i.e. wc > 0).
@@ -669,12 +709,19 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   !
   do l = ilevm,msgg + 2, - 1
     do il = 1,ilgg
-      if (l < lmag(il) .and. l >= (lcl(il) + 1) &
-          .and. iskip(il) == 0) then
-        qct(il,l) = qct(il,l + 1)
-        dct(il,l) = dct(il,l + 1)
-        hct(il,l) = hct(il,l + 1)
-      end if
+      if (trim(scheme_deep_conv) == "v5.1") then 
+        if (l < lmag(il) .and. l >= (lcl(il) + 1) .and. iskip(il) == 0) then
+          qct(il,l) = qct(il,l + 1)
+          dct(il,l) = dct(il,l + 1)
+          hct(il,l) = hct(il,l + 1)
+        end if 
+      else
+        if (l < lmag(il) .and. iskip(il) == 0) then
+          qct(il,l) = qc(il,l)
+          hct(il,l) = hmnc(il,l)
+          dct(il,l) = hmnc(il,l)-hv*qc(il,l)       
+        end if
+      end if 
     end do
   end do ! loop 640
   if (itrac /= 0) then
@@ -683,7 +730,13 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
         do l = ilevm,msgg + 2, - 1
           do il = 1,ilgg
             if (l < lmag(il) .and. l >= (lcl(il) + 1) .and. iskip(il) == 0) then
-              xct(il,l,n) = xct(il,l + 1,n)
+              if (trim(scheme_deep_conv) == "v5.1") then
+                xct(il,l,n) = xct(il,l + 1,n)
+              else 
+                mfrat=(zf(il,l+1)/zf(il,l))**(1./3.)
+                xct(il,l,n) = xct(il,l + 1,n)*mfrat+xg(il,l,n)*(1.-mfrat)
+              end if 
+
             end if
           end do
         end do ! loop 660
@@ -693,7 +746,13 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
       do l = ilevm,msgg + 2, - 1
         do il = 1,ilgg
           if (l < lmag(il) .and. l >= (lcl(il) + 1) .and. iskip(il) == 0) then
-            xcta(il,l,n) = xcta(il,l + 1,n)
+            if (trim(scheme_deep_conv) == "ZM") then 
+              xcta(il,l,n) = xcta(il,l + 1,n)
+            else if (trim(scheme_deep_conv) == "AED") then 
+              mfrat=(zf(il,l+1)/zf(il,l))**(1./3.)
+              xcta(il,l,n) = xcta(il,l + 1,n)*mfrat+xga(il,l,n)*(1.-mfrat)
+            end if 
+
           end if
         end do
       end do
@@ -765,23 +824,26 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   !     * fluxes of total water mixing ratio and liquid water static energy
   !     * at cloud base. positive sign for upward fluxes.
   !
-  do il = 1,ilgg
-    if (iskip(il) == 0) then
-      l = lcl(il) + 1
-      cqfxrow(ishall(il)) = cqfxrow(ishall(il)) &
-                            + mbg(il) * mc(il,l) * (qlct(il,l) + qct(il,l) - qfo(il,l - 1))
-      chfxrow(ishall(il)) = chfxrow(ishall(il)) &
-                            + mbg(il) * mc(il,l) * ((dct(il,l) - hv * qlct(il,l)) &
-                            - dsnfo(il,l - 1))
-    end if
-  end do ! loop 710
+
+  if (trim(scheme_deep_conv) == "ZM") then 
+    do il = 1,ilgg
+      if (iskip(il) == 0) then
+        l = lcl(il) + 1
+        cqfxrow(ishall(il)) = cqfxrow(ishall(il)) &
+                              + mbg(il) * mc(il,l) * (qlct(il,l) + qct(il,l) - qfo(il,l - 1))
+        chfxrow(ishall(il)) = chfxrow(ishall(il)) &
+                              + mbg(il) * mc(il,l) * ((dct(il,l) - hv * qlct(il,l)) &
+                              - dsnfo(il,l - 1))
+      end if
+    end do ! loop 710
+  end if 
+
   !
   !     * calculate shallow cloud liquid water content.
   !
   do l = msgg + 2,ilevm
     do il = 1,ilgg
-      if (iskip(il) == 0. .and. l <= lcl(il) .and. l >= (lnb(il) - 1) &
-          ) then
+      if (iskip(il) == 0. .and. l <= lcl(il) .and. l >= (lnb(il) - 1)) then
         slwc(ishall(il),l) = wrk3(il,l) * .5 * (qlwc(il,l) + qlwc(il,l + 1))
       end if
     end do

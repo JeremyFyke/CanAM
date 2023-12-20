@@ -281,12 +281,15 @@
 ../physics/atmosphere/clouds/xcw_data.F90
 ../physics/atmosphere/convection/conv/parprp4.F90
 ../physics/atmosphere/convection/conv/tqtend2.F90
+../physics/atmosphere/convection/conv/tqtend2aed.F90
 ../physics/atmosphere/convection/conv/closur10.F90
+../physics/atmosphere/convection/conv/closur10aed.F90
 ../physics/atmosphere/convection/conv/evalsc3.F90
 ../physics/atmosphere/convection/conv/contra9.F90
 ../physics/atmosphere/convection/conv/transc10.F90
 ../physics/atmosphere/convection/conv/scprp8.F90
 ../physics/atmosphere/convection/conv/cldprpc.F90
+../physics/atmosphere/convection/conv/cldprpcaed.F90
 ../physics/atmosphere/convection/conv/xtend5.F90
 ../physics/atmosphere/convection/conv/buoyana.F90
 ../physics/atmosphere/convection/conv/conv17.F90
@@ -598,11 +601,9 @@
 ../spectral_canesm/modl/fillnab.F90
 ../spectral_canesm/modl/levcal3.F90
 ../spectral_canesm/modl/trigml4.F90
-../spectral_canesm/modl/monsav.F90
 ../spectral_canesm/modl/nouvalp.F90
 ../spectral_canesm/modl/nouval3.F90
 ../spectral_canesm/modl/write_station_info.F90
-../spectral_canesm/modl/interp_specified_anncycle_co2.F90
 ../spectral_canesm/modl/vraima3.F90
 ../spectral_canesm/modl/tf2.F90
 ../spectral_canesm/modl/putzero.F90
@@ -627,7 +628,7 @@
 ../spectral_canesm/lsmod/physics_interface/phys_arrays_pack.F90
 ../spectral_canesm/lsmod/physics_interface/phys_arrays_setup.F90
 ../spectral_canesm/lsmod/physics_interface/cosp_io.F90
-../glue/agcm_phys_init.F90
+../glue/agcm_phys_init_mod.F90
 ../glue/comopen10.F90
 ../glue/init_relax_cslm_param.F90
 ../glue/relax_cslm_param_defs.F90
@@ -635,6 +636,7 @@
 ../glue/psizes_19.F90
 ../glue/solvar.F90
 ../glue/toplw.F90
+../glue/interp_specified_anncycle_co2.F90
 ../glue/interp_ghg_scenario2.F90
 ../glue/init_aerosols.F90
 ../glue/init_classic_parm.F90

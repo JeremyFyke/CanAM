@@ -18,6 +18,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
                    ilev, ilevm, ilg, il1, il2,                           &
                    delt, ztmst, jlat, kount, lsvchem, lsvconv,           &
                    ifizcon, ntrac, itrac, lstag, switch_pla,             &
+                   scheme_deep_conv, rscal,                              &
   ! Additional variables used by gas-phase chemistry:
                    switch_gas_chem, wflxrow, elnirow, elcgrow, elccrow, emisln)
   !
@@ -165,8 +166,8 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   !  wg * zg       grid slice of gathered values of z.
   !     ******************************************************************
   !
+  use phys_consts,      only: grav, rgas, rgasv, cpres, hv, depth, mma_kg, rgocp, tvfa, pi
   use lightning_mod,    only: lflash
-  use phys_consts,      only: grav, rgas, rgasv, cpres, hv, depth, mma_kg
   use phys_parm_defs,   only: ap_c0fac
   use chem_params_mod,  only: nwflx, irnpos, chnrya, chnryb
   use tracers_info_mod, only: modl_tracers, iso2, iso4, ihpo, issa, issc, &
@@ -190,6 +191,8 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
 
   logical, intent(in) :: lstag
   logical, intent(in) :: switch_gas_chem
+  !
+  character(len=*) :: scheme_deep_conv  !< String to switch the deep-convection scheme
   !
   !     * general i/o fields:
   !
@@ -223,6 +226,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real, intent(in)     , dimension(ilg)             :: qfxrow !< Variable description\f$[units]\f$
   real, intent(in)     , dimension(ilg)             :: tfxrow !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg)             :: cbmf !< Variable description\f$[units]\f$
+  real, intent(inout)  , dimension(ilg)             :: rscal 
   !
   ! Fields required for wet deposition of gas-phase chemical species:
   real, intent(out)    , dimension(ilg,nwflx)       :: wflxrow
@@ -345,6 +349,22 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real :: sdifr
   real :: ttt
 
+  real :: anum
+  real :: zrho
+  real :: drdqv  
+  real :: rfx 
+  real :: tpot
+  real :: tvpot
+  real :: vptflx 
+  real :: wftmp 
+  real :: sdtheta
+  real :: sdqtot 
+
+  real :: dlambw 
+  real :: lambef   
+  real :: rtest
+
+
   integer, parameter :: ntra_cnv = 6
   integer, parameter :: neqp = 13
   real  , dimension(ilg,ilev)    :: cdphrow !< Variable description\f$[units]\f$
@@ -459,6 +479,34 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   integer,dimension(ilg)             :: j0
   integer,dimension(ilg)             :: jd
   real  , dimension(ntrac)           :: sumdx2
+
+  real  , dimension(ilg,ilev)        :: sdet
+  real  , dimension(ilg,ilev)        :: sdhat
+  real  , dimension(ilg,ilev)        :: qdet
+  real  , dimension(ilg,ilev)        :: qdhat
+  real  , dimension(ilg,ilev)        :: qld
+  real  , dimension(ilg,ilev)        :: qicd
+  real  , dimension(ilg,ilev)        :: sent
+  real  , dimension(ilg,ilev)        :: qent
+  real  , dimension(ilg)             :: wtail
+  real  , dimension(ilg)             :: tincrll
+  real  , dimension(ilg)             :: qincrll
+
+  real  , dimension(ilg)             :: mscb
+  real  , dimension(ilg,ilev)        :: theta
+  real  , dimension(ilg)             :: dtlts  
+  real  , dimension(ilg)             :: wfconv  
+  real  , dimension(ilg)             :: wthr  
+  real  , dimension(ilg)             :: rs  
+  real  , dimension(ilg)             :: mscbg  
+  real  , dimension(ilg)             :: wtailg    
+  real  , dimension(ilg)             :: tincrllg
+  real  , dimension(ilg)             :: qincrllg
+
+  real, parameter :: lambw = 3.84
+  real, parameter :: wmin = 0.25  
+  real, parameter :: rsmin = 0.01  
+
   !
   !     * work arrays for shallow convection adjustment.
   !
@@ -546,6 +594,20 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     tcv    (il) = float(ilev)
     cqfxrow(il) = 0.
     chfxrow(il) = 0.
+    cdcbrol(il) = 0.0
+    cscbrol(il) = 0.0
+    wst(il)   = 0.0
+    wtail(il) = 0.0
+    dtlts(il) =0.0
+    mscb(il) = 0.0
+    bcdrol (il) = 0.0
+    tcdrol (il) = 0.0
+    cscbrol(il) = 0.0
+    wst(il)   = 0.0
+    wtail(il) = 0.0
+    dtlts(il) =0.0
+    mscb(il) = 0.0
+    
   end do ! loop 50
 
   if (lsvchem) then
@@ -659,6 +721,8 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
       cvmcrow(il,l) = 0.
       tp(il,l)     = t(il,l)
       qstp(il,l)   = q(il,l)
+      theta(il,l) =t(il,l)*(1000./p(il,l))**rgocp 
+      
     end do
   end do ! loop 100
   !
@@ -667,6 +731,31 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   call buoyana(z,p,pf,t,q,pressg,ilev,ilevm,ilg,il1,il2, &
                msg,maxi,lcl,lel,lpbl,tl,cape,capep, &
                tp,qstp,hmn,pblt)
+
+!!
+!! Evaluate launch level variables
+!!
+   do il = il1,il2
+    zrho = 100. * p(il,ilev)/(rgas * t(il,ilev))
+    drdqv = (1. + q(il,ilev)) ** 2
+    rfx = qfxrow(il) * drdqv
+    tpot = theta(il,ilev)
+    tvpot = tpot*(1.+tvfa*q(il,ilev))
+    vptflx = - tfxrow(il) * (1. + tvfa * q(il,ilev)) - tvfa * rfx * tpot
+    wftmp = 1.24*max(grav * vptflx * z(il,ilev)/tvpot,zero) ** (1./3.)
+    wfconv(il) = max(wftmp, 1.e-01)
+    sdtheta =max(- 0.887*tfxrow(il)/wfconv(il),0.1)
+    sdqtot =max( -0.887*rfx/wfconv(il),1.e-04) 
+    dlambw = 0.
+    lambef = min(lambw+dlambw,10.23)
+    wtail(il) = sqrt(wmin**2+lambef*wfconv(il)**2) 
+    wthr(il) = wtail(il)- (2./pi)*(wfconv(il)**2)/wtail(il) 
+    anum = exp(-0.5*(max(wthr(il)/wfconv(il),0.))**2) 
+    mscb(il) = zrho*wfconv(il)*anum/sqrt(2.*pi)
+    anum=0.76*(wtail(il)/wfconv(il))**2
+    tincrll(il)=anum*sdtheta
+    qincrll(il)=anum*sdqtot       
+   end do ! loop 102
   !
   !     *****************************************************************
   !     * perform deep convective adjustment.
@@ -685,6 +774,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     else
       jno         = jno  - 1
       ideep(jno)  = il
+      rscal(il)   = rsmin
     end if
     !
     if (lsvconv) then
@@ -736,6 +826,12 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
       maxg   (k) = maxi  (ideep(k))
       tlg    (k) = tl    (ideep(k))
       mb     (k) = cbmf  (ideep(k))
+      rs     (k) = rscal  (ideep(k))
+      mscbg  (k) = mscb  (ideep(k))
+      wtailg (k) = wtail (ideep(k)) 
+      tincrllg (k) = tincrll (ideep(k))
+      qincrllg (k) = qincrll (ideep(k)) 
+     
     end do ! loop 160
     !
     !     * calculate sub-cloud layer pressure "THICKNESS" for use in
@@ -789,11 +885,21 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     !
     !     * obtain cloud properties.
     !
-    call cldprpc(qg,tg,pg,zg,sg,mu,eu,du,md,ed,sd,qd,mc,qu,su,zfg,qs, &
+    if (trim(scheme_deep_conv) == "AED" ) then
+        call cldprpcaed(qg,tg,pg,zg,sg,mu,eu,du,md,ed,sd,qd,mc,qu,su,zfg,qs, &
+                       hmn,hsat,alpha,shat,ql, &
+                       euo,edo,dzo,duo,mdo,eps0, &
+                       maxg,lelg,jt,maxg,j0,jd,wrk, &
+                       ilev,ilg,1,lengath,c0fac,msg, &
+                       sdet,sdhat,qdet,qdhat,qld,qicd, &
+                       sent,qent,wtailg,tincrllg,qincrllg,lclg)
+    else if (trim(scheme_deep_conv) == "ZM") then 
+        call cldprpc(qg,tg,pg,zg,sg,mu,eu,du,md,ed,sd,qd,mc,qu,su,zfg,qs, &
                  hmn,hsat,alpha,shat,ql, &
                  euo,edo,dzo,duo,mdo,eps0, &
                  maxg,lelg,jt,maxg,j0,jd,wrk, &
                  ilev,ilg,1,lengath,c0fac,msg)
+    end if
     !
     !     * determine cloud base mass flux.
     !
@@ -808,18 +914,26 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     !
     do l = msg + 1,ilev - 1
       do k = 1,lengath
-        du(k,l) = du(k,l) * (zfg(k,l) - zfg(k,l + 1)) * dsrg(k,l)/dp(k,l)
+         du(k,l) = du(k,l) * (zfg(k,l) - zfg(k,l + 1)) * dsrg(k,l)/dp(k,l)
       end do
     end do ! loop 185
     !
     do k = 1,lengath
-      du(k,ilev) = du(k,ilev) * zfg(k,ilev) * dsrg(k,ilev)/dp(k,ilev)
+       du(k,ilev) = du(k,ilev) * zfg(k,ilev) * dsrg(k,ilev)/dp(k,ilev)
     end do ! loop 188
     !
-    call closur10(qg,tg,pg,zg,sg,tpg,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
+    if (trim(scheme_deep_conv) == "AED" ) then
+        call closur10aed(qg,tg,pg,zg,sg,tpg,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
+                  qhat,shat,dp,qstpg,zfg,ql,dsubcld,mb,qdb,sdb,dsrg, &
+                  ug,vg,betau,betad,capeg,tlg,lclg,lelg,jt,maxg,j0, &
+                  delt,ilev,ilg,1,lengath,msg,capelmt,              &
+                  mscbg,rs,sdet,sdhat,qdet,qdhat,qld,qicd)
+    else if (trim(scheme_deep_conv) == "ZM") then 
+        call closur10(qg,tg,pg,zg,sg,tpg,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
                   qhat,shat,dp,qstpg,zfg,ql,dsubcld,mb,qdb,sdb,dsrg, &
                   ug,vg,betau,betad,capeg,tlg,lclg,lelg,jt,maxg,j0, &
                   delt,ilev,ilg,1,lengath,msg,capelmt)
+    end if 
     !
     !     * limit cloud base mass flux to theoretical upper bound.
     !     * no deep is done for pathological :: case where the lifting
@@ -837,9 +951,12 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     !
     do k = 1,lengath
       mb(k) = max( mb(k) , zero)
-      if (tg(k,jt(k)) >= 273. .or. lclg(k) <= j0(k))    mb(k) = 0.
+      if ((trim(scheme_deep_conv) == "ZM") &
+                .and. tg(k,jt(k)) >= 273. .or. lclg(k) <= j0(k))    mb(k) = 0.
       ! eliminate pathological cases where convection is impossible
-      if(jt(k).eq.ilev.or. maxg(k).eq.1) mb(k)=0.
+      if(jt(k).eq.ilev.or. maxg(k).eq.1) then 
+        mb(k)=0.
+      end if 
     end do ! loop 192
     !
     if (switch_gas_chem) then
@@ -882,22 +999,32 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     !     * fluxes of total water mixing ratio and liquid water static energy
     !     * at cloud base. positive sign for upward fluxes.
     !
-    do k = 1,lengath
-      l = maxg(k)
-      cqfxrow(ideep(k)) = mb(k) * 100./grav &
-                          * (mu(k,l) * (ql(k,l) + qu(k,l)) + md(k,l) * qd(k,l) &
-                          - mc(k,l) * qg(k,l - 1))
-      chfxrow(ideep(k)) = mb(k) * 100. * cpres/grav &
-                          * (mu(k,l) * (su(k,l) - hv * ql(k,l)/cpres) + md(k,l) * sd(k,l) &
-                          - mc(k,l) * sg(k,l - 1))
-    end do ! loop 305
+    if (trim(scheme_deep_conv) == "ZM") then 
+        do k = 1,lengath
+          l = maxg(k)
+          cqfxrow(ideep(k)) = mb(k) * 100./grav &
+                              * (mu(k,l) * (ql(k,l) + qu(k,l)) + md(k,l) * qd(k,l) &
+                              - mc(k,l) * qg(k,l - 1))
+          chfxrow(ideep(k)) = mb(k) * 100. * cpres/grav &
+                              * (mu(k,l) * (su(k,l) - hv * ql(k,l)/cpres) + md(k,l) * sd(k,l) &
+                              - mc(k,l) * sg(k,l - 1))
+        end do ! loop 305
+    end if 
     !
     !     * compute temperature and moisture changes due to convection.
     !
-    call tqtend2(dqdt,dsdt,qg,sg,qs,qu,su,mc,du,qhat,shat,dp, &
+    if (trim(scheme_deep_conv) == "AED" ) then
+        call tqtend2aed(dqdt,dsdt,qg,sg,qs,qu,su,mc,du,qhat,shat,dp, &
+                 mu,md,sd,qd,ql,dqldtg,dsrg, &
+                 dsubcld,mb,jt,maxg, &
+                 ztmst,ilev,ilg,1,lengath,msg, & 
+                 eu,sdet,qdet,qld,qicd,sdhat,qdhat,sent,qent)
+    else if (trim(scheme_deep_conv) == "ZM") then 
+        call tqtend2(dqdt,dsdt,qg,sg,qs,qu,su,mc,du,qhat,shat,dp, &
                  mu,md,sd,qd,ql,dqldtg,dsrg, &
                  dsubcld,mb,jt,maxg, &
                  ztmst,ilev,ilg,1,lengath,msg)
+    end if 
     !
     !     * determine change in column storage due to deep convection.
     !
@@ -997,6 +1124,9 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     do k = 1,lengath
       tcv (ideep(k)) = float(jt(k))
       cbmf(ideep(k)) = mb(k)
+      rscal(ideep(k)) = rs(k)
+      mscb(ideep(k)) = mscbg(k)      
+
     end do ! loop 470
     !
     !     * set specific humidity and temperature tendencies.
@@ -1122,7 +1252,8 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   !     * define gathered points upon which shallow will act.
   !
   call evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
-               iclos,ishall,ilg,ilgg,il1,il2,ilev,msg,wst)
+               iclos,ishall,ilg,ilgg,il1,il2,ilev,msg,wst,mscb, & 
+               scheme_deep_conv)
   !
   !     * initialize fields in case no shallow points around chained
   !     * latitude circle.
@@ -1157,12 +1288,14 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     end if
     !
     !
-    call transc10 (t, q, x, xga, p, pf, z, zf, dsdt, dqdt, dxdt, mct,       &
-                   ishall, maxi, mb, pressg, pcps, ztmst, ilev, ilevm, ilg, &
-                   ilgg, il1, il2, msg, msgg, ntrac, itrac, neqp, ntra_cnv, &
-                   inh3, ihno3, io3, ico2, switch_pla, phsrow, cscbrol,     &
-                   bcsrol, tcsrol, cvmcrow, smct, cqfxrow, chfxrow, sclf,   &
-                   xsrc, xsnk, scdn, slwc, lsvconv, lsvchem, switch_gas_chem)
+    call transc10 (t, q, x, xga, p, pf, z, zf, dsdt, dqdt, dxdt, mct,         &
+                   ishall, maxi, mb, pressg, pcps, ztmst, ilev, ilevm, ilg,   &
+                   ilgg, il1, il2, msg, msgg, ntrac, itrac, neqp, ntra_cnv,   &
+                   inh3, ihno3, io3, ico2, switch_pla, phsrow, cscbrol,       &
+                   bcsrol, tcsrol, cvmcrow, smct, cqfxrow, chfxrow, sclf,     &
+                   tincrll,qincrll,wtail,                                     &
+                   xsrc, xsnk, scdn, slwc, lsvconv, lsvchem, switch_gas_chem, & 
+                   scheme_deep_conv)
     !
     ! * Calculate correction factor for shallow tendencies in order to avoid
     ! * negative values, in the event that the total tendencies (deep+shallow)

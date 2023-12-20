@@ -3,14 +3,18 @@
 !!
 !! @author Routine author name(s)
 !
- subroutine agcm_phys_init(mynode, shb, sg, ptoit, icosp, lh, inputdir)
+module agcm_phys_init_mod
+ 
+ contains
+ 
+ subroutine agcm_phys_init(mynode, shb, sg, ptoit, lh, inputdir)
   use psizes_19,         only : ntlk, nbs, nbl, ican, ilev, ip0j, nxloc, ioztyp, levsa, &
                                 ioxtyp, levox
   use agcm_types_mod,    only : phys_options
   use agcm_types_mod,    only : phys_diag
   use comopen,           only : nurad1, nucoa, nuact, nurad1, nughg, nujtab1, nujtab2, &
                                 nualb, nusv, nusno
-  use intervals,         only : icsw
+  use intervals,         only : icsw, icosp
   use em_scenarios_defs, only : interp_ghgts
   use rad_force2,        only : init_radforce_scenario, set_radforce_trop_idx
   use radcons_mod,       only : set_mmr, co2_ppm
@@ -29,7 +33,6 @@
   implicit none
 
   integer,                    intent(in)  :: mynode
-  integer,                    intent(out) :: icosp
   real,                       intent(in)  :: ptoit
   real,    dimension(ilev),   intent(in)  :: sg
   real,    dimension(ilev),   intent(in)  :: shb
@@ -288,4 +291,135 @@
 
   return
  end subroutine agcm_phys_init
+ 
+ subroutine phys_curr_step_init(iyear, imonth, co2_mmr_lowlev, mynode)
+
+   use agcm_types_mod,    only: phys_options
+   use intervals
+   use solvar
+   use em_scenarios_defs, only: interp_ghgts
+   use times_mod,         only: delt, kstart, iday, mdayt, gmt, kount, stepsm
+   use phys_consts,       only: daylnt
+   use radcons_mod,       only: co2_ppm
+   use sdet_mod,          only: sdet4
+   use classicParams,     only: delt_ => delt
+   implicit none
+   
+   integer, intent(in)  :: iyear
+   integer, intent(out) :: imonth
+   integer, intent(in)  :: mynode
+   real,    intent(out) :: co2_mmr_lowlev
+   
+   real   :: fmday
+   real   :: day
+   real   :: daysm
+   real   :: co2_lowlev_anncycle
+  !     * 8 byte variables to hold time in years info used by interpolation
+   real*8 :: steps_per_year !<
+   real*8 :: steps_this_year !<
+   real*8 :: curr_time !<
+   integer :: mm
+   integer :: month_end_days 
+   integer, dimension(12), parameter :: nmd = [31,28,31,30,31,30,31,31,30,31,30,31]
+   
+    day = float(iday) + gmt / daylnt
+    call sdet4(day)
+    !
+    ! * Evaluate current (numeric) month
+    month_end_days = 0
+    do mm = 1, 12
+       month_end_days = month_end_days + nmd(mm)
+       if (iday <= month_end_days) then
+          imonth = mm
+          exit
+       end if
+    end do
+    !
+    !--------------------------------------------------------------------
+    !     * compute the number of timesteps from here to mdayt.
+    !
+    fmday = real(mdayt)
+    if (fmday < day) fmday = fmday + 365.
+    daysm = fmday - day
+    stepsm = daysm * daylnt / delt
+    !
+    ! * interpolate GHG values to current day.
+    !
+    steps_per_year=31536000.0/delt
+    steps_this_year=mod(kount,nint(steps_per_year))
+    curr_time = iyear+steps_this_year/steps_per_year
+
+    if (nint(steps_per_year) /= steps_per_year) then
+      write(6,*)'GCM_PHYS_INIT: *** ERROR *** There is not an integer ', &
+               'number of time steps in 1 year'
+      write(6,*)'                        DELT = ',delt
+      write(6,*)'              STEPS_PER_YEAR = ',steps_per_year
+      call xit('GCM_PHYS_INIT:STEPS', -8)
+    end if
+   
+    if (phys_options%with_solvar) then
+        ! * interpolate solar constant variability to current time step.
+
+        call tsint(solv, curr_time, solvtimes, solvts, 12, 12, sv_nts)
+    end if
+    !
+    ! * Abort if shortwave calculations are not done at every full longwave
+    ! * calculation (need ozone which is controlled by "ICSW", in longwave).
+    ! * Also abort if shortwave calculations (and hence cloud calculations)
+    ! * are not done at every save step for diagnostic fields (for calculation
+    ! * of total cloud cover diagnostic, etc.).
+    !
+    if (mod(iclw, icsw)/=0)  call xit ('GCM_PHYS_INIT', -9)
+    if (mod(israd,icsw)/=0)  call xit ('GCM_PHYS_INIT', -10)
+
+    if (mod(isgg, icsw)/=0)  call xit ('GCM_PHYS_INIT', -11)
+    !--- remove this line in order to couple more frequently than 1 day
+    !     IF (MOD(KSTEPS, ISRAD)/=0)              CALL XIT ('GCM_PHYS_INIT', -12)
+    ! Set output frequency logicals based on integer intervals
+    call saving9()
+  
+    !
+    ! * calculate monthly saving frequency for current timestep.
+    ismon = nmd(imonth) * nint(daylnt / delt)
+    
+    !
+    ! * Ensure calculating shortwave radiation if this is a full longwave
+    ! * radiation step, since the full longwave radiation calculation requires
+    ! * ozone, which is calculated at each shortwave radiation step.
+    !
+    if (lclw) lcsw = .true.
+    !
+    ! * Abort if first timestep of a run is not a full radiation calculation.
+    ! * This is necessary since we don't save the intermediate instantaneous
+    ! * radiative fluxes or heating rates in the restart !
+    !
+    if (kount <= kstart .and. (.not. lcsw .or. .not. lclw)) then
+      call xit('GCM_PHYS_INIT', -13)
+    endif
+    !
+    if (interp_ghgts .and. (lsday .or. kount<=kstart)) then
+
+      !--- interpolate ghg scenario values to the current time
+      call interp_ghg_scenario2(curr_time, kount, mynode)
+    end if
+    !
+    if (phys_options%carbon) then
+       if (phys_options%specified_anncycle_co2_lowlev) then
+        !--- interpolate intra-annual co2 range to current day and add
+        !--- to current daily ppm value.
+        !--- for ppmv->mmr conversion for co2, 1.5188126 = 44. / 28.97
+
+           call interp_specified_anncycle_co2(co2_lowlev_anncycle, day)
+           co2_mmr_lowlev = 1.5188126*(co2_ppm + 1.e-6*co2_lowlev_anncycle)
+       end if
+    end if
+
+    ! Set delt used in CLASSIC routines.
+    delt_ = delt 
+    !
+    return
+    
+ end subroutine phys_curr_step_init
+ 
+end module agcm_phys_init_mod
  !> \file

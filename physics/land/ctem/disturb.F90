@@ -14,7 +14,7 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
                           emit_co2, emit_co,  emit_ch4, emit_nmhc, &
                           emit_h2,  emit_nox, emit_n2o, emit_pm25, &
                           emit_tpm, emit_tc,  emit_oc,  emit_bc, &
-			  energy, cffeps_plume)
+			  fienrol, cffeps_plume)
 
   !    b ------------------outputs above this line ----------------------
   !
@@ -201,7 +201,7 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
   real, intent(inout)  :: emit_tc(ilg) !<
   real, intent(inout)  :: emit_oc(ilg) !<
   real, intent(inout)  :: emit_bc(ilg) !<
-  real, intent(out)    :: energy(ilg) !< fire plume energy using CFFEPS method \f$[J]\f$
+  real, intent(out)    :: fienrol(ilg) !< fire plume energy using CFFEPS method \f$[J]\f$
   !
   real        :: bmasthrs(2) !<
   real        :: zero !<
@@ -982,7 +982,8 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
                           tot_emit_dom * fcancmx(i,j)
 			  
             if(cffeps_plume) then
-	       call fireenergy(ilg,il1,il2,tot_emit_dom,burnarea,energy)
+	       fienrol = 0.  ! initialize
+	       call fireenergy(ilg,il1,il2,tot_emit_dom,burnarea,fienrol)
 	    endif
 
           end if

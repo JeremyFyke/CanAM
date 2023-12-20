@@ -350,9 +350,12 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   real, intent(inout) :: tymaxlai(ilg,icc) !<
 
   real, intent(in)      :: area(ilg) !<
-  real, intent(in)         :: vmod(ilg) !<
-  real, intent(in)         :: lightng(ilg) !<
-
+  real, intent(in)      :: vmod(ilg) !< windspeed \f$[m/s]\f$ 
+  real, intent(in)      :: lightng(ilg) !< total lightning from climatology \f$[flashes/km2/year]\f$
+  real, intent(in)      :: elcgrow(ilg) !< cloud-to-ground lightning \f$[flashes/cm2/sec]\f$
+  logical, intent(in)   :: switch_lightning  !< switch to use the online lightning scheme\f$[unitless]\f$ 
+  logical, intent(in)   :: cffeps_plume      !< switch to use the CFFEPS fire plume height scheme\f$[unitless]\f$
+  
   real, intent(inout)      :: burnfrac(ilg) !<
   real, intent(inout)      :: probfire(ilg) !<
   real, intent(inout) :: tltrleaf(ilg,icc) !<
@@ -493,11 +496,6 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   real      :: currlat(ilg) !<
   real      :: grclarea(ilg) !<
   !
-  real, intent(in)         :: vmod(ilg) !<
-  real, intent(in)         :: lightng(ilg) !< total lightning from climatology \f$[flashes/km2/year]\f$
-  real, intent(in)         :: elcgrow(ilg) !< cloud-to-ground lightning \f$[flashes/cm2/sec]\f$
-  logical, intent(in) :: switch_lightning  !< switch to use the online lightning scheme\f$[unitless]\f$ 
-  logical, intent(in) :: cffeps_plume      !< switch to use the CFFEPS fire plume height scheme\f$[unitless]\f$
   real         :: prbfrhuc(ilg) !<
   real         :: extnprob(ilg) !<
   real         :: pftareab(ilg,icc) !<

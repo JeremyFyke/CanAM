@@ -78,10 +78,21 @@
   !
   !     * CO2 concentration in ppv.
   real,   dimension(ilg,ilev)       :: co2chm !<
-
+  !
+  ! Local arrays for lightning scheme
+  real, dimension(ilg) :: elcgrox !< cloud-to-ground lightning flash rate. Included in fire (disturb.F90) and gas-phase chemistry
+  real, dimension(ilg) :: elccrox !< cloud-to-cloud lightning flash rate. Included in gas-phase chemistry
+  real, dimension(ilg) :: elitrox !< total lightning flashrate. Included in gas-phase chemistry
+  real, dimension(ilg) :: olitrox
+  real, dimension(ilg) :: elnirox !< 3D distribution of NOx emissions from lightning included in gas-phase chemistry
+  real, dimension(ilg) :: plclrox
+  real, dimension(ilg) :: rrox
+  real, dimension(ilg) :: rsrox
+  real, dimension(ilg) :: capexrox
+  real, dimension(ilg,ilev) :: emlnrox
+  !
   ! Local arrays for gas-phase chemistry:
   real, dimension(ilg, nwflx) :: wflxrox
-  real, dimension(ilg)        :: elccrox, elcgrox, elnirox  !< lightning diagnostics included in gas-phase chemistry
   real, dimension(ilg,ilev)   :: emisln  !< 3D distribution of NOx emissions from lightning included in gas-phase chemistry
   !
   ! Local arrays for extra chemistry diagnostic fields
@@ -103,18 +114,6 @@
   real, dimension(ilg) :: wdsdrox !< Variable description\f$[units]\f$
   real, dimension(ilg) :: wdsorox !< Variable description\f$[units]\f$
   real, dimension(ilg) :: wdssrox !< Variable description\f$[units]\f$
-  !
-  ! Local arrays for lightning scheme
-  real, dimension(ilg) :: elcgrox
-  real, dimension(ilg) :: elccrox
-  real, dimension(ilg) :: elitrox
-  real, dimension(ilg) :: olitrox
-  real, dimension(ilg) :: elnirox
-  real, dimension(ilg) :: plclrox
-  real, dimension(ilg) :: rrox
-  real, dimension(ilg) :: rsrox
-  real, dimension(ilg) :: capexrox
-  real, dimension(ilg,ilev) :: emlnrox
   !
   ! Local arrays for extra convection diagnostic fields
   real,   dimension(ilg,ilev)       :: smcrox

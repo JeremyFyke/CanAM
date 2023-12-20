@@ -337,9 +337,9 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   ! Fields required for wet deposition of gas-phase chemical species:
   real, intent(out)    , dimension(ilg,nwflx)       :: wflxrow
   ! Diagnostics for lightning:
-  real, intent(out)    , dimension(ilg)             :: elccrow
-  real, intent(out)    , dimension(ilg)             :: elcgrow
-  real, intent(out)    , dimension(ilg)             :: elnirow
+  !real, intent(out)    , dimension(ilg)             :: elccrow
+  !real, intent(out)    , dimension(ilg)             :: elcgrow
+  !real, intent(out)    , dimension(ilg)             :: elnirow
   !
   ! 3D distribution of NOx emissions from lightning. For now this is not
   ! calculated, and instead is set explicitly to zero in this routine as well
@@ -575,16 +575,17 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real  , dimension(ntrac)           :: sumdx2
   !
   ! * work arrays for lightning
-  real, dimension(ilg)               :: flshgat
-  real, dimension(ilg)               :: cgfgat
-  real, dimension(ilg)               :: elnigat
-  real, dimension(ilg,ilev)          :: emlngat
   real, dimension(ilg)               :: r
   real, dimension(ilg)               :: rs
   real, dimension(ilg)               :: patlcl
   real, dimension(ilg)               :: pl ! probability for lightning occurrence
   real, dimension(ilg)               :: est
   real, dimension(ilg,ilev)          :: qse ! saturation mixing ratio everywhere [kg/kg]
+  ! Arrays for the lightning parametrization included in gas-phase chemistry
+  real, dimension(ilg)      :: cgfgat  !< gathered fraction of total flashes that are cloud-to-ground
+  real, dimension(ilg)      :: flshgat !< gathered total flash rate (flashs/cm^2/sec)
+  real, dimension(ilg)      :: elnigat !< vertically integrated NOx emission
+  real, dimension(ilg,ilev) :: emlngat !< 3-D lightning NOx emission in each model level (molec/cm^2/sec)
   !
   !     * work arrays for shallow convection adjustment.
   !
@@ -597,11 +598,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   integer,dimension(ilg)             :: iclos
   integer,dimension(ilg)             :: ishall
   integer,dimension(ilg)             :: lpbl
-  ! Arrays for the lightning parametrization included in gas-phase chemistry
-  real, dimension(ilg) :: cgfgat  !< gathered fraction of total flashes that are cloud-to-ground
-  real, dimension(ilg) :: flshgat !< gathered total flash rate (flashs/cm^2/sec)
-  real, dimension(ilg) :: elnigat !< vertically integrated NOx emission
-  real, dimension(ilg,ilev) :: emlngat !< 3-D lightning NOx emission in each model level (molec/cm^2/sec)
+  !
   !
   !     * statement function to calculate saturation vapour pressure
   !     * over water.
@@ -729,9 +726,9 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   ! Initialize gas-phase chemistry arrays
   if (switch_gas_chem) then
     wflxrow(:, 1:2) = 0.0
-    elnirow(:) = 0.0
-    elccrow(:) = 0.0
-    elcgrow(:) = 0.0
+  !  elnirow(:) = 0.0  ! remove
+  !  elccrow(:) = 0.0
+  !  elcgrow(:) = 0.0
   endif
   !
   if (itrac /= 0) then
@@ -1037,15 +1034,16 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
       if(jt(k).eq.ilev.or. maxg(k).eq.1) mb(k)=0.
     end do ! loop 192
     !
-    if (switch_gas_chem) then
-      call lflash (emlngat, elnigat, flshgat, cgfgat, pressgg, pg, tg,  &
-                   zg, dp, mu, du, mb, jt, maxg, msg, 1, lengath)
+   !! [CW] remove call to lflash, since we will use lightning subroutine instead.
+   ! if (switch_gas_chem) then
+   !   call lflash (emlngat, elnigat, flshgat, cgfgat, pressgg, pg, tg,  &
+   !                zg, dp, mu, du, mb, jt, maxg, msg, 1, lengath)
 
-      do k = 1, lengath
-        elnirow(ideep(k)) = elnirow(ideep(k)) + elnigat(k)
-        elcgrow(ideep(k)) = elcgrow(ideep(k)) + cgfgat(k)*flshgat(k)
-        elccrow(ideep(k)) = elccrow(ideep(k)) + (1.0 - cgfgat(k))*flshgat(k)
-      enddo
+    !  do k = 1, lengath
+    !    elnirow(ideep(k)) = elnirow(ideep(k)) + elnigat(k)
+    !    elcgrow(ideep(k)) = elcgrow(ideep(k)) + cgfgat(k)*flshgat(k)
+    !    elccrow(ideep(k)) = elccrow(ideep(k)) + (1.0 - cgfgat(k))*flshgat(k)
+    !  enddo
       !
       ! Block for now; not passing lightning emissions to chemistry yet
       emisln = 0.0
@@ -1295,7 +1293,6 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
         depbrol(il) = depbrol(il) + xsnk(k,ibco) + xsnk(k,ibcy)
       end do
     end if
-  end if
   !
   if (switch_gas_chem) then
     ! Wet deposition of nitrogen compounds by deep convection in units of

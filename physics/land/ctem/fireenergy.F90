@@ -22,15 +22,18 @@ subroutine fireenergy (ilg,il1,il2,tot_emit_dom,burnarea,energy)
   ! internal work fields
   integer :: i
   real, dimension(ilg) :: toten !< total fire energy \f$[joules]\f$
+  real, dimension(ilg) :: A     !< burned area in \f$[m^2]\f$
     
   ! Coefficients for the energy equation:
   real, parameter :: H = 18000.0 * 1.0e3 !< heat of combustion = 18 000 kJ/kg for dry wood, converted to \f$[J]\f$
 
-  real, dimension(ilg) :: A = 1000.0 * 1000.0 * burnarea     !/* convert from km^2 to m^2 */
-
+  ! initialize
+  energy=0.
+  A=0.
 
   ! Fire energy calculation
   do i = il1, il2
+    A(i) = 1000.0 * 1000.0 * burnarea(i)     ! convert from km^2 to m^2 
     toten(i) = H * tot_emit_dom(i) * A(i)
     energy(i) = toten(i)  ! see GEM-MACH CFFEPS code for the factor that goes into the plume.
   end do

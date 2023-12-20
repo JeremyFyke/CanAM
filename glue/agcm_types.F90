@@ -45,10 +45,10 @@ module agcm_types_mod
    logical :: use_tke             !< Switch to control whether the TKE scheme is active or not \f$[unitless]\f$
    logical :: solar_refraction    !< Switch to control if the direct-beam is refracted in solar radiative transfer \f$[unitless]\f$
    logical :: zero_thermal_source !< Switch to control if the thermal sources in thermal radiative transfer \f$[unitless]\f$
-   logical :: ctem_fire     !< Switch to enable ctem fire emissions in atmosphere instead of from file \f$[T,F]\f$
-   logical :: cffeps_plume  !< Switch to enable cffeps plume height instead of climatological vertical distribution \f$[T,F]\f$
-   logical :: gas_chem !< Switch to run with trace gas chemistry \f$[T,F]\f$
-   logical :: lightning !< Switch to enable the lightning scheme \f$[T,F]\f$
+   logical :: gas_chem    !< Switch to run with trace gas chemistry \f$[T,F]\f$
+   logical :: lightning   !< Switch to enable the lightning scheme \f$[T,F]\f$
+   logical :: ctem_fire   !< Switch to use ctem fire emissions in atmosphere instead of default input \f$[T,F]\f$
+   logical :: cffeps_plume !< Switch to use CFFEPS plume height instead of default climatological from AEROCOM \f$[T,F]\f$
    logical :: new_duinit !< Switch to control if using updated version of routine to initialize soil fields for dust emission \f$[T,F]\f$
    logical :: cslm_mod
    logical :: with_2022_emissions !< Use 2022 updated non-transient aerosol emission file

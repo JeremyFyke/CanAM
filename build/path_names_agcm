@@ -30,6 +30,7 @@
 ../physics/land/ctem/hetresg.F90
 ../physics/land/ctem/wetland_methane.F90
 ../physics/land/ctem/disturb.F90
+../physics/land/ctem/fireenergy.F90
 ../physics/land/ctem/mainres.F90
 ../physics/land/ctem/balcar.F90
 ../physics/land/ctem/bio2str.F90

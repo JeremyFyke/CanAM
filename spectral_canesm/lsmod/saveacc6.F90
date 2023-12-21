@@ -2619,10 +2619,14 @@
        if (phys_diag%aodpth_masked) then
           call putgg(odm3pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ODM3")   , 1)
           call putgg(odmtpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ODMT")   , 1)
+          call putgg(abmtpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ABMT")   , 1)
+          call putgg(ofmtpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("OFMT")   , 1)
           call putgg(odmkpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ODMK")   , 1)
 !
           call pkzeros2(odm3pak,ijpak,   1)
           call pkzeros2(odmtpak,ijpak,   1)
+          call pkzeros2(abmtpak,ijpak,   1)
+          call pkzeros2(ofmtpak,ijpak,   1)
           call pkzeros2(odmkpak,ijpak,   1)
        end if
 

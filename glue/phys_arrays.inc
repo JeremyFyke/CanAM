@@ -1506,6 +1506,8 @@ IF_BLOCK_END
 IF_BLOCK(diag_options%aodpth_masked)
   MKARR1DN(odm3row,          odm3pak,              ILG                   , ODM3, Daytime and clear-sky masked dust AOD                                                  ,  p, 0, )
   MKARR1DN(odmtrow,          odmtpak,              ILG                   , ODMT, Daytime and clear-sky masked total AOD                                                 ,  p, 0, )
+  MKARR1DN(abmtrow,          abmtpak,              ILG                   , ABMT, Daytime and clear-sky masked total AAOD                                                ,  p, 0, )
+  MKARR1DN(ofmtrow,          ofmtpak,              ILG                   , OFMT, Daytime and clear-sky masked angstrom exponent                                         ,  p, 0, )
   MKARR1DN(odmkrow,          odmkpak,              ILG                   , ODMK, Daytime and clear-sky mask                                                             ,  p, 0, )
 IF_BLOCK_END
 IF_BLOCK_END

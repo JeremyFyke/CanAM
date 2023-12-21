@@ -11,7 +11,7 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
                   buoy,tdry,tfe,wc,tstar, &
                   tauc,dz,tc,dc,ec,pe,pd,alpha,alphm,hct,qct,qlct, &
                   xct,neqp,xcta,xga,sc,rhoa,amhval, &
-                  rgas,tvfa,gamma,dadzf,wrk,afmax, &
+                  rgas,tvfa,ap_vmasfc,dadzf,wrk,afmax, &
                   iskip,phsrow,ishall,lsvchem, &
                   dct,dzo,dto,qlwc,scdn,switch_pla,  &
   ! Optional; used when gas-phase chemistry is active:
@@ -37,7 +37,7 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   real, intent(in) :: dto
   real, intent(in) :: eps1
   real, intent(in) :: eps2
-  real, intent(in) :: gamma
+  real, intent(in) :: ap_vmasfc
   real, intent(in) :: grav  !< Gravity on Earth \f$[m s^{-2}]\f$
   integer, intent(in) :: ico2  !< Tracer index for carbon dioxide \f$[unitless]\f$
   integer, intent(in) :: ihno3
@@ -615,7 +615,7 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
                 + dqsdt * dtdf * tc(il,l)) * afc + dtdf ** 2 * dqsdt * af2c
         tpv = atc - atqc + tvfap1 * atqsc
         tv = tfe(il,l) * (1. + tvfa * qf(il,l))
-        buoy(il,l) = grav * ( tpv - tv)/( tv * (1. + gamma) )
+        buoy(il,l) = grav * ( tpv - tv)/( tv * (1. + ap_vmasfc) )
         !
         !         *** liquid water content (without precipitation).
         !

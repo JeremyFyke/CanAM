@@ -8,7 +8,7 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
                    ilg,ilgg,msg,lmag,lcl,fcb,tdry,zf,tstar, &
                    wc,dz,pf,tfe,iskip,rrl,grav,cpres,eps1,eps2, &
                    a,b,rgas,rgasv,tvfa,adef,ltm,mb,pg,fact,    &
-                   vvcbg,hmng,qg, ap_gamma,scheme_deep_conv)
+                   vvcbg,hmng,qg, ap_vmasfc,scheme_deep_conv)
 
 
   !-------------------------------------------------------------------------
@@ -73,7 +73,7 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
   real, intent(in), dimension(ilg,ilev) :: hmng
   real, intent(in), dimension(ilg,ilev) :: qg
   real, intent(in), dimension(ilg)      :: vvcbg
-  real, intent(in) :: ap_gamma 
+  real, intent(in) :: ap_vmasfc 
 
   real :: zratio  
 
@@ -182,7 +182,7 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
         if (trim(scheme_deep_conv) == "ZM") then 
           buoy(il,l) = grav * ( tpv - tv)/tv
         else if (trim(scheme_deep_conv) == "AED") then 
-          buoy(il,l) = (grav/(1.+ ap_gamma)) * ( tpv - tv)/tv
+          buoy(il,l) = (grav/(1.+ ap_vmasfc)) * ( tpv - tv)/tv
         end if 
         fact(il,l) = rgas * buoy(il,l) * tfe(il,l) &
                      * log(pg(il,l)/pg(il,l - 1))/grav
@@ -268,7 +268,7 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
           dxdg = ( buoy(il,l) - buoy(il,l + 1) )/dz(il,l)
           atmp = (buoy(il,l + 1) - dxdg * zf(il,l + 1)) * dz(il,l) &
                  + .5 * dxdg * (zf(il,l) ** 2 - zf(il,l + 1) ** 2)
-          zratio =(zf(il,l+1)/zf(il,l))**(2./(3.*(1.+ap_gamma)))
+          zratio =(zf(il,l+1)/zf(il,l))**(2./(3.*(1.+ap_vmasfc)))
           atmp = (wc(il,l + 1) ** 2)*zratio + atmp*(1.+zratio)
           wc(il,l) = sign(sqrt(abs(atmp)),atmp)
         end if

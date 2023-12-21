@@ -204,7 +204,8 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   use tracers_info_mod, only: modl_tracers
   use chem_params_mod,  only: chnrya, chnryb, irnpos, jpwetr
 
-  use phys_parm_defs, only:  ap_gamma
+  use phys_parm_defs, only:  ap_gamma,                   &   
+                             ap_deep_conv_vmasfc
   implicit none
 
   real, intent(in) :: dt
@@ -292,6 +293,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   real :: qst
   real :: rgasd
 
+  real :: ap_vmasfc
 
 
   real, dimension(ilg) :: tincrg
@@ -413,6 +415,13 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   zintp(arg1,arg2,arg3) = arg3 * arg1 + (1. - arg3) * arg2
   !-----------------------------------------------------------------------
   !     * initializations.
+
+  if (trim(scheme_deep_conv) == "ZM") then 
+    ap_vmasfc = ap_gamma
+  else if (trim(scheme_deep_conv) == "AED") then 
+    ap_vmasfc = ap_deep_conv_vmasfc
+  end if 
+
   !
   do l = 1,ilev
     do il = il1,il2
@@ -653,7 +662,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
                ilg,ilgg,msgg,lmag,lcl,fcb,tdry,zfg,tstar,wc,dz, &
                pfg,tfe,iskip,hv,grav,cpres,eps1,eps2,a,b,rgas, &
                rgasv,tvfa,adef,ltm,mbg,pg,wrk3,vvcbg, &
-               hmng,qg,ap_gamma,scheme_deep_conv)
+               hmng,qg,ap_vmasfc,scheme_deep_conv)
   !
   !     * restrict vertical domain to levels with can be reached by
   !     * the undiluted parcel (i.e. wc > 0).
@@ -785,7 +794,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
               hv,grav,cpres,eps1,eps2,a,b,buoy,tdry,tfe,wc,tstar, &
               tauc,dz,tc,dc,ec,pe,pd,alpha,wrk1,hct,qct,qlct, &
               xct,neqp,xcta,xga,sc,rhoa,amhval, &
-              rgas,tvfa,ap_gamma,dadzf,wrk2,wrk3, &
+              rgas,tvfa,ap_vmasfc,dadzf,wrk2,wrk3, &
               iskip,phsrow,ishall,lsvchem, &
               dct,dzo,dt,qlwc,scdn,switch_pla, &
               aqfrac, chnrya, chnryb, switch_gas_chem )

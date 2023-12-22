@@ -714,7 +714,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   !
   !     * general internal work space.
   !
-  real,   dimension(ilg,ilev,ntrac)   :: xrow !<
+  real,   dimension(ilg,ilev,ntrac)   :: xrow !< tracer mixing ratio array
   real,   dimension(ilg,ilev)         :: throw !<
   real,   dimension(ilg,ilev+1)       :: tfrow !<
   real,   dimension(ilg,ilev)         :: qrow !<
@@ -763,6 +763,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   real,   dimension(ilg,ilev)         :: sclfrow_pre !<
   real,   dimension(ilg,ilev)         :: scdnrow_pre !<
   real,   dimension(ilg,ilev)         :: slwcrow_pre !<
+  real,   dimension(ilg)              :: emit_bc !< CTEM fire emissions of BC \f$[g/day]\f$
   !
   !     * the following used to be "ROW" arrays, but now are physics work
   !     * arrays representing area accumulation over all the tiles of
@@ -1119,7 +1120,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
                fwatrow, fcanrow, prerow, rain, snow, gtrowl, snorowl, fnrol, &
                gustrol, zsnm, zspd, zspdso, zspdsbs, gtrowbs, ustarbs, &
                radj,   dlonrow, arearow, jlat, il1, il2, ilg, iosic, &
-               kount,  gmt, savebeg, saverad, save3hr, sicn_crt, lstag)
+               kount,  gmt, savebeg, saverad, save3hr, sicn_crt, lstag, emit_bc)
 
 
   !=======================================================================
@@ -1136,7 +1137,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
                 dbcem3, dbcem4, dsuem1, dsuem2, dsuem3, dsuem4, ogpp,          &
                 prerow, bsfrac, smfrac, fwatrow, fnrol, zspdso, zspdsbs, zsnm, &
                 iosic, iowat, irlic, iulak,  radj,                             &
-                sicn_crt, saverad, isbeg, kount, dtadv, il1, il2, ilg)
+                sicn_crt, saverad, isbeg, kount, dtadv, il1, il2, ilg, emit_bc)
   !
   !=======================================================================
   !     * vertical diffusion, surface fluxes and screen-level fields.

@@ -18,7 +18,7 @@
                     fwatrow, fcanrow, prerow, rain, snow, gtrowl, snorowl, fnrol, &
                     gustrol, zsnm, zspd, zspdso, zspdsbs, gtrowbs, ustarbs, &
                     radj,   dlonrow, arearow, jlat, il1, il2, ilg, iosic, &
-                    kount,  gmt, savebeg, saverad, save3hr, sicn_crt, lstag)
+                    kount,  gmt, savebeg, saverad, save3hr, sicn_crt, lstag, emit_bc)
 !
   use agcm_types_mod,   only: phys_arrays_type
   use agcm_types_mod,   only: phys_options
@@ -94,6 +94,7 @@
   real, intent(out),   dimension(ilg)        :: zspdsbs !<
   real, intent(out),   dimension(ilg)        :: zsnm !<
   real, intent(out),   dimension(ilg)        :: zspd   !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg)        :: emit_bc !< Fire BC emissions \f$[g]\f$
 
   integer :: ksalb
   integer :: ib
@@ -432,7 +433,7 @@
                     lfsdbrot, lfsfbrot, lfssbrot, asvdrot, asidrot, pregat,    &
                     kstart, kount, gmt, delt, iday, il1, il2, jlat,            &
                     islfd, izref, ials, savebeg, saverad, save3hr,             &
-                    zsnmin, zsnmax1, zsnmax2, reff0_land)
+                    zsnmin, zsnmax1, zsnmax2, reff0_land, emit_bc)
   !
   !***********************************************************************
   !     * lakes component.

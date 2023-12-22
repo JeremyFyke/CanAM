@@ -1,8 +1,7 @@
 subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
                           thliq,   wiltsm,  fieldsm,     vmod, &
-                          lightng,  elcgrow, switch_lightning, fcancmx, &
-			  litrmass, &
-                          rmatctem, pftareab, &
+                          lightng,  elcgrow, switch_lightning, cffeps_plume, &
+			  fcancmx,  litrmass, rmatctem, pftareab, &
                           il1,      il2,       ig,      icc, &
                           ilg,     sort, nol2pfts,       ic, &
                           grclarea,    thice,   popdin, lucemcom, &
@@ -14,7 +13,7 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
                           emit_co2, emit_co,  emit_ch4, emit_nmhc, &
                           emit_h2,  emit_nox, emit_n2o, emit_pm25, &
                           emit_tpm, emit_tc,  emit_oc,  emit_bc, &
-			  fienrol, cffeps_plume)
+			  fienrol)
 
   !    b ------------------outputs above this line ----------------------
   !
@@ -200,7 +199,7 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
   real, intent(inout)  :: emit_tpm(ilg) !<
   real, intent(inout)  :: emit_tc(ilg) !<
   real, intent(inout)  :: emit_oc(ilg) !<
-  real, intent(inout)  :: emit_bc(ilg) !<
+  real, intent(inout)  :: emit_bc(ilg) !< fire emissions of BC \f$[g]\f$
   real, intent(out)    :: fienrol(ilg) !< fire plume energy using CFFEPS method \f$[J]\f$
   !
   real        :: bmasthrs(2) !<

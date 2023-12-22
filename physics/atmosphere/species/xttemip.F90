@@ -48,7 +48,7 @@ subroutine xttemip(xemis,docem1,docem2,docem3,docem4,dbcem1, &
   real, intent(in), dimension(ilg) :: bbiorow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: bshirow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: bstkrow !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: bfirrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: bfirrow !< Wildfire plume BC emissions \f$[kg-C/m2/sec]\f$
   real, intent(in), dimension(ilg) :: oairrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: osfcrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: obiorow !< Variable description\f$[units]\f$

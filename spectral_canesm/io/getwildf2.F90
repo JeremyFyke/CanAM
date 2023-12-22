@@ -1,5 +1,5 @@
 !> \file
-!> \brief Brief description of the routine purpose.
+!> \brief Read in wildfire emissions from aerocom
 !!
 !! @author Routine author name(s)
 !

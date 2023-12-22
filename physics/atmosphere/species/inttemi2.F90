@@ -1,5 +1,5 @@
 !> \file
-!> \brief Brief description of the routine purpose.
+!> \brief Interpolate temporally the transient emission data.
 !!
 !! @author Routine author name(s)
 !

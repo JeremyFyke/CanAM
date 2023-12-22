@@ -109,7 +109,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   ! For using online lightning:	       
 		       elcgrow, switch_lightning,popdin, &
   ! For fire plume height 		
-		       energy, cffeps_plume)
+		       emit_bc, fienrol, cffeps_plume)
   ! ===========================================================================
   !
   !     * Feb 09/2022 - E. Chan.    - Merge updates from CanESM5 v5.1.0.
@@ -424,7 +424,8 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(out),   dimension(ilg) :: gtrowbs !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg) :: ustarbs !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg) :: cdml !< Variable description\f$[units]\f$
-  real, intent(out),   dimension(ilg) :: energy !< Fire plume energy\f$[J]\f$
+  real, intent(out),   dimension(ilg) :: fienrol !< Fire plume energy\f$[J]\f$
+  real, intent(out),   dimension(ilg) :: emit_bc !< Fire BC emissions \f$[g]\f$
   !real, intent(out),   dimension(ilg) :: cdhl !< Variable description\f$[units]\f$
   !real, intent(out),   dimension(ilg) :: z0_momentum_land !< Variable description\f$[units]\f$
   !real, intent(out),   dimension(ilg) :: z0_heat_land !< Variable description\f$[units]\f$
@@ -1983,7 +1984,8 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                 cbrngat,  probfire,   cflvgat,   cfldgat, &
                 cflhgat,   cffdgat,   cfnlgat,   cfnsgat, &
                 cfnrgat,   ch4hgat,   ch4ngat,   wfragat, &
-                cw1dgat,   cw2dgat,   paicgat,  slaicgat, energy)
+                cw1dgat,   cw2dgat,   paicgat,  slaicgat, &
+		emit_bc, fienrol)
 
 !    ---------------- outputs are listed above this line ------------
 !

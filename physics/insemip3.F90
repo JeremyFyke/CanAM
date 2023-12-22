@@ -15,8 +15,8 @@
                      docem1, docem2, docem3, docem4, dbcem1, dbcem2,                 &
                      dbcem3, dbcem4, dsuem1, dsuem2, dsuem3, dsuem4, ogpp,           &
                      prerow, bsfrac, smfrac, fwatrow, fnrol, zspdso, zspdsbs, zsnm,  &
-                     iosic, iowat, irlic, iulak, radj,                                     &
-                     sicn_crt, saverad, isbeg, kount, dtadv, il1, il2, ilg)
+                     iosic, iowat, irlic, iulak, radj,                               &
+                     sicn_crt, saverad, isbeg, kount, dtadv, il1, il2, ilg, emit_bc)
 !
 !     * jul 30, 2018 - m.lazare.     remove non-transient cpp if blocks.
 !     * aug 10, 2017 - m.lazare.     no maskrow passed in call to xtemiss10.
@@ -85,6 +85,7 @@
   real, intent(in)   , dimension(ilg)        :: zsnm !<
   real, intent(in)   , dimension(ilg)        :: smfrac !<
   real, intent(in)   , dimension(ilg)        :: shtj1   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
+  real, intent(in)   , dimension(ilg)        :: emit_bc !< CTEM fire emissions of BC \f$[g/day]\f$
 
   real, intent(inout), dimension(ilg)      :: depbrol !<
   real, intent(out)  , dimension(ilg,ilev) :: ogpp !<
@@ -288,25 +289,31 @@
         x2demisa(il1:il2,iso2) = pa%sairrow(il1:il2)
         x2demiss(il1:il2,iso2) = pa%ssfcrow(il1:il2)
         x2demisk(il1:il2,iso2) = pa%sstkrow(il1:il2)
-        x2demisf(il1:il2,iso2) = pa%sfirrow(il1:il2)
+        x2demisf(il1:il2,iso2) = pa%sfirrow(il1:il2) ! f for wildfire emissions
 !
         x2demisa(il1:il2,ioco) = .5 * pa%oairrow(il1:il2)
         x2demiss(il1:il2,ioco) = .5 * pa%osfcrow(il1:il2)
         x2demisk(il1:il2,ioco) = .5 * pa%ostkrow(il1:il2)
-        x2demisf(il1:il2,ioco) = .5 * pa%ofirrow(il1:il2)
+        x2demisf(il1:il2,ioco) = .5 * pa%ofirrow(il1:il2) ! f for wildfire emissions
         x2demisa(il1:il2,iocy) = .5 * pa%oairrow(il1:il2)
         x2demiss(il1:il2,iocy) = .5 * pa%osfcrow(il1:il2)
         x2demisk(il1:il2,iocy) = .5 * pa%ostkrow(il1:il2)
-        x2demisf(il1:il2,iocy) = .5 * pa%ofirrow(il1:il2)
+        x2demisf(il1:il2,iocy) = .5 * pa%ofirrow(il1:il2) ! f for wildfire emissions
 !
         x2demisa(il1:il2,ibco) = .8 * pa%bairrow(il1:il2)
         x2demiss(il1:il2,ibco) = .8 * pa%bsfcrow(il1:il2)
         x2demisk(il1:il2,ibco) = .8 * pa%bstkrow(il1:il2)
-        x2demisf(il1:il2,ibco) = .8 * pa%bfirrow(il1:il2)
         x2demisa(il1:il2,ibcy) = .2 * pa%bairrow(il1:il2)
         x2demiss(il1:il2,ibcy) = .2 * pa%bsfcrow(il1:il2)
         x2demisk(il1:il2,ibcy) = .2 * pa%bstkrow(il1:il2)
-        x2demisf(il1:il2,ibcy) = .2 * pa%bfirrow(il1:il2)
+	
+	if(phys_options%ctem_fire) then
+	   x2demisf(il1:il2,ibco) = .8 * emit_bc(il1:il2) 
+	   x2demisf(il1:il2,ibcy) = .2 * emit_bc(il1:il2) 
+	else   
+           x2demisf(il1:il2,ibco) = .8 * pa%bfirrow(il1:il2) ! f for wildfire emissions
+           x2demisf(il1:il2,ibcy) = .2 * pa%bfirrow(il1:il2) ! f for wildfire emissions
+        end if
      end if
   end if
 !

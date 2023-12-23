@@ -434,6 +434,10 @@
                     kstart, kount, gmt, delt, iday, il1, il2, jlat,            &
                     islfd, izref, ials, savebeg, saverad, save3hr,             &
                     zsnmin, zsnmax1, zsnmax2, reff0_land, emit_bc)
+
+  do il=il1, il2  
+     pa%embcrol(il) = emit_bc(il)
+  end do
   !
   !***********************************************************************
   !     * lakes component.

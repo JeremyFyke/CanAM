@@ -763,7 +763,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   real,   dimension(ilg,ilev)         :: sclfrow_pre !<
   real,   dimension(ilg,ilev)         :: scdnrow_pre !<
   real,   dimension(ilg,ilev)         :: slwcrow_pre !<
-  real,   dimension(ilg)              :: emit_bc !< CTEM fire emissions of BC \f$[g/day]\f$
   !
   !     * the following used to be "ROW" arrays, but now are physics work
   !     * arrays representing area accumulation over all the tiles of
@@ -1120,9 +1119,8 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
                fwatrow, fcanrow, prerow, rain, snow, gtrowl, snorowl, fnrol, &
                gustrol, zsnm, zspd, zspdso, zspdsbs, gtrowbs, ustarbs, &
                radj,   dlonrow, arearow, jlat, il1, il2, ilg, iosic, &
-               kount,  gmt, savebeg, saverad, save3hr, sicn_crt, lstag, emit_bc)
-
-
+               kount,  gmt, savebeg, saverad, save3hr, sicn_crt, lstag)
+  
   !=======================================================================
   !     * tracer-specific injections and sinks.
   !
@@ -1137,7 +1135,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
                 dbcem3, dbcem4, dsuem1, dsuem2, dsuem3, dsuem4, ogpp,          &
                 prerow, bsfrac, smfrac, fwatrow, fnrol, zspdso, zspdsbs, zsnm, &
                 iosic, iowat, irlic, iulak,  radj,                             &
-                sicn_crt, saverad, isbeg, kount, dtadv, il1, il2, ilg, emit_bc)
+                sicn_crt, saverad, isbeg, kount, dtadv, il1, il2, ilg)
   !
   !=======================================================================
   !     * vertical diffusion, surface fluxes and screen-level fields.

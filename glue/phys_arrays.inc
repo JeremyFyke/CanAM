@@ -494,6 +494,9 @@ IF_BLOCK(options%gas_chem .or. options%lightning)
   MKARR1DN(elcgrow,          elcgpak,              ILG                   , ELCG, Cloud-to-ground -lightning- flash rate [flashes/cm^2/sec]                              ,  p, 0, )
   MKARR1DN(elccrow,          elccpak,              ILG                   , ELCC, Cloud-to-cloud -lightning- flash rate [flashes/cm^2/sec]                               ,  p, 0, )
 IF_BLOCK_END
+IF_BLOCK(options%ctem_fire)
+  MKARR1DN(embcrol,          embcpak,              ILG                   , EMBC, CTEM fire emissions of BC [g/day]                                                      ,  p, 0, )
+IF_BLOCK_END
 IF_BLOCK(options%cffeps_plume)
   MKARR1DN(fienrol,          fienpak,              ILG                   , FIEN, Fire energy [J]                                                                        ,  p, 0, )
   MKARR1DN(plherol,          plhepak,              ILG                   , PLHE, Fire plume height [m]                                                                  ,  p, 0, )

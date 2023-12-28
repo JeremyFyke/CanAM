@@ -28,8 +28,10 @@ subroutine fireenergy (ilg,il1,il2,tot_emit_dom,burnarea,energy)
   real, parameter :: H = 18000.0 * 1.0e3 !< heat of combustion = 18 000 kJ/kg for dry wood, converted to \f$[J]\f$
 
   ! initialize
-  energy=0.
-  A=0.
+  do i = il1, il2
+    energy(i) = 0.0
+    A(i) = 0.0
+  end do
 
   ! Fire energy calculation
   do i = il1, il2

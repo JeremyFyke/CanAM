@@ -199,7 +199,7 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
   real, intent(inout)  :: emit_tpm(ilg) !<
   real, intent(inout)  :: emit_tc(ilg) !<
   real, intent(inout)  :: emit_oc(ilg) !<
-  real, intent(inout)  :: emit_bc(ilg) !< fire emissions of BC \f$[g]\f$
+  real, intent(out)    :: emit_bc(ilg) !< fire emissions of BC \f$[g]\f$
   real, intent(out)    :: fienrol(ilg) !< fire plume energy using CFFEPS method \f$[J]\f$
   !
   real        :: bmasthrs(2) !<
@@ -534,8 +534,10 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
     arbn1day(i)=0.0         ! area burned in 1 day, km^2
     areamult(i)=0.0         ! multiplier to find area burned
     vegarea(i)=0.0          ! total vegetated area in a grid cell
-
-    emit_co2(i) = 0.0
+    
+    fienrol(i) = 0.0        ! fire energy
+    
+    emit_co2(i) = 0.0       ! fire emissions for each species
     emit_co(i) = 0.0
     emit_ch4(i) = 0.0
     emit_nmhc(i) = 0.0
@@ -547,7 +549,6 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
     emit_tc(i) = 0.0
     emit_oc(i) = 0.0
     emit_bc(i) = 0.0
-    fienrol(i) = 0.0
 
   end do ! loop 180
 
@@ -980,16 +981,17 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
                           tot_emit_dom * fcancmx(i,j)
             emit_bc(i) = emit_bc(i) + emif_bc(j) * &
                           tot_emit_dom * fcancmx(i,j)
-			  
-            if(cffeps_plume) then
-	       call fireenergy(ilg,il1,il2,tot_emit_dom,burnarea,fienrol)
-	    endif
-
+			
           end if
           !
         end if
       end do ! loop 530
     end do ! loop 520
+    
+    if(cffeps_plume) then
+       call fireenergy(ilg,il1,il2,tot_emit_dom,burnarea,fienrol)
+    endif
+    
   end if ! dofire
   return
 end

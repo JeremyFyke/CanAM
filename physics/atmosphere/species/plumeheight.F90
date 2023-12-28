@@ -1,14 +1,20 @@
 !> \file
-!> \brief Option to calculated CFFEPS wild fire plume height from fire energy.
+!> \brief Option to calculate CFFEPS-based wild fire plume height from fire energy.
 !!
 !! @author Cynthia Whaley
 !   
 
-subroutine plumeheight( )
+subroutine plumeheight(ilg,il1,il2,ilev)
+  
+  use agcm_types_mod,   only: phys_options
 
-implicit none
+  implicit none
 
-use agcm_types_mod,   only: phys_options
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+
 
 
   return

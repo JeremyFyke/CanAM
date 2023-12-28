@@ -547,6 +547,7 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
     emit_tc(i) = 0.0
     emit_oc(i) = 0.0
     emit_bc(i) = 0.0
+    fienrol(i) = 0.0
 
   end do ! loop 180
 
@@ -981,7 +982,6 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
                           tot_emit_dom * fcancmx(i,j)
 			  
             if(cffeps_plume) then
-	       fienrol = 0.  ! initialize
 	       call fireenergy(ilg,il1,il2,tot_emit_dom,burnarea,fienrol)
 	    endif
 

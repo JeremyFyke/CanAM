@@ -17,7 +17,7 @@
                           lfsdbrot, lfsfbrot, lfssbrot, asvdrot, asidrot, pregat,      &
                           kstart, kount, gmt, delt, iday, il1, il2, jlat,              &
                           islfd, izref, ials, savebeg, saverad, save3hr,               &
-                          zsnmin, zsnmax1, zsnmax2, reff0, emit_bc)
+                          zsnmin, zsnmax1, zsnmax2, reff0)
   !
   use agcm_types_mod,   only: phys_arrays_type
   use agcm_types_mod,   only: phys_options
@@ -108,7 +108,6 @@
   real, intent(out), dimension(ilg) :: hmfnrol !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: gtrowl !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: snorowl !< Variable description\f$[units]\f$
-  real, intent(out), dimension(ilg) :: emit_bc !< Fire BC emissions \f$[g]\f$
 
   real, intent(out), dimension(ilg,im) :: cdmrot !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg,im) :: cdhrot !< Variable description\f$[units]\f$
@@ -319,7 +318,7 @@
 		    ! For using online lightning:
 		    pa%elcgrow, phys_options%lightning, pa%popdin, &
 		    ! For fire plume height:
-		    emit_bc, pa%fienrol, phys_options%cffeps_plume)
+		    pa%embcrol, pa%fienrol, phys_options%cffeps_plume)
 
   end if
 

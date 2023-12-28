@@ -36,7 +36,7 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
                           lucsocin, dstcemls3, gavgnplf,  gavgnpst, &
                           gavgnprt,   ch4wet1,  ch4wet2,   wetfdyn, &
                           ch4dyn1,   ch4dyn2,  paicgat,  slaicgat,  &
-			  emit_bc, fienrol)
+			  embcrol, fienrol)
   !
   !    ---------------- outputs are listed above this line ------------
   !
@@ -514,18 +514,19 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   real         :: dscemlv2(ilg,icc) !<
   real         :: burnveg(ilg,icc) !<
   !
-  real     :: emit_co2(ilg) !<
-  real     :: emit_co(ilg) !<
-  real     :: emit_ch4(ilg) !<
-  real     :: emit_nmhc(ilg) !<
-  real     :: emit_h2(ilg) !<
-  real     :: emit_nox(ilg) !<
-  real     :: emit_n2o(ilg) !<
-  real     :: emit_pm25(ilg) !<
-  real     :: emit_tpm(ilg) !<
-  real     :: emit_tc(ilg) !<
-  real     :: emit_oc(ilg) !<
-  real, intent(out) :: emit_bc(ilg) !< fire BC emissions \f$[g]\f$
+  real     :: emit_co2(ilg) !< carbon dioxide fire emissions \f$[g]\f$
+  real     :: emit_co(ilg) !< carbon monoxide fire emissions \f$[g]\f$
+  real     :: emit_ch4(ilg) !< methane fire emissions \f$[g]\f$
+  real     :: emit_nmhc(ilg) !< non-methane hydrocarbon fire emissions \f$[g]\f$
+  real     :: emit_h2(ilg) !< H2 fire emission \f$[g]\f$
+  real     :: emit_nox(ilg) !< nitrogen oxide fire emissions \f$[g]\f$
+  real     :: emit_n2o(ilg) !< Nitrous oxide fire emissions \f$[g]\f$
+  real     :: emit_pm25(ilg) !< Fine particulate matter fire emissions \f$[g]\f$
+  real     :: emit_tpm(ilg) !< Total particulate matter fire emissions \f$[g]\f$
+  real     :: emit_tc(ilg) !< Total Carbon fire emissions \f$[g]\f$
+  real     :: emit_oc(ilg) !< Organic Carbon fire emissions \f$[g]\f$
+  real     :: emit_bc(ilg) !< Black Carbon fire emissions \f$[g]\f$
+  real, intent(out) :: embcrol(ilg) !< fire BC emissions \f$[g]\f$
   real, intent(out) :: fienrol(ilg) !< fire plume energy for plume height calculation \f$[J]\f$
   !
   common /ctem1/ eta, kappa, kn
@@ -1456,6 +1457,9 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
                           emit_tpm, emit_tc,  emit_oc,  emit_bc, &
 			  fienrol)
   !
+  do i = il1, il2  
+    embcrol(i) = emit_bc(i)
+  end do  
   !    ------------------------------------------------------------------
   !
   !     update litter pool and reduce leaf, stem, and root biomass to

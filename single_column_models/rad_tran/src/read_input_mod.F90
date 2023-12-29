@@ -228,36 +228,36 @@ contains
     ! This is mostly global mean ghgs.
     
     ! CO2
-    varname="carbon_dioxide_gm"
+    varname="carbon_dioxide_GM"
     call read_rfmip_ghg(co2rox, varname, ncid, ilg, n_lay, n_site, n_expt)
     co2rox = co2rox*1.5188126
                             
     ! CH4
-    varname="methane_gm"
+    varname="methane_GM"
     call read_rfmip_ghg(ch4rox, varname, ncid, ilg, n_lay, n_site, n_expt)
     ch4rox = ch4rox*0.5522955
     
     ! N2O
-    varname="nitrous_oxide_gm"
+    varname="nitrous_oxide_GM"
     call read_rfmip_ghg(n2orox, varname, ncid, ilg, n_lay, n_site, n_expt)
     n2orox = n2orox*1.5188126
     
     ! CFC11 (this is "effective" cfc11 in the CanAM so it will also the that here.)
-    varname="cfc11eq_gm"
+    varname="cfc11eq_GM"
     call read_rfmip_ghg(f11rox, varname, ncid, ilg, n_lay, n_site, n_expt)
     f11rox = f11rox*4.7418019
     
     ! CFC12
-    varname="cfc12_gm"
+    varname="cfc12_GM"
     call read_rfmip_ghg(f12rox, varname, ncid, ilg, n_lay, n_site, n_expt)
     f12rox = f12rox*4.1736279
     
     ! CFC113
-    varname="cfc113_gm"
+    varname="cfc113_GM"
     call read_rfmip_ghg(f113rox, varname, ncid, ilg, n_lay, n_site,n_expt)
 
     ! CFC114
-    varname="cfc114_gm"
+    varname="cfc114_GM"
     call read_rfmip_ghg(f114rox, varname, ncid, ilg, n_lay, n_site,n_expt)
     
     ! Now read in the 2d data
@@ -841,7 +841,11 @@ contains
     
     do i_lay = 1, cfg%ilev
       do il = 1, cfg%ilg
-        qc(il,i_lay) = qc(il,i_lay)*0.6219
+        !qc(il,i_lay) = qc(il,i_lay)*0.6219
+        sh = qc(il,i_lay)*0.6219
+        qc(il,i_lay) = (qc(il,i_lay)*18.01534)&
+                     / ((qc(il,i_lay)*18.01534)+(1.0-qc(il,i_lay))*28.9644)
+        write(*,*) 'il, lay ',il,i_lay,sh,qc(il,i_lay)
       end do ! il
     end do  ! i_lay
     

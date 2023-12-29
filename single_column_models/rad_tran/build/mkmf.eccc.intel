@@ -1,11 +1,10 @@
 # NOTE:
-#   - requires module load netcdf-fortran, PrgEnv-intel on banting
-FC = ftn
-LD = ftn
+FC = ifort 
+LD = ifort
 OPTIMIZATION_LVL ?= 0
 
-INCLUDE_FLAGS =
-LDFLAGS =
+INCLUDE_FLAGS =  -I/fs/ssm/main/opt/hdf5-netcdf4/master/netcdf-fortran_4.4.5-inteloneapi-2022.1.2-serial-static_rhel-8-amd64-64/include
+LDFLAGS = -L/fs/ssm/main/opt/hdf5-netcdf4/master/netcdf-fortran_4.4.5-inteloneapi-2022.1.2-serial-static_rhel-8-amd64-64/lib -lnetcdff  -lnetcdf -lnetcdf -lhdf5_hl -lhdf5 -lsz -lz -lcurl -lm
 
 # create FFLAGS depending on debug/optimization settings
 FFLAGS_DEBUG = -g -O0 -traceback

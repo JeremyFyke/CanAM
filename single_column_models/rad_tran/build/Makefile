@@ -3,12 +3,12 @@ MKMFDIR = ../tools/mkmf
 MKMF = $(MKMFDIR)/bin/mkmf -v
 JOBS ?= 4
 ACC ?= 0
-MKMF_TEMPLATE ?= mkmf.eccc.gnu 
+MKMF_TEMPLATE ?= mkmf.eccc.intel
 FILES = $(shell cat path_names)
 
 # 0 -> debug
 # 1 -> moderate optimization flags
-OPTIMIZATION_LVL ?= 1
+OPTIMIZATION_LVL ?= 0 
 
 EXEC = scm_rt
 .DEFAULT_GOAL = $(EXEC)

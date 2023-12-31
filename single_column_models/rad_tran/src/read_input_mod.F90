@@ -845,7 +845,6 @@ contains
         sh = qc(il,i_lay)*0.6219
         qc(il,i_lay) = (qc(il,i_lay)*18.01534)&
                      / ((qc(il,i_lay)*18.01534)+(1.0-qc(il,i_lay))*28.9644)
-        write(*,*) 'il, lay ',il,i_lay,sh,qc(il,i_lay)
       end do ! il
     end do  ! i_lay
     

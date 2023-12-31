@@ -8,7 +8,7 @@ FILES = $(shell cat path_names)
 
 # 0 -> debug
 # 1 -> moderate optimization flags
-OPTIMIZATION_LVL ?= 0 
+OPTIMIZATION_LVL ?= 1 
 
 EXEC = scm_rt
 .DEFAULT_GOAL = $(EXEC)

@@ -116,7 +116,6 @@
 !
       fd1(i,1,k)         =  fd1(i,1,km1) * dtr1(i,1,km1) + xd1(i,1,km1)
       fd2(i,1,k)         =  fd2(i,1,km1) * dtr2(i,1,km1) + xd2(i,1,km1)
-      !fdt(i,:,1,k)       =  u1 * fd1(i,1,k) + u2 * fd2(i,1,k)
 !
 ! cloudy-sky calculations
 !
@@ -162,7 +161,6 @@
         fd1(i,2,k)       =  fd1(i,2,km1) * dtr1(i,2,km1) + xd1(i,2,km1)
         fd2(i,2,k)       =  fd2(i,2,km1) * dtr2(i,2,km1) + xd2(i,2,km1)
       endif
-      !fdt(i,:,2,k)       =  u1 * fd1(i,2,k) + u2 * fd2(i,2,k)
     end do
   end do
 

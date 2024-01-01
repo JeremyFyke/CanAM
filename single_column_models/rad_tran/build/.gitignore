@@ -1,4 +1,5 @@
 *.mod
 *.o
 *.lst
+*.optrpt
 scm_rt

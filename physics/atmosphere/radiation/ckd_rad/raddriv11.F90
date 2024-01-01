@@ -1001,14 +1001,20 @@
             end do
 
             icolumn = icolumn + 1
-
-            do i = il1, il2
-              ind1 = ran_index(i)
-              do k = 1, lay
-                wclw(i,k)       = clw_sub(i,k,ind1) * dz(i,k)
-                wcli(i,k)       = cic_sub(i,k,ind1) * dz(i,k)
+            do k = 1, lay
+              do i = il1, il2
+                ind1 = ran_index(i)
+                wclw(i,k)       = clw_sub(i,k,ind1)
+                wcli(i,k)       = cic_sub(i,k,ind1)
                 rel(i,k)        = rel_sub(i,k,ind1)
                 rei(i,k)        = rei_sub(i,k,ind1)
+              end do
+            end do
+
+            do k = 1, lay
+              do i = il1, il2
+                wclw(i,k) =  wclw(i,k) * dz(i,k)
+                wcli(i,k) =  wcli(i,k) * dz(i,k)
                 if (wclw(i,k) > cldwatmin .or. wcli(i,k) > cldwatmin) then
                   cf_mcica(i,k) =  1.0
                 else
@@ -1016,6 +1022,7 @@
                 end if
               end do
             end do
+
             if (nstrm > 0) rel = min(max(rel, 1.0), 20.0)
             !
             ! compute nct for the selected subcolumns.
@@ -1074,7 +1081,7 @@
                                     rmug, c1, c2, albsurt, csalgt, nct,    &
                                     cut, il1g, il2g, ilg, lay, lev, ntile)
               else
-                 call swtran4st(reflt, trant, cumdtr, attens, taua, taur, taug, &
+                 call swtran4st(reflt, trant, itileg, cumdtr, attens, taua, taur, taug, &
                                 tauoma, tauomga, tauomga_4str, f1, f2_4str,     &
                                 taucsg, tauomc, tauomgc, tauomgc_4str,          &
                                 cldg, rmug, albsurt, csalgt, nct, cut,          &
@@ -1593,7 +1600,6 @@
         www = 1.0 / real(nsample_lw(ib,ig,igh))
 
         do isample = 1, nsample_lw(ib,ig,igh)
-
           !
           !     * randomly select a subcolumn upon which to perform
           !     * radiative transfer for this timestep and integration point.
@@ -1619,13 +1625,20 @@
           end do
           icolumn = icolumn + 1
 
-          do i = il1, il2
-            ind1 = ran_index(i)
-            do k = 1, lay
-              wclw(i,k) =  clw_sub(i,k,ind1) * dz(i,k)
-              wcli(i,k) =  cic_sub(i,k,ind1) * dz(i,k)
+          do k = 1, lay
+            do i = il1, il2
+              ind1 = ran_index(i)   
+              wclw(i,k) =  clw_sub(i,k,ind1)
+              wcli(i,k) =  cic_sub(i,k,ind1)
               rel(i,k)  =  rel_sub(i,k,ind1)
               rei(i,k)  =  rei_sub(i,k,ind1)
+            end do
+          end do
+
+          do k = 1, lay
+            do i = il1, il2
+              wclw(i,k) =  wclw(i,k) * dz(i,k)
+              wcli(i,k) =  wcli(i,k) * dz(i,k)
               if (wclw(i,k) > cldwatmin .or. wcli(i,k) > cldwatmin) then
                 cf_mcica(i,k) =  1.0
               else
@@ -1633,6 +1646,7 @@
               end if
             end do
           end do
+
           if (nstrm > 0) rel = min(max(rel, 1.0), 20.0)
           !
           ! compute nct for the selected subcolumns.

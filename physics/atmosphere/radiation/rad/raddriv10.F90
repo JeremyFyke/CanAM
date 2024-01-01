@@ -1233,7 +1233,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
                                    cldg, rmug, c1, c2, albsurt, csalgt, nct, &
                                    cut, lev1, il1g, il2g, ilg, lay, lev, ntile)
               else
-                 call swtran4st(reflt, trant, cumdtr, bs, taua, taur, taug, &
+                 call swtran4st(reflt, trant, itileg, cumdtr, bs, taua, taur, taug, &
                                 tauoma, tauomga, tauomga_4str, f1, f2_4str, &
                                 taucsg, tauomc, tauomgc, tauomgc_4str,      &
                                 cldg, rmug, albsurt, csalgt, nct, cut,      &

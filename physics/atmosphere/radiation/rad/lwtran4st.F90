@@ -43,8 +43,6 @@
  real, dimension(ilg,lay)        :: scatbk11, scatbk12, scatbk21, scatbk22, &
                                     scatfw11, scatfw12, scatfw21, scatfw22
  real, dimension(ilg,2,lay)      :: xd1, xd2, xu1, xu2, dtr1, dtr2
- real, dimension(ilg,lay) :: mask_cld
- !real, dimension(6)              :: wp
  real :: wp1, wp2, wp3, wp4, wp5, wp6, wp_fac
 
  integer :: i, m, k, km1, kp1, iatm 
@@ -86,17 +84,6 @@ enddo
    enddo
  enddo
 
- ! Create the mask of the layer being cloudy or clear
- do k = 2, lev
-  do i = il1, il2
-    if (cld(i,km1) < cut) then
-      mask_cld(i,k) = 0.0
-    else
-      mask_cld(i,k) = 1.0
-    end if
-  enddo
- enddo
-
 !
 !     calculate the downward fluxes first without scattering
 !     combine the optical properties for the infrared,
@@ -105,14 +92,15 @@ enddo
 !
 ! ... clear sky
 !
+
  do k = 2, lev
    km1 = k - 1
    do i = il1, il2
      taula               =  taual(i,km1) + taug(i,km1) + 1.0e-15
      rtaula1             =  taula * ru1
      rtaula2             =  taula * ru2
-     dtr1(i,1,km1)       =  exp( - taula * ru1)
-     dtr2(i,1,km1)       =  exp( - taula * ru2)
+     dtr1(i,1,km1)       =  exp(-rtaula1)
+     dtr2(i,1,km1)       =  exp(-rtaula2)
      ubeta1              =  urbf(i,km1,1) / taula
      ubeta2              =  urbf(i,km1,2) / taula
      etap1               =  1.0 + ubeta1
@@ -141,10 +129,6 @@ enddo
      else
        xu2(i,1,km1)      =  rtaula2 * bf(i,k) * dtr2(i,1,km1)
      endif
-!
-!     fdt1(i,:,1,k)       =  fdt1(i,:,1,km1) * dtr1(i,1,km1) + xd1(i,1,km1)
-!     fdt2(i,:,1,k)       =  fdt2(i,:,1,km1) * dtr2(i,1,km1) + xd2(i,1,km1)
-!     fdt(i,:,1,k)        =  u1 * fdt1(i,:,1,k) + u2 * fdt2(i,:,1,k)
    enddo
  enddo
 !
@@ -152,9 +136,11 @@ enddo
   km1 = k - 1
   do m = 1, ntile
     do i = il1, il2
-      fdt1(i,m,1,k)       =  fdt1(i,m,1,km1) * dtr1(i,1,km1) + xd1(i,1,km1)
-      fdt2(i,m,1,k)       =  fdt2(i,m,1,km1) * dtr2(i,1,km1) + xd2(i,1,km1)
-      fdt(i,m,1,k)        =  u1 * fdt1(i,m,1,k) + u2 * fdt2(i,m,1,k)
+      if (itile(i,m) > 0) then
+        fdt1(i,m,1,k)       =  fdt1(i,m,1,km1) * dtr1(i,1,km1) + xd1(i,1,km1)
+        fdt2(i,m,1,k)       =  fdt2(i,m,1,km1) * dtr2(i,1,km1) + xd2(i,1,km1)
+        fdt(i,m,1,k)        =  u1 * fdt1(i,m,1,k) + u2 * fdt2(i,m,1,k)
+      end if
     enddo
   enddo
  enddo
@@ -189,80 +175,70 @@ enddo
 !     in cloud free layers and lineear source for cloudy layer to avoidc
 !     singulairity                                                     c
 !
+
  do k = 2, lev
    km1 = k - 1
    do i = il1, il2
-     !if (k <= nct(i)) then
-     !   fdt1(i,:,2,k)    =  fdt1(i,:,1,k)
-     !   fdt2(i,:,2,k)    =  fdt2(i,:,1,k)
-     !else
-     !  if (cld(i,km1) < cut) then
-     !     fdt1(i,:,2,k)     =  fdt1(i,:,2,km1) * dtr1(i,1,km1) + xd1(i,1,km1)
-     !     fdt2(i,:,2,k)     =  fdt2(i,:,2,km1) * dtr2(i,1,km1) + xd2(i,1,km1)
-     !  else
-          taulc             =  tauc(i,km1) + taug(i,km1)
-          ssalb             =  omc(i,km1) / taulc
-          sf                =  ssalb * fl(i,km1)
-          w                 =  (ssalb - sf) /(1.0 - sf)
-          cow               =  1.0 - w
-          taum1             = (cow * taulc * (1.0 - sf) + taual(i,km1)) * ru1
-          taum2             = (cow * taulc * (1.0 - sf) + taual(i,km1)) * ru2
-          zeta1             =  dbf(i,km1) / taum1
-          zeta2             =  dbf(i,km1) / taum2
+    if (k > nct(i) .AND. cld(i,km1) >= cut) then
+      taulc             =  tauc(i,km1) + taug(i,km1)
+      ssalb             =  omc(i,km1) / taulc
+      sf                =  ssalb * fl(i,km1)
+      w                 =  (ssalb - sf) /(1.0 - sf)
+      cow               =  1.0 - w
+      taum1             =  (cow * taulc * (1.0 - sf) + taual(i,km1)) * ru1
+      taum2             =  (cow * taulc * (1.0 - sf) + taual(i,km1)) * ru2
+      zeta1             =  dbf(i,km1) / taum1
+      zeta2             =  dbf(i,km1) / taum2
 !
-          dtr1(i,2,km1)     =  exp( - taum1)
-          dtr2(i,2,km1)     =  exp( - taum2)
+      dtr1(i,2,km1)     =  exp( - taum1)
+      dtr2(i,2,km1)     =  exp( - taum2)
 
-          zdtr11            =  (1.0 - dtr1(i,2,km1)) * zeta1
-          zdtr12            =  (1.0 - dtr1(i,2,km1)) * zeta2
-          zdtr21            =  (1.0 - dtr2(i,2,km1)) * zeta1
-          zdtr22            =  (1.0 - dtr2(i,2,km1)) * zeta2
+      zdtr11            =  (1.0 - dtr1(i,2,km1)) * zeta1
+      zdtr12            =  (1.0 - dtr1(i,2,km1)) * zeta2
+      zdtr21            =  (1.0 - dtr2(i,2,km1)) * zeta1
+      zdtr22            =  (1.0 - dtr2(i,2,km1)) * zeta2
 !
-          xd1(i,2,km1)      =  bf(i,k) - bf(i,km1) * dtr1(i,2,km1) - zdtr11
-          xd2(i,2,km1)      =  bf(i,k) - bf(i,km1) * dtr2(i,2,km1) - zdtr22
-          xu1(i,2,km1)      =  bf(i,km1) - bf(i,k) * dtr1(i,2,km1) + zdtr11
-          xu2(i,2,km1)      =  bf(i,km1) - bf(i,k) * dtr2(i,2,km1) + zdtr22
-          !wp(1:6)           =  - w / cow * psi(i,km1,1:6)
-          wp_fac            = - w / cow
-          wp1               = wp_fac * psi(i,km1,1)
-          wp2               = wp_fac * psi(i,km1,2)
-          wp3               = wp_fac * psi(i,km1,3)
-          wp4               = wp_fac * psi(i,km1,4)
-          wp5               = wp_fac * psi(i,km1,5)
-          wp6               = wp_fac * psi(i,km1,6)
+      xd1(i,2,km1)      =  bf(i,k) - bf(i,km1) * dtr1(i,2,km1) - zdtr11
+      xd2(i,2,km1)      =  bf(i,k) - bf(i,km1) * dtr2(i,2,km1) - zdtr22
+      xu1(i,2,km1)      =  bf(i,km1) - bf(i,k) * dtr1(i,2,km1) + zdtr11
+      xu2(i,2,km1)      =  bf(i,km1) - bf(i,k) * dtr2(i,2,km1) + zdtr22
 
-          scatfw11(i,km1)   =  wp1 * taum1 * dtr1(i,2,km1)
-          scatfw12(i,km1)   =  wp2 / (u1 * ru2 - 1.0) * (dtr1(i,2,km1) - dtr2(i,2,km1))
-          scatfw21(i,km1)   =  wp2 / (u2 * ru1 - 1.0) * (dtr2(i,2,km1) - dtr1(i,2,km1))
-          scatfw22(i,km1)   =  wp3 * taum2 * dtr2(i,2,km1)
+      wp_fac            = - w / cow
+      wp1               = wp_fac * psi(i,km1,1)
+      wp2               = wp_fac * psi(i,km1,2)
+      wp3               = wp_fac * psi(i,km1,3)
+      wp4               = wp_fac * psi(i,km1,4)
+      wp5               = wp_fac * psi(i,km1,5)
+      wp6               = wp_fac * psi(i,km1,6)
+
+      scatfw11(i,km1)   =  wp1 * taum1 * dtr1(i,2,km1)
+      scatfw12(i,km1)   =  wp2 / (u1 * ru2 - 1.0) * (dtr1(i,2,km1) - dtr2(i,2,km1))
+      scatfw21(i,km1)   =  wp2 / (u2 * ru1 - 1.0) * (dtr2(i,2,km1) - dtr1(i,2,km1))
+      scatfw22(i,km1)   =  wp3 * taum2 * dtr2(i,2,km1)
 !
-          scatbk11(i,km1)   =  wp4 * 0.5 * (1.0 - dtr1(i,2,km1) * dtr1(i,2,km1))
-          scatbk12(i,km1)   =  wp5 / (u1 * ru2 + 1.) * (1. - dtr1(i,2,km1) * dtr2(i,2,km1))
-          scatbk21(i,km1)   =  wp5 / (u2 * ru1 + 1.) * (1. - dtr1(i,2,km1) * dtr2(i,2,km1))
-          scatbk22(i,km1)   =  wp6 * 0.5 * (1.0 - dtr2(i,2,km1) * dtr2(i,2,km1))
+      scatbk11(i,km1)   =  wp4 * 0.5 * (1.0 - dtr1(i,2,km1) * dtr1(i,2,km1))
+      scatbk12(i,km1)   =  wp5 / (u1 * ru2 + 1.) * (1. - dtr1(i,2,km1) * dtr2(i,2,km1))
+      scatbk21(i,km1)   =  wp5 / (u2 * ru1 + 1.) * (1. - dtr1(i,2,km1) * dtr2(i,2,km1))
+      scatbk22(i,km1)   =  wp6 * 0.5 * (1.0 - dtr2(i,2,km1) * dtr2(i,2,km1))
 !
-          scatsm11(i,1,km1) = - scatbk11(i,km1) * (bf(i,k) + zeta1) - scatfw11(i,km1) * (bf(i,km1) - zeta1) +  &
-                               (wp1 + wp4) * (bf(i,k) - bf(i,km1) * dtr1(i,2,km1) - zdtr11) -(wp1 - wp4) * zdtr11
-          scatsm12(i,1,km1) = - scatbk12(i,km1) * (bf(i,k) + zeta2) - scatfw12(i,km1) * (bf(i,km1) - zeta2) +  &
-                               (wp2 + wp5) * (bf(i,k) - bf(i,km1) * dtr1(i,2,km1) - zdtr11) -(wp2 - wp5) * zdtr12
-          scatsm21(i,1,km1) = - scatbk21(i,km1) * (bf(i,k) + zeta1) - scatfw21(i,km1) * (bf(i,km1) - zeta1) +  &
-                               (wp2 + wp5) * (bf(i,k) - bf(i,km1) * dtr2(i,2,km1) - zdtr22) -(wp2 - wp5) * zdtr21
-          scatsm22(i,1,km1) = - scatbk22(i,km1) * (bf(i,k) + zeta2) - scatfw22(i,km1) * (bf(i,km1) - zeta2) +  &
-                               (wp3 + wp6) * (bf(i,k) - bf(i,km1) * dtr2(i,2,km1) - zdtr22) -(wp3 - wp6) * zdtr22
+      scatsm11(i,1,km1) = - scatbk11(i,km1) * (bf(i,k) + zeta1) - scatfw11(i,km1) * (bf(i,km1) - zeta1) +  &
+                            (wp1 + wp4) * (bf(i,k) - bf(i,km1) * dtr1(i,2,km1) - zdtr11) -(wp1 - wp4) * zdtr11
+      scatsm12(i,1,km1) = - scatbk12(i,km1) * (bf(i,k) + zeta2) - scatfw12(i,km1) * (bf(i,km1) - zeta2) +  &
+                            (wp2 + wp5) * (bf(i,k) - bf(i,km1) * dtr1(i,2,km1) - zdtr11) -(wp2 - wp5) * zdtr12
+      scatsm21(i,1,km1) = - scatbk21(i,km1) * (bf(i,k) + zeta1) - scatfw21(i,km1) * (bf(i,km1) - zeta1) +  &
+                            (wp2 + wp5) * (bf(i,k) - bf(i,km1) * dtr2(i,2,km1) - zdtr22) -(wp2 - wp5) * zdtr21
+      scatsm22(i,1,km1) = - scatbk22(i,km1) * (bf(i,k) + zeta2) - scatfw22(i,km1) * (bf(i,km1) - zeta2) +  &
+                            (wp3 + wp6) * (bf(i,k) - bf(i,km1) * dtr2(i,2,km1) - zdtr22) -(wp3 - wp6) * zdtr22
 ! up
-          scatsm11(i,2,km1) = - scatbk11(i,km1) * (bf(i,km1) - zeta1) - scatfw11(i,km1) * (bf(i,k) + zeta1) +  &
-                               (wp1 + wp4) * (bf(i,km1) - bf(i,k) * dtr1(i,2,km1) + zdtr11) +(wp1 - wp4) * zdtr11
-          scatsm12(i,2,km1) = - scatbk12(i,km1) * (bf(i,km1) - zeta2) - scatfw12(i,km1) * (bf(i,k) + zeta2) +  &
-                               (wp2 + wp5) * (bf(i,km1) - bf(i,k) * dtr1(i,2,km1) + zdtr11) +(wp2 - wp5) * zdtr12
-          scatsm21(i,2,km1) = - scatbk21(i,km1) * (bf(i,km1) - zeta1) - scatfw21(i,km1) * (bf(i,k) + zeta1) +  &
-                               (wp2 + wp5) * (bf(i,km1) - bf(i,k) * dtr2(i,2,km1) + zdtr22) +(wp2 - wp5) * zdtr21
-          scatsm22(i,2,km1) = - scatbk22(i,km1) * (bf(i,km1) - zeta2) - scatfw22(i,km1) * (bf(i,k) + zeta2) +  &
-                               (wp3 + wp6) * (bf(i,km1) - bf(i,k) * dtr2(i,2,km1) + zdtr22) +(wp3 - wp6) * zdtr22
-          !fdt1(i,:,2,k)     =   fdt1(i,:,2,km1) * dtr1(i,2,km1) + xd1(i,2,km1)
-          !fdt2(i,:,2,k)     =   fdt2(i,:,2,km1) * dtr2(i,2,km1) + xd2(i,2,km1)
-          !fdt(i,:,2,k)      =   u1 * fdt1(i,:,2,k) + u2 * fdt2(i,:,2,k)
-       !endif
-     !endif
+      scatsm11(i,2,km1) = - scatbk11(i,km1) * (bf(i,km1) - zeta1) - scatfw11(i,km1) * (bf(i,k) + zeta1) +  &
+                            (wp1 + wp4) * (bf(i,km1) - bf(i,k) * dtr1(i,2,km1) + zdtr11) +(wp1 - wp4) * zdtr11
+      scatsm12(i,2,km1) = - scatbk12(i,km1) * (bf(i,km1) - zeta2) - scatfw12(i,km1) * (bf(i,k) + zeta2) +  &
+                            (wp2 + wp5) * (bf(i,km1) - bf(i,k) * dtr1(i,2,km1) + zdtr11) +(wp2 - wp5) * zdtr12
+      scatsm21(i,2,km1) = - scatbk21(i,km1) * (bf(i,km1) - zeta1) - scatfw21(i,km1) * (bf(i,k) + zeta1) +  &
+                            (wp2 + wp5) * (bf(i,km1) - bf(i,k) * dtr2(i,2,km1) + zdtr22) +(wp2 - wp5) * zdtr21
+      scatsm22(i,2,km1) = - scatbk22(i,km1) * (bf(i,km1) - zeta2) - scatfw22(i,km1) * (bf(i,k) + zeta2) +  &
+                            (wp3 + wp6) * (bf(i,km1) - bf(i,k) * dtr2(i,2,km1) + zdtr22) +(wp3 - wp6) * zdtr22
+     endif
    enddo
  enddo
 
@@ -298,56 +274,56 @@ enddo
    enddo
  enddo
 !
+ 
  do k = lay, 1, - 1
    kp1 = k + 1
    do m = 1, ntile
      do i = il1, il2
         if (itile(i,m) > 0) then
-           !if (cld(i,k) < cut) then
-           !   fut1(i,m,2,k) =  fut1(i,m,2,kp1) * dtr1(i,1,k) + xu1(i,1,k)
-           !   fut2(i,m,2,k) =  fut2(i,m,2,kp1) * dtr2(i,1,k) + xu2(i,1,k)
-           !else
-              fut1(i,m,2,k) =  mask_cld(i,k)*(fut1(i,m,2,kp1) * dtr1(i,2,k) + xu1(i,2,k) + &
+           if (cld(i,k) < cut) then
+              fut1(i,m,2,k) =  fut1(i,m,2,kp1) * dtr1(i,1,k) + xu1(i,1,k)
+              fut2(i,m,2,k) =  fut2(i,m,2,kp1) * dtr2(i,1,k) + xu2(i,1,k)
+           else
+              fut1(i,m,2,k) =  fut1(i,m,2,kp1) * dtr1(i,2,k) + xu1(i,2,k) + &
                                  0.5 * (fut1(i,m,2,kp1) * scatfw11(i,k) + &
                                  fdt1(i,m,2,k) * scatbk11(i,k) + scatsm11(i,2,k) + &
                                  fut2(i,m,2,kp1) * scatfw12(i,k) +   &
-                                 fdt2(i,m,2,k) * scatbk12(i,k) + scatsm12(i,2,k))) &
-                            + (1.0-mask_cld(i,k))*(fut1(i,m,2,kp1) * dtr1(i,1,k) + xu1(i,1,k))
+                                 fdt2(i,m,2,k) * scatbk12(i,k) + scatsm12(i,2,k))
 
-              fut2(i,m,2,k) =  mask_cld(i,k)*(fut2(i,m,2,kp1) * dtr2(i,2,k) + xu2(i,2,k) + &
+              fut2(i,m,2,k) =  fut2(i,m,2,kp1) * dtr2(i,2,k) + xu2(i,2,k) + &
                                  0.5 * (fut1(i,m,2,kp1) * scatfw21(i,k) + &
                                  fdt1(i,m,2,k) * scatbk21(i,k) + scatsm21(i,2,k) + &
                                  fut2(i,m,2,kp1) * scatfw22(i,k) +   &
-                                 fdt2(i,m,2,k) * scatbk22(i,k) + scatsm22(i,2,k))) &
-                            + (1.0-mask_cld(i,k))*(fut2(i,m,2,kp1) * dtr2(i,1,k) + xu2(i,1,k))
-           !endif
+                                 fdt2(i,m,2,k) * scatbk22(i,k) + scatsm22(i,2,k))
+           endif
            fut(i,m,2,k)     =  u1 * fut1(i,m,2,k) + u2 * fut2(i,m,2,k)
         end if
      enddo
    enddo
  enddo
 !
+ 
  do k = 2, lev
    km1 = k - 1
    do m = 1, ntile
      do i = il1, il2
         if (itile(i,m) > 0) then
-           !if (cld(i,km1) < cut) then
-           !   fdt1(i,m,2,k) =  fdt1(i,m,2,km1) * dtr1(i,1,km1) + xd1(i,1,km1)
-           !   fdt2(i,m,2,k) =  fdt2(i,m,2,km1) * dtr2(i,1,km1) + xd2(i,1,km1)
-           !else
-              fdt1(i,m,2,k) =  mask_cld(i,k)*(fdt1(i,m,2,km1) * dtr1(i,2,km1) + xd1(i,2,km1) + &
+           if (cld(i,km1) < cut) then
+              fdt1(i,m,2,k) =  fdt1(i,m,2,km1) * dtr1(i,1,km1) + xd1(i,1,km1)
+              fdt2(i,m,2,k) =  fdt2(i,m,2,km1) * dtr2(i,1,km1) + xd2(i,1,km1)
+           else
+              fdt1(i,m,2,k) =  fdt1(i,m,2,km1) * dtr1(i,2,km1) + xd1(i,2,km1) + &
                                0.5 * (fdt1(i,m,2,km1) * scatfw11(i,km1) + &
                                fut1(i,m,2,k) * scatbk11(i,km1) + scatsm11(i,1,km1) + &
                                fdt2(i,m,2,km1) * scatfw12(i,km1) +   &
-                               fut2(i,m,2,k) * scatbk12(i,km1) + scatsm12(i,1,km1))) &
-                            + (1.0-mask_cld(i,k))*(fdt1(i,m,2,km1) * dtr1(i,1,km1) + xd1(i,1,km1))
-              fdt2(i,m,2,k) =  mask_cld(i,k)*(fdt2(i,m,2,km1) * dtr2(i,2,km1) + xd2(i,2,km1) + &
+                               fut2(i,m,2,k) * scatbk12(i,km1) + scatsm12(i,1,km1))
+                            
+              fdt2(i,m,2,k) =  fdt2(i,m,2,km1) * dtr2(i,2,km1) + xd2(i,2,km1) + &
                                0.5 * (fdt1(i,m,2,km1) * scatfw21(i,km1) + &
-                               fut1(i,m,2,k) * scatbk21(i,km1) + scatsm21(i,1,km1) + fdt2(i,m,2,km1) * scatfw22(i,km1) +   &
-                               fut2(i,m,2,k) * scatbk22(i,km1) + scatsm22(i,1,km1))) &
-                            + (1.0-mask_cld(i,k))*(fdt2(i,m,2,km1) * dtr2(i,1,km1) + xd2(i,1,km1))
-           !end if
+                               fut1(i,m,2,k) * scatbk21(i,km1) + scatsm21(i,1,km1) + &
+                               fdt2(i,m,2,km1) * scatfw22(i,km1) +   &
+                               fut2(i,m,2,k) * scatbk22(i,km1) + scatsm22(i,1,km1))
+           end if
            fdt(i,m,2,k)     =  u1 * fdt1(i,m,2,k) + u2 * fdt2(i,m,2,k)
         end if
      enddo

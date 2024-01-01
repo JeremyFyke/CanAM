@@ -8,7 +8,7 @@ FILES = $(shell cat path_names)
 
 # 0 -> debug
 # 1 -> moderate optimization flags
-OPTIMIZATION_LVL ?= 0 
+OPTIMIZATION_LVL ?= 1 
 
 EXEC = scm_rt
 .DEFAULT_GOAL = $(EXEC)
@@ -18,5 +18,5 @@ $(EXEC): $(FILES)
 	    make -j$(JOBS) -f Makefile.scm_rt OPTIMIZATION_LVL=$(OPTIMIZATION_LVL) ACC=$(ACC)
 
 clean:
-	rm -f *.o *.mod scm_rt Makefile.scm_rt
+	rm -f *.o *.mod *.lst scm_rt Makefile.scm_rt
 	

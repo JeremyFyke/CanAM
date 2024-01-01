@@ -18,5 +18,5 @@ $(EXEC): $(FILES)
 	    make -j$(JOBS) -f Makefile.scm_rt OPTIMIZATION_LVL=$(OPTIMIZATION_LVL) ACC=$(ACC)
 
 clean:
-	rm -f *.o *.mod scm_rt Makefile.scm_rt
+	rm -f *.o *.mod *.lst scm_rt Makefile.scm_rt
 	

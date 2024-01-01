@@ -198,10 +198,10 @@ CONTAINS
     cfg_settings%rad_flux_nstrm  = rad_flux_nstrm
 
     ! Based on the value of ipam set idimr (follow approach in p_sizes)
-    if (pam) then ! bulk
-      cfg_settings%idimr = 9
-    else ! pam
-      cfg_settings%idimr = 17
+    if (pam) then ! pam 
+      cfg_settings%idimr = 17 
+    else ! bulk 
+      cfg_settings%idimr = 9 
     end if ! ipam
 
     ! Should call a routine here to check that the configuration parameters

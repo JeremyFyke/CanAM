@@ -199,7 +199,7 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
   real, intent(inout)  :: emit_tpm(ilg) !<
   real, intent(inout)  :: emit_tc(ilg) !<
   real, intent(inout)  :: emit_oc(ilg) !<
-  real, intent(out)    :: emit_bc(ilg) !< fire emissions of BC \f$[g]\f$
+  real, intent(inout)  :: emit_bc(ilg) !< fire emissions of BC \f$[g]\f$
   real, intent(out)    :: fienrol(ilg) !< fire plume energy using CFFEPS method \f$[J]\f$
   !
   real        :: bmasthrs(2) !<

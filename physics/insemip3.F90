@@ -307,8 +307,8 @@
         x2demisk(il1:il2,ibcy) = .2 * pa%bstkrow(il1:il2)
 	
 	if(phys_options%ctem_fire) then
-	   x2demisf(il1:il2,ibco) = .8 * pa%embcrol(il1:il2)  ! TO DO: need to convert g/day to kgC/m2/sec
-	   x2demisf(il1:il2,ibcy) = .2 * pa%embcrol(il1:il2) 
+	   x2demisf(il1:il2,ibco) = .8 * pa%embcrol(il1:il2) /1000. /86400  ! Convert g/day to kgC/m2/sec (area?)
+	   x2demisf(il1:il2,ibcy) = .2 * pa%embcrol(il1:il2) /1000. /86400 
 	else   
            x2demisf(il1:il2,ibco) = .8 * pa%bfirrow(il1:il2) ! f for wildfire emissions
            x2demisf(il1:il2,ibcy) = .2 * pa%bfirrow(il1:il2) ! f for wildfire emissions

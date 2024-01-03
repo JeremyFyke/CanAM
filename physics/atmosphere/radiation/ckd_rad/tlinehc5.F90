@@ -110,9 +110,11 @@ subroutine tlinehc5(taug, coef1u, coef1d, coef2u, coef2d, q, co2, &
   do k = 1, lay
     if (inpt(1,k) < 950) then
       do i = il1, il2
+       m =  inpt(i,k)
+       n =  m + 1
         if (m <= 13) then
-          m =  inpt(i,k)
-          n =  m + 1
+!          m =  inpt(i,k)
+!          n =  m + 1
           if (m > 0) then
             x1  =  coef1u(1,m) + dt(i,k) * (coef1u(2,m) + dt(i,k) * &
                   (coef1u(3,m) + dt(i,k) * (coef1u(4,m) + &

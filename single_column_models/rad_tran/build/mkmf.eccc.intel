@@ -9,7 +9,7 @@ LDFLAGS = -L/fs/ssm/main/opt/hdf5-netcdf4/master/netcdf-fortran_4.4.5-inteloneap
 # create FFLAGS depending on debug/optimization settings
 !FFLAGS_DEBUG = -g -O0 -traceback
 !FFLAGS_OPT = -O2 -xHost
-FFLAGS_DEBUG = -g -O0  -traceback -qmkl -fpp -Qoption,link,--noinhibit-exec -list -static-intel  -assume buffered_stdout,protect_parens -convert big_endian -threads
+FFLAGS_DEBUG = -g -O0 -fpe0 -CB -traceback -qmkl -fpp -Qoption,link,--noinhibit-exec -list -static-intel  -assume buffered_stdout,protect_parens -convert big_endian -threads
 FFLAGS_OPT = -g  -traceback -qmkl -fpp -Qoption,link,--noinhibit-exec -list -static-intel -assume buffered_stdout,protect_parens -convert big_endian -threads -O2 -mp1 -xCORE-AVX512 -align array64byte
 FFLAGS =
 ifeq ($(OPTIMIZATION_LVL),0)

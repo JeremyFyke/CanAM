@@ -596,13 +596,13 @@ contains
        call calc_strat_aerosol_optics(vstau, vsssa, vsg, vsabs, shtj, dz, pressg, &
                                       vtaurow, troprow,                           &
                                       sw_ext_sa, sw_ssa_sa, sw_g_sa, lw_abs_sa,   &
-                                      cfg%ivtau, cfg%il1, cfg%il2, cfg%ilg, cfg%ilev, cfg%lev)
+                                      cfg%ivtau, cfg%il1, cfg%ilg, cfg%ilg, cfg%ilev, cfg%lev)
     end if
     !
     ! Evaluate the aerosols optical properties for radiative transfer
     call aerosols_optics(aerin, exta055, exta, exoma, exomga, fa, absa,        &
                          rhc, delp, cfg%pam, cfg%isvaod, cfg%idimr,            &
-                         cfg%il1, cfg%il2, cfg%ilg, cfg%ilev,                  &
+                         cfg%il1, cfg%ilg, cfg%ilg, cfg%ilev,                  &
                          exb1rol, exb2rol, exb3rol, exb4rol, exb5rol, exbtrol, &
                          odb1rol, odb2rol, odb3rol, odb4rol, odb5rol, odbtrol, &
                          ofb1rol, ofb2rol, ofb3rol, ofb4rol, ofb5rol, ofbtrol, &

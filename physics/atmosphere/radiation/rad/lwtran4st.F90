@@ -136,11 +136,11 @@ enddo
   km1 = k - 1
   do m = 1, ntile
     do i = il1, il2
-      if (itile(i,m) > 0) then
+      !if (itile(i,m) > 0) then
         fdt1(i,m,1,k)       =  fdt1(i,m,1,km1) * dtr1(i,1,km1) + xd1(i,1,km1)
         fdt2(i,m,1,k)       =  fdt2(i,m,1,km1) * dtr2(i,1,km1) + xd2(i,1,km1)
         fdt(i,m,1,k)        =  u1 * fdt1(i,m,1,k) + u2 * fdt2(i,m,1,k)
-      end if
+      !end if
     enddo
   enddo
  enddo

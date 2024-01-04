@@ -86,12 +86,13 @@
   
 !
   integer :: i,  m,  k,  km1,  l,  lp1, iatm
-  real*8    :: extopt, extopta
+  real*8    :: extopt
   real*8  :: c11, c12, c21, c22, pmod, t11, t12, t21, t22, b11, b12, &
              b21, b22, d1, d2, uu1, uu2, du1, du2, a11, a12, a21, a22, r11, r12, r21, r22, &
              r8_alb, r8_csalb, r_pmod
 
   real*8, dimension(ilg,lev) :: mask
+  real*8, dimension(ilg,lay) :: extopta
 
   real*8, parameter :: r8_0d0 = 0.0_8
   real*8, parameter :: r8_0d25 = 0.25_8
@@ -180,8 +181,8 @@
       do i = il1, il2
         if (itile(i,m) > 0) then
 
-            extopta          =  r8_taua(i,km1) + r8_taur(i,km1) + r8_taug(i,km1)
-            r8_cumdtr(i,1,k) =  r8_cumdtr(i,1,km1) * exp(- extopta * r_rmu(i))
+            extopta(i,km1)   =  r8_taua(i,km1) + r8_taur(i,km1) + r8_taug(i,km1)
+            r8_cumdtr(i,1,k) =  r8_cumdtr(i,1,km1) * exp(- extopta(i,km1) * r_rmu(i))
             c12              =  - rdfa(i,km1,1,1) * rmdfa(i,m,km1,1,2) - rdfa(i,km1,1,2) * rmdfa(i,m,km1,2,2)
             c11              =  r8_1d0 + c12
             c21              =  - rdfa(i,km1,2,1) * rmdfa(i,m,km1,1,1) - rdfa(i,km1,2,2) * rmdfa(i,m,km1,2,1)
@@ -267,7 +268,7 @@
       do m = 1, ntile
         do i = il1, il2
           if (k >= nct(i) .AND. itile(i,m) > 0) then
-            extopt             =  extopta + r8_tauc(i,km1)
+            extopt             =  extopta(i,km1) + r8_tauc(i,km1)
             r8_cumdtr(i,2,k)   =  r8_cumdtr(i,2,km1) * exp(- extopt * r_rmu(i))
             !r8_cumdtr(i,2,k)   =  mask(i,k)*r8_cumdtr(i,2,k) + (r8_1d0 - mask(i,k))*r8_cumdtr(i,1,k)
             c11                =  r8_1d0 - rdfc(i,km1,1,1) * rmdfc(i,m,km1,1,1) - rdfc(i,km1,1,2) * rmdfc(i,m,km1,2,1)
@@ -515,8 +516,10 @@
   do k = 1, lev
     do m = 1, ntile
       do i = il1, il2
-        r8_reflt(i,m,2,k) =  r8_reflt(i,m,1,k)
-        r8_trant(i,m,2,k) =  r8_trant(i,m,1,k)
+        if(nct(i) == lev .AND. itile(i,m) > 0)  then
+          r8_reflt(i,m,2,k) =  r8_reflt(i,m,1,k)
+          r8_trant(i,m,2,k) =  r8_trant(i,m,1,k)
+        end if
       end do
     end do
   end do
@@ -671,7 +674,7 @@
   r8_tauomc       = real(tauomc,8)
   r8_tauoma       = real(tauoma,8)
   r8_tauomga      = real(tauomga,8)
-  r8_tauomga      = real(tauomgc,8)
+  r8_tauomgc      = real(tauomgc,8)
   r8_f1           = real(f1,8)
   r8_f2           = real(f2,8)
   r8_tauomgc_4str = real(tauomgc_4str,8)
@@ -695,10 +698,10 @@
       g3              =  r8_tauomga_4str(i,k,2) * r_omars
       f               =  r8_f1(i,k) * r_omars
 !
-      r_1mf           =  r8_1d0/(r8_1d0 - f)
       ssalbf          =  ssalb * f
       om              =  ssalb * (r8_1d0 - f) / (r8_1d0 - ssalbf)
       tau             =  extopta * (r8_1d0 - ssalbf)
+      r_1mf           =  r8_1d0/(r8_1d0 - f)
       omega1          =  r8_3d0 * om * (g - f) * r_1mf
       omega2          =  r8_5d0 * om * (g2 - f) * r_1mf
       omega3          =  r8_7d0 * om * (g3 - f) * r_1mf
@@ -858,6 +861,14 @@
 !
 
   ! Initialize all-sky to clear-sky
+  do k = 1, lay
+    do i = il1, il2
+      if (cld(i,k) < cut) then
+        dtr(i,2,k)  =  dtr(i,1,k)
+      end if
+    end do
+  end do
+
   rdrc =  rdra
   tdrc =  tdra
   dtr  =  dtr
@@ -867,6 +878,8 @@
   do k = 1, lay
     do i = il1, il2
       if (cld(i,k) >= cut) then
+        x1            =  r8_taua(i,k) + r8_taur(i,k) + r8_taug(i,k)
+        extopta       =  max(x1, bound)
         extopt        =  r8_tauc(i,k) + extopta
         omarcs        =  max(r8_tauomc(i,k) + r8_taur(i,k), bound)
         ssalb         =  omarcs / extopt
@@ -876,10 +889,10 @@
         g3            =  r8_tauomgc_4str(i,k,2) * r_omarcs
         f             =  r8_f2(i,k) * r_omarcs
 !
-        r_1mf         =  r8_1d0/(r8_1d0 - f)
         ssalbf        =  ssalb * f
         om            =  ssalb * (r8_1d0 - f) / (r8_1d0 - ssalbf)
         tau           =  extopt * (r8_1d0 - ssalbf)
+        r_1mf         =  r8_1d0/(r8_1d0 - f)
         omega1        =  r8_3d0 * om * (g - f) * r_1mf
         omega2        =  r8_5d0 * om * (g2 - f) * r_1mf
         omega3        =  r8_7d0 * om * (g3 - f) * r_1mf

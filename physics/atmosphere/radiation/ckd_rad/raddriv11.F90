@@ -502,6 +502,10 @@
   real, dimension(ilg,lay)        :: wcli
   real, dimension(ilg,lay)        :: rel
   real, dimension(ilg,lay)        :: rei
+  real, dimension(ilg,lay,56)     :: wclw_sample
+  real, dimension(ilg,lay,56)     :: wcli_sample
+  real, dimension(ilg,lay,56)     :: rel_sample
+  real, dimension(ilg,lay,56)     :: rei_sample
   integer, dimension(ilg)         :: ran_index
   !
   !     * band information.
@@ -685,7 +689,71 @@
   !     20 reference levels
   !
   call preintp3(inpt, dip, p, il1, il2, ilg, lay)
+
   !
+  !     Sample the subcoloumn needed for McICA.  If we are sampling from a 
+  !     reasonable number of columns, make a local "copy" of the subcolumns once.
+  !     This can then be used in the same order for both the solar and thermal
+  !     calculations.  The upside is that we remove one of the time-consuming
+  !     copying of the subcolumns for both the solar and thermal.
+  !
+  !     If there is a large number of samples, usually only done for testing and
+  !     research, we default to the separate copying of subcolumns in the solar and
+  !     thermal sections of the code.
+  !
+  
+  ! I will make this more general later, but I know the thermal has more samples
+  ! so let's extract all of the samples needed for the thermal.  We can then use the
+  ! subset for the solar.
+
+  icolumn = 1
+  do ib = 1, nbl
+    do igtmp = 1, kgl(ib) + kglgh(ib)
+      
+      if (igtmp <= kgl(ib)) then
+        gh  = .false.
+        ig  = igtmp
+        igh = 1
+      else
+        gh  = .true.
+        ig  = igtmp - kgl(ib)
+        igh = 2
+      end if
+
+      do isample = 1, nsample_lw(ib,ig,igh)
+        do i = il1, il2
+          ind1 = floor(ran_num(i) * real(ncldy(i))) + 1
+          if (ind1 > ncldy(i)) ind1 = ncldy(i)
+          if (ind1 < 1)        ind1 = 1
+          ran_index(i) = ind1
+           ! radiative forcing on
+          if (lradforce) then
+            if (iactive_rt == 1) then
+            ! interactive computation
+              colnum_lw(i,icolumn) =  ind1
+            else
+            ! diagnostic computation
+              ran_index(i) =  colnum_lw(i,icolumn)
+            end if
+          end if
+        end do ! i
+
+        do k = 1, lay
+          do i = il1, il2
+            ind1 = ran_index(i)   
+            wclw_sample(i,k,icolumn) =  clw_sub(i,k,ind1)
+            wcli_sample(i,k,icolumn) =  cic_sub(i,k,ind1)
+            rel_sample(i,k,icolumn)  =  rel_sub(i,k,ind1)
+            rei_sample(i,k,icolumn)  =  rei_sub(i,k,ind1)
+          end do ! i
+        end do ! k
+
+        icolumn = icolumn + 1
+
+      end do ! isample
+    end do ! igtmp
+  end do ! ib
+
   if (lcsw) then
     csd(il1:il2)  = 0.0
     csf(il1:il2)  = 0.0
@@ -984,44 +1052,48 @@
             !          * randomly select a subcolumn upon which to perform
             !          * radiative transfer for this timestep and integration point.
             !
-            call kissvec(iseedrow, ran_num, il1, il2, ilg)
+            !call kissvec(iseedrow, ran_num, il1, il2, ilg)
 
-            do i = il1, il2
-              ind1 = floor(ran_num(i) * real(ncldy(i))) + 1
-              if (ind1 > ncldy(i)) ind1 = ncldy(i)
-              if (ind1 < 1)        ind1 = 1
-              ran_index(i) = ind1
-              if (lradforce) then       ! radiative forcing on
-                if (iactive_rt == 1) then    ! interactive computation
-                  colnum_sw(i,icolumn) =  ind1
-                else                         ! diagnostic computation
-                  ran_index(i) =  colnum_sw(i,icolumn)
-                end if
-              end if
-            end do
+            !do i = il1, il2
+            !  ind1 = floor(ran_num(i) * real(ncldy(i))) + 1
+            !  if (ind1 > ncldy(i)) ind1 = ncldy(i)
+            !  if (ind1 < 1)        ind1 = 1
+            !  ran_index(i) = ind1
+            !  if (lradforce) then       ! radiative forcing on
+            !    if (iactive_rt == 1) then    ! interactive computation
+            !      colnum_sw(i,icolumn) =  ind1
+            !    else                         ! diagnostic computation
+            !      ran_index(i) =  colnum_sw(i,icolumn)
+            !    end if
+            !  end if
+            !end do
 
-            icolumn = icolumn + 1
+            !icolumn = icolumn + 1
+            !do k = 1, lay
+            !  do i = il1, il2
+            !    ind1 = ran_index(i)
+            !    wclw(i,k)       = clw_sub(i,k,ind1)
+            !    wcli(i,k)       = cic_sub(i,k,ind1)
+            !    rel(i,k)        = rel_sub(i,k,ind1)
+            !    rei(i,k)        = rei_sub(i,k,ind1)
+            !  end do
+            !end do
+
             do k = 1, lay
               do i = il1, il2
-                ind1 = ran_index(i)
-                wclw(i,k)       = clw_sub(i,k,ind1)
-                wcli(i,k)       = cic_sub(i,k,ind1)
-                rel(i,k)        = rel_sub(i,k,ind1)
-                rei(i,k)        = rei_sub(i,k,ind1)
-              end do
-            end do
-
-            do k = 1, lay
-              do i = il1, il2
-                wclw(i,k) =  wclw(i,k) * dz(i,k)
-                wcli(i,k) =  wcli(i,k) * dz(i,k)
+                wclw(i,k) =  wclw_sample(i,k,icolumn) * dz(i,k)
+                wcli(i,k) =  wcli_sample(i,k,icolumn) * dz(i,k)
                 if (wclw(i,k) > cldwatmin .or. wcli(i,k) > cldwatmin) then
                   cf_mcica(i,k) =  1.0
                 else
                   cf_mcica(i,k) =  0.0
                 end if
+                rel(i,k)        = rel_sample(i,k,icolumn)
+                rei(i,k)        = rei_sample(i,k,icolumn)
               end do
             end do
+            
+            icolumn = icolumn + 1
 
             if (nstrm > 0) rel = min(max(rel, 1.0), 20.0)
             !
@@ -1604,48 +1676,52 @@
           !     * randomly select a subcolumn upon which to perform
           !     * radiative transfer for this timestep and integration point.
           !
-          call kissvec(iseedrow, ran_num, il1, il2, ilg)
+          !call kissvec(iseedrow, ran_num, il1, il2, ilg)
 
-          do i = il1, il2
-            ind1 = floor(ran_num(i) * real(ncldy(i))) + 1
-            if (ind1 > ncldy(i)) ind1 = ncldy(i)
-            if (ind1 < 1)        ind1 = 1
-            ran_index(i) = ind1
-             ! radiative forcing on
-            if (lradforce) then
-              if (iactive_rt == 1) then
-              ! interactive computation
-                colnum_lw(i,icolumn) =  ind1
-              else
-              ! diagnostic computation
-                ran_index(i) =  colnum_lw(i,icolumn)
-              end if
-            end if
+          !do i = il1, il2
+          !  ind1 = floor(ran_num(i) * real(ncldy(i))) + 1
+          !  if (ind1 > ncldy(i)) ind1 = ncldy(i)
+          !  if (ind1 < 1)        ind1 = 1
+          !  ran_index(i) = ind1
+          !   ! radiative forcing on
+          !  if (lradforce) then
+          !    if (iactive_rt == 1) then
+          !    ! interactive computation
+          !      colnum_lw(i,icolumn) =  ind1
+          !    else
+          !    ! diagnostic computation
+          !      ran_index(i) =  colnum_lw(i,icolumn)
+          !    end if
+          !  end if
+          !end do
 
-          end do
-          icolumn = icolumn + 1
+          !icolumn = icolumn + 1
+
+          !do k = 1, lay
+          !  do i = il1, il2
+          !    ind1 = ran_index(i)   
+          !    wclw(i,k) =  clw_sub(i,k,ind1)
+          !    wcli(i,k) =  cic_sub(i,k,ind1)
+          !    rel(i,k)  =  rel_sub(i,k,ind1)
+          !    rei(i,k)  =  rei_sub(i,k,ind1)
+          !  end do
+          !end do
 
           do k = 1, lay
             do i = il1, il2
-              ind1 = ran_index(i)   
-              wclw(i,k) =  clw_sub(i,k,ind1)
-              wcli(i,k) =  cic_sub(i,k,ind1)
-              rel(i,k)  =  rel_sub(i,k,ind1)
-              rei(i,k)  =  rei_sub(i,k,ind1)
-            end do
-          end do
-
-          do k = 1, lay
-            do i = il1, il2
-              wclw(i,k) =  wclw(i,k) * dz(i,k)
-              wcli(i,k) =  wcli(i,k) * dz(i,k)
+              wclw(i,k) =  wclw_sample(i,k,icolumn) * dz(i,k)
+              wcli(i,k) =  wcli_sample(i,k,icolumn) * dz(i,k)
               if (wclw(i,k) > cldwatmin .or. wcli(i,k) > cldwatmin) then
                 cf_mcica(i,k) =  1.0
               else
                 cf_mcica(i,k) =  0.0
               end if
+              rel(i,k)        = rel_sample(i,k,icolumn)
+              rei(i,k)        = rei_sample(i,k,icolumn)
             end do
           end do
+
+          icolumn = icolumn + 1
 
           if (nstrm > 0) rel = min(max(rel, 1.0), 20.0)
           !

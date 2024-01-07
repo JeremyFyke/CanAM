@@ -152,6 +152,7 @@
           rmdfc(i,m,1,iatm,1)    =  r8_0d0
           rmdfc(i,m,1,iatm,2)    =  r8_0d0
           tmdrc(i,m,1,iatm)      =  r8_0d0
+
     !
     ! ... Initializaton for surface. a:clear sky; c:cloudy sky.
     !     rmura(i,m,lev,2) = 0. since intgral p3(mu) dmu = 0.
@@ -225,19 +226,6 @@
   enddo ! k
 
 !
-! ...  for all sky
-!
-!    do k = 1, lay
-!      do i = il1, il2
-!        if (k < nct(i))  then
-!          mask(i,k) = r8_0d0
-!        else
-!          mask(i,k) = r8_1d0
-!        end if 
-!      end do ! i
-!    end do ! k
-
-!
 ! Initialize everything to clear-sky first
 
     do k = 2, lev
@@ -270,7 +258,6 @@
           if (k >= nct(i) .AND. itile(i,m) > 0) then
             extopt             =  extopta(i,km1) + r8_tauc(i,km1)
             r8_cumdtr(i,2,k)   =  r8_cumdtr(i,2,km1) * exp(- extopt * r_rmu(i))
-            !r8_cumdtr(i,2,k)   =  mask(i,k)*r8_cumdtr(i,2,k) + (r8_1d0 - mask(i,k))*r8_cumdtr(i,1,k)
             c11                =  r8_1d0 - rdfc(i,km1,1,1) * rmdfc(i,m,km1,1,1) - rdfc(i,km1,1,2) * rmdfc(i,m,km1,2,1)
             c12                =      - rdfc(i,km1,1,1) * rmdfc(i,m,km1,1,2) - rdfc(i,km1,1,2) * rmdfc(i,m,km1,2,2)
             c21                =      - rdfc(i,km1,2,1) * rmdfc(i,m,km1,1,1) - rdfc(i,km1,2,2) * rmdfc(i,m,km1,2,1)
@@ -288,7 +275,6 @@
             b22                =  t21 * tdfc(i,km1,1,2) + t22 * tdfc(i,km1,2,2)
   !
             scumdtr(i,2,k)     =  scumdtr(i,2,km1) * dtr(i,2,km1)
-            !scumdtr(i,2,k)     =  mask(i,k)*scumdtr(i,2,k) + (r8_1d0 - mask(i,k))*scumdtr(i,1,k)
             d1                 =  rdrc(i,km1,1) * scumdtr(i,2,km1) + rdfc(i,km1,1,1) * tmdrc(i,m,km1,1) + &
                                   rdfc(i,km1,1,2) * tmdrc(i,m,km1,2)
             d2                 =  rdrc(i,km1,2) * scumdtr(i,2,km1) + rdfc(i,km1,2,1) * tmdrc(i,m,km1,1) + &
@@ -299,8 +285,6 @@
             du2                =  tmdrc(i,m,km1,2) + uu1 * rmdfc(i,m,km1,2,1) + uu2 * rmdfc(i,m,km1,2,2)
             tmdrc(i,m,k,1)     =  tdrc(i,km1,1) * scumdtr(i,2,km1) + du1 * tdfc(i,km1,1,1) + du2 * tdfc(i,km1,1,2)
             tmdrc(i,m,k,2)     =  tdrc(i,km1,2) * scumdtr(i,2,km1) + du1 * tdfc(i,km1,2,1) + du2 * tdfc(i,km1,2,2)
-            !tmdrc(i,m,k,1)     =  mask(i,k)*tmdrc(i,m,k,1) + (r8_1d0 - mask(i,k))*tmdra(i,m,k,1)
-            !tmdrc(i,m,k,2)     =  mask(i,k)*tmdrc(i,m,k,2) + (r8_1d0 - mask(i,k))*tmdra(i,m,k,2)
   ! 
             a11                =  tdfc(i,km1,1,1) * rmdfc(i,m,km1,1,1) + tdfc(i,km1,1,2) * rmdfc(i,m,km1,2,1)
             a12                =  tdfc(i,km1,1,1) * rmdfc(i,m,km1,1,2) + tdfc(i,km1,1,2) * rmdfc(i,m,km1,2,2)
@@ -310,11 +294,6 @@
             rmdfc(i,m,k,1,2)   =  rdfc(i,km1,1,2) + a11 * b12 + a12 * b22
             rmdfc(i,m,k,2,1)   =  rdfc(i,km1,2,1) + a21 * b11 + a22 * b21
             rmdfc(i,m,k,2,2)   =  rdfc(i,km1,2,2) + a21 * b12 + a22 * b22
-
-            !rmdfc(i,m,k,1,1)   =  mask(i,k)*rmdfc(i,m,k,1,1) + (r8_1d0 - mask(i,k))*rmdfa(i,m,k,1,1)
-            !rmdfc(i,m,k,2,1)   =  mask(i,k)*rmdfc(i,m,k,2,1) + (r8_1d0 - mask(i,k))*rmdfa(i,m,k,2,1)
-            !rmdfc(i,m,k,1,2)   =  mask(i,k)*rmdfc(i,m,k,1,2) + (r8_1d0 - mask(i,k))*rmdfa(i,m,k,1,2)
-            !rmdfc(i,m,k,2,2)   =  mask(i,k)*rmdfc(i,m,k,2,2) + (r8_1d0 - mask(i,k))*rmdfa(i,m,k,2,2)
           end if
       enddo ! i
     enddo ! m
@@ -382,16 +361,6 @@
 !     result can not be used for the upward path.
 !
 
-!  do k = 1, lay
-!    do i = il1, il2
-!      if (nct(i) == lev)  then
-!        mask(i,k) = r8_0d0
-!      else
-!        mask(i,k) = r8_1d0
-!      end if 
-!    end do ! i
-!  end do ! k
-
   do iatm = 1, 2
     do l = lay, 1, -1
       do m = 1, ntile
@@ -411,11 +380,6 @@
     do m = 1, ntile
       do i = il1, il2
 
-        !if (nct(i) == lev)  then
-          !rmurc(i,m,l,1:2)   =  rmura(i,m,l,1:2)
-          !rmufc(i,m,l,1,1:2) =  rmufa(i,m,l,1,1:2)
-          !rmufc(i,m,l,2,1:2) =  rmufa(i,m,l,2,1:2)
-        !else
         if (nct(i) /= lev .AND. itile(i,m) > 0) then
           c11                =  r8_1d0 - rmufc(i,m,lp1,1,1) * rdfc(i,l,1,1) - rmufc(i,m,lp1,1,2) * rdfc(i,l,2,1)
           c12                =      - rmufc(i,m,lp1,1,1) * rdfc(i,l,1,2) - rmufc(i,m,lp1,1,2) * rdfc(i,l,2,2)
@@ -435,8 +399,6 @@
           uu2                =  d1 * t21 + d2 * t22
           rmurc(i,m,l,1)     =  rdrc(i,l,1) + uu1 * tdfc(i,l,1,1) + uu2 * tdfc(i,l,1,2)
           rmurc(i,m,l,2)     =  rdrc(i,l,2) + uu1 * tdfc(i,l,2,1) + uu2 * tdfc(i,l,2,2)
-          !rmurc(i,m,l,1)     =  mask(i,k)*rmurc(i,m,l,1) + (r8_1d0 - mask(i,k))*rmura(i,m,l,1)
-          !rmurc(i,m,l,2)     =  mask(i,k)*rmurc(i,m,l,2) + (r8_1d0 - mask(i,k))*rmura(i,m,l,2)
 
 !
           c11                =  r8_1d0 - rdfc(i,l,1,1) * rmufc(i,m,lp1,1,1) - rdfc(i,l,1,2) * rmufc(i,m,lp1,2,1)
@@ -463,10 +425,6 @@
           rmufc(i,m,l,1,2)   =  rdfc(i,l,1,2) + r11 * tdfc(i,l,1,2) + r12 * tdfc(i,l,2,2)
           rmufc(i,m,l,2,1)   =  rdfc(i,l,2,1) + r21 * tdfc(i,l,1,1) + r22 * tdfc(i,l,2,1)
           rmufc(i,m,l,2,2)   =  rdfc(i,l,2,2) + r21 * tdfc(i,l,1,2) + r22 * tdfc(i,l,2,2)
-          !rmufc(i,m,l,1,1)   =  mask(i,k)*rmufc(i,m,l,1,1) + (r8_1d0 - mask(i,k))*rmufa(i,m,l,1,1)
-          !rmufc(i,m,l,2,1)   =  mask(i,k)*rmufc(i,m,l,2,1) + (r8_1d0 - mask(i,k))*rmufa(i,m,l,2,1)
-          !rmufc(i,m,l,1,2)   =  mask(i,k)*rmufc(i,m,l,1,2) + (r8_1d0 - mask(i,k))*rmufa(i,m,l,1,2)
-          !rmufc(i,m,l,2,2)   =  mask(i,k)*rmufc(i,m,l,2,2) + (r8_1d0 - mask(i,k))*rmufa(i,m,l,2,2)
         endif
       enddo ! i
     enddo ! m
@@ -528,10 +486,6 @@
     do m = 1, ntile
       do i = il1, il2
 
-        !if(nct(i) == lev)  then
-          !reflt(i,m,2,k) =  reflt(i,m,1,k)
-          !trant(i,m,2,k) =  trant(i,m,1,k)
-        !else
         if (nct(i) /= lev .AND. itile(i,m) > 0) then
           c11            =  r8_1d0 - rmufc(i,m,k,1,1) * rmdfc(i,m,k,1,1) - rmufc(i,m,k,1,2) * rmdfc(i,m,k,2,1)
           c12            =      - rmufc(i,m,k,1,1) * rmdfc(i,m,k,1,2) - rmufc(i,m,k,1,2) * rmdfc(i,m,k,2,2)
@@ -552,8 +506,6 @@
           du1            =  tmdrc(i,m,k,1) + rmdfc(i,m,k,1,1) * uu1 + rmdfc(i,m,k,1,2) * (d1 * t21 + d2 * t22)
           r8_reflt(i,m,2,k) = uu1
           r8_trant(i,m,2,k) = du1 + scumdtr(i,2,k)
-          !r8_reflt(i,m,2,k) = mask(i,k)*uu1 + (r8_1d0 - mask(i,k))*r8_reflt(i,m,1,k)
-          !r8_trant(i,m,2,k) = mask(i,k)*(du1 + scumdtr(i,2,k)) + (r8_1d0 - mask(i,k))*r8_trant(i,m,1,k)
         endif
       enddo ! i
     enddo ! m
@@ -866,14 +818,32 @@
       if (cld(i,k) < cut) then
         dtr(i,2,k)  =  dtr(i,1,k)
       end if
-    end do
-  end do
+    end do ! i
+  end do ! k
 
-  rdrc =  rdra
-  tdrc =  tdra
-  dtr  =  dtr
-  rdfc =  rdfa
-  tdfc =  tdfa
+  do iatm = 1, 2
+    do k = 1, lay
+      do i = il1, il2
+        if (cld(i,k) < cut) then
+          rdrc(i,k,iatm) =  rdra(i,k,iatm)
+          tdrc(i,k,iatm) =  tdra(i,k,iatm)
+        endif
+      end do ! i
+    end do ! k
+  end do ! iatm
+
+  do iatm = 1, 2
+    do m = 1,2
+      do k = 1, lay
+        do i = il1, il2
+          if (cld(i,k) < cut) then
+            rdfc(i,k,m,iatm) =  rdfa(i,k,m,iatm)
+            tdfc(i,k,m,iatm) =  tdfa(i,k,m,iatm)
+          end if
+        end do ! i
+      end do ! k
+    end do ! m
+  end do ! iatm
 
   do k = 1, lay
     do i = il1, il2

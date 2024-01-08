@@ -632,7 +632,7 @@ contains
                  shtj, tfrow, shj, delp, dz, unotnd, ozphs,                   & ! Input
                  qc, co2rox, ch4rox, n2orox,                                  &
                  f11rox, f12rox, f113rox, f114rox,                            &
-                 ccld, anu, eta, cfg%pam,                                     &
+                 ccld, anu, eta, cfg%mam,                                     &
                  salbrol, csalrol, pressg, gtrow, oztop, cszrow,              &
                  solv, vstau, vsssa, vsg, vsabs,                              &
                  exta, exoma, exomga, fa, absa,                               & ! input

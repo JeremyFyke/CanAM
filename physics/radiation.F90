@@ -301,6 +301,7 @@
   real :: cpograv
   !
   character(len=16) :: rad_scheme_s
+  integer :: nstrm_s
   !
   real, parameter :: cldwatmin = 0. !<
   real, parameter :: zero = 0.0
@@ -499,6 +500,7 @@
     !
     iactive_rt = 1
     rad_scheme_s = phys_options%scheme_rad
+    nstrm_s = phys_options%rad_flux_nstrm
     !
     if (phys_options%pla) then
        if (phys_diag%pfrc) then
@@ -649,7 +651,7 @@
                  phys_diag%rad_flux_profs, iactive_rt, itilerad,           &
                  phys_options%solar_refraction,                            &
                  phys_options%zero_thermal_source, rad_scheme_s,           &
-                 phys_options%rad_flux_nstrm)
+                 nstrm_s)
     !
     if (phys_diag%switch_cosp_diag) then
       savecosp = 1./real(israd/iscosp)
@@ -990,7 +992,10 @@
 
           itilerad = 1
 
-          if (trim(rf_scenario) == "RT_TEST") rad_scheme_s = "RADDRIV11"
+          if (trim(rf_scenario) == "RT_TEST") then
+            rad_scheme_s = "RADDRIV11"
+            nstrm_s = 4
+          end if
 
           call raddriv(pa_hrsrow_r, pa_hrlrow_r, pa_hrscrow_r, pa_hrlcrow_r,           &
                        hrsh2orow_r, hrso3row_r, hrsco2row_r, hrso2row_r,  hrsch4row_r, &
@@ -1024,8 +1029,11 @@
                        phys_options%use_mcica, phys_diag%radforce,                     &
                        phys_diag%rad_flux_profs, iactive_rt, itilerad,                 &
                        phys_options%solar_refraction, phys_options%zero_thermal_source,&
-                       rad_scheme_s, phys_options%rad_flux_nstrm)
+                       rad_scheme_s, nstrm_s)
 
+          rad_scheme_s = phys_options%scheme_rad
+          nstrm_s = phys_options%rad_flux_nstrm
+          
           do il = il1, il2
             !--- assign "ROL_R" variables as needed.
              fssfact           = max((fsvrol_r(il)+fsirol_r(il)), zero)

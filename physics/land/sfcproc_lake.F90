@@ -7,7 +7,7 @@
   subroutine sfcproc_lake(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot, cdhrot,          &
                           z0_momentum_rot, z0_heat_rot, qgrot, qfsrot,                 &
                           qgrow, cdhrow, cdmrow, efrow, zdmrow, zdhrow, depbrox,       &
-                          sfctrow, sfcqrow, sfcurow, sfcvrow, sfchrow, znrol, smltrol, &
+                          sfctrow, sfctdrow, sfcqrow, sfcurow, sfcvrow, sfchrow, znrol, smltrol, &
                           ulrow, vlrow, tarow, qarow, zrfmrow, zrfhrow, presrow,       &
                           padrrow, rhoarow, rhsirow, rpcprow, trpcrow, spcprow, tspcrow, &
                           pregat, lfsdbrot, lfsfbrot, lfssbrot, asvdrot, asidrot,      &
@@ -48,6 +48,7 @@
   real, intent(inout), dimension(ilg) :: efrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: qgrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: sfctrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: sfctdrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: sfcurow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: sfcvrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: sfcqrow !< Variable description\f$[units]\f$
@@ -180,6 +181,7 @@
   real, dimension(ilgm) :: alswgat !<
   real, dimension(ilgm) :: allwgat !<
   real, dimension(ilgm) :: sfctgat !<
+  real, dimension(ilgm) :: sfctdgat !<
   real, dimension(ilgm) :: sfcugat !<
   real, dimension(ilgm) :: sfcvgat !<
   real, dimension(ilgm) :: sfcqgat !<
@@ -309,7 +311,7 @@
     cdhgat=0.  ; cdmgat=0.  ; hfsgat=0.  ; tfxgat=0.  ; qfsgat=0.
     z0_momentum_gat=0.      ; z0_heat_gat=0.
     qfxgat=0.  ; hflgat=0.  ; efgat=0.   ; qggat=0.   ; rofgat=0.
-    sfctgat=0. ; sfcugat=0. ; sfcvgat=0. ; sfcqgat=0. ; sfchgat=0.
+    sfctgat=0. ; sfctdgat = 0. ; sfcugat=0. ; sfcvgat=0. ; sfcqgat=0. ; sfchgat=0.
     salbgat=0. ; csalgat=0. ; emisgat=0.
     smltgat=0. ; drgat=0.   ; zngat=0.   ; depbgat=0. ; fngat=0.
     rpregat=0. ; spcpgat=0. ; rhsigat=0. ; petgat=0.
@@ -413,7 +415,7 @@
               hfsgat,  tfxgat, &
               hflgat,  qfsgat,  qfxgat,  petgat, &
               efgat,   gtgat,   qggat,   drgat,   tcsngat, gsnogat, &
-              sfctgat, sfcugat, sfcvgat, sfcqgat, sfchgat, &
+              sfctgat, sfctdgat, sfcugat, sfcvgat, sfcqgat, sfchgat, &
               qlwavg,  alswgat, allwgat, &
               fsgggat, flgggat, hfsggat, hflggat, hmfggat, hfcggat, &
               fsgngat, flgngat, hfsngat, hflngat, hmfngat, hfcngat, &
@@ -538,6 +540,7 @@
         efrow  (ik)   = efrow  (ik)+efgat  (k)*farea
         qgrow  (ik)   = qgrow  (ik)+qggat  (k)*farea
         sfctrow(ik)   = sfctrow(ik)+sfctgat(k)*farea
+        sfctdrow(ik)  = sfctdrow(ik)+sfctdgat(k)*farea
         sfcurow(ik)   = sfcurow(ik)+sfcugat(k)*farea
         sfcvrow(ik)   = sfcvrow(ik)+sfcvgat(k)*farea
         sfcqrow(ik)   = sfcqrow(ik)+sfcqgat(k)*farea

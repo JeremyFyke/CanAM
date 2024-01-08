@@ -1,4 +1,4 @@
-subroutine screenrh(srh,st,sq,pressg,fmask,ilg,il1,il2)
+subroutine screenrh(srh,std,st,sq,pressg,fmask,ilg,il1,il2)
   !
   !     * dec 16, 2014 - v.fortin.  remove merge in calculation of fracw.
   !     * apr 30, 2009 - m.lazare.
@@ -8,12 +8,13 @@ subroutine screenrh(srh,st,sq,pressg,fmask,ilg,il1,il2)
   !     * the formulae used here are consistent with that used else where
   !     * in the gcm physics.
   !
-  use phys_consts, only : eps1, eps2, t1s, rw1, rw2, rw3, ri1, ri2, ri3
+  use phys_consts, only : eps1, eps2, t1s, rw1, rw2, rw3, ri1, ri2, ri3, tfrez
   implicit none
   !
   !     * output field:
   !
-  real, intent(inout),   dimension(ilg)              :: srh !<
+  real, intent(inout),   dimension(ilg)              :: srh !< surface relative humidity
+  real, intent(inout),   dimension(ilg)              :: std !< surface dew point temperature 
   !
   !     * input fields.
   !
@@ -38,6 +39,10 @@ subroutine screenrh(srh,st,sq,pressg,fmask,ilg,il1,il2)
   real :: esteff !<
   real :: ttt !<
   real :: uuu !<
+  real, parameter :: a = 237.7 !< parameter for dew point temperature calculation
+  real, parameter :: b = 17.27 !< parameter for dew point temperature calculation
+  real :: fac_A  !< surrogate factor for dew point temperature calculation  
+  real :: temp_C !< temperature in Celcius as need for dew point temperature calculation
   !
   integer :: il !<
   !
@@ -73,6 +78,13 @@ subroutine screenrh(srh,st,sq,pressg,fmask,ilg,il1,il2)
       qsw=eps1*esat/(0.01*pressg(il)-eps2*esat)
       srh(il)=min(max((sq(il)*(1.+qsw*facte)) &
           /(qsw*(1.+sq(il)*facte)),0.),1.)
+
+      temp_C = st(il) -tfrez
+      fac_A= log(srh(il)) + (b * temp_C) / (a + temp_C)
+      std(il) = tfrez + a * fac_A / (b - fac_A)
+      if (std(il) > st(il)) then
+        std(il) = st(il) 
+      end if 
     end if
   end do
   !

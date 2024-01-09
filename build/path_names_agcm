@@ -373,7 +373,6 @@
 ../external/PAM/gen/sdaprop.F90
 ../external/PAM/gen/sdcode_mod.F90
 ../external/PAM/gen/sdconf.F90
-../external/PAM/gen/sddens.F90
 ../external/PAM/gen/sdparm_mod.F90
 ../external/PAM/gen/sdphys_mod.F90
 ../external/PAM/gen/sdpio_mod.F90

@@ -514,6 +514,7 @@
 ! Convert reflectance and tranmissivity to real*4
   reflt = real(r8_reflt,4)
   trant = real(r8_trant,4)
+  cumdtr = real(r8_cumdtr,4)
 
 !
   return

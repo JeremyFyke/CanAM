@@ -125,6 +125,10 @@ for i in ${TASK_INPUT}/cfg_* ; do
          cd ${TASK_WORK}/$dname/busper ; \
          tar xvf ${TASK_INPUT}/${dname}/BUSPER.tar)
    fi
+   if [ -s ${TASK_INPUT}/${dname}/ocn_cpl.tar ] ; then
+      #(cd cfg_0000 ; tar xvf ${TASK_INPUT}/${dname}/ocn_cpl.tar)
+      (tar xvf ${TASK_INPUT}/${dname}/ocn_cpl.tar)
+   fi
 done
 
 export DOMAIN_start=$(echo ${cfg} | cut -d: -f1)
@@ -204,7 +208,7 @@ while [ ${DOM} -le ${DOMAIN_end} ] ; do
    DOM=$((DOM+DOMAIN_wide))
 done
 
-if [ $nb_abort -gt 0 ] ; then 
+if [ $nb_abort -gt 0 ] ; then
   _status="ABORT"
 fi
 set +ex

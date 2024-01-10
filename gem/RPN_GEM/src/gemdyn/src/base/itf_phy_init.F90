@@ -127,6 +127,8 @@
       err= min(wb_put('itf_phy/DYNOUT'      , Out3_accavg_L, WB_REWRITE_AT_RESTART), err)
       err= min(wb_put('itf_phy/slt_winds'   , Adz_slt_winds, WB_REWRITE_AT_RESTART), err)
 
+      call save_extra_options()
+
 ! Complete physics initialization (see phy_init for interface content)
 
       istat = ptopo_io_set(Inp_npes) !#TODO mv this in phy... pass npes as arg
@@ -138,6 +140,9 @@
                       G_nk+1, Ver_std_p_prof%m, &
                       VGRID_M_S, VGRID_T_S)
       call timing_stop(41)
+
+! Read restart busper (if present)
+      call itf_phy_restart('R', .true.)
 
 ! Option consistency check
       if (WB_IS_OK(wb_get('phy/input_type', input_type_S))) then

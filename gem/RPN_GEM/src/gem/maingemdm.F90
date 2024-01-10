@@ -1,6 +1,9 @@
 program gem
    use app
    use iso_fortran_env
+   use com_cpl, only: define_group
+   use rpn_comm_itf_mod
+   use rpn_comm, only: WORLD_COMM_MPI, WORLD_COMM_MPI_INIT
    implicit none
 
 #include <gem_build_info.h>
@@ -14,7 +17,9 @@ program gem
    call app_libregister(APP_LIBPHY,phy_VERSION)
    call app_libregister(APP_LIBMDLUTIL,modelutils_VERSION)
 
-   call MPI_INIT(ierror)
+   call define_group('atm', WORLD_COMM_MPI)
+   WORLD_COMM_MPI_INIT = .true.
+
    call app_start()
  
    ! Initialize: Domain, MPI, processor topology and ptopo.cdk

@@ -8,9 +8,8 @@ URL        : https://gitlab.science.gc.ca/MIG/gem
 
 # Components
 modelutils = 1.7.0
-rpnphy = 6.2.1
+cccmaphy = 5.2.0-a1
 gemdyn = 5.2.0
-mach = 3.2.1.0
 
 # Dependencies 
 #    =,<,<=,>,>= : Version rules

@@ -52,23 +52,48 @@ if [ $barrier -gt 0 ] ; then
 else
 
   unset INORDER
-  if [ ${inorder} -gt 0 ] ; then INORDER="-inorder -tag"; fi
-  CMD="${TASK_BIN}/r.mpirun -pgm ${TASK_BIN}/ATM_MOD.Abs -npex $((npex*npey)) -npey $ndomains $INORDER -nodespec ${nodespec} -minstdout ${inorder} -nocleanup"
-  if [[ "x${debug}" != "x0" ]] ; then
-     [[ "x${debug}" == "xgdb" || "x${debug}" == "x1"  ]] && export debug=gdb || true
-     if [[ "x$(which ${debug} 2>/dev/null)" == "x" ]] ; then
-        printf "ERROR: cannot find requested debug tool '${debug}'\n"
-        if [[ "x${debug}" == "xddt" ]] ; then
-           printf "    Maybe you forgot to load forge? Try:\n    . ssmuse-sh -x main/opt/forge/20.0.3\n"
-        fi
-        exit 1
-     fi
-     CMD="${CMD} -debug ${debug}" ;
+#   if [ ${inorder} -gt 0 ] ; then INORDER="-inorder -tag"; fi
+#   CMD="${TASK_BIN}/r.mpirun -pgm ${TASK_BIN}/ATM_MOD.Abs -npex $((npex*npey)) -npey $ndomains $INORDER -nodespec ${nodespec} -minstdout ${inorder} -nocleanup"
+#   if [[ "x${debug}" != "x0" ]] ; then
+#      [[ "x${debug}" == "xgdb" || "x${debug}" == "x1"  ]] && export debug=gdb || true
+#      if [[ "x$(which ${debug} 2>/dev/null)" == "x" ]] ; then
+#         printf "ERROR: cannot find requested debug tool '${debug}'\n"
+#         if [[ "x${debug}" == "xddt" ]] ; then
+#            printf "    Maybe you forgot to load forge? Try:\n    . ssmuse-sh -x main/opt/forge/20.0.3\n"
+#         fi
+#         exit 1
+#      fi
+#      CMD="${CMD} -debug ${debug}" ;
+#   fi
+  npe_ocn=160
+  CMD="mpirun -outfile-pattern rank.%r.oe -errfile-pattern rank.%r.oe"
+  CMD+=" -n ${npe_total} -env OMP_NUM_THREADS ${nomp} ${TASK_BIN}/ATM_MOD.Abs"
+  if (( MOD_GEM_coupled == 1 )); then
+     CMD+=" : -n 1 -env OMP_NUM_THREADS 1 ${TASK_BIN}/CPL_MOD.Abs"
+     CMD+=" : -n ${npe_ocn} -env OMP_NUM_THREADS 1 ${TASK_BIN}/OCN_MOD.Abs"
   fi
-  
-  printf "\n EXECUTING: $CMD\n\n"
+
+  echo "Executing:"
+  echo "  $CMD"
+  #printf "\n EXECUTING: $CMD\n\n"
   $CMD
 
+  RANK_OUTPUT_PRFX="rank"
+  RANK_OUTPUT_SFX="oe"
+  component_output_file=agcm_stdout_stderr.txt
+  cpl_output_file=${RANK_OUTPUT_PRFX}.${npe_total}.${RANK_OUTPUT_SFX}
+  rm -f $component_output_file
+  touch $component_output_file
+  for rank in $(seq 0 $(( npe_total - 1 ))); do
+      echo "========== Runmod mpi rank ${rank} =============" >> $component_output_file
+      rank_id=$(printf "oe %05d:" $rank)
+      rank_out_file=${RANK_OUTPUT_PRFX}.${rank}.${RANK_OUTPUT_SFX}
+      [ -f ${rank_out_file} ] && sed -e "s/^/$rank_id/" ${rank_out_file} >> $component_output_file
+  done
+  ln -sf $component_output_file stdout
+  cat $component_output_file
+  mv $cpl_output_file cpl_stdout_stderr.txt
+  rm -f ${RANK_OUTPUT_PRFX}.*.${RANK_OUTPUT_SFX}
 fi
 
 set +x
@@ -97,7 +122,7 @@ for i in ${cfglist} ; do
 # Deal with special files: time_series*.bin, zonaux_* and *.hpm*
 # Files will be transfered from ${TASK_WORK}/$i to ${TASK_OUTPUT}/$i
 
-  cd ${i}  
+  cd ${i}
   /bin/rm -rf busper
   if [ "$_status" = "ED" ] ; then
     REP=${TASK_OUTPUT}/${i}/`cat ${TASK_OUTPUT}/${i}/output_ready_MASTER | grep "\^last" | cut -d " " -f3 | sed 's/\^last//g'`/endstep_misc_files
@@ -120,13 +145,34 @@ for i in ${cfglist} ; do
       tar cvf ${REP}/${fn}.tar $liste_busper
       /bin/rm -f $liste_busper
     fi
+    cd ../
+
+    if (( MOD_GEM_coupled == 1 )); then
+       mkdir -p ${REP}
+       runid=${SEQ_EXP_NAME}
+       rm -f ${REP}/ocn_cpl_output.tar
+       tar -cvf ${REP}/ocn_cpl_output.tar cpl_history.nc cpl_restart_out.nc nl_coupler_par
+       ocn_restart_files="time.step ocean.output final.state timing.output xnemo_access_log"
+       ocn_restart_files="${ocn_restart_files} $(find ./ -type f -name "namelist*")"
+       ocn_restart_files="${ocn_restart_files} $(find ./ -type f -name "restart*.nc")"
+       ocn_restart_files="${ocn_restart_files} $(find ./ -type f -name "mesh_mask*.nc")"
+       ocn_restart_files="${ocn_restart_files} $(find ./ -type f -name "mask*.nc")"
+       ocn_restart_files="${ocn_restart_files} $(find ./ -type f -name "*.orca.nc")"
+       ocn_restart_files="${ocn_restart_files} M2rowdrg.nc o2.nc K1rowdrg.nc"
+       ocn_restart_files="${ocn_restart_files} $(find ./ -type f -name "${runid}_*.nc")"
+       # Add the output.init file created by the model, if present
+       ocn_restart_files="${ocn_restart_files} $(find ./ -type f -name "output*.init*.nc")"
+       tar -rvf ${REP}/ocn_cpl_output.tar ${ocn_restart_files}
+       if [[ -s EMPave.dat ]] ; then
+          tar -rvf ${REP}/ocn_cpl_output.tar EMPave.dat
+       fi
+    fi
   fi
-  cd ../
-  
+
 done
 printf " ##### UM_TIMING: POST Um_model.sh ENDING AT: `date`\n"
 
-if [ $nb_abort -gt 0 ] ; then 
+if [ $nb_abort -gt 0 ] ; then
   _status="ABORT"
 else
   if [ $nb_restart -eq $ndomains ] ; then

@@ -60,9 +60,8 @@ function setup_gem_configs(){
     cp physics_input_table ${maestro_dest_dir}/config/canesm/runcycle/model_run/gem
     cp resources.def       ${maestro_dest_dir}/resources
     cp model_restarts.xml  ${maestro_dest_dir}/resources/canesm/runcycle/model_run
-    if [[ -e canam_settings ]]; then
-      cp canam_settings    ${maestro_dest_dir}/config/canesm/runcycle/model_run/gem/canam_settings
-    fi
+
+    cp ${CANESM_SOURCE_DIR}/CONFIG/COMMON/namelists/AGCM/canam_settings ${maestro_dest_dir}/config/canesm/runcycle/model_run/gem/canam_settings
 
     if [[ $FRONTEND == ppp* ]]; then
       sed -i -e "s/FRONTEND=.*/FRONTEND=$FRONTEND/" -e "s/BACKEND=.*/BACKEND=$BACKEND/" -e "s/SEQ_DEFAULT_MACHINE=.*/SEQ_DEFAULT_MACHINE=$FRONTEND/" ${maestro_dest_dir}/resources/resources.def

@@ -101,6 +101,20 @@
       F_istat= RMN_ERR
       call msg(MSG_ERROR,'(itf_phy_geom) Problem creating TDMASK')
    end if
+
+   nullify(wrk1)
+   istat = gmm_create('GRDMASK', wrk1, mymeta, GMM_FLAG_RSTR)
+   gmm_cnt=gmm_cnt+1 ; GMM_tbl%vname(gmm_cnt)='GRDMASK'; GMM_tbl%ara(gmm_cnt)='QQ' ; GMM_tbl%cn(gmm_cnt)='SF' ; GMM_tbl%fst(gmm_cnt)='GMSK'
+   if (RMN_IS_OK(istat)) then
+      do j = 1,l_nj
+         do i = 1,l_ni
+             wrk1(i,j) = real(geomh_mask_8(i,j), kind=REAL32)
+         end do
+      end do
+   else
+      F_istat = RMN_ERR
+      call msg(MSG_ERROR,'(itf_phy_geom) Problem creating GRDMASK')
+   end if
 !
 !-------------------------------------------------------------------
 !

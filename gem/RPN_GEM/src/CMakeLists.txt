@@ -42,23 +42,11 @@ endif()
 
 add_subdirectory(modelutils modelutils)
 
-if (EXISTS ${CMAKE_SOURCE_DIR}/src/rpnphy/CMakeLists.txt)
-  set(phy_LIBRARIES rpnphy CACHE STRING "rpnphy library")
-  set(cpl_LIBRARIES rpnphy_cpl_stubs CACHE STRING "rpnphy coupling library")
-  set(chm_LIBRARIES rpnphy_chm_stubs CACHE STRING "rpnphy chemistry stub library")
-  add_subdirectory(rpnphy rpnphy)
-  set(phy_VERSION ${rpnphy_VERSION} CACHE STRING "rpnphy version")
-endif()
-
-set(WITH_MACH FALSE CACHE BOOL "Control whether to compile with mach")
-if ((WITH_MACH) OR (CACHE WITH_MACH) OR ($ENV{WITH_MACH}))
-  # Add gem-mach source files, if source directory exists
-  if (EXISTS ${CMAKE_SOURCE_DIR}/src/mach/CMakeLists.txt)
-    set(chm_LIBRARIES mach CACHE STRING "mach chemistry library" FORCE)
-    add_subdirectory(mach mach)
-  else()
-    message(ERROR " -- (EC) You set WITH_MACH=TRUE, but no mach directory was found!")
-  endif()
+if (EXISTS ${CMAKE_SOURCE_DIR}/../CMakeLists.txt)
+  set(phy_LIBRARIES cccmaphy CACHE STRING "cccmaphy library")
+  set(cpl_LIBRARIES cccmaphy_cpl CACHE STRING "cccmaphy coupling library")
+  add_subdirectory(../../ cccmaphy)
+  set(phy_VERSION ${cccmaphy_VERSION} CACHE STRING "cccmaphy version")
 endif()
 
 if (EXISTS ${CMAKE_SOURCE_DIR}/src/gemdyn/CMakeLists.txt)
@@ -99,6 +87,4 @@ install(CODE "
      ")
 
 install(FILES "${CMAKE_SOURCE_DIR}/share/nml_ref/gem_settings.${GEM_VERSION}.ref" DESTINATION share/nml_ref)
-install(FILES "${CMAKE_SOURCE_DIR}/src/rpnphy/include/physics_input_table_GENERIC" DESTINATION share/rpnphy RENAME physics_input_table)
-install(FILES "${CMAKE_SOURCE_DIR}/src/rpnphy/bin/rpnphy_nml_mkref" DESTINATION scripts)
 install(FILES "${CMAKE_SOURCE_DIR}/src/gemdyn/bin/gemdyn_nml_mkref" DESTINATION scripts)

@@ -1,11 +1,12 @@
 !> \file
-!> \brief Brief description of the routine purpose.
+!> \brief Determines which levels to put wildfire, aircraft, stack, etc emissions in. 
 !!
 !! @author Routine author name(s)
 !
 subroutine xttemi2(xemis, x2demisa, x2demiss, x2demisk, x2demisf, &
                    fbbcrow, fairrow, pressg, dshj, zf, zfs, ztmst, zair, &
-                   levwf, levair, il1, il2, ilg, ilev, ntrac)
+                   levwf, levair, il1, il2, ilg, ilev, ntrac, cffeps_plume, &
+		   throw,gp,fienrol,fabrol,zh, ph)
   !
   !     * apr 28/2012 - k.vonsalzen/ new version for gcm16:
   !     *               m.lazare.    - initialize llow and lhgh to
@@ -22,25 +23,30 @@ subroutine xttemi2(xemis, x2demisa, x2demiss, x2demisk, x2demisf, &
   implicit none
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilev !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: levair      !< Number of vertical layers for aircraft emissions input data \f$[unitless]\f$
+  integer, intent(in) :: levair     !< Number of vertical layers for aircraft emissions input data \f$[unitless]\f$
   integer, intent(in) :: levwf      !< Number of vertical layers for wildfire emissions input data \f$[unitless]\f$
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
-  real, intent(in) :: ztmst
+  real, intent(in) :: ztmst     !< advective time step for atmospheric model \f$[seconds]\f$
   !
   real, intent(in), dimension(levair) :: zair  !< Reference heights for aircraft emissions \f$[m]\f$
   real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
+  real, intent(in), dimension(ilg,ilev)  :: throw !< Physics internal field for temperature \f$[K]\f$
   real, intent(in), dimension(ilg,ilev)  :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev)  :: zf !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev)  :: gp !< geopotential height\f$[m^2/s^2]\f$
+  real, intent(in), dimension(ilg,ilev)  :: zh !< height above ground \f$[m]\f$
+  real, intent(in), dimension(ilg,ilev)  :: ph !< pressure \f$[hPa]\f$
   real, intent(in), dimension(ilg,ilev + 1) :: zfs !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,levwf) :: fbbcrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,levwf) :: fbbcrow !< fraction of BB emissions by level (from input file) \f$[unitless]\f$
   real, intent(in), dimension(ilg,levair) :: fairrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ntrac) :: x2demisa !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ntrac) :: x2demiss !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ntrac) :: x2demisk !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntrac) :: x2demisf !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ntrac) :: x2demisf !< 2D wildfire emissions\f$[units]\f$
   real, intent(out), dimension(ilg,ilev,ntrac) :: xemis !< Variable description\f$[units]\f$
+  logical, intent(in) :: cffeps_plume !< logical switch to use cffeps fire plume height or not \f$[unitless]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -64,6 +70,8 @@ subroutine xttemi2(xemis, x2demisa, x2demiss, x2demisk, x2demisf, &
   real :: zmin
   integer, dimension(ilg) :: llow
   integer, dimension(ilg) :: lhgh
+  real, dimension(ilg) :: pltop 	   ! fire plume top height from cffeps_plume
+  real, dimension(ilg,ilev,ntrac) :: zfire ! fire emissions vertical distribution from cffeps_plume
   !
   !-------------------------------------------------------------------
   !     * check dimensions.
@@ -123,47 +131,61 @@ subroutine xttemi2(xemis, x2demisa, x2demiss, x2demisk, x2demisf, &
   !-------------------------------------------------------------------
   !     * wild fire emissions.
   !
-  do k = 1,levwf
-    ruh = zwf(k)
-    if (k == 1) then
-      rlh = 0.
-    else
-      rlh = zwf(k - 1)
-    end if
-    dul = ruh - rlh
-    !
-    !       * determine layer corresponding to emissions.
-    !
-    llow(il1:il2) = ilev
-    lhgh(il1:il2) = ilev
-    !
-    do l = ilev,1, - 1
-      do il = il1,il2
-        if (zf(il,l) <= rlh)   llow(il) = l
-        if (zf(il,l) <= ruh)   lhgh(il) = l
+  ! [CW] Fire vertical distribution either from CFFEPS or ...
+  if(cffeps_plume) then
+     call plumeheight(x2demisf,fienrol,fabrol,throw,gp,pressg, &
+	              il1,il2,ilg,ilev,ntrac,zfire,pltop,zh,ph)	
+     do l = 1,ilev
+       do il = il1,il2
+         do n = 1,ntrac
+	   xemis(il,l,n) = xemis(il,l,n) + zfire(il,l,n)
+	 end do
+       end do
+     end do
+  ! [CW] ... from FBBC from input file
+  else
+    do k = 1,levwf
+      ruh = zwf(k)
+      if (k == 1) then
+        rlh = 0.
+      else
+        rlh = zwf(k - 1)
+      end if
+      dul = ruh - rlh
+     !
+     !       * determine layer corresponding to emissions.
+     !
+      llow(il1:il2) = ilev
+      lhgh(il1:il2) = ilev
+      !
+      do l = ilev,1, - 1
+        do il = il1,il2
+          if (zf(il,l) <= rlh)   llow(il) = l
+          if (zf(il,l) <= ruh)   lhgh(il) = l
+        end do
       end do
-    end do
-    do l = 1,ilev
-      do il = il1,il2
-        fact = ztmst * grav/(dshj(il,l) * pressg(il))
-        if (l == llow(il) .and. l == lhgh(il) ) then
-          wgt = 1.
-        else if (l == lhgh(il) ) then
-          wgt = ( ruh - zf(il,l) )/dul
-        else if (l > lhgh(il) .and. l < llow(il) .and. l > 1) then
-          wgt = (zf(il,l - 1) - zf(il,l))/dul
-        else if (l == llow(il) .and. l > 1) then
-          wgt = ( zf(il,l - 1) - rlh)/dul
-        else
-          wgt = 0.
-        end if
-        do n = 1,ntrac
-          emitmp = fbbcrow(il,k) * x2demisf(il,n)
-          xemis(il,l,n) = xemis(il,l,n) + wgt * emitmp * fact
+      do l = 1,ilev
+        do il = il1,il2
+          fact = ztmst * grav/(dshj(il,l) * pressg(il))
+          if (l == llow(il) .and. l == lhgh(il) ) then
+            wgt = 1.
+          else if (l == lhgh(il) ) then
+            wgt = ( ruh - zf(il,l) )/dul
+          else if (l > lhgh(il) .and. l < llow(il) .and. l > 1) then
+            wgt = (zf(il,l - 1) - zf(il,l))/dul
+          else if (l == llow(il) .and. l > 1) then
+            wgt = ( zf(il,l - 1) - rlh)/dul
+          else
+            wgt = 0.
+          end if
+          do n = 1,ntrac
+            emitmp = fbbcrow(il,k) * x2demisf(il,n)
+            xemis(il,l,n) = xemis(il,l,n) + wgt * emitmp * fact
+          end do
         end do
       end do
     end do
-  end do
+  end if 
   !
   !-------------------------------------------------------------------
   !     * aircraft emissions.

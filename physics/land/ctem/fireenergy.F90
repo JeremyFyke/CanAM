@@ -6,7 +6,7 @@
 !
 ! This subroutine is called by disturb.F90 when cffeps_plume=.true.
 
-subroutine fireenergy (ilg,il1,il2,tot_emit_dom,burnarea,energy)
+subroutine fireenergy (ilg,il1,il2,tot_emit_dom,burnarea,fienrol)
   
   use phys_consts, only : grav
   
@@ -17,19 +17,20 @@ subroutine fireenergy (ilg,il1,il2,tot_emit_dom,burnarea,energy)
   integer, intent(in)    :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   real, intent(in), dimension(ilg)  :: burnarea        !< total area burned, km^2 \f$[km^2]\f$
   real, intent(in), dimension(ilg)  :: tot_emit_dom    !< fuel (dry organic matter, dom) consumed per area \f$[kg/m^2]\f$
-  real, intent(out), dimension(ilg) :: energy          !< fire energy that goes into the plume \f$[joules]\f$
+  real, intent(out), dimension(ilg) :: fienrol         !< fire energy that goes into the plume \f$[joules]\f$
   
   ! internal work fields
   integer :: i
   real, dimension(ilg) :: toten !< total fire energy \f$[joules]\f$
   real, dimension(ilg) :: A     !< burned area in \f$[m^2]\f$
-    
+
   ! Coefficients for the energy equation:
-  real, parameter :: H = 18000.0 * 1.0e3 !< heat of combustion = 18 000 kJ/kg for dry wood, converted to \f$[J]\f$
+  real, parameter :: H = 18000.0 * 1.0e3 !< heat of combustion = 18 000 kJ/kg for dry wood, converted to \f$[J/kg]\f$
 
   ! initialize
   do i = il1, il2
-    energy(i) = 0.0
+    toten(i) = 0.0
+    fienrol(i) = 0.0
     A(i) = 0.0
   end do
 
@@ -37,10 +38,13 @@ subroutine fireenergy (ilg,il1,il2,tot_emit_dom,burnarea,energy)
   do i = il1, il2
     A(i) = 1000.0 * 1000.0 * burnarea(i)     ! convert from km^2 to m^2 
     toten(i) = H * tot_emit_dom(i) * A(i)
-    energy(i) = toten(i)  ! see GEM-MACH CFFEPS code for the factor that goes into the plume.
+    energy(i) = toten(i)  
+    fienrol(i) = 0.15 * toten(i)  ! [CW] see note below.
   end do
-  
-  ! Note: not all fire energy goes into the plume. See mach_cffeps_energy.F90 on how to calculate the plume energy specifically.
+  ! Note: not all fire energy goes into the plume. There are 5 other 'compartments' for the fire energy. See
+  ! mach_cffeps_energy.F90 on how to calculate the plume energy specifically. For now, just to get the 'plumbing'
+  ! working, a simplification of 0.15* toten is used. This is noted in the CFFEPS report to be a reasonable
+  ! value (they say 10-20%). 
   
   
   return

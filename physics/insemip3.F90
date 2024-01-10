@@ -15,7 +15,7 @@
                      docem1, docem2, docem3, docem4, dbcem1, dbcem2,                 &
                      dbcem3, dbcem4, dsuem1, dsuem2, dsuem3, dsuem4, ogpp,           &
                      prerow, bsfrac, smfrac, fwatrow, fnrol, zspdso, zspdsbs, zsnm,  &
-                     iosic, iowat, irlic, iulak, radj,                               &
+                     iosic, iowat, irlic, iulak, radj, zh, ph,                       &
                      sicn_crt, saverad, isbeg, kount, dtadv, il1, il2, ilg)
 !
 !     * jul 30, 2018 - m.lazare.     remove non-transient cpp if blocks.
@@ -56,18 +56,20 @@
   integer, intent(in) :: iulak
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
-  real, intent(in) :: dtadv
+  real, intent(in) :: dtadv  !< advective time step for atmospheric model \f$[seconds]\f$
   real, intent(in) :: sicn_crt
   real, intent(in), dimension(ilg) :: radj   !< Latitude \f$[radians]\f$
 
   type(phys_arrays_type), intent(inout)      :: pa
 
   real, intent(inout), dimension(ilg,ilev,ntrac) :: xrow !< Tracer mixing ratio\f$[units]\f$
-  real, intent(in)   , dimension(ilg,ilev)   :: zf !<
+  real, intent(in)   , dimension(ilg,ilev)   :: zf !< height above ground at grid cell interface \f$[m]\f$ 
   real, intent(in)   , dimension(ilg,ilev)   :: throw !< Physics internal field for temperature \f$[K]\f$
   real, intent(in)   , dimension(ilg,ilev)   :: qrow  !< Physics internal field for specific humidity \f$[kg kg^{-1}]\f$
   real, intent(in)   , dimension(ilg)        :: pressg !< Surface pressure \f$[Pa]\f$
   real, intent(in)   , dimension(ilg,ilev)   :: dp     !< Pressure thickness of thermodynamic layers \f$[Pa]\f$
+  real, intent(in)   , dimension(ilg,ilev)   :: zh     !< height above ground \f$[m]\f$
+  real, intent(in)   , dimension(ilg,ilev)   :: ph     !< Pressure \f$[hPa]\f$
   real, intent(in)   , dimension(ilg,ilev)   :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
   real, intent(in)   , dimension(ilg,ilev)   :: shj    !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
   real, intent(in)   , dimension(ilg,ilev)   :: hrow !<
@@ -381,11 +383,7 @@
      else
         zair => zair_old
      end if
-     if (.not. phys_options%pla) then
-        call xttemi2(xemis, x2demisa, x2demiss, x2demisk, x2demisf,        &
-                     pa%fbbcrow, pa%fairrow, pressg, dshj, zf, zfs, dtadv, &
-                     zair, levwf, levair, il1, il2, ilg, ilev, ntrac)
-     else
+     if (phys_options%pla) then
         call xttemip(xemis, docem1, docem2, docem3, docem4, dbcem1,       &
               dbcem2, dbcem3, dbcem4, dsuem1, dsuem2, dsuem3,             &
               dsuem4, psuef1, psuef2, psuef3, psuef4,                     &
@@ -394,7 +392,13 @@
               pa%bshirow, pa%bstkrow, pa%bfirrow, pa%oairrow, pa%osfcrow, &
               pa%obiorow, pa%oshirow, pa%ostkrow, pa%ofirrow, pa%fbbcrow, &
               pa%fairrow, pressg, dshj, zf, zfs, dtadv, zair,             &
-              levwf, levair, iso2, il1, il2, ilg, ilev, ntrac)
+              levwf, levair, iso2, il1, il2, ilg, ilev, ntrac)     
+     else
+        call xttemi2(xemis, x2demisa, x2demiss, x2demisk, x2demisf,        &
+                     pa%fbbcrow, pa%fairrow, pressg, dshj, zf, zfs, dtadv, &
+                     zair, levwf, levair, il1, il2, ilg, ilev, ntrac,      &
+		     zh, ph, phys_options%cffeps_plume, throw, pa%zgrol,   &
+		     pa%fienrol, pa%fabrol)
      end if
   end if
 !

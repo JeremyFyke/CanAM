@@ -24,15 +24,15 @@ subroutine pahgt2(pf, ph, zf, zh, throw, tfrow, shj, shtj, pressg, &
   integer, intent(in) :: ilevp1  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   !
-  real, intent(out), dimension(ilg,ilev)   :: pf !< Variable description\f$[units]\f$
-  real, intent(in),  dimension(ilg,ilev)   :: ph !< Variable description\f$[units]\f$
-  real, intent(out), dimension(ilg,ilev)   :: zf !< Variable description\f$[units]\f$
-  real, intent(out), dimension(ilg,ilev)   :: zh !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev)   :: pf !< pressure at grid cell interfaces \f$[hPa]\f$
+  real, intent(in),  dimension(ilg,ilev)   :: ph !< pressure field \f$[hPa]\f$
+  real, intent(out), dimension(ilg,ilev)   :: zf !< height above ground at grid cell interfaces \f$[m]\f$
+  real, intent(out), dimension(ilg,ilev)   :: zh !< height or altitude above ground \f$[m]\f$
   real, intent(in),  dimension(ilg,ilev)   :: throw   !< Physics internal field for temperature, including moon layer at atmospheric model top \f$[K]\f$
   real, intent(in),  dimension(ilg,ilevp1) :: tfrow !< Variable description\f$[units]\f$
   real, intent(in),  dimension(ilg,ilevp1) :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
   real, intent(in),  dimension(ilg,ilev)   :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
-  real, intent(in),  dimension(ilg)        :: pressg   !< Surface pressure \f$[Pa]\f$
+  real, intent(in),  dimension(ilg)        :: pressg   !< Surface pressure \f$[mb]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

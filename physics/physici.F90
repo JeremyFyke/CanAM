@@ -1134,7 +1134,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
                 docem1, docem2, docem3, docem4, dbcem1, dbcem2,                &
                 dbcem3, dbcem4, dsuem1, dsuem2, dsuem3, dsuem4, ogpp,          &
                 prerow, bsfrac, smfrac, fwatrow, fnrol, zspdso, zspdsbs, zsnm, &
-                iosic, iowat, irlic, iulak,  radj,                             &
+                iosic, iowat, irlic, iulak,  radj, zh, ph,                             &
                 sicn_crt, saverad, isbeg, kount, dtadv, il1, il2, ilg)
   !
   !=======================================================================

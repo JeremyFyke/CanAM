@@ -1,5 +1,5 @@
 !> \file
-!> \brief Brief description of the routine purpose.
+!> \brief interpolation of fbbc and fair, based on inthem
 !!
 !! @author Routine author name(s)
 !

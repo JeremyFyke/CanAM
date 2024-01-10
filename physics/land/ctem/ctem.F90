@@ -36,7 +36,7 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
                           lucsocin, dstcemls3, gavgnplf,  gavgnpst, &
                           gavgnprt,   ch4wet1,  ch4wet2,   wetfdyn, &
                           ch4dyn1,   ch4dyn2,  paicgat,  slaicgat,  &
-			  embcrol, fienrol)
+			  embcrol, fienrol, fabrol)
   !
   !    ---------------- outputs are listed above this line ------------
   !
@@ -528,6 +528,7 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   real     :: emit_bc(ilg) !< Black Carbon fire emissions \f$[g]\f$
   real, intent(out) :: embcrol(ilg) !< fire BC emissions \f$[g]\f$
   real, intent(out) :: fienrol(ilg) !< fire plume energy for plume height calculation \f$[J]\f$
+  real, intent(out) :: fabrol(ilg)  !< total area burned due to fire\f$[km^2]\f$
   !
   common /ctem1/ eta, kappa, kn
   common /ctem2/ lfespany, fracbofg, specsla
@@ -1455,7 +1456,7 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
                           emit_co2, emit_co,  emit_ch4, emit_nmhc, &
                           emit_h2,  emit_nox, emit_n2o, emit_pm25, &
                           emit_tpm, emit_tc,  emit_oc,  emit_bc, &
-			  fienrol)
+			  fienrol, fabrol)
   !
   do i = il1, il2  
     embcrol(i) = emit_bc(i)

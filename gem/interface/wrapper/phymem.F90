@@ -5,13 +5,13 @@ module phymem
    use phy_status, only: PHY_OK, PHY_ERROR
    implicit none
    private
-
+   
    public :: phymem_busidx, phymem_init, phymem_alloc, phymem_isalloc
    public :: phymem_gmmname, phymem_busreset
    public :: phymem_find, phymem_find_idxv, phymem_find_var !# , phymem_add
    public :: phymem_getmeta, phymem_getptr, phymem_getptr1d, phymem_getptr2d, phymem_getptr3d
    public :: phymeta, phybus, phyvar
-
+   
    public :: pbuslist, pvarlist, npvarlist
 
 #include <rmnlib_basics.hf>
@@ -20,9 +20,9 @@ module phymem
    integer, parameter, public :: PHY_NBUSES = 4
    integer, parameter, public :: PHY_MAXVARS = 1000  !# max nb vr per bus (need at least double for all 4: phyvar has ~900 entries
    integer, parameter, public :: PHY_NAMELEN  = 32
-   integer, parameter, public :: PHY_DESCLEN  = 64
+   integer, parameter, public :: PHY_DESCLEN  = 256
    integer, parameter, public :: PHY_MAXFLAGS = 16
-
+   
    integer, parameter, public :: PHY_STAG_SFC = 0
    integer, parameter, public :: PHY_STAG_MOM = 0
    integer, parameter, public :: PHY_STAG_THERMO = 1
@@ -55,7 +55,7 @@ module phymem
       integer :: idxb    !# var index in the specified bus, pbuslist(ibus)%meta(idxb)
       integer :: idxv    !# var index in the specified bus, pvarlist(idxv)%meta
       integer :: i0      !# index of first element in the bus pointer, pbuslist(ibus)%bptr(i0:in,:)
-      integer :: in      !# in=i0+size-1; index of first element in the bus pointer, pbuslist(ibus)%bptr(i0:in,:)
+      integer :: in      !# in=i0+size-1; index of first element in the bus pointer, pbuslist(ibus)%bptr(i0:in,:)      
       integer :: init    !# 1 = init/mandatory, 0 otherwise
       integer :: stag    !# Level staggering information: PHY_STAG_MOM/THERMO/ENERGY
       logical :: wload   !# tracer attribute: T = use in the density calculation (water loaded), 0 otherwise
@@ -65,7 +65,7 @@ module phymem
       real    :: vmin    !# applied minvalue for the field
       real    :: vmax    !# applied maxvalue for the field
 
-      character(len=PHY_NAMELEN) :: bus    !# name of the bus containing the field
+      character(len=PHY_NAMELEN) :: bus    !# name of the bus containing the field 
       character(len=PHY_NAMELEN) :: vname  !# var name (in code name)
       character(len=PHY_NAMELEN) :: iname  !# input name
       character(len=PHY_NAMELEN) :: oname  !# output name
@@ -75,7 +75,7 @@ module phymem
 
       real, pointer, contiguous :: bptr(:,:) => null()  !# pointer to the bus containing the field var pointer would be bptr(i0:in,:)
    end type phymeta
-
+   
    type phybus
       integer :: nvars = 0
       integer :: nsize = 0
@@ -83,7 +83,7 @@ module phymem
       real, pointer, contiguous :: bptr(:,:) => null()
       character(len=32) :: busid = ' '  !# size defined to have allignment
    end type phybus
-
+   
    type phyvar
       type(phymeta), pointer :: meta => null()
    end type phyvar
@@ -111,7 +111,7 @@ contains
    !/@*
    function phymem_busidx(F_busname, F_quiet) result(F_busidx)
       implicit none
-      !@objective
+      !@objective 
       !@arguments
       character(len=*), intent(in) :: F_busname
       logical, optional, intent(in) :: F_quiet
@@ -136,11 +136,11 @@ contains
       return
    end function phymem_busidx
 
-
+   
    !/@*
    function phymem_gmmname(F_busidx) result(F_gmmname)
       implicit none
-      !@objective
+      !@objective 
       !@arguments
       integer, intent(in) :: F_busidx
       !@return
@@ -153,14 +153,14 @@ contains
       !---------------------------------------------------------------
       return
    end function phymem_gmmname
-
+   
 
    !/@*
    function phymem_busreset(F_busidx, F_value) result(F_istat)
       implicit none
       integer, intent(in) :: F_busidx
       real, intent(in), optional :: F_value
-      !@objective
+      !@objective 
       !@arguments
       !@return
       integer :: F_istat
@@ -185,11 +185,11 @@ contains
       return
    end function phymem_busreset
 
-
+   
    !/@*
    function phymem_init() result(F_istat)
       implicit none
-      !@objective
+      !@objective 
       !@return
       integer :: F_istat
       !*@/
@@ -214,11 +214,11 @@ contains
       return
    end function phymem_init
 
-
+   
     !/@*
   function phymem_isalloc() result(F_isalloc)
       implicit none
-      !@objective
+      !@objective 
       !@return
       logical :: F_isalloc
       !*@/
@@ -228,7 +228,7 @@ contains
       return
    end function phymem_isalloc
 
-
+   
 !!$   !/@*
 !!$   function phymem_add(F_meta) result(F_istat)
 !!$      type(phymeta), intent(in) :: F_meta
@@ -241,7 +241,7 @@ contains
 !!$         return
 !!$      endif
 !!$
-!!$
+!!$      
 !!$
 !!$      F_istat = PHY_OK
 !!$      !---------------------------------------------------------------
@@ -252,7 +252,7 @@ contains
    !/@*
    function phymem_alloc(F_nj, F_debug) result(F_istat)
       implicit none
-      !@objective
+      !@objective 
       !@arguments
       integer, intent(in) :: F_nj
       logical, intent(in) :: F_debug
@@ -270,18 +270,18 @@ contains
       endif
       if (.not.isinit) istat = phymem_init()
       halo = 0
-
+      
       npvarlist = 0
       do ib = 1, PHY_NBUSES
          npvarlist = npvarlist + pbuslist(ib)%nvars
       enddo
       allocate(pvarlist(npvarlist))
       npvarlist = 0
-
+      
       DOBUS: do ib = 1, PHY_NBUSES
-
+         
          if (pbuslist(ib)%nsize == 0) continue
-
+         
          init = 0
          call gmm_build_meta2D(gmmmeta, &
               1, pbuslist(ib)%nsize, halo, halo, pbuslist(ib)%nsize, &
@@ -301,7 +301,7 @@ contains
 
          do iv = 1, pbuslist(ib)%nvars
             pbuslist(ib)%meta(iv)%bptr => pbuslist(ib)%bptr
-
+            
             npvarlist = npvarlist + 1
             pbuslist(ib)%meta(iv)%idxv = npvarlist
             pvarlist(npvarlist)%meta => pbuslist(ib)%meta(iv)
@@ -313,7 +313,7 @@ contains
             endif
 
          enddo
-
+          
       enddo DOBUS
       isallocated = .true.
       F_istat = PHY_OK
@@ -321,7 +321,7 @@ contains
       return
    end function phymem_alloc
 
-
+   
    !/@*
    function phymem_find_idxv(F_idxvlist, F_name, F_npath, F_bpath, &
         F_quiet, F_shortmatch, F_flagstr) result(F_nmatch)
@@ -356,7 +356,7 @@ contains
       if (present(F_name)) then
          name  = F_name  ; call str_normalize(name)  ; istat = clib_tolower(name)
       endif
-
+      
       npath = ' '
       if (present(F_npath)) then
          npath = F_npath ; call str_normalize(npath) ; istat = clib_toupper(npath)
@@ -376,7 +376,7 @@ contains
       if (present(F_shortmatch)) then
          if (F_shortmatch) iadd = 0
       endif
-
+      
       flagstr = ' '
       if (present(F_flagstr)) flagstr = F_flagstr
       nflags = 0
@@ -402,12 +402,12 @@ contains
       do ib = 1, min(nbpath, PHY_NBUSES)
          buses(ib) = bpath(ib:ib)
       enddo
-
+      
       slen = min(max(1,len_trim(name)+iadd),PHY_NAMELEN)
       nnpath = max(1,len_trim(npath))
       if (name == ' ') nnpath=1
       DO_NPATH: do in = 1, nnpath  !#TODO: avoid looping nnpath times
-
+         
          DO_PVARLIST: do iv = 1, npvarlist
             !# check bus
             match_L = (nbpath == 0)
@@ -429,7 +429,7 @@ contains
                   call msg(MSG_WARNING,'(phymem_find) Ignoring unknown variable path entry '//npath(in:in))
                   cycle
                end select
-               if (.not.match_L) cycle
+               if (.not.match_L) cycle           
             endif IF_NAME
             !# check flags
             IF_FLAG: if (nflags > 0) then
@@ -441,7 +441,7 @@ contains
                      exit
                   endif
                enddo
-               if (.not.match_L) cycle
+               if (.not.match_L) cycle  
             endif IF_FLAG
 
             !# save matched indices
@@ -461,7 +461,7 @@ contains
          if (cnt >= size(F_idxvlist)) exit
 
       enddo DO_NPATH
-
+      
       if (cnt == 0 .and. .not.quiet_L) call msg(MSG_WARNING, &
            '(phymem_find) No matching entry found for name='// &
            trim(name)//', npath='//trim(npath)//', bpath='//trim(bpath)// &
@@ -504,7 +504,7 @@ contains
       if (present(F_name)) then
          name  = F_name  ; call str_normalize(name)  ; istat = clib_tolower(name)
       endif
-
+      
       npath = ' '
       if (present(F_npath)) then
          npath = F_npath ; call str_normalize(npath) ; istat = clib_toupper(npath)
@@ -519,10 +519,10 @@ contains
 
       quiet_L = .false.
       if (present(F_quiet)) quiet_L = F_quiet
-
+      
       shortmatch_L = .false.
       if (present(F_shortmatch)) shortmatch_L = F_shortmatch
-
+      
       flagstr = ' '
       if (present(F_flagstr)) flagstr = F_flagstr
 
@@ -535,7 +535,7 @@ contains
 !!$         F_nmatch = PHY_ERROR
 !!$         return
 !!$      endif
-
+      
       do iv = 1, F_nmatch
          if (iv > size(F_varlist)) then
             if (.not.quiet_L) call msg(MSG_WARNING,'(phymem_find) F_varlist buffer overflow')
@@ -576,7 +576,7 @@ contains
       return
    end function phymem_getmeta
 
-
+   
    !/@*
    function phymem_getptr1d(F_ptr, F_idxv, F_trnch) result(F_istat)
       implicit none
@@ -599,7 +599,7 @@ contains
          call msg(MSG_ERROR,'(phymem_get) Requested F_idxv out of range')
          return
       endif
-
+      
       i0 = pvarlist(F_idxv)%meta%i0
       nikfm = pvarlist(F_idxv)%meta%size
       in = pvarlist(F_idxv)%meta%in
@@ -609,7 +609,7 @@ contains
       return
    end function phymem_getptr1d
 
-
+   
    !/@*
    function phymem_getptr2d(F_ptr, F_idxv, F_trnch) result(F_istat)
       implicit none
@@ -643,7 +643,7 @@ contains
       return
    end function phymem_getptr2d
 
-
+   
    !/@*
    function phymem_getptr3d(F_ptr, F_idxv, F_trnch) result(F_istat)
       implicit none
@@ -677,5 +677,5 @@ contains
       !---------------------------------------------------------------
       return
    end function phymem_getptr3d
-
+   
 end module phymem

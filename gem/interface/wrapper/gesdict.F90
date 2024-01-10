@@ -25,7 +25,7 @@ module gesdictmod
 
 #include <rmnlib_basics.hf>
 #include <rmn/msg.h>
-
+   
 contains
 
    !/@*
@@ -67,7 +67,7 @@ contains
               '(gesdict) Too many vars - increase PHY_MAXVAR in phymem')
          return
       endif
-
+      
       pbuslist(busidx)%nvars = pbuslist(busidx)%nvars + 1
       idxb = pbuslist(busidx)%nvars
 
@@ -78,13 +78,13 @@ contains
       pbuslist(busidx)%meta(idxb)%size = ni*nk1*fmul*fmosaik
 
       pbuslist(busidx)%meta(idxb)%ibus = busidx
-
+      
       pbuslist(busidx)%meta(idxb)%idxb = idxb
       pbuslist(busidx)%meta(idxb)%idxv = -1
       pbuslist(busidx)%meta(idxb)%i0 = pbuslist(busidx)%nsize + 1 + memgap
       pbuslist(busidx)%meta(idxb)%in = pbuslist(busidx)%meta(idxb)%i0 + pbuslist(busidx)%meta(idxb)%size - 1
       pbuslist(busidx)%meta(idxb)%nlcl = (/phy_lcl_ni, phy_lcl_nj, nk1*fmul*fmosaik/)
-
+      
       pbuslist(busidx)%meta(idxb)%init = dynini
       pbuslist(busidx)%meta(idxb)%stag = stagg
       pbuslist(busidx)%meta(idxb)%wload = (wload1 > 0)
@@ -101,7 +101,7 @@ contains
       pbuslist(busidx)%meta(idxb)%oname = outname
       pbuslist(busidx)%meta(idxb)%vname = varname
       pbuslist(busidx)%meta(idxb)%sname = sername
-
+      
       call str_normalize(pbuslist(busidx)%meta(idxb)%iname)
       call str_normalize(pbuslist(busidx)%meta(idxb)%oname)
       call str_normalize(pbuslist(busidx)%meta(idxb)%vname)
@@ -109,15 +109,15 @@ contains
 
       pbuslist(busidx)%meta(idxb)%flags(:) = flags(:)
       pbuslist(busidx)%meta(idxb)%desc = vardesc
-
+      
       pbuslist(busidx)%nsize = pbuslist(busidx)%meta(idxb)%i0 + pbuslist(busidx)%meta(idxb)%size - 1
-
+      
       F_istat = pbuslist(busidx)%meta(idxb)%i0
       !-------------------------------------------------------------------
       return
    end function gesdictadd
 
-
+   
    !/@*
    function gesdictcheck(vname, iname, oname, sname, desc) result(F_istat)
       implicit none
@@ -127,7 +127,7 @@ contains
       integer :: ibus, idxb
       !-------------------------------------------------------------------
       F_istat = RMN_ERR
-
+      
       DO_BUS: do ibus = 1, PHY_NBUSES
          DO_VAR: do idxb = 1, pbuslist(ibus)%nvars
             if (vname == pbuslist(ibus)%meta(idxb)%vname) then
@@ -147,12 +147,11 @@ contains
                return
             endif
             if (desc == pbuslist(ibus)%meta(idxb)%desc) then
-               call msg(MSG_ERROR, '(gesdict) Duplicate entry (VD) for: '//trim(desc))
-               return
+               call msg(MSG_WARNING, '(gesdict) Duplicate entry (VD) for: '//trim(desc))
             endif
          enddo DO_VAR
       enddo DO_BUS
-
+      
       F_istat = RMN_OK
       !-------------------------------------------------------------------
       return
@@ -217,8 +216,8 @@ subroutine gesdict(ni, nk, lindex, lachaine)
    character(len=3) ::   shape
    character(len=7) ::   struc
    character(len=PHY_NAMELEN) ::  varname, flags(PHY_MAXFLAGS)
-   character(len=48) ::  vdescrp
-   character(len=60) ::  vardesc
+   character(len=256) :: vdescrp
+   character(len=256) :: vardesc
    character(len=256) :: string
    integer :: nmosaic, fmul, dynini, stagg
    integer :: i, wload, hzd, monot, massc, istat
@@ -244,7 +243,7 @@ subroutine gesdict(ni, nk, lindex, lachaine)
    endif
 
    !# Mosaic field have an extra row for the averaged layer (1st row)
-   vardesc = vdescrp//';VS='//struc
+   vardesc = trim(vdescrp)//';VS='//struc
 
    i = MAXVALPERCHAR ** (len(outname) - max(len_trim(outname), len_trim(inname)))
    if (any(shape == (/'M', 'T', 'E'/)) .and. fmul > i) then

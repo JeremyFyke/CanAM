@@ -50,6 +50,10 @@ if [ ${no_setup} = 0 ] ; then
       setmod.sh \
          -cfg $(echo ${cfg} | cut -d : -f 1):$(echo ${cfg} | cut -d : -f 2) \
          -dircfg ${dircfg} -tsk_cfgfile ${TASK_CFGFILE} -dirdata ${datadir}
+      if [ -z "${MAESTRO_VERSION}" ]; then
+          echo "Maestro is not loaded: using GOAS task setup scripts: $gem_DIR/scripts/goas_task_setup.dot"
+          export TASK_SETUP=goas_task_setup.dot
+      fi
       if [ -z "${TASK_SETUP}" ] ; then
          cat <<EOF
   WARNING in $(basename $0)
@@ -120,10 +124,6 @@ for i in ${TASK_INPUT}/cfg_* ; do
       (mkdir -p ${TASK_WORK}/$dname/busper ; \
          cd ${TASK_WORK}/$dname/busper ; \
          tar xvf ${TASK_INPUT}/${dname}/BUSPER.tar)
-   fi
-   if [ -s ${TASK_INPUT}/${dname}/ocn_cpl.tar ] ; then
-      #(cd cfg_0000 ; tar xvf ${TASK_INPUT}/${dname}/ocn_cpl.tar)
-      (tar xvf ${TASK_INPUT}/${dname}/ocn_cpl.tar)
    fi
 done
 
@@ -204,7 +204,7 @@ while [ ${DOM} -le ${DOMAIN_end} ] ; do
    DOM=$((DOM+DOMAIN_wide))
 done
 
-if [ $nb_abort -gt 0 ] ; then
+if [ $nb_abort -gt 0 ] ; then 
   _status="ABORT"
 fi
 set +ex

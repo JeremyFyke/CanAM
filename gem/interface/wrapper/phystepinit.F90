@@ -10,7 +10,7 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
   use agcm_types_mod, only : phys_arrays_type
   use agcm_types_mod, only : options => phys_options
   use agcm_types_mod, only : diag_options => phys_diag
-  use phy_options,    only : cplocn_l
+  use phy_options,    only : cplocn_l, biogeochem_l
   use tileinfo_mod,   only : iulak, irlwt, irlic, iowat, iosic
   use em_scenarios_defs, only : ivtau
   use ctem_time,      only : month
@@ -289,6 +289,12 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
               end do
            end do
         end if
+     end if
+
+     if (options%carbon .and. (.not. options%specified_co2)) then
+        phys_arrays%eco2row(1:ni) = phys_arrays%eco2rol(1:ni)
+        ! zero out the ocean CO2 flux, if ocean's biogeochemistry is not enabled
+        if (.not. biogeochem_l) phys_arrays%fcoorow = 0.0 
      end if
 
      do i = 1, ni

@@ -111,7 +111,7 @@
    CPL_VAR(ind_snot, 'CPL_SNO', 'SNO   ', 'snow water equivalent over sea ice')
    CPL_VAR(ind_gtt,  'CPL_SST', 'GT    ', 'sea surface temperatures')
    if (F_biogeochem_l) then
-   CPL_VAR(ind_fco2, 'FSGOROL', 'CO2flx', 'CO2 flux')
+   CPL_VAR(ind_fco2, 'FCOOROW', 'CO2flx', 'CO2 flux')
    end if
 !   CPL_VAR(ind_gtx,  'GTROX',   )
    cpl_recv_nvars = nvars

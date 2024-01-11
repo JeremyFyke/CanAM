@@ -17,7 +17,7 @@ subroutine fireenergy (ilg,il1,il2,tot_emit_dom,burnarea,fienrol)
   integer, intent(in)    :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   real, intent(in), dimension(ilg)  :: burnarea        !< total area burned, km^2 \f$[km^2]\f$
   real, intent(in), dimension(ilg)  :: tot_emit_dom    !< fuel (dry organic matter, dom) consumed per area \f$[kg/m^2]\f$
-  real, intent(out), dimension(ilg) :: fienrol         !< fire energy that goes into the plume \f$[joules]\f$
+  real, intent(out), dimension(ilg) :: fienrol         !< fire energy that goes into the plume \f$[J]\f$
   
   ! internal work fields
   integer :: i
@@ -30,7 +30,6 @@ subroutine fireenergy (ilg,il1,il2,tot_emit_dom,burnarea,fienrol)
   ! initialize
   do i = il1, il2
     toten(i) = 0.0
-    fienrol(i) = 0.0
     A(i) = 0.0
   end do
 
@@ -38,7 +37,6 @@ subroutine fireenergy (ilg,il1,il2,tot_emit_dom,burnarea,fienrol)
   do i = il1, il2
     A(i) = 1000.0 * 1000.0 * burnarea(i)     ! convert from km^2 to m^2 
     toten(i) = H * tot_emit_dom(i) * A(i)
-    energy(i) = toten(i)  
     fienrol(i) = 0.15 * toten(i)  ! [CW] see note below.
   end do
   ! Note: not all fire energy goes into the plume. There are 5 other 'compartments' for the fire energy. See

@@ -137,7 +137,7 @@
   real, dimension(ilg,ntrac) :: x2demisa !<
   real, dimension(ilg,ntrac) :: x2demiss !<
   real, dimension(ilg,ntrac) :: x2demisk !<
-  real, dimension(ilg,ntrac) :: x2demisf !<
+  real, dimension(ilg,ntrac) :: x2demisf !< 2D fire emissions \f$[kgC/m^2/sec]\f$
 
   ! Local variables for gas-phase chemistry, when it is turned on.
   real :: prx1, xmmrf
@@ -397,8 +397,8 @@
         call xttemi2(xemis, x2demisa, x2demiss, x2demisk, x2demisf,        &
                      pa%fbbcrow, pa%fairrow, pressg, dshj, zf, zfs, dtadv, &
                      zair, levwf, levair, il1, il2, ilg, ilev, ntrac,      &
-		     zh, ph, phys_options%cffeps_plume, throw, pa%zgrol,   &
-		     pa%fienrol, pa%fabrol)
+		     phys_options%cffeps_plume, throw, pa%zgrol,   &
+		     pa%fienrol, pa%fabrol,zh,ph,shj)
      end if
   end if
 !

@@ -6,7 +6,7 @@
 subroutine xttemi2(xemis, x2demisa, x2demiss, x2demisk, x2demisf, &
                    fbbcrow, fairrow, pressg, dshj, zf, zfs, ztmst, zair, &
                    levwf, levair, il1, il2, ilg, ilev, ntrac, cffeps_plume, &
-		   throw,gp,fienrol,fabrol,zh, ph)
+		   throw,gp,fienrol,fabrol,zh, ph,shj)
   !
   !     * apr 28/2012 - k.vonsalzen/ new version for gcm16:
   !     *               m.lazare.    - initialize llow and lhgh to
@@ -32,6 +32,9 @@ subroutine xttemi2(xemis, x2demisa, x2demiss, x2demisk, x2demisf, &
   !
   real, intent(in), dimension(levair) :: zair  !< Reference heights for aircraft emissions \f$[m]\f$
   real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
+  real, intent(in), dimension(ilg) :: fienrol  !< Fire energy \f$[J]\f$
+  real, intent(in), dimension(ilg) :: fabrol   !< Fire area burned \f$[km^2]\f$
+  real, intent(in), dimension(ilg,ilev)  :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev)  :: throw !< Physics internal field for temperature \f$[K]\f$
   real, intent(in), dimension(ilg,ilev)  :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev)  :: zf !< Variable description\f$[units]\f$
@@ -44,7 +47,7 @@ subroutine xttemi2(xemis, x2demisa, x2demiss, x2demisk, x2demisf, &
   real, intent(in), dimension(ilg,ntrac) :: x2demisa !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ntrac) :: x2demiss !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ntrac) :: x2demisk !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntrac) :: x2demisf !< 2D wildfire emissions\f$[units]\f$
+  real, intent(in), dimension(ilg,ntrac) :: x2demisf !< 2D wildfire emissions\f$[kg/m^2/s]\f$
   real, intent(out), dimension(ilg,ilev,ntrac) :: xemis !< Variable description\f$[units]\f$
   logical, intent(in) :: cffeps_plume !< logical switch to use cffeps fire plume height or not \f$[unitless]\f$
   !==================================================================
@@ -70,7 +73,7 @@ subroutine xttemi2(xemis, x2demisa, x2demiss, x2demisk, x2demisf, &
   real :: zmin
   integer, dimension(ilg) :: llow
   integer, dimension(ilg) :: lhgh
-  real, dimension(ilg) :: pltop 	   ! fire plume top height from cffeps_plume
+  real, dimension(ilg) :: pltop		! fire plume top height from cffeps_plume [m] ![CW]: to do, get it output for validation
   real, dimension(ilg,ilev,ntrac) :: zfire ! fire emissions vertical distribution from cffeps_plume
   !
   !-------------------------------------------------------------------
@@ -134,7 +137,7 @@ subroutine xttemi2(xemis, x2demisa, x2demiss, x2demisk, x2demisf, &
   ! [CW] Fire vertical distribution either from CFFEPS or ...
   if(cffeps_plume) then
      call plumeheight(x2demisf,fienrol,fabrol,throw,gp,pressg, &
-	              il1,il2,ilg,ilev,ntrac,zfire,pltop,zh,ph)	
+	              il1,il2,ilg,ilev,ntrac,zfire,pltop,zh,ph,shj)	
      do l = 1,ilev
        do il = il1,il2
          do n = 1,ntrac

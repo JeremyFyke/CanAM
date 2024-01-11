@@ -265,7 +265,7 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
   real, intent(in)   :: grclarea(ilg) !<
   real   :: reparea !<
   real   :: tot_emit !< sum of all pools to be converted to emissions/aerosols \f$[g c/m2]\f$
-  real   :: tot_emit_dom !< tot_emit \f$[kg dom / m2]\f$
+  real   :: tot_emit_dom(ilg) !< tot_emit of dry organic matter \f$[kg dom / m2]\f$
 
   real          :: hb_interm !<
   real          :: hbratio(ilg) !<
@@ -523,7 +523,7 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
     lterm(i)=0.0            ! lightning fire probability term
     probfire(i)=0.0         ! probability of fire
     fire(i)=0               ! fire, 1 means yes, 0 means no
-    burnarea(i)=0.0         ! total area burned due to fire
+    burnarea(i)=0.0         ! total area burned due to fire (km^2)
     burnfrac(i)=0.0         ! total areal :: fraction burned due to fire
     betmsprd(i)=0.0         ! beta moisture for calculating fire spread rate
     smfunc(i)=0.0           ! soil moisture function used for fire spread rate
@@ -534,7 +534,7 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
     arbn1day(i)=0.0         ! area burned in 1 day, km^2
     areamult(i)=0.0         ! multiplier to find area burned
     vegarea(i)=0.0          ! total vegetated area in a grid cell
-    
+    tot_emit_dom(i)=0.0     ! total emissions of dry organic matter [kg/m^2]
     fienrol(i) = 0.0        ! fire energy
     
     emit_co2(i) = 0.0       ! fire emissions for each species
@@ -952,35 +952,35 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
             !          convert burnt plant matter from carbon to dry organic matter (dom) using
             !          a conversion factor, assume all parts of the plant has the same
             !          ratio of carbon to dry organic matter. units: kg dom / m2
-            tot_emit_dom = tot_emit / c2dom
+            tot_emit_dom(i) = tot_emit / c2dom
 
             !          convert the dom to emissions/aerosols using emissions factors
             !          units: g compound / m2
 
             emit_co2(i) = emit_co2(i) + emif_co2(j) * &
-                          tot_emit_dom * fcancmx(i,j)
+                          tot_emit_dom(i) * fcancmx(i,j)
             emit_co(i) = emit_co(i) + emif_co(j) * &
-                          tot_emit_dom * fcancmx(i,j)
+                          tot_emit_dom(i) * fcancmx(i,j)
             emit_ch4(i) = emit_ch4(i) + emif_ch4(j) * &
-                          tot_emit_dom * fcancmx(i,j)
+                          tot_emit_dom(i) * fcancmx(i,j)
             emit_nmhc(i) = emit_nmhc(i) + emif_nmhc(j) * &
-                            tot_emit_dom * fcancmx(i,j)
+                            tot_emit_dom(i) * fcancmx(i,j)
             emit_h2(i) = emit_h2(i) + emif_h2(j) * &
-                          tot_emit_dom * fcancmx(i,j)
+                          tot_emit_dom(i) * fcancmx(i,j)
             emit_nox(i) = emit_nox(i) + emif_nox(j) * &
-                          tot_emit_dom * fcancmx(i,j)
+                          tot_emit_dom(i) * fcancmx(i,j)
             emit_n2o(i) = emit_n2o(i) + emif_n2o(j) * &
-                          tot_emit_dom * fcancmx(i,j)
+                          tot_emit_dom(i) * fcancmx(i,j)
             emit_pm25(i) = emit_pm25(i) + emif_pm25(j) * &
-                            tot_emit_dom * fcancmx(i,j)
+                            tot_emit_dom(i) * fcancmx(i,j)
             emit_tpm(i) = emit_tpm(i) + emif_tpm(j) * &
-                          tot_emit_dom * fcancmx(i,j)
+                          tot_emit_dom(i) * fcancmx(i,j)
             emit_tc(i) = emit_tc(i) + emif_tc(j) * &
-                          tot_emit_dom * fcancmx(i,j)
+                          tot_emit_dom(i) * fcancmx(i,j)
             emit_oc(i) = emit_oc(i) + emif_oc(j) * &
-                          tot_emit_dom * fcancmx(i,j)
+                          tot_emit_dom(i) * fcancmx(i,j)
             emit_bc(i) = emit_bc(i) + emif_bc(j) * &
-                          tot_emit_dom * fcancmx(i,j)
+                          tot_emit_dom(i) * fcancmx(i,j)
 			
           end if
           !

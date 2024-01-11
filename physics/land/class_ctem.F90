@@ -600,6 +600,8 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real :: factadd
   real :: farea
   integer :: i
+  integer :: ilk
+  integer :: jlk
   integer :: ib
   integer :: j
   integer :: k
@@ -1191,6 +1193,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real :: xdiffus(ilgm) !<
   real :: fracsum(ilgm) !<
   real :: popdin(ilgm) !<
+  real :: facgk(ilgl)
   !
   !     * internal work arrays for ctem passed between classa and classt.
   !
@@ -1329,6 +1332,16 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
     !
     ggeorow=0.
     !
+    do k = 1, nml
+      ilk = ilmos(k)
+      jlk = jlmos(k)
+      if (flndrow(ilk)>0.) then
+        facgk(k) = farerot(ilk,jlk) / flndrow(ilk)
+      else
+        facgk(k) = 0.
+      end if
+    end do
+    
     if (kount==kstart) then
       !
       !          * set various thermal and hydrological :: properties.
@@ -1556,9 +1569,11 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
 !     * do gather of bio2str output fields at succeeding steps.
 !
       do k=1,nml
-        cveggat   (k)=cvegrot   (ilmos(k),jlmos(k))
-        cdebgat   (k)=cdebrot   (ilmos(k),jlmos(k))
-        chumgat   (k)=chumrot   (ilmos(k),jlmos(k))
+        ilk = ilmos(k)
+        jlk = jlmos(k)
+        cveggat   (k)=cvegrot   (ilk,jlk)
+        cdebgat   (k)=cdebrot   (ilk,jlk)
+        chumgat   (k)=chumrot   (ilk,jlk)
       end do
 !
       do j=1,ignd
@@ -1579,29 +1594,35 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
 !
       do l=1,ican
         do k=1,nml
-          calvcgat (k,l)=calvcrot(ilmos(k),jlmos(k),l)
-          calicgat (k,l)=calicrot(ilmos(k),jlmos(k),l)
+          ilk = ilmos(k)
+          jlk = jlmos(k)
+          calvcgat (k,l)=calvcrot(ilk,jlk,l)
+          calicgat (k,l)=calicrot(ilk,jlk,l)
         end do
       end do
 !
       do l=1,ican
         do k=1,nml
-          zolncgat (k,l)=zolncrot(ilmos(k),jlmos(k),l)
-          cmascgat (k,l)=cmascrot(ilmos(k),jlmos(k),l)
-          ailcgat  (k,l)=ailcrot (ilmos(k),jlmos(k),l)
-          paicgat  (k,l)=paicrot (ilmos(k),jlmos(k),l)
-          slaicgat (k,l)=slaicrot(ilmos(k),jlmos(k),l)
+          ilk = ilmos(k)
+          jlk = jlmos(k)
+          zolncgat (k,l)=zolncrot(ilk,jlk,l)
+          cmascgat (k,l)=cmascrot(ilk,jlk,l)
+          ailcgat  (k,l)=ailcrot (ilk,jlk,l)
+          paicgat  (k,l)=paicrot (ilk,jlk,l)
+          slaicgat (k,l)=slaicrot(ilk,jlk,l)
         end do
       end do
 !
       do l=1,ictem
         do k=1,nml
-          ailcggat (k,l)=ailcgrot (ilmos(k),jlmos(k),l)
-          slaigat  (k,l)=slairot  (ilmos(k),jlmos(k),l)
-          ailcbgat (k,l)=ailcbrot (ilmos(k),jlmos(k),l)
-          bmasvgat (k,l)=bmasvrot (ilmos(k),jlmos(k),l)
-          veghgat  (k,l)=veghrot  (ilmos(k),jlmos(k),l)
-          rootdgat (k,l)=rootdrot (ilmos(k),jlmos(k),l)
+          ilk = ilmos(k)
+          jlk = jlmos(k)
+          ailcggat (k,l)=ailcgrot (ilk,jlk,l)
+          slaigat  (k,l)=slairot  (ilk,jlk,l)
+          ailcbgat (k,l)=ailcbrot (ilk,jlk,l)
+          bmasvgat (k,l)=bmasvrot (ilk,jlk,l)
+          veghgat  (k,l)=veghrot  (ilk,jlk,l)
+          rootdgat (k,l)=rootdrot (ilk,jlk,l)
         end do
       end do
     end if ! (kount==kstart)
@@ -1943,199 +1964,186 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
       cfrhrol=0.0
       cfrdrol=0.0
 
-    call ctem (fcancgat,  fsnowgtl,   sandgat,   claygat, &
-                   ican,      ilgm,         1,       nml, &
-                   ignd,     ictem,      iday,   radjgat, &
-               tcanogtl,  tcansgtl,  tbarcgtl, tbarcsgtl, &
-               tbarggtl, tbargsgtl,     tagtl,   dlzwgat, &
-                ancsgtl,   ancggtl,  rmlcsgtl,  rmlcggtl, &
-                zbtwgat, thliqcgtl, thliqggtl, ctmdeltat, &
-                vmodgat,   lghtgat, &
-                tbargtl,     l2max, &
-               nol2pfts,  pfcancmx,  nfcancmx,  lnduseon, &
-              thicecgtl,   sdepgat,  spinfast,  todfcgat, &
-                wetfgat,   wetsgat,    popdin,    dofire, &
-                isndgat,   areagat, &
-!    -------------- inputs used by ctem are above this line ---------
-               stemcgat,  rootcgat,  litrcgat, gleafcgat, &
-              bleafcgat,  soilcgat,  ailcggat,   ailcgat, &
-               zolncgat,  rtctmgat,  rmatcgat,  ailcbgat, &
-               fallhgat,  posphgat,  leafsgat,  growtgat, &
-               lastsgat,  lastrgat, thisylgat,   cveggat, &
-                cdebgat,   chumgat,  stemhgat,   slaigat, &
-               bmasvgat,  cmascgat,  tempcgat,  roothgat, &
-               cfcangat,  calvcgat,  calicgat,   claigat, &
-                cvglgat,   cvgrgat,   cvgsgat, &
-!    -------------- inputs updated by ctem are above this line ------
-                cfnpgat,   cfnegat,  hetrores,   cfrvgat, &
-               soilresp,   cfrmgat,   cfrggat,   cfnbgat, &
-                cfrdgat,   cfrhgat,   cfgpgat,   cffvgat, &
-                cflfgat,   cfhtgat,   veghgat,  rootdgat, &
-                    rml,       rms,       rmr,  tltrleaf, &
-               tltrstem,  tltrroot,  leaflitr,  roottemp, &
-                cbrngat,  probfire,   cflvgat,   cfldgat, &
-                cflhgat,   cffdgat,   cfnlgat,   cfnsgat, &
-                cfnrgat,   ch4hgat,   ch4ngat,   wfragat, &
-                cw1dgat,   cw2dgat,   paicgat,  slaicgat)
-
-!    ---------------- outputs are listed above this line ------------
-!
-    do k=1,nml
-      fcolgat(k) = -1.0*cfnbgat(k)*1.e-6
-    end do
-!
-!   * calculate the diagnostic output results.
-!   * first, determine the number of timesteps to normalize with.
-!   * for now, the ctem fields are only calculated once per
-!   * day, so savectm=1. if we change this later to calculate and
-!   * save every timestep, we need to change to savectm=savebeg.
-!
-!   savectm=savebeg
-    savectm=1.
-!
-    do k=1,nml
-      if (flndrow(ilmos(k))>0.) then
-        farea=farerot(ilmos(k),jlmos(k))/flndrow(ilmos(k))
-      else
-        farea=0.
-      end if
-!
-      cvegrow(ilmos(k))=cvegrow(ilmos(k))+cveggat(k)*farea
-      cdebrow(ilmos(k))=cdebrow(ilmos(k))+cdebgat(k)*farea
-      chumrow(ilmos(k))=chumrow(ilmos(k))+chumgat(k)*farea
-      clairow(ilmos(k))=clairow(ilmos(k))+claigat(k)*farea
-      cfnprow(ilmos(k))=cfnprow(ilmos(k))+cfnpgat(k)*farea*savectm
-      cfnerow(ilmos(k))=cfnerow(ilmos(k))+cfnegat(k)*farea*savectm
-      cfrvrow(ilmos(k))=cfrvrow(ilmos(k))+cfrvgat(k)*farea*savectm
-      cfgprow(ilmos(k))=cfgprow(ilmos(k))+cfgpgat(k)*farea*savectm
-      cfnbrow(ilmos(k))=cfnbrow(ilmos(k))+cfnbgat(k)*farea*savectm
-      cffvrow(ilmos(k))=cffvrow(ilmos(k))+cffvgat(k)*farea*savectm
-      cffdrow(ilmos(k))=cffdrow(ilmos(k))+cffdgat(k)*farea*savectm
-      cflvrow(ilmos(k))=cflvrow(ilmos(k))+cflvgat(k)*farea*savectm
-      cfldrow(ilmos(k))=cfldrow(ilmos(k))+cfldgat(k)*farea*savectm
-      cflhrow(ilmos(k))=cflhrow(ilmos(k))+cflhgat(k)*farea*savectm
-      cbrnrow(ilmos(k))=cbrnrow(ilmos(k))+cbrngat(k)*farea*savectm
-      cfrhrow(ilmos(k))=cfrhrow(ilmos(k))+cfrhgat(k)*farea*savectm
-      cfhtrow(ilmos(k))=cfhtrow(ilmos(k))+cfhtgat(k)*farea*savectm
-      cflfrow(ilmos(k))=cflfrow(ilmos(k))+cflfgat(k)*farea*savectm
-      cfrdrow(ilmos(k))=cfrdrow(ilmos(k))+cfrdgat(k)*farea*savectm
-      cfrgrow(ilmos(k))=cfrgrow(ilmos(k))+cfrggat(k)*farea*savectm
-      cfrmrow(ilmos(k))=cfrmrow(ilmos(k))+cfrmgat(k)*farea*savectm
-      cvglrow(ilmos(k))=cvglrow(ilmos(k))+cvglgat(k)*farea
-      cvgsrow(ilmos(k))=cvgsrow(ilmos(k))+cvgsgat(k)*farea
-      cvgrrow(ilmos(k))=cvgrrow(ilmos(k))+cvgrgat(k)*farea
-      cfnlrow(ilmos(k))=cfnlrow(ilmos(k))+cfnlgat(k)*farea*savectm
-      cfnsrow(ilmos(k))=cfnsrow(ilmos(k))+cfnsgat(k)*farea*savectm
-      cfnrrow(ilmos(k))=cfnrrow(ilmos(k))+cfnrgat(k)*farea*savectm
-      ch4hrow(ilmos(k))=ch4hrow(ilmos(k))+ch4hgat(k)*farea*savectm
-      ch4nrow(ilmos(k))=ch4nrow(ilmos(k))+ch4ngat(k)*farea*savectm
-      wfrarow(ilmos(k))=wfrarow(ilmos(k))+wfragat(k)*farea*savectm
-      cw1drow(ilmos(k))=cw1drow(ilmos(k))+cw1dgat(k)*farea*savectm
-      cw2drow(ilmos(k))=cw2drow(ilmos(k))+cw2dgat(k)*farea*savectm
-      fcolrow(ilmos(k))=fcolrow(ilmos(k))+fcolgat(k)*farea*savectm
-!
-!     additional ctem related cmip6 output
-!
-      clndrow(ilmos(k))=clndrow(ilmos(k)) & ! cland
-                       +(cveggat(k)+cdebgat(k)+chumgat(k))*farea
-
-!
-! sampled fields.  this is to fulfill a request for cmip6 of 3-hourly data.
-! Tricky since CTEM is performed once per day I'll just sample the fields.
-!
-      cfgprol(ilmos(k))=cfgprol(ilmos(k))+cfgpgat(k)*farea
-      cfrvrol(ilmos(k))=cfrvrol(ilmos(k))+cfrvgat(k)*farea
-      cfrhrol(ilmos(k))=cfrhrol(ilmos(k))+cfrhgat(k)*farea
-      cfrdrol(ilmos(k))=cfrdrol(ilmos(k))+cfrdgat(k)*farea
-
-    end do
-!
-    do l=1,ictem
+      call ctem (fcancgat,  fsnowgtl,   sandgat,   claygat, &
+                     ican,      ilgm,         1,       nml, &
+                     ignd,     ictem,      iday,   radjgat, &
+                 tcanogtl,  tcansgtl,  tbarcgtl, tbarcsgtl, &
+                 tbarggtl, tbargsgtl,     tagtl,   dlzwgat, &
+                  ancsgtl,   ancggtl,  rmlcsgtl,  rmlcggtl, &
+                  zbtwgat, thliqcgtl, thliqggtl, ctmdeltat, &
+                  vmodgat,   lghtgat, &
+                  tbargtl,     l2max, &
+                 nol2pfts,  pfcancmx,  nfcancmx,  lnduseon, &
+                thicecgtl,   sdepgat,  spinfast,  todfcgat, &
+                  wetfgat,   wetsgat,    popdin,    dofire, &
+                  isndgat,   areagat, &
+!      -------------- inputs used by ctem are above this line ---------
+                 stemcgat,  rootcgat,  litrcgat, gleafcgat, &
+                bleafcgat,  soilcgat,  ailcggat,   ailcgat, &
+                 zolncgat,  rtctmgat,  rmatcgat,  ailcbgat, &
+                 fallhgat,  posphgat,  leafsgat,  growtgat, &
+                 lastsgat,  lastrgat, thisylgat,   cveggat, &
+                  cdebgat,   chumgat,  stemhgat,   slaigat, &
+                 bmasvgat,  cmascgat,  tempcgat,  roothgat, &
+                 cfcangat,  calvcgat,  calicgat,   claigat, &
+                  cvglgat,   cvgrgat,   cvgsgat, &
+!      -------------- inputs updated by ctem are above this line ------
+                  cfnpgat,   cfnegat,  hetrores,   cfrvgat, &
+                 soilresp,   cfrmgat,   cfrggat,   cfnbgat, &
+                  cfrdgat,   cfrhgat,   cfgpgat,   cffvgat, &
+                  cflfgat,   cfhtgat,   veghgat,  rootdgat, &
+                      rml,       rms,       rmr,  tltrleaf, &
+                 tltrstem,  tltrroot,  leaflitr,  roottemp, &
+                  cbrngat,  probfire,   cflvgat,   cfldgat, &
+                  cflhgat,   cffdgat,   cfnlgat,   cfnsgat, &
+                  cfnrgat,   ch4hgat,   ch4ngat,   wfragat, &
+                  cw1dgat,   cw2dgat,   paicgat,  slaicgat)
+    
+!      ---------------- outputs are listed above this line ------------
+!   
       do k=1,nml
-        if (flndrow(ilmos(k))>0.) then
-          farea=farerot(ilmos(k),jlmos(k))/flndrow(ilmos(k))
-        else
-          farea=0.
-        end if
-!
-        curfrow(ilmos(k),l)=curfrow(ilmos(k),l) + &
-                            fcancgat(k,l)*farea
-
-!       vegfrac - add over all pft fractions and all tiles
-        vegfrow(ilmos(k))=vegfrow(ilmos(k))+ fcancgat(k,l)*farea
+        fcolgat(k) = -1.0*cfnbgat(k)*1.e-6
       end do
-    end do
-!
-!   additional cmip6 output variables all different forms of land cover
-!
-!   THE FOLLOWING IS BASED ON CTEM'S 9 PFTS. IF # OF CTEM PFTS CHANGES
-!   the following will have to be changed too.
-!
-    do k=1,nml
-      if (flndrow(ilmos(k))>0.) then
-        farea=farerot(ilmos(k),jlmos(k))/flndrow(ilmos(k))
-      else
-        farea=0.
-      end if
-!
-      brfrrow(ilmos(k))=1.-vegfrow(ilmos(k))                       ! baresoilfrac
-      c3crrow(ilmos(k))=c3crrow(ilmos(k)) + fcancgat(k,6)*farea    ! cropfracc3
-      c4crrow(ilmos(k))=c4crrow(ilmos(k)) + fcancgat(k,7)*farea    ! cropfracc4
-      crpfrow(ilmos(k))=crpfrow(ilmos(k)) &
-                   + (fcancgat(k,6) + fcancgat(k,7))*farea         ! cropfrac
-      c3grrow(ilmos(k))=c3grrow(ilmos(k)) + fcancgat(k,8)*farea    ! grassfracc3
-      c4grrow(ilmos(k))=c4grrow(ilmos(k)) + fcancgat(k,9)*farea    ! grassfracc4
-      grsfrow(ilmos(k))=grsfrow(ilmos(k)) &
-                   + (fcancgat(k,8) + fcancgat(k,9))*farea         ! grassfrac
-
-      bdtfrow(ilmos(k))=bdtfrow(ilmos(k)) &
-                   + (fcancgat(k,4) + fcancgat(k,5))*farea         ! treefracbdldcd
-      betfrow(ilmos(k))=betfrow(ilmos(k)) + fcancgat(k,3)*farea    ! treefracbdlevg
-      netfrow(ilmos(k))=netfrow(ilmos(k)) + fcancgat(k,1)*farea    ! treefracndlevg
-      ndtfrow(ilmos(k))=ndtfrow(ilmos(k)) + fcancgat(k,2)*farea    ! treefracndldcd
-      treerow(ilmos(k))=treerow(ilmos(k)) + &
-                        (fcancgat(k,1) &
-                         +fcancgat(k,2) &
-                         +fcancgat(k,3) &
-                         +fcancgat(k,4) &
-                         +fcancgat(k,5) &
-                        )*farea                ! treefrac
-
-      c3pfrow(ilmos(k))=c3pfrow(ilmos(k)) + &
-                        (fcancgat(k,1) &
-                         +fcancgat(k,2) &
-                         +fcancgat(k,3) &
-                         +fcancgat(k,4) &
-                         +fcancgat(k,5) &
-                         +fcancgat(k,6) &
-                         +fcancgat(k,8) &
-                        )*farea                ! c3pftfrac
-      c4pfrow(ilmos(k))=c4pfrow(ilmos(k)) + &
-                        (fcancgat(k,7) &
-                         +fcancgat(k,9) &
-                        )*farea                ! c4pftfrac
-    end do
-
-  end if  ! end conditional nml>0
-  !-----------------------------------------------------------------------
-  !
-  if (balcheck) then
+!   
+!     * calculate the diagnostic output results.
+!     * first, determine the number of timesteps to normalize with.
+!     * for now, the ctem fields are only calculated once per
+!     * day, so savectm=1. if we change this later to calculate and
+!     * save every timestep, we need to change to savectm=savebeg.
+!   
+!     savectm=savebeg
+      savectm=1.
+!   
+      do k=1,nml
+        ilk = ilmos(k)
+!   
+        cvegrow(ilk)=cvegrow(ilk)+cveggat(k) * facgk(k)
+        cdebrow(ilk)=cdebrow(ilk)+cdebgat(k) * facgk(k)
+        chumrow(ilk)=chumrow(ilk)+chumgat(k) * facgk(k)
+        clairow(ilk)=clairow(ilk)+claigat(k) * facgk(k)
+        cfnprow(ilk)=cfnprow(ilk)+cfnpgat(k) * facgk(k)*savectm
+        cfnerow(ilk)=cfnerow(ilk)+cfnegat(k) * facgk(k)*savectm
+        cfrvrow(ilk)=cfrvrow(ilk)+cfrvgat(k) * facgk(k)*savectm
+        cfgprow(ilk)=cfgprow(ilk)+cfgpgat(k) * facgk(k)*savectm
+        cfnbrow(ilk)=cfnbrow(ilk)+cfnbgat(k) * facgk(k)*savectm
+        cffvrow(ilk)=cffvrow(ilk)+cffvgat(k) * facgk(k)*savectm
+        cffdrow(ilk)=cffdrow(ilk)+cffdgat(k) * facgk(k)*savectm
+        cflvrow(ilk)=cflvrow(ilk)+cflvgat(k) * facgk(k)*savectm
+        cfldrow(ilk)=cfldrow(ilk)+cfldgat(k) * facgk(k)*savectm
+        cflhrow(ilk)=cflhrow(ilk)+cflhgat(k) * facgk(k)*savectm
+        cbrnrow(ilk)=cbrnrow(ilk)+cbrngat(k) * facgk(k)*savectm
+        cfrhrow(ilk)=cfrhrow(ilk)+cfrhgat(k) * facgk(k)*savectm
+        cfhtrow(ilk)=cfhtrow(ilk)+cfhtgat(k) * facgk(k)*savectm
+        cflfrow(ilk)=cflfrow(ilk)+cflfgat(k) * facgk(k)*savectm
+        cfrdrow(ilk)=cfrdrow(ilk)+cfrdgat(k) * facgk(k)*savectm
+        cfrgrow(ilk)=cfrgrow(ilk)+cfrggat(k) * facgk(k)*savectm
+        cfrmrow(ilk)=cfrmrow(ilk)+cfrmgat(k) * facgk(k)*savectm
+        cvglrow(ilk)=cvglrow(ilk)+cvglgat(k) * facgk(k)
+        cvgsrow(ilk)=cvgsrow(ilk)+cvgsgat(k) * facgk(k)
+        cvgrrow(ilk)=cvgrrow(ilk)+cvgrgat(k) * facgk(k)
+        cfnlrow(ilk)=cfnlrow(ilk)+cfnlgat(k) * facgk(k)*savectm
+        cfnsrow(ilk)=cfnsrow(ilk)+cfnsgat(k) * facgk(k)*savectm
+        cfnrrow(ilk)=cfnrrow(ilk)+cfnrgat(k) * facgk(k)*savectm
+        ch4hrow(ilk)=ch4hrow(ilk)+ch4hgat(k) * facgk(k)*savectm
+        ch4nrow(ilk)=ch4nrow(ilk)+ch4ngat(k) * facgk(k)*savectm
+        wfrarow(ilk)=wfrarow(ilk)+wfragat(k) * facgk(k)*savectm
+        cw1drow(ilk)=cw1drow(ilk)+cw1dgat(k) * facgk(k)*savectm
+        cw2drow(ilk)=cw2drow(ilk)+cw2dgat(k) * facgk(k)*savectm
+        fcolrow(ilk)=fcolrow(ilk)+fcolgat(k) * facgk(k)*savectm
+!   
+!       additional ctem related cmip6 output
+!   
+        clndrow(ilk)=clndrow(ilk) & ! cland
+                         +(cveggat(k)+cdebgat(k)+chumgat(k)) * facgk(k)
+    
+!   
+!   sampled fields.  this is to fulfill a request for cmip6 of 3-hourly data.
+!   Tricky since CTEM is performed once per day I'll just sample the fields.
+!   
+        cfgprol(ilk)=cfgprol(ilk)+cfgpgat(k) * facgk(k)
+        cfrvrol(ilk)=cfrvrol(ilk)+cfrvgat(k) * facgk(k)
+        cfrhrol(ilk)=cfrhrol(ilk)+cfrhgat(k) * facgk(k)
+        cfrdrol(ilk)=cfrdrol(ilk)+cfrdgat(k) * facgk(k)
+    
+      end do
+!   
+      do l=1,ictem
+        do k=1,nml
+         ilk = ilmos(k)
+!   
+          curfrow(ilk,l)=curfrow(ilk,l) + fcancgat(k,l) * facgk(k)
+    
+!         vegfrac - add over all pft fractions and all tiles
+          vegfrow(ilk)=vegfrow(ilk)+ fcancgat(k,l) * facgk(k)
+        end do
+      end do
+!   
+!     additional cmip6 output variables all different forms of land cover
+!   
+!     THE FOLLOWING IS BASED ON CTEM'S 9 PFTS. IF # OF CTEM PFTS CHANGES
+!     the following will have to be changed too.
+!   
+      do k=1,nml
+        ilk = ilmos(k)
+!   
+        brfrrow(ilk)=1.-vegfrow(ilk)                       ! baresoilfrac
+        c3crrow(ilk)=c3crrow(ilk) + fcancgat(k,6) * facgk(k)    ! cropfracc3
+        c4crrow(ilk)=c4crrow(ilk) + fcancgat(k,7) * facgk(k)    ! cropfracc4
+        crpfrow(ilk)=crpfrow(ilk) &
+                     + (fcancgat(k,6) + fcancgat(k,7)) * facgk(k)         ! cropfrac
+        c3grrow(ilk)=c3grrow(ilk) + fcancgat(k,8) * facgk(k)    ! grassfracc3
+        c4grrow(ilk)=c4grrow(ilk) + fcancgat(k,9) * facgk(k)    ! grassfracc4
+        grsfrow(ilk)=grsfrow(ilk) &
+                     + (fcancgat(k,8) + fcancgat(k,9)) * facgk(k)         ! grassfrac
+    
+        bdtfrow(ilk)=bdtfrow(ilk) &
+                     + (fcancgat(k,4) + fcancgat(k,5)) * facgk(k)         ! treefracbdldcd
+        betfrow(ilk)=betfrow(ilk) + fcancgat(k,3) * facgk(k)    ! treefracbdlevg
+        netfrow(ilk)=netfrow(ilk) + fcancgat(k,1) * facgk(k)    ! treefracndlevg
+        ndtfrow(ilk)=ndtfrow(ilk) + fcancgat(k,2) * facgk(k)    ! treefracndldcd
+        treerow(ilk)=treerow(ilk) + &
+                          (fcancgat(k,1) &
+                           +fcancgat(k,2) &
+                           +fcancgat(k,3) &
+                           +fcancgat(k,4) &
+                           +fcancgat(k,5) &
+                          ) * facgk(k)                ! treefrac
+    
+        c3pfrow(ilk)=c3pfrow(ilk) + &
+                          (fcancgat(k,1) &
+                           +fcancgat(k,2) &
+                           +fcancgat(k,3) &
+                           +fcancgat(k,4) &
+                           +fcancgat(k,5) &
+                           +fcancgat(k,6) &
+                           +fcancgat(k,8) &
+                          ) * facgk(k)                ! c3pftfrac
+        c4pfrow(ilk)=c4pfrow(ilk) + &
+                          (fcancgat(k,7) &
+                           +fcancgat(k,9) &
+                          ) * facgk(k)                ! c4pftfrac
+      end do
+    
+    end if  ! end conditional (gmt==daylnt-delt)
+    !-----------------------------------------------------------------------
     !
-    !        * check energy and water balances over the current time step.
-    !
-    call classz (1, ctvstp, ctsstp, ct1stp, ct2stp, ct3stp, &
-                    wtvstp, wtsstp, wtgstp, &
-                    fsgvgat,flgvgat,hfsvgat,hflvgat,hmfvgat,hfcvgat, &
-                    fsgngat,flgngat,hfsngat,hflngat,hmfngat,hfcngat, &
-                    fsgggat,flgggat,hfsggat,hflggat,hmfggat,hfcggat, &
-                    pivfgat,pivlgat,qfvfgat,qfvlgat,rofvgat,wtrvgat, &
-                    pingat, qfngat, rofngat,wtrngat,piggat, qfggat, &
-                    qfvggat,rofgat, wtrggat,mvgat,  wvlgat, wvfgat, &
-                    tvgat,  snogat, wsnogat,tngat,  thlqgat,thicgat, &
-                    hcpsgat,porggat,dlzwgat,tggat,  zpndgat,tpndgat, &
-                    delz,   fcs,    fgs,    fc,     fg, &
-                    1,      nml,    ilgm,   ignd,   kount)
-  end if
+    if (balcheck) then
+      !
+      !        * check energy and water balances over the current time step.
+      !
+      call classz (1, ctvstp, ctsstp, ct1stp, ct2stp, ct3stp, &
+                      wtvstp, wtsstp, wtgstp, &
+                      fsgvgat,flgvgat,hfsvgat,hflvgat,hmfvgat,hfcvgat, &
+                      fsgngat,flgngat,hfsngat,hflngat,hmfngat,hfcngat, &
+                      fsgggat,flgggat,hfsggat,hflggat,hmfggat,hfcggat, &
+                      pivfgat,pivlgat,qfvfgat,qfvlgat,rofvgat,wtrvgat, &
+                      pingat, qfngat, rofngat,wtrngat,piggat, qfggat, &
+                      qfvggat,rofgat, wtrggat,mvgat,  wvlgat, wvfgat, &
+                      tvgat,  snogat, wsnogat,tngat,  thlqgat,thicgat, &
+                      hcpsgat,porggat,dlzwgat,tggat,  zpndgat,tpndgat, &
+                      delz,   fcs,    fgs,    fc,     fg, &
+                      1,      nml,    ilgm,   ignd,   kount)
+    end if
     !=======================================================================
     !        * ensure consistency between sno and {an,rhon}. restrict mask to
     !        * those points which have valid values (rest may be undefined).
@@ -2294,28 +2302,28 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
     !        * coming from lakes and water/ice:
     !
     do k=1,nml
-      farea=farerot(ilmos(k),jlmos(k))
-      znrol  (ilmos(k)) = znrol  (ilmos(k)) + zngat  (k)*farea
-      smltrol(ilmos(k)) = smltrol(ilmos(k)) + smltgat(k)*farea
-      cdhrow (ilmos(k)) = cdhrow (ilmos(k)) + cdhgat (k)*farea
-      cdmrow (ilmos(k)) = cdmrow (ilmos(k)) + cdmgat (k)*farea
-      hfsrol (ilmos(k)) = hfsrol (ilmos(k)) + hfsgat (k)*farea
-      tfxrow (ilmos(k)) = tfxrow (ilmos(k)) + tfxgat (k)*farea
-      hflrol (ilmos(k)) = hflrol (ilmos(k)) + hflgat (k)*farea
-      qfsrol (ilmos(k)) = qfsrol (ilmos(k)) + qfsgat (k)*farea
-      qfxrow (ilmos(k)) = qfxrow (ilmos(k)) + qfxgat (k)*farea
-      efrow  (ilmos(k)) = efrow  (ilmos(k)) + efgat  (k)*farea
-      qgrow  (ilmos(k)) = qgrow  (ilmos(k)) + qggat  (k)*farea
-      sfctrow(ilmos(k)) = sfctrow(ilmos(k)) + sfctgat(k)*farea
-      sfctdrow(ilmos(k)) = sfctdrow(ilmos(k)) + sfctdgat(k)*farea
-      sfcurow(ilmos(k)) = sfcurow(ilmos(k)) + sfcugat(k)*farea
-      sfcvrow(ilmos(k)) = sfcvrow(ilmos(k)) + sfcvgat(k)*farea
-      sfcqrow(ilmos(k)) = sfcqrow(ilmos(k)) + sfcqgat(k)*farea
-      sfchrow(ilmos(k)) = sfchrow(ilmos(k)) + sfchgat(k)*farea
-      fnrow  (ilmos(k)) = fnrow  (ilmos(k)) + fngat  (k)*farea* &
-                               saverad
-      drrow  (ilmos(k)) = drrow  (ilmos(k)) + drgat  (k)*farea* &
-                               saverad
+      ilk = ilmos(k)
+      jlk = jlmos(k)
+      farea=farerot(ilk,jlk)
+      znrol  (ilk) = znrol  (ilk) + zngat  (k)*farea
+      smltrol(ilk) = smltrol(ilk) + smltgat(k)*farea
+      cdhrow (ilk) = cdhrow (ilk) + cdhgat (k)*farea
+      cdmrow (ilk) = cdmrow (ilk) + cdmgat (k)*farea
+      hfsrol (ilk) = hfsrol (ilk) + hfsgat (k)*farea
+      tfxrow (ilk) = tfxrow (ilk) + tfxgat (k)*farea
+      hflrol (ilk) = hflrol (ilk) + hflgat (k)*farea
+      qfsrol (ilk) = qfsrol (ilk) + qfsgat (k)*farea
+      qfxrow (ilk) = qfxrow (ilk) + qfxgat (k)*farea
+      efrow  (ilk) = efrow  (ilk) + efgat  (k)*farea
+      qgrow  (ilk) = qgrow  (ilk) + qggat  (k)*farea
+      sfctrow(ilk) = sfctrow(ilk) + sfctgat(k)*farea
+      sfctdrow(ilk) = sfctdrow(ilk) + sfctdgat(k)*farea
+      sfcurow(ilk) = sfcurow(ilk) + sfcugat(k)*farea
+      sfcvrow(ilk) = sfcvrow(ilk) + sfcvgat(k)*farea
+      sfcqrow(ilk) = sfcqrow(ilk) + sfcqgat(k)*farea
+      sfchrow(ilk) = sfchrow(ilk) + sfchgat(k)*farea
+      fnrow  (ilk) = fnrow  (ilk) + fngat  (k)*farea*saverad
+      drrow  (ilk) = drrow  (ilk) + drgat  (k)*farea*saverad
       !
       !          * energy and water balances and residual.
       !
@@ -2326,8 +2334,8 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
       ! pme      = const*qfxgat(k)+pregat(k)
       !
       factadd  = fsggat(k) + flggat(k) - hfsgat(k) - hflgat(k)
-      begrol (ilmos(k)) = begrol (ilmos(k))+factadd  *farea*saverad
-      !          bwgrol (ilmos(k)) = bwgrol (ilmos(k))+rofgat(k)*farea*saverad
+      begrol (ilk) = begrol (ilk)+factadd  *farea*saverad
+      !          bwgrol (ilk) = bwgrol (ilk)+rofgat(k)*farea*saverad
     end do
     !
     if (switch_gas_chem) then
@@ -2350,106 +2358,89 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
     !
     do l=1,ignd
       do k=1,nml
-        if (flndrow(ilmos(k))>0.) then
-          farea=farerot(ilmos(k),jlmos(k))/flndrow(ilmos(k))
-        else
-          farea=0.
-        end if
+        ilk = ilmos(k)
         !
-        hmfgrow(ilmos(k),l) = hmfgrow(ilmos(k),l) + &
-                              hmfggat(k,l)*farea*saverad
-        hfcgrow(ilmos(k),l) = hfcgrow(ilmos(k),l) + &
-                              hfcggat(k,l)*farea*saverad
-        qfvgrow(ilmos(k),l) = qfvgrow(ilmos(k),l) + &
-                              qfvggat(k,l)*farea*saverad
-        gflxrow(ilmos(k),l) = gflxrow(ilmos(k),l) + &
-                              gflxgat(k,l)*farea*saverad
+        hmfgrow(ilk,l) = hmfgrow(ilk,l) + hmfggat(k,l) * facgk(k) * saverad
+        hfcgrow(ilk,l) = hfcgrow(ilk,l) + hfcggat(k,l) * facgk(k) * saverad
+        qfvgrow(ilk,l) = qfvgrow(ilk,l) + qfvggat(k,l) * facgk(k) * saverad
+        gflxrow(ilk,l) = gflxrow(ilk,l) + gflxgat(k,l) * facgk(k) * saverad
       end do
     end do
 
     do k=1,nml
-      if (flndrow(ilmos(k))>0.) then
-        farea=farerot(ilmos(k),jlmos(k))/flndrow(ilmos(k))
-      else
-        farea=0.
-      end if
+      ilk = ilmos(k)
       factadd  = fsggat(k) + flggat(k) - hfsgat(k) - hflgat(k)
       !
-      fvgrow (ilmos(k))=fvgrow (ilmos(k))+fc     (k)*farea*saverad
-      fvnrow (ilmos(k))=fvnrow (ilmos(k))+fcs    (k)*farea*saverad
-      skygrow(ilmos(k))=skygrow(ilmos(k))+fsvf   (k)*farea*saverad
-      skynrow(ilmos(k))=skynrow(ilmos(k))+fsvfs  (k)*farea*saverad
-      petrow (ilmos(k))=petrow (ilmos(k))+petgat (k)*farea*saverad
-      garow  (ilmos(k))=garow  (ilmos(k))+gagat  (k)*farea*saverad
-      gsnorow(ilmos(k))=gsnorow(ilmos(k))+gsnogat(k)*farea*saverad
-      fsgvrow(ilmos(k))=fsgvrow(ilmos(k))+fsgvgat(k)*farea*saverad
-      fsgnrow(ilmos(k))=fsgnrow(ilmos(k))+fsgngat(k)*farea*saverad
-      fsggrow(ilmos(k))=fsggrow(ilmos(k))+fsgggat(k)*farea*saverad
-      flgvrow(ilmos(k))=flgvrow(ilmos(k))+flgvgat(k)*farea*saverad
-      flgnrow(ilmos(k))=flgnrow(ilmos(k))+flgngat(k)*farea*saverad
-      flggrow(ilmos(k))=flggrow(ilmos(k))+flgggat(k)*farea*saverad
-      hfsvrow(ilmos(k))=hfsvrow(ilmos(k))+hfsvgat(k)*farea*saverad
-      hfsnrow(ilmos(k))=hfsnrow(ilmos(k))+hfsngat(k)*farea*saverad
-      hfsgrow(ilmos(k))=hfsgrow(ilmos(k))+hfsggat(k)*farea*saverad
-      hflvrow(ilmos(k))=hflvrow(ilmos(k))+hflvgat(k)*farea*saverad
-      hflnrow(ilmos(k))=hflnrow(ilmos(k))+hflngat(k)*farea*saverad
-      hflgrow(ilmos(k))=hflgrow(ilmos(k))+hflggat(k)*farea*saverad
-      hmfvrow(ilmos(k))=hmfvrow(ilmos(k))+hmfvgat(k)*farea*saverad
-      hmfnrow(ilmos(k))=hmfnrow(ilmos(k))+hmfngat(k)*farea*saverad
-      hmfnrol(ilmos(k))=hmfnrol(ilmos(k))+hmfngat(k)*farea
-      hfcnrow(ilmos(k))=hfcnrow(ilmos(k))+hfcngat(k)*farea*saverad
-      pivfrow(ilmos(k))=pivfrow(ilmos(k))+pivfgat(k)*farea*saverad
-      pivlrow(ilmos(k))=pivlrow(ilmos(k))+pivlgat(k)*farea*saverad
-      pinrow (ilmos(k))=pinrow (ilmos(k))+pingat (k)*farea*saverad
-      pigrow (ilmos(k))=pigrow (ilmos(k))+piggat (k)*farea*saverad
-      qfgrow (ilmos(k))=qfgrow (ilmos(k))+qfggat (k)*farea*saverad
-      qfnrow (ilmos(k))=qfnrow (ilmos(k))+qfngat (k)*farea*saverad
-      qfvlrow(ilmos(k))=qfvlrow(ilmos(k))+qfvlgat(k)*farea*saverad
-      qfvfrow(ilmos(k))=qfvfrow(ilmos(k))+qfvfgat(k)*farea*saverad
-      rofrow (ilmos(k))=rofrow (ilmos(k))+rofgat (k)*farea*saverad
-      rofrol (ilmos(k))=rofrol (ilmos(k))+rofgat (k)*farea*savebeg
-      roforow(ilmos(k))=roforow(ilmos(k))+rofogat(k)*farea*saverad
-      roforol(ilmos(k))=roforol(ilmos(k))+rofogat(k)*farea*savebeg
-      rofsrow(ilmos(k))=rofsrow(ilmos(k))+rofsgat(k)*farea*saverad
-      rofbrow(ilmos(k))=rofbrow(ilmos(k))+rofbgat(k)*farea*saverad
-      rofvrow(ilmos(k))=rofvrow(ilmos(k))+rofvgat(k)*farea*saverad
-      rofnrow(ilmos(k))=rofnrow(ilmos(k))+rofngat(k)*farea*saverad
-      rovgrow(ilmos(k))=rovgrow(ilmos(k))+rovggat(k)*farea*saverad
-      wtrvrow(ilmos(k))=wtrvrow(ilmos(k))+wtrvgat(k)*farea*saverad
-      wtrnrow(ilmos(k))=wtrnrow(ilmos(k))+wtrngat(k)*farea*saverad
-      wtrgrow(ilmos(k))=wtrgrow(ilmos(k))+wtrggat(k)*farea*saverad
-      wtabrow(ilmos(k))=wtabrow(ilmos(k))+wtabgat(k)*farea
-      ilmorow(ilmos(k))=ilmorow(ilmos(k))+ilmogat(k)*farea
-      uerow  (ilmos(k))=uerow  (ilmos(k))+uegat  (k)*farea*saverad
-      hblrow (ilmos(k))=hblrow (ilmos(k))+hblgat (k)*farea
-      qfslrol(ilmos(k))=qfslrol(ilmos(k))+qfsgat (k)*farea*savebeg
-      beglrol(ilmos(k))=beglrol(ilmos(k))+factadd   *farea*savebeg
-      bwglrol(ilmos(k))=bwglrol(ilmos(k))+rofgat(k) *farea*savebeg
+      fvgrow (ilk)=fvgrow (ilk)+fc     (k) * facgk(k)*saverad
+      fvnrow (ilk)=fvnrow (ilk)+fcs    (k) * facgk(k)*saverad
+      skygrow(ilk)=skygrow(ilk)+fsvf   (k) * facgk(k)*saverad
+      skynrow(ilk)=skynrow(ilk)+fsvfs  (k) * facgk(k)*saverad
+      petrow (ilk)=petrow (ilk)+petgat (k) * facgk(k)*saverad
+      garow  (ilk)=garow  (ilk)+gagat  (k) * facgk(k)*saverad
+      gsnorow(ilk)=gsnorow(ilk)+gsnogat(k) * facgk(k)*saverad
+      fsgvrow(ilk)=fsgvrow(ilk)+fsgvgat(k) * facgk(k)*saverad
+      fsgnrow(ilk)=fsgnrow(ilk)+fsgngat(k) * facgk(k)*saverad
+      fsggrow(ilk)=fsggrow(ilk)+fsgggat(k) * facgk(k)*saverad
+      flgvrow(ilk)=flgvrow(ilk)+flgvgat(k) * facgk(k)*saverad
+      flgnrow(ilk)=flgnrow(ilk)+flgngat(k) * facgk(k)*saverad
+      flggrow(ilk)=flggrow(ilk)+flgggat(k) * facgk(k)*saverad
+      hfsvrow(ilk)=hfsvrow(ilk)+hfsvgat(k) * facgk(k)*saverad
+      hfsnrow(ilk)=hfsnrow(ilk)+hfsngat(k) * facgk(k)*saverad
+      hfsgrow(ilk)=hfsgrow(ilk)+hfsggat(k) * facgk(k)*saverad
+      hflvrow(ilk)=hflvrow(ilk)+hflvgat(k) * facgk(k)*saverad
+      hflnrow(ilk)=hflnrow(ilk)+hflngat(k) * facgk(k)*saverad
+      hflgrow(ilk)=hflgrow(ilk)+hflggat(k) * facgk(k)*saverad
+      hmfvrow(ilk)=hmfvrow(ilk)+hmfvgat(k) * facgk(k)*saverad
+      hmfnrow(ilk)=hmfnrow(ilk)+hmfngat(k) * facgk(k)*saverad
+      hmfnrol(ilk)=hmfnrol(ilk)+hmfngat(k) * facgk(k)
+      hfcnrow(ilk)=hfcnrow(ilk)+hfcngat(k) * facgk(k)*saverad
+      pivfrow(ilk)=pivfrow(ilk)+pivfgat(k) * facgk(k)*saverad
+      pivlrow(ilk)=pivlrow(ilk)+pivlgat(k) * facgk(k)*saverad
+      pinrow (ilk)=pinrow (ilk)+pingat (k) * facgk(k)*saverad
+      pigrow (ilk)=pigrow (ilk)+piggat (k) * facgk(k)*saverad
+      qfgrow (ilk)=qfgrow (ilk)+qfggat (k) * facgk(k)*saverad
+      qfnrow (ilk)=qfnrow (ilk)+qfngat (k) * facgk(k)*saverad
+      qfvlrow(ilk)=qfvlrow(ilk)+qfvlgat(k) * facgk(k)*saverad
+      qfvfrow(ilk)=qfvfrow(ilk)+qfvfgat(k) * facgk(k)*saverad
+      rofrow (ilk)=rofrow (ilk)+rofgat (k) * facgk(k)*saverad
+      rofrol (ilk)=rofrol (ilk)+rofgat (k) * facgk(k)*savebeg
+      roforow(ilk)=roforow(ilk)+rofogat(k) * facgk(k)*saverad
+      roforol(ilk)=roforol(ilk)+rofogat(k) * facgk(k)*savebeg
+      rofsrow(ilk)=rofsrow(ilk)+rofsgat(k) * facgk(k)*saverad
+      rofbrow(ilk)=rofbrow(ilk)+rofbgat(k) * facgk(k)*saverad
+      rofvrow(ilk)=rofvrow(ilk)+rofvgat(k) * facgk(k)*saverad
+      rofnrow(ilk)=rofnrow(ilk)+rofngat(k) * facgk(k)*saverad
+      rovgrow(ilk)=rovgrow(ilk)+rovggat(k) * facgk(k)*saverad
+      wtrvrow(ilk)=wtrvrow(ilk)+wtrvgat(k) * facgk(k)*saverad
+      wtrnrow(ilk)=wtrnrow(ilk)+wtrngat(k) * facgk(k)*saverad
+      wtrgrow(ilk)=wtrgrow(ilk)+wtrggat(k) * facgk(k)*saverad
+      wtabrow(ilk)=wtabrow(ilk)+wtabgat(k) * facgk(k)
+      ilmorow(ilk)=ilmorow(ilk)+ilmogat(k) * facgk(k)
+      uerow  (ilk)=uerow  (ilk)+uegat  (k) * facgk(k)*saverad
+      hblrow (ilk)=hblrow (ilk)+hblgat (k) * facgk(k)
+      qfslrol(ilk)=qfslrol(ilk)+qfsgat (k) * facgk(k)*savebeg
+      beglrol(ilk)=beglrol(ilk)+factadd    * facgk(k)*savebeg
+      bwglrol(ilk)=bwglrol(ilk)+rofgat(k)  * facgk(k)*savebeg
       !
-      rof3hrol(ilmos(k))=rof3hrol(ilmos(k))+ &
-                         rofgat (k)*farea*save3hr
+      rof3hrol(ilk)=rof3hrol(ilk) + rofgat (k) * facgk(k) * save3hr
 
-      qfnrol (ilmos(k))=qfnrol (ilmos(k))+qfngat (k)*farea
-      qfvfrol(ilmos(k))=qfvfrol(ilmos(k))+qfvfgat(k)*farea
+      qfnrol (ilk)=qfnrol (ilk)+qfngat (k) * facgk(k)
+      qfvfrol(ilk)=qfvfrol(ilk)+qfvfgat(k) * facgk(k)
     end do
     !
     !        * calculate wgl/wgf and invariant ignd fields.
     !
     do l=1,ignd
       do k=1,nml
-        if (flndrow(ilmos(k))>0.) then
-          farea=farerot(ilmos(k),jlmos(k))/flndrow(ilmos(k))
-        else
-          farea=0.
-        end if
+        ilk = ilmos(k)
         !
-        dzgrow (ilmos(k),l) = dzgrow (ilmos(k),l)+dlzwgat(k,l)*farea
-        porgrow(ilmos(k),l) = porgrow(ilmos(k),l)+porggat(k,l)*farea
-        fcaprow(ilmos(k),l) = fcaprow(ilmos(k),l)+thfcgat(k,l)*farea
-        wgfrow (ilmos(k),l) = wgfrow (ilmos(k),l)+ &
-                              thicgat(k,l)*dlzwgat(k,l)*rhoice*farea
-        wglrow (ilmos(k),l) = wglrow (ilmos(k),l)+ &
-                              thlqgat(k,l)*dlzwgat(k,l)*rhow*farea
+        dzgrow (ilk,l) = dzgrow (ilk,l)+dlzwgat(k,l) * facgk(k)
+        porgrow(ilk,l) = porgrow(ilk,l)+porggat(k,l) * facgk(k)
+        fcaprow(ilk,l) = fcaprow(ilk,l)+thfcgat(k,l) * facgk(k)
+        wgfrow (ilk,l) = wgfrow (ilk,l)+ &
+                              thicgat(k,l)*dlzwgat(k,l)*rhoice * facgk(k)
+        wglrow (ilk,l) = wglrow (ilk,l)+ &
+                              thlqgat(k,l)*dlzwgat(k,l)*rhow * facgk(k)
       end do
     end do ! loop 410
     !
@@ -2457,14 +2448,10 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
     !
     do l=1,icanp1
       do k=1,nml
-        if (flndrow(ilmos(k))>0.) then
-          farea=farerot(ilmos(k),jlmos(k))/flndrow(ilmos(k))
-        else
-          farea=0.
-        end if
+        ilk = ilmos(k)
         !
-        fcanrow(ilmos(k),l) = fcanrow(ilmos(k),l)+fcangat(k,l)*farea
-        lnz0row(ilmos(k),l) = lnz0row(ilmos(k),l)+lnz0gat(k,l)*farea
+        fcanrow(ilk,l) = fcanrow(ilk,l)+fcangat(k,l) * facgk(k)
+        lnz0row(ilk,l) = lnz0row(ilk,l)+lnz0gat(k,l) * facgk(k)
       end do
     end do ! loop 412
     !
@@ -2475,11 +2462,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
     !        * ponded water stored in thlq(1).
     !
     do k=1,nml
-      if (flndrow(ilmos(k))>0.) then
-        farea=farerot(ilmos(k),jlmos(k))/flndrow(ilmos(k))
-      else
-        farea=0.
-      end if
+      ilk = ilmos(k)
 
       bsf=fg(k)
       if (fcangat(k,1)+fcangat(k,2)>0.75) then
@@ -2491,38 +2474,40 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
       else
         smf=0.
       end if
-      bsfrac (ilmos(k))=bsfrac (ilmos(k)) + bsf       *farea
-      smfrac (ilmos(k))=smfrac (ilmos(k)) + smf       *farea
-      gtrowl (ilmos(k))=gtrowl (ilmos(k)) + gtgat  (k)*farea
-      snorowl(ilmos(k))=snorowl(ilmos(k)) + snogat (k)*farea
-      cdml   (ilmos(k))=cdml   (ilmos(k)) + cdmgat (k)*farea
-      fnrol  (ilmos(k))=fnrol  (ilmos(k)) + fngat  (k)*farea
-      fcrol  (ilmos(k))=fcrol  (ilmos(k)) + fc     (k)*farea
-      fgrol  (ilmos(k))=fgrol  (ilmos(k)) + fg     (k)*farea
-      fcsrol (ilmos(k))=fcsrol (ilmos(k)) + fcs    (k)*farea
-      fgsrol (ilmos(k))=fgsrol (ilmos(k)) + fgs    (k)*farea
+      bsfrac (ilk)=bsfrac (ilk) + bsf        * facgk(k)
+      smfrac (ilk)=smfrac (ilk) + smf        * facgk(k)
+      gtrowl (ilk)=gtrowl (ilk) + gtgat  (k) * facgk(k)
+      snorowl(ilk)=snorowl(ilk) + snogat (k) * facgk(k)
+      cdml   (ilk)=cdml   (ilk) + cdmgat (k) * facgk(k)
+      fnrol  (ilk)=fnrol  (ilk) + fngat  (k) * facgk(k)
+      fcrol  (ilk)=fcrol  (ilk) + fc     (k) * facgk(k)
+      fgrol  (ilk)=fgrol  (ilk) + fg     (k) * facgk(k)
+      fcsrol (ilk)=fcsrol (ilk) + fcs    (k) * facgk(k)
+      fgsrol (ilk)=fgsrol (ilk) + fgs    (k) * facgk(k)
     end do ! loop 415
     !
     do k=1,nml
+      ilk = ilmos(k)
       bsf=fg(k)
       if (fcangat(k,1)+fcangat(k,2)>0.75) then
         bsf=0.
       end if
       !
-      if (bsfrac(ilmos(k))>0.) then
-        farea=bsf/bsfrac(ilmos(k))
+      if (bsfrac(ilk)>0.) then
+        farea=bsf/bsfrac(ilk)
       else
         farea=0.
       end if
       !
-      gtrowbs(ilmos(k)) = gtrowbs(ilmos(k)) + gtrowbsgat(k)*farea
-      vmodsbsk          = sqrt( sfcubsgat(k)**2 + sfcvbsgat(k)**2 &
+      gtrowbs(ilk) = gtrowbs(ilk) + gtrowbsgat(k)*farea
+      vmodsbsk     = sqrt( sfcubsgat(k)**2 + sfcvbsgat(k)**2 &
                                + gustgat(k)**2)
-      vmodsbs(ilmos(k)) = vmodsbs(ilmos(k)) + vmodsbsk     *farea
-      ustarbs(ilmos(k)) = ustarbs(ilmos(k)) + ustarbsgat(k)*farea
+      vmodsbs(ilk) = vmodsbs(ilk) + vmodsbsk     *farea
+      ustarbs(ilk) = ustarbs(ilk) + ustarbsgat(k)*farea
     end do
   end if
   !***********************************************************************
   !     * end land component.
   !***********************************************************************
-end
+  return
+end subroutine class_ctem

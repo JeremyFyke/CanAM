@@ -619,7 +619,6 @@ program canam
   logical :: dofiltr
   real :: dt
   real :: dzg
-  real :: facg
   real :: fc
   real :: fp
   real :: fps
@@ -2146,51 +2145,18 @@ program canam
           wc_bndforc = wc_bndforc + (w2_bndforc - w1_bndforc)
       end if
       !
-      ! * Before saving, calculate land surface fields averaged over mosaic.
+      ! * Before saving, calculate dpthpak averaged over mosaic.
       !
       if (kount<=kstart) then
         !
         ! * Initialize pak output arrays before sum over mosaic.
         !
-        tgpak=0.   ; wglpak=0.  ; wgfpak=0.
-        zpndpak=0. ; tbaspak=0.
-        tvpak=0.   ; wvlpak=0.  ; wvfpak=0.
-        ttpak=0.   ; mvpak=0.   ; wsnopak=0.
         dpthpak=0.
       
         do i=1,lonsl*ilat
           if (flndpak(i)>0.) then
             do m=1,ntld
-              facg=farepat(i,m)/flndpak(i)
-              dpthpak(i) = dpthpak(i) + dpthpat(i,m)*facg
-              zpndpak(i) = zpndpak(i) + zpndpat(i,m)*facg
-              tbaspak(i) = tbaspak(i) + tbaspat(i,m)*facg
-              tvpak  (i) = tvpak  (i) + tvpat  (i,m)*facg
-              wvlpak (i) = wvlpak (i) + wvlpat (i,m)*facg
-              wvfpak (i) = wvfpak (i) + wvfpat (i,m)*facg
-              ttpak  (i) = ttpak  (i) + ttpat  (i,m)*facg
-              mvpak  (i) = mvpak  (i) + mvpat  (i,m)*facg
-              wsnopak(i) = wsnopak(i) + wsnopat(i,m)*facg
-              !
-              do l=1,ignd
-                tgpak (i,l)=tgpak (i,l)+tgpat(i,m,l)*facg
-                !
-                ! * convert {thlq,thic}->{wgl,wgf} using temporary dzg.
-                !
-                if (sandpat(i,m,1)==-4.) then
-                  dzg=delz(l)
-                else if (sandpat(i,m,l)==-3) then
-                  dzg=0.0
-                else if (dpthpat(i,m)>=zbot(l)) then
-                  dzg=delz(l)
-                else if (dpthpat(i,m)<(zbot(l)-delz(l)+rlim)) then
-                  dzg=0.0
-                else
-                  dzg=max(0.05,(dpthpat(i,m)-(zbot(l)-delz(l))))
-                end if
-                wglpak(i,l)=wglpak(i,l)+thlqpat(i,m,l)*dzg*rhow*facg
-                wgfpak(i,l)=wgfpak(i,l)+thicpat(i,m,l)*dzg*rhoice*facg
-              end do
+              dpthpak(i) = dpthpak(i) + dpthpat(i,m) * farepat(i,m)/flndpak(i)
             end do
           end if
         end do

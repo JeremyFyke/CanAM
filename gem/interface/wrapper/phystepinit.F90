@@ -42,6 +42,7 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
   real :: largex
   integer :: ier !<
   integer :: indx !<
+  integer :: m !<
   integer :: n !<
   integer :: nt !<
   !
@@ -49,7 +50,6 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
   real, parameter :: rlim = 0.025    !<
   real, parameter :: tzeroc = 273.16 !< Zero-point temperature, K
   !
-  integer :: m !<
 
   real, dimension(ni) :: gtano !<
   real, pointer, dimension(:) :: gtrot_wat
@@ -518,12 +518,12 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
 !
 !        * land tiles.
 !
-        do m = 1, ntld
-           if (phys_arrays%flndrow(i) > 0.) then
+        if (phys_arrays%flndrow(i) > 0.) then
 !
 !            * set rot fields from initialized read-in row fields (getgg14)
 !            * and above.
 !
+           do m = 1, ntld
               phys_arrays%emisrot(i, m) = 1.
               phys_arrays%csalrot(i, m, 1) = 0.25
               phys_arrays%salbrot(i, m, 1) = 0.25
@@ -551,8 +551,8 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
                  phys_arrays%refrot (i, m) = 0.
                  phys_arrays%bcsnrot(i, m) = 0.
               end if
-           end if
-        end do
+           end do
+        end if
 !
 !        * unresolved lakes.
 !
@@ -655,8 +655,8 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
            phys_arrays%tavrot (i, n) = phys_arrays%tvrot(i, n)
            phys_arrays%qavrot (i, n) = 0.5e-4
            phys_arrays%mvrot  (i, n) = 0.
-     end do
         end do
+     end do
 
      do i = 1, ni
         do n=1,ntld
@@ -675,13 +675,7 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
         phys_arrays%zdetrow(i, 1:ilev) = 0.0
      enddo
 
-     do n = 1, ntrac
-        do k = 1, nk - 1
-           do i = 1, ni
-              phys_arrays%sfrcrol(i, k, n) = 1.0
-           end do
-        end do
-     end do
+     phys_arrays%sfrcrol(:, :, :) = 1.0
   !
   !     * initialize angle to due e-w for gwd launching to zero for agcm.
   !     * this will **not** be true for rcm wrapper !
@@ -748,6 +742,17 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
   !
      ! Initial tracers' surface flux injection array
      phys_arrays%xsfxrow = 0.0
+     
+     ! Aggregate the invariant dpthrot over land tiles
+     phys_arrays%dpthrow = 0.0
+     do i = 1, ni
+        if (phys_arrays%flndrow(i) > 0.0) then
+           do n = 1, ntld
+              phys_arrays%dpthrow(i) = phys_arrays%dpthrow(i) + phys_arrays%dpthrot(i,n) * &
+                                       (phys_arrays%farerot(i,n) / phys_arrays%flndrow(i))
+           end do
+        end if
+     end do
 
   else
 

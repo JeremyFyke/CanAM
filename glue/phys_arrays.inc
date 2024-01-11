@@ -522,9 +522,6 @@ IF_BLOCK(.not. options%use_gem)
   MKARR1DN(qtphrom,          qtphpam,              ILG                   ,  QHM, Monthly-saved vertically-integrated QTPH [Kg/{m2-sec}]                                 ,  p, 0, 0, )
   MKARR1DN(qtptrom,          qtptpam,              ILG                   ,  QTM, Monthly-averaged vertically-integrated QTPT [Kg/{m2-sec}]                              ,  p, 0, 0, )
   MKARR1DN(psrol  ,          pspal,                ILG                   ,  PSL, Instantaneous surface pressure [hPa]                                                   ,  p, 0, 0, )
-IF_BLOCK(PHY_INVARIANTS)
-  MKARR1DN(dpthrow,          dpthpak,              ILG                   , DPTH, Soil layer depth aggregated over {only} land tiles. [m]                                ,  p, 0, 0, )
-IF_BLOCK_END
 IF_BLOCK_END
   !
   !     * land surface scheme arrays.
@@ -589,6 +586,7 @@ IF_BLOCK(PHY_INVARIANTS)
   MKARR3DN(rootrot,          rootpat,              ILG,NTLD,ICAN         , ROOT, Tiled rooting depth {land only} of CLASS canopy type [m]                               ,  p, 1, 3, )
   MKARR3DN(sandrot,          sandpat,              ILG,NTLD,IGND         , SAND, Tiled amount of sand in soil layer {land only} for CLASS [%]                           ,  p, 1, 3, )
   MKARR2DN(dpthrot,          dpthpat,              ILG,NTLD              , DPTT, Tiled soil depth {land only} in soil layer for CLASS [m]                               ,  p, 1, 3, )
+  MKARR1DN(dpthrow,          dpthpak,              ILG                   , DPTH, Soil layer depth aggregated over {only} land tiles. [m]                                ,  p, 0, 0, )
   MKARR2DN(socirot,          socipat,              ILG,NTLD              , SOCI, Tiled {land only} soil colour index [dimensionless]                                    ,  p, 1, 3, )
 IF_BLOCK(options%agcm_classic)
   MKARR2DN(wetfrot,          wetfpat,              ILG,NTLD              , WETF, Specified wetland fraction [fraction]                                                  ,  v, 0, 0, )

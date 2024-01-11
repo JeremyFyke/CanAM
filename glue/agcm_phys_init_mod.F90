@@ -391,21 +391,21 @@ module agcm_phys_init_mod
     !
     ! * calculate monthly saving frequency for current timestep.
     ismon = nmd(imonth) * nint(daylnt / delt)
-    
+    !
+    ! * Ensure that the first timestep of a run is a full radiation calculation.
+    ! * This is necessary since we don't save the intermediate instantaneous
+    ! * radiative fluxes or heating rates in the restart !
+    !
+    if (kount <= kstart .and. (.not. lcsw .or. .not. lclw)) then
+      lcsw = .true.
+      lclw = .true.
+    end if        
     !
     ! * Ensure calculating shortwave radiation if this is a full longwave
     ! * radiation step, since the full longwave radiation calculation requires
     ! * ozone, which is calculated at each shortwave radiation step.
     !
     if (lclw) lcsw = .true.
-    !
-    ! * Abort if first timestep of a run is not a full radiation calculation.
-    ! * This is necessary since we don't save the intermediate instantaneous
-    ! * radiative fluxes or heating rates in the restart !
-    !
-    if (kount <= kstart .and. (.not. lcsw .or. .not. lclw)) then
-      call xit('GCM_PHYS_INIT', -13)
-    endif
     !
     if (interp_ghgts .and. (lsday .or. kount<=kstart)) then
 

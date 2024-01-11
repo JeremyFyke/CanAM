@@ -5,12 +5,15 @@ if (MPI_FOUND)
    set(CMAKE_Fortran_COMPILER ${MPI_Fortran_COMPILER})
 endif()
 
-file(GLOB_RECURSE F_FILES glue/*.F90 physics/*.F90 gem/interface/*.F90 external/COSP/*.F external/PAM/*.F90 external/CanCPL_open/*.F90 physics/atmosphere/clouds/isccp_simulator/*.f)
+file(GLOB_RECURSE CANAM_F_FILES glue/*.F90 physics/*.F90 gem/interface/*.F90 external/COSP/*.F external/PAM/*.F90 external/CanCPL_open/*.F90)
+file(GLOB_RECURSE CLASSIC_F_FILES external/CLASSIC/src/base/*.f90 external/CLASSIC/src/base/*.F90)
+
+set_source_files_properties(${CLASSIC_F_FILES} PROPERTIES COMPILE_OPTIONS "-nostand")
 
 set(CMAKE_Fortran_MODULE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/modules )
 set(PROJECT_INCLUDE_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/gem/include)
 
-add_library(cccmaphy STATIC ${F_FILES})
+add_library(cccmaphy STATIC ${CANAM_F_FILES} ${CLASSIC_F_FILES})
 
 target_compile_definitions(cccmaphy PUBLIC ECCCGEM)
 

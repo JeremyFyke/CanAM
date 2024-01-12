@@ -21,8 +21,8 @@ subroutine plumeheight(x2demisf,fienrol,fabrol,throw,gp,pressg, &
   real, intent(in), dimension(ilg,ilev)  :: shj    !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev)  :: throw    !< Physics internal field for temperature \f$[K]\f$
   real, intent(in), dimension(ilg,ilev)  :: gp !< geopotential height\f$[m^2/s^2]\f$
-  real, intent(in), dimension(ilg,ilev)  :: zh !< altitude \f$[m]\f$
-  real, intent(in), dimension(ilg,ilev)  :: ph !< pressure \f$[hPa]\f$
+  real, intent(in), dimension(ilg,ilev)  :: zh !< altitude at mid-layer \f$[m]\f$
+  real, intent(in), dimension(ilg,ilev)  :: ph !< pressure at mid-layer \f$[hPa]\f$
   real, intent(in), dimension(ilg) :: fienrol        !< fire plume energy (Qt) \f$[J/kg]\f$
   real, intent(in), dimension(ilg) :: fabrol         !< fire area burned \f$[km^2]\f$
   real, intent(in), dimension(ilg) :: pressg         !< surface pressure \f$[mb]\f$
@@ -40,7 +40,8 @@ subroutine plumeheight(x2demisf,fienrol,fabrol,throw,gp,pressg, &
   real :: dz
   real :: ddz
   real :: area		! area burned in m^2
-  real :: Le		! environmental lapse rate [oC m^-1 ] 
+  real :: Le            ! environmental lapse rate [oC/m] 
+  real :: Le1, Le2, Le3, Le4  ! Le for surface to 850,700,500,200, respectively [oC/m] 
   real :: ps		! surface pressure in pa
   real :: q		! energy per unit mass required to modify the atmosphere above the fire plume [J/kg]
   real :: Qatm		! total energy needed to heat plume to dry adiabat [J]
@@ -54,7 +55,6 @@ subroutine plumeheight(x2demisf,fienrol,fabrol,throw,gp,pressg, &
   integer :: ii, i, l, n
   integer :: ref1, ref2, ref3, ref4, ref5
   real, dimension(ilg,ilev) :: alt	! altitude in m
-  real, dimension(ilg,ilev) :: p	! pressure in Pa
   real, dimension(ilg,ilev) :: rho	! air density in [g/m^3]
   real, dimension(ilg,ilev) :: weight	! fraction of total fire emissions in each vertical layer
   real, dimension(ilev)     :: weight_f ! sum of weighting factors for normalization
@@ -76,7 +76,11 @@ subroutine plumeheight(x2demisf,fienrol,fabrol,throw,gp,pressg, &
    end do
  end do 
  ! initalize other variables
- Le = 0.0
+ Le = Ld
+ Le1 = Ld
+ Le2 = Ld
+ Le3 = Ld
+ Le4 = Ld
 
  ! *** Start loop over each horizontal grid ***
  do i = il1,il2
@@ -106,7 +110,7 @@ subroutine plumeheight(x2demisf,fienrol,fabrol,throw,gp,pressg, &
    do l=1,ilev
      ! air density, rho, in kg/m^3
      if (throw(i,l) > 0.0) then
-       rho(i,l) = ph(i,l)/(rgasd * throw(i,l))
+       rho(i,l) = ph(i,l)*100/(rgasd * throw(i,l))  ! multiply ph in hPa by 100 to get in Pa
      else
        rho(i,l) = 0.0
      end if
@@ -120,39 +124,25 @@ subroutine plumeheight(x2demisf,fienrol,fabrol,throw,gp,pressg, &
    do l = 1, ilev
       alt(i,l) = gp(i,l) / grav
    end do 
-   
-   ! calculate the pressure in Pa from pressg: <-- since ph was messed
-   do l = 1,ilev
-      p(i,l) = shj(i,l)*pressg(i)
-   end do     
+       
    
    ! Calculate the environmental lapse rate at several reference altitude layers (ref2-5) 
-   ! To start, just surface to 850 hPa. Will put in a decision tree for Le later.
-   !
-   ! Debugging:
-  ! write(*,*) 'alt=',alt(i,:)
-  ! write(*,*) 'zh (should be same as alt)=',zh(i,:) 
-  ! yes, confirmed that they are close (might be diff between mid-layer vs edge)
-  ! write(*,*) 'pressure, p=',p(i,:) ! 
-  ! write(*,*) 'ph (should be same as p)=',ph(i,:) ! correct in Pa
-  ! yes, confirmed that they are the same.
-  ! write(*,*) 'ref 1 and ref 2=',ref1,ref2
-  ! confirmed that ref 1 and ref 2 were different.
-
    if ((alt(i,ref2) - alt(i,ref1)) /= 0.0) then
-     Le = (throw(i,ref2) - throw(i,ref1)) / (alt(i,ref2) - alt(i,ref1))
-   else 
-     Le = Ld  ! Set Le to non-zero value to avoid division by zero.  
+      Le1 = (throw(i,ref2) - throw(i,ref1)) / (alt(i,ref2) - alt(i,ref1)) ! Le from surface to 850hPa
+      Le2 = (throw(i,ref3) - throw(i,ref1)) / (alt(i,ref3) - alt(i,ref1)) ! Le from surface to 700hPa
+      Le3 = (throw(i,ref4) - throw(i,ref1)) / (alt(i,ref4) - alt(i,ref1)) ! Le from surface to 500hPa
+      Le4 = (throw(i,ref5) - throw(i,ref1)) / (alt(i,ref5) - alt(i,ref1)) ! Le from surface to 200hPa
    end if
    
   ! *** Calculate the fire plume injection height,pltop, from fire energy (fienrol) in meters ***
   ! From Anderson et al (2011)
-!/* 1.
+!/* 1. a.
       dz = 1000.0    ! // first guest at height, in m
       ddz = 1000.0   ! // step used in the iterative process
-
+      Le = Le1       ! // first try, set Le to Le1
       ii = 0
       do while (ii < imax .and. abs(ddz) >= 1.0)
+
 
 !/* 2.a. Calculate the energy per unit mass needed to heat plume to dry adiabat*/
          if (tsurf(i) > 0.0) then
@@ -186,6 +176,14 @@ subroutine plumeheight(x2demisf,fienrol,fabrol,throw,gp,pressg, &
             dz = dz + ddz
          end if
 
+         ! decision tree on Le calculation         
+	 if (dz>2000.) then
+	   Le = Le2
+	 else if (dz>4000.) then
+	   Le = Le3
+	 else if (dz>6000.) then
+	   Le = Le4
+	 end if
          ii = ii + 1
 !/* 3.g. Repeat calculations until the height-step size is less than a metre */
             !/* expect this to converge to within less than a metre */      

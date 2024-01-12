@@ -18,10 +18,9 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
   use intervals,      only : lsday_prev
   use phybus
 
-  use phy_options, only: debug_mem_L
-  use phymem, only: phymeta, phyvar, pbuslist, phymem_find, PHY_DBUSIDX, PHY_VBUSIDX
+  use phymem,         only : phymem_getptr1d, phymem_getptr2d, phymem_getptr3d, &
+                             phymem_find 
   use, intrinsic :: iso_fortran_env, only: INT64
-  use debug_mod, only: assert_not_naninf
 
   implicit none
 
@@ -52,130 +51,82 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
   !
 
   real, dimension(ni) :: gtano !<
-  real, pointer, dimension(:) :: gtrot_wat
+  real, pointer, contiguous, dimension(:) :: gtrot_wat
+  real, dimension(ni) :: wrk_array_1d
   !
 #include <rmnlib_basics.hf>
   include "phyinput.inc"
 
-  integer           :: ivar
-
-  type(phyvar),  target  :: myphyvar(1)
-  type(phymeta), pointer :: vmeta
-  real, pointer, dimension(:,:) :: tmp1, tmp2
-
-  IF_DEBUG: if (debug_mem_L) then
-
-    !# Init diag level of dyn bus (copy down) if var not read
-    !# this is needed in debug mode since the bus is init with NaN
-    !# It needs to be done at kount==0 and at every restart
-         do ivar = 1, pbuslist(PHY_DBUSIDX)%nvars
-            vmeta => pbuslist(PHY_DBUSIDX)%meta(ivar)
-            if (any(vmeta%vname == phyinread_list_s(1:phyinread_n))) cycle
-            if (vmeta%nk < nk) cycle
-            !#TODO: adapt for 4D vars (ni,nk,fmul,nj)
-            tmp1(1:ni,1:nk) => vmeta%bptr(vmeta%i0:vmeta%in,trnch)
-            if (RMN_IS_OK(assert_not_naninf(tmp1(:,nk)))) cycle
-            if (any(vmeta%vname == (/"pw_gz:m", "pw_wz:p"/)).or.&
-                 vmeta%vname(1:3) == "tr/") then
-               tmp1(:,nk) = 0
-            else
-               tmp1(:,nk) = tmp1(:,nk-1)
-            endif
-         enddo
-
-         !# Reset Vol bus var to zero if var not read
-         !# this is needed in debug mode since the bus is init with NaN
-         do ivar = 1, pbuslist(PHY_VBUSIDX)%nvars
-            vmeta => pbuslist(PHY_VBUSIDX)%meta(ivar)
-            if (.not.any(vmeta%vname == phyinread_list_s(1:phyinread_n))) &
-                 vmeta%bptr(vmeta%i0:vmeta%in,trnch) = 0.
-         enddo
-
-         !#TODO: check that memgap is still filled with NANs on all buses
-      endif IF_DEBUG
-
   ! Check that the (stratospheric aerosols) fields have been read into the entry bus before assigning them
   if (options%explvol .and. ivtau == 2 .and. any(phyinread_list_S == 'swe1_row')) then
-     phys_arrays%sw_ext_sa_rol(:, :, 1) = read_ent_bus_2d('SWE1_ROW', ni, levsa, trnch)
-     phys_arrays%sw_ext_sa_rol(:, :, 2) = read_ent_bus_2d('SWE2_ROW', ni, levsa, trnch)
-     phys_arrays%sw_ext_sa_rol(:, :, 3) = read_ent_bus_2d('SWE3_ROW', ni, levsa, trnch)
-     phys_arrays%sw_ext_sa_rol(:, :, 4) = read_ent_bus_2d('SWE4_ROW', ni, levsa, trnch)
+     phys_arrays%sw_ext_sa_rol(:, :, 1) = read_phybus_2d('SWE1_ROW', 'E', ni, levsa, trnch)
+     phys_arrays%sw_ext_sa_rol(:, :, 2) = read_phybus_2d('SWE2_ROW', 'E', ni, levsa, trnch)
+     phys_arrays%sw_ext_sa_rol(:, :, 3) = read_phybus_2d('SWE3_ROW', 'E', ni, levsa, trnch)
+     phys_arrays%sw_ext_sa_rol(:, :, 4) = read_phybus_2d('SWE4_ROW', 'E', ni, levsa, trnch)
 
-     phys_arrays%sw_ssa_sa_rol(:, :, 1) = read_ent_bus_2d('SWS1_ROW', ni, levsa, trnch)
-     phys_arrays%sw_ssa_sa_rol(:, :, 2) = read_ent_bus_2d('SWS2_ROW', ni, levsa, trnch)
-     phys_arrays%sw_ssa_sa_rol(:, :, 3) = read_ent_bus_2d('SWS3_ROW', ni, levsa, trnch)
-     phys_arrays%sw_ssa_sa_rol(:, :, 4) = read_ent_bus_2d('SWS4_ROW', ni, levsa, trnch)
+     phys_arrays%sw_ssa_sa_rol(:, :, 1) = read_phybus_2d('SWS1_ROW', 'E', ni, levsa, trnch)
+     phys_arrays%sw_ssa_sa_rol(:, :, 2) = read_phybus_2d('SWS2_ROW', 'E', ni, levsa, trnch)
+     phys_arrays%sw_ssa_sa_rol(:, :, 3) = read_phybus_2d('SWS3_ROW', 'E', ni, levsa, trnch)
+     phys_arrays%sw_ssa_sa_rol(:, :, 4) = read_phybus_2d('SWS4_ROW', 'E', ni, levsa, trnch)
 
-     phys_arrays%sw_g_sa_rol(:, :, 1) = read_ent_bus_2d('SWG1_ROW', ni, levsa, trnch)
-     phys_arrays%sw_g_sa_rol(:, :, 2) = read_ent_bus_2d('SWG2_ROW', ni, levsa, trnch)
-     phys_arrays%sw_g_sa_rol(:, :, 3) = read_ent_bus_2d('SWG3_ROW', ni, levsa, trnch)
-     phys_arrays%sw_g_sa_rol(:, :, 4) = read_ent_bus_2d('SWG4_ROW', ni, levsa, trnch)
+     phys_arrays%sw_g_sa_rol(:, :, 1) = read_phybus_2d('SWG1_ROW', 'E', ni, levsa, trnch)
+     phys_arrays%sw_g_sa_rol(:, :, 2) = read_phybus_2d('SWG2_ROW', 'E', ni, levsa, trnch)
+     phys_arrays%sw_g_sa_rol(:, :, 3) = read_phybus_2d('SWG3_ROW', 'E', ni, levsa, trnch)
+     phys_arrays%sw_g_sa_rol(:, :, 4) = read_phybus_2d('SWG4_ROW', 'E', ni, levsa, trnch)
 
-     phys_arrays%lw_ext_sa_rol(:, :, 1) = read_ent_bus_2d('LWE1_ROW', ni, levsa, trnch)
-     phys_arrays%lw_ext_sa_rol(:, :, 2) = read_ent_bus_2d('LWE2_ROW', ni, levsa, trnch)
-     phys_arrays%lw_ext_sa_rol(:, :, 3) = read_ent_bus_2d('LWE3_ROW', ni, levsa, trnch)
-     phys_arrays%lw_ext_sa_rol(:, :, 4) = read_ent_bus_2d('LWE4_ROW', ni, levsa, trnch)
-     phys_arrays%lw_ext_sa_rol(:, :, 5) = read_ent_bus_2d('LWE5_ROW', ni, levsa, trnch)
-     phys_arrays%lw_ext_sa_rol(:, :, 6) = read_ent_bus_2d('LWE6_ROW', ni, levsa, trnch)
-     phys_arrays%lw_ext_sa_rol(:, :, 7) = read_ent_bus_2d('LWE7_ROW', ni, levsa, trnch)
-     phys_arrays%lw_ext_sa_rol(:, :, 8) = read_ent_bus_2d('LWE8_ROW', ni, levsa, trnch)
-     phys_arrays%lw_ext_sa_rol(:, :, 9) = read_ent_bus_2d('LWE9_ROW', ni, levsa, trnch)
-
-     phys_arrays%lw_ssa_sa_rol(:, :, 1) = read_ent_bus_2d('LWS1_ROW', ni, levsa, trnch)
-     phys_arrays%lw_ssa_sa_rol(:, :, 2) = read_ent_bus_2d('LWS2_ROW', ni, levsa, trnch)
-     phys_arrays%lw_ssa_sa_rol(:, :, 3) = read_ent_bus_2d('LWS3_ROW', ni, levsa, trnch)
-     phys_arrays%lw_ssa_sa_rol(:, :, 4) = read_ent_bus_2d('LWS4_ROW', ni, levsa, trnch)
-     phys_arrays%lw_ssa_sa_rol(:, :, 5) = read_ent_bus_2d('LWS5_ROW', ni, levsa, trnch)
-     phys_arrays%lw_ssa_sa_rol(:, :, 6) = read_ent_bus_2d('LWS6_ROW', ni, levsa, trnch)
-     phys_arrays%lw_ssa_sa_rol(:, :, 7) = read_ent_bus_2d('LWS7_ROW', ni, levsa, trnch)
-     phys_arrays%lw_ssa_sa_rol(:, :, 8) = read_ent_bus_2d('LWS8_ROW', ni, levsa, trnch)
-     phys_arrays%lw_ssa_sa_rol(:, :, 9) = read_ent_bus_2d('LWS9_ROW', ni, levsa, trnch)
+     phys_arrays%lw_ext_sa_rol(:, :, 1) = read_phybus_2d('LWE1_ROW', 'E', ni, levsa, trnch)
+     phys_arrays%lw_ext_sa_rol(:, :, 2) = read_phybus_2d('LWE2_ROW', 'E', ni, levsa, trnch)
+     phys_arrays%lw_ext_sa_rol(:, :, 3) = read_phybus_2d('LWE3_ROW', 'E', ni, levsa, trnch)
+     phys_arrays%lw_ext_sa_rol(:, :, 4) = read_phybus_2d('LWE4_ROW', 'E', ni, levsa, trnch)
+     phys_arrays%lw_ext_sa_rol(:, :, 5) = read_phybus_2d('LWE5_ROW', 'E', ni, levsa, trnch)
+     phys_arrays%lw_ext_sa_rol(:, :, 6) = read_phybus_2d('LWE6_ROW', 'E', ni, levsa, trnch)
+     phys_arrays%lw_ext_sa_rol(:, :, 7) = read_phybus_2d('LWE7_ROW', 'E', ni, levsa, trnch)
+     phys_arrays%lw_ext_sa_rol(:, :, 8) = read_phybus_2d('LWE8_ROW', 'E', ni, levsa, trnch)
+     phys_arrays%lw_ext_sa_rol(:, :, 9) = read_phybus_2d('LWE9_ROW', 'E', ni, levsa, trnch)
+                                                
+     phys_arrays%lw_ssa_sa_rol(:, :, 1) = read_phybus_2d('LWS1_ROW', 'E', ni, levsa, trnch)
+     phys_arrays%lw_ssa_sa_rol(:, :, 2) = read_phybus_2d('LWS2_ROW', 'E', ni, levsa, trnch)
+     phys_arrays%lw_ssa_sa_rol(:, :, 3) = read_phybus_2d('LWS3_ROW', 'E', ni, levsa, trnch)
+     phys_arrays%lw_ssa_sa_rol(:, :, 4) = read_phybus_2d('LWS4_ROW', 'E', ni, levsa, trnch)
+     phys_arrays%lw_ssa_sa_rol(:, :, 5) = read_phybus_2d('LWS5_ROW', 'E', ni, levsa, trnch)
+     phys_arrays%lw_ssa_sa_rol(:, :, 6) = read_phybus_2d('LWS6_ROW', 'E', ni, levsa, trnch)
+     phys_arrays%lw_ssa_sa_rol(:, :, 7) = read_phybus_2d('LWS7_ROW', 'E', ni, levsa, trnch)
+     phys_arrays%lw_ssa_sa_rol(:, :, 8) = read_phybus_2d('LWS8_ROW', 'E', ni, levsa, trnch)
+     phys_arrays%lw_ssa_sa_rol(:, :, 9) = read_phybus_2d('LWS9_ROW', 'E', ni, levsa, trnch)
   end if
 
   if (kount /= 0) then
      if (cplocn_l) then
      ! Load the Snow water over sea ice  received from the coupler
-        ier = phymem_find(myphyvar, 'CPL_SNO', F_npath='V', F_bpath='P', &
-                          F_quiet=.true., F_shortmatch=.false.)
-        vmeta => myphyvar(1)%meta
+        wrk_array_1d = read_phybus_1d('CPL_SNO', 'P', ni, trnch)
         do i = 1, ni
            if (phys_arrays%farerot(i, iosic) > 0.0) then
-              phys_arrays%snorot(i, iosic) = vmeta%bptr(vmeta%i0 + i - 1, trnch)
+              phys_arrays%snorot(i, iosic) = wrk_array_1d(i)
            end if
         end do
 
      ! Load the SST received from the coupler
-        ier = phymem_find(myphyvar, 'CPL_SST', F_npath='V', F_bpath='P', &
-                          F_quiet=.true., F_shortmatch=.false.)
+        wrk_array_1d = read_phybus_1d('CPL_SST', 'P', ni, trnch)
      else
      ! Load the SST read from input from the permanent bus after initial time (for non-coupled runs)
-        ier = phymem_find(myphyvar, 'WRK_SST', F_npath='V', F_bpath='P', &
-                          F_quiet=.true., F_shortmatch=.false.)
+        wrk_array_1d = read_phybus_1d('WRK_SST', 'P', ni, trnch)
      end if
-     vmeta => myphyvar(1)%meta
      do i = 1, ni
         if (phys_arrays%farerot(i, iowat) > 0.0) then
-           phys_arrays%gtrot(i, iowat) = vmeta%bptr(vmeta%i0 + i - 1, trnch)
+           phys_arrays%gtrot(i, iowat) = wrk_array_1d(i)
         end if
      end do
   end if
 
   if (kount == 0) then
      ! Load sicrow and sicnrow from the entry bus at initial time
-     ier = phymem_find(myphyvar, 'SIC_ENT', F_npath='V', F_bpath='E', &
-                          F_quiet=.true., F_shortmatch=.false.)
-     vmeta => myphyvar(1)%meta
-     phys_arrays%sicrow(1:ni) = vmeta%bptr(vmeta%i0:vmeta%in, trnch)
+     phys_arrays%sicrow(1:ni) = read_phybus_1d('SIC_ENT', 'E', ni, trnch)
 
-     ier = phymem_find(myphyvar, 'SICN_ENT', F_npath='V', F_bpath='E', &
-                          F_quiet=.true., F_shortmatch=.false.)
-     vmeta => myphyvar(1)%meta
-     phys_arrays%sicnrow(1:ni) = vmeta%bptr(vmeta%i0:vmeta%in, trnch)
+     phys_arrays%sicnrow(1:ni) = read_phybus_1d('SICN_ENT', 'E', ni, trnch)
 
      if (lndcvrmod == 12345) then
         ! Load initial PREFROT and NEWFROT from the entry bus at initial time
-!        phys_arrays%prefrot = read_ent_bus_3d('FCNP_ENT', ni, ntld, ictem, trnch)
-        phys_arrays%newfrot = read_ent_bus_3d('FRAC_ENT', ni, ntld, ictem, trnch)
+        phys_arrays%newfrot = read_phybus_3d('FRAC_ENT', 'E', ni, ntld, ictem, trnch)
      else
         phys_arrays%newfrot(:, :, :) = phys_arrays%prefrot(:, :, :)
      end if
@@ -759,7 +710,7 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
      if (gmt == 0. .and. lndcvrmod == 12345 .and. &
          iday == lndcvr_mid_month_days(month)) then
         phys_arrays%prefrot(:, :, :) = phys_arrays%newfrot(:, :, :)
-        phys_arrays%newfrot = read_ent_bus_3d('FRAC_ENT', ni, ntld, ictem, trnch)
+        phys_arrays%newfrot = read_phybus_3d('FRAC_ENT', 'E', ni, ntld, ictem, trnch)
      end if
 
   end if
@@ -778,65 +729,74 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
 
  contains
 
- function read_ent_bus_2d(fieldname, ni, nlev, jlat) result(array2d)
+ function read_phybus_1d(fieldname, wbpath, ni, jlat) result(array1d)
+    implicit none
+
+    integer,          intent(in) :: ni
+    integer,          intent(in) :: jlat
+    character(len=1), intent(in) :: wbpath
+    character(len=*), intent(in) :: fieldname
+
+    real, dimension(ni) :: array1d
+    real, pointer, contiguous, dimension(:) :: wrk_ptr1d
+    integer, dimension(1) :: phy_idxvlist  !# List of indices in pvarlist for var matching provided params
+
+    ier = phymem_find(phy_idxvlist, trim(fieldname), F_npath='V', F_bpath=wbpath, &
+                      F_quiet=.true., F_shortmatch=.false.)
+    if (ier < 0) then
+       call xit('READ_PHYBUS_1D', -1)
+    end if
+    ier = phymem_getptr1d(wrk_ptr1d, phy_idxvlist(1), jlat)
+    array1d(1:ni) = wrk_ptr1d(:)
+
+ end function read_phybus_1d
+
+ function read_phybus_2d(fieldname, wbpath, ni, nlev, jlat) result(array2d)
     implicit none
 
     integer,          intent(in) :: ni
     integer,          intent(in) :: nlev
     integer,          intent(in) :: jlat
+    character(len=1), intent(in) :: wbpath
     character(len=*), intent(in) :: fieldname
 
     real, dimension(ni, nlev) :: array2d
-    integer :: icnt, ier, ii, kk
+    real, pointer, contiguous, dimension(:, :) :: wrk_ptr2d
+    integer, dimension(1) :: phy_idxvlist  !# List of indices in pvarlist for var matching provided params
 
-    ier = phymem_find(myphyvar, trim(fieldname), F_npath='V', F_bpath='E', &
+    ier = phymem_find(phy_idxvlist, trim(fieldname), F_npath='V', F_bpath=wbpath, &
                       F_quiet=.true., F_shortmatch=.false.)
     if (ier < 0) then
-       call xit('READ_ENT_BUS_2D', -1)
+       call xit('READ_PHYBUS_2D', -1)
     end if
+    ier = phymem_getptr2d(wrk_ptr2d, phy_idxvlist(1), jlat)
+    array2d(1:ni, 1:nlev) = wrk_ptr2d(:, :)
 
-    vmeta => myphyvar(1)%meta
-!    array2d(1:ni, 1:nlev) = vmeta%bptr(vmeta%i0:vmeta%in, jlat)
-    icnt = 0
-    do kk = 1, nlev
-       do ii = 1, ni
-          array2d(ii, kk) = vmeta%bptr(vmeta%i0 + icnt, jlat)
-          icnt = icnt + 1
-       end do
-    end do
+ end function read_phybus_2d
 
- end function read_ent_bus_2d
-
- function read_ent_bus_3d(fieldname, ni, ndim1, ndim2, jlat) result(array3d)
+ function read_phybus_3d(fieldname, wbpath, ni, ndim1, ndim2, jlat) result(array3d)
     implicit none
 
     integer,          intent(in) :: ni
     integer,          intent(in) :: ndim1
     integer,          intent(in) :: ndim2
     integer,          intent(in) :: jlat
+    character(len=1), intent(in) :: wbpath
     character(len=*), intent(in) :: fieldname
 
     real, dimension(ni, ndim1, ndim2) :: array3d
-    integer :: icnt, ier, ii, jj, kk
+    real, pointer, contiguous, dimension(:, :, :) :: wrk_ptr3d
+    integer, dimension(1) :: phy_idxvlist  !# List of indices in pvarlist for var matching provided params
 
-    ier = phymem_find(myphyvar, trim(fieldname), F_npath='V', F_bpath='E', &
+    ier = phymem_find(phy_idxvlist, trim(fieldname), F_npath='V', F_bpath=wbpath, &
                       F_quiet=.true., F_shortmatch=.false.)
     if (ier < 0) then
-       call xit('READ_ENT_BUS_3D', -1)
+       call xit('READ_PHYBUS_3D', -1)
     end if
+    ier = phymem_getptr3d(wrk_ptr3d, phy_idxvlist(1), jlat)
+    array3d(1:ni, 1:ndim1, 1:ndim2) = wrk_ptr3d(:, :, :)
 
-    vmeta => myphyvar(1)%meta
-    icnt = 0
-    do kk = 1, ndim2
-       do jj = 1, ndim1
-          do ii = 1, ni
-             array3d(ii, jj, kk) = vmeta%bptr(vmeta%i0 + icnt, jlat)
-             icnt = icnt + 1
-          end do
-       end do
-    end do
-
- end function read_ent_bus_3d
+ end function read_phybus_3d
 
 end subroutine phystepinit
 !> \file

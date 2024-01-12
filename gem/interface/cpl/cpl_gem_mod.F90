@@ -433,7 +433,7 @@ module cpl_gem_mod
     endif
   end subroutine yy_global_split
 
-  subroutine scatter_grid_fld(lcl_fld, grid_fld, ierr)
+  subroutine scatter_grid_fld_no_rma(lcl_fld, grid_fld, ierr)
     !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     ! Assuming the temp storage space holds a grid field
     !   scatter it into local fields for every mpi process
@@ -517,9 +517,9 @@ module cpl_gem_mod
     ! Cleanup
     !~~~~~~~~~
     deallocate(work_space)
-  end subroutine scatter_grid_fld
+  end subroutine scatter_grid_fld_no_rma
 
-  subroutine scatter_grid_fld_rma(lcl_fld, grid_fld, ierr)
+  subroutine scatter_grid_fld(lcl_fld, grid_fld, ierr)
     !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     ! Assuming the temp storage space holds a grid field
     !   scatter it into local fields for every mpi process
@@ -599,7 +599,7 @@ module cpl_gem_mod
             end do
         end do
     end if
-  end subroutine scatter_grid_fld_rma
+  end subroutine scatter_grid_fld
 
   subroutine gather_grid_fld(grd_fld, lcl_fld, ierr)
    implicit none

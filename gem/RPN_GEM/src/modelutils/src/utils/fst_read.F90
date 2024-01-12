@@ -101,7 +101,7 @@ contains
       integer :: i,istat,keylist(NMAX),nkeys,keys2(NMAX),nkeys2,&
            datevfuzz,fuzzopr,min_time_res
       integer(INT64) :: dist64, dist064
-      integer :: ni1,nj1,nk1, datev, datev0, searchdate, &
+      integer :: ni1,nj1,nk1, datev, datev0, searchdate, searchyear, &
            dateo,deet,npas,nbits, datyp, ip1, ip2, ip3, &
            ig1, ig2, ig3, ig4, swa, lng, dltf, ubc, extra1, extra2, extra3
 !!$      real :: zp1
@@ -129,8 +129,9 @@ contains
 
       searchdate = F_datev
       min_time_res = FST_MIN_TIME_RES
-      if (searchdate >= 0) then
-         if (cmcdate_year(searchdate) <= 1980) &
+      if (searchdate /= RMN_ERR) then
+         searchyear = cmcdate_year(searchdate)
+         if ((searchyear <= 1980) .or. (searchyear >= 2236)) &
               min_time_res = FST_MIN_TIME_RES_PRE80
          select case(fuzzopr)
          case(FST_FIND_GT)

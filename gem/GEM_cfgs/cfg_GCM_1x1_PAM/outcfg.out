@@ -20,7 +20,7 @@
            BCSN,GTT,SNOT,REF,QFX,CHFX,CQFX,FTOX,FTOY,TDOX,TDOY,FARE,
            PBLT,TCV,PBLH,TG,WGL,WGF,GTI]                       , grid, 1, levels, 1, steps, 6)
 
- sortie_p([LWC,IWC,HPO,H2O,CLD,TACN,RH,CLW,CIC,CVAR,OMET,ALMC,ALMX,
+ sortie_p([LWC,IWC,HPO,H2O,CLD,RH,CLW,CIC,CVAR,OMET,ALMC,ALMX,
            STMX,STMN,SRHN,SRHX,SWX,SWXU,SWXV,
            CVEG,CDEB,CHUM,CLAI,CVGL,CVGS,CVGR,CURF]             , grid, 1, levels, 1, steps, 3)
 
@@ -51,5 +51,5 @@
 
  sortie_p([DMC,DMCD,DMCU,SMC]                                   , grid, 1, levels, 1, steps, 3, accum)
 
- sortie_p([PWM,QHM,QFM,QTM]                                     , grid, 1, levels, 1, steps, 4, accum)
+ sortie_p([PWM]                                     , grid, 1, levels, 1, steps, 4, accum)
 

@@ -26,7 +26,7 @@
            GTL,PBLT,TCV,PBLH,SALB,TG,WGL,WGF,
            CVEG,CDEB,CHUM,CLAI,CVGL,CVGS,CVGR,CURF,FARE]                     , grid, 1, levels, 1, steps, 2)
 
- sortie_p([DZG,PORG,LWC,IWC,HPO,H2O,CLD,TACN,RH,CLW,CIC,CVAR,OMET,ALMC,ALMX,
+ sortie_p([DZG,PORG,LWC,IWC,HPO,H2O,CLD,RH,CLW,CIC,CVAR,OMET,ALMC,ALMX,
            STMX,STMN,SRHN,SRHX,SWX,SWXU,SWXV]                                , grid, 1, levels, 1, steps, 3)
 
  sortie_p([SRH,SWA,PWAT,QTPH,QTPF,DR,FSO,FSG,FSD,FSV,FSS,FSSC,FDLC,
@@ -50,5 +50,5 @@
 
  sortie_p([DMC,DMCD,DMCU,SMC]                                                , grid, 1, levels, 1, steps, 3, accum)
 
- sortie_p([PWM,QHM,QFM,QTM]                                                  , grid, 1, levels, 1, steps, 7, accum)
+ sortie_p([PWM]                                     , grid, 1, levels, 1, steps, 7, accum)
 

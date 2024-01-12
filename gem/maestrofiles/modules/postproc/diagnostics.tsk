@@ -117,9 +117,9 @@ npg="    2"; ncx="    2"; ncy="    2";
 
 
 if [[ "${CANESM_mode}" = "RCM" ]] ; then
-  ${TASK_BIN}/merge_diag_scripts -f -l ${CANDIAG_REF_PATH}/diag4 -o ${TASK_BIN}/merged_diag_deck.sh delmodinfo.sh gpintstat2.sh gsstats7.sh xstats5.sh daily_cordex.sh hourly_cordex.sh cleanall.sh
+  ${TASK_BIN}/merge_diag_scripts -f -l ${CANDIAG_SCRIPT_PATH}/diag4 -o ${TASK_BIN}/merged_diag_deck.sh delmodinfo.sh gpintstat2.sh gsstats7.sh xstats5.sh daily_cordex.sh hourly_cordex.sh cleanall.sh
 else
-  ${TASK_BIN}/merge_diag_scripts -f -l ${CANDIAG_REF_PATH}/diag4 -o ${TASK_BIN}/merged_diag_deck.sh delmodinfo.sh gpintstat2.sh gsstats7.sh xstats5.sh cleanall.sh
+  ${TASK_BIN}/merge_diag_scripts -f -l ${CANDIAG_SCRIPT_PATH}/diag4 -o ${TASK_BIN}/merged_diag_deck.sh delmodinfo.sh gpintstat2.sh gsstats7.sh xstats5.sh cleanall.sh
 fi
 chmod +x ${TASK_BIN}/merged_diag_deck.sh
 ###  ${TASK_BIN}/merge_diag_scripts -o ${TASK_BIN}/merged_diag_deck.sh delmodinfo.sh gpintstat2.sh gsstats7.sh xstats5.sh xtrachem.sh xtraconv2.sh effrdsrbc1.sh aodpth_volc1.sh lakestats.sh sfctile.sh xtradust_bulk.sh tmstats.sh daily_cmip6.sh epflux_cmip6.sh gwdiag_cmip6.sh cosp4_monthly.sh radprof_radforce_cmip6.sh cldmic2.sh rhs_cmip6.sh cleanall.sh

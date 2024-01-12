@@ -147,7 +147,7 @@ contains
       ! Direct input file reading of (selected) geophysical input fields
       ! Runtime physics input table manipulation, CanAM date/time parameters settings,
       ! per time-step input (GHG and land cover) time-interpolation, and random seed generation
-      call prep_phystep(F_basedir_S, F_geoname_S, F_step, delt, inputobj, nbvar)
+      call prep_phystep(F_step, delt, inputobj, nbvar)
       !
       if (phy_error_l) F_istat = RMN_ERR
       call collect_error(F_istat)
@@ -667,8 +667,8 @@ contains
       call physimple_transforms3d(my_meta%vname, my_inname_S, my_data)
       allocate(dataarr(minxyz(1):maxxyz(1),minxyz(2):maxxyz(2),minxyz(3):maxxyz(3)))
       dataarr(:,:,:) = my_data(:,:,:)
-      my_istat = pre_fold_opr_clbk(dataarr, my_meta%vname, my_horiz_interp_S, &
-           minxyz(1), maxxyz(1), minxyz(2), maxxyz(2), minxyz(3), maxxyz(3))
+!      my_istat = pre_fold_opr_clbk(dataarr, my_meta%vname, my_horiz_interp_S, &
+!           minxyz(1), maxxyz(1), minxyz(2), maxxyz(2), minxyz(3), maxxyz(3))
 
       dataarr(:,:,:) = min(max(my_vmin, dataarr(:,:,:)), my_vmax)
 

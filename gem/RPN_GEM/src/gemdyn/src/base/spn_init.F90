@@ -34,13 +34,14 @@
       integer, parameter :: lowest = 2
       integer :: minx, maxx, n, npartiel, n0
       integer :: k, err1, err2, tmdt
-      real    :: t_turn, b_turn
+      real    :: t_turn, b_turn, pi2
 !
 !----------------------------------------------------------------------
 !
       if ( Grd_yinyang_L .or. (Spn_freq<=0) ) return
 
       err1= 0 ; err2= 0
+      pi2 = atan( 1.d0 )*2.d0
 
       call low2up( Spn_trans_shape_S, Spn_trans_shape_S )
 
@@ -91,32 +92,62 @@
       
       call spn_calfiltre ()
 
-      t_turn= max( Spn_up_const_lev,Ver_hyb%m(  1 ) )
-      b_turn= min( Spn_start_lev   ,Ver_hyb%m(G_nk) )
+!      t_turn= max( Spn_up_const_lev,Ver_hyb%m(  1 ) )
+!      b_turn= min( Spn_start_lev   ,Ver_hyb%m(G_nk) )
+      t_turn= max( Spn_top_lev,Ver_hyb%m(  1 ) )
+      b_turn= min( Spn_bottom_lev   ,Ver_hyb%m(G_nk) )
 
       if (Spn_trans_shape_S == 'COS2' ) then
 
          do k=1,G_nk
-            if (Ver_hyb%m(k) <= b_turn .and. Ver_hyb%m(k) >= t_turn) then
-               prof(k) = cos(pi_8-pi_8*(b_turn-Ver_hyb%m(k))/(b_turn-t_turn))
-            elseif (Ver_hyb%m(k) < t_turn) then
-               prof(k)=1.
-            else
-               prof(k)=0.
-            end if
-            prof(k) = prof(k)*prof(k)
+!            if (Ver_hyb%m(k) <= b_turn .and. Ver_hyb%m(k) >= t_turn) then
+!               prof(k) = cos(pi_8-pi_8*(b_turn-Ver_hyb%m(k))/(b_turn-t_turn))
+!            elseif (Ver_hyb%m(k) < t_turn) then
+!               prof(k)=1.
+!            else
+!               prof(k)=0.
+!            end if
+!            prof(k) = prof(k)*prof(k)
+           if (Ver_hyb%m(k) > b_turn) then
+                   prof(k)=cos(pi2*(Ver_hyb%m(k)-b_turn)/  &
+                   (1.-b_turn))
+                   prof(k)=max(prof(k),0.)
+                   prof(k)=prof(k)*prof(k)*1./Spn_relax_hours_bottom
+           else if (Ver_hyb%m(k) < t_turn) then
+                   prof(k)=cos(pi2*(t_turn-Ver_hyb%m(k))/(t_turn))
+                   prof(k)=max(prof(k),0.)
+                   prof(k)=prof(k)*prof(k)*1./Spn_relax_hours_top
+           else
+                   prof(k)=1./Spn_relax_hours_bottom+  &
+                   (1./Spn_relax_hours_top-1./Spn_relax_hours_bottom)*  &
+                   (b_turn-Ver_hyb%m(k))/(b_turn-t_turn)
+           end if
+
          end do
 
       elseif (Spn_trans_shape_S == 'LINEAR' ) then
 
          do k=1,G_nk
-            if (Ver_hyb%m(k) <= b_turn .and. Ver_hyb%m(k) >= t_turn) then
-               prof(k) =  (b_turn-Ver_hyb%m(k))/(b_turn-t_turn)
-            elseif (Ver_hyb%m(k) < t_turn) then
-               prof(k)=1.
-            else
-               prof(k)=0.
-            end if
+!            if (Ver_hyb%m(k) <= b_turn .and. Ver_hyb%m(k) >= t_turn) then
+!               prof(k) =  (b_turn-Ver_hyb%m(k))/(b_turn-t_turn)
+!            elseif (Ver_hyb%m(k) < t_turn) then
+!               prof(k)=1.
+!            else
+!               prof(k)=0.
+!            end if
+           if (Ver_hyb%t(k) > b_turn) then
+                   prof(k)=(Ver_hyb%m(k)-b_turn)/(1.-b_turn)
+                   prof(k)=max(prof(k),0.)
+                   prof(k)=(1.-prof(k))*1./Spn_relax_hours_bottom
+           else if (Ver_hyb%m(k) .lt. t_turn) then
+                   prof(k)=(t_turn-Ver_hyb%m(k))/(t_turn)
+                   prof(k)=max(prof(k),0.)
+                   prof(k)=(1.-prof(k))*1./Spn_relax_hours_top
+           else
+                   prof(k)=1./Spn_relax_hours_bottom+  &
+                   (1./Spn_relax_hours_top-1./Spn_relax_hours_bottom)*  &
+                   (b_turn-Ver_hyb%m(k))/(b_turn-t_turn)
+           end if
          end do
 
       else
@@ -127,7 +158,8 @@
           'Wrong choice for Spn_trans_shape_S or transpose problems')
 
       do k=1,G_nk
-         prof(k) = prof(k) * Cstv_dt_8/(Spn_relax_hours*3600.)
+!         prof(k) = prof(k) * Cstv_dt_8/(Spn_relax_hours*3600.)
+         prof(k) = prof(k) * Cstv_dt_8/3600.
       end do
 
       Spn_ON_L= .true.

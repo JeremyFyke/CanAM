@@ -62,6 +62,11 @@ module lam_options
    namelist /lam  / Lam_blendoro_L
    namelist /lam_p/ Lam_blendoro_L
 
+   !# Number of tau in hour for relax in blending zone
+   real :: Lam_blend_tau = -1
+   namelist /lam  / Lam_blend_tau
+   namelist /lam_p/ Lam_blend_tau
+
    character(len=16) Lam_current_S
    integer Lam_blend_Hx, Lam_blend_Hy
    real(kind=REAL64)  Lam_tdeb, Lam_tfin

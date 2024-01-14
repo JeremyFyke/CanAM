@@ -20,16 +20,22 @@ module spn_options
 
    !# Nudging profile lower end in hyb level (eg. 1.0 or 0.8)
    !# profile will be set to 0. when hyb > 0.8
-   real :: Spn_start_lev = 1.0
-   namelist /spn  / Spn_start_lev
-   namelist /spn_p/ Spn_start_lev
+!   real :: Spn_start_lev = 1.0
+!   namelist /spn  / Spn_start_lev
+!   namelist /spn_p/ Spn_start_lev
+   real :: Spn_bottom_lev = 0.5
+   namelist /spn  / Spn_bottom_lev
+   namelist /spn_p/ Spn_bottom_lev
 
    !# Nudging profile upper end in hyb level (eg. 0.0 or 0.2)
    !# profile wll be set to 1.0 when hyb < 0.2
-   real :: Spn_up_const_lev = 0.0
-   namelist /spn  / Spn_up_const_lev
-   namelist /spn_p/ Spn_up_const_lev
-
+!   real :: Spn_up_const_lev = 0.0
+!   namelist /spn  / Spn_up_const_lev
+!   namelist /spn_p/ Spn_up_const_lev
+   real :: Spn_top_lev = 0.0
+   namelist /spn  / Spn_top_lev
+   namelist /spn_p/ Spn_top_lev
+   
    !# Nudging profile transition shape('COS2' or 'LINEAR')
    !# Set the shape between Spn_start_lev and Spn_up_const_lev
    character(len=16) :: Spn_trans_shape_S = 'LINEAR'
@@ -37,19 +43,25 @@ module spn_options
    namelist /spn_p/ Spn_trans_shape_S
 
    !# Nudging relaxation timescale - in hours
-   real :: Spn_relax_hours = 10.
-   namelist /spn  / Spn_relax_hours
-   namelist /spn_p/ Spn_relax_hours
+!   real :: Spn_relax_hours = 10.
+!   namelist /spn  / Spn_relax_hours
+!   namelist /spn_p/ Spn_relax_hours
+   real :: Spn_relax_hours_bottom = 6.
+   namelist /spn  / Spn_relax_hours_bottom
+   namelist /spn_p/ Spn_relax_hours_bottom
 
+   real :: Spn_relax_hours_top = 6.
+   namelist /spn  / Spn_relax_hours_top
+   namelist /spn_p/ Spn_relax_hours_top
    !# The filter will be set to 0. for smaller scales (in km)
-   real :: Spn_cutoff_scale_large = 300.
+   real :: Spn_cutoff_scale_large = 1650.
    namelist /spn  / Spn_cutoff_scale_large
    namelist /spn_p/ Spn_cutoff_scale_large
 
    !# The filter will be set to 1.0 for larger scales (in km)
    !# Transition between Spn_cutoff_scale_small and Spn_cutoff_scale_large
    !# will have a COS2 shape.
-   real :: Spn_cutoff_scale_small = 100.
+   real :: Spn_cutoff_scale_small = 750.
    namelist /spn  / Spn_cutoff_scale_small
    namelist /spn_p/ Spn_cutoff_scale_small
 

@@ -26,6 +26,7 @@ subroutine nest_init_weight (F_weight,F_si,F_sj,F_sk,Minx,Maxx,Miny,Maxy,Nk)
       use glb_ld
       use glb_pil
       use ptopo
+      use step_options
       use, intrinsic :: iso_fortran_env
       implicit none
 #include <arch_specific.hf>
@@ -90,26 +91,65 @@ subroutine nest_init_weight (F_weight,F_si,F_sj,F_sk,Minx,Maxx,Miny,Maxy,Nk)
   if (l_wfin > l_edeb) stop 'ABORT nest_init_weight l_wfin > l_edeb'
   if (l_sfin > l_ndeb) stop 'ABORT nest_init_weight l_sfin > l_ndeb'
 
-  do i = l_wdeb, l_wfin
-     ig = i + Ptopo_gindx(1,Ptopo_myproc+1) - 1
-     j  = max(w1,ig)
-     weight_x(i) = (cos(pis2*(j-w1)/lx))**2
-  end do
-  do i = l_edeb, l_efin
-     ig = i + Ptopo_gindx(1,Ptopo_myproc+1) - 1
-     j  = min(e1,ig)
-     weight_x(i) = max(weight_x(i),(cos(pis2*(e1-j)/lx))**2)
-  end do
-  do i = l_sdeb, l_sfin
-     ig = i + Ptopo_gindx(3,Ptopo_myproc+1) - 1
-     j  = max(s1,ig)
-     weight_y(i) = (cos(pis2*(j-s1)/ly))**2
-  end do
-  do i = l_ndeb, l_nfin
-     ig = i + Ptopo_gindx(3,Ptopo_myproc+1) - 1
-     j  = min(n1,ig)
-     weight_y(i) = max(weight_y(i),(cos(pis2*(n1-j)/ly))**2)
-  end do
+  if (Lam_blend_tau<0.0) then 
+    do i = l_wdeb, l_wfin
+       ig = i + Ptopo_gindx(1,Ptopo_myproc+1) - 1
+       j  = max(w1,ig)
+       weight_x(i) = (cos(pis2*(j-w1)/lx))**2
+    end do
+    do i = l_edeb, l_efin
+       ig = i + Ptopo_gindx(1,Ptopo_myproc+1) - 1
+       j  = min(e1,ig)
+       weight_x(i) = max(weight_x(i),(cos(pis2*(e1-j)/lx))**2)
+    end do
+    do i = l_sdeb, l_sfin
+       ig = i + Ptopo_gindx(3,Ptopo_myproc+1) - 1
+       j  = max(s1,ig)
+       weight_y(i) = (cos(pis2*(j-s1)/ly))**2
+    end do
+    do i = l_ndeb, l_nfin
+       ig = i + Ptopo_gindx(3,Ptopo_myproc+1) - 1
+       j  = min(n1,ig)
+       weight_y(i) = max(weight_y(i),(cos(pis2*(n1-j)/ly))**2)
+    end do
+  else
+    do i = l_wdeb, l_wfin
+       ig = i + Ptopo_gindx(1,Ptopo_myproc+1) - 1
+       if (ig > w1+1) then
+          j  = max(w1,ig)
+          weight_x(i)=step_dt/Lam_blend_tau/3600.*(lx-(j-w1))/(lx-2)
+       else
+          weight_x(i)=1.
+       end if
+    end do
+    do i = l_edeb, l_efin
+       ig = i + Ptopo_gindx(1,Ptopo_myproc+1) - 1
+       if (ig < e1-1) then
+          j  = min(e1,ig)
+          weight_x(i)=max(weight_x(i),step_dt/Lam_blend_tau/3600.*(lx-(e1-j))/(lx-2))
+       else
+          weight_x(i)=1.
+       end if
+    end do
+    do i = l_sdeb, l_sfin
+       ig = i + Ptopo_gindx(3,Ptopo_myproc+1) - 1
+       if (ig > s1+1) then
+          j  = max(s1,ig)
+          weight_y(i)=step_dt/Lam_blend_tau/3600.*(lx-(j-s1))/(lx-2)
+       else
+          weight_y(i)=1.
+       end if
+    end do
+    do i = l_ndeb, l_nfin
+       ig = i + Ptopo_gindx(3,Ptopo_myproc+1) - 1
+       if (ig < n1-1) then
+          j  = min(n1,ig)
+          weight_y(i)=max(weight_y(i),step_dt/Lam_blend_tau/3600.*(lx-(n1-j))/(lx-2))
+       else
+          weight_y(i)=1.
+       end if
+    end do
+  end if
 
   do j=1,l_nj
   do i=1,l_ni
@@ -120,49 +160,113 @@ subroutine nest_init_weight (F_weight,F_si,F_sj,F_sk,Minx,Maxx,Miny,Maxy,Nk)
   nit  = G_ni-Glb_pil_e
   njt  = G_nj-Glb_pil_n
 
-  !south-west
-  do j = l_sdeb, l_sfin
-  do i = l_wdeb, l_wfin
-     ig = i + Ptopo_gindx(1,Ptopo_myproc+1) - 1
-     jg = j + Ptopo_gindx(3,Ptopo_myproc+1) - 1
-     xx = (dble(w2+1-ig)/lx)**2
-     yy = (dble(s2+1-jg)/ly)**2
-     F_weight(i,j,1) = (cos(pis2*(one-min(one, sqrt(xx+yy) ))))**2
-  end do
-  end do
-
-  !south-east
-  do j = l_sdeb, l_sfin
-  do i = l_edeb, l_efin
-     ig = i + Ptopo_gindx(1,Ptopo_myproc+1) - 1
-     jg = j + Ptopo_gindx(3,Ptopo_myproc+1) - 1
-     xx = (dble(ig-e2+1)/lx)**2
-     yy = (dble(s2+1-jg)/ly)**2
-     F_weight(i,j,1) = (cos(pis2*(one-min(one, sqrt(xx+yy) ))))**2
-     end do
-  end do
-
-  !north-west
-  do j = l_ndeb, l_nfin
-  do i = l_wdeb, l_wfin
-     ig = i + Ptopo_gindx(1,Ptopo_myproc+1) - 1
-     jg = j + Ptopo_gindx(3,Ptopo_myproc+1) - 1
-     xx = (dble(w2+1-ig)/lx)**2
-     yy = (dble(jg-n2+1)/ly)**2
-     F_weight(i,j,1) = (cos(pis2*(one-min(one, sqrt(xx+yy) ))))**2
-     end do
-  end do
-
-  !north-east
-  do j = l_ndeb, l_nfin
-  do i = l_edeb, l_efin
-     ig = i + Ptopo_gindx(1,Ptopo_myproc+1) - 1
-     jg = j + Ptopo_gindx(3,Ptopo_myproc+1) - 1
-     xx = (dble(ig-e2+1)/lx)**2
-     yy = (dble(jg-n2+1)/ly)**2
-     F_weight(i,j,1) = (cos(pis2*(one-min(one, sqrt(xx+yy) ))))**2
-     end do
-  end do
+  if(Lam_blend_tau<0.0) then
+    !south-west
+    do j = l_sdeb, l_sfin
+    do i = l_wdeb, l_wfin
+       ig = i + Ptopo_gindx(1,Ptopo_myproc+1) - 1
+       jg = j + Ptopo_gindx(3,Ptopo_myproc+1) - 1
+       xx = (dble(w2+1-ig)/lx)**2
+       yy = (dble(s2+1-jg)/ly)**2
+       F_weight(i,j,1) = (cos(pis2*(one-min(one, sqrt(xx+yy) ))))**2
+    end do
+    end do
+   
+    !south-east
+    do j = l_sdeb, l_sfin
+    do i = l_edeb, l_efin
+       ig = i + Ptopo_gindx(1,Ptopo_myproc+1) - 1
+       jg = j + Ptopo_gindx(3,Ptopo_myproc+1) - 1
+       xx = (dble(ig-e2+1)/lx)**2
+       yy = (dble(s2+1-jg)/ly)**2
+       F_weight(i,j,1) = (cos(pis2*(one-min(one, sqrt(xx+yy) ))))**2
+       end do
+    end do
+   
+    !north-west
+    do j = l_ndeb, l_nfin
+    do i = l_wdeb, l_wfin
+       ig = i + Ptopo_gindx(1,Ptopo_myproc+1) - 1
+       jg = j + Ptopo_gindx(3,Ptopo_myproc+1) - 1
+       xx = (dble(w2+1-ig)/lx)**2
+       yy = (dble(jg-n2+1)/ly)**2
+       F_weight(i,j,1) = (cos(pis2*(one-min(one, sqrt(xx+yy) ))))**2
+       end do
+    end do
+   
+    !north-east
+    do j = l_ndeb, l_nfin
+    do i = l_edeb, l_efin
+       ig = i + Ptopo_gindx(1,Ptopo_myproc+1) - 1
+       jg = j + Ptopo_gindx(3,Ptopo_myproc+1) - 1
+       xx = (dble(ig-e2+1)/lx)**2
+       yy = (dble(jg-n2+1)/ly)**2
+       F_weight(i,j,1) = (cos(pis2*(one-min(one, sqrt(xx+yy) ))))**2
+       end do
+    end do
+    
+  else
+  
+    !south-west
+    do j = l_sdeb, l_sfin
+    do i = l_wdeb, l_wfin
+       ig = i + Ptopo_gindx(1,Ptopo_myproc+1) - 1
+       jg = j + Ptopo_gindx(3,Ptopo_myproc+1) - 1
+       xx = (dble(w2+1-ig)/lx)**2
+       yy = (dble(s2+1-jg)/ly)**2
+       if (sqrt(xx+yy)<1.0) then
+          F_weight(i,j,1) = step_dt/Lam_blend_tau/3600.*sqrt(xx+yy)
+       else
+          F_weight(i,j,1) = 1.0
+       end if
+    end do
+    end do
+   
+    !south-east
+    do j = l_sdeb, l_sfin
+    do i = l_edeb, l_efin
+       ig = i + Ptopo_gindx(1,Ptopo_myproc+1) - 1
+       jg = j + Ptopo_gindx(3,Ptopo_myproc+1) - 1
+       xx = (dble(ig-e2+1)/lx)**2
+       yy = (dble(s2+1-jg)/ly)**2
+       if (sqrt(xx+yy)<1.0) then
+          F_weight(i,j,1) = step_dt/Lam_blend_tau/3600.*sqrt(xx+yy)
+       else
+          F_weight(i,j,1) = 1.0
+       end if
+    end do
+    end do
+   
+    !north-west
+    do j = l_ndeb, l_nfin
+    do i = l_wdeb, l_wfin
+       ig = i + Ptopo_gindx(1,Ptopo_myproc+1) - 1
+       jg = j + Ptopo_gindx(3,Ptopo_myproc+1) - 1
+       xx = (dble(w2+1-ig)/lx)**2
+       yy = (dble(jg-n2+1)/ly)**2
+       if (sqrt(xx+yy)<1.0) then
+          F_weight(i,j,1) = step_dt/Lam_blend_tau/3600.*sqrt(xx+yy)
+       else
+          F_weight(i,j,1) = 1.0
+       end if
+    end do
+    end do
+   
+    !north-east
+    do j = l_ndeb, l_nfin
+    do i = l_edeb, l_efin
+       ig = i + Ptopo_gindx(1,Ptopo_myproc+1) - 1
+       jg = j + Ptopo_gindx(3,Ptopo_myproc+1) - 1
+       xx = (dble(ig-e2+1)/lx)**2
+       yy = (dble(jg-n2+1)/ly)**2
+       if (sqrt(xx+yy)<1.0) then
+          F_weight(i,j,1) = step_dt/Lam_blend_tau/3600.*sqrt(xx+yy)
+       else
+          F_weight(i,j,1) = 1.0
+       end if
+    end do
+    end do
+  end if
 
   !Top
   do k = l_tdeb, l_tfin

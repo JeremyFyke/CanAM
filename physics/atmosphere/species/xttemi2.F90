@@ -6,7 +6,7 @@
 subroutine xttemi2(xemis, x2demisa, x2demiss, x2demisk, x2demisf, &
                    fbbcrow, fairrow, pressg, dshj, zf, zfs, ztmst, zair, &
                    levwf, levair, il1, il2, ilg, ilev, ntrac, cffeps_plume, &
-		   throw,gp,fienrol,fabrol,zh, ph,shj)
+		   throw,gp,fienrol,fabrol,zh, ph,shj,pltop)
   !
   !     * apr 28/2012 - k.vonsalzen/ new version for gcm16:
   !     *               m.lazare.    - initialize llow and lhgh to
@@ -49,6 +49,7 @@ subroutine xttemi2(xemis, x2demisa, x2demiss, x2demisk, x2demisf, &
   real, intent(in), dimension(ilg,ntrac) :: x2demisk !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ntrac) :: x2demisf !< 2D wildfire emissions\f$[kg/m^2/s]\f$
   real, intent(out), dimension(ilg,ilev,ntrac) :: xemis !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg)      :: pltop	! fire plume top height from cffeps_plume [m] 
   logical, intent(in) :: cffeps_plume !< logical switch to use cffeps fire plume height or not \f$[unitless]\f$
   !==================================================================
   ! physical (adjustable) parameters
@@ -73,7 +74,6 @@ subroutine xttemi2(xemis, x2demisa, x2demiss, x2demisk, x2demisf, &
   real :: zmin
   integer, dimension(ilg) :: llow
   integer, dimension(ilg) :: lhgh
-  real, dimension(ilg) :: pltop		! fire plume top height from cffeps_plume [m] ![CW]: to do, get it output for validation
   real, dimension(ilg,ilev,ntrac) :: zfire ! fire emissions vertical distribution from cffeps_plume
   !
   !-------------------------------------------------------------------

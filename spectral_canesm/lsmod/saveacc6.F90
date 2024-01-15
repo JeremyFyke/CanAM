@@ -1490,6 +1490,11 @@
   !    call putgg (embcpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EMBC"), 1)
   !    call pkzeros2 (embcpak, ijpak, 1)
   !  end if
+  
+    if (phys_options%cffeps_plume) then
+      call putgg (plhpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("PLH"), 1)
+      call pkzeros2 (plhpak, ijpak, 1)
+    end if  
 
     if (phys_options%lightning) then
       call putgg (elitpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ELIT"), 1)

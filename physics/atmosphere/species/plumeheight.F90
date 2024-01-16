@@ -30,7 +30,7 @@ subroutine plumeheight(x2demisf,fienrol,fabrol,throw,gp,pressg, &
   real, intent(out), dimension(ilg) :: pltop !< plume top height \f$[m]\f$
   
   ! parameters:
-  integer, parameter :: imax = 15000 ! 15 km max plume height, which is 5km higher than that in CFFEPS
+  integer, parameter :: imax = 12000 ! 12 km max plume height, which is 2km higher than that in CFFEPS
   real, parameter    :: cpd = 1005.0 ! heat capacity of dry air \f$[J kg-1 K-1]\f$
   real, parameter    :: rgasd = 287.05  ! universal gas constant (change to phys_const, rgas?)
   real, parameter    :: pi = 3.14159    ! pi
@@ -133,6 +133,9 @@ subroutine plumeheight(x2demisf,fienrol,fabrol,throw,gp,pressg, &
       Le2 = (throw(i,ref3) - throw(i,ref1)) / (alt(i,ref3) - alt(i,ref1)) ! Le from surface to 700hPa
       Le3 = (throw(i,ref4) - throw(i,ref1)) / (alt(i,ref4) - alt(i,ref1)) ! Le from surface to 500hPa
       Le4 = (throw(i,ref5) - throw(i,ref1)) / (alt(i,ref5) - alt(i,ref1)) ! Le from surface to 200hPa
+      if(fienrol(i)>0.0) then
+         write(*,*) 'Environmental lapse rates for surface to 850, 700, 500, and 200 hPa are:' 
+	 write(*,*) Le1, Le2, Le3, Le4
    end if
    
   ! *** Calculate the fire plume injection height (dz, pltop) from fire energy (fienrol) in meters ***
@@ -184,22 +187,29 @@ subroutine plumeheight(x2demisf,fienrol,fabrol,throw,gp,pressg, &
          end if
 
          ! decision tree on Le calculation         
-	 if (dz>2000.) then
+	 if (dz>2000. .and. dz<=4000.) then
 	   Le = Le2
-	 else if (dz>4000.) then
+	 else if (dz>4000. .and. dz<=7000.) then
 	   Le = Le3
-	 else if (dz>6000.) then
+	 else if (dz>7000.) then
 	   Le = Le4
+	 else
+	   Le = Le1
 	 end if
          ii = ii + 1
 !/* 3.g. Repeat calculations until the height-step size is less than a metre */
             !/* expect this to converge to within less than a metre */      
       end do
       pltop(i) = dz ! once convergence happens, keep that plume top height (m) in the 2D array
+      ! debugging
+      write(*,*) 'plume top height is:',pltop(i)
 
    else   ! set plume top to zero if there is no fire in the grid cell
       pltop(i) = 0.0  
    
+   end if  ! End of the if(totm > 0.0) from line 146.
+
+
   ! *** Calculate the vertical distribution from plume injection height (fractions of the total) ***
   ! assuming that the mixing ratio of smoke emissions to clear air is constant in the plume
   ! modelled after mach_cffeps_main.ftn90 from GEM-MACH-CFFEPS 

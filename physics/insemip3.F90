@@ -126,13 +126,14 @@
   real, dimension(ilg) :: duthrox !< Variable description\f$[units]\f$
   real, dimension(ilg) :: usmkrox !< Variable description\f$[units]\f$
 
-  real, dimension(ilg,ilev,ntrac) :: xemis !<
+  real, dimension(ilg,ilev,ntrac) :: xemis !< 3D emissions for each tracer \f$[kgC/m^2/sec]\f$
   real, dimension(ilg,ilev+1)     :: zfs !<
   real, dimension(ilg)            :: gtroww !<
   real, dimension(ilg)            :: ticn !<
   real, dimension(ilg)            :: gtrowi !<
   real, dimension(ilg)            :: zsoi !<
   real, dimension(ilg)            :: zfor !<
+  real, dimension(ilg)            :: pltop !< fire plume height \f$[m]\f$
 !
   real, dimension(ilg,ntrac) :: x2demisa !<
   real, dimension(ilg,ntrac) :: x2demiss !<

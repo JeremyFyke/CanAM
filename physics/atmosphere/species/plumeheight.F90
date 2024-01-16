@@ -76,11 +76,12 @@ subroutine plumeheight(x2demisf,fienrol,fabrol,throw,gp,pressg, &
    end do
  end do 
  ! initalize other variables
- Le = Ld
- Le1 = Ld
- Le2 = Ld
- Le3 = Ld
- Le4 = Ld
+ Le = 0.
+ Le1 = 0.
+ Le2 = 0.
+ Le3 = 0.
+ Le4 = 0.
+ dz = -999.0  
 
  ! *** Start loop over each horizontal grid ***
  do i = il1,il2
@@ -119,7 +120,7 @@ subroutine plumeheight(x2demisf,fienrol,fabrol,throw,gp,pressg, &
    ! get surface temperature:
    tsurf(i) = throw(i,ilev)  ! assuming the last vertical level is the surface level(?)
   
-  ! below is no longer needed since I'm using zh from pahgt2 <-- zh was messed
+  ! below is no longer needed since I could use zh from pahgt2 
   ! ! get altitude in meters for environmental lapse rate calculation:
    do l = 1, ilev
       alt(i,l) = gp(i,l) / grav
@@ -134,15 +135,21 @@ subroutine plumeheight(x2demisf,fienrol,fabrol,throw,gp,pressg, &
       Le4 = (throw(i,ref5) - throw(i,ref1)) / (alt(i,ref5) - alt(i,ref1)) ! Le from surface to 200hPa
    end if
    
-  ! *** Calculate the fire plume injection height,pltop, from fire energy (fienrol) in meters ***
+  ! *** Calculate the fire plume injection height (dz, pltop) from fire energy (fienrol) in meters ***
   ! From Anderson et al (2011)
 !/* 1. a.
+   
+   ! total fire emissions could be from ctem or could be from input file, but plume height calculations only
+   ! work if from CTEM, b/c then we have fienrol (fire energy).
+
+   totm = sum(x2demisf(i,:)) ! sum up mass of all species from the fire emissions
+   if(totm > 0.0) then  ! only if there are fire emissions
+
       dz = 1000.0    ! // first guest at height, in m
       ddz = 1000.0   ! // step used in the iterative process
       Le = Le1       ! // first try, set Le to Le1
       ii = 0
       do while (ii < imax .and. abs(ddz) >= 1.0)
-
 
 !/* 2.a. Calculate the energy per unit mass needed to heat plume to dry adiabat*/
          if (tsurf(i) > 0.0) then
@@ -190,12 +197,13 @@ subroutine plumeheight(x2demisf,fienrol,fabrol,throw,gp,pressg, &
       end do
       pltop(i) = dz ! once convergence happens, keep that plume top height (m) in the 2D array
 
+   else   ! set plume top to zero if there is no fire in the grid cell
+      pltop(i) = 0.0  
    
   ! *** Calculate the vertical distribution from plume injection height (fractions of the total) ***
   ! assuming that the mixing ratio of smoke emissions to clear air is constant in the plume
   ! modelled after mach_cffeps_main.ftn90 from GEM-MACH-CFFEPS 
     
-    totm = sum(x2demisf(i,:))  ! sum up mass of all species from the fire emissions
     if (totm > 0.0 .and. mplume > 0.0) then
        rsmoke = totm/mplume  ! mixing ratio of smoke
     else

@@ -1,4 +1,4 @@
-subroutine screenrh(srh,std,st,sq,pressg,fmask,ilg,il1,il2)
+subroutine screenrh(srh,stda,st,sq,pressg,fmask,ilg,il1,il2)
   !
   !     * dec 16, 2014 - v.fortin.  remove merge in calculation of fracw.
   !     * apr 30, 2009 - m.lazare.
@@ -14,7 +14,7 @@ subroutine screenrh(srh,std,st,sq,pressg,fmask,ilg,il1,il2)
   !     * output field:
   !
   real, intent(inout),   dimension(ilg)              :: srh !< surface relative humidity
-  real, intent(inout),   dimension(ilg)              :: std !< surface dew point temperature 
+  real, intent(inout),   dimension(ilg)              :: stda !< surface dew point temperature 
   !
   !     * input fields.
   !
@@ -81,9 +81,9 @@ subroutine screenrh(srh,std,st,sq,pressg,fmask,ilg,il1,il2)
 
       temp_C = st(il) -tfrez
       fac_A= log(srh(il)) + (b * temp_C) / (a + temp_C)
-      std(il) = tfrez + a * fac_A / (b - fac_A)
-      if (std(il) > st(il)) then
-        std(il) = st(il) 
+      stda(il) = tfrez + a * fac_A / (b - fac_A)
+      if (stda(il) > st(il)) then
+        stda(il) = st(il) 
       end if 
     end if
   end do

@@ -10,7 +10,7 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
                    cdh, cdm, z0_momentum, z0_heat, &
                    qsens, tflux, qevap, evap, qflux, &
                    evppot, evapb, gt, qsurf, drag, tcsnow, gsnow, &
-                   st, std, su, sv, sq, sh, qlwavg, alvs, alir, &
+                   st, stda, su, sv, sq, sh, qlwavg, alvs, alir, &
                    fsgl, flgl, hfsl, hevl, hmfl, htcl, &
                    fsgs, flgs, hfss, hevs, hmfn, htcs, &
                    pcpl, pcpn, qfl, qfn, rofn, fice, fls, gzerosl, &
@@ -202,7 +202,7 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   real, intent(inout),dimension(ilg) :: tcsnow !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: gsnow !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: st !< Variable description\f$[units]\f$
-  real, intent(inout),dimension(ilg) :: std !< Variable description\f$[units]\f$
+  real, intent(inout),dimension(ilg) :: stda !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: su !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: sv !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: sq !< Variable description\f$[units]\f$
@@ -1273,7 +1273,7 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
       sv(i) = ratiom * vwind(i)
     end do
     !
-    call screenrh(sh,std,st,sq,pres,ftot,ilg,il1,il2)
+    call screenrh(sh,stda,st,sq,pres,ftot,ilg,il1,il2)
     !
   else if (islfd == 1) then
     call sldiag(su,sv,st,sq, &
@@ -1281,7 +1281,7 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
                 tsurf,qsurf,zom,zoh,ftot,zrefm, &
                 zdiagm,zdiagh,ilg,il1,il2,jl)
     !
-    call screenrh(sh,std,st,sq,pres,ftot,ilg,il1,il2)
+    call screenrh(sh,stda,st,sq,pres,ftot,ilg,il1,il2)
     !
   else if (islfd == 2) then
     call diasurfz(su,sv,st,sq,ilg,uwind,vwind,tsurf,qsurf, &

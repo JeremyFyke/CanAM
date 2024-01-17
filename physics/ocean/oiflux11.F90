@@ -1,7 +1,7 @@
   subroutine oiflux11 (qsens, tflux, qevap, evap, qflux, cdh, cdm, &
                        z0_momentum, z0_heat, &
                        slim, &
-                       st, std, su, sv, sq, srh, drag, gc, ugcm, vgcm, vmod,  &
+                       st, stda, su, sv, sq, srh, drag, gc, ugcm, vgcm, vmod,  &
                        th, ta, qa, pressg, gt, qg, zdslm, zdslh, zref,   &
                        ilg, il1, il2, jl, islfd, vdra, switch_gas_chem)
 !
@@ -73,7 +73,7 @@
   real, intent(inout), dimension(ilg) :: z0_heat !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: slim !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: st !< Variable description\f$[units]\f$
-  real, intent(out), dimension(ilg) :: std !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: stda !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: su !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: sv !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: sq !< Variable description\f$[units]\f$
@@ -244,7 +244,7 @@
 !
 ! * Calculate screen RH.
 !
-  call screenrh (srh, std, st, sq, pressg, frac, ilg, il1, il2)
+  call screenrh (srh, stda, st, sq, pressg, frac, ilg, il1, il2)
 !
   return
 end subroutine oiflux11

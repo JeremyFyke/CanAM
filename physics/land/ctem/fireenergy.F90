@@ -35,14 +35,17 @@ subroutine fireenergy (ilg,il1,il2,tot_emit_dom,burnarea,fienrol)
 
   ! Fire energy calculation
   do i = il1, il2
-    A(i) = 1000.0 * 1000.0 * burnarea(i)     ! convert from km^2 to m^2 
-    toten(i) = H * tot_emit_dom(i) * A(i)
-    fienrol(i) = 0.15 * toten(i)  ! [CW] see note below.
+    if(burnarea(i)>0.0 .and. tot_emit_dom(i)>0.0) then
+       A(i) = 1000.0 * 1000.0 * burnarea(i)     ! convert from km^2 to m^2 
+       toten(i) = H * tot_emit_dom(i) * A(i)
+       fienrol(i) = 0.2 * toten(i)  ! [CW] see note below.
+    else
+       fienrol(i) = 0.0
   end do
   ! Note: not all fire energy goes into the plume. There are 5 other 'compartments' for the fire energy. See
   ! mach_cffeps_energy.F90 on how to calculate the plume energy specifically. For now, just to get the 'plumbing'
-  ! working, a simplification of 0.15* toten is used. This is noted in the CFFEPS report to be a reasonable
-  ! value (they say 10-20%). 
+  ! working, a simplification of 0.2*toten is used, as its dry fuel consumed, but energy calculation expects wet. 
+  ! This is noted in the CFFEPS report to be a reasonable value (they say 10-20%). 
   
   
   return

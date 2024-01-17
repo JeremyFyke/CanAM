@@ -23,7 +23,7 @@ subroutine plumeheight(x2demisf,fienrol,fabrol,throw,gp,pressg, &
   real, intent(in), dimension(ilg,ilev)  :: gp !< geopotential height\f$[m^2/s^2]\f$
   real, intent(in), dimension(ilg,ilev)  :: zh !< altitude at mid-layer \f$[m]\f$
   real, intent(in), dimension(ilg,ilev)  :: ph !< pressure at mid-layer \f$[hPa]\f$
-  real, intent(in), dimension(ilg) :: fienrol        !< fire plume energy (Qt) \f$[J/kg]\f$
+  real, intent(in), dimension(ilg) :: fienrol        !< fire plume energy (Qt) \f$[J]\f$
   real, intent(in), dimension(ilg) :: fabrol         !< fire area burned \f$[km^2]\f$
   real, intent(in), dimension(ilg) :: pressg         !< surface pressure \f$[mb]\f$
   real, intent(out), dimension(ilg,ilev,ntrac) :: zfire  !< vertically distributed fire plume emissions  \f$[kg/sec/m^2]\f$
@@ -133,9 +133,10 @@ subroutine plumeheight(x2demisf,fienrol,fabrol,throw,gp,pressg, &
       Le2 = (throw(i,ref3) - throw(i,ref1)) / (alt(i,ref3) - alt(i,ref1)) ! Le from surface to 700hPa
       Le3 = (throw(i,ref4) - throw(i,ref1)) / (alt(i,ref4) - alt(i,ref1)) ! Le from surface to 500hPa
       Le4 = (throw(i,ref5) - throw(i,ref1)) / (alt(i,ref5) - alt(i,ref1)) ! Le from surface to 200hPa
-      if(fienrol(i)>0.0) then
-         write(*,*) 'Environmental lapse rates for surface to 850, 700, 500, and 200 hPa are:' 
-	 write(*,*) Le1, Le2, Le3, Le4
+    !  if(fienrol(i)>0.0) then
+    !     write(*,*) 'Environmental lapse rates for surface to 850, 700, 500, and 200 hPa are:'  
+    !     write(*,*) Le1, Le2, Le3, Le4
+    !  end if
    end if
    
   ! *** Calculate the fire plume injection height (dz, pltop) from fire energy (fienrol) in meters ***
@@ -146,7 +147,7 @@ subroutine plumeheight(x2demisf,fienrol,fabrol,throw,gp,pressg, &
    ! work if from CTEM, b/c then we have fienrol (fire energy).
 
    totm = sum(x2demisf(i,:)) ! sum up mass of all species from the fire emissions
-   if(totm > 0.0) then  ! only if there are fire emissions
+   if(fienrol(i) > 0.0) then  ! only if there are fire emissions
 
       dz = 1000.0    ! // first guest at height, in m
       ddz = 1000.0   ! // step used in the iterative process
@@ -201,8 +202,8 @@ subroutine plumeheight(x2demisf,fienrol,fabrol,throw,gp,pressg, &
             !/* expect this to converge to within less than a metre */      
       end do
       pltop(i) = dz ! once convergence happens, keep that plume top height (m) in the 2D array
-      ! debugging
-      write(*,*) 'plume top height is:',pltop(i)
+    !  ! debugging
+    !  write(*,*) 'plume top height is:',pltop(i)
 
    else   ! set plume top to zero if there is no fire in the grid cell
       pltop(i) = 0.0  

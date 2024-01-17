@@ -357,7 +357,7 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   logical, intent(in)   :: switch_lightning  !< switch to use the online lightning scheme\f$[unitless]\f$ 
   logical, intent(in)   :: cffeps_plume      !< switch to use the CFFEPS fire plume height scheme\f$[unitless]\f$
   
-  real, intent(inout)      :: burnfrac(ilg) !<
+  real, intent(inout)      :: burnfrac(ilg) !< area burned as fraction of grid cell \f$[unitless]\f$ 
   real, intent(inout)      :: probfire(ilg) !<
   real, intent(inout) :: tltrleaf(ilg,icc) !<
   real, intent(inout) :: tltrstem(ilg,icc) !<
@@ -365,7 +365,7 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   !
   real, intent(inout)  :: paicgat(ilg,ic) !<
   real, intent(inout)  :: slaicgat(ilg,ic) !<
-  real, intent(in)  :: popdin(ilg) !<
+  real, intent(in)  :: popdin(ilg) !< Human population density \f$[people/km2]\f$
   !
   real, intent(in)    :: wetfrac(ilg) !<
   real, intent(inout) :: ch4wet1(ilg) !<

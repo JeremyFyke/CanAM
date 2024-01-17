@@ -516,7 +516,7 @@
       end if
     end if
     pa%strow(il)=pa%strow(il)+sfctrow(il)*saverad
-    pa%stdrow(il)=pa%stdrow(il)+sfctdrow(il)*saverad
+    pa%stdarow(il)=pa%stdarow(il)+sfctdrow(il)*saverad
     pa%sqrow(il)=pa%sqrow(il)+sfcqrow(il)*saverad
     pa%surow(il)=pa%surow(il)+sfcurow(il)*saverad
     pa%svrow(il)=pa%svrow(il)+sfcvrow(il)*saverad
@@ -528,7 +528,7 @@
     pa%hfs3hrow (il)=pa%hfs3hrow (il)+hfsrol (il)*save3hr
     pa%hfl3hrow (il)=pa%hfl3hrow (il)+hflrol (il)*save3hr
     pa%st3hrow(il)  =pa%st3hrow(il)  +sfctrow(il)*save3hr
-    pa%std3hrow(il) =pa%std3hrow(il) +sfctdrow(il)*save3hr
+    pa%stda3hrow(il) =pa%stda3hrow(il) +sfctdrow(il)*save3hr
     pa%su3hrow(il)  =pa%su3hrow(il)  +sfcurow(il)*save3hr
     pa%sv3hrow(il)  =pa%sv3hrow(il)  +sfcvrow(il)*save3hr
     pa%pmsl3hrow(il)=pa%pmsl3hrow(il)+pmsl(il)*save3hr
@@ -537,7 +537,7 @@
     pa%wgf3hrow(il)=pa%wgfrow(il,1)
     pa%sq3hrow(il)=sfcqrow(il)
     pa%strol(il)=sfctrow(il)
-    pa%stdrol(il)=sfctdrow(il)
+    pa%stdarol(il)=sfctdrow(il)
     pa%surol(il)=sfcurow(il)
     pa%svrol(il)=sfcvrow(il)
 

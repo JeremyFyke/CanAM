@@ -163,7 +163,7 @@
   call pkzeros2(pmslpal,ijpak,   1)
   call pkzeros2(hseapal,ijpak,   1)
   call pkzeros2(stpak,ijpak,   1)
-  call pkzeros2(stdpak,ijpak,   1)
+  call pkzeros2(stdapak,ijpak,   1)
   call pkzeros2(sqpak,ijpak,   1)
   call pkzeros2(supak,ijpak,   1)
   call pkzeros2(svpak,ijpak,   1)
@@ -247,7 +247,7 @@
   call pkzeros2(cict3hpak,ijpak,   1)
   call pkzeros2(pmsl3hpak,ijpak,   1)
   call pkzeros2(st3hpak,ijpak,     1)
-  call pkzeros2(std3hpak,ijpak,     1)
+  call pkzeros2(stda3hpak,ijpak,     1)
   call pkzeros2(su3hpak,ijpak,     1)
   call pkzeros2(sv3hpak,ijpak,     1)
 

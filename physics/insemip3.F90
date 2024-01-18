@@ -399,7 +399,7 @@
                      pa%fbbcrow, pa%fairrow, pressg, dshj, zf, zfs, dtadv, &
                      zair, levwf, levair, il1, il2, ilg, ilev, ntrac,      &
 		     phys_options%cffeps_plume, throw, pa%zgrol,   &
-		     pa%fienrol, pa%fabrol,zh,ph,shj,pltop)
+		     pa%fienrow, pa%fabrow,zh,ph,shj,pltop)
      
         if(phys_options%cffeps_plume) then
            ! save fire plume top output for diagnostics

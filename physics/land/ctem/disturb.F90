@@ -990,6 +990,7 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
     
     if(cffeps_plume) then
        call fireenergy(ilg,il1,il2,tot_emit_dom,burnarea,fienrol)
+       write(*,*) 'fienrol =',fienrol
     endif
     
   end if ! dofire

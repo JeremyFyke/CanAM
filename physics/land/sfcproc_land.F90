@@ -318,10 +318,8 @@
 		    ! For using online lightning:
 		    pa%elcgrow, phys_options%lightning, pa%popdin, &
 		    ! For fire plume height:
-		    pa%embcrol, pa%fienrol, pa%fabrol, phys_options%cffeps_plume)
+		    pa%embcrow, pa%fienrow, pa%fabrow, phys_options%cffeps_plume)
 		    
-     pa%fienrow(:) = pa%fienrow(:) + pa%fienrol(:)*saverad
-
   end if
 
   ! Save isndrot and igdrrot indices

@@ -109,7 +109,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   ! For using online lightning:	       
 		       elcgrow, switch_lightning,popdin, &
   ! For fire plume height 		
-		       embcrol, fienrol, fabrol, cffeps_plume)
+		       embcrow, fienrow, fabrow, cffeps_plume)
   ! ===========================================================================
   !
   !     * Feb 09/2022 - E. Chan.    - Merge updates from CanESM5 v5.1.0.
@@ -424,9 +424,9 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(out),   dimension(ilg) :: gtrowbs !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg) :: ustarbs !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg) :: cdml !< Variable description\f$[units]\f$
-  real, intent(out),   dimension(ilg) :: fienrol !< Fire plume energy\f$[J]\f$
-  real, intent(out),   dimension(ilg) :: fabrol !< Fire area burned \f$[km^2]\f$
-  real, intent(out),   dimension(ilg) :: embcrol !< Fire BC emissions \f$[g]\f$
+  real, intent(out),   dimension(ilg) :: fienrow !< Fire plume energy\f$[J]\f$
+  real, intent(out),   dimension(ilg) :: fabrow !< Fire area burned \f$[km^2]\f$
+  real, intent(out),   dimension(ilg) :: embcrow !< Fire BC emissions \f$[g]\f$
   !real, intent(out),   dimension(ilg) :: cdhl !< Variable description\f$[units]\f$
   !real, intent(out),   dimension(ilg) :: z0_momentum_land !< Variable description\f$[units]\f$
   !real, intent(out),   dimension(ilg) :: z0_heat_land !< Variable description\f$[units]\f$
@@ -679,6 +679,10 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, dimension(ilgm) :: sfcubsgat !<
   real, dimension(ilgm) :: sfcvbsgat !<
   real, dimension(ilgm) :: ustarbsgat !<
+  ! for cffeps_plume
+  real, dimension(ilgm) :: fienrol !< gathered fire plume energy\f$[J]\f$
+  real, dimension(ilgm) :: fabrol  !< gathered fire area burned \f$[km^2]\f$
+  real, dimension(ilgm) :: embcrol !< gathered fire BC emissions \f$[g]\f$
   !
   !     * gather-scatter index arrays.
   !
@@ -2025,6 +2029,9 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
       cfldrow(ilmos(k))=cfldrow(ilmos(k))+cfldgat(k)*farea*savectm
       cflhrow(ilmos(k))=cflhrow(ilmos(k))+cflhgat(k)*farea*savectm
       cbrnrow(ilmos(k))=cbrnrow(ilmos(k))+cbrngat(k)*farea*savectm
+      fienrow(ilmos(k))=fienrow(ilmos(k))+fienrol(k)*farea*savectm
+      fabrow(ilmos(k)) =fabrow(ilmos(k)) +fabrol(k)*farea*savectm
+      embcrow(ilmos(k))=embcrow(ilmos(k))+embcrol(k)*farea*savectm
       cfrhrow(ilmos(k))=cfrhrow(ilmos(k))+cfrhgat(k)*farea*savectm
       cfhtrow(ilmos(k))=cfhtrow(ilmos(k))+cfhtgat(k)*farea*savectm
       cflfrow(ilmos(k))=cflfrow(ilmos(k))+cflfgat(k)*farea*savectm

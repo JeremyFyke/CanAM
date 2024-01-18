@@ -4,7 +4,7 @@
 !! @author Cynthia Whaley
 !   
 
-subroutine plumeheight(x2demisf,fienrol,fabrol,throw,gp,pressg, &
+subroutine plumeheight(x2demisf,fienrow,fabrow,throw,gp,pressg, &
                        il1,il2,ilg,ilev,ntrac,zfire,pltop,zh,ph,shj)
   
   use agcm_types_mod,  only: phys_options
@@ -23,8 +23,8 @@ subroutine plumeheight(x2demisf,fienrol,fabrol,throw,gp,pressg, &
   real, intent(in), dimension(ilg,ilev)  :: gp !< geopotential height\f$[m^2/s^2]\f$
   real, intent(in), dimension(ilg,ilev)  :: zh !< altitude at mid-layer \f$[m]\f$
   real, intent(in), dimension(ilg,ilev)  :: ph !< pressure at mid-layer \f$[hPa]\f$
-  real, intent(in), dimension(ilg) :: fienrol        !< fire plume energy (Qt) \f$[J]\f$
-  real, intent(in), dimension(ilg) :: fabrol         !< fire area burned \f$[km^2]\f$
+  real, intent(in), dimension(ilg) :: fienrow        !< fire plume energy (Qt) \f$[J]\f$
+  real, intent(in), dimension(ilg) :: fabrow         !< fire area burned \f$[km^2]\f$
   real, intent(in), dimension(ilg) :: pressg         !< surface pressure \f$[mb]\f$
   real, intent(out), dimension(ilg,ilev,ntrac) :: zfire  !< vertically distributed fire plume emissions  \f$[kg/sec/m^2]\f$
   real, intent(out), dimension(ilg) :: pltop !< plume top height \f$[m]\f$
@@ -88,7 +88,7 @@ subroutine plumeheight(x2demisf,fienrol,fabrol,throw,gp,pressg, &
 
    ! * initial calculations * 
    ps = pressg(i) * 100.	! convert mb to pa
-   area=fabrol(i)*1000.*1000.	! burned area, converted from km^2 to m^2 for calculations
+   area=fabrow(i)*1000.*1000.	! burned area, converted from km^2 to m^2 for calculations
 
    ! determine the vertical layers corresponding to 850, 700, 500, and 200 hPa (for Le calculations)
    do l = 1,ilev
@@ -133,21 +133,17 @@ subroutine plumeheight(x2demisf,fienrol,fabrol,throw,gp,pressg, &
       Le2 = (throw(i,ref3) - throw(i,ref1)) / (alt(i,ref3) - alt(i,ref1)) ! Le from surface to 700hPa
       Le3 = (throw(i,ref4) - throw(i,ref1)) / (alt(i,ref4) - alt(i,ref1)) ! Le from surface to 500hPa
       Le4 = (throw(i,ref5) - throw(i,ref1)) / (alt(i,ref5) - alt(i,ref1)) ! Le from surface to 200hPa
-    !  if(fienrol(i)>0.0) then
-    !     write(*,*) 'Environmental lapse rates for surface to 850, 700, 500, and 200 hPa are:'  
-    !     write(*,*) Le1, Le2, Le3, Le4
-    !  end if
    end if
    
-  ! *** Calculate the fire plume injection height (dz, pltop) from fire energy (fienrol) in meters ***
+  ! *** Calculate the fire plume injection height (dz, pltop) from fire energy (fienrow) in meters ***
   ! From Anderson et al (2011)
 !/* 1. a.
    
    ! total fire emissions could be from ctem or could be from input file, but plume height calculations only
-   ! work if from CTEM, b/c then we have fienrol (fire energy).
+   ! work if from CTEM, b/c then we have fienrow (fire energy).
 
    totm = sum(x2demisf(i,:)) ! sum up mass of all species from the fire emissions
-   if(fienrol(i) > 0.0) then  ! only if there are fire emissions
+   if(fielrow(i) > 0.0) then  ! only if there are fire emissions
 
       dz = 1000.0    ! // first guest at height, in m
       ddz = 1000.0   ! // step used in the iterative process
@@ -177,9 +173,9 @@ subroutine plumeheight(x2demisf,fienrol,fabrol,throw,gp,pressg, &
          Qatm = q * mplume                  !  /* eqn 17 */
 
 !/* 3.f. If energy required to heat the air mass (Qatm) is greater than 
-!        plume energy (fienrol), halve the height-step size and reduce the height, 
+!        plume energy (fielrow), halve the height-step size and reduce the height, 
 !        otherwise increase the height */
-         if (Qatm > fienrol(i)) then
+         if (Qatm > fielrow(i)) then
             ! // overshot the top, reduce the height-step size
             ddz = 0.5 * ddz
             dz = dz - ddz

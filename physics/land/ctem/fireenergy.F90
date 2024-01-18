@@ -41,6 +41,7 @@ subroutine fireenergy (ilg,il1,il2,tot_emit_dom,burnarea,fienrol)
        fienrol(i) = 0.2 * toten(i)  ! [CW] see note below.
     else
        fienrol(i) = 0.0
+    end if
   end do
   ! Note: not all fire energy goes into the plume. There are 5 other 'compartments' for the fire energy. See
   ! mach_cffeps_energy.F90 on how to calculate the plume energy specifically. For now, just to get the 'plumbing'

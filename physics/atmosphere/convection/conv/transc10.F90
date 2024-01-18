@@ -718,7 +718,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   !
   do l = ilevm,msgg + 2, - 1
     do il = 1,ilgg
-      if (trim(scheme_deep_conv) == "v5.1") then 
+      if (trim(scheme_deep_conv) == "ZM") then 
         if (l < lmag(il) .and. l >= (lcl(il) + 1) .and. iskip(il) == 0) then
           qct(il,l) = qct(il,l + 1)
           dct(il,l) = dct(il,l + 1)
@@ -739,7 +739,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
         do l = ilevm,msgg + 2, - 1
           do il = 1,ilgg
             if (l < lmag(il) .and. l >= (lcl(il) + 1) .and. iskip(il) == 0) then
-              if (trim(scheme_deep_conv) == "v5.1") then
+              if (trim(scheme_deep_conv) == "ZM") then
                 xct(il,l,n) = xct(il,l + 1,n)
               else 
                 mfrat=(zf(il,l+1)/zf(il,l))**(1./3.)

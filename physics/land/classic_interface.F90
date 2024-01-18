@@ -45,7 +45,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   use classicParams,      only : rsmn, qa50, vpda, vpdb, psga, psgb, c_switch
   use ctemStateVars,      only : veg_rot, veg_gat, ctem_tile_level, tracersType, &
                                  initRowVarsBioGeoChem
-  use classStateVars,     only : class_gather, class_rotated !, initRowVarsPhysics
+  use classStateVars,     only : class_gather, class_rowtile !, initRowVarsPhysics
   use landuseChange,      only : initializeLandCover
   use classGatherScatter, only : classGatherPrep
   use generalUtils,       only : findDaylength
@@ -79,24 +79,24 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   !
   !     * atmospheric and grid-constant input variables.
   !
-  real, intent(in), dimension(ilg) :: radj       !< Latitude \f$[radians]\f$
-  real, intent(in), dimension(ilg) :: arearow    !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: radj    !< Latitude \f$[radians]\f$
+  real, intent(in), dimension(ilg) :: arearow !< Variable description\f$[units]\f$
 
-  real, intent(in), dimension(ilg) :: zrfmrow    !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: zrfhrow    !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: zrfmrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: zrfhrow !< Variable description\f$[units]\f$
 
-  real, intent(in), dimension(ilg) :: ulrow      !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: vlrow      !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: tarow      !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: qarow      !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: presrow    !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: prerow     !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: dlonrow    !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: ulrow   !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: vlrow   !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: tarow   !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: qarow   !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: presrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: prerow  !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: dlonrow !< Variable description\f$[units]\f$
 
-  real, intent(in), dimension(ilg) :: vmodl      !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: gustrol    !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: co2row     !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: depbrow      !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: vmodl   !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: gustrol !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: co2row  !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: depbrow !< Variable description\f$[units]\f$
   
   real, intent(in), dimension(ilg) :: zdmrow  !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: zdhrow  !< Variable description\f$[units]\f$
@@ -147,18 +147,18 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   real, intent(out), dimension(ilg,icanp1)  :: fcanrow !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg,icanp1)  :: lnz0row !< Variable description\f$[units]\f$
 
-  real, intent(out), dimension(ilg) :: bsfrac  !< Variable description\f$[units]\f$
-  real, intent(out), dimension(ilg) :: smfrac  !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: bsfrac    !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: smfrac    !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: gtrowl  !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: snorowl !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: fnrol   !< Variable description\f$[units]\f$
-  real, intent(out), dimension(ilg) :: vmodsbs !< Variable description\f$[units]\f$
-  real, intent(out), dimension(ilg) :: gtrowbs !< Variable description\f$[units]\f$
-  real, intent(out), dimension(ilg) :: ustarbs !< Variable description\f$[units]\f$
-  real, intent(out), dimension(ilg) :: cdml    !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: vmodsbs   !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: gtrowbs   !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: ustarbs   !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: cdml      !< Variable description\f$[units]\f$
   !
   integer, intent(inout), dimension(ilg,ntld,ignd) :: isndrot !< Variable description\f$[units]\f$
-  integer, intent(inout), dimension(ilg,ntld) :: igdrrot !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(ilg,ntld) :: igdrrot      !< Variable description\f$[units]\f$
 
   !=============================================================================
   !
@@ -224,7 +224,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
 
   ! CLASSIC state variables
   type(class_gather(ilgl, ignd, nbs))       :: clg
-  type(class_rotated(ilg, ntld, ignd, nbs)) :: clr
+  type(class_rowtile(ilg, ntld, ignd, nbs)) :: clr
   type(veg_rot(ilg, ntld, ignd))            :: vrot
   type(veg_gat(ilgl, ignd))                 :: vgat
   type(tracersType(ilg, ntld, ignd, ilgl))  :: tracer
@@ -360,14 +360,14 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     !     are dimensioned "nmos", which is only for land and is the same as ntld. So we need to map the tiles that only contain land.
     !     E.g. For fsvrot(ilg,im), need to map fsvrot(:,1:ntld) to the equivalent CLASSIC variable clr%FSVHROW.
   
-    clr%fsvhrow(il1:il2,:) = pa%fsvrot(il1:il2,1:ntld)           !< real, dimension(:,:) : visible shortwave radiation incident on a horizontal surface \f$[w m^{-2} ]\f$
-    clr%fsihrow(il1:il2,:) = pa%fsirot(il1:il2,1:ntld)           !< real, dimension(:,:) : near infrared shortwave radiation incident on a horizontal surface \f$[w m^{-2} ]\f$
-    clr%fdlrot(il1:il2,:)  = pa%fdlrot(il1:il2,1:ntld)           !< real, dimension(:,:) : downwelling longwave sky radiation \f$[w m^{-2} ]\f$
-    clr%fsgrol(il1:il2,:)  = pa%fsgrot(il1:il2,1:ntld)           !< real, dimension(:,:) : total shortwave radiation absorbed by land surface \f$[w m^{-2} ]\f$
-    clr%flgrol(il1:il2,:)  = pa%flgrot(il1:il2,1:ntld)           !< real, dimension(:,:) : total longwave radiation absorbed by land surface \f$[w m^{-2} ]\f$
-    clr%fsdbrol(il1:il2,:,:) = lfsdbrot(il1:il2,1:ntld,:)          !< real, dimension(:,:,:) : direct solar radiation in each modelled wavelength band  [w m-2]
-    clr%fsfbrol(il1:il2,:,:) = lfsfbrot(il1:il2,1:ntld,:)          !< real, dimension(:,:,:) : diffuse solar radiation in each modelled wavelength band  [w m-2]
-    clr%fssbrol(il1:il2,:,:) = lfssbrot(il1:il2,1:ntld,:)          !< real, dimension(:,:,:) : total solar radiation in each modelled wavelength band  [w m-2]
+    clr%fsvhrow(il1:il2,:)   = pa%fsvrot(il1:il2,1:ntld)          !< real, dimension(:,:) : visible shortwave radiation incident on a horizontal surface \f$[w m^{-2} ]\f$
+    clr%fsihrow(il1:il2,:)   = pa%fsirot(il1:il2,1:ntld)          !< real, dimension(:,:) : near infrared shortwave radiation incident on a horizontal surface \f$[w m^{-2} ]\f$
+    clr%fdlrot(il1:il2,:)    = pa%fdlrot(il1:il2,1:ntld)          !< real, dimension(:,:) : downwelling longwave sky radiation \f$[w m^{-2} ]\f$
+    clr%fsgrol(il1:il2,:)    = pa%fsgrot(il1:il2,1:ntld)          !< real, dimension(:,:) : total shortwave radiation absorbed by land surface \f$[w m^{-2} ]\f$
+    clr%flgrol(il1:il2,:)    = pa%flgrot(il1:il2,1:ntld)          !< real, dimension(:,:) : total longwave radiation absorbed by land surface \f$[w m^{-2} ]\f$
+    clr%fsdbrol(il1:il2,:,:) = lfsdbrot(il1:il2,1:ntld,:)         !< real, dimension(:,:,:) : direct solar radiation in each modelled wavelength band  [w m-2]
+    clr%fsfbrol(il1:il2,:,:) = lfsfbrot(il1:il2,1:ntld,:)         !< real, dimension(:,:,:) : diffuse solar radiation in each modelled wavelength band  [w m-2]
+    clr%fssbrol(il1:il2,:,:) = lfssbrot(il1:il2,1:ntld,:)         !< real, dimension(:,:,:) : total solar radiation in each modelled wavelength band  [w m-2]
   
     clr%cszrow(il1:il2)  = pa%cszrol(il1:il2)                     !< real, dimension(:) : cosine of solar zenith angle [ ] 
   
@@ -404,24 +404,26 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     
     clr%fclorow(il1:il2) = pa%cldarol(il1:il2)                    !< real, dimension(:) : 
     clr%depbrow(il1:il2) = depbrow   (il1:il2)                    !< real, dimension(:) : 
+    ! FLAG: CLASSIC does not have a tiled verson of bcsn.
+    !       So just set it to the first land tile of bcsnrot.
+    clr%bcsnrow(il1:il2) = pa%bcsnrot(il1:il2,1)                  !< real, dimension(:,:) : 
 
     clr%albsrot(il1:il2,1:ntld) = pa%anrot(il1:il2,1:ntld)        !< real, dimension(:,:) : 
-    clr%cmairot = pa%mvrot                      !< real, dimension(:,:) : 
-    clr%grorot  = pa%ttrot                      !< real, dimension(:,:) : 
-    clr%qacrot  = pa%qavrot                     !< real, dimension(:,:) : 
-    clr%rcanrot = pa%wvlrot                     !< real, dimension(:,:) : 
+    clr%cmairot = pa%mvrot                                        !< real, dimension(:,:) : 
+    clr%grorot  = pa%ttrot                                        !< real, dimension(:,:) : 
+    clr%qacrot  = pa%qavrot                                       !< real, dimension(:,:) : 
+    clr%rcanrot = pa%wvlrot                                       !< real, dimension(:,:) : 
     clr%rhosrot(il1:il2,1:ntld) = pa%rhonrot(il1:il2,1:ntld)      !< real, dimension(:,:) : 
-    clr%scanrot = pa%wvfrot                     !< real, dimension(:,:) : 
+    clr%scanrot = pa%wvfrot                                       !< real, dimension(:,:) : 
     clr%snorot(il1:il2,1:ntld)  = pa%snorot(il1:il2,1:ntld)       !< real, dimension(:,:) : 
-    clr%tacrot  = pa%tavrot                     !< real, dimension(:,:) : 
-    clr%tbasrot = pa%tbasrot                    !< real, dimension(:,:) : 
-    clr%tcanrot = pa%tvrot                      !< real, dimension(:,:) : 
-    clr%tpndrot = pa%tpndrot                    !< real, dimension(:,:) : 
+    clr%tacrot  = pa%tavrot                                       !< real, dimension(:,:) : 
+    clr%tbasrot = pa%tbasrot                                      !< real, dimension(:,:) : 
+    clr%tcanrot = pa%tvrot                                        !< real, dimension(:,:) : 
+    clr%tpndrot = pa%tpndrot                                      !< real, dimension(:,:) : 
     clr%tsnorot(il1:il2,1:ntld) = pa%tnrot(il1:il2,1:ntld)        !< real, dimension(:,:) : 
     clr%wsnorot(il1:il2,1:ntld) = pa%wsnorot(il1:il2,1:ntld)      !< real, dimension(:,:) : 
-    clr%zpndrot = pa%zpndrot                    !< real, dimension(:,:) : 
+    clr%zpndrot = pa%zpndrot                                      !< real, dimension(:,:) : 
     clr%refrot(il1:il2,1:ntld)  = pa%refrot(il1:il2,1:ntld)       !< real, dimension(:,:) : snow grain size (for isnoalb=1 option)  [m] 
-    clr%bcsnrot(il1:il2,1:ntld) = pa%bcsnrot(il1:il2,1:ntld)      !< real, dimension(:,:) : 
     clr%asidrot(il1:il2,1:ntld) = asidrot(il1:il2,1:ntld)         !< real, dimension(:,:) : 
     clr%asvdrot(il1:il2,1:ntld) = asvdrot(il1:il2,1:ntld)         !< real, dimension(:,:) : 
   
@@ -442,30 +444,30 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     ! FLAG: To do - tgrot needs to be r8, even when code is compiled for 32-bit.
     !               This should be OK for now but needs to be done when running with deep soil layers (e.g. for permafrost).
     clr%TBARROT(il1:il2,1:ntld,:) = pa%tgrot(il1:il2,1:ntld,:)   !< real(r8), dimension(:,:,:) : 
-    clr%thicrot = pa%thicrot                    !< real, dimension(:,:,:) : 
-    clr%thlqrot = pa%thlqrot                    !< real, dimension(:,:,:) : 
+    clr%thicrot = pa%thicrot                                     !< real, dimension(:,:,:) : 
+    clr%thlqrot = pa%thlqrot                                     !< real, dimension(:,:,:) : 
 
-    clr%sandrot = pa%sandrot                    !< real, dimension(:,:,:) : percentage sand content of soil 
-    clr%clayrot = pa%clayrot                    !< real, dimension(:,:,:) : percentage clay content of soil 
-    clr%orgmrot = pa%orgmrot                    !< real, dimension(:,:,:) : percentage organic matter content of soil 
-    clr%socirot  = pa%socirot                   !< real, dimension(:,:) : 
-    clr%sdeprot(il1:il2,:)  = max(pa%dpthrot(il1:il2,:), 0.0)  !< real, dimension(:,:) : depth to bedrock in the soil profile 
+    clr%sandrot = pa%sandrot                                     !< real, dimension(:,:,:) : percentage sand content of soil 
+    clr%clayrot = pa%clayrot                                     !< real, dimension(:,:,:) : percentage clay content of soil 
+    clr%orgmrot = pa%orgmrot                                     !< real, dimension(:,:,:) : percentage organic matter content of soil 
+    clr%socirot  = pa%socirot                                    !< real, dimension(:,:) : 
+    clr%sdeprot(il1:il2,:)  = max(pa%dpthrot(il1:il2,:), 0.0)    !< real, dimension(:,:) : depth to bedrock in the soil profile 
 
-    clr%cmasrot = pa%cmasrot                    !< real, dimension(:,:,:) : 
-    clr%pamnrot = pa%lamnrot                    !< real, dimension(:,:,:) : 
-    clr%pamxrot = pa%lamxrot                    !< real, dimension(:,:,:) : 
-    clr%rootrot = pa%rootrot                    !< real, dimension(:,:,:) : 
-    clr%alicrot = pa%alicrot                    !< real, dimension(:,:,:) : 
-    clr%alvcrot = pa%alvcrot                    !< real, dimension(:,:,:) : 
-    clr%lnz0rot = pa%lnz0rot                    !< real, dimension(:,:,:) : 
-    clr%tsfsrot = pa%tsfsrot                    !< real, dimension(:,:,:) : 
+    clr%cmasrot = pa%cmasrot                                     !< real, dimension(:,:,:) : 
+    clr%pamnrot = pa%lamnrot                                     !< real, dimension(:,:,:) : 
+    clr%pamxrot = pa%lamxrot                                     !< real, dimension(:,:,:) : 
+    clr%rootrot = pa%rootrot                                     !< real, dimension(:,:,:) : 
+    clr%alicrot = pa%alicrot                                     !< real, dimension(:,:,:) : 
+    clr%alvcrot = pa%alvcrot                                     !< real, dimension(:,:,:) : 
+    clr%lnz0rot = pa%lnz0rot                                     !< real, dimension(:,:,:) : 
+    clr%tsfsrot = pa%tsfsrot                                     !< real, dimension(:,:,:) : 
   
     ! Convert arearow in m2 to km2.
     vrot%grclarearow(il1:il2)  = arearow(il1:il2) * 1.0e-06      !< real, dimension(:) : 
   
     vrot%lfstatus(il1:il2,:,:) = nint(pa%leafsrot(il1:il2,:,:))  !< integer, dimension(:,:,:) : 
     vrot%pandays(il1:il2,:,:)  = nint(pa%posphrot(il1:il2,:,:))  !< integer, dimension(:,:,:) : 
-    vrot%bleafmas = pa%bleafcrot                      !< real, dimension(:,:,:) :! 
+    vrot%bleafmas = pa%bleafcrot                      !< real, dimension(:,:,:) :
   
     vrot%zolnc    = pa%zolncrot                       !< real, dimension(:,:,:) : 
     vrot%ailc     = pa%ailcrot                        !< real, dimension(:,:,:) : 
@@ -518,11 +520,11 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     ! New input variables for CLASSIC.
     ! FLAG: Should isolate variables needed for Ncycle into if-block.
   
-    clr%maxAnnualActLyrROT = pa%maxAnnActLyrrot !< real, dimension(:,:) : Active layer depth maximum over the e-folding period specified by parameter eftime (m). 
-    vrot%anndefct          = pa%anndefctrot           !< real, dimension(:,:) : 
-    vrot%annpcp            = pa%annpcprot             !< real, dimension(:,:) : 
-    vrot%aridity           = pa%aridityrot            !< real, dimension(:,:) : 
-    vrot%annsrpls          = pa%annsrplsrot           !< real, dimension(:,:) : 
+    clr%maxAnnualActLyrROT = pa%maxAnnActLyrrot       !< real, dimension(:,:) : Active layer depth maximum over the e-folding period specified by parameter eftime (m). 
+    vrot%anndefct          = pa%anndefctrow           !< real, dimension(:) : 
+    vrot%annpcp            = pa%annpcprow             !< real, dimension(:) : 
+    vrot%aridity           = pa%aridityrow            !< real, dimension(:) : 
+    vrot%annsrpls          = pa%annsrplsrow           !< real, dimension(:) : 
     vrot%bnf_ant           = pa%bnf_antrot            !< real, dimension(:,:) :
     vrot%bnf_nat           = pa%bnf_natrot            !< real, dimension(:,:) :
     vrot%gleafmas_ns       = pa%gleafmas_nsrot        !< real, dimension(:,:,:) :
@@ -536,10 +538,10 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     vrot%soilcmas          = pa%soilcmasrot           !< real, dimension(:,:,:,:) : 
     vrot%stemmass_ns       = pa%stemmass_nsrot        !< real, dimension(:,:,:) :
     vrot%stemmass_s        = pa%stemmass_srot         !< real, dimension(:,:,:) :
-    vrot%defctmon          = pa%defctmonrot           !< real, dimension(:,:) : 
+    vrot%defctmon          = pa%defctmonrow           !< real, dimension(:) : 
     vrot%dmoss             = pa%dmossrot              !< real, dimension(:,:) : 
-    vrot%dry_season_length = pa%dryseason_lenrot      !< real, dimension(:,:) : 
-    vrot%gdd5              = pa%gdd5rot               !< real, dimension(:,:) : 
+    vrot%dry_season_length = pa%dryseason_lenrow      !< real, dimension(:) : 
+    vrot%gdd5              = pa%gdd5row               !< real, dimension(:) : 
     vrot%colddays_harvest (il1:il2,:) = nint(pa%colddays_harvrot(il1:il2,:))!< integer, dimension(:,:) :
     vrot%colddays_leaffall(il1:il2,:) = nint(pa%colddays_lfalrot(il1:il2,:))!< integer, dimension(:,:) :
     vrot%flhrloss_ns       = pa%flhrloss_nsrot        !< real, dimension(:,:,:) :
@@ -559,9 +561,9 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     vrot%soilnmas          = pa%soilnmasrot           !< real, dimension(:,:,:) :
     vrot%nstemmass_ns      = pa%nstemmass_nsrot       !< real, dimension(:,:,:) :
     vrot%nstemmass_s       = pa%nstemmass_srot        !< real, dimension(:,:,:) :
-    vrot%srplsmon          = pa%srplsmonrot           !< real, dimension(:,:) : 
-    vrot%tcoldm            = pa%tcoldmrot             !< real, dimension(:,:) : 
-    vrot%twarmm            = pa%twarmmrot             !< real, dimension(:,:) : 
+    vrot%srplsmon          = pa%srplsmonrow           !< real, dimension(:) : 
+    vrot%tcoldm            = pa%tcoldmrow             !< real, dimension(:) : 
+    vrot%twarmm            = pa%twarmmrow             !< real, dimension(:) : 
   
     tracer%BLeafMassrot    = pa%tracBLeafMassrot      !< real, dimension(:,:,:) :   Tracer mass in the brown leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$
     tracer%GLeafMassrot    = pa%tracGLeafMassrot      !< real, dimension(:,:,:) :   Tracer mass in the green leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$
@@ -679,6 +681,8 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     ! Tiled versions are required by CLASSIC.
     do m=1,ntld
       vrot%popdin (il1:il2,m) = pa%popdrow(il1:il2)  !< population density \f$(people / km^2)\f$
+      vrot%nfertil (il1:il2,m) = pa%nferrow(il1:il2) !< nitrogen fertilizer \f$(g N m^{-2} cropland yr^{-1}\f$
+      vrot%ndeposit(il1:il2,m) = pa%ndeprow(il1:il2) !< nitrogen deposition \f$(g N m^{-2} yr^{-1}\f$
       vrot%co2conc(il1:il2,m) = co2row(il1:il2)      !< atmospheric CO2 concentration in ppm
     end do
 
@@ -735,19 +739,20 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
                           pa%algwvrot, pa%algwnrot, pa%algdvrot, pa%algdnrot, &
                           clr%sandrot, clr%clayrot, clr%orgmrot, clr%socirot,  &
                           clg%delz, clg%zbot, clr%sdeprot, isndrot, igdrrot, &
-                          ilg, ntld, il1, il2, ntld, ignd, vrot%ipeatland) ! formerly classb
+                          ilg, ntld, il1, il2, ntld, ignd, vrot%ipeatland, &
+                          c_switch%KsatScalaron)
       !                    
     else
-      clr%fcanrot  = pa%fcanrot                  !< real, dimension(:,:,:) : 
-      vrot%fcancmx = pa%fcancrot                 !< real, dimension(:,:,:) :
-      vrot%pdd(il1:il2, :) = pa%pddrow(il1:il2, :)    !< real, dimension(:) :
+      clr%fcanrot  = pa%fcanrot                    !< real, dimension(:,:,:) : 
+      vrot%fcancmx = pa%fcancrot                   !< real, dimension(:,:,:) :
+      vrot%pdd(il1:il2, :) = pa%pddrow(il1:il2, :) !< real, dimension(:) :
       vrot%nvgbiomas_veg = pa%nvgbiomas_vegrow
       vrot%lucemcom = pa%lucemcomrow
       clr%actLyrThisYrROT(il1:il2, :) = pa%actLyrThisYrROT(il1:il2, :)
     end if
     
-    vrot%pfcancmx = pa%prefrot                        !< real, dimension(:,:,:) : 
-    vrot%nfcancmx = pa%newfrot                        !< real, dimension(:,:,:) : 
+    vrot%pfcancmx = pa%prefrot                      !< real, dimension(:,:,:) : 
+    vrot%nfcancmx = pa%newfrot                      !< real, dimension(:,:,:) : 
       !
     clr%thprot   = pa%porgrot    
     clr%thrrot   = pa%thrrot    
@@ -800,7 +805,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     pa%mvrot   = clr%cmairot 
     pa%tavrot  = clr%tacrot  
     pa%qavrot  = clr%qacrot  
-  
 
     pa%anrot(il1:il2,1:ntld)   = clr%albsrot(il1:il2,1:ntld) 
     pa%tnrot(il1:il2,1:ntld)   = clr%tsnorot(il1:il2,1:ntld) 
@@ -809,7 +813,12 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     pa%gtrot(il1:il2,1:ntld)   = clr%gtrot  (il1:il2,1:ntld)
     pa%wsnorot(il1:il2,1:ntld) = clr%wsnorot(il1:il2,1:ntld) 
     pa%refrot(il1:il2,1:ntld)  = clr%refrot (il1:il2,1:ntld) 
-    pa%bcsnrot(il1:il2,1:ntld) = clr%bcsnrot(il1:il2,1:ntld) 
+
+    ! CLASSIC does not have a tiled version of bcsn.
+    do m=1,ntld
+      pa%bcsnrot(il1:il2,m) = clr%bcsnrow(il1:il2)
+    end do
+
     pa%emisrot(il1:il2,1:ntld) = clr%emisrot(il1:il2,1:ntld)
     cdmrot(il1:il2,1:ntld)     = clr%cdmrot (il1:il2,1:ntld)  
     qgrot(il1:il2,1:ntld)      = clr%qgrot  (il1:il2,1:ntld)  
@@ -866,10 +875,10 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     ! Variables in CLASSIC restart file:
   
     pa%maxAnnActLyrrot      = clr%maxAnnualActLyrROT
-    pa%anndefctrot          = vrot%anndefct
-    pa%annpcprot            = vrot%annpcp
-    pa%aridityrot           = vrot%aridity
-    pa%annsrplsrot          = vrot%annsrpls
+    pa%anndefctrow          = vrot%anndefct
+    pa%annpcprow            = vrot%annpcp
+    pa%aridityrow           = vrot%aridity
+    pa%annsrplsrow          = vrot%annsrpls
     pa%bnf_antrot           = vrot%bnf_ant
     pa%bnf_natrot           = vrot%bnf_nat
     pa%gleafmas_nsrot       = vrot%gleafmas_ns
@@ -883,10 +892,10 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     pa%soilcmasrot          = vrot%soilcmas
     pa%stemmass_nsrot       = vrot%stemmass_ns
     pa%stemmass_srot        = vrot%stemmass_s
-    pa%defctmonrot          = vrot%defctmon
+    pa%defctmonrow          = vrot%defctmon
     pa%dmossrot             = vrot%dmoss
-    pa%dryseason_lenrot     = vrot%dry_season_length
-    pa%gdd5rot              = vrot%gdd5
+    pa%dryseason_lenrow     = vrot%dry_season_length
+    pa%gdd5row              = vrot%gdd5
     pa%colddays_harvrot     = vrot%colddays_harvest
     pa%colddays_lfalrot     = vrot%colddays_leaffall
     pa%flhrloss_nsrot       = vrot%flhrloss_ns
@@ -905,9 +914,9 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     pa%soilnmasrot          = vrot%soilnmas
     pa%nstemmass_nsrot      = vrot%nstemmass_ns
     pa%nstemmass_srot       = vrot%nstemmass_s
-    pa%srplsmonrot          = vrot%srplsmon
-    pa%tcoldmrot            = vrot%tcoldm
-    pa%twarmmrot            = vrot%twarmm
+    pa%srplsmonrow          = vrot%srplsmon
+    pa%tcoldmrow            = vrot%tcoldm
+    pa%twarmmrow            = vrot%twarmm
     pa%tracBLeafMassrot     = tracer%BLeafMassrot
     pa%tracGLeafMassrot     = tracer%GLeafMassrot
     pa%tracLitrMassrot      = tracer%LitrMassrot
@@ -1139,7 +1148,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       do k=1,nml
         !
         ilk = ilmos(k)
-        pa%brfrrow(ilk)=1.-pa%vegfrow(ilk)                                      ! baresoilfrac
+        pa%brfrrow(ilk)=1.-pa%vegfrow(ilk)                                                ! baresoilfrac
         pa%c3crrow(ilk)=pa%c3crrow(ilk) + vgat%fcancmx(k,6)*fracland(k)                   ! cropfracc3
         pa%c4crrow(ilk)=pa%c4crrow(ilk) + vgat%fcancmx(k,7)*fracland(k)                   ! cropfracc4
         pa%crpfrow(ilk)=pa%crpfrow(ilk) + (vgat%fcancmx(k,6) + vgat%fcancmx(k,7))*fracland(k) ! cropfrac
@@ -1202,6 +1211,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       pa%snorow (ilk) = pa%snorow (ilk) + pa%snorot (ilk,jlk)*pa%farerot(ilk,jlk)
       pa%gtrow  (ilk) = pa%gtrow  (ilk) + pa%gtrot  (ilk,jlk)*pa%farerot(ilk,jlk)
       pa%refrow (ilk) = pa%refrow (ilk) + pa%refrot (ilk,jlk)*pa%farerot(ilk,jlk)
+      ! FLAG: Could probably just replace with: pa%bcsnrow = clr%bcsnrow (but only if pa%bcsnrow passed in is zero)
       pa%bcsnrow(ilk) = pa%bcsnrow(ilk) + pa%bcsnrot(ilk,jlk)*pa%farerot(ilk,jlk)
       pa%emisrow(ilk) = pa%emisrow(ilk) + pa%emisrot(ilk,jlk)*pa%farerot(ilk,jlk)
     end do

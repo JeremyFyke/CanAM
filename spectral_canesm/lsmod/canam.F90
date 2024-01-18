@@ -1836,9 +1836,11 @@ program canam
                        lndcvrmod,lndcvr_offset,     &
                        lon1,nlat,ijpak,gll)
     
-    !   * Read CLASSIC population density file. 
+    !   * Read CLASSIC population density, nitrogen fertilizer and deposition files. 
     !   * Use the same year information as for the land cover.
-        call init_popd(nupopd,popdpak,iyear,lon1,nlat,ijpak,gll)
+        call classic_init(nupopd,'POPD',popdpak,iyear,lon1,nlat,ijpak,gll)
+        call classic_init(nunfer,'NFER',nferpak,iyear,lon1,nlat,ijpak,gll)
+        call classic_init(nundep,'NDEP',ndeppak,iyear,lon1,nlat,ijpak,gll)
     else
     !   * read ctem an file.
         call getcteman(nucteman,wetfpak,wetspak,lghtpak, &

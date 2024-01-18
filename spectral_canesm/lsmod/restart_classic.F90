@@ -104,10 +104,10 @@ subroutine restart_classic(in, lu, lev, ibuf, kount, khem)
     call rpkphs4(lu,maxAnnualActLyrpat,ntld,ibuf,lonsl,nlat,ilat,lev,lct)
 
     ibuf(3) = nc4to8("ADFC")
-    call rpkphs4(lu,anndefctpat,ntld,ibuf,lonsl,nlat,ilat,lev,lct)
+    call rpkphs4(lu,anndefctpak,1,ibuf,lonsl,nlat,ilat,lev,lct)
 
     ibuf(3) = nc4to8("APCP")
-    call rpkphs4(lu,annpcppat,ntld,ibuf,lonsl,nlat,ilat,lev,lct)
+    call rpkphs4(lu,annpcppak,1,ibuf,lonsl,nlat,ilat,lev,lct)
 
     ibuf(3) = nc4to8("ARCG")
     call rpkphs4(lu,cfluxcgpat,ntld,ibuf,lonsl,nlat,ilat,lev,lct)
@@ -116,10 +116,10 @@ subroutine restart_classic(in, lu, lev, ibuf, kount, khem)
     call rpkphs4(lu,cfluxcspat,ntld,ibuf,lonsl,nlat,ilat,lev,lct)
 
     ibuf(3) = nc4to8("ARID")
-    call rpkphs4(lu,ariditypat,ntld,ibuf,lonsl,nlat,ilat,lev,lct)
+    call rpkphs4(lu,ariditypak,1,ibuf,lonsl,nlat,ilat,lev,lct)
 
     ibuf(3) = nc4to8("ASRP")
-    call rpkphs4(lu,annsrplspat,ntld,ibuf,lonsl,nlat,ilat,lev,lct)
+    call rpkphs4(lu,annsrplspak,1,ibuf,lonsl,nlat,ilat,lev,lct)
 
     ibuf(3) = nc4to8("BNFA")
     call rpkphs4(lu,bnf_antpat, ntlc,ibuf,lonsl,nlat,ilat,lev,lctem)
@@ -176,19 +176,19 @@ subroutine restart_classic(in, lu, lev, ibuf, kount, khem)
     call rpkphs4(lu,stemmass_spat,  ntlc,ibuf,lonsl,nlat,ilat,lev,lctem)
 
     ibuf(3) = nc4to8("DEFM")
-    call rpkphs4(lu,defctmonpat,ntld,ibuf,lonsl,nlat,ilat,lev,lct)
+    call rpkphs4(lu,defctmonpak,1,ibuf,lonsl,nlat,ilat,lev,lct)
 
     ibuf(3) = nc4to8("DMOS")
     call rpkphs4(lu,dmosspat,ntld,ibuf,lonsl,nlat,ilat,lev,lct)
 
     ibuf(3) = nc4to8("DSNL")
-    call rpkphs4(lu,dry_season_lengthpat,ntld,ibuf,lonsl,nlat,ilat,lev,lct)
+    call rpkphs4(lu,dry_season_lengthpak,1,ibuf,lonsl,nlat,ilat,lev,lct)
 
     ibuf(3) = nc4to8("FCOL")
     call rpkphs4(lu,fcolpat,ntld,ibuf,lonsl,nlat,ilat,lev,lct)
 
     ibuf(3) = nc4to8("GDD5")
-    call rpkphs4(lu,gdd5pat,ntld,ibuf,lonsl,nlat,ilat,lev,lct)
+    call rpkphs4(lu,gdd5pak,1,ibuf,lonsl,nlat,ilat,lev,lct)
 
     ibuf(3) = nc4to8("HCL1")
     call rpkphs4(lu,colddays_harvestpat,ntld,ibuf,lonsl,nlat,ilat,lev,lct)
@@ -272,13 +272,13 @@ subroutine restart_classic(in, lu, lev, ibuf, kount, khem)
     call rpkphs4(lu,nstemmass_spat,ntlc,ibuf,lonsl,nlat,ilat,lev,lctem)
 
     ibuf(3) = nc4to8("SRPM")
-    call rpkphs4(lu,srplsmonpat,ntld,ibuf,lonsl,nlat,ilat,lev,lct)
+    call rpkphs4(lu,srplsmonpak,1,ibuf,lonsl,nlat,ilat,lev,lct)
 
     ibuf(3) = nc4to8("TBLF")
     call rpkphs4(lu,tracerBLeafMasspat,ntlc,ibuf,lonsl,nlat,ilat,lev,lctem)
 
     ibuf(3) = nc4to8("TCLD")
-    call rpkphs4(lu,tcoldmpat,ntld,ibuf,lonsl,nlat,ilat,lev,lct)
+    call rpkphs4(lu,tcoldmpak,1,ibuf,lonsl,nlat,ilat,lev,lct)
 
     ibuf(3) = nc4to8("TGLF")
     call rpkphs4(lu,tracerGLeafMasspat,ntlc,ibuf,lonsl,nlat,ilat,lev,lctem)
@@ -302,7 +302,7 @@ subroutine restart_classic(in, lu, lev, ibuf, kount, khem)
     call rpkphs4(lu,tracerStemMasspat,ntlc,ibuf,lonsl,nlat,ilat,lev,lctem)
 
     ibuf(3) = nc4to8("TWRM")
-    call rpkphs4(lu,twarmmpat,ntld,ibuf,lonsl,nlat,ilat,lev,lct)
+    call rpkphs4(lu,twarmmpak,1,ibuf,lonsl,nlat,ilat,lev,lct)
 
     close(lu)
 
@@ -322,10 +322,10 @@ subroutine restart_classic(in, lu, lev, ibuf, kount, khem)
     call wpkphs4(lu,maxAnnualActLyrpat,ntld,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
 
     ibuf(3) = nc4to8("ADFC")
-    call wpkphs4(lu,anndefctpat,ntld,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
+    call wpkphs4(lu,anndefctpak,1,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
 
     ibuf(3) = nc4to8("APCP")
-    call wpkphs4(lu,annpcppat,ntld,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
+    call wpkphs4(lu,annpcppak,1,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
 
     ibuf(3) = nc4to8("ARCG")
     call wpkphs4(lu,cfluxcgpat,ntld,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
@@ -334,10 +334,10 @@ subroutine restart_classic(in, lu, lev, ibuf, kount, khem)
     call wpkphs4(lu,cfluxcspat,ntld,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
 
     ibuf(3) = nc4to8("ARID")
-    call wpkphs4(lu,ariditypat,ntld,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
+    call wpkphs4(lu,ariditypak,1,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
 
     ibuf(3) = nc4to8("ASRP")
-    call wpkphs4(lu,annsrplspat,ntld,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
+    call wpkphs4(lu,annsrplspak,1,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
 
     ibuf(3) = nc4to8("BNFA")
     call wpkphs4(lu,bnf_antpat, ntlc,ibuf,lonsl,nlat,ilat,ilev,lev,lctem)
@@ -394,19 +394,19 @@ subroutine restart_classic(in, lu, lev, ibuf, kount, khem)
     call wpkphs4(lu,stemmass_spat,  ntlc,ibuf,lonsl,nlat,ilat,ilev,lev,lctem)
 
     ibuf(3) = nc4to8("DEFM")
-    call wpkphs4(lu,defctmonpat,ntld,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
+    call wpkphs4(lu,defctmonpak,1,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
 
     ibuf(3) = nc4to8("DMOS")
     call wpkphs4(lu,dmosspat,ntld,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
 
     ibuf(3) = nc4to8("DSNL")
-    call wpkphs4(lu,dry_season_lengthpat,ntld,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
+    call wpkphs4(lu,dry_season_lengthpak,1,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
 
     ibuf(3) = nc4to8("FCOL")
     call wpkphs4(lu,fcolpat,ntld,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
 
     ibuf(3) = nc4to8("GDD5")
-    call wpkphs4(lu,gdd5pat,ntld,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
+    call wpkphs4(lu,gdd5pak,1,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
 
     ibuf(3) = nc4to8("HCL1")
     call wpkphs4(lu,colddays_harvestpat,ntld,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
@@ -490,13 +490,13 @@ subroutine restart_classic(in, lu, lev, ibuf, kount, khem)
     call wpkphs4(lu,nstemmass_spat,ntlc,ibuf,lonsl,nlat,ilat,ilev,lev,lctem)
 
     ibuf(3) = nc4to8("SRPM")
-    call wpkphs4(lu,srplsmonpat,ntld,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
+    call wpkphs4(lu,srplsmonpak,1,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
 
     ibuf(3) = nc4to8("TBLF")
     call wpkphs4(lu,tracerBLeafMasspat,ntlc,ibuf,lonsl,nlat,ilat,ilev,lev,lctem)
 
     ibuf(3) = nc4to8("TCLD")
-    call wpkphs4(lu,tcoldmpat,ntld,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
+    call wpkphs4(lu,tcoldmpak,1,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
 
     ibuf(3) = nc4to8("TGLF")
     call wpkphs4(lu,tracerGLeafMasspat,ntlc,ibuf,lonsl,nlat,ilat,ilev,lev,lctem)
@@ -520,7 +520,7 @@ subroutine restart_classic(in, lu, lev, ibuf, kount, khem)
     call wpkphs4(lu,tracerStemMasspat,ntlc,ibuf,lonsl,nlat,ilat,ilev,lev,lctem)
 
     ibuf(3) = nc4to8("TWRM")
-    call wpkphs4(lu,twarmmpat,ntld,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
+    call wpkphs4(lu,twarmmpak,1,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
 
     close(lu)
 

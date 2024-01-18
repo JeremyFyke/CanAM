@@ -537,7 +537,7 @@
 ../spectral_canesm/io/physics_io/getcteman.F90
 ../spectral_canesm/io/physics_io/getcteman2.F90
 ../spectral_canesm/io/physics_io/init_pfts.F90
-../spectral_canesm/io/physics_io/init_popd.F90
+../spectral_canesm/io/physics_io/classic_init.F90
 ../spectral_canesm/lsmod/spec_fwd_xfer2.F90
 ../spectral_canesm/lsmod/core15di.F90
 ../spectral_canesm/lsmod/wrap_gather.F90
@@ -670,15 +670,12 @@
 ../../CLASSIC/src/base/ctemUtilities.f90
 ../../CLASSIC/src/base/calcLandSurfParams.f90
 ../../CLASSIC/src/base/groundAlbedo.f90
-../../CLASSIC/src/base/fourBandAlbedo.f90
-../../CLASSIC/src/base/SNOW_ALBVAL2.f90
-../../CLASSIC/src/base/SNOW_TRANVAL2.f90
-../../CLASSIC/src/base/snowAlbedoTransmiss.f90
+../../CLASSIC/src/base/snowAlbedoTransmissMod.f90
+../../CLASSIC/src/base/snowProcesses.f90
 ../../CLASSIC/src/base/soilHeatFluxPrep.f90 
 ../../CLASSIC/src/base/waterInfiltrateUnsat.f90
 ../../CLASSIC/src/base/canopyInterception.f90 
 ../../CLASSIC/src/base/waterFlowNonInfiltrate.f90 
-../../CLASSIC/src/base/snowAging.f90  
 ../../CLASSIC/src/base/energyBudgetPrep.f90 
 ../../CLASSIC/src/base/waterInfiltrateSat.f90 
 ../../CLASSIC/src/base/canopyAlbedoTransmiss.f90

@@ -1493,9 +1493,9 @@
   
     if (phys_options%cffeps_plume) then
       call putgg (plhpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("PLH"), 1)
-      call putgg (fiepak, lon1, ilat, khem, npgg, k, nupr, nc4to8("FIE"), 1)
+      call putgg (fienpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("FIE"), 1)
       call pkzeros2 (plhpak, ijpak, 1)
-      call pkzeros2 (fiepak, ijpak, 1)
+      call pkzeros2 (fienpak, ijpak, 1)
     end if  
 
     if (phys_options%lightning) then

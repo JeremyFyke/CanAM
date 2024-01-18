@@ -143,7 +143,7 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,gp,pressg, &
    ! work if from CTEM, b/c then we have fienrow (fire energy).
 
    totm = sum(x2demisf(i,:)) ! sum up mass of all species from the fire emissions
-   if(fielrow(i) > 0.0) then  ! only if there are fire emissions
+   if(fienrow(i) > 0.0) then  ! only if there are fire emissions
 
       dz = 1000.0    ! // first guest at height, in m
       ddz = 1000.0   ! // step used in the iterative process
@@ -173,9 +173,9 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,gp,pressg, &
          Qatm = q * mplume                  !  /* eqn 17 */
 
 !/* 3.f. If energy required to heat the air mass (Qatm) is greater than 
-!        plume energy (fielrow), halve the height-step size and reduce the height, 
+!        plume energy (fienrow), halve the height-step size and reduce the height, 
 !        otherwise increase the height */
-         if (Qatm > fielrow(i)) then
+         if (Qatm > fienrow(i)) then
             ! // overshot the top, reduce the height-step size
             ddz = 0.5 * ddz
             dz = dz - ddz

@@ -8,7 +8,7 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
               iterct, cdh,    cdm,    z0_momentum,    z0_heat, &
               qsens,  tflux,  qevap,  evap, &
               evppot, acond,  evapb,  gt,     qg, &
-              st,     su,     sv,     sq,     srh, &
+              st,     stda,    su,     sv,     sq,     srh, &
               gtbs, sfcubs, sfcvbs, ustarbs, &
               fsgv,   fsgs,   fsgg,   flgv,   flgs,   flgg, &
               hfsc,   hfss,   hfsg,   hevc,   hevs,   hevg,   hmfc,   hmfn, &
@@ -278,6 +278,7 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
   real, intent(inout) :: qg    (ilg) !<
   real, intent(inout) :: wtable(ilg) !<
   real, intent(inout) :: st    (ilg) !<
+  real, intent(inout) :: stda    (ilg) !< surface dew point temperarture 
   real, intent(inout) :: su    (ilg) !<
   real, intent(inout) :: sv    (ilg) !<
   real, intent(inout) :: sq    (ilg) !<
@@ -517,6 +518,7 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
   real :: hblx  (ilg) !<
   real :: zero  (ilg) !<
   real :: stt   (ilg) !<
+  real :: stdat   (ilg) !< temporary dew point temperature array 
   real :: sqt   (ilg) !<
   real :: sut   (ilg) !<
   real :: svt   (ilg) !<
@@ -810,11 +812,12 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
         end if
       end do ! loop 150
       !
-      call screenrh(sht,stt,sqt,pressg,fcs,ilg,il1,il2)
+      call screenrh(sht,stdat,stt,sqt,pressg,fcs,ilg,il1,il2)
       !
       do i=il1,il2
         if (fcs(i)>0.) then
           st (i)=st (i)+fcs(i)*stt(i)
+          stda (i)=stda (i)+fcs(i)*stdat(i)
           sq (i)=sq (i)+fcs(i)*sqt(i)
           su (i)=su (i)+fcs(i)*sut(i)
           sv (i)=sv (i)+fcs(i)*svt(i)
@@ -828,11 +831,12 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
                         taccs,qaccs,zom,zoh,fcs,zrsldm, &
                         zdslm,zdslh,ilg,il1,il2,jl)
       !
-      call screenrh(sht,stt,sqt,pressg,fcs,ilg,il1,il2)
+      call screenrh(sht,stdat,stt,sqt,pressg,fcs,ilg,il1,il2)
       !
       do i=il1,il2
         if (fcs(i)>0.) then
           st (i)=st (i)+fcs(i)*stt(i)
+          stda (i)=stda (i)+fcs(i)*stdat(i)
           sq (i)=sq (i)+fcs(i)*sqt(i)
           su (i)=su (i)+fcs(i)*sut(i)
           sv (i)=sv (i)+fcs(i)*svt(i)
@@ -1000,11 +1004,12 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
         end if
       end do ! loop 250
       !
-      call screenrh(sht,stt,sqt,pressg,fgs,ilg,il1,il2)
+      call screenrh(sht,stdat,stt,sqt,pressg,fgs,ilg,il1,il2)
       !
       do i=il1,il2
         if (fgs(i)>0.) then
           st (i)=st (i)+fgs(i)*stt(i)
+          stda (i)=stda (i)+fgs(i)*stdat(i)
           sq (i)=sq (i)+fgs(i)*sqt(i)
           su (i)=su (i)+fgs(i)*sut(i)
           sv (i)=sv (i)+fgs(i)*svt(i)
@@ -1018,11 +1023,12 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
                         tsurx,qsurx,zom,zoh,fgs,zrsldm, &
                         zdslm,zdslh,ilg,il1,il2,jl)
       !
-      call screenrh(sht,stt,sqt,pressg,fgs,ilg,il1,il2)
+      call screenrh(sht,stdat,stt,sqt,pressg,fgs,ilg,il1,il2)
       !
       do i=il1,il2
         if (fgs(i)>0.) then
           st (i)=st (i)+fgs(i)*stt(i)
+          stda (i)=stda (i)+fgs(i)*stdat(i)
           sq (i)=sq (i)+fgs(i)*sqt(i)
           su (i)=su (i)+fgs(i)*sut(i)
           sv (i)=sv (i)+fgs(i)*svt(i)
@@ -1177,11 +1183,12 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
         end if
       end do ! loop 350
       !
-      call screenrh(sht,stt,sqt,pressg,fc,ilg,il1,il2)
+      call screenrh(sht,stdat,stt,sqt,pressg,fc,ilg,il1,il2)
       !
       do i=il1,il2
         if (fc(i)>0.) then
           st (i)=st (i)+fc(i)*stt(i)
+          stda (i)=stda (i)+fc(i)*stdat(i)
           sq (i)=sq (i)+fc(i)*sqt(i)
           su (i)=su (i)+fc(i)*sut(i)
           sv (i)=sv (i)+fc(i)*svt(i)
@@ -1194,11 +1201,12 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
                         tacco,qacco,zom,zoh,fc,zrsldm, &
                         zdslm,zdslh,ilg,il1,il2,jl)
       !
-      call screenrh(sht,stt,sqt,pressg,fc,ilg,il1,il2)
+      call screenrh(sht,stdat,stt,sqt,pressg,fc,ilg,il1,il2)
       !
       do i=il1,il2
         if (fc(i)>0.) then
           st (i)=st (i)+fc(i)*stt(i)
+          stda (i)=stda (i)+fc(i)*stdat(i)
           sq (i)=sq (i)+fc(i)*sqt(i)
           su (i)=su (i)+fc(i)*sut(i)
           sv (i)=sv (i)+fc(i)*svt(i)
@@ -1352,11 +1360,12 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
         end if
       end do ! loop 450
       !
-      call screenrh(sht,stt,sqt,pressg,fg,ilg,il1,il2)
+      call screenrh(sht,stdat,stt,sqt,pressg,fg,ilg,il1,il2)
       !
       do i=il1,il2
         if (fg(i)>0.) then
           st (i)=st (i)+fg(i)*stt(i)
+          stda (i)=stda (i)+fg(i)*stdat(i)
           sq (i)=sq (i)+fg(i)*sqt(i)
           su (i)=su (i)+fg(i)*sut(i)
           sv (i)=sv (i)+fg(i)*svt(i)
@@ -1372,11 +1381,12 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
                         tsurx,qsurx,zom,zoh,fg,zrsldm, &
                         zdslm,zdslh,ilg,il1,il2,jl)
       !
-      call screenrh(sht,stt,sqt,pressg,fg,ilg,il1,il2)
+      call screenrh(sht,stdat,stt,sqt,pressg,fg,ilg,il1,il2)
       !
       do i=il1,il2
         if (fg(i)>0.) then
           st (i)=st (i)+fg(i)*stt(i)
+          stda (i)=stda (i)+fg(i)*stdat(i)
           sq (i)=sq (i)+fg(i)*sqt(i)
           su (i)=su (i)+fg(i)*sut(i)
           sv (i)=sv (i)+fg(i)*svt(i)

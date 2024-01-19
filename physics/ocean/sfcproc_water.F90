@@ -8,7 +8,7 @@
                            z0_momentum_rot, z0_heat_rot, &
                            qgrot, qfsrot,                 &
                            qgrow, cdhrow, cdmrow, efrow, prerow, sprerow, fwatrow,      &
-                           sfctrow, sfcqrow, sfcurow, sfcvrow, sfchrow, znrol, smltrol, &
+                           sfctrow, sfctdrow, sfcqrow, sfcurow, sfcvrow, sfchrow, znrol, smltrol, &
                            thlrow, ulrow, vlrow, vmodl, gustrol, tarow, qarow, zrfmrow, &
                            zrfhrow, presrow, depbrox, zdmrow, zdhrow, rhsirow, spcprow, &
                            vmodso, cdmnl, vddprox,                                      &
@@ -50,6 +50,7 @@
   real, intent(inout), dimension(ilg) :: efrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: qgrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: sfctrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: sfctdrow !< dew point temperature \f$[K]\f$
   real, intent(inout), dimension(ilg) :: sfcurow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: sfcvrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: sfcqrow !< Variable description\f$[units]\f$
@@ -186,6 +187,7 @@
   real, dimension(ilgm) :: efgat !<
   real, dimension(ilgm) :: qggat !<
   real, dimension(ilgm) :: sfctgat !<
+  real, dimension(ilgm) :: sfctdgat !< dew point temperature at 2 m 
   real, dimension(ilgm) :: sfcugat !<
   real, dimension(ilgm) :: sfcvgat !<
   real, dimension(ilgm) :: sfcqgat !<
@@ -329,7 +331,7 @@
     cdhgat=0.  ; cdmgat=0.  ; z0_momentum_gat=0.; z0_heat_gat=0.
     hfsgat=0.  ; tfxgat=0.  ; qfsgat=0.
     qfxgat=0.  ; hflgat=0.  ; efgat=0.   ; qggat=0.   ; rofgat=0.
-    sfctgat=0. ; sfcugat=0. ; sfcvgat=0. ; sfcqgat=0. ; sfchgat=0.
+    sfctgat=0. ; sfctdgat = 0. ; sfcugat=0. ; sfcvgat=0. ; sfcqgat=0. ; sfchgat=0.
     salbgat=0. ; csalgat=0. ; emisgat=0.
     zngat=0.   ; smltgat=0. ; fngat=0.   ; drgat=0.  ; depbgat=0.
     spcpgat=0. ; rhsigat=0. ; tzsgat=0.  ; wtrngat=0.; wtrggat=0.
@@ -428,7 +430,7 @@
                       qfxgat,  cdhgat,   cdmgat, &
                       z0_momentum_gat, z0_heat_gat, &  
                       slimgat, &
-                      sfctgat, sfcugat,  sfcvgat,  sfcqgat, &
+                      sfctgat, sfctdgat, sfcugat,  sfcvgat,  sfcqgat, &
                       sfchgat, drgat,    gcgat,    ulgat, &
                       vlgat,   vmodgat,  thlgat, &
                       tagat,   qagat,    presgat, &
@@ -620,6 +622,7 @@
       efrow(iw)      = efrow  (iw) + efgat  (k)*farea
       qgrow(iw)      = qgrow  (iw) + qggat  (k)*farea
       sfctrow(iw)    = sfctrow(iw) + sfctgat(k)*farea
+      sfctdrow(iw)   = sfctdrow(iw) + sfctdgat(k)*farea
       sfcurow(iw)    = sfcurow(iw) + sfcugat(k)*farea
       sfcvrow(iw)    = sfcvrow(iw) + sfcvgat(k)*farea
       sfcqrow(iw)    = sfcqrow(iw) + sfcqgat(k)*farea

@@ -14,7 +14,7 @@ subroutine classic_init(nu,varname,pak,iyear,nlon,nlat,ijpak,gg)
   !
   !     * Read in population density, nitrogen fertilizer or deposition.
   !
-  use ctemStateVars, only : c_switch
+  use classicParams, only : c_switch
   !
   implicit none
   !

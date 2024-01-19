@@ -728,7 +728,7 @@
 ../../CLASSIC/src/base/heterotrophicRespirationMod.f90
 ../../CLASSIC/src/base/soilCProcesses.f90
 ../../CLASSIC/src/base/tracer.f90
-../../CLASSIC/src/base/ctemDriver.f90
+../../CLASSIC/src/base/ctemDriver.F90
 ../../CLASSIC/src/base/readFromJobOptions.f90
 ../../CLASSIC/src/base/mainCore.F90
 ../../CLASSIC/src/base/n_processes.f90 

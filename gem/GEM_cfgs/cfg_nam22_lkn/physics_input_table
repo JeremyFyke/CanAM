@@ -13,23 +13,17 @@ in=LNZ0; freq=0; search=GEOP;      hinterp=near; levels= 1,5;
 in=ORGM; freq=0; search=GEOP;      hinterp=near; levels= 1,3;
 in=ROOT; freq=0; search=GEOP;      hinterp=near; levels= 1,4;
 in=SAND; freq=0; search=GEOP;      hinterp=near; levels= 1,3;
+
 in=SOCI; freq=0; search=GEOP;      hinterp=near;
-in=GICN; freq=0; search=GEOP;      hinterp=near;
 in=FLND; freq=0; search=GEOP;      hinterp=near;
 in=FLKU; freq=0; search=GEOP;      hinterp=near;
 in=LDEP; freq=0; search=GEOP;      hinterp=near;
 in=LLAK; freq=0; search=GEOP;      hinterp=near;
 in=BLAK; freq=0; search=GEOP;      hinterp=near;
 in=FLKR; freq=0; search=GEOP;      hinterp=near;
-in=LUIN; freq=0; search=GEOP;      hinterp=near;
-in=LUIM; freq=0; search=GEOP;      hinterp=near;
 in=LRIN; freq=0; search=GEOP;      hinterp=near;
-in=LRIM; freq=0; search=GEOP;      hinterp=near;
 
 in=SNO ; freq=0; search=GEOP;      hinterp=near;
-in=TBAR; freq=0; search=GEOP;      hinterp=near; levels= 1,3;
-in=THIC; freq=0; search=GEOP;      hinterp=near; levels= 1,3;
-in=THLQ; freq=0; search=GEOP;      hinterp=near; levels= 1,3;
 
 in=SD  ; freq=0; search=GEOP;      hinterp=near;
 in=PSI ; freq=0; search=GEOP;      hinterp=near;
@@ -55,22 +49,6 @@ in=ST16; freq=0; search=GEOP;      hinterp=near;
 in=ST17; freq=0; search=GEOP;      hinterp=near;
 
 in=WETS; freq=0; search=GEOP;      hinterp=near;
-in=CSOC; freq=0; search=GEOP;      hinterp=near; levels= 1,10;
-in=CLTR; freq=0; search=GEOP;      hinterp=near; levels= 1,10;
-in=CRTM; freq=0; search=GEOP;      hinterp=near; levels= 1,9;
-in=CSTM; freq=0; search=GEOP;      hinterp=near; levels= 1,9;
-in=CGLF; freq=0; search=GEOP;      hinterp=near; levels= 1,9;
-in=CBLF; freq=0; search=GEOP;      hinterp=near; levels= 1,9;
-in=HFHL; freq=0; search=GEOP;      hinterp=near; levels= 1,9;
-in=HPAD; freq=0; search=GEOP;      hinterp=near; levels= 1,9;
-in=HLST; freq=0; search=GEOP;      hinterp=near; levels= 1,9;
-in=HGEF; freq=0; search=GEOP;      hinterp=near; levels= 1,9;
-in=HCRT; freq=0; search=GEOP;      hinterp=near; levels= 1,9;
-in=HCST; freq=0; search=GEOP;      hinterp=near; levels= 1,9;
-in=HLAI; freq=0; search=GEOP;      hinterp=near; levels= 1,9;
-in=HSHL; freq=0; search=GEOP;      hinterp=near; levels= 1,9;
-in=HRHL; freq=0; search=GEOP;      hinterp=near; levels= 1,9;
-in=HTMP; freq=0; search=GEOP;      hinterp=near; levels= 1,2;
 
 in=GT0 ; freq=0; search=GEOP;      hinterp=near;
 in=SIC0; freq=0; search=GEOP;      hinterp=near;

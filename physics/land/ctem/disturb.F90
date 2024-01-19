@@ -169,7 +169,7 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
   real, intent(in)  :: litrmass(ilg,icc+1) !<
   real  :: prbfrhuc(ilg) !<
   real  :: extnprob(ilg) !<
-  real, intent(in)  :: pftareab(ilg,icc) !<
+  real, intent(in)  :: pftareab(ilg,icc) !< areas of different pfts in a grid cell, before fire f$[km^2]\f$
   real, intent(in)  :: rmatctem(ilg,icc,ig) !<
   real, intent(in)  :: thice(ilg,ig) !<
   real, intent(in)  :: popdin(ilg) !<
@@ -260,7 +260,7 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
   real   :: lbratio(ilg) !<
   real   :: arbn1day(ilg) !<
   real   :: areamult(ilg) !<
-  real   :: burnveg(ilg,icc) !<
+  real   :: burnveg(ilg,icc) !< burn area for each pft \f$[km2]\f$
   real   :: vegarea(ilg) !<
   real, intent(in)   :: grclarea(ilg) !<
   real   :: reparea !<
@@ -989,7 +989,7 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
     end do ! loop 520
     
     if(cffeps_plume) then
-       call fireenergy(ilg,il1,il2,tot_emit_dom,burnarea,fienrol)
+       call fireenergy(ilg,il1,il2,tot_emit_dom,burnarea,fienrol,burnveg,icc)
        write(*,*) 'fienrol =',fienrol
     endif
     

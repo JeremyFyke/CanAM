@@ -240,7 +240,7 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   logical, intent(in)   :: dofire !<
 
   integer, intent(in)      :: ic !<
-  integer, intent(in)      :: icc !<
+  integer, intent(in)      :: icc !< no of pfts for use by ctem, currently 9 \f$[unitless]\f$
   integer, intent(in)      :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in)      :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in)      :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$

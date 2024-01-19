@@ -17,14 +17,14 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,gp,pressg, &
   integer, intent(in) :: il2    !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilev   !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: ilg    !< Total number of atmospheric columns \f$[unitless]\f$
-  real, intent(in), dimension(ilg,ntrac) :: x2demisf !< 2D wildfire emissions \f$[units]\f$
+  real, intent(in), dimension(ilg,ntrac) :: x2demisf !< 2D wildfire emissions \f$[kg/m^2/s]\f$
   real, intent(in), dimension(ilg,ilev)  :: shj    !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev)  :: throw    !< Physics internal field for temperature \f$[K]\f$
   real, intent(in), dimension(ilg,ilev)  :: gp !< geopotential height\f$[m^2/s^2]\f$
   real, intent(in), dimension(ilg,ilev)  :: zh !< altitude at mid-layer \f$[m]\f$
   real, intent(in), dimension(ilg,ilev)  :: ph !< pressure at mid-layer \f$[hPa]\f$
-  real, intent(in), dimension(ilg) :: fienrow        !< fire plume energy (Qt) \f$[J]\f$
-  real, intent(in), dimension(ilg) :: fabrow         !< fire area burned \f$[km^2]\f$
+  real, intent(in), dimension(ilg) :: fienrow        !< fire plume energy for the day (Qt) \f$[J]\f$
+  real, intent(in), dimension(ilg) :: fabrow         !< fire area burned for the day \f$[km^2]\f$
   real, intent(in), dimension(ilg) :: pressg         !< surface pressure \f$[mb]\f$
   real, intent(out), dimension(ilg,ilev,ntrac) :: zfire  !< vertically distributed fire plume emissions  \f$[kg/sec/m^2]\f$
   real, intent(out), dimension(ilg) :: pltop !< plume top height \f$[m]\f$
@@ -33,19 +33,18 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,gp,pressg, &
   integer, parameter :: imax = 12000 ! 12 km max plume height, which is 2km higher than that in CFFEPS
   real, parameter    :: cpd = 1005.0 ! heat capacity of dry air \f$[J kg-1 K-1]\f$
   real, parameter    :: rgasd = 287.05  ! universal gas constant (change to phys_const, rgas?)
-  real, parameter    :: pi = 3.14159    ! pi
-  real, parameter    :: Ld = -0.0098	! dry adiabatic lapse rate of 9.8 degrees per km (negative with height)
+  real, parameter    :: Ld = -0.0098	! dry adiabatic lapse rate of 9.8 degrees per km (negative with height) \f$[degrees/m]\f$
   
   ! internal work variables
   real :: dz
   real :: ddz
   real :: area		! area burned in m^2
   real :: Le            ! environmental lapse rate [oC/m] 
-  real :: Le1, Le2, Le3, Le4  ! Le for surface to 850,700,500,200, respectively [oC/m] 
+  real :: Le1, Le2, Le3, Le4  ! Le for surface to 850,700,500,200hPa, respectively [oC/m] 
   real :: ps		! surface pressure in pa
   real :: q		! energy per unit mass required to modify the atmosphere above the fire plume [J/kg]
   real :: Qatm		! total energy needed to heat plume to dry adiabat [J]
-  real :: work          ! work to life the fire plume (part of q eqn)
+  real :: work          ! work to lift the fire plume (part of q eqn)
   real :: mplume	! mass of the cylindrical plume [kg]
   real :: rsmoke	! mixing ratio of smoke to clear air [g/kg]
   real :: totm		! sum up the fire emissions from all species

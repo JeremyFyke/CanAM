@@ -31,13 +31,8 @@ subroutine fireenergy (ilg,il1,il2,tot_emit_dom,burnarea,fienrol,burnveg,icc)
 
   ! Coefficients for the energy equation:
   real, parameter :: H = 18000000. !< heat of combustion = 18x10^7 J/kg for dry wood\f$[J/kg]\f$
-  real, dimension(icc) :: hocs  !< heat of combustion scale factor depending on PFT \f$[unitless]\f$
-
-  ! scale factor for heat of combustion of the 9 PFTs
+  real, parameter, dimension(9) :: hocs = (/1.0, 1.0, 1.0, 1.0, 1.0, 0.01, 0.01, 1.0, 1.0/) !< scale factor for heat of combustion of the 9 PFT
   ! E.g., if most of the grid cell is crops, fire energy will be scaled down considerably.
-  data hocs/1.0, 1.0, 1.0, &
-              1.0, 1.0, 0.01, &
-              0.01, 1.0, 1.0/  
   !
   ! initialize
   do i = il1, il2

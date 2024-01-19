@@ -148,6 +148,8 @@
          end if
       end if
 
+      call canam_phy_incfgs(inputobj, nbvar_input, kount, mynode)
+      
       nbvar_input = inputio_nbvar(inputobj)
 
       if (istat < 0) then

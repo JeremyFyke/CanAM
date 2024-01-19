@@ -52,7 +52,7 @@
   character(len=4)   :: trname
   character(len=12)  :: tmin_s
   character(len=80)  :: vdname      ! Tracer descriptive name
-  character(len=40)  :: dyn_attr
+  character(len=50)  :: dyn_attr
   character(len=128) :: bus_string
 
   write(c_ignd,               '(i4)') ignd
@@ -133,6 +133,8 @@
   if (diag_options%switch_pbl_wind_gust) then
      write(c_izpblm,  '(i4)') izpblm
   end if
+
+#define PHYSBUSDEF
 
 #include "phyvars_macros.inc"
 

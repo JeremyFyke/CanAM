@@ -306,7 +306,7 @@ module agcm_phys_init_mod
 
    use agcm_types_mod,    only: phys_options
    use intervals
-   use solvar
+   use solvar,            only: solv, solvtimes, solvts, sv_nts
    use em_scenarios_defs, only: interp_ghgts
    use times_mod,         only: delt, kstart, iday, mdayt, gmt, kount, stepsm
    use phys_consts,       only: daylnt

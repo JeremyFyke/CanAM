@@ -106,6 +106,8 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,gp,pressg, &
       ref5 = l
       if (ph(i,l) >= 200.) exit
    end do	
+   write(*,*) 'vertical indices for surface, 850, 700, 500, and 200 mb, respectively):',ref1,ref2,ref3,ref4,ref5
+   write(*,*) 'expect numbers to start at ilev (~49) and then drop down to 1 if indices are toa to surface'
       
    do l=1,ilev
      ! air density, rho, in kg/m^3
@@ -118,6 +120,7 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,gp,pressg, &
    
    ! get surface temperature:
    tsurf(i) = throw(i,ilev)  ! assuming the last vertical level is the surface level(?)
+   write(*,*) 'surface temp is',tsurf(i)
   
   ! below is no longer needed since I could use zh from pahgt2 
   ! ! get altitude in meters for environmental lapse rate calculation:
@@ -147,6 +150,7 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,gp,pressg, &
       dz = 1000.0    ! // first guest at height, in m
       ddz = 1000.0   ! // step used in the iterative process
       Le = Le1       ! // first try, set Le to Le1
+
       ii = 0
       do while (ii < imax .and. abs(ddz) >= 1.0)
 
@@ -225,9 +229,9 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,gp,pressg, &
    ! convert the vertical distribution from metres to model level indices
    ! Weight of each cell in the column above the fire hotspot
    do l = 1,ilev
-   ! Evaluate position (model level) that is pltop from the ground up
+   ! Evaluate position (model level) that is pltop 
       zplm_indx = l
-      if (alt(i,l) >= pltop(i)) then
+      if (alt(i,l) <= pltop(i)) then
          exit
       end if
    end do

@@ -18,6 +18,7 @@ module agcm_types_mod
    integer :: ilaun
    integer :: relax_lake
    integer :: rad_flux_nstrm  !< RT flux approximation type; => 0 (Default) Legacy method; => 2 for 2-stream approximation; => 4 for 4-stream approximation.
+   logical :: switch_rt_column_sample !< Switch between how subcolumns are sampled (true = common, false = separate for solar and thermal) \f$[unitless]\f$
    logical :: carbon
    logical :: envelop
    logical :: mam
@@ -333,6 +334,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   integer :: ilaun = 0
   integer :: relax_lake = 0
   integer :: rad_flux_nstrm = 0
+  logical :: switch_rt_column_sample =.true.
   logical :: carbon = .false.
   logical :: envelop = .true.
   logical :: mam = .false.      ! Use high-top 80-level configuration
@@ -380,7 +382,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
     with_solvar, use_mcica, transient_ozone_concentrations, salbform1, salbtable, specified_co2, &
     specified_anncycle_co2_lowlev, decoupled_bgc_co2, decoupled_rad_co2, &
     decay_strat_aerosol, use_tke, solar_refraction, zero_thermal_source, &
-    gas_chem, scheme_nogwd, scheme_rad, rad_flux_nstrm, new_duinit, with_2022_emissions, &
+    gas_chem, scheme_nogwd, scheme_rad, rad_flux_nstrm, switch_rt_column_sample, new_duinit, with_2022_emissions, &
     envelop, relax_lake, cslm_mod, use_gem
 
   rewind(nml_unit)
@@ -393,6 +395,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
 
   self%co2_mult = co2_mult
   self%rad_flux_nstrm = rad_flux_nstrm
+  self%switch_rt_column_sample = switch_rt_column_sample
   self%carbon = carbon
   self%mam = mam
   self%envelop = envelop

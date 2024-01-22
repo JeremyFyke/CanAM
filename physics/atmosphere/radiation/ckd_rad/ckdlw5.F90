@@ -27,6 +27,12 @@
   !
   integer, parameter :: ntl = 20
 
+  ! Number of quadrature points in each band.
+  ! Quadrature points with optical depths that are not really large
+  integer, parameter, dimension(9) :: kgl = [1, 2, 4, 6, 3, 3, 6, 5, 5]
+  ! Quadrature points with very large optical depths
+  integer, parameter, dimension(9) :: kglgh = [2, 0, 1, 4, 3, 0, 5, 2, 4]
+  
   !
   !==================================================================
   !     Longwave gaseous absorption coefficient for ckd, unit in cm^2 / gram

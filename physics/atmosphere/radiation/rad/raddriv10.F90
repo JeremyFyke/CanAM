@@ -340,6 +340,8 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
   integer :: i
   integer :: ib
   integer :: icolumn
+  integer :: idum1
+  integer :: idum2
   integer :: ig
   integer :: igh
   integer :: igtmp
@@ -718,8 +720,8 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
   ! define the spectral sampling for the shortwave and longwave.
   !----------------------------------------------------------------------
   !
-  call initspecsampl2(nsample_sw, nsample_lw, nbs, nbl, &
-                      maxng, ivers, lradforce, max_sam)
+  call initspecsampl2(nsample_sw, nsample_lw, idum1, idum2, &
+                      nbs, nbl, maxng, ivers, lradforce, max_sam)
   !
   !----------------------------------------------------------------------
   !     calculate the cloud parameters for swtran and lwtran

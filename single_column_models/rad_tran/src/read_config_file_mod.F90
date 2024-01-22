@@ -39,6 +39,7 @@ MODULE read_config_file_mod
     integer :: output_type     !< Type of input, rfmip=1
     integer :: num_profile     !< Number of profiles
     integer :: num_experiment  !< Number of experiments to perform for each profile. default is 1 but rfmip has 18 per profile.
+    logical :: switch_rt_column_sample !< Switch between how subcolumns are sampled (true = common, false = separate for solar and thermal) \f$[unitless]\f$
 
     ! These are configuration parameters that are derived from those read in
     integer :: idimr           !< Set the number of aerosols passed into radiation, depends on bulk (ipam=.false.) or pam (ipam=.true.)
@@ -100,6 +101,7 @@ CONTAINS
     integer :: output_type     !< Type of input, rfmip=1
     integer :: num_profile     !< Number of profiles
     integer :: num_experiment  !< Number of experiments to perform for each profile. default is 1 but rfmip has 18 per profile.
+    logical :: switch_rt_column_sample !< Switch between how subcolumns are sampled (true = common, false = separate for solar and thermal) \f$[unitless]\f$
 
     ! These are configuration parameters that are derived from those read in
     integer :: idimr           !< Set the number of aerosols passed into radiation, depends on bulk (pam=.false.) or pam (pam=.true.)
@@ -144,10 +146,12 @@ CONTAINS
                              num_experiment,  &
                              compute_subgrid_clouds, &
                              rad_scheme,      &
-                             rad_flux_nstrm
+                             rad_flux_nstrm, &
+                             switch_rt_column_sample
 
     ! Some defaults, just in case values are not defined in the namelist
     compute_subgrid_clouds = .true.
+    switch_rt_column_sample = .true.
 
     ! Read in the configuration file namelist.
     inquire(file=trim(cfg_filename),exist=ok)
@@ -196,6 +200,7 @@ CONTAINS
     cfg_settings%compute_subgrid_clouds = compute_subgrid_clouds
     cfg_settings%rad_scheme      = rad_scheme
     cfg_settings%rad_flux_nstrm  = rad_flux_nstrm
+    cfg_settings%switch_rt_column_sample  = switch_rt_column_sample
 
     ! Based on the value of ipam set idimr (follow approach in p_sizes)
     if (pam) then ! pam 

@@ -16,14 +16,17 @@
                      exta, exoma, exomga, fa, absa,                        &
                      em0, cldt, rel_sub, rei_sub, clw_sub, cic_sub, ncldy, &
                      salbt, csalt, em0t, gtt, faret,                       &
-                     colnum_sw, colnum_lw, max_sam, iseedrow, lcsw, lclw,  &
+                     colnum_sw, colnum_lw, colnum, max_sam, iseedrow, lcsw, lclw,  &
                      il1, il2, ilg, lay, lev, lev1, nxloc, ntile,          &
                      cldwatmin, ivers, jlat, kount, nbl, nbs, rrsq,        &
                      solar_c, pi, use_mcica, lradforce, lrad_flux_profs,   &
                      iactive_rt, itilerad, lrefract, l_zero_lwsrc,         &
-                     rt_scheme_s, nstrm)
+                     rt_scheme_s, nstrm, rt_column_sample                  )
 
     implicit none
+
+    integer, parameter :: maxng = 10
+
     real, intent(in) :: cldwatmin  !< Minimum threshold for cloud water content \f$[kg/kg]\f$
     real, intent(in) :: pi         !< Physical constant \f$[unitless]\f$
     real, intent(in) :: rrsq      !< ratio of square mean annual value orbital radius
@@ -50,6 +53,8 @@
     logical, intent(in) :: lradforce
     logical, intent(in) :: lrad_flux_profs
     logical, intent(in) :: use_mcica  !< Switch to use McICA or determinstic radiative transfer \f$[unitless]\f$
+    logical, intent(in) :: rt_column_sample !< Switch between how subcolumns are sampled (true = common, false = separate for solar and thermal) \f$[unitless]\f$
+
     !
     !     * output arrays.
     !
@@ -204,6 +209,9 @@
                                                              !! transfer calculations \f$[1]\f$
     real, intent(inout), dimension(ilg,max_sam) :: colnum_lw !< Sequence of subgrid columns used for solar radiative
                                                              !! transfer calculations \f$[1]\f$
+    real, intent(inout), dimension(ilg,max_sam) :: colnum    !< Sequence of subgrid columns used for radiative
+                                                             !! transfer calculations \f$[1]\f$
+
     !
     logical, intent(in) :: lcsw  !< Switch to do solar radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
     logical, intent(in) :: lclw  !< Switch to do thermal radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
@@ -214,7 +222,30 @@
 
     character(len=16), intent(in) :: rt_scheme_s
 
+    ! Local arrays
+    integer, dimension(nbs,maxng,2) :: nsample_sw !< Number of samples to use for each quadrature point in solar
+    integer, dimension(nbl,maxng,2) :: nsample_lw !< Number of samples to use for each quadrature point in thermal
+  
+    ! Local scalar
+    integer :: total_samples_sw ! Total number of solar samples to use for McICA
+    integer :: total_samples_lw ! Total number of thermal samples to use for McICA
+    integer :: total_samples    ! Maximum total number of samples to use for McICA
+    integer :: icolumn_sw       ! Starting subcolumn for solar calculations when using a common "pool" of subcolumns
+
     if (rt_scheme_s(1:9) == 'RADDRIV11') then
+
+    !
+    !     define the spectral sampling for the shortwave and longwave.
+    !
+       call initspecsampl2(nsample_sw, nsample_lw, total_samples_sw, total_samples_lw, &
+                           nbs, nbl, maxng, ivers, lradforce, max_sam)
+
+       total_samples = max(total_samples_sw,total_samples_lw)
+
+    ! Check if number of samples is larger than nxloc.  If that is the case the arrays will be too large
+    ! and we will do a controlled exit.
+       if (total_samples > nxloc) call xit('raddriv',-1)
+
        call raddriv11(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,   &
                       hrsch4, hrlh2o, hrlo3, hrlco2, hrlch4, hrln2o,        &
                       fsau, fsad, flau, flad, fscu, fscd, flcu, flcd,       &
@@ -231,11 +262,14 @@
                       exta, exoma, exomga, fa, absa,                        &
                       em0, cldt, rel_sub, rei_sub, clw_sub, cic_sub, ncldy, &
                       salbt, csalt, em0t, gtt, faret,                       &
-                      colnum_sw, colnum_lw, max_sam, iseedrow, lcsw, lclw,  &
+                      colnum_sw, colnum_lw, colnum, nsample_sw, nsample_lw, &
+                      icolumn_sw,                                           &
+                      max_sam, iseedrow, lcsw, lclw, total_samples_lw,      &
+                      total_samples_sw, total_samples, maxng,               &
                       il1, il2, ilg, lay, lev, nxloc, ntile, cldwatmin,     &
                       ivers, jlat, kount, nbl, nbs, rrsq, solar_c, pi,      &
                       use_mcica, lradforce, lrad_flux_profs, iactive_rt,    &
-                      itilerad, lrefract, l_zero_lwsrc, nstrm)
+                      itilerad, lrefract, l_zero_lwsrc, nstrm, rt_column_sample)
 
     else
 

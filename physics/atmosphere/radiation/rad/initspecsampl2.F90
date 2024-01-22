@@ -1,10 +1,10 @@
 !> \file
-!> \brief Brief description of the routine purpose.
+!> \brief Compute the 
 !!
-!! @author Routine author name(s)
+!! @author Jason Cole
 !
-subroutine initspecsampl2(nsample_sw, nsample_lw, nbs, nbl, &
-                          maxng, ivers, lradforce, max_sam)
+subroutine initspecsampl2(nsample_sw, nsample_lw, tot_samples_sw, tot_samples_lw, &
+                          nbs, nbl, maxng, ivers, lradforce, max_sam)
   !
   ! apr 30/2012  - j.cole. new version for gcm16:
   !                        add extra check, which requires passing
@@ -36,46 +36,39 @@ subroutine initspecsampl2(nsample_sw, nsample_lw, nbs, nbl, &
   ! over land, over ocean, over snow, minimized error in atm. heating,
   ! surface forcing, etc..
 
+  use ckdsw5, only : kgs, kgsgh
+  use ckdlw5, only : kgl, kglgh
+
   implicit none
 
   integer, intent(in) :: nbs   !< Number of wavelength intervals for solar radiative transfer \f$[unitless]\f$
   integer, intent(in) :: nbl   !< Number of wavelength intervals for thermal radiative transfer \f$[unitless]\f$
-  integer, intent(in) :: maxng !< Variable description\f$[units]\f$
-  integer, intent(in) :: ivers !< Variable description\f$[units]\f$
-  logical, intent(in) :: lradforce !< Variable description\f$[units]\f$
-  integer, intent(in) :: max_sam !< Variable description\f$[units]\f$
+  integer, intent(in) :: maxng !< Maximum number of quadrature points for a given band \f$[unitless]\f$
+  integer, intent(in) :: ivers !< Indicator of the McICA sampling to use Variable description\f$[unitless]\f$
+  logical, intent(in) :: lradforce !< Switch indicating if we are doing instantaneous radiative forcing calculations (.true.) or not (.false.) \f$[unitless]\f$
+  integer, intent(in) :: max_sam !< Maximum total number of samples that can be used for McICA \f$[unitless]\f$
 
   integer, intent(out) , dimension(nbs,maxng,2) :: nsample_sw !< NSAMPLE_*(:,:,1) is for GH=.FALSE. and NSAMPLE_*(:,:,2) is for GH = .TRUE.\f$[units]\f$
   integer, intent(out) , dimension(nbl,maxng,2) :: nsample_lw !< NSAMPLE_*(:,:,1) is for GH=.FALSE. and NSAMPLE_*(:,:,2) is for GH = .TRUE.\f$[units]\f$
+  integer, intent(out) :: tot_samples_sw !< Total number of samples for the solar \f$[unitless]\f$
+  integer, intent(out) :: tot_samples_lw !< Total number of samples for the thermal \f$[unitless]\f$
+
   !==================================================================
   ! physical (adjustable) parameters
   !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
-  !
-  ! here is an example,
-  !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  ! None.
   !==================================================================
 
   integer :: ib
   integer :: ig
   integer :: igh
+  integer :: igtmp
+  integer :: isample
+  logical :: gh
 
   ! set all to 1 spectral sample initially
-  do igh = 1, 2
-    do ig = 1, maxng
-      do ib = 1, nbs
-        nsample_sw(ib,ig,igh) = 1
-      end do
-      do ib = 1, nbl
-        nsample_lw(ib,ig,igh) = 1
-      end do ! ib
-    end do ! ig
-  end do  ! igh
+  nsample_sw = 1
+  nsample_lw = 1
 
   if (ivers == 1) then
     ! do nothing since we will use 1 sample
@@ -143,13 +136,51 @@ subroutine initspecsampl2(nsample_sw, nsample_lw, nbs, nbl, &
     write( * , * ) 'UNKNOWN VALUE FOR IVERS ',ivers
     write( * , * ) 'MUST USE 1, 2, OR 3 !! '
   end if
+
+  ! Compute the total number of samples for the solar and for the thermal.
+  tot_samples_sw = 0
+  do ib = 1, nbs
+    do igtmp = 1, kgs(ib) + kgsgh(ib)
+      if (igtmp <= kgs(ib)) then
+        gh  = .false.
+        ig  = igtmp
+        igh = 1
+      else
+        gh  = .true.
+        ig  = igtmp - kgs(ib)
+        igh = 2
+      end if
+      do isample = 1, nsample_sw(ib,ig,igh)
+        tot_samples_sw = tot_samples_sw + 1
+      end do
+    end do
+  end do
+
+  tot_samples_lw = 0
+  do ib = 1, nbl
+    do igtmp = 1, kgl(ib) + kglgh(ib)
+      if (igtmp <= kgl(ib)) then
+        gh  = .false.
+        ig  = igtmp
+        igh = 1
+      else
+        gh  = .true.
+        ig  = igtmp - kgl(ib)
+        igh = 2
+      end if
+      do isample = 1, nsample_lw(ib,ig,igh)
+        tot_samples_lw = tot_samples_lw + 1
+      end do
+    end do
+  end do
+
   !
   !     * extra checks.
   !
   if (lradforce) then
-    if (sum(nsample_lw) > max_sam .or. &
-        sum(nsample_lw) > max_sam) then
-      call xit('INITSPECSAMPL2/RADDRIV8', - 999)
+    if (tot_samples_sw > max_sam .or. &
+        tot_samples_lw > max_sam) then
+      call xit('INITSPECSAMPL2', - 999)
     end if
   end if
 

@@ -250,6 +250,7 @@ contains
     ! These are dimensioned (ilg,max_sam).  Very important note:  They should be integer but they are not!!
     real, dimension(ilg_loc,cfg%max_sam) :: colnum_swl
     real, dimension(ilg_loc,cfg%max_sam) :: colnum_lwl
+    real, dimension(ilg_loc,cfg%max_sam) :: colnuml
 
     ! these are sized (ilg,4)
     integer, dimension(ilg_loc,4) :: iseedrowl
@@ -322,6 +323,7 @@ contains
       farerotl(ilg_loc,:)   = farerot(il,:)
       colnum_swl(ilg_loc,:) = colnum_sw(il,:)
       colnum_lwl(ilg_loc,:) = colnum_lw(il,:)
+      colnuml(ilg_loc,:)    = colnum(il,:)
       iseedrowl(ilg_loc,:)  = iseedrow(il,:)
       wrkaroll(ilg_loc,:)   = wrkarol(il,:)
       wrkbroll(ilg_loc,:)   = wrkbrol(il,:)
@@ -392,7 +394,7 @@ contains
                    emisrowl, cldtroll,                                          &
                    rel_subl, rei_subl, clw_subl, cic_subl, ncldyl,              &
                    salbrotl, csalrotl, emisrotl, gtrotl, farerotl,              &
-                   colnum_swl, colnum_lwl, cfg%max_sam, iseedrowl,              &
+                   colnum_swl, colnum_lwl, colnuml, cfg%max_sam, iseedrowl,     &
                    lcsw, lclw, il1, il2, ilg_loc, cfg%ilev, cfg%lev, lev1,      &
                    cfg%nxloc, cfg%im, cldwatmin, cfg%ivers, jlat, kount,        &
                    nbl, nbs, rrsq, solar_c, pi,                                 &
@@ -442,7 +444,7 @@ contains
                    emisrowl, cldtroll,                                          &
                    rel_subl, rei_subl, clw_subl, cic_subl, ncldyl,              &
                    salbrotl, csalrotl, emisrotl, gtrotl, farerotl,              &
-                   colnum_swl, colnum_lwl, cfg%max_sam, iseedrowl,              &
+                   colnum_swl, colnum_lwl, colnuml, cfg%max_sam, iseedrowl,     &
                    lcsw, lclw, il1, il2, ilg_loc, cfg%ilev, cfg%lev, lev1,      &
                    cfg%nxloc, cfg%im, cldwatmin, cfg%ivers, jlat, kount,        &
                    nbl, nbs, rrsq, solar_c, pi,                                 &
@@ -490,7 +492,7 @@ contains
                    emisrowl, cldtroll,                                          &
                    rel_subl, rei_subl, clw_subl, cic_subl, ncldyl,              &
                    salbrotl, csalrotl, emisrotl, gtrotl, farerotl,              &
-                   colnum_swl, colnum_lwl, cfg%max_sam, iseedrowl,              &
+                   colnum_swl, colnum_lwl, colnuml, cfg%max_sam, iseedrowl,     &
                    lcsw, lclw, il1, il2, ilg_loc, cfg%ilev, cfg%lev, lev1,      &
                    cfg%nxloc, cfg%im, cldwatmin, cfg%ivers, jlat, kount,        &
                    nbl, nbs, rrsq, solar_c, pi,                                 &
@@ -639,13 +641,13 @@ contains
                  emisrow, cldtrol,                                            &
                  rel_sub, rei_sub, clw_sub, cic_sub, ncldy,                   &
                  salbrot, csalrot, emisrot, gtrot, farerot,                   &
-                 colnum_sw, colnum_lw, cfg%max_sam, iseedrow,                 &
+                 colnum_sw, colnum_lw, colnum, cfg%max_sam, iseedrow,         &
                  lcsw, lclw, cfg%il1, cfg%ilg, cfg%ilg, cfg%ilev, cfg%lev,    &
                  lev1, cfg%nxloc, cfg%im, cldwatmin, cfg%ivers, jlat, kount,  &
                  nbl, nbs, rrsq, solar_c, pi,                                 &
                  cfg%mcica, cfg%radforce, cfg%rad_flux_profs, cfg%iactive_rt, &
                  cfg%itilerad, lrefract, l_zero_lwsrc, cfg%rad_scheme,        &
-                 cfg%rad_flux_nstrm)
+                 cfg%rad_flux_nstrm, cfg%switch_rt_column_sample)
 
        return
      end subroutine rt_full_gcm

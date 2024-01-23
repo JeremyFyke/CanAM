@@ -230,7 +230,7 @@ call putgg(clndpak,lon1,ilat,khem,npgg,k,nutm, &
                       nc4to8("CLND"),1)
 		      
 !          51. fienpak   ! fienrow
-call putgg(fienpak,lon1,ilat,khem,npgg,k,nutm, &
+call putgg(fienpak,lon1,ilat,khem,npgg,k,nutd, &
                       nc4to8("FIE"),1)	
 !
 !     *    zero out accumulated fields.

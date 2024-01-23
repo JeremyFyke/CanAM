@@ -106,8 +106,6 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,gp,pressg, &
       ref5 = l
       if (ph(i,l) >= 200.) exit
    end do	
-   write(*,*) 'vertical indices for surface, 850, 700, 500, and 200 mb, respectively):',ref1,ref2,ref3,ref4,ref5
-   write(*,*) 'expect numbers to start at ilev (~49) and then drop down to 1 if indices are toa to surface'
       
    do l=1,ilev
      ! air density, rho, in kg/m^3
@@ -119,8 +117,7 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,gp,pressg, &
    end do
    
    ! get surface temperature:
-   tsurf(i) = throw(i,ilev)  ! assuming the last vertical level is the surface level(?)
-   write(*,*) 'surface temp is',tsurf(i)
+   tsurf(i) = throw(i,ilev)  ! the last vertical level is the surface level
   
   ! below is no longer needed since I could use zh from pahgt2 
   ! ! get altitude in meters for environmental lapse rate calculation:
@@ -202,7 +199,7 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,gp,pressg, &
       end do
       pltop(i) = dz ! once convergence happens, keep that plume top height (m) in the 2D array
     !  ! debugging
-    !  write(*,*) 'plume top height is:',pltop(i)
+      write(*,*) 'plume top height is:',pltop(i)
 
    else   ! set plume top to zero if there is no fire in the grid cell
       pltop(i) = 0.0  
@@ -235,6 +232,7 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,gp,pressg, &
          exit
       end if
    end do
+   write(*,*) 'vertical index of pltop:',zplm_indx
 !
    zplm_nlay = ilev - zplm_indx + 1  ! find # of layers below ZPLM
    ! calculate smoke density below pltop (zplm)
@@ -253,9 +251,14 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,gp,pressg, &
       weight(i,l) = weight(i,l) / (alt(i,l) - alt(i,l+1))
    end do
    weight(i,ilev) = weight(i,ilev) / alt(i,ilev)
+
+   # Debugging write statement:
+   if (fienrow(i) > 0.0) then  ! only if there are fire emissions
+      write(*,*) 'The weight is:',weight(i,:)
+      write(*,*) 'See how the fire emissions are distributed vertically from TOA to surface'
+   end if
     
  end do ! *** End loop over each horizontal grid ***
-
 
   ! multiply the total fire emissions by the weight in each layer to get emissions per layer
  do l = 1,ilev

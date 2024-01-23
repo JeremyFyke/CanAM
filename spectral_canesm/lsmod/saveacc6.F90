@@ -1492,7 +1492,7 @@
   !  end if
   
     if (phys_options%cffeps_plume) then
-      call putgg (plhpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("PLH"), 1)
+      call putgg (plhpak, lon1, ilat, khem, npgg, k, nutd, nc4to8("PLH"), 1)
       call pkzeros2 (plhpak, ijpak, 1)
     end if  
 

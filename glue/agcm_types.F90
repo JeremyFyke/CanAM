@@ -50,6 +50,8 @@ module agcm_types_mod
    logical :: cslm_mod
    logical :: with_2022_emissions !< Use 2022 updated non-transient aerosol emission file
    logical :: use_gem
+   logical :: switch_shallow_convection !< Switch to turn on/off shallow convection
+
 ! Character string indicating the choice of non-orographic gravity-wave drag
 ! scheme. Presently the three options are SCINOCCA, HINES and MEDKLA (Medvedev-
 ! Klaassen). The default is SCINOCCA.
@@ -364,6 +366,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   logical :: new_duinit = .false.          ! Default is .false., do not use updated version of routine to initialize soil fields for dust emission
   logical :: cslm_mod = .false.
   logical :: with_2022_emissions = .false. ! Use 2022 updated non-transient aerosol emission file
+  logical :: switch_shallow_convection = .true. ! Switch to turn on/off shallow convection (default is true)
 
   logical :: use_gem = .false.
 
@@ -381,7 +384,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
     specified_anncycle_co2_lowlev, decoupled_bgc_co2, decoupled_rad_co2, &
     decay_strat_aerosol, use_tke, solar_refraction, zero_thermal_source, &
     gas_chem, scheme_nogwd, scheme_rad, rad_flux_nstrm, new_duinit, with_2022_emissions, &
-    envelop, relax_lake, cslm_mod, use_gem
+    envelop, relax_lake, cslm_mod, use_gem, switch_shallow_convection
 
   rewind(nml_unit)
   read(nml_unit, nml=phys_options)
@@ -429,6 +432,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   self%use_gem = use_gem
   self%scheme_nogwd = scheme_nogwd
   self%scheme_rad = scheme_rad
+  self%switch_shallow_convection = switch_shallow_convection
   !
   ! * Consistency check for annual cycle CO2 in lowest level CPP directive.
   !

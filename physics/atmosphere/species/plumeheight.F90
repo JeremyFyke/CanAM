@@ -4,11 +4,11 @@
 !! @author Cynthia Whaley
 !   
 
-subroutine plumeheight(x2demisf,fienrow,fabrow,throw,gp,pressg, &
+subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
                        il1,il2,ilg,ilev,ntrac,zfire,pltop,zh,ph,shj)
   
   use agcm_types_mod,  only: phys_options
-  use phys_consts,     only: grav, rgas
+ ! use phys_consts,     only: grav, rgas
 
   implicit none
 
@@ -20,7 +20,6 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,gp,pressg, &
   real, intent(in), dimension(ilg,ntrac) :: x2demisf !< 2D wildfire emissions \f$[kg/m^2/s]\f$
   real, intent(in), dimension(ilg,ilev)  :: shj    !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev)  :: throw    !< Physics internal field for temperature \f$[K]\f$
-  real, intent(in), dimension(ilg,ilev)  :: gp !< geopotential height\f$[m^2/s^2]\f$
   real, intent(in), dimension(ilg,ilev)  :: zh !< altitude at mid-layer \f$[m]\f$
   real, intent(in), dimension(ilg,ilev)  :: ph !< pressure at mid-layer \f$[hPa]\f$
   real, intent(in), dimension(ilg) :: fienrow        !< fire plume energy for the day (Qt) \f$[J]\f$
@@ -34,7 +33,9 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,gp,pressg, &
   real, parameter    :: cpd = 1005.0 ! heat capacity of dry air \f$[J kg-1 K-1]\f$
   real, parameter    :: rgasd = 287.05  ! universal gas constant (change to phys_const, rgas?)
   real, parameter    :: Ld = -0.0098	! dry adiabatic lapse rate of 9.8 degrees per km (negative with height) \f$[degrees/m]\f$
-  
+  real, parameter    :: grav = 9.8      ! gravitational acceleration \f$[m/s]\f$
+  real, parameter    :: rgas = 287.05   ! gas constant  \f$[J kg-1 K-1]\f$
+    
   ! internal work variables
   real :: dz
   real :: ddz
@@ -53,7 +54,6 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,gp,pressg, &
   integer :: zplm_indx  ! vertical index of the pltop [unitless]
   integer :: ii, i, l, n
   integer :: ref1, ref2, ref3, ref4, ref5
-  real, dimension(ilg,ilev) :: alt	! altitude in m
   real, dimension(ilg,ilev) :: rho	! air density in [g/m^3]
   real, dimension(ilg,ilev) :: weight	! fraction of total fire emissions in each vertical layer
   real, dimension(ilev)     :: weight_f ! sum of weighting factors for normalization
@@ -119,19 +119,14 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,gp,pressg, &
    ! get surface temperature:
    tsurf(i) = throw(i,ilev)  ! the last vertical level is the surface level
   
-  ! below is no longer needed since I could use zh from pahgt2 
-  ! ! get altitude in meters for environmental lapse rate calculation:
-   do l = 1, ilev
-      alt(i,l) = gp(i,l) / grav
-   end do 
-       
+   
    
    ! Calculate the environmental lapse rate at several reference altitude layers (ref2-5) 
-   if ((alt(i,ref2) - alt(i,ref1)) /= 0.0) then
-      Le1 = (throw(i,ref2) - throw(i,ref1)) / (alt(i,ref2) - alt(i,ref1)) ! Le from surface to 850hPa
-      Le2 = (throw(i,ref3) - throw(i,ref1)) / (alt(i,ref3) - alt(i,ref1)) ! Le from surface to 700hPa
-      Le3 = (throw(i,ref4) - throw(i,ref1)) / (alt(i,ref4) - alt(i,ref1)) ! Le from surface to 500hPa
-      Le4 = (throw(i,ref5) - throw(i,ref1)) / (alt(i,ref5) - alt(i,ref1)) ! Le from surface to 200hPa
+   if ((zh(i,ref2) - zh(i,ref1)) /= 0.0) then
+      Le1 = (throw(i,ref2) - throw(i,ref1)) / (zh(i,ref2) - zh(i,ref1)) ! Le from surface to 850hPa
+      Le2 = (throw(i,ref3) - throw(i,ref1)) / (zh(i,ref3) - zh(i,ref1)) ! Le from surface to 700hPa
+      Le3 = (throw(i,ref4) - throw(i,ref1)) / (zh(i,ref4) - zh(i,ref1)) ! Le from surface to 500hPa
+      Le4 = (throw(i,ref5) - throw(i,ref1)) / (zh(i,ref5) - zh(i,ref1)) ! Le from surface to 200hPa
    end if
    
   ! *** Calculate the fire plume injection height (dz, pltop) from fire energy (fienrow) in meters ***
@@ -144,9 +139,12 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,gp,pressg, &
    totm = sum(x2demisf(i,:)) ! sum up mass of all species from the fire emissions
    if(fienrow(i) > 0.0) then  ! only if there are fire emissions
 
+      write(*,*) 'fienrow for this fire is',fienrow(i)
+      
       dz = 1000.0    ! // first guest at height, in m
       ddz = 1000.0   ! // step used in the iterative process
       Le = Le1       ! // first try, set Le to Le1
+      write(*,*) 'Le for this fire is',Le
 
       ii = 0
       do while (ii < imax .and. abs(ddz) >= 1.0)
@@ -170,7 +168,9 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,gp,pressg, &
                
 
 !/* 3.e. Calculate total energy needed to heat plume to dry adiabat */
-         Qatm = q * mplume                  !  /* eqn 17 */
+         Qatm = q * mplume      !  /* eqn 17 */ 
+	 ![CW] I've tried reducing Qatm above by 1e4 to get reasonable results, but removed since it made no sense...
+	 write(*,*) 'Qatm is',Qatm
 
 !/* 3.f. If energy required to heat the air mass (Qatm) is greater than 
 !        plume energy (fienrow), halve the height-step size and reduce the height, 
@@ -186,10 +186,13 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,gp,pressg, &
          ! decision tree on Le calculation         
 	 if (dz>2000. .and. dz<=4000.) then
 	   Le = Le2
+	   write(*.*) 'dz>2km!'
 	 else if (dz>4000. .and. dz<=7000.) then
 	   Le = Le3
+	   write(*.*) 'dz>4km!'
 	 else if (dz>7000.) then
 	   Le = Le4
+	   write(*.*) 'dz>7km!'
 	 else
 	   Le = Le1
 	 end if
@@ -198,13 +201,13 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,gp,pressg, &
             !/* expect this to converge to within less than a metre */      
       end do
       pltop(i) = dz ! once convergence happens, keep that plume top height (m) in the 2D array
-    !  ! debugging
+      ! debugging:
       write(*,*) 'plume top height is:',pltop(i)
 
    else   ! set plume top to zero if there is no fire in the grid cell
       pltop(i) = 0.0  
    
-   end if  ! End of the if(totm > 0.0) from line 146.
+   end if  ! End of the if(fienrow> 0.0) from line 146.
 
 
   ! *** Calculate the vertical distribution from plume injection height (fractions of the total) ***
@@ -228,11 +231,13 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,gp,pressg, &
    do l = 1,ilev
    ! Evaluate position (model level) that is pltop 
       zplm_indx = l
-      if (alt(i,l) <= pltop(i)) then
+      if (zh(i,l) <= pltop(i)) then
          exit
       end if
    end do
-   write(*,*) 'vertical index of pltop:',zplm_indx
+   if (fienrow(i)>0.0) then
+      write(*,*) 'vertical index of pltop:',zplm_indx
+   end if
 !
    zplm_nlay = ilev - zplm_indx + 1  ! find # of layers below ZPLM
    ! calculate smoke density below pltop (zplm)
@@ -248,14 +253,13 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,gp,pressg, &
    end do  
    ! normalize weighing factor by layer thickness
    do l = 1, ilev-1
-      weight(i,l) = weight(i,l) / (alt(i,l) - alt(i,l+1))
+      weight(i,l) = weight(i,l) / (zh(i,l) - zh(i,l+1))
    end do
-   weight(i,ilev) = weight(i,ilev) / alt(i,ilev)
+   weight(i,ilev) = weight(i,ilev) / zh(i,ilev)
 
    # Debugging write statement:
    if (fienrow(i) > 0.0) then  ! only if there are fire emissions
       write(*,*) 'The weight is:',weight(i,:)
-      write(*,*) 'See how the fire emissions are distributed vertically from TOA to surface'
    end if
     
  end do ! *** End loop over each horizontal grid ***

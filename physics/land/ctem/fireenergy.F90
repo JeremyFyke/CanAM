@@ -55,9 +55,11 @@ subroutine fireenergy (ilg,il1,il2,tot_emit_dom,burnarea,fienrol,burnveg,icc)
   do i = il1, il2
     if(burnarea(i)>0.0 .and. tot_emit_dom(i)>0.0) then
        A(i) = 1000.0 * 1000.0 * burnarea(i)     ! convert from km^2 to m^2 
-       do j = 1, icc  
-	 toten(i) = toten(i) + (H * pftscaler(i,j) * A(i))
-       end do
+      ! test to try out differences in PFTs:
+      ! do j = 1, icc  
+      !	  toten(i) = toten(i) + (H * pftscaler(i,j) * A(i))
+      ! end do
+       toten(i) = toten(i) + H * tot_emit_dom(i) * A(i)
        fienrol(i) = 0.2 * toten(i)  ! [CW] see note below.
     else
        fienrol(i) = 0.0
@@ -67,7 +69,8 @@ subroutine fireenergy (ilg,il1,il2,tot_emit_dom,burnarea,fienrol,burnveg,icc)
   ! mach_cffeps_energy.F90 on how to calculate the plume energy specifically. For now, just to get the 'plumbing'
   ! working, a simplification of 0.2*toten is used, as its dry fuel consumed, but energy calculation expects wet. 
   ! This is noted in the CFFEPS report to be a reasonable value (they say 10-20%). 
-  ! A scale factor based on PFT and the PFT area burned is also included, since dry wood  
+  ! A scale factor based on PFT and the PFT area burned is also included, since dry wood "H" is used for all. But this
+  ! is commented out for now.  
   
   
   return

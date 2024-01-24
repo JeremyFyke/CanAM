@@ -136,7 +136,7 @@ subroutine xttemi2(xemis, x2demisa, x2demiss, x2demisk, x2demisf, &
   !
   ! [CW] Fire vertical distribution either from CFFEPS or ...
   if(cffeps_plume) then
-     call plumeheight(x2demisf,fienrow,fabrow,throw,gp,pressg, &
+     call plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
 	              il1,il2,ilg,ilev,ntrac,zfire,pltop,zh,ph,shj)	
      do l = 1,ilev
        do il = il1,il2

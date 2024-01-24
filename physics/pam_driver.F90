@@ -260,9 +260,13 @@
   real, dimension(ilg,ilev)        :: dm10rox
   real, dimension(ilg,ilev,3)      :: xfrcrox
 
-  !TODO: Needs to be passed
+  !TODO: Needs to be passed in
+  real, dimension(ilg,ilev,isaintt) :: ghhso4phs !< pla internal array
+  real, dimension(ilg,ilev,isaintt) :: gh2so4phs !< pla internal array
   real, dimension(ilg,ilev,isaintt) :: ghno3phs !< pla internal array
   real, dimension(ilg,ilev,isaintt) :: gnh4no3phs !< pla internal array
+  ghhso4phs   = 0.0
+  gh2so4phs = 0.0
   ghno3phs   = 0.0
   gnh4no3phs = 0.0
   !**
@@ -293,7 +297,7 @@
                pa%pdsfrow, atau, zfsh, pressg, &
                sgpp, ogpp, docem1, docem2, docem3, docem4, dbcem1, dbcem2, dbcem3, dbcem4, &
                dsuem1, dsuem2, dsuem3, dsuem4, o3phs, hno3phs, nh3phs, nh4phs, dtadv, &
-               ghno3phs, gnh4no3phs, &
+               ghhso4phs,gh2so4phs,ghno3phs, gnh4no3phs, &
                co2_ppm, kount, tmin, pa%zcdnrow, pa%bcicrow, depbrol, &
                cornrox, cormrox, rsn1rox, rsm1rox, vrn1rox, vrm1rox, rsn2rox, rsm2rox, vrn2rox, &
                vrm2rox, rsn3rox, rsm3rox, vrn3rox, vrm3rox, vncnrox, vasnrox, vscdrox, vgsprox, &

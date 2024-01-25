@@ -101,7 +101,7 @@ contains
       type(phymeta), pointer :: meta1, meta2
       type(phyvar) :: myphyvar(1)
       real :: vmin, vmax
-      logical :: prep_vinterp_done_L
+      logical :: prep_vinterp_done_L, is_geop
 
       ! ---------------------------------------------------------------------
       call msg_verbosity_get(iverb)
@@ -252,9 +252,11 @@ contains
             nullify(data, data2)
             if (input_type == 'GEM_4.8') then
                istat = input_get(inputid, ivar, F_step, phy_lcl_gid, vgrid_S, data, data2, F_ovname1_S=inname_S, F_ovname2_S=inname2_S)
+               is_geop = .true.
             else
                istat = inputio_get(inputobj, ivar, F_step, data, data2, &
                     F_vgrid_S=vgrid_S, F_ovname1_S=inname_S, F_ovname2_S=inname2_S)
+               is_geop = (trim(inputobj%cfg%v(ivar)%files_S(1)) == "geop")
             endif
 !!$            print *,'(phy_input)1 ',trim(meta1%vname),icat,'/',icat1,':',trim(inname_S),meta1%nk,meta1%fmul ; call flush(6)
             if (.not.(RMN_IS_OK(istat) .and. &
@@ -280,11 +282,11 @@ contains
             vmax = min(vmax, meta1%vmax)
             istat = priv_fold(F_step, meta1, inname_S, data, icat, &
                  &            readlist_nk, readlist_S, nread, horiz_interp_S, &
-                 &            vmin, vmax, pre_fold_opr_clbk)
+                 &            vmin, vmax, is_geop,  pre_fold_opr_clbk)
             if (inname2_S /= ' ' .and. RMN_IS_OK(istat)) then
                istat = priv_fold(F_step, meta2, inname2_S, data2, icat, &
                     &            readlist_nk, readlist_S, nread, horiz_interp_S, &
-                    &            vmin, vmax, pre_fold_opr_clbk)
+                    &            vmin, vmax, is_geop, pre_fold_opr_clbk)
             endif
 
 #ifndef __GFORTRAN__
@@ -646,13 +648,14 @@ contains
    !/@*
    function priv_fold(my_step, my_meta, my_inname_S, my_data, &
         my_icat, my_readlist_nk, my_readlist_S, my_nread, my_horiz_interp_S, &
-        my_vmin, my_vmax, pre_fold_opr_clbk) result(my_istat)
+        my_vmin, my_vmax, is_geop, pre_fold_opr_clbk) result(my_istat)
       implicit none
       type(phymeta) :: my_meta
       character(len=*) :: my_inname_S, my_readlist_S(:), my_horiz_interp_S
       real, dimension(:,:,:), pointer :: my_data
       integer :: my_step, my_icat, my_readlist_nk(:), my_nread, my_istat
       real    :: my_vmin, my_vmax
+      logical :: is_geop
       integer,external :: pre_fold_opr_clbk
       !*@/
       integer, save :: dimcache(STATFLD_NCACHE) = STATFLD_CACHE_DEFAULT
@@ -667,8 +670,10 @@ contains
       call physimple_transforms3d(my_meta%vname, my_inname_S, my_data)
       allocate(dataarr(minxyz(1):maxxyz(1),minxyz(2):maxxyz(2),minxyz(3):maxxyz(3)))
       dataarr(:,:,:) = my_data(:,:,:)
-!      my_istat = pre_fold_opr_clbk(dataarr, my_meta%vname, my_horiz_interp_S, &
-!           minxyz(1), maxxyz(1), minxyz(2), maxxyz(2), minxyz(3), maxxyz(3))
+      if (.not. is_geop) then
+         my_istat = pre_fold_opr_clbk(dataarr, my_meta%vname, my_horiz_interp_S, &
+              minxyz(1), maxxyz(1), minxyz(2), maxxyz(2), minxyz(3), maxxyz(3))
+      end if
 
       dataarr(:,:,:) = min(max(my_vmin, dataarr(:,:,:)), my_vmax)
 

@@ -976,7 +976,7 @@
         zsec2 = zsec
         cddfix = 50.
         if (i2ndie == 1) then
-          if (switch_use_pam) zqnl(il) = cddfix
+          if (switch_use_pam) zqnl(il) = cddfix * 1.0e6 
           rvol = 1.e+06 * (3. * zxlb(il)/(4. * api * rhoh2o * zqnl(il))) ** (1./3.)
           beta6 = ((rvol + 3.)/rvol) ** (1./3.)
           r6 = beta6 * rvol

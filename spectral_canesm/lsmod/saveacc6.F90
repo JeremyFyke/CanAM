@@ -316,7 +316,7 @@
     call putgg(stpal, lon1, ilat, khem, npgg, k, nu3hr, &
                       nc4to8("  ST"), 1)
     call putgg(stdapal, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("STDA"), 1)
+                      nc4to8("STDL"), 1)
     call putgg(supal, lon1, ilat, khem, npgg, k, nu3hr, &
                       nc4to8("  SU"), 1)
     call putgg(svpal, lon1, ilat, khem, npgg, k, nu3hr, &

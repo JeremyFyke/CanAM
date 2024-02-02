@@ -3,12 +3,12 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
-                   dsnfo,zfo,pg,pfo,dp,dz,dzo,qct,xct,mc,wrk1, &
-                   wrk2,wrk3,tfe,wrkx,mbg,lmag,lcl,lnb,iskip, &
-                   ilev,ilevm,ilg,ilgg,msgg,msg,ntrac, &
-                   itrac,cpres,rrl,grav,acor,acorx,dsr,wc,sc,ru, &
-                   auto,qlct,rhoa,pcp,dt,sclf,xsrc,xsnk,ishall)
+subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsng, &
+                   dsnfo,zfo,pg,pfo,dp,dz,dzo,qct,xct,mc, &
+                   wrk3,tfe,mbg,lmag,lcl,lnb,iskip, &
+                   ilev,ilevm,ilgg,msgg,msg,ntrac, &
+                   itrac,cpres,rrl,grav,dsr,wc,sc,ru, &
+                   auto,qlct,rhoa,pcpg,dt,xsrc,xsnk)
   !-----------------------------------------------------------------------
   !     * jun 25/2013 - m.lazare.    new version for gcm17:
   !     *                            - always do loop 950(not just for
@@ -43,7 +43,6 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
   real, intent(in) :: grav  !< Gravity on Earth \f$[m s^{-2}]\f$
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: ilevm  !< Number of vertical levels \f$[unitless]\f$
-  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: ilgg    !< Total number of gathered atmospheric columns with shallow convection \f$[unitless]\f$
   integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer, intent(in) :: msg
@@ -54,60 +53,51 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
   !     * multi-level work fields (first set are promoted for consistency
   !     * with rest of shallow).
   !
-  real*8, intent(in) , dimension(ilg,ilev) :: dz   !< Layer thickness for thermodynamic layers \f$[m]\f$
-  real*8, intent(in) , dimension(ilg,ilev) :: zg !< Variable description\f$[units]\f$
-  real*8, intent(in) , dimension(ilg,ilev) :: qct !< Variable description\f$[units]\f$
-  real*8, intent(in) , dimension(ilg,ilev) :: wc !< Variable description\f$[units]\f$
+  real*8, intent(in) , dimension(ilgg,ilev) :: dz   !< Layer thickness for thermodynamic layers \f$[m]\f$
+  real*8, intent(in) , dimension(ilgg,ilev) :: zg !< Variable description\f$[units]\f$
+  real*8, intent(in) , dimension(ilgg,ilev) :: qct !< Variable description\f$[units]\f$
+  real*8, intent(in) , dimension(ilgg,ilev) :: wc !< Variable description\f$[units]\f$
 
-  real, intent(inout), dimension(ilg,ilev) :: wrk1 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: wrk2 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: mc !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: dsrc !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: wrk3 !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: dqdt !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: pfo !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: dp !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: rhoa !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: qfo !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: dzo   !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: qg !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: dtdt !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: dct !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: zfo !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: auto !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: dsng !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: pg !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: tfe !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: dsnfo !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: qlct !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: dsr !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: sclf !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilgg,ilev) :: mc !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilgg,ilev) :: wrk3 !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilgg,ilev) :: dqdt !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilgg,ilev) :: pfo !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilgg,ilev) :: dp !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilgg,ilev) :: rhoa !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilgg,ilev) :: qfo !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilgg,ilev) :: dzo   !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilgg,ilev) :: qg !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilgg,ilev) :: dtdt !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilgg,ilev) :: dct !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilgg,ilev) :: zfo !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilgg,ilev) :: auto !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilgg,ilev) :: dsng !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilgg,ilev) :: pg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilgg,ilev) :: tfe !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilgg,ilev) :: dsnfo !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilgg,ilev) :: qlct !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilgg,ilev) :: dsr !< Variable description\f$[units]\f$
 
 
-  real, intent(inout), dimension(ilg,ilev,ntrac) :: wrkx !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev,ntrac) :: xct !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev,ntrac) :: dxdt !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev,ntrac) :: xg !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev,ntrac) :: xfo !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev,ntrac) :: sc !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev,ntrac) :: ru !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilgg,ilev,ntrac) :: xct !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilgg,ilev,ntrac) :: dxdt !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilgg,ilev,ntrac) :: xg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilgg,ilev,ntrac) :: xfo !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilgg,ilev,ntrac) :: sc !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilgg,ilev,ntrac) :: ru !< Variable description\f$[units]\f$
   !
   !     * single-level work fields.
   !
-  real, intent(inout), dimension(ilg) :: mbg !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: acor !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: pcp !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilgg) :: mbg !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilgg) :: pcpg   !< Precipitation\f$[g/m**2]\f$
 
-  real, intent(inout), dimension(ilg,ntrac) :: acorx !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ntrac) :: xsrc !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ntrac) :: xsnk !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilgg,ntrac) :: xsrc !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilgg,ntrac) :: xsnk !< Variable description\f$[units]\f$
 
-
-  integer, intent(in), dimension(ilg) :: lmag !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ilg) :: lcl !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ilg) :: lnb !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ilg) :: iskip !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(ilg) :: ishall !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilgg) :: lmag !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilgg) :: lcl !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilgg) :: lnb !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilgg) :: iskip !< Variable description\f$[units]\f$
   !
   real :: afrac
   real :: afs
@@ -130,6 +120,16 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
   real :: zfh
   real :: zfl
   real :: zfm
+  !  w  * acor     correction factor for cloud base mass flux, used in
+  !                emergency feature in tdcal.
+  !  w  * acorx    correction factor for cloud base mass flux, used in
+  !                emergency feature in tdcal (for tracers).
+  real, dimension(ilgg) :: acor !< Variable description\f$[units]\f$
+  real, dimension(ilgg,ntrac) :: acorx !< Variable description\f$[units]\f$
+  real, dimension(ilgg,ilev) :: dsrc !< Variable description\f$[units]\f$
+  real, dimension(ilgg,ilev) :: wrk1 !< Variable description\f$[units]\f$
+  real, dimension(ilgg,ilev) :: wrk2 !< Variable description\f$[units]\f$
+  real, dimension(ilgg,ilev,ntrac) :: wrkx !< Variable description\f$[units]\f$
   !
   !==================================================================
   ! physical (adjustable) parameters
@@ -158,10 +158,11 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
   !
   !     * initializations.
   !
-  do l = msg + 1,ilev
+  do l = 1,ilev
     do il = 1,ilgg
       wrk1(il,l) = 0.
       wrk2(il,l) = 0.
+      wrk3(il,l) = 0.
       dqdt(il,l) = 0.
       dtdt(il,l) = 0.
       dsrc(il,l) = 0.
@@ -169,7 +170,7 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
   end do ! loop 50
   if (itrac /= 0) then
     do n = 1,ntrac
-      do l = msg + 1,ilev
+      do l = 1,ilev
         do il = 1,ilgg
           wrkx(il,l,n) = 0.
           dxdt(il,l,n) = 0.
@@ -463,8 +464,7 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
   end do ! loop 680
   do l = msgg + 2,ilevm
     do il = 1,ilgg
-      if (l < lcl(il) .and. l >= lnb(il) &
-          .and. iskip(il) == 0) then
+      if (l < lcl(il) .and. l >= lnb(il) .and. iskip(il) == 0) then
         wrk3(il,l) = .5 * mbg(il) &
                      * (mc(il,l)/(rhoa(il,l) * wc(il,l)) &
                      + mc(il,l + 1)/(rhoa(il,l + 1) * wc(il,l + 1)) )
@@ -478,18 +478,6 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
                    * .5 * mc(il,l + 1)/(rhoa(il,l + 1) * wc(il,l + 1))
     end if
   end do ! loop 720
-  !
-  !     * define shallow cloud fraction.
-  !     * note that sclf is initialized to zero in transc3 !
-  !
-  do l = msgg + 2,ilevm
-    do il = 1,ilgg
-      if (iskip(il) == 0. .and. l <= lcl(il) .and. l >= (lnb(il) - 1) &
-          ) then
-        sclf(ishall(il),l) = wrk3(il,l)
-      end if
-    end do
-  end do
   !
   !     * add sinks due to precipitation to moisture.
   !
@@ -618,13 +606,14 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
   !
   !     * precipitation.
   !
+  pcpg = 0.0
   do l = msgg + 2,ilevm
     do il = 1,ilgg
       if (l <= lcl(il) .and. l >= (lnb(il) - 1) &
           .and. iskip(il) == 0) then
-        pcp(ishall(il)) = pcp(ishall(il)) &
-                          + dt * auto(il,l) * wrk3(il,l) * dp(il,l)/dsr(il,l) &
-                          * acor(il)/grav/1.e+03
+        pcpg(il) = pcpg(il) + &
+                    dt * auto(il,l) * wrk3(il,l) * dp(il,l)/dsr(il,l) * &
+                    acor(il)/grav/1.e+03
       end if
     end do
   end do ! loop 930

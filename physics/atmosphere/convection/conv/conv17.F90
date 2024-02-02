@@ -435,6 +435,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   integer :: msg
   integer :: msgg
   integer :: n
+  logical :: no_shallow_conv
   real :: qdifr
   real :: rog
   real :: sdifr
@@ -1262,177 +1263,182 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
                    ilgg, il1, il2, msg, msgg, ntrac, itrac, neqp, ntra_cnv, &
                    inh3, ihno3, io3, ico2, switch_pla, phsrow, cscbrol,     &
                    bcsrol, tcsrol, cvmcrow, smct, cqfxrow, chfxrow, sclf,   &
-                   xsrc, xsnk, scdn, slwc, lsvconv, lsvchem, switch_gas_chem)
-    !
-    ! * Calculate correction factor for shallow tendencies in order to avoid
-    ! * negative values, in the event that the total tendencies (deep+shallow)
-    ! * are excessive.
-    !
-    afs = 1. - 1.e-7
-    do il = 1,ilg
-      acor (il) = 1.
-    end do ! loop 520
-    do n = 1,ntrac
+                   xsrc, xsnk, scdn, slwc, lsvconv, lsvchem, switch_gas_chem, &
+                   no_shallow_conv)
+                   !
+    if (.not. no_shallow_conv) then
+      !
+      ! * Calculate correction factor for shallow tendencies in order to avoid
+      ! * negative values, in the event that the total tendencies (deep+shallow)
+      ! * are excessive.
+      !
+      afs = 1. - 1.e-7
       do il = 1,ilg
-        acorx(il,n) = 1.
-      end do
-    end do ! loop 522
-    do l = msg + 1,ilev
-      do il = 1,ilgg
-        dsdtmin = - (afs * (t(ishall(il),l) &
-                  + dsfdt(ishall(il),l) * ztmst))/ztmst
-        if (dsdt(il,l) < dsdtmin) then
-          acort = - (afs * (t(ishall(il),l) &
-                  + dsfdt(ishall(il),l) * ztmst))/(dsdt(il,l) * ztmst)
-          acor(il) = max(min(acor(il),acort),zero)
-        end if
-        dqdtmin = - (afs * (q(ishall(il),l) &
-                  + dqfdt(ishall(il),l) * ztmst))/ztmst
-        if (dqdt(il,l) < dqdtmin) then
-          acort = - (afs * (q(ishall(il),l) &
-                  + dqfdt(ishall(il),l) * ztmst))/(dqdt(il,l) * ztmst)
-          acor(il) = max(min(acor(il),acort),zero)
-        end if
-      end do
-    end do ! loop 525
-    if (itrac /= 0) then
+        acor (il) = 1.
+      end do ! loop 520
       do n = 1,ntrac
-        if (modl_tracers(n)%phs > 0) then
-          do l = msg + 1,ilev
-            do il = 1,ilgg
-              dxdtmin = - (afs * (x(ishall(il),l,n) &
-                        + dxfdt(ishall(il),l,n) * ztmst))/ztmst
-              if (dxdt(il,l,n) < dxdtmin .and. dxdt(il,l,n) /= 0.0) then
-                acort = - (afs * (x(ishall(il),l,n) &
-                        + dxfdt(ishall(il),l,n) * ztmst)) &
-                        /(dxdt(il,l,n) * ztmst)
-                acorx(il,n) = max(min(acorx(il,n),acort),zero)
-              end if
-            end do
-          end do ! loop 526
-        end if
-      end do ! loop 527
-    end if
-    !
-    !       * update specific humidity and temperature tendencies.
-    !
-    do l = msg + 1,ilev
-      do il = 1,ilgg
-        dsfdt(ishall(il),l) = dsfdt(ishall(il),l) + dsdt(il,l) * acor(il)
-        dqfdt(ishall(il),l) = dqfdt(ishall(il),l) + dqdt(il,l) * acor(il)
-      end do
-    end do ! loop 530
-    !
-    do il = 1,ilgg
-      pcps(ishall(il)) = pcps(ishall(il)) * acor(il)
-    end do ! loop 533
-    !
-    if (lsvconv) then
-      !
-      !         *** diagnostics.
-      !
+        do il = 1,ilg
+          acorx(il,n) = 1.
+        end do
+      end do ! loop 522
       do l = msg + 1,ilev
         do il = 1,ilgg
-          smcrow (ishall(il),l) = smct(ishall(il),l) * acor(il)
+          dsdtmin = - (afs * (t(ishall(il),l) &
+                    + dsfdt(ishall(il),l) * ztmst))/ztmst
+          if (dsdt(il,l) < dsdtmin) then
+            acort = - (afs * (t(ishall(il),l) &
+                    + dsfdt(ishall(il),l) * ztmst))/(dsdt(il,l) * ztmst)
+            acor(il) = max(min(acor(il),acort),zero)
+          end if
+          dqdtmin = - (afs * (q(ishall(il),l) &
+                    + dqfdt(ishall(il),l) * ztmst))/ztmst
+          if (dqdt(il,l) < dqdtmin) then
+            acort = - (afs * (q(ishall(il),l) &
+                    + dqfdt(ishall(il),l) * ztmst))/(dqdt(il,l) * ztmst)
+            acor(il) = max(min(acor(il),acort),zero)
+          end if
         end do
-      end do ! loop 535
-      !
-    end if
-    !
-    !       * update tracers tendencies.
-    !
-    if (itrac /= 0) then
-      do n = 1,ntrac
-        if (modl_tracers(n)%phs > 0) then
-          do l = msg + 1,ilev
-            do il = 1,ilgg
-              dxfdt(ishall(il),l,n) = dxfdt(ishall(il),l,n) &
-                                      + dxdt(il,l,n) * acorx(il,n)
-            end do
-          end do ! loop 538
-        end if
-      end do ! loop 540
-    end if
-    !
-    sumdx(1:ilgg,:) = 0.
-    do n = 1,ntrac
-      do l = msg + 1,ilev
-        do k = 1,ilgg
-          sumdx(k,n) = sumdx(k,n) + dxdt(k,l,n) * acorx(k,n) &
-                       * del(ishall(k),l) * pressg(ishall(k))/grav &
-                       /dsr(ishall(k),l)
-        end do
-      end do
-    end do ! loop 546
-    !
-    xsrc1(1:ilgg,:) = 0.
-    xsrc2(1:ilgg,:) = 0.
-    if (.not. switch_pla) then
-      xsrc1(1:ilgg,iso4) = (xsrc(1:ilgg,iso4) &
-                           + xsrc(1:ilgg,ihpo)) * acorx(1:ilgg,iso4)
-      xsrc2(1:ilgg,iso4) = - xsrc(1:ilgg,ihpo) * acorx(1:ilgg,iso4)
-      xsrc1(1:ilgg,iso2) = - xsrc1(1:ilgg,iso4) * acorx(1:ilgg,iso2)
-      xsrc2(1:ilgg,iso2) = - xsrc2(1:ilgg,iso4) * acorx(1:ilgg,iso2)
-    end if
-    call budcor(xsrc1,xsrc2,xsnk,sumdx,1,ilgg,ilg,ntrac)
-    xsrc1(1:ilgg,:) = max(xsrc1(1:ilgg,:),0.)
-    xsrc2(1:ilgg,:) = max(xsrc2(1:ilgg,:),0.)
-    xsnk (1:ilgg,:) = max(xsnk (1:ilgg,:),0.)
-    !
-    if (lsvchem) then
-      do k = 1,ilgg
-        il = ishall(k)
-        wds4row(il) = xsnk (k,iso2)
-        if (.not. switch_pla) then
-          sso3row(il) = xsrc1(k,iso4)
-          sshprow(il) = xsrc2(k,iso4)
-          wds6row(il) = xsnk (k,iso4)
-          wdsdrow(il) = xsnk (k,idua) + xsnk (k,iduc)
-          wdsbrow(il) = xsnk (k,ibco) + xsnk (k,ibcy)
-          wdsorow(il) = xsnk (k,ioco) + xsnk (k,iocy)
-          wdssrow(il) = xsnk (k,issa) + xsnk (k,issc)
-        end if
-      end do
-    end if
-    !
-    if (.not. switch_pla) then
-      do k = 1,ilgg
-        il = ishall(k)
-        depbrol(il) = depbrol(il) + xsnk(k,ibco) + xsnk(k,ibcy)
-      end do
-    end if
-    !
-    if (switch_gas_chem) then
-      ! Wet deposition of nitrogen compounds by shallow convection.
-      do k = 1, ilgg
-        il = ishall(k)
-        wflxrow(il,1) = wflxrow(il,1) + xsnk(k,irnpos(5)) / mma_kg
-        wflxrow(il,2) = wflxrow(il,2) + xsnk(k,irnpos(2)) / mma_kg
-      enddo
-    endif
-    !
-    !       * update tendencies if in "FIZ" mode.
-    !
-    do l = msg + 1,ilev
-      do il = 1,ilgg
-        ttpm(ishall(il),l) = dsdt(il,l) * acor(il)
-        qtpm(ishall(il),l) = dqdt(il,l) * acor(il)
-      end do
-    end do ! loop 547
-    !
-    if (ifizcon /= 0) then
+      end do ! loop 525
       if (itrac /= 0) then
         do n = 1,ntrac
           if (modl_tracers(n)%phs > 0) then
             do l = msg + 1,ilev
               do il = 1,ilgg
-                xtpm(ishall(il),l,n) = dxdt(il,l,n) * acorx(il,n)
+                dxdtmin = - (afs * (x(ishall(il),l,n) &
+                          + dxfdt(ishall(il),l,n) * ztmst))/ztmst
+                if (dxdt(il,l,n) < dxdtmin .and. dxdt(il,l,n) /= 0.0) then
+                  acort = - (afs * (x(ishall(il),l,n) &
+                          + dxfdt(ishall(il),l,n) * ztmst)) &
+                          /(dxdt(il,l,n) * ztmst)
+                  acorx(il,n) = max(min(acorx(il,n),acort),zero)
+                end if
               end do
-            end do ! loop 548
+            end do ! loop 526
           end if
-        end do ! loop 549
+        end do ! loop 527
+      end if
+      !
+      !       * update specific humidity and temperature tendencies.
+      !
+      do l = msg + 1,ilev
+        do il = 1,ilgg
+          dsfdt(ishall(il),l) = dsfdt(ishall(il),l) + dsdt(il,l) * acor(il)
+          dqfdt(ishall(il),l) = dqfdt(ishall(il),l) + dqdt(il,l) * acor(il)
+        end do
+      end do ! loop 530
+      !
+      do il = 1,ilgg
+        pcps(ishall(il)) = pcps(ishall(il)) * acor(il)
+      end do ! loop 533
+      !
+      if (lsvconv) then
+        !
+        !         *** diagnostics.
+        !
+        do l = msg + 1,ilev
+          do il = 1,ilgg
+            smcrow (ishall(il),l) = smct(ishall(il),l) * acor(il)
+          end do
+        end do ! loop 535
+        !
+      end if
+      !
+      !       * update tracers tendencies.
+      !
+      if (itrac /= 0) then
+        do n = 1,ntrac
+          if (modl_tracers(n)%phs > 0) then
+            do l = msg + 1,ilev
+              do il = 1,ilgg
+                dxfdt(ishall(il),l,n) = dxfdt(ishall(il),l,n) &
+                                        + dxdt(il,l,n) * acorx(il,n)
+              end do
+            end do ! loop 538
+          end if
+        end do ! loop 540
+      end if
+      !
+      sumdx(1:ilgg,:) = 0.
+      do n = 1,ntrac
+        do l = msg + 1,ilev
+          do k = 1,ilgg
+            sumdx(k,n) = sumdx(k,n) + dxdt(k,l,n) * acorx(k,n) &
+                         * del(ishall(k),l) * pressg(ishall(k))/grav &
+                         /dsr(ishall(k),l)
+          end do
+        end do
+      end do ! loop 546
+      !
+      xsrc1(1:ilgg,:) = 0.
+      xsrc2(1:ilgg,:) = 0.
+      if (.not. switch_pla) then
+        xsrc1(1:ilgg,iso4) = (xsrc(1:ilgg,iso4) &
+                             + xsrc(1:ilgg,ihpo)) * acorx(1:ilgg,iso4)
+        xsrc2(1:ilgg,iso4) = - xsrc(1:ilgg,ihpo) * acorx(1:ilgg,iso4)
+        xsrc1(1:ilgg,iso2) = - xsrc1(1:ilgg,iso4) * acorx(1:ilgg,iso2)
+        xsrc2(1:ilgg,iso2) = - xsrc2(1:ilgg,iso4) * acorx(1:ilgg,iso2)
+      end if
+      call budcor(xsrc1,xsrc2,xsnk,sumdx,1,ilgg,ilg,ntrac)
+      xsrc1(1:ilgg,:) = max(xsrc1(1:ilgg,:),0.)
+      xsrc2(1:ilgg,:) = max(xsrc2(1:ilgg,:),0.)
+      xsnk (1:ilgg,:) = max(xsnk (1:ilgg,:),0.)
+      !
+      if (lsvchem) then
+        do k = 1,ilgg
+          il = ishall(k)
+          wds4row(il) = xsnk (k,iso2)
+          if (.not. switch_pla) then
+            sso3row(il) = xsrc1(k,iso4)
+            sshprow(il) = xsrc2(k,iso4)
+            wds6row(il) = xsnk (k,iso4)
+            wdsdrow(il) = xsnk (k,idua) + xsnk (k,iduc)
+            wdsbrow(il) = xsnk (k,ibco) + xsnk (k,ibcy)
+            wdsorow(il) = xsnk (k,ioco) + xsnk (k,iocy)
+            wdssrow(il) = xsnk (k,issa) + xsnk (k,issc)
+          end if
+        end do
+      end if
+      !
+      if (.not. switch_pla) then
+        do k = 1,ilgg
+          il = ishall(k)
+          depbrol(il) = depbrol(il) + xsnk(k,ibco) + xsnk(k,ibcy)
+        end do
+      end if
+      !
+      if (switch_gas_chem) then
+        ! Wet deposition of nitrogen compounds by shallow convection.
+        do k = 1, ilgg
+          il = ishall(k)
+          wflxrow(il,1) = wflxrow(il,1) + xsnk(k,irnpos(5)) / mma_kg
+          wflxrow(il,2) = wflxrow(il,2) + xsnk(k,irnpos(2)) / mma_kg
+        enddo
+      endif
+      !
+      !       * update tendencies if in "FIZ" mode.
+      !
+      do l = msg + 1,ilev
+        do il = 1,ilgg
+          ttpm(ishall(il),l) = dsdt(il,l) * acor(il)
+          qtpm(ishall(il),l) = dqdt(il,l) * acor(il)
+        end do
+      end do ! loop 547
+      !
+      if (ifizcon /= 0) then
+        if (itrac /= 0) then
+          do n = 1,ntrac
+            if (modl_tracers(n)%phs > 0) then
+              do l = msg + 1,ilev
+                do il = 1,ilgg
+                  xtpm(ishall(il),l,n) = dxdt(il,l,n) * acorx(il,n)
+                end do
+              end do ! loop 548
+            end if
+          end do ! loop 549
+        end if
       end if
     end if
+  
   end if
   !
   !    * convert back to specific humidity from mixing ratio.

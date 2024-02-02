@@ -3,18 +3,16 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
+subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
                   zg,pg,dg,ilev,ilevm,ilgg,msg,ntrac,adef, &
-                  ntraca,inh3,ihno3,io3,ico2,itrac,lcl,lmag,ltm, &
+                  ntraca,inh3,ihno3,io3,ico2,lcl,lmag,ltm, &
                   lnb,fct,qstc,pf,cond,auto,ru,rua, &
                   rrl,grav,cpres,eps1,eps2,a,b, &
                   buoy,tdry,tfe,wc,tstar, &
                   tauc,dz,tc,dc,ec,pe,pd,alpha,hct,qct,qlct, &
-                  xct,neqp,xcta,xga,sc,rhoa, &
-                  rgas,tvfa,gamma,dadzf,phsrox, &
-                  iskip,dct,dzo,dto,qlwc,scdng,switch_pla,  &
-  ! Optional; used when gas-phase chemistry is active:
-                  chnrya, chnryb, switch_gas_chem)
+                  xct,neqp,xcta,xga,sc,rhoa,rgas,tvfa,gamma,dadzf, &
+                  iso2,iso4,ihpo,issa,issc,rufac,irnpos, &
+                  iskip,dct,dzo,dto,qlwc,scdng,phsrox,switch_pla,switch_gas_chem)
 
   !-----------------------------------------------------------------------
   !     * feb 10/2015 - m.lazare/    new routine for gcm18:
@@ -48,9 +46,7 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   !     * calculates cloud properties and fluxes in transient shallow
   !     * cumulus clouds.
   !-----------------------------------------------------------------------
-
-  use tracers_info_mod, only: modl_tracers, iso2, iso4, ihpo, issa, issc
-  use chem_params_mod, only : jpwetr
+  use chem_params_mod,  only: chnrya, chnryb, jpwetr
 
   implicit none
   real, intent(in) :: a
@@ -69,7 +65,11 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   integer, intent(in) :: ilgg    !< Total number of gathered atmospheric columns with shallow convection \f$[unitless]\f$
   integer, intent(in) :: inh3
   integer, intent(in) :: io3
-  integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
+  integer, intent(in) :: iso2
+  integer, intent(in) :: iso4
+  integer, intent(in) :: ihpo
+  integer, intent(in) :: issa
+  integer, intent(in) :: issc
   integer, intent(in) :: msg
   integer, intent(in) :: neqp
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
@@ -104,10 +104,8 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   real*8, intent(inout),  dimension(ilgg,ilev)         :: wc !< Variable description\f$[units]\f$
   real*8, intent(inout),  dimension(ilgg,ilev)         :: tstar !< Variable description\f$[units]\f$
 
-
   real*8, intent(inout),  dimension(ilgg)              :: fct !< Variable description\f$[units]\f$
   real*8, intent(inout),  dimension(ilgg)              :: tauc !< Variable description\f$[units]\f$
-
   !
   real, intent(inout),   dimension(ilgg,ilev)         :: auto !< Variable description\f$[units]\f$
   real, intent(inout),   dimension(ilgg,ilev)         :: tfe !< Variable description\f$[units]\f$
@@ -128,13 +126,11 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   real, intent(out),     dimension(ilgg,ilev)         :: phsrox !< Variable description\f$[units]\f$
   real, intent(inout),   dimension(ilgg,ilev)         :: dc !< Variable description\f$[units]\f$
 
-  real, intent(inout),    dimension(ilgg,ilev,ntrac)   :: xc !< Variable description\f$[units]\f$
   real, intent(inout),    dimension(ilgg,ilev,ntrac)   :: xf !< Variable description\f$[units]\f$
   real, intent(inout),    dimension(ilgg,ilev,ntrac)   :: xct !< Variable description\f$[units]\f$
   real, intent(in),       dimension(ilgg,ilev,ntrac)   :: xg !< Variable description\f$[units]\f$
   real, intent(inout),    dimension(ilgg,ilev,ntrac)   :: sc !< Variable description\f$[units]\f$
   real, intent(inout),    dimension(ilgg,ilev,ntrac)   :: ru !< Variable description\f$[units]\f$
-  !
   !
   ! * Default chemistry-related fields. Gas-phase fields follow.
   !
@@ -142,8 +138,9 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   real, intent(inout),    dimension(ilgg,ilev,ntraca)  :: xcta !< Variable description\f$[units]\f$
   real, intent(inout),    dimension(ilgg,ilev,ntraca)  :: rua !< Variable description\f$[units]\f$
   !
-  ! Optional variables required by gas-phase chemistry for wet deposition.
-  real, dimension(jpwetr), intent(in) :: chnrya, chnryb
+  real, dimension(ntrac), intent(in) :: rufac
+  ! Indirect-address indices for gas-phase chemistry tracers undergoing wet deposition.
+  integer, dimension(jpwetr), intent(in) :: irnpos
   ! Local variables used for gas-phase chemistry:
   real :: chenry, rgcnst, tinv1
   !
@@ -154,7 +151,6 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   integer, intent(inout), dimension(ilgg) :: lnb !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ilgg) :: lmag !< Variable description\f$[units]\f$
   integer, intent(inout), dimension(ilgg) :: iskip !< Variable description\f$[units]\f$
-
   !
   real :: aco2
   real :: actmp
@@ -201,6 +197,7 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   real :: apb
   real :: apc
   real :: apdmax
+  real :: aqfrac
   real :: arat
   real :: asrhno
   real :: asrhpo
@@ -235,10 +232,10 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   integer :: l
   integer :: ldef
   integer :: n
+  integer :: ndx
   real :: pcdnc
   real :: plyh
   real :: plyl
-  real :: rufac
   real :: so2t
   real :: so4mass
   real :: so4t
@@ -252,8 +249,10 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   real, dimension(ilgg,ilev)        :: afmax
   real, dimension(ilgg,ilev)        :: alphm 
   real, dimension(ilgg)             :: amhval
-  real, dimension(ilgg,ilev,jpwetr) :: aqfrac
   real, dimension(ilgg,ilev)        :: wrk
+  !  w  * xc       gathered horizontally averaged tracer mixing ratios
+  !                in cloud in kg/kg (for cloud vertical coordinates).
+  real, dimension(ilgg,ilev,ntrac)   :: xc !< Variable description\f$[units]\f$
 
   real*8   :: atl
   real*8   :: ath
@@ -278,13 +277,10 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
-
   !
   !     * other fields and parameters.
   !
-  logical :: kchem
   logical :: krit1
-  logical :: krit2
   !
   !     * local constants.
   !
@@ -305,7 +301,6 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   real, parameter :: yapn   = 0.02
   real, parameter :: asrso4 = 0.90
   real, parameter :: asrco2 = 0.
-  real, parameter :: asrphob = 0.
   real, parameter :: ycutl  = - 3.05e-02  ! accuracy 3% for exponential
   real, parameter :: ycuth  =  2.96e-02   ! accuracy 3% for exponential
   real, parameter :: zcdnmin = 1.e6
@@ -351,6 +346,7 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
     tauc(il) = adef
   end do ! loop 10
   scdng = 0.0
+  phsrox = 0.0
   do l = ilev,msg + 2, - 1
     do il = 1,ilgg
       afmax(il,l) = 0.
@@ -367,23 +363,21 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
       qlwc (il,l) = 0.
     end do
   end do ! loop 20
-  if (itrac /= 0) then
-    do n = 1,ntrac
-      do l = msg + 1,ilev
-        do il = 1,ilgg
-          sc(il,l,n) = 0.
-          ru(il,l,n) = 0.
-        end do
+  do n = 1,ntrac
+    do l = msg + 1,ilev
+      do il = 1,ilgg
+        sc(il,l,n) = 0.
+        ru(il,l,n) = 0.
       end do
-    end do ! loop 30
-    do n = 1,ntraca
-      do l = msg + 1,ilev
-        do il = 1,ilgg
-          rua(il,l,n) = 0.
-        end do
+    end do
+  end do ! loop 30
+  do n = 1,ntraca
+    do l = msg + 1,ilev
+      do il = 1,ilgg
+        rua(il,l,n) = 0.
       end do
-    end do ! loop 40
-  end if
+    end do
+  end do ! loop 40
   !
   !     * fractional entrainment rate e=amu*dbu/dz for lateral
   !     * entrainment and pd for lateral detrainment. all cloud
@@ -769,17 +763,15 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
       end if
     end if
   end do ! loop 385
-  if (itrac /= 0) then
-    do n = 1,ntrac
-      do il = 1,ilgg
-        if (iskip(il) == 0) then
-          l = lnb(il) - 1
-          xf (il,l,n) =    fct(il) * xf (il,l + 1,n) &
-                        + (1. - fct(il)) * xf (il,l,n)
-        end if
+  do il = 1,ilgg
+    if (iskip(il) == 0) then
+      l = lnb(il) - 1
+      do n = 1,ntrac
+        xf (il,l,n) = fct(il) * xf (il,l + 1,n) &
+                      + (1. - fct(il)) * xf (il,l,n)
       end do
-    end do ! loop 390
-  end if
+    end if
+  end do ! loop 390
   !
   !     * condensation rate.
   !
@@ -807,8 +799,7 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   !     * droplet number concentration in autoconversion.
   !
   do n = 1,ntrac
-    if ( ((n == iso4) .or. (n == issa) .or. (n == issc)) &
-        .and. modl_tracers(n)%phs > 0) then
+    if (((n == iso4) .or. (n == issa) .or. (n == issc))) then
       do l = ilevm,msg + 2, - 1
         do il = 1,ilgg
           if (l <= lcl(il) .and. l >= (lnb(il) - 1) &
@@ -1102,446 +1093,417 @@ subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   !
   !     * in-cloud mixing ratios of chemical tracers.
   !
-  kchem = .false.
-  if (itrac /= 0) then
-    kchem = .true.
-    !
-    !      *** non-reactive tracers.
-    !
-    do n = 1,ntrac
-      if (.not. switch_pla) then
-        krit1 = modl_tracers(n)%phs > 0 &
-                .and. ( (n /= iso2 .and. n /= iso4 .and. n /= ihpo) &
-                .or. .not.kchem)
-      else
-        krit1 = modl_tracers(n)%phs > 0
-      end if
-      if (krit1) then
-        do l = ilevm,msg + 2, - 1
-          do il = 1,ilgg
-            if (l <= lcl(il) .and. l >= (lnb(il) - 1) &
-                .and. iskip(il) == 0) then
-              atl = pe(il,l + 1) - (alpha(il,l + 1)/(1. + alpha(il,l + 1))) &
-                    * pd(il,l + 1)
-              ath = pe(il,l) - (alpha(il,l)/(1. + alpha(il,l))) &
-                    * pd(il,l)
+  !      *** non-reactive tracers.
+  !
+  do n = 1,ntrac
+    krit1 = (switch_pla .or. (n /= iso2 .and. n /= iso4 .and. n /= ihpo))
+    if (krit1) then
+      do l = ilevm,msg + 2, - 1
+        do il = 1,ilgg
+          if (l <= lcl(il) .and. l >= (lnb(il) - 1) &
+              .and. iskip(il) == 0) then
+            atl = pe(il,l + 1) - (alpha(il,l + 1)/(1. + alpha(il,l + 1))) &
+                  * pd(il,l + 1)
+            ath = pe(il,l) - (alpha(il,l)/(1. + alpha(il,l))) &
+                  * pd(il,l)
+            !
+            !                    *** preliminary scavenging rates in 1/s.
+            !
+            alwcvmr = (     beta * qlct(il,l + 1) * rhoa(il,l + 1) &
+                      + (1. - beta) * qlct(il,l) * rhoa(il,l)) &
+                      /yrhowat
+            if (l < lcl(il) .and. wc(il,l) > 0. &
+                .and. alwcvmr > yeps) then
+              apa = beta * qlct(il,l + 1) + (1. - beta) * qlct(il,l)
+              apb = beta * auto(il,l + 1) + (1. - beta) * auto(il,l)
               !
-              !                    *** preliminary scavenging rates in 1/s.
-              !
-              alwcvmr = (     beta * qlct(il,l + 1) * rhoa(il,l + 1) &
-                        + (1. - beta) * qlct(il,l) * rhoa(il,l)) &
-                        /yrhowat
-              if (l < lcl(il) .and. wc(il,l) > 0. &
-                  .and. alwcvmr > yeps) then
-                apa = beta * qlct(il,l + 1) + (1. - beta) * qlct(il,l)
-                apb = beta * auto(il,l + 1) + (1. - beta) * auto(il,l)
-                !
-                if (.not. switch_pla) then
-                  krit2 = modl_tracers(n)%cch == - 1
-                else
-                  krit2 = modl_tracers(n)%cch == - 1 .or. n == ihpo
-                end if
-                if (krit2) then
-                  rufac = asrphob
-                else if (modl_tracers(n)%cch == 1) then
-                  rufac = asrso4
-                else
-                  rufac = 0.
-                end if
-                ru (il,l,n) = rufac * apb/apa
-              end if
-              if (atl * ath > 0. .and. dg(il,l) /= 1.) then
-                apa = .5 * (wc(il,l + 1) * atl + wc(il,l) * ath)
-                apb = 1. - dg(il,l)
-                xct(il,l,n) = apa * (xg(il,l,n) + (xct(il,l + 1,n) &
-                              - xg(il,l,n)) * dg(il,l)) &
-                              /(apa + apb * ru(il,l,n))
-                xct(il,l,n) = max(xct(il,l,n),zero)
-              else
-                dt = 2. * dz(il,l)/(wc(il,l + 1) + wc(il,l))
-                xct(il,l,n) = xct(il,l + 1,n)/(1. + dt * ru(il,l,n))
-              end if
-              ru (il,l,n) = ru(il,l,n) * xct(il,l,n)
+              ru (il,l,n) = rufac(n) * apb/apa
             end if
-          end do
-        end do ! loop 430
-      end if
-    end do ! loop 420
-
-    if (switch_gas_chem) then
-!   Calculate the fraction of each soluble species in the aqueous phase
-!   for the gas-phase chemistry chemical species.
-!   NB: The cloud liquid water (alwcvmr) is unitless or L H2O/L air.
-!   Gas constant in units suitable for use in the aqueous phase:
-!   0.082057 atm. L /(mole K)
-
-      aqfrac(:,:,:) = 0.0
-      rgcnst = 0.082057
-      tinv1 = 1.0/298.0
-
-      do n = 1, jpwetr
-        do l = ilevm, msg+2, -1
-          do il = 1, ilgg
-            if (l <= lcl(il) .and. l >= (lnb(il)-1) .and. iskip(il) == 0 ) then
-              atl=pe(il,l+1)-(alpha(il,l+1)/(1.+alpha(il,l+1))) *pd(il,l+1)
-              ath=pe(il,l  )-(alpha(il,l  )/(1.+alpha(il,l  ))) *pd(il,l  )
-
-  !           Preliminary scavenging rates in 1/S.
-              alwcvmr = ( beta * qlct(il,l+1) * rhoa(il,l+1)  &
-                      + (1.0 - beta) * qlct(il,l) * rhoa(il,l)) / yrhowat
-
-              if (l < lcl(il) .and. wc(il,l) > 0.0 .and. alwcvmr > yeps) then
-                apa = beta * qlct(il,l+1) + (1.-beta) * qlct(il,l)
-                apb = beta * auto(il,l+1) + (1.-beta) * auto(il,l)
-
-                if (chnrya(n) > 0.0) then
-                  chenry = chnrya(n) *  &
-                           exp( chnryb(n)*(1.0/tfe(il,l) - tinv1) )
-                  aqfrac(il,l,n) = 1.0 - 1.0/  &
-                                   (alwcvmr*chenry*rgcnst*tfe(il,l) + 1.0)
-                else
-                  aqfrac(il,l,n) = 0.99
-                endif
-                ru(il,l,n) = aqfrac(il,l,n) * apb / apa
-              endif
-
-              if (atl*ath > 0.0 .and. dg(il,l) /= 1.0) then
-                apa = 0.5 * (wc(il,l+1)*atl + wc(il,l)*ath)
-                apb= 1.0 - dg(il,l)
-                xct(il,l,n) = apa * ( xg(il,l,n) + (xct(il,l+1,n) &
-                            - xg(il,l,n))*dg(il,l) ) / (apa+apb*ru(il,l,n))
-                xct(il,l,n) = max(xct(il,l,n),zero)
-              else
-                dt = 2.0 * dz(il,l) / (wc(il,l+1) + wc(il,l))
-                xct(il,l,n) = xct(il,l+1,n) / (1.+dt*ru(il,l,n))
-              endif
-              ru(il,l,n) = ru(il,l,n) * xct(il,l,n)
-            endif
-
-          enddo
-        enddo
-      enddo
-    endif  ! end conditional on switch_gas_chem
-
-    if (.not. switch_pla) then
-      !
-      !        * s(iv) oxidation. chemical sources/sinks are considered
-      !        * for sulphur dioxide, hydrogen peroxide, ozone. they
-      !        * are only applied if all of these three tracers plus
-      !        * sulphate are available. the corresponding sulphate
-      !        * production rate is given by af1*[o3]*[so2]+af2*[h2o2]*[so2]
-      !        * (in kg-sulphur/kg-air/sec), where the concentrations
-      !        * refer to the total (gas phase + dissolved) species (in
-      !        * kg-sulphur/kg-air).
-      !
-      if (kchem) then
-        !
-        !         *** HENRY'S LAW CONSTANTS AT AMBIENT TEMPERATURES.
-        !
-        call oequip2(ilgg,ilev,neqp,msg + 2,1,ilgg,achpa,tfe)
-        !
-        !         *** mixing ratios of chemical species at next level above.
-        !
-        do l = ilevm,msg + 2, - 1
-          do il = 1,ilgg
-            !
-            !              * initialize work fields.
-            !
-            amhval(il) = 0.
-            !
-            if (l <= lcl(il) .and. l >= (lnb(il) - 1) &
-                .and. iskip(il) == 0) then
-              atl = pe(il,l + 1) - (alpha(il,l + 1)/(1. + alpha(il,l + 1))) &
-                    * pd(il,l + 1)
-              ath = pe(il,l) - (alpha(il,l)/(1. + alpha(il,l))) &
-                    * pd(il,l)
-              af1 = 0.
-              af2 = 0.
-              dgn = dg(il,l)
-              so2t = max(xg(il,l,iso2) &
-                     + (xct(il,l + 1,iso2) - xg(il,l,iso2)) * dgn,zero)
-              hpot = max(xg(il,l,ihpo) &
-                     + (xct(il,l + 1,ihpo) - xg(il,l,ihpo)) * dgn,zero)
-              so4t = max(xg(il,l,iso4) &
-                     + (xct(il,l + 1,iso4) - xg(il,l,iso4)) * dgn,zero)
-              !
-              !               *** volume fraction of cloud liquid water (in m^3/m^3).
-              !
-              alwcvmr = (     beta * qlct(il,l + 1) * rhoa(il,l + 1) &
-                        + (1. - beta) * qlct(il,l) * rhoa(il,l)) &
-                        /yrhowat
-              if (l < lcl(il) .and. wc(il,l) > 0. &
-                  .and. alwcvmr > yeps) then
-                !
-                !                  *** reaction rates af1 and af2 (in litre/mol/sec).
-                !                  *** the ph and concentrations relevant to af1 and af2
-                !                  *** are obtained from linear inerpolation of the
-                !                  *** results at the level below and at the actual
-                !                  *** level under the assumption that in-cloud oxidatio
-                !                  *** can be omitted in the calculation of the values a
-                !                  *** the actual level.
-                !
-                !                    total (gas + aq. phase) concentrations.
-                !                    conversion kg-s/kg -> mol/l.
-                !
-                amr2m = (beta * rhoa(il,l + 1) + (1. - beta) * rhoa(il,l)) &
-                        /(ysmass * ycom3l)
-                agtso2 = amr2m * (    beta * xct(il,l + 1,iso2) &
-                         + (1. - beta) * so2t)
-                agtso4 = amr2m * (  beta * xct (il,l + 1,iso4) &
-                         + (1. - beta) * so4t)
-                ahno3 = max(zero,xga(il,l,ihno3) &
-                        + (xcta(il,l + 1,ihno3) - xga(il,l,ihno3)) * dgn)
-                agthno3 = amr2m * (  beta * xcta(il,l + 1,ihno3) &
-                          + (1. - beta) * ahno3)
-                anh3 = max(zero,xga(il,l,inh3) &
-                       + (xcta(il,l + 1,inh3) - xga(il,l,inh3)) * dgn)
-                agtnh3 = amr2m * (  beta * xcta(il,l + 1,inh3) &
-                         + (1. - beta) * anh3)
-                aco2 = max(zero,xga(il,l,ico2) &
-                       + (xcta(il,l + 1,ico2) - xga(il,l,ico2)) * dgn)
-                agtco2 = amr2m * (  beta * xcta(il,l + 1,ico2) &
-                         + (1. - beta) * aco2)
-                !
-                !                    sodium molarity (mol/l-water).
-                !
-                amna = 0./alwcvmr
-                !
-                !                    chlorine molarity (mol/l-water).
-                !
-                amcl  = max(amna - 2.e-06,zero)
-                agthcl = amcl * alwcvmr
-                !
-                !                  *** initial guess for ph.
-                !
-                !                    initial molarities in cloud water.
-                !
-                amso3 = 0.                  ! so3(2-)
-                amnh4 = agtnh3 /alwcvmr      ! nh4(+)
-                amno3 = agthno3/alwcvmr      ! no3(-)
-                amso4 = agtso4 /alwcvmr      ! so4(2-)
-                !
-                !                    initial guess h+ molarity from initial ion
-                !                    molarities.
-                !
-                adelta = amno3 + 2. * (amso4 + amso3) + amcl - amnh4 - amna
-                afoh = 1.e-14
-                amh = 0.5 * ( adelta + sqrt(adelta ** 2 + 4. * (afoh &
-                      + achpa(il,l,2) * agtso2 + achpa(il,l,5) * agtco2)) )
-                amh = max(min(amh,opem1),opem10)
-                !
-                !                    equilibrium parameters for soluble species.
-                !
-                atval = achpa(il,l,1) + achpa(il,l,2)/amh &
-                        + achpa(il,l,3)/amh ** 2
-                afras = 1./( 1. + alwcvmr * atval)
-                afnh4 = 1./( 1. + agtnh3/(1./achpa(il,l,9) &
-                        + alwcvmr * amh) )
-                afno3 = agthno3/( 1./achpa(il,l,8) + alwcvmr/amh)
-                !
-                !                    first iteration h+ molarity calculation.
-                !
-                afcl = agthcl/( 1./achpa(il,l,10) + alwcvmr/amh)
-                afhso = agtso2 * afras * achpa(il,l,2)
-                afco3 = agtco2 * achpa(il,l,5)
-                amso3 = ( agtso2 * afras * achpa(il,l,3) )/amh ** 2
-                adelta = afnh4 * ( 2. * (amso4 + amso3) - amna)
-                amh = 0.5 * ( adelta + sqrt(adelta ** 2 + 4. * afnh4 * (afoh &
-                      + afco3 + afhso + afno3 + afcl)) )
-                amh = max(min(amh,opem1),opem10)
-                atval = achpa(il,l,1) + achpa(il,l,2)/amh &
-                        + achpa(il,l,3)/amh ** 2
-                afras = 1./( 1. + alwcvmr * atval)
-                afnh4 = 1./( 1. + agtnh3/(1./achpa(il,l,9) &
-                        + alwcvmr * amh) )
-                afno3 = agthno3/( 1./achpa(il,l,8) + alwcvmr/amh)
-                !
-                !                    second iteration h+ molarity calculation.
-                !
-                afcl = agthcl/( 1./achpa(il,l,10) + alwcvmr/amh)
-                afhso = agtso2 * afras * achpa(il,l,2)
-                afco3 = agtco2 * achpa(il,l,5)
-                amso3 = ( agtso2 * afras * achpa(il,l,3) )/amh ** 2
-                adelta = afnh4 * ( 2. * (amso4 + amso3) - amna)
-                amh = 0.5 * ( adelta + sqrt(adelta ** 2 + 4. * afnh4 * (afoh &
-                      + afco3 + afhso + afno3 + afcl)) )
-                amh = max(min(amh,opem1),opem10)
-                atval = achpa(il,l,1) + achpa(il,l,2)/amh &
-                        + achpa(il,l,3)/amh ** 2
-                afras = 1./( 1. + alwcvmr * atval)
-                !
-                amhval(il) = amh
-                !
-                !                    ozone oxidation parameter (in litre-air/mol/sec).
-                !
-                atvo3 = 1./( 1. + alwcvmr * achpa(il,l,7) )
-                af1 = ( achpa(il,l,11) + achpa(il,l,12)/amh) * afras &
-                      * atval * atvo3 * achpa(il,l,7) * alwcvmr
-                !
-                !                    hydrogen peroxide oxidation parameter
-                !                    (in litre-air/mol/sec).
-                !
-                afrah = 1./( 1. + alwcvmr * achpa(il,l,6) )
-                af2 = ( achpa(il,l,13)/(0.1 + amh) ) * afras &
-                      * achpa(il,l,1) * afrah * achpa(il,l,6) * alwcvmr
-                !
-                !                  *** conversion from litre/mol/sec to
-                !                  *** kg-air/kg-sulphur/sec.
-                !
-                af1 = af1 * amr2m
-                af2 = af2 * amr2m
-                !
-                !                  *** scavenging ratios.
-                !
-                asrso2 = max( 1. - afras, zero)
-                asrhpo = max( 1. - afrah, zero)
-                asro3 = max( 1. - atvo3, zero)
-                asrnh3 = max( alwcvmr * amh * (1./afnh4 - 1.) &
-                         /max(agtnh3,yeps), zero)
-                asrhno = max( alwcvmr * afno3 &
-                         /(max(agthno3,yeps) * amh), zero)
-                !
-                !                  *** preliminary scavenging rates in 1/s.
-                !
-                apa = beta * qlct(il,l + 1) + (1. - beta) * qlct(il,l)
-                apb = beta * auto(il,l + 1) + (1. - beta) * auto(il,l)
-                !
-                ru (il,l,iso4) = asrso4 * apb/apa
-                ru (il,l,iso2) = asrso2 * apb/apa
-                ru (il,l,ihpo) = asrhpo * apb/apa
-                rua(il,l,inh3) = asrnh3 * apb/apa
-                rua(il,l,ihno3) = asrhno * apb/apa
-                rua(il,l,ico2) = asrco2 * apb/apa
-                rua(il,l,io3)  = asro3 * apb/apa
-              end if
+            if (atl * ath > 0. .and. dg(il,l) /= 1.) then
               apa = .5 * (wc(il,l + 1) * atl + wc(il,l) * ath)
               apb = 1. - dg(il,l)
-              dt = 2. * dz(il,l)/(wc(il,l + 1) + wc(il,l))
-              if (atl * ath > 0. .and. dg(il,l) /= 1.) then
-                xcta(il,l,inh3) = apa * max(zero,xga(il,l,inh3) &
-                                  + (xcta(il,l + 1,inh3) - xga(il,l,inh3)) * dgn) &
-                                  /(apa + apb * rua(il,l,inh3))
-                xcta(il,l,ihno3) = apa * max(zero,xga(il,l,ihno3) &
-                                   + (xcta(il,l + 1,ihno3) - xga(il,l,ihno3)) * dgn) &
-                                   /(apa + apb * rua(il,l,ihno3))
-                xcta(il,l,ico2) = apa * max(zero,xga(il,l,ico2) &
-                                  + (xcta(il,l + 1,ico2) - xga(il,l,ico2)) * dgn) &
-                                  /(apa + apb * rua(il,l,ico2))
-                xcta(il,l,io3) = apa * max(zero,xga(il,l,io3) &
-                                 + (xcta(il,l + 1,io3) - xga(il,l,io3)) * dgn) &
-                                 /(apa + apb * rua(il,l,io3))
-              else
-                xcta(il,l,inh3) = xcta(il,l + 1,inh3) &
-                                  /(1. + dt * rua(il,l,inh3))
-                xcta(il,l,ihno3) = xcta(il,l + 1,ihno3) &
-                                   /(1. + dt * rua(il,l,ihno3))
-                xcta(il,l,ico2) = xcta(il,l + 1,ico2) &
-                                  /(1. + dt * rua(il,l,ico2))
-                xcta(il,l,io3) = xcta(il,l + 1,io3) &
-                                 /(1. + dt * rua(il,l,io3))
-              end if
-              !
-              !               *** semi-implicit solution of full in-cloud budget for
-              !               *** given af1 and af2. it is assumed that ozone
-              !               *** concentrations do not change due to chemical
-              !               *** reactions owing to the relatively low magnitude of
-              !               *** in-cloud s(iv) oxidation.
-              !
-              if ( (af1 * xcta(il,l,io3) * so2t + af2 * hpot * so2t) > 0. &
-                  ) then
-                if (atl * ath > 0. .and. dg(il,l) /= 1.) then
-                  ap1 = apb * (af1 * xcta(il,l,io3) + ru(il,l,iso2)) + apa
-                  ap2 = apb * af2
-                  ap3 = ap1 + ap2 * (hpot - so2t)
-                  ap4 = 4. * so2t * ap1 * ap2
-                  ap5 = apa/(2. * ap1 * ap2)
-                  ap6 = (apa + apb * (af1 * xcta(il,l,io3) + ru(il,l,iso2) &
-                        + af2 * (hpot - so2t))) * ap5
-                  xct(il,l,iso2) = - ap6 + abs(ap5) * sqrt(ap3 ** 2 + ap4)
-                  xct(il,l,iso2) = max(xct(il,l,iso2),zero)
-                  xct(il,l,ihpo) = apa * hpot/(apa &
-                                   + apb * (af2 * xct(il,l,iso2) + ru(il,l,ihpo)))
-                  xct(il,l,ihpo) = max(xct(il,l,ihpo),zero)
-                  xct(il,l,iso4) = ( apb * ( xg(il,l,iso4) &
-                                   + (af1 * xcta(il,l,io3) + af2 * xct(il,l,ihpo) &
-                                   ) * xct(il,l,iso2)/apa) &
-                                   + dg(il,l) * xct(il,l + 1,iso4) ) &
-                                   /(1. + apb * ru(il,l,iso4)/apa)
-                  xct(il,l,iso4) = max(xct(il,l,iso4),zero)
-                else
-                  ap1 = 0.5 * ( 1. + dt * (ru(il,l,iso2) &
-                        + af1 * xcta(il,l,io3) + af2 * (xct(il,l + 1,ihpo) &
-                        - xct(il,l + 1,iso2))) ) &
-                        /(dt * af2 * (dt * (ru(il,l,iso2) &
-                        + af1 * xcta(il,l,io3)) + 1.))
-                  ap2 = - xct(il,l + 1,iso2) &
-                        /(dt * af2 * (dt * (ru(il,l,iso2) &
-                        + af1 * xcta(il,l,io3)) + 1.))
-                  xct(il,l,iso2) = - ap1 + sqrt(ap1 ** 2 - ap2)
-                  xct(il,l,iso2) = max(xct(il,l,iso2),zero)
-                  xct(il,l,ihpo) = xct(il,l + 1,ihpo) &
-                                   /(1. + dt * (ru(il,l,ihpo) &
-                                   + af2 * xct(il,l,iso2)))
-                  xct(il,l,ihpo) = max(xct(il,l,ihpo),zero)
-                  xct(il,l,iso4) = ( xct(il,l + 1,iso4) &
-                                   + dt * ((af1 * xcta(il,l,io3) + af2 * xct(il,l,ihpo)) &
-                                   * xct(il,l,iso2)) ) &
-                                   /(1. + dt * ru(il,l,iso4) )
-                  xct(il,l,iso4) = max(xct(il,l,iso4),zero)
-                end if
-                !
-                !                  *** final mean chemcial sinks and sources in the clou
-                !                  *** (in kg/kg/sec).
-                !
-                sc(il,l,iso2) = - ( af1 * xcta(il,l,io3) &
-                                + af2 * xct (il,l,ihpo) ) &
-                                * xct(il,l,iso2)
-                sc(il,l,ihpo) = - af2 * xct(il,l,ihpo) * xct(il,l,iso2)
-                sc(il,l,iso4) = - sc(il,l,iso2)
-              else
-                if (atl * ath > 0. .and. dg(il,l) /= 1.) then
-                  xct(il,l,iso2) = apa * so2t/(apa + apb * ru(il,l,iso2))
-                  xct(il,l,ihpo) = apa * hpot/(apa + apb * ru(il,l,ihpo))
-                  xct(il,l,iso4) = apa * so4t/(apa + apb * ru(il,l,iso4))
-                else
-                  xct(il,l,iso2) = xct(il,l + 1,iso2) &
-                                   /(1. + dt * ru(il,l,iso2))
-                  xct(il,l,ihpo) = xct(il,l + 1,ihpo) &
-                                   /(1. + dt * ru(il,l,ihpo))
-                  xct(il,l,iso4) = xct(il,l + 1,iso4) &
-                                   /(1. + dt * ru(il,l,iso4))
-                end if
-              end if
-              ru (il,l,iso2) = ru(il,l,iso2) * xct(il,l,iso2)
-              ru (il,l,ihpo) = ru(il,l,ihpo) * xct(il,l,ihpo)
-              ru (il,l,iso4) = ru(il,l,iso4) * xct(il,l,iso4)
-            end if
-          end do ! loop 440
-          !
-          do il = 1,ilgg
-            if (amhval(il) > 1.e-20) then
-              phsrox(il,l) = - log10(amhval(il))
+              xct(il,l,n) = apa * (xg(il,l,n) + (xct(il,l + 1,n) &
+                            - xg(il,l,n)) * dg(il,l)) &
+                            /(apa + apb * ru(il,l,n))
+              xct(il,l,n) = max(xct(il,l,n),zero)
             else
-              phsrox(il,l) = 0.
+              dt = 2. * dz(il,l)/(wc(il,l + 1) + wc(il,l))
+              xct(il,l,n) = xct(il,l + 1,n)/(1. + dt * ru(il,l,n))
             end if
-          end do ! loop 445
-        end do ! loop 450
-      end if
+            ru (il,l,n) = ru(il,l,n) * xct(il,l,n)
+          end if
+        end do
+      end do ! loop 430
     end if
-    do n = 1,ntrac
-      if (modl_tracers(n)%phs > 0) then
-        do l = ilev,msg + 2, - 1
-          do il = 1,ilgg
-            if (l <= (lcl(il) + 1) .and. l >= (lnb(il) - 1) &
-                .and. iskip(il) == 0) then
-              xc(il,l,n) = ( xct(il,l,n) + alpha(il,l) * xf(il,l,n) ) &
-                           /(1. + alpha(il,l) )
+  end do ! loop 420
+
+  if (switch_gas_chem) then
+! Calculate the fraction of each soluble species in the aqueous phase
+! for the gas-phase chemistry chemical species.
+! NB: The cloud liquid water (alwcvmr) is unitless or L H2O/L air.
+! Gas constant in units suitable for use in the aqueous phase:
+! 0.082057 atm. L /(mole K)
+
+    rgcnst = 0.082057
+    tinv1 = 1.0/298.0
+
+    do n = 1, jpwetr
+      ndx = irnpos(n)
+      do l = ilevm, msg+2, -1
+        do il = 1, ilgg
+          if (l <= lcl(il) .and. l >= (lnb(il)-1) .and. iskip(il) == 0 ) then
+            atl=pe(il,l+1)-(alpha(il,l+1)/(1.+alpha(il,l+1))) *pd(il,l+1)
+            ath=pe(il,l  )-(alpha(il,l  )/(1.+alpha(il,l  ))) *pd(il,l  )
+
+!         Preliminary scavenging rates in 1/S.
+            alwcvmr = ( beta * qlct(il,l+1) * rhoa(il,l+1)  &
+                    + (1.0 - beta) * qlct(il,l) * rhoa(il,l)) / yrhowat
+
+            if (l < lcl(il) .and. wc(il,l) > 0.0 .and. alwcvmr > yeps) then
+              apa = beta * qlct(il,l+1) + (1.-beta) * qlct(il,l)
+              apb = beta * auto(il,l+1) + (1.-beta) * auto(il,l)
+
+              if (chnrya(n) > 0.0) then
+                chenry = chnrya(n) *  &
+                         exp( chnryb(n)*(1.0/tfe(il,l) - tinv1) )
+                aqfrac = 1.0 - 1.0 / (alwcvmr*chenry*rgcnst*tfe(il,l) + 1.0)
+              else
+                aqfrac = 0.99
+              endif
+              ru(il,l,ndx) = aqfrac * apb / apa
+            endif
+
+            if (atl*ath > 0.0 .and. dg(il,l) /= 1.0) then
+              apa = 0.5 * (wc(il,l+1)*atl + wc(il,l)*ath)
+              apb= 1.0 - dg(il,l)
+              xct(il,l,ndx) = apa * ( xg(il,l,ndx) + (xct(il,l+1,ndx) &
+                          - xg(il,l,ndx))*dg(il,l) ) / (apa+apb*ru(il,l,ndx))
+              xct(il,l,ndx) = max(xct(il,l,ndx),zero)
+            else
+              dt = 2.0 * dz(il,l) / (wc(il,l+1) + wc(il,l))
+              xct(il,l,ndx) = xct(il,l+1,ndx) / (1.+dt*ru(il,l,ndx))
+            endif
+            ru(il,l,ndx) = ru(il,l,ndx) * xct(il,l,ndx)
+          endif
+
+        enddo
+      enddo
+    enddo
+  end if  ! end conditional on switch_gas_chem
+
+  if (.not. switch_pla) then
+    !
+    !        * s(iv) oxidation. chemical sources/sinks are considered
+    !        * for sulphur dioxide, hydrogen peroxide, ozone. they
+    !        * are only applied if all of these three tracers plus
+    !        * sulphate are available. the corresponding sulphate
+    !        * production rate is given by af1*[o3]*[so2]+af2*[h2o2]*[so2]
+    !        * (in kg-sulphur/kg-air/sec), where the concentrations
+    !        * refer to the total (gas phase + dissolved) species (in
+    !        * kg-sulphur/kg-air).
+    !
+    !         *** HENRY'S LAW CONSTANTS AT AMBIENT TEMPERATURES.
+    !
+    call oequip2(ilgg,ilev,neqp,msg + 2,1,ilgg,achpa,tfe)
+    !
+    !         *** mixing ratios of chemical species at next level above.
+    !
+    do l = ilevm,msg + 2, - 1
+      do il = 1,ilgg
+        !
+        !              * initialize work fields.
+        !
+        amhval(il) = 0.
+        !
+        if (l <= lcl(il) .and. l >= (lnb(il) - 1) &
+            .and. iskip(il) == 0) then
+          atl = pe(il,l + 1) - (alpha(il,l + 1)/(1. + alpha(il,l + 1))) &
+                * pd(il,l + 1)
+          ath = pe(il,l) - (alpha(il,l)/(1. + alpha(il,l))) &
+                * pd(il,l)
+          af1 = 0.
+          af2 = 0.
+          dgn = dg(il,l)
+          so2t = max(xg(il,l,iso2) &
+                 + (xct(il,l + 1,iso2) - xg(il,l,iso2)) * dgn,zero)
+          hpot = max(xg(il,l,ihpo) &
+                 + (xct(il,l + 1,ihpo) - xg(il,l,ihpo)) * dgn,zero)
+          so4t = max(xg(il,l,iso4) &
+                 + (xct(il,l + 1,iso4) - xg(il,l,iso4)) * dgn,zero)
+          !
+          !               *** volume fraction of cloud liquid water (in m^3/m^3).
+          !
+          alwcvmr = (     beta * qlct(il,l + 1) * rhoa(il,l + 1) &
+                    + (1. - beta) * qlct(il,l) * rhoa(il,l)) &
+                    /yrhowat
+          if (l < lcl(il) .and. wc(il,l) > 0. &
+              .and. alwcvmr > yeps) then
+            !
+            !                  *** reaction rates af1 and af2 (in litre/mol/sec).
+            !                  *** the ph and concentrations relevant to af1 and af2
+            !                  *** are obtained from linear inerpolation of the
+            !                  *** results at the level below and at the actual
+            !                  *** level under the assumption that in-cloud oxidatio
+            !                  *** can be omitted in the calculation of the values a
+            !                  *** the actual level.
+            !
+            !                    total (gas + aq. phase) concentrations.
+            !                    conversion kg-s/kg -> mol/l.
+            !
+            amr2m = (beta * rhoa(il,l + 1) + (1. - beta) * rhoa(il,l)) &
+                    /(ysmass * ycom3l)
+            agtso2 = amr2m * (    beta * xct(il,l + 1,iso2) &
+                     + (1. - beta) * so2t)
+            agtso4 = amr2m * (  beta * xct (il,l + 1,iso4) &
+                     + (1. - beta) * so4t)
+            ahno3 = max(zero,xga(il,l,ihno3) &
+                    + (xcta(il,l + 1,ihno3) - xga(il,l,ihno3)) * dgn)
+            agthno3 = amr2m * (  beta * xcta(il,l + 1,ihno3) &
+                      + (1. - beta) * ahno3)
+            anh3 = max(zero,xga(il,l,inh3) &
+                   + (xcta(il,l + 1,inh3) - xga(il,l,inh3)) * dgn)
+            agtnh3 = amr2m * (  beta * xcta(il,l + 1,inh3) &
+                     + (1. - beta) * anh3)
+            aco2 = max(zero,xga(il,l,ico2) &
+                   + (xcta(il,l + 1,ico2) - xga(il,l,ico2)) * dgn)
+            agtco2 = amr2m * (  beta * xcta(il,l + 1,ico2) &
+                     + (1. - beta) * aco2)
+            !
+            !                    sodium molarity (mol/l-water).
+            !
+            amna = 0./alwcvmr
+            !
+            !                    chlorine molarity (mol/l-water).
+            !
+            amcl  = max(amna - 2.e-06,zero)
+            agthcl = amcl * alwcvmr
+            !
+            !                  *** initial guess for ph.
+            !
+            !                    initial molarities in cloud water.
+            !
+            amso3 = 0.                  ! so3(2-)
+            amnh4 = agtnh3 /alwcvmr      ! nh4(+)
+            amno3 = agthno3/alwcvmr      ! no3(-)
+            amso4 = agtso4 /alwcvmr      ! so4(2-)
+            !
+            !                    initial guess h+ molarity from initial ion
+            !                    molarities.
+            !
+            adelta = amno3 + 2. * (amso4 + amso3) + amcl - amnh4 - amna
+            afoh = 1.e-14
+            amh = 0.5 * ( adelta + sqrt(adelta ** 2 + 4. * (afoh &
+                  + achpa(il,l,2) * agtso2 + achpa(il,l,5) * agtco2)) )
+            amh = max(min(amh,opem1),opem10)
+            !
+            !                    equilibrium parameters for soluble species.
+            !
+            atval = achpa(il,l,1) + achpa(il,l,2)/amh &
+                    + achpa(il,l,3)/amh ** 2
+            afras = 1./( 1. + alwcvmr * atval)
+            afnh4 = 1./( 1. + agtnh3/(1./achpa(il,l,9) &
+                    + alwcvmr * amh) )
+            afno3 = agthno3/( 1./achpa(il,l,8) + alwcvmr/amh)
+            !
+            !                    first iteration h+ molarity calculation.
+            !
+            afcl = agthcl/( 1./achpa(il,l,10) + alwcvmr/amh)
+            afhso = agtso2 * afras * achpa(il,l,2)
+            afco3 = agtco2 * achpa(il,l,5)
+            amso3 = ( agtso2 * afras * achpa(il,l,3) )/amh ** 2
+            adelta = afnh4 * ( 2. * (amso4 + amso3) - amna)
+            amh = 0.5 * ( adelta + sqrt(adelta ** 2 + 4. * afnh4 * (afoh &
+                  + afco3 + afhso + afno3 + afcl)) )
+            amh = max(min(amh,opem1),opem10)
+            atval = achpa(il,l,1) + achpa(il,l,2)/amh &
+                    + achpa(il,l,3)/amh ** 2
+            afras = 1./( 1. + alwcvmr * atval)
+            afnh4 = 1./( 1. + agtnh3/(1./achpa(il,l,9) &
+                    + alwcvmr * amh) )
+            afno3 = agthno3/( 1./achpa(il,l,8) + alwcvmr/amh)
+            !
+            !                    second iteration h+ molarity calculation.
+            !
+            afcl = agthcl/( 1./achpa(il,l,10) + alwcvmr/amh)
+            afhso = agtso2 * afras * achpa(il,l,2)
+            afco3 = agtco2 * achpa(il,l,5)
+            amso3 = ( agtso2 * afras * achpa(il,l,3) )/amh ** 2
+            adelta = afnh4 * ( 2. * (amso4 + amso3) - amna)
+            amh = 0.5 * ( adelta + sqrt(adelta ** 2 + 4. * afnh4 * (afoh &
+                  + afco3 + afhso + afno3 + afcl)) )
+            amh = max(min(amh,opem1),opem10)
+            atval = achpa(il,l,1) + achpa(il,l,2)/amh &
+                    + achpa(il,l,3)/amh ** 2
+            afras = 1./( 1. + alwcvmr * atval)
+            !
+            amhval(il) = amh
+            !
+            !                    ozone oxidation parameter (in litre-air/mol/sec).
+            !
+            atvo3 = 1./( 1. + alwcvmr * achpa(il,l,7) )
+            af1 = ( achpa(il,l,11) + achpa(il,l,12)/amh) * afras &
+                  * atval * atvo3 * achpa(il,l,7) * alwcvmr
+            !
+            !                    hydrogen peroxide oxidation parameter
+            !                    (in litre-air/mol/sec).
+            !
+            afrah = 1./( 1. + alwcvmr * achpa(il,l,6) )
+            af2 = ( achpa(il,l,13)/(0.1 + amh) ) * afras &
+                  * achpa(il,l,1) * afrah * achpa(il,l,6) * alwcvmr
+            !
+            !                  *** conversion from litre/mol/sec to
+            !                  *** kg-air/kg-sulphur/sec.
+            !
+            af1 = af1 * amr2m
+            af2 = af2 * amr2m
+            !
+            !                  *** scavenging ratios.
+            !
+            asrso2 = max( 1. - afras, zero)
+            asrhpo = max( 1. - afrah, zero)
+            asro3 = max( 1. - atvo3, zero)
+            asrnh3 = max( alwcvmr * amh * (1./afnh4 - 1.) &
+                     /max(agtnh3,yeps), zero)
+            asrhno = max( alwcvmr * afno3 &
+                     /(max(agthno3,yeps) * amh), zero)
+            !
+            !                  *** preliminary scavenging rates in 1/s.
+            !
+            apa = beta * qlct(il,l + 1) + (1. - beta) * qlct(il,l)
+            apb = beta * auto(il,l + 1) + (1. - beta) * auto(il,l)
+            !
+            ru (il,l,iso4) = asrso4 * apb/apa
+            ru (il,l,iso2) = asrso2 * apb/apa
+            ru (il,l,ihpo) = asrhpo * apb/apa
+            rua(il,l,inh3) = asrnh3 * apb/apa
+            rua(il,l,ihno3) = asrhno * apb/apa
+            rua(il,l,ico2) = asrco2 * apb/apa
+            rua(il,l,io3)  = asro3 * apb/apa
+          end if
+          apa = .5 * (wc(il,l + 1) * atl + wc(il,l) * ath)
+          apb = 1. - dg(il,l)
+          dt = 2. * dz(il,l)/(wc(il,l + 1) + wc(il,l))
+          if (atl * ath > 0. .and. dg(il,l) /= 1.) then
+            xcta(il,l,inh3) = apa * max(zero,xga(il,l,inh3) &
+                              + (xcta(il,l + 1,inh3) - xga(il,l,inh3)) * dgn) &
+                              /(apa + apb * rua(il,l,inh3))
+            xcta(il,l,ihno3) = apa * max(zero,xga(il,l,ihno3) &
+                               + (xcta(il,l + 1,ihno3) - xga(il,l,ihno3)) * dgn) &
+                               /(apa + apb * rua(il,l,ihno3))
+            xcta(il,l,ico2) = apa * max(zero,xga(il,l,ico2) &
+                              + (xcta(il,l + 1,ico2) - xga(il,l,ico2)) * dgn) &
+                              /(apa + apb * rua(il,l,ico2))
+            xcta(il,l,io3) = apa * max(zero,xga(il,l,io3) &
+                             + (xcta(il,l + 1,io3) - xga(il,l,io3)) * dgn) &
+                             /(apa + apb * rua(il,l,io3))
+          else
+            xcta(il,l,inh3) = xcta(il,l + 1,inh3) &
+                              /(1. + dt * rua(il,l,inh3))
+            xcta(il,l,ihno3) = xcta(il,l + 1,ihno3) &
+                               /(1. + dt * rua(il,l,ihno3))
+            xcta(il,l,ico2) = xcta(il,l + 1,ico2) &
+                              /(1. + dt * rua(il,l,ico2))
+            xcta(il,l,io3) = xcta(il,l + 1,io3) &
+                             /(1. + dt * rua(il,l,io3))
+          end if
+          !
+          !               *** semi-implicit solution of full in-cloud budget for
+          !               *** given af1 and af2. it is assumed that ozone
+          !               *** concentrations do not change due to chemical
+          !               *** reactions owing to the relatively low magnitude of
+          !               *** in-cloud s(iv) oxidation.
+          !
+          if ( (af1 * xcta(il,l,io3) * so2t + af2 * hpot * so2t) > 0. &
+              ) then
+            if (atl * ath > 0. .and. dg(il,l) /= 1.) then
+              ap1 = apb * (af1 * xcta(il,l,io3) + ru(il,l,iso2)) + apa
+              ap2 = apb * af2
+              ap3 = ap1 + ap2 * (hpot - so2t)
+              ap4 = 4. * so2t * ap1 * ap2
+              ap5 = apa/(2. * ap1 * ap2)
+              ap6 = (apa + apb * (af1 * xcta(il,l,io3) + ru(il,l,iso2) &
+                    + af2 * (hpot - so2t))) * ap5
+              xct(il,l,iso2) = - ap6 + abs(ap5) * sqrt(ap3 ** 2 + ap4)
+              xct(il,l,iso2) = max(xct(il,l,iso2),zero)
+              xct(il,l,ihpo) = apa * hpot/(apa &
+                               + apb * (af2 * xct(il,l,iso2) + ru(il,l,ihpo)))
+              xct(il,l,ihpo) = max(xct(il,l,ihpo),zero)
+              xct(il,l,iso4) = ( apb * ( xg(il,l,iso4) &
+                               + (af1 * xcta(il,l,io3) + af2 * xct(il,l,ihpo) &
+                               ) * xct(il,l,iso2)/apa) &
+                               + dg(il,l) * xct(il,l + 1,iso4) ) &
+                               /(1. + apb * ru(il,l,iso4)/apa)
+              xct(il,l,iso4) = max(xct(il,l,iso4),zero)
+            else
+              ap1 = 0.5 * ( 1. + dt * (ru(il,l,iso2) &
+                    + af1 * xcta(il,l,io3) + af2 * (xct(il,l + 1,ihpo) &
+                    - xct(il,l + 1,iso2))) ) &
+                    /(dt * af2 * (dt * (ru(il,l,iso2) &
+                    + af1 * xcta(il,l,io3)) + 1.))
+              ap2 = - xct(il,l + 1,iso2) &
+                    /(dt * af2 * (dt * (ru(il,l,iso2) &
+                    + af1 * xcta(il,l,io3)) + 1.))
+              xct(il,l,iso2) = - ap1 + sqrt(ap1 ** 2 - ap2)
+              xct(il,l,iso2) = max(xct(il,l,iso2),zero)
+              xct(il,l,ihpo) = xct(il,l + 1,ihpo) &
+                               /(1. + dt * (ru(il,l,ihpo) &
+                               + af2 * xct(il,l,iso2)))
+              xct(il,l,ihpo) = max(xct(il,l,ihpo),zero)
+              xct(il,l,iso4) = ( xct(il,l + 1,iso4) &
+                               + dt * ((af1 * xcta(il,l,io3) + af2 * xct(il,l,ihpo)) &
+                               * xct(il,l,iso2)) ) &
+                               /(1. + dt * ru(il,l,iso4) )
+              xct(il,l,iso4) = max(xct(il,l,iso4),zero)
             end if
-          end do
-        end do ! loop 460
-      end if
-    end do ! loop 465
+            !
+            !                  *** final mean chemcial sinks and sources in the clou
+            !                  *** (in kg/kg/sec).
+            !
+            sc(il,l,iso2) = - ( af1 * xcta(il,l,io3) &
+                            + af2 * xct (il,l,ihpo) ) &
+                            * xct(il,l,iso2)
+            sc(il,l,ihpo) = - af2 * xct(il,l,ihpo) * xct(il,l,iso2)
+            sc(il,l,iso4) = - sc(il,l,iso2)
+          else
+            if (atl * ath > 0. .and. dg(il,l) /= 1.) then
+              xct(il,l,iso2) = apa * so2t/(apa + apb * ru(il,l,iso2))
+              xct(il,l,ihpo) = apa * hpot/(apa + apb * ru(il,l,ihpo))
+              xct(il,l,iso4) = apa * so4t/(apa + apb * ru(il,l,iso4))
+            else
+              xct(il,l,iso2) = xct(il,l + 1,iso2) &
+                               /(1. + dt * ru(il,l,iso2))
+              xct(il,l,ihpo) = xct(il,l + 1,ihpo) &
+                               /(1. + dt * ru(il,l,ihpo))
+              xct(il,l,iso4) = xct(il,l + 1,iso4) &
+                               /(1. + dt * ru(il,l,iso4))
+            end if
+          end if
+          ru (il,l,iso2) = ru(il,l,iso2) * xct(il,l,iso2)
+          ru (il,l,ihpo) = ru(il,l,ihpo) * xct(il,l,ihpo)
+          ru (il,l,iso4) = ru(il,l,iso4) * xct(il,l,iso4)
+        end if
+      end do ! loop 440
+      !
+      do il = 1,ilgg
+        if (amhval(il) > 1.e-20) then
+          phsrox(il,l) = - log10(amhval(il))
+        else
+          phsrox(il,l) = 0.
+        end if
+      end do ! loop 445
+    end do ! loop 450
   end if
+  do n = 1,ntrac
+    do l = ilev,msg + 2, - 1
+      do il = 1,ilgg
+        if (l <= (lcl(il) + 1) .and. l >= (lnb(il) - 1) &
+            .and. iskip(il) == 0) then
+          xc(il,l,n) = ( xct(il,l,n) + alpha(il,l) * xf(il,l,n) ) &
+                       /(1. + alpha(il,l) )
+        end if
+      end do
+    end do ! loop 460
+  end do ! loop 465
   !
   !     * reset if the top of the cloud is above the freezing level.
   !

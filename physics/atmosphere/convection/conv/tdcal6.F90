@@ -7,7 +7,7 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsng, &
                    dsnfo,zfo,pg,pfo,dp,dz,dzo,qct,xct,mc, &
                    wrk3,tfe,mbg,lmag,lcl,lnb,iskip, &
                    ilev,ilevm,ilgg,msgg,msg,ntrac, &
-                   itrac,cpres,rrl,grav,dsr,wc,sc,ru, &
+                   cpres,rrl,grav,dsr,wc,sc,ru, &
                    auto,qlct,rhoa,pcpg,dt,xsrc,xsnk)
   !-----------------------------------------------------------------------
   !     * jun 25/2013 - m.lazare.    new version for gcm17:
@@ -35,7 +35,6 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsng, &
   !     * downdrafts are determined for the same environmental
   !     * profiles.
   !-----------------------------------------------------------------------
-  use tracers_info_mod, only: modl_tracers
 
   implicit none
   real, intent(in) :: cpres  !< Heat capacity of dry air \f$[J kg^{-1} K^{-1}]\f$
@@ -44,7 +43,6 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsng, &
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: ilevm  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: ilgg    !< Total number of gathered atmospheric columns with shallow convection \f$[unitless]\f$
-  integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer, intent(in) :: msg
   integer, intent(in) :: msgg
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
@@ -53,43 +51,43 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsng, &
   !     * multi-level work fields (first set are promoted for consistency
   !     * with rest of shallow).
   !
-  real*8, intent(in) , dimension(ilgg,ilev) :: dz   !< Layer thickness for thermodynamic layers \f$[m]\f$
-  real*8, intent(in) , dimension(ilgg,ilev) :: zg !< Variable description\f$[units]\f$
-  real*8, intent(in) , dimension(ilgg,ilev) :: qct !< Variable description\f$[units]\f$
-  real*8, intent(in) , dimension(ilgg,ilev) :: wc !< Variable description\f$[units]\f$
+  real*8, intent(in), dimension(ilgg,ilev) :: dz   !< Layer thickness for thermodynamic layers \f$[m]\f$
+  real*8, intent(in), dimension(ilgg,ilev) :: zg !< Variable description\f$[units]\f$
+  real*8, intent(in), dimension(ilgg,ilev) :: qct !< Variable description\f$[units]\f$
+  real*8, intent(in), dimension(ilgg,ilev) :: wc !< Variable description\f$[units]\f$
 
-  real, intent(in), dimension(ilgg,ilev) :: mc !< Variable description\f$[units]\f$
+  real, intent(in),  dimension(ilgg,ilev) :: mc !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilgg,ilev) :: wrk3 !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilgg,ilev) :: dqdt !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilgg,ilev) :: pfo !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilgg,ilev) :: dp !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilgg,ilev) :: rhoa !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilgg,ilev) :: qfo !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilgg,ilev) :: dzo   !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilgg,ilev) :: qg !< Variable description\f$[units]\f$
+  real, intent(in),  dimension(ilgg,ilev) :: pfo !< Variable description\f$[units]\f$
+  real, intent(in),  dimension(ilgg,ilev) :: dp !< Variable description\f$[units]\f$
+  real, intent(in),  dimension(ilgg,ilev) :: rhoa !< Variable description\f$[units]\f$
+  real, intent(in),  dimension(ilgg,ilev) :: qfo !< Variable description\f$[units]\f$
+  real, intent(in),  dimension(ilgg,ilev) :: dzo   !< Variable description\f$[units]\f$
+  real, intent(in),  dimension(ilgg,ilev) :: qg !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilgg,ilev) :: dtdt !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilgg,ilev) :: dct !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilgg,ilev) :: zfo !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilgg,ilev) :: auto !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilgg,ilev) :: dsng !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilgg,ilev) :: pg !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilgg,ilev) :: tfe !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilgg,ilev) :: dsnfo !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilgg,ilev) :: qlct !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilgg,ilev) :: dsr !< Variable description\f$[units]\f$
+  real, intent(in),  dimension(ilgg,ilev) :: dct !< Variable description\f$[units]\f$
+  real, intent(in),  dimension(ilgg,ilev) :: zfo !< Variable description\f$[units]\f$
+  real, intent(in),  dimension(ilgg,ilev) :: auto !< Variable description\f$[units]\f$
+  real, intent(in),  dimension(ilgg,ilev) :: dsng !< Variable description\f$[units]\f$
+  real, intent(in),  dimension(ilgg,ilev) :: pg !< Variable description\f$[units]\f$
+  real, intent(in),  dimension(ilgg,ilev) :: tfe !< Variable description\f$[units]\f$
+  real, intent(in),  dimension(ilgg,ilev) :: dsnfo !< Variable description\f$[units]\f$
+  real, intent(in),  dimension(ilgg,ilev) :: qlct !< Variable description\f$[units]\f$
+  real, intent(in),  dimension(ilgg,ilev) :: dsr !< Variable description\f$[units]\f$
 
 
-  real, intent(in), dimension(ilgg,ilev,ntrac) :: xct !< Variable description\f$[units]\f$
+  real, intent(in),  dimension(ilgg,ilev,ntrac) :: xct !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilgg,ilev,ntrac) :: dxdt !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilgg,ilev,ntrac) :: xg !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilgg,ilev,ntrac) :: xfo !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilgg,ilev,ntrac) :: sc !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilgg,ilev,ntrac) :: ru !< Variable description\f$[units]\f$
+  real, intent(in),  dimension(ilgg,ilev,ntrac) :: xg !< Variable description\f$[units]\f$
+  real, intent(in),  dimension(ilgg,ilev,ntrac) :: xfo !< Variable description\f$[units]\f$
+  real, intent(in),  dimension(ilgg,ilev,ntrac) :: sc !< Variable description\f$[units]\f$
+  real, intent(in),  dimension(ilgg,ilev,ntrac) :: ru !< Variable description\f$[units]\f$
   !
   !     * single-level work fields.
   !
   real, intent(inout), dimension(ilgg) :: mbg !< Variable description\f$[units]\f$
-  real, intent(out), dimension(ilgg) :: pcpg   !< Precipitation\f$[g/m**2]\f$
+  real, intent(out),   dimension(ilgg) :: pcpg   !< Precipitation\f$[g/m**2]\f$
 
   real, intent(out), dimension(ilgg,ntrac) :: xsrc !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilgg,ntrac) :: xsnk !< Variable description\f$[units]\f$
@@ -158,7 +156,7 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsng, &
   !
   !     * initializations.
   !
-  do l = 1,ilev
+  do l = msg + 1,ilev
     do il = 1,ilgg
       wrk1(il,l) = 0.
       wrk2(il,l) = 0.
@@ -168,67 +166,47 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsng, &
       dsrc(il,l) = 0.
     end do
   end do ! loop 50
-  if (itrac /= 0) then
-    do n = 1,ntrac
-      do l = 1,ilev
-        do il = 1,ilgg
-          wrkx(il,l,n) = 0.
-          dxdt(il,l,n) = 0.
-        end do
-      end do
-    end do ! loop 70
-  end if
+  wrkx(:,:,:) = 0.
+  dxdt(:,:,:) = 0.
   !
   !     * effective fluxes of cloud properties at grid cell
   !     * interfaces below cloud base.
   !
   l = ilev
   do il = 1,ilgg
-    if (l <= lmag(il) .and. l > lcl(il) &
-        .and. iskip(il) == 0) then
+    if (l <= lmag(il) .and. l > lcl(il) .and. iskip(il) == 0) then
       dpst = mbg(il) * mc(il,l)
       wrk1(il,l) = wrk1(il,l) + qct(il,l) * dpst
       wrk2(il,l) = wrk2(il,l) + dct(il,l) * dpst
     end if
   end do ! loop 100
-  if (itrac /= 0) then
-    do n = 1,ntrac
-      if (modl_tracers(n)%phs > 0) then
-        do il = 1,ilgg
-          if (l <= lmag(il) .and. l > lcl(il) &
-              .and. iskip(il) == 0) then
-            dpst = mbg(il) * mc(il,l)
-            wrkx(il,l,n) = wrkx(il,l,n) + xct(il,l,n) * dpst
-          end if
-        end do ! loop 120
-      end if
-    end do ! loop 125
-  end if
+  do n = 1,ntrac
+    do il = 1,ilgg
+       if (l <= lmag(il) .and. l > lcl(il) .and. iskip(il) == 0) then
+         dpst = mbg(il) * mc(il,l)
+         wrkx(il,l,n) = wrkx(il,l,n) + xct(il,l,n) * dpst
+       end if
+    end do ! loop 120
+  end do ! loop 125
   do l = ilevm,msgg + 2, - 1
     do il = 1,ilgg
-      if (l <= lmag(il) .and. l > lcl(il) &
-          .and. iskip(il) == 0) then
+      if (l <= lmag(il) .and. l > lcl(il) .and. iskip(il) == 0) then
         dpst = mbg(il) * mc(il,l)
         wrk1(il,l) = wrk1(il,l) + qct(il,l + 1) * dpst
         wrk2(il,l) = wrk2(il,l) + dct(il,l + 1) * dpst
       end if
     end do
   end do ! loop 140
-  if (itrac /= 0) then
-    do n = 1,ntrac
-      if (modl_tracers(n)%phs > 0) then
-        do l = ilevm,msgg + 2, - 1
-          do il = 1,ilgg
-            if (l <= lmag(il) .and. l > lcl(il) &
-                .and. iskip(il) == 0) then
-              dpst = mbg(il) * mc(il,l)
-              wrkx(il,l,n) = wrkx(il,l,n) + xct(il,l + 1,n) * dpst
-            end if
-          end do
-        end do ! loop 160
-      end if
-    end do ! loop 165
-  end if
+  do n = 1,ntrac
+    do l = ilevm,msgg + 2, - 1
+      do il = 1,ilgg
+        if (l <= lmag(il) .and. l > lcl(il) .and. iskip(il) == 0) then
+          dpst = mbg(il) * mc(il,l)
+          wrkx(il,l,n) = wrkx(il,l,n) + xct(il,l + 1,n) * dpst
+        end if
+      end do
+    end do ! loop 160
+  end do ! loop 165
   !
   !     * effective fluxes of cloud properties at grid cell
   !     * interfaces at and above cloud base. the vertical profiles
@@ -237,28 +215,21 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsng, &
   !
   do l = ilevm,msgg + 2, - 1
     do il = 1,ilgg
-      if (l <= lcl(il) .and. l >= lnb(il) &
-          .and. iskip(il) == 0) then
+      if (l <= lcl(il) .and. l >= lnb(il) .and. iskip(il) == 0) then
         wrk1(il,l) = wrk1(il,l) + mbg(il) * mc(il,l) * qct(il,l)
         wrk2(il,l) = wrk2(il,l) + mbg(il) * mc(il,l) * dct(il,l)
       end if
     end do
   end do ! loop 200
-  if (itrac /= 0) then
-    do n = 1,ntrac
-      if (modl_tracers(n)%phs > 0) then
-        do l = ilevm,msgg + 2, - 1
-          do il = 1,ilgg
-            if (l <= lcl(il) .and. l >= lnb(il) &
-                .and. iskip(il) == 0) then
-              wrkx(il,l,n) = wrkx(il,l,n) &
-                             + mbg(il) * mc(il,l) * xct(il,l,n)
-            end if
-          end do
-        end do ! loop 220
-      end if
-    end do ! loop 225
-  end if
+  do n = 1,ntrac
+    do l = ilevm,msgg + 2, - 1
+      do il = 1,ilgg
+        if (l <= lcl(il) .and. l >= lnb(il) .and. iskip(il) == 0) then
+          wrkx(il,l,n) = wrkx(il,l,n) + mbg(il) * mc(il,l) * xct(il,l,n)
+        end if
+      end do
+    end do ! loop 220
+  end do ! loop 225
   !
   !     * intermediate tendencies from effective fluxes.
   !
@@ -280,29 +251,25 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsng, &
       end if
     end do
   end do ! loop 320
-  if (itrac /= 0) then
-    do n = 1,ntrac
-      if (modl_tracers(n)%phs > 0) then
-        l = ilev
-        do il = 1,ilgg
-          if (l >= (lnb(il) - 1) .and. iskip(il) == 0) then
-            dxdt(il,l,n) = dxdt(il,l,n) - wrkx(il,l,n) * grav &
-                           * dsr(il,l)/dp(il,l)
-          end if
-        end do ! loop 340
-        !
-        do l = msgg + 2,ilevm
-          do il = 1,ilgg
-            if (l >= (lnb(il) - 1) .and. iskip(il) == 0) then
-              dxdt(il,l,n) = dxdt(il,l,n) &
-                             + (wrkx(il,l + 1,n) - wrkx(il,l,n) ) * grav &
-                             * dsr(il,l)/dp(il,l)
-            end if
-          end do
-        end do ! loop 360
+  do n = 1,ntrac
+    l = ilev
+    do il = 1,ilgg
+      if (l >= (lnb(il) - 1) .and. iskip(il) == 0) then
+        dxdt(il,l,n) = dxdt(il,l,n) - wrkx(il,l,n) * grav &
+                       * dsr(il,l)/dp(il,l)
       end if
-    end do ! loop 365
-  end if
+    end do ! loop 340
+    !
+    do l = msgg + 2,ilevm
+      do il = 1,ilgg
+        if (l >= (lnb(il) - 1) .and. iskip(il) == 0) then
+          dxdt(il,l,n) = dxdt(il,l,n) &
+                         + (wrkx(il,l + 1,n) - wrkx(il,l,n) ) * grav &
+                         * dsr(il,l)/dp(il,l)
+        end if
+      end do
+    end do ! loop 360
+  end do ! loop 365
   !
   !     * lower vertical bounds for the calculation of effective fluxes.
   !
@@ -325,15 +292,13 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsng, &
       wrk2(il,l) = 0.
     end do
   end do ! loop 520
-  if (itrac /= 0) then
-    do n = 1,ntrac
-      do l = msg + 1,ilev
-        do il = 1,ilgg
-          wrkx(il,l,n) = 0.
-        end do
+  do n = 1,ntrac
+    do l = msg + 1,ilev
+      do il = 1,ilgg
+        wrkx(il,l,n) = 0.
       end do
-    end do ! loop 530
-  end if
+    end do
+  end do ! loop 530
   do l = ilev,msgg + 2, - 1
     do il = 1,ilgg
       if (l <= lmag(il) .and. l >= lnb(il) &
@@ -374,39 +339,35 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsng, &
       end if
     end do
   end do ! loop 550
-  if (itrac /= 0) then
-    do n = 1,ntrac
-      if (modl_tracers(n)%phs > 0) then
-        do l = ilev,msgg + 2, - 1
-          do il = 1,ilgg
-            if (l <= lmag(il) .and. l >= lnb(il) &
-                .and. xg(il,l - 1,n) > 0.0 .and. xfo(il,l,n) > 0.0 &
-                .and. iskip(il) == 0) then
-              zfh = pfo(il,l - 1)
-              zfm = 100. * pg(il,l - 1)
-              zfl = pfo(il,l)
-              dpldl = (xg (il,l - 1,n) - xfo(il,l  ,n))/(zfm - zfl)
-              dpldh = (xfo(il,l - 1,n) - xg (il,l - 1,n))/(zfh - zfm)
-              aintt = zmean(xfo(il,l,n),dpldl,zfl,zfm, &
-                      dp(il,l - 1))
-              if (wrk3(il,l) <= zfm) then
-                aintp = aintt + zmean(xg(il,l - 1,n),dpldh,zfm, &
-                        wrk3(il,l),dp(il,l - 1))
-              else
-                aintp = zmean(xfo(il,l,n),dpldl,zfl,wrk3(il,l), &
-                        dp(il,l - 1))
-              end if
-              aintt = aintt + zmean(xg(il,l - 1,n),dpldh,zfm,zfh, &
-                      dp(il,l - 1))
-              afrac = xg(il,l - 1,n)/aintt
-              wrkx(il,l,n) = aintp * afrac * dp(il,l - 1) &
-                             /(dt * grav * dsr(il,l))
-            end if
-          end do
-        end do ! loop 570
-      end if
-    end do ! loop 575
-  end if
+  do n = 1,ntrac
+    do l = ilev,msgg + 2, - 1
+      do il = 1,ilgg
+        if (l <= lmag(il) .and. l >= lnb(il) &
+            .and. xg(il,l - 1,n) > 0.0 .and. xfo(il,l,n) > 0.0 &
+            .and. iskip(il) == 0) then
+          zfh = pfo(il,l - 1)
+          zfm = 100. * pg(il,l - 1)
+          zfl = pfo(il,l)
+          dpldl = (xg (il,l - 1,n) - xfo(il,l  ,n))/(zfm - zfl)
+          dpldh = (xfo(il,l - 1,n) - xg (il,l - 1,n))/(zfh - zfm)
+          aintt = zmean(xfo(il,l,n),dpldl,zfl,zfm, &
+                  dp(il,l - 1))
+          if (wrk3(il,l) <= zfm) then
+            aintp = aintt + zmean(xg(il,l - 1,n),dpldh,zfm, &
+                    wrk3(il,l),dp(il,l - 1))
+          else
+            aintp = zmean(xfo(il,l,n),dpldl,zfl,wrk3(il,l), &
+                    dp(il,l - 1))
+          end if
+          aintt = aintt + zmean(xg(il,l - 1,n),dpldh,zfm,zfh, &
+                  dp(il,l - 1))
+          afrac = xg(il,l - 1,n)/aintt
+          wrkx(il,l,n) = aintp * afrac * dp(il,l - 1) &
+                         /(dt * grav * dsr(il,l))
+        end if
+      end do
+    end do ! loop 570
+  end do ! loop 575
   !
   !     * final tendencies from effective fluxes.
   !
@@ -428,29 +389,25 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsng, &
       end if
     end do
   end do ! loop 620
-  if (itrac /= 0) then
-    do n = 1,ntrac
-      if (modl_tracers(n)%phs > 0) then
-        l = ilev
-        do il = 1,ilgg
-          if (l >= (lnb(il) - 1) .and. iskip(il) == 0) then
-            dxdt(il,l,n) = dxdt(il,l,n) + wrkx(il,l,n) * grav &
-                           * dsr(il,l)/dp(il,l)
-          end if
-        end do ! loop 645
-        !
-        do l = msgg + 2,ilevm
-          do il = 1,ilgg
-            if (l >= (lnb(il) - 1) .and. iskip(il) == 0) then
-              dxdt(il,l,n) = dxdt(il,l,n) &
-                             - (wrkx(il,l + 1,n) - wrkx(il,l,n) ) * grav &
-                             * dsr(il,l)/dp(il,l)
-            end if
-          end do
-        end do ! loop 650
+  do n = 1,ntrac
+    l = ilev
+    do il = 1,ilgg
+      if (l >= (lnb(il) - 1) .and. iskip(il) == 0) then
+        dxdt(il,l,n) = dxdt(il,l,n) + wrkx(il,l,n) * grav &
+                       * dsr(il,l)/dp(il,l)
       end if
-    end do ! loop 660
-  end if
+    end do ! loop 645
+    !
+    do l = msgg + 2,ilevm
+      do il = 1,ilgg
+        if (l >= (lnb(il) - 1) .and. iskip(il) == 0) then
+          dxdt(il,l,n) = dxdt(il,l,n) &
+                         - (wrkx(il,l + 1,n) - wrkx(il,l,n) ) * grav &
+                         * dsr(il,l)/dp(il,l)
+        end if
+      end do
+    end do ! loop 650
+  end do ! loop 660
   !
   !     * volume cloud amount per grid cell.
   !
@@ -483,8 +440,7 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsng, &
   !
   do l = msgg + 2,ilevm
     do il = 1,ilgg
-      if (l <= lcl(il) .and. l >= (lnb(il) - 1) &
-          .and. iskip(il) == 0) then
+      if (l <= lcl(il) .and. l >= (lnb(il) - 1) .and. iskip(il) == 0) then
         dqdt(il,l) = dqdt(il,l) - auto(il,l) * wrk3(il,l)
       end if
     end do
@@ -503,8 +459,7 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsng, &
   end do ! loop 731
   do l = msgg + 2,ilevm
     do il = 1,ilgg
-      if (l <= lcl(il) .and. l >= lnb(il) &
-          .and. iskip(il) == 0) then
+      if (l <= lcl(il) .and. l >= lnb(il) .and. iskip(il) == 0) then
         dpst = mbg(il) * mc(il,l)
         wrk1(il,l) = qlct(il,l) * dpst
       end if
@@ -512,8 +467,7 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsng, &
   end do ! loop 732
   do l = msgg + 2,ilevm
     do il = 1,ilgg
-      if (l <= lcl(il) .and. l >= (lnb(il) - 1) &
-          .and. iskip(il) == 0) then
+      if (l <= lcl(il) .and. l >= (lnb(il) - 1) .and. iskip(il) == 0) then
         dsrc(il,l) = rrl * (( wrk1(il,l) - wrk1(il,l + 1) ) * grav &
                      * dsr(il,l)/dp(il,l) &
                      + auto(il,l) * wrk3(il,l))
@@ -522,8 +476,7 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsng, &
   end do ! loop 733
   do l = msgg + 2,ilevm
     do il = 1,ilgg
-      if (l <= lcl(il) .and. l >= (lnb(il) - 1) &
-          .and. iskip(il) == 0) then
+      if (l <= lcl(il) .and. l >= (lnb(il) - 1) .and. iskip(il) == 0) then
         dtdt(il,l) = dtdt(il,l) + dsrc(il,l)/cpres
       end if
     end do
@@ -531,21 +484,16 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsng, &
   !
   !     * include tracer sinks/sources.
   !
-  if (itrac /= 0) then
-    do n = 1,ntrac
-      if (modl_tracers(n)%phs > 0) then
-        do l = msgg + 2,ilevm
-          do il = 1,ilgg
-            if (l <= lcl(il) &
-                .and. l >= (lnb(il) - 1) .and. iskip(il) == 0) then
-              dxdt(il,l,n) = dxdt(il,l,n) + (sc(il,l,n) - ru(il,l,n)) &
-                             * wrk3(il,l)
-            end if
-          end do
-        end do ! loop 740
-      end if
-    end do ! loop 745
-  end if
+  do n = 1,ntrac
+    do l = msgg + 2,ilevm
+      do il = 1,ilgg
+        if (l <= lcl(il) .and. l >= (lnb(il) - 1) .and. iskip(il) == 0) then
+          dxdt(il,l,n) = dxdt(il,l,n) + &
+                         (sc(il,l,n) - ru(il,l,n)) * wrk3(il,l)
+        end if
+      end do
+    end do ! loop 740
+  end do ! loop 745
   !
   !     * safety feature. the cloud base mass flux is reduced if
   !     * excessive tendencies lead to negative values of the in-cloud
@@ -572,26 +520,18 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsng, &
       end if
     end do
   end do ! loop 820
-  if (itrac /= 0) then
-    do n = 1,ntrac
+  acorx(:,:) = 1.
+  do n = 1,ntrac
+    do l = msgg + 2,ilev
       do il = 1,ilgg
-        acorx(il,n) = 1.
+        dxdtmin = - afs * xg(il,l,n)/dt
+        if (dxdt(il,l,n) < dxdtmin .and. iskip(il) == 0 .and. dxdt(il,l,n) /= 0.0) then
+          acorx(il,n) = max(min( - afs * xg(il,l,n) &
+                        /(dxdt(il,l,n) * dt),acorx(il,n)),zero)
+        end if
       end do
-    end do ! loop 843
-    do n = 1,ntrac
-      if (modl_tracers(n)%phs > 0) then
-        do l = msgg + 2,ilev
-          do il = 1,ilgg
-            dxdtmin = - afs * xg(il,l,n)/dt
-            if (dxdt(il,l,n) < dxdtmin .and. iskip(il) == 0 .and. dxdt(il,l,n) /= 0.0) then
-              acorx(il,n) = max(min( - afs * xg(il,l,n) &
-                            /(dxdt(il,l,n) * dt),acorx(il,n)),zero)
-            end if
-          end do
-        end do ! loop 840
-      end if
-    end do ! loop 845
-  end if
+    end do ! loop 840
+  end do ! loop 845
   do il = 1,ilgg
     mbg(il) = mbg(il) * acor(il)
   end do ! loop 860
@@ -609,8 +549,7 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsng, &
   pcpg = 0.0
   do l = msgg + 2,ilevm
     do il = 1,ilgg
-      if (l <= lcl(il) .and. l >= (lnb(il) - 1) &
-          .and. iskip(il) == 0) then
+      if (l <= lcl(il) .and. l >= (lnb(il) - 1) .and. iskip(il) == 0) then
         pcpg(il) = pcpg(il) + &
                     dt * auto(il,l) * wrk3(il,l) * dp(il,l)/dsr(il,l) * &
                     acor(il)/grav/1.e+03
@@ -620,37 +559,33 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsng, &
   !
   !     * corrected tracer tendencies.
   !
-  if (itrac /= 0) then
-    do n = 1,ntrac
-      if (modl_tracers(n)%phs > 0) then
-        do l = msgg + 2,ilev
-          do il = 1,ilgg
-            if (acorx(il,n) < 1. .and. iskip(il) == 0) then
-              dxdt(il,l,n) = dxdt(il,l,n) * acorx(il,n)
-            end if
-          end do
-        end do ! loop 890
-      end if
-    end do ! loop 895
-    !
-    !        * tracer sources and sinks (vertical integrals).
-    !
-    xsrc(1:ilgg,:) = 0.
-    xsnk(1:ilgg,:) = 0.
-    do n = 1,ntrac
-      do l = msgg + 2,ilevm
-        do il = 1,ilgg
-          if (l <= lcl(il) .and. l >= (lnb(il) - 1) &
-              .and. iskip(il) == 0) then
-            xsrc(il,n) = xsrc(il,n) + wrk3(il,l) * sc(il,l,n) &
-                         * acorx(il,n) * dp(il,l)/grav/dsr(il,l)
-            xsnk(il,n) = xsnk(il,n) + wrk3(il,l) * ru(il,l,n) &
-                         * acorx(il,n) * dp(il,l)/grav/dsr(il,l)
-          end if
-        end do
+  do n = 1,ntrac
+    do l = msgg + 2,ilev
+      do il = 1,ilgg
+        if (acorx(il,n) < 1. .and. iskip(il) == 0) then
+          dxdt(il,l,n) = dxdt(il,l,n) * acorx(il,n)
+        end if
       end do
-    end do ! loop 950
-  end if
+    end do ! loop 890
+  end do ! loop 895
+  !
+  !        * tracer sources and sinks (vertical integrals).
+  !
+  xsrc(1:ilgg,:) = 0.
+  xsnk(1:ilgg,:) = 0.
+  do n = 1,ntrac
+    do l = msgg + 2,ilevm
+      do il = 1,ilgg
+        if (l <= lcl(il) .and. l >= (lnb(il) - 1) &
+            .and. iskip(il) == 0) then
+          xsrc(il,n) = xsrc(il,n) + wrk3(il,l) * sc(il,l,n) &
+                       * acorx(il,n) * dp(il,l)/grav/dsr(il,l)
+          xsnk(il,n) = xsnk(il,n) + wrk3(il,l) * ru(il,l,n) &
+                       * acorx(il,n) * dp(il,l)/grav/dsr(il,l)
+        end if
+      end do
+    end do
+  end do ! loop 950
   !
   return
 end subroutine tdcal6

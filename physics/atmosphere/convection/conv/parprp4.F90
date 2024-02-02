@@ -55,10 +55,10 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
   !     * work fields (first set are promoted for consistency
   !     * with rest of shallow).
   !
-  real*8, intent(inout),  dimension(ilgg,ilev) :: buoy !< Variable description\f$[units]\f$
+  real*8, intent(out),    dimension(ilgg,ilev) :: buoy !< Variable description\f$[units]\f$
   real*8, intent(in),     dimension(ilgg,ilev) :: qf !< Variable description\f$[units]\f$
   real*8, intent(in),     dimension(ilgg,ilev) :: pf !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilgg,ilev) :: qc !< Variable description\f$[units]\f$
+  real*8, intent(out),    dimension(ilgg,ilev) :: qc !< Variable description\f$[units]\f$
   real*8, intent(inout),  dimension(ilgg,ilev) :: qstc !< Variable description\f$[units]\f$
   real*8, intent(inout),  dimension(ilgg,ilev) :: tc !< Variable description\f$[units]\f$
   real*8, intent(inout),  dimension(ilgg,ilev) :: dz   !< Layer thickness for thermodynamic layers \f$[m]\f$
@@ -69,19 +69,19 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
   real*8, intent(inout),  dimension(ilgg,ilev) :: tstar !< Variable description\f$[units]\f$
 
 
-  real*8, intent(inout),  dimension(ilgg)      :: fcb !< Variable description\f$[units]\f$
+  real*8, intent(out),  dimension(ilgg)      :: fcb !< Variable description\f$[units]\f$
 
-  real, intent(in),       dimension(ilgg,ilev) :: tfe !< Variable description\f$[units]\f$
-  real, intent(in),       dimension(ilgg,ilev) :: pg !< Variable description\f$[units]\f$
+  real, intent(in),     dimension(ilgg,ilev) :: tfe !< Variable description\f$[units]\f$
+  real, intent(in),     dimension(ilgg,ilev) :: pg !< Variable description\f$[units]\f$
 
-  real, intent(in),       dimension(ilgg)      :: hmnm !< Variable description\f$[units]\f$
-  real, intent(in),       dimension(ilgg)      :: qm !< Variable description\f$[units]\f$
-  real, intent(in),       dimension(ilgg)      :: mb !< Variable description\f$[units]\f$
+  real, intent(in),     dimension(ilgg)      :: hmnm !< Variable description\f$[units]\f$
+  real, intent(in),     dimension(ilgg)      :: qm !< Variable description\f$[units]\f$
+  real, intent(in),     dimension(ilgg)      :: mb !< Variable description\f$[units]\f$
 
-  integer, intent(in),    dimension(ilgg)      :: lmag !< Variable description\f$[units]\f$
-  integer, intent(inout), dimension(ilgg)      :: lcl !< Variable description\f$[units]\f$
-  integer, intent(inout), dimension(ilgg)      :: iskip !< Variable description\f$[units]\f$
-  integer, intent(inout), dimension(ilgg)      :: ltm !< Variable description\f$[units]\f$
+  integer, intent(in),  dimension(ilgg)      :: lmag !< Variable description\f$[units]\f$
+  integer, intent(out), dimension(ilgg)      :: lcl !< Variable description\f$[units]\f$
+  integer, intent(out), dimension(ilgg)      :: iskip !< Variable description\f$[units]\f$
+  integer, intent(out), dimension(ilgg)      :: ltm !< Variable description\f$[units]\f$
 
   !==================================================================
   ! physical (adjustable) parameters

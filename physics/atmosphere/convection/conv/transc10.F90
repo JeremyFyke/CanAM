@@ -10,7 +10,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
                      inh3, ihno3, io3, ico2, switch_pla, phsrow, cscbrol,     &
                      bcsrow, tcsrow, cvmc, smct, cqfxrow, chfxrow, sclf,      &
                      xsrc, xsnk, scdn, slwc, lsvconv, lsvchem, switch_gas_chem, &
-                     no_shallow_conv)
+                     ntra_phs, no_shallow_conv)
 
   !-------------------------------------------------------------------------
   !     * feb 02/2017 - m.lazare.    remove references to (unused) capen.
@@ -210,8 +210,6 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   !  w  * wrk4     work array.
   !  i  * x        tracer mixing ratios at mid-layer.
   !  i  * xa       mixing ratios of additional tracers at mid-layer.
-  !  w  * xc       gathered horizontally averaged tracer mixing ratios
-  !                in cloud in kg/kg (for cloud vertical coordinates).
   !  w  * xct      gathered, tracer mixing ratio in cloud core in kg/kg
   !                (for both cloud and environment vertical coordinates).
   !  w  * xcta     gathered, mixing ratio of additional tracers in cloud
@@ -236,8 +234,8 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   !     ******************************************************************
   !
   use phys_consts, only : grav, rgas, rgasv, cpres, hv, eps1, eps2, a, b, tvfa
-  use tracers_info_mod, only: modl_tracers
-  use chem_params_mod,  only: chnrya, chnryb, irnpos, jpwetr
+  use tracers_info_mod, only: modl_tracers, iso2, iso4, ihpo, issa, issc
+  use chem_params_mod,  only: irnpos, jpwetr
 
   implicit none
 
@@ -257,6 +255,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   integer, intent(inout) :: msgg
   integer, intent(in) :: neqp
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
+  integer, intent(in) :: ntra_phs  !< Total number of advected tracers in convection \f$[unitless]\f$
   integer, intent(in) :: ntra_cnv    !< Total number of tracers in convection (sulfur cycle, convective momentum drag plus prognostic tracers) \f$[unitless]\f$
   logical, intent(in) :: lsvchem  !< Switch to save extra chemistry diagnostics \f$[unitless]\f$
   logical, intent(in) :: lsvconv  !< Switch to save extra convection diagnostics \f$[unitless]\f$
@@ -315,9 +314,15 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   real :: estref
   real :: etmp
   integer :: il
+  integer :: ih
   integer :: l
   integer :: msggt
   integer :: n
+  integer :: nn
+  integer :: np
+  integer :: cn
+  integer :: iso2_phs, iso4_phs, ihpo_phs, issa_phs, issc_phs
+  logical :: krit
   real :: qst
   real :: rgasd
 
@@ -342,6 +347,8 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   real, parameter :: asec  = 0.99
   real, parameter :: idef  = - 9
   real, parameter :: zero  =  0.
+  real, parameter :: asrso4 = 0.90
+  real, parameter :: asrphob = 0.
   !
   real, dimension(ilg,ilev)        :: hmn
   real, dimension(ilg,ilev)        :: dsn
@@ -374,14 +381,12 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   real*8, dimension(ilgg)           :: fct
   real*8, dimension(ilgg)           :: tauc
   !
-  real, dimension(ilgg,ilev,ntrac)  :: xfo
-  real, dimension(ilgg,ilev,ntrac)  :: xc
-  real, dimension(ilgg,ilev,ntrac)  :: xf
-  real, dimension(ilgg,ilev,ntrac)  :: xct
-  real, dimension(ilgg,ilev,ntrac)  :: xg
-  real, dimension(ilgg,ilev,ntrac)  :: ru
-  real, dimension(ilgg,ilev,ntrac)  :: sc
-  real, dimension(ilgg,ilev,ntrac)  :: dxdtg
+  real, dimension(ilgg,ilev,ntra_phs) :: xfo
+  real, dimension(ilgg,ilev,ntra_phs) :: xf
+  real, dimension(ilgg,ilev,ntra_phs) :: xct
+  real, dimension(ilgg,ilev,ntra_phs) :: xg
+  real, dimension(ilgg,ilev,ntra_phs) :: ru
+  real, dimension(ilgg,ilev,ntra_phs) :: sc
   real, dimension(ilgg,ilev,ntra_cnv) :: xga
   real, dimension(ilgg,ilev,ntra_cnv) :: xcta
   real, dimension(ilgg,ilev,ntra_cnv) :: rua
@@ -401,8 +406,6 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   real, dimension(ilgg,ilev)        :: auto
   real, dimension(ilgg,ilev)        :: zfo
   real, dimension(ilgg,ilev)        :: tfe
-  real, dimension(ilgg,ilev)        :: scdng
-  real, dimension(ilgg,ilev)        :: sclfg
   real, dimension(ilgg,ilev)        :: qlct
   real, dimension(ilgg,ilev)        :: cond
   real, dimension(ilgg,ilev)        :: pfo
@@ -414,18 +417,24 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   real, dimension(ilgg,ilev)        :: phsrox
   real, dimension(ilgg,ilev)        :: dqdtg
   real, dimension(ilgg,ilev)        :: dtdtg
-  real, dimension(ilgg,ntrac)       :: xsrcg
-  real, dimension(ilgg,ntrac)       :: xsnkg
+  real, dimension(ilgg,ilev)        :: scdng
+  real, dimension(ilgg,ilev)        :: sclfg
+  real, dimension(ilgg,ilev,ntra_phs) :: dxdtg
+  real, dimension(ilgg,ntra_phs)    :: xsrcg
+  real, dimension(ilgg,ntra_phs)    :: xsnkg
   real, dimension(ilgg)             :: hmnmg
   real, dimension(ilgg)             :: qmg
   real, dimension(ilgg)             :: mbg
   real, dimension(ilgg)             :: pcpg
+  real, dimension(ntra_phs)         :: rufac
   integer, dimension(ilgg)          :: lcl
   integer, dimension(ilgg)          :: lnb
   integer, dimension(ilgg)          :: lmag
   integer, dimension(ilgg)          :: ltm
   integer, dimension(ilgg)          :: iskip
+  integer, dimension(ntra_phs)      :: itx_phs
   ! Local variables needed for gas-phase chemistry
+  integer, dimension(jpwetr)        :: irnpos_phs
   real :: zintp
   !
   !     * internal functions.
@@ -453,12 +462,13 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   !
   ! Peliminary gather
   !
-  do l = msg + 1,ilev
-    do il = 1,ilgg
-      zg  (il,l) = z  (ishall(il),l)
-      zfg (il,l) = zf (ishall(il),l)
-      tg  (il,l) = t  (ishall(il),l)
-    end do
+  do il = 1,ilgg
+    ih = ishall(il)
+    zg  (il,:) = z  (ih,:)
+    zfg (il,:) = zf (ih,:)
+    tg  (il,:) = t  (ih,:)
+    pg  (il,:) = p  (ih,:)
+    qg  (il,:) = q  (ih,:)
   end do
   ! * get air temperature at grid box interfaces.
   do l = msg + 2,ilev
@@ -515,31 +525,65 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   end do ! loop 220
   do l = msg + 1,ilev
     do il = 1,ilgg
-      pg  (il,l) = p  (ishall(il),l)
       pfg (il,l) = pf (ishall(il),l)
-      qg  (il,l) = q  (ishall(il),l)
       hmng(il,l) = hmn(ishall(il),l)
       dsng(il,l) = dsn(ishall(il),l)
       zfo (il,l) = zfg(il,l)
       pfo (il,l) = 100. * pfg(il,l)
     end do
   end do ! loop 240
-  if (itrac /= 0) then
-    do n = 1,ntrac
-      do l = msg + 1,ilev
-        do il = 1,ilgg
-          xg(il,l,n) = x(ishall(il),l,n)
-        end do
+  !
+  ! Gather tracers with the physics flag (modl_tracers(n)%phs) with indirect address array itx_phs
+  np = 0
+  iso2_phs = 0; iso4_phs = 0; ihpo_phs = 0; issa_phs = 0; issc_phs = 0
+  do nn = 1, ntrac
+    if (modl_tracers(nn)%phs > 0) then
+       np = np + 1
+       itx_phs(np) = nn
+       
+       if (nn == iso2) iso2_phs = np
+       if (nn == iso4) iso4_phs = np
+       if (nn == ihpo) ihpo_phs = np
+       if (nn == issa) issa_phs = np
+       if (nn == issc) issc_phs = np
+       
+       wetr_phs: do cn = 1, jpwetr
+         if (irnpos(cn) == nn) then
+            irnpos_phs(cn) = np
+            exit wetr_phs
+         end if
+       end do wetr_phs
+       
+       if (.not. switch_pla) then
+          krit = modl_tracers(nn)%cch == - 1
+       else
+          krit = modl_tracers(nn)%cch == - 1 .or. nn == ihpo
+       end if
+       if (krit) then
+          rufac(np) = asrphob
+       else if (modl_tracers(nn)%cch == 1) then
+          rufac(np) = asrso4
+       else
+          rufac(np) = 0.
+       end if
+    end if
+  end do
+  !
+  do n = 1,ntra_phs
+    do l = msg + 1,ilev
+      do il = 1,ilgg
+        nn = itx_phs(n) 
+        xg(il,l,n) = x(ishall(il),l,nn)
       end do
-    end do ! loop 280
-    do n = 1,ntra_cnv
-      do l = msg+1,ilev
-        do il = 1,ilgg
-          xga(il,l,n)=xa(ishall(il),l,n)
-        end do
+    end do
+  end do ! loop 280
+  do n = 1,ntra_cnv
+    do l = msg+1,ilev
+      do il = 1,ilgg
+        xga(il,l,n)=xa(ishall(il),l,n)
       end do
-    end do ! loop 290
-  end if
+    end do
+  end do ! loop 290
   !
   !     * dimensions of vertical grid.
   !
@@ -584,23 +628,19 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
     dsnfo(il,l) = dsng(il,l)
   end do ! loop 450
   !
-  if (itrac /= 0) then
-    do n = 1,ntrac
-      do l = msg + 2,ilev
-        do il = 1,ilgg
-          xf(il,l,n) = zintp( xg(il,l,n),xg(il,l - 1,n),wrk4(il,l) )
-          xfo(il,l,n) = xf(il,l,n)
-        end do
-      end do
-    end do ! loop 460
-    !
-    l = msg + 1
-    do n = 1,ntrac
+  do n = 1,ntra_phs
+    do l = msg + 2,ilev
       do il = 1,ilgg
-        xfo(il,l,n) = xg(il,l,n)
+        xf(il,l,n) = zintp( xg(il,l,n),xg(il,l - 1,n),wrk4(il,l) )
+        xfo(il,l,n) = xf(il,l,n)
       end do
-    end do ! loop 470
-  end if
+    end do
+    
+    l = msg + 1
+    do il = 1,ilgg
+      xfo(il,l,n) = xg(il,l,n)
+    end do
+  end do ! loop 460
   !
   do l = 1,ilev
     do il = 1,ilgg
@@ -611,57 +651,40 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
     end do
   end do ! loop 50
   !
-  if (itrac /= 0) then
-    do n = 1,ntrac
-      do l = 1,ilev
-        do il = 1,ilgg
-          xct(il,l,n) = 0.
-        end do
-      end do
-    end do ! loop 100
-  end if
+  xct(:, :, :) = 0.0
   !
   !     * initiating updraft properties below maximum parcel launching
   !     * level.
   !
   do il = 1,ilgg
     l = lmag(il)
+    lnb(il) = max(msgg + 1, lmag(il))
     qmg  (il) = qg  (il,l)
     hmnmg(il) = hmng(il,l)
   end do ! loop 540
   !
-  do l = msgg + 1,ilev
-    do il = 1,ilgg
-      if (l >= lmag(il) ) then
-        qct(il,l) = qmg  (il)
-        hct(il,l) = hmnmg(il)
-        dct(il,l) = dsng(il,lmag(il))
-      end if
+  do il = 1,ilgg
+    do l = lnb(il), ilev 
+      qct(il,l) = qmg  (il)
+      hct(il,l) = hmnmg(il)
+      dct(il,l) = dsng(il,lmag(il))
     end do
   end do ! loop 550
   !
-  if (itrac /= 0) then
-    do n = 1,ntrac
-      if (modl_tracers(n)%phs > 0) then
-        do l = msgg + 1,ilev
-          do il = 1,ilgg
-            if (l >= lmag(il) ) then
-              xct(il,l,n) = xg(il,lmag(il),n)
-            end if
-          end do
-        end do ! loop 560
-      end if
-    end do ! loop 562
-    do n = 1,ntra_cnv
-      do l = msgg+1,ilev
-        do il = 1,ilgg
-          if ( l >= lmag(il) ) then
-            xcta(il,l,n)=xga(il,lmag(il),n)
-          end if
-        end do
+  do n = 1,ntra_phs
+    do il = 1,ilgg
+      do l = lnb(il), ilev
+         xct(il,l,n) = xg(il,lmag(il),n)
       end do
-    end do ! loop 565
-  end if
+    end do ! loop 560
+  end do ! loop 562
+  do n = 1,ntra_cnv
+    do il = 1,ilgg
+       do l = lnb(il), ilev
+          xcta(il,l,n)=xga(il,lmag(il),n)
+       end do
+    end do
+  end do ! loop 565
   !
   !     * properties of air parcel for undilute ascent from cloud base.
   !
@@ -709,17 +732,15 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
       hmnf(il,l + 1) = fcb(il) * hmnf(il,l + 1) + (1. - fcb(il)) * hmnf(il,l)
     end if
   end do ! loop 600
-  if (itrac /= 0) then
-    do n = 1,ntrac
-      do il = 1,ilgg
-        if (iskip(il) == 0) then
-          l = lcl(il)
-          xf(il,l + 1,n) = fcb(il) * xf(il,l + 1,n) &
-                           + (1. - fcb(il)) * xf(il,l,n)
-        end if
-      end do
-    end do ! loop 620
-  end if
+  do n = 1,ntra_phs
+    do il = 1,ilgg
+      if (iskip(il) == 0) then
+        l = lcl(il)
+        xf(il,l + 1,n) = fcb(il) * xf(il,l + 1,n) &
+                         + (1. - fcb(il)) * xf(il,l,n)
+      end if
+    end do
+  end do ! loop 620
   !
   !     * initiating updraft properties below lcl set to be
   !     * equal to properties at maximum parcel launching level.
@@ -734,28 +755,24 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
       end if
     end do
   end do ! loop 640
-  if (itrac /= 0) then
-    do n = 1,ntrac
-      if (modl_tracers(n)%phs > 0) then
-        do l = ilevm,msgg + 2, - 1
-          do il = 1,ilgg
-            if (l < lmag(il) .and. l >= (lcl(il) + 1) .and. iskip(il) == 0) then
-              xct(il,l,n) = xct(il,l + 1,n)
-            end if
-          end do
-        end do ! loop 660
-      end if
-    end do ! loop 665
-    do n = 1,ntra_cnv
-      do l = ilevm,msgg + 2, - 1
-        do il = 1,ilgg
-          if (l < lmag(il) .and. l >= (lcl(il) + 1) .and. iskip(il) == 0) then
-            xcta(il,l,n) = xcta(il,l + 1,n)
-          end if
-        end do
+  do n = 1,ntra_phs
+    do l = ilevm,msgg + 2, - 1
+      do il = 1,ilgg
+        if (l < lmag(il) .and. l >= (lcl(il) + 1) .and. iskip(il) == 0) then
+           xct(il,l,n) = xct(il,l + 1,n)
+        end if
       end do
-    end do ! loop 680
-  end if
+    end do ! loop 660
+  end do ! loop 665
+  do n = 1,ntra_cnv
+    do l = ilevm,msgg + 2, - 1
+      do il = 1,ilgg
+        if (l < lmag(il) .and. l >= (lcl(il) + 1) .and. iskip(il) == 0) then
+          xcta(il,l,n) = xcta(il,l + 1,n)
+        end if
+      end do
+    end do
+  end do ! loop 680
   !
   !     * density of dry air.
   !
@@ -770,16 +787,24 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   !
   !     * cloud budgets for mass and all other conserved properties.
   !
-  call scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zfg,tg,hmng,qg,xg, &
-              zg,pg,dg,ilev,ilevm,ilgg,msgg,ntrac,adef, &
-              ntra_cnv,inh3,ihno3,io3,ico2,itrac,lcl,lmag,ltm, &
+  call scprp8(mc,hmnc,qc,hmnf,qf,xf,zfg,tg,hmng,qg,xg, &
+              zg,pg,dg,ilev,ilevm,ilgg,msgg,ntra_phs,adef, &
+              ntra_cnv,inh3,ihno3,io3,ico2,lcl,lmag,ltm, &
               lnb,fct,qstc,pfg,cond,auto,ru,rua, &
               hv,grav,cpres,eps1,eps2,a,b,buoy,tdry,tfe,wc,tstar, &
               tauc,dz,tc,dc,ec,pe,pd,alpha,hct,qct,qlct, &
-              xct,neqp,xcta,xga,sc,rhoa, &
-              rgas,tvfa,gamma,dadzf,phsrox, &
-              iskip,dct,dzo,dt,qlwc,scdng,switch_pla, &
-              chnrya, chnryb, switch_gas_chem )
+              xct,neqp,xcta,xga,sc,rhoa,rgas,tvfa,gamma,dadzf, &
+              iso2_phs,iso4_phs,ihpo_phs,issa_phs,issc_phs,rufac, &
+              irnpos_phs, &
+              iskip,dct,dzo,dt,qlwc,scdng,phsrox,switch_pla,switch_gas_chem)
+  !
+  !     * define shallow cloud fraction.
+  !
+  do l = 1, ilev
+     do il = 1,ilgg
+        scdn(ishall(il),l) = scdng(il, l)
+     end do   
+  end do
   !
   if (lsvchem) then
      do l = 1, ilev
@@ -806,23 +831,17 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   call tdcal6(dqdtg,dtdtg,dxdtg,qg,xg,qfo,xfo,zg,dct,dsng, &
               dsnfo,zfo,pg,pfo,dp,dz,dzo,qct,xct,mc, &
               sclfg,tfe,mbg,lmag,lcl,lnb,iskip, &
-              ilev,ilevm,ilgg,msgg,msg,ntrac, &
-              itrac,cpres,hv,grav,dsr,wc,sc,ru, &
+              ilev,ilevm,ilgg,msgg,msg,ntra_phs, &
+              cpres,hv,grav,dsr,wc,sc,ru, &
               auto,qlct,rhoa,pcpg,dt,xsrcg,xsnkg)
   
-  dqdt(1:ilgg, 1:ilev)          = dqdtg(1:ilgg, 1:ilev)
-  dtdt(1:ilgg, 1:ilev)          = dtdtg(1:ilgg, 1:ilev)
-  dxdt(1:ilgg, 1:ilev, 1:ntrac) = dxdtg(1:ilgg, 1:ilev, 1:ntrac)
-  xsrc(1:ilgg, 1:ntrac)         = xsrcg(1:ilgg, 1:ntrac)
-  xsnk(1:ilgg, 1:ntrac)         = xsnkg(1:ilgg, 1:ntrac)
-  !
-  !     * define shallow cloud fraction.
-  !
-  do l = 1, ilev
-     do il = 1,ilgg
-        scdn(ishall(il),l) = scdng(il, l)
-        sclf(ishall(il),l) = sclfg(il, l)
-     end do   
+  dqdt(1:ilgg, 1:ilev)        = dqdtg(1:ilgg, 1:ilev)
+  dtdt(1:ilgg, 1:ilev)        = dtdtg(1:ilgg, 1:ilev)
+  do n = 1, ntra_phs
+     nn = itx_phs(n) 
+     dxdt(1:ilgg, 1:ilev, nn) = dxdtg(1:ilgg, 1:ilev, n)
+     xsrc(1:ilgg, nn)         = xsrcg(1:ilgg, n)
+     xsnk(1:ilgg, nn)         = xsnkg(1:ilgg, n)
   end do
   !
   !     * Precipitation.
@@ -850,6 +869,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   do l = msgg + 2,ilevm
     do il = 1,ilgg
       if (iskip(il) == 0. .and. l <= lcl(il) .and. l >= (lnb(il) - 1) ) then
+        sclf(ishall(il),l) = sclfg(il, l)
         slwc(ishall(il),l) = sclfg(il,l) * .5 * (qlwc(il,l) + qlwc(il,l + 1))
       end if
     end do

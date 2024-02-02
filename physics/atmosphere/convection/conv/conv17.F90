@@ -435,6 +435,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   integer :: msg
   integer :: msgg
   integer :: n
+  integer :: ntrac_phs
   logical :: no_shallow_conv
   real :: qdifr
   real :: rog
@@ -1258,13 +1259,14 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     end if
     !
     !
+    ntrac_phs = count(modl_tracers%phs > 0)
     call transc10 (t, q, x, xga, p, pf, z, zf, dsdt, dqdt, dxdt, mct,       &
                    ishall, maxi, mb, pressg, pcps, ztmst, ilev, ilevm, ilg, &
                    ilgg, il1, il2, msg, msgg, ntrac, itrac, neqp, ntra_cnv, &
                    inh3, ihno3, io3, ico2, switch_pla, phsrow, cscbrol,     &
                    bcsrol, tcsrol, cvmcrow, smct, cqfxrow, chfxrow, sclf,   &
                    xsrc, xsnk, scdn, slwc, lsvconv, lsvchem, switch_gas_chem, &
-                   no_shallow_conv)
+                   ntrac_phs, no_shallow_conv)
                    !
     if (.not. no_shallow_conv) then
       !

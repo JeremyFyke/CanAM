@@ -6,11 +6,10 @@
 subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
                   zg,pg,dg,ilev,ilevm,ilgg,msg,ntrac,adef, &
                   ntraca,inh3,ihno3,io3,ico2,lcl,lmag,ltm, &
-                  lnb,fct,qstc,pf,cond,auto,ru,rua, &
+                  lnb,qstc,pf,auto,ru,rua, &
                   rrl,grav,cpres,eps1,eps2,a,b, &
-                  buoy,tdry,tfe,wc,tstar, &
-                  tauc,dz,tc,dc,ec,pe,pd,alpha,hct,qct,qlct, &
-                  xct,neqp,xcta,xga,sc,rhoa,rgas,tvfa,gamma,dadzf, &
+                  buoy,tdry,tfe,wc,tstar,dz,tc,hct,qct,qlct, &
+                  xct,neqp,xcta,xga,sc,rhoa,rgas,tvfa,gamma, &
                   iso2,iso4,ihpo,issa,issc,rufac,irnpos, &
                   iskip,dct,dzo,dto,qlwc,scdng,phsrox,switch_pla,switch_gas_chem)
 
@@ -98,33 +97,23 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   real*8, intent(inout),  dimension(ilgg,ilev)         :: qct !< Variable description\f$[units]\f$
   real*8, intent(inout),  dimension(ilgg,ilev)         :: hct !< Variable description\f$[units]\f$
   real*8, intent(inout),  dimension(ilgg,ilev)         :: dg !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilgg,ilev)         :: pe !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilgg,ilev)         :: pd !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilgg,ilev)         :: alpha !< Variable description\f$[units]\f$
   real*8, intent(inout),  dimension(ilgg,ilev)         :: wc !< Variable description\f$[units]\f$
   real*8, intent(inout),  dimension(ilgg,ilev)         :: tstar !< Variable description\f$[units]\f$
 
-  real*8, intent(inout),  dimension(ilgg)              :: fct !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilgg)              :: tauc !< Variable description\f$[units]\f$
-  !
   real, intent(inout),   dimension(ilgg,ilev)         :: auto !< Variable description\f$[units]\f$
   real, intent(inout),   dimension(ilgg,ilev)         :: tfe !< Variable description\f$[units]\f$
-  real, intent(inout),   dimension(ilgg,ilev)         :: ec !< Variable description\f$[units]\f$
   real, intent(in),      dimension(ilgg,ilev)         :: tg !< Variable description\f$[units]\f$
   real, intent(inout),   dimension(ilgg,ilev)         :: rhoa !< Variable description\f$[units]\f$
   real, intent(inout),   dimension(ilgg,ilev)         :: mc !< Variable description\f$[units]\f$
-  real, intent(inout),   dimension(ilgg,ilev)         :: dadzf !< Variable description\f$[units]\f$
   real, intent(in),      dimension(ilgg,ilev)         :: qg !< Variable description\f$[units]\f$
   real, intent(in),      dimension(ilgg,ilev)         :: pg !< Variable description\f$[units]\f$
   real, intent(in),      dimension(ilgg,ilev)         :: hmng !< Variable description\f$[units]\f$
-  real, intent(inout),   dimension(ilgg,ilev)         :: cond !< Variable description\f$[units]\f$
   real, intent(inout),   dimension(ilgg,ilev)         :: qlct !< Variable description\f$[units]\f$
   real, intent(inout),   dimension(ilgg,ilev)         :: dct !< Variable description\f$[units]\f$
   real, intent(inout),   dimension(ilgg,ilev)         :: dzo   !< Variable description\f$[units]\f$
   real, intent(inout),   dimension(ilgg,ilev)         :: qlwc !< Variable description\f$[units]\f$
   real, intent(inout),   dimension(ilgg,ilev)         :: scdng !< Variable description\f$[units]\f$
   real, intent(out),     dimension(ilgg,ilev)         :: phsrox !< Variable description\f$[units]\f$
-  real, intent(inout),   dimension(ilgg,ilev)         :: dc !< Variable description\f$[units]\f$
 
   real, intent(inout),    dimension(ilgg,ilev,ntrac)   :: xf !< Variable description\f$[units]\f$
   real, intent(inout),    dimension(ilgg,ilev,ntrac)   :: xct !< Variable description\f$[units]\f$
@@ -152,6 +141,22 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   integer, intent(in), dimension(ilgg) :: lmag !< Variable description\f$[units]\f$
   integer, intent(inout), dimension(ilgg) :: iskip !< Variable description\f$[units]\f$
   !
+  !  w  * alpha    gathered parameter for cloud-top entrainment
+  !                (dimensionless,for cloud vertical coordinates).
+  !  w  * dadzf    gathered vertical derivative of alpha at grid cell
+  !                interfaces in 1/m.
+  !  w  * cond     gathered condensation rate in kg/kg/s.
+  !  w  * dc       gathered, averaged, and normalized detrainment rate
+  !                in 1/sec.
+  !  w  * ec       gathered, averaged, and normalized entrainment rate
+  !                in 1/sec.
+  !  w  * fct      gathered weight factor used to estimate top of
+  !                cloud layer (dimensionless).
+  !  w  * pe       gathered entrainment parameter for lateral entrainment
+  !                in 1/m (for cloud vertical coordinates).
+  !  w  * xc       gathered horizontally averaged tracer mixing ratios
+  !                in cloud in kg/kg (for cloud vertical coordinates).
+  !  w  * tauc     gathered cloud lifetime.
   real :: aco2
   real :: actmp
   real :: adelta
@@ -249,10 +254,12 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   real, dimension(ilgg,ilev)        :: afmax
   real, dimension(ilgg,ilev)        :: alphm 
   real, dimension(ilgg)             :: amhval
+  real, dimension(ilgg,ilev)        :: cond
+  real, dimension(ilgg,ilev)        :: dadzf
+  real, dimension(ilgg,ilev)        :: dc
+  real, dimension(ilgg,ilev)        :: ec
   real, dimension(ilgg,ilev)        :: wrk
-  !  w  * xc       gathered horizontally averaged tracer mixing ratios
-  !                in cloud in kg/kg (for cloud vertical coordinates).
-  real, dimension(ilgg,ilev,ntrac)   :: xc !< Variable description\f$[units]\f$
+  real, dimension(ilgg,ilev,ntrac)  :: xc !< Variable description\f$[units]\f$
 
   real*8   :: atl
   real*8   :: ath
@@ -261,7 +268,12 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   real*8   :: dtdf
   real*8   :: dqdf
   real*8   :: dqsdt
-  !
+  real*8, dimension(ilgg,ilev)      :: pe
+  real*8, dimension(ilgg,ilev)      :: pd
+  real*8, dimension(ilgg,ilev)      :: alpha
+  real*8, dimension(ilgg)           :: fct
+  real*8, dimension(ilgg)           :: tauc
+!
   real, dimension(ilgg,ilev,neqp) :: achpa !< CHEMICAL PARAMETERS, I.E. HENRY'S LAW CONSTANTS ETC.\f$[units]\f$
   !
   !==================================================================
@@ -287,6 +299,7 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   real, parameter :: amu    = 4.5         ! determines lateral mixing
   real, parameter :: aphi   = 4.e-04      ! determines cloud-top mixing
   real, parameter :: aeps   = 0.
+  logical, parameter :: dc_ec_diag = .false. ! switch for evaluatin detrainment and entrainment rates
   logical, parameter :: kctdet = .false.     ! switch for cloud-top detrainmen
   logical, parameter :: keqprob = .false.    ! switch for version eqprob
   real, parameter :: ycom3l = 1.e+03
@@ -421,8 +434,7 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   end do ! loop 50
   do l = ilev,msg + 2, - 1
     do il = 1,ilgg
-      if (l < (lcl(il) + 1) .and. l >= ltm(il) &
-          .and. iskip(il) == 0) then
+      if (l < (lcl(il) + 1) .and. l >= ltm(il) .and. iskip(il) == 0) then
         tv = tfe(il,l) * (1. + tvfa * qf(il,l))
         tpv = tc(il,l) * (1. - qc(il,l) + tvfap1 * qstc(il,l))
         dtedz = ( tg(il,l - 1) - tfe(il,l) )/( zg(il,l - 1) - zf(il,l) )
@@ -525,8 +537,7 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
       if (l <= lcl(il) .and. iskip(il) == 0) then
         atl = pe(il,l + 1) - (alpha(il,l + 1)/(1. + alpha(il,l + 1))) &
               * pd(il,l + 1)
-        ath = pe(il,l) - (alpha(il,l)/(1. + alpha(il,l))) &
-              * pd(il,l)
+        ath = pe(il,l) - (alpha(il,l)/(1. + alpha(il,l))) * pd(il,l)
         if (atl * ath > 0. ) then
           !
           !            *** maximum value of pd. this is based on the assumption
@@ -536,15 +547,13 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
           !            *** the values below zero.
           !
           actmp = qct(il,l + 1) - qg(il,l)
-          if (alpha(il,l) /= 0. .and. pd(il,l) /= 0. &
-              .and. actmp < 0. ) then
+          if (alpha(il,l) /= 0. .and. pd(il,l) /= 0. .and. actmp < 0. ) then
             arat = - actmp/(qg(il,l) * 0.99)
             apdmax = (atl - 2. * log(arat)/dz(il,l) + pe(il,l)) &
                      * ((alpha(il,l) + 1.)/alpha(il,l))
             if (pd(il,l) > apdmax) then
               pd(il,l) = apdmax
-              ath = pe(il,l) - (alpha(il,l)/(1. + alpha(il,l))) &
-                    * pd(il,l)
+              ath = pe(il,l) - (alpha(il,l)/(1. + alpha(il,l))) * pd(il,l)
             end if
           end if
           if (atl * ath > 0. ) then
@@ -639,8 +648,7 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   do il = 1,ilgg
     if (iskip(il) == 0) then
       l = lcl(il) + 1
-      dadzf(il,l) = ( alpha(il,l - 1) - alpha(il,l) ) &
-                    /(zf(il,l - 1) -   zf(il,l) )
+      dadzf(il,l) = ( alpha(il,l - 1) - alpha(il,l) )/(zf(il,l - 1) -   zf(il,l) )
     end if
   end do ! loop 300
   do l = ilev,msg + 3, - 1
@@ -654,8 +662,7 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   do il = 1,ilgg
     if (iskip(il) == 0) then
       l = msg + 2
-      dadzf(il,l) = ( alpha(il,l) - alpha(il,l + 1) ) &
-                    /(zf(il,l) -   zf(il,l + 1) )
+      dadzf(il,l) = ( alpha(il,l) - alpha(il,l + 1) )/(zf(il,l) -   zf(il,l + 1) )
     end if
   end do ! loop 330
   !
@@ -666,8 +673,7 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
       if (l <= lcl(il) .and. iskip(il) == 0) then
         atl = pe(il,l + 1) - (alpha(il,l + 1)/(1. + alpha(il,l + 1))) &
               * pd(il,l + 1)
-        ath = pe(il,l) - (alpha(il,l)/(1. + alpha(il,l))) &
-              * pd(il,l)
+        ath = pe(il,l) - (alpha(il,l)/(1. + alpha(il,l))) * pd(il,l)
         ath = ath + dadzf(il,l)/(1. + alpha(il,l))
         atl = atl + dadzf(il,l + 1)/(1. + alpha(il,l + 1))
         if (wc(il,l + 1) < 0. ) then
@@ -708,8 +714,7 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   end do ! loop 360
   do l = ilevm - 1,msg + 2, - 1
     do il = 1,ilgg
-      if (l < lcl(il) .and. ltm(il) == ldef &
-          .and. iskip(il) == 0) then
+      if (l < lcl(il) .and. ltm(il) == ldef .and. iskip(il) == 0) then
         wthres = dzo(il,l - 1)/max(dto,tfhun)
         if (wc(il,l) <= wthres .and. wc(il,l + 1) > wthres) then
           ltm(il) = l + 1
@@ -754,8 +759,7 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
       pd   (il,l) = fct(il) * pd   (il,l + 1) + (1. - fct(il)) * pd   (il,l)
       atl = pe(il,l + 1) - (alpha(il,l + 1)/(1. + alpha(il,l + 1))) &
             * pd(il,l + 1)
-      ath = pe(il,l) - (alpha(il,l)/(1. + alpha(il,l))) &
-            * pd(il,l)
+      ath = pe(il,l) - (alpha(il,l)/(1. + alpha(il,l))) * pd(il,l)
       if (atl * ath > 0. ) then
         dg(il,l) = exp( - .5 * dz(il,l) * (ath + atl))
       else
@@ -781,8 +785,7 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
           .and. iskip(il) == 0) then
         atl = pe(il,l + 1) - (alpha(il,l + 1)/(1. + alpha(il,l + 1))) &
               * pd(il,l + 1)
-        ath = pe(il,l) - (alpha(il,l)/(1. + alpha(il,l))) &
-              * pd(il,l)
+        ath = pe(il,l) - (alpha(il,l)/(1. + alpha(il,l))) * pd(il,l)
         if (atl * ath > 0. .and. dg(il,l) /= 1.) then
           apa = .5 * (wc(il,l + 1) * atl + wc(il,l) * ath)
           cond(il,l) = - apa * ((qstc(il,l) - dg(il,l) * qstc(il,l + 1)) &
@@ -806,8 +809,7 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
               .and. iskip(il) == 0) then
             atl = pe(il,l + 1) - (alpha(il,l + 1)/(1. + alpha(il,l + 1))) &
                   * pd(il,l + 1)
-            ath = pe(il,l) - (alpha(il,l)/(1. + alpha(il,l))) &
-                  * pd(il,l)
+            ath = pe(il,l) - (alpha(il,l)/(1. + alpha(il,l))) * pd(il,l)
             if (atl * ath > 0. .and. dg(il,l) /= 1.) then
               apa = .5 * (wc(il,l + 1) * atl + wc(il,l) * ath)
               apb = 1. - dg(il,l)
@@ -838,8 +840,7 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
           .and. qlct(il,l) > 0. .and. iskip(il) == 0) then
         atl = pe(il,l + 1) - (alpha(il,l + 1)/(1. + alpha(il,l + 1))) &
               * pd(il,l + 1)
-        ath = pe(il,l) - (alpha(il,l)/(1. + alpha(il,l))) &
-              * pd(il,l)
+        ath = pe(il,l) - (alpha(il,l)/(1. + alpha(il,l))) * pd(il,l)
         !
         if (.not. switch_pla) then
           zrho0 = 100. * pf(il,l)/(rgas * tfe(il,l))
@@ -881,16 +882,14 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
                 apdf0 = app/(1. - aexpf)
                 atempo = yfpa + app * afmax(il,l)
                 aetmp = yefpa/aexpf
-                if (atempo < ycuth .and. atempo > ycutl &
-                    ) then
+                if (atempo < ycuth .and. atempo > ycutl) then
                   apa = yfpb/6.
                 else
                   apa = yfpb * zinte(aetmp,atempo)
                 end if
                 atempo = app * afmax(il,l)
                 aetmp = 1./aexpf
-                if (atempo < ycuth .and. atempo > ycutl &
-                    ) then
+                if (atempo < ycuth .and. atempo > ycutl) then
                   apa = apa - yfpc/6.
                 else
                   apa = apa - yfpc * zinte(aetmp,atempo)
@@ -925,8 +924,7 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
           !
           auto(il,l) = sign(autcf * abs(qlct(il,l)) ** yautex,qlct(il,l))
           afun = qlct(il,l) + apc + apb * auto(il,l)
-          if (qlct(il,l) > (1./(apb * autcf)) ** (1./(yautex - 1.)) &
-              ) then
+          if (qlct(il,l) > (1./(apb * autcf)) ** (1./(yautex - 1.)) ) then
             adfun = autcf/(yautex * auto(il,l)/qlct(il,l)) + apb * autcf
             qlct(il,l) = (auto(il,l)/autcf - afun/adfun) ** (1./yautex)
           else if (qlct(il,l) /= 0. ) then
@@ -942,8 +940,7 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
           !
           auto(il,l) = sign(autcf * abs(qlct(il,l)) ** yautex,qlct(il,l))
           afun = qlct(il,l) + apc + apb * auto(il,l)
-          if (qlct(il,l) > (1./(apb * autcf)) ** (1./(yautex - 1.)) &
-              ) then
+          if (qlct(il,l) > (1./(apb * autcf)) ** (1./(yautex - 1.)) ) then
             adfun = autcf/(yautex * auto(il,l)/qlct(il,l)) + apb * autcf
             qlct(il,l) = (auto(il,l)/autcf - afun/adfun) ** (1./yautex)
           else if (qlct(il,l) /= 0. ) then
@@ -959,8 +956,7 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
           !
           auto(il,l) = sign(autcf * abs(qlct(il,l)) ** yautex,qlct(il,l))
           afun = qlct(il,l) + apc + apb * auto(il,l)
-          if (qlct(il,l) > (1./(apb * autcf)) ** (1./(yautex - 1.)) &
-              ) then
+          if (qlct(il,l) > (1./(apb * autcf)) ** (1./(yautex - 1.)) ) then
             adfun = autcf/(yautex * auto(il,l)/qlct(il,l)) + apb * autcf
             qlct(il,l) = (auto(il,l)/autcf - afun/adfun) ** (1./yautex)
           else if (qlct(il,l) /= 0. ) then
@@ -981,8 +977,7 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
           !
           auto(il,l) = sign(autcf * abs(qlct(il,l)) ** yautex,qlct(il,l))
           afun = qlct(il,l) - qlct(il,l + 1) + dt * (auto(il,l) - cond(il,l))
-          if (qlct(il,l) > (1./(dt * autcf)) ** (1./(yautex - 1.)) &
-              ) then
+          if (qlct(il,l) > (1./(dt * autcf)) ** (1./(yautex - 1.)) ) then
             adfun = autcf/(yautex * auto(il,l)/qlct(il,l)) + dt * autcf
             qlct(il,l) = (auto(il,l)/autcf - afun/adfun) ** (1./yautex)
           else if (qlct(il,l) /= 0. ) then
@@ -998,8 +993,7 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
           !
           auto(il,l) = sign(autcf * abs(qlct(il,l)) ** yautex,qlct(il,l))
           afun = qlct(il,l) - qlct(il,l + 1) + dt * (auto(il,l) - cond(il,l))
-          if (qlct(il,l) > (1./(dt * autcf)) ** (1./(yautex - 1.)) &
-              ) then
+          if (qlct(il,l) > (1./(dt * autcf)) ** (1./(yautex - 1.)) ) then
             adfun = autcf/(yautex * auto(il,l)/qlct(il,l)) + dt * autcf
             qlct(il,l) = (auto(il,l)/autcf - afun/adfun) ** (1./yautex)
           else if (qlct(il,l) /= 0. ) then
@@ -1015,8 +1009,7 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
           !
           auto(il,l) = sign(autcf * abs(qlct(il,l)) ** yautex,qlct(il,l))
           afun = qlct(il,l) - qlct(il,l + 1) + dt * (auto(il,l) - cond(il,l))
-          if (qlct(il,l) > (1./(dt * autcf)) ** (1./(yautex - 1.)) &
-              ) then
+          if (qlct(il,l) > (1./(dt * autcf)) ** (1./(yautex - 1.)) ) then
             adfun = autcf/(yautex * auto(il,l)/qlct(il,l)) + dt * autcf
             qlct(il,l) = (auto(il,l)/autcf - afun/adfun) ** (1./yautex)
           else if (qlct(il,l) /= 0. ) then
@@ -1051,8 +1044,7 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   !
   do l = ilevm,msg + 2, - 1
     do il = 1,ilgg
-      if (l <= lcl(il) .and. l >= (lnb(il) - 1) &
-          .and. iskip(il) == 0) then
+      if (l <= lcl(il) .and. l >= (lnb(il) - 1) .and. iskip(il) == 0) then
         qct(il,l) = qstc(il,l) + qlct(il,l)
       end if
     end do
@@ -1073,8 +1065,8 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
         end if
         dtdf = dhdf/(cpres + rrl * dqsdt)
         afc = alpha(il,l)/(1. + alpha(il,l))
-        qlwc(il,l) = max(qct(il,l) - qstc(il,l) + (dqdf - dqsdt * dtdf) * afc &
-                     ,0. * qct(il,l))
+        qlwc(il,l) = max(qct(il,l) - qstc(il,l) + (dqdf - dqsdt * dtdf) * afc, &
+                     0. * qct(il,l))
       end if
     end do
   end do
@@ -1104,14 +1096,12 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
               .and. iskip(il) == 0) then
             atl = pe(il,l + 1) - (alpha(il,l + 1)/(1. + alpha(il,l + 1))) &
                   * pd(il,l + 1)
-            ath = pe(il,l) - (alpha(il,l)/(1. + alpha(il,l))) &
-                  * pd(il,l)
+            ath = pe(il,l) - (alpha(il,l)/(1. + alpha(il,l))) * pd(il,l)
             !
             !                    *** preliminary scavenging rates in 1/s.
             !
             alwcvmr = (     beta * qlct(il,l + 1) * rhoa(il,l + 1) &
-                      + (1. - beta) * qlct(il,l) * rhoa(il,l)) &
-                      /yrhowat
+                      + (1. - beta) * qlct(il,l) * rhoa(il,l)) /yrhowat
             if (l < lcl(il) .and. wc(il,l) > 0. &
                 .and. alwcvmr > yeps) then
               apa = beta * qlct(il,l + 1) + (1. - beta) * qlct(il,l)
@@ -1219,8 +1209,7 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
             .and. iskip(il) == 0) then
           atl = pe(il,l + 1) - (alpha(il,l + 1)/(1. + alpha(il,l + 1))) &
                 * pd(il,l + 1)
-          ath = pe(il,l) - (alpha(il,l)/(1. + alpha(il,l))) &
-                * pd(il,l)
+          ath = pe(il,l) - (alpha(il,l)/(1. + alpha(il,l))) * pd(il,l)
           af1 = 0.
           af2 = 0.
           dgn = dg(il,l)
@@ -1234,10 +1223,8 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
           !               *** volume fraction of cloud liquid water (in m^3/m^3).
           !
           alwcvmr = (     beta * qlct(il,l + 1) * rhoa(il,l + 1) &
-                    + (1. - beta) * qlct(il,l) * rhoa(il,l)) &
-                    /yrhowat
-          if (l < lcl(il) .and. wc(il,l) > 0. &
-              .and. alwcvmr > yeps) then
+                    + (1. - beta) * qlct(il,l) * rhoa(il,l))/yrhowat
+          if (l < lcl(il) .and. wc(il,l) > 0. .and. alwcvmr > yeps) then
             !
             !                  *** reaction rates af1 and af2 (in litre/mol/sec).
             !                  *** the ph and concentrations relevant to af1 and af2
@@ -1413,8 +1400,7 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
           !               *** reactions owing to the relatively low magnitude of
           !               *** in-cloud s(iv) oxidation.
           !
-          if ( (af1 * xcta(il,l,io3) * so2t + af2 * hpot * so2t) > 0. &
-              ) then
+          if ( (af1 * xcta(il,l,io3) * so2t + af2 * hpot * so2t) > 0. ) then
             if (atl * ath > 0. .and. dg(il,l) /= 1.) then
               ap1 = apb * (af1 * xcta(il,l,io3) + ru(il,l,iso2)) + apa
               ap2 = apb * af2
@@ -1509,7 +1495,7 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   !
   do il = 1,ilgg
     if (iskip(il) == 0) then
-      if (tfe(il,lnb(il) - 1) < 273.  )     iskip(il) = 5
+      if (tfe(il,lnb(il) - 1) < 273.) iskip(il) = 5
     end if
   end do ! loop 600
   !
@@ -1523,8 +1509,7 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   if (kctdet) then
     do l = ilevm,msg + 2, - 1
       do il = 1,ilgg
-        if (l <= lcl(il) .and. l >= (lnb(il) - 1) &
-            .and. iskip(il) == 0) then
+        if (l <= lcl(il) .and. l >= (lnb(il) - 1) .and. iskip(il) == 0) then
           tstar(il,l) = tstar(il,l + 1) + 2. * dz(il,l) &
                         /(wc(il,l) + wc(il,l + 1) )
         end if
@@ -1533,8 +1518,7 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   else
     do l = ilevm,msg + 2, - 1
       do il = 1,ilgg
-        if (l <= lcl(il) .and. l >= (lnb(il) - 1) &
-            .and. iskip(il) == 0) then
+        if (l <= lcl(il) .and. l >= (lnb(il) - 1) .and. iskip(il) == 0) then
           tstar(il,l) = tstar(il,l + 1) + 2. * dz(il,l) &
                         /(wc(il,l) * (1. + alpha(il,l)) &
                         + wc(il,l + 1) * (1. + alpha(il,l + 1)) )
@@ -1562,8 +1546,7 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   end do ! loop 710
   do l = msg + 2,ilev
     do il = 1,ilgg
-      if (iskip(il) == 0 .and. l <= lmag(il) &
-          .and. l > lcl(il)                 ) then
+      if (iskip(il) == 0 .and. l <= lmag(il) .and. l > lcl(il)) then
         mc(il,l) = 1.
         wrk(il,l) = 1.
       end if
@@ -1571,7 +1554,7 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   end do ! loop 720
   do l = ilevm,msg + 2, - 1
     do il = 1,ilgg
-      if (l <= lcl(il) .and. l >= lnb(il) &
+      if (l <= lcl(il) .and. l >= (lnb(il) - 1) &
           .and. iskip(il) == 0 .and. wc(il,l) > 0. ) then
         atl = pe(il,l + 1) - pd(il,l + 1)
         ath = pe(il,l) - pd(il,l)
@@ -1583,51 +1566,41 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
       end if
     end do
   end do ! loop 740
-  do il = 1,ilgg
-    l = lnb(il) - 1
-    if (l <= lcl(il) .and. iskip(il) == 0 &
-        .and. wc(il,l) > 0. ) then
-      atl = pe(il,l + 1) - pd(il,l + 1)
-      ath = pe(il,l) - pd(il,l)
-      dl = ath - atl
-      dgt = ( atl * dz(il,l) - dl * zf(il,l + 1) ) &
-            + .5 * dl * (zf(il,l) ** 2 - zf(il,l + 1) ** 2)/dz(il,l)
-      wrk(il,l) = wrk(il,l + 1) * exp(dgt)
-    end if
-  end do ! loop 760
   !
   !     * detrainment and entrainment rates (for diagnostic purposes).
   !
-  do l = msg + 1,ilev
-    do il = 1,ilgg
-      ec(il,l) = 0.
-      dc(il,l) = 0.
-    end do
-  end do ! loop 780
-  if (kctdet) then
-    do l = msg + 2,ilev
+  if (dc_ec_diag) then
+    do l = msg + 1,ilev
       do il = 1,ilgg
-        if (l <= (lcl(il) + 1) .and. l >= (lnb(il) - 1) &
-            .and. iskip(il) == 0 .and. wc(il,l) > 0. ) then
-          dc(il,l) = wrk(il,l) * ( 1. + alpha(il,l) ) &
-                     /(wc(il,l) * tauc(il) )  + mc(il,l) * pd(il,l)
-          ec(il,l) = wrk(il,l) * ( alpha(il,l) &
-                     /(wc(il,l) * tauc(il) ) ) + mc(il,l) * pe(il,l)
-        end if
+        ec(il,l) = 0.
+        dc(il,l) = 0.
       end do
-    end do ! loop 800
-  else
-    do l = msg + 2,ilev
-      do il = 1,ilgg
-        if (l <= (lcl(il) + 1) .and. l >= (lnb(il) - 1) &
-            .and. iskip(il) == 0 .and. wc(il,l) > 0. ) then
-          dc(il,l) = wrk(il,l)/( wc(il,l) * tauc(il) ) &
-                     + mc(il,l) * pd(il,l)
-          ec(il,l) = wrk(il,l) * ( alpha(il,l)/( wc(il,l) * tauc(il) &
-                     * (1. + alpha(il,l)) ) ) + mc(il,l) * pe(il,l)
-        end if
-      end do
-    end do ! loop 820
+    end do ! loop 780
+    if (kctdet) then
+      do l = msg + 2,ilev
+        do il = 1,ilgg
+          if (l <= (lcl(il) + 1) .and. l >= (lnb(il) - 1) &
+              .and. iskip(il) == 0 .and. wc(il,l) > 0. ) then
+            dc(il,l) = wrk(il,l) * ( 1. + alpha(il,l) ) &
+                       /(wc(il,l) * tauc(il) )  + mc(il,l) * pd(il,l)
+            ec(il,l) = wrk(il,l) * ( alpha(il,l) &
+                       /(wc(il,l) * tauc(il) ) ) + mc(il,l) * pe(il,l)
+          end if
+        end do
+      end do ! loop 800
+    else
+      do l = msg + 2,ilev
+        do il = 1,ilgg
+          if (l <= (lcl(il) + 1) .and. l >= (lnb(il) - 1) &
+              .and. iskip(il) == 0 .and. wc(il,l) > 0. ) then
+            dc(il,l) = wrk(il,l)/( wc(il,l) * tauc(il) ) &
+                       + mc(il,l) * pd(il,l)
+            ec(il,l) = wrk(il,l) * ( alpha(il,l)/( wc(il,l) * tauc(il) &
+                       * (1. + alpha(il,l)) ) ) + mc(il,l) * pe(il,l)
+          end if
+        end do
+      end do ! loop 820
+    end if
   end if
   !
   return

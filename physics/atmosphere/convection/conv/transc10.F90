@@ -70,23 +70,16 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   !
   ! ic  * a        for calculation of saturation vapour pressure
   !                (=21.656).
-  !  w  * alpha    gathered parameter for cloud-top entrainment
-  !                (dimensionless,for cloud vertical coordinates).
   !  w  * auto     gathered autoconversion rate in kg/kg/s.
   ! ic  * b        for calculation of saturation vapour pressure
   !                (=5418.).
   !  w  * buoy     gathered buoyancy in m/sec^2.
-  !  w  * cond     gathered condensation rate in kg/kg/s.
   ! ic  * cpres    heat capacity at constant pressure for dry air
   !                (=rgas/rgocp).
   !  o  * chfxrow  flux of liquid water static energy (positive upward)
   !     *          at cloud base.
   !  o  * cqfxrow  flux of total water mixing ratio (positive upward)
   !     *          at cloud base.
-  !  w  * dadzf    gathered vertical derivative of alpha at grid cell
-  !                interfaces in 1/m.
-  !  w  * dc       gathered, averaged, and normalized detrainment rate
-  !                in 1/sec.
   !  w  * dg       gathered vertical grid size from ddg/dz=pe
   !                (dimensionless).
   !  w  * dp       gathered vertical grid size in pascal.
@@ -101,12 +94,8 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   !  w  * dz       gathered vertical grid size in metres
   !                (for cloud vertical coordinates).
   !  w  * dzo      gathered vertical grid size in metres.
-  !  w  * ec       gathered, averaged, and normalized entrainment rate
-  !                in 1/sec.
   ! ic  * eps1     eps1=rgas/rgasv (=0.622).
   !  w  * fcb      gathered weight factor used to estimate base of
-  !                cloud layer (dimensionless).
-  !  w  * fct      gathered weight factor used to estimate top of
   !                cloud layer (dimensionless).
   ! ic  * grav     acceleration due to gravity (=9.80616).
   !  w  * hct      gathered, moist static energy in cloud core in m^2/sec^2
@@ -153,8 +142,6 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   ! ic  * ntrac    number of tracers.
   !  i  * p        ambient mid-layer pressure in hectopascal.
   !  o  * pcp      precipitation in g/m**2.
-  !  w  * pe       gathered entrainment parameter for lateral entrainment
-  !                in 1/m (for cloud vertical coordinates).
   !  i  * pf       ambient grid cell-interface pressure in hectopascal.
   !  w  * pfo      gathered grid cell-interface pressure in hectopascal.
   !  w  * pfg      gathered grid cell-interface pressure in hectopascal
@@ -193,7 +180,6 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   !  o  * sclf     cloud fraction (0..1.)
   !  o  * slwc     grid-cell mean cloud water content in kg/kg.
   !  i  * t        temperature at mid-layer in k.
-  !  w  * tauc     gathered cloud lifetime.
   !  w  * tc       gathered horizontally averaged temperature in cloud
   !                in k.
   !  w  * tdry     gathered theoretical temperature in cloud below
@@ -372,14 +358,9 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   real*8, dimension(ilgg,ilev)      :: qct
   real*8, dimension(ilgg,ilev)      :: hct
   real*8, dimension(ilgg,ilev)      :: dg
-  real*8, dimension(ilgg,ilev)      :: pe
-  real*8, dimension(ilgg,ilev)      :: pd
-  real*8, dimension(ilgg,ilev)      :: alpha
   real*8, dimension(ilgg,ilev)      :: wc
   real*8, dimension(ilgg,ilev)      :: tstar
   real*8, dimension(ilgg)           :: fcb
-  real*8, dimension(ilgg)           :: fct
-  real*8, dimension(ilgg)           :: tauc
   !
   real, dimension(ilgg,ilev,ntra_phs) :: xfo
   real, dimension(ilgg,ilev,ntra_phs) :: xf
@@ -398,16 +379,12 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   real, dimension(ilgg,ilev)        :: wrk4
   real, dimension(ilgg,ilev)        :: dp
   real, dimension(ilgg,ilev)        :: dsng
-  real, dimension(ilgg,ilev)        :: dc
   real, dimension(ilgg,ilev)        :: qfo
-  real, dimension(ilgg,ilev)        :: dadzf
   real, dimension(ilgg,ilev)        :: dzo
-  real, dimension(ilgg,ilev)        :: ec
   real, dimension(ilgg,ilev)        :: auto
   real, dimension(ilgg,ilev)        :: zfo
   real, dimension(ilgg,ilev)        :: tfe
   real, dimension(ilgg,ilev)        :: qlct
-  real, dimension(ilgg,ilev)        :: cond
   real, dimension(ilgg,ilev)        :: pfo
   real, dimension(ilgg,ilev)        :: qg
   real, dimension(ilgg,ilev)        :: dct
@@ -790,10 +767,10 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   call scprp8(mc,hmnc,qc,hmnf,qf,xf,zfg,tg,hmng,qg,xg, &
               zg,pg,dg,ilev,ilevm,ilgg,msgg,ntra_phs,adef, &
               ntra_cnv,inh3,ihno3,io3,ico2,lcl,lmag,ltm, &
-              lnb,fct,qstc,pfg,cond,auto,ru,rua, &
-              hv,grav,cpres,eps1,eps2,a,b,buoy,tdry,tfe,wc,tstar, &
-              tauc,dz,tc,dc,ec,pe,pd,alpha,hct,qct,qlct, &
-              xct,neqp,xcta,xga,sc,rhoa,rgas,tvfa,gamma,dadzf, &
+              lnb,qstc,pfg,auto,ru,rua, &
+              hv,grav,cpres,eps1,eps2,a,b,&
+              buoy,tdry,tfe,wc,tstar,dz,tc,hct,qct,qlct, &
+              xct,neqp,xcta,xga,sc,rhoa,rgas,tvfa,gamma, &
               iso2_phs,iso4_phs,ihpo_phs,issa_phs,issc_phs,rufac, &
               irnpos_phs, &
               iskip,dct,dzo,dt,qlwc,scdng,phsrox,switch_pla,switch_gas_chem)

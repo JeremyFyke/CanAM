@@ -13,7 +13,7 @@
  subroutine convection(pa, throw, qrow, urow, vrow, xrow, pressg, tfrow, prerow,      &
                        dpog, dshj, shj, sgj, shtj, sgbj, rain, snow, rainls, depbrol, &
                        gustrol, utendcv, vtendcv, ozchm, hno3phs, nh3phs, nh4phs,     &
-                       il1, il2, delt, dtadv, jlat, kount, itrac, lstag,              &
+                       il1, il2, delt, dtadv, jlat, kount, lstag,                     &
                        saverad, save3hr, ishf, msg)
   use agcm_types_mod,   only : phys_arrays_type
   use agcm_types_mod,   only : phys_options
@@ -27,7 +27,6 @@
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ishf  !< Timestep interval to save high frequency output \f$[unitless]\f$
-  integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer, intent(in) :: jlat
   integer, intent(in) :: kount !< Current model timestep \f$[unitless]\f$
   logical, intent(in) :: lstag !< Loogical switch to defining whether run is staggered or unstaggered
@@ -209,7 +208,7 @@
               tprow, tcrow, qprow, qcrow, xprow, xcrow,               &
               ilev, ilev-1, ilg, il1, il2, delt, dtadv, jlat, kount,  &
               phys_diag%xtrachem, phys_diag%xtraconv, ifizcon,        &
-              ntrac, itrac, lstag, phys_options%pla,                  &
+              ntrac, lstag, phys_options%pla,                         &
               phys_options%switch_shallow_convection,                 &
               ! Variables for gas-phase chemistry, when switched on
               phys_options%gas_chem, wflxrox, elnirox,elcgrox,elccrox, emisln)

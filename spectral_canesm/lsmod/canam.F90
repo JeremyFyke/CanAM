@@ -1222,8 +1222,6 @@ program canam
   logical :: lrcm !<
   common /model/  lrcm
   !
-  integer :: itrac
-  !
   integer :: imdh
   integer :: isavdts
   integer :: iyear
@@ -1356,9 +1354,6 @@ program canam
   ! * computations.
   !
   if (ilgd>ilg_td) call xit('GCM',-4)
-  !
-  ! * set itrac to one, since always running with tracers.
-  itrac = 1
   !
   call ingcm12(sg, sh, idiv, kfinal, avgps, levoz, ilev, levs, ntrac)
   !
@@ -1727,7 +1722,7 @@ program canam
     !
     call getlday(lday,iday)
 
-    call canam_init(ps, p, c, t, es, phis, trac, tracna, itrac, inp, inm, &
+    call canam_init(ps, p, c, t, es, phis, trac, tracna, inp, inm, &
                     psm, pm, cm, tm, esm, tracm, indxa, indxna, &
                     qsrcratl, xsrcratl, ntrspec, levspec, idiv, &
                     kount, ijpak, ijpakz, lon1, rhow, rlim, gll, mynode)
@@ -2805,7 +2800,7 @@ program canam
                      four1p,    fourp1,  &
 #endif
                      alfmod, il1,  il2,   il1z, il2z, lev, dt, &
-                     tracna, ntrspec, inp,  ivtau, itrac, ptoit, ifax, trigs, &
+                     tracna, ntrspec, inp,  ivtau, ptoit, ifax, trigs, &
                      ag, ah, bg, bh, acg, ach, bcg, bch, db, &
                      tficqj, tficxj, tmomj, totenerj, tphsxj, tracolj, tscalj, &
                      qmomj, scalj, bwgk, qfso, xsfx, xtvi, &

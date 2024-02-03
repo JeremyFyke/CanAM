@@ -139,8 +139,6 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
 
   real :: xaddrol  (ni,nk-1,ntrac) !<
 
-  integer :: itrac
-
   !***********************************************************************
   !
   !----------------------------------------------------------------
@@ -170,9 +168,6 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   if (.not. debug_mem_l) v = 0.0
 
   call phystepinit(phys_arrays, ni, nk, trnch)
-
-  ! * set itrac to one, since always running with tracers.
-  itrac = 1
 
   ! Set the minimum concentration for the non-advected tracers
   if (kount == 0) then
@@ -355,7 +350,7 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
                qtg, v(tphytd), xtg,  v(uphytd), v(vphytd),             &
                sgj, shj, sgbj, shtj, dsgj, dshj,                       &
                radj, arearow, ilsl, jl, deglon,                        &
-               ivtau, dtadv, nk, 1, ni, ni, itrac, phys_arrays,        &
+               ivtau, dtadv, nk, 1, ni, ni, phys_arrays,               &
                ! These are non-zero when gas-phase chemistry is active
                ihymrg, ihyfrc)
   !====================================================================

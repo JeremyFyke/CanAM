@@ -3,7 +3,7 @@
 !!
 !! @author routine author name(s)
 !
- subroutine canam_init(ps, p, c, t, es, phis, trac, tracna, itrac, inp, inm, &
+ subroutine canam_init(ps, p, c, t, es, phis, trac, tracna, inp, inm, &
                        psm, pm, cm, tm, esm, tracm, indxa, indxna, &
                        qsrcratl, xsrcratl, ntrspec, levspec, idiv, &
                        kount, ijpak, ijpakz, lon1, rhow, rlim, gll, mynode)
@@ -27,7 +27,6 @@
   integer, intent(in)    :: inm
   integer, intent(in)    :: ijpak
   integer, intent(in)    :: ijpakz
-  integer, intent(in)    :: itrac
   integer, intent(in)    :: levspec
   integer, intent(in)    :: ntrspec
   integer, intent(in)    :: kount
@@ -106,12 +105,12 @@
   tracna = 0.0
   if (itrinit /= 0) then
     if (ntraca > 0)  then
-      call getrac4 (nusp,trac,la,lm,ilev,lh,itrac,ntrac,ntraca, &
+      call getrac4 (nusp,trac,la,lm,ilev,lh,ntrac,ntraca, &
                     indxa,latotal,lmtotal,lsrtotal)
     end if
     !
     if (ntracn > 0) then
-      call getracna3 (nusp,tracna,ilev,lh,itrac,ntrac,ntracn, &
+      call getracna3 (nusp,tracna,ilev,lh,ntrac,ntracn, &
                       indxna,ip0j,lon1,nlat,gll)
     end if
   end if

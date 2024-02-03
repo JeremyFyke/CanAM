@@ -6,7 +6,7 @@
 
 subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
                      ishall, lalma, mb, pressg, pcp, dt, ilev, ilevm, ilg,    &
-                     ilgg, il1, il2, msg, msgg, ntrac, itrac, neqp, ntra_cnv, &
+                     ilgg, il1, il2, msg, msgg, ntrac, neqp, ntra_cnv,        &
                      inh3, ihno3, io3, ico2, switch_pla, phsrow, cscbrol,     &
                      bcsrow, tcsrow, cvmc, smct, cqfxrow, chfxrow, sclf,      &
                      xsrc, xsnk, scdn, slwc, lsvconv, lsvchem, switch_gas_chem, &
@@ -122,7 +122,6 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   !                convection.
   !  w  * iskip    iskip=1 for cases in which convection is not allowed
   !                to occur.
-  ! ic  * itrac    tracer switch.
   !  i  * lalma    maximum vertical index of parcel launching layer
   !                (at mid-layer).
   !  w  * lcl      gathered index of lifting condensation level.
@@ -236,7 +235,6 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   integer, intent(in) :: ilgg    !< Total number of gathered atmospheric columns with shallow convection \f$[unitless]\f$
   integer, intent(in) :: inh3
   integer, intent(in) :: io3
-  integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer, intent(in) :: msg
   integer, intent(inout) :: msgg
   integer, intent(in) :: neqp

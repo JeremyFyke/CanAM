@@ -479,13 +479,13 @@ program canam
   call agcm_config%initialize(modl_dat_iu, mynode)
   !
   !  Read input namelists (via the comopen module).
-  call read_phys_namelists(mynode, machine)
+  call read_phys_namelists(mynode)
   !
   !  Set buffer units and open input files for reading (via the comopen module).
   call open_io_files(mynode)
   !
   ! * Define number and attributes of model tracers.
-  call trinfo(mynode, machine, tracers_info_ou)
+  call trinfo(mynode, tracers_info_ou)
 
   call canam_main(mynode, nnode, machine, intsize)
 

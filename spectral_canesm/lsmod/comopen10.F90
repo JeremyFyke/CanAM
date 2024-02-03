@@ -164,7 +164,7 @@
    return
   end subroutine open_modl_namelists
 
-  subroutine read_phys_namelists(mynode, machine)
+  subroutine read_phys_namelists(mynode)
    use agcm_config_mod,   only : agcm_options
    use agcm_types_mod,    only : phys_options
    use tracers_defs_mod,  only : tracers_nml_input
@@ -173,7 +173,6 @@
    implicit none
 
    integer, intent(in)  :: mynode
-   integer, intent(in)  :: machine
 
    integer :: err
   !
@@ -185,7 +184,7 @@
    call init_em_scenarios(canam_settings_iu, mynode)
 
   !  Read the tracer-config input namelist
-   err = tracers_nml_input (canam_settings_iu, mynode, machine)
+   err = tracers_nml_input (canam_settings_iu, mynode)
    if (err < 0) call xit('COMOPEN', -2)
   !
   ! * Define surface tile indices.

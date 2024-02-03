@@ -31,7 +31,7 @@
     call sfc_tileinfo(unf, mynode)
 
     !  Read the tracer_config input namelist
-    istat = tracers_nml_input(unf, mynode, 1)
+    istat = tracers_nml_input(unf, mynode)
 
     ! Set the various computational and output frequencies.
     call intervals_nml_input(unf, mynode)

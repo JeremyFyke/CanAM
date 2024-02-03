@@ -6,7 +6,7 @@
 !
 ! This subroutine is called by disturb.F90 when cffeps_plume=.true.
 
-subroutine fireenergy (ilg,il1,il2,tot_emit_dom,burnarea,fienrol,burnveg,icc)
+subroutine fireenergy (ilg,il1,il2,tot_emit_dom,burnarea,fiengat,burnveg,icc)
   
   use phys_consts, only : grav
   
@@ -19,7 +19,7 @@ subroutine fireenergy (ilg,il1,il2,tot_emit_dom,burnarea,fienrol,burnveg,icc)
   real, intent(in), dimension(ilg)  :: burnarea		!< total area burned, km^2 \f$[km^2]\f$
   real, intent(in), dimension(ilg)  :: tot_emit_dom	!< fuel (dry organic matter, dom) consumed per area \f$[kg/m^2]\f$
   real, intent(in), dimension(ilg,icc) :: burnveg	!< burn area for each pft \f$[km2]\f$
-  real, intent(out), dimension(ilg) :: fienrol		!< fire energy that goes into the plume \f$[J]\f$
+  real, intent(out), dimension(ilg) :: fiengat		!< fire energy that goes into the plume \f$[J]\f$
   
   ! internal work fields
   integer :: i, j
@@ -30,7 +30,7 @@ subroutine fireenergy (ilg,il1,il2,tot_emit_dom,burnarea,fienrol,burnveg,icc)
   real, dimension(ilg) :: A     !< burned area in \f$[m^2]\f$
 
   ! Coefficients for the energy equation:
-  real, parameter :: H = 18000000. !< heat of combustion = 18x10^7 J/kg for dry wood\f$[J/kg]\f$
+  real, parameter :: H = 18000000. !< heat of combustion = 1.8x10^7 J/kg for dry wood\f$[J/kg]\f$
   real, parameter, dimension(9) :: hocs = (/1.0, 1.0, 1.0, 1.0, 1.0, 0.01, 0.01, 1.0, 1.0/) !< scale factor for heat of combustion of the 9 PFT
   ! E.g., if most of the grid cell is crops, fire energy will be scaled down considerably.
   !
@@ -39,10 +39,17 @@ subroutine fireenergy (ilg,il1,il2,tot_emit_dom,burnarea,fienrol,burnveg,icc)
     toten(i) = 0.0
     A(i) = 0.0
   end do
+  do j = 1, icc 
+    do i = il1, il2
+       kgperpft(i,j) = 0.0
+       pftscaler(i,j) = 0.0
+    end do
+  end do
   
+    
   ! Determine appropriate scale factor based on amount of PFT burned in the grid cell and its heat of combustion
-  do i = il1, il2
-    do j = 1, icc
+  do j = 1, icc 
+    do i = il1, il2
       if(burnarea(i)>0.0) then
         kgperpft(i,j) = tot_emit_dom(i) * burnveg(i,j)/burnarea(i)
         pftscaler(i,j) = kgperpft(i,j) * hocs(j)
@@ -60,9 +67,9 @@ subroutine fireenergy (ilg,il1,il2,tot_emit_dom,burnarea,fienrol,burnveg,icc)
       !	  toten(i) = toten(i) + (H * pftscaler(i,j) * A(i))
       ! end do
        toten(i) = toten(i) + H * tot_emit_dom(i) * A(i)
-       fienrol(i) = 0.2 * toten(i)  ! [CW] see note below.
+       fiengat(i) = 0.2 * toten(i)  ! [CW] see note below.
     else
-       fienrol(i) = 0.0
+       fiengat(i) = 0.0
     end if
   end do
   ! Note: not all fire energy goes into the plume. There are 5 other 'compartments' for the fire energy. See

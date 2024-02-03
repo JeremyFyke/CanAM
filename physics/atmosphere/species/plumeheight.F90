@@ -139,12 +139,12 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
    totm = sum(x2demisf(i,:)) ! sum up mass of all species from the fire emissions
    if(fienrow(i) > 0.0) then  ! only if there are fire emissions
 
-      write(*,*) 'fienrow for this fire is',fienrow(i)
+     ! write(*,*) 'fienrow for this fire is',fienrow(i)
       
       dz = 1000.0    ! // first guest at height, in m
       ddz = 1000.0   ! // step used in the iterative process
       Le = Le1       ! // first try, set Le to Le1
-      write(*,*) 'Le for this fire is',Le
+    !  write(*,*) 'Le for this fire is',Le
 
       ii = 0
       do while (ii < imax .and. abs(ddz) >= 1.0)
@@ -168,9 +168,9 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
                
 
 !/* 3.e. Calculate total energy needed to heat plume to dry adiabat */
-         Qatm = q * mplume      !  /* eqn 17 */ 
-	 ![CW] I've tried reducing Qatm above by 1e4 to get reasonable results, but removed since it made no sense...
-	 write(*,*) 'Qatm is',Qatm
+         Qatm = q * mplume /1.e8      !  /* eqn 17 */ 
+	 ![CW] I've tried reducing Qatm above by 1e5 to get reasonable results, but removed since it made no sense...
+	! write(*,*) 'Qatm is',Qatm
 
 !/* 3.f. If energy required to heat the air mass (Qatm) is greater than 
 !        plume energy (fienrow), halve the height-step size and reduce the height, 
@@ -186,13 +186,13 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
          ! decision tree on Le calculation         
 	 if (dz>2000. .and. dz<=4000.) then
 	   Le = Le2
-	   write(*.*) 'dz>2km!'
+	   write(*,*) 'dz>2km'
 	 else if (dz>4000. .and. dz<=7000.) then
 	   Le = Le3
-	   write(*.*) 'dz>4km!'
+	   write(*,*) 'dz>4km'
 	 else if (dz>7000.) then
 	   Le = Le4
-	   write(*.*) 'dz>7km!'
+	   write(*,*) 'dz>7km'
 	 else
 	   Le = Le1
 	 end if
@@ -202,7 +202,7 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
       end do
       pltop(i) = dz ! once convergence happens, keep that plume top height (m) in the 2D array
       ! debugging:
-      write(*,*) 'plume top height is:',pltop(i)
+     ! write(*,*) 'plume top height is:',pltop(i)
 
    else   ! set plume top to zero if there is no fire in the grid cell
       pltop(i) = 0.0  
@@ -235,9 +235,9 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
          exit
       end if
    end do
-   if (fienrow(i)>0.0) then
-      write(*,*) 'vertical index of pltop:',zplm_indx
-   end if
+ !  if (fienrow(i)>0.0) then
+ !     write(*,*) 'vertical index of pltop:',zplm_indx
+ !  end if
 !
    zplm_nlay = ilev - zplm_indx + 1  ! find # of layers below ZPLM
    ! calculate smoke density below pltop (zplm)
@@ -258,9 +258,9 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
    weight(i,ilev) = weight(i,ilev) / zh(i,ilev)
 
    # Debugging write statement:
-   if (fienrow(i) > 0.0) then  ! only if there are fire emissions
-      write(*,*) 'The weight is:',weight(i,:)
-   end if
+  ! if (fienrow(i) > 0.0) then  ! only if there are fire emissions
+  !    write(*,*) 'The weight is:',weight(i,:)
+  ! end if
     
  end do ! *** End loop over each horizontal grid ***
 

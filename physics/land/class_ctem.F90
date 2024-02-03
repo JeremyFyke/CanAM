@@ -680,9 +680,9 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, dimension(ilgm) :: sfcvbsgat !<
   real, dimension(ilgm) :: ustarbsgat !<
   ! for cffeps_plume
-  real, dimension(ilgm) :: fienrol !< gathered fire plume energy\f$[J]\f$
-  real, dimension(ilgm) :: fabrol  !< gathered fire area burned \f$[km^2]\f$
-  real, dimension(ilgm) :: embcrol !< gathered fire BC emissions \f$[g]\f$
+  real, dimension(ilgm) :: fiengat !< gathered fire plume energy\f$[J]\f$
+  real, dimension(ilgm) :: fabgat  !< gathered fire area burned \f$[km^2]\f$
+  real, dimension(ilgm) :: embcgat !< gathered fire BC emissions \f$[g]\f$
   !
   !     * gather-scatter index arrays.
   !
@@ -1990,7 +1990,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                 cflhgat,   cffdgat,   cfnlgat,   cfnsgat, &
                 cfnrgat,   ch4hgat,   ch4ngat,   wfragat, &
                 cw1dgat,   cw2dgat,   paicgat,  slaicgat, &
-		embcrol, fienrol, fabrol)
+		embcgat, fiengat, fabgat)
 
 !    ---------------- outputs are listed above this line ------------
 !
@@ -2029,9 +2029,9 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
       cfldrow(ilmos(k))=cfldrow(ilmos(k))+cfldgat(k)*farea*savectm
       cflhrow(ilmos(k))=cflhrow(ilmos(k))+cflhgat(k)*farea*savectm
       cbrnrow(ilmos(k))=cbrnrow(ilmos(k))+cbrngat(k)*farea*savectm
-      fienrow(ilmos(k))=fienrow(ilmos(k))+fienrol(k)*farea*savectm
-      fabrow(ilmos(k)) =fabrow(ilmos(k)) +fabrol(k)*farea*savectm
-      embcrow(ilmos(k))=embcrow(ilmos(k))+embcrol(k)*farea*savectm
+      fienrow(ilmos(k))=fienrow(ilmos(k))+fiengat(k)*farea*savectm
+      fabrow(ilmos(k)) =fabrow(ilmos(k)) +fabgat(k)*farea*savectm
+      embcrow(ilmos(k))=embcrow(ilmos(k))+embcgat(k)*farea*savectm
       cfrhrow(ilmos(k))=cfrhrow(ilmos(k))+cfrhgat(k)*farea*savectm
       cfhtrow(ilmos(k))=cfhtrow(ilmos(k))+cfhtgat(k)*farea*savectm
       cflfrow(ilmos(k))=cflfrow(ilmos(k))+cflfgat(k)*farea*savectm

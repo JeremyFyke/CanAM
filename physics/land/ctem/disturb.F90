@@ -13,7 +13,7 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
                           emit_co2, emit_co,  emit_ch4, emit_nmhc, &
                           emit_h2,  emit_nox, emit_n2o, emit_pm25, &
                           emit_tpm, emit_tc,  emit_oc,  emit_bc, &
-			  fienrol, burnarea)
+			  fiengat, burnarea)
 
   !    b ------------------outputs above this line ----------------------
   !
@@ -186,21 +186,21 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
   real, intent(inout)  :: ltrcemls(ilg,icc) !<
   real, intent(inout)  :: blfltrdt(ilg,icc) !<
   real, intent(inout)  :: blcaemls(ilg,icc) !<
-  real, intent(inout)  :: burnfrac(ilg) !<
-  real, intent(inout)  :: emit_co2(ilg) !<
-  real, intent(inout)  :: emit_co(ilg) !<
-  real, intent(inout)  :: emit_ch4(ilg) !<
-  real, intent(inout)  :: emit_nmhc(ilg) !<
-  real, intent(inout)  :: emit_h2(ilg) !<
-  real, intent(inout)  :: emit_nox(ilg) !<
-  real, intent(inout)  :: emit_n2o(ilg) !<
-  real, intent(inout)  :: emit_pm25(ilg) !<
-  real, intent(inout)  :: emit_tpm(ilg) !<
-  real, intent(inout)  :: emit_tc(ilg) !<
-  real, intent(inout)  :: emit_oc(ilg) !<
-  real, intent(inout)  :: emit_bc(ilg)  !< fire emissions of BC \f$[g]\f$
-  real, intent(out)    :: fienrol(ilg)  !< fire plume energy using CFFEPS method \f$[J]\f$
-  real, intent(out)    :: burnarea(ilg) !< total area burned due to fire\f$[km^2]\f$
+  real, intent(out)  :: burnfrac(ilg) !<
+  real, intent(out)  :: emit_co2(ilg) !<
+  real, intent(out)  :: emit_co(ilg) !<
+  real, intent(out)  :: emit_ch4(ilg) !<
+  real, intent(out)  :: emit_nmhc(ilg) !<
+  real, intent(out)  :: emit_h2(ilg) !<
+  real, intent(out)  :: emit_nox(ilg) !<
+  real, intent(out)  :: emit_n2o(ilg) !<
+  real, intent(out)  :: emit_pm25(ilg) !<
+  real, intent(out)  :: emit_tpm(ilg) !<
+  real, intent(out)  :: emit_tc(ilg) !<
+  real, intent(out)  :: emit_oc(ilg) !<
+  real, intent(out)  :: emit_bc(ilg)  !< fire emissions of BC \f$[g]\f$
+  real, intent(out)  :: fiengat(ilg)  !< fire plume energy using CFFEPS method \f$[J]\f$
+  real, intent(out)  :: burnarea(ilg) !< total area burned due to fire\f$[km^2]\f$
   !
   real        :: bmasthrs(2) !<
   real        :: zero !<
@@ -535,7 +535,7 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
     areamult(i)=0.0         ! multiplier to find area burned
     vegarea(i)=0.0          ! total vegetated area in a grid cell
     tot_emit_dom(i)=0.0     ! total emissions of dry organic matter [kg/m^2]
-    fienrol(i) = 0.0        ! fire energy
+    fiengat(i) = 0.0        ! fire energy
     
     emit_co2(i) = 0.0       ! fire emissions for each species
     emit_co(i) = 0.0
@@ -989,8 +989,8 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
     end do ! loop 520
     
     if(cffeps_plume) then
-       call fireenergy(ilg,il1,il2,tot_emit_dom,burnarea,fienrol,burnveg,icc)
-       write(*,*) 'fienrol =',fienrol
+       call fireenergy(ilg,il1,il2,tot_emit_dom,burnarea,fiengat,burnveg,icc)
+      ! write(*,*) 'fiengat =',fiengat
     endif
     
   end if ! dofire

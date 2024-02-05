@@ -47,7 +47,7 @@
 !
   real    :: taula, rtaul1, rtaul2, ubeta1, ubeta2, epsd1, epsd2, &
              epsu1, epsu2, taulc, cow, akaba, crtaul1, crtaul2
-  integer :: i, k, km1, kp1, m
+  integer :: i, k, km1, kp1, m, iatm
   real, parameter :: u1 = 0.2113249
   real, parameter :: u2 = 0.7886751
   real, parameter :: ru1 = 4.73205
@@ -62,14 +62,21 @@
 !     considered,slwf is the incoming solar flux
 !     singularity for xd and xu has been considered as li jas 2002
 !
-  do i = il1, il2
-    fd1(i,:,1)           =  slwf(i)
-    fd2(i,:,1)           =  slwf(i)
-    fdt(i,:,1,1)         =  u1 * fd1(i,1,1) + u2 * fd2(i,1,1)
-    fdt(i,:,2,1)         =  u1 * fd1(i,2,1) + u2 * fd2(i,2,1)
-  enddo
+  do iatm = 1, 2
+    do i = il1, il2
+      fd1(i,iatm,1) =  slwf(i)
+      fd2(i,iatm,1)  =  slwf(i)
+    end do
+  end do
+
+  do m = 1, ntile
+    do i = il1, il2
+      fdt(i,m,1,1) =  u1 * fd1(i,1,1) + u2 * fd2(i,1,1)
+      fdt(i,m,2,1) =  u1 * fd1(i,2,1) + u2 * fd2(i,2,1)
+    end do
+  end do
 !
-!.clear
+! clear-sky calculations
 !
   do k = 2, lev
     km1 = k - 1
@@ -109,14 +116,13 @@
 !
       fd1(i,1,k)         =  fd1(i,1,km1) * dtr1(i,1,km1) + xd1(i,1,km1)
       fd2(i,1,k)         =  fd2(i,1,km1) * dtr2(i,1,km1) + xd2(i,1,km1)
-      fdt(i,:,1,k)       =  u1 * fd1(i,1,k) + u2 * fd2(i,1,k)
 !
-!.cloud
+! cloudy-sky calculations
 !
       if(cld(i,km1) < cut) then
         fd1(i,2,k)       =  fd1(i,2,km1) * dtr1(i,1,km1) + xd1(i,1,km1)
         fd2(i,2,k)       =  fd2(i,2,km1) * dtr2(i,1,km1) + xd2(i,1,km1)
-      else
+      else      
         taulc            =  tauci(i,km1) + taula
         cow              =  1.0 - omci(i,km1) / taulc
         akaba            =  cow * taulc
@@ -155,24 +161,37 @@
         fd1(i,2,k)       =  fd1(i,2,km1) * dtr1(i,2,km1) + xd1(i,2,km1)
         fd2(i,2,k)       =  fd2(i,2,km1) * dtr2(i,2,km1) + xd2(i,2,km1)
       endif
-      fdt(i,:,2,k)       =  u1 * fd1(i,2,k) + u2 * fd2(i,2,k)
     end do
   end do
+
+  do k = 2, lev
+    do iatm = 1, 2
+      do m = 1, ntile
+        do i = il1, il2
+          fdt(i,m,iatm,k) =  u1 * fd1(i,iatm,k) + u2 * fd2(i,iatm,k)
+        end do
+      end do
+    end do
+  end do
+
 !
-  do i = il1, il2
+  do iatm = 1, 2
     do m = 1, ntile
-      if (itile(i,m) > 0) then
-         fut1(i,m,1:2,lev)  =  fd1(i,1:2,lev) + em0t(i,m) * (bst(i,m) - fd1(i,1:2,lev))
-         fut2(i,m,1:2,lev)  =  fd2(i,1:2,lev) + em0t(i,m) * (bst(i,m) - fd2(i,1:2,lev))
-         fut(i,m,1:2,lev)   =  u1 * fut1(i,m,1:2,lev) + u2 * fut2(i,m,1:2,lev)
-      end if
+      do i = il1, il2
+        if (itile(i,m) > 0) then
+          fut1(i,m,iatm,lev)  =  fd1(i,iatm,lev) + em0t(i,m) * (bst(i,m) - fd1(i,iatm,lev))
+          fut2(i,m,iatm,lev)  =  fd2(i,iatm,lev) + em0t(i,m) * (bst(i,m) - fd2(i,iatm,lev))
+          fut(i,m,iatm,lev)   =  u1 * fut1(i,m,iatm,lev) + u2 * fut2(i,m,iatm,lev)
+        end if
+      end do
     end do
   end do
+
 !
-  do k = lay, 1, - 1
+  do k = lay, 1, -1
     kp1 = k + 1
-    do i = il1, il2
-      do m= 1, ntile
+    do m= 1, ntile
+      do i = il1, il2
         if (itile(i,m) > 0) then
            fut1(i,m,1,k)    =  fut1(i,m,1,kp1) * dtr1(i,1,k) + xu1(i,1,k)
            fut2(i,m,1,k)    =  fut2(i,m,1,kp1) * dtr2(i,1,k) + xu2(i,1,k)
@@ -191,6 +210,7 @@
       enddo
     enddo
   enddo
+
 !
   return
   end subroutine lwtragh4st

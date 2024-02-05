@@ -27,6 +27,13 @@
   !     * array.
   !
   integer, parameter :: ntl = 20
+
+  ! Number of quadrature points in each band.
+  ! Quadrature points with optical depths that are not really large
+  integer, parameter, dimension(4) :: kgs = [9, 5, 8, 4]
+  ! Quadrature points with very large optical depths
+  integer, parameter, dimension(4) :: kgsgh = [3, 2, 4, 7]
+
   !
   !======================================================================
   !     solar gaseous absorption coefficient for ckd, unit in cm^2 / gram

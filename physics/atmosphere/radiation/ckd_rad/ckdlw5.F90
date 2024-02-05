@@ -29,9 +29,9 @@
 
   ! Number of quadrature points in each band.
   ! Quadrature points with optical depths that are not really large
-  integer, parameter, dimension(9) :: kgl = [1, 2, 4, 6, 3, 3, 6, 5, 5]
+  integer, parameter, dimension(9) :: kgl = [1, 2, 4, 6, 3, 3, 5, 5, 5]
   ! Quadrature points with very large optical depths
-  integer, parameter, dimension(9) :: kglgh = [2, 0, 1, 4, 3, 0, 5, 2, 4]
+  integer, parameter, dimension(9) :: kglgh = [2, 0, 1, 4, 3, 0, 6, 2, 4]
   
   !
   !==================================================================

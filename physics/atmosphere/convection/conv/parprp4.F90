@@ -270,16 +270,16 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
   end do ! loop 310
   do il = 1,ilgg
     ltm(il) = msg + 2
-    if (trim(scheme_deep_conv) == "ZM") then 
+    if (trim(scheme_deep_conv) == "AED") then 
       if(wc(il,lcl(il)) <= 0.0) then
         mb(il)=0.0
         iskip(il) = 1
-      else if (trim(scheme_deep_conv) == "AED") then 
+      else 
         mb(il)=mb(il)*mu(il,lcl(il))
       end if
     end if 
-
   end do ! loop 330
+  
   do l = ilevm,msg + 2, - 1
     do il = 1,ilgg
       if (l <= lcl(il) .and. iskip(il) == 0 &

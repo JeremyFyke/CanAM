@@ -56,7 +56,7 @@ contains
   real(kind=rc), intent(in) :: dtadv
   real, dimension(ilg,ilev),       intent(in) :: acemphs !< aircraft NOx emissions (molecules/cm^3/sec)
   real, dimension(ilg,ilev),       intent(in) :: emisln  !< lightning NOx emission field (molecules/sec/molecule air)
-  real, dimension(ilg,ilev),       intent(in) :: sfsaphs !< sulphate (SO4) emission field
+  real, dimension(ilg,ilev),       intent(in) :: sfsaphs !< prescribed sulphate surface area density for tropospheric aerosols (m^2/kg air)
   real, dimension(ilg,nsfcem),     intent(in) :: sfemrow  !< nsfcem different emission fields for CO and NOx arranged in a preassumed order
 
   real(kind=rc), dimension(ilg,nwflx),      intent(inout) :: wflxrox
@@ -97,7 +97,7 @@ contains
   !
   integer :: jphcsta, jphcsto  !< top and bottom layers of the heterogen chem
   integer :: i, iclcl, idamp, it, j, k, n, nrep
-  real(kind=rc) :: hcmin, hno3cpy
+  real(kind=rc) :: hcmin, work1
   real(kind=rc), dimension(ilg,ilev) :: xmin
 
   real(kind=rc) :: xf1, xf2
@@ -109,22 +109,19 @@ contains
 ! ------------------------------------------------------------------------------
 
   ! Assign incoming "xrow" to orderred solver species array an2;
-  call mam_assign_species(xrow, an2, airrow, kount, il1, il2, ilg, ilev, ntrac, -1)
+  call mam_assign_species(xrow, an2, kount, il1, il2, ilg, ilev, ntrac, -1)
 
-  co2_ppm_rc = real(co2_ppm, kind=rc)
-
+  ! Convert an2 from mixing ratio to number density and ensure minimum values
+  xmin(il1:il2,1:ilev) = qcpmin * airrow(il1:il2,1:ilev)
   do k = 1, ilev
     do i = il1, il2
-  ! Take a copy of the incoming H2O field (in mixing ratio) to use
-  ! in deciding when to run HETCHEM and when to use the tropospheric N2O5
-  ! hydrolysis parameterization.
-      h2ocpy(i,k) = real(xrow(i,k,itt6), kind=rc)
-
-      qSHNO3(i,k) = real(xrow(i,k,itshno), kind=rc)
-      qSH2O (i,k) = real(xrow(i,k,itsh2o), kind=rc)
-        qAE1(i,k) = real(xrow(i,k,itbga1), kind=rc)
+      do j=1,jpspcs
+        an2(j,i,k) = max(an2(j,i,k)*airrow(i,k), xmin(i,k))
+      enddo
     enddo
   enddo
+       
+  co2_ppm_rc = real(co2_ppm, kind=rc)
 
   if (kount == 0 .or. kount == 1) then
      qSHNO3(:,:) = 0.0_rc
@@ -168,24 +165,26 @@ contains
 
   an3(:, :, 11:12) = qcpmin   ! Initialize
 
+  ! Partition the H2O and HNO3 between the gas and particle phase over the
+  ! heterogeneous chemistry domain
   do k = jphcsta, jphcsto
     do i = il1, il2
-      hno3cpy = an2(28,i,k)
-
-      an3(i,k,11) = hno3cpy * qSHNO3(i,k)
-      an3(i,k,12) = h2ocpy(i,k) * qSH2O(i,k)
-      an2(27,i,k) = h2ocpy(i,k) * (1.0_rc-qSH2O(i,k))
-      an2(28,i,k) = hno3cpy * (1.0_rc-qSHNO3(i,k))
+      work1 = an2(27,i,k)
+      an3(i,k,12) = work1 * qSH2O(i,k)
+      an2(27,i,k) = work1 * (1.0_rc-qSH2O(i,k))
+    enddo
+  enddo
+  !
+  do k = jphcsta, jphcsto
+    do i = il1, il2
+      work1 = an2(28,i,k)
+      an3(i,k,11) = work1 * qSHNO3(i,k)
+      an2(28,i,k) = work1 * (1.0_rc-qSHNO3(i,k))
     enddo
   enddo
 
   do k = 1, ilev
     do i = il1, il2
-      xmin(i,k) = qcpmin * airrow(i,k)
-
-      do n=1,jpspcs
-        an2(n,i,k) = max(an2(n,i,k), xmin(i,k))
-      enddo
       an3(i,k,11) = max(an3(i,k,11), xmin(i,k))
       an3(i,k,12) = max(an3(i,k,12), xmin(i,k))
     enddo
@@ -628,8 +627,17 @@ contains
     enddo
   enddo
 
-  ! Returned the orderred solver species array an2 back into "xrow";
-  call mam_assign_species(xrow, an2, airrow, kount, il1, il2, ilg, ilev, ntrac, +1)
+  ! Convert an2 from number density to mixing ratio
+  do k = 1, ilev
+    do i = il1, il2
+      do j=1,jpspcs
+        an2(j,i,k) = an2(j,i,k)/airrow(i,k)
+      enddo
+    enddo
+  enddo
+
+  ! Return the ordered solver species array an2 back into "xrow";
+  call mam_assign_species(xrow, an2, kount, il1, il2, ilg, ilev, ntrac, +1)
   !
   do k = 1, ilev
      do i = il1, il2
@@ -642,7 +650,8 @@ contains
   end subroutine mamchmf2
 
 
-  subroutine mam_assign_species(xrow, an2, airrow, kount, il1, il2, ilg, ilev, ntrac, imode)
+  subroutine mam_assign_species(xrow, an2, kount, il1, il2, ilg, ilev, ntrac, imode)
+
   use chem_params_mod, only : jpspcs, rc
   use tracers_info_mod, only: itox, itnx, itc9, itbx, itn5, ithx, itn7, itt5, &
                               ithb, itmm, itco, itha, itmh, ithd, itc7, itc4, &
@@ -657,311 +666,219 @@ contains
   integer, intent(in) :: il1, il2, kount, ilg, ilev ,ntrac, imode
 
   real, dimension(ilg,ilev,ntrac),           intent(inout) :: xrow
-  real(kind=rc), dimension(ilg,ilev),        intent(in)    :: airrow
   real(kind=rc), dimension(jpspcs,ilg,ilev), intent(inout) :: an2   !< gas-phase species arrays
 
-  ! Advected gas-phase chemistry species/families
-  real(kind=rc), dimension(ilg,ilev) :: qOx, qNOx, qClOx, qBrOx, qHNO3
-  real(kind=rc), dimension(ilg,ilev) :: qHOx, qHNO4, qN2O, qHBr, qCH4, qCO
-  real(kind=rc), dimension(ilg,ilev) :: qCH2O, qCH3OOH, qH2, qHCl, qClONO2
-  real(kind=rc), dimension(ilg,ilev) :: qCFC11, qCFC12, qCCl4, qCH3CCl3
-  real(kind=rc), dimension(ilg,ilev) :: qHCFC22, qCH3Cl, qCH3Br, qCHBr3
-  real(kind=rc), dimension(ilg,ilev) :: qCH2Br2
-
-  ! Non-advected gas-phase chemistry species
-  real(kind=rc), dimension(ilg,ilev) :: qO1D, qO3P, qO3, qNO, qNO2, qNO3
-  real(kind=rc), dimension(ilg,ilev) :: qN2O5, qCl, qHOCl, qOClO, qClO
-  real(kind=rc), dimension(ilg,ilev) :: qCl2O2, qBr, qBrO, qHOBr, qBrCl
-  real(kind=rc), dimension(ilg,ilev) :: qBrONO2, qH2O, qH, qH2O2,qOH,qHO2
-  real(kind=rc), dimension(ilg,ilev) :: qCH3O2, qCl2
 
   real(kind=rc) :: cOxold, cHOxold, cNOxold, cClOxold, cBrOxold
-  real(kind=rc), parameter :: qcpmin = 1.0e-33_rc  !< minimum mixing ratio
   integer :: i, k
 
   if (imode < 0) then
-     ! Assign incoming "xrow" to local gas specie arrays;
-     ! while converting from volume mixing ratio to molecules /cm**3:
-     do k = 1, ilev
-        do i = il1, il2
-           qOx     (i,k) = real(xrow(i,k,itox), kind=rc) * airrow(i,k)
-           qNOx    (i,k) = real(xrow(i,k,itnx), kind=rc) * airrow(i,k)
-           qClOx   (i,k) = real(xrow(i,k,itc9), kind=rc) * airrow(i,k)
-           qBrOx   (i,k) = real(xrow(i,k,itbx), kind=rc) * airrow(i,k)
-           qHNO3   (i,k) = real(xrow(i,k,itn5), kind=rc) * airrow(i,k)
-           qHOx    (i,k) = real(xrow(i,k,ithx), kind=rc) * airrow(i,k)
-           qHNO4   (i,k) = real(xrow(i,k,itn7), kind=rc) * airrow(i,k)
-           qN2O    (i,k) = real(xrow(i,k,itt5), kind=rc) * airrow(i,k)
-           qHBr    (i,k) = real(xrow(i,k,ithb), kind=rc) * airrow(i,k)
-           qCH4    (i,k) = real(xrow(i,k,itmm), kind=rc) * airrow(i,k)
-           qCO     (i,k) = real(xrow(i,k,itco), kind=rc) * airrow(i,k)
-           qCH2O   (i,k) = real(xrow(i,k,itha), kind=rc) * airrow(i,k)
-           qCH3OOH (i,k) = real(xrow(i,k,itmh), kind=rc) * airrow(i,k)
-           qH2     (i,k) = real(xrow(i,k,ithd), kind=rc) * airrow(i,k)
-           qHCl    (i,k) = real(xrow(i,k,itc7), kind=rc) * airrow(i,k)
-           qClONO2 (i,k) = real(xrow(i,k,itc4), kind=rc) * airrow(i,k)
-           qCFC11  (i,k) = real(xrow(i,k,itf1), kind=rc) * airrow(i,k)
-           qCFC12  (i,k) = real(xrow(i,k,itf2), kind=rc) * airrow(i,k)
-           qCCl4   (i,k) = real(xrow(i,k,itf3), kind=rc) * airrow(i,k)
-           qCH3CCl3(i,k) = real(xrow(i,k,itf4), kind=rc) * airrow(i,k)
-           qHCFC22 (i,k) = real(xrow(i,k,itf5), kind=rc) * airrow(i,k)
-           qCH3Cl  (i,k) = real(xrow(i,k,itf6), kind=rc) * airrow(i,k)
-           qCH3Br  (i,k) = real(xrow(i,k,itcb), kind=rc) * airrow(i,k)
-           qCHBr3  (i,k) = real(xrow(i,k,itbf), kind=rc) * airrow(i,k)
-           qCH2Br2 (i,k) = real(xrow(i,k,itdb), kind=rc) * airrow(i,k)
-           qO1D    (i,k) = real(xrow(i,k,ito1), kind=rc) * airrow(i,k)
-           qO3P    (i,k) = real(xrow(i,k,itoo), kind=rc) * airrow(i,k)
-           qO3     (i,k) = real(xrow(i,k,ito3), kind=rc) * airrow(i,k)
-           qNO     (i,k) = real(xrow(i,k,itn1), kind=rc) * airrow(i,k)
-           qNO2    (i,k) = real(xrow(i,k,itn2), kind=rc) * airrow(i,k)
-           qNO3    (i,k) = real(xrow(i,k,itn3), kind=rc) * airrow(i,k)
-           qN2O5   (i,k) = real(xrow(i,k,itn4), kind=rc) * airrow(i,k)
-           qCl     (i,k) = real(xrow(i,k,itc1), kind=rc) * airrow(i,k)
-           qHOCl   (i,k) = real(xrow(i,k,itc6), kind=rc) * airrow(i,k)
-           qOClO   (i,k) = real(xrow(i,k,itoc), kind=rc) * airrow(i,k)
-           qClO    (i,k) = real(xrow(i,k,itc3), kind=rc) * airrow(i,k)
-           qCl2O2  (i,k) = real(xrow(i,k,itc5), kind=rc) * airrow(i,k)
-           qBr     (i,k) = real(xrow(i,k,itbr), kind=rc) * airrow(i,k)
-           qBrO    (i,k) = real(xrow(i,k,itbo), kind=rc) * airrow(i,k)
-           qHOBr   (i,k) = real(xrow(i,k,itob), kind=rc) * airrow(i,k)
-           qBrCl   (i,k) = real(xrow(i,k,itbc), kind=rc) * airrow(i,k)
-           qBrONO2 (i,k) = real(xrow(i,k,itbn), kind=rc) * airrow(i,k)
-           qH2O    (i,k) = real(xrow(i,k,itt6), kind=rc) * airrow(i,k)
-           qH      (i,k) = real(xrow(i,k,ith0), kind=rc) * airrow(i,k)
-           qH2O2   (i,k) = real(xrow(i,k,ithh), kind=rc) * airrow(i,k)
-           qOH     (i,k) = real(xrow(i,k,ith1), kind=rc) * airrow(i,k)
-           qHO2    (i,k) = real(xrow(i,k,ith2), kind=rc) * airrow(i,k)
-           qCH3O2  (i,k) = real(xrow(i,k,itm2), kind=rc) * airrow(i,k)
-           qCl2    (i,k) = real(xrow(i,k,itc2), kind=rc) * airrow(i,k)
-        end do
-     end do
-
+     ! Assign incoming "xrow" to the an2 array of gas-phase species in
+     ! the correct order for the chemical solver
+     !  - includes spliting apart species advected as families
+     !
+     ! On model start-up, dump advected families into individual
+     ! species and allow the chemistry to work it out
+     !
      if (kount == 0 .or. kount == 1) then
        do k = 1, ilev
          do i = il1, il2
-           qO1D(i,k)   = 0.0_rc
-           qO3P(i,k)   = 0.0_rc
-           qO3(i,k)    = qOx(i,k)
-           qNO(i,k)    = 0.0_rc
-           qNO2(i,k)   = qNOx(i,k)
-           qNO3(i,k)   = 0.0_rc
-           qN2O5(i,k)  = 0.0_rc
-           qH2O2(i,k)  = 0.0_rc
-           qHO2(i,k)   = 0.0_rc
-           qH(i,k)     = 0.0_rc
-           qOH(i,k)    = qHOx(i,k)
-           qHOCl(i,k)  = 0.0_rc
-           qCl(i,k)    = 0.0_rc
-           qOClO(i,k)  = qClOx(i,k)
-           qCl2O2(i,k) = 0.0_rc
-           qCl2(i,k)   = 0.0_rc
-           qClO(i,k)   = 0.0_rc
-           qBrCl(i,k)  = 0.0_rc
-           qBrONO2(i,k)= 0.0_rc
-           qBr(i,k)    = 0.0_rc
-           qHOBr(i,k)  = 0.0_rc
-           qBrO(i,k)   = qBrOx(i,k)
-           qCH3O2(i,k) = 0.0_rc
+           an2(1,i,k)  = 0.0_rc                         !O(3P)
+           an2(2,i,k)  = real(xrow(i,k,itox), kind=rc)  !O3
+           an2(3,i,k)  = 0.0_rc                         !O(1D)
+           an2(4,i,k)  = 0.0_rc                         !atomic H
+           an2(5,i,k)  = 0.0_rc                         !OH
+           an2(6,i,k)  = 0.0_rc                         !HO2
+           an2(7,i,k)  = real(xrow(i,k,itn7), kind=rc)  !HNO4
+           an2(8,i,k)  = 0.0_rc                         !NO
+           an2(9,i,k)  = real(xrow(i,k,itnx), kind=rc)  !NO2
+           an2(10,i,k) = 0.0_rc                         !NO3
+           an2(11,i,k) = 0.0_rc                         !N2O5
+           an2(12,i,k) = 0.0_rc                         !Cl
+           an2(13,i,k) = 0.0_rc                         !ClO
+           an2(14,i,k) = real(xrow(i,k,itc4), kind=rc)  !ClONO2
+           an2(15,i,k) = 0.0_rc                         !HOCl
+           an2(16,i,k) = real(xrow(i,k,itc7), kind=rc)  !HCl
+           an2(17,i,k) = 0.0_rc                         !Cl2O2
+           an2(18,i,k) = 0.0_rc                         !Cl2
+           an2(19,i,k) = real(xrow(i,k,itc9), kind=rc)  !OClO
+           an2(20,i,k) = 0.0_rc                         !Br
+           an2(21,i,k)  =real(xrow(i,k,itbx), kind=rc)  !BrO
+           an2(22,i,k) = 0.0_rc                         !BrCl
+           an2(23,i,k) = 0.0_rc                         !BrONO2
+           an2(24,i,k) = real(xrow(i,k,ithb), kind=rc)  !HBr
+           an2(25,i,k) = 0.0_rc                         !HOBr
+           an2(26,i,k) = 0.0_rc                         !CH3O2
+           an2(27,i,k) = real(xrow(i,k,itt6), kind=rc)  !H2O
+           an2(28,i,k) = real(xrow(i,k,itn5), kind=rc)  !HNO3
+           an2(29,i,k) = real(xrow(i,k,ithx), kind=rc)  !H2O2
+           an2(30,i,k) = real(xrow(i,k,itt5), kind=rc)  !N2O
+           an2(31,i,k) = real(xrow(i,k,itmm), kind=rc)  !CH4
+           an2(32,i,k) = real(xrow(i,k,itha), kind=rc)  !CH2O
+           an2(33,i,k) = real(xrow(i,k,itmh), kind=rc)  !CH3OOH
+           an2(34,i,k) = real(xrow(i,k,itco), kind=rc)  !CO
+           an2(35,i,k) = real(xrow(i,k,ithd), kind=rc)  !H2
+           an2(36,i,k) = real(xrow(i,k,itf1), kind=rc)  !CFC-11
+           an2(37,i,k) = real(xrow(i,k,itf2), kind=rc)  !CFC-12
+           an2(38,i,k) = real(xrow(i,k,itf3), kind=rc)  !CCl4
+           an2(39,i,k) = real(xrow(i,k,itf4), kind=rc)  !CH3CCl3
+           an2(40,i,k) = real(xrow(i,k,itf5), kind=rc)  !HCFC-22
+           an2(41,i,k) = real(xrow(i,k,itf6), kind=rc)  !CH3Cl
+           an2(42,i,k) = real(xrow(i,k,itcb), kind=rc)  !CH3Br
+           an2(43,i,k) = real(xrow(i,k,itbf), kind=rc)  !CHBr3
+           an2(44,i,k) = real(xrow(i,k,itdb), kind=rc)  !CH2Br2
+         enddo
+       enddo
+     else
+       do k = 1, ilev
+         do i = il1, il2
+
+           cOxold  = real(xrow(i,k,itox), kind=rc) / &
+                     ( real(xrow(i,k,itoo), kind=rc) + &
+                       real(xrow(i,k,ito3), kind=rc) + &
+                       real(xrow(i,k,ito1), kind=rc) )
+
+           cHOxold = real(xrow(i,k,ithx), kind=rc) / &
+                     ( real(xrow(i,k,ith0), kind=rc) + &
+                       real(xrow(i,k,ith1), kind=rc) + &
+                       real(xrow(i,k,ith2), kind=rc) + &
+                       2.0_rc*real(xrow(i,k,ithh), kind=rc) )
+
+           cNOxold = real(xrow(i,k,itnx), kind=rc) / &
+                     ( real(xrow(i,k,itn1), kind=rc) + &
+                       real(xrow(i,k,itn2), kind=rc) + &
+                       real(xrow(i,k,itn3), kind=rc) + &
+                       2.0_rc*real(xrow(i,k,itn4), kind=rc) )
+
+           cClOxold = real(xrow(i,k,itc9), kind=rc) / &
+                      ( real(xrow(i,k,itc1), kind=rc) + &
+                        real(xrow(i,k,itc3), kind=rc) + &
+                        real(xrow(i,k,itc6), kind=rc) + &
+                        real(xrow(i,k,itoc), kind=rc) + &
+                        2.0_rc*(real(xrow(i,k,itc2), kind=rc) + &
+                                real(xrow(i,k,itc5), kind=rc)) )
+
+           cBrOxold = real(xrow(i,k,itbx), kind=rc) / &
+                      ( real(xrow(i,k,itbr), kind=rc) + &
+                        real(xrow(i,k,itbo), kind=rc) + &
+                        real(xrow(i,k,itob), kind=rc) + &
+                        real(xrow(i,k,itbc), kind=rc) + &
+                        real(xrow(i,k,itbn), kind=rc) )
+
+           an2(1,i,k)  = real(xrow(i,k,itoo), kind=rc)*cOxold   !O(3P)
+           an2(2,i,k)  = real(xrow(i,k,ito3), kind=rc)*cOxold   !O3
+           an2(3,i,k)  = real(xrow(i,k,ito1), kind=rc)*cOxold   !O(1D)
+           an2(4,i,k)  = real(xrow(i,k,ith0), kind=rc)*cHOxold  !atomic H
+           an2(5,i,k)  = real(xrow(i,k,ith1), kind=rc)*cHOxold  !OH
+           an2(6,i,k)  = real(xrow(i,k,ith2), kind=rc)*cHOxold  !HO2
+           an2(7,i,k)  = real(xrow(i,k,itn7), kind=rc)          !HNO4
+           an2(8,i,k)  = real(xrow(i,k,itn1), kind=rc)*cNOxold  !NO
+           an2(9,i,k)  = real(xrow(i,k,itn2), kind=rc)*cNOxold  !NO2
+           an2(10,i,k) = real(xrow(i,k,itn3), kind=rc)*cNOxold  !NO3
+           an2(11,i,k) = real(xrow(i,k,itn4), kind=rc)*cNOxold  !N2O5
+           an2(12,i,k) = real(xrow(i,k,itc1), kind=rc)*cClOxold !Cl
+           an2(13,i,k) = real(xrow(i,k,itc3), kind=rc)*cClOxold !ClO
+           an2(14,i,k) = real(xrow(i,k,itc4), kind=rc)          !ClONO2
+           an2(15,i,k) = real(xrow(i,k,itc6), kind=rc)*cClOxold !HOCl
+           an2(16,i,k) = real(xrow(i,k,itc7), kind=rc)          !HCl
+           an2(17,i,k) = real(xrow(i,k,itc5), kind=rc)*cClOxold !Cl2O2
+           an2(18,i,k) = real(xrow(i,k,itc2), kind=rc)*cClOxold !Cl2
+           an2(19,i,k) = real(xrow(i,k,itoc), kind=rc)*cClOxold !OClO
+           an2(20,i,k) = real(xrow(i,k,itbr), kind=rc)*cBrOxold !Br
+           an2(21,i,k) = real(xrow(i,k,itbo), kind=rc)*cBrOxold !BrO
+           an2(22,i,k) = real(xrow(i,k,itbc), kind=rc)*cBrOxold !BrCl
+           an2(23,i,k) = real(xrow(i,k,itbn), kind=rc)*cBrOxold !BrONO2
+           an2(24,i,k) = real(xrow(i,k,ithb), kind=rc)          !HBr
+           an2(25,i,k) = real(xrow(i,k,itob), kind=rc)*cBrOxold !HOBr
+           an2(26,i,k) = real(xrow(i,k,itm2), kind=rc)          !CH3O2
+           an2(27,i,k) = real(xrow(i,k,itt6), kind=rc)          !H2O
+           an2(28,i,k) = real(xrow(i,k,itn5), kind=rc)          !HNO3
+           an2(29,i,k) = real(xrow(i,k,ithh), kind=rc)*cHOxold  !H2O2
+           an2(30,i,k) = real(xrow(i,k,itt5), kind=rc)          !N2O
+           an2(31,i,k) = real(xrow(i,k,itmm), kind=rc)          !CH4
+           an2(32,i,k) = real(xrow(i,k,itha), kind=rc)          !CH2O
+           an2(33,i,k) = real(xrow(i,k,itmh), kind=rc)          !CH3OOH
+           an2(34,i,k) = real(xrow(i,k,itco), kind=rc)          !CO
+           an2(35,i,k) = real(xrow(i,k,ithd), kind=rc)          !H2
+           an2(36,i,k) = real(xrow(i,k,itf1), kind=rc)          !CFC-11
+           an2(37,i,k) = real(xrow(i,k,itf2), kind=rc)          !CFC-12
+           an2(38,i,k) = real(xrow(i,k,itf3), kind=rc)          !CCl4
+           an2(39,i,k) = real(xrow(i,k,itf4), kind=rc)          !CH3CCl3
+           an2(40,i,k) = real(xrow(i,k,itf5), kind=rc)          !HCFC-22
+           an2(41,i,k) = real(xrow(i,k,itf6), kind=rc)          !CH3Cl
+           an2(42,i,k) = real(xrow(i,k,itcb), kind=rc)          !CH3Br
+           an2(43,i,k) = real(xrow(i,k,itbf), kind=rc)          !CHBr3
+           an2(44,i,k) = real(xrow(i,k,itdb), kind=rc)          !CH2Br2
          enddo
        enddo
      endif
 
+  else
+     !
+     ! For imode>0, put an2 species back into xrow
+     !
      do k = 1, ilev
-       do i = il1, il2
-         cOxold   = qO3(i,k) + qO3P(i,k) + qO1D(i,k)
-         cHOxold  = qH(i,k) + qOH(i,k) + qHO2(i,k) + 2.0_rc*qH2O2(i,k)
-         cNOxold  = qNO(i,k) + qNO2(i,k) + qNO3(i,k) + 2.0_rc*qN2O5(i,k)
-         cClOxold = qClO(i,k) + qHOCl(i,k) + qCl(i,k) + qOClO(i,k)   &
-                  + 2.0_rc*(qCl2(i,k) + qCl2O2(i,k))
-         cBrOxold = qBrO(i,k) + qHOBr(i,k) + qBr(i,k) + qBrCl(i,k) + qBrONO2(i,k)
-
-         ! Add conditionals to avoid possible division by zero
-         if (cOxold > 0.0_rc) then
-            cOxold   = qOx(i,k) / cOxold
-         else
-            cOxold   = 1.0_rc
-         end if
-         if (cHOxold > 0.0_rc) then
-            cHOxold  = qHOx(i,k) / cHOxold
-         else
-            cHOxold   = 1.0_rc
-         end if
-         if (cNOxold > 0.0_rc) then
-            cNOxold  = qNOx(i,k) / cNOxold
-         else
-            cNOxold   = 1.0_rc
-         end if
-         if (cClOxold > 0.0_rc) then
-            cClOxold = qClOx(i,k) / cClOxold
-         else
-            cClOxold   = 1.0_rc
-         end if
-         if (cBrOxold > 0.0_rc) then
-            cBrOxold = qBrOx(i,k) / cBrOxold
-         else
-            cBrOxold   = 1.0_rc
-         end if
-
-         an2(1,i,k)  = qO3P(i,k)*cOxold
-         an2(2,i,k)  = qO3(i,k)*cOxold
-         an2(3,i,k)  = qO1D(i,k)*cOxold
-         an2(4,i,k)  = qH(i,k)*cHOxold
-         an2(5,i,k)  = qOH(i,k)*cHOxold
-         an2(6,i,k)  = qHO2(i,k)*cHOxold
-         an2(7,i,k)  = qHNO4(i,k)
-         an2(8,i,k)  = qNO(i,k)*cNOxold
-         an2(9,i,k)  = qNO2(i,k)*cNOxold
-         an2(10,i,k) = qNO3(i,k)*cNOxold
-         an2(11,i,k) = qN2O5(i,k)*cNOxold
-         an2(12,i,k) = qCl(i,k)*cClOxold
-         an2(13,i,k) = qClO(i,k)*cClOxold
-         an2(14,i,k) = qClONO2(i,k)
-         an2(15,i,k) = qHOCl(i,k)*cClOxold
-         an2(16,i,k) = qHCl(i,k)
-         an2(17,i,k) = qCl2O2(i,k)*cClOxold
-         an2(18,i,k) = qCl2(i,k)*cClOxold
-         an2(19,i,k) = qOClO(i,k)*cClOxold
-         an2(20,i,k) = qBr(i,k)*cBrOxold
-         an2(21,i,k) = qBrO(i,k)*cBrOxold
-         an2(22,i,k) = qBrCl(i,k)*cBrOxold
-         an2(23,i,k) = qBrONO2(i,k)*cBrOxold
-         an2(24,i,k) = qHBr(i,k)
-         an2(25,i,k) = qHOBr(i,k)*cBrOxold
-         an2(26,i,k) = qCH3O2(i,k)
-         an2(27,i,k) = qH2O(i,k)
-         an2(28,i,k) = qHNO3(i,k)
-         an2(29,i,k) = qH2O2(i,k)*cHOxold
-         an2(30,i,k) = qN2O(i,k)
-         an2(31,i,k) = qCH4(i,k)
-         an2(32,i,k) = qCH2O(i,k)
-         an2(33,i,k) = qCH3OOH(i,k)
-         an2(34,i,k) = qCO(i,k)
-         an2(35,i,k) = qH2(i,k)
-         an2(36,i,k) = qCFC11(i,k)
-         an2(37,i,k) = qCFC12(i,k)
-         an2(38,i,k) = qCCl4(i,k)
-         an2(39,i,k) = qCH3CCl3(i,k)
-         an2(40,i,k) = qHCFC22(i,k)
-         an2(41,i,k) = qCH3Cl(i,k)
-         an2(42,i,k) = qCH3Br(i,k)
-         an2(43,i,k) = qCHBr3(i,k)
-         an2(44,i,k) = qCH2Br2(i,k)
+        do i = il1, il2
+           xrow(i,k,itoo) = real(an2(1,i,k))
+           xrow(i,k,ito3) = real(an2(2,i,k))
+           xrow(i,k,ito1) = real(an2(3,i,k))
+           xrow(i,k,ith0) = real(an2(4,i,k))
+           xrow(i,k,ith1) = real(an2(5,i,k))
+           xrow(i,k,ith2) = real(an2(6,i,k))
+           xrow(i,k,itn7) = real(an2(7,i,k))
+           xrow(i,k,itn1) = real(an2(8,i,k))
+           xrow(i,k,itn2) = real(an2(9,i,k))
+           xrow(i,k,itn3) = real(an2(10,i,k))
+           xrow(i,k,itn4) = real(an2(11,i,k))
+           xrow(i,k,itc1) = real(an2(12,i,k))
+           xrow(i,k,itc3) = real(an2(13,i,k))
+           xrow(i,k,itc4) = real(an2(14,i,k))
+           xrow(i,k,itc6) = real(an2(15,i,k))
+           xrow(i,k,itc7) = real(an2(16,i,k))
+           xrow(i,k,itc5) = real(an2(17,i,k))
+           xrow(i,k,itc2) = real(an2(18,i,k))
+           xrow(i,k,itoc) = real(an2(19,i,k))
+           xrow(i,k,itbr) = real(an2(20,i,k))
+           xrow(i,k,itbo) = real(an2(21,i,k))
+           xrow(i,k,itbc) = real(an2(22,i,k))
+           xrow(i,k,itbn) = real(an2(23,i,k))
+           xrow(i,k,ithb) = real(an2(24,i,k))
+           xrow(i,k,itob) = real(an2(25,i,k))
+           xrow(i,k,itm2) = real(an2(26,i,k))
+           xrow(i,k,itt6) = real(an2(27,i,k))
+           xrow(i,k,itn5) = real(an2(28,i,k))
+           xrow(i,k,ithh) = real(an2(29,i,k))
+           xrow(i,k,itt5) = real(an2(30,i,k))
+           xrow(i,k,itmm) = real(an2(31,i,k))
+           xrow(i,k,itha) = real(an2(32,i,k))
+           xrow(i,k,itmh) = real(an2(33,i,k))
+           xrow(i,k,itco) = real(an2(34,i,k))
+           xrow(i,k,ithd) = real(an2(35,i,k))
+           xrow(i,k,itf1) = real(an2(36,i,k))
+           xrow(i,k,itf2) = real(an2(37,i,k))
+           xrow(i,k,itf3) = real(an2(38,i,k))
+           xrow(i,k,itf4) = real(an2(39,i,k))
+           xrow(i,k,itf5) = real(an2(40,i,k))
+           xrow(i,k,itf6) = real(an2(41,i,k))
+           xrow(i,k,itcb) = real(an2(42,i,k))
+           xrow(i,k,itbf) = real(an2(43,i,k))
+           xrow(i,k,itdb) = real(an2(44,i,k))
+           !
+           ! advected families
+           !
+           xrow(i,k,itox) = real(an2(1,i,k) + an2(2,i,k) + an2(3,i,k))
+           xrow(i,k,ithx) = real(an2(4,i,k) + an2(5,i,k) + an2(6,i,k) + &
+                                 2.0_rc*an2(29,i,k))
+           xrow(i,k,itnx) = real(an2(8,i,k) + an2(9,i,k) + an2(10,i,k) + &
+                                  2.0_rc*an2(11,i,k))
+           xrow(i,k,itc9) = real(an2(12,i,k) + an2(13,i,k) + an2(15,i,k) + &
+                                 2.0_rc*(an2(17,i,k) + an2(18,i,k)) + &
+                                 an2(19,i,k))
+           xrow(i,k,itbx) = real(an2(20,i,k) + an2(21,i,k) + an2(22,i,k) + &
+                                 an2(23,i,k) + an2(25,i,k))
        enddo
      enddo
 
-  else
-
-     do k = 1, ilev
-       do i = il1, il2
-         qO3P(i,k)     = an2(1,i,k)
-         qO3(i,k)      = an2(2,i,k)
-         qO1D(i,k)     = an2(3,i,k)
-         qH(i,k)       = an2(4,i,k)
-         qOH(i,k)      = an2(5,i,k)
-         qHO2(i,k)     = an2(6,i,k)
-         qHNO4(i,k)    = an2(7,i,k)
-         qNO(i,k)      = an2(8,i,k)
-         qNO2(i,k)     = an2(9,i,k)
-         qNO3(i,k)     = an2(10,i,k)
-         qN2O5(i,k)    = an2(11,i,k)
-         qCL(i,k)      = an2(12,i,k)
-         qCLO(i,k)     = an2(13,i,k)
-         qClONO2(i,k)  = an2(14,i,k)
-         qHOCl(i,k)    = an2(15,i,k)
-         qHCl(i,k)     = an2(16,i,k)
-         qCL2O2(i,k)   = an2(17,i,k)
-         qCl2(i,k)     = an2(18,i,k)
-         qOClO(i,k)    = an2(19,i,k)
-         qBr(i,k)      = an2(20,i,k)
-         qBrO(i,k)     = an2(21,i,k)
-         qBrCl(i,k)    = an2(22,i,k)
-         qBrONO2(i,k)  = an2(23,i,k)
-         qHBr(i,k)     = an2(24,i,k)
-         qHOBr(i,k)    = an2(25,i,k)
-         qCH3O2(i,k)   = an2(26,i,k)
-         qH2O(i,k)     = an2(27,i,k)
-         qHNO3(i,k)    = an2(28,i,k)
-         qH2O2(i,k)    = an2(29,i,k)
-         qN2O(i,k)     = an2(30,i,k)
-         qCH4(i,k)     = an2(31,i,k)
-         qCH2O(i,k)    = an2(32,i,k)
-         qCH3OOH(i,k)  = an2(33,i,k)
-         qCO(i,k)      = an2(34,i,k)
-         qH2(i,k)      = an2(35,i,k)
-         qCFC11(i,k)   = an2(36,i,k)
-         qCFC12(i,k)   = an2(37,i,k)
-         qCCl4(i,k)    = an2(38,i,k)
-         qCH3CCl3(i,k) = an2(39,i,k)
-         qHCFC22(i,k)  = an2(40,i,k)
-         qCH3Cl(i,k)   = an2(41,i,k)
-         qCH3Br(i,k)   = an2(42,i,k)
-         qCHBr3(i,k)   = an2(43,i,k)
-         qCH2Br2(i,k)  = an2(44,i,k)
-
-         qOx(i,k)   = qO3(i,k) + qO3P(i,k) + qO1D(i,k)
-         qHOx(i,k)  = qH(i,k) + qOH(i,k) + qHO2(i,k) + 2.0_rc*qH2O2(i,k)
-         qNOx(i,k)  = qNO(i,k) + qNO2(i,k) + qNO3(i,k) + 2.0_rc*qN2O5(i,k)
-         qClOx(i,k) = qCl(i,k) + qClO(i,k) + 2.0_rc*(qCl2O2(i,k) + qCl2(i,k)) &
-                    + qHOCl(i,k) + qOClO(i,k)
-         qBrOx(i,k) = qBr(i,k) + qBrO(i,k) + qBrONO2(i,k) + qBrCl(i,k) + qHOBr(i,k)
-
-       enddo   ! end loop over i=il1,il2
-     enddo  ! end loop over k=1,ilev
-
-     ! Convert species molecules/cm^3 back to volume mixing ratio, while re-assigning back to xrow
-     do k = 1, ilev
-        do i = il1, il2
-           xrow(i,k,itox)   = real(max(qOx     (i,k) / airrow(i,k), qcpmin))
-           xrow(i,k,itnx)   = real(max(qNOx    (i,k) / airrow(i,k), qcpmin))
-           xrow(i,k,itc9)   = real(max(qClOx   (i,k) / airrow(i,k), qcpmin))
-           xrow(i,k,itbx)   = real(max(qBrOx   (i,k) / airrow(i,k), qcpmin))
-           xrow(i,k,itn5)   = real(max(qHNO3   (i,k) / airrow(i,k), qcpmin))
-           xrow(i,k,ithx)   = real(max(qHOx    (i,k) / airrow(i,k), qcpmin))
-           xrow(i,k,itn7)   = real(max(qHNO4   (i,k) / airrow(i,k), qcpmin))
-           xrow(i,k,itt5)   = real(max(qN2O    (i,k) / airrow(i,k), qcpmin))
-           xrow(i,k,ithb)   = real(max(qHBr    (i,k) / airrow(i,k), qcpmin))
-           xrow(i,k,itmm)   = real(max(qCH4    (i,k) / airrow(i,k), qcpmin))
-           xrow(i,k,itco)   = real(max(qCO     (i,k) / airrow(i,k), qcpmin))
-           xrow(i,k,itha)   = real(max(qCH2O   (i,k) / airrow(i,k), qcpmin))
-           xrow(i,k,itmh)   = real(max(qCH3OOH (i,k) / airrow(i,k), qcpmin))
-           xrow(i,k,ithd)   = real(max(qH2     (i,k) / airrow(i,k), qcpmin))
-           xrow(i,k,itc7)   = real(max(qHCl    (i,k) / airrow(i,k), qcpmin))
-           xrow(i,k,itc4)   = real(max(qClONO2 (i,k) / airrow(i,k), qcpmin))
-           xrow(i,k,itf1)   = real(max(qCFC11  (i,k) / airrow(i,k), qcpmin))
-           xrow(i,k,itf2)   = real(max(qCFC12  (i,k) / airrow(i,k), qcpmin))
-           xrow(i,k,itf3)   = real(max(qCCl4   (i,k) / airrow(i,k), qcpmin))
-           xrow(i,k,itf4)   = real(max(qCH3CCl3(i,k) / airrow(i,k), qcpmin))
-           xrow(i,k,itf5)   = real(max(qHCFC22 (i,k) / airrow(i,k), qcpmin))
-           xrow(i,k,itf6)   = real(max(qCH3Cl  (i,k) / airrow(i,k), qcpmin))
-           xrow(i,k,itcb)   = real(max(qCH3Br  (i,k) / airrow(i,k), qcpmin))
-           xrow(i,k,itbf)   = real(max(qCHBr3  (i,k) / airrow(i,k), qcpmin))
-           xrow(i,k,itdb)   = real(max(qCH2Br2 (i,k) / airrow(i,k), qcpmin))
-           xrow(i,k,ito1)   = real(max(qO1D    (i,k) / airrow(i,k), qcpmin))
-           xrow(i,k,itoo)   = real(max(qO3P    (i,k) / airrow(i,k), qcpmin))
-           xrow(i,k,ito3)   = real(max(qO3     (i,k) / airrow(i,k), qcpmin))
-           xrow(i,k,itn1)   = real(max(qNO     (i,k) / airrow(i,k), qcpmin))
-           xrow(i,k,itn2)   = real(max(qNO2    (i,k) / airrow(i,k), qcpmin))
-           xrow(i,k,itn3)   = real(max(qNO3    (i,k) / airrow(i,k), qcpmin))
-           xrow(i,k,itn4)   = real(max(qN2O5   (i,k) / airrow(i,k), qcpmin))
-           xrow(i,k,itc1)   = real(max(qCl     (i,k) / airrow(i,k), qcpmin))
-           xrow(i,k,itc6)   = real(max(qHOCl   (i,k) / airrow(i,k), qcpmin))
-           xrow(i,k,itoc)   = real(max(qOClO   (i,k) / airrow(i,k), qcpmin))
-           xrow(i,k,itc3)   = real(max(qClO    (i,k) / airrow(i,k), qcpmin))
-           xrow(i,k,itc5)   = real(max(qCl2O2  (i,k) / airrow(i,k), qcpmin))
-           xrow(i,k,itbr)   = real(max(qBr     (i,k) / airrow(i,k), qcpmin))
-           xrow(i,k,itbo)   = real(max(qBrO    (i,k) / airrow(i,k), qcpmin))
-           xrow(i,k,itob)   = real(max(qHOBr   (i,k) / airrow(i,k), qcpmin))
-           xrow(i,k,itbc)   = real(max(qBrCl   (i,k) / airrow(i,k), qcpmin))
-           xrow(i,k,itbn)   = real(max(qBrONO2 (i,k) / airrow(i,k), qcpmin))
-           xrow(i,k,itt6)   = real(max(qH2O    (i,k) / airrow(i,k), qcpmin))
-           xrow(i,k,ith0)   = real(max(qH      (i,k) / airrow(i,k), qcpmin))
-           xrow(i,k,ithh)   = real(max(qH2O2   (i,k) / airrow(i,k), qcpmin))
-           xrow(i,k,ith1)   = real(max(qOH     (i,k) / airrow(i,k), qcpmin))
-           xrow(i,k,ith2)   = real(max(qHO2    (i,k) / airrow(i,k), qcpmin))
-           xrow(i,k,itm2)   = real(max(qCH3O2  (i,k) / airrow(i,k), qcpmin))
-           xrow(i,k,itc2)   = real(max(qCl2    (i,k) / airrow(i,k), qcpmin))
-        end do
-     end do
   end if
 
   return

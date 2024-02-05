@@ -6,8 +6,7 @@
 
 subroutine evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
                    iclos,ishall,ilg,ilgg,il1,il2,ilev,msg,wst, &
-                   mscb,scheme_deep_conv)
-
+                   mscb,scheme_deep_conv,switch_shallow_convection)
   !-------------------------------------------------------------------------
   !     * calculates cloud-base mass flux in shallow cumulus cloud
   !     * ensemble and other parameters needed in subroutine transc.
@@ -51,7 +50,10 @@ subroutine evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
   
   ! Setting the deep convection scheme
   character(len=*), intent(in) :: scheme_deep_conv  !< String to switch the deep-convection scheme
-
+  !
+  ! * logical inputs
+  !
+  logical, intent(in) :: switch_shallow_convection
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -96,7 +98,13 @@ subroutine evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
     mb(il)    = 0.
     tvppbl(il) = 0.
     dpbl(il)  = 0.
-    iclos(il) = 1
+    if (switch_shallow_convection) then 
+      iclos(il) = 1
+    else
+      ! To turn off shallow convection it is simply forced 
+      ! that every grid cell had shallow convection occurrences
+      iclos(il) = 0
+    end if 
   end do ! loop 20
   !
   !     * put upper bound on pbl height.

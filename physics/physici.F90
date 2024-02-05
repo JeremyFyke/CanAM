@@ -15,7 +15,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,    &
                    qorow, xorow, qtg, ttg, xtg, utg, vtg,   &
                    sgj, shj, sgbj, shtj, dsgj, dshj,        &
                    radj, arearow, dlonrow, ivtau, dtadv,    &
-                   lev, il1, il2, ilgp, itrac, phys_arrays, &
+                   lev, il1, il2, ilgp, phys_arrays,        &
                    ! These are non-zero when gas-chem runs in MAM config
                    ihymrg, ihyfrc)
   !
@@ -602,7 +602,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,    &
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilgp !< physics "chained latitude" dimension \f$[unitless]\f$
-  integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer, intent(in) :: ivtau  !< Switch for type of stratospheric aerosol \f$[unitless]\f$
   integer, intent(in) :: jlat
   integer, intent(in) :: lev    !< Number of vertical levels plus 1 \f$[unitless]\f$
@@ -1018,7 +1017,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,    &
   call xtchem(phys_arrays, throw, qrow, xrow, pressg, dlonrow, radj, dshj, &
               shj, shtj1, atau, cszchem, o3phs, hno3phs, nh3phs, nh4phs,   &
               sgpp, depbrol, zclf, zmratep, zfsnow, zfrain, zmlwc, zfevap, &
-              clrfr, clrfs, zfsubl, ozchm, itrac, gmt, dtadv, saverad,     &
+              clrfr, clrfs, zfsubl, ozchm, gmt, dtadv, saverad,            &
               kount, il1, il2, lev)
 
   if (phys_diag%xprhsc) then
@@ -1073,7 +1072,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,    &
   call convection(phys_arrays, throw, qrow, urow, vrow, xrow, pressg, tfrow, prerow, &
                   dpog, dshj, shj, sgj, shtj, sgbj, rain, snow, rainls, depbrol,     &
                   gustrol, utendcv, vtendcv, ozchm, hno3phs, nh3phs, nh4phs,         &
-                  il1, il2, delt, dtadv, jlat, kount, itrac, lstag,                  &
+                  il1, il2, delt, dtadv, jlat, kount, lstag,                         &
                   saverad, save3hr, ishf, msg)
 !
 ! =============================================================================

@@ -3,7 +3,7 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine getrac4 (nf,trac,la,lm,ilev,lh,itrac,ntrac,ntraca, &
+subroutine getrac4 (nf,trac,la,lm,ilev,lh,ntrac,ntraca, &
                     indxa,latotal,lmtotal,lsrtotal)
   !
   !     * nov 03/03 - m.lazare.   new version based on getrac3, which
@@ -18,7 +18,6 @@ subroutine getrac4 (nf,trac,la,lm,ilev,lh,itrac,ntrac,ntraca, &
   use tracers_info_mod, only: modl_tracers
   implicit none
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
-  integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer, intent(in) :: la
   integer, intent(in) :: latotal
   integer, intent(in) :: lm
@@ -52,9 +51,6 @@ subroutine getrac4 (nf,trac,la,lm,ilev,lh,itrac,ntrac,ntraca, &
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
-
-  !--------------------------------------------------------------------------
-  if (itrac == 0) return
   !
   do na = 1,ntraca
     n = indxa(na)

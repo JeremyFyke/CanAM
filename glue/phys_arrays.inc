@@ -201,6 +201,7 @@ IF_BLOCK_END
   MKARR1DN(stmnrow,          stmnpak,              ILG                   , STMN, Daily minimum screen-level {2m} temperaure [K]                                         ,  p, 0, 1, )
   MKARR1DN(stmxrow,          stmxpak,              ILG                   , STMX, Daily maximum screen-level {2m} temperature [K]                                        ,  p, 0, 1, )
   MKARR1DN(strow,            stpak,                ILG                   ,   ST, Average screen level {2m} temperature [K]                                              ,  p, 0, 0, )
+  MKARR1DN(stdarow,          stdapak,              ILG                   , STDA, Average screen level {2m} dew point temperature [K]                                    ,  p, 0, 0, )
   MKARR1DN(surow,            supak,                ILG                   ,   SU, Average anemometer-level {10m} zonal wind [m/sec]                                      ,  p, 0, 0, )
   MKARR1DN(svrow,            svpak,                ILG                   ,   SV, Average anemometer-level {10m} meridional wind [m/sec]                                 ,  p, 0, 0, )
   MKARR1DN(swarow,           swapak,               ILG                   ,  SWA, Average anemometer-level {10m} wind amplitude [m/sec]                                  ,  p, 0, 0, )
@@ -271,6 +272,7 @@ IF_BLOCK_END
   MKARR1DN(tcdrol,           tcdpal,               ILG                   , TCDI, Instantaneous pressure at top of convection [Pa]                                       ,  v, 0, 0, )
   MKARR1DN(bcdrol,           bcdpal,               ILG                   , BCDI, Instantaneous pressure at bottom of convection [Pa]                                    ,  v, 0, 0, )
   MKARR1DN(strol,            stpal,                ILG                   ,  STL, Instantaneous screen level {2m} temperature [K]                                        ,  v, 0, 0, )
+  MKARR1DN(stdarol,          stdapal,              ILG                   , STDL, Instantaneous screen level {2m} dew point temperature [K]                              ,  v, 0, 0, )
   MKARR1DN(surol,            supal,                ILG                   ,  SUL, Instantaneous anemometer-level {10m} zonal wind [m/sec]                                ,  v, 0, 0, )
   MKARR1DN(svrol,            svpal,                ILG                   ,  SVL, Instantaneous anemometer-level {10m} meridional wind [m/sec]                           ,  v, 0, 0, )
   !
@@ -335,6 +337,7 @@ IF_BLOCK_END
   MKARR1DN(clwt3hrow,        clwt3hpak,            ILG                   , 3H30, Vertically integrated non-precipitating liquid water [Kg/m2]                           ,  p, 0, 0, )
   MKARR1DN(cict3hrow,        cict3hpak,            ILG                   , 3H31, Vertically integrated non-precipitating ice water [Kg/m2]                              ,  p, 0, 0, )
   MKARR1DN(pmsl3hrow,        pmsl3hpak,            ILG                   , 3H32, Sea-level pressure [Pa]                                                                ,  p, 0, 0, )
+  MKARR1DN(stda3hrow,        stda3hpak,            ILG                   , 3H33, Average screen level {2m} dew point temperature [K]                                    ,  p, 0, 0, )
   !
   !     * lakes.
   !

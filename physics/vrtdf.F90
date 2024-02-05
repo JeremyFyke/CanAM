@@ -10,10 +10,10 @@
  public :: vrtdf
 
  contains
- subroutine vrtdf(pa, xrow, qrow, throw, urow, vrow, tfrow, tsgb, utg, vtg,        &
-                  pressg, shj, shtj, sgj, sgbj, shtxkj, shxkj, dsgj, dshj, dpog,   &
-                  utendcv, utendgw, vtendcv, vtendgw, zclf, wsub,                  &
-                  zspd, qgrot, cdmrot, qgrow, cdm, qfsrol, hfsrol,                 &
+ subroutine vrtdf(pa, xrow, qrow, throw, urow, vrow, tfrow, tsgb, utg, vtg,      &
+                  pressg, shj, shtj, sgj, sgbj, shtxkj, shxkj, dsgj, dshj, dpog, &
+                  utendcv, utendgw, vtendcv, vtendgw, zclf, wsub,                &
+                  zspd, qgrot, cdmrot, qgrow, cdm, qfsrol, hfsrol,               &
                   iowat, iosic, saverad, savebeg, dtadv, il1, il2, ilg)
 !
   use agcm_types_mod,   only: phys_arrays_type

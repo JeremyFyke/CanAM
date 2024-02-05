@@ -40,7 +40,7 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   use chem_params_mod,   only : ihyfrc, ihymrg
 
 ! Dimensions that are defined in other modules
-  use psizes_19, only : ignd, nxloc
+  use psizes_19, only : nxloc
   use msizes,    only : ilev, ntrac, ntraca, ntracn
   implicit none
   !
@@ -93,7 +93,6 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   !     general variables:
   !
   integer :: i, k, l, n, nn !<
-  real :: tracp !<
   real :: rad2deg !<
   real :: dtadv !<
 
@@ -136,8 +135,6 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
 
   real :: xaddrol  (ni,nk-1,ntrac) !<
 
-  integer :: itrac
-
   !***********************************************************************
   !
   !----------------------------------------------------------------
@@ -168,9 +165,6 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
 
   call phystepinit(phys_arrays, ni, nk, trnch)
 
-  ! * set itrac to one, since always running with tracers.
-  itrac = 1
-
   ! Set the minimum concentration for the non-advected tracers
   if (kount == 0) then
      do n = 1, ntracn
@@ -200,7 +194,6 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   do i = 1,ni
     pressg(i) = d(p0_plus+i-1)
   end do
-
   !
   !     fill physics tracer array from advected and non-advected
   !     components in dynamic and permanent buses, respectively.
@@ -338,16 +331,14 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
       end do
     end do
   end do
-
   !
   !     perform physics calculations.
   !
-
   call physici(trnch, qg, tempg, xg, ug, vg, pressg, wg, qorow, xorow, &
                qtg, v(tphytd), xtg,  v(uphytd), v(vphytd),             &
                sgj, shj, sgbj, shtj, dsgj, dshj,                       &
                radj, arearow, deglon, ivtau, dtadv,                    &
-               nk, 1, ni, ni, itrac, phys_arrays,                      &
+               nk, 1, ni, ni, phys_arrays,                             &
                ! These are non-zero when gas-phase chemistry is active
                ihymrg, ihyfrc)
   !====================================================================
@@ -424,7 +415,6 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   end if
 
   return
-
   !
   !----------------------------------------------------------------
   !

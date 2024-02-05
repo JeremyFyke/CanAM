@@ -1059,7 +1059,6 @@
             !          * radiative transfer for this timestep and integration point.
             !
             if (rt_column_sample) then ! use samples already selected
-              write(*,*) 
               do k = 1, lay
                 do i = il1, il2
                   wclw(i,k) =  wclw_sample(i,k,icolumn) * dz(i,k)

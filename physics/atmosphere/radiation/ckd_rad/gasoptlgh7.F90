@@ -145,7 +145,7 @@ subroutine gasoptlgh7(taug, gwgh, dp, ib, ig, o3, q, co2, ch4, &
                  il1, il2, ilg, lay)
     !
     lc =  4
-    coeff1  => cl5csgh(:, :, ig)
+    coeff1 => cl5csgh(:, :, ig)
     coeff2 => cl5cfgh(:, :, ig)
     call tcontl2(taug, coeff1, coeff2, q, dp, dip, dt, lc, inpt, mcont, &
                  il1, il2, ilg, lay)
@@ -164,7 +164,7 @@ subroutine gasoptlgh7(taug, gwgh, dp, ib, ig, o3, q, co2, ch4, &
     !     very small.
     !----------------------------------------------------------------------
     !
-    if (ig <= 4) then
+    if (ig <= 3) then
       coeff1 => cl7h2ogh(:, :, ig)
       coeff2 => cl7co2gh(:, :, ig)
       call tline2a(taug, coeff1, coeff2, q, co2, dp, dip, dt, inpt, initaug, &

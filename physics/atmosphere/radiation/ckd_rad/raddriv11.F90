@@ -508,10 +508,10 @@
   !
   real, dimension(nbl) :: sfinptl
   integer, parameter, dimension(4) :: kgs = [9, 5, 8, 4]
-  integer, parameter, dimension(9) :: kgl = [1, 2, 4, 6, 3, 3, 6, 5, 5]
+  integer, parameter, dimension(9) :: kgl = [1, 2, 4, 6, 3, 3, 5, 5, 5]
   !     *  g points of very large optical depth, mostly affects higher regions
   integer, parameter, dimension(4) :: kgsgh = [3, 2, 4, 7]
-  integer, parameter, dimension(9) :: kglgh = [2, 0, 1, 4, 3, 0, 5, 2, 4]
+  integer, parameter, dimension(9) :: kglgh = [2, 0, 1, 4, 3, 0, 6, 2, 4]
   !
   !----------------------------------------------------------------------
   !     for hrcoef, 9.80665 / 1004.64 / 100 = 9.761357e-05, in (k / sec),

@@ -1,15 +1,16 @@
 # NOTE:
-#   - requires module load netcdf-fortran, PrgEnv-intel on banting
-FC = ftn
-LD = ftn
-OPTIMIZATION_LVL ?= 0
+FC = ifort 
+LD = ifort
+OPTIMIZATION_LVL ?= 0 
 
-INCLUDE_FLAGS =
-LDFLAGS =
+INCLUDE_FLAGS =  -I/fs/ssm/main/opt/hdf5-netcdf4/master/netcdf-fortran_4.4.5-inteloneapi-2022.1.2-serial-static_rhel-8-amd64-64/include
+LDFLAGS = -L/fs/ssm/main/opt/hdf5-netcdf4/master/netcdf-fortran_4.4.5-inteloneapi-2022.1.2-serial-static_rhel-8-amd64-64/lib -lnetcdff  -lnetcdf -lnetcdf -lhdf5_hl -lhdf5 -lsz -lz -lcurl -lm
 
 # create FFLAGS depending on debug/optimization settings
-FFLAGS_DEBUG = -g -O0 -traceback
-FFLAGS_OPT = -O2 -xHost
+!FFLAGS_DEBUG = -g -O0 -traceback
+!FFLAGS_OPT = -O2 -xHost
+FFLAGS_DEBUG = -g -O0  -traceback -qmkl -fpp -Qoption,link,--noinhibit-exec -list -static-intel  -assume buffered_stdout,protect_parens -convert big_endian -threads -debug full -check all -fpe0
+FFLAGS_OPT = -g  -traceback -qmkl -fpp -Qoption,link,--noinhibit-exec -list -static-intel -assume buffered_stdout,protect_parens -convert big_endian -threads -O2 -mp1 -xCORE-AVX512 -align array64byte
 FFLAGS =
 ifeq ($(OPTIMIZATION_LVL),0)
 FFLAGS += $(FFLAGS_DEBUG)

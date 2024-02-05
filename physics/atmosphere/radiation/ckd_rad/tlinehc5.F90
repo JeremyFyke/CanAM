@@ -3,7 +3,7 @@
 !!
 !! @author Jiangnan Li
 !
-subroutine tlinehc5(taug, coef1u, coef1d, coef2u, coef2d, q, co2, &
+subroutine tlinehc5(taug, coef2u, coef1d, coef2d, q, co2, &
                     dp, dip, dir, dt, inptr, inpt, il1, il2, ilg, lay)
   !
   !     * JUN 18,2021 - J.LI.     FOR NEW CKD
@@ -28,11 +28,6 @@ subroutine tlinehc5(taug, coef1u, coef1d, coef2u, coef2d, q, co2, &
   integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
   !
   real, intent(inout), dimension(ilg,lay) :: taug !< Gas optical thickness \f$[1]\f$
-  real, intent(in), dimension(5,13) :: coef1u !< Polynomial coefficients for H2O by alternate sorting
-                                              !! \f$[cm^2/gram,cm^2/gram K^{-1},cm^2/gram
-                                              !! K^{-2},cm^2/gram K^{-3},cm^2/gram K^{-4}]\f$
-                                              !! \f$[0,K^{-1},K^{-2},K^{-3},K^{-4}]\f$
-
   real, intent(in), dimension(5,8,7) :: coef1d !< Polynomial coefficients for H2O by direct mapping
                                                !! \f$[cm^2/gram,cm^2/gram K^{-1},cm^2/gram
                                                !! K^{-2},cm^2/gram K^{-3},cm^2/gram K^{-4}]\f$
@@ -110,35 +105,27 @@ subroutine tlinehc5(taug, coef1u, coef1d, coef2u, coef2d, q, co2, &
   do k = 1, lay
     if (inpt(1,k) < 950) then
       do i = il1, il2
+        m =  inpt(i,k)
+        n =  m + 1
         if (m <= 13) then
-          m =  inpt(i,k)
-          n =  m + 1
           if (m > 0) then
-            x1  =  coef1u(1,m) + dt(i,k) * (coef1u(2,m) + dt(i,k) * &
-                  (coef1u(3,m) + dt(i,k) * (coef1u(4,m) + &
-                   dt(i,k) * coef1u(5,m))))
             y1  =  coef2u(1,m) + dt(i,k) * (coef2u(2,m) + dt(i,k) * &
                   (coef2u(3,m) + dt(i,k) * (coef2u(4,m) + &
                    dt(i,k) * coef2u(5,m))))
           else
-            x1  =  0.0
             y1  =  0.0
           endif
           if (m < 13) then
-            x2  =  coef1u(1,n) + dt(i,k) * (coef1u(2,n) + dt(i,k) * &
-                  (coef1u(3,n) + dt(i,k) * (coef1u(4,n) + &
-                   dt(i,k) * coef1u(5,n))))
             y2  =  coef2u(1,n) + dt(i,k) * (coef2u(2,n) + dt(i,k) * &
                   (coef2u(3,n) + dt(i,k) * (coef2u(4,n) + &
                    dt(i,k) * coef2u(5,n))))
           else
-            x2  =  coef1u(1,13) + dt(i,k) * (coef1u(2,13) + dt(i,k) * &
-                  (coef1u(3,13) + dt(i,k) * (coef1u(4,13) + &
-                   dt(i,k) * coef1u(5,13))))
             y2  =  coef2u(1,13) + dt(i,k) * (coef2u(2,13) + dt(i,k) * &
                   (coef2u(3,13) + dt(i,k) * (coef2u(4,13) + &
                    dt(i,k) * coef2u(5,13))))
           end if
+          x1    =  0.0
+          x2    =  0.0
         else
           j     =  m - 13
           n     =  j + 1
@@ -218,31 +205,23 @@ subroutine tlinehc5(taug, coef1u, coef1d, coef2u, coef2d, q, co2, &
       do i = il1, il2
         if (m <= 13) then
           if (m > 0) then
-            x1  =  coef1u(1,m) + dt(i,k) * (coef1u(2,m) + dt(i,k) * &
-                  (coef1u(3,m) + dt(i,k) * (coef1u(4,m) + &
-                   dt(i,k) * coef1u(5,m))))
             y1  =  coef2u(1,m) + dt(i,k) * (coef2u(2,m) + dt(i,k) * &
                   (coef2u(3,m) + dt(i,k) * (coef2u(4,m) + &
-                   dt(i,k) * coef2u(5,m))))        
+                   dt(i,k) * coef2u(5,m))))
           else
-            x1  =  0.0
             y1  =  0.0
           endif
           if (m < 13) then
-            x2  =  coef1u(1,n) + dt(i,k) * (coef1u(2,n) + dt(i,k) * &
-                  (coef1u(3,n) + dt(i,k) * (coef1u(4,n) + &
-                   dt(i,k) * coef1u(5,n))))
             y2  =  coef2u(1,n) + dt(i,k) * (coef2u(2,n) + dt(i,k) * &
                   (coef2u(3,n) + dt(i,k) * (coef2u(4,n) + &
-                   dt(i,k) * coef2u(5,n))))      
+                   dt(i,k) * coef2u(5,n))))
           else
-            x2  =  coef1u(1,13) + dt(i,k) * (coef1u(2,13) + dt(i,k) * &
-                  (coef1u(3,13) + dt(i,k) * (coef1u(4,13) + &
-                   dt(i,k) * coef1u(5,13))))
             y2  =  coef2u(1,13) + dt(i,k) * (coef2u(2,13) + dt(i,k) * &
                   (coef2u(3,13) + dt(i,k) * (coef2u(4,13) + &
-                   dt(i,k) * coef2u(5,13))))      
+                   dt(i,k) * coef2u(5,13))))
           end if
+          x1    =  0.0
+          x2    =  0.0
         else
           j     =  m - 13
           n     =  j + 1

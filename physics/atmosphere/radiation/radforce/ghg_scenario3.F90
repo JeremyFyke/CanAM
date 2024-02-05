@@ -326,6 +326,7 @@ subroutine ghg_scenario3(nrf, solar_c_t, rmco2, rmch4, rmn2o, rmf11, rmf12, &
       call xit('ghg_scenario', - 6)
     end if
   else if (trim(adjustl(rf_scenario)) == 'TEST' .or. &
+          trim(adjustl(rf_scenario)) == 'RT_TEST' .or. &  
           trim(adjustl(rf_scenario)) == 'VOL' .or. &
           trim(adjustl(rf_scenario)) == 'GHAN') then
     if (nrf == 1) then

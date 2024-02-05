@@ -39,14 +39,13 @@ subroutine gasoptl8(taug, gw, dp, ib, ig, o3, q, co2, ch4, an2o, &
   !----------------------------------------------------------------------
  use ckdlw5, only : gwl1, cl1h2o, cl1co2, cl1n2o, &
                     gwl2, cl2h2o, cl2cs, cl2cf, &
-                    gwl3, cl3h2o, &
+                    gwl3, cl3h2o, cl3cs, cl3cf, &
                     gwl4, cl4h2o, cl4n2o, cl4ch4, cl4f12, cl4cs, cl4cf, &
                     gwl5, cl5h2o, cl5o3, cl5co2, cl5f11, cl5f12, cl5cs, cl5cf, &
                     gwl6, cl6h2o, cl6co2, cl6f11, cl6f12, cl6cs, cl6cf, &
-                    gwl7, cl7h2ou, cl7h2od, cl7co2u, cl7co2d, cl7cs, cl7cf, cl7n2o, cl7o3, &
+                    gwl7, cl7co2u, cl7h2od, cl7co2d, cl7cs, cl7cf, cl7n2o, cl7o3, &
                     gwl8, cl8h2o, cl8cs, cl8cf, &
-                    gwl9, cl9h2o
-
+                    gwl9, cl9h2o, cl9cs, cl9cf
 
   implicit none
   real, intent(inout) :: gw
@@ -146,6 +145,14 @@ subroutine gasoptl8(taug, gw, dp, ib, ig, o3, q, co2, ch4, an2o, &
     coeff1 => cl3h2o(:, :, ig)
     call tline1a(taug, coeff1, q, dp, dip, dt, inpt, initaug, il1, il2, ilg, lay)
     !
+    if (ig <= 3) then
+      lc =  4
+      coeff1 => cl3cs(:, :, ig)
+      coeff2 => cl3cf(:, :, ig)
+      call tcontl2(taug, coeff1, coeff2, q, dp, dip, dt, lc, inpt, mcont, &
+                   il1, il2, ilg, lay)
+    end if
+
     gw =  gwl3(ig)
     !
   else if (ib == 4) then
@@ -249,11 +256,10 @@ subroutine gasoptl8(taug, gw, dp, ib, ig, o3, q, co2, ch4, an2o, &
     !     o3 effect is simply added
     !----------------------------------------------------------------------
     !
-    coeff1 => cl7h2ou(:, :, ig)
-    coeff2 => cl7co2u(:, :, ig)
+    coeff1 => cl7co2u(:, :, ig)
     coeff4 => cl7h2od(:, :, :, ig)
     coeff5 => cl7co2d(:, :, :, ig)
-    call tlinehc5(taug, coeff1, coeff4, coeff2, coeff5, q, co2, dp, dip, &
+    call tlinehc5(taug, coeff1, coeff4, coeff5, q, co2, dp, dip, &
                   dir, dt, inptr, inpt, il1, il2, ilg, lay)
     !
     coeff4 => cl7cs(:, :, :, ig)
@@ -265,13 +271,11 @@ subroutine gasoptl8(taug, gw, dp, ib, ig, o3, q, co2, ch4, an2o, &
     !     simply add the o3 and n2o effect
     !----------------------------------------------------------------------
     !
-    if (ig <= 5) then
-      initaug = 1
-      coeff1 => cl7n2o(:, :, ig)
-      coeff2 => cl7o3(:,:,ig)
-      call tline2a(taug, coeff1, coeff2,  an2o, o3, dp, dip, dt, inpt, initaug, &
-                   il1, il2, ilg, lay)
-    end if
+    initaug = 1
+    coeff1 => cl7n2o(:, :, ig)
+    coeff2 => cl7o3(:, :, ig)
+    call tline2a(taug, coeff1, coeff2,  an2o, o3, dp, dip, dt, inpt, initaug, &
+                 il1, il2, ilg, lay)
     !
     gw =  gwl7(ig)
     !
@@ -304,6 +308,14 @@ subroutine gasoptl8(taug, gw, dp, ib, ig, o3, q, co2, ch4, an2o, &
     initaug = 2
     coeff1  => cl9h2o(:, :, ig)
     call tline1a(taug, coeff1, q, dp, dip, dt, inpt, initaug, il1, il2, ilg, lay)
+    !
+    if (ig <= 2) then
+      lc =  4
+      coeff1 => cl9cs(:, :, ig)
+      coeff2 => cl9cf(:, :, ig)
+      call tcontl2(taug, coeff1, coeff2, q, dp, dip, dt, lc, inpt, mcont, &
+                   il1, il2, ilg, lay)
+    end if
     !
     gw =  gwl9(ig)
     !

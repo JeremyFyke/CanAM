@@ -58,7 +58,7 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
   real, dimension(ilg,ilev) :: weight	! fraction of total fire emissions in each vertical layer
   real, dimension(ilev)     :: weight_f ! sum of weighting factors for normalization
   real, dimension(ilg)      :: tsurf	! surface temperature
-
+  real :: temp, tmpmin
 
  ! start with surface to ~2 km lapse: 
  ref1 = ilev  ! index of the surface level
@@ -168,7 +168,7 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
                
 
 !/* 3.e. Calculate total energy needed to heat plume to dry adiabat */
-         Qatm = q * mplume /1.e8      !  /* eqn 17 */ 
+         Qatm = q * mplume /1.e5      !  /* eqn 17 */ 
 	 ![CW] I've tried reducing Qatm above by 1e5 to get reasonable results, but removed since it made no sense...
 	! write(*,*) 'Qatm is',Qatm
 
@@ -186,13 +186,10 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
          ! decision tree on Le calculation         
 	 if (dz>2000. .and. dz<=4000.) then
 	   Le = Le2
-	   write(*,*) 'dz>2km'
 	 else if (dz>4000. .and. dz<=7000.) then
 	   Le = Le3
-	   write(*,*) 'dz>4km'
 	 else if (dz>7000.) then
 	   Le = Le4
-	   write(*,*) 'dz>7km'
 	 else
 	   Le = Le1
 	 end if
@@ -201,8 +198,6 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
             !/* expect this to converge to within less than a metre */      
       end do
       pltop(i) = dz ! once convergence happens, keep that plume top height (m) in the 2D array
-      ! debugging:
-     ! write(*,*) 'plume top height is:',pltop(i)
 
    else   ! set plume top to zero if there is no fire in the grid cell
       pltop(i) = 0.0  
@@ -272,6 +267,22 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
      end do
    end do
  end do 
+
+ ! debugging:
+ temp=0
+ tmpmin=12000
+ n=0
+ do i=il1,il2
+    if (pltop(i)>0.0) then
+       temp = temp+pltop(i)
+       tmpmin= min(tmpmin,pltop)
+       n=n+1
+    end if
+ end do
+ temp = temp/n # compute the global mean of pltops.
+ write(*,*) 'plume top height, global min, max, and mean (of non-zero) are (m):'
+ write(*,*) tmpmin, max(pltop), temp
+
 
  return
 end subroutine plumeheight

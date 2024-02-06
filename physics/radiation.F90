@@ -299,6 +299,8 @@
   integer :: ll
   integer :: mtop
   integer :: nrf
+  integer :: icolumn_sw ! Starting subcolumn for solar calculations when using a common "pool" of subcolumns
+
   real :: cpograv
   !
   character(len=16) :: rad_scheme_s
@@ -615,8 +617,9 @@
               pa%abs1rol, pa%abs2rol, pa%abs3rol, pa%abs4rol, pa%abs5rol, pa%abstrol)
 
     pa%ea55rol(il1:il2,1:ilev) = exta055(il1:il2,1:ilev)
-    !
+    ! Initialize settings
     itilerad=1
+    icolumn_sw = 1 
     if (itilerad == 0)    call xit('RADIATION_DRIVER', -1)
     call raddriv(pa%hrsrow, pa%hrlrow, pa%hrscrow, pa%hrlcrow,             &
                  hrsh2orow, hrso3row, hrsco2row, hrso2row, hrsch4row,      &
@@ -646,6 +649,7 @@
                  rel_sub, rei_sub, clw_sub, cic_sub, ncldy,                &
                  pa%salbrot, pa%csalrot, pa%emisrot, pa%gtrot, pa%farerot, &
                  colnum_sw, colnum_lw, colnum, max_sam, iseedrow, lcsw, lclw, &
+                 icolumn_sw,                                               &
                  il1, il2, ilg, ilev, lev, lev1, nxloc, im, cldwatmin,     &
                  ivers, jlat, kount, nbl, nbs, rrsq, solar_c, pi,          &
                  phys_options%use_mcica, phys_diag%radforce,               &
@@ -1025,7 +1029,7 @@
                        rel_sub, rei_sub, clw_sub, cic_sub, ncldy,                      &
                        pa%salbrot, pa%csalrot, pa%emisrot, pa%gtrot, pa%farerot,       &
                        colnum_sw, colnum_lw, colnum, max_sam, iseedrow,                &
-                       lcsw, lclw, il1, il2, ilg, ilev, lev, lev1, nxloc, im,          &
+                       lcsw, lclw, icolumn_sw, il1, il2, ilg, ilev, lev, lev1, nxloc, im, &
                        cldwatmin, ivers, jlat, kount, nbl, nbs, rrsq, solar_c_t, pi,   &
                        phys_options%use_mcica, phys_diag%radforce,                     &
                        phys_diag%rad_flux_profs, iactive_rt, itilerad,                 &
@@ -1399,6 +1403,7 @@
                      em0, cldt, rel_sub, rei_sub, clw_sub, cic_sub, ncldy, &
                      salbt, csalt, em0t, gtt, faret,                       &
                      colnum_sw, colnum_lw, colnum, max_sam, iseedrow, lcsw, lclw,  &
+                     icolumn_sw,                                           &
                      il1, il2, ilg, lay, lev, lev1, nxloc, ntile,          &
                      cldwatmin, ivers, jlat, kount, nbl, nbs, rrsq,        &
                      solar_c, pi, use_mcica, lradforce, lrad_flux_profs,   &
@@ -1436,6 +1441,7 @@
     logical, intent(in) :: lrad_flux_profs
     logical, intent(in) :: use_mcica  !< Switch to use McICA or determinstic radiative transfer \f$[unitless]\f$
     logical, intent(in) :: switch_rt_column_sample !< Switch between how subcolumns are sampled (true = common, false = separate for solar and thermal) \f$[unitless]\f$
+    integer, intent(inout) :: icolumn_sw  !< Starting subcolumn for solar calculations when using a common "pool" of subcolumns \f$[unitless]\f$
     !
     !     * output arrays.
     !
@@ -1609,7 +1615,6 @@
     integer :: total_samples_sw ! Total number of solar samples to use for McICA
     integer :: total_samples_lw ! Total number of thermal samples to use for McICA
     integer :: total_samples    ! Maximum total number of samples to use for McICA
-    integer :: icolumn_sw       ! Starting subcolumn for solar calculations when using a common "pool" of subcolumns
 
     if (rt_scheme_s(1:9) == 'RADDRIV11') then
 

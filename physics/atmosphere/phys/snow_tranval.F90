@@ -15,6 +15,11 @@ subroutine snow_tranval(trandif, & ! output
                         il2, &
                         ilg, &
                         nbnd)
+  !
+  use surface_albedo_data, only: nbc, nswe, nreff => nsgs, nsmu, nsalb => nsfa, &
+                                 nbnd_lut => nbnd, &
+                                 trandif_lut => trandif, trandir_lut => trandir, &
+                                 snow_tran_lut_init
   implicit none
 
   !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -107,17 +112,7 @@ subroutine snow_tranval(trandif, & ! output
   integer :: iiswe
 
   integer :: mvidx
-
-  !
-  ! constants
-  !
-  integer, parameter :: nsmu = 10
-  integer, parameter :: nsalb    = 11
-  integer, parameter :: nbc      = 20
-  integer, parameter :: nreff    = 10
-  integer, parameter :: nswe     = 11
-  integer, parameter :: nbnd_lut = 4
-
+  
   !ignoreLint(6)
   real, parameter :: lsalb (nsalb) = (/0.0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1.0/)
   real, parameter :: lsmu(nsmu) = (/0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1.0/)
@@ -125,13 +120,6 @@ subroutine snow_tranval(trandif, & ! output
   real, parameter :: lswe(nswe) = (/0.1,0.25,0.65,1.7,4.4,12.0,30.0,75.0,200.0,500.0,5000.0/)
   real, parameter :: lbc_conc(nbc) = (/0.0,1.0,5.0,10.0,50.0,100.0,500.0,1000.0,5000.0,10000.0,50000.0,100000.0, &
                                      250000.0,500000.0,750000.0,1000000.0,2500000.0,5000000.0,7500000.0,10000000.0/)
-
-  real, dimension(nbc,nswe,nreff,nsmu,nsalb,nbnd_lut) :: trandif_lut
-  real, dimension(nbc,nswe,nreff,nsmu,nsalb,nbnd_lut) :: trandir_lut
-
-  integer :: snow_tran_lut_init
-
-  common /snowtranlut/ trandif_lut,trandir_lut,snow_tran_lut_init
 
   ! abort if the lut has not been read in
   if (snow_tran_lut_init /= 1) then
@@ -277,7 +265,7 @@ subroutine snow_tranval(trandif, & ! output
   end do                    ! ib
 
   return
-end
+end subroutine snow_tranval
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

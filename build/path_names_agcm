@@ -628,6 +628,7 @@
 ../spectral_canesm/lsmod/physics_interface/phys_arrays_pack.F90
 ../spectral_canesm/lsmod/physics_interface/phys_arrays_setup.F90
 ../spectral_canesm/lsmod/physics_interface/cosp_io.F90
+../glue/surface_albedo_data_mod.F90
 ../glue/agcm_phys_init_mod.F90
 ../glue/comopen10.F90
 ../glue/init_relax_cslm_param.F90

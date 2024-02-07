@@ -712,9 +712,9 @@ IF_BLOCK_END
 !
 !     * ctem related variables
 !
-  MKARR3DN(cfcanrot,         cfcanpat,             ILG,NTLD,ICANP1       , CFCN, Fractional coverage of CLASS PFTs [fraction]                                           ,  p, 0, 0, )
-  MKARR3DN(calvcrot,         calvcpat,             ILG,NTLD,ICANP1       , CALV, Visible albedo for CLASS PFTs [fraction]                                               ,  p, 0, 0, )
-  MKARR3DN(calicrot,         calicpat,             ILG,NTLD,ICANP1       , CALI, Near-infrared albedo for CLASS PFTs [fraction]                                         ,  p, 0, 0, )
+  MKARR3DN(cfcanrot,         cfcanpat,             ILG,NTLD,ICAN         , CFCN, Fractional coverage of CLASS PFTs [fraction]                                           ,  p, 0, 0, )
+  MKARR3DN(calvcrot,         calvcpat,             ILG,NTLD,ICAN         , CALV, Visible albedo for CLASS PFTs [fraction]                                               ,  p, 0, 0, )
+  MKARR3DN(calicrot,         calicpat,             ILG,NTLD,ICAN         , CALI, Near-infrared albedo for CLASS PFTs [fraction]                                         ,  p, 0, 0, )
   MKARR3DN(zolncrot,         zolncpat,             ILG,NTLD,ICAN         , CZLN, Log of roughness lenth for CLASS PFTs [fraction ]                                      ,  p, 0, 0, )
   MKARR3DN(cmascrot,         cmascpat,             ILG,NTLD,ICAN         , CMSC, Above-ground canopy mass for CLASS PFTs [Kg C/m2]                                      ,  p, 0, 0, )
   MKARR4DN(rmatcrot,         rmatcpat,             ILG,NTLD,ICAN,IGND    , CRMT, Fraction of roots in each soil layer for CLASS PFTs [dimensionless]                    ,  p, 0, 0, )

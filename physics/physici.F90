@@ -859,9 +859,8 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,    &
 
   if (kount>0) then
     do i=il1,il2
-      if (phys_arrays%sicnrow(i)<0. .or. phys_arrays%snorow(i)<0. .or. &
-          phys_arrays%sicrow(i)<0.) then
-        print *, '0I,SICN,SNO,SIC = ',i,phys_arrays%sicnrow(i),phys_arrays%snorow(i),phys_arrays%sicrow(i)
+      if (phys_arrays%sicnrow(i)<0. .or. phys_arrays%sicrow(i)<0.) then
+        print *, '0I,SICN,SIC = ',i,phys_arrays%sicnrow(i),phys_arrays%sicrow(i)
         call xit('PHYSICI',-1)
       end if
     end do

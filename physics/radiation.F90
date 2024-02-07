@@ -424,9 +424,9 @@
                                ivtau, il1, il2, ilg, ilev, lev, delt, lcsw, lclw, &
                                phys_options%decay_strat_aerosol)
      if (isvaod /= 0 .and. (lcsw .or. lclw)) then
+        if (ivtau == 1) pa%odsvrol(il1:il2) = pa%vtaurow(il1:il2)
         do il = il1, il2
            pa%odbvrol(il) = 0.0
-           pa%odsvrol(il) = pa%vtaurow(il)
            do jk = 1, ilev
               pa%odbvrol(il) = pa%odbvrol(il) + vstau(il, jk, 1)
            end do
@@ -1183,10 +1183,8 @@
 
   if (phys_diag%aodpth) then
      if (phys_options%explvol) then
-        do il=il1,il2
-           pa%odbvrow(il) = pa%odbvrow(il) + pa%odbvrol(il)*saverad
-           pa%odsvrow(il) = pa%odsvrow(il) + pa%odsvrol(il)*saverad
-        end do
+        pa%odbvrow(il1:il2) = pa%odbvrow(il1:il2) + pa%odbvrol(il1:il2)*saverad
+        if (ivtau == 1) pa%odsvrow(il1:il2) = pa%odsvrow(il1:il2) + pa%odsvrol(il1:il2)*saverad
      end if
      !
      if (.not. phys_options%pla) then

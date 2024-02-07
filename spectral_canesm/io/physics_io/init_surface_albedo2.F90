@@ -17,6 +17,8 @@
     !     *           if ksalb /= 1 then simply return without filling
     !     *           the table in salbtab common
     !***********************************************************************
+    use surface_albedo_data, only: nsbnd, nchlp, nwnds, nsza, naopt, &
+                                   init_table, albedo_table, ksalb
     implicit none
 
     integer, intent(in) :: iu
@@ -24,19 +26,11 @@
     integer, intent(in) :: mynode
 
 
-    real :: albedo_table
     integer :: i
     integer :: ibuf
     integer :: ichksum
     integer :: idat
-    integer :: init_table
-    integer :: ksalb
     integer :: lrec
-    integer :: nb
-    integer :: nc
-    integer :: ns
-    integer :: nt
-    integer :: nw
     integer :: nc4to8
     !==================================================================
     ! physical (adjustable) parameters
@@ -53,26 +47,7 @@
     integer :: machine
     integer :: intsize
     common /machtyp/ machine,intsize
-    !--- table dimensions
-    ! nb ...number of bands
-    !       4 currently 0.20-0.69, 0.69-1.19, 1.19-2.38, 2.38-4.00 um
-    ! nt ...number of aerosol/cloud optical depths
-    ! ns ...number of solar zenith angles
-    ! nw ...number of wind speeds
-    ! nc ...number of chlorophyll concentration values
-    parameter (nb = 4, nt = 16, ns = 15, nw = 7, nc = 5)
 
-    !       * salbcom communicates info about the type of surface albedo
-    !       * calculation to be used. currently
-    !       * ksalb = 0...surface albedo is calculated in class_
-    !       * ksalb = 1...surface albedo is calculated from a lookup table
-    !       * ksalb = 2...surface albedo is calculated from a formula
-    common /salbcom/ ksalb
-    !
-
-    !       * surface albedo lookup table used when ksalb=1
-    common /salbtab/ albedo_table(nb,nc,nw,ns,nt), init_table
-    data init_table /0/
     !-----------------------------------------------------------------
     !.......assign this flag to common
     ksalb = ksalb_in
@@ -84,8 +59,8 @@
       end if
 
       !.........read the albedo lookup table
-      lrec = nb * nc * nw * ns * machine
-      do i = 1,nt
+      lrec = nsbnd * nchlp * nwnds * nsza * machine
+      do i = 1, naopt
         call getfld2(iu,albedo_table(1,1,1,1,i), &
                      nc4to8("GRID"),i,nc4to8(" ALB"),1,ibuf,lrec,ok)
         if (.not. ok) call xit('INIT_SURFACE_ALBEDO2', - 2)

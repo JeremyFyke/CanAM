@@ -23,12 +23,15 @@ module agcm_phys_init_mod
   use chem_params_mod,   only : jpnjt1, jpnjt2, jpnalb, jpntpl, jpntsza, jpntoz, &
                                 jpidx1, jpidx2, qralb, qo3srat, qo3c, qpref, &
                                 qzenang, rjvtab1, rjvtab2, dp
+  use surface_albedo_data, only: albdif, albdir, trandif, trandir
+  
   use psizes_19,         only : ntld, icanp1, ictem, ictemp1, ictemp2, ignd, l2max, ilg, ilgl                                
   ! To avoid name conflicts between CanAM and CLASSIC modules, variables
   ! with the same name are referenced locally from CanAM modules with
   ! an underscore appended to the name.
   use classicParams,     only : ican_ => ican, icc, l2max_ => l2max, icp1, iccp1, iccp2, &
-                                ignd_ => ignd, nlat, nmos, ilg_ => ilg, nbs_ => nbs
+                                ignd_ => ignd, nlat, nmos, ilg_ => ilg, nbs_ => nbs, &
+                                albdif_lut, albdir_lut, trandif_lut, trandir_lut
 
   implicit none
 
@@ -287,6 +290,13 @@ module agcm_phys_init_mod
      if (icp1  /= icanp1)  call xit('AGCM_PHY_INIT:CLASSIC', -4)
      if (iccp1 /= ictemp1) call xit('AGCM_PHY_INIT:CLASSIC', -5)
      if (iccp2 /= ictemp2) call xit('AGCM_PHY_INIT:CLASSIC', -6)
+  !
+  ! Load the four-band albedo look-up table into CLASSIC parameters module
+     albdif_lut(:,:,:,:,:,:)  = albdif(:,:,:,:,:,:)  
+     albdir_lut(:,:,:,:,:,:)  = albdir(:,:,:,:,:,:)
+     trandif_lut(:,:,:,:,:,:) = trandif(:,:,:,:,:,:)
+     trandir_lut(:,:,:,:,:,:) = trandir(:,:,:,:,:,:)
+     
   end if
 
   return

@@ -28,6 +28,7 @@
   use phys_consts,      only: grav, rgas, sbc
   use tracers_info_mod, only: ico2
   use chem_params_mod,  only: nvdep
+  use surface_albedo_data, only: ksalb
   implicit none
 
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
@@ -93,7 +94,6 @@
   real, intent(out),   dimension(ilg)        :: zsnm !<
   real, intent(out),   dimension(ilg)        :: zspd   !< Variable description\f$[units]\f$
 
-  integer :: ksalb
   integer :: ib
   integer :: il
   integer :: mm
@@ -202,11 +202,6 @@
   !
   real, parameter :: reff0_land = 5.452563e-5 ! ssa = 60 m^2/kg
   real, parameter :: reff0_sea  = 1.090513e-4 ! ssa = 30 m^2/kg
-
-  !     * shared with init_surface_albedo, ksalb flags the type of
-  !     * surface albedo calculation to be employed
-  !
-  common /salbcom/ ksalb
   !
   !==================================================================
   !

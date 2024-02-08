@@ -520,7 +520,6 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real  , dimension(ilg,ilev)        :: smct
   real  , dimension(ilg)             :: capep
   integer,dimension(ilg)             :: lptmp
-  integer,dimension(ilg)             :: iclos
   integer,dimension(ilg)             :: ishall
   integer,dimension(ilg)             :: lpbl
 
@@ -595,14 +594,8 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     cqfxrow(il) = 0.
     chfxrow(il) = 0.
     cdcbrol(il) = 0.0
-    cscbrol(il) = 0.0
-    wst(il)   = 0.0
-    wtail(il) = 0.0
-    dtlts(il) =0.0
-    mscb(il) = 0.0
     bcdrol (il) = 0.0
     tcdrol (il) = 0.0
-    cscbrol(il) = 0.0
     wst(il)   = 0.0
     wtail(il) = 0.0
     dtlts(il) =0.0
@@ -632,14 +625,11 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   end if
 
   if (lsvconv) then
-     cdcbrol = 0.0
-     cscbrol = 0.0
-     bcdrol  = 0.0
      bcsrol  = 0.0
+     cscbrol = 0.0
      dmcurow = 0.0
      dmcdrow = 0.0
      dmcrol  = 0.0
-     tcdrol  = 0.0
      tcsrol  = 0.0
 
      smct    = 0.0
@@ -946,12 +936,12 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
       mb(k) = max( mb(k) , zero)
       if (switch_shallow_convection) then 
         if ((trim(scheme_deep_conv) == "ZM") &
-                .and. tg(k,jt(k)) >= 273. .or. lclg(k) <= j0(k))    mb(k) = 0.
+                .and. tg(k,jt(k)) >= 273. .or. lclg(k) <= j0(k)) mb(k) = 0.
       else
         if (lclg(k) <= j0(k))  mb(k)=0.
       end if 
       ! eliminate pathological cases where convection is impossible
-      if(jt(k).eq.ilev.or. maxg(k).eq.1) then 
+      if(jt(k) == ilev .or.  maxg(k) == 1) then 
         mb(k)=0.
       end if 
     end do ! loop 192
@@ -1242,9 +1232,9 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   !     * obtain initial parcel and cloud base mass flux.
   !     * define gathered points upon which shallow will act.
   !
-  call evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
-               iclos,ishall,ilg,ilgg,il1,il2,ilev,msg,wst,mscb, & 
-               scheme_deep_conv,switch_shallow_convection)
+  call evalsc3(t, q, z, p, dz, mb, qfxrow, tfxrow, maxi, lpbl,    &
+               ishall, ilg, ilgg, il1, il2, ilev, msg, wst, mscb, & 
+               scheme_deep_conv, switch_shallow_convection)
   !
   !     * initialize fields in case no shallow points around chained
   !     * latitude circle.

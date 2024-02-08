@@ -68,12 +68,13 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
   real, intent(in) :: ap_gamma 
 
   real, dimension(ilgg,ilev) :: mu
-  real, dimension(ilgg,ilev) :: eu 
+  real, dimension(ilgg,ilev) :: zratio
  
-  real :: zratio  
+  real :: eu 
 
   real :: anumse
   real :: anumqt
+  real :: buoy_scaling
   
   integer :: j
 ! >>>>> CA: End new inclusion from John 647 <<<<< 
@@ -100,58 +101,58 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
   real :: dxdg
   integer :: il
   integer :: l
+  integer :: ltop
   real :: tpv
   real :: tv
   real, dimension(ilgg,ilev) :: fact
   !
   !    * calculate temperature of undiluted air parcel.
   !
-  ! Initialize core updraft mass flux to zero
-  !
-  if (trim(scheme_deep_conv) == "AED") then
-    do l = msg + 2,ilev
-      do il = 1,ilgg
-        mu(il,l) = 0.0
-      end do
-    end do
-  end if 
   !-----------------------------------------------------------------------
   ! set core updraft properties at and below the launch level
   !
   do il = 1,ilgg
     iskip(il) = 0
   end do ! loop 100
-  do l = msg + 2,ilev
-    do il = 1,ilgg
-      if (trim(scheme_deep_conv) == "ZM") then 
+  
+  if (trim(scheme_deep_conv) == "ZM") then 
+    do l = msg + 2,ilev
+      do il = 1,ilgg
         qc  (il,l) = qm(il)
         hmnc(il,l) = hmnm(il)
-      else if (trim(scheme_deep_conv) == "AED") then 
-        if(l>=lmag(il)) then
+      end do
+    end do ! loop 140
+  else if (trim(scheme_deep_conv) == "AED") then
+    !
+    ! Initialize core updraft mass flux to zero
+    !
+    do l = msg + 2,ilev
+      do il = 1,ilgg
+        mu(il,l) = 0.0
+      end do
+    end do
+    !
+    do il = 1,ilgg
+      ltop = max(msg + 2, lmag(il))
+      do l = ltop,ilev
           qc  (il,l) = qm(il)
           hmnc(il,l) = hmnm(il)
           mu(il,l) = 1.0
-        end if
-      end if  
+      end do
     end do
-  end do ! loop 140
-
-  if (trim(scheme_deep_conv) == "AED") then 
 !!
 ! Evaluate properties of  weakly diluted core updraft parcel with fr. entrainment rate = 1/(3z)
 !!
-    do j = ilev,msg +2,-1
+    do l = ilev,msg +2,-1
       do il = 1,ilgg
-        if(j < lmag(il)) then
-              mu(il,j)=mu(il,j+1)*(zf(il,j)/zf(il,j+1))**(1./3.) 
-              eu(il,j)=(mu(il,j)-mu(il,j+1))/dz(il,j)
+        if (l < lmag(il)) then
+           mu(il,l)=mu(il,l+1)*(zf(il,l)/zf(il,l+1))**(1./3.) 
+           eu=(mu(il,l)-mu(il,l+1))/dz(il,l)
   
-              anumse=mu(il,j+1)*hmnc(il,j+1) &
-                     +dz(il,j)*eu(il,j)*hmng(il,j)
-              hmnc(il,j)=anumse/mu(il,j) 
-              anumqt=mu(il,j+1)*qc(il,j+1) &
-                     +dz(il,j)*eu(il,j)*qg(il,j)           
-              qc(il,j)=anumqt/mu(il,j) 
+           anumse=mu(il,l+1)*hmnc(il,l+1)+dz(il,l)*eu*hmng(il,l)
+           hmnc(il,l)=anumse/mu(il,l) 
+           anumqt=mu(il,l+1)*qc(il,l+1) +dz(il,l)*eu*qg(il,l)           
+           qc(il,l)=anumqt/mu(il,l) 
         end if 
       end do
     end do 
@@ -163,6 +164,11 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
   !
   !    * buoyancy of air parcel.
   !
+  if (trim(scheme_deep_conv) == "ZM") then
+     buoy_scaling = 1.0
+  else if (trim(scheme_deep_conv) == "AED") then
+     buoy_scaling = 1.0 / (1.+ ap_gamma)
+  end if
   do l = msg + 1,ilev
     do il = 1,ilgg
       buoy(il,l) = - 1.e-10
@@ -174,11 +180,7 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
         tv = tfe(il,l) * (1. + tvfa * qf(il,l))
         tpv = tc(il,l) * (1. + tvfa * qc(il,l) &
               - (1. + tvfa) * max(qc(il,l) - qstc(il,l),zero))
-        if (trim(scheme_deep_conv) == "ZM") then 
-          buoy(il,l) = grav * ( tpv - tv)/tv
-        else if (trim(scheme_deep_conv) == "AED") then 
-          buoy(il,l) = (grav/(1.+ ap_gamma)) * ( tpv - tv)/tv
-        end if 
+        buoy(il,l) = grav * buoy_scaling * ( tpv - tv) / tv
         fact(il,l) = rgas * buoy(il,l) * tfe(il,l) &
                      * log(pg(il,l)/pg(il,l - 1))/grav
       end if
@@ -232,58 +234,62 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
       wc(il,l) = adef
     end do
   end do ! loop 295
-  do il = 1,ilgg
-    if (iskip(il) == 0) then
-      if (trim(scheme_deep_conv) == "ZM") then 
+  zratio(:, :) = 1.0
+  if (trim(scheme_deep_conv) == "ZM") then 
+    do il = 1,ilgg
+      if (iskip(il) == 0) then
         l = lcl(il)
         !
         !           *** set cloud-base velocity to 0.25 m/s.
         !
         wc(il,l + 1) = 0.25
-      else if (trim(scheme_deep_conv) == "AED") then 
-        l = lmag(il)-1
-        wc(il,l + 1) = max(vvcbg(il),0.)
-      end if 
-    end if
-  end do ! loop 300
-  do l = ilevm,msg + 2, - 1
-    do il = 1,ilgg
-      if (trim(scheme_deep_conv) == "ZM") then  
-        if (l <= lcl(il) .and. iskip(il) == 0 .and. wc(il,l + 1) >= 0.) then
-          dxdg = ( buoy(il,l) - buoy(il,l + 1) )/dz(il,l)
-          atmp = (buoy(il,l + 1) - dxdg * zf(il,l + 1)) * dz(il,l) &
-                 + .5 * dxdg * (zf(il,l) ** 2 - zf(il,l + 1) ** 2)
-          atmp = wc(il,l + 1) ** 2 + 2. * atmp
-          wc(il,l) = sign(sqrt(abs(atmp)),atmp)
-        end if
-      else if (trim(scheme_deep_conv) == "AED") then 
-        if (l < lmag(il) .and. iskip(il) == 0 .and. wc(il,l + 1) >= 0.) then
-          dxdg = ( buoy(il,l) - buoy(il,l + 1) )/dz(il,l)
-          atmp = (buoy(il,l + 1) - dxdg * zf(il,l + 1)) * dz(il,l) &
-                 + .5 * dxdg * (zf(il,l) ** 2 - zf(il,l + 1) ** 2)
-          zratio =(zf(il,l+1)/zf(il,l))**(2./(3.*(1.+ap_gamma)))
-          atmp = (wc(il,l + 1) ** 2)*zratio + atmp*(1.+zratio)
-          wc(il,l) = sign(sqrt(abs(atmp)),atmp)
-        end if
-      end if 
-    end do
-  end do ! loop 310
-  do il = 1,ilgg
-    ltm(il) = msg + 2
-    if (trim(scheme_deep_conv) == "AED") then 
-      if(wc(il,lcl(il)) <= 0.0) then
-        mb(il)=0.0
-        iskip(il) = 1
-      else 
-        mb(il)=mb(il)*mu(il,lcl(il))
       end if
-    end if 
-  end do ! loop 330
+    end do ! loop 300
+  else if (trim(scheme_deep_conv) == "AED") then 
+    atmp = 2. / (3. * (1. + ap_gamma))
+    do il = 1,ilgg
+      if (iskip(il) == 0) then
+        l = lmag(il)-1
+        wc(il,l + 1) = max(vvcbg(il), 0.)
+        do l = ilevm,msg + 2, - 1
+           if (l < lmag(il) .and. wc(il,l + 1) >= 0.) then
+              zratio(il, l) = (zf(il,l+1) / zf(il,l))**atmp
+           end if
+        end do
+      end if
+    end do
+  end if
   
   do l = ilevm,msg + 2, - 1
     do il = 1,ilgg
-      if (l <= lcl(il) .and. iskip(il) == 0 &
-          .and. wc(il,l) /= adef) then
+      if (l <= lcl(il) .and. iskip(il) == 0 .and. wc(il,l + 1) >= 0.) then
+        dxdg = ( buoy(il,l) - buoy(il,l + 1) )/dz(il,l)
+        atmp = (buoy(il,l + 1) - dxdg * zf(il,l + 1)) * dz(il,l) &
+               + .5 * dxdg * (zf(il,l) ** 2 - zf(il,l + 1) ** 2)
+        atmp = (wc(il,l + 1) ** 2) * zratio(il, l) + atmp * (1.0 + zratio(il, l))
+        wc(il,l) = sign(sqrt(abs(atmp)),atmp)
+      end if
+    end do
+  end do ! loop 310
+  
+  do il = 1,ilgg
+    ltm(il) = msg + 2
+  end do ! loop 330
+  
+  if (trim(scheme_deep_conv) == "AED") then 
+    do il = 1,ilgg
+      if (wc(il,lcl(il)) <= 0.0) then
+         mb(il) = 0.0
+         iskip(il) = 1
+      else 
+         mb(il) = mb(il) * mu(il,lcl(il))
+      end if
+    end do ! loop 330
+  end if 
+  
+  do l = ilevm,msg + 2, - 1
+    do il = 1,ilgg
+      if (l <= lcl(il) .and. iskip(il) == 0 .and. wc(il,l) /= adef) then
         ltm(il) = l
       end if
     end do

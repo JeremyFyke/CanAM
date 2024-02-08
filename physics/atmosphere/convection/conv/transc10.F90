@@ -253,7 +253,6 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,          
   real :: arg1
   real :: arg2
   real :: arg3
-  real :: atempo
   real :: epslim
   real :: est
   real :: estref
@@ -301,9 +300,6 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,          
   real, parameter :: zero  =  0.
   real, parameter :: asrso4 = 0.90
   real, parameter :: asrphob = 0.
-  !
-  real, dimension(ilg,ilev)        :: hmn
-  real, dimension(ilg,ilev)        :: dsn
   !
   !*******************************************************************
   !     * internal work fields (first set are promoted for consistency
@@ -411,8 +407,6 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,          
     zg  (il,:) = z  (ih,:)
     zfg (il,:) = zf (ih,:)
     tg  (il,:) = t  (ih,:)
-    pg  (il,:) = p  (ih,:)
-    qg  (il,:) = q  (ih,:)
   end do
   ! * get air temperature at grid box interfaces.
   do l = msg + 2,ilev
@@ -448,43 +442,51 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,          
      return
   end if
   !
-  !     * define moist static energy.
-  !
-  epslim = 0.001
-  do l = msg + 1,ilev
-    do il = il1,il2
-      etmp = exp( a - b/t(il,l) )
-      estref = p(il,l) * (1. - epslim)/(1. - epslim * eps2)
-      if (etmp < estref) then
-        est = etmp
-      else
-        est = estref
-      end if
-      qst = eps1 * est/( p(il,l) - est)
-      dsn(il,l) = cpres * t(il,l) + grav * z(il,l)
-      hmn(il,l) = dsn(il,l) + hv * min( q(il,l), qst)
-    end do
-  end do ! loop 200
-  !
   !     * gather properties.
   !
   do il = 1,ilgg
     mbg  (il) = mb    (ishall(il))
     lmag (il) = lalma (ishall(il))
     vvcbg (il) = vvcb (ishall(il))
-    tincrg (il) = tincr(ishall(il))
-    qincrg (il) = qincr(ishall(il))
   end do ! loop 220
+  if (trim(scheme_deep_conv) == "AED") then 
+    do il = 1,ilgg
+      tincrg (il) = scalfac * cpres * tincr(ishall(il))
+      qincrg (il) = scalfac * qincr(ishall(il))       
+    end do ! loop 220
+  else
+      tincrg(:) = 0.0
+      qincrg(:) = 0.0
+  end if
   
   do l = msg + 1,ilev
     do il = 1,ilgg
-      pfg (il,l) = pf (ishall(il),l)
-      hmng(il,l) = hmn(ishall(il),l)
-      dsng(il,l) = dsn(ishall(il),l)
+      ih = ishall(il)
+      pg  (il,l) = p  (ih,l)
+      qg  (il,l) = q  (ih,l)
+      pfg (il,l) = pf (ih,l)
       zfo (il,l) = zfg(il,l)
       pfo (il,l) = 100. * pfg(il,l)
     end do
   end do ! loop 240
+  !
+  !     * define moist static energy.
+  !
+  epslim = 0.001
+  do l = msg + 1,ilev
+    do il = 1,ilgg
+      etmp = exp( a - b/tg(il,l) )
+      estref = pg(il,l) * (1. - epslim)/(1. - epslim * eps2)
+      if (etmp < estref) then
+        est = etmp
+      else
+        est = estref
+      end if
+      qst = eps1 * est/( pg(il,l) - est)
+      dsng(il,l) = cpres * tg(il,l) + grav * zg(il,l)
+      hmng(il,l) = dsng(il,l) + hv * min( qg(il,l), qst)
+    end do
+  end do ! loop 200
   !
   ! Gather tracers with the physics flag (modl_tracers(n)%phs) with indirect address array itx_phs
   np = 0
@@ -612,24 +614,15 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,          
   do il = 1,ilgg
     l = lmag(il)
     lnb(il) = max(msgg + 1, lmag(il))
-    if (trim(scheme_deep_conv) == "ZM" ) then
-      qmg  (il) = qg  (il,l)
-      hmnmg(il) = hmng(il,l)
-    else if (trim(scheme_deep_conv) == "AED") then 
-      hmnmg(il) = hmng(il,l) + scalfac*(cpres*tincrg(il)+hv*qincrg(il))
-      qmg(il) = qg(il,l) + scalfac*qincrg(il)
-    end if 
+    hmnmg(il) = hmng(il,l) + tincrg(il) + hv * qincrg(il)
+    qmg(il) = qg(il,l) + qincrg(il)
   end do ! loop 540
   !
   do il = 1,ilgg
     do l = lnb(il), ilev 
       qct(il,l) = qmg  (il)
       hct(il,l) = hmnmg(il)
-      if (trim(scheme_deep_conv) == "ZM" ) then
-        dct(il,l) = dsng(il,lmag(il)) 
-      else if (trim(scheme_deep_conv) == "AED") then 
-        dct(il,l) = dsng(il,lmag(il)) + cpres*scalfac*tincrg(il)       
-      end if 
+      dct(il,l) = dsng(il,lmag(il)) + tincrg(il)       
     end do
   end do ! loop 550
   !
@@ -863,12 +856,11 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,          
   end do
   !
   if (lsvconv) then
-    !
-    !      * get maximum cloud cover and precipitation.
-    !
     do il = 1,ilgg
       if (iskip(il) == 0) then
-        atempo = 0.
+        !
+        ! * get maximum cloud cover and precipitation.
+        !
         do l = msg + 2,ilev
           if (l <= (lcl(il) + 1) .and. l >= lnb(il) ) then
             if (l <= lcl(il)) then
@@ -877,25 +869,16 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,          
           end if
         end do ! loop 730
         !
-      end if
-    end do ! loop 720
-    !
-    !      * cloud base and cloud top.
-    !
-    do il = 1,ilgg
-      if (iskip(il) == 0) then
+        ! * cloud base and cloud top.
+        !
         bcsrow(ishall(il)) = 100. * pfg(il,lcl(il) + 1)
         tcsrow(ishall(il)) = 100. * pfg(il,lnb(il) - 1)
+        !
+        cscbrol(ishall(il)) = 1.0
       end if
     end do ! loop 740
   end if
 
-  do il = 1,ilgg
-    if (iskip(il) == 0) then
-      cscbrol(ishall(il)) = 1.0
-    end if
-  end do ! il
-  
   no_shallow_conv = .false.
   !
   return

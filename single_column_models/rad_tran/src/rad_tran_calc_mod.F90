@@ -400,7 +400,7 @@ contains
                    nbl, nbs, rrsq, solar_c, pi,                                 &
                    cfg%mcica, cfg%radforce, cfg%rad_flux_profs, cfg%iactive_rt, &
                    cfg%itilerad, lrefract, l_zero_lwsrc, cfg%rad_scheme,        &
-                   cfg%rad_flux_nstrm)
+                   cfg%rad_flux_nstrm, cfg%switch_rt_column_sample)
 
       ! Now accumulate the appropriate output
       fsadrol(il,:) = fsadroll(1,:)
@@ -450,7 +450,7 @@ contains
                    nbl, nbs, rrsq, solar_c, pi,                                 &
                    cfg%mcica, cfg%radforce, cfg%rad_flux_profs, cfg%iactive_rt, &
                    cfg%itilerad, lrefract, l_zero_lwsrc, cfg%rad_scheme,        &
-                   cfg%rad_flux_nstrm)
+                   cfg%rad_flux_nstrm, cfg%switch_rt_column_sample)
 
       ! Now accumulate the appropriate output
       fsadrol(il,:) = fsadrol(il,:) + fladroll(1,:)
@@ -498,7 +498,7 @@ contains
                    nbl, nbs, rrsq, solar_c, pi,                                 &
                    cfg%mcica, cfg%radforce, cfg%rad_flux_profs, cfg%iactive_rt, &
                    cfg%itilerad, lrefract, l_zero_lwsrc, cfg%rad_scheme,        &
-                   cfg%rad_flux_nstrm)
+                   cfg%rad_flux_nstrm, cfg%switch_rt_column_sample)
 
       ! Now accumulate the appropriate output
       fladrol(il,:) = fladroll(1,:)

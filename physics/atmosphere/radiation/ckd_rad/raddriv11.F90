@@ -1920,8 +1920,8 @@
                 tolr(i)      = (refl(i,2,1) * tran0(i) + ru * x * bf(i,1) * tran0(i)) * pgw
               end if
               olr(i)         =  olr(i) + tolr(i)
-              flamoon(i)     =  flamoon(i) + (slwf(i) - slwf0(i)) * pgw + &
-                                tolr(i) - refl(i,2,1) * pgw
+              flamoon(i)     =  flamoon(i) + (slwf0(i) - slwf(i)) * pgw &
+                                - tolr(i) + refl(i,2,1) * pgw
               !
               flg(i)     =  flg(i) - (refl(i,2,lev) - tran(i,2,lev)) * pgw
               fdlc(i)    =  fdlc(i) + tran(i,1,lev) * pgw
@@ -2096,8 +2096,8 @@
                 tolr(i)      = (refl(i,2,1) * tran0(i) + ru * x * bf(i,1) * tran0(i)) * pgw
               endif
               olr(i)         =  olr(i) + tolr(i)
-              flamoon(i)     =  flamoon(i) + (slwf(i) - slwf0(i)) * pgw + &
-                                tolr(i) - refl(i,2,1) * pgw
+              flamoon(i)     =  flamoon(i) + (slwf0(i) - slwf(i)) * pgw &
+                                - tolr(i) + refl(i,2,1) * pgw
               !
               flg(i)         =  flg(i) - (refl(i,2,lev) - tran(i,2,lev)) * pgw
               fdlc(i)        =  fdlc(i) + tran(i,1,lev) * pgw

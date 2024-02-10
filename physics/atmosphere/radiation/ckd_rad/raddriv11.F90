@@ -537,10 +537,8 @@
   !
   real, parameter :: hrcoef = 9.9565841e-05
   real, parameter :: cut = 0.001
-  real, parameter :: specirr = 1367.83008 !< total solar energy calculated by model
-  real, parameter :: scale_solar = 0.9965 !< scale_solar, the value for scale_solar was
-                                          !! taken from lean's recommendation in the cmip5
-                                          !! documentation.
+  real, parameter :: specirr = 1360.63965 !< total solar energy calculated by model
+  real, parameter :: scale_solar = 1.0 !< scale_solar used to adjust the total solar irradiance
   real, parameter :: qmin = 2.e-6
   real, parameter, dimension(7) :: wetuv = [9.37692E-03, 3.25132E-02, 0.24721, &
                                             1.60753, 5.28640, 20.89585, 40.0]
@@ -562,15 +560,15 @@
   fracs           =  rrsq * solar_c / specirr
   x               =  fracs / pi
   !
-  sfinptl(1)      =  3.67839 * x !< 9 values are solar energies in each lw bands
-  sfinptl(2)      =  2.79694 * x
-  sfinptl(3)      =  3.20284 * x
-  sfinptl(4)      =  1.13984 * x
-  sfinptl(5)      =  0.31893 * x
-  sfinptl(6)      =  0.35404 * x
-  sfinptl(7)      =  0.29578 * x
-  sfinptl(8)      =  0.99624e-01 * x
-  sfinptl(9)      =  0.23220e-01 * x
+  sfinptl(1)      = 3.63979673 * x !< solar energies in each lw bands, total 11.7944937
+  sfinptl(2)      = 2.76811147 * x
+  sfinptl(3)      = 3.16958714 * x
+  sfinptl(4)      = 1.12783599 * x
+  sfinptl(5)      = 0.315281659 * x
+  sfinptl(6)      = 0.350265592 * x
+  sfinptl(7)      = 0.292641968 * x
+  sfinptl(8)      = 9.86377150E-02 * x
+  sfinptl(9)      = 3.23348083E-02 * x
   !
   !----------------------------------------------------------------------
   !     initialization
@@ -785,7 +783,7 @@
     trant (il1:il2,1:ntile,1:2,1:lev) = 0.0
     !
     do i = il1, il2
-      fslo(i) =  11.9096 * rmu(i) * fracs
+      fslo(i) =  11.79449  * rmu(i) * fracs
       !
       fso(i)  = fslo(i)
     end do
@@ -894,6 +892,9 @@
           farelg(i,m) =  farel(j,m)
         end do
       end do
+
+      call preintr4(inpr, gci, qg, co2g, il1g, il2g, ilg, lay)
+
       !
       !----------------------------------------------------------------------
       !     solar: 4 band for cloud, aerosol, and rayleigh,
@@ -1163,7 +1164,8 @@
                             dp0g, dt, gh, il1g, il2g, ilg, lay)
               !
               call gasopts6(taug, gw, dpg, ib, ig, o3g, qg, co2g, ch4g, o2g, &
-                            inptg, mcont, omci, dt, rmu3g, il1g, il2g, ilg, lay)
+                            inptg, inpr, mcont, gci, omci, dt, rmu3g, il1g, &
+                            il2g, ilg, lay)
               !
               if (nstrm == 2 .or. nstrm == 0) then
                  call swtran_mcica2(reflt, trant, itileg, cumdtr, attens,  &

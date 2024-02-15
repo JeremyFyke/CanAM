@@ -537,7 +537,7 @@
   !
   real, parameter :: hrcoef = 9.9565841e-05
   real, parameter :: cut = 0.001
-  real, parameter :: specirr = 1360.63965 !< total solar energy calculated by model
+  real, parameter :: specirr = 1360.6306 !< total solar energy calculated by model
   real, parameter :: scale_solar = 1.0 !< scale_solar used to adjust the total solar irradiance
   real, parameter :: qmin = 2.e-6
   real, parameter, dimension(7) :: wetuv = [9.37692E-03, 3.25132E-02, 0.24721, &

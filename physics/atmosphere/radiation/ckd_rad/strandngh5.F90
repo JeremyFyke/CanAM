@@ -83,12 +83,13 @@ subroutine strandngh5 (tran, gwgh, atten, taua, tauoma, taucs, tauomc, &
   integer :: im
   integer :: k
   integer :: kp1
+  integer :: igm
   !
   !     * internal work array.
   !
   real, dimension(ilg,lay) :: taug
   integer, parameter :: initaug = 2
-  real, pointer, dimension(:, :) :: coeff1, coeff2
+  real, pointer, dimension(:, :) :: coeff1, coeff2, coeff3
   !
   !=======================================================================
   !
@@ -158,15 +159,17 @@ subroutine strandngh5 (tran, gwgh, atten, taua, tauoma, taucs, tauomc, &
     !     and ch4.
     !----------------------------------------------------------------------
     !
-    if(ig /= 6) then
+    if(ig <= 5) then
       coeff1 => cs4h2ogh(:, :, ig)
       coeff2 => cs4ch4gh(:, :, ig)
       call tline2a (taug, coeff1, coeff2, q, ch4, dp, dip, dt, inpt, initaug, &
                     il1, il2, ilg, lay)
     else            
+      igm = ig - 5
       coeff1 => cs4h2ogh(:, :, ig)
-      coeff2 => cs4ch4gh(:, :, ig)
-      call tline3a(taug, coeff1, coeff2, cs4co2gh, q, ch4, co2, dp, dip, dt, &
+      coeff2 => cs4ch4gh(:, :, ig)      
+      coeff3 => cs4co2gh(:, :, igm)
+      call tline3a(taug, coeff1, coeff2, coeff3, q, ch4, co2, dp, dip, dt, &
                    inpt, il1, il2, ilg, lay)
     end if
     !

@@ -98,32 +98,30 @@ subroutine gasopts6 (taug, gw, dp, ib, ig, o3, q, co2, ch4, o2, inpt,&
 
   if (ib == 1) then
   !
-  !----------------------------------------------------------------------  !
-  !     band (14500 - 50000 cm^-1), nongray gaseous absorption of o3,      !
-  !     h2o and o2.                                                        !
-  !     relative solar energy 630.4401 wm^-2.                              !
-  !     ig12 (50000-43000)  uvc                          1.21072 (wm^-2)   !
-  !     ig11 (43000-37500)  uvc                          3.17209           !
-  !     ig10 (37500-35714)  uvc                          3.19767           !
-  !     uvc all included in gh part                                        !
-  !                                                                        !
-  !     ig9  (35714-33557)  uvb                          7.93304           !
-  !     ig8  (33557-32895)  uvb                          2.93592           !
-  !     ig7  (32895-32185)  uvb                          4.00125           !
-  !     ig6  (32185-31746)  uvb  j value: 32185 cm^-1    3.10603           !
-  !                                                                        !
-  !     ig5  (31746-30488)  uva                         10.25497           !
-  !     ig4  (30488-27473)  uva                         36.69217           !
-  !     ig3  (27473-25000)  uva                         40.01851           !
-  !                                                                        !
-  !     ig2 (25000-19000)   par                        236.92038           !
-  !     ig1 (19000-14500)   par                        280.78678           !
-  !     par: photosynthetic active radiation                               !
-  !     note the spectral structure is slightly diff from li & barker      !
-  !     (2005 jas)                                                         !
-  !                                                                        !
-  !     The effect of h2o and o2 is added with simple method               !
-  !----------------------------------------------------------------------  !
+  !----------------------------------------------------------------------
+  !     band (14500 - 50000 cm^-1), nongray gaseous absorption of o3,  
+  !     h2o and o2.                                                   
+  !     relative solar energy 630.4401 wm^-2.                        
+  !     ig12 (50000-43000)  uvc                         
+  !     ig11 (43000-37500)  uvc                          
+  !     ig10 (37500-35714)  uvc                         
+  !     uvc all included in gh part                    
+  !                                                  
+  !     ig9  (35714-34722)  uvb                     
+  !     ig8  (34722-33730)  uvb                    
+  !     ig7  (33730-32738)  uvb                   
+  !     ig6  (32738-31746)  uvb  j value: 32185 cm^-1  
+  !                                                  
+  !     ig5  (31746-30488)  uva                       
+  !     ig4  (30488-27473)  uva                     
+  !     ig3  (27473-25000)  uva                    
+  !                                               
+  !     ig2 (25000-19000)   par                  
+  !     ig1 (19000-14500)   par                 
+  !     par: photosynthetic active radiation   
+  !                                                                 
+  !     The effect of h2o and o2 is added with simple method       
+  !----------------------------------------------------------------------  
     !
     if (ig == 1) then
       do k = 1, lay
@@ -218,7 +216,7 @@ subroutine gasopts6 (taug, gw, dp, ib, ig, o3, q, co2, ch4, o2, inpt,&
     coeff5 => cs3co2d(:, :, :, ig)
     call tlinehc5(taug, coeff1, coeff4, coeff5, q, co2, dp, dip, dir, dt, &
                   inptr, inpt, il1, il2, ilg, lay)
-    if (ig <= 5) then
+    if (ig <= 3) then
       coeff1 => cs3ch4(:, :, ig)
       call tline1a (taug, coeff1, ch4, dp, dip, dt, inpt, initaug, il1, il2, ilg, lay)
     end if      

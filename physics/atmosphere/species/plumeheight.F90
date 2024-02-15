@@ -58,7 +58,7 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
   real, dimension(ilg,ilev) :: weight	! fraction of total fire emissions in each vertical layer
   real, dimension(ilev)     :: weight_f ! sum of weighting factors for normalization
   real, dimension(ilg)      :: tsurf	! surface temperature
-  real :: temp, tmpmin
+  real :: temp, tmpmax
 
  ! start with surface to ~2 km lapse: 
  ref1 = ilev  ! index of the surface level
@@ -198,7 +198,8 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
             !/* expect this to converge to within less than a metre */      
       end do
       pltop(i) = dz ! once convergence happens, keep that plume top height (m) in the 2D array
-
+      write(*,*) 'plume height is', pltop(i)
+      
    else   ! set plume top to zero if there is no fire in the grid cell
       pltop(i) = 0.0  
    
@@ -252,10 +253,10 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
    end do
    weight(i,ilev) = weight(i,ilev) / zh(i,ilev)
 
-   # Debugging write statement:
-  ! if (fienrow(i) > 0.0) then  ! only if there are fire emissions
-  !    write(*,*) 'The weight is:',weight(i,:)
-  ! end if
+  ! Debugging write statement:
+   if (fienrow(i) > 0.0) then  ! only if there are fire emissions
+      write(*,*) 'The weight is:',weight(i,:)
+   end if
     
  end do ! *** End loop over each horizontal grid ***
 
@@ -269,19 +270,20 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
  end do 
 
  ! debugging:
- temp=0
- tmpmin=12000
+ temp=0.
  n=0
  do i=il1,il2
     if (pltop(i)>0.0) then
        temp = temp+pltop(i)
-       tmpmin= min(tmpmin,pltop)
        n=n+1
     end if
  end do
- temp = temp/n # compute the global mean of pltops.
- write(*,*) 'plume top height, global min, max, and mean (of non-zero) are (m):'
- write(*,*) tmpmin, max(pltop), temp
+ if (n>0) then
+    temp = temp/n   ! compute the global mean of pltops.
+    tmpmax = maxval(pltop)
+    write(*,*) 'pltop, global max, and mean (of non-zero) are (m):',tmpmax, temp
+ end if
+
 
 
  return

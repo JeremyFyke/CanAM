@@ -712,6 +712,7 @@
 
     icolumn = 1
     do isample = 1, total_samples
+      call kissvec(iseedrow, ran_num, il1, il2, ilg) 
       do i = il1, il2
         ind1 = floor(ran_num(i) * real(ncldy(i))) + 1
         if (ind1 > ncldy(i)) ind1 = ncldy(i)

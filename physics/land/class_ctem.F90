@@ -109,7 +109,8 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   ! For using online lightning:	       
 		       elcgrow, switch_lightning,popdin, &
   ! For fire plume height 		
-		       embcrow, fienrow, fabrow, cffeps_plume)
+		       embcrow, fienrow, fabrow, cffeps_plume, ctem_fire,
+		       embcrol, fienrol)
   ! ===========================================================================
   !
   !     * Feb 09/2022 - E. Chan.    - Merge updates from CanESM5 v5.1.0.
@@ -295,6 +296,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(in), dimension(ilg) :: elcgrow !< Cloud-to-ground lightning from CanAM \f$[flashes/cm2/sec]\f$
   logical, intent(in) :: switch_lightning !< switch to use online lightning scheme\f$[unitless]\f$ 
   logical, intent(in) :: cffeps_plume !< switch to do cffeps plume height\f$[unitless]\f$  
+  logical, intent(in) :: ctem_fire    !< switch to utilize fire emissions in the atmosphere\f$[unitless]\f$  
   real, intent(in), dimension(ilg) :: popdin  !< Human population density \f$[people/km2]\f$
 
   real, intent(in), dimension(ilg) :: ulrow !< Variable description\f$[units]\f$
@@ -427,6 +429,8 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(out),   dimension(ilg) :: fienrow !< Fire plume energy\f$[J]\f$
   real, intent(out),   dimension(ilg) :: fabrow !< Fire area burned \f$[km^2]\f$
   real, intent(out),   dimension(ilg) :: embcrow !< Fire BC emissions \f$[g]\f$
+  real, intent(out),   dimension(ilg) :: fienrol !< instantaneous fire energy \f$[J]\f$
+  real, intent(out),   dimension(ilg) :: embcrol !< instantaneous fire BC emissions \f$[g/timestep]\f$
   !real, intent(out),   dimension(ilg) :: cdhl !< Variable description\f$[units]\f$
   !real, intent(out),   dimension(ilg) :: z0_momentum_land !< Variable description\f$[units]\f$
   !real, intent(out),   dimension(ilg) :: z0_heat_land !< Variable description\f$[units]\f$
@@ -1964,7 +1968,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                 ancsgtl,   ancggtl,  rmlcsgtl,  rmlcggtl, &
                 zbtwgat, thliqcgtl, thliqggtl, ctmdeltat, &
                 vmodgat,   lghtgat, elcgrow, switch_lightning, &
-                cffeps_plume, tbargtl,     l2max, &
+                cffeps_plume, ctem_fire, tbargtl,     l2max, &
                nol2pfts,  pfcancmx,  nfcancmx,  lnduseon, &
               thicecgtl,   sdepgat,  spinfast,  todfcgat, &
                 wetfgat,   wetsgat,    popdin,    dofire, &
@@ -2030,8 +2034,10 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
       cflhrow(ilmos(k))=cflhrow(ilmos(k))+cflhgat(k)*farea*savectm
       cbrnrow(ilmos(k))=cbrnrow(ilmos(k))+cbrngat(k)*farea*savectm
       fienrow(ilmos(k))=fienrow(ilmos(k))+fiengat(k)*farea*savectm
+      fienrol(ilmos(k))=fienrol(ilmos(k))+fiengat(k)*farea*savebeg
       fabrow(ilmos(k)) =fabrow(ilmos(k)) +fabgat(k)*farea*savectm
       embcrow(ilmos(k))=embcrow(ilmos(k))+embcgat(k)*farea*savectm
+      embcrol(ilmos(k))=embcrol(ilmos(k))+embcgat(k)*farea*savebeg
       cfrhrow(ilmos(k))=cfrhrow(ilmos(k))+cfrhgat(k)*farea*savectm
       cfhtrow(ilmos(k))=cfhtrow(ilmos(k))+cfhtgat(k)*farea*savectm
       cflfrow(ilmos(k))=cflfrow(ilmos(k))+cflfgat(k)*farea*savectm

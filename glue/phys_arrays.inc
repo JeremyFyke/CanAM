@@ -497,8 +497,12 @@ IF_BLOCK_END
 IF_BLOCK(options%ctem_fire .or. options%cffeps_plume)
   MKARR1DN(embcrow,          embcpak,              ILG                   , EMBC, CTEM fire emissions of BC [g/day]                                                      ,  p, 0, )
   MKARR1DN(fienrow,          fienpak,              ILG                   , FIE,  Fire energy time integrated [J]                                                        ,  p, 0, )
+  MKARR1DN(embcrol,          embcpal,              ILG                   , EFBC, instantaneous CTEM fire emissions of BC [g/day]                                        ,  p, 0, )
+  MKARR1DN(fienrol,          fienpal,              ILG                   , FIE,  instantaneous Fire energy [J]                                                          ,  p, 0, )
+  MKARR1DN(emocrow,          emocpak,              ILG                   , EMOC, CTEM fire emissions of OC [g/day]                                                      ,  p, 0, )
+  MKARR1DN(emocrol,          emocpal,              ILG                   , EFOC, instantaneous CTEM fire emissions of OC [g/day]                                        ,  p, 0, )
   MKARR1DN(fabrow,           fabpak,               ILG                   , FAB,  Fire area burned from CTEM [km^2]                                                      ,  p, 0, )
-  MKARR1DN(plherol,          plhepak,              ILG                   , PLHE, Fire plume height instantaneous [m]                                                    ,  p, 0, )
+  MKARR1DN(plherol,          plhepal,              ILG                   , PLHE, Fire plume height instantaneous [m]                                                    ,  p, 0, )
   MKARR1DN(plhrow,           plhpak,               ILG                   , PLH,  Fire plume height time agregated [m]                                                   ,  p, 0, )
 IF_BLOCK_END
 IF_BLOCK(options%gas_chem)

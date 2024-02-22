@@ -318,7 +318,8 @@
 		    ! For using online lightning:
 		    pa%elcgrow, phys_options%lightning, pa%popdin, &
 		    ! For fire plume height:
-		    pa%embcrow, pa%fienrow, pa%fabrow, phys_options%cffeps_plume)
+		    pa%embcrow, pa%fienrow, pa%fabrow, phys_options%cffeps_plume,
+		    phys_options%ctem_fire, pa%embcrol, pa%fienrol)
 		    
   end if
 

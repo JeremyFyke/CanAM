@@ -291,16 +291,14 @@
         x2demisa(il1:il2,iso2) = pa%sairrow(il1:il2)
         x2demiss(il1:il2,iso2) = pa%ssfcrow(il1:il2)
         x2demisk(il1:il2,iso2) = pa%sstkrow(il1:il2)
-        x2demisf(il1:il2,iso2) = pa%sfirrow(il1:il2) ! f for wildfire emissions
+        x2demisf(il1:il2,iso2) = pa%sfirrow(il1:il2) ! f for wildfire emissions (CTEM doesn't have SO2 fire emis)
 !
         x2demisa(il1:il2,ioco) = .5 * pa%oairrow(il1:il2)
         x2demiss(il1:il2,ioco) = .5 * pa%osfcrow(il1:il2)
         x2demisk(il1:il2,ioco) = .5 * pa%ostkrow(il1:il2)
-        x2demisf(il1:il2,ioco) = .5 * pa%ofirrow(il1:il2) ! f for wildfire emissions
         x2demisa(il1:il2,iocy) = .5 * pa%oairrow(il1:il2)
         x2demiss(il1:il2,iocy) = .5 * pa%osfcrow(il1:il2)
         x2demisk(il1:il2,iocy) = .5 * pa%ostkrow(il1:il2)
-        x2demisf(il1:il2,iocy) = .5 * pa%ofirrow(il1:il2) ! f for wildfire emissions
 !
         x2demisa(il1:il2,ibco) = .8 * pa%bairrow(il1:il2)
         x2demiss(il1:il2,ibco) = .8 * pa%bsfcrow(il1:il2)
@@ -312,9 +310,13 @@
 	if(phys_options%ctem_fire) then
 	   x2demisf(il1:il2,ibco) = .8 * pa%embcrow(il1:il2) /1000. /86400.  ! Convert g/day to kgC/m2/sec (area?)
 	   x2demisf(il1:il2,ibcy) = .2 * pa%embcrow(il1:il2) /1000. /86400. 
+	   x2demisf(il1:il2,ioco) = .5 * pa%emocrow(il1:il2) /1000. /86400.  ! Convert g/day to kgC/m2/sec (area?)
+	   x2demisf(il1:il2,iocy) = .5 * pa%emocrow(il1:il2) /1000. /86400.	   
 	else   
            x2demisf(il1:il2,ibco) = .8 * pa%bfirrow(il1:il2) ! f for wildfire emissions
            x2demisf(il1:il2,ibcy) = .2 * pa%bfirrow(il1:il2) ! f for wildfire emissions
+           x2demisf(il1:il2,ioco) = .5 * pa%ofirrow(il1:il2) ! f for wildfire emissions
+           x2demisf(il1:il2,iocy) = .5 * pa%ofirrow(il1:il2) ! f for wildfire emissions
         end if
      end if
   end if

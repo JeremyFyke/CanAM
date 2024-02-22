@@ -129,6 +129,7 @@
   integer, dimension(ilg)            :: ncldy !<
   real,    dimension(ilg,max_sam)    :: colnum_sw !<
   real,    dimension(ilg,max_sam)    :: colnum_lw !<
+  real,    dimension(ilg,max_sam)    :: colnum    !<
   real,    dimension(ilg,ilev)       :: sigma_qcw !<
   real,    dimension(ilg,ilev)       :: rlc_cf !<
   real,    dimension(ilg,ilev)       :: rlc_cw !<
@@ -304,9 +305,12 @@
   integer :: ll
   integer :: mtop
   integer :: nrf
+  integer :: icolumn_sw ! Starting subcolumn for solar calculations when using a common "pool" of subcolumns
+
   real :: cpograv
   !
   character(len=16) :: rad_scheme_s
+  integer :: nstrm_s
   !
   real, parameter :: cldwatmin = 0. !<
   real, parameter :: zero = 0.0
@@ -495,6 +499,7 @@
     !
     iactive_rt = 1
     rad_scheme_s = phys_options%scheme_rad
+    nstrm_s = phys_options%rad_flux_nstrm
     !
     if (phys_options%pla) then
        if (phys_diag%pfrc) then
@@ -607,24 +612,25 @@
 
     pa%ea55rol(il1:il2,1:ilev) = exta055(il1:il2,1:ilev)
     !
-     if (.not. phys_options%pla) then
-        do il = il1, il2
-           pa%exb2rol(il) = exb2rox(il)
-           pa%exb3rol(il) = exb3rox(il)
-           pa%exbtrol(il) = exbtrox(il)
-           pa%odb2rol(il) = odb2rox(il)
-           pa%odb3rol(il) = odb3rox(il)
-           pa%odbtrol(il) = odbtrox(il)
-           pa%ofb2rol(il) = ofb2rox(il)
-           pa%ofb3rol(il) = ofb3rox(il)
-           pa%ofbtrol(il) = ofbtrox(il)
-           pa%abb2rol(il) = abb2rox(il)
-           pa%abb3rol(il) = abb3rox(il)
-           pa%abbtrol(il) = abbtrox(il)
-        end do
-     end if
-     !
+    if (.not. phys_options%pla) then
+       do il = il1, il2
+          pa%exb2rol(il) = exb2rox(il)
+          pa%exb3rol(il) = exb3rox(il)
+          pa%exbtrol(il) = exbtrox(il)
+          pa%odb2rol(il) = odb2rox(il)
+          pa%odb3rol(il) = odb3rox(il)
+          pa%odbtrol(il) = odbtrox(il)
+          pa%ofb2rol(il) = ofb2rox(il)
+          pa%ofb3rol(il) = ofb3rox(il)
+          pa%ofbtrol(il) = ofbtrox(il)
+          pa%abb2rol(il) = abb2rox(il)
+          pa%abb3rol(il) = abb3rox(il)
+          pa%abbtrol(il) = abbtrox(il)
+       end do
+    end if
+    !
     itilerad=1
+    icolumn_sw = 1 
     if (itilerad == 0)    call xit('RADIATION_DRIVER', -1)
     call raddriv(pa%hrsrow,  pa%hrlrow,  pa%hrscrow, pa%hrlcrow,           &
                  hrsh2orow,  hrso3row,   hrsco2row,  hrso2row,  hrsch4row, &
@@ -650,14 +656,15 @@
                  pa%emisrow, pa%cldtrol,                                   &
                  rel_sub, rei_sub, clw_sub, cic_sub, ncldy,                &
                  pa%salbrot, pa%csalrot, pa%emisrot, pa%gtrot, pa%farerot, &
-                 colnum_sw, colnum_lw, max_sam, iseedrow, lcsw, lclw,      &
+                 colnum_sw, colnum_lw, colnum, max_sam, iseedrow, lcsw, lclw, &
+                 icolumn_sw,                                               &
                  il1, il2, ilg, ilev, lev, lev1, nxloc, im, cldwatmin,     &
                  ivers, jlat, kount, nbl, nbs, rrsq, solar_c, pi,          &
                  phys_options%use_mcica, phys_diag%radforce,               &
                  phys_diag%rad_flux_profs, iactive_rt, itilerad,           &
                  phys_options%solar_refraction,                            &
                  phys_options%zero_thermal_source, rad_scheme_s,           &
-                 phys_options%rad_flux_nstrm)
+                 nstrm_s, phys_options%switch_rt_column_sample             )
     !
     if (phys_diag%switch_cosp_diag) then
       savecosp = 1./real(israd/iscosp)
@@ -985,7 +992,10 @@
 
           itilerad = 1
 
-          if (trim(rf_scenario) == "RT_TEST") rad_scheme_s = "RADDRIV11"
+          if (trim(rf_scenario) == "RT_TEST") then
+            rad_scheme_s = "RADDRIV11"
+            nstrm_s = 4
+          end if
 
           call raddriv(pa_hrsrow_r, pa_hrlrow_r,  pa_hrscrow_r, pa_hrlcrow_r,         &
                        hrsh2orow,   hrso3row,     hrsco2row,    hrso2row,  hrsch4row, &
@@ -1011,14 +1021,17 @@
                        pa%emisrow, pa%cldtrol,                                         &
                        rel_sub, rei_sub, clw_sub, cic_sub, ncldy,                      &
                        pa%salbrot, pa%csalrot, pa%emisrot, pa%gtrot, pa%farerot,       &
-                       colnum_sw, colnum_lw, max_sam, iseedrow,                        &
-                       lcsw, lclw, il1, il2, ilg, ilev, lev, lev1, nxloc, im,          &
+                       colnum_sw, colnum_lw, colnum, max_sam, iseedrow,                &
+                       lcsw, lclw, icolumn_sw, il1, il2, ilg, ilev, lev, lev1, nxloc, im, &
                        cldwatmin, ivers, jlat, kount, nbl, nbs, rrsq, solar_c_t, pi,   &
                        phys_options%use_mcica, phys_diag%radforce,                     &
                        phys_diag%rad_flux_profs, iactive_rt, itilerad,                 &
                        phys_options%solar_refraction, phys_options%zero_thermal_source,&
-                       rad_scheme_s, phys_options%rad_flux_nstrm)
+                       rad_scheme_s, nstrm_s, phys_options%switch_rt_column_sample)
 
+          rad_scheme_s = phys_options%scheme_rad
+          nstrm_s = phys_options%rad_flux_nstrm
+          
           do il = il1, il2
             !--- assign "ROL_R" variables as needed.
              fssfact           = max((fsvrol_r(il)+fsirol_r(il)), zero)
@@ -1378,14 +1391,18 @@
                      exta, exoma, exomga, fa, absa,                        &
                      em0, cldt, rel_sub, rei_sub, clw_sub, cic_sub, ncldy, &
                      salbt, csalt, em0t, gtt, faret,                       &
-                     colnum_sw, colnum_lw, max_sam, iseedrow, lcsw, lclw,  &
+                     colnum_sw, colnum_lw, colnum, max_sam, iseedrow, lcsw, lclw,  &
+                     icolumn_sw,                                           &
                      il1, il2, ilg, lay, lev, lev1, nxloc, ntile,          &
                      cldwatmin, ivers, jlat, kount, nbl, nbs, rrsq,        &
                      solar_c, pi, use_mcica, lradforce, lrad_flux_profs,   &
                      iactive_rt, itilerad, lrefract, l_zero_lwsrc,         &
-                     rt_scheme_s, nstrm)
+                     rt_scheme_s, nstrm, switch_rt_column_sample)
 
     implicit none
+
+    integer, parameter :: maxng = 10
+
     real, intent(in) :: cldwatmin  !< Minimum threshold for cloud water content \f$[kg/kg]\f$
     real, intent(in) :: pi         !< Physical constant \f$[unitless]\f$
     real, intent(in) :: rrsq      !< ratio of square mean annual value orbital radius
@@ -1412,6 +1429,8 @@
     logical, intent(in) :: lradforce
     logical, intent(in) :: lrad_flux_profs
     logical, intent(in) :: use_mcica  !< Switch to use McICA or determinstic radiative transfer \f$[unitless]\f$
+    logical, intent(in) :: switch_rt_column_sample !< Switch between how subcolumns are sampled (true = common, false = separate for solar and thermal) \f$[unitless]\f$
+    integer, intent(inout) :: icolumn_sw  !< Starting subcolumn for solar calculations when using a common "pool" of subcolumns \f$[unitless]\f$
     !
     !     * output arrays.
     !
@@ -1557,6 +1576,8 @@
                                                              !! transfer calculations \f$[1]\f$
     real, intent(inout), dimension(ilg,max_sam) :: colnum_lw !< Sequence of subgrid columns used for solar radiative
                                                              !! transfer calculations \f$[1]\f$
+    real, intent(inout), dimension(ilg,max_sam) :: colnum    !< Sequence of subgrid columns used for radiative
+                                                             !! transfer calculations \f$[1]\f$
     !
     logical, intent(in) :: lcsw  !< Switch to do solar radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
     logical, intent(in) :: lclw  !< Switch to do thermal radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
@@ -1564,10 +1585,31 @@
     !Logical used mostly for offline calculations
     logical, intent(in) :: lrefract     !< Account for refraction in solar rt (.true.) or not (.false.)
     logical, intent(in) :: l_zero_lwsrc !< Zero thermal sources (.true.) or not (.false.)
-
     character(len=16), intent(in) :: rt_scheme_s
 
+    ! Local arrays
+    integer, dimension(nbs,maxng,2) :: nsample_sw !< Number of samples to use for each quadrature point in solar
+    integer, dimension(nbl,maxng,2) :: nsample_lw !< Number of samples to use for each quadrature point in thermal
+  
+    ! Local scalar
+    integer :: total_samples_sw ! Total number of solar samples to use for McICA
+    integer :: total_samples_lw ! Total number of thermal samples to use for McICA
+    integer :: total_samples    ! Maximum total number of samples to use for McICA
+
     if (rt_scheme_s(1:9) == 'RADDRIV11') then
+
+    !
+    !     define the spectral sampling for the shortwave and longwave.
+    !
+       call initspecsampl2(nsample_sw, nsample_lw, total_samples_sw, total_samples_lw, &
+                           nbs, nbl, maxng, ivers, lradforce, max_sam)
+
+       total_samples = max(total_samples_sw,total_samples_lw)
+
+    ! Check if number of samples is larger than nxloc.  If that is the case the arrays will be too large
+    ! and we will do a controlled exit.
+       if (total_samples > nxloc) call xit('raddriv',-1)
+
        call raddriv11(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,   &
                       hrsch4, hrlh2o, hrlo3, hrlco2, hrlch4, hrln2o,        &
                       fsau, fsad, flau, flad, fscu, fscd, flcu, flcd,       &
@@ -1583,11 +1625,14 @@
                       exta, exoma, exomga, fa, absa,                        &
                       em0, cldt, rel_sub, rei_sub, clw_sub, cic_sub, ncldy, &
                       salbt, csalt, em0t, gtt, faret,                       &
-                      colnum_sw, colnum_lw, max_sam, iseedrow, lcsw, lclw,  &
+                      colnum_sw, colnum_lw, colnum, nsample_sw, nsample_lw, &
+                      icolumn_sw,                                           &
+                      max_sam, iseedrow, lcsw, lclw, total_samples_lw,      &
+                      total_samples_sw, total_samples, maxng,               &
                       il1, il2, ilg, lay, lev, nxloc, ntile, cldwatmin,     &
                       ivers, jlat, kount, nbl, nbs, rrsq, solar_c, pi,      &
                       use_mcica, lradforce, lrad_flux_profs, iactive_rt,    &
-                      itilerad, lrefract, l_zero_lwsrc, nstrm)
+                      itilerad, lrefract, l_zero_lwsrc, nstrm, switch_rt_column_sample)
 
     else
 

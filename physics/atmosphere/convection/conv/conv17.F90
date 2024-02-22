@@ -192,7 +192,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   logical, intent(in) :: switch_gas_chem
   logical, intent(in) :: switch_shallow_convection !< Switch tu turn on or off the shallow convection scheme (default is true)
   !
-  character(len=*) :: scheme_deep_conv  !< String to switch the deep-convection scheme
+  character(len=*), intent(in) :: scheme_deep_conv  !< String to switch the deep-convection scheme
   !
   !     * general i/o fields:
   !

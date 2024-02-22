@@ -94,7 +94,13 @@ subroutine evalsc3(t, q, z,  p, dz, mb, qfxrow, tfxrow, maxi, lpbl,   &
     lptmp(il) = ilev
     tvppbl(il) = 0.
     dpbl(il)  = 0.
-    iclos(il) = 1
+    if (switch_shallow_convection) then 
+      iclos(il) = 1
+    else
+      ! To turn off shallow convection it is simply forced 
+      ! that every grid cell had shallow convection occurrences
+      iclos(il) = 0
+    end if 
   end do ! loop 20
   !
   !     * put upper bound on pbl height.

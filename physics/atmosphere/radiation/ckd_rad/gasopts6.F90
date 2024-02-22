@@ -3,8 +3,8 @@
 !!
 !! @author Jiangnan Li
 !
-subroutine gasopts6 (taug, gw, dp, ib, ig, o3, q, co2, ch4, o2, &
-                     inpt, mcont, dip, dt, rmu3, il1, il2, ilg, lay)
+subroutine gasopts6 (taug, gw, dp, ib, ig, o3, q, co2, ch4, o2, inpt,&
+                     inptr, mcont, dir, dip, dt, rmu3, il1, il2, ilg, lay)
   !
   !     * JUN 18,2021 - J.LI.     FOR NEW CKD
   !     * may 01,2012 - j.li.     new version for gcm16:
@@ -34,8 +34,8 @@ subroutine gasopts6 (taug, gw, dp, ib, ig, o3, q, co2, ch4, o2, &
   !----------------------------------------------------------------------
   use ckdsw5, only: gws1, cs1o3, cs1o21, &
                     gws2, cs2h2o, cs2o2, cs2o3, cs2cs, cs2cf, &
-                    gws3, cs3h2o, cs3co2, cs3ch4, cs3cs, cs3cf, &
-                    gws4, cs4h2o, cs4co2, cs4ch4, cs4cs, cs4cf
+                    gws3, cs3h2od, cs3co2u, cs3co2d, cs3cs, cs3cf, cs3ch4, &
+                    gws4, cs4h2o, cs4ch4, cs4cs, cs4cf
 
   implicit none
   real, intent(inout) :: gw
@@ -57,7 +57,9 @@ subroutine gasopts6 (taug, gw, dp, ib, ig, o3, q, co2, ch4, o2, &
   real, intent(in), dimension(ilg,lay) :: ch4 !< CH4 mixing ratio \f$[gram/gram]\f$
   real, intent(in), dimension(ilg,lay) :: o2 !< O2 mixing ratio \f$[gram/gram]\f$
   real, intent(in), dimension(ilg,lay) :: dip !< Interpretation between two neighboring standard input pressure levels \f$[1]\f$
+  real, intent(in), dimension(ilg,lay) :: dir !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,lay) :: dt !< Layer temperature - 250 K \f$[K]\f$
+  integer, intent(in), dimension(ilg,lay) :: inptr !< Number of the selected standard input H2O/CO2 ratio \f$[1]\f$
   real, intent(in), dimension(ilg) :: rmu3 !< Adjust factor of solar zenith angle for O2 absorption coefficient \f$[cm^2/gram]\f$
   integer, intent(in), dimension(ilg,lay) :: inpt !< Level number of the standard input pressures \f$[1]\f$
   !==================================================================
@@ -83,9 +85,10 @@ subroutine gasopts6 (taug, gw, dp, ib, ig, o3, q, co2, ch4, o2, &
   integer :: m
   real :: x
   real, pointer, dimension(:, :) :: coeff1, coeff2, coeff3
+  real, pointer, dimension(:, :, :) :: coeff4, coeff5
   !
   real, parameter :: r_zero = 0.0
-  integer, parameter :: initaug = 2
+  integer :: initaug 
   !
   !     * number of vertical levels in absorber pressure-based coefficient
   !     * array ("m" references non-saturated bands active below 1 mb only).
@@ -95,32 +98,30 @@ subroutine gasopts6 (taug, gw, dp, ib, ig, o3, q, co2, ch4, o2, &
 
   if (ib == 1) then
   !
-  !----------------------------------------------------------------------  !
-  !     band (14500 - 50000 cm^-1), nongray gaseous absorption of o3,      !
-  !     h2o and o2.                                                        !
-  !     relative solar energy 630.4401 wm^-2.                              !
-  !     ig12 (50000-43000)  uvc                          1.21072 (wm^-2)   !
-  !     ig11 (43000-37500)  uvc                          3.17209           !
-  !     ig10 (37500-35714)  uvc                          3.19767           !
-  !     uvc all included in gh part                                        !
-  !                                                                        !
-  !     ig9  (35714-33557)  uvb                          7.93304           !
-  !     ig8  (33557-32895)  uvb                          2.93592           !
-  !     ig7  (32895-32185)  uvb                          4.00125           !
-  !     ig6  (32185-31746)  uvb  j value: 32185 cm^-1    3.10603           !
-  !                                                                        !
-  !     ig5  (31746-30488)  uva                         10.25497           !
-  !     ig4  (30488-27473)  uva                         36.69217           !
-  !     ig3  (27473-25000)  uva                         40.01851           !
-  !                                                                        !
-  !     ig2 (25000-19000)   par                        236.92038           !
-  !     ig1 (19000-14500)   par                        280.78678           !
-  !     par: photosynthetic active radiation                               !
-  !     note the spectral structure is slightly diff from li & barker      !
-  !     (2005 jas)                                                         !
-  !                                                                        !
-  !     The effect of h2o and o2 is added with simple method               !
-  !----------------------------------------------------------------------  !
+  !----------------------------------------------------------------------
+  !     band (14500 - 50000 cm^-1), nongray gaseous absorption of o3,  
+  !     h2o and o2.                                                   
+  !     relative solar energy 630.4401 wm^-2.                        
+  !     ig12 (50000-43000)  uvc                         
+  !     ig11 (43000-37500)  uvc                          
+  !     ig10 (37500-35714)  uvc                         
+  !     uvc all included in gh part                    
+  !                                                  
+  !     ig9  (35714-34722)  uvb                     
+  !     ig8  (34722-33730)  uvb                    
+  !     ig7  (33730-32738)  uvb                   
+  !     ig6  (32738-31746)  uvb  j value: 32185 cm^-1  
+  !                                                  
+  !     ig5  (31746-30488)  uva                       
+  !     ig4  (30488-27473)  uva                     
+  !     ig3  (27473-25000)  uva                    
+  !                                               
+  !     ig2 (25000-19000)   par                  
+  !     ig1 (19000-14500)   par                 
+  !     par: photosynthetic active radiation   
+  !                                                                 
+  !     The effect of h2o and o2 is added with simple method       
+  !----------------------------------------------------------------------  
     !
     if (ig == 1) then
       do k = 1, lay
@@ -144,16 +145,16 @@ subroutine gasopts6 (taug, gw, dp, ib, ig, o3, q, co2, ch4, o2, &
           end if
           !
           dto3      =  dt(i,k) + 23.13
-          taug(i,k) = ((cs1o3(1,ig) + dto3 * (cs1o3(2,ig) + &
-                      dto3 * cs1o3(3,ig))) * o3(i,k) + x) * dp(i,k)
+          taug(i,k) =  1.02 * ((cs1o3(1,ig) + dto3 * (cs1o3(2,ig) + &
+                       dto3 * cs1o3(3,ig))) * o3(i,k) + x) * dp(i,k)
         end do
       end do
     else
       do k = 1, lay
         do i = il1, il2
           dto3      =  dt(i,k) + 23.13
-          taug(i,k) = (cs1o3(1,ig) + dto3 * (cs1o3(2,ig) + &
-                      dto3 * cs1o3(3,ig))) * o3(i,k) * dp(i,k)
+          taug(i,k) =  1.02 * (cs1o3(1,ig) + dto3 * (cs1o3(2,ig) + &
+                       dto3 * cs1o3(3,ig))) * o3(i,k) * dp(i,k)
         end do
       end do
     end if
@@ -167,6 +168,7 @@ subroutine gasopts6 (taug, gw, dp, ib, ig, o3, q, co2, ch4, o2, &
     !     o2 and o3
     !----------------------------------------------------------------------
     !
+    initaug = 2
     if (ig <= 2) then
       coeff1 => cs2h2o(:, :, ig)
       coeff2 => cs2o2(:, :, ig)
@@ -177,9 +179,9 @@ subroutine gasopts6 (taug, gw, dp, ib, ig, o3, q, co2, ch4, o2, &
       call tline1a (taug, coeff1, q, dp, dip, dt, inpt, initaug, il1, il2, ilg, lay)
     end if
     !
-    !----------------------------------------------------------------------
-    !     simply add o3 effect
-    !----------------------------------------------------------------------
+    !----------------------------------------------------------------------c
+    !     simply add o3 effect                                             c
+    !----------------------------------------------------------------------c
     !
     if (ig <= 4) then
        do k = 1, lay
@@ -188,9 +190,9 @@ subroutine gasopts6 (taug, gw, dp, ib, ig, o3, q, co2, ch4, o2, &
          end do
        end do
     !
-    !----------------------------------------------------------------------
-    !     water vapour continuum
-    !----------------------------------------------------------------------
+    !----------------------------------------------------------------------c
+    !     water vapour continuum                                           c
+    !----------------------------------------------------------------------c
     !
        lc =  5
        coeff1 => cs2cs(:, :, ig)
@@ -203,63 +205,65 @@ subroutine gasopts6 (taug, gw, dp, ib, ig, o3, q, co2, ch4, o2, &
     !
   else if (ib == 3) then
     !
-    !----------------------------------------------------------------------
-    !     band (4200 - 8400 cm-1), nongray gaseous absorption of h2o, co2
-    !     and ch4
-    !----------------------------------------------------------------------
+    !----------------------------------------------------------------------c
+    !     band (4200 - 8400 cm-1), nongray gaseous absorption of h2o, co2 c
+    !     and ch4                                                          c
+    !----------------------------------------------------------------------c
     !
-    coeff1 => cs3h2o(:, :, ig)
-    coeff2 => cs3co2(:, :, ig)
-    if (ig <= 6) then
-      coeff3 => cs3ch4(:, :, ig)
-      call tline3a (taug, coeff1, coeff2, coeff3, q, co2, ch4, dp, dip, dt, inpt, &
-                    il1, il2, ilg, lay)
-    else
-      call tline2a (taug, coeff1, coeff2, q, co2, dp, dip, dt, inpt, initaug, &
-                    il1, il2, ilg, lay)
-    end if
+    initaug = 1
+    coeff1 => cs3co2u(:, :, ig)
+    coeff4 => cs3h2od(:, :, :, ig)
+    coeff5 => cs3co2d(:, :, :, ig)
+    call tlinehc5(taug, coeff1, coeff4, coeff5, q, co2, dp, dip, dir, dt, &
+                  inptr, inpt, il1, il2, ilg, lay)
+    if (ig <= 3) then
+      coeff1 => cs3ch4(:, :, ig)
+      call tline1a (taug, coeff1, ch4, dp, dip, dt, inpt, initaug, il1, il2, ilg, lay)
+    end if      
     !
-    !----------------------------------------------------------------------
-    !     water vapour continuum
-    !----------------------------------------------------------------------
+    !----------------------------------------------------------------------c
+    !     water vapour continuum                                           c
+    !----------------------------------------------------------------------c
     !
-    lc =  5
-    if (ig <= 6) then
-       coeff1 => cs3cs(:, :, ig)
-       coeff2 => cs3cf(:, :, ig)
-       call tcontl2 (taug, coeff1, coeff2, q, dp, dip, dt, lc, inpt, mcont, &
-                     il1, il2, ilg, lay)
-    end if
+    coeff4 => cs3cs(:, :, :, ig)
+    coeff5 => cs3cf(:, :, :, ig)
+    call tconthl5(taug, coeff4, coeff5, q, dp, dip, dir, dt, inptr, inpt, mcont, &
+                  il1, il2, ilg, lay)
     !
     gw =  gws3(ig)
     !
   else if (ib == 4) then
     !
-    !----------------------------------------------------------------------
-    !     band (2500 - 4200 cm-1), nongray gaseous absorption of h2o
-    !     and co2
-    !----------------------------------------------------------------------
+    !----------------------------------------------------------------------c
+    !     band (2500 - 4200 cm-1), nongray gaseous absorption of h2o      c
+    !     and co2                                                          c
+    !----------------------------------------------------------------------c
     !
+    initaug = 2
     coeff1 => cs4h2o(:, :, ig)
-    coeff2 => cs4co2(:, :, ig)
-    if (ig <= 2) then
-      coeff3  => cs4ch4(:, :, ig)
-      call tline3a (taug, coeff1, coeff2, coeff3, q, co2, ch4, dp, dip, dt, inpt, &
+    coeff2 => cs4ch4(:, :, ig)
+      call tline2a (taug, coeff1, coeff2, q, ch4, dp, dip, dt, inpt, initaug, &
                     il1, il2, ilg, lay)
-    else
-      call tline2a (taug, coeff1, coeff2, q, co2, dp, dip, dt, inpt, initaug, &
-                    il1, il2, ilg, lay)
-    end if
     !
-    !----------------------------------------------------------------------
-    !     water vapour continuum
-    !----------------------------------------------------------------------
+    !  simply addd co2 effect
+    !    
+    if(ig == 3) then
+      do k = 1, lay
+      do i = il1, il2
+        taug(i,k) = taug(i,k) + 0.08 * co2(i,k) * dp(i,k) 
+      end do
+      end do
+    endif
+    !
+    !----------------------------------------------------------------------c
+    !     water vapour continuum                                           c
+    !----------------------------------------------------------------------c
     !
     lc =  5
     coeff1 => cs4cs(:, :, ig)
     coeff2 => cs4cf(:, :, ig)
-    call tcontl2 (taug, coeff1, coeff2, q, dp, dip, &
-                  dt, lc, inpt, mcont, il1, il2, ilg, lay)
+    call tcontl2 (taug, coeff1, coeff2, q, dp, dip, dt, lc, inpt, mcont, &
+                  il1, il2, ilg, lay)
     !
     gw =  gws4(ig)
     !
@@ -275,20 +279,3 @@ subroutine gasopts6 (taug, gw, dp, ib, ig, o3, q, co2, ch4, o2, &
 
   return
 end subroutine gasopts6
-!> \file
-!> Calculation of the optical depths due to nongray gaseous below 1 hPa,
-!! in each layer for a given band ib and cumulative probability gw.
-!!\n
-!! Note that relative solar energy in each solar band are
-!! - band 1:   622.8483 W/m2
-!! - band 1gh:   7.5917 W/m2
-!! - band 2:   430.0919 W/m2
-!! - band 2gh:   8.9036 W/m2
-!! - band 3:   238.6979 W/m2
-!! - band 3gh:   7.4453 W/m2
-!! - band 4:    33.4129 W/m2
-!! - band 4gh:   7.0384 W/m2
-!!\n
-!! This results in a total relative solar energy from 0.2 - 4 \f$\mu\f$m of
-!! 1356.0300 W/m2 and there is 11.9096 W/m2 for wavelengths greater than 4 \f$\mu\f$m,
-!! with a total of 1367.9396 W/m2.

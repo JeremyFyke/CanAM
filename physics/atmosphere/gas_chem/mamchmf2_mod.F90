@@ -123,6 +123,18 @@ contains
        
   co2_ppm_rc = real(co2_ppm, kind=rc)
 
+  ! Take a copy of the incoming H2O field (in mixing ratio) to use
+  ! in deciding when to run HETCHEM and when to use the tropospheric N2O5
+  ! hydrolysis parameterization.
+  h2ocpy(il1:il2,1:ilev) = real(xrow(il1:il2,1:ilev,itt6), kind=rc)
+
+
+  ! Copy in the fraction of HNO3 and H2O in the aerosol phase, along
+  ! with the stratospheric aerosol surface area density
+  qSHNO3(il1:il2,1:ilev) = real(xrow(il1:il2,1:ilev,itshno), kind=rc)
+  qSH2O (il1:il2,1:ilev) = real(xrow(il1:il2,1:ilev,itsh2o), kind=rc)
+  qAE1(il1:il2,1:ilev)   = real(xrow(il1:il2,1:ilev,itbga1), kind=rc)
+
   if (kount == 0 .or. kount == 1) then
      qSHNO3(:,:) = 0.0_rc
      qSH2O(:,:)  = 0.0_rc

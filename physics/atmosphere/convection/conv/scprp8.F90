@@ -1141,9 +1141,9 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
                 aqfrac = 1.0 - 1.0 / (alwcvmr*chenry*rgcnst*tfe(il,l) + 1.0)
               else
                 aqfrac = 0.99
-              endif
+              end if
               ru(il,l,ndx) = aqfrac * apb / apa
-            endif
+            end if
 
             if (atl*ath > 0.0 .and. dg(il,l) /= 1.0) then
               apa = 0.5 * (wc(il,l+1)*atl + wc(il,l)*ath)
@@ -1154,13 +1154,13 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
             else
               dt = 2.0 * dz(il,l) / (wc(il,l+1) + wc(il,l))
               xct(il,l,ndx) = xct(il,l+1,ndx) / (1.+dt*ru(il,l,ndx))
-            endif
+            end if
             ru(il,l,ndx) = ru(il,l,ndx) * xct(il,l,ndx)
-          endif
+          end if
 
-        enddo
-      enddo
-    enddo
+        end do
+      end do
+    end do
   end if  ! end conditional on switch_gas_chem
 
   if (.not. switch_pla) then

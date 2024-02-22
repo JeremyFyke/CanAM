@@ -3466,12 +3466,15 @@ program canam
        call putgg(xsrfpal(1,n),lon1,ilat,khem,npgg,k,nupr, &
                nam,1,gll,wrks)
     end do
-!
-!   * zero out rofpal. it is the only field accumulated over isbeg
-!   * that is not passed into coupler_out and zeroed there. that is
-!   * because it is used for river_routing only.
-!
-    rofpal=0.
+
+    if (agcm_options%agcm_river_routing) then
+    !
+    !   * zero out rofpal. it is the only field accumulated over isbeg
+    !   * that is not passed into coupler_out and zeroed there. that is
+    !   * because it is used for river_routing only.
+    !
+        rofpal=0.
+    end if
 
     if (agcm_options%relax) then
 !
@@ -3500,6 +3503,7 @@ program canam
       call coupler_out(   real(ufspal,kind=8),real(vfspal,kind=8),real(ufsopal,kind=8), &
                           real(vfsopal,kind=8),real(ufsipal,kind=8),real(vfsipal,kind=8), &
                           real(rofopal,kind=8), &
+                          real(rofpal,kind=8), &
                           real(rivogrd,kind=8), &
                           real(gtpat(:,iowat),kind=8),real(sicpak,kind=8), &
                           real(sicnpak,kind=8),real(snopat(:,iosic),kind=8), &

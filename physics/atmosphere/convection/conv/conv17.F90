@@ -284,6 +284,8 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real, intent(out)   , dimension(ilg)             :: sshprow !< Variable description\f$[units]\f$
   real, intent(out)   , dimension(ilg)             :: sso3row !< Variable description\f$[units]\f$
   real, intent(out)   , dimension(ilg)             :: wdsdrow !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg)             :: wdsarow !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg)             :: wdscrow !< Variable description\f$[units]\f$
   real, intent(out)   , dimension(ilg)             :: wdsbrow !< Variable description\f$[units]\f$
   real, intent(out)   , dimension(ilg)             :: wdsorow !< Variable description\f$[units]\f$
   real, intent(out)   , dimension(ilg)             :: wdssrow !< Variable description\f$[units]\f$
@@ -613,6 +615,8 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
         sshprow = 0.0
         sso3row = 0.0
         wdsdrow = 0.0
+        wdsarow = 0.0
+        wdscrow = 0.0
         wdsbrow = 0.0
         wdsorow = 0.0
         wdssrow = 0.0
@@ -1405,7 +1409,9 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
             sso3row(il) = xsrc1(k,iso4)
             sshprow(il) = xsrc2(k,iso4)
             wds6row(il) = xsnk (k,iso4)
-            wdsdrow(il) = xsnk (k,idua) + xsnk (k,iduc)
+            wdsarow(il) = xsnk (k,idua)
+            wdscrow(il) = xsnk (k,iduc)
+            wdsdrow(il) = wdsarow(il) + wdscrow(il)
             wdsbrow(il) = xsnk (k,ibco) + xsnk (k,ibcy)
             wdsorow(il) = xsnk (k,ioco) + xsnk (k,iocy)
             wdssrow(il) = xsnk (k,issa) + xsnk (k,issc)

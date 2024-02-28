@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 
-  subroutine trinfo(mynode, machine, out_funit)
+  subroutine trinfo(mynode, out_funit)
 !
 !     * Aug 12/2021 - D.Akingunola. Refactor for new tracer-config input
 !     *                           namelist structure and write out TRACERS_INFO.
@@ -70,7 +70,6 @@
   implicit none
 
   integer, intent(in)  :: mynode
-  integer, intent(in)  :: machine
   integer, intent(in)  :: out_funit
 
   ! -- Local variables
@@ -211,7 +210,7 @@
      ! Applying hole-filling to gas-phase tracers does not work with tr_min=0.0.
        tr_tmin(nn) = 1e-20
      else
-       tr_tmin(nn) = init_agcm_tracers(nn) % xref * (10.0**(-16.0 / real(machine)))
+       tr_tmin(nn) = init_agcm_tracers(nn) % xref * 1.0E-8
      endif
 !
 !     * Evaluate the total number of advected and non-advected tracers

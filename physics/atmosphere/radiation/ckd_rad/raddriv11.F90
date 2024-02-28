@@ -18,11 +18,14 @@
                       exta, exoma, exomga, fa, absa,                        &
                       em0, cldt, rel_sub, rei_sub, clw_sub, cic_sub, ncldy, &
                       salbt, csalt, em0t, gtt, faret,                       &
-                      colnum_sw, colnum_lw, max_sam, iseedrow, lcsw, lclw,  &
+                      colnum_sw, colnum_lw, colnum, nsample_sw, nsample_lw, &
+                      icolumn_sw,                                           &
+                      max_sam, iseedrow, lcsw, lclw, total_samples_lw,      &
+                      total_samples_sw, total_samples, maxng,               &
                       il1, il2, ilg, lay, lev, nxloc, ntile, cldwatmin,     &
                       ivers, jlat, kount, nbl, nbs, rrsq, solar_c, pi,      &
                       use_mcica, lradforce, lrad_flux_profs, iactive_rt,    &
-                      itilerad, lrefract, l_zero_lwsrc, nstrm)
+                      itilerad, lrefract, l_zero_lwsrc, nstrm, rt_column_sample)
   !
   !     * nov 02/2018 - j. cole     - add radiative flux profiles
   !     * nov 01/2017 - j. cole     - added cmip6 stratospheric aerosols.
@@ -136,11 +139,12 @@
   !     *               j.li/
   !     *               p.vaillancourt.
   !
-  use ckdsw5, only : band_gw
+  use ckdsw5, only : band_gw, kgs, kgsgh
+  use ckdlw5, only : kgl,kglgh
 
   implicit none
-  integer, parameter :: maxng = 10
-  !
+
+  ! Input scalars
   real, intent(in) :: cldwatmin !< Minimum threshold for cloud water content \f$[kg/kg]\f$
   real, intent(in) :: pi        !< Physical constant \f$[unitless]\f$
   real, intent(in) :: rrsq      !< ratio of square mean annual value orbital radius
@@ -157,12 +161,17 @@
   integer, intent(in) :: lay    !< Number of vertical layers \f$[unitless]\f$
   integer, intent(in) :: lev    !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: max_sam
+  integer, intent(in) :: maxng  !< Maximum number of quadrature points for a given band \f$[unitless]\f$
   integer, intent(in) :: nstrm  !< Switch for 2- or 4-stream radiative transfer formulation (0=pre 4-stream) \f$[unitless]\f$
   integer, intent(in) :: ntile  !< Number of surface tiles in an atmospheric column \f$[unitless]\f$
   integer, intent(in) :: nxloc  !< Number of cloud subcolumns in an atmospheric column \f$[unitless]\f$
   integer, intent(in) :: nbl    !< Number of longwave bands \f$[unitless]\f$
   integer, intent(in) :: nbs    !< Number of shortwave bands \f$[unitless]\f$
   logical, intent(in) :: switch_mam  !< True for running in high-top mode
+  integer, intent(in) :: total_samples_sw !< Total number of solar samples to use for McICA \f$[unitless]\f$
+  integer, intent(in) :: total_samples_lw !< Total number of thermal samples to use for McICA \f$[unitless]\f$
+  integer, intent(in) :: total_samples    !< Maximum total number of samples to use for McICA \f$[unitless]\f$  
+  logical, intent(in) :: rt_column_sample !< Switch between how subcolumns are sampled (true = common, false = separate for solar and thermal) \f$[unitless]\f$
   logical, intent(in) :: lradforce
   logical, intent(in) :: lrad_flux_profs
   logical, intent(in) :: use_mcica  !< Switch to use McICA or determinstic radiative transfer \f$[unitless]\f$
@@ -275,6 +284,7 @@
   real, intent(in), dimension(ilg,lay,nbs)   :: vsssa  !< stratospheric aerosol single scattering albedo
   real, intent(in), dimension(ilg,lay,nbs)   :: vsg    !< stratospheric aerosol assymetric factor
   real, intent(in), dimension(ilg,lay,nbl)   :: vsabs  !< stratospheric aerosol absorption coefficient
+
   !
   !     * input arrays for mcica.
   !
@@ -282,7 +292,11 @@
   real, intent(in), dimension(ilg,lay,nxloc) :: rei_sub !< Subgrid-scale effective radius for ice cloud \f$[\mu m]\f$
   real, intent(in), dimension(ilg,lay,nxloc) :: clw_sub !< Subgrid-scale liquid water content \f$[gram/m^2]\f$
   real, intent(in), dimension(ilg,lay,nxloc) :: cic_sub !< Subgrid-scale ice water content \f$[gram/m^2]\f$
+
   integer, intent(in), dimension(ilg)        :: ncldy   !< Number of subgrid-scale cloudy columns \f$[1]\f$
+  integer, intent(in), dimension(nbs,maxng,2) :: nsample_sw !< Number of samples to use for each quadrature point in solar \f$[unitless]\f$
+  integer, intent(in), dimension(nbl,maxng,2) :: nsample_lw !< Number of samples to use for each quadrature point in thermal \f$[unitless]\f$
+
   !
   !     * radiative flux profiles under control of "lrad_flux_profs"
   !
@@ -308,6 +322,10 @@
                                                            !! transfer calculations \f$[1]\f$
   real, intent(inout), dimension(ilg,max_sam) :: colnum_lw !< Sequence of subgrid columns used for longwave radiative
                                                            !! transfer calculations \f$[1]\f$
+  real, intent(inout), dimension(ilg,max_sam) :: colnum    !< Sequence of subgrid columns used for radiative
+                                                           !! transfer calculations \f$[1]\f$
+  integer, intent(inout) :: icolumn_sw !< Starting subcolumn for soalr radation calculations \f$[1]\f$
+
   !
   logical, intent(in) :: lcsw  !< Switch to do solar radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
   logical, intent(in) :: lclw  !< Switch to do thermal radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
@@ -391,8 +409,6 @@
   !
   !     * general work arrays.
   !
-  integer, dimension(nbs,maxng,2) :: nsample_sw !< Variable description\f$[units]\f$
-  integer, dimension(nbl,maxng,2) :: nsample_lw !< Variable description\f$[units]\f$
   !==================================================================
   !     radiation driver, we used CKD method for gaseous transimision.
   !     For solar radiation, there are two parts: swtran calculates the
@@ -493,15 +509,14 @@
   real, dimension(ilg,lay)        :: rel
   real, dimension(ilg,lay)        :: rei
   integer, dimension(ilg)         :: ran_index
+  real, dimension(ilg,lay,total_samples)  :: wclw_sample
+  real, dimension(ilg,lay,total_samples)  :: wcli_sample
+  real, dimension(ilg,lay,total_samples)  :: rel_sample
+  real, dimension(ilg,lay,total_samples)  :: rei_sample
   !
   !     * band information.
   !
   real, dimension(nbl) :: sfinptl
-  integer, parameter, dimension(4) :: kgs = [9, 5, 8, 4]
-  integer, parameter, dimension(9) :: kgl = [1, 2, 4, 6, 3, 3, 6, 5, 5]
-  !     *  g points of very large optical depth, mostly affects higher regions
-  integer, parameter, dimension(4) :: kgsgh = [3, 2, 4, 7]
-  integer, parameter, dimension(9) :: kglgh = [2, 0, 1, 4, 3, 0, 5, 2, 4]
   !
   !----------------------------------------------------------------------
   !     for hrcoef, 9.80665 / 1004.64 / 100 = 9.761357e-05, in (k / sec),
@@ -512,10 +527,8 @@
   !
   real, parameter :: hrcoef = 9.9565841e-05
   real, parameter :: cut = 0.001
-  real, parameter :: specirr = 1367.83008 !< total solar energy calculated by model
-  real, parameter :: scale_solar = 0.9965 !< scale_solar, the value for scale_solar was
-                                          !! taken from lean's recommendation in the cmip5
-                                          !! documentation.
+  real, parameter :: specirr = 1360.6306 !< total solar energy calculated by model
+  real, parameter :: scale_solar = 1.0 !< scale_solar used to adjust the total solar irradiance
   real, parameter :: qmin = 2.e-6
   real, parameter, dimension(7) :: wetuv = [9.37692E-03, 3.25132E-02, 0.24721, &
                                             1.60753, 5.28640, 20.89585, 40.0]
@@ -537,15 +550,15 @@
   fracs           =  rrsq * solar_c / specirr
   x               =  fracs / pi
   !
-  sfinptl(1)      =  3.67839 * x !< 9 values are solar energies in each lw bands
-  sfinptl(2)      =  2.79694 * x
-  sfinptl(3)      =  3.20284 * x
-  sfinptl(4)      =  1.13984 * x
-  sfinptl(5)      =  0.31893 * x
-  sfinptl(6)      =  0.35404 * x
-  sfinptl(7)      =  0.29578 * x
-  sfinptl(8)      =  0.99624e-01 * x
-  sfinptl(9)      =  0.23220e-01 * x
+  sfinptl(1)      = 3.63979673 * x !< solar energies in each lw bands, total 11.7944937
+  sfinptl(2)      = 2.76811147 * x
+  sfinptl(3)      = 3.16958714 * x
+  sfinptl(4)      = 1.12783599 * x
+  sfinptl(5)      = 0.315281659 * x
+  sfinptl(6)      = 0.350265592 * x
+  sfinptl(7)      = 0.292641968 * x
+  sfinptl(8)      = 9.86377150E-02 * x
+  sfinptl(9)      = 3.23348083E-02 * x
   !
   !----------------------------------------------------------------------
   !     initialization
@@ -665,17 +678,60 @@
 
     end do
   end do
-  !
-  !     define the spectral sampling for the shortwave and longwave.
-  !
-  call initspecsampl2(nsample_sw, nsample_lw, nbs, nbl, &
-                      maxng, ivers, lradforce, max_sam)
+
   !
   !     determination of the interpretation points in pressure. inpt for
   !     20 reference levels
   !
   call preintp3(inpt, dip, p, il1, il2, ilg, lay)
+
+
   !
+  !     Sample the subcoloumn needed for McICA.  If we are sampling from a 
+  !     reasonable number of columns, make a local "copy" of the subcolumns once.
+  !     This can then be used for both the solar and thermal calculations.  
+  !     The upside is that we remove one of the time-consuming
+  !     copying of the subcolumns for both the solar and thermal.
+  !
+  !     If there is a large number of samples, usually only done for testing and
+  !     research, we default to the separate copying of subcolumns in the solar and
+  !     thermal sections of the code.
+  !
+  
+  if (rt_column_sample) then
+
+    icolumn = 1
+    do isample = 1, total_samples
+      call kissvec(iseedrow, ran_num, il1, il2, ilg) 
+      do i = il1, il2
+        ind1 = floor(ran_num(i) * real(ncldy(i))) + 1
+        if (ind1 > ncldy(i)) ind1 = ncldy(i)
+        if (ind1 < 1)        ind1 = 1
+        ran_index(i) = ind1
+        if (lradforce) then ! radiative forcing on
+          if (iactive_rt == 1) then
+            colnum(i,icolumn) =  ind1 ! interactive computation
+          else
+            ran_index(i) =  colnum(i,icolumn)  ! diagnostic computation
+          end if
+        end if
+      end do ! i
+
+      do k = 1, lay
+        do i = il1, il2
+          ind1 = ran_index(i)   
+          wclw_sample(i,k,icolumn) =  clw_sub(i,k,ind1)
+          wcli_sample(i,k,icolumn) =  cic_sub(i,k,ind1)
+          rel_sample(i,k,icolumn)  =  rel_sub(i,k,ind1)
+          rei_sample(i,k,icolumn)  =  rei_sub(i,k,ind1)
+        end do ! i
+      end do ! k
+
+      icolumn = icolumn + 1
+
+    end do ! isample
+  end if ! rt_column_sample
+
   if (lcsw) then
     csd(il1:il2)  = 0.0
     csf(il1:il2)  = 0.0
@@ -717,7 +773,7 @@
     trant (il1:il2,1:ntile,1:2,1:lev) = 0.0
     !
     do i = il1, il2
-      fslo(i) =  11.9096 * rmu(i) * fracs
+      fslo(i) =  11.79449  * rmu(i) * fracs
       !
       fso(i)  = fslo(i)
     end do
@@ -820,6 +876,9 @@
           farelg(i,m) =  farel(j,m)
         end do
       end do
+
+      call preintr4(inpr, gci, qg, co2g, il1g, il2g, ilg, lay)
+
       !
       !----------------------------------------------------------------------
       !     solar: 4 band for cloud, aerosol, and rayleigh,
@@ -870,7 +929,24 @@
       !     fsscbt: tiled clear sky downward at the surface for each band.
       !----------------------------------------------------------------------
       !
-      icolumn = 1
+
+      ! Start the sampling of the subcolumns for the solar from a random subcolumn when using the 
+      ! "common" subcolumn "pool".
+
+      if (rt_column_sample) then
+        call kissvec(iseedrow, ran_num, il1, il2, ilg)
+        icolumn = floor((total_samples_lw-total_samples_sw+1) * ran_num(1)) + 1
+        if (lradforce) then ! radiative forcing on
+          if (iactive_rt == 1) then ! doing "active" calculation
+            icolumn_sw = icolumn
+          else  ! doing diagnostic calculations
+            icolumn = icolumn_sw
+          end if
+        endif
+      else ! not doing sampling from common "pool" of subcolumns
+        icolumn = 1
+      end if
+
       !
       !     * initialize tiled work fields.
       !
@@ -967,38 +1043,62 @@
             !          * randomly select a subcolumn upon which to perform
             !          * radiative transfer for this timestep and integration point.
             !
-            call kissvec(iseedrow, ran_num, il1, il2, ilg)
+            if (rt_column_sample) then ! use samples already selected
+              do k = 1, lay
+                do i = il1, il2
+                  wclw(i,k) =  wclw_sample(i,k,icolumn) * dz(i,k)
+                  wcli(i,k) =  wcli_sample(i,k,icolumn) * dz(i,k)
+                  if (wclw(i,k) > cldwatmin .or. wcli(i,k) > cldwatmin) then
+                    cf_mcica(i,k) =  1.0
+                  else
+                    cf_mcica(i,k) =  0.0
+                  end if
+                  rel(i,k)        = rel_sample(i,k,icolumn)
+                  rei(i,k)        = rei_sample(i,k,icolumn)
+                end do
+              end do
+            else ! sample locally            
+              call kissvec(iseedrow, ran_num, il1, il2, ilg)
 
-            do i = il1, il2
-              ind1 = floor(ran_num(i) * real(ncldy(i))) + 1
-              if (ind1 > ncldy(i)) ind1 = ncldy(i)
-              if (ind1 < 1)        ind1 = 1
-              ran_index(i) = ind1
-              if (lradforce) then       ! radiative forcing on
-                if (iactive_rt == 1) then    ! interactive computation
-                  colnum_sw(i,icolumn) =  ind1
-                else                         ! diagnostic computation
-                  ran_index(i) =  colnum_sw(i,icolumn)
+              do i = il1, il2
+                ind1 = floor(ran_num(i) * real(ncldy(i))) + 1
+                if (ind1 > ncldy(i)) ind1 = ncldy(i)
+                if (ind1 < 1)        ind1 = 1
+                ran_index(i) = ind1
+                if (lradforce) then       ! radiative forcing on
+                  if (iactive_rt == 1) then    ! interactive computation
+                    colnum_sw(i,icolumn) =  ind1
+                  else                         ! diagnostic computation
+                    ran_index(i) =  colnum_sw(i,icolumn)
+                  end if
                 end if
-              end if
-            end do
+              end do
+
+              do k = 1, lay
+                do i = il1, il2
+                  ind1 = ran_index(i)
+                  wclw(i,k)       = clw_sub(i,k,ind1)
+                  wcli(i,k)       = cic_sub(i,k,ind1)
+                  rel(i,k)        = rel_sub(i,k,ind1)
+                  rei(i,k)        = rei_sub(i,k,ind1)
+                end do
+              end do
+
+              do k = 1, lay
+                do i = il1, il2
+                  wclw(i,k) =  wclw(i,k) * dz(i,k)
+                  wcli(i,k) =  wcli(i,k) * dz(i,k)
+                  if (wclw(i,k) > cldwatmin .or. wcli(i,k) > cldwatmin) then
+                    cf_mcica(i,k) =  1.0
+                  else
+                    cf_mcica(i,k) =  0.0
+                  end if
+                end do
+              end do
+            end if ! rt_column_sample
 
             icolumn = icolumn + 1
 
-            do i = il1, il2
-              ind1 = ran_index(i)
-              do k = 1, lay
-                wclw(i,k)       = clw_sub(i,k,ind1) * dz(i,k)
-                wcli(i,k)       = cic_sub(i,k,ind1) * dz(i,k)
-                rel(i,k)        = rel_sub(i,k,ind1)
-                rei(i,k)        = rei_sub(i,k,ind1)
-                if (wclw(i,k) > cldwatmin .or. wcli(i,k) > cldwatmin) then
-                  cf_mcica(i,k) =  1.0
-                else
-                  cf_mcica(i,k) =  0.0
-                end if
-              end do
-            end do
             if (nstrm > 0) rel = min(max(rel, 1.0), 20.0)
             !
             ! compute nct for the selected subcolumns.
@@ -1048,7 +1148,8 @@
                             dp0g, dt, gh, il1g, il2g, ilg, lay)
               !
               call gasopts6(taug, gw, dpg, ib, ig, o3g, qg, co2g, ch4g, o2g, &
-                            inptg, mcont, omci, dt, rmu3g, il1g, il2g, ilg, lay)
+                            inptg, inpr, mcont, gci, omci, dt, rmu3g, il1g, &
+                            il2g, ilg, lay)
               !
               if (nstrm == 2 .or. nstrm == 0) then
                  call swtran_mcica2(reflt, trant, itileg, cumdtr, attens,  &
@@ -1057,7 +1158,7 @@
                                     rmug, c1, c2, albsurt, csalgt, nct,    &
                                     cut, il1g, il2g, ilg, lay, lev, ntile)
               else
-                 call swtran4st(reflt, trant, cumdtr, attens, taua, taur, taug, &
+                 call swtran4st(reflt, trant, itileg, cumdtr, attens, taua, taur, taug, &
                                 tauoma, tauomga, tauomga_4str, f1, f2_4str,     &
                                 taucsg, tauomc, tauomgc, tauomgc_4str,          &
                                 cldg, rmug, albsurt, csalgt, nct, cut,          &
@@ -1588,46 +1689,67 @@
         www = 1.0 / real(nsample_lw(ib,ig,igh))
 
         do isample = 1, nsample_lw(ib,ig,igh)
-
           !
           !     * randomly select a subcolumn upon which to perform
           !     * radiative transfer for this timestep and integration point.
           !
-          call kissvec(iseedrow, ran_num, il1, il2, ilg)
-
-          do i = il1, il2
-            ind1 = floor(ran_num(i) * real(ncldy(i))) + 1
-            if (ind1 > ncldy(i)) ind1 = ncldy(i)
-            if (ind1 < 1)        ind1 = 1
-            ran_index(i) = ind1
-             ! radiative forcing on
-            if (lradforce) then
-              if (iactive_rt == 1) then
-              ! interactive computation
-                colnum_lw(i,icolumn) =  ind1
-              else
-              ! diagnostic computation
-                ran_index(i) =  colnum_lw(i,icolumn)
-              end if
-            end if
-
-          end do
-          icolumn = icolumn + 1
-
-          do i = il1, il2
-            ind1 = ran_index(i)
+          if (rt_column_sample) then ! use samples already selected
             do k = 1, lay
-              wclw(i,k) =  clw_sub(i,k,ind1) * dz(i,k)
-              wcli(i,k) =  cic_sub(i,k,ind1) * dz(i,k)
-              rel(i,k)  =  rel_sub(i,k,ind1)
-              rei(i,k)  =  rei_sub(i,k,ind1)
-              if (wclw(i,k) > cldwatmin .or. wcli(i,k) > cldwatmin) then
-                cf_mcica(i,k) =  1.0
-              else
-                cf_mcica(i,k) =  0.0
+              do i = il1, il2
+                wclw(i,k) =  wclw_sample(i,k,icolumn) * dz(i,k)
+                wcli(i,k) =  wcli_sample(i,k,icolumn) * dz(i,k)
+                if (wclw(i,k) > cldwatmin .or. wcli(i,k) > cldwatmin) then
+                  cf_mcica(i,k) =  1.0
+                else
+                  cf_mcica(i,k) =  0.0
+                end if
+                rel(i,k)        = rel_sample(i,k,icolumn)
+                rei(i,k)        = rei_sample(i,k,icolumn)
+              end do
+            end do
+          else ! sample locally
+
+            call kissvec(iseedrow, ran_num, il1, il2, ilg)
+
+            do i = il1, il2
+              ind1 = floor(ran_num(i) * real(ncldy(i))) + 1
+              if (ind1 > ncldy(i)) ind1 = ncldy(i)
+              if (ind1 < 1)        ind1 = 1
+              ran_index(i) = ind1
+              if (lradforce) then ! radiative forcing on
+                if (iactive_rt == 1) then
+                  colnum_lw(i,icolumn) =  ind1 ! interactive computation
+                else
+                  ran_index(i) =  colnum_lw(i,icolumn) ! diagnostic computation
+                end if
               end if
             end do
-          end do
+
+            do k = 1, lay
+              do i = il1, il2
+                ind1 = ran_index(i)   
+                wclw(i,k) =  clw_sub(i,k,ind1)
+                wcli(i,k) =  cic_sub(i,k,ind1)
+                rel(i,k)  =  rel_sub(i,k,ind1)
+                rei(i,k)  =  rei_sub(i,k,ind1)
+              end do
+            end do
+
+            do k = 1, lay
+              do i = il1, il2
+                wclw(i,k) =  wclw(i,k) * dz(i,k)
+                wcli(i,k) =  wcli(i,k) * dz(i,k)
+                if (wclw(i,k) > cldwatmin .or. wcli(i,k) > cldwatmin) then
+                  cf_mcica(i,k) =  1.0
+                else
+                  cf_mcica(i,k) =  0.0
+                end if
+              end do
+            end do
+          end if ! rt_column_sample
+
+          icolumn = icolumn + 1
+
           if (nstrm > 0) rel = min(max(rel, 1.0), 20.0)
           !
           ! compute nct for the selected subcolumns.
@@ -1796,8 +1918,8 @@
                 tolr(i)      = (refl(i,2,1) * tran0(i) + ru * x * bf(i,1) * tran0(i)) * pgw
               end if
               olr(i)         =  olr(i) + tolr(i)
-              flamoon(i)     =  flamoon(i) + (slwf(i) - slwf0(i)) * pgw + &
-                                tolr(i) - refl(i,2,1) * pgw
+              flamoon(i)     =  flamoon(i) + (slwf0(i) - slwf(i)) * pgw &
+                                - tolr(i) + refl(i,2,1) * pgw
               !
               flg(i)     =  flg(i) - (refl(i,2,lev) - tran(i,2,lev)) * pgw
               fdlc(i)    =  fdlc(i) + tran(i,1,lev) * pgw
@@ -1972,8 +2094,8 @@
                 tolr(i)      = (refl(i,2,1) * tran0(i) + ru * x * bf(i,1) * tran0(i)) * pgw
               endif
               olr(i)         =  olr(i) + tolr(i)
-              flamoon(i)     =  flamoon(i) + (slwf(i) - slwf0(i)) * pgw + &
-                                tolr(i) - refl(i,2,1) * pgw
+              flamoon(i)     =  flamoon(i) + (slwf0(i) - slwf(i)) * pgw &
+                                - tolr(i) + refl(i,2,1) * pgw
               !
               flg(i)         =  flg(i) - (refl(i,2,lev) - tran(i,2,lev)) * pgw
               fdlc(i)        =  fdlc(i) + tran(i,1,lev) * pgw
@@ -2058,6 +2180,7 @@
   end if
   !     (lclw)
   !
+
   return
  end subroutine raddriv11
 !> \file

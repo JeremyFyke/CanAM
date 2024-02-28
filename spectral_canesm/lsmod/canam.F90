@@ -481,14 +481,14 @@ program canam
   call agcm_config%initialize(modl_dat_iu, mynode)
   !
   !  Read input namelists (via the comopen module).
-  call read_phys_namelists(canam_settings_iu, classic_settings_iu, mynode, machine)
+  call read_phys_namelists(canam_settings_iu, classic_settings_iu, mynode)
   !
   !  Set buffer units and open input files for reading (via the comopen module).
   call open_io_files(mynode, agcm_options%relax, agcm_options%myrssti, &
                      agcm_options%agcm_river_routing)
   !
   ! * Define number and attributes of model tracers.
-  call trinfo(mynode, machine, tracers_info_ou)
+  call trinfo(mynode, tracers_info_ou)
 
   call canam_main(mynode, nnode, machine, intsize)
 
@@ -1205,8 +1205,6 @@ program canam
   logical :: lrcm !<
   common /model/  lrcm
   !
-  integer :: itrac
-  !
   integer :: imdh
   integer :: isavdts
   integer :: iyear
@@ -1339,9 +1337,6 @@ program canam
   ! * computations.
   !
   if (ilgd>ilg_td) call xit('GCM',-4)
-  !
-  ! * set itrac to one, since always running with tracers.
-  itrac = 1
   !
   call ingcm12(sg, sh, idiv, kfinal, avgps, levoz, ilev, levs, ntrac)
   !
@@ -1693,7 +1688,7 @@ program canam
     ! Section 1-a. Input for initial start of the model, i.e. kount=0.
     !              Get grid physics from nugg and spectral fields from nusp.
     !
-    call canam_init(ps, p, c, t, es, phis, trac, tracna, itrac, inp, inm, &
+    call canam_init(ps, p, c, t, es, phis, trac, tracna, inp, inm, &
                     psm, pm, cm, tm, esm, tracm, indxa, indxna, &
                     qsrcratl, xsrcratl, ntrspec, levspec, idiv, &
                     kount, ijpak, ijpakz, lon1, rhow, rlim, gll, mynode)
@@ -2693,7 +2688,7 @@ program canam
                        four1p,    fourp1,  &
 #endif
                        alfmod, il1,  il2,   il1z, il2z, lev, dt, &
-                       tracna, ntrspec, inp,  ivtau, itrac, ptoit, ifax, trigs, &
+                       tracna, ntrspec, inp,  ivtau, ptoit, ifax, trigs, &
                        ag, ah, bg, bh, acg, ach, bcg, bch, db, &
                        tficqj, tficxj, tmomj, totenerj, tphsxj, tracolj, tscalj, &
                        qmomj, scalj, bwgk, qfso, xsfx, xtvi, &

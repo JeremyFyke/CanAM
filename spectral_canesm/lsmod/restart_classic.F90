@@ -44,8 +44,9 @@ subroutine restart_classic(in, lu, lev, ibuf, kount, khem)
   integer :: nc4to8
   integer :: ntlc
   integer :: ntlc1
+  integer :: ntlc2
   integer :: ntlcg
-  integer :: lctem2(ntld*ictemp2) !< If lctem(ntld*ictemp2) is declared, then just use it.
+  integer :: lctem2(ntld*ictemp2)
 
   integer, dimension(8) :: jbuf !<
   logical :: ok !<
@@ -66,8 +67,9 @@ subroutine restart_classic(in, lu, lev, ibuf, kount, khem)
   ! Initialize variables.
 
   ntlc=ntld*ictem
+  ntlc1=ntld*ictemp1
 
-  ntlc1=ntld*ictemp2
+  ntlc2=ntld*ictemp2
   lctem2= [ (l,l=1,ictemp2) ]
 
   ntlcg=ntld*ictemp2*ignd
@@ -248,13 +250,13 @@ subroutine restart_classic(in, lu, lev, ibuf, kount, khem)
     call rpkphs4(lu,ngleafmas_spat,ntlc,ibuf,lonsl,nlat,ilat,lev,lctem)
 
     ibuf(3) = nc4to8("NLTR")
-    call rpkphs4(lu,nlitrmasspat,ntlc1,ibuf,lonsl,nlat,ilat,lev,lctem2)
+    call rpkphs4(lu,nlitrmasspat,ntlc2,ibuf,lonsl,nlat,ilat,lev,lctem2)
 
     ibuf(3) = nc4to8("NNH4")
-    call rpkphs4(lu,nh4_masspat,ntlc1,ibuf,lonsl,nlat,ilat,lev,lctem2)
+    call rpkphs4(lu,nh4_masspat,ntlc1,ibuf,lonsl,nlat,ilat,lev,lctem)
 
     ibuf(3) = nc4to8("NNO3")
-    call rpkphs4(lu,no3_masspat,ntlc1,ibuf,lonsl,nlat,ilat,lev,lctem2)
+    call rpkphs4(lu,no3_masspat,ntlc1,ibuf,lonsl,nlat,ilat,lev,lctem)
 
     ibuf(3) = nc4to8("NRTN")
     call rpkphs4(lu,nrootmass_nspat,ntlc,ibuf,lonsl,nlat,ilat,lev,lctem)
@@ -263,7 +265,7 @@ subroutine restart_classic(in, lu, lev, ibuf, kount, khem)
     call rpkphs4(lu,nrootmass_spat,ntlc,ibuf,lonsl,nlat,ilat,lev,lctem)
 
     ibuf(3) = nc4to8("NSOC")
-    call rpkphs4(lu,soilnmaspat,ntlc1,ibuf,lonsl,nlat,ilat,lev,lctem2)
+    call rpkphs4(lu,soilnmaspat,ntlc2,ibuf,lonsl,nlat,ilat,lev,lctem2)
 
     ibuf(3) = nc4to8("NSTN")
     call rpkphs4(lu,nstemmass_nspat,ntlc,ibuf,lonsl,nlat,ilat,lev,lctem)
@@ -466,13 +468,13 @@ subroutine restart_classic(in, lu, lev, ibuf, kount, khem)
     call wpkphs4(lu,ngleafmas_spat,ntlc,ibuf,lonsl,nlat,ilat,ilev,lev,lctem)
 
     ibuf(3) = nc4to8("NLTR")
-    call wpkphs4(lu,nlitrmasspat,ntlc1,ibuf,lonsl,nlat,ilat,ilev,lev,lctem2)
+    call wpkphs4(lu,nlitrmasspat,ntlc2,ibuf,lonsl,nlat,ilat,ilev,lev,lctem2)
 
     ibuf(3) = nc4to8("NNH4")
-    call wpkphs4(lu,nh4_masspat,ntlc1,ibuf,lonsl,nlat,ilat,ilev,lev,lctem2)
+    call wpkphs4(lu,nh4_masspat,ntlc1,ibuf,lonsl,nlat,ilat,ilev,lev,lctem)
 
     ibuf(3) = nc4to8("NNO3")
-    call wpkphs4(lu,no3_masspat,ntlc1,ibuf,lonsl,nlat,ilat,ilev,lev,lctem2)
+    call wpkphs4(lu,no3_masspat,ntlc1,ibuf,lonsl,nlat,ilat,ilev,lev,lctem)
 
     ibuf(3) = nc4to8("NRTN")
     call wpkphs4(lu,nrootmass_nspat,ntlc,ibuf,lonsl,nlat,ilat,ilev,lev,lctem)
@@ -481,7 +483,7 @@ subroutine restart_classic(in, lu, lev, ibuf, kount, khem)
     call wpkphs4(lu,nrootmass_spat,ntlc,ibuf,lonsl,nlat,ilat,ilev,lev,lctem)
 
     ibuf(3) = nc4to8("NSOC")
-    call wpkphs4(lu,soilnmaspat,ntlc1,ibuf,lonsl,nlat,ilat,ilev,lev,lctem2)
+    call wpkphs4(lu,soilnmaspat,ntlc2,ibuf,lonsl,nlat,ilat,ilev,lev,lctem2)
 
     ibuf(3) = nc4to8("NSTN")
     call wpkphs4(lu,nstemmass_nspat,ntlc,ibuf,lonsl,nlat,ilat,ilev,lev,lctem)

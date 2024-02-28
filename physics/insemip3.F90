@@ -110,15 +110,19 @@
   real, dimension(ilg) :: dd6rox !< Variable description\f$[units]\f$
   real, dimension(ilg) :: ddbrox !< Variable description\f$[units]\f$
   real, dimension(ilg) :: dddrox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: ddarox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: ddcrox !< Variable description\f$[units]\f$
   real, dimension(ilg) :: ddorox !< Variable description\f$[units]\f$
   real, dimension(ilg) :: ddsrox !< Variable description\f$[units]\f$
 
   ! Extra dust aerosol diagnostic ('xtradust') local arrays
-  real, dimension(ilg) :: esdrox !< Instantaneous Mineral dust emission\f$[g/s]\f$
+  real, dimension(ilg) :: esdrox  !< Instantaneous Mineral dust emission (total) \f$[g/s]\f$
+  real, dimension(ilg) :: esdarox !< Instantaneous Mineral dust emission (fine) \f$[g/s]\f$
+  real, dimension(ilg) :: esdcrox !< Instantaneous Mineral dust emission (coarse) \f$[g/s]\f$
   real, dimension(ilg) :: fallrox !< Variable description\f$[units]\f$
   real, dimension(ilg) :: fa10rox !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: fa2rox !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: fa1rox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: fa2rox  !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: fa1rox  !< Variable description\f$[units]\f$
   real, dimension(ilg) :: duwdrox !< Variable description\f$[units]\f$
   real, dimension(ilg) :: dustrox !< Variable description\f$[units]\f$
   real, dimension(ilg) :: duthrox !< Variable description\f$[units]\f$
@@ -346,7 +350,7 @@
   call xtevolc4(xemis, pressg, dshj, zf,                       &
                 pa%escvrow, pa%ehcvrow, pa%esevrow,            &
                 pa%ehevrow, esvcrox, esverox, dsuem2, psuef2,  &
-                iso2, phys_diag%xtrachem, phys_options%pla, &
+                iso2, phys_diag%xtrachem, phys_options%pla,    &
                 ilg, il1, il2, ilev, ntrac, dtadv)
   call xtesoa3(xemis, pressg, dshj, pa%eostrow, phys_options%pla, ogpp, &
                ioco, iocy, ilg, il1, il2, ilev, ntrac, dtadv)
@@ -360,7 +364,7 @@
                  pa%st13row, pa%st14row, pa%st15row, pa%st16row,                 &
                  pa%st17row, pa%suz0row, pa%pdsfrow, phys_diag%xtradust,         &
                  fallrox, fa10rox, fa2rox, fa1rox, duwdrox, dustrox, duthrox,    &
-                 usmkrox, esdrox, bsfrac, smfrac,                                &
+                 usmkrox, esdrox, esdarox, esdcrox, bsfrac, smfrac,              &
                  phys_options%pla, sicn_crt, phys_diag%xtrachem)
 
   if (phys_diag%xtradust .and. (.not. phys_options%pla)) then
@@ -374,6 +378,8 @@
         pa%duthrow(il) = pa%duthrow(il) + duthrox(il) * saverad
         pa%usmkrow(il) = pa%usmkrow(il) + usmkrox(il) * saverad
         pa%esdrow(il)  = pa%esdrow(il)  + esdrox(il)  * saverad
+        pa%esdarow(il) = pa%esdarow(il) + esdarox(il) * saverad
+        pa%esdcrow(il) = pa%esdcrow(il) + esdcrox(il) * saverad
      end do
   end if
 
@@ -457,9 +463,9 @@
     end if
   end do
 !
-  call drydep6(xrow, pa%flndrow, gtrowl, gtrowi, pressg, dshj, throw,         &
-               shj, ticn, snorowl, zsoi, qrow, zsnm,                          &
-               zfor, depbrol, dd4rox, dd6rox, dddrox, ddbrox, ddorox, ddsrox, &
+  call drydep6(xrow, pa%flndrow, gtrowl, gtrowi, pressg, dshj, throw,          &
+               shj, ticn, snorowl, zsoi, qrow, zsnm, zfor, depbrol,            &
+               dd4rox, dd6rox, dddrox, ddarox, ddcrox, ddbrox, ddorox, ddsrox, &
                phys_diag%xtrachem, phys_options%pla, dtadv, ilg, il1, il2, ilev, ntrac)
 !
   if (phys_diag%xtrachem) then
@@ -480,6 +486,8 @@
            pa%dd6row(il) = pa%dd6row(il) + dd6rox(il) * saverad
            pa%ddbrow(il) = pa%ddbrow(il) + ddbrox(il) * saverad
            pa%dddrow(il) = pa%dddrow(il) + dddrox(il) * saverad
+           pa%ddarow(il) = pa%ddarow(il) + ddarox(il) * saverad
+           pa%ddcrow(il) = pa%ddcrow(il) + ddcrox(il) * saverad
            pa%ddorow(il) = pa%ddorow(il) + ddorox(il) * saverad
            pa%ddsrow(il) = pa%ddsrow(il) + ddsrox(il) * saverad
         end do

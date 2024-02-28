@@ -9,8 +9,9 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
                    dqldt, hno3row, nh3row, nh4row, co2row, o3row,        &
                    sso3row, sshprow, sdo3row, sdhprow, phsrow, phdrow,   &
                    depbrol, bcdrol, tcdrol, clcvrow, qfxrow, tfxrow,     &
-                   wdd4row, wdd6row, wds4row, wds6row, wdddrow, wddbrow, &
-                   wddorow, wddsrow, wdsdrow, wdsbrow, wdsorow, wdssrow, &
+                   wdd4row, wdd6row, wds4row, wds6row,                   &
+                   wdddrow, wddarow, wddcrow, wddbrow, wddorow, wddsrow, &
+                   wdsdrow, wdsarow, wdscrow, wdsbrow, wdsorow, wdssrow, &
                    cbmf, cqfxrow, chfxrow, sclf, scdn, slwc, cvmcrow,    &
                    smcrow, dmcurow, dmcdrow, cinhrol, caperol, bcsrol,   &
                    tcsrol, cscbrol, cdcbrol, dmcrol,                     &
@@ -292,6 +293,8 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real, intent(out)   , dimension(ilg)             :: sdo3row !< Variable description\f$[units]\f$
   real, intent(out)   , dimension(ilg)             :: wdd6row !< Variable description\f$[units]\f$
   real, intent(out)   , dimension(ilg)             :: wdddrow !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg)             :: wddarow !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg)             :: wddcrow !< Variable description\f$[units]\f$
   real, intent(out)   , dimension(ilg)             :: wddbrow !< Variable description\f$[units]\f$
   real, intent(out)   , dimension(ilg)             :: wddorow !< Variable description\f$[units]\f$
   real, intent(out)   , dimension(ilg)             :: wddsrow !< Variable description\f$[units]\f$
@@ -618,6 +621,8 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
         sdo3row = 0.0
         wdd6row = 0.0
         wdddrow = 0.0
+        wddarow = 0.0
+        wddcrow = 0.0
         wddbrow = 0.0
         wddorow = 0.0
         wddsrow = 0.0
@@ -1197,7 +1202,9 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
           sdo3row(il) = xsrc1(k,iso4)
           sdhprow(il) = xsrc2(k,iso4)
           wdd6row(il) = xsnk (k,iso4)
-          wdddrow(il) = xsnk (k,idua) + xsnk (k,iduc)
+          wddarow(il) = xsnk (k,idua) 
+          wddcrow(il) = xsnk (k,iduc)
+          wdddrow(il) = wddarow(il) + wddcrow(il)
           wddbrow(il) = xsnk (k,ibco) + xsnk (k,ibcy)
           wddorow(il) = xsnk (k,ioco) + xsnk (k,iocy)
           wddsrow(il) = xsnk (k,issa) + xsnk (k,issc)

@@ -8,21 +8,10 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
                   ntraca,inh3,ihno3,io3,ico2,lcl,lmag,ltm, &
                   lnb,qstc,pf,auto,ru,rua, &
                   rrl,grav,cpres,eps1,eps2,a,b, &
-<<<<<<< HEAD
-                  buoy,tdry,tfe,wc,tstar, &
-                  tauc,dz,tc,dc,ec,pe,pd,alpha,alphm,hct,qct,qlct, &
-                  xct,neqp,xcta,xga,sc,rhoa,amhval, &
-                  rgas,tvfa,ap_vmasfc,dadzf,wrk,afmax, &
-                  iskip,phsrow,ishall,lsvchem, &
-                  dct,dzo,dto,qlwc,scdn,switch_pla,  &
-  ! Optional; used when gas-phase chemistry is active:
-                  aqfrac, chnrya, chnryb, switch_gas_chem)
-=======
                   buoy,tdry,tfe,wc,tstar,dz,tc,hct,qct,qlct, &
-                  xct,neqp,xcta,xga,sc,rhoa,rgas,tvfa,ap_gamma, &
+                  xct,neqp,xcta,xga,sc,rhoa,rgas,tvfa,ap_vmasfc, &
                   iso2,iso4,ihpo,issa,issc,rufac,irnpos, &
                   iskip,dct,dzo,dto,qlwc,scdng,phsrox,switch_pla,switch_gas_chem)
->>>>>>> central/v5.2_release
 
   !-----------------------------------------------------------------------
   !     * calculates cloud properties and fluxes in transient shallow
@@ -42,11 +31,7 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   real, intent(in) :: dto
   real, intent(in) :: eps1
   real, intent(in) :: eps2
-<<<<<<< HEAD
   real, intent(in) :: ap_vmasfc
-=======
-  real, intent(in) :: ap_gamma
->>>>>>> central/v5.2_release
   real, intent(in) :: grav  !< Gravity on Earth \f$[m s^{-2}]\f$
   integer, intent(in) :: ico2  !< Tracer index for carbon dioxide \f$[unitless]\f$
   integer, intent(in) :: ihno3
@@ -625,11 +610,7 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
                 + dqsdt * dtdf * tc(il,l)) * afc + dtdf ** 2 * dqsdt * af2c
         tpv = atc - atqc + tvfap1 * atqsc
         tv = tfe(il,l) * (1. + tvfa * qf(il,l))
-<<<<<<< HEAD
         buoy(il,l) = grav * ( tpv - tv)/( tv * (1. + ap_vmasfc) )
-=======
-        buoy(il,l) = grav * ( tpv - tv)/( tv * (1. + ap_gamma) )
->>>>>>> central/v5.2_release
         !
         !         *** liquid water content (without precipitation).
         !

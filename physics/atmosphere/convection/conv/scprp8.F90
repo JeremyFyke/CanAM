@@ -9,7 +9,7 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
                   lnb,qstc,pf,auto,ru,rua, &
                   rrl,grav,cpres,eps1,eps2,a,b, &
                   buoy,tdry,tfe,wc,tstar,dz,tc,hct,qct,qlct, &
-                  xct,neqp,xcta,xga,sc,rhoa,rgas,tvfa,ap_gamma, &
+                  xct,neqp,xcta,xga,sc,rhoa,rgas,tvfa,ap_vmasfc, &
                   iso2,iso4,ihpo,issa,issc,rufac,irnpos, &
                   iskip,dct,dzo,dto,qlwc,scdng,phsrox,switch_pla,switch_gas_chem)
 
@@ -31,7 +31,7 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   real, intent(in) :: dto
   real, intent(in) :: eps1
   real, intent(in) :: eps2
-  real, intent(in) :: ap_gamma
+  real, intent(in) :: ap_vmasfc
   real, intent(in) :: grav  !< Gravity on Earth \f$[m s^{-2}]\f$
   integer, intent(in) :: ico2  !< Tracer index for carbon dioxide \f$[unitless]\f$
   integer, intent(in) :: ihno3
@@ -610,7 +610,7 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
                 + dqsdt * dtdf * tc(il,l)) * afc + dtdf ** 2 * dqsdt * af2c
         tpv = atc - atqc + tvfap1 * atqsc
         tv = tfe(il,l) * (1. + tvfa * qf(il,l))
-        buoy(il,l) = grav * ( tpv - tv)/( tv * (1. + ap_gamma) )
+        buoy(il,l) = grav * ( tpv - tv)/( tv * (1. + ap_vmasfc) )
         !
         !         *** liquid water content (without precipitation).
         !

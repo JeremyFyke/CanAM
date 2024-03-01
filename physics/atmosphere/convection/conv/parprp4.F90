@@ -8,7 +8,7 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
                    ilgg,msg,lmag,lcl,fcb,tdry,zf,tstar, &
                    wc,dz,pf,tfe,iskip,rrl,grav,cpres,eps1,eps2, &
                    a,b,rgas,rgasv,tvfa,adef,ltm,mb,pg,vvcbg,  &
-                   hmng,qg, ap_gamma,scheme_deep_conv)
+                   hmng,qg, ap_vmasfc,scheme_deep_conv)
   !-------------------------------------------------------------------------
   !     * calculates properties of undiluted air parcel ascending
   !     * from the pbl to its level of neutral buoyancy.
@@ -65,7 +65,7 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
   real, intent(in),     dimension(ilgg,ilev) :: hmng
   real, intent(in),     dimension(ilgg,ilev) :: qg
   real, intent(in),     dimension(ilgg)      :: vvcbg
-  real, intent(in) :: ap_gamma 
+  real, intent(in) :: ap_vmasfc 
 
   real, dimension(ilgg,ilev) :: mu
   real, dimension(ilgg,ilev) :: zratio
@@ -167,7 +167,7 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
   if (trim(scheme_deep_conv) == "ZM") then
      buoy_scaling = 1.0
   else if (trim(scheme_deep_conv) == "AED") then
-     buoy_scaling = 1.0 / (1.+ ap_gamma)
+     buoy_scaling = 1.0 / (1.+ ap_vmasfc)
   end if
   do l = msg + 1,ilev
     do il = 1,ilgg
@@ -246,7 +246,7 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
       end if
     end do ! loop 300
   else if (trim(scheme_deep_conv) == "AED") then 
-    atmp = 2. / (3. * (1. + ap_gamma))
+    atmp = 2. / (3. * (1. + ap_vmasfc))
     do il = 1,ilgg
       if (iskip(il) == 0) then
         l = lmag(il)-1

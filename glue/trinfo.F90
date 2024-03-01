@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 
-  subroutine trinfo(mynode, machine, out_funit)
+  subroutine trinfo(mynode, out_funit)
 !
 !     * Aug 12/2021 - D.Akingunola. Refactor for new tracer-config input
 !     *                           namelist structure and write out TRACERS_INFO.
@@ -70,7 +70,6 @@
   implicit none
 
   integer, intent(in)  :: mynode
-  integer, intent(in)  :: machine
   integer, intent(in)  :: out_funit
 
   ! -- Local variables
@@ -156,6 +155,16 @@
 
   end do
 
+  ! Reset the CO2 surface flux attribute if specified_co2 is set
+  if (phys_options%specified_co2) then
+     init_agcm_tracers(ico2) % srf = 0
+  else if (phys_options%carbon) then
+     if (init_agcm_tracers(ico2)%srf /= 2) then
+        write(6,*)'TRINFO: modl_tracers(ico2)%srf /= 2 with carbon turned on.'
+        call xit("TRINFO", -4)
+     end if
+  end if
+  
   ntrac = num_agcm_tracers
 
   ntraca = 0
@@ -164,16 +173,21 @@
   ! * Sum up to determine whether there are any tracers with prescribed
   ! * surface fluxes or initial conditions. If not, certain parts of the code
   ! * can be skipped to improve performance.
+  if (any(init_agcm_tracers(1:num_agcm_tracers) % srf < 0)) then
+     itraflx = minval(init_agcm_tracers(1:num_agcm_tracers) % srf)
+  else if (any(init_agcm_tracers(1:num_agcm_tracers) % srf > 0)) then
+     itraflx = maxval(init_agcm_tracers(1:num_agcm_tracers) % srf)
+  else
+     itraflx = 0
+  end if
   itrinit = 0
-  itraflx = 0
   do nn = 1, num_agcm_tracers
      if (init_agcm_tracers(nn) % ic > 0) itrinit = itrinit + 1
-     if (init_agcm_tracers(nn) % srf == 1) itraflx = itraflx + 1
     !
     ! * Check that ITRSRF is consistent with CONTRAC,
     ! * and set its value if CONTRAC is nonzero.
      if ((init_agcm_tracers(nn) % bndc > 0.0) .and. &
-         (init_agcm_tracers(nn) % srf >= 1)) call xit('TRINFO', -4)
+         (init_agcm_tracers(nn) % srf >= 1)) call xit('TRINFO', -5)
   end do
   !
   ! * Redefine xref,xpow in case species is not advected or is pure S/L, so
@@ -196,7 +210,7 @@
      ! Applying hole-filling to gas-phase tracers does not work with tr_min=0.0.
        tr_tmin(nn) = 1e-20
      else
-       tr_tmin(nn) = init_agcm_tracers(nn) % xref * (10.0**(-16.0 / real(machine)))
+       tr_tmin(nn) = init_agcm_tracers(nn) % xref * 1.0E-8
      endif
 !
 !     * Evaluate the total number of advected and non-advected tracers
@@ -291,13 +305,6 @@
 
   ! Free init_agcm_tracers
   deallocate(init_agcm_tracers)
-
-  if (phys_options%carbon) then
-     if (modl_tracers(ico2)%srf /= 2) then
-        write(6,*)'TRINFO: modl_tracers(ico2)%srf /= 2 with carbon turned on.'
-        call xit("TRINFO", -5)
-     end if
-  end if
 
  1001 format(/A46, /'Index Name ADV PHS SRF  IC CCH DRY WET      XREF      XPOW    MW')
  1002 format(i2, 3x, a4, 7(2x, i2), 1x, e12.3, 2(1x, F7.3))

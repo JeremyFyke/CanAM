@@ -16,7 +16,8 @@
   use agcm_types_mod,   only: phys_options
   use agcm_types_mod,   only: phys_diag
   use psizes_19,        only: ilev, nbs, nbl, levox, levoz, levozc, levsa, levwf, levair, ntrac
-  use times_mod,        only: stepsm
+  use times_mod,        only: stepsm, kount
+  use intervals,        only: isbeg
   use tracers_info_mod, only: modl_tracers, itraflx
   use chem_params_mod,  only: levssad, nlvarc, nlso4, nsfcem
   implicit none
@@ -29,6 +30,7 @@
   type(phys_arrays_type), intent(inout) :: pa
 
   integer :: nn
+  real :: stepsmx
   !
   !=======================================================================
   !     * interpolate ozone to current timestep.
@@ -84,18 +86,6 @@
         end if
      end if
   end if
-  !
-  if (itraflx /= 0) then
-    ! * Connect the monthly tracer surface flux values by a straight line
-    ! * to interpolate to current timestep.
-    !
-     do nn = 1, ntrac
-        if (modl_tracers(nn)%srf == 1) then
-           call intfld (pa%xsfxrow(:,nn), pa%xsfxrol(:,nn), il1, il2, ilg, stepsm)
-        end if
-     end do
-  end if
-  !
   !
   if (phys_options%gas_chem) then
   ! * Connect the monthly GAS-PHASE chemistry emissions by a straight line
@@ -182,6 +172,14 @@
                    ilg, il1, il2, stepsm)
   end if
 
+! * Interpolate CO2 surface emission values (at coupling intervals).
+!
+  if (phys_options%carbon .and. (.not. phys_options%specified_co2) .and. &
+      mod(kount, isbeg) == 0) then
+     stepsmx = stepsm / float(isbeg)
+     call intfld(pa%eco2row, pa%eco2rol, il1, il2, ilg, stepsmx)
+  end if
+  
   return
   end subroutine input_interp
 

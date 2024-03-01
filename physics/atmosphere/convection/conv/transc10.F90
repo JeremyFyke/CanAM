@@ -1,15 +1,17 @@
 !> \file
 !> \brief Brief description of the routine purpose.
 !!
-!! @author Routine author name(s)
+!! @author Norman McFarlane, John Scinocca, Carsten Abraham
 !
 
-subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
-                     ishall, lalma, mb, pressg, pcp, dt, ilev, ilevm, ilg,    &
-                     ilgg, il1, il2, msg, msgg, ntrac, itrac, neqp, ntra_cnv, &
-                     inh3, ihno3, io3, ico2, switch_pla, phsrow, cscbrol,     &
-                     bcsrow, tcsrow, cvmc, smct, cqfxrow, chfxrow, sclf,      &
-                     xsrc, xsnk, scdn, slwc, lsvconv, lsvchem, switch_gas_chem)
+subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,          &
+                     ishall, lalma, mb, pressg, pcp, dt, ilev, ilevm, ilg,      &
+                     ilgg, il1, il2, msg, msgg, ntrac, neqp, ntra_cnv,          &
+                     inh3, ihno3, io3, ico2, switch_pla, phsrow, cscbrol,       &
+                     bcsrow, tcsrow, cvmc, smct, cqfxrow, chfxrow, sclf,        &
+                     tincr, qincr, vvcb,                                        &
+                     xsrc, xsnk, scdn, slwc, lsvconv, lsvchem, switch_gas_chem, &
+                     ntra_phs, no_shallow_conv, scheme_deep_conv)
   !
   !     * performs transient shallow convection adjustment based on
   !     * mass-flux algorithm (von salzen and mcfarlane, jas, 2001).
@@ -23,29 +25,16 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   !
   ! ic  * a        for calculation of saturation vapour pressure
   !                (=21.656).
-  !  w  * acor     correction factor for cloud base mass flux, used in
-  !                emergency feature in tdcal.
-  !  w  * acorx    correction factor for cloud base mass flux, used in
-  !                emergency feature in tdcal (for tracers).
-  !  w  * alpha    gathered parameter for cloud-top entrainment
-  !                (dimensionless,for cloud vertical coordinates).
-  !  w  * amhval   work array to store row of "AMH" required for  phs
-  !                diagnostic field calculation.
   !  w  * auto     gathered autoconversion rate in kg/kg/s.
   ! ic  * b        for calculation of saturation vapour pressure
   !                (=5418.).
   !  w  * buoy     gathered buoyancy in m/sec^2.
-  !  w  * cond     gathered condensation rate in kg/kg/s.
   ! ic  * cpres    heat capacity at constant pressure for dry air
   !                (=rgas/rgocp).
   !  o  * chfxrow  flux of liquid water static energy (positive upward)
   !     *          at cloud base.
   !  o  * cqfxrow  flux of total water mixing ratio (positive upward)
   !     *          at cloud base.
-  !  w  * dadzf    gathered vertical derivative of alpha at grid cell
-  !                interfaces in 1/m.
-  !  w  * dc       gathered, averaged, and normalized detrainment rate
-  !                in 1/sec.
   !  w  * dg       gathered vertical grid size from ddg/dz=pe
   !                (dimensionless).
   !  w  * dp       gathered vertical grid size in pascal.
@@ -60,12 +49,8 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   !  w  * dz       gathered vertical grid size in metres
   !                (for cloud vertical coordinates).
   !  w  * dzo      gathered vertical grid size in metres.
-  !  w  * ec       gathered, averaged, and normalized entrainment rate
-  !                in 1/sec.
   ! ic  * eps1     eps1=rgas/rgasv (=0.622).
   !  w  * fcb      gathered weight factor used to estimate base of
-  !                cloud layer (dimensionless).
-  !  w  * fct      gathered weight factor used to estimate top of
   !                cloud layer (dimensionless).
   ! ic  * grav     acceleration due to gravity (=9.80616).
   !  w  * hct      gathered, moist static energy in cloud core in m^2/sec^2
@@ -92,7 +77,6 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   !                convection.
   !  w  * iskip    iskip=1 for cases in which convection is not allowed
   !                to occur.
-  ! ic  * itrac    tracer switch.
   !  i  * lalma    maximum vertical index of parcel launching layer
   !                (at mid-layer).
   !  w  * lcl      gathered index of lifting condensation level.
@@ -112,8 +96,6 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   ! ic  * ntrac    number of tracers.
   !  i  * p        ambient mid-layer pressure in hectopascal.
   !  o  * pcp      precipitation in g/m**2.
-  !  w  * pe       gathered entrainment parameter for lateral entrainment
-  !                in 1/m (for cloud vertical coordinates).
   !  i  * pf       ambient grid cell-interface pressure in hectopascal.
   !  w  * pfo      gathered grid cell-interface pressure in hectopascal.
   !  w  * pfg      gathered grid cell-interface pressure in hectopascal
@@ -152,7 +134,6 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   !  o  * sclf     cloud fraction (0..1.)
   !  o  * slwc     grid-cell mean cloud water content in kg/kg.
   !  i  * t        temperature at mid-layer in k.
-  !  w  * tauc     gathered cloud lifetime.
   !  w  * tc       gathered horizontally averaged temperature in cloud
   !                in k.
   !  w  * tdry     gathered theoretical temperature in cloud below
@@ -166,15 +147,9 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   !                temperature (=0.608).
   !  w  * wc       gathered horizontally averaged vertical velocity in
   !                cloud in m/sec (for cloud vertical coordinates).
-  !  w  * wrkx     work array for tracers.
-  !  w  * wrk1     work array.
-  !  w  * wrk2     work array.
-  !  w  * wrk3     work array.
   !  w  * wrk4     work array.
   !  i  * x        tracer mixing ratios at mid-layer.
   !  i  * xa       mixing ratios of additional tracers at mid-layer.
-  !  w  * xc       gathered horizontally averaged tracer mixing ratios
-  !                in cloud in kg/kg (for cloud vertical coordinates).
   !  w  * xct      gathered, tracer mixing ratio in cloud core in kg/kg
   !                (for both cloud and environment vertical coordinates).
   !  w  * xcta     gathered, mixing ratio of additional tracers in cloud
@@ -199,10 +174,11 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   !     ******************************************************************
   !
   use phys_consts, only : grav, rgas, rgasv, cpres, hv, eps1, eps2, a, b, tvfa
-  use tracers_info_mod, only: modl_tracers
-  use chem_params_mod,  only: chnrya, chnryb, irnpos, jpwetr
+  use tracers_info_mod, only: modl_tracers, iso2, iso4, ihpo, issa, issc
+  use chem_params_mod,  only: irnpos, jpwetr
 
-  use phys_parm_defs, only:  ap_gamma
+  use phys_parm_defs, only:  ap_gamma,                   &   
+                             ap_deep_conv_vmasfc
   implicit none
 
   real, intent(in) :: dt
@@ -213,29 +189,32 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: ilevm  !< Number of vertical levels minus 1 \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(inout) :: ilgg    !< Total number of gathered atmospheric columns with shallow convection \f$[unitless]\f$
+  integer, intent(in) :: ilgg    !< Total number of gathered atmospheric columns with shallow convection \f$[unitless]\f$
   integer, intent(in) :: inh3
   integer, intent(in) :: io3
-  integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer, intent(in) :: msg
   integer, intent(inout) :: msgg
   integer, intent(in) :: neqp
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
+  integer, intent(in) :: ntra_phs  !< Total number of advected tracers in convection \f$[unitless]\f$
   integer, intent(in) :: ntra_cnv    !< Total number of tracers in convection (sulfur cycle, convective momentum drag plus prognostic tracers) \f$[unitless]\f$
   logical, intent(in) :: lsvchem  !< Switch to save extra chemistry diagnostics \f$[unitless]\f$
   logical, intent(in) :: lsvconv  !< Switch to save extra convection diagnostics \f$[unitless]\f$
   logical, intent(in) :: switch_pla !< Switch to use PAM or bulk aerosol scheme \f$[unitless]\f$
   logical, intent(in) :: switch_gas_chem  !< Switch for gas-phase chemistry \f$[unitless]\f$
+  ! Setting the deep convection scheme
+  character(len=*),intent(in) :: scheme_deep_conv  !< String to switch the deep-convection scheme
   !
+  logical, intent(out) :: no_shallow_conv
   !     * multi-level i/o fields.
   !
   real, intent(in), dimension(ilg,ilev) :: t !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: z !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: dtdt !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: dtdt !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: zf !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: pf !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: q !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: dqdt !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: dqdt !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: p !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: mct !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: cvmc !< Variable description\f$[units]\f$
@@ -246,7 +225,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   real, intent(inout), dimension(ilg,ilev) :: smct !< Variable description\f$[units]\f$
 
   real, intent(in), dimension(ilg,ilev,ntrac) :: x !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev,ntrac) :: dxdt !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev,ntrac) :: dxdt !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev,ntra_cnv) :: xa !< Variable description\f$[units]\f$
   !
   !     * single-level i/o fields.
@@ -265,6 +244,9 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
 
   real, intent(inout), dimension(ilg,ntrac)       :: xsrc
   real, intent(inout), dimension(ilg,ntrac)       :: xsnk
+  real, intent(in), dimension(ilg) :: vvcb
+  real, intent(in), dimension(ilg) :: tincr
+  real, intent(in), dimension(ilg) :: qincr
   !
   integer :: jk, ndx
 
@@ -272,17 +254,32 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   real :: arg1
   real :: arg2
   real :: arg3
-  real :: atempo
   real :: epslim
   real :: est
   real :: estref
   real :: etmp
   integer :: il
+  integer :: ih
   integer :: l
   integer :: msggt
   integer :: n
+  integer :: nn
+  integer :: np
+  integer :: cn
+  integer :: iso2_phs, iso4_phs, ihpo_phs, issa_phs, issc_phs
+  logical :: krit
   real :: qst
   real :: rgasd
+
+  real :: ap_vmasfc
+
+  real, dimension(ilgg) :: tincrg
+  real, dimension(ilgg) :: qincrg
+  real, dimension(ilgg) :: vvcbg
+
+  real :: mfrat
+  real, parameter :: scalfac = 1.0 
+
 
   !==================================================================
   ! physical (adjustable) parameters
@@ -304,89 +301,83 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   real, parameter :: asec  = 0.99
   real, parameter :: idef  = - 9
   real, parameter :: zero  =  0.
+  real, parameter :: asrso4 = 0.90
+  real, parameter :: asrphob = 0.
   !
   !*******************************************************************
   !     * internal work fields (first set are promoted for consistency
   !     * with rest of shallow).
   !*******************************************************************
-  real*8, dimension(ilg,ilev)      :: buoy
-  real*8, dimension(ilg,ilev)      :: qf
-  real*8, dimension(ilg,ilev)      :: pfg
-  real*8, dimension(ilg,ilev)      :: qc
-  real*8, dimension(ilg,ilev)      :: qstc
-  real*8, dimension(ilg,ilev)      :: tc
-  real*8, dimension(ilg,ilev)      :: hmnf
-  real*8, dimension(ilg,ilev)      :: dz
-  real*8, dimension(ilg,ilev)      :: zg
-  real*8, dimension(ilg,ilev)      :: zfg
-  real*8, dimension(ilg,ilev)      :: tdry
-  real*8, dimension(ilg,ilev)      :: hmnc
-  real*8, dimension(ilg,ilev)      :: qct
-  real*8, dimension(ilg,ilev)      :: hct
-  real*8, dimension(ilg,ilev)      :: dg
-  real*8, dimension(ilg,ilev)      :: pe
-  real*8, dimension(ilg,ilev)      :: pd
-  real*8, dimension(ilg,ilev)      :: alpha
-  real*8, dimension(ilg,ilev)      :: wc
-  real*8, dimension(ilg,ilev)      :: tstar
-  real*8, dimension(ilg)           :: fcb
-  real*8, dimension(ilg)           :: fct
-  real*8, dimension(ilg)           :: tauc
+  real*8, dimension(ilgg,ilev)      :: buoy
+  real*8, dimension(ilgg,ilev)      :: qf
+  real*8, dimension(ilgg,ilev)      :: pfg
+  real*8, dimension(ilgg,ilev)      :: qc
+  real*8, dimension(ilgg,ilev)      :: qstc
+  real*8, dimension(ilgg,ilev)      :: tc
+  real*8, dimension(ilgg,ilev)      :: hmnf
+  real*8, dimension(ilgg,ilev)      :: dz
+  real*8, dimension(ilgg,ilev)      :: zg
+  real*8, dimension(ilgg,ilev)      :: zfg
+  real*8, dimension(ilgg,ilev)      :: tdry
+  real*8, dimension(ilgg,ilev)      :: hmnc
+  real*8, dimension(ilgg,ilev)      :: qct
+  real*8, dimension(ilgg,ilev)      :: hct
+  real*8, dimension(ilgg,ilev)      :: dg
+  real*8, dimension(ilgg,ilev)      :: wc
+  real*8, dimension(ilgg,ilev)      :: tstar
+  real*8, dimension(ilgg)           :: fcb
   !
-  real, dimension(ilg,ilev,ntrac)  :: xfo
-  real, dimension(ilg,ilev,ntrac)  :: xc
-  real, dimension(ilg,ilev,ntrac)  :: wrkx
-  real, dimension(ilg,ilev,ntrac)  :: xf
-  real, dimension(ilg,ilev,ntrac)  :: xct
-  real, dimension(ilg,ilev,ntrac)  :: xg
-  real, dimension(ilg,ilev,ntrac)  :: ru
-  real, dimension(ilg,ilev,ntrac)  :: sc
-  real, dimension(ilg,ilev,ntra_cnv) :: xga
-  real, dimension(ilg,ilev,ntra_cnv) :: xcta
-  real, dimension(ilg,ilev,ntra_cnv) :: rua
-  real, dimension(ilg,ntrac)       :: acorx
-  real, dimension(ilg,ilev)        :: hmng
-  real, dimension(ilg,ilev)        :: pg
-  real, dimension(ilg,ilev)        :: dsnfo
-  real, dimension(ilg,ilev)        :: hmn
-  real, dimension(ilg,ilev)        :: tg
-  real, dimension(ilg,ilev)        :: rhoa
-  real, dimension(ilg,ilev)        :: wrk4
-  real, dimension(ilg,ilev)        :: dp
-  real, dimension(ilg,ilev)        :: wrk1
-  real, dimension(ilg,ilev)        :: dsng
-  real, dimension(ilg,ilev)        :: dc
-  real, dimension(ilg,ilev)        :: qfo
-  real, dimension(ilg,ilev)        :: dadzf
-  real, dimension(ilg,ilev)        :: wrk2
-  real, dimension(ilg,ilev)        :: dzo
-  real, dimension(ilg,ilev)        :: ec
-  real, dimension(ilg,ilev)        :: auto
-  real, dimension(ilg,ilev)        :: dsrc
-  real, dimension(ilg,ilev)        :: zfo
-  real, dimension(ilg,ilev)        :: tfe
-  real, dimension(ilg,ilev)        :: wrk3
-  real, dimension(ilg,ilev)        :: qlct
-  real, dimension(ilg,ilev)        :: cond
-  real, dimension(ilg,ilev)        :: pfo
-  real, dimension(ilg,ilev)        :: qg
-  real, dimension(ilg,ilev)        :: dct
-  real, dimension(ilg,ilev)        :: dsn
-  real, dimension(ilg,ilev)        :: mc
-  real, dimension(ilg,ilev)        :: dsr
-  real, dimension(ilg,ilev)        :: qlwc
-  real, dimension(ilg)             :: hmnmg
-  real, dimension(ilg)             :: qmg
-  real, dimension(ilg)             :: mbg
-  real, dimension(ilg)             :: acor
-  real, dimension(ilg)             :: amhval
-  integer,dimension(ilg)           :: lcl
-  integer,dimension(ilg)           :: lnb
-  integer,dimension(ilg)           :: lmag
-  integer,dimension(ilg)           :: ltm
-  integer,dimension(ilg)           :: iskip
+  real, dimension(ilgg,ilev,ntra_phs) :: xfo
+  real, dimension(ilgg,ilev,ntra_phs) :: xf
+  real, dimension(ilgg,ilev,ntra_phs) :: xct
+  real, dimension(ilgg,ilev,ntra_phs) :: xg
+  real, dimension(ilgg,ilev,ntra_phs) :: ru
+  real, dimension(ilgg,ilev,ntra_phs) :: sc
+  real, dimension(ilgg,ilev,ntra_cnv) :: xga
+  real, dimension(ilgg,ilev,ntra_cnv) :: xcta
+  real, dimension(ilgg,ilev,ntra_cnv) :: rua
+  real, dimension(ilgg,ilev)        :: hmng
+  real, dimension(ilgg,ilev)        :: pg
+  real, dimension(ilgg,ilev)        :: dsnfo
+  real, dimension(ilgg,ilev)        :: tg
+  real, dimension(ilgg,ilev)        :: rhoa
+  real, dimension(ilgg,ilev)        :: wrk4
+  real, dimension(ilgg,ilev)        :: dp
+  real, dimension(ilgg,ilev)        :: dsng
+  real, dimension(ilgg,ilev)        :: qfo
+  real, dimension(ilgg,ilev)        :: dzo
+  real, dimension(ilgg,ilev)        :: auto
+  real, dimension(ilgg,ilev)        :: zfo
+  real, dimension(ilgg,ilev)        :: tfe
+  real, dimension(ilgg,ilev)        :: qlct
+  real, dimension(ilgg,ilev)        :: pfo
+  real, dimension(ilgg,ilev)        :: qg
+  real, dimension(ilgg,ilev)        :: dct
+  real, dimension(ilgg,ilev)        :: mc
+  real, dimension(ilgg,ilev)        :: dsr
+  real, dimension(ilgg,ilev)        :: qlwc
+  real, dimension(ilgg,ilev)        :: phsrox
+  real, dimension(ilgg,ilev)        :: dqdtg
+  real, dimension(ilgg,ilev)        :: dtdtg
+  real, dimension(ilgg,ilev)        :: scdng
+  real, dimension(ilgg,ilev)        :: sclfg
+  real, dimension(ilgg,ilev,ntra_phs) :: dxdtg
+  real, dimension(ilgg,ntra_phs)    :: xsrcg
+  real, dimension(ilgg,ntra_phs)    :: xsnkg
+  real, dimension(ilgg)             :: hmnmg
+  real, dimension(ilgg)             :: qmg
+  real, dimension(ilgg)             :: mbg
+  real, dimension(ilgg)             :: pcpg
+  real, dimension(ntra_phs)         :: rufac
+  integer, dimension(ilgg)          :: lcl
+  integer, dimension(ilgg)          :: lnb
+  integer, dimension(ilgg)          :: lmag
+  integer, dimension(ilgg)          :: ltm
+  integer, dimension(ilgg)          :: iskip
+  integer, dimension(ntra_phs)      :: itx_phs
   ! Local variables needed for gas-phase chemistry
-  real, dimension(ilg,ilev,jpwetr) :: aqfrac
+  integer, dimension(jpwetr)        :: irnpos_phs
+  real :: freezing_thres
   real :: zintp
   !
   !     * internal functions.
@@ -394,26 +385,21 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   zintp(arg1,arg2,arg3) = arg3 * arg1 + (1. - arg3) * arg2
   !-----------------------------------------------------------------------
   !     * initializations.
+
+  if (trim(scheme_deep_conv) == "ZM") then 
+    ap_vmasfc = ap_gamma
+  else if (trim(scheme_deep_conv) == "AED") then 
+    ap_vmasfc = ap_deep_conv_vmasfc
+  end if 
+
   !
   do l = 1,ilev
     do il = il1,il2
-      qct (il,l) = 0.
-      hct (il,l) = 0.
-      dct (il,l) = 0.
-      mc  (il,l) = 0.
-      wrk3(il,l) = 0.
+      scdn(il,l) = 0.
+      sclf(il,l) = 0.
+      slwc(il,l) = 0.
     end do
-  end do ! loop 50
-  if (itrac /= 0) then
-    do n = 1,ntrac
-      do l = 1,ilev
-        do il = il1,il2
-          xct(il,l,n) = 0.
-        end do
-      end do
-    end do ! loop 100
-  end if
-  !
+  end do
   if (lsvconv) then
      do il = il1,il2
         cscbrol(il) = 0.0
@@ -422,60 +408,147 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
      end do
   end if
   !
-  !     * define moist static energy.
+  if (lsvchem) phsrow = 0.0
   !
-  epslim = 0.001
-  do l = msg + 1,ilev
-    do il = il1,il2
-      etmp = exp( a - b/t(il,l) )
-      estref = p(il,l) * (1. - epslim)/(1. - epslim * eps2)
-      if (etmp < estref) then
-        est = etmp
-      else
-        est = estref
-      end if
-      qst = eps1 * est/( p(il,l) - est)
-      dsn(il,l) = cpres * t(il,l) + grav * z(il,l)
-      hmn(il,l) = dsn(il,l) + hv * min( q(il,l), qst)
+  ! Peliminary gather
+  !
+  do il = 1,ilgg
+    ih = ishall(il)
+    zg  (il,:) = z  (ih,:)
+    zfg (il,:) = zf (ih,:)
+    tg  (il,:) = t  (ih,:)
+  end do
+  ! * get air temperature at grid box interfaces.
+  do l = msg + 2,ilev
+    do il = 1,ilgg
+      wrk4(il,l) = ( zfg(il,l) - zg(il,l - 1) )/( zg(il,l) - zg(il,l - 1) )
+      tfe (il,l) = zintp( tg  (il,l),tg  (il,l - 1),wrk4(il,l) )
     end do
-  end do ! loop 200
+  end do
+  !
+  !     * restrict vertical domain to levels below freezing level.
+  !     * a minimum of 4 levels is required in total.
+  !
+  msgg = ilev
+
+  if (trim(scheme_deep_conv) == "ZM") then 
+     freezing_thres = 273.
+  else if (trim(scheme_deep_conv) == "AED") then 
+     freezing_thres = 258.
+  end if 
+  lnb(:) = idef
+  do il = 1,ilgg
+    lnb_lev: do l = ilev,msg + 2, - 1
+      if (lnb(il) == idef .and. tfe(il,l) <= freezing_thres ) then
+        msgg = min(msgg,l - 2)
+        lnb(il) = l
+        exit lnb_lev
+      end if
+    end do lnb_lev
+  end do
+  if (any(lnb == idef)) msgg = msg
+  if (msgg > (ilev - 4)) then
+     no_shallow_conv = .true.
+     return
+  end if
   !
   !     * gather properties.
   !
   do il = 1,ilgg
     mbg  (il) = mb    (ishall(il))
     lmag (il) = lalma (ishall(il))
+    vvcbg (il) = vvcb (ishall(il))
   end do ! loop 220
+  if (trim(scheme_deep_conv) == "AED") then 
+    do il = 1,ilgg
+      tincrg (il) = scalfac * cpres * tincr(ishall(il))
+      qincrg (il) = scalfac * qincr(ishall(il))       
+    end do ! loop 220
+  else
+      tincrg(:) = 0.0
+      qincrg(:) = 0.0
+  end if
+  
   do l = msg + 1,ilev
     do il = 1,ilgg
-      pg  (il,l) = p  (ishall(il),l)
-      zg  (il,l) = z  (ishall(il),l)
-      pfg (il,l) = pf (ishall(il),l)
-      zfg (il,l) = zf (ishall(il),l)
-      tg  (il,l) = t  (ishall(il),l)
-      qg  (il,l) = q  (ishall(il),l)
-      hmng(il,l) = hmn(ishall(il),l)
-      dsng(il,l) = dsn(ishall(il),l)
+      ih = ishall(il)
+      pg  (il,l) = p  (ih,l)
+      qg  (il,l) = q  (ih,l)
+      pfg (il,l) = pf (ih,l)
       zfo (il,l) = zfg(il,l)
       pfo (il,l) = 100. * pfg(il,l)
     end do
   end do ! loop 240
-  if (itrac /= 0) then
-    do n = 1,ntrac
-      do l = msg + 1,ilev
-        do il = 1,ilgg
-          xg(il,l,n) = x(ishall(il),l,n)
-        end do
+  !
+  !     * define moist static energy.
+  !
+  epslim = 0.001
+  do l = msg + 1,ilev
+    do il = 1,ilgg
+      etmp = exp( a - b/tg(il,l) )
+      estref = pg(il,l) * (1. - epslim)/(1. - epslim * eps2)
+      if (etmp < estref) then
+        est = etmp
+      else
+        est = estref
+      end if
+      qst = eps1 * est/( pg(il,l) - est)
+      dsng(il,l) = cpres * tg(il,l) + grav * zg(il,l)
+      hmng(il,l) = dsng(il,l) + hv * min( qg(il,l), qst)
+    end do
+  end do ! loop 200
+  !
+  ! Gather tracers with the physics flag (modl_tracers(n)%phs) with indirect address array itx_phs
+  np = 0
+  iso2_phs = 0; iso4_phs = 0; ihpo_phs = 0; issa_phs = 0; issc_phs = 0
+  do nn = 1, ntrac
+    if (modl_tracers(nn)%phs > 0) then
+       np = np + 1
+       itx_phs(np) = nn
+       
+       if (nn == iso2) iso2_phs = np
+       if (nn == iso4) iso4_phs = np
+       if (nn == ihpo) ihpo_phs = np
+       if (nn == issa) issa_phs = np
+       if (nn == issc) issc_phs = np
+       
+       wetr_phs: do cn = 1, jpwetr
+         if (irnpos(cn) == nn) then
+            irnpos_phs(cn) = np
+            exit wetr_phs
+         end if
+       end do wetr_phs
+       
+       if (.not. switch_pla) then
+          krit = modl_tracers(nn)%cch == - 1
+       else
+          krit = modl_tracers(nn)%cch == - 1 .or. nn == ihpo
+       end if
+       if (krit) then
+          rufac(np) = asrphob
+       else if (modl_tracers(nn)%cch == 1) then
+          rufac(np) = asrso4
+       else
+          rufac(np) = 0.
+       end if
+    end if
+  end do
+  !
+  do n = 1,ntra_phs
+    do l = msg + 1,ilev
+      do il = 1,ilgg
+        nn = itx_phs(n) 
+        xg(il,l,n) = x(ishall(il),l,nn)
       end do
-    end do ! loop 280
-    do n = 1,ntra_cnv
-      do l = msg+1,ilev
-        do il = 1,ilgg
-          xga(il,l,n)=xa(ishall(il),l,n)
-        end do
+    end do
+  end do ! loop 280
+  do n = 1,ntra_cnv
+    do l = msg+1,ilev
+      do il = 1,ilgg
+        xga(il,l,n)=xa(ishall(il),l,n)
       end do
-    end do ! loop 290
-  end if
+    end do
+  end do ! loop 290
   !
   !     * dimensions of vertical grid.
   !
@@ -497,11 +570,6 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
     dzo(il,ilev) = zfg(il,ilev)
     dz (il,ilev) = dzo(il,ilev)
   end do ! loop 400
-  do l = msg + 2,ilev
-    do il = 1,ilgg
-      wrk4(il,l) = ( zfg(il,l) - zg(il,l - 1) )/( zg(il,l) - zg(il,l - 1) )
-    end do
-  end do ! loop 420
   do l = msg + 1,ilev
     do il = 1,ilgg
       dsr(il,l) = (1. + qg(il,l))
@@ -514,7 +582,6 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
     do il = 1,ilgg
       qf  (il,l) = zintp( qg  (il,l),qg  (il,l - 1),wrk4(il,l) )
       hmnf(il,l) = zintp( hmng(il,l),hmng(il,l - 1),wrk4(il,l) )
-      tfe (il,l) = zintp( tg  (il,l),tg  (il,l - 1),wrk4(il,l) )
       qfo  (il,l) = qf(il,l)
       dsnfo(il,l) = zintp( dsng(il,l),dsng(il,l - 1),wrk4(il,l) )
     end do
@@ -526,110 +593,86 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
     dsnfo(il,l) = dsng(il,l)
   end do ! loop 450
   !
-  if (itrac /= 0) then
-    do n = 1,ntrac
-      do l = msg + 2,ilev
-        do il = 1,ilgg
-          xf(il,l,n) = zintp( xg(il,l,n),xg(il,l - 1,n),wrk4(il,l) )
-          xfo(il,l,n) = xf(il,l,n)
-        end do
-      end do
-    end do ! loop 460
-    !
-    l = msg + 1
-    do n = 1,ntrac
+  do n = 1,ntra_phs
+    do l = msg + 2,ilev
       do il = 1,ilgg
-        xfo(il,l,n) = xg(il,l,n)
+        xf(il,l,n) = zintp( xg(il,l,n),xg(il,l - 1,n),wrk4(il,l) )
+        xfo(il,l,n) = xf(il,l,n)
       end do
-    end do ! loop 470
-  end if
-  !
-  !     * restrict vertical domain to levels below freezing level.
-  !     * a minimum of 4 levels is required in total.
-  !
-  msgg = ilev
-  do il = 1,ilgg
-    lnb(il) = idef
-  end do ! loop 480
-  do l = ilev,msg + 2, - 1
-    do il = 1,ilgg
-      if (lnb(il) == idef .and. tfe(il,l) <= 273. ) then
-        msgg = min(msgg,l - 2)
-        lnb(il) = l
-      end if
     end do
-  end do ! loop 500
-  do il = 1,ilgg
-    if (lnb(il) == idef) then
-      msgg = msg
-    end if
-  end do ! loop 520
-  if (msgg > (ilev - 4) ) ilgg = 0
+    
+    l = msg + 1
+    do il = 1,ilgg
+      xfo(il,l,n) = xg(il,l,n)
+    end do
+  end do ! loop 460
+  !
+  do l = 1,ilev
+    do il = 1,ilgg
+      qct (il,l) = 0.
+      hct (il,l) = 0.
+      dct (il,l) = 0.
+      mc  (il,l) = 0.
+    end do
+  end do ! loop 50
+  !
+  xct(:, :, :) = 0.0
   !
   !     * initiating updraft properties below maximum parcel launching
   !     * level.
   !
   do il = 1,ilgg
     l = lmag(il)
-    qmg  (il) = qg  (il,l)
-    hmnmg(il) = hmng(il,l)
+    lnb(il) = max(msgg + 1, lmag(il))
+    hmnmg(il) = hmng(il,l) + tincrg(il) + hv * qincrg(il)
+    qmg(il) = qg(il,l) + qincrg(il)
   end do ! loop 540
   !
-  do l = msgg + 1,ilev
-    do il = 1,ilgg
-      if (l >= lmag(il) ) then
-        qct(il,l) = qmg  (il)
-        hct(il,l) = hmnmg(il)
-        dct(il,l) = dsng(il,lmag(il))
-      end if
+  do il = 1,ilgg
+    do l = lnb(il), ilev 
+      qct(il,l) = qmg  (il)
+      hct(il,l) = hmnmg(il)
+      dct(il,l) = dsng(il,lmag(il)) + tincrg(il)       
     end do
   end do ! loop 550
   !
-  if (itrac /= 0) then
-    do n = 1,ntrac
-      if (modl_tracers(n)%phs > 0) then
-        do l = msgg + 1,ilev
-          do il = 1,ilgg
-            if (l >= lmag(il) ) then
-              xct(il,l,n) = xg(il,lmag(il),n)
-            end if
-          end do
-        end do ! loop 560
-      end if
-    end do ! loop 562
-    do n = 1,ntra_cnv
-      do l = msgg+1,ilev
-        do il = 1,ilgg
-          if ( l >= lmag(il) ) then
-            xcta(il,l,n)=xga(il,lmag(il),n)
-          end if
-        end do
+  do n = 1,ntra_phs
+    do il = 1,ilgg
+      do l = lnb(il), ilev
+         xct(il,l,n) = xg(il,lmag(il),n)
       end do
-    end do ! loop 565
-  end if
+    end do ! loop 560
+  end do ! loop 562
+  do n = 1,ntra_cnv
+    do il = 1,ilgg
+       do l = lnb(il), ilev
+          xcta(il,l,n)=xga(il,lmag(il),n)
+       end do
+    end do
+  end do ! loop 565
   !
   !     * properties of air parcel for undilute ascent from cloud base.
   !
   call parprp4(buoy,tc,qstc,hmnc,hmnmg,qc,qmg,qf,ilev,ilevm, &
-               ilg,ilgg,msgg,lmag,lcl,fcb,tdry,zfg,tstar,wc,dz, &
+               ilgg,msgg,lmag,lcl,fcb,tdry,zfg,tstar,wc,dz, &
                pfg,tfe,iskip,hv,grav,cpres,eps1,eps2,a,b,rgas, &
-               rgasv,tvfa,adef,ltm,mbg,pg,wrk3)
+               rgasv,tvfa,adef,ltm,mbg,pg,vvcbg, &
+               hmng,qg,ap_vmasfc,scheme_deep_conv)
   !
   !     * restrict vertical domain to levels with can be reached by
   !     * the undiluted parcel (i.e. wc > 0).
   !
   msggt = ilev
+  lnb(1:ilgg) = idef
   do il = 1,ilgg
-    lnb(il) = idef
-  end do ! loop 570
-  do l = ilevm,msgg + 2, - 1
-    do il = 1,ilgg
-      if (lnb(il) == idef .and. l <= lcl(il) .and. wc(il,l) <= 0. &
+    lnb_lev2: do l = ilevm,msgg + 2, - 1
+      if (lnb(il) == idef .and. l <= lcl(il) .and. wc(il,l) <= 0.0d0 &
           .and. iskip(il) == 0) then
         msggt = min(msggt,l - 2)
         lnb(il) = l
+        exit lnb_lev2
       end if
-    end do
+    end do lnb_lev2
   end do ! loop 580
   do il = 1,ilgg
     if (lnb(il) == idef .and. iskip(il) == 0) then
@@ -637,7 +680,10 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
     end if
   end do ! loop 590
   msgg = max(msggt,msgg)
-  if (msgg > (ilev - 4) ) ilgg = 0
+  if (msgg > (ilev - 4)) then
+     no_shallow_conv = .true.
+     return
+  end if
   !
   !     * properties at lcl from interpolation.
   !
@@ -652,52 +698,54 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
       hmnf(il,l + 1) = fcb(il) * hmnf(il,l + 1) + (1. - fcb(il)) * hmnf(il,l)
     end if
   end do ! loop 600
-  if (itrac /= 0) then
-    do n = 1,ntrac
-      do il = 1,ilgg
-        if (iskip(il) == 0) then
-          l = lcl(il)
-          xf(il,l + 1,n) = fcb(il) * xf(il,l + 1,n) &
-                           + (1. - fcb(il)) * xf(il,l,n)
-        end if
-      end do
-    end do ! loop 620
-  end if
+  do n = 1,ntra_phs
+    do il = 1,ilgg
+      if (iskip(il) == 0) then
+        l = lcl(il)
+        xf(il,l + 1,n) = fcb(il) * xf(il,l + 1,n) &
+                         + (1. - fcb(il)) * xf(il,l,n)
+      end if
+    end do
+  end do ! loop 620
   !
   !     * initiating updraft properties below lcl set to be
   !     * equal to properties at maximum parcel launching level.
   !
-  do l = ilevm,msgg + 2, - 1
-    do il = 1,ilgg
-      if (l < lmag(il) .and. l >= (lcl(il) + 1) &
-          .and. iskip(il) == 0) then
-        qct(il,l) = qct(il,l + 1)
-        dct(il,l) = dct(il,l + 1)
-        hct(il,l) = hct(il,l + 1)
-      end if
-    end do
-  end do ! loop 640
-  if (itrac /= 0) then
-    do n = 1,ntrac
-      if (modl_tracers(n)%phs > 0) then
-        do l = ilevm,msgg + 2, - 1
-          do il = 1,ilgg
-            if (l < lmag(il) .and. l >= (lcl(il) + 1) .and. iskip(il) == 0) then
-              xct(il,l,n) = xct(il,l + 1,n)
-            end if
-          end do
-        end do ! loop 660
-      end if
-    end do ! loop 665
-    do n = 1,ntra_cnv
-      do l = ilevm,msgg + 2, - 1
+  if (trim(scheme_deep_conv) == "ZM") then
+     do l = ilevm,msgg + 2, - 1
         do il = 1,ilgg
           if (l < lmag(il) .and. l >= (lcl(il) + 1) .and. iskip(il) == 0) then
-            xcta(il,l,n) = xcta(il,l + 1,n)
+             qct(il,l) = qct(il,l + 1)
+             dct(il,l) = dct(il,l + 1)
+             hct(il,l) = hct(il,l + 1)
+             do n = 1,ntra_phs
+                xct(il,l,n) = xct(il,l + 1,n)
+             end do ! loop 660
+             do n = 1,ntra_cnv
+                xcta(il,l,n) = xcta(il,l + 1,n)
+             end do
           end if
         end do
-      end do
-    end do ! loop 680
+     end do
+  else
+     do l = ilevm,msgg + 2, - 1
+        do il = 1,ilgg
+          if (l < lmag(il) .and. iskip(il) == 0) then
+             qct(il,l) = qc(il,l)
+             hct(il,l) = hmnc(il,l)
+             dct(il,l) = hmnc(il,l)-hv*qc(il,l)       
+          end if
+          if (l < lmag(il) .and. l >= (lcl(il) + 1) .and. iskip(il) == 0) then
+             mfrat = (zf(il,l+1) / zf(il,l))**(1./3.)
+             do n = 1,ntra_phs
+                xct(il,l,n) = xct(il,l + 1,n)*mfrat+xg(il,l,n)*(1.-mfrat)
+             end do ! loop 660
+             do n = 1,ntra_cnv
+                xcta(il,l,n) = xcta(il,l + 1,n)*mfrat+xga(il,l,n)*(1.-mfrat)
+             end do
+          end if
+        end do
+     end do
   end if
   !
   !     * density of dry air.
@@ -711,32 +759,40 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
     end do
   end do ! loop 690
   !
-  do l = 1,ilev
-    do il = il1,il2
-      scdn(il,l) = 0.
-    end do
-  end do
-  !
   !     * cloud budgets for mass and all other conserved properties.
   !
-  call scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zfg,tg,hmng,qg,xg, &
-              zg,pg,dg,ilev,ilevm,ilg,ilgg,msgg,ntrac,adef, &
-              ntra_cnv,inh3,ihno3,io3,ico2,itrac,lcl,lmag,ltm, &
-              lnb,fct,qstc,pfg,cond,auto,ru,rua, &
-              hv,grav,cpres,eps1,eps2,a,b,buoy,tdry,tfe,wc,tstar, &
-              tauc,dz,tc,dc,ec,pe,pd,alpha,wrk1,hct,qct,qlct, &
-              xct,neqp,xcta,xga,sc,rhoa,amhval, &
-              rgas,tvfa,ap_gamma,dadzf,wrk2,wrk3, &
-              iskip,phsrow,ishall,lsvchem, &
-              dct,dzo,dt,qlwc,scdn,switch_pla, &
-              aqfrac, chnrya, chnryb, switch_gas_chem )
+  call scprp8(mc,hmnc,qc,hmnf,qf,xf,zfg,tg,hmng,qg,xg, &
+              zg,pg,dg,ilev,ilevm,ilgg,msgg,ntra_phs,adef, &
+              ntra_cnv,inh3,ihno3,io3,ico2,lcl,lmag,ltm, &
+              lnb,qstc,pfg,auto,ru,rua, &
+              hv,grav,cpres,eps1,eps2,a,b,&
+              buoy,tdry,tfe,wc,tstar,dz,tc,hct,qct,qlct, &
+              xct,neqp,xcta,xga,sc,rhoa,rgas,tvfa,ap_vmasfc, &
+              iso2_phs,iso4_phs,ihpo_phs,issa_phs,issc_phs,rufac, &
+              irnpos_phs, &
+              iskip,dct,dzo,dt,qlwc,scdng,phsrox,switch_pla,switch_gas_chem)
+  !
+  !     * define shallow cloud fraction.
+  !
+  do l = 1, ilev
+     do il = 1,ilgg
+        scdn(ishall(il),l) = scdng(il, l)
+     end do   
+  end do
+  !
+  if (lsvchem) then
+     do l = 1, ilev
+        do il = 1,ilgg
+           phsrow(ishall(il),l) = phsrox(il, l)
+        end do   
+     end do
+  end if
   !
   !     * limit cloud base mass flux to its theoretical maximum value.
   !
   do l = msgg + 2,ilev
     do il = 1,ilgg
-      if (l <= lmag(il) .and. l >= lnb(il) &
-          .and. iskip(il) == 0) then
+      if (l <= lmag(il) .and. l >= lnb(il) .and. iskip(il) == 0) then
         aptmp = min( dp(il,l)/dsr(il,l),dp(il,l - 1)/dsr(il,l - 1) )
         mbg(il) = min( mbg(il),asec/(mc(il,l) * grav) &
                   * (aptmp/dt - mct(ishall(il),l)) )
@@ -745,44 +801,53 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
     end do
   end do ! loop 700
   !
-  !     * initialize ensuing output arrays.
-  !
-  do l = 1,ilev
-    do il = il1,il2
-      sclf(il,l) = 0.
-      slwc(il,l) = 0.
-    end do
+  call tdcal6(dqdtg,dtdtg,dxdtg,qg,xg,qfo,xfo,zg,dct,dsng, &
+              dsnfo,zfo,pg,pfo,dp,dz,dzo,qct,xct,mc, &
+              sclfg,tfe,mbg,lmag,lcl,lnb,iskip, &
+              ilev,ilevm,ilgg,msgg,msg,ntra_phs, &
+              cpres,hv,grav,dsr,wc,sc,ru, &
+              auto,qlct,rhoa,pcpg,dt,xsrcg,xsnkg)
+  
+  dqdt(1:ilgg, 1:ilev)        = dqdtg(1:ilgg, 1:ilev)
+  dtdt(1:ilgg, 1:ilev)        = dtdtg(1:ilgg, 1:ilev)
+  do n = 1, ntra_phs
+     nn = itx_phs(n) 
+     dxdt(1:ilgg, 1:ilev, nn) = dxdtg(1:ilgg, 1:ilev, n)
+     xsrc(1:ilgg, nn)         = xsrcg(1:ilgg, n)
+     xsnk(1:ilgg, nn)         = xsnkg(1:ilgg, n)
   end do
   !
-  call tdcal6(dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
-              dsnfo,zfo,pg,pfo,dp,dz,dzo,qct,xct,mc,wrk1, &
-              wrk2,wrk3,tfe,wrkx,mbg,lmag,lcl,lnb,iskip, &
-              ilev,ilevm,ilg,ilgg,msgg,msg,ntrac, &
-              itrac,cpres,hv,grav,acor,acorx,dsr,wc,sc,ru, &
-              auto,qlct,rhoa,pcp,dt,sclf,xsrc,xsnk,ishall)
-
+  !     * Precipitation.
+  !
+  do il = 1,ilgg
+     pcp(ishall(il)) = pcp(ishall(il)) + pcpg(il)
+  end do
   !
   !     * fluxes of total water mixing ratio and liquid water static energy
   !     * at cloud base. positive sign for upward fluxes.
   !
-  do il = 1,ilgg
-    if (iskip(il) == 0) then
-      l = lcl(il) + 1
-      cqfxrow(ishall(il)) = cqfxrow(ishall(il)) &
-                            + mbg(il) * mc(il,l) * (qlct(il,l) + qct(il,l) - qfo(il,l - 1))
-      chfxrow(ishall(il)) = chfxrow(ishall(il)) &
-                            + mbg(il) * mc(il,l) * ((dct(il,l) - hv * qlct(il,l)) &
-                            - dsnfo(il,l - 1))
-    end if
-  end do ! loop 710
+
+  if (trim(scheme_deep_conv) == "ZM") then 
+    do il = 1,ilgg
+      if (iskip(il) == 0) then
+        l = lcl(il) + 1
+        cqfxrow(ishall(il)) = cqfxrow(ishall(il)) &
+                              + mbg(il) * mc(il,l) * (qlct(il,l) + qct(il,l) - qfo(il,l - 1))
+        chfxrow(ishall(il)) = chfxrow(ishall(il)) &
+                              + mbg(il) * mc(il,l) * ((dct(il,l) - hv * qlct(il,l)) &
+                              - dsnfo(il,l - 1))
+      end if
+    end do ! loop 710
+  end if 
+
   !
   !     * calculate shallow cloud liquid water content.
   !
   do l = msgg + 2,ilevm
     do il = 1,ilgg
-      if (iskip(il) == 0. .and. l <= lcl(il) .and. l >= (lnb(il) - 1) &
-          ) then
-        slwc(ishall(il),l) = wrk3(il,l) * .5 * (qlwc(il,l) + qlwc(il,l + 1))
+      if (iskip(il) == 0. .and. l <= lcl(il) .and. l >= (lnb(il) - 1) ) then
+        sclf(ishall(il),l) = sclfg(il, l)
+        slwc(ishall(il),l) = sclfg(il,l) * .5 * (qlwc(il,l) + qlwc(il,l + 1))
       end if
     end do
   end do
@@ -801,12 +866,11 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   end do
   !
   if (lsvconv) then
-    !
-    !      * get maximum cloud cover and precipitation.
-    !
     do il = 1,ilgg
       if (iskip(il) == 0) then
-        atempo = 0.
+        !
+        ! * get maximum cloud cover and precipitation.
+        !
         do l = msg + 2,ilev
           if (l <= (lcl(il) + 1) .and. l >= lnb(il) ) then
             if (l <= lcl(il)) then
@@ -815,24 +879,17 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
           end if
         end do ! loop 730
         !
-      end if
-    end do ! loop 720
-    !
-    !      * cloud base and cloud top.
-    !
-    do il = 1,ilgg
-      if (iskip(il) == 0) then
+        ! * cloud base and cloud top.
+        !
         bcsrow(ishall(il)) = 100. * pfg(il,lcl(il) + 1)
         tcsrow(ishall(il)) = 100. * pfg(il,lnb(il) - 1)
+        !
+        cscbrol(ishall(il)) = 1.0
       end if
     end do ! loop 740
   end if
 
-  do il = 1,ilgg
-    if (iskip(il) == 0) then
-      cscbrol(ishall(il)) = 1.0
-    end if
-  end do ! il
+  no_shallow_conv = .false.
   !
   return
 end subroutine transc10

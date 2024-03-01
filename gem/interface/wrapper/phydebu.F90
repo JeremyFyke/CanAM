@@ -30,6 +30,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    use cosp_defs,         only: use_vgrid
    use phys_cosp_itf,     only: llidar, lradar
    use canam_phys_fst_io, only: open_phys_inputfiles, close_phys_inputfiles
+   use agcm_phys_init_mod, only: agcm_phys_init
 
    implicit none
 !!!#include <arch_specific.hf>
@@ -114,7 +115,6 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    real*8  :: ptoit_8
 
    integer :: ier, ii
-   integer :: icosp
    integer :: nlevs
    integer, dimension(p_nk)   :: lh
    real,    dimension(p_nk-1) :: sg
@@ -124,19 +124,8 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    !
    integer :: mynode
 
-   integer, parameter :: bitness = bit_size(0_C_INTPTR_T)
-   integer :: machine
-   integer :: intsize
-   common /machtyp/ machine,intsize !
    !---------------------------------------------------------------------
    F_istat = PHY_ERROR
-
-   intsize = 1
-   if (bitness == 64) then
-      machine = 1
-   else
-      machine = 2
-   end if
 
    if (jdateo == 0 .or. delt == 0.) then
       call msg(MSG_ERROR,'(phydebu) VARIABLES: jdateo,delt NOT INITIALIZED')
@@ -189,7 +178,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    else
       tracers_ou = -1
    end if
-   call trinfo(mynode, machine, tracers_ou)
+   call trinfo(mynode, tracers_ou)
 !
    sg  = hybm(1:p_nk-1)
    shb = hybt(1:p_nk-1)
@@ -210,7 +199,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    !--------------------------------------------------------------------------
    ! * Define all the time-invariant constants for the physics.
    !
-   call agcm_phys_init(mynode, shb, sg, ptoit, icosp, lh, inputdir)
+   call agcm_phys_init(mynode, shb, sg, ptoit, lh, inputdir)
    !
 
    ! Close the (albedo and 'solvar') input file.

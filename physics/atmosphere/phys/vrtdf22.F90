@@ -671,18 +671,12 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
           fac = (p(i,l)/pf(i,lpbl)) ** 2.
           xinglh = 10. + (ximint - 10.) * fac
           xinglm = 10. + (ximint - 10.) * fac
-          if (switch_pla) then
-            almcx(i,l) = flnd(i) * ap_vrtdf_almc_min_land + (1. - flnd(i)) * ap_vrtdf_almc_min_ocean
-            almcx(i,l) = min(almcx(i,l) * fac,vkc * (z(i,l) - zf(i,lpbl)))
-          else
-            almcx(i,l) = flnd(i) * ap_vrtdf_almc_min_land + (1. - flnd(i)) * ap_vrtdf_almc_min_ocean
-            almcx(i,l)=min(almcx(i,l)*fac, vkc*(z(i,l) - zf(i,lpbl)))
-          end if
+          almcx(i,l) = flnd(i) * ap_vrtdf_almc_min_land + (1. - flnd(i)) * ap_vrtdf_almc_min_ocean
+          almcx(i,l) = min(almcx(i,l) * fac, vkc * (z(i,l) - zf(i,lpbl)))
         end if
         almxx(i,l) = xinglh
         almxt(i,l) = max(almxx(i,l),almcx(i,l),10.)
-        xinglh = (1. - zclfc(i,l)) * xinglh &
-                 + zclfc(i,l) * almxt(i,l)
+        xinglh = (1. - zclfc(i,l)) * xinglh + zclfc(i,l) * almxt(i,l)
         xinglm = xinglh
         !
         !           diffusion coefficients.

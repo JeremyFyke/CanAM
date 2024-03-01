@@ -8,16 +8,16 @@ subroutine getlday(lday,iday)
   !     * jul 29/07 - m.lazare. new routine to get "LDAY", based
   !     *                       on "GETZON9" without the ozone.
   !
-  !     * sets "LDAY", ie first day ofnext target month.
+  !     * sets "LDAY", ie first day of next target month.
   !
   implicit none
   !
+  integer, intent(in) :: iday   !< Julian calendar day of year \f$[day]\f$
+  integer, intent(out) :: lday   !< Julian calendar day of next first-day-of-month \f$[day]\f$
   integer*4 :: mynode !<
   integer, dimension(12) :: nfdm !<
   integer :: l !<
   integer :: n !<
-  integer, intent(in) :: iday   !< Julian calendar day of year \f$[day]\f$
-  integer, intent(inout) :: lday   !< Julian calendar day of next first-day-of-month \f$[day]\f$
   logical :: ok !<
   !==================================================================
   ! physical (adjustable) parameters
@@ -50,7 +50,7 @@ subroutine getlday(lday,iday)
   !---------------------------------------------------------------------
   6020 format('0',3x,' LDAY RESET TO',i6)
   return
-end
+end subroutine getlday
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

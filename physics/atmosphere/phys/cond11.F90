@@ -6,7 +6,7 @@
       subroutine cond11(xrow,th,qv,rh,zclf,zcdn,dshj,shj,shtj,      &
                         zrfl,zsfl,pressg,qlwc,                      &
                         qiwc,tf,dqldt,zfevap,zmratep,zfsnow,zmlwc,  &
-                        clrfr,zfrain,cvar,cvdu,cvsg,pblt,qc,rhc,    &
+                        clrfr,zfrain,cvar,cvdu,cvsg,qc,rhc,         &
                         clrfs,zfsubl,qcwvar,xlmtke,                 &
                         almc,almx,ztmst,ntrac,ilg,il1,il2,ilev,lev, &
                         rmixrol,smixrol,rrefrol,srefrol,            &
@@ -120,7 +120,6 @@
   real, intent(out),   dimension(ilg,ilev) :: zfrain !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg,ilev) :: clrfs !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg,ilev) :: zfsubl !< Variable description\f$[units]\f$
-  real, intent(in),    dimension(ilg) :: pblt !< Variable description\f$[units]\f$
 
   !
   !     * diagnostic output arrays.

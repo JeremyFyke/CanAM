@@ -15,7 +15,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,    &
                    qorow, xorow, qtg, ttg, xtg, utg, vtg,   &
                    sgj, shj, sgbj, shtj, dsgj, dshj,        &
                    radj, arearow, dlonrow, ivtau, dtadv,    &
-                   lev, il1, il2, ilgp, itrac, phys_arrays, &
+                   lev, il1, il2, ilgp, phys_arrays,        &
                    ! These are non-zero when gas-chem runs in MAM config
                    ihymrg, ihyfrc)
   !
@@ -578,7 +578,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,    &
   use agcm_types_mod,   only: phys_options
   use agcm_types_mod,   only: phys_diag
   use tracers_info_mod, only: iiwc, ilwc, ih2o, ico2, ibcy, itta, ittb, itn5, &
-                              itnx, offset_co2_mmr_lowlevp
+                              itnx, offset_co2_mmr_lowlevp, itraflx
   use tileinfo_mod,     only: iosic, iowat, iulak, irlic
   use radcons_mod,      only: rmco2
 
@@ -602,7 +602,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,    &
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilgp !< physics "chained latitude" dimension \f$[unitless]\f$
-  integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer, intent(in) :: ivtau  !< Switch for type of stratospheric aerosol \f$[unitless]\f$
   integer, intent(in) :: jlat
   integer, intent(in) :: lev    !< Number of vertical levels plus 1 \f$[unitless]\f$
@@ -663,13 +662,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,    &
   logical :: lstag !< Variable description\f$[units]\f$
   integer :: msg  !< msg=ilev-levs (total levels minus moisture levels)
   integer :: n
-  !real :: pbot1
-  !real :: pbot2
-  !real :: ptop1
-  !real :: ptop2
-  !real :: qmr
-  !real :: qmra
-  !real :: qreff
   real :: rcdt
   real :: rhoair
   real :: rog
@@ -681,30 +673,8 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,    &
   real :: sigdiff1
   real :: sigdiff2
   real :: sigdiff3
-  real :: tauscal
   real :: x
   !
-  real, parameter :: zero = 0.0
-
-  ! * In MAM mode, GSPONG=true/false means the non-zonal sponge is on/off.
-  ! * "NAZMTH" is the number of azimuths for the Hines non-orographic gwd
-  ! * scheme and "NHAR" is the number of harmonics for the Medvedev-Klassen
-  ! * non-orographic gwd scheme.
-  !
-  ! * For the Scinocca non-orographic gwd scheme:
-  ! * NCDIM - number of phase speeds used to discretize the spectrum.
-  ! * NADIM - number of azimuthal directions.
-  !
-  logical :: gspong   !< GSPONG=true/false means the non-zonal sponge is on/off
-  data gspong  /.true./
-
-  integer :: nazmth   !< number of azimuths for the Hines non-oro gwd scheme
-  integer :: nhar     !< number of harmonics for the Medvedev-Klassen scheme
-  integer :: nadim    !< number of azimuthal directions for the Scinocca scheme
-  integer :: ncdim    !< number of phase speeds used to discretize the spectrum
-  data nazmth,nhar /8,15/
-  data ncdim,nadim /15,4/
-
   ! Local gas-phase chemistry variables
   real, dimension(ilg)        :: cszchem
   real, dimension(ilg,ilev,2) :: trprtw
@@ -826,8 +796,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,    &
   !
   real,   dimension(ilg,ilev,ntrac)   :: xprow !<
   !
-  !
-  !
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -935,8 +903,8 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,    &
   !     * initialize momentum work fields (urow,vrow) to incoming (ug,vg)
   !     * and initialize momentum tendency fields.
   !
-  urow   (il1:il2, 1:ilev) = ug(il1:il2, 1:ilev)
-  vrow   (il1:il2, 1:ilev) = vg(il1:il2, 1:ilev)
+  urow(il1:il2, 1:ilev) = ug(il1:il2, 1:ilev)
+  vrow(il1:il2, 1:ilev) = vg(il1:il2, 1:ilev)
 
   !     * prepare slice of temperature.
 
@@ -949,7 +917,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,    &
   qrow(il1:il2, 1:ilev) = qg(il1:il2, 1:ilev)
 
   xrow(il1:il2, 1:ilev, :) = xg(il1:il2, 1:ilev, :)
-
   !
   ! save an instantaneous sample of fields for diagnostics
   phys_arrays%tarol(il1:il2,1:ilev) = throw(il1:il2,1:ilev)
@@ -964,7 +931,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,    &
 
   ! relative humidity (computed as in diagnostics)
   call layer_rh_diag(phys_arrays%rhrol, phys_arrays%tarol, phys_arrays%qarol, &
-                     pressg, throw, ilg, ilev, il1, il2)
+                     pressg, ilg, ilev, il1, il2)
   !
   !* calculate pressure.
   do l = 1,ilev
@@ -994,8 +961,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,    &
   call gwd (phys_arrays, throw, urow, vrow, tfrow, tsgb, &
             pressg, shj, sgj, sgbj, shxkj, dsgj, &
             radj, utendcv, utendgw, vtendcv, vtendgw, &
-            gspong, phys_options%scheme_nogwd, ncdim, nadim, nazmth, nhar, &
-            kount, saverad, dtadv, il1, il2, ilg)
+            phys_options%scheme_nogwd, kount, saverad, dtadv, il1, il2, ilg)
   !
   !====================================================================
   !     * cloud microphysics.
@@ -1018,7 +984,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,    &
   call xtchem(phys_arrays, throw, qrow, xrow, pressg, dlonrow, radj, dshj, &
               shj, shtj1, atau, cszchem, o3phs, hno3phs, nh3phs, nh4phs,   &
               sgpp, depbrol, zclf, zmratep, zfsnow, zfrain, zmlwc, zfevap, &
-              clrfr, clrfs, zfsubl, ozchm, itrac, gmt, dtadv, saverad,     &
+              clrfr, clrfs, zfsubl, ozchm, gmt, dtadv, saverad,            &
               kount, il1, il2, lev)
 
   if (phys_diag%xprhsc) then
@@ -1073,7 +1039,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,    &
   call convection(phys_arrays, throw, qrow, urow, vrow, xrow, pressg, tfrow, prerow, &
                   dpog, dshj, shj, sgj, shtj, sgbj, rain, snow, rainls, depbrol,     &
                   gustrol, utendcv, vtendcv, ozchm, hno3phs, nh3phs, nh4phs,         &
-                  il1, il2, delt, dtadv, jlat, kount, itrac, lstag,                  &
+                  il1, il2, delt, dtadv, jlat, kount, lstag,                         &
                   saverad, save3hr, ishf, msg)
 !
 ! =============================================================================

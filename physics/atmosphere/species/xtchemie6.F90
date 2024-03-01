@@ -8,7 +8,7 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
                      wdld,wdlb,wdlo,wdls,slo3row,slhprow,phlrow, &
                      wdl4,wdl6,dox4row,doxdrow,noxdrow,depb,lsvchem, &
                      zclf,zmratep,zfsnow,zfrain,zmlwc,zfevap, &
-                     clrfr,clrfs,zfsubl,itrac,kount,ztmst, &
+                     clrfr,clrfs,zfsubl,kount,ztmst, &
                      ntrac,ilg,il1,il2,ilev,lev, &
   ! Additional optional variable required by gas-phase chemistry
                      wflxrow, switch_gas_chem)
@@ -39,7 +39,6 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
@@ -427,11 +426,7 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   do il = il1,il2
     ilwcp(il) = 0
   end do
-  if (itrac /= 0) then
-    kchem = modl_tracers(iso2)%phs > 0 .and. modl_tracers(iso4)%phs > 0
-  else
-    kchem = .false.
-  end if
+  kchem = modl_tracers(iso2)%phs > 0 .and. modl_tracers(iso4)%phs > 0
   !
   !     * test if sufficient liquid water is available.
   !

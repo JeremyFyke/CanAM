@@ -1,7 +1,7 @@
 # NOTE:
 #   - note tested
-FC = ftn
-LD = ftn
+FC = gfortran 
+LD = gfortran 
 
 # TODO: add netcdf consideration if it can't be handled by the module system
 INCLUDE_FLAGS =

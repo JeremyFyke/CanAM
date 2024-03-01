@@ -7,10 +7,10 @@
   subroutine sfcproc_land(pa, hfsrol, hflrol, qfsrol, cdmrot, cdhrot,                  &
                           z0_momentum_rot, z0_heat_rot, qgrot,                         &
                           qgrow, cdhrow, cdmrow, efrow, fcrol, fgrol, fcsrol, fgsrol,  &
-                          sfctrow, sfcqrow, sfcurow, sfcvrow, sfchrow, znrol, hmfnrol, &
-                          ulrow, vlrow, vmodl, vmodsbs, ustarbs, gustrol, smltrol,     &
-                          gtrowbs, gtrowl, snorowl, co2row, bsfrac, smfrac, prerow,    &
-                          fcanrow, tarow, qarow, zrfmrow, zrfhrow, presrow,            &
+                          sfctrow, sfctdrow, sfcqrow, sfcurow, sfcvrow, sfchrow, znrol,&
+                          hmfnrol, ulrow, vlrow, vmodl, vmodsbs, ustarbs, gustrol,     &
+                          smltrol, gtrowbs, gtrowl, snorowl, co2row, bsfrac, smfrac,   &
+                          prerow, fcanrow, tarow, qarow, zrfmrow, zrfhrow, presrow,    &
                           radj, arearow, dlonrow, depbrox, vddprox, vdsfrox,           &
                           zdmrow,  zdhrow, vpdrow, tadprow, padrrow, rhoarow,          &
                           rhsirow, rpcprow, trpcrow, spcprow, tspcrow, fnrol, cdml,    &
@@ -97,6 +97,7 @@
   real, intent(out), dimension(ilg) :: efrow !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: qgrow !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: sfctrow !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: sfctdrow !< 2 m dew point temperature \f$[units]\f$
   real, intent(out), dimension(ilg) :: sfcurow !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: sfcvrow !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: sfcqrow !< Variable description\f$[units]\f$
@@ -181,8 +182,8 @@
   !
   cdhrow = 0.  ; cdmrow  = 0. ; efrow   = 0. ; hfsrol  = 0.  ; hflrol = 0.
   qfsrol = 0.  ; qgrow   = 0. ; smltrol = 0. ; znrol   = 0.
-  sfctrow = 0. ; sfcurow = 0. ; sfcvrow = 0. ; sfcqrow = 0. ; sfchrow = 0.
-  fnrol = 0.   ; gtrowl  = 0. ; snorowl = 0. ; hmfnrol = 0.
+  sfctrow = 0. ; sfctdrow = 0. ; sfcurow = 0. ; sfcvrow = 0. ; sfcqrow = 0. ; 
+  sfchrow = 0. ; fnrol = 0.   ; gtrowl  = 0. ; snorowl = 0. ; hmfnrol = 0.
 
   !----------------------------------------------------------------------
   !     * set blending, anemometer, and screen level heights.
@@ -252,7 +253,7 @@
                     cdmrot, cdhrot, z0_momentum_rot, z0_heat_rot, qgrot,          &
                     pa%qfsrot, pa%hflrot, qgrow, cdhrow, cdmrow, efrow,           &
                     pa%gsnorow, pa%rof3hrol, fcrol, fgrol, fcsrol, fgsrol,        &
-                    sfctrow, sfcqrow, sfcurow, sfcvrow, sfchrow,                  &
+                    sfctrow, sfctdrow, sfcqrow, sfcurow, sfcvrow, sfchrow,        &
                     pa%csalrol, pa%salbrol, pa%emisrow, pa%csalrot, pa%salbrot,   &
                     pa%emisrot, pa%gtrot, pa%snorot, pa%anrot, pa%rhonrot,        &
                     pa%fnrot, pa%tnrot, pa%ttrot, pa%tvrot, pa%wvlrot, pa%wvfrot, &

@@ -227,9 +227,6 @@ module compak
 
     real,   allocatable, dimension(:) :: dlatpak   ! latitude in degrees
     real,   allocatable, dimension(:) :: dlonpak
-    real,   allocatable, dimension(:) :: eco2pak
-    real,   allocatable, dimension(:) :: eco2pal
-    real,   allocatable, dimension(:) :: fcoopak
     real,   allocatable, dimension(:) :: latupak
     real,   allocatable, dimension(:) :: latdpak
     real,   allocatable, dimension(:) :: lonupak
@@ -313,9 +310,6 @@ save
 
     allocate(dlatpak  (ip0j))
     allocate(dlonpak  (ip0j))
-    allocate(eco2pak  (ip0j))
-    allocate(eco2pal  (ip0j))
-    allocate(fcoopak  (ip0j))
     allocate(latupak  (ip0j))
     allocate(latdpak  (ip0j))
     allocate(lonupak  (ip0j))
@@ -347,9 +341,6 @@ save
 
     deallocate(dlatpak  )
     deallocate(dlonpak  )
-    deallocate(eco2pak  )
-    deallocate(eco2pal  )
-    deallocate(fcoopak  )
     deallocate(latupak  )
     deallocate(latdpak  )
     deallocate(lonupak  )

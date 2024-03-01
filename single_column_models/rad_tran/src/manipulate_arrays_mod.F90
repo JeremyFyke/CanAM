@@ -498,10 +498,12 @@ contains
     if (allocate_arrays) then ! allocate
       allocate(colnum_sw(d1,d2), &
                colnum_lw(d1,d2), &
+               colnum(d1,d2),    &
                stat=status)
     else ! deallocate
       deallocate(colnum_sw, &
                  colnum_lw, &
+                 colnum,    &
                  stat=status)           
     end if ! allocate_arrays 
     call check_status_alloc_dealloc(allocate_arrays, & ! input
@@ -818,6 +820,7 @@ contains
 
      colnum_sw = r_zero
      colnum_lw = r_zero
+     colnum    = r_zero
      
      iseedrow = i_zero
      

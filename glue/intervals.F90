@@ -21,6 +21,8 @@
   integer :: isst  = 0 !< interval at which site level data should be saved.
   integer :: istr  = 0 !< interval at which tracers are saved.
 
+  integer :: icosp = 0 !< interval at which the COSP diagnostic package is run
+  
   logical :: lssp   !< Variable description\f$[units]\f$
   logical :: lsgg   !< Variable description\f$[units]\f$
   logical :: lsrad  !< Variable description\f$[units]\f$
@@ -78,7 +80,7 @@
     return
   end subroutine intervals_nml_input
 
-  subroutine saving9(iscosp)
+  subroutine saving9()
   !
   !     * mar 22/19 - j. cole    add "LSST/ISST" to save site data
   !     * nov 03/18 - m.lazare.  add "LS3HR" for cmip6 data output.
@@ -98,7 +100,6 @@
    use times_mod, only : delt, ndays, nsecs
    implicit none
    !
-   integer, intent(in)   :: iscosp   !< Timestep interval to save COSP output \f$[unitless]\f$
    !==================================================================
    ! physical (adjustable) parameters
    !
@@ -137,7 +138,7 @@
    call savingx(lstr, istr, idt,numsec)
    call savingx(lshf, ishf, idt,numsec)
    call savingx(ls3hr,is3hr,idt,numsec)
-   call savingx(lscosp, iscosp, idt,numsec)
+   call savingx(lscosp, icosp, idt,numsec)
    call savingx(lsst, isst, idt,numsec)
    !
    !     * tracer saving frequency must be a multiple of general

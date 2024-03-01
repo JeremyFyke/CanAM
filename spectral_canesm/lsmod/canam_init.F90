@@ -3,7 +3,7 @@
 !!
 !! @author routine author name(s)
 !
- subroutine canam_init(ps, p, c, t, es, phis, trac, tracna, itrac, inp, inm, &
+ subroutine canam_init(ps, p, c, t, es, phis, trac, tracna, inp, inm, &
                        psm, pm, cm, tm, esm, tracm, indxa, indxna, &
                        qsrcratl, xsrcratl, ntrspec, levspec, idiv, &
                        kount, ijpak, ijpakz, lon1, rhow, rlim, gll, mynode)
@@ -27,7 +27,6 @@
   integer, intent(in)    :: inm
   integer, intent(in)    :: ijpak
   integer, intent(in)    :: ijpakz
-  integer, intent(in)    :: itrac
   integer, intent(in)    :: levspec
   integer, intent(in)    :: ntrspec
   integer, intent(in)    :: kount
@@ -66,7 +65,6 @@
   integer :: ii
   integer :: ijpakx
   integer :: isf
-  integer :: ntbs
   logical :: is_init
 
   real :: tzeroc, fveg, sandx, depthx, fwat
@@ -77,14 +75,14 @@
 
   call getgg14(nugg,tgpat,thlqpat,thicpat, &
                sicnpak,sicpak,gtpak,snopak, &
-               luinpak,luimpak,lrinpak,lrimpak, &
+               luinpak,luimpak,lrinpak, &
                envpak,gampak,psipak,alphpak,deltpak,sigxpak, &
                phispak, &
                sandpat,claypat,orgmpat,dpthpat,drnpat,socipat, &
                fcanpat,alvcpat,alicpat,lnz0pat, &
                lamxpat,lamnpat,cmaspat,rootpat, &
                hlakpak,llakpak,blakpak, &
-               flkupak,flkrpak,gicnpak,flndpak, &
+               flkupak,flkrpak,flndpak, &
                lc,lg,lct,lgt,ican,icanp1,ignd,ntld,ijpak, &
                lon1,nlat,iday,gll)
   !
@@ -105,12 +103,12 @@
   tracna = 0.0
   if (itrinit /= 0) then
     if (ntraca > 0)  then
-      call getrac4 (nusp,trac,la,lm,ilev,lh,itrac,ntrac,ntraca, &
+      call getrac4 (nusp,trac,la,lm,ilev,lh,ntrac,ntraca, &
                     indxa,latotal,lmtotal,lsrtotal)
     end if
     !
     if (ntracn > 0) then
-      call getracna3 (nusp,tracna,ilev,lh,itrac,ntrac,ntracn, &
+      call getracna3 (nusp,tracna,ilev,lh,ntrac,ntracn, &
                       indxna,ip0j,lon1,nlat,gll)
     end if
   end if
@@ -582,7 +580,6 @@
   tsfspat(:,:,4) = tgpat(:,:,1)
   !
   pbltpak = real(ilev)
-  tcvpak  = real(ilev)
   gtapak(1:ijpakx)  = gtpak(1:ijpakx)
   stmxpak(1:ijpakx) = gtpak(1:ijpakx)
   stmnpak(1:ijpakx) = gtpak(1:ijpakx)
@@ -590,89 +587,15 @@
   !
   !     * initialize remaining packed arrays to zero.
   !
-  ntbs = im*nbs
-  call pkzeros2(clbpat,ijpak,  im)
-  call pkzeros2(csbpat,ijpak,  im)
-  call pkzeros2(csdpat,ijpak,  im)
-  call pkzeros2(csfpat,ijpak,  im)
-  call pkzeros2(fdlpat,ijpak,  im)
-  call pkzeros2(fdlcpat,ijpak,  im)
-  call pkzeros2(flgpat,ijpak,  im)
-  call pkzeros2(fsdpat,ijpak,  im)
-  call pkzeros2(fsfpat,ijpak,  im)
-  call pkzeros2(fsgpat,ijpak,  im)
-  call pkzeros2(fsipat,ijpak,  im)
-  call pkzeros2(fsvpat,ijpak,  im)
-  call pkzeros2(parpat,ijpak,  im)
-  call pkzeros2(fsdbpat,ijpak,ntbs)
-  call pkzeros2(fsfbpat,ijpak,ntbs)
-  call pkzeros2(fssbpat,ijpak,ntbs)
-  call pkzeros2(csdbpat,ijpak,ntbs)
-  call pkzeros2(csfbpat,ijpak,ntbs)
-  call pkzeros2(fsscbpat,ijpak,ntbs)
-  !
-  call pkzeros2(fsopal,ijpak,   1)
-  call pkzeros2(csalpal,ijpak, nbs)
-  call pkzeros2(salbpal,ijpak, nbs)
-  call pkzeros2(csdpal,ijpak,   1)
-  call pkzeros2(csfpal,ijpak,   1)
-  call pkzeros2(fsdbpal,ijpak, nbs)
-  call pkzeros2(fsfbpal,ijpak, nbs)
-  call pkzeros2(fssbpal,ijpak, nbs)
-  call pkzeros2(csdbpal,ijpak, nbs)
-  call pkzeros2(csfbpal,ijpak, nbs)
-  call pkzeros2(fsscbpal,ijpak, nbs)
-  call pkzeros2(wrkapal,ijpak, nbs)
-  call pkzeros2(wrkbpal,ijpak, nbs)
-  call pkzeros2(fsgpal,ijpak,   1)
-  call pkzeros2(fsdpal,ijpak,   1)
-  call pkzeros2(fsfpal,ijpak,   1)
-  call pkzeros2(fsvpal,ijpak,   1)
-  call pkzeros2(fsipal,ijpak,   1)
-  call pkzeros2(fsrpal,ijpak,   1)
-  call pkzeros2(fsrcpal,ijpak,   1)
-  call pkzeros2(fdlpal,ijpak,   1)
-  call pkzeros2(fdlcpal,ijpak,   1)
-  call pkzeros2(flgpal,ijpak,   1)
-  call pkzeros2(fslopal,ijpak,   1)
-  call pkzeros2(parpal,ijpak,   1)
-  call pkzeros2(olrpal,ijpak,   1)
-  call pkzeros2(olrcpal,ijpak,   1)
-  call pkzeros2(csbpal,ijpak,   1)
-  call pkzeros2(clbpal,ijpak,   1)
-  call pkzeros2(flampal,ijpak,   1)
-  call pkzeros2(fsampal,ijpak,   1)
-  call pkzeros2(flanpal,ijpak,   1)
-  call pkzeros2(fsanpal,ijpak,   1)
-  !
-  call pkzeros2(pblhpak,ijpak,   1)
-  call pkzeros2(clwtpal,ijpak,   1)
-  call pkzeros2(cictpal,ijpak,   1)
-  call pkzeros2(wvlpak,ijpak,   1)
-  call pkzeros2(wvfpak,ijpak,   1)
-  !
   call pkzeros2(pwatpam,ijpak,   1)
   call pkzeros2(qtphpam,ijpak,   1)
   call pkzeros2(qtpfpam,ijpak,   1)
   call pkzeros2(qtptpam,ijpak,   1)
   !
-  call pkzeros2(cldtpal,ijpak,   1)
-  call pkzeros2(cldopal,ijpak,   1)
-  !
   call pkzeros2(tfxpak,ijpak,   1)
   call pkzeros2(qfxpak,ijpak,   1)
-  call pkzeros2(chfxpak,ijpak,   1)
-  call pkzeros2(cqfxpak,ijpak,   1)
   call pkzeros2(cbmfpal,ijpak,   1)
   !
-  call pkzeros2(hrspak,ijpak,ilev)
-  call pkzeros2(hrlpak,ijpak,ilev)
-  call pkzeros2(cldpak,ijpak,ilev)
-  call pkzeros2(tacnpak,ijpak,ilev)
-  call pkzeros2(rhpak,ijpak,ilev)
-  call pkzeros2(clwpak,ijpak,ilev)
-  call pkzeros2(cicpak,ijpak,ilev)
-  call pkzeros2(cvarpak,ijpak,ilev)
   call pkzeros2(cvmcpak,ijpak,ilev)
   call pkzeros2(cvsgpak,ijpak,ilev)
   call pkzeros2(almxpak,ijpak,ilev)
@@ -682,17 +605,14 @@
   ! * TKE.
   !
   if (phys_options%use_tke) then
-     tkempak=0.
-     xlmpak=0.
-     svarpak=0.
      xlmpat=0.
+!     tkempat=0.
   end if
   !
   ! * OTHERS.
   !
 
   wsnopak = 0.
-  wtabpak = 0.
   zpndpak = 0.
   depbpak = 0.
   !
@@ -705,9 +625,7 @@
   call pkzeros2(sclfpak,ijpak,ilev)
   call pkzeros2(scdnpak,ijpak,ilev)
   call pkzeros2(slwcpak,ijpak,ilev)
-  call pkzeros2(ometpak,ijpak,ilev)
   call pkzeros2(zdetpak,ijpak,ilev)
-  call pkzeros2(clcvpak,ijpak,ilev)
   call pkzeros2(qwf0pal,ijpak,ilev)
   call pkzeros2(qwfmpal,ijpak,ilev)
   !
@@ -744,14 +662,7 @@
   sfrcpal = 1.
     !
   do n = 1,ntrac
-    call pkzeros2(xsfxpak(1,n)  ,ijpak,   1)
-    call pkzeros2(xsfxpal(1,n)  ,ijpak,   1)
     call pkzeros2(xsrfpal(1,n)  ,ijpak,   1)
-    call pkzeros2(xtpfpam(1,n)  ,ijpak,   1)
-    call pkzeros2(xtphpam(1,n)  ,ijpak,   1)
-    call pkzeros2(xtvipak(1,n)  ,ijpak,   1)
-    call pkzeros2(xtvipam(1,n)  ,ijpak,   1)
-    call pkzeros2(xtptpam(1,n)  ,ijpak,   1)
     call pkzeros2(xwf0pal(1,1,n),ijpak,ilev)
     call pkzeros2(xwfmpal(1,1,n),ijpak,ilev)
     !
@@ -820,7 +731,7 @@
       end if
     end if
 
-    ! Initialize river routine fields
+    ! Initialize river routing fields
     if (agcm_options%agcm_river_routing) then
        ygwogrd = 0.0
        ygwsgrd = 0.0

@@ -11,6 +11,7 @@ subroutine xtsink3(xrow, pressg, dshj, shj, th, rh, shtj1, &
   !
   use phys_consts, only : grav, rgas, pi
   use tracers_info_mod, only: ibco, ibcy, ioco, iocy, issc, idua, iduc
+  use agcm_types_mod, only: phys_options
 
   implicit none
   integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
@@ -23,12 +24,12 @@ subroutine xtsink3(xrow, pressg, dshj, shj, th, rh, shtj1, &
   !
   real, intent(inout), dimension(ilg,ilev,ntrac) :: xrow !< Variable description\f$[units]\f$
   !
-  real, intent(in), dimension(ilg,ilev) :: dshj !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
-  real, intent(in), dimension(ilg) :: pressg    !< Surface pressure \f$[Pa]\f$
-  real, intent(in), dimension(ilg,ilev) :: rh   !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: shj  !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
-  real, intent(in), dimension(ilg,ilev) :: th   !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: shtj1     !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
+  real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
+  real, intent(in), dimension(ilg)      :: pressg !< Surface pressure \f$[Pa]\f$
+  real, intent(in), dimension(ilg,ilev) :: rh     !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: shj    !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
+  real, intent(in), dimension(ilg,ilev) :: th     !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg)      :: shtj1  !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
 
   !==================================================================
   ! physical (adjustable) parameters
@@ -65,8 +66,8 @@ subroutine xtsink3(xrow, pressg, dshj, shj, th, rh, shtj1, &
   integer :: iv
   integer :: jk
   real :: p
-  real :: rsddensda
   real :: rsddensdc
+  real :: rsddensda
   real :: rsddenss
   real :: rsdmdn
   real :: rsdms
@@ -88,9 +89,9 @@ subroutine xtsink3(xrow, pressg, dshj, shj, th, rh, shtj1, &
   real :: zb
   real :: zc
   real :: zdecay
-  real :: zdelta
   real :: zdeltac
   real :: zdeltaa
+  real :: zdeltas
   real :: zdp1
   real :: zdp2
   real :: zdxtdtb
@@ -103,18 +104,18 @@ subroutine xtsink3(xrow, pressg, dshj, shj, th, rh, shtj1, &
   real :: zmin
   real :: zpref
   real :: zrd
-  real :: zrdinia
-  real :: zrdinic
+  real :: zrdcini
+  real :: zrdaini
+  real :: zrsini
   real :: zrhoair
   real :: zrs
-  real :: zrsini
   real :: zsed
-  real :: zszd1a
-  real :: zszd2a
-  real :: zszd3a
-  real :: zszd1c
-  real :: zszd2c
-  real :: zszd3c
+  real :: zszdc1
+  real :: zszdc2
+  real :: zszdc3
+  real :: zszda1
+  real :: zszda2
+  real :: zszda3
   real :: zszs1
   real :: zszs2
   real :: zszs3
@@ -123,7 +124,7 @@ subroutine xtsink3(xrow, pressg, dshj, shj, th, rh, shtj1, &
   real :: zxnewb
   real :: zxnewo
   !
-  integer, parameter :: inc = 10                    ! number of classes in the size distr.
+  integer, parameter :: inc = 10  ! number of classes in the size distr.
   real  ,  dimension(inc)  :: rsdmdc
   real  ,  dimension(inc)  :: rsdmda
   !
@@ -160,14 +161,20 @@ subroutine xtsink3(xrow, pressg, dshj, shj, th, rh, shtj1, &
   integer, dimension(8) :: date_time
   !
   !=================================================================
-  zfac = log(0.5) * ztmst
   !
+  !  set parameters
+  !
+  !=================================================================
+  !
+  !  quantities needed for all tracers
+  !
+  zfac = log(0.5) * ztmst     ! ??
   zlambda0 = 0.0000066        ! used to calc. the mean free way path
   ztref = 293.15              ! reference temperature
   zpref = 101325              ! reference pressure
   za = 1.257                  ! a,b and c are constants
-  zb = 0.4                    ! needed for the calculation
-  zc = - 1.1                   ! of the fall speed
+  zb = 0.4                    !   needed for the calculation
+  zc = - 1.1                  !   of the fall speed
   zmin = 1.e-20               ! lower limit of tracer
   sqrtzpi = sqrt(pi)
   !
@@ -175,31 +182,37 @@ subroutine xtsink3(xrow, pressg, dshj, shj, th, rh, shtj1, &
   !
   zdeltac = 1.2                ! integration interval in micrometers
   rsddensdc = 2.6              ! density of the coarse mode mineral dust aerosols (micm)
-  zszd1c = 2.15                ! sigma
-  zszd2c = 1.9                 ! radius
-  zszd3c = sqrt(2.) * log(zszd1c)!
-  zrdinic = zdeltac            ! starting point in mu for coarse dust
+  zszdc1 = 2.15                ! sigma
+  zszdc2 = 1.9                 ! radius
+  zszdc3 = sqrt(2.) * log(zszdc1)!
+  zrdcini = zdeltac            ! starting point in mu for coarse dust
   !
   !  fine mode mineral dust
   !
-  zdeltaa = .2                 ! integration interval in micrometers
-  rsddensda = 2.6              ! density of the fine mode mineral dust aerosols (micm)
-  zszd1a = 2.0                 ! sigma
-  zszd2a = 0.39                ! radius
-  zszd3a = sqrt(2.) * log(zszd1a)!
-  zrdinia = zdeltaa            ! starting point in mu for fine dust
+  if (phys_options%fine_dust_sed) then
+    zdeltaa = 0.2                ! integration interval in micrometers
+    rsddensda = 2.6              ! density of the fine mode mineral dust aerosols (micm)
+    zszda1 = 2.0                 ! sigma
+    zszda2 = 0.39                ! radius
+    zszda3 = sqrt(2.) * log(zszda1)!
+    zrdaini = zdeltaa            ! starting point in mu for fine dust
+  end if
   !
   !  coarse mode sea salt
   !
-  zdelta = 1.2                ! integration interval in micrometers
+  zdeltas = 1.2               ! integration interval in micrometers
   rsddenss = 1.15             ! density of the sea salt aerosols (sscm)
   zszs1 = 2.03                ! sigma
   zszs2 = 3.49                ! radius
   zszs3 = sqrt(2.) * log(zszs1)!
   zrsini = 0.04               ! starting point in mu for sea salt
   !
-  !     * calculate conversion of hydrophobic aerosol to hydrophylic aerosol
-  !     * for black and organic carbon.
+  !====================================================================
+  !
+  !  Calculate conversion of hydrophobic aerosol to hydrophylic aerosol
+  !  for black and organic carbon.
+  !
+  !====================================================================
   !
   zdecay = exp(zfac * 1.16e-5)
   do jk = 1,ilev
@@ -215,20 +228,23 @@ subroutine xtsink3(xrow, pressg, dshj, shj, th, rh, shtj1, &
     end do
   end do ! loop 200
   !
-  !     * calculate the mass in each size bin and the total mass
-  !     * integrated over the size distirbution
+  !====================================================================
   !
-  !     * sedimentation of particles (stokes-cunningham). 
-  !     * cgs units are used.
+  !   Calculate the mass in each size bin and the total mass
+  !   integrated over the size distirbution
   !
-  !       *** parameters for mineral dust.
+  !   sedimentation of particles (stokes-cunningham). 
+  !   cgs units are used.
+  !
+  !====================================================================
   !
   ! coarse mode dust
-  zrd = zrdinic  
+  !
+  zrd = zrdcini
   rsdmsdc = 0.
-  dfac = zdeltac/sqrtzpi/zszd3c
+  dfac = zdeltac/sqrtzpi/zszdc3
   do isd = 1,inc
-    z1 = exp( - (log(zrd/zszd2c)/zszd3c) ** 2)
+    z1 = exp( - (log(zrd/zszdc2)/zszdc3) ** 2)
     rsdmdn = z1 * dfac/zrd
     rsdmdc(isd) = 4. * pi/3. * rsddensdc * (zrd * 0.0001) ** 3 * rsdmdn * 0.001
     rsdmsdc = rsdmsdc + rsdmdc(isd)
@@ -236,22 +252,25 @@ subroutine xtsink3(xrow, pressg, dshj, shj, th, rh, shtj1, &
   end do ! loop 300
   !
   ! accumulation mode dust
-  zrd = zrdinia  
-  rsdmsda = 0.
-  dfac = zdeltaa/sqrtzpi/zszd3a
-  do isd = 1,inc
-    z1 = exp( - (log(zrd/zszd2a)/zszd3a) ** 2)
-    rsdmdn = z1 * dfac/zrd
-    rsdmda(isd) = 4. * pi/3. * rsddensda * (zrd * 0.0001) ** 3 * rsdmdn * 0.001
-    rsdmsda = rsdmsda + rsdmda(isd)
-    zrd = zrd + zdeltaa
-  end do ! loop 300
   !
-  !     * parameters sea salt.
-  !     * first, calculate molality of nacl as function of rh and
-  !     * get mass fraction of nacl in aerosol droplet from that.
-  !     * assume linear mixture of densities in aerosol. this leads
-  !     * to the ratio of wet to dry aerosol radius.
+  if (phys_options%fine_dust_sed) then
+    zrd = zrdaini
+    rsdmsda = 0.
+    dfac = zdeltaa/sqrtzpi/zszda3
+    do isd = 1,inc
+      z1 = exp( - (log(zrd/zszda2)/zszda3) ** 2)
+      rsdmdn = z1 * dfac/zrd
+      rsdmda(isd) = 4. * pi/3. * rsddensda * (zrd * 0.0001) ** 3 * rsdmdn * 0.001
+      rsdmsda = rsdmsda + rsdmda(isd)
+      zrd = zrd + zdeltaa
+    end do ! loop 300
+  end if
+  !
+  !  sea salt
+  !    * first, calculate molality of nacl as function of rh 
+  !    * get mass fraction of nacl in aerosol droplet from that.
+  !    * assume linear mixture of densities in aerosol. 
+  !    * this leads to the ratio of wet to dry aerosol radius.
   !
   do jk = 1,ilev
     do il = il1,il2
@@ -277,7 +296,11 @@ subroutine xtsink3(xrow, pressg, dshj, shj, th, rh, shtj1, &
     end do
   end do ! loop 303
   !
-  !     *** calculate viscosity and mean free path.
+  !====================================================================
+  !
+  !  calculate viscosity and mean free path.
+  !
+  !====================================================================
   !
   afac = 2. * grav * 100./9.
   do jk = 1,ilev - 1
@@ -288,27 +311,32 @@ subroutine xtsink3(xrow, pressg, dshj, shj, th, rh, shtj1, &
       zeta = (1.718 + 0.0049 * ztc - 0.000012 * ztc * ztc) * 0.0001
       zlambda(il) = zlambda0 * zpref/p * th(il,jk)/ztref
       zrhoair = p/rgas/th(il,jk)/1000.
-      zkdc(il) = afac * (rsddensdc - zrhoair)/zeta
-      zkda(il) = afac * (rsddensda - zrhoair)/zeta
-      zks(il) = afac * (rsddenss - zrhoair)/zeta
+      zkdc(il) = afac * (rsddensdc - zrhoair)/zeta  ! coarse dust 
+      zks(il) = afac * (rsddenss - zrhoair)/zeta    ! coarse sea salt
       !
-      xdc(il) = zrdinic
-      xda(il) = zrdinia
+      xdc(il) = zrdcini
       xs(il) = zrsini
       vseddc(il) = 0.
-      vsedda(il) = 0.
       vseds(il) = 0.
       rsdmss(il) = 0.
+      !
+      if (phys_options%fine_dust_sed) then
+        zkda(il) = afac * (rsddensda - zrhoair)/zeta ! fine dust
+        xda(il) = zrdaini
+        vsedda(il) = 0.
+      end if
+      !
     end do ! loop 310
     !
     ! coarse mode dust
-    zrs = zrdinic  
+    !
+    zrs = zrdcini
     do iv = 1,inc
       cfactdc = rsdmdc(iv) * 0.01
       !
       efactdc(:) = 0.0
       do il = il1,il2
-        fact       = 1.e-4/zlambda(il)
+        fact        = 1.e-4/zlambda(il)
         zkndc (il)  = xdc(il) * fact
         zckndc(il)  = zc * zkndc(il)
         efactdc(il) = exp(zckndc(il))
@@ -324,30 +352,34 @@ subroutine xtsink3(xrow, pressg, dshj, shj, th, rh, shtj1, &
     end do ! loop 320
     !
     ! accumulation mode dust
-    zrs = zrdinia
-    do iv = 1,inc
-      cfactda = rsdmda(iv) * 0.01
-      !
-      efactda(:) = 0.0
-      do il = il1,il2
-        fact       = 1.e-4/zlambda(il)
-        zknda (il)  = xda(il) * fact
-        zcknda(il)  = zc * zknda(il)
-        efactda(il) = exp(zcknda(il))
-      end do ! loop 312
-      !
-      do il = il1,il2
-        xxd = xda(il) * xda(il) * 1.e-8 * (1. + 1./zknda(il) * (za + zb * efactda(il)))
-        vsd = zkda(il) * xxd * cfactda
-        vsedda(il) = vsedda(il) + vsd
-        xda(il) = xda(il) + zdeltaa
-      end do ! loop 315
-      zrs = zrs + zdeltaa
-    end do ! loop 320
+    !
+    if (phys_options%fine_dust_sed) then
+      zrs = zrdaini
+      do iv = 1,inc
+        cfactda = rsdmda(iv) * 0.01
+        !
+        efactda(:) = 0.0
+        do il = il1,il2
+          fact       = 1.e-4/zlambda(il)
+          zknda (il)  = xda(il) * fact
+          zcknda(il)  = zc * zknda(il)
+          efactda(il) = exp(zcknda(il))
+        end do ! loop 312
+        !
+        do il = il1,il2
+          xxd = xda(il) * xda(il) * 1.e-8 * (1. + 1./zknda(il) * (za + zb * efactda(il)))
+          vsd = zkda(il) * xxd * cfactda
+          vsedda(il) = vsedda(il) + vsd
+          xda(il) = xda(il) + zdeltaa
+        end do ! loop 315
+        zrs = zrs + zdeltaa
+      end do ! loop 320
+    end if
     !
     ! coarse mode sea salt
+    !
     zrs = zrsini
-    sfac = zdelta/sqrtzpi/zszs3
+    sfac = zdeltas/sqrtzpi/zszs3
     do iv = 1,inc
       efacts(:) = 0.0
       do il = il1,il2
@@ -368,17 +400,21 @@ subroutine xtsink3(xrow, pressg, dshj, shj, th, rh, shtj1, &
         xxs = xs(il) * xs(il) * 1.e-8 * (1. + 1./zkns(il) * (za + zb * efacts(il)))
         vss = zks(il) * xxs * cfacts
         vseds(il) = vseds(il) + vss
-        xs(il) = xs(il) + zdelta
+        xs(il) = xs(il) + zdeltas
       end do ! loop 315
-      zrs = zrs + zdelta
+      zrs = zrs + zdeltas
     end do ! loop 320
     !
-    !      * calculate representative sedimentation velocities
-    !      * for mineral dust and sea salt (in si-units).
-    !      * note that fact1,fact2 and their use in determining xaddrow
-    !      * changes are commented out, since the operation is a shift
-    !      * in mass and thus the column-integral remains unaffected.
-    !      * the lines are left in for reference.
+    !====================================================================
+    !
+    !   Calculate representative sedimentation velocities
+    !   for mineral dust and sea salt (in si-units).
+    !   Note that fact1,fact2 and their use in determining xaddrow
+    !   changes are commented out, since the operation is a shift
+    !   in mass and thus the column-integral remains unaffected.
+    !   The lines are left in for reference.
+    !
+    !====================================================================
     !
     do il = il1,il2
       zdp1 = dshj(il,jk)
@@ -393,6 +429,7 @@ subroutine xtsink3(xrow, pressg, dshj, shj, th, rh, shtj1, &
       end if
       !
       ! coarse mode dust
+      !
       vsrdc = vseddc(il)/rsdmsdc
       zmass = xrow(il,jk,iduc)
       if (zmass <= zmin) then
@@ -405,18 +442,22 @@ subroutine xtsink3(xrow, pressg, dshj, shj, th, rh, shtj1, &
       end if
       !
       ! fine mode dust
-      vsrda = vsedda(il)/rsdmsda
-      zmass = xrow(il,jk,idua)
-      if (zmass <= zmin) then
-        zsed = 0.
-      else
-        zsed = zmass * vsrda/zdz
-        zsed = min(zsed,zmass/ztmst)
-        xrow(il,jk,idua) = xrow(il,jk,idua) - zsed * ztmst
-        xrow(il,jk + 1,idua) = xrow(il,jk + 1,idua) + zsed * ztmst * zdp1/zdp2
-      end if      
+      !
+      if (phys_options%fine_dust_sed) then
+        vsrda = vsedda(il)/rsdmsda
+        zmass = xrow(il,jk,idua)
+        if (zmass <= zmin) then
+          zsed = 0.
+        else
+          zsed = zmass * vsrda/zdz
+          zsed = min(zsed,zmass/ztmst)
+          xrow(il,jk,idua) = xrow(il,jk,idua) - zsed * ztmst
+          xrow(il,jk + 1,idua) = xrow(il,jk + 1,idua) + zsed * ztmst * zdp1/zdp2
+        end if 
+      end if     
       !
       ! coarse mode sea salt
+      !
       vsrs = vseds(il)/rsdmss(il)
       zmass = xrow(il,jk,issc)
       if (zmass <= zmin) then

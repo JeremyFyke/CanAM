@@ -20,7 +20,7 @@
     call phys_config%initialize(unf, mynode)
 
     ! Read input namelists (via the comopen module).
-    call read_phys_namelists(unf, unf, mynode, 1)
+    call read_phys_namelists(unf, unf, mynode)
 
     !  Read the canam_gem_cfgs input namelist
     rewind(unf)

@@ -18,6 +18,7 @@ module agcm_types_mod
    integer :: ilaun
    integer :: relax_lake
    integer :: rad_flux_nstrm  !< RT flux approximation type; => 0 (Default) Legacy method; => 2 for 2-stream approximation; => 4 for 4-stream approximation.
+   logical :: switch_rt_column_sample !< Switch between how subcolumns are sampled (true = common, false = separate for solar and thermal) \f$[unitless]\f$
    logical :: carbon
    logical :: envelop
    logical :: mam
@@ -49,6 +50,8 @@ module agcm_types_mod
    logical :: cslm_mod
    logical :: with_2022_emissions !< Use 2022 updated non-transient aerosol emission file
    logical :: use_gem
+   logical :: switch_shallow_convection !< Switch to turn on/off shallow convection
+
 ! Character string indicating the choice of non-orographic gravity-wave drag
 ! scheme. Presently the three options are SCINOCCA, HINES and MEDKLA (Medvedev-
 ! Klaassen). The default is SCINOCCA.
@@ -357,6 +360,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   integer :: ilaun = 0
   integer :: relax_lake = 0
   integer :: rad_flux_nstrm = 0
+  logical :: switch_rt_column_sample =.true.
   logical :: carbon = .false.
   logical :: envelop = .true.
   logical :: mam = .false.      ! Use high-top 80-level configuration
@@ -387,6 +391,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   logical :: use_tke = .false.             ! Default is .false., do not use tke
   logical :: cslm_mod = .false.
   logical :: with_2022_emissions = .false. ! Use 2022 updated non-transient aerosol emission file
+  logical :: switch_shallow_convection = .true. ! Switch to turn on/off shallow convection (default is true)
 
   logical :: use_gem = .false.
 
@@ -410,7 +415,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
     decay_strat_aerosol, use_tke, solar_refraction, zero_thermal_source, &
     gas_chem, scheme_nogwd, scheme_rad, rad_flux_nstrm, with_2022_emissions, &
     envelop, relax_lake, cslm_mod, use_gem, scheme_min_background_vrtdf, aeromxdata_resoln, &
-    scheme_deep_conv
+    scheme_deep_conv, switch_shallow_convection, switch_rt_column_sample
 
   rewind(nml_unit)
   read(nml_unit, nml=phys_options)
@@ -422,6 +427,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
 
   self%co2_mult = co2_mult
   self%rad_flux_nstrm = rad_flux_nstrm
+  self%switch_rt_column_sample = switch_rt_column_sample
   self%carbon = carbon
   self%mam = mam
   self%envelop = envelop
@@ -460,6 +466,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   self%scheme_rad = scheme_rad
   self%aeromxdata_resoln = aeromxdata_resoln
   self%scheme_deep_conv = scheme_deep_conv
+  self%switch_shallow_convection = switch_shallow_convection
   !
   ! * Consistency check for annual cycle CO2 in lowest level CPP directive.
   !

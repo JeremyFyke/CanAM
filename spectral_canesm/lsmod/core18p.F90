@@ -15,7 +15,7 @@ contains
 subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
                     four1p, fourp1, &
                     alfmod, il1,   il2,  il1z, il2z, lev, dt,  &
-                    tracna, ntrspec, inp, ivtau, itrac, ptoit, ifax, trigs, &
+                    tracna, ntrspec, inp, ivtau, ptoit, ifax, trigs, &
                     ag, ah, bg, bh, acg, ach, bcg, bch, db, &
                     tficqj, tficxj, tmomj, totenerj, tphsxj, tracolj, tscalj, &
                     qmomj, scalj, bwgk, qfso, xsfx, xtvi, &
@@ -226,7 +226,6 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
   integer, intent(in) :: inp
   integer, intent(in) :: ioff
   integer, intent(in) :: ioffz
-  integer, intent(in) :: itrac
   integer, intent(in) :: ivtau  !< Switch for type of stratospheric aerosol \f$[unitless]\f$
   integer, intent(in) :: j
   integer, intent(in) :: joff
@@ -810,11 +809,11 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
   !
   !     * perform physics calculations.
   !
-  call physici (j, qg, tg, xg, ug, vg, pressg, wg,         &
-                qorow, xorow, qtg, ttg, xtg, utg, vtg,     &
-                sgj, shj, sgbj, shtj, dsgj, dshj,          &
-                radjn, arearow, dlon, ivtau, dtadv,        &
-                lev, il1, il2, ilg_tp, itrac, phys_arrays, &
+  call physici (j, qg, tg, xg, ug, vg, pressg, wg,     &
+                qorow, xorow, qtg, ttg, xtg, utg, vtg, &
+                sgj, shj, sgbj, shtj, dsgj, dshj,      &
+                radjn, arearow, dlon, ivtau, dtadv,    &
+                lev, il1, il2, ilg_tp, phys_arrays,    &
                 ! These are non-zero when gas-phase chemistry is active
                 ihymrg, ihyfrc)
 
@@ -1031,16 +1030,16 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
   ! * finally, compute contributions to global integrals for this pass.
   !
   call enerqx4(totenerj(1,4,j), qmomj(1,j), phys_arrays%qwf0rol, &
-               scalj(1,j), tracolj (1,1,j), tmomj(1,1,j),   &
-               phys_arrays%xwf0rol, tscalj(1,1,j),        &
-               xorow, itrac, ntrac, iten, qorow, pressg, iqen, &
+               scalj(1,j), tracolj (1,1,j), tmomj(1,1,j),        &
+               phys_arrays%xwf0rol, tscalj(1,1,j),               &
+               xorow, ntrac, iten, qorow, pressg, iqen,          &
                dshj, il1, il2, ilg, ilev, lonsl, wj)
 
   call ener9  (totenerj(1,1,j), totenerj(1,2,j), totenerj(1,3,j), &
-               totenerj(1,5,j), totenerj(1,6,j),               &
-               tficxj(1,1,j), tphsxj(1,1,j), xaddrol, xtg,     &
-               tr_xref, itrac, ntrac, itrvar, tficqj(1,j), qaddrol, &
-               pg, cg, tg, ug, vg, pressg, &
+               totenerj(1,5,j), totenerj(1,6,j),                  &
+               tficxj(1,1,j), tphsxj(1,1,j), xaddrol, xtg,        &
+               tr_xref, ntrac, itrvar, tficqj(1,j), qaddrol,      &
+               pg, cg, tg, ug, vg, pressg,                        &
                moist, dsgj, dshj, ilg, ilg_tp, il1, il2, ilev, lonsl, wj)
   !
   ! * Do quadrature for bwgk and qfso. fractions in

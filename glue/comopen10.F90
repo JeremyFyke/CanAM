@@ -185,7 +185,7 @@
    return
   end subroutine open_modl_namelists
 
-  subroutine read_phys_namelists(phys_nml_iu, classic_nml_iu, mynode, machine)
+  subroutine read_phys_namelists(phys_nml_iu, classic_nml_iu, mynode)
    use agcm_types_mod,    only : phys_options
    use agcm_types_mod,    only : phys_diag
    use tracers_defs_mod,  only : tracers_nml_input
@@ -196,7 +196,6 @@
    integer, intent(in)  :: phys_nml_iu
    integer, intent(in)  :: classic_nml_iu
    integer, intent(in)  :: mynode
-   integer, intent(in)  :: machine
 
    integer :: err
   !
@@ -213,7 +212,7 @@
    call init_em_scenarios(phys_nml_iu, mynode)
 
   !  Read the tracer-config input namelist
-   err = tracers_nml_input (phys_nml_iu, mynode, machine)
+   err = tracers_nml_input (phys_nml_iu, mynode)
    if (err < 0) call xit('COMOPEN', -2)
   !
   ! * Define surface tile indices.

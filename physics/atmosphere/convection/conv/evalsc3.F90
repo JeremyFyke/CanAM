@@ -4,10 +4,9 @@
 !! @author Routine author name(s)
 !
 
-subroutine evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
-                   iclos,ishall,ilg,ilgg,il1,il2,ilev,msg,wst, &
-                   mscb,scheme_deep_conv)
-
+subroutine evalsc3(t, q, z,  p, dz, mb, qfxrow, tfxrow, maxi, lpbl,   &
+                   ishall, ilg, ilgg, il1, il2, ilev, msg, wst, mscb, &
+                   scheme_deep_conv, switch_shallow_convection)
   !-------------------------------------------------------------------------
   !     * calculates cloud-base mass flux in shallow cumulus cloud
   !     * ensemble and other parameters needed in subroutine transc.
@@ -17,41 +16,40 @@ subroutine evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
   use phys_consts, only : grav, rgas, rgasv, rgocp, eps1, tvfa
   use phys_parm_defs, only : ap_scale_scmbf
   implicit none
-  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
-  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(inout) :: ilgg    !< Total number of gathered atmospheric columns with shallow convection \f$[unitless]\f$
-  integer, intent(in) :: msg
-  
+  integer, intent(in)  :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in)  :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in)  :: ilev !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in)  :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(out) :: ilgg !< Total number of gathered atmospheric columns with shallow convection \f$[unitless]\f$
+  integer, intent(in)  :: msg
   !
   !     * multi-level i/o fields.
   !
-
   real, intent(in)  , dimension(ilg,ilev)  :: t !< Variable description\f$[units]\f$
   real, intent(in)  , dimension(ilg,ilev)  :: z !< Variable description\f$[units]\f$
   real, intent(in)  , dimension(ilg,ilev)  :: q !< Variable description\f$[units]\f$
   real, intent(in)  , dimension(ilg,ilev)  :: p !< Variable description\f$[units]\f$
   real, intent(in)  , dimension(ilg,ilev)  :: dz   !< Layer thickness for thermodynamic layers \f$[m]\f$
-
   !
   !     * single-level i/o fields.
   !
-  real, intent(inout)  , dimension(ilg)  :: mb !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg)  :: qfxrow !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg)  :: tfxrow !< Variable description\f$[units]\f$
-  real, intent(out)  , dimension(ilg)  :: wst !< Variable description\f$[units]\f$
+  real, intent(out),    dimension(ilg)  :: mb !< Variable description\f$[units]\f$
+  real, intent(in),     dimension(ilg)  :: qfxrow !< Variable description\f$[units]\f$
+  real, intent(in),     dimension(ilg)  :: tfxrow !< Variable description\f$[units]\f$
+  real, intent(out),    dimension(ilg)  :: wst !< Variable description\f$[units]\f$
 
-  integer, intent(inout),dimension(ilg)  :: maxi !< Variable description\f$[units]\f$
-  integer, intent(inout),dimension(ilg)  :: iclos !< Variable description\f$[units]\f$
-  integer, intent(in),dimension(ilg)  :: lpbl !< Variable description\f$[units]\f$
-  integer, intent(inout),dimension(ilg)  :: ishall !< Variable description\f$[units]\f$
+  integer, intent(out), dimension(ilg) :: maxi !< Variable description\f$[units]\f$
+  integer, intent(in),  dimension(ilg) :: lpbl !< Variable description\f$[units]\f$
+  integer, intent(out), dimension(ilg) :: ishall !< Variable description\f$[units]\f$
 
-  real, intent(in)  , dimension(ilg)  :: mscb
+  real,    intent(in),  dimension(ilg) :: mscb
   
   ! Setting the deep convection scheme
   character(len=*), intent(in) :: scheme_deep_conv  !< String to switch the deep-convection scheme
-
+  !
+  ! * logical inputs
+  !
+  logical, intent(in) :: switch_shallow_convection
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -78,25 +76,31 @@ subroutine evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
   real :: tpot
   real :: tvp
   real :: vptflx
-  real :: wstar
   real :: zrho
 
-  real  , dimension(ilg)  :: tvppbl
-  real  , dimension(ilg)  :: dpbl
-  integer,dimension(ilg)  :: lptmp
+  real  ,  dimension(ilg)  :: tvppbl
+  real  ,  dimension(ilg)  :: dpbl
+  integer, dimension(ilg)  :: lptmp
+  integer, dimension(ilg)  :: iclos !< Variable description\f$[units]\f$
   
   real, parameter :: zero = 0.
   !-------------------------------------------------------------------------
   !
   !     * initializations.
   !
+  mb(:) = 0.0
   do il = il1,il2
     maxi(il)  = ilev
     lptmp(il) = ilev
-    mb(il)    = 0.
     tvppbl(il) = 0.
     dpbl(il)  = 0.
-    iclos(il) = 1
+    if (switch_shallow_convection) then 
+      iclos(il) = 1
+    else
+      ! To turn off shallow convection it is simply forced 
+      ! that every grid cell had shallow convection occurrences
+      iclos(il) = 0
+    end if 
   end do ! loop 20
   !
   !     * put upper bound on pbl height.
@@ -131,21 +135,31 @@ subroutine evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
   !     * use this to get the cloud base mass flux mb.
   !
   do il = il1,il2
-    l = lptmp(il)
-    zrho = 100. * p(il,l)/(rgas * t(il,l))
     drdqv = (1. + q(il,ilev)) ** 2
     rfx = qfxrow(il) * drdqv
     tpot = t(il,ilev) * (1000./p(il,ilev)) ** rgocp
     vptflx = - tfxrow(il) * (1. + tvfa * q(il,ilev)) - tvfa * rfx * tpot
-    wstar = max(grav * vptflx * dpbl(il)/tvppbl(il),zero) ** (1./3.)
-    wst(il) = wstar
-    if (trim(scheme_deep_conv) == "ZM") then 
-       mb(il) = ap_scale_scmbf * zrho * wstar
-    else
-       mb(il) = mscb(il)
-    end if  
-    if (mb(il) == 0. ) iclos(il) = 0
+    wst(il) = max(grav * vptflx * dpbl(il)/tvppbl(il),zero) ** (1./3.)
   end do ! loop 160
+  
+  ! Return if shallow convection treatment is disabled
+  if (.not. switch_shallow_convection) then
+     ilgg = 0
+     ishall(:) = 1
+     return
+  end if
+  
+  if (trim(scheme_deep_conv) == "ZM") then 
+    do il = il1,il2
+       l = lptmp(il)
+       zrho = 100. * p(il,l)/(rgas * t(il,l))
+       mb(il) = ap_scale_scmbf * zrho * wst(il)
+    end do
+    where (mb == 0.) iclos = 0
+  else
+    mb(il1:il2) = mscb(il1:il2)
+    where (mb <= tiny(ap_scale_scmbf)) iclos = 0
+  end if  
   !
   !     * determine grid points at which the situation permits
   !     * shallow convection to occur.

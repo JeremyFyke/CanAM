@@ -73,13 +73,12 @@ module tracers_defs_mod
 
   contains
 
-    integer function tracers_nml_input(iu, mynode, machine)
+    integer function tracers_nml_input(iu, mynode)
 
     implicit none
 
     integer, intent(in) :: iu
     integer, intent(in) :: mynode
-    integer, intent(in) :: machine
     !
     integer :: nml_read_status
     real    :: pinv
@@ -132,7 +131,7 @@ module tracers_defs_mod
     end if
 
     ! * Set QMIN value.
-    qmin = sref * (10.0**(-16.0 / real(machine)))
+    qmin = sref * 1.0E-8
 
     ! * Calculate lower bound for hole-filling for hybrid moisture variable
     pinv = 1.0 / spow

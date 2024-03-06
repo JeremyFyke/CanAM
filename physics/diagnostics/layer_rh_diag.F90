@@ -3,7 +3,7 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine layer_rh_diag(rh,t,q,pressg,fmask,ilg,lay,il1,il2)
+subroutine layer_rh_diag(rh, t, q, pressg, ilg, lay, il1, il2)
   !
   !     * mar 31, 2010 - j. cole
   !
@@ -23,14 +23,13 @@ subroutine layer_rh_diag(rh,t,q,pressg,fmask,ilg,lay,il1,il2)
   !
   !     * output field:
   !
-  real, intent(out),   dimension(ilg,lay)  :: rh !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,lay)  :: rh !< Variable description\f$[units]\f$
   !
   !     * input fields.
   !
-  real, intent(in),   dimension(ilg)      :: pressg   !< Surface pressure \f$[Pa]\f$
-  real, intent(in),   dimension(ilg,lay)  :: t !< Variable description\f$[units]\f$
-  real, intent(in),   dimension(ilg,lay)  :: q !< Variable description\f$[units]\f$
-  real, intent(in),   dimension(ilg,lay)  :: fmask !< Variable description\f$[units]\f$
+  real, intent(in),  dimension(ilg)      :: pressg   !< Surface pressure \f$[Pa]\f$
+  real, intent(in),  dimension(ilg,lay)  :: t !< Variable description\f$[units]\f$
+  real, intent(in),  dimension(ilg,lay)  :: q !< Variable description\f$[units]\f$
 
   real :: facte
   real :: epslim
@@ -71,28 +70,22 @@ subroutine layer_rh_diag(rh,t,q,pressg,fmask,ilg,lay,il1,il2)
   facte = 1./eps1 - 1.
   do l = 1, lay
     do il = il1,il2
-      if (fmask(il,l) > 0.) then
-        !
-        !       * compute the fractional probability of water phase
-        !       * existing as a function of temperature (from rockel,
-        !       * raschke and weyres, beitr. phys. atmosph., 1991.)
-        !
-        fracw = merge( 1., &
-                0.0059 + 0.9941 * exp( - 0.003102 * (t1s - t(il,l)) ** 2), &
-                t(il,l) >= t1s)
-        !
-        etmp = esteff(t(il,l),fracw)
-        estref = 0.01 * pressg(il) * (1. - epslim)/(1. - epslim * eps2)
-        if (etmp < estref) then
-          esat = etmp
-        else
-          esat = estref
-        end if
-        !
-        qsw = eps1 * esat/(0.01 * pressg(il) - eps2 * esat)
-        rh(il,l) = min(max((q(il,l) * (1. + qsw * facte)) &
-                   /(qsw * (1. + q(il,l) * facte)),0.),1.)
-      end if
+      !
+      !       * compute the fractional probability of water phase
+      !       * existing as a function of temperature (from rockel,
+      !       * raschke and weyres, beitr. phys. atmosph., 1991.)
+      !
+      fracw = merge( 1., &
+              0.0059 + 0.9941 * exp( - 0.003102 * (t1s - t(il,l)) ** 2), &
+              t(il,l) >= t1s)
+      !
+      etmp = esteff(t(il,l),fracw)
+      estref = 0.01 * pressg(il) * (1. - epslim)/(1. - epslim * eps2)
+      esat = merge(etmp, estref, etmp < estref)
+      !
+      qsw = eps1 * esat/(0.01 * pressg(il) - eps2 * esat)
+      rh(il,l) = min(max((q(il,l) * (1. + qsw * facte)) &
+                 /(qsw * (1. + q(il,l) * facte)),0.),1.)
     end do ! il
   end do ! l
   !

@@ -201,6 +201,7 @@ IF_BLOCK_END
   MKARR1DN(stmnrow,          stmnpak,              ILG                   , STMN, Daily minimum screen-level {2m} temperaure [K]                                         ,  p, 0, 1, )
   MKARR1DN(stmxrow,          stmxpak,              ILG                   , STMX, Daily maximum screen-level {2m} temperature [K]                                        ,  p, 0, 1, )
   MKARR1DN(strow,            stpak,                ILG                   ,   ST, Average screen level {2m} temperature [K]                                              ,  p, 0, 0, )
+  MKARR1DN(stdarow,          stdapak,              ILG                   , STDA, Average screen level {2m} dew point temperature [K]                                    ,  p, 0, 0, )
   MKARR1DN(surow,            supak,                ILG                   ,   SU, Average anemometer-level {10m} zonal wind [m/sec]                                      ,  p, 0, 0, )
   MKARR1DN(svrow,            svpak,                ILG                   ,   SV, Average anemometer-level {10m} meridional wind [m/sec]                                 ,  p, 0, 0, )
   MKARR1DN(swarow,           swapak,               ILG                   ,  SWA, Average anemometer-level {10m} wind amplitude [m/sec]                                  ,  p, 0, 0, )
@@ -271,21 +272,22 @@ IF_BLOCK_END
   MKARR1DN(tcdrol,           tcdpal,               ILG                   , TCDI, Instantaneous pressure at top of convection [Pa]                                       ,  v, 0, 0, )
   MKARR1DN(bcdrol,           bcdpal,               ILG                   , BCDI, Instantaneous pressure at bottom of convection [Pa]                                    ,  v, 0, 0, )
   MKARR1DN(strol,            stpal,                ILG                   ,  STL, Instantaneous screen level {2m} temperature [K]                                        ,  v, 0, 0, )
+  MKARR1DN(stdarol,          stdapal,              ILG                   , STDL, Instantaneous screen level {2m} dew point temperature [K]                              ,  v, 0, 0, )
   MKARR1DN(surol,            supal,                ILG                   ,  SUL, Instantaneous anemometer-level {10m} zonal wind [m/sec]                                ,  v, 0, 0, )
   MKARR1DN(svrol,            svpal,                ILG                   ,  SVL, Instantaneous anemometer-level {10m} meridional wind [m/sec]                           ,  v, 0, 0, )
   !
   !     instantaneous 3-D variables for sampling
   !
-  MKARR2DN(dmcrol,           dmcpal,               ILG,ILEV              , DMCI, Instantaneous net convective mass flux {up-down} [Kg/{m2-sec]                          ,  p, 0, 0, )
-  MKARR2DN(tarol,            tapal,                ILG,ILEV              ,  TAI, Instantaneous temperature {from physics} [K]                                           ,  p, 0, 0, )
-  MKARR2DN(uarol,            uapal,                ILG,ILEV              ,  UAI, Instantaneous eastward wind {from physics} [m/sec]                                     ,  p, 0, 0, )
-  MKARR2DN(varol,            vapal,                ILG,ILEV              ,  VAI, Instantaneous northward wind {from physics} [m/sec]                                    ,  p, 0, 0, )
-  MKARR2DN(qarol,            qapal,                ILG,ILEV              ,  QAI, Instantaneous specific humidity {from physics} [Kg/Kg]                                 ,  p, 0, 0, )
-  MKARR2DN(rhrol,            rhpal,                ILG,ILEV              ,  RHI, Instantaneous relative humidity {from physics} [dimensionless]                         ,  p, 0, 0, )
-  MKARR2DN(zgrol,            zgpal,                ILG,ILEV              ,  ZGI, Instantaneous geopotential height {from physics} [m]                                   ,  p, 0, 0, )
-  MKARR2DN(rkhrol,           rkhpal,               ILG,ILEV              , RKHI, Instantaneous eddy diffusivity coefficient for temperature [m2/sec]                    ,  p, 0, 0, )
-  MKARR2DN(rkmrol,           rkmpal,               ILG,ILEV              , RKMI, Instantaneous eddy diffusivity coefficient for momentum [m2/sec]                       ,  p, 0, 0, )
-  MKARR2DN(rkqrol,           rkqpal,               ILG,ILEV              , RKQI, Instantaneous eddy diffusivity coefficient for water vapour [m2/sec]                   ,  p, 0, 0, )
+  MKARR2DN(dmcrol,           dmcpal,               ILG,ILEV              , DMCI, Instantaneous net convective mass flux {up-down} [Kg/{m2-sec]                          ,  v, 0, 0, )
+  MKARR2DN(tarol,            tapal,                ILG,ILEV              ,  TAI, Instantaneous temperature {from physics} [K]                                           ,  v, 0, 0, )
+  MKARR2DN(uarol,            uapal,                ILG,ILEV              ,  UAI, Instantaneous eastward wind {from physics} [m/sec]                                     ,  v, 0, 0, )
+  MKARR2DN(varol,            vapal,                ILG,ILEV              ,  VAI, Instantaneous northward wind {from physics} [m/sec]                                    ,  v, 0, 0, )
+  MKARR2DN(qarol,            qapal,                ILG,ILEV              ,  QAI, Instantaneous specific humidity {from physics} [Kg/Kg]                                 ,  v, 0, 0, )
+  MKARR2DN(rhrol,            rhpal,                ILG,ILEV              ,  RHI, Instantaneous relative humidity {from physics} [dimensionless]                         ,  v, 0, 0, )
+  MKARR2DN(zgrol,            zgpal,                ILG,ILEV              ,  ZGI, Instantaneous geopotential height {from physics} [m]                                   ,  v, 0, 0, )
+  MKARR2DN(rkhrol,           rkhpal,               ILG,ILEV              , RKHI, Instantaneous eddy diffusivity coefficient for temperature [m2/sec]                    ,  v, 0, 0, )
+  MKARR2DN(rkmrol,           rkmpal,               ILG,ILEV              , RKMI, Instantaneous eddy diffusivity coefficient for momentum [m2/sec]                       ,  v, 0, 0, )
+  MKARR2DN(rkqrol,           rkqpal,               ILG,ILEV              , RKQI, Instantaneous eddy diffusivity coefficient for water vapour [m2/sec]                   ,  v, 0, 0, )
   MKARR2DN(ttlcrol,          ttlcpal,              ILG,ILEV              , TLCI, Instantaneous clear-sky thermal heating rate [K/sec]                                   ,  v, 0, 0, )
   MKARR2DN(ttscrol,          ttscpal,              ILG,ILEV              , TSCI, Instantaneous clear-sky solar heating rate [K/sec]                                     ,  v, 0, 0, )
   MKARR2DN(ttprol,           ttppal,               ILG,ILEV              ,  TTI, Instantaneous total temperature tendency from model physics [K/sec]                    ,  v, 0, 0, )
@@ -335,6 +337,7 @@ IF_BLOCK_END
   MKARR1DN(clwt3hrow,        clwt3hpak,            ILG                   , 3H30, Vertically integrated non-precipitating liquid water [Kg/m2]                           ,  p, 0, 0, )
   MKARR1DN(cict3hrow,        cict3hpak,            ILG                   , 3H31, Vertically integrated non-precipitating ice water [Kg/m2]                              ,  p, 0, 0, )
   MKARR1DN(pmsl3hrow,        pmsl3hpak,            ILG                   , 3H32, Sea-level pressure [Pa]                                                                ,  p, 0, 0, )
+  MKARR1DN(stda3hrow,        stda3hpak,            ILG                   , 3H33, Average screen level {2m} dew point temperature [K]                                    ,  p, 0, 0, )
   !
   !     * lakes.
   !

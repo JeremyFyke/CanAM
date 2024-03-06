@@ -441,7 +441,7 @@
                tnmdrox, tniarox, tmssrox, tmmdrox, tmocrox, tmbcrox, tmsprox, snssrox, &
                snmdrox, sniarox, smssrox, smmdrox, smocrox, smbcrox, smsprox, siwhrox, &
                sewhrox, pm25rox, pm10rox, dm25rox, dm10rox, &
-               xfrcrox, rtstep, radfrc)
+               xfrcrox, dtadv, rtstep, radfrc)
 
   if (phys_diag%xtrapla1) then
      pa%pm25row(il1:il2, :) = pa%pm25row(il1:il2, :) + pm25rox(il1:il2, :) * savepam

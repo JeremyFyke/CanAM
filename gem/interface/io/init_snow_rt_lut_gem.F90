@@ -9,6 +9,9 @@ subroutine init_snow_rt_lut(F_iu, mynode)
   !                    - READ IN SNOW ALBEDO AND TRANSMISSIVITY LOOK UP TABLE
   !                      REQUIRED FOR NEW ALBEDO PARAMETERIZATIONS.
 
+  use surface_albedo_data, only: nbc, nswe, nsgs, nsmu, nsfa, nbnd, &
+                                 albdif, albdir, trandif, trandir,  &
+                                 snow_alb_lut_init, snow_tran_lut_init
   implicit none
 
   !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -32,33 +35,15 @@ subroutine init_snow_rt_lut(F_iu, mynode)
   ! nswe ... number of snow water equivalents
   ! nbnd ... number of solar radiation bands
 
-  integer, parameter :: nsmu = 10,  &
-                        nsfa = 11,  &
-                        nbc  = 20,  &
-                        nsgs = 10,  &
-                        nswe = 11,  &
-                        nbnd = 4,   &
-                        irec = nsmu*nsfa*nbc*nsgs*nswe
+  integer, parameter :: irec = nsmu * nsfa * nbc * nsgs * nswe
 
   integer :: i, ier,ni,nj,nk
   integer, external :: fstlir, fstopc
 
   logical :: ok
 
-  integer :: snow_alb_lut_init,snow_tran_lut_init
-
   character(len=4) :: cnam
   character(len=1) :: ich
-
-  ! Need four look up tables.
-  real, dimension(nbc,nswe,nsgs,nsmu,nsfa,nbnd) :: &
-                 albdif, albdir, trandif, trandir
-
-  common /snowalblut/ albdif,albdir,snow_alb_lut_init
-  common /snowtranlut/ trandif,trandir,snow_tran_lut_init
-
-  snow_alb_lut_init  = 0
-  snow_tran_lut_init = 0
 
   ! Read the albedo lookup tables
   if (mynode == 0) then

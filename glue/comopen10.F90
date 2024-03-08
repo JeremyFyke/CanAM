@@ -136,6 +136,8 @@
   integer :: nucteman = 0
   integer :: nuluc    = 0
   integer :: nupopd   = 0
+  integer :: nunfer   = 0
+  integer :: nundep   = 0
   integer :: nuts     = 0
   integer :: nurt     = 0
   integer :: nusv     = 0
@@ -353,6 +355,16 @@
 !
    nupopd=newunit(70)
    open(nupopd, file='POPULATION_DENSITY', form='UNFORMATTED')
+!
+!     * open the classic nitrogen fertilizer input file.
+!
+   nunfer=newunit(70)
+   open(nunfer, file='N_FERTILIZER', form='UNFORMATTED')
+!
+!     * open the classic nitrogen deposition input file.
+!
+   nundep=newunit(70)
+   open(nundep, file='N_DEPOSITION', form='UNFORMATTED')
 !
 !     * assign the output ctem restart file unit number,
 !     * for "OUTTS", ie "..._ts".

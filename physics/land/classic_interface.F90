@@ -3,7 +3,6 @@
 !!
 !! @author E. Chan
 !
-
 subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
                              qgrot, qgrow, cdhrow, cdmrow, efrow,             &
                              fcrol, fgrol, fcsrol, fgsrol,                    &
@@ -18,7 +17,8 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
                              vpdrow, tadprow, padrrow, rhoarow, rhsirow,      &
                              rpcprow, trpcrow, spcprow, tspcrow,              &
                              lfsdbrot, lfsfbrot, lfssbrot,                    &
-                             kstart, kount, gmt, delt, iday, il1, il2,        &
+                             isndrot, igdrrot,                                &
+                             kstart, kount, gmt, delt, iday, il1, il2, jlat,  &
                              savebeg, saverad, save3hr,                       &
                              asvdrot, asidrot)
                              !vddprox, vdsfrox, switch_gas_chem)              ! For gas-phase chemistry, not supported yet.
@@ -37,16 +37,18 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   use phys_parm_defs,  only : ap_drngat
   use phys_consts,     only : pi, daylnt
   use hydcon,          only : rhow, rhoice, clhmlt
+  use radcons_mod,     only : rmco2, rmch4
   !use chem_params_mod, only : nvdep
   !use vdep_mod,        only : vdep2
 
   use mainCore,           only : main_core_driver
-  use classicParams,      only : rsmn, qa50, vpda, vpdb, psga, psgb, delt_ => delt
-  use ctemStateVars,      only : vrot, vgat, tracer, c_switch, ctem_tile, initRowVarsBioGeoChem, resetMosaicAccum
-  use classStateVars,     only : class_gat, class_rot, initRowVarsPhysics
+  use classicParams,      only : rsmn, qa50, vpda, vpdb, psga, psgb, c_switch
+  use ctemStateVars,      only : veg_rot, veg_gat, ctem_tile_level, tracersType, &
+                                 initRowVarsBioGeoChem
+  use classStateVars,     only : class_gather, class_rowtile !, initRowVarsPhysics
   use landuseChange,      only : initializeLandCover
   use classGatherScatter, only : classGatherPrep
-  use generalUtils,       only : findDaylength, findPermafrostVars
+  use generalUtils,       only : findDaylength
 
   implicit none
    
@@ -55,7 +57,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   integer, intent(in) :: iday    !< Julian calendar day of year \f$[day]\f$
   integer, intent(in) :: il1     !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2     !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  !integer, intent(in) :: jlat
+  integer, intent(in) :: jlat
   integer, intent(in) :: kount   !< Current model timestep \f$[unitless]\f$
 
   integer, intent(in) :: kstart  !< Timestep at start of model job \f$[unitless]\f$
@@ -77,24 +79,24 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   !
   !     * atmospheric and grid-constant input variables.
   !
-  real, intent(in), dimension(ilg) :: radj       !< Latitude \f$[radians]\f$
-  real, intent(in), dimension(ilg) :: arearow    !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: radj    !< Latitude \f$[radians]\f$
+  real, intent(in), dimension(ilg) :: arearow !< Variable description\f$[units]\f$
 
-  real, intent(in), dimension(ilg) :: zrfmrow    !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: zrfhrow    !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: zrfmrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: zrfhrow !< Variable description\f$[units]\f$
 
-  real, intent(in), dimension(ilg) :: ulrow      !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: vlrow      !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: tarow      !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: qarow      !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: presrow    !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: prerow     !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: dlonrow    !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: ulrow   !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: vlrow   !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: tarow   !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: qarow   !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: presrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: prerow  !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: dlonrow !< Variable description\f$[units]\f$
 
-  real, intent(in), dimension(ilg) :: vmodl      !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: gustrol    !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: co2row     !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: depbrow      !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: vmodl   !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: gustrol !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: co2row  !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: depbrow !< Variable description\f$[units]\f$
   
   real, intent(in), dimension(ilg) :: zdmrow  !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: zdhrow  !< Variable description\f$[units]\f$
@@ -130,37 +132,41 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   real, intent(inout), dimension(ilg) :: sfcvrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: sfcqrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: sfchrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: fcrol   !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: fgrol   !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: fgsrol  !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: fcsrol  !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: ilmorow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: uerow   !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg)   :: fcrol   !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg)   :: fgrol   !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg)   :: fgsrol  !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg)   :: fcsrol  !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg)   :: ilmorow !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg)   :: uerow   !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: hmfnrol !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: znrol   !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: smltrol !< Variable description\f$[units]\f$
   !
   !     * arrays used for other purposes in physics.
   !
-  real, intent(inout), dimension(ilg,icanp1)  :: fcanrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,icanp1)  :: lnz0row !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,icanp1)  :: fcanrow !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,icanp1)  :: lnz0row !< Variable description\f$[units]\f$
 
-  real, intent(inout), dimension(ilg) :: bsfrac  !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: smfrac  !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: bsfrac    !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: smfrac    !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: gtrowl  !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: snorowl !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: fnrol   !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: vmodsbs !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: gtrowbs !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: ustarbs !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: cdml    !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: vmodsbs   !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: gtrowbs   !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: ustarbs   !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: cdml      !< Variable description\f$[units]\f$
   !
+  integer, intent(inout), dimension(ilg,ntld,ignd) :: isndrot !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(ilg,ntld) :: igdrrot      !< Variable description\f$[units]\f$
+
   !=============================================================================
   !
   real :: bsf
-  real :: facg
   real :: factadd
   real :: farea
+  integer :: ilk
+  integer :: jlk
   integer :: i
   integer :: ib
   integer :: j
@@ -172,13 +178,9 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   real :: smf
   real :: vmodsbsk
   !
-  real, dimension(ilg,ntld,ican) :: rsmnrot !<
-  real, dimension(ilg,ntld,ican) :: qa50rot !<
-  real, dimension(ilg,ntld,ican) :: vpdarot !<
-  real, dimension(ilg,ntld,ican) :: vpdbrot !<
-  real, dimension(ilg,ntld,ican) :: psgarot !<
-  real, dimension(ilg,ntld,ican) :: psgbrot !<
 
+  real, dimension(ilg, ntld) :: fare_land !<
+  real, dimension(ilgl) :: fracland !<
   real, dimension(ilgm) :: smltgat !<
   !
   ! FLAG: needed for vdep2 (as well as other variables)?
@@ -211,7 +213,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   logical :: leapnow      !< Leap year flag.
   integer :: N            !< timestep counter
 
-  real, dimension(ilg,im)   :: xdiffusrot !<
   real, dimension(ilg,ntld) :: veg_mask
 
   integer, dimension(13), parameter :: day1_of_month = [1,32,60,91,121,152,182,213,244,274,305,335,366]
@@ -221,12 +222,29 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   integer :: ndays_in_month
   real    :: fraction_month
 
+  ! CLASSIC state variables
+  type(class_gather(ilgl, ignd, nbs))       :: clg
+  type(class_rowtile(ilg, ntld, ignd, nbs)) :: clr
+  type(veg_rot(ilg, ntld, ignd))            :: vrot
+  type(veg_gat(ilgl, ignd))                 :: vgat
+  type(tracersType(ilg, ntld, ignd, ilgl))  :: tracer
+  type(ctem_tile_level(ilg, ignd))          :: ctem_tile
+
   ! =================================================================================
 
-  associate(ilmos => class_gat%ilmos, jlmos => class_gat%jlmos)
+  bsfrac=0.     ; smfrac=0.     ; gtrowbs=0.    ; vmodsbs=0.
+  ustarbs=0.    ; cdml=0.       ; ilmorow=0.    ; uerow=0.
+  fcanrow=0.    ; lnz0row=0.
+  fcrol=0.      ; fgrol=0.      ; fcsrol=0.     ; fgsrol=0.
+  
+  associate(ilmos => clg%ilmos, jlmos => clg%jlmos)
 
-  !call classGatherPrep(ilmos,jlmos,pa%farerot,nml,1,ntld,im,ilg,ilgm,il1,il2)
-  call classGatherPrep(ilmos,jlmos,pa%farerot(:,1:ntld),nml,1,ntld,ntld,ilg,ilgl,il1,il2)
+  do m=1, ntld
+     do i=il1, il2
+        fare_land(i,m) = pa%farerot(i,m)
+     end do
+  end do
+  call classGatherPrep(ilmos,jlmos,fare_land,nml,1,ntld,ntld,ilg,ilgl,il1,il2)
 
   if (nml > 0) then 
 
@@ -236,9 +254,13 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   
     if ( kount == kstart ) then
       !> Initialize variables in preparation for the run
-      call initRowVarsBioGeoChem
-      call initRowVarsPhysics 
-      call resetMosaicAccum
+      call initRowVarsBioGeoChem(vrot, ilg, ntld, ignd)
+!      call initRowVarsPhysics(clr,ntld,ilg,ignd,nbs) 
+      do m = 1, ntld
+         do i = il1, il2
+            clr%actLyrThisYrROT(i,m) = 0.0 
+         end do
+      end do
     end if
   
     !> The daily averaging counter NCOUNT is set to 1, and the total number of
@@ -258,6 +280,13 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     leapnow = .false.
     lastDOY = 365
   
+    do k=1,nml
+      if (pa%flndrow(ilmos(k)) > 0.) then
+         fracland(k) = pa%farerot(ilmos(k),jlmos(k)) / pa%flndrow(ilmos(k))
+      else
+         fracland(k) = 0.
+      end if
+    end do
     ! FLAG: CLASS/CTEM sets prescribed wetland fractions to 0 and is gathered to wetfgat.
     !       CLASSIC offline reads in only a single value (for grid cell) and sets the gat version to the same value 
     !       for all tiles and then is scattered to the row version (2D - nlat,nmos).
@@ -274,91 +303,84 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   
     ! Variables set in this section are stored via derived types defined in modules, Although they are not used
     ! explicitly in this routine, they need to initialized before being used in other routines.
-  
-    ! Set delt used in CLASSIC routines.
-    delt_ = delt 
 
     do l=1,ican
-      rsmnrot(:,:,l) = rsmn(l)
-      qa50rot(:,:,l) = qa50(l)
-      vpdarot(:,:,l) = vpda(l)
-      vpdbrot(:,:,l) = vpdb(l)
-      psgarot(:,:,l) = psga(l)
-      psgbrot(:,:,l) = psgb(l)
+       clr%rsmnrot(:,:,l) = rsmn(l)
+       clr%qa50rot(:,:,l) = qa50(l)
+       clr%vpdarot(:,:,l) = vpda(l)
+       clr%vpdbrot(:,:,l) = vpdb(l)
+       clr%psgarot(:,:,l) = psga(l)
+       clr%psgbrot(:,:,l) = psgb(l)
     end do
   
-    class_rot%rsmnrot = rsmnrot
-    class_rot%qa50rot = qa50rot
-    class_rot%vpdarot = vpdarot
-    class_rot%vpdbrot = vpdbrot
-    class_rot%psgarot = psgarot
-    class_rot%psgbrot = psgbrot
-  
     ! Not set in CLASSIC (or used due to typical setting of switches in job options).
-    class_rot%paidrot = 1.0             !< real, dimension(ilg,ntld,ican) : 
-    class_rot%hgtdrot = 1.0             !< real, dimension(ilg,ntld,ican) : 
-    class_rot%acvdrot = 1.0             !< real, dimension(ilg,ntld,ican) : 
-    class_rot%acidrot = 1.0             !< real, dimension(ilg,ntld,ican) : 
+    clr%paidrot = 1.0             !< real, dimension(ilg,ntld,ican) : 
+    clr%hgtdrot = 1.0             !< real, dimension(ilg,ntld,ican) : 
+    clr%acvdrot = 1.0             !< real, dimension(ilg,ntld,ican) : 
+    clr%acidrot = 1.0             !< real, dimension(ilg,ntld,ican) : 
      
-    class_rot%xslprot = 1.0             !< real, dimension(ilg,ntld) : 
-    class_rot%grkfrot = 1.0             !< real, dimension(ilg,ntld) : 
-    class_rot%wfsfrot = 1.0             !< real, dimension(ilg,ntld) : 
-    class_rot%wfcirot = 1.0             !< real, dimension(ilg,ntld) : 
-    class_rot%agvdrot = 1.0             !< real, dimension(ilg,ntld) : 
-    class_rot%agidrot = 1.0             !< real, dimension(ilg,ntld) : 
-    class_rot%zplgrot = 1.0             !< real, dimension(ilg,ntld) : 
-    class_rot%zplsrot = 1.0             !< real, dimension(ilg,ntld) : 
+    clr%xslprot = 1.0             !< real, dimension(ilg,ntld) : 
+    clr%grkfrot = 1.0             !< real, dimension(ilg,ntld) : 
+    clr%wfsfrot = 1.0             !< real, dimension(ilg,ntld) : 
+    clr%wfcirot = 1.0             !< real, dimension(ilg,ntld) : 
+    clr%agvdrot = 1.0             !< real, dimension(ilg,ntld) : 
+    clr%agidrot = 1.0             !< real, dimension(ilg,ntld) : 
+    clr%zplgrot = 1.0             !< real, dimension(ilg,ntld) : 
+    clr%zplsrot = 1.0             !< real, dimension(ilg,ntld) : 
   
-    class_rot%dlonrow = dlonrow
-    class_rot%dlatrow = radj * 180./pi
+    clr%dlonrow(il1:il2) = dlonrow(il1:il2)
+    clr%dlatrow(il1:il2) = radj(il1:il2) * 180./pi
   
-  
+    do i = il1, il2
+      clr%lonIndexRow(i) = i
+      clr%latIndexRow(i) = jlat
+    end do
     !> The grid-average height for the momentum diagnostic variables, ZDMROW, and for the
     !! energy diagnostic variables, ZDHROW, respectively.
-    class_rot%zdmrow = zdmrow
-    class_rot%zdhrow = zdhrow
+    clr%zdmrow(il1:il2) = zdmrow(il1:il2)
+    clr%zdhrow(il1:il2) = zdhrow(il1:il2)
   
     !> ZRFMROW and ZRFHROW, the reference heights at which the momentum variables (wind speed) and energy variables
     !! (temperature and specific humidity) are provided.  In a run using atmospheric model forcing data, these heights
     !! would vary by time step, but for offline, it is set up to use field data, ZRFMROW and ZRFHROW
     !! refer to the measurement height of these variables, which is fixed.
-    class_rot%zrfmrow = zrfmrow
-    class_rot%zrfhrow = zrfhrow
+    clr%zrfmrow(il1:il2) = zrfmrow(il1:il2)
+    clr%zrfhrow(il1:il2) = zrfhrow(il1:il2)
   
     !> ZBLDROW, the atmospheric blending height.  Technically this variable depends on the length scale of the
     !! patches of roughness elements on the land surface, but this is difficult to ascertain.  Usually it is assigned a value of 50 m.
     !! But note that for CanAM, it is set to 100m (and passed in from sfcproc_land).
-    class_rot%zbldrow = zbldrow
+    clr%zbldrow(il1:il2) = zbldrow(il1:il2)
   
     ! From psizes_19.
-    class_gat%delz = delz
-    class_gat%zbot = zbot
-  
+    clg%delz = delz
+    clg%zbot = zbot
+
     ! NB: Variables dimensioned with "im" include tiles for land, lake, and ocean (in that order) whereas the equivalent ones in CLASSIC 
     !     are dimensioned "nmos", which is only for land and is the same as ntld. So we need to map the tiles that only contain land.
-    !     E.g. For fsvrot(ilg,im), need to map fsvrot(:,1:ntld) to the equivalent CLASSIC variable class_rot%FSVHROW.
+    !     E.g. For fsvrot(ilg,im), need to map fsvrot(:,1:ntld) to the equivalent CLASSIC variable clr%FSVHROW.
   
-    class_rot%fsvhrow = pa%fsvrot(:,1:ntld)           !< real, dimension(:,:) : visible shortwave radiation incident on a horizontal surface \f$[w m^{-2} ]\f$
-    class_rot%fsihrow = pa%fsirot(:,1:ntld)           !< real, dimension(:,:) : near infrared shortwave radiation incident on a horizontal surface \f$[w m^{-2} ]\f$
-    class_rot%fdlrot  = pa%fdlrot(:,1:ntld)           !< real, dimension(:,:) : downwelling longwave sky radiation \f$[w m^{-2} ]\f$
-    class_rot%fsgrol  = pa%fsgrot(:,1:ntld)           !< real, dimension(:,:) : total shortwave radiation absorbed by land surface \f$[w m^{-2} ]\f$
-    class_rot%flgrol  = pa%flgrot(:,1:ntld)           !< real, dimension(:,:) : total longwave radiation absorbed by land surface \f$[w m^{-2} ]\f$
-    class_rot%fsdbrol = lfsdbrot(:,1:ntld,:)          !< real, dimension(:,:,:) : direct solar radiation in each modelled wavelength band  [w m-2]
-    class_rot%fsfbrol = lfsfbrot(:,1:ntld,:)          !< real, dimension(:,:,:) : diffuse solar radiation in each modelled wavelength band  [w m-2]
-    class_rot%fssbrol = lfssbrot(:,1:ntld,:)          !< real, dimension(:,:,:) : total solar radiation in each modelled wavelength band  [w m-2]
+    clr%fsvhrow(il1:il2,:)   = pa%fsvrot(il1:il2,1:ntld)          !< real, dimension(:,:) : visible shortwave radiation incident on a horizontal surface \f$[w m^{-2} ]\f$
+    clr%fsihrow(il1:il2,:)   = pa%fsirot(il1:il2,1:ntld)          !< real, dimension(:,:) : near infrared shortwave radiation incident on a horizontal surface \f$[w m^{-2} ]\f$
+    clr%fdlrot(il1:il2,:)    = pa%fdlrot(il1:il2,1:ntld)          !< real, dimension(:,:) : downwelling longwave sky radiation \f$[w m^{-2} ]\f$
+    clr%fsgrol(il1:il2,:)    = pa%fsgrot(il1:il2,1:ntld)          !< real, dimension(:,:) : total shortwave radiation absorbed by land surface \f$[w m^{-2} ]\f$
+    clr%flgrol(il1:il2,:)    = pa%flgrot(il1:il2,1:ntld)          !< real, dimension(:,:) : total longwave radiation absorbed by land surface \f$[w m^{-2} ]\f$
+    clr%fsdbrol(il1:il2,:,:) = lfsdbrot(il1:il2,1:ntld,:)         !< real, dimension(:,:,:) : direct solar radiation in each modelled wavelength band  [w m-2]
+    clr%fsfbrol(il1:il2,:,:) = lfsfbrot(il1:il2,1:ntld,:)         !< real, dimension(:,:,:) : diffuse solar radiation in each modelled wavelength band  [w m-2]
+    clr%fssbrol(il1:il2,:,:) = lfssbrot(il1:il2,1:ntld,:)         !< real, dimension(:,:,:) : total solar radiation in each modelled wavelength band  [w m-2]
   
-    class_rot%cszrow  = pa%cszrol                     !< real, dimension(:) : cosine of solar zenith angle [ ] 
+    clr%cszrow(il1:il2)  = pa%cszrol(il1:il2)                     !< real, dimension(:) : cosine of solar zenith angle [ ] 
   
-    class_rot%ulrow   = ulrow                         !< real, dimension(:) : 
-    class_rot%vlrow   = vlrow                         !< real, dimension(:) : 
-    class_rot%vmodrow = vmodl                         !< real, dimension(:) :
-    class_rot%gustrol = gustrol                       !< real, dimension(:) : 
+    clr%ulrow(il1:il2)   = ulrow(il1:il2)                         !< real, dimension(:) : 
+    clr%vlrow(il1:il2)   = vlrow(il1:il2)                         !< real, dimension(:) : 
+    clr%vmodrow(il1:il2) = vmodl(il1:il2)                         !< real, dimension(:) :
+    clr%gustrol(il1:il2) = gustrol(il1:il2)                       !< real, dimension(:) : 
   
-    class_rot%tarow   = tarow                         !< real, dimension(:) : 
-    class_rot%qarow   = qarow                         !< real, dimension(:) : 
-    class_rot%prerow  = prerow                        !< real, dimension(:) : surface precipitation rate \f$[kg m^{-2} s^{-1} ]\f$ 
-    class_rot%presrow = presrow                       !< real, dimension(:) : 
-    class_rot%radjrow = radj                          !< real, dimension(:) : latitude of grid cell (positive north of equator) [rad] 
+    clr%tarow(il1:il2)   = tarow(il1:il2)                         !< real, dimension(:) : 
+    clr%qarow(il1:il2)   = qarow(il1:il2)                         !< real, dimension(:) : 
+    clr%prerow(il1:il2)  = prerow(il1:il2)                        !< real, dimension(:) : surface precipitation rate \f$[kg m^{-2} s^{-1} ]\f$ 
+    clr%presrow(il1:il2) = presrow(il1:il2)                       !< real, dimension(:) : 
+    clr%radjrow(il1:il2) = radj(il1:il2)                          !< real, dimension(:) : latitude of grid cell (positive north of equator) [rad] 
     
     ! FLAG: "classi" is called in "surface", with outputs passed into sfcproc_land and into this routine.
     !       It is the older version of "atmosphericVarsCalc", but the only difference is the computation of the saturated vapor pressure. 
@@ -370,80 +392,82 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     !
     !       Consider: Using "phys_options%agcm_classic" to switch between the two routines in "surface" until "class_ctem" is no longer needed.
   
-    class_rot%vpdrow  = vpdrow                        !< real, dimension(:) : 
-    class_rot%tadprow = tadprow                       !< real, dimension(:) : 
-    class_rot%padrrow = padrrow                       !< real, dimension(:) : 
-    class_rot%rhoarow = rhoarow                       !< real, dimension(:) : 
-    class_rot%rhsirow = rhsirow                       !< real, dimension(:) : 
-    class_rot%rpcprow = rpcprow                       !< real, dimension(:) :
-    class_rot%trpcrow = trpcrow                       !< real, dimension(:) : 
-    class_rot%spcprow = spcprow                       !< real, dimension(:) :
-    class_rot%tspcrow = tspcrow                       !< real, dimension(:) : 
+    clr%vpdrow(il1:il2)  = vpdrow(il1:il2)                        !< real, dimension(:) : 
+    clr%tadprow(il1:il2) = tadprow(il1:il2)                       !< real, dimension(:) : 
+    clr%padrrow(il1:il2) = padrrow(il1:il2)                       !< real, dimension(:) : 
+    clr%rhoarow(il1:il2) = rhoarow(il1:il2)                       !< real, dimension(:) : 
+    clr%rhsirow(il1:il2) = rhsirow(il1:il2)                       !< real, dimension(:) : 
+    clr%rpcprow(il1:il2) = rpcprow(il1:il2)                       !< real, dimension(:) :
+    clr%trpcrow(il1:il2) = trpcrow(il1:il2)                       !< real, dimension(:) : 
+    clr%spcprow(il1:il2) = spcprow(il1:il2)                       !< real, dimension(:) :
+    clr%tspcrow(il1:il2) = tspcrow(il1:il2)                       !< real, dimension(:) : 
     
-    class_rot%fclorow = pa%cldarol                    !< real, dimension(:) : 
-    class_rot%depbrow = depbrow                       !< real, dimension(:) : 
+    clr%fclorow(il1:il2) = pa%cldarol(il1:il2)                    !< real, dimension(:) : 
+    clr%depbrow(il1:il2) = depbrow   (il1:il2)                    !< real, dimension(:) : 
+    ! FLAG: CLASSIC does not have a tiled verson of bcsn.
+    !       So just set it to the first land tile of bcsnrot.
+    clr%bcsnrow(il1:il2) = pa%bcsnrot(il1:il2,1)                  !< real, dimension(:,:) : 
 
-    class_rot%albsrot = pa%anrot(:,1:ntld)            !< real, dimension(:,:) : 
-    class_rot%cmairot = pa%mvrot                      !< real, dimension(:,:) : 
-    class_rot%grorot  = pa%ttrot                      !< real, dimension(:,:) : 
-    class_rot%qacrot  = pa%qavrot                     !< real, dimension(:,:) : 
-    class_rot%rcanrot = pa%wvlrot                     !< real, dimension(:,:) : 
-    class_rot%rhosrot = pa%rhonrot(:,1:ntld)          !< real, dimension(:,:) : 
-    class_rot%scanrot = pa%wvfrot                     !< real, dimension(:,:) : 
-    class_rot%snorot  = pa%snorot(:,1:ntld)           !< real, dimension(:,:) : 
-    class_rot%tacrot  = pa%tavrot                     !< real, dimension(:,:) : 
-    class_rot%tbasrot = pa%tbasrot                    !< real, dimension(:,:) : 
-    class_rot%tcanrot = pa%tvrot                      !< real, dimension(:,:) : 
-    class_rot%tpndrot = pa%tpndrot                    !< real, dimension(:,:) : 
-    class_rot%tsnorot = pa%tnrot(:,1:ntld)            !< real, dimension(:,:) : 
-    class_rot%wsnorot = pa%wsnorot(:,1:ntld)          !< real, dimension(:,:) : 
-    class_rot%zpndrot = pa%zpndrot                    !< real, dimension(:,:) : 
-    class_rot%refrot  = pa%refrot(:,1:ntld)           !< real, dimension(:,:) : snow grain size (for isnoalb=1 option)  [m] 
-    class_rot%bcsnrot = pa%bcsnrot(:,1:ntld)          !< real, dimension(:,:) : 
-    class_rot%asidrot = asidrot(:,1:ntld)             !< real, dimension(:,:) : 
-    class_rot%asvdrot = asvdrot(:,1:ntld)             !< real, dimension(:,:) : 
+    clr%albsrot(il1:il2,1:ntld) = pa%anrot(il1:il2,1:ntld)        !< real, dimension(:,:) : 
+    clr%cmairot = pa%mvrot                                        !< real, dimension(:,:) : 
+    clr%grorot  = pa%ttrot                                        !< real, dimension(:,:) : 
+    clr%qacrot  = pa%qavrot                                       !< real, dimension(:,:) : 
+    clr%rcanrot = pa%wvlrot                                       !< real, dimension(:,:) : 
+    clr%rhosrot(il1:il2,1:ntld) = pa%rhonrot(il1:il2,1:ntld)      !< real, dimension(:,:) : 
+    clr%scanrot = pa%wvfrot                                       !< real, dimension(:,:) : 
+    clr%snorot(il1:il2,1:ntld)  = pa%snorot(il1:il2,1:ntld)       !< real, dimension(:,:) : 
+    clr%tacrot  = pa%tavrot                                       !< real, dimension(:,:) : 
+    clr%tbasrot = pa%tbasrot                                      !< real, dimension(:,:) : 
+    clr%tcanrot = pa%tvrot                                        !< real, dimension(:,:) : 
+    clr%tpndrot = pa%tpndrot                                      !< real, dimension(:,:) : 
+    clr%tsnorot(il1:il2,1:ntld) = pa%tnrot(il1:il2,1:ntld)        !< real, dimension(:,:) : 
+    clr%wsnorot(il1:il2,1:ntld) = pa%wsnorot(il1:il2,1:ntld)      !< real, dimension(:,:) : 
+    clr%zpndrot = pa%zpndrot                                      !< real, dimension(:,:) : 
+    clr%refrot(il1:il2,1:ntld)  = pa%refrot(il1:il2,1:ntld)       !< real, dimension(:,:) : snow grain size (for isnoalb=1 option)  [m] 
+    clr%asidrot(il1:il2,1:ntld) = asidrot(il1:il2,1:ntld)         !< real, dimension(:,:) : 
+    clr%asvdrot(il1:il2,1:ntld) = asvdrot(il1:il2,1:ntld)         !< real, dimension(:,:) : 
   
     ! Although drnrot is passed in, it isn't used. In class_ctem, drnrot is gathered
     ! to drngat but overwritten with ap_drngat (set in PHYS_PARM). 
     ! Here, drnrot is set to ap_drngat so that it will be gathered correctly by CLASSIC.
-    class_rot%drnrot  = ap_drngat                     !< real, dimension(:,:) : 
+    clr%drnrot  = ap_drngat                     !< real, dimension(:,:) : 
   
-    class_rot%farerot  = pa%farerot(:,1:ntld)         !< real, dimension(:,:) : fractional coverage of mosaic tile on modelled area 
+    clr%farerot(il1:il2,1:ntld)  = pa%farerot(il1:il2,1:ntld)    !< real, dimension(:,:) : fractional coverage of mosaic tile on modelled area 
   
-    class_rot%cdmrot   = cdmrot(:,1:ntld)             !< real, dimension(:,:) : 
-    class_rot%fsnorot  = pa%fnrot(:,1:ntld)           !< real, dimension(:,:) : 
-    class_rot%gtrot    = pa%gtrot(:,1:ntld)           !< real, dimension(:,:) : diagnosed effective surface black-body temperature [k] 
-    class_rot%hfsrot   = pa%hfsrot(:,1:ntld)          !< real, dimension(:,:) : 
-    class_rot%qfsrot   = pa%qfsrot(:,1:ntld)          !< real, dimension(:,:) : 
-    class_rot%qgrot    = qgrot(:,1:ntld)              !< real, dimension(:,:) : 
+    clr%cdmrot(il1:il2,1:ntld)   = cdmrot(il1:il2,1:ntld)        !< real, dimension(:,:) : 
+    clr%fsnorot(il1:il2,1:ntld)  = pa%fnrot(il1:il2,1:ntld)      !< real, dimension(:,:) : 
+    clr%gtrot(il1:il2,1:ntld)    = pa%gtrot(il1:il2,1:ntld)      !< real, dimension(:,:) : diagnosed effective surface black-body temperature [k] 
+    clr%hfsrot(il1:il2,1:ntld)   = pa%hfsrot(il1:il2,1:ntld)     !< real, dimension(:,:) : 
+    clr%qfsrot(il1:il2,1:ntld)   = pa%qfsrot(il1:il2,1:ntld)     !< real, dimension(:,:) : 
+    clr%qgrot(il1:il2,1:ntld)    = qgrot(il1:il2,1:ntld)         !< real, dimension(:,:) : 
   
     ! FLAG: To do - tgrot needs to be r8, even when code is compiled for 32-bit.
     !               This should be OK for now but needs to be done when running with deep soil layers (e.g. for permafrost).
-    class_rot%TBARROT = pa%tgrot                      !< real(r8), dimension(:,:,:) : 
-    class_rot%thicrot = pa%thicrot                    !< real, dimension(:,:,:) : 
-    class_rot%thlqrot = pa%thlqrot                    !< real, dimension(:,:,:) : 
+    clr%TBARROT(il1:il2,1:ntld,:) = pa%tgrot(il1:il2,1:ntld,:)   !< real(r8), dimension(:,:,:) : 
+    clr%thicrot = pa%thicrot                                     !< real, dimension(:,:,:) : 
+    clr%thlqrot = pa%thlqrot                                     !< real, dimension(:,:,:) : 
 
-    class_rot%sandrot = pa%sandrot                    !< real, dimension(:,:,:) : percentage sand content of soil 
-    class_rot%clayrot = pa%clayrot                    !< real, dimension(:,:,:) : percentage clay content of soil 
-    class_rot%orgmrot = pa%orgmrot                    !< real, dimension(:,:,:) : percentage organic matter content of soil 
-    class_rot%socirot  = pa%socirot                   !< real, dimension(:,:) : 
-    class_rot%sdeprot  = pa%dpthrot                   !< real, dimension(:,:) : depth to bedrock in the soil profile 
+    clr%sandrot = pa%sandrot                                     !< real, dimension(:,:,:) : percentage sand content of soil 
+    clr%clayrot = pa%clayrot                                     !< real, dimension(:,:,:) : percentage clay content of soil 
+    clr%orgmrot = pa%orgmrot                                     !< real, dimension(:,:,:) : percentage organic matter content of soil 
+    clr%socirot  = pa%socirot                                    !< real, dimension(:,:) : 
+    clr%sdeprot(il1:il2,:)  = max(pa%dpthrot(il1:il2,:), 0.0)    !< real, dimension(:,:) : depth to bedrock in the soil profile 
 
-    class_rot%cmasrot = pa%cmasrot                    !< real, dimension(:,:,:) : 
-    class_rot%pamnrot = pa%lamnrot                    !< real, dimension(:,:,:) : 
-    class_rot%pamxrot = pa%lamxrot                    !< real, dimension(:,:,:) : 
-    class_rot%rootrot = pa%rootrot                    !< real, dimension(:,:,:) : 
-    class_rot%alicrot = pa%alicrot                    !< real, dimension(:,:,:) : 
-    class_rot%alvcrot = pa%alvcrot                    !< real, dimension(:,:,:) : 
-    class_rot%lnz0rot = pa%lnz0rot                    !< real, dimension(:,:,:) : 
-    class_rot%tsfsrot = pa%tsfsrot                    !< real, dimension(:,:,:) : 
+    clr%cmasrot = pa%cmasrot                                     !< real, dimension(:,:,:) : 
+    clr%pamnrot = pa%lamnrot                                     !< real, dimension(:,:,:) : 
+    clr%pamxrot = pa%lamxrot                                     !< real, dimension(:,:,:) : 
+    clr%rootrot = pa%rootrot                                     !< real, dimension(:,:,:) : 
+    clr%alicrot = pa%alicrot                                     !< real, dimension(:,:,:) : 
+    clr%alvcrot = pa%alvcrot                                     !< real, dimension(:,:,:) : 
+    clr%lnz0rot = pa%lnz0rot                                     !< real, dimension(:,:,:) : 
+    clr%tsfsrot = pa%tsfsrot                                     !< real, dimension(:,:,:) : 
   
     ! Convert arearow in m2 to km2.
-    vrot%grclarearow  = arearow * 1.0e-06             !< real, dimension(:) : 
+    vrot%grclarearow(il1:il2)  = arearow(il1:il2) * 1.0e-06      !< real, dimension(:) : 
   
-    vrot%lfstatus = nint(pa%leafsrot)                 !< integer, dimension(:,:,:) : 
-    vrot%pandays  = nint(pa%posphrot)                 !< integer, dimension(:,:,:) : 
-    vrot%bleafmas = pa%bleafcrot                      !< real, dimension(:,:,:) :! 
+    vrot%lfstatus(il1:il2,:,:) = nint(pa%leafsrot(il1:il2,:,:))  !< integer, dimension(:,:,:) : 
+    vrot%pandays(il1:il2,:,:)  = nint(pa%posphrot(il1:il2,:,:))  !< integer, dimension(:,:,:) : 
+    vrot%bleafmas = pa%bleafcrot                      !< real, dimension(:,:,:) :
   
     vrot%zolnc    = pa%zolncrot                       !< real, dimension(:,:,:) : 
     vrot%ailc     = pa%ailcrot                        !< real, dimension(:,:,:) : 
@@ -458,7 +482,10 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     vrot%ailcb    = pa%ailcbrot                       !< real, dimension(:,:,:) : 
     vrot%grwtheff = pa%growtrot                       !< real, dimension(:,:,:) : 
     vrot%lystmmas = pa%lastsrot                       !< real, dimension(:,:,:) : 
-    vrot%lyrotmas = pa%lastrrot                       !< real, dimension(:,:,:) : 
+    vrot%lyrotmas = pa%lastrrot                       !< real, dimension(:,:,:) :    
+    vrot%lmaxt    = pa%lmaxtrow                       !< real, dimension(:,:) :
+    vrot%smaxt    = pa%smaxtrow                       !< real, dimension(:,:) :
+    vrot%rmaxt    = pa%rmaxtrow                       !< real, dimension(:,:) :
   
     vrot%tymaxlai = pa%thisylrot                      !< real, dimension(:,:,:) : 
     vrot%vgbiomas = pa%cvegrot                        !< real, dimension(:,:) : 
@@ -483,21 +510,21 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
    
     vrot%rothrlos = pa%roothrot                       !< real, dimension(:,:,:) : 
    
-    vrot%alvsctm  = pa%calvcrot                       !< real, dimension(:,:,:) : 
-    vrot%paic     = pa%paicrot                        !< real, dimension(:,:,:) : 
-    vrot%slaic    = pa%slaicrot                       !< real, dimension(:,:,:) : 
-    vrot%alirctm  = pa%calicrot                       !< real, dimension(:,:,:) : 
-    vrot%cfluxcg  = pa%cfluxcgrot                     !< real, dimension(:,:) : 
-    vrot%cfluxcs  = pa%cfluxcsrot                     !< real, dimension(:,:) : 
+    vrot%alvsctm(il1:il2,:,:) = pa%calvcrot(il1:il2,:,:)          !< real, dimension(:,:,:) : 
+    vrot%paic   (il1:il2,:,:) = pa%paicrot (il1:il2,:,:)          !< real, dimension(:,:,:) : 
+    vrot%slaic  (il1:il2,:,:) = pa%slaicrot(il1:il2,:,:)          !< real, dimension(:,:,:) : 
+    vrot%alirctm(il1:il2,:,:) = pa%calicrot(il1:il2,:,:)          !< real, dimension(:,:,:) : 
+    vrot%cfluxcg(il1:il2,:)   = pa%cfluxcgrot(il1:il2,:)          !< real, dimension(:,:) : 
+    vrot%cfluxcs(il1:il2,:)   = pa%cfluxcsrot(il1:il2,:)          !< real, dimension(:,:) : 
    
     ! New input variables for CLASSIC.
     ! FLAG: Should isolate variables needed for Ncycle into if-block.
   
-    class_rot%maxAnnualActLyrROT = pa%maxAnnActLyrrot !< real, dimension(:,:) : Active layer depth maximum over the e-folding period specified by parameter eftime (m). 
-    vrot%anndefct          = pa%anndefctrot           !< real, dimension(:,:) : 
-    vrot%annpcp            = pa%annpcprot             !< real, dimension(:,:) : 
-    vrot%aridity           = pa%aridityrot            !< real, dimension(:,:) : 
-    vrot%annsrpls          = pa%annsrplsrot           !< real, dimension(:,:) : 
+    clr%maxAnnualActLyrROT = pa%maxAnnActLyrrot       !< real, dimension(:,:) : Active layer depth maximum over the e-folding period specified by parameter eftime (m). 
+    vrot%anndefct          = pa%anndefctrow           !< real, dimension(:) : 
+    vrot%annpcp            = pa%annpcprow             !< real, dimension(:) : 
+    vrot%aridity           = pa%aridityrow            !< real, dimension(:) : 
+    vrot%annsrpls          = pa%annsrplsrow           !< real, dimension(:) : 
     vrot%bnf_ant           = pa%bnf_antrot            !< real, dimension(:,:) :
     vrot%bnf_nat           = pa%bnf_natrot            !< real, dimension(:,:) :
     vrot%gleafmas_ns       = pa%gleafmas_nsrot        !< real, dimension(:,:,:) :
@@ -511,32 +538,32 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     vrot%soilcmas          = pa%soilcmasrot           !< real, dimension(:,:,:,:) : 
     vrot%stemmass_ns       = pa%stemmass_nsrot        !< real, dimension(:,:,:) :
     vrot%stemmass_s        = pa%stemmass_srot         !< real, dimension(:,:,:) :
-    vrot%defctmon          = pa%defctmonrot           !< real, dimension(:,:) : 
+    vrot%defctmon          = pa%defctmonrow           !< real, dimension(:) : 
     vrot%dmoss             = pa%dmossrot              !< real, dimension(:,:) : 
-    vrot%dry_season_length = pa%dryseason_lenrot      !< real, dimension(:,:) : 
-    vrot%gdd5              = pa%gdd5rot               !< real, dimension(:,:) : 
-    vrot%colddays_harvest  = nint(pa%colddays_harvrot)!< integer, dimension(:,:) :
-    vrot%colddays_leaffall = nint(pa%colddays_lfalrot)!< integer, dimension(:,:) :
+    vrot%dry_season_length = pa%dryseason_lenrow      !< real, dimension(:) : 
+    vrot%gdd5              = pa%gdd5row               !< real, dimension(:) : 
+    vrot%colddays_harvest (il1:il2,:) = nint(pa%colddays_harvrot(il1:il2,:))!< integer, dimension(:,:) :
+    vrot%colddays_leaffall(il1:il2,:) = nint(pa%colddays_lfalrot(il1:il2,:))!< integer, dimension(:,:) :
     vrot%flhrloss_ns       = pa%flhrloss_nsrot        !< real, dimension(:,:,:) :
     vrot%flhrloss_s        = pa%flhrloss_srot         !< real, dimension(:,:,:) :
     vrot%lygleafmasmax     = pa%lygleafmasmaxrot      !< real, dimension(:,:,:) :
     vrot%lyrootmassmax     = pa%lyrootmassmaxrot      !< real, dimension(:,:,:) :
     vrot%lystemmassmax     = pa%lystemmassmaxrot      !< real, dimension(:,:,:) :
-    vrot%ipeatland         = nint(pa%ipeatlandrot)    !< integer, dimension(:,:) :
+    vrot%ipeatland(il1:il2,:) = nint(pa%ipeatlandrot(il1:il2,:))    !< integer, dimension(:,:) :
     vrot%nbleafmas         = pa%nbleafmasrot          !< real, dimension(:,:,:) :
     vrot%ngleafmas_ns      = pa%ngleafmas_nsrot       !< real, dimension(:,:,:) :
     vrot%ngleafmas_s       = pa%ngleafmas_srot        !< real, dimension(:,:,:) :
     vrot%nlitrmass         = pa%nlitrmassrot          !< real, dimension(:,:,:) :
-    vrot%nh4_mass          = pa%nh4_massrot           !< real, dimension(:,:,:) :
-    vrot%no3_mass          = pa%no3_massrot           !< real, dimension(:,:,:) :
+    vrot%nh4_mass(il1:il2,:,:) = pa%nh4_massrot(il1:il2,:,:)   !< real, dimension(:,:,:) 
+    vrot%no3_mass(il1:il2,:,:) = pa%no3_massrot(il1:il2,:,:)   !< real, dimension(:,:,:)
     vrot%nrootmass_ns      = pa%nrootmass_nsrot       !< real, dimension(:,:,:) :! 
     vrot%nrootmass_s       = pa%nrootmass_srot        !< real, dimension(:,:,:) :
     vrot%soilnmas          = pa%soilnmasrot           !< real, dimension(:,:,:) :
     vrot%nstemmass_ns      = pa%nstemmass_nsrot       !< real, dimension(:,:,:) :
     vrot%nstemmass_s       = pa%nstemmass_srot        !< real, dimension(:,:,:) :
-    vrot%srplsmon          = pa%srplsmonrot           !< real, dimension(:,:) : 
-    vrot%tcoldm            = pa%tcoldmrot             !< real, dimension(:,:) : 
-    vrot%twarmm            = pa%twarmmrot             !< real, dimension(:,:) : 
+    vrot%srplsmon          = pa%srplsmonrow           !< real, dimension(:) : 
+    vrot%tcoldm            = pa%tcoldmrow             !< real, dimension(:) : 
+    vrot%twarmm            = pa%twarmmrow             !< real, dimension(:) : 
   
     tracer%BLeafMassrot    = pa%tracBLeafMassrot      !< real, dimension(:,:,:) :   Tracer mass in the brown leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$
     tracer%GLeafMassrot    = pa%tracGLeafMassrot      !< real, dimension(:,:,:) :   Tracer mass in the green leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$
@@ -549,65 +576,71 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
 
     ! The following sums are normally done in modelStateDrivers, which is only called when running CLASSIC offline.
 
-    vrot%gleafmas = vrot%gleafmas_ns + vrot%gleafmas_s
-    vrot%stemmass = vrot%stemmass_ns + vrot%stemmass_s
-    vrot%rootmass = vrot%rootmass_ns + vrot%rootmass_s
-    vrot%flhrloss = vrot%flhrloss_ns + vrot%flhrloss_s
+    vrot%gleafmas(il1:il2,:,:) = vrot%gleafmas_ns(il1:il2,:,:) + vrot%gleafmas_s(il1:il2,:,:)
+    vrot%stemmass(il1:il2,:,:) = vrot%stemmass_ns(il1:il2,:,:) + vrot%stemmass_s(il1:il2,:,:)
+    vrot%rootmass(il1:il2,:,:) = vrot%rootmass_ns(il1:il2,:,:) + vrot%rootmass_s(il1:il2,:,:)
+    vrot%flhrloss(il1:il2,:,:) = vrot%flhrloss_ns(il1:il2,:,:) + vrot%flhrloss_s(il1:il2,:,:)
 
     if (c_switch%Ncycle_on) then
-      vrot%ngleafmas = vrot%ngleafmas_ns + vrot%ngleafmas_s
-      vrot%nstemmass = vrot%nstemmass_ns + vrot%nstemmass_s
-      vrot%nrootmass = vrot%nrootmass_ns + vrot%nrootmass_s
+      vrot%ngleafmas(il1:il2,:,:) = vrot%ngleafmas_ns(il1:il2,:,:) + vrot%ngleafmas_s(il1:il2,:,:)
+      vrot%nstemmass(il1:il2,:,:) = vrot%nstemmass_ns(il1:il2,:,:) + vrot%nstemmass_s(il1:il2,:,:)
+      vrot%nrootmass(il1:il2,:,:) = vrot%nrootmass_ns(il1:il2,:,:) + vrot%nrootmass_s(il1:il2,:,:)
     end if
 
     ! Gather accumulated variables for CTEM. FLAG: these are not done in CLASSIC.
     ! FLAG: see equivalent scatter section below for old/new variables.
   
     do k=1,nml
-      vgat%fsinacc_gat(k)          = pa%fsinacc(ilmos(k),jlmos(k))
-      vgat%flinacc_gat(k)          = pa%flinacc(ilmos(k),jlmos(k))
-      vgat%flutacc_gat(k)          = pa%flutacc(ilmos(k),jlmos(k))
-      vgat%preacc_gat(k)           = pa%preacc(ilmos(k),jlmos(k))
-      vgat%altotcount_ctm(k)       = pa%altotcount(ilmos(k),jlmos(k))
-      vgat%altotacc_gat(k)         = pa%altotacc(ilmos(k),jlmos(k))
-      ctem_tile%taaccgat_t(k)      = pa%tartl(ilmos(k),jlmos(k))
-      ctem_tile%fsnowacc_t(k)      = pa%fsnowrtl(ilmos(k),jlmos(k))
-      ctem_tile%vvaccgat_t(k)      = pa%vvacc(ilmos(k),jlmos(k))
-      ctem_tile%uvaccgat_t(k)      = pa%uvacc(ilmos(k),jlmos(k))
-      ctem_tile%cflux_gaacc_t(k)   = pa%cflux_gaacc(ilmos(k),jlmos(k))
-      ctem_tile%ustarbs_gaacc_t(k) = pa%ustarbs_gaacc(ilmos(k),jlmos(k))
-      ctem_tile%rofbacc_t(k)       = pa%rofbacc(ilmos(k),jlmos(k))
+      ilk = ilmos(k)
+      jlk = jlmos(k)
+      vgat%fsinacc_gat(k)          = pa%fsinacc(ilk,jlk)
+      vgat%flinacc_gat(k)          = pa%flinacc(ilk,jlk)
+      vgat%flutacc_gat(k)          = pa%flutacc(ilk,jlk)
+      vgat%preacc_gat(k)           = pa%preacc(ilk,jlk)
+      vgat%altotcount_ctm(k)       = pa%altotcount(ilk,jlk)
+      vgat%altotacc_gat(k)         = pa%altotacc(ilk,jlk)
+      ctem_tile%taaccgat_t(k)      = pa%tartl(ilk,jlk)
+      ctem_tile%fsnowacc_t(k)      = pa%fsnowrtl(ilk,jlk)
+      ctem_tile%vvaccgat_t(k)      = pa%vvacc(ilk,jlk)
+      ctem_tile%uvaccgat_t(k)      = pa%uvacc(ilk,jlk)
+      ctem_tile%cflux_gaacc_t(k)   = pa%cflux_gaacc(ilk,jlk)
+      ctem_tile%ustarbs_gaacc_t(k) = pa%ustarbs_gaacc(ilk,jlk)
+      ctem_tile%rofbacc_t(k)       = pa%rofbacc(ilk,jlk)
   
       ! Peatland related.
-      ctem_tile%anmossac_t(k)      = pa%anmossac(ilmos(k),jlmos(k))
-      ctem_tile%rmlmossac_t(k)     = pa%rmlmossac(ilmos(k),jlmos(k))
-      ctem_tile%gppmossac_t(k)     = pa%gppmossac(ilmos(k),jlmos(k))
+      ctem_tile%anmossac_t(k)      = pa%anmossac(ilk,jlk)
+      ctem_tile%rmlmossac_t(k)     = pa%rmlmossac(ilk,jlk)
+      ctem_tile%gppmossac_t(k)     = pa%gppmossac(ilk,jlk)
     end do
   
     do l=1,ictem
       do k=1,nml
-        !ancsrtl  (ilmos(k),jlmos(k),l)=ancsgtl(k,l)
-        !ancgrtl  (ilmos(k),jlmos(k),l)=ancggtl(k,l)
-        !rmlcsrtl (ilmos(k),jlmos(k),l)=rmlcsgtl(k,l)
-        !rmlcgrtl (ilmos(k),jlmos(k),l)=rmlcggtl(k,l)
-        ctem_tile%ancgvgac_t(k,l) = pa%ancgvgac(ilmos(k),jlmos(k),l)
-        ctem_tile%rmlcgvga_t(k,l) = pa%rmlcgvga(ilmos(k),jlmos(k),l)
+        ilk = ilmos(k)
+        jlk = jlmos(k)
+        !ancsrtl  (ilk,jlk,l)=ancsgtl(k,l)
+        !ancgrtl  (ilk,jlk,l)=ancggtl(k,l)
+        !rmlcsrtl (ilk,jlk,l)=rmlcsgtl(k,l)
+        !rmlcgrtl (ilk,jlk,l)=rmlcggtl(k,l)
+        ctem_tile%ancgvgac_t(k,l) = pa%ancgvgac(ilk,jlk,l)
+        ctem_tile%rmlcgvga_t(k,l) = pa%rmlcgvga(ilk,jlk,l)
       end do
     end do
   
     do l=1,ignd
       do k=1,nml
-        !tbarcrtl (ilmos(k),jlmos(k),l)=tbarcgtl (k,l)
-        !tbarcsrtl(ilmos(k),jlmos(k),l)=tbarcsgtl(k,l)
-        !tbargrtl (ilmos(k),jlmos(k),l)=tbarggtl (k,l)
-        !tbargsrtl(ilmos(k),jlmos(k),l)=tbargsgtl(k,l)
-        !thliqcrtl(ilmos(k),jlmos(k),l)=thliqcgtl(k,l)
-        !thliqgrtl(ilmos(k),jlmos(k),l)=thliqggtl(k,l)
-        !thicecrtl(ilmos(k),jlmos(k),l)=thicecgtl(k,l)
-        ctem_tile%tbaraccgat_t(k,l) = pa%tbarrtl(ilmos(k),jlmos(k),l)
-        ctem_tile%thliqacc_t(k,l)   = pa%thliqacc(ilmos(k),jlmos(k),l)
-        ctem_tile%thiceacc_t(k,l)   = pa%thiceacc(ilmos(k),jlmos(k),l)
-        ctem_tile%qfcacc_t(k,l)     = pa%qfcacc(ilmos(k),jlmos(k),l)
+        ilk = ilmos(k)
+        jlk = jlmos(k)
+        !tbarcrtl (ilk,jlk,l)=tbarcgtl (k,l)
+        !tbarcsrtl(ilk,jlk,l)=tbarcsgtl(k,l)
+        !tbargrtl (ilk,jlk,l)=tbarggtl (k,l)
+        !tbargsrtl(ilk,jlk,l)=tbargsgtl(k,l)
+        !thliqcrtl(ilk,jlk,l)=thliqcgtl(k,l)
+        !thliqgrtl(ilk,jlk,l)=thliqggtl(k,l)
+        !thicecrtl(ilk,jlk,l)=thicecgtl(k,l)
+        ctem_tile%tbaraccgat_t(k,l) = pa%tbarrtl(ilk,jlk,l)
+        ctem_tile%thliqacc_t(k,l)   = pa%thliqacc(ilk,jlk,l)
+        ctem_tile%thiceacc_t(k,l)   = pa%thiceacc(ilk,jlk,l)
+        ctem_tile%qfcacc_t(k,l)     = pa%qfcacc(ilk,jlk,l)
       end do
     end do
 
@@ -635,39 +668,54 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     fraction_month = float(iday - ndays_total) / float(ndays_in_month)
 
     do k=1,nml
-      vgat%lightng(k) = (1-fraction_month)*pa%lightrow(ilmos(k),month) + fraction_month*pa%lightrow(ilmos(k),month1)
+      ilk = ilmos(k)
+      vgat%lightng(k) = (1-fraction_month)*pa%lightrow(ilk,month) + fraction_month*pa%lightrow(ilk,month1)
     end do
 
     !-----------------------------------------------------------------------
 
-    class_rot%z0orrow = 0.   !< real, dimension(ilg) : Orographic roughness length \f$[m]\f$
-    class_rot%zsnlrot = 0.10 !< real, dimension(ilg,ntld) : Limiting snow depth \f$[m]\f$ 
-    class_rot%ggeorow = 0.   !< real, dimension(ilg) : Geothermal heat flux \f$[W/m2]\f$
+    clr%z0orrow = 0.   !< real, dimension(ilg) : Orographic roughness length \f$[m]\f$
+    clr%zsnlrot = 0.10 !< real, dimension(ilg,ntld) : Limiting snow depth \f$[m]\f$ 
+    clr%ggeorow = 0.   !< real, dimension(ilg) : Geothermal heat flux \f$[W/m2]\f$
 
     ! Tiled versions are required by CLASSIC.
     do m=1,ntld
-      vrot%popdin (:,m) = pa%popdrow(:)  !< population density \f$(people / km^2)\f$
-      vrot%co2conc(:,m) = co2row(:)      !< atmospheric CO2 concentration in ppm
+      vrot%popdin (il1:il2,m) = pa%popdrow(il1:il2)  !< population density \f$(people / km^2)\f$
+      vrot%nfertil (il1:il2,m) = pa%nferrow(il1:il2) !< nitrogen fertilizer \f$(g N m^{-2} cropland yr^{-1}\f$
+      vrot%ndeposit(il1:il2,m) = pa%ndeprow(il1:il2) !< nitrogen deposition \f$(g N m^{-2} yr^{-1}\f$
+      vrot%co2conc(il1:il2,m) = co2row(il1:il2)      !< atmospheric CO2 concentration in ppm
     end do
 
     ! Fraction of diffused radiation
     ! * find xdiffus that is used in the two-leaf photosynthesis
     ! * model based on diffused and total radiation.
 
-    where (pa%fsvrot+pa%fsirot > 0.0)
-      xdiffusrot=pa%fsfrot/(pa%fsvrot+pa%fsirot)
-    else where
-      xdiffusrot=0.0
-    end where
-    class_rot%xdiffus = xdiffusrot(:,1:ntld)     
+    do m = 1, ntld
+      do i = il1, il2
+         factadd = pa%fsvrot(i,m) + pa%fsirot(i,m)
+         if (factadd > 0.0) then
+            clr%xdiffus(i,m) = pa%fsfrot(i,m) / factadd
+         else
+            clr%xdiffus(i,m) = 0.0
+         end if
+      end do
+    end do
 
     ! * define surface emissivity over land.
     ! * this will be upgraded later !! !
-    class_gat%emisgat=1.
+    clg%emisgat=1.
 
     ! Find the daylength of this day. 
     do i=il1,il2
-      vrot%dayl(i) = findDaylength(real(iday),radj(i))
+      vrot%dayl(i) = findDaylength(real(iday), radj(i))
+      
+    ! Since (or rather because) dayl_max is currently not defined on the phys_arrays structure,
+    ! find the maximum daylength at this location for day 172 = June 21st - summer solstice.
+      if (clr%radjrow(i) > 0.) then
+        vrot%dayl_max(i) = findDaylength(172.0, radj(i)) ! following rest of code, radjrow is always given index of 1 offline.
+      else ! S. Hemi so do N.Hemi winter solstice Dec 21
+        vrot%dayl_max(i) = findDaylength(355.0, radj(i)) ! following rest of code, radjrow is always given index of 1 offline.
+      end if
     end do
 
     ! Note: Input PFT fractions are now yearly instead of monthly.
@@ -675,74 +723,109 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     if ( kount == kstart ) then
       ! Ensure that all PFT fractions are zero for surface rock/glacier.
       veg_mask = 1.0
-      where(pa%sandrot(:,:,1) < -2.5) veg_mask(:,:) = 0.0
+      where(pa%sandrot(il1:il2,:,1) < -2.5) veg_mask(il1:il2,:) = 0.0
       do i = 1,ictem
-        pa%prefrot(:,:,i) = pa%prefrot(:,:,i) * veg_mask(:,:)
-        pa%newfrot(:,:,i) = pa%newfrot(:,:,i) * veg_mask(:,:)
+        pa%prefrot(il1:il2,:,i) = pa%prefrot(il1:il2,:,i) * veg_mask(il1:il2,:)
+        pa%newfrot(il1:il2,:,i) = pa%newfrot(il1:il2,:,i) * veg_mask(il1:il2,:)
       end do
       vrot%fcancmx  = pa%prefrot
-      call initializeLandCover    
+      call initializeLandCover(vrot, clr)
+      !
+      !> Assign soil thermal and hydraulic properties on the basis of the
+      !! textural information read in for each of the soil layers.
+      call soilProperties(pa%porgrot, pa%thrrot, pa%thmrot, pa%birot, pa%psisrot, & 
+                          pa%grksrot, pa%thrarot, pa%hcpsrot, pa%tcsrot, pa%thfcrot, &
+                          pa%thlwrot, pa%psiwrot, pa%dlzwrot, pa%zbtwrot, &
+                          pa%algwvrot, pa%algwnrot, pa%algdvrot, pa%algdnrot, &
+                          clr%sandrot, clr%clayrot, clr%orgmrot, clr%socirot,  &
+                          clg%delz, clg%zbot, clr%sdeprot, isndrot, igdrrot, &
+                          ilg, ntld, il1, il2, ntld, ignd, vrot%ipeatland, &
+                          c_switch%KsatScalaron)
+      !                    
     else
-      class_rot%fcanrot = pa%fcanrot                  !< real, dimension(:,:,:) : 
-      vrot%fcancmx      = pa%fcancrot                 !< real, dimension(:,:,:) :
+      clr%fcanrot  = pa%fcanrot                    !< real, dimension(:,:,:) : 
+      vrot%fcancmx = pa%fcancrot                   !< real, dimension(:,:,:) :
+      vrot%pdd(il1:il2, :) = pa%pddrow(il1:il2, :) !< real, dimension(:) :
+      vrot%nvgbiomas_veg = pa%nvgbiomas_vegrow
+      vrot%lucemcom = pa%lucemcomrow
+      clr%actLyrThisYrROT(il1:il2, :) = pa%actLyrThisYrROT(il1:il2, :)
     end if
-    vrot%pfcancmx = pa%prefrot                        !< real, dimension(:,:,:) : 
-    vrot%nfcancmx = pa%newfrot                        !< real, dimension(:,:,:) : 
+    
+    vrot%pfcancmx = pa%prefrot                      !< real, dimension(:,:,:) : 
+    vrot%nfcancmx = pa%newfrot                      !< real, dimension(:,:,:) : 
+      !
+    clr%thprot   = pa%porgrot    
+    clr%thrrot   = pa%thrrot    
+    clr%thmrot   = pa%thmrot    
+    clr%birot    = pa%birot      
+    clr%psisrot  = pa%psisrot  
+    clr%grksrot  = pa%grksrot  
+    clr%thrarot  = pa%thrarot  
+    clr%hcpsrot  = pa%hcpsrot  
+    clr%tcsrot   = pa%tcsrot    
+    clr%thfcrot  = pa%thfcrot  
+    clr%thlwrot  = pa%thlwrot  
+    clr%psiwrot  = pa%psiwrot  
+    clr%dlzwrot  = pa%dlzwrot  
+    clr%zbtwrot  = pa%zbtwrot  
+    clr%algwvrot = pa%algwvrot
+    clr%algwnrot = pa%algwnrot
+    clr%algdvrot = pa%algdvrot
+    clr%algdnrot = pa%algdnrot
+    clr%isndrot(il1:il2, :, :) = isndrot(il1:il2, :, :)
+    clr%igdrrot(il1:il2, :)    = igdrrot(il1:il2, :)  
 
+    ! Set atmospheric trace gas concentrations
+    vrot%ch4conc = rmch4
     !***********************************************************************
     ! * Call CLASSIC.
     !***********************************************************************
   
-    call main_core_driver(il2,nml,nday,ncount,iday,lastDOY,leapnow,N)
+    call main_core_driver(clg, clr, vrot, vgat, ctem_tile, tracer, &
+                          il2,nml,nday,ncount,iday,lastDOY,leapnow,N)
 
-    if (ncount == nday) then
-
-      ! Reset mosaic accumulator arrays.
-      if (c_switch%ctem_on) call resetMosaicAccum
-
-      ! Determine the active layer depth and depth to the frozen water table.
-      ! This only occurs once per day since they don't change rapidly.
-      call findPermafrostVars(ntld, il2, iday)
-
-    end if
-  
     ! =================================================================================
     ! Assign CanAM variables to equivalent CLASSIC variables.
     ! =================================================================================
   
     ! Variables passed back out from CLASS.
   
-    pa%fcanrot = class_rot%fcanrot
-    pa%tgrot   = class_rot%TBARROT 
-    pa%thlqrot = class_rot%thlqrot 
-    pa%thicrot = class_rot%thicrot 
-    pa%tsfsrot = class_rot%tsfsrot 
-    pa%tpndrot = class_rot%tpndrot 
-    pa%zpndrot = class_rot%zpndrot 
-    pa%tbasrot = class_rot%tbasrot 
-    pa%tvrot   = class_rot%tcanrot 
-    pa%wvlrot  = class_rot%rcanrot 
-    pa%wvfrot  = class_rot%scanrot 
-    pa%ttrot   = class_rot%grorot  
-    pa%mvrot   = class_rot%cmairot 
-    pa%tavrot  = class_rot%tacrot  
-    pa%qavrot  = class_rot%qacrot  
-  
+    pa%fcanrot = clr%fcanrot
+    pa%tgrot(il1:il2,1:ntld,:) = clr%TBARROT(il1:il2,1:ntld,:) 
+    pa%thlqrot = clr%thlqrot 
+    pa%thicrot = clr%thicrot 
+    pa%tsfsrot = clr%tsfsrot 
+    pa%tpndrot = clr%tpndrot 
+    pa%zpndrot = clr%zpndrot 
+    pa%tbasrot = clr%tbasrot 
+    pa%tvrot   = clr%tcanrot 
+    pa%wvlrot  = clr%rcanrot 
+    pa%wvfrot  = clr%scanrot 
+    pa%ttrot   = clr%grorot  
+    pa%mvrot   = clr%cmairot 
+    pa%tavrot  = clr%tacrot  
+    pa%qavrot  = clr%qacrot  
 
-    pa%anrot(:,1:ntld)   = class_rot%albsrot 
-    pa%tnrot(:,1:ntld)   = class_rot%tsnorot 
-    pa%rhonrot(:,1:ntld) = class_rot%rhosrot 
-    pa%snorot(:,1:ntld)  = class_rot%snorot  
-    pa%gtrot(:,1:ntld)   = class_rot%gtrot
-    pa%wsnorot(:,1:ntld) = class_rot%wsnorot 
-    pa%refrot(:,1:ntld)  = class_rot%refrot  
-    pa%bcsnrot(:,1:ntld) = class_rot%bcsnrot 
-    pa%emisrot(:,1:ntld) = class_rot%emisrot
-    cdmrot(:,1:ntld)     = class_rot%cdmrot   
-    qgrot(:,1:ntld)      = class_rot%qgrot    
-    pa%hfsrot(:,1:ntld)  = class_rot%hfsrot   
-    pa%qfsrot(:,1:ntld)  = class_rot%qfsrot   
-    pa%fnrot(:,1:ntld)   = class_rot%fsnorot  
+    pa%anrot(il1:il2,1:ntld)   = clr%albsrot(il1:il2,1:ntld) 
+    pa%tnrot(il1:il2,1:ntld)   = clr%tsnorot(il1:il2,1:ntld) 
+    pa%rhonrot(il1:il2,1:ntld) = clr%rhosrot(il1:il2,1:ntld) 
+    pa%snorot(il1:il2,1:ntld)  = clr%snorot (il1:il2,1:ntld) 
+    pa%gtrot(il1:il2,1:ntld)   = clr%gtrot  (il1:il2,1:ntld)
+    pa%wsnorot(il1:il2,1:ntld) = clr%wsnorot(il1:il2,1:ntld) 
+    pa%refrot(il1:il2,1:ntld)  = clr%refrot (il1:il2,1:ntld) 
+
+    ! CLASSIC does not have a tiled version of bcsn.
+    do m=1,ntld
+      pa%bcsnrot(il1:il2,m) = clr%bcsnrow(il1:il2)
+    end do
+
+    pa%emisrot(il1:il2,1:ntld) = clr%emisrot(il1:il2,1:ntld)
+    cdmrot(il1:il2,1:ntld)     = clr%cdmrot (il1:il2,1:ntld)  
+    qgrot(il1:il2,1:ntld)      = clr%qgrot  (il1:il2,1:ntld)  
+    pa%hfsrot(il1:il2,1:ntld)  = clr%hfsrot (il1:il2,1:ntld)  
+    pa%qfsrot(il1:il2,1:ntld)  = clr%qfsrot (il1:il2,1:ntld)  
+    pa%fnrot(il1:il2,1:ntld)   = clr%fsnorot(il1:il2,1:ntld)
+    pa%actLyrThisYrROT(il1:il2,:) = clr%actLyrThisYrROT(il1:il2, :)
   
     ! Variables scattered out from CTEM.
   
@@ -782,14 +865,20 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     pa%fcancrot   = vrot%fcancmx
     pa%prefrot    = vrot%pfcancmx 
     pa%newfrot    = vrot%nfcancmx
-  
+    pa%lmaxtrow   = vrot%lmaxt
+    pa%smaxtrow   = vrot%smaxt
+    pa%rmaxtrow   = vrot%rmaxt
+    pa%nvgbiomas_vegrow = vrot%nvgbiomas_veg
+    pa%pddrow(il1:il2, :)   = vrot%pdd(il1:il2, :)
+    pa%lucemcomrow = vrot%lucemcom
+    
     ! Variables in CLASSIC restart file:
   
-    pa%maxAnnActLyrrot      = class_rot%maxAnnualActLyrROT
-    pa%anndefctrot          = vrot%anndefct
-    pa%annpcprot            = vrot%annpcp
-    pa%aridityrot           = vrot%aridity
-    pa%annsrplsrot          = vrot%annsrpls
+    pa%maxAnnActLyrrot      = clr%maxAnnualActLyrROT
+    pa%anndefctrow          = vrot%anndefct
+    pa%annpcprow            = vrot%annpcp
+    pa%aridityrow           = vrot%aridity
+    pa%annsrplsrow          = vrot%annsrpls
     pa%bnf_antrot           = vrot%bnf_ant
     pa%bnf_natrot           = vrot%bnf_nat
     pa%gleafmas_nsrot       = vrot%gleafmas_ns
@@ -803,10 +892,10 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     pa%soilcmasrot          = vrot%soilcmas
     pa%stemmass_nsrot       = vrot%stemmass_ns
     pa%stemmass_srot        = vrot%stemmass_s
-    pa%defctmonrot          = vrot%defctmon
+    pa%defctmonrow          = vrot%defctmon
     pa%dmossrot             = vrot%dmoss
-    pa%dryseason_lenrot     = vrot%dry_season_length
-    pa%gdd5rot              = vrot%gdd5
+    pa%dryseason_lenrow     = vrot%dry_season_length
+    pa%gdd5row              = vrot%gdd5
     pa%colddays_harvrot     = vrot%colddays_harvest
     pa%colddays_lfalrot     = vrot%colddays_leaffall
     pa%flhrloss_nsrot       = vrot%flhrloss_ns
@@ -825,9 +914,9 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     pa%soilnmasrot          = vrot%soilnmas
     pa%nstemmass_nsrot      = vrot%nstemmass_ns
     pa%nstemmass_srot       = vrot%nstemmass_s
-    pa%srplsmonrot          = vrot%srplsmon
-    pa%tcoldmrot            = vrot%tcoldm
-    pa%twarmmrot            = vrot%twarmm
+    pa%srplsmonrow          = vrot%srplsmon
+    pa%tcoldmrow            = vrot%tcoldm
+    pa%twarmmrow            = vrot%twarmm
     pa%tracBLeafMassrot     = tracer%BLeafMassrot
     pa%tracGLeafMassrot     = tracer%GLeafMassrot
     pa%tracLitrMassrot      = tracer%LitrMassrot
@@ -841,53 +930,59 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     ! FLAG: old variables commented out and new ones need to be defined in phys_arrays.
   
     do k=1,nml
-      pa%fsinacc(ilmos(k),jlmos(k))       = vgat%fsinacc_gat(k)
-      pa%flinacc(ilmos(k),jlmos(k))       = vgat%flinacc_gat(k)
-      pa%flutacc(ilmos(k),jlmos(k))       = vgat%flutacc_gat(k)
-      pa%preacc(ilmos(k),jlmos(k))        = vgat%preacc_gat(k)
-      pa%altotcount(ilmos(k),jlmos(k))    = vgat%altotcount_ctm(k)
-      pa%altotacc(ilmos(k),jlmos(k))      = vgat%altotacc_gat(k)
+      ilk = ilmos(k)
+      jlk = jlmos(k)
+      pa%fsinacc(ilk,jlk)       = vgat%fsinacc_gat(k)
+      pa%flinacc(ilk,jlk)       = vgat%flinacc_gat(k)
+      pa%flutacc(ilk,jlk)       = vgat%flutacc_gat(k)
+      pa%preacc(ilk,jlk)        = vgat%preacc_gat(k)
+      pa%altotcount(ilk,jlk)    = vgat%altotcount_ctm(k)
+      pa%altotacc(ilk,jlk)      = vgat%altotacc_gat(k)
   
-      !tcanortl(ilmos(k),jlmos(k)) = tcanogtl  (k)
-      !tcansrtl(ilmos(k),jlmos(k)) = tcansgtl  (k) 
-      pa%tartl(ilmos(k),jlmos(k))         = ctem_tile%taaccgat_t(k)
-      pa%fsnowrtl(ilmos(k),jlmos(k))      = ctem_tile%fsnowacc_t(k)
-      pa%vvacc(ilmos(k),jlmos(k))         = ctem_tile%vvaccgat_t(k)
-      pa%uvacc(ilmos(k),jlmos(k))         = ctem_tile%uvaccgat_t(k)
-      pa%cflux_gaacc(ilmos(k),jlmos(k))   = ctem_tile%cflux_gaacc_t(k)
-      pa%ustarbs_gaacc(ilmos(k),jlmos(k)) = ctem_tile%ustarbs_gaacc_t(k)
-      pa%rofbacc(ilmos(k),jlmos(k))       = ctem_tile%rofbacc_t(k)
+      !tcanortl(ilk,jlk) = tcanogtl  (k)
+      !tcansrtl(ilk,jlk) = tcansgtl  (k) 
+      pa%tartl(ilk,jlk)         = ctem_tile%taaccgat_t(k)
+      pa%fsnowrtl(ilk,jlk)      = ctem_tile%fsnowacc_t(k)
+      pa%vvacc(ilk,jlk)         = ctem_tile%vvaccgat_t(k)
+      pa%uvacc(ilk,jlk)         = ctem_tile%uvaccgat_t(k)
+      pa%cflux_gaacc(ilk,jlk)   = ctem_tile%cflux_gaacc_t(k)
+      pa%ustarbs_gaacc(ilk,jlk) = ctem_tile%ustarbs_gaacc_t(k)
+      pa%rofbacc(ilk,jlk)       = ctem_tile%rofbacc_t(k)
   
       ! Peatland related.
-      pa%anmossac(ilmos(k),jlmos(k))      = ctem_tile%anmossac_t(k)
-      pa%rmlmossac(ilmos(k),jlmos(k))     = ctem_tile%rmlmossac_t(k)
-      pa%gppmossac(ilmos(k),jlmos(k))     = ctem_tile%gppmossac_t(k)
+      pa%anmossac(ilk,jlk)      = ctem_tile%anmossac_t(k)
+      pa%rmlmossac(ilk,jlk)     = ctem_tile%rmlmossac_t(k)
+      pa%gppmossac(ilk,jlk)     = ctem_tile%gppmossac_t(k)
     end do
   
     do l=1,ictem
       do k=1,nml
-        !ancsrtl  (ilmos(k),jlmos(k),l)=ancsgtl(k,l)
-        !ancgrtl  (ilmos(k),jlmos(k),l)=ancggtl(k,l)
-        !rmlcsrtl (ilmos(k),jlmos(k),l)=rmlcsgtl(k,l)
-        !rmlcgrtl (ilmos(k),jlmos(k),l)=rmlcggtl(k,l)
-        pa%ancgvgac(ilmos(k),jlmos(k),l) = ctem_tile%ancgvgac_t(k,l)
-        pa%rmlcgvga(ilmos(k),jlmos(k),l) = ctem_tile%rmlcgvga_t(k,l)
+        ilk = ilmos(k)
+        jlk = jlmos(k)
+        !ancsrtl  (ilk,jlk,l)=ancsgtl(k,l)
+        !ancgrtl  (ilk,jlk,l)=ancggtl(k,l)
+        !rmlcsrtl (ilk,jlk,l)=rmlcsgtl(k,l)
+        !rmlcgrtl (ilk,jlk,l)=rmlcggtl(k,l)
+        pa%ancgvgac(ilk,jlk,l) = ctem_tile%ancgvgac_t(k,l)
+        pa%rmlcgvga(ilk,jlk,l) = ctem_tile%rmlcgvga_t(k,l)
       end do
     end do
   
     do l=1,ignd
       do k=1,nml
-        !tbarcrtl (ilmos(k),jlmos(k),l)=tbarcgtl (k,l)
-        !tbarcsrtl(ilmos(k),jlmos(k),l)=tbarcsgtl(k,l)
-        !tbargrtl (ilmos(k),jlmos(k),l)=tbarggtl (k,l)
-        !tbargsrtl(ilmos(k),jlmos(k),l)=tbargsgtl(k,l)
-        !thliqcrtl(ilmos(k),jlmos(k),l)=thliqcgtl(k,l)
-        !thliqgrtl(ilmos(k),jlmos(k),l)=thliqggtl(k,l)
-        !thicecrtl(ilmos(k),jlmos(k),l)=thicecgtl(k,l)
-        pa%tbarrtl(ilmos(k),jlmos(k),l)  = ctem_tile%tbaraccgat_t(k,l)
-        pa%thliqacc(ilmos(k),jlmos(k),l) = ctem_tile%thliqacc_t(k,l)
-        pa%thiceacc(ilmos(k),jlmos(k),l) = ctem_tile%thiceacc_t(k,l)
-        pa%qfcacc(ilmos(k),jlmos(k),l)   = ctem_tile%qfcacc_t(k,l)
+        ilk = ilmos(k)
+        jlk = jlmos(k)
+        !tbarcrtl (ilk,jlk,l)=tbarcgtl (k,l)
+        !tbarcsrtl(ilk,jlk,l)=tbarcsgtl(k,l)
+        !tbargrtl (ilk,jlk,l)=tbarggtl (k,l)
+        !tbargsrtl(ilk,jlk,l)=tbargsgtl(k,l)
+        !thliqcrtl(ilk,jlk,l)=thliqcgtl(k,l)
+        !thliqgrtl(ilk,jlk,l)=thliqggtl(k,l)
+        !thicecrtl(ilk,jlk,l)=thicecgtl(k,l)
+        pa%tbarrtl(ilk,jlk,l)  = ctem_tile%tbaraccgat_t(k,l)
+        pa%thliqacc(ilk,jlk,l) = ctem_tile%thliqacc_t(k,l)
+        pa%thiceacc(ilk,jlk,l) = ctem_tile%thiceacc_t(k,l)
+        pa%qfcacc(ilk,jlk,l)   = ctem_tile%qfcacc_t(k,l)
       end do
     end do
     !
@@ -896,15 +991,11 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     !     *        over saverad or other saving intervals, since
     !     *        these are zeroed out after saving !
     !
-    pa%wtabrow=0. ; ilmorow=0.    ; pa%hblrow=0.  ; uerow=0.
+    pa%wtabrow=0. ; pa%hblrow=0.  ; 
     pa%tgrow=0.   ; pa%zpndrow=0. ; pa%tbasrow=0.
     pa%tvrow=0.   ; pa%wvlrow=0.  ; pa%wvfrow=0.
     pa%ttrow=0.   ; pa%mvrow=0.   ; pa%wsnorow=0.
     pa%wgfrow=0.  ; pa%wglrow=0.  ; pa%dzgrow=0.  ; pa%porgrow=0.  ; pa%fcaprow=0.
-    bsfrac=0.     ; smfrac=0.     ; gtrowbs=0.    ; vmodsbs=0.
-    ustarbs=0.    ; cdml=0.
-    fcanrow=0.    ; lnz0row=0.
-    fcrol=0.      ; fgrol=0.      ; fcsrol=0.     ; fgsrol=0.
     !
     !-----------------------------------------------------------------------
     !  * Zero out gathered variables.
@@ -916,126 +1007,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     !
     pa%qfnrol=0.0 ; pa%qfvfrol=0.0
 
-    ! Associate shorter names to variables defined in derived types.
-    ! FLAG: Consider associating a shorter name for the derived type
-    ! and eliminate this section entirely.
-
-    associate( &
-      thlqgat => class_gat%thlqgat,                 & !< real, dimension(:,:) : volumetric liquid water content of soil layers \f$[m^3 m^{-3} ]\f$ 
-      thicgat => class_gat%thicgat,                 & !< real, dimension(:,:) : volumetric frozen water content of soil layers \f$[m^3 m^{-3} ]\f$ 
-      fngat   => class_gat%fsnogat,                 & !< real, dimension(:) :   diagnosed fractional snow coverage [ ] 
-      snogat  => class_gat%snogat,                  & !< real, dimension(:) :   mass of snow pack [kg m^{-2} ]\f$ 
-      gtgat   => class_gat%gtgat,                   & !< real, dimension(:) :   diagnosed effective surface black-body temperature [k] 
-      gflxgat => class_gat%gflxgat,                 & !< real, dimension(:,:) : heat conduction between soil layers \f$[w m^{-2} ]\f$ 
-      gsnogat => class_gat%gsnow,                   & !< real, dimension(:) :   diagnostic heat flux at snow surface for use in cccma black carbon deposition scheme \f$[w m^{-2}]\f$ 
-      sfcubsgat  => class_gat%sfcubs,               & !< real, dimension(:) : 
-      sfcvbsgat  => class_gat%sfcvbs,               & !< real, dimension(:) : 
-      gtrowbsgat => class_gat%gtbs,                 & !< real, dimension(:) : 
-      ustarbsgat => class_gat%ustarbs,              & !< real, dimension(:) : 
-      fcangat => class_gat%fcangat,                 & !< real, dimension(:,:) : maximum fractional coverage of modelled area by vegetation category [ ] 
-      lnz0gat => class_gat%lnz0gat,                 & !< real, dimension(:,:) : natural logarithm of maximum roughness length of vegetation category [ ] 
-      porggat => class_gat%thpgat,                  & !< real, dimension(:,:) : pore volume in soil layer \f$[m^3 m^{-3} ]\f$ 
-      dlzwgat => class_gat%dlzwgat,                 & !< real, dimension(:,:) : permeable thickness of soil layer [m] 
-      thfcgat => class_gat%thfcgat,                 & !< real, dimension(:,:) : field capacity \f$[m^3 m^{-3} ]\f$ 
-      gustgat => class_gat%gustgat,                 & !< real, dimension(:) : 
-  
-      cdhgat  => class_gat%cdhgat,                  & !< real, dimension(:) : surface drag coefficient for heat [ ] 
-      cdmgat  => class_gat%cdmgat,                  & !< real, dimension(:) : surface drag coefficient for momentum [ ] 
-      hfsgat  => class_gat%hfsgat,                  & !< real, dimension(:) : diagnosed total surface sensible heat flux over modelled area \f$[w m^{-2} ]\f$ 
-      tfxgat  => class_gat%tfxgat,                  & !< real, dimension(:) : product of surface drag coefficient, wind speed and surface-air temperature difference \f$[k m s^{-1} ]\f$ 
-      hflgat  => class_gat%qevpgat,                 & !< real, dimension(:) : diagnosed total surface latent heat flux over modelled area \f$[w m^{-2} ]\f$ 
-      qfsgat  => class_gat%qfsgat,                  & !< real, dimension(:) : diagnosed total surface water vapour flux over modelled area \f$[kg m^{-2} s^{-1} ]\f$ 
-      qfxgat  => class_gat%qfxgat,                  & !< real, dimension(:) : product of surface drag coefficient, wind speed and surface-air specific humidity difference \f$[m s^{-1} ]\f$ 
-      petgat  => class_gat%petgat,                  & !< real, dimension(:) : diagnosed potential evapotranspiration \f$[kg m^{-2} s^{-1} ]\f$ 
-      gagat   => class_gat%gagat,                   & !< real, dimension(:) : diagnosed product of drag coefficient and wind speed over modelled area \f$[m s^{-1} ]\f$ 
-      efgat   => class_gat%efgat,                   & !< real, dimension(:) : evaporation efficiency at ground surface [ ] 
-      qggat   => class_gat%qggat,                   & !< real, dimension(:) : diagnosed surface specific humidity \f$[kg kg^{-1} ]\f$ 
-      sfctgat => class_gat%sfctgat,                 & !< real, dimension(:) : diagnosed screen-level air temperature [k] 
-      sfcugat => class_gat%sfcugat,                 & !< real, dimension(:) : diagnosed anemometer-level zonal wind \f$[m s^{-1} ]\f$ 
-      sfcvgat => class_gat%sfcvgat,                 & !< real, dimension(:) : diagnosed anemometer-level meridional wind \f$[m s^{-1} ]\f$ 
-      sfcqgat => class_gat%sfcqgat,                 & !< real, dimension(:) : diagnosed screen-level specific humidity \f$[kg kg^{-1} ]\f$ 
-      sfchgat => class_gat%sfrhgat,                 & !< real, dimension(:) : 
-      fsgvgat => class_gat%fsgvgat,                 & !< real, dimension(:) : diagnosed net shortwave radiation on vegetation canopy \f$[w m^{-2} ]\f$ 
-      fsgngat => class_gat%fsgsgat,                 & !< real, dimension(:) : diagnosed net shortwave radiation at snow surface \f$[w m^{-2} ]\f$ 
-      fsgggat => class_gat%fsgggat,                 & !< real, dimension(:) : diagnosed net shortwave radiation at soil surface \f$[w m^{-2} ]\f$ 
-      flgvgat => class_gat%flgvgat,                 & !< real, dimension(:) : diagnosed net longwave radiation on vegetation canopy \f$[w m^{-2} ]\f$ 
-      flgngat => class_gat%flgsgat,                 & !< real, dimension(:) : diagnosed net longwave radiation at snow surface \f$[w m^{-2} ]\f$ 
-      flgggat => class_gat%flgggat,                 & !< real, dimension(:) : diagnosed net longwave radiation at soil surface \f$[w m^{-2} ]\f$ 
-      hfsvgat => class_gat%hfscgat,                 & !< real, dimension(:) : diagnosed sensible heat flux on vegetation canopy \f$[w m^{-2} ]\f$ 
-      hfsngat => class_gat%hfssgat,                 & !< real, dimension(:) : diagnosed sensible heat flux at snow surface \f$[w m^{-2} ]\f$ 
-      hfsggat => class_gat%hfsggat,                 & !< real, dimension(:) : diagnosed sensible heat flux at soil surface \f$[w m^{-2} ]\f$ 
-      hflvgat => class_gat%hevcgat,                 & !< real, dimension(:) : diagnosed latent heat flux on vegetation canopy \f$[w m^{-2} ]\f$ 
-      hflngat => class_gat%hevsgat,                 & !< real, dimension(:) : diagnosed latent heat flux at snow surface \f$[w m^{-2} ]\f$ 
-      hflggat => class_gat%hevggat,                 & !< real, dimension(:) : diagnosed latent heat flux at soil surface \f$[w m^{-2} ]\f$ 
-      hmfvgat => class_gat%hmfcgat,                 & !< real, dimension(:) : diagnosed energy associated with phase change of water on vegetation \f$[w m^{-2} ]\f$ 
-      hmfngat => class_gat%hmfngat,                 & !< real, dimension(:) : diagnosed energy associated with phase change of water in snow pack \f$[w m^{-2} ]\f$ 
-      hfcngat => class_gat%htcsgat,                 & !< real, dimension(:) : diagnosed internal energy change of snow pack due to conduction and/or change in mass \f$[w m^{-2} ]\f$ 
-      pivfgat => class_gat%pcfcgat,                 & !< real, dimension(:) : diagnosed frozen precipitation intercepted by vegetation \f$[kg m^{-2} s^{-1} ]\f$ 
-      pivlgat => class_gat%pclcgat,                 & !< real, dimension(:) : diagnosed liquid precipitation intercepted by vegetation \f$[kg m^{-2} s^{-1} ]\f$ 
-      pingat  => class_gat%pcpngat,                 & !< real, dimension(:) : diagnosed precipitation incident on snow pack \f$[kg m^{-2} s^{-1} ]\f$ 
-      piggat  => class_gat%pcpggat,                 & !< real, dimension(:) : diagnosed precipitation incident on ground \f$[kg m^{-2} s^{-1} ]\f$ 
-      qfggat  => class_gat%qfggat,                  & !< real, dimension(:) : diagnosed water vapour flux from ground \f$[kg m^{-2} s^{-1} ]\f$ 
-      qfngat  => class_gat%qfngat,                  & !< real, dimension(:) : diagnosed water vapour flux from snow pack \f$[kg m^{-2} s^{-1} ]\f$ 
-      qfvlgat => class_gat%qfclgat,                 & !< real, dimension(:) : diagnosed vapour flux from liquid water on vegetation \f$[kg m^{-2} s^{-1} ]\f$ 
-      qfvfgat => class_gat%qfcfgat,                 & !< real, dimension(:) : diagnosed vapour flux from frozen water on vegetation \f$[kg m^{-2} s^{-1} ]\f$ 
-      rofgat  => class_gat%rofgat,                  & !< real, dimension(:) : total runoff from soil \f$[kg m^{-2} s^{-1} ]\f$ 
-      rofogat => class_gat%rofogat,                 & !< real, dimension(:) : overland flow from top of soil column \f$[kg m^{-2} s^{-1} ]\f$ 
-      rofsgat => class_gat%rofsgat,                 & !< real, dimension(:) : interflow from sides of soil column \f$[kg m^{-2} s^{-1} ]\f$ 
-      rofbgat => vgat%rofb,                         & !< real, dimension(:) : base flow from bottom of soil column \f$[kg m^{-2} s^{-1} ]\f$
-      rofvgat => class_gat%rofcgat,                 & !< real, dimension(:) : liquid/frozen water runoff from vegetation \f$[kg m^{-2} s^{-1} ]\f$ 
-      rofngat => class_gat%rofngat,                 & !< real, dimension(:) : liquid water runoff from snow pack \f$[kg m^{-2} s^{-1} ]\f$ 
-      rovggat => class_gat%rovggat,                 & !< real, dimension(:) : diagnosed liquid/frozen water runoff from vegetation to ground surface \f$[kg m^{-2} s^{-1} ]\f$ 
-      wtrvgat => class_gat%wtrcgat,                 & !< real, dimension(:) : diagnosed residual water transferred off the vegetation canopy \f$[kg m^{-2} s^{-1} ]\f$ 
-      wtrngat => class_gat%wtrsgat,                 & !< real, dimension(:) : diagnosed residual water transferred into or out of the snow pack \f$[kg m^{-2} s^{-1} ]\f$ 
-      wtrggat => class_gat%wtrggat,                 & !< real, dimension(:) : diagnosed residual water transferred into or out of the soil \f$[kg m^{-2} s^{-1} ]\f$ 
-      drgat   => class_gat%drgat,                   & !< real, dimension(:) : surface drag coefficient under neutral stability [ ] 
-      wtabgat => class_gat%wtableGAT,               & !< real, dimension(:) : Depth of water table in soil [m] 
-      ilmogat => class_gat%ilmogat,                 & !< real, dimension(:) : inverse of monin-obukhov roughness length \f$(m^{-1} ]\f$ 
-      uegat   => class_gat%uegat,                   & !< real, dimension(:) : friction velocity of air \f$[m s^{-1} ]\f$ 
-      hblgat  => class_gat%hblgat,                  & !< real, dimension(:) : height of the atmospheric boundary layer [m] 
-      zngat   => class_gat%zsnow,                   & !< real, dimension(:) : depth of snow pack \f$[m] (z_s)\f$ 
-  
-      fsggat  => class_gat%fsggat,                  & !< real, dimension(:) : 
-      flggat  => class_gat%flggat,                  & !< real, dimension(:) : 
-      hmfggat => class_gat%hmfggat,                 & !< real, dimension(:,:) : diagnosed energy associated with phase change of water in soil layers \f$[w m^{-2} ]\f$ 
-      hfcggat => class_gat%htcgat,                  & !< real, dimension(:,:) : diagnosed internal energy change of soil layer due to conduction and/or change in mass \f$[w m^{-2} ]\f$ 
-      qfvggat => class_gat%qfcgat,                  & !< real, dimension(:,:) : diagnosed vapour flux from transpiration over modelled area \f$[w m^{-2} ]\f$ 
-  
-      fc      => class_gat%fc,                      & !< real, dimension(:) : 
-      fg      => class_gat%fg,                      & !< real, dimension(:) : 
-      fcs     => class_gat%fcs,                     & !< real, dimension(:) : 
-      fgs     => class_gat%fgs,                     & !< real, dimension(:) : 
-      fsvf    => class_gat%fsvf,                    & !< real, dimension(:) : 
-      fsvfs   => class_gat%fsvfs,                   & !< real, dimension(:) : 
-      altg    => class_gat%altg,                    & !< real, dimension(:,:) :
-  
-      fcancgat => vgat%fcancmx,                     & !< real, dimension(:,:) : 
-      cveggat  => vgat%vgbiomas,                    & !< real, dimension(:) :
-      cdebgat  => vgat%gavgltms,                    & !< real, dimension(:) :
-      chumgat  => vgat%gavgscms,                    & !< real, dimension(:) :
-      claigat  => vgat%gavglai,                     & !< real, dimension(:) :
-      cfnpgat  => vgat%npp,                         & !< real, dimension(:) :
-      cfnegat  => vgat%nep,                         & !< real, dimension(:) :
-      cfrvgat  => vgat%autores,                     & !< real, dimension(:) :
-      cfgpgat  => vgat%gpp,                         & !< real, dimension(:) :
-      cfnbgat  => vgat%nbp,                         & !< real, dimension(:) :
-      cffvgat  => vgat%dstcemls,                    & !< real, dimension(:) :
-      cffdgat  => vgat%dstcemls3,                   & !< real, dimension(:) :
-      cflvgat  => vgat%lucemcom,                    & !< real, dimension(:) :
-      cfldgat  => vgat%lucltrin,                    & !< real, dimension(:) :
-      cflhgat  => vgat%lucsocin,                    & !< real, dimension(:) :
-      cbrngat  => vgat%burnfrac,                    & !< real, dimension(:) :
-      cfrhgat  => vgat%socres,                      & !< real, dimension(:) :
-      cfhtgat  => vgat%humiftrs,                    & !< real, dimension(:) :
-      cflfgat  => vgat%litrfall,                    & !< real, dimension(:) :
-      cfrdgat  => vgat%litres,                      & !< real, dimension(:) :
-      cfrggat  => vgat%rg,                          & !< real, dimension(:) :
-      cfrmgat  => vgat%rm,                          & !< real, dimension(:) :
-      ch4hgat  => vgat%ch4WetSpec,                  & !< real, dimension(:) :
-      wfragat  => vgat%wetfdyn,                     & !< real, dimension(:) :
-      cw1dgat  => vgat%ch4WetDyn                    & !< real, dimension(:) :
-    )
-
     !--------------------------------------------------------------------
     !        * set clear-sky and all-sky albedoes to "ALTG".
     !        * this may also get upgraded later !! !
@@ -1043,8 +1014,10 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     ! FLAG: not available from CLASSIC, adapted from classs/class_ctem.
     do ib=1,nbs
       do k=1,nml
-        pa%salbrot(ilmos(k),jlmos(k),ib)=altg(k,ib)
-        pa%csalrot(ilmos(k),jlmos(k),ib)=altg(k,ib)
+        ilk = ilmos(k)
+        jlk = jlmos(k)
+        pa%salbrot(ilk,jlk,ib)=clg%altg(k,ib)
+        pa%csalrot(ilk,jlk,ib)=clg%altg(k,ib)
       end do
     end do
     !
@@ -1055,7 +1028,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       ! FLAG: these need to be mapped.
       !cfnlgat=0.  ; cfnsgat=0.  ; cfnrgat=0. ; ch4ngat=0.  ; cw2dgat=0. 
       !
-      fcolgat=0.
          
       pa%cvegrow=0.  ; pa%cdebrow=0.  ; pa%chumrow=0.
       pa%clairow=0.
@@ -1065,163 +1037,151 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       !     additional cmip6 ctem output variables
       !     name in code        cmip6 name
       !
-          pa%brfrrow=0.          ! baresoilfrac
-          pa%c3crrow=0.          ! cropfracc3
-          pa%c4crrow=0.          ! cropfracc4
-          pa%crpfrow=0.          ! cropfrac
-          pa%c3grrow=0.          ! grassfracc3
-          pa%c4grrow=0.          ! grassfracc4
-          pa%grsfrow=0.          ! grassfrac
-          pa%bdtfrow=0.          ! treefracbdldcd
-          pa%betfrow=0.          ! treefracbdlevg
-          pa%ndtfrow=0.          ! treefracndldcd
-          pa%netfrow=0.          ! treefracndlevg
-          pa%treerow=0.          ! treefrac
-          pa%vegfrow=0.          ! vegfrac
-          pa%c3pfrow=0.          ! c3pftfrac
-          pa%c4pfrow=0.          ! c4pftfrac
+      pa%brfrrow=0.          ! baresoilfrac
+      pa%c3crrow=0.          ! cropfracc3
+      pa%c4crrow=0.          ! cropfracc4
+      pa%crpfrow=0.          ! cropfrac
+      pa%c3grrow=0.          ! grassfracc3
+      pa%c4grrow=0.          ! grassfracc4
+      pa%grsfrow=0.          ! grassfrac
+      pa%bdtfrow=0.          ! treefracbdldcd
+      pa%betfrow=0.          ! treefracbdlevg
+      pa%ndtfrow=0.          ! treefracndldcd
+      pa%netfrow=0.          ! treefracndlevg
+      pa%treerow=0.          ! treefrac
+      pa%vegfrow=0.          ! vegfrac
+      pa%c3pfrow=0.          ! c3pftfrac
+      pa%c4pfrow=0.          ! c4pftfrac
   
-          pa%clndrow=0.          ! cland
+      pa%clndrow=0.          ! cland
   
-          pa%cfgprol=0.0
-          pa%cfrvrol=0.0
-          pa%cfrhrol=0.0
-          pa%cfrdrol=0.0
-    !
-    do k=1,nml
-      fcolgat(k) = -1.0*cfnbgat(k)*1.e-6
-    end do
-    !
-    !   * calculate the diagnostic output results.
-    !   * first, determine the number of timesteps to normalize with.
-    !   * for now, the ctem fields are only calculated once per
-    !   * day, so savectm=1. if we change this later to calculate and
-    !   * save every timestep, we need to change to savectm=savebeg.
-    !
-    !savectm=savebeg
-    savectm=1.
-    !
-    do k=1,nml
-      if (pa%flndrow(ilmos(k))>0.) then
-        farea=pa%farerot(ilmos(k),jlmos(k))/pa%flndrow(ilmos(k))
-      else
-        farea=0.
-      end if
-    !
-      pa%cvegrow(ilmos(k))=pa%cvegrow(ilmos(k))+cveggat(k)*farea
-      pa%cdebrow(ilmos(k))=pa%cdebrow(ilmos(k))+cdebgat(k)*farea
-      pa%chumrow(ilmos(k))=pa%chumrow(ilmos(k))+chumgat(k)*farea
-      pa%clairow(ilmos(k))=pa%clairow(ilmos(k))+claigat(k)*farea
-      pa%cfnprow(ilmos(k))=pa%cfnprow(ilmos(k))+cfnpgat(k)*farea*savectm
-      pa%cfnerow(ilmos(k))=pa%cfnerow(ilmos(k))+cfnegat(k)*farea*savectm
-      pa%cfrvrow(ilmos(k))=pa%cfrvrow(ilmos(k))+cfrvgat(k)*farea*savectm
-      pa%cfgprow(ilmos(k))=pa%cfgprow(ilmos(k))+cfgpgat(k)*farea*savectm
-      pa%cfnbrow(ilmos(k))=pa%cfnbrow(ilmos(k))+cfnbgat(k)*farea*savectm
-      pa%cffvrow(ilmos(k))=pa%cffvrow(ilmos(k))+cffvgat(k)*farea*savectm
-      pa%cffdrow(ilmos(k))=pa%cffdrow(ilmos(k))+cffdgat(k)*farea*savectm
-      pa%cflvrow(ilmos(k))=pa%cflvrow(ilmos(k))+cflvgat(k)*farea*savectm
-      pa%cfldrow(ilmos(k))=pa%cfldrow(ilmos(k))+cfldgat(k)*farea*savectm
-      pa%cflhrow(ilmos(k))=pa%cflhrow(ilmos(k))+cflhgat(k)*farea*savectm
-      pa%cbrnrow(ilmos(k))=pa%cbrnrow(ilmos(k))+cbrngat(k)*farea*savectm
-      pa%cfrhrow(ilmos(k))=pa%cfrhrow(ilmos(k))+cfrhgat(k)*farea*savectm
-      pa%cfhtrow(ilmos(k))=pa%cfhtrow(ilmos(k))+cfhtgat(k)*farea*savectm
-      pa%cflfrow(ilmos(k))=pa%cflfrow(ilmos(k))+cflfgat(k)*farea*savectm
-      pa%cfrdrow(ilmos(k))=pa%cfrdrow(ilmos(k))+cfrdgat(k)*farea*savectm
-      pa%cfrgrow(ilmos(k))=pa%cfrgrow(ilmos(k))+cfrggat(k)*farea*savectm
-      pa%cfrmrow(ilmos(k))=pa%cfrmrow(ilmos(k))+cfrmgat(k)*farea*savectm
-
-      ! gat variables need to be mapped
-      !pa%cvglrow(ilmos(k))=pa%cvglrow(ilmos(k))+cvglgat(k)*farea
-      !pa%cvgsrow(ilmos(k))=pa%cvgsrow(ilmos(k))+cvgsgat(k)*farea
-      !pa%cvgrrow(ilmos(k))=pa%cvgrrow(ilmos(k))+cvgrgat(k)*farea
-      !pa%cfnlrow(ilmos(k))=pa%cfnlrow(ilmos(k))+cfnlgat(k)*farea*savectm
-      !pa%cfnsrow(ilmos(k))=pa%cfnsrow(ilmos(k))+cfnsgat(k)*farea*savectm
-      !pa%cfnrrow(ilmos(k))=pa%cfnrrow(ilmos(k))+cfnrgat(k)*farea*savectm
-      !pa%ch4nrow(ilmos(k))=pa%ch4nrow(ilmos(k))+ch4ngat(k)*farea*savectm
-      !pa%cw2drow(ilmos(k))=pa%cw2drow(ilmos(k))+cw2dgat(k)*farea*savectm
-
-      pa%ch4hrow(ilmos(k))=pa%ch4hrow(ilmos(k))+ch4hgat(k)*farea*savectm
-      pa%wfrarow(ilmos(k))=pa%wfrarow(ilmos(k))+wfragat(k)*farea*savectm
-      pa%cw1drow(ilmos(k))=pa%cw1drow(ilmos(k))+cw1dgat(k)*farea*savectm
-
-      pa%fcolrow(ilmos(k))=pa%fcolrow(ilmos(k))+fcolgat(k)*farea*savectm
+      pa%cfgprol=0.0
+      pa%cfrvrol=0.0
+      pa%cfrhrol=0.0
+      pa%cfrdrol=0.0
       !
-      !     additional ctem related cmip6 output
-      !
-      pa%clndrow(ilmos(k))=pa%clndrow(ilmos(k)) & ! cland
-                       +(cveggat(k)+cdebgat(k)+chumgat(k))*farea
-      !
-      ! sampled fields. this is to fulfill a request for cmip6 of 3-hourly data.
-      ! Tricky since CTEM is performed once per day I'll just sample the fields.
-      !
-      pa%cfgprol(ilmos(k))=pa%cfgprol(ilmos(k))+cfgpgat(k)*farea
-      pa%cfrvrol(ilmos(k))=pa%cfrvrol(ilmos(k))+cfrvgat(k)*farea
-      pa%cfrhrol(ilmos(k))=pa%cfrhrol(ilmos(k))+cfrhgat(k)*farea
-      pa%cfrdrol(ilmos(k))=pa%cfrdrol(ilmos(k))+cfrdgat(k)*farea
-
-    end do
-    !
-    do l=1,ictem
       do k=1,nml
-        if (pa%flndrow(ilmos(k))>0.) then
-          farea=pa%farerot(ilmos(k),jlmos(k))/pa%flndrow(ilmos(k))
-        else
-          farea=0.
-        end if
-        !
-        pa%curfrow(ilmos(k),l)=pa%curfrow(ilmos(k),l) + fcancgat(k,l)*farea
-
-        ! vegfrac - add over all pft fractions and all tiles
-        pa%vegfrow(ilmos(k))=pa%vegfrow(ilmos(k))+ fcancgat(k,l)*farea
+        fcolgat(k) = -1.0*vgat%nbp(k)*1.e-6
       end do
-    end do
-    !
-    !   additional cmip6 output variables all different forms of land cover
-    !
-    !   THE FOLLOWING IS BASED ON CTEM'S 9 PFTS. IF # OF CTEM PFTS CHANGES
-    !   the following will have to be changed too.
-    !
-    do k=1,nml
-      if (pa%flndrow(ilmos(k))>0.) then
-        farea=pa%farerot(ilmos(k),jlmos(k))/pa%flndrow(ilmos(k))
-      else
-        farea=0.
-      end if
       !
-      pa%brfrrow(ilmos(k))=1.-pa%vegfrow(ilmos(k))                                      ! baresoilfrac
-      pa%c3crrow(ilmos(k))=pa%c3crrow(ilmos(k)) + fcancgat(k,6)*farea                   ! cropfracc3
-      pa%c4crrow(ilmos(k))=pa%c4crrow(ilmos(k)) + fcancgat(k,7)*farea                   ! cropfracc4
-      pa%crpfrow(ilmos(k))=pa%crpfrow(ilmos(k)) + (fcancgat(k,6) + fcancgat(k,7))*farea ! cropfrac
-      pa%c3grrow(ilmos(k))=pa%c3grrow(ilmos(k)) + fcancgat(k,8)*farea                   ! grassfracc3
-      pa%c4grrow(ilmos(k))=pa%c4grrow(ilmos(k)) + fcancgat(k,9)*farea                   ! grassfracc4
-      pa%grsfrow(ilmos(k))=pa%grsfrow(ilmos(k)) + (fcancgat(k,8) + fcancgat(k,9))*farea ! grassfrac
-
-      pa%bdtfrow(ilmos(k))=pa%bdtfrow(ilmos(k)) + (fcancgat(k,4) + fcancgat(k,5))*farea ! treefracbdldcd
-      pa%betfrow(ilmos(k))=pa%betfrow(ilmos(k)) + fcancgat(k,3)*farea                   ! treefracbdlevg
-      pa%netfrow(ilmos(k))=pa%netfrow(ilmos(k)) + fcancgat(k,1)*farea                   ! treefracndlevg
-      pa%ndtfrow(ilmos(k))=pa%ndtfrow(ilmos(k)) + fcancgat(k,2)*farea                   ! treefracndldcd
-      pa%treerow(ilmos(k))=pa%treerow(ilmos(k)) + &
-                           (fcancgat(k,1)  &
-                            +fcancgat(k,2) &
-                            +fcancgat(k,3) &
-                            +fcancgat(k,4) &
-                            +fcancgat(k,5) &
-                           )*farea                  ! treefrac
-
-      pa%c3pfrow(ilmos(k))=pa%c3pfrow(ilmos(k)) + &
-                           (fcancgat(k,1)  &
-                            +fcancgat(k,2) &
-                            +fcancgat(k,3) &
-                            +fcancgat(k,4) &
-                            +fcancgat(k,5) &
-                            +fcancgat(k,6) &
-                            +fcancgat(k,8) &
-                           )*farea                  ! c3pftfrac
-      pa%c4pfrow(ilmos(k))=pa%c4pfrow(ilmos(k)) + &
-                           (fcancgat(k,7) &
-                            +fcancgat(k,9) &
-                           )*farea                  ! c4pftfrac
-    end do
+      !   * calculate the diagnostic output results.
+      !   * first, determine the number of timesteps to normalize with.
+      !   * for now, the ctem fields are only calculated once per
+      !   * day, so savectm=1. if we change this later to calculate and
+      !   * save every timestep, we need to change to savectm=savebeg.
+      !
+      !savectm=savebeg
+      savectm=1.
+      !
+      do k=1,nml
+      !
+        ilk = ilmos(k)
+        pa%cvegrow(ilk)=pa%cvegrow(ilk)+vgat%vgbiomas(k)*fracland(k)
+        pa%cdebrow(ilk)=pa%cdebrow(ilk)+vgat%gavgltms(k)*fracland(k)
+        pa%chumrow(ilk)=pa%chumrow(ilk)+vgat%gavgscms(k)*fracland(k)
+        pa%clairow(ilk)=pa%clairow(ilk)+vgat%gavglai(k)*fracland(k)
+        pa%cfnprow(ilk)=pa%cfnprow(ilk)+vgat%npp(k)*fracland(k)*savectm
+        pa%cfnerow(ilk)=pa%cfnerow(ilk)+vgat%nep(k)*fracland(k)*savectm
+        pa%cfrvrow(ilk)=pa%cfrvrow(ilk)+vgat%autores(k)*fracland(k)*savectm
+        pa%cfgprow(ilk)=pa%cfgprow(ilk)+vgat%gpp(k)*fracland(k)*savectm
+        pa%cfnbrow(ilk)=pa%cfnbrow(ilk)+vgat%nbp(k)*fracland(k)*savectm
+        pa%cffvrow(ilk)=pa%cffvrow(ilk)+vgat%dstcemls(k)*fracland(k)*savectm
+        pa%cffdrow(ilk)=pa%cffdrow(ilk)+vgat%dstcemls3(k)*fracland(k)*savectm
+        pa%cflvrow(ilk)=pa%cflvrow(ilk)+vgat%lucemcom(k)*fracland(k)*savectm
+        pa%cfldrow(ilk)=pa%cfldrow(ilk)+vgat%lucltrin(k)*fracland(k)*savectm
+        pa%cflhrow(ilk)=pa%cflhrow(ilk)+vgat%lucsocin(k)*fracland(k)*savectm
+        pa%cbrnrow(ilk)=pa%cbrnrow(ilk)+vgat%burnfrac(k)*fracland(k)*savectm
+        pa%cfrhrow(ilk)=pa%cfrhrow(ilk)+vgat%socres(k)*fracland(k)*savectm
+        pa%cfhtrow(ilk)=pa%cfhtrow(ilk)+vgat%humiftrs(k)*fracland(k)*savectm
+        pa%cflfrow(ilk)=pa%cflfrow(ilk)+vgat%litrfall(k)*fracland(k)*savectm
+        pa%cfrdrow(ilk)=pa%cfrdrow(ilk)+vgat%litres(k)*fracland(k)*savectm
+        pa%cfrgrow(ilk)=pa%cfrgrow(ilk)+vgat%rg(k)*fracland(k)*savectm
+        pa%cfrmrow(ilk)=pa%cfrmrow(ilk)+vgat%rm(k)*fracland(k)*savectm
+      
+        ! gat variables need to be mapped
+        !pa%cvglrow(ilk)=pa%cvglrow(ilk)+cvglgat(k)*fracland(k)
+        !pa%cvgsrow(ilk)=pa%cvgsrow(ilk)+cvgsgat(k)*fracland(k)
+        !pa%cvgrrow(ilk)=pa%cvgrrow(ilk)+cvgrgat(k)*fracland(k)
+        !pa%cfnlrow(ilk)=pa%cfnlrow(ilk)+cfnlgat(k)*fracland(k)*savectm
+        !pa%cfnsrow(ilk)=pa%cfnsrow(ilk)+cfnsgat(k)*fracland(k)*savectm
+        !pa%cfnrrow(ilk)=pa%cfnrrow(ilk)+cfnrgat(k)*fracland(k)*savectm
+        !pa%ch4nrow(ilk)=pa%ch4nrow(ilk)+ch4ngat(k)*fracland(k)*savectm
+        !pa%cw2drow(ilk)=pa%cw2drow(ilk)+cw2dgat(k)*fracland(k)*savectm
+      
+        pa%ch4hrow(ilk)=pa%ch4hrow(ilk)+vgat%ch4WetSpec(k)*fracland(k)*savectm
+        pa%wfrarow(ilk)=pa%wfrarow(ilk)+vgat%wetfdyn(k)*fracland(k)*savectm
+        pa%cw1drow(ilk)=pa%cw1drow(ilk)+vgat%ch4WetDyn(k)*fracland(k)*savectm
+      
+        pa%fcolrow(ilk)=pa%fcolrow(ilk)+fcolgat(k)*fracland(k)*savectm
+        !
+        !     additional ctem related cmip6 output
+        !
+        pa%clndrow(ilk)=pa%clndrow(ilk) & ! cland
+                         +(vgat%vgbiomas(k)+vgat%gavgltms(k)+vgat%gavgscms(k))*fracland(k)
+        !
+        ! sampled fields. this is to fulfill a request for cmip6 of 3-hourly data.
+        ! Tricky since CTEM is performed once per day I'll just sample the fields.
+        !
+        pa%cfgprol(ilk)=pa%cfgprol(ilk)+vgat%gpp(k)*fracland(k)
+        pa%cfrvrol(ilk)=pa%cfrvrol(ilk)+vgat%autores(k)*fracland(k)
+        pa%cfrhrol(ilk)=pa%cfrhrol(ilk)+vgat%socres(k)*fracland(k)
+        pa%cfrdrol(ilk)=pa%cfrdrol(ilk)+vgat%litres(k)*fracland(k)
+      
+      end do
+      !
+      do l=1,ictem
+        do k=1,nml
+          !
+          ilk = ilmos(k)
+          pa%curfrow(ilk,l)=pa%curfrow(ilk,l) + vgat%fcancmx(k,l)*fracland(k)
+      
+          ! vegfrac - add over all pft fractions and all tiles
+          pa%vegfrow(ilk)=pa%vegfrow(ilk)+ vgat%fcancmx(k,l)*fracland(k)
+        end do
+      end do
+      !
+      !   additional cmip6 output variables all different forms of land cover
+      !
+      !   THE FOLLOWING IS BASED ON CTEM'S 9 PFTS. IF # OF CTEM PFTS CHANGES
+      !   the following will have to be changed too.
+      !
+      do k=1,nml
+        !
+        ilk = ilmos(k)
+        pa%brfrrow(ilk)=1.-pa%vegfrow(ilk)                                                ! baresoilfrac
+        pa%c3crrow(ilk)=pa%c3crrow(ilk) + vgat%fcancmx(k,6)*fracland(k)                   ! cropfracc3
+        pa%c4crrow(ilk)=pa%c4crrow(ilk) + vgat%fcancmx(k,7)*fracland(k)                   ! cropfracc4
+        pa%crpfrow(ilk)=pa%crpfrow(ilk) + (vgat%fcancmx(k,6) + vgat%fcancmx(k,7))*fracland(k) ! cropfrac
+        pa%c3grrow(ilk)=pa%c3grrow(ilk) + vgat%fcancmx(k,8)*fracland(k)                   ! grassfracc3
+        pa%c4grrow(ilk)=pa%c4grrow(ilk) + vgat%fcancmx(k,9)*fracland(k)                   ! grassfracc4
+        pa%grsfrow(ilk)=pa%grsfrow(ilk) + (vgat%fcancmx(k,8) + vgat%fcancmx(k,9))*fracland(k) ! grassfrac
+      
+        pa%bdtfrow(ilk)=pa%bdtfrow(ilk) + (vgat%fcancmx(k,4) + vgat%fcancmx(k,5))*fracland(k) ! treefracbdldcd
+        pa%betfrow(ilk)=pa%betfrow(ilk) + vgat%fcancmx(k,3)*fracland(k)                   ! treefracbdlevg
+        pa%netfrow(ilk)=pa%netfrow(ilk) + vgat%fcancmx(k,1)*fracland(k)                   ! treefracndlevg
+        pa%ndtfrow(ilk)=pa%ndtfrow(ilk) + vgat%fcancmx(k,2)*fracland(k)                   ! treefracndldcd
+        pa%treerow(ilk)=pa%treerow(ilk) + &
+                             (vgat%fcancmx(k,1)  &
+                              +vgat%fcancmx(k,2) &
+                              +vgat%fcancmx(k,3) &
+                              +vgat%fcancmx(k,4) &
+                              +vgat%fcancmx(k,5) &
+                             )*fracland(k)                  ! treefrac
+      
+        pa%c3pfrow(ilk)=pa%c3pfrow(ilk) + &
+                             (vgat%fcancmx(k,1)  &
+                              +vgat%fcancmx(k,2) &
+                              +vgat%fcancmx(k,3) &
+                              +vgat%fcancmx(k,4) &
+                              +vgat%fcancmx(k,5) &
+                              +vgat%fcancmx(k,6) &
+                              +vgat%fcancmx(k,8) &
+                             )*fracland(k)                  ! c3pftfrac
+        pa%c4pfrow(ilk)=pa%c4pfrow(ilk) + &
+                             (vgat%fcancmx(k,7) &
+                              +vgat%fcancmx(k,9) &
+                             )*fracland(k)                  ! c4pftfrac
+      end do
 
     end if ! end condition ncount==nday
 
@@ -1242,17 +1202,18 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       end do
     end do
     !
-    do m=1,ntld
-      do i=il1,il2
-        pa%anrow  (i) = pa%anrow  (i) + pa%anrot  (i,m)*pa%farerot(i,m)
-        pa%tnrow  (i) = pa%tnrow  (i) + pa%tnrot  (i,m)*pa%farerot(i,m)
-        pa%rhonrow(i) = pa%rhonrow(i) + pa%rhonrot(i,m)*pa%farerot(i,m)
-        pa%snorow (i) = pa%snorow (i) + pa%snorot (i,m)*pa%farerot(i,m)
-        pa%gtrow  (i) = pa%gtrow  (i) + pa%gtrot  (i,m)*pa%farerot(i,m)
-        pa%refrow (i) = pa%refrow (i) + pa%refrot (i,m)*pa%farerot(i,m)
-        pa%bcsnrow(i) = pa%bcsnrow(i) + pa%bcsnrot(i,m)*pa%farerot(i,m)
-        pa%emisrow(i) = pa%emisrow(i) + pa%emisrot(i,m)*pa%farerot(i,m)
-      end do
+    do k=1,nml
+      ilk = ilmos(k)
+      jlk = jlmos(k)
+      pa%anrow  (ilk) = pa%anrow  (ilk) + pa%anrot  (ilk,jlk)*pa%farerot(ilk,jlk)
+      pa%tnrow  (ilk) = pa%tnrow  (ilk) + pa%tnrot  (ilk,jlk)*pa%farerot(ilk,jlk)
+      pa%rhonrow(ilk) = pa%rhonrow(ilk) + pa%rhonrot(ilk,jlk)*pa%farerot(ilk,jlk)
+      pa%snorow (ilk) = pa%snorow (ilk) + pa%snorot (ilk,jlk)*pa%farerot(ilk,jlk)
+      pa%gtrow  (ilk) = pa%gtrow  (ilk) + pa%gtrot  (ilk,jlk)*pa%farerot(ilk,jlk)
+      pa%refrow (ilk) = pa%refrow (ilk) + pa%refrot (ilk,jlk)*pa%farerot(ilk,jlk)
+      ! FLAG: Could probably just replace with: pa%bcsnrow = clr%bcsnrow (but only if pa%bcsnrow passed in is zero)
+      pa%bcsnrow(ilk) = pa%bcsnrow(ilk) + pa%bcsnrot(ilk,jlk)*pa%farerot(ilk,jlk)
+      pa%emisrow(ilk) = pa%emisrow(ilk) + pa%emisrot(ilk,jlk)*pa%farerot(ilk,jlk)
     end do
     !
     !        * these first two loops are done in "ROT" space because
@@ -1262,11 +1223,11 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       do m=1,ntld
         do i=il1,il2
           if (pa%flndrow(i)>0.) then
-            facg=pa%farerot(i,m)/pa%flndrow(i)
+            farea=pa%farerot(i,m)/pa%flndrow(i)
           else
-            facg=0.
+            farea=0.
           end if
-          pa%tgrow  (i,l) = pa%tgrow  (i,l) + pa%tgrot  (i,m,l)*facg
+          pa%tgrow  (i,l) = pa%tgrow  (i,l) + pa%tgrot  (i,m,l)*farea
         end do
       end do
     end do
@@ -1274,19 +1235,19 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     do m=1,ntld
       do i=il1,il2
         if (pa%flndrow(i)>0.) then
-          facg=pa%farerot(i,m)/pa%flndrow(i)
+          farea=pa%farerot(i,m)/pa%flndrow(i)
         else
-          facg=0.
+          farea=0.
         end if
         !
-        pa%zpndrow(i) = pa%zpndrow(i) + pa%zpndrot(i,m)*facg
-        pa%tbasrow(i) = pa%tbasrow(i) + pa%tbasrot(i,m)*facg
-        pa%tvrow  (i) = pa%tvrow  (i) + pa%tvrot  (i,m)*facg
-        pa%wvlrow (i) = pa%wvlrow (i) + pa%wvlrot (i,m)*facg
-        pa%wvfrow (i) = pa%wvfrow (i) + pa%wvfrot (i,m)*facg
-        pa%ttrow  (i) = pa%ttrow  (i) + pa%ttrot  (i,m)*facg
-        pa%mvrow  (i) = pa%mvrow  (i) + pa%mvrot  (i,m)*facg
-        pa%wsnorow(i) = pa%wsnorow(i) + pa%wsnorot(i,m)*facg
+        pa%zpndrow(i) = pa%zpndrow(i) + pa%zpndrot(i,m)*farea
+        pa%tbasrow(i) = pa%tbasrow(i) + pa%tbasrot(i,m)*farea
+        pa%tvrow  (i) = pa%tvrow  (i) + pa%tvrot  (i,m)*farea
+        pa%wvlrow (i) = pa%wvlrow (i) + pa%wvlrot (i,m)*farea
+        pa%wvfrow (i) = pa%wvfrow (i) + pa%wvfrot (i,m)*farea
+        pa%ttrow  (i) = pa%ttrow  (i) + pa%ttrot  (i,m)*farea
+        pa%mvrow  (i) = pa%mvrow  (i) + pa%mvrot  (i,m)*farea
+        pa%wsnorow(i) = pa%wsnorow(i) + pa%wsnorot(i,m)*farea
       end do
     end do
 
@@ -1295,7 +1256,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     !        * contribution for water/ice will be done in coiss routines.
     !
     do k=1,nml
-      smltgat(k)=(max(hmfngat(k),0.))/clhmlt
+      smltgat(k)=(max(clg%hmfngat(k),0.))/clhmlt
     end do ! loop 325
 
     !        * the remaining loops are done in "GAT" space because
@@ -1306,30 +1267,32 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     !        * coming from lakes and water/ice:
     !
     do k=1,nml
-      farea=pa%farerot(ilmos(k),jlmos(k))
-      znrol  (ilmos(k)) = znrol  (ilmos(k)) + zngat  (k)*farea
-      smltrol(ilmos(k)) = smltrol(ilmos(k)) + smltgat(k)*farea
-      cdhrow (ilmos(k)) = cdhrow (ilmos(k)) + cdhgat (k)*farea
-      cdmrow (ilmos(k)) = cdmrow (ilmos(k)) + cdmgat (k)*farea
-      hfsrol (ilmos(k)) = hfsrol (ilmos(k)) + hfsgat (k)*farea
-      pa%tfxrow (ilmos(k)) = pa%tfxrow (ilmos(k)) + tfxgat (k)*farea
-      hflrol (ilmos(k)) = hflrol (ilmos(k)) + hflgat (k)*farea
-      qfsrol (ilmos(k)) = qfsrol (ilmos(k)) + qfsgat (k)*farea
-      pa%qfxrow (ilmos(k)) = pa%qfxrow (ilmos(k)) + qfxgat (k)*farea
-      efrow  (ilmos(k)) = efrow  (ilmos(k)) + efgat  (k)*farea
-      qgrow  (ilmos(k)) = qgrow  (ilmos(k)) + qggat  (k)*farea
-      sfctrow(ilmos(k)) = sfctrow(ilmos(k)) + sfctgat(k)*farea
-      sfcurow(ilmos(k)) = sfcurow(ilmos(k)) + sfcugat(k)*farea
-      sfcvrow(ilmos(k)) = sfcvrow(ilmos(k)) + sfcvgat(k)*farea
-      sfcqrow(ilmos(k)) = sfcqrow(ilmos(k)) + sfcqgat(k)*farea
-      sfchrow(ilmos(k)) = sfchrow(ilmos(k)) + sfchgat(k)*farea
-      pa%fnrow(ilmos(k)) = pa%fnrow(ilmos(k)) + fngat(k)*farea*saverad
-      pa%drrow(ilmos(k)) = pa%drrow(ilmos(k)) + drgat(k)*farea*saverad
+      ilk = ilmos(k)
+      jlk = jlmos(k)
+      farea=pa%farerot(ilk,jlk)
+      znrol  (ilk) = znrol  (ilk) + clg%zsnow(k)*farea
+      smltrol(ilk) = smltrol(ilk) + smltgat(k)*farea
+      cdhrow (ilk) = cdhrow (ilk) + clg%cdhgat (k)*farea
+      cdmrow (ilk) = cdmrow (ilk) + clg%cdmgat (k)*farea
+      hfsrol (ilk) = hfsrol (ilk) + clg%hfsgat (k)*farea
+      pa%tfxrow (ilk) = pa%tfxrow (ilk) + clg%tfxgat (k)*farea
+      hflrol (ilk) = hflrol (ilk) + clg%qevpgat(k)*farea
+      qfsrol (ilk) = qfsrol (ilk) + clg%qfsgat (k)*farea
+      pa%qfxrow (ilk) = pa%qfxrow (ilk) + clg%qfxgat (k)*farea
+      efrow  (ilk) = efrow  (ilk) + clg%efgat  (k)*farea
+      qgrow  (ilk) = qgrow  (ilk) + clg%qggat  (k)*farea
+      sfctrow(ilk) = sfctrow(ilk) + clg%sfctgat(k)*farea
+      sfcurow(ilk) = sfcurow(ilk) + clg%sfcugat(k)*farea
+      sfcvrow(ilk) = sfcvrow(ilk) + clg%sfcvgat(k)*farea
+      sfcqrow(ilk) = sfcqrow(ilk) + clg%sfcqgat(k)*farea
+      sfchrow(ilk) = sfchrow(ilk) + clg%sfrhgat(k)*farea
+      pa%fnrow(ilk) = pa%fnrow(ilk) + clg%fsnogat(k)*farea*saverad
+      pa%drrow(ilk) = pa%drrow(ilk) + clg%drgat(k)*farea*saverad
       !
       !          * energy balance
       !
-      factadd  = fsggat(k) + flggat(k) - hfsgat(k) - hflgat(k)
-      pa%begrol (ilmos(k)) = pa%begrol (ilmos(k))+factadd  *farea*saverad
+      factadd  = clg%fsggat(k) + clg%flggat(k) - clg%hfsgat(k) - clg%qevpgat(k)
+      pa%begrol (ilk) = pa%begrol (ilk)+factadd  *farea*saverad
     end do
     !
     !        * now the land-specific ones.
@@ -1338,99 +1301,87 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     !
     do l=1,ignd
       do k=1,nml
-        if (pa%flndrow(ilmos(k))>0.) then
-          farea=pa%farerot(ilmos(k),jlmos(k))/pa%flndrow(ilmos(k))
-        else
-          farea=0.
-        end if
         !
-        pa%hmfgrow(ilmos(k),l) = pa%hmfgrow(ilmos(k),l) + hmfggat(k,l)*farea*saverad
-        pa%hfcgrow(ilmos(k),l) = pa%hfcgrow(ilmos(k),l) + hfcggat(k,l)*farea*saverad
-        pa%qfvgrow(ilmos(k),l) = pa%qfvgrow(ilmos(k),l) + qfvggat(k,l)*farea*saverad
-        pa%gflxrow(ilmos(k),l) = pa%gflxrow(ilmos(k),l) + gflxgat(k,l)*farea*saverad
+        ilk = ilmos(k)
+        pa%hmfgrow(ilk,l) = pa%hmfgrow(ilk,l) + clg%hmfggat(k,l)*fracland(k)*saverad
+        pa%hfcgrow(ilk,l) = pa%hfcgrow(ilk,l) + clg%htcgat(k,l)*fracland(k)*saverad
+        pa%qfvgrow(ilk,l) = pa%qfvgrow(ilk,l) + clg%qfcgat(k,l)*fracland(k)*saverad
+        pa%gflxrow(ilk,l) = pa%gflxrow(ilk,l) + clg%gflxgat(k,l)*fracland(k)*saverad
       end do
     end do
 
     do k=1,nml
-      if (pa%flndrow(ilmos(k))>0.) then
-        farea=pa%farerot(ilmos(k),jlmos(k))/pa%flndrow(ilmos(k))
-      else
-        farea=0.
-      end if
-      factadd  = fsggat(k) + flggat(k) - hfsgat(k) - hflgat(k)
+      factadd  = clg%fsggat(k) + clg%flggat(k) - clg%hfsgat(k) - clg%qevpgat(k)
       !
-      pa%fvgrow (ilmos(k))=pa%fvgrow (ilmos(k))+fc     (k)*farea*saverad
-      pa%fvnrow (ilmos(k))=pa%fvnrow (ilmos(k))+fcs    (k)*farea*saverad
-      pa%skygrow(ilmos(k))=pa%skygrow(ilmos(k))+fsvf   (k)*farea*saverad
-      pa%skynrow(ilmos(k))=pa%skynrow(ilmos(k))+fsvfs  (k)*farea*saverad
-      pa%petrow (ilmos(k))=pa%petrow (ilmos(k))+petgat (k)*farea*saverad
-      pa%garow  (ilmos(k))=pa%garow  (ilmos(k))+gagat  (k)*farea*saverad
-      pa%gsnorow(ilmos(k))=pa%gsnorow(ilmos(k))+gsnogat(k)*farea*saverad
-      pa%fsgvrow(ilmos(k))=pa%fsgvrow(ilmos(k))+fsgvgat(k)*farea*saverad
-      pa%fsgnrow(ilmos(k))=pa%fsgnrow(ilmos(k))+fsgngat(k)*farea*saverad
-      pa%fsggrow(ilmos(k))=pa%fsggrow(ilmos(k))+fsgggat(k)*farea*saverad
-      pa%flgvrow(ilmos(k))=pa%flgvrow(ilmos(k))+flgvgat(k)*farea*saverad
-      pa%flgnrow(ilmos(k))=pa%flgnrow(ilmos(k))+flgngat(k)*farea*saverad
-      pa%flggrow(ilmos(k))=pa%flggrow(ilmos(k))+flgggat(k)*farea*saverad
-      pa%hfsvrow(ilmos(k))=pa%hfsvrow(ilmos(k))+hfsvgat(k)*farea*saverad
-      pa%hfsnrow(ilmos(k))=pa%hfsnrow(ilmos(k))+hfsngat(k)*farea*saverad
-      pa%hfsgrow(ilmos(k))=pa%hfsgrow(ilmos(k))+hfsggat(k)*farea*saverad
-      pa%hflvrow(ilmos(k))=pa%hflvrow(ilmos(k))+hflvgat(k)*farea*saverad
-      pa%hflnrow(ilmos(k))=pa%hflnrow(ilmos(k))+hflngat(k)*farea*saverad
-      pa%hflgrow(ilmos(k))=pa%hflgrow(ilmos(k))+hflggat(k)*farea*saverad
-      pa%hmfvrow(ilmos(k))=pa%hmfvrow(ilmos(k))+hmfvgat(k)*farea*saverad
-      pa%hmfnrow(ilmos(k))=pa%hmfnrow(ilmos(k))+hmfngat(k)*farea*saverad
-      hmfnrol(ilmos(k))=hmfnrol(ilmos(k))+hmfngat(k)*farea
-      pa%hfcnrow(ilmos(k))=pa%hfcnrow(ilmos(k))+hfcngat(k)*farea*saverad
-      pa%pivfrow(ilmos(k))=pa%pivfrow(ilmos(k))+pivfgat(k)*farea*saverad
-      pa%pivlrow(ilmos(k))=pa%pivlrow(ilmos(k))+pivlgat(k)*farea*saverad
-      pa%pinrow (ilmos(k))=pa%pinrow (ilmos(k))+pingat (k)*farea*saverad
-      pa%pigrow (ilmos(k))=pa%pigrow (ilmos(k))+piggat (k)*farea*saverad
-      pa%qfgrow (ilmos(k))=pa%qfgrow (ilmos(k))+qfggat (k)*farea*saverad
-      pa%qfnrow (ilmos(k))=pa%qfnrow (ilmos(k))+qfngat (k)*farea*saverad
-      pa%qfvlrow(ilmos(k))=pa%qfvlrow(ilmos(k))+qfvlgat(k)*farea*saverad
-      pa%qfvfrow(ilmos(k))=pa%qfvfrow(ilmos(k))+qfvfgat(k)*farea*saverad
-      pa%rofrow (ilmos(k))=pa%rofrow (ilmos(k))+rofgat (k)*farea*saverad
-      pa%rofrol (ilmos(k))=pa%rofrol (ilmos(k))+rofgat (k)*farea*savebeg
-      pa%roforow(ilmos(k))=pa%roforow(ilmos(k))+rofogat(k)*farea*saverad
-      pa%roforol(ilmos(k))=pa%roforol(ilmos(k))+rofogat(k)*farea*savebeg
-      pa%rofsrow(ilmos(k))=pa%rofsrow(ilmos(k))+rofsgat(k)*farea*saverad
-      pa%rofbrow(ilmos(k))=pa%rofbrow(ilmos(k))+rofbgat(k)*farea*saverad
-      pa%rofvrow(ilmos(k))=pa%rofvrow(ilmos(k))+rofvgat(k)*farea*saverad
-      pa%rofnrow(ilmos(k))=pa%rofnrow(ilmos(k))+rofngat(k)*farea*saverad
-      pa%rovgrow(ilmos(k))=pa%rovgrow(ilmos(k))+rovggat(k)*farea*saverad
-      pa%wtrvrow(ilmos(k))=pa%wtrvrow(ilmos(k))+wtrvgat(k)*farea*saverad
-      pa%wtrnrow(ilmos(k))=pa%wtrnrow(ilmos(k))+wtrngat(k)*farea*saverad
-      pa%wtrgrow(ilmos(k))=pa%wtrgrow(ilmos(k))+wtrggat(k)*farea*saverad
-      pa%wtabrow(ilmos(k))=pa%wtabrow(ilmos(k))+wtabgat(k)*farea
-      ilmorow(ilmos(k))=ilmorow(ilmos(k))+ilmogat(k)*farea
-      uerow  (ilmos(k))=uerow  (ilmos(k))+uegat  (k)*farea*saverad
-      pa%hblrow (ilmos(k))=pa%hblrow (ilmos(k))+hblgat (k)*farea
-      pa%qfslrol(ilmos(k))=pa%qfslrol(ilmos(k))+qfsgat (k)*farea*savebeg
-      pa%beglrol(ilmos(k))=pa%beglrol(ilmos(k))+factadd   *farea*savebeg
-      pa%bwglrol(ilmos(k))=pa%bwglrol(ilmos(k))+rofgat(k) *farea*savebeg
+      ilk = ilmos(k)
+      pa%fvgrow (ilk)=pa%fvgrow (ilk)+clg%fc     (k)*fracland(k)*saverad
+      pa%fvnrow (ilk)=pa%fvnrow (ilk)+clg%fcs    (k)*fracland(k)*saverad
+      pa%skygrow(ilk)=pa%skygrow(ilk)+clg%fsvf   (k)*fracland(k)*saverad
+      pa%skynrow(ilk)=pa%skynrow(ilk)+clg%fsvfs  (k)*fracland(k)*saverad
+      pa%petrow (ilk)=pa%petrow (ilk)+clg%petgat (k)*fracland(k)*saverad
+      pa%garow  (ilk)=pa%garow  (ilk)+clg%gagat  (k)*fracland(k)*saverad
+      pa%gsnorow(ilk)=pa%gsnorow(ilk)+clg%gsnow(k)*fracland(k)*saverad
+      pa%fsgvrow(ilk)=pa%fsgvrow(ilk)+clg%fsgvgat(k)*fracland(k)*saverad
+      pa%fsgnrow(ilk)=pa%fsgnrow(ilk)+clg%fsgsgat(k)*fracland(k)*saverad
+      pa%fsggrow(ilk)=pa%fsggrow(ilk)+clg%fsgggat(k)*fracland(k)*saverad
+      pa%flgvrow(ilk)=pa%flgvrow(ilk)+clg%flgvgat(k)*fracland(k)*saverad
+      pa%flgnrow(ilk)=pa%flgnrow(ilk)+clg%flgsgat(k)*fracland(k)*saverad
+      pa%flggrow(ilk)=pa%flggrow(ilk)+clg%flgggat(k)*fracland(k)*saverad
+      pa%hfsvrow(ilk)=pa%hfsvrow(ilk)+clg%hfscgat(k)*fracland(k)*saverad
+      pa%hfsnrow(ilk)=pa%hfsnrow(ilk)+clg%hfssgat(k)*fracland(k)*saverad
+      pa%hfsgrow(ilk)=pa%hfsgrow(ilk)+clg%hfsggat(k)*fracland(k)*saverad
+      pa%hflvrow(ilk)=pa%hflvrow(ilk)+clg%hevcgat(k)*fracland(k)*saverad
+      pa%hflnrow(ilk)=pa%hflnrow(ilk)+clg%hevsgat(k)*fracland(k)*saverad
+      pa%hflgrow(ilk)=pa%hflgrow(ilk)+clg%hevggat(k)*fracland(k)*saverad
+      pa%hmfvrow(ilk)=pa%hmfvrow(ilk)+clg%hmfcgat(k)*fracland(k)*saverad
+      pa%hmfnrow(ilk)=pa%hmfnrow(ilk)+clg%hmfngat(k)*fracland(k)*saverad
+      hmfnrol(ilk)=hmfnrol(ilk)+clg%hmfngat(k)*fracland(k)
+      pa%hfcnrow(ilk)=pa%hfcnrow(ilk)+clg%htcsgat(k)*fracland(k)*saverad
+      pa%pivfrow(ilk)=pa%pivfrow(ilk)+clg%pcfcgat(k)*fracland(k)*saverad
+      pa%pivlrow(ilk)=pa%pivlrow(ilk)+clg%pclcgat(k)*fracland(k)*saverad
+      pa%pinrow (ilk)=pa%pinrow (ilk)+clg%pcpngat(k)*fracland(k)*saverad
+      pa%pigrow (ilk)=pa%pigrow (ilk)+clg%pcpggat(k)*fracland(k)*saverad
+      pa%qfgrow (ilk)=pa%qfgrow (ilk)+clg%qfggat(k)*fracland(k)*saverad
+      pa%qfnrow (ilk)=pa%qfnrow (ilk)+clg%qfngat (k)*fracland(k)*saverad
+      pa%qfvlrow(ilk)=pa%qfvlrow(ilk)+clg%qfclgat(k)*fracland(k)*saverad
+      pa%qfvfrow(ilk)=pa%qfvfrow(ilk)+clg%qfcfgat(k)*fracland(k)*saverad
+      pa%rofrow (ilk)=pa%rofrow (ilk)+clg%rofgat (k)*fracland(k)*saverad
+      pa%rofrol (ilk)=pa%rofrol (ilk)+clg%rofgat (k)*fracland(k)*savebeg
+      pa%roforow(ilk)=pa%roforow(ilk)+clg%rofogat(k)*fracland(k)*saverad
+      pa%roforol(ilk)=pa%roforol(ilk)+clg%rofogat(k)*fracland(k)*savebeg
+      pa%rofsrow(ilk)=pa%rofsrow(ilk)+clg%rofsgat(k)*fracland(k)*saverad
+      pa%rofbrow(ilk)=pa%rofbrow(ilk)+vgat%rofb(k)*fracland(k)*saverad
+      pa%rofvrow(ilk)=pa%rofvrow(ilk)+clg%rofcgat(k)*fracland(k)*saverad
+      pa%rofnrow(ilk)=pa%rofnrow(ilk)+clg%rofngat(k)*fracland(k)*saverad
+      pa%rovgrow(ilk)=pa%rovgrow(ilk)+clg%rovggat(k)*fracland(k)*saverad
+      pa%wtrvrow(ilk)=pa%wtrvrow(ilk)+clg%wtrcgat(k)*fracland(k)*saverad
+      pa%wtrnrow(ilk)=pa%wtrnrow(ilk)+clg%wtrsgat(k)*fracland(k)*saverad
+      pa%wtrgrow(ilk)=pa%wtrgrow(ilk)+clg%wtrggat(k)*fracland(k)*saverad
+      pa%wtabrow(ilk)=pa%wtabrow(ilk)+clg%wtableGAT(k)*fracland(k)
+      ilmorow(ilk)=ilmorow(ilk)+clg%ilmogat(k)*fracland(k)
+      uerow  (ilk)=uerow  (ilk)+clg%uegat  (k)*fracland(k)*saverad
+      pa%hblrow (ilk)=pa%hblrow (ilk)+clg%hblgat (k)*fracland(k)
+      pa%qfslrol(ilk)=pa%qfslrol(ilk)+clg%qfsgat (k)*fracland(k)*savebeg
+      pa%beglrol(ilk)=pa%beglrol(ilk)+factadd   *fracland(k)*savebeg
+      pa%bwglrol(ilk)=pa%bwglrol(ilk)+clg%rofgat(k) *fracland(k)*savebeg
       !
-      pa%rof3hrol(ilmos(k))=pa%rof3hrol(ilmos(k))+rofgat (k)*farea*save3hr
+      pa%rof3hrol(ilk)=pa%rof3hrol(ilk)+clg%rofgat (k)*fracland(k)*save3hr
 
-      pa%qfnrol (ilmos(k))=pa%qfnrol (ilmos(k))+qfngat (k)*farea
-      pa%qfvfrol(ilmos(k))=pa%qfvfrol(ilmos(k))+qfvfgat(k)*farea
+      pa%qfnrol (ilk)=pa%qfnrol (ilk)+clg%qfngat (k)*fracland(k)
+      pa%qfvfrol(ilk)=pa%qfvfrol(ilk)+clg%qfcfgat(k)*fracland(k)
     end do
     !
     !        * calculate wgl/wgf and invariant ignd fields.
     !
     do l=1,ignd
       do k=1,nml
-        if (pa%flndrow(ilmos(k))>0.) then
-          farea=pa%farerot(ilmos(k),jlmos(k))/pa%flndrow(ilmos(k))
-        else
-          farea=0.
-        end if
         !
-        pa%dzgrow (ilmos(k),l) = pa%dzgrow (ilmos(k),l)+dlzwgat(k,l)*farea
-        pa%porgrow(ilmos(k),l) = pa%porgrow(ilmos(k),l)+porggat(k,l)*farea
-        pa%fcaprow(ilmos(k),l) = pa%fcaprow(ilmos(k),l)+thfcgat(k,l)*farea
-        pa%wgfrow (ilmos(k),l) = pa%wgfrow (ilmos(k),l)+thicgat(k,l)*dlzwgat(k,l)*rhoice*farea
-        pa%wglrow (ilmos(k),l) = pa%wglrow (ilmos(k),l)+thlqgat(k,l)*dlzwgat(k,l)*rhow*farea
+        ilk = ilmos(k)
+        pa%dzgrow (ilk,l) = pa%dzgrow (ilk,l)+clg%dlzwgat(k,l)*fracland(k)
+        pa%porgrow(ilk,l) = pa%porgrow(ilk,l)+clg%thpgat(k,l)*fracland(k)
+        pa%fcaprow(ilk,l) = pa%fcaprow(ilk,l)+clg%thfcgat(k,l)*fracland(k)
+        pa%wgfrow (ilk,l) = pa%wgfrow (ilk,l)+clg%thicgat(k,l)*clg%dlzwgat(k,l)*rhoice*fracland(k)
+        pa%wglrow (ilk,l) = pa%wglrow (ilk,l)+clg%thlqgat(k,l)*clg%dlzwgat(k,l)*rhow*fracland(k)
       end do
     end do ! loop 410
     !
@@ -1438,14 +1389,10 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     !
     do l=1,icanp1
       do k=1,nml
-        if (pa%flndrow(ilmos(k))>0.) then
-          farea=pa%farerot(ilmos(k),jlmos(k))/pa%flndrow(ilmos(k))
-        else
-          farea=0.
-        end if
         !
-        fcanrow(ilmos(k),l) = fcanrow(ilmos(k),l)+fcangat(k,l)*farea
-        lnz0row(ilmos(k),l) = lnz0row(ilmos(k),l)+lnz0gat(k,l)*farea
+        ilk = ilmos(k)
+        fcanrow(ilk,l) = fcanrow(ilk,l)+clg%fcangat(k,l)*fracland(k)
+        lnz0row(ilk,l) = lnz0row(ilk,l)+clg%lnz0gat(k,l)*fracland(k)
       end do
     end do ! loop 412
     !
@@ -1456,56 +1403,50 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     !        * ponded water stored in thlq(1).
     !
     do k=1,nml
-      if (pa%flndrow(ilmos(k))>0.) then
-        farea=pa%farerot(ilmos(k),jlmos(k))/pa%flndrow(ilmos(k))
-      else
-        farea=0.
-      end if
-
-      bsf=fg(k)
-      if (fcangat(k,1)+fcangat(k,2)>0.75) then
+      bsf=clg%fg(k)
+      if (clg%fcangat(k,1)+clg%fcangat(k,2)>0.75) then
         bsf=0.
       end if
 
-      if (porggat(k,1)>0.) then
-        smf=max(0.,min((thlqgat(k,1)+thicgat(k,1))/porggat(k,1),1.))
+      if (clg%thpgat(k,1)>0.) then
+        smf=max(0.,min((clg%thlqgat(k,1)+clg%thicgat(k,1))/clg%thpgat(k,1),1.))
       else
         smf=0.
       end if
-      bsfrac (ilmos(k))=bsfrac (ilmos(k)) + bsf       *farea
-      smfrac (ilmos(k))=smfrac (ilmos(k)) + smf       *farea
-      gtrowl (ilmos(k))=gtrowl (ilmos(k)) + gtgat  (k)*farea
-      snorowl(ilmos(k))=snorowl(ilmos(k)) + snogat (k)*farea
-      cdml   (ilmos(k))=cdml   (ilmos(k)) + cdmgat (k)*farea
-      fnrol  (ilmos(k))=fnrol  (ilmos(k)) + fngat  (k)*farea
-      fcrol  (ilmos(k))=fcrol  (ilmos(k)) + fc     (k)*farea
-      fgrol  (ilmos(k))=fgrol  (ilmos(k)) + fg     (k)*farea
-      fcsrol (ilmos(k))=fcsrol (ilmos(k)) + fcs    (k)*farea
-      fgsrol (ilmos(k))=fgsrol (ilmos(k)) + fgs    (k)*farea
+      ilk = ilmos(k)
+      bsfrac (ilk)=bsfrac (ilk) + bsf       *fracland(k)
+      smfrac (ilk)=smfrac (ilk) + smf       *fracland(k)
+      gtrowl (ilk)=gtrowl (ilk) + clg%gtgat  (k)*fracland(k)
+      snorowl(ilk)=snorowl(ilk) + clg%snogat (k)*fracland(k)
+      cdml   (ilk)=cdml   (ilk) + clg%cdmgat (k)*fracland(k)
+      fnrol  (ilk)=fnrol  (ilk) + clg%fsnogat(k)*fracland(k)
+      fcrol  (ilk)=fcrol  (ilk) + clg%fc     (k)*fracland(k)
+      fgrol  (ilk)=fgrol  (ilk) + clg%fg     (k)*fracland(k)
+      fcsrol (ilk)=fcsrol (ilk) + clg%fcs    (k)*fracland(k)
+      fgsrol (ilk)=fgsrol (ilk) + clg%fgs    (k)*fracland(k)
     end do ! loop 415
     !
     do k=1,nml
-      bsf=fg(k)
-      if (fcangat(k,1)+fcangat(k,2)>0.75) then
+      bsf=clg%fg(k)
+      ilk = ilmos(k)
+      if (clg%fcangat(k,1)+clg%fcangat(k,2)>0.75) then
         bsf=0.
       end if
       !
-      if (bsfrac(ilmos(k))>0.) then
-        farea=bsf/bsfrac(ilmos(k))
+      if (bsfrac(ilk)>0.) then
+        farea=bsf/bsfrac(ilk)
       else
         farea=0.
       end if
       !
-      gtrowbs(ilmos(k)) = gtrowbs(ilmos(k)) + gtrowbsgat(k)*farea
-      vmodsbsk          = sqrt( sfcubsgat(k)**2 + sfcvbsgat(k)**2 + gustgat(k)**2)
-      vmodsbs(ilmos(k)) = vmodsbs(ilmos(k)) + vmodsbsk     *farea
-      ustarbs(ilmos(k)) = ustarbs(ilmos(k)) + ustarbsgat(k)*farea
+      gtrowbs(ilk) = gtrowbs(ilk) + clg%gtbs(k)*farea
+      vmodsbsk     = sqrt(clg%sfcubs(k)**2 + clg%sfcvbs(k)**2 + gustrol(ilk)**2)
+      vmodsbs(ilk) = vmodsbs(ilk) + vmodsbsk     *farea
+      ustarbs(ilk) = ustarbs(ilk) + clg%ustarbs(k)*farea
     end do
-
-    end associate
 
   end if ! end conditional nml > 0
 
   end associate
 
-end
+end subroutine classic_interface

@@ -427,9 +427,9 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(inout), dimension(ilg,ntld,ican,ignd) :: rmatcrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ntld,ictem,ignd) :: rtctmrot !< Variable description\f$[units]\f$
 
-  real, intent(inout), dimension(ilg,ntld,icanp1) :: cfcanrot !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ntld,icanp1) :: calvcrot !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ntld,icanp1) :: calicrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ican) :: cfcanrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ican) :: calvcrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ican) :: calicrot !< Variable description\f$[units]\f$
 
   real, intent(inout), dimension(ilg,ntld,ican) :: ailcrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ntld,ican) :: paicrot !< Variable description\f$[units]\f$
@@ -2221,19 +2221,6 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                 ailcbgat,bmasvgat,veghgat,rootdgat, &
                 cveggat,cdebgat,chumgat,fcolgat, &
                 prefgat,newfgat)
-!
-!   * zero out urban fields for {cfcan,calvc,calic}.
-!   * these are always zero **for now**.
-!   * note: remove this restriction and gather/scatter over
-!   *       icanp1 when vivek has urban in ctem !! !! !
-!
-    do m=1,ntld
-      do i=1,ilg
-        cfcanrot(i,m,icanp1)=0.
-        calvcrot(i,m,icanp1)=0.
-        calicrot(i,m,icanp1)=0.
-      end do
-    end do
     !=================================================================
     !        * final post-processing section common to all land tiles.
     !

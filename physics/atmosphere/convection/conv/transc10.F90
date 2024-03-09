@@ -242,8 +242,8 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,          
   integer, intent(in), dimension(ilg) :: ishall !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ilg) :: lalma !< Variable description\f$[units]\f$
 
-  real, intent(inout), dimension(ilg,ntrac)       :: xsrc
-  real, intent(inout), dimension(ilg,ntrac)       :: xsnk
+  real, intent(out), dimension(ilg,ntrac)       :: xsrc
+  real, intent(out), dimension(ilg,ntrac)       :: xsnk
   real, intent(in), dimension(ilg) :: vvcb
   real, intent(in), dimension(ilg) :: tincr
   real, intent(in), dimension(ilg) :: qincr
@@ -801,6 +801,8 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,          
     end do
   end do ! loop 700
   !
+  xsrc = 0.0
+  xsnk = 0.0
   call tdcal6(dqdtg,dtdtg,dxdtg,qg,xg,qfo,xfo,zg,dct,dsng, &
               dsnfo,zfo,pg,pfo,dp,dz,dzo,qct,xct,mc, &
               sclfg,tfe,mbg,lmag,lcl,lnb,iskip, &

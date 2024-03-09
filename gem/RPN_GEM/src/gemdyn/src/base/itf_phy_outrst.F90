@@ -21,6 +21,7 @@
       use vgrid_wb, only: vgrid_wb_get
       use out_vref, only: out_vref_itf
       use phy_itf, only: phy_get,phymeta,phy_getmeta,phy_put
+      use phy_itf, only: phy_restart_fields, num_phy_restart_fields
       use phy_output_mod, only: phy_output0
       use step_options
       use gmm_pw
@@ -36,9 +37,6 @@
       use out_listes
       use out_mod
       use rmn_gmm
-
-      use phymem, only: pbuslist
-
       use, intrinsic :: iso_fortran_env
       implicit none
 #include <arch_specific.hf>
@@ -73,18 +71,11 @@
 !
 !----------------------------------------------------------------------
 !
-      if (.not.(stepno == (Step_total + Step_initial)) ) return
-!      if (F_step_kount == (Step_total + Step_initial)) then
-         istat = phy_output0(F_step_kount, Out_dirname_S)
-!      end if
+       if (num_phy_restart_fields <= 0) return
 
-!      if (outp_sorties(0,stepno) <= 0) then
-!         return
-!      else
-!         if (Lun_out > 0) then
-!            write(Lun_out,7001) stepno,trim(Out_laststep_S)
-!         end if
-!      end if
+       if (Lun_out > 0) then
+          write(Lun_out,7001) stepno,trim(Out_laststep_S)
+       end if
 
       istat = fstopc('MSGLVL','SYSTEM',RMN_OPT_SET)
       out_type_S   = 'REGPHY'
@@ -93,13 +84,10 @@
       p_lj0= Grd_lphy_j0 ; p_lj1=Grd_lphy_jn
 
 !     setup domain extent to retrieve physics data
-!      allocate ( data3d(l_ni,l_nj,G_nk+1), zero(p_li0:p_li1,p_lj0:p_lj1,G_nk+1), &
-!                 rff(Outp_multxmosaic), irff(Outp_multxmosaic))
       allocate ( data3d(l_ni,l_nj,G_nk+1), zero(p_li0:p_li1,p_lj0:p_lj1,G_nk+1), &
-                 rff(900), irff(900))
-         allocate ( data3dn(l_ni,l_nj,900))
+                 rff(num_phy_restart_fields), irff(num_phy_restart_fields))
+      allocate ( data3dn(l_ni,l_nj,num_phy_restart_fields))
       data3d= 0. ; zero= 0.
-!      write(*,*) "QMW Outp_multxmosaic ",Outp_multxmosaic
 
       istat= gmm_get(gmmk_pw_log_pm_s, pw_log_pm)
       istat= gmm_get(gmmk_pw_log_pt_s, pw_log_pt)
@@ -117,11 +105,6 @@
       hybm_gnk2(1)= hybm(G_nk+2)
       ind0(1) = 1
 
-!      do jj=1, outp_sorties(0,stepno)
-
-!         kk       = outp_sorties(jj,stepno)
-!         gridset  = Outp_grid(kk)
-!         levset   = Outp_lev(kk)
       kk=1
       gridset=1
       levset=1
@@ -132,33 +115,15 @@
       avgfact  =1.
 
          last_timestep= -1
-         if (accum_L) then
-            last_timestep= max(0,Outp_lasstep(kk,stepno))
-         end if
          allocate ( indo( min(Level_max(levset),Level_momentum ) ) )
 
          call out_slev (Level(1,levset), Level_max(levset), &
                          Level_momentum,indo,nko,write_diag_lev)
 
-         if (Level_typ_S(levset) == 'P') then
-            nko_pres = Level_max(levset)
-            allocate ( indo_pres(nko_pres),buso_pres(l_ni,l_nj,nko_pres),&
-                       prprlvl(nko_pres),cible(l_ni,l_nj,nko_pres) )
-            buso_pres= 0.
-            do i = 1, nko_pres
-               indo_pres(i)= i
-               prprlvl(i)   = level(i,levset) * 100.0
-               cible(:,:,i) = log(prprlvl(i))
-            end do
-         end if
-
-         Out_prefix_S(1:1) = 'p'
-         Out_prefix_S(2:2) = Level_typ_S(levset)
-         call up2low (Out_prefix_S ,prefix)
          Out_reduc_l       = OutGrid_reduc(gridset)
+         prefix = "rs"
 
-!         call out_open_file (trim(prefix))
-         call out_open_file ('rs')
+         call out_open_file (trim(prefix))
 
          grille_x0 = max( 1   +Grd_bsc_ext1, OutGrid_x0(gridset) )
          grille_x1 = min( G_ni-Grd_bsc_ext1, OutGrid_x1(gridset) )
@@ -175,29 +140,9 @@
                                etiket=Out_etik_S)
          end if
 
-!         PHYSICS_VARS: do ii=1, Outp_var_max(kk)
-         PHYSICS_VARS: do ii=1, pbuslist(3)%nvars
-         Outphy_var_S= trim(pbuslist(3)%meta(ii)%oname)
+         PHYSICS_VARS: do ii=1, num_phy_restart_fields
+            Outphy_var_S= trim(phy_restart_fields(ii))
 
-          write(*,*) "QMW Outphy_var_S ",ii, Outphy_var_S
-
-         if (Outphy_var_S == 'sf' ) cycle
-         if (Outphy_var_S == 'tlak' ) cycle
-
-         if (Outphy_var_S == 'swex' ) cycle
-         if (Outphy_var_S == 'slex' ) cycle
-         if (Outphy_var_S == 'swsx' ) cycle
-         if (Outphy_var_S == 'slsx' ) cycle
-         if (Outphy_var_S == 'swgx' ) cycle
-         if (Outphy_var_S == 'slgx' ) cycle
-         if (Outphy_var_S == 'lwex' ) cycle
-         if (Outphy_var_S == 'llex' ) cycle
-         if (Outphy_var_S == 'lwsx' ) cycle
-         if (Outphy_var_S == 'llsx' ) cycle
-         if (Outphy_var_S == 'lwgx' ) cycle
-         if (Outphy_var_S == 'llgx' ) cycle
-
-!            WRITE_FIELD: if (phy_getmeta (pmeta, Outp_var_S(ii,kk), &
             WRITE_FIELD: if (phy_getmeta (pmeta, Outphy_var_S, &
                              F_npath='O',F_bpath='PVED', F_quiet=.true.)&
                              > 0 ) then
@@ -212,96 +157,37 @@
                      knd= 3
                   end if
                   cnt= pmeta%fmul
-                  write(*,*) "QMW cnt ", cnt,Outphy_var_S
                   ptr3d => data3dn(p_li0:p_li1,p_lj0:p_lj1,1:cnt)
-!                  istat = phy_get ( ptr3d, Outp_var_S(ii,kk), &
                   istat = phy_get ( ptr3d, Outphy_var_S, &
                                     F_npath='O', F_bpath='PVED')
-!                  if (Outp_avg_L(kk)) data3d = data3d*avgfact
-!                  call out_fstecr ( data3d, 1,l_ni, 1,l_nj, rff  ,&
-!                          Outp_var_S(ii,kk),Outp_convmult(ii,kk)  ,&
-!                          Outp_convadd(ii,kk), knd, last_timestep,&
-!                          cnt,irff,cnt,Outp_nbit(ii,kk),.false. )
                   call out_fstecr ( data3dn, 1,l_ni, 1,l_nj, rff  ,&
                           Outphy_var_S,1.0  ,&
                           0.0, knd, last_timestep,&
                           cnt,irff,cnt,32,.false. )
 
-!                  if (accum_L) then
-!                      ptr3d => zero(:,:,1:cnt)
-!                      istat = phy_put ( ptr3d, Outp_var_S(ii,kk),&
-!                                        F_npath='O', F_bpath='PV')
-!                  end if
-
                else ! 3D field
 
                   ptr3d => data3d(p_li0:p_li1,p_lj0:p_lj1,:)
-!                  istat = phy_get (ptr3d,Outp_var_S(ii,kk),F_npath='O', &
                   istat = phy_get (ptr3d,Outphy_var_S,F_npath='O', &
                                    F_bpath='PVD')
-!                  if (Outp_avg_L(kk)) data3d = data3d*avgfact
 
                   if (Level_typ_S(levset) == 'M') then
 
                      if (pmeta%stag > 0) then ! thermo
-!                        call out_fstecr (data3d                       ,&
-!                                 1,l_ni, 1,l_nj, hybt                  ,&
-!                                 Outp_var_S(ii,kk),Outp_convmult(ii,kk),&
-!                                 Outp_convadd(ii,kk),Level_kind_ip1,last_timestep,&
-!                                 G_nk,indo,nko,Outp_nbit(ii,kk),.false. )
                          call out_fstecr (data3d                       ,&
                                  1,l_ni, 1,l_nj, hybt                  ,&
                                  Outphy_var_S,1.0,&
                                  0.0,Level_kind_ip1,last_timestep,&
                                  G_nk,indo,nko,32,.false. )
-!                        if (write_diag_lev) then
-!                           call out_fstecr (data3d(1,1,G_nk+1)        ,&
-!                                 1,l_ni, 1,l_nj, hybt_gnk2             ,&
-!                                 Outp_var_S(ii,kk),Outp_convmult(ii,kk),&
-!                                 Outp_convadd(ii,kk),Level_kind_diag,last_timestep,&
-!                                 1,ind0,1,Outp_nbit(ii,kk),.false. )
-!                        end if
                      else  ! momentum
-!                        call out_fstecr (data3d                       ,&
-!                                 1,l_ni, 1,l_nj, hybm                  ,&
-!                                 Outp_var_S(ii,kk),Outp_convmult(ii,kk),&
-!                                 Outp_convadd(ii,kk),Level_kind_ip1,last_timestep,&
-!                                 G_nk,indo,nko,Outp_nbit(ii,kk),.false. )
                          call out_fstecr (data3d                       ,&
                                  1,l_ni, 1,l_nj, hybm                  ,&
                                  Outphy_var_S,1.0,&
                                  0.0,Level_kind_ip1,last_timestep,&
                                  G_nk,indo,nko,32,.false. )
-!                        if (write_diag_lev) then
-!                           call out_fstecr (data3d(1,1,G_nk+1)        ,&
-!                                 1,l_ni, 1,l_nj, hybm_gnk2             ,&
-!                                 Outp_var_S(ii,kk),Outp_convmult(ii,kk),&
-!                                 Outp_convadd(ii,kk),Level_kind_diag,last_timestep,&
-!                                 1,ind0,1,Outp_nbit(ii,kk),.false. )
-!                        end if
                      end if
 
-!                  elseif (Level_typ_S(levset) == 'P') then
-
-!                     lnpres => wlnpi_m
-!                     if ( pmeta%stag > 0 ) lnpres => wlnpi_t
-
-!                     call vertint2 ( buso_pres, cible, nko_pres, data3d,&
-!                                     lnpres, G_nk, 1,l_ni, 1,l_nj      ,&
-!                             1,l_ni, 1,l_nj, inttype=Out3_vinterp_type_S)
-
-!                     call out_fstecr ( buso_pres, 1,l_ni, 1,l_nj      ,&
-!                           level(1,levset),Outp_var_S(ii,kk)           ,&
-!                           Outp_convmult(ii,kk),Outp_convadd(ii,kk),2,last_timestep,&
-!                           nko_pres,indo_pres,nko_pres,Outp_nbit(ii,kk),&
-!                           .false. )
-
                   end if
-!                  if (accum_L) then
-!                      ptr3d => zero
-!                      istat = phy_put (ptr3d,Outp_var_S(ii,kk),F_npath='O', &
-!                                       F_bpath='PV')
-!                  end if
                end if FIELD_SHAPE
             end if WRITE_FIELD
          end do PHYSICS_VARS
@@ -310,21 +196,17 @@
          if (Level_typ_S(levset) == 'P') deallocate (buso_pres, indo_pres, prprlvl, cible)
 
          flag_clos= .true.
-!         if (jj < outp_sorties(0,stepno)) then
-!            flag_clos= .not.( (gridset == Outp_grid(outp_sorties(jj+1,stepno))).and. &
-!                 (Level_typ_S(levset) == Level_typ_S(Outp_lev(outp_sorties(jj+1,stepno)))))
-!         end if
 
          if (flag_clos) call out_cfile ()
 
 !      end do
 
-      deallocate(rff,irff,data3d,zero)
+      deallocate(rff,irff,data3d,data3dn,zero)
       deallocate(hybm,hybt); nullify(hybm,hybt)
 
       istat = fstopc('MSGLVL','WARNIN',RMN_OPT_SET)
 
- 7001 format(/,' OUT_PHY- WRITING PHYSICS OUTPUT FOR STEP (',I8,') in directory: ',a)
+ 7001 format(/,' OUT_PHY- WRITING PHYSICS RESTART OUTPUT FOR STEP (',I8,') in directory: ',a)
 !
 !----------------------------------------------------------------------
 !

@@ -50,7 +50,7 @@ nbfiles=$((nbfiles+_nf2t))
 assemble_error=${_nerr}
 flag_err=${assemble_error}
 printf "  =====> MODOUT ends: $nbfiles files treated: $assemble_error errors detected `date`\n"
-laliste=${laliste}" dm pm dp pp dh ph"
+laliste=${laliste}" dm pm dp pp dh ph rs"
 
 ##### Then we deal with other special files
 prefix=''

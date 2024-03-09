@@ -30,7 +30,9 @@ fi
 laststep=${CANAM_GEM_DATE}_$(printf "%08d" ${runlength})
 
 cp  $(${TASK_BIN}/readlink ${TASK_INPUT}/model_xfer_dir)/model/${laststep} ${TASK_OUTPUT}/restart_dir/${CANAM_GEM_DATE}_laststep.fst
-
+if [ -e ${TASK_INPUT}/model_xfer_dir/model/"s"${laststep} ] ; then
+ cp $(${TASK_BIN}/readlink ${TASK_INPUT}/model_xfer_dir)/model/"s"${laststep} ${TASK_OUTPUT}/restart_dir/"rs"${CANAM_GEM_DATE}"_phy_fst_restart"
+fi
 # Move the restart file to the restart directory as well
 restart_file_suffix=$(echo ${model_end_date} | cut -c1-8)".000000.tar"
 restart_tar_file=${TASK_INPUT}/model_xfer_dir/${CANAM_GEM_restart_file}"_"${restart_file_suffix}

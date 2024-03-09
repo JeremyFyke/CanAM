@@ -18,10 +18,12 @@ module phy_restart_mod
   use cpl_itf, only: cpl_restart
   implicit none
   private
-  public :: phy_restart
+  public :: phy_restart, phy_restart_fields, num_phy_restart_fields
 
   character(len=4), parameter, public :: PHY_RESTART_READ  = 'R'
   character(len=4), parameter, public :: PHY_RESTART_WRITE = 'W'
+  character(len=4), dimension(:), allocatable :: phy_restart_fields
+  integer :: num_phy_restart_fields = 0
 
 contains
 

@@ -54,7 +54,7 @@ fi
 
 /bin/rm -rf $rep_ou prep ; mkdir -p $rep_ou prep ; cd prep
 
-liste_of_prefix_to_treat="dm dp dh pm pp ph"
+liste_of_prefix_to_treat="dm dp dh pm pp ph rs"
 
 date
 . r.call.dot ${TASK_BIN}/Um_output_prep.sh                  \

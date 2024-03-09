@@ -21,7 +21,7 @@
 
     implicit none
     type(phys_arrays_type), intent(inout) :: pa
-
+    
     real, dimension(:), pointer, contiguous :: p !< Physics permanent bus
     real, dimension(:), pointer, contiguous :: v !< Physics volatile bus
 
@@ -38,7 +38,44 @@
 #  undef POINT_
 #  include "array_operations.inc"
 #  include "phys_arrays.inc"
+   
+    ! Special treatment for the Ratio of in-cloud over clear-sky tracer mixing ratios
+    nullify(pa%sfrcrol)
+    pa%sfrcrol(1:ilg, 1:ilev, 1:ntrac) => p(n_sfrcrol:)
+    
+    ! Special treatment for the stratospheric aerosol fields
+    if (options%explvol .and. ivtau == 2) then
+       nullify(pa%sw_ext_sa_rol)
+       pa%sw_ext_sa_rol(1:ilg, 1:levsa, 1:nbs) => p(n_swe1_rol:)
+       nullify(pa%sw_ssa_sa_rol)
+       pa%sw_ssa_sa_rol(1:ilg, 1:levsa, 1:nbs) => p(n_sws1_rol:)
+       nullify(pa%sw_g_sa_rol)
+       pa%sw_g_sa_rol(1:ilg, 1:levsa, 1:nbs) => p(n_swg1_rol:)
+!       
+       nullify(pa%lw_ext_sa_rol)
+       pa%lw_ext_sa_rol(1:ilg, 1:levsa, 1:nbl) => p(n_lwe1_rol:)
+       nullify(pa%lw_ssa_sa_rol)
+       pa%lw_ssa_sa_rol(1:ilg, 1:levsa, 1:nbl) => p(n_lws1_rol:)
+       
+       ! ROL fields
+       nullify(pa%sw_ext_sa_row)
+       pa%sw_ext_sa_row(1:ilg, 1:levsa, 1:nbs) => p(n_sle1_row:)
+       nullify(pa%sw_ssa_sa_row)
+       pa%sw_ssa_sa_row(1:ilg, 1:levsa, 1:nbs) => p(n_sls1_row:)
+       nullify(pa%sw_g_sa_row)
+       pa%sw_g_sa_row(1:ilg, 1:levsa, 1:nbs) => p(n_slg1_row:)
+!       
+       nullify(pa%lw_ext_sa_row)
+       pa%lw_ext_sa_row(1:ilg, 1:levsa, 1:nbl) => p(n_lle1_row:)
+       nullify(pa%lw_ssa_sa_row)
+       pa%lw_ssa_sa_row(1:ilg, 1:levsa, 1:nbl) => p(n_lls1_row:)
+     end if
 
+     ! Temporary work-aeound for extraneous lake temperature levels (TLAK)
+     nullify(pa%tlakrow)
+     pa%tlakrow(1:ilg, 1:nlklm) => p(n_tlakrow1:)
+     
+     return
   end subroutine phys_arrays_constructor
 
  end module phys_arrays_constructor_mod

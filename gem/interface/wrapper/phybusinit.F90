@@ -50,10 +50,13 @@
   integer :: ioption
   character(len=1)   :: imono, imassc, ihzd
   character(len=4)   :: trname
+  character(len=2)   :: zz
   character(len=12)  :: tmin_s
   character(len=80)  :: vdname      ! Tracer descriptive name
   character(len=50)  :: dyn_attr
   character(len=128) :: bus_string
+  
+  integer, dimension(ntrac) :: sfrc_offset
 
   write(c_ignd,               '(i4)') ignd
   write(c_nbs,                '(i4)') nbs
@@ -191,6 +194,16 @@
      call gesdict(ni, nk, tr_bus_offset(nn), trim(bus_string))
   end do
 
+  ! Setup the array for the ratio of in-cloud over clear-sky for all tracer mixing ratios
+  do nn = 1, ntrac
+     write(zz, '(i2.2)') nn
+     trname = "SF" // zz
+     vdname = "Tracer " // zz // " ratio of in-cloud MMR to clear-sky MMR"
+     bus_string = 'VN=SFRC' // zz // 'rol; ON=' // trname // ';VD=' // trim(vdname) // ';VS=T;VB=P0'
+     call gesdict(ni, nk, sfrc_offset(nn), trim(bus_string))
+  end do
+  n_sfrcrol = sfrc_offset(1)
+  
   return
  end subroutine phybusinit
 

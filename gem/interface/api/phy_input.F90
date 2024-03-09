@@ -41,7 +41,8 @@ module phy_input
 !#   use phy_options, only: jdateo, delt, dyninread_list_s, intozot, phystat_input_l, phystat_2d_l, phystat_dble_l, ninblocx, ninblocy, input_type, debug_trace_L, radia, debug_initonly_L, vgrid_M_S, vgrid_T_S
    use phy_options, only: jdateo, delt, dyninread_list_s, phystat_input_l, phystat_2d_l, phystat_dble_l, ninblocx, ninblocy, input_type, debug_trace_L, debug_initonly_L, vgrid_M_S, vgrid_T_S
    use physimple_transforms, only: physimple_transforms3d
-   use phy_status, only: PHY_NONE, PHY_CTRL_INI_OK, phy_init_ctrl, phy_error_l
+   use phy_status, only: PHY_NONE, PHY_CTRL_INI_OK, phy_init_ctrl, phy_error_l, &
+                         phy_run_ctrl, PHY_OK
    use phyfillbus, only: phyfillbus1
 
    use rmn_gmm
@@ -148,6 +149,11 @@ contains
       ! Runtime physics input table manipulation, CanAM date/time parameters settings,
       ! per time-step input (GHG and land cover) time-interpolation, and random seed generation
       call prep_phystep(F_step, delt, inputobj, nbvar)
+      if (phy_run_ctrl == PHY_OK) then
+         F_istat = RMN_OK
+         return
+      end if
+    
       !
       if (phy_error_l) F_istat = RMN_ERR
       call collect_error(F_istat)
@@ -670,10 +676,10 @@ contains
       call physimple_transforms3d(my_meta%vname, my_inname_S, my_data)
       allocate(dataarr(minxyz(1):maxxyz(1),minxyz(2):maxxyz(2),minxyz(3):maxxyz(3)))
       dataarr(:,:,:) = my_data(:,:,:)
-      if (.not. is_geop) then
-         my_istat = pre_fold_opr_clbk(dataarr, my_meta%vname, my_horiz_interp_S, &
-              minxyz(1), maxxyz(1), minxyz(2), maxxyz(2), minxyz(3), maxxyz(3))
-      end if
+!      if (.not. is_geop) then
+!         my_istat = pre_fold_opr_clbk(dataarr, my_meta%vname, my_horiz_interp_S, &
+!              minxyz(1), maxxyz(1), minxyz(2), maxxyz(2), minxyz(3), maxxyz(3))
+!      end if
 
       dataarr(:,:,:) = min(max(my_vmin, dataarr(:,:,:)), my_vmax)
 

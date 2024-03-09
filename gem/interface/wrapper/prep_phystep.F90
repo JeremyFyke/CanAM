@@ -17,6 +17,7 @@
    use mu_jdate_mod,      only: jdate_to_cmc, jdate_to_print, jdate_day_of_year, jdate_from_print
    use inputio_mod,       only: inputio_t, inputio_add, inputio_nbvar
    use rpn_comm_itf_mod,  only: RPN_COMM_GRID
+   use phy_status,        only: phy_run_ctrl, PHY_OK
 
    implicit none
 
@@ -52,7 +53,7 @@
 
    seconds = dble(F_stepcount) * dble(delt)
    hours = seconds / 3600.d0
-   ndays   = nint(hours / hid)
+   ndays   = int(hours / hid) + 1
 
    gmt     = real(mod(seconds, dble(daylnt)))
    nsecs   = int(gmt)
@@ -64,6 +65,15 @@
    read(datetime_s(1:4), '(I4)') iyear
    read(datetime_s(5:6), '(I2)') month
 
+   ! TODO: Needs the conditional below to compare against the value of "Fcst_end_S" in days
+   ! This section is currently disabled why we used the BUSPERSPINPHY restarts; it needs to
+   ! be re-enabled for the Physics restarts using native FST 
+   !if (ndays > 365) then
+   !   phy_run_ctrl = PHY_OK
+   !   write(*, *) 'PHYSICS RUN FOR THE CYCLE ENDED AT STEP: ', F_stepcount
+   !   return
+   !end if
+   
    do ii = 1, 13
       if (iday >= mid_month_days(ii) .and. iday < mid_month_days(ii + 1)) &
          mday = mid_month_days(ii + 1)

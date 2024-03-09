@@ -57,44 +57,6 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
 #include <rmnlib_basics.hf>
   include "phyinput.inc"
 
-  ! Check that the (stratospheric aerosols) fields have been read into the entry bus before assigning them
-  if (options%explvol .and. ivtau == 2 .and. any(phyinread_list_S == 'swe1_row')) then
-     phys_arrays%sw_ext_sa_rol(:, :, 1) = read_phybus_2d('SWE1_ROW', 'E', ni, levsa, trnch)
-     phys_arrays%sw_ext_sa_rol(:, :, 2) = read_phybus_2d('SWE2_ROW', 'E', ni, levsa, trnch)
-     phys_arrays%sw_ext_sa_rol(:, :, 3) = read_phybus_2d('SWE3_ROW', 'E', ni, levsa, trnch)
-     phys_arrays%sw_ext_sa_rol(:, :, 4) = read_phybus_2d('SWE4_ROW', 'E', ni, levsa, trnch)
-
-     phys_arrays%sw_ssa_sa_rol(:, :, 1) = read_phybus_2d('SWS1_ROW', 'E', ni, levsa, trnch)
-     phys_arrays%sw_ssa_sa_rol(:, :, 2) = read_phybus_2d('SWS2_ROW', 'E', ni, levsa, trnch)
-     phys_arrays%sw_ssa_sa_rol(:, :, 3) = read_phybus_2d('SWS3_ROW', 'E', ni, levsa, trnch)
-     phys_arrays%sw_ssa_sa_rol(:, :, 4) = read_phybus_2d('SWS4_ROW', 'E', ni, levsa, trnch)
-
-     phys_arrays%sw_g_sa_rol(:, :, 1) = read_phybus_2d('SWG1_ROW', 'E', ni, levsa, trnch)
-     phys_arrays%sw_g_sa_rol(:, :, 2) = read_phybus_2d('SWG2_ROW', 'E', ni, levsa, trnch)
-     phys_arrays%sw_g_sa_rol(:, :, 3) = read_phybus_2d('SWG3_ROW', 'E', ni, levsa, trnch)
-     phys_arrays%sw_g_sa_rol(:, :, 4) = read_phybus_2d('SWG4_ROW', 'E', ni, levsa, trnch)
-
-     phys_arrays%lw_ext_sa_rol(:, :, 1) = read_phybus_2d('LWE1_ROW', 'E', ni, levsa, trnch)
-     phys_arrays%lw_ext_sa_rol(:, :, 2) = read_phybus_2d('LWE2_ROW', 'E', ni, levsa, trnch)
-     phys_arrays%lw_ext_sa_rol(:, :, 3) = read_phybus_2d('LWE3_ROW', 'E', ni, levsa, trnch)
-     phys_arrays%lw_ext_sa_rol(:, :, 4) = read_phybus_2d('LWE4_ROW', 'E', ni, levsa, trnch)
-     phys_arrays%lw_ext_sa_rol(:, :, 5) = read_phybus_2d('LWE5_ROW', 'E', ni, levsa, trnch)
-     phys_arrays%lw_ext_sa_rol(:, :, 6) = read_phybus_2d('LWE6_ROW', 'E', ni, levsa, trnch)
-     phys_arrays%lw_ext_sa_rol(:, :, 7) = read_phybus_2d('LWE7_ROW', 'E', ni, levsa, trnch)
-     phys_arrays%lw_ext_sa_rol(:, :, 8) = read_phybus_2d('LWE8_ROW', 'E', ni, levsa, trnch)
-     phys_arrays%lw_ext_sa_rol(:, :, 9) = read_phybus_2d('LWE9_ROW', 'E', ni, levsa, trnch)
-                                                
-     phys_arrays%lw_ssa_sa_rol(:, :, 1) = read_phybus_2d('LWS1_ROW', 'E', ni, levsa, trnch)
-     phys_arrays%lw_ssa_sa_rol(:, :, 2) = read_phybus_2d('LWS2_ROW', 'E', ni, levsa, trnch)
-     phys_arrays%lw_ssa_sa_rol(:, :, 3) = read_phybus_2d('LWS3_ROW', 'E', ni, levsa, trnch)
-     phys_arrays%lw_ssa_sa_rol(:, :, 4) = read_phybus_2d('LWS4_ROW', 'E', ni, levsa, trnch)
-     phys_arrays%lw_ssa_sa_rol(:, :, 5) = read_phybus_2d('LWS5_ROW', 'E', ni, levsa, trnch)
-     phys_arrays%lw_ssa_sa_rol(:, :, 6) = read_phybus_2d('LWS6_ROW', 'E', ni, levsa, trnch)
-     phys_arrays%lw_ssa_sa_rol(:, :, 7) = read_phybus_2d('LWS7_ROW', 'E', ni, levsa, trnch)
-     phys_arrays%lw_ssa_sa_rol(:, :, 8) = read_phybus_2d('LWS8_ROW', 'E', ni, levsa, trnch)
-     phys_arrays%lw_ssa_sa_rol(:, :, 9) = read_phybus_2d('LWS9_ROW', 'E', ni, levsa, trnch)
-  end if
-
   if (kount /= 0) then
      if (cplocn_l) then
      ! Load the Snow water over sea ice  received from the coupler
@@ -131,6 +93,7 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
         phys_arrays%newfrot(:, :, :) = phys_arrays%prefrot(:, :, :)
      end if
 
+     ! Initialize time-interpolated emissions forcings
      do k = 1, levox
         do i = 1, ni
            phys_arrays%h2o2row(i, k) = phys_arrays%h2o2rol(i, k)
@@ -140,12 +103,6 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
            phys_arrays%no3row(i, k) = phys_arrays%no3rol(i, k)
            phys_arrays%o3row(i, k) = phys_arrays%o3rol(i, k)
            phys_arrays%ohrow(i, k) = phys_arrays%ohrol(i, k)
-        end do
-     end do
-
-     do k = 1, levoz
-        do i = 1, ni
-           phys_arrays%ozrow(i,k) = phys_arrays%ozrol(i, k)
         end do
      end do
 
@@ -173,28 +130,6 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
               phys_arrays%fairrow(i, k) = phys_arrays%fairrol(i, k)
            end do
         end do
-        if (options%emists) then
-           do i = 1, ni
-              phys_arrays%sairrow(i) = phys_arrays%sairrol(i)
-              phys_arrays%ssfcrow(i) = phys_arrays%ssfcrol(i)
-              phys_arrays%sbiorow(i) = phys_arrays%sbiorol(i)
-              phys_arrays%sshirow(i) = phys_arrays%sshirol(i)
-              phys_arrays%sstkrow(i) = phys_arrays%sstkrol(i)
-              phys_arrays%sfirrow(i) = phys_arrays%sfirrol(i)
-              phys_arrays%oairrow(i) = phys_arrays%oairrol(i)
-              phys_arrays%osfcrow(i) = phys_arrays%osfcrol(i)
-              phys_arrays%obiorow(i) = phys_arrays%obiorol(i)
-              phys_arrays%oshirow(i) = phys_arrays%oshirol(i)
-              phys_arrays%ostkrow(i) = phys_arrays%ostkrol(i)
-              phys_arrays%ofirrow(i) = phys_arrays%ofirrol(i)
-              phys_arrays%bairrow(i) = phys_arrays%bairrol(i)
-              phys_arrays%bsfcrow(i) = phys_arrays%bsfcrol(i)
-              phys_arrays%bbiorow(i) = phys_arrays%bbiorol(i)
-              phys_arrays%bshirow(i) = phys_arrays%bshirol(i)
-              phys_arrays%bstkrow(i) = phys_arrays%bstkrol(i)
-              phys_arrays%bfirrow(i) = phys_arrays%bfirrol(i)
-           end do
-        end if
      end if
 
      if (options%explvol) then
@@ -222,23 +157,6 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
 
         if (ivtau == 1) then
            phys_arrays%vtaurow(:) = phys_arrays%vtaurol(:)
-
-        else if (ivtau == 2) then
-
-           phys_arrays%sw_ext_sa_row(:, :, :) = phys_arrays%sw_ext_sa_rol(:, :, :)
-           phys_arrays%sw_ssa_sa_row(:, :, :) = phys_arrays%sw_ssa_sa_rol(:, :, :)
-           phys_arrays%sw_g_sa_row(:, :, :) = phys_arrays%sw_g_sa_rol(:, :, :)
-
-           phys_arrays%lw_ext_sa_row(:, :, :) = phys_arrays%lw_ext_sa_rol(:, :, :)
-           phys_arrays%lw_ssa_sa_row(:, :, :) = phys_arrays%lw_ssa_sa_rol(:, :, :)
-
-           do k = 1,levsa
-              do i = 1, ni
-                 phys_arrays%w055_ext_sa_row(i, k) = phys_arrays%w055_ext_sa_rol(i, k)
-                 phys_arrays%w110_ext_sa_row(i, k) = phys_arrays%w110_ext_sa_rol(i, k)
-                 phys_arrays%pressure_sa_row(i, k) = phys_arrays%pressure_sa_rol(i, k)
-              end do
-           end do
         end if
      end if
 

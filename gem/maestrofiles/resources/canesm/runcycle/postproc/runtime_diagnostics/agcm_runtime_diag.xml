@@ -6,7 +6,7 @@
       mpi="1"
       queue="${FRONTEND_DEFAULT_Q}"
       wallclock="180"
-      soumet_args="-tmpfs 64G -shell bash"
+      soumet_args="-shell bash"
   />
   <ABORT_ACTION name="stop"/>
 </NODE_RESOURCES>

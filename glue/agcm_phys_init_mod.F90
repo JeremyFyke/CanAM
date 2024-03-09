@@ -410,7 +410,7 @@ module agcm_phys_init_mod
     if (interp_ghgts .and. (lsday .or. kount<=kstart)) then
 
       !--- interpolate ghg scenario values to the current time
-      call interp_ghg_scenario2(curr_time, kount, mynode)
+      call interp_ghg_scenario2(curr_time, kount, day, mynode)
     end if
     !
     if (phys_options%carbon) then

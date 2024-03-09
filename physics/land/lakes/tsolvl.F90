@@ -40,7 +40,7 @@ subroutine tsolvl(tlak,t0,tslk,lkiceh,klak,glak,q0sat, &
   !
   integer, intent(in) :: nlakmax
   real, intent(inout),dimension(ilg) :: t0 !< Variable description\f$[units]\f$
-  real, intent(inout),dimension(ilg) :: tslk !< Variable description\f$[units]\f$
+  real, intent(out),  dimension(ilg) :: tslk !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: lkiceh !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: klak !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: glak !< Variable description\f$[units]\f$

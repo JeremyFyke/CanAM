@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 
-subroutine interp_ghg_scenario2(at_time, kount, mynode)
+subroutine interp_ghg_scenario2(at_time, kount, rday, mynode)
   !***********************************************************************
   ! interpolate ghg scenario values to the current time
   !
@@ -37,6 +37,7 @@ subroutine interp_ghg_scenario2(at_time, kount, mynode)
 
   !--- input
   real*8, intent(in) :: at_time !< Variable description\f$[units]\f$
+  real,   intent(in) :: rday    !< Current fractional day of the year \f$[unitless]\f$
   integer, intent(in) :: kount   !< Current model timestep \f$[unitless]\f$
   integer*4, intent(in) :: mynode !< Variable description\f$[units]\f$
   !==================================================================
@@ -190,7 +191,7 @@ subroutine interp_ghg_scenario2(at_time, kount, mynode)
   if (mynode==0) then
     write(6,*)' '
     write(6,*)'INTERP_GHG_SCENARIO: Interpolating GHG values. ', &
-             '  KOUNT = ',kount, &
+             '  KOUNT = ',kount, ' : DAY = ', rday, &
              '  CURR_TIME (years) = ',at_time
     write(6,101)ghg_vals(1:7)
 101 format(" CO2=",1pe12.4,"   CH4=",e12.4,"   N2O=",e12.4, &

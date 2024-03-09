@@ -128,7 +128,7 @@ if [ -L ${TASK_INPUT}/canam_gem_analysis_file ]; then
    ${TASK_BIN}/editfst -s ${TASK_INPUT}/canam_gem_analysis_file -d ${TASK_OUTPUT}/gem_inrep/init.fst -i dyn_fields.dir
 
    # Make the rest of the Physics fields available as the analysis file
-   ln -s ${TASK_INPUT}/canam_gem_analysis_file ${TASK_OUTPUT}/analysis.fst
+   #ln -s ${TASK_INPUT}/canam_gem_analysis_file ${TASK_OUTPUT}/analysis.fst
 fi
 
 # Create the 'extra_input' directory to contain additional forcing data such as the CTEM input fields,
@@ -136,12 +136,13 @@ fi
 # This directory needs to be created whether or not these files are actually present.
 mkdir ${TASK_OUTPUT}/extra_input
 
+yyyy=$(echo ${SEQ_SHORT_DATE} | cut -c1-4)
+
 # Prepare the Physics analysis input by combining the transient data and AMIP data
 source forcings_prep.sh
 mv canam_gem_forcings.fst ${TASK_OUTPUT}/extra_input/canam_gem_forcings.fst
 
 # Prepare Land cover input fields
-yyyy=$(echo ${SEQ_SHORT_DATE} | cut -c1-4)
 if [ $((10#$lndcvrmod)) == 12345  ] || [ ${run_start_year} == ${yyyy} ] ; then
   source lndcvr_prep.sh
   cp lndcvr_file.fst ${TASK_OUTPUT}/extra_input/
@@ -166,6 +167,11 @@ fi
 if [ ${relax_lake} -gt 0 ] || [ ${lake_param} -gt 0 ] ; then
   source ${TASK_BIN}/lkn_prep_script
   mv lkn_data_file ${TASK_OUTPUT}/extra_input/
+fi
+
+# Add the Physics restart file to the "ANALYSIS" input, if using native GEM-format restart file
+if [[ "${CANAM_GEM_restart_file}" == "phy_fst_restart" ]] ; then
+  ${TASK_BIN}/editfst -s ${CANAM_GEM_phy_restart} -d ${TASK_OUTPUT}/analysis.fst -i 0 
 fi
 
 # Prepare lateral boundary conditions for RCM

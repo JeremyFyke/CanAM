@@ -50,10 +50,10 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
   use msizes,    only : ilev, ntrac, ntraca, ntracn
   implicit none
   !
-  integer :: trnch !<
-  integer :: kount !<
-  integer :: ni !<
-  integer :: nk !<
+  integer, intent(in) :: trnch !<
+  integer, intent(in) :: kount !<
+  integer, intent(in) :: ni !<
+  integer, intent(in) :: nk !<
   real, dimension(:), pointer, contiguous :: dbus !<
   real, dimension(:), pointer, contiguous :: fbus !<
   real, dimension(:), pointer, contiguous :: vbus !<

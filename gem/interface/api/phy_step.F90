@@ -22,7 +22,8 @@ contains
   !/@*
   function phy_step (F_stepcount, F_stepdriver) result(F_istat)
     use wb_itf_mod, only: WB_OK, WB_IS_OK, wb_get
-    use phy_status, only: phy_error_L, phy_init_ctrl, PHY_CTRL_INI_OK, PHY_NONE
+    use phy_status, only: phy_error_L, phy_init_ctrl, PHY_CTRL_INI_OK, PHY_NONE, &
+                          phy_run_ctrl, PHY_OK
     use phy_options, only: delt, debug_initonly_L
     use phygridmap, only: phydim_ni, phydim_nj, phydim_nk
     use physlb,  only: physlb1
@@ -64,6 +65,11 @@ contains
        return
     endif
 
+    if (phy_run_ctrl == PHY_OK) then
+       F_istat = RMN_OK
+       return
+    end if
+    
     pslic = 0
     istat = WB_OK
     istat = min(phyput_input_param(F_stepcount, F_stepdriver),istat)

@@ -1768,24 +1768,47 @@ program canam
       end if
   end if
 !
-! CTEM - initialize intercellular co2 concentrations to zero
+! CTEM - initialize daily accumulated/averaged concentrations to zero
 !
           taptl = 0.
        fsnowptl = 0.
        tcanoptl = 0.
        tcansptl = 0.
         tbarptl = 0.
-       tbarcptl = 0.
-      tbarcsptl = 0.
-       tbargptl = 0.
-      tbargsptl = 0.
-      thliqcptl = 0.
-      thliqgptl = 0.
         ancsptl = 0.
         ancgptl = 0.
        rmlcsptl = 0.
        rmlcgptl = 0.
-      thicecptl = 0.
+       
+      if (phys_options%agcm_classic) then
+         fsinaccptl       = 0.0
+         flinaccptl       = 0.0
+         flutaccptl       = 0.0
+         preaccptl        = 0.0
+         altotaccptl      = 0.0
+         altotcountptl    = 0.0
+         vvaccptl         = 0.0
+         uvaccptl         = 0.0
+         cflux_gaaccptl   = 0.0
+         ustarbs_gaaccptl = 0.0
+         rofbaccptl       = 0.0
+         anmossacptl      = 0.0
+         rmlmossacptl     = 0.0
+         gppmossacptl     = 0.0
+         ancgvgacptl      = 0.0
+         rmlcgvgaptl      = 0.0
+         thliqaccptl      = 0.0
+         thiceaccptl      = 0.0
+         qfcaccptl        = 0.0
+      else
+         tbarcptl  = 0.
+         tbarcsptl = 0.
+         tbargptl  = 0.
+         tbargsptl = 0.
+         thliqcptl = 0.
+         thliqgptl = 0.
+         thicecptl = 0.
+      end if
 
 ! here are the time variables used for ctem:
 !   month             ! extended time month  (1, 2, 3 ...  12)
@@ -1808,9 +1831,11 @@ program canam
                        lndcvrmod,lndcvr_offset,     &
                        lon1,nlat,ijpak,gll)
     
-    !   * Read CLASSIC population density file. 
+    !   * Read CLASSIC population density, nitrogen fertilizer and deposition files. 
     !   * Use the same year information as for the land cover.
-        call init_popd(nupopd,popdpak,iyear,lon1,nlat,ijpak,gll)
+        call classic_init(nupopd,'POPD',popdpak,iyear,lon1,nlat,ijpak,gll)
+        call classic_init(nunfer,'NFER',nferpak,iyear,lon1,nlat,ijpak,gll)
+        call classic_init(nundep,'NDEP',ndeppak,iyear,lon1,nlat,ijpak,gll)
     else
     !   * read ctem an file.
         call getcteman(nucteman,wetfpak,wetspak,lghtpak, &
@@ -2112,7 +2137,6 @@ program canam
             esx(mnk) = es(mnk)
           end do
       end if
-      
       !
       ! * Permute time level indices of tracna.
       !

@@ -92,12 +92,16 @@
   real, dimension(ilg) :: wdd6rox !< Variable description\f$[units]\f$
   real, dimension(ilg) :: wddbrox !< Variable description\f$[units]\f$
   real, dimension(ilg) :: wdddrox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: wddarox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: wddcrox !< Variable description\f$[units]\f$
   real, dimension(ilg) :: wddorox !< Variable description\f$[units]\f$
   real, dimension(ilg) :: wddsrox !< Variable description\f$[units]\f$
   real, dimension(ilg) :: wds4rox !< Variable description\f$[units]\f$
   real, dimension(ilg) :: wds6rox !< Variable description\f$[units]\f$
   real, dimension(ilg) :: wdsbrox !< Variable description\f$[units]\f$
   real, dimension(ilg) :: wdsdrox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: wdsarox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: wdscrox !< Variable description\f$[units]\f$
   real, dimension(ilg) :: wdsorox !< Variable description\f$[units]\f$
   real, dimension(ilg) :: wdssrox !< Variable description\f$[units]\f$
   !
@@ -199,8 +203,9 @@
               sso3rox, sshprox, sdo3rox, sdhprox, phsrox, phdrox,     &
               depbrol, bcdrox, tcdrox,                                &
               pa%clcvrow, pa%qfxrow, pa%tfxrow,                       &
-              wdd4rox, wdd6rox, wds4rox, wds6rox, wdddrox, wddbrox,   &
-              wddorox, wddsrox, wdsdrox, wdsbrox, wdsorox, wdssrox,   &
+              wdd4rox, wdd6rox, wds4rox, wds6rox,                     & 
+              wdddrox, wddarox, wddcrox, wddbrox, wddorox, wddsrox,   &
+              wdsdrox, wdsarox, wdscrox, wdsbrox, wdsorox, wdssrox,   &
               pa%cbmfrol, pa%cqfxrow, pa%chfxrow,                     &
               pa%sclfrow, pa%scdnrow, pa%slwcrow, pa%cvmcrow,         &
               smcrox, dmcurox, dmcdrox, cinhrox, caperox, bcsrox,     &
@@ -224,6 +229,8 @@
         pa%sdhprow(il1:il2) = pa%sdhprow(il1:il2) + sdhprox(il1:il2) * saverad
         pa%wdd6row(il1:il2) = pa%wdd6row(il1:il2) + wdd6rox(il1:il2) * saverad
         pa%wdddrow(il1:il2) = pa%wdddrow(il1:il2) + wdddrox(il1:il2) * saverad
+        pa%wddarow(il1:il2) = pa%wddarow(il1:il2) + wddarox(il1:il2) * saverad
+        pa%wddcrow(il1:il2) = pa%wddcrow(il1:il2) + wddcrox(il1:il2) * saverad
         pa%wddbrow(il1:il2) = pa%wddbrow(il1:il2) + wddbrox(il1:il2) * saverad
         pa%wddorow(il1:il2) = pa%wddorow(il1:il2) + wddorox(il1:il2) * saverad
         pa%wddsrow(il1:il2) = pa%wddsrow(il1:il2) + wddsrox(il1:il2) * saverad
@@ -231,6 +238,8 @@
         pa%sshprow(il1:il2) = pa%sshprow(il1:il2) + sshprox(il1:il2) * saverad
         pa%wds6row(il1:il2) = pa%wds6row(il1:il2) + wds6rox(il1:il2) * saverad
         pa%wdsdrow(il1:il2) = pa%wdsdrow(il1:il2) + wdsdrox(il1:il2) * saverad
+        pa%wdsarow(il1:il2) = pa%wdsarow(il1:il2) + wdsarox(il1:il2) * saverad
+        pa%wdscrow(il1:il2) = pa%wdscrow(il1:il2) + wdscrox(il1:il2) * saverad
         pa%wdsbrow(il1:il2) = pa%wdsbrow(il1:il2) + wdsbrox(il1:il2) * saverad
         pa%wdsorow(il1:il2) = pa%wdsorow(il1:il2) + wdsorox(il1:il2) * saverad
         pa%wdssrow(il1:il2) = pa%wdssrow(il1:il2) + wdssrox(il1:il2) * saverad

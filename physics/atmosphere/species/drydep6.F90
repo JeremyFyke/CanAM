@@ -4,8 +4,8 @@
 !! @author Routine author name(s)
 !
 subroutine drydep6(xrow, flndrow, gtrowl, gtrowi, pressg, dshj, throw, &
-                   shj, sicnrow, snorow, zsoi, qrow, hmfnrow, &
-                   zfor, depb, dd4, dd6, ddd, ddb, ddo, dds, &
+                   shj, sicnrow, snorow, zsoi, qrow, hmfnrow,          &
+                   zfor, depb, dd4, dd6, ddd, dda, ddc, ddb, ddo, dds, &
                    lsvchem, lpam, ztmst, ilg, il1, il2, ilev, ntrac)
   
   !    This routine calculates the  dry deposition flux.
@@ -47,6 +47,8 @@ subroutine drydep6(xrow, flndrow, gtrowl, gtrowi, pressg, dshj, throw, &
   real, intent(out), dimension(ilg) :: dd4 !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: dd6 !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: ddd !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: dda !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: ddc !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: ddb !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: ddo !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: dds !< Variable description\f$[units]\f$
@@ -132,6 +134,8 @@ subroutine drydep6(xrow, flndrow, gtrowl, gtrowi, pressg, dshj, throw, &
     zvdrd2l = 0.
     !
     ddd(il) = 0.0
+    dda(il) = 0.0
+    ddc(il) = 0.0
     ddb(il) = 0.0
     ddo(il) = 0.0
     dds(il) = 0.0
@@ -220,6 +224,18 @@ subroutine drydep6(xrow, flndrow, gtrowl, gtrowi, pressg, dshj, throw, &
     end if
     !
     if (.not. lpam) then
+      if (lsvchem) then
+        dd6(il) = xrow(il,ilev,iso4) * zvdrd2 * zrho0
+        dda(il) = dda(il) + xrow(il,ilev,idua) * zvdrd2 * zrho0
+        ddc(il) = ddc(il) + xrow(il,ilev,iduc) * zvddust * zrho0
+        ddd(il) = ddd(il) + dda(il) + ddc(il)
+        ddb(il) = ddb(il) + xrow(il,ilev,ibco) * zvdphob * zrho0
+        ddb(il) = ddb(il) + xrow(il,ilev,ibcy) * zvdrd2 * zrho0
+        ddo(il) = ddo(il) + xrow(il,ilev,ioco) * zvdphob * zrho0
+        ddo(il) = ddo(il) + xrow(il,ilev,iocy) * zvdrd2 * zrho0
+        dds(il) = dds(il) + xrow(il,ilev,issa) * zvdrd2 * zrho0
+        dds(il) = dds(il) + xrow(il,ilev,issc) * zvddust * zrho0
+      end if
       depb(il) = depb(il) + (xrow(il,ilev,ibco) * zvdphob &
                  + xrow(il,ilev,ibcy) * zvdrd2) * zrho0
       xrow(il,ilev,iso4) = xrow(il,ilev,iso4) * fac2
@@ -231,17 +247,6 @@ subroutine drydep6(xrow, flndrow, gtrowl, gtrowi, pressg, dshj, throw, &
       xrow(il,ilev,iduc) = xrow(il,ilev,iduc) * fac4
       xrow(il,ilev,issa) = xrow(il,ilev,issa) * fac5
       xrow(il,ilev,issc) = xrow(il,ilev,issc) * fac6
-      if (lsvchem) then
-        dd6(il) = xrow(il,ilev,iso4) * zvdrd2 * zrho0
-        ddd(il) = ddd(il) + xrow(il,ilev,idua) * zvdrd2 * zrho0
-        ddd(il) = ddd(il) + xrow(il,ilev,iduc) * zvddust * zrho0
-        ddb(il) = ddb(il) + xrow(il,ilev,ibco) * zvdphob * zrho0
-        ddb(il) = ddb(il) + xrow(il,ilev,ibcy) * zvdrd2 * zrho0
-        ddo(il) = ddo(il) + xrow(il,ilev,ioco) * zvdphob * zrho0
-        ddo(il) = ddo(il) + xrow(il,ilev,iocy) * zvdrd2 * zrho0
-        dds(il) = dds(il) + xrow(il,ilev,issa) * zvdrd2 * zrho0
-        dds(il) = dds(il) + xrow(il,ilev,issc) * zvddust * zrho0
-      end if
     end if
   end do ! loop 205
   !

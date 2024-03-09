@@ -46,19 +46,8 @@
   real, dimension(:), pointer :: emistmp1, emistmp2
   integer, external :: nc4to8
 
-  if (is_init) then
+  if (.not. is_init) then
   !
-  ! * Initialize CO2 emission fields so that they are defined in case
-  ! * we are running with specified_co2. That ensures we can
-  ! * save these emissions for all cases.
-  !
-     eco2pak = 0.
-     eco2pal = 0.
-     if (phys_options%explvol) then
-        vtaupak = 0.
-        vtaupal = 0.
-     end if
-  else
      call getmdayt(mdayt, mdayt1, iday, mon, mon1)
   end if
 

@@ -10,8 +10,9 @@ subroutine xtemiss10(xemis, xrow, ilg, il1, il2, ilev, ntrac, ztmst, th, &
                      st02row, st03row, st04row, st06row, &
                      st13row, st14row, st15row, st16row, &
                      st17row, suz0row, pdsfrow, lsvdust, &
-                     fallrow, fa10row, fa2row, fa1row, &
-                     duwdrow, dustrow, duthrow, usmkrow, esdrow, &
+                     fallrow, fa10row, fa2row, fa1row,   &
+                     duwdrow, dustrow, duthrow, usmkrow, &
+                     esdrow, esdarow, esdcrow,           &
                      bsfrac, smfrac, lpam, sicn_crt, lsvchem)
   !
   !     * this routine calculates the oceanic surface dms emission
@@ -58,6 +59,8 @@ subroutine xtemiss10(xemis, xrow, ilg, il1, il2, ilev, ntrac, ztmst, th, &
   real, intent(in), dimension(ilg) :: bsfrac !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: smfrac !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: esdrow !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: esdarow !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: esdcrow !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: fallrow !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: fa10row !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: fa2row !< Variable description\f$[units]\f$
@@ -192,7 +195,7 @@ subroutine xtemiss10(xemis, xrow, ilg, il1, il2, ilev, ntrac, ztmst, th, &
      zspdsbs,ustarbs,suz0row,pdsfrow, &
      spotrow,st01row,st02row,st03row,st04row,st06row, &
      st13row,st14row,st15row,st16row,st17row, &
-     esdrow,xemis,idua,iduc,lsvdust, &
+     esdrow,esdarow,esdcrow,xemis,idua,iduc,lsvdust, &
      uth,srel,srelv,su_srelv,fallrow,fa10row,fa2row,fa1row, &
      duwdrow,dustrow,duthrow,usmkrow, &
      ilg,il1,il2,ilev,ntrac,ztmst)

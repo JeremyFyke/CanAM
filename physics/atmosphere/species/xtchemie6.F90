@@ -5,7 +5,7 @@
 !
 subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
                      ohrow,h2o2row,o3row,no3row,hno3row,nh3row,nh4row, &
-                     wdld,wdlb,wdlo,wdls,slo3row,slhprow,phlrow, &
+                     wdld,wdla,wdlc,wdlb,wdlo,wdls,slo3row,slhprow,phlrow, &
                      wdl4,wdl6,dox4row,doxdrow,noxdrow,depb,lsvchem, &
                      zclf,zmratep,zfsnow,zfrain,zmlwc,zfevap, &
                      clrfr,clrfs,zfsubl,kount,ztmst, &
@@ -77,6 +77,8 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   !     * arrays shared with cond in physics.
   !
   real, intent(out), dimension(ilg) :: wdld !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: wdla !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: wdlc !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: wdlb !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: wdlo !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: wdls !< Variable description\f$[units]\f$
@@ -249,6 +251,8 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
      wdl6 = 0.0
      wdlb = 0.0
      wdld = 0.0
+     wdla = 0.0
+     wdlc = 0.0
      wdlo = 0.0
      wdls = 0.0
      dox4row = 0.0
@@ -539,6 +543,10 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
           if (lsvchem) then
             if (jt == iso4) &
                 wdl6(il) = wdl6(il) + atmp
+            if (jt == idua) &
+                wdla(il) = wdla(il) + atmp
+            if (jt == iduc) &
+                wdlc(il) = wdlc(il) + atmp
             if (jt == idua .or. jt == iduc) &
                 wdld(il) = wdld(il) + atmp
             if (jt == ibco .or. jt == ibcy) &

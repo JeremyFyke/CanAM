@@ -53,6 +53,7 @@ module agcm_types_mod
    logical :: with_2022_emissions !< Use 2022 updated non-transient aerosol emission file
    logical :: use_gem
    logical :: switch_shallow_convection !< Switch to turn on/off shallow convection
+   logical :: fine_dust_sed !< Switch to turn on fine dust sedimentation in xtsink3.F90 
 
 ! Character string indicating the choice of non-orographic gravity-wave drag
 ! scheme. Presently the three options are SCINOCCA, HINES and MEDKLA (Medvedev-
@@ -396,6 +397,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   logical :: cslm_mod = .false.
   logical :: with_2022_emissions = .false. ! Use 2022 updated non-transient aerosol emission file
   logical :: switch_shallow_convection = .true. ! Switch to turn on/off shallow convection (default is true)
+  logical :: fine_dust_sed = .false.       ! Default is .false., only calculate sedimentation for coarse dust
 
   logical :: use_gem = .false.
 
@@ -419,7 +421,8 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
     decay_strat_aerosol, use_tke, solar_refraction, zero_thermal_source, &
     gas_chem, scheme_nogwd, scheme_rad, rad_flux_nstrm, with_2022_emissions, &
     envelop, relax_lake, cslm_mod, use_gem, scheme_min_background_vrtdf, aeromxdata_resoln, &
-    scheme_deep_conv, switch_shallow_convection, switch_rt_column_sample, pam_step_factor
+    scheme_deep_conv, switch_shallow_convection, switch_rt_column_sample, fine_dust_sed, &
+    pam_step_factor
 
   rewind(nml_unit)
   read(nml_unit, nml=phys_options)
@@ -473,6 +476,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   self%aeromxdata_resoln = aeromxdata_resoln
   self%scheme_deep_conv = scheme_deep_conv
   self%switch_shallow_convection = switch_shallow_convection
+  self%fine_dust_sed = fine_dust_sed
   !
   ! * Consistency check for annual cycle CO2 in lowest level CPP directive.
   !

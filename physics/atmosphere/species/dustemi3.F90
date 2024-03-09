@@ -7,7 +7,7 @@ subroutine dustemi3(flndrow,gtrow,pressg,dshj,smfrac,fnrol,bsfrac, &
                     zspdsbs,ustarbs,suz0row,pdsfrow, &
                     spotrow,st01row,st02row,st03row,st04row,st06row, &
                     st13row,st14row,st15row,st16row,st17row, &
-                    esdrow,xemis,idua,iduc,lsvdust, &
+                    esdrow,esdarow,esdcrow,xemis,idua,iduc,lsvdust, &
                     uth,srel,srelv,su_srelv,fallrow,fa10row,fa2row,fa1row, &
                     du_wind,ustar_d,du_th,ustar_acrit, &
                     ilg,il1,il2,ilev,ntrac,ztmst)
@@ -54,6 +54,8 @@ subroutine dustemi3(flndrow,gtrow,pressg,dshj,smfrac,fnrol,bsfrac, &
   real, intent(in), dimension(ilg) :: st16row !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: st17row !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: esdrow !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: esdarow !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: esdcrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev,ntrac) :: xemis !< Variable description\f$[units]\f$
   !
   real, intent(out), dimension(ilg) :: fallrow !< Variable description\f$[units]\f$
@@ -334,6 +336,8 @@ subroutine dustemi3(flndrow,gtrow,pressg,dshj,smfrac,fnrol,bsfrac, &
   if (lsvdust) then
      do il = il1, il2
         esdrow (il) = 0.0
+        esdarow (il) = 0.0
+        esdcrow (il) = 0.0
         fallrow(il) = 0.0
         fa10row(il) = 0.0
         fa2row(il) = 0.0
@@ -671,9 +675,11 @@ subroutine dustemi3(flndrow,gtrow,pressg,dshj,smfrac,fnrol,bsfrac, &
       xemis(il,ilev,iduc) = xemis(il,ilev,iduc) + flux_ci(il) * fac
       !
       if (lsvdust) then
-        esdrow (il) = flux_ai(il) * flndrow(il)
-        esdrow (il) = esdrow (il) + flux_ci(il) * flndrow(il)
-        !
+        ! accum, coarse, and total dust emis   
+        esdarow(il) = flux_ai(il) * flndrow(il)
+        esdcrow(il) = flux_ci(il) * flndrow(il) 
+        esdrow(il) = esdarow(il) + esdcrow(il)
+        ! dust emis flux: tot, <10um, <2um, <1um
         fallrow(il) = fluxall(il) * flndrow(il)
         fa10row(il) = fluxa10(il) * flndrow(il)
         fa2row(il) = fluxa2 (il) * flndrow(il)

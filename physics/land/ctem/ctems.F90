@@ -65,9 +65,9 @@ subroutine ctems (rmatcrot,rtctmrot, &
   real, intent(inout), dimension(nl,nm,ic,ig) :: rmatcrot !<
   real, intent(inout), dimension(nl,nm,ictem,ig) :: rtctmrot !<
 
-  real, intent(inout) :: cfcanrot(nl,nm,icp1) !<
-  real, intent(inout) :: calvcrot (nl,nm,icp1) !<
-  real, intent(inout) :: calicrot(nl,nm,icp1) !<
+  real, intent(inout) :: cfcanrot(nl,nm,ic) !<
+  real, intent(inout) :: calvcrot (nl,nm,ic) !<
+  real, intent(inout) :: calicrot(nl,nm,ic) !<
 
   real, intent(inout) :: ailcrot  (nl,nm,ic) !<
   real, intent(inout) :: paicrot  (nl,nm,ic) !<

@@ -8,6 +8,9 @@ subroutine init_snow_rt_lut(iu, mynode)
   !                    - read in snow albedo and transmissivity look up table
   !                      required for new albedo parameterizations.
 
+  use surface_albedo_data, only: nbc, nswe, nsgs, nsmu, nsfa, nbnd, &
+                                 albdif, albdir, trandif, trandir,  &
+                                 snow_alb_lut_init, snow_tran_lut_init
   implicit none
 
   integer, intent(in) :: iu
@@ -47,20 +50,6 @@ subroutine init_snow_rt_lut(iu, mynode)
   !
   ! real :: beta !< !           !! !           !! !==================================================================
 
-  !--- table dimensions
-  ! nsmu ... number of cosine of the solar zenith angle
-  ! nsfa ... number of surface albedos
-  ! nbc  ... number of black carbon concentrations
-  ! nsgs ... number of snow grain sizes
-  ! nswe ... number of snow water equivalents
-  ! nbnd ... number of solar radiation bands
-
-  integer, parameter :: nsmu = 10
-  integer, parameter :: nsfa = 11
-  integer, parameter :: nbc  = 20
-  integer, parameter :: nsgs = 10
-  integer, parameter :: nswe = 11
-  integer, parameter :: nbnd = 4
   integer, parameter :: irec = nsmu * nsfa * nbc * nsgs * nswe
   integer, parameter :: lrec = irec * 2
 
@@ -70,22 +59,8 @@ subroutine init_snow_rt_lut(iu, mynode)
 
   common /iscom/ isbuf(8), isdat(lrec)
 
-  integer :: snow_alb_lut_init
-  integer :: snow_tran_lut_init
 
   character(len = 4) :: cnam
-
-  ! need four look up tables.
-  real, dimension(nbc,nswe,nsgs,nsmu,nsfa,nbnd) :: albdif
-  real, dimension(nbc,nswe,nsgs,nsmu,nsfa,nbnd) :: albdir
-  real, dimension(nbc,nswe,nsgs,nsmu,nsfa,nbnd) :: trandif
-  real, dimension(nbc,nswe,nsgs,nsmu,nsfa,nbnd) :: trandir
-
-  common /snowalblut/ albdif,albdir,snow_alb_lut_init
-  common /snowtranlut/ trandif,trandir,snow_tran_lut_init
-
-  snow_alb_lut_init  = 0
-  snow_tran_lut_init = 0
 
   if (mynode == 0) then
     write(6,*)'INIT_SNOW_SURFACE_ALBEDO: Initializing snow albedo' &

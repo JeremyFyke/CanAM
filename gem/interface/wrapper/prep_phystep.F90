@@ -11,7 +11,7 @@
    use intervals
    use agcm_types_mod,    only: options => phys_options
    use times_mod,         only: delt, kstart, iday, lday, mday, mdayt, ndays, nsecs, &
-                                ktotal, incd, ifdiff, newrun, gmt, kount
+                                ktotal, incd, ifdiff, newrun, gmt, kount, mid_month_days
    use phys_consts,       only: daylnt
    use agcm_phys_init_mod, only: phys_curr_step_init
    use mu_jdate_mod,      only: jdate_to_cmc, jdate_to_print, jdate_day_of_year, jdate_from_print

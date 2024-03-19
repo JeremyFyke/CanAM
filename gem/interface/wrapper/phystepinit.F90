@@ -661,7 +661,7 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
      phys_arrays%rmlcgrtl = 0.
      phys_arrays%rmlcsrtl = 0.
       phys_arrays%tbarrtl = 0.
-     if (phys_options%agcm_classic) then
+     if (options%agcm_classic) then
         phys_arrays%fsinacc       = 0.0      
         phys_arrays%flinacc       = 0.0      
         phys_arrays%flutacc       = 0.0      

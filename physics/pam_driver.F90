@@ -26,9 +26,10 @@
   use agcm_types_mod,   only: phys_diag
   use psizes_19,        only: ilev, ntrac, ican, im
   use phys_consts,      only: grav, rgas, sbc
-  use tracers_info_mod, only: modl_tracers, iso2, ihpo, igs6, igsp, ntracp, iaindt
+  use tracers_info_mod, only: modl_tracers, iso2, ihpo, igs6, igsp, ihno3, inh3, ntracp, iaindt
   use radcons_mod,      only: co2_ppm
-  use compar,           only: isdiag, isdust, isdnum
+  use compar,           only: isaintt, isdiag, isdust, isdnum
+  use sdparm,           only: isaint, kints
 
   use pamdiag_mod,      only: pamdiag
   use pamdriv_mod,      only: pamdriv
@@ -113,12 +114,14 @@
 
   integer :: ilga
   integer :: leva
-  !     * processor ID
-  integer*4 :: mynode
+
+  real :: savepam
 
   real,   dimension(ilg)   :: zfsh !< height of surface (bottom of atmosphere) (m)
   real,   dimension(ntrac) :: tmin !< Minimum tracers concentration \f$[s]\f$
   !
+  !     * processor ID
+  integer*4 :: mynode
   common /mpinfo/ mynode
   !
   ! pamdriv extrals
@@ -170,6 +173,9 @@
   real, dimension(ilg,ilev) :: acbcrox
   real, dimension(ilg,ilev) :: acssrox
   real, dimension(ilg,ilev) :: acmdrox
+  real, dimension(ilg,ilev) :: acno3rox
+  real, dimension(ilg,ilev) :: acnh4rox
+  real, dimension(ilg,ilev,kints) :: acsltrox
   real, dimension(ilg,ilev) :: h2o2frox
   real, dimension(ilg,isdiag) :: defxrox
   real, dimension(ilg,isdiag) :: defnrox
@@ -252,22 +258,33 @@
   real, dimension(ilg,ilev)        :: pm10rox
   real, dimension(ilg,ilev)        :: dm25rox
   real, dimension(ilg,ilev)        :: dm10rox
+  real, dimension(ilg,ilev,3)      :: xfrcrox
 
+  !TODO: Needs to be passed in
+  real, dimension(ilg,ilev,isaintt) :: ghhso4phs !< pla internal array
+  real, dimension(ilg,ilev,isaintt) :: gh2so4phs !< pla internal array
+  real, dimension(ilg,ilev,isaintt) :: ghno3phs !< pla internal array
+  real, dimension(ilg,ilev,isaintt) :: gnh4no3phs !< pla internal array
+  ghhso4phs   = 0.0
+  gh2so4phs = 0.0
+  ghno3phs   = 0.0
+  gnh4no3phs = 0.0
+  !**
+  !
   zfsh(il1:il2) = 0.
   leva = 22
   ilga = il2 - il1 + 1
   tmin(:) = modl_tracers(:) % tmin
+  savepam = saverad * real(phys_options%pam_step_factor)
 
-  call pamdriv(pa%oednrow, pa%oercrow, pa%oidnrow, &
-               pa%oircrow, pa%svvbrow, &
-               pa%psvvrow, pa%svmbrow, pa%svcbrow, &
-               pa%devbrow, pa%pdevrow, pa%dembrow, pa%decbrow, &
-               pa%divbrow, pa%pdivrow, pa%dimbrow, &
-               pa%dicbrow, pa%revbrow, &
-               pa%prevrow, pa%rembrow, pa%recbrow, &
-               pa%rivbrow, pa%privrow, pa%rimbrow, pa%ricbrow, &
+  call pamdriv(pa%oednrow, pa%oercrow, pa%oidnrow, pa%oircrow, &
+               pa%svvbrow, pa%svmbrow, pa%svcbrow, &
+               pa%devbrow, pa%dembrow, pa%decbrow, &
+               pa%divbrow, pa%dimbrow, pa%dicbrow, &
+               pa%revbrow, pa%rembrow, pa%recbrow, &
+               pa%rivbrow, pa%rimbrow, pa%ricbrow, &
                xrow, pa%sfrcrol, iaindt, ilg, ntrac, &
-               il1, il2, iso2, ihpo, igs6, igsp, ntracp, &
+               il1, il2, iso2, ihpo, igs6, igsp, ihno3, inh3, ntracp, &
                ilev, ican, zh, zf, ph, pf, dp, throw, qrow, &
                qtn, hmn, rhc, hrow, wg, wsub, zmratep, zmlwc, zfsnow, &
                zfrain, zclf, clrfr, clrfs, zfevap, zfsubl, &
@@ -280,12 +297,13 @@
                pa%pdsfrow, atau, zfsh, pressg, &
                sgpp, ogpp, docem1, docem2, docem3, docem4, dbcem1, dbcem2, dbcem3, dbcem4, &
                dsuem1, dsuem2, dsuem3, dsuem4, o3phs, hno3phs, nh3phs, nh4phs, dtadv, &
+               ghhso4phs,gh2so4phs,ghno3phs, gnh4no3phs, &
                co2_ppm, kount, tmin, pa%zcdnrow, pa%bcicrow, depbrol, &
                cornrox, cormrox, rsn1rox, rsm1rox, vrn1rox, vrm1rox, rsn2rox, rsm2rox, vrn2rox, &
                vrm2rox, rsn3rox, rsm3rox, vrn3rox, vrm3rox, vncnrox, vasnrox, vscdrox, vgsprox, &
                sncnrox, ssunrox, scndrox, sgsprox, defxrox, defnrox, acasrox, acoarox, acbcrox, &
-               acssrox, acmdrox, ntrox, n20rox, n50rox, n100rox, n200rox, &
-               wtrox, w20rox, w50rox, w100rox, w200rox, &
+               acssrox, acmdrox, acno3rox, acnh4rox, acsltrox, ntrox, n20rox, n50rox, n100rox, &
+               n200rox, wtrox, w20rox, w50rox, w100rox, w200rox, &
                ccnrox, ccnerox, cc02rox, cc04rox, cc08rox, cc16rox, rcrirox, supsrox, &
                voaerox, vbcerox, vaserox, vmderox, vsserox, voawrox, vbcwrox, vaswrox, &
                vmdwrox, vsswrox, voadrox, vbcdrox, vasdrox, vmddrox, vssdrox, voagrox, &
@@ -293,106 +311,111 @@
                henrrox, o3frox, h2o2frox, wparrox, vccnrox, vcnerox, dmacrox, dmcorox, &
                dnacrox, dncorox, duwdrox, dustrox, duthrox, fallrox, fa10rox, fa2rox,  &
                fa1rox ,usmkrox, defarox, defcrox, &
-               sicn_crt, phys_diag%xtradust, leva, ilga, mynode)
+               sicn_crt, phys_diag%xtradust, phys_options%pam_knitrate, leva, ilga, mynode)
 
   if (phys_diag%xtrapla1) then
-     pa%vncnrow    = pa%vncnrow   +   vncnrox * saverad
-     pa%vasnrow    = pa%vasnrow   +   vasnrox * saverad
-     pa%vscdrow    = pa%vscdrow   +   vscdrox * saverad
-     pa%vgsprow    = pa%vgsprow   +   vgsprox * saverad
-     pa%sncnrow    = sncnrox
-     pa%ssunrow    = pa%ssunrow   +   ssunrox * saverad
-     pa%scndrow    = scndrox
-     pa%sgsprow    = sgsprox
-     pa%acasrow    = pa%acasrow   +   acasrox * saverad
-     pa%acoarow    = pa%acoarow   +   acoarox * saverad
-     pa%acbcrow    = pa%acbcrow   +   acbcrox * saverad
-     pa%acssrow    = pa%acssrow   +   acssrox * saverad
-     pa%acmdrow    = pa%acmdrow   +   acmdrox * saverad
-     pa%ntrow      = pa%ntrow     +     ntrox * saverad
-     pa%n20row     = pa%n20row    +    n20rox * saverad
-     pa%n50row     = pa%n50row    +    n50rox * saverad
-     pa%n100row    = pa%n100row   +   n100rox * saverad
-     pa%n200row    = pa%n200row   +   n200rox * saverad
-     pa%wtrow      = pa%wtrow     +     wtrox * saverad
-     pa%w20row     = pa%w20row    +    w20rox * saverad
-     pa%w50row     = pa%w50row    +    w50rox * saverad
-     pa%w100row    = pa%w100row   +   w100rox * saverad
-     pa%w200row    = pa%w200row   +   w200rox * saverad
-     pa%ccnrow     = ccnrox
-     pa%ccnerow    = ccnerox
-     pa%cc02row    = pa%cc02row   +   cc02rox * saverad
-     pa%cc04row    = pa%cc04row   +   cc04rox * saverad
-     pa%cc08row    = pa%cc08row   +   cc08rox * saverad
-     pa%cc16row    = pa%cc16row   +   cc16rox * saverad
-     pa%rcrirow    = rcrirox
-     pa%supsrow    = supsrox
-     pa%voaerow    = pa%voaerow   +   voaerox * saverad
-     pa%vbcerow    = pa%vbcerow   +   vbcerox * saverad
-     pa%vaserow    = pa%vaserow   +   vaserox * saverad
-     pa%vmderow    = pa%vmderow   +   vmderox * saverad
-     pa%vsserow    = pa%vsserow   +   vsserox * saverad
-     pa%voawrow    = pa%voawrow   +   voawrox * saverad
-     pa%vbcwrow    = pa%vbcwrow   +   vbcwrox * saverad
-     pa%vaswrow    = pa%vaswrow   +   vaswrox * saverad
-     pa%vmdwrow    = pa%vmdwrow   +   vmdwrox * saverad
-     pa%vsswrow    = pa%vsswrow   +   vsswrox * saverad
-     pa%voadrow    = pa%voadrow   +   voadrox * saverad
-     pa%vbcdrow    = pa%vbcdrow   +   vbcdrox * saverad
-     pa%vasdrow    = pa%vasdrow   +   vasdrox * saverad
-     pa%vmddrow    = pa%vmddrow   +   vmddrox * saverad
-     pa%vssdrow    = pa%vssdrow   +   vssdrox * saverad
-     pa%voagrow    = pa%voagrow   +   voagrox * saverad
-     pa%vbcgrow    = pa%vbcgrow   +   vbcgrox * saverad
-     pa%vasgrow    = pa%vasgrow   +   vasgrox * saverad
-     pa%vmdgrow    = pa%vmdgrow   +   vmdgrox * saverad
-     pa%vssgrow    = pa%vssgrow   +   vssgrox * saverad
-     pa%vasirow    = pa%vasirow   +   vasirox * saverad
-     pa%vas1row    = pa%vas1row   +   vas1rox * saverad
-     pa%vas2row    = pa%vas2row   +   vas2rox * saverad
-     pa%vas3row    = pa%vas3row   +   vas3rox * saverad
-     pa%henrrow    = henrrox
-     pa%o3frrow    = o3frox
-     pa%h2o2frrow  = h2o2frox
-     pa%wparrow    = wparrox
-     pa%vccnrow    = vccnrox
-     pa%vcnerow    = vcnerox
+     pa%vncnrow(il1:il2)    = pa%vncnrow(il1:il2)   +   vncnrox(il1:il2) * savepam
+     pa%vasnrow(il1:il2)    = pa%vasnrow(il1:il2)   +   vasnrox(il1:il2) * savepam
+     pa%vscdrow(il1:il2)    = pa%vscdrow(il1:il2)   +   vscdrox(il1:il2) * savepam
+     pa%vgsprow(il1:il2)    = pa%vgsprow(il1:il2)   +   vgsprox(il1:il2) * savepam
+     pa%sncnrow(il1:il2, :) = sncnrox(il1:il2, :)
+     pa%ssunrow(il1:il2, :) = pa%ssunrow(il1:il2, :)   +   ssunrox(il1:il2, :) * savepam
+     pa%scndrow(il1:il2, :) = scndrox(il1:il2, :)
+     pa%sgsprow(il1:il2, :) = sgsprox(il1:il2, :)
+     pa%acasrow(il1:il2, :) = pa%acasrow(il1:il2, :)   +   acasrox(il1:il2, :) * savepam
+     pa%acoarow(il1:il2, :) = pa%acoarow(il1:il2, :)   +   acoarox(il1:il2, :) * savepam
+     pa%acbcrow(il1:il2, :) = pa%acbcrow(il1:il2, :)   +   acbcrox(il1:il2, :) * savepam
+     pa%acssrow(il1:il2, :) = pa%acssrow(il1:il2, :)   +   acssrox(il1:il2, :) * savepam
+     pa%acmdrow(il1:il2, :) = pa%acmdrow(il1:il2, :)   +   acmdrox(il1:il2, :) * savepam
+     if (phys_options%pam_knitrate) then
+     pa%acno3row(il1:il2, :) = pa%acno3row(il1:il2, :) +   acno3rox(il1:il2, :) * savepam
+     pa%acnh4row(il1:il2, :) = pa%acnh4row(il1:il2, :) +   acnh4rox(il1:il2, :) * savepam
+     pa%acsltrow(il1:il2, :, :) = pa%acsltrow(il1:il2, :, :) + acsltrox(il1:il2, :, :) * savepam
+     end if
+     pa%ntrow  (il1:il2, :) = pa%ntrow  (il1:il2, :)   +     ntrox(il1:il2, :) * savepam
+     pa%n20row (il1:il2, :) = pa%n20row (il1:il2, :)   +    n20rox(il1:il2, :) * savepam
+     pa%n50row (il1:il2, :) = pa%n50row (il1:il2, :)   +    n50rox(il1:il2, :) * savepam
+     pa%n100row(il1:il2, :) = pa%n100row(il1:il2, :)   +   n100rox(il1:il2, :) * savepam
+     pa%n200row(il1:il2, :) = pa%n200row(il1:il2, :)   +   n200rox(il1:il2, :) * savepam
+     pa%wtrow  (il1:il2, :) = pa%wtrow  (il1:il2, :)   +     wtrox(il1:il2, :) * savepam
+     pa%w20row (il1:il2, :) = pa%w20row (il1:il2, :)   +    w20rox(il1:il2, :) * savepam
+     pa%w50row (il1:il2, :) = pa%w50row (il1:il2, :)   +    w50rox(il1:il2, :) * savepam
+     pa%w100row(il1:il2, :) = pa%w100row(il1:il2, :)   +   w100rox(il1:il2, :) * savepam
+     pa%w200row(il1:il2, :) = pa%w200row(il1:il2, :)   +   w200rox(il1:il2, :) * savepam
+     pa%ccnrow (il1:il2, :) = ccnrox    (il1:il2, :)
+     pa%ccnerow(il1:il2, :) = ccnerox   (il1:il2, :)
+     pa%cc02row(il1:il2, :) = pa%cc02row(il1:il2, :)   +   cc02rox(il1:il2, :) * savepam
+     pa%cc04row(il1:il2, :) = pa%cc04row(il1:il2, :)   +   cc04rox(il1:il2, :) * savepam
+     pa%cc08row(il1:il2, :) = pa%cc08row(il1:il2, :)   +   cc08rox(il1:il2, :) * savepam
+     pa%cc16row(il1:il2, :) = pa%cc16row(il1:il2, :)   +   cc16rox(il1:il2, :) * savepam
+     pa%rcrirow(il1:il2, :) = rcrirox   (il1:il2, :)
+     pa%supsrow(il1:il2, :) = supsrox   (il1:il2, :)
+     pa%voaerow(il1:il2)    = pa%voaerow(il1:il2)   +   voaerox(il1:il2) * savepam
+     pa%vbcerow(il1:il2)    = pa%vbcerow(il1:il2)   +   vbcerox(il1:il2) * savepam
+     pa%vaserow(il1:il2)    = pa%vaserow(il1:il2)   +   vaserox(il1:il2) * savepam
+     pa%vmderow(il1:il2)    = pa%vmderow(il1:il2)   +   vmderox(il1:il2) * savepam
+     pa%vsserow(il1:il2)    = pa%vsserow(il1:il2)   +   vsserox(il1:il2) * savepam
+     pa%voawrow(il1:il2)    = pa%voawrow(il1:il2)   +   voawrox(il1:il2) * savepam
+     pa%vbcwrow(il1:il2)    = pa%vbcwrow(il1:il2)   +   vbcwrox(il1:il2) * savepam
+     pa%vaswrow(il1:il2)    = pa%vaswrow(il1:il2)   +   vaswrox(il1:il2) * savepam
+     pa%vmdwrow(il1:il2)    = pa%vmdwrow(il1:il2)   +   vmdwrox(il1:il2) * savepam
+     pa%vsswrow(il1:il2)    = pa%vsswrow(il1:il2)   +   vsswrox(il1:il2) * savepam
+     pa%voadrow(il1:il2)    = pa%voadrow(il1:il2)   +   voadrox(il1:il2) * savepam
+     pa%vbcdrow(il1:il2)    = pa%vbcdrow(il1:il2)   +   vbcdrox(il1:il2) * savepam
+     pa%vasdrow(il1:il2)    = pa%vasdrow(il1:il2)   +   vasdrox(il1:il2) * savepam
+     pa%vmddrow(il1:il2)    = pa%vmddrow(il1:il2)   +   vmddrox(il1:il2) * savepam
+     pa%vssdrow(il1:il2)    = pa%vssdrow(il1:il2)   +   vssdrox(il1:il2) * savepam
+     pa%voagrow(il1:il2)    = pa%voagrow(il1:il2)   +   voagrox(il1:il2) * savepam
+     pa%vbcgrow(il1:il2)    = pa%vbcgrow(il1:il2)   +   vbcgrox(il1:il2) * savepam
+     pa%vasgrow(il1:il2)    = pa%vasgrow(il1:il2)   +   vasgrox(il1:il2) * savepam
+     pa%vmdgrow(il1:il2)    = pa%vmdgrow(il1:il2)   +   vmdgrox(il1:il2) * savepam
+     pa%vssgrow(il1:il2)    = pa%vssgrow(il1:il2)   +   vssgrox(il1:il2) * savepam
+     pa%vasirow(il1:il2)    = pa%vasirow(il1:il2)   +   vasirox(il1:il2) * savepam
+     pa%vas1row(il1:il2)    = pa%vas1row(il1:il2)   +   vas1rox(il1:il2) * savepam
+     pa%vas2row(il1:il2)    = pa%vas2row(il1:il2)   +   vas2rox(il1:il2) * savepam
+     pa%vas3row(il1:il2)    = pa%vas3row(il1:il2)   +   vas3rox(il1:il2) * savepam
+     pa%henrrow(il1:il2, :) = henrrox(il1:il2, :)
+     pa%o3frrow(il1:il2, :) = o3frox(il1:il2, :)
+     pa%h2o2frrow(il1:il2, :)  = h2o2frox(il1:il2, :)
+     pa%wparrow(il1:il2, :) = wparrox(il1:il2, :)
+     pa%vccnrow(il1:il2)    = vccnrox(il1:il2)
+     pa%vcnerow(il1:il2)    = vcnerox(il1:il2)
   end if
   if (phys_diag%xtrapla2) then
-     pa%cornrow = pa%cornrow + cornrox * saverad
-     pa%cormrow = pa%cormrow + cormrox * saverad
-     pa%rsn1row = pa%rsn1row + rsn1rox * saverad
-     pa%rsm1row = pa%rsm1row + rsm1rox * saverad
-     pa%vrn1row = pa%vrn1row + vrn1rox * saverad
-     pa%vrm1row = pa%vrm1row + vrm1rox * saverad
-     pa%rsn2row = pa%rsn2row + rsn2rox * saverad
-     pa%rsm2row = pa%rsm2row + rsm2rox * saverad
-     pa%vrn2row = pa%vrn2row + vrn2rox * saverad
-     pa%vrm2row = pa%vrm2row + vrm2rox * saverad
-     pa%rsn3row = pa%rsn3row + rsn3rox * saverad
-     pa%rsm3row = pa%rsm3row + rsm3rox * saverad
-     pa%vrn3row = pa%vrn3row + vrn3rox * saverad
-     pa%vrm3row = pa%vrm3row + vrm3rox * saverad
+     pa%cornrow(il1:il2, :) = pa%cornrow(il1:il2, :) + cornrox(il1:il2, :) * savepam
+     pa%cormrow(il1:il2, :) = pa%cormrow(il1:il2, :) + cormrox(il1:il2, :) * savepam
+     pa%rsn1row(il1:il2, :) = pa%rsn1row(il1:il2, :) + rsn1rox(il1:il2, :) * savepam
+     pa%rsm1row(il1:il2, :) = pa%rsm1row(il1:il2, :) + rsm1rox(il1:il2, :) * savepam
+     pa%vrn1row(il1:il2)    = pa%vrn1row(il1:il2)    + vrn1rox(il1:il2) * savepam
+     pa%vrm1row(il1:il2)    = pa%vrm1row(il1:il2)    + vrm1rox(il1:il2) * savepam
+     pa%rsn2row(il1:il2, :) = pa%rsn2row(il1:il2, :) + rsn2rox(il1:il2, :) * savepam
+     pa%rsm2row(il1:il2, :) = pa%rsm2row(il1:il2, :) + rsm2rox(il1:il2, :) * savepam
+     pa%vrn2row(il1:il2)    = pa%vrn2row(il1:il2)    + vrn2rox(il1:il2) * savepam
+     pa%vrm2row(il1:il2)    = pa%vrm2row(il1:il2)    + vrm2rox(il1:il2) * savepam
+     pa%rsn3row(il1:il2, :) = pa%rsn3row(il1:il2, :) + rsn3rox(il1:il2, :) * savepam
+     pa%rsm3row(il1:il2, :) = pa%rsm3row(il1:il2, :) + rsm3rox(il1:il2, :) * savepam
+     pa%vrn3row(il1:il2)    = pa%vrn3row(il1:il2)    + vrn3rox(il1:il2) * savepam
+     pa%vrm3row(il1:il2)    = pa%vrm3row(il1:il2)    + vrm3rox(il1:il2) * savepam
   end if
 
   if (phys_diag%xtradust) then
-     pa%dmacrow = pa%dmacrow + dmacrox * saverad
-     pa%dmcorow = pa%dmcorow + dmcorox * saverad
-     pa%dnacrow = pa%dnacrow + dnacrox * saverad
-     pa%dncorow = pa%dncorow + dncorox * saverad
-     pa%defxrow = pa%defxrow + defxrox * saverad
-     pa%defnrow = pa%defnrow + defnrox * saverad
+     pa%dmacrow(il1:il2, :) = pa%dmacrow(il1:il2, :) + dmacrox(il1:il2, :) * savepam
+     pa%dmcorow(il1:il2, :) = pa%dmcorow(il1:il2, :) + dmcorox(il1:il2, :) * savepam
+     pa%dnacrow(il1:il2, :) = pa%dnacrow(il1:il2, :) + dnacrox(il1:il2, :) * savepam
+     pa%dncorow(il1:il2, :) = pa%dncorow(il1:il2, :) + dncorox(il1:il2, :) * savepam
+     pa%defxrow(il1:il2, :) = pa%defxrow(il1:il2, :) + defxrox(il1:il2, :) * savepam
+     pa%defnrow(il1:il2, :) = pa%defnrow(il1:il2, :) + defnrox(il1:il2, :) * savepam
 
-     pa%duwdrow = pa%duwdrow + duwdrox * saverad
-     pa%dustrow = pa%dustrow + dustrox * saverad
-     pa%duthrow = pa%duthrow + duthrox * saverad
-     pa%fallrow = pa%fallrow + fallrox * saverad
-     pa%fa10row = pa%fa10row + fa10rox * saverad
-     pa%fa2row  = pa%fa2row  +  fa2rox * saverad
-     pa%fa1row  = pa%fa1row  +  fa1rox * saverad
-     pa%usmkrow = pa%usmkrow + usmkrox * saverad
-     pa%defarow = pa%defarow + defarox * saverad
-     pa%defcrow = pa%defcrow + defcrox * saverad
+     pa%duwdrow(il1:il2)    = pa%duwdrow(il1:il2) + duwdrox(il1:il2) * savepam
+     pa%dustrow(il1:il2)    = pa%dustrow(il1:il2) + dustrox(il1:il2) * savepam
+     pa%duthrow(il1:il2)    = pa%duthrow(il1:il2) + duthrox(il1:il2) * savepam
+     pa%fallrow(il1:il2)    = pa%fallrow(il1:il2) + fallrox(il1:il2) * savepam
+     pa%fa10row(il1:il2)    = pa%fa10row(il1:il2) + fa10rox(il1:il2) * savepam
+     pa%fa2row (il1:il2)    = pa%fa2row (il1:il2) +  fa2rox(il1:il2) * savepam
+     pa%fa1row (il1:il2)    = pa%fa1row (il1:il2) +  fa1rox(il1:il2) * savepam
+     pa%usmkrow(il1:il2)    = pa%usmkrow(il1:il2) + usmkrox(il1:il2) * savepam
+     pa%defarow(il1:il2)    = pa%defarow(il1:il2) + defarox(il1:il2) * savepam
+     pa%defcrow(il1:il2)    = pa%defcrow(il1:il2) + defcrox(il1:il2) * savepam
   end if
 !
 !     * diagnostic calculations for aerosol optical and other
@@ -418,51 +441,54 @@
                tnmdrox, tniarox, tmssrox, tmmdrox, tmocrox, tmbcrox, tmsprox, snssrox, &
                snmdrox, sniarox, smssrox, smmdrox, smocrox, smbcrox, smsprox, siwhrox, &
                sewhrox, pm25rox, pm10rox, dm25rox, dm10rox, &
-               rtstep, radfrc)
+               xfrcrox, dtadv, rtstep, radfrc)
 
   if (phys_diag%xtrapla1) then
-     pa%pm25row = pa%pm25row + pm25rox * saverad
-     pa%pm10row = pa%pm10row + pm10rox * saverad
-     pa%dm25row = pa%dm25row + dm25rox * saverad
-     pa%dm10row = pa%dm10row + dm10rox * saverad
+     pa%pm25row(il1:il2, :) = pa%pm25row(il1:il2, :) + pm25rox(il1:il2, :) * savepam
+     pa%pm10row(il1:il2, :) = pa%pm10row(il1:il2, :) + pm10rox(il1:il2, :) * savepam
+     pa%dm25row(il1:il2, :) = pa%dm25row(il1:il2, :) + dm25rox(il1:il2, :) * savepam
+     pa%dm10row(il1:il2, :) = pa%dm10row(il1:il2, :) + dm10rox(il1:il2, :) * savepam
+     if (isaint >= 3) then
+        pa%xfrcrow(il1:il2, :, :) = pa%xfrcrow(il1:il2, :, :) + xfrcrox(il1:il2, :, :) * savepam
+     end if
   end if
 
   if (phys_diag%xtrapla2) then
-     pa%sdnurow = pa%sdnurow + sdnurox * saverad
-     pa%sdmarow = pa%sdmarow + sdmarox * saverad
-     pa%sdacrow = pa%sdacrow + sdacrox * saverad
-     pa%sdcorow = pa%sdcorow + sdcorox * saverad
-     pa%sssnrow = pa%sssnrow + sssnrox * saverad
-     pa%smdnrow = pa%smdnrow + smdnrox * saverad
-     pa%sianrow = pa%sianrow + sianrox * saverad
-     pa%sssmrow = pa%sssmrow + sssmrox * saverad
-     pa%smdmrow = pa%smdmrow + smdmrox * saverad
-     pa%sewmrow = pa%sewmrow + sewmrox * saverad
-     pa%ssumrow = pa%ssumrow + ssumrox * saverad
-     pa%socmrow = pa%socmrow + socmrox * saverad
-     pa%sbcmrow = pa%sbcmrow + sbcmrox * saverad
-     pa%siwmrow = pa%siwmrow + siwmrox * saverad
+     pa%sdnurow(il1:il2, :, :) = pa%sdnurow(il1:il2, :, :) + sdnurox(il1:il2, :, :) * savepam
+     pa%sdmarow(il1:il2, :, :) = pa%sdmarow(il1:il2, :, :) + sdmarox(il1:il2, :, :) * savepam
+     pa%sdacrow(il1:il2, :, :) = pa%sdacrow(il1:il2, :, :) + sdacrox(il1:il2, :, :) * savepam
+     pa%sdcorow(il1:il2, :, :) = pa%sdcorow(il1:il2, :, :) + sdcorox(il1:il2, :, :) * savepam
+     pa%sssnrow(il1:il2, :, :) = pa%sssnrow(il1:il2, :, :) + sssnrox(il1:il2, :, :) * savepam
+     pa%smdnrow(il1:il2, :, :) = pa%smdnrow(il1:il2, :, :) + smdnrox(il1:il2, :, :) * savepam
+     pa%sianrow(il1:il2, :, :) = pa%sianrow(il1:il2, :, :) + sianrox(il1:il2, :, :) * savepam
+     pa%sssmrow(il1:il2, :, :) = pa%sssmrow(il1:il2, :, :) + sssmrox(il1:il2, :, :) * savepam
+     pa%smdmrow(il1:il2, :, :) = pa%smdmrow(il1:il2, :, :) + smdmrox(il1:il2, :, :) * savepam
+     pa%sewmrow(il1:il2, :, :) = pa%sewmrow(il1:il2, :, :) + sewmrox(il1:il2, :, :) * savepam
+     pa%ssumrow(il1:il2, :, :) = pa%ssumrow(il1:il2, :, :) + ssumrox(il1:il2, :, :) * savepam
+     pa%socmrow(il1:il2, :, :) = pa%socmrow(il1:il2, :, :) + socmrox(il1:il2, :, :) * savepam
+     pa%sbcmrow(il1:il2, :, :) = pa%sbcmrow(il1:il2, :, :) + sbcmrox(il1:il2, :, :) * savepam
+     pa%siwmrow(il1:il2, :, :) = pa%siwmrow(il1:il2, :, :) + siwmrox(il1:il2, :, :) * savepam
 
-     pa%sdvlrow = sdvlrox
+     pa%sdvlrow(il1:il2, :) = sdvlrox(il1:il2, :)
 
-     pa%tnssrow = pa%tnssrow + tnssrox * saverad
-     pa%tnmdrow = pa%tnmdrow + tnmdrox * saverad
-     pa%tniarow = pa%tniarow + tniarox * saverad
-     pa%tmssrow = pa%tmssrow + tmssrox * saverad
-     pa%tmmdrow = pa%tmmdrow + tmmdrox * saverad
-     pa%tmocrow = pa%tmocrow + tmocrox * saverad
-     pa%tmbcrow = pa%tmbcrow + tmbcrox * saverad
-     pa%tmsprow = pa%tmsprow + tmsprox * saverad
-     pa%snssrow = pa%snssrow + snssrox * saverad
-     pa%snmdrow = pa%snmdrow + snmdrox * saverad
-     pa%sniarow = pa%sniarow + sniarox * saverad
-     pa%smssrow = pa%smssrow + smssrox * saverad
-     pa%smmdrow = pa%smmdrow + smmdrox * saverad
-     pa%smocrow = pa%smocrow + smocrox * saverad
-     pa%smbcrow = pa%smbcrow + smbcrox * saverad
-     pa%smsprow = pa%smsprow + smsprox * saverad
-     pa%siwhrow = pa%siwhrow + siwhrox * saverad
-     pa%sewhrow = pa%sewhrow + sewhrox * saverad
+     pa%tnssrow(il1:il2)    = pa%tnssrow(il1:il2) + tnssrox(il1:il2) * savepam
+     pa%tnmdrow(il1:il2)    = pa%tnmdrow(il1:il2) + tnmdrox(il1:il2) * savepam
+     pa%tniarow(il1:il2)    = pa%tniarow(il1:il2) + tniarox(il1:il2) * savepam
+     pa%tmssrow(il1:il2)    = pa%tmssrow(il1:il2) + tmssrox(il1:il2) * savepam
+     pa%tmmdrow(il1:il2)    = pa%tmmdrow(il1:il2) + tmmdrox(il1:il2) * savepam
+     pa%tmocrow(il1:il2)    = pa%tmocrow(il1:il2) + tmocrox(il1:il2) * savepam
+     pa%tmbcrow(il1:il2)    = pa%tmbcrow(il1:il2) + tmbcrox(il1:il2) * savepam
+     pa%tmsprow(il1:il2)    = pa%tmsprow(il1:il2) + tmsprox(il1:il2) * savepam
+     pa%snssrow(il1:il2, :) = pa%snssrow(il1:il2, :) + snssrox(il1:il2, :) * savepam
+     pa%snmdrow(il1:il2, :) = pa%snmdrow(il1:il2, :) + snmdrox(il1:il2, :) * savepam
+     pa%sniarow(il1:il2, :) = pa%sniarow(il1:il2, :) + sniarox(il1:il2, :) * savepam
+     pa%smssrow(il1:il2, :) = pa%smssrow(il1:il2, :) + smssrox(il1:il2, :) * savepam
+     pa%smmdrow(il1:il2, :) = pa%smmdrow(il1:il2, :) + smmdrox(il1:il2, :) * savepam
+     pa%smocrow(il1:il2, :) = pa%smocrow(il1:il2, :) + smocrox(il1:il2, :) * savepam
+     pa%smbcrow(il1:il2, :) = pa%smbcrow(il1:il2, :) + smbcrox(il1:il2, :) * savepam
+     pa%smsprow(il1:il2, :) = pa%smsprow(il1:il2, :) + smsprox(il1:il2, :) * savepam
+     pa%siwhrow(il1:il2, :) = pa%siwhrow(il1:il2, :) + siwhrox(il1:il2, :) * savepam
+     pa%sewhrow(il1:il2, :) = pa%sewhrow(il1:il2, :) + sewhrox(il1:il2, :) * savepam
   end if
 
   return

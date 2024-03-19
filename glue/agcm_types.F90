@@ -15,9 +15,11 @@ module agcm_types_mod
  type, public :: phys_options_type
 
    real    :: co2_mult
+   integer :: pam_step_factor !< Factor of model time-step at which PAM is run
    integer :: ilaun
    integer :: relax_lake
    integer :: rad_flux_nstrm  !< RT flux approximation type; => 0 (Default) Legacy method; => 2 for 2-stream approximation; => 4 for 4-stream approximation.
+   logical :: switch_rt_column_sample !< Switch between how subcolumns are sampled (true = common, false = separate for solar and thermal) \f$[unitless]\f$
    logical :: carbon
    logical :: envelop
    logical :: mam
@@ -25,9 +27,9 @@ module agcm_types_mod
    logical :: transient_aerosol_emissions
    logical :: emists
    logical :: explvol
-   logical :: use_cosp
    logical :: pla
    logical :: pam
+   logical :: pam_knitrate  ! Switch to turn on/off PAM's prognostic nitrate and ammonium
    logical :: agcm_classic
    logical :: cfc11_effective
    logical :: co2_1ppy
@@ -50,6 +52,9 @@ module agcm_types_mod
    logical :: cslm_mod
    logical :: with_2022_emissions !< Use 2022 updated non-transient aerosol emission file
    logical :: use_gem
+   logical :: switch_shallow_convection !< Switch to turn on/off shallow convection
+   logical :: fine_dust_sed !< Switch to turn on fine dust sedimentation in xtsink3.F90 
+
 ! Character string indicating the choice of non-orographic gravity-wave drag
 ! scheme. Presently the three options are SCINOCCA, HINES and MEDKLA (Medvedev-
 ! Klaassen). The default is SCINOCCA.
@@ -64,6 +69,12 @@ module agcm_types_mod
 ! Character string indicating the choice of radiative transfer scheme.
 ! Current options are 'RADDRIV10' and 'RADDRIV11'
    character (len=16) :: scheme_rad
+! Character string indicating the choice of the aeromx3data_resoln which indicates which level of interpolation lookup-table should be called
+! for the optical properties of black carbon. Current possibilities are "LOW" for low resolution and "HIGH" for high resolution
+   character (len=4)  :: aeromxdata_resoln
+! Character string indicating the choice of the deep convection scheme.
+! Options are ZM, AED (adaptive entrainment and detrainment)
+   character (len=4)  :: scheme_deep_conv
 
    contains
 
@@ -117,7 +128,6 @@ module agcm_types_mod
    logical :: xtrals
    logical :: aodpth
    logical :: aodpth_masked
-   logical :: use_cosp
    logical :: xtradust
    logical :: x01
    logical :: x02
@@ -271,7 +281,8 @@ module agcm_types_mod
 subroutine initialize_phys_dims( self, nml_unit, mynode )
   use psizes_19, only : ntld, ntlk, ntwt, levoz, levox, ioxtyp, ioztyp, &
                         initpool, lndcvrmod, lndcvr_offset, &
-                        im, levsa, nxloc, ntlkd
+                        im, levsa, nxloc, ntlkd, &
+                        ignd, delz, zbot, ignd_3, delz_3, zbot_3, ignd_20, delz_20, zbot_20
   implicit none
 
   class(phys_dims_type), intent(inout) :: self     !< phys_arrays_dims type to be initialized
@@ -324,7 +335,18 @@ subroutine initialize_phys_dims( self, nml_unit, mynode )
   if (phys_options%explvol) levsa = 70
   self%levsa = levsa
 
-  if (phys_options%use_mcica .or. phys_options%use_cosp) nxloc = 150
+  if (phys_options%use_mcica .or. phys_diag%switch_cosp_diag) nxloc = 150
+
+  ! Set number of soil layers for land surface model.
+  if (phys_options%agcm_classic) then
+    ignd = ignd_20
+    delz => delz_20
+    zbot => zbot_20
+  else
+    ignd = ignd_3
+    delz => delz_3
+    zbot => zbot_3
+  end if
 
 end subroutine initialize_phys_dims
 
@@ -338,9 +360,11 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   integer,                  intent(in   ) :: mynode   !< MPI CPU tile
 
   real    :: co2_mult = 1.0
+  integer :: pam_step_factor = 1
   integer :: ilaun = 0
   integer :: relax_lake = 0
   integer :: rad_flux_nstrm = 0
+  logical :: switch_rt_column_sample =.true.
   logical :: carbon = .false.
   logical :: envelop = .true.
   logical :: mam = .false.      ! Use high-top 80-level configuration
@@ -350,6 +374,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   logical :: explvol = .false.
   logical :: pla = .false.
   logical :: pam = .false.
+  logical :: pam_knitrate = .false.
   logical :: agcm_classic = .false.
   logical :: cfc11_effective = .false.
   logical :: co2_1ppy = .false.
@@ -371,6 +396,8 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   logical :: use_tke = .false.             ! Default is .false., do not use tke
   logical :: cslm_mod = .false.
   logical :: with_2022_emissions = .false. ! Use 2022 updated non-transient aerosol emission file
+  logical :: switch_shallow_convection = .true. ! Switch to turn on/off shallow convection (default is true)
+  logical :: fine_dust_sed = .false.       ! Default is .false., only calculate sedimentation for coarse dust
 
   logical :: use_gem = .false.
 
@@ -380,17 +407,22 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   !--- Set the default for the minaml background vertical diffusivity
   character (len=8) :: scheme_min_background_vrtdf = "variable"
   !--- Set the default radiative transfer scheme
-  character(len=16) :: scheme_rad = "RADDRIV10"      ! Other option is 'RADDRIV11'
-
+  character(len=16) :: scheme_rad = "RADDRIV10"     ! Other option is 'RADDRIV11'
+  character(len=4)  :: aeromxdata_resoln = "LOW "   ! Other option is 'HIGH' (Default for PAM)
+  !--- Set the default deep convection sceheme
+  character(len=4)  :: scheme_deep_conv = "ZM"       ! Default is the Zhang-McFarlane scheme
+                         ! Other option is "AED" (adaptive entrainment and detrainment)
 
   namelist / phys_options / &
     carbon, ilaun, mam, cslm, transient_aerosol_emissions, emists, explvol, agcm_classic, &
-    pla, pam, cfc11_effective, isnoalb, co2_mult, co2_1ppy, co2_rev1ppy, &
+    pla, pam, pam_knitrate, cfc11_effective, isnoalb, co2_mult, co2_1ppy, co2_rev1ppy, &
     with_solvar, use_mcica, transient_ozone_concentrations, salbform1, salbtable, specified_co2, &
     specified_anncycle_co2_lowlev, decoupled_bgc_co2, decoupled_rad_co2, &
     decay_strat_aerosol, use_tke, solar_refraction, zero_thermal_source, &
     gas_chem, scheme_nogwd, scheme_rad, rad_flux_nstrm, with_2022_emissions, &
-    envelop, relax_lake, cslm_mod, use_gem, scheme_min_background_vrtdf
+    envelop, relax_lake, cslm_mod, use_gem, scheme_min_background_vrtdf, aeromxdata_resoln, &
+    scheme_deep_conv, switch_shallow_convection, switch_rt_column_sample, fine_dust_sed, &
+    pam_step_factor
 
   rewind(nml_unit)
   read(nml_unit, nml=phys_options)
@@ -402,6 +434,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
 
   self%co2_mult = co2_mult
   self%rad_flux_nstrm = rad_flux_nstrm
+  self%switch_rt_column_sample = switch_rt_column_sample
   self%carbon = carbon
   self%mam = mam
   self%envelop = envelop
@@ -414,6 +447,8 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   self%explvol = explvol
   self%pla = pla
   self%pam = pam
+  self%pam_knitrate = pam_knitrate
+  self%pam_step_factor = pam_step_factor
   self%agcm_classic = agcm_classic
   self%cfc11_effective = cfc11_effective
   self%co2_1ppy = co2_1ppy
@@ -438,6 +473,10 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   self%scheme_nogwd = scheme_nogwd
   self%scheme_min_background_vrtdf = scheme_min_background_vrtdf
   self%scheme_rad = scheme_rad
+  self%aeromxdata_resoln = aeromxdata_resoln
+  self%scheme_deep_conv = scheme_deep_conv
+  self%switch_shallow_convection = switch_shallow_convection
+  self%fine_dust_sed = fine_dust_sed
   !
   ! * Consistency check for annual cycle CO2 in lowest level CPP directive.
   !
@@ -496,7 +535,6 @@ subroutine initialize_phys_diag( self, nml_unit, mynode )
   logical :: xtrals = .false.
   logical :: aodpth = .false.
   logical :: aodpth_masked = .false.
-  logical :: use_cosp = .false.
   logical :: xtradust = .false.
   logical :: x01 = .false.
   logical :: x02 = .false.
@@ -526,7 +564,7 @@ subroutine initialize_phys_diag( self, nml_unit, mynode )
            switch_cosp_diag, switch_pbl_diag, &
            radforce, radforce_scenario, radforce_trop_idx, tprhs, qprhs, uprhs, vprhs, &
            qconsav, tprhsc, qprhsc, uprhsc, vprhsc, xconsav, &
-           xprhs, xprhsc, xtraconv, xtrachem, xtrapla1, xtrapla2, xtrals, aodpth, use_cosp, &
+           xprhs, xprhsc, xtraconv, xtrachem, xtrapla1, xtrapla2, xtrals, aodpth, &
            xtradust, x01, x02, x03, x04, x05, x06, x07, x08, x09, pfrc, rad_flux_profs, &
            cdncfrc, amradfrc, ssradfrc, dsradfrc, bcradfrc, ocradfrc, aodpth_masked, canam_mach
 
@@ -738,7 +776,6 @@ subroutine initialize_phys_diag( self, nml_unit, mynode )
   self%xtrals = xtrals
   self%aodpth = aodpth
   self%aodpth_masked = aodpth_masked
-  self%use_cosp = use_cosp
   self%xtradust = xtradust
   self%x01 = x01
   self%x02 = x02

@@ -8,7 +8,7 @@ subroutine getlday(lday,iday)
   !     * jul 29/07 - m.lazare. new routine to get "LDAY", based
   !     *                       on "GETZON9" without the ozone.
   !
-  !     * sets "LDAY", ie first day ofnext target month.
+  !     * sets "LDAY", ie first day of next target month.
   !
   use times_mod, only: start_days_of_months
   implicit none

@@ -10,7 +10,7 @@ module tracers_info_mod
   type :: phys_tracer_info
     character(len=80) :: lng_name = '' ! Tracer descriptive name
     character(len=4)  :: name = ''     ! Tracer short name
-    integer           :: phs = -1      ! Flag to indicate if physics is applied to the tracer (I/0)
+    integer           :: phs = -1      ! Flag to indicate if physics is applied to the tracer (1/0)
     integer           :: srf = -1      ! Flag to indicate availability of surface fluxes;
                                          ! chem (generic?) tracers have special flags -1 and -2
     integer           :: wet = -1      ! Flag to indicate if tracer undergoes wet deposition
@@ -18,7 +18,7 @@ module tracers_info_mod
     integer           :: cch = -1      ! Flag to indicate if tracer undergoes convective transport
     integer           :: ic = -1       ! Flag to indicate if initial conditions are available for the tracer
     real              :: tmin = 0.0    ! Minimum tracer value (set through xref and xpow)
-    real              :: mw = 0.0      ! Molecular weight
+    real              :: mw = 0.0      ! Molecular weight [g/mol]
     real              :: bndc = 0.0    ! Tracer boundary condition concentration (for generic/passive tracers)
   end type
 
@@ -65,6 +65,8 @@ module tracers_info_mod
   ! Other PAM/PLA tracers
   integer :: igs6 = 0
   integer :: igsp = 0
+  integer :: ihno3 = 0
+  integer :: inh3 = 0
   !
   ! Gas-phase chemistry
   integer :: ntracgas = 0   !< Number of gas-phase chemistry tracers

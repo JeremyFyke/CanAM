@@ -8,10 +8,9 @@
                       fsau, fsad, flau, flad, fscu, fscd, flcu, flcd,       &
                       fsg,  fsd,  fsf,  fsv,  fsi,  fdl,  flg,  fdlc,       &
                       csb,  clb,  fsr,  fsrc, olr,  olrc, par,  csd,        &
-                      csf,  fslo, fsamoon, flamoon, fso, fsdb, fsfb, csdb,  &
-                      csfb, fssb, fsscb, wrka, wrkb, fsgt, fsdt, fsft,      &
-                      fsvt, fsit, fdlt, flgt, fdlct, csbt, clbt, csdt,      &
-                      csft, fsdbt, fsfbt, csdbt, csfbt, fssbt, fsscbt,      &
+                      csf,  fslo, fsamoon, flamoon, fso, wrka,              &
+                      fsgt, fsdt, fsft, fsvt, fsit, fdlt, flgt, csbt, clbt, &
+                      csdt, csft, fsdbt, fsfbt, csdbt, csfbt, fssbt,        &
                       tbnd, shtj, tfull, shj, dp, dz, t, o3, q,             &
                       co2, ch4, an2o, f11, f12, anu, eta, switch_mam,       &
                       salb, csal, pressg, gt, o3top, rmu, solv,             &
@@ -19,11 +18,14 @@
                       exta, exoma, exomga, fa, absa,                        &
                       em0, cldt, rel_sub, rei_sub, clw_sub, cic_sub, ncldy, &
                       salbt, csalt, em0t, gtt, faret,                       &
-                      colnum_sw, colnum_lw, max_sam, iseedrow, lcsw, lclw,  &
+                      colnum_sw, colnum_lw, colnum, nsample_sw, nsample_lw, &
+                      icolumn_sw,                                           &
+                      max_sam, iseedrow, lcsw, lclw, total_samples_lw,      &
+                      total_samples_sw, total_samples, maxng,               &
                       il1, il2, ilg, lay, lev, nxloc, ntile, cldwatmin,     &
                       ivers, jlat, kount, nbl, nbs, rrsq, solar_c, pi,      &
                       use_mcica, lradforce, lrad_flux_profs, iactive_rt,    &
-                      itilerad, lrefract, l_zero_lwsrc, nstrm)
+                      itilerad, lrefract, l_zero_lwsrc, nstrm, rt_column_sample)
   !
   !     * nov 02/2018 - j. cole     - add radiative flux profiles
   !     * nov 01/2017 - j. cole     - added cmip6 stratospheric aerosols.
@@ -137,11 +139,12 @@
   !     *               j.li/
   !     *               p.vaillancourt.
   !
-  use ckdsw5, only : band_gw
+  use ckdsw5, only : band_gw, kgs, kgsgh
+  use ckdlw5, only : kgl,kglgh
 
   implicit none
-  integer, parameter :: maxng = 10
-  !
+
+  ! Input scalars
   real, intent(in) :: cldwatmin !< Minimum threshold for cloud water content \f$[kg/kg]\f$
   real, intent(in) :: pi        !< Physical constant \f$[unitless]\f$
   real, intent(in) :: rrsq      !< ratio of square mean annual value orbital radius
@@ -158,62 +161,60 @@
   integer, intent(in) :: lay    !< Number of vertical layers \f$[unitless]\f$
   integer, intent(in) :: lev    !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: max_sam
+  integer, intent(in) :: maxng  !< Maximum number of quadrature points for a given band \f$[unitless]\f$
   integer, intent(in) :: nstrm  !< Switch for 2- or 4-stream radiative transfer formulation (0=pre 4-stream) \f$[unitless]\f$
   integer, intent(in) :: ntile  !< Number of surface tiles in an atmospheric column \f$[unitless]\f$
   integer, intent(in) :: nxloc  !< Number of cloud subcolumns in an atmospheric column \f$[unitless]\f$
   integer, intent(in) :: nbl    !< Number of longwave bands \f$[unitless]\f$
   integer, intent(in) :: nbs    !< Number of shortwave bands \f$[unitless]\f$
   logical, intent(in) :: switch_mam  !< True for running in high-top mode
+  integer, intent(in) :: total_samples_sw !< Total number of solar samples to use for McICA \f$[unitless]\f$
+  integer, intent(in) :: total_samples_lw !< Total number of thermal samples to use for McICA \f$[unitless]\f$
+  integer, intent(in) :: total_samples    !< Maximum total number of samples to use for McICA \f$[unitless]\f$  
+  logical, intent(in) :: rt_column_sample !< Switch between how subcolumns are sampled (true = common, false = separate for solar and thermal) \f$[unitless]\f$
   logical, intent(in) :: lradforce
   logical, intent(in) :: lrad_flux_profs
   logical, intent(in) :: use_mcica  !< Switch to use McICA or determinstic radiative transfer \f$[unitless]\f$
   !
   !     * output arrays.
   !
-  real, intent(inout), dimension(ilg,lay)   :: hrs !< All sky solar heating rate \f$[K/sec]\f$
-  real, intent(inout), dimension(ilg,lay)   :: hrl !< All sky longwave heating rate \f$[K/sec]\f$
-  real, intent(inout), dimension(ilg,lay)   :: hrsc !< Clear sky solar heating rate \f$[K/sec]\f$
-  real, intent(inout), dimension(ilg,lay)   :: hrlc !< Clear sky longwave heating rate \f$[K/sec]\f$
-  real, intent(inout), dimension(ilg,lay,3) :: hrsh2o !< H2O solar heating rate \f$[K/sec]\f$
-  real, intent(inout), dimension(ilg,lay,9) :: hrso3 !< O3 solar heating rate \f$[K/sec]\f$
-  real, intent(inout), dimension(ilg,lay,9) :: hrlh2o !< H2O longwave heating rate \f$[K/sec]\f$
-  real, intent(inout), dimension(ilg,lay,2) :: hrso2 !< O2 solar heating rate \f$[K/sec]\f$
-  real, intent(inout), dimension(ilg,lay,2) :: hrlco2 !< CO2 longwave heating rate \f$[K/sec]\f$
-  real, intent(inout), dimension(ilg,lay)   :: hrsco2 !< CO2 solar heating rate \f$[K/sec]\f$
-  real, intent(inout), dimension(ilg,lay)   :: hrsch4 !< CH4 solar heating rate \f$[K/sec]\f$
-  real, intent(inout), dimension(ilg,lay)   :: hrlo3 !< O3 longwave heating rate \f$[K/sec]\f$
-  real, intent(inout), dimension(ilg,lay)   :: hrlch4 !< CH4 longwave heating rate \f$[K/sec]\f$
-  real, intent(inout), dimension(ilg,lay)   :: hrln2o !< N2O longwave heating rate \f$[K/sec]\f$
+  real, intent(out), dimension(ilg,lay)   :: hrs !< All sky solar heating rate \f$[K/sec]\f$
+  real, intent(out), dimension(ilg,lay)   :: hrl !< All sky longwave heating rate \f$[K/sec]\f$
+  real, intent(out), dimension(ilg,lay)   :: hrsc !< Clear sky solar heating rate \f$[K/sec]\f$
+  real, intent(out), dimension(ilg,lay)   :: hrlc !< Clear sky longwave heating rate \f$[K/sec]\f$
+  real, intent(out), dimension(ilg,lay,3) :: hrsh2o !< H2O solar heating rate \f$[K/sec]\f$
+  real, intent(out), dimension(ilg,lay,9) :: hrso3 !< O3 solar heating rate \f$[K/sec]\f$
+  real, intent(out), dimension(ilg,lay,9) :: hrlh2o !< H2O longwave heating rate \f$[K/sec]\f$
+  real, intent(out), dimension(ilg,lay,2) :: hrso2 !< O2 solar heating rate \f$[K/sec]\f$
+  real, intent(out), dimension(ilg,lay,2) :: hrlco2 !< CO2 longwave heating rate \f$[K/sec]\f$
+  real, intent(out), dimension(ilg,lay)   :: hrsco2 !< CO2 solar heating rate \f$[K/sec]\f$
+  real, intent(out), dimension(ilg,lay)   :: hrsch4 !< CH4 solar heating rate \f$[K/sec]\f$
+  real, intent(out), dimension(ilg,lay)   :: hrlo3 !< O3 longwave heating rate \f$[K/sec]\f$
+  real, intent(out), dimension(ilg,lay)   :: hrlch4 !< CH4 longwave heating rate \f$[K/sec]\f$
+  real, intent(out), dimension(ilg,lay)   :: hrln2o !< N2O longwave heating rate \f$[K/sec]\f$
 
-  real, intent(inout), dimension(ilg)     :: fsg !< Net downward solar flux at the surface \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: fsd !< Direct downward all sky solar flux at the surface \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: fsf !< Diffuse downward all sky solar flux at the surface \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: fsv !< Visible downward all sky solar flux at the surface \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: fsi !< Near infrared downward all sky solar flux at the surface \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: fdl !< Downward all sky longwave flux at the surface \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: flg !< Net downward all sky longwave flux at the surface \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: fdlc !< Clear sky downward longwave flux at the surface \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: csb !< Net downward clear sky solar flux at the surface \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: clb !< Net downward clear sky longwave flux at the surface \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: par !< Photosynthetically active radiation at the surface \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: fsr !< Upward all-sky solar flux at the top of atmosphere \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: fsrc !< Upward clear-sky solar flux at the top of atmosphere \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: olr !< Upward all-sky longwave flux at the top of atmosphere \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: olrc !< Upward clear-sky longwave flux at the top of atmosphere \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: csd !< Direct downward clear sky solar flux at the surface \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: csf !< Diffuse downward clear sky flux at the surface\f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: fslo !< Incident solar flux at top of atmosphere for wavelengths > 4 \f$\mu\f$ \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: fsamoon !< All-sky solar flux absorbed in layer between model top and top of atmosphere \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: flamoon !< All-sky longwave flux absorbed in layer between model top and top of atmosphere \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: fso  !< Total solar radiation incident at top of atmosphere \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,nbs) :: fsdb !< Direct downward solar flux at surface for each wavelength band \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,nbs) :: fsfb !< Diffuse downward all sky solar flux at surface for each wavelength band \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,nbs) :: csdb !< Direct downward clear sky solar flux at surface for each wavelength band \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,nbs) :: csfb !< Diffuse downward clear sky solar flux at surface for each wavelength band \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,nbs) :: fssb !< Downward all sky solar flux at surface for each wavelength band \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,nbs) :: fsscb!< Downward clear sky solar flux at surface for each wavelength band \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,nbs) :: wrka !< Vertical integral of aerosol optical depth for each wavelength band \f$[1]\f$
-  real, intent(inout), dimension(ilg,nbs) :: wrkb !< Vertical integral of aerosol absorption depth for each wavelength band \f$[1]\f$
+  real, intent(out), dimension(ilg)       :: fsg !< Net downward solar flux at the surface \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: fsd !< Direct downward all sky solar flux at the surface \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: fsf !< Diffuse downward all sky solar flux at the surface \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: fsv !< Visible downward all sky solar flux at the surface \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: fsi !< Near infrared downward all sky solar flux at the surface \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: fdl !< Downward all sky longwave flux at the surface \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: flg !< Net downward all sky longwave flux at the surface \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: fdlc !< Clear sky downward longwave flux at the surface \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: csb !< Net downward clear sky solar flux at the surface \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: clb !< Net downward clear sky longwave flux at the surface \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: par !< Photosynthetically active radiation at the surface \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: fsr !< Upward all-sky solar flux at the top of atmosphere \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: fsrc !< Upward clear-sky solar flux at the top of atmosphere \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: olr !< Upward all-sky longwave flux at the top of atmosphere \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: olrc !< Upward clear-sky longwave flux at the top of atmosphere \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: csd !< Direct downward clear sky solar flux at the surface \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: csf !< Diffuse downward clear sky flux at the surface\f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: fslo !< Incident solar flux at top of atmosphere for wavelengths > 4 \f$\mu\f$ \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: fsamoon !< All-sky solar flux absorbed in layer between model top and top of atmosphere \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: flamoon !< All-sky longwave flux absorbed in layer between model top and top of atmosphere \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: fso  !< Total solar radiation incident at top of atmosphere \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,nbs)   :: wrka !< Vertical integral of aerosol optical depth for each wavelength band \f$[1]\f$
   !
   !     * tiled radiation arrays.
   !
@@ -227,24 +228,22 @@
   !
   !     * output:
   !
-  real, intent(inout), dimension(ilg,ntile) :: fsgt !< Net downward solar flux at the surface (tiled) \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,ntile) :: fsdt !< Direct downward all sky solar flux at the surface (tiled) \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,ntile) :: fsft !< Diffuse downward all sky solar flux at the surface (tiled) \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,ntile) :: fsvt !< Visible downward all sky solar flux at the surface (tiled) \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,ntile) :: fsit !< Near infrared downward all sky solar flux at the surface (tiled) \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,ntile) :: fdlt !< Downward all sky longwave flux at the surface (tiled) \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,ntile) :: flgt !< Net downward all sky longwave flux at the surface (tiled) \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,ntile) :: fdlct!< Clear sky downward longwave flux at the surface (tiled) \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,ntile) :: csbt !< Net downward clear sky solar flux at the surface (tiled) \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,ntile) :: clbt !< Net downward clear sky longwave flux at the surface (tiled) \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,ntile) :: csdt !< Direct downward clear sky solar flux at the surface (tiled) \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,ntile) :: csft !< Diffuse downward clear sky flux at the surface\f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,ntile,nbs) :: fsdbt !< Direct downward solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,ntile,nbs) :: fsfbt !< Diffuse downward all sky solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,ntile,nbs) :: csdbt !< Direct downward clear sky solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,ntile,nbs) :: csfbt !< Diffuse downward clear sky solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,ntile,nbs) :: fssbt !< Downward all sky solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,ntile,nbs) :: fsscbt!< Downward clear sky solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,ntile)   :: fsgt !< Net downward solar flux at the surface (tiled) \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,ntile)   :: fsdt !< Direct downward all sky solar flux at the surface (tiled) \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,ntile)   :: fsft !< Diffuse downward all sky solar flux at the surface (tiled) \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,ntile)   :: fsvt !< Visible downward all sky solar flux at the surface (tiled) \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,ntile)   :: fsit !< Near infrared downward all sky solar flux at the surface (tiled) \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,ntile)   :: fdlt !< Downward all sky longwave flux at the surface (tiled) \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,ntile)   :: flgt !< Net downward all sky longwave flux at the surface (tiled) \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,ntile)   :: csbt !< Net downward clear sky solar flux at the surface (tiled) \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,ntile)   :: clbt !< Net downward clear sky longwave flux at the surface (tiled) \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,ntile)   :: csdt !< Direct downward clear sky solar flux at the surface (tiled) \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,ntile)   :: csft !< Diffuse downward clear sky flux at the surface\f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,ntile,nbs)   :: fsdbt !< Direct downward solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,ntile,nbs)   :: fsfbt !< Diffuse downward all sky solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,ntile,nbs)   :: csdbt !< Direct downward clear sky solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,ntile,nbs)   :: csfbt !< Diffuse downward clear sky solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,ntile,nbs)   :: fssbt !< Downward all sky solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
   !
   !     * input arrays.
   !
@@ -266,7 +265,7 @@
                                                       !! cloud horizontal variability \f$[1]\f$
   real, intent(in), dimension(ilg,lay)       :: eta   !< Volume fraction of black carbon in cloud droplet
                                                       !! (for semi-direct effect) \f$[m^3/m^3]\f$
-  real, intent(inout), dimension(ilg,lay)    :: tbnd  !< Occurrences of temperature beyond the specified max/min \f$[K]\f$
+  real, intent(out), dimension(ilg,lay)      :: tbnd  !< Occurrences of temperature beyond the specified max/min \f$[K]\f$
   real, intent(in), dimension(ilg,nbs)       :: salb  !< All sky surface albedo \f$[1]\f$
   real, intent(in), dimension(ilg,nbs)       :: csal  !< Clear sky surface albedo \f$[1]\f$
   real, intent(in), dimension(ilg)           :: pressg   !< Surface presure \f$[Pa]\f$
@@ -285,6 +284,7 @@
   real, intent(in), dimension(ilg,lay,nbs)   :: vsssa  !< stratospheric aerosol single scattering albedo
   real, intent(in), dimension(ilg,lay,nbs)   :: vsg    !< stratospheric aerosol assymetric factor
   real, intent(in), dimension(ilg,lay,nbl)   :: vsabs  !< stratospheric aerosol absorption coefficient
+
   !
   !     * input arrays for mcica.
   !
@@ -292,20 +292,24 @@
   real, intent(in), dimension(ilg,lay,nxloc) :: rei_sub !< Subgrid-scale effective radius for ice cloud \f$[\mu m]\f$
   real, intent(in), dimension(ilg,lay,nxloc) :: clw_sub !< Subgrid-scale liquid water content \f$[gram/m^2]\f$
   real, intent(in), dimension(ilg,lay,nxloc) :: cic_sub !< Subgrid-scale ice water content \f$[gram/m^2]\f$
+
   integer, intent(in), dimension(ilg)        :: ncldy   !< Number of subgrid-scale cloudy columns \f$[1]\f$
+  integer, intent(in), dimension(nbs,maxng,2) :: nsample_sw !< Number of samples to use for each quadrature point in solar \f$[unitless]\f$
+  integer, intent(in), dimension(nbl,maxng,2) :: nsample_lw !< Number of samples to use for each quadrature point in thermal \f$[unitless]\f$
+
   !
   !     * radiative flux profiles under control of "lrad_flux_profs"
   !
   !--- solar (fs*) and thermal (fl*) all-sky and clear-sky
   !--- upward and downward
-  real, intent(inout), dimension(ilg,lay + 2) :: fsau !< All sky solar upward flux profile \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,lay + 2) :: fsad !< All sky solar downward flux profile \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,lay + 2) :: flau !< All sky thermal upward flux profile \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,lay + 2) :: flad !< All sky thermal downward flux profile \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,lay + 2) :: fscu !< Clear sky solar upward flux profile \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,lay + 2) :: fscd !< Clear sky solar downward flux profile \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,lay + 2) :: flcu !< Clear sky thermal upward flux profile \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,lay + 2) :: flcd !< Clear sky thermal downward flux profile \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,lay + 2) :: fsau !< All sky solar upward flux profile \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,lay + 2) :: fsad !< All sky solar downward flux profile \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,lay + 2) :: flau !< All sky thermal upward flux profile \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,lay + 2) :: flad !< All sky thermal downward flux profile \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,lay + 2) :: fscu !< Clear sky solar upward flux profile \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,lay + 2) :: fscd !< Clear sky solar downward flux profile \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,lay + 2) :: flcu !< Clear sky thermal upward flux profile \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,lay + 2) :: flcd !< Clear sky thermal downward flux profile \f$[W/m^2]\f$
 
   ! inout arrays used for random number generator
   integer, intent(inout), dimension(ilg,4)    :: iseedrow !< Components of the the "seeds" for
@@ -318,6 +322,10 @@
                                                            !! transfer calculations \f$[1]\f$
   real, intent(inout), dimension(ilg,max_sam) :: colnum_lw !< Sequence of subgrid columns used for longwave radiative
                                                            !! transfer calculations \f$[1]\f$
+  real, intent(inout), dimension(ilg,max_sam) :: colnum    !< Sequence of subgrid columns used for radiative
+                                                           !! transfer calculations \f$[1]\f$
+  integer, intent(inout) :: icolumn_sw !< Starting subcolumn for soalr radation calculations \f$[1]\f$
+
   !
   logical, intent(in) :: lcsw  !< Switch to do solar radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
   logical, intent(in) :: lclw  !< Switch to do thermal radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
@@ -390,11 +398,17 @@
   !****************************
   !     * internal work arrays:
   !****************************
+  real, dimension(ilg,nbs)       :: csdb !< Direct downward clear sky solar flux at surface for each wavelength band \f$[W/m^2]\f$
+  real, dimension(ilg,nbs)       :: csfb !< Diffuse downward clear sky solar flux at surface for each wavelength band \f$[W/m^2]\f$
+  real, dimension(ilg,nbs)       :: fsdb !< Direct downward solar flux at surface for each wavelength band \f$[W/m^2]\f$
+  real, dimension(ilg,nbs)       :: fsfb !< Diffuse downward all sky solar flux at surface for each wavelength band \f$[W/m^2]\f$
+  real, dimension(ilg,nbs)       :: fssb !< Downward all sky solar flux at surface for each wavelength band \f$[W/m^2]\f$
+  real, dimension(ilg,nbs)       :: fsscb!< Downward clear sky solar flux at surface for each wavelength band \f$[W/m^2]\f$
+  real, dimension(ilg,ntile,nbs) :: fsscbt!< Downward clear sky solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
+  real, dimension(ilg,ntile)     :: fdlct!< Clear sky downward longwave flux at the surface (tiled) \f$[W/m^2]\f$
   !
   !     * general work arrays.
   !
-  integer, dimension(nbs,maxng,2) :: nsample_sw !< Variable description\f$[units]\f$
-  integer, dimension(nbl,maxng,2) :: nsample_lw !< Variable description\f$[units]\f$
   !==================================================================
   !     radiation driver, we used CKD method for gaseous transimision.
   !     For solar radiation, there are two parts: swtran calculates the
@@ -405,15 +419,8 @@
   !     very weak, the radiative transfer can be much simlified. The same
   !     is longwave. This method saves a lot of computing time.
   !
-  !     The McICA is used to deal with cloud overlap and and internal
-  !     inhomogenity
+  !     The McICA is used to deal with cloud overlap and and internal inhomogenity
   !     There are two schemes for aerosol radiative treatment, bulk and
-  !     PLA, in bulk scheme the aerosol size is considered for only two
-  !     modes, in PLA the spectral size distribution is considered. Five
-  !     types of aerosols of so4, bc, oc, sea salt and dust are included,
-  !     for PLA the internal mixing of so4, bc and oc is used.
-  !     For solar and longwave radiation there is a moon layer to deal
-  !     with the space from toa to teh top level of the cloud.
   !
   !     following working arrays are defined in each subrotines
   !==================================================================
@@ -467,7 +474,6 @@
   real  ,  dimension(ilg)         :: o3topg
   real  ,  dimension(ilg)         :: rmug
   real  ,  dimension(ilg)         :: wrkag
-  real  ,  dimension(ilg)         :: wrkbg
   real  ,  dimension(ilg)         :: cldtg
   integer, dimension(ilg,lay)     :: inptg
   integer, dimension(ilg)         :: isun
@@ -503,15 +509,14 @@
   real, dimension(ilg,lay)        :: rel
   real, dimension(ilg,lay)        :: rei
   integer, dimension(ilg)         :: ran_index
+  real, dimension(ilg,lay,total_samples)  :: wclw_sample
+  real, dimension(ilg,lay,total_samples)  :: wcli_sample
+  real, dimension(ilg,lay,total_samples)  :: rel_sample
+  real, dimension(ilg,lay,total_samples)  :: rei_sample
   !
   !     * band information.
   !
   real, dimension(nbl) :: sfinptl
-  integer, parameter, dimension(4) :: kgs = [9, 5, 8, 4]
-  integer, parameter, dimension(9) :: kgl = [1, 2, 4, 6, 3, 3, 6, 5, 5]
-  !     *  g points of very large optical depth, mostly affects higher regions
-  integer, parameter, dimension(4) :: kgsgh = [3, 2, 4, 7]
-  integer, parameter, dimension(9) :: kglgh = [2, 0, 1, 4, 3, 0, 5, 2, 4]
   !
   !----------------------------------------------------------------------
   !     for hrcoef, 9.80665 / 1004.64 / 100 = 9.761357e-05, in (k / sec),
@@ -522,10 +527,8 @@
   !
   real, parameter :: hrcoef = 9.9565841e-05
   real, parameter :: cut = 0.001
-  real, parameter :: specirr = 1367.83008 !< total solar energy calculated by model
-  real, parameter :: scale_solar = 0.9965 !< scale_solar, the value for scale_solar was
-                                          !! taken from lean's recommendation in the cmip5
-                                          !! documentation.
+  real, parameter :: specirr = 1360.6306 !< total solar energy calculated by model
+  real, parameter :: scale_solar = 1.0 !< scale_solar used to adjust the total solar irradiance
   real, parameter :: qmin = 2.e-6
   real, parameter, dimension(7) :: wetuv = [9.37692E-03, 3.25132E-02, 0.24721, &
                                             1.60753, 5.28640, 20.89585, 40.0]
@@ -547,15 +550,15 @@
   fracs           =  rrsq * solar_c / specirr
   x               =  fracs / pi
   !
-  sfinptl(1)      =  3.67839 * x !< 9 values are solar energies in each lw bands
-  sfinptl(2)      =  2.79694 * x
-  sfinptl(3)      =  3.20284 * x
-  sfinptl(4)      =  1.13984 * x
-  sfinptl(5)      =  0.31893 * x
-  sfinptl(6)      =  0.35404 * x
-  sfinptl(7)      =  0.29578 * x
-  sfinptl(8)      =  0.99624e-01 * x
-  sfinptl(9)      =  0.23220e-01 * x
+  sfinptl(1)      = 3.63979673 * x !< solar energies in each lw bands, total 11.7944937
+  sfinptl(2)      = 2.76811147 * x
+  sfinptl(3)      = 3.16958714 * x
+  sfinptl(4)      = 1.12783599 * x
+  sfinptl(5)      = 0.315281659 * x
+  sfinptl(6)      = 0.350265592 * x
+  sfinptl(7)      = 0.292641968 * x
+  sfinptl(8)      = 9.86377150E-02 * x
+  sfinptl(9)      = 3.23348083E-02 * x
   !
   !----------------------------------------------------------------------
   !     initialization
@@ -675,17 +678,60 @@
 
     end do
   end do
-  !
-  !     define the spectral sampling for the shortwave and longwave.
-  !
-  call initspecsampl2(nsample_sw, nsample_lw, nbs, nbl, &
-                      maxng, ivers, lradforce, max_sam)
+
   !
   !     determination of the interpretation points in pressure. inpt for
   !     20 reference levels
   !
   call preintp3(inpt, dip, p, il1, il2, ilg, lay)
+
+
   !
+  !     Sample the subcoloumn needed for McICA.  If we are sampling from a 
+  !     reasonable number of columns, make a local "copy" of the subcolumns once.
+  !     This can then be used for both the solar and thermal calculations.  
+  !     The upside is that we remove one of the time-consuming
+  !     copying of the subcolumns for both the solar and thermal.
+  !
+  !     If there is a large number of samples, usually only done for testing and
+  !     research, we default to the separate copying of subcolumns in the solar and
+  !     thermal sections of the code.
+  !
+  
+  if (rt_column_sample) then
+
+    icolumn = 1
+    do isample = 1, total_samples
+      call kissvec(iseedrow, ran_num, il1, il2, ilg) 
+      do i = il1, il2
+        ind1 = floor(ran_num(i) * real(ncldy(i))) + 1
+        if (ind1 > ncldy(i)) ind1 = ncldy(i)
+        if (ind1 < 1)        ind1 = 1
+        ran_index(i) = ind1
+        if (lradforce) then ! radiative forcing on
+          if (iactive_rt == 1) then
+            colnum(i,icolumn) =  ind1 ! interactive computation
+          else
+            ran_index(i) =  colnum(i,icolumn)  ! diagnostic computation
+          end if
+        end if
+      end do ! i
+
+      do k = 1, lay
+        do i = il1, il2
+          ind1 = ran_index(i)   
+          wclw_sample(i,k,icolumn) =  clw_sub(i,k,ind1)
+          wcli_sample(i,k,icolumn) =  cic_sub(i,k,ind1)
+          rel_sample(i,k,icolumn)  =  rel_sub(i,k,ind1)
+          rei_sample(i,k,icolumn)  =  rei_sub(i,k,ind1)
+        end do ! i
+      end do ! k
+
+      icolumn = icolumn + 1
+
+    end do ! isample
+  end if ! rt_column_sample
+
   if (lcsw) then
     csd(il1:il2)  = 0.0
     csf(il1:il2)  = 0.0
@@ -707,7 +753,6 @@
     fssb(il1:il2,1:nbs)  = 0.0
     fsscb(il1:il2,1:nbs) = 0.0
     wrka(il1:il2,1:nbs)  = 0.0
-    wrkb(il1:il2,1:nbs)  = 0.0
     csdt(il1:il2,1:ntile) = 0.0
     csft(il1:il2,1:ntile) = 0.0
     csbt(il1:il2,1:ntile) = 0.0
@@ -728,7 +773,7 @@
     trant (il1:il2,1:ntile,1:2,1:lev) = 0.0
     !
     do i = il1, il2
-      fslo(i) =  11.9096 * rmu(i) * fracs
+      fslo(i) =  11.79449  * rmu(i) * fracs
       !
       fso(i)  = fslo(i)
     end do
@@ -736,9 +781,7 @@
     do k = 1, lay
       do i = il1, il2
         hrs(i,k)      =  0.0
-        hrl(i,k)      =  0.0
         hrsc(i,k)     =  0.0
-        hrlc(i,k)     =  0.0
         hrsh2o(i,k,:) =  0.0
         hrso3 (i,k,:) =  0.0
         hrsco2(i,k)   =  0.0
@@ -753,12 +796,8 @@
         do il = il1, il2
           fsau(il,l) =  0.0
           fsad(il,l) =  0.0
-          flau(il,l) =  0.0
-          flad(il,l) =  0.0
           fscu(il,l) =  0.0
           fscd(il,l) =  0.0
-          flcu(il,l) =  0.0
-          flcd(il,l) =  0.0
         end do
       end do
     end if
@@ -837,6 +876,9 @@
           farelg(i,m) =  farel(j,m)
         end do
       end do
+
+      call preintr4(inpr, gci, qg, co2g, il1g, il2g, ilg, lay)
+
       !
       !----------------------------------------------------------------------
       !     solar: 4 band for cloud, aerosol, and rayleigh,
@@ -887,7 +929,24 @@
       !     fsscbt: tiled clear sky downward at the surface for each band.
       !----------------------------------------------------------------------
       !
-      icolumn = 1
+
+      ! Start the sampling of the subcolumns for the solar from a random subcolumn when using the 
+      ! "common" subcolumn "pool".
+
+      if (rt_column_sample) then
+        call kissvec(iseedrow, ran_num, il1, il2, ilg)
+        icolumn = floor((total_samples_lw-total_samples_sw+1) * ran_num(1)) + 1
+        if (lradforce) then ! radiative forcing on
+          if (iactive_rt == 1) then ! doing "active" calculation
+            icolumn_sw = icolumn
+          else  ! doing diagnostic calculations
+            icolumn = icolumn_sw
+          end if
+        endif
+      else ! not doing sampling from common "pool" of subcolumns
+        icolumn = 1
+      end if
+
       !
       !     * initialize tiled work fields.
       !
@@ -929,14 +988,16 @@
           end do
         end do
 
-        if (nstrm == 2 .or. nstrm == 4) then
+        if (nstrm == 4) then
           do k = 1, lay
             do i = il1g, il2g
               if (taua(i,k) > 1.0e-12) then
                 j = isun(i)
-                tauomga_4str(i,k,1) =  exomga(j,k,ib) ** 2 * dpg(i,k) + x3 * vsg(j,k,ib)
-                tauomga_4str(i,k,2) =  exomga(j,k,ib) ** 3 * dpg(i,k) + x3 * vsg(j,k,ib) ** 2
-                f1(i,k)             =  exomga(j,k,ib) ** 4 * dpg(i,k) + x3 * vsg(j,k,ib) ** 3
+                x1                  =  exomga(j,k,ib) / exoma(j,k,ib)
+                x3                  =  vstau(j,k,ib) *  vsssa(j,k,ib) * vsg(j,k,ib)
+                tauomga_4str(i,k,1) =  exomga(j,k,ib) * x1 * dpg(i,k) + x3 * vsg(j,k,ib)
+                tauomga_4str(i,k,2) =  exomga(j,k,ib) * x1**2 * dpg(i,k) + x3 * vsg(j,k,ib)**2
+                f1(i,k)             =  exomga(j,k,ib) * x1**3 * dpg(i,k) + x3 * vsg(j,k,ib)**3
               else
                 tauomga(i,k)        =  0.0
                 tauomga_4str(i,k,:) =  0.0
@@ -946,6 +1007,13 @@
           end do
         else
           tauomga_4str(:, :, :)     =  0.0
+          do k = 1, lay
+            do i = il1g, il2g
+              if (taua(i,k) <= 1.0e-12) then
+                f1(i,k) =  0.0
+              end if
+            end do
+          end do
         end if
         !
         !     raylei, near-ir rayleigh scattering, it is independent of ig.
@@ -975,38 +1043,62 @@
             !          * randomly select a subcolumn upon which to perform
             !          * radiative transfer for this timestep and integration point.
             !
-            call kissvec(iseedrow, ran_num, il1, il2, ilg)
+            if (rt_column_sample) then ! use samples already selected
+              do k = 1, lay
+                do i = il1, il2
+                  wclw(i,k) =  wclw_sample(i,k,icolumn) * dz(i,k)
+                  wcli(i,k) =  wcli_sample(i,k,icolumn) * dz(i,k)
+                  if (wclw(i,k) > cldwatmin .or. wcli(i,k) > cldwatmin) then
+                    cf_mcica(i,k) =  1.0
+                  else
+                    cf_mcica(i,k) =  0.0
+                  end if
+                  rel(i,k)        = rel_sample(i,k,icolumn)
+                  rei(i,k)        = rei_sample(i,k,icolumn)
+                end do
+              end do
+            else ! sample locally            
+              call kissvec(iseedrow, ran_num, il1, il2, ilg)
 
-            do i = il1, il2
-              ind1 = floor(ran_num(i) * real(ncldy(i))) + 1
-              if (ind1 > ncldy(i)) ind1 = ncldy(i)
-              if (ind1 < 1)        ind1 = 1
-              ran_index(i) = ind1
-              if (lradforce) then       ! radiative forcing on
-                if (iactive_rt == 1) then    ! interactive computation
-                  colnum_sw(i,icolumn) =  ind1
-                else                         ! diagnostic computation
-                  ran_index(i) =  colnum_sw(i,icolumn)
+              do i = il1, il2
+                ind1 = floor(ran_num(i) * real(ncldy(i))) + 1
+                if (ind1 > ncldy(i)) ind1 = ncldy(i)
+                if (ind1 < 1)        ind1 = 1
+                ran_index(i) = ind1
+                if (lradforce) then       ! radiative forcing on
+                  if (iactive_rt == 1) then    ! interactive computation
+                    colnum_sw(i,icolumn) =  ind1
+                  else                         ! diagnostic computation
+                    ran_index(i) =  colnum_sw(i,icolumn)
+                  end if
                 end if
-              end if
-            end do
+              end do
+
+              do k = 1, lay
+                do i = il1, il2
+                  ind1 = ran_index(i)
+                  wclw(i,k)       = clw_sub(i,k,ind1)
+                  wcli(i,k)       = cic_sub(i,k,ind1)
+                  rel(i,k)        = rel_sub(i,k,ind1)
+                  rei(i,k)        = rei_sub(i,k,ind1)
+                end do
+              end do
+
+              do k = 1, lay
+                do i = il1, il2
+                  wclw(i,k) =  wclw(i,k) * dz(i,k)
+                  wcli(i,k) =  wcli(i,k) * dz(i,k)
+                  if (wclw(i,k) > cldwatmin .or. wcli(i,k) > cldwatmin) then
+                    cf_mcica(i,k) =  1.0
+                  else
+                    cf_mcica(i,k) =  0.0
+                  end if
+                end do
+              end do
+            end if ! rt_column_sample
 
             icolumn = icolumn + 1
 
-            do i = il1, il2
-              ind1 = ran_index(i)
-              do k = 1, lay
-                wclw(i,k)       = clw_sub(i,k,ind1) * dz(i,k)
-                wcli(i,k)       = cic_sub(i,k,ind1) * dz(i,k)
-                rel(i,k)        = rel_sub(i,k,ind1)
-                rei(i,k)        = rei_sub(i,k,ind1)
-                if (wclw(i,k) > cldwatmin .or. wcli(i,k) > cldwatmin) then
-                  cf_mcica(i,k) =  1.0
-                else
-                  cf_mcica(i,k) =  0.0
-                end if
-              end do
-            end do
             if (nstrm > 0) rel = min(max(rel, 1.0), 20.0)
             !
             ! compute nct for the selected subcolumns.
@@ -1034,7 +1126,7 @@
             ! and cloudy sub-column
             !
             call sw_cld_props4(taucsg, tauomc, tauomgc, tauomgc_4str, f2, f2_4str, & ! output
-                               wrkag, wrkbg,                                       & ! output
+                               wrkag,                                              & ! output
                                cf_mcica, wclw, wcli, rel, rei, taua, tauoma,       & ! input
                                tauomga, tauomga_4str, f1, anu, cldtg, rmug, eta,   & ! input
                                isun, use_mcica, cut, lengath, il1, il2, ilg, lay, ib, nstrm) ! control
@@ -1056,20 +1148,17 @@
                             dp0g, dt, gh, il1g, il2g, ilg, lay)
               !
               call gasopts6(taug, gw, dpg, ib, ig, o3g, qg, co2g, ch4g, o2g, &
-                            inptg, mcont, omci, dt, rmu3g, il1g, il2g, ilg, lay)
+                            inptg, inpr, mcont, gci, omci, dt, rmu3g, il1g, &
+                            il2g, ilg, lay)
               !
               if (nstrm == 2 .or. nstrm == 0) then
-                 if (nstrm == 2) then
-                    f1(:, :) =  tauomga_4str(:, :, 1)
-                    f2(:, :) =  tauomgc_4str(:, :, 1)
-                 end if
                  call swtran_mcica2(reflt, trant, itileg, cumdtr, attens,  &
                                     taua, taur, taug, tauoma, tauomga, f1, &
                                     f2, taucsg, tauomc, tauomgc, cldg,     &
                                     rmug, c1, c2, albsurt, csalgt, nct,    &
                                     cut, il1g, il2g, ilg, lay, lev, ntile)
               else
-                 call swtran4st(reflt, trant, cumdtr, attens, taua, taur, taug, &
+                 call swtran4st(reflt, trant, itileg, cumdtr, attens, taua, taur, taug, &
                                 tauoma, tauomga, tauomga_4str, f1, f2_4str,     &
                                 taucsg, tauomc, tauomgc, tauomgc_4str,          &
                                 cldg, rmug, albsurt, csalgt, nct, cut,          &
@@ -1146,7 +1235,6 @@
                                cldt(j) * cumdtr(i,2,lev)
                 sgwt(i)     =  rgw * rmu(j)
                 wrka(j,ib)  =  wrka(j,ib) + wrkag(i) * www / real(kgs(ib))
-                wrkb(j,ib)  =  wrkb(j,ib) + wrkbg(i) * www / real(kgs(ib))
                 fsd(j)      =  fsd(j) + x * sgwt(i)
                 fsr(j)      =  fsr (j) + refl(i,2,1) * attens(i) * sgwt(i)
                 fsrc(j)     =  fsrc(j) + refl(i,1,1) * attens(i) * sgwt(i)
@@ -1513,6 +1601,7 @@
     do m = 1, ntile
       do i = il1, il2
         clbt (i,m) =  0.0
+        fdlt (i,m) =  0.0
         fdlct(i,m) =  0.0
         flgt (i,m) =  0.0
       end do
@@ -1528,6 +1617,18 @@
         end do
       end do
     end do
+    !
+    if (lrad_flux_profs) then
+      ! initialize radiative flux profiles to zero
+      do l = 1, lay + 2
+        do il = il1, il2
+          flau(il,l) =  0.0
+          flad(il,l) =  0.0
+          flcu(il,l) =  0.0
+          flcd(il,l) =  0.0
+        end do
+      end do
+    end if
     !
     !     determination of the interpretation points in the ratio of co2
     !     to water vapor for tlinehc. reuse the space of pg for dir.
@@ -1588,46 +1689,67 @@
         www = 1.0 / real(nsample_lw(ib,ig,igh))
 
         do isample = 1, nsample_lw(ib,ig,igh)
-
           !
           !     * randomly select a subcolumn upon which to perform
           !     * radiative transfer for this timestep and integration point.
           !
-          call kissvec(iseedrow, ran_num, il1, il2, ilg)
-
-          do i = il1, il2
-            ind1 = floor(ran_num(i) * real(ncldy(i))) + 1
-            if (ind1 > ncldy(i)) ind1 = ncldy(i)
-            if (ind1 < 1)        ind1 = 1
-            ran_index(i) = ind1
-             ! radiative forcing on
-            if (lradforce) then
-              if (iactive_rt == 1) then
-              ! interactive computation
-                colnum_lw(i,icolumn) =  ind1
-              else
-              ! diagnostic computation
-                ran_index(i) =  colnum_lw(i,icolumn)
-              end if
-            end if
-
-          end do
-          icolumn = icolumn + 1
-
-          do i = il1, il2
-            ind1 = ran_index(i)
+          if (rt_column_sample) then ! use samples already selected
             do k = 1, lay
-              wclw(i,k) =  clw_sub(i,k,ind1) * dz(i,k)
-              wcli(i,k) =  cic_sub(i,k,ind1) * dz(i,k)
-              rel(i,k)  =  rel_sub(i,k,ind1)
-              rei(i,k)  =  rei_sub(i,k,ind1)
-              if (wclw(i,k) > cldwatmin .or. wcli(i,k) > cldwatmin) then
-                cf_mcica(i,k) =  1.0
-              else
-                cf_mcica(i,k) =  0.0
+              do i = il1, il2
+                wclw(i,k) =  wclw_sample(i,k,icolumn) * dz(i,k)
+                wcli(i,k) =  wcli_sample(i,k,icolumn) * dz(i,k)
+                if (wclw(i,k) > cldwatmin .or. wcli(i,k) > cldwatmin) then
+                  cf_mcica(i,k) =  1.0
+                else
+                  cf_mcica(i,k) =  0.0
+                end if
+                rel(i,k)        = rel_sample(i,k,icolumn)
+                rei(i,k)        = rei_sample(i,k,icolumn)
+              end do
+            end do
+          else ! sample locally
+
+            call kissvec(iseedrow, ran_num, il1, il2, ilg)
+
+            do i = il1, il2
+              ind1 = floor(ran_num(i) * real(ncldy(i))) + 1
+              if (ind1 > ncldy(i)) ind1 = ncldy(i)
+              if (ind1 < 1)        ind1 = 1
+              ran_index(i) = ind1
+              if (lradforce) then ! radiative forcing on
+                if (iactive_rt == 1) then
+                  colnum_lw(i,icolumn) =  ind1 ! interactive computation
+                else
+                  ran_index(i) =  colnum_lw(i,icolumn) ! diagnostic computation
+                end if
               end if
             end do
-          end do
+
+            do k = 1, lay
+              do i = il1, il2
+                ind1 = ran_index(i)   
+                wclw(i,k) =  clw_sub(i,k,ind1)
+                wcli(i,k) =  cic_sub(i,k,ind1)
+                rel(i,k)  =  rel_sub(i,k,ind1)
+                rei(i,k)  =  rei_sub(i,k,ind1)
+              end do
+            end do
+
+            do k = 1, lay
+              do i = il1, il2
+                wclw(i,k) =  wclw(i,k) * dz(i,k)
+                wcli(i,k) =  wcli(i,k) * dz(i,k)
+                if (wclw(i,k) > cldwatmin .or. wcli(i,k) > cldwatmin) then
+                  cf_mcica(i,k) =  1.0
+                else
+                  cf_mcica(i,k) =  0.0
+                end if
+              end do
+            end do
+          end if ! rt_column_sample
+
+          icolumn = icolumn + 1
+
           if (nstrm > 0) rel = min(max(rel, 1.0), 20.0)
           !
           ! compute nct for the selected subcolumns.
@@ -1796,8 +1918,8 @@
                 tolr(i)      = (refl(i,2,1) * tran0(i) + ru * x * bf(i,1) * tran0(i)) * pgw
               end if
               olr(i)         =  olr(i) + tolr(i)
-              flamoon(i)     =  flamoon(i) + (slwf(i) - slwf0(i)) * pgw + &
-                                tolr(i) - refl(i,2,1) * pgw
+              flamoon(i)     =  flamoon(i) + (slwf0(i) - slwf(i)) * pgw &
+                                - tolr(i) + refl(i,2,1) * pgw
               !
               flg(i)     =  flg(i) - (refl(i,2,lev) - tran(i,2,lev)) * pgw
               fdlc(i)    =  fdlc(i) + tran(i,1,lev) * pgw
@@ -1972,8 +2094,8 @@
                 tolr(i)      = (refl(i,2,1) * tran0(i) + ru * x * bf(i,1) * tran0(i)) * pgw
               endif
               olr(i)         =  olr(i) + tolr(i)
-              flamoon(i)     =  flamoon(i) + (slwf(i) - slwf0(i)) * pgw + &
-                                tolr(i) - refl(i,2,1) * pgw
+              flamoon(i)     =  flamoon(i) + (slwf0(i) - slwf(i)) * pgw &
+                                - tolr(i) + refl(i,2,1) * pgw
               !
               flg(i)         =  flg(i) - (refl(i,2,lev) - tran(i,2,lev)) * pgw
               fdlc(i)        =  fdlc(i) + tran(i,1,lev) * pgw
@@ -2058,6 +2180,7 @@
   end if
   !     (lclw)
   !
+
   return
  end subroutine raddriv11
 !> \file

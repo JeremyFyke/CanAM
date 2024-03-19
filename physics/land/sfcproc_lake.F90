@@ -4,13 +4,13 @@
 !! @author Routine author name(s)
 !
 
-  subroutine sfcproc_lake(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot, cdhrot,          &
-                          z0_momentum_rot, z0_heat_rot, qgrot, qfsrot,                 &
+  subroutine sfcproc_lake(pa, hfsrol, hflrol, qfsrol, cdmrot, cdhrot,                  &
+                          z0_momentum_rot, z0_heat_rot, qgrot,                         &
                           qgrow, cdhrow, cdmrow, efrow, zdmrow, zdhrow, depbrox,       &
-                          sfctrow, sfcqrow, sfcurow, sfcvrow, sfchrow, znrol, smltrol, &
-                          ulrow, vlrow, tarow, qarow, zrfmrow, zrfhrow, presrow,       &
-                          padrrow, rhoarow, rhsirow, rpcprow, trpcrow, spcprow,        &
-                          tspcrow, prerow, lfsdbrot, lfsfbrot, lfssbrot,               &
+                          sfctrow, sfctdrow, sfcqrow, sfcurow, sfcvrow, sfchrow, znrol,&
+                          smltrol, ulrow, vlrow, tarow, qarow, zrfmrow, zrfhrow,       &
+                          presrow, padrrow, rhoarow, rhsirow, rpcprow, trpcrow,        &
+                          spcprow, tspcrow, prerow, lfsdbrot, lfsfbrot, lfssbrot,      &
                           asvdrot, asidrot, radj, reff0, jlat, islfd, izref, ials,     &
                           zsnmin, zsnmax1, zsnmax2, il1, il2, delt, savebeg, saverad)
   !
@@ -48,6 +48,7 @@
   real, intent(inout), dimension(ilg) :: efrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: qgrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: sfctrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: sfctdrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: sfcurow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: sfcvrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: sfcqrow !< Variable description\f$[units]\f$
@@ -60,8 +61,6 @@
   real, intent(inout), dimension(ilg,im) :: z0_momentum_rot  !< tiled surface roughness for momentum \f$[m]\f$
   real, intent(inout), dimension(ilg,im) :: z0_heat_rot  !< tiled surface roughness for momentum \f$[m]\f$
   real, intent(inout), dimension(ilg,im) :: qgrot !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,im) :: hfsrot !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,im) :: qfsrot !< Variable description\f$[units]\f$
 
   real, intent(in),    dimension(ilg,im) :: asvdrot !<
   real, intent(in),    dimension(ilg,im) :: asidrot !<
@@ -181,6 +180,7 @@
   real, dimension(ilgm) :: alswgat !<
   real, dimension(ilgm) :: allwgat !<
   real, dimension(ilgm) :: sfctgat !<
+  real, dimension(ilgm) :: sfctdgat !<
   real, dimension(ilgm) :: sfcugat !<
   real, dimension(ilgm) :: sfcvgat !<
   real, dimension(ilgm) :: sfcqgat !<
@@ -310,7 +310,7 @@
     cdhgat=0.  ; cdmgat=0.  ; hfsgat=0.  ; tfxgat=0.  ; qfsgat=0.
     z0_momentum_gat=0.      ; z0_heat_gat=0.
     qfxgat=0.  ; hflgat=0.  ; efgat=0.   ; qggat=0.   ; rofgat=0.
-    sfctgat=0. ; sfcugat=0. ; sfcvgat=0. ; sfcqgat=0. ; sfchgat=0.
+    sfctgat=0. ; sfctdgat = 0. ; sfcugat=0. ; sfcvgat=0. ; sfcqgat=0. ; sfchgat=0.
     salbgat=0. ; csalgat=0. ; emisgat=0. ; pregat=0.
     smltgat=0. ; drgat=0.   ; zngat=0.   ; depbgat=0. ; fngat=0.
     rpregat=0. ; spcpgat=0. ; rhsigat=0. ; petgat=0.
@@ -377,9 +377,9 @@
            call cslm_relax(tref_gat, ifracref_gat, amsk_gat, flx_skin_gat, &
                            t0lkgat, lzicgat, ldmxgat, ilgm, 1, nmk)
 
-           ! accumulate modification and scatter into laksbc_row when doing nudging
+           ! accumulate modification and scatter into lakflx_row when doing nudging
            do k=1,nmk
-              pa%laksbc_row(ikmos(k))=pa%laksbc_row(ikmos(k)) + flx_skin_gat(k) * saverad
+              pa%lakflx_row(ikmos(k))=pa%lakflx_row(ikmos(k)) + flx_skin_gat(k) * saverad
            end do
 
 
@@ -414,7 +414,7 @@
               hfsgat,  tfxgat, &
               hflgat,  qfsgat,  qfxgat,  petgat, &
               efgat,   gtgat,   qggat,   drgat,   tcsngat, gsnogat, &
-              sfctgat, sfcugat, sfcvgat, sfcqgat, sfchgat, &
+              sfctgat, sfctdgat, sfcugat, sfcvgat, sfcqgat, sfchgat, &
               qlwavg,  alswgat, allwgat, &
               fsgggat, flgggat, hfsggat, hflggat, hmfggat, hfcggat, &
               fsgngat, flgngat, hfsngat, hflngat, hmfngat, hfcngat, &
@@ -539,6 +539,7 @@
         efrow  (ik)   = efrow  (ik)+efgat  (k)*farea
         qgrow  (ik)   = qgrow  (ik)+qggat  (k)*farea
         sfctrow(ik)   = sfctrow(ik)+sfctgat(k)*farea
+        sfctdrow(ik)  = sfctdrow(ik)+sfctdgat(k)*farea
         sfcurow(ik)   = sfcurow(ik)+sfcugat(k)*farea
         sfcvrow(ik)   = sfcvrow(ik)+sfcvgat(k)*farea
         sfcqrow(ik)   = sfcqrow(ik)+sfcqgat(k)*farea
@@ -561,14 +562,14 @@
       call oceans (pa%snorot,  pa%gtrot,   pa%anrot,  pa%tnrot, &
                      pa%rhonrot, pa%bcsnrot, pa%refrot, pa%emisrot, &
                      cdmrot, cdhrot, z0_momentum_rot, z0_heat_rot, &
-                     qgrot,   hfsrot, qfsrot, pa%fnrot, &
+                     qgrot, pa%hflrot, pa%hfsrot, pa%qfsrot, pa%fnrot, &
                      pa%salbrot, pa%csalrot, &
                      ikmos,   jkmos, &
-                     nmk,ilg,im,ilgm,nbs, &
+                     nmk, ilg, im, ilgm, nbs, &
                      snogat,  gtgat,   angat,  tngat, &
                      rhongat, bcsngat, refgat, emisgat, &
                      cdmgat, cdhgat, z0_momentum_gat, z0_heat_gat, &
-                     qggat,   hfsgat, qfsgat, fngat, &
+                     qggat, hflgat, hfsgat, qfsgat, fngat, &
                      salbgat, csalgat)
       !--------------------------------------------------------------
       !       * accumulate the remaining fields over mosaic tiles.

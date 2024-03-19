@@ -12,6 +12,7 @@
 !      *                             distribution of cloud condensate.
 !      * Jan 09/2007 - Jason Cole.   Previous version xcw_data For GCM15f.
 !
+  use root_limit_mod, only : root_limit
 
   implicit none
 

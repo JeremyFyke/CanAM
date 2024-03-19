@@ -106,6 +106,7 @@ module agcm_config_mod
 
    !     * number of model levels
    ilevp1 = ilev + 1
+   ilevp2 = ilev + 2
 
    !     * spectral model grid sizes.
    ilgsl = lonsl + 2

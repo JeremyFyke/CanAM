@@ -4,13 +4,13 @@
 !! @author Routine author name(s)
 !
 
-  subroutine sfcproc_land(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot, cdhrot,          &
-                          z0_momentum_rot, z0_heat_rot, qgrot, qfsrot,                 &
+  subroutine sfcproc_land(pa, hfsrol, hflrol, qfsrol, cdmrot, cdhrot,                  &
+                          z0_momentum_rot, z0_heat_rot, qgrot,                         &
                           qgrow, cdhrow, cdmrow, efrow, fcrol, fgrol, fcsrol, fgsrol,  &
-                          sfctrow, sfcqrow, sfcurow, sfcvrow, sfchrow, znrol, hmfnrol, &
-                          ulrow, vlrow, vmodl, vmodsbs, ustarbs, gustrol, smltrol,     &
-                          gtrowbs, gtrowl, snorowl, co2row, bsfrac, smfrac, prerow,    &
-                          fcanrow, tarow, qarow, zrfmrow, zrfhrow, presrow,            &
+                          sfctrow, sfctdrow, sfcqrow, sfcurow, sfcvrow, sfchrow, znrol,&
+                          hmfnrol, ulrow, vlrow, vmodl, vmodsbs, ustarbs, gustrol,     &
+                          smltrol, gtrowbs, gtrowl, snorowl, co2row, bsfrac, smfrac,   &
+                          prerow, fcanrow, tarow, qarow, zrfmrow, zrfhrow, presrow,    &
                           radj, arearow, dlonrow, depbrox, vddprox, vdsfrox,           &
                           zdmrow,  zdhrow, vpdrow, tadprow, padrrow, rhoarow,          &
                           rhsirow, rpcprow, trpcrow, spcprow, tspcrow, fnrol, cdml,    &
@@ -97,6 +97,7 @@
   real, intent(out), dimension(ilg) :: efrow !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: qgrow !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: sfctrow !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: sfctdrow !< 2 m dew point temperature \f$[units]\f$
   real, intent(out), dimension(ilg) :: sfcurow !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: sfcvrow !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: sfcqrow !< Variable description\f$[units]\f$
@@ -113,8 +114,6 @@
   real, intent(out), dimension(ilg,im) :: z0_momentum_rot  !< tiled surface roughness for momentum \f$[m]\f$ 
   real, intent(out), dimension(ilg,im) :: z0_heat_rot  !< tiled surface roughness for momentum \f$[m]\f$
   real, intent(out), dimension(ilg,im) :: qgrot !< Variable description\f$[units]\f$
-  real, intent(out), dimension(ilg,im) :: hfsrot !< Variable description\f$[units]\f$
-  real, intent(out), dimension(ilg,im) :: qfsrot !< Variable description\f$[units]\f$
 
   real, intent(out), dimension(ilg,icanp1) :: fcanrow !< Variable description\f$[units]\f$
 
@@ -173,7 +172,7 @@
   !=======================================================================
   !     * zero out rot work arrays for initialization.
   !
-  cdmrot = 0.    ; cdhrot = 0. ; hfsrot = 0.    ; qfsrot = 0.    ; qgrot = 0.
+  cdmrot = 0.    ; cdhrot = 0. ; qgrot = 0.
   z0_momentum_rot = 0.;  z0_heat_rot = 0.
   !
   !     * zero out sampled variables which are averaging over all tiles.
@@ -183,8 +182,8 @@
   !
   cdhrow = 0.  ; cdmrow  = 0. ; efrow   = 0. ; hfsrol  = 0.  ; hflrol = 0.
   qfsrol = 0.  ; qgrow   = 0. ; smltrol = 0. ; znrol   = 0.
-  sfctrow = 0. ; sfcurow = 0. ; sfcvrow = 0. ; sfcqrow = 0. ; sfchrow = 0.
-  fnrol = 0.   ; gtrowl  = 0. ; snorowl = 0. ; hmfnrol = 0.
+  sfctrow = 0. ; sfctdrow = 0. ; sfcurow = 0. ; sfcvrow = 0. ; sfcqrow = 0. ; 
+  sfchrow = 0. ; fnrol = 0.   ; gtrowl  = 0. ; snorowl = 0. ; hmfnrol = 0.
 
   !----------------------------------------------------------------------
   !     * set blending, anemometer, and screen level heights.
@@ -229,17 +228,33 @@
 
   if (phys_options%agcm_classic) then
 
-    ! call classic_interface()
-    print *,'call classic_interface not yet supported'
-    stop
+    call classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
+                           qgrot, qgrow, cdhrow, cdmrow, efrow,             &
+                           fcrol, fgrol, fcsrol, fgsrol,                    &
+                           sfctrow, sfcqrow, sfcurow, sfcvrow, sfchrow,     &
+                           znrol, hmfnrol, ilmorow, uerow,                  &
+                           ulrow, vlrow, vmodl, gustrol, co2row,            &
+                           dlonrow, bsfrac, smfrac, gtrowl, snorowl, fnrol, &
+                           vmodsbs, gtrowbs, ustarbs, cdml,                 &
+                           fcanrow, lnz0row, tarow, qarow,                  &
+                           zrfmrow, zrfhrow, prerow, smltrol, presrow,      &
+                           radj, arearow, depbrox, zdmrow, zdhrow, zbldrow, &
+                           vpdrow, tadprow, padrrow, rhoarow, rhsirow,      &
+                           rpcprow, trpcrow, spcprow, tspcrow,              &
+                           lfsdbrot, lfsfbrot, lfssbrot,                    &
+                           lc_isndrot, lc_igdrrot,                          &
+                           kstart, kount, gmt, delt, iday, il1, il2, jlat,  &
+                           savebeg, saverad, save3hr,                       &
+                           asvdrot, asidrot)
+                           !vddprox, vdsfrox, phys_options%gas_chem)        ! For gas-phase chemistry, not supported yet.
 
   else
 
-    call class_ctem(hfsrol, hflrol, qfsrol, pa%tfxrow, pa%qfxrow, hfsrot, cdmrot, &
-                    cdhrot, z0_momentum_rot, z0_heat_rot,                         &
-                    qgrot, qfsrot, qgrow, cdhrow, cdmrow, efrow, pa%gsnorow,                               &
-                    pa%rof3hrol, fcrol, fgrol, fcsrol, fgsrol,                    &
-                    sfctrow, sfcqrow, sfcurow, sfcvrow, sfchrow,                  &
+    call class_ctem(hfsrol, hflrol, qfsrol, pa%tfxrow, pa%qfxrow, pa%hfsrot,      &
+                    cdmrot, cdhrot, z0_momentum_rot, z0_heat_rot, qgrot,          &
+                    pa%qfsrot, pa%hflrot, qgrow, cdhrow, cdmrow, efrow,           &
+                    pa%gsnorow, pa%rof3hrol, fcrol, fgrol, fcsrol, fgsrol,        &
+                    sfctrow, sfctdrow, sfcqrow, sfcurow, sfcvrow, sfchrow,        &
                     pa%csalrol, pa%salbrol, pa%emisrow, pa%csalrot, pa%salbrot,   &
                     pa%emisrot, pa%gtrot, pa%snorot, pa%anrot, pa%rhonrot,        &
                     pa%fnrot, pa%tnrot, pa%ttrot, pa%tvrot, pa%wvlrot, pa%wvfrot, &
@@ -313,12 +328,12 @@
                     !
                     ! For gas-phase chemistry, if needed:
                     vddprox, vdsfrox, phys_options%gas_chem)
-                    !
-  end if
 
+  end if
+  
   ! Save isndrot and igdrrot indices
   pa%isndrot(il1:il2, :, :) = real(lc_isndrot(il1:il2, :, :))
   pa%igdrrot(il1:il2, :)    = real(lc_igdrrot(il1:il2, :))
-
+  !
   return
   end subroutine sfcproc_land

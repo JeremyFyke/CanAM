@@ -18,6 +18,11 @@ subroutine tincld3(tc,ilg,ilev,msg,il1,il2,lal,wrk,hmnc,qc,qstc, &
   !     * multi-level work fields.
   !
 
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: ilev   !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: msg !< Index of the starting level for prognostic moisture in the model \f$[1]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   real*8, intent(inout), dimension(ilg,ilev) :: tc !< Parcel temperature \f$[K]\f$
   real*8, intent(inout), dimension(ilg,ilev) :: wrk !< Variable description\f$[units]\f$
   real*8, intent(in),    dimension(ilg,ilev) :: zf !< Local height above ground of model levels \f$[m]\f$
@@ -43,11 +48,6 @@ subroutine tincld3(tc,ilg,ilev,msg,il1,il2,lal,wrk,hmnc,qc,qstc, &
   real, intent(in) :: a !< Constant used in saturation vapour pressure calculation \f$e_{s}=exp(A-B/T)\f$ \f$[units]\f$
   real, intent(in) :: b !< Constant used in saturation vapour pressure calculation \f$e_{s}=exp(A-B/T)\f$\f$[units]\f$
 
-  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: ilev   !< Number of vertical levels \f$[unitless]\f$
-  integer, intent(in) :: msg !< Index of the starting level for prognostic moisture in the model \f$[1]\f$
-  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
 
   !==================================================================
   ! physical (adjustable) parameters

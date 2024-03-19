@@ -10,8 +10,9 @@ subroutine xtemiss10(xemis, xrow, ilg, il1, il2, ilev, ntrac, ztmst, th, &
                      st02row, st03row, st04row, st06row, &
                      st13row, st14row, st15row, st16row, &
                      st17row, suz0row, pdsfrow, lsvdust, &
-                     fallrow, fa10row, fa2row, fa1row, &
-                     duwdrow, dustrow, duthrow, usmkrow, esdrow, &
+                     fallrow, fa10row, fa2row, fa1row,   &
+                     duwdrow, dustrow, duthrow, usmkrow, &
+                     esdrow, esdarow, esdcrow,           &
                      bsfrac, smfrac, lpam, sicn_crt, lsvchem)
   !
   !     * this routine calculates the oceanic surface dms emission
@@ -22,7 +23,6 @@ subroutine xtemiss10(xemis, xrow, ilg, il1, il2, ilev, ntrac, ztmst, th, &
   use phys_consts, only : grav, rgas
   use duparm1
   use tracers_info_mod, only: iso2, idms, issa, issc, idua, iduc
-  use phys_parm_defs, only : ap_aero_cuscale
 
   implicit none
   integer, intent(in) :: il1
@@ -59,6 +59,8 @@ subroutine xtemiss10(xemis, xrow, ilg, il1, il2, ilev, ntrac, ztmst, th, &
   real, intent(in), dimension(ilg) :: bsfrac !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: smfrac !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: esdrow !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: esdarow !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: esdcrow !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: fallrow !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: fa10row !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: fa2row !< Variable description\f$[units]\f$
@@ -90,11 +92,10 @@ subroutine xtemiss10(xemis, xrow, ilg, il1, il2, ilev, ntrac, ztmst, th, &
   real :: assa
   real :: assc
   real :: atune
-  real :: cuscale
   real :: dztr
   real :: edmslnd
   real :: fact
-  real :: gamma
+  real :: xgamma
   integer :: il
   real :: zdmscon
   real :: zdmsemiss
@@ -143,8 +144,6 @@ subroutine xtemiss10(xemis, xrow, ilg, il1, il2, ilev, ntrac, ztmst, th, &
   ! --------------------------------------------------------------
   !     * tuning parameter for bulk dust
   !     * (scale factor for wind stress threshold).
-  !
-  cuscale = ap_aero_cuscale
   !
   !     * 1.   surface emission.
   !            ------- --------
@@ -196,10 +195,10 @@ subroutine xtemiss10(xemis, xrow, ilg, il1, il2, ilev, ntrac, ztmst, th, &
      zspdsbs,ustarbs,suz0row,pdsfrow, &
      spotrow,st01row,st02row,st03row,st04row,st06row, &
      st13row,st14row,st15row,st16row,st17row, &
-     esdrow,xemis,idua,iduc,lsvdust, &
+     esdrow,esdarow,esdcrow,xemis,idua,iduc,lsvdust, &
      uth,srel,srelv,su_srelv,fallrow,fa10row,fa2row,fa1row, &
      duwdrow,dustrow,duthrow,usmkrow, &
-     ilg,il1,il2,ilev,ntrac,ztmst,cuscale)
+     ilg,il1,il2,ilev,ntrac,ztmst)
   end if
   !
   !     * calculate dms emissions following liss+merlivat
@@ -231,8 +230,8 @@ subroutine xtemiss10(xemis, xrow, ilg, il1, il2, ilev, ntrac, ztmst, th, &
       amwr = 18.0153/62.13
       zka = 659. * zspdso(il) * sqrt(amwr)
       alpha = exp(3525./(zsst + 273.15) - 9.464)
-      gamma = 1./(1. + zka/(alpha * zkw))
-      zvdms = zkw * (1. - gamma)
+      xgamma = 1./(1. + zka/(alpha * zkw))
+      zvdms = zkw * (1. - xgamma)
       !
       !       * dms flux in kg/m2/sec, converted from nanomol/ltr*cm/hour.
       !

@@ -114,6 +114,7 @@
   use chem_params_mod,  only : nchdg, nvdep, nwflx
   use rad_force2,       only : rfp_id, rfname
   use compar,           only : isdiag, isdnum, isdust
+  use sdparm,           only : kints
   use cosp_defs
   use phys_cosp_itf,    only : llidar, lradar, llidartemp
   use compak
@@ -265,6 +266,8 @@
                       nc4to8("CICT"), 1)
     call putgg(pmsl3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
                       nc4to8("PMSL"), 1)
+    call putgg(stda3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
+                      nc4to8("STDA"), 1)
 
     do m=1,im
       call putgg(gtpat  (1,m), lon1, ilat, khem, npgg, k, nu3hr, &
@@ -303,6 +306,7 @@
     call pkzeros2(cict3hpak,ijpak,   1)
     call pkzeros2(pmsl3hpak,ijpak,   1)
     call pkzeros2(st3hpak,ijpak,     1)
+    call pkzeros2(stda3hpak,ijpak,     1)
     call pkzeros2(su3hpak,ijpak,     1)
     call pkzeros2(sv3hpak,ijpak,     1)
 
@@ -311,6 +315,8 @@
     !
     call putgg(stpal, lon1, ilat, khem, npgg, k, nu3hr, &
                       nc4to8("  ST"), 1)
+    call putgg(stdapal, lon1, ilat, khem, npgg, k, nu3hr, &
+                      nc4to8("STDL"), 1)
     call putgg(supal, lon1, ilat, khem, npgg, k, nu3hr, &
                       nc4to8("  SU"), 1)
     call putgg(svpal, lon1, ilat, khem, npgg, k, nu3hr, &
@@ -398,7 +404,6 @@
     !        * save i/o grids on file nupr every isbeg steps, if requested.
     !
     k=kount
-    call putgg(eco2pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ECO2"), 1)
     call putgg(fcoopak, lon1, ilat, khem, npgg, k, nupr, nc4to8("FCOO"), 1)
     call putgg(qfslpal, lon1, ilat, khem, npgg, k, nupr, nc4to8("QFSL"), 1)
     call putgg(qfsopal, lon1, ilat, khem, npgg, k, nupr, nc4to8("QFSO"), 1)
@@ -712,6 +717,7 @@
     call putgg(ufspak, lon1, ilat, khem, npgg, k, nupr, nc4to8(" UFS"), 1)
     call putgg(vfspak, lon1, ilat, khem, npgg, k, nupr, nc4to8(" VFS"), 1)
     call putgg(stpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("  ST"), 1)
+    call putgg(stdapak, lon1, ilat, khem, npgg, k, nupr, nc4to8("STDA"), 1)
     call putgg(sqpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("  SQ"), 1)
     call putgg(supak, lon1, ilat, khem, npgg, k, nupr, nc4to8("  SU"), 1)
     call putgg(svpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("  SV"), 1)
@@ -814,6 +820,7 @@
     call pkzeros2(vfspak,ijpak,   1)
     call pkzeros2(begpal,ijpak,   1)
     call pkzeros2(stpak,ijpak,   1)
+    call pkzeros2(stdapak,ijpak,   1)
     call pkzeros2(sqpak,ijpak,   1)
     call pkzeros2(supak,ijpak,   1)
     call pkzeros2(svpak,ijpak,   1)
@@ -894,8 +901,6 @@
     !         * general lake fields.
     !
     call putgg(ldmxpak, lon1, ilat, khem, npgg, k, nupr,nc4to8("LDMX"), 1)
-    call putgg(lrimpak, lon1, ilat, khem, npgg, k, nupr,nc4to8("LRIM"), 1)
-    call putgg(lrinpak, lon1, ilat, khem, npgg, k, nupr,nc4to8("LRIN"), 1)
     call putgg(luimpak, lon1, ilat, khem, npgg, k, nupr,nc4to8("LUIM"), 1)
     call putgg(luinpak, lon1, ilat, khem, npgg, k, nupr,nc4to8("LUIN"), 1)
     call putgg(lzicpak, lon1, ilat, khem, npgg, k, nupr,nc4to8("LZIC"), 1)
@@ -942,8 +947,8 @@
 !         * accumulated fields.
 !
     if (phys_options%relax_lake == 1) then
-       call putgg(laksbc_pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("LSBC"), 1)
-       laksbc_pak=0.
+       call putgg(lakflx_pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("LFLX"), 1)
+       lakflx_pak=0.
     end if
 
     if (phys_diag%xtraconv) then
@@ -1031,6 +1036,8 @@
        if (.not. phys_options%pla) then
           call putgg(dd6pak, lon1, ilat, khem, npgg, k, nupr, nc4to8(" DD6")   , 1)
           call putgg(dddpak, lon1, ilat, khem, npgg, k, nupr, nc4to8(" DDD")   , 1)
+          call putgg(ddapak, lon1, ilat, khem, npgg, k, nupr, nc4to8(" DDA")   , 1)
+          call putgg(ddcpak, lon1, ilat, khem, npgg, k, nupr, nc4to8(" DDC")   , 1)
           call putgg(ddbpak, lon1, ilat, khem, npgg, k, nupr, nc4to8(" DDB")   , 1)
           call putgg(ddopak, lon1, ilat, khem, npgg, k, nupr, nc4to8(" DDO")   , 1)
           call putgg(ddspak, lon1, ilat, khem, npgg, k, nupr, nc4to8(" DDS")   , 1)
@@ -1042,17 +1049,23 @@
           call putgg(sso3pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("SSO3")   , 1)
           call putgg(wdd6pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("WDD6")   , 1)
           call putgg(wdddpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("WDDD")   , 1)
+          call putgg(wddapak, lon1, ilat, khem, npgg, k, nupr, nc4to8("WDDA")   , 1)
+          call putgg(wddcpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("WDDC")   , 1)
           call putgg(wddbpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("WDDB")   , 1)
           call putgg(wddopak, lon1, ilat, khem, npgg, k, nupr, nc4to8("WDDO")   , 1)
           call putgg(wddspak, lon1, ilat, khem, npgg, k, nupr, nc4to8("WDDS")   , 1)
           call putgg(wds6pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("WDS6")   , 1)
           call putgg(wdsdpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("WDSD")   , 1)
+          call putgg(wdsapak, lon1, ilat, khem, npgg, k, nupr, nc4to8("WDSA")   , 1)
+          call putgg(wdscpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("WDSC")   , 1)
           call putgg(wdsbpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("WDSB")   , 1)
           call putgg(wdsopak, lon1, ilat, khem, npgg, k, nupr, nc4to8("WDSO")   , 1)
           call putgg(wdsspak, lon1, ilat, khem, npgg, k, nupr, nc4to8("WDSS")   , 1)
           call putgg(wdl4pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("WDL4")   , 1)
           call putgg(wdl6pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("WDL6")   , 1)
           call putgg(wdldpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("WDLD")   , 1)
+          call putgg(wdlapak, lon1, ilat, khem, npgg, k, nupr, nc4to8("WDLA")   , 1)
+          call putgg(wdlcpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("WDLC")   , 1)
           call putgg(wdlbpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("WDLB")   , 1)
           call putgg(wdlopak, lon1, ilat, khem, npgg, k, nupr, nc4to8("WDLO")   , 1)
           call putgg(wdlspak, lon1, ilat, khem, npgg, k, nupr, nc4to8("WDLS")   , 1)
@@ -1065,6 +1078,8 @@
 !
           call pkzeros2(dd6pak,ijpak,   1)
           call pkzeros2(dddpak ,ijpak,   1)
+          call pkzeros2(ddapak ,ijpak,   1)
+          call pkzeros2(ddcpak ,ijpak,   1)
           call pkzeros2(ddbpak ,ijpak,   1)
           call pkzeros2(ddopak ,ijpak,   1)
           call pkzeros2(ddspak ,ijpak,   1)
@@ -1076,17 +1091,23 @@
           call pkzeros2(sso3pak,ijpak,   1)
           call pkzeros2(wdd6pak,ijpak,   1)
           call pkzeros2(wdddpak,ijpak,   1)
+          call pkzeros2(wddapak,ijpak,   1)
+          call pkzeros2(wddcpak,ijpak,   1)
           call pkzeros2(wddbpak,ijpak,   1)
           call pkzeros2(wddopak,ijpak,   1)
           call pkzeros2(wddspak,ijpak,   1)
           call pkzeros2(wds6pak,ijpak,   1)
           call pkzeros2(wdsbpak,ijpak,   1)
           call pkzeros2(wdsdpak,ijpak,   1)
+          call pkzeros2(wdsapak,ijpak,   1)
+          call pkzeros2(wdscpak,ijpak,   1)
           call pkzeros2(wdsopak,ijpak,   1)
           call pkzeros2(wdsspak,ijpak,   1)
           call pkzeros2(wdl4pak,ijpak,   1)
           call pkzeros2(wdl6pak,ijpak,   1)
           call pkzeros2(wdldpak,ijpak,   1)
+          call pkzeros2(wdlapak,ijpak,   1)
+          call pkzeros2(wdlcpak,ijpak,   1)
           call pkzeros2(wdlbpak,ijpak,   1)
           call pkzeros2(wdlopak,ijpak,   1)
           call pkzeros2(wdlspak,ijpak,   1)
@@ -1095,6 +1116,8 @@
 
     if (phys_diag%xtradust) then
        call putgg(esdpak , lon1, ilat, khem, npgg, k, nupr, nc4to8(" ESD"), 1)
+       call putgg(esdapak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ESDA"), 1)
+       call putgg(esdcpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ESDC"), 1)
        call putgg(duwdpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("DUWD"), 1)
        call putgg(dustpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("DUST"), 1)
        call putgg(duthpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("DUTH"), 1)
@@ -1109,6 +1132,8 @@
        call putgg(smfrpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("SMFR"), 1)
 !
        call pkzeros2(esdpak, ijpak,   1)
+       call pkzeros2(esdapak,ijpak,   1)
+       call pkzeros2(esdcpak,ijpak,   1)
        call pkzeros2(duwdpak,ijpak,   1)
        call pkzeros2(dustpak,ijpak,   1)
        call pkzeros2(duthpak,ijpak,   1)
@@ -1156,6 +1181,17 @@
                       nc4to8("ACSS"), lh(l))
               call putgg(acmdpak(1,l), lon1, ilat, khem, npgg, k, nupr, &
                       nc4to8("ACMD"), lh(l))
+              if (phys_options%pam_knitrate) then
+                 call putgg(acno3pak(1,l), lon1, ilat, khem, npgg, k, nupr, &
+                         nc4to8("ACN3"), lh(l))
+                 call putgg(acnh4pak(1,l), lon1, ilat, khem, npgg, k, nupr, &
+                         nc4to8("ACN4"), lh(l))
+                 do n = 1, kints
+                    call name2 (nam,'ACS',n)
+                    call putgg(acsltpak(1,l,n), lon1, ilat, khem, npgg, k, &
+                         nupr,nam, lh(l))
+                 enddo
+              end if
               call putgg(ntpak(1,l), lon1, ilat, khem, npgg, k, nupr, &
                       nc4to8(" N00"), lh(l))
               call putgg(n20pak(1,l), lon1, ilat, khem, npgg, k, nupr, &
@@ -1281,6 +1317,11 @@
           call pkzeros2(acbcpak,ijpak,ilev)
           call pkzeros2(acsspak,ijpak,ilev)
           call pkzeros2(acmdpak,ijpak,ilev)
+          if (phys_options%pam_knitrate) then
+            call pkzeros2(acno3pak,ijpak,ilev)
+            call pkzeros2(acnh4pak,ijpak,ilev)
+            call pkzeros2(acsltpak,ijpak,ilev*kints)
+          end if
           call pkzeros2(ntpak,ijpak,ilev)
           call pkzeros2(n20pak,ijpak,ilev)
           call pkzeros2(n50pak,ijpak,ilev)
@@ -1485,15 +1526,15 @@
 
       call putgg (avsppak, lon1, ilat, khem, npgg, k, nupr, nc4to8("AVSP"), 1)
 
-    ! The CHLT and CHLS chemical diagnostic fields are defined to NTRAC
+    ! The CHLT and CHLS chemical diagnostic fields are defined to NCHL
     ! but only the first 20 are currently used. See the CHDIAG subroutine
     ! for how they are filled.
 
-      do n = 1, 20
+      do n = 1, nchl
         call name2 (nam, 'LT', n)
         call putgg (chltpak(1,n), lon1, ilat, khem, npgg, k, nupr,nam, 1)
       enddo
-      do n = 1, 20
+      do n = 1, nchl
         call name2 (nam, 'LS', n)
         call putgg (chlspak(1,n), lon1, ilat, khem, npgg, k, nupr,nam, 1)
       enddo
@@ -1504,8 +1545,8 @@
       call pkzeros2 (elccpak,ijpak,    1)
       call pkzeros2 (chdgpak,ijpak,nchdg*ilev)
       call pkzeros2 (avsppak,ijpak,    1)
-      call pkzeros2 (chltpak,ijpak,ntrac)
-      call pkzeros2 (chlspak,ijpak,ntrac)
+      call pkzeros2 (chltpak,ijpak,nchl)
+      call pkzeros2 (chlspak,ijpak,nchl)
     end if   ! end conditional on gas_chem
 !
     if (phys_diag%xtrals) then
@@ -1646,7 +1687,7 @@
           call pkzeros2(cllncpak,ijpak,  1)
     end if
   !
-    if (phys_diag%use_cosp) then
+    if (phys_diag%switch_cosp_diag) then
 ! cosp input for cloudsat simulator
           if (lradar_sim) then
            do l=1,ilev
@@ -2594,10 +2635,14 @@
        if (phys_diag%aodpth_masked) then
           call putgg(odm3pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ODM3")   , 1)
           call putgg(odmtpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ODMT")   , 1)
+          call putgg(abmtpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ABMT")   , 1)
+          call putgg(ofmtpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("OFMT")   , 1)
           call putgg(odmkpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ODMK")   , 1)
 !
           call pkzeros2(odm3pak,ijpak,   1)
           call pkzeros2(odmtpak,ijpak,   1)
+          call pkzeros2(abmtpak,ijpak,   1)
+          call pkzeros2(ofmtpak,ijpak,   1)
           call pkzeros2(odmkpak,ijpak,   1)
        end if
 

@@ -101,7 +101,6 @@ subroutine ingcm12(sg, sh, idiv, kfinal, avgps, levoz, nilev, nlevs, ntrac)
   !==================================================================
 
 
-  integer, dimension(13) :: nfdm !<
   integer*4 :: mynode !<
 
   character(len=4) :: icoordc
@@ -116,7 +115,6 @@ subroutine ingcm12(sg, sh, idiv, kfinal, avgps, levoz, nilev, nlevs, ntrac)
                    jlatpr, delt, ifdiff, icoordc, iyear
 
   data mx/imx/
-  data nfdm/1,32,60,91,121,152,182,213,244,274,305,335,366/
   !---------------------------------------------------------------------
   f=0.0
   !

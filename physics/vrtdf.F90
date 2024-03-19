@@ -10,11 +10,11 @@
  public :: vrtdf
 
  contains
- subroutine vrtdf(pa, xrow, qrow, throw, urow, vrow, tfrow, tsgb, utg, vtg,        &
-                  pressg, shj, shtj, sgj, sgbj, shtxkj, shxkj, dsgj, dshj, dzth,   &
-                  utendcv, utendgw, vtendcv, vtendgw, zclf, wsub,                  &
-                  zspd, qgrot, cdmrot, qfsrot, hfsrot, qgrow, cdm, qfsrol, hfsrol, &
-                  iowat, iosic, ipam, saverad, savebeg, dtadv, il1, il2, ilg)
+ subroutine vrtdf(pa, xrow, qrow, throw, urow, vrow, tfrow, tsgb, utg, vtg,      &
+                  pressg, shj, shtj, sgj, sgbj, shtxkj, shxkj, dsgj, dshj, dpog, &
+                  utendcv, utendgw, vtendcv, vtendgw, zclf, wsub,                &
+                  zspd, qgrot, cdmrot, qgrow, cdm, qfsrol, hfsrol,               &
+                  iowat, iosic, saverad, savebeg, dtadv, il1, il2, ilg)
 !
   use agcm_types_mod,   only: phys_arrays_type
   use agcm_types_mod,   only: phys_options
@@ -31,7 +31,6 @@
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: ipam  !<
   integer, intent(in) :: iowat !< Open water surface tile index \f$[unitless]\f$
   integer, intent(in) :: iosic !< Sea-ice tile index \f$[unitless]\f$
 
@@ -50,9 +49,9 @@
   real, intent(in),    dimension(ilg,ilev)   :: sgbj   !< Eta-level for base of momentum layers \f$[unitless]\f$
   real, intent(in),    dimension(ilg,ilev+1) :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
   real, intent(in),    dimension(ilg,ilev)   :: shj    !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
-  real, intent(in),    dimension(ilg,ilev)   :: dshj !< Thickness of thermodynamic layers in eta  coordinates \f$[unitless]\f$
+  real, intent(in),    dimension(ilg,ilev)   :: dshj   !< Thickness of thermodynamic layers in eta  coordinates \f$[unitless]\f$
   real, intent(in),    dimension(ilg,ilev)   :: dsgj   !< Thickness of momentum layers in eta coordinates \f$[unitless]\f$
-  real, intent(in),    dimension(ilg,ilev)   :: dzth !< Thickness of thermodynamic layers in height coordinates \f$[m]\f$
+  real, intent(in),    dimension(ilg,ilev)   :: dpog   !< Mass of air in grid cell area \f$[kg/m2]\f$
   real, intent(in),    dimension(ilg,ilev)   :: shtxkj !< sigma**(rgas/cpres) at layers tops \f$[unitless]\f$
   real, intent(in),    dimension(ilg,ilev)   :: shxkj !< sigma**(rgas/cpres) at layers centres \f$[unitless]\f$
 
@@ -64,8 +63,6 @@
   real, intent(in),    dimension(ilg,ilev)   :: tsgb   !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg,im)     :: qgrot  !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg,im)     :: cdmrot !< Variable description\f$[units]\f$
-  real, intent(in),    dimension(ilg,im)     :: qfsrot !< Variable description\f$[units]\f$
-  real, intent(in),    dimension(ilg,im)     :: hfsrot !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg,im)     :: zclf   !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg)        :: qgrow  !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg)        :: cdm    !< Variable description\f$[units]\f$
@@ -108,6 +105,13 @@
   !     * switch to control tiling (general).
   !
   integer, parameter :: itilvrt = 1
+  !
+  ! TKE switch (diagnostic=0, prognostic=1)
+  !     * Note:!! ! In order to consider using ITKEP=1 (prognostic TKE):
+  !     *          1. must add prognostic tracer with name itke which must be tiled.
+  !
+  integer, parameter :: itkep = 0 !<
+  real, dimension(ilg,ilev,im) :: tkemrox !<
 
   rcdt = 1.0 / dtadv
   !
@@ -163,24 +167,40 @@
   !
   if (phys_options%use_tke) then
   !
+     if (itkep == 0) then
+        tkemrox(il1:il2, 1:ilev,1:im) = 0.
+!     else
+!        tkemrox(il1:il2, 1:ilev,1:im) = pa%tkemrot(il1:il2, 1:ilev, 1:im)
+     end if
+     
+  !  * Abort if "ITILVRT" is zero (no longer supported).
+  !
+     if (itilvrt /= 1) call xit('VRTDF', -1)
+  !
      call vrtdftke(throw, qrow, urow, vrow, xrow, utg, vtg,        &
                    pa%pbltrow, uerox, ilmorox, cndrox,             &
                    deprox, wsub, pa%rkmrol, pa%rkhrol, pa%rkqrol,  &
-                   pa%xlmrow, pa%tkemrow, pa%svarrow, pa%xlmrot,   &
+                   pa%xlmrow, pa%svarrow, tkemrox, pa%xlmrot,      &
                    uvdts,   vvdts,  &
 
       !-------- outputs or updated inputs are above this line,
       !-------- inputs are below.
 
-                   pa%gtrot, qgrot, cdmrot, qfsrot, hfsrot, &
+                   pa%gtrot, qgrot, cdmrot, pa%qfsrot, pa%hfsrot, &
                    pa%gtrow, qgrow, cdm, qfsrol, hfsrol,    &
                    pa%farerot, pressg, zspd, pa%flndrow,    &
                    pa%cqfxrow, pa%chfxrow, tsgb, tfrow,     &
                    sgj, sgbj, shtxkj, shxkj, shtj, shj,     &
                    dsgj, dshj, pa%cvsgrow,                  &
                    dtadv, delt, ilg, il1, il2, im, ilev,    &
-                   ilev+1, ntrac, itilvrt,                  &
-                   phys_diag%xtrals, phys_diag%canam_mach)
+                   ilev+1, ntrac,                           &
+                   itkep, phys_diag%xtrals, phys_diag%canam_mach)
+!
+     if (itkep == 0) then
+        pa%tkemrow(il1:il2, 1:ilev) = tkemrox(il1:il2, 1:ilev,1)
+!     else
+!        pa%tkemrot(il1:il2, 1:ilev, 1:im) = tkemrox(il1:il2, 1:ilev,1:im)
+     end if
 !
   else
 !
@@ -192,14 +212,14 @@
      !-------- outputs or updated inputs are above this line,
      !-------- inputs are below.
 
-                  pa%gtrot, qgrot, cdmrot, qfsrot, hfsrot,    &
+                  pa%gtrot, qgrot, cdmrot, pa%qfsrot, pa%hfsrot,         &
                   pa%gtrow, qgrow, cdm, qfsrol, hfsrol,       &
                   pa%farerot, pressg, zspd, pa%flndrow,       &
                   pa%cqfxrow, pa%chfxrow, tsgb, tfrow,        &
                   sgj, sgbj, shtxkj, shxkj, shtj, shj,        &
                   dsgj, dshj, pa%cvsgrow, zclf,               &
                   dtadv, ilg, il1, il2, im, ilev, ilev+1,     &
-                  ntrac, ipam, itilvrt,                       &
+                  ntrac, phys_options%pla, itilvrt,           &
                   phys_diag%xtrals, phys_diag%canam_mach)
   end if
 !
@@ -261,8 +281,8 @@
         do il = il1, il2
            pa%cndrow (il,jk) = pa%cndrow(il,jk) + cndrox(il,jk) * saverad
            pa%deprow (il,jk) = pa%deprow(il,jk) + deprox(il,jk) * saverad
-           pa%vcndrow(il) = pa%vcndrow(il) + dzth(il,jk) * cndrox(il,jk) * saverad
-           pa%vdeprow(il) = pa%vdeprow(il) + dzth(il,jk) * deprox(il,jk) * saverad
+           pa%vcndrow(il) = pa%vcndrow(il) + dpog(il,jk) * cndrox(il,jk) * saverad
+           pa%vdeprow(il) = pa%vdeprow(il) + dpog(il,jk) * deprox(il,jk) * saverad
         end do
      end do
   end if

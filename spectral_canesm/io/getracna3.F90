@@ -3,7 +3,7 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine getracna3(nf,tracna,ilev,lh,itrac,ntrac,ntracn, &
+subroutine getracna3(nf,tracna,ilev,lh,ntrac,ntracn, &
                      indxna,ijpak,nlon,nlat)
   !
   !     * feb 20/2004 - j.scinocca. new version (getracna3) for gcm13d
@@ -23,7 +23,6 @@ subroutine getracna3(nf,tracna,ilev,lh,itrac,ntrac,ntracn, &
   implicit none
   integer, intent(in) :: ijpak
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
-  integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer, intent(in) :: nf
   integer, intent(in) :: nlat
   integer, intent(in) :: nlon

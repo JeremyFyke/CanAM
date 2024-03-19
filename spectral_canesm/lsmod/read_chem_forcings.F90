@@ -45,19 +45,8 @@
   real, dimension(:), pointer :: emistmp1, emistmp2
   integer, external :: nc4to8
 
-  if (is_init) then
+  if (.not. is_init) then
   !
-  ! * Initialize CO2 emission fields so that they are defined in case
-  ! * we are running with specified_co2. That ensures we can
-  ! * save these emissions for all cases.
-  !
-     eco2pak = 0.
-     eco2pal = 0.
-     if (phys_options%explvol) then
-        vtaupak = 0.
-        vtaupal = 0.
-     end if
-  else
      call getmdayt(mdayt, mdayt1, iday, mon, mon1)
   end if
 
@@ -134,19 +123,6 @@
         if (mon_next > 12) mon_next = 1
         if (mon_next == 1) rewind nutp
         call getggbx(troppal, nc4to8("TROP"), nutp, lon1, nlat, mon_next, 1)
-     end if
-    !
-     if (itraflx /= 0) then
-       !
-       ! * Read specified tracer surface flux from a file as run is progressing.
-       !
-       do n=1,ntrac
-         if (modl_tracers(n)%srf == 1) then
-            nam = nc4to8(modl_tracers(n)%name)
-            call getxfxx(nuxsfx, xsfxpak(1,n), xsfxpal(1,n), &
-                         lon1, nlat, incd, iday, mdaytp, kount, ijpak, nam)
-         end if
-       end do
      end if
     !
   end if

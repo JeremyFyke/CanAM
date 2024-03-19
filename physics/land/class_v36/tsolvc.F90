@@ -399,7 +399,7 @@ subroutine tsolvc(isnow,fi, &
   real :: wtransp !<
   real :: wtest !<
 
- 
+
 
 
   !
@@ -523,109 +523,110 @@ subroutine tsolvc(isnow,fi, &
   !     * loop is repeated until solutions have been found for all points
   !     * on the current latitude circle(s).
   !
-100 continue
-  !
-  numit=0
-  do i=il1,il2
-    if (fi(i)>0. .and. iter(i)==1) then
-      if (tzero(i)>=tfrez) then
-        a(i)=17.269
-        b(i)=35.86
-      else
-        a(i)=21.874
-        b(i)=7.66
-      end if
-      wzero(i)=0.622*611.0*exp(a(i)*(tzero(i)-tfrez)/ &
-               (tzero(i)-b(i)))/padry(i)
-      q0sat(i)=wzero(i)/(1.0+wzero(i))
-      if (iwater(i)>0) then
-        evbeta(i)=1.0
-        qzero(i)=q0sat(i)
-      else
-        evbeta(i)=cevap(i)
-        qzero(i)=evbeta(i)*q0sat(i)+(1.0-evbeta(i))*qac(i)
-        if (qzero(i)>qac(i) .and. ievap(i)==0) then
-          evbeta(i)=0.0
-          qzero(i)=qac(i)
-        end if
-      end if
-      !
-      tpotg(i)=tzero(i)-8.0*zom(i)*grav/cpres
-      tvirtg(i)=tpotg(i)*(1.0+0.61*qzero(i))
-      if (tvirtg(i)>tvrtac(i)+1.) then
-        raginv(i)=ragco*(tvirtg(i)-tvrtac(i))**0.333333
-        dragin(i)=0.333*ragco*(tvirtg(i)-tvrtac(i))**(-.667)
-      else if (tvirtg(i)>(tvrtac(i)+0.001)) then
-        raginv(i)=ragco*(tvirtg(i)-tvrtac(i))
-        dragin(i)=ragco
-      else
-        raginv(i)=0.0
-        dragin(i)=0.0
-      end if
-      !
-      qlwog(i)=sbc*tzero(i)*tzero(i)*tzero(i)*tzero(i)
-      qsensg(i)=rhoair(i)*sphair*raginv(i)* &
-             (tpotg(i)-tac(i))
-      evapg (i)=rhoair(i)*(qzero(i)-qac(i))*raginv(i)
-      if (evapg(i)>evpmax(i)) evapg(i)=evpmax(i)
-      qevapg(i)=cphchg(i)*evapg(i)
-      gzero(i)=gcoeff(i)*tzero(i)+gconst(i)
-      resid(i)=qswng(i)+fsvf(i)*qlwin(i)+(1.0-fsvf(i))* &
-             qlwoc(i)-qlwog(i)-qsensg(i)-qevapg(i)-gzero(i)
-      if (abs(resid(i))<5.0)                     iter(i)=0
-      if (abs(tstep(i))<1.0e-2)                  iter(i)=0
-      if (niter(i)==itermx .and. iter(i)==1)    iter(i)=-1
-    end if
-  end do ! loop 125
-  !
-  if (itcg<2) then
-    !
-    !     * option #1: bisection iteration method.
-    !
-    do i=il1,il2
-      if (fi(i)>0. .and. iter(i)==1) then
-        if (niter(i)==1) then
-          if (resid(i)>0.0) then
-            tzero(i)=tzero(i)+tstep(i)
-          else
-            tzero(i)=tzero(i)-tstep(i)
-          end if
-        else
-          if ((resid(i)>0. .and. tstep(i)<0.) .or. &
-              (resid(i)<0. .and. tstep(i)>0.)) then
-            tstep(i)=-tstep(i)/2.0
-          end if
-          tzero(i)=tzero(i)+tstep(i)
-        end if
-        niter(i)=niter(i)+1
-        numit=numit+1
-      end if
-    end do ! loop 150
-    !
-  else
-    !
-    !     * option #2: newton-raphson iteration method.
-    !
-    do i=il1,il2
-      if (fi(i)>0. .and. iter(i)==1) then
-        dq0dt=-wzero(i)*a(i)*(b(i)-tfrez)/((tzero(i)-b(i))* &
-                (1.0+wzero(i)))**2*evbeta(i)
-        drdt0=-4.0*sbc*tzero(i)**3 &
-                -gcoeff(i)-rhoair(i)*sphair* &
-               (raginv(i)+(tpotg(i)-tac(i))*dragin(i))- &
-                cphchg(i)*rhoair(i)*(dq0dt*raginv(i) &
-               +(qzero(i)-qac(i))*dragin(i))
-        tstep(i)=-resid(i)/drdt0
-        if (abs(tstep(i))>20.0) tstep(i)=sign(10.0,tstep(i))
-        tzero(i)=tzero(i)+tstep(i)
-        niter(i)=niter(i)+1
-        numit=numit+1
-      end if
-    end do ! loop 175
-    !
-  end if
-  !
-  if (numit>0)                                    go to 100
+  numit = 1
+  do while(numit > 0)
+     !
+     numit=0
+     do i=il1,il2
+       if (fi(i)>0. .and. iter(i)==1) then
+         if (tzero(i)>=tfrez) then
+           a(i)=17.269
+           b(i)=35.86
+         else
+           a(i)=21.874
+           b(i)=7.66
+         end if
+         wzero(i)=0.622*611.0*exp(a(i)*(tzero(i)-tfrez)/ &
+                  (tzero(i)-b(i)))/padry(i)
+         q0sat(i)=wzero(i)/(1.0+wzero(i))
+         if (iwater(i)>0) then
+           evbeta(i)=1.0
+           qzero(i)=q0sat(i)
+         else
+           evbeta(i)=cevap(i)
+           qzero(i)=evbeta(i)*q0sat(i)+(1.0-evbeta(i))*qac(i)
+           if (qzero(i)>qac(i) .and. ievap(i)==0) then
+             evbeta(i)=0.0
+             qzero(i)=qac(i)
+           end if
+         end if
+         !
+         tpotg(i)=tzero(i)-8.0*zom(i)*grav/cpres
+         tvirtg(i)=tpotg(i)*(1.0+0.61*qzero(i))
+         if (tvirtg(i)>tvrtac(i)+1.) then
+           raginv(i)=ragco*(tvirtg(i)-tvrtac(i))**0.333333
+           dragin(i)=0.333*ragco*(tvirtg(i)-tvrtac(i))**(-.667)
+         else if (tvirtg(i)>(tvrtac(i)+0.001)) then
+           raginv(i)=ragco*(tvirtg(i)-tvrtac(i))
+           dragin(i)=ragco
+         else
+           raginv(i)=0.0
+           dragin(i)=0.0
+         end if
+         !
+         qlwog(i)=sbc*tzero(i)*tzero(i)*tzero(i)*tzero(i)
+         qsensg(i)=rhoair(i)*sphair*raginv(i)* &
+                (tpotg(i)-tac(i))
+         evapg (i)=rhoair(i)*(qzero(i)-qac(i))*raginv(i)
+         if (evapg(i)>evpmax(i)) evapg(i)=evpmax(i)
+         qevapg(i)=cphchg(i)*evapg(i)
+         gzero(i)=gcoeff(i)*tzero(i)+gconst(i)
+         resid(i)=qswng(i)+fsvf(i)*qlwin(i)+(1.0-fsvf(i))* &
+                qlwoc(i)-qlwog(i)-qsensg(i)-qevapg(i)-gzero(i)
+         if (abs(resid(i))<5.0)                     iter(i)=0
+         if (abs(tstep(i))<1.0e-2)                  iter(i)=0
+         if (niter(i)==itermx .and. iter(i)==1)    iter(i)=-1
+       end if
+     end do ! loop 125
+     !
+     if (itcg<2) then
+       !
+       !     * option #1: bisection iteration method.
+       !
+       do i=il1,il2
+         if (fi(i)>0. .and. iter(i)==1) then
+           if (niter(i)==1) then
+             if (resid(i)>0.0) then
+               tzero(i)=tzero(i)+tstep(i)
+             else
+               tzero(i)=tzero(i)-tstep(i)
+             end if
+           else
+             if ((resid(i)>0. .and. tstep(i)<0.) .or. &
+                 (resid(i)<0. .and. tstep(i)>0.)) then
+               tstep(i)=-tstep(i)/2.0
+             end if
+             tzero(i)=tzero(i)+tstep(i)
+           end if
+           niter(i)=niter(i)+1
+           numit=numit+1
+         end if
+       end do ! loop 150
+       !
+     else
+       !
+       !     * option #2: newton-raphson iteration method.
+       !
+       do i=il1,il2
+         if (fi(i)>0. .and. iter(i)==1) then
+           dq0dt=-wzero(i)*a(i)*(b(i)-tfrez)/((tzero(i)-b(i))* &
+                   (1.0+wzero(i)))**2*evbeta(i)
+           drdt0=-4.0*sbc*tzero(i)**3 &
+                   -gcoeff(i)-rhoair(i)*sphair* &
+                  (raginv(i)+(tpotg(i)-tac(i))*dragin(i))- &
+                   cphchg(i)*rhoair(i)*(dq0dt*raginv(i) &
+                  +(qzero(i)-qac(i))*dragin(i))
+           tstep(i)=-resid(i)/drdt0
+           if (abs(tstep(i))>20.0) tstep(i)=sign(10.0,tstep(i))
+           tzero(i)=tzero(i)+tstep(i)
+           niter(i)=niter(i)+1
+           numit=numit+1
+         end if
+       end do ! loop 175
+       !
+     end if
+     !
+  end do
   !
   !     * if convergence has not been reached for iteration method #2,
   !     * calculate temperature and fluxes assuming neutral stability
@@ -775,241 +776,241 @@ subroutine tsolvc(isnow,fi, &
   !
   !     * iteration for canopy temperature.
   !     * loop is repeated until solutions have been found for all points
-  !     * on the current latitude circle(s).
   !
-400 continue
-  !
-  numit=0
-  nit=0
-  do i=il1,il2
-    if (fi(i)>0. .and. iter(i)==1) then
-      nit=nit+1
-      if (itc==1) then
-        if (tcan(i)>=tfrez) then
-          a(i)=17.269
-          b(i)=35.86
-        else
-          a(i)=21.874
-          b(i)=7.66
-        end if
-        wcan=0.622*611.0*exp(a(i)*(tcan(i)-tfrez)/ &
-                  (tcan(i)-b(i)))/padry(i)
-        qcan(i)=wcan/(1.0+wcan)
-        tvirtc(i)=tcan(i)*(1.0+0.61*qcan(i))
-      end if
-    end if
-  end do ! loop 450
-  !
-  if (nit>0) then
-    !
-    !     * calculate surface drag coefficients (stability-dependent)
-    !     * and other related quantities between canopy air space and
-    !     * atmosphere.
-    !
-    if (islfd<2) then
-      call drcoef(cdm,z0_momentum,z0_heat,cdh,rib,cflux,qac,qa,zosclm,zosclh, &
-                        crib,tvrtac,tvirta,va,fi,iter, &
-                        ilg,il1,il2)
-    else
-      call flxsurfz(cdm,cdh,cflux,rib,ftemp,fvap,ilmo, &
-                          ue,fcor,tpota,qa,zrslfm,zrslfh,va, &
-                          tac,qac,h,zom,zoh, &
-                          lzz0,lzz0t,fm,fh,ilg,il1,il2,fi,iter,jl)
-    end if
-    !
-    !     * calculate canopy air temperature and specific humidity of
-    !     * canopy air (first without rc to check for condensation
-    !     * if no condensation exists, recalculate).
-    !
-    if (itc==1) then
-      !
-      do i=il1,il2
-        if (fi(i)>0. .and. iter(i)==1) then
-          xevap(i)=rbinv(i)
-          qac(i)=(qcan(i)*xevap(i)+qzero(i)*raginv(i)+ &
-               qa(i)*cflux(i))/(xevap(i)+raginv(i)+cflux(i))
-          if (qac(i)<qcan(i)) then
-            if (fsnowc(i)>0.0) then
-              xevap(i)=(frainc(i)+fsnowc(i))/rb(i)
-            else
-              xevap(i)=frainc(i)/rb(i)+(1.0-frainc(i))/ &
-                           (rb(i)+rc(i))
-              qac(i)=(qcan(i)*xevap(i)+qzero(i)*raginv(i)+ &
-                      qa(i)*cflux(i))/(xevap(i)+raginv(i)+ &
-                      cflux(i))
-            end if
-          else
-            if (fsnowc(i)>1.0e-5) then
-              xevap(i)=fsnowc(i)/rb(i)
-            else
-              xevap(i)=1.0/rb(i)
-            end if
-          end if
-          tac(i)=(tcan(i)*rbinv(i)+tpotg(i)*raginv(i)+ &
-               tpota(i)*cflux(i))/(rbinv(i)+raginv(i)+cflux(i))
-          tvrtac(i)=tac(i)*(1.0+0.61*qac(i))
-          cfsens(i)=rbinv(i)
-          cfevap(i)=xevap(i)
-        end if
-      end do ! loop 475
-      !
-    else
-      !
-      do i=il1,il2
-        if (fi(i)>0. .and. iter(i)==1) then
-          cflx(i)=rbinv(i)*cflux(i)/(rbinv(i)+cflux(i))
-          cflx(i)=cflux(i)+(cflx(i)-cflux(i))* &
-               min(1.0,qswinv(i)*0.04)
-          ra(i)=1.0/cflx(i)
-          if (qa(i)<qcan(i)) then
-            if (fsnowc(i)>0.0) then
-              xevap(i)=(frainc(i)+fsnowc(i))/ra(i)
-            else
-              xevap(i)=frainc(i)/ra(i)+(1.0-frainc(i))/ &
-                           (ra(i)+rc(i))
-            end if
-          else
-            if (fsnowc(i)>1.0e-5) then
-              xevap(i)=fsnowc(i)/ra(i)
-            else
-              xevap(i)=1.0/ra(i)
-            end if
-          end if
-          if (tcan(i)>=tfrez) then
-            a(i)=17.269
-            b(i)=35.86
-          else
-            a(i)=21.874
-            b(i)=7.66
-          end if
-          wcan=0.622*611.0*exp(a(i)*(tcan(i)-tfrez)/ &
-                (tcan(i)-b(i)))/padry(i)
-          wc(i)=wcan
-          qcan(i)=wcan/(1.0+wcan)
-          qcan(i)=ra(i)*xevap(i)*qcan(i)+(1.0-ra(i)*xevap(i))* &
-               qa(i)
-          tvirtc(i)=tcan(i)*(1.0+0.61*qcan(i))
-          cfsens(i)=cflx(i)
-          cfevap(i)=cflx(i)
-          tac(i)=tpota(i)
-          qac(i)=qa(i)
-        end if
-      end do ! loop 500
-      !
-    end if
-    !
-    !     * calculate the terms in the energy balance and solve.
-    !
-    do i=il1,il2
-      if (fi(i)>0. .and. iter(i)==1) then
-        qlwoc(i)=sbc*tcan(i)*tcan(i)*tcan(i)*tcan(i)
-        qsensc(i)=rhoair(i)*sphair*cfsens(i)*(tcan(i)-tac(i))
-        if (frainc(i)>0. .or. fsnowc(i)>0. .or. &
-            rc(i)<=5000. .or. qac(i)>qcan(i)) then
-          evapc(i)=rhoair(i)*cfevap(i)*(qcan(i)-qac(i))
-          ievapc(i)=1
-        else
-          evapc(i)=0.0
-          ievapc(i)=0
-          qcan(i)=qa(i)
-        end if
-        if (evapc(i)<0. .and. tcan(i)>tadp(i)) evapc(i)=0.0
-        if (snocan(i)>0.) then
-          evpwet(i)=snocan(i)/delt
-          if (evapc(i)>evpwet(i)) evapc(i)=evpwet(i)
-        else
-          evpwet(i)=raican(i)/delt
-          if (evapc(i)>evpwet(i)) then
-            wtransp=(evapc(i)-evpwet(i))*delt
-            evpmax(i)=evpwet(i)
-            wtrtot(i)=0.0
-            do j=1,ig
-              wtest=wtransp*froot(i,j)
-              wroot(i,j)=min(wtest,wavail(i,j))
-              wtrtot(i)=wtrtot(i)+wroot(i,j)
-              evpmax(i)=evpmax(i)+wroot(i,j)/delt
-            end do
-            if (evapc(i)>evpmax(i)) evapc(i)=evpmax(i)
-          end if
-        end if
-        qevapc(i)=cphchc(i)*evapc(i)
-        qstor (i)=chcap(i)*(tcan(i)-tcano(i))/delt
-        resid(i)=qswnc(i)+(qlwin(i)+qlwog(i)-2.0*qlwoc(i))* &
-              (1.0-fsvf(i))+qsgadd(i)-qsensc(i)-qevapc(i)- &
-              qstor(i)-qmeltc(i)
-        if (abs(resid(i))<5.0)                       iter(i)=0
-        if (abs(tstep(i))< 1.0e-2)                   iter(i)=0
-        if (niter(i)==itermx .and. iter(i)==1)      iter(i)=-1
-      end if
-    end do ! loop 525
-    !
-    if (itc<2) then
-      !
-      !     * option #1: secant/bisection iteration method.
-      !
-      do i=il1,il2
-        if (fi(i)>0. .and. iter(i)==1) then
-          if (niter(i)==1) then
-            if (resid(i)>0.0) then
-              tcan(i)=tcan(i)+tstep(i)
-            else
-              tcan(i)=tcan(i)-tstep(i)
-            end if
-          else
-            if ((resid(i)>0. .and. tstep(i)<0.) .or. &
-                (resid(i)<0. .and. tstep(i)>0.)) then
-              tstep(i)=-tstep(i)/2.0
-            end if
-            tcan(i)=tcan(i)+tstep(i)
-          end if
-          if (abs(tcan(i)-tfrez)<1.0e-6)             tcan(i)=tfrez
-          niter(i)=niter(i)+1
-          numit=numit+1
-        end if
-      end do ! loop 550
-      !
-    else
-      !
-      !     * option #2: newton-raphson iteration method.
-      !
-      do i=il1,il2
-        if (fi(i)>0. .and. iter(i)==1) then
-          if (niter(i)>1) then
-            dcflux=(cflx(i)-cfluxm(i))/ &
-                sign(max(.001,abs(tstep(i))),tstep(i))
-            if (abs(tvirta(i)-tvirtc(i))<0.4) &
-                dcflux=max(dcflux,0.8*dcflxm(i))
-            dxevap=(xevap(i)-xevapm(i))/ &
-                 sign(max(.001,abs(tstep(i))),tstep(i))
-          else
-            dcflux=0.
-            dxevap=0.
-          end if
-          xevapm(i)=xevap(i)
-          cfluxm(i)=cflx(i)
-          dcflxm(i)=dcflux
-          drdt0=-4.0*sbc*tcan(i)*tcan(i)*tcan(i)*(1.0-fsvf(i))* &
-               2.0-rhoair(i)*sphair*(cflx(i)+max(0., &
-               tcan(i)-tpota(i))*dcflux)+real(ievapc(i))*cphchc(i)* &
-               rhoair(i)*(xevap(i)*wc(i)*a(i)*(b(i)-tfrez)/ &
-               ((tcan(i)-b(i))*(1.0+wc(i)))**2-(qcan(i)-qa(i))* &
-               dxevap)-chcap(i)/delt
-          tstep(i)=-resid(i)/drdt0
-          tstep(i)=max(-10.,min(5.,tstep(i)))
-          tcan(i)=tcan(i)+tstep(i)
-          if (abs(tcan(i)-tfrez)<1.0e-3)             tcan(i)=tfrez
-          niter(i)=niter(i)+1
-          numit=numit+1
-          tac(i)=tcan(i)
-          qac(i)=qcan(i)
-          tvrtac(i)=tvirtc(i)
-        end if
-      end do ! loop 575
-      !
-    end if
-    !
-  end if
-  if (numit>0)                                    go to 400
+  numit = 1
+  do while (numit > 0)
+     !
+     numit=0
+     nit=0
+     do i=il1,il2
+       if (fi(i)>0. .and. iter(i)==1) then
+         nit=nit+1
+         if (itc==1) then
+           if (tcan(i)>=tfrez) then
+             a(i)=17.269
+             b(i)=35.86
+           else
+             a(i)=21.874
+             b(i)=7.66
+           end if
+           wcan=0.622*611.0*exp(a(i)*(tcan(i)-tfrez)/ &
+                     (tcan(i)-b(i)))/padry(i)
+           qcan(i)=wcan/(1.0+wcan)
+           tvirtc(i)=tcan(i)*(1.0+0.61*qcan(i))
+         end if
+       end if
+     end do ! loop 450
+     !
+     if (nit>0) then
+       !
+       !     * calculate surface drag coefficients (stability-dependent)
+       !     * and other related quantities between canopy air space and
+       !     * atmosphere.
+       !
+       if (islfd<2) then
+         call drcoef(cdm,z0_momentum,z0_heat,cdh,rib,cflux,qac,qa,zosclm,zosclh, &
+                           crib,tvrtac,tvirta,va,fi,iter, &
+                           ilg,il1,il2)
+       else
+         call flxsurfz(cdm,cdh,cflux,rib,ftemp,fvap,ilmo, &
+                             ue,fcor,tpota,qa,zrslfm,zrslfh,va, &
+                             tac,qac,h,zom,zoh, &
+                             lzz0,lzz0t,fm,fh,ilg,il1,il2,fi,iter,jl)
+       end if
+       !
+       !     * calculate canopy air temperature and specific humidity of
+       !     * canopy air (first without rc to check for condensation
+       !     * if no condensation exists, recalculate).
+       !
+       if (itc==1) then
+         !
+         do i=il1,il2
+           if (fi(i)>0. .and. iter(i)==1) then
+             xevap(i)=rbinv(i)
+             qac(i)=(qcan(i)*xevap(i)+qzero(i)*raginv(i)+ &
+                  qa(i)*cflux(i))/(xevap(i)+raginv(i)+cflux(i))
+             if (qac(i)<qcan(i)) then
+               if (fsnowc(i)>0.0) then
+                 xevap(i)=(frainc(i)+fsnowc(i))/rb(i)
+               else
+                 xevap(i)=frainc(i)/rb(i)+(1.0-frainc(i))/ &
+                              (rb(i)+rc(i))
+                 qac(i)=(qcan(i)*xevap(i)+qzero(i)*raginv(i)+ &
+                         qa(i)*cflux(i))/(xevap(i)+raginv(i)+ &
+                         cflux(i))
+               end if
+             else
+               if (fsnowc(i)>1.0e-5) then
+                 xevap(i)=fsnowc(i)/rb(i)
+               else
+                 xevap(i)=1.0/rb(i)
+               end if
+             end if
+             tac(i)=(tcan(i)*rbinv(i)+tpotg(i)*raginv(i)+ &
+                  tpota(i)*cflux(i))/(rbinv(i)+raginv(i)+cflux(i))
+             tvrtac(i)=tac(i)*(1.0+0.61*qac(i))
+             cfsens(i)=rbinv(i)
+             cfevap(i)=xevap(i)
+           end if
+         end do ! loop 475
+         !
+       else
+         !
+         do i=il1,il2
+           if (fi(i)>0. .and. iter(i)==1) then
+             cflx(i)=rbinv(i)*cflux(i)/(rbinv(i)+cflux(i))
+             cflx(i)=cflux(i)+(cflx(i)-cflux(i))* &
+                  min(1.0,qswinv(i)*0.04)
+             ra(i)=1.0/cflx(i)
+             if (qa(i)<qcan(i)) then
+               if (fsnowc(i)>0.0) then
+                 xevap(i)=(frainc(i)+fsnowc(i))/ra(i)
+               else
+                 xevap(i)=frainc(i)/ra(i)+(1.0-frainc(i))/ &
+                              (ra(i)+rc(i))
+               end if
+             else
+               if (fsnowc(i)>1.0e-5) then
+                 xevap(i)=fsnowc(i)/ra(i)
+               else
+                 xevap(i)=1.0/ra(i)
+               end if
+             end if
+             if (tcan(i)>=tfrez) then
+               a(i)=17.269
+               b(i)=35.86
+             else
+               a(i)=21.874
+               b(i)=7.66
+             end if
+             wcan=0.622*611.0*exp(a(i)*(tcan(i)-tfrez)/ &
+                   (tcan(i)-b(i)))/padry(i)
+             wc(i)=wcan
+             qcan(i)=wcan/(1.0+wcan)
+             qcan(i)=ra(i)*xevap(i)*qcan(i)+(1.0-ra(i)*xevap(i))* &
+                  qa(i)
+             tvirtc(i)=tcan(i)*(1.0+0.61*qcan(i))
+             cfsens(i)=cflx(i)
+             cfevap(i)=cflx(i)
+             tac(i)=tpota(i)
+             qac(i)=qa(i)
+           end if
+         end do ! loop 500
+         !
+       end if
+       !
+       !     * calculate the terms in the energy balance and solve.
+       !
+       do i=il1,il2
+         if (fi(i)>0. .and. iter(i)==1) then
+           qlwoc(i)=sbc*tcan(i)*tcan(i)*tcan(i)*tcan(i)
+           qsensc(i)=rhoair(i)*sphair*cfsens(i)*(tcan(i)-tac(i))
+           if (frainc(i)>0. .or. fsnowc(i)>0. .or. &
+               rc(i)<=5000. .or. qac(i)>qcan(i)) then
+             evapc(i)=rhoair(i)*cfevap(i)*(qcan(i)-qac(i))
+             ievapc(i)=1
+           else
+             evapc(i)=0.0
+             ievapc(i)=0
+             qcan(i)=qa(i)
+           end if
+           if (evapc(i)<0. .and. tcan(i)>tadp(i)) evapc(i)=0.0
+           if (snocan(i)>0.) then
+             evpwet(i)=snocan(i)/delt
+             if (evapc(i)>evpwet(i)) evapc(i)=evpwet(i)
+           else
+             evpwet(i)=raican(i)/delt
+             if (evapc(i)>evpwet(i)) then
+               wtransp=(evapc(i)-evpwet(i))*delt
+               evpmax(i)=evpwet(i)
+               wtrtot(i)=0.0
+               do j=1,ig
+                 wtest=wtransp*froot(i,j)
+                 wroot(i,j)=min(wtest,wavail(i,j))
+                 wtrtot(i)=wtrtot(i)+wroot(i,j)
+                 evpmax(i)=evpmax(i)+wroot(i,j)/delt
+               end do
+               if (evapc(i)>evpmax(i)) evapc(i)=evpmax(i)
+             end if
+           end if
+           qevapc(i)=cphchc(i)*evapc(i)
+           qstor (i)=chcap(i)*(tcan(i)-tcano(i))/delt
+           resid(i)=qswnc(i)+(qlwin(i)+qlwog(i)-2.0*qlwoc(i))* &
+                 (1.0-fsvf(i))+qsgadd(i)-qsensc(i)-qevapc(i)- &
+                 qstor(i)-qmeltc(i)
+           if (abs(resid(i))<5.0)                       iter(i)=0
+           if (abs(tstep(i))< 1.0e-2)                   iter(i)=0
+           if (niter(i)==itermx .and. iter(i)==1)      iter(i)=-1
+         end if
+       end do ! loop 525
+       !
+       if (itc<2) then
+         !
+         !     * option #1: secant/bisection iteration method.
+         !
+         do i=il1,il2
+           if (fi(i)>0. .and. iter(i)==1) then
+             if (niter(i)==1) then
+               if (resid(i)>0.0) then
+                 tcan(i)=tcan(i)+tstep(i)
+               else
+                 tcan(i)=tcan(i)-tstep(i)
+               end if
+             else
+               if ((resid(i)>0. .and. tstep(i)<0.) .or. &
+                   (resid(i)<0. .and. tstep(i)>0.)) then
+                 tstep(i)=-tstep(i)/2.0
+               end if
+               tcan(i)=tcan(i)+tstep(i)
+             end if
+             if (abs(tcan(i)-tfrez)<1.0e-6)             tcan(i)=tfrez
+             niter(i)=niter(i)+1
+             numit=numit+1
+           end if
+         end do ! loop 550
+         !
+       else
+         !
+         !     * option #2: newton-raphson iteration method.
+         !
+         do i=il1,il2
+           if (fi(i)>0. .and. iter(i)==1) then
+             if (niter(i)>1) then
+               dcflux=(cflx(i)-cfluxm(i))/ &
+                   sign(max(.001,abs(tstep(i))),tstep(i))
+               if (abs(tvirta(i)-tvirtc(i))<0.4) &
+                   dcflux=max(dcflux,0.8*dcflxm(i))
+               dxevap=(xevap(i)-xevapm(i))/ &
+                    sign(max(.001,abs(tstep(i))),tstep(i))
+             else
+               dcflux=0.
+               dxevap=0.
+             end if
+             xevapm(i)=xevap(i)
+             cfluxm(i)=cflx(i)
+             dcflxm(i)=dcflux
+             drdt0=-4.0*sbc*tcan(i)*tcan(i)*tcan(i)*(1.0-fsvf(i))* &
+                  2.0-rhoair(i)*sphair*(cflx(i)+max(0., &
+                  tcan(i)-tpota(i))*dcflux)+real(ievapc(i))*cphchc(i)* &
+                  rhoair(i)*(xevap(i)*wc(i)*a(i)*(b(i)-tfrez)/ &
+                  ((tcan(i)-b(i))*(1.0+wc(i)))**2-(qcan(i)-qa(i))* &
+                  dxevap)-chcap(i)/delt
+             tstep(i)=-resid(i)/drdt0
+             tstep(i)=max(-10.,min(5.,tstep(i)))
+             tcan(i)=tcan(i)+tstep(i)
+             if (abs(tcan(i)-tfrez)<1.0e-3)             tcan(i)=tfrez
+             niter(i)=niter(i)+1
+             numit=numit+1
+             tac(i)=tcan(i)
+             qac(i)=qcan(i)
+             tvrtac(i)=tvirtc(i)
+           end if
+         end do ! loop 575
+         !
+       end if
+       !
+     end if
+  end do
   !
   !     * if convergence has not been reached for iteration method #2,
   !     * calculate temperature and fluxes assuming neutral stability.

@@ -10,15 +10,14 @@
    use msizes,            only: lndcvrmod
    use ctem_time,         only: c_clim_time, month, lndcvryr2
    use intervals
-   use sdet_mod,          only: sdet4
    use em_scenarios_defs, only: interp_ghgts
    use agcm_types_mod,    only: options => phys_options
    use agcm_types_mod,    only: diag_options => phys_diag
    use times_mod,         only: delt, kstart, iday, lday, mday, mdayt, ndays, nsecs, &
-                                ktotal, incd, ifdiff, newrun, gmt, kount, stepsm,    &
-                                mid_month_days
+                                ktotal, incd, ifdiff, newrun, gmt, kount
    use phys_consts,       only: daylnt
    use phy_get_field_mod, only: phy_get_field
+   use agcm_phys_init_mod, only: phys_curr_step_init
    use mu_jdate_mod,      only: jdate_to_cmc, jdate_to_print, jdate_day_of_year, jdate_from_print
    use inputio_mod,       only: inputio_t, inputio_add, inputio_nbvar
    use rpn_comm_itf_mod,  only: RPN_COMM_GRID
@@ -36,22 +35,14 @@
    integer(kind=8) :: jdatev, jdate_init
    character(len=15) :: datetime_s  ! Current date.time (YYYYMMDD.HHMMSS)
    logical, save:: first_call_L = .true.
-   real   :: fmday
-   real   :: rday
+   real :: co2_mmr_lowlev
    real*8, parameter :: hid = 24.0d0
    real*8 :: hours, seconds
-  !     * 8 byte variables to hold time in years info used by interpolation
-   real*8 :: steps_per_year !<
-   real*8 :: steps_this_year !<
-   real*8 :: curr_time !<
    integer :: ii
    integer :: istat
    integer :: mynode
-   integer :: year
+   integer :: iyear
    integer, dimension(12), parameter :: lmd = [32, 60, 91,121,152,182,213,244,274,305,335,1]
-   integer, dimension(12), parameter :: nmd = [31,28,31,30,31,30,31,31,30,31,30,31]
-
-   integer :: iscosp
 
    integer :: F_istat
    logical :: Grd_yinyang_L
@@ -82,7 +73,7 @@
    jdatev = jdateo + F_stepcount * nint(delt)
    iday = jdate_day_of_year(jdatev) ! DO NOT ADD MU_JDATE_HALFDAY
    datetime_s = adjustl(jdate_to_print(jdatev))
-   read(datetime_s(1:4), '(I4)') year
+   read(datetime_s(1:4), '(I4)') iyear
    read(datetime_s(5:6), '(I2)') month
 
    do ii = 1, 13
@@ -94,16 +85,6 @@
    lday = lmd(month)
 
    mdayt = mday
-
-   rday = float(iday) + gmt / daylnt
-   call sdet4(month, rday)
-   !
-   !--------------------------------------------------------------------
-   !     * compute the number of timesteps from here to mdayt.
-   !
-   fmday = real(mdayt)
-   if (fmday < rday) fmday = fmday + 365.
-   stepsm = (fmday - rday) * daylnt / delt
 
    ! Set other (unused) times_mod values
    incd = 1
@@ -138,17 +119,6 @@
       lsbeg_prev = lsbeg
       lsday_prev = lsday
    end if
-!
-   if (diag_options%use_cosp) then
-      iscosp = icsw
-   else
-      iscosp = 0
-   end if
-   call saving9(iscosp)
-   if (lclw) lcsw = .true.
-   !
-   ! * calculate monthly saving frequency for current timestep.
-   ismon = nint(nmd(month) * daylnt / delt)
    !
    !---------------------------------------------------------------
    !* Section 2: Runtime physics input table manipulation
@@ -217,32 +187,25 @@
    !  * And, update ctem interpolation variables if have reach new
    !  * mid-month on final coupling step of day.
 
-   if ((lndcvrmod == 12345) .or. first_call_L) then
-      call getctemf_gem(c_clim_time, year, iday, lndcvryr2)
+!   if (first_call_L .or. (gmt == 0. .and. lndcvrmod == 12345 .and. &
+!                         iday == start_days_of_months(month)+14 )) then
+   if (.not. options%agcm_classic) then
+      if ((lndcvrmod == 12345) .or. first_call_L) then
+         call getctemf_gem(c_clim_time, iyear, iday, lndcvryr2)
+      end if
    end if
 !
-   if (options%with_solvar) then
-!
-!     * interpolate solar constant variability to current time step.
-!
-      steps_per_year = 31536000.0d0 / delt
-      steps_this_year = mod(F_stepcount, nint(steps_per_year))
-      curr_time = year + steps_this_year / steps_per_year
-      call tsint(solv, curr_time, solvtimes, solvts, 12, 12, sv_nts)
-   end if
-
 !      * Ensure GHG interpolation can be done at the beginning of restarts
    if (first_call_L) then
       lsday = .true.
-      rday = floor(rday)
    end if
 
-   if (interp_ghgts .and. lsday) then
-        !--- Interpolate GHG scenario values to the current time
-      curr_time = year+rday/365.     ! change this when have info!!!
-      call interp_ghg_scenario2(curr_time, kount, mynode)
-   end if
-
+    ! * Interpolate ghg scenario values, solar constant variability, and
+    ! * intra-annual co2 (if "specified_anncycle_co2_lowlev") to the current time
+    ! * Also set the solar declination for current day, and
+    ! * call saving9() to set the output frequency intervals
+   call phys_curr_step_init(iyear, month, co2_mmr_lowlev, mynode)
+   
    first_call_L = .false.
    !
    !---------------------------------------------------------------

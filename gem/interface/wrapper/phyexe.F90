@@ -46,7 +46,7 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
   use chem_params_mod,   only : ihyfrc, ihymrg
 
 ! Dimensions that are defined in other modules
-  use psizes_19, only : ignd, nxloc
+  use psizes_19, only : nxloc
   use msizes,    only : ilev, ntrac, ntraca, ntracn
   implicit none
   !
@@ -93,7 +93,6 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
   !     general variables:
   !
   integer :: i, k, l, n, nn !<
-  real :: tracp !<
   real :: rad2deg !<
   real :: dtadv !<
 
@@ -140,8 +139,6 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
 
   real :: xaddrol  (ni,nk-1,ntrac) !<
 
-  integer :: itrac
-
   !***********************************************************************
   !
   !----------------------------------------------------------------
@@ -171,9 +168,6 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
   if (.not. debug_mem_l) vbus = 0.0
 
   call phystepinit(phys_arrays, ni, nk, trnch)
-
-  ! * set itrac to one, since always running with tracers.
-  itrac = 1
 
   if (kount == 0) then
   ! Set the minimum concentration for the non-advected tracers
@@ -238,7 +232,7 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
   !
   !     * setup for cosp.
   !
-  if (phys_diag%use_cosp) then
+  if (phys_diag%switch_cosp_diag) then
      call allocate_cosp_acc_arrays(ni, nk - 1, nxloc,  &
                                    nceres, misr_n_cth, &
                                    a_nummodistaubins, &
@@ -349,7 +343,6 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
       end do
     end do
   end do
-
   !
   !     perform physics calculations.
   !
@@ -361,7 +354,7 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
                qorow, xorow, qtg, ttg, xtg,  utg,  vtg,  &
                sgj, shj, sgbj, shtj, dsgj, dshj,         &
                radj, arearow, deglon, dtadv,             &
-               nk, 1, ni, ni, itrac, phys_arrays,        &
+               nk, 1, ni, ni, phys_arrays,               &
                ! These are non-zero when gas-phase chemistry is active
                ihymrg, ihyfrc)
   !====================================================================
@@ -432,13 +425,12 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
      end do
   end do
 
-  if (phys_diag%use_cosp) then
+  if (phys_diag%switch_cosp_diag) then
      call deallocate_cosp_acc_arrays()
      call deallocate_cosp_swath_acc_arrays()
   end if
 
   return
-
   !
   !----------------------------------------------------------------
   !

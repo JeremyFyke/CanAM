@@ -5,6 +5,7 @@
 !! @author D. Akingunola (Spring, 2022)
 !
  subroutine init_aerosols(nucoa, nuact, nurad, input_dir, mynode)
+   use compar,         only : icfrq, pamfq, kintt
    use compar,         only : kxtra1, kxtra2
    use duparm1,        only : cuscpla
    use agcm_types_mod, only : phys_options
@@ -41,6 +42,16 @@
    close(nurad)
 
    if (phys_options%pam) then
+      ! set the PAM timing parameters based on pam_step_factor
+      icfrq   = icfrq * phys_options%pam_step_factor
+      pamfq   = phys_options%pam_step_factor
+      
+      if (phys_options%pam_knitrate) then
+        kintt = 5
+      else
+        kintt = 3
+      end if
+
       inquire(file=trim(input_dir)//"/COAGDAT", exist=kcoagd)
       if (.not. kcoagd) then
          call xit('GCM:PLA_INIT',-1)

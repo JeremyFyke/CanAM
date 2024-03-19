@@ -13,15 +13,12 @@ subroutine oequip2 (ilg,ilev,neqp,ilevi,il1,il2,achpa,atemp)
   real, intent(in), dimension(ilg,ilev) :: atemp !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg,ilev,neqp) :: achpa !< Variable description\f$[units]\f$
   !
-  real*8 :: temp
   integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: ilev   !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: neqp !< Variable description\f$[units]\f$
   integer, intent(in) :: ilevi   !< Variable description\f$[units]\f$
   integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer :: l !< Variable description\f$[units]\f$
-  integer :: il !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -35,6 +32,10 @@ subroutine oequip2 (ilg,ilev,neqp,ilevi,il1,il2,achpa,atemp)
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
+  integer :: l !< Variable description\f$[units]\f$
+  integer :: il !< Variable description\f$[units]\f$
+  real*8 :: temp
+  real, parameter :: r4limit = huge(1.0)
   !-----------------------------------------------------------------------
   !
   do l = ilevi,ilev
@@ -58,10 +59,10 @@ subroutine oequip2 (ilg,ilev,neqp,ilevi,il1,il2,achpa,atemp)
                       206.032e+03 * exp (29.1657 * (298./temp - 1.) &
                       + 16.8322 * (1. + log (298./temp) &
                       - 298./temp) )
-      achpa(il,l,9) = temp * &
+      achpa(il,l,9) = min(temp * &
                       8.44851e+09 * exp (34.8536 * (298./temp - 1.) &
                       - 5.3930 * (1. + log (298./temp) &
-                      - 298./temp) )
+                      - 298./temp)), r4limit)
       achpa(il,l,10) = temp * &
                        161.675e+03 * exp (30.2355 * (298./temp - 1.) &
                        + 19.9083 * (1. + log (298./temp) &
@@ -74,7 +75,7 @@ subroutine oequip2 (ilg,ilev,neqp,ilevi,il1,il2,achpa,atemp)
   end do ! loop 100
   !
   return
-end
+end subroutine oequip2
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

@@ -79,9 +79,8 @@
           ! Exponential decay of initial optical depth to a user specified background
           do il = il1, il2
              if (pa%vtaurow(il) > 0.0) then
-                pa%vtaurow(il) = max(sa_decay_rate * pa%vtaurow(il), &
-                                              pp_vtau_background)
                 pa%vtaurol(il) = pp_vtau_background
+                pa%vtaurow(il) = max(sa_decay_rate * pa%vtaurow(il), pa%vtaurol(il))
              end if
           end do ! il
 
@@ -95,11 +94,11 @@
              do jk = 1, levsa
                 do il = il1, il2
                    if (pa%sw_ext_sa_row(il,jk,ib) > 0.0) then
-                      pa%sw_ext_sa_row(il,jk,ib) = &
-                        max(sa_decay_rate * pa%sw_ext_sa_row(il,jk,ib), &
-                        pp_ext_sa_background * sw_sa_weight(ib))
                       pa%sw_ext_sa_rol(il,jk,ib) = pp_ext_sa_background * &
                         sw_sa_weight(ib)
+                      pa%sw_ext_sa_row(il,jk,ib) = &
+                        max(sa_decay_rate * pa%sw_ext_sa_row(il,jk,ib), &
+                            pa%sw_ext_sa_rol(il,jk,ib))
                    end if ! sw_ext_sa_row
                 end do ! il
              end do ! jk
@@ -109,10 +108,10 @@
              do jk = 1, levsa
                 do il = il1, il2
                    if (pa%lw_ext_sa_row(il,jk,ib) > 0.0) then
-                      pa%lw_ext_sa_row(il,jk,ib) = max(sa_decay_rate * &
-                                            pa%lw_ext_sa_row(il,jk,ib), &
-                                            pp_ext_sa_background * lw_sa_weight(ib))
                       pa%lw_ext_sa_rol(il,jk,ib) = pp_ext_sa_background * lw_sa_weight(ib)
+                      pa%lw_ext_sa_row(il,jk,ib) = max(sa_decay_rate * &
+                                                       pa%lw_ext_sa_row(il,jk,ib), &
+                                                       pa%lw_ext_sa_rol(il,jk,ib))
                    end if ! lw_ext_sa_row
                 end do ! il
              end do ! jk
@@ -123,14 +122,14 @@
 
           do jk = 1, levsa
              do il = il1, il2
-                pa%w055_ext_sa_row(il,jk) = max(sa_decay_rate * pa%w055_ext_sa_row(il,jk), &
-                                            pp_ext_sa_background)
-
-                pa%w110_ext_sa_row(il,jk) = max(sa_decay_rate * pa%w110_ext_sa_row(il,jk), &
-                                            pp_ext_sa_background*lw_sa_weight(ib))
-
                 pa%w055_ext_sa_rol(il,jk) = pp_ext_sa_background
                 pa%w110_ext_sa_rol(il,jk) = pp_ext_sa_background * lw_sa_weight(ib)
+                pa%w055_ext_sa_row(il,jk) = max(sa_decay_rate * pa%w055_ext_sa_row(il,jk), &
+                                                pa%w055_ext_sa_rol(il,jk))
+
+                pa%w110_ext_sa_row(il,jk) = max(sa_decay_rate * pa%w110_ext_sa_row(il,jk), &
+                                                pa%w110_ext_sa_rol(il,jk))
+
              end do ! il
           end do ! jk
        endif

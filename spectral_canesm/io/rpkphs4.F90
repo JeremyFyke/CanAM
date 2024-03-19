@@ -3,7 +3,7 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine rpkphs4(nf,g,nlev,ibuf,lon,nlat,ilat,lev,lh,ok)
+subroutine rpkphs4(nf,g,nlev,ibuf,lon,nlat,ilat,lev,lh)
 
   !     * jul 10/03 - m. lazare. new routine, based on rpkphs3, but using
   !     *                        code similar to other input routines to
@@ -44,8 +44,6 @@ subroutine rpkphs4(nf,g,nlev,ibuf,lon,nlat,ilat,lev,lh,ok)
   !     *          lh  = vector of model half-level sigma values.
   !     *
   !     * output: g    = packed array.
-  !     *         ok   = logical :: switch. when the execution is incorrect
-  !     *                ok is false.
   !
   implicit none
   integer, intent(in) :: ilat
@@ -58,7 +56,6 @@ subroutine rpkphs4(nf,g,nlev,ibuf,lon,nlat,ilat,lev,lh,ok)
   integer, intent(inout), dimension(8) :: ibuf !< Variable description\f$[units]\f$
   integer, intent(in), dimension(nlev) :: lh !< Variable description\f$[units]\f$
   real, intent(inout) :: g (lon * ilat + 1, nlev) !< Variable description\f$[units]\f$
-  logical, intent(inout) :: ok !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -77,9 +74,9 @@ subroutine rpkphs4(nf,g,nlev,ibuf,lon,nlat,ilat,lev,lh,ok)
   integer :: l
   integer :: lon1
   integer, external :: nc4to8
-  integer, dimension(8) :: kbuf !< Variable description\f$[units]\f$
+  integer, dimension(8) :: kbuf
+  real, dimension( (lon + 1) * nlat) :: gg
   !-----------------------------------------------------------------------
-  ok = .false.
   lon1 = lon + 1
   !
   do i = 1,8
@@ -92,7 +89,7 @@ subroutine rpkphs4(nf,g,nlev,ibuf,lon,nlat,ilat,lev,lh,ok)
     else if (nlev == lev) then
       if (l == lev) then
         if (kbuf(3) /= nc4to8(" EMD") .and. &
-            kbuf(3) /= nc4to8(" EMM")      ) call xit('RPKPHS4', - 1)
+            kbuf(3) /= nc4to8(" EMM")) call xit('RPKPHS4', - 1)
         kbuf(4) = 0
       else
         kbuf(4) = lh(lev - l)
@@ -108,7 +105,6 @@ subroutine rpkphs4(nf,g,nlev,ibuf,lon,nlat,ilat,lev,lh,ok)
     ibuf(i) = kbuf(i)
   end do ! loop 300
   !
-  ok = .true.
 
   return
   !--------------------------------------------------------------------

@@ -18,7 +18,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
                    sgj,    sgbj,   shtxkj, shxkj, shtj,   &
                    shj,    dsgj,   dshj,   cvsg,  zclfc,  &
                    ztmst,   ilg,    il1,    il2,  ntile,  &
-                   ilev,    lev,  ntrac,   ipam, itilvrt, &
+                   ilev,    lev,  ntrac,   switch_pla, itilvrt, &
                    xtrals_l, canam_mach_l)
   !
   !     * calculate the tendencies of u,v,lwse,qt,x due to vertical diffusion.
@@ -60,13 +60,13 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
   !     *
   use phys_consts, only : grav, rgas, cpres, hs, hv, pi, tvfa, t1s, &
                           rw1, rw2, rw3, ri1, ri2, ri3, vkc, vmin
-  use phys_parm_defs, only : ap_vrtdf_rkxmin, &         ! background vertical diffusivity of tracers (vrtdf22) \f$[m s^{-2}]\f$   
-                             ap_vrtdf_rkmn, &           ! background vertical diffusivity of momentum (vrtdf22) \f$[m s^{-2}]\f$  
-                             ap_vrtdf_rkhmin, &         ! background vertical diffusivity of temperature (vrtd22) \f$[m s^{-2}]\f$ 
-                             ap_vrtdf_rkqmin, &         ! background vertical diffusivity of moisture (vrtdf22) \f$[m s^{-2}]\f$  
-                             ap_vrtdf_xlmin, &          ! minimal turbulent mixing length (vrtdf22) \f$[m]\f$ 
-                             ap_vrtdf_almc_min_land, &  ! Asymptotic cloudy mixing length over land (vrtdf22) \f$[m]\f$  
-                             ap_vrtdf_almc_min_ocean, & ! Asymptotic cloudy mixing length over ocean (vrtdf22) \f$[m]\f$  
+  use phys_parm_defs, only : ap_vrtdf_rkxmin, &         ! background vertical diffusivity of tracers (vrtdf22) \f$[m s^{-2}]\f$
+                             ap_vrtdf_rkmn, &           ! background vertical diffusivity of momentum (vrtdf22) \f$[m s^{-2}]\f$
+                             ap_vrtdf_rkhmin, &         ! background vertical diffusivity of temperature (vrtd22) \f$[m s^{-2}]\f$
+                             ap_vrtdf_rkqmin, &         ! background vertical diffusivity of moisture (vrtdf22) \f$[m s^{-2}]\f$
+                             ap_vrtdf_xlmin, &          ! minimal turbulent mixing length (vrtdf22) \f$[m]\f$
+                             ap_vrtdf_almc_min_land, &  ! Asymptotic cloudy mixing length over land (vrtdf22) \f$[m]\f$
+                             ap_vrtdf_almc_min_ocean, & ! Asymptotic cloudy mixing length over ocean (vrtdf22) \f$[m]\f$
                              ap_vrtdf_riinf, &          ! Asymptotic flux Richardson number for stability cut-off (vrtdf22) \f$[]\f$
                              ap_vrtdf_prandtl_max       ! Maximum Prandtl number (vrtdf22) \f$[]\f$
 
@@ -144,7 +144,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
   integer, intent(in)   :: ilev   !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in)   :: lev   !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in)   :: ntrac   !< Total number of tracers in atmospheric model \f$[unitless]\f$
-  integer, intent(in)   :: ipam   !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
+  logical, intent(in)   :: switch_pla  !< Switch to use PAM or bulk aerosol scheme \f$[unitless]\f$
   integer, intent(in)   :: itilvrt   !< Switch to control tiling (0=disable. 1=enable) \f$[unitless]\f$
   logical, intent(in)   :: xtrals_l    !< Switch to save extra cloud microphysic diagnostics \f$[unitless]\f$
   logical, intent(in)   :: canam_mach_l !< Switch to enable CanAM-MACH \f$[unitless]\f$
@@ -478,7 +478,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
   !     * note that the following is all contained in the tiling loop,
   !     * due to dependance on tiled input fields !
   !
-  do nt = 1,ntilend
+  tiling_loop: do nt = 1,ntilend
     !
     !     * set input fields according to value of "ITILVRT".
     !
@@ -518,7 +518,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
     !
     !     * skip calculations if no tiled points in this pass.
     !
-    if (faretot == 0.) go to 800
+    if (faretot == 0.) cycle tiling_loop
     !
     !     * reset work fields to input fields.
     !
@@ -671,18 +671,12 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
           fac = (p(i,l)/pf(i,lpbl)) ** 2.
           xinglh = 10. + (ximint - 10.) * fac
           xinglm = 10. + (ximint - 10.) * fac
-          if (ipam == 1) then
-            almcx(i,l) = flnd(i) * ap_vrtdf_almc_min_land + (1. - flnd(i)) * ap_vrtdf_almc_min_ocean
-            almcx(i,l) = min(almcx(i,l) * fac,vkc * (z(i,l) - zf(i,lpbl)))
-          else
-            almcx(i,l) = flnd(i) * ap_vrtdf_almc_min_land + (1. - flnd(i)) * ap_vrtdf_almc_min_ocean
-            almcx(i,l)=min(almcx(i,l)*fac, vkc*(z(i,l) - zf(i,lpbl)))
-          end if
+          almcx(i,l) = flnd(i) * ap_vrtdf_almc_min_land + (1. - flnd(i)) * ap_vrtdf_almc_min_ocean
+          almcx(i,l) = min(almcx(i,l) * fac, vkc * (z(i,l) - zf(i,lpbl)))
         end if
         almxx(i,l) = xinglh
         almxt(i,l) = max(almxx(i,l),almcx(i,l),10.)
-        xinglh = (1. - zclfc(i,l)) * xinglh &
-                 + zclfc(i,l) * almxt(i,l)
+        xinglh = (1. - zclfc(i,l)) * xinglh + zclfc(i,l) * almxt(i,l)
         xinglm = xinglh
         !
         !           diffusion coefficients.
@@ -747,16 +741,21 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
     !     * aerosol activation is obtained by applying a scaling factor
     !     * to the velocity standard deviation (scalf).
     !
-    atune = flnd * 1. + (1. - flnd) * 0.05
-    scalf = 0.7
-    facts = scalf * sqrt(2. * pi)
-    do l = 1,ilevm
-      wsubx(il1:il2,l) = facts * atune(il1:il2) * rkh(il1:il2,l) &
-                         /(zf(il1:il2,l) - zf(il1:il2,l + 1))
-    end do
-    wsubx(il1:il2,ilev) = facts * atune(il1:il2) * rkh(il1:il2,ilev) &
-                          /zf(il1:il2,ilev)
-    wsubx(il1:il2,:) = min(max(0.01,wsubx(il1:il2,:)),.5)
+    if (switch_pla) then
+       ! atune(il1:il2) = flnd(il1:il2) * 1. + (1. - flnd(il1:il2)) * 0.05
+       atune(il1:il2) = 1.0
+       scalf = 0.7
+       facts = scalf * sqrt(2. * pi)
+       do l = 1,ilevm
+         wsubx(il1:il2,l) = facts * atune(il1:il2) * rkh(il1:il2,l) &
+                            /(zf(il1:il2,l) - zf(il1:il2,l + 1))
+       end do
+       wsubx(il1:il2,ilev) = facts * atune(il1:il2) * rkh(il1:il2,ilev) &
+                             /zf(il1:il2,ilev)
+       wsubx(il1:il2,:) = min(max(0.01,wsubx(il1:il2,:)),.5)
+    else
+       wsubx = 0.0
+    end if
     !
     !     * interpolate rkm to ** bottom ** interface of momentum layers.
     !     * this is required for use in the routine "ABCVDM6" which was
@@ -778,14 +777,14 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
       rkhmn = ap_vrtdf_rkmn
       rkqmn = ap_vrtdf_rkmn
       rkxmin(:) = ap_vrtdf_rkmn
-    else if ( trim(phys_options%scheme_min_background_vrtdf) == "variable" ) then  
+    else if ( trim(phys_options%scheme_min_background_vrtdf) == "variable" ) then
       rkmn=ap_vrtdf_rkmn
       rkhmn=ap_vrtdf_rkhmin
       rkqmn=ap_vrtdf_rkqmin
       rkxmin(:)=ap_vrtdf_rkxmin
-    else 
+    else
       call xit('An undefined scheme for the minmal background diffusion has been declared', -1)
-    end if 
+    end if
     !
     !
     do l = 1,ilev
@@ -1067,8 +1066,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
        ilmorol(il) = ilmorol(il) + moleninv(il)*fare(il)
     end do
 
-800 continue   ! end of tiling loop !
-  end do ! loop 800
+  end do tiling_loop
   !
   !     * calculate the new prognostic thermodynamic values.
   !
@@ -1108,10 +1106,10 @@ end subroutine vrtdf22
 !! Changes made before git 2018 and git version control can be found \ref vrtdf22_change_log "here" while changes after
 !! this time can be found in git (logs and histories)
 !!
-!> \file 
+!> \file
 !> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
-!! 
-!!<table> 
+!!
+!!<table>
 !!<caption id="vrtdf22_change_log">Changelog for vrtdf22</caption>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
 !!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>

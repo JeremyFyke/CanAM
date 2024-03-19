@@ -14,7 +14,7 @@
   subroutine xtchem(pa, throw, qrow, xrow, pressg, dlonrow, radj, dshj,          &
                     shj, shtj1, atau, cszchem, o3phs, hno3phs, nh3phs, nh4phs,   &
                     sgpp, depbrol, zclf, zmratep, zfsnow, zfrain, zmlwc, zfevap, &
-                    clrfr, clrfs, zfsubl, ozchm, itrac, gmt, dtadv, saverad,     &
+                    clrfr, clrfs, zfsubl, ozchm, gmt, dtadv, saverad,            &
                     kount, il1, il2, lev)
 
   use agcm_types_mod,  only : phys_arrays_type
@@ -28,7 +28,6 @@
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
-  integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer, intent(in) :: kount !< Current model timestep \f$[unitless]\f$
   real, intent(in) :: dtadv  !< Timestep for atmospheric model \f$[seconds]\f$
   real, intent(in) :: gmt  !< Real value of number of elapsed seconds in current day \f$[seconds]\f$
@@ -81,6 +80,8 @@
   real, dimension(ilg) :: wdl6rox !< Variable description\f$[units]\f$
   real, dimension(ilg) :: wdlbrox !< Variable description\f$[units]\f$
   real, dimension(ilg) :: wdldrox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: wdlarox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: wdlcrox !< Variable description\f$[units]\f$
   real, dimension(ilg) :: wdlorox !< Variable description\f$[units]\f$
   real, dimension(ilg) :: wdlsrox !< Variable description\f$[units]\f$
   real, dimension(ilg,ilev) :: phlrox !< Variable description\f$[units]\f$
@@ -171,11 +172,11 @@
      call xtchemie6(xrow, throw, qrow, pa%zdetrow, dshj, shj,               &
                     pa%cszrol, zdayl, pressg, pa%sfrcrol,                   &
                     ohphs, h2o2phs, ozchm, no3phs, hno3phs, nh3phs, nh4phs, &
-                    wdldrox, wdlbrox, wdlorox, wdlsrox, slo3rox, slhprox,   &
-                    phlrox, wdl4rox, wdl6rox, dox4rox, doxdrox, noxdrox,    &
-                    depbrol, phys_diag%xtrachem,                            &
+                    wdldrox, wdlarox, wdlcrox, wdlbrox, wdlorox, wdlsrox,   &
+                    slo3rox, slhprox, phlrox, wdl4rox, wdl6rox, dox4rox,    &
+                    doxdrox, noxdrox, depbrol, phys_diag%xtrachem,          &
                     zclf, zmratep, zfsnow, zfrain, zmlwc, zfevap,           &
-                    clrfr, clrfs, zfsubl, itrac, kount, dtadv,              &
+                    clrfr, clrfs, zfsubl, kount, dtadv,                     &
                     ntrac, ilg, il1, il2, ilev, lev,                        &
      ! The following are used by gas-phase chemistry when it is active.
                     wflxrox, phys_options%gas_chem)
@@ -183,6 +184,8 @@
      if (phys_diag%xtrachem) then
         pa%phlrow = phlrox
         pa%wdldrow(il1:il2) = pa%wdldrow(il1:il2) + wdldrox(il1:il2) * saverad
+        pa%wdlarow(il1:il2) = pa%wdlarow(il1:il2) + wdlarox(il1:il2) * saverad
+        pa%wdlcrow(il1:il2) = pa%wdlcrow(il1:il2) + wdlcrox(il1:il2) * saverad
         pa%wdlbrow(il1:il2) = pa%wdlbrow(il1:il2) + wdlbrox(il1:il2) * saverad
         pa%wdlorow(il1:il2) = pa%wdlorow(il1:il2) + wdlorox(il1:il2) * saverad
         pa%wdlsrow(il1:il2) = pa%wdlsrow(il1:il2) + wdlsrox(il1:il2) * saverad
@@ -196,7 +199,7 @@
      end if
 
      if (phys_options%gas_chem) then
-        pa%wflxrow(:, 1:2) = pa%wflxrow(:, 1:2) + wflxrox(:, 1:2)*saverad
+        pa%wflxrow(il1:il2, 1:2) = pa%wflxrow(il1:il2, 1:2) + wflxrox(il1:il2, 1:2)*saverad
      end if
   end if
   !

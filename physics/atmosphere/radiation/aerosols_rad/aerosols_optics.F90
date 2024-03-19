@@ -10,22 +10,24 @@
  public :: aerosols_optics
 
  contains
- subroutine aerosols_optics(aerin, exta055, exta, exoma, exomga, fa, absa, &
-                     rh, dp, ipam, isvaod, idimr, il1, il2, ilg, lay,      &
+ subroutine aerosols_optics(aerin, exta055, exta, exoma, exomga, fa, absa,  &
+                     rh, dp, switch_pla, isvaod, idimr, il1, il2, ilg, lay, &
                      exb2, exb3, exbt, odb2, odb3, odbt, ofb2, ofb3, ofbt, abb2, abb3, abbt, &
                      exs1, exs2, exs3, exs4, exs5, exst, ods1, ods2, ods3, ods4, ods5, odst, &
                      ofs1, ofs2, ofs3, ofs4, ofs5, ofst, abs1, abs2, abs3, abs4, abs5, abst)
 
-  use psizes_19, only: nbs, nbl
+  use psizes_19,      only : nbs, nbl
+  use agcm_types_mod, only : phys_options
+
   implicit none
 
   integer, intent(in) :: idimr
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
   integer, intent(in) :: isvaod  !< Switch to save extra aerosol diagnostics (0 = don't save, 1 = save) \f$[unitless]\f$
   integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
+  logical, intent(in) :: switch_pla !< Switch to use PAM or bulk aerosol scheme \f$[unitless]\f$
   real, intent(in), dimension(ilg,lay,idimr) :: aerin !< Aerosol mixing ratio \f$[gram/gram]\f$
   real, intent(in), dimension(ilg,lay)       :: rh    !< Relative humidity \f$[\%]\f$
   real, intent(in), dimension(ilg,lay)       :: dp    !< Air mass path for a model layer (Pressure thickness/grav) \f$[m]\f$
@@ -97,8 +99,6 @@
   real  , dimension(ilg,lay) :: reds
   real  , dimension(ilg,lay) :: veds
   real  , dimension(ilg,lay) :: bcload
-  real  , dimension(ilg,lay) :: rebc
-  real  , dimension(ilg,lay) :: vebc
   real  , dimension(ilg,lay) :: ocload
   real  , dimension(ilg,lay) :: so4load
   real  , dimension(ilg,lay) :: mso4load
@@ -156,35 +156,55 @@
   ! * Set minimum AOD vvalue used in calculating the angstrom parameter
   real, parameter :: aodmin = 1.e-05
   !
+  !     There are two schemes for aerosol radiative treatment, bulk and
+  !     PLA, in bulk scheme the aerosol size is considered for only two
+  !     modes, in PLA the spectral size distribution is considered. Five
+  !     types of aerosols of so4, bc, oc, sea salt and dust are included,
+  !     for PLA the internal mixing of so4, bc and oc is used.
+  !
   !     * aerosol input information.
   !
-  if (ipam == 0) then
-     so4load = aerin(:,:,1)
-     ssload1 = aerin(:,:,2)
-     ssload2 = aerin(:,:,3)
-     dsload1 = aerin(:,:,4)
-     dsload2 = aerin(:,:,5)
-     bcoload = aerin(:,:,6)
-     bcyload = aerin(:,:,7)
-     ocoload = aerin(:,:,8)
-     ocyload = aerin(:,:,9)
+  if (.not. switch_pla) then
+     so4load(il1:il2,1:lay) = aerin(il1:il2,1:lay,1)
+     ssload1(il1:il2,1:lay) = aerin(il1:il2,1:lay,2)
+     ssload2(il1:il2,1:lay) = aerin(il1:il2,1:lay,3)
+     dsload1(il1:il2,1:lay) = aerin(il1:il2,1:lay,4)
+     dsload2(il1:il2,1:lay) = aerin(il1:il2,1:lay,5)
+     bcoload(il1:il2,1:lay) = aerin(il1:il2,1:lay,6)
+     bcyload(il1:il2,1:lay) = aerin(il1:il2,1:lay,7)
+     ocoload(il1:il2,1:lay) = aerin(il1:il2,1:lay,8)
+     ocyload(il1:il2,1:lay) = aerin(il1:il2,1:lay,9)
+     ream3  (il1:il2,1:lay) = 0.166
+     veam3  (il1:il2,1:lay) = 0.617
+     rebco  (il1:il2,1:lay) = 0.05
+     vebco  (il1:il2,1:lay) = 0.617
   else
-     am3load = aerin(:,:,1)
-     ream3  = aerin(:,:,2)
-     veam3  = aerin(:,:,3)
-     fr1    = aerin(:,:,4)
-     fr2    = aerin(:,:,5)
-     ssload = aerin(:,:,6)
-     ress   = aerin(:,:,7)
-     vess   = aerin(:,:,8)
-     dsload = aerin(:,:,9)
-     reds   = aerin(:,:,10)
-     veds   = aerin(:,:,11)
-     bcload = aerin(:,:,12)
-     rebc   = aerin(:,:,13)
-     vebc   = aerin(:,:,14)
-     ocload = aerin(:,:,15)
+     am3load(il1:il2,1:lay) = aerin(il1:il2,1:lay,1)
+     ream3  (il1:il2,1:lay) = aerin(il1:il2,1:lay,2)
+     veam3  (il1:il2,1:lay) = aerin(il1:il2,1:lay,3)
+     fr1    (il1:il2,1:lay) = aerin(il1:il2,1:lay,4)
+     fr2    (il1:il2,1:lay) = aerin(il1:il2,1:lay,5)
+     ssload (il1:il2,1:lay) = aerin(il1:il2,1:lay,6)
+     ress   (il1:il2,1:lay) = aerin(il1:il2,1:lay,7)
+     vess   (il1:il2,1:lay) = aerin(il1:il2,1:lay,8)
+     dsload (il1:il2,1:lay) = aerin(il1:il2,1:lay,9)
+     reds   (il1:il2,1:lay) = aerin(il1:il2,1:lay,10)
+     veds   (il1:il2,1:lay) = aerin(il1:il2,1:lay,11)
+     bcload (il1:il2,1:lay) = aerin(il1:il2,1:lay,12)
+     rebco  (il1:il2,1:lay) = aerin(il1:il2,1:lay,13)
+     vebco  (il1:il2,1:lay) = aerin(il1:il2,1:lay,14)
+     ocload (il1:il2,1:lay) = aerin(il1:il2,1:lay,15)
   end if
+  !
+  !     * effective radius and variance of hydrophilic species that
+  !     * are treated as externally mixed (unused).
+  !
+  reso4(:,:) = ream3(:,:)
+  rebcy(:,:) = ream3(:,:)
+  reocy(:,:) = ream3(:,:)
+  veso4(:,:) = veam3(:,:)
+  vebcy(:,:) = veam3(:,:)
+  veocy(:,:) = veam3(:,:)
   !
   !----------------------------------------------------------------------
   !     initialize the band-dependant optical property arrays
@@ -197,11 +217,6 @@
            exoma (i,k,ib)  =  1.0e-20
            exomga(i,k,ib)  =  1.0e-20
            fa    (i,k,ib)  =  0.0
-        !
-           extb  (i,k,ib)  =  0.0
-           odfb  (i,k,ib)  =  0.0
-           ssab  (i,k,ib)  =  0.0
-           absb  (i,k,ib)  =  0.0
         end do
      end do
   end do
@@ -217,19 +232,6 @@
   if (isvaod /= 0) then
      do i = il1, il2
       !
-        exb2(i) = 0.0
-        exb3(i) = 0.0
-        exbt(i) = 0.0
-        odb2(i) = 0.0
-        odb3(i) = 0.0
-        odbt(i) = 0.0
-        ofb2(i) = 0.0
-        ofb3(i) = 0.0
-        ofbt(i) = 0.0
-        abb2(i) = 0.0
-        abb3(i) = 0.0
-        abbt(i) = 0.0
-        !
         exs1(i) = 0.0
         exs2(i) = 0.0
         exs3(i) = 0.0
@@ -257,8 +259,36 @@
      end do
   end if
   !
-  if (ipam == 0) then
+  if (.not. switch_pla) then
   !
+     if (isvaod /= 0) then
+        do i = il1, il2
+         !
+           exb2(i) = 0.0
+           exb3(i) = 0.0
+           exbt(i) = 0.0
+           odb2(i) = 0.0
+           odb3(i) = 0.0
+           odbt(i) = 0.0
+           ofb2(i) = 0.0
+           ofb3(i) = 0.0
+           ofbt(i) = 0.0
+           abb2(i) = 0.0
+           abb3(i) = 0.0
+           abbt(i) = 0.0
+           !
+        end do
+        do ib = 1, nbs
+           do k  = 1, lay
+              do i  = il1, il2
+                 extb  (i,k,ib)  =  0.0
+                 odfb  (i,k,ib)  =  0.0
+                 ssab  (i,k,ib)  =  0.0
+                 absb  (i,k,ib)  =  0.0
+              end do
+           end do
+        end do
+     end if
   !----------------------------------------------------------------------
   !     calculate the sulfate aerosol optical properties, the aerosol is
   !     hygroscopic growth dependent
@@ -266,18 +296,6 @@
   !
      do k = 1, lay
         do i = il1, il2
-           ream3(i,k)   =  0.166
-           veam3(i,k)   =  0.617
-           rebcy(i,k)   =  0.166
-           vebcy(i,k)   =  0.617
-           reocy(i,k)   =  0.166
-           veocy(i,k)   =  0.617
-        !
-           reso4(i,k)   =  0.166
-           veso4(i,k)   =  0.617
-           rebco(i,k)   =  0.05
-           vebco(i,k)   =  0.617
-        !
         !----------------------------------------------------------------------
         !  scale so4 to (nh)4so4, organic aerosol mass = 1.4 * ocyload, for blk
         !----------------------------------------------------------------------
@@ -288,23 +306,18 @@
         end do
      end do
      !
-     do k  = 1, lay
-        do i  = il1, il2
-           exta055(i,k) = 1.0e-20
-           oma055(i,k)  = 1.0e-20
-           ga055(i,k)   = 0.0
-           extb055(i,k) =  0.0
-           odf055(i,k)  =  0.0
-           ssa055(i,k)  =  0.0
-           abs055(i,k)  =  0.0
-        end do
-     end do
-     !
-     call aeromx3op (exta, exoma, exomga, fa, absa, taua055, &
-                     absa055, taua086, rh, mso4load, bcoload, &
-                     bcyload, mocoload, mocyload, ream3, veam3, &
-                     reso4, veso4, rebcy, vebcy, reocy, veocy, &
-                     rebco, vebco, il1, il2, ilg, lay)
+     if (phys_options%aeromxdata_resoln(1:4) == "HIGH") then
+        call aeromx3op1(exta, exoma, exomga, fa, absa, taua055, absa055, &
+                        taua086, rh, mso4load, bcoload, bcyload, mocoload, &
+                        mocyload, ream3, veam3, reso4, veso4, rebcy, &
+                        vebcy, reocy, veocy, rebco, vebco, il1, il2, ilg, lay)
+     else
+        call aeromx3op (exta, exoma, exomga, fa, absa, taua055, &
+                        absa055, taua086, rh, mso4load, bcoload, &
+                        bcyload, mocoload, mocyload, ream3, veam3, &
+                        reso4, veso4, rebcy, vebcy, reocy, veocy, &
+                        rebco, vebco, il1, il2, ilg, lay)
+     end if
     !
     !       *  sulfate/bc/oc aod
     !
@@ -322,6 +335,18 @@
            end do
         end do
      end if
+    !
+     do k  = 1, lay
+        do i  = il1, il2
+           exta055(i,k) = 1.0e-20
+           oma055(i,k)  = 1.0e-20
+           ga055(i,k)   = 0.0
+           extb055(i,k) =  0.0
+           odf055(i,k)  =  0.0
+           ssa055(i,k)  =  0.0
+           abs055(i,k)  =  0.0
+        end do
+     end do
     !
     !----------------------------------------------------------------------
     !     calculate the sea salt (ss) aerosol optical properties,
@@ -435,29 +460,23 @@
         !
            bcoload(i,k) = bcload(i,k)
            ocoload(i,k) = ocload(i,k)
-        !
-        !     * effective radius and variance of hydrophilic species that
-        !     * are treated as externally mixed (unused).
-        !
-           reso4(i,k) = ream3(i,k)
-           rebcy(i,k) = ream3(i,k)
-           reocy(i,k) = ream3(i,k)
-           veso4(i,k) = veam3(i,k)
-           vebcy(i,k) = veam3(i,k)
-           veocy(i,k) = veam3(i,k)
         end do
      end do
     !
      call aeromx3op1(exta, exoma, exomga, fa, absa, taua055, absa055, &
                     taua086, rh, so4load, bcoload, bcyload, ocoload, &
                     ocyload, ream3, veam3, reso4, veso4, rebcy, &
-                    vebcy, reocy, veocy, rebc, vebc, il1, il2, ilg, lay)
+                    vebcy, reocy, veocy, rebco, vebco, il1, il2, ilg, lay)
     !
      if (isvaod /= 0) then
         do k = 1, lay
            do i = il1, il2
               fr3           =  min(max((1. - fr1(i,k) - fr2(i,k)),0.), 1.)
               am3loads      =  10000. * am3load(i,k) * dp(i,k)
+              mass(i,1)     =  mass(i,1) + am3loads * fr1(i,k)
+              mass(i,4)     =  mass(i,4) + am3loads * fr2(i,k)
+              mass(i,5)     =  mass(i,5) + am3loads * fr3
+              mass(i,6)     =  mass(i,6) + am3loads
           !
               aods(i,1)     =  aods(i,1) +  taua055(i,k,1) * dp(i,k)
               aods(i,4)     =  aods(i,4) +  taua055(i,k,2) * dp(i,k)
@@ -467,11 +486,6 @@
               aod86(i,4)    =  aod86(i,4) + taua086(i,k,2) * dp(i,k)
               aod86(i,5)    =  aod86(i,5) + taua086(i,k,3) * dp(i,k)
               aod86(i,6)    =  aod86(i,6) + taua086(i,k,4) * dp(i,k)
-          !
-              mass(i,1)     =  mass(i,1) + am3loads * fr1(i,k)
-              mass(i,4)     =  mass(i,4) + am3loads * fr2(i,k)
-              mass(i,5)     =  mass(i,5) + am3loads * fr3
-              mass(i,6)     =  mass(i,6) + am3loads
           !
               abss(i,1)     =  abss(i,1) + absa055(i,k,1) * dp(i,k)
               abss(i,4)     =  abss(i,4) + absa055(i,k,2) * dp(i,k)
@@ -513,7 +527,7 @@
      call dustaerop1(exta, exoma, exomga, fa, absa, dexta055, dexta086, &
                      dssa055, dsload, reds, veds, il1, il2, ilg, lay)
     !
-     exta055(:, :) = sexta055(:, :) + dexta055(:, :)
+     exta055(il1:il2, 1:lay) = sexta055(il1:il2, 1:lay) + dexta055(il1:il2, 1:lay)
     !
      if (isvaod /= 0) then
         do k = 1, lay

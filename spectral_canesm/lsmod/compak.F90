@@ -214,8 +214,10 @@
 module compak
 
   use psizes_19
-  use compar,            only : nrmfld, kextt, isdust, isdiag, isdnum
-  use chem_params_mod,   only : levssad, nlvarc, nchdg, nlso4, nsfcem, nvdep, nwflx
+  use compar,          only : kextt, isdust, isdiag, isdnum
+  use sdparm,          only : isaint, kints
+  use chem_params_mod, only : levssad, nlvarc, nchdg, nlso4, nsfcem, nvdep, &
+                              nwflx, nchl
   use em_scenarios_defs, only : ivtau
 
   implicit none
@@ -226,9 +228,6 @@ module compak
 
     real,   allocatable, dimension(:) :: dlatpak   ! latitude in degrees
     real,   allocatable, dimension(:) :: dlonpak
-    real,   allocatable, dimension(:) :: eco2pak
-    real,   allocatable, dimension(:) :: eco2pal
-    real,   allocatable, dimension(:) :: fcoopak
     real,   allocatable, dimension(:) :: latupak
     real,   allocatable, dimension(:) :: latdpak
     real,   allocatable, dimension(:) :: lonupak
@@ -312,9 +311,6 @@ save
 
     allocate(dlatpak  (ip0j))
     allocate(dlonpak  (ip0j))
-    allocate(eco2pak  (ip0j))
-    allocate(eco2pal  (ip0j))
-    allocate(fcoopak  (ip0j))
     allocate(latupak  (ip0j))
     allocate(latdpak  (ip0j))
     allocate(lonupak  (ip0j))
@@ -333,8 +329,8 @@ save
        allocate(ydepgrd(lonsl + 1,nlat))
        allocate(rvelgrd(lonsl + 1,nlat))
        allocate(foulgrd(lonsl + 1,nlat))
-       allocate(rivogrd(lonsl + 1,nlat))
     end if
+    allocate(rivogrd(lonsl + 1,nlat))
 
     return
   end subroutine pak_arrays_constructor
@@ -346,9 +342,6 @@ save
 
     deallocate(dlatpak  )
     deallocate(dlonpak  )
-    deallocate(eco2pak  )
-    deallocate(eco2pal  )
-    deallocate(fcoopak  )
     deallocate(latupak  )
     deallocate(latdpak  )
     deallocate(lonupak  )
@@ -367,8 +360,8 @@ save
        deallocate(ydepgrd)
        deallocate(rvelgrd)
        deallocate(foulgrd)
-       deallocate(rivogrd)
     end if
+    deallocate(rivogrd)
 
     return
   end subroutine deallocate_pak_arrays

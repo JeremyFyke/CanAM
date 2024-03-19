@@ -1,6 +1,5 @@
-subroutine ctem_init(nlu,newfrac,prefrac,c_clim_time, &
-                     month,iyear,iday, &
-                     lndcvryr2,lndcvrmod,lndcvr_offset, &
+subroutine ctem_init(nlu,newfrac,prefrac,c_clim_time,      &
+                     month,iyear,iday,lndcvryr2,lndcvrmod, &
                      nlon,nlat,ijpak,gg)
   !
   !     * feb 29, 2016 - m.lazare. new routine based on first part of ctem_init.dk
@@ -21,11 +20,10 @@ subroutine ctem_init(nlu,newfrac,prefrac,c_clim_time, &
   integer, intent(in) :: ijpak
   integer, intent(in) :: month ! extended time month     (1, 2, 3...  12)
   integer, intent(in) :: lndcvrmod
-  integer, intent(in) :: lndcvr_offset
   integer, intent(in) :: nlon
   integer, intent(in) :: nlat
   !
-  integer, intent(inout) :: lndcvryr2
+  integer, intent(in) :: lndcvryr2
   !
   !     * i/o work array.
   !
@@ -47,7 +45,6 @@ subroutine ctem_init(nlu,newfrac,prefrac,c_clim_time, &
   !
   !-----------------------------------------------------------------------------
   if (lndcvrmod == 12345) then
-    lndcvryr2 = iyear + lndcvr_offset ! year for which we want to get the land cover
     !
     monthl1 = month - 1
     if (monthl1 /= 0) then
@@ -70,8 +67,6 @@ subroutine ctem_init(nlu,newfrac,prefrac,c_clim_time, &
     !        *  get land cover for the particular year, lndcvrmod. since land
     !        *  cover data are at monthly resolution we get the values for the
     !        *  1st of july for this year
-    !
-    lndcvryr2 = lndcvrmod
     !
     !        *  also both time stamps are same because when running ctem for a
     !        *  GIVEN YEAR OVER AND OVER AGAIN WE DON'T WANT ANY LAND USE CHANGE
@@ -138,4 +133,4 @@ subroutine ctem_init(nlu,newfrac,prefrac,c_clim_time, &
   end if
 
   return
-end
+end subroutine ctem_init

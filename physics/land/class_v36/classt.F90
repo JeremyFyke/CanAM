@@ -7,7 +7,7 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
               tpndcs, tpndgs, tsnocs, tsnogs, wsnocs, wsnogs, rhoscs, rhosgs, &
               iterct, cdh,    cdm,    z0_momentum,    z0_heat, &
               qsens,  tflux,  qevap,  evap, &
-              evppot, acond,  evapb,  gt,     qg, &
+              evppot, acond,  gt,     qg, &
               st,     stda,    su,     sv,     sq,     srh, &
               gtbs, sfcubs, sfcvbs, ustarbs, &
               fsgv,   fsgs,   fsgg,   flgv,   flgs,   flgg, &
@@ -271,7 +271,6 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
   real, intent(inout) :: evap  (ilg) !<
   real, intent(inout) :: evppot(ilg) !<
   real, intent(inout) :: acond (ilg) !<
-  real, intent(inout) :: evapb (ilg) !<
   real, intent(inout) :: wtrg  (ilg) !<
   real, intent(inout) :: qlwavg(ilg) !<
   real, intent(inout) :: gt    (ilg) !<
@@ -1449,11 +1448,12 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
     evap(i)=evap(i)+rhow* &
             (fcs(i)*(evapcs(i)+evpcsg(i)) + fgs(i)*evapgs(i) + &
              fc (i)*(evapc (i)+evapcg(i)) + fg (i)*evapg(i))
-    if (evppot(i)/=0.0) then
-      evapb(i)=evap(i)/evppot(i)
-    else
-      evapb(i)=0.0
-    end if
+    ! Currently un-used
+    ! if (evppot(i)/=0.0) then
+    !  evapb(i)=evap(i)/evppot(i)
+    !else
+    !  evapb(i)=0.0
+    !end if
     if ((fcs(i)+fc(i))>1.0e-5) then
       tac(i)=(fcs(i)*taccs(i)+fc(i)*tacco(i))/(fcs(i)+fc(i))
       qac(i)=(fcs(i)*qaccs(i)+fc(i)*qacco(i))/(fcs(i)+fc(i))

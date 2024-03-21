@@ -15,7 +15,7 @@
                     z0_momentum_rot, z0_heat_rot, qgrot, &
                     qgrow, cdm, cdml, cdmnl, &
                     fc, fg, fcs, fgs, bsfrac, smfrac, &
-                    fwatrow, fcanrow, prerow, rain, snow, gtrowl, snorowl, fnrol, &
+                    fwatrow, fcanrow, rain, snow, gtrowl, snorowl, fnrol, &
                     gustrol, zsnm, zspd, zspdso, zspdsbs, gtrowbs, ustarbs, &
                     radj,   dlonrow, arearow, jlat, il1, il2, ilg, iosic, &
                     kount,  gmt, savebeg, saverad, save3hr, sicn_crt, lstag)
@@ -60,7 +60,6 @@
   real, intent(in),    dimension(ilg)      :: dlonrow !< Variable description\f$[units]\f$
   !
   real, intent(in),    dimension(ilg)      :: gustrol !<
-  real, intent(in),    dimension(ilg)      :: prerow !<
   real, intent(in),    dimension(ilg)      :: rain !<
   real, intent(in),    dimension(ilg)      :: snow !<
 
@@ -103,7 +102,6 @@
   real    :: swmod
   real,   dimension(ilg) :: cdh !<
   real,   dimension(ilg) :: depbrox !<
-  real,   dimension(ilg) :: efrow !<
   real,   dimension(ilg) :: hflrol !<
   real,   dimension(ilg) :: sfctrow !< 2m temperature
   real,   dimension(ilg) :: sfctdrow !< 2m dew point temperature
@@ -342,7 +340,7 @@
   !
   call classi(vpdrow, tadprow, padrrow, rhoarow, rhsirow, &
               rpcprow, trpcrow, spcprow, tspcrow, &
-              tsrow, qsrow, prerow, rain, snow, pressg, &
+              tsrow, qsrow, pa%pcprol, rain, snow, pressg, &
               ipcp, ilg, il1, il2)
   !
   if (.not. phys_options%isnoalb) then
@@ -412,41 +410,40 @@
   !     * land component.
   !***********************************************************************
   !
-  call sfcproc_land(pa, hfsrol, hflrol, qfsrol, cdmrot, cdhrot,                &
-                    z0_momentum_rot, z0_heat_rot, qgrot,                       &
-                    qgrow,  cdh, cdm, efrow, fc, fg, fcs, fgs,                 &
-                    sfctrow, sfctdrow, sfcqrow, sfcurow, sfcvrow, sfchrow,     &
-                    znrol, zsnm, uref, vref, zspd, zspdsbs, ustarbs, gustrol,  &
-                    smlt, gtrowbs, gtrowl, snorowl, co2row, bsfrac, smfrac,    &
-                    prerow,  fcanrow, tsrow, qsrow, zref, zref, pressg,        &
-                    radj, arearow, dlonrow, depbrox, vddprox, vdsfrox,         &
-                    zdmrow, zdhrow, vpdrow, tadprow, padrrow, rhoarow,         &
-                    rhsirow, rpcprow, trpcrow, spcprow, tspcrow, fnrol, cdml,  &
-                    lfsdbrot, lfsfbrot, lfssbrot, asvdrot, asidrot,            &
-                    kstart, kount, gmt, delt, iday, il1, il2, jlat,            &
-                    islfd, izref, ials, savebeg, saverad, save3hr,             &
+  call sfcproc_land(pa, hfsrol, hflrol, qfsrol, cdmrot, cdhrot,               &
+                    z0_momentum_rot, z0_heat_rot, qgrot,                      &
+                    qgrow,  cdh, cdm, fc, fg, fcs, fgs, znrol,                &
+                    sfctrow, sfctdrow, sfcqrow, sfcurow, sfcvrow, sfchrow,    &
+                    zsnm, uref, vref, zspd, zspdsbs, ustarbs, gustrol,        &
+                    smlt, gtrowbs, gtrowl, snorowl, co2row, bsfrac, smfrac,   &
+                    fcanrow, tsrow, qsrow, zref, zref, pressg,                &
+                    radj, arearow, dlonrow, depbrox, vddprox, vdsfrox,        &
+                    zdmrow, zdhrow, vpdrow, tadprow, padrrow, rhoarow,        &
+                    rhsirow, rpcprow, trpcrow, spcprow, tspcrow, fnrol, cdml, &
+                    lfsdbrot, lfsfbrot, lfssbrot, asvdrot, asidrot,           &
+                    kstart, kount, gmt, delt, iday, il1, il2, jlat,           &
+                    islfd, izref, ials, savebeg, saverad, save3hr,            &
                     zsnmin, zsnmax1, zsnmax2, reff0_land)
   !
   !***********************************************************************
   !     * lakes component.
   !***********************************************************************
   !
-  call sfcproc_lake(pa, hfsrol, hflrol, qfsrol, cdmrot, cdhrot,                 &
-                    z0_momentum_rot, z0_heat_rot, qgrot,                        &
-                    qgrow, cdh, cdm, efrow, zdmrow, zdhrow, depbrox,            &
-                    sfctrow, sfctdrow, sfcqrow, sfcurow, sfcvrow, sfchrow,      &
-                    znrol, smlt, uref, vref, tsrow, qsrow, zref, zref, pressg,  &
-                    padrrow, rhoarow, rhsirow, rpcprow, trpcrow, spcprow, tspcrow, &
-                    prerow, lfsdbrot, lfsfbrot, lfssbrot, asvdrot, asidrot,     &
-                    radj, reff0_land, jlat, islfd, izref, ials, &
+  call sfcproc_lake(pa, hfsrol, hflrol, qfsrol, cdmrot, cdhrot,                &
+                    z0_momentum_rot, z0_heat_rot, qgrot,                       &
+                    qgrow, cdh, cdm, zdmrow, zdhrow, depbrox,                  &
+                    sfctrow, sfctdrow, sfcqrow, sfcurow, sfcvrow, sfchrow,     &
+                    znrol, smlt, uref, vref, tsrow, qsrow, zref, zref, pressg, &
+                    padrrow, rhoarow, rhsirow, rpcprow, trpcrow, spcprow,      &
+                    tspcrow, lfsdbrot, lfsfbrot, lfssbrot, asvdrot, asidrot,   &
+                    radj, reff0_land, jlat, islfd, izref, ials,                &
                     zsnmin, zsnmax1, zsnmax2, il1, il2, delt, savebeg, saverad)
   !***********************************************************************
   !     * water/ice component.
   !***********************************************************************
   !
-  call sfcproc_water(pa, hfsrol, hflrol, qfsrol, cdmrot, cdhrot,                  &
-                     z0_momentum_rot, z0_heat_rot, qgrot,                         &
-                     qgrow, cdh, cdm, efrow, prerow, snow, fwatrow,               &
+  call sfcproc_water(pa, hfsrol, hflrol, qfsrol, cdmrot, cdhrot, z0_momentum_rot, &
+                     z0_heat_rot, qgrot, qgrow, cdh, cdm, snow, fwatrow,          &
                      sfctrow, sfctdrow, sfcqrow, sfcurow, sfcvrow, sfchrow,       &
                      znrol, smlt, tref, uref, vref, zspd, gustrol, tsrow, qsrow,  &
                      zref, zref, pressg, depbrox, zdmrow, zdhrow, rhsirow,        &

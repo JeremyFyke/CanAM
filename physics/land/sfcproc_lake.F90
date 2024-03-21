@@ -6,11 +6,11 @@
 
   subroutine sfcproc_lake(pa, hfsrol, hflrol, qfsrol, cdmrot, cdhrot,                  &
                           z0_momentum_rot, z0_heat_rot, qgrot,                         &
-                          qgrow, cdhrow, cdmrow, efrow, zdmrow, zdhrow, depbrox,       &
+                          qgrow, cdhrow, cdmrow, zdmrow, zdhrow, depbrox,              &
                           sfctrow, sfctdrow, sfcqrow, sfcurow, sfcvrow, sfchrow, znrol,&
                           smltrol, ulrow, vlrow, tarow, qarow, zrfmrow, zrfhrow,       &
                           presrow, padrrow, rhoarow, rhsirow, rpcprow, trpcrow,        &
-                          spcprow, tspcrow, prerow, lfsdbrot, lfsfbrot, lfssbrot,      &
+                          spcprow, tspcrow, lfsdbrot, lfsfbrot, lfssbrot,              &
                           asvdrot, asidrot, radj, reff0, jlat, islfd, izref, ials,     &
                           zsnmin, zsnmax1, zsnmax2, il1, il2, delt, savebeg, saverad)
   !
@@ -45,7 +45,6 @@
   real, intent(inout), dimension(ilg) :: hfsrol !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: hflrol !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: qfsrol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: efrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: qgrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: sfctrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: sfctdrow !< Variable description\f$[units]\f$
@@ -77,7 +76,6 @@
   real, intent(in),    dimension(ilg)  :: vlrow !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg)  :: tarow !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg)  :: qarow !< Variable description\f$[units]\f$
-  real, intent(in),    dimension(ilg)  :: prerow !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg)  :: presrow !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg)  :: zrfmrow !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg)  :: zrfhrow !< Variable description\f$[units]\f$
@@ -175,7 +173,6 @@
   real, dimension(ilgm) :: qfsgat !<
   real, dimension(ilgm) :: qfxgat !<
   real, dimension(ilgm) :: petgat !<
-  real, dimension(ilgm) :: efgat !<
   real, dimension(ilgm) :: qggat !<
   real, dimension(ilgm) :: alswgat !<
   real, dimension(ilgm) :: allwgat !<
@@ -309,7 +306,7 @@
     !
     cdhgat=0.  ; cdmgat=0.  ; hfsgat=0.  ; tfxgat=0.  ; qfsgat=0.
     z0_momentum_gat=0.      ; z0_heat_gat=0.
-    qfxgat=0.  ; hflgat=0.  ; efgat=0.   ; qggat=0.   ; rofgat=0.
+    qfxgat=0.  ; hflgat=0.  ; qggat=0.   ; rofgat=0.
     sfctgat=0. ; sfctdgat = 0. ; sfcugat=0. ; sfcvgat=0. ; sfcqgat=0. ; sfchgat=0.
     salbgat=0. ; csalgat=0. ; emisgat=0. ; pregat=0.
     smltgat=0. ; drgat=0.   ; zngat=0.   ; depbgat=0. ; fngat=0.
@@ -363,7 +360,7 @@
                zrfmrow,zrfhrow,zdmrow,zdhrow,rpcprow, &
                trpcrow,spcprow,tspcrow,rhsirow,radj, &
                asvdrot,asidrot,lfsdbrot,lfsfbrot,lfssbrot, &
-               pa%refrot,pa%bcsnrot,depbrox, prerow)
+               pa%refrot,pa%bcsnrot,depbrox,pa%pcprol)
 !
         flx_skin_gat=0.
         if (phys_options%relax_lake == 1) then ! perform nudging
@@ -413,7 +410,7 @@
               cdhgat,  cdmgat, z0_momentum_gat, z0_heat_gat, &
               hfsgat,  tfxgat, &
               hflgat,  qfsgat,  qfxgat,  petgat, &
-              efgat,   gtgat,   qggat,   drgat,   tcsngat, gsnogat, &
+              gtgat,   qggat,   drgat,   tcsngat, gsnogat, &
               sfctgat, sfctdgat, sfcugat, sfcvgat, sfcqgat, sfchgat, &
               qlwavg,  alswgat, allwgat, &
               fsgggat, flgggat, hfsggat, hflggat, hmfggat, hfcggat, &
@@ -471,11 +468,21 @@
         else where
           zngat (1:nmk)=0.
         end where
-        where (zngat(1:nmk) > zsnmin)
-          tzsgat(1:nmk)=abs(-1./tcsngat(1:nmk)*gsnogat(1:nmk))
-        else where
-          tzsgat(1:nmk)=0.
-        end where
+        
+        do k = 1, nmk
+           if (zngat(k) > zsnmin) then
+           ! Update thermal properties
+              if (rhongat(k) < 156.0) then
+                 tcsngat(k) = 0.234e-3*rhongat(k)+0.023
+              else
+                 tcsngat(k) = 3.233e-6*rhongat(k)*rhongat(k)-1.01e-3* &
+                              rhongat(k)+0.138
+              end if
+              tzsgat(k)=abs(-1./tcsngat(k)*gsnogat(k))
+           else
+              tzsgat(k)=0.0
+           end if
+        end do
 
         gcmin=-1.5
         gcmax=-0.5
@@ -536,7 +543,6 @@
         hflrol (ik)   = hflrol (ik)+hflgat (k)*farea
         qfsrol (ik)   = qfsrol (ik)+qfsgat (k)*farea
         pa%qfxrow(ik) = pa%qfxrow (ik)+qfxgat (k)*farea
-        efrow  (ik)   = efrow  (ik)+efgat  (k)*farea
         qgrow  (ik)   = qgrow  (ik)+qggat  (k)*farea
         sfctrow(ik)   = sfctrow(ik)+sfctgat(k)*farea
         sfctdrow(ik)  = sfctdrow(ik)+sfctdgat(k)*farea

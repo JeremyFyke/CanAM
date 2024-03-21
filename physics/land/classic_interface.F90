@@ -4,7 +4,7 @@
 !! @author E. Chan
 !
 subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
-                             qgrot, qgrow, cdhrow, cdmrow, efrow,             &
+                             qgrot, qgrow, cdhrow, cdmrow,                    &
                              fcrol, fgrol, fcsrol, fgsrol,                    &
                              sfctrow, sfcqrow, sfcurow, sfcvrow, sfchrow,     &
                              znrol, hmfnrol, ilmorow, uerow,                  &
@@ -12,7 +12,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
                              dlonrow, bsfrac, smfrac, gtrowl, snorowl, fnrol, &
                              vmodsbs, gtrowbs, ustarbs, cdml,                 &
                              fcanrow, lnz0row, tarow, qarow,                  & 
-                             zrfmrow, zrfhrow, prerow, smltrol, presrow,      & 
+                             zrfmrow, zrfhrow, smltrol, presrow,              & 
                              radj, arearow, depbrow, zdmrow, zdhrow, zbldrow, &
                              vpdrow, tadprow, padrrow, rhoarow, rhsirow,      &
                              rpcprow, trpcrow, spcprow, tspcrow,              &
@@ -90,7 +90,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   real, intent(in), dimension(ilg) :: tarow   !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: qarow   !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: presrow !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: prerow  !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: dlonrow !< Variable description\f$[units]\f$
 
   real, intent(in), dimension(ilg) :: vmodl   !< Variable description\f$[units]\f$
@@ -125,7 +124,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   real, intent(inout), dimension(ilg) :: hfsrol  !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: hflrol  !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: qfsrol  !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: efrow   !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: qgrow   !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: sfctrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: sfcurow !< Variable description\f$[units]\f$
@@ -378,7 +376,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   
     clr%tarow(il1:il2)   = tarow(il1:il2)                         !< real, dimension(:) : 
     clr%qarow(il1:il2)   = qarow(il1:il2)                         !< real, dimension(:) : 
-    clr%prerow(il1:il2)  = prerow(il1:il2)                        !< real, dimension(:) : surface precipitation rate \f$[kg m^{-2} s^{-1} ]\f$ 
+    clr%prerow(il1:il2)  = pa%pcprol(il1:il2)                     !< real, dimension(:) : total surface precipitation rate \f$[kg m^{-2} s^{-1} ]\f$ 
     clr%presrow(il1:il2) = presrow(il1:il2)                       !< real, dimension(:) : 
     clr%radjrow(il1:il2) = radj(il1:il2)                          !< real, dimension(:) : latitude of grid cell (positive north of equator) [rad] 
     
@@ -1269,7 +1267,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     do k=1,nml
       ilk = ilmos(k)
       jlk = jlmos(k)
-      farea=pa%farerot(ilk,jlk)
+      farea = pa%farerot(ilk,jlk)
       znrol  (ilk) = znrol  (ilk) + clg%zsnow(k)*farea
       smltrol(ilk) = smltrol(ilk) + smltgat(k)*farea
       cdhrow (ilk) = cdhrow (ilk) + clg%cdhgat (k)*farea
@@ -1279,7 +1277,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       hflrol (ilk) = hflrol (ilk) + clg%qevpgat(k)*farea
       qfsrol (ilk) = qfsrol (ilk) + clg%qfsgat (k)*farea
       pa%qfxrow (ilk) = pa%qfxrow (ilk) + clg%qfxgat (k)*farea
-      efrow  (ilk) = efrow  (ilk) + clg%efgat  (k)*farea
       qgrow  (ilk) = qgrow  (ilk) + clg%qggat  (k)*farea
       sfctrow(ilk) = sfctrow(ilk) + clg%sfctgat(k)*farea
       sfcurow(ilk) = sfcurow(ilk) + clg%sfcugat(k)*farea

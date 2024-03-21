@@ -11,11 +11,11 @@
 
  contains
  subroutine insemip3(pa, xrow, throw, qrow, hrow, pressg, zf, dp, depbrol,  &
-                     dshj, shj, shtj1, gtrowl, gtrowbs, ustarbs, snorowl, fcanrow,   &
-                     docem1, docem2, docem3, docem4, dbcem1, dbcem2,                 &
-                     dbcem3, dbcem4, dsuem1, dsuem2, dsuem3, dsuem4, ogpp,           &
-                     prerow, bsfrac, smfrac, fwatrow, fnrol, zspdso, zspdsbs, zsnm,  &
-                     iosic, iowat, irlic, iulak, radj,                                     &
+                     dshj, shj, shtj1, gtrowl, gtrowbs, ustarbs, snorowl, fcanrow, &
+                     docem1, docem2, docem3, docem4, dbcem1, dbcem2,               &
+                     dbcem3, dbcem4, dsuem1, dsuem2, dsuem3, dsuem4, ogpp,         &
+                     bsfrac, smfrac, fwatrow, fnrol, zspdso, zspdsbs, zsnm,        &
+                     iosic, iowat, irlic, iulak, radj,                             &
                      sicn_crt, saverad, isbeg, kount, dtadv, il1, il2, ilg)
 !
 !     * jul 30, 2018 - m.lazare.     remove non-transient cpp if blocks.
@@ -79,7 +79,6 @@
   real, intent(in)   , dimension(ilg)        :: ustarbs !<
   real, intent(in)   , dimension(ilg)        :: fnrol !<
   real, intent(in)   , dimension(ilg)        :: fwatrow !<
-  real, intent(in)   , dimension(ilg)        :: prerow !<
   real, intent(in)   , dimension(ilg)        :: zspdso !<
   real, intent(in)   , dimension(ilg)        :: zspdsbs !<
   real, intent(in)   , dimension(ilg)        :: zsnm !<
@@ -327,7 +326,7 @@
   end if
 !
   do il = il1, il2
-    zsoi(il)=merge(1., 0., prerow(il)>0.)
+    zsoi(il)=merge(1., 0., pa%pcprol(il) > 0.)
     zfor(il)=fcanrow(il,1)+fcanrow(il,2)
   end do
   do jk = 1, ilev

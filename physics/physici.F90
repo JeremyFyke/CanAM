@@ -763,7 +763,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,    &
   real,   dimension(ilg)              :: gtrowl !<
   real,   dimension(ilg)              :: snorowl !<
   real,   dimension(ilg)              :: fnrol !<
-  real,   dimension(ilg)              :: prerow !<
   real,   dimension(ilg)              :: gtrowbs !<
   real,   dimension(ilg)              :: ustarbs !<
   real,   dimension(ilg)              :: cdml !< drag coefficient for momentum over land \f$[unitless]\f$
@@ -1035,10 +1034,10 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,    &
   call thcal4 (tfrow, throw, phys_arrays%gtrow, &
                shj, shtj, shxkj, ilev, ilev+1, ilg, il1, il2)
   !
-  call convection(phys_arrays, throw, qrow, urow, vrow, xrow, pressg, tfrow, prerow, &
-                  dpog, dshj, shj, sgj, shtj, sgbj, rain, snow, rainls, depbrol,     &
-                  gustrol, utendcv, vtendcv, ozchm, hno3phs, nh3phs, nh4phs,         &
-                  il1, il2, delt, dtadv, jlat, kount, lstag,                         &
+  call convection(phys_arrays, throw, qrow, urow, vrow, xrow, pressg, tfrow,     &
+                  dpog, dshj, shj, sgj, shtj, sgbj, rain, snow, rainls, depbrol, &
+                  gustrol, utendcv, vtendcv, ozchm, hno3phs, nh3phs, nh4phs,     &
+                  il1, il2, delt, dtadv, jlat, kount, lstag,                     &
                   saverad, save3hr, ishf, msg)
 !
 ! =============================================================================
@@ -1076,7 +1075,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,    &
                pressg, hfsrol, qfsrol, cdmrot, cdhrot, z0_momentum_rot, &
                z0_heat_rot, qgrot, &
                qgrow, cdm, cdml, cdmnl, fc, fg, fcs, fgs, bsfrac, smfrac, &
-               fwatrow, fcanrow, prerow, rain, snow, gtrowl, snorowl, fnrol, &
+               fwatrow, fcanrow, rain, snow, gtrowl, snorowl, fnrol, &
                gustrol, zsnm, zspd, zspdso, zspdsbs, gtrowbs, ustarbs, &
                radj,   dlonrow, arearow, jlat, il1, il2, ilg, iosic, &
                kount,  gmt, savebeg, saverad, save3hr, sicn_crt, lstag)
@@ -1094,7 +1093,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,    &
                 dshj, shj, shtj1, gtrowl, gtrowbs, ustarbs, snorowl, fcanrow,  &
                 docem1, docem2, docem3, docem4, dbcem1, dbcem2,                &
                 dbcem3, dbcem4, dsuem1, dsuem2, dsuem3, dsuem4, ogpp,          &
-                prerow, bsfrac, smfrac, fwatrow, fnrol, zspdso, zspdsbs, zsnm, &
+                bsfrac, smfrac, fwatrow, fnrol, zspdso, zspdsbs, zsnm,         &
                 iosic, iowat, irlic, iulak,  radj,                             &
                 sicn_crt, saverad, isbeg, kount, dtadv, il1, il2, ilg)
   !

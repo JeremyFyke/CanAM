@@ -54,11 +54,6 @@
       isrf = 0
 #  include "phys_arrays.inc"
 
-      if (irst > phy_incfg_fields_nmax) then
-         write(*, *) "ERROR: Total number of enumerated restart fields greater than phy_incfg_fields "
-         call xit('PHY_INCFGS', -1)
-      end if
-      
       ! Add individual "sfrcrol tracer" fields to the restart list
       do nn = 1, ntrac
          write(zz2, '(i2.2)') nn
@@ -82,8 +77,17 @@
       end if
       
       ! Add the split lake temperature profiles
-      irst = irst + 1 ; phy_rstrt(irst)%olbl = "TLA1"
-      irst = irst + 1 ; phy_rstrt(irst)%olbl = "TLA2"
+      do nn = 1, 5
+         write(zz, '(Z1)') nn
+         irst = irst + 1 ; phy_rstrt(irst)%olbl = "TLA" // zz
+      end do
+      !irst = irst + 1 ; phy_rstrt(irst)%olbl = "TLA1"
+      !irst = irst + 1 ; phy_rstrt(irst)%olbl = "TLA2"
+      
+      if (irst > phy_incfg_fields_nmax) then
+         write(*, *) "ERROR: Total number of enumerated restart fields greater than phy_incfg_fields "
+         call xit('PHY_INCFGS', -1)
+      end if
       
       num_phy_restart_fields = irst + isrf
       

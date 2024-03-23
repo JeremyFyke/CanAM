@@ -3,7 +3,7 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine phystepinit(phys_arrays, ni, nk, trnch)
+subroutine phystepinit(phys_arrays, ni, trnch)
   use psizes_19
   use clip_boundary_values
   use times_mod,      only : kstart, kount, iday, gmt, lndcvr_mid_month_days
@@ -25,7 +25,6 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
   implicit none
 
   integer,                intent(in)    :: ni     !< Number of grid point (along x)
-  integer,                intent(in)    :: nk     !< Number of model vertical levels
   integer,                intent(in)    :: trnch  !< Latitude slice index
   type(phys_arrays_type), intent(inout) :: phys_arrays
 

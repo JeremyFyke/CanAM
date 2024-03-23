@@ -167,7 +167,7 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
 
   if (.not. debug_mem_l) vbus = 0.0
 
-  call phystepinit(phys_arrays, ni, nk, trnch)
+  call phystepinit(phys_arrays, ni, trnch)
 
   if (kount == 0) then
   ! Set the minimum concentration for the non-advected tracers

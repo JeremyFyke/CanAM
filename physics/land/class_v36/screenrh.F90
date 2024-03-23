@@ -82,9 +82,7 @@ subroutine screenrh(srh,stda,st,sq,pressg,fmask,ilg,il1,il2)
       temp_C = st(il) -tfrez
       fac_A= log(srh(il)) + (b * temp_C) / (a + temp_C)
       stda(il) = tfrez + a * fac_A / (b - fac_A)
-      if (stda(il) > st(il)) then
-        stda(il) = st(il) 
-      end if 
+      stda(il) = min(stda(il), st(il)) 
     end if
   end do
   !

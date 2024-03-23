@@ -395,7 +395,7 @@ IF_BLOCK_END
   MKARR1DN(eostrol,          eostpal,              ILG                   , OSTL, Climatological secondary organic aerosol emissions [kg/{m2-sec}]                       ,  p, 1, 0, )
 IF_BLOCK(options%transient_aerosol_emissions)
   MKARR2DN(fbbcrow,          fbbcpak,              ILG,LEVWF             , EWAL, Fraction of wildfire emissions by level [dimensionless]                                ,  p, 0, 1, )
-  MKARR2DN(fbbcrol,          fbbcpal,              ILG,LEVWF             , FWAL, Fraction of wildfire emissions by level [dimensionless]                                ,  p, 1, 0, IN=FBBC)
+  MKARR2DN(fbbcrol,          fbbcpal,              ILG,LEVWF             , FWAL, Fraction of wildfire emissions by level [dimensionless]                                ,  p, 1, 0, )
   MKARR2DN(fairrow,          fairpak,              ILG,LEVAIR            , EAIR, Fraction of aviation emissions by level [dimensionless]                                ,  p, 0, 1, )
   MKARR2DN(fairrol,          fairpal,              ILG,LEVAIR            , FAIR, Fraction of aviation emissions by level [dimensionless]                                ,  p, 1, 0, )
 IF_BLOCK(options%emists)

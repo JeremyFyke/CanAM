@@ -53,7 +53,6 @@ ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml diag_switches/xtrapla1=
 ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml diag_switches/xtrapla2=${xtrapla2:-.false.}
 
 ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml phys_options/relax_lake=${relax_lake:-0}
-${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml phys_options/cslm_mod=${cslm_mod:-.false.}
 ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml relax_cslm_param/lake_ref_year=${lake_ref_year:-2004}
 ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml relax_cslm_param/lake_param=${lake_param:-0}
 
@@ -127,8 +126,6 @@ if [ -L ${TASK_INPUT}/canam_gem_analysis_file ]; then
    echo " desire(-1,['^^','>>','^>','!!'])" >>dyn_fields.dir
    ${TASK_BIN}/editfst -s ${TASK_INPUT}/canam_gem_analysis_file -d ${TASK_OUTPUT}/gem_inrep/init.fst -i dyn_fields.dir
 
-   # Make the rest of the Physics fields available as the analysis file
-   #ln -s ${TASK_INPUT}/canam_gem_analysis_file ${TASK_OUTPUT}/analysis.fst
 fi
 
 # Create the 'extra_input' directory to contain additional forcing data such as the CTEM input fields,
@@ -169,10 +166,36 @@ if [ ${relax_lake} -gt 0 ] || [ ${lake_param} -gt 0 ] ; then
   mv lkn_data_file ${TASK_OUTPUT}/extra_input/
 fi
 
+${TASK_BIN}/editfst -s ${CANAM_GEM_ipemi_file} -d ${TASK_OUTPUT}/analysis.fst -i << EOF
+ desire(-1,['SPOT','ST01','ST02','ST03','ST04','ST06'])
+ desire(-1,['ST13','ST14','ST15','ST16','ST17'])
+ desire(-1,['ESCV','EHCV','ESEV','EHEV'])
+ desire(-1,['^^','>>','^>'])
+ end
+EOF
+
 # Add the Physics restart file to the "ANALYSIS" input, if using native GEM-format restart file
 if [[ "${CANAM_GEM_restart_file}" == "phy_fst_restart" ]] ; then
-  ${TASK_BIN}/editfst -s ${CANAM_GEM_phy_restart} -d ${TASK_OUTPUT}/analysis.fst -i 0 
+  if [[ -e ${CANAM_GEM_phy_restart} ]] ; then
+     ${TASK_BIN}/editfst -s ${CANAM_GEM_phy_restart} -d ${TASK_OUTPUT}/analysis.fst -i 0
+  fi
 fi
+
+# Prepare the "CLIMATO" file containing needed climatological input for CanAM-GEM
+#First extract the needed contents from the IPEMI file
+${TASK_BIN}/editfst -s ${CANAM_GEM_ipemi_file} -d ${TASK_OUTPUT}/canam_gem_climato.fst -i << EOF
+ desire(-1,['DMSL','EDML','OSTL','UZ0L','PDSL','FWAL','FAIR'])
+ desire(-1,['^^','>>','^>'])
+ end
+EOF
+
+#Then extract other climatologies from the old (T63-resolution) "CLIM" file
+${TASK_BIN}/editfst -s ${CANAM_GEM_clim_file} -d ${TASK_OUTPUT}/canam_gem_climato.fst -i << EOF
+ desire(-1,['TROL','LGT1'])
+ desire(-1,['H2OL','HNOL','NH3L','NH4L','NO3L','O3L','OHL','O3CL'])
+ desire(-1,['^^','>>','^>','!!'])
+ end
+EOF
 
 # Prepare lateral boundary conditions for RCM
 if [ -L ${TASK_INPUT}/canam_gem_bc_dir ]; then

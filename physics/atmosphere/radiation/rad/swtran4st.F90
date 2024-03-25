@@ -110,6 +110,8 @@
   ! in the larger loops.                 
   cumdtr = 0.0
   r8_cumdtr = r8_0d0
+  r8_reflt = r8_0d0
+  r8_trant = r8_0d0
   r8_tauc = real(tauc,8)
   r8_taug = real(taug,8)
   r8_taua = real(taua,8)

@@ -403,23 +403,12 @@ subroutine nlclmxtke(xrow, qh, th, p, z, zf, dshj, shxkj, &
               (dble(qint(il)) / dble(dsmix(il)) - dble(qt(il,l)))
         dqsum = dq1 + dq2
         if (dqsum + dble(qt(il,l)) < 0.0d0) then
-          call wrn('NLCLMXTKE', -2)
+!          call wrn('NLCLMXTKE', -2)
           acort = - max(dble(qt(il,l)), 0.0d0) / dqsum
           acor1 = max(min(acor(il), acort), 0.0d0)
           acor(il) = (3.0d0 - 2.0d0 * acor1) * acor1 ** 3
         end if
         qtn (il) = real(dble(qt(il,l)) + acor(il) * dqsum)
-        if (qtn(il) <= 0. ) then
-           call wrn('NLCLMXTKE', -3)
-           write(*,*) 'dsmix, qt, weigh,qint,sqflx,dtfac', dsmix(il),qt(il,l),weigh(il),&
-                 qint(il), sqflx(il),dtfac(il)
-           write(*, *) 'qtn, dqsum, acor: ', qtn(il), dqsum, acor(il)
-           qtn(il) =  qt(il,l) + real(acor(il) * dqsum) + tiny(qt)
-           if (qtn(il) <= 0.) then
-              call wrn('NLCLMXTKE', -4)
-              write(*, *) 'qtn: ', qtn(il)
-           end if
-        end if
         qtn(il)  = max(qtn(il),0.)
         !
         dz       =z   (il,l-1)-z  (il,l)
@@ -431,8 +420,9 @@ subroutine nlclmxtke(xrow, qh, th, p, z, zf, dshj, shxkj, &
         x(il)=0.
       end if
       !*gc
-      qtnef (il)=qtn (il)+(1.-weigh(il))*sqflx(il)*fcwgt(il,l)
-      hmnnef(il)=hmnn(il)+(1.-weigh(il))*shflx(il)*fcwgt(il,l)
+      qtnef (il) = qtn (il)+(1.-weigh(il))*sqflx(il)*fcwgt(il,l)
+      qtnef (il) = max(qtnef(il), 0.0)
+      hmnnef(il) = hmnn(il)+(1.-weigh(il))*shflx(il)*fcwgt(il,l)
       !*fc
     end do ! loop 525
     !

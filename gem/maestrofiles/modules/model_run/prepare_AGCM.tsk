@@ -140,7 +140,7 @@ source forcings_prep.sh
 mv canam_gem_forcings.fst ${TASK_OUTPUT}/extra_input/canam_gem_forcings.fst
 
 # Prepare Land cover input fields
-if [ $((10#$lndcvrmod)) == 12345  ] || [ ${run_start_year} == ${yyyy} ] ; then
+if [ $((10#$lndcvrmod)) == 12345  ] || [ ${run_start_year} == ${yyyy} ] || [[ "${CANAM_GEM_restart_file}" == "phy_fst_restart" ]] ; then
   source lndcvr_prep.sh
   cp lndcvr_file.fst ${TASK_OUTPUT}/extra_input/
 fi

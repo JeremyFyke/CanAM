@@ -10,15 +10,10 @@ subroutine toplw(shb,ptoit,ilev)
   !     *                         this model level) from simplified ones
   !     *                         above it.
   !
+  use psizes_19, only : lev1
   implicit none
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
-  integer :: istep
-  integer :: l
-  integer :: lwtop
-  real :: pfull
-  real :: pfull0
   real, intent(in) :: ptoit
-  real :: thresh
   !
   real, intent(in), dimension(ilev) :: shb !< Variable description\f$[units]\f$
   !==================================================================
@@ -34,19 +29,20 @@ subroutine toplw(shb,ptoit,ilev)
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
-
-  !
-  common /itoplw/ lwtop
+  integer :: istep
+  integer :: l
+  real :: pfull
+  real :: pfull0
   !
   !     * threshold in mbs.
   !
-  data thresh/0.99/
+  real, parameter :: thresh = 0.99
   !============================================================================
   !     * pressure in mbs of upper interface of top layer.
   !
   !
   pfull0 = 0.01 * ptoit
-  lwtop = 1
+  lev1 = 1
   !
   !     * if top layer below threshold, xit with lwtop=1. otherwise, calculate
   !     * layer index for which the top interface pressure first exceeds
@@ -57,14 +53,14 @@ subroutine toplw(shb,ptoit,ilev)
     do l = 1,ilev
       pfull = shb(l) * 1000.
       if (istep == 0 .and. pfull >= thresh) then
-        lwtop = l + 1
+        lev1 = l + 1
         istep = 1
       end if
     end do
   end if
   !
   return
-end
+end subroutine toplw
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

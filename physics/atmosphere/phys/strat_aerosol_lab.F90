@@ -5,8 +5,6 @@
 !
 subroutine strat_aerosol_lab(lsa,levsa,ivtau)
 
-  !     * dec 20/2016 - j. cole
-  !
   !     * defines level index values for input stratospheric aerosol fields.
 
   implicit none
@@ -52,3 +50,18 @@ end
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref strat_aerosol_lab_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="strat_aerosol_lab_change_log">Changelog for strat_aerosol_lab</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Dec. 20/2016</td>		<td>J. Cole</td>			<td>Initial commit											</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

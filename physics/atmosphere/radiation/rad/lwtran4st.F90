@@ -1,7 +1,6 @@
  subroutine lwtran4st (fut, fdt, slwf, tauc, omc, psi, fl, taual, taug, bf, bst, urbf, &
                        dbf, em0t, cld, nct, cut, itile, il1, il2, ilg, lay, lev, ntile)
 !
-!     * 2020.3 - j. li: lw four-stream + tilling
 !----------------------------------------------------------------------
 !     calculation of longwave radiative transfer using absorption
 !     approximation, but including corrections for scattering
@@ -332,3 +331,32 @@ enddo
 !
  return
  end subroutine lwtran4st
+
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref lwtran4st_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="lwtran4st_change_log">Changelog for lwtran4st</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>March ?, 2020</td>		<td>J.  Li</td>			<td>Lw four-stream + tilling</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>
+

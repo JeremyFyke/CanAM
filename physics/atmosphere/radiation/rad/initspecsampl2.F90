@@ -6,11 +6,6 @@
 subroutine initspecsampl2(nsample_sw, nsample_lw, tot_samples_sw, tot_samples_lw, &
                           nbs, nbl, maxng, ivers, lradforce, max_sam)
   !
-  ! apr 30/2012  - j.cole. new version for gcm16:
-  !                        add extra check, which requires passing
-  !                        in "IRADFORCE" and "MAX_SAM".
-  ! june 5, 2006 - j.cole. previous version initspecsampl.
-  !
   ! update subroutine so that the variable vers defines the level of noise
   ! to use: 1 -> high    (clds)
   !         2 -> medium  (spec)
@@ -198,3 +193,37 @@ end subroutine initspecsampl2
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!! Changes made before git 2018 and git version control can be found \ref initspecsampl2_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="initspecsampl2_change_log">Changelog for initspecsampl2</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>			<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 30/2012</td>		<td>J. Cole</td>		<td>New version for gcm16:											<br>
+!!									    Add extra check, which requires passing in "iradforce" and "max_sam".</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>June. 5, 2006</td>		<td>J. Cole</td>		<td>Previous version initspecsampl. Update subroutine so that the variable vers defines the level of noise
+!!									<ul><li>To use:													<br>
+!!										1 -> high    (clds) 											<br>
+!!										2 -> medium  (spec) 											<br>
+!!										3 -> low     (ref) 											<br>
+!!										The computational time increases dramatically going from 1 to 3.					<br>
+!!										Version 1 should (hopefully) be nearly as fast as the current code while 3 should be just able to 	<br>
+!!										complete one month in the wallclock time limit.								</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 14, 2005</td>		<td>J. Cole</td>		<td>This code generates the spectral sampling for each ig correlated k-distribution integration point within 		</br>
+!!									    each ib wavelength interval. 											<br>
+!!									    The sampling was determined by tests by Petri Raisanen. 								<br>
+!!									    For each interval ib the spectral sampling is generated first for the kgs points and then the kgsgh points.		<br>
+!!									    i.e., For the first band there are 7 values, 6 for kgs and 1 for kgsgh.						<br>
+!!									    Since for the kgsgh points clouds are ignored due to large gas optical thicknesses,					</br>
+!!									    the number of spectral samples is always 1.										<br>
+!!									    There is more advanced sampling to be done based on location, i.e., over land, over ocean,				<br>
+!!									    over snow, minimized error in atm. heating, surface forcing, etc.							</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

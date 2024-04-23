@@ -111,12 +111,13 @@ subroutine vfft3(a, trigs,ifax,inc,jump,n,lot,iisign)
   if (mod(n,2)==1) nx=n
   nblox = 1 + (lot - 1)/maxlot
   nvex  = lot - (nblox - 1)*maxlot
+  ierr = -1
   if (iisign/=-1) then
     !--------------------------------------------------------------------
     !     * iisign=+1, spectral to gridpoint transform
     !       -----------------------------------------
     istart=1
-    do nb=1,nblox
+    nblox_loop1: do nb=1,nblox
       ia=istart
       i=istart
       do j=1,nvex
@@ -136,7 +137,6 @@ subroutine vfft3(a, trigs,ifax,inc,jump,n,lot,iisign)
       !
       do k=1,nfax
         ifac=ifax(k+1)
-        ierr=-1
         if (igo==-1) then
           call rpassf3(work(1),work(la+1),a(ia),a(ia+ifac*la*inc),trigs, &
                       1,inc,nx,jump,nvex,n,ndim,ifac,la,ierr)
@@ -144,7 +144,7 @@ subroutine vfft3(a, trigs,ifax,inc,jump,n,lot,iisign)
           call rpassf3(a(ia),a(ia+la*inc),work(1),work(ifac*la+1),trigs, &
                       inc,1,jump,nx,nvex,n,ndim,ifac,la,ierr)
         end if
-        if (ierr/=0) go to 500
+        if (ierr /= 0) exit  nblox_loop1
         la=ifac*la
         igo=-igo
         ia=istart
@@ -178,87 +178,89 @@ subroutine vfft3(a, trigs,ifax,inc,jump,n,lot,iisign)
       !
       istart=istart+nvex*jump
       nvex=maxlot
-    end do ! loop 220
-    return
+    end do nblox_loop1
     !----------------------------------------------------------------------
     !     * iisign=-1, gridpoint to spectral transform
     !       -----------------------------------------
-  end if
-  istart=1
-  do nb=1,nblox
-    ia=istart
-    la=n
-    igo=+1
     !
-    do k=1,nfax
-      ifac=ifax(nfax+2-k)
-      la=la/ifac
-      ierr=-1
-      if (igo==-1) then
-        call qpassf3(work(1),work(ifac*la+1),a(ia),a(ia+la*inc),trigs, &
-                     1,inc,nx,jump,nvex,n,ndim,ifac,la,ierr)
-      else
-        call qpassf3(a(ia),a(ia+ifac*la*inc),work(1),work(la+1),trigs, &
-                     inc,1,jump,nx,nvex,n,ndim,ifac,la,ierr)
+  else
+    istart=1
+    nblox_loop2: do nb=1,nblox
+      ia=istart
+      la=n
+      igo=+1
+      !
+      do k=1,nfax
+        ifac=ifax(nfax+2-k)
+        la=la/ifac
+        ierr=-1
+        if (igo==-1) then
+          call qpassf3(work(1),work(ifac*la+1),a(ia),a(ia+la*inc),trigs, &
+                       1,inc,nx,jump,nvex,n,ndim,ifac,la,ierr)
+        else
+          call qpassf3(a(ia),a(ia+ifac*la*inc),work(1),work(la+1),trigs, &
+                       inc,1,jump,nx,nvex,n,ndim,ifac,la,ierr)
+        end if
+        if (ierr/=0) exit nblox_loop2
+        igo=-igo
+        ia=istart+inc
+      end do ! loop 340
+      !
+      !     if necessary, copy results back to a
+      !     ------------------------------------
+      if (mod(nfax,2)/=0) then
+        ibase=1
+        jbase=ia
+        do jj=1,nvex
+          i=ibase
+          j=jbase
+          do ii=1,n
+            a(j)=work(i)
+            i=i+1
+            j=j+inc
+          end do ! loop 350
+          ibase=ibase+nx
+          jbase=jbase+jump
+        end do ! loop 360
       end if
-      if (ierr/=0) go to 500
-      igo=-igo
-      ia=istart+inc
-    end do ! loop 340
-    !
-    !     if necessary, copy results back to a
-    !     ------------------------------------
-    if (mod(nfax,2)/=0) then
-      ibase=1
-      jbase=ia
-      do jj=1,nvex
-        i=ibase
-        j=jbase
-        do ii=1,n
-          a(j)=work(i)
-          i=i+1
-          j=j+inc
-        end do ! loop 350
-        ibase=ibase+nx
-        jbase=jbase+jump
-      end do ! loop 360
-    end if
-    !
-    !     shift a(0) & fill in zero imag parts
-    !     ------------------------------------
-    ix=istart
-    do j=1,nvex
-      a(ix)=a(ix+inc)
-      a(ix+inc)=0.0
-      ix=ix+jump
-    end do ! loop 380
-    if (mod(n,2)/=1) then
-      iz=istart+(n+1)*inc
+      !
+      !     shift a(0) & fill in zero imag parts
+      !     ------------------------------------
+      ix=istart
       do j=1,nvex
-        a(iz)=0.0
-        iz=iz+jump
-      end do ! loop 390
-    end if
-    !
-    istart=istart+nvex*jump
-    nvex=maxlot
-  end do ! loop 410
-  return
+        a(ix)=a(ix+inc)
+        a(ix+inc)=0.0
+        ix=ix+jump
+      end do ! loop 380
+      if (mod(n,2)/=1) then
+        iz=istart+(n+1)*inc
+        do j=1,nvex
+          a(iz)=0.0
+          iz=iz+jump
+        end do ! loop 390
+      end if
+      !
+      istart=istart+nvex*jump
+      nvex=maxlot
+    end do nblox_loop2
+  end if
   !-------------------------------------------------------------------
   !     * error messages
-  !       --------------
-500 continue
-  if (ierr==1) then
-    write(6,520) nvex
-    520   format('0VECTOR LENGTH =',i4,', GREATER THAN MAXLOT')
-  else if (ierr==2) then
-    write(6,540) ifac
-    540   format('0FACTOR =',i3,', NOT CATERED FOR')
-  else if (ierr==3) then
-    write(6,560) ifac
-    560   format('0FACTOR =',i3,', ONLY CATERED FOR IF LA*IFAC=N')
+  !      --------------
+  if (ierr > 0) then
+     if (ierr==1) then
+       write(6,520) nvex
+       520   format('0VECTOR LENGTH =',i4,', GREATER THAN MAXLOT')
+     else if (ierr==2) then
+       write(6,540) ifac
+       540   format('0FACTOR =',i3,', NOT CATERED FOR')
+     else if (ierr==3) then
+       write(6,560) ifac
+       560   format('0FACTOR =',i3,', ONLY CATERED FOR IF LA*IFAC=N')
+     end if
+
+     call xit('VFFT3', -1)
   end if
-  call xit('VFFT3',-1)
 
   return
 end subroutine vfft3

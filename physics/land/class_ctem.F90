@@ -6,7 +6,7 @@
 
 subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                        hfsrot, cdmrot, cdhrot, z0_momentum_rot, z0_heat_rot, &
-                       qgrot,  qfsrot, &
+                       qgrot,  qfsrot, hflrot, &
                        qgrow,  cdhrow, cdmrow, &
                        efrow, gsnorow, &
                        rof3hrol, &
@@ -102,7 +102,6 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                        kstart, kount, gmt, delt, iday, il1, il2, jlat, &
                        savebeg,saverad,save3hr, &
                        asvdrot, asidrot, zsnmin, zsnmax1, zsnmax2, reff0_land, &
-                       pregat, & ! used in lakes/oceans components ...
   !
   ! For gas-phase chemistry, if needed:
                        vddprow, vdsfrow, switch_gas_chem, &
@@ -122,6 +121,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   use classw_mod,      only : classw
   use phys_consts,     only : daylnt
   use hydcon,          only : rhow, rhoice, clhmlt, tcsand
+  use ctem_time,       only : month, lndcvryr2, c_clim_time
   use chem_params_mod, only : nvdep
   use vdep_mod,        only : vdep2
   !
@@ -198,6 +198,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(inout), dimension(ilg,im) :: z0_momentum_rot  !< tiled surface roughness for momentum \f$[m]\f$
   real, intent(inout), dimension(ilg,im) :: z0_heat_rot  !< tiled surface roughness for momentum \f$[m]\f$
   real, intent(inout), dimension(ilg,im) :: qgrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,im) :: hflrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,im) :: hfsrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,im) :: qfsrot !< Variable description\f$[units]\f$
   !
@@ -213,22 +214,22 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   !
   !     * grid-averaged versions of land surface prognostic variables (output).
   !
-  real, intent(inout), dimension(ilg,ignd) :: tgrow !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,ignd) :: tgrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ignd) :: gflxrow !< Variable description\f$[units]\f$
   !
-  real, intent(inout), dimension(ilg) :: zpndrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: tbasrow !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg) :: zpndrow !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg) :: tbasrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: anrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: tnrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: rhonrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: snorow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: gtrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: tvrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: wvlrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: wvfrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: ttrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: mvrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: wsnorow !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg) :: tvrow !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg) :: wvlrow !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg) :: wvfrow !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg) :: ttrow !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg) :: mvrow !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg) :: wsnorow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: refrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: bcsnrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: emisrow !< Variable description\f$[units]\f$
@@ -376,10 +377,10 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(inout), dimension(ilg) :: wtrnrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: wtrgrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: drrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: wtabrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: ilmorow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: uerow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: hblrow !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg) :: wtabrow !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg) :: ilmorow !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg) :: uerow !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg) :: hblrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: fnrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: hmfnrol !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: znrol !< Variable description\f$[units]\f$
@@ -397,18 +398,18 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   !
   !     * arrays used for output and display purposes.
   !
-  real, intent(inout), dimension(ilg,ignd)    :: wgfrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ignd)    :: wglrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ignd)    :: dzgrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ignd)    :: porgrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ignd)    :: fcaprow !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,ignd)    :: wgfrow !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,ignd)    :: wglrow !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,ignd)    :: dzgrow !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,ignd)    :: porgrow !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,ignd)    :: fcaprow !< Variable description\f$[units]\f$
   !
   real, intent(inout), dimension(ilg) :: rof3hrol !< Variable description\f$[units]\f$
   !
   !     * arrays used for other purposes in physics.
   !
-  real, intent(inout), dimension(ilg,icanp1)  :: fcanrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,icanp1)  :: lnz0row !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,icanp1)  :: fcanrow !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,icanp1)  :: lnz0row !< Variable description\f$[units]\f$
 
   real, intent(inout), dimension(ilg) :: fvgrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: fvnrow !< Variable description\f$[units]\f$
@@ -432,9 +433,9 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(inout), dimension(ilg,ntld,ican,ignd) :: rmatcrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ntld,ictem,ignd) :: rtctmrot !< Variable description\f$[units]\f$
 
-  real, intent(inout), dimension(ilg,ntld,icanp1) :: cfcanrot !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ntld,icanp1) :: calvcrot !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ntld,icanp1) :: calicrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ican) :: cfcanrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ican) :: calvcrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntld,ican) :: calicrot !< Variable description\f$[units]\f$
 
   real, intent(inout), dimension(ilg,ntld,ican) :: ailcrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ntld,ican) :: paicrot !< Variable description\f$[units]\f$
@@ -589,7 +590,6 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(in), dimension(ilg) :: tspcrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: rhsirow !< Variable description\f$[units]\f$
   !
-  real, intent(inout), dimension(ilgm) :: pregat !<
 
   integer, intent(in)    :: ictemmod !< Variable description\f$[units]\f$
 
@@ -656,6 +656,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, dimension(ilgm) :: refgat !<
   real, dimension(ilgm) :: bcsngat !<
   real, dimension(ilgm) :: emisgat !<
+  real, dimension(ilgm) :: pregat !<
 
   real, dimension(ilgm,nbs) :: csalgat !< Variable description\f$[units]\f$
   real, dimension(ilgm,nbs) :: salbgat !< Variable description\f$[units]\f$
@@ -1202,7 +1203,6 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real :: ailcgsgat(ilgm,ictem) !<
   real :: fcancggat(ilgm,ictem) !<
   real :: fcancsgat(ilgm,ictem) !<
-#include "ctem_time.h"
   !
   !     * additional control switches. "IDISP" controls whether a canopy
   !     * displacement height is used in determining surface roughness
@@ -2179,7 +2179,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                  ttrot,  mvrot,  tacrot, qacrot, wsnorot, &
                  refrot, bcsnrot,emisrot,salbrot,csalrot, &
                  cdmrot, cdhrot, z0_momentum_rot, z0_heat_rot,    &
-                 qgrot,  hfsrot, qfsrot, fnrot, ilmos,jlmos, &
+                 qgrot,  hfsrot, qfsrot, fnrot, hflrot, ilmos, jlmos, &
                  nml,ilg,ntld,im,ilgm,ignd,ican,ican+1,nbs, &
                  tggat,  thlqgat,thicgat,tsfsgat,tpndgat, &
                  zpndgat,tbasgat,angat,  tngat,  rhongat, &
@@ -2187,7 +2187,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                  ttgat,  mvgat,  tacgat, qacgat, wsnogat, &
                  refgat, bcsngat,emisgat,salbgat,csalgat, &
                  cdmgat, cdhgat, z0_momentum_gat, z0_heat_gat,   &
-                 qggat,  hfsgat, qfsgat, fngat)
+                 qggat,  hfsgat, qfsgat, fngat, hflgat)
     !
     call ctems (rmatcrot,rtctmrot, &
                 ailcrot,paicrot,slaicrot, &
@@ -2227,19 +2227,6 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                 ailcbgat,bmasvgat,veghgat,rootdgat, &
                 cveggat,cdebgat,chumgat,fcolgat, &
                 prefgat,newfgat)
-!
-!   * zero out urban fields for {cfcan,calvc,calic}.
-!   * these are always zero **for now**.
-!   * note: remove this restriction and gather/scatter over
-!   *       icanp1 when vivek has urban in ctem !! !! !
-!
-    do m=1,ntld
-      do i=1,ilg
-        cfcanrot(i,m,icanp1)=0.
-        calvcrot(i,m,icanp1)=0.
-        calicrot(i,m,icanp1)=0.
-      end do
-    end do
     !=================================================================
     !        * final post-processing section common to all land tiles.
     !

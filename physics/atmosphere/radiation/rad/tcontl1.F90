@@ -5,10 +5,6 @@
 !
 subroutine tcontl1(taug, coef1, coef2, s, dp, dip, dt, lc, inpt, &
                    mcont, gh, il1, il2, ilg, lay)
-  !
-  !     * may 05,2006 - m.lazare. new version for gcm15e:
-  !     *                         - implement rpn fix for inpt.
-  !     * apr 25,2003 - j.li.     previous version tcontl for gcm15d.
   !----------------------------------------------------------------------c
   !     infrared water vapor continuum, coef1 is the coefficient for     c
   !     self, coef2 is the coefficient for foreign. the continuum only   c
@@ -152,3 +148,21 @@ end
 !! foreign, in COEF1(5,5,4) and COEF2(5,5,4), the first index is for
 !! the polynomial fit, the second is for the different H2O/CO2 rate,
 !! and the third is for vertical level.
+!!
+!! Changes made before git 2018 and git version control can be found \ref tcontl1_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="tcontl1_change_log">Changelog for tcontl1</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May. 05,2006</td>		<td>M. Lazare</td>			<td>New version for gcm15e:									<br>
+!!									    <ul><li>Implement rpn fix for inpt.									</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 25,2003</td>		<td>J. Li</td>				<td>Previous version tcontl for gcm15d.								</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

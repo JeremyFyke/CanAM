@@ -5,13 +5,6 @@
 !
 subroutine rdsdry(snow,tsnow,zsnow,tzsnow,rhosno,reff, &
                   gcrow,reff0,delt,ilg,il1,il2,gcmin,gcmax)
-  !
-  !     * feb 22/2017 - s.kharin, m.lazare. modified to eliminate
-  !     *               POSSIBILITY OF NAN'S DEVELOPING DUE TO
-  !     *               code reorganizing with more aggressive
-  !     *               optimization levels.
-  !     * aug 22/2013 - m.namazi, k.vonsalzen, m.lazare.
-
   implicit none
 
   !     * integer :: constants.
@@ -1786,3 +1779,21 @@ end
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref rdsdry_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="rdsdry_change_log">Changelog for rdsdry</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 22/2017</td>		<td>S. Kharin, M. Lazare</td>		<td>Modified to eliminate possibility of nan's developing due to code reorganizing with more 	<br>
+!!										    aggressive optimization levels.								</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Aug. 22/2013</td>		<td>M. Namazi, K. von Salzen, M. Lazare</td>												<td></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

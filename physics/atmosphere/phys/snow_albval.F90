@@ -16,15 +16,10 @@ subroutine snow_albval(albdif, & ! output
                        ilg, &
                        nbnd)
   !
-  !     * feb 10/2015 - j.cole. new version for gcm18:
-  !                             - nbc increased from 12 to 20.
-  !                               therefor lbc_conc data statement
-  !                               changed accordingly.
-  !     * jan 24/2013 - j.cole. previous version for gcm17:
-  !                    - computes the direct and diffuse snow albedo
-  !                      using lookup table and current snow conditions.
-  !
-
+  use surface_albedo_data, only: nbc, nswe, nreff => nsgs, nsmu, nsalb => nsfa, &
+                                 nbnd_lut => nbnd, &
+                                 albdif_lut => albdif, albdir_lut => albdir, &
+                                 snow_alb_lut_init
   implicit none
 
   !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -118,16 +113,6 @@ subroutine snow_albval(albdif, & ! output
 
   integer :: mvidx
 
-  !
-  ! constants
-  !
-  integer, parameter :: nsmu = 10
-  integer, parameter :: nsalb    = 11
-  integer, parameter :: nbc      = 20
-  integer, parameter :: nreff    = 10
-  integer, parameter :: nswe     = 11
-  integer, parameter :: nbnd_lut = 4
-
   !ignoreLint(6)
   real, parameter :: lsalb (nsalb) = (/0.0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1.0/)
   real, parameter :: lsmu(nsmu) = (/0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1.0/)
@@ -135,13 +120,6 @@ subroutine snow_albval(albdif, & ! output
   real, parameter :: lswe(nswe) = (/0.1,0.25,0.65,1.7,4.4,12.0,30.0,75.0,200.0,500.0,5000.0/)
   real, parameter :: lbc_conc(nbc) = (/0.0,1.0,5.0,10.0,50.0,100.0,500.0,1000.0,5000.0,10000.0,50000.0,100000.0, &
                                      250000.0,500000.0,750000.0,1000000.0,2500000.0,5000000.0,7500000.0,10000000.0/)
-
-  real, dimension(nbc,nswe,nreff,nsmu,nsalb,nbnd_lut) :: albdif_lut
-  real, dimension(nbc,nswe,nreff,nsmu,nsalb,nbnd_lut) :: albdir_lut
-
-  integer :: snow_alb_lut_init
-
-  common /snowalblut/ albdif_lut,albdir_lut,snow_alb_lut_init
 
   ! abort if the lut has not been read in
   if (snow_alb_lut_init /= 1) then
@@ -286,7 +264,7 @@ subroutine snow_albval(albdif, & ! output
   end do                    ! ib
 
   return
-end
+end subroutine snow_albval
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
@@ -299,3 +277,23 @@ end
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref snow_albval_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="snow_albval_change_log">Changelog for snow_albval</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 10/2015</td>		<td>J. Cole</td>			<td>New version for gcm18:										<br>
+!!									    <ul><li>nbc increased from 12 to 20. 									<br>
+!!										    Therefore lbc_conc data statement changed accordingly.						</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jan. 24/2013</td>		<td>J. Cole</td>			<td>Previous version for gcm17:										<br>
+!!									    <ul><li>Computes the direct and diffuse snow albedo using lookup table and current snow conditions.		</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

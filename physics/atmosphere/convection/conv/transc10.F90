@@ -1,62 +1,17 @@
 !> \file
 !> \brief Brief description of the routine purpose.
 !!
-!! @author Routine author name(s)
+!! @author Norman McFarlane, John Scinocca, Carsten Abraham
 !
 
-subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
-                     ishall, lalma, mb, pressg, pcp, dt, ilev, ilevm, ilg,    &
-                     ilgg, il1, il2, msg, msgg, ntrac, neqp, ntra_cnv,        &
-                     inh3, ihno3, io3, ico2, switch_pla, phsrow, cscbrol,     &
-                     bcsrow, tcsrow, cvmc, smct, cqfxrow, chfxrow, sclf,      &
+subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,          &
+                     ishall, lalma, mb, pressg, pcp, dt, ilev, ilevm, ilg,      &
+                     ilgg, il1, il2, msg, msgg, ntrac, neqp, ntra_cnv,          &
+                     inh3, ihno3, io3, ico2, switch_pla, phsrow, cscbrol,       &
+                     bcsrow, tcsrow, cvmc, smct, cqfxrow, chfxrow, sclf,        &
+                     tincr, qincr, vvcb,                                        &
                      xsrc, xsnk, scdn, slwc, lsvconv, lsvchem, switch_gas_chem, &
-                     ntra_phs, no_shallow_conv)
-
-  !-------------------------------------------------------------------------
-  !     * feb 02/2017 - m.lazare.    remove references to (unused) capen.
-  !     * may 01/2015 - m.lazare.    new version for gcm18:
-  !     *                            - calls new parprp4 instead of parprp3.
-  !     *                            - unused gcrow removed; this was only
-  !     *                              in call to scprp7 so new scprp8
-  !     *                              called.
-  !     * jun 16/2013 - k.vonsalzen. previous routine transc9 for gcm17:
-  !     *                            - passes "IPAM" through to new scprp7
-  !     *                              to support pla option.
-  !     *                            - calls new tdcal6.
-  !     * apr 23/2010 - m.lazare/    previous version transc8 for gcm15i+:
-  !     *               k.vonsalzen. - calls new scprp6,tdcal5.
-  !     *                            - modified diagnostic fields.
-  !     * feb 16/2009 - m.lazare.    previous version transc7 for gcm15h:
-  !     *                            - calls new scprp5.
-  !     * dec 18/2007 - m.lazare/    previous version transc6 for gcm15g:
-  !     *               k.vonsalzen. add calculations for diagnostic fields
-  !     *                            wds4rol,wds6rol. this includes call
-  !     *                            to new tdcal4 accordingly.
-  !     * nov 26/2006 - m.lazare/    previous version transc5 for gcm15f.
-  !     *               k.vonsalzen. - pass in and calculate new diagnostic
-  !     *                              field "SMCT" under control of "ISVCONV".
-  !     * nov 24/2006 - m.lazare.    - selected variables promoted to real(8)
-  !     *                              to work in 32-bit mode.
-  !     *                            - optimize expression for atempo.
-  !     * jun 15/2006 - m.lazare.    - now uses internal work arrays
-  !     *                              instead of passed workspace.
-  !     *                            - calls new versions of parprp3,
-  !     *                              scprp4 and tdcal3.
-  !     *                            - "ZERO" data constant added and used
-  !     *                              in call to intrinsics.
-  !     * may 04/2006 - m.lazare/    previous version transc4 for gcm15e:
-  !     *               k.vonsalzen. - calls new parprp2,scprp3.
-  !     *                              this requires passing in eps2.
-  !     *                            - calculation of saturation vapour
-  !     *                              pressure modified to work over
-  !     *                              complete vertical domain, by
-  !     *                              specifying limit as es->p.
-  !     *                            - store mass flux in new prognostic
-  !     *                              array "CVMC", to be used
-  !     *                              subsequently in providing convective
-  !     *                              contribution to cloud variance.
-  !     * dec 15/2005 - k.vonsalzen/ previous version transc3 for gcm15d.
-  !     *               m.lazare.
+                     ntra_phs, no_shallow_conv, scheme_deep_conv)
   !
   !     * performs transient shallow convection adjustment based on
   !     * mass-flux algorithm (von salzen and mcfarlane, jas, 2001).
@@ -222,6 +177,8 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   use tracers_info_mod, only: modl_tracers, iso2, iso4, ihpo, issa, issc
   use chem_params_mod,  only: irnpos, jpwetr
 
+  use phys_parm_defs, only:  ap_gamma,                   &   
+                             ap_deep_conv_vmasfc
   implicit none
 
   real, intent(in) :: dt
@@ -245,6 +202,8 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   logical, intent(in) :: lsvconv  !< Switch to save extra convection diagnostics \f$[unitless]\f$
   logical, intent(in) :: switch_pla !< Switch to use PAM or bulk aerosol scheme \f$[unitless]\f$
   logical, intent(in) :: switch_gas_chem  !< Switch for gas-phase chemistry \f$[unitless]\f$
+  ! Setting the deep convection scheme
+  character(len=*),intent(in) :: scheme_deep_conv  !< String to switch the deep-convection scheme
   !
   logical, intent(out) :: no_shallow_conv
   !     * multi-level i/o fields.
@@ -283,8 +242,11 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   integer, intent(in), dimension(ilg) :: ishall !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ilg) :: lalma !< Variable description\f$[units]\f$
 
-  real, intent(inout), dimension(ilg,ntrac)       :: xsrc
-  real, intent(inout), dimension(ilg,ntrac)       :: xsnk
+  real, intent(out), dimension(ilg,ntrac)       :: xsrc
+  real, intent(out), dimension(ilg,ntrac)       :: xsnk
+  real, intent(in), dimension(ilg) :: vvcb
+  real, intent(in), dimension(ilg) :: tincr
+  real, intent(in), dimension(ilg) :: qincr
   !
   integer :: jk, ndx
 
@@ -292,7 +254,6 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   real :: arg1
   real :: arg2
   real :: arg3
-  real :: atempo
   real :: epslim
   real :: est
   real :: estref
@@ -310,6 +271,16 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   real :: qst
   real :: rgasd
 
+  real :: ap_vmasfc
+
+  real, dimension(ilgg) :: tincrg
+  real, dimension(ilgg) :: qincrg
+  real, dimension(ilgg) :: vvcbg
+
+  real :: mfrat
+  real, parameter :: scalfac = 1.0 
+
+
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -326,16 +297,12 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   !
   !     * local constants.
   !
-  real, parameter :: gamma = 5.
   real, parameter :: adef  = - 9.
   real, parameter :: asec  = 0.99
   real, parameter :: idef  = - 9
   real, parameter :: zero  =  0.
   real, parameter :: asrso4 = 0.90
   real, parameter :: asrphob = 0.
-  !
-  real, dimension(ilg,ilev)        :: hmn
-  real, dimension(ilg,ilev)        :: dsn
   !
   !*******************************************************************
   !     * internal work fields (first set are promoted for consistency
@@ -410,6 +377,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   integer, dimension(ntra_phs)      :: itx_phs
   ! Local variables needed for gas-phase chemistry
   integer, dimension(jpwetr)        :: irnpos_phs
+  real :: freezing_thres
   real :: zintp
   !
   !     * internal functions.
@@ -417,6 +385,13 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   zintp(arg1,arg2,arg3) = arg3 * arg1 + (1. - arg3) * arg2
   !-----------------------------------------------------------------------
   !     * initializations.
+
+  if (trim(scheme_deep_conv) == "ZM") then 
+    ap_vmasfc = ap_gamma
+  else if (trim(scheme_deep_conv) == "AED") then 
+    ap_vmasfc = ap_deep_conv_vmasfc
+  end if 
+
   !
   do l = 1,ilev
     do il = il1,il2
@@ -442,8 +417,6 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
     zg  (il,:) = z  (ih,:)
     zfg (il,:) = zf (ih,:)
     tg  (il,:) = t  (ih,:)
-    pg  (il,:) = p  (ih,:)
-    qg  (il,:) = q  (ih,:)
   end do
   ! * get air temperature at grid box interfaces.
   do l = msg + 2,ilev
@@ -458,10 +431,15 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   !
   msgg = ilev
 
+  if (trim(scheme_deep_conv) == "ZM") then 
+     freezing_thres = 273.
+  else if (trim(scheme_deep_conv) == "AED") then 
+     freezing_thres = 258.
+  end if 
   lnb(:) = idef
   do il = 1,ilgg
     lnb_lev: do l = ilev,msg + 2, - 1
-      if (lnb(il) == idef .and. tfe(il,l) <= 273.0 ) then
+      if (lnb(il) == idef .and. tfe(il,l) <= freezing_thres ) then
         msgg = min(msgg,l - 2)
         lnb(il) = l
         exit lnb_lev
@@ -474,39 +452,51 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
      return
   end if
   !
-  !     * define moist static energy.
-  !
-  epslim = 0.001
-  do l = msg + 1,ilev
-    do il = il1,il2
-      etmp = exp( a - b/t(il,l) )
-      estref = p(il,l) * (1. - epslim)/(1. - epslim * eps2)
-      if (etmp < estref) then
-        est = etmp
-      else
-        est = estref
-      end if
-      qst = eps1 * est/( p(il,l) - est)
-      dsn(il,l) = cpres * t(il,l) + grav * z(il,l)
-      hmn(il,l) = dsn(il,l) + hv * min( q(il,l), qst)
-    end do
-  end do ! loop 200
-  !
   !     * gather properties.
   !
   do il = 1,ilgg
     mbg  (il) = mb    (ishall(il))
     lmag (il) = lalma (ishall(il))
+    vvcbg (il) = vvcb (ishall(il))
   end do ! loop 220
+  if (trim(scheme_deep_conv) == "AED") then 
+    do il = 1,ilgg
+      tincrg (il) = scalfac * cpres * tincr(ishall(il))
+      qincrg (il) = scalfac * qincr(ishall(il))       
+    end do ! loop 220
+  else
+      tincrg(:) = 0.0
+      qincrg(:) = 0.0
+  end if
+  
   do l = msg + 1,ilev
     do il = 1,ilgg
-      pfg (il,l) = pf (ishall(il),l)
-      hmng(il,l) = hmn(ishall(il),l)
-      dsng(il,l) = dsn(ishall(il),l)
+      ih = ishall(il)
+      pg  (il,l) = p  (ih,l)
+      qg  (il,l) = q  (ih,l)
+      pfg (il,l) = pf (ih,l)
       zfo (il,l) = zfg(il,l)
       pfo (il,l) = 100. * pfg(il,l)
     end do
   end do ! loop 240
+  !
+  !     * define moist static energy.
+  !
+  epslim = 0.001
+  do l = msg + 1,ilev
+    do il = 1,ilgg
+      etmp = exp( a - b/tg(il,l) )
+      estref = pg(il,l) * (1. - epslim)/(1. - epslim * eps2)
+      if (etmp < estref) then
+        est = etmp
+      else
+        est = estref
+      end if
+      qst = eps1 * est/( pg(il,l) - est)
+      dsng(il,l) = cpres * tg(il,l) + grav * zg(il,l)
+      hmng(il,l) = dsng(il,l) + hv * min( qg(il,l), qst)
+    end do
+  end do ! loop 200
   !
   ! Gather tracers with the physics flag (modl_tracers(n)%phs) with indirect address array itx_phs
   np = 0
@@ -634,15 +624,15 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   do il = 1,ilgg
     l = lmag(il)
     lnb(il) = max(msgg + 1, lmag(il))
-    qmg  (il) = qg  (il,l)
-    hmnmg(il) = hmng(il,l)
+    hmnmg(il) = hmng(il,l) + tincrg(il) + hv * qincrg(il)
+    qmg(il) = qg(il,l) + qincrg(il)
   end do ! loop 540
   !
   do il = 1,ilgg
     do l = lnb(il), ilev 
       qct(il,l) = qmg  (il)
       hct(il,l) = hmnmg(il)
-      dct(il,l) = dsng(il,lmag(il))
+      dct(il,l) = dsng(il,lmag(il)) + tincrg(il)       
     end do
   end do ! loop 550
   !
@@ -666,7 +656,8 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   call parprp4(buoy,tc,qstc,hmnc,hmnmg,qc,qmg,qf,ilev,ilevm, &
                ilgg,msgg,lmag,lcl,fcb,tdry,zfg,tstar,wc,dz, &
                pfg,tfe,iskip,hv,grav,cpres,eps1,eps2,a,b,rgas, &
-               rgasv,tvfa,adef,ltm,mbg,pg)
+               rgasv,tvfa,adef,ltm,mbg,pg,vvcbg, &
+               hmng,qg,ap_vmasfc,scheme_deep_conv)
   !
   !     * restrict vertical domain to levels with can be reached by
   !     * the undiluted parcel (i.e. wc > 0).
@@ -720,34 +711,42 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   !     * initiating updraft properties below lcl set to be
   !     * equal to properties at maximum parcel launching level.
   !
-  do l = ilevm,msgg + 2, - 1
-    do il = 1,ilgg
-      if (l < lmag(il) .and. l >= (lcl(il) + 1) &
-          .and. iskip(il) == 0) then
-        qct(il,l) = qct(il,l + 1)
-        dct(il,l) = dct(il,l + 1)
-        hct(il,l) = hct(il,l + 1)
-      end if
-    end do
-  end do ! loop 640
-  do n = 1,ntra_phs
-    do l = ilevm,msgg + 2, - 1
-      do il = 1,ilgg
-        if (l < lmag(il) .and. l >= (lcl(il) + 1) .and. iskip(il) == 0) then
-           xct(il,l,n) = xct(il,l + 1,n)
-        end if
-      end do
-    end do ! loop 660
-  end do ! loop 665
-  do n = 1,ntra_cnv
-    do l = ilevm,msgg + 2, - 1
-      do il = 1,ilgg
-        if (l < lmag(il) .and. l >= (lcl(il) + 1) .and. iskip(il) == 0) then
-          xcta(il,l,n) = xcta(il,l + 1,n)
-        end if
-      end do
-    end do
-  end do ! loop 680
+  if (trim(scheme_deep_conv) == "ZM") then
+     do l = ilevm,msgg + 2, - 1
+        do il = 1,ilgg
+          if (l < lmag(il) .and. l >= (lcl(il) + 1) .and. iskip(il) == 0) then
+             qct(il,l) = qct(il,l + 1)
+             dct(il,l) = dct(il,l + 1)
+             hct(il,l) = hct(il,l + 1)
+             do n = 1,ntra_phs
+                xct(il,l,n) = xct(il,l + 1,n)
+             end do ! loop 660
+             do n = 1,ntra_cnv
+                xcta(il,l,n) = xcta(il,l + 1,n)
+             end do
+          end if
+        end do
+     end do
+  else
+     do l = ilevm,msgg + 2, - 1
+        do il = 1,ilgg
+          if (l < lmag(il) .and. iskip(il) == 0) then
+             qct(il,l) = qc(il,l)
+             hct(il,l) = hmnc(il,l)
+             dct(il,l) = hmnc(il,l)-hv*qc(il,l)       
+          end if
+          if (l < lmag(il) .and. l >= (lcl(il) + 1) .and. iskip(il) == 0) then
+             mfrat = (zf(il,l+1) / zf(il,l))**(1./3.)
+             do n = 1,ntra_phs
+                xct(il,l,n) = xct(il,l + 1,n)*mfrat+xg(il,l,n)*(1.-mfrat)
+             end do ! loop 660
+             do n = 1,ntra_cnv
+                xcta(il,l,n) = xcta(il,l + 1,n)*mfrat+xga(il,l,n)*(1.-mfrat)
+             end do
+          end if
+        end do
+     end do
+  end if
   !
   !     * density of dry air.
   !
@@ -768,7 +767,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
               lnb,qstc,pfg,auto,ru,rua, &
               hv,grav,cpres,eps1,eps2,a,b,&
               buoy,tdry,tfe,wc,tstar,dz,tc,hct,qct,qlct, &
-              xct,neqp,xcta,xga,sc,rhoa,rgas,tvfa,gamma, &
+              xct,neqp,xcta,xga,sc,rhoa,rgas,tvfa,ap_vmasfc, &
               iso2_phs,iso4_phs,ihpo_phs,issa_phs,issc_phs,rufac, &
               irnpos_phs, &
               iskip,dct,dzo,dt,qlwc,scdng,phsrox,switch_pla,switch_gas_chem)
@@ -793,8 +792,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   !
   do l = msgg + 2,ilev
     do il = 1,ilgg
-      if (l <= lmag(il) .and. l >= lnb(il) &
-          .and. iskip(il) == 0) then
+      if (l <= lmag(il) .and. l >= lnb(il) .and. iskip(il) == 0) then
         aptmp = min( dp(il,l)/dsr(il,l),dp(il,l - 1)/dsr(il,l - 1) )
         mbg(il) = min( mbg(il),asec/(mc(il,l) * grav) &
                   * (aptmp/dt - mct(ishall(il),l)) )
@@ -803,6 +801,8 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
     end do
   end do ! loop 700
   !
+  xsrc = 0.0
+  xsnk = 0.0
   call tdcal6(dqdtg,dtdtg,dxdtg,qg,xg,qfo,xfo,zg,dct,dsng, &
               dsnfo,zfo,pg,pfo,dp,dz,dzo,qct,xct,mc, &
               sclfg,tfe,mbg,lmag,lcl,lnb,iskip, &
@@ -828,16 +828,20 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   !     * fluxes of total water mixing ratio and liquid water static energy
   !     * at cloud base. positive sign for upward fluxes.
   !
-  do il = 1,ilgg
-    if (iskip(il) == 0) then
-      l = lcl(il) + 1
-      cqfxrow(ishall(il)) = cqfxrow(ishall(il)) &
-                            + mbg(il) * mc(il,l) * (qlct(il,l) + qct(il,l) - qfo(il,l - 1))
-      chfxrow(ishall(il)) = chfxrow(ishall(il)) &
-                            + mbg(il) * mc(il,l) * ((dct(il,l) - hv * qlct(il,l)) &
-                            - dsnfo(il,l - 1))
-    end if
-  end do ! loop 710
+
+  if (trim(scheme_deep_conv) == "ZM") then 
+    do il = 1,ilgg
+      if (iskip(il) == 0) then
+        l = lcl(il) + 1
+        cqfxrow(ishall(il)) = cqfxrow(ishall(il)) &
+                              + mbg(il) * mc(il,l) * (qlct(il,l) + qct(il,l) - qfo(il,l - 1))
+        chfxrow(ishall(il)) = chfxrow(ishall(il)) &
+                              + mbg(il) * mc(il,l) * ((dct(il,l) - hv * qlct(il,l)) &
+                              - dsnfo(il,l - 1))
+      end if
+    end do ! loop 710
+  end if 
+
   !
   !     * calculate shallow cloud liquid water content.
   !
@@ -864,12 +868,11 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
   end do
   !
   if (lsvconv) then
-    !
-    !      * get maximum cloud cover and precipitation.
-    !
     do il = 1,ilgg
       if (iskip(il) == 0) then
-        atempo = 0.
+        !
+        ! * get maximum cloud cover and precipitation.
+        !
         do l = msg + 2,ilev
           if (l <= (lcl(il) + 1) .and. l >= lnb(il) ) then
             if (l <= lcl(il)) then
@@ -878,25 +881,16 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,        &
           end if
         end do ! loop 730
         !
-      end if
-    end do ! loop 720
-    !
-    !      * cloud base and cloud top.
-    !
-    do il = 1,ilgg
-      if (iskip(il) == 0) then
+        ! * cloud base and cloud top.
+        !
         bcsrow(ishall(il)) = 100. * pfg(il,lcl(il) + 1)
         tcsrow(ishall(il)) = 100. * pfg(il,lnb(il) - 1)
+        !
+        cscbrol(ishall(il)) = 1.0
       end if
     end do ! loop 740
   end if
 
-  do il = 1,ilgg
-    if (iskip(il) == 0) then
-      cscbrol(ishall(il)) = 1.0
-    end if
-  end do ! il
-  
   no_shallow_conv = .false.
   !
   return
@@ -914,5 +908,59 @@ end subroutine transc10
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref transc10_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!!
+!!<table>
+!!<caption id="transc10_change_log">Changelog for transc10</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 02/2017</td>		<td>M. Lazare</td>			<td>Remove references to (unused) capen.									</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May. 01/2015</td>		<td>M. Lazare</td>			<td>New version for gcm18:											<br>
+!!									    <ul><li>Calls new parprp4 instead of parprp3.									</li>
+!!										<li>Unused gcrow removed; this was only in call to scprp7 so new scprp8 called.					</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 16/2013</td>		<td>K. von Salzen</td>			<td>Previous routine transc9 for gcm17:										<br>
+!!									    <ul><li>Passes "ipam" through to new scprp7 to support pla option.							</li>
+!!										<li>Calls new tdcal6.												</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 23/2010</td>		<td>M. Lazare <br> K. von Salzen</td>	<td>Previous version transc8 for gcm15i+:									<br>
+!!									    <ul><li>Calls new scprp6,tdcal5.											</li>
+!!										<li>Modified diagnostic fields.											</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 16/2009</td>		<td>M. Lazare</td>			<td>Previous version transc7 for gcm15h:									<br>
+!!									    <ul><li>Calls new scprp5.												</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Dec. 18/2007</td>		<td>M. Lazare <br> K. von Salzen</td>	<td>Previous version transc6 for gcm15g:									<br>
+!!										    Add calculations for diagnostic fields wds4rol,wds6rol. 							<br>
+!!										    This includes call to new tdcal4 accordingly.								</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Nov. 26/2006</td>		<td>M. Lazare <br> K. von Salzen</td>	<td>Previous version transc5 for gcm15f.									<br>
+!!									    <ul><li>Pass in and calculate new diagnostic field "smct" under 							<br>
+!!										    control of "isvconv".											</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Nov. 24/2006</td>		<td>M. Lazare</td>		<td><ul><li>Selected variables promoted to real(8) to work in 32-bit mode.						</li>
+!!										<li>Optimize expression for atempo.										</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 15/2006</td>		<td>M. Lazare</td>		<td><ul><li>Now uses internal work arrays instead of passed workspace.							</li>
+!!										<li>Calls new versions of parprp3, scprp4 and tdcal3.								</li>
+!!										<li>"zero" data constant added and used in call to intrinsics.							</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May. 04/2006</td>		<td>M. Lazare <br> K. von Salzen</td>	<td>Previous version transc4 for gcm15e:									<br>
+!!									    <ul><li>Calls new parprp2,scprp3. this requires passing in eps2.							</li>
+!!										<li>Calculation of saturation vapour 										<br>
+!!										    pressure modified to work over complete vertical domain, by specifying limit as es->p.			</li>
+!!										<li>Store mass flux in new prognostic array "cvmc", to be used subsequently in providing convective 		<br>
+!!										    contribution to cloud variance.										</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Dec. 15/2005</td>		<td>K. von Salzen <br> M. Lazare</td>	<td>Previous version transc3 for gcm15d.									</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>
 
 

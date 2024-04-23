@@ -5,24 +5,11 @@
 !
 module sdet_mod
   !
-  !     * jul 21/21 - D. Akingunola. Convert to sdet_mod module
-  !     * jun 13/06 - m.lazare. new version for gcm15f:
-  !     *                       cossd,sinsd,rrsq now real(8) :: and all
-  !     *                       (not just ecc) in common block, ie
-  !     *                       cossd and sinsd not passed back out.
-  !     * sep 30/97 - m.lazare. previous version sdet3.
-  !     *                       eccentricity, obliquity and procession
-  !     *                       period values modified slightly to
-  !     *                       match amip2 standards.
-  !     * oct 28/93 - b.denis. previous version sdet2 for gcm11.
-  !     * apr 10/81 - j.d.henderson. original version sdet.
-  !
   !     this routine calculates for a given day the solar declination
-  !     and a ratio factor that modulates the solar constant. it also
-  !     calculates the month of which the day belong.
+  !     and a ratio factor that modulates the solar constant. 
   !     -----------------------------------------------------------------
   !
-  !                       d  i  c  t  i  o  n  a  r  y
+  !                       D  i  c  t  i  o  n  a  r  y
   !
   !       cossd --> cosine of solar declination.
   !       day ----> value of (real) iday passed from main.
@@ -92,39 +79,14 @@ module sdet_mod
   !     -----------------------------------------------------------------
  contains
 
-  subroutine sdet4 (mnth, day)
+  subroutine sdet4 (day)
    implicit none
-   real, intent(inout) :: day
-   integer, intent(inout) :: mnth
+   real, intent(in) :: day
 
-   integer, dimension(12) :: month = [31,28,31,30,31,30,31,31,30,31,30,31]
-   integer :: jdy
-   integer :: jdyacc
-   integer :: jyr
-   integer :: l
-   integer :: lval
-   integer :: maxday
    real :: tanomal
    real :: tlambda
   !
   !     * all angles are in radians beyond here.
-  !
-   maxday = daypyr + 1.0e-2
-   jdy = day + 1.0e-2
-   jyr = jdy/maxday
-   jdy = jdy - jyr * maxday
-  !
-  !     * to keep all days which are multiple of 365 in december
-  !
-   if (jdy == 0) jdy = 365
-  !
-   jdyacc = 0
-   do l = 1,12
-      lval = l
-      jdyacc = jdyacc + month(l)
-      if (jdy <= jdyacc) exit
-   end do ! loop 251
-   mnth = lval
   !
   !     * get the true anomaly(tanomal) and the true longitude (tlambda).
   !
@@ -157,3 +119,27 @@ end module sdet_mod
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref sdet_mod_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="sdet_mod_change_log">Changelog for sdet_mod</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>			<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jul. 21/21</td>		<td>D</td>			<td>Akingunola. convert to sdet_mod module									</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 13/06</td>		<td>M. Lazare</td>		<td>New version for gcm15f:											<br>
+!!									    cossd,sinsd,rrsq now real(8) :: and all (not just ecc) in common block, ie cossd and sinsd not passed back out.</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Sep. 30/97</td>		<td>M. Lazare</td>		<td>Previous version sdet3. eccentricity, obliquity and procession period values modified slightly to match amip2 standards.</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Oct. 28/93</td>		<td>B. Denis</td>		<td>Previous version sdet2 for gcm11.										</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 10/81</td>		<td>J. D. Henderson</td>	<td>Original version sdet.											</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

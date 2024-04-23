@@ -31,7 +31,6 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   use tracers_info_mod,  only : modl_tracers, indxa, indxna
   use phys_consts,       only : pi, grav, rgas
   use tracers_defs_mod,  only : qmin
-  use gem_wrapper_mod,   only : lcl_i0, lcl_j0
   use cosp_defs,         only : allocate_cosp_acc_arrays, allocate_cosp_swath_acc_arrays, &
                                 deallocate_cosp_acc_arrays, deallocate_cosp_swath_acc_arrays, &
                                 nceres, misr_n_cth, &
@@ -41,7 +40,7 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   use chem_params_mod,   only : ihyfrc, ihymrg
 
 ! Dimensions that are defined in other modules
-  use psizes_19, only : ignd, nxloc
+  use psizes_19, only : nxloc
   use msizes,    only : ilev, ntrac, ntraca, ntracn
   implicit none
   !
@@ -94,7 +93,6 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   !     general variables:
   !
   integer :: i, k, l, n, nn !<
-  real :: tracp !<
   real :: rad2deg !<
   real :: dtadv !<
 
@@ -126,8 +124,6 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   real :: qorow    (ni,nk-1) !<
   real :: qaddrol  (ni,nk-1) !<
 
-  integer, dimension(ni) :: jl !<
-  integer, dimension(ni) :: ilsl !<
   real, dimension(ni) :: radj !<
   real, dimension(ni) :: arearow !<
   real, dimension(ni) :: deglon !<
@@ -198,7 +194,6 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   do i = 1,ni
     pressg(i) = d(p0_plus+i-1)
   end do
-
   !
   !     fill physics tracer array from advected and non-advected
   !     components in dynamic and permanent buses, respectively.
@@ -253,8 +248,6 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   do i=0,ni-1
     radj  (i+1)  = f(dlat+i)
     arearow(i+1) = f(dxdy+i)*f(n_flndrow+i)
-    jl    (i+1)  = real(lcl_j0 + trnch - 1)
-    ilsl  (i+1)  = real(lcl_i0 + i)
     deglon(i+1)  = f(dlon+i)*rad2deg
     cosj  (i+1)  = cos(radj(i+1))
   end do
@@ -272,11 +265,8 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
         sgj(i, k) = d(sigm +ik(i, k)) / pressg(i)
         shj(i, k) = d(sigt +ik(i, k)) / pressg(i)
         sgbj(i, k) = shj(i, k)
-     !   shtj(i, k) = sgj(i, k)
      end do
      sgbj(i, nk - 1) = 1.0
-     ! shtj(i, nk) = 1.0
-     ! shtj(i, 1)  = ptoit / pressg(i)
   end do
 
   ! The following two are dummy variables since they refer to a calculation
@@ -341,16 +331,14 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
       end do
     end do
   end do
-
   !
   !     perform physics calculations.
   !
-
   call physici(trnch, qg, tempg, xg, ug, vg, pressg, wg, qorow, xorow, &
                qtg, v(tphytd), xtg,  v(uphytd), v(vphytd),             &
                sgj, shj, sgbj, shtj, dsgj, dshj,                       &
-               radj, arearow, ilsl, jl, deglon,                        &
-               ivtau, dtadv, nk, 1, ni, ni, phys_arrays,               &
+               radj, arearow, deglon, ivtau, dtadv,                    &
+               nk, 1, ni, ni, phys_arrays,                             &
                ! These are non-zero when gas-phase chemistry is active
                ihymrg, ihyfrc)
   !====================================================================
@@ -427,7 +415,6 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   end if
 
   return
-
   !
   !----------------------------------------------------------------
   !

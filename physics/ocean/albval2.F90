@@ -41,6 +41,8 @@ subroutine albval2(alb,ib,tau_in,csz_in,wind_in,chl_in, &
   !               optical depth, zenith angle, wind speed and chlorophyll
   !               concentration for band ib
   !***********************************************************************
+  use surface_albedo_data, only: nb => nsbnd, nc => nchlp, nw => nwnds, ns => nsza, nt => naopt, &
+                                 atable => albedo_table, init_table
 
   implicit none
 
@@ -90,12 +92,6 @@ subroutine albval2(alb,ib,tau_in,csz_in,wind_in,chl_in, &
   ! nw ...number of wind speeds
   ! nc ...number of chlorophyll concentration values
   
-  integer, parameter :: nb=4
-  integer, parameter :: nt=16
-  integer, parameter :: ns=15
-  integer, parameter :: nw=7
-  integer, parameter :: nc=5
-
   !--- aerosol/cloud optical depth: tau<1.0 aerosol, tau>1.0 cloud
   real, parameter, dimension(nt) :: tau=(/ 0.00, 0.05, 0.10, 0.16, 0.24, 0.35, 0.5, 0.7,  &
                                            0.99, 1.30, 1.80, 2.50, 5.00, 9.00, 15.0, 25.0 /) !<
@@ -109,12 +105,6 @@ subroutine albval2(alb,ib,tau_in,csz_in,wind_in,chl_in, &
 
   !--- ocean chlorophyll concentrations in mg/m**3
   real, parameter, dimension(nc) :: chl=(/ 0.0, 0.1, 0.5, 2.0, 12.0 /) !<
-
-  !--- common space for lookup table data
-  real, dimension(nb,nc,nw,ns,nt) :: atable
-  integer :: init_table
-  common /salbtab/ atable, init_table
-  !
 
   !.....abort if atable has not been initialized
   if (init_table/=1) then
@@ -162,7 +152,7 @@ subroutine albval2(alb,ib,tau_in,csz_in,wind_in,chl_in, &
     end do
   end do
   return
-end
+end subroutine albval2
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

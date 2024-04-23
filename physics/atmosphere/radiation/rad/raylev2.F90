@@ -4,10 +4,6 @@
 !! @author Jiangnan Li
 !
 subroutine raylev2 (taur, ig, dp, rmu3, il1, il2, ilg, lay)
-  !
-  !     * dec 05,2007 - j.li.  new version for gcm15g:
-  !     *                      - revised data for ri0,ri2.
-  !     * apr 25,2003 - j.li.  previous version raylev up through gcm15f.
   !----------------------------------------------------------------------c
   !     rayleigh scattering for each sub-band in bands1, visible region  c
   !     taur is the optical depth rayleigh scattering for a given layer  c
@@ -83,3 +79,21 @@ end
 !! errors could occur for large zenith angle, slightly adjustment for  
 !! solar zenith is needed, as the rayleigh optical depth is related  
 !! solar zenith angle for multiple scattering process in swtran.
+!!
+!! Changes made before git 2018 and git version control can be found \ref raylev2_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="raylev2_change_log">Changelog for raylev2</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>			<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Dec. 05,2007</td>		<td>J. Li</td>			<td>New version for gcm15g:											<br>
+!!								    <ul><li>Revised data for ri0,ri2.											</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 25,2003</td>		<td>J. Li</td>			<td>Previous version raylev up through gcm15f.									</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

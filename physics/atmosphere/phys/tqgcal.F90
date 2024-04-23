@@ -6,8 +6,6 @@
 subroutine tqgcal (tsg,qsg,tsh,qsh,sg,sh, &
                    ilev,ilg,is,if)
   !
-  !     * jun 24/2014 - m.lazare. derived from tgcal2.
-  !
   !     * set temperature and moisture arrays for physics on momentum levels.
   !     * for hybrid version of model.
   !     * sgb are momentum layer interfaces,
@@ -83,3 +81,18 @@ end
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref tqgcal_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="tqgcal_change_log">Changelog for tqgcal</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 24/2014</td>		<td>M. Lazare</td>			<td>Derived from tgcal2.										</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

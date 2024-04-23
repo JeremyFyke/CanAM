@@ -5,7 +5,7 @@
 !
 subroutine getgg14(nf,tbarpat,thlqpat,thicpat, &
                    sicnpak,sicpak,gtpak,snopak, &
-                   luinpak,luimpak,lrinpak,lrimpak, &
+                   luinpak,luimpak,lrinpak, &
                    envpak,gampak,psipak,alphpak,deltpak,sigxpak, &
                    phispak, &
                    sandpat,claypat,orgmpat, &
@@ -13,7 +13,7 @@ subroutine getgg14(nf,tbarpat,thlqpat,thicpat, &
                    fcanpat,alvcpat,alicpat,lnz0pat, &
                    lamxpat,lamnpat,cmaspat,rootpat, &
                    hlakpak,llakpak,blakpak, &
-                   flkupak,flkrpak,gicnpak,flndpak, &
+                   flkupak,flkrpak,flndpak, &
                    lc,lg,lct,lgt,ican,icanp1,ignd,ntld,ijpak, &
                    nlon,nlat,iday,gg)
   !
@@ -71,7 +71,6 @@ subroutine getgg14(nf,tbarpat,thlqpat,thicpat, &
   real, intent(out), dimension(ijpak) :: luinpak !< Variable description\f$[units]\f$
   real, intent(out), dimension(ijpak) :: luimpak !< Variable description\f$[units]\f$
   real, intent(out), dimension(ijpak) :: lrinpak !< Variable description\f$[units]\f$
-  real, intent(out), dimension(ijpak) :: lrimpak !< Variable description\f$[units]\f$
   !
   !     * invariant fields:
   !
@@ -97,7 +96,6 @@ subroutine getgg14(nf,tbarpat,thlqpat,thicpat, &
   real, intent(out), dimension(ijpak) :: alphpak !< Variable description\f$[units]\f$
   real, intent(out), dimension(ijpak) :: deltpak !< Variable description\f$[units]\f$
   real, intent(out), dimension(ijpak) :: sigxpak !< Variable description\f$[units]\f$
-  real, intent(out), dimension(ijpak) :: gicnpak !< Variable description\f$[units]\f$
   real, intent(out), dimension(ijpak) :: flndpak !< Variable description\f$[units]\f$
   real, intent(out), dimension(ijpak) :: hlakpak !< Variable description\f$[units]\f$
   real, intent(out), dimension(ijpak) :: llakpak !< Variable description\f$[units]\f$
@@ -143,7 +141,6 @@ subroutine getgg14(nf,tbarpat,thlqpat,thicpat, &
   call getggbx(luinpak,nc4to8("LUIN"),nf,nlon,nlat,iday,1,gg)
   call getggbx(luimpak,nc4to8("LUIM"),nf,nlon,nlat,iday,1,gg)
   call getggbx(lrinpak,nc4to8("LRIN"),nf,nlon,nlat,iday,1,gg)
-  call getggbx(lrimpak,nc4to8("LRIM"),nf,nlon,nlat,iday,1,gg)
   call getggbx(gtpak  ,nc4to8("  GT"),nf,nlon,nlat,iday,1,gg)
   call getggbx(snopak ,nc4to8(" SNO"),nf,nlon,nlat,iday,1,gg)
   !
@@ -268,7 +265,6 @@ subroutine getgg14(nf,tbarpat,thlqpat,thicpat, &
                  lct(ml),gg)
   end do
   !
-  call getggbx(gicnpak,nc4to8("GICN"),nf,nlon,nlat,0,1,gg)
   call getggbx(flndpak,nc4to8("FLND"),nf,nlon,nlat,0,1,gg)
   call getggbx(flkupak,nc4to8("FLKU"),nf,nlon,nlat,0,1,gg)
   call getggbx(hlakpak,nc4to8("LDEP"),nf,nlon,nlat,0,1,gg)

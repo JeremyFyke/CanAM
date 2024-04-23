@@ -7,31 +7,9 @@
 subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
                    ilgg,msg,lmag,lcl,fcb,tdry,zf,tstar, &
                    wc,dz,pf,tfe,iskip,rrl,grav,cpres,eps1,eps2, &
-                   a,b,rgas,rgasv,tvfa,adef,ltm,mb,pg)
+                   a,b,rgas,rgasv,tvfa,adef,ltm,mb,pg,vvcbg,  &
+                   hmng,qg, ap_vmasfc,scheme_deep_conv)
   !-------------------------------------------------------------------------
-  !     * feb 02/2017 - m.lazare.    remove (unused) capen.
-  !     * may 01/2015 - k.vonsalzen: new version for gcm18+:
-  !     *                            - loops 250/260 modified to handle
-  !     *                              pathalogical :: case where lcl is
-  !     *                              exactly at the same height as a
-  !     *                              model level base (just happened
-  !     *                              for the first time in almost 10 years).
-  !     *                              the modifications give bit-for-bit
-  !     *                              otherwise.
-  !     * nov 25/2006 - m.lazare.    previous version parprp3 for gcm15f->gcm17.
-  !                                  - calls new tincld3 instead of tincld2.
-  !     *                            - selective promotion of variables to
-  !     *                              real(8) :: to support 32-bit mode.
-  !     * jun 14/2006 - m.lazare.    new version for gcm15f:
-  !     *                            - "ZERO","P999999" data constants
-  !     *                              added and used in call to
-  !     *                              intrinsics.
-  !     * may 04/2006 - m.lazare/    previous version parprp2 for gcm15e:
-  !     *               k.vonsalzen. - calls new tincld2.
-  !     *                              this requires passing in eps2.
-  !     * may 05/2001 - k.vonsalzen/ previous version parprp for gcm15d.
-  !     *               n.mcfarlane.
-  !
   !     * calculates properties of undiluted air parcel ascending
   !     * from the pbl to its level of neutral buoyancy.
   !-------------------------------------------------------------------------
@@ -51,6 +29,7 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
   real,    intent(in) :: rgasv  !< Ideal gas constant for moist air \f$[J kg^{-1} K^{-1}]\f$
   real,    intent(in) :: rrl
   real,    intent(in) :: tvfa
+  character(len=*),intent(in) :: scheme_deep_conv  !< String to switch the deep-convection scheme
   !
   !     * work fields (first set are promoted for consistency
   !     * with rest of shallow).
@@ -76,12 +55,29 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
 
   real, intent(in),     dimension(ilgg)      :: hmnm !< Variable description\f$[units]\f$
   real, intent(in),     dimension(ilgg)      :: qm !< Variable description\f$[units]\f$
-  real, intent(in),     dimension(ilgg)      :: mb !< Variable description\f$[units]\f$
+  real, intent(inout),  dimension(ilgg)      :: mb !< Variable description\f$[units]\f$
 
   integer, intent(in),  dimension(ilgg)      :: lmag !< Variable description\f$[units]\f$
   integer, intent(out), dimension(ilgg)      :: lcl !< Variable description\f$[units]\f$
   integer, intent(out), dimension(ilgg)      :: iskip !< Variable description\f$[units]\f$
   integer, intent(out), dimension(ilgg)      :: ltm !< Variable description\f$[units]\f$
+! >>>>> CA: Inclusion of code from John 647 <<<<<
+  real, intent(in),     dimension(ilgg,ilev) :: hmng
+  real, intent(in),     dimension(ilgg,ilev) :: qg
+  real, intent(in),     dimension(ilgg)      :: vvcbg
+  real, intent(in) :: ap_vmasfc 
+
+  real, dimension(ilgg,ilev) :: mu
+  real, dimension(ilgg,ilev) :: zratio
+ 
+  real :: eu 
+
+  real :: anumse
+  real :: anumqt
+  real :: buoy_scaling
+  
+  integer :: j
+! >>>>> CA: End new inclusion from John 647 <<<<< 
 
   !==================================================================
   ! physical (adjustable) parameters
@@ -105,26 +101,74 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
   real :: dxdg
   integer :: il
   integer :: l
+  integer :: ltop
   real :: tpv
   real :: tv
   real, dimension(ilgg,ilev) :: fact
   !
   !    * calculate temperature of undiluted air parcel.
   !
+  !-----------------------------------------------------------------------
+  ! set core updraft properties at and below the launch level
+  !
   do il = 1,ilgg
     iskip(il) = 0
   end do ! loop 100
-  do l = msg + 2,ilev
-    do il = 1,ilgg
-      qc  (il,l) = qm(il)
-      hmnc(il,l) = hmnm(il)
+  
+  if (trim(scheme_deep_conv) == "ZM") then 
+    do l = msg + 2,ilev
+      do il = 1,ilgg
+        qc  (il,l) = qm(il)
+        hmnc(il,l) = hmnm(il)
+      end do
+    end do ! loop 140
+  else if (trim(scheme_deep_conv) == "AED") then
+    !
+    ! Initialize core updraft mass flux to zero
+    !
+    do l = msg + 2,ilev
+      do il = 1,ilgg
+        mu(il,l) = 0.0
+      end do
     end do
-  end do ! loop 140
+    !
+    do il = 1,ilgg
+      ltop = max(msg + 2, lmag(il))
+      do l = ltop,ilev
+          qc  (il,l) = qm(il)
+          hmnc(il,l) = hmnm(il)
+          mu(il,l) = 1.0
+      end do
+    end do
+!!
+! Evaluate properties of  weakly diluted core updraft parcel with fr. entrainment rate = 1/(3z)
+!!
+    do l = ilev,msg +2,-1
+      do il = 1,ilgg
+        if (l < lmag(il)) then
+           mu(il,l)=mu(il,l+1)*(zf(il,l)/zf(il,l+1))**(1./3.) 
+           eu=(mu(il,l)-mu(il,l+1))/dz(il,l)
+  
+           anumse=mu(il,l+1)*hmnc(il,l+1)+dz(il,l)*eu*hmng(il,l)
+           hmnc(il,l)=anumse/mu(il,l) 
+           anumqt=mu(il,l+1)*qc(il,l+1) +dz(il,l)*eu*qg(il,l)           
+           qc(il,l)=anumqt/mu(il,l) 
+        end if 
+      end do
+    end do 
+
+  end if 
+
   call tincld3(tc,ilgg,ilev,msg,1,ilgg,lmag,tdry,hmnc,qc,qstc,zf, &
                pf,rrl,grav,cpres,eps1,eps2,a,b,iskip)
   !
-  !    * buoyancy of undiulted air parcel.
+  !    * buoyancy of air parcel.
   !
+  if (trim(scheme_deep_conv) == "ZM") then
+     buoy_scaling = 1.0
+  else if (trim(scheme_deep_conv) == "AED") then
+     buoy_scaling = 1.0 / (1.+ ap_vmasfc)
+  end if
   do l = msg + 1,ilev
     do il = 1,ilgg
       buoy(il,l) = - 1.e-10
@@ -136,7 +180,7 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
         tv = tfe(il,l) * (1. + tvfa * qf(il,l))
         tpv = tc(il,l) * (1. + tvfa * qc(il,l) &
               - (1. + tvfa) * max(qc(il,l) - qstc(il,l),zero))
-        buoy(il,l) = grav * ( tpv - tv)/tv
+        buoy(il,l) = grav * buoy_scaling * ( tpv - tv) / tv
         fact(il,l) = rgas * buoy(il,l) * tfe(il,l) &
                      * log(pg(il,l)/pg(il,l - 1))/grav
       end if
@@ -190,39 +234,68 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
       wc(il,l) = adef
     end do
   end do ! loop 295
-  do il = 1,ilgg
-    if (iskip(il) == 0) then
-      l = lcl(il)
-      !
-      !           *** set cloud-base velocity to 0.25 m/s.
-      !
-      wc(il,l + 1) = 0.25
-    end if
-  end do ! loop 300
+  zratio(:, :) = 1.0
+  if (trim(scheme_deep_conv) == "ZM") then 
+    do il = 1,ilgg
+      if (iskip(il) == 0) then
+        l = lcl(il)
+        !
+        !           *** set cloud-base velocity to 0.25 m/s.
+        !
+        wc(il,l + 1) = 0.25
+      end if
+    end do ! loop 300
+  else if (trim(scheme_deep_conv) == "AED") then 
+    atmp = 2. / (3. * (1. + ap_vmasfc))
+    do il = 1,ilgg
+      if (iskip(il) == 0) then
+        l = lmag(il)-1
+        wc(il,l + 1) = max(vvcbg(il), 0.)
+        do l = ilevm,msg + 2, - 1
+           if (l < lmag(il) .and. wc(il,l + 1) >= 0.) then
+              zratio(il, l) = (zf(il,l+1) / zf(il,l))**atmp
+           end if
+        end do
+      end if
+    end do
+  end if
+  
   do l = ilevm,msg + 2, - 1
     do il = 1,ilgg
       if (l <= lcl(il) .and. iskip(il) == 0 .and. wc(il,l + 1) >= 0.) then
         dxdg = ( buoy(il,l) - buoy(il,l + 1) )/dz(il,l)
         atmp = (buoy(il,l + 1) - dxdg * zf(il,l + 1)) * dz(il,l) &
                + .5 * dxdg * (zf(il,l) ** 2 - zf(il,l + 1) ** 2)
-        atmp = wc(il,l + 1) ** 2 + 2. * atmp
+        atmp = (wc(il,l + 1) ** 2) * zratio(il, l) + atmp * (1.0 + zratio(il, l))
         wc(il,l) = sign(sqrt(abs(atmp)),atmp)
       end if
     end do
   end do ! loop 310
+  
   do il = 1,ilgg
     ltm(il) = msg + 2
   end do ! loop 330
+  
+  if (trim(scheme_deep_conv) == "AED") then 
+    do il = 1,ilgg
+      if (wc(il,lcl(il)) <= 0.0) then
+         mb(il) = 0.0
+         iskip(il) = 1
+      else 
+         mb(il) = mb(il) * mu(il,lcl(il))
+      end if
+    end do ! loop 330
+  end if 
+  
   do l = ilevm,msg + 2, - 1
     do il = 1,ilgg
-      if (l <= lcl(il) .and. iskip(il) == 0 &
-          .and. wc(il,l) /= adef) then
+      if (l <= lcl(il) .and. iskip(il) == 0 .and. wc(il,l) /= adef) then
         ltm(il) = l
       end if
     end do
   end do ! loop 350
   !
-  !     * time at which parcel reaches a certain level.
+  !     * time at which parcel reaches a certain level above the LCL.
   !
   do l = msg + 1,ilev
     do il = 1,ilgg
@@ -260,4 +333,37 @@ end subroutine parprp4
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
-
+!!
+!!
+!! Changes made before git 2018 and git version control can be found \ref parprp4_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!!
+!!<table>
+!!<caption id="parprp4_change_log">Changelog for parprp4</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>                   <th>User</th>                      	       <th><b>Comments</b></th>		 					   </tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 02/2017 </td>          <td>M. Lazare</td>                 	       <td> Remove (unused) capen.						   </td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May 01/2015</td>           <td>K.von Salzen</td>     	       		       <td>New version for gcm18+:			  			   	   <br>
+!!										   <ul><li>Loops 250/260 modified to handle pathalogical :: case where lcl is 	   	   </br>
+!! 										       	   exactly at the same height as a model level base    	   			   <br>
+!!											   (just happened for the first time in almost 10 years).		  	   </br>
+!!											   The modifications give bit-for-bit otherwise.         			   </li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Nov. 25/2006</td>           <td>M. Lazare</td>     	       		       <td>Previous version parprp3 for gcm15f->gcm17.			  			   <br>
+!!										   <ul><li>Calls new tincld3 instead of tincld2.					   </li><br>
+!!										       <li>Selective promotion of variables to real(8) :: to support 32-bit mode.	   </li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>June 14/2006</td>           <td>M. Lazare</td>     	       		       <td>New version for gcm15f:			  			   	   <br>
+!!										   <ul><li>"ZERO","P999999" data constants added and used in call to intrinsics.   	   </li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May 04/2006</td>           <td>M. Lazare <br> K.von Salzen</td>     	        <td>Previous version parprp2 for gcm15e:				   	   <br>
+!!										   <ul><li>Calls new tincld2. This requires passing in eps2.  	   </li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May 05/2001</td>           <td>K.von Salzen <br> N. Mcfarlane</td>     	<td>Previous version parprp for gcm15d.			  			   </td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

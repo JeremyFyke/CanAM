@@ -9,8 +9,9 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
                    dqldt, hno3row, nh3row, nh4row, co2row, o3row,        &
                    sso3row, sshprow, sdo3row, sdhprow, phsrow, phdrow,   &
                    depbrol, bcdrol, tcdrol, clcvrow, qfxrow, tfxrow,     &
-                   wdd4row, wdd6row, wds4row, wds6row, wdddrow, wddbrow, &
-                   wddorow, wddsrow, wdsdrow, wdsbrow, wdsorow, wdssrow, &
+                   wdd4row, wdd6row, wds4row, wds6row,                   &
+                   wdddrow, wddarow, wddcrow, wddbrow, wddorow, wddsrow, &
+                   wdsdrow, wdsarow, wdscrow, wdsbrow, wdsorow, wdssrow, &
                    cbmf, cqfxrow, chfxrow, sclf, scdn, slwc, cvmcrow,    &
                    smcrow, dmcurow, dmcdrow, cinhrol, caperol, bcsrol,   &
                    tcsrol, cscbrol, cdcbrol, dmcrol,                     &
@@ -18,105 +19,12 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
                    ilev, ilevm, ilg, il1, il2,                           &
                    delt, ztmst, jlat, kount, lsvchem, lsvconv,           &
                    ifizcon, ntrac, lstag, switch_pla,                    &
-                   switch_shallow_convection,                            &
-  ! Additional variables used by lightning and/or gas-phase chemistry:
+                   scheme_deep_conv, rscal, switch_shallow_convection,   &
+  ! Additional variables used by gas-phase chemistry:
                    switch_gas_chem, wflxrow,                             &
-                   emlnrol, elnirol, elcgrol, elccrol, elitrol, olitrol, &
-                   plclrol, rrol, rsrol, radj, &
-		   switch_lightning, capex, phis, emisln)                   
-  !
-  !     * feb 27/2017 - m.lazare.    nups removed.
-  !     * jun 24/2013 - k.vonsalzen/ new routine for gcm18:
-  !     *               m.lazare.    - gcrow removed (only was in call
-  !     *                              to transc9).
-  !     *                            - calls to new routines transc10
-  !     *                              and contra9.
-  !     * jun 24/2013 - k.vonsalzen/ previous version conv16 for gcm17:
-  !     *               m.lazare/    - pla option added, resulting
-  !     *               m.namazi.      in new called subroutines
-  !     *                              transc9,contra8,scprp7.
-  !     *                            - budcor/sources/sinks now
-  !     *                              calculated for all tracers
-  !     *                              for both bulk and pla aerosols,
-  !     *                              regardless of "ISVCHEM" setting.
-  !     *                              this results in new called
-  !     *                              subroutine transc9, tdcal6 and
-  !     *                              contra8.
-  !     *                            - bc deposition calculated and
-  !     *                              passed out as depbrol.
-  !     * apr 30/2012 - m.lazare.    previous version conv15 for gcm16:
-  !     *                            - calls new contra7 and closur10.
-  !     * apr 23/2010 - m.lazare/    previous version conv14 for gcm15i:
-  !     *               k.vonsalzen. - calls new contra6,xtend8.
-  !     *                            - revised diagnostic fields.
-  !     *                            - physics work array "CO2ROW" in
-  !     *                              ppv now passed in instead of
-  !     *                              constant co2_ppm (more general
-  !     *                              for carbon cycle applications).
-  !     *                            - explict source/sink calculation
-  !     *                              for each tracer (xsrc/xsnk).
-  !     * feb 16/2009 - m.lazare/    previous version conv13 for gcm15h:
-  !     *                            - bugfix to use gathered pressg for
-  !     *                              shallow convection.
-  !     *                            - set cloud base mass flux (cbmf) to
-  !     *                              zero outside deep in case there
-  !     *                              are latitudes without positive cape.
-  !     *                            - initialize chfx and cqfx at start
-  !     *                              before deep in case there are
-  !     *                              latitudes without positive cape.
-  !     *                            - tuning of c0fac.
-  !     *                            - calls to revised new routines:
-  !     *                              cldprpc, contra5 and
-  !     *                              transc7/scprp5.
-  !     * dec 18/2007 - m.lazare/    previous version conv12 for gcm15g:
-  !     *               k.vonsalzen. - add calculations for diagnostic
-  !     *                              fields: wds4,wds6,wdd4.
-  !     *                            - pass in "ADELT" from physics as
-  !     *                              ztmst and use directly, rather than
-  !     *                              passing in delt and forming
-  !     *                              ztmst=2.*delt inside.
-  !     *                            - calls new tdcal4,closur9,contra4.
-  !     * nov 26/2006 - m.lazare/    previous version conv11 for gcm15f:
-  !     *               k.vonsalzen. - calculate new diagnostic fields
-  !     *                              dmcrow and smcrow under control
-  !     *                              of "ISVCONV". this includes adding
-  !     *                              an internal work array "SMCT" for
-  !     *                              interfacing with transc5 to calculate
-  !     *                              the shallow part.
-  !     * jul 30/2006 - m.lazare.    - c0fac now defined in data statement
-  !     *                              and passed to cldprpb and contra3,
-  !     *                              to ensure consistent useage.
-  !     * may 27/2006 - m.lazare.    - "ZERO","CLDCVM" data constants
-  !     *                              added and used in calls to
-  !     *                              intrinsics.
-  !     *                            - now uses internal work arrays
-  !     *                              instead of passed workspace.
-  !     *                            - calls to other subroutines no
-  !     *                              longer use the internal workspace
-  !     *                              va(iva); rather the called routines
-  !     *                              also use internal workspace. this
-  !     *                              results in new routines: transc5,
-  !     *                              moment2, evalsc3, tqtend2, contra3,
-  !     *                              closur8, cldprpb, buoyana.
-  !     *                            - unused common block epsice removed.
-  !     * may 04/2006 - m.lazare/    previous version conv10 for gcm15e:
-  !     *               k.vonsalzen. - calls new buoyan9,transc4,cldprpa.
-  !     *                              this requires passing in eps2.
-  !     *                            - calculation of saturation vapour
-  !     *                              pressure modified to work over
-  !     *                              complete vertical domain, by
-  !     *                              specifying limit as es->p.
-  !     *                              this eliminates the need for
-  !     *                              "MSGPHYS" and "MTOP", which
-  !     *                              are removed in the call, and we
-  !     *                              SET MSG=0 SO THAT WE DON'T HAVE TO
-  !     *                              modify all the subsequent routines.
-  !     *                            - store mass flux in new prognostic
-  !     *                              array "CVMC", to be used
-  !     *                              subsequently in providing convective
-  !     *                              contribution to cloud variance.
-  !     * dec 14/2005 - k.vonsalzen/ previous version conv9 for gcm15d.
-  !     *               m.lazare.
+		   emlnrol, elnirol, elcgrol, elccrol, elitrol, olitrol, &
+                   plclrol, rrol, rsrol, radj,                           &
+		   switch_lightning, capex, phis, emisln)
   !
   !     * performs deep convective adjustment based on mass-flux closure
   !     * algorithm.
@@ -263,7 +171,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   !  wg * zg       grid slice of gathered values of z.
   !     ******************************************************************
   !
-  use phys_consts,      only: grav, rgas, rgasv, cpres, hv, depth, mma_kg, eps1, eps2, rw1, rw2, rw3
+  use phys_consts,      only: grav, rgas, rgasv, cpres, hv, depth, mma_kg, rgocp, tvfa, pi
   use lightning_mod,    only: lflash
   use phys_parm_defs,   only: ap_c0fac
   use chem_params_mod,  only: nwflx, irnpos, chnrya, chnryb
@@ -289,6 +197,8 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   logical, intent(in) :: switch_gas_chem
   logical, intent(in) :: switch_lightning
   logical, intent(in) :: switch_shallow_convection !< Switch tu turn on or off the shallow convection scheme (default is true)
+  !
+  character(len=*), intent(in) :: scheme_deep_conv  !< String to switch the deep-convection scheme
   !
   !     * general i/o fields:
   !
@@ -322,6 +232,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real, intent(in)     , dimension(ilg)             :: qfxrow !< Variable description\f$[units]\f$
   real, intent(in)     , dimension(ilg)             :: tfxrow !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg)             :: cbmf !< Variable description\f$[units]\f$
+  real, intent(inout)  , dimension(ilg)             :: rscal 
   !
   ! Fields for lightning
   real, intent(out) , dimension(ilg,ilev)           :: emlnrol !< 3D lightning NOx emissions \f$[molec/cm^2/sec]\f$
@@ -387,6 +298,8 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real, intent(out)   , dimension(ilg)             :: sshprow !< Variable description\f$[units]\f$
   real, intent(out)   , dimension(ilg)             :: sso3row !< Variable description\f$[units]\f$
   real, intent(out)   , dimension(ilg)             :: wdsdrow !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg)             :: wdsarow !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg)             :: wdscrow !< Variable description\f$[units]\f$
   real, intent(out)   , dimension(ilg)             :: wdsbrow !< Variable description\f$[units]\f$
   real, intent(out)   , dimension(ilg)             :: wdsorow !< Variable description\f$[units]\f$
   real, intent(out)   , dimension(ilg)             :: wdssrow !< Variable description\f$[units]\f$
@@ -396,6 +309,8 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real, intent(out)   , dimension(ilg)             :: sdo3row !< Variable description\f$[units]\f$
   real, intent(out)   , dimension(ilg)             :: wdd6row !< Variable description\f$[units]\f$
   real, intent(out)   , dimension(ilg)             :: wdddrow !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg)             :: wddarow !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg)             :: wddcrow !< Variable description\f$[units]\f$
   real, intent(out)   , dimension(ilg)             :: wddbrow !< Variable description\f$[units]\f$
   real, intent(out)   , dimension(ilg)             :: wddorow !< Variable description\f$[units]\f$
   real, intent(out)   , dimension(ilg)             :: wddsrow !< Variable description\f$[units]\f$
@@ -457,6 +372,22 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real :: estref
   real :: etmp
   real :: ttt
+
+  real :: anum
+  real :: zrho
+  real :: drdqv  
+  real :: rfx 
+  real :: tpot
+  real :: tvpot
+  real :: vptflx 
+  real :: wftmp 
+  real :: sdtheta
+  real :: sdqtot 
+
+  real :: dlambw 
+  real :: lambef   
+  real :: rtest
+
 
   integer, parameter :: ntra_cnv = 6
   integer, parameter :: neqp = 13
@@ -573,6 +504,34 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   integer,dimension(ilg)             :: j0
   integer,dimension(ilg)             :: jd
   real  , dimension(ntrac)           :: sumdx2
+
+  real  , dimension(ilg,ilev)        :: sdet
+  real  , dimension(ilg,ilev)        :: sdhat
+  real  , dimension(ilg,ilev)        :: qdet
+  real  , dimension(ilg,ilev)        :: qdhat
+  real  , dimension(ilg,ilev)        :: qld
+  real  , dimension(ilg,ilev)        :: qicd
+  real  , dimension(ilg,ilev)        :: sent
+  real  , dimension(ilg,ilev)        :: qent
+  real  , dimension(ilg)             :: wtail
+  real  , dimension(ilg)             :: tincrll
+  real  , dimension(ilg)             :: qincrll
+
+  real  , dimension(ilg)             :: mscb
+  real  , dimension(ilg,ilev)        :: theta
+  real  , dimension(ilg)             :: dtlts  
+  real  , dimension(ilg)             :: wfconv  
+  real  , dimension(ilg)             :: wthr  
+  real  , dimension(ilg)             :: rs  
+  real  , dimension(ilg)             :: mscbg  
+  real  , dimension(ilg)             :: wtailg    
+  real  , dimension(ilg)             :: tincrllg
+  real  , dimension(ilg)             :: qincrllg
+
+  real, parameter :: lambw = 3.84
+  real, parameter :: wmin = 0.25  
+  real, parameter :: rsmin = 0.01  
+
   !
   ! * work arrays for lightning
   real, dimension(ilg)               :: flshgat
@@ -594,7 +553,8 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real  , dimension(ilg,ilev)        :: dqfdt
   real  , dimension(ilg,ilev)        :: mct
   real  , dimension(ilg,ilev)        :: smct
-  integer,dimension(ilg)             :: iclos
+  real  , dimension(ilg)             :: capep
+  integer,dimension(ilg)             :: lptmp
   integer,dimension(ilg)             :: ishall
   integer,dimension(ilg)             :: lpbl
   !     * statement function to calculate saturation vapour pressure
@@ -668,6 +628,14 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     tcv    (il) = float(ilev)
     cqfxrow(il) = 0.
     chfxrow(il) = 0.
+    cdcbrol(il) = 0.0
+    bcdrol (il) = 0.0
+    tcdrol (il) = 0.0
+    wst(il)   = 0.0
+    wtail(il) = 0.0
+    dtlts(il) =0.0
+    mscb(il) = 0.0
+    
   end do ! loop 50
 
   if (lsvchem) then
@@ -677,6 +645,8 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
         sshprow = 0.0
         sso3row = 0.0
         wdsdrow = 0.0
+        wdsarow = 0.0
+        wdscrow = 0.0
         wdsbrow = 0.0
         wdsorow = 0.0
         wdssrow = 0.0
@@ -685,6 +655,8 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
         sdo3row = 0.0
         wdd6row = 0.0
         wdddrow = 0.0
+        wddarow = 0.0
+        wddcrow = 0.0
         wddbrow = 0.0
         wddorow = 0.0
         wddsrow = 0.0
@@ -692,14 +664,11 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   end if
 
   if (lsvconv) then
-     cdcbrol = 0.0
-     cscbrol = 0.0
-     bcdrol  = 0.0
      bcsrol  = 0.0
+     cscbrol = 0.0
      dmcurow = 0.0
      dmcdrow = 0.0
      dmcrol  = 0.0
-     tcdrol  = 0.0
      tcsrol  = 0.0
 
      smct    = 0.0
@@ -787,6 +756,8 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
       cvmcrow(il,l) = 0.
       tp(il,l)     = t(il,l)
       qstp(il,l)   = q(il,l)
+      theta(il,l) =t(il,l)*(1000./p(il,l))**rgocp 
+      
     end do
   end do ! loop 100
   !
@@ -795,6 +766,31 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   call buoyana(z,p,pf,t,q,pressg,ilev,ilevm,ilg,il1,il2, &
                msg,maxi,lcl,lel,lpbl,tl,cape,capep,capex, &
                tp,qstp,hmn,pblt)
+
+!!
+!! Evaluate launch level variables
+!!
+   do il = il1,il2
+    zrho = 100. * p(il,ilev)/(rgas * t(il,ilev))
+    drdqv = (1. + q(il,ilev)) ** 2
+    rfx = qfxrow(il) * drdqv
+    tpot = theta(il,ilev)
+    tvpot = tpot*(1.+tvfa*q(il,ilev))
+    vptflx = - tfxrow(il) * (1. + tvfa * q(il,ilev)) - tvfa * rfx * tpot
+    wftmp = 1.24*max(grav * vptflx * z(il,ilev)/tvpot,zero) ** (1./3.)
+    wfconv(il) = max(wftmp, 1.e-01)
+    sdtheta =max(- 0.887*tfxrow(il)/wfconv(il),0.1)
+    sdqtot =max( -0.887*rfx/wfconv(il),1.e-04) 
+    dlambw = 0.
+    lambef = min(lambw+dlambw,10.23)
+    wtail(il) = sqrt(wmin**2+lambef*wfconv(il)**2) 
+    wthr(il) = wtail(il)- (2./pi)*(wfconv(il)**2)/wtail(il) 
+    anum = exp(-0.5*(max(wthr(il)/wfconv(il),0.))**2) 
+    mscb(il) = zrho*wfconv(il)*anum/sqrt(2.*pi)
+    anum=0.76*(wtail(il)/wfconv(il))**2
+    tincrll(il)=anum*sdtheta
+    qincrll(il)=anum*sdqtot       
+   end do ! loop 102
   !
   !     *****************************************************************
   !     * perform deep convective adjustment.
@@ -813,6 +809,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     else
       jno         = jno  - 1
       ideep(jno)  = il
+      rscal(il)   = rsmin
     end if
     !
     if (lsvconv) then
@@ -863,6 +860,12 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
       maxg   (k) = maxi  (ideep(k))
       tlg    (k) = tl    (ideep(k))
       mb     (k) = cbmf  (ideep(k))
+      rs     (k) = rscal  (ideep(k))
+      mscbg  (k) = mscb  (ideep(k))
+      wtailg (k) = wtail (ideep(k)) 
+      tincrllg (k) = tincrll (ideep(k))
+      qincrllg (k) = qincrll (ideep(k)) 
+     
     end do ! loop 160
     !
     !     * calculate sub-cloud layer pressure "THICKNESS" for use in
@@ -914,11 +917,21 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     !
     !     * obtain cloud properties.
     !
-    call cldprpc(qg,tg,pg,zg,sg,mu,eu,du,md,ed,sd,qd,mc,qu,su,zfg,qs, &
+    if (trim(scheme_deep_conv) == "AED" ) then
+        call cldprpcaed(qg,tg,pg,zg,sg,mu,eu,du,md,ed,sd,qd,mc,qu,su,zfg,qs, &
+                       hmn,hsat,alpha,shat,ql, &
+                       euo,edo,dzo,duo,mdo,eps0, &
+                       maxg,lelg,jt,maxg,j0,jd,wrk, &
+                       ilev,ilg,1,lengath,c0fac,msg, &
+                       sdet,sdhat,qdet,qdhat,qld,qicd, &
+                       sent,qent,wtailg,tincrllg,qincrllg,lclg)
+    else if (trim(scheme_deep_conv) == "ZM") then 
+        call cldprpc(qg,tg,pg,zg,sg,mu,eu,du,md,ed,sd,qd,mc,qu,su,zfg,qs, &
                  hmn,hsat,alpha,shat,ql, &
                  euo,edo,dzo,duo,mdo,eps0, &
                  maxg,lelg,jt,maxg,j0,jd,wrk, &
                  ilev,ilg,1,lengath,c0fac,msg)
+    end if
     !
     !     * determine cloud base mass flux.
     !
@@ -933,18 +946,26 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     !
     do l = msg + 1,ilev - 1
       do k = 1,lengath
-        du(k,l) = du(k,l) * (zfg(k,l) - zfg(k,l + 1)) * dsrg(k,l)/dp(k,l)
+         du(k,l) = du(k,l) * (zfg(k,l) - zfg(k,l + 1)) * dsrg(k,l)/dp(k,l)
       end do
     end do ! loop 185
     !
     do k = 1,lengath
-      du(k,ilev) = du(k,ilev) * zfg(k,ilev) * dsrg(k,ilev)/dp(k,ilev)
+       du(k,ilev) = du(k,ilev) * zfg(k,ilev) * dsrg(k,ilev)/dp(k,ilev)
     end do ! loop 188
     !
-    call closur10(qg,tg,pg,zg,sg,tpg,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
+    if (trim(scheme_deep_conv) == "AED" ) then
+        call closur10aed(qg,tg,pg,zg,sg,tpg,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
+                  qhat,shat,dp,qstpg,zfg,ql,dsubcld,mb,qdb,sdb,dsrg, &
+                  ug,vg,betau,betad,capeg,tlg,lclg,lelg,jt,maxg,j0, &
+                  delt,ilev,ilg,1,lengath,msg,capelmt,              &
+                  mscbg,rs,sdet,sdhat,qdet,qdhat,qld,qicd)
+    else if (trim(scheme_deep_conv) == "ZM") then 
+        call closur10(qg,tg,pg,zg,sg,tpg,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
                   qhat,shat,dp,qstpg,zfg,ql,dsubcld,mb,qdb,sdb,dsrg, &
                   ug,vg,betau,betad,capeg,tlg,lclg,lelg,jt,maxg,j0, &
                   delt,ilev,ilg,1,lengath,msg,capelmt)
+    end if 
     !
     !! ** This branch doesn't do the lightning calculation using gathered, but full arrays **
     ! first need pressure thickness (dp) for all model columns (not just gathered, dp)
@@ -1015,12 +1036,15 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     do k = 1,lengath
       mb(k) = max( mb(k) , zero)
       if (switch_shallow_convection) then 
-        if (tg(k,jt(k)) >= 273. .or. lclg(k) <= j0(k))    mb(k) = 0.
+        if ((trim(scheme_deep_conv) == "ZM") &
+                .and. tg(k,jt(k)) >= 273. .or. lclg(k) <= j0(k)) mb(k) = 0.
       else
         if (lclg(k) <= j0(k))  mb(k)=0.
       end if 
       ! eliminate pathological cases where convection is impossible
-      if(jt(k).eq.ilev.or. maxg(k).eq.1) mb(k)=0.
+      if(jt(k) == ilev .or.  maxg(k) == 1) then 
+        mb(k)=0.
+      end if 
     end do ! loop 192
     !
       !
@@ -1054,22 +1078,32 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     !     * fluxes of total water mixing ratio and liquid water static energy
     !     * at cloud base. positive sign for upward fluxes.
     !
-    do k = 1,lengath
-      l = maxg(k)
-      cqfxrow(ideep(k)) = mb(k) * 100./grav &
-                          * (mu(k,l) * (ql(k,l) + qu(k,l)) + md(k,l) * qd(k,l) &
-                          - mc(k,l) * qg(k,l - 1))
-      chfxrow(ideep(k)) = mb(k) * 100. * cpres/grav &
-                          * (mu(k,l) * (su(k,l) - hv * ql(k,l)/cpres) + md(k,l) * sd(k,l) &
-                          - mc(k,l) * sg(k,l - 1))
-    end do ! loop 305
+    if (trim(scheme_deep_conv) == "ZM") then 
+        do k = 1,lengath
+          l = maxg(k)
+          cqfxrow(ideep(k)) = mb(k) * 100./grav &
+                              * (mu(k,l) * (ql(k,l) + qu(k,l)) + md(k,l) * qd(k,l) &
+                              - mc(k,l) * qg(k,l - 1))
+          chfxrow(ideep(k)) = mb(k) * 100. * cpres/grav &
+                              * (mu(k,l) * (su(k,l) - hv * ql(k,l)/cpres) + md(k,l) * sd(k,l) &
+                              - mc(k,l) * sg(k,l - 1))
+        end do ! loop 305
+    end if 
     !
     !     * compute temperature and moisture changes due to convection.
     !
-    call tqtend2(dqdt,dsdt,qg,sg,qs,qu,su,mc,du,qhat,shat,dp, &
+    if (trim(scheme_deep_conv) == "AED" ) then
+        call tqtend2aed(dqdt,dsdt,qg,sg,qs,qu,su,mc,du,qhat,shat,dp, &
+                 mu,md,sd,qd,ql,dqldtg,dsrg, &
+                 dsubcld,mb,jt,maxg, &
+                 ztmst,ilev,ilg,1,lengath,msg, & 
+                 eu,sdet,qdet,qld,qicd,sdhat,qdhat,sent,qent)
+    else if (trim(scheme_deep_conv) == "ZM") then 
+        call tqtend2(dqdt,dsdt,qg,sg,qs,qu,su,mc,du,qhat,shat,dp, &
                  mu,md,sd,qd,ql,dqldtg,dsrg, &
                  dsubcld,mb,jt,maxg, &
                  ztmst,ilev,ilg,1,lengath,msg)
+    end if 
     !
     !     * determine change in column storage due to deep convection.
     !
@@ -1116,8 +1150,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
       do k = 1,lengath
         xga(k,l,iu) = ug(k,l)
         xga(k,l,iv) = vg(k,l)
-        xga(k,l,inh3) = aconv * (nh3row(ideep(k),l) &
-                        + nh4row(ideep(k),l))
+        xga(k,l,inh3) = aconv * (nh3row(ideep(k),l) + nh4row(ideep(k),l))
         xga(k,l,ihno3) = aconv * hno3row(ideep(k),l)
         xga(k,l,io3) = aconv * o3row(ideep(k),l)
         xga(k,l,ico2) = aconv * co2row(ideep(k),l)
@@ -1166,6 +1199,9 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     do k = 1,lengath
       tcv (ideep(k)) = float(jt(k))
       cbmf(ideep(k)) = mb(k)
+      rscal(ideep(k)) = rs(k)
+      mscb(ideep(k)) = mscbg(k)      
+
     end do ! loop 470
     !
     !     * set specific humidity and temperature tendencies.
@@ -1253,7 +1289,9 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
           sdo3row(il) = xsrc1(k,iso4)
           sdhprow(il) = xsrc2(k,iso4)
           wdd6row(il) = xsnk (k,iso4)
-          wdddrow(il) = xsnk (k,idua) + xsnk (k,iduc)
+          wddarow(il) = xsnk (k,idua) 
+          wddcrow(il) = xsnk (k,iduc)
+          wdddrow(il) = wddarow(il) + wddcrow(il)
           wddbrow(il) = xsnk (k,ibco) + xsnk (k,ibcy)
           wddorow(il) = xsnk (k,ioco) + xsnk (k,iocy)
           wddsrow(il) = xsnk (k,issa) + xsnk (k,issc)
@@ -1287,9 +1325,9 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   !     * obtain initial parcel and cloud base mass flux.
   !     * define gathered points upon which shallow will act.
   !
-  call evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
-               iclos,ishall,ilg,ilgg,il1,il2,ilev,msg,wst, &
-               switch_shallow_convection)
+  call evalsc3(t, q, z, p, dz, mb, qfxrow, tfxrow, maxi, lpbl,    &
+               ishall, ilg, ilgg, il1, il2, ilev, msg, wst, mscb, & 
+               scheme_deep_conv, switch_shallow_convection)
   !
   !     * initialize fields in case no shallow points around chained
   !     * latitude circle.
@@ -1323,13 +1361,14 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     !
     !
     ntrac_phs = count(modl_tracers%phs > 0)
-    call transc10 (t, q, x, xga, p, pf, z, zf, dsdt, dqdt, dxdt, mct,       &
-                   ishall, maxi, mb, pressg, pcps, ztmst, ilev, ilevm, ilg, &
-                   ilgg, il1, il2, msg, msgg, ntrac, neqp, ntra_cnv,        &
-                   inh3, ihno3, io3, ico2, switch_pla, phsrow, cscbrol,     &
-                   bcsrol, tcsrol, cvmcrow, smct, cqfxrow, chfxrow, sclf,   &
+    call transc10 (t, q, x, xga, p, pf, z, zf, dsdt, dqdt, dxdt, mct,         &
+                   ishall, maxi, mb, pressg, pcps, ztmst, ilev, ilevm, ilg,   &
+                   ilgg, il1, il2, msg, msgg, ntrac, neqp, ntra_cnv,          &
+                   inh3, ihno3, io3, ico2, switch_pla, phsrow, cscbrol,       &
+                   bcsrol, tcsrol, cvmcrow, smct, cqfxrow, chfxrow, sclf,     &
+                   tincrll,qincrll,wtail,                                     &
                    xsrc, xsnk, scdn, slwc, lsvconv, lsvchem, switch_gas_chem, &
-                   ntrac_phs, no_shallow_conv)
+                   ntrac_phs, no_shallow_conv, scheme_deep_conv)
                    !
     if (.not. no_shallow_conv) then
       !
@@ -1452,7 +1491,9 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
             sso3row(il) = xsrc1(k,iso4)
             sshprow(il) = xsrc2(k,iso4)
             wds6row(il) = xsnk (k,iso4)
-            wdsdrow(il) = xsnk (k,idua) + xsnk (k,iduc)
+            wdsarow(il) = xsnk (k,idua)
+            wdscrow(il) = xsnk (k,iduc)
+            wdsdrow(il) = wdsarow(il) + wdscrow(il)
             wdsbrow(il) = xsnk (k,ibco) + xsnk (k,ibcy)
             wdsorow(il) = xsnk (k,ioco) + xsnk (k,iocy)
             wdssrow(il) = xsnk (k,issa) + xsnk (k,issc)
@@ -1473,8 +1514,8 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
           il = ishall(k)
           wflxrow(il,1) = wflxrow(il,1) + xsnk(k,irnpos(5)) / mma_kg
           wflxrow(il,2) = wflxrow(il,2) + xsnk(k,irnpos(2)) / mma_kg
-        enddo
-      endif
+        end do
+      end if
       !
       !       * update tendencies if in "FIZ" mode.
       !
@@ -1591,3 +1632,90 @@ end subroutine conv17
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!! Changes made before git 2018 and git version control can be found \ref conv17_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!!
+!!<table>
+!!<caption id="conv17_change_log">Changelog for conv17</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>                  <th>User</th>                      	       <th><b>Comments</b></th>		 					   </tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 27/2017 </td>          <td>M. Lazare</td>                 	       <td> Nups removed.							   </td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>June 24/2013</td>          <td>K.von Salzen <br> M. Lazare</td>              	<td>New routine for gcm18:			  				   </br>
+!!                    		   							    - gcrow removed (only was in call to transc9).				   </br>
+!!                    		   							    - Calls to new routines transc10 and contra9.				   </td></tr>
+!!<!-------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>June 24/2013</td>          <td>K.von Salzen <br> M. Lazare <br> M. Namazi</td><td><ul><li>pla option added, resulting in new called subroutines transc9,contra8,scprp7.	   </li>
+!!                    		   							        <li>budcor/sources/sinks now calculated for all tracers for both bulk and pla aerosols,	   </br>
+!!											            regardless of "ISVCHEM" setting. 							   </br>
+!!									 	       	      	    This results in new called subroutine transc9, tdcal6 and	contra8.   		   </li>
+!!                    		   							 	<li> bc deposition calculated and passed out as depbrol.	   		           </ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 30/2012</td>          <td>M. Lazare</td>              		<td> Previous version conv15 for gcm16:						   </br>
+!!                                 				    			- Calls new contra7 and closur10.					   </td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 23/2010</td>          <td>M. Lazare <br> K.von Salzen</td>              <td>Previous version conv14 for gcm15i:			  			   </br>
+!!                    		   						   <ul><li>Calls new contra6, xtend8.				   		   	   </li><br>
+!!                    		   						       <li>Revised diagnostic fields.				   		   	   </li>
+!!										       <li>Physics work array "CO2ROW" in						   </br>
+!!                                   							    ppv now passed in instead of						   </br>
+!!                                   							    constant co2_ppm (more general						   </br>
+!!                                   							    for carbon cycle applications).						   </li><br>
+!!										       <li>Explict source/sink calculation for each tracer (xsrc/xsnk).  		   </ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 16/2009</td>          <td>M. Lazare</td>              		       <td>Previous version conv13 for gcm15h:			  			   </br>
+!!                    		   					 	   <ul><li>Bugfix to use gathered pressg for shallow convection.	   		   </li><br>
+!!										       <li>Set cloud base mass flux (cbmf) to						   </br>
+!!                                   							   zero outside deep in case there						   </br>
+!!                                   							   are latitudes without positive cape.					   	   </br>
+!!                                   							   for carbon cycle applications).						   </li>
+!!										       <li>Initialize chfx and cqfx at start before deep in case there are 		   </br>
+!!											   latitudes without positive cape.						   </li>
+!!                								       <li>Tuning of c0fac.								   </li>
+!!							  			       <li>Calls to revised new routines:						   </br>
+!!											   cldprpc, contra5 and transc7/scprp5.   					   </li></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 16/2009</td>          <td>M. Lazare <br> K.von Salzen</td>	       <td>Previous version conv12 for gcm15g:			  			   </br>
+!!                    		   					 	   <ul><li>Add calculations for diagnostic	   		   			   </br>
+!!										       	   fields: wds4,wds6,wdd4.						   	   </li>
+!!										       <li>Pass in "ADELT" from physics as ztmst and use directly, rather than 		   </br>
+!!											   passing in delt and forming ztmst=2.*delt inside.				   </li>
+!!                								       <li>Calls new tdcal4,closur9,contra4.						   </li></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Nov. 26/2006</td>          <td>M. Lazare <br> K.von Salzen</td>	       <td>Previous version conv11 for gcm15f:			  			   <br>
+!!                    		   					 	   <ul><li>Calculate new diagnostic fields dmcrow and smcrow under control		   </br>
+!!										       	   of "ISVCONV". 								   <br>
+!!											   This includes adding an internal work array "SMCT" for		   	   </br>
+!!											   an internal work array "SMCT" for interfacing with transc5 to calculate	   </br>
+!!											   the shallow part.							   	   </li></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>July 30/2006</td>          <td>M. Lazare</td>	   			   <td><ul><li>c0fac now defined in data statement and passed to cldprpb and contra3, 	   </br>
+!!							                                       to ensure consistent useage.</li></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May 27/2006</td>           <td>M. Lazare</td>              	       <td><ul><li>"ZERO","CLDCVM" data constants added and used in calls to intrinsics.	   </li><br>
+!!										       <li>Now uses internal work arrays instead of passed workspace.			   </br>
+!!										       <li>Calls to other subroutines no longer use the internal workspace		   </br>
+!!											   va(iva); rather the called routines also use internal workspace. 		   <br>
+!!											   This results in new routines: transc5, moment2, evalsc3, tqtend2, contra3,
+!! 											   closur8, cldprpb, buoyana. 							   </li>
+!!                								       <li>Unused common block epsice removed.						   </li></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May 04/2006</td>           <td>M. Lazare <br> K.von Salzen</td>     	       <td>Previous version conv10 for gcm15e:			  			   <br>
+!!										   <ul><li>Calls new buoyan9,transc4,cldprpa.						   <br>
+!! 										       	   This requires passing in eps2.	   				   	   </li><br>
+!!										       <li>Calculation of saturation vapour pressure modified to work over		   </br>
+!!										           complete vertical domain, by specifying limit as es->p.			   </br>
+!!											   This eliminates the need for "MSGPHYS" and "MTOP",	 			   <br>
+!!											   which are removed in the call, and we SET MSG=0 SO THAT WE DON'T HAVE TO	   </br>
+!!											   modify all the subsequent routines.						   </li><br>
+!!										       <li>Store mass flux in new prognostic array "CVMC", to be used		   	   </br>
+!!											   subsequently in providing convective contribution to cloud variance.		   </li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May 04/2006</td>          <td>M. Lazare <br> K.von Salzen</td>       	     <td> Previous version conv9 for gcm15d.						   </td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>
+

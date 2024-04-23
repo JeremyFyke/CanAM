@@ -6,16 +6,6 @@
 subroutine thcal4 (tshb, tg, gt, sh, sht, shxkj, &
                    ilev, lev, ilg, il1, il2)
   !
-  !     * jan 05/2003 - m.lazare. unused "IRAD" removed from call.
-  !     * mar 22/2001 - m.lazare. new version for gcmiv onward.
-  !     *                         like thcal3 except tshb(1)=tsh(1)=tsh(2),
-  !     *                         i.e. no extrapolation. consequently,
-  !     *                         "SIG1" is no longer needed and all
-  !     *                         references to the "LWCONS" common block
-  !     *                         is removed.
-  !     * may 20/97 - m.lazare.   previous version thcal3 for gcmiii.
-  !     * sep 23/88 - m.lazare.   previous model version thcal2 for gcmii.
-  !
   !     * set temperature arrays for physics on thermodynamics levels
   !     * for hybrid version of model.
   !     * shb are thermodynamics layer interfaces,
@@ -106,3 +96,25 @@ end subroutine thcal4
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref thcal4_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="thcal4_change_log">Changelog for thcal4</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jan. 05/2003</td>		<td>M. Lazare</td>			<td>Unused "irad" removed from call.										</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Mar. 22/2001</td>		<td>M. Lazare</td>			<td>New version for gcmiv onward. like thcal3 except tshb(1)=tsh(1)=tsh(2), i.e. no extrapolation. 
+!!										    Consequently, "sig1" is no longer needed and all references to the "lwcons" common block is removed.	</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May. 20/1997</td>		<td>M. Lazare</td>			<td>Previous version thcal3 for gcmiii										.</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Sep. 23/1988</td>		<td>M. Lazare</td>			<td>Previous model version thcal2 for gcmii.									</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

@@ -80,6 +80,8 @@
   real, dimension(ilg) :: wdl6rox !< Variable description\f$[units]\f$
   real, dimension(ilg) :: wdlbrox !< Variable description\f$[units]\f$
   real, dimension(ilg) :: wdldrox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: wdlarox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: wdlcrox !< Variable description\f$[units]\f$
   real, dimension(ilg) :: wdlorox !< Variable description\f$[units]\f$
   real, dimension(ilg) :: wdlsrox !< Variable description\f$[units]\f$
   real, dimension(ilg,ilev) :: phlrox !< Variable description\f$[units]\f$
@@ -147,7 +149,7 @@
   !=======================================================================
   !     * calculate fraction of sunlit hours per day (zdayl).
   !
-  call sunlit_hours_per_day(radj, sinsd, cossd, il1, il2, ilg, zdayl)
+  call sunlit_hours_per_day(radj, sinsd, cossd, pi, il1, il2, ilg, zdayl)
   !
   if (phys_options%pla) then
      if (phys_options%pam) then
@@ -170,9 +172,9 @@
      call xtchemie6(xrow, throw, qrow, pa%zdetrow, dshj, shj,               &
                     pa%cszrol, zdayl, pressg, pa%sfrcrol,                   &
                     ohphs, h2o2phs, ozchm, no3phs, hno3phs, nh3phs, nh4phs, &
-                    wdldrox, wdlbrox, wdlorox, wdlsrox, slo3rox, slhprox,   &
-                    phlrox, wdl4rox, wdl6rox, dox4rox, doxdrox, noxdrox,    &
-                    depbrol, phys_diag%xtrachem,                            &
+                    wdldrox, wdlarox, wdlcrox, wdlbrox, wdlorox, wdlsrox,   &
+                    slo3rox, slhprox, phlrox, wdl4rox, wdl6rox, dox4rox,    &
+                    doxdrox, noxdrox, depbrol, phys_diag%xtrachem,          &
                     zclf, zmratep, zfsnow, zfrain, zmlwc, zfevap,           &
                     clrfr, clrfs, zfsubl, kount, dtadv,                     &
                     ntrac, ilg, il1, il2, ilev, lev,                        &
@@ -182,6 +184,8 @@
      if (phys_diag%xtrachem) then
         pa%phlrow = phlrox
         pa%wdldrow(il1:il2) = pa%wdldrow(il1:il2) + wdldrox(il1:il2) * saverad
+        pa%wdlarow(il1:il2) = pa%wdlarow(il1:il2) + wdlarox(il1:il2) * saverad
+        pa%wdlcrow(il1:il2) = pa%wdlcrow(il1:il2) + wdlcrox(il1:il2) * saverad
         pa%wdlbrow(il1:il2) = pa%wdlbrow(il1:il2) + wdlbrox(il1:il2) * saverad
         pa%wdlorow(il1:il2) = pa%wdlorow(il1:il2) + wdlorox(il1:il2) * saverad
         pa%wdlsrow(il1:il2) = pa%wdlsrow(il1:il2) + wdlsrox(il1:il2) * saverad

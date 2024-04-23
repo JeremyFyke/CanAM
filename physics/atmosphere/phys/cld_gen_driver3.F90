@@ -9,19 +9,6 @@ subroutine cld_gen_driver3(ncldy, clw_sub,cic_sub, & ! output
                            ps, iseedrow, &
                            il1, il2, ilg, lay, lev, nx_loc, mtop)
 
-  !      * apr 30/2012 - jason cole.   new version for gcm16:
-  !      *                             remove unused internal arrays
-  !      *                             {x,x1,x2,y,y1,y2}, including call
-  !      *                             in new cld_generator3.
-  !      * dec 12/2007 - jason cole.   previous version cld_gen_driver2 for
-  !      *                             gcm15g/h/i:
-  !      *                             - handle 3 different overlap
-  !      *                               methods (defined using ioverlap).
-  !      *                             - remove code related to setting
-  !      *                               lpph and imaxran since now using
-  !      *                               ipph and ioverlap.
-  !      *                             - calls new version cld_generator2.
-  !      * jan 09/2007 - jason cole.   previous version cld_gen_driver for gcm15f.
   ! --------------------------------------------------------------------
   ! driver to call stochastic cloud generator
   ! --------------------------------------------------------------------
@@ -192,3 +179,26 @@ end subroutine cld_gen_driver3
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref cld_gen_driver3_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="cld_gen_driver3_change_log">Changelog for cld_gen_driver3</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 30/2012</td>		<td>J. Cole</td>			<td>New version for gcm16:										<br> 
+!!										    Remove unused internal arrays {x,x1,x2,y,y1,y2}, including call in new cld_generator3.		</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Dec. 12/2007</td>		<td>J. Cole</td>			<td>Previous version cld_gen_driver2 for gcm15g/h/i:							<br>
+!!									    <ul><li>Handle 3 different overlap methods (defined using ioverlap).					</li>
+!!										<li>Remove code related to setting lpph and imaxran since now using ipph and ioverlap.			</li>
+!!										<li>Calls new version cld_generator2.</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jan. 09/2007</td>		<td>J. Cole</td>			<td>Previous version cld_gen_driver for gcm15f.								</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

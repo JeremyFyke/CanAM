@@ -10,20 +10,6 @@ subroutine cld_generator3(cic_sub, clw_sub, ncldy, &
                           alpha, rcorr, iseedrow, &
                           i_loc, l_cld, ipph, ioverlap)
 
-  !      * apr 30/2012 - jason cole.   new version for gcm16:
-  !      *                             - remove {x,x1,x2,y,y1,y2} in
-  !      *                               call (from cld_gen_driver_)
-  !      *                               since only used internally
-  !      *                               as already declared.
-  !      * dec 12/2007 - jason cole.   previous version cld_generator2
-  !      *                             for gcm15g/h/i:
-  !      *                             - handle 3 different overlap
-  !      *                               methods (defined using ioverlap).
-  !      *                             - remove code related to setting
-  !      *                               lpph and imaxran since now using
-  !      *                               ipph and ioverlap.
-  !      * jan 09/2007 - jason cole.   previous version cld_generator for gcm15f.
-  ! --------------------------------------------------------------------
   ! --------------------------------------------------------------------
   ! generate a nx column by lay layer cloud field.  a
   ! method and model evaluation is described in:
@@ -429,3 +415,25 @@ end
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref cld_generator3_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="cld_generator3_change_log">Changelog for cld_generator3</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 30/2012</td>		<td>Jason Cole</td>			<td>New version for gcm16:											<br>
+!!									    <ul><li>Remove {x,x1,x2,y,y1,y2} in call (from cld_gen_driver_) since only used internally as already declared.	</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Dec. 12/2007</td>		<td>Jason Cole</td>			<td>Previous version cld_generator2 for gcm15g/h/i:								<br>
+!!									    <ul><li>Handle 3 different overlap methods (defined using ioverlap).						</li>
+!!										<li>Remove code related to setting lpph and imaxran since now using ipph and ioverlap.				</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jan. 09/2007</td>		<td>Jason Cole</td>			<td>Previous version cld_generator for gcm15f.									</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

@@ -10,26 +10,15 @@ subroutine inttemi2(sairrow,sairrol,ssfcrow,ssfcrol,sbiorow, &
                     ostkrow,ostkrol,ofirrow,ofirrol,bairrow, &
                     bairrol,bsfcrow,bsfcrol,bbiorow,bbiorol, &
                     bshirow,bshirol,bstkrow,bstkrol,bfirrow, &
-                    bfirrol,ilg,il1,il2,delt,gmt,iday,mday)
-  !
-  !     * jun 18/2013 - k.vonsalzen. new version for gcm17+:
-  !     *                            - add {sbio,sshi,obio,oshi,bbio,bshi}.
-  !     * apr 20/2010 - k.vonsalzen. previous version inttemi for gcm15i+.
+                    bfirrol,ilg,il1,il2,stepsm)
   !
   !     * interpolate transient emission data.
   !
   implicit none
-  real, intent(in) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
-  real :: fmsec
-  real, intent(in) :: gmt  !< Real value of number of elapsed seconds in current day \f$[seconds]\f$
-  integer :: i
-  integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: mday  !< Julian calendar day of next mid-month \f$[day]\f$
-  real :: sec0
-  real :: secsm
+  real, intent(in) :: stepsm  !< Number of timesteps from current step to date of target field \f$[unitless]\f$
   !
   real, intent(inout), dimension(ilg) :: sairrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: sairrol !< Variable description\f$[units]\f$
@@ -67,54 +56,34 @@ subroutine inttemi2(sairrow,sairrol,ssfcrow,ssfcrol,sbiorow, &
   real, intent(in), dimension(ilg) :: bstkrol !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: bfirrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: bfirrol !< Variable description\f$[units]\f$
-  !==================================================================
-  ! physical (adjustable) parameters
   !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
-  !
-  ! here is an example,
-  !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-  !==================================================================
-  !---------------------------------------------------------------------
-  !     * compute the number of timesteps from here to mday.
-  !
-  sec0 = real(iday) * 86400. + gmt
-  !
-  fmsec = real(mday) * 86400.
-  if (fmsec < sec0) fmsec = fmsec + 365. * 86400.
-  !
-  secsm = fmsec - sec0
+  integer :: i
   !
   !     * general interpolation.
   !
   do i = il1,il2
-    sairrow(i) = ((secsm - delt) * sairrow(i) + delt * sairrol(i))/secsm
-    ssfcrow(i) = ((secsm - delt) * ssfcrow(i) + delt * ssfcrol(i))/secsm
-    sbiorow(i) = ((secsm - delt) * sbiorow(i) + delt * sbiorol(i))/secsm
-    sshirow(i) = ((secsm - delt) * sshirow(i) + delt * sshirol(i))/secsm
-    sstkrow(i) = ((secsm - delt) * sstkrow(i) + delt * sstkrol(i))/secsm
-    sfirrow(i) = ((secsm - delt) * sfirrow(i) + delt * sfirrol(i))/secsm
-    oairrow(i) = ((secsm - delt) * oairrow(i) + delt * oairrol(i))/secsm
-    osfcrow(i) = ((secsm - delt) * osfcrow(i) + delt * osfcrol(i))/secsm
-    obiorow(i) = ((secsm - delt) * obiorow(i) + delt * obiorol(i))/secsm
-    oshirow(i) = ((secsm - delt) * oshirow(i) + delt * oshirol(i))/secsm
-    ostkrow(i) = ((secsm - delt) * ostkrow(i) + delt * ostkrol(i))/secsm
-    ofirrow(i) = ((secsm - delt) * ofirrow(i) + delt * ofirrol(i))/secsm
-    bairrow(i) = ((secsm - delt) * bairrow(i) + delt * bairrol(i))/secsm
-    bsfcrow(i) = ((secsm - delt) * bsfcrow(i) + delt * bsfcrol(i))/secsm
-    bbiorow(i) = ((secsm - delt) * bbiorow(i) + delt * bbiorol(i))/secsm
-    bshirow(i) = ((secsm - delt) * bshirow(i) + delt * bshirol(i))/secsm
-    bstkrow(i) = ((secsm - delt) * bstkrow(i) + delt * bstkrol(i))/secsm
-    bfirrow(i) = ((secsm - delt) * bfirrow(i) + delt * bfirrol(i))/secsm
+    sairrow(i) = ((stepsm - 1.0) * sairrow(i) + sairrol(i)) / stepsm
+    ssfcrow(i) = ((stepsm - 1.0) * ssfcrow(i) + ssfcrol(i)) / stepsm
+    sbiorow(i) = ((stepsm - 1.0) * sbiorow(i) + sbiorol(i)) / stepsm
+    sshirow(i) = ((stepsm - 1.0) * sshirow(i) + sshirol(i)) / stepsm
+    sstkrow(i) = ((stepsm - 1.0) * sstkrow(i) + sstkrol(i)) / stepsm
+    sfirrow(i) = ((stepsm - 1.0) * sfirrow(i) + sfirrol(i)) / stepsm
+    oairrow(i) = ((stepsm - 1.0) * oairrow(i) + oairrol(i)) / stepsm
+    osfcrow(i) = ((stepsm - 1.0) * osfcrow(i) + osfcrol(i)) / stepsm
+    obiorow(i) = ((stepsm - 1.0) * obiorow(i) + obiorol(i)) / stepsm
+    oshirow(i) = ((stepsm - 1.0) * oshirow(i) + oshirol(i)) / stepsm
+    ostkrow(i) = ((stepsm - 1.0) * ostkrow(i) + ostkrol(i)) / stepsm
+    ofirrow(i) = ((stepsm - 1.0) * ofirrow(i) + ofirrol(i)) / stepsm
+    bairrow(i) = ((stepsm - 1.0) * bairrow(i) + bairrol(i)) / stepsm
+    bsfcrow(i) = ((stepsm - 1.0) * bsfcrow(i) + bsfcrol(i)) / stepsm
+    bbiorow(i) = ((stepsm - 1.0) * bbiorow(i) + bbiorol(i)) / stepsm
+    bshirow(i) = ((stepsm - 1.0) * bshirow(i) + bshirol(i)) / stepsm
+    bstkrow(i) = ((stepsm - 1.0) * bstkrow(i) + bstkrol(i)) / stepsm
+    bfirrow(i) = ((stepsm - 1.0) * bfirrow(i) + bfirrol(i)) / stepsm
   end do
   !
   return
-end
+end subroutine inttemi2
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
@@ -127,3 +96,21 @@ end
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref inttemi2_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="inttemi2_change_log">Changelog for inttemi2</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 18/2013</td>		<td>K. von Salzen</td>			<td>New version for gcm17+:										<br>
+!!									    <ul><li>Add {sbio,sshi,obio,oshi,bbio,bshi}.								</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 20/2010</td>		<td>K. von Salzen</td>			<td>Previous version inttemi for gcm15i+.								</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

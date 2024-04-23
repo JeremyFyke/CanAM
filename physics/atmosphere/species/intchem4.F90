@@ -3,50 +3,25 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine intchem4(dmsorow,dmsorol,edmsrow,edmsrol, &
-                    suz0row,suz0rol,pdsfrow,pdsfrol, &
-                    ohrow,  ohrol,h2o2row,h2o2rol, &
-                    o3row,  o3rol, no3row, no3rol, &
-                    hno3row,hno3rol, nh3row, nh3rol, &
-                    nh4row, nh4rol,                  &
-                    il1,il2,ilg,levox,delt,gmt,iday,mday)
-  !
-  !     * apr 25,2012 - y.peng.    new version for gcm16:
-  !     *                          add suz0,pdsf for new dust scheme.
-  !     * feb 07,09 - k.vonsalzen. previous version intchem3 for gcm15h/i:
-  !     *                          eost removed (now in separate
-  !     *                          routine intcac).
-  !     * jan 17/08 - x.ma/     previous version intchem2 for gcm15g:
-  !     *             m.lazare.
-  !     * apr 23/04 - m.lazare. previous version intchem up to gcm15f.
-
-  !     *                       interpolation of chemistry fields, based
-  !     *                       on subroutine "getgtio" (for imask=0 case).
+subroutine intchem4(dmsorow, dmsorol, edmsrow, edmsrol, &
+                    suz0row, suz0rol, pdsfrow, pdsfrol, &
+                    ohrow,   ohrol,   h2o2row, h2o2rol, &
+                    o3row,   o3rol,   no3row,  no3rol,  &
+                    hno3row, hno3rol, nh3row,  nh3rol,  &
+                    nh4row,  nh4rol,                    &
+                    il1, il2, ilg, levox, stepsm)
   !
   !     * xxrow  = chemistry field    for previous timestep.
   !     * xxrol  = chemistry field    at next physics time.
   !
-  !     * delt   = model timestep in seconds.
-  !     * gmt    = number of seconds in current day.
-  !     * iday   = current julian day.
-  !     * mday   = date of target sst.
+  !     * stepsm = Number of timesteps from current step to date of target field.
   !
   implicit none
-  real :: day
-  real :: daysm
-  real, intent(in) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
-  real :: fmday
-  real, intent(in) :: gmt  !< Real value of number of elapsed seconds in current day \f$[seconds]\f$
-  integer :: i
-  integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
+  real, intent(in) :: stepsm  !< Number of timesteps from current step to date of target field \f$[unitless]\f$
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: levox      !< Number of vertical layers for oxidant input data \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer :: istepsm
-  integer :: l
-  integer, intent(in) :: mday  !< Julian calendar day of next mid-month \f$[day]\f$
-  real :: stepsm
   !
   !     * surface emissions/concentrations.
   !
@@ -76,28 +51,8 @@ subroutine intchem4(dmsorow,dmsorol,edmsrow,edmsrol, &
   real, intent(inout), dimension(ilg,levox) :: nh4row !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,levox) :: nh4rol !< Variable description\f$[units]\f$
   !
-  !==================================================================
-  ! physical (adjustable) parameters
-  !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
-  !
-  ! here is an example,
-  !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-  !==================================================================
-  !--------------------------------------------------------------------
-  !     * compute the number of timesteps from here to mday.
-  !
-  day = real(iday) + gmt/86400.
-  fmday = real(mday)
-  if (fmday < day) fmday = fmday + 365.
-  daysm = fmday - day
-  istepsm = nint(daysm * 86400./delt)
-  stepsm = real(istepsm)
+  integer :: i
+  integer :: l
   !
   !     * general interpolation.
   !
@@ -121,7 +76,7 @@ subroutine intchem4(dmsorow,dmsorol,edmsrow,edmsrol, &
   end do ! loop 250
   !
   return
-end
+end subroutine intchem4
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
@@ -134,3 +89,25 @@ end
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref intchem4_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="intchem4_change_log">Changelog for intchem4</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 25/2012</td>		<td>Y. Peng</td>			<td>New version for gcm16: add suz0,pdsf for new dust scheme.						</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 07/2009</td>		<td>K. von Salzen</td>			<td>Previous version intchem3 for gcm15h/i: eost removed (now in separate routine intcac).		</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jan. 17/2008</td>		<td>X. Ma <br> M. Lazare</td>		<td>Previous version intchem2 for gcm15g:								<br></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 23/2004</td>		<td>M. Lazare</td>			<td>Previous version intchem up to gcm15f. 								<br>
+!!										    Interpolation of chemistry fields, based on subroutine "getgtio" (for imask=0 case).		</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

@@ -6,16 +6,6 @@
 subroutine strandn3(trant, attn, attntop, rmu, dp, dt, o3, o2, &
                     rmu3,itile, &
                     ib, ig, lev1, il1, il2, ilg, lay, lev, ntile)
-  !
-  !     * feb 09,2009 - j.li.     new version for gcm15h:
-  !     *                         - o2 passed directly, thus no need
-  !     *                           for "trace" common block.
-  !     * apr 21,2008 - l.solheim/ previous version strandn2 for gcm15g:
-  !     *               j.li.      - cosmetic change to add threadprivate
-  !     *                            for common block "trace", in support
-  !     *                            of "radforce" model option.
-  !     *                          - more accuate treatment of o3
-  !     * apr 25,2003 - j.li.  previous version strandn for gcm15e/f.
   !----------------------------------------------------------------------c
   !     calculation of the downward flux from top level to 1 mb, no      c
   !     scattering effect is considered                                  c
@@ -153,3 +143,25 @@ end subroutine strandn3
 !> \file
 !>  Calculate the downward solar flux from top of atmosphere to 1 hPa. No
 !! scattering effect is considered.
+!!
+!! Changes made before git 2018 and git version control can be found \ref strandn3_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="strandn3_change_log">Changelog for strandn3</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 09,2009</td>		<td>J. Li</td>				<td>New version for gcm15h:										<br>
+!!									    <ul><li>O2 passed directly, thus no need for "trace" common block.						</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 21,2008</td>		<td>L. Solheim <br> J. Li</td>		<td>Previous version strandn2 for gcm15g:								<br>
+!!									    <ul><li>Cosmetic change to add threadprivate for common block "trace", in support of "radforce" model option.</li>
+!!										<li>More accuate treatment of o3									</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 25,2003</td>		<td>J. Li</td>				<td>Previous version strandn for gcm15e/f.								</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

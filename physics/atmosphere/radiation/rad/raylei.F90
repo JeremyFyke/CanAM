@@ -5,10 +5,8 @@
 !
 subroutine raylei (taur, ib, dp, il1, il2, ilg, lay)
   !
-  !     * apr 25,2003 - j.li.
   !----------------------------------------------------------------------c
   !     rayleigh scattering for bands2-bands4, near infrared region      c
-  !                                                                      c
   !     taur: rayleigh optical depth                                     c
   !     dp:   air mass path for a model layer (exlained in raddriv).     c
   !----------------------------------------------------------------------c
@@ -42,3 +40,18 @@ end subroutine raylei
 !> \file
 !> Compute the Rayleigh optical properties for solar wavelength intervals 2, 3 and 4,
 !! i.e., the intervals in the near infrared.
+!!
+!! Changes made before git 2018 and git version control can be found \ref raylei_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="raylei_change_log">Changelog for raylei</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 25,2003</td>		<td>J. Li</td>				<td>Initial commit											</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

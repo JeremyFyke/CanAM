@@ -7,27 +7,10 @@ subroutine ghg_scenario3(nrf, solar_c_t, rmco2, rmch4, rmn2o, rmf11, rmf12, &
                          rmf113, rmf114, &
                          rmso4, rmssa, rmssc, rmdua, rmduc, rmbco, rmbcy, rmoco, rmocy, &
                          rmai, rmso4i, rmoci, rmbci, rmoc, rmbc, rmdu, rmss)
-  !
-  !     * june  24, 2013 - k.vonsalzen. new version for gcm17:
-  !     *                               - add option for pam
-  !     *                                 aerosol module.
-  !     * oct   02, 2012 - j.cole.    modified (upwardly
-  !     *                             compatible):
-  !     *                             - add "test" scenario.
-  !     *                             - initialize output aerosol
-  !     *                               values so always exist
-  !     *                               regardless of scenario
-  !     *                               chosen.
-  !     * april 29, 2012 - y.peng.    previous version ghg_scenario2
-  !     *                             for gcm16:
-  !     *                             - add "aerorf" aerosol
-  !     *                               forcing definitions.
-  !     * march 03, 2008 - l.solheim/ previous version
-  !     *                  m.lazare.  ghg_scenario for gcm15h/i.
-  !
+  
   !     * set ghg concentrations etc, depending on rf_scenario
   !     * and the value of the loop counter nrf.
-  !
+  
   use rad_force2,  only : rf_scenario
   use radcons_mod, only : solar_c, co2_ppm, ch4_ppm, n2o_ppm, f11_ppm, f12_ppm, &
                           f113_ppm, f114_ppm
@@ -381,3 +364,30 @@ end subroutine ghg_scenario3
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref ghg_scenario3_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="ghg_scenario3_change_log">Changelog for ghg_scenario3</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>June 24,2013</td>		<td>K. von Salzen</td>			<td>New version for gcm17:										<br>
+!!									    <ul><li>Add option for pam aerosol module.									</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Oct. 02,2012</td>		<td>J. Cole</td>			<td>Modified (upwardly compatible):									<br>
+!!									    <ul><li>Add "test" scenario.										</li>
+!!										<li>Initialize output aerosol values so always exist regardless of scenario chosen.			</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>April 29,2012</td>		<td>Y. Peng</td>			<td>Previous version ghg_scenario2 for gcm16:								<br>
+!!									    <ul><li>Add "aerorf" aerosol forcing definitions.								</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>March 03,2008</td>		<td>L. Solheim <br> M. Lazare</td>	<td>Previous version ghg_scenario for gcm15h/i. 							<br>
+!!										    Set ghg concentrations etc, depending on rf_scenario and the value of the loop counter nrf.		</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>
+

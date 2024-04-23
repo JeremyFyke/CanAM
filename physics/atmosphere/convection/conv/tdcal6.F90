@@ -10,26 +10,6 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsng, &
                    cpres,rrl,grav,dsr,wc,sc,ru, &
                    auto,qlct,rhoa,pcpg,dt,xsrc,xsnk)
   !-----------------------------------------------------------------------
-  !     * jun 25/2013 - m.lazare.    new version for gcm17:
-  !     *                            - always do loop 950(not just for
-  !     *                              isvchem as was previously the case).
-  !     * apr 23/2010 - k.vonsalzen. previous version tdcal5 for gcm15i/16:
-  !     *                            - addition of calculation of explicit
-  !     *                              sources and sink arrays.
-  !     * dec 18/2007 - m.lazare/    previous version tdcal4 for gcm15g/h:
-  !     *               k.vonsalzen. add calculations for diagnostic fields
-  !     *                            wds4rol,wds6rol.
-  !     * nov 25/2006 - m.lazare.    previous version tdcal3 for gcm15f.
-  !     *                            - selective promotion of variables to
-  !     *                              real(8) :: to support 32-bit mode.
-  !     * jun 15/2006 - m.lazare.    - "ZERO" data constant added and used
-  !     *                              in call to intrinsics.
-  !     * dec 13/2005 - k.vonsalzen. previous version for gcm15d/gcm15e:
-  !     *                            - define shallow cloud amount (sclf)
-  !     *                              and pass out to transc3.
-  !     * may 14/2004 - m.lazare/    previous version tdcal for gcm15b/c.
-  !     *               k.vonsalzen.
-  !
   !     * calculates final tendencies from vertical fluxes and
   !     * cloud properties with an explicit method. updrafts and
   !     * downdrafts are determined for the same environmental
@@ -301,8 +281,7 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsng, &
   end do ! loop 530
   do l = ilev,msgg + 2, - 1
     do il = 1,ilgg
-      if (l <= lmag(il) .and. l >= lnb(il) &
-          .and. iskip(il) == 0) then
+      if (l <= lmag(il) .and. l >= lnb(il) .and. iskip(il) == 0) then
         zfh = pfo(il,l - 1)
         zfm = 100. * pg(il,l - 1)
         zfl = pfo(il,l)
@@ -315,8 +294,7 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsng, &
             aintp = aintt + zmean(qg(il,l - 1),dpldh,zfm,wrk3(il,l), &
                     dp(il,l - 1))
           else
-            aintp = zmean(qfo(il,l),dpldl,zfl,wrk3(il,l), &
-                    dp(il,l - 1))
+            aintp = zmean(qfo(il,l),dpldl,zfl,wrk3(il,l), dp(il,l - 1))
           end if
           aintt = aintt + zmean(qg(il,l - 1),dpldh,zfm,zfh,dp(il,l - 1))
           afrac = qg(il,l - 1)/aintt
@@ -330,8 +308,7 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsng, &
           aintp = aintt + zmean(dsng(il,l - 1),dpldh,zfm,wrk3(il,l), &
                   dp(il,l - 1))
         else
-          aintp = zmean(dsnfo(il,l),dpldl,zfl,wrk3(il,l), &
-                  dp(il,l - 1))
+          aintp = zmean(dsnfo(il,l),dpldl,zfl,wrk3(il,l), dp(il,l - 1))
         end if
         aintt = aintt + zmean(dsng(il,l - 1),dpldh,zfm,zfh,dp(il,l - 1))
         afrac = dsng(il,l - 1)/aintt
@@ -361,7 +338,11 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsng, &
           end if
           aintt = aintt + zmean(xg(il,l - 1,n),dpldh,zfm,zfh, &
                   dp(il,l - 1))
-          afrac = xg(il,l - 1,n)/aintt
+          if (aintt == 0.0) then
+             afrac = 0.0
+          else
+             afrac = xg(il,l - 1,n)/aintt
+          end if
           wrkx(il,l,n) = aintp * afrac * dp(il,l - 1) &
                          /(dt * grav * dsr(il,l))
         end if
@@ -469,8 +450,7 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsng, &
     do il = 1,ilgg
       if (l <= lcl(il) .and. l >= (lnb(il) - 1) .and. iskip(il) == 0) then
         dsrc(il,l) = rrl * (( wrk1(il,l) - wrk1(il,l + 1) ) * grav &
-                     * dsr(il,l)/dp(il,l) &
-                     + auto(il,l) * wrk3(il,l))
+                     * dsr(il,l)/dp(il,l) + auto(il,l) * wrk3(il,l))
       end if
     end do
   end do ! loop 733
@@ -601,4 +581,38 @@ end subroutine tdcal6
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref tdcal6_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!!
+!!<table>
+!!<caption id="tdcal6_change_log">Changelog for tdcal6</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>                   <th>User</th>                      	       <th><b>Comments</b></th>		 					   	</tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>June 25/2013 </td>          <td>M. Lazare</td>              		        <td>New version for gcm17:						   	<br>
+!!										    <ul><li>Always do loop 950(not just for 	        				</br>
+!! 										       	    isvchem as was previously the case).   					</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 23/2010 </td>          <td>K.von Salzen</td>              		<td>Previous version tdcal5 for gcm15i/16:					<br>
+!!										    <ul><li>Addition of calculation of explicit	sources and sink arrays.		</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Dec. 18/2007 </td>          <td>M. Lazare <br> K.von Salzen</td>    		<td>Previous version tdcal4 for gcm15g/h:				   	<br>
+!!										            Add calculations for diagnostic fields wds4rol, wds6rol.			</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Nov. 25/2006 </td>          <td>M. Lazare</td>              		        <td>Previous version tdcal3 for gcm15f.							<br>
+!!										    <ul><li>Selective promotion of variables to				    		</br>
+!!											    real(8) :: to support 32-bit mode.						</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>June 15/2006 </td>          <td>M. Lazare</td>              	       <td><ul><li>"ZERO" data constant added and used	in call to intrinsics.			</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Dec. 13/2005 </td>          <td>K.von Salzen</td>				<td>Previous version for gcm15d/gcm15e:						<br>
+!!										    <ul><li>Define shallow cloud amount (sclf) and pass out to transc3.			</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May 14/2004 </td>          <td>M. Lazare <br> K.von Salzen</td>              <td> Previous version tdcal for gcm15b/c.						</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>
 

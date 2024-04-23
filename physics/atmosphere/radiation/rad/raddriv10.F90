@@ -8,10 +8,9 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
                      fsau, fsad, flau, flad, fscu, fscd, flcu, flcd,        &
                      fsg,  fsd,  fsf,  fsv,  fsi,  fdl,  flg,  fdlc,        &
                      csb,  clb,  fsr,  fsrc, olr,  olrc, par,  csd,         &
-                     csf, fslo, fsamoon, flamoon, fso, fsdb, fsfb, csdb,    &
-                     csfb, fssb, fsscb, wrka, wrkb, fsgt, fsdt, fsft,       &
-                     fsvt, fsit, fdlt, flgt, fdlct, csbt, clbt, csdt,       &
-                     csft, fsdbt, fsfbt, csdbt, csfbt, fssbt, fsscbt,       &
+                     csf, fslo, fsamoon, flamoon, fso, wrka,                &
+                     fsgt, fsdt, fsft, fsvt, fsit, fdlt, flgt, csbt, clbt,  &
+                     csdt, csft, fsdbt, fsfbt, csdbt, csfbt, fssbt,         &
                      tbnd, shtj, tfull, shj, dp, dz, t, o3, q, co2, ch4,    &
                      an2o, f11, f12, f113, f114, cld, anu, eta, switch_mam, &
                      salb, csal, pressg, gt, o3top, rmu, solv,              &
@@ -21,127 +20,16 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
                      salbt, csalt, em0t, gtt, faret,                        &
                      colnum_sw, colnum_lw, max_sam, iseedrow, lcsw, lclw,   &
                      il1, il2, ilg, lay, lev, lev1, nxloc, ntile, cldwatmin,&
-                     ivers, jlat, kount, nbl, nbs, rrsq, solar_c,           &
+                     ivers, jlat, kount, nbl, nbs, rrsq, solar_c, pi,       &
                      use_mcica, lradforce, lrad_flux_profs, iactive_rt,     &
                      itilerad, lrefract, l_zero_lwsrc, nstrm)
-  !
-  !     * nov 02/2018 - j. cole     - add radiative flux profiles
-  !     * nov 01/2017 - j. cole     - added cmip6 stratospheric aerosols.
-  !     * feb 10/2015 - m.lazare/   new version for gcm18:
-  !     *               j.cole/     - ksalb and zspd not needed, and
-  !     *               j.li.         also remove pblt since never used.
-  !     *                           - wrka,wrkb now dimensioned over ib
-  !     *                             and passed out to physics, etc,
-  !     *                             ie no longer a work field.
-  !     *                           - calls to new subroutines
-  !     *                             sw_cld_props4 and lw_cld_props3.
-  !     *                           - compute the direct beam using the
-  !     *                             unscaled cloud optical properties.
-  !     * jun 25,2013 - m.lazare/   new version for gcm17:
-  !     *               j.cole/     - compute and save the band-mean
-  !     *               j.li/         values for fsd,fsf,fssb,csd,csf.
-  !     *               k.vonsalzen.- support for pam.
-  !     *                           - calculate heating rates in usual
-  !     *                             manner (aggregate into hrs or hrl
-  !     *                             rather than separate gas band
-  !     *                             interactions) if not running mam.
-  !     *                           - include semi-direct effect.
-  !     *                           - calls to revised new routines:
-  !     *                             {bcaero4,ocaero4,sw_cld_props3,
-  !     *                             sattenu6,lattenu6}.
-  !     * may 01,2012 - j.li/       previous version raddriv8 for gcm16:
-  !     *               j.cole/     - revised calls for changes to
-  !     *               m.lazare.     isccp simulator.
-  !     *                           - remove background aerosols.
-  !     *                           - add diagnostic capability for
-  !     *                             aerosol optical depth.
-  !     *                           - modifications to radiative forcing.
-  !     *                           - add solar continuum, which also
-  !     *                             requires changes to new versions
-  !     *                             gasopts5 and ckdsw4 calls.
-  !     *                           - revised solar variablity taken
-  !     *                             from lean's recommendation.
-  !     *                           - integration of correlated-k with
-  !     *                             mam radiation.
-  !     *                           - bugfix to include second sub-band
-  !     *                             of ib=1 in par.
-  !     *                           - isothermal, not extrapolate, for
-  !     *                             moon layer (in this routine and
-  !     *                             also new planck3).
-  !     *                           - improvements to radiative fluxes,
-  !     *                             which involve saving
-  !     *                             {fsr,fsrc,olr,olrc} and not
-  !     *                             calculating {fsa,fla} from vertically
-  !     *                             integrating heating rates. as well,
-  !     *                             absorption in moon layer of l/w
-  !     *                             radiation is also added.
-  !     * apr 21,2010 - j.li/       previous version raddriv7 for gcm15i:
-  !     *               j.cole/     - add calculation of "true" diagnostic
-  !     *               m.lazare.     fso including solar variability.
-  !     *                             this requires an additional data
-  !     *                             statement in new called ckdsw3 for
-  !     *                             incident solar in each band (new
-  !     *                             common block "swband").
-  !     *                           - changes to the s/w optical properties
-  !     *                             of explosive volcanoes by changing
-  !     *                             particle sizes from 0.166 microns to
-  !     *                             0.35 microns.
-  !     *                           - add l/w effect of volcanoes.
-  !     *                           - improvements for accuracy to l/w
-  !     *                             (changes in calls to new routines:
-  !     *                             ckdlw4,gasoptl7,gasoptlgh6).
-  !     * feb 18,2009 - l.solheim/  previous version raddriv6 for gcm15h:
-  !     * feb 18,2009 - m.lazare /  - implementation of 3d ghg (new calls).
-  !     *               j.li.       - include effect of explosive
-  !     *                             volcanoes under control of "iexplvol".
-  !     *                           - include possibility of solar
-  !     *                             variability.
-  !     *                           - new calls to revised rad routines.
-  !     *                           - radcon_t common block removed and
-  !     *                             solar constant passed instead.
-  !     * apr 21,2008 - l.solheim/  - cosmetic change to add threadprivate
-  !     *               m.lazare.     for common block "trace", in support
-  !     *                             of "radforce" model option.
-  !     *                           - add calculation of new optional
-  !     *                             diagnostic radiative forcing fields
-  !     *                             under control of new passed-in
-  !     *                             switch "iradforce" (cosmetic).
-  !     *                           - use {il1g,il2g} instead of {1,lengath}
-  !     *                             in s/w section, to avoid passing
-  !     *                             "1" to subroutine(s) call (bad form).
-  !     *                             also cosmetic.
-  !     *                           - combined mcica/non-mcica version:
-  !     *                             water content and equivilent
-  !     *                             radius passed in and all
-  !     *                             optical properties calculated
-  !     *                             inside in new routines.
-  !     *                           - surface emissivity field (em0) now
-  !     *                             passed in and used (non-unity only
-  !     *                             over water) and work field removed.
-  !     *                           - gustiness field (gust) passed in
-  !     *                             and used for surface albedo
-  !     *                             formulation (iff ksalb=1).
-  !     *                           - internal work fields removed in
-  !     *                             calls to routines.
-  !     *                           - methane effect added to solar.
-  !     *                           - more accurate solar calculations
-  !     *                             (constants, strandn2, stranup2).
-  !     *                           - effect of black carbon and organic
-  !     *                             carbon added.
-  !     *                           - gustiness field no longer passed
-  !     *                             in since effect is now already
-  !     *                             contained in zspd from physics.
-  !     *                           - calls to new routines.
-  !     * jan 13/2007 - k.vonsalzen/  previous version raddriv4 for gcm15f.
-  !     *               m.lazare/
-  !     *               j.li/
-  !     *               p.vaillancourt.
-  !
+
   use ckdsw4, only : gws1, gws1gh, gws2, gws2gh, gws3, gws3gh, gws4, gws4gh
 
   implicit none
 
   real, intent(in) :: cldwatmin  !< Minimum threshold for cloud water content \f$[kg/kg]\f$
+  real, intent(in) :: pi        !< Physical constant \f$[unitless]\f$
   real, intent(in) :: rrsq      !< ratio of square mean annual value orbital radius
                                 !< (due eccentricc orbit) to the current value \f$[unitless]\f$
   real, intent(in) :: solar_c   !< Solar constant \f$[unitless]\f$
@@ -169,50 +57,43 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
   !
   !     * output arrays.
   !
-  real, intent(inout), dimension(ilg,lay) :: hrs !< All sky solar heating rate \f$[K/sec]\f$
-  real, intent(inout), dimension(ilg,lay) :: hrl !< All sky longwave heating rate \f$[K/sec]\f$
-  real, intent(inout), dimension(ilg,lay) :: hrsc !< Clear sky solar heating rate \f$[K/sec]\f$
-  real, intent(inout), dimension(ilg,lay) :: hrlc !< Clear sky longwave heating rate \f$[K/sec]\f$
-  real, intent(inout), dimension(ilg,lay,3) :: hrsh2o !< H2O solar heating rate \f$[K/sec]\f$
-  real, intent(inout), dimension(ilg,lay,9) :: hrso3 !< O3 solar heating rate \f$[K/sec]\f$
-  real, intent(inout), dimension(ilg,lay,9) :: hrlh2o !< H2O longwave heating rate \f$[K/sec]\f$
-  real, intent(inout), dimension(ilg,lay,2) :: hrso2 !< O2 solar heating rate \f$[K/sec]\f$
-  real, intent(inout), dimension(ilg,lay,2) :: hrlco2 !< CO2 longwave heating rate \f$[K/sec]\f$
-  real, intent(inout), dimension(ilg,lay)   :: hrsco2 !< CO2 solar heating rate \f$[K/sec]\f$
-  real, intent(inout), dimension(ilg,lay)   :: hrsch4 !< CH4 solar heating rate \f$[K/sec]\f$
-  real, intent(inout), dimension(ilg,lay)   :: hrlo3 !< O3 longwave heating rate \f$[K/sec]\f$
-  real, intent(inout), dimension(ilg,lay)   :: hrlch4 !< CH4 longwave heating rate \f$[K/sec]\f$
-  real, intent(inout), dimension(ilg,lay)   :: hrln2o !< N2O longwave heating rate \f$[K/sec]\f$
+  real, intent(out), dimension(ilg,lay)   :: hrs !< All sky solar heating rate \f$[K/sec]\f$
+  real, intent(out), dimension(ilg,lay)   :: hrl !< All sky longwave heating rate \f$[K/sec]\f$
+  real, intent(out), dimension(ilg,lay)   :: hrsc !< Clear sky solar heating rate \f$[K/sec]\f$
+  real, intent(out), dimension(ilg,lay)   :: hrlc !< Clear sky longwave heating rate \f$[K/sec]\f$
+  real, intent(out), dimension(ilg,lay,3) :: hrsh2o !< H2O solar heating rate \f$[K/sec]\f$
+  real, intent(out), dimension(ilg,lay,9) :: hrso3 !< O3 solar heating rate \f$[K/sec]\f$
+  real, intent(out), dimension(ilg,lay,9) :: hrlh2o !< H2O longwave heating rate \f$[K/sec]\f$
+  real, intent(out), dimension(ilg,lay,2) :: hrso2 !< O2 solar heating rate \f$[K/sec]\f$
+  real, intent(out), dimension(ilg,lay,2) :: hrlco2 !< CO2 longwave heating rate \f$[K/sec]\f$
+  real, intent(out), dimension(ilg,lay)   :: hrsco2 !< CO2 solar heating rate \f$[K/sec]\f$
+  real, intent(out), dimension(ilg,lay)   :: hrsch4 !< CH4 solar heating rate \f$[K/sec]\f$
+  real, intent(out), dimension(ilg,lay)   :: hrlo3 !< O3 longwave heating rate \f$[K/sec]\f$
+  real, intent(out), dimension(ilg,lay)   :: hrlch4 !< CH4 longwave heating rate \f$[K/sec]\f$
+  real, intent(out), dimension(ilg,lay)   :: hrln2o !< N2O longwave heating rate \f$[K/sec]\f$
 
-  real, intent(inout), dimension(ilg)     :: fsg !< Net downward solar flux at the surface \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: fsd !< Direct downward all sky solar flux at the surface \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: fsf !< Diffuse downward all sky solar flux at the surface \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: fsv !< Visible downward all sky solar flux at the surface \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: fsi !< Near infrared downward all sky solar flux at the surface \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: fdl !< Downward all sky longwave flux at the surface \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: flg !< Net downward all sky longwave flux at the surface \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: fdlc !< Clear sky downward longwave flux at the surface \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: csb !< Net downward clear sky solar flux at the surface \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: clb !< Net downward clear sky longwave flux at the surface \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: par !< Photosynthetically active radiation at the surface \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: fsr !< Upward all-sky solar flux at the top of atmosphere \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: fsrc !< Upward clear-sky solar flux at the top of atmosphere \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: olr !< Upward all-sky longwave flux at the top of atmosphere \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: olrc !< Upward clear-sky longwave flux at the top of atmosphere \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: csd !< Direct downward clear sky solar flux at the surface \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: csf !< Diffuse downward clear sky flux at the surface\f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: fslo !< Incident solar flux at top of atmosphere for wavelengths > 4 \f$\mu\f$ \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: fsamoon !< All-sky solar flux absorbed in layer between model top and top of atmosphere \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: flamoon !< All-sky longwave flux absorbed in layer between model top and top of atmosphere \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg)     :: fso !< Total solar radiation incident at top of atmosphere \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,nbs) :: fsdb !< Direct downward solar flux at surface for each wavelength band \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,nbs) :: fsfb !< Diffuse downward all sky solar flux at surface for each wavelength band \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,nbs) :: csdb !< Direct downward clear sky solar flux at surface for each wavelength band \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,nbs) :: csfb !< Diffuse downward clear sky solar flux at surface for each wavelength band \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,nbs) :: fssb !< Downward all sky solar flux at surface for each wavelength band \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,nbs) :: fsscb !< Downward clear sky solar flux at surface for each wavelength band \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,nbs) :: wrka !< Vertical integral of aerosol optical depth for each wavelength band \f$[1]\f$
-  real, intent(inout), dimension(ilg,nbs) :: wrkb !< Vertical integral of aerosol absorption depth for each wavelength band \f$[1]\f$
+  real, intent(out), dimension(ilg)       :: fsg !< Net downward solar flux at the surface \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: fsd !< Direct downward all sky solar flux at the surface \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: fsf !< Diffuse downward all sky solar flux at the surface \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: fsv !< Visible downward all sky solar flux at the surface \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: fsi !< Near infrared downward all sky solar flux at the surface \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: fdl !< Downward all sky longwave flux at the surface \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: flg !< Net downward all sky longwave flux at the surface \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: fdlc !< Clear sky downward longwave flux at the surface \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: csb !< Net downward clear sky solar flux at the surface \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: clb !< Net downward clear sky longwave flux at the surface \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: par !< Photosynthetically active radiation at the surface \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: fsr !< Upward all-sky solar flux at the top of atmosphere \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: fsrc !< Upward clear-sky solar flux at the top of atmosphere \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: olr !< Upward all-sky longwave flux at the top of atmosphere \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: olrc !< Upward clear-sky longwave flux at the top of atmosphere \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: csd !< Direct downward clear sky solar flux at the surface \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: csf !< Diffuse downward clear sky flux at the surface\f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: fslo !< Incident solar flux at top of atmosphere for wavelengths > 4 \f$\mu\f$ \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: fsamoon !< All-sky solar flux absorbed in layer between model top and top of atmosphere \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: flamoon !< All-sky longwave flux absorbed in layer between model top and top of atmosphere \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg)       :: fso !< Total solar radiation incident at top of atmosphere \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,nbs)   :: wrka !< Vertical integral of aerosol optical depth for each wavelength band \f$[1]\f$
   !
   !     * tiled radiation arrays.
   !
@@ -226,24 +107,22 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
   !
   !     * output:
   !
-  real, intent(inout), dimension(ilg,ntile) :: fsgt !< Net downward solar flux at the surface (tiled) \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,ntile) :: fsdt !< Direct downward all sky solar flux at the surface (tiled) \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,ntile) :: fsft !< Diffuse downward all sky solar flux at the surface (tiled) \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,ntile) :: fsvt !< Visible downward all sky solar flux at the surface (tiled) \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,ntile) :: fsit !< Near infrared downward all sky solar flux at the surface (tiled) \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,ntile) :: fdlt !< Downward all sky longwave flux at the surface (tiled) \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,ntile) :: flgt !< Net downward all sky longwave flux at the surface (tiled) \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,ntile) :: fdlct !< Clear sky downward longwave flux at the surface (tiled) \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,ntile) :: csbt !< Net downward clear sky solar flux at the surface (tiled) \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,ntile) :: clbt !< Net downward clear sky longwave flux at the surface (tiled) \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,ntile) :: csdt !< Direct downward clear sky solar flux at the surface (tiled) \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,ntile) :: csft !< Diffuse downward clear sky flux at the surface\f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,ntile,nbs) :: fsdbt !< Direct downward solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,ntile,nbs) :: fsfbt !< Diffuse downward all sky solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,ntile,nbs) :: csdbt !< Direct downward clear sky solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,ntile,nbs) :: csfbt !< Diffuse downward clear sky solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,ntile,nbs) :: fssbt !< Downward all sky solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,ntile,nbs) :: fsscbt !< Downward clear sky solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,ntile)   :: fsgt !< Net downward solar flux at the surface (tiled) \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,ntile)   :: fsdt !< Direct downward all sky solar flux at the surface (tiled) \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,ntile)   :: fsft !< Diffuse downward all sky solar flux at the surface (tiled) \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,ntile)   :: fsvt !< Visible downward all sky solar flux at the surface (tiled) \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,ntile)   :: fsit !< Near infrared downward all sky solar flux at the surface (tiled) \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,ntile)   :: fdlt !< Downward all sky longwave flux at the surface (tiled) \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,ntile)   :: flgt !< Net downward all sky longwave flux at the surface (tiled) \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,ntile)   :: csbt !< Net downward clear sky solar flux at the surface (tiled) \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,ntile)   :: clbt !< Net downward clear sky longwave flux at the surface (tiled) \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,ntile)   :: csdt !< Direct downward clear sky solar flux at the surface (tiled) \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,ntile)   :: csft !< Diffuse downward clear sky flux at the surface\f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,ntile,nbs)   :: fsdbt !< Direct downward solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,ntile,nbs)   :: fsfbt !< Diffuse downward all sky solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,ntile,nbs)   :: csdbt !< Direct downward clear sky solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,ntile,nbs)   :: csfbt !< Diffuse downward clear sky solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,ntile,nbs)   :: fssbt !< Downward all sky solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
   !
   !     * input arrays.
   !
@@ -268,7 +147,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
                                                     !! cloud horizontal variability \f$[1]\f$
   real, intent(in), dimension(ilg,lay)       :: eta !< Volume fraction of black carbon in cloud droplet
                                                     !! (for semi-direct effect) \f$[m^3/m^3]\f$
-  real, intent(inout), dimension(ilg,lay)    :: tbnd !< Occurrences of temperature beyond the specified max/min \f$[K]\f$
+  real, intent(out), dimension(ilg,lay)      :: tbnd !< Occurrences of temperature beyond the specified max/min \f$[K]\f$
   real, intent(in), dimension(ilg,nbs)       :: salb !< All sky surface albedo \f$[1]\f$
   real, intent(in), dimension(ilg,nbs)       :: csal !< Clear sky surface albedo \f$[1]\f$
   real, intent(in), dimension(ilg)           :: pressg   !< Surface presure \f$[Pa]\f$
@@ -300,14 +179,14 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
   !
   !--- solar (fs*) and thermal (fl*) all-sky and clear-sky
   !--- upward and downward
-  real, intent(inout), dimension(ilg,lay + 2) :: fsau !< All sky solar upward flux profile \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,lay + 2) :: fsad !< All sky solar downward flux profile \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,lay + 2) :: flau !< All sky thermal upward flux profile \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,lay + 2) :: flad !< All sky thermal downward flux profile \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,lay + 2) :: fscu !< Clear sky solar upward flux profile \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,lay + 2) :: fscd !< Clear sky solar downward flux profile \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,lay + 2) :: flcu !< Clear sky thermal upward flux profile \f$[W/m^2]\f$
-  real, intent(inout), dimension(ilg,lay + 2) :: flcd !< Clear sky thermal downward flux profile \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,lay + 2) :: fsau !< All sky solar upward flux profile \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,lay + 2) :: fsad !< All sky solar downward flux profile \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,lay + 2) :: flau !< All sky thermal upward flux profile \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,lay + 2) :: flad !< All sky thermal downward flux profile \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,lay + 2) :: fscu !< Clear sky solar upward flux profile \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,lay + 2) :: fscd !< Clear sky solar downward flux profile \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,lay + 2) :: flcu !< Clear sky thermal upward flux profile \f$[W/m^2]\f$
+  real, intent(out), dimension(ilg,lay + 2) :: flcd !< Clear sky thermal downward flux profile \f$[W/m^2]\f$
 
   ! inout arrays used for random number generator
   integer, intent(inout), dimension(ilg,4)    :: iseedrow !< Components of the the "seeds" for
@@ -396,6 +275,14 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
   !****************************
   !     * internal work arrays:
   !****************************
+  real, dimension(ilg,nbs)       :: csdb !< Direct downward clear sky solar flux at surface for each wavelength band \f$[W/m^2]\f$
+  real, dimension(ilg,nbs)       :: csfb !< Diffuse downward clear sky solar flux at surface for each wavelength band \f$[W/m^2]\f$
+  real, dimension(ilg,nbs)       :: fsdb !< Direct downward solar flux at surface for each wavelength band \f$[W/m^2]\f$
+  real, dimension(ilg,nbs)       :: fsfb !< Diffuse downward all sky solar flux at surface for each wavelength band \f$[W/m^2]\f$
+  real, dimension(ilg,nbs)       :: fssb !< Downward all sky solar flux at surface for each wavelength band \f$[W/m^2]\f$
+  real, dimension(ilg,nbs)       :: fsscb !< Downward clear sky solar flux at surface for each wavelength band \f$[W/m^2]\f$
+  real, dimension(ilg,ntile,nbs) :: fsscbt !< Downward clear sky solar flux at surface for each wavelength band (tiled) \f$[W/m^2]\f$
+  real, dimension(ilg,ntile)     :: fdlct !< Clear sky downward longwave flux at the surface (tiled) \f$[W/m^2]\f$
   !
   !     * general work arrays.
   !
@@ -412,13 +299,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
   !     very weak, the radiative transfer can be much simlified. The same
   !     is longwave. This method saves a lot of computing time.
   !
-  !     The McICA is used to deal with cloud overlap and and internal
-  !     inhomogenity
-  !     There are two schemes for aerosol radiative treatment, bulk and
-  !     PLA, in bulk scheme the aerosol size is considered for only two
-  !     modes, in PLA the spectral size distribution is considered. Five
-  !     types of aerosols of so4, bc, oc, sea salt and dust are included,
-  !     for PLA the internal mixing of so4, bc and oc is used.
+  !     The McICA is used to deal with cloud overlap and and internal inhomogenity
   !     For solar and longwave radiation there is a moon layer to deal
   !     with the space from toa to teh top level of the cloud.
   !
@@ -472,7 +353,6 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
   real  ,  dimension(ilg)         :: o3topg
   real  ,  dimension(ilg)         :: rmug
   real  ,  dimension(ilg)         :: wrkag
-  real  ,  dimension(ilg)         :: wrkbg
   real  ,  dimension(ilg)         :: cldtg
   integer, dimension(ilg,lay)     :: inptg
   integer, dimension(ilg,lay)     :: inptmg
@@ -547,7 +427,6 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
   real, dimension(4) :: band_gw
   !
   !=======================================================================
-  real, parameter :: pi =  3.1415926
   !
   !----------------------------------------------------------------------
   !     scale mean (annual) value of solar constant by rrsq accounting
@@ -757,7 +636,6 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
     fssb(il1:il2,1:nbs)  = 0.0
     fsscb(il1:il2,1:nbs) = 0.0
     wrka(il1:il2,1:nbs) = 0.0
-    wrkb(il1:il2,1:nbs) = 0.0
     csdt(il1:il2,1:ntile) = 0.0
     csft(il1:il2,1:ntile) = 0.0
     csbt(il1:il2,1:ntile) = 0.0
@@ -799,21 +677,9 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
     do k = 1, lay
       do i = il1, il2
         hrs(i,k)                =  0.0
-        hrl(i,k)                =  0.0
         hrsc(i,k)               =  0.0
-        hrlc(i,k)               =  0.0
-        hrsh2o(i,k,1)           =  0.0
-        hrsh2o(i,k,2)           =  0.0
-        hrsh2o(i,k,3)           =  0.0
-        hrso3 (i,k,1)           =  0.0
-        hrso3 (i,k,2)           =  0.0
-        hrso3 (i,k,3)           =  0.0
-        hrso3 (i,k,4)           =  0.0
-        hrso3 (i,k,5)           =  0.0
-        hrso3 (i,k,6)           =  0.0
-        hrso3 (i,k,7)           =  0.0
-        hrso3 (i,k,8)           =  0.0
-        hrso3 (i,k,9)           =  0.0
+        hrsh2o(i,k,:)           =  0.0
+        hrso3 (i,k,:)           =  0.0
         hrsco2(i,k)             =  0.0
         hrsch4(i,k)             =  0.0
         hrso2(i,k,1)            =  0.0
@@ -827,12 +693,8 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
         do il = il1, il2
           fsau(il,l) = 0.0
           fsad(il,l) = 0.0
-          flau(il,l) = 0.0
-          flad(il,l) = 0.0
           fscu(il,l) = 0.0
           fscd(il,l) = 0.0
-          flcu(il,l) = 0.0
-          flcd(il,l) = 0.0
         end do ! il
       end do ! l
     end if
@@ -1175,7 +1037,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
             !------------------------------------------------------------------
             !
             call sw_cld_props4(taucsg, tauomc, tauomgc, tauomgc_4str, f2, f2_4str, & ! output
-                               wrkag, wrkbg,                                       & ! output
+                               wrkag,                                              & ! output
                                cf_mcica, wclw, wcli, rel, rei, taua, tauoma,       & ! input
                                tauomga, tauomga_4str, f1, anu, cldtg, rmug, eta,   & ! input
                                isun, use_mcica, cut, lengath, il1, il2, ilg, lay, ib, nstrm) ! control
@@ -1318,7 +1180,6 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
                                     cldt(j) * cumdtr(i,2,lev)
                 a1(i,2)         =  rgw * rmu(j)
                 wrka(j,ib)      =  wrka(j,ib) + wrkag(i) * www/real(kgs(ib))
-                wrkb(j,ib)      =  wrkb(j,ib) + wrkbg(i) * www/real(kgs(ib))
                 fsd(j)          =  fsd(j) + x * bs(i) * a1(i,2)
                 fsr(j)          =  fsr (j) + refl(i,2,1) * a1(i,1) * a1(i,2)
                 fsrc(j)         =  fsrc(j) + refl(i,1,1) * a1(i,1) * a1(i,2)
@@ -2003,15 +1864,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
         !
         hrl(i,k)              =  0.0
         hrlc(i,k)             =  0.0
-        hrlh2o(i,k,1)         =  0.0
-        hrlh2o(i,k,2)         =  0.0
-        hrlh2o(i,k,3)         =  0.0
-        hrlh2o(i,k,4)         =  0.0
-        hrlh2o(i,k,5)         =  0.0
-        hrlh2o(i,k,6)         =  0.0
-        hrlh2o(i,k,7)         =  0.0
-        hrlh2o(i,k,8)         =  0.0
-        hrlh2o(i,k,9)         =  0.0
+        hrlh2o(i,k,:)         =  0.0
         hrlo3(i,k)            =  0.0
         hrlco2(i,k,1)         =  0.0
         hrlco2(i,k,2)         =  0.0
@@ -2045,6 +1898,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
       do i = il1, il2
         clbt (i,m)              =  0.0
         fdlct(i,m)              =  0.0
+        fdlt (i,m)              =  0.0
         flgt (i,m)              =  0.0
       end do
     end do ! loop 530
@@ -2059,6 +1913,18 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
         end do
       end do
     end do ! loop 550
+    !
+    if (lrad_flux_profs) then
+      ! initialize radiative flux profiles to zero
+      do l = 1, lay + 2
+        do il = il1, il2
+          flau(il,l) =  0.0
+          flad(il,l) =  0.0
+          flcu(il,l) =  0.0
+          flcd(il,l) =  0.0
+        end do
+      end do
+    end if
     !
     !----------------------------------------------------------------------
     !     determination of the interpretation points in the ratio of co2
@@ -2788,3 +2654,85 @@ end subroutine raddriv10
 !! for PLA the internal mixing of so4, bc and oc is used.
 !! For solar and longwave radiation there is a moon layer to deal
 !! with the space from toa to teh top level of the cloud.
+!!
+!! Changes made before git 2018 and git version control can be found \ref raddriv10_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="raddriv10_change_log">Changelog for raddriv10</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>		<th>User</th>					<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Nov. 02/2018</td>	<td>J.  Cole</td>				<td><ul><li>Add radiative flux profiles									</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Nov. 01/2017</td>	<td>J.  Cole</td>				<td><ul><li>Added cmip6 stratospheric aerosols.								</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 10/2015</td>	<td>M. Lazare <br> J. Cole <br> J. Li</td>	<td>New version for gcm18:										<br>
+!!								            <ul><li>Ksalb and zspd not needed, and also remove pblt since never used.					</li>
+!!										<li>Wrka,wrkb now dimensioned over ib and passed out to physics, etc, ie no longer a work field.	</li>
+!!										<li>Calls to new subroutines sw_cld_props4 and lw_cld_props3.						</li>
+!!										<li>Compute the direct beam using the unscaled cloud optical properties.				</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 25,2013</td>	<td>M. Lazare <br> J. Cole 																<br>
+!!				    J. Li <br> K. von Salzen</td>		<td>New version for gcm17:										<br>
+!!									    <ul><li>Compute and save the band-mean values for fsd,fsf,fssb,csd,csf.					</li>
+!!										<li>Support for pam.											</li>
+!!										<li>Calculate heating rates in usual manner (aggregate into hrs or hrl rather than separate gas 	<br>
+!!										    band interactions) if not running mam.</li><li>Include semi-direct effect.				</li>
+!!										<li>Calls to revised new routines:									<br>
+!!										    {bcaero4,ocaero4,sw_cld_props3, sattenu6,lattenu6}.							</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May. 01,2012</td>	<td>J. Li <br> J. Cole <br> M. Lazare</td>	<td>Previous version raddriv8 for gcm16:								<br>
+!!									    <ul><li>Revised calls for changes to isccp simulator.							</li>
+!!										<li>Remove background aerosols.										</li>
+!!										<li>Add diagnostic capability for aerosol optical depth.						</li>
+!!										<li>Modifications to radiative forcing.									</li>
+!!										<li>Add solar continuum, which also requires changes to new versions gasopts5 and ckdsw4 calls.		</li>
+!!										<li>Revised solar variablity taken from lean's recommendation.						</li>
+!!										<li>Integration of correlated-k with mam radiation.							</li>
+!!										<li>Bugfix to include second sub-band of ib=1 in par.							</li>
+!!										<li>Isothermal, not extrapolate, for moon layer (in this routine and also new planck3).			</li>
+!!										<li>Improvements to radiative fluxes, which involve saving {fsr,fsrc,olr,olrc} and not 			<br>
+!!										    calculating {fsa,fla} from vertically integrating heating rates. as well, absorption in moon 	</br>
+!!										    layer of l/w radiation is also added.								</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 21,2010</td>	<td>J. Li <br> J. Cole <br> M. Lazare</td>	<td>Previous version raddriv7 for gcm15i:								<br>
+!!									    <ul><li>Add calculation of "true" diagnostic fso including solar variability. this requires an 		<br>
+!!										    additional data statement in new called ckdsw3 for incident solar 					</br>
+!!										    in each band (new common block "swband").								</li>
+!!										<li>Changes to the s/w optical properties of explosive volcanoes by changing particle sizes 
+!!										    from 0.166 microns to 0.35 microns.									</li>
+!!										<li>Add l/w effect of volcanoes.									</li>
+!!										<li>Improvements for accuracy to l/w (changes in calls to new routines: ckdlw4,gasoptl7,gasoptlgh6).	</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 18,2009</td>	<td>L. Solheim <br> M. Lazare <br> J. Li</td>	<td>Previous version raddriv6 for gcm15h:								<br>
+!!									    <ul><li>Implementation of 3d ghg (new calls).								</li>
+!!										<li>Include effect of explosive volcanoes under control of "iexplvol".					</li>
+!!										<li>Include possibility of solar variability.								</li>
+!!										<li>New calls to revised rad routines.									</li>
+!!										<li>Radcon_t common block removed and solar constant passed instead.					</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 21,2008</td>	<td>L. Solheim <br> M. Lazare</td>	<td><ul><li>Cosmetic change to add threadprivate for common block "trace", in support of "radforce" model option.</li>
+!!										<li>Add calculation of new optional diagnostic radiative forcing fields under control of new passed-in 	<br>
+!!										    switch "iradforce" (cosmetic).</li><li>Use {il1g,il2g} instead of {1,lengath} in s/w section, to 	<br>
+!!										    avoid passing "1" to subroutine(s) call (bad form). Also cosmetic.					</li>
+!!										<li>Combined mcica/non-mcica version:									<br> 
+!!										    Water content and equivalent radius passed in and all optical properties calculated 		</br>
+!!										    inside in new routines.										</li>
+!!										<li>Surface emissivity field (em0) now passed in and used (non-unity only over water) 			</br>
+!!										    and work field removed.										</li>
+!!										<li>Gustiness field (gust) passed in and used for surface albedo formulation (iff ksalb=1).		</li>
+!!										<li>Internal work fields removed in calls to routines.							</li>
+!!										<li>Methane effect added to solar.									</li>
+!!										<li>More accurate solar calculations (constants, strandn2, stranup2).					</li>
+!!										<li>Effect of black carbon and organic carbon added.							</li>
+!!										<li>Gustiness field no longer passed in since effect is now already contained in zspd from physics.	</li>
+!!										<li>Calls to new routines.										</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jan. 13/2007</td>	<td>K. von Salzen <br> M. Lazare 															<br> 
+!!				    J. Li <br> P. Vaillancourt</td>		<td>Previous version raddriv4 for gcm15f.								</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

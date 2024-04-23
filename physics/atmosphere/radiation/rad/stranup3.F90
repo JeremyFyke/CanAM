@@ -5,22 +5,6 @@
 !
 subroutine stranup3(refl, itile, dp, dt, o3, o2, ib, ig, lev1, &
                     il1, il2, ilg, lay, lev, ntile)
-  !
-  !     * jun 02,2015 - m.lazare/ new version for gcm19:
-  !     *               j.cole:   - add tiled radiation calculations
-  !     *                           (ie "reflt"), under control of
-  !     *                           "itilrad".
-  !     * feb 09,2009 - j.li.     previous version stranup3 for gcm15h
-  !     *                         through gcm18:
-  !     *                         - o2 passed directly, thus no need
-  !     *                           for "trace" common block.
-  !     * apr 21,2008 - l.solheim/ previous version stranup2 for gcm15g:
-  !     *               j.li.      - cosmetic change to add threadprivate
-  !     *                            for common block "trace", in support
-  !     *                            of "radforce" model option.
-  !     *                          - more accuate treatment of o3 .
-  !     * apr 25,2003 - j.li. previous version stranup for gcm15e/f.
-  !
   !----------------------------------------------------------------------c
   !     calculation of the upward solar flux above 1 mb, no scattering   c
   !     effect is considered                                             c
@@ -135,3 +119,28 @@ end subroutine stranup3
 !> \file
 !> Calculation of the upward solar flux above 1 hPa. At such high region the
 !! air is very thin and the scattering effect is very weak.
+!!
+!! Changes made before git 2018 and git version control can be found \ref stranup3_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="stranup3_change_log">Changelog for stranup3</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 02,2015</td>		<td>M. Lazare <br> J. Cole</td>		<td>New version for gcm19:										<br>
+!!									    <ul><li>Add tiled radiation calculations (ie "reflt"), under control of "itilrad".				</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 09,2009</td>		<td>J. Li</td>				<td>Previous version stranup3 for gcm15h through gcm18:							<br>
+!!									    <ul><li>O2 passed directly, thus no need for "trace" common block.						</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 21,2008</td>		<td>L. Solheim <br> J. Li</td>		<td>Previous version stranup2 for gcm15g:								<br>
+!!									    <ul><li>Cosmetic change to add threadprivate for common block "trace", in support of "radforce" model option.</li>
+!!										<li>More accuate treatment of o3.									</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 25,2003</td>		<td>J. Li</td>				<td>Previous version stranup for gcm15e/f.								</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

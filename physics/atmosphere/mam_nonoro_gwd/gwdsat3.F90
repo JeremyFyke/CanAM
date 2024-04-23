@@ -6,23 +6,8 @@
 subroutine gwdsat3(um,vm,tsg,tsgb,sgj,sgbj,pressg,radj, &
                    rgas,rgocp,ilev,il1,il2,ilg,laun_z,eplaunch, &
                    ftne,ftnw,ftny,tdnx,tdny,rhog, &
-                   nadim,ncdim,utend,vtend,twodti)
-  !
-  !     * apr 29, 2012 - j.scinocca. new version for gcm16:
-  !     *                            - deposit all outgoing gwd in top
-  !     *                              layer.
-  !     * jun 27, 2006 - m.lazare.   previous version gwdsat for gcm15f/g/h/i:
-  !     *                            - radj passed in and used as sin(radj)
-  !     *                              instead of passing in sinj (since
-  !     *                              sinj no longer in physics). note
-  !     *                              that it is real :: and not real(8).
-  !     *                            - work arrays are now local to the
-  !     *                              routine, ie not passed in with
-  !     *                              "WRK" pointers.
-  !     *                            - replace constants by variables in
-  !     *                              intrinsic calls such as "MAX" to
-  !     *                              enable compiling in 32-bits with real(8).
-  !
+                   nadim,ncdim,utend,vtend,twodti,grav,pi)
+
   !     non-orographic gravity-wave drag parameterization scinocca (jas 2003).
   !     exact hydrostatic, non-rotating, version of warner and mcintyre (1996)
   !     this version includes a critical-level correction that prevents the momemtum
@@ -33,83 +18,20 @@ subroutine gwdsat3(um,vm,tsg,tsgb,sgj,sgbj,pressg,radj, &
   !            expression for launch energy density
   !     ipreal - flag to indicate if p is integer :: or real -> used for optimization
 
-  use phys_consts, only: grav
-
   implicit none
-  real :: a
-  real :: afct
-  real :: afdp
-  real :: anorm
-  real :: atmp
-  real :: az
-  real :: az_fct
-  real :: b
-  real :: bs
-  real :: bv3
-  real :: bvmmin
-  real :: cimax
-  real :: cimin
-  real :: cin
-  real :: cin3
-  real :: cinc
-  real :: cng
-  real :: da
-  real :: dep
-  real :: dft
-  real :: dtds
-  real :: dtx
   real, intent(in) :: eplaunch
-  real :: eps
-  real :: epsq
-  real :: f
-  real :: f0
-  real :: f1
-  real :: fct1
-  real :: fct2
-  real :: fct3
-  real :: gam
-  real :: grsq
-  integer :: i
-  integer :: ia
-  integer :: ic
-  integer :: il
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
-  integer :: ilevm
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer :: imclev
-  integer :: imcons
-  integer :: ipreal
-  integer :: l
   integer, intent(in) :: laun_z
   integer, intent(in) :: nadim
   integer, intent(in) :: ncdim
-  real :: p5
-  real :: pexp
-  real :: pi
-  real :: ptwo
-  real :: ratio
-  real :: rd
+  real, intent(in) :: grav  !< Gravity on Earth \f$[m s^{-2}]\f$
+  real, intent(in) :: pi  !< Natural constant \f$[unitless]\f$
   real, intent(in) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
   real, intent(in) :: rgocp  !< Ideal gas constant divided by heat capacity for dry air \f$[unitless]\f$
-  real :: rog
-  real :: rot
-  real :: s1
   real, intent(in) :: twodti
-  real :: twodtinv
-  real :: tx
-  real :: u
-  real :: ucmom
-  real :: ulm
-  real :: ulon
-  real :: vcmom
-  real :: xmax
-  real :: xmin
-  real :: xrng
-  real :: zero
-
-  parameter(ptwo = 3.e0,ipreal = 1)
   !
   !     i/o arrays.
   !
@@ -132,6 +54,62 @@ subroutine gwdsat3(um,vm,tsg,tsgb,sgj,sgbj,pressg,radj, &
   !     * arrays passed through call to physics are native real.
   !
   real, intent(in), dimension(ilg) :: radj   !< Latitude \f$[radians]\f$
+  !
+  real :: a
+  real :: afct
+  real :: afdp
+  real :: anorm
+  real :: atmp
+  real :: az
+  real :: az_fct
+  real :: b
+  real :: bs
+  real :: bv3
+  real :: cin
+  real :: cin3
+  real :: cinc
+  real :: cng
+  real :: da
+  real :: dep
+  real :: dft
+  real :: dtds
+  real :: dtx
+  real :: eps
+  real :: epsq
+  real :: f
+  real :: f0
+  real :: f1
+  real :: fct1
+  real :: fct2
+  real :: fct3
+  real :: gam
+  real :: grsq
+  integer :: i
+  integer :: ia
+  integer :: ic
+  integer :: il
+  integer :: ilevm
+  integer :: imclev
+  integer :: imcons
+  integer :: l
+  real :: pexp
+  real :: ratio
+  real :: rd
+  real :: rog
+  real :: s1
+  real :: twodtinv
+  real :: tx
+  real :: u
+  real :: ucmom
+  real :: ulm
+  real :: ulon
+  real :: vcmom
+  real :: xmax
+  real :: xmin
+  real :: xrng
+
+  integer, parameter :: ipreal = 1
+  real, parameter :: ptwo = 3.e0
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -139,13 +117,11 @@ subroutine gwdsat3(um,vm,tsg,tsgb,sgj,sgbj,pressg,radj, &
   ! this should be variable described using the doxygen format above as
   ! well as a description of its minimum/default/maximum.
   !
-  ! here is an example,
-  !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  real, parameter :: bvmmin = 1.e-20
+  !     cimin,cimax - min,max intrinsic launch-level phase speed (c-u_o) (m/s)
+  real, parameter :: cimax = 100.
+  real, parameter :: cimin = 0.25
   !==================================================================
-
   !
   !     * local internal work arrays.
   !
@@ -182,14 +158,12 @@ subroutine gwdsat3(um,vm,tsg,tsgb,sgj,sgbj,pressg,radj, &
 
   real   :: ms_l
   real   :: ms
-  data zero /0./
-  data bvmmin /1.e-20/
-  data p5 /0.5/
+  real, parameter :: p5 = 0.5
+  real, parameter :: zero = 0.
+!  real, parameter :: rot = 7.292e-5
   !=====================================================================
   ilevm = ilev - 1
   grsq = grav ** 2
-  pi = 2 * asin(1.e0)
-  rot = 7.292e-5
   twodtinv = twodti
   !     input spectra info
   !     ms_l,ms - specification of m-star in launch spectra
@@ -199,9 +173,6 @@ subroutine gwdsat3(um,vm,tsg,tsgb,sgj,sgbj,pressg,radj, &
 
 
   !     coordinate transform
-  !     cimin,cimax - min,max intrinsic launch-level phase speed (c-u_o) (m/s)
-  cimin = 0.25
-  cimax = 100.
   !     x=1/ci - transformation variable
   xmax = 1./cimin
   xmin = 1./cimax
@@ -719,7 +690,7 @@ subroutine gwdsat3(um,vm,tsg,tsgb,sgj,sgbj,pressg,radj, &
       enddo
 
   return
-end
+end subroutine gwdsat3
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
@@ -732,3 +703,25 @@ end
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref gwdsat3_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="gwdsat3_change_log">Changelog for gwdsat3</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 29, 2012</td>		<td>J. Scinocca</td>			<td>New version for gcm16:										<br>
+!!									    <ul><li>Deposit all outgoing gwd in top layer.								</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 27, 2006</td>		<td>M. Lazare</td>			<td>Previous version gwdsat for gcm15f/g/h/i:								<br>
+!!									    <ul><li>Radj passed in and used as sin(radj) instead of passing in sinj (since sinj no longer in physics). 
+!!										    Note that it is real :: and not real(8).								</li>
+!!										<li>Work arrays are now local to the routine, ie not passed in with "wrk" pointers.			</li>
+!!										<li>Replace constants by variables in intrinsic calls such as "max" to enable compiling in 32-bits with real(8).</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

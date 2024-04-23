@@ -9,19 +9,7 @@ subroutine closur10(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
                     qhat,shat,dp,qstp,zf,ql,dsubcld,mb,qdb,sdb,dsr, &
                     ug,vg,betau,betad,cape,tl,lcl,lel,jt,mx,j0, &
                     delt,ilev,ilg,il1g,il2g,msg,capelmt)
-  !
-  !     * apr 30/2012 - m.lazare.    new version for gcm16:
-  !     *                            alf increased from 1.e8 to 5.e8.
-  !     * dec 18/2007 - m.lazare     previous version closur9 for gcm15g/h/i:
-  !     *                            alf decreased from 1.e9 to 1.e8.
-  !     * jun 15/2006 - m.lazare.    previous version closur8 for gcm15f:
-  !     *                            - now uses internal work arrays
-  !     *                              instead of passed workspace.
-  !     *                            - "ZERO" data constant added
-  !     *                               and used in call to intrinsics.
-  !     * dec 07/2004 - m.lazare.    previous version closur7 for gcm15c/d/e:
-  !     *                            prognostic closure now default (iclos=1).
-  !
+  
   use phys_consts, only : grav, rgas, cpres, eps1, t1s
   use phys_parm_defs, only : ap_alf, ap_taus1
   implicit none
@@ -589,3 +577,31 @@ end subroutine closur10
 !! (default value 6 hr) . Sensitivity to the parameter has been documented \cite Scinocca2004.
 !! Note that the ratio TAUS1/ALF determines a limiting equilibrium value of the base mass flux
 !! for a given value of CAPE.
+!!
+!! Changes made before git 2018 and git version control can be found \ref closur10_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!!
+!!<table>
+!!<caption id="closur10_change_log">Changelog for closur10</caption>
+!!<!-------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>                  <th>User</th>                      <th><b>Comments</b></th>		   						   </tr>
+!!<!-------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 30/2012</td>          <td>M. Lazare</td>                 <td> New version for gcm16:	
+!!									alf increased from 1.e8 to 5.e8.  							   </td></tr>
+!!<!-------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Dec. 18/2007</td>          <td>M. Lazare</td>    		<td> Previous version closur9 for gcm15g/h/i:	
+!!                                 					alf decreased from 1.e9 to 1.e8.	   						   </td></tr>
+!!<!-------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>June 15/2006</td> 	     <td>M. Lazare</td>    			<td> Previous version closur8 for gcm15f:		   			   </br>
+!!                                 			  			- Now uses internal work arrays 		   				   
+!!                                 			  			instead of passed workspace.			   				   </br>
+!!                                 			  			- "ZERO" data constant added
+!!                                   				  		and used in call to intrinsics.							   </td></tr>
+!!<!-------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Dec. 07/2004</td> 	    <td>M. Lazare</td>     		<td> Previous version closur7 for gcm15c/d/e:	
+!!                                 					Prognostic closure now default (iclos=1).			            		   </td></tr>
+!!<!-------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

@@ -4,21 +4,7 @@
 !! @author Jiangnan Li
 !
  module ckdsw4
-  !
-  !     * may  1/2012 - j.li.   new version for gcm16:
-  !     *                       - add {cs2cs,cs2cf}.{cs3cs,cs3cf},
-  !     *                         {cs4cs,cs4cf} for bands 2-4.
-  !     *                         this represents a solar water
-  !     *                         vapour continuum.
-  !     * apr 22/2010 - j.cole. previous version ckdsw3 for gcm15i:
-  !     *                       - add new "swband" common block data
-  !     *                         at end for use in calculating "true"
-  !     *                         fso.
-  !     * sep 05,2007 - j.li.   previous version ckdsw2 for gcm15g/h:
-  !                             - new data including ch4.
-  !     * apr 25,2003 - j.li.   previous version ckdsw up to and
-  !     *                       including gcm15f.
-  !
+
   implicit none
   !
   !     * number of vertical levels in absorber pressure-based coefficient
@@ -1455,3 +1441,27 @@
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!! Changes made before git 2018 and git version control can be found \ref ckdsw4_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="ckdsw4_change_log">Changelog for ckdsw4</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>			<th><b>Comments												</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May 1/2012</td>		<td>J. Li</td>			<td>New version for gcm16:										<br> 
+!!								    <ul><li>Add {cs2cs,cs2cf}.{cs3cs,cs3cf}, {cs4cs,cs4cf} for bands 2-4.
+!!									    This represents a solar water vapour continuum.							</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 22/2010</td>		<td>J. Cole</td>		<td>Previous version ckdsw3 for gcm15i:	<br>
+!!								    <ul><li>Add new "swband" common block data at end for use in calculating "true" fso.			</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Sep. 05,2007</td>		<td>J. Li</td>			<td>Previous version ckdsw2 for gcm15g/h:								<br>
+!!								    <ul><li>New data including ch4.										</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 25,2003</td>		<td>J. Li</td>			<td>Previous version ckdsw up to and including gcm15f.							</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

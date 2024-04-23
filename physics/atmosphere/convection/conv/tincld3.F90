@@ -8,19 +8,6 @@
 subroutine tincld3(tc,ilg,ilev,msg,il1,il2,lal,wrk,hmnc,qc,qstc, &
                    zf,pf,rrl,grav,cpres,eps1,eps2,a,b,iskip)
   !-----------------------------------------------------------------------
-  !     * oct 24/2006 - m.lazare.    new version for gcm15f:
-  !     *                            - implicit none with necessary
-  !     *                              promotion to work in 32-bit.
-  !     * may 04/2006 - m.lazare/    previous version for gcm15e:
-  !     *               k.vonsalzen. - calculation of saturation vapour
-  !     *                              pressure modified to work over
-  !     *                              complete vertical domain, by
-  !     *                              specifying limit as es->p.
-  !     *                              this requires passing in eps2.
-  !     * feb 06/2004 - m.lazare/    previous version tincld for gcm15d:
-  !     *               k.vonsalzen/
-  !     *               n.mcfarlane.
-  !
   !     * calculates in-cloud temperature and saturation water vapour
   !     * mixing ratio from moist static energy and total water mixing
   !     * ratio. it is required that the water vapour mixing ratio
@@ -302,3 +289,27 @@ end subroutine tincld3
 !! \f{equation}{
 !! r_{v}^{(p)}=r_{*}^{(3)}; T^{(p)}=T(r_{*}^{(3)},p)\label{eq_11}\tag{11}
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref tincld3_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!!
+!!<table>
+!!<caption id="tincld3_change_log">Changelog for tincld3</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>                   <th>User</th>                      	       <th><b>Comments</b></th>		 					   	</tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Oct. 24/2006 </td>          <td>M. Lazare</td>              		        <td>New version for gcm15f:						   	<br>
+!!										    <ul><li>Implicit none with necessary 	        				</br>
+!! 										       	    promotion to work in 32-bit.	   					</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May 04/2006 </td>          <td>M. Lazare <br> K.von Salzen</td>    		<td>Previous version tdcal5 for gcm15i/16:					<br>
+!!										    <ul><li>Calculation of saturation vapour pressure modified to work over		</br>
+!!											    complete vertical domain, by pecifying limit as es->p.			<br>
+!!											    This requires passing in eps2.						</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 14/2004 </td>          <td>M. Lazare <br> K.von Salzen <br> N. Mcfarlane</td><td> Previous version tdcal for gcm15b/c.					</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

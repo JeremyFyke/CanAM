@@ -14,23 +14,10 @@ subroutine hines_dsp2 (drag_u,drag_v,heat,diffco,flux_u,flux_v, &
                        levbot,levtop,nlons,nlevs,nazmth,wrk1,wrk2, &
                        wrk3)
   !
-  !  main routine for hines doppler spread gravity wave parameterization
+  !  Main routine for hines doppler spread gravity wave parameterization
   !  scheme which calculates zonal and meridional components of gravity
   !  wave drag, heating rates and diffusion coefficient on a longitude
   !  by altitude grid.
-  !
-  !  aug. 13/95 - c. mclandress
-  !
-  !  modifications:
-  !  --------------
-  !  aug.25/99 - c. mclandress (heating formulation corrected)
-  !  aug. 8/99 - c. mclandress (nonzero m_min for all other values of slope)
-  !  feb. 2/96 - c. mclandress (added: minimum cutoff wavenumber m_min
-  !                             12 and 16 azimuths; inclusion of introwaves
-  !                             by ubot and vbot; diffusion and heating
-  !                             calculated at half level; logical :: flags
-  !                             v_alpha array only at single level
-  !                             new print routine)
   !
   !  output arguements:
   !  ------------------
@@ -394,4 +381,29 @@ end subroutine hines_dsp2
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref hines_dsp2_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="hines_dsp2_change_log">Changelog for hines_dsp2</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Aug. 25/99</td>		<td>C.  Mclandress</td>			<td>(heating formulation corrected)									</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Aug. 8/99</td>		<td>C.  Mclandress</td>			<td>(nonzero m_min for all other values of slope)							</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 2/96</td>		<td>C.  Mclandress</td>			<td>(added: minimum cutoff wavenumber m_min 12 and 16 azimuths; inclusion of introwaves by ubot and vbot; <br>
+!!										    diffusion and heating calculated at half level; logical :: flags v_alpha array only at 		<br>
+!!										    single level new print routine)									</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Aug. 13/95</td>		<td>C.  Mclandress</td>			<td>Main routine for hines doppler spread gravity wave parameterization scheme which calculates zonal   <br>
+!!										    and meridional components of gravity wave drag, heating rates and diffusion coefficient on a 	<br>
+!!										    longitude by altitude grid.										</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>
 

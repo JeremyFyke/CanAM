@@ -9,52 +9,6 @@ subroutine statcld5(qcw,zclf,sigma,zcraut,qcwvar,ssh,cvsg, &
                     ztmst,ilev,ilg,il1,il2,icvsg,isubg, &
                     lvl,icall)
   !
-  !     * aug 16/2013 - k.vonsalzen. cosmetic change to abort condition
-  !     *                            where now is qcw>qt instead of
-  !     *                            qcw>=qt. this does not change
-  !     *                            the answer but prevents infrequent
-  !     *                            crashes with small downward
-  !     *                            moisture fluxes causing very small
-  !     *                            negative total water.
-  !     * jul 31/2013 - m.lazare.    cosmetic change to pass in lvl
-  !     *                            and icall to aid in future debugging.
-  !     * jun 25/2013 - k.vonsalzen. new version for gcm17:
-  !     *                            - second indirect effect parameter
-  !     *                              i2ndie passed in and used.
-  !     *                            - function zcr replaces look-up
-  !     *                              table zcr to calculate autoconversion
-  !     *                              efficiency.
-  !     * apr 29/2012 - k.vonsalzen. previous version statcld4 for gcm16:
-  !     *                            eliminate clouds and condensate if
-  !     *                            cloud fraction or condensate mixing
-  !     *                            ratio too low to ensure consistent
-  !     *                            results for cloud fraction and cloud
-  !     *                            condensate.
-  !     * mar 25/2009 - l.solheim.   revised cosmetic change:
-  !     *                            - use real(4) :: or real(8) :: argument to
-  !     *                              "ERF", depending on the value of
-  !     *                              "MACHINE", so will work seamlessly on
-  !     *                              pgi compiler as well
-  !     * dec 19/2007 - k.vonsalzen/ previous version statcld3 for gcm15g/h/i:
-  !     *               m.lazare.    - eliminate unphysical results
-  !     *                              by not permitting the inferred
-  !     *                              water vapour mixing ratio (qcw)
-  !     *                              to exceed a threshold (defined
-  !     *                              by qcwmax).
-  !     *                            - passes in adelt from physics
-  !     *                              as ztmst instead of ztmst=2.*delt.
-  !     * jan 13/2007 - k.vonsalzen. calculate normalized cloud water
-  !     *                            variance to be used in cloud
-  !     *                            inhomogeneity (qcwvar).
-  !     * jun 19/2006 - m.lazare.  new version for gcm15f:
-  !     *                          - cosmetic: use variable instead of
-  !     *                            constant in intrinsics such as "MAX",
-  !     *                            so that can compile in 32-bit mode
-  !     *                            with real(8).
-  !     * may 06/2006 - m.lazare/  previous version statcld for gcm15e.
-  !     *               k.vonsalzen:
-
-  !
   !     * this subroutine performs the bulk of the statistical cloud
   !     * scheme based on chaboureau and bechthold (c &b). it takes as
   !     * input liquid static energy and total water, and outputs
@@ -114,25 +68,25 @@ subroutine statcld5(qcw,zclf,sigma,zcraut,qcwvar,ssh,cvsg, &
   integer, intent(in) :: lvl
   real, intent(in) :: ztmst
   !
-  real  , dimension(ilg), intent(out) :: qcw !< total condensed water/ice (both phases)\f$[kg/kg]\f$
-  real  , dimension(ilg), intent(out) :: zclf !< Variable description\f$[units]\f$
-  real  , dimension(ilg), intent(out) :: sigma !< Variable description\f$[units]\f$
-  real  , dimension(ilg), intent(out) :: zcraut !< Variable description\f$[units]\f$
-  real  , dimension(ilg), intent(out) :: qcwvar !< Variable description\f$[units]\f$
-  real  , dimension(ilg), intent(out) :: ssh !< Variable description\f$[units]\f$
-  real  , dimension(ilg), intent(out) :: cvsg !< Variable description\f$[units]\f$
-  real  , dimension(ilg), intent(in)  :: hmn !< Variable description\f$[units]\f$
-  real  , dimension(ilg), intent(in)  :: qt !< Variable description\f$[units]\f$
-  real  , dimension(ilg), intent(in)  :: p !< Variable description\f$[units]\f$
-  real  , dimension(ilg), intent(in)  :: z !< Variable description\f$[units]\f$
-  real  , dimension(ilg), intent(in)  :: cpm !< Variable description\f$[units]\f$
-  real  , dimension(ilg), intent(in)  :: zfrac !< Variable description\f$[units]\f$
-  real  , dimension(ilg), intent(in)  :: cons !< Variable description\f$[units]\f$
-  real  , dimension(ilg), intent(in)  :: crh !< Variable description\f$[units]\f$
-  real  , dimension(ilg), intent(in)  :: rrl !< Variable description\f$[units]\f$
-  real  , dimension(ilg), intent(in)  :: almix !< Variable description\f$[units]\f$
-  real  , dimension(ilg), intent(in)  :: dhldz !< Variable description\f$[units]\f$
-  real  , dimension(ilg), intent(in)  :: drwdz !< Variable description\f$[units]\f$
+  real  , dimension(ilg), intent(out)   :: qcw !< total condensed water/ice (both phases)\f$[kg/kg]\f$
+  real  , dimension(ilg), intent(out)   :: zclf !< Variable description\f$[units]\f$
+  real  , dimension(ilg), intent(out)   :: sigma !< Variable description\f$[units]\f$
+  real  , dimension(ilg), intent(out)   :: zcraut !< Variable description\f$[units]\f$
+  real  , dimension(ilg), intent(out)   :: qcwvar !< Variable description\f$[units]\f$
+  real  , dimension(ilg), intent(out)   :: ssh !< Variable description\f$[units]\f$
+  real  , dimension(ilg), intent(inout) :: cvsg !< Variable description\f$[units]\f$
+  real  , dimension(ilg), intent(in)    :: hmn !< Variable description\f$[units]\f$
+  real  , dimension(ilg), intent(in)    :: qt !< Variable description\f$[units]\f$
+  real  , dimension(ilg), intent(in)    :: p !< Variable description\f$[units]\f$
+  real  , dimension(ilg), intent(in)    :: z !< Variable description\f$[units]\f$
+  real  , dimension(ilg), intent(in)    :: cpm !< Variable description\f$[units]\f$
+  real  , dimension(ilg), intent(in)    :: zfrac !< Variable description\f$[units]\f$
+  real  , dimension(ilg), intent(in)    :: cons !< Variable description\f$[units]\f$
+  real  , dimension(ilg), intent(in)    :: crh !< Variable description\f$[units]\f$
+  real  , dimension(ilg), intent(in)    :: rrl !< Variable description\f$[units]\f$
+  real  , dimension(ilg), intent(in)    :: almix !< Variable description\f$[units]\f$
+  real  , dimension(ilg), intent(in)    :: dhldz !< Variable description\f$[units]\f$
+  real  , dimension(ilg), intent(in)    :: drwdz !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -493,3 +447,47 @@ end subroutine statcld5
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref statcld5_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="statcld5_change_log">Changelog for statcld5</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Aug. 16/2013</td>		<td>K. von Salzen</td>			<td>Cosmetic change to abort condition where now is qcw>qt instead of qcw>=qt. 				<br>
+!!										    This does not change the answer but prevents infrequent crashes with small downward 		<br>
+!!										    moisture fluxes causing very small negative total water.						</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jul. 31/2013</td>		<td>M. Lazare</td>			<td>Cosmetic change to pass in lvl and icall to aid in future debugging.</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 25/2013</td>		<td>K. von Salzen</td>			<td>New version for gcm17:										<br>
+!!									    <ul><li>Second indirect effect parameter i2ndie passed in and used.						</li>
+!!										<li>Function zcr replaces look-up table zcr to calculate autoconversion efficiency.			</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 29/2012</td>		<td>K. von Salzen</td>			<td>Previous version statcld4 for gcm16:								<br>
+!!										    Eliminate clouds and condensate if cloud fraction or condensate mixing ratio too low to ensure 	<br>
+!!										    consistent results for cloud fraction and cloud condensate.						</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Mar. 25/2009</td>		<td>L. Solheim</td>			<td>Revised cosmetic change:										<br>
+!!									    <ul><li>Use real(4) :: or real(8) :: argument to "erf", depending on the value of "machine", so will work 	<br>
+!!										    seamlessly on pgi compiler as well									</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Dec. 19/2007</td>		<td>K. von Salzen <br> M. Lazare</td>	<td>Previous version statcld3 for gcm15g/h/i:								<br>
+!!									    <ul><li>Eliminate unphysical results by not permitting the inferred water vapour mixing ratio (qcw) to 	<br>
+!!										    exceed a threshold (defined by qcwmax).								</li>
+!!										<li>Passes in adelt from physics as ztmst instead of ztmst=2.*delt.					</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jan. 13/2007</td>		<td>K. von Salzen</td>			<td>Calculate normalized cloud water variance to be used in cloud inhomogeneity (qcwvar).</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 19/2006</td>		<td>M. Lazare</td>			<td>New version for gcm15f:										<br>
+!!									    <ul><li>Cosmetic: Use variable instead of constant in intrinsics such as "max", so that can compile 	<br>
+!!										    in 32-bit mode with real(8).									</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May. 06/2006</td>		<td>M. Lazare <br> K. von Salzen</td>	<td>Previous version statcld for gcm15e.								</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

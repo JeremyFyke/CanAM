@@ -7,41 +7,14 @@
 !! mass flux.
 !!
 !! @author Norm McFarlane, John Scinocca
+! Doxygen documentation by A. Ukhin
 !
 subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
                    hmn,hsat,alpha,shat,ql, &
                    euo,edo,dzo,duo,mdo,eps0o, &
                    jb,lel,jt,mx,j0,jd,wrk, &
                    ilev,ilg,il1g,il2g,c0fac,msg)
-  !
-  !     * feb 02/2017 - m.lazare.    loop 378 modified to support bounds
-  !     *                            array checking explicitly.
-  !     * feb 16/2009 - m.lazare.    new version for gcm15h:
-  !     *                            - add accuracy restriction on eps0.
-  !     * mar 27/2007 - m.lazare.    previous version cldprpb for gcm15g:
-  !     *                            - weight increased from 0.25 to 0.75.
-  !     *                            - selective promotion of variables
-  !     *                              in real(8) :: mode to work in 32-bit.
-  !     *                            - c0fac now passed in from convection
-  !     *                              driver, to ensure consistent useage
-  !     *                              in cldprp and contra.
-  !     *                            - weight changed from 0.50 to 0.25
-  !     *                              for tuning purposes.
-  !     * jun 15/2006 - m.lazare.    previous version cldprpa for gcm15f:
-  !     *                            - now uses internal work arrays
-  !     *                              instead of passed workspace.
-  !     *                            - "ZERO","ONE","FMAX" data constants
-  !     *                              added and used in call to
-  !     *                              intrinsics.
-  !     * may 08/2006 - m.lazare/    previous version cldprpa for gcm15e:
-  !     *               k.vonsalzen. - calculation of saturation vapour
-  !     *                              pressure modified to work over
-  !     *                              complete vertical domain, by
-  !     *                              specifying limit as es->p.
-  !     *                            - c0 increased from 4.e-3 to 6.e-3
-  !     *                              for reduced cloud forcing in tropics.
-  !     * dec 12/2005 - m.lazare/    previous version cldprp9 for gcm15d:
-  !     *               k.vonsalzen.
+  
   use phys_consts, only : grav, rgas, cpres, eps1, eps2, t1s, hv, rw1, rw2, rw3
   use phys_parm_defs, only : ap_weight, &
                              ap_fmax
@@ -939,3 +912,45 @@ end subroutine cldprpc
 !!          END IF
 !!      630 CONTINUE
 !! \endcode
+!!
+!!
+!!
+!! Changes made before git 2018 and git version control can be found \ref cldprpc_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!!
+!!<table>
+!!<caption id="cldprpc_change_log">Changelog for cldprpc</caption>
+!!<!-------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>                  <th>User</th>                      <th><b>Comments</b></th>		   						   </tr>
+!!<!-------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 02/2017</td>          <td>M. Lazare</td>                 <td> Loop 378 modified to support bounds array checking explicitly.			   </td></tr>
+!!<!-------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 16/2009</td>          <td>M. Lazare</td>    		<td> New version for gcm15h:		   						   </br>
+!!                                 					- Add accuracy restriction on eps0.	   						   </td></tr>
+!!<!-------------------------------------------------------------------------------------------------------->
+!!<tr><td>Mar. 27/2007</td> 	     <td>M.Lazare</td>    			<td> Previous version cldprpb for gcm15g:		   			   </br>
+!!                                 			  			- Weight increased from 0.25 to 0.75. 		   				   </br>
+!!                                 			  			- Selective promotion of variables
+!!                                   				  		in real(8) :: mode to work in 32-bit.		   				   </br>
+!!                                 			  			- c0fac now passed in from convection
+!!                                   				  		driver, to ensure consistent useage
+!!                                 				  		in cldprp and contra.				   				   </br>
+!!                                 			  			- Weight changed from 0.50 to 0.25 for tuning purposes. 	 	 	   </td></tr>
+!!<!-------------------------------------------------------------------------------------------------------->
+!!<tr><td>June 15/2006</td> 	    <td>M. Lazare</td>     		<td> Previous version cldprpa for gcm15f:		   				    </br>
+!!                                 					- Now uses internal work arrays instead of passed workspace.			            </br>
+!!                                 					- "ZERO","ONE","FMAX" data constants added and used in call to intrinsics. 	   	    </td></tr>
+!!<!-------------------------------------------------------------------------------------------------------->
+!!<tr><td>May 08/2006</td> 	   <td>M.Lazare <br> K.von Salzen</td>   	<td> Previous version cldprpb for gcm15e:		   			   </br>
+!!                                 			  			- Calculation of saturation vapour pressure modified to work over
+!!										complete vertical domain, by specifying limit as es->p.				   </br>
+!!                                 			  			- c0 increased from 4.e-3 to 6.e-3
+!!                                   				  		for reduced cloud forcing in tropics.				 	 	   </td></tr>
+!!<!-------------------------------------------------------------------------------------------------------->
+!!<tr><td>Dec. 12/2005</td> 	    <td>M.Lazare <br> K.von Salzen</td>   <td> Previous version cldprp9 for gcm15d				   		   </td></tr>
+!!<!-------------------------------------------------------------------------------------------------------->
+!!</table>
+

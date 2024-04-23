@@ -197,7 +197,7 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
   !
   use psizes_19
   use core_arrays_mod
-  use compak,            only : ilslpak, jlpak, dlonpak, radjpak, wjpak
+  use compak,            only : dlonpak, radjpak, wjpak
   use times_mod,         only : kstart, kount
   use phys_consts,       only : grav, rgas, pi, rayon
   use intervals,         only : israd, ismon
@@ -387,8 +387,6 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
   real(kind=8), dimension(lonp)     :: cosj !<
   real(kind=8), dimension(ilg)      :: wj !<
   real(kind=8), dimension(ilg)      :: radj !<
-  integer, dimension(ilg)           :: jl !<
-  integer, dimension(ilg)           :: ilsl !<
   integer, dimension(ntrac)         :: itradv
 
   ! For gas-phase chemistry, two indices are required to set the vertical levels
@@ -446,8 +444,6 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
   !     * calculate relevant arrays, to be passed to physics..
   !
   do i = il1,il2
-    jl(i)      = nint(jlpak(ioff + i))
-    ilsl(i)    = nint(ilslpak(ioff + i))
     radj(i)    = radjpak(ioff + i)
     cosj(i)    = cos(radj(i))
     wj(i)      = wjpak(ioff + i)
@@ -816,9 +812,8 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
   call physici (j, qg, tg, xg, ug, vg, pressg, wg,     &
                 qorow, xorow, qtg, ttg, xtg, utg, vtg, &
                 sgj, shj, sgbj, shtj, dsgj, dshj,      &
-                radjn, arearow,  ilsl, jl,     dlon,   &
-                ivtau, dtadv, lev, il1, il2, ilg_tp,   &
-                phys_arrays,                           &
+                radjn, arearow, dlon, ivtau, dtadv,    &
+                lev, il1, il2, ilg_tp, phys_arrays,    &
                 ! These are non-zero when gas-phase chemistry is active
                 ihymrg, ihyfrc)
 

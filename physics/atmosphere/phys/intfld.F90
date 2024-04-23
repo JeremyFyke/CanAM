@@ -3,18 +3,8 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine intfld(row,rol,il1,il2,ilg,delt,gmt,iday,mday)
-  !
-  !     * may 03/14 - m.lazare. new routine for gcm18+:
-  !     *                       - based on intgtio2 but no
-  !     *                         dependance on gcrow
-  !     *                         (hence "IMASK" removed also).
-  !     *                         made general for any field by
-  !     *                         removing references to "GT".
-  !     * apr 29/03 - m.lazare. previous version intgtio2:
-  !     *                       1,lon -> il1,il2.
-  !     * oct 16/97 - m.lazare. previous version intgtio.
-  !
+subroutine intfld(row, rol, il1, il2, ilg, stepsm)
+  
   !     * input/output:
   !     * row  = current value array.
   !     * input:
@@ -23,49 +13,20 @@ subroutine intfld(row,rol,il1,il2,ilg,delt,gmt,iday,mday)
   !     * il1    = start longitude index.
   !     * il2    = end   longitude index.
   !     * ilg    = dimension of longitude arrays.
-  !     * delt   = model timestep in seconds.
-  !     * gmt    = number of seconds in current day.
-  !     * iday   = current julian day.
-  !     * mday   = date of target field.
+  !     * stepsm = Number of timesteps from current step to date of target field.
   !
   implicit none
 
   real, intent(inout), dimension(ilg) :: row !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: rol !< Variable description\f$[units]\f$
 
-  real, intent(in) :: delt
-  real, intent(in) :: gmt
+  real, intent(in) :: stepsm  !< Number of timesteps from current step to date of target field \f$[unitless]\f$
 
   integer, intent(in) :: il1
   integer, intent(in) :: il2
   integer, intent(in) :: ilg
-  integer, intent(in) :: iday
-  integer, intent(in) :: mday  
-  
-  real :: day, fmday, daysm, stepsm
-  integer :: i
-  !==================================================================
-  ! physical (adjustable) parameters
-  !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
-  !
-  ! here is an example,
-  !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-  !==================================================================
 
-  !--------------------------------------------------------------------
-  !     * compute the number of timesteps from here to mday.
-  !
-  day=real(iday)+gmt/86400.
-  fmday=real(mday)
-  if (fmday<day) fmday=fmday+365.
-  daysm=fmday-day
-  stepsm=daysm*86400./delt
+  integer :: i
   !
   !     * general interplation.
   !
@@ -74,7 +35,7 @@ subroutine intfld(row,rol,il1,il2,ilg,delt,gmt,iday,mday)
   end do ! loop 210
   !
   return
-end
+end subroutine intfld
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
@@ -87,3 +48,24 @@ end
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!! Changes made before git 2018 and git version control can be found \ref intfld_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="intfld_change_log">Changelog for intfld</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May. 03/14</td>		<td>M. Lazare</td>			<td>New routine for gcm18+:										<br>
+!!									    <ul><li>Based on intgtio2 but no dependance on gcrow (hence "imask" removed also). 				<br>
+!!										    Made general for any field by removing references to "gt".						</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 29/03</td>		<td>M. Lazare</td>			<td>Previous version intgtio2:										<br>
+!!										    1,lon -> il1,il2.											</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Oct. 16/97</td>		<td>M. Lazare</td>			<td>Previous version intgtio.										</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

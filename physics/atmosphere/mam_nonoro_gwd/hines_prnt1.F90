@@ -13,12 +13,6 @@ subroutine hines_prnt1 (flux_u,flux_v,drag_u,drag_v,vel_u,vel_v, &
   !  hines doppler spread gravity wave parameterization scheme.
   !  (note: only for naz = 4, 8 or 12).
   !
-  !  aug. 8/95 - c. mclandress
-  !
-  !  modifications:
-  !  --------------
-  !  feb. 2/96 - c. mclandress (12 and 16 azimuths)
-  !
 
   implicit none
 
@@ -159,3 +153,20 @@ end
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref hines_prnt1_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="hines_prnt1_change_log">Changelog for hines_prnt1</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 02/1996</td>		<td>C. Mclandress</td>			<td>(12 and 16 azimuths)										</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Aug. 08/1995</td>		<td>C. Mclandress</td>			<td>Initial Commit											</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

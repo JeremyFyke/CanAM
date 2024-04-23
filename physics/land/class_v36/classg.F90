@@ -98,9 +98,6 @@ subroutine classg (tbargat,thlqgat,thicgat,tpndgat,zpndgat, &
   integer, intent(in)  :: ig !<
   integer, intent(in)  :: ic !<
   integer, intent(in)  :: icp1 !<
-  integer  :: k !<
-  integer  :: l !<
-  integer  :: m !<
   integer, intent(in)  :: nbs   !< Number of wavelength intervals for solar radiative transfer \f$[unitless]\f$
   !
   !     * land surface prognostic variables.
@@ -127,27 +124,27 @@ subroutine classg (tbargat,thlqgat,thicgat,tpndgat,zpndgat, &
   real, intent(in)    :: refrot (nl,nm) !<
   real, intent(in)    :: bcsnrot(nl,nm) !<
   !
-  real, intent(inout)    :: tbargat(ilg,ig) !<
-  real, intent(inout)    :: thlqgat(ilg,ig) !<
-  real, intent(inout)    :: thicgat(ilg,ig) !<
-  real, intent(inout)    :: tpndgat(ilg) !<
-  real, intent(inout)    :: zpndgat(ilg) !<
-  real, intent(inout)    :: tbasgat(ilg) !<
-  real, intent(inout)    :: albsgat(ilg) !<
-  real, intent(inout)    :: tsnogat(ilg) !<
-  real, intent(inout)    :: rhosgat(ilg) !<
-  real, intent(inout)    :: snogat (ilg) !<
-  real, intent(inout)    :: tcangat(ilg) !<
-  real, intent(inout)    :: rcangat(ilg) !<
-  real, intent(inout)    :: scangat(ilg) !<
-  real, intent(inout)    :: grogat (ilg) !<
-  real, intent(inout)    :: cmaigat(ilg) !<
-  real, intent(inout)    :: tsfsgat(ilg,4) !<
-  real, intent(inout)    :: tacgat (ilg) !<
-  real, intent(inout)    :: qacgat (ilg) !<
-  real, intent(inout)    :: wsnogat(ilg) !<
-  real, intent(inout)    :: refgat (ilg) !<
-  real, intent(inout)    :: bcsngat(ilg) !<
+  real, intent(out)    :: tbargat(ilg,ig) !<
+  real, intent(out)    :: thlqgat(ilg,ig) !<
+  real, intent(out)    :: thicgat(ilg,ig) !<
+  real, intent(out)    :: tpndgat(ilg) !<
+  real, intent(out)    :: zpndgat(ilg) !<
+  real, intent(out)    :: tbasgat(ilg) !<
+  real, intent(out)    :: albsgat(ilg) !<
+  real, intent(out)    :: tsnogat(ilg) !<
+  real, intent(out)    :: rhosgat(ilg) !<
+  real, intent(out)    :: snogat (ilg) !<
+  real, intent(out)    :: tcangat(ilg) !<
+  real, intent(out)    :: rcangat(ilg) !<
+  real, intent(out)    :: scangat(ilg) !<
+  real, intent(out)    :: grogat (ilg) !<
+  real, intent(out)    :: cmaigat(ilg) !<
+  real, intent(out)    :: tsfsgat(ilg,4) !<
+  real, intent(out)    :: tacgat (ilg) !<
+  real, intent(out)    :: qacgat (ilg) !<
+  real, intent(out)    :: wsnogat(ilg) !<
+  real, intent(out)    :: refgat (ilg) !<
+  real, intent(out)    :: bcsngat(ilg) !<
   !
   !     * gather-scatter index arrays.
   !
@@ -178,24 +175,24 @@ subroutine classg (tbargat,thlqgat,thicgat,tpndgat,zpndgat, &
   real, intent(in)          :: acvdrot(nl,nt,ic) !<
   real, intent(in)          :: acidrot(nl,nt,ic) !<
   !
-  real, intent(inout)          :: fcangat(ilg,icp1) !<
-  real, intent(inout)          :: lnz0gat(ilg,icp1) !<
-  real, intent(inout)          :: alvcgat(ilg,icp1) !<
-  real, intent(inout)          :: alicgat(ilg,icp1) !<
-  real, intent(inout)          :: pamxgat(ilg,ic) !<
-  real, intent(inout)          :: pamngat(ilg,ic) !<
-  real, intent(inout)          :: cmasgat(ilg,ic) !<
-  real, intent(inout)          :: rootgat(ilg,ic) !<
-  real, intent(inout)          :: rsmngat(ilg,ic) !<
-  real, intent(inout)          :: qa50gat(ilg,ic) !<
-  real, intent(inout)          :: vpdagat(ilg,ic) !<
-  real, intent(inout)          :: vpdbgat(ilg,ic) !<
-  real, intent(inout)          :: psgagat(ilg,ic) !<
-  real, intent(inout)          :: psgbgat(ilg,ic) !<
-  real, intent(inout)          :: paidgat(ilg,ic) !<
-  real, intent(inout)          :: hgtdgat(ilg,ic) !<
-  real, intent(inout)          :: acvdgat(ilg,ic) !<
-  real, intent(inout)          :: acidgat(ilg,ic) !<
+  real, intent(out)         :: fcangat(ilg,icp1) !<
+  real, intent(out)         :: lnz0gat(ilg,icp1) !<
+  real, intent(out)         :: alvcgat(ilg,icp1) !<
+  real, intent(out)         :: alicgat(ilg,icp1) !<
+  real, intent(out)         :: pamxgat(ilg,ic) !<
+  real, intent(out)         :: pamngat(ilg,ic) !<
+  real, intent(out)         :: cmasgat(ilg,ic) !<
+  real, intent(out)         :: rootgat(ilg,ic) !<
+  real, intent(out)         :: rsmngat(ilg,ic) !<
+  real, intent(out)         :: qa50gat(ilg,ic) !<
+  real, intent(out)         :: vpdagat(ilg,ic) !<
+  real, intent(out)         :: vpdbgat(ilg,ic) !<
+  real, intent(out)         :: psgagat(ilg,ic) !<
+  real, intent(out)         :: psgbgat(ilg,ic) !<
+  real, intent(out)         :: paidgat(ilg,ic) !<
+  real, intent(out)         :: hgtdgat(ilg,ic) !<
+  real, intent(out)         :: acvdgat(ilg,ic) !<
+  real, intent(out)         :: acidgat(ilg,ic) !<
   !
   real, intent(in)    :: thprot (nl,nt,ig) !<
   real, intent(in)    :: thrrot (nl,nt,ig) !<
@@ -229,41 +226,41 @@ subroutine classg (tbargat,thlqgat,thicgat,tpndgat,zpndgat, &
   real, intent(in)    :: zplsrot(nl,nt) !<
   !
 
-  real, intent(inout)    :: thpgat (ilg,ig) !<
-  real, intent(inout)    :: thrgat (ilg,ig) !<
-  real, intent(inout)    :: thmgat (ilg,ig) !<
-  real, intent(inout)    :: bigat  (ilg,ig) !<
-  real, intent(inout)    :: psisgat(ilg,ig) !<
-  real, intent(inout)    :: grksgat(ilg,ig) !<
-  real, intent(inout)    :: thragat(ilg,ig) !<
-  real, intent(inout)    :: hcpsgat(ilg,ig) !<
-  real, intent(inout)    :: tcsgat (ilg,ig) !<
-  real, intent(inout)    :: thfcgat(ilg,ig) !<
-  real, intent(inout)    :: thlwgat(ilg,ig) !<
-  real, intent(inout)    :: psiwgat(ilg,ig) !<
-  real, intent(inout)    :: dlzwgat(ilg,ig) !<
-  real, intent(inout)    :: zbtwgat(ilg,ig) !<
-  real, intent(inout)    :: drngat (ilg) !<
-  real, intent(inout)    :: xslpgat(ilg) !<
-  real, intent(inout)    :: grkfgat(ilg) !<
-  real, intent(inout)    :: wfsfgat(ilg) !<
-  real, intent(inout)    :: wfcigat(ilg) !<
-  real, intent(inout)    :: algwvgat(ilg) !<
-  real, intent(inout)    :: algwngat(ilg) !<
-  real, intent(inout)    :: algdvgat(ilg) !<
-  real, intent(inout)    :: algdngat(ilg) !<
-  real, intent(inout)    :: asvdgat(ilg) !<
-  real, intent(inout)    :: asidgat(ilg) !<
-  real, intent(inout)    :: agvdgat(ilg) !<
-  real, intent(inout)    :: agidgat(ilg) !<
-  real, intent(inout)    :: zsnlgat(ilg) !<
-  real, intent(inout)    :: zplggat(ilg) !<
-  real, intent(inout)    :: zplsgat(ilg) !<
+  real, intent(out)   :: thpgat (ilg,ig) !<
+  real, intent(out)   :: thrgat (ilg,ig) !<
+  real, intent(out)   :: thmgat (ilg,ig) !<
+  real, intent(out)   :: bigat  (ilg,ig) !<
+  real, intent(out)   :: psisgat(ilg,ig) !<
+  real, intent(out)   :: grksgat(ilg,ig) !<
+  real, intent(out)   :: thragat(ilg,ig) !<
+  real, intent(out)   :: hcpsgat(ilg,ig) !<
+  real, intent(out)   :: tcsgat (ilg,ig) !<
+  real, intent(out)   :: thfcgat(ilg,ig) !<
+  real, intent(out)   :: thlwgat(ilg,ig) !<
+  real, intent(out)   :: psiwgat(ilg,ig) !<
+  real, intent(out)   :: dlzwgat(ilg,ig) !<
+  real, intent(out)   :: zbtwgat(ilg,ig) !<
+  real, intent(out)   :: drngat (ilg) !<
+  real, intent(out)   :: xslpgat(ilg) !<
+  real, intent(out)   :: grkfgat(ilg) !<
+  real, intent(out)   :: wfsfgat(ilg) !<
+  real, intent(out)   :: wfcigat(ilg) !<
+  real, intent(out)   :: algwvgat(ilg) !<
+  real, intent(out)   :: algwngat(ilg) !<
+  real, intent(out)   :: algdvgat(ilg) !<
+  real, intent(out)   :: algdngat(ilg) !<
+  real, intent(out)   :: asvdgat(ilg) !<
+  real, intent(out)   :: asidgat(ilg) !<
+  real, intent(out)   :: agvdgat(ilg) !<
+  real, intent(out)   :: agidgat(ilg) !<
+  real, intent(out)   :: zsnlgat(ilg) !<
+  real, intent(out)   :: zplggat(ilg) !<
+  real, intent(out)   :: zplsgat(ilg) !<
   !
-  integer, intent(in) :: isndrot(nl,nt,ig) !<
-  integer, intent(inout) :: isndgat(ilg,ig) !<
-  integer, intent(in) :: igdrrot(nl,nt) !<
-  integer, intent(inout) :: igdrgat(ilg) !<
+  integer, intent(in)  :: isndrot(nl,nt,ig) !<
+  integer, intent(out) :: isndgat(ilg,ig) !<
+  integer, intent(in)  :: igdrrot(nl,nt) !<
+  integer, intent(out) :: igdrgat(ilg) !<
 
   !     * atmospheric and grid-constant input variables.
   !
@@ -306,173 +303,189 @@ subroutine classg (tbargat,thlqgat,thicgat,tpndgat,zpndgat, &
   real, intent(in), dimension(nl,nm)     :: flgrot !<
   real, intent(in), dimension(nl,nm)     :: fdlrot !<
   !
-  real, intent(inout)  :: zrfmgat(ilg) !<
-  real, intent(inout)  :: zrfhgat(ilg) !<
-  real, intent(inout)  :: zdmgat (ilg) !<
-  real, intent(inout)  :: zdhgat (ilg) !<
-  real, intent(inout)  :: fsvgat (ilg) !<
-  real, intent(inout)  :: fsigat (ilg) !<
-  real, intent(inout)  :: cszgat (ilg) !<
-  real, intent(inout)  :: fsggat (ilg) !<
-  real, intent(inout)  :: flggat (ilg) !<
-  real, intent(inout)  :: fdlgat (ilg) !<
-  real, intent(inout)  :: ulgat  (ilg) !<
-  real, intent(inout)  :: vlgat  (ilg) !<
-  real, intent(inout)  :: tagat  (ilg) !<
-  real, intent(inout)  :: qagat  (ilg) !<
-  real, intent(inout)  :: presgat(ilg) !<
-  real, intent(inout)  :: pregat (ilg) !<
-  real, intent(inout)  :: padrgat(ilg) !<
-  real, intent(inout)  :: vpdgat (ilg) !<
-  real, intent(inout)  :: tadpgat(ilg) !<
-  real, intent(inout)  :: rhoagat(ilg) !<
-  real, intent(inout)  :: zbldgat(ilg) !<
-  real, intent(inout)  :: z0orgat(ilg) !<
-  real, intent(inout)  :: rpcpgat(ilg) !<
-  real, intent(inout)  :: trpcgat(ilg) !<
-  real, intent(inout)  :: spcpgat(ilg) !<
-  real, intent(inout)  :: tspcgat(ilg) !<
-  real, intent(inout)  :: rhsigat(ilg) !<
-  real, intent(inout)  :: fclogat(ilg) !<
-  real, intent(inout)  :: dlongat(ilg) !<
-  real, intent(inout)  :: ggeogat(ilg) !<
-  real, intent(inout)  :: gustgat(ilg) !<
-  real, intent(inout)  :: radjgat(ilg)   !< Latitude \f$[radians]\f$
-  real, intent(inout)  :: vmodgat(ilg) !<
-  real, intent(inout)  :: depbgat(ilg) !<
+  real, intent(out)  :: zrfmgat(ilg) !<
+  real, intent(out)  :: zrfhgat(ilg) !<
+  real, intent(out)  :: zdmgat (ilg) !<
+  real, intent(out)  :: zdhgat (ilg) !<
+  real, intent(out)  :: fsvgat (ilg) !<
+  real, intent(out)  :: fsigat (ilg) !<
+  real, intent(out)  :: cszgat (ilg) !<
+  real, intent(out)  :: fsggat (ilg) !<
+  real, intent(out)  :: flggat (ilg) !<
+  real, intent(out)  :: fdlgat (ilg) !<
+  real, intent(out)  :: ulgat  (ilg) !<
+  real, intent(out)  :: vlgat  (ilg) !<
+  real, intent(out)  :: tagat  (ilg) !<
+  real, intent(out)  :: qagat  (ilg) !<
+  real, intent(out)  :: presgat(ilg) !<
+  real, intent(out)  :: pregat (ilg) !<
+  real, intent(out)  :: padrgat(ilg) !<
+  real, intent(out)  :: vpdgat (ilg) !<
+  real, intent(out)  :: tadpgat(ilg) !<
+  real, intent(out)  :: rhoagat(ilg) !<
+  real, intent(out)  :: zbldgat(ilg) !<
+  real, intent(out)  :: z0orgat(ilg) !<
+  real, intent(out)  :: rpcpgat(ilg) !<
+  real, intent(out)  :: trpcgat(ilg) !<
+  real, intent(out)  :: spcpgat(ilg) !<
+  real, intent(out)  :: tspcgat(ilg) !<
+  real, intent(out)  :: rhsigat(ilg) !<
+  real, intent(out)  :: fclogat(ilg) !<
+  real, intent(out)  :: dlongat(ilg) !<
+  real, intent(out)  :: ggeogat(ilg) !<
+  real, intent(out)  :: gustgat(ilg) !<
+  real, intent(out)  :: radjgat(ilg)   !< Latitude \f$[radians]\f$
+  real, intent(out)  :: vmodgat(ilg) !<
+  real, intent(out)  :: depbgat(ilg) !<
 
-  real, intent(inout), dimension(ilg,nbs) :: fsdbgat !<
-  real, intent(inout), dimension(ilg,nbs) :: fsfbgat !<
-  real, intent(inout), dimension(ilg,nbs) :: fssbgat !<
+  real, intent(out), dimension(ilg,nbs) :: fsdbgat !<
+  real, intent(out), dimension(ilg,nbs) :: fsfbgat !<
+  real, intent(out), dimension(ilg,nbs) :: fssbgat !<
   !----------------------------------------------------------------------
+  integer  :: k !<
+  integer  :: l !<
+  integer  :: m !<
+  integer  :: ik !<
+  integer  :: jk !<
+  !
   do k=1,nml
-    tpndgat(k)=tpndrot(ilmos(k),jlmos(k))
-    zpndgat(k)=zpndrot(ilmos(k),jlmos(k))
-    tbasgat(k)=tbasrot(ilmos(k),jlmos(k))
-    albsgat(k)=albsrot(ilmos(k),jlmos(k))
-    tsnogat(k)=tsnorot(ilmos(k),jlmos(k))
-    rhosgat(k)=rhosrot(ilmos(k),jlmos(k))
-    snogat (k)=snorot (ilmos(k),jlmos(k))
-    refgat (k)=refrot (ilmos(k),jlmos(k))
-    bcsngat(k)=bcsnrot(ilmos(k),jlmos(k))
-    wsnogat(k)=wsnorot(ilmos(k),jlmos(k))
-    tcangat(k)=tcanrot(ilmos(k),jlmos(k))
-    rcangat(k)=rcanrot(ilmos(k),jlmos(k))
-    scangat(k)=scanrot(ilmos(k),jlmos(k))
-    grogat (k)=grorot (ilmos(k),jlmos(k))
-    cmaigat(k)=cmairot(ilmos(k),jlmos(k))
-    drngat (k)=drnrot (ilmos(k),jlmos(k))
-    xslpgat(k)=xslprot(ilmos(k),jlmos(k))
-    grkfgat(k)=grkfrot(ilmos(k),jlmos(k))
-    wfsfgat(k)=wfsfrot(ilmos(k),jlmos(k))
-    wfcigat(k)=wfcirot(ilmos(k),jlmos(k))
-    algwvgat(k)=algwvrot(ilmos(k),jlmos(k))
-    algwngat(k)=algwnrot(ilmos(k),jlmos(k))
-    algdvgat(k)=algdvrot(ilmos(k),jlmos(k))
-    algdngat(k)=algdnrot(ilmos(k),jlmos(k))
-    asvdgat(k)=asvdrot(ilmos(k),jlmos(k))
-    asidgat(k)=asidrot(ilmos(k),jlmos(k))
-    agvdgat(k)=agvdrot(ilmos(k),jlmos(k))
-    agidgat(k)=agidrot(ilmos(k),jlmos(k))
-    zsnlgat(k)=zsnlrot(ilmos(k),jlmos(k))
-    zplggat(k)=zplgrot(ilmos(k),jlmos(k))
-    zplsgat(k)=zplsrot(ilmos(k),jlmos(k))
-    tacgat (k)=tacrot (ilmos(k),jlmos(k))
-    qacgat (k)=qacrot (ilmos(k),jlmos(k))
-    igdrgat(k)=igdrrot(ilmos(k),jlmos(k))
-    zbldgat(k)=zbldrow(ilmos(k))
-    z0orgat(k)=z0orrow(ilmos(k))
-    zrfmgat(k)=zrfmrow(ilmos(k))
-    zrfhgat(k)=zrfhrow(ilmos(k))
-    zdmgat (k)=zdmrow(ilmos(k))
-    zdhgat (k)=zdhrow(ilmos(k))
-    fsvgat (k)=fsvrot (ilmos(k),jlmos(k))
-    fsigat (k)=fsirot (ilmos(k),jlmos(k))
-    cszgat (k)=cszrow (ilmos(k))
-    fsggat (k)=fsgrot (ilmos(k),jlmos(k))
-    flggat (k)=flgrot (ilmos(k),jlmos(k))
-    fdlgat (k)=fdlrot (ilmos(k),jlmos(k))
-    ulgat  (k)=ulrow  (ilmos(k))
-    vlgat  (k)=vlrow  (ilmos(k))
-    tagat  (k)=tarow  (ilmos(k))
-    qagat  (k)=qarow  (ilmos(k))
-    presgat(k)=presrow(ilmos(k))
-    pregat (k)=prerow (ilmos(k))
-    padrgat(k)=padrrow(ilmos(k))
-    vpdgat (k)=vpdrow (ilmos(k))
-    tadpgat(k)=tadprow(ilmos(k))
-    rhoagat(k)=rhoarow(ilmos(k))
-    rpcpgat(k)=rpcprow(ilmos(k))
-    trpcgat(k)=trpcrow(ilmos(k))
-    spcpgat(k)=spcprow(ilmos(k))
-    tspcgat(k)=tspcrow(ilmos(k))
-    rhsigat(k)=rhsirow(ilmos(k))
-    fclogat(k)=fclorow(ilmos(k))
-    dlongat(k)=dlonrow(ilmos(k))
-    ggeogat(k)=ggeorow(ilmos(k))
-    gustgat(k)=gustrol(ilmos(k))
-    radjgat(k)=radj   (ilmos(k))
-    vmodgat(k)=vmodl  (ilmos(k))
-    depbgat(k)=depbrow(ilmos(k))
+    ik = ilmos(k)
+    jk = jlmos(k)
+    tpndgat(k)=tpndrot(ik,jk)
+    zpndgat(k)=zpndrot(ik,jk)
+    tbasgat(k)=tbasrot(ik,jk)
+    albsgat(k)=albsrot(ik,jk)
+    tsnogat(k)=tsnorot(ik,jk)
+    rhosgat(k)=rhosrot(ik,jk)
+    snogat (k)=snorot (ik,jk)
+    refgat (k)=refrot (ik,jk)
+    bcsngat(k)=bcsnrot(ik,jk)
+    wsnogat(k)=wsnorot(ik,jk)
+    tcangat(k)=tcanrot(ik,jk)
+    rcangat(k)=rcanrot(ik,jk)
+    scangat(k)=scanrot(ik,jk)
+    grogat (k)=grorot (ik,jk)
+    cmaigat(k)=cmairot(ik,jk)
+    drngat (k)=drnrot (ik,jk)
+    xslpgat(k)=xslprot(ik,jk)
+    grkfgat(k)=grkfrot(ik,jk)
+    wfsfgat(k)=wfsfrot(ik,jk)
+    wfcigat(k)=wfcirot(ik,jk)
+    algwvgat(k)=algwvrot(ik,jk)
+    algwngat(k)=algwnrot(ik,jk)
+    algdvgat(k)=algdvrot(ik,jk)
+    algdngat(k)=algdnrot(ik,jk)
+    asvdgat(k)=asvdrot(ik,jk)
+    asidgat(k)=asidrot(ik,jk)
+    agvdgat(k)=agvdrot(ik,jk)
+    agidgat(k)=agidrot(ik,jk)
+    zsnlgat(k)=zsnlrot(ik,jk)
+    zplggat(k)=zplgrot(ik,jk)
+    zplsgat(k)=zplsrot(ik,jk)
+    tacgat (k)=tacrot (ik,jk)
+    qacgat (k)=qacrot (ik,jk)
+    igdrgat(k)=igdrrot(ik,jk)
+    zbldgat(k)=zbldrow(ik)
+    z0orgat(k)=z0orrow(ik)
+    zrfmgat(k)=zrfmrow(ik)
+    zrfhgat(k)=zrfhrow(ik)
+    zdmgat (k)=zdmrow(ik)
+    zdhgat (k)=zdhrow(ik)
+    fsvgat (k)=fsvrot (ik,jk)
+    fsigat (k)=fsirot (ik,jk)
+    cszgat (k)=cszrow (ik)
+    fsggat (k)=fsgrot (ik,jk)
+    flggat (k)=flgrot (ik,jk)
+    fdlgat (k)=fdlrot (ik,jk)
+    ulgat  (k)=ulrow  (ik)
+    vlgat  (k)=vlrow  (ik)
+    tagat  (k)=tarow  (ik)
+    qagat  (k)=qarow  (ik)
+    presgat(k)=presrow(ik)
+    pregat (k)=prerow (ik)
+    padrgat(k)=padrrow(ik)
+    vpdgat (k)=vpdrow (ik)
+    tadpgat(k)=tadprow(ik)
+    rhoagat(k)=rhoarow(ik)
+    rpcpgat(k)=rpcprow(ik)
+    trpcgat(k)=trpcrow(ik)
+    spcpgat(k)=spcprow(ik)
+    tspcgat(k)=tspcrow(ik)
+    rhsigat(k)=rhsirow(ik)
+    fclogat(k)=fclorow(ik)
+    dlongat(k)=dlonrow(ik)
+    ggeogat(k)=ggeorow(ik)
+    gustgat(k)=gustrol(ik)
+    radjgat(k)=radj   (ik)
+    vmodgat(k)=vmodl  (ik)
+    depbgat(k)=depbrow(ik)
   end do ! loop 100
   !
   do l=1,ig
     do k=1,nml
-      tbargat(k,l)=tbarrot(ilmos(k),jlmos(k),l)
-      thlqgat(k,l)=thlqrot(ilmos(k),jlmos(k),l)
-      thicgat(k,l)=thicrot(ilmos(k),jlmos(k),l)
-      thpgat (k,l)=thprot (ilmos(k),jlmos(k),l)
-      thrgat (k,l)=thrrot (ilmos(k),jlmos(k),l)
-      thmgat (k,l)=thmrot (ilmos(k),jlmos(k),l)
-      bigat  (k,l)=birot  (ilmos(k),jlmos(k),l)
-      psisgat(k,l)=psisrot(ilmos(k),jlmos(k),l)
-      grksgat(k,l)=grksrot(ilmos(k),jlmos(k),l)
-      thragat(k,l)=thrarot(ilmos(k),jlmos(k),l)
-      hcpsgat(k,l)=hcpsrot(ilmos(k),jlmos(k),l)
-      tcsgat (k,l)=tcsrot (ilmos(k),jlmos(k),l)
-      thfcgat(k,l)=thfcrot(ilmos(k),jlmos(k),l)
-      thlwgat(k,l)=thlwrot(ilmos(k),jlmos(k),l)
-      psiwgat(k,l)=psiwrot(ilmos(k),jlmos(k),l)
-      dlzwgat(k,l)=dlzwrot(ilmos(k),jlmos(k),l)
-      zbtwgat(k,l)=zbtwrot(ilmos(k),jlmos(k),l)
-      isndgat(k,l)=isndrot(ilmos(k),jlmos(k),l)
+      ik = ilmos(k)
+      jk = jlmos(k)
+      tbargat(k,l)=tbarrot(ik,jk,l)
+      thlqgat(k,l)=thlqrot(ik,jk,l)
+      thicgat(k,l)=thicrot(ik,jk,l)
+      thpgat (k,l)=thprot (ik,jk,l)
+      thrgat (k,l)=thrrot (ik,jk,l)
+      thmgat (k,l)=thmrot (ik,jk,l)
+      bigat  (k,l)=birot  (ik,jk,l)
+      psisgat(k,l)=psisrot(ik,jk,l)
+      grksgat(k,l)=grksrot(ik,jk,l)
+      thragat(k,l)=thrarot(ik,jk,l)
+      hcpsgat(k,l)=hcpsrot(ik,jk,l)
+      tcsgat (k,l)=tcsrot (ik,jk,l)
+      thfcgat(k,l)=thfcrot(ik,jk,l)
+      thlwgat(k,l)=thlwrot(ik,jk,l)
+      psiwgat(k,l)=psiwrot(ik,jk,l)
+      dlzwgat(k,l)=dlzwrot(ik,jk,l)
+      zbtwgat(k,l)=zbtwrot(ik,jk,l)
+      isndgat(k,l)=isndrot(ik,jk,l)
     end do ! loop 200
   end do ! loop 250
   !
   do l=1,icp1
     do k=1,nml
-      fcangat(k,l)=fcanrot(ilmos(k),jlmos(k),l)
-      lnz0gat(k,l)=lnz0rot(ilmos(k),jlmos(k),l)
-      alvcgat(k,l)=alvcrot(ilmos(k),jlmos(k),l)
-      alicgat(k,l)=alicrot(ilmos(k),jlmos(k),l)
+      ik = ilmos(k)
+      jk = jlmos(k)
+      fcangat(k,l)=fcanrot(ik,jk,l)
+      lnz0gat(k,l)=lnz0rot(ik,jk,l)
+      alvcgat(k,l)=alvcrot(ik,jk,l)
+      alicgat(k,l)=alicrot(ik,jk,l)
     end do
   end do ! loop 300
   !
   do l=1,ic
     do k=1,nml
-      pamxgat(k,l)=pamxrot(ilmos(k),jlmos(k),l)
-      pamngat(k,l)=pamnrot(ilmos(k),jlmos(k),l)
-      cmasgat(k,l)=cmasrot(ilmos(k),jlmos(k),l)
-      rootgat(k,l)=rootrot(ilmos(k),jlmos(k),l)
-      rsmngat(k,l)=rsmnrot(ilmos(k),jlmos(k),l)
-      qa50gat(k,l)=qa50rot(ilmos(k),jlmos(k),l)
-      vpdagat(k,l)=vpdarot(ilmos(k),jlmos(k),l)
-      vpdbgat(k,l)=vpdbrot(ilmos(k),jlmos(k),l)
-      psgagat(k,l)=psgarot(ilmos(k),jlmos(k),l)
-      psgbgat(k,l)=psgbrot(ilmos(k),jlmos(k),l)
-      paidgat(k,l)=paidrot(ilmos(k),jlmos(k),l)
-      hgtdgat(k,l)=hgtdrot(ilmos(k),jlmos(k),l)
-      acvdgat(k,l)=acvdrot(ilmos(k),jlmos(k),l)
-      acidgat(k,l)=acidrot(ilmos(k),jlmos(k),l)
-      tsfsgat(k,l)=tsfsrot(ilmos(k),jlmos(k),l)
+      ik = ilmos(k)
+      jk = jlmos(k)
+      pamxgat(k,l)=pamxrot(ik,jk,l)
+      pamngat(k,l)=pamnrot(ik,jk,l)
+      cmasgat(k,l)=cmasrot(ik,jk,l)
+      rootgat(k,l)=rootrot(ik,jk,l)
+      rsmngat(k,l)=rsmnrot(ik,jk,l)
+      qa50gat(k,l)=qa50rot(ik,jk,l)
+      vpdagat(k,l)=vpdarot(ik,jk,l)
+      vpdbgat(k,l)=vpdbrot(ik,jk,l)
+      psgagat(k,l)=psgarot(ik,jk,l)
+      psgbgat(k,l)=psgbrot(ik,jk,l)
+      paidgat(k,l)=paidrot(ik,jk,l)
+      hgtdgat(k,l)=hgtdrot(ik,jk,l)
+      acvdgat(k,l)=acvdrot(ik,jk,l)
+      acidgat(k,l)=acidrot(ik,jk,l)
+      tsfsgat(k,l)=tsfsrot(ik,jk,l)
     end do
   end do ! loop 400
   !
   do l = 1, nbs
     do k = 1, nml
-      fsdbgat(k,l) = fsdbrot(ilmos(k),jlmos(k),l)
-      fsfbgat(k,l) = fsfbrot(ilmos(k),jlmos(k),l)
-      fssbgat(k,l) = fssbrot(ilmos(k),jlmos(k),l)
+      ik = ilmos(k)
+      jk = jlmos(k)
+      fsdbgat(k,l) = fsdbrot(ik,jk,l)
+      fsfbgat(k,l) = fsfbrot(ik,jk,l)
+      fssbgat(k,l) = fssbrot(ik,jk,l)
     end do ! k
   end do ! l
 

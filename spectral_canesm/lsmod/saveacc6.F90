@@ -1494,12 +1494,12 @@
     end if
 
     if (phys_options%lightning) then
-      call putgg (elitpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ELIT"), 1, gll, wrks)
-      call putgg (olitpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("OLIT"), 1, gll, wrks)
-      call putgg (plclpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("PLCL"), 1, gll, wrks)
-      call putgg (rpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("RNEW"), 1, gll, wrks)
-      call putgg (rspak, lon1, ilat, khem, npgg, k, nupr, nc4to8("RSNW"), 1, gll, wrks)
-      call putgg (capexpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("CAPX"), 1, gll, wrks)
+      call putgg (elitpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ELIT"), 1)
+      call putgg (olitpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("OLIT"), 1)
+      call putgg (plclpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("PLCL"), 1)
+      call putgg (rpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("RNEW"), 1)
+      call putgg (rspak, lon1, ilat, khem, npgg, k, nupr, nc4to8("RSNW"), 1)
+      call putgg (capexpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("CAPX"), 1)
 
       call pkzeros2 (elitpak, ijpak, 1)
       call pkzeros2 (olitpak, ijpak, 1)

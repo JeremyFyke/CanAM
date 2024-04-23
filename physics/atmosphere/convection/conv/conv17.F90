@@ -287,11 +287,8 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
 
   logical, intent(in) :: lstag
   logical, intent(in) :: switch_gas_chem
-<<<<<<< HEAD
   logical, intent(in) :: switch_lightning
-=======
   logical, intent(in) :: switch_shallow_convection !< Switch tu turn on or off the shallow convection scheme (default is true)
->>>>>>> CanESM/develop_canesm
   !
   !     * general i/o fields:
   !
@@ -341,10 +338,6 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
 
   ! Fields required for wet deposition of gas-phase chemical species:
   real, intent(out)    , dimension(ilg,nwflx)       :: wflxrow
-  ! Diagnostics for lightning:
-  real, intent(out)    , dimension(ilg)             :: elccrow
-  real, intent(out)    , dimension(ilg)             :: elcgrow
-  real, intent(out)    , dimension(ilg)             :: elnirow
   !
   ! 3D distribution of NOx emissions from lightning. For now this is not
   ! calculated, and instead is set explicitly to zero in this routine as well
@@ -604,12 +597,6 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   integer,dimension(ilg)             :: iclos
   integer,dimension(ilg)             :: ishall
   integer,dimension(ilg)             :: lpbl
-  ! Arrays for the lightning parametrization included in gas-phase chemistry
-  real, dimension(ilg) :: cgfgat  !< gathered fraction of total flashes that are cloud-to-ground
-  real, dimension(ilg) :: flshgat !< gathered total flash rate (flashs/cm^2/sec)
-  real, dimension(ilg) :: elnigat !< vertically integrated NOx emission
-  real, dimension(ilg,ilev) :: emlngat !< 3-D lightning NOx emission in each model level (molec/cm^2/sec)
-  !
   !     * statement function to calculate saturation vapour pressure
   !     * over water.
   real :: esw
@@ -734,9 +721,6 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   ! Initialize gas-phase chemistry arrays
   if (switch_gas_chem) then
     wflxrow(:, 1:2) = 0.0
-    elnirow(:) = 0.0
-    elccrow(:) = 0.0
-    elcgrow(:) = 0.0
   endif
   !
   ! * Copy xh into the work array. It is assumed that xh is in units
@@ -1283,7 +1267,6 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
         depbrol(il) = depbrol(il) + xsnk(k,ibco) + xsnk(k,ibcy)
       end do
     end if
-  end if
   !
   if (switch_gas_chem) then
     ! Wet deposition of nitrogen compounds by deep convection in units of

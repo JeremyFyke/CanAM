@@ -350,8 +350,6 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   real, intent(inout) :: tymaxlai(ilg,icc) !<
 
   real, intent(in)      :: area(ilg) !<
-  real, intent(in)         :: vmod(ilg) !<
-  real, intent(in)         :: lightng(ilg) !<
 
   real, intent(inout)      :: burnfrac(ilg) !<
   real, intent(inout)      :: probfire(ilg) !<

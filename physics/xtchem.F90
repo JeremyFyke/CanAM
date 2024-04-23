@@ -14,7 +14,7 @@
   subroutine xtchem(pa, throw, qrow, xrow, pressg, dlonrow, radj, dshj,          &
                     shj, shtj1, atau, cszchem, o3phs, hno3phs, nh3phs, nh4phs,   &
                     sgpp, depbrol, zclf, zmratep, zfsnow, zfrain, zmlwc, zfevap, &
-                    clrfr, clrfs, zfsubl, ozchm, itrac, gmt, dtadv, saverad,     &
+                    clrfr, clrfs, zfsubl, ozchm, gmt, dtadv, saverad,            &
                     kount, il1, il2, lev)
 
   use agcm_types_mod,  only : phys_arrays_type
@@ -28,7 +28,6 @@
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
-  integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer, intent(in) :: kount !< Current model timestep \f$[unitless]\f$
   real, intent(in) :: dtadv  !< Timestep for atmospheric model \f$[seconds]\f$
   real, intent(in) :: gmt  !< Real value of number of elapsed seconds in current day \f$[seconds]\f$
@@ -175,7 +174,7 @@
                     phlrox, wdl4rox, wdl6rox, dox4rox, doxdrox, noxdrox,    &
                     depbrol, phys_diag%xtrachem,                            &
                     zclf, zmratep, zfsnow, zfrain, zmlwc, zfevap,           &
-                    clrfr, clrfs, zfsubl, itrac, kount, dtadv,              &
+                    clrfr, clrfs, zfsubl, kount, dtadv,                     &
                     ntrac, ilg, il1, il2, ilev, lev,                        &
      ! The following are used by gas-phase chemistry when it is active.
                     wflxrox, phys_options%gas_chem)

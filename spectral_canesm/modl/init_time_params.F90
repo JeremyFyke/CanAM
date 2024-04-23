@@ -49,15 +49,13 @@ subroutine init_time_params(kstart, delt, iyear,  &
     integer :: number_of_years_passed
     real    :: days_since_kount0
     real    :: back_calcd_days_since_kount0
-    real    :: delt_days            ! time-step in days
     real    :: days_into_current_year
 
     ! these are needed for dummy function arguments that aren't needed in this context
     integer :: dummy_var1, dummy_var2, dummy_var3
 
     ! determine date associated with kstart
-    delt_days                   = real(delt)/real(seconds_in_a_day)
-    days_since_kount0           = kstart*delt_days
+    days_since_kount0           = kstart*real(delt)/real(seconds_in_a_day)
     number_of_years_passed      = int(days_since_kount0/days_in_a_year)
     days_into_current_year      = mod( days_since_kount0, real(days_in_a_year) )    ! can include fractional days
     day_of_year                 = int(days_into_current_year) + 1                   ! days start at 1

@@ -266,6 +266,8 @@
                       nc4to8("CICT"), 1)
     call putgg(pmsl3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
                       nc4to8("PMSL"), 1)
+    call putgg(stda3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
+                      nc4to8("STDA"), 1)
 
     do m=1,im
       call putgg(gtpat  (1,m), lon1, ilat, khem, npgg, k, nu3hr, &
@@ -304,6 +306,7 @@
     call pkzeros2(cict3hpak,ijpak,   1)
     call pkzeros2(pmsl3hpak,ijpak,   1)
     call pkzeros2(st3hpak,ijpak,     1)
+    call pkzeros2(stda3hpak,ijpak,     1)
     call pkzeros2(su3hpak,ijpak,     1)
     call pkzeros2(sv3hpak,ijpak,     1)
 
@@ -312,6 +315,8 @@
     !
     call putgg(stpal, lon1, ilat, khem, npgg, k, nu3hr, &
                       nc4to8("  ST"), 1)
+    call putgg(stdapal, lon1, ilat, khem, npgg, k, nu3hr, &
+                      nc4to8("STDL"), 1)
     call putgg(supal, lon1, ilat, khem, npgg, k, nu3hr, &
                       nc4to8("  SU"), 1)
     call putgg(svpal, lon1, ilat, khem, npgg, k, nu3hr, &
@@ -723,6 +728,7 @@
     call putgg(ufspak, lon1, ilat, khem, npgg, k, nupr, nc4to8(" UFS"), 1)
     call putgg(vfspak, lon1, ilat, khem, npgg, k, nupr, nc4to8(" VFS"), 1)
     call putgg(stpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("  ST"), 1)
+    call putgg(stdapak, lon1, ilat, khem, npgg, k, nupr, nc4to8("STDA"), 1)
     call putgg(sqpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("  SQ"), 1)
     call putgg(supak, lon1, ilat, khem, npgg, k, nupr, nc4to8("  SU"), 1)
     call putgg(svpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("  SV"), 1)
@@ -825,6 +831,7 @@
     call pkzeros2(vfspak,ijpak,   1)
     call pkzeros2(begpal,ijpak,   1)
     call pkzeros2(stpak,ijpak,   1)
+    call pkzeros2(stdapak,ijpak,   1)
     call pkzeros2(sqpak,ijpak,   1)
     call pkzeros2(supak,ijpak,   1)
     call pkzeros2(svpak,ijpak,   1)

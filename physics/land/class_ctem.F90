@@ -11,7 +11,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                        efrow, gsnorow, &
                        rof3hrol, &
                        fcrol,   fgrol,   fcsrol,       fgsrol, &
-                       sfctrow,sfcqrow,sfcurow,sfcvrow,sfchrow, &
+                       sfctrow, sfctdrow, sfcqrow,sfcurow,sfcvrow,sfchrow, &
                        csalrol,salbrol,emisrow,csalrot,salbrot,emisrot, &
                        gtrot, snorot,  anrot,rhonrot, fnrot, &
                        tnrot,  ttrot,  tvrot, wvlrot, wvfrot,  mvrot, &
@@ -330,6 +330,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(inout), dimension(ilg) :: qgrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: gsnorow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: sfctrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: sfctdrow !< 2m dew point temperature \f$[K]\f$
   real, intent(inout), dimension(ilg) :: sfcurow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: sfcvrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: sfcqrow !< Variable description\f$[units]\f$
@@ -817,6 +818,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, dimension(ilgm) :: alswgat !<
   real, dimension(ilgm) :: allwgat !<
   real, dimension(ilgm) :: sfctgat !<
+  real, dimension(ilgm) :: sfctdgat !<
   real, dimension(ilgm) :: sfcugat !<
   real, dimension(ilgm) :: sfcvgat !<
   real, dimension(ilgm) :: sfcqgat !<
@@ -1353,7 +1355,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
     cdhgat=0.  ; cdmgat=0.  ; hfsgat=0.  ; tfxgat=0.  ; qfsgat=0.
     z0_momentum_gat=0.; z0_heat_gat=0.
     qfxgat=0.  ; hflgat=0.  ; efgat=0.   ; qggat=0.
-    sfctgat=0. ; sfcugat=0. ; sfcvgat=0. ; sfcqgat=0. ; sfchgat=0.
+    sfctgat=0. ; sfctdgat = 0. ; sfcugat=0. ; sfcvgat=0. ; sfcqgat=0. ; sfchgat=0.
     zngat=0.   ; smltgat=0. ; fngat=0.   ; drgat=0.
     salbgat=0. ; csalgat=0. ; emisgat=0.
     rofngat=0. ; wtrngat=0. ; wtrggat=0.
@@ -1722,7 +1724,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                  itctgat,cdhgat, cdmgat, z0_momentum_gat, z0_heat_gat, &
                  hfsgat, tfxgat, hflgat, qfsgat, &
                  petgat, gagat,  efgat,  gtgat,  qggat, &
-                 sfctgat,sfcugat,sfcvgat,sfcqgat,sfchgat, &
+                 sfctgat, sfctdgat, sfcugat,sfcvgat,sfcqgat,sfchgat, &
                  gtrowbsgat,sfcubsgat,sfcvbsgat,ustarbsgat, &
                  fsgvgat,fsgngat,fsgggat,flgvgat,flgngat,flgggat, &
                  hfsvgat,hfsngat,hfsggat,hflvgat,hflngat,hflggat,hmfvgat,hmfngat, &
@@ -2324,6 +2326,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
       efrow  (ilmos(k)) = efrow  (ilmos(k)) + efgat  (k)*farea
       qgrow  (ilmos(k)) = qgrow  (ilmos(k)) + qggat  (k)*farea
       sfctrow(ilmos(k)) = sfctrow(ilmos(k)) + sfctgat(k)*farea
+      sfctdrow(ilmos(k)) = sfctdrow(ilmos(k)) + sfctdgat(k)*farea
       sfcurow(ilmos(k)) = sfcurow(ilmos(k)) + sfcugat(k)*farea
       sfcvrow(ilmos(k)) = sfcvrow(ilmos(k)) + sfcvgat(k)*farea
       sfcqrow(ilmos(k)) = sfcqrow(ilmos(k)) + sfcqgat(k)*farea

@@ -33,9 +33,9 @@ subroutine strandngh5 (tran, gwgh, atten, taua, tauoma, taucs, tauomc, &
   !     * apr 25,2003 - j.li.     previous version strandngh for gcm15d.
   !----------------------------------------------------------------------
   use ckdsw5, only: gws1gh, cs1o3gh, cs1o2gh3,  &
-                    gws2gh, cs2o2gh,            &
+                    gws2gh, cs2o2gh,  &
                     gws3gh, cs3h2ogh, cs3co2gh, &
-                    gws4gh, cs4h2ogh, cs4co2gh, cs4ch4gh
+                    gws4gh, cs4h2ogh, cs4ch4gh, cs4co2gh
   implicit none
   real, intent(in)    :: cut
   real, intent(inout) :: gwgh
@@ -83,14 +83,13 @@ subroutine strandngh5 (tran, gwgh, atten, taua, tauoma, taucs, tauomc, &
   integer :: im
   integer :: k
   integer :: kp1
+  integer :: igm
   !
   !     * internal work array.
   !
   real, dimension(ilg,lay) :: taug
   integer, parameter :: initaug = 2
-
-  real, pointer, dimension(:, :) :: coeff1
-  real, pointer, dimension(:, :) :: coeff2
+  real, pointer, dimension(:, :) :: coeff1, coeff2, coeff3
   !
   !=======================================================================
   !
@@ -110,7 +109,7 @@ subroutine strandngh5 (tran, gwgh, atten, taua, tauoma, taucs, tauomc, &
       do k = 1, lay
         do i = il1, il2
           dto3            =  dt(i,k) - 23.13
-          taug(i,k)       = ((cs1o3gh(1,ig) +  dto3 * (cs1o3gh(2,ig) + &
+          taug(i,k)       =  1.02 * ((cs1o3gh(1,ig) +  dto3 * (cs1o3gh(2,ig) + &
                              dto3 * cs1o3gh(3,ig))) * o3(i,k) + &
                              cs1o2gh3 * o2(i,k)) * dp(i,k) + taua(i,k)
         end do
@@ -119,7 +118,7 @@ subroutine strandngh5 (tran, gwgh, atten, taua, tauoma, taucs, tauomc, &
       do k = 1, lay
         do i = il1, il2
           dto3            =  dt(i,k) - 23.13
-          taug(i,k)       = (cs1o3gh(1,ig) + dto3 * (cs1o3gh(2,ig) + &
+          taug(i,k)       =  1.02 * (cs1o3gh(1,ig) + dto3 * (cs1o3gh(2,ig) + &
                              dto3 * cs1o3gh(3,ig))) * o3(i,k) * &
                              dp(i,k) + taua(i,k)
         end do
@@ -134,8 +133,8 @@ subroutine strandngh5 (tran, gwgh, atten, taua, tauoma, taucs, tauomc, &
     !     and o3.
     !----------------------------------------------------------------------
     !
-    coeff1 => cs2o2gh(:, :, ig)
-    call tline1a (taug, coeff1, o2, dp, dip, dt, inpt, initaug, il1, il2, ilg, lay)
+    coeff1 => cs2o2gh (:, :, ig)
+    call tline1a (taug, coeff1, o2, dp, dip, dt, inpt, initaug, il1, il2, ilg, lay) 
     !
     gwgh =  gws2gh(ig)
     !
@@ -146,17 +145,10 @@ subroutine strandngh5 (tran, gwgh, atten, taua, tauoma, taucs, tauomc, &
     !     co2.
     !----------------------------------------------------------------------
     !
-    if (ig <= 2) then
-      coeff1 => cs3h2ogh(:, :, ig)
-      coeff2 => cs3co2gh(:, :, ig)
-      call tline2a (taug, coeff1, coeff2, q, co2, dp, dip, dt, inpt, initaug, &
-                    il1, il2, ilg, lay)
-
-    else
-      coeff1 => cs3co2gh(:, :, ig)
-      call tline1a (taug, coeff1, co2, dp, dip, dt, inpt, initaug, &
-                    il1, il2, ilg, lay)
-    end if
+    coeff1 => cs3h2ogh(:, :, ig)
+    coeff2 => cs3co2gh(:, :, ig)
+    call tline2a (taug, coeff1, coeff2, q, co2, dp, dip, dt, inpt, initaug, &
+                  il1, il2, ilg, lay)
     !
     gwgh =  gws3gh(ig)
     !
@@ -167,24 +159,18 @@ subroutine strandngh5 (tran, gwgh, atten, taua, tauoma, taucs, tauomc, &
     !     and ch4.
     !----------------------------------------------------------------------
     !
-    if (ig <= 3) then
+    if(ig <= 5) then
       coeff1 => cs4h2ogh(:, :, ig)
-      coeff2 => cs4co2gh(:, :, ig)
-      call tline2a (taug, coeff1, coeff2, q, co2, dp, dip, dt, inpt, initaug, &
+      coeff2 => cs4ch4gh(:, :, ig)
+      call tline2a (taug, coeff1, coeff2, q, ch4, dp, dip, dt, inpt, initaug, &
                     il1, il2, ilg, lay)
-
-    else if (ig == 6) then
-      im = 4
-      coeff1  => cs4h2ogh(:, :, im)
-      call tline1a (taug, coeff1, q, dp, dip, dt, inpt, initaug, il1, il2, ilg, lay)
-      !
-    else if (ig == 5 .or. ig == 7) then
-      if (ig == 5)  im = 4
-      if (ig == 7)  im = 5
-      coeff1  => cs4co2gh(:, :, im)
-      call tline1a (taug, coeff1, co2, dp, dip, dt, inpt, initaug, il1, il2, ilg, lay)
-    else
-      call tline1a (taug, cs4ch4gh, ch4, dp, dip, dt, inpt, initaug, il1, il2, ilg, lay)
+    else            
+      igm = ig - 5
+      coeff1 => cs4h2ogh(:, :, ig)
+      coeff2 => cs4ch4gh(:, :, ig)      
+      coeff3 => cs4co2gh(:, :, igm)
+      call tline3a(taug, coeff1, coeff2, coeff3, q, ch4, co2, dp, dip, dt, &
+                   inpt, il1, il2, ilg, lay)
     end if
     !
     gwgh =  gws4gh(ig)

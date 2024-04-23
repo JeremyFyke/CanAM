@@ -178,6 +178,7 @@ subroutine statcld5(qcw,zclf,sigma,zcraut,qcwvar,ssh,cvsg, &
   real :: rc
   real :: rss
   real :: rsstl
+  real :: rval
   real :: sigcbbad
   real :: sigfac
   real :: sigmacb
@@ -195,16 +196,8 @@ subroutine statcld5(qcw,zclf,sigma,zcraut,qcwvar,ssh,cvsg, &
   real :: zepclc
   real :: zsec
   !
-  real*4 :: r4val
-  real*8 :: r8val
   real, parameter :: zero = 0.
   real, parameter :: one = 1.
-  !
-  !     * common block to hold word size.
-  !
-  integer :: machine
-  integer :: intsize
-  common /machtyp/ machine,intsize
   !
   real :: esw
   real :: esi
@@ -392,13 +385,8 @@ subroutine statcld5(qcw,zclf,sigma,zcraut,qcwvar,ssh,cvsg, &
           qcw (il) = sigma(il) * exp(1.2 * q1 - 1.)
           zcraut(il) = zcr(q1m,i2ndie)
           !
-          if (machine == 2) then
-            r4val = q1m/sqrt2
-            ar = .5 * (1. + erf(r4val))
-          else
-            r8val = q1m/sqrt2
-            ar = .5 * (1. + erf(r8val))
-          end if
+          rval = q1m/sqrt2
+          ar = .5 * (1. + erf(rval))
           !
           aexp = exp( - .5 * q1m ** 2)
           ql = ar * q1m + aexp/sqrt2pi
@@ -409,13 +397,8 @@ subroutine statcld5(qcw,zclf,sigma,zcraut,qcwvar,ssh,cvsg, &
           qcw (il) = sigma(il) * (expm1 + 0.66 * q1 + 0.086 * q1 ** 2)
           zcraut(il) = zcr(q1m,i2ndie)
           !
-          if (machine == 2) then
-            r4val = q1m/sqrt2
-            ar = .5 * (1. + erf(r4val))
-          else
-            r8val = q1m/sqrt2
-            ar = .5 * (1. + erf(r8val))
-          end if
+          rval = q1m/sqrt2
+          ar = .5 * (1. + erf(rval))
           !
           aexp = exp( - .5 * q1m ** 2)
           ql = ar * q1m + aexp/sqrt2pi

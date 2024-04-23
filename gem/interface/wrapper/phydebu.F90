@@ -130,20 +130,8 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    integer :: nucoa
    integer :: nuact
    integer :: nurad
-
-   integer, parameter :: bitness = bit_size(0_C_INTPTR_T)
-   integer :: machine
-   integer :: intsize
-   common /machtyp/ machine,intsize !
    !---------------------------------------------------------------------
    F_istat = PHY_ERROR
-
-   intsize = 1
-   if (bitness == 64) then
-      machine = 1
-   else
-      machine = 2
-   end if
 
    if (jdateo == 0 .or. delt == 0.) then
       call msg(MSG_ERROR,'(phydebu) VARIABLES: jdateo,delt NOT INITIALIZED')
@@ -195,7 +183,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    else
       tracers_ou = -1
    end if
-   call trinfo(mynode, machine, tracers_ou)
+   call trinfo(mynode, tracers_ou)
 !
 !     * define level which serves as interface between full l/w radiation
 !     * and more simplified code above ("lev1").

@@ -282,7 +282,7 @@ end subroutine buoyana
 !! The integrand in this formula is the buoyancy (\f$B^{(p)})\f$of a parcel
 !! of air which undergoes undiluted adiabatic ascent between the base
 !! level (\f$z_{b})\f$ and uppermost level (\f$z_{t})\f$ may be reached by
-!! moists onvection. This level is typically the level of nuetral buoyancy
+!! moist convection. This level is typically the level of neutral buoyancy
 !! (LNB) for conditionally unstable atmospheric column.
 !! \n
 !! The virtual temperature (\f$T_{v})\f$ is defined using a standard approximation
@@ -357,7 +357,7 @@ end subroutine buoyana
 !! stable stratified in the region above the LFC in suvh a way that the
 !! parcel buoyancy eventually becomes negative again and remains so on
 !! further lifting. The level at which the parcel buoyancy becomes negative
-!! and remains so is usually referred to as the level of nuetral buoynancy
+!! and remains so is usually referred to as the level of neutral buoynancy
 !! (LNB).
 !! \n
 !! \n
@@ -381,7 +381,7 @@ end subroutine buoyana
 !! the atmospheric column where moist convection may be active. The operational
 !! LNB (\f$z_{t})\f$is assumed to lie below the level where the \f$w_{(p)}\f$
 !! becomes negative. It is defined to be located at the top of the highest
-!! layer that is nuetrally or positivly buoyant below this level.
+!! layer that is neutrally or positivly buoyant below this level.
 !!
 !!
 !! Changes made before git 2018 and git version control can be found \ref buoyana_change_log "here" while changes after

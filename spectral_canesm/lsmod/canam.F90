@@ -1838,7 +1838,7 @@ program canam
         call classic_init(nundep,'NDEP',ndeppak,iyear,lon1,nlat,ijpak,gll)
     else
     !   * read ctem an file.
-        call getcteman(nucteman,wetfpak,wetspak,lghtpak,popdpak, &
+        call getcteman(nucteman,wetfpak,wetspak,lghtpak,popdpat, &
                         month,lon1,nlat,ijpak,gll)
     
     !   * read ctem restart.

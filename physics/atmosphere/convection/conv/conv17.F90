@@ -171,7 +171,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   !  wg * zg       grid slice of gathered values of z.
   !     ******************************************************************
   !
-  use phys_consts,      only: grav, rgas, rgasv, cpres, hv, depth, mma_kg, rgocp, tvfa, pi
+  use phys_consts,      only: grav, rgas, rgasv, cpres, hv, depth, mma_kg, rgocp, tvfa, pi, eps1, eps2, rw1, rw2, rw3
   use lightning_mod,    only: lflash
   use phys_parm_defs,   only: ap_c0fac
   use chem_params_mod,  only: nwflx, irnpos, chnrya, chnryb
@@ -415,7 +415,6 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real  , dimension(ilg,ilev)        :: psta
   real  , dimension(ilg,ilev)        :: pfsta
   real  , dimension(ilg)             :: cape
-  real  , dimension(ilg)             :: capep
   real  , dimension(ilg)             :: tl
   real  , dimension(ilg)             :: sumq
   real  , dimension(ilg,ilev)        :: zxql !< Variable description\f$[units]\f$
@@ -539,7 +538,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real, dimension(ilg)               :: elnigat
   real, dimension(ilg,ilev)          :: emlngat
   real, dimension(ilg)               :: r
-  real, dimension(ilg)               :: rs
+  real, dimension(ilg)               :: rsl
   real, dimension(ilg)               :: patlcl
   real, dimension(ilg)               :: pl ! probability for lightning occurrence
   real, dimension(ilg)               :: est
@@ -998,7 +997,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     if (switch_lightning) then
        call lightning(capex,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
                       qh,qse,ilev,ilg,il1,il2,dpa,jt,maxg,msg,du,radj, &
-                      r,rs,patlcl,pl,switch_gas_chem,phis,pressg)
+                      r,rsl,patlcl,pl,switch_gas_chem,phis,pressg)
       !
       ! instantaneous lightning fields:
        do k=il1,il2
@@ -1009,7 +1008,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
          elitrol(k) = flshgat(k)  ! total flash rate
          plclrol(k) = patlcl(k)   ! pressure at lower condensation level
          rrol(k) = r(k)           ! column saturation fraction, r
-         rsrol(k) = rs(k)         ! standardized r
+         rsrol(k) = rsl(k)        ! standardized r
        end do
        !
        do l = msg + 1,ilev

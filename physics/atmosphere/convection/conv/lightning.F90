@@ -148,7 +148,7 @@ subroutine lightning (cape,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
 
      ! 2. for each variable, subtract off the avg and divide by the std:
      do i=il1,il2
-       capes(i) = (cape(i) - (sum_cape / (il2-il1+1))) / stdcape
+       capes(i) = (cape(i) - (sum_cape / (il2-il1+1))) / stdcape * (-3/45*abs(lat)+6)
        lcls(i) = (patlcl(i) - (sum_patlcl / (il2-il1+1))) / stdlcl
        rs(i) = (r(i) - (sum_r / (il2-il1+1))) / stdr
      enddo

@@ -155,9 +155,9 @@ fi
 
 # Prepare PLA/PAM input files
 if [ -L ${TASK_INPUT}/pam_data_dir ]; then
-   ln -s ${TASK_INPUT}/pam_data_dir/coagdat.002 ${TASK_OUTPUT}/extra_input/COAGDAT
-   ln -s ${TASK_INPUT}/pam_data_dir/ssdat.002 ${TASK_OUTPUT}/extra_input/SSDAT
-   ln -s ${TASK_INPUT}/pam_data_dir/actdat1.002 ${TASK_OUTPUT}/extra_input/ACTDAT1
+   ln -s ${TASK_INPUT}/pam_data_dir/coagdat.001 ${TASK_OUTPUT}/extra_input/COAGDAT
+   ln -s ${TASK_INPUT}/pam_data_dir/ssdat.001 ${TASK_OUTPUT}/extra_input/SSDAT
+   ln -s ${TASK_INPUT}/pam_data_dir/actdat1.001 ${TASK_OUTPUT}/extra_input/ACTDAT1
 fi
 
 # Prepare Lake nudging input files

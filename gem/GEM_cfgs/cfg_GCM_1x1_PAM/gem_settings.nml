@@ -10,8 +10,9 @@
   Step_runstrt_S = "20030101.000000"
   Fcst_nesdt_S   = '12h'
   Fcst_end_S     = "365d"
+  Fcst_rstrt_S   = "125d"
   Fcst_spinphy_S = '365d'
-  Fcst_gstat_s   = '30d'
+  Fcst_gstat_s   = '90d'
   Step_dt        = 1800.
   Step_leapyears_L = .false.
 /

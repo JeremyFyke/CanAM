@@ -147,8 +147,11 @@ subroutine lightning (cape,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
      stdlcl = stdev((il2-il1+1), patlcl)
 
      ! 2. for each variable, subtract off the avg and divide by the std:
+     ! Note: a latitude-based scaling factor for cape is included to account for the standardization
+     ! only occurring over lat-bands in the spectral model and not the whole globe.
      do i=il1,il2
-       capes(i) = (cape(i) - (sum_cape / (il2-il1+1))) / stdcape * (-3/45*abs(lat)+6)
+       lat = radj(i) * 180.0 / pi  ! convert radians to degrees
+       capes(i) = (cape(i) - (sum_cape / (il2-il1+1))) / stdcape * (4*exp(-(abs(lat)^2/(47^2))))
        lcls(i) = (patlcl(i) - (sum_patlcl / (il2-il1+1))) / stdlcl
        rs(i) = (r(i) - (sum_r / (il2-il1+1))) / stdr
      enddo

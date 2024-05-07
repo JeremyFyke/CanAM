@@ -151,7 +151,7 @@ subroutine lightning (cape,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
      ! only occurring over lat-bands in the spectral model and not the whole globe.
      do i=il1,il2
        lat = radj(i) * 180.0 / pi  ! convert radians to degrees
-       capes(i) = (cape(i) - (sum_cape / (il2-il1+1))) / stdcape * (2*exp(-(abs(lat)**2/(47**2))))
+       capes(i) = (cape(i) - (sum_cape / (il2-il1+1))) / stdcape * (2*exp(-((abs(lat)-9)**2/(47**2))))
        lcls(i) = (patlcl(i) - (sum_patlcl / (il2-il1+1))) / stdlcl
        rs(i) = (r(i) - (sum_r / (il2-il1+1))) / stdr
      enddo

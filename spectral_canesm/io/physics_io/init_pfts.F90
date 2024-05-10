@@ -60,14 +60,14 @@ subroutine init_pfts(nlu,newfrac,prefrac,iyear, &
     timestamp2 = timestamp1
   end if
   !
-  !     * If any time stamp is greater than 201501 than set it to
-  !     * 201501 so that after 2015 the land cover * DOESN'T CHANGE.
+  !     * If any time stamp is greater than 210001 than set it to
+  !     * 210001 so that after 2100 the land cover * DOESN'T CHANGE.
   !
-  if (timestamp1 > 201501) then
-    timestamp1 = 201501
+  if (timestamp1 > 210001) then
+    timestamp1 = 210001
   end if
-  if (timestamp2 > 201501) then
-    timestamp2 = 201501
+  if (timestamp2 > 210001) then
+    timestamp2 = 210001
   end if
   !
   !     * If any time stamp is less than 185001 then set it to

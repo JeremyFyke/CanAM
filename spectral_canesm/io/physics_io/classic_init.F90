@@ -63,11 +63,11 @@ subroutine classic_init(nu,varname,pak,iyear,nlon,nlat,ijpak,gg)
     timestamp = fixed_year * 100 + 1
   end if
 
-  ! If any time stamp is greater than 201401 than set it to
-  ! 201401 so that after 2014 the values DON'T CHANGE.
+  ! If any time stamp is greater than 210001 than set it to
+  ! 210001 so that after 2100 the values DON'T CHANGE.
 
-  if (timestamp > 201401) then
-    timestamp = 201401
+  if (timestamp > 210001) then
+    timestamp = 210001
   end if
 
   ! If any time stamp is less than 185001 then set it to

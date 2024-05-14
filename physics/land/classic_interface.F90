@@ -503,9 +503,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     !vrot%wetfrac_pres = pa%wetfrot                   !< real, dimension(:,:) : 
     vrot%slopefrac    = pa%wetsrot                    !< real, dimension(:,:,:) : 
    
-    ! FLAG: is this needed -- CLASSIC doesn't appear to use it for input?
-    vrot%nbp =     pa%fcolrot                         !< real, dimension(:,:) : 
-   
     vrot%rothrlos = pa%roothrot                       !< real, dimension(:,:,:) : 
    
     vrot%alvsctm(il1:il2,:,:) = pa%calvcrot(il1:il2,:,:)          !< real, dimension(:,:,:) : 
@@ -859,7 +856,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     pa%cvegrot    = vrot%vgbiomas 
     pa%cdebrot    = vrot%gavgltms 
     pa%chumrot    = vrot%gavgscms 
-    pa%fcolrot    = vrot%nbp
     pa%fcancrot   = vrot%fcancmx
     pa%prefrot    = vrot%pfcancmx 
     pa%newfrot    = vrot%nfcancmx
@@ -1125,6 +1121,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
         pa%cfrhrol(ilk)=pa%cfrhrol(ilk)+vgat%socres(k)*fracland(k)
         pa%cfrdrol(ilk)=pa%cfrdrol(ilk)+vgat%litres(k)*fracland(k)
       
+        pa%fcolrot(ilk, jlmos(k)) = fcolgat(k)
       end do
       !
       do l=1,ictem

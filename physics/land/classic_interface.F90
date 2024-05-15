@@ -591,9 +591,9 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       vgat%fsinacc_gat(k)          = pa%fsinacc(ilk,jlk)
       vgat%flinacc_gat(k)          = pa%flinacc(ilk,jlk)
       vgat%flutacc_gat(k)          = pa%flutacc(ilk,jlk)
-      vgat%preacc_gat(k)           = pa%preacc(ilk,jlk)
       vgat%altotcount_ctm(k)       = pa%altotcount(ilk,jlk)
       vgat%altotacc_gat(k)         = pa%altotacc(ilk,jlk)
+      vgat%preacc_gat(k)           = pa%preacc(ilk,jlk)
       ctem_tile%taaccgat_t(k)      = pa%tartl(ilk,jlk)
       ctem_tile%fsnowacc_t(k)      = pa%fsnowrtl(ilk,jlk)
       ctem_tile%vvaccgat_t(k)      = pa%vvacc(ilk,jlk)
@@ -612,10 +612,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       do k=1,nml
         ilk = ilmos(k)
         jlk = jlmos(k)
-        !ancsrtl  (ilk,jlk,l)=ancsgtl(k,l)
-        !ancgrtl  (ilk,jlk,l)=ancggtl(k,l)
-        !rmlcsrtl (ilk,jlk,l)=rmlcsgtl(k,l)
-        !rmlcgrtl (ilk,jlk,l)=rmlcggtl(k,l)
         ctem_tile%ancgvgac_t(k,l) = pa%ancgvgac(ilk,jlk,l)
         ctem_tile%rmlcgvga_t(k,l) = pa%rmlcgvga(ilk,jlk,l)
       end do
@@ -625,13 +621,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       do k=1,nml
         ilk = ilmos(k)
         jlk = jlmos(k)
-        !tbarcrtl (ilk,jlk,l)=tbarcgtl (k,l)
-        !tbarcsrtl(ilk,jlk,l)=tbarcsgtl(k,l)
-        !tbargrtl (ilk,jlk,l)=tbarggtl (k,l)
-        !tbargsrtl(ilk,jlk,l)=tbargsgtl(k,l)
-        !thliqcrtl(ilk,jlk,l)=thliqcgtl(k,l)
-        !thliqgrtl(ilk,jlk,l)=thliqggtl(k,l)
-        !thicecrtl(ilk,jlk,l)=thicecgtl(k,l)
         ctem_tile%tbaraccgat_t(k,l) = pa%tbarrtl(ilk,jlk,l)
         ctem_tile%thliqacc_t(k,l)   = pa%thliqacc(ilk,jlk,l)
         ctem_tile%thiceacc_t(k,l)   = pa%thiceacc(ilk,jlk,l)
@@ -736,6 +725,8 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
                           clg%delz, clg%zbot, clr%sdeprot, isndrot, igdrrot, &
                           ilg, ntld, il1, il2, ntld, ignd, vrot%ipeatland, &
                           c_switch%KsatScalaron)
+                          
+      pa%nppvegrot(il1:il2,1:ntld,1:ictem) = 0.0 
       !                    
     else
       clr%fcanrot  = pa%fcanrot                    !< real, dimension(:,:,:) : 
@@ -772,6 +763,10 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
 
     ! Set atmospheric trace gas concentrations
     vrot%ch4conc = rmch4
+    
+    if (ncount == nday) then
+       vrot%nppveg(il1:il2,1:ntld,:) = pa%nppvegrot(il1:il2,1:ntld,:)
+    end if
     !***********************************************************************
     ! * Call CLASSIC.
     !***********************************************************************
@@ -929,12 +924,10 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       pa%fsinacc(ilk,jlk)       = vgat%fsinacc_gat(k)
       pa%flinacc(ilk,jlk)       = vgat%flinacc_gat(k)
       pa%flutacc(ilk,jlk)       = vgat%flutacc_gat(k)
-      pa%preacc(ilk,jlk)        = vgat%preacc_gat(k)
       pa%altotcount(ilk,jlk)    = vgat%altotcount_ctm(k)
       pa%altotacc(ilk,jlk)      = vgat%altotacc_gat(k)
+      pa%preacc(ilk,jlk)        = vgat%preacc_gat(k)
   
-      !tcanortl(ilk,jlk) = tcanogtl  (k)
-      !tcansrtl(ilk,jlk) = tcansgtl  (k) 
       pa%tartl(ilk,jlk)         = ctem_tile%taaccgat_t(k)
       pa%fsnowrtl(ilk,jlk)      = ctem_tile%fsnowacc_t(k)
       pa%vvacc(ilk,jlk)         = ctem_tile%vvaccgat_t(k)
@@ -953,10 +946,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       do k=1,nml
         ilk = ilmos(k)
         jlk = jlmos(k)
-        !ancsrtl  (ilk,jlk,l)=ancsgtl(k,l)
-        !ancgrtl  (ilk,jlk,l)=ancggtl(k,l)
-        !rmlcsrtl (ilk,jlk,l)=rmlcsgtl(k,l)
-        !rmlcgrtl (ilk,jlk,l)=rmlcggtl(k,l)
         pa%ancgvgac(ilk,jlk,l) = ctem_tile%ancgvgac_t(k,l)
         pa%rmlcgvga(ilk,jlk,l) = ctem_tile%rmlcgvga_t(k,l)
       end do
@@ -966,13 +955,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       do k=1,nml
         ilk = ilmos(k)
         jlk = jlmos(k)
-        !tbarcrtl (ilk,jlk,l)=tbarcgtl (k,l)
-        !tbarcsrtl(ilk,jlk,l)=tbarcsgtl(k,l)
-        !tbargrtl (ilk,jlk,l)=tbarggtl (k,l)
-        !tbargsrtl(ilk,jlk,l)=tbargsgtl(k,l)
-        !thliqcrtl(ilk,jlk,l)=thliqcgtl(k,l)
-        !thliqgrtl(ilk,jlk,l)=thliqggtl(k,l)
-        !thicecrtl(ilk,jlk,l)=thicecgtl(k,l)
         pa%tbarrtl(ilk,jlk,l)  = ctem_tile%tbaraccgat_t(k,l)
         pa%thliqacc(ilk,jlk,l) = ctem_tile%thliqacc_t(k,l)
         pa%thiceacc(ilk,jlk,l) = ctem_tile%thiceacc_t(k,l)
@@ -1053,6 +1035,8 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       pa%cfrvrol=0.0
       pa%cfrhrol=0.0
       pa%cfrdrol=0.0
+      !
+      pa%nppvegrot(il1:il2,1:ntld,:) = vrot%nppveg(il1:il2,1:ntld,:)
       !
       do k=1,nml
         fcolgat(k) = -1.0*vgat%nbp(k)*1.e-6

@@ -208,6 +208,8 @@ subroutine closur10aed(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
   real :: taudis   ! Dissipation time scale
   real :: pwr      ! power of the relationship K ~ m_b ** (1+pwr) -> Ca: Now set to
                    ! at 1./2. to be consistent with the adaptive damping time scale (tauref).
+!may6_2024         ! Restored to 1./3., in conjunction with a fixed  value of the damping time scale ( taudis)
+!may6_2024         ! To be more consistent with Craig and Cohen (2006), Parodi and Emanuel (2009). 
   real :: depmin   ! Minimal depth of deep convective clouds to initiate deep_convection code
   real :: tauref
   real :: fac1 
@@ -536,13 +538,17 @@ subroutine closur10aed(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
                 !   Generalized closure with fixed time scale (taudis)
                 !! Revised version, Nov 24, 2023 using adaptive time scale (tauref)
                 !! with pwr=1/2. 
+!may6_2024 - Back to fixed time scale version with pwr=1/3 as most consistent with
+!may6_2024 - Cohen & Craig (2006), Parodi & Emanuel (2009). 
                 !
 !nov23                mfqe=(max(mb(il)/mfref,0.001))**pwr
                 !nov22                fac1=delt*pwr/(taudis*(1.+pwr)) 
                 !nov22                fac2=workfn(il)*taudis/lambda
                 phi=0.5*(1.0+tanh(workfn(il)/wrkthres-wrkthres/workfn(il)))
-                tauref = tscalfac*sqrt((bdens*cdepth**3)/(lambda*mfref)) 
-                mfqe=phi**(1./(1.+pwr))                
+                !may6_2024                tauref = tscalfac*sqrt((bdens*cdepth**3)/(lambda*mfref)) 
+                !may6_2024                mfqe=phi**(1./(1.+pwr))                
+                tauref=taudis 
+                mfqe=phi              
                 fac1=delt*pwr/(tauref*(1.+pwr)) 
                 fac2=delt*pwr*workfn(il)*mfqe/(lambda*(1.+pwr))
                 fac3=(rs(il)+fac2)/(1.+fac1)

@@ -651,6 +651,7 @@
   bmasvpat  = 0.
   veghpat   = 0.
   rootdpat  = 0.
+  fcolpat   = 0.
   !
   prefpat   = 0.
   newfpat   = 0.

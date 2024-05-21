@@ -94,7 +94,7 @@ subroutine lightning (cape,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
     pl(i)=0.0
     cwv(i)=0.0
     cwv_sat(i)=0.0
-    patlcl(i)=pressg(i) ! changed from 0.0 to surface pressure
+    patlcl(i)=pressg(i)*100 ! changed from 0.0 to surface pressure in mb (=100Pa)
   enddo
 
   do k=1,ilev
@@ -113,7 +113,7 @@ subroutine lightning (cape,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
     if (lcl(i) > 1) then	! .and. (lcl(i) < ilev)) 
       patlcl(i) = p(i,lcl(i))
     else
-      patlcl(i) = pressg(i)	! changed from 0.0
+      patlcl(i) = pressg(i)*100	! changed from 0.0. pressg is in Pa, so *100 to get in mb like p.
       write(6,*) "lcl is 0 or 1 at i=",i
     end if
   enddo

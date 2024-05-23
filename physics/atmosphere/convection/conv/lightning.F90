@@ -94,7 +94,7 @@ subroutine lightning (cape,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
     pl(i)=0.0
     cwv(i)=0.0
     cwv_sat(i)=0.0
-    patlcl(i)=pressg(i)*100 ! changed from 0.0 to surface pressure in mb (=100Pa)
+    patlcl(i)=pressg(i)*0.01 ! changed from 0.0 to surface pressure in mb (pressg given in Pa)
   enddo
 
   do k=1,ilev
@@ -110,11 +110,12 @@ subroutine lightning (cape,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
 
   ! this 2-D field of pressure levels at LCL height. Called "LCL" in lightning model documentation
   do i=il1,il2
-    if (lcl(i) > 1) then	! .and. (lcl(i) < ilev)) 
+    if ((lcl(i) > 10) .and. (lcl(i) < ilev)) then
       patlcl(i) = p(i,lcl(i))
     else
-      patlcl(i) = pressg(i)*100	! changed from 0.0. pressg is in Pa, so *100 to get in mb like p.
-      write(6,*) "lcl is 0 or 1 at i=",i
+      ! last vertical level (i=ilev) is at the surface
+      patlcl(i) = pressg(i)*0.01   ! changed from 0.0. pressg is in Pa, so *0.01 to get in mb like p.
+      write(6,*) "lcl is betwen 0 and 10 at i=",i
     end if
   enddo
 

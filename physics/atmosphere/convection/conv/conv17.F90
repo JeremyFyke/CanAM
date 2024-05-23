@@ -674,13 +674,14 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
      smcrow  = 0.0
   end if
 
+! initialize lightning arrays
   if (switch_lightning) then
      elnirol = 0.
      elcgrol = 0.
      elccrol = 0.
      elitrol = 0.
      olitrol = 0.
-     plclrol = 0.
+     plclrol = pressg * 0.01 
      rrol = 0.
      rsrol = 0.
      emlnrol = 0.
@@ -1006,7 +1007,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
          elcgrol(k) = cgfgat(k)*flshgat(k)           ! cloud-to-ground flash rate
          elccrol(k) = (1.0 - cgfgat(k))*flshgat(k)   ! cloud-to-cloud flash rate
          elitrol(k) = flshgat(k)  ! total flash rate
-         plclrol(k) = patlcl(k)   ! pressure at lower condensation level
+         plclrol(k) = patlcl(k)   ! pressure at lifting condensation level
          rrol(k) = r(k)           ! column saturation fraction, r
          rsrol(k) = rsl(k)        ! standardized r
        end do

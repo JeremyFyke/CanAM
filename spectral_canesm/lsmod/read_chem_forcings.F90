@@ -6,7 +6,7 @@
 !!
 !! @author routine author name(s)
 !
- subroutine read_chem_forcings(kount, is_init, is_mdayt, ijpak, ijpakz, lon1, gll, mynode)
+ subroutine read_chem_forcings(kount, is_init, is_mdayt, ijpak, ijpakz, lon1, mynode)
   use compak
   use io_labels,         only : ls, lh, lf, lx, lo, lace, lair, lsad
   use comopen,           only : nuch, nuox, nuvt, nuem, nutr, nutp, nupf, nuoz_rad,       &
@@ -31,8 +31,6 @@
   integer, intent(in)    :: mynode
   logical, intent(in)    :: is_init
   logical, intent(in)    :: is_mdayt
-  real,    dimension(ngll),    intent(in) :: gll !< Variable description\f$[units]\f$
-
 
   integer :: mdayt1
   integer :: mdaytp
@@ -60,7 +58,7 @@
            if (mynode==0) print *, '0before getco2e: iday, mdayt, irefyre, irefmne = ', &
                                  iday, mdayt, irefyre, irefmne
            call getco2e(eco2pak, eco2pal, lon1, nlat, &
-                        irefyre, irefmne, iday, kount, ijpak, nuem, gll)
+                        irefyre, irefmne, iday, kount, ijpak, nuem)
         end if
      end if
     !
@@ -70,7 +68,7 @@
      !
         if (ivtau == 1) then ! sato-like
            call getvtau(vtaupak, vtaupal, lon1, nlat, &
-                        irefyrv, irefmnv, iday, kount, ijpak, nuvt, gll)
+                        irefyrv, irefmnv, iday, kount, ijpak, nuvt)
         else if (ivtau == 2) then ! ethz
            call get_strat_aerosol_optics(sw_ext_sa_pak, & ! output
                                          sw_ext_sa_pal, &
@@ -112,8 +110,8 @@
 !         * troppal gets jan average values
 !         * troppak gets dec average values
 !
-           call getggbx(troppal,nc4to8("TROP"),nutp,lon1,nlat,1,1,gll)
-           call getggbx(troppak,nc4to8("TROP"),nutp,lon1,nlat,12,1,gll)
+           call getggbx(troppal,nc4to8("TROP"),nutp,lon1,nlat,1,1)
+           call getggbx(troppak,nc4to8("TROP"),nutp,lon1,nlat,12,1)
            rewind nutp
 
            return
@@ -124,7 +122,7 @@
         mon_next = iday/30+2
         if (mon_next > 12) mon_next = 1
         if (mon_next == 1) rewind nutp
-        call getggbx(troppal, nc4to8("TROP"), nutp, lon1, nlat, mon_next, 1, gll)
+        call getggbx(troppal, nc4to8("TROP"), nutp, lon1, nlat, mon_next, 1)
      end if
     !
   end if
@@ -140,25 +138,25 @@
                 no3pak,  no3pal,  hno3pak, hno3pal,          &
                 nh3pak,  nh3pal,  nh4pak,  nh4pal,           &
                 lon1, nlat,levox, incd, iday, mdayt, mdayt1, &
-                kount, ijpak, nuch, nuox, lx, gll)
+                kount, ijpak, nuch, nuox, lx)
   !
   !     * secondary organic aerosol from voa production.
   !
   call getcac2(eostpak, eostpal, &
                lon1, nlat, incd, iday, mdayt, mdayt1, &
-               kount, ijpak, nuch, gll)
+               kount, ijpak, nuch)
 
   if (phys_options%transient_aerosol_emissions) then
   !
   !     * 3d wild fire emission factors.
   !
         call getwfh2(fbbcpak, fbbcpal, lon1, nlat, levwf, incd, iday, &
-                     mdayt, mdayt1, mon, mon1, kount, ijpak, nuch, lf, gll)
+                     mdayt, mdayt1, mon, mon1, kount, ijpak, nuch, lf)
   !
   !     * 3d aircraft emission factors.
   !
         call getach2(fairpak, fairpal, lon1, nlat, levair, incd, iday, &
-                     mdayt, mdayt1, mon, mon1, kount, ijpak, nuch, lair, gll)
+                     mdayt, mdayt1, mon, mon1, kount, ijpak, nuch, lair)
 
     if (phys_options%emists) then
   !
@@ -172,7 +170,7 @@
                       bairpak, bsfcpak, bbiopak, bshipak, bstkpak, bfirpak, &
                       bairpal, bsfcpal, bbiopal, bshipal, bstkpal, bfirpal, &
                       lon1, nlat, incd, irefyra, iday, kount, ijpak, nutr,  & 
-                      num_em_aero, ind_bc, ind_oc, ind_sulf, gll)
+                      num_em_aero, ind_bc, ind_oc, ind_sulf)
     endif
   end if
 
@@ -194,16 +192,16 @@
                      vedsfpal, bcldfpal, rebcfpal, vebcfpal, ocldfpal, &
                      reocfpal, veocfpal, zcdnfpal, bcicfpal, bcdpfpal, &
                      lon1, nlat, ilev, incd, iday, mdayt, mdayt1, &
-                     kount, ijpak, nupf, lh, gll)
+                     kount, ijpak, nupf, lh)
      end if
   end if
 !
   if (phys_options%transient_ozone_concentrations) then
     call getranoz (ozpak, ozpal, nc4to8("  OZ"), lo, levoz, &
-                   lon1, nlat, incd, irefyro, iday, kount, ijpak, nuoz_rad, gll)
+                   lon1, nlat, incd, irefyro, iday, kount, ijpak, nuoz_rad)
     !
     !call getranoz(o3cpak, o3cpal, nc4to8("  O3"), lochem, levozc, &
-    !              lon1, nlat, incd, irefyro, iday, kount, ijpak, nuoz_chem, gll)
+    !              lon1, nlat, incd, irefyro, iday, kount, ijpak, nuoz_chem)
     !
     ! * These are zeroed out because using oxidant ozone for "ozchm".
     !

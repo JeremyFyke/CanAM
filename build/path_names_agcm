@@ -457,7 +457,6 @@
 ../spectral_canesm/trans/swaps.F90
 ../spectral_canesm/trans/vfastx2.F90
 ../spectral_canesm/trans/alpst3x.F90
-../spectral_canesm/trans/legbs2.F90
 ../spectral_canesm/trans/rzero.F90
 ../spectral_canesm/trans/ffwfg4.F90
 ../spectral_canesm/trans/swapf4x.F90
@@ -489,9 +488,7 @@
 ../spectral_canesm/io/getwfh2.F90
 ../spectral_canesm/io/getdue.F90
 ../spectral_canesm/io/getggbx.F90
-../spectral_canesm/io/getso2.F90
 ../spectral_canesm/io/getrac4.F90
-../spectral_canesm/io/getwildf2.F90
 ../spectral_canesm/io/putstg9.F90
 ../spectral_canesm/io/getch.F90
 ../spectral_canesm/io/getranoz.F90
@@ -503,14 +500,10 @@
 ../spectral_canesm/io/pkzeros2.F90
 ../spectral_canesm/io/rgtocg2.F90
 ../spectral_canesm/io/putstg9last.F90
-../spectral_canesm/io/getgbnrx.F90
-../spectral_canesm/io/getxfxx.F90
 ../spectral_canesm/io/getach2.F90
 ../spectral_canesm/io/getbndx.F90
-../spectral_canesm/io/rpknaphs.F90
 ../spectral_canesm/io/putdtnd.F90
 ../spectral_canesm/io/getracna3.F90
-../spectral_canesm/io/getozon2.F90
 ../spectral_canesm/io/get_zonal.F90
 ../spectral_canesm/io/putspnr.F90
 ../spectral_canesm/io/getgg14.F90

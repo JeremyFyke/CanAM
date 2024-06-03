@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine getranoz(ozpak,ozpal,name,lo,levoz,nlon,nlat, &
-                    incd,irefyr,iday,kount,ijpak,nuan,gg)
+                    incd,irefyr,iday,kount,ijpak,nuan)
   !
   !     * april 17, 2015 - m.lazare.     cosmetic revision (same name kept)
   !     *                                to have "keeptim" common block
@@ -37,10 +37,6 @@ subroutine getranoz(ozpak,ozpal,name,lo,levoz,nlon,nlat, &
   !     * integer :: level index array for ozone.
   !
   integer, intent(in), dimension(levoz) :: lo !< Variable description\f$[units]\f$
-  !
-  !     * work space
-  !
-  real, intent(in) :: gg( * ) !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -182,12 +178,12 @@ subroutine getranoz(ozpak,ozpal,name,lo,levoz,nlon,nlat, &
       !
       rewind nuan
       do l = 1,levoz
-        call getggbx(ozpak(1,l),name,nuan,nlon,nlat,ib2n,lo(l),gg)
+        call getggbx(ozpak(1,l),name,nuan,nlon,nlat,ib2n,lo(l))
       end do
       !
       rewind nuan
       do l = 1,levoz
-        call getggbx(ozpal(1,l),name,nuan,nlon,nlat,ib2n,lo(l),gg)
+        call getggbx(ozpal(1,l),name,nuan,nlon,nlat,ib2n,lo(l))
       end do
 
     end if
@@ -202,12 +198,12 @@ subroutine getranoz(ozpak,ozpal,name,lo,levoz,nlon,nlat, &
       !
       rewind nuan
       do l = 1,levoz
-        call getggbx(ozpak(1,l),name,nuan,nlon,nlat,ib2p,lo(l),gg)
+        call getggbx(ozpak(1,l),name,nuan,nlon,nlat,ib2p,lo(l))
       end do
       !
       rewind nuan
       do l = 1,levoz
-        call getggbx(ozpal(1,l),name,nuan,nlon,nlat,ib2n,lo(l),gg)
+        call getggbx(ozpal(1,l),name,nuan,nlon,nlat,ib2n,lo(l))
       end do
       !
       !--- interpolate to current day
@@ -238,7 +234,7 @@ subroutine getranoz(ozpak,ozpal,name,lo,levoz,nlon,nlat, &
       !
       rewind nuan
       do l = 1,levoz
-        call getggbx(ozpal(1,l),name,nuan,nlon,nlat,ib2n,lo(l),gg)
+        call getggbx(ozpal(1,l),name,nuan,nlon,nlat,ib2n,lo(l))
       end do
     end if
   end if

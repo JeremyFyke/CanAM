@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine getvtau(vtaupak,vtaupal,nlon1,nlat, &
-                   irefyr,irefmn,iday,kount,ijpak,nuvt,gg)
+                   irefyr,irefmn,iday,kount,ijpak,nuvt)
   !
 
   !     * dec 20, 2016 - j. cole.    modified code so it can read the data
@@ -28,33 +28,32 @@ subroutine getvtau(vtaupak,vtaupal,nlon1,nlat, &
   !***********************************************************************
 
   implicit none
+  integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
+  integer, intent(in) :: ijpak
+  integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
+  integer, intent(in) :: nlat
+  integer, intent(in) :: nlon1
+  integer, intent(in) :: nuvt
+  integer, intent(in) :: irefyr !< Reference year\f$[units]\f$
+  integer, intent(in) :: irefmn !< Reference month\f$[units]\f$
+
+  real, intent(inout), dimension(ijpak) :: vtaupak !< pak is the interpolated value\f$[units]\f$
+  real, intent(out),   dimension(ijpak) :: vtaupal !< pal is the target value\f$[units]\f$
+  !
   real :: curr_year
   real :: day1
   real :: day2
   real :: day3
   integer :: i
   integer :: ibuf2
-  integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
-  integer, intent(in) :: ijpak
   integer :: imdh
   integer :: isavdts
   integer :: iyear
-  integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer :: myrssti
-  integer, intent(in) :: nlat
-  integer, intent(in) :: nlon1
-  integer, intent(in) :: nuvt
   integer :: nc4to8
   real :: w1
   real :: w2
 
-  integer, intent(in) :: irefyr !< Reference year\f$[units]\f$
-  integer, intent(in) :: irefmn !< Reference month\f$[units]\f$
-
-  real, intent(inout), dimension(ijpak) :: vtaupak !< pak is the interpolated value\f$[units]\f$
-  real, intent(out),   dimension(ijpak) :: vtaupal !< pal is the target value\f$[units]\f$
-
-  real, intent(in) :: gg( * ) !< Reference year\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -155,8 +154,7 @@ subroutine getvtau(vtaupak,vtaupal,nlon1,nlat, &
     end if
     ibuf2 = 1000000 * year_prev + 10000 * mon_prev + 100 * mm_dom(mon_prev)
     rewind nuvt
-    call getggbx(vtaupak,nc4to8("VTAU"),nuvt, &
-                 nlon1,nlat,ibuf2,1,gg)
+    call getggbx(vtaupak,nc4to8("VTAU"),nuvt,nlon1,nlat,ibuf2,1)
 
     !--- get field for next mid-month day
     if (mynode == 0) then
@@ -166,8 +164,7 @@ subroutine getvtau(vtaupak,vtaupal,nlon1,nlat, &
     end if
     ibuf2 = 1000000 * year_next + 10000 * mon_next + 100 * mm_dom(mon_next)
     rewind nuvt
-    call getggbx(vtaupal,nc4to8("VTAU"),nuvt, &
-                 nlon1,nlat,ibuf2,1,gg)
+    call getggbx(vtaupal,nc4to8("VTAU"),nuvt,nlon1,nlat,ibuf2,1)
 
     !--- interpolate to current day
     day1 = real(mm_doy(mon_prev))
@@ -197,8 +194,7 @@ subroutine getvtau(vtaupak,vtaupal,nlon1,nlat, &
     !--- get field for next mid-month day
     ibuf2 = 1000000 * year_next + 10000 * mon_next + 100 * mm_dom(mon_next)
     rewind nuvt
-    call getggbx(vtaupal,nc4to8("VTAU"),nuvt, &
-                 nlon1,nlat,ibuf2,1,gg)
+    call getggbx(vtaupal,nc4to8("VTAU"),nuvt,nlon1,nlat,ibuf2,1)
   end if
 
   return

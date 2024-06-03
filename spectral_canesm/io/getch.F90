@@ -6,7 +6,7 @@
 subroutine getch(ebocpak,ebocpal,ebbcpak,ebbcpal, &
                  eaocpak,eaocpal,eabcpak,eabcpal, &
                  easlpak,easlpal,eashpak,eashpal, &
-                 nlon,nlat,incd,irefyr,iday,kount,ijpak,nuan,gg)
+                 nlon,nlat,incd,irefyr,iday,kount,ijpak,nuan)
   !
   !     * april 17, 2015 - m.lazare.     cosmetic revision (same name kept)
   !     *                                to have "keeptim" common block
@@ -66,10 +66,6 @@ subroutine getch(ebocpak,ebocpal,ebbcpak,ebbcpal, &
   integer :: myrssti
   real :: w1
   real :: w2
-  !
-  !     * work space
-  !
-  real, intent(in) :: gg( * ) !< Variable description\f$[units]\f$
 
   !--- mynode used to control i/o to stdout
   integer*4 :: mynode
@@ -184,18 +180,18 @@ subroutine getch(ebocpak,ebocpal,ebbcpak,ebbcpal, &
       !         * start-up time. read-in fields for average of month.
       !         * initialize target fields as well, although not used.
       !
-      call getagbx(ebocpak,nc4to8("EBOC"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(ebocpal,nc4to8("EBOC"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(ebbcpak,nc4to8("EBBC"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(ebbcpal,nc4to8("EBBC"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(eaocpak,nc4to8("EAOC"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(eaocpal,nc4to8("EAOC"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(eabcpak,nc4to8("EABC"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(eabcpal,nc4to8("EABC"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(easlpak,nc4to8("EASL"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(easlpal,nc4to8("EASL"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(eashpak,nc4to8("EASH"),nuan,nlon,nlat,ib2n,gg)
-      call getagbx(eashpal,nc4to8("EASH"),nuan,nlon,nlat,ib2n,gg)
+      call getagbx(ebocpak,nc4to8("EBOC"),nuan,nlon,nlat,ib2n)
+      call getagbx(ebocpal,nc4to8("EBOC"),nuan,nlon,nlat,ib2n)
+      call getagbx(ebbcpak,nc4to8("EBBC"),nuan,nlon,nlat,ib2n)
+      call getagbx(ebbcpal,nc4to8("EBBC"),nuan,nlon,nlat,ib2n)
+      call getagbx(eaocpak,nc4to8("EAOC"),nuan,nlon,nlat,ib2n)
+      call getagbx(eaocpal,nc4to8("EAOC"),nuan,nlon,nlat,ib2n)
+      call getagbx(eabcpak,nc4to8("EABC"),nuan,nlon,nlat,ib2n)
+      call getagbx(eabcpal,nc4to8("EABC"),nuan,nlon,nlat,ib2n)
+      call getagbx(easlpak,nc4to8("EASL"),nuan,nlon,nlat,ib2n)
+      call getagbx(easlpal,nc4to8("EASL"),nuan,nlon,nlat,ib2n)
+      call getagbx(eashpak,nc4to8("EASH"),nuan,nlon,nlat,ib2n)
+      call getagbx(eashpal,nc4to8("EASH"),nuan,nlon,nlat,ib2n)
     end if
     !
   else
@@ -207,20 +203,20 @@ subroutine getch(ebocpak,ebocpal,ebbcpak,ebbcpal, &
       !         * start-up time. get fields for previous and target mid-month days.
       !
       rewind nuan
-      call getggbx(ebocpak,nc4to8("EBOC"),nuan,nlon,nlat,ib2p,1,gg)
-      call getggbx(ebbcpak,nc4to8("EBBC"),nuan,nlon,nlat,ib2p,1,gg)
-      call getggbx(eaocpak,nc4to8("EAOC"),nuan,nlon,nlat,ib2p,1,gg)
-      call getggbx(eabcpak,nc4to8("EABC"),nuan,nlon,nlat,ib2p,1,gg)
-      call getggbx(easlpak,nc4to8("EASL"),nuan,nlon,nlat,ib2p,1,gg)
-      call getggbx(eashpak,nc4to8("EASH"),nuan,nlon,nlat,ib2p,1,gg)
+      call getggbx(ebocpak,nc4to8("EBOC"),nuan,nlon,nlat,ib2p,1)
+      call getggbx(ebbcpak,nc4to8("EBBC"),nuan,nlon,nlat,ib2p,1)
+      call getggbx(eaocpak,nc4to8("EAOC"),nuan,nlon,nlat,ib2p,1)
+      call getggbx(eabcpak,nc4to8("EABC"),nuan,nlon,nlat,ib2p,1)
+      call getggbx(easlpak,nc4to8("EASL"),nuan,nlon,nlat,ib2p,1)
+      call getggbx(eashpak,nc4to8("EASH"),nuan,nlon,nlat,ib2p,1)
       !
       rewind nuan
-      call getggbx(ebocpal,nc4to8("EBOC"),nuan,nlon,nlat,ib2n,1,gg)
-      call getggbx(ebbcpal,nc4to8("EBBC"),nuan,nlon,nlat,ib2n,1,gg)
-      call getggbx(eaocpal,nc4to8("EAOC"),nuan,nlon,nlat,ib2n,1,gg)
-      call getggbx(eabcpal,nc4to8("EABC"),nuan,nlon,nlat,ib2n,1,gg)
-      call getggbx(easlpal,nc4to8("EASL"),nuan,nlon,nlat,ib2n,1,gg)
-      call getggbx(eashpal,nc4to8("EASH"),nuan,nlon,nlat,ib2n,1,gg)
+      call getggbx(ebocpal,nc4to8("EBOC"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(ebbcpal,nc4to8("EBBC"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(eaocpal,nc4to8("EAOC"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(eabcpal,nc4to8("EABC"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(easlpal,nc4to8("EASL"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(eashpal,nc4to8("EASH"),nuan,nlon,nlat,ib2n,1)
       !
       !--- interpolate to current day
       day1 = real(mm_doy(mon_prev))
@@ -252,12 +248,12 @@ subroutine getch(ebocpak,ebocpal,ebbcpak,ebbcpal, &
       !
       rewind nuan
       !
-      call getggbx(ebocpal,nc4to8("EBOC"),nuan,nlon,nlat,ib2n,1,gg)
-      call getggbx(ebbcpal,nc4to8("EBBC"),nuan,nlon,nlat,ib2n,1,gg)
-      call getggbx(eaocpal,nc4to8("EAOC"),nuan,nlon,nlat,ib2n,1,gg)
-      call getggbx(eabcpal,nc4to8("EABC"),nuan,nlon,nlat,ib2n,1,gg)
-      call getggbx(easlpal,nc4to8("EASL"),nuan,nlon,nlat,ib2n,1,gg)
-      call getggbx(eashpal,nc4to8("EASH"),nuan,nlon,nlat,ib2n,1,gg)
+      call getggbx(ebocpal,nc4to8("EBOC"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(ebbcpal,nc4to8("EBBC"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(eaocpal,nc4to8("EAOC"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(eabcpal,nc4to8("EABC"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(easlpal,nc4to8("EASL"),nuan,nlon,nlat,ib2n,1)
+      call getggbx(eashpal,nc4to8("EASH"),nuan,nlon,nlat,ib2n,1)
     end if
   end if
 

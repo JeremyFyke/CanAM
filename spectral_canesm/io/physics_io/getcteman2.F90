@@ -1,5 +1,5 @@
 subroutine getcteman2(nuan,wetfpat,wetspat,lightpak, &
-                      nlon,nlat,ijpak,gg)
+                      nlon,nlat,ijpak)
   !
   !     * Jun 19/2023 - E.Chan. Revised to read all 12 months of lightning LGT1 
   !
@@ -29,8 +29,6 @@ subroutine getcteman2(nuan,wetfpat,wetspat,lightpak, &
   real, intent(out), dimension(ijpak,ntld)         :: wetfpat
   real, intent(out), dimension(ijpak,ntld,nslopes) :: wetspat
   real, intent(out), dimension(ijpak,12)           :: lightpak
-  !
-  real, intent(in) :: gg( * )
   !
   integer, intent(in) :: nlon
   integer, intent(in) :: nlat
@@ -62,8 +60,8 @@ subroutine getcteman2(nuan,wetfpat,wetspat,lightpak, &
   !     * specified wetland fraction.
   !
   !     call recget(nuan,nc4to8("LABL"),-1,nc4to8("LABL"),-1,ibuf,maxx,ok)
-  !     call getggbx(wetfpak,nc4to8("WETF"),nuan,nlon,nlat,1,1,gg)
-  !     IF (.NOT. OK)                           CALL XIT('GETCTEMAN',-3)
+  !     call getggbx(wetfpak,nc4to8("WETF"),nuan,nlon,nlat,1,1)
+  !     IF (.NOT. OK) CALL XIT('GETCTEMAN',-3)
   wetfpat(:,:) = 0
 
   !
@@ -71,7 +69,7 @@ subroutine getcteman2(nuan,wetfpat,wetspat,lightpak, &
   !
   call recget(nuan,nc4to8("LABL"), - 1,nc4to8("LABL"), - 1,ibuf,maxx,ok)
   call recget(nuan,nc4to8("LABL"), - 1,nc4to8("LABL"), - 1,ibuf,maxx,ok)
-  if (.not. ok)                           call xit('GETCTEMAN2', - 1)
+  if (.not. ok) call xit('GETCTEMAN2', - 1)
 
   ! Construct level indices to support reading in of tiled input
   ! (similar to what is done in hydlabt).
@@ -94,17 +92,17 @@ subroutine getcteman2(nuan,wetfpat,wetspat,lightpak, &
 
   do l = 1, nslopes
     do m = 1, ntld
-      call getggbx(wetspat(1,m,l),nc4to8("WETS"),nuan,nlon,nlat,1,lindex(l),gg)
+      call getggbx(wetspat(1,m,l),nc4to8("WETS"),nuan,nlon,nlat,1,lindex(l))
     end do
   end do
 
   ! Read lightning frequency for all 12 months.
 
   call recget(nuan,nc4to8("LABL"), - 1,nc4to8("LABL"), - 1,ibuf,maxx,ok)
-  if (.not. ok)                           call xit('GETCTEMAN2', - 2)
+  if (.not. ok) call xit('GETCTEMAN2', - 2)
 
   do n = 1, 12
-    call getggbx(lightpak(1,n),nc4to8("LGT1"),nuan,nlon,nlat,n,1,gg)
+    call getggbx(lightpak(1,n),nc4to8("LGT1"),nuan,nlon,nlat,n,1)
   end do
    
   close(nuan)

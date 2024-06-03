@@ -84,14 +84,14 @@
                hlakpak,llakpak,blakpak, &
                flkupak,flkrpak,flndpak, &
                lc,lg,lct,lgt,ican,icanp1,ignd,ntld,ijpak, &
-               lon1,nlat,iday,gll)
+               lon1,nlat,iday)
   !
   call getnae (nuch,escvpak,ehcvpak,esevpak,ehevpak, &
-               ijpak,lon1,nlat,gll)
+               ijpak,lon1,nlat)
   call getdue (nuch,spotpak,st01pak,st02pak, &
                st03pak,st04pak,st06pak,st13pak, &
                st14pak,st15pak,st16pak,st17pak, &
-               ijpak,lon1,nlat,gll)
+               ijpak,lon1,nlat)
 
   call getspex (nusp,phis,ps, t ,p,c,es,la,lm,ilev,levspec, &
                 ls,lh,idiv,latotal,lmtotal,lsrtotal)
@@ -109,7 +109,7 @@
     !
     if (ntracn > 0) then
       call getracna3 (nusp,tracna,ilev,lh,ntrac,ntracn, &
-                      indxna,ip0j,lon1,nlat,gll)
+                      indxna,ip0j,lon1,nlat)
     end if
   end if
   !
@@ -148,7 +148,7 @@
   !
   ! * Read specified chemistry forcing from a file at start of run.
   !
-  call read_chem_forcings(kount, .false., .false., ijpak, ijpakz, lon1, gll, mynode)
+  call read_chem_forcings(kount, .false., .false., ijpak, ijpakz, lon1, mynode)
   !
   ! * Initialize t-1 spectral fields.
   !

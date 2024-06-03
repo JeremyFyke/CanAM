@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine getnae(nf,escvpak,ehcvpak,esevpak,ehevpak, &
-                  ijpak,nlon,nlat,gg)
+                  ijpak,nlon,nlat)
   !
   !     * knut von salzen - feb 07,2009. new routine for gcm15h to read in
   !     *                                volcanic fields: escv,ehcv,esev,
@@ -24,10 +24,6 @@ subroutine getnae(nf,escvpak,ehcvpak,esevpak,ehevpak, &
   real, intent(out), dimension(ijpak) :: ehcvpak !< Variable description\f$[units]\f$
   real, intent(out), dimension(ijpak) :: esevpak !< Variable description\f$[units]\f$
   real, intent(out), dimension(ijpak) :: ehevpak !< Variable description\f$[units]\f$
-  !
-  !     * work field:
-  !
-  real, intent(in), dimension(*) :: gg !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -48,10 +44,10 @@ subroutine getnae(nf,escvpak,ehcvpak,esevpak,ehevpak, &
 
   rewind nf
   !
-  call getggbx(escvpak,nc4to8("ESCV"),nf,nlon,nlat,0,1,gg)
-  call getggbx(ehcvpak,nc4to8("EHCV"),nf,nlon,nlat,0,1,gg)
-  call getggbx(esevpak,nc4to8("ESEV"),nf,nlon,nlat,0,1,gg)
-  call getggbx(ehevpak,nc4to8("EHEV"),nf,nlon,nlat,0,1,gg)
+  call getggbx(escvpak,nc4to8("ESCV"),nf,nlon,nlat,0,1)
+  call getggbx(ehcvpak,nc4to8("EHCV"),nf,nlon,nlat,0,1)
+  call getggbx(esevpak,nc4to8("ESEV"),nf,nlon,nlat,0,1)
+  call getggbx(ehevpak,nc4to8("EHEV"),nf,nlon,nlat,0,1)
   !
   return
 end subroutine getnae

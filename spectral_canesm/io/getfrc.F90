@@ -12,7 +12,7 @@ subroutine getfrc  (amldfpak,reamfpak,veamfpak,fr1fpak,fr2fpak, &
                     vedsfpal,bcldfpal,rebcfpal,vebcfpal,ocldfpal, &
                     reocfpal,veocfpal,zcdnfpal,bcicfpal,bcdpfpal, &
                     nlon,nlat,ilev,incd,iday,mday,mday1, &
-                    kount,ijpak,nupf,lh,gg)
+                    kount,ijpak,nupf,lh)
   !
   !     * mar 26/13 - k.von salzen. new.
   !
@@ -84,8 +84,6 @@ subroutine getfrc  (amldfpak,reamfpak,veamfpak,fr1fpak,fr2fpak, &
   real, intent(inout), dimension(ijpak,ilev) :: bcicfpak !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ijpak,ilev) :: bcicfpal !< Variable description\f$[units]\f$
   !
-  real, intent(in) :: gg( * ) !< Variable description\f$[units]\f$
-  !
   integer, intent(in), dimension(ilev) :: lh !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
@@ -132,97 +130,97 @@ subroutine getfrc  (amldfpak,reamfpak,veamfpak,fr1fpak,fr2fpak, &
       rewind nupf
       do l = 1,ilev
         call getggbx(amldfpak(1,l),nc4to8("AMLD"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(reamfpak(1,l),nc4to8("REAM"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(veamfpak(1,l),nc4to8("VEAM"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(fr1fpak(1,l),nc4to8(" FR1"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(fr2fpak(1,l),nc4to8(" FR2"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(ssldfpak(1,l),nc4to8("SSLD"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(ressfpak(1,l),nc4to8("RESS"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(vessfpak(1,l),nc4to8("VESS"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(dsldfpak(1,l),nc4to8("DSLD"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(redsfpak(1,l),nc4to8("REDS"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(vedsfpak(1,l),nc4to8("VEDS"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(bcldfpak(1,l),nc4to8("BCLD"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(rebcfpak(1,l),nc4to8("REBC"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(vebcfpak(1,l),nc4to8("VEBC"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(ocldfpak(1,l),nc4to8("OCLD"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(reocfpak(1,l),nc4to8("REOC"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(veocfpak(1,l),nc4to8("VEOC"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(zcdnfpak(1,l),nc4to8("ZCDN"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(bcicfpak(1,l),nc4to8("BCIC"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
@@ -249,7 +247,7 @@ subroutine getfrc  (amldfpak,reamfpak,veamfpak,fr1fpak,fr2fpak, &
         end do
       end do
       !
-      call getagbx(bcdpfpak,nc4to8("DEPB"),nupf,nlon,nlat,jour,gg)
+      call getagbx(bcdpfpak,nc4to8("DEPB"),nupf,nlon,nlat,jour)
       do i = 1,ijpak
         bcdpfpal(i) = bcdpfpak(i)
       end do
@@ -271,201 +269,199 @@ subroutine getfrc  (amldfpak,reamfpak,veamfpak,fr1fpak,fr2fpak, &
       rewind nupf
       do l = 1,ilev
         call getggbx(amldfpak(1,l),nc4to8("AMLD"),nupf,nlon,nlat, &
-                     jour1,lh(l),gg)
+                     jour1,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(reamfpak(1,l),nc4to8("REAM"),nupf,nlon,nlat, &
-                     jour1,lh(l),gg)
+                     jour1,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(veamfpak(1,l),nc4to8("VEAM"),nupf,nlon,nlat, &
-                     jour1,lh(l),gg)
+                     jour1,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(fr1fpak (1,l),nc4to8(" FR1"),nupf,nlon,nlat, &
-                     jour1,lh(l),gg)
+                     jour1,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(fr2fpak (1,l),nc4to8(" FR2"),nupf,nlon,nlat, &
-                     jour1,lh(l),gg)
+                     jour1,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(ssldfpak(1,l),nc4to8("SSLD"),nupf,nlon,nlat, &
-                     jour1,lh(l),gg)
+                     jour1,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(ressfpak(1,l),nc4to8("RESS"),nupf,nlon,nlat, &
-                     jour1,lh(l),gg)
+                     jour1,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(vessfpak(1,l),nc4to8("VESS"),nupf,nlon,nlat, &
-                     jour1,lh(l),gg)
+                     jour1,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(dsldfpak(1,l),nc4to8("DSLD"),nupf,nlon,nlat, &
-                     jour1,lh(l),gg)
+                     jour1,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(redsfpak(1,l),nc4to8("REDS"),nupf,nlon,nlat, &
-                     jour1,lh(l),gg)
+                     jour1,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(vedsfpak(1,l),nc4to8("VEDS"),nupf,nlon,nlat, &
-                     jour1,lh(l),gg)
+                     jour1,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(bcldfpak(1,l),nc4to8("BCLD"),nupf,nlon,nlat, &
-                     jour1,lh(l),gg)
+                     jour1,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(rebcfpak(1,l),nc4to8("REBC"),nupf,nlon,nlat, &
-                     jour1,lh(l),gg)
+                     jour1,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(vebcfpak(1,l),nc4to8("VEBC"),nupf,nlon,nlat, &
-                     jour1,lh(l),gg)
+                     jour1,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(ocldfpak(1,l),nc4to8("OCLD"),nupf,nlon,nlat, &
-                     jour1,lh(l),gg)
+                     jour1,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(reocfpak(1,l),nc4to8("REOC"),nupf,nlon,nlat, &
-                     jour1,lh(l),gg)
+                     jour1,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(veocfpak(1,l),nc4to8("VEOC"),nupf,nlon,nlat, &
-                     jour1,lh(l),gg)
+                     jour1,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(zcdnfpak(1,l),nc4to8("ZCDN"),nupf,nlon,nlat, &
-                     jour1,lh(l),gg)
+                     jour1,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(bcicfpak(1,l),nc4to8("BCIC"),nupf,nlon,nlat, &
-                     jour1,lh(l),gg)
+                     jour1,lh(l))
       end do
       !
-      call getggbx(bcdpfpak,nc4to8("DEPB"),nupf,nlon,nlat,jour1,1, &
-                   gg)
+      call getggbx(bcdpfpak,nc4to8("DEPB"),nupf,nlon,nlat,jour1,1)
       !
       rewind nupf
       !
       do l = 1,ilev
         call getggbx(amldfpal(1,l),nc4to8("AMLD"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(reamfpal(1,l),nc4to8("REAM"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(veamfpal(1,l),nc4to8("VEAM"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(fr1fpal (1,l),nc4to8(" FR1"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(fr2fpal (1,l),nc4to8(" FR2"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(ssldfpal(1,l),nc4to8("SSLD"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(ressfpal(1,l),nc4to8("RESS"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(vessfpal(1,l),nc4to8("VESS"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(dsldfpal(1,l),nc4to8("DSLD"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(redsfpal(1,l),nc4to8("REDS"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(vedsfpal(1,l),nc4to8("VEDS"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(bcldfpal(1,l),nc4to8("BCLD"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(rebcfpal(1,l),nc4to8("REBC"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(vebcfpal(1,l),nc4to8("VEBC"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(ocldfpal(1,l),nc4to8("OCLD"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(reocfpal(1,l),nc4to8("REOC"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(veocfpal(1,l),nc4to8("VEOC"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(zcdnfpal(1,l),nc4to8("ZCDN"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(bcicfpal(1,l),nc4to8("BCIC"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
-      call getggbx(bcdpfpal,nc4to8("DEPB"),nupf,nlon,nlat,jour,1, &
-                   gg)
+      call getggbx(bcdpfpal,nc4to8("DEPB"),nupf,nlon,nlat,jour,1)
       !
       lon = nlon - 1
       day1 = real(mday1)
@@ -512,101 +508,100 @@ subroutine getfrc  (amldfpak,reamfpak,veamfpak,fr1fpak,fr2fpak, &
       rewind nupf
       do l = 1,ilev
         call getggbx(amldfpal(1,l),nc4to8("AMLD"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(reamfpal(1,l),nc4to8("REAM"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(veamfpal(1,l),nc4to8("VEAM"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(fr1fpal (1,l),nc4to8(" FR1"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(fr2fpal (1,l),nc4to8(" FR2"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(ssldfpal(1,l),nc4to8("SSLD"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(ressfpal(1,l),nc4to8("RESS"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(vessfpal(1,l),nc4to8("VESS"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(dsldfpal(1,l),nc4to8("DSLD"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(redsfpal(1,l),nc4to8("REDS"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(vedsfpal(1,l),nc4to8("VEDS"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(bcldfpal(1,l),nc4to8("BCLD"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(rebcfpal(1,l),nc4to8("REBC"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(vebcfpal(1,l),nc4to8("VEBC"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(ocldfpal(1,l),nc4to8("OCLD"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(reocfpal(1,l),nc4to8("REOC"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(veocfpal(1,l),nc4to8("VEOC"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(zcdnfpal(1,l),nc4to8("ZCDN"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
       do l = 1,ilev
         call getggbx(bcicfpal(1,l),nc4to8("BCIC"),nupf,nlon,nlat, &
-                     jour,lh(l),gg)
+                     jour,lh(l))
       end do
       !
-      call getggbx(bcdpfpal,nc4to8("DEPB"),nupf,nlon,nlat,jour,1, &
-                   gg)
+      call getggbx(bcdpfpal,nc4to8("DEPB"),nupf,nlon,nlat,jour,1)
       !
     end if
 

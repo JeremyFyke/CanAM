@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine getracna3(nf,tracna,ilev,lh,ntrac,ntracn, &
-                     indxna,ijpak,nlon,nlat,gg)
+                     indxna,ijpak,nlon,nlat)
   !
   !     * feb 20/2004 - j.scinocca. new version (getracna3) for gcm13d
   !     *                           onward, passing in and using itrlvs
@@ -32,10 +32,6 @@ subroutine getracna3(nf,tracna,ilev,lh,ntrac,ntracn, &
   real, intent(inout), dimension(ijpak,ilev,ntracn) :: tracna !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ntrac) :: indxna !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ilev) :: lh !< Variable description\f$[units]\f$
-  !
-  !     * work field:
-  !
-  real, intent(in), dimension(1) :: gg !< Variable description\f$[units]\f$
 
   integer :: l
   integer :: n
@@ -61,7 +57,7 @@ subroutine getracna3(nf,tracna,ilev,lh,ntrac,ntracn, &
     if (modl_tracers(n)%ic == 1) then
       nam = nc4to8(modl_tracers(n)%name)
       do l = itrlvs,itrlvf
-        call getggbx(tracna(1,l,nn),nam,nf,nlon,nlat,0,lh(l),gg)
+        call getggbx(tracna(1,l,nn),nam,nf,nlon,nlat,0,lh(l))
       end do ! loop 200
     end if
   end do ! loop 300

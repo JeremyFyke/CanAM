@@ -1645,7 +1645,7 @@ program canam
   ! * we are running with specified_co2. That ensures we can
   ! * save these emissions for all cases.
   !
-  call read_chem_forcings(kount, .true., .false., ijpak, ijpakz, lon1, gll, mynode)
+  call read_chem_forcings(kount, .true., .false., ijpak, ijpakz, lon1, mynode)
   !
 
   if (agcm_options%relax) then
@@ -1654,7 +1654,7 @@ program canam
                       tnc_sbeg, tnc_sbei, tnc_sbes,        &
                       tnc_tbeg, tnc_tbei, tnc_tbes, rec_tg1, rec_wg1, &
                       ref_sic, ref_sicn, ref_sst, ref_tg1, ref_wg1,   &
-                      mynode, gll)
+                      mynode)
   end if
 
   if (agcm_options%agcm_river_routing) then
@@ -1821,7 +1821,7 @@ program canam
     
     !   * Read CLASSIC input file for wetland fractions and lightning strikes.
         call getcteman2(nucteman,wetfpat,wetspat,lightpak, &
-                        lon1,nlat,ijpak,gll)
+                        lon1,nlat,ijpak)
     
     !   * Read CLASSIC restart file.
         call restart_classic(+1, luts, lev, ibuf, iymd, khem)
@@ -1829,17 +1829,17 @@ program canam
     !   * Read CLASSIC land cover file.
         call init_pfts(nuluc,newfpat,prefpat,iyear, &
                        lndcvrmod,lndcvr_offset,     &
-                       lon1,nlat,ijpak,gll)
+                       lon1,nlat,ijpak)
     
     !   * Read CLASSIC population density, nitrogen fertilizer and deposition files. 
     !   * Use the same year information as for the land cover.
-        call classic_init(nupopd,'POPD',popdpak,iyear,lon1,nlat,ijpak,gll)
-        call classic_init(nunfer,'NFER',nferpak,iyear,lon1,nlat,ijpak,gll)
-        call classic_init(nundep,'NDEP',ndeppak,iyear,lon1,nlat,ijpak,gll)
+        call classic_init(nupopd,'POPD',popdpak,iyear,lon1,nlat,ijpak)
+        call classic_init(nunfer,'NFER',nferpak,iyear,lon1,nlat,ijpak)
+        call classic_init(nundep,'NDEP',ndeppak,iyear,lon1,nlat,ijpak)
     else
     !   * read ctem an file.
         call getcteman(nucteman,wetfpak,wetspak,lghtpak, &
-                        month,lon1,nlat,ijpak,gll)
+                        month,lon1,nlat,ijpak)
     
     !   * read ctem restart.
         call restart_ctem(+1, luts, lev, ibuf, iymd, khem)
@@ -1853,7 +1853,7 @@ program canam
     
         call ctem_init(nuluc,newfpat,prefpat,c_clim_time,      &
                         month,iyear,iday,lndcvryr2,lndcvrmod,  &
-                        lon1,nlat,ijpak,gll)
+                        lon1,nlat,ijpak)
     end if
 
     !--- define agcm coordinates and grid cell area for use in the coupler
@@ -2044,7 +2044,7 @@ program canam
         !
         ! * Read specified chemistry forcings
         !
-         call read_chem_forcings(kount, .false., .true., ijpak, ijpakz, lon1, gll, mynode)
+         call read_chem_forcings(kount, .false., .true., ijpak, ijpakz, lon1, mynode)
         !
       end if
       !
@@ -2061,7 +2061,7 @@ program canam
          if (gmt == 0. .and. iday == start_days_of_months(month)+14 &
                      .and. lndcvrmod == 12345) then
            call getctemf (nuluc,newfpat,prefpat,c_clim_time, month,iday, &
-                         lndcvryr2, lctem,ictem,ntld,lon1,nlat,ijpak,gll)
+                         lndcvryr2, lctem,ictem,ntld,lon1,nlat,ijpak)
          end if
       end if
       !
@@ -2105,7 +2105,7 @@ program canam
         end do ! i
       end do  ! l
       !
-      call cslm_relax_setup(cslm_tref, cslm_iref, cslm_sbc, kount, gll, &
+      call cslm_relax_setup(cslm_tref, cslm_iref, cslm_sbc, kount, &
                             phys_options%relax_lake)
       !
       ! * Initialize t-1 fields and write-out t fields at first (forward) timestep.
@@ -2586,7 +2586,7 @@ program canam
                          rec_tg1, rec_wg1, ref_tg1, ref_wg1, ref_sic, ref_sicn, ref_sst, &
                          obs_sic, obs_sicn, obs_sst, &
                          fgprof_c, fgprof_p, fhprof_t, fhprof_e, &
-                         tnd_tg1, tnd_wg1, rhoice, rhow, kount, lrlmt, levspec, mynode, khem, gll)
+                         tnd_tg1, tnd_wg1, rhoice, rhow, kount, lrlmt, levspec, mynode, khem)
       end if
    
       !     * calculate psi,chi from,vort,div for upcoming physics loop.

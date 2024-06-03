@@ -110,8 +110,8 @@ subroutine mpi_putggb2(ggpak,ilg1,ilat,khem,npgg,kount, &
   !
   if (nnode  > 1) then
     gbuf => xpak(1:ilg1*nlat)
-    call wrap_gather(gll   , sz,            mpi_double_precision, &
-                     gbuf  , sz,            mpi_double_precision, &
+    call wrap_gather(gll   , sz,            my_real_type, &
+                     gbuf  , sz,            my_real_type, &
                      master, agcm_commwrld, ierr)
   else
     gbuf => gll

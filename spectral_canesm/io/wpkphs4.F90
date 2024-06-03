@@ -53,27 +53,29 @@ subroutine wpkphs4(nf,g,nlev,ibuf,lon,nlat,ilat,ilev,lev,lh)
   !     *                label ibuf.
   !
   implicit none
-  integer :: i
-  integer :: idat
   integer, intent(in) :: ilat
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
+  integer, intent(in) :: lon
+  integer, intent(in) :: nf
+  integer, intent(in) :: nlat
+  integer, intent(in) :: nlev
+  integer, dimension(8) :: kbuf
+  integer, intent(inout), dimension(8) :: ibuf !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(nlev) :: lh !< Variable description\f$[units]\f$
+  real, intent(in) :: g( (lon * ilat + 1) * nlev) !< Variable description\f$[units]\f$
+  !
+  integer :: i
+  integer :: idat
   integer :: intsize
   integer :: j
   integer :: jbuf
   integer :: jx
   integer :: l
-  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
-  integer, intent(in) :: lon
   integer :: lon1
   integer :: machine
-  integer, intent(in) :: nf
-  integer, intent(in) :: nlat
-  integer, intent(in) :: nlev
   integer, external :: nc4to8
   !
-  integer, intent(inout), dimension(8) :: ibuf !< Variable description\f$[units]\f$
-  integer, dimension(8) :: kbuf
-  integer, intent(in), dimension(nlev) :: lh !< Variable description\f$[units]\f$
 
   common /icom/ jbuf(8), idat(1)
   common /machtyp/ machine,intsize
@@ -98,7 +100,6 @@ subroutine wpkphs4(nf,g,nlev,ibuf,lon,nlat,ilat,ilev,lev,lh)
   integer*4 :: mpi_int_sz
   common /mpisize/ mpi_int_sz
 
-  real, intent(in) :: g( (lon * ilat + 1) * nlev) !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -149,8 +150,8 @@ subroutine wpkphs4(nf,g,nlev,ibuf,lon,nlat,ilat,ilev,lev,lh)
     endif
     !
     if (nnode > 1) then
-      call wrap_gather(g(jx) , sz,            my_int_type, &
-                       xbuf  , sz,            my_int_type, &
+      call wrap_gather(g(jx) , sz,            my_real_type, &
+                       xbuf  , sz,            my_real_type, &
                        master, agcm_commwrld, ierr)
     else
       xbuf(1:lon * nlat) = g(jx:jx + ilat * lon - 1)

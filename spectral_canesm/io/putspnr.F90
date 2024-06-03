@@ -72,9 +72,9 @@ subroutine putspnr(nf, g, la, lsrtotal, latotal, lmtotal, jbuf, ipiosw)
     !
     master =  0
     sz     =  la
-    call wrap_gather(g,      sz,            my_cmplx_type, &
-                     gll,    sz,            my_cmplx_type, &
-                     master, agcm_commwrld, ierr)
+    call mpi_gather(g,      sz,            my_cmplx_type, &
+                    gll,    sz,            my_cmplx_type, &
+                    master, agcm_commwrld, ierr)
 
     if (mynode == 0) then
 

@@ -9,6 +9,12 @@ include(ec_init)
 ec_git_version()           # Get version from git state
 ec_parse_manifest()
 
+# AVOID GIT TAG ERRORS .. this information gets compiled into the code for
+#   rpncomm and results in build failures if the _latest_ tag doesn't match
+#   a prescribed format..
+set(VERSION "0.0")
+set(STATE "")
+
 project(${NAME} VERSION ${VERSION} DESCRIPTION "${DESCRIPTION}") 
 set(PROJECT_VERSION ${VERSION}${STATE})
 set(rpncomm_VERSION ${PROJECT_VERSION} CACHE INTERNAL "rpncomm version" FORCE) # Needed for cascaded version identification

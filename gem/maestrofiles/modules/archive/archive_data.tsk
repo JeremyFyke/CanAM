@@ -1,0 +1,17 @@
+#!/bin/bash
+
+#############################################
+runyear=$(echo ${SEQ_SHORT_DATE} | cut -c1-4)
+
+job_start_year=${runyear}
+job_start_month=${run_start_month}
+job_stop_year=${runyear}
+job_stop_month=${run_stop_month}
+
+if (( archive_data_to_tape == 1 )); then
+### activate shell functions
+  source ${CANESM_REF_PATH}/CCCma_tools/tools/CanESM_shell_functions.sh
+
+### Archive yearly data on tape
+  source ${CANDIAG_SCRIPT_PATH}/archive_run_files.sh
+fi

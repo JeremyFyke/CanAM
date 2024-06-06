@@ -679,13 +679,7 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
 ! CTEM initializations
 !
      phys_arrays%fsnowrtl = 0.
-     phys_arrays%tcanortl = 0.
-     phys_arrays%tcansrtl = 0.
         phys_arrays%tartl = 0.
-      phys_arrays%ancgrtl = 0.
-      phys_arrays%ancsrtl = 0.
-     phys_arrays%rmlcgrtl = 0.
-     phys_arrays%rmlcsrtl = 0.
       phys_arrays%tbarrtl = 0.
      if (phys_options%agcm_classic) then
         phys_arrays%fsinacc       = 0.0      
@@ -708,6 +702,12 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
         phys_arrays%thiceacc      = 0.0     
         phys_arrays%qfcacc        = 0.0       
      else
+          phys_arrays%tcanortl = 0.
+          phys_arrays%tcansrtl = 0.
+           phys_arrays%ancgrtl = 0.
+           phys_arrays%ancsrtl = 0.
+          phys_arrays%rmlcgrtl = 0.
+          phys_arrays%rmlcsrtl = 0.
           phys_arrays%tbarcrtl = 0.
          phys_arrays%tbarcsrtl = 0.
           phys_arrays%tbargrtl = 0.

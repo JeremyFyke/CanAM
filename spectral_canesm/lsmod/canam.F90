@@ -1579,7 +1579,7 @@ program canam
   call calcns3(rns2la, lsr, mindex, lm, la)
   !
   ! * Calculate needed trignometric arrays and compute model geometries.
-  call compute_geom(ijpak, lon_coord, lat_coord, gauss_wgt, cell_area, &
+  call compute_geom(ijpak, lon_coord, lat_coord, gauss_wgt, &
                     cld, slda, wlda, wocslda, sla, wla, wocsla)
 
   call coordab (acg, bcg, ilev, sg , icoord, ptoit)
@@ -1772,13 +1772,7 @@ program canam
 !
           taptl = 0.
        fsnowptl = 0.
-       tcanoptl = 0.
-       tcansptl = 0.
         tbarptl = 0.
-        ancsptl = 0.
-        ancgptl = 0.
-       rmlcsptl = 0.
-       rmlcgptl = 0.
        
       if (phys_options%agcm_classic) then
          fsinaccptl       = 0.0
@@ -1801,6 +1795,13 @@ program canam
          thiceaccptl      = 0.0
          qfcaccptl        = 0.0
       else
+          tcanoptl = 0.
+          tcansptl = 0.
+           ancsptl = 0.
+           ancgptl = 0.
+          rmlcsptl = 0.
+          rmlcgptl = 0.
+          
          tbarcptl  = 0.
          tbarcsptl = 0.
          tbargptl  = 0.
@@ -1869,7 +1870,7 @@ program canam
 !    if (agcm_options%use_canam_32bit) then
       rflndpak8(1:ijpakx) = rflndpak(1:ijpakx)
       call coupler_atm_init(                                               &
-                  int(lonsl,kind=8),int(nlat,kind=8),int(ilat,kind=8),     &
+                  int(lonsl,kind=8),int(nlat,kind=8),int(ilat,kind=8),int(nlatx,kind=8), &
                   int(ijpak,kind=8),int(kstart,kind=8),int(ksteps,kind=8), &
                   int(kount,kind=8),int(kfinal,kind=8),real(delt,kind=8),  &
                   rflndpak8,earth_radius,                                  &
@@ -1878,7 +1879,7 @@ program canam
                   logical(agcm_options%agcm_river_routing,kind=4))
 
 !    else
-!      call coupler_atm_init(lonsl,nlat,ilat,ijpak,kstart,ksteps, &
+!      call coupler_atm_init(lonsl,nlat,ilat,nlatx,ijpak,kstart,ksteps, &
 !                            kount,kfinal,delt,rflndpak,earth_radius, &
 !                            lon_coord,lat_coord,gauss_wgt,cell_area, &
 !                            agcm_options%biogeochem,agcm_options%agcm_river_routing)
@@ -3262,7 +3263,7 @@ program canam
                           lat1x,lon1x,lat2x,lon2x,lat3x,lon3x, &
                           lat4x,lon4x,lat5x,lon5x,lat6x,lon6x, &
                           lat7x,lon7x,gc, &
-                          delt,isbeg,lonsl,lon1,nlat,real(cell_area, kind=4))
+                          delt,isbeg,lonsl,lon1,nlat,cell_area)
 !       
 !           * enforce cyclic conditions on river_routing variables.
 !       
@@ -3398,9 +3399,8 @@ program canam
                             real(rainspal,kind=8),real(snowspal,kind=8),real(bwgopal,kind=8), &
                             real(bwgipal,kind=8), &
                             int(ntrac,kind=8),int(ijpak,kind=8), &
-                            int(lon1,kind=8),int(ilat,kind=8),int(nlat,kind=8),mynode, &
-                            int(luia,kind=8),int(khem,kind=8),int(npgg,kind=8), &
-                            int(k,kind=8),int(ngll,kind=8),int(ico2,kind=8))
+                            int(lon1,kind=8),int(ilat,kind=8),int(nlat,kind=8),int(nlatx,kind=8), &
+                            mynode,int(khem,kind=8),int(k,kind=8),int(ico2,kind=8))
 !      else
 !        call coupler_out(   ufspal,vfspal,ufsopal,vfsopal,ufsipal,vfsipal, &
 !                            rofopal,rivogrd, &
@@ -3408,8 +3408,8 @@ program canam
 !                            fsgopal,fsgipal,pmslpal,swapal,xsrfpal(1,ico2),slimpal, &
 !                            slimplw,slimpsh,slimplh,gtpax(1,iosic), &
 !                            hseapal,begopal,begipal,rainspal,snowspal,bwgopal,bwgipal, &
-!                            ntrac,ijpak,lon1,ilat,nlat,mynode, &
-!                            luia,khem,npgg,k,ngll,ico2)
+!                            ntrac,ijpak,lon1,ilat,nlat,nlatx, &
+!                            mynode,khem,k,ico2)
 !      end if
         
         call cpu_time(secm4)

@@ -521,7 +521,7 @@ module restart_mod
             n=indxna(nn)
             call name2(nam,'X0',n)
             ibuf(3) = nam
-            call rpkphs4(lu,tnap(1,itrlvs,nn),nalev, &
+            call rpkphs4(lu,tnap(:,itrlvs,nn),nalev, &
                     ibuf,lonsl,nlat,ilat,nalev+1, lh(itrlvs))
           end do
 !
@@ -529,7 +529,7 @@ module restart_mod
             n=indxna(nn)
             call name2(nam,'XM',n)
             ibuf(3) = nam
-            call rpkphs4(lu,tnam(1,itrlvs,nn),nalev, &
+            call rpkphs4(lu,tnam(:,itrlvs,nn),nalev, &
                     ibuf,lonsl,nlat,ilat,nalev+1, lh(itrlvs))
           end do
        end if
@@ -563,7 +563,7 @@ module restart_mod
             n=indxna(nn)
             call name2(nam,'X0',n)
             ibuf(3) = nam
-            call rpkphs4(lu,tnap(1,itrlvs,nn),nalev, &
+            call rpkphs4(lu,tnap(:,itrlvs,nn),nalev, &
                     ibuf,lonsl,nlat,ilat,nalev+1, lh(itrlvs))
           end do
 !
@@ -571,7 +571,7 @@ module restart_mod
             n=indxna(nn)
             call name2(nam,'XM',n)
             ibuf(3) = nam
-            call rpkphs4(lu,tnam(1,itrlvs,nn),nalev, &
+            call rpkphs4(lu,tnam(:,itrlvs,nn),nalev, &
                     ibuf,lonsl,nlat,ilat,nalev+1, lh(itrlvs))
           end do
        end if
@@ -733,11 +733,11 @@ module restart_mod
           do n=1,im
             call name2(nam,'XLM',n)
             ibuf(3) = nam
-            call rpkphs4(lu, xlmpat(1,1,n),ilev,ibuf,lonsl,nlat,ilat,lev,lh)
+            call rpkphs4(lu, xlmpat(:,:,n),ilev,ibuf,lonsl,nlat,ilat,lev,lh)
           
 !            call name2(nam,'TKE',n)
 !            ibuf(3) = nam
-!            call rpkphs4(lu, tkempat(1,1,n),ilev,ibuf,lonsl,nlat,ilat,lev,lh)
+!            call rpkphs4(lu, tkempat(:,:,n),ilev,ibuf,lonsl,nlat,ilat,lev,lh)
           end do
        end if
     end if
@@ -1180,13 +1180,13 @@ module restart_mod
       do n=1,nsfcem
         call name2(nam,'SE',n)
         ibuf(3) = nam
-        call rpkphs4(lu,sfempak(1,n),  1,ibuf,lonsl,nlat,ilat, lev,lh)
+        call rpkphs4(lu,sfempak(:,n),  1,ibuf,lonsl,nlat,ilat, lev,lh)
       enddo
 
       do n=1,nsfcem
         call name2(nam,'SL',n)
         ibuf(3) = nam
-        call rpkphs4(lu,sfempal(1,n),  1,ibuf,lonsl,nlat,ilat, lev,lh)
+        call rpkphs4(lu,sfempal(:,n),  1,ibuf,lonsl,nlat,ilat, lev,lh)
       enddo
 
       ibuf(3) = nc4to8("ACEK")
@@ -1340,7 +1340,7 @@ module restart_mod
          end if
       end if
       ibuf(3)=nam
-      call rpkphs4(lu,sfrcpal(1,1,n),ilev,ibuf,lonsl,nlat,ilat,lev,lh)
+      call rpkphs4(lu,sfrcpal(:,:,n),ilev,ibuf,lonsl,nlat,ilat,lev,lh)
     end do ntrac_loop2
 
     if (phys_options%carbon .and. (.not. phys_options%specified_co2) ) then
@@ -1460,11 +1460,11 @@ module restart_mod
          end if
       end if
       ibuf(3)=nam
-      call rpkphs4(lu,xwf0pal(1,1,n),ilev,ibuf,lonsl,nlat,ilat,lev,lh)
+      call rpkphs4(lu,xwf0pal(:,:,n),ilev,ibuf,lonsl,nlat,ilat,lev,lh)
 
       call name2(nam,'WM',n)
       ibuf(3)=nam
-      call rpkphs4(lu,xwfmpal(1,1,n),ilev,ibuf,lonsl,nlat,ilat,lev,lh)
+      call rpkphs4(lu,xwfmpal(:,:,n),ilev,ibuf,lonsl,nlat,ilat,lev,lh)
 
     end do ntrac_loop3
     !
@@ -1580,32 +1580,32 @@ module restart_mod
 
              write(vnam,'(A3,I1)') "SWE",IB
              ibuf(3) =  nc4to8(vnam)
-             call rpkphs4(lu,sw_ext_sa_pak(1,1,ib),levsa,ibuf,lonsz, &
+             call rpkphs4(lu,sw_ext_sa_pak(:,:,ib),levsa,ibuf,lonsz, &
                      nlat,ilat,lev,lsa)
 
              write(vnam,'(A3,I1)') "SLE",IB
              ibuf(3) =  nc4to8(vnam)
-             call rpkphs4(lu,sw_ext_sa_pal(1,1,ib),levsa,ibuf,lonsz, &
+             call rpkphs4(lu,sw_ext_sa_pal(:,:,ib),levsa,ibuf,lonsz, &
                      nlat,ilat,lev,lsa)
 
              write(vnam,'(A3,I1)') "SWS",IB
              ibuf(3) =  nc4to8(vnam)
-             call rpkphs4(lu,sw_ssa_sa_pak(1,1,ib),levsa,ibuf,lonsz, &
+             call rpkphs4(lu,sw_ssa_sa_pak(:,:,ib),levsa,ibuf,lonsz, &
                      nlat,ilat,lev,lsa)
 
              write(vnam,'(A3,I1)') "SLS",IB
              ibuf(3) =  nc4to8(vnam)
-             call rpkphs4(lu,sw_ssa_sa_pal(1,1,ib),levsa,ibuf,lonsz, &
+             call rpkphs4(lu,sw_ssa_sa_pal(:,:,ib),levsa,ibuf,lonsz, &
                      nlat,ilat,lev,lsa)
 
              write(vnam,'(A3,I1)') "SWG",IB
              ibuf(3) =  nc4to8(vnam)
-             call rpkphs4(lu,sw_g_sa_pak(1,1,ib),levsa,ibuf,lonsz, &
+             call rpkphs4(lu,sw_g_sa_pak(:,:,ib),levsa,ibuf,lonsz, &
                      nlat,ilat,lev,lsa)
 
              write(vnam,'(A3,I1)') "SLG",IB
              ibuf(3) =  nc4to8(vnam)
-             call rpkphs4(lu,sw_g_sa_pal(1,1,ib),levsa,ibuf,lonsz, &
+             call rpkphs4(lu,sw_g_sa_pal(:,:,ib),levsa,ibuf,lonsz, &
                      nlat,ilat,lev,lsa)
 
             end do ! ib
@@ -1614,32 +1614,32 @@ module restart_mod
 
              write(vnam,'(A3,I1)') "LWE",IB
              ibuf(3) =  nc4to8(vnam)
-             call rpkphs4(lu,lw_ext_sa_pak(1,1,ib),levsa,ibuf,lonsz, &
+             call rpkphs4(lu,lw_ext_sa_pak(:,:,ib),levsa,ibuf,lonsz, &
                      nlat,ilat,lev,lsa)
 
              write(vnam,'(A3,I1)') "LLE",IB
              ibuf(3) =  nc4to8(vnam)
-             call rpkphs4(lu,lw_ext_sa_pal(1,1,ib),levsa,ibuf,lonsz, &
+             call rpkphs4(lu,lw_ext_sa_pal(:,:,ib),levsa,ibuf,lonsz, &
                      nlat,ilat,lev,lsa)
 
              write(vnam,'(A3,I1)') "LWS",IB
              ibuf(3) =  nc4to8(vnam)
-             call rpkphs4(lu,lw_ssa_sa_pak(1,1,ib),levsa,ibuf,lonsz, &
+             call rpkphs4(lu,lw_ssa_sa_pak(:,:,ib),levsa,ibuf,lonsz, &
                      nlat,ilat,lev,lsa)
 
              write(vnam,'(A3,I1)') "LLS",IB
              ibuf(3) =  nc4to8(vnam)
-             call rpkphs4(lu,lw_ssa_sa_pal(1,1,ib),levsa,ibuf,lonsz, &
+             call rpkphs4(lu,lw_ssa_sa_pal(:,:,ib),levsa,ibuf,lonsz, &
                      nlat,ilat,lev,lsa)
 
              write(vnam,'(A3,I1)') "LWG",IB
              ibuf(3) =  nc4to8(vnam)
-             call rpkphs4(lu,lw_g_sa_pak(1,1,ib),levsa,ibuf,lonsz, &
+             call rpkphs4(lu,lw_g_sa_pak(:,:,ib),levsa,ibuf,lonsz, &
                      nlat,ilat,lev,lsa)
 
              write(vnam,'(A3,I1)') "LLG",IB
              ibuf(3) =  nc4to8(vnam)
-             call rpkphs4(lu,lw_g_sa_pal(1,1,ib),levsa,ibuf,lonsz, &
+             call rpkphs4(lu,lw_g_sa_pal(:,:,ib),levsa,ibuf,lonsz, &
                      nlat,ilat,lev,lsa)
 
             end do ! ib
@@ -1805,12 +1805,12 @@ module restart_mod
           do kx=1,kextt
             write(vnam, '(A3,I1)') "OED", kx
             ibuf(3) =  nc4to8(vnam)
-            call rpkphs4(lu,oednpak(1,1,kx),ilev,ibuf,lonsl,nlat,ilat, &
+            call rpkphs4(lu,oednpak(:,:,kx),ilev,ibuf,lonsl,nlat,ilat, &
                                                    lev,lh)
 
             write(vnam, '(A3,I1)') "OER", kx
             ibuf(3) =  nc4to8(vnam)
-            call rpkphs4(lu,oercpak(1,1,kx),ilev,ibuf,lonsl,nlat,ilat, &
+            call rpkphs4(lu,oercpak(:,:,kx),ilev,ibuf,lonsl,nlat,ilat, &
                                                    lev,lh)
           end do
 
@@ -1832,17 +1832,17 @@ module restart_mod
           do kx=1,kextt
             write(vnam, '(A3,I1)') "DEV", kx
             ibuf(3) =  nc4to8(vnam)
-            call rpkphs4(lu,devbpak(1,1,kx),ilev,ibuf,lonsl,nlat,ilat, &
+            call rpkphs4(lu,devbpak(:,:,kx),ilev,ibuf,lonsl,nlat,ilat, &
                                                    lev,lh)
 
             write(vnam, '(A3,I1)') "DEM", kx
             ibuf(3) =  nc4to8(vnam)
-            call rpkphs4(lu,dembpak(1,1,kx),ilev,ibuf,lonsl,nlat,ilat, &
+            call rpkphs4(lu,dembpak(:,:,kx),ilev,ibuf,lonsl,nlat,ilat, &
                                                    lev,lh)
 
             write(vnam, '(A3,I1)') "DEC", kx
             ibuf(3) =  nc4to8(vnam)
-            call rpkphs4(lu,decbpak(1,1,kx),ilev,ibuf,lonsl,nlat,ilat, &
+            call rpkphs4(lu,decbpak(:,:,kx),ilev,ibuf,lonsl,nlat,ilat, &
                                                    lev,lh)
           end do
 
@@ -1858,17 +1858,17 @@ module restart_mod
           do kx=1,kextt
             write(vnam, '(A3,I1)') "REV", kx
             ibuf(3) =  nc4to8(vnam)
-            call rpkphs4(lu,revbpak(1,1,kx),ilev,ibuf,lonsl,nlat,ilat, &
+            call rpkphs4(lu,revbpak(:,:,kx),ilev,ibuf,lonsl,nlat,ilat, &
                                                    lev,lh)
 
             write(vnam, '(A3,I1)') "REM", kx
             ibuf(3) =  nc4to8(vnam)
-            call rpkphs4(lu,rembpak(1,1,kx),ilev,ibuf,lonsl,nlat,ilat, &
+            call rpkphs4(lu,rembpak(:,:,kx),ilev,ibuf,lonsl,nlat,ilat, &
                                                    lev,lh)
 
             write(vnam, '(A3,I1)') "REC", kx
             ibuf(3) =  nc4to8(vnam)
-            call rpkphs4(lu,recbpak(1,1,kx),ilev,ibuf,lonsl,nlat,ilat, &
+            call rpkphs4(lu,recbpak(:,:,kx),ilev,ibuf,lonsl,nlat,ilat, &
                                                    lev,lh)
           end do
 

@@ -659,11 +659,11 @@
       call putgg(xtpfpam(1,n), lon1, ilat, khem, npgg, k, nupr, nam, 1)
       call name2(nam,'VT',n)
       call putgg(xtptpam(1,n), lon1, ilat, khem, npgg, k, nupr, nam, 1)
-      call pkzeros2(xtvipam(1,n),ijpak,   1)
-      call pkzeros2(xtphpam(1,n),ijpak,   1)
-      call pkzeros2(xtpfpam(1,n),ijpak,   1)
-      call pkzeros2(xtptpam(1,n),ijpak,   1)
     end do
+    xtvipam = 0.0
+    xtphpam = 0.0
+    xtpfpam = 0.0
+    xtptpam = 0.0
   end if
   !
   !     * save accumulated fields on file nupr every israd steps, if
@@ -879,9 +879,9 @@
       call name2(nam,'VI',n)
       call putgg(xtvipak(1,n), lon1, ilat, khem, npgg, k, nupr, nam, 1)
       !
-      call pkzeros2(xfspak (1,n),ijpak,   1)
-      call pkzeros2(xsrfpak(1,n),ijpak,   1)
-      call pkzeros2(xtvipak(1,n),ijpak,   1)
+      xfspak  = 0.0
+      xsrfpak = 0.0
+      xtvipak = 0.0
     end do ! loop 534
     do l=1,ilev
       call putgg(altipak(1,l), lon1, ilat, khem, npgg, k, nupr, nc4to8("ALTI"), lh(l))
@@ -1454,22 +1454,22 @@
           call pkzeros2(rsm2pak,ijpak,ilev)
           call pkzeros2(rsn3pak,ijpak,ilev)
           call pkzeros2(rsm3pak,ijpak,ilev)
-          do isf=1,isdnum
-            call pkzeros2(sdnupak(1,1,isf),ijpak,ilev)
-            call pkzeros2(sdmapak(1,1,isf),ijpak,ilev)
-            call pkzeros2(sdacpak(1,1,isf),ijpak,ilev)
-            call pkzeros2(sdcopak(1,1,isf),ijpak,ilev)
-            call pkzeros2(sssnpak(1,1,isf),ijpak,ilev)
-            call pkzeros2(smdnpak(1,1,isf),ijpak,ilev)
-            call pkzeros2(sianpak(1,1,isf),ijpak,ilev)
-            call pkzeros2(sssmpak(1,1,isf),ijpak,ilev)
-            call pkzeros2(smdmpak(1,1,isf),ijpak,ilev)
-            call pkzeros2(sewmpak(1,1,isf),ijpak,ilev)
-            call pkzeros2(ssumpak(1,1,isf),ijpak,ilev)
-            call pkzeros2(socmpak(1,1,isf),ijpak,ilev)
-            call pkzeros2(sbcmpak(1,1,isf),ijpak,ilev)
-            call pkzeros2(siwmpak(1,1,isf),ijpak,ilev)
-          end do
+          
+          sdnupak = 0.0
+          sdmapak = 0.0
+          sdacpak = 0.0
+          sdcopak = 0.0
+          sssnpak = 0.0
+          smdnpak = 0.0
+          sianpak = 0.0
+          sssmpak = 0.0
+          smdmpak = 0.0
+          sewmpak = 0.0
+          ssumpak = 0.0
+          socmpak = 0.0
+          sbcmpak = 0.0
+          siwmpak = 0.0
+          
 !          do isf=1,isdiag
 !            call pkzeros2(sdvlpak(1,isf),ijpak,   1)
 !          end do
@@ -1504,16 +1504,15 @@
 !
           call pkzeros2(defapak,ijpak,   1)
           call pkzeros2(defcpak,ijpak,   1)
-          do isf=1,isdust
-            call pkzeros2(dmacpak(1,isf),ijpak,   1)
-            call pkzeros2(dmcopak(1,isf),ijpak,   1)
-            call pkzeros2(dnacpak(1,isf),ijpak,   1)
-            call pkzeros2(dncopak(1,isf),ijpak,   1)
-          end do
-          do isf=1,isdiag
-            call pkzeros2(defxpak(1,isf),ijpak,   1)
-            call pkzeros2(defnpak(1,isf),ijpak,   1)
-          end do
+          
+          dmacpak = 0.0
+          dmcopak = 0.0
+          dnacpak = 0.0
+          dncopak = 0.0
+                  
+          defxpak = 0.0
+          defnpak = 0.0
+          
       end if
     end if
 
@@ -1766,7 +1765,7 @@
                 do it = 1, 7    ! ntaucld
                    call putgg(o_clisccp(1,it,ip), lon1, ilat,khem,npgg, &
                               k,nupr, nc4to8("ICTP"),n)
-                   call pkzeros2(o_clisccp(1,it,ip),ijpak,1)
+                   o_clisccp(:,it,ip) = 0.0
                    n = n + 1
                 end do ! it
              end do ! ip
@@ -2838,16 +2837,16 @@
          end do ! l
 
          rdtpam_r(:,:,nrf) = rdtpak_r(:,:,nrf)
-         call pkzeros2(rdtpak_r(1,1,nrf),ijpak,ilev)
-         call pkzeros2(fsaupak_r(1,1,nrf),ijpak,ilev+2)
-         call pkzeros2(fsadpak_r(1,1,nrf),ijpak,ilev+2)
-         call pkzeros2(flaupak_r(1,1,nrf),ijpak,ilev+2)
-         call pkzeros2(fladpak_r(1,1,nrf),ijpak,ilev+2)
-         call pkzeros2(fscupak_r(1,1,nrf),ijpak,ilev+2)
-         call pkzeros2(fscdpak_r(1,1,nrf),ijpak,ilev+2)
-         call pkzeros2(flcupak_r(1,1,nrf),ijpak,ilev+2)
-         call pkzeros2(flcdpak_r(1,1,nrf),ijpak,ilev+2)
        end do ! nrf
+       rdtpak_r  = 0.0
+       fsaupak_r = 0.0
+       fsadpak_r = 0.0
+       flaupak_r = 0.0
+       fladpak_r = 0.0
+       fscupak_r = 0.0
+       fscdpak_r = 0.0
+       flcupak_r = 0.0
+       flcdpak_r = 0.0
 
      end if
 
@@ -3064,10 +3063,10 @@
                       nam, lh(l))
            end do
 
-           call pkzeros2(xaddpak(1,1,n),ijpak,   2)
-           call pkzeros2(xtphpak(1,1,n),ijpak,   2)
-           call pkzeros2(xtpfpak(1,1,n),ijpak,ilev)
         end do
+        xaddpak = 0.0
+        xtphpak = 0.0
+        xtpfpak = 0.0
      end if
 
      if (phys_diag%xprhs) then
@@ -3078,8 +3077,8 @@
                       nam, lh(l))
            end do
 
-           call pkzeros2(xtppak(1,1,n),ijpak,ilev)
         end do
+        xtppak = 0.0
      end if
 
      if (phys_diag%xprhsc) then
@@ -3102,11 +3101,11 @@
                       nam, lh(l))
            end do
 
-           call pkzeros2(xtpvpak(1,1,n),ijpak,ilev)
-           call pkzeros2(xtpmpak(1,1,n),ijpak,ilev)
-           call pkzeros2(xtpcpak(1,1,n),ijpak,ilev)
-           call pkzeros2(xtpppak(1,1,n),ijpak,ilev)
         end do
+        xtpvpak = 0.0
+        xtpmpak = 0.0
+        xtpcpak = 0.0
+        xtpppak = 0.0
      end if
 
      do n=1,ntrac
@@ -3117,7 +3116,7 @@
               call putgg(x01pak(1,l,n), lon1, ilat, khem, npgg, k, nutd, &
                       nam, lh(l))
            end do
-           call pkzeros2(x01pak(1,1,n),ijpak,ilev)
+           x01pak(:,:,n) = 0.0
         end if
 
         if (phys_diag%x02) then
@@ -3126,7 +3125,7 @@
               call putgg(x02pak(1,l,n), lon1, ilat, khem, npgg, k, nutd, &
                       nam, lh(l))
            end do
-           call pkzeros2(x02pak(1,1,n),ijpak,ilev)
+           x02pak(:,:,n) = 0.0
         end if
 
         if (phys_diag%x03) then
@@ -3135,7 +3134,7 @@
               call putgg(x03pak(1,l,n), lon1, ilat, khem, npgg, k, nutd, &
                       nam, lh(l))
            end do
-           call pkzeros2(x03pak(1,1,n),ijpak,ilev)
+           x03pak(:,:,n) = 0.0
         end if
 
         if (phys_diag%x04) then
@@ -3144,7 +3143,7 @@
               call putgg(x04pak(1,l,n), lon1, ilat, khem, npgg, k, nutd, &
                       nam, lh(l))
            end do
-           call pkzeros2(x04pak(1,1,n),ijpak,ilev)
+           x04pak(:,:,n) = 0.0
         end if
 
         if (phys_diag%x05) then
@@ -3153,7 +3152,7 @@
               call putgg(x05pak(1,l,n), lon1, ilat, khem, npgg, k, nutd, &
                       nam, lh(l))
            end do
-           call pkzeros2(x05pak(1,1,n),ijpak,ilev)
+           x05pak(:,:,n) = 0.0
         end if
 
         if (phys_diag%x06) then
@@ -3162,7 +3161,7 @@
               call putgg(x06pak(1,l,n), lon1, ilat, khem, npgg, k, nutd, &
                       nam, lh(l))
            end do
-           call pkzeros2(x06pak(1,1,n),ijpak,ilev)
+           x06pak(:,:,n) = 0.0
         end if
 
         if (phys_diag%x07) then
@@ -3171,7 +3170,7 @@
               call putgg(x07pak(1,l,n), lon1, ilat, khem, npgg, k, nutd, &
                       nam, lh(l))
            end do
-           call pkzeros2(x07pak(1,1,n),ijpak,ilev)
+           x07pak(:,:,n) = 0.0
         end if
 
         if (phys_diag%x08) then
@@ -3180,7 +3179,7 @@
               call putgg(x08pak(1,l,n), lon1, ilat, khem, npgg, k, nutd, &
                       nam, lh(l))
            end do
-           call pkzeros2(x08pak(1,1,n),ijpak,ilev)
+           x08pak(:,:,n) = 0.0
         end if
 
         if (phys_diag%x09) then
@@ -3189,7 +3188,7 @@
               call putgg(x09pak(1,l,n), lon1, ilat, khem, npgg, k, nutd, &
                       nam, lh(l))
            end do
-           call pkzeros2(x09pak(1,1,n),ijpak,ilev)
+           x09pak(:,:,n) = 0.0
         end if
 
      end do

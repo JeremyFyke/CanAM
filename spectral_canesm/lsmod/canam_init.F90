@@ -662,12 +662,10 @@
 
   sfrcpal = 1.
     !
-  do n = 1,ntrac
-    call pkzeros2(xsrfpal(1,n)  ,ijpak,   1)
-    call pkzeros2(xwf0pal(1,1,n),ijpak,ilev)
-    call pkzeros2(xwfmpal(1,1,n),ijpak,ilev)
+  xsrfpal = 0.0
+  xwf0pal = 0.0
+  xwfmpal = 0.0
     !
-  end do
   if (phys_options%pla .and. phys_options%pam) then
       call pkzeros2(ssldpak,ijpak,ilev)
       call pkzeros2(resspak,ijpak,ilev)
@@ -698,18 +696,14 @@
       call pkzeros2(svmbpak,ijpak,ilev)
       call pkzeros2(svcbpak,ijpak,ilev)
       devbpak = yna
-      do isf = 1,kextt
-        call pkzeros2(dembpak(1,1,isf),ijpak,ilev)
-        call pkzeros2(decbpak(1,1,isf),ijpak,ilev)
-      end do
+      dembpak = 0.0
+      decbpak = 0.0
       divbpak = yna
       call pkzeros2(dimbpak,ijpak,ilev)
       call pkzeros2(dicbpak,ijpak,ilev)
       revbpak = yna
-      do isf = 1,kextt
-        call pkzeros2(rembpak(1,1,isf),ijpak,ilev)
-        call pkzeros2(recbpak(1,1,isf),ijpak,ilev)
-      end do
+      rembpak = 0.0
+      recbpak = 0.0
       rivbpak = yna
       call pkzeros2(rimbpak,ijpak,ilev)
       call pkzeros2(ricbpak,ijpak,ilev)

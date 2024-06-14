@@ -69,6 +69,8 @@ contains
 
     use sdet_mod, only : rrsq
 
+    use psizes_19, only : lev1
+    
     implicit none
 
     ! input
@@ -263,9 +265,6 @@ contains
     integer :: isvaodl
 
     real, dimension(cfg%ilev) :: temp_profile
-
-    integer :: lev1
-    common /itoplw/ lev1
 
     il1 = 1
     il2 = 1
@@ -485,7 +484,7 @@ contains
                    shtjl, tfrowl, shjl, delpl, dzl, unotndl, ozphsl,            & ! input
                    qcl, co2roxl, ch4roxl, n2oroxl,                              &
                    f11roxl, f12roxl, f113roxl, f114roxl,                        &
-                   ccldl, anul, etal, cfg%mam,                                 &
+                   ccldl, anul, etal, cfg%mam,                                  &
                    salbroll, csalroll, pressgl, gtrowl, oztopl, cszrowl,        &
                    solv, vstau, vsssa, vsg, vsabs,                              &
                    exta, exoma, exomga, fa, absa,                               & ! input
@@ -528,6 +527,8 @@ contains
 
     use sdet_mod, only : rrsq
 
+    use psizes_19, only : lev1
+    
     implicit none
 
     ! input
@@ -562,9 +563,6 @@ contains
     real, dimension(cfg%ilg,cfg%ilev,nbl) :: vsabs !< thermal stratospheric aerosol absorptance \f$[m^2/gram]\f$
 
     real, dimension(cfg%ilev) :: temp_profile
-
-    integer :: lev1
-    common /itoplw/ lev1
 
     ! Determine if solar and thermal radiative transfer should be done
     if (any(cszrow > r_zero)) then

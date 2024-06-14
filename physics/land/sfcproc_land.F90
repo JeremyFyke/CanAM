@@ -4,19 +4,19 @@
 !! @author Routine author name(s)
 !
 
-  subroutine sfcproc_land(pa, hfsrol, hflrol, qfsrol, cdmrot, cdhrot,                  &
-                          z0_momentum_rot, z0_heat_rot, qgrot,                         &
-                          qgrow, cdhrow, cdmrow, efrow, fcrol, fgrol, fcsrol, fgsrol,  &
-                          sfctrow, sfctdrow, sfcqrow, sfcurow, sfcvrow, sfchrow, znrol,&
-                          hmfnrol, ulrow, vlrow, vmodl, vmodsbs, ustarbs, gustrol,     &
-                          smltrol, gtrowbs, gtrowl, snorowl, co2row, bsfrac, smfrac,   &
-                          prerow, fcanrow, tarow, qarow, zrfmrow, zrfhrow, presrow,    &
-                          radj, arearow, dlonrow, depbrox, vddprox, vdsfrox,           &
-                          zdmrow,  zdhrow, vpdrow, tadprow, padrrow, rhoarow,          &
-                          rhsirow, rpcprow, trpcrow, spcprow, tspcrow, fnrol, cdml,    &
-                          lfsdbrot, lfsfbrot, lfssbrot, asvdrot, asidrot,              &
-                          kstart, kount, gmt, delt, iday, il1, il2, jlat,              &
-                          islfd, izref, ials, savebeg, saverad, save3hr,               &
+  subroutine sfcproc_land(pa, hfsrol, hflrol, qfsrol, cdmrot, cdhrot,                 &
+                          z0_momentum_rot, z0_heat_rot, qgrot,                        &
+                          qgrow, cdhrow, cdmrow, fcrol, fgrol, fcsrol, fgsrol, znrol, &
+                          sfctrow, sfctdrow, sfcqrow, sfcurow, sfcvrow, sfchrow,      &
+                          hmfnrol, ulrow, vlrow, vmodl, vmodsbs, ustarbs, gustrol,    &
+                          smltrol, gtrowbs, gtrowl, snorowl, co2row, bsfrac, smfrac,  &
+                          fcanrow, tarow, qarow, zrfmrow, zrfhrow, presrow,           &
+                          radj, arearow, dlonrow, depbrox, vddprox, vdsfrox,          &
+                          zdmrow,  zdhrow, vpdrow, tadprow, padrrow, rhoarow,         &
+                          rhsirow, rpcprow, trpcrow, spcprow, tspcrow, fnrol, cdml,   &
+                          lfsdbrot, lfsfbrot, lfssbrot, asvdrot, asidrot,             &
+                          kstart, kount, gmt, delt, iday, il1, il2, jlat,             &
+                          islfd, izref, ials, savebeg, saverad, save3hr,              &
                           zsnmin, zsnmax1, zsnmax2, reff0)
   !
   use agcm_types_mod,   only: phys_arrays_type
@@ -72,7 +72,6 @@
   real, intent(in),    dimension(ilg)  :: qarow !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg)  :: zrfmrow !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg)  :: zrfhrow !< Variable description\f$[units]\f$
-  real, intent(in),    dimension(ilg)  :: prerow !<
   real, intent(in),    dimension(ilg)  :: presrow !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg)  :: vpdrow !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg)  :: tadprow !< Variable description\f$[units]\f$
@@ -94,7 +93,6 @@
   real, intent(out), dimension(ilg) :: qfsrol !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: cdhrow !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: cdmrow !< Variable description\f$[units]\f$
-  real, intent(out), dimension(ilg) :: efrow !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: qgrow !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: sfctrow !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: sfctdrow !< 2 m dew point temperature \f$[units]\f$
@@ -180,7 +178,7 @@
   !     *        over saverad or other saving intervals, since
   !     *        those are zeroed out after saving !
   !
-  cdhrow = 0.  ; cdmrow  = 0. ; efrow   = 0. ; hfsrol  = 0.  ; hflrol = 0.
+  cdhrow = 0.  ; cdmrow  = 0. ; hfsrol  = 0.  ; hflrol = 0.
   qfsrol = 0.  ; qgrow   = 0. ; smltrol = 0. ; znrol   = 0.
   sfctrow = 0. ; sfctdrow = 0. ; sfcurow = 0. ; sfcvrow = 0. ; sfcqrow = 0. ; 
   sfchrow = 0. ; fnrol = 0.   ; gtrowl  = 0. ; snorowl = 0. ; hmfnrol = 0.
@@ -229,7 +227,7 @@
   if (phys_options%agcm_classic) then
 
     call classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
-                           qgrot, qgrow, cdhrow, cdmrow, efrow,             &
+                           qgrot, qgrow, cdhrow, cdmrow,                    &
                            fcrol, fgrol, fcsrol, fgsrol,                    &
                            sfctrow, sfcqrow, sfcurow, sfcvrow, sfchrow,     &
                            znrol, hmfnrol, ilmorow, uerow,                  &
@@ -237,7 +235,7 @@
                            dlonrow, bsfrac, smfrac, gtrowl, snorowl, fnrol, &
                            vmodsbs, gtrowbs, ustarbs, cdml,                 &
                            fcanrow, lnz0row, tarow, qarow,                  &
-                           zrfmrow, zrfhrow, prerow, smltrol, presrow,      &
+                           zrfmrow, zrfhrow, smltrol, presrow,              &
                            radj, arearow, depbrox, zdmrow, zdhrow, zbldrow, &
                            vpdrow, tadprow, padrrow, rhoarow, rhsirow,      &
                            rpcprow, trpcrow, spcprow, tspcrow,              &
@@ -252,7 +250,7 @@
 
     call class_ctem(hfsrol, hflrol, qfsrol, pa%tfxrow, pa%qfxrow, pa%hfsrot,      &
                     cdmrot, cdhrot, z0_momentum_rot, z0_heat_rot, qgrot,          &
-                    pa%qfsrot, pa%hflrot, qgrow, cdhrow, cdmrow, efrow,           &
+                    pa%qfsrot, pa%hflrot, qgrow, cdhrow, cdmrow,                  &
                     pa%gsnorow, pa%rof3hrol, fcrol, fgrol, fcsrol, fgsrol,        &
                     sfctrow, sfctdrow, sfcqrow, sfcurow, sfcvrow, sfchrow,        &
                     pa%csalrol, pa%salbrol, pa%emisrow, pa%csalrot, pa%salbrot,   &
@@ -280,7 +278,7 @@
                     lc_isndrot, lc_igdrrot, ulrow, vlrow, vmodl, gustrol, co2row, &
                     dlonrow, bsfrac, smfrac, gtrowl, snorowl, fnrol, vmodsbs,     &
                     gtrowbs, ustarbs, cdml, fcanrow, lnz0row, tarow, qarow,       &
-                    zrfmrow, zrfhrow, prerow, pa%dpthrot, pa%drnrot, pa%tbasrot,  &
+                    zrfmrow, zrfhrow, pa%pcprol, pa%dpthrot, pa%drnrot, pa%tbasrot,  &
                     pa%fnrow, smltrol, pa%fsfrot, pa%fdlrot, pa%fsvrot, pa%fsirot, &
                     pa%fsgrot, pa%flgrot, pa%fvgrow, pa%fvnrow, pa%skygrow,       &
                     pa%skynrow, pa%cszrol, presrow, pa%drrow, pa%cldarol,         &

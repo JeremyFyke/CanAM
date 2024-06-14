@@ -58,6 +58,7 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
   !     *                e                b                e
   !     * sgb(5)=1. ////////////////////////////////////////////////// shb(5)=1.
   !     *
+  use psizes_19,   only : lev1
   use phys_consts, only : grav, rgas, cpres, hs, hv, pi, tvfa, t1s, vkc, vmin, &
                           rw1, rw2, rw3, ri1, ri2, ri3, eps1, eps2, rmos1
   use tracers_info_mod, only: modl_tracers, iiwc, ilwc
@@ -479,14 +480,9 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
   real      :: zblr !<
   real      :: ztp !<
   !
-  !     * common block scalars.
-  !
   !     * there must be no cloud within first "LEV1" layers for radiation
   !     * to work properly. this is defined in the "TOPLW" subroutine
   !     * called at the beginning of the model.
-  !
-  integer :: lev1 !<
-  common /itoplw/ lev1
   !
   !     * statement function to calculate saturation vapour pressure
   !     * over water or ice.

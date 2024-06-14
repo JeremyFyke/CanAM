@@ -10,11 +10,10 @@
  public :: convection
 
  contains
-
- subroutine convection(pa, throw, qrow, urow, vrow, xrow, pressg, tfrow, radj, prerow, &
-                       dpog, dshj, shj, sgj, shtj, sgbj, rain, snow, rainls, depbrol, &
-                       gustrol, utendcv, vtendcv, ozchm, hno3phs, nh3phs, nh4phs,     &
-                       il1, il2, delt, dtadv, jlat, kount, lstag,                     &
+ subroutine convection(pa, throw, qrow, urow, vrow, xrow, pressg, tfrow, dpog,    &
+                       dshj, shj, sgj, shtj, sgbj, rain, snow, rainls, depbrol,   &
+                       gustrol, utendcv, vtendcv, ozchm, hno3phs, nh3phs, nh4phs, &
+                       il1, il2, delt, dtadv, jlat, kount, lstag,                 &
                        saverad, save3hr, ishf, msg)
   use agcm_types_mod,   only : phys_arrays_type
   use agcm_types_mod,   only : phys_options
@@ -50,9 +49,8 @@
   real, intent(in)   , dimension(ilg,ilev+1)     :: tfrow !< Temperature at interface.
   real, intent(inout), dimension(ilg)            :: depbrol !<
   real, intent(out)  , dimension(ilg)            :: gustrol !<
-  real, intent(out)  , dimension(ilg)            :: prerow !<
   real, intent(out)  , dimension(ilg)            :: rain !<
-  real, intent(out)  , dimension(ilg)            :: snow !<
+  real, intent(inout), dimension(ilg)            :: snow !<
   real, intent(inout), dimension(ilg)            :: rainls !<
   real, intent(in)   , dimension(ilg,ilev)       :: ozchm !<
   real, intent(in)   , dimension(ilg,ilev)       :: hno3phs !<
@@ -70,6 +68,7 @@
   real, intent(in),    dimension(ilg,ilev)       :: dpog   !< Mass of air in grid cell area \f$[kg/m2]\f$
   !
   !
+  real,   dimension(ilg)            :: prerow !<
   real,   dimension(ilg)            :: raindc !<
   real,   dimension(ilg)            :: rainsc !<
   real,   dimension(ilg)            :: wstrol !<

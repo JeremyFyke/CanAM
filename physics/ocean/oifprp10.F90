@@ -3,9 +3,8 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine oifprp10(sno,evapf,qg,albs,dens, &   !output
-                          snow,gt,gc,ps,    &   ! input
-                          delt,ilg,iis,iif)
+subroutine oifprp10(sno, qg, albs, dens, &   !output
+                    snow, gt, gc, ps, delt, ilg, iis, iif) ! input
   !
   !     * feb 13/21 - m.lazare. pass in snow density and define to lim2
   !                       value when new snow falls.
@@ -28,7 +27,6 @@ subroutine oifprp10(sno,evapf,qg,albs,dens, &   !output
   !     * output or i/o fields:
   !
   real, intent(inout), dimension(ilg) :: sno    !< Variable description\f$[units]\f$
-  real, intent(out), dimension(ilg)   :: evapf  !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg)   :: qg     !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg)   :: albs   !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg)   :: dens   !<Variable description\f$[units]\f$
@@ -85,7 +83,7 @@ subroutine oifprp10(sno,evapf,qg,albs,dens, &   !output
     !       * ground evaporation efficiency.
     !       * =1. over open water and pack ice, gc=0.,1.
     !
-    evapf(i)=1.
+    ! evapf(i)=1.
     !
     !       * saturation specific humidity at ground temperature and pressure.
     !       * compute the fractional probability of water phase existing

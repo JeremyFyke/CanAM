@@ -6,11 +6,8 @@
 
 subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                        hfsrot, cdmrot, cdhrot, z0_momentum_rot, z0_heat_rot, &
-                       qgrot,  qfsrot, hflrot, &
-                       qgrow,  cdhrow, cdmrow, &
-                       efrow, gsnorow, &
-                       rof3hrol, &
-                       fcrol,   fgrol,   fcsrol,       fgsrol, &
+                       qgrot,  qfsrot, hflrot, qgrow,  cdhrow, cdmrow, &
+                       gsnorow, rof3hrol, fcrol, fgrol, fcsrol, fgsrol, &
                        sfctrow, sfctdrow, sfcqrow,sfcurow,sfcvrow,sfchrow, &
                        csalrol,salbrol,emisrow,csalrot,salbrot,emisrot, &
                        gtrot, snorot,  anrot,rhonrot, fnrot, &
@@ -327,7 +324,6 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(inout), dimension(ilg) :: qfxrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: petrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: garow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: efrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: qgrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: gsnorow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: sfctrow !< Variable description\f$[units]\f$
@@ -814,7 +810,6 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, dimension(ilgm) :: qfxgat !<
   real, dimension(ilgm) :: petgat !<
   real, dimension(ilgm) :: gagat !<
-  real, dimension(ilgm) :: efgat !<
   real, dimension(ilgm) :: qggat !<
   real, dimension(ilgm) :: alswgat !<
   real, dimension(ilgm) :: allwgat !<
@@ -1354,7 +1349,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
     !
     cdhgat=0.  ; cdmgat=0.  ; hfsgat=0.  ; tfxgat=0.  ; qfsgat=0.
     z0_momentum_gat=0.; z0_heat_gat=0.
-    qfxgat=0.  ; hflgat=0.  ; efgat=0.   ; qggat=0.
+    qfxgat=0.  ; hflgat=0.  ; qggat=0.
     sfctgat=0. ; sfctdgat = 0. ; sfcugat=0. ; sfcvgat=0. ; sfcqgat=0. ; sfchgat=0.
     zngat=0.   ; smltgat=0. ; fngat=0.   ; drgat=0.
     salbgat=0. ; csalgat=0. ; emisgat=0.
@@ -1723,7 +1718,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                  tpndcs, tpndgs, tsnocs, tsnogs, wsnocs, wsnogs, rhoscs, rhosgs, &
                  itctgat,cdhgat, cdmgat, z0_momentum_gat, z0_heat_gat, &
                  hfsgat, tfxgat, hflgat, qfsgat, &
-                 petgat, gagat,  efgat,  gtgat,  qggat, &
+                 petgat, gagat,  gtgat,  qggat, &
                  sfctgat, sfctdgat, sfcugat,sfcvgat,sfcqgat,sfchgat, &
                  gtrowbsgat,sfcubsgat,sfcvbsgat,ustarbsgat, &
                  fsgvgat,fsgngat,fsgggat,flgvgat,flgngat,flgggat, &
@@ -2153,11 +2148,20 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
 
     gcgat(1:nml)=-1.
 
-    where (zngat(1:nml)>zsnmin)
-      tzsgat(1:nml)=abs(-1./tcsngat(1:nml)*gsnogat(1:nml))
-    else where
-      tzsgat(1:nml)=0.0
-    end where
+    do k = 1, nml
+       if (zngat(k) > zsnmin) then
+       ! Update thermal properties
+          if (rhongat(k) < 156.0) then
+             tcsngat(k) = 0.234e-3*rhongat(k)+0.023
+          else
+             tcsngat(k) = 3.233e-6*rhongat(k)*rhongat(k)-1.01e-3* &
+                          rhongat(k)+0.138
+          end if
+          tzsgat(k)=abs(-1./tcsngat(k)*gsnogat(k))
+       else
+          tzsgat(k)=0.0
+       end if
+    end do
 
     gcmin=-1.5
     gcmax=-0.5
@@ -2310,7 +2314,6 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
       hflrol (ilmos(k)) = hflrol (ilmos(k)) + hflgat (k)*farea
       qfsrol (ilmos(k)) = qfsrol (ilmos(k)) + qfsgat (k)*farea
       qfxrow (ilmos(k)) = qfxrow (ilmos(k)) + qfxgat (k)*farea
-      efrow  (ilmos(k)) = efrow  (ilmos(k)) + efgat  (k)*farea
       qgrow  (ilmos(k)) = qgrow  (ilmos(k)) + qggat  (k)*farea
       sfctrow(ilmos(k)) = sfctrow(ilmos(k)) + sfctgat(k)*farea
       sfctdrow(ilmos(k)) = sfctdrow(ilmos(k)) + sfctdgat(k)*farea

@@ -148,7 +148,8 @@ module psizes_19
   !     * number of levels in ethz stratospheric aerosols dataset
   integer :: levsa = 1
 
-  !.....radiation
+  !.....radiation - Index of topmost layer for full l/w radiation.
+  integer :: lev1 = 1
 
   !     * number of spectral intervals in shortwave radiation code
   integer, parameter :: nbs = 4

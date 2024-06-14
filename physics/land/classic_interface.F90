@@ -4,7 +4,7 @@
 !! @author E. Chan
 !
 subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
-                             qgrot, qgrow, cdhrow, cdmrow, efrow,             &
+                             qgrot, qgrow, cdhrow, cdmrow,                    &
                              fcrol, fgrol, fcsrol, fgsrol,                    &
                              sfctrow, sfcqrow, sfcurow, sfcvrow, sfchrow,     &
                              znrol, hmfnrol, ilmorow, uerow,                  &
@@ -12,7 +12,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
                              dlonrow, bsfrac, smfrac, gtrowl, snorowl, fnrol, &
                              vmodsbs, gtrowbs, ustarbs, cdml,                 &
                              fcanrow, lnz0row, tarow, qarow,                  & 
-                             zrfmrow, zrfhrow, prerow, smltrol, presrow,      & 
+                             zrfmrow, zrfhrow, smltrol, presrow,              & 
                              radj, arearow, depbrow, zdmrow, zdhrow, zbldrow, &
                              vpdrow, tadprow, padrrow, rhoarow, rhsirow,      &
                              rpcprow, trpcrow, spcprow, tspcrow,              &
@@ -90,7 +90,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   real, intent(in), dimension(ilg) :: tarow   !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: qarow   !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: presrow !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: prerow  !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: dlonrow !< Variable description\f$[units]\f$
 
   real, intent(in), dimension(ilg) :: vmodl   !< Variable description\f$[units]\f$
@@ -125,7 +124,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   real, intent(inout), dimension(ilg) :: hfsrol  !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: hflrol  !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: qfsrol  !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: efrow   !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: qgrow   !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: sfctrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: sfcurow !< Variable description\f$[units]\f$
@@ -378,7 +376,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   
     clr%tarow(il1:il2)   = tarow(il1:il2)                         !< real, dimension(:) : 
     clr%qarow(il1:il2)   = qarow(il1:il2)                         !< real, dimension(:) : 
-    clr%prerow(il1:il2)  = prerow(il1:il2)                        !< real, dimension(:) : surface precipitation rate \f$[kg m^{-2} s^{-1} ]\f$ 
+    clr%prerow(il1:il2)  = pa%pcprol(il1:il2)                     !< real, dimension(:) : total surface precipitation rate \f$[kg m^{-2} s^{-1} ]\f$ 
     clr%presrow(il1:il2) = presrow(il1:il2)                       !< real, dimension(:) : 
     clr%radjrow(il1:il2) = radj(il1:il2)                          !< real, dimension(:) : latitude of grid cell (positive north of equator) [rad] 
     
@@ -505,9 +503,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     !vrot%wetfrac_pres = pa%wetfrot                   !< real, dimension(:,:) : 
     vrot%slopefrac    = pa%wetsrot                    !< real, dimension(:,:,:) : 
    
-    ! FLAG: is this needed -- CLASSIC doesn't appear to use it for input?
-    vrot%nbp =     pa%fcolrot                         !< real, dimension(:,:) : 
-   
     vrot%rothrlos = pa%roothrot                       !< real, dimension(:,:,:) : 
    
     vrot%alvsctm(il1:il2,:,:) = pa%calvcrot(il1:il2,:,:)          !< real, dimension(:,:,:) : 
@@ -596,9 +591,9 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       vgat%fsinacc_gat(k)          = pa%fsinacc(ilk,jlk)
       vgat%flinacc_gat(k)          = pa%flinacc(ilk,jlk)
       vgat%flutacc_gat(k)          = pa%flutacc(ilk,jlk)
-      vgat%preacc_gat(k)           = pa%preacc(ilk,jlk)
       vgat%altotcount_ctm(k)       = pa%altotcount(ilk,jlk)
       vgat%altotacc_gat(k)         = pa%altotacc(ilk,jlk)
+      vgat%preacc_gat(k)           = pa%preacc(ilk,jlk)
       ctem_tile%taaccgat_t(k)      = pa%tartl(ilk,jlk)
       ctem_tile%fsnowacc_t(k)      = pa%fsnowrtl(ilk,jlk)
       ctem_tile%vvaccgat_t(k)      = pa%vvacc(ilk,jlk)
@@ -617,10 +612,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       do k=1,nml
         ilk = ilmos(k)
         jlk = jlmos(k)
-        !ancsrtl  (ilk,jlk,l)=ancsgtl(k,l)
-        !ancgrtl  (ilk,jlk,l)=ancggtl(k,l)
-        !rmlcsrtl (ilk,jlk,l)=rmlcsgtl(k,l)
-        !rmlcgrtl (ilk,jlk,l)=rmlcggtl(k,l)
         ctem_tile%ancgvgac_t(k,l) = pa%ancgvgac(ilk,jlk,l)
         ctem_tile%rmlcgvga_t(k,l) = pa%rmlcgvga(ilk,jlk,l)
       end do
@@ -630,13 +621,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       do k=1,nml
         ilk = ilmos(k)
         jlk = jlmos(k)
-        !tbarcrtl (ilk,jlk,l)=tbarcgtl (k,l)
-        !tbarcsrtl(ilk,jlk,l)=tbarcsgtl(k,l)
-        !tbargrtl (ilk,jlk,l)=tbarggtl (k,l)
-        !tbargsrtl(ilk,jlk,l)=tbargsgtl(k,l)
-        !thliqcrtl(ilk,jlk,l)=thliqcgtl(k,l)
-        !thliqgrtl(ilk,jlk,l)=thliqggtl(k,l)
-        !thicecrtl(ilk,jlk,l)=thicecgtl(k,l)
         ctem_tile%tbaraccgat_t(k,l) = pa%tbarrtl(ilk,jlk,l)
         ctem_tile%thliqacc_t(k,l)   = pa%thliqacc(ilk,jlk,l)
         ctem_tile%thiceacc_t(k,l)   = pa%thiceacc(ilk,jlk,l)
@@ -741,6 +725,8 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
                           clg%delz, clg%zbot, clr%sdeprot, isndrot, igdrrot, &
                           ilg, ntld, il1, il2, ntld, ignd, vrot%ipeatland, &
                           c_switch%KsatScalaron)
+                          
+      pa%nppvegrot(il1:il2,1:ntld,1:ictem) = 0.0 
       !                    
     else
       clr%fcanrot  = pa%fcanrot                    !< real, dimension(:,:,:) : 
@@ -777,6 +763,10 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
 
     ! Set atmospheric trace gas concentrations
     vrot%ch4conc = rmch4
+    
+    if (ncount == nday) then
+       vrot%nppveg(il1:il2,1:ntld,:) = pa%nppvegrot(il1:il2,1:ntld,:)
+    end if
     !***********************************************************************
     ! * Call CLASSIC.
     !***********************************************************************
@@ -861,7 +851,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     pa%cvegrot    = vrot%vgbiomas 
     pa%cdebrot    = vrot%gavgltms 
     pa%chumrot    = vrot%gavgscms 
-    pa%fcolrot    = vrot%nbp
     pa%fcancrot   = vrot%fcancmx
     pa%prefrot    = vrot%pfcancmx 
     pa%newfrot    = vrot%nfcancmx
@@ -935,12 +924,10 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       pa%fsinacc(ilk,jlk)       = vgat%fsinacc_gat(k)
       pa%flinacc(ilk,jlk)       = vgat%flinacc_gat(k)
       pa%flutacc(ilk,jlk)       = vgat%flutacc_gat(k)
-      pa%preacc(ilk,jlk)        = vgat%preacc_gat(k)
       pa%altotcount(ilk,jlk)    = vgat%altotcount_ctm(k)
       pa%altotacc(ilk,jlk)      = vgat%altotacc_gat(k)
+      pa%preacc(ilk,jlk)        = vgat%preacc_gat(k)
   
-      !tcanortl(ilk,jlk) = tcanogtl  (k)
-      !tcansrtl(ilk,jlk) = tcansgtl  (k) 
       pa%tartl(ilk,jlk)         = ctem_tile%taaccgat_t(k)
       pa%fsnowrtl(ilk,jlk)      = ctem_tile%fsnowacc_t(k)
       pa%vvacc(ilk,jlk)         = ctem_tile%vvaccgat_t(k)
@@ -959,10 +946,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       do k=1,nml
         ilk = ilmos(k)
         jlk = jlmos(k)
-        !ancsrtl  (ilk,jlk,l)=ancsgtl(k,l)
-        !ancgrtl  (ilk,jlk,l)=ancggtl(k,l)
-        !rmlcsrtl (ilk,jlk,l)=rmlcsgtl(k,l)
-        !rmlcgrtl (ilk,jlk,l)=rmlcggtl(k,l)
         pa%ancgvgac(ilk,jlk,l) = ctem_tile%ancgvgac_t(k,l)
         pa%rmlcgvga(ilk,jlk,l) = ctem_tile%rmlcgvga_t(k,l)
       end do
@@ -972,13 +955,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       do k=1,nml
         ilk = ilmos(k)
         jlk = jlmos(k)
-        !tbarcrtl (ilk,jlk,l)=tbarcgtl (k,l)
-        !tbarcsrtl(ilk,jlk,l)=tbarcsgtl(k,l)
-        !tbargrtl (ilk,jlk,l)=tbarggtl (k,l)
-        !tbargsrtl(ilk,jlk,l)=tbargsgtl(k,l)
-        !thliqcrtl(ilk,jlk,l)=thliqcgtl(k,l)
-        !thliqgrtl(ilk,jlk,l)=thliqggtl(k,l)
-        !thicecrtl(ilk,jlk,l)=thicecgtl(k,l)
         pa%tbarrtl(ilk,jlk,l)  = ctem_tile%tbaraccgat_t(k,l)
         pa%thliqacc(ilk,jlk,l) = ctem_tile%thliqacc_t(k,l)
         pa%thiceacc(ilk,jlk,l) = ctem_tile%thiceacc_t(k,l)
@@ -1060,6 +1036,8 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       pa%cfrhrol=0.0
       pa%cfrdrol=0.0
       !
+      pa%nppvegrot(il1:il2,1:ntld,:) = vrot%nppveg(il1:il2,1:ntld,:)
+      !
       do k=1,nml
         fcolgat(k) = -1.0*vgat%nbp(k)*1.e-6
       end do
@@ -1127,6 +1105,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
         pa%cfrhrol(ilk)=pa%cfrhrol(ilk)+vgat%socres(k)*fracland(k)
         pa%cfrdrol(ilk)=pa%cfrdrol(ilk)+vgat%litres(k)*fracland(k)
       
+        pa%fcolrot(ilk, jlmos(k)) = fcolgat(k)
       end do
       !
       do l=1,ictem
@@ -1269,7 +1248,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     do k=1,nml
       ilk = ilmos(k)
       jlk = jlmos(k)
-      farea=pa%farerot(ilk,jlk)
+      farea = pa%farerot(ilk,jlk)
       znrol  (ilk) = znrol  (ilk) + clg%zsnow(k)*farea
       smltrol(ilk) = smltrol(ilk) + smltgat(k)*farea
       cdhrow (ilk) = cdhrow (ilk) + clg%cdhgat (k)*farea
@@ -1279,7 +1258,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       hflrol (ilk) = hflrol (ilk) + clg%qevpgat(k)*farea
       qfsrol (ilk) = qfsrol (ilk) + clg%qfsgat (k)*farea
       pa%qfxrow (ilk) = pa%qfxrow (ilk) + clg%qfxgat (k)*farea
-      efrow  (ilk) = efrow  (ilk) + clg%efgat  (k)*farea
       qgrow  (ilk) = qgrow  (ilk) + clg%qggat  (k)*farea
       sfctrow(ilk) = sfctrow(ilk) + clg%sfctgat(k)*farea
       sfcurow(ilk) = sfcurow(ilk) + clg%sfcugat(k)*farea

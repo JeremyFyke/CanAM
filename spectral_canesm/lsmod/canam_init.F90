@@ -6,11 +6,11 @@
  subroutine canam_init(ps, p, c, t, es, phis, trac, tracna, inp, inm, &
                        psm, pm, cm, tm, esm, tracm, indxa, indxna, &
                        qsrcratl, xsrcratl, ntrspec, levspec, idiv, &
-                       kount, ijpak, ijpakz, lon1, rhow, rlim, gll, mynode)
+                       kount, ijpak, lon1, rhow, rlim, gll)
   use compak
   use io_labels,        only : ls, lh, lsrtotal, lc, lg, lct, lgt
-  use comopen,          only : nugg, nuch, nusp
-  use times_mod,        only : iday, mday, mdayt
+  use comopen,          only : nugg, nusp
+  use times_mod,        only : iday
   use phys_consts,      only : grav, tfrez
   use tracers_info_mod, only : itrinit, xsrcrat, xsrcrm1, xsrc0, xsrcm, xscl0, xsclm, &
                                qscl0, qsclm, qsrc0, qsrcm, qsrcrat, qsrcrm1
@@ -26,12 +26,10 @@
   integer, intent(in)    :: inp
   integer, intent(in)    :: inm
   integer, intent(in)    :: ijpak
-  integer, intent(in)    :: ijpakz
   integer, intent(in)    :: levspec
   integer, intent(in)    :: ntrspec
   integer, intent(in)    :: kount
   integer, intent(in)    :: lon1
-  integer, intent(in)    :: mynode
   logical, intent(in)    :: idiv
   real,    intent(in)    :: rhow
   real,    intent(in)    :: rlim
@@ -65,11 +63,9 @@
   integer :: ii
   integer :: ijpakx
   integer :: isf
-  logical :: is_init
 
   real :: tzeroc, fveg, sandx, depthx, fwat
 !
-  is_init = .false.
   ! * Section 1. Input for initial start of the model, i.e. kount=0.
   ! *            Get grid physics from nugg and spectral fields from nusp.
 
@@ -85,13 +81,6 @@
                flkupak,flkrpak,flndpak, &
                lc,lg,lct,lgt,ican,icanp1,ignd,ntld,ijpak, &
                lon1,nlat,iday,gll)
-  !
-  call getnae (nuch,escvpak,ehcvpak,esevpak,ehevpak, &
-               ijpak,lon1,nlat,gll)
-  call getdue (nuch,spotpak,st01pak,st02pak, &
-               st03pak,st04pak,st06pak,st13pak, &
-               st14pak,st15pak,st16pak,st17pak, &
-               ijpak,lon1,nlat,gll)
 
   call getspex (nusp,phis,ps, t ,p,c,es,la,lm,ilev,levspec, &
                 ls,lh,idiv,latotal,lmtotal,lsrtotal)
@@ -145,10 +134,6 @@
   ! * Initialize grid fields.
   !
 
-  !
-  ! * Read specified chemistry forcing from a file at start of run.
-  !
-  call read_chem_forcings(kount, .false., .false., ijpak, ijpakz, lon1, gll, mynode)
   !
   ! * Initialize t-1 spectral fields.
   !

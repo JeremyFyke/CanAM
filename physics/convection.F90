@@ -14,7 +14,7 @@
                        dshj, shj, sgj, shtj, sgbj, rain, snow, rainls, depbrol,   &
                        gustrol, utendcv, vtendcv, ozchm, hno3phs, nh3phs, nh4phs, &
                        il1, il2, delt, dtadv, jlat, kount, lstag,                 &
-                       saverad, save3hr, ishf, msg)
+                       saverad, save3hr, ishf, msg, radj)
   use agcm_types_mod,   only : phys_arrays_type
   use agcm_types_mod,   only : phys_options
   use agcm_types_mod,   only : phys_diag

@@ -1867,7 +1867,7 @@ program canam
 
 !!NOTE: The current build system specifies that cpl_agcm module being built in 64bit;
 !!      therefore, the matching interface here needs the arguments to be in 64bit precision.
-!    if (agcm_options%use_canam_32bit) then
+    if (agcm_options%use_canam_32bit) then
       rflndpak8(1:ijpakx) = rflndpak(1:ijpakx)
       call coupler_atm_init(                                               &
                   int(lonsl,kind=8),int(nlat,kind=8),int(ilat,kind=8),int(nlatx,kind=8), &
@@ -1878,12 +1878,12 @@ program canam
                   logical(agcm_options%biogeochem,kind=4),                 &
                   logical(agcm_options%agcm_river_routing,kind=4))
 
-!    else
-!      call coupler_atm_init(lonsl,nlat,ilat,nlatx,ijpak,kstart,ksteps, &
-!                            kount,kfinal,delt,rflndpak,earth_radius, &
-!                            lon_coord,lat_coord,gauss_wgt,cell_area, &
-!                            agcm_options%biogeochem,agcm_options%agcm_river_routing)
-!    end if
+    else
+      call coupler_atm_init(lonsl,nlat,ilat,nlatx,ijpak,kstart,ksteps, &
+                            kount,kfinal,delt,rflndpak,earth_radius, &
+                            lon_coord,lat_coord,gauss_wgt,cell_area, &
+                            agcm_options%biogeochem,agcm_options%agcm_river_routing)
+    end if
     !
     !===================
     ! Main loop structure: The full model cycle, including the coupling cycle
@@ -1984,37 +1984,33 @@ program canam
             write(6,6011) kount,(secm1-secm4)*1000.
           end if
         end if
+
+!NOTE: The current build system specifies that cpl_agcm module being built in 64bit;
+!          therefore, the matching interface here needs the arguments to be in 64bit precision.
 !
-!!NOTE: The current build system specifies that cpl_agcm module being built in 64bit;
-!!          therefore, the matching interface here needs the arguments to be in 64bit precision.
-!        if (agcm_options%use_canam_32bit) then
-!       
 ! *     snopat8 needs to be defined from the field read in the restart in case it is
-! *     not read in the coupler. this is true for amip mode.
-!       
-           gtpat8=0
-           sicpak8=0.
-           sicnpak8=0.
-           snopat8(1:ijpakx)=snopat(1:ijpakx,iosic)
-           fcoopak8=0.
-!       
+! *     not read in the coupler. this is true for amip mode.       
+        snopat8(1:ijpakx)=snopat(1:ijpakx,iosic)
+        fcoopak8 = 0.0d0
+        
+        if (agcm_options%use_canam_32bit) then      
            call coupler_in(gtpat8,sicpak8,sicnpak8,snopat8,fcoopak8, &
                            int(ijpak,kind=8),int(lon1,kind=8), &
                            int(ilat,kind=8),int(nlat,kind=8))
 !       
-           gtpat(1:ijpakx,iowat)=gtpat8(1:ijpakx)
            sicpak=sicpak8
            sicnpak=sicnpak8
-           snopat(1:ijpakx,iosic)=snopat8(1:ijpakx)
-           if (agcm_options%biogeochem) then
-              fcoopak=fcoopak8
-           else
-              fcoopak = 0.0
-           end if
-!        else
-!           call coupler_in( gtpat(1,iowat),sicpak,sicnpak,snopat(1,iosic),fcoopak, &
-!                            ijpak,lon1,ilat,nlat)
-!        end if
+        else
+           call coupler_in(gtpat8,sicpak,sicnpak,snopat8,fcoopak8, &
+                           ijpak,lon1,ilat,nlat)
+        end if
+        gtpat(1:ijpakx,iowat)=gtpat8(1:ijpakx)
+        snopat(1:ijpakx,iosic)=snopat8(1:ijpakx)
+        if (agcm_options%biogeochem) then
+           fcoopak=fcoopak8
+        else
+           fcoopak = 0.0d0
+        end if
 !       
         call cpu_time(secm2)
         if (mynode==0) then
@@ -3381,10 +3377,10 @@ program canam
           write(6,6013) kount,(secm3-secm2)*1000.
         end if
      
-!!NOTE: The current build system specifies that cpl_agcm module being built in 64bit;
-!!        therefore, the matching interface here needs the arguments to be in 64bit precision.
-!      if (agcm_options%use_canam_32bit) then
-        call coupler_out(   real(ufspal,kind=8),real(vfspal,kind=8),real(ufsopal,kind=8), &
+!NOTE: The current build system specifies that cpl_agcm module being built in 64bit;
+!        therefore, the matching interface here needs the arguments to be in 64bit precision.
+        if (agcm_options%use_canam_32bit) then
+          call coupler_out( real(ufspal,kind=8),real(vfspal,kind=8),real(ufsopal,kind=8), &
                             real(vfsopal,kind=8),real(ufsipal,kind=8),real(vfsipal,kind=8), &
                             real(rofopal,kind=8), &
                             real(rivogrd,kind=8), &
@@ -3401,16 +3397,16 @@ program canam
                             int(ntrac,kind=8),int(ijpak,kind=8), &
                             int(lon1,kind=8),int(ilat,kind=8),int(nlat,kind=8),int(nlatx,kind=8), &
                             mynode,int(khem,kind=8),int(k,kind=8),int(ico2,kind=8))
-!      else
-!        call coupler_out(   ufspal,vfspal,ufsopal,vfsopal,ufsipal,vfsipal, &
-!                            rofopal,rivogrd, &
-!                            gtpat(1,iowat),sicpak,sicnpak,snopat(1,iosic),ofsgpal, &
-!                            fsgopal,fsgipal,pmslpal,swapal,xsrfpal(1,ico2),slimpal, &
-!                            slimplw,slimpsh,slimplh,gtpax(1,iosic), &
-!                            hseapal,begopal,begipal,rainspal,snowspal,bwgopal,bwgipal, &
-!                            ntrac,ijpak,lon1,ilat,nlat,nlatx, &
-!                            mynode,khem,k,ico2)
-!      end if
+        else
+          call coupler_out( ufspal,vfspal,ufsopal,vfsopal,ufsipal,vfsipal, &
+                            rofopal,rivogrd, &
+                            gtpat(:,iowat),sicpak,sicnpak,snopat(:,iosic),ofsgpal, &
+                            fsgopal,fsgipal,pmslpal,swapal,xsrfpal(:,ico2),slimpal, &
+                            slimplw,slimpsh,slimplh,gtpax(:,iosic), &
+                            hseapal,begopal,begipal,rainspal,snowspal,bwgopal,bwgipal, &
+                            ntrac,ijpak,lon1,ilat,nlat,nlatx, &
+                            int(mynode,kind=4),khem,k,ico2)
+        end if
         
         call cpu_time(secm4)
         if (mynode==0) then

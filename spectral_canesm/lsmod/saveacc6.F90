@@ -878,11 +878,11 @@
       call putgg(xsrfpak(1,n), lon1, ilat, khem, npgg, k, nupr, nam, 1)
       call name2(nam,'VI',n)
       call putgg(xtvipak(1,n), lon1, ilat, khem, npgg, k, nupr, nam, 1)
-      !
-      xfspak  = 0.0
-      xsrfpak = 0.0
-      xtvipak = 0.0
     end do ! loop 534
+    xfspak  = 0.0
+    xsrfpak = 0.0
+    xtvipak = 0.0
+    !
     do l=1,ilev
       call putgg(altipak(1,l), lon1, ilat, khem, npgg, k, nupr, nc4to8("ALTI"), lh(l))
       call putgg(tbndpak(1,l), lon1, ilat, khem, npgg, k, nupr, nc4to8("TBND"), lh(l))

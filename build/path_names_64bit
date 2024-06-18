@@ -4,3 +4,4 @@
 ../external/CanCPL/com_cpl.F90
 ../external/CanCPL/cpl_agcm.F90
 ../external/CanCPL/mpi_types.F90
+../glue/mpi_info_mod.F90

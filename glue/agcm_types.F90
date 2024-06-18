@@ -885,10 +885,12 @@ subroutine initialize_phys_diag( self, nml_unit, mynode )
 
 end subroutine initialize_phys_diag
 
-subroutine initialize_config( self, nml_unit_phys, mynode )
+subroutine initialize_config( self, nml_unit_phys )
+  use mpi_info_mod, only : mynode
+  implicit none
+
   class(phys_config_type), intent(inout) :: self
-  integer,                 intent(in)    :: nml_unit_phys         !< Handle to the opened namelist for physics
-  integer,                 intent(in)    :: mynode                !< MPI CPU tile
+  integer,                 intent(in)    :: nml_unit_phys  !< Handle to the opened namelist for physics
 
   self%options => phys_options
   call self%options%initialize(nml_unit_phys, mynode)

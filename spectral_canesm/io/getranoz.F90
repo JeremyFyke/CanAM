@@ -16,6 +16,7 @@ subroutine getranoz(ozpak,ozpal,name,lo,levoz,nlon,nlat, &
   !     *                            transient ozone. based on routine
   !     *                            getch developed by knut.
   !
+  use mpi_info_mod, only : mynode
   use msizes, only: ilat
   implicit none
   integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
@@ -63,10 +64,6 @@ subroutine getranoz(ozpak,ozpal,name,lo,levoz,nlon,nlat, &
   integer :: myrssti
   real :: w1
   real :: w2
-
-  !--- mynode used to control i/o to stdout
-  integer*4 :: mynode
-  common /mpinfo/ mynode
 
   !--- keeptime is required for iyear
   common /keeptim/ iyear,imdh,myrssti,isavdts

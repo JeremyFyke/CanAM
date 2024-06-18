@@ -18,7 +18,9 @@ subroutine mpi_putggb2(ggpak,ilg1,ilat,nlat,khem,kount,lev,tag)
   !     * the first point in each row is copied into the last point.
   !
   !     * level 2,ggpak,gll
-  use com_cpl, only: send_fld
+  use mpi,          only: mpi_double_precision
+  use mpi_info_mod, only: mynode, nnode, agcm_commwrld, coupler
+  use com_cpl,      only: send_fld
 
   implicit none
   integer, intent(in) :: ilg1  !< Total number of atmospheric columns \f$[unitless]\f$
@@ -37,13 +39,6 @@ subroutine mpi_putggb2(ggpak,ilg1,ilat,nlat,khem,kount,lev,tag)
   integer :: ioff
   integer :: j
   integer :: nc4to8
-
-  include 'mpif.h'
-
-#include "coupling_h.h"
-
-  integer*4 :: mynode !<
-  common /mpinfo/ mynode
 
   integer, dimension(8) :: ibuf !<
 
@@ -71,6 +66,7 @@ subroutine mpi_putggb2(ggpak,ilg1,ilat,nlat,khem,kount,lev,tag)
 
   real, dimension(ilg1,nlat) :: gg !<
 
+  integer*4 :: ierr
   integer*4 :: sz !<
   integer*4 :: master !<
   !---------------------------------------------------------------------

@@ -28,6 +28,7 @@ subroutine gettemi2 (sairpak,ssfcpak,sbiopak,sshipak, &
   !
   !     * read-in transient emission data.
   !
+  use mpi_info_mod, only : mynode
   use msizes, only: ilat
   implicit none
   integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
@@ -108,9 +109,6 @@ subroutine gettemi2 (sairpak,ssfcpak,sbiopak,sshipak, &
   integer, external :: nc4to8
   real :: w1
   real :: w2
-  !--- mynode used to control i/o to stdout
-  integer*4 :: mynode
-  common /mpinfo/ mynode
 
   !--- keeptime is required for iyear
   common /keeptim/ iyear,imdh,myrssti,isavdts

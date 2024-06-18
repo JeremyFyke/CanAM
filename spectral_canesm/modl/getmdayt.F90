@@ -21,6 +21,7 @@ subroutine getmdayt(mdayt,mdayt1,iday,mon,mon1)
   !     * getwfh2,getach2 where month index (1-12) is used
   !     * instead in ibuf(2).
   !
+  use mpi_info_mod, only : mynode
   implicit none
   !
   integer, intent(in)  :: iday   !< Julian calendar day of year \f$[day]\f$
@@ -28,7 +29,6 @@ subroutine getmdayt(mdayt,mdayt1,iday,mon,mon1)
   integer, intent(out) :: mdayt1  !< Variable description\f$[units]\f$
   integer, intent(out) :: mon !< Variable description\f$[units]\f$
   integer, intent(out) :: mon1 !< Variable description\f$[units]\f$
-  integer*4 :: mynode !<
   integer, dimension(12) :: mmd !<
   integer :: l !<
   integer :: m !<
@@ -47,9 +47,6 @@ subroutine getmdayt(mdayt,mdayt1,iday,mon,mon1)
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
-
-  !
-  common /mpinfo/ mynode
   !
   data  mmd/ 16, 46, 75,106,136,167,197,228,259,289,320,350/
   !----------------------------------------------------------------------

@@ -35,9 +35,6 @@ subroutine getcteman2(nuan,wetfpat,wetspat,lightpak, &
   integer, intent(in) :: ijpak
   integer, intent(in) :: nuan
   !
-  !integer*4 :: mynode
-  !common /mpinfo/ mynode
-  !
   !     * local data.
   !
   integer :: l,m,n

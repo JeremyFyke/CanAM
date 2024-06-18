@@ -15,6 +15,7 @@ subroutine getco2e(co2epak,co2epal,nlon1,nlat, &
   ! this is a multi year data set (currently for years 1850-2002) so this
   ! routine also depends on iyear, passed in via common /keeptim/.
   !***********************************************************************
+  use mpi_info_mod, only : mynode
 
   implicit none
   integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
@@ -66,10 +67,6 @@ subroutine getco2e(co2epak,co2epal,nlon1,nlat, &
 
   !--- keeptime is required for iyear
   common /keeptim/ iyear,iymdh,myrssti,isavdts
-
-  !--- mynode used to control i/o to stdout
-  integer*4 :: mynode
-  common /mpinfo/ mynode
 
   !--- a list containing mid month days of the year
   integer, parameter, dimension(12) :: mm_doy = (/ 16,46,75,106,136,167,197,228,259,289,320,350 /)

@@ -29,9 +29,6 @@ subroutine init_pfts(nlu,newfrac,prefrac,iyear, &
   real, intent(out), dimension(ijpak,ntld,ictem) :: newfrac
   real, intent(out), dimension(ijpak,ntld,ictem) :: prefrac
 
-  !integer*4 :: mynode
-  !common /mpinfo/ mynode
-  !
   integer :: timestamp1
   integer :: timestamp2
   integer :: nc4to8
@@ -98,4 +95,4 @@ subroutine init_pfts(nlu,newfrac,prefrac,iyear, &
   end if
 
   return
-end
+end subroutine init_pfts

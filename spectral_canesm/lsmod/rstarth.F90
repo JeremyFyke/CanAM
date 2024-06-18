@@ -228,6 +228,7 @@ module restart_mod
                               xsrc0,  xsrcm, xscl0, xsclm, wp0, wpm, wpp,     &
                               qscl0, qsclm, qsrc0, qsrcm, qsrcrat, qsrcrm1, tficqm
 
+  use mpi_info_mod,     only: mynode
   use tracers_defs_mod, only: itrlvf, itrlvs
 
   use compar, only: kextt
@@ -337,13 +338,6 @@ module restart_mod
 
 
   real, dimension(imx) :: f !<
-
-  !     * common block to hold information pertinent to mpi.
-  !     * in particular, this is shared with the i/o routines (for input).
-  !     * these variables are defined in section 0.
-  !
-  integer*4 :: mynode !<
-  common /mpinfo/ mynode
 
   integer, dimension(8) :: jbuf !< Variable description\f$[units]\f$
 !

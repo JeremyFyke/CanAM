@@ -46,6 +46,7 @@ subroutine getchem4(dmsopak,dmsopal,edmspak,edmspal, &
   !     * and interpolation will be done between the two adjacent
   !     * mid month days. "PAK" is the precedent, "PAL" is the target.
   !
+  use mpi_info_mod, only : mynode
   use msizes, only: ilat
   implicit none
   integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
@@ -116,9 +117,6 @@ subroutine getchem4(dmsopak,dmsopal,edmspak,edmspal, &
   real :: w1
   real :: w2
 
-  integer*4 :: mynode
-  !
-  common /mpinfo/ mynode
   !----------------------------------------------------------------------
   jour = mday
   jour1 = mday1

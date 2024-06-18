@@ -13,6 +13,7 @@ subroutine putspn(nf, g, la, latotal, jbuf, ipiosw)
   !     * saves global spectral forecast on restart file.
   !     * all fields are written unpacked.
   !
+  use mpi_info_mod, only : mynode, my_cmplx_type, nnode, agcm_commwrld
   implicit none
   integer, intent(in) :: ipiosw
   integer, intent(in) :: la
@@ -22,17 +23,6 @@ subroutine putspn(nf, g, la, latotal, jbuf, ipiosw)
   complex, intent(in) :: g(la)                     !< Variable description\f$[units]\f$
 
   integer, intent(in), dimension(8) :: jbuf !< Variable description\f$[units]\f$
-
-  integer*4 :: mynode
-  common /mpinfo/ mynode
-
-  integer*4 :: nnode
-  integer*4 :: agcm_commwrld
-  integer*4 :: my_cmplx_type
-  integer*4 :: my_real_type
-  integer*4 :: my_int_type
-  common /mpicomm/ nnode, agcm_commwrld, my_cmplx_type,my_real_type, &
-                  my_int_type
 
   integer*4 :: sz
   integer*4 :: master

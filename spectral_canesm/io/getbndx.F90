@@ -40,6 +40,7 @@ subroutine getbndx(gtpak,  gtpal,  gtpam, &
   !     * then new fields are read on every mid month day (mmd),
   !     * and interpolation will be done between the two adjacent
   !     * mid month days. "PAK" is the precedent, "PAL" is the target.
+  use mpi_info_mod, only : mynode
 
   implicit none
   integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
@@ -99,10 +100,8 @@ subroutine getbndx(gtpak,  gtpal,  gtpam, &
 
   integer, dimension(12), parameter :: nfdm = [1, 32, 60, 91,121,152,182,213,244,274,305,335]
   integer, dimension(12), parameter :: mmd = [16, 46, 75,106,136,167,197,228,259,289,320,350]
-  integer*4 :: mynode
   !
   common /keeptim/ iyear,imdh,myrssti,isavdts
-  common /mpinfo/ mynode
   !
   !----------------------------------------------------------------------
   !     * determine next mid-month indicator.

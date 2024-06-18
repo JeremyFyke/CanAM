@@ -24,6 +24,7 @@
   use agcm_types_mod,   only: phys_arrays_type
   use agcm_types_mod,   only: phys_options
   use agcm_types_mod,   only: phys_diag
+  use mpi_info_mod,     only: mynode
   use psizes_19,        only: ilev, ntrac, ican, im
   use phys_consts,      only: grav, rgas, sbc
   use tracers_info_mod, only: modl_tracers, iso2, ihpo, igs6, igsp, ihno3, inh3, ntracp, iaindt
@@ -119,10 +120,6 @@
 
   real,   dimension(ilg)   :: zfsh !< height of surface (bottom of atmosphere) (m)
   real,   dimension(ntrac) :: tmin !< Minimum tracers concentration \f$[s]\f$
-  !
-  !     * processor ID
-  integer*4 :: mynode
-  common /mpinfo/ mynode
   !
   ! pamdriv extrals
   real, dimension(ilg,ilev) :: cornrox

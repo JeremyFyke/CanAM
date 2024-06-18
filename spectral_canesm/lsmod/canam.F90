@@ -391,32 +391,23 @@ program canam
   use agcm_config_mod, only : agcm_config_type
   use agcm_config_mod, only : agcm_options
   use agcm_types_mod,  only : phys_config_type
+  use mpi_info_mod,    only : coupler, atmos, nnode, mynode, agcm_commwrld, member
   implicit none
 
   integer :: idummy
   integer :: intsize
   integer :: machine
-  real    :: ocn_master
   type(agcm_config_type) :: agcm_config
   type(phys_config_type) :: phys_config
   integer, external :: inteflt
   integer, external :: me32o64
   integer, external :: newunit
   !
+  integer*4 :: ierr
 #ifdef with_COUPLED_
-  integer :: me !<
-  integer :: mpiproc !<
-  integer :: proc !<
-#include "coupling_h.h"
-!
+  integer*4 :: me !<
+  integer*4 :: mpiproc !<
 #endif
-  !
-  !     * common blocks to hold information pertinent to mpi.
-  !     * in particular, this is shared with the i/o routines (for input).
-  !     * these variables are defined in section 0.
-  !
-  integer*4 :: mynode !<
-  common /mpinfo/ mynode
   !
   ! * machine constants for packing routines.
   !     * "MACHINE" has a value of 1 for 64-bit machines (integer size)
@@ -439,8 +430,6 @@ program canam
   !
   ! * Determine what node we are on.
   !
-  mynode = 0
-  nnode  = 1
 #ifdef with_MPI_
 #ifndef with_COUPLED_
       agcm_commwrld = mpi_comm_world
@@ -450,22 +439,20 @@ program canam
     !
     ! * Who am I and how many processes?
     !
-    call mpi_comm_rank (mpi_comm_world, me, ierr)
-    call mpi_comm_size (mpi_comm_world, mpiproc, ierr)
-
     call define_group('atm', agcm_commwrld, group_member=member)
     coupler=cpl_master
     atmos=atm_master
-!    ocean=ocn_master
     !
     ! initialize common coupler parameters
     call init_common_coupler_parameters()
 #endif
 
 #if defined with_MPI_ || defined with_COUPLED_
-      call mpi_comm_rank(agcm_commwrld, mynode, ierr)
-      call mpi_comm_size(agcm_commwrld, nnode,  ierr)
+      call mpi_comm_rank(agcm_commwrld, me, ierr)
+      call mpi_comm_size(agcm_commwrld, mpiproc,  ierr)
 #endif
+  mynode = me
+  nnode = mpiproc
   !
   !---------------------------------------------------------------------
   ! * Section 0. Read model controls and initialize constants.
@@ -475,22 +462,22 @@ program canam
   call open_modl_namelists()
   !
   ! * Initialize Physics configuration options
-  call phys_config%initialize(canam_settings_iu, mynode)
+  call phys_config%initialize(canam_settings_iu)
   !
   ! * Initialize the driving AGCM model configuration options
-  call agcm_config%initialize(modl_dat_iu, mynode)
+  call agcm_config%initialize(modl_dat_iu)
   !
   !  Read input namelists (via the comopen module).
-  call read_phys_namelists(canam_settings_iu, classic_settings_iu, mynode)
+  call read_phys_namelists(canam_settings_iu, classic_settings_iu)
   !
   !  Set buffer units and open input files for reading (via the comopen module).
-  call open_io_files(mynode, agcm_options%relax, agcm_options%myrssti, &
+  call open_io_files(agcm_options%relax, agcm_options%myrssti, &
                      agcm_options%agcm_river_routing)
   !
   ! * Define number and attributes of model tracers.
-  call trinfo(mynode, tracers_info_ou)
+  call trinfo(tracers_info_ou)
 
-  call canam_main(mynode, nnode, machine, intsize)
+  call canam_main(machine, intsize)
 
   call xit ('GCM', 0)
 
@@ -498,7 +485,7 @@ program canam
 
   contains
 
- subroutine canam_main(mynode, nnode, machine, intsize)
+ subroutine canam_main(machine, intsize)
   !     ********************************************************************
   !     * canadian spectral global atmospheric g.c.m.                      *
   !     * using a piecewise constant finite element vertical discretization*
@@ -567,6 +554,8 @@ program canam
   use agcm_config_mod, only : agcm_options
   use agcm_types_mod,  only : phys_options
   use agcm_types_mod,  only : phys_diag
+  use mpi_info_mod,    only : nnode, mynode, agcm_commwrld, &
+                              my_real_type, my_cmplx_type, my_int_type, mpi_int_sz
   use times_mod,   only : delt, ifdiff, kstart, ktotal, ndays,  &
                           nsecs, iday, mday, mdayt, incd, kount, gmt
   use phys_consts, only : grav, rgas, rgocp, rayon, pi_8, fvort, daylnt, tfrez, &
@@ -611,8 +600,6 @@ program canam
 
   integer, intent(in) :: intsize
   integer, intent(in) :: machine
-  integer, intent(in) :: mynode
-  integer, intent(in) :: nnode
 
   real :: alfmod
   real :: asq
@@ -633,6 +620,7 @@ program canam
   integer :: i
   integer :: icount
   integer :: idd
+  integer :: ierr
   integer :: ihh
   integer :: ij
   integer :: ijpak
@@ -1075,13 +1063,6 @@ program canam
   integer*4 , dimension(nnodex) :: sz !<
   integer*4 , dimension(nnodex) :: soffset !<
   integer*4 , dimension(nnodex) :: roffset !<
-  !
-  !     * On the IBM, the mpi_integer is 32 bits.  mpi_int_sz is the number of
-  !     * mpi_integers that comprise an integer so normally mpi_int_sz
-  !     * is 2.  That is there are two 32 bit integers in a 64-bit integer.
-  !
-  integer*4 :: mpi_int_sz !<
-  common /mpisize/ mpi_int_sz
   !
   integer*4 :: zero_4 !<
   integer*4 :: one_4 !<
@@ -1867,23 +1848,16 @@ program canam
 
 !!NOTE: The current build system specifies that cpl_agcm module being built in 64bit;
 !!      therefore, the matching interface here needs the arguments to be in 64bit precision.
-    if (agcm_options%use_canam_32bit) then
-      rflndpak8(1:ijpakx) = rflndpak(1:ijpakx)
-      call coupler_atm_init(                                               &
-                  int(lonsl,kind=8),int(nlat,kind=8),int(ilat,kind=8),int(nlatx,kind=8), &
-                  int(ijpak,kind=8),int(kstart,kind=8),int(ksteps,kind=8), &
-                  int(kount,kind=8),int(kfinal,kind=8),real(delt,kind=8),  &
-                  rflndpak8,earth_radius,                                  &
-                  lon_coord,lat_coord,gauss_wgt,cell_area,                 &
-                  logical(agcm_options%biogeochem,kind=4),                 &
-                  logical(agcm_options%agcm_river_routing,kind=4))
+    rflndpak8(1:ijpakx) = rflndpak(1:ijpakx)
+    call coupler_atm_init(                                               &
+                int(lonsl,kind=8),int(nlat,kind=8),int(ilat,kind=8),int(nlatx,kind=8), &
+                int(ijpak,kind=8),int(kstart,kind=8),int(ksteps,kind=8), &
+                int(kount,kind=8),int(kfinal,kind=8),real(delt,kind=8),  &
+                rflndpak8,earth_radius,                                  &
+                lon_coord,lat_coord,gauss_wgt,cell_area,                 &
+                logical(agcm_options%biogeochem,kind=4),                 &
+                logical(agcm_options%agcm_river_routing,kind=4))
 
-    else
-      call coupler_atm_init(lonsl,nlat,ilat,nlatx,ijpak,kstart,ksteps, &
-                            kount,kfinal,delt,rflndpak,earth_radius, &
-                            lon_coord,lat_coord,gauss_wgt,cell_area, &
-                            agcm_options%biogeochem,agcm_options%agcm_river_routing)
-    end if
     !
     !===================
     ! Main loop structure: The full model cycle, including the coupling cycle
@@ -1992,18 +1966,12 @@ program canam
 ! *     not read in the coupler. this is true for amip mode.       
         snopat8(1:ijpakx)=snopat(1:ijpakx,iosic)
         fcoopak8 = 0.0d0
-        
-        if (agcm_options%use_canam_32bit) then      
-           call coupler_in(gtpat8,sicpak8,sicnpak8,snopat8,fcoopak8, &
-                           int(ijpak,kind=8),int(lon1,kind=8), &
-                           int(ilat,kind=8),int(nlat,kind=8))
+        call coupler_in(gtpat8,sicpak8,sicnpak8,snopat8,fcoopak8, &
+                        int(ijpak,kind=8),int(lon1,kind=8), &
+                        int(ilat,kind=8),int(nlat,kind=8))
 !       
-           sicpak=sicpak8
-           sicnpak=sicnpak8
-        else
-           call coupler_in(gtpat8,sicpak,sicnpak,snopat8,fcoopak8, &
-                           ijpak,lon1,ilat,nlat)
-        end if
+        sicpak=sicpak8
+        sicnpak=sicnpak8
         gtpat(1:ijpakx,iowat)=gtpat8(1:ijpakx)
         snopat(1:ijpakx,iosic)=snopat8(1:ijpakx)
         if (agcm_options%biogeochem) then
@@ -3379,34 +3347,23 @@ program canam
      
 !NOTE: The current build system specifies that cpl_agcm module being built in 64bit;
 !        therefore, the matching interface here needs the arguments to be in 64bit precision.
-        if (agcm_options%use_canam_32bit) then
-          call coupler_out( real(ufspal,kind=8),real(vfspal,kind=8),real(ufsopal,kind=8), &
-                            real(vfsopal,kind=8),real(ufsipal,kind=8),real(vfsipal,kind=8), &
-                            real(rofopal,kind=8), &
-                            real(rivogrd,kind=8), &
-                            real(gtpat(:,iowat),kind=8),real(sicpak,kind=8), &
-                            real(sicnpak,kind=8),real(snopat(:,iosic),kind=8), &
-                            real(ofsgpal,kind=8), &
-                            real(fsgopal,kind=8),real(fsgipal,kind=8),real(pmslpal,kind=8), &
-                            real(swapal,kind=8),real(xsrfpal(:,ico2),kind=8),real(slimpal,kind=8), &
-                            real(slimplw,kind=8),real(slimpsh,kind=8),real(slimplh,kind=8), &
-                            real(gtpax(:,iosic),kind=8), &
-                            real(hseapal,kind=8),real(begopal,kind=8),real(begipal,kind=8), &
-                            real(rainspal,kind=8),real(snowspal,kind=8),real(bwgopal,kind=8), &
-                            real(bwgipal,kind=8), &
-                            int(ntrac,kind=8),int(ijpak,kind=8), &
-                            int(lon1,kind=8),int(ilat,kind=8),int(nlat,kind=8),int(nlatx,kind=8), &
-                            mynode,int(khem,kind=8),int(k,kind=8),int(ico2,kind=8))
-        else
-          call coupler_out( ufspal,vfspal,ufsopal,vfsopal,ufsipal,vfsipal, &
-                            rofopal,rivogrd, &
-                            gtpat(:,iowat),sicpak,sicnpak,snopat(:,iosic),ofsgpal, &
-                            fsgopal,fsgipal,pmslpal,swapal,xsrfpal(:,ico2),slimpal, &
-                            slimplw,slimpsh,slimplh,gtpax(:,iosic), &
-                            hseapal,begopal,begipal,rainspal,snowspal,bwgopal,bwgipal, &
-                            ntrac,ijpak,lon1,ilat,nlat,nlatx, &
-                            int(mynode,kind=4),khem,k,ico2)
-        end if
+        call coupler_out( real(ufspal,kind=8),real(vfspal,kind=8),real(ufsopal,kind=8), &
+                          real(vfsopal,kind=8),real(ufsipal,kind=8),real(vfsipal,kind=8), &
+                          real(rofopal,kind=8), &
+                          real(rivogrd,kind=8), &
+                          real(gtpat(:,iowat),kind=8),real(sicpak,kind=8), &
+                          real(sicnpak,kind=8),real(snopat(:,iosic),kind=8), &
+                          real(ofsgpal,kind=8), &
+                          real(fsgopal,kind=8),real(fsgipal,kind=8),real(pmslpal,kind=8), &
+                          real(swapal,kind=8),real(xsrfpal(:,ico2),kind=8),real(slimpal,kind=8), &
+                          real(slimplw,kind=8),real(slimpsh,kind=8),real(slimplh,kind=8), &
+                          real(gtpax(:,iosic),kind=8), &
+                          real(hseapal,kind=8),real(begopal,kind=8),real(begipal,kind=8), &
+                          real(rainspal,kind=8),real(snowspal,kind=8),real(bwgopal,kind=8), &
+                          real(bwgipal,kind=8), &
+                          int(ntrac,kind=8),int(ijpak,kind=8), &
+                          int(lon1,kind=8),int(ilat,kind=8),int(nlat,kind=8),int(nlatx,kind=8), &
+                          int(mynode,kind=4),int(khem,kind=8),int(k,kind=8),int(ico2,kind=8))
         
         call cpu_time(secm4)
         if (mynode==0) then

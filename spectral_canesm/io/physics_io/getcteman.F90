@@ -27,9 +27,6 @@ subroutine getcteman(nuan,wetfpak,wetspak,lghtpak, &
   integer, intent(in) :: nuan
   integer, intent(in) :: month
   !
-  integer*4 :: mynode
-  common /mpinfo/ mynode
-  !
   !     * local data.
   !
   integer :: nc4to8

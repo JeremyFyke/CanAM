@@ -544,7 +544,6 @@
 ../spectral_canesm/lsmod/read_ghg_timeseries.F90
 ../spectral_canesm/lsmod/dyncal4d.F90
 ../spectral_canesm/lsmod/rstarth.F90
-../spectral_canesm/lsmod/coupling_h.h
 ../spectral_canesm/lsmod/core18p.F90
 ../spectral_canesm/lsmod/canam_init.F90
 ../spectral_canesm/lsmod/core_arrays_mod.F90

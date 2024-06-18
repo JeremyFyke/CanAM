@@ -14,15 +14,11 @@ subroutine ctem_mpi_putfld(ggfld,ggpak,ilg1,ilat,nlat)
   !
   !     * puts individual node fields ggpak into full grid of ggfld.
   !
+  use mpi_info_mod, only : mynode, nnode, agcm_commwrld, my_real_type
   implicit none
   integer, intent(in) :: ilat
   integer, intent(in) :: ilg1
   integer, intent(in) :: nlat
-  include 'mpif.h'
-
-#include "coupling_h.h"
-  integer*4 :: mynode !<
-  common /mpinfo/ mynode
 
   real, intent(in)  :: ggpak(ilat*(ilg1-1)) !< Variable description\f$[units]\f$
   real, intent(out) :: ggfld(ilg1*nlat) !< Variable description\f$[units]\f$
@@ -52,6 +48,7 @@ subroutine ctem_mpi_putfld(ggfld,ggpak,ilg1,ilat,nlat)
   real, dimension(ilg1*nlat) :: gbuf !<
   real, dimension(ilg1*ilat) :: gll !< Variable description\f$[units]\f$
 
+  integer*4 :: ierr
   integer*4 :: sz !<
   integer*4 :: master !<
   !---------------------------------------------------------------------

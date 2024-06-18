@@ -17,6 +17,7 @@ subroutine getch(ebocpak,ebocpal,ebbcpak,ebbcpal, &
   !     * knut von salzen - feb 07,2009. new routine for gcm15h to read in
   !     *                                ebbc,eobc,eabc,eaoc,easl,eash.
   !
+  use mpi_info_mod, only : mynode
   implicit none
   integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
   integer, intent(in) :: ijpak
@@ -66,10 +67,6 @@ subroutine getch(ebocpak,ebocpal,ebbcpak,ebbcpal, &
   integer :: myrssti
   real :: w1
   real :: w2
-
-  !--- mynode used to control i/o to stdout
-  integer*4 :: mynode
-  common /mpinfo/ mynode
 
   !--- keeptime is required for iyear
   common /keeptim/ iyear,imdh,myrssti,isavdts

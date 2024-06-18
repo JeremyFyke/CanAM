@@ -26,6 +26,7 @@ subroutine getvtau(vtaupak,vtaupal,nlon1,nlat, &
   !
   ! larry solheim nov,2007
   !***********************************************************************
+  use mpi_info_mod, only : mynode
 
   implicit none
   integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
@@ -75,10 +76,6 @@ subroutine getvtau(vtaupak,vtaupal,nlon1,nlat, &
 
   !--- keeptime is required for iyear
   common /keeptim/ iyear,imdh,myrssti,isavdts
-
-  !--- mynode used to control i/o to stdout
-  integer*4 :: mynode
-  common /mpinfo/ mynode
 
   !--- a list containing mid month days of the year
   integer, parameter, dimension(12) :: mm_doy = (/ 16,46,75,106,136,167,197,228,259,289,320,350 /)

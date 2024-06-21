@@ -856,17 +856,6 @@ module restart_mod
 
     ibuf(3) = nc4to8("OSTL")
     call rpkphs4(lu,eostpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-    !
-    ibuf(3) = nc4to8("ESCV")
-    call rpkphs4(lu,escvpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8("EHCV")
-    call rpkphs4(lu,ehcvpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8("ESEV")
-    call rpkphs4(lu,esevpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-    ibuf(3) = nc4to8("EHEV")
-    call rpkphs4(lu,ehevpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
 
     if (phys_options%transient_aerosol_emissions) then
 
@@ -1380,38 +1369,6 @@ module restart_mod
 
     ibuf(3) = nc4to8(" QTM")
     call rpkphs4(lu,qtptpam,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8("SPOT")
-    call rpkphs4(lu,spotpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8("ST01")
-    call rpkphs4(lu,st01pak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8("ST02")
-    call rpkphs4(lu,st02pak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8("ST03")
-    call rpkphs4(lu,st03pak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8("ST04")
-    call rpkphs4(lu,st04pak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8("ST06")
-    call rpkphs4(lu,st06pak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8("ST13")
-    call rpkphs4(lu,st13pak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8("ST14")
-    call rpkphs4(lu,st14pak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8("ST15")
-    call rpkphs4(lu,st15pak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8("ST16")
-    call rpkphs4(lu,st16pak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-    ibuf(3) = nc4to8("ST17")
-    call rpkphs4(lu,st17pak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
 
     ibuf(3) = nc4to8("SUZ0")
     call rpkphs4(lu,suz0pak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
@@ -2520,18 +2477,6 @@ module restart_mod
     ibuf(3) = nc4to8("OSTL")
     call wpkphs4(lu,eostpal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
-    ibuf(3) = nc4to8("ESCV")
-    call wpkphs4(lu,escvpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("EHCV")
-    call wpkphs4(lu,ehcvpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("ESEV")
-    call wpkphs4(lu,esevpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("EHEV")
-    call wpkphs4(lu,ehevpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
     if (phys_options%transient_aerosol_emissions) then
        ibuf(3) = nc4to8("EWAL")
        call wpkphs4(lu,fbbcpak,levwf,ibuf,lonsl,nlat,ilat,ilev,lev,lf)
@@ -2961,39 +2906,6 @@ module restart_mod
 
     ibuf(3) = nc4to8(" QTM")
     call wpkphs4(lu,qtptpam,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("SPOT")
-    call wpkphs4(lu,spotpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("ST01")
-    call wpkphs4(lu,st01pak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("ST02")
-    call wpkphs4(lu,st02pak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("ST03")
-    call wpkphs4(lu,st03pak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("ST04")
-    call wpkphs4(lu,st04pak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("ST06")
-    call wpkphs4(lu,st06pak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("ST13")
-    call wpkphs4(lu,st13pak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("ST14")
-    call wpkphs4(lu,st14pak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("ST15")
-    call wpkphs4(lu,st15pak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("ST16")
-    call wpkphs4(lu,st16pak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("ST17")
-    call wpkphs4(lu,st17pak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
     ibuf(3) = nc4to8("SUZ0")
     call wpkphs4(lu,suz0pak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)

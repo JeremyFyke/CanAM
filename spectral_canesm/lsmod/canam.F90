@@ -1672,7 +1672,7 @@ program canam
     call canam_init(ps, p, c, t, es, phis, trac, tracna, inp, inm, &
                     psm, pm, cm, tm, esm, tracm, indxa, indxna, &
                     qsrcratl, xsrcratl, ntrspec, levspec, idiv, &
-                    kount, ijpak, ijpakz, lon1, rhow, rlim, gll, mynode)
+                    kount, ijpak, lon1, rhow, rlim, gll)
 
     xsfxtc = 0.0d0
     xtvit0 = 0.0d0

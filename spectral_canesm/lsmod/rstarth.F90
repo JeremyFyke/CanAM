@@ -1881,6 +1881,18 @@ module restart_mod
        end if
     end if
 
+    call fbuffin (-lu,lwrk,-8,kk,klen)
+    if (kk>=0) call print_ibufbad(lwrk(3), -4)
+    backspace (lu)
+    if (lwrk(3) /= nc4to8("RSCL")) then
+       write(6,*) 'RSTARTH: Scaling of mass flux in deep convection variable not in restart file.'
+       write(6,*) 'Setting to zero.'
+       rscalpak = 0.0
+    else
+       ibuf(3) = nc4to8("RSCL")
+       call rpkphs4(lu, rscalpak,1,ibuf,lonsl,nlat,ilat,lev,lh)
+    end if
+       
     if (agcm_options%agcm_river_routing) then
 
        call getfld2(lu,ygwogrd,nc4to8("GRID"),kount,nc4to8("YGWO"), &
@@ -3270,6 +3282,9 @@ module restart_mod
        end if
     end if
 
+    ibuf(3) = nc4to8("RSCL")
+    call wpkphs4(lu, rscalpak, 1, ibuf, lonsl, nlat, ilat, ilev, lev, lh)
+       
     if (agcm_options%agcm_river_routing) then
     !
        if (mynode==0) then

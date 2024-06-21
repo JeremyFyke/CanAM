@@ -232,7 +232,7 @@ IF_BLOCK_END
   !
   !     deep convection additional fields
   !
-  MKARR1DN(rscalrow,         rscalpak,             ILG                   , RSCL, Scaling of mass flux in deep convection [dimensionless]                                ,  p, 0, 0, )
+  MKARR1DN(rscalrow,         rscalpak,             ILG                   , RSCL, Scaling of mass flux in deep convection [dimensionless]                                ,  p, 0, 1, )
   !
   !     instantaneous variables for sampling
   !

@@ -7,9 +7,8 @@
 
   subroutine phys_arrays_setup(pa, ioff, il1, il2, ioffz, il1z, kount, kstart)
     use compak
-    use agcm_types_mod, only : phys_arrays_type
-    use agcm_types_mod, only : options => phys_options
-    use agcm_types_mod,  only : diag_options => phys_diag
+    use agcm_types_mod, only : phys_arrays_type, options => phys_options, &
+                               diag_options => phys_diag
 
     implicit none
     type(phys_arrays_type), intent(inout) :: pa

@@ -7,9 +7,8 @@
 
   subroutine phys_arrays_constructor( pa )
 ! Dimensions that are defined in other modules
-    use agcm_types_mod,  only : phys_arrays_type
-    use agcm_types_mod,  only : options => phys_options
-    use agcm_types_mod,  only : diag_options => phys_diag
+    use agcm_types_mod,  only : phys_arrays_type, options => phys_options, &
+                                diag_options => phys_diag
     use chem_params_mod, only : levssad, nlvarc, nchdg, nlso4, nsfcem, nvdep, &
                                 nwflx, nchl
     use compar,          only : kextt, isdust, isdiag, isdnum
@@ -42,9 +41,8 @@
 
   subroutine phys_arrays_destructor( pa )
 ! Dimensions that are defined in other modules
-    use agcm_types_mod,  only : phys_arrays_type
-    use agcm_types_mod,  only : options => phys_options
-    use agcm_types_mod,  only : diag_options => phys_diag
+    use agcm_types_mod,  only : phys_arrays_type, options => phys_options, &
+                                diag_options => phys_diag
     use sdparm,          only : isaint
 
     implicit none

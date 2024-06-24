@@ -24,6 +24,7 @@ subroutine getspex(nf,phis,ps,t,p,c,es,la,lm,ilev,levs,ls,lh,idiv, &
   !
   !     * note - if any field is missing, the program stops.
   !
+  use mpi_info_mod, only : mynode
   implicit none
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: la
@@ -60,11 +61,6 @@ subroutine getspex(nf,phis,ps,t,p,c,es,la,lm,ilev,levs,ls,lh,idiv, &
   integer :: n
   integer, external :: nc4to8
   integer, dimension(8) :: ibuf
-  !
-  !     * node information.
-  !
-  integer*4 :: mynode
-  common /mpinfo/ mynode
 
   logical :: ok
   logical, intent(in) :: idiv

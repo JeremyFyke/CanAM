@@ -20,6 +20,7 @@ subroutine get_zonal(dataout, & ! output
   !     * create 3-d fields.
   !     * subroutine heavily based on getzon9.
   !
+  use mpi_info_mod, only : mynode
 
   implicit none
 
@@ -85,7 +86,6 @@ subroutine get_zonal(dataout, & ! output
   integer :: nc4to8
   integer :: ibuf
   integer :: idat
-  integer :: mynode
   integer :: machine
   integer :: intsize
   integer :: igridm1
@@ -97,7 +97,6 @@ subroutine get_zonal(dataout, & ! output
 
   common /icom/ ibuf(8),idat(1)
   common /machtyp/ machine, intsize
-  common /mpinfo/ mynode
 
   !---------------------------------------------------------------------
   ! this subroutine reads in a zonal variable for a given timestep and

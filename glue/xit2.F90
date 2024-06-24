@@ -36,6 +36,7 @@ subroutine xit(name,n)
 #if defined with_MPI_ || defined with_COUPLED_
       use mpi
 #endif
+  use mpi_info_mod, only: mynode, agcm_commwrld
   implicit none
   integer :: lename
   integer, intent(in) :: n
@@ -63,17 +64,8 @@ subroutine xit(name,n)
   integer*4 :: iou !<
   integer*4 :: io5 !<
   integer*4 :: io6 !<
-  integer*4 :: mynode !<
-  common /mpinfo/ mynode
 #if defined with_MPI_ || defined with_COUPLED_
-integer(4) :: nnode !<
-integer(4) :: agcm_commwrld !<
-integer(4) :: my_cmplx_type !<
-integer(4) :: my_real_type !<
-integer(4) :: my_int_type !<
-integer(4) :: n4 !<
-      common /mpicomm/ nnode, agcm_commwrld, my_cmplx_type,my_real_type, &
-                  my_int_type
+  integer(4) :: n4 !<
 #endif
   !
   data dash(1:40)/'----------------------------------------'/

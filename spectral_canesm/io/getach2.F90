@@ -15,6 +15,7 @@ subroutine getach2(fairpak,fairpal,nlon,nlat,levair,incd,iday, &
   !     *                                gcm15i to read in aircraft
   !     *                                emissions.
   !
+  use mpi_info_mod, only : mynode
   use msizes, only: ilat
   implicit none
   integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
@@ -62,10 +63,6 @@ subroutine getach2(fairpak,fairpal,nlon,nlat,levair,incd,iday, &
   integer, external :: nc4to8
   real :: w1
   real :: w2
-
-  integer*4 :: mynode
-  !
-  common /mpinfo/ mynode
   !----------------------------------------------------------------------
   ijpakx = (nlon - 1) * ilat
   if (incd == 0) then

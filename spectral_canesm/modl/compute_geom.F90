@@ -3,7 +3,7 @@
 !!
 !! @author Routine author name(s)
 !
- subroutine compute_geom(ijpak, lon_coord, lat_coord, gauss_wgt, cell_area, &
+ subroutine compute_geom(ijpak, lon_coord, lat_coord, gauss_wgt, &
                          cld, slda, wlda, wocslda, sla, wla, wocsla)
   use msizes,      only : ilat, ilatd, lonsl, lonsld, nlat, nlatd, nlatj, nlatjd, &
                           ntask_td, ntask_tp
@@ -16,7 +16,6 @@
   real(kind=8), dimension(lonsl),      intent(out) :: lon_coord !<
   real(kind=8), dimension(nlat),       intent(out) :: lat_coord !<
   real(kind=8), dimension(nlat),       intent(out) :: gauss_wgt !<
-  real(kind=8), dimension(lonsl,nlat), intent(out) :: cell_area !<
   real*8, dimension(nlatjd,ntask_td),  intent(out) :: cld    !<
   real*8, dimension(nlat) , intent(out) :: sla    !<
   real*8, dimension(nlat) , intent(out) :: wla    !<
@@ -111,7 +110,6 @@
   lon_coord = 0.0_8
   lat_coord = 0.0_8
   gauss_wgt = 0.0_8
-  cell_area = 0.0_8
   !--- initialize lat_coord and gauss_wgt with values from the call to gauss
   !--- these values are only defined for the lower half of these arrays
   lat_coord(1:nlat) = radlx(1:nlat)

@@ -49,6 +49,7 @@ subroutine phystepinit(phys_arrays, ni, trnch)
   real, parameter :: tzeroc = 273.16 !< Zero-point temperature, K
   !
 
+  real, dimension(ni) :: flno
   real, dimension(ni) :: gtano !<
   real, pointer, contiguous, dimension(:) :: gtrot_wat
   real, dimension(ni) :: wrk_array_1d
@@ -79,6 +80,11 @@ subroutine phystepinit(phys_arrays, ni, trnch)
      end do
   end if
 
+  ! Evaluate the combined grid fraction for land and lake fractions 
+  do i = 1, ni
+     flno(i) = phys_arrays%flndrow(i) + phys_arrays%flkrrow(i) + phys_arrays%flkurow(i)
+  end do
+  
   if (kount == 0) then
      ! Load sicrow and sicnrow from the entry bus at initial time
      phys_arrays%sicrow(1:ni) = read_phybus_1d('SIC_ENT', 'E', ni, trnch)
@@ -237,13 +243,12 @@ subroutine phystepinit(phys_arrays, ni, trnch)
      if (iowat > 0) then
         do i = 1, ni
            phys_arrays%farerot(i, iowat) = (1.0 - phys_arrays%sicnrow(i)) * &
-               (1.0 - phys_arrays%flndrow(i) - phys_arrays%flkrrow(i) - phys_arrays%flkurow(i))
+                                           (1.0 - flno(i))
         end do
      end if
      if (iosic > 0) then
         do i = 1, ni
-           phys_arrays%farerot(i, iosic) = phys_arrays%sicnrow(i) * &
-             (1. - phys_arrays%flndrow(i) - phys_arrays%flkrrow(i) - phys_arrays%flkurow(i))
+           phys_arrays%farerot(i, iosic) = phys_arrays%sicnrow(i) * (1.0 - flno(i))
         end do
      end if
      if ((iowat + iosic) <= 0) then
@@ -481,7 +486,7 @@ subroutine phystepinit(phys_arrays, ni, trnch)
 !
 !        * ocean tiles (assume no snow and ice-covered).
 !
-        fwat=1. - phys_arrays%flndrow(i) - phys_arrays%flkurow(i) - phys_arrays%flkrrow(i)
+        fwat = 1.0 - flno(i)
         if (fwat > 0.) then
            if (phys_arrays%sicnrow(i) > 0.) then
               phys_arrays%gtrot  (i, iosic) = 273.15
@@ -563,20 +568,14 @@ subroutine phystepinit(phys_arrays, ni, trnch)
   gtano = 0.
   gtrot_wat(1:ni) => phys_arrays%gtrot(1:ni, iowat)
   call apply_clipping_gt_sic_sicn(gtrot_wat, gtano, phys_arrays%sicrow, phys_arrays%sicnrow, &
-                                  phys_arrays%flndrow, ni, 1, ni, sicmin, gtfsw)
+                                  flno, ni, 1, ni, sicmin, gtfsw)
 
   if (kstart == kount) then
 !
 ! CTEM initializations
 !
      phys_arrays%fsnowrtl = 0.
-     phys_arrays%tcanortl = 0.
-     phys_arrays%tcansrtl = 0.
         phys_arrays%tartl = 0.
-      phys_arrays%ancgrtl = 0.
-      phys_arrays%ancsrtl = 0.
-     phys_arrays%rmlcgrtl = 0.
-     phys_arrays%rmlcsrtl = 0.
       phys_arrays%tbarrtl = 0.
      if (options%agcm_classic) then
         phys_arrays%fsinacc       = 0.0      
@@ -599,6 +598,12 @@ subroutine phystepinit(phys_arrays, ni, trnch)
         phys_arrays%thiceacc      = 0.0     
         phys_arrays%qfcacc        = 0.0       
      else
+          phys_arrays%tcanortl = 0.
+          phys_arrays%tcansrtl = 0.
+           phys_arrays%ancgrtl = 0.
+           phys_arrays%ancsrtl = 0.
+          phys_arrays%rmlcgrtl = 0.
+          phys_arrays%rmlcsrtl = 0.
           phys_arrays%tbarcrtl = 0.
          phys_arrays%tbarcsrtl = 0.
           phys_arrays%tbargrtl = 0.

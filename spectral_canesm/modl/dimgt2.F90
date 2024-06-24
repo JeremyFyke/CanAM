@@ -23,13 +23,17 @@ subroutine dimgt2(lsrtot,lmtot,lsr,la,lm,mindex)
   !     * in addition, the "TRUE" values of "M" for the local node
   !     * arrays are calculated and stored respectively in "MINDEX".
   !
+  use mpi_info_mod, only : mynode
   implicit none
   integer, intent(in) :: la
   integer, intent(in) :: lm
+  integer, intent(in) :: lmtot
+  integer, intent(inout) :: lsrtot(2,lmtot+1) !< Variable description\f$[units]\f$
+  integer, intent(inout) :: lsr(2,lm+1) !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(lm) :: mindex !< Variable description\f$[units]\f$
   integer :: lmh
   integer :: lmp
   integer :: lmptot
-  integer, intent(in) :: lmtot
   integer :: lrtot
   integer :: lsrinc
   integer :: m
@@ -38,9 +42,6 @@ subroutine dimgt2(lsrtot,lmtot,lsr,la,lm,mindex)
   integer :: mn
   integer :: mstart
   integer :: mval
-  integer, intent(inout) :: lsrtot(2,lmtot+1) !< Variable description\f$[units]\f$
-  integer, intent(inout) :: lsr(2,lm+1) !< Variable description\f$[units]\f$
-  integer, intent(inout), dimension(lm) :: mindex !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -54,10 +55,6 @@ subroutine dimgt2(lsrtot,lmtot,lsr,la,lm,mindex)
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
-
-  integer*4 :: mynode !<
-  !
-  common /mpinfo/ mynode
   !---------------------------------------------------------------------
   !     * first do the calculations for the complete triangle.
   !

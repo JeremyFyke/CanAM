@@ -26,6 +26,7 @@ subroutine getvtau(vtaupak, vtaupal, nlon1, nlat, &
   !
   ! larry solheim nov,2007
   !***********************************************************************
+  use mpi_info_mod, only : mynode
 
   use msizes, only: ilat
   implicit none
@@ -52,10 +53,6 @@ subroutine getvtau(vtaupak, vtaupal, nlon1, nlat, &
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
-
-  !--- mynode used to control i/o to stdout
-  integer*4 :: mynode
-  common /mpinfo/ mynode
 
   !--- local
   integer :: ib2p

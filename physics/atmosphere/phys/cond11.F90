@@ -64,6 +64,7 @@
   !
   !     modifications.
   !
+  use psizes_19,   only : lev1
   use phys_consts, only : grav, rgas, rgasv, cpres, cp, hs, hv, eps1, eps2, t1s, &
                           rw1, rw2, rw3, ri1, ri2, ri3, ai, bi, aw, bw, api => pi
   use phys_parm_defs, only : ap_uicefac, &
@@ -219,7 +220,6 @@
   integer :: itotsub
   integer :: jk
   integer :: l
-  integer :: lev1
   integer :: nex
   real :: pcdnc
   real :: pi
@@ -400,8 +400,6 @@
   !     * there must be no cloud within first "LEV1" layers for radiation
   !     * to work properly. this is defined in the "TOPLW" subroutine
   !     * called at the beginning of the model.
-  !
-  common /itoplw/ lev1
   !
   !     * computes the ratio of latent heat of vaporization of
   !     * water or ice to the specific heat of air at constant

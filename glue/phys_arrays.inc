@@ -235,7 +235,7 @@ IF_BLOCK_END
   !
   !     deep convection additional fields
   !
-  MKARR1DN(rscalrow,         rscalpak,             ILG                   , RSCL, Scaling of mass flux in deep convection [dimensionless]                                ,  p, 0, 0, )
+  MKARR1DN(rscalrow,         rscalpak,             ILG                   , RSCL, Scaling of mass flux in deep convection [dimensionless]                                ,  p, 0, 1, )
   !
   !     instantaneous variables for sampling
   !
@@ -733,13 +733,7 @@ IF_BLOCK_END
   MKARR3DN(todfcrot,         todfcpat,             ILG,NTLD,ICTEM        , FRAN, Fractional coverage of CTEM PFTs for next day [fraction]                               ,  p, 0, 0, )
   MKARR3DN(ailcgrot,         ailcgpat,             ILG,NTLD,ICTEM        , AILG, Green LAI for CTEM PFTs [m2/m2]                                                        ,  p, 0, 0, )
   MKARR3DN(slairot,          slaipat,              ILG,NTLD,ICTEM        , SLAI, Storage LAI for CTEM PFTs [m2/m2]                                                      ,  p, 0, 0, )
-  MKARR3DN(ancgrtl,          ancgptl,              ILG,NTLD,ICTEM        , ANCG, Daily accumulated net photosynthesis rate for CTEM PFTs over canopy over ground sub-ar ,  p, 0, 0, )
-  MKARR3DN(ancsrtl,          ancsptl,              ILG,NTLD,ICTEM        , ANCS, Daily accumulated net photosynthesis rate for CTEM PFTs over canopy over snow sub-area ,  p, 0, 0, )
-  MKARR3DN(rmlcgrtl,         rmlcgptl,             ILG,NTLD,ICTEM        , RMLG, Daily accumulated leaf respiration rate for CTEM PFTs over canopy over ground sub-are  ,  p, 0, 0, )
-  MKARR3DN(rmlcsrtl,         rmlcsptl,             ILG,NTLD,ICTEM        , RMLS, Daily accumulated leaf respiration rate for CTEM PFTs over canopy over ground sub-are  ,  p, 0, 0, )
   MKARR2DN(fsnowrtl,         fsnowptl,             ILG,NTLD              , FSNA, Daily averaged snow fraction for use by CTEM [fraction]                                ,  p, 0, 0, )
-  MKARR2DN(tcanortl,         tcanoptl,             ILG,NTLD              , TCNG, Daily averaged canopy temperature over canopy over ground sub-area of CLASS [K]        ,  p, 0, 0, )
-  MKARR2DN(tcansrtl,         tcansptl,             ILG,NTLD              , TCNS, Daily averaged canopy temperature over canopy over snow sub-area of CLASS [K]          ,  p, 0, 0, )
   MKARR2DN(tartl,            taptl,                ILG,NTLD              , TAAV, Daily averaged air temperature for use by CTEM [K]                                     ,  p, 0, 0, )
   MKARR3DN(tbarrtl,          tbarptl,              ILG,NTLD,IGND         , TGAV, Daily averaged soil temperature for use by CTEM [K]                                    ,  p, 0, 0, )
 IF_BLOCK(options%agcm_classic)
@@ -769,7 +763,14 @@ IF_BLOCK(options%agcm_classic)
   MKARR2DN(pddrow,           pddpak,               ILG,NTLD              ,  PDD, Peatland degree days above 0 deg C [dimensionless]                                     ,  p, 0, 0, )
   MKARR2DN(actLyrThisYrROT,  actLyrThisYrpat,      ILG,NTLD              , ACLY, Active layer depth maximum starting from summer solstice for the present year [m]      ,  p, 0, 0, )
   MKARR2DN(lucemcomrow,      lucemcompak,          ILG,NTLD              , LUCE, land use change related combustion emission losses[mu mol CO2 m^-2 s^-1]               ,  p, 0, 0, )
+  MKARR3DN(nppvegrot,        nppvetpat,            ILG,NTLD,ICTEM        , NPPV, NPP for individual PFTs[mu mol CO2 m^-2 s^-1]                                          ,  p, 0, 0, )
 IF_BLOCK_ELSE
+  MKARR3DN(ancgrtl,          ancgptl,              ILG,NTLD,ICTEM        , ANCG, Daily accumulated net photosynthesis rate for CTEM PFTs over canopy over ground sub-ar ,  p, 0, 0, )
+  MKARR3DN(ancsrtl,          ancsptl,              ILG,NTLD,ICTEM        , ANCS, Daily accumulated net photosynthesis rate for CTEM PFTs over canopy over snow sub-area ,  p, 0, 0, )
+  MKARR3DN(rmlcgrtl,         rmlcgptl,             ILG,NTLD,ICTEM        , RMLG, Daily accumulated leaf respiration rate for CTEM PFTs over canopy over ground sub-are  ,  p, 0, 0, )
+  MKARR3DN(rmlcsrtl,         rmlcsptl,             ILG,NTLD,ICTEM        , RMLS, Daily accumulated leaf respiration rate for CTEM PFTs over canopy over ground sub-are  ,  p, 0, 0, )
+  MKARR2DN(tcanortl,         tcanoptl,             ILG,NTLD              , TCNG, Daily averaged canopy temperature over canopy over ground sub-area of CLASS [K]        ,  p, 0, 0, )
+  MKARR2DN(tcansrtl,         tcansptl,             ILG,NTLD              , TCNS, Daily averaged canopy temperature over canopy over snow sub-area of CLASS [K]          ,  p, 0, 0, )
 !
 !     Vivek's comments, 6 Nov 2020
 !     the following four are redundant since they are all set to tbar in sfcproc2.f
@@ -855,12 +856,12 @@ IF_BLOCK_END
   MKARR3DN(thisylrot,        thisylpat,            ILG,NTLD,ICTEM        , HLAI, This year_s maximum LAI [m2/m2]                                                        ,  p, 1, 2, )
   MKARR3DN(stemhrot,         stemhpat,             ILG,NTLD,ICTEM        , HSHL, Stem harvest loss for crop PFTs [KgC/m2]                                               ,  p, 1, 2, )
   MKARR3DN(roothrot,         roothpat,             ILG,NTLD,ICTEM        , HRHL, Root harvest loss for crops PFTs [KgC/m2]                                              ,  p, 1, 2, )
-  MKARR2DN(cfluxcgrot,       cfluxcgpat,           ILG,NTLD              , CFXS, Aerodynamic resistance over canopy over ground sub-area in CLASS [m/s]                 ,  p, 0, 1, )
-  MKARR2DN(cfluxcsrot,       cfluxcspat,           ILG,NTLD              , CFXG, Aerodynamic resistance over canopy over snow sub-area in CLASS [m/s]                   ,  p, 0, 1, )
-  MKARR3DN(co2cg1rot,        co2cg1pat,            ILG,NTLD,ICTEM        , ICG1, Inter-cellular CO2 concentration for single or sunlit part of leaves for canopy over   ,  p, 0, 1, )
-  MKARR3DN(co2cg2rot,        co2cg2pat,            ILG,NTLD,ICTEM        , ICG2, Inter-cellular CO2 concentration for shaded part of leaves for canopy over ground su   ,  p, 0, 1, )
-  MKARR3DN(co2cs1rot,        co2cs1pat,            ILG,NTLD,ICTEM        , ICS1, Inter-cellular CO2 concentration for single or sunlit part of leaves for canopy over   ,  p, 0, 1, )
-  MKARR3DN(co2cs2rot,        co2cs2pat,            ILG,NTLD,ICTEM        , ICS2, Inter-cellular CO2 concentration for shaded part of leaves for canopy over snow sub-   ,  p, 0, 1, )
+  MKARR2DN(cfluxcgrot,       cfluxcgpat,           ILG,NTLD              , ARCG, Aerodynamic resistance over canopy over ground sub-area in CLASS [m/s]                 ,  p, 0, 1, )
+  MKARR2DN(cfluxcsrot,       cfluxcspat,           ILG,NTLD              , ARCS, Aerodynamic resistance over canopy over snow sub-area in CLASS [m/s]                   ,  p, 0, 1, )
+  MKARR3DN(co2cg1rot,        co2cg1pat,            ILG,NTLD,ICTEM        , CCG1, Inter-cellular CO2 concentration for single or sunlit part of leaves for canopy over   ,  p, 0, 1, )
+  MKARR3DN(co2cg2rot,        co2cg2pat,            ILG,NTLD,ICTEM        , CCG2, Inter-cellular CO2 concentration for shaded part of leaves for canopy over ground su   ,  p, 0, 1, )
+  MKARR3DN(co2cs1rot,        co2cs1pat,            ILG,NTLD,ICTEM        , CCS1, Inter-cellular CO2 concentration for single or sunlit part of leaves for canopy over   ,  p, 0, 1, )
+  MKARR3DN(co2cs2rot,        co2cs2pat,            ILG,NTLD,ICTEM        , CCS2, Inter-cellular CO2 concentration for shaded part of leaves for canopy over snow sub-   ,  p, 0, 1, )
   MKARR2DN(fcolrot,          fcolpat,              ILG,NTLD              , FCLT, Grid-averaged net land to atmos CO2 flux [mol CO2-C/m2.s]                              ,  p, 0, 1, )
   MKARR3DN(ailcbrot,         ailcbpat,             ILG,NTLD,ICTEM        , AILB, Brown LAI for CTEM PFTs [m2/m2]                                                        ,  p, 0, 0, )
   MKARR3DN(bmasvrot,         bmasvpat,             ILG,NTLD,ICTEM        , BMSV, Above-ground biomass for CTEM PFTs [KgC/m2]                                            ,  p, 0, 0, )

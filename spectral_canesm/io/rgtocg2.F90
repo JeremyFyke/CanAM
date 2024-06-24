@@ -20,9 +20,15 @@ subroutine rgtocg2(pako,paki,lon,nlat,ilat)
   !     * fields from the "AN" file.
   !     * "RGTOCG" should ** not ** be used.
   !
+  use mpi_info_mod, only : mynode
   implicit none
-  integer :: i
   integer, intent(in) :: ilat
+  integer, intent(in) :: lon
+  integer, intent(in) :: nlat
+  real, intent(inout), dimension(lon * ilat) :: pako !< Variable description\f$[units]\f$
+  real, intent(in), dimension(lon + 1,nlat) :: paki !< Variable description\f$[units]\f$
+  
+  integer :: i
   integer :: j
   integer :: jend
   integer :: jne
@@ -30,15 +36,11 @@ subroutine rgtocg2(pako,paki,lon,nlat,ilat)
   integer :: jse
   integer :: jsp
   integer :: jstart
-  integer, intent(in) :: lon
   integer :: ni
   integer :: nl
-  integer, intent(in) :: nlat
   integer :: nlath
   integer :: nlatq
   !
-  real, intent(inout), dimension(lon * ilat) :: pako !< Variable description\f$[units]\f$
-  real, intent(in), dimension(lon + 1,nlat) :: paki !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -53,10 +55,8 @@ subroutine rgtocg2(pako,paki,lon,nlat,ilat)
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
 
-  integer*4 :: mynode
   logical :: lrcm
   !
-  common /mpinfo/ mynode
   common /model/  lrcm
   !==================================================================
   if (.not.lrcm) then
@@ -134,7 +134,7 @@ subroutine rgtocg2(pako,paki,lon,nlat,ilat)
   end if
   !
   return
-end
+end subroutine rgtocg2
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

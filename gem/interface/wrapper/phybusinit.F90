@@ -150,7 +150,7 @@
 
   if (trim(tr_monot) == 'ILMC') then
      ioption = 2
-  else if (trim(tr_monot) == 'CLIP') then
+  else if (trim(tr_monot) == 'QMSL') then
      ioption = 1
   else ! assumes trim(tr_monot) == 'NIL'
      ioption = 0

@@ -3,15 +3,6 @@
 !!
 !! @author Jiangnan Li
 subroutine preintr3 (inpr, dir, q, co2, rhc, il1, il2, ilg, lay)
-  !
-  !     * feb 09,2009 - j.li.     new version for gcm15h:
-  !     *                         - co2 passed directly, thus no need
-  !     *                           for "trace" common block.
-  !     * apr 21,2008 - l.solheim. previous version printr2 for gcm15g:
-  !     *                          - cosmetic change to add threadprivate
-  !     *                            for common block "trace", in support
-  !     *                            of "radforce" model option.
-  !     * apr 25,2003 - j.li.  previous version preintr for gcm15e/gcm15f.
   !----------------------------------------------------------------------c
   !     this subroutine determines the interpretion points for the ratio c
   !     of h2o and co2.                                                  c
@@ -101,3 +92,25 @@ end
 !! absorption coeffients of the comined H2O and CO2 are
 !! pre-calculated for the 5 ratios, general results are the
 !! interpolations based on the 5 values.
+!!
+!! Changes made before git 2018 and git version control can be found \ref preintr3_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="preintr3_change_log">Changelog for preintr3</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 09,2009</td>		<td>J. Li</td>				<td>New version for gcm15h:										<br>
+!!									    <ul><li>Co2 passed directly, thus no need for "trace" common block.						</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 21,2008</td>		<td>L. Solheim</td>			<td>Previous version printr2 for gcm15g:								<br>
+!!									    <ul><li>Cosmetic change to add threadprivate for common block "trace", 					</br>
+!!										    in support of "radforce" model option.								</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 25,2003</td>		<td>J. Li</td>			<td>Previous version preintr for gcm15e/gcm15f.									</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

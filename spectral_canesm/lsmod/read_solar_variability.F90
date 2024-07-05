@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 
-      subroutine read_solar_variability()
+ subroutine read_solar_variability(nusv, mynode)
 
 ! Purpose:
 !
@@ -38,12 +38,14 @@
 ! BND3 - Solar irradiance anomaly for band 3
 ! BND4 - Solar irradiance anomaly for band 4
 
-use solvar, only : sv_nts_max, sv_nts, solvts, sv_bndnames, &
-                   sv_subands, solvtimes
+   use solvar, only : sv_nts_max, sv_nts, solvts, sv_bndnames, &
+                      sv_subands, solvtimes
 
-implicit none
+   implicit none
 
 ! input
+   integer, intent(in) :: nusv     !> Input file unit
+   integer, intent(in) :: mynode
 
 ! output
 
@@ -51,76 +53,64 @@ implicit none
 
 ! array
 
-integer :: ibuf(8), idat(1)
-common /icom/ ibuf,idat
+   integer :: ibuf(8), idat(2*sv_nts_max)
+   common /icom/ ibuf,idat
 
-real, dimension(sv_nts_max) :: sv_wrk
+   real, dimension(sv_nts_max) :: sv_wrk
 
 ! scalar
+   integer :: ibnd
+   integer, external :: nc4to8
 
-integer :: &
-  nusv, &
-  newunit, &
-  nc4to8, &
-  ibnd
+   logical :: ok
 
-logical :: &
-  found, &
-  ok
+   character*4 :: sv_ib3
 
-character*4 :: sv_ib3
+   if (mynode == 0) then
+     write(6,*)'SOLVAR: Initializing solar irradiance anomalies from file '
+   end if
 
-! open the solar variability file.
-inquire(file='SOLVAR',exist=found)
-if (found) then
-  nusv=newunit(70)
-  open(nusv,file='SOLVAR',form='unformatted')
-else
-  write(6,*)'file SOLVAR is missing.'
-  call xit('gcm:solv',-1)
-endif
+   ! loop over each of the bands represented in the solar variability dataset.
 
-! loop over each of the bands represented in the solar variability dataset.
+   do ibnd = 1, sv_subands
+     ! get the current solar variability band name
+     sv_ib3 = sv_bndnames(ibnd)
 
-do ibnd = 1, sv_subands
-  ! get the current solar variability band name
-  sv_ib3 = sv_bndnames(ibnd)
+     ! read the data from file.
+     sv_wrk(:) = 0.0
+     call getfld2(nusv,sv_wrk,nc4to8("TIME"),-1, &
+                       nc4to8(sv_ib3(1:4)),-1,ibuf,2*sv_nts_max,ok)
+       if (.not.ok) call xit('gcm:solv',-2)
+       if (ibuf(5).gt.sv_nts_max) then
+       write(6,*) &
+       'increase the value of sv_nts_max in module solvar', &
+       ' to at least ',ibuf(5)
+         call xit('gcm:solv',-3)
+       endif
 
-  ! read the data from file.
-  sv_wrk(:) = 0.0
-  call getfld2(nusv,sv_wrk,nc4to8("TIME"),-1, &
-                    nc4to8(sv_ib3(1:4)),-1,ibuf,2*sv_nts_max,ok)
-    if (.not.ok) call xit('gcm:solv',-2)
-    if (ibuf(5).gt.sv_nts_max) then
-    write(6,*) &
-    'increase the value of sv_nts_max in module solvar', &
-    ' to at least ',ibuf(5)
-      call xit('gcm:solv',-3)
-    endif
+       ! put the data for this particular band into an array holding the data
+       ! for all of the solar variability.
+       solvts(ibnd,1:ibuf(5)) = sv_wrk(1:ibuf(5))
 
-    ! put the data for this particular band into an array holding the data
-    ! for all of the solar variability.
-    solvts(ibnd,1:ibuf(5)) = sv_wrk(1:ibuf(5))
+   enddo
 
-enddo
+   rewind(nusv)
+   sv_wrk(:) = 0.0
+   call getfld2(nusv,sv_wrk,nc4to8("TIME"),-1,nc4to8("YRFR"), &
+               -1,ibuf,2*sv_nts_max,ok)
+   if (.not. ok) call xit('gcm:solv',-4)
 
-rewind(nusv)
-sv_wrk(:) = 0.0
-call getfld2(nusv,sv_wrk,nc4to8("TIME"),-1,nc4to8("YRFR"), &
-            -1,ibuf,2*sv_nts_max,ok)
-if (.not.ok) call xit('gcm:solv',-4)
+   ! the times from the file are in fraction of year.
+   solvtimes(1:ibuf(5)) = sv_wrk(1:ibuf(5))
 
-! the times from the file are in fraction of year.
-solvtimes(1:ibuf(5)) = sv_wrk(1:ibuf(5))
+   ! the number of points in the time-series.
+   sv_nts = ibuf(5)
 
-! the number of points in the time-series.
-sv_nts = ibuf(5)
+   ! close up the solar variability file.
+   close(nusv)
 
-! close up the solar variability file.
-close(nusv)
-
-return
-end
+   return
+  end subroutine read_solar_variability
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

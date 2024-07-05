@@ -13,15 +13,14 @@
  subroutine gwd(pa, throw, urow, vrow, tfrow, tsgb,       &
                 pressg, shj, sgj, sgbj, shxkj, dsgj,      &
                 radj, utendcv, utendgw, vtendcv, vtendgw, &
-                gspong, switch_scheme_nogwd, ncdim, nadim, nazmth, nhar, &
-                kount, saverad, dtadv, il1, il2, ilg)
+                switch_scheme_nogwd, kount, saverad, dtadv, il1, il2, ilg)
 !
   use agcm_types_mod, only: phys_arrays_type
   use agcm_types_mod, only: phys_options
   use agcm_types_mod, only: phys_diag
   use psizes_19,      only: ilev
   use times_mod,      only: delt
-  use phys_consts,    only: grav, cpres, rgas, rgocp
+  use phys_consts,    only: grav, cpres, rgas, rgocp, pi
   use phys_parm_defs, only: pp_mam_damp_gw_time
 
   implicit none
@@ -32,11 +31,6 @@
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: kount !< Current model timestep \f$[unitless]\f$
-  integer, intent(in) :: nadim !< No. of azimuthal directions
-  integer, intent(in) :: nazmth !< No. of azimuths for Hines non-oro GWD scheme
-  integer, intent(in) :: ncdim !< No. phase speeds used to discretize spectrum
-  integer, intent(in) :: nhar !< No. harmonics for Medvedev-Klassen non-oro GWD
-  logical, intent(in) :: gspong !< Variable description\f$[units]\f$
 
   character(len=*), intent(in) :: switch_scheme_nogwd !< Choice of non-oro gwd scheme
 
@@ -92,6 +86,22 @@
   real, dimension(ilg,ilev)  :: vsrow !<
   real, dimension(ilg,ilev)  :: vgrow !<
   real, dimension(ilg,ilev)  :: vfrow !<
+
+  ! * In MAM mode, GSPONG=true/false means the non-zonal sponge is on/off.
+  ! * "NAZMTH" is the number of azimuths for the Hines non-orographic gwd
+  ! * scheme and "NHAR" is the number of harmonics for the Medvedev-Klassen
+  ! * non-orographic gwd scheme.
+  !
+  ! * For the Scinocca non-orographic gwd scheme:
+  ! * NCDIM - number of phase speeds used to discretize the spectrum.
+  ! * NADIM - number of azimuthal directions.
+  !
+  logical, parameter :: gspong = .true.  !< GSPONG=true/false means the non-zonal sponge is on/off
+
+  integer, parameter :: nazmth = 8  !< number of azimuths for the Hines non-oro gwd scheme
+  integer, parameter :: nhar   = 15 !< number of harmonics for the Medvedev-Klassen scheme
+  integer, parameter :: nadim  = 4  !< number of azimuthal directions for the Scinocca scheme
+  integer, parameter :: ncdim  = 15 !< number of phase speeds used to discretize the spectrum
 
   !=======================================================================
   if (phys_options%mam) then
@@ -151,7 +161,7 @@
                     rgas, rgocp, ilev, il1, il2, ilg, phys_options%ilaun, eplaunch, &
                     pa%ftnerow, pa%ftnwrow, pa%ftnyrow, &
                     pa%tdnxrow, pa%tdnyrow, pa%rhogrow, &
-                    nadim, ncdim, unotnd, vnotnd, rcdt)
+                    nadim, ncdim, unotnd, vnotnd, rcdt, grav, pi)
 
      end if
      if (trim(switch_scheme_nogwd) == "MEDKLA") then
@@ -159,8 +169,8 @@
 !       * use medvedev-klaassen scheme.
 !
         call mkgwintr2(urow, vrow, tfrow, throw, shxkj, shj, tsg, rgocp, &
-                       sgj, sgbj, unotnd, vnotnd, rmsgw, &
-                       pressg, rgas, cpres, ilev, ilg, il1, il2, nhar)
+                       sgj, sgbj, unotnd, vnotnd, rmsgw, pressg, &
+                       rgas, cpres, grav, pi, ilev, ilg, il1, il2, nhar)
 
      end if
 !
@@ -170,7 +180,7 @@
 !
         call hinesgw3 (urow, vrow, throw, tsg, pressg, sgj, shj, shxkj,   &
                        dsgj, radj, unotnd, vnotnd, heatgw, diffgw, rmsgw, &
-                       rgas, rgocp, ilev, il1, il2, ilg, nazmth)
+                       grav, rgas, rgocp, ilev, il1, il2, ilg, nazmth)
 
      end if
   end if

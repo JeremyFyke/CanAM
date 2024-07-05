@@ -6,13 +6,6 @@
 subroutine planck3(bf, bst, urbf, bf0, urbf0, dbf, tfull, gtt, &
                    ib, itile, &
                    il1, il2, ilg, lay, lev, ntile)
-  !
-  !     * may 01,2012 - m.lazare. new version for gcm16:
-  !     *                         - assume isothermal lapse rate for
-  !     *                           moon layer instead of extrapolation.
-  !     * dec 05,2007 - m.lazare. previous version planck2 for gcm15g/h/i:
-  !     *                         - xx now internal work array.
-  !     * jun 19/2003 - j.li.     previous version planck up to gcm15f.
   !----------------------------------------------------------------------c
   !     calculation of planck function in valid range 120 - 360 k        c
   !                                                                      c
@@ -159,3 +152,24 @@ end subroutine planck3
 !! for Planck to optical depth, DBF for linear and URBF for logrithm.
 !! The blackbody intensity is in unit W/m^2/sr, in later flux
 !! calculation, the angular integral results a factor of \f$\pi\f$.
+!!
+!! Changes made before git 2018 and git version control can be found \ref planck3_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="planck3_change_log">Changelog for planck3</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May. 01,2012</td>		<td>M. Lazare</td>			<td>New version for gcm16:										<br>
+!!									    <ul><li>Assume isothermal lapse rate for moon layer instead of extrapolation.				</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Dec. 05,2007</td>		<td>M. Lazare</td>			<td>Previous version planck2 for gcm15g/h/i:								<br>
+!!									    <ul><li>Xx now internal work array.										</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 19/2003</td>		<td>J. Li</td>				<td>Previous version planck up to gcm15f.								</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

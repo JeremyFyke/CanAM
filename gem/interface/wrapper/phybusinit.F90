@@ -18,13 +18,14 @@
   use phybus
   use agcm_types_mod, only : options => phys_options
   use agcm_types_mod, only : diag_options => phys_diag
-  use compar,     only : nrmfld, kextt, isdust, isdiag, isdnum
+  use compar,     only : kextt, isdust, isdiag, isdnum
+  use sdparm,     only : isaint, kints
   use msizes,     only : ntraca, ntracn, ntld, ilev, ilevp2, ilg, ntrac, im
-  use psizes_19,  only : ictem, ican, ignd, levozc, levwf, levair, nlklm, nrfp
+  use psizes_19,  only : ictem, ican, ignd, nslopes, levozc, levwf, levair, nlklm, nrfp
   use psizes_19,  only : nbs, nbl, levsa, levox, levoz
   use psizes_19,  only : izpblm, izpblt
   use tracers_info_mod, only: modl_tracers, num_agcm_tracers, indxa, indxna
-  use chem_params_mod,  only: levssad, nlvarc, nchdg, nlso4, nsfcem, nvdep, nwflx
+  use chem_params_mod,  only: levssad, nlvarc, nchdg, nlso4, nsfcem, nvdep, nwflx, nchl
   use tracers_defs_mod, only : tr_hzd, tr_massc, tr_min, tr_monot
 
   implicit none
@@ -35,13 +36,13 @@
                       c_ntld_ican_ignd,c_ntld_ictem_ignd,c_ntld_ictem,n_nk, &
                       c_izpblm, c_izpblt
 
-  character(len=4) :: c_4, c_2, c_nlklm, c_ntld_2, c_ntld_ictemp1,  &
-                      c_ilevp2, c_ilevp2_nrfp, c_nrfp, c_im_nrfp, c_kextt, &
-                      c_kextt_nrmfld, c_nrmfld, c_isdnum,           &
-                      c_isdiag, c_isdust, c_ictem, c_levox
-  character(len=4) :: c_levsa_nbs, c_levsa_nbl, c_levsa
+  character(len=4) :: c_4, c_3, c_2, c_12, c_nlklm, c_ntld_2, c_ictem, c_ntld_ictemp1,  &
+                      c_ilevp2, c_ilevp2_nrfp, c_nrfp, c_im_nrfp, &
+                      c_kextt, c_isdnum, c_isdiag, c_isdust, c_kints
+  character(len=4) :: c_levsa_nbs, c_levsa_nbl, c_levsa, c_levox
+  character(len=4) :: c_ntld_ictemp2, c_ntld_ictemp2_ignd, c_ntld_nslopes
 
-  character(len=4) :: c_levssad, c_nlvarc, c_nchdg, c_nlso4, c_nsfcem, c_nvdep, c_nwflx
+  character(len=4) :: c_levssad, c_nlvarc, c_nchdg, c_nlso4, c_nsfcem, c_nvdep, c_nwflx, c_nchl
 
   integer :: nm, nn
   integer :: ioption
@@ -77,9 +78,17 @@
   write(c_nlklm,              '(i4)') nlklm
   write(c_ilevp2,             '(i4)') ilev + 2
   c_4="   4"
+  c_3="   3"
   c_2="   2"
   write(c_levox,              '(i4)') levox
 
+  if (options%agcm_classic) then
+     write(c_ntld_ictemp2_ignd,  '(i4)') ntld * (ictem + 2) * ignd
+     write(c_ntld_ictemp2,       '(i4)') ntld * (ictem + 2)
+     write(c_ntld_nslopes,       '(i4)') ntld * nslopes
+     c_12 = "  12"
+  end if
+  
   if (options%explvol) then
      write(c_levsa_nbs,          '(i4)') levsa * nbs
      write(c_levsa_nbl,          '(i4)') levsa * nbl
@@ -94,8 +103,9 @@
 
   if (options%pla .and. options%pam) then
      write(c_kextt,                '(i4)') kextt
-     write(c_kextt_nrmfld,         '(i4)') kextt * nrmfld
-     write(c_nrmfld,               '(i4)') nrmfld
+     if (options%pam_knitrate .and. diag_options%xtrapla1) then
+        write(c_kints,             '(i4)') kints
+     end if
      if (diag_options%xtrapla2) then
         write(c_isdiag,             '(i4)') isdiag
         write(c_isdnum,             '(i4)') isdnum
@@ -111,6 +121,7 @@
      write(c_nsfcem,  '(i4)') nsfcem
      write(c_nvdep,   '(i4)') nvdep
      write(c_nwflx,   '(i4)') nwflx
+     write(c_nchl,    '(i4)') nchl
   end if
 
   if (diag_options%switch_pbl_state_heights) then

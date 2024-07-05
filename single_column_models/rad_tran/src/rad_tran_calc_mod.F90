@@ -8,7 +8,7 @@
 module rad_tran_calc_mod
   use strat_aerosol_mod, only: calc_strat_aerosol_optics
   use aerosols_optics_mod, only: aerosols_optics
-  use radiation_mod, only: raddriv
+  !use radiation_mod, only: raddriv
   implicit none
 
   private rt_rfmip
@@ -69,6 +69,8 @@ contains
 
     use sdet_mod, only : rrsq
 
+    use psizes_19, only : lev1
+    
     implicit none
 
     ! input
@@ -78,6 +80,7 @@ contains
     integer, parameter :: ilg_loc = 1
 
     integer :: il ! Counter for columns
+    integer :: l  ! Counter for vertical layers
     integer :: il1 ! Start column
     integer :: il2 ! Stop column
 
@@ -249,6 +252,7 @@ contains
     ! These are dimensioned (ilg,max_sam).  Very important note:  They should be integer but they are not!!
     real, dimension(ilg_loc,cfg%max_sam) :: colnum_swl
     real, dimension(ilg_loc,cfg%max_sam) :: colnum_lwl
+    real, dimension(ilg_loc,cfg%max_sam) :: colnuml
 
     ! these are sized (ilg,4)
     integer, dimension(ilg_loc,4) :: iseedrowl
@@ -260,8 +264,7 @@ contains
 
     integer :: isvaodl
 
-    integer :: lev1
-    common /itoplw/ lev1
+    real, dimension(cfg%ilev) :: temp_profile
 
     il1 = 1
     il2 = 1
@@ -319,6 +322,7 @@ contains
       farerotl(ilg_loc,:)   = farerot(il,:)
       colnum_swl(ilg_loc,:) = colnum_sw(il,:)
       colnum_lwl(ilg_loc,:) = colnum_lw(il,:)
+      colnuml(ilg_loc,:)    = colnum(il,:)
       iseedrowl(ilg_loc,:)  = iseedrow(il,:)
       wrkaroll(ilg_loc,:)   = wrkarol(il,:)
       wrkbroll(ilg_loc,:)   = wrkbrol(il,:)
@@ -330,7 +334,8 @@ contains
       ! the global vertical grid once.
 
       ptoit = pressgl(1)*shtj(1,1)
-      call toplw(shtj(1,:),ptoit,cfg%ilev)
+      temp_profile = shj(1,:)
+      call toplw(temp_profile,ptoit,cfg%ilev)
 
       ! Evaluate the air mass path for a model layer (pressure thickness).
       do l = 1, cfg%ilev
@@ -358,7 +363,7 @@ contains
      ! Evaluate the aerosols optical properties for radiative transfer
       isvaodl = 0
       call aerosols_optics(aerinl, exta055, exta, exoma, exomga, fa, absa, &
-                           rhcl, delpl, cfg%ipam, isvaodl, cfg%idimr, &
+                           rhcl, delpl, cfg%pam, isvaodl, cfg%idimr, &
                            il1, il2, ilg_loc, cfg%ilev)
       ea55roll(:, :) = exta055(:, :)
 
@@ -388,13 +393,13 @@ contains
                    emisrowl, cldtroll,                                          &
                    rel_subl, rei_subl, clw_subl, cic_subl, ncldyl,              &
                    salbrotl, csalrotl, emisrotl, gtrotl, farerotl,              &
-                   colnum_swl, colnum_lwl, cfg%max_sam, iseedrowl,              &
+                   colnum_swl, colnum_lwl, colnuml, cfg%max_sam, iseedrowl,     &
                    lcsw, lclw, il1, il2, ilg_loc, cfg%ilev, cfg%lev, lev1,      &
                    cfg%nxloc, cfg%im, cldwatmin, cfg%ivers, jlat, kount,        &
-                   nbl, nbs, rrsq, solar_c, pi                                  &
+                   nbl, nbs, rrsq, solar_c, pi,                                 &
                    cfg%mcica, cfg%radforce, cfg%rad_flux_profs, cfg%iactive_rt, &
                    cfg%itilerad, lrefract, l_zero_lwsrc, cfg%rad_scheme,        &
-                   cfg%rad_flux_nstrm)
+                   cfg%rad_flux_nstrm, cfg%switch_rt_column_sample)
 
       ! Now accumulate the appropriate output
       fsadrol(il,:) = fsadroll(1,:)
@@ -431,20 +436,20 @@ contains
                    shtjl, tfrowl, shjl, delpl, dzl, unotndl, ozphsl,            & ! Input
                    qcl, co2roxl, ch4roxl, n2oroxl,                              &
                    f11roxl, f12roxl, f113roxl, f114roxl,                        &
-                   ccldl, anul, etal, cfg%ipam,                                 &
+                   ccldl, anul, etal, cfg%mam,                                 &
                    salbroll, csalroll, pressgl, gtrowl, oztopl, cszrowl,        &
                    solv, vstau, vsssa, vsg, vsabs,                              &
                    exta, exoma, exomga, fa, absa,                               & ! input
                    emisrowl, cldtroll,                                          &
                    rel_subl, rei_subl, clw_subl, cic_subl, ncldyl,              &
                    salbrotl, csalrotl, emisrotl, gtrotl, farerotl,              &
-                   colnum_swl, colnum_lwl, cfg%max_sam, iseedrowl,              &
+                   colnum_swl, colnum_lwl, colnuml, cfg%max_sam, iseedrowl,     &
                    lcsw, lclw, il1, il2, ilg_loc, cfg%ilev, cfg%lev, lev1,      &
                    cfg%nxloc, cfg%im, cldwatmin, cfg%ivers, jlat, kount,        &
                    nbl, nbs, rrsq, solar_c, pi,                                 &
                    cfg%mcica, cfg%radforce, cfg%rad_flux_profs, cfg%iactive_rt, &
                    cfg%itilerad, lrefract, l_zero_lwsrc, cfg%rad_scheme,        &
-                   cfg%rad_flux_nstrm)
+                   cfg%rad_flux_nstrm, cfg%switch_rt_column_sample)
 
       ! Now accumulate the appropriate output
       fsadrol(il,:) = fsadrol(il,:) + fladroll(1,:)
@@ -479,20 +484,20 @@ contains
                    shtjl, tfrowl, shjl, delpl, dzl, unotndl, ozphsl,            & ! input
                    qcl, co2roxl, ch4roxl, n2oroxl,                              &
                    f11roxl, f12roxl, f113roxl, f114roxl,                        &
-                   ccldl, anul, etal, cfg%ipam,                                 &
+                   ccldl, anul, etal, cfg%mam,                                  &
                    salbroll, csalroll, pressgl, gtrowl, oztopl, cszrowl,        &
                    solv, vstau, vsssa, vsg, vsabs,                              &
                    exta, exoma, exomga, fa, absa,                               & ! input
                    emisrowl, cldtroll,                                          &
                    rel_subl, rei_subl, clw_subl, cic_subl, ncldyl,              &
                    salbrotl, csalrotl, emisrotl, gtrotl, farerotl,              &
-                   colnum_swl, colnum_lwl, cfg%max_sam, iseedrowl,              &
+                   colnum_swl, colnum_lwl, colnuml, cfg%max_sam, iseedrowl,     &
                    lcsw, lclw, il1, il2, ilg_loc, cfg%ilev, cfg%lev, lev1,      &
                    cfg%nxloc, cfg%im, cldwatmin, cfg%ivers, jlat, kount,        &
                    nbl, nbs, rrsq, solar_c, pi,                                 &
                    cfg%mcica, cfg%radforce, cfg%rad_flux_profs, cfg%iactive_rt, &
                    cfg%itilerad, lrefract, l_zero_lwsrc, cfg%rad_scheme,        &
-                   cfg%rad_flux_nstrm)
+                   cfg%rad_flux_nstrm, cfg%switch_rt_column_sample)
 
       ! Now accumulate the appropriate output
       fladrol(il,:) = fladroll(1,:)
@@ -522,6 +527,8 @@ contains
 
     use sdet_mod, only : rrsq
 
+    use psizes_19, only : lev1
+    
     implicit none
 
     ! input
@@ -555,8 +562,7 @@ contains
     real, dimension(cfg%ilg,cfg%ilev,nbs) :: vsg   !< solar stratospheric aerosol asymmetry factor \f$[1]\f$
     real, dimension(cfg%ilg,cfg%ilev,nbl) :: vsabs !< thermal stratospheric aerosol absorptance \f$[m^2/gram]\f$
 
-    integer :: lev1
-    common /itoplw/ lev1
+    real, dimension(cfg%ilev) :: temp_profile
 
     ! Determine if solar and thermal radiative transfer should be done
     if (any(cszrow > r_zero)) then
@@ -570,10 +576,11 @@ contains
 
     ! Determine lev1 (upper level for rt calculations)
     ptoit = pressg(1)*shtj(1,1)
-    call toplw(shj(1,:),ptoit,cfg%ilev)
+    temp_profile = shj(1,:)
+    call toplw(temp_profile,ptoit,cfg%ilev)
 
     do l = 1, cfg%ilev
-       do il = cfg%il1, cfg%il2
+       do il = cfg%il1, cfg%ilg
           delp(il, l) =  0.0102 * pressg(il) * (shtj(il, l+1) - shtj(il, l))
        end do
     end do
@@ -589,13 +596,13 @@ contains
        call calc_strat_aerosol_optics(vstau, vsssa, vsg, vsabs, shtj, dz, pressg, &
                                       vtaurow, troprow,                           &
                                       sw_ext_sa, sw_ssa_sa, sw_g_sa, lw_abs_sa,   &
-                                      cfg%ivtau, cfg%il1, cfg%il2, cfg%ilg, cfg%ilev, cfg%lev)
+                                      cfg%ivtau, cfg%il1, cfg%ilg, cfg%ilg, cfg%ilev, cfg%lev)
     end if
     !
     ! Evaluate the aerosols optical properties for radiative transfer
     call aerosols_optics(aerin, exta055, exta, exoma, exomga, fa, absa,        &
-                         rhc, delp, cfg%ipam, cfg%isvaod, cfg%idimr,           &
-                         cfg%il1, cfg%il2, cfg%ilg, cfg%ilev,                  &
+                         rhc, delp, cfg%pam, cfg%isvaod, cfg%idimr,            &
+                         cfg%il1, cfg%ilg, cfg%ilg, cfg%ilev,                  &
                          exb1rol, exb2rol, exb3rol, exb4rol, exb5rol, exbtrol, &
                          odb1rol, odb2rol, odb3rol, odb4rol, odb5rol, odbtrol, &
                          ofb1rol, ofb2rol, ofb3rol, ofb4rol, ofb5rol, ofbtrol, &
@@ -625,20 +632,20 @@ contains
                  shtj, tfrow, shj, delp, dz, unotnd, ozphs,                   & ! Input
                  qc, co2rox, ch4rox, n2orox,                                  &
                  f11rox, f12rox, f113rox, f114rox,                            &
-                 ccld, anu, eta, cfg%ipam,                                    &
+                 ccld, anu, eta, cfg%mam,                                     &
                  salbrol, csalrol, pressg, gtrow, oztop, cszrow,              &
                  solv, vstau, vsssa, vsg, vsabs,                              &
                  exta, exoma, exomga, fa, absa,                               & ! input
                  emisrow, cldtrol,                                            &
                  rel_sub, rei_sub, clw_sub, cic_sub, ncldy,                   &
                  salbrot, csalrot, emisrot, gtrot, farerot,                   &
-                 colnum_sw, colnum_lw, cfg%max_sam, iseedrow,                 &
+                 colnum_sw, colnum_lw, colnum, cfg%max_sam, iseedrow,         &
                  lcsw, lclw, cfg%il1, cfg%ilg, cfg%ilg, cfg%ilev, cfg%lev,    &
                  lev1, cfg%nxloc, cfg%im, cldwatmin, cfg%ivers, jlat, kount,  &
                  nbl, nbs, rrsq, solar_c, pi,                                 &
                  cfg%mcica, cfg%radforce, cfg%rad_flux_profs, cfg%iactive_rt, &
                  cfg%itilerad, lrefract, l_zero_lwsrc, cfg%rad_scheme,        &
-                 cfg%rad_flux_nstrm)
+                 cfg%rad_flux_nstrm, cfg%switch_rt_column_sample)
 
        return
      end subroutine rt_full_gcm

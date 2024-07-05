@@ -10,10 +10,10 @@
  public :: vrtdf
 
  contains
- subroutine vrtdf(pa, xrow, qrow, throw, urow, vrow, tfrow, tsgb, utg, vtg,        &
-                  pressg, shj, shtj, sgj, sgbj, shtxkj, shxkj, dsgj, dshj, dpog,   &
-                  utendcv, utendgw, vtendcv, vtendgw, zclf, wsub,                  &
-                  zspd, qgrot, cdmrot, qfsrot, hfsrot, qgrow, cdm, qfsrol, hfsrol, &
+ subroutine vrtdf(pa, xrow, qrow, throw, urow, vrow, tfrow, tsgb, utg, vtg,      &
+                  pressg, shj, shtj, sgj, sgbj, shtxkj, shxkj, dsgj, dshj, dpog, &
+                  utendcv, utendgw, vtendcv, vtendgw, zclf, wsub,                &
+                  zspd, qgrot, cdmrot, qgrow, cdm, qfsrol, hfsrol,               &
                   iowat, iosic, saverad, savebeg, dtadv, il1, il2, ilg)
 !
   use agcm_types_mod,   only: phys_arrays_type
@@ -63,8 +63,6 @@
   real, intent(in),    dimension(ilg,ilev)   :: tsgb   !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg,im)     :: qgrot  !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg,im)     :: cdmrot !< Variable description\f$[units]\f$
-  real, intent(in),    dimension(ilg,im)     :: qfsrot !< Variable description\f$[units]\f$
-  real, intent(in),    dimension(ilg,im)     :: hfsrot !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg,im)     :: zclf   !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg)        :: qgrow  !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg)        :: cdm    !< Variable description\f$[units]\f$
@@ -82,6 +80,13 @@
   integer :: il
   integer :: jk
   integer :: nn
+  real, dimension(ilg)            :: raus !<
+  real, dimension(ilg)            :: ucvts !<
+  real, dimension(ilg)            :: vcvts !<
+  real, dimension(ilg)            :: ugwts !<
+  real, dimension(ilg)            :: vgwts !<
+  real, dimension(ilg,im)         :: uvdts !<
+  real, dimension(ilg,im)         :: vvdts !<
   real, dimension(ilg,ilev)       :: txrow !<
   real, dimension(ilg,ilev)       :: qxrow !<
   real, dimension(ilg,ilev)       :: uxrow !<
@@ -96,7 +101,17 @@
 !   Instataneous fields needed for canam_mach phy_options
   real, dimension(ilg) :: uerox !<
   real, dimension(ilg) :: ilmorox !<
-
+  !
+  !     * switch to control tiling (general).
+  !
+  integer, parameter :: itilvrt = 1
+  !
+  ! TKE switch (diagnostic=0, prognostic=1)
+  !     * Note:!! ! In order to consider using ITKEP=1 (prognostic TKE):
+  !     *          1. must add prognostic tracer with name itke which must be tiled.
+  !
+  integer, parameter :: itkep = 0 !<
+  real, dimension(ilg,ilev,im) :: tkemrox !<
 
   rcdt = 1.0 / dtadv
   !
@@ -117,54 +132,121 @@
      xxrow(il1:il2,1:ilev,1:ntrac) = xrow(il1:il2,1:ilev,1:ntrac)
   end if
   !
-
+  !     * calculate vertically-integrated gravity-wave drag effects.
+  !     * initialize other fields.
+  !
+  do il = il1, il2
+    ugwts(il)  = 0.
+    vgwts(il)  = 0.
+    ucvts(il)  = 0.
+    vcvts(il)  = 0.
+    raus (il)  = pressg(il) / grav
+  end do
+  !
+  do jk = 1, ilev
+    do il = il1, il2
+      ugwts(il) = ugwts(il) + dsgj(il,jk) * utendgw(il,jk) * raus(il)
+      vgwts(il) = vgwts(il) + dsgj(il,jk) * vtendgw(il,jk) * raus(il)
+      ucvts(il) = ucvts(il) + dsgj(il,jk) * utendcv(il,jk) * raus(il)
+      vcvts(il) = vcvts(il) + dsgj(il,jk) * vtendcv(il,jk) * raus(il)
+      utg(il,jk) = utendgw(il,jk) + utendcv(il,jk)
+      vtg(il,jk) = vtendgw(il,jk) + vtendcv(il,jk)
+    end do
+  end do
+  !
+  !     * initialize diagnosed stresses to that from gwd and convection above.
+  !
+  do il = il1, il2
+    pa%ufsrow(il) = pa%ufsrow(il) + (ugwts(il) + ucvts(il)) * saverad
+    pa%vfsrow(il) = pa%vfsrow(il) + (vgwts(il) + vcvts(il)) * saverad
+    pa%ufsrol(il) = pa%ufsrol(il) + ucvts(il) * savebeg
+    pa%vfsrol(il) = pa%vfsrol(il) + vcvts(il) * savebeg
+    pa%ufsinstrol(il) = ucvts(il)
+    pa%vfsinstrol(il) = vcvts(il)
+  end do
+  !
   if (phys_options%use_tke) then
   !
+     if (itkep == 0) then
+        tkemrox(il1:il2, 1:ilev,1:im) = 0.
+!     else
+!        tkemrox(il1:il2, 1:ilev,1:im) = pa%tkemrot(il1:il2, 1:ilev, 1:im)
+     end if
+     
+  !  * Abort if "ITILVRT" is zero (no longer supported).
+  !
+     if (itilvrt /= 1) call xit('VRTDF', -1)
+  !
      call vrtdftke(throw, qrow, urow, vrow, xrow, utg, vtg,        &
-                   pa%ufsirol, pa%vfsirol, pa%ufsorol, pa%vfsorol, &
-                   pa%ufsrol,  pa%vfsrol,  pa%ufsrow,  pa%vfsrow,  &
-                   pa%ufsinstrol, pa%vfsinstrol,                   &
                    pa%pbltrow, uerox, ilmorox, cndrox,             &
                    deprox, wsub, pa%rkmrol, pa%rkhrol, pa%rkqrol,  &
-                   pa%xlmrow, pa%tkemrow, pa%svarrow, pa%xlmrot,   &
+                   pa%xlmrow, pa%svarrow, tkemrox, pa%xlmrot,      &
+                   uvdts,   vvdts,  &
 
       !-------- outputs or updated inputs are above this line,
       !-------- inputs are below.
 
-                   pa%gtrot, qgrot, cdmrot, qfsrot, hfsrot, &
+                   pa%gtrot, qgrot, cdmrot, pa%qfsrot, pa%hfsrot, &
                    pa%gtrow, qgrow, cdm, qfsrol, hfsrol,    &
                    pa%farerot, pressg, zspd, pa%flndrow,    &
                    pa%cqfxrow, pa%chfxrow, tsgb, tfrow,     &
-                   utendcv, vtendcv, utendgw, vtendgw,      &
                    sgj, sgbj, shtxkj, shxkj, shtj, shj,     &
-                   dsgj, dshj, pa%cvsgrow, iowat, iosic,    &
+                   dsgj, dshj, pa%cvsgrow,                  &
                    dtadv, delt, ilg, il1, il2, im, ilev,    &
                    ilev+1, ntrac,                           &
-                   phys_diag%xtrals, phys_diag%canam_mach, saverad, savebeg)
+                   itkep, phys_diag%xtrals, phys_diag%canam_mach)
+!
+     if (itkep == 0) then
+        pa%tkemrow(il1:il2, 1:ilev) = tkemrox(il1:il2, 1:ilev,1)
+!     else
+!        pa%tkemrot(il1:il2, 1:ilev, 1:im) = tkemrox(il1:il2, 1:ilev,1:im)
+     end if
 !
   else
 !
      call vrtdf22(throw, qrow, urow, vrow, xrow, utg, vtg,               &
-                  pa%ufsirol,pa%vfsirol,pa%ufsorol,pa%vfsorol,           &
-                  pa%ufsrol, pa%vfsrol, pa%ufsrow, pa%vfsrow,            &
-                  pa%ufsinstrol, pa%vfsinstrol,                          &
                   pa%almxrow, pa%almcrow, pa%pbltrow, uerox, ilmorox,    &
                   cndrox, deprox, wsub, pa%rkmrol, pa%rkhrol, pa%rkqrol, &
-
+                  uvdts,   vvdts, &
 
      !-------- outputs or updated inputs are above this line,
      !-------- inputs are below.
 
-                  pa%gtrot, qgrot, cdmrot, qfsrot, hfsrot,            &
-                  pa%gtrow, qgrow, cdm, qfsrol, hfsrol,               &
-                  pa%farerot, pressg, zspd, pa%flndrow,               &
-                  pa%cqfxrow, pa%chfxrow, tsgb, tfrow,                &
-                  utendcv, vtendcv, utendgw, vtendgw,                 &
-                  sgj, sgbj, shtxkj, shxkj, shtj, shj,                &
-                  dsgj, dshj, pa%cvsgrow, zclf, iowat, iosic,         &
-                  dtadv, ilg, il1, il2, im, ilev, ilev+1,             &
-                  ntrac, phys_options%pla,                            &
-                  phys_diag%xtrals, phys_diag%canam_mach, saverad, savebeg)
+                  pa%gtrot, qgrot, cdmrot, pa%qfsrot, pa%hfsrot,         &
+                  pa%gtrow, qgrow, cdm, qfsrol, hfsrol,       &
+                  pa%farerot, pressg, zspd, pa%flndrow,       &
+                  pa%cqfxrow, pa%chfxrow, tsgb, tfrow,        &
+                  sgj, sgbj, shtxkj, shxkj, shtj, shj,        &
+                  dsgj, dshj, pa%cvsgrow, zclf,               &
+                  dtadv, ilg, il1, il2, im, ilev, ilev+1,     &
+                  ntrac, phys_options%pla, itilvrt,           &
+                  phys_diag%xtrals, phys_diag%canam_mach)
+  end if
+!
+  do nn = 1, im
+    do il = il1, il2
+      if (pa%farerot(il, nn) > 0.) then
+        pa%ufsrow(il) = pa%ufsrow(il) + pa%farerot(il, nn) * uvdts(il, nn) * saverad
+        pa%ufsrol(il) = pa%ufsrol(il) + pa%farerot(il, nn) * uvdts(il, nn) * savebeg
+        pa%ufsinstrol(il) = pa%ufsinstrol(il) + pa%farerot(il, nn) * uvdts(il, nn)
+
+        pa%vfsrow(il) = pa%vfsrow(il) + pa%farerot(il, nn) * vvdts(il, nn) * saverad
+        pa%vfsrol(il) = pa%vfsrol(il) + pa%farerot(il, nn) * vvdts(il, nn) * savebeg
+        pa%vfsinstrol(il) = pa%vfsinstrol(il) + pa%farerot(il, nn) * vvdts(il, nn)
+      end if
+    end do
+  end do
+  if (itilvrt == 1) then
+    do il = il1, il2
+      if (pa%farerot(il, iowat) > 0.) then
+       pa%ufsorol(il) = pa%ufsorol(il) + (ucvts(il) + uvdts(il, iowat)) * savebeg
+       pa%vfsorol(il) = pa%vfsorol(il) + (vcvts(il) + vvdts(il, iowat)) * savebeg
+      end if
+      if (pa%farerot(il, iosic) > 0.) then
+       pa%ufsirol(il) = pa%ufsirol(il) + (ucvts(il) + uvdts(il, iosic)) * savebeg
+       pa%vfsirol(il) = pa%vfsirol(il) + (vcvts(il) + vvdts(il, iosic)) * savebeg
+      end if
+    end do
   end if
 !
   do il=il1,il2

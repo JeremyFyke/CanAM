@@ -130,6 +130,41 @@ subroutine phtsyn3(ailcg,  fcanc, tcan, co2conc,  pressg,   fc, &
   !
   implicit none
   !
+  integer, intent(in)       :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in)       :: ic !<
+  integer, intent(in)       :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in)       :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in)       :: ig !<
+  integer, intent(in)       :: icc !<
+  integer, intent(in)       :: isnow !<
+  integer, intent(in)       :: nol2pfts(ic) !<
+  integer, intent(in)       :: l2max !<
+  real, intent(in) :: fcanc(ilg,icc) !<
+  real, intent(in) :: ailcg(ilg,icc) !<
+  real, intent(inout) :: tcan(ilg) !<
+  real, intent(in) :: fc(ilg) !<
+  real, intent(in) :: cflux(ilg) !<
+  real, intent(in) :: slai(ilg,icc) !<
+  real, intent(in) :: qa(ilg) !<
+  real, intent(in)   :: co2conc(ilg) !<
+  real, intent(in)       :: pressg(ilg)   !< Surface pressure \f$[Pa]\f$
+  real, intent(inout)       :: rml_veg(ilg,icc) !<
+  real, intent(inout)       :: an_veg(ilg,icc) !<
+  real, intent(in)       :: qswv(ilg) !<
+  real, intent(in)       :: ta(ilg) !<
+  real, intent(in)       :: rmat(ilg,icc,ig) !<
+  real, intent(inout)       :: co2i1(ilg,icc) !<
+  real, intent(inout)       :: co2i2(ilg,icc) !<
+  real, intent(in)       :: thliq(ilg,ig) !<
+  real, intent(in)       :: fieldsm(ilg,ig) !<
+  real, intent(in)       :: wiltsm(ilg,ig) !<
+  real, intent(in)       :: fcancmx(ilg,icc) !<
+  real, intent(inout)         :: rc(ilg) !<
+  real, intent(in)         :: coszs(ilg) !<
+  real, intent(in)         :: xdiffus(ilg) !<
+  !
+  integer, intent(in), dimension(ilg,ig) :: isand !<
+
   integer :: kk !<
   parameter (kk=12)  ! product of class pfts and l2max (4 x 3 = 12)
   !
@@ -230,40 +265,21 @@ subroutine phtsyn3(ailcg,  fcanc, tcan, co2conc,  pressg,   fc, &
   real, dimension(:,:), allocatable     :: gctu_sun !<
   real, dimension(:,:), allocatable     :: gctu_sha !<
 
-
-
-  integer, intent(in)       :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in)       :: ic !<
   integer       :: i !<
   integer       :: j !<
-  integer, intent(in)       :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in)       :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer       :: it_count !<
   integer       :: reqiter !<
-  integer, intent(in)       :: ig !<
-  integer, intent(in)       :: icc !<
   integer       :: leafopt !<
   integer       :: ps_coup !<
   integer       :: isc4(kk) !<
-  integer, intent(in)       :: isnow !<
   integer       :: k1 !<
   integer       :: k2 !<
   integer       :: icount !<
-  integer, intent(in)       :: nol2pfts(ic) !<
   integer       :: m !<
-  integer, intent(in)       :: l2max !<
   integer       :: n !<
   !
-  real, intent(in) :: fcanc(ilg,icc) !<
-  real, intent(in) :: ailcg(ilg,icc) !<
-  real, intent(inout) :: tcan(ilg) !<
-  real, intent(in) :: fc(ilg) !<
-  real, intent(in) :: cflux(ilg) !<
-  real, intent(in) :: slai(ilg,icc) !<
-  real, intent(in) :: qa(ilg) !<
   real :: inico2i(kk) !<
   !
-  real, intent(in)   :: co2conc(ilg) !<
   real   :: alpha(kk) !<
   real   :: omega(kk) !<
   real   :: smscale(kk) !<
@@ -276,31 +292,16 @@ subroutine phtsyn3(ailcg,  fcanc, tcan, co2conc,  pressg,   fc, &
   real       :: q10_funcn !<
   real       :: tlow(kk) !<
   real       :: q10_func !<
-  real, intent(in)       :: pressg(ilg)   !< Surface pressure \f$[Pa]\f$
-  real, intent(inout)       :: rml_veg(ilg,icc) !<
-  real, intent(inout)       :: an_veg(ilg,icc) !<
-  real, intent(in)       :: qswv(ilg) !<
-  real, intent(in)       :: ta(ilg) !<
-  real, intent(in)       :: rmat(ilg,icc,ig) !<
-  real, intent(inout)       :: co2i1(ilg,icc) !<
-  real, intent(inout)       :: co2i2(ilg,icc) !<
   real       :: ca !<
   real       :: cb !<
-  real, intent(in)       :: thliq(ilg,ig) !<
-  real, intent(in)       :: fieldsm(ilg,ig) !<
-  real, intent(in)       :: wiltsm(ilg,ig) !<
-  real, intent(in)       :: fcancmx(ilg,icc) !<
   real       :: q10_funcd !<
   !
   real         :: mm(kk) !<
   real         :: bb(kk) !<
   real         :: vpd0(kk) !<
   real         :: q10 !<
-  real, intent(inout)         :: rc(ilg) !<
   real         :: sn(kk) !<
   real         :: co2imax !<
-  real, intent(in)         :: coszs(ilg) !<
-  real, intent(in)         :: xdiffus(ilg) !<
   real         :: zero !<
   real         :: rmlcoeff(kk) !<
   !
@@ -313,8 +314,6 @@ subroutine phtsyn3(ailcg,  fcanc, tcan, co2conc,  pressg,   fc, &
   real         :: beta1 !<
   real         :: beta2 !<
   real         :: temp_an !<
-  !
-  integer, intent(in), dimension(ilg,ig) :: isand !<
   !
   !     n_effect(ilg), gamma_w, gamma_m for limiting co2 uptake
   !
@@ -1108,461 +1107,459 @@ subroutine phtsyn3(ailcg,  fcanc, tcan, co2conc,  pressg,   fc, &
   !     for the first time, or use value from the previous time step
   !
   it_count = 0
-999 continue
-  !
-  do j = 1,icc
-    do i = il1, il2
-      !
-      if (leafopt==1) then
-        co2i(i,j) = co2i1(i,j)
-        if (co2i(i,j)<=zero) then
-          co2i(i,j) = inico2i(sort(j)) * co2a(i)
-        end if
-      else if (leafopt==2) then
-        co2i_sun(i,j) = co2i1(i,j)
-        if (co2i_sun(i,j)<=zero) then
-          co2i_sun(i,j) = inico2i(sort(j)) * co2a(i)
-        end if
-        co2i_sha(i,j) = co2i2(i,j)
-        if (co2i_sha(i,j)<=zero) then
-          co2i_sha(i,j) = inico2i(sort(j)) * co2a(i)
-        end if
-      end if
-      !
-    end do ! loop 590
-  end do ! loop 580
-  !
-  !     estimate rubisco limited photosynthetic rate
-  !
-  do j = 1,icc
-    do i = il1, il2
-      if (fcanc(i,j)>zero) then
-        !
-        if (coszs(i)>0.0) then
-          if (leafopt==1) then
-            jc1(i,j) = co2i(i,j) - tgamma(i)
-            jc2(i,j) = kc(i) * (1.0 + (o2_conc(i)/ko(i)) )
-            jc3(i,j) = co2i(i,j) + jc2(i,j)
-            !
-            if (isc4(sort(j))==1) then
-              jc(i,j)  = vm(i,j)
-            else if (isc4(sort(j))==0) then
-              jc(i,j)  = vm(i,j) * (jc1(i,j)/jc3(i,j))
-            end if
-          else if (leafopt==2) then
-            jc1_sun(i,j) = co2i_sun(i,j) - tgamma(i)
-            jc1_sha(i,j) = co2i_sha(i,j) - tgamma(i)
-            jc2(i,j) = kc(i) * (1.0 + (o2_conc(i)/ko(i)) )
-            jc3_sun(i,j) = co2i_sun(i,j) + jc2(i,j)
-            jc3_sha(i,j) = co2i_sha(i,j) + jc2(i,j)
-            !
-            if (isc4(sort(j))==1) then
-              jc_sun(i,j)=vm_sun(i,j)
-              jc_sha(i,j)=vm_sha(i,j)
-            else if (isc4(sort(j))==0) then
-              jc_sun(i,j)=vm_sun(i,j)*(jc1_sun(i,j)/jc3_sun(i,j))
-              jc_sha(i,j)=vm_sha(i,j)*(jc1_sha(i,j)/jc3_sha(i,j))
-            end if
-          end if
-        end if
-        !
-      end if
-    end do ! loop 610
-  end do ! loop 600
-  !
-  !     estimate photosynthetic rate limited by available light
-  !
-  do j = 1,icc
-    do i = il1, il2
-      if (fcanc(i,j)>zero) then
-        !
-        if (coszs(i)>0.0) then
-          if (leafopt==1) then
-            je1(i,j)= fpar(i,j)*alpha(sort(j))*(1.0-omega(sort(j)))
-            je2(i,j)=( co2i(i,j)-tgamma(i) ) / &
-         (co2i(i,j)+ (2.0*tgamma(i)) )
-            !
-            if (isc4(sort(j))==1) then
-              je(i,j) = ipar(i) * je1(i,j)
-            else if (isc4(sort(j))==0) then
-              je(i,j) = ipar(i) * je1(i,j) * je2(i,j)
-            end if
-          else if (leafopt==2) then
-            je1_sun(i,j)= fpar_sun(i,j)*alpha(sort(j))
-            je1_sha(i,j)= fpar_sha(i,j)*alpha(sort(j))
-            je2_sun(i,j)=( co2i_sun(i,j)-tgamma(i) ) / &
-         (co2i_sun(i,j)+ (2.0*tgamma(i)) )
-            je2_sha(i,j)=( co2i_sha(i,j)-tgamma(i) ) / &
-         (co2i_sha(i,j)+ (2.0*tgamma(i)) )
+  do while(it_count < reqiter)
+     !
+     do j = 1,icc
+       do i = il1, il2
+         !
+         if (leafopt==1) then
+           co2i(i,j) = co2i1(i,j)
+           if (co2i(i,j)<=zero) then
+             co2i(i,j) = inico2i(sort(j)) * co2a(i)
+           end if
+         else if (leafopt==2) then
+           co2i_sun(i,j) = co2i1(i,j)
+           if (co2i_sun(i,j)<=zero) then
+             co2i_sun(i,j) = inico2i(sort(j)) * co2a(i)
+           end if
+           co2i_sha(i,j) = co2i2(i,j)
+           if (co2i_sha(i,j)<=zero) then
+             co2i_sha(i,j) = inico2i(sort(j)) * co2a(i)
+           end if
+         end if
+         !
+       end do ! loop 590
+     end do ! loop 580
+     !
+     !     estimate rubisco limited photosynthetic rate
+     !
+     do j = 1,icc
+       do i = il1, il2
+         if (fcanc(i,j)>zero) then
+           !
+           if (coszs(i)>0.0) then
+             if (leafopt==1) then
+               jc1(i,j) = co2i(i,j) - tgamma(i)
+               jc2(i,j) = kc(i) * (1.0 + (o2_conc(i)/ko(i)) )
+               jc3(i,j) = co2i(i,j) + jc2(i,j)
+               !
+               if (isc4(sort(j))==1) then
+                 jc(i,j)  = vm(i,j)
+               else if (isc4(sort(j))==0) then
+                 jc(i,j)  = vm(i,j) * (jc1(i,j)/jc3(i,j))
+               end if
+             else if (leafopt==2) then
+               jc1_sun(i,j) = co2i_sun(i,j) - tgamma(i)
+               jc1_sha(i,j) = co2i_sha(i,j) - tgamma(i)
+               jc2(i,j) = kc(i) * (1.0 + (o2_conc(i)/ko(i)) )
+               jc3_sun(i,j) = co2i_sun(i,j) + jc2(i,j)
+               jc3_sha(i,j) = co2i_sha(i,j) + jc2(i,j)
+               !
+               if (isc4(sort(j))==1) then
+                 jc_sun(i,j)=vm_sun(i,j)
+                 jc_sha(i,j)=vm_sha(i,j)
+               else if (isc4(sort(j))==0) then
+                 jc_sun(i,j)=vm_sun(i,j)*(jc1_sun(i,j)/jc3_sun(i,j))
+                 jc_sha(i,j)=vm_sha(i,j)*(jc1_sha(i,j)/jc3_sha(i,j))
+               end if
+             end if
+           end if
+           !
+         end if
+       end do ! loop 610
+     end do ! loop 600
+     !
+     !     estimate photosynthetic rate limited by available light
+     !
+     do j = 1,icc
+       do i = il1, il2
+         if (fcanc(i,j)>zero) then
+           !
+           if (coszs(i)>0.0) then
+             if (leafopt==1) then
+               je1(i,j)= fpar(i,j)*alpha(sort(j))*(1.0-omega(sort(j)))
+               je2(i,j)=( co2i(i,j)-tgamma(i) ) / &
+            (co2i(i,j)+ (2.0*tgamma(i)) )
+               !
+               if (isc4(sort(j))==1) then
+                 je(i,j) = ipar(i) * je1(i,j)
+               else if (isc4(sort(j))==0) then
+                 je(i,j) = ipar(i) * je1(i,j) * je2(i,j)
+               end if
+             else if (leafopt==2) then
+               je1_sun(i,j)= fpar_sun(i,j)*alpha(sort(j))
+               je1_sha(i,j)= fpar_sha(i,j)*alpha(sort(j))
+               je2_sun(i,j)=( co2i_sun(i,j)-tgamma(i) ) / &
+            (co2i_sun(i,j)+ (2.0*tgamma(i)) )
+               je2_sha(i,j)=( co2i_sha(i,j)-tgamma(i) ) / &
+            (co2i_sha(i,j)+ (2.0*tgamma(i)) )
 
-            if (isc4(sort(j))==1) then
-              je_sun(i,j)=(ipar_sun(i)+ipar_sha(i))*je1_sun(i,j)
-              je_sha(i,j)=ipar_sha(i)*je1_sha(i,j)
-            else if (isc4(sort(j))==0) then
-              je_sun(i,j)=(ipar_sun(i)+ipar_sha(i))*je1_sun(i,j)* &
-                     je2_sun(i,j)
-              je_sha(i,j)=ipar_sha(i)*je1_sha(i,j)*je2_sha(i,j)
-            end if
-          end if
-        end if
-        !
-      end if
-    end do ! loop 630
-  end do ! loop 620
-  !
-  !     estimate photosynthetic rate limited by transport capacity
-  !
-  do j = 1,icc
-    do i = il1, il2
-      if (fcanc(i,j)>zero) then
-        !
-        if (coszs(i)>0.0) then
-          if (leafopt==1) then
-            if (isc4(sort(j))==1) then
-              js(i,j) = 20000.0 * vm(i,j)*(co2i(i,j)/pressg(i))
-            else if (isc4(sort(j))==0) then
-              js(i,j) = 0.5 * vm(i,j)
-            end if
-          else if (leafopt==2) then
-            if (isc4(sort(j))==1) then
-              js_sun(i,j)=20000.0*vm_sun(i,j)*(co2i_sun(i,j)/pressg(i))
-              js_sha(i,j)=20000.0*vm_sha(i,j)*(co2i_sha(i,j)/pressg(i))
-            else if (isc4(sort(j))==0) then
-              js_sun(i,j) = 0.5 * vm_sun(i,j)
-              js_sha(i,j) = 0.5 * vm_sha(i,j)
-            end if
-          end if
-        end if
-        !
-      end if
-    end do ! loop 650
-  end do ! loop 640
-  !
-  !     include nutrient limitation effect by down-regulating photosynthesis
-  !     n_effect decreases from 1.0 as co2 increases above 288 ppm.
-  !
-  do i = il1, il2
-    delta_co2(i) = co2conc(i) - 288.0
-    temp_r = log(1.0 + (delta_co2(i)/288.0))
-    temp_b = 1.0 + temp_r * (gamma_w)
-    temp_c = 1.0 + temp_r * (gamma_m)
-    n_effect(i) = temp_b / temp_c
-    !       limit n_effect to max of 1.0 so that no up-regulation occurs
-    n_effect(i) = min(1.0, n_effect(i))
-  end do ! loop 641
-  !
-  !     find the smoothed average of three photosynthetic rates jc, je,
-  !     AND JS USING COLLATZ'S TWO QUADRATIC EQUATIONS, OR FIND THE MIN.
-  !     of this two rates or find min. of jc and je.
-  !
-  do j = 1,icc
-    do i = il1, il2
-      if (fcanc(i,j)>zero) then
-        !
-        if (coszs(i)>0.0) then
-          if (leafopt==1) then
-            if (smooth) then
-              temp_b  = 0.0
-              temp_c  = 0.0
-              temp_r  = 0.0
-              temp_q1 = 0.0
-              temp_q2 = 0.0
-              temp_jp = 0.0
-              !
-              temp_b  = jc(i,j) + je(i,j)
-              temp_c  = jc(i,j) * je(i,j)
-              temp_r  = max( (temp_b**2 - 4. * beta1 * temp_c), 0.0)
-              temp_q1 = (temp_b + sqrt(temp_r)) / (2. * beta1)
-              temp_q2 = (temp_b - sqrt(temp_r)) / (2. * beta1)
-              temp_jp = min(temp_q1, temp_q2)
-              !
-              temp_b  = temp_jp + js(i,j)
-              temp_c  = temp_jp * js(i,j)
-              temp_r  = max( (temp_b**2 - 4. * beta2 * temp_c), 0.0)
-              temp_q1 = (temp_b + sqrt(temp_r)) / (2. * beta2)
-              temp_q2 = (temp_b - sqrt(temp_r)) / (2. * beta2)
-              a_veg(i,j) = min(temp_q1, temp_q2)
-            else if (min2) then
-              a_veg(i,j)=min(jc(i,j), je(i,j))
-            else if (min3) then
-              a_veg(i,j)=min(jc(i,j), je(i,j), js(i,j))
-            else
-              call xit('PHTSYN3',-1)
-            end if
-            !           down-regulate photosynthesis for c3 plants
-            if (isc4(sort(j))==0) then
-              a_veg(i,j) = a_veg(i,j) * n_effect(i)
-            end if
-            a_veg(i,j) = max(0.0, a_veg(i,j))
-          else if (leafopt==2) then
-            if (smooth) then
-              temp_b  = 0.0
-              temp_c  = 0.0
-              temp_r  = 0.0
-              temp_q1 = 0.0
-              temp_q2 = 0.0
-              temp_jp = 0.0
-              !
-              temp_b  = jc_sun(i,j) + je_sun(i,j)
-              temp_c  = jc_sun(i,j) * je_sun(i,j)
-              temp_r  = max( (temp_b**2 - 4. * beta1 * temp_c), 0.0)
-              temp_q1 = (temp_b + sqrt(temp_r)) / (2. * beta1)
-              temp_q2 = (temp_b - sqrt(temp_r)) / (2. * beta1)
-              temp_jp = min(temp_q1, temp_q2)
+               if (isc4(sort(j))==1) then
+                 je_sun(i,j)=(ipar_sun(i)+ipar_sha(i))*je1_sun(i,j)
+                 je_sha(i,j)=ipar_sha(i)*je1_sha(i,j)
+               else if (isc4(sort(j))==0) then
+                 je_sun(i,j)=(ipar_sun(i)+ipar_sha(i))*je1_sun(i,j)* &
+                        je2_sun(i,j)
+                 je_sha(i,j)=ipar_sha(i)*je1_sha(i,j)*je2_sha(i,j)
+               end if
+             end if
+           end if
+           !
+         end if
+       end do ! loop 630
+     end do ! loop 620
+     !
+     !     estimate photosynthetic rate limited by transport capacity
+     !
+     do j = 1,icc
+       do i = il1, il2
+         if (fcanc(i,j)>zero) then
+           !
+           if (coszs(i)>0.0) then
+             if (leafopt==1) then
+               if (isc4(sort(j))==1) then
+                 js(i,j) = 20000.0 * vm(i,j)*(co2i(i,j)/pressg(i))
+               else if (isc4(sort(j))==0) then
+                 js(i,j) = 0.5 * vm(i,j)
+               end if
+             else if (leafopt==2) then
+               if (isc4(sort(j))==1) then
+                 js_sun(i,j)=20000.0*vm_sun(i,j)*(co2i_sun(i,j)/pressg(i))
+                 js_sha(i,j)=20000.0*vm_sha(i,j)*(co2i_sha(i,j)/pressg(i))
+               else if (isc4(sort(j))==0) then
+                 js_sun(i,j) = 0.5 * vm_sun(i,j)
+                 js_sha(i,j) = 0.5 * vm_sha(i,j)
+               end if
+             end if
+           end if
+           !
+         end if
+       end do ! loop 650
+     end do ! loop 640
+     !
+     !     include nutrient limitation effect by down-regulating photosynthesis
+     !     n_effect decreases from 1.0 as co2 increases above 288 ppm.
+     !
+     do i = il1, il2
+       delta_co2(i) = co2conc(i) - 288.0
+       temp_r = log(1.0 + (delta_co2(i)/288.0))
+       temp_b = 1.0 + temp_r * (gamma_w)
+       temp_c = 1.0 + temp_r * (gamma_m)
+       n_effect(i) = temp_b / temp_c
+       !       limit n_effect to max of 1.0 so that no up-regulation occurs
+       n_effect(i) = min(1.0, n_effect(i))
+     end do ! loop 641
+     !
+     !     find the smoothed average of three photosynthetic rates jc, je,
+     !     AND JS USING COLLATZ'S TWO QUADRATIC EQUATIONS, OR FIND THE MIN.
+     !     of this two rates or find min. of jc and je.
+     !
+     do j = 1,icc
+       do i = il1, il2
+         if (fcanc(i,j)>zero) then
+           !
+           if (coszs(i)>0.0) then
+             if (leafopt==1) then
+               if (smooth) then
+                 temp_b  = 0.0
+                 temp_c  = 0.0
+                 temp_r  = 0.0
+                 temp_q1 = 0.0
+                 temp_q2 = 0.0
+                 temp_jp = 0.0
+                 !
+                 temp_b  = jc(i,j) + je(i,j)
+                 temp_c  = jc(i,j) * je(i,j)
+                 temp_r  = max( (temp_b**2 - 4. * beta1 * temp_c), 0.0)
+                 temp_q1 = (temp_b + sqrt(temp_r)) / (2. * beta1)
+                 temp_q2 = (temp_b - sqrt(temp_r)) / (2. * beta1)
+                 temp_jp = min(temp_q1, temp_q2)
+                 !
+                 temp_b  = temp_jp + js(i,j)
+                 temp_c  = temp_jp * js(i,j)
+                 temp_r  = max( (temp_b**2 - 4. * beta2 * temp_c), 0.0)
+                 temp_q1 = (temp_b + sqrt(temp_r)) / (2. * beta2)
+                 temp_q2 = (temp_b - sqrt(temp_r)) / (2. * beta2)
+                 a_veg(i,j) = min(temp_q1, temp_q2)
+               else if (min2) then
+                 a_veg(i,j)=min(jc(i,j), je(i,j))
+               else if (min3) then
+                 a_veg(i,j)=min(jc(i,j), je(i,j), js(i,j))
+               else
+                 call xit('PHTSYN3',-1)
+               end if
+               !           down-regulate photosynthesis for c3 plants
+               if (isc4(sort(j))==0) then
+                 a_veg(i,j) = a_veg(i,j) * n_effect(i)
+               end if
+               a_veg(i,j) = max(0.0, a_veg(i,j))
+             else if (leafopt==2) then
+               if (smooth) then
+                 temp_b  = 0.0
+                 temp_c  = 0.0
+                 temp_r  = 0.0
+                 temp_q1 = 0.0
+                 temp_q2 = 0.0
+                 temp_jp = 0.0
+                 !
+                 temp_b  = jc_sun(i,j) + je_sun(i,j)
+                 temp_c  = jc_sun(i,j) * je_sun(i,j)
+                 temp_r  = max( (temp_b**2 - 4. * beta1 * temp_c), 0.0)
+                 temp_q1 = (temp_b + sqrt(temp_r)) / (2. * beta1)
+                 temp_q2 = (temp_b - sqrt(temp_r)) / (2. * beta1)
+                 temp_jp = min(temp_q1, temp_q2)
 
-              temp_b  = temp_jp + js_sun(i,j)
-              temp_c  = temp_jp * js_sun(i,j)
-              temp_r  = max( (temp_b**2 - 4. * beta2 * temp_c), 0.0)
-              temp_q1 = (temp_b + sqrt(temp_r)) / (2. * beta2)
-              temp_q2 = (temp_b - sqrt(temp_r)) / (2. * beta2)
-              a_veg_sun(i,j) = min(temp_q1, temp_q2)
-            else if (min2) then
-              a_veg_sun(i,j)=min(jc_sun(i,j), je_sun(i,j))
-            else if (min3) then
-              a_veg_sun(i,j)=min(jc_sun(i,j),je_sun(i,j),js_sun(i,j))
-            else
-              call xit('PHTSYN3',-2)
-            end if
-            if (isc4(sort(j))==0) then
-              a_veg_sun(i,j) = a_veg_sun(i,j) * n_effect(i)
-            end if
-            a_veg_sun(i,j) = max(0.0, a_veg_sun(i,j))
-            !
-            if (smooth) then
-              temp_b  = 0.0
-              temp_c  = 0.0
-              temp_r  = 0.0
-              temp_q1 = 0.0
-              temp_q2 = 0.0
-              temp_jp = 0.0
-              !
-              temp_b  = jc_sha(i,j) + je_sha(i,j)
-              temp_c  = jc_sha(i,j) * je_sha(i,j)
-              temp_r  = max( (temp_b**2 - 4. * beta1 * temp_c), 0.0)
-              temp_q1 = (temp_b + sqrt(temp_r)) / (2. * beta1)
-              temp_q2 = (temp_b - sqrt(temp_r)) / (2. * beta1)
-              temp_jp = min(temp_q1, temp_q2)
-              !
-              temp_b  = temp_jp + js_sha(i,j)
-              temp_c  = temp_jp * js_sha(i,j)
-              temp_r  = max( (temp_b**2 - 4. * beta2 * temp_c), 0.0)
-              temp_q1 = (temp_b + sqrt(temp_r)) / (2. * beta2)
-              temp_q2 = (temp_b - sqrt(temp_r)) / (2. * beta2)
-              a_veg_sha(i,j) = min(temp_q1, temp_q2)
-            else if (min2) then
-              a_veg_sha(i,j)=min(jc_sha(i,j), je_sha(i,j))
-            else if (min3) then
-              a_veg_sha(i,j)=min(jc_sha(i,j),je_sha(i,j),js_sha(i,j))
-            end if
-            if (isc4(sort(j))==0) then
-              a_veg_sha(i,j) = a_veg_sha(i,j) * n_effect(i)
-            end if
-            a_veg_sha(i,j) = max(0.0, a_veg_sha(i,j))
-          end if
-        end if
-        !
-      end if
-    end do ! loop 670
-  end do ! loop 660
-  !
-  !     estimate leaf maintenance respiration rates and net photosynthetic
-  !     rate. this net phosynthetic rate is /m^2 of vegetated land.
-  !
-  do j = 1,icc
-    do i = il1, il2
-      if (fcanc(i,j)>zero) then
-        !
-        !         recent studies show rml is less temperature sensitive than
-        !         PHOTOSYNTHESIS DURING DAY, THAT'S WHY A SMALL Q10 VALUE IS
-        !         used during day.
-        !
-        q10_funcn = 2.00**(0.1*(tcan(i)-298.16))
-        q10_funcd = 1.30**(0.1*(tcan(i)-298.16))
-        !
-        if (leafopt==1) then
-          if (coszs(i)>0.0) then
-            rml_veg(i,j) = rmlcoeff(sort(j))*vmaxc(i,j)*q10_funcd
-          else
-            rml_veg(i,j) = rmlcoeff(sort(j))*vmaxc(i,j)*q10_funcn !* 0.5 ! flag
-          end if
-          an_veg(i,j) = a_veg(i,j) - rml_veg(i,j)
-        else if (leafopt==2) then
-          if (coszs(i)>0.0) then
-            rml_sun(i,j) = rmlcoeff(sort(j))*vmaxc_sun(i,j)*q10_funcd
-            rml_sha(i,j) = rmlcoeff(sort(j))*vmaxc_sha(i,j)*q10_funcd
-          else
-            rml_sun(i,j)=rmlcoeff(sort(j))*vmaxc_sun(i,j)*q10_funcn !*0.5 ! flag
-            rml_sha(i,j)=rmlcoeff(sort(j))*vmaxc_sha(i,j)*q10_funcn !*0.5 ! flag
-          end if
-          an_sun(i,j) = a_veg_sun(i,j) - rml_sun(i,j)
-          an_sha(i,j) = a_veg_sha(i,j) - rml_sha(i,j)
-        end if
-        !
-      end if
-    end do ! loop 690
-  end do ! loop 680
-  !
-  !     find co2 concentration at leaf surface for all vegetation types.
-  !     although we are finding co2 conc at the leaf surface separately
-  !     for all vegetation types, the big assumption here is that the
-  !     aerodynamic conductance is same over all vegetation types. class
-  !     finds aerodynamic resistance over all the 4 sub-areas, but not
-  !     for different vegetation types within a sub-area.
-  !     also change aerodynamic conductance, cflux, from m/s to mol/m^2/s
-  !
-  do j = 1,icc
-    do i = il1, il2
-      if (fcanc(i,j)>zero) then
-        !
-        gb(i)=cflux(i)*(tfrez/tcan(i))*(pressg(i)/std_press) &
-           *(1./0.0224)
-        !
-        gb(i)= min(10.0, max(0.1, gb(i)) )
-        !
-        if (leafopt==1) then
-          temp_an=an_veg(i,j)
-          co2ls(i,j) = 0.5*(co2ls(i,j)+ &
-                         (co2a(i)-( (temp_an*1.37*pressg(i)) / gb(i)))  )
-          co2ls(i,j) = max (1.05*tgamma(i) , co2ls(i,j))
-        else if (leafopt==2) then
-          temp_an=an_sun(i,j)
-          co2ls_sun(i,j)= 0.5*(co2ls_sun(i,j)+ &
-                            (co2a(i)-( (temp_an*1.37*pressg(i))/gb(i))) )
-          co2ls_sun(i,j) = max (1.05*tgamma(i), co2ls_sun(i,j))
-          !
-          temp_an=an_sha(i,j)
-          co2ls_sha(i,j)= 0.5*(co2ls_sha(i,j)+ &
-                            (co2a(i)-( (temp_an*1.37*pressg(i))/gb(i))) )
-          co2ls_sha(i,j) = max (1.05*tgamma(i), co2ls_sha(i,j))
-        end if
-        !
-      end if
-    end do ! loop 710
-  end do ! loop 700
-  !
-  !     find stomatal conductance as per ball-woodrow-berry formulation
-  !     used by collatz et al. or use the leuning type formulation which
-  !     uses vpd instead of rh
-  !
-  do j = 1,icc
-    do i = il1, il2
-      if (fcanc(i,j)>zero) then
-        !
-        !         if light is too less make parameter bb very small
-        if (qswv(i)<2.0) then
-          usebb(j)=0.001
-        else
-          usebb(j)=bb(sort(j))
-        end if
-        rh(i)=max(0.3, rh(i))          ! following ibis
-        !
-        if (leafopt==1) then
-          temp_an=an_veg(i,j)
-          if (ps_coup==1) then
-            gc(i,j)=( (mm(sort(j))*rh(i)*pressg(i)*temp_an)/ &
-           co2ls(i,j) ) + usebb(j)*useailcg(i,j)*ave_sm_func(i,j)
-          else if (ps_coup==2) then
-            gc(i,j)=( (mm(sort(j))*vpd_term(i,j)*pressg(i)*temp_an)/ &
-           (co2ls(i,j)-tgamma(i)) ) + &
-           usebb(j)*useailcg(i,j)*ave_sm_func(i,j)
-          end if
-          !
-          gc(i,j)=max(gcmin(i,j), &
-           usebb(j)*useailcg(i,j)*ave_sm_func(i,j), gc(i,j))
-          gc(i,j)=min(gcmax(i,j), gc(i,j))
-        else if (leafopt==2) then
-          temp_an=an_sun(i,j)
-          if (ps_coup==1) then
-            gc_sun(i,j) = ( (mm(sort(j))*rh(i)*pressg(i)*temp_an)/ &
-                           co2ls_sun(i,j) ) + &
-                           usebb(j)*ailcg_sun(i,j)*ave_sm_func(i,j)
-          else if (ps_coup==2) then
-            gc_sun(i,j)=((mm(sort(j))*vpd_term(i,j)*pressg(i)*temp_an)/ &
-           (co2ls_sun(i,j)-tgamma(i) ) ) + &
-           usebb(j)*ailcg_sun(i,j)*ave_sm_func(i,j)
-          end if
-          !
-          gc_sun(i,j)=max(gcmin(i,j), &
-         usebb(j)*ailcg_sun(i,j)*ave_sm_func(i,j), gc_sun(i,j))
-          gc_sun(i,j)=min(gcmax(i,j), gc_sun(i,j))
-          !
-          temp_an=an_sha(i,j)
-          if (ps_coup==1) then
-            gc_sha(i,j) = ( (mm(sort(j))*rh(i)*pressg(i)*temp_an)/ &
-                           co2ls_sha(i,j) ) + &
-                           usebb(j)*ailcg_sha(i,j)*ave_sm_func(i,j)
-          else if (ps_coup==2) then
-            gc_sha(i,j)=((mm(sort(j))*vpd_term(i,j)*pressg(i)*temp_an)/ &
-           (co2ls_sha(i,j)-tgamma(i)) ) + &
-           usebb(j)*ailcg_sha(i,j)*ave_sm_func(i,j)
-          end if
-          !
-          gc_sha(i,j)=max(gcmin(i,j), &
-         usebb(j)*ailcg_sha(i,j)*ave_sm_func(i,j), gc_sha(i,j))
-          gc_sha(i,j)=min(gcmax(i,j), gc_sha(i,j))
-        end if
-        !
-      end if
-    end do ! loop 730
-  end do ! loop 720
-  !
-  !     find the intercellular co2 concentration based on estimated
-  !     value of gc
-  !
-  do j = 1,icc
-    do i = il1, il2
-      if (fcanc(i,j)>zero) then
-        !
-        if (leafopt==1) then
-          temp_an=an_veg(i,j)
-          co2i(i,j)= 0.5*(co2i(i,j) + (co2ls(i,j) - &
-                       ( (temp_an*1.65*pressg(i))/gc(i,j) ) ) )
-          co2i(i,j)=max(1.05*tgamma(i), min(co2imax, co2i(i,j)))
-          prev_co2i(i,j)=co2i(i,j)
-        else if (leafopt==2) then
-          temp_an=an_sun(i,j)
-          co2i_sun(i,j)=0.5*(co2i_sun(i,j)+(co2ls_sun(i,j)- &
-         ( (temp_an*1.65*pressg(i))/gc_sun(i,j))) )
-          co2i_sun(i,j)=max(1.05*tgamma(i), min(co2imax, &
-          co2i_sun(i,j)))
-          prev_co2i_sun(i,j)=co2i_sun(i,j)
-          !
-          temp_an=an_sha(i,j)
-          co2i_sha(i,j)=0.5*(co2i_sha(i,j)+(co2ls_sha(i,j)- &
-         ( (temp_an*1.65*pressg(i))/gc_sha(i,j))) )
-          co2i_sha(i,j)=max(1.05*tgamma(i), min(co2imax, &
-          co2i_sha(i,j)))
-          prev_co2i_sha(i,j)=co2i_sha(i,j)
-        end if
-        !
-      end if
-    end do ! loop 750
-  end do ! loop 740
-  !
-  do j = 1,icc
-    do i = il1, il2
-      if (fcanc(i,j)>zero) then
+                 temp_b  = temp_jp + js_sun(i,j)
+                 temp_c  = temp_jp * js_sun(i,j)
+                 temp_r  = max( (temp_b**2 - 4. * beta2 * temp_c), 0.0)
+                 temp_q1 = (temp_b + sqrt(temp_r)) / (2. * beta2)
+                 temp_q2 = (temp_b - sqrt(temp_r)) / (2. * beta2)
+                 a_veg_sun(i,j) = min(temp_q1, temp_q2)
+               else if (min2) then
+                 a_veg_sun(i,j)=min(jc_sun(i,j), je_sun(i,j))
+               else if (min3) then
+                 a_veg_sun(i,j)=min(jc_sun(i,j),je_sun(i,j),js_sun(i,j))
+               else
+                 call xit('PHTSYN3',-2)
+               end if
+               if (isc4(sort(j))==0) then
+                 a_veg_sun(i,j) = a_veg_sun(i,j) * n_effect(i)
+               end if
+               a_veg_sun(i,j) = max(0.0, a_veg_sun(i,j))
+               !
+               if (smooth) then
+                 temp_b  = 0.0
+                 temp_c  = 0.0
+                 temp_r  = 0.0
+                 temp_q1 = 0.0
+                 temp_q2 = 0.0
+                 temp_jp = 0.0
+                 !
+                 temp_b  = jc_sha(i,j) + je_sha(i,j)
+                 temp_c  = jc_sha(i,j) * je_sha(i,j)
+                 temp_r  = max( (temp_b**2 - 4. * beta1 * temp_c), 0.0)
+                 temp_q1 = (temp_b + sqrt(temp_r)) / (2. * beta1)
+                 temp_q2 = (temp_b - sqrt(temp_r)) / (2. * beta1)
+                 temp_jp = min(temp_q1, temp_q2)
+                 !
+                 temp_b  = temp_jp + js_sha(i,j)
+                 temp_c  = temp_jp * js_sha(i,j)
+                 temp_r  = max( (temp_b**2 - 4. * beta2 * temp_c), 0.0)
+                 temp_q1 = (temp_b + sqrt(temp_r)) / (2. * beta2)
+                 temp_q2 = (temp_b - sqrt(temp_r)) / (2. * beta2)
+                 a_veg_sha(i,j) = min(temp_q1, temp_q2)
+               else if (min2) then
+                 a_veg_sha(i,j)=min(jc_sha(i,j), je_sha(i,j))
+               else if (min3) then
+                 a_veg_sha(i,j)=min(jc_sha(i,j),je_sha(i,j),js_sha(i,j))
+               end if
+               if (isc4(sort(j))==0) then
+                 a_veg_sha(i,j) = a_veg_sha(i,j) * n_effect(i)
+               end if
+               a_veg_sha(i,j) = max(0.0, a_veg_sha(i,j))
+             end if
+           end if
+           !
+         end if
+       end do ! loop 670
+     end do ! loop 660
+     !
+     !     estimate leaf maintenance respiration rates and net photosynthetic
+     !     rate. this net phosynthetic rate is /m^2 of vegetated land.
+     !
+     do j = 1,icc
+       do i = il1, il2
+         if (fcanc(i,j)>zero) then
+           !
+           !         recent studies show rml is less temperature sensitive than
+           !         PHOTOSYNTHESIS DURING DAY, THAT'S WHY A SMALL Q10 VALUE IS
+           !         used during day.
+           !
+           q10_funcn = 2.00**(0.1*(tcan(i)-298.16))
+           q10_funcd = 1.30**(0.1*(tcan(i)-298.16))
+           !
+           if (leafopt==1) then
+             if (coszs(i)>0.0) then
+               rml_veg(i,j) = rmlcoeff(sort(j))*vmaxc(i,j)*q10_funcd
+             else
+               rml_veg(i,j) = rmlcoeff(sort(j))*vmaxc(i,j)*q10_funcn !* 0.5 ! flag
+             end if
+             an_veg(i,j) = a_veg(i,j) - rml_veg(i,j)
+           else if (leafopt==2) then
+             if (coszs(i)>0.0) then
+               rml_sun(i,j) = rmlcoeff(sort(j))*vmaxc_sun(i,j)*q10_funcd
+               rml_sha(i,j) = rmlcoeff(sort(j))*vmaxc_sha(i,j)*q10_funcd
+             else
+               rml_sun(i,j)=rmlcoeff(sort(j))*vmaxc_sun(i,j)*q10_funcn !*0.5 ! flag
+               rml_sha(i,j)=rmlcoeff(sort(j))*vmaxc_sha(i,j)*q10_funcn !*0.5 ! flag
+             end if
+             an_sun(i,j) = a_veg_sun(i,j) - rml_sun(i,j)
+             an_sha(i,j) = a_veg_sha(i,j) - rml_sha(i,j)
+           end if
+           !
+         end if
+       end do ! loop 690
+     end do ! loop 680
+     !
+     !     find co2 concentration at leaf surface for all vegetation types.
+     !     although we are finding co2 conc at the leaf surface separately
+     !     for all vegetation types, the big assumption here is that the
+     !     aerodynamic conductance is same over all vegetation types. class
+     !     finds aerodynamic resistance over all the 4 sub-areas, but not
+     !     for different vegetation types within a sub-area.
+     !     also change aerodynamic conductance, cflux, from m/s to mol/m^2/s
+     !
+     do j = 1,icc
+       do i = il1, il2
+         if (fcanc(i,j)>zero) then
+           !
+           gb(i)=cflux(i)*(tfrez/tcan(i))*(pressg(i)/std_press) &
+              *(1./0.0224)
+           !
+           gb(i)= min(10.0, max(0.1, gb(i)) )
+           !
+           if (leafopt==1) then
+             temp_an=an_veg(i,j)
+             co2ls(i,j) = 0.5*(co2ls(i,j)+ &
+                            (co2a(i)-( (temp_an*1.37*pressg(i)) / gb(i)))  )
+             co2ls(i,j) = max (1.05*tgamma(i) , co2ls(i,j))
+           else if (leafopt==2) then
+             temp_an=an_sun(i,j)
+             co2ls_sun(i,j)= 0.5*(co2ls_sun(i,j)+ &
+                               (co2a(i)-( (temp_an*1.37*pressg(i))/gb(i))) )
+             co2ls_sun(i,j) = max (1.05*tgamma(i), co2ls_sun(i,j))
+             !
+             temp_an=an_sha(i,j)
+             co2ls_sha(i,j)= 0.5*(co2ls_sha(i,j)+ &
+                               (co2a(i)-( (temp_an*1.37*pressg(i))/gb(i))) )
+             co2ls_sha(i,j) = max (1.05*tgamma(i), co2ls_sha(i,j))
+           end if
+           !
+         end if
+       end do ! loop 710
+     end do ! loop 700
+     !
+     !     find stomatal conductance as per ball-woodrow-berry formulation
+     !     used by collatz et al. or use the leuning type formulation which
+     !     uses vpd instead of rh
+     !
+     do j = 1,icc
+       do i = il1, il2
+         if (fcanc(i,j)>zero) then
+           !
+           !         if light is too less make parameter bb very small
+           if (qswv(i)<2.0) then
+             usebb(j)=0.001
+           else
+             usebb(j)=bb(sort(j))
+           end if
+           rh(i)=max(0.3, rh(i))          ! following ibis
+           !
+           if (leafopt==1) then
+             temp_an=an_veg(i,j)
+             if (ps_coup==1) then
+               gc(i,j)=( (mm(sort(j))*rh(i)*pressg(i)*temp_an)/ &
+              co2ls(i,j) ) + usebb(j)*useailcg(i,j)*ave_sm_func(i,j)
+             else if (ps_coup==2) then
+               gc(i,j)=( (mm(sort(j))*vpd_term(i,j)*pressg(i)*temp_an)/ &
+              (co2ls(i,j)-tgamma(i)) ) + &
+              usebb(j)*useailcg(i,j)*ave_sm_func(i,j)
+             end if
+             !
+             gc(i,j)=max(gcmin(i,j), &
+              usebb(j)*useailcg(i,j)*ave_sm_func(i,j), gc(i,j))
+             gc(i,j)=min(gcmax(i,j), gc(i,j))
+           else if (leafopt==2) then
+             temp_an=an_sun(i,j)
+             if (ps_coup==1) then
+               gc_sun(i,j) = ( (mm(sort(j))*rh(i)*pressg(i)*temp_an)/ &
+                              co2ls_sun(i,j) ) + &
+                              usebb(j)*ailcg_sun(i,j)*ave_sm_func(i,j)
+             else if (ps_coup==2) then
+               gc_sun(i,j)=((mm(sort(j))*vpd_term(i,j)*pressg(i)*temp_an)/ &
+              (co2ls_sun(i,j)-tgamma(i) ) ) + &
+              usebb(j)*ailcg_sun(i,j)*ave_sm_func(i,j)
+             end if
+             !
+             gc_sun(i,j)=max(gcmin(i,j), &
+            usebb(j)*ailcg_sun(i,j)*ave_sm_func(i,j), gc_sun(i,j))
+             gc_sun(i,j)=min(gcmax(i,j), gc_sun(i,j))
+             !
+             temp_an=an_sha(i,j)
+             if (ps_coup==1) then
+               gc_sha(i,j) = ( (mm(sort(j))*rh(i)*pressg(i)*temp_an)/ &
+                              co2ls_sha(i,j) ) + &
+                              usebb(j)*ailcg_sha(i,j)*ave_sm_func(i,j)
+             else if (ps_coup==2) then
+               gc_sha(i,j)=((mm(sort(j))*vpd_term(i,j)*pressg(i)*temp_an)/ &
+              (co2ls_sha(i,j)-tgamma(i)) ) + &
+              usebb(j)*ailcg_sha(i,j)*ave_sm_func(i,j)
+             end if
+             !
+             gc_sha(i,j)=max(gcmin(i,j), &
+            usebb(j)*ailcg_sha(i,j)*ave_sm_func(i,j), gc_sha(i,j))
+             gc_sha(i,j)=min(gcmax(i,j), gc_sha(i,j))
+           end if
+           !
+         end if
+       end do ! loop 730
+     end do ! loop 720
+     !
+     !     find the intercellular co2 concentration based on estimated
+     !     value of gc
+     !
+     do j = 1,icc
+       do i = il1, il2
+         if (fcanc(i,j)>zero) then
+           !
+           if (leafopt==1) then
+             temp_an=an_veg(i,j)
+             co2i(i,j)= 0.5*(co2i(i,j) + (co2ls(i,j) - &
+                          ( (temp_an*1.65*pressg(i))/gc(i,j) ) ) )
+             co2i(i,j)=max(1.05*tgamma(i), min(co2imax, co2i(i,j)))
+             prev_co2i(i,j)=co2i(i,j)
+           else if (leafopt==2) then
+             temp_an=an_sun(i,j)
+             co2i_sun(i,j)=0.5*(co2i_sun(i,j)+(co2ls_sun(i,j)- &
+            ( (temp_an*1.65*pressg(i))/gc_sun(i,j))) )
+             co2i_sun(i,j)=max(1.05*tgamma(i), min(co2imax, &
+             co2i_sun(i,j)))
+             prev_co2i_sun(i,j)=co2i_sun(i,j)
+             !
+             temp_an=an_sha(i,j)
+             co2i_sha(i,j)=0.5*(co2i_sha(i,j)+(co2ls_sha(i,j)- &
+            ( (temp_an*1.65*pressg(i))/gc_sha(i,j))) )
+             co2i_sha(i,j)=max(1.05*tgamma(i), min(co2imax, &
+             co2i_sha(i,j)))
+             prev_co2i_sha(i,j)=co2i_sha(i,j)
+           end if
+           !
+         end if
+       end do ! loop 750
+     end do ! loop 740
+     !
+     do j = 1,icc
+       do i = il1, il2
+         if (fcanc(i,j)>zero) then
 
-        if (leafopt==1) then
-          co2i1(i,j) = prev_co2i(i,j)
-          co2i2(i,j) = 0.0
-        else if (leafopt==2) then
-          co2i1(i,j) = prev_co2i_sun(i,j)
-          co2i2(i,j) = prev_co2i_sha(i,j)
-        end if
+           if (leafopt==1) then
+             co2i1(i,j) = prev_co2i(i,j)
+             co2i2(i,j) = 0.0
+           else if (leafopt==2) then
+             co2i1(i,j) = prev_co2i_sun(i,j)
+             co2i2(i,j) = prev_co2i_sha(i,j)
+           end if
 
-      end if
-    end do ! loop 770
-  end do ! loop 760
-  !
-  it_count = it_count + 1
-  !
-  !     see if we have performed the required no. of iterations, if not
-  !     then we go back and do another iteration
-  !
-  if (it_count<reqiter) then
-    go to 999
-  end if
+         end if
+       end do ! loop 770
+     end do ! loop 760
+     !
+     it_count = it_count + 1
+     !
+     !     see if we have performed the required no. of iterations, if not
+     !     then we go back and do another iteration
+     !
+  end do
   !
   !     when required no. of iterations have been performed then find
   !     stomatal conductances for all vegetation types in m/s and then

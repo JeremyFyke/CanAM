@@ -136,6 +136,17 @@ contains
          return
       endif
 
+      ! Runtime physics input table manipulation, CanAM date/time parameters settings,
+      ! per time-step input (GHG and land cover) time-interpolation, and random seed generation
+      call prep_phystep(F_step, delt, inputobj, nbvar)
+      !
+      if (phy_error_l) F_istat = RMN_ERR
+      call collect_error(F_istat)
+      if (.not.RMN_IS_OK(F_istat)) then
+         call msg(MSG_ERROR, '(phy_input) problem in prep_phystep')
+         return
+      endif
+
       !# Re-set the phy read list
       phyinread_n = 0
       phyinread_jdateo = jdateo
@@ -312,11 +323,6 @@ contains
       endif
       call msg_verbosity(iverb)
 
-      ! Generate random seeds for CanAM
-      call generate_random_seed(phy_lcl_i0,phy_lcl_in,phy_lcl_j0,phy_lcl_jn,F_step)
-      !
-      ! Set needed date/time parameters and perform GHG time-interpolation
-      call set_datetime(F_step, delt)
       ! ---------------------------------------------------------------------
       return
    end function phy_input

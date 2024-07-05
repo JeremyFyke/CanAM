@@ -8,7 +8,6 @@ subroutine compute_cld_tau(wrkb, clda, & ! output
                            wrka, cldwatmin, ilg, il1, il2, ilev, &
                            nxloc,nbs)
 
-  !     18 apr 2018 - jason cole  initial version
   !
   ! compute the cloud-mean cloud optical thickness at 550 nm and to it add
   ! the aerosol optical thickness from the first (visible) band, aka
@@ -195,3 +194,18 @@ end
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref compute_cld_tau_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="compute_cld_tau_change_log">Changelog for compute_cld_tau</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>18. apr. 2018</td>		<td>J. Cole</td>			<td>Initial version											</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

@@ -7,18 +7,7 @@ subroutine xttemi2(xemis, x2demisa, x2demiss, x2demisk, x2demisf, &
                    fbbcrow, fairrow, pressg, dshj, zf, zfs, ztmst, zair, &
                    levwf, levair, il1, il2, ilg, ilev, ntrac, cffeps_plume, &
 		   throw,gp,fienrow,fabrow,zh, ph,shj,pltop)
-  !
-  !     * apr 28/2012 - k.vonsalzen/ new version for gcm16:
-  !     *               m.lazare.    - initialize llow and lhgh to
-  !     *                              ilev instead of zero, to
-  !     *                              avoid possible invalid
-  !     *                              memory references.
-  !     *                            - bugfix for incorrect memory
-  !     *                              reference: llow(l)->llow(il).
-  !     *                            - eliminate resetting of llow to
-  !     *                              ilev if rlh is not positive.
-  !     * apr 26/2010 - k.vonsalzen: previous version xttemi for gcm15h.
-  !
+
   use phys_consts, only : grav
   implicit none
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
@@ -249,3 +238,24 @@ end subroutine xttemi2
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref xttemi2_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="xttemi2_change_log">Changelog for xttemi2</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 28/2012</td>		<td>K. von Salzen <br> M. Lazare</td>	<td>New version for gcm16:										<br>
+!!									    <ul><li>Initialize llow and lhgh to ilev instead of zero, to avoid possible invalid memory references.	</li>
+!!										<li>Bugfix for incorrect memory reference:								<br> 
+!!										    llow(l)->llow(il).											</li>
+!!										<li>Eliminate resetting of llow to ilev if rlh is not positive.						</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 26/2010</td>		<td>K. von Salzen</td>			<td>Previous version xttemi for gcm15h.									</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

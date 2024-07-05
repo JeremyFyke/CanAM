@@ -9,35 +9,6 @@ subroutine xtend5( dudt,dvdt,xga,xfa,xua,xda,dxdt,xg,xf,xu,xd, &
             ilg,ilev,il1g,il2g,msg,iu,iv,ntrac,ntraca,    &
             lstag,pstag,pfstag)
   !-----------------------------------------------------------------------
-  !     * apr 30/2012 - k.vonsalzen.    new version for gcm16:
-  !     *                               - bugfix to add dsr in loops 395,
-  !     *                                 400,405.
-  !     *                               - bugfix to remove sca in loops
-  !     *                                 675,680.
-  !     * apr 23/2010 - m.lazare/       previous version xtend4 for gcm15i:
-  !     *               k.vonsalzen.    - bugfix for tracer tendencies at
-  !     *                                 end to include "DSR".
-  !     * may 27/2006 - m.lazare.       previou version xtend3 for gcm15f/g/h:
-  !     *                               - change loop starting index for
-  !     *                                 LOOP 90 FROM "MSG+1" TO '2". THE
-  !     *                                 l=1 case is handled in the
-  !     *                                 subsequent loop 110 in any event.
-  !     *                                 migrating to internal work arrays
-  !     *                                 for conv11/contra3 produced a nan
-  !     *                                 WHICH WASN'T PROBLEMATIC PREVIOUSLY
-  !     *                                 (same answer, anyway).
-  !     * dec 13/2005 - k.vonsalzen.    previous version xtend2 for gcm15d/e:
-  !     *                               - cumulus momentum tendency
-  !     *                                 calculations added.
-  !     *                               - correct vertical level indices in
-  !     *                                 loops: 2,ilev -> msg+1,ilev.
-  !     *                               - impose limit on afrac in case that
-  !     *                                 aintt is too small (bound).
-  !     *                               - remove if restrictions on tracers
-  !     *                                 being positive-definite, since
-  !     *                                 new formulation ensures this.
-  !     * apr 13/2005 - k.vonsalzen.    previous version xtend for gcm15b/c.
-  !
   !     * calculates final tendencies from vertical fluxes and
   !     * cloud properties with an explicit method. updrafts and
   !     * downdrafts are determined for the same environmental profiles.
@@ -582,4 +553,40 @@ end subroutine xtend5
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref xtend5_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!!
+!!<table>
+!!<caption id="xtend5_change_log">Changelog for xtend5</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>                   <th>User</th>                      	       <th><b>Comments</b></th>		 					   	</tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 30/2012 </td>          <td>K.von Salzen</td>              		<td>New version for gcm16:							<br>
+!!										    <ul><li>Bugfix to add dsr in loops 395, 400,405.		 			</li>
+!!										    	<li>Bugfix to remove sca in loops 675,680.					</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 23/2010 </td>          <td>M. Lazare <br> K.von Salzen</td>    		<td>Previous version xtend4 for gcm15i:						<br>
+!!										    <ul><li>Bugfix for tracer tendencies at end to include "DSR".			</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May 27/2006 </td>          <td>M. Lazare</td>    				<td>Previous version xtend3 for gcm15f/g/h:					<br>
+!!										    <ul><li>Change loop starting index for LOOP 90 FROM "MSG+1" TO '2". THE		</br>
+!!											    l=1 case is handled in the subsequent loop 110 in any event. 		<br>
+!!											    Migrating to internal work arrays for conv11/contra3 produced a nan		</br>
+!!											    WHICH WASN'T PROBLEMATIC PREVIOUSLY (same answer, anyway).		        </li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Dec. 13/2005 </td>          <td>K.von Salzen</td>			    	<td>Previous version xtend2 for gcm15d/e:					<br>
+!!										    <ul><li>Cumulus momentum tendency calculations added.				</li>
+!!											<li>Correct vertical level indices in loops: 2,ilev -> msg+1,ilev.		</li>
+!!											<li>Impose limit on afrac in case that aintt is too small (bound).		</li>
+!!											<li>Remove if restrictions on tracers being positive-definite, since		</br>
+!!											    new formulation ensures this.						</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 13/2005 </td>        <td>K.von Salzen</td>              		<td>Previous version xtend for gcm15b/c.						</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>
+
 

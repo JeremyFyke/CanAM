@@ -10,13 +10,6 @@ subroutine hines_wind (v_alpha,vel_u,vel_v,ubot,vbot,drag, &
   !  on a longitude at a single altitude for the case of 4, 8, 12 or 16 equally
   !  spaced azimuths needed for the Hines' Doppler spread GWD parameterization
   !  scheme.
-  !
-  !  aug. 7/95 - c. mclandress
-  !
-  !  modifications:
-  !  --------------
-  !  feb. 2/96 - c. mclandress (added: 12 and 16 azimuths; logical :: flags
-  !                             only single level calculation; removed umin)
 
   implicit none
 
@@ -197,3 +190,20 @@ end
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref hines_wind_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="hines_wind_change_log">Changelog for hines_wind</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 02/1996</td>		<td>C. Mclandress</td>			<td>(added: 12 and 16 azimuths; logical :: flags only single level calculation; removed umin)		</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Aug. 07/1995</td>		<td>C. Mclandress</td>			<td>Initial commit											</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

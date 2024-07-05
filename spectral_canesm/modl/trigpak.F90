@@ -3,7 +3,7 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine trigpak(ilslpak,jlpak,wjpak,radjpak,dlonpak,latupak, &
+subroutine trigpak(wjpak,radjpak,dlonpak,latupak, &
                    latdpak,wl,radl,radbu,radbd,ilat,lonsl,ijpak)
   !
   !     * mar 22/19 - j. cole   add code to compute boundaries.
@@ -33,8 +33,8 @@ subroutine trigpak(ilslpak,jlpak,wjpak,radjpak,dlonpak,latupak, &
   real*8, intent(in) , dimension(ilat) :: radbu !< Variable description\f$[units]\f$
   real*8, intent(in) , dimension(ilat) :: radbd !< Variable description\f$[units]\f$
   !
-  real, intent(out), dimension(ijpak) :: ilslpak !< Variable description\f$[units]\f$
-  real, intent(out), dimension(ijpak) :: jlpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak) :: ilslpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak) :: jlpak !< Variable description\f$[units]\f$
   integer :: i
   integer :: icoord
   integer :: ilev

@@ -49,6 +49,7 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
   !
   integer :: m !<
 
+  real, dimension(ni) :: flno
   real, dimension(ni) :: gtano !<
   real, pointer, dimension(:) :: gtrot_wat
   !
@@ -161,6 +162,11 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
      end do
   end if
 
+  ! Evaluate the combined grid fraction for land and lake fractions 
+  do i = 1, ni
+     flno(i) = phys_arrays%flndrow(i) + phys_arrays%flkrrow(i) + phys_arrays%flkurow(i)
+  end do
+  
   if (kount == 0) then
      ! Load sicrow and sicnrow from the entry bus at initial time
      ier = phygetmetaplus(pmeta, 'SIC_ENT', F_npath='V', F_bpath='E', &
@@ -334,13 +340,12 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
      if (iowat > 0) then
         do i = 1, ni
            phys_arrays%farerot(i, iowat) = (1.0 - phys_arrays%sicnrow(i)) * &
-               (1.0 - phys_arrays%flndrow(i) - phys_arrays%flkrrow(i) - phys_arrays%flkurow(i))
+                                           (1.0 - flno(i))
         end do
      end if
      if (iosic > 0) then
         do i = 1, ni
-           phys_arrays%farerot(i, iosic) = phys_arrays%sicnrow(i) * &
-             (1. - phys_arrays%flndrow(i) - phys_arrays%flkrrow(i) - phys_arrays%flkurow(i))
+           phys_arrays%farerot(i, iosic) = phys_arrays%sicnrow(i) * (1.0 - flno(i))
         end do
      end if
      if ((iowat + iosic) <= 0) then
@@ -575,7 +580,7 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
 !
 !        * ocean tiles (assume no snow and ice-covered).
 !
-        fwat=1. - phys_arrays%flndrow(i) - phys_arrays%flkurow(i) - phys_arrays%flkrrow(i)
+        fwat = 1.0 - flno(i)
         if (fwat > 0.) then
            if (phys_arrays%sicnrow(i) > 0.) then
               phys_arrays%gtrot  (i, iosic) = 273.15
@@ -631,10 +636,10 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
 
      do i = 1, ni
         phys_arrays%pbltrow(i) = real(ilev)
-        phys_arrays%tcvrow (i) = real(ilev)
         phys_arrays%gtarow (i) = phys_arrays%gtrow(i)
         phys_arrays%stmxrow(i) = phys_arrays%gtrow(i)
         phys_arrays%stmnrow(i) = phys_arrays%gtrow(i)
+        phys_arrays%zdetrow(i, 1:ilev) = 0.0
      enddo
 
      do n = 1, ntrac
@@ -663,46 +668,57 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
   gtano = 0.
   gtrot_wat(1:ni) => phys_arrays%gtrot(1:ni, iowat)
   call apply_clipping_gt_sic_sicn(gtrot_wat, gtano, phys_arrays%sicrow, phys_arrays%sicnrow, &
-                                  phys_arrays%flndrow, ni, 1, ni, sicmin, gtfsw)
+                                  flno, ni, 1, ni, sicmin, gtfsw)
+
+  if (lndcvrmod /= 12345) then
+     phys_arrays%newfrot(:, :, :) = phys_arrays%prefrot(:, :, :)
+  end if
 
   if (kstart == kount) then
 !
-!ctem - initialize intercellular co2 concentrations to zero
+! CTEM initializations
 !
-     do n = 1, ntld
-        do i = 1, ni
-           phys_arrays%fsnowrtl(i, n) = 0.
-           phys_arrays%tcanortl(i, n) = 0.
-           phys_arrays%tcansrtl(i, n) = 0.
-              phys_arrays%tartl(i, n) = 0.
-        end do
-     end do
-
-     do k = 1, ictem
-        do n = 1, ntld
-           do i = 1, ni
-               phys_arrays%ancgrtl(i, n, k) = 0.
-               phys_arrays%ancsrtl(i, n, k) = 0.
-              phys_arrays%rmlcgrtl(i, n, k) = 0.
-              phys_arrays%rmlcsrtl(i, n, k) = 0.
-           end do
-        end do
-     end do
-
-     do k = 1, ignd
-        do n = 1, ntld
-           do i = 1, ni
-                phys_arrays%tbarrtl(i, n, k) = 0.
-               phys_arrays%tbarcrtl(i, n, k) = 0.
-              phys_arrays%tbarcsrtl(i, n, k) = 0.
-               phys_arrays%tbargrtl(i, n, k) = 0.
-              phys_arrays%tbargsrtl(i, n, k) = 0.
-              phys_arrays%thliqcrtl(i, n, k) = 0.
-              phys_arrays%thliqgrtl(i, n, k) = 0.
-              phys_arrays%thicecrtl(i, n, k) = 0.
-           end do
-        end do
-     end do
+     phys_arrays%fsnowrtl = 0.
+     phys_arrays%tcanortl = 0.
+     phys_arrays%tcansrtl = 0.
+        phys_arrays%tartl = 0.
+      phys_arrays%ancgrtl = 0.
+      phys_arrays%ancsrtl = 0.
+     phys_arrays%rmlcgrtl = 0.
+     phys_arrays%rmlcsrtl = 0.
+      phys_arrays%tbarrtl = 0.
+     if (phys_options%agcm_classic) then
+        phys_arrays%fsinacc       = 0.0      
+        phys_arrays%flinacc       = 0.0      
+        phys_arrays%flutacc       = 0.0      
+        phys_arrays%preacc        = 0.0       
+        phys_arrays%altotacc      = 0.0     
+        phys_arrays%altotcount    = 0.0   
+        phys_arrays%vvacc         = 0.0        
+        phys_arrays%uvacc         = 0.0        
+        phys_arrays%cflux_gaacc   = 0.0  
+        phys_arrays%ustarbs_gaacc = 0.0
+        phys_arrays%rofbacc       = 0.0      
+        phys_arrays%anmossac      = 0.0     
+        phys_arrays%rmlmossac     = 0.0    
+        phys_arrays%gppmossac     = 0.0    
+        phys_arrays%ancgvgac      = 0.0     
+        phys_arrays%rmlcgvga      = 0.0     
+        phys_arrays%thliqacc      = 0.0     
+        phys_arrays%thiceacc      = 0.0     
+        phys_arrays%qfcacc        = 0.0       
+     else
+          phys_arrays%tbarcrtl = 0.
+         phys_arrays%tbarcsrtl = 0.
+          phys_arrays%tbargrtl = 0.
+         phys_arrays%tbargsrtl = 0.
+         phys_arrays%thliqcrtl = 0.
+         phys_arrays%thliqgrtl = 0.
+         phys_arrays%thicecrtl = 0.
+     end if
+  !
+     ! Initial tracers' surface flux injection array
+     phys_arrays%xsfxrow = 0.0
   end if
 
  return

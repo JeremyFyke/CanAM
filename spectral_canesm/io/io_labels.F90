@@ -98,7 +98,7 @@
   !     * lc array is extended to include this.
 
     allocate(lc(ican+1), lg(ignd), lct(ntld*(ican + 1)), lgt(ntld*ignd), &
-             lctem(ntld*(ictem + 1)), lctg(ntld*ignd*ican), lctemg(ntld*ignd*ictem))
+             lctem(ntld*(ictem + 1)), lctg(ntld*ignd*ican), lctemg(ntld*ignd*(ictem + 2)))
     call hydlabt (lc, lg, lct, lgt, lctem, lctg, lctemg, &
                   ican, ican+1, ignd, ictem, ictem+1, ntld)
 

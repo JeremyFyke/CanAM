@@ -7,8 +7,8 @@
 #  define KOUNT_OPTION .true.
 #endif
 
-#if !defined(PACKING_OPTION)
-#  define PACKING_OPTION .true.
+#if !defined(PHY_INVARIANTS)
+#  define PHY_INVARIANTS .true.
 #endif
 
 #define PHYVAR2D13(NAME, DESC) call gesdict(ni, nk, NAME, # DESC)
@@ -44,9 +44,12 @@
 # define ILG_NTLD_ICANP1_DIM                   A*"//C_NTLD_ICANP1//"
 # define ILG_NTLD_ICAN_DIM                     A*"//C_NTLD_ICAN//"
 # define ILG_NTLD_ICTEM_IGND_DIM               A*"//C_NTLD_ICTEM_IGND//"
+# define ILG_NTLD_ICTEMP2_IGND_DIM             A*"//C_NTLD_ICTEMP2_IGND//"
 # define ILG_NTLD_ICTEMP1_DIM                  A*"//C_NTLD_ICTEMP1//"
+# define ILG_NTLD_ICTEMP2_DIM                  A*"//C_NTLD_ICTEMP2//"
 # define ILG_NTLD_ICTEM_DIM                    A*"//C_NTLD_ICTEM//"
 # define ILG_NTLD_IGND_DIM                     A*"//C_NTLD_IGND//"
+# define ILG_NTLD_NSLOPES_DIM                  A*"//C_NTLD_NSLOPES//"
 # define ILG_NTLD_4_DIM                        A*"//C_NTLD_4//"
 # define ILG_NTLD_2_DIM                        A*"//C_NTLD_2//"
 # define ILG_NTLD_DIM                          A*"//C_NTLD//"
@@ -56,15 +59,17 @@
 # define ILG_NSFCEM_DIM                        A*"//C_NSFCEM//"
 # define ILG_NLVARC_DIM                        A*"//C_NLVARC//"
 # define ILG_NLSO4_DIM                         A*"//C_NLSO4//"
+# define ILG_NCHL_DIM                          A*"//C_NCHL//"
+# define ILG_12_DIM                            A*"//C_12//"
 # define ILG_4_DIM                             A*"//C_4//"
 # define ILG_2_DIM                             A*"//C_2//"
-# define ILG_ILEV_KEXTT_NRMFLD_DIM             T*"//C_KEXTT_NRMFLD//"
 # define ILG_ILEV_KEXTT_DIM                    T*"//C_KEXTT//"
-# define ILG_ILEV_NRMFLD_DIM                   T*"//C_NRMFLD//"
+# define ILG_ILEV_KINTS_DIM                    T*"//C_KINTS//"
 # define ILG_ILEV_ISDNUM_DIM                   T*"//C_ISDNUM//"
 # define ILG_ILEV_NRFP_DIM                     T*"//C_NRFP//"
 # define ILG_ILEV_NTRAC_DIM                    T*"//C_NTRAC//"
 # define ILG_ILEV_NCHDG_DIM                    T*"//C_NCHDG//"
+# define ILG_ILEV_3_DIM                        T*"//C_3//"
 # define ILG_ILEV_2_DIM                        T*"//C_2//"
 # define ILG_ILEV_IM_DIM                       T*"//C_IM//"
 # define ILG_DIM                               A
@@ -72,10 +77,10 @@
 
 #define PHYVAR2D1(NAME, DESC1, DIMS, DESC2) PHYVAR2D12(NAME, DESC1, DIMS, DESC2)
 
-# define MKARR1DN(PNAME,PTAR,NI,ONAME,DECR,PBUS,INIT,INAME) PHYVAR2D1(n_ ## PNAME, VN=PNAME ;ON=ONAME ; VD=PTAR DECR ; VS=,A, ; VB=PBUS ## INIT;INAME)
-# define MKARR2DN(PNAME,PTAR,NI,NK,ONAME,DECR,PBUS,INIT,INAME) PHYVAR2D1(n_ ## PNAME, VN=PNAME ;ON=ONAME ; VD=PTAR DECR ;VS=,NI ## _ ## NK ## _DIM, ;VB=PBUS ## INIT;INAME)
-# define MKARR3DN(PNAME,PTAR,NI,NK,NN,ONAME,DECR,PBUS,INIT,INAME) PHYVAR2D1(n_ ## PNAME, VN=PNAME ;ON=ONAME ; VD=PTAR DECR ;VS=,NI ## _ ## NK ## _ ## NN ## _DIM, ;VB=PBUS ## INIT;INAME)
-# define MKARR4DN(PNAME,PTAR,NI,NK,NN,NM,ONAME,DECR,PBUS,INIT,INAME) PHYVAR2D1(n_ ## PNAME, VN=PNAME ;ON=ONAME ; VD=PTAR DECR ;VS=,NI ## _ ## NK ## _ ## NN ## _ ## NM ## _DIM, ;VB=PBUS ## INIT;INAME)
-# define MKSARR2DN(PNAME,PTAR,NI,NK,ONAME,DECR,PBUS,INIT,INAME) PHYVAR2D1(n_ ## PNAME, VN=PNAME ;ON=ONAME ; VD=PTAR DECR ;VS=,NI ## _ ## NK ## _DIM, ;VB=PBUS ## INIT;INAME)
-# define MKSARR3DN(PNAME,PTAR,NI,NK,NN,ONAME,DECR,PBUS,INIT,INAME) PHYVAR2D1(n_ ## PNAME, VN=PNAME ;ON=ONAME ; VD=PTAR DECR ;VS=,NI ## _ ## NK ## _ ## NN ## _DIM, ;VB=PBUS ## INIT;INAME)
+# define MKARR1DN(PNAME,PTAR,NI,ONAME,DECR,PBUS,INIT,RSRT,INAME) PHYVAR2D1(n_ ## PNAME, VN=PNAME ;ON=ONAME ; VD=PTAR DECR ; VS=,A, ; VB=PBUS ## INIT;INAME)
+# define MKARR2DN(PNAME,PTAR,NI,NK,ONAME,DECR,PBUS,INIT,RSRT,INAME) PHYVAR2D1(n_ ## PNAME, VN=PNAME ;ON=ONAME ; VD=PTAR DECR ;VS=,NI ## _ ## NK ## _DIM, ;VB=PBUS ## INIT;INAME)
+# define MKARR3DN(PNAME,PTAR,NI,NK,NN,ONAME,DECR,PBUS,INIT,RSRT,INAME) PHYVAR2D1(n_ ## PNAME, VN=PNAME ;ON=ONAME ; VD=PTAR DECR ;VS=,NI ## _ ## NK ## _ ## NN ## _DIM, ;VB=PBUS ## INIT;INAME)
+# define MKARR4DN(PNAME,PTAR,NI,NK,NN,NM,ONAME,DECR,PBUS,INIT,RSRT,INAME) PHYVAR2D1(n_ ## PNAME, VN=PNAME ;ON=ONAME ; VD=PTAR DECR ;VS=,NI ## _ ## NK ## _ ## NN ## _ ## NM ## _DIM, ;VB=PBUS ## INIT;INAME)
+# define MKSARR2DN(PNAME,PTAR,NI,NK,ONAME,DECR,PBUS,INIT,RSRT,INAME) PHYVAR2D1(n_ ## PNAME, VN=PNAME ;ON=ONAME ; VD=PTAR DECR ;VS=,NI ## _ ## NK ## _DIM, ;VB=PBUS ## INIT;INAME)
+# define MKSARR3DN(PNAME,PTAR,NI,NK,NN,ONAME,DECR,PBUS,INIT,RSRT,INAME) PHYVAR2D1(n_ ## PNAME, VN=PNAME ;ON=ONAME ; VD=PTAR DECR ;VS=,NI ## _ ## NK ## _ ## NN ## _DIM, ;VB=PBUS ## INIT;INAME)
 

@@ -4,23 +4,11 @@
 !! @author Jiangnan Li
 !
 subroutine sw_cld_props4(taucsg, tauomc, tauomgc, tauomgc_4str, f2, f2_4str,    & !input
-                         wrka, wrkb,                                            & ! output
+                         wrka,                                                  & ! output
                          cld, wclw, wcli, radeqvw, radeqvi, taua, tauoma,       & ! input
                          tauomga, tauomga_4str, f1, anu, cldt, rmug, eta, isun, & ! input
                          use_mcica, cut, lengath, il1, il2, ilg, lay, ib, nstrm)  ! control
-  !
-  !     * feb 10/2015 - j.li.     new version for gcm18+:
-  !     *                         - revised ice cloud optical properties
-  !     *                           from yang et al (2012).
-  !     * jun 14/2013 - j. li.    previous version sw_cld_props3 for gcm17+:
-  !                               - add semi-direct effect.
-  !     * feb 10/2009 - m.lazare. previous version sw_cld_props2 for gcm15h
-  !     *                         through gcm16).
-  !     *                         - calculate optical properties regardless
-  !     *                           of cloud layer water content, it no
-  !     *                           cutoff to zero below certain threshold.
-  !     * oct 22/2007 - j.cole/   previous version sw_cld_props for gcm15g:
-  !     *               m.lazare. compute cloud s/w optical properties
+  !	*			  Compute cloud s/w optical properties
   !     *                         required for radiation. it is composed
   !     *                         of three parts:
   !     *                          1. assigns "cld" to "cldg".
@@ -50,7 +38,6 @@ subroutine sw_cld_props4(taucsg, tauomc, tauomgc, tauomgc_4str, f2, f2_4str,    
   real, intent(out) , dimension(ilg,lay) :: f2_4str!< TAUOMGC times asymmetry factor \f$[1]\f$
 
   real, intent(out) , dimension(ilg) :: wrka!< Vertically integrated aerosol optical thickness \f$[1]\f$
-  real, intent(out) , dimension(ilg) :: wrkb!< Vertically integrated aerosol absorption thickness \f$[1]\f$
   !
   !     * input data.
   !
@@ -265,7 +252,7 @@ subroutine sw_cld_props4(taucsg, tauomc, tauomgc, tauomgc_4str, f2, f2_4str,    
   end do
   !
   wrka(1:lengath) = 0.
-  wrkb(1:lengath) = 0.
+!  wrkb(1:lengath) = 0.
   !
   do i = 1, lengath
     vi_taucs(i) = 0.
@@ -316,7 +303,7 @@ subroutine sw_cld_props4(taucsg, tauomc, tauomgc, tauomgc_4str, f2, f2_4str,    
       end if
       !
       wrka(i) = wrka(i) + taua(i,k)
-      wrkb(i) = wrkb(i) + x_cas * taucsi + taua(i,k)
+!      wrkb(i) = wrkb(i) + x_cas * taucsi + taua(i,k)
     end do
   end do
 
@@ -338,3 +325,28 @@ end subroutine sw_cld_props4
 !! transfer, if the 4 column cloud method is used, the cloud optical
 !! depth needs to be scaled down. For the 4 column cloud method, the
 !! physics is shown in \cite Li2005.
+!!
+!! Changes made before git 2018 and git version control can be found \ref sw_cld_props4_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="sw_cld_props4_change_log">Changelog for sw_cld_props4</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>			<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 10/2015</td>		<td>J. Li</td>			<td>New version for gcm18+:											<br>
+!!								    <ul><li>Revised ice cloud optical properties from yang et al (2012).						</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 14/2013</td>		<td>J. Li</td>			<td>Previous version sw_cld_props3 for gcm17+:	<br><ul><li>Add semi-direct effect.</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 10/2009</td>		<td>M. Lazare</td>		<td>Previous version sw_cld_props2 for gcm15h through gcm16).							<br>
+!!								    <ul><li>Calculate optical properties regardless of cloud layer water content, it 					</br>
+!!									    no cutoff to zero below certain threshold.									</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Oct. 22/2007</td>		<td>J. Cole <br> M. Lazare</td>	<td>Previous version sw_cld_props for gcm15g:									<br>
+!!									    Compute cloud s/w optical properties required for radiation. 						</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

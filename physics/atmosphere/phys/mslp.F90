@@ -4,9 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine mslp(pmsl,tl,pressg,phis,shjl,ilg,il1,il2)
-  !
-  !     * july 27, 2005 - m.lazare.
-  !
+  
   !     * computes m.s.l. pressure (in mbs).
   !     * the code is pulled from the diagnostic calculation to maintain
   !     * consistency (program gsmslph called by deck mslpr_eta).
@@ -62,3 +60,18 @@ end subroutine mslp
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref mslp_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="mslp_change_log">Changelog for mslp</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>July. 27,. 2005</td>		<td>M. Lazare</td>			<td>Initial commit											</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

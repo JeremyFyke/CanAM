@@ -9,7 +9,7 @@ subroutine river_routing(fout,fout_land,velocity, &
                          rof,rofo,flnd,flak,slope,width,length,direction,gw_delay, &
                          lat1,lon1,lat2,lon2,lat3,lon3,lat4,lon4,lat5,lon5, &
                          lat6,lon6,lat7,lon7,landmask, &
-                         delt,isbeg,lonsl,lon,lat)
+                         delt,isbeg,lonsl,lon,lat,gcm_cell_area)
   !=======================================================================
   !
   !     * river routing algorithm - vivek arora
@@ -107,6 +107,7 @@ subroutine river_routing(fout,fout_land,velocity, &
   integer, intent(in) :: lonsl
   integer, intent(in) :: lon
   integer, intent(in) :: lat
+  real, intent(in) :: delt
   !
   !     * output.
   !
@@ -152,6 +153,8 @@ subroutine river_routing(fout,fout_land,velocity, &
   real, intent(in), dimension(lonsl,lat) :: lon5 !< Variable description\f$[units]\f$
   real, intent(in), dimension(lonsl,lat) :: lon6 !< Variable description\f$[units]\f$
   real, intent(in), dimension(lonsl,lat) :: lon7 !< Variable description\f$[units]\f$
+
+  real, intent(in), dimension(lonsl,lat) :: gcm_cell_area !< Grid cell area \f$[m^2]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -168,7 +171,6 @@ subroutine river_routing(fout,fout_land,velocity, &
   !
   !     * internal.
   !
-  real, dimension(lonsl,lat) :: gcm_cell_area
   real, dimension(lonsl,lat) :: percolation
   real, dimension(lonsl,lat) :: surface_runoff
   real, dimension(lonsl,lat) :: neighbour_inflow
@@ -184,17 +186,7 @@ subroutine river_routing(fout,fout_land,velocity, &
   integer, dimension(7,lonsl,lat) :: neighbour_lat
   integer, dimension(7,lonsl,lat) :: neighbour_lon
 
-  real*8 :: pi
-  real*8 , dimension(lat) :: wl
-  real*8 , dimension(lat) :: radl
-  real*8 , dimension(lat) :: wossl
-  real*8 , dimension(lat) :: sl
-  real*8 , dimension(lat) :: cl
-  real*8 , dimension(lonsl) :: ml
-
-  real :: earth_radius
   real :: cc
-  real, intent(in) :: delt
 
   real :: prev_depth
   real :: prev_going_in
@@ -209,18 +201,13 @@ subroutine river_routing(fout,fout_land,velocity, &
   real :: dtcoup
   real :: fwater
 
-  integer :: lath
   integer :: i
   integer :: j
   integer :: dir
   integer :: n
   integer :: n_lat
   integer :: n_lon
-  integer :: nwdmax
-
-  parameter(nwdmax = 18528)
-  parameter(pi = 3.1415926535898d0)
-  parameter(earth_radius = 6371.22)                              ! km
+  integer, parameter :: nwdmax = 18528
   !-----------------------------------------------------------------------
   !     calculate coupling time frequency in seconds
 
@@ -236,34 +223,6 @@ subroutine river_routing(fout,fout_land,velocity, &
     end do
   end do
 
-  !     get the gaussian weights into wl so that we can find the
-  !     areas of the gcm cells, we need these areas because the routing
-  !     algorithm finds discharge in m^3/s which we will later convert to
-  !     kg/m^2/s
-
-  lath = lat/2
-  call gaussg(lath,sl,wl,cl,radl,wossl)
-  call trigl(lath,sl,wl,cl,radl,wossl)
-
-  !     wl contains zonal weights, lets find meridional weights
-
-  do i = 1,lonsl
-    ml(i) = 1.0/(real(lonsl))
-  end do
-
-  !     find the areas of gcm cells in km^2
-
-  do j = 1,lat
-    do i = 1,lonsl
-
-      gcm_cell_area(i,j) = 4 * pi * (earth_radius ** 2) * wl(j) * ml(i)/2.0
-
-      !       dividing by 2.0 because wl(1 to lat) add to 2.0 not 1.0
-
-    end do
-  end do
-
-  !     okay now we know the area of gcm cells
   !     arrange lats and lons of neighbouring cells in an array
 
   do j = 1,lat
@@ -346,13 +305,13 @@ subroutine river_routing(fout,fout_land,velocity, &
         if (dir >= 1 .and. dir <= 8) then        ! ordinary land grid cells
 
           !         convert kg/m^2/s into m^3/s; the conversion formula is:
-          !           flow(m^3/s) = flux(kg/m^2/s)*area(km^2)*10^6(m^2/km^2)/density(=1000 kg/m^3)
+          !           flow(m^3/s) = flux(kg/m^2/s)*area(m^2)/density(=1.0E-3 kg/m^3)
           !                         * flnd
 
           surface_runoff(i,j) = rofo(i,j) * flnd(i,j) * &
-                                gcm_cell_area(i,j) * 1000.0
+                                gcm_cell_area(i,j) * 1.0e-3
           gw_inflow(i,j) = percolation(i,j) * flnd(i,j) * &
-                           gcm_cell_area(i,j) * 1000.0
+                           gcm_cell_area(i,j) * 1.0e-3
 
           !         so far we know what is the surface runoff and gw_inflow, now we
           !         find the inflow from neighbouring cells, which could even be a little
@@ -484,7 +443,7 @@ subroutine river_routing(fout,fout_land,velocity, &
           !          groundwater store which has a time delay of 100 days
 
           gw_inflow(i,j) = rof(i,j) * flnd(i,j) * &
-                           gcm_cell_area(i,j) * 1000.0
+                           gcm_cell_area(i,j) * 1.0e-3
 
           neighbour_inflow(i,j) = 0.0
           do n = 1,7
@@ -540,7 +499,7 @@ subroutine river_routing(fout,fout_land,velocity, &
           !          deep soil percolation but everything ends up in the gw store
 
           gw_inflow(i,j) = rof(i,j) * flnd(i,j) * &
-                           gcm_cell_area(i,j) * 1000.0
+                           gcm_cell_area(i,j) * 1.0e-3
 
           neighbour_inflow(i,j) = 0.0
           do n = 1,7
@@ -630,7 +589,7 @@ subroutine river_routing(fout,fout_land,velocity, &
         end if
 
         neighbour_inflow(i,j) =  neighbour_inflow(i,j)/ &
-                                (gcm_cell_area(i,j) * 1000.0 * fwater)
+                                (gcm_cell_area(i,j) * 1.0e-3 * fwater)
 
         !        ALSO ADD THIS GRID CELL'S OWN RUNOFF WITHOUT ANY ROUTING
         fout(i,j) = neighbour_inflow(i,j) + rof(i,j) * &

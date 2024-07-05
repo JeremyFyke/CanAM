@@ -1,7 +1,5 @@
   subroutine planck4st (bf, bf0, bst, urbf4, urbf2, urbf0, dbf, tfull, gtt, ib, itile,  &
                         il1, il2, ilg, lay, lev, ntile)
-!
-!     j. li 2021.11 new version for 4 stream lw + titlling
 !----------------------------------------------------------------------
 !     calculation of planck function in valid range 120 - 360 k
 !     source function (li,2002 jas p3302)
@@ -31,7 +29,7 @@
 !
   real, dimension(ilg,lay) :: xx
 !
-  integer :: i, m, k, km1, kp1
+  integer :: i, j, m, k, km1, kp1
   real    :: dt, xxt, xx0
 !
   real, parameter :: u0 = 0.60653066
@@ -40,9 +38,9 @@
   real, parameter :: rtstand = 0.0040816327
 !
   real, dimension(9,9), parameter :: xp = reshape( [ &
-        -2.9808467E+00,    1.3605171E+01,   -1.3487783E+01, &
-         1.3379868E+01,   -1.3248456E+01,    1.3123318E+01, &
-        -1.3763744E+01,    1.4889299E+01,   -9.9779790E+00, &
+        -2.7003614E+00,    1.4164589E+01,   -1.3422071E+01, &
+         1.3240706E+01,   -1.3148296E+01,    1.3050254E+01, &
+        -1.3720998E+01,    1.4889102E+01,   -9.9961803E+00, &
         -1.6355297E+00,    1.1851032E+01,   -1.1732380E+01, &
          1.1624402E+01,   -1.1494699E+01,    1.1374433E+01, &
         -1.1917456E+01,    1.2880354E+01,   -8.6276117E+00, &
@@ -124,3 +122,30 @@
 
   return
   end subroutine planck4st
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref planck4st_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="planck4st_change_log">Changelog for planck4st</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Nov. 2021</td>		<td>J.  Li</td>				<td>New version for 4 stream lw + titlling.								</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

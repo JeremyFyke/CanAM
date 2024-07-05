@@ -18,7 +18,7 @@
   use agcm_types_mod, only : phys_arrays_type
   use agcm_types_mod, only : phys_options
   use agcm_types_mod, only : phys_diag
-  use psizes_19,      only : ilg, ilev, ntrac
+  use psizes_19,      only : ilg, ilev, ntrac, lev1
 
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
@@ -95,7 +95,6 @@
 !
   integer :: il
   integer :: jk
-  integer :: lev1
   real    :: dtodt
   real    :: dqodt
   real    :: rcdt
@@ -104,8 +103,6 @@
   !     * to work properly. this is defined in the "TOPLW" subroutine
   !     * called at the beginning of the model.
   !
-  common /itoplw/ lev1
-!
 ! Initilize to zero "right-hand side" terms that are sampled instantaneously.
 ! It is possible that they will not be computed unless the correct tendencies options
 ! are set which will cause problems for accumulation of these variables.
@@ -157,7 +154,7 @@
               dshj, shj, shtj, rainls, snow, pressg, qlwc,         &
               qiwc, tfrow, dqldt, zfevap, zmratep, zfsnow, zmlwc,  &
               clrfr, zfrain, pa%cvarrow, pa%cvmcrow, pa%cvsgrow,   &
-              pa%pbltrow, qc, rhc, clrfs, zfsubl, qcwvar,          &
+              qc, rhc, clrfs, zfsubl, qcwvar,                      &
               xlmrox, pa%almcrow, pa%almxrow,                      &
               dtadv, ntrac, ilg, il1, il2, ilev, lev,              &
               rmixrol, smixrol, rrefrol, srefrol,                  &

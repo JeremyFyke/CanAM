@@ -4,14 +4,12 @@
 !! @author Routine author name(s)
 !
 
-  subroutine sfcproc_water(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot, cdhrot,           &
-                           z0_momentum_rot, z0_heat_rot, &
-                           qgrot, qfsrot,                 &
-                           qgrow, cdhrow, cdmrow, efrow, prerow, sprerow, fwatrow,      &
-                           sfctrow, sfcqrow, sfcurow, sfcvrow, sfchrow, znrol, smltrol, &
-                           thlrow, ulrow, vlrow, vmodl, gustrol, tarow, qarow, zrfmrow, &
-                           zrfhrow, presrow, depbrox, zdmrow, zdhrow, rhsirow, spcprow, &
-                           vmodso, cdmnl, vddprox,                                      &
+  subroutine sfcproc_water(pa, hfsrol, hflrol, qfsrol, cdmrot, cdhrot, z0_momentum_rot, &
+                           z0_heat_rot, qgrot, qgrow, cdhrow, cdmrow, sprerow, fwatrow, &
+                           sfctrow, sfctdrow, sfcqrow, sfcurow, sfcvrow, sfchrow,       &
+                           znrol, smltrol, thlrow, ulrow, vlrow, vmodl, gustrol, tarow, &
+                           qarow, zrfmrow, zrfhrow, presrow, depbrox, zdmrow, zdhrow,   &
+                           rhsirow, spcprow, vmodso, cdmnl, vddprox,                    &
                            lfsdbrot, lfsfbrot, lcsdbrot, lcsfbrot, sicn_crt, reff0,     &
                            ksalb, zsnmin, zsnmax1, zsnmax2, jlat, islfd, il1, il2,      &
                            delt, savebeg, saverad)
@@ -47,9 +45,9 @@
   real, intent(inout), dimension(ilg) :: hfsrol !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: hflrol !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: qfsrol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: efrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: qgrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: sfctrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: sfctdrow !< dew point temperature \f$[K]\f$
   real, intent(inout), dimension(ilg) :: sfcurow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: sfcvrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: sfcqrow !< Variable description\f$[units]\f$
@@ -64,8 +62,6 @@
   real, intent(inout), dimension(ilg,im) :: z0_momentum_rot  !< tiled surface roughness for momentum \f$[m]\f$ 
   real, intent(inout), dimension(ilg,im) :: z0_heat_rot  !< tiled surface roughness for momentum \f$[m]\f$
   real, intent(inout), dimension(ilg,im) :: qgrot !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,im) :: hfsrot !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,im) :: qfsrot !< Variable description\f$[units]\f$
 
   real, intent(in),    dimension(ilg)    :: depbrox !< Variable description\f$[units]\f$
 
@@ -83,7 +79,6 @@
   real, intent(in),    dimension(ilg)  :: gustrol !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg)  :: tarow !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg)  :: qarow !< Variable description\f$[units]\f$
-  real, intent(in),    dimension(ilg)  :: prerow !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg)  :: sprerow !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg)  :: presrow !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg)  :: zrfmrow !< Variable description\f$[units]\f$
@@ -183,9 +178,9 @@
   real, dimension(ilgm) :: hflgat !<
   real, dimension(ilgm) :: qfsgat !<
   real, dimension(ilgm) :: qfxgat !<
-  real, dimension(ilgm) :: efgat !<
   real, dimension(ilgm) :: qggat !<
   real, dimension(ilgm) :: sfctgat !<
+  real, dimension(ilgm) :: sfctdgat !< dew point temperature at 2 m 
   real, dimension(ilgm) :: sfcugat !<
   real, dimension(ilgm) :: sfcvgat !<
   real, dimension(ilgm) :: sfcqgat !<
@@ -328,8 +323,8 @@
     !
     cdhgat=0.  ; cdmgat=0.  ; z0_momentum_gat=0.; z0_heat_gat=0.
     hfsgat=0.  ; tfxgat=0.  ; qfsgat=0.
-    qfxgat=0.  ; hflgat=0.  ; efgat=0.   ; qggat=0.   ; rofgat=0.
-    sfctgat=0. ; sfcugat=0. ; sfcvgat=0. ; sfcqgat=0. ; sfchgat=0.
+    qfxgat=0.  ; hflgat=0.  ; qggat=0.   ; rofgat=0.
+    sfctgat=0. ; sfctdgat = 0. ; sfcugat=0. ; sfcvgat=0. ; sfcqgat=0. ; sfchgat=0.
     salbgat=0. ; csalgat=0. ; emisgat=0.
     zngat=0.   ; smltgat=0. ; fngat=0.   ; drgat=0.  ; depbgat=0.
     spcpgat=0. ; rhsigat=0. ; tzsgat=0.  ; wtrngat=0.; wtrggat=0.
@@ -366,7 +361,7 @@
                      pa%fsgrot,  pa%flgrot,  qarow,   thlrow, &
                      vmodl,   gustrol, &
                      zrfmrow, zrfhrow, zdmrow,  zdhrow, &
-                     depbrox,  spcprow,  rhsirow,  prerow, &
+                     depbrox,  spcprow,  rhsirow,  pa%pcprol, &
                      lfsdbrot, lfsfbrot, lcsdbrot, lcsfbrot, &
                      pa%wrkarol, pa%wrkbrol, pa%cldarol)
     !-----------------------------------------------------------------------
@@ -418,9 +413,8 @@
     !----------------------------------------------------------------
     !       * hydrology preparation over water/ice.
     !
-    call oifprp10(snogat,  efgat,   qggat,  angat, rhongat, &
-                      snowgat, gtgat,   gcgat,  presgat, &
-                      delt,ilgm,1,nmw)
+    call oifprp10(snogat, qggat, angat, rhongat, &
+                  snowgat, gtgat, gcgat, presgat, delt, ilgm, 1, nmw)
     !----------------------------------------------------------------
     !       * latent and sensible fluxes over water/sea-ice.
     !
@@ -428,7 +422,7 @@
                       qfxgat,  cdhgat,   cdmgat, &
                       z0_momentum_gat, z0_heat_gat, &  
                       slimgat, &
-                      sfctgat, sfcugat,  sfcvgat,  sfcqgat, &
+                      sfctgat, sfctdgat, sfcugat,  sfcvgat,  sfcqgat, &
                       sfchgat, drgat,    gcgat,    ulgat, &
                       vlgat,   vmodgat,  thlgat, &
                       tagat,   qagat,    presgat, &
@@ -563,14 +557,14 @@
     call oceans (pa%snorot,  pa%gtrot,   pa%anrot,  pa%tnrot, &
                      pa%rhonrot, pa%bcsnrot, pa%refrot, pa%emisrot, &
                      cdmrot, cdhrot, z0_momentum_rot, z0_heat_rot, &
-                     qgrot,   hfsrot, qfsrot, pa%fnrot, &
+                     qgrot, pa%hflrot, pa%hfsrot, pa%qfsrot, pa%fnrot, &
                      pa%salbrot, pa%csalrot, &
                      iwmos,   jwmos, &
                      nmw,ilg,im,ilgm,nbs, &
                      snogat,  gtgat,   angat,  tngat, &
                      rhongat, bcsngat, refgat, emisgat, &
                      cdmgat, cdhgat, z0_momentum_gat, z0_heat_gat, &
-                     qggat,   hfsgat, qfsgat, fngat, &
+                     qggat, hflgat,  hfsgat, qfsgat, fngat, &
                      salbgat, csalgat)
     !----------------------------------------------------------
     !       * accumulate over mosaic tiles.
@@ -617,9 +611,9 @@
       hflrol(iw)     = hflrol (iw) + hflgat (k)*farea
       qfsrol(iw)     = qfsrol (iw) + qfsgat (k)*farea
       pa%qfxrow(iw)  = pa%qfxrow(iw) + qfxgat (k)*farea
-      efrow(iw)      = efrow  (iw) + efgat  (k)*farea
       qgrow(iw)      = qgrow  (iw) + qggat  (k)*farea
       sfctrow(iw)    = sfctrow(iw) + sfctgat(k)*farea
+      sfctdrow(iw)   = sfctdrow(iw) + sfctdgat(k)*farea
       sfcurow(iw)    = sfcurow(iw) + sfcugat(k)*farea
       sfcvrow(iw)    = sfcvrow(iw) + sfcvgat(k)*farea
       sfcqrow(iw)    = sfcqrow(iw) + sfcqgat(k)*farea

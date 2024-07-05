@@ -4,31 +4,10 @@
 !! @author Routine author name(s)
 !
 
-subroutine evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
-                   iclos,ishall,ilg,ilgg,il1,il2,ilev,msg,wst)
+subroutine evalsc3(t, q, z,  p, dz, mb, qfxrow, tfxrow, maxi, lpbl,   &
+                   ishall, ilg, ilgg, il1, il2, ilev, msg, wst, mscb, &
+                   scheme_deep_conv, switch_shallow_convection)
   !-------------------------------------------------------------------------
-  !     * may 27/2006 - m.lazare.    new version for gcm15f:
-  !     *                            - now uses internal work arrays
-  !     *                              instead of passed workspace.
-  !     *                            - "ZERO" data constant added and used
-  !     *                              in call to intrinsics.
-  !     * dec 12/05 - k.vonsalzen.   previous version evalsc2 for gcm15d/gcm15e:
-  !     *                            - wstar passed out to physics (as wst,
-  !     *                              becoming wstar in physics, for use in
-  !     *                              gustiness parameterization in physics
-  !     *                              driver.
-  !     * may 05/03 - k.vonsalzen.   final frozen version evalsc for gcm15b/c.
-  !     *                            correct problems with moisture and
-  !     *                            energy conservation (i.e. air density).
-  !     * sep 09/02 - k. von salzen. cloud-base mass flux uses 0.03
-  !     *                            instead of 0.045.
-  !     * jun 13/01 - k. von salzen. tuned version for gcm15.
-  !     * may 16/01 - k. von salzen. expression for mb now uses 0.045*...
-  !     *                            instead of 0.03*...
-  !     * oct  3/00 - k. von salzen. revised and adapted for gcm.
-  !     * nov 24/99 - k. von salzen/ test version for bomex.
-  !                   n. mcfarlane.
-  !
   !     * calculates cloud-base mass flux in shallow cumulus cloud
   !     * ensemble and other parameters needed in subroutine transc.
   !     * parameterization of cloud-base mass flux according to
@@ -37,35 +16,40 @@ subroutine evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
   use phys_consts, only : grav, rgas, rgasv, rgocp, eps1, tvfa
   use phys_parm_defs, only : ap_scale_scmbf
   implicit none
-  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
-  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(inout) :: ilgg    !< Total number of gathered atmospheric columns with shallow convection \f$[unitless]\f$
-  integer, intent(in) :: msg
+  integer, intent(in)  :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in)  :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in)  :: ilev !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in)  :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(out) :: ilgg !< Total number of gathered atmospheric columns with shallow convection \f$[unitless]\f$
+  integer, intent(in)  :: msg
   !
   !     * multi-level i/o fields.
   !
-
   real, intent(in)  , dimension(ilg,ilev)  :: t !< Variable description\f$[units]\f$
   real, intent(in)  , dimension(ilg,ilev)  :: z !< Variable description\f$[units]\f$
   real, intent(in)  , dimension(ilg,ilev)  :: q !< Variable description\f$[units]\f$
   real, intent(in)  , dimension(ilg,ilev)  :: p !< Variable description\f$[units]\f$
   real, intent(in)  , dimension(ilg,ilev)  :: dz   !< Layer thickness for thermodynamic layers \f$[m]\f$
-
   !
   !     * single-level i/o fields.
   !
-  real, intent(inout)  , dimension(ilg)  :: mb !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg)  :: qfxrow !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg)  :: tfxrow !< Variable description\f$[units]\f$
-  real, intent(out)  , dimension(ilg)  :: wst !< Variable description\f$[units]\f$
+  real, intent(out),    dimension(ilg)  :: mb !< Variable description\f$[units]\f$
+  real, intent(in),     dimension(ilg)  :: qfxrow !< Variable description\f$[units]\f$
+  real, intent(in),     dimension(ilg)  :: tfxrow !< Variable description\f$[units]\f$
+  real, intent(out),    dimension(ilg)  :: wst !< Variable description\f$[units]\f$
 
-  integer, intent(inout),dimension(ilg)  :: maxi !< Variable description\f$[units]\f$
-  integer, intent(inout),dimension(ilg)  :: iclos !< Variable description\f$[units]\f$
-  integer, intent(in),dimension(ilg)  :: lpbl !< Variable description\f$[units]\f$
-  integer, intent(inout),dimension(ilg)  :: ishall !< Variable description\f$[units]\f$
+  integer, intent(out), dimension(ilg) :: maxi !< Variable description\f$[units]\f$
+  integer, intent(in),  dimension(ilg) :: lpbl !< Variable description\f$[units]\f$
+  integer, intent(out), dimension(ilg) :: ishall !< Variable description\f$[units]\f$
 
+  real,    intent(in),  dimension(ilg) :: mscb
+  
+  ! Setting the deep convection scheme
+  character(len=*), intent(in) :: scheme_deep_conv  !< String to switch the deep-convection scheme
+  !
+  ! * logical inputs
+  !
+  logical, intent(in) :: switch_shallow_convection
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -92,25 +76,31 @@ subroutine evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
   real :: tpot
   real :: tvp
   real :: vptflx
-  real :: wstar
   real :: zrho
 
-  real  , dimension(ilg)  :: tvppbl
-  real  , dimension(ilg)  :: dpbl
-  integer,dimension(ilg)  :: lptmp
-  !
+  real  ,  dimension(ilg)  :: tvppbl
+  real  ,  dimension(ilg)  :: dpbl
+  integer, dimension(ilg)  :: lptmp
+  integer, dimension(ilg)  :: iclos !< Variable description\f$[units]\f$
+  
   real, parameter :: zero = 0.
   !-------------------------------------------------------------------------
   !
   !     * initializations.
   !
+  mb(:) = 0.0
   do il = il1,il2
     maxi(il)  = ilev
     lptmp(il) = ilev
-    mb(il)    = 0.
     tvppbl(il) = 0.
     dpbl(il)  = 0.
-    iclos(il) = 1
+    if (switch_shallow_convection) then 
+      iclos(il) = 1
+    else
+      ! To turn off shallow convection it is simply forced 
+      ! that every grid cell had shallow convection occurrences
+      iclos(il) = 0
+    end if 
   end do ! loop 20
   !
   !     * put upper bound on pbl height.
@@ -145,17 +135,31 @@ subroutine evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
   !     * use this to get the cloud base mass flux mb.
   !
   do il = il1,il2
-    l = lptmp(il)
-    zrho = 100. * p(il,l)/(rgas * t(il,l))
     drdqv = (1. + q(il,ilev)) ** 2
     rfx = qfxrow(il) * drdqv
     tpot = t(il,ilev) * (1000./p(il,ilev)) ** rgocp
     vptflx = - tfxrow(il) * (1. + tvfa * q(il,ilev)) - tvfa * rfx * tpot
-    wstar = max(grav * vptflx * dpbl(il)/tvppbl(il),zero) ** (1./3.)
-    wst(il) = wstar
-    mb(il) = ap_scale_scmbf * zrho * wstar
-    if (mb(il) == 0. ) iclos(il) = 0
+    wst(il) = max(grav * vptflx * dpbl(il)/tvppbl(il),zero) ** (1./3.)
   end do ! loop 160
+  
+  ! Return if shallow convection treatment is disabled
+  if (.not. switch_shallow_convection) then
+     ilgg = 0
+     ishall(:) = 1
+     return
+  end if
+  
+  if (trim(scheme_deep_conv) == "ZM") then 
+    do il = il1,il2
+       l = lptmp(il)
+       zrho = 100. * p(il,l)/(rgas * t(il,l))
+       mb(il) = ap_scale_scmbf * zrho * wst(il)
+    end do
+    where (mb == 0.) iclos = 0
+  else
+    mb(il1:il2) = mscb(il1:il2)
+    where (mb <= tiny(ap_scale_scmbf)) iclos = 0
+  end if  
   !
   !     * determine grid points at which the situation permits
   !     * shallow convection to occur.
@@ -188,3 +192,38 @@ end subroutine evalsc3
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!! Changes made before git 2018 and git version control can be found \ref evalsc3_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!!
+!!<table>
+!!<caption id="evalsc3_change_log">Changelog for evalsc3</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>                  <th>User</th>                      	       <th><b>Comments</b></th>		 					   </tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May 27/2006 </td>          <td>M. Lazare</td>                 	       <td> New version for gcm15f:							   </br>
+!!                    		   						       <ul><li>Now uses internal work arrays instead of passed workspace.		   </li><br>
+!!                    		   							       "ZERO" data constant added and used in call to intrinsics.		   </li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Dec. 12/2005 </td>          <td>K.von Salzen</td>                 	       <td> Previous version evalsc2 for gcm15d/gcm15e:							   <br>
+!!                    		   						       <ul><li>wstar passed out to physics (as wst, becoming wstar in physics, for use in		   </br>
+!!                    		   							       gustiness parameterization in physics driver.		   		    </li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May 05/2003 </td>          <td>K.von Salzen</td>                 	       <td> Final frozen version evalsc for gcm15b/c.					   <br>
+!!											    Correct problems with moisture and energy conservation (i.e. air density).	   </td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Sept. 09/2002 </td>        <td>K.von Salzen</td>                 	       <td> Cloud-base mass flux uses 0.03 instead of 0.045.				   </td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>June 13/2001 </td>         <td>K.von Salzen</td>                 	       <td> Tuned version for gcm15.							   </td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May 16/2001 </td>          <td>K.von Salzen</td>                 	       <td> Expression for mb now uses 0.045*... instead of 0.03*...			   </td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Oct. 03/2000 </td>          <td>K.von Salzen</td>                 	       <td> Revised and adapted for gcm.						   </td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Nov. 24/1999 </td>          <td>K.von Salzen <br> N. Mcfarlane</td>          <td> Test version for bomex.							   </td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>
+
+  

@@ -5,13 +5,6 @@
 !
 subroutine oequip2 (ilg,ilev,neqp,ilevi,il1,il2,achpa,atemp)
   !-------------------------------------------------------------------------
-  !     * oct 24/2006 - m.lazare.        new version for gcm15f:
-  !     *                                - implicit none with real(8)
-  !     *                                  scalar for temperature
-  !     *                                  to work in 32-bit environment.
-  !     * jun 19/01 - k. von salzen      previous version oequip up to gcm15e.
-  !     * feb 2/98  - k. von salzen      new subroutine.
-  !
   !     * chemical parameters required for in-cloud oxidation of s(iv).
   !     * this subroutine provides henry's law constant and reaction rates.
   !-----------------------------------------------------------------------
@@ -82,7 +75,7 @@ subroutine oequip2 (ilg,ilev,neqp,ilevi,il1,il2,achpa,atemp)
   end do ! loop 100
   !
   return
-end
+end subroutine oequip2
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
@@ -95,3 +88,23 @@ end
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref oequip2_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="oequip2_change_log">Changelog for oequip2</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Oct. 24/2006</td>		<td>M. Lazare</td>			<td>New version for gcm15f:										<br>
+!!									    <ul><li>Implicit none with real(8) scalar for temperature to work in 32-bit environment.			</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 19/2001</td>		<td>K. Von Salzen</td>			<td>Previous version oequip up to gcm15e.								</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 02/1998</td>		<td>K. Von Salzen</td>			<td>New subroutine.											</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

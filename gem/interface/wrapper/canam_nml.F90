@@ -4,11 +4,9 @@
 !! @author Deji Akingunola
 !
   function canam_nml(unf, mynode) result(istat)
-    use agcm_types_mod,   only : phys_config_type, phys_options, phys_diag
+    use agcm_types_mod,   only : phys_config_type
     use phy_options,      only : canam_gem_cfgs
-    use tileinfo_mod,     only : sfc_tileinfo
-    use tracers_defs_mod, only : tracers_nml_input
-    use intervals,        only : intervals_nml_input
+    use comopen,          only : read_phys_namelists
 
     implicit none
 
@@ -21,24 +19,8 @@
     ! Initialize (read from the namelist) the Physics' sizes and configuration options
     call phys_config%initialize(unf, mynode)
 
-     !# Read CanAM's PHYS_PARM namelists
-    call init_phys_parm(unf, mynode)
-
-    ! * read CAnAM's aerosol, co2, ghg, ozone, and stratospheric aerosol scenarios namelists
-    call init_em_scenarios(unf, mynode)
-
-    !# Read CanAM's surface tile info from the Namelist
-    call sfc_tileinfo(unf, mynode)
-
-    !  Read the tracer_config input namelist
-    istat = tracers_nml_input(unf, mynode, 1)
-
-    ! Set the various computational and output frequencies.
-    call intervals_nml_input(unf, mynode)
-
-    !
-    ! * Read CSLM (Lake) nudging parameters
-    call init_relax_cslm_param(unf, mynode)
+    ! Read input namelists (via the comopen module).
+    call read_phys_namelists(unf, unf, mynode)
 
     !  Read the canam_gem_cfgs input namelist
     rewind(unf)
@@ -51,18 +33,6 @@
     if (mynode == 0) then
        write(6, *) 'Final read for canam_gem_cfgs namelist:'
        write(6, nml = canam_gem_cfgs)
-    end if
-
-    !# Read PLA/PAM namelist settings
-    if (phys_options%pam) then
-       rewind(unf)
-       call sdread(unf)
-    end if
-
-    !  Read COSP namelist settings
-    if (phys_diag%switch_cosp_diag) then
-       rewind(unf)
-       call read_cosp_namelist(mynode, unf)
     end if
 
     return

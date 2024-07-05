@@ -7,44 +7,18 @@ subroutine dustemi3(flndrow,gtrow,pressg,dshj,smfrac,fnrol,bsfrac, &
                     zspdsbs,ustarbs,suz0row,pdsfrow, &
                     spotrow,st01row,st02row,st03row,st04row,st06row, &
                     st13row,st14row,st15row,st16row,st17row, &
-                    esdrow,xemis,idua,iduc,lsvdust, &
+                    esdrow,esdarow,esdcrow,xemis,idua,iduc,lsvdust, &
                     uth,srel,srelv,su_srelv,fallrow,fa10row,fa2row,fa1row, &
                     du_wind,ustar_d,du_th,ustar_acrit, &
-                    ilg,il1,il2,ilev,ntrac,ztmst,cuscale)
+                    ilg,il1,il2,ilev,ntrac,ztmst)
   !
   !     * this routine calculates the surface dust emission flux
   !     * in accumulation and coarse modes
-  !
-  !     * sep 13/2014 - k. vonsalzen/ new version for gcm18+:
-  !     *               m. lazare:    - ustarbs passed in and used
-  !     *                               to define "ustar", instead of
-  !     *                               previous definition.
-  !     *                             - passes in and uses flndrow
-  !     *                               instead of {gcrow,maskrow}.
-  !     *                             - bare soil surface wind speed
-  !     *                               (with gustiness effects) passed in
-  !     *                               (zspdsbs) instead of calculating
-  !     *                               via {sfcurow,sfcvrow,gustrol}
-  !     *                               which are now removed.
-  !     * jun 18/2013 - k. vonsalzen/ previous version dustemi2 for gcm17+:
-  !     *               m. lazare:    - uses "duparm1" insted of "duparm",
-  !     *                               which has "cuscale" moved else where
-  !     *                               in the code allowing "duparm1" to
-  !     *                               be used by both bulk and pla aerosols.
-  !     *                               "cuscale" is now passed in the call.
-  !     * aug 20/2007 - y. peng.      previous version dustemi for gcm16:
-  !     *                             new scheme incl. soil texture:
-  !     *                             - use zobler soil properties
-  !     *                             - use marticorena et al 1997 to
-  !     *                               calculate the threshold wind speed
-  !     *                             - work arrays now local.
-  !     *
   !
   use phys_consts, only : grav
   use duparm1
   !
   implicit none
-  real, intent(in) :: cuscale
   integer, intent(in) :: idua
   integer, intent(in) :: iduc
   integer, intent(in) :: il1
@@ -80,6 +54,8 @@ subroutine dustemi3(flndrow,gtrow,pressg,dshj,smfrac,fnrol,bsfrac, &
   real, intent(in), dimension(ilg) :: st16row !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: st17row !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: esdrow !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: esdarow !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: esdcrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev,ntrac) :: xemis !< Variable description\f$[units]\f$
   !
   real, intent(out), dimension(ilg) :: fallrow !< Variable description\f$[units]\f$
@@ -360,6 +336,8 @@ subroutine dustemi3(flndrow,gtrow,pressg,dshj,smfrac,fnrol,bsfrac, &
   if (lsvdust) then
      do il = il1, il2
         esdrow (il) = 0.0
+        esdarow (il) = 0.0
+        esdcrow (il) = 0.0
         fallrow(il) = 0.0
         fa10row(il) = 0.0
         fa2row(il) = 0.0
@@ -697,9 +675,11 @@ subroutine dustemi3(flndrow,gtrow,pressg,dshj,smfrac,fnrol,bsfrac, &
       xemis(il,ilev,iduc) = xemis(il,ilev,iduc) + flux_ci(il) * fac
       !
       if (lsvdust) then
-        esdrow (il) = flux_ai(il) * flndrow(il)
-        esdrow (il) = esdrow (il) + flux_ci(il) * flndrow(il)
-        !
+        ! accum, coarse, and total dust emis   
+        esdarow(il) = flux_ai(il) * flndrow(il)
+        esdcrow(il) = flux_ci(il) * flndrow(il) 
+        esdrow(il) = esdarow(il) + esdcrow(il)
+        ! dust emis flux: tot, <10um, <2um, <1um
         fallrow(il) = fluxall(il) * flndrow(il)
         fa10row(il) = fluxa10(il) * flndrow(il)
         fa2row(il) = fluxa2 (il) * flndrow(il)
@@ -732,3 +712,33 @@ end subroutine dustemi3
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref dustemi3_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="dustemi3_change_log">Changelog for dustemi3</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>					<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Sep. 13/2014</td>		<td>K. von Salzen <br> M. Lazare</td>		<td>New version for gcm18+:									<br>
+!!										    <ul><li>Ustarbs passed in and used to define "ustar", instead of previous definition.		</li>
+!!											<li>Passes in and uses flndrow instead of {gcrow,maskrow}.					</li>
+!!											<li>Bare soil surface wind speed (with gustiness effects) passed in (zspdsbs) instead of 	<br>
+!!											calculating via {sfcurow,sfcvrow,gustrol} which are now removed.				</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 18/2013</td>		<td>K. von Salzen <br> M. Lazare</td>		<td>Previous version dustemi2 for gcm17+:							<br>
+!!										    <ul><li>Uses "duparm1" insted of "duparm", which has "cuscale" moved else where in the code 	<>
+!!											    allowing "duparm1" to be used by both bulk and pla aerosols. 				<br>
+!!											    "cuscale" is now passed in the call.							</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Aug. 20/2007</td>		<td>Y. Peng</td>				<td>Previous version dustemi for gcm16:								<br>
+!!										   	    New scheme incl. soil texture:								<br>
+!!									  	    <ul><li>Use zobler soil properties									</li>
+!!											<li>Use marticorena et al 1997 to calculate the threshold wind speed				</li>
+!!											<li>Work arrays now local.									</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

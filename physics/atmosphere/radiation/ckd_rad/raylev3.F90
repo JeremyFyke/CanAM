@@ -35,14 +35,13 @@ subroutine raylev3 (taur, ig, dp, rmu3, il1, il2, ilg, lay)
   !
   integer :: i
   integer :: k
-  real, dimension(9), parameter :: ri0  = & !<extinction coefficient \f$[cm^2/gram]\f$
-            [0.67208E-04, 0.19406E-03, 0.40856E-03, 0.60757E-03, &
-             0.80857E-03, 0.89565E-03, 0.97883E-03, 0.10687E-02, &
-             0.12675E-02]
-  real, dimension(2), parameter :: ri2 = & !<extinction coefficient \f$[cm^2/gram]\f$
-            [.28000e-05, 0.20300E-04]
+  real, dimension(9), parameter :: ri0 = & 
+       [0.67642E-04, 0.19855E-03, 0.42255E-03, 0.64011E-03, 0.86476E-03, &
+        0.10037E-02, 0.11081E-02, 0.12575E-02, 0.14229E-02]
+  real, dimension(6), parameter :: ri2 = & 
+       [0.20000E-05, 0.12000E-04, 0.95000E-05, 0.20000E-04, 0.80000E-05, -.70000E-04]
   !=======================================================================
-  if (ig <= 2) then
+  if (ig <= 6) then
     do k = 1, lay
       do i = il1, il2
         taur(i,k) = (ri0(ig) - ri2(ig) * rmu3(i)) * dp(i,k)
@@ -51,10 +50,10 @@ subroutine raylev3 (taur, ig, dp, rmu3, il1, il2, ilg, lay)
   else
     do k = 1, lay
       do i = il1, il2
-        taur(i,k) =  ri0(ig) * dp(i,k)
+        taur(i,k) = ri0(ig)  * dp(i,k)
       end do
-    end do
-  end if
+    end do       
+  endif
   !
   return
 end subroutine raylev3

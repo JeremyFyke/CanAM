@@ -5,7 +5,6 @@
 !
 subroutine wildflab(lf,levwf)
 
-  !     * mar 6/2007 - x.ma.
   !
   !     * defines level index values for input emissions from wild fire fields.
   !
@@ -46,3 +45,17 @@ end
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!! Changes made before git 2018 and git version control can be found \ref wildflab_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="wildflab_change_log">Changelog for wildflab</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>			<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Mar. 6/2007</td>		<td>X. Ma</td>			<td>Initial commit												</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

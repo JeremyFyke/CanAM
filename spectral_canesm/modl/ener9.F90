@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine ener9 (tkine, tcpt, ttote, tvor2, tdiv2, tficx, &
-                        tphsx, xadd, xtg, xref, itrac, ntrac, itrvar, &
+                        tphsx, xadd, xtg, xref, ntrac, itrvar, &
                         tficq, qadd, &
                         pg, cg, tg, ug, vg, pressg, moist, &
                         dsgj, dshj, ilg, ilgp, il1, il2, ilev, lonsl, wj)
@@ -49,7 +49,6 @@ subroutine ener9 (tkine, tcpt, ttote, tvor2, tdiv2, tficx, &
   integer, intent(in) :: ilgp  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: itrac !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer, intent(in) :: itrvar
   integer, intent(in) :: lonsl
   integer, intent(in) :: moist
@@ -133,18 +132,16 @@ subroutine ener9 (tkine, tcpt, ttote, tvor2, tdiv2, tficx, &
   !
   !     * obtain global average of tficx and tphsx (for each level).
   !
-  if (itrac/=0) then
-    do n=1,ntrac
-      do l=1,ilev
-        do il=il1,il2
-          tficx(l,n) = tficx(l,n) + dshj(il,l)* pressg(il)*(wx(il)/grav)* &
-                      xadd(il,l,n)
-          tphsx(l,n) = tphsx(l,n) + dshj(il,l)* pressg(il)*(wx(il)/grav)* &
-                      xtg (il,l,n)
-        end do
+  do n=1,ntrac
+    do l=1,ilev
+      do il=il1,il2
+        tficx(l,n) = tficx(l,n) + dshj(il,l)* pressg(il)*(wx(il)/grav)* &
+                    xadd(il,l,n)
+        tphsx(l,n) = tphsx(l,n) + dshj(il,l)* pressg(il)*(wx(il)/grav)* &
+                    xtg (il,l,n)
       end do
-    end do ! loop 350
-  end if
+    end do
+  end do ! loop 350
   !
   return
   !-----------------------------------------------------------------------

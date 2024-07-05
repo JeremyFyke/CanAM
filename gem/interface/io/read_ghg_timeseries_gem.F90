@@ -3,7 +3,7 @@
 !!
 !! @author Routine author name(s)
 !
-  subroutine read_ghg_timeseries_gem(F_iu, mynode)
+  subroutine read_ghg_timeseries(F_iu, mynode)
 
     ! Purpose:
     !
@@ -116,7 +116,7 @@
 
     return
 
-  end subroutine read_ghg_timeseries_gem
+  end subroutine read_ghg_timeseries
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

@@ -65,6 +65,8 @@ module tracers_info_mod
   ! Other PAM/PLA tracers
   integer :: igs6 = 0
   integer :: igsp = 0
+  integer :: ihno3 = 0
+  integer :: inh3 = 0
   !
   ! Gas-phase chemistry
   integer :: ntracgas = 0   !< Number of gas-phase chemistry tracers

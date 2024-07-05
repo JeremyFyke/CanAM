@@ -122,7 +122,8 @@ subroutine oifpst10(gt,sno,sic,zsnow,albs, &
   !  wtrs  - rate of decrease of mass of snow due to compacting into sea-ice
   !          (kg m-2 s-1)
   !
-  use phys_consts, only : tfrez, hs, hv, gtfsw, snomax, coni, deni, dfsic, cice
+  use phys_consts, only : tfrez, hs, hv, gtfsw, snomax, deni, dfsic, cice
+  use phys_parm_defs, only: ap_seaice_cons, ap_seaice_coni
   implicit none
   !
   !     * output fields:
@@ -181,7 +182,7 @@ subroutine oifpst10(gt,sno,sic,zsnow,albs, &
   real  , dimension(ilg)  :: bgt !<
   real  , dimension(ilg)  :: zice !<
 
-  real :: snolim, cons, rcon, dsno, dsic, fact, hf
+  real :: snolim, cons, coni, rcon, dsno, dsic, fact, hf
   real :: gtmsi, hfodt, timfac
 
   integer :: i
@@ -190,7 +191,10 @@ subroutine oifpst10(gt,sno,sic,zsnow,albs, &
   !-------------------------------------------------------------------
   !
   snolim=160.
-  cons = 2.805e-6 * 330.0**2 ! (where 330.0 is snow density)
+  !cons = 2.805e-6 * 330.0**2 ! (where 330.0 is snow density)
+  ! Initialize snow and sea-ice conductivity
+  cons = ap_seaice_cons
+  coni = ap_seaice_coni
       !
   do i=iis,iif
     if (gc(i)>0.5) then

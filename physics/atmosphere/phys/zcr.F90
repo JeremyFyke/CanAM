@@ -5,11 +5,6 @@
 !
 function zcr(q1,imod)
   !
-  !     * feb 25/2018 - s. kharin, k. vonsalzen
-  !     * adjusted code so it handles case of q1=q1min or q1=q1max
-  !
-  !     * jun 26/2013 - k.vonsalzen.
-  !
   !     * called by statcld5.
   !
   !     * ratio of moments of cloud liquid water content. the ratio
@@ -99,3 +94,20 @@ end function zcr
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref zcr_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="zcr_change_log">Changelog for zcr</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 25/2018</td>		<td>S. Kharin <br> K. Von Salzen</td>	<td>Adjusted code so it handles case of q1=q1min or q1=q1max						</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 26/2013</td>		<td>K. Von Salzen</td>			<td>Initial commit											</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

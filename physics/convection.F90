@@ -10,12 +10,11 @@
  public :: convection
 
  contains
-
- subroutine convection(pa, throw, qrow, urow, vrow, xrow, pressg, tfrow, radj, prerow, &
-                       dpog, dshj, shj, sgj, shtj, sgbj, rain, snow, rainls, depbrol, &
-                       gustrol, utendcv, vtendcv, ozchm, hno3phs, nh3phs, nh4phs,     &
-                       il1, il2, delt, dtadv, jlat, kount, itrac, lstag,              &
-                       saverad, save3hr, ishf, msg)
+ subroutine convection(pa, throw, qrow, urow, vrow, xrow, pressg, tfrow, dpog,    &
+                       dshj, shj, sgj, shtj, sgbj, rain, snow, rainls, depbrol,   &
+                       gustrol, utendcv, vtendcv, ozchm, hno3phs, nh3phs, nh4phs, &
+                       il1, il2, delt, dtadv, jlat, kount, lstag,                 &
+                       saverad, save3hr, ishf, msg, radj)
   use agcm_types_mod,   only : phys_arrays_type
   use agcm_types_mod,   only : phys_options
   use agcm_types_mod,   only : phys_diag
@@ -28,7 +27,6 @@
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ishf  !< Timestep interval to save high frequency output \f$[unitless]\f$
-  integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer, intent(in) :: jlat
   integer, intent(in) :: kount !< Current model timestep \f$[unitless]\f$
   logical, intent(in) :: lstag !< Loogical switch to defining whether run is staggered or unstaggered
@@ -51,9 +49,8 @@
   real, intent(in)   , dimension(ilg,ilev+1)     :: tfrow !< Temperature at interface.
   real, intent(inout), dimension(ilg)            :: depbrol !<
   real, intent(out)  , dimension(ilg)            :: gustrol !<
-  real, intent(out)  , dimension(ilg)            :: prerow !<
   real, intent(out)  , dimension(ilg)            :: rain !<
-  real, intent(out)  , dimension(ilg)            :: snow !<
+  real, intent(inout), dimension(ilg)            :: snow !<
   real, intent(inout), dimension(ilg)            :: rainls !<
   real, intent(in)   , dimension(ilg,ilev)       :: ozchm !<
   real, intent(in)   , dimension(ilg,ilev)       :: hno3phs !<
@@ -71,6 +68,7 @@
   real, intent(in),    dimension(ilg,ilev)       :: dpog   !< Mass of air in grid cell area \f$[kg/m2]\f$
   !
   !
+  real,   dimension(ilg)            :: prerow !<
   real,   dimension(ilg)            :: raindc !<
   real,   dimension(ilg)            :: rainsc !<
   real,   dimension(ilg)            :: wstrol !<
@@ -106,12 +104,16 @@
   real, dimension(ilg) :: wdd6rox !< Variable description\f$[units]\f$
   real, dimension(ilg) :: wddbrox !< Variable description\f$[units]\f$
   real, dimension(ilg) :: wdddrox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: wddarox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: wddcrox !< Variable description\f$[units]\f$
   real, dimension(ilg) :: wddorox !< Variable description\f$[units]\f$
   real, dimension(ilg) :: wddsrox !< Variable description\f$[units]\f$
   real, dimension(ilg) :: wds4rox !< Variable description\f$[units]\f$
   real, dimension(ilg) :: wds6rox !< Variable description\f$[units]\f$
   real, dimension(ilg) :: wdsbrox !< Variable description\f$[units]\f$
   real, dimension(ilg) :: wdsdrox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: wdsarox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: wdscrox !< Variable description\f$[units]\f$
   real, dimension(ilg) :: wdsorox !< Variable description\f$[units]\f$
   real, dimension(ilg) :: wdssrox !< Variable description\f$[units]\f$
   !
@@ -213,8 +215,9 @@
               sso3rox, sshprox, sdo3rox, sdhprox, phsrox, phdrox,     &
               depbrol, bcdrox, tcdrox,                                &
               pa%clcvrow, pa%qfxrow, pa%tfxrow,                       &
-              wdd4rox, wdd6rox, wds4rox, wds6rox, wdddrox, wddbrox,   &
-              wddorox, wddsrox, wdsdrox, wdsbrox, wdsorox, wdssrox,   &
+              wdd4rox, wdd6rox, wds4rox, wds6rox,                     & 
+              wdddrox, wddarox, wddcrox, wddbrox, wddorox, wddsrox,   &
+              wdsdrox, wdsarox, wdscrox, wdsbrox, wdsorox, wdssrox,   &
               pa%cbmfrol, pa%cqfxrow, pa%chfxrow,                     &
               pa%sclfrow, pa%scdnrow, pa%slwcrow, pa%cvmcrow,         &
               smcrox, dmcurox, dmcdrox, cinhrox, caperox, bcsrox,     &
@@ -222,10 +225,13 @@
               tprow, tcrow, qprow, qcrow, xprow, xcrow,               &
               ilev, ilev-1, ilg, il1, il2, delt, dtadv, jlat, kount,  &
               phys_diag%xtrachem, phys_diag%xtraconv, ifizcon,        &
-              ntrac, itrac, lstag, phys_options%pla,                  &
-             ! Additional optional variable used by lightning and/or gas-phase chemistry:
-              emlnrox, elnirox, elcgrox, elccrox, elitrox, olitrox,       &
-              plclrox, rrox, rsrox, wflxrox, radj, phys_options%gas_chem, &
+              ntrac, lstag, phys_options%pla,                         &
+              phys_options%scheme_deep_conv, pa%rscalrow,             &
+              phys_options%switch_shallow_convection,                 &
+              ! Variables for gas-phase chemistry, when switched on
+              phys_options%gas_chem, wflxrox,                         &
+              emlnrox, elnirox, elcgrox, elccrox, elitrox, olitrox,   &
+              plclrox, rrox, rsrox, radj, &
 	      phys_options%lightning, capexrox, pa%phisrow, emisln)
 
   if (phys_diag%xtrachem) then
@@ -238,6 +244,8 @@
         pa%sdhprow(il1:il2) = pa%sdhprow(il1:il2) + sdhprox(il1:il2) * saverad
         pa%wdd6row(il1:il2) = pa%wdd6row(il1:il2) + wdd6rox(il1:il2) * saverad
         pa%wdddrow(il1:il2) = pa%wdddrow(il1:il2) + wdddrox(il1:il2) * saverad
+        pa%wddarow(il1:il2) = pa%wddarow(il1:il2) + wddarox(il1:il2) * saverad
+        pa%wddcrow(il1:il2) = pa%wddcrow(il1:il2) + wddcrox(il1:il2) * saverad
         pa%wddbrow(il1:il2) = pa%wddbrow(il1:il2) + wddbrox(il1:il2) * saverad
         pa%wddorow(il1:il2) = pa%wddorow(il1:il2) + wddorox(il1:il2) * saverad
         pa%wddsrow(il1:il2) = pa%wddsrow(il1:il2) + wddsrox(il1:il2) * saverad
@@ -245,6 +253,8 @@
         pa%sshprow(il1:il2) = pa%sshprow(il1:il2) + sshprox(il1:il2) * saverad
         pa%wds6row(il1:il2) = pa%wds6row(il1:il2) + wds6rox(il1:il2) * saverad
         pa%wdsdrow(il1:il2) = pa%wdsdrow(il1:il2) + wdsdrox(il1:il2) * saverad
+        pa%wdsarow(il1:il2) = pa%wdsarow(il1:il2) + wdsarox(il1:il2) * saverad
+        pa%wdscrow(il1:il2) = pa%wdscrow(il1:il2) + wdscrox(il1:il2) * saverad
         pa%wdsbrow(il1:il2) = pa%wdsbrow(il1:il2) + wdsbrox(il1:il2) * saverad
         pa%wdsorow(il1:il2) = pa%wdsorow(il1:il2) + wdsorox(il1:il2) * saverad
         pa%wdssrow(il1:il2) = pa%wdssrow(il1:il2) + wdssrox(il1:il2) * saverad
@@ -276,12 +286,9 @@
   ! Arrays used by gas-phase chemistry in conv17.
   if (phys_options%gas_chem) then
      pa%wflxrow(il1:il2, 1:2) = pa%wflxrow(il1:il2, 1:2) + wflxrox(il1:il2, 1:2)*saverad
-     pa%elccrow(il1:il2) = pa%elccrow(il1:il2) + elccrox(il1:il2)*saverad
-     pa%elcgrow(il1:il2) = pa%elcgrow(il1:il2) + elcgrox(il1:il2)*saverad
-     pa%elnirow(il1:il2) = pa%elnirow(il1:il2) + elnirox(il1:il2)*saverad
   end if
 
-  if (phys_options%lightning) then
+  if (phys_options%lightning .or. phys_options%gas_chem) then
      ! save lightning output - accumulate the rol into the row for diagnostics
      pa%elcgrow(:) = pa%elcgrow(:) + elcgrox(:) * saverad
      pa%elccrow(:) = pa%elccrow(:) + elccrox(:) * saverad

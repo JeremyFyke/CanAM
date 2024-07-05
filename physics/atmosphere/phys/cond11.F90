@@ -6,7 +6,7 @@
       subroutine cond11(xrow,th,qv,rh,zclf,zcdn,dshj,shj,shtj,      &
                         zrfl,zsfl,pressg,qlwc,                      &
                         qiwc,tf,dqldt,zfevap,zmratep,zfsnow,zmlwc,  &
-                        clrfr,zfrain,cvar,cvdu,cvsg,pblt,qc,rhc,    &
+                        clrfr,zfrain,cvar,cvdu,cvsg,qc,rhc,         &
                         clrfs,zfsubl,qcwvar,xlmtke,                 &
                         almc,almx,ztmst,ntrac,ilg,il1,il2,ilev,lev, &
                         rmixrol,smixrol,rrefrol,srefrol,            &
@@ -16,160 +16,6 @@
                         sacirol,saclrol,snowrol,subrol,sedirol,     &
                         qtnc,hmnnc, switch_use_tke, switch_use_pam, &
                         switch_use_cosp)
-  !
-  !     * aug 27/2020 - m.lazare/      new version supporting tke (xlmtke and
-  !     *               n.mcfarlane.   svartke added, along with itke switch).
-  !     *                              note: for this initial version, svartke is
-  !     *                                    not defined!       !
-  !     * feb 25/2015 - m.lazare/      new version for gcm18:
-  !     *               k.vonsalzen:   - comment-out lower bound on total
-  !     *                                water (don't think we need it
-  !     *                                any more due to implemented
-  !     *                                improvements and bugfixes else where).
-  !     *                              - modifications to autoconversion
-  !     *                                and ice crystal fall velocity for
-  !     *                                both bulk and pla aerosols.
-  !     *                              - removed unused zcr.
-  !     *                              - removed unused gcrow.
-  !     *                              - zrfl and zsfl now output in
-  !     *                                proper mks units, so no conversion
-  !     *                                done at end (loop 721 removed).
-  !     * nov 14/2013 - m.lazare.      previous version cond10 for gcm17:
-  !     *                              - uice lowered from 5000. to 4000.
-  !     *                              - autoconversion efficiency for
-  !     *                                pla lowered from 1.00 to 0.65.
-  !     * jul 31/2013 - m.lazare.      cosmetic changes (since qtn>=0. in
-  !     *                              our tests) to:
-  !     *                              - print out warning if qtn<0 before
-  !     *                                calling statcld5, then limit
-  !     *                                it to be non-negative.
-  !     *                              - pass in lvl and icall to statcld5
-  !     *                                to aid in future debugging.
-  !     *                              - correct calculation of qtnc,hmnnc
-  !     *                                for diagnostic "ISAVLS" calculations.
-  !     * jun 26/2013 - k.vonsalzen/   new version for gcm17:
-  !     *               m.lazare/      - implement support for new pam
-  !     *               j.cole.          option (ipam passed in).
-  !     *                              - no statcld above 10 mbs in order
-  !     *                                to prevent spurious crashes.
-  !     *                              - tuning of uice from 4000. to 5000.
-  !     *                              - revised call to new statcld5.
-  !     *                              - calculate and save extra cloud
-  !     *                                microphysics field, sedirol
-  !     *                                (ice crystal sedimentation).
-  !     *                              - revised second indirect effect
-  !     *                                implemented for pam.
-  !     *                              - pass {rain,snow} to physics
-  !     *                                separately, instead of total.
-  !     *                              - mcica integer :: switch removed
-  !     *                                (since always is true).
-  !     * apr 29/2012 - k.vonsalzen/   previous version cond9 for gcm16:
-  !     *                m.lazare/     - zrnft,zclrr,zclfr,zsnft,zclrs,
-  !     *                j.cole.         zclfs initialized in loop 202
-  !     *                                instead of 2d loop 201.
-  !     *                              - tuning changes for fcaut
-  !     *                                (2.5 instead of 1.3) and uice
-  !     *                                (4000 instead of 6000).
-  !     *                              - calls new statcld4 instead of
-  !     *                                statcld3.
-  !     *                              - revised calculation of rh
-  !     *                                using saturation vapour pressure
-  !     *                                instead of saturation specific
-  !     *                                humidity.
-  !     *                              - provide the gridbox mean snow
-  !     *                                and rain mixing ratio to cosp.
-  !     *                              - statistical cloud scheme only
-  !     *                                called for l>lev1 (defined in rad
-  !     *                                and passed in itoplw common block)
-  !     *                                and est<1.01*p.
-  !     * apr 21/2010 - k.vonsalzen/   previous version cond8 for gcm15i:
-  !     *               m.lazare/      - add diagnostic arrays {rmixrol,
-  !     *               j.cole.          smixrol,rrefrol,srefrol} for
-  !     *                                extra diagnostic output arrays
-  !     *                                under control of "ICOSP".
-  !     *                              - slight tweak to indirect effect
-  !     *                                for better aerosol forcing (pcdnc).
-  !     * feb 17/2009 - k.vonsalzen/   previous version cond7 for gcm15h:
-  !     *               m.lazare.      - bugfix to define zmratep,zmlwc
-  !     *                                in proper portion of code.
-  !     *                              - "REMOVAL" of second indirect
-  !     *                                effect by setting constant
-  !     *                                cloud droplet density in
-  !     *                                autoconversion.
-  !     *                              - set accretion factor to unity
-  !     *                                and tuning of autoconversion
-  !     *                                factor to give good budgets (for
-  !     *                                mcica).
-  !     *                              - revised cloud droplet density
-  !     *                                (pcdnc) calculation, consistent
-  !     *                                with shallow convection.
-  !     * dec 20/2007 - k.vonsalzen/   previous version cond6 for gcm15g:
-  !     *               m.lazare.      - switch "MCICA" passed in and used
-  !     *                                to define factor in front of
-  !     *                                autoconversion and autocorrelation
-  !     *                                (larger for mcica).
-  !     *                              - many bugfixes, such as in evaporation
-  !     *                                of rain and sublimation of snow, to
-  !     *                                properly conserve.
-  !     *                              - use the roeckel water vapour
-  !     *                                probability curve.
-  !     *                              - calls new statcld3.
-  !     *                              - uses clear-sky and all-sky mixing
-  !     *                                lengths (almc and almx, respectively)
-  !     *                                to define a consistent total
-  !     *                                mixing length (almix) passed to
-  !     *                                statcld3.
-  !     *                              - passes in adelt=2.*delt from physics
-  !     *                                as ztmst which is used throughout
-  !     *                                routine in place of hard-coded 2.*delt.
-  !     *                              - now defines {qlwc,qiwc} at the end
-  !     *                                of the routine instead of at the
-  !     *                                beginning, for subsequent use in the
-  !     *                                physics.
-  !     * mar 27/2007 - m.lazare/      previous final version cond5 for gcm15f.
-  !     * jan 15/2007 - k.vonsalzen.   - uice increased from 2000 to 4000.
-  !     *                              - modified call to statcld2, in
-  !     *                                conjunction with changes to add
-  !     *                                "QCWVAR".
-  !     *                              - initialize zsaut,zsaci,frstemp
-  !     *                                for "XTRALS" option.
-  !     * nov 28/2006 - m.lazare.      new enhancements based on gcm15e.2:
-  !     *                              - correct calculation of clear-sky
-  !     *                                relative humidity.
-  !     *                              - correct large-scale budgets
-  !     *                                (%df xtrals").
-  !     * jun 19/2006 - m.lazare.      new version for gcm15f:
-  !     *                              - use variable instead of
-  !     *                                constant in intrinsics such as "MAX",
-  !     *                                so that can compile in 32-bit mode
-  !     *                                with real(8).
-  !     *                              - unused "EPSICE" common block
-  !     *                                removed.
-  !     *                              - work arrays now local.
-  !     *                              - calls new version statcld2.
-  !     *                              - define almix,dhldz,drwdz,rrl,cpm
-  !     *                                outside of conditional test on
-  !     *                                ES<P, TO AVOID NAN'S ENTERING
-  !     *                                statcld.
-  !     * may 06/2006 - k.vonsalzen/   previous version cond4 for gcm15e:
-  !     *               m.lazare.    - use subroutine statcld to perform
-  !     *                              unravelling and statistical cloud
-  !     *                              calculations.
-  !     *                            - define esat over complete vertical
-  !     *                              domain (special handling for es>p)
-  !     *                              so that can remove if conditions
-  !     *                              on chtop passed from physics (no
-  !     *                              LONGER NEEDED) AND DON'T REQUIRE
-  !     *                              "MTOP".
-  !     *                            - cleanup to remove all old unnecessary
-  !     *                              arrays.
-  !     *                            - include calculation of clear-sky
-  !     *                              relative humidity (rhc) and specific
-  !     *                              humidity (qc) which evolve from
-  !     *                              clear-sky saturation specific
-  !     *                              humidity passed out from statistical
-  !     *                              cloud scheme (ssh).
-  !
   !**** *cond4* - computes large-scale water phase changes and cloud cover.
   !
   !     subject.
@@ -218,14 +64,14 @@
   !
   !     modifications.
   !
+  use psizes_19,   only : lev1
   use phys_consts, only : grav, rgas, rgasv, cpres, cp, hs, hv, eps1, eps2, t1s, &
                           rw1, rw2, rw3, ri1, ri2, ri3, ai, bi, aw, bw, api => pi
   use phys_parm_defs, only : ap_uicefac, &
                              ap_facaut, &
                              ap_facacc, &
                              ap_cdnc_fac, &
-                             ap_cdnc_exp, &
-                             ap_cdnc_scale
+                             ap_cdnc_exp
   use tracers_info_mod, only: ilwc, iiwc, iso4, issa, issc
   implicit none
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
@@ -275,7 +121,6 @@
   real, intent(out),   dimension(ilg,ilev) :: zfrain !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg,ilev) :: clrfs !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg,ilev) :: zfsubl !< Variable description\f$[units]\f$
-  real, intent(in),    dimension(ilg) :: pblt !< Variable description\f$[units]\f$
 
   !
   !     * diagnostic output arrays.
@@ -375,7 +220,6 @@
   integer :: itotsub
   integer :: jk
   integer :: l
-  integer :: lev1
   integer :: nex
   real :: pcdnc
   real :: pi
@@ -558,8 +402,6 @@
   !     * to work properly. this is defined in the "TOPLW" subroutine
   !     * called at the beginning of the model.
   !
-  common /itoplw/ lev1
-  !
   !     * computes the ratio of latent heat of vaporization of
   !     * water or ice to the specific heat of air at constant
   !     * pressure cp.
@@ -619,19 +461,11 @@
   !     * accretion and second indirect effect, based on whether pam
   !     * approach is being used or not.
   !
-  if (.not. switch_use_pam) then
-    i2ndie = 1
-    coaut = 3.
-    facaut=ap_facaut
-    facacc=ap_facacc
-    uicefac=ap_uicefac
-  else
-    i2ndie = 1
-    coaut = 3.
-    facaut = 2.e+09/1.08e+10
-    facacc = 10.
-    uicefac = 4200.
-  end if
+  i2ndie = 1
+  coaut = 3.
+  facaut=ap_facaut
+  facacc=ap_facacc
+  uicefac=ap_uicefac
 
   coacc = 1.15
   cotmp1 = coaut - 2.
@@ -911,7 +745,6 @@
         zrho0 = p(il,jk)/(rgas * th(il,jk))
         cso4 = xrow(il,jk,iso4) * so4mass * zrho0 * 1.e+09
         pcdnc=ap_cdnc_fac*cso4**ap_cdnc_exp
-        pcdnc=pcdnc*ap_cdnc_scale
         zcdn(il,jk) = max(1.e+06 * pcdnc,zcdnmin)
       end do
     end do ! loop 300
@@ -1141,6 +974,7 @@
         zsec2 = zsec
         cddfix = 50.
         if (i2ndie == 1) then
+          if (switch_use_pam) zqnl(il) = cddfix * 1.0e6 
           rvol = 1.e+06 * (3. * zxlb(il)/(4. * api * rhoh2o * zqnl(il))) ** (1./3.)
           beta6 = ((rvol + 3.)/rvol) ** (1./3.)
           r6 = beta6 * rvol
@@ -1608,3 +1442,104 @@ end subroutine cond11
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+!!
+!! Changes made before git 2018 and git version control can be found \ref cond11_change_log "here" while changes after
+!! this time can be found in git (logs and histories)
+!!
+!> \file 
+!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
+!! 
+!!<table> 
+!!<caption id="cond11_change_log">Changelog for cond11</caption>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Aug. 27/2020</td>		<td>M. Lazare <br> N. Mcfarlane</td>	<td>New version supporting tke (xlmtke and svartke added, along with itke switch). 			<br>
+!!										    Note: for this initial version, svartke is not defined!						</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 25/2015</td>		<td>M. Lazare <br> K. von Salzen</td>	<td>New version for gcm18:										<br>
+!!									    <ul><li>Comment-out lower bound on total water (don't think we need it any more due to implemented 		<br>
+!!										    improvements and bugfixes else where).</li><li>Modifications to autoconversion and ice crystal fall <br>
+!!										    velocity for both bulk and pla aerosols.</li><li>Removed unused zcr.				</li>
+!!										<li>Removed unused gcrow.</li><li>Zrfl and zsfl now output in proper mks units, so no conversion done 	</br>
+!!										    at end (loop 721 removed).										</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Nov. 14/2013</td>		<td>M. Lazare</td>			<td>Previous version cond10 for gcm17:									<br>
+!!									    <ul><li>Uice lowered from 5000. to 4000.									</li>
+!!										<li>Autoconversion efficiency for pla lowered from 1.00 to 0.65.					</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jul. 31/2013</td>		<td>M. Lazare</td>			<td>Cosmetic changes (since qtn>=0. in our tests) to:							<br>
+!!									    <ul><li>Print out warning if qtn<0 before calling statcld5, then limit it to be non-negative.		</li>
+!!										<li>Pass in lvl and icall to statcld5 to aid in future debugging.					</li>
+!!										<li>Correct calculation of qtnc,hmnnc for diagnostic "isavls" calculations.				</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 26/2013</td>		<td>K. von Salzen <br> M. Lazare 														<br> 
+!!					    J. Cole			</td>	<td>New version for gcm17:										<br>
+!!									    <ul><li>Implement support for new pam option (ipam passed in).						</li>
+!!										<li>No statcld above 10 mbs in order to prevent spurious crashes.					</li>
+!!										<li>Tuning of uice from 4000. to 5000.									</li>
+!!										<li>Revised call to new statcld5.									</li>
+!!										<li>Calculate and save extra cloud microphysics field, sedirol (ice crystal sedimentation).		</li>
+!!										<li>Revised second indirect effect implemented for pam.							</li>
+!!										<li>Pass {rain,snow} to physics separately, instead of total.</li><li>Mcica integer :: switch removed 	<br>
+!!										    (since always is true).										</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 29/2012</td>		<td>K. von Salzen <br> M. Lazare 														<br> 
+!!					    J. Cole		</td>		<td>Previous version cond9 for gcm16:									<br>
+!!									    <ul><li>zrnft,zclrr,zclfr,zsnft,zclrs, zclfs initialized in loop 202 instead of 2d loop 201.		</li>
+!!										<li>Tuning changes for fcaut (2.5 instead of 1.3) and uice (4000 instead of 6000).			</li>
+!!										<li>Calls new statcld4 instead of statcld3.								</li>
+!!										<li>Revised calculation of rh using saturation vapour pressure instead of saturation specific humidity.	</li>
+!!										<li>Provide the gridbox mean snow and rain mixing ratio to cosp.					</li>
+!!										<li>Statistical cloud scheme only called for l>lev1 (defined in rad and passed in itoplw common 	<br>
+!!										    block) and est<1.01*p.										</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Apr. 21/2010</td>		<td>K. von Salzen <br> M. Lazare 														<br> 
+!!					    J. Cole		</td>		<td>Previous version cond8 for gcm15i:									<br>
+!!									    <ul><li>Add diagnostic arrays {rmixrol, smixrol,rrefrol,srefrol} for extra diagnostic output arrays under 	<br>
+!!										    control of "icosp".											</li>
+!!										<li>Slight tweak to indirect effect for better aerosol forcing (pcdnc).					</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Feb. 17/2009</td>		<td>K. von Salzen <br> M. Lazare</td>	<td>Previous version cond7 for gcm15h:									<br>
+!!									    <ul><li>Bugfix to define zmratep,zmlwc in proper portion of code.						</li>
+!!										<li>"removal" of second indirect effect by setting constant cloud droplet density in autoconversion.	</li>
+!!										<li>Set accretion factor to unity and tuning of autoconversion factor to give good budgets (for mcica).	</li>
+!!										<li>Revised cloud droplet density (pcdnc) calculation, consistent with shallow convection.		</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Dec. 20/2007</td>		<td>K. von Salzen <br> M. Lazare</td>	<td>Previous version cond6 for gcm15g:									<br>
+!!									    <ul><li>Switch "mcica" passed in and used to define factor in front of autoconversion and autocorrelation 	<br>
+!!										    (larger for mcica).</li><li>Many bugfixes, such as in evaporation of rain and sublimation of snow,  <br>
+!!										    to properly conserve.</li><li>Use the roeckel water vapour probability curve.			</li>
+!!										<li>Calls new statcld3.											</li>
+!!										<li>Uses clear-sky and all-sky mixing lengths (almc and almx, respectively) to define a consistent 	<br>
+!!										    total mixing length (almix) passed to statcld3.							</li>
+!!										<li>Passes in adelt=2.*delt from physics as ztmst which is used throughout routine in place of 		</br>
+!!										    hard-coded 2.*delt.											</li>
+!!										<li>Now defines {qlwc,qiwc} at the end of the routine instead of at the beginning, for subsequent 	</br>
+!!										    use in the physics.											</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Mar. 27/2007</td>		<td>M. Lazare</td>			<td>Previous final version cond5 for gcm15f.</td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jan. 15/2007</td>		<td>K. von Salzen</td>		<td><ul><li>Uice increased from 2000 to 4000.									</li>
+!!										<li>Modified call to statcld2, in conjunction with changes to add "qcwvar".				</li>
+!!										<li>Initialize zsaut,zsaci,frstemp for "xtrals" option.							</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Nov. 28/2006</td>		<td>M. Lazare</td>			<td>New enhancements based on gcm15e.2:	<br><ul><li>Correct calculation of clear-sky relative humidity.</li><li>Correct large-scale budgets (%df xtrals").</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>Jun. 19/2006</td>		<td>M. Lazare</td>			<td>New version for gcm15f:										<br>
+!!									    <ul><li>Use variable instead of constant in intrinsics such as "max", so that can compile in 32-bit mode 	</br>
+!!										    with real(8).											</li>
+!!										<li>Unused "epsice" common block removed.								</li>
+!!										<li>Work arrays now local.										</li>
+!!										<li>Calls new version statcld2.										</li>
+!!										<li>Define almix,dhldz,drwdz,rrl,cpm outside of conditional test on es<p, to avoid nan's entering statcld.</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!<tr><td>May. 06/2006</td>		<td>K. von Salzen <br> M. Lazare</td>	<td>Previous version cond4 for gcm15e:									<br>
+!!									    <ul><li>Use subroutine statcld to perform unravelling and statistical cloud calculations.			</li>
+!!										<li>Define esat over complete vertical domain (special handling for es>p) so that can remove if 	<br>
+!!										    conditions on chtop passed from physics (no longer needed) and don't require "mtop".		</li>
+!!										<li>Cleanup to remove all old unnecessary arrays.							</li>
+!!										<li>Include calculation of clear-sky relative humidity (rhc) and specific humidity (qc) which evolve 	<br>
+!!										    from clear-sky saturation specific humidity passed out from statistical cloud scheme (ssh).		</li></ul></td></tr>
+!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+!!</table>

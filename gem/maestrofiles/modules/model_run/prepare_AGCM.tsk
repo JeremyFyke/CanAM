@@ -133,18 +133,6 @@ fi
 # This directory needs to be created whether or not these files are actually present.
 mkdir ${TASK_OUTPUT}/extra_input
 
-yyyy=$(echo ${SEQ_SHORT_DATE} | cut -c1-4)
-
-# Prepare the Physics analysis input by combining the transient data and AMIP data
-source forcings_prep.sh
-mv canam_gem_forcings.fst ${TASK_OUTPUT}/extra_input/canam_gem_forcings.fst
-
-# Prepare Land cover input fields
-if [ $((10#$lndcvrmod)) == 12345  ] || [ ${run_start_year} == ${yyyy} ] || [[ "${CANAM_GEM_restart_file}" == "phy_fst_restart" ]] ; then
-  source lndcvr_prep.sh
-  cp lndcvr_file.fst ${TASK_OUTPUT}/extra_input/
-fi
-
 if [ -L ${TASK_INPUT}/canam_gem_albtab_file ]; then
     ln -s ${TASK_INPUT}/canam_gem_albtab_file ${TASK_OUTPUT}/extra_input/albtab.fst
 fi
@@ -159,6 +147,19 @@ if [ -L ${TASK_INPUT}/pam_data_dir ]; then
    ln -s ${TASK_INPUT}/pam_data_dir/ssdat.001 ${TASK_OUTPUT}/extra_input/SSDAT
    ln -s ${TASK_INPUT}/pam_data_dir/actdat1.001 ${TASK_OUTPUT}/extra_input/ACTDAT1
 fi
+
+##*** Prepare the Physics analysis, transient and climatological input ***
+modelyear=$(echo ${SEQ_SHORT_DATE} | cut -c1-4)
+modelyear=$((10#${modelyear}))
+
+# Prepare Land cover input fields
+source lndcvr_prep.sh
+if [ -e lndcvr_file.fst ] ; then
+  cp lndcvr_file.fst ${TASK_OUTPUT}/extra_input/
+fi
+
+source forcings_prep.sh
+mv canam_gem_forcings.fst ${TASK_OUTPUT}/extra_input/canam_gem_forcings.fst
 
 # Prepare Lake nudging input files
 if [ ${relax_lake} -gt 0 ] || [ ${lake_param} -gt 0 ] ; then
@@ -189,10 +190,16 @@ ${TASK_BIN}/editfst -s ${CANAM_GEM_ipemi_file} -d ${TASK_OUTPUT}/canam_gem_clima
  end
 EOF
 
+#Extract chemical oxidant fields (including the stratospheric aerosol's TROP field) from the OXIDANTS file
+${TASK_BIN}/editfst -s ${CANAM_GEM_oxidants_file} -d ${TASK_OUTPUT}/canam_gem_climato.fst -i << EOF
+ desire(-1,['TROL','H2OL','HNOL','NH3L','NH4L','NO3L','O3L','OHL'])
+ desire(-1,['^^','>>','^>','!!'])
+ end
+EOF
+
 #Then extract other climatologies from the old (T63-resolution) "CLIM" file
 ${TASK_BIN}/editfst -s ${CANAM_GEM_clim_file} -d ${TASK_OUTPUT}/canam_gem_climato.fst -i << EOF
- desire(-1,['TROL','LGT1'])
- desire(-1,['H2OL','HNOL','NH3L','NH4L','NO3L','O3L','OHL','O3CL'])
+ desire(-1,['O3CL','LGT1'])
  desire(-1,['^^','>>','^>','!!'])
  end
 EOF
@@ -206,9 +213,10 @@ if [ -L ${TASK_INPUT}/canam_gem_bc_dir ]; then
    for mnt_c in $(seq ${start_month} $(( stop_month + 1 ))) ; do
       if [ ${mnt_c} -gt 12 ] ; then
          mnt=$(( mnt_c % 12 ))
-         yyyy=$(( yyyy + 1 ))
+         yyyy=$(( modelyear + 1 ))
       else
          mnt=${mnt_c}
+         yyyy=${modelyear}
       fi
       # Get the last day of the month (First day of the month + 1 month - 1 day)
       mnt_end=$(date -d "$mnt/1 + 1 month - 1 day" "+%d")

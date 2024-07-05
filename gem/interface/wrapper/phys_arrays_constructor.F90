@@ -46,29 +46,29 @@
     ! Special treatment for the stratospheric aerosol fields
     if (options%explvol .and. ivtau == 2) then
        nullify(pa%sw_ext_sa_rol)
-       pa%sw_ext_sa_rol(1:ilg, 1:levsa, 1:nbs) => p(n_swe1_rol:)
+       pa%sw_ext_sa_rol(1:ilg, 1:levsa, 1:nbs) => p(n_sle1_rol:)
        nullify(pa%sw_ssa_sa_rol)
-       pa%sw_ssa_sa_rol(1:ilg, 1:levsa, 1:nbs) => p(n_sws1_rol:)
+       pa%sw_ssa_sa_rol(1:ilg, 1:levsa, 1:nbs) => p(n_sls1_rol:)
        nullify(pa%sw_g_sa_rol)
-       pa%sw_g_sa_rol(1:ilg, 1:levsa, 1:nbs) => p(n_swg1_rol:)
+       pa%sw_g_sa_rol(1:ilg, 1:levsa, 1:nbs) => p(n_slg1_rol:)
 !       
        nullify(pa%lw_ext_sa_rol)
-       pa%lw_ext_sa_rol(1:ilg, 1:levsa, 1:nbl) => p(n_lwe1_rol:)
+       pa%lw_ext_sa_rol(1:ilg, 1:levsa, 1:nbl) => p(n_lle1_rol:)
        nullify(pa%lw_ssa_sa_rol)
-       pa%lw_ssa_sa_rol(1:ilg, 1:levsa, 1:nbl) => p(n_lws1_rol:)
+       pa%lw_ssa_sa_rol(1:ilg, 1:levsa, 1:nbl) => p(n_lls1_rol:)
        
        ! ROL fields
        nullify(pa%sw_ext_sa_row)
-       pa%sw_ext_sa_row(1:ilg, 1:levsa, 1:nbs) => p(n_sle1_row:)
+       pa%sw_ext_sa_row(1:ilg, 1:levsa, 1:nbs) => p(n_swe1_row:)
        nullify(pa%sw_ssa_sa_row)
-       pa%sw_ssa_sa_row(1:ilg, 1:levsa, 1:nbs) => p(n_sls1_row:)
+       pa%sw_ssa_sa_row(1:ilg, 1:levsa, 1:nbs) => p(n_sws1_row:)
        nullify(pa%sw_g_sa_row)
-       pa%sw_g_sa_row(1:ilg, 1:levsa, 1:nbs) => p(n_slg1_row:)
+       pa%sw_g_sa_row(1:ilg, 1:levsa, 1:nbs) => p(n_swg1_row:)
 !       
        nullify(pa%lw_ext_sa_row)
-       pa%lw_ext_sa_row(1:ilg, 1:levsa, 1:nbl) => p(n_lle1_row:)
+       pa%lw_ext_sa_row(1:ilg, 1:levsa, 1:nbl) => p(n_lwe1_row:)
        nullify(pa%lw_ssa_sa_row)
-       pa%lw_ssa_sa_row(1:ilg, 1:levsa, 1:nbl) => p(n_lls1_row:)
+       pa%lw_ssa_sa_row(1:ilg, 1:levsa, 1:nbl) => p(n_lws1_row:)
      end if
 
      ! Temporary work-aeound for extraneous lake temperature levels (TLAK)

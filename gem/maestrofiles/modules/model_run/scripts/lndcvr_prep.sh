@@ -22,6 +22,8 @@ rm -f in_lndcvr
 read -a datevs <<< $(${TASK_BIN}/r.fstliste -izfst lndcvr_tmp.fst -nomvar "FRAC" -unique -col 11)
 rm -f ./dir_frac
 
+monthdates=(121600000000 011600000000 021412000000 031600000000 041512000000 051600000000 061512000000 071600000000 081600000000 091512000000 101600000000 111512000000 121600000000 011600000000)
+
 if [ $((10#$lndcvrmod)) == 12345 ] ; then
 # Add data for the last month in the previous year and the first month in the reference year
   prev_year=$(( lndcvr_ref_year - 1 ))
@@ -41,7 +43,7 @@ EOF
      thishr=$(printf "%02d" $(( mm - 1 )))
      thismm=$(printf "%02d" ${mm})
      indatev=${lndcvr_ref_year}0101${thishr}0000
-     outdatev=${modelyear}${thismm}01000000
+     outdatev=${modelyear}${monthdates[$mm]} #${thismm}01000000
      incmcdate=$(${TASK_BIN}/r.date ${indatev})
      oucmcdate=$(${TASK_BIN}/r.date ${outdatev})
      cat << EOF2 >> ./dir_frac
@@ -54,7 +56,7 @@ EOF2
   next_year=$(( lndcvr_ref_year + 1 ))
   lastdatetime=$(${TASK_BIN}/r.date ${startdate} +${next_year}01H)
   incmcdate=$(${TASK_BIN}/r.date ${lastdatetime})
-  oucmcdate=$(${TASK_BIN}/r.date ${next_year}0101000000)
+  oucmcdate=$(${TASK_BIN}/r.date ${next_year}${monthdates[13]}) #0101000000)
   cat << EOF3 >> ./dir_frac
  desire(-1,-1,-1,${incmcdate},-1,-1,-1)
  zap(-1,-1,-1,${oucmcdate},-1,-1,-1)

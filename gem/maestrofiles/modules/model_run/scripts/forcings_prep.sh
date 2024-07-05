@@ -9,16 +9,16 @@ su_emis_fields='SAIP,SSHL,SSFP,SSTP,SFIP,SBIP'
 su_emis_fields_en='SAIR,SSHI,SSFC,SSTK,SFIR,SBIO'
 oz_conc_fields='OZ'
 oz_conc_fields_en='OZL'
-vtau_fields='SWS1,SWS2,SWS3,SWS4,SWE1,SWE2,SWE3,SWE4,
-             SWG1,SWG2,SWG3,SWG4,
-             LWS1,LWS2,LWS3,LWS4,LWS5,LWS6,LWS7,LWS8,LWS9,
-             LWE1,LWE2,LWE3,LWE4,LWE5,LWE6,LWE7,LWE8,LWE9,
-             EL55,EL11,PRES'
-vtau_fields_en='SLS1,SLS2,SLS3,SLS4,SLE1,SLE2,SLE3,SLE4,
-                SLG1,SLG2,SLG3,SLG4,
-                LLS1,LLS2,LLS3,LLS4,LLS5,LLS6,LLS7,LLS8,LLS9,
-                LLE1,LLE2,LLE3,LLE4,LLE5,LLE6,LLE7,LLE8,LLE9,
+vtau_fields_en='SWS1,SWS2,SWS3,SWS4,SWE1,SWE2,SWE3,SWE4,
+                SWG1,SWG2,SWG3,SWG4,
+                LWS1,LWS2,LWS3,LWS4,LWS5,LWS6,LWS7,LWS8,LWS9,
+                LWE1,LWE2,LWE3,LWE4,LWE5,LWE6,LWE7,LWE8,LWE9,
                 E055,E110,PRSP'
+vtau_fields='SLS1,SLS2,SLS3,SLS4,SLE1,SLE2,SLE3,SLE4,
+             SLG1,SLG2,SLG3,SLG4,
+             LLS1,LLS2,LLS3,LLS4,LLS5,LLS6,LLS7,LLS8,LLS9,
+             LLE1,LLE2,LLE3,LLE4,LLE5,LLE6,LLE7,LLE8,LLE9,
+             EL55,EL11,PRES'
 rm -f out_transients.fst
 
 amip_bc=""
@@ -27,8 +27,6 @@ if [ "${CANESM_mode}" == "AMIP" ] ; then
   amip_bc_fields='GT,SIC,SICN'
 fi
 
-modelyear=$(echo ${SEQ_SHORT_DATE} | cut -c1-4)
-modelyear=$((10#${modelyear}))
 modelyear_prev=$(( modelyear - 1 ))
 
 monthdates=(121600000000 011600000000 021412000000 031600000000 041512000000 051600000000 061512000000 071600000000 081600000000 091512000000 101600000000 111512000000 121600000000 011600000000)
@@ -36,6 +34,7 @@ monthdates=(121600000000 011600000000 021412000000 031600000000 041512000000 051
 for transients in su_emis bc_emis oc_emis oz_conc vtau ${amip_bc} ; do
    refmnt=0  # Initialize reference month to '0' for all transients' mode
    input_file=input_transient_tmp.fst
+   input_en_dir=${CANAM_GEM_aerosols_dir}
    if [ "${transients}" == "bc_emis" ] ; then
       transients_mode=${em_aerosol_scn_mode}
       transient_fields=${bc_emis_fields}
@@ -52,6 +51,7 @@ for transients in su_emis bc_emis oc_emis oz_conc vtau ${amip_bc} ; do
       transients_mode=${conc_ozone_scn_mode}
       transient_fields=${oz_conc_fields}
       transient_fields_en=${oz_conc_fields_en}
+      input_en_dir=${CANAM_GEM_ozone_dir}
    elif [ "${transients}" == "vtau" ] ; then
       transients_mode=${vtau_scn_mode}
       transient_fields=${vtau_fields}
@@ -61,11 +61,13 @@ for transients in su_emis bc_emis oc_emis oz_conc vtau ${amip_bc} ; do
          refmnt=$(echo $((10#${vtau_scn_mode})) | cut -c5-6)
          refmnt=$((10#${refmnt}))
       fi
+      input_en_dir=${CANAM_GEM_vtau_dir}
    elif [ "${transients}" == "gt_sic_sicn" ] ; then
       transients_mode=${amip_bc_mode}
       transient_fields=${amip_bc_fields}
       transient_fields_en=""
       input_file=input_amipbc_tmp.fst
+      input_en_dir=${TASK_INPUT}/canam_gem_amip_input_dir
       monthdates=(120112000000 010112000000 020112000000 030112000000 040112000000 050112000000 060112000000 070112000000 080112000000 090112000000 100112000000 110112000000 120112000000 010112000000)
    fi
    
@@ -80,19 +82,25 @@ for transients in su_emis bc_emis oc_emis oz_conc vtau ${amip_bc} ; do
       refyear=$(echo $((10#${transients_mode})) | cut -c1-4)
       refyear_is_modelyear=0
    fi
+   if [ ${modelyear} -gt 2014 ] ; then
+      refyear=2014
+   fi
+   if [ ${modelyear} -lt 1850 ] ; then
+      refyear=1850
+   fi
 
    drefyear=$(printf "%04d" ${refyear})
    if [ "${transients}" == "gt_sic_sicn" ] ; then
-      amipdata_file=$(echo ${TASK_INPUT}/canam_gem_amip_input_dir/*${drefyear}* | xargs -n 1 basename)
-      ln -sf ${TASK_INPUT}/canam_gem_amip_input_dir/${amipdata_file} ${input_file}
+      amipdata_file=$(echo ${input_en_dir}/*${drefyear}* | xargs -n 1 basename)
+      ln -sf ${input_en_dir}/${amipdata_file} ${input_file}
 
       # Exit the for loop if we're running the RCM, 'cos the AMIP BC are hourly instead of monthly
       if [ "${CANAM_GEM_mode}" == "RCM" ] ; then
          break
       fi
    else 
-      transient_file=$(echo ${TASK_INPUT}/canam_gem_transient_dir/*${drefyear}* | xargs -n 1 basename)
-      ln -sf ${TASK_INPUT}/canam_gem_transient_dir/${transient_file} ${input_file}
+      transient_file=$(echo ${input_en_dir}/*_${drefyear}.fst | xargs -n 1 basename)
+      ln -sf ${input_en_dir}/${transient_file} ${input_file}
    fi
 
 #read -a datevs <<< $(${TASK_BIN}/r.fstliste -izfst input_transient_tmp.fst -nomvar "OZ" -unique -col 11)
@@ -150,7 +158,7 @@ EOF
       continue
    fi
    
-   if [ ${run_start_year} == ${yyyy} ] ; then 
+   if [ ${run_start_year} == ${modelyear} ] ; then 
       incmcdate=$(${TASK_BIN}/r.date ${refdatetime0})
       oucmcdate=$(${TASK_BIN}/r.date ${modeldatetime0})
       rm -f dir_transients tmp_emis_anal

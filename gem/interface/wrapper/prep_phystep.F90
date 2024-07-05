@@ -134,7 +134,7 @@
       if (lndcvrmod == 12345) then
          incfg_S = '(prep_phystep) Adding land cover fractions to the input list'
          if (mynode == 0) write(*, *) trim(incfg_S)
-         freq_S = 'freq=week,0,2; '
+         freq_S = 'freq=hour,0,24; '
          incfg_S = 'search=MINPUT; hinterp=linear; tinterp=next; levels= 1,9;'
          istat = min(inputio_add(inputobj%cfg, 'in=FRAC; ' // trim(freq_S) // trim(incfg_S)), istat)
       end if

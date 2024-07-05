@@ -36,7 +36,7 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
                           lucsocin, dstcemls3, gavgnplf,  gavgnpst, &
                           gavgnprt,   ch4wet1,  ch4wet2,   wetfdyn, &
                           ch4dyn1,   ch4dyn2,  paicgat,  slaicgat,  &
-			  embcgat, fiengat, fabgat)
+			  embcgat, emocgat, fiengat, fabgat)
   !
   !    ---------------- outputs are listed above this line ------------
   !
@@ -529,12 +529,12 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   real     :: emit_bc(ilg) !< Black Carbon fire emissions \f$[g]\f$
   real, intent(out) :: embcgat(ilg) !< fire black carbon emissions \f$[g/day]\f$
   real, intent(out) :: emocgat(ilg) !< fire organic carbon emissions \f$[g/day]\f$
-  real, intent(out) :: emn2ogat(ilg) !< fire nitrous oxide emissions \f$[g/day]\f$
-  real, intent(out) :: emnoxgat(ilg) !< fire NOx emissions \f$[g/day]\f$
-  real, intent(out) :: emnmhcgat(ilg) !< fire non-methane hydrocarbon emissions \f$[g/day]\f$
-  real, intent(out) :: emch4gat(ilg) !< fire methane emissions \f$[g/day]\f$
-  real, intent(out) :: emcogat(ilg) !< fire carbon monoxide emissions \f$[g/day]\f$
-  real, intent(out) :: emco2gat(ilg) !< fire CO2 emissions \f$[g]\f$
+  real :: emn2ogat(ilg) !< fire nitrous oxide emissions \f$[g/day]\f$
+  real :: emnoxgat(ilg) !< fire NOx emissions \f$[g/day]\f$
+  real :: emnmhcgat(ilg) !< fire non-methane hydrocarbon emissions \f$[g/day]\f$
+  real :: emch4gat(ilg) !< fire methane emissions \f$[g/day]\f$
+  real :: emcogat(ilg) !< fire carbon monoxide emissions \f$[g/day]\f$
+  real :: emco2gat(ilg) !< fire CO2 emissions \f$[g]\f$
   real, intent(out) :: fiengat(ilg) !< fire plume energy for plume height calculation \f$[J]\f$
   real, intent(out) :: fabgat(ilg)  !< total area burned due to fire\f$[km^2]\f$
   !

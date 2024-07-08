@@ -91,12 +91,15 @@
    CPL_VAR(ind_slim, 'SLIMROL',  'SLIM', 'non-solar sensitivity to temperature over sea ice')
    CPL_VAR(ind_swal, 'SWAROL',   'SWMX', 'mixed 10 meter wind')
    if (F_biogeochem_l) then
-   CPL_VAR(ind_psll, 'PMSLROL',  'PMSL', 'mean sea level pressure')
-   CPL_VAR(ind_co2s, 'CO2SRFROL','CO2 ', 'atm co2 concentration')
+     CPL_VAR(ind_psll, 'PMSLROL',  'PMSL', 'mean sea level pressure')
+     CPL_VAR(ind_co2s, 'CO2SRFROL','CO2 ', 'atm co2 concentration')
    end if
-!   if (F_river_routing_l) then
-!   CPL_VAR(ind_rivo, 'RIVOGRD',  'RIVO', 'river discharge')
-!   end if
+   if (F_river_routing_l) then
+     CPL_VAR(ind_rivo, 'RIVOGRD',  'RIVO', 'river discharge')
+   else
+     CPL_VAR(ind_rof, 'ROFROL',  'ROF' , 'total runoff')
+     CPL_VAR(ind_rofo, 'ROFOROL',  'ROFO', 'overland runoff')
+   end if
    cpl_send_nvars = nvars
    !
    ! Allocate memory space for the 2D coupler_in array

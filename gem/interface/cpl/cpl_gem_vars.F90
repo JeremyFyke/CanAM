@@ -57,6 +57,9 @@
   integer :: ind_swal = 0
   integer :: ind_psll = 0
   integer :: ind_co2s = 0
+  integer :: ind_rivo = 0
+  integer :: ind_rof = 0
+  integer :: ind_rofo = 0
   integer :: cpl_send_nvars = 0
 
   character(len=16), allocatable, dimension(:)  :: cpl_send_bus_names

@@ -853,8 +853,10 @@
   call pkzeros2(cw1dpak,ijpak,   1)
   call pkzeros2(cw2dpak,ijpak,   1)
   call pkzeros2(fcolpak,ijpak,   1)
+if (phys_options%cffeps_plume) then
   call pkzeros2(fienpak,ijpak,   1)
- ! call pkzeros2(embcpak,ijpak,   1)
+  call pkzeros2(embcpak,ijpak,   1)
+end if
 
 ! boundary layer output
   if (phys_diag%switch_pbl_diag .and. phys_diag%switch_pbl_state_heights) then

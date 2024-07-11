@@ -726,6 +726,7 @@
 ../../CLASSIC/src/base/turnoverMod.f90
 ../../CLASSIC/src/base/mortality.f90
 ../../CLASSIC/src/base/disturbance.f90
+../../CLASSIC/src/base/fireenergycl.F90
 ../../CLASSIC/src/base/competitionMod.f90
 ../../CLASSIC/src/base/landuseChangeMod.f90
 ../../CLASSIC/src/base/allocateCarbon.f90

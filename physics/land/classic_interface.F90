@@ -71,8 +71,8 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   real, intent(in), dimension(ilg,im) :: asvdrot !<
   real, intent(in), dimension(ilg,im) :: asidrot !<
 
-  logical, intent(in): switch_lightning !< switch to use online lightning instead of climatological input
-  logical, intent(in): switch_cffeps_plume !< switch to calculate fire energy for cffeps plume height
+  logical, intent(in) :: switch_lightning !< switch to use online lightning instead of climatological input
+  logical, intent(in) :: switch_cffeps_plume !< switch to calculate fire energy for cffeps plume height
 
   !===========================================================================
   !     * arrays to support 4-band solar for land surface.
@@ -781,7 +781,8 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     !***********************************************************************
   
     call main_core_driver(clg, clr, vrot, vgat, ctem_tile, tracer, &
-                          il2,nml,nday,ncount,iday,lastDOY,leapnow,N)
+                          il2,nml,nday,ncount,iday,lastDOY,leapnow,N, &
+			  switch_lightning, switch_cffeps_plume)
 
     ! =================================================================================
     ! Assign CanAM variables to equivalent CLASSIC variables.
@@ -806,10 +807,13 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     pa%qavrot  = clr%qacrot 
 
     ! For fire emissions and energy used in atmosphere:
-    pa%embcrow = vrot%emit_bc
-    pa%emocrow = vrot%emit_oc
-    pa%fienrow = vrot%fien
-    pa%fabrow = vrot%fab     
+    ! add up the emissions across all mosaic tiles and all PFTs
+    do i=il1,il2
+        pa%embcrow(i) = sum(vrot%emit_bc(i,:,:))
+        pa%emocrow(i) = sum(vrot%emit_oc(i,:,:))
+    end do
+    pa%fienrow = vrot%fienrow
+    pa%fabrow = vrot%fabrow     
 
     pa%anrot(il1:il2,1:ntld)   = clr%albsrot(il1:il2,1:ntld) 
     pa%tnrot(il1:il2,1:ntld)   = clr%tsnorot(il1:il2,1:ntld) 

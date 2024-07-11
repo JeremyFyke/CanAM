@@ -20,8 +20,11 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
                              isndrot, igdrrot,                                &
                              kstart, kount, gmt, delt, iday, il1, il2, jlat,  &
                              savebeg, saverad, save3hr,                       &
-                             asvdrot, asidrot)
-                             !vddprox, vdsfrox, switch_gas_chem)              ! For gas-phase chemistry, not supported yet.
+                             asvdrot, asidrot,                                &
+			     ! For using online lightning and plume height:
+			     switch_lightning, switch_cffeps_plume)
+                             ! For gas-phase chemistry, not supported yet.
+			     !vddprox, vdsfrox, switch_gas_chem)              
 
   !****************************************************************************
   ! Interface to call CLASSIC:
@@ -67,6 +70,9 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
 
   real, intent(in), dimension(ilg,im) :: asvdrot !<
   real, intent(in), dimension(ilg,im) :: asidrot !<
+
+  logical, intent(in): switch_lightning !< switch to use online lightning instead of climatological input
+  logical, intent(in): switch_cffeps_plume !< switch to calculate fire energy for cffeps plume height
 
   !===========================================================================
   !     * arrays to support 4-band solar for land surface.
@@ -763,6 +769,9 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
 
     ! Set atmospheric trace gas concentrations
     vrot%ch4conc = rmch4
+
+    ! For using online lightning:
+    vrot%elcgrow = pa%elcgrow 
     
     if (ncount == nday) then
        vrot%nppveg(il1:il2,1:ntld,:) = pa%nppvegrot(il1:il2,1:ntld,:)
@@ -794,7 +803,13 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     pa%ttrot   = clr%grorot  
     pa%mvrot   = clr%cmairot 
     pa%tavrot  = clr%tacrot  
-    pa%qavrot  = clr%qacrot  
+    pa%qavrot  = clr%qacrot 
+
+    ! For fire emissions and energy used in atmosphere:
+    pa%embcrow = vrot%emit_bc
+    pa%emocrow = vrot%emit_oc
+    pa%fienrow = vrot%fien
+    pa%fabrow = vrot%fab     
 
     pa%anrot(il1:il2,1:ntld)   = clr%albsrot(il1:il2,1:ntld) 
     pa%tnrot(il1:il2,1:ntld)   = clr%tsnorot(il1:il2,1:ntld) 

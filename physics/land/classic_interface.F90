@@ -22,7 +22,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
                              savebeg, saverad, save3hr,                       &
                              asvdrot, asidrot,                                &
 			     ! For using online lightning and plume height:
-			     switch_lightning, switch_cffeps_plume)
+			     switch_lightning, switch_ctem_fire, switch_cffeps_plume)
                              ! For gas-phase chemistry, not supported yet.
 			     !vddprox, vdsfrox, switch_gas_chem)              
 
@@ -72,6 +72,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   real, intent(in), dimension(ilg,im) :: asidrot !<
 
   logical, intent(in) :: switch_lightning !< switch to use online lightning instead of climatological input
+  logical, intent(in) :: switch_ctem_fire !< switch to use CTEM or CLASSIC's fire emissions in the atmosphere
   logical, intent(in) :: switch_cffeps_plume !< switch to calculate fire energy for cffeps plume height
 
   !===========================================================================
@@ -771,7 +772,9 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     vrot%ch4conc = rmch4
 
     ! For using online lightning:
-    vrot%elcgrow = pa%elcgrow 
+    if(switch_lightning) then
+       vrot%elcgrow = pa%elcgrow 
+    end if    
     
     if (ncount == nday) then
        vrot%nppveg(il1:il2,1:ntld,:) = pa%nppvegrot(il1:il2,1:ntld,:)
@@ -808,12 +811,16 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
 
     ! For fire emissions and energy used in atmosphere:
     ! add up the emissions across all mosaic tiles and all PFTs
-    do i=il1,il2
-        pa%embcrow(i) = sum(vrot%emit_bc(i,:,:))
-        pa%emocrow(i) = sum(vrot%emit_oc(i,:,:))
-    end do
-    pa%fienrow = vrot%fienrow
-    pa%fabrow = vrot%fabrow     
+    if(switch_ctem_fire) then
+      do i=il1,il2
+          pa%embcrow(i) = sum(vrot%emit_bc(i,:,:))
+          pa%emocrow(i) = sum(vrot%emit_oc(i,:,:))
+      end do
+    end if
+    if(switch_cffeps_plume) then
+      pa%fienrow = vrot%fienrow
+      pa%fabrow = vrot%fabrow  
+    end if   
 
     pa%anrot(il1:il2,1:ntld)   = clr%albsrot(il1:il2,1:ntld) 
     pa%tnrot(il1:il2,1:ntld)   = clr%tsnorot(il1:il2,1:ntld) 

@@ -245,7 +245,7 @@
                            savebeg, saverad, save3hr,                       &
                            asvdrot, asidrot,                                &
 			   ! For using online lightning and fire plume:
-			   phys_options%lightning, phys_options%cffeps_plume)
+			   phys_options%lightning, phys_options%ctem_fire, phys_options%cffeps_plume)
                            ! For gas-phase chemistry, not supported yet.
 			   !vddprox, vdsfrox, phys_options%gas_chem)       
 

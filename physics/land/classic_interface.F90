@@ -583,11 +583,11 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     vrot%rootmass(il1:il2,:,:) = vrot%rootmass_ns(il1:il2,:,:) + vrot%rootmass_s(il1:il2,:,:)
     vrot%flhrloss(il1:il2,:,:) = vrot%flhrloss_ns(il1:il2,:,:) + vrot%flhrloss_s(il1:il2,:,:)
 
-    if (c_switch%Ncycle_on) then
+  !  if (c_switch%Ncycle_on) then
       vrot%ngleafmas(il1:il2,:,:) = vrot%ngleafmas_ns(il1:il2,:,:) + vrot%ngleafmas_s(il1:il2,:,:)
       vrot%nstemmass(il1:il2,:,:) = vrot%nstemmass_ns(il1:il2,:,:) + vrot%nstemmass_s(il1:il2,:,:)
       vrot%nrootmass(il1:il2,:,:) = vrot%nrootmass_ns(il1:il2,:,:) + vrot%nrootmass_s(il1:il2,:,:)
-    end if
+  !  end if
 
     ! Gather accumulated variables for CTEM. FLAG: these are not done in CLASSIC.
     ! FLAG: see equivalent scatter section below for old/new variables.

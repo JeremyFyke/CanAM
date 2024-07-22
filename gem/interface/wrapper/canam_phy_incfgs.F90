@@ -30,11 +30,12 @@
     integer, dimension(phy_incfg_fields_nmax)  :: dims
     character(len=128) :: incfg_S
     character(len=128) :: incfg_lev_S
-    character(len=14)  :: lvl_cfg
+    character(len=20)  :: lvl_cfg
     character(len=8)   :: in_sname
     character(len=4)   :: sname
     character(len=2)   :: zz2
     character(len=1)   :: zz
+    integer :: isrf1
     integer :: isrf
     integer :: irst
     integer :: nn
@@ -76,17 +77,6 @@
          end do
       end if
       
-      ! Add the extra CLASSIC fields
-      if (options%agcm_classic) then
-         do nn = 1, ignd
-            write(zz2, '(i2.2)') nn
-            irst = irst + 1 ; phy_rstrt(irst)%olbl = "CL" // zz2  ! litrmassrot
-            irst = irst + 1 ; phy_rstrt(irst)%olbl = "CS" // zz2  ! soilcmasrot
-            irst = irst + 1 ; phy_rstrt(irst)%olbl = "TL" // zz2  ! tracerLitrMassrot
-            irst = irst + 1 ; phy_rstrt(irst)%olbl = "TS" // zz2  ! tracerSoilCMassrot
-         end do
-      end if
-      
       ! Add the split lake temperature profiles
       do nn = 1, 5
          write(zz, '(Z1)') nn
@@ -98,6 +88,20 @@
       if (irst > phy_incfg_fields_nmax) then
          write(*, *) "ERROR: Total number of enumerated restart fields greater than phy_incfg_fields "
          call xit('PHY_INCFGS', -1)
+      end if
+      
+      ! Add the extra CLASSIC fields
+      if (options%agcm_classic) then
+         isrf1 = isrf + 1
+         do nn = 1, ignd
+            write(zz2, '(i2.2)') nn
+            isrf = isrf + 1 ; phy_sanal(isrf)%olbl = "CL" // zz2  ! litrmassrot
+            isrf = isrf + 1 ; phy_sanal(isrf)%olbl = "CS" // zz2  ! soilcmasrot
+            isrf = isrf + 1 ; phy_sanal(isrf)%olbl = "TL" // zz2  ! tracerLitrMassrot
+            isrf = isrf + 1 ; phy_sanal(isrf)%olbl = "TS" // zz2  ! tracerSoilCMassrot
+         end do
+         dims(isrf1:isrf) = ictemp2
+         phy_sanal(isrf1:isrf)%ilbl = ""
       end if
       
       num_phy_restart_fields = irst + isrf

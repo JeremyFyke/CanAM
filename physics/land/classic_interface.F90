@@ -815,11 +815,10 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     pa%emocrow = 0.0 
     if(switch_ctem_fire) then
       do i=il1,il2
-	!  write(*,*) 'vrot%emit_bc is: ', vrot%emit_bc(i,:,:)
-        !  write(*,*) 'vrot%emit_oc is: ', vrot%emit_oc(i,:,:)
 	  if (sum(vrot%emit_bc(i,:,:)) > 0.) then 
 	     pa%embcrow(i) = sum(vrot%emit_bc(i,:,:))
-	  !   write(*,*) 'after the sum ', pa%embcrow(i)
+	     write(*,*) 'vrot%emit_bc in classic_interface is: ', vrot%emit_bc(i,:,:)
+	     write(*,*) 'after the sum ', pa%embcrow(i)
 	  end if
 	  if (sum(vrot%emit_oc(i,:,:)) > 0.) then
              pa%emocrow(i) = sum(vrot%emit_oc(i,:,:))

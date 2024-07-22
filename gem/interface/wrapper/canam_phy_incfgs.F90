@@ -61,18 +61,29 @@
          phy_rstrt(irst)%olbl = "SF" // zz2
       end do
   
-      ! Add LW- and SW- bands of stratospheric aerosol 3-D fields to the restart list
+      ! Add LW- and SW- bands of stratospheric aerosol optical properties to the restart list
       if (options%explvol .and. ivtau == 2) then
          do nn = 1, nbs
            write(zz, '(Z1)') nn
-           irst = irst + 1 ; phy_rstrt(irst)%olbl = "SLE" // zz !"SWE" // zz
-           irst = irst + 1 ; phy_rstrt(irst)%olbl = "SLS" // zz !"SWS" // zz
-           irst = irst + 1 ; phy_rstrt(irst)%olbl = "SLG" // zz !"SWG" // zz
+           irst = irst + 1 ; phy_rstrt(irst)%olbl = "SWE" // zz
+           irst = irst + 1 ; phy_rstrt(irst)%olbl = "SWS" // zz
+           irst = irst + 1 ; phy_rstrt(irst)%olbl = "SWG" // zz
          end do                                                 
          do nn = 1, nbl                                         
            write(zz, '(Z1)') nn                                 
-           irst = irst + 1 ; phy_rstrt(irst)%olbl = "LLE" // zz !"LWE" // zz
-           irst = irst + 1 ; phy_rstrt(irst)%olbl = "LLS" // zz !"LWS" // zz
+           irst = irst + 1 ; phy_rstrt(irst)%olbl = "LWE" // zz
+           irst = irst + 1 ; phy_rstrt(irst)%olbl = "LWS" // zz
+         end do
+      end if
+      
+      ! Add the extra CLASSIC fields
+      if (options%agcm_classic) then
+         do nn = 1, ignd
+            write(zz2, '(i2.2)') nn
+            irst = irst + 1 ; phy_rstrt(irst)%olbl = "CL" // zz2  ! litrmassrot
+            irst = irst + 1 ; phy_rstrt(irst)%olbl = "CS" // zz2  ! soilcmasrot
+            irst = irst + 1 ; phy_rstrt(irst)%olbl = "TL" // zz2  ! tracerLitrMassrot
+            irst = irst + 1 ; phy_rstrt(irst)%olbl = "TS" // zz2  ! tracerSoilCMassrot
          end do
       end if
       
@@ -100,7 +111,7 @@
       if (phystep == 0) then
          ! These are mostly surface fields that could be read from the surface analysis 
          ! input file "ANAL"
-         incfg_S = 'freq=0; search=GEOP; hinterp=near;'
+         incfg_S = 'freq=0; search=ANAL; hinterp=near; tinterp=any;'
       else
          incfg_S = 'freq=0; search=ANAL; hinterp=near;'
       end if
@@ -115,10 +126,10 @@
          end if
          if (dims(nr) > 1) then
             write(lvl_cfg, "(a10, i0, a1)") ' levels=1,', dims(nr), ';'
-            incfg_lev_S = trim(incfg_S) // lvl_cfg
          else
-            incfg_lev_S = incfg_S
+            lvl_cfg = ' levels=-1; '
          end if
+         incfg_lev_S = trim(incfg_S) // trim(lvl_cfg)
          ier = min(inputio_add(inputobj%cfg, 'in='//sname//'; ' // trim(incfg_lev_S)), ier)
       end do
 

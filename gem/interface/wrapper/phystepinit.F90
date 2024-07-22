@@ -85,6 +85,10 @@ subroutine phystepinit(phys_arrays, ni, trnch)
      flno(i) = phys_arrays%flndrow(i) + phys_arrays%flkrrow(i) + phys_arrays%flkurow(i)
   end do
   
+  ! We're currently not using the randel ozone climatology
+  ! i.e. ioztyp /= 4 .and. iozchem == 0)
+  phys_arrays%o3crol = 0.0
+  
   if (kount == 0) then
      ! Load sicrow and sicnrow from the entry bus at initial time
      phys_arrays%sicrow(1:ni) = read_phybus_1d('SIC_ENT', 'E', ni, trnch)
@@ -565,8 +569,11 @@ subroutine phystepinit(phys_arrays, ni, trnch)
                                   flno, ni, 1, ni, sicmin, gtfsw)
 
   if (kstart == kount) then
+     if (lndcvrmod /= 12345) then
+        phys_arrays%newfrot(:, :, :) = phys_arrays%prefrot(:, :, :)
+     end if
 !
-! CTEM initializations
+! Surface initializations
 !
      phys_arrays%fsnowrtl = 0.
         phys_arrays%tartl = 0.
@@ -590,7 +597,12 @@ subroutine phystepinit(phys_arrays, ni, trnch)
         phys_arrays%rmlcgvga      = 0.0     
         phys_arrays%thliqacc      = 0.0     
         phys_arrays%thiceacc      = 0.0     
-        phys_arrays%qfcacc        = 0.0       
+        phys_arrays%qfcacc        = 0.0
+        
+        ! Load initial PREFROT and NEWFROT from the entry bus at initial time
+        if (lndcvrmod == 12345) then
+           phys_arrays%newfrot = read_phybus_3d('FRAC_ENT', 'E', ni, ntld, ictem, trnch)
+        end if
      else
           phys_arrays%tcanortl = 0.
           phys_arrays%tcansrtl = 0.
@@ -623,10 +635,12 @@ subroutine phystepinit(phys_arrays, ni, trnch)
 
   else
 
-     if (gmt == 0. .and. lndcvrmod == 12345 .and. &
-         iday == lndcvr_mid_month_days(month)) then
-        phys_arrays%prefrot(:, :, :) = phys_arrays%newfrot(:, :, :)
-        phys_arrays%newfrot = read_phybus_3d('FRAC_ENT', 'E', ni, ntld, ictem, trnch)
+     if (.not. options%agcm_classic) then
+        if (gmt == 0. .and. lndcvrmod == 12345 .and. &
+           iday == lndcvr_mid_month_days(month)) then
+           phys_arrays%prefrot(:, :, :) = phys_arrays%newfrot(:, :, :)
+           phys_arrays%newfrot = read_phybus_3d('FRAC_ENT', 'E', ni, ntld, ictem, trnch)
+        end if
      end if
 
   end if

@@ -45,6 +45,7 @@ ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml freq_cfgs/ishf=${ishf}
 
 # Set phy_options over-rides
 ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml phys_options/use_gem=${use_gem}
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml phys_options/agcm_classic=${agcm_classic:-.false.}
 ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml phys_options/with_solvar=${with_solvar}
 ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml diag_switches/canam_mach=${canam_mach_l}
 ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml phys_options/pam=${pam:-.false.}
@@ -82,6 +83,12 @@ Fcst_start_S=${Fcst_start_S:-'0'}
 start_dt=$(${TASK_BIN}/r.date -V ${SEQ_DATE} +${Fcst_start_S})
 GEMSET_STRT_DT=$(echo ${start_dt} | cut -c1-8)"."$(echo ${start_dt} | cut -c9-14)
 ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml step/Step_runstrt_S=\'${GEMSET_STRT_DT}\'
+
+eval $(${TASK_BIN}/rpy.nml_get -f ${TASK_WORK}/gem_settings.nml -n phys_options agcm_classic -k)
+if [ "${agcm_classic}" == ".true." ] ; then
+# Append the CLASSIC settings file to the gem_settings namelist file
+  cat ${CANAM_classic_settings_template} >> ${TASK_WORK}/gem_settings.nml
+fi
 
 cp ${TASK_WORK}/gem_settings.nml ${TASK_OUTPUT}/gem_settings.nml
 
@@ -152,12 +159,6 @@ fi
 modelyear=$(echo ${SEQ_SHORT_DATE} | cut -c1-4)
 modelyear=$((10#${modelyear}))
 
-# Prepare Land cover input fields
-source lndcvr_prep.sh
-if [ -e lndcvr_file.fst ] ; then
-  cp lndcvr_file.fst ${TASK_OUTPUT}/extra_input/
-fi
-
 source forcings_prep.sh
 mv canam_gem_forcings.fst ${TASK_OUTPUT}/extra_input/canam_gem_forcings.fst
 
@@ -172,6 +173,30 @@ ${TASK_BIN}/editfst -s ${CANAM_GEM_ipemi_file} -d ${TASK_OUTPUT}/analysis.fst -i
  desire(-1,['ST13','ST14','ST15','ST16','ST17'])
  desire(-1,['ESCV','EHCV','ESEV','EHEV'])
  desire(-1,['^^','>>','^>'])
+ end
+EOF
+
+# Prepare Land cover and other surface forcings/input fields
+if [ ${run_start_year} == ${modelyear} ] ; then
+   # These are only needed for initializing the model, they are subsequently
+   # taken from the Physics restart
+   ${TASK_BIN}/editfst -s ${CANAM_GEM_srf_analysis} -d ${TASK_OUTPUT}/analysis.fst -i 0
+fi
+if [ "${agcm_classic}" == ".true." ] ; then
+  srf_aux_fields="'WETS','LGT1'"
+  source lndcvr_prep_classic.sh
+  if [ -e lndcvr_file.fst ] ; then
+    cp lndcvr_file.fst ${TASK_OUTPUT}/extra_input/
+  fi
+else
+  srf_aux_fields="'WETS'"
+  source lndcvr_prep.sh
+  if [ -e lndcvr_file.fst ] ; then
+    cp lndcvr_file.fst ${TASK_OUTPUT}/extra_input/
+  fi
+fi
+${TASK_BIN}/editfst -s ${CANAM_GEM_srf_aux} -d ${TASK_OUTPUT}/analysis.fst -i << EOF
+ desire(-1,[${srf_aux_fields}])
  end
 EOF
 
@@ -197,12 +222,14 @@ ${TASK_BIN}/editfst -s ${CANAM_GEM_oxidants_file} -d ${TASK_OUTPUT}/canam_gem_cl
  end
 EOF
 
-#Then extract other climatologies from the old (T63-resolution) "CLIM" file
-${TASK_BIN}/editfst -s ${CANAM_GEM_clim_file} -d ${TASK_OUTPUT}/canam_gem_climato.fst -i << EOF
- desire(-1,['O3CL','LGT1'])
- desire(-1,['^^','>>','^>','!!'])
+#Add lightning climatologies from the auxilliary surface forcing file
+if [ "${agcm_classic}" == ".false." ] ; then
+  ${TASK_BIN}/editfst -s ${CANAM_GEM_srf_aux} -d ${TASK_OUTPUT}/canam_gem_climato.fst -i << EOF
+ desire(-1,['LGT1'])
+ desire(-1,['^^','>>','^>'])
  end
 EOF
+fi
 
 # Prepare lateral boundary conditions for RCM
 if [ -L ${TASK_INPUT}/canam_gem_bc_dir ]; then

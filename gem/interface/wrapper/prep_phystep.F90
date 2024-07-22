@@ -131,14 +131,34 @@
       end if
 
       ! Add land cover fractions to the physics input list
-      if (lndcvrmod == 12345) then
-         incfg_S = '(prep_phystep) Adding land cover fractions to the input list'
-         if (mynode == 0) write(*, *) trim(incfg_S)
-         freq_S = 'freq=hour,0,24; '
-         incfg_S = 'search=MINPUT; hinterp=linear; tinterp=next; levels= 1,9;'
-         istat = min(inputio_add(inputobj%cfg, 'in=FRAC; ' // trim(freq_S) // trim(incfg_S)), istat)
+      incfg_S = '(prep_phystep) Adding land cover fractions to the input list'
+      if (mynode == 0) write(*, *) trim(incfg_S)
+      incfg_S = 'search=MINPUT; hinterp=near; levels= 1,9;'
+      if (options%agcm_classic) then
+         write(freq_S, '("freq=",i0,"; ")') F_stepcount
+         if (lndcvrmod == 12345) then
+            istat = min(inputio_add(inputobj%cfg, 'in=FRAC; ' // trim(freq_S) // &
+                                    & trim(incfg_S) // ' tinterp=any;'), istat)
+         end if
+      else
+         if (lndcvrmod == 12345) then
+            freq_S = 'freq=hour,0,24; '
+             istat = min(inputio_add(inputobj%cfg, 'in=FRAC; ' // trim(freq_S) // &
+                                   & trim(incfg_S) // ' tinterp=next;'), istat)
+         end if
+         freq_S = 'freq=0;'
       end if
+      istat = min(inputio_add(inputobj%cfg, 'in=FCNP; ' // trim(freq_S) // &
+                              & trim(incfg_S) // ' tinterp=any;'), istat)
 
+      ! Add population density data to the physics input list
+      if (options%agcm_classic) then
+         incfg_S = 'search=MINPUT; hinterp=near; tinterp=any;'
+         write(freq_S, '("freq=",i0,"; ")') F_stepcount
+         istat = min(inputio_add(inputobj%cfg, 'in=POPD; ' // trim(freq_S) // &
+                                 & trim(incfg_S)), istat)
+      end if
+      
       ! Add lake nudging input reference data to the physics input list
       if (options%relax_lake > 0) then
          incfg_S = '(prep_phystep) Adding lake nudging input reference fields to the input list'
@@ -171,9 +191,6 @@
    !
    !  * And, update ctem interpolation variables if have reach new
    !  * mid-month on final coupling step of day.
-
-!   if (first_call_L .or. (gmt == 0. .and. lndcvrmod == 12345 .and. &
-!                         iday == start_days_of_months(month)+14 )) then
    if (.not. options%agcm_classic) then
       if ((lndcvrmod == 12345) .or. first_call_L) then
          call getctemf_gem(c_clim_time, iyear, iday, lndcvryr2)

@@ -428,7 +428,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     ! Although drnrot is passed in, it isn't used. In class_ctem, drnrot is gathered
     ! to drngat but overwritten with ap_drngat (set in PHYS_PARM). 
     ! Here, drnrot is set to ap_drngat so that it will be gathered correctly by CLASSIC.
-    clr%drnrot  = ap_drngat                     !< real, dimension(:,:) : 
+    clr%drnrot  = 1.0 !ap_drngat                     !< real, dimension(:,:) : 
   
     clr%farerot(il1:il2,1:ntld)  = pa%farerot(il1:il2,1:ntld)    !< real, dimension(:,:) : fractional coverage of mosaic tile on modelled area 
   
@@ -544,7 +544,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     vrot%lygleafmasmax     = pa%lygleafmasmaxrot      !< real, dimension(:,:,:) :
     vrot%lyrootmassmax     = pa%lyrootmassmaxrot      !< real, dimension(:,:,:) :
     vrot%lystemmassmax     = pa%lystemmassmaxrot      !< real, dimension(:,:,:) :
-    vrot%ipeatland(il1:il2,:) = nint(pa%ipeatlandrot(il1:il2,:))    !< integer, dimension(:,:) :
     vrot%nbleafmas         = pa%nbleafmasrot          !< real, dimension(:,:,:) :
     vrot%ngleafmas_ns      = pa%ngleafmas_nsrot       !< real, dimension(:,:,:) :
     vrot%ngleafmas_s       = pa%ngleafmas_srot        !< real, dimension(:,:,:) :
@@ -558,7 +557,10 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     vrot%nstemmass_s       = pa%nstemmass_srot        !< real, dimension(:,:,:) :
     vrot%srplsmon          = pa%srplsmonrow           !< real, dimension(:) : 
     vrot%tcoldm            = pa%tcoldmrow             !< real, dimension(:) : 
-    vrot%twarmm            = pa%twarmmrow             !< real, dimension(:) : 
+    vrot%twarmm            = pa%twarmmrow             !< real, dimension(:) :
+    ! Set ipeatland to "0" for online CLASSIC
+!    vrot%ipeatland(il1:il2,:) = nint(pa%ipeatlandrot(il1:il2,:))    !< integer, dimension(:,:) :
+    vrot%ipeatland(il1:il2,:) = 0
   
     tracer%BLeafMassrot    = pa%tracBLeafMassrot      !< real, dimension(:,:,:) :   Tracer mass in the brown leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$
     tracer%GLeafMassrot    = pa%tracGLeafMassrot      !< real, dimension(:,:,:) :   Tracer mass in the green leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$
@@ -762,7 +764,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     clr%algdvrot = pa%algdvrot
     clr%algdnrot = pa%algdnrot
     clr%isndrot(il1:il2, :, :) = isndrot(il1:il2, :, :)
-    clr%igdrrot(il1:il2, :)    = igdrrot(il1:il2, :)  
+    clr%igdrrot(il1:il2, :)    = igdrrot(il1:il2, :)
 
     ! Set atmospheric trace gas concentrations
     vrot%ch4conc = rmch4

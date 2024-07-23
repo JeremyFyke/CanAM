@@ -132,7 +132,7 @@
   integer, dimension(ilg, ntld, ignd) :: lc_isndrot
   integer, dimension(ilg, ntld)       :: lc_igdrrot
 
-  integer :: il
+  integer :: il, i
   integer :: isnoalb
   integer :: nn
   !

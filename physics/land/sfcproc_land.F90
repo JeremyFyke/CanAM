@@ -250,11 +250,11 @@
 			   !vddprox, vdsfrox, phys_options%gas_chem)  
 			   
      ! [CW] debugging
-     do i=il1,il2
-       if (pa%embcrow(i) > 0.) then
-          write(*,*) 'pa%embcrow(i) in sfcproc_land after call to classic_interface is',pa%embcrow(i)
-       end if
-     end do			        
+    ! do i=il1,il2
+    !   if (pa%embcrow(i) > 0.) then
+    !      write(*,*) 'pa%embcrow(i) in sfcproc_land after call to classic_interface is',pa%embcrow(i)
+    !   end if
+    ! end do			        
 
   else
 

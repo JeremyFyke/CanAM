@@ -132,7 +132,7 @@
   integer, dimension(ilg, ntld, ignd) :: lc_isndrot
   integer, dimension(ilg, ntld)       :: lc_igdrrot
 
-  integer :: il, i
+  integer :: il
   integer :: isnoalb
   integer :: nn
   !
@@ -247,14 +247,7 @@
 			   ! For using online lightning and fire plume:
 			   phys_options%lightning, phys_options%ctem_fire, phys_options%cffeps_plume)
                            ! For gas-phase chemistry, not supported yet.
-			   !vddprox, vdsfrox, phys_options%gas_chem)  
-			   
-     ! [CW] debugging
-    ! do i=il1,il2
-    !   if (pa%embcrow(i) > 0.) then
-    !      write(*,*) 'pa%embcrow(i) in sfcproc_land after call to classic_interface is',pa%embcrow(i)
-    !   end if
-    ! end do			        
+			   !vddprox, vdsfrox, phys_options%gas_chem)       
 
   else
 

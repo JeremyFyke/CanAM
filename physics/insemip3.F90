@@ -324,6 +324,11 @@
 	
 	if(phys_options%ctem_fire) then
 	   x2demisf(il1:il2,ibco) = .8 * pa%embcrow(il1:il2) !  kgC/m2/sec 
+	   do il=il1,il2
+	     if (pa%embcrow(il)> 1.) then
+	       write(*,*) 'embcrow is unreasonably high in insemip3'
+	     end if
+	   end do
 	   x2demisf(il1:il2,ibcy) = .2 * pa%embcrow(il1:il2) !  
 	   x2demisf(il1:il2,ioco) = .5 * pa%emocrow(il1:il2) ! 
 	   x2demisf(il1:il2,iocy) = .5 * pa%emocrow(il1:il2) ! 	   

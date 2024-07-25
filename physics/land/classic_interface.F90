@@ -811,9 +811,9 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
 
     ! For fire emissions and energy used in atmosphere:
     ! add up the emissions across all mosaic tiles and all PFTs
-    pa%embcrow = 0.0 ! initialize
-    pa%emocrow = 0.0 
     if(switch_ctem_fire) then
+       pa%embcrow = 0.0 ! initialize
+       pa%emocrow = 0.0 
        do l=1,ictem    ! pfts
          do m=1,ntld    ! mosaic tiles
            do i=il1,il2
@@ -829,9 +829,10 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       end do
     end if
     
-    pa%fienrow = 0.0 ! initialize
-    pa%fabrow = 0.0
+
     if(switch_cffeps_plume) then
+      pa%fienrow = 0.0 ! initialize
+      pa%fabrow = 0.0
       pa%fienrow = vrot%fienrow
       pa%fabrow = vrot%fabrow  
     end if   

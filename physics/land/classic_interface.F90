@@ -819,6 +819,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
            do i=il1,il2
             if (pa%flndrow(i)>0.) then
                 farea=pa%farerot(i,m)/pa%flndrow(i)
+		write(*,*) 'farea is ',farea
             else
                 farea=0.
             end if

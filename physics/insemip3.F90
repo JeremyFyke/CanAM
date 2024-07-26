@@ -323,15 +323,17 @@
         x2demisk(il1:il2,ibcy) = .2 * pa%bstkrow(il1:il2)
 	
 	if(phys_options%ctem_fire) then
-	   x2demisf(il1:il2,ibco) = .8 * pa%embcrow(il1:il2) !  kgC/m2/sec 
-	   do il=il1,il2
-	     if (pa%embcrow(il)> 1.) then
-	       write(*,*) 'embcrow is unreasonably high in insemip3'
-	     end if
-	   end do
-	   x2demisf(il1:il2,ibcy) = .2 * pa%embcrow(il1:il2) !  
-	   x2demisf(il1:il2,ioco) = .5 * pa%emocrow(il1:il2) ! 
-	   x2demisf(il1:il2,iocy) = .5 * pa%emocrow(il1:il2) ! 	   
+	   if (phys_options%agcm_classic) then 
+	      x2demisf(il1:il2,ibco) = .8 * pa%embcrow(il1:il2) ! CLASSIC comes in kgC/m2/sec 
+	      x2demisf(il1:il2,ibcy) = .2 * pa%embcrow(il1:il2)   
+	      x2demisf(il1:il2,ioco) = .5 * pa%emocrow(il1:il2)  
+	      x2demisf(il1:il2,iocy) = .5 * pa%emocrow(il1:il2)  
+	    else
+	      x2demisf(il1:il2,ibco) = .8 * pa%embcrow(il1:il2)/1000. / 86400. ! CTEM comes in g/m2/day 
+	      x2demisf(il1:il2,ibcy) = .2 * pa%embcrow(il1:il2)/1000. / 86400.  
+	      x2demisf(il1:il2,ioco) = .5 * pa%emocrow(il1:il2)/1000. / 86400. 
+	      x2demisf(il1:il2,iocy) = .5 * pa%emocrow(il1:il2)/1000. / 86400. 
+	    end if	    	   
 	else   
            x2demisf(il1:il2,ibco) = .8 * pa%bfirrow(il1:il2) ! f for wildfire emissions
            x2demisf(il1:il2,ibcy) = .2 * pa%bfirrow(il1:il2) ! f for wildfire emissions

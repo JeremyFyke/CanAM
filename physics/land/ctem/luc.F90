@@ -185,7 +185,7 @@ subroutine    luc(icc,      ilg,      il1,       il2, &
   !
   data zero/1.0e-20/
   !
-  data tolrnce1/1.0e-18/    ! 32-bit fraction sum tolerance
+  data tolrnce1/1.0e-10/    ! 32-bit fraction sum tolerance
   data tolrnce2/1.0e-03/    ! 32-bit relative tolerance of c balance
   !
   data km2tom2/1.0e+06/ ! changes from km2 to m2

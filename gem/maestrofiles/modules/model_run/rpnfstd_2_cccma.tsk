@@ -307,7 +307,7 @@ EOF
 
 workdir=$(pwd)
 
-uxxx=ma
+uxxx=mc
 
 grdtyp=$(${TASK_BIN}/rpy.nml_get -f ${TASK_INPUT}/gem_settings -n grid Grd_typ_s)
 

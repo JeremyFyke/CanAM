@@ -48,13 +48,13 @@ else
   spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_suffix_list="gp "
 fi
 diag_suffix_list=${spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_suffix_list:='gp'}
-uxxx=ma; diag_uxxx=da
+uxxx=mc; diag_uxxx=dc
 
 # mts_uxxx is used by spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx to determine the prefix
 # of the output time series files
 spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_out_uxxx=''
-spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_mts_uxxx=sa
-mts_uxxx=${spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_mts_uxxx:='sa'}
+spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_mts_uxxx=sc
+mts_uxxx=${spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_mts_uxxx:='sc'}
 
 # spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_vars may be used to extract a subset of the variables
 # found in the input files. If set, spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_vars must be a whitespace

@@ -13,7 +13,7 @@ RUNCYCLE_end_date=${run_stop_time}${RUNCYCLE_start_month}
 
 if [[ ${RUNCYCLE_end_date} = ${RUNCYCLE_current_date} && "${CANAM_GEM_mode}" = "GCM" ]] ; then
 
-  pool_uxxx=pa
+  pool_uxxx=pc
   run=${runid}
   USER=${CANESM_user}
   JOBNAME=${runid}

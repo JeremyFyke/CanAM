@@ -54,7 +54,7 @@ fi
 echo chunk_size=$chunk_size
 
 year=${runyear}
-diag_uxxx=da
+diag_uxxx=dc
 diagpath=${DATAPATH}
 plid="$(printf "%10.2f" $plid)" # 10-character plid
 

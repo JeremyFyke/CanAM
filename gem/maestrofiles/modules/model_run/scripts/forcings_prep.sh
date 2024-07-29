@@ -27,8 +27,6 @@ if [ "${CANESM_mode}" == "AMIP" ] ; then
   amip_bc_fields='GT,SIC,SICN'
 fi
 
-modelyear_prev=$(( modelyear - 1 ))
-
 monthdates=(121600000000 011600000000 021412000000 031600000000 041512000000 051600000000 061512000000 071600000000 081600000000 091512000000 101600000000 111512000000 121600000000 011600000000)
 
 for transients in su_emis bc_emis oc_emis oz_conc vtau ${amip_bc} ; do
@@ -77,18 +75,22 @@ for transients in su_emis bc_emis oc_emis oz_conc vtau ${amip_bc} ; do
    transients_mode=${transients_mode#-}
    if [ ${transients_mode} -le 1000 ] ; then
       refyear=${modelyear}
-      refyear_is_modelyear=1
+      # Limit the reference years to the input data years of availability
+      if [ ${modelyear} -gt 2014 ] ; then
+         refyear=2014
+      fi
+      if [ ${modelyear} -lt 1850 ] ; then
+         refyear=1850
+      fi
    else
       refyear=$(echo $((10#${transients_mode})) | cut -c1-4)
-      refyear_is_modelyear=0
-   fi
-   if [ ${modelyear} -gt 2014 ] ; then
-      refyear=2014
-   fi
-   if [ ${modelyear} -lt 1850 ] ; then
-      refyear=1850
    fi
 
+   refyear_is_modelyear=0
+   if [ ${modelyear} == ${refyear} ] ; then
+      refyear_is_modelyear=1
+   fi
+   
    drefyear=$(printf "%04d" ${refyear})
    if [ "${transients}" == "gt_sic_sicn" ] ; then
       amipdata_file=$(echo ${input_en_dir}/*${drefyear}* | xargs -n 1 basename)
@@ -112,7 +114,6 @@ for transients in su_emis bc_emis oc_emis oz_conc vtau ${amip_bc} ; do
    drefyear_prev=$(printf "%04d" ${refyear_prev})
    dmodelyear=$(printf "%04d" ${modelyear})
    refdatetime0=$(echo ${drefyear_prev}${monthdates[0]})
-   #modeldatetime+=( $(echo ${modelyear_prev}${monthdates[0]}) )
    modeldatetime0=$(echo ${dmodelyear}"010100")
    refdatetime+=( ${refdatetime0} )
    modeldatetime+=( ${modeldatetime0} )

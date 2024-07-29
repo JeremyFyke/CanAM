@@ -775,6 +775,11 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     if(switch_lightning) then
        vrot%elcgrow = pa%elcgrow 
     end if    
+  
+    if (switch_ctem_fire) then
+       vrot%emit_bc = 0.0
+       vrot%emit_oc = 0.0
+    end if
     
     if (ncount == nday) then
        vrot%nppveg(il1:il2,1:ntld,:) = pa%nppvegrot(il1:il2,1:ntld,:)
@@ -808,34 +813,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     pa%mvrot   = clr%cmairot 
     pa%tavrot  = clr%tacrot  
     pa%qavrot  = clr%qacrot 
-
-    ! For fire emissions and energy used in atmosphere:
-    ! add up the emissions across all mosaic tiles and all PFTs
-    if(switch_ctem_fire) then
-       pa%embcrow = 0.0 ! initialize
-       pa%emocrow = 0.0 
-       do l=1,ictem    ! pfts
-         do m=1,ntld    ! mosaic tiles
-           do i=il1,il2
-            if (pa%flndrow(i)>0.) then
-                farea=pa%farerot(i,m)/pa%flndrow(i)
-            else
-                farea=0.
-            end if
-             pa%embcrow(i) = pa%embcrow(i) + vrot%emit_bc(i,m,l) * farea * vrot%fcancmx(i,m,l)
-             pa%emocrow(i) = pa%emocrow(i) + vrot%emit_oc(i,m,l) * farea * vrot%fcancmx(i,m,l)
-          end do
-        end do
-      end do
-    end if
-    
-
-    if(switch_cffeps_plume) then
-      pa%fienrow = 0.0 ! initialize
-      pa%fabrow = 0.0
-      pa%fienrow = vrot%fienrow
-      pa%fabrow = vrot%fabrow  
-    end if   
 
     pa%anrot(il1:il2,1:ntld)   = clr%albsrot(il1:il2,1:ntld) 
     pa%tnrot(il1:il2,1:ntld)   = clr%tsnorot(il1:il2,1:ntld) 
@@ -1041,6 +1018,34 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     !---------------------------------------------------------------
   
     if (ncount == nday) then
+
+      ! For fire emissions and energy used in atmosphere:
+      ! add up the emissions across all mosaic tiles and all PFTs
+      if(switch_ctem_fire) then
+         pa%embcrow = 0.0 ! initialize
+         pa%emocrow = 0.0 
+         do l=1,ictem    ! pfts
+           do m=1,ntld    ! mosaic tiles
+             do i=il1,il2
+              if (pa%flndrow(i)>0.) then
+                  farea=pa%farerot(i,m)/pa%flndrow(i)
+              else
+                  farea=0.
+              end if
+               pa%embcrow(i) = pa%embcrow(i) + vrot%emit_bc(i,m,l) * farea * vrot%fcancmx(i,m,l)
+               pa%emocrow(i) = pa%emocrow(i) + vrot%emit_oc(i,m,l) * farea * vrot%fcancmx(i,m,l)
+            end do
+          end do
+        end do
+      end if
+    
+
+      if(switch_cffeps_plume) then
+        pa%fienrow = 0.0 ! initialize
+        pa%fabrow = 0.0
+        pa%fienrow = vrot%fienrow
+        pa%fabrow = vrot%fabrow  
+      end if   
 
       ! FLAG: these need to be mapped.
       !cfnlgat=0.  ; cfnsgat=0.  ; cfnrgat=0. ; ch4ngat=0.  ; cw2dgat=0. 

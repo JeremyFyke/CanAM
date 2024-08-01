@@ -78,6 +78,9 @@ ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml tracer_config/moistc=\'
 ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml tracer_config/itrvarc=\'"${itrvarc}"\'
 ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml tracer_config/sref=${sref}
 
+# Spectral nudging configurations (if set)
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml spn/Spn_freq=${spn_freq:--1.0}
+
 eval $(${TASK_BIN}/rpy.nml_get -f ${TASK_WORK}/gem_settings.nml -n step Fcst_start_S -k)
 Fcst_start_S=${Fcst_start_S:-'0'}
 start_dt=$(${TASK_BIN}/r.date -V ${SEQ_DATE} +${Fcst_start_S})
@@ -246,7 +249,8 @@ if [ -L ${TASK_INPUT}/canam_gem_bc_dir ]; then
          yyyy=${modelyear}
       fi
       # Get the last day of the month (First day of the month + 1 month - 1 day)
-      mnt_end=$(date -d "$mnt/1 + 1 month - 1 day" "+%d")
+      # Add 2023 to ensure no-leap year calendar
+      mnt_end=$(date -d "2023/$mnt/1 + 1 month - 1 day" "+%d")
       yyyymm=$(printf "%04d%02d" ${yyyy} ${mnt})
 
       # GEM setup requires the boundary condition input for the next Fcst_nesdt after last day of RUNCYCLE

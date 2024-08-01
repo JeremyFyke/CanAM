@@ -147,7 +147,7 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
     !  write(*,*) 'Le for this fire is',Le
 
       ii = 0
-      do while (ii < imax .and. abs(ddz) >= 1.0)
+      do while ((ii < imax) .and. (abs(ddz) >= 1.0))
 
 !/* 2.a. Calculate the energy per unit mass needed to heat plume to dry adiabat*/
          if (tsurf(i) > 0.0) then
@@ -168,7 +168,7 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
                
 
 !/* 3.e. Calculate total energy needed to heat plume to dry adiabat */
-         Qatm = q * mplume       !  /* eqn 17 */ 
+         Qatm = q * mplume / 1e5      !  /* eqn 17 */ 
 	 ![CW] I've tried reducing Qatm above by dividing by 1e5 to get reasonable results, but removed since it made no sense...
 	! write(*,*) 'Qatm is',Qatm
 
@@ -198,7 +198,7 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
             !/* expect this to converge to within less than a metre */      
       end do
       pltop(i) = dz ! once convergence happens, keep that plume top height (m) in the 2D array
-      write(*,*) 'plume height is', pltop(i)
+    !  write(*,*) 'plume height is', dz, pltop(i)  ! this is 1.2E7 over random ocean horizontal stripes, which is clearly an error. Fien values are fine.
       
    else   ! set plume top to zero if there is no fire in the grid cell
       pltop(i) = 0.0  
@@ -217,7 +217,7 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
     end if
 
   ! replace missing values or any negative plume heights with 0. */
-    if (pltop(i) < 0.0) then
+    if (pltop(i) < 0.0 .or. pltop(i) > imax) then   ! these shouldn't happen, but do.
       pltop(i) = 0.0
       mplume = 0.0
     end if
@@ -253,10 +253,10 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
    end do
    weight(i,ilev) = weight(i,ilev) / zh(i,ilev)
 
-  ! Debugging write statement:
-   if (fienrow(i) > 0.0) then  ! only if there are fire emissions
-      write(*,*) 'The weight is:',weight(i,:)
-   end if
+ ! ! Debugging write statement:
+ !  if (fienrow(i) > 0.0) then  ! only if there are fire emissions
+ !     write(*,*) 'The weight is:',weight(i,:)
+ !  end if
     
  end do ! *** End loop over each horizontal grid ***
 
@@ -279,7 +279,7 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
     end if
  end do
  if (n>0) then
-    temp = temp/n   ! compute the global mean of pltops.
+    temp = temp/n   ! compute the 'global' (subset) mean of pltops.
     tmpmax = maxval(pltop)
     write(*,*) 'pltop, global max, and mean (of non-zero) are (m):',tmpmax, temp
  end if

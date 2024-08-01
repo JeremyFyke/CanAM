@@ -429,7 +429,9 @@
         if(phys_options%cffeps_plume) then
 	   ! save fire plume top output for diagnostics
            pa%plhrow(:) = 0.0 ! initialize
-	   pa%plhrow(:) = pa%plhrow(:) + pltop(:) * saverad
+           do il = il1, il2
+	      pa%plhrow(il) = pa%plhrow(il) + pltop(il) * saverad
+	   end do
 	end if
               
         ! Half of the terpene emissions forms new particles near emission 

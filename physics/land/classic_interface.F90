@@ -206,7 +206,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   !real :: ch4ngat(ilgm) !< Grid-averaged wetland methane emissions based on npp using specified wetlands
   !real :: cw2dgat(ilgm) !< Grid-averaged wetland methane emissions based on npp
   
-  real :: fcolgat(ilgm)
+  real :: fcolgat(ilgm)  !< carbon flux over land
   
   ! =================================================================================
   !     * CLASSIC local variables
@@ -1019,6 +1019,9 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   
     if (ncount == nday) then
 
+      !savectm=savebeg
+      savectm=1.
+
       ! For fire emissions and energy used in atmosphere:
       ! add up the emissions across all mosaic tiles and all PFTs
       if(switch_ctem_fire) then
@@ -1032,19 +1035,20 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
               else
                   farea=0.
               end if
-               pa%embcrow(i) = pa%embcrow(i) + vrot%emit_bc(i,m,l) * farea * vrot%fcancmx(i,m,l)
-               pa%emocrow(i) = pa%emocrow(i) + vrot%emit_oc(i,m,l) * farea * vrot%fcancmx(i,m,l)
+               pa%embcrow(i) = pa%embcrow(i) + vrot%emit_bc(i,m,l) * farea * vrot%fcancmx(i,m,l)*savectm
+               pa%emocrow(i) = pa%emocrow(i) + vrot%emit_oc(i,m,l) * farea * vrot%fcancmx(i,m,l)*savectm
             end do
           end do
         end do
       end if
-    
 
       if(switch_cffeps_plume) then
         pa%fienrow = 0.0 ! initialize
         pa%fabrow = 0.0
-        pa%fienrow = vrot%fienrow
-        pa%fabrow = vrot%fabrow  
+        do i=il1,il2
+	  pa%fienrow(i) = pa%fienrow(i) + vrot%fienrow(i)*savectm  ! *farea?
+          pa%fabrow(i) = pa%fabrow(i) + vrot%fabrow(i)*savectm
+	end do  
       end if   
 
       ! FLAG: these need to be mapped.
@@ -1094,8 +1098,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       !   * day, so savectm=1. if we change this later to calculate and
       !   * save every timestep, we need to change to savectm=savebeg.
       !
-      !savectm=savebeg
-      savectm=1.
       !
       do k=1,nml
       !

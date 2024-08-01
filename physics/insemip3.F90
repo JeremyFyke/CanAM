@@ -316,10 +316,10 @@
         x2demisk(il1:il2,iocy) = .5 * pa%ostkrow(il1:il2)
 !
         x2demisa(il1:il2,ibco) = .8 * pa%bairrow(il1:il2)
-        x2demiss(il1:il2,ibco) = .8 * pa%bsfcrow(il1:il2)
+        x2demiss(il1:il2,ibco) = .8 * pa%bsfcrow(il1:il2) ! this includes grass fires too (+ anthro)
         x2demisk(il1:il2,ibco) = .8 * pa%bstkrow(il1:il2)
         x2demisa(il1:il2,ibcy) = .2 * pa%bairrow(il1:il2)
-        x2demiss(il1:il2,ibcy) = .2 * pa%bsfcrow(il1:il2)
+        x2demiss(il1:il2,ibcy) = .2 * pa%bsfcrow(il1:il2) ! this includes grass fires too (+ anthro)
         x2demisk(il1:il2,ibcy) = .2 * pa%bstkrow(il1:il2)
 	
 	if(phys_options%ctem_fire) then
@@ -335,7 +335,7 @@
 	      x2demisf(il1:il2,iocy) = .5 * pa%emocrow(il1:il2)/1000. / 86400. 
 	    end if	    	   
 	else   
-           x2demisf(il1:il2,ibco) = .8 * pa%bfirrow(il1:il2) ! f for wildfire emissions
+           x2demisf(il1:il2,ibco) = .8 * pa%bfirrow(il1:il2) ! f for wildfire emissions (doesn't include bsfc - for savana fires)
            x2demisf(il1:il2,ibcy) = .2 * pa%bfirrow(il1:il2) ! f for wildfire emissions
            x2demisf(il1:il2,ioco) = .5 * pa%ofirrow(il1:il2) ! f for wildfire emissions
            x2demisf(il1:il2,iocy) = .5 * pa%ofirrow(il1:il2) ! f for wildfire emissions
@@ -427,7 +427,8 @@
 		     pa%fienrow, pa%fabrow,zh,ph,shj,pltop)
      
         if(phys_options%cffeps_plume) then
-           ! save fire plume top output for diagnostics
+	   ! save fire plume top output for diagnostics
+           pa%plhrow(:) = 0.0 ! initialize
 	   pa%plhrow(:) = pa%plhrow(:) + pltop(:) * saverad
 	end if
               

@@ -134,6 +134,7 @@ subroutine xttemi2(xemis, x2demisa, x2demiss, x2demisk, x2demisf, &
 	 end do
        end do
      end do
+ 
   ! [CW] ... from FBBC from input file
   else
     do k = 1,levwf

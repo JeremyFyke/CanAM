@@ -45,7 +45,7 @@ if [ $agcm_diag_parallel -eq 1 ] ; then
   fi
 
   # Limit the chuck size to maximum of 3 months for the RCM because of large memory requirements.
-  if [[ "${CANAM_GEM_mode}" = "RCM" && $chunk_size -gt 3 ]] ; then
+  if [[ "${CANAM_mode}" = "RCM" && $chunk_size -gt 3 ]] ; then
      chunk_size=3
   fi
 else
@@ -118,7 +118,7 @@ npg="    2"; ncx="    2"; ncy="    2";
 #canesm_diag_decks="delmodinfo.sh gpintstat2.sh gsstats7.sh xstats5.sh xtrachem.sh xtraconv2.sh effrdsrbc1.sh aodpth_volc1.sh lakestats.sh sfctile.sh xtradust_bulk.sh tmstats.sh daily_cmip6.sh epflux_cmip6.sh gwdiag_cmip6.sh cosp4_monthly.sh radprof_radforce_cmip6.sh cldmic2.sh rhs_cmip6.sh cleanall.sh"
 pam_opt=${pam:-.false.}
 canesm_diag_decks="delmodinfo.sh gpintstat2.sh gsstats7.sh xstats5.sh"
-if [[ "${CANESM_mode}" = "RCM" ]] ; then
+if [[ "${CANAM_mode}" = "RCM" ]] ; then
   canesm_diag_decks="${canesm_diag_decks} daily_cordex.sh hourly_cordex.sh"
 else
   canesm_diag_decks="${canesm_diag_decks} xtrachem.sh xtraconv2.sh"

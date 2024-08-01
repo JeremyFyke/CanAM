@@ -36,6 +36,7 @@
            OFSG,HSEA,WSNO,ZPND,GA,GFLX,HBL,ILMO,PET,ROFB,ROFS,UE,WTAB,
            LFLX,VIXX,XFXX,XKXX,XLXX]                                       , grid, 1, levels, 1, steps, 2, accum)
 
- sortie_p([PWM,VMXX,VFXX,VHXX,VTXX]                                        , grid, 1, levels, 1, steps, 5, accum)
+ sortie_p([PWM,VMXX]                                                       , grid, 1, levels, 1, steps, 5, accum)
+ sortie_p([VSXX]                                                           , grid, 1, levels, 1, steps, 5)
 
 

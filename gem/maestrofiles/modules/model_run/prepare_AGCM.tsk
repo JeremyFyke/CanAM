@@ -79,7 +79,7 @@ ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml tracer_config/itrvarc=\
 ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml tracer_config/sref=${sref}
 
 # Spectral nudging configurations (if set)
-${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml spn/Spn_freq=${spn_freq:--1.0}
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml spn/Spn_freq=${spn_freq:--1}
 
 eval $(${TASK_BIN}/rpy.nml_get -f ${TASK_WORK}/gem_settings.nml -n step Fcst_start_S -k)
 Fcst_start_S=${Fcst_start_S:-'0'}

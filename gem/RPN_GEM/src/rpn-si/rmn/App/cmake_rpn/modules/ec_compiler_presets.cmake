@@ -25,7 +25,7 @@ if (EC_INIT_DONE LESS 2)
     if(${EC_ARCH} MATCHES "/")
       set(COMPILER_PRESET_PATH "ECCC/$ENV{EC_ARCH}")
     else()
-      message(WARNING "(EC) Looks like no compiler is loaded!")
+      message(WARNING "(EC) WARNING: Looks like no compiler is loaded!")
       if("C" IN_LIST languages)
         string(TOLOWER ${CMAKE_C_COMPILER_ID} compName)
       elseif("Fortran" IN_LIST languages)
@@ -49,6 +49,9 @@ if (EC_INIT_DONE LESS 2)
   # TODO: Fix code and enable C99
   #set(CMAKE_C_STANDARD 99)
   #set(CMAKE_C_EXTENSIONS OFF)
+
+  # set EXTRA_CHECKS option
+  option(EXTRA_CHECKS "Compile with extra debug flags" OFF)
 
   include("ec_compiler_presets/${COMPILER_PRESET_PATH}")
   unset(languages)

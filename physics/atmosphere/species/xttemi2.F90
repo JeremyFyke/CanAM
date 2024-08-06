@@ -3,43 +3,41 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine xttemi2(xemis, x2demisa, x2demiss, x2demisk, x2demisf, &
-                   fbbcrow, fairrow, pressg, dshj, zf, zfs, ztmst, zair, &
-                   levwf, levair, il1, il2, ilg, ilev, ntrac)
+subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, &
+                   zair, levwf, levair, il1, il2, ilg, ilev, ntrac)
   use phys_consts, only : grav
+  use agcm_types_mod,   only: phys_arrays_type
+  use agcm_types_mod,   only: phys_options
+
   implicit none
-  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
-  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: levair      !< Number of vertical layers for aircraft emissions input data \f$[unitless]\f$
-  integer, intent(in) :: levwf      !< Number of vertical layers for wildfire emissions input data \f$[unitless]\f$
-  integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
-  real, intent(in) :: ztmst
+  integer, intent(in) :: levair   !< Number of vertical layers for aircraft emissions input data \f$[unitless]\f$
+  integer, intent(in) :: levwf    !< Number of vertical layers for wildfire emissions input data \f$[unitless]\f$
+  integer, intent(in) :: ntrac    !< Total number of tracers in atmospheric model \f$[unitless]\f$
   !
-  real, intent(in), dimension(levair) :: zair  !< Reference heights for aircraft emissions \f$[m]\f$
-  real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
+  type(phys_arrays_type), intent(inout) :: pa
+  !
+  real, intent(in) :: ztmst
+  real, intent(in), dimension(ilg) :: pressg       !< Surface pressure \f$[Pa]\f$
   real, intent(in), dimension(ilg,ilev)  :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
-  real, intent(in), dimension(ilg,ilev)  :: zf !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev + 1) :: zfs !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,levwf) :: fbbcrow !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,levair) :: fairrow !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntrac) :: x2demisa !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntrac) :: x2demiss !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntrac) :: x2demisk !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ntrac) :: x2demisf !< Variable description\f$[units]\f$
-  real, intent(out), dimension(ilg,ilev,ntrac) :: xemis !< Variable description\f$[units]\f$
+  real, intent(in), dimension(levair) :: zair      !< Reference heights for aircraft emissions \f$[m]\f$
+  real, intent(in), dimension(ilg,ilev)  :: zf     !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev + 1) :: zfs    !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev,ntrac) :: xemis !< Output aerosol emission variable \f$[units]\f$
+  !
   !==================================================================
   ! physical (adjustable) parameters
   !
-  !      integer, dimension(2000) ::  llow,lhgh
+  !  related to wildfire emission injection height
   real, dimension(6), parameter :: zwf = [100., 500., 1000., 2000., 3000., 6000.]
   !
   !==================================================================
   !
   real :: dul
   real :: dz
-  real :: emitmp
   real :: fact
   integer :: il
   integer :: k
@@ -50,8 +48,19 @@ subroutine xttemi2(xemis, x2demisa, x2demiss, x2demisk, x2demisf, &
   real :: wgt
   real :: zmax
   real :: zmin
+  real :: fbco
+  real :: fbcy
+  real :: foco
+  real :: focy
+  real :: fso2
   integer, dimension(ilg) :: llow
   integer, dimension(ilg) :: lhgh
+  real, dimension(ilg,3) :: tmpemi !< tmp array to hold integrated bc, oc, so2 emis
+  real, dimension(ilg,ntrac) :: x2demiss !< 2d emissions: surface sources
+  real, dimension(ilg,ntrac) :: x2demisk !< 2d emissions: stack emissions
+  real, dimension(ilg,ntrac) :: x2demisa !< 2d emissions: aviation
+  real, dimension(ilg,ntrac) :: x2demisf !< 2d emissions: elevated fires
+
   !
   !-------------------------------------------------------------------
   !     * check dimensions.
@@ -59,37 +68,124 @@ subroutine xttemi2(xemis, x2demisa, x2demiss, x2demisk, x2demisf, &
   if (levwf  /= 6) call xit("xttemi2", - 1)
   if (levair /= 25) call xit("xttemi2", - 2)
   !
-  !-------------------------------------------------------------------
-  !     * surface emissions. insert 2d emissions into first model layer
-  !     * above ground.
+  !==================================================================
   !
+  !     * the bulk scheme groups aerosol emissions into 4 categories: 
+  !
+  !       SFC: anthro + bioburn surface emissions, injected in 1st model layer
+  !       STK: anthro stack emissions, injected between 100-300m
+  !       AVI: aviation emissions, injected in 3D according to FAIR
+  !       FIR: biomass burning emissions that get injected in 3D 
+  !            according to FBBC (climatological plume heights)
+  !
+  !      start by grouping the input emission sectors into those 4 categories
+  !      in vars x2demiss, x2demisk, x2demisa, x2demisf respectively 
+  !      in case we want to output these variables (ie if phys_options%emists)
+  !
+  !      then inject these emissions into the appropriate levels in xemis
+  !
+
+  ! initialize arrays
+  
+  x2demiss(il1:il2,:) = 0.
+  x2demisk(il1:il2,:) = 0.
+  x2demisa(il1:il2,:) = 0.
+  x2demisf(il1:il2,:) = 0.
+
+  ! BC and OC emissions get divided between hydrophyobic and hydrophilic tracers
+  !     ibco/ibcy get 80%/20% of BC emissions
+  !     ioco/iocy get 50%/50% of OC emissions
+  !     iso2 gets 100% of SO2 emissions
+  
+  fbco = 0.8
+  fbcy = 0.2
+  foco = 0.5
+  focy = 0.5
+  fso2 = 1.0
+
+ !---------------------------------------------------------------------
+ !     * surface emissions
+ !
+
+  ! combine input emission sectors to calcuate surface emissions
+  tmpemi(il1:il2,:) = 0.
+  tmpemi(il1:il2,:) = tmpemi(il1:il2,:)   & 
+                    + pa%eagr(il1:il2,:)  & ! anthro S0 (agriculture)
+                    + pa%eind(il1:il2,:) * 0.5 & ! anthro	S2 (industrial)
+                    + pa%etra(il1:il2,:)  & ! anthro S3 (transportation)
+                    + pa%eres(il1:il2,:)  & ! anthro S4 (residential, commercial, other)
+                    + pa%eslv(il1:il2,:)  & ! anthro S5 (solvents)
+                    + pa%ewst(il1:il2,:)  & ! anthro S6 (waste)
+                    + pa%eshp(il1:il2,:)  & ! anthro S7 (intl shipping)
+                    + pa%esava(il1:il2,:) & ! bb savannah + grassland fires
+                    + pa%epeat(il1:il2,:) & ! bb peat fires
+                    + pa%eagri(il1:il2,:)   ! bb agri waste burning
+
+  ! distribute surface emissions amongst tracers
+  do n=1,ntrac
+    if (n==ibco) then 
+       x2demiss(il1:il2,n) = tmpemi(il1:il2,1) * fbco
+    else if (n==ibcy) then
+       x2demiss(il1:il2,n) = tmpemi(il1:il2,1) * fbcy
+    else if (n==iocy) then
+       x2demiss(il1:il2,n) = tmpemi(il1:il2,1) * foco
+    else if (n==iocy) then
+       x2demiss(il1:il2,n) = tmpemi(il1:il2,1) * focy
+    else if (n==iso2) then
+       x2demiss(il1:il2,n) = tmpemi(il1:il2,2) * fso2
+    end if
+  end do
+
+  ! use x2demiss to update xemis (inject into near-surface layer)
+  fact = ztmst * grav/(dshj(il,ilev) * pressg(il)) ! scale factor to convert units
   do n = 1,ntrac
     do il = il1,il2
-      fact = ztmst * grav/(dshj(il,ilev) * pressg(il))
-      xemis(il,ilev,n) = xemis(il,ilev,n) + fact * x2demiss(il,n)
+      xemis(il,ilev,n) = xemis(il,ilev,n) + x2demiss(il,n) * fact
     end do
   end do
-  !
-  !-------------------------------------------------------------------
-  !     * determine layer corresponding to stack emissions (100-300m).
-  !
+
+
+!-------------------------------------------------------------------
+!     * stack emissions
+!
+
+  ! combine input emission sectors to calcuate stack emissions
+  tmpemi(il1:il2,:) = 0.
+  tmpemi(il1:il2,:) = tmpemi(il1:il2,:)  & 
+                    + pa%eene(il1:il2,:) &     ! anthro S1 (energy)
+                    + pa%eind(il1:il2,:) * 0.5 ! anthro	S2 (industrial)
+
+  ! distribute stack emissions amongst tracers
+  do n=1,ntrac
+    if (n==ibco) then 
+       x2demisk(il1:il2,n) = tmpemi(il1:il2,1) * fbco
+    else if (n==ibcy) then
+       x2demisk(il1:il2,n) = tmpemi(il1:il2,1) * fbcy
+    else if (n==iocy) then
+       x2demisk(il1:il2,n) = tmpemi(il1:il2,2) * foco
+    else if (n==iocy) then
+       x2demisk(il1:il2,n) = tmpemi(il1:il2,2) * focy
+    else if (n==iso2) then
+       x2demisk(il1:il2,n) = tmpemi(il1:il2,3) * fso2
+    end if
+  end do
+
+  ! determine injection height (will be 100-300m)
   zmin = 100.
   zmax = 300.
   dz = zmax - zmin
   llow(il1:il2) = ilev
   lhgh(il1:il2) = ilev
+  ! determine possible min/max height in each column 
   do l = ilev,1, - 1
     do il = il1,il2
       if (zf(il,l) <= zmin) llow(il) = l
       if (zf(il,l) <= zmax) lhgh(il) = l
     end do
   end do
-  !
-  !     * stack emissions.
-  !
+  ! calculate weights for injection as a fn of height
   do l = 1,ilev
     do il = il1,il2
-      fact = ztmst * grav/(dshj(il,l) * pressg(il))
       if (l == llow(il) .and. l == lhgh(il) ) then
         wgt = 1.
       else if (l == lhgh(il) ) then
@@ -101,16 +197,112 @@ subroutine xttemi2(xemis, x2demisa, x2demiss, x2demisk, x2demisf, &
       else
         wgt = 0.
       end if
+      ! scale factor to convert units
+      fact = ztmst * grav/(dshj(il,l) * pressg(il)) 
+      ! use x2demisk to update xemis (distributed b/w llow and lhigh)
       do n = 1,ntrac
-        emitmp = x2demisk(il,n)
-        xemis(il,l,n) = xemis(il,l,n) + wgt * emitmp * fact
+        xemis(il,l,n) = xemis(il,l,n) + x2demisk(il,n) * wgt * fact
       end do
     end do
   end do
-  !
-  !-------------------------------------------------------------------
-  !     * wild fire emissions.
-  !
+
+
+!-------------------------------------------------------------------
+!     * aviation emissions.
+!
+
+  ! combine input emission sectors to calcuate aviation emissions
+  tmpemi(il1:il2,:) = 0.
+  tmpemi(il1:il2,:) = tmpemi(il1:il2,:) & 
+                    + pa%eavi(il1:il2,:) ! aviation (vertically integrated)
+
+  ! distribute aviation emissions amongst tracers
+  do n=1,ntrac
+    if (n==ibco) then 
+       x2demisa(il1:il2,n) = tmpemi(il1:il2,1) * fbco
+    else if (n==ibcy) then
+       x2demisa(il1:il2,n) = tmpemi(il1:il2,1) * fbcy
+    else if (n==iocy) then
+       x2demisa(il1:il2,n) = tmpemi(il1:il2,2) * foco
+    else if (n==iocy) then
+       x2demisa(il1:il2,n) = tmpemi(il1:il2,2) * focy
+    else if (n==iso2) then
+       x2demisa(il1:il2,n) = tmpemi(il1:il2,3) * fso2
+    end if
+  end do
+
+  ! determine vertical distribution of emissions
+  do k = 1,levair
+    ruh = zair(k)
+    if (k == 1) then
+      rlh = 0.
+    else
+      rlh = zair(k - 1)
+    end if
+    dul = ruh - rlh
+    !
+    llow(il1:il2) = ilev
+    lhgh(il1:il2) = ilev
+    !
+    do l = ilev + 1,1, - 1
+      do il = il1,il2
+        if (zfs(il,l) <= rlh)   llow(il) = l
+        if (zfs(il,l) <= ruh)   lhgh(il) = l
+      end do
+    end do
+    ! calculate injection weights
+    do l = 1,ilev
+      do il = il1,il2
+        if (l == llow(il) .and. l == lhgh(il) ) then
+          wgt = 1.
+        else if (l == lhgh(il) ) then
+          wgt = ( ruh - zfs(il,l) )/dul
+        else if (l > lhgh(il) .and. l < llow(il) .and. l > 1) then
+          wgt = (zfs(il,l - 1) - zfs(il,l))/dul
+        else if (l == llow(il) .and. l > 1) then
+          wgt = ( zfs(il,l - 1) - rlh)/dul
+        else
+          wgt = 0.
+        ! scale factor to convert units
+        fact = ztmst * grav/(dshj(il,l) * pressg(il))
+        end if
+        ! use x2demisa to update xemis (distributed b/w llow and lhigh)
+        do n = 1,ntrac
+          xemis(il,l,n) = xemis(il,l,n) + x2demisa(il,n) * pa%fairrow(il,k) * wgt * fact
+        end do
+      end do
+    end do
+  end do
+
+
+
+!-------------------------------------------------------------------
+!     * elevated wild fire emissions.
+!
+
+  ! combine input emission sectors to calcuate surface emissions
+  tmpemi(il1:il2,:) = 0.
+  tmpemi(il1:il2,:) = tmpemi(il1:il2,:)   & 
+                    + pa%eborf(il1:il2,:) & ! bb boreal forests
+                    + pa%etemf(il1:il2,:) & ! bb temperate forests
+                    + pa%edefo(il1:il2,:)   ! bb deforestation
+
+  ! distribute elevated fire emissions amongst tracers
+  do n=1,ntrac
+    if (n==ibco) then 
+       x2demisf(il1:il2,n) = tmpemi(il1:il2,1) * fbco
+    else if (n==ibcy) then
+       x2demisf(il1:il2,n) = tmpemi(il1:il2,1) * fbcy
+    else if (n==iocy) then
+       x2demisf(il1:il2,n) = tmpemi(il1:il2,2) * foco
+    else if (n==iocy) then
+       x2demisf(il1:il2,n) = tmpemi(il1:il2,2) * focy
+    else if (n==iso2) then
+       x2demisf(il1:il2,n) = tmpemi(il1:il2,3) * fso2
+    end if
+  end do
+
+  ! determine injection height
   do k = 1,levwf
     ruh = zwf(k)
     if (k == 1) then
@@ -119,8 +311,6 @@ subroutine xttemi2(xemis, x2demisa, x2demiss, x2demisk, x2demisf, &
       rlh = zwf(k - 1)
     end if
     dul = ruh - rlh
-    !
-    !       * determine layer corresponding to emissions.
     !
     llow(il1:il2) = ilev
     lhgh(il1:il2) = ilev
@@ -131,9 +321,9 @@ subroutine xttemi2(xemis, x2demisa, x2demiss, x2demisk, x2demisf, &
         if (zf(il,l) <= ruh)   lhgh(il) = l
       end do
     end do
+    ! calculate weights
     do l = 1,ilev
       do il = il1,il2
-        fact = ztmst * grav/(dshj(il,l) * pressg(il))
         if (l == llow(il) .and. l == lhgh(il) ) then
           wgt = 1.
         else if (l == lhgh(il) ) then
@@ -145,58 +335,17 @@ subroutine xttemi2(xemis, x2demisa, x2demiss, x2demisk, x2demisf, &
         else
           wgt = 0.
         end if
-        do n = 1,ntrac
-          emitmp = fbbcrow(il,k) * x2demisf(il,n)
-          xemis(il,l,n) = xemis(il,l,n) + wgt * emitmp * fact
-        end do
-      end do
-    end do
-  end do
-  !
-  !-------------------------------------------------------------------
-  !     * aircraft emissions.
-  !
-  do k = 1,levair
-    ruh = zair(k)
-    if (k == 1) then
-      rlh = 0.
-    else
-      rlh = zair(k - 1)
-    end if
-    dul = ruh - rlh
-    !
-    !       * determine layer corresponding to emissions.
-    !
-    llow(il1:il2) = ilev
-    lhgh(il1:il2) = ilev
-    !
-    do l = ilev + 1,1, - 1
-      do il = il1,il2
-        if (zfs(il,l) <= rlh)   llow(il) = l
-        if (zfs(il,l) <= ruh)   lhgh(il) = l
-      end do
-    end do
-    do l = 1,ilev
-      do il = il1,il2
+        ! scale factor to convert units
         fact = ztmst * grav/(dshj(il,l) * pressg(il))
-        if (l == llow(il) .and. l == lhgh(il) ) then
-          wgt = 1.
-        else if (l == lhgh(il) ) then
-          wgt = ( ruh - zfs(il,l) )/dul
-        else if (l > lhgh(il) .and. l < llow(il) .and. l > 1) then
-          wgt = (zfs(il,l - 1) - zfs(il,l))/dul
-        else if (l == llow(il) .and. l > 1) then
-          wgt = ( zfs(il,l - 1) - rlh)/dul
-        else
-          wgt = 0.
-        end if
+        ! use x2demisa to update xemis (distributed b/w llow and lhigh)
         do n = 1,ntrac
-          emitmp = fairrow(il,k) * x2demisa(il,n)
-          xemis(il,l,n) = xemis(il,l,n) + wgt * emitmp * fact
+          xemis(il,l,n) = xemis(il,l,n) + x2demisf(il,n) * pa%fbbcrow(il,k) * wgt * fact
         end do
       end do
     end do
   end do
+  
+  
   !
   return
 end subroutine xttemi2

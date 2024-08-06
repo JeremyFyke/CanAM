@@ -10,12 +10,12 @@
  public :: insemip3
 
  contains
- subroutine insemip3(pa, xrow, throw, qrow, hrow, pressg, zf, dp, depbrol,  &
-                     dshj, shj, shtj1, gtrowl, gtrowbs, ustarbs, snorowl, fcanrow, &
-                     docem1, docem2, docem3, docem4, dbcem1, dbcem2,               &
-                     dbcem3, dbcem4, dsuem1, dsuem2, dsuem3, dsuem4, ogpp,         &
-                     bsfrac, smfrac, fwatrow, fnrol, zspdso, zspdsbs, zsnm,        &
-                     iosic, iowat, irlic, iulak, radj,                             &
+ subroutine insemip3(pa, xrow, throw, qrow, hrow, pressg, zf, dp, depbrol,           &
+                     dshj, shj, shtj1, gtrowl, gtrowbs, ustarbs, snorowl, fcanrow,   &
+                     dbcem1, dbcem2, dbcem3, dbcem4, docem1, docem2, docem3, docem4, &
+                     dsuem1, dsuem2, dsuem3, dsuem4, ogpp,                           &
+                     bsfrac, smfrac, fwatrow, fnrol, zspdso, zspdsbs, zsnm,          &
+                     iosic, iowat, irlic, iulak, radj,                               &
                      sicn_crt, saverad, isbeg, kount, dtadv, il1, il2, ilg)
 !
 !     * jul 30, 2018 - m.lazare.     remove non-transient cpp if blocks.
@@ -37,15 +37,15 @@
 !     *                                xttemi2,xtewf4.
 !     * apr 27, 2010 - k.vonsalzen.  previous version insemi for gcm15i.
 !     * apply tracer emissions.
+!
   use agcm_types_mod,   only: phys_arrays_type
   use agcm_types_mod,   only: phys_options
   use agcm_types_mod,   only: phys_diag
   use psizes_19,        only: ilev, levair, levwf, ntrac, ican, ntld
   use phys_consts,      only: grav
   use tracers_info_mod, only: modl_tracers, ico2, iso2, ibco, ibcy,  ioco, iocy, co2_xsfxcorr
-  use sdemi,            only: sue1, sue2, sue3, sue4
+!
   implicit none
-
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
@@ -84,20 +84,21 @@
   real, intent(in)   , dimension(ilg)        :: zsnm !<
   real, intent(in)   , dimension(ilg)        :: smfrac !<
   real, intent(in)   , dimension(ilg)        :: shtj1   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
-
   real, intent(inout), dimension(ilg)      :: depbrol !<
   real, intent(out)  , dimension(ilg,ilev) :: ogpp !<
-  real, intent(out)  , dimension(ilg,ilev) :: docem1 !< Organic aerosol emission rate for open vegetation and biofuel burning \f$[kg/kg/sec]\f$
-  real, intent(out)  , dimension(ilg,ilev) :: docem2 !< Organic aerosol emission rate for fossil fuel burning \f$[kg/kg/sec]\f$
-  real, intent(out)  , dimension(ilg,ilev) :: docem3 !< Organic aerosol emission rate for aircraft \f$[kg/kg/sec]\f$
-  real, intent(out)  , dimension(ilg,ilev) :: docem4 !< Organic aerosol emission rate for shipping \f$[kg/kg/sec]\f$
+
+  ! PAM emission arrays
   real, intent(out)  , dimension(ilg,ilev) :: dbcem1 !< Black carbon emission rate for open vegetation and biofuel burning \f$[kg/kg/sec]\f$
   real, intent(out)  , dimension(ilg,ilev) :: dbcem2 !< Black carbon emission rate for fossil fuel burning \f$[kg/kg/sec]\f$
   real, intent(out)  , dimension(ilg,ilev) :: dbcem3 !< Black carbon emission rate for aircraft \f$[kg/kg/sec]\f$
   real, intent(out)  , dimension(ilg,ilev) :: dbcem4 !< Black carbon emission rate for shipping \f$[kg/kg/sec]\f$
+  real, intent(out)  , dimension(ilg,ilev) :: docem1 !< Organic aerosol emission rate for open vegetation and biofuel burning \f$[kg/kg/sec]\f$
+  real, intent(out)  , dimension(ilg,ilev) :: docem2 !< Organic aerosol emission rate for fossil fuel burning \f$[kg/kg/sec]\f$
+  real, intent(out)  , dimension(ilg,ilev) :: docem3 !< Organic aerosol emission rate for aircraft \f$[kg/kg/sec]\f$
+  real, intent(out)  , dimension(ilg,ilev) :: docem4 !< Organic aerosol emission rate for shipping \f$[kg/kg/sec]\f$
   real, intent(out)  , dimension(ilg,ilev) :: dsuem1 !< Ammonium sulphate emission rate for open vegetation and biofuel burning \f$[kg/kg/sec]\f$
-  real, intent(out)  , dimension(ilg,ilev) :: dsuem2 !<
-  real, intent(out)  , dimension(ilg,ilev) :: dsuem3 !< Ammonium git sulphate emission rate for aircraft \f$[kg/kg/sec]\f$
+  real, intent(out)  , dimension(ilg,ilev) :: dsuem2 !< Ammonium sulphate emission rate for fossil fuel burning \f$[kg/kg/sec]\f$
+  real, intent(out)  , dimension(ilg,ilev) :: dsuem3 !< Ammonium sulphate emission rate for aircraft \f$[kg/kg/sec]\f$
   real, intent(out)  , dimension(ilg,ilev) :: dsuem4 !< Ammonium sulphate emission rate for shipping \f$[kg/kg/sec]\f$
 
   ! Extra chemistry diagnostic ('xtrachem') local arrays
@@ -134,11 +135,6 @@
   real, dimension(ilg)            :: gtrowi !<
   real, dimension(ilg)            :: zsoi !<
   real, dimension(ilg)            :: zfor !<
-!
-  real, dimension(ilg,ntrac) :: x2demisa !<
-  real, dimension(ilg,ntrac) :: x2demiss !<
-  real, dimension(ilg,ntrac) :: x2demisk !<
-  real, dimension(ilg,ntrac) :: x2demisf !<
 
   ! Local variables for gas-phase chemistry, when it is turned on.
   real :: prx1, xmmrf
@@ -253,82 +249,22 @@
 !---------------------------------------------------------------------
 !     * initialization.
 !
+!  xemis (emissions) is mainly just used by the bulk scheme, 
+!  but with PAM we do use it to hold so2 emissions 
+!  (gas-phase SO2, the emissions that did not go into primary particles)
+! 
   xemis(il1:il2,:,:)=0.
 !
-  if (phys_options%pla .and. phys_options%pam) then
+!  The intialization of bulk- and PAM-specific emission fields 
+!  have been moved to the bulk- and PAM-specific emission modules
+!  xttemi2 and xttemip respectively
 !
-!     * initializations of pam emission fields.
-!
-     docem1(il1:il2,:) = 0.
-     docem2(il1:il2,:) = 0.
-     docem3(il1:il2,:) = 0.
-     docem4(il1:il2,:) = 0.
-     dbcem1(il1:il2,:) = 0.
-     dbcem2(il1:il2,:) = 0.
-     dbcem3(il1:il2,:) = 0.
-     dbcem4(il1:il2,:) = 0.
-     dsuem1(il1:il2,:) = 0.
-     dsuem2(il1:il2,:) = 0.
-     dsuem3(il1:il2,:) = 0.
-     dsuem4(il1:il2,:) = 0.
-     ogpp  (il1:il2,:) = 0.
-
-  !======================================================================
-  !     * primary particle emission efficiencies.
-  !
-     psuef1 = sue1%cnveff
-     psuef2 = sue2%cnveff
-     psuef3 = sue3%cnveff
-     psuef4 = sue4%cnveff
-  else
-     psuef1 = 0.
-     psuef2 = 0.
-     psuef3 = 0.
-     psuef4 = 0.
-  end if
-!
-  if (phys_options%emists) then
-     if (.not. phys_options%pla) then
-!
-!     * initialize 2d tracer emission arrays.
-!
-        x2demisa(il1:il2,:)=0.
-        x2demiss(il1:il2,:)=0.
-        x2demisk(il1:il2,:)=0.
-        x2demisf(il1:il2,:)=0.
-!
-!---------------------------------------------------------------------
-!     * fill 2d tracer emisssion arrays with interpolated results.
-!
-        x2demisa(il1:il2,iso2) = pa%sairrow(il1:il2)
-        x2demiss(il1:il2,iso2) = pa%ssfcrow(il1:il2)
-        x2demisk(il1:il2,iso2) = pa%sstkrow(il1:il2)
-        x2demisf(il1:il2,iso2) = pa%sfirrow(il1:il2)
-!
-        x2demisa(il1:il2,ioco) = .5 * pa%oairrow(il1:il2)
-        x2demiss(il1:il2,ioco) = .5 * pa%osfcrow(il1:il2)
-        x2demisk(il1:il2,ioco) = .5 * pa%ostkrow(il1:il2)
-        x2demisf(il1:il2,ioco) = .5 * pa%ofirrow(il1:il2)
-        x2demisa(il1:il2,iocy) = .5 * pa%oairrow(il1:il2)
-        x2demiss(il1:il2,iocy) = .5 * pa%osfcrow(il1:il2)
-        x2demisk(il1:il2,iocy) = .5 * pa%ostkrow(il1:il2)
-        x2demisf(il1:il2,iocy) = .5 * pa%ofirrow(il1:il2)
-!
-        x2demisa(il1:il2,ibco) = .8 * pa%bairrow(il1:il2)
-        x2demiss(il1:il2,ibco) = .8 * pa%bsfcrow(il1:il2)
-        x2demisk(il1:il2,ibco) = .8 * pa%bstkrow(il1:il2)
-        x2demisf(il1:il2,ibco) = .8 * pa%bfirrow(il1:il2)
-        x2demisa(il1:il2,ibcy) = .2 * pa%bairrow(il1:il2)
-        x2demiss(il1:il2,ibcy) = .2 * pa%bsfcrow(il1:il2)
-        x2demisk(il1:il2,ibcy) = .2 * pa%bstkrow(il1:il2)
-        x2demisf(il1:il2,ibcy) = .2 * pa%bfirrow(il1:il2)
-     end if
-  end if
-!
+! zsoi is related to soil (used in drydep6)
   do il = il1, il2
     zsoi(il)=merge(1., 0., pa%pcprol(il) > 0.)
     zfor(il)=fcanrow(il,1)+fcanrow(il,2)
   end do
+! zfs is related to aviation (used in xttemi2, xttemip)
   do jk = 1, ilev
      zfs(il1:il2, jk) = zf(il1:il2, jk) + pa%phisrow(il1:il2) / grav
   end do
@@ -392,19 +328,16 @@
         zair => zair_old
      end if
      if (.not. phys_options%pla) then
-        call xttemi2(xemis, x2demisa, x2demiss, x2demisk, x2demisf,        &
-                     pa%fbbcrow, pa%fairrow, pressg, dshj, zf, zfs, dtadv, &
+        call xttemi2(pa, xemis, pressg, dshj, zf, zfs, dtadv, &
                      zair, levwf, levair, il1, il2, ilg, ilev, ntrac)
      else
-        call xttemip(xemis, docem1, docem2, docem3, docem4, dbcem1,       &
-              dbcem2, dbcem3, dbcem4, dsuem1, dsuem2, dsuem3,             &
-              dsuem4, psuef1, psuef2, psuef3, psuef4,                     &
-              pa%sairrow, pa%ssfcrow, pa%sbiorow, pa%sshirow,             &
-              pa%sstkrow, pa%sfirrow, pa%bairrow, pa%bsfcrow, pa%bbiorow, &
-              pa%bshirow, pa%bstkrow, pa%bfirrow, pa%oairrow, pa%osfcrow, &
-              pa%obiorow, pa%oshirow, pa%ostkrow, pa%ofirrow, pa%fbbcrow, &
-              pa%fairrow, pressg, dshj, zf, zfs, dtadv, zair,             &
-              levwf, levair, iso2, il1, il2, ilg, ilev, ntrac)
+        call xttemip(pa, xemis, 
+                     dbcem1, dbcem2, dbcem3, dbcem4, &
+                     docem1, docem2, docem3, docem4, &
+                     dsuem1, dsuem2, dsuem3, dsuem4, &
+                     zair, levair, levwf,            &
+                     pressg, dshj, zf, zfs, dtadv,   &
+                     il1, il2, ilg, ilev, ntrac)
               
         ! Half of the terpene emissions forms new particles near emission 
         ! sources, the other half can condense onto existing aerosol.
@@ -419,22 +352,22 @@
   xrow(il1:il2,1:ilev,:) = xrow(il1:il2,1:ilev,:) + xemis(il1:il2,1:ilev,:)
   pa%xsfxrow(il1:il2,:)  = pa%xsfxrow(il1:il2,:) + xemis(il1:il2,ilev,:)
 !
-!     * diagnose emissions.
+!     * diagnose emissions. - need to update to new version
 !
-  if (phys_diag%xtrachem .and. phys_options%emists) then
-     pa%eaisrow(il1:il2)=pa%eaisrow(il1:il2)+pa%sairrow(il1:il2)*saverad
-     pa%esfsrow(il1:il2)=pa%esfsrow(il1:il2)+pa%ssfcrow(il1:il2)*saverad
-     pa%estsrow(il1:il2)=pa%estsrow(il1:il2)+pa%sstkrow(il1:il2)*saverad
-     pa%efisrow(il1:il2)=pa%efisrow(il1:il2)+pa%sfirrow(il1:il2)*saverad
-     pa%eaibrow(il1:il2)=pa%eaibrow(il1:il2)+pa%bairrow(il1:il2)*saverad
-     pa%esfbrow(il1:il2)=pa%esfbrow(il1:il2)+pa%bsfcrow(il1:il2)*saverad
-     pa%estbrow(il1:il2)=pa%estbrow(il1:il2)+pa%bstkrow(il1:il2)*saverad
-     pa%efibrow(il1:il2)=pa%efibrow(il1:il2)+pa%bfirrow(il1:il2)*saverad
-     pa%eaiorow(il1:il2)=pa%eaiorow(il1:il2)+pa%oairrow(il1:il2)*saverad
-     pa%esforow(il1:il2)=pa%esforow(il1:il2)+pa%osfcrow(il1:il2)*saverad
-     pa%estorow(il1:il2)=pa%estorow(il1:il2)+pa%ostkrow(il1:il2)*saverad
-     pa%efiorow(il1:il2)=pa%efiorow(il1:il2)+pa%ofirrow(il1:il2)*saverad
-  end if
+!  if (phys_diag%xtrachem .and. phys_options%emists) then
+!     pa%eaisrow(il1:il2)=pa%eaisrow(il1:il2)+pa%sairrow(il1:il2)*saverad
+!     pa%esfsrow(il1:il2)=pa%esfsrow(il1:il2)+pa%ssfcrow(il1:il2)*saverad
+!     pa%estsrow(il1:il2)=pa%estsrow(il1:il2)+pa%sstkrow(il1:il2)*saverad
+!     pa%efisrow(il1:il2)=pa%efisrow(il1:il2)+pa%sfirrow(il1:il2)*saverad
+!     pa%eaibrow(il1:il2)=pa%eaibrow(il1:il2)+pa%bairrow(il1:il2)*saverad
+!     pa%esfbrow(il1:il2)=pa%esfbrow(il1:il2)+pa%bsfcrow(il1:il2)*saverad
+!     pa%estbrow(il1:il2)=pa%estbrow(il1:il2)+pa%bstkrow(il1:il2)*saverad
+!     pa%efibrow(il1:il2)=pa%efibrow(il1:il2)+pa%bfirrow(il1:il2)*saverad
+!     pa%eaiorow(il1:il2)=pa%eaiorow(il1:il2)+pa%oairrow(il1:il2)*saverad
+!     pa%esforow(il1:il2)=pa%esforow(il1:il2)+pa%osfcrow(il1:il2)*saverad
+!     pa%estorow(il1:il2)=pa%estorow(il1:il2)+pa%ostkrow(il1:il2)*saverad
+!     pa%efiorow(il1:il2)=pa%efiorow(il1:il2)+pa%ofirrow(il1:il2)*saverad
+!  end if
 
 !=======================================================================
 ! * tracer sinks.

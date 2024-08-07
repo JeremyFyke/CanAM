@@ -98,14 +98,14 @@ subroutine xttemip(pa,xemis,
   !-------------------------------------------------------------------
   !     * initialize emission fields.
   !
-  docem1(il1:il2,:) = 0.
-  docem2(il1:il2,:) = 0.
-  docem3(il1:il2,:) = 0.
-  docem4(il1:il2,:) = 0.
   dbcem1(il1:il2,:) = 0.
   dbcem2(il1:il2,:) = 0.
   dbcem3(il1:il2,:) = 0.
   dbcem4(il1:il2,:) = 0.
+  docem1(il1:il2,:) = 0.
+  docem2(il1:il2,:) = 0.
+  docem3(il1:il2,:) = 0.
+  docem4(il1:il2,:) = 0.
   dsuem1(il1:il2,:) = 0.
   dsuem2(il1:il2,:) = 0.
   dsuem3(il1:il2,:) = 0.
@@ -135,9 +135,10 @@ subroutine xttemip(pa,xemis,
   !
   !      where XX = bc, oc, su 
   !
-  !      First do all surface emissions, then all 3D emissions.
-  !      Start by grouping input emissions into the 4 categories.
-  !      Then inject into the appropriate levels, additionally scaling by: 
+  !      Work through these categories in order. For each, handle 
+  !      surface and 3D emissions separately. First combine input
+  !      sectors if necessary. Then inject into the appropriate levels, 
+  !      additionally scaling by: 
   !
   !        - BC: nothing
   !        - OC: OC-to-POM scaling factor
@@ -149,91 +150,39 @@ subroutine xttemip(pa,xemis,
   !
   !==================================================================
   !
-  !     * First do all surface emissions
-  !       First add up the surface sectors into the 4 categories,
-  !       then insert into first model layer above ground.
-  
-
-  ! tmpemi1: sfc biomass burning
-  tmpemi1(il1:il2,:) = 0.
-  tmpemi1(il1:il2,:) = tmpemi1(il1:il2,:)  & 
-                     + pa%eagr(il1:il2,:)  & ! anthro S0 (agriculture)
-                     + pa%eres(il1:il2,:)  & ! anthro S4 (residential, commercial, other)
-                     + pa%ewst(il1:il2,:)  & ! anthro S6 (waste)
-                     + pa%esava(il1:il2,:) & ! bb savannah + grassland fires
-                     + pa%epeat(il1:il2,:) & ! bb peat fires
-                     + pa%eagri(il1:il2,:)   ! bb agri waste burning
-
-  ! tmpemi2: sfc fossil fuel
-  tmpemi2(il1:il2,:) = 0.
-  tmpemi2(il1:il2,:) = tmpemi2(il1:il2,:)  & 
-                     + pa%eind(il1:il2,:) * 0.5 & ! anthro	S2 (industrial)
-                     + pa%etra(il1:il2,:)  & ! anthro S3 (transportation)
-                     + pa%eslv(il1:il2,:)    ! anthro S5 (solvents)
-
-  ! tmpemi3: no surface emissions (aviation)
-
-  ! tmpemi4: international shipping
-  tmpemi4(il1:il2,:) = 0.
-  tmpemi4(il1:il2,:) = tmpemi4(il1:il2,:) & 
-                     + pa%eshp(il1:il2,:)   ! anthro S7 (shipping)
-
-
-  ! inject the emissions
+  !     * Category 1: Biomass- and biofuel-burning emissions
+  !
+  !-------------------------------------------------------------------
+  !
+  !      Category 1, surface: lltrans sectors BRN + SAV
+  !
+  !  combine sectors
+  !
+  tmpemibc(il1:il2)  = pa%bbrnrow(il1:il2) + pa%bsavrow(il1:il2) 
+  tmpemioc(il1:il2)  = pa%obrnrow(il1:il2) + pa%osavrow(il1:il2) 
+  tmpemiso2(il1:il2) = pa%sbrnrow(il1:il2) + pa%ssavrow(il1:il2) 
+  !
+  !  inject emissions into surface level
+  !
   do il = il1,il2
     fact = ztmst * grav/(dshj(il,ilev) * pressg(il)) ! unit conversion  
-    !
-    !       * sfc biomass/biofuel burning emissions (ant+nat).
-    !
-    dbcem1(il,ilev) = dbcem1(il,ilev) + tmpemi1(il,1) * fact/ztmst
-    docem1(il,ilev) = docem1(il,ilev) + tmpemi1(il,2) * fact/ztmst * oc2pom
-    dsuem1(il,ilev) = dsuem1(il,ilev) + tmpemi1(il,3) * fact/ztmst * psuef1 * wamsul/ws
-    xemis(il,ilev,iso2) = xemis(il,ilev,iso2) + tmpemi1(il,3) * fact * (1. - psuef1)
-    !
-    !       * sfc fossil-fuel emissions.
-    !
-    dbcem2(il,ilev) = dbcem2(il,ilev) + tmpemi2(il,1) * fact/ztmst
-    docem2(il,ilev) = docem2(il,ilev) + tmpemi2(il,2) * fact/ztmst * oc2pom
-    dsuem2(il,ilev) = dsuem2(il,ilev) + tmpemi2(il,3) * fact/ztmst * psuef2 * wamsul/ws
-    xemis(il,ilev,iso2) = xemis(il,ilev,iso2) + tmpemi2(il,3) * fact * (1. - psuef2)
-    !
-    !       * sfc shipping emissions.
-    !
-    dbcem4(il,ilev) = dbcem4(il,ilev) + tmpemi4(il,1) * fact/ztmst
-    docem4(il,ilev) = docem4(il,ilev) + tmpemi4(il,2) * fact/ztmst * oc2pom
-    dsuem4(il,ilev) = dsuem4(il,ilev) + tmpemi4(il,3) * fact/ztmst * psuef4 * wamsul/ws
-    xemis(il,ilev,iso2) = xemis(il,ilev,iso2) + tmpemi4(il,3) * fact * (1. - psuef4)
+    dbcem1(il,ilev) = dbcem1(il,ilev) + tmpemibc(il)  * fact/ztmst
+    docem1(il,ilev) = docem1(il,ilev) + tmpemioc(il)  * fact/ztmst * oc2pom
+    dsuem1(il,ilev) = dsuem1(il,ilev) + tmpemiso2(il) * fact/ztmst * psuef1 * wamsul/ws
+    xemis(il,ilev,iso2) = xemis(il,ilev,iso2) + tmpemiso2(il) * fact * (1. - psuef1)
   end do
-  
-  !==================================================================
-  !
-  !     * Then work through the 3D emissions
-  !        Each sector gets distributed differently
-  !
-
-  ! tmpemi1: 3D biomass burning
-  tmpemi1(il1:il2,:) = 0.
-  tmpemi1(il1:il2,:) = tmpemi1(il1:il2,:)  & 
-                     + pa%eborf(il1:il2,:) & ! bb boreal forests
-                     + pa%etemf(il1:il2,:) & ! bb temperate forests
-                     + pa%edefo(il1:il2,:)   ! bb deforestation
-
-  ! tmpemi2: 3D fossil fuel
-  tmpemi2(il1:il2,:) = 0.
-  tmpemi2(il1:il2,:) = tmpemi2(il1:il2,:) & 
-                     + pa%eene(il1:il2,:) &     ! anthro S1 (energy)
-                     + pa%eind(il1:il2,:) * 0.5 ! anthro S2 (industrial)
-
-  ! tmpemi3: 3D aviation emissions 
-  tmpemi3(il1:il2,:) = 0.
-  tmpemi3(il1:il2,:) = tmpemi3(il1:il2,:) & 
-                     + pa%eavi(il1:il2,:)   ! aviation (vertically integrated)
-
-  ! tmpemi4: no 3D emissions (international shipping)
-
-
+  !    
   !-------------------------------------------------------------------
-  !  inject 3D biomass burning emissions based on FBBC
+  !
+  !      Category 1, 3D: lltrans sector FIR
+  !
+  !  combine sectors
+  !
+  tmpemibc(il1:il2)  = pa%bfirrow(il1:il2)
+  tmpemioc(il1:il2)  = pa%ofirrow(il1:il2)
+  tmpemiso2(il1:il2) = pa%sfirrow(il1:il2)
+  !
+  !  distribute in 3D according to FBBC
   !
    do k = 1,levwf
     ruh = zwf(k)
@@ -271,17 +220,49 @@ subroutine xttemip(pa,xemis,
         ! scale factor for unit conversions
         fact = ztmst * grav/(dshj(il,l) * pressg(il))
         ! inject the emissions 
-        dbcem1(il,l) = dbcem1(il,l) + tmpemi1(il,1) * wgt * pa%fbbcrow(il,k) * fact/ztmst
-        docem1(il,l) = docem1(il,l) + tmpemi1(il,2) * wgt * pa%fbbcrow(il,k) * fact/ztmst * oc2pom
-        dsuem1(il,l) = dsuem1(il,l) + tmpemi1(il,3) * wgt * pa%fbbcrow(il,k) * fact/ztmst * psuef1 * wamsul/ws
-        xemis(il,l,iso2) = xemis(il,l,iso2) + tmpemi1(il,3) * wgt * pa%fbbcrow(il,k) * fact * (1. - psuef1)
+        dbcem1(il,l) = dbcem1(il,l) + tmpemibc(il)  * wgt * pa%fbbcrow(il,k) * fact/ztmst
+        docem1(il,l) = docem1(il,l) + tmpemioc(il)  * wgt * pa%fbbcrow(il,k) * fact/ztmst * oc2pom
+        dsuem1(il,l) = dsuem1(il,l) + tmpemiso2(il) * wgt * pa%fbbcrow(il,k) * fact/ztmst * psuef1 * wamsul/ws
+        xemis(il,l,iso2) = xemis(il,l,iso2) + tmpemiso2(il) * wgt * pa%fbbcrow(il,k) * fact * (1. - psuef1)
       end do
     end do
   end do
 
-
+  !==================================================================
+  !
+  !     * Category 2: fossil fuel related emissions
+  !
   !-------------------------------------------------------------------
-  !  inject 3D stack emissions between 100-300m
+  !
+  !      Category 2, surface: lltrans sector SFC
+  !
+  !  combine sectors
+  !
+  tmpemibc(il1:il2)  = pa%bsfcrow(il1:il2)
+  tmpemioc(il1:il2)  = pa%osfcrow(il1:il2)
+  tmpemiso2(il1:il2) = pa%ssfcrow(il1:il2)
+  !
+  !  inject emissions into surface level
+  !
+  do il = il1,il2
+    fact = ztmst * grav/(dshj(il,ilev) * pressg(il)) ! unit conversion  
+    dbcem2(il,ilev) = dbcem2(il,ilev) + tmpemibc(il)  * fact/ztmst
+    docem2(il,ilev) = docem2(il,ilev) + tmpemioc(il)  * fact/ztmst * oc2pom
+    dsuem2(il,ilev) = dsuem2(il,ilev) + tmpemiso2(il) * fact/ztmst * psuef1 * wamsul/ws
+    xemis(il,ilev,iso2) = xemis(il,ilev,iso2) + tmpemiso2(il) * fact * (1. - psuef1)
+  end do
+  !  
+  !-------------------------------------------------------------------
+  !
+  !      Category 2, 3D: lltrans sector STK
+  !
+  !  combine sectors
+  !
+  tmpemibc(il1:il2)  = pa%btkcrow(il1:il2)
+  tmpemioc(il1:il2)  = pa%otkcrow(il1:il2)
+  tmpemiso2(il1:il2) = pa%stkcrow(il1:il2)
+  !
+  !  distribute between 100-300m
   !
   zmin = 100.
   zmax = 300.
@@ -313,15 +294,26 @@ subroutine xttemip(pa,xemis,
       ! scale factor for unit conversions
       fact = ztmst * grav/(dshj(il,l) * pressg(il))
       ! inject the emissions 
-      dbcem2(il,l) = dbcem2(il,l) + tmpemi2(il,1) * wgt * fact/ztmst
-      docem2(il,l) = docem2(il,l) + tmpemi2(il,2) * wgt * fact/ztmst * oc2pom
-      dsuem2(il,l) = dsuem2(il,l) + tmpemi2(il,3) * wgt * fact/ztmst * psuef1 * wamsul/ws
-      xemis(il,l,iso2) = xemis(il,l,iso2) + tmpemi2(il,3) * wgt * fact * (1. - psuef1)
+      dbcem2(il,l) = dbcem2(il,l) + tmpemibc(il)  * wgt * fact/ztmst
+      docem2(il,l) = docem2(il,l) + tmpemioc(il)  * wgt * fact/ztmst * oc2pom
+      dsuem2(il,l) = dsuem2(il,l) + tmpemiso2(il) * wgt * fact/ztmst * psuef1 * wamsul/ws
+      xemis(il,l,iso2) = xemis(il,l,iso2) + tmpemiso2(il) * wgt * fact * (1. - psuef1)
     end do
   end do
    
-  !-------------------------------------------------------------------
-  !  inject 3D aviation emissions based on FAIR
+
+  !==================================================================
+  !
+  !     * Category 3: aviation emissions, lltrans sector AVI
+  !                   3D only (no surface emissions)
+  !
+  !  combine sectors
+  !
+  tmpemibc(il1:il2)  = pa%bavirow(il1:il2)
+  tmpemioc(il1:il2)  = pa%oavirow(il1:il2)
+  tmpemiso2(il1:il2) = pa%savirow(il1:il2)
+  !
+  !  distribute in 3D according to FAIR
   !
   do k = 1,levair
     ruh = zair(k)
@@ -360,13 +352,36 @@ subroutine xttemip(pa,xemis,
         ! scale factor for unit conversions
         fact = ztmst * grav/(dshj(il,l) * pressg(il))
         ! inject the emissions
-        dbcem3(il,l) = dbcem3(il,l) + tmpemi3(il,1) * wgt * pa%fairrow(il,k) * fact/ztmst
-        docem3(il,l) = docem3(il,l) + tmpemi3(il,2) * wgt * pa%fairrow(il,k) * fact/ztmst * oc2pom
-        dsuem3(il,l) = dsuem3(il,l) + tmpemi3(il,3) * wgt * pa%fairrow(il,k) * fact/ztmst * psuef1 * wamsul/ws
-        xemis(il,l,iso2) = xemis(il,l,iso2) + tmpemi3(il,3) * wgt * pa%fairrow(il,k) * fact * (1. - psuef1)
+        dbcem3(il,l) = dbcem3(il,l) + tmpemibc(il)  * wgt * pa%fairrow(il,k) * fact/ztmst
+        docem3(il,l) = docem3(il,l) + tmpemioc(il)  * wgt * pa%fairrow(il,k) * fact/ztmst * oc2pom
+        dsuem3(il,l) = dsuem3(il,l) + tmpemiso2(il) * wgt * pa%fairrow(il,k) * fact/ztmst * psuef1 * wamsul/ws
+        xemis(il,l,iso2) = xemis(il,l,iso2) + tmpemiso2(il) * wgt * pa%fairrow(il,k) * fact * (1. - psuef1)
       end do
     end do
   end do
+
+
+  !==================================================================
+  !
+  !     * Category 4: shipping emissions, lltrans sector SHP
+  !                   surface only (no 3D emissions)
+  !
+  !  combine sectors
+  !
+  tmpemibc(il1:il2)  = pa%bshprow(il1:il2)
+  tmpemioc(il1:il2)  = pa%oshprow(il1:il2)
+  tmpemiso2(il1:il2) = pa%sshprow(il1:il2)
+  !
+  !  inject emissions into surface level
+  !
+  do il = il1,il2
+    fact = ztmst * grav/(dshj(il,ilev) * pressg(il)) ! unit conversion  
+    dbcem4(il,ilev) = dbcem4(il,ilev) + tmpemibc(il)  * fact/ztmst
+    docem4(il,ilev) = docem4(il,ilev) + tmpemioc(il)  * fact/ztmst * oc2pom
+    dsuem4(il,ilev) = dsuem4(il,ilev) + tmpemiso2(il) * fact/ztmst * psuef1 * wamsul/ws
+    xemis(il,ilev,iso2) = xemis(il,ilev,iso2) + tmpemiso2(il) * fact * (1. - psuef1)
+  end do
+
   !
   return
 end subroutine xttemip

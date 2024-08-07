@@ -55,7 +55,6 @@ subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, &
   real :: fso2
   integer, dimension(ilg) :: llow
   integer, dimension(ilg) :: lhgh
-  real, dimension(ilg,3) :: tmpemi !< tmp array to hold integrated bc, oc, so2 emis
   real, dimension(ilg,ntrac) :: x2demiss !< 2d emissions: surface sources
   real, dimension(ilg,ntrac) :: x2demisk !< 2d emissions: stack emissions
   real, dimension(ilg,ntrac) :: x2demisa !< 2d emissions: aviation
@@ -105,36 +104,43 @@ subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, &
 
  !---------------------------------------------------------------------
  !     * surface emissions
+ !      = lltrans sectors ABN + SHP + SFC + SAV
+ !     (contains a mix of anthro and biomass burning sources)
  !
 
-  ! combine input emission sectors to calcuate surface emissions
-  tmpemi(il1:il2,:) = 0.
-  tmpemi(il1:il2,:) = tmpemi(il1:il2,:)   & 
-                    + pa%eagr(il1:il2,:)  & ! anthro S0 (agriculture)
-                    + pa%eind(il1:il2,:) * 0.5 & ! anthro	S2 (industrial)
-                    + pa%etra(il1:il2,:)  & ! anthro S3 (transportation)
-                    + pa%eres(il1:il2,:)  & ! anthro S4 (residential, commercial, other)
-                    + pa%eslv(il1:il2,:)  & ! anthro S5 (solvents)
-                    + pa%ewst(il1:il2,:)  & ! anthro S6 (waste)
-                    + pa%eshp(il1:il2,:)  & ! anthro S7 (intl shipping)
-                    + pa%esava(il1:il2,:) & ! bb savannah + grassland fires
-                    + pa%epeat(il1:il2,:) & ! bb peat fires
-                    + pa%eagri(il1:il2,:)   ! bb agri waste burning
+  ! combine input emission sectors to calcuate surface emissions, 
+  ! and distribute amongst tracers
 
-  ! distribute surface emissions amongst tracers
-  do n=1,ntrac
-    if (n==ibco) then 
-       x2demiss(il1:il2,n) = tmpemi(il1:il2,1) * fbco
-    else if (n==ibcy) then
-       x2demiss(il1:il2,n) = tmpemi(il1:il2,1) * fbcy
-    else if (n==iocy) then
-       x2demiss(il1:il2,n) = tmpemi(il1:il2,1) * foco
-    else if (n==iocy) then
-       x2demiss(il1:il2,n) = tmpemi(il1:il2,1) * focy
-    else if (n==iso2) then
-       x2demiss(il1:il2,n) = tmpemi(il1:il2,2) * fso2
-    end if
-  end do
+  x2demiss(il1:il2,ibco) = ( pa%bbrnrow(il1:il2) & ! anthro biomass burning (BC)
+                           + pa%bshprow(il1:il2) & ! anthro shipping (BC)
+                           + pa%bsfcrow(il1:il2) & ! other anthro sfc emissions (BC)
+                           + pa%bsavrow(il1:il2) & ! sfc biomass burning (BC)
+                           ) * fbco
+
+  x2demiss(il1:il2,ibcy) = ( pa%bbrnrow(il1:il2) & ! anthro biomass burning (BC)
+                           + pa%bshprow(il1:il2) & ! anthro shipping (BC)
+                           + pa%bsfcrow(il1:il2) & ! other anthro sfc emissions (BC)
+                           + pa%bsavrow(il1:il2) & ! sfc biomass burning (BC)
+                           ) * fbcy
+
+  x2demiss(il1:il2,ioco) = ( pa%obrnrow(il1:il2) & ! anthro biomass burning (OC)
+                           + pa%oshprow(il1:il2) & ! anthro shipping (OC)
+                           + pa%osfcrow(il1:il2) & ! other anthro sfc emissions (OC)
+                           + pa%osavrow(il1:il2) & ! sfc biomass burning (OC)
+                           ) * foco
+
+  x2demiss(il1:il2,iocy) = ( pa%obrnrow(il1:il2) & ! anthro biomass burning (OC)
+                           + pa%oshprow(il1:il2) & ! anthro shipping (OC)
+                           + pa%osfcrow(il1:il2) & ! other anthro sfc emissions (OC)
+                           + pa%osavrow(il1:il2) & ! sfc biomass burning (OC)
+                           ) * focy
+
+  x2demiss(il1:il2,iso2) = ( pa%sbrnrow(il1:il2) & ! anthro biomass burning (SO2)
+                           + pa%sshprow(il1:il2) & ! anthro shipping (SO2)
+                           + pa%ssfcrow(il1:il2) & ! other anthro sfc emissions (SO2)
+                           + pa%ssavrow(il1:il2) & ! sfc biomass burning (SO2)
+                           ) * fso2
+
 
   ! use x2demiss to update xemis (inject into near-surface layer)
   fact = ztmst * grav/(dshj(il,ilev) * pressg(il)) ! scale factor to convert units
@@ -147,28 +153,14 @@ subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, &
 
 !-------------------------------------------------------------------
 !     * stack emissions
-!
-
-  ! combine input emission sectors to calcuate stack emissions
-  tmpemi(il1:il2,:) = 0.
-  tmpemi(il1:il2,:) = tmpemi(il1:il2,:)  & 
-                    + pa%eene(il1:il2,:) &     ! anthro S1 (energy)
-                    + pa%eind(il1:il2,:) * 0.5 ! anthro	S2 (industrial)
+!     = lltrans sector STK
 
   ! distribute stack emissions amongst tracers
-  do n=1,ntrac
-    if (n==ibco) then 
-       x2demisk(il1:il2,n) = tmpemi(il1:il2,1) * fbco
-    else if (n==ibcy) then
-       x2demisk(il1:il2,n) = tmpemi(il1:il2,1) * fbcy
-    else if (n==iocy) then
-       x2demisk(il1:il2,n) = tmpemi(il1:il2,2) * foco
-    else if (n==iocy) then
-       x2demisk(il1:il2,n) = tmpemi(il1:il2,2) * focy
-    else if (n==iso2) then
-       x2demisk(il1:il2,n) = tmpemi(il1:il2,3) * fso2
-    end if
-  end do
+  x2demisk(il1:il2,ibco) = pa%bstkrow(il1:il2) * fbco
+  x2demisk(il1:il2,ibcy) = pa%bstkrow(il1:il2) * fbcy
+  x2demisk(il1:il2,ioco) = pa%ostkrow(il1:il2) * foco
+  x2demisk(il1:il2,iocy) = pa%ostkrow(il1:il2) * focy
+  x2demisk(il1:il2,iso2) = pa%sstkrow(il1:il2) * fso2
 
   ! determine injection height (will be 100-300m)
   zmin = 100.
@@ -209,27 +201,14 @@ subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, &
 
 !-------------------------------------------------------------------
 !     * aviation emissions.
-!
-
-  ! combine input emission sectors to calcuate aviation emissions
-  tmpemi(il1:il2,:) = 0.
-  tmpemi(il1:il2,:) = tmpemi(il1:il2,:) & 
-                    + pa%eavi(il1:il2,:) ! aviation (vertically integrated)
+!     = lltrans sector AVI
 
   ! distribute aviation emissions amongst tracers
-  do n=1,ntrac
-    if (n==ibco) then 
-       x2demisa(il1:il2,n) = tmpemi(il1:il2,1) * fbco
-    else if (n==ibcy) then
-       x2demisa(il1:il2,n) = tmpemi(il1:il2,1) * fbcy
-    else if (n==iocy) then
-       x2demisa(il1:il2,n) = tmpemi(il1:il2,2) * foco
-    else if (n==iocy) then
-       x2demisa(il1:il2,n) = tmpemi(il1:il2,2) * focy
-    else if (n==iso2) then
-       x2demisa(il1:il2,n) = tmpemi(il1:il2,3) * fso2
-    end if
-  end do
+  x2demisa(il1:il2,ibco) = pa%bavirow(il1:il2) * fbco
+  x2demisa(il1:il2,ibcy) = pa%bavirow(il1:il2) * fbcy
+  x2demisa(il1:il2,ioco) = pa%oavirow(il1:il2) * foco
+  x2demisa(il1:il2,iocy) = pa%oavirow(il1:il2) * focy
+  x2demisa(il1:il2,iso2) = pa%savirow(il1:il2) * fso2
 
   ! determine vertical distribution of emissions
   do k = 1,levair
@@ -277,30 +256,17 @@ subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, &
 
 
 !-------------------------------------------------------------------
-!     * elevated wild fire emissions.
-!
+!     * elevated wild fire emissions
+!     = lltrans sector FIR
+!      (remember that some biomass burning emissions are 
+!       emitted at the surface from the SAV sector)
 
-  ! combine input emission sectors to calcuate surface emissions
-  tmpemi(il1:il2,:) = 0.
-  tmpemi(il1:il2,:) = tmpemi(il1:il2,:)   & 
-                    + pa%eborf(il1:il2,:) & ! bb boreal forests
-                    + pa%etemf(il1:il2,:) & ! bb temperate forests
-                    + pa%edefo(il1:il2,:)   ! bb deforestation
-
-  ! distribute elevated fire emissions amongst tracers
-  do n=1,ntrac
-    if (n==ibco) then 
-       x2demisf(il1:il2,n) = tmpemi(il1:il2,1) * fbco
-    else if (n==ibcy) then
-       x2demisf(il1:il2,n) = tmpemi(il1:il2,1) * fbcy
-    else if (n==iocy) then
-       x2demisf(il1:il2,n) = tmpemi(il1:il2,2) * foco
-    else if (n==iocy) then
-       x2demisf(il1:il2,n) = tmpemi(il1:il2,2) * focy
-    else if (n==iso2) then
-       x2demisf(il1:il2,n) = tmpemi(il1:il2,3) * fso2
-    end if
-  end do
+  ! distribute aviation emissions amongst tracers
+  x2demisf(il1:il2,ibco) = pa%bfirrow(il1:il2) * fbco
+  x2demisf(il1:il2,ibcy) = pa%bfirrow(il1:il2) * fbcy
+  x2demisf(il1:il2,ioco) = pa%ofirrow(il1:il2) * foco
+  x2demisf(il1:il2,iocy) = pa%ofirrow(il1:il2) * focy
+  x2demisf(il1:il2,iso2) = pa%sfirrow(il1:il2) * fso2
 
   ! determine injection height
   do k = 1,levwf

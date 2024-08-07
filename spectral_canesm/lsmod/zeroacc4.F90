@@ -861,6 +861,7 @@ if (phys_options%ctem_fire .or. phys_options%cffeps_plume) then
   call pkzeros2(plhpak, ijpak,   1)
   call pkzeros2(embcpak,ijpak,   1)
   call pkzeros2(emocpak,ijpak,   1)
+  call pkzeros2(emso2pak,ijpak,   1)
 end if
 
 ! boundary layer output

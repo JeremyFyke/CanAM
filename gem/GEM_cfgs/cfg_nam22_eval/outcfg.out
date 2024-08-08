@@ -17,21 +17,23 @@
 
  sortie_p([LA,LO,FLND,FLKU,FLKR,DZG,PORG]                                  , grid, 1, levels, 1, steps, 1)
 
- sortie_p([SICN,TBAS,GTO,GTA,SNO,SIC,AN,RHON,TV,TN,WVL,WVF,MV,TFX,GR,
+ sortie_p([SICN,TBAS,GT,GTA,SNO,SIC,AN,RHON,TV,TN,WVL,WVF,MV,TFX,GR,
            QFX,CHFX,CQFX,PBLT,TCV,PBLH,TG,WGL,WGF,FARE,SNOT,GTT,
            TLAK,TSLK,T0LK,LUIN,LZIC,
            UBLI,VBLI,TBLI,QBLI,QFST,FSGT,FLGT,HFLT,HFST]                   , grid, 1, levels, 1, steps, 2)
 
  sortie_p([CLD,RH,CLW,CIC,OMET,STMX,STMN,SRHN,SRHX,SWX,SWXU,SWXV]          , grid, 1, levels, 1, steps, 4)
 
+ sortie_p([BEGO,BEGI]                                                      , grid, 1, levels, 1, steps, 2)
+           
  sortie_p([SRH,SWA,PWAT,DR,FSO,FSG,FSD,FSV,FSS,FSSC,FDLC,
            FDL,FLG,FSLO,CLDT,CLDO,FSGC,FLGC,FN,SMLT,CLWT,CICT,HFL,HFS,PCP,
            PCPC,PIVF,PCPN,PIVL,PIN,PIG,QFS,BEG,BWG,UFS,VFS,ST,SQ,SU,SV,
            FSDC,FSGV,FSGG,FLGV,FLGG,HFSV,HFSG,HFSN,HMFV,HMFN,HFCV,HFCN,
            QFG,QFN,QFVL,QFVF,BCD,CAPE,CDCB,CINH,TCD,
            FSGN,FLGN,ROF,ROFV,ROFN,ROFO,ROVG,WTRV,WTRN,WTRG,OUFS,OVFS,
-           HFLV,HFLN,HFLG,ZN,PSA,FVN,
-           FVG,SKYG,SKYN,HFCG,QFVG,HMFG,BEGL,BEGK,BEGO,BEGI,
+           HFLV,HFLN,HFLG,ZN,PSA,FVN,FVG,
+           SKYG,SKYN,HFCG,QFVG,HMFG,BEGL,BEGK,
            FSR,FSRC,OLR,OLRC,FSAM,FLAM,FSAN,FLAN,
            OFSG,HSEA,WSNO,ZPND,GA,GFLX,HBL,ILMO,PET,ROFB,ROFS,UE,WTAB,
            LFLX,VIXX,XFXX,XKXX,XLXX]                                       , grid, 1, levels, 1, steps, 2, accum)

@@ -77,7 +77,7 @@
 /
 
 &spn
- Spn_freq=600.
+ Spn_freq=600
  Spn_trans_shape_S='COS2'
 
  Spn_cutoff_scale_small =750.

@@ -93,8 +93,6 @@ if [ "${agcm_classic}" == ".true." ] ; then
   cat ${CANAM_classic_settings_template} >> ${TASK_WORK}/gem_settings.nml
 fi
 
-cp ${TASK_WORK}/gem_settings.nml ${TASK_OUTPUT}/gem_settings.nml
-
 # Update the output setting (outcfg.out);
 # First get the length of model run in hours
 eval $(${TASK_BIN}/rpy.nml_get Fcst_end_S -n step -f ${TASK_WORK}/gem_settings.nml -k)
@@ -104,21 +102,20 @@ if [[ $runlength == *D ]] ; then
 else
   runlength=${runlength%H}
 fi
-isbeg_hr=$(( isbeg / 3600 ))
-israd_hr=$(( israd / 3600 ))
-issp_hr=$(( issp / 3600 ))
-if [[ $isgg -lt $isbeg ]] ; then
-  outfreq=${issp_hr}
-else
-  outfreq=${isbeg_hr}
-fi
-runlength_m1=$(( runlength - issp_hr ))
-sed -i 's/laststep_m1/'"${runlength_m1}"'/g' ${TASK_WORK}/outcfg.out
 sed -i 's/laststep/'"${runlength}"'/g' ${TASK_WORK}/outcfg.out
 sed -i 's/outfreq/'"${outfreq}"'/g' ${TASK_WORK}/outcfg.out
 sed -i 's/isbeg_hr/'"${isbeg_hr}"'/g' ${TASK_WORK}/outcfg.out
 sed -i 's/israd_hr/'"${israd_hr}"'/g' ${TASK_WORK}/outcfg.out
 
+# Set the model output frequency
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml out/Out3_close_interval_S=\'${outfreq}h\'
+# Break the "Sortie" post-processing task into 12 chunks of the first 360 days of model run,
+# such that post-processing of the last 5 days last quickly enough for the "model_restart" task
+# to run and initiate the next cycle.
+sortie_int=$(( (360*24) / (12*outfreq) ))
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml out/Out3_postproc_fact=${sortie_int}
+
+cp ${TASK_WORK}/gem_settings.nml ${TASK_OUTPUT}/gem_settings.nml
 cp ${TASK_WORK}/outcfg.out ${TASK_OUTPUT}/outcfg.out
 
 # Extract the fields for initial condition from the restart file into MODEL_ANALYSIS file (init.fst)

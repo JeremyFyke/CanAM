@@ -40,10 +40,16 @@ spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_stop_date=''
 # where $sfx is a member of the space separated list $diag_suffix_list
 # and yr and mon are determined from the range defined by the variables
 # time_start_year, time_start_month, time_stop_year, time_stop_month
-spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_uxxx=da
+spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_uxxx=dc
 #  spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_suffix_list="gp zp tp dd dp 6h 1h dx"
 if [[ "${CANAM_mode}" = "RCM" ]] ; then
   spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_suffix_list="gp dd dp 6h 1h "
+  if [[ $(issp/3600) == 3 ]]; then
+    spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_suffix_list="$spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_suffix_list 3h"
+  fi
+  if [[ $gssave == on ]]; then
+    spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_suffix_list="$spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_suffix_list ds"
+  fi
 else
   spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_suffix_list="gp "
 fi

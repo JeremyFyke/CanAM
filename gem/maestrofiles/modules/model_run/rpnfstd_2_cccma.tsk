@@ -99,7 +99,7 @@ function monthly_convert {
      modfile=${CANAM_GEM_DATE}_$(printf "%08d" ${file_out_suffix})
      rm -f ccctmp* griddesc.tmp
 
-     if [[ $modgrid == U || ${file_out_suffix} == ${runlength} ]]; then
+     if [[ $modgrid == U ]] ; then #|| ${file_out_suffix} == ${runlength} ]]; then
         # for GYY output on U grid, interpolate data to target GU/GG grid
         if [[ $modgrid == U ]] ; then
           # Create a copy of the tictac on target grid here
@@ -222,6 +222,20 @@ EOF
            fi
         done
      else
+        if [[ $modgrid == Z ]]; then
+          ### for RCM dynamic variables, strip 2 points on each side 
+          nlon=$(ggstat PHIS|grep GRID|head -1|awk '{print $6}')
+          nlat=$(ggstat PHIS|grep GRID|head -1|awk '{print $7}')
+
+          nlon=$(echo $nlon |awk '{printf "%5d",$1-2}')
+          nlat=$(echo $nlat |awk '{printf "%5d",$1-2}')
+          for var in PX PHIS LNSP PMSL U V TEMP ES PHI RHUM OMEG SSA SSC DUA DUC DMS SO2 SO4 BCO BCY OCO OCY CO2 SUUM SVVM STTM SQQM SUU SVV STT SQQ; do
+            if [[ -s $var ]]; then
+              echo "C*WINDOW      3${nlon}    3${nlat}"| ${TASK_BIN}/ccc window ${var} tempo; mv tempo $var
+            fi
+          done
+        fi
+
       # remove level 1 from the output of GEM dynamics variables
         for var in U V TEMP ES PHI RHUM ; do
            if [[ -s $var ]]; then

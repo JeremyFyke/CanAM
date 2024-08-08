@@ -126,7 +126,7 @@ subroutine xttemip(pa,xemis,
   !               surface: anthro burning, grassfires, etc
   !               3D: forest fires; distrib via plume height
   !       dXXem2: fossil fuel related emissions
-  !               surface: anthro surface-level emissions
+  !               surface: surface-level fossil fuel emissions
   !               3D: anthro stack emissions (100-300m)
   !       dXXem3: aviation emissions
   !               3D: distributed via FAIR 
@@ -154,13 +154,15 @@ subroutine xttemip(pa,xemis,
   !
   !-------------------------------------------------------------------
   !
-  !      Category 1, surface: lltrans sectors BRN + SAV
+  !      Category 1, surface: lltrans sectors ABB + SAV
+  !                  ABB = anthro biomass/biofuel burning,
+  !                  SAV = sava, peat, agri burning
   !
   !  combine sectors
   !
-  tmpemibc(il1:il2)  = pa%bbrnrow(il1:il2) + pa%bsavrow(il1:il2) 
-  tmpemioc(il1:il2)  = pa%obrnrow(il1:il2) + pa%osavrow(il1:il2) 
-  tmpemiso2(il1:il2) = pa%sbrnrow(il1:il2) + pa%ssavrow(il1:il2) 
+  tmpemibc(il1:il2)  = pa%babbrow(il1:il2) + pa%bsavrow(il1:il2) 
+  tmpemioc(il1:il2)  = pa%oabbrow(il1:il2) + pa%osavrow(il1:il2) 
+  tmpemiso2(il1:il2) = pa%sabbrow(il1:il2) + pa%ssavrow(il1:il2) 
   !
   !  inject emissions into surface level
   !
@@ -175,6 +177,7 @@ subroutine xttemip(pa,xemis,
   !-------------------------------------------------------------------
   !
   !      Category 1, 3D: lltrans sector FIR
+  !                  FIR = boreal forest, temperate forest, deforestation burning
   !
   !  combine sectors
   !
@@ -234,13 +237,14 @@ subroutine xttemip(pa,xemis,
   !
   !-------------------------------------------------------------------
   !
-  !      Category 2, surface: lltrans sector SFC
+  !      Category 2, surface: lltrans sector SFF
+  !                  SFF = surface fossil fuels
   !
   !  combine sectors
   !
-  tmpemibc(il1:il2)  = pa%bsfcrow(il1:il2)
-  tmpemioc(il1:il2)  = pa%osfcrow(il1:il2)
-  tmpemiso2(il1:il2) = pa%ssfcrow(il1:il2)
+  tmpemibc(il1:il2)  = pa%bsffrow(il1:il2)
+  tmpemioc(il1:il2)  = pa%osffrow(il1:il2)
+  tmpemiso2(il1:il2) = pa%ssffrow(il1:il2)
   !
   !  inject emissions into surface level
   !
@@ -255,6 +259,7 @@ subroutine xttemip(pa,xemis,
   !-------------------------------------------------------------------
   !
   !      Category 2, 3D: lltrans sector STK
+  !                  STK = elevated fossil fuel ("stack") emissions
   !
   !  combine sectors
   !

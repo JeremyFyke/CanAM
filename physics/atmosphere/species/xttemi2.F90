@@ -71,11 +71,11 @@ subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, &
   !
   !     * the bulk scheme groups aerosol emissions into 4 categories: 
   !
-  !       SFC: anthro + bioburn surface emissions, injected in 1st model layer
-  !       STK: anthro stack emissions, injected between 100-300m
-  !       AVI: aviation emissions, injected in 3D according to FAIR
-  !       FIR: biomass burning emissions that get injected in 3D 
-  !            according to FBBC (climatological plume heights)
+  !       SURFACE:  anthro + bioburn surface emissions, injected in 1st model layer
+  !       STACK:    anthro stack emissions, injected between 100-300m
+  !       AVIATION: aviation emissions, injected in 3D according to FAIR
+  !       3D FIRES: biomass burning emissions that get injected in 3D 
+  !                 according to FBBC (climatological plume heights)
   !
   !      start by grouping the input emission sectors into those 4 categories
   !      in vars x2demiss, x2demisk, x2demisa, x2demisf respectively 
@@ -104,41 +104,41 @@ subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, &
 
  !---------------------------------------------------------------------
  !     * surface emissions
- !      = lltrans sectors ABN + SHP + SFC + SAV
+ !      = lltrans sectors ABB + SFF + SHP  + SAV
  !     (contains a mix of anthro and biomass burning sources)
  !
 
   ! combine input emission sectors to calcuate surface emissions, 
   ! and distribute amongst tracers
 
-  x2demiss(il1:il2,ibco) = ( pa%bbrnrow(il1:il2) & ! anthro biomass burning (BC)
+  x2demiss(il1:il2,ibco) = ( pa%babbrow(il1:il2) & ! anthro biomass burning (BC)
+                           + pa%bsffrow(il1:il2) & ! surface fossil fuels (BC)
                            + pa%bshprow(il1:il2) & ! anthro shipping (BC)
-                           + pa%bsfcrow(il1:il2) & ! other anthro sfc emissions (BC)
-                           + pa%bsavrow(il1:il2) & ! sfc biomass burning (BC)
+                           + pa%bsavrow(il1:il2) & ! sava, peat, agri burning (BC)
                            ) * fbco
 
-  x2demiss(il1:il2,ibcy) = ( pa%bbrnrow(il1:il2) & ! anthro biomass burning (BC)
+  x2demiss(il1:il2,ibcy) = ( pa%babbrow(il1:il2) & ! anthro biomass burning (BC)
+                           + pa%bsffrow(il1:il2) & ! surface fossil fuels (BC)
                            + pa%bshprow(il1:il2) & ! anthro shipping (BC)
-                           + pa%bsfcrow(il1:il2) & ! other anthro sfc emissions (BC)
-                           + pa%bsavrow(il1:il2) & ! sfc biomass burning (BC)
+                           + pa%bsavrow(il1:il2) & ! sava, peat, agri burning (BC)
                            ) * fbcy
 
-  x2demiss(il1:il2,ioco) = ( pa%obrnrow(il1:il2) & ! anthro biomass burning (OC)
+  x2demiss(il1:il2,ioco) = ( pa%oabbrow(il1:il2) & ! anthro biomass burning (OC)
+                           + pa%osffrow(il1:il2) & ! surface fossil fuels (BC)
                            + pa%oshprow(il1:il2) & ! anthro shipping (OC)
-                           + pa%osfcrow(il1:il2) & ! other anthro sfc emissions (OC)
-                           + pa%osavrow(il1:il2) & ! sfc biomass burning (OC)
+                           + pa%osavrow(il1:il2) & ! sava, peat, agri burning (OC)
                            ) * foco
 
-  x2demiss(il1:il2,iocy) = ( pa%obrnrow(il1:il2) & ! anthro biomass burning (OC)
+  x2demiss(il1:il2,iocy) = ( pa%oabbrow(il1:il2) & ! anthro biomass burning (OC)
+                           + pa%osffrow(il1:il2) & ! surface fossil fuels (BC)
                            + pa%oshprow(il1:il2) & ! anthro shipping (OC)
-                           + pa%osfcrow(il1:il2) & ! other anthro sfc emissions (OC)
-                           + pa%osavrow(il1:il2) & ! sfc biomass burning (OC)
+                           + pa%osavrow(il1:il2) & ! sava, peat, agri burning (OC)
                            ) * focy
 
-  x2demiss(il1:il2,iso2) = ( pa%sbrnrow(il1:il2) & ! anthro biomass burning (SO2)
+  x2demiss(il1:il2,iso2) = ( pa%sabbrow(il1:il2) & ! anthro biomass burning (SO2)
+                           + pa%ssffrow(il1:il2) & ! surface fossil fuels (BC)
                            + pa%sshprow(il1:il2) & ! anthro shipping (SO2)
-                           + pa%ssfcrow(il1:il2) & ! other anthro sfc emissions (SO2)
-                           + pa%ssavrow(il1:il2) & ! sfc biomass burning (SO2)
+                           + pa%ssavrow(il1:il2) & ! sava, peat, agri burning (SO2)
                            ) * fso2
 
 

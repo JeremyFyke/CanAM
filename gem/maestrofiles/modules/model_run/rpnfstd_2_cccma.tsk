@@ -59,20 +59,17 @@ function rotate_wind {
   rm -f $wind *.rot
 }
 
-function monthly_convert {
+function daily_convert {
   set -x
 
-  mnt=$1
+  day=$1
+  is_the_1st_day=$2
 
-  gsfile=${uxxx}_${runid}_${RUNCYCLE_year}_m${mnt}_gs
-  tempdir=${TASK_WORK}/monthly_convert_${mnt}
-  mnt=10#${mnt}
+  gsday=gs${day}
+  tempdir=${TASK_WORK}/daily_convert_${day}
   mkdir -p ${tempdir}
   cd ${tempdir}
-  rm -f $gsfile
-
-  #number of days before the begining of the month
-  nmd=(0 31 59 90 120 151 181 212 243 273 304 334 365)
+  rm -f $gsday
 
   # Single-level tracer diagnostics.
   # VInn - vertical integral,
@@ -84,15 +81,15 @@ function monthly_convert {
 
   #Obtain and process each model output file within the month
   # Note: This assumes the output are requested from outcfg.out in hourly steps
-  if [[ $mnt -gt 0 ]] ; then
-     prev_mnt=$(( mnt - 1 ))
-     file_out_start=$(expr ${nmd[${prev_mnt}]} * 24 + $outfreq)
+  day=$((10#${day}))
+  if [[ $day -gt 0 ]] ; then
+     file_out_start=$(( (day-1) * 24 + $outfreq ))
 #     file_out_start=$(( file_out_start + outfreq ))
-     file_out_stop=$(expr ${nmd[$mnt]} * 24)
+     file_out_stop=$(( day * 24 ))
   else
      #special case, only for the initial hour to obtain grid description fields
      file_out_start=${outfreq}
-     file_out_stop=${file_out_start}
+     file_out_stop=${outfreq}
   fi
 
   for file_out_suffix in $(seq ${file_out_start} ${outfreq} ${file_out_stop}) ; do
@@ -137,7 +134,7 @@ EOF
         read -r lonsl nlat <<<$(${TASK_BIN}/r.fstliste -izfst ${modfile} -nomvar "SICN" -col 6-7)
         read -r ig1 ig2 <<<$(${TASK_BIN}/r.fstliste -izfst ${modfile} -nomvar "SICN" -col 15-16)
         # Obtain the tictac info for the grid description super-label
-        if [[ $mnt -eq 0 ]] ; then
+        if [[ $day -eq 0 ]] ; then
            rm -f zticztac.fst
            ${TASK_BIN}/editfst -s ${modfile} -d zticztac.fst <<EOF
    desire(-1,">>",-1,-1,$ig1,$ig2)
@@ -184,7 +181,7 @@ EOF
 
       ### Create mask/soil parameters to go into data description
      desc_vars=(MASK DZG PORG FLND FLKU FLKR PLAT PLON CLON CLAT ZTIC ZTAC)
-     if [[ ${mnt} -eq 0 ]]; then
+     if [[ ${day} -eq 0 ]]; then
         if [[ -f LO ]]; then
           echo "C*  NEWNAM ZLON"|${TASK_BIN}/ccc newnam LO PLON
           sed -i '0,/  LO /s//ZLON /' .VARTABLE
@@ -319,7 +316,7 @@ EOF
         ${TASK_BIN}/sortlev ccctmp3 ccctmp4
 
       # put data description at the begining of each gs file
-        if [[ ${file_out_suffix} -eq ${file_out_start} ]]; then
+        if [[ ${file_out_suffix} -eq ${file_out_start} && ${is_the_1st_day} -eq 1 ]]; then
 
           delt=${CanAM_delt%.*}
           # Reset output intervals in units of model time-step
@@ -350,8 +347,8 @@ EOF
           ${TASK_BIN}/txt2bin txt2bin_tr.in TRIN output=TRINFO_out
           rm -f TRINFO_out txt2bin_tr.in
 
-          if [[ -e ${TASK_WORK}/monthly_convert_00/griddesc.tmp ]]; then
-            ${TASK_BIN}/sortlev ${TASK_WORK}/monthly_convert_00/griddesc.tmp griddesc.ccc
+          if [[ -e ${TASK_WORK}/daily_convert_000/griddesc.tmp ]]; then
+            ${TASK_BIN}/sortlev ${TASK_WORK}/daily_convert_000/griddesc.tmp griddesc.ccc
             cat griddesc.ccc >> parm.ccc
           fi
 
@@ -360,22 +357,37 @@ EOF
 
           printf "C*XSAVE       DATA DESCRIPTION  \n\n"  > ic.xsave
           printf "C*XSAVE       MODEL OUTPUT      \n\n" >> ic.xsave
-          ${TASK_BIN}/xsave dummy datadesc ccctmp4 $gsfile input=ic.xsave
+          ${TASK_BIN}/xsave dummy datadesc ccctmp4 $gsday input=ic.xsave
           rm -f ic.xsave dummy parm.* TRIN datadesc griddesc.ccc
         else
           # sort by time in case of GEM output are saved in daily files
           ${TASK_BIN}/sortime ccctmp4
-          cat sortout* >> $gsfile
+          cat sortout* >> $gsday
           rm -f sortout*
         fi
 
      fi
   done
+  rm -f ../${joblog}
+
+}
+
+function monthly_concat {
+  mo=$1
+  firstday=$2
+  lastday=$3
+
+  gsfile=${uxxx}_${runid}_${RUNCYCLE_year}_m${mo}_gs
+  rm -f $gsfile
+
+  for dd in $(seq ${firstday} ${lastday}); do
+    day=$(printf "%03d" ${dd})
+    cat daily_convert_${day}/gs${day} >> ${gsfile}
+  done
 
   mv ${gsfile} ${DATAPATH}/${gsfile}.001
   ${TASK_BIN}/fdb delete ${gsfile} 001 || :
   ${TASK_BIN}/fdb save   ${DATAPATH}/${gsfile}.001
-  cd ${workdir} ; rm -rf ${tempdir}
 }
 
 #--------------------------------------------------------------------
@@ -408,44 +420,45 @@ else
   setintx=cubique
 fi
 
-issp=${issp:-21600}         # dynamic fields output interval in seconds
-outfreq=$(( issp / 3600 ))  # in hours
-
 mkdir -p ${DATAPATH}
 # Create an empty database (at $DATAPATH_DB), if one does not yet exist
 if [ ! -e ${DATAPATH_DB} ] ; then fdb empty ; fi
 
-#First obtain the grid descrption/masksoil variables
-thismnt=00
-monthly_convert $thismnt > ${TASK_WORK}/monthly_convert_${thismnt}_job.log 2>&1
+#number of days before the begining of the month
+nmd=(1 32 60 91 121 152 182 213 244 274 305 335 366)
 
-# Run the file format conversion script in parallel
+# Number of threads available for this task
+numcpus=${OMP_NUM_THREADS:-1}
+
+### day 0 is used to get grid description information
+for day in $(seq -w 0 365); do
+  ### check if this day is the first day of the month
+  is_the_1st_day=0 
+  for dd in ${nmd[@]} ; do
+    if [[ ${dd} -eq $((10#${day})) ]]; then
+      is_the_1st_day=1 
+    fi
+  done
+
+  ### Run the file format conversion script in parallel
+  joblog=daily_convert_${day}_job.log
+  (daily_convert $day ${is_the_1st_day} > ${TASK_WORK}/${joblog} 2>&1) &
+  [[ $((10#${day}%${numcpus})) -eq 0 ]] && wait
+done
+wait
+
+for day in $(seq -w 1 365); do
+  joblog=daily_convert_${day}_job.log
+  [[ -e $joblog ]] && exit 1 || :
+done
+### concatenate daily data into monthly gs file
 for mm in $(seq ${RUNCYCLE_start_month} ${RUNCYCLE_stop_month}) ; do
-  thismnt=$(printf "%02d" ${mm})
-  (monthly_convert $thismnt > ${TASK_WORK}/monthly_convert_${thismnt}_job.log 2>&1) &
-  pids[${mm}]=$!
-  sleep 3
-done
+  firstday=$((nmd[$((mm-1))]))
+  lastday=$((nmd[$((mm))]-1))
 
-# Wait for each pid explicitly and check their exit status
-failures=""
-for mm in $(seq ${RUNCYCLE_start_month} ${RUNCYCLE_stop_month}); do
-    wait ${pids[${mm}]} || failures="${failures} $mm"
+  mo=$(printf "%02d" ${mm})
+  (monthly_concat $mo ${firstday} ${lastday} > ${TASK_WORK}/monthly_concat_${mo}_job.log 2>&1) &
 done
-if [[ -z ${failures} ]]; then
-    echo "All conversion tasks completed successfully!"
-    echo "  Model history files in CCCma format created"
-else
-    >&2 echo "Failures detected!"
-    for mm in ${failures}; do
-        padded_mnth=$(printf "%02d" ${mm})
-        >&2 echo "=================== Output from conversion in failed month $padded_mnth ========================"
-        cat ${TASK_WORK}/monthly_convert_${padded_mnth}_job.log
-        >&2 echo ""
-    done
-    exit 1
-fi
-
-rm -rf ${TASK_WORK}/monthly_convert_00
+wait
 
 echo "model history files in CCCma format created"

@@ -1,4 +1,4 @@
-subroutine getcteman(nuan,wetfpak,wetspak,lghtpak,popdpak, &
+subroutine getcteman(nuan,wetfpak,wetspak,lghtpak, & ! popdpak,
                      month,nlon,nlat,ijpak,gg)
   !
   !     * feb 26/2018 - v.arora remove reading of wetf (prescribed
@@ -20,7 +20,7 @@ subroutine getcteman(nuan,wetfpak,wetspak,lghtpak,popdpak, &
   real, intent(inout), dimension(ijpak) :: wetfpak
   real, intent(inout), dimension(ijpak) :: wetspak
   real, intent(inout), dimension(ijpak) :: lghtpak
-  real, intent(inout), dimension(ijpak) :: popdpak
+ ! real, intent(inout), dimension(ijpak) :: popdpak
   !
   real, intent(in) :: gg( * )
   !
@@ -72,9 +72,9 @@ subroutine getcteman(nuan,wetfpak,wetspak,lghtpak,popdpak, &
   !
   !     * Static human population density for fire ignition.
   !
-  call recget(nuan,nc4to8("LABL"), - 1,nc4to8("LABL"), - 1,ibuf,maxx,ok)
-  call getggbx(popdpak,nc4to8("POPD"),nuan,nlon,nlat,1,1,gg)
-  if (.not. ok)                           call xit('GETCTEMAN', - 2)
+ ! call recget(nuan,nc4to8("LABL"), - 1,nc4to8("LABL"), - 1,ibuf,maxx,ok)
+ ! call getggbx(popdpak,nc4to8("POPD"),nuan,nlon,nlat,1,1,gg)
+ ! if (.not. ok)                           call xit('GETCTEMAN', - 2)
   !
   close(nuan)
 

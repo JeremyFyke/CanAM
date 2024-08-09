@@ -1045,9 +1045,16 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       if(switch_cffeps_plume) then
         pa%fienrow = 0.0 ! initialize
         pa%fabrow = 0.0
-        do i=il1,il2
-	  pa%fienrow(i) = pa%fienrow(i) + vrot%fienrow(i)*savectm  ! *farea?
-          pa%fabrow(i) = pa%fabrow(i) + vrot%fabrow(i)*savectm
+        do m=1,ntld    ! mosaic tiles
+          do i=il1,il2
+            if (pa%flndrow(i)>0.) then
+               farea=pa%farerot(i,m)/pa%flndrow(i)
+            else
+               farea=0.
+            end if
+  	    pa%fienrow(i) = pa%fienrow(i) + vrot%fienrow(i)* farea * savectm  ! *farea?
+            pa%fabrow(i) = pa%fabrow(i) + vrot%fabrow(i)* farea * savectm
+	  end do
 	end do  
       end if   
 

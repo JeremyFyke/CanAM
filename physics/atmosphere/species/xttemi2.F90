@@ -104,43 +104,56 @@ subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, &
 
  !---------------------------------------------------------------------
  !     * surface emissions
- !      = lltrans sectors ABB + SFF + SHP  + SAV
- !     (contains a mix of anthro and biomass burning sources)
- !
+ !      = old lltrans sector SFC
+ !      = new lltrans sectors ABB + SFF + SHI + SAV
+ !     (contains a mix of anthro and biomass burning sources;
+ !      now separated to allow independent modification to 
+ !      the individual source types)
 
   ! combine input emission sectors to calcuate surface emissions, 
   ! and distribute amongst tracers
 
-  x2demiss(il1:il2,ibco) = ( pa%babbrow(il1:il2) & ! anthro biomass burning (BC)
-                           + pa%bsffrow(il1:il2) & ! surface fossil fuels (BC)
-                           + pa%bshprow(il1:il2) & ! anthro shipping (BC)
-                           + pa%bsavrow(il1:il2) & ! sava, peat, agri burning (BC)
-                           ) * fbco
+  if (switch_new_lltrans) then 
 
-  x2demiss(il1:il2,ibcy) = ( pa%babbrow(il1:il2) & ! anthro biomass burning (BC)
-                           + pa%bsffrow(il1:il2) & ! surface fossil fuels (BC)
-                           + pa%bshprow(il1:il2) & ! anthro shipping (BC)
-                           + pa%bsavrow(il1:il2) & ! sava, peat, agri burning (BC)
-                           ) * fbcy
+    x2demiss(il1:il2,ibco) = ( pa%babbrow(il1:il2) & ! anthro biomass burning (BC)
+                             + pa%bsffrow(il1:il2) & ! surface fossil fuels (BC)
+                             + pa%bshirow(il1:il2) & ! anthro shipping (BC)
+                             + pa%bsavrow(il1:il2) & ! sava, peat, agri burning (BC)
+                            ) * fbco
 
-  x2demiss(il1:il2,ioco) = ( pa%oabbrow(il1:il2) & ! anthro biomass burning (OC)
-                           + pa%osffrow(il1:il2) & ! surface fossil fuels (BC)
-                           + pa%oshprow(il1:il2) & ! anthro shipping (OC)
-                           + pa%osavrow(il1:il2) & ! sava, peat, agri burning (OC)
-                           ) * foco
+    x2demiss(il1:il2,ibcy) = ( pa%babbrow(il1:il2) & ! anthro biomass burning (BC)
+                             + pa%bsffrow(il1:il2) & ! surface fossil fuels (BC)
+                             + pa%bshirow(il1:il2) & ! anthro shipping (BC)
+                             + pa%bsavrow(il1:il2) & ! sava, peat, agri burning (BC)
+                            ) * fbcy
 
-  x2demiss(il1:il2,iocy) = ( pa%oabbrow(il1:il2) & ! anthro biomass burning (OC)
-                           + pa%osffrow(il1:il2) & ! surface fossil fuels (BC)
-                           + pa%oshprow(il1:il2) & ! anthro shipping (OC)
-                           + pa%osavrow(il1:il2) & ! sava, peat, agri burning (OC)
-                           ) * focy
+    x2demiss(il1:il2,ioco) = ( pa%oabbrow(il1:il2) & ! anthro biomass burning (OC)
+                             + pa%osffrow(il1:il2) & ! surface fossil fuels (BC)
+                             + pa%oshirow(il1:il2) & ! anthro shipping (OC)
+                             + pa%osavrow(il1:il2) & ! sava, peat, agri burning (OC)
+                            ) * foco
 
-  x2demiss(il1:il2,iso2) = ( pa%sabbrow(il1:il2) & ! anthro biomass burning (SO2)
-                           + pa%ssffrow(il1:il2) & ! surface fossil fuels (BC)
-                           + pa%sshprow(il1:il2) & ! anthro shipping (SO2)
-                           + pa%ssavrow(il1:il2) & ! sava, peat, agri burning (SO2)
-                           ) * fso2
+    x2demiss(il1:il2,iocy) = ( pa%oabbrow(il1:il2) & ! anthro biomass burning (OC)
+                             + pa%osffrow(il1:il2) & ! surface fossil fuels (BC)
+                             + pa%oshirow(il1:il2) & ! anthro shipping (OC)
+                             + pa%osavrow(il1:il2) & ! sava, peat, agri burning (OC)
+                            ) * focy
 
+    x2demiss(il1:il2,iso2) = ( pa%sabbrow(il1:il2) & ! anthro biomass burning (SO2)
+                             + pa%ssffrow(il1:il2) & ! surface fossil fuels (BC)
+                             + pa%sshirow(il1:il2) & ! anthro shipping (SO2)
+                             + pa%ssavrow(il1:il2) & ! sava, peat, agri burning (SO2)
+                            ) * fso2
+
+  else 
+    
+    x2demiss(il1:il2,ibco) = pa%bsfcrow(il1:il2) * fbco
+    x2demiss(il1:il2,ibcy) = pa%bsfcrow(il1:il2) * fbcy
+    x2demiss(il1:il2,ioco) = pa%osfcrow(il1:il2) * foco
+    x2demiss(il1:il2,iocy) = pa%osfcrow(il1:il2) * focy
+    x2demiss(il1:il2,iso2) = pa%ssfcrow(il1:il2) * fso2
+
+  end if
 
   ! use x2demiss to update xemis (inject into near-surface layer)
   fact = ztmst * grav/(dshj(il,ilev) * pressg(il)) ! scale factor to convert units
@@ -154,6 +167,7 @@ subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, &
 !-------------------------------------------------------------------
 !     * stack emissions
 !     = lltrans sector STK
+!     (same for old and new lltrans)
 
   ! distribute stack emissions amongst tracers
   x2demisk(il1:il2,ibco) = pa%bstkrow(il1:il2) * fbco
@@ -201,14 +215,15 @@ subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, &
 
 !-------------------------------------------------------------------
 !     * aviation emissions.
-!     = lltrans sector AVI
+!     = lltrans sector AIR
+!     (same for old and new lltrans)
 
   ! distribute aviation emissions amongst tracers
-  x2demisa(il1:il2,ibco) = pa%bavirow(il1:il2) * fbco
-  x2demisa(il1:il2,ibcy) = pa%bavirow(il1:il2) * fbcy
-  x2demisa(il1:il2,ioco) = pa%oavirow(il1:il2) * foco
-  x2demisa(il1:il2,iocy) = pa%oavirow(il1:il2) * focy
-  x2demisa(il1:il2,iso2) = pa%savirow(il1:il2) * fso2
+  x2demisa(il1:il2,ibco) = pa%bairrow(il1:il2) * fbco
+  x2demisa(il1:il2,ibcy) = pa%bairrow(il1:il2) * fbcy
+  x2demisa(il1:il2,ioco) = pa%oairrow(il1:il2) * foco
+  x2demisa(il1:il2,iocy) = pa%oairrow(il1:il2) * focy
+  x2demisa(il1:il2,iso2) = pa%sairrow(il1:il2) * fso2
 
   ! determine vertical distribution of emissions
   do k = 1,levair
@@ -258,8 +273,9 @@ subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, &
 !-------------------------------------------------------------------
 !     * elevated wild fire emissions
 !     = lltrans sector FIR
-!      (remember that some biomass burning emissions are 
-!       emitted at the surface from the SAV sector)
+!     (same for old and new lltrans)
+!     (remember that some biomass burning emissions are 
+!      emitted at the surface from the SAV sector)
 
   ! distribute aviation emissions amongst tracers
   x2demisf(il1:il2,ibco) = pa%bfirrow(il1:il2) * fbco

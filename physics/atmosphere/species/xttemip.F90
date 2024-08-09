@@ -154,15 +154,24 @@ subroutine xttemip(pa,xemis,
   !
   !-------------------------------------------------------------------
   !
-  !      Category 1, surface: lltrans sectors ABB + SAV
-  !                  ABB = anthro biomass/biofuel burning,
-  !                  SAV = sava, peat, agri burning
+  !      Category 1, surface
+  !          new lltrans sectors ABB + SAV
+  !              ABB = anthro biomass/biofuel burning,
+  !              SAV = sava, peat, agri burning
+  !          old lltrans sector BIO
+  !              BIO = ABB + SAV with no way to separate them
   !
   !  combine sectors
   !
-  tmpemibc(il1:il2)  = pa%babbrow(il1:il2) + pa%bsavrow(il1:il2) 
-  tmpemioc(il1:il2)  = pa%oabbrow(il1:il2) + pa%osavrow(il1:il2) 
-  tmpemiso2(il1:il2) = pa%sabbrow(il1:il2) + pa%ssavrow(il1:il2) 
+  if (switch_new_lltrans) then 
+    tmpemibc(il1:il2)  = pa%babbrow(il1:il2) + pa%bsavrow(il1:il2) 
+    tmpemioc(il1:il2)  = pa%oabbrow(il1:il2) + pa%osavrow(il1:il2) 
+    tmpemiso2(il1:il2) = pa%sabbrow(il1:il2) + pa%ssavrow(il1:il2) 
+  else
+    tmpemibc(il1:il2)  = pa%bbiorow(il1:il2)
+    tmpemioc(il1:il2)  = pa%obiorow(il1:il2)
+    tmpemiso2(il1:il2) = pa%sbiorow(il1:il2)
+  end if
   !
   !  inject emissions into surface level
   !
@@ -176,8 +185,9 @@ subroutine xttemip(pa,xemis,
   !    
   !-------------------------------------------------------------------
   !
-  !      Category 1, 3D: lltrans sector FIR
-  !                  FIR = boreal forest, temperate forest, deforestation burning
+  !      Category 1, 3D
+  !          lltrans sector FIR (same for old and new lltrans)
+  !          FIR = boreal forest, temperate forest, deforestation burning
   !
   !  combine sectors
   !
@@ -237,14 +247,24 @@ subroutine xttemip(pa,xemis,
   !
   !-------------------------------------------------------------------
   !
-  !      Category 2, surface: lltrans sector SFF
-  !                  SFF = surface fossil fuels
+  !      Category 2, surface 
+  !          new lltrans sector SFF
+  !              SFF = surface fossil fuels
+  !          old lltrans: SFC-BIO-SHI
+  !              subset of surface emissions that is not 
+  !              anthro or nat biomass burning or shipping
   !
   !  combine sectors
   !
-  tmpemibc(il1:il2)  = pa%bsffrow(il1:il2)
-  tmpemioc(il1:il2)  = pa%osffrow(il1:il2)
-  tmpemiso2(il1:il2) = pa%ssffrow(il1:il2)
+  if (switch_new_lltrans) then 
+    tmpemibc(il1:il2)  = pa%bsffrow(il1:il2)
+    tmpemioc(il1:il2)  = pa%osffrow(il1:il2)
+    tmpemiso2(il1:il2) = pa%ssffrow(il1:il2)
+  else
+    tmpemibc(il1:il2)  = max(pa%bsfcrow(il1:il2)-bbiorow(il1:il2)-bshirow(il1:il2),0)
+    tmpemioc(il1:il2)  = max(pa%osfcrow(il1:il2)-obiorow(il1:il2)-oshirow(il1:il2),0)
+    tmpemiso2(il1:il2) = max(pa%ssfcrow(il1:il2)-sbiorow(il1:il2)-sshirow(il1:il2),0)
+  end if
   !
   !  inject emissions into surface level
   !
@@ -258,8 +278,9 @@ subroutine xttemip(pa,xemis,
   !  
   !-------------------------------------------------------------------
   !
-  !      Category 2, 3D: lltrans sector STK
-  !                  STK = elevated fossil fuel ("stack") emissions
+  !      Category 2, 3D
+  !          lltrans sector STK  (same for old and new lltrans)
+  !          STK = elevated fossil fuel ("stack") emissions
   !
   !  combine sectors
   !
@@ -309,14 +330,15 @@ subroutine xttemip(pa,xemis,
 
   !==================================================================
   !
-  !     * Category 3: aviation emissions, lltrans sector AVI
-  !                   3D only (no surface emissions)
+  !     * Category 3: aviation emissions 
+  !           lltrans sector AIR  (same for old and new lltrans)
+  !           3D only (no surface emissions)
   !
   !  combine sectors
   !
-  tmpemibc(il1:il2)  = pa%bavirow(il1:il2)
-  tmpemioc(il1:il2)  = pa%oavirow(il1:il2)
-  tmpemiso2(il1:il2) = pa%savirow(il1:il2)
+  tmpemibc(il1:il2)  = pa%bairrow(il1:il2)
+  tmpemioc(il1:il2)  = pa%oairrow(il1:il2)
+  tmpemiso2(il1:il2) = pa%sairrow(il1:il2)
   !
   !  distribute in 3D according to FAIR
   !
@@ -368,14 +390,15 @@ subroutine xttemip(pa,xemis,
 
   !==================================================================
   !
-  !     * Category 4: shipping emissions, lltrans sector SHP
-  !                   surface only (no 3D emissions)
+  !     * Category 4: shipping emissions
+  !           lltrans sector SHI  (same for old and new lltrans)
+  !           surface only (no 3D emissions)
   !
   !  combine sectors
   !
-  tmpemibc(il1:il2)  = pa%bshprow(il1:il2)
-  tmpemioc(il1:il2)  = pa%oshprow(il1:il2)
-  tmpemiso2(il1:il2) = pa%sshprow(il1:il2)
+  tmpemibc(il1:il2)  = pa%bshirow(il1:il2)
+  tmpemioc(il1:il2)  = pa%oshirow(il1:il2)
+  tmpemiso2(il1:il2) = pa%sshirow(il1:il2)
   !
   !  inject emissions into surface level
   !

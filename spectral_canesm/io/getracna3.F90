@@ -3,7 +3,7 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine getracna3(nf,tracna,ilev,lh,itrac,ntrac,ntracn, &
+subroutine getracna3(nf,tracna,ilev,lh,ntrac,ntracn, &
                      indxna,ijpak,nlon,nlat,gg)
   !
   !     * feb 20/2004 - j.scinocca. new version (getracna3) for gcm13d
@@ -23,18 +23,13 @@ subroutine getracna3(nf,tracna,ilev,lh,itrac,ntrac,ntracn, &
   implicit none
   integer, intent(in) :: ijpak
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
-  integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
-  integer :: l
-  integer :: n
-  integer :: nam
   integer, intent(in) :: nf
   integer, intent(in) :: nlat
   integer, intent(in) :: nlon
-  integer :: nn
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   integer, intent(in) :: ntracn !< Variable description\f$[units]\f$
   !
-  real, intent(in), dimension(ijpak,ilev,ntracn) :: tracna !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev,ntracn) :: tracna !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ntrac) :: indxna !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ilev) :: lh !< Variable description\f$[units]\f$
   !
@@ -42,6 +37,10 @@ subroutine getracna3(nf,tracna,ilev,lh,itrac,ntrac,ntracn, &
   !
   real, intent(in), dimension(1) :: gg !< Variable description\f$[units]\f$
 
+  integer :: l
+  integer :: n
+  integer :: nam
+  integer :: nn
   integer, external :: nc4to8
   !==================================================================
   ! physical (adjustable) parameters
@@ -66,9 +65,10 @@ subroutine getracna3(nf,tracna,ilev,lh,itrac,ntrac,ntracn, &
       end do ! loop 200
     end if
   end do ! loop 300
+
   return
   !--------------------------------------------------------------------------
-end
+end subroutine getracna3
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

@@ -151,7 +151,8 @@ module arrays_mod
   ! These are dimensioned (ilg,max_sam).  Very important note:  they should be integer not real!!
   real, allocatable, dimension(:,:) :: colnum_sw
   real, allocatable, dimension(:,:) :: colnum_lw
-  
+  real, allocatable, dimension(:,:) :: colnum
+
   ! Real arrays of rank 1 used for raddriv call
   
   real, allocatable, dimension(:) :: fsgrol

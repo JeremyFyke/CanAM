@@ -16,18 +16,13 @@ subroutine getwfh2(fbbcpak,fbbcpal,nlon,nlat,levwf,incd,iday, &
   !     *                                (used to be done before in
   !     *                                getchem2).
   !
+  use msizes, only: ilat
   implicit none
-  real :: day1
-  real :: day2
-  real :: day3
-  integer :: i
   integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
   integer, intent(in) :: ijpak
   integer, intent(in) :: incd
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
-  integer :: l
   integer, intent(in) :: levwf  !< Variable description\f$[units]\f$
-  integer :: lon
   integer, intent(in) :: mday  !< Julian calendar day of next mid-month \f$[day]\f$
   integer, intent(in) :: mday1 !< Variable description\f$[units]\f$
   integer, intent(in) :: mon
@@ -35,9 +30,6 @@ subroutine getwfh2(fbbcpak,fbbcpal,nlon,nlat,levwf,incd,iday, &
   integer, intent(in) :: nlat
   integer, intent(in) :: nlon
   integer, intent(in) :: nuan
-  integer :: nc4to8
-  real :: w1
-  real :: w2
   !
   !     * surface emissions/concentrations.
   !
@@ -63,13 +55,24 @@ subroutine getwfh2(fbbcpak,fbbcpal,nlon,nlat,levwf,incd,iday, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
 
+  real :: day1
+  real :: day2
+  real :: day3
+  integer :: i
+  integer :: ijpakx
+  integer :: l
+  integer :: lon
+  real :: w1
+  real :: w2
   integer, dimension(6) :: levf
+  integer, external :: nc4to8
   integer*4 :: mynode
   !
   common /mpinfo/ mynode
   !
   data  levf/ 100, 500, 1000, 2000, 3000, 6000/
   !----------------------------------------------------------------------
+  ijpakx = (nlon - 1) * ilat
   if (incd == 0) then
     !
     !       * model is stationary.
@@ -86,7 +89,7 @@ subroutine getwfh2(fbbcpak,fbbcpal,nlon,nlat,levwf,incd,iday, &
       end do ! loop 8
       !
       do l = 1,levwf
-        do i = 1,ijpak
+        do i = 1,ijpakx
           fbbcpal(i,l) = fbbcpak(i,l)
         end do
       end do ! loop 16
@@ -128,7 +131,7 @@ subroutine getwfh2(fbbcpak,fbbcpal,nlon,nlat,levwf,incd,iday, &
       if (mynode == 0) write(6,6000) iday,mday1,mday,w1,w2
       !
       do l = 1,levwf
-        do i = 1,ijpak
+        do i = 1,ijpakx
           fbbcpak(i,l) = w1 * fbbcpal(i,l) + w2 * fbbcpak(i,l)
         end do
       end do ! loop 150
@@ -150,7 +153,7 @@ subroutine getwfh2(fbbcpak,fbbcpal,nlon,nlat,levwf,incd,iday, &
 6000 format(' INTERPOLATING FOR', i5, ' BETWEEN', i5, ' AND', &
         i5, ' WITH WEIGHTS = ', 2f7.3)
   !
-end
+end subroutine getwfh2
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

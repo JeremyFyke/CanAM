@@ -76,8 +76,8 @@ subroutine swapf(spec1, spec2, ps, p, fvort, &
   !
   !     * output arrays:
   !
-  real, intent(in)    :: spec1(2, 1+3*ilev+levs+ntrac*ilev, la) !< Variable description\f$[units]\f$
-  real, intent(inout) :: spec2(2, 2*ilev,                   la) !< Variable description\f$[units]\f$
+  complex, intent(out) :: spec1(1+3*ilev+levs+ntrac*ilev, la) !< Variable description\f$[units]\f$
+  complex, intent(out) :: spec2(2*ilev,                   la) !< Variable description\f$[units]\f$
   !
   !     * input spectral arrays:
   !
@@ -119,10 +119,9 @@ subroutine swapf(spec1, spec2, ps, p, fvort, &
   !     * m=0 row.
   !
   if (mynode==0) then
-    fpsi=-.5*fvort
-    do lev=1,ilev
-      spec2(1,lev,2) = spec2(1,lev,2) + fpsi
-    end do
+    fpsi = -.5 * fvort
+    spec2(1:ilev, 2) = cmplx(real(spec2(1:ilev, 2)) + fpsi, &
+                             aimag(spec2(1:ilev, 2)))
   end if
   !
   return

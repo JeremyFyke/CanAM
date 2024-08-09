@@ -15,7 +15,7 @@
                      docem1, docem2, docem3, docem4, dbcem1, dbcem2,                 &
                      dbcem3, dbcem4, dsuem1, dsuem2, dsuem3, dsuem4, ogpp,           &
                      prerow, bsfrac, smfrac, fwatrow, fnrol, zspdso, zspdsbs, zsnm,  &
-                     iosic, iowat, irlic, iulak,                                     &
+                     iosic, iowat, irlic, iulak, radj,                                     &
                      sicn_crt, saverad, isbeg, kount, dtadv, il1, il2, ilg)
 !
 !     * jul 30, 2018 - m.lazare.     remove non-transient cpp if blocks.
@@ -58,6 +58,7 @@
   real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
   real, intent(in) :: dtadv
   real, intent(in) :: sicn_crt
+  real, intent(in), dimension(ilg) :: radj   !< Latitude \f$[radians]\f$
 
   type(phys_arrays_type), intent(inout)      :: pa
 
@@ -136,6 +137,9 @@
   real, dimension(ilg,ntrac) :: x2demisk !<
   real, dimension(ilg,ntrac) :: x2demisf !<
 
+  ! Local variables for gas-phase chemistry, when it is turned on.
+  real :: prx1, xmmrf
+
   !     * molecular weight of dry air for conversion between vmr and mmr.
   real, parameter :: air_mwg = 28.970
   !
@@ -151,6 +155,18 @@
   integer :: il
   integer :: jk
   integer :: nn
+  !
+  real, dimension(levair), target :: zair_old = &
+           [ 610., 1220., 1830., 2440., 3050., 3660., 4270., &
+            4880., 5490., 6100., 6710., 7320., 7930., 8540., &
+            9150., 9760.,10370.,10980.,11590.,12200.,12810., &
+           13420.,14030.,14640.,15250. ]
+  real, dimension(levair), target :: zair_new = &
+           [ 1000.,  2000.,  3000.,  4000.,  5000.,  6000.,  7000., &
+             8000.,  9000., 10000., 11000., 12000., 13000., 14000., &
+            15000., 16000., 17000., 18000., 19000., 20000., 21000., &
+            22000., 23000., 24000., 25000.]
+  real, pointer, dimension(:) :: zair
   !
   !=======================================================================
   !     * inject general tracer.
@@ -192,8 +208,27 @@
         pa%xsfxrow(il,nn) = (xmmr - xrow(il,1,nn)) * dp(il,1) / facsf
         xrow(il,1,nn)  = xmmr
       end do
-    end if
-  end do
+    !
+    elseif (phys_options%gas_chem .and. modl_tracers(nn)%srf==-3) then
+      ! TO DO: tie Dave to his chair until he says what these magic numbers are
+      do il = il1, il2
+        if (abs(radj(il)) < 0.34907) then
+          xmmrf = xmmr
+        elseif (radj(il) > 0.0) then
+          prx1 = min(radj(il), 0.785398)
+          xmmrf = (xmmr-4.0E-13) *0.5 * (1.0 + cos(36.0*(prx1-0.34907)/5.0)) &
+                + 4.0e-13
+        elseif (radj(il) < 0.0) then
+          prx1 = min(-1.0*radj(il), 0.785398)
+          xmmrf = (xmmr-6.0e-13) * 0.5 * (1.0 + cos(36.0*(prx1-0.34907)/5.0)) &
+                + 6.0e-13
+        endif
+        pa%xsfxrow(il,nn) = (xmmrf-xrow(il,ilev,nn)) &
+                          * (dshj(il,ilev)*pressg(il)) / facsf
+        xrow(il,ilev,nn) = xmmrf
+      enddo
+    endif
+  enddo  ! end loop NN over NTRAC tracers
 !
 ! Return if running PLA without PAM
   if (.not. ((phys_options%pla .and. phys_options%pam) .or. &
@@ -311,13 +346,13 @@
                  pa%flndrow, fwatrow, fnrol, pa%spotrow, pa%st01row,             &
                  pa%st02row, pa%st03row, pa%st04row, pa%st06row,                 &
                  pa%st13row, pa%st14row, pa%st15row, pa%st16row,                 &
-                 pa%st17row, pa%suz0row, pa%pdsfrow, phys_diag%xtradust,      &
+                 pa%st17row, pa%suz0row, pa%pdsfrow, phys_diag%xtradust,         &
                  fallrox, fa10rox, fa2rox, fa1rox, duwdrox, dustrox, duthrox,    &
                  usmkrox, esdrox, bsfrac, smfrac,                                &
-                 phys_options%pla, sicn_crt, phys_diag%xtrachem,              &
+                 phys_options%pla, sicn_crt, phys_diag%xtrachem,                 &
                  phys_options%new_duinit)
 
-  if (phys_diag%xtradust) then
+  if (phys_diag%xtradust .and. (.not. phys_options%pla)) then
      do il = il1, il2
         pa%fallrow(il) = pa%fallrow(il) + fallrox(il) * saverad
         pa%fa10row(il) = pa%fa10row(il) + fa10rox(il) * saverad
@@ -335,10 +370,15 @@
 !     * anthropogenic and anthropogenically influenced emissions.
 !
   if (phys_options%emists) then
+     if (phys_options%with_2022_emissions) then
+        zair => zair_new
+     else
+        zair => zair_old
+     end if
      if (.not. phys_options%pla) then
         call xttemi2(xemis, x2demisa, x2demiss, x2demisk, x2demisf,        &
                      pa%fbbcrow, pa%fairrow, pressg, dshj, zf, zfs, dtadv, &
-                     levwf, levair, il1, il2, ilg, ilev, ntrac)
+                     zair, levwf, levair, il1, il2, ilg, ilev, ntrac)
      else
         call xttemip(xemis, docem1, docem2, docem3, docem4, dbcem1,       &
               dbcem2, dbcem3, dbcem4, dsuem1, dsuem2, dsuem3,             &
@@ -347,8 +387,8 @@
               pa%sstkrow, pa%sfirrow, pa%bairrow, pa%bsfcrow, pa%bbiorow, &
               pa%bshirow, pa%bstkrow, pa%bfirrow, pa%oairrow, pa%osfcrow, &
               pa%obiorow, pa%oshirow, pa%ostkrow, pa%ofirrow, pa%fbbcrow, &
-              pa%fairrow, pressg, dshj, zf, zfs, dtadv, levwf,            &
-              levair, iso2, il1, il2, ilg, ilev, ntrac)
+              pa%fairrow, pressg, dshj, zf, zfs, dtadv, zair,             &
+              levwf, levair, iso2, il1, il2, ilg, ilev, ntrac)
      end if
   end if
 !

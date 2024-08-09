@@ -6,8 +6,7 @@
 !> Originally written by Fouad Majaess, Mike Lazare and others. Updated
 !> to free form, modern fortran syntax by Clint Seinen
 !
-subroutine putgg(ggpak,ilg1,ilat,khem,npgg,kount, &
-                 nf,name,lev,gll,wrks)
+subroutine putgg(ggpak, ilg1, ilat, khem, npgg, kount, nf, name, lev)
 
   ! oct 11/06 - f.majaess (replace direct binary "DATA" record
   !                       writes by "PUTFLD2" calls).
@@ -43,12 +42,6 @@ subroutine putgg(ggpak,ilg1,ilat,khem,npgg,kount, &
   integer, intent(in) :: lev   !< Number of vertical levels plus 1 \f$[unitless]\f$
 
   real, dimension(ilat * (ilg1 - 1)), intent(in) :: ggpak !< Packed gaussian grid array to be output in gridded format
-
-  !=================
-  ! modified inputs
-  !=================
-  real, dimension(ilg1 * ilat), intent(inout) :: gll !< Work array to contain the unpacked input array
-  real, dimension(1),         intent(inout) :: wrks !< Unused work arrray (SHOULD BE DELETED)
 
   !=====================
   ! common block vars
@@ -109,12 +102,8 @@ subroutine putgg(ggpak,ilg1,ilat,khem,npgg,kount, &
   integer :: maxx
   integer :: nc4to8 !< external function to translate string to integers
 
-  ! used in parallel i/o off
-  !     real, target  :: xpak(nlat*ilg1)
-  !     * hard code "XPAK" dimension due to problem with "NANS" initialization
-  !     * UNDER AIX. IT'S SET TO HANDLE UP TO 641X320 (T213 GRID).
-  real, target  , dimension(205120) :: xpak !< (if parallel i/o off) container to receive global field
-  real, pointer , dimension(:) :: gbuf        !< (if parallel i/o off) pointer to buffer that will recieve the global field
+  real, dimension(ilg1 * ilat) :: gbuf !< buffer that will recieve the global field
+  real, dimension(ilg1 * ilat) :: gll !< Work array to contain the unpacked input array
   integer*4 :: sz !< (if parallel i/o off) Size of array to be received
   integer*4 :: master !< (if parallel i/o off) Rank of receiving process if gather is required
   integer*4 :: ierr !< (if parallel i/o off) Integer container for MPI error
@@ -169,7 +158,6 @@ subroutine putgg(ggpak,ilg1,ilat,khem,npgg,kount, &
     ! gather gll into gbuf (=>xbuf) from all nbr nodes.
     master = 0
     sz     = ilat * ilg1
-    gbuf => xpak(1:ilg1 * nlat)
     call wrap_gather(gll , sz, my_real_type, &
                      gbuf, sz, my_real_type, &
                      master, agcm_commwrld, ierr)

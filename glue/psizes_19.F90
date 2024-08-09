@@ -150,9 +150,6 @@ module psizes_19
   !     * number of aircraft emission levels
   integer, parameter :: levair = 25
 
-
-  integer :: mcica = 0
-
   ! nxloc => number of subcolumns to use for mcica
   integer :: nxloc = 1
 
@@ -188,6 +185,9 @@ module psizes_19
 ! ivers = 1, 2 or 3 => sets the level of mcica noise (1 clds (most noise), 2 spec, 3 ref (least noise))
    integer, parameter :: ipph_re = 0
    integer, parameter :: ivers = 1
+
+   integer :: izpblt  ! Number of diagnostic PBL thermodynamic state levels
+   integer :: izpblm  ! Number of diagnostic PBL momentum state levels
 
 contains
 

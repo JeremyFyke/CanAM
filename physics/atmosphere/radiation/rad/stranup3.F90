@@ -31,27 +31,17 @@ subroutine stranup3(refl, itile, dp, dt, o3, o2, ib, ig, lev1, &
   !     1.6487213 diffusivity factor (li, 2000 jas p753)                 c
   !----------------------------------------------------------------------c
   !
+  use ckdsw4, only : cs1o21, cs1o3
   implicit none
-  real :: cs1o21
-  real, dimension(3,6) :: cs1o3
-  real :: dto3
-  real :: dtr
-  real, dimension(6) :: gws1
-  integer :: i
   integer, intent(in) :: ib
   integer, intent(in) :: ig
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer :: k
-  integer :: kp1
   integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: lev1  !< Vertical level at which pressure becomes greater than 1 hPa \f$[unitless]\f$
-  integer :: lev1m1
-  integer :: m
   integer, intent(in) :: ntile  !< Number of surface tiles in an atmospheric column \f$[unitless]\f$
-  real :: tau
   !
   real, intent(inout), dimension(ilg,ntile,2,lev) :: refl !< Reflectivity \f$[W/m^2]\f$
   real, intent(in), dimension(ilg,lay) :: dp !< Airmass path of a layer \f$[gram/cm^2]\f$
@@ -73,7 +63,14 @@ subroutine stranup3(refl, itile, dp, dt, o3, o2, ib, ig, lev1, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
   !
-  common /bands1/ gws1, cs1o3, cs1o21
+  real :: dto3
+  real :: dtr
+  integer :: i
+  integer :: k
+  integer :: kp1
+  integer :: lev1m1
+  integer :: m
+  real :: tau
   !=======================================================================
   !
   lev1m1 =  lev1 - 1
@@ -134,7 +131,7 @@ subroutine stranup3(refl, itile, dp, dt, o3, o2, ib, ig, lev1, &
   end if
   !
   return
-end
+end subroutine stranup3
 !> \file
-!> Calculation of the upward solar flux above 1 hPa. At such high region the 
+!> Calculation of the upward solar flux above 1 hPa. At such high region the
 !! air is very thin and the scattering effect is very weak.

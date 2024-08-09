@@ -1,9 +1,9 @@
 <?xml version="1.0" ?>
 <NODE_RESOURCES>
   <BATCH machine="${FRONTEND}"
-         memory="8G"
+         memory="48G"
          mpi="0"
-         wallclock="180"
+         wallclock="240"
          catchup="1"
          cpu="12"
          queue="${FRONTEND_DEFAULT_Q}"/>

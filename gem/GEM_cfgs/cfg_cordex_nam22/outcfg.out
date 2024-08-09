@@ -2,12 +2,13 @@
  grid=2,model;
 
  levels=1,eta,-1;
- levels=2,pres,[1000.,925.,850.,775.,700.,600.,500.,400.,300.,250.,200.,150.,100.,70.,50.,30.,20.,15.,10.,6.,4.,2.,1.];
+
+ levels=2,pres,[1000., 975., 950., 925., 900., 875., 850., 825., 800., 775., 750., 700., 650., 600., 550., 500., 450., 400., 350., 300., 250., 225., 200., 175., 170., 150., 130., 125., 115., 100., 90., 80., 70., 50., 30., 20., 15., 10., 7., 5., 3., 2., 1.5, 1.];
 
  steps=1,hour,outfreq;
  steps=2,hour,<0,laststep,6>;
  steps=3,hour,<0,laststep,24>;
- steps=4,hour,<0,laststep_m1,6>;
+ steps=4,hour,<0,laststep_m1,3>;
  steps=5,hour,<0,laststep_m1,24>;
  steps=6,hour,laststep;
  steps=7,month,<0,24000,1>;
@@ -27,8 +28,7 @@
  sortie_p([SICN,TBAS,GTO,GTA,SNO,SIC,AN,RHON,TV,TN,WVL,WVF,MV,TFX,GR,
            QFX,CHFX,CQFX,PBLT,TCV,PBLH,TG,WGL,WGF,FARE,SNOT,GTT]             , grid, 1, levels, 1, steps, 8)
 
- sortie_p([CLD,TACN,RH,CLW,CIC,OMET,STMX,STMN,SRHN,SRHX,SWX,SWXU,SWXV,
-           VIXX,XFXX,XKXX,XLXX]                                              , grid, 1, levels, 1, steps, 3)
+ sortie_p([CLD,TACN,RH,CLW,CIC,OMET,STMX,STMN,SRHN,SRHX,SWX,SWXU,SWXV]       , grid, 1, levels, 1, steps, 3)
 
  sortie_p([SRH,SWA,PWAT,DR,FSO,FSG,FSD,FSV,FSS,FSSC,FDLC,
            FDL,FLG,FSLO,CLDT,CLDO,FSGC,FLGC,FN,SMLT,CLWT,CICT,HFL,HFS,PCP,
@@ -39,8 +39,9 @@
            HFLV,HFLN,HFLG,ZN,PSA,FVN,
            FVG,SKYG,SKYN,HFCG,QFVG,HMFG,BEGL,BEGK,BEGO,BEGI,
            FSR,FSRC,OLR,OLRC,FSAM,FLAM,FSAN,FLAN,
-           OFSG,HSEA,WSNO,ZPND,GA,GFLX,HBL,ILMO,PET,ROFB,ROFS,UE,WTAB]       , grid, 1, levels, 1, steps, 8, accum)
+           OFSG,HSEA,WSNO,ZPND,GA,GFLX,HBL,ILMO,PET,ROFB,ROFS,UE,WTAB,
+           VIXX,XFXX,XKXX,XLXX]                                              , grid, 1, levels, 1, steps, 8, accum)
 
- sortie_p([PWM,QHM,QFM,QTM]                                                  , grid, 1, levels, 1, steps, 7, accum)
+ sortie_p([PWM,QHM,QFM,QTM,VMXX,VFXX,VHXX,VTXX]                              , grid, 1, levels, 1, steps, 7, accum)
 
 

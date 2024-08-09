@@ -35,7 +35,7 @@ subroutine hdifus6 (p, c, t, es, x, la, ilev, levs, lm, mindex, lmtotal, &
   integer, intent(in) :: lm
   integer, intent(in) :: lmtotal
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
-  logical, intent(in) :: switch_mam
+  logical, intent(in) :: switch_mam  !< True when running high-top model
   real, intent(in) :: dt
   real, intent(in) :: scrit
 

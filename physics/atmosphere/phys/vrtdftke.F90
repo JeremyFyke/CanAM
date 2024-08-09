@@ -1653,7 +1653,7 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg, &
     !     * aerosol activation is obtained by applying a scaling factor
     !     * to the velocity standard deviation (scalf).
     !
-    atune=flnd*1.+(1.-flnd)*0.05
+    atune(il1:il2)=flnd(il1:il2)*1.+(1.-flnd(il1:il2))*0.05
     scalf=0.7
     facts=scalf*sqrt(2.*pi)
     do l=1,ilevm
@@ -1721,7 +1721,7 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg, &
                   rkm,sgj,sgbj,shj,tsgb,todt,.true.)
 
     call implvd7 (a,b,c,cl,u,cl,il1,il2,ilg,ilev,todt, &
-                    tend,dsgj,raus,work,vint)
+                    tend,dsgj,raus,vint)
     !
     !     * combine the tendencies due to momentum diffusion.
     !
@@ -1747,7 +1747,7 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg, &
     end do ! loop 500
 
     call implvd7 (a,b,c,cl,v,cl,il1,il2,ilg,ilev,todt, &
-                    tend,dsgj,raus,work,vint)
+                    tend,dsgj,raus,vint)
 
     do i=il1,il2
       if (fare(i)>0.) then
@@ -1809,7 +1809,7 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg, &
                        th(1,ilev),tf,todt)
 
         call implvd7(a,b,c,cl,xrow(:,:,n),zer,il1,il2,ilg,ilev, &
-                      todt,tend,dshj,raus,work,vint)
+                      todt,tend,dshj,raus,vint)
         !
         !        * now apply the tendency computed in implvd7:
         !
@@ -1840,7 +1840,7 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg, &
                   th(1,ilev),tf,todt)
 
     call implvd7(a,b,c,cl,hmn,hmng,il1,il2,ilg,ilev, &
-                   todt,tend,dshj,raus,work,vint)
+                   todt,tend,dshj,raus,vint)
     !
     !     * now apply the tendency computed in implvd7:
     !
@@ -1855,7 +1855,7 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg, &
                   th(1,ilev),tf,todt)
 
     call implvd7(a,b,c,cl,qt,qtg,il1,il2,ilg,ilev, &
-                   todt,tend,dshj,raus,work,vint)
+                   todt,tend,dshj,raus,vint)
     !
     !     * now apply the tendency computed in implvd7:
     !

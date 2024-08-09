@@ -5,11 +5,11 @@
 !
  subroutine saveinp5(ps, p, c, t, es, phis, trac, tracna, &
                      ibuf, isavdts, ipio, iymdh, indxa, indxna, lrlmt, &
-                     inp, itrspec, ntrspec, levspec, kount, lon1, khem, gll, mynode)
+                     inp, itrspec, ntrspec, levspec, kount, lon1, khem, mynode)
   use compak
   use times_mod,        only : kstart
   use intervals,        only : lshf, lstr, lssp, ls3hr, lsgg
-  use io_labels,        only : ls, lh, lx, lc, lg, lo, lct, lgt, lace, lair, lsad, lsrtotal
+  use io_labels,        only : ls, lh, lx, lc, lg, lo, lct, lgt, lace, lair, lsad
   use comopen,          only : npgg, nuinv, nupr, nuacftem, nuxsfx, nu3hr
   use tracers_info_mod, only : ico2, itrinit, spc_tracers
   use tracers_defs_mod, only : itrvar
@@ -114,7 +114,6 @@
   integer, intent(in) :: levspec
   integer, intent(in) :: lon1
   integer, intent(in) :: mynode
-  real, intent(in), dimension(ngll) :: gll !< Variable description\f$[units]\f$
 
   complex, intent(in),    dimension(rl) :: p !< Variable description\f$[units]\f$
   complex, intent(in),    dimension(rl) :: c !< Variable description\f$[units]\f$
@@ -147,7 +146,6 @@
   integer :: maxx
   integer :: mnk
   logical :: ok
-  real, dimension(1) :: wrks !<
 
   integer, external :: nc4to8
 !
@@ -157,33 +155,32 @@
      k = 0
      rewind nuinv
      call putgg(dpthpak,lon1,ilat,khem,npgg,k,nuinv, &
-                        nc4to8("DPTH"),1,gll,wrks)
+                        nc4to8("DPTH"),1)
      call putgg(flkrpak,lon1,ilat,khem,npgg,k,nuinv, &
-                        nc4to8("FLKR"),1,gll,wrks)
+                        nc4to8("FLKR"),1)
      call putgg(flkupak,lon1,ilat,khem,npgg,k,nuinv, &
-                        nc4to8("FLKU"),1,gll,wrks)
+                        nc4to8("FLKU"),1)
      call putgg(blakpak,lon1,ilat,khem,npgg,k,nuinv, &
-                        nc4to8("BLAK"),1,gll,wrks)
+                        nc4to8("BLAK"),1)
      call putgg(hlakpak,lon1,ilat,khem,npgg,k,nuinv, &
-                        nc4to8("HLAK"),1,gll,wrks)
+                        nc4to8("HLAK"),1)
      call putgg(llakpak,lon1,ilat,khem,npgg,k,nuinv, &
-                        nc4to8("LLAK"),1,gll,wrks)
+                        nc4to8("LLAK"),1)
      if (phys_options%cslm) then
         call putgg(nlklpak,lon1,ilat,khem,npgg,k,nuinv, &
-                nc4to8("NLAK"),1,gll,wrks)
+                   nc4to8("NLAK"),1)
      end if
      call putgg(flndpak,lon1,ilat,khem,npgg,k,nuinv, &
-                        nc4to8("FLND"),1,gll,wrks)
+                        nc4to8("FLND"),1)
      call putgg(gicnpak,lon1,ilat,khem,npgg,k,nuinv, &
-                        nc4to8("GICN"),1,gll,wrks)
+                        nc4to8("GICN"),1)
   end if
   !
   !     * save spectral fields every issp timesteps.
   !
   if (lssp) then
-    call putstg9(nupr,ps,p,c,t,es,phis, &
-                       kount,la,lrlmt,ilev,levspec,ls,lh, &
-                       lsrtotal,latotal,lmtotal,gll)
+    call putstg9(nupr, ps, p, c, t, es, phis, &
+                 kount, la, lrlmt, ilev, levspec, ls, lh, latotal)
   end if
   !
   !     * save tracer fields every istr timesteps.
@@ -224,9 +221,8 @@
             end do
         end if
      end if
-     call putrac4x(nupr,trac,la,lrlmt,ilev,lh,kount,lstr, &
-                   lsrtotal,latotal,lmtotal,gll, &
-                   itrspec,ntrspec,ntrac,indxa)
+     call putrac4x(nupr, trac, la, lrlmt, ilev, lh, kount, lstr, &
+                   latotal, itrspec, ntrspec, ntrac, indxa)
   end if
 
   !
@@ -234,8 +230,7 @@
   !
   if (ntracn > 0) then
      call putnatr3(nupr,tracna(1,inp),lon1,ilat,ip0j,ilev, &
-                   lh,kount,lstr,khem,ntrac, &
-                   indxna,ntracn,gll,wrks)
+                   lh,kount,lstr,khem,ntrac,indxna,ntracn)
   end if
   !
   if (ls3hr) then
@@ -250,9 +245,7 @@
     !
     call setlab(ibuf,nc4to8("SPEC"),ibuf2,-1,1,-1,1,lrlmt,0)
     ibuf(3)=nc4to8("LNSP")
-    call putspn(nu3hr,ps,la, &
-                       lsrtotal,latotal,lmtotal,gll, &
-                       ibuf,maxx,ipio,ok)
+    call putspn(nu3hr, ps, la, latotal, ibuf, ipio)
 
   end if
   !
@@ -262,55 +255,58 @@
     !
     k=kount
     if (phys_options%explvol) then
-  !
-           call putgg(vtaupak,lon1,ilat,khem,npgg,k,nupr,nc4to8("VTAU") &
-                          ,1,gll,wrks)
-           call putgg(troppak,lon1,ilat,khem,npgg,k,nupr,nc4to8("TROP") &
-                          ,1,gll,wrks)
+      call putgg(vtaupak,lon1,ilat,khem,npgg,k,nupr,nc4to8("VTAU"),1)
+      call putgg(troppak,lon1,ilat,khem,npgg,k,nupr,nc4to8("TROP"),1)
     end if
     !
     do l=1,ilev
       call putgg(cldpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
-                         nc4to8(" CLD"),lh(l),gll,wrks)
+                         nc4to8(" CLD"),lh(l))
       call putgg(tacnpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
-                         nc4to8("TACN"),lh(l),gll,wrks)
+                         nc4to8("TACN"),lh(l))
       call putgg(rhpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
-                         nc4to8("  RH"),lh(l),gll,wrks)
+                         nc4to8("  RH"),lh(l))
       call putgg(clwpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
-                         nc4to8(" CLW"),lh(l),gll,wrks)
+                         nc4to8(" CLW"),lh(l))
       call putgg(cicpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
-                         nc4to8(" CIC"),lh(l),gll,wrks)
+                         nc4to8(" CIC"),lh(l))
       call putgg(cvarpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
-                         nc4to8("CVAR"),lh(l),gll,wrks)
+                         nc4to8("CVAR"),lh(l))
       call putgg(almxpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
-                         nc4to8("ALMX"),lh(l),gll,wrks)
+                         nc4to8("ALMX"),lh(l))
       call putgg(almcpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
-                         nc4to8("ALMC"),lh(l),gll,wrks)
+                         nc4to8("ALMC"),lh(l))
       call putgg(ometpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
-                         nc4to8("OMET"),lh(l),gll,wrks)
+                         nc4to8("OMET"),lh(l))
       call putgg(hrlpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
-                         nc4to8(" HRL"),lh(l),gll,wrks)
+                         nc4to8(" HRL"),lh(l))
       call putgg(hrspak(1,l),lon1,ilat,khem,npgg,k,nupr, &
-                         nc4to8(" HRS"),lh(l),gll,wrks)
+                         nc4to8(" HRS"),lh(l))
     end do
 
     if (phys_diag%qconsav) then
-       do l=1,ilev
-              call putgg(qwf0pal(1,l),lon1,ilat,khem,npgg,k,nupr, &
-                                   nc4to8("QWF0"),lh(l),gll,wrks)
-              call putgg(qwfmpal(1,l),lon1,ilat,khem,npgg,k,nupr, &
-                                   nc4to8("QWFM"),lh(l),gll,wrks)
-       end do
+      do l=1,ilev
+        call putgg( qwf0pal(1,l), lon1, ilat, khem, npgg, k, nupr, &
+                    nc4to8("QWF0"), lh(l))
+        call putgg( qwfmpal(1,l), lon1, ilat, khem, npgg, k, nupr, &
+                    nc4to8("QWFM"), lh(l))
+      end do
     end if
-  !
+    !
     if (phys_options%gas_chem) then
-       do l=1,ilev
-        ! * Write the instantaneous chemical heating rates.
+      do l=1,ilev
 
-        call putgg (cmhfpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
-                      nc4to8("CMHF"),lh(l),gll,wrks)
-       end do
-    end if
+        ! Write the instantaneous chemical heating rates.
+        call putgg( cmhfpak(1,l), lon1, ilat, khem, npgg, k, nupr, &
+                    nc4to8("CMHF"), lh(l) )
+
+        ! Diagnostic output of PSC surface area (cm^2/cm^3)
+        call putgg ( csadpak(1,l,1), lon1, ilat, khem, npgg, k, nupr,  &
+                     nc4to8("CSD1"), lh(l) )
+        call putgg ( csadpak(1,l,2), lon1, ilat, khem, npgg, k, nupr,  &
+                     nc4to8("CSD2"), lh(l) )
+      enddo
+    endif
 
     !
     ! * tke fields.
@@ -318,9 +314,9 @@
     if (phys_options%use_tke) then
        do l=1,ilev
           call putgg(xlmpak(1,l), lon1,ilat,khem,npgg,k,nupr, &
-                                nc4to8(" XLM"),lh(l),gll,wrks)
+                                nc4to8(" XLM"),lh(l))
           call putgg(svarpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
-                                nc4to8("SVAR"),lh(l),gll,wrks)
+                                nc4to8("SVAR"),lh(l))
        end do
     end if
 
@@ -328,14 +324,12 @@
        do n=1,ntrac
           call name2(nam,'W0',n)
           do l=1,ilev
-             call putgg(xwf0pal(1,l,n),lon1,ilat,khem,npgg,k,nupr, &
-                                    nam,lh(l),gll,wrks)
+             call putgg(xwf0pal(1,l,n),lon1,ilat,khem,npgg,k,nupr,nam,lh(l))
           end do
   !
           call name2(nam,'WM',n)
           do l=1,ilev
-             call putgg(xwfmpal(1,l,n),lon1,ilat,khem,npgg,k,nupr, &
-                                    nam,lh(l),gll,wrks)
+             call putgg(xwfmpal(1,l,n),lon1,ilat,khem,npgg,k,nupr,nam,lh(l))
           end do
        end do
     end if
@@ -344,15 +338,15 @@
 
   !        do l=1,ilev
   !           call putgg(zdetpak(1,l),lon1,ilat,khem,npgg,k,nupr,
-  !    1                                nc4to8(" DET"),lh(l),gll,wrks)
+  !    1                                nc4to8(" DET"),lh(l))
   !           call putgg(clcvpak(1,l),lon1,ilat,khem,npgg,k,nupr,
-  !    1                                nc4to8(" CCV"),lh(l),gll,wrks)
+  !    1                                nc4to8(" CCV"),lh(l))
   !        end do
   !        do n=1,ntrac
   !           CALL NAME2(NAM,'SF',N)
   !           do l=1,ilev
   !              call putgg(sfrcpal(1,l,n),lon1,ilat,khem,npgg,k,nupr,
-  !    1                                     nam,lh(l),gll,wrks)
+  !    1                                     nam,lh(l))
   !           end do
   !        end do
     end if
@@ -363,7 +357,7 @@
        k=kount
        do l=1,ilev
           call putgg(tkempak(1,l),lon1,ilat,khem,npgg,k,nupr, &
-                              nc4to8("TKEM"),lh(l),gll,wrks)
+                              nc4to8("TKEM"),lh(l))
        end do
     end if
   end if

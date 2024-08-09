@@ -6,8 +6,8 @@
 subroutine hines_wavnum2(m_alpha,sigma_alpha,sigsqh_alpha,sigma_t, &
                          ak_alpha,vel_u,vel_v,ubot,vbot,visc_mol, &
                          density,densb,bvfreq,bvfb, &
-                         rms_wind,v_alpha,i_alpha,mmin_alpha, &
-                         do_alpha,dragil,drag,m_min,kstar,slope, &
+                         rms_wind,v_alpha,&
+                         dragil,drag,m_min,kstar,slope, &
                          f1,f2,f3,naz,levbot,levtop,il1,il2, &
                          nlons,nlevs,nazmth,n_over_m,sigfac)
   !
@@ -71,10 +71,14 @@ subroutine hines_wavnum2(m_alpha,sigma_alpha,sigsqh_alpha,sigma_t, &
   !  -----------------
   !
   !     * v_alpha    = wind component at each azimuth (m/s).
-  !     * I_ALPHA    = Hines' integral at a single level.
-  !     * mmin_alpha = minimum value of cutoff wavenumber.
+  !
+  !  Local work arrays:
+  !  -----------------
+  !
   !     * do_alpha   = logical :: flag indicating azimuths and longitudes
   !     *              where calculations to be performed.
+  !     * I_ALPHA    = Hines' integral at a single level.
+  !     * mmin_alpha = minimum value of cutoff wavenumber.
   !
   implicit none
   integer, intent(in)  :: naz !< Variable description\f$[units]\f$
@@ -87,8 +91,7 @@ subroutine hines_wavnum2(m_alpha,sigma_alpha,sigsqh_alpha,sigma_t, &
   integer, intent(in)  :: nazmth !< Variable description\f$[units]\f$
   ! ccc      logical :: drag(nlons), do_alpha(nlons,nazmth), dragil(nlons,nlevs)
   integer, intent(in), dimension(nlons) :: drag !< Variable description\f$[units]\f$
-  integer, intent(inout), dimension(nlons,nazmth) :: do_alpha !< Variable description\f$[units]\f$
-  integer, intent(inout), dimension(nlons,nlevs) :: dragil !< Variable description\f$[units]\f$
+  integer, intent(out), dimension(nlons,nlevs) :: dragil !< Variable description\f$[units]\f$
   real, intent(in)    :: slope !< Variable description\f$[units]\f$
   real, intent(in)    :: m_min !< Variable description\f$[units]\f$
   real, intent(in)    :: kstar !< Variable description\f$[units]\f$
@@ -110,9 +113,7 @@ subroutine hines_wavnum2(m_alpha,sigma_alpha,sigsqh_alpha,sigma_t, &
   real, intent(in), dimension(nlons,nlevs) :: bvfreq !< Variable description\f$[units]\f$
   real, intent(in), dimension(nlons) :: bvfb !< Variable description\f$[units]\f$
   real, intent(in), dimension(nlons) :: rms_wind !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(nlons,nazmth) :: i_alpha !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(nlons,nazmth) :: mmin_alpha !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(nlons,nazmth) :: v_alpha !< Variable description\f$[units]\f$
+  real, intent(out), dimension(nlons,nazmth) :: v_alpha !< Variable description\f$[units]\f$
   real, intent(inout), dimension(nlons) :: n_over_m
   real, intent(inout), dimension(nlons) :: sigfac
   !==================================================================
@@ -127,6 +128,7 @@ subroutine hines_wavnum2(m_alpha,sigma_alpha,sigsqh_alpha,sigma_t, &
   ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  real, parameter :: visc_min = 1.e-10
   !==================================================================
 
   !
@@ -149,10 +151,11 @@ subroutine hines_wavnum2(m_alpha,sigma_alpha,sigsqh_alpha,sigma_t, &
   real    :: mmsq
   real    :: mmsp1
   real    :: visc
-  real    :: visc_min
   real    :: azfac
   real    :: sp1
-  data  visc_min / 1.e-10 /
+  integer, dimension(nlons,nazmth) :: do_alpha
+  real,    dimension(nlons,nazmth) :: i_alpha !< Variable description\f$[units]\f$
+  real,    dimension(nlons,nazmth) :: mmin_alpha
   !-----------------------------------------------------------------------
   !
   !  quit if work arrays not big enough.
@@ -397,7 +400,7 @@ subroutine hines_wavnum2(m_alpha,sigma_alpha,sigsqh_alpha,sigma_t, &
   !
   return
   !-----------------------------------------------------------------------
-end
+end subroutine hines_wavnum2
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

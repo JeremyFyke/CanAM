@@ -7,8 +7,7 @@ subroutine hines_dsp2 (drag_u,drag_v,heat,diffco,flux_u,flux_v, &
                        vel_u,vel_v,bvfreq,density,visc_mol,alt, &
                        rms_wind,k_alpha,v_alpha,m_alpha, &
                        sigma_alpha,sigsqh_alpha,ak_alpha, &
-                       specfac,do_alpha,drag,dragil, &
-                       mmin_alpha,i_alpha,sigma_t,densb,bvfb, &
+                       specfac,sigma_t,densb,bvfb, &
                        ubot,vbot,iheatcal,icutoff,iprnt1,iprnt2, &
                        nsmax,smco,alt_cutoff,kstar,m_min,slope, &
                        f1,f2,f3,f5,f6,naz,il1,il2, &
@@ -99,19 +98,18 @@ subroutine hines_dsp2 (drag_u,drag_v,heat,diffco,flux_u,flux_v, &
   !     * ak_alpha     = spectral amplitude factor at each azimuth
   !     *                (i.e.,{ajkj}) in m^4/s^2.
   !     * specfac      = ak_alpha * k_alpha.
-  !     * do_alpha     = logical :: flag indicating azimuths and longitudes
-  !     *                where calculations to be performed.
-  !     * drag         = logical :: flag indicating longitudes where calculations
-  !     *                to be performed.
-  !     * dragil       = logical :: flag indicating longitudes and levels where
-  !     *                calculations to be performed.
-  !     * I_ALPHA      = Hines' integral.
-  !     * mmin_alpha   = minimum value of cutoff wavenumber.
   !     * densb        = background density at reference level.
   !     * bvfb         = buoyancy frequency at bottom reference and
   !     *                work array for icutoff = 1.
   !     * ubot         = background zonal wind component at reference level.
   !     * vbot         = background meridional wind component at reference level.
+  !
+  !  Local work arrays:
+  !  ------------------
+  !     * drag         = logical :: flag indicating longitudes where calculations
+  !     *                to be performed.
+  !     * dragil       = logical :: flag indicating longitudes and levels where
+  !     *                calculations to be performed.
   !
   implicit none
   integer, intent(in)  :: naz !< Variable description\f$[units]\f$
@@ -127,10 +125,6 @@ subroutine hines_dsp2 (drag_u,drag_v,heat,diffco,flux_u,flux_v, &
   integer, intent(in)  :: iheatcal !< Variable description\f$[units]\f$
   integer, intent(in)  :: iprnt1 !< Variable description\f$[units]\f$
   integer, intent(in)  :: iprnt2 !< Variable description\f$[units]\f$
-  ! ccc      logical  :: dragil(nlons,nlevs), drag(nlons), do_alpha(nlons,nazmth)
-  integer, intent(inout), dimension(nlons,nlevs) :: dragil !< Variable description\f$[units]\f$
-  integer, intent(inout), dimension(nlons) :: drag !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(nlons,nazmth) :: do_alpha !< Variable description\f$[units]\f$
   real, intent(in) :: kstar !< Variable description\f$[units]\f$
   real, intent(in) :: m_min !< Variable description\f$[units]\f$
   real, intent(in) :: f1 !< Variable description\f$[units]\f$
@@ -165,8 +159,6 @@ subroutine hines_dsp2 (drag_u,drag_v,heat,diffco,flux_u,flux_v, &
   real, intent(out), dimension(nlons,nazmth) :: v_alpha !< Variable description\f$[units]\f$
   real, intent(inout), dimension(nlons,nazmth) :: ak_alpha !< Variable description\f$[units]\f$
   real, intent(in), dimension(nlons,nazmth) :: k_alpha !< Variable description\f$[units]\f$
-  real, intent(in), dimension(nlons,nazmth) :: mmin_alpha !< Variable description\f$[units]\f$
-  real, intent(in), dimension(nlons,nazmth) :: i_alpha !< Variable description\f$[units]\f$
   real, intent(inout), dimension(nlons,nazmth) :: specfac !< Variable description\f$[units]\f$
 
   real, intent(inout), dimension(nlons) :: wrk1 !< Variable description\f$[units]\f$
@@ -184,6 +176,7 @@ subroutine hines_dsp2 (drag_u,drag_v,heat,diffco,flux_u,flux_v, &
   ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  real, parameter :: rms_min = 0.001
   !==================================================================
 
   !
@@ -203,9 +196,9 @@ subroutine hines_dsp2 (drag_u,drag_v,heat,diffco,flux_u,flux_v, &
   integer  :: lev2
   integer  :: iorder
   integer  :: icount
-  real    :: zero
-  real    :: rms_min
-  data  zero / 0. /, rms_min / 0.001 /
+  real, parameter :: zero = 0.
+  integer, dimension(nlons) :: drag
+  integer, dimension(nlons,nlevs)  :: dragil
   !-----------------------------------------------------------------------
   !
   !  check that things set up correctly, abort if not.
@@ -288,11 +281,11 @@ subroutine hines_dsp2 (drag_u,drag_v,heat,diffco,flux_u,flux_v, &
   !
   !  calculate cutoff vertical wavenumber and velocity variances.
   !
-  call hines_wavnum2 (m_alpha, sigma_alpha, sigsqh_alpha, sigma_t, &
-                      ak_alpha, vel_u, vel_v, ubot, vbot, &
-                      visc_mol, density, densb, bvfreq, bvfb, &
-                      rms_wind, v_alpha, i_alpha, mmin_alpha, &
-                      do_alpha, dragil, drag, m_min, kstar, slope, &
+  call hines_wavnum2 (m_alpha, sigma_alpha, sigsqh_alpha, sigma_t,  &
+                      ak_alpha, vel_u, vel_v, ubot, vbot, visc_mol, &
+                      density, densb, bvfreq, bvfb, &
+                      rms_wind, v_alpha, &
+                      dragil, drag, m_min, kstar, slope, &
                       f1, f2, f3, naz, levbot, levtop, &
                       il1, il2,  nlons, nlevs, nazmth,wrk1,wrk2)
   !
@@ -388,7 +381,7 @@ subroutine hines_dsp2 (drag_u,drag_v,heat,diffco,flux_u,flux_v, &
   !
   return
   !-----------------------------------------------------------------------
-end
+end subroutine hines_dsp2
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

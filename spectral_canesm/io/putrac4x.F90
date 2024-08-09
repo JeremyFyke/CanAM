@@ -3,9 +3,8 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine putrac4x(nf,trac,la,lrlmt,ilev,lh,kount,lstr, &
-                    lsrtotal,latotal,lmtotal,gll, &
-                    itrac,ntrspec,ntrac,indxa)
+subroutine putrac4x(nf, trac, la, lrlmt, ilev, lh, kount, lstr, &
+                    latotal, itrac, ntrspec, ntrac, indxa)
 
   !     * nov 04/03 - m.lazare.   new version to support mpi, which uses
   !     *                         new variable "IPIOSW" and work array "GLL".
@@ -17,47 +16,39 @@ subroutine putrac4x(nf,trac,la,lrlmt,ilev,lh,kount,lstr, &
   use tracers_info_mod, only: modl_tracers
 
   implicit none
-  integer :: ibuf2
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
-  integer :: imdh
-  integer :: ipio
-  integer :: isavdts
   integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
-  integer :: iyear
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
-  integer :: l
   integer, intent(in) :: la
   integer, intent(in) :: latotal
-  integer, intent(in) :: lmtotal
   integer, intent(in) :: lrlmt
-  integer :: max
-  integer :: myrssti
-  integer :: n
-  integer :: na
   integer, intent(in) :: nf
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   integer, intent(in) :: ntrspec
-  integer :: nc4to8
   !
-  integer, intent(in), dimension(2,lmtotal + 1) :: lsrtotal !< Variable description \f$[units]\f$
   integer, intent(in), dimension(ilev) :: lh !< Variable description \f$[units]\f$
   integer, dimension(8) :: ibuf !< Variable description \f$[units]\f$
   !
   complex, intent(inout) :: trac(la,ilev,ntrspec)  !< Variable description \f$[units]\f$
   integer, intent(in), dimension(ntrspec) :: indxa !< Variable description \f$[units]\f$
   !
-  complex, intent(inout) :: gll(latotal)           !< Variable description \f$[units]\f$
-  !
   logical, intent(in) :: lstr !< Variable description \f$[units]\f$
 
-  logical :: ok
+  integer :: ibuf2
+  integer :: imdh
+  integer :: ipio
+  integer :: isavdts
+  integer :: iyear
+  integer :: l
+  integer :: myrssti
+  integer :: n
+  integer :: na
+  integer, external :: nc4to8
 
   common /ipario/  ipio
   common /keeptim/ iyear,imdh,myrssti,isavdts
   !-------------------------------------------------------------------------
-  if (itrac == 0 .or. .not.lstr)return
-  !
-  max = 2 * la
+  if (itrac == 0 .or. .not.lstr) return
   !
   !     * determine proper ibuf(2) to use for saved fields, based on
   !     * value of option switch "ISAVDTS".
@@ -77,15 +68,13 @@ subroutine putrac4x(nf,trac,la,lrlmt,ilev,lh,kount,lstr, &
     ibuf(3) = nc4to8(modl_tracers(n)%name)
     do l = 1,ilev
       ibuf(4) = lh(l)
-      call putspn (nf,trac(1,l,na),la, &
-                   lsrtotal,latotal,lmtotal,gll, &
-                   ibuf,max,ipio,ok)
+      call putspn (nf, trac(1,l,na), la, latotal, ibuf, ipio)
     end do ! loop 200
   end do ! loop 300
   !-----------------------------------------------------------------------
 6026 format(' ',60x,a4,1x,i10,2x,a4,5i6)
   return
-end
+end subroutine putrac4x
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

@@ -1,6 +1,6 @@
 &runinfo
 cfg_filename    = "../cfg/rt_full_global_gcm.cfg" ! Location of configuration file
-input_filename  = "../input/CanAM_raddriv_input.nc" ! netCDF file with global input from CanESM
-output_dir = "../output" ! Output directory
+input_filename  = "/space/hall5/sitestore/eccc/crd/ccrn/users/jcl001/PROJECTS/ML_RT/CanAM_snapshots/p2-amip-ru01/1979-1984_205hours/CanAM_snapshot_0069518780.nc" ! netCDF file with global input from CanESM
+output_dir = "/space/hall5/sitestore/eccc/crd/ccrn/users/jcl001/PROJECTS/OFFLINE_NEW_RT_TEST/output" ! Output directory
 output_filename = "CanAM_raddriv_output.nc" ! Output filename.
 /

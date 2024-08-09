@@ -107,7 +107,7 @@ subroutine grinfl(iveg,thliq,thice,tbarw,basflw,tbasfl, &
   !
   !     * work fields (for all called routines as well).
   !
-  real, intent(in), dimension(ilg,igp2,igp1) :: zmat !<
+  real, intent(inout), dimension(ilg,igp2,igp1) :: zmat !<
   !
   real, intent(inout) :: wmove (ilg,igp2) !<
   real, intent(inout) :: tmove (ilg,igp2) !<
@@ -141,8 +141,8 @@ subroutine grinfl(iveg,thliq,thice,tbarw,basflw,tbasfl, &
   real, intent(inout) :: fdtbnd(ilg) !<
   real, intent(inout) :: wadd  (ilg) !<
   real, intent(inout) :: tadd  (ilg) !<
-  real, intent(in) :: wadj  (ilg) !<
-  real, intent(in) :: timpnd(ilg) !<
+  real, intent(inout) :: wadj  (ilg) !<
+  real, intent(inout) :: timpnd(ilg) !<
   real, intent(inout) :: dzf   (ilg) !<
   real, intent(inout) :: dtflow(ilg) !<
   real, intent(inout) :: thlnlz(ilg) !<
@@ -175,7 +175,7 @@ subroutine grinfl(iveg,thliq,thice,tbarw,basflw,tbasfl, &
   integer, intent(in)              :: izero (ilg) !<
   integer, intent(inout)           :: lzf   (ilg) !<
   integer, intent(inout)           :: ninf  (ilg) !<
-  integer, intent(in)              :: ifind (ilg) !<
+  integer, intent(inout)              :: ifind (ilg) !<
   integer, intent(inout)           :: iter  (ilg) !<
   integer, intent(inout)           :: nend  (ilg) !<
   integer, intent(inout)           :: isimp (ilg) !<

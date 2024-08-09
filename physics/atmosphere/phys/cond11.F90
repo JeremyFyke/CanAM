@@ -3,19 +3,19 @@
 !!
 !! @author Routine author name(s)
 !
-      subroutine cond11(xrow,th,qv,rh,zclf,zcdn,dshj,shj,shtj,                &
-                        zrfl,zsfl,pressg,qlwc,                                &
-                        qiwc,tf,dqldt,zfevap,zmratep,zfsnow,zmlwc,            &
-                        clrfr,zfrain,cvar,cvdu,cvsg,pblt,qc,rhc,              &
-                        clrfs,zfsubl,qcwvar,xlmtke,                           &
-                        almc,almx,ztmst,ntrac,ilg,il1,il2,ilev,lev,           &
-                        ipam,icosp,                                           &
-                        rmixrol,smixrol,rrefrol,srefrol,                      &
-                        aggrol,autrol,cndrol,deprol,                          &
-                        evprol,frhrol,frkrol,frsrol,                          &
-                        mltirol,mltsrol,raclrol,rainrol,                      &
-                        sacirol,saclrol,snowrol,subrol,sedirol,               &
-                        qtnc,hmnnc, switch_use_tke)
+      subroutine cond11(xrow,th,qv,rh,zclf,zcdn,dshj,shj,shtj,      &
+                        zrfl,zsfl,pressg,qlwc,                      &
+                        qiwc,tf,dqldt,zfevap,zmratep,zfsnow,zmlwc,  &
+                        clrfr,zfrain,cvar,cvdu,cvsg,pblt,qc,rhc,    &
+                        clrfs,zfsubl,qcwvar,xlmtke,                 &
+                        almc,almx,ztmst,ntrac,ilg,il1,il2,ilev,lev, &
+                        rmixrol,smixrol,rrefrol,srefrol,            &
+                        aggrol,autrol,cndrol,deprol,                &
+                        evprol,frhrol,frkrol,frsrol,                &
+                        mltirol,mltsrol,raclrol,rainrol,            &
+                        sacirol,saclrol,snowrol,subrol,sedirol,     &
+                        qtnc,hmnnc, switch_use_tke, switch_use_pam, &
+                        switch_use_cosp)
   !
   !     * aug 27/2020 - m.lazare/      new version supporting tke (xlmtke and
   !     *               n.mcfarlane.   svartke added, along with itke switch).
@@ -218,8 +218,8 @@
   !
   !     modifications.
   !
-  use phys_consts, only : grav, rgas, rgasv, cpres, hs, hv, eps1, eps2, t1s, &
-                          rw1, rw2, rw3, ri1, ri2, ri3, ai, bi, aw, bw
+  use phys_consts, only : grav, rgas, rgasv, cpres, cp, hs, hv, eps1, eps2, t1s, &
+                          rw1, rw2, rw3, ri1, ri2, ri3, ai, bi, aw, bw, api => pi
   use phys_parm_defs, only : ap_uicefac, &
                              ap_facaut, &
                              ap_facacc, &
@@ -228,15 +228,15 @@
                              ap_cdnc_scale
   use tracers_info_mod, only: ilwc, iiwc, iso4, issa, issc
   implicit none
-  integer, intent(in) :: icosp
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   logical, intent(in) :: switch_use_tke
+  logical, intent(in) :: switch_use_pam  !< Switch to use PAM or bulk aerosol scheme \f$[unitless]\f$
+  logical, intent(in) :: switch_use_cosp
   real, intent(in) :: ztmst
   !
   !     * arrays shared with physics.
@@ -264,11 +264,11 @@
   real, intent(out),   dimension(ilg,ilev) :: zmlwc !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg,ilev) :: qc !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg,ilev) :: rhc !< Variable description\f$[units]\f$
-  real, intent(in),    dimension(ilg,ilev) :: cvar !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,ilev) :: cvar !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg,ilev) :: almx !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: almc !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg,ilev) :: cvdu !< Variable description\f$[units]\f$
-  real, intent(in),    dimension(ilg,ilev) :: cvsg !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: cvsg !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg,ilev) :: qcwvar !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg,ilev) :: xlmtke  !<variable description\f$[units]\f$
   real, intent(out),   dimension(ilg,ilev) :: clrfr !< Variable description\f$[units]\f$
@@ -301,7 +301,7 @@
   real, intent(out), dimension(ilg,ilev) :: qtnc !< Variable description\f$[units]\f$
 
   !
-  !     * diagnostic output arrays, under control of "ICOSP".
+  !     * diagnostic output arrays, under control of "switch_use_cosp".
   !
   real, dimension(ilg,ilev), intent(out) :: rmixrol !< Rain mixing ratio (kg/kg)\f$[units]\f$
   real, dimension(ilg,ilev), intent(out) :: smixrol !< Snow mixing ratio (kg/kg)\f$[units]\f$
@@ -318,7 +318,6 @@
   real :: akr
   real :: alambr
   real :: alpha
-  real :: api
   real :: apk
   real :: aqhat
   real :: aqhat1
@@ -340,7 +339,6 @@
   real :: coeff
   real :: cotmp1
   real :: cotmp2
-  real :: cp
   real :: csigma
   real :: cso4
   real :: dqhdq
@@ -600,11 +598,9 @@
   zcxu = 100.
   zcp = 0.25
   !
-  api = 3.1415926535897
   rhoh2o = 1000.
   !          rhosno ---> bulk density of snow
   rhosno = 100.
-  cp = 1004.5
   zmeltp2 = t1s + 2.
   pref = 101325.
   zrt = 0.9
@@ -622,7 +618,7 @@
   !     * accretion and second indirect effect, based on whether pam
   !     * approach is being used or not.
   !
-  if (ipam /= 1) then
+  if (.not. switch_use_pam) then
     i2ndie = 1
     coaut = 3.
     facaut=ap_facaut
@@ -897,7 +893,7 @@
     end do ! loop 220
   end do ! loop 240
   !
-  if (ipam /= 1) then
+  if (.not. switch_use_pam) then
     !
     !       * mass scaling factor. assume that all sulphate aerosol
     !       * is in the form of so4.
@@ -1542,7 +1538,7 @@
     !
     !     * extra cosp fields.
     !
-    if (icosp == 1) then
+    if (switch_use_cosp) then
       do il = il1,il2
         !
         !         * rain parameters.

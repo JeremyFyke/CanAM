@@ -7,6 +7,7 @@
 
 integer function gaschem_tracers_init (start_idx)
 
+  use msizes,           only: ilev
   use tracers_info_mod, only: ntracgas, tracer_add, init_agcm_tracers, &
                               itox, itnx, itc9, itbx, itn5, ithx, itn7, itt5, &
                               ithb, itmm, itco, itha, itmh, ithd, itc7, itc4, &
@@ -16,7 +17,9 @@ integer function gaschem_tracers_init (start_idx)
                               itn4, itc1, itc6, itoc, itc3, itc5, itbr, itbo, &
                               itob, itbc, itbn, itt6, ith0, ithh, ith1, ith2, &
                               itm2, itc2, itbga1, itshno, itsh2o
-  use chem_params_mod, only:  irnpos
+  use chem_params_mod,  only: irnpos
+  use agcm_types_mod,   only: phys_options
+  use phys_consts,      only: mma_g
 
   implicit none
 
@@ -117,9 +120,10 @@ integer function gaschem_tracers_init (start_idx)
     ! ratios. Aerosol quantities are generally given as mass mixing ratios, but
     ! this does not make sense for gas tracers. Dave Plummer therefore worked
     ! around it by setting all advected gas-phase species to have the same
-    ! molecular weight as dry air (28.970 g/mol), so that mass and volume mixing
-    ! ratios are numerically identical.
-    init_agcm_tracers(idx) % mw = 28.970  ! Only for advected tracers
+    ! molecular weight as dry air (28.9647 g/mol), so that mass and volume
+    ! mixing ratios are numerically identical.
+    ! This value now comes in from phys_consts.
+    init_agcm_tracers(idx) % mw = mma_g  ! Only for advected tracers
   enddo
 
   ! Set overrides for gas-phase species
@@ -129,19 +133,24 @@ integer function gaschem_tracers_init (start_idx)
     select case (init_agcm_tracers(idx)%name)
     case ("  OX")
       init_agcm_tracers(idx)%srf  = -2
-      init_agcm_tracers(idx)%bndc = 1.0000E-06  ! modified for lower lid
+      if (phys_options%mam) then
+        init_agcm_tracers(idx)%bndc = 1.0000E-02  ! MAM setting
+      else
+        init_agcm_tracers(idx)%bndc = 1.0000E-06  ! low lid setting
+      endif
     case ("  NX")
       init_agcm_tracers(idx)%srf  = -2
-      init_agcm_tracers(idx)%bndc = 1.0000E-08  ! modified for lower lid
+      if (phys_options%mam) then
+        init_agcm_tracers(idx)%bndc = 1.0000E-06  ! MAM setting
+      else
+        init_agcm_tracers(idx)%bndc = 1.0000E-08  ! low lid setting
+      endif
     case ("  T5")
       init_agcm_tracers(idx)%srf  = -1
       init_agcm_tracers(idx)%bndc = 3.1585E-07  ! N2O - year 2000
     case ("  MM")
       init_agcm_tracers(idx)%srf  = -1
       init_agcm_tracers(idx)%bndc = 1.7510E-06  ! CH4 - year 2000
-    case ("  CO")
-      init_agcm_tracers(idx)%srf  = -1
-      init_agcm_tracers(idx)%bndc = 6.0000E-08
     case ("  HD")
       init_agcm_tracers(idx)%srf  = -1
       init_agcm_tracers(idx)%bndc = 5.0000E-07  ! H2
@@ -167,10 +176,10 @@ integer function gaschem_tracers_init (start_idx)
       init_agcm_tracers(idx)%srf  = -1
       init_agcm_tracers(idx)%bndc = 1.6653E-11  ! CH3Br - year 2000
     case ("  BF")
-      init_agcm_tracers(idx)%srf  = -1
+      init_agcm_tracers(idx)%srf  = -3
       init_agcm_tracers(idx)%bndc = 1.2000E-12  ! CHBr3
     case ("  DB")
-      init_agcm_tracers(idx)%srf  = -1
+      init_agcm_tracers(idx)%srf  = -3
       init_agcm_tracers(idx)%bndc = 1.2000E-12  ! CH2Br2
     case("  TA")
       init_agcm_tracers(idx)%xref = 1.50E-08    ! tropospheric NOx

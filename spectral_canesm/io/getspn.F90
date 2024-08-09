@@ -3,8 +3,8 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine getspn(nf,g,wrk,latotal,lmtotal,la,lm,lsrtotal, &
-                  kind,nstep,name,nlevel,ok)
+subroutine getspn(nf,g,latotal,lmtotal,la,lm,lsrtotal, &
+                  kindc,nstep,name,nlevel,ok)
   !
   !     * nov 03/03 - m.lazare. new routine to read spectral data into
   !     *                       reordered form for loadbalancing, and
@@ -12,16 +12,25 @@ subroutine getspn(nf,g,wrk,latotal,lmtotal,la,lm,lsrtotal, &
   !     *                       for each node.
   !
   implicit none
+  integer, intent(in) :: kindc
+  integer, intent(in) :: la
+  integer, intent(in) :: latotal
+  integer, intent(in) :: lm
+  integer, intent(in) :: lmtotal
+  integer, intent(in) :: name
+  integer, intent(in) :: nf
+  integer, intent(in) :: nlevel
+  integer, intent(in) :: nstep
+  complex, intent(inout) :: g(la)                 !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(2,lmtotal + 1) :: lsrtotal !< Variable description\f$[units]\f$
+  logical, intent(inout) :: ok
+
+  complex :: wrk(latotal)          !< Variable description\f$[units]\f$
   integer :: ibuf
   integer :: idat
   integer :: intsize
-  integer, intent(in) :: kind
-  integer, intent(in) :: la
   integer :: lac
-  integer, intent(in) :: latotal
-  integer, intent(in) :: lm
   integer :: lmh
-  integer, intent(in) :: lmtotal
   integer :: m
   integer :: machine
   integer :: maxx
@@ -30,15 +39,8 @@ subroutine getspn(nf,g,wrk,latotal,lmtotal,la,lm,lsrtotal, &
   integer :: mstart
   integer :: mval
   integer :: n
-  integer, intent(in) :: name
-  integer, intent(in) :: nf
   integer :: nl
-  integer, intent(in) :: nlevel
   integer :: nr
-  integer, intent(in) :: nstep
-  complex, intent(inout) :: g(la)                 !< Variable description\f$[units]\f$
-  complex, intent(inout) :: wrk(latotal)          !< Variable description\f$[units]\f$
-  integer, intent(in), dimension(2,lmtotal + 1) :: lsrtotal !< Variable description\f$[units]\f$
   integer*4 :: mynode
   !
   !==================================================================
@@ -54,7 +56,6 @@ subroutine getspn(nf,g,wrk,latotal,lmtotal,la,lm,lsrtotal, &
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
-  logical, intent(inout) :: ok
   !
   common /mpinfo/ mynode
   !
@@ -69,7 +70,7 @@ subroutine getspn(nf,g,wrk,latotal,lmtotal,la,lm,lsrtotal, &
   !     * first, read the complete input record into work space "WRK".
   !
   ok = .true.
-  call getfld2(nf,    wrk,kind,nstep,name,nlevel,ibuf,maxx,ok)
+  call getfld2(nf, wrk,kindc,nstep,name,nlevel,ibuf,maxx,ok)
   if (.not.ok) return
   !     write(6,6025) (ibuf(i),i=1,8)
   !
@@ -113,7 +114,7 @@ subroutine getspn(nf,g,wrk,latotal,lmtotal,la,lm,lsrtotal, &
   return
   !------------------------------------------------------------------
 6025 format(' ',a4,i10,1x,a4,5i6)
-end
+end subroutine getspn
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

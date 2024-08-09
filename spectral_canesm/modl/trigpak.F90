@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine trigpak(ilslpak,jlpak,wjpak,radjpak,dlonpak,latupak, &
-                         latdpak,wl,radl,radbu,radbd,ilat,lonsl,ijpak)
+                   latdpak,wl,radl,radbu,radbd,ilat,lonsl,ijpak)
   !
   !     * mar 22/19 - j. cole   add code to compute boundaries.
   !     * apr 10/03 - m.lazare. new version which creates fully 2-d
@@ -14,10 +14,29 @@ subroutine trigpak(ilslpak,jlpak,wjpak,radjpak,dlonpak,latupak, &
   !     * gets pak fields of selected trig fields from zonal values.
   !
   implicit none
+  integer, intent(in) :: ijpak
+  integer, intent(in) :: ilat
+  integer, intent(in) :: lonsl
+  !
+  !     * output pak fields.
+  !
+  real*8, intent(out), dimension(ijpak) :: wjpak !< Variable description\f$[units]\f$
+  real*8, intent(out), dimension(ijpak) :: radjpak   !< Latitude \f$[radians]\f$
+  real, intent(out), dimension(ijpak) :: dlonpak !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ijpak) :: latupak !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ijpak) :: latdpak !< Variable description\f$[units]\f$
+  !
+  !     * input zonal arrays.
+  !
+  real*8, intent(in) , dimension(ilat) :: wl !< Variable description\f$[units]\f$
+  real*8, intent(in) , dimension(ilat) :: radl !< Variable description\f$[units]\f$
+  real*8, intent(in) , dimension(ilat) :: radbu !< Variable description\f$[units]\f$
+  real*8, intent(in) , dimension(ilat) :: radbd !< Variable description\f$[units]\f$
+  !
+  real, intent(out), dimension(ijpak) :: ilslpak !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ijpak) :: jlpak !< Variable description\f$[units]\f$
   integer :: i
   integer :: icoord
-  integer, intent(inout) :: ijpak
-  integer, intent(inout) :: ilat
   integer :: ilev
   integer :: ilg
   integer :: j
@@ -30,30 +49,12 @@ subroutine trigpak(ilslpak,jlpak,wjpak,radjpak,dlonpak,latupak, &
   integer :: jstart
   integer :: lay
   integer :: levs
-  integer, intent(inout) :: lonsl
   integer :: lrlmt
   integer :: ni
   integer :: nlat
   integer :: nlath
   integer :: nlatq
   real :: ptoit
-  !
-  !     * output pak fields.
-  !
-  real*8, intent(inout) , dimension(ijpak) :: wjpak !< Variable description\f$[units]\f$
-  real*8, intent(inout) , dimension(ijpak) :: radjpak   !< Latitude \f$[radians]\f$
-  real, intent(inout), dimension(ijpak) :: dlonpak !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ijpak) :: ilslpak !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ijpak) :: jlpak !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ijpak) :: latupak !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ijpak) :: latdpak !< Variable description\f$[units]\f$
-  !
-  !     * input zonal arrays.
-  !
-  real*8, intent(in) , dimension(ilat) :: wl !< Variable description\f$[units]\f$
-  real*8, intent(in) , dimension(ilat) :: radl !< Variable description\f$[units]\f$
-  real*8, intent(in) , dimension(ilat) :: radbu !< Variable description\f$[units]\f$
-  real*8, intent(in) , dimension(ilat) :: radbd !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -141,7 +142,7 @@ subroutine trigpak(ilslpak,jlpak,wjpak,radjpak,dlonpak,latupak, &
   end do
   !---------------------------------------------------------------------
   return
-end
+end subroutine trigpak
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

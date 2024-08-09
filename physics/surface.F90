@@ -11,8 +11,10 @@
 
  contains
  subroutine surface(pa, throw, qrow, urow, vrow, xrow, sgj, shj, shxkj, &
-                    pressg, hfsrol, qfsrol, hfsrot, cdmrot, qgrot, qfsrot, &
-                    qgrow, cdm, cdml, cdmnl, fc, fg, fcs, fgs, bsfrac, smfrac, &
+                    pressg, hfsrol, qfsrol, hfsrot, cdmrot, cdhrot, &
+                    z0_momentum_rot, z0_heat_rot, qgrot, qfsrot, &
+                    qgrow, cdm, cdml, cdmnl, &
+                    fc, fg, fcs, fgs, bsfrac, smfrac, &
                     fwatrow, fcanrow, prerow, rain, snow, gtrowl, snorowl, fnrol, &
                     gustrol, zsnm, zspd, zspdso, zspdsbs, gtrowbs, ustarbs, &
                     radj,   dlonrow, arearow, jlat, il1, il2, ilg, iosic, &
@@ -63,6 +65,9 @@
 
   real, intent(out),   dimension(ilg,im)   :: qgrot  !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg,im)   :: cdmrot !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,im)   :: cdhrot !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,im)   :: z0_momentum_rot  !< tiled surface roughness for momentum \f$[m]\f$
+  real, intent(out),   dimension(ilg,im)   :: z0_heat_rot  !< tiled surface roughness for momentum \f$[m]\f$
   real, intent(out),   dimension(ilg,im)   :: qfsrot !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg,im)   :: hfsrot !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg)      :: qgrow  !< Variable description\f$[units]\f$
@@ -93,8 +98,6 @@
   integer :: ksalb
   integer :: ib
   integer :: il
-  integer :: jj
-  integer :: nt
   integer :: mm
   real, parameter :: co2_mwg = 44.011
   !     * molecular weight of dry air for conversion between vmr and mmr.
@@ -104,11 +107,12 @@
   real,   dimension(ilg) :: depbrox !<
   real,   dimension(ilg) :: efrow !<
   real,   dimension(ilg) :: hflrol !<
-  real,   dimension(ilg) :: sfctrow !<
-  real,   dimension(ilg) :: sfcqrow !<
+  real,   dimension(ilg) :: sfctrow !< 2m temperature
+  real,   dimension(ilg) :: sfctdrow !< 2m dew point temperature
+  real,   dimension(ilg) :: sfcqrow !< 2m specific humidity 
   real,   dimension(ilg) :: sfchrow !<
-  real,   dimension(ilg) :: sfcurow !<
-  real,   dimension(ilg) :: sfcvrow !<
+  real,   dimension(ilg) :: sfcurow !< zonal wind component at 10 m 
+  real,   dimension(ilg) :: sfcvrow !< meridional wind component at 10 m
   real,   dimension(ilg) :: smlt !<
   real,   dimension(ilg) :: znrol !<
   real,   dimension(ilg) :: pmsl !<
@@ -416,27 +420,29 @@
   !     * land component.
   !***********************************************************************
   !
-  call sfcproc_land(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot, qgrot, qfsrot, &
-                    qgrow,  cdh, cdm, efrow, fc, fg, fcs, fgs,                 &
-                    sfctrow, sfcqrow, sfcurow, sfcvrow, sfchrow, znrol, zsnm,  &
-                    uref, vref, zspd, zspdsbs, ustarbs, gustrol, smlt,         &
-                    gtrowbs, gtrowl, snorowl, co2row, bsfrac, smfrac, prerow,  &
-                    fcanrow, tsrow, qsrow, zref, zref, pressg,                 &
-                    radj, arearow, dlonrow, depbrox, vddprox, vdsfrox,         &
-                    zdmrow, zdhrow, vpdrow, tadprow, padrrow, rhoarow,         &
-                    rhsirow, rpcprow, trpcrow, spcprow, tspcrow, fnrol, cdml,  &
-                    lfsdbrot, lfsfbrot, lfssbrot, asvdrot, asidrot, pregat,    &
-                    kstart, kount, gmt, delt, iday, il1, il2, jlat,            &
-                    islfd, izref, ials, savebeg, saverad, save3hr,             &
+  call sfcproc_land(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot, cdhrot,           &
+                    z0_momentum_rot, z0_heat_rot, qgrot, qfsrot,                  &
+                    qgrow,  cdh, cdm, efrow, fc, fg, fcs, fgs,                    &
+                    sfctrow, sfctdrow, sfcqrow, sfcurow, sfcvrow, sfchrow, znrol, & 
+                    zsnm, uref, vref, zspd, zspdsbs, ustarbs, gustrol, smlt,      &
+                    gtrowbs, gtrowl, snorowl, co2row, bsfrac, smfrac, prerow,     &
+                    fcanrow, tsrow, qsrow, zref, zref, pressg,                    &
+                    radj, arearow, dlonrow, depbrox, vddprox, vdsfrox,            &
+                    zdmrow, zdhrow, vpdrow, tadprow, padrrow, rhoarow,            &
+                    rhsirow, rpcprow, trpcrow, spcprow, tspcrow, fnrol, cdml,     &
+                    lfsdbrot, lfsfbrot, lfssbrot, asvdrot, asidrot, pregat,       &
+                    kstart, kount, gmt, delt, iday, il1, il2, jlat,               &
+                    islfd, izref, ials, savebeg, saverad, save3hr,                &
                     zsnmin, zsnmax1, zsnmax2, reff0_land)
   !
   !***********************************************************************
   !     * lakes component.
   !***********************************************************************
   !
-  call sfcproc_lake(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot, qgrot, qfsrot,  &
-                    qgrow, cdh, cdm, efrow, zdmrow, zdhrow, depbrox,            &
-                    sfctrow, sfcqrow, sfcurow, sfcvrow, sfchrow, znrol, smlt,   &
+  call sfcproc_lake(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot, cdhrot,         &
+                    z0_momentum_rot, z0_heat_rot, qgrot, qfsrot,                &
+                    qgrow, cdh, cdm, efrow, zdmrow, zdhrow, depbrox, sfctrow,   &
+                    sfctdrow, sfcqrow, sfcurow, sfcvrow, sfchrow, znrol, smlt,  &
                     uref, vref, tsrow, qsrow, zref, zref, pressg,               &
                     padrrow, rhoarow, rhsirow, rpcprow, trpcrow, spcprow, tspcrow, &
                     pregat, lfsdbrot, lfsfbrot, lfssbrot, asvdrot, asidrot,     &
@@ -446,11 +452,12 @@
   !     * water/ice component.
   !***********************************************************************
   !
-  call sfcproc_water(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot, qgrot, qfsrot,   &
-                     qgrow, cdh, cdm, efrow, prerow, snow, fwatrow,               &
-                     sfctrow, sfcqrow, sfcurow, sfcvrow, sfchrow, znrol, smlt,    &
+  call sfcproc_water(pa, hfsrol, hflrol, qfsrol, hfsrot, cdmrot, cdhrot,          &
+                     z0_momentum_rot, z0_heat_rot, qgrot, qfsrot,                 &
+                     qgrow, cdh, cdm, efrow, prerow, snow, fwatrow, sfctrow,      &
+                     sfctdrow, sfcqrow, sfcurow, sfcvrow, sfchrow, znrol, smlt,   &
                      tref, uref, vref, zspd, gustrol, tsrow, qsrow, zref, zref,   &
-                     pressg, depbrox, zdmrow, zdhrow, rhsirow, spcprow,  &
+                     pressg, depbrox, zdmrow, zdhrow, rhsirow, spcprow,           &
                      zspdso, cdmnl, vddprox,                                      &
                      lfsdbrot, lfsfbrot, lcsdbrot, lcsfbrot, sicn_crt, reff0_sea, &
                      ksalb, zsnmin, zsnmax1, zsnmax2, jlat, islfd, il1, il2,      &
@@ -459,8 +466,8 @@
   !===========================================================================
   !
   if (phys_options%gas_chem) then
-     pa%vddprow = vddprox
-     pa%vdsfrow = vdsfrox
+     pa%vddprow(il1:il2, :) = vddprox(il1:il2, :)
+     pa%vdsfrow(il1:il2) = vdsfrox(il1:il2)
   end if
   !
   shjlev(il1:il2) = shj(il1:il2,ilev)
@@ -509,6 +516,7 @@
       end if
     end if
     pa%strow(il)=pa%strow(il)+sfctrow(il)*saverad
+    pa%stdarow(il)=pa%stdarow(il)+sfctdrow(il)*saverad
     pa%sqrow(il)=pa%sqrow(il)+sfcqrow(il)*saverad
     pa%surow(il)=pa%surow(il)+sfcurow(il)*saverad
     pa%svrow(il)=pa%svrow(il)+sfcvrow(il)*saverad
@@ -520,6 +528,7 @@
     pa%hfs3hrow (il)=pa%hfs3hrow (il)+hfsrol (il)*save3hr
     pa%hfl3hrow (il)=pa%hfl3hrow (il)+hflrol (il)*save3hr
     pa%st3hrow(il)  =pa%st3hrow(il)  +sfctrow(il)*save3hr
+    pa%stda3hrow(il) =pa%stda3hrow(il) +sfctdrow(il)*save3hr
     pa%su3hrow(il)  =pa%su3hrow(il)  +sfcurow(il)*save3hr
     pa%sv3hrow(il)  =pa%sv3hrow(il)  +sfcvrow(il)*save3hr
     pa%pmsl3hrow(il)=pa%pmsl3hrow(il)+pmsl(il)*save3hr
@@ -528,6 +537,7 @@
     pa%wgf3hrow(il)=pa%wgfrow(il,1)
     pa%sq3hrow(il)=sfcqrow(il)
     pa%strol(il)=sfctrow(il)
+    pa%stdarol(il)=sfctdrow(il)
     pa%surol(il)=sfcurow(il)
     pa%svrol(il)=sfcvrow(il)
 

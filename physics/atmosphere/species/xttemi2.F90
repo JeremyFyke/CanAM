@@ -7,6 +7,7 @@ subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, &
                    zair, levwf, levair, il1, il2, ilg, ilev, ntrac)
   use phys_consts, only : grav
   use agcm_types_mod,   only: phys_arrays_type, phys_options
+  use tracers_info_mod, only: ibco, ibcy, ioco, iocy, iso2
 
   implicit none
   integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$

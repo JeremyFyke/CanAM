@@ -4,7 +4,7 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine xttemip(pa,xemis,
+subroutine xttemip(pa,xemis,                    &
                    dbcem1,dbcem2,dbcem3,dbcem4, &
                    docem1,docem2,docem3,docem4, &
                    dsuem1,dsuem2,dsuem3,dsuem4, &
@@ -37,8 +37,8 @@ subroutine xttemip(pa,xemis,
   !
   real, intent(in), dimension(ilg,ilev)  :: zf !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev + 1) :: zfs   !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,levwf) :: fbbcrow  !< climatological plume heights for wildfire emissions \f$[unitless]\f$
-  real, intent(in), dimension(ilg,levair) :: fairrow !< vertical distribution of avi emisisons \f$[unitless]\f$
+!  real, intent(in), dimension(ilg,levwf) :: fbbcrow  !< climatological plume heights for wildfire emissions \f$[unitless]\f$
+!  real, intent(in), dimension(ilg,levair) :: fairrow !< vertical distribution of avi emisisons \f$[unitless]\f$
   real, intent(out), dimension(ilg,ilev) :: dbcem1 !< BC emissions from biomass burning \f$[kg/kg/sec]\f$
   real, intent(out), dimension(ilg,ilev) :: dbcem2 !< BC emissions from fossil fuels \f$[kg/kg/sec]\f$
   real, intent(out), dimension(ilg,ilev) :: dbcem3 !< BC emissions from aviation \f$[kg/kg/sec]\f$
@@ -51,10 +51,10 @@ subroutine xttemip(pa,xemis,
   real, intent(out), dimension(ilg,ilev) :: dsuem2 !< Ammonium sulphate emissions from fossil fuels \f$[kg/kg/sec]\f$
   real, intent(out), dimension(ilg,ilev) :: dsuem3 !< Ammonium sulphate emissions from aviation \f$[kg/kg/sec]\f$
   real, intent(out), dimension(ilg,ilev) :: dsuem4 !< Ammonium sulphate emissions from shipping \f$[kg/kg/sec]\f$
-  real, intent(in) :: psuef1 !< Fraction of SO2 that goes into primary particles \f$[unitless]\f$
-  real, intent(in) :: psuef2 !< Fraction of SO2 that goes into primary particles \f$[unitless]\f$
-  real, intent(in) :: psuef3 !< Fraction of SO2 that goes into primary particles \f$[unitless]\f$
-  real, intent(in) :: psuef4 !< Fraction of SO2 that goes into primary particles \f$[unitless]\f$
+  !real, intent(in) :: psuef1 !< Fraction of SO2 that goes into primary particles \f$[unitless]\f$
+  !real, intent(in) :: psuef2 !< Fraction of SO2 that goes into primary particles \f$[unitless]\f$
+  !real, intent(in) :: psuef3 !< Fraction of SO2 that goes into primary particles \f$[unitless]\f$
+  !real, intent(in) :: psuef4 !< Fraction of SO2 that goes into primary particles \f$[unitless]\f$
   real, intent(out), dimension(ilg,ilev,ntrac) :: xemis !< Variable description\f$[units]\f$
   !
   !==================================================================
@@ -86,8 +86,15 @@ subroutine xttemip(pa,xemis,
   real :: wgt
   real :: zmax
   real :: zmin
+  real :: psuef1
+  real :: psuef2
+  real :: psuef3
+  real :: psuef4
   integer, dimension(ilg) :: llow
   integer, dimension(ilg) :: lhgh
+  real, dimension(ilg) :: tmpemibc  !< temporary array for BC emissions
+  real, dimension(ilg) :: tmpemioc  !< temporary array for OC emissions
+  real, dimension(ilg) :: tmpemiso2 !< temporary array for SO2 emissions
   !
   !-------------------------------------------------------------------
   !     * check dimensions.
@@ -261,9 +268,9 @@ subroutine xttemip(pa,xemis,
     tmpemioc(il1:il2)  = pa%osffrow(il1:il2)
     tmpemiso2(il1:il2) = pa%ssffrow(il1:il2)
   else
-    tmpemibc(il1:il2)  = max(pa%bsfcrow(il1:il2)-bbiorow(il1:il2)-bshirow(il1:il2),0)
-    tmpemioc(il1:il2)  = max(pa%osfcrow(il1:il2)-obiorow(il1:il2)-oshirow(il1:il2),0)
-    tmpemiso2(il1:il2) = max(pa%ssfcrow(il1:il2)-sbiorow(il1:il2)-sshirow(il1:il2),0)
+    tmpemibc(il1:il2)  = max(pa%bsfcrow(il1:il2)-pa%bbiorow(il1:il2)-pa%bshirow(il1:il2),0.)
+    tmpemioc(il1:il2)  = max(pa%osfcrow(il1:il2)-pa%obiorow(il1:il2)-pa%oshirow(il1:il2),0.)
+    tmpemiso2(il1:il2) = max(pa%ssfcrow(il1:il2)-pa%sbiorow(il1:il2)-pa%sshirow(il1:il2),0.)
   end if
   !
   !  inject emissions into surface level
@@ -284,9 +291,9 @@ subroutine xttemip(pa,xemis,
   !
   !  combine sectors
   !
-  tmpemibc(il1:il2)  = pa%btkcrow(il1:il2)
-  tmpemioc(il1:il2)  = pa%otkcrow(il1:il2)
-  tmpemiso2(il1:il2) = pa%stkcrow(il1:il2)
+  tmpemibc(il1:il2)  = pa%bstkrow(il1:il2)
+  tmpemioc(il1:il2)  = pa%ostkrow(il1:il2)
+  tmpemiso2(il1:il2) = pa%sstkrow(il1:il2)
   !
   !  distribute between 100-300m
   !

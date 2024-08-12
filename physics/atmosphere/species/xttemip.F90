@@ -14,7 +14,7 @@ subroutine xttemip(pa,xemis,
   !
   use phys_consts,      only : grav
   use tracers_info_mod, only: iso2
-  use agcm_types_mod,   only: phys_arrays_type
+  use agcm_types_mod,   only: phys_arrays_type, phys_options
   use sdemi,            only: sue1, sue2, sue3, sue4
 
   !
@@ -163,7 +163,7 @@ subroutine xttemip(pa,xemis,
   !
   !  combine sectors
   !
-  if (switch_new_lltrans) then 
+  if (phys_options%switch_new_lltrans) then 
     tmpemibc(il1:il2)  = pa%babbrow(il1:il2) + pa%bsavrow(il1:il2) 
     tmpemioc(il1:il2)  = pa%oabbrow(il1:il2) + pa%osavrow(il1:il2) 
     tmpemiso2(il1:il2) = pa%sabbrow(il1:il2) + pa%ssavrow(il1:il2) 
@@ -256,7 +256,7 @@ subroutine xttemip(pa,xemis,
   !
   !  combine sectors
   !
-  if (switch_new_lltrans) then 
+  if (phys_options%switch_new_lltrans) then 
     tmpemibc(il1:il2)  = pa%bsffrow(il1:il2)
     tmpemioc(il1:il2)  = pa%osffrow(il1:il2)
     tmpemiso2(il1:il2) = pa%ssffrow(il1:il2)

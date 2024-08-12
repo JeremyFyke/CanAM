@@ -6,8 +6,7 @@
 subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, &
                    zair, levwf, levair, il1, il2, ilg, ilev, ntrac)
   use phys_consts, only : grav
-  use agcm_types_mod,   only: phys_arrays_type
-  use agcm_types_mod,   only: phys_options
+  use agcm_types_mod,   only: phys_arrays_type, phys_options
 
   implicit none
   integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
@@ -79,7 +78,7 @@ subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, &
   !
   !      start by grouping the input emission sectors into those 4 categories
   !      in vars x2demiss, x2demisk, x2demisa, x2demisf respectively 
-  !      in case we want to output these variables (ie if phys_options%emists)
+  !      so that we can output these variables
   !
   !      then inject these emissions into the appropriate levels in xemis
   !
@@ -113,7 +112,7 @@ subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, &
   ! combine input emission sectors to calcuate surface emissions, 
   ! and distribute amongst tracers
 
-  if (switch_new_lltrans) then 
+  if (phys_options%switch_new_lltrans) then 
 
     x2demiss(il1:il2,ibco) = ( pa%babbrow(il1:il2) & ! anthro biomass burning (BC)
                              + pa%bsffrow(il1:il2) & ! surface fossil fuels (BC)

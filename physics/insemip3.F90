@@ -38,9 +38,7 @@
 !     * apr 27, 2010 - k.vonsalzen.  previous version insemi for gcm15i.
 !     * apply tracer emissions.
 !
-  use agcm_types_mod,   only: phys_arrays_type
-  use agcm_types_mod,   only: phys_options
-  use agcm_types_mod,   only: phys_diag
+  use agcm_types_mod,   only: phys_arrays_type, phys_options, phys_diag
   use psizes_19,        only: ilev, levair, levwf, ntrac, ican, ntld
   use phys_consts,      only: grav
   use tracers_info_mod, only: modl_tracers, ico2, iso2, ibco, ibcy,  ioco, iocy, co2_xsfxcorr
@@ -331,7 +329,7 @@
         call xttemi2(pa, xemis, pressg, dshj, zf, zfs, dtadv, &
                      zair, levwf, levair, il1, il2, ilg, ilev, ntrac)
      else
-        call xttemip(pa, xemis, 
+        call xttemip(pa, xemis,                      &
                      dbcem1, dbcem2, dbcem3, dbcem4, &
                      docem1, docem2, docem3, docem4, &
                      dsuem1, dsuem2, dsuem3, dsuem4, &
@@ -352,22 +350,24 @@
   xrow(il1:il2,1:ilev,:) = xrow(il1:il2,1:ilev,:) + xemis(il1:il2,1:ilev,:)
   pa%xsfxrow(il1:il2,:)  = pa%xsfxrow(il1:il2,:) + xemis(il1:il2,ilev,:)
 !
-!     * diagnose emissions. - need to update to new version
+!     * diagnose emissions (the e* emissions are the ones that get output) 
 !
-!  if (phys_diag%xtrachem .and. phys_options%emists) then
-!     pa%eaisrow(il1:il2)=pa%eaisrow(il1:il2)+pa%sairrow(il1:il2)*saverad
-!     pa%esfsrow(il1:il2)=pa%esfsrow(il1:il2)+pa%ssfcrow(il1:il2)*saverad
-!     pa%estsrow(il1:il2)=pa%estsrow(il1:il2)+pa%sstkrow(il1:il2)*saverad
-!     pa%efisrow(il1:il2)=pa%efisrow(il1:il2)+pa%sfirrow(il1:il2)*saverad
-!     pa%eaibrow(il1:il2)=pa%eaibrow(il1:il2)+pa%bairrow(il1:il2)*saverad
-!     pa%esfbrow(il1:il2)=pa%esfbrow(il1:il2)+pa%bsfcrow(il1:il2)*saverad
-!     pa%estbrow(il1:il2)=pa%estbrow(il1:il2)+pa%bstkrow(il1:il2)*saverad
-!     pa%efibrow(il1:il2)=pa%efibrow(il1:il2)+pa%bfirrow(il1:il2)*saverad
-!     pa%eaiorow(il1:il2)=pa%eaiorow(il1:il2)+pa%oairrow(il1:il2)*saverad
-!     pa%esforow(il1:il2)=pa%esforow(il1:il2)+pa%osfcrow(il1:il2)*saverad
-!     pa%estorow(il1:il2)=pa%estorow(il1:il2)+pa%ostkrow(il1:il2)*saverad
-!     pa%efiorow(il1:il2)=pa%efiorow(il1:il2)+pa%ofirrow(il1:il2)*saverad
-!  end if
+  if (phys_diag%xtrachem .and. phys_options%emists) then
+     pa%eaibrow(il1:il2)=pa%eaibrow(il1:il2)+pa%bairrow(il1:il2)*saverad
+     pa%eaiorow(il1:il2)=pa%eaiorow(il1:il2)+pa%oairrow(il1:il2)*saverad
+     pa%eaisrow(il1:il2)=pa%eaisrow(il1:il2)+pa%sairrow(il1:il2)*saverad
+     pa%estbrow(il1:il2)=pa%estbrow(il1:il2)+pa%bstkrow(il1:il2)*saverad
+     pa%estorow(il1:il2)=pa%estorow(il1:il2)+pa%ostkrow(il1:il2)*saverad
+     pa%estsrow(il1:il2)=pa%estsrow(il1:il2)+pa%sstkrow(il1:il2)*saverad
+     pa%efibrow(il1:il2)=pa%efibrow(il1:il2)+pa%bfirrow(il1:il2)*saverad
+     pa%efiorow(il1:il2)=pa%efiorow(il1:il2)+pa%ofirrow(il1:il2)*saverad
+     pa%efisrow(il1:il2)=pa%efisrow(il1:il2)+pa%sfirrow(il1:il2)*saverad
+     if (.not. phys_options%switch_new_lltrans) then
+       pa%esfbrow(il1:il2)=pa%esfbrow(il1:il2)+pa%bsfcrow(il1:il2)*saverad
+       pa%esforow(il1:il2)=pa%esforow(il1:il2)+pa%osfcrow(il1:il2)*saverad
+       pa%esfsrow(il1:il2)=pa%esfsrow(il1:il2)+pa%ssfcrow(il1:il2)*saverad
+     end if
+  end if
 
 !=======================================================================
 ! * tracer sinks.

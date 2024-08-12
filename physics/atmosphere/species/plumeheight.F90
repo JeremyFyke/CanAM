@@ -168,8 +168,8 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
                
 
 !/* 3.e. Calculate total energy needed to heat plume to dry adiabat */
-         Qatm = q * mplume / 1e5      !  /* eqn 17 */ 
-	 ![CW] I've tried reducing Qatm above by dividing by 1e5 to get reasonable results, but removed since it made no sense...
+         Qatm = q * mplume / 1e7      !  /* eqn 17 */ 
+	 ![CW] Reducing Qatm above by dividing by 1e7 gets PLH reasonable results, but it still makes no sense...
 	! write(*,*) 'Qatm is',Qatm
 
 !/* 3.f. If energy required to heat the air mass (Qatm) is greater than 
@@ -217,7 +217,8 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
     end if
 
   ! replace missing values or any negative plume heights with 0. */
-    if (pltop(i) < 0.0 .or. pltop(i) > imax) then   ! these shouldn't happen, but do.
+ !   if (pltop(i) < 0.0 .or. pltop(i) > imax) then   ! these shouldn't happen, but do.
+    if (pltop(i) < 0.0) then  
       pltop(i) = 0.0
       mplume = 0.0
     end if

@@ -118,8 +118,7 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
    
    ! get surface temperature:
    tsurf(i) = throw(i,ilev)  ! the last vertical level is the surface level
-  
-   
+    
    
    ! Calculate the environmental lapse rate at several reference altitude layers (ref2-5) 
    if ((zh(i,ref2) - zh(i,ref1)) /= 0.0) then
@@ -168,8 +167,8 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
                
 
 !/* 3.e. Calculate total energy needed to heat plume to dry adiabat */
-         Qatm = q * mplume / 1e7      !  /* eqn 17 */ 
-	 ![CW] Reducing Qatm above by dividing by 1e7 gets PLH reasonable results, but it still makes no sense...
+         Qatm = q * mplume / 1e6      !  /* eqn 17 */ 
+	 ![CW] Reducing Qatm above by dividing by 1e6 gets PLH reasonable results, but it still makes no sense...
 	! write(*,*) 'Qatm is',Qatm
 
 !/* 3.f. If energy required to heat the air mass (Qatm) is greater than 
@@ -282,7 +281,7 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
  if (n>0) then
     temp = temp/n   ! compute the 'global' (subset) mean of pltops.
     tmpmax = maxval(pltop)
-    write(*,*) 'pltop, global max, and mean (of non-zero) are (m):',tmpmax, temp
+    write(*,*) 'pltop, max and mean (of non-zero) are (m):',tmpmax, temp
  end if
 
 

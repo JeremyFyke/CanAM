@@ -103,7 +103,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   ! For gas-phase chemistry, if needed:
                        vddprow, vdsfrow, switch_gas_chem, &
   ! For using online lightning:	       
-		       elcgrow, switch_lightning,popdin, &
+		       elcgrow, switch_lightning, & ! popdin, 
   ! For fire plume height 		
 		       embcrow, emocrow, fienrow, fabrow, cffeps_plume, ctem_fire, &
 		       embcrol, emocrol, fienrol)
@@ -295,7 +295,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   logical, intent(in) :: switch_lightning !< switch to use online lightning scheme\f$[unitless]\f$ 
   logical, intent(in) :: cffeps_plume !< switch to do cffeps plume height\f$[unitless]\f$  
   logical, intent(in) :: ctem_fire    !< switch to utilize fire emissions in the atmosphere\f$[unitless]\f$  
-  real, intent(in), dimension(ilg) :: popdin  !< Human population density \f$[people/km2]\f$
+!  real, intent(in), dimension(ilg) :: popdin  !< Human population density \f$[people/km2]\f$
 
   real, intent(in), dimension(ilg) :: ulrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: vlrow !< Variable description\f$[units]\f$
@@ -1207,7 +1207,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   !
   real :: xdiffus(ilgm) !<
   real :: fracsum(ilgm) !<
- ! real :: popdin(ilgm) !<
+  real :: popdin(ilgm) !<
   !
   !     * internal work arrays for ctem passed between classa and classt.
   !
@@ -1493,7 +1493,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
 !-----------------------------------------------------------------------
 !   * set population density to zero but eventually this needs to be read in.
 !
-  !  popdin=0.  ! [CW] now reading in from file
+    popdin=0.  ! [CW] now reading in from file
 !-----------------------------------------------------------------------
 !   * ctem vegetation class fraction interpolation (once per coupling cycle).
 !
@@ -1971,7 +1971,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                 cffeps_plume, ctem_fire, tbargtl,     l2max, &
                nol2pfts,  pfcancmx,  nfcancmx,  lnduseon, &
               thicecgtl,   sdepgat,  spinfast,  todfcgat, &
-                wetfgat,   wetsgat,    popdin,    dofire, &
+                wetfgat,   wetsgat,  popdin,    dofire, &   
                 isndgat,   areagat, &
 !    -------------- inputs used by ctem are above this line ---------
                stemcgat,  rootcgat,  litrcgat, gleafcgat, &

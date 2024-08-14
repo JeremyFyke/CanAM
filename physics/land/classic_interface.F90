@@ -1035,8 +1035,8 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
               else
                   farea=0.
               end if
-               pa%embcrow(i) = pa%embcrow(i) + vrot%emit_bc(i,m,l) * farea * vrot%fcancmx(i,m,l)*savectm
-               pa%emocrow(i) = pa%emocrow(i) + vrot%emit_oc(i,m,l) * farea * vrot%fcancmx(i,m,l)*savectm
+              pa%embcrow(i) = pa%embcrow(i) + vrot%emit_bc(i,m,l) * farea * vrot%fcancmx(i,m,l)*savectm
+              pa%emocrow(i) = pa%emocrow(i) + vrot%emit_oc(i,m,l) * farea * vrot%fcancmx(i,m,l)*savectm
             end do
           end do
         end do
@@ -1048,12 +1048,15 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
         do m=1,ntld    ! mosaic tiles
           do i=il1,il2
             if (pa%flndrow(i)>0.) then
-               farea=pa%farerot(i,m)/pa%flndrow(i)
+              farea=pa%farerot(i,m)/pa%flndrow(i)
             else
-               farea=0.
+              farea=0.
             end if
-  	    pa%fienrow(i) = pa%fienrow(i) + vrot%fienrow(i)* farea * savectm  ! *farea?
-            pa%fabrow(i) = pa%fabrow(i) + vrot%fabrow(i)* farea * savectm
+            pa%fabrow(i) = pa%fabrow(i) + vrot%fabrow(i)* farea * savectm  ! do I need *farea?
+            do l=1,ictem    ! pfts
+	      ! Add up across mosaic tiles and PFTs to get total fire energy for the grid cell  
+  	      pa%fienrow(i) = pa%fienrow(i) + vrot%fienrow(i,m,l) * farea * vrot%fcancmx(i,m,l)*savectm  
+            end do
 	  end do
 	end do  
       end if   

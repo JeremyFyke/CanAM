@@ -24,7 +24,6 @@
       use phy_itf, only: phy_restart_fields, num_phy_restart_fields
       use phy_output_mod, only: phy_output0
       use step_options
-      use gmm_pw
       use HORgrid_options
       use gem_options
       use out_options
@@ -36,7 +35,6 @@
       use outp
       use out_listes
       use out_mod
-      use rmn_gmm
       use, intrinsic :: iso_fortran_env
       implicit none
 #include <arch_specific.hf>
@@ -49,20 +47,18 @@
       type(phymeta) :: pmeta
       type(vgrid_descriptor) :: vcoord
       character(len=15) prefix
-      integer i,ii,jj,kk,levset,nko,nko_pres,cnt,istat,&
+      integer i,ii,jj,kk,levset,nko,cnt,istat,&
               gridset,mult, knd ,&
               p_li0,p_li1,p_lj0,p_lj1,last_timestep
       integer grille_x0,grille_x1,grille_y0,grille_y1
-      integer, dimension(:), allocatable :: indo_pres,indo,irff
+      integer, dimension(:), allocatable :: indo,irff
       integer, dimension(:), pointer     :: ip1m
       logical flag_clos, write_diag_lev, accum_L
       real(kind=REAL64) avgfact
-      real, dimension (l_ni,l_nj,G_nk+1), target :: wlnpi_m,wlnpi_t
       real, dimension(:), pointer    :: hybm,hybt
-      real, dimension(:), allocatable:: prprlvl,rff
+      real, dimension(:), allocatable:: rff
       real, dimension(:,:,:), pointer :: lnpres,ptr3d
-      real, dimension(:,:,:), allocatable         :: buso_pres,cible
-      real, dimension(:,:,:), allocatable, target :: data3d, zero
+      real, dimension(:,:,:), allocatable, target :: data3d
       real, dimension(:,:,:), allocatable, target :: data3dn
       real hybt_gnk2(1),hybm_gnk2(1)
       integer ind0(1)
@@ -84,15 +80,8 @@
       p_lj0= Grd_lphy_j0 ; p_lj1=Grd_lphy_jn
 
 !     setup domain extent to retrieve physics data
-      allocate ( data3d(l_ni,l_nj,G_nk+1), zero(p_li0:p_li1,p_lj0:p_lj1,G_nk+1), &
-                 rff(num_phy_restart_fields), irff(num_phy_restart_fields))
-      allocate ( data3dn(l_ni,l_nj,num_phy_restart_fields))
-      data3d= 0. ; zero= 0.
-
-      istat= gmm_get(gmmk_pw_log_pm_s, pw_log_pm)
-      istat= gmm_get(gmmk_pw_log_pt_s, pw_log_pt)
-      wlnpi_m(1:l_ni,1:l_nj,:)= pw_log_pm(1:l_ni,1:l_nj,:)
-      wlnpi_t(1:l_ni,1:l_nj,:)= pw_log_pt(1:l_ni,1:l_nj,:)
+      allocate ( data3d(l_ni,l_nj,G_nk+1))
+      data3d= 0.
 
 !     Retrieeve vertical coordinate description
       nullify(ip1m,hybm,hybt)
@@ -133,20 +122,18 @@
          call out_href ( 'Mass_point',grille_x0,grille_x1,1,&
                                        grille_y0,grille_y1,1 )
 
-         if (Level_typ_S(levset) == 'M') then
-            call out_vref_itf (etiket=Out_etik_S)
-         elseif (Level_typ_S(levset) == 'P') then
-            call out_vref_itf (Level_allpres(1:Level_npres),&
-                               etiket=Out_etik_S)
-         end if
+         ! Output only on model levels
+         call out_vref_itf (etiket=Out_etik_S)
 
          PHYSICS_VARS: do ii=1, num_phy_restart_fields
             Outphy_var_S= trim(phy_restart_fields(ii))
 
             WRITE_FIELD: if (phy_getmeta (pmeta, Outphy_var_S, &
-                             F_npath='O',F_bpath='PVED', F_quiet=.true.)&
-                             > 0 ) then
+                             F_npath='O',F_bpath='P', F_quiet=.true.) > 0 ) then
                FIELD_SHAPE: if (pmeta%nk == 1) then ! 2D field
+
+                  cnt= pmeta%fmul
+                  allocate(data3dn(l_ni,l_nj,cnt), rff(cnt), irff(cnt))
 
                   rff(1)= 0. ; irff(1)= 1 ; knd= 2
                   if ( pmeta%fmul > 1 ) then
@@ -156,44 +143,43 @@
                      end do
                      knd= 3
                   end if
-                  cnt= pmeta%fmul
+                  data3dn = 0.0
                   ptr3d => data3dn(p_li0:p_li1,p_lj0:p_lj1,1:cnt)
                   istat = phy_get ( ptr3d, Outphy_var_S, &
-                                    F_npath='O', F_bpath='PVED')
+                                    F_npath='O', F_bpath='P')
                   call out_fstecr ( data3dn, 1,l_ni, 1,l_nj, rff  ,&
                           Outphy_var_S,1.0  ,&
                           0.0, knd, last_timestep,&
                           cnt,irff,cnt,32,.false. )
 
+                  deallocate(data3dn, rff, irff)
+
                else ! 3D field
 
                   ptr3d => data3d(p_li0:p_li1,p_lj0:p_lj1,:)
                   istat = phy_get (ptr3d,Outphy_var_S,F_npath='O', &
-                                   F_bpath='PVD')
+                                   F_bpath='P')
 
-                  if (Level_typ_S(levset) == 'M') then
-
-                     if (pmeta%stag > 0) then ! thermo
-                         call out_fstecr (data3d                       ,&
-                                 1,l_ni, 1,l_nj, hybt                  ,&
-                                 Outphy_var_S,1.0,&
-                                 0.0,Level_kind_ip1,last_timestep,&
-                                 G_nk,indo,nko,32,.false. )
-                     else  ! momentum
-                         call out_fstecr (data3d                       ,&
-                                 1,l_ni, 1,l_nj, hybm                  ,&
-                                 Outphy_var_S,1.0,&
-                                 0.0,Level_kind_ip1,last_timestep,&
-                                 G_nk,indo,nko,32,.false. )
-                     end if
-
+                  ! Output only on model levels
+                  if (pmeta%stag > 0) then ! thermo
+                      call out_fstecr (data3d                       ,&
+                              1,l_ni, 1,l_nj, hybt                  ,&
+                              Outphy_var_S,1.0,&
+                              0.0,Level_kind_ip1,last_timestep,&
+                              G_nk,indo,nko,32,.false. )
+                  else  ! momentum
+                      call out_fstecr (data3d                       ,&
+                              1,l_ni, 1,l_nj, hybm                  ,&
+                              Outphy_var_S,1.0,&
+                              0.0,Level_kind_ip1,last_timestep,&
+                              G_nk,indo,nko,32,.false. )
                   end if
+
                end if FIELD_SHAPE
             end if WRITE_FIELD
          end do PHYSICS_VARS
 
          deallocate (indo)
-         if (Level_typ_S(levset) == 'P') deallocate (buso_pres, indo_pres, prprlvl, cible)
 
          flag_clos= .true.
 
@@ -201,7 +187,7 @@
 
 !      end do
 
-      deallocate(rff,irff,data3d,data3dn,zero)
+      deallocate(data3d)
       deallocate(hybm,hybt); nullify(hybm,hybt)
 
       istat = fstopc('MSGLVL','WARNIN',RMN_OPT_SET)

@@ -5,7 +5,7 @@
 !
 
  subroutine prep_phystep(F_stepcount, F_dt, inputobj, nbvar_input)
-   use phy_options,       only: jdateo, run_start_s, cplocn_l
+   use phy_options,       only: jdateo, run_start_s, cplocn_l, phy_fst_restart_l
    use msizes,            only: lndcvrmod
    use ctem_time,         only: c_clim_time, month, lndcvryr2
    use intervals
@@ -18,6 +18,7 @@
    use inputio_mod,       only: inputio_t, inputio_add, inputio_nbvar
    use phy_status,        only: phy_run_ctrl, PHY_OK
    use mpi_info_mod,      only: mynode
+   use phy_restart_mod,   only: num_phy_restart_fields
 
    implicit none
 
@@ -146,10 +147,12 @@
              istat = min(inputio_add(inputobj%cfg, 'in=FRAC; ' // trim(freq_S) // &
                                    & trim(incfg_S) // ' tinterp=next;'), istat)
          end if
-         freq_S = 'freq=0;'
       end if
-      istat = min(inputio_add(inputobj%cfg, 'in=FCNP; ' // trim(freq_S) // &
-                              & trim(incfg_S) // ' tinterp=any;'), istat)
+      if (kount == 0) then
+         freq_S = 'freq=0;'
+         istat = min(inputio_add(inputobj%cfg, 'in=FCNP; ' // trim(freq_S) // &
+                                 & trim(incfg_S) // ' tinterp=any;'), istat)
+      end if
 
       ! Add population density data to the physics input list
       if (options%agcm_classic) then
@@ -175,7 +178,12 @@
          end if
       end if
 
-      call canam_phy_incfgs(inputobj, nbvar_input, kount, mynode)
+      if (kount == 0 .or. phy_fst_restart_l) then
+         call canam_phy_incfgs(inputobj, nbvar_input, kount, mynode)
+         if (.not. phy_fst_restart_l) num_phy_restart_fields = 0
+      else
+         num_phy_restart_fields = 0
+      end if
       
       nbvar_input = inputio_nbvar(inputobj)
 

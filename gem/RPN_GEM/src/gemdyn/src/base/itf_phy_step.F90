@@ -170,7 +170,7 @@
       end if
 
       if (F_step_kount == Step_spinphy) then
-         ! call itf_phy_outrst(F_step_kount, F_lctl_step)
+         call itf_phy_outrst(F_step_kount, F_lctl_step)
          call itf_phy_restart('W', .true.)
       end if
 

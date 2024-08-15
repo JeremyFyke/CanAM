@@ -35,6 +35,13 @@ else
 fi
 ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml canam_gem_cfgs/cplocn_l=${cpl_mode}
 
+if [[ "${CANAM_GEM_restart_file}" == "phy_fst_restart" ]] ; then
+   fst_restart_mode=.true.
+else
+   fst_restart_mode=.false.
+fi
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml canam_gem_cfgs/phy_fst_restart_l=${fst_restart_mode}
+
 ## set icsw/iclw (radiative transfer frequencies)
 ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml freq_cfgs/icsw=${icsw}
 ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml freq_cfgs/iclw=${iclw}
@@ -185,15 +192,12 @@ fi
 if [ "${agcm_classic}" == ".true." ] ; then
   srf_aux_fields="'WETS','LGT1'"
   source lndcvr_prep_classic.sh
-  if [ -e lndcvr_file.fst ] ; then
-    cp lndcvr_file.fst ${TASK_OUTPUT}/extra_input/
-  fi
 else
   srf_aux_fields="'WETS'"
   source lndcvr_prep.sh
-  if [ -e lndcvr_file.fst ] ; then
-    cp lndcvr_file.fst ${TASK_OUTPUT}/extra_input/
-  fi
+fi
+if [ -e lndcvr_file.fst ] ; then
+  cp lndcvr_file.fst ${TASK_OUTPUT}/extra_input/
 fi
 ${TASK_BIN}/editfst -s ${CANAM_GEM_srf_aux} -d ${TASK_OUTPUT}/analysis.fst -i << EOF
  desire(-1,[${srf_aux_fields}])

@@ -868,7 +868,7 @@ IF_BLOCK_END
   MKARR3DN(bmasvrot,         bmasvpat,             ILG,NTLD,ICTEM        , BMSV, Above-ground biomass for CTEM PFTs [KgC/m2]                                            ,  p, 0, 0, )
   MKARR3DN(veghrot,          veghpat,              ILG,NTLD,ICTEM        , VEGH, Vegetation height for CTEM PFTs [m]                                                    ,  p, 0, 0, )
   MKARR3DN(rootdrot,         rootdpat,             ILG,NTLD,ICTEM        , ROTD, 95% rooting depth [m]                                                                  ,  p, 0, 0, )
-  MKARR3DN(prefrot,          prefpat,              ILG,NTLD,ICTEM        , FCNP, Previous month_s fractional coverage of CTEM PFTs [fraction]                           ,  p, 1, 0, )
+  MKARR3DN(prefrot,          prefpat,              ILG,NTLD,ICTEM        , FCNP, Previous month_s fractional coverage of CTEM PFTs [fraction]                           ,  p, 1, 1, )
   MKARR3DN(newfrot,          newfpat,              ILG,NTLD,ICTEM        , FCNN, Next month_s fractional coverage of CTEM PFTs [fraction]                               ,  p, 0, 0, )
   MKARR2DN(cvegrot,          cvegpat,              ILG,NTLD              , VEGT, Grid-averaged vegetation biomass [KgC/m2]                                              ,  p, 0, 0, )
   MKARR2DN(cdebrot,          cdebpat,              ILG,NTLD              , DEBT, Grid-averaged litter carbon mass [KgC/m2]                                              ,  p, 0, 0, )

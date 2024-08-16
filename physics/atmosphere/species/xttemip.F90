@@ -37,8 +37,6 @@ subroutine xttemip(pa,xemis,                    &
   !
   real, intent(in), dimension(ilg,ilev)  :: zf !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev + 1) :: zfs   !< Variable description\f$[units]\f$
-!  real, intent(in), dimension(ilg,levwf) :: fbbcrow  !< climatological plume heights for wildfire emissions \f$[unitless]\f$
-!  real, intent(in), dimension(ilg,levair) :: fairrow !< vertical distribution of avi emisisons \f$[unitless]\f$
   real, intent(out), dimension(ilg,ilev) :: dbcem1 !< BC emissions from biomass burning \f$[kg/kg/sec]\f$
   real, intent(out), dimension(ilg,ilev) :: dbcem2 !< BC emissions from fossil fuels \f$[kg/kg/sec]\f$
   real, intent(out), dimension(ilg,ilev) :: dbcem3 !< BC emissions from aviation \f$[kg/kg/sec]\f$
@@ -51,10 +49,6 @@ subroutine xttemip(pa,xemis,                    &
   real, intent(out), dimension(ilg,ilev) :: dsuem2 !< Ammonium sulphate emissions from fossil fuels \f$[kg/kg/sec]\f$
   real, intent(out), dimension(ilg,ilev) :: dsuem3 !< Ammonium sulphate emissions from aviation \f$[kg/kg/sec]\f$
   real, intent(out), dimension(ilg,ilev) :: dsuem4 !< Ammonium sulphate emissions from shipping \f$[kg/kg/sec]\f$
-  !real, intent(in) :: psuef1 !< Fraction of SO2 that goes into primary particles \f$[unitless]\f$
-  !real, intent(in) :: psuef2 !< Fraction of SO2 that goes into primary particles \f$[unitless]\f$
-  !real, intent(in) :: psuef3 !< Fraction of SO2 that goes into primary particles \f$[unitless]\f$
-  !real, intent(in) :: psuef4 !< Fraction of SO2 that goes into primary particles \f$[unitless]\f$
   real, intent(out), dimension(ilg,ilev,ntrac) :: xemis !< Variable description\f$[units]\f$
   !
   !==================================================================

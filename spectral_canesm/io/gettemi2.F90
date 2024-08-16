@@ -3,7 +3,7 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine gettemi2 (nlon,nlat,incd,irefyr,iday,kount, &
+subroutine gettemi2 (nlon,incd,irefyr,iday,kount, &
                      ijpak,nuan,num_em_aero,ind_bc,    &
                      ind_oc,ind_sulf)
   !
@@ -22,6 +22,7 @@ subroutine gettemi2 (nlon,nlat,incd,irefyr,iday,kount, &
   use mpi_info_mod, only : mynode
   use msizes, only: ilat
   use compak
+  use agcm_types_mod,   only: phys_options
 
   implicit none
   integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
@@ -29,7 +30,6 @@ subroutine gettemi2 (nlon,nlat,incd,irefyr,iday,kount, &
   integer, intent(in) :: incd
   integer, intent(in) :: irefyr(num_em_aero)
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
-  integer, intent(in) :: nlat
   integer, intent(in) :: nlon
   integer, intent(in) :: nuan
   integer, intent(in) :: num_em_aero !< Number of aerosol emission scenarios \f$[]\f$
@@ -83,6 +83,7 @@ subroutine gettemi2 (nlon,nlat,incd,irefyr,iday,kount, &
   integer, parameter, dimension(12) :: mm_dom = (/ 16,14,16,15,16,15,16,16,15,16,15,16 /)
   !----------------------------------------------------------------------
   !
+
   if (mynode == 0) then
     write(6, * )'    GETTEM: NEW CHEMISTRY FORCING REQUIRED'
   end if
@@ -174,6 +175,7 @@ subroutine gettemi2 (nlon,nlat,incd,irefyr,iday,kount, &
   !
   !     * get new boundary fields for next mid-month day.
   !
+
   if (incd == 0) then
     !
     !       * model is stationary.
@@ -185,30 +187,17 @@ subroutine gettemi2 (nlon,nlat,incd,irefyr,iday,kount, &
       !
       !  sectors used in both old and new lltrans: 
       call getagbx(bairpak,nc4to8("BAIR"),nuan,nlon,nlat,ib2n_bc)
-      call getagbx(bshipak,nc4to8("BSHP"),nuan,nlon,nlat,ib2n_bc)
+      call getagbx(bshipak,nc4to8("BSHI"),nuan,nlon,nlat,ib2n_bc)
       call getagbx(bstkpak,nc4to8("BSTK"),nuan,nlon,nlat,ib2n_bc)
       call getagbx(bfirpak,nc4to8("BFIR"),nuan,nlon,nlat,ib2n_bc)
       call getagbx(oairpak,nc4to8("OAIR"),nuan,nlon,nlat,ib2n_oc)
-      call getagbx(oshipak,nc4to8("OSHP"),nuan,nlon,nlat,ib2n_oc)
+      call getagbx(oshipak,nc4to8("OSHI"),nuan,nlon,nlat,ib2n_oc)
       call getagbx(ostkpak,nc4to8("OSTK"),nuan,nlon,nlat,ib2n_oc)
       call getagbx(ofirpak,nc4to8("OFIR"),nuan,nlon,nlat,ib2n_oc)
       call getagbx(sairpak,nc4to8("SAIR"),nuan,nlon,nlat,ib2n_sulf)
-      call getagbx(sshipak,nc4to8("SSHP"),nuan,nlon,nlat,ib2n_sulf)
+      call getagbx(sshipak,nc4to8("SSHI"),nuan,nlon,nlat,ib2n_sulf)
       call getagbx(sstkpak,nc4to8("SSTK"),nuan,nlon,nlat,ib2n_sulf)
       call getagbx(sfirpak,nc4to8("SFIR"),nuan,nlon,nlat,ib2n_sulf)
-      !
-      call getagbx(bairpal,nc4to8("BAIR"),nuan,nlon,nlat,ib2n_bc)
-      call getagbx(bshipal,nc4to8("BSHP"),nuan,nlon,nlat,ib2n_bc)
-      call getagbx(bstkpal,nc4to8("BSTK"),nuan,nlon,nlat,ib2n_bc)
-      call getagbx(bfirpal,nc4to8("BFIR"),nuan,nlon,nlat,ib2n_bc)
-      call getagbx(oairpal,nc4to8("OAIR"),nuan,nlon,nlat,ib2n_oc)
-      call getagbx(oshipal,nc4to8("OSHP"),nuan,nlon,nlat,ib2n_oc)
-      call getagbx(ostkpal,nc4to8("OSTK"),nuan,nlon,nlat,ib2n_oc)
-      call getagbx(ofirpal,nc4to8("OFIR"),nuan,nlon,nlat,ib2n_oc)
-      call getagbx(sairpal,nc4to8("SAIR"),nuan,nlon,nlat,ib2n_sulf)
-      call getagbx(sshipal,nc4to8("SSHP"),nuan,nlon,nlat,ib2n_sulf)
-      call getagbx(sstkpal,nc4to8("SSTK"),nuan,nlon,nlat,ib2n_sulf)
-      call getagbx(sfirpal,nc4to8("SFIR"),nuan,nlon,nlat,ib2n_sulf)
       !  new lltrans sectors: 
       if (phys_options%switch_new_lltrans) then
         call getagbx(bsffpak,nc4to8("BSFF"),nuan,nlon,nlat,ib2n_bc)
@@ -220,7 +209,30 @@ subroutine gettemi2 (nlon,nlat,incd,irefyr,iday,kount, &
         call getagbx(ssffpak,nc4to8("SSFF"),nuan,nlon,nlat,ib2n_sulf)
         call getagbx(sabbpak,nc4to8("SABB"),nuan,nlon,nlat,ib2n_sulf)
         call getagbx(ssavpak,nc4to8("SSAV"),nuan,nlon,nlat,ib2n_sulf)
-        !
+      ! old lltrans sectors:
+      else 
+        call getagbx(bsfcpak,nc4to8("BSFC"),nuan,nlon,nlat,ib2n_bc)
+        call getagbx(bbiopak,nc4to8("BBIO"),nuan,nlon,nlat,ib2n_bc)
+        call getagbx(osfcpak,nc4to8("OSFC"),nuan,nlon,nlat,ib2n_oc)
+        call getagbx(obiopak,nc4to8("OBIO"),nuan,nlon,nlat,ib2n_oc)
+        call getagbx(ssfcpak,nc4to8("SSFC"),nuan,nlon,nlat,ib2n_sulf)
+        call getagbx(sbiopak,nc4to8("SBIO"),nuan,nlon,nlat,ib2n_sulf)
+      end if
+      !
+      call getagbx(bairpal,nc4to8("BAIR"),nuan,nlon,nlat,ib2n_bc)
+      call getagbx(bshipal,nc4to8("BSHI"),nuan,nlon,nlat,ib2n_bc)
+      call getagbx(bstkpal,nc4to8("BSTK"),nuan,nlon,nlat,ib2n_bc)
+      call getagbx(bfirpal,nc4to8("BFIR"),nuan,nlon,nlat,ib2n_bc)
+      call getagbx(oairpal,nc4to8("OAIR"),nuan,nlon,nlat,ib2n_oc)
+      call getagbx(oshipal,nc4to8("OSHI"),nuan,nlon,nlat,ib2n_oc)
+      call getagbx(ostkpal,nc4to8("OSTK"),nuan,nlon,nlat,ib2n_oc)
+      call getagbx(ofirpal,nc4to8("OFIR"),nuan,nlon,nlat,ib2n_oc)
+      call getagbx(sairpal,nc4to8("SAIR"),nuan,nlon,nlat,ib2n_sulf)
+      call getagbx(sshipal,nc4to8("SSHI"),nuan,nlon,nlat,ib2n_sulf)
+      call getagbx(sstkpal,nc4to8("SSTK"),nuan,nlon,nlat,ib2n_sulf)
+      call getagbx(sfirpal,nc4to8("SFIR"),nuan,nlon,nlat,ib2n_sulf)
+      !  new lltrans sectors: 
+      if (phys_options%switch_new_lltrans) then
         call getagbx(bsffpal,nc4to8("BSFF"),nuan,nlon,nlat,ib2n_bc)
         call getagbx(babbpal,nc4to8("BABB"),nuan,nlon,nlat,ib2n_bc)
         call getagbx(bsavpal,nc4to8("BSAV"),nuan,nlon,nlat,ib2n_bc)
@@ -232,13 +244,6 @@ subroutine gettemi2 (nlon,nlat,incd,irefyr,iday,kount, &
         call getagbx(ssavpal,nc4to8("SSAV"),nuan,nlon,nlat,ib2n_sulf)
       ! old lltrans sectors:
       else 
-        call getagbx(bsfcpak,nc4to8("BSFC"),nuan,nlon,nlat,ib2n_bc)
-        call getagbx(bbiopak,nc4to8("BBIO"),nuan,nlon,nlat,ib2n_bc)
-        call getagbx(osfcpak,nc4to8("OSFC"),nuan,nlon,nlat,ib2n_oc)
-        call getagbx(obiopak,nc4to8("OBIO"),nuan,nlon,nlat,ib2n_oc)
-        call getagbx(ssfcpak,nc4to8("SSFC"),nuan,nlon,nlat,ib2n_sulf)
-        call getagbx(sbiopak,nc4to8("SBIO"),nuan,nlon,nlat,ib2n_sulf)
-        !
         call getagbx(bsfcpal,nc4to8("BSFC"),nuan,nlon,nlat,ib2n_bc)
         call getagbx(bbiopal,nc4to8("BBIO"),nuan,nlon,nlat,ib2n_bc)
         call getagbx(osfcpal,nc4to8("OSFC"),nuan,nlon,nlat,ib2n_oc)
@@ -259,49 +264,50 @@ subroutine gettemi2 (nlon,nlat,incd,irefyr,iday,kount, &
       rewind nuan
       !  sectors used in both old and new lltrans: 
       call getagbx(bairpak,nc4to8("BAIR"),nuan,nlon,nlat,ib2p_bc)
-      call getagbx(bshipak,nc4to8("BSHP"),nuan,nlon,nlat,ib2p_bc)
+      call getagbx(bshipak,nc4to8("BSHI"),nuan,nlon,nlat,ib2p_bc)
       call getagbx(bstkpak,nc4to8("BSTK"),nuan,nlon,nlat,ib2p_bc)
       call getagbx(bfirpak,nc4to8("BFIR"),nuan,nlon,nlat,ib2p_bc)
       call getagbx(oairpak,nc4to8("OAIR"),nuan,nlon,nlat,ib2p_oc)
-      call getagbx(oshipak,nc4to8("OSHP"),nuan,nlon,nlat,ib2p_oc)
+      call getagbx(oshipak,nc4to8("OSHI"),nuan,nlon,nlat,ib2p_oc)
       call getagbx(ostkpak,nc4to8("OSTK"),nuan,nlon,nlat,ib2p_oc)
       call getagbx(ofirpak,nc4to8("OFIR"),nuan,nlon,nlat,ib2p_oc)
       call getagbx(sairpak,nc4to8("SAIR"),nuan,nlon,nlat,ib2p_sulf)
-      call getagbx(sshipak,nc4to8("SSHP"),nuan,nlon,nlat,ib2p_sulf)
+      call getagbx(sshipak,nc4to8("SSHI"),nuan,nlon,nlat,ib2p_sulf)
       call getagbx(sstkpak,nc4to8("SSTK"),nuan,nlon,nlat,ib2p_sulf)
       call getagbx(sfirpak,nc4to8("SFIR"),nuan,nlon,nlat,ib2p_sulf)
       !  new lltrans sectors: 
       if (phys_options%switch_new_lltrans) then
-        call getagbx(bsffpak,nc4to8("BSFF"),nuan,nlon,nlat,ib2n_bc)
-        call getagbx(babbpak,nc4to8("BABB"),nuan,nlon,nlat,ib2n_bc)
-        call getagbx(bsavpak,nc4to8("BSAV"),nuan,nlon,nlat,ib2n_bc)
-        call getagbx(osffpak,nc4to8("OSFF"),nuan,nlon,nlat,ib2n_oc)
-        call getagbx(oabbpak,nc4to8("OABB"),nuan,nlon,nlat,ib2n_oc)
-        call getagbx(osavpak,nc4to8("OSAV"),nuan,nlon,nlat,ib2n_oc)
-        call getagbx(ssffpak,nc4to8("SSFF"),nuan,nlon,nlat,ib2n_sulf)
-        call getagbx(sabbpak,nc4to8("SABB"),nuan,nlon,nlat,ib2n_sulf)
-        call getagbx(ssavpak,nc4to8("SSAV"),nuan,nlon,nlat,ib2n_sulf)
+        call getagbx(bsffpak,nc4to8("BSFF"),nuan,nlon,nlat,ib2p_bc)
+        call getagbx(babbpak,nc4to8("BABB"),nuan,nlon,nlat,ib2p_bc)
+        call getagbx(bsavpak,nc4to8("BSAV"),nuan,nlon,nlat,ib2p_bc)
+        call getagbx(osffpak,nc4to8("OSFF"),nuan,nlon,nlat,ib2p_oc)
+        call getagbx(oabbpak,nc4to8("OABB"),nuan,nlon,nlat,ib2p_oc)
+        call getagbx(osavpak,nc4to8("OSAV"),nuan,nlon,nlat,ib2p_oc)
+        call getagbx(ssffpak,nc4to8("SSFF"),nuan,nlon,nlat,ib2p_sulf)
+        call getagbx(sabbpak,nc4to8("SABB"),nuan,nlon,nlat,ib2p_sulf)
+        call getagbx(ssavpak,nc4to8("SSAV"),nuan,nlon,nlat,ib2p_sulf)
       ! old lltrans sectors:
       else 
-        call getagbx(bsfcpak,nc4to8("BSFC"),nuan,nlon,nlat,ib2n_bc)
-        call getagbx(bbiopak,nc4to8("BBIO"),nuan,nlon,nlat,ib2n_bc)
-        call getagbx(osfcpak,nc4to8("OSFC"),nuan,nlon,nlat,ib2n_oc)
-        call getagbx(obiopak,nc4to8("OBIO"),nuan,nlon,nlat,ib2n_oc)
-        call getagbx(ssfcpak,nc4to8("SSFC"),nuan,nlon,nlat,ib2n_sulf)
-        call getagbx(sbiopak,nc4to8("SBIO"),nuan,nlon,nlat,ib2n_sulf)
+        call getagbx(bsfcpak,nc4to8("BSFC"),nuan,nlon,nlat,ib2p_bc)
+        call getagbx(bbiopak,nc4to8("BBIO"),nuan,nlon,nlat,ib2p_bc)
+        call getagbx(osfcpak,nc4to8("OSFC"),nuan,nlon,nlat,ib2p_oc)
+        call getagbx(obiopak,nc4to8("OBIO"),nuan,nlon,nlat,ib2p_oc)
+        call getagbx(ssfcpak,nc4to8("SSFC"),nuan,nlon,nlat,ib2p_sulf)
+        call getagbx(sbiopak,nc4to8("SBIO"),nuan,nlon,nlat,ib2p_sulf)
+      end if
       !
       rewind nuan
       !  sectors used in both old and new lltrans: 
       call getagbx(bairpal,nc4to8("BAIR"),nuan,nlon,nlat,ib2n_bc)
-      call getagbx(bshipal,nc4to8("BSHP"),nuan,nlon,nlat,ib2n_bc)
+      call getagbx(bshipal,nc4to8("BSHI"),nuan,nlon,nlat,ib2n_bc)
       call getagbx(bstkpal,nc4to8("BSTK"),nuan,nlon,nlat,ib2n_bc)
       call getagbx(bfirpal,nc4to8("BFIR"),nuan,nlon,nlat,ib2n_bc)
       call getagbx(oairpal,nc4to8("OAIR"),nuan,nlon,nlat,ib2n_oc)
-      call getagbx(oshipal,nc4to8("OSHP"),nuan,nlon,nlat,ib2n_oc)
+      call getagbx(oshipal,nc4to8("OSHI"),nuan,nlon,nlat,ib2n_oc)
       call getagbx(ostkpal,nc4to8("OSTK"),nuan,nlon,nlat,ib2n_oc)
       call getagbx(ofirpal,nc4to8("OFIR"),nuan,nlon,nlat,ib2n_oc)      
       call getagbx(sairpal,nc4to8("SAIR"),nuan,nlon,nlat,ib2n_sulf)
-      call getagbx(sshipal,nc4to8("SSHP"),nuan,nlon,nlat,ib2n_sulf)
+      call getagbx(sshipal,nc4to8("SSHI"),nuan,nlon,nlat,ib2n_sulf)
       call getagbx(sstkpal,nc4to8("SSTK"),nuan,nlon,nlat,ib2n_sulf)
       call getagbx(sfirpal,nc4to8("SFIR"),nuan,nlon,nlat,ib2n_sulf)
       !  new lltrans sectors: 
@@ -323,6 +329,7 @@ subroutine gettemi2 (nlon,nlat,incd,irefyr,iday,kount, &
         call getagbx(obiopal,nc4to8("OBIO"),nuan,nlon,nlat,ib2n_oc)
         call getagbx(ssfcpal,nc4to8("SSFC"),nuan,nlon,nlat,ib2n_sulf)
         call getagbx(sbiopal,nc4to8("SBIO"),nuan,nlon,nlat,ib2n_sulf)
+      end if
       !
       !--- interpolate to current day
       day1 = real(mm_doy(mon_prev))
@@ -384,15 +391,15 @@ subroutine gettemi2 (nlon,nlat,incd,irefyr,iday,kount, &
       !
       !  sectors used in both old and new lltrans: 
       call getagbx(bairpal,nc4to8("BAIR"),nuan,nlon,nlat,ib2n_bc)
-      call getagbx(bshipal,nc4to8("BSHP"),nuan,nlon,nlat,ib2n_bc)
+      call getagbx(bshipal,nc4to8("BSHI"),nuan,nlon,nlat,ib2n_bc)
       call getagbx(bstkpal,nc4to8("BSTK"),nuan,nlon,nlat,ib2n_bc)
       call getagbx(bfirpal,nc4to8("BFIR"),nuan,nlon,nlat,ib2n_bc)
       call getagbx(oairpal,nc4to8("OAIR"),nuan,nlon,nlat,ib2n_oc)
-      call getagbx(oshipal,nc4to8("OSHP"),nuan,nlon,nlat,ib2n_oc)
+      call getagbx(oshipal,nc4to8("OSHI"),nuan,nlon,nlat,ib2n_oc)
       call getagbx(ostkpal,nc4to8("OSTK"),nuan,nlon,nlat,ib2n_oc)
       call getagbx(ofirpal,nc4to8("OFIR"),nuan,nlon,nlat,ib2n_oc)
       call getagbx(sairpal,nc4to8("SAIR"),nuan,nlon,nlat,ib2n_sulf)
-      call getagbx(sshipal,nc4to8("SSHP"),nuan,nlon,nlat,ib2n_sulf)
+      call getagbx(sshipal,nc4to8("SSHI"),nuan,nlon,nlat,ib2n_sulf)
       call getagbx(sstkpal,nc4to8("SSTK"),nuan,nlon,nlat,ib2n_sulf)
       call getagbx(sfirpal,nc4to8("SFIR"),nuan,nlon,nlat,ib2n_sulf)
       !  new lltrans sectore: 
@@ -416,6 +423,7 @@ subroutine gettemi2 (nlon,nlat,incd,irefyr,iday,kount, &
       end if  
     end if
   end if
+
 
   return
 end subroutine gettemi2

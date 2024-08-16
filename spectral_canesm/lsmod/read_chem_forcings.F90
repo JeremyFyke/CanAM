@@ -175,7 +175,7 @@
   !     * future, anthropogenic and anthropogenically-influenced
   !     * emissions.
   !
-        call gettemi2(lon1, nlat, incd, irefyra, iday, kount, ijpak, nutr,  & 
+        call gettemi2(lon1, incd, irefyra, iday, kount, ijpak, nutr,  & 
                       num_em_aero, ind_bc, ind_oc, ind_sulf)
     endif
   end if

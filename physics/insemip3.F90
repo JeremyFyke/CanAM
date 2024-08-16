@@ -251,7 +251,7 @@
 !  but with PAM we do use it to hold so2 emissions 
 !  (gas-phase SO2, the emissions that did not go into primary particles)
 ! 
-  xemis(il1:il2,:,:)=0.
+  xemis(:,:,:)=0.
 !
 !  The intialization of bulk- and PAM-specific emission fields 
 !  have been moved to the bulk- and PAM-specific emission modules

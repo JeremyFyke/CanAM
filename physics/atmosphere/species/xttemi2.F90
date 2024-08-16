@@ -156,9 +156,9 @@ subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, &
   end if
 
   ! use x2demiss to update xemis (inject into near-surface layer)
-  fact = ztmst * grav/(dshj(il,ilev) * pressg(il)) ! scale factor to convert units
   do n = 1,ntrac
     do il = il1,il2
+      fact = ztmst * grav/(dshj(il,ilev) * pressg(il)) ! scale factor to convert units
       xemis(il,ilev,n) = xemis(il,ilev,n) + x2demiss(il,n) * fact
     end do
   end do

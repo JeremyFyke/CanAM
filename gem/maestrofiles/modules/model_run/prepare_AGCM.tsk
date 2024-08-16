@@ -81,6 +81,7 @@ ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml em_scenario_cfgs/vtaufi
 ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml tracer_config/tr_monot=\'"${tr_monot}"\'
 ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml tracer_config/tr_massc=\'"${tr_massc}"\'
 ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml tracer_config/tr_hzd=${tr_hzd}
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml tracer_config/tr_min=${tr_min}
 ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml tracer_config/moistc=\'"${moistc}"\'
 ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml tracer_config/itrvarc=\'"${itrvarc}"\'
 ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml tracer_config/sref=${sref}

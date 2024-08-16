@@ -178,15 +178,16 @@
   end if
   write(ihzd, '(i1)') ioption
 
-  write(tmin_s, '(e12.3)') tr_min
    !
    ! First setup advected tracers on the dynamic bus
-   ! Convert all dynamic options to strings
-  dyn_attr = ';min=' // trim(tmin_s) // ';monot=' // imono  // ';massc=' // imassc // ';hzd=' // ihzd
   do nm = 1, ntraca
      nn = indxa(nm)
      trname = adjustl(modl_tracers(nn) % name)
      vdname = modl_tracers(nn) % lng_name
+     ! Convert all dynamic options to strings
+     write(tmin_s, '(e12.3)') modl_tracers(nn) % tmin
+     dyn_attr = ';min=' // trim(tmin_s) // ';monot=' // imono  // ';massc=' // imassc // ';hzd=' // ihzd
+
      bus_string = 'VN=TR/' // trim(trname) // ':P' // trim(dyn_attr) // &
                    & '; ON=' // trim(trname) // ';VD=' // trim(vdname) // ';VS=T;VB=D1'
      call gesdict(ni, nk, tr_bus_offset(nn), trim(bus_string))

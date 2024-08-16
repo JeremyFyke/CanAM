@@ -93,13 +93,14 @@
   allocate(init_agcm_tracers(max_ntrac_nml))
   num_phys_tracers = phys_tracers_init()
   !
-  ! * SET DEFAULTS.
-  !
- !err = tracer_properties('DEFAULT,'//trim(tracers_defaults_s), adv, phs, &
-  !                        srf, wet, dry, cch, ic, xref, xpow, mw_lcl, bndc)
-  !
-  !* Merge the user-defined tracer list (if any) with the pre-defined physics
-  !  tracer list
+  ! Set the minimum concentration via the XREF component for all tracers (by default) using the
+  ! generic "tr_min" setting when running with the GEM dynamical core. This value can be (and will be)
+  ! replaced by individual values for each tracer, if/when the XREF attribute is set for such tracer
+  ! in the "tracers_inp_list" setting in the "tracer_config" section of the input namelist.
+  if (phys_options%use_gem) then
+     init_agcm_tracers(1:num_phys_tracers) % xref = tr_min * 1.0E8
+  end if
+
   num_agcm_tracers = num_phys_tracers
 
   do nt = 1, max_ntrac_nml
@@ -201,12 +202,7 @@
        init_agcm_tracers(nn) % xpow = 1.0
      end if
 
-     if (phys_options%use_gem .and. init_agcm_tracers(nn) % xref == 0.0) then
-   ! Allow setting minimum concentrations for individual tracers through the XREF attributes in the
-   ! tracer_config inout namelist; otherwise set the minimum concentration for all tracers to 'tr_min',
-   ! which is also configurable through the tracer_config namelist.
-        tr_tmin(nn) = tr_min
-     else if ( phys_options%gas_chem .and. init_agcm_tracers(nn) % xref <= 0.0 ) then
+     if ( phys_options%gas_chem .and. init_agcm_tracers(nn) % xref <= 0.0 ) then
      ! Applying hole-filling to gas-phase tracers does not work with tr_min=0.0.
        tr_tmin(nn) = 1e-20
      else

@@ -412,7 +412,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   character(len=16) :: scheme_rad = "RADDRIV11"     ! Other option is 'RADDRIV10'
   character(len=4)  :: aeromxdata_resoln = "HIGH"   ! Other option is 'LOW' (only for bulk aerosol)
   !--- Set the default deep convection sceheme
-  character(len=4)  :: scheme_deep_conv = "AED"     ! Default is the "AED" (adaptive entrainment and detrainment) scheme
+  character(len=4)  :: scheme_deep_conv = "ZM"      ! Default is the "AED" (adaptive entrainment and detrainment) scheme
                          ! Other option is "ZM" (Zhang-McFarlane)
 
   namelist / phys_options / &

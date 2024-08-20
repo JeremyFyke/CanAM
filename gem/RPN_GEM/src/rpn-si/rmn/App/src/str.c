@@ -3,6 +3,7 @@
 #include <string.h>
 #include <strings.h>
 #include <regex.h>
+#include <str.h>
 
 char* strpath(char *Path,char *File) {
 
@@ -31,24 +32,6 @@ char* strcatalloc(char *StrTo,char *StrFrom) {
       }
    }
    return(StrTo);
-}
-
-void strrep(char *Str,char Tok,char Rep) {
-
-   if (Str) {
-      while(*Str++!='\0')
-      if (*Str==Tok)
-         *Str=Rep;
-   }
-}
-
-void strblank2end(char *Str,int Length) {
-   int i;
-
-   for (i=strlen(Str);i<Length; i++) {
-      Str[i]=' ';
-   }
-   Str[Length-1] = '\0';
 }
 
 void strtrim(char *Str,char Tok) {

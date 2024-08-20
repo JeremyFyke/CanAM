@@ -14,6 +14,7 @@ subroutine spec_fwd_xfer2(nl2, ilat, nlat, lm, lmtotal, xx, yy, &
   !     * jan 23/2004 - r.mclay.  previous version spec_fwd_xfer
   !     *                         developed for conversion to ibm.
   !
+  use mpi_info_mod, only : my_real_type, nnode, agcm_commwrld
   implicit none
   integer(4), intent(inout) :: sz(0:nnode-1) !< Variable description\f$[units]\f$
   integer(4), intent(inout) :: soffset(0:nnode-1) !< Variable description\f$[units]\f$
@@ -26,16 +27,6 @@ subroutine spec_fwd_xfer2(nl2, ilat, nlat, lm, lmtotal, xx, yy, &
   real, intent(in), dimension(nl2, nlat, lm) :: xx !< Variable description\f$[units]\f$
   real, intent(in)       :: yy(nl2, ilat, lm,   0:nnode-1) !< Variable description\f$[units]\f$
   real, intent(inout)       :: sbuf(nl2, ilat, lm/2, 0:nnode-1) !< Variable description\f$[units]\f$
-  !
-  !     * common block to hold the number of nodes and communicator.
-  !
-  integer(4) :: nnode !<
-  integer(4) :: agcm_commwrld !<
-  integer(4) :: my_cmplx_type !<
-  integer(4) :: my_real_type !<
-  integer(4) :: my_int_type !<
-  common /mpicomm/ nnode, agcm_commwrld, my_cmplx_type,my_real_type, &
-                  my_int_type
 
   integer(4) :: ierr !<
   integer(4) :: offset !<
@@ -78,8 +69,8 @@ subroutine spec_fwd_xfer2(nl2, ilat, nlat, lm, lmtotal, xx, yy, &
       end do
 
       call mpi_alltoallv(sbuf(1,1,1,0), sz, soffset, my_real_type, &
-                     yy(1,1,1,0),   sz, roffset, my_real_type, &
-                     agcm_commwrld, ierr)
+                         yy(1,1,1,0),   sz, roffset, my_real_type, &
+                         agcm_commwrld, ierr)
 
 
       do inode = 0, nnode - 1
@@ -96,8 +87,8 @@ subroutine spec_fwd_xfer2(nl2, ilat, nlat, lm, lmtotal, xx, yy, &
       end do
 
       call mpi_alltoallv(sbuf(1,1,1,0), sz, soffset, my_real_type, &
-                     yy(1,1,1,0),   sz, roffset, my_real_type, &
-                     agcm_commwrld, ierr)
+                         yy(1,1,1,0),   sz, roffset, my_real_type, &
+                         agcm_commwrld, ierr)
   return
 end subroutine spec_fwd_xfer2
 !> \file

@@ -8,6 +8,7 @@ subroutine clouds18(ccld, cld, rh, clw, cic, &
                     shj,  dz,   qlwc, qiwc, t, h, &
                     zclf, zcdn, sclf, scdn, slwc, psfc, bcyload, &
                     il1, il2, ilg, lay, lev, switch_pla)
+  use psizes_19,   only : lev1
   use phys_consts, only : rgas, actfrc
   implicit none
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
@@ -72,7 +73,6 @@ subroutine clouds18(ccld, cld, rh, clw, cic, &
   integer :: j
   integer :: jp1
   integer :: k
-  integer :: lev1
   real :: p
   real :: pcdnc
   real :: tclf
@@ -88,12 +88,6 @@ subroutine clouds18(ccld, cld, rh, clw, cic, &
   real, dimension(ilg,lay) :: rho
   !
   real, parameter :: zero = 0.0, one = 1.0
-  !
-  !     * there must be no cloud within first "LEV1" layers for radiation
-  !     * to work properly. this is defined in the "TOPLW" subroutine
-  !     * called at the beginning of the model.
-  !
-  common /itoplw/ lev1
   !
   !=======================================================================
   !     * initialize arrays and calculate layer thickness.
@@ -136,9 +130,11 @@ subroutine clouds18(ccld, cld, rh, clw, cic, &
       !
       !         * generate local clouds.
       !
+      !     * there must be no cloud within first "LEV1" layers for radiation
+      !     * to work properly. this is defined in the "TOPLW" subroutine
+      !     * called at the beginning of the model.
       cvol = tclf
-      if (j > lev1) ccld(k,j) = min(cvol,one)
-
+      if (j > lev1) ccld(k,j) = min(cvol, one)
       !
       !         * assign ccld and h to cld and rh
       !

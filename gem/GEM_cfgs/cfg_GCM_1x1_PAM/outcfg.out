@@ -3,7 +3,7 @@
  levels=1,eta,-1;
  levels=2,pres,[1000.,925.,850.,775.,700.,600.,500.,400.,300.,250.,200.,150.,100.,70.,50.,30.,20.,15.,10.,6.,4.,2.,1.];
 
- steps=1,hour,6;
+ steps=1,hour,outfreq;
  steps=2,hour,<0,laststep,israd_hr>;
  steps=3,hour,<0,laststep,24>;
  steps=4,month,<0,24,1>;
@@ -12,7 +12,9 @@
 
  sortie([ME,P0,PN,TT,GZ,HU,HR,UU,VV,WW,APM,APT]                 , grid, 1, levels, 1, steps, 6)
 
- sortie([SSA,SSC,DUA,DUC,DMS,SO2,SO4,BCO,BCY,OCO,OCY,CO2]       , grid, 1, levels, 1, steps, 3)
+ sortie([A01,A02,A03,A04,A05,A06,A07,A08,A09,A10,
+         A11,A12,A13,A14,A15,A16,A17,A18,A19,A20,
+         A21,A22,A23,A24,GS6,GSP,DMS,SO2,CO2]                   , grid, 1, levels, 1, steps, 3)
 
  sortie_p([LA,LO,GMSK,FLND,FLKU,FLKR,DZG,PORG,DPTH]             , grid, 1, levels, 1, steps, 1)
 
@@ -51,4 +53,5 @@
            NETF,TREE,VEGF,C3PF,C4PF,CLND,VIXX,XFXX,XKXX,XLXX]   , grid, 1, levels, 1, steps, 2, accum)
  sortie_p([DMC,DMCD,DMCU,SMC]                                   , grid, 1, levels, 1, steps, 3, accum)
 
- sortie_p([PWM]                                     , grid, 1, levels, 1, steps, 4, accum)
+ sortie_p([PWM,VMXX]                                            , grid, 1, levels, 1, steps, 4, accum)
+ sortie_p([VSXX]                                                , grid, 1, levels, 1, steps, 4)

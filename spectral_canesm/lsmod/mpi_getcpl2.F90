@@ -11,7 +11,9 @@ subroutine mpi_getcpl2(ggpak,nlon,nlat,ilat,nl,tag)
   !     *                             to taginfo_h.
   !     * sep 03/04 - d.robitaille. original version mpi_getcpl.
   !
-  use com_cpl, only: recv_fld
+  use mpi,          only: mpi_double_precision
+  use mpi_info_mod, only: mynode, nnode, agcm_commwrld, coupler
+  use com_cpl,      only: recv_fld
   implicit none
   integer, intent(in):: ilat
   integer, intent(in) :: nlat
@@ -19,9 +21,6 @@ subroutine mpi_getcpl2(ggpak,nlon,nlat,ilat,nl,tag)
   integer, intent(in) :: nl !<
   integer, intent(in), dimension(3) :: tag !< Variable description\f$[units]\f$
   real, intent(out), dimension((nlon-1)*ilat) :: ggpak !< Variable description\f$[units]\f$
-
-  !
-  include 'mpif.h'
   !
   integer :: ibuf(8) !<
   integer :: iday
@@ -43,13 +42,9 @@ subroutine mpi_getcpl2(ggpak,nlon,nlat,ilat,nl,tag)
 
   real, allocatable , dimension(:) :: gg !<
 
-  integer*4 :: mynode !<
-  common /mpinfo/ mynode
-
+  integer*4 :: ierr
   integer*4 :: sz !<
   integer*4 :: master !<
-
-#include "coupling_h.h"
   !-----------------------------------------------------------------------
 
   master = 0
@@ -108,6 +103,7 @@ subroutine rgtocg2_cpl(pako,paki,lon,nlat,ilat)
   !     * fields from the "AN" file.
   !     * "RGTOCG" should ** not ** be used.
   !
+  use mpi_info_mod, only : mynode
   implicit none
   integer, intent(in) :: ilat
   integer, intent(in) :: lon
@@ -128,10 +124,8 @@ subroutine rgtocg2_cpl(pako,paki,lon,nlat,ilat)
   integer :: nlath
   integer :: nlatq
   !
-  integer*4 :: mynode !<
   logical :: lrcm !<
   !
-  common /mpinfo/ mynode
   common /model/  lrcm
   !==================================================================
   if (.not.lrcm) then

@@ -75,7 +75,6 @@ subroutine rpkphs4(nf,g,nlev,ibuf,lon,nlat,ilat,lev,lh)
   integer :: lon1
   integer, external :: nc4to8
   integer, dimension(8) :: kbuf
-  real, dimension( (lon + 1) * nlat) :: gg
   !-----------------------------------------------------------------------
   lon1 = lon + 1
   !

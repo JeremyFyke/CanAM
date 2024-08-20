@@ -67,6 +67,7 @@ subroutine swapf(spec1, spec2, ps, p, fvort, &
   !     * NOTE ALSO THE INCLUSION OF THE EARTH'S ROTATION TO CONVERT TO
   !     * absolute vorticity.
   !
+  use mpi_info_mod, only : mynode
   implicit none
   real, intent(in) :: fvort
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
@@ -103,10 +104,6 @@ subroutine swapf(spec1, spec2, ps, p, fvort, &
   integer :: nlev1
   integer :: nlev2
   !
-  !     * node information.
-  !
-  integer*4 :: mynode !<
-  common /mpinfo/ mynode
   !-----------------------------------------------------------------------
   nlev1                   = 1 + 3*ilev + levs + ntrac*ilev
   nlev2                   = 2*ilev

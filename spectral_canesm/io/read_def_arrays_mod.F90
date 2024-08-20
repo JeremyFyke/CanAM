@@ -33,6 +33,7 @@ contains
 ! Called by /lsmod/read_chem_forcings.F90
 ! ------------------------------------------------------------------------------
 
+  use mpi_info_mod,    only : mynode
   use chem_params_mod, only : idyovr
   implicit none
 
@@ -50,11 +51,9 @@ contains
   integer :: iyear, imdh, myrssti, isavdts
   common /keeptim/ iyear, imdh, myrssti, isavdts
   !
-  integer*4 :: mynode
   integer :: ibuf, idat, machine, intsize
   common /icom/ ibuf(8),idat(1)
   common /machtyp/ machine, intsize
-  common /mpinfo/ mynode
   !
   integer :: i, iiday, imo, imot, inday, j, jend, jne, jnp, jse, jsp, jstart
   integer :: l, maxx, nc4to8, ni, nl, nlatq, nlath
@@ -207,9 +206,6 @@ contains
   integer, intent(in) :: iday, kount, nlat, nlon
   real, dimension(ijpak,nlso4), intent(out) :: sfsapak, sfsapal
 
-  integer*4 :: mynode
-  common /mpinfo/ mynode
-
   integer :: l, m, mdayr, n, nc4to8
 
 ! ------------------------------------------------------------------------------
@@ -221,10 +217,6 @@ contains
   if (m == 0 .or. m == 13) m = 1
 
   mdayr = mmd(m)
-  !if (mynode == 0) then
-  !  write(6,*) "getsfsa: Reading SO4 fields from unit =", nf
-  !  write(6,*) "         iday, mdayr, nlso4", iday, mdayr, nlso4
-  !endif
 
   rewind nf
 
@@ -306,10 +298,10 @@ contains
  ! write(6,*) 'getemis: Reading new emission fields', iday, mbuf2
 
   if (kount == 0) then
-    call getggbx (sfempak, namts, nf, nlon, nlat, mbuf2, 1)
-    call getggbx (sfempal, namts, nf, nlon, nlat, mbuf2, 1)
+    call getagbx (sfempak, namts, nf, nlon, nlat, mbuf2)
+    call getagbx (sfempal, namts, nf, nlon, nlat, mbuf2)
   else
-    call getggbx (sfempal, namts, nf, nlon, nlat, mbuf2, 1)
+    call getagbx (sfempal, namts, nf, nlon, nlat, mbuf2)
   endif
   !
   end subroutine getemis

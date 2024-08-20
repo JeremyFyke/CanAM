@@ -1,5 +1,5 @@
 subroutine getctemf (nlu,newfrac,prefrac,c_clim_time,month,iday, &
-                     lndcvryr2,lctem,icc,ntld,nlon,nlat,ijpak,gg)
+                     lndcvryr2,lctem,icc,ntld,nlon,nlat,ijpak)
   !
   !     * feb 29, 2016 - m.lazare. new routine based on first part of ctem_interpol_land_cover.dk
   !     *                          to obtain next mid-month ctem vegetation fraction fields.
@@ -26,8 +26,6 @@ subroutine getctemf (nlu,newfrac,prefrac,c_clim_time,month,iday, &
   real, intent(inout), dimension(3,2) :: c_clim_time
   !
   integer, intent(in), dimension(icc) :: lctem
-  real, intent(in) :: gg( * )
-  !
   !
   !     * local data.
   !
@@ -82,7 +80,7 @@ subroutine getctemf (nlu,newfrac,prefrac,c_clim_time,month,iday, &
   do k = 1, icc
     do m = 1, ntld
       call getggbx(newfrac(1,m,k),nc4to8("FRAC"),nlu,nlon,nlat, &
-                   tmestmp2,lctem(k),gg)
+                   tmestmp2,lctem(k))
     end do
   end do
   !

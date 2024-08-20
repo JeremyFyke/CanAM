@@ -10,6 +10,7 @@ subroutine write_station_info(ggpak,stn_loc,name,kount, & ! input
   ! subroutine based on putggb3 to gather up the variable stnidpak
   ! and save it in stnpak
   ! will be used to extract stations from the gathered fields
+  use mpi_info_mod, only : mynode, my_real_type, nnode, agcm_commwrld
 
   implicit none
 
@@ -64,19 +65,6 @@ subroutine write_station_info(ggpak,stn_loc,name,kount, & ! input
   integer :: ipio_loc !<
 
   common /sizes/  lonsl,nlat,ilev,levs,lrlmt,icoord,lay,ptoit
-
-  integer*4 :: mynode !<
-  common /mpinfo/ mynode
-
-  !     * common block to hold the number of nodes and communicator.
-
-  integer*4 :: nnode !<
-  integer*4 :: agcm_commwrld !<
-  integer*4 :: my_cmplx_type !<
-  integer*4 :: my_real_type !<
-  integer*4 :: my_int_type !<
-  common /mpicomm/ nnode, agcm_commwrld, my_cmplx_type,my_real_type, &
-                  my_int_type
 
   real, target  :: gll(ilg1*ilat) !<
 
@@ -184,8 +172,8 @@ subroutine write_station_info(ggpak,stn_loc,name,kount, & ! input
     sz     = ilat*ilg1
     gbuf => xpak(1:ilg1*nlat)
     call wrap_gather(gll   , sz,            my_real_type, &
-                         gbuf  , sz,            my_real_type, &
-                         master, agcm_commwrld, ierr)
+                     gbuf  , sz,            my_real_type, &
+                     master, agcm_commwrld, ierr)
 
     if (mynode == 0) then
       ! extract the fields to output

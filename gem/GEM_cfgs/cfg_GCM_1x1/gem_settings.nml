@@ -78,7 +78,7 @@
 
  &gem_cfgs
 
-  Tr3d_list_S = 'HU,hzd=1,mono=1,mass=0,min=0.',
+  Tr3d_list_S = 'HU,hzd=1,mono=1,mass=1,min=1.0e-20',
 /
 
  &dyn_fisl
@@ -92,12 +92,11 @@
   Schm_dry_mixing_ratio_L = .false.
 /
 
-  Schm_itraj        = 3
-  Schm_adcub_L    = .true.     ,
-
  &hvdif
   Hzd_pwr         = 4          , Hzd_lnr       = 0.10
+  Hzd_pwr_theta   = 6          , Hzd_lnr_theta = 0.01
   Hzd_pwr_tr      = 2          , Hzd_lnr_tr    = 0.03
+  Vspng_coeftop   = 3000000.   , Vspng_nk      = 6  
 
   Eq_sponge       = 50.0, 46.6, 38.3, 28.2, 18.4, 10.4, 4.6, 1.1
 

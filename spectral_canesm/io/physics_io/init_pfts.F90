@@ -1,6 +1,6 @@
 subroutine init_pfts(nlu,newfrac,prefrac,iyear, &
                      lndcvrmod,lndcvr_offset, &
-                     nlon,nlat,ijpak,gg)
+                     nlon,nlat,ijpak)
   !
   !     * Oct 26, 2021 - E.Chan.   New routine based on ctem_init.F90 to read in 
   !                                CLASSIC plant functional types (fractional coverage
@@ -29,13 +29,6 @@ subroutine init_pfts(nlu,newfrac,prefrac,iyear, &
   real, intent(out), dimension(ijpak,ntld,ictem) :: newfrac
   real, intent(out), dimension(ijpak,ntld,ictem) :: prefrac
 
-  !integer*4 :: mynode
-  !common /mpinfo/ mynode
-  !
-  !     * i/o work array.
-  !
-  real, intent(in) :: gg( * )
-  !
   integer :: timestamp1
   integer :: timestamp2
   integer :: nc4to8
@@ -60,14 +53,14 @@ subroutine init_pfts(nlu,newfrac,prefrac,iyear, &
     timestamp2 = timestamp1
   end if
   !
-  !     * If any time stamp is greater than 201501 than set it to
-  !     * 201501 so that after 2015 the land cover * DOESN'T CHANGE.
+  !     * If any time stamp is greater than 210001 than set it to
+  !     * 210001 so that after 2100 the land cover * DOESN'T CHANGE.
   !
-  if (timestamp1 > 201501) then
-    timestamp1 = 201501
+  if (timestamp1 > 210001) then
+    timestamp1 = 210001
   end if
-  if (timestamp2 > 201501) then
-    timestamp2 = 201501
+  if (timestamp2 > 210001) then
+    timestamp2 = 210001
   end if
   !
   !     * If any time stamp is less than 185001 then set it to
@@ -86,7 +79,7 @@ subroutine init_pfts(nlu,newfrac,prefrac,iyear, &
   do k = 1, ictem
     do m = 1, ntld
       call getggbx(prefrac(1,m,k),nc4to8("FRAC"),nlu,nlon,nlat, &
-                   timestamp1,lctem(k),gg)
+                   timestamp1,lctem(k))
     end do
   end do
   !
@@ -94,7 +87,7 @@ subroutine init_pfts(nlu,newfrac,prefrac,iyear, &
     do k = 1, ictem
       do m = 1, ntld
         call getggbx(newfrac(1,m,k),nc4to8("FRAC"),nlu,nlon,nlat, &
-                     timestamp2,lctem(k),gg)
+                     timestamp2,lctem(k))
       end do
     end do
   else
@@ -102,4 +95,4 @@ subroutine init_pfts(nlu,newfrac,prefrac,iyear, &
   end if
 
   return
-end
+end subroutine init_pfts

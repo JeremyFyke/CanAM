@@ -65,3 +65,13 @@ else
     ${SEQ_BIN}/nodelogger -n ${SEQ_NODE} -s infox -m "Submitting ${SEQ_CONTAINER}/Next for date ${SEQ_DATE}"
     maestro -n ${SEQ_CONTAINER}/Next -s submit -o "-args boot_threads=$((${dates_concurrent}-1))" -i
 fi
+
+WRK_DIR=${SEQ_EXP_HOME} ; export WRK_DIR
+compute_system=${FRONTEND_MACH} ; export compute_system
+if (( with_netcdf_conv == 1 )) ; then
+   if ! which conda >> /dev/null 2>&1 ; then
+       # add cccma conda path if there is no conda on the path
+       export PATH="${CCCMA_CONDA_PATH}:${PATH}"
+   fi
+   pop_nc_tables config=${WRK_DIR}/config/canesm.cfg srcdir=${CANESM_SRC_ROOT}/../
+fi

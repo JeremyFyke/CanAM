@@ -1,6 +1,6 @@
 subroutine ctem_init(nlu,newfrac,prefrac,c_clim_time,      &
                      month,iyear,iday,lndcvryr2,lndcvrmod, &
-                     nlon,nlat,ijpak,gg)
+                     nlon,nlat,ijpak)
   !
   !     * feb 29, 2016 - m.lazare. new routine based on first part of ctem_init.dk
   !     *                          to get ctem land fractions for present and
@@ -24,10 +24,6 @@ subroutine ctem_init(nlu,newfrac,prefrac,c_clim_time,      &
   integer, intent(in) :: nlat
   !
   integer, intent(in) :: lndcvryr2
-  !
-  !     * i/o work array.
-  !
-  real, intent(in) :: gg( * )
   !
   !     * output fields:
   !
@@ -117,7 +113,7 @@ subroutine ctem_init(nlu,newfrac,prefrac,c_clim_time,      &
   do k = 1, ictem
     do m = 1, ntld
       call getggbx(prefrac(1,m,k),nc4to8("FRAC"),nlu,nlon,nlat, &
-                   tmestmp1,lctem(k),gg)
+                   tmestmp1,lctem(k))
     end do
   end do
   !
@@ -125,7 +121,7 @@ subroutine ctem_init(nlu,newfrac,prefrac,c_clim_time,      &
     do k = 1, ictem
       do m = 1, ntld
         call getggbx(newfrac(1,m,k),nc4to8("FRAC"),nlu,nlon,nlat, &
-                     tmestmp2,lctem(k),gg)
+                     tmestmp2,lctem(k))
       end do
     end do
   else

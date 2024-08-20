@@ -1,0 +1,15 @@
+#!/bin/bash
+
+#############################################
+runyear=$(echo ${SEQ_SHORT_DATE} | cut -c1-4)
+
+job_start_year=${runyear}
+job_start_month=${run_start_month}
+job_stop_year=${runyear}
+job_stop_month=${run_stop_month}
+
+### activate shell functions
+source ${CANESM_REF_PATH}/CCCma_tools/tools/CanESM_shell_functions.sh
+
+### cleanup yearly data from sitestore
+source ${CANDIAG_SCRIPT_PATH}/clean_run_files.sh

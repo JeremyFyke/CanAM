@@ -8,6 +8,7 @@
   !     * read-in transient emission data.
   !
   use times_mod,  only : iday, incd, kount, iyear, mid_month_days
+  use mpi_info_mod, only : mynode
   implicit none
 
   integer, intent(in)  :: irefyr
@@ -32,10 +33,6 @@
 
   !--- a list containing mid month days for each month
   integer, parameter, dimension(12) :: mm_dom = (/ 16,14,16,15,16,15,16,16,15,16,15,16 /)
-
-  !--- mynode used to control i/o to stdout
-  integer*4 :: mynode
-  common /mpinfo/ mynode
 
   !----------------------------------------------------------------------
   !

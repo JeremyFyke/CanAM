@@ -62,6 +62,13 @@ function setup_gem_configs(){
     cp model_restarts.xml  ${maestro_dest_dir}/resources/canesm/runcycle/model_run
 
     cp ${CANESM_SOURCE_DIR}/CONFIG/COMMON/namelists/AGCM/canam_settings ${maestro_dest_dir}/config/canesm/runcycle/model_run/gem/canam_settings
+    cp ${CANESM_SOURCE_DIR}/CONFIG/COMMON/namelists/AGCM/classic_settings ${maestro_dest_dir}/config/canesm/runcycle/model_run/gem/classic_settings
+    
+    # For temporary development work on CanAM-GEM, use the CanAN-5.1 based canam_settings in the
+    # GEM_cfg directories (if it exist)
+    if [[ -e canam_settings ]] ; then
+      cp canam_settings    ${maestro_dest_dir}/config/canesm/runcycle/model_run/gem/canam_settings
+    fi
 
     if [[ $FRONTEND == ppp* ]]; then
       sed -i -e "s/FRONTEND=.*/FRONTEND=$FRONTEND/" -e "s/BACKEND=.*/BACKEND=$BACKEND/" -e "s/SEQ_DEFAULT_MACHINE=.*/SEQ_DEFAULT_MACHINE=$FRONTEND/" ${maestro_dest_dir}/resources/resources.def

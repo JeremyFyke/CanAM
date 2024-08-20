@@ -58,6 +58,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
   !     *                e                b                e
   !     * sgb(5)=1. ////////////////////////////////////////////////// shb(5)=1.
   !     *
+  use psizes_19,   only : lev1
   use phys_consts, only : grav, rgas, cpres, hs, hv, pi, tvfa, t1s, &
                           rw1, rw2, rw3, ri1, ri2, ri3, vkc, vmin
   use phys_parm_defs, only : ap_vrtdf_rkxmin, &         ! background vertical diffusivity of tracers (vrtdf22) \f$[m s^{-2}]\f$
@@ -322,14 +323,9 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
   integer   :: idum
   integer   :: icall
   !
-  !     * common block scalars.
-  !
   !     * there must be no cloud within first "LEV1" layers for radiation
   !     * to work properly. this is defined in the "TOPLW" subroutine
   !     * called at the beginning of the model.
-  !
-  integer :: lev1
-  common /itoplw/ lev1
   !
   !     * statement function to calculate saturation vapour pressure
   !     * over water or ice.

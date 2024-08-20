@@ -32,7 +32,7 @@ end interface checksum
 integer, parameter :: complex32 = real32
 integer, parameter :: complex64 = real64
 
-integer, parameter :: MPI_INT_KIND = kind(MPI_INTEGER)
+integer, parameter :: MPI_INT_KIND = kind(MPI_INTEGER4)
 integer(kind=int64), parameter :: CHKSUM_MOD = 10000000
 
 integer(kind=MPI_INT_KIND), save :: AGCM_COMM_WORLD = -1
@@ -73,7 +73,7 @@ end subroutine checksum_dynamic_state
 subroutine init_agcm_checksum( comm_world, root_pe, rank )
   integer(kind=MPI_INT_KIND), intent(in) :: comm_world !< The MPI_COMM_WORLD this processor belongs to
   integer(kind=MPI_INT_KIND), intent(in) :: root_pe    !< The first processor in this comm_world
-  integer(kind=MPI_INT_KIND), intent(in) :: rank       !< The rank of this processor within the comm_world
+  integer,                    intent(in) :: rank       !< The rank of this processor within the comm_world
 
   AGCM_COMM_WORLD = comm_world
   AGCM_COMM_ROOT  = root_pe

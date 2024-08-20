@@ -16,6 +16,7 @@ subroutine getwfh2(fbbcpak,fbbcpal,nlon,nlat,levwf,incd,iday, &
   !     *                                (used to be done before in
   !     *                                getchem2).
   !
+  use mpi_info_mod, only : mynode
   use msizes, only: ilat
   implicit none
   integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
@@ -64,9 +65,6 @@ subroutine getwfh2(fbbcpak,fbbcpal,nlon,nlat,levwf,incd,iday, &
   real :: w2
   integer, dimension(6) :: levf
   integer, external :: nc4to8
-  integer*4 :: mynode
-  !
-  common /mpinfo/ mynode
   !
   data  levf/ 100, 500, 1000, 2000, 3000, 6000/
   !----------------------------------------------------------------------

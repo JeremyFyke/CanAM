@@ -48,7 +48,7 @@
 
   integer :: nm, nn
   integer :: ioption
-  character(len=1)   :: imono, imassc, ihzd
+  character(len=1)   :: imono, imassc, ihzd, z1
   character(len=4)   :: trname
   character(len=2)   :: zz
   character(len=12)  :: tmin_s
@@ -57,6 +57,13 @@
   character(len=128) :: bus_string
   
   integer, dimension(ntrac) :: sfrc_offset
+  integer, dimension(25) :: phys_bus_offset
+  
+  ! VTAU work arrays
+  integer, dimension(5) :: nbnds
+  integer, dimension(5) :: group_offsets
+  character(len=3),  dimension(5) :: nam_S
+  character(len=50), dimension(5) :: desc_S
 
   write(c_ignd,               '(i4)') ignd
   write(c_nbs,                '(i4)') nbs
@@ -150,7 +157,7 @@
 
   if (trim(tr_monot) == 'ILMC') then
      ioption = 2
-  else if (trim(tr_monot) == 'CLIP') then
+  else if (trim(tr_monot) == 'QMSL') then
      ioption = 1
   else ! assumes trim(tr_monot) == 'NIL'
      ioption = 0
@@ -171,15 +178,16 @@
   end if
   write(ihzd, '(i1)') ioption
 
-  write(tmin_s, '(e12.3)') tr_min
    !
    ! First setup advected tracers on the dynamic bus
-   ! Convert all dynamic options to strings
-  dyn_attr = ';min=' // trim(tmin_s) // ';monot=' // imono  // ';massc=' // imassc // ';hzd=' // ihzd
   do nm = 1, ntraca
      nn = indxa(nm)
      trname = adjustl(modl_tracers(nn) % name)
      vdname = modl_tracers(nn) % lng_name
+     ! Convert all dynamic options to strings
+     write(tmin_s, '(e12.3)') modl_tracers(nn) % tmin
+     dyn_attr = ';min=' // trim(tmin_s) // ';monot=' // imono  // ';massc=' // imassc // ';hzd=' // ihzd
+
      bus_string = 'VN=TR/' // trim(trname) // ':P' // trim(dyn_attr) // &
                    & '; ON=' // trim(trname) // ';VD=' // trim(vdname) // ';VS=T;VB=D1'
      call gesdict(ni, nk, tr_bus_offset(nn), trim(bus_string))
@@ -203,6 +211,87 @@
      call gesdict(ni, nk, sfrc_offset(nn), trim(bus_string))
   end do
   n_sfrcrol = sfrc_offset(1)
+  
+! Temporary work-around for the issue in reading the extraneous number lake temperature levels
+  do nn = 1, 5
+     write(z1, '(i0)') nn
+     trname = "TLA" // z1
+     vdname = "Part " // z1 // "-Temperature profile of unresolved lake tile [K]"
+     bus_string = 'VN=TLAK' // z1 // '; ON=' // trname // ';VD=' // trim(vdname) // ';VS=A*40;VB=P0'
+     call gesdict(ni, nk, phys_bus_offset(nn), trim(bus_string))
+  end do
+  n_tlakrow = phys_bus_offset(1)
+  
+! Work-around for issues in reading multi-level explosive volcano optics input, when 'LEVSA'
+! is greater than number of model levels
+  if (options%explvol .and. ivtau == 2) then
+  ! First for the target "ROL" arrays
+     nbnds(1) = nbs ; nbnds(2) = nbs ; nbnds(3) = nbs ; nbnds(4) = nbl ; nbnds(5) = nbl
+     nam_S(1) = "SLE" ; nam_S(2) = "SLS" ; nam_S(3) = "SLG" ; nam_S(4) = "LLE" ; nam_S(5) = "LLS"
+     desc_S(1) = " aerosol extinction at solar wavelength"
+     desc_S(2) = " single scattering albedo at solar wavelength"
+     desc_S(3) = " aerosol asymmetry at solar wavelength"
+     desc_S(4) = " aerosol extinction at thermal wavelength"
+     desc_S(5) = " single scattering albedo at thermal wavelength"
+     do nm = 1, 5
+        do nn = 1, nbnds(nm)
+           write(z1, '(i0)') nn
+           trname = nam_S(nm) // z1
+           vdname = "Strat. " // z1 // trim(desc_S(nm))
+           bus_string = 'VN=' // trname // '_ROL; ON=' // trname // ';VD=' // trim(vdname) // ';VS=A*'//C_LEVSA//';VB=P1'
+           call gesdict(ni, nk, phys_bus_offset(nn), trim(bus_string))
+        end do
+        group_offsets(nm) = phys_bus_offset(1)
+     end do
+     n_sw_ext_sa_rol = group_offsets(1)
+     n_sw_ssa_sa_rol = group_offsets(2)
+     n_sw_g_sa_rol   = group_offsets(3)
+     n_lw_ext_sa_rol = group_offsets(4)
+     n_lw_ssa_sa_rol = group_offsets(5)
+     
+  ! Next for the interpolated "ROW" arrays
+     nam_S(1) = "SWE" ; nam_S(2) = "SWS" ; nam_S(3) = "SWG" ; nam_S(4) = "LWE" ; nam_S(5) = "LWS"
+     do nm = 1, 5
+        do nn = 1, nbnds(nm)
+           write(z1, '(i0)') nn
+           trname = nam_S(nm) // z1
+           vdname = "Int. Strat. " // z1 // trim(desc_S(nm))
+           bus_string = 'VN=' // trname // '_ROW; ON=' // trname // ';VD=' // trim(vdname) // ';VS=A*'//C_LEVSA//';VB=P0'
+           call gesdict(ni, nk, phys_bus_offset(nn), trim(bus_string))
+        end do
+        group_offsets(nm) = phys_bus_offset(1)
+     end do
+     n_sw_ext_sa_row = group_offsets(1)
+     n_sw_ssa_sa_row = group_offsets(2)
+     n_sw_g_sa_row   = group_offsets(3)
+     n_lw_ext_sa_row = group_offsets(4)
+     n_lw_ssa_sa_row = group_offsets(5)
+          
+  end if
+  
+! Work-around for splitting some CLASSIC arrays with large sizes, to make them manage-able for 
+! I/O (initialization and restarts) procedures
+  if (options%agcm_classic) then
+     nam_S(1) = "CL" ; nam_S(2) = "CS" ; nam_S(3) = "TL" ; nam_S(4) = "TS"
+     desc_S(1) = " Litter C mass [KgC/m2]"
+     desc_S(2) = " Soil C mass per layer [KgC/m2]"
+     desc_S(3) = " Tracer for litter mass [KgC/m2]"
+     desc_S(4) = " Tracer for soil C mass [KgC/m2]"
+     do nm = 1, 4
+        do nn = 1, ignd
+           write(zz, '(i2.2)') nn
+           trname = trim(nam_S(nm)) // zz
+           vdname = "Part- " // zz // trim(desc_S(nm))
+           bus_string = 'VN=' // trname // '_ROT; ON=' // trname // ';VD=' // trim(vdname) // ';VS=A*'//c_ntld_ictemp2//';VB=P0'
+           call gesdict(ni, nk, phys_bus_offset(nn), trim(bus_string))
+        end do
+        group_offsets(nm) = phys_bus_offset(1)
+     end do
+     n_litrmassrot      = group_offsets(1)
+     n_soilcmasrot      = group_offsets(2)
+     n_tracLitrMassrot  = group_offsets(3)
+     n_tracSoilCMassrot = group_offsets(4)
+  end if
   
   return
  end subroutine phybusinit

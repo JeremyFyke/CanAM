@@ -66,7 +66,6 @@
    CPL_VAR(ind_flnd, 'FLNDROW', 'FLND', 'Land mask')
    CPL_VAR(ind_flku, 'FLKUROW', 'FLKU', 'Unresolved Lake Fraction')
    CPL_VAR(ind_flkr, 'FLKRROW', 'FLKR', 'Resolved Lake Fraction')
-   CPL_VAR(ind_gmsk, 'GRDMASK', 'GMSK', 'Grid Mask')
    cpl_init_nvars = nvars
    ! Allocate memory space for the 2D coupler_in array
    allocate(cpl_init_bus_names(cpl_init_nvars), cpl_init_xch_names(cpl_init_nvars))

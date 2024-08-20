@@ -8,7 +8,7 @@
 RUNCYCLE_current_date=$(echo ${SEQ_SHORT_DATE} | cut -c1-6)
 RUNCYCLE_end_date=${run_stop_time}${RUNCYCLE_start_month}
 
-if [[ ${RUNCYCLE_end_date} = ${RUNCYCLE_current_date} && "${CANAM_GEM_mode}" = "GCM" ]] ; then
+if [[ ${RUNCYCLE_end_date} = ${RUNCYCLE_current_date} && "${CANAM_mode}" = "GCM" ]] ; then
 
  # pool_var=on means pool variances as well as means
  pool_sea_pool_var=off
@@ -16,9 +16,9 @@ if [[ ${RUNCYCLE_end_date} = ${RUNCYCLE_current_date} && "${CANAM_GEM_mode}" = "
  # poolabort=off means do not abort when variables are missing
  poolabort=off
 
- uxxx=ma
- pool_uxxx=pa; pool_sea_flabel_uxxx=$pool_uxxx
- diag_uxxx=da; pool_sea_model_uxxx=$diag_uxxx
+ uxxx=mc
+ pool_uxxx=pc; pool_sea_flabel_uxxx=$pool_uxxx
+ diag_uxxx=dc; pool_sea_model_uxxx=$diag_uxxx
  pool_sea_flabel_prefix=${pool_sea_flabel_uxxx}_${runid}
  pool_sea_model_prefix=${pool_sea_model_uxxx}_${runid}
  pool_ann_flabel_prefix=${pool_ann_flabel_uxxx}_${runid}

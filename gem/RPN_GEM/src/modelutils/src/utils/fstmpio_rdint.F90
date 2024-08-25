@@ -289,6 +289,10 @@ contains
          end select
 !!$         if (F_nkeys > size(mydata)/2-4) error
          if (F_nkeys > 0 .and. associated(F_keys1) .and. associated(F_ip1s)) then
+
+            ! Re-order the ip1 (and associated keys) levels for certain multi-level fields
+            if (F_nkeys > 9) call priv_reorder_keys(F_ip1s, F_keys1, F_nkeys)
+            !
             mydata(1:4) = (/F_datev, F_nkeys, size(F_ip1s), lvltyp/)
             mydata(5:5+F_nkeys-1) = F_keys1(1:F_nkeys)
             if (size(F_ip1s) > 0) then
@@ -1072,5 +1076,40 @@ contains
       ! ---------------------------------------------------------------------
       return
    end function fstmpio_get_vgrid
+
+   subroutine priv_reorder_keys(F_ip1s, F_keys, F_nkeys)
+      implicit none
+
+      integer, intent(in) :: F_nkeys
+      integer, pointer :: F_keys(:)  !# inout
+      integer, pointer :: F_ip1s(:)  !# inout
+
+      character(len=12) :: dummy_S
+      integer, dimension(F_nkeys) :: re_ip1s, re_keys
+      integer :: ip1_kind, k, new_indx
+      real :: zp1
+
+      ip1_kind = 3
+      call convip_plus(F_ip1s(1), zp1, ip1_kind, -1, dummy_S, .false.)
+      if (nint(zp1) == 1 .or. ip1_kind /= 3) then
+         ! Matching level encodings, or any level type that is not KIND_ARBITRARY return
+         return
+      else
+         ! Non-matching level encodings, recorder the keys
+         new_indx = nint(zp1)
+         re_ip1s(new_indx) = F_ip1s(1)
+         re_keys(new_indx) = F_keys(1)
+         do k = 2, F_nkeys
+            call convip_plus(F_ip1s(k), zp1, ip1_kind, -1, dummy_S, .false.)
+            new_indx = nint(zp1)
+            re_ip1s(new_indx) = F_ip1s(k)
+            re_keys(new_indx) = F_keys(k)
+         end do
+         F_ip1s(1:F_nkeys) = re_ip1s(1:F_nkeys)
+         F_keys(1:F_nkeys) = re_keys(1:F_nkeys)
+      end if
+
+      return
+   end subroutine priv_reorder_keys
 
 end module fstmpio_rdhint_mod

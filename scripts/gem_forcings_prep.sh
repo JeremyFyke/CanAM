@@ -1,6 +1,35 @@
 #!/bin/bash
-
 set -x
+#~~~~~~~~~~~~~~~~~~~~~~~
+# Prep GEM forcing files
+#~~~~~~~~~~~~~~~~~~~~~~~
+
+# Check necessary arguments/environment
+#---------------------------------------
+[[ -z "$CANAM_GEM_AEROSOLS_DIR" ]] && { >&2 echo "CANAM_GEM_AEROSOLS_DIR must be defined!"; exit 1; }
+[[ -z "$CANAM_GEM_OZONE_DIR" ]]    && { >&2 echo "CANAM_GEM_OZONE_DIR must be defined!"; exit 1; }
+[[ -z "$CANAM_GEM_VTAU_DIR" ]]     && { >&2 echo "CANAM_GEM_VTAU_DIR must be defined!"; exit 1; }
+[[ -z "$job_start_year" ]]         && { >&2 echo "job_start_year must be defined!"; exit 1; }
+[[ -z "$job_start_month" ]]        && { >&2 echo "job_start_month must be defined!"; exit 1; }
+[[ -z "$job_start_day" ]]          && { >&2 echo "job_start_day must be defined!"; exit 1; }
+[[ -z "$run_start_year" ]]         && { >&2 echo "run_start_year must be defined!"; exit 1; }
+[[ -z "$config" ]]                 && { >&2 echo "config must be defined!"; exit 1; }
+[[ -z "$em_aerosol_scn_mode" ]]    && { >&2 echo "em_aerosol_scn_mode must be defined!"; exit 1; }
+[[ -z "$conc_ozone_scn_mode" ]]    && { >&2 echo "conc_ozone_scn_mode must be defined!"; exit 1; }
+[[ -z "$vtau_scn_mode" ]]          && { >&2 echo "vtau_scn_mode must be defined!"; exit 1; }
+command -v r.date >/dev/null 2>&1  || { >&2 echo "r.date must be on your PATH!"; exit 1; }
+command -v editfst >/dev/null 2>&1 || { >&2 echo "editfst must be on your PATH!"; exit 1; }
+if (( agcm_init == 1 )); then
+    [[ -z $gemdyn_init_file ]]  && { >&2 echo "agcm_init = 1! gemdyn_init_file must be defined and point to where the dynamics initial condition file is!"; exit 1; }
+fi
+if [[ "${config}" == "AMIP" ]] ; then
+    [[ -z "$amip_bc_mode" ]]              && { >&2 echo "amip_bc_mode must be defined!"; exit 1 ;}
+    [[ -z "$CANAM_GEM_AMIP_INPUT_DIR" ]]  && { >&2 echo "CANAM_GEM_AMIP_INPUT_DIR must be defined!"; exit 1; }
+fi
+
+modelyear=$job_start_year
+monthdates=(121600000000 011600000000 021412000000 031600000000 041512000000 051600000000 061512000000 071600000000 081600000000 091512000000 101600000000 111512000000 121600000000 011600000000)
+
 bc_emis_fields='BAIP,BSHP,BSFP,BSTP,BFIP,BBIP'
 bc_emis_fields_en='BAIR,BSHI,BSFC,BSTK,BFIR,BBIO'
 oc_emis_fields='OAIP,OSHP,OSFP,OSTP,OFIP,OBIP'
@@ -19,20 +48,18 @@ vtau_fields='SLS1,SLS2,SLS3,SLS4,SLE1,SLE2,SLE3,SLE4,
              LLS1,LLS2,LLS3,LLS4,LLS5,LLS6,LLS7,LLS8,LLS9,
              LLE1,LLE2,LLE3,LLE4,LLE5,LLE6,LLE7,LLE8,LLE9,
              EL55,EL11,PRES'
-rm -f out_transients.fst
-
+             
 amip_bc=""
-if [ "${CANESM_mode}" == "AMIP" ] ; then
+if [[ "${config}" == "AMIP" ]] ; then
   amip_bc="gt_sic_sicn"
   amip_bc_fields='GT,SIC,SICN'
 fi
 
-monthdates=(121600000000 011600000000 021412000000 031600000000 041512000000 051600000000 061512000000 071600000000 081600000000 091512000000 101600000000 111512000000 121600000000 011600000000)
-
+rm -f canam_gem_forcings.fst
 for transients in su_emis bc_emis oc_emis oz_conc vtau ${amip_bc} ; do
    refmnt=0  # Initialize reference month to '0' for all transients' mode
    input_file=input_transient_tmp.fst
-   input_en_dir=${CANAM_GEM_aerosols_dir}
+   input_en_dir=${CANAM_GEM_AEROSOLS_DIR}
    if [ "${transients}" == "bc_emis" ] ; then
       transients_mode=${em_aerosol_scn_mode}
       transient_fields=${bc_emis_fields}
@@ -49,7 +76,7 @@ for transients in su_emis bc_emis oc_emis oz_conc vtau ${amip_bc} ; do
       transients_mode=${conc_ozone_scn_mode}
       transient_fields=${oz_conc_fields}
       transient_fields_en=${oz_conc_fields_en}
-      input_en_dir=${CANAM_GEM_ozone_dir}
+      input_en_dir=${CANAM_GEM_OZONE_DIR}
    elif [ "${transients}" == "vtau" ] ; then
       transients_mode=${vtau_scn_mode}
       transient_fields=${vtau_fields}
@@ -59,13 +86,13 @@ for transients in su_emis bc_emis oc_emis oz_conc vtau ${amip_bc} ; do
          refmnt=$(echo $((10#${vtau_scn_mode})) | cut -c5-6)
          refmnt=$((10#${refmnt}))
       fi
-      input_en_dir=${CANAM_GEM_vtau_dir}
+      input_en_dir=${CANAM_GEM_VTAU_DIR}
    elif [ "${transients}" == "gt_sic_sicn" ] ; then
       transients_mode=${amip_bc_mode}
       transient_fields=${amip_bc_fields}
       transient_fields_en=""
       input_file=input_amipbc_tmp.fst
-      input_en_dir=${TASK_INPUT}/canam_gem_amip_input_dir
+      input_en_dir=$CANAM_GEM_AMIP_INPUT_DIR
       monthdates=(120112000000 010112000000 020112000000 030112000000 040112000000 050112000000 060112000000 070112000000 080112000000 090112000000 100112000000 110112000000 120112000000 010112000000)
    fi
    
@@ -92,29 +119,28 @@ for transients in su_emis bc_emis oc_emis oz_conc vtau ${amip_bc} ; do
    fi
    
    drefyear=$(printf "%04d" ${refyear})
-   if [ "${transients}" == "gt_sic_sicn" ] ; then
-      amipdata_file=$(echo ${input_en_dir}/*${drefyear}* | xargs -n 1 basename)
-      ln -sf ${input_en_dir}/${amipdata_file} ${input_file}
+   if [[ "${transients}" == "gt_sic_sicn" ]] ; then
+      amipdata_file=${CANAM_GEM_AMIP_INPUT_DIR}/amipbc_${drefyear}.rpn
+     # [[ -f $amipdata_file ]] && { >&2 echo "$amipdata_file doesn't exist!" ; exit 1 ; }
+      ln -sf ${amipdata_file} ${input_file}
 
       # Exit the for loop if we're running the RCM, 'cos the AMIP BC are hourly instead of monthly
-      if [ "${CANAM_mode}" == "RCM" ] ; then
+      if [[ "${config}" == "RCM" ]] ; then
          break
       fi
-   else 
-      transient_file=$(echo ${input_en_dir}/*_${drefyear}.fst | xargs -n 1 basename)
-      ln -sf ${input_en_dir}/${transient_file} ${input_file}
+   else
+      transient_file=${input_en_dir}/*_${drefyear}.fst
+      [[ -f $transient_file ]] && { >&2 echo "$transient_file doesn't exist!" ; exit 1 ; }
+      ln -sf ${transient_file} ${input_file}
    fi
 
-#read -a datevs <<< $(${TASK_BIN}/r.fstliste -izfst input_transient_tmp.fst -nomvar "OZ" -unique -col 11)
-#refdatetime=$(echo ${datevs[0]} | cut -c 5-)
    modeldatetime=()
    refdatetime=()
-
    refyear_prev=$(( refyear - 1 ))
    drefyear_prev=$(printf "%04d" ${refyear_prev})
    dmodelyear=$(printf "%04d" ${modelyear})
    refdatetime0=$(echo ${drefyear_prev}${monthdates[0]})
-   modeldatetime0=$(echo ${dmodelyear}"010100")
+   modeldatetime0=$(printf "%04d%02d%02d00" ${dmodelyear} $job_start_month $job_start_day)
    refdatetime+=( ${refdatetime0} )
    modeldatetime+=( ${modeldatetime0} )
    if [ ${refmnt} == 0 ] ; then
@@ -130,11 +156,11 @@ for transients in su_emis bc_emis oc_emis oz_conc vtau ${amip_bc} ; do
       modeldatetime+=( $(echo ${dmodelyear_next}${monthdates[13]}) )
    else
       refdatetime+=( $(echo ${drefyear}${monthdates[$refmnt]}) )
-      modeldatetime+=( $(echo ${dmodelyear}"010100") )
+      modeldatetime+=( $(printf "%04d%02d%02d00" ${dmodelyear} $job_start_month $job_start_day) )
    fi
 
    for dt in ${!refdatetime[@]} ; do
-      incmcdate=$(${TASK_BIN}/r.date ${refdatetime[$dt]})
+      incmcdate=$(r.date ${refdatetime[$dt]})
       rm -f dir_transients
       for fld in $(echo ${transient_fields} | xargs -n 5 -d , | tr ' ' ','); do
          select_fld=$(echo $fld | sed "s|,|','|g")
@@ -142,7 +168,7 @@ for transients in su_emis bc_emis oc_emis oz_conc vtau ${amip_bc} ; do
       done
 
       if [ ${refyear_is_modelyear} == 0 ] ; then
-         oucmcdate=$(${TASK_BIN}/r.date ${modeldatetime[$dt]})
+         oucmcdate=$(r.date ${modeldatetime[$dt]})
          cat << EOF >> ./dir_transients
  zap(-1,-1,-1,${oucmcdate},-1,-1,-1)
  stdcopi(-1)
@@ -150,7 +176,7 @@ for transients in su_emis bc_emis oc_emis oz_conc vtau ${amip_bc} ; do
 EOF
       fi
 
-      ${TASK_BIN}/editfst -s ${input_file} -d canam_gem_forcings.fst -i ./dir_transients
+      editfst -s ${input_file} -d canam_gem_forcings.fst -i ./dir_transients
 
    done
 
@@ -158,10 +184,11 @@ EOF
    if [ "${transients}" == "gt_sic_sicn" ] ; then
       continue
    fi
-   
-   if [ ${run_start_year} == ${modelyear} ] ; then 
-      incmcdate=$(${TASK_BIN}/r.date ${refdatetime0})
-      oucmcdate=$(${TASK_BIN}/r.date ${modeldatetime0})
+
+   if [ ${job_start_year} == ${run_start_year} ] ; then
+      # doing a PHYSICS cold start - need to add more fields to the input "analysis file"
+      incmcdate=$(r.date ${refdatetime0})
+      oucmcdate=$(r.date ${modeldatetime0})
       rm -f dir_transients tmp_emis_anal
       for fld in $(echo ${transient_fields} | xargs -n 5 -d , | tr ' ' ','); do
          select_fld=$(echo $fld | sed "s|,|','|g")
@@ -171,53 +198,60 @@ EOF
  zap(-1,-1,-1,${oucmcdate},-1,-1,-1)
  stdcopi(-1)
 EOF
-      ${TASK_BIN}/editfst -s ${input_file} -d tmp_emis_anal -i ./dir_transients
-      IFS=', ' read -r -a infields <<< "${transient_fields}"
-      IFS=', ' read -r -a infields_en <<< "${transient_fields_en}"
-      rm -f dir_transients
-      for ifl in ${!infields[@]} ; do
-         fld=${infields[$ifl]}
-         echo " desire(-1,['$fld'],-1,${oucmcdate},-1,-1,-1)" >>dir_transients
-         echo " zap(-1,['${infields_en[$ifl]}'],-1,-1,-1,-1,-1)" >>dir_transients
-         echo " stdcopi(-1)" >>dir_transients
-      done
+      editfst -s ${input_file} -d tmp_emis_anal -i ./dir_transients
 
-      ${TASK_BIN}/editfst -s tmp_emis_anal -d ${TASK_OUTPUT}/analysis.fst -i ./dir_transients
-      #${TASK_BIN}/editfst -s tmp_emis_anal -d ${CANAM_GEM_phy_restart} -i ./dir_transients
+      if [ $agcm_init == 1 ] ; then
+        IFS=', ' read -r -a infields <<< "${transient_fields}"
+        IFS=', ' read -r -a infields_en <<< "${transient_fields_en}"
+        rm -f dir_transients
+        for ifl in ${!infields[@]} ; do
+           fld=${infields[$ifl]}
+           echo " desire(-1,['$fld'],-1,${oucmcdate},-1,-1,-1)" >>dir_transients
+           echo " zap(-1,['${infields_en[$ifl]}'],-1,-1,-1,-1,-1)" >>dir_transients
+           echo " stdcopi(-1)" >>dir_transients
+        done
+
+        editfst -s tmp_emis_anal -d analysis.fst -i ./dir_transients
+      fi
    fi
-   
+
 done #transients_loop
+rm -f ./dir_transients
 
 #For RCM, simply add all the GT,SIC,SICN from the input file, assuming the right datetime stamps.
-if [ "${CANAM_mode}" == "RCM" ] ; then
-    ${TASK_BIN}/editfst -s input_amipbc_tmp.fst -d canam_gem_forcings.fst -i << EOF
+if [[ "${config}" == "RCM" ]] ; then
+    editfst -s input_amipbc_tmp.fst -d canam_gem_forcings.fst -i << EOF
  desire(-1,['GT','SIC','SICN'])
  end
 EOF
 fi
 
-${TASK_BIN}/editfst -s input_transient_tmp.fst -d canam_gem_forcings.fst -i << EOF
+editfst -s input_transient_tmp.fst -d canam_gem_forcings.fst -i << EOF
  desire(-1,['^^','>>','^>'])
  end
 EOF
 
-rm -f ./dir_transients
-
 # Finally merge the file containing the transients forcings with the AMIP forcing data
-if [ "${CANESM_mode}" == "AMIP" ] ; then
-   ${TASK_BIN}/editfst -s input_amipbc_tmp.fst -d canam_gem_forcings.fst -i << EOF
+if [[ "$config" == "AMIP" ]] ; then
+   editfst -s input_amipbc_tmp.fst -d canam_gem_forcings.fst -i << EOF
  desire(-1,['^^','>>','^>'])
  end
 EOF
 fi
 
 if [ -e tmp_emis_anal ] ; then
-   ${TASK_BIN}/editfst -s input_transient_tmp.fst -d ${TASK_OUTPUT}/analysis.fst -i << EOF
+   # only triggered for physics cold starts
+   editfst -s input_transient_tmp.fst -d analysis.fst -i << EOF
  desire(-1,['^^','>>','^>'])
  end
 EOF
-   ${TASK_BIN}/editfst -s ${TASK_INPUT}/canam_gem_analysis_file -d ${TASK_OUTPUT}/analysis.fst -i << EOF2
+
+   editfst -s $gemdyn_init_file -d analysis.fst -i << EOF2
  desire(-1,['!!'])
  end
 EOF2
 fi
+
+# Store the resulting file in the input directory
+rm -f $phys_forcing_dir/canam_gem_forcings.fst
+mv canam_gem_forcings.fst $phys_forcing_dir/canam_gem_forcings.fst

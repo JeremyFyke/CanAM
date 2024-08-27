@@ -115,6 +115,8 @@ sed -i 's/outfreq/'"${outfreq}"'/g' ${TASK_WORK}/outcfg.out
 sed -i 's/isbeg_hr/'"${isbeg_hr}"'/g' ${TASK_WORK}/outcfg.out
 sed -i 's/israd_hr/'"${israd_hr}"'/g' ${TASK_WORK}/outcfg.out
 
+#Output precision for all variable (except for those defined in Out_xnbits_s).
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml out/Out3_nbitg=${gem_output_nbitg:-16}
 # Set the model output frequency
 ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml out/Out3_close_interval_S=\'${outfreq}h\'
 # Break the "Sortie" post-processing task into 12 chunks of the first 360 days of model run,

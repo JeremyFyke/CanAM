@@ -1,0 +1,42 @@
+#!/bin/bash
+set -e
+
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# Setup CanAM-SCM for a simulation
+CANAM_SRC_ROOT=$CANSCM_SRC_ROOT/src/cccmaphy
+
+# get and prep forcing files
+phys_forcing_dir=${PWD}/extra_inputs
+mkdir -p ${phys_forcing_dir}
+source $CANAM_SRC_ROOT/scripts/gem_prep_physics_forcings.sh
+
+# get albedo forcing table
+radtab=$CANAM_GEM_ALBTAB_FILE
+
+# get solar variablility file
+ozone=$CANAM_GEM_VARSOLAR_FILE
+
+# get the constants file
+const=${PWD}/thermoconsts
+
+anal=$(pwd)/analysis.fst
+
+# get the climatology file
+climato=$(pwd)/canam_gem_climato.fst
+
+# get CanAM-GEM config files
+cp scm_settings.nml_main scm_settings.nml
+cat canam_settings >>  scm_settings.nml
+if [ "${agcm_classic}" == ".true." ] ; then
+  cp physics_input_table_classic physics_input_table
+  cat classic_settings >> scm_settings.nml
+else
+  cp physics_input_table_classv3 physics_input_table
+fi
+phy_intable=${PWD}/physics_input_table
+
+# get the GEOPHY file (defines land mask)
+mkdir -p ${PWD}/GEOPHY
+ln -sf $GEM_GEOPHY_FILE ${PWD}/GEOPHY/Scm_geophy.fst
+geophy=${PWD}/GEOPHY
+

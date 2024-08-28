@@ -204,7 +204,6 @@
   !
   real, dimension(ilg,im) :: gcrot !<
   real, dimension(ilgm) :: slimgat !<
-  real, dimension(ilgm) :: gtagat !<
   real, dimension(ilgm) :: sicgat !<
   real, dimension(ilgm) :: snowgat !<
   real, dimension(ilgm) :: vmodsogat !<
@@ -387,11 +386,9 @@
       iw = iwmos(k)
       if (gcgat(k) == 1.) then
         sicgat   (k)=pa%sicrow (iw)/pa%sicnrow(iw) ! value over ice-covered portion
-        gtagat   (k)=pa%gtarow(iw)
         wcapgat  (k)=0.
       else if (gcgat(k) == 0.) then
         sicgat   (k)=0.
-        gtagat   (k)=gtgat(k)
         if (pa%sicnrow(iw) > sicn_crt) then
           wcapgat(k)=0.
         else
@@ -459,7 +456,7 @@
       call snosica(salbgat, csalgat, &
                        fsdbgat, fsfbgat, csdbgat, csfbgat, &
                        snogat,  tagat,   angat,   gcgat, &
-                       gtagat,  sicgat,  cszgat, &
+                       sicgat,  cszgat, &
                        rhongat, gtgat,   refgat,  bcsngat, &
                        ilgm,1,nmw,nbs,isnoalb)
     end if
@@ -507,14 +504,9 @@
     !       * thermodynamic sea-ice model over sea-ice.
     !
     if (nice > 0) then
-      call oifpst10(gtgat,   snogat,  sicgat, &
-                        zngat,   angat,   gcgat, &
-                        gtagat,  hseagat, &
-                        hfsgat,  hflgat,  fsggat,  flggat, &
-                        smltgat, &
-                        wtrggat, wtrngat, tislgat, rhongat, &
-                        rofngat, fngat, &
-                        delt,ilgm,1,nmw)
+      call oifpst10(zngat, angat, smltgat, tislgat, fngat, rofngat, &
+                    gtgat, snogat, sicgat, rhongat, gcgat, &
+                    delt,ilgm,1,nmw)
     end if
     !
     do k=1,nmw

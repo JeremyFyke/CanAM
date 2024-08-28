@@ -97,13 +97,11 @@ subroutine oifprp10(sno, qg, albs, dens, &   !output
     est=esteff(gt(i),fracw)
     qg(i)=q(est, .01*ps(i), eps1, eps2)
     !
-    !       * update snow amount and possibly snow albedo and snow density
-    !       * snow accumulates over pack ice.
+    !       * update snow albedo for fresh snow and set snow density
     !
     if (gc(i)==1.) then
       dens(i)=0.
       if (snow(i) > 0.) then
-        sno(i)=sno(i)+snow(i)*delt
         albs(i)=0.84
       endif
       if(sno(i) > 0.) then

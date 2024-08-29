@@ -2683,7 +2683,6 @@ module restart_mod
             !
             write(6, * )'RSTARTH: write out old emission sectors'
             !
-            write(6, * )'         - write S sectors'
             ibuf(3) = nc4to8("SAIR")
             call wpkphs4(lu,sairpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
             ibuf(3) = nc4to8("SSFC")
@@ -2710,7 +2709,6 @@ module restart_mod
             ibuf(3) = nc4to8("SFIP")
             call wpkphs4(lu,sfirpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
             !
-            write(6, * )'         - write O sectors'
             ibuf(3) = nc4to8("OAIR")
             call wpkphs4(lu,oairpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
             ibuf(3) = nc4to8("OSFC")
@@ -2737,7 +2735,6 @@ module restart_mod
             ibuf(3) = nc4to8("OFIP")
             call wpkphs4(lu,ofirpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
             !
-            write(6, * )'         - write B sectors'
             ibuf(3) = nc4to8("BAIR")
             call wpkphs4(lu,bairpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
             ibuf(3) = nc4to8("BSFC")

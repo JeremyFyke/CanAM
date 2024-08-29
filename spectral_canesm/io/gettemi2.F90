@@ -85,7 +85,7 @@ subroutine gettemi2 (nlon,incd,irefyr,iday,kount, &
   !
 
   if (mynode == 0) then
-    write(6, * )'    GETTEM: NEW CHEMISTRY FORCING REQUIRED'
+    write(6, * )'GETTEMI2: NEW CHEMISTRY FORCING REQUIRED'
   end if
 
   !.....determine the year for which data is required
@@ -102,9 +102,9 @@ subroutine gettemi2 (nlon,incd,irefyr,iday,kount, &
   !.....check on iday
   if (iday < 1 .or. iday > 365) then
     if (mynode == 0) then
-      write(6, * )'GETTEM: IDAY is out of range. IDAY = ',iday
+      write(6, * )'GETTEMI2: IDAY is out of range. IDAY = ',iday
     end if
-    call xit("GETTEM", - 1)
+    call xit("GETTEMI2", - 1)
   end if
 
   !.....determine previous and next year/month, relative to iday
@@ -133,9 +133,9 @@ subroutine gettemi2 (nlon,incd,irefyr,iday,kount, &
 
   if (mon_prev == 0) then
     if (mynode == 0) then
-      write(6, * )'GETTEM: Problem setting year/month on IDAY = ',iday
+      write(6, * )'GETTEMI2: Problem setting year/month on IDAY = ',iday
     end if
-    call xit("GETTEM", - 2)
+    call xit("GETTEMI2", - 2)
   end if
 
   ! xxx
@@ -165,11 +165,11 @@ subroutine gettemi2 (nlon,incd,irefyr,iday,kount, &
   ib2n_sulf = year_next(ind_sulf) * 100 + mon_next
 
   if (mynode == 0) then
-    write(6, * )'GETTEM: year_prev,mon_prev: ', &
+    write(6, * )'GETTEMI2: year_prev,mon_prev: ', &
                      year_prev,mon_prev
-    write(6, * )'GETTEM: year_next,mon_next: ', &
+    write(6, * )'GETTEMI2: year_next,mon_next: ', &
                      year_next,mon_next
-    write(6, * )'GETTEM: ib2p_bc,ib2n_bc,ib2p_oc,ib2n_oc,ib2p_sulf,ib2n_sulf: ',&
+    write(6, * )'GETTEMI2: ib2p_bc,ib2n_bc,ib2p_oc,ib2n_oc,ib2p_sulf,ib2n_sulf: ',&
                      ib2p_bc,ib2n_bc,ib2p_oc,ib2n_oc,ib2p_sulf,ib2n_sulf
   end if
   !
@@ -185,7 +185,6 @@ subroutine gettemi2 (nlon,incd,irefyr,iday,kount, &
       !         * start-up time. read-in fields for average of month.
       !         * initialize target fields as well, although not used.
       !
-      write(6, * )'GETTEMI2: case incd==0, kount==0'
       if (phys_options%switch_new_lltrans) then      
         ! new sectors: can put in the desired [B,O,S] order
         call getagbx(bsffpak,nc4to8("BSFF"),nuan,nlon,nlat,ib2n_bc)
@@ -283,7 +282,6 @@ subroutine gettemi2 (nlon,incd,irefyr,iday,kount, &
       !
       !         * start-up time. get fields for previous and target mid-month days.
       !
-      write(6, * )'GETTEMI2: case incd!=0, kount==0'
       if (phys_options%switch_new_lltrans) then
         ! new sectors: can put in the desired [B,O,S] order
         rewind nuan
@@ -387,7 +385,7 @@ subroutine gettemi2 (nlon,incd,irefyr,iday,kount, &
       w2 = (day3 - day2)/(day3 - day1)
       if (mynode == 0) then
         write(6, * ) &
-         'GETTEM: Interpolating at ',curr_year,' day',iday, &
+         'GETTEMI2: Interpolating at ',curr_year,' day',iday, &
          ' between ',year_prev,' day',mm_doy(mon_prev), &
          ' and ',year_next,' day',mm_doy(mon_next), &
          ' using weights ',w1,w2
@@ -432,9 +430,7 @@ subroutine gettemi2 (nlon,incd,irefyr,iday,kount, &
     else
       !
       !         * this is in the middle of a run.
-      !
-      write(6, * )'GETTEMI2: case incd!=0, kount!=0'
-      
+      !      
       if (phys_options%switch_new_lltrans) then
         ! new sectors: can put in the desired [B,O,S] order
         rewind nuan
@@ -484,8 +480,6 @@ subroutine gettemi2 (nlon,incd,irefyr,iday,kount, &
     end if
   end if
        
-  write(6, * )'GETTEMI2: done!'
-
   return
 end subroutine gettemi2
 !> \file

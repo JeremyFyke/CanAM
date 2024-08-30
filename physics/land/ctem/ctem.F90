@@ -36,7 +36,7 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
                           lucsocin, dstcemls3, gavgnplf,  gavgnpst, &
                           gavgnprt,   ch4wet1,  ch4wet2,   wetfdyn, &
                           ch4dyn1,   ch4dyn2,  paicgat,  slaicgat,  &
-			  embcgat, emocgat, fiengat, fabgat)
+			  embcgat, emocgat, emso2gat, fiengat, fabgat)
   !
   !    ---------------- outputs are listed above this line ------------
   !
@@ -525,10 +525,12 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   real     :: emit_pm25(ilg) !< Fine particulate matter fire emissions \f$[g]\f$
   real     :: emit_tpm(ilg) !< Total particulate matter fire emissions \f$[g]\f$
   real     :: emit_tc(ilg) !< Total Carbon fire emissions \f$[g]\f$
-  real     :: emit_oc(ilg) !< Organic Carbon fire emissions \f$[g]\f$
   real     :: emit_bc(ilg) !< Black Carbon fire emissions \f$[g]\f$
+  real     :: emit_oc(ilg) !< Organic Carbon fire emissions \f$[g]\f$
+  real     :: emit_so2(ilg) !< Sulfur dioxide fire emissions \f$[g]\f$
   real, intent(out) :: embcgat(ilg) !< fire black carbon emissions \f$[g/day]\f$
   real, intent(out) :: emocgat(ilg) !< fire organic carbon emissions \f$[g/day]\f$
+  real, intent(out) :: emso2gat(ilg) !< fire sulfur dioxide emissions \f$[g/day]\f$
   real :: emn2ogat(ilg) !< fire nitrous oxide emissions \f$[g/day]\f$
   real :: emnoxgat(ilg) !< fire NOx emissions \f$[g/day]\f$
   real :: emnmhcgat(ilg) !< fire non-methane hydrocarbon emissions \f$[g/day]\f$
@@ -1463,13 +1465,14 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
                           blcaemls, ltrcemls, burnfrac, probfire, &
                           emit_co2, emit_co,  emit_ch4, emit_nmhc, &
                           emit_h2,  emit_nox, emit_n2o, emit_pm25, &
-                          emit_tpm, emit_tc,  emit_oc,  emit_bc, &
+                          emit_tpm, emit_tc,  emit_bc,  emit_oc,  emit_so2, &
 			  fiengat, fabgat)
   !
   if(ctem_fire) then
     do i = il1, il2  
       embcgat(i) = emit_bc(i)
       emocgat(i) = emit_oc(i)
+      emso2gat(i) = emit_so2(i)
       emn2ogat(i)  = emit_n2o(i)
       emnoxgat(i)  = emit_nox(i)	! could be used with gas_chem on
       emnmhcgat(i) = emit_nmhc(i)	! could be used with gas_chem on

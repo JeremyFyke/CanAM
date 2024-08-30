@@ -782,6 +782,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     if (switch_ctem_fire) then
        vrot%emit_bc = 0.0
        vrot%emit_oc = 0.0
+       vrot%emit_so2 = 0.0
     end if
     
     if (ncount == nday) then
@@ -1030,6 +1031,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       if(switch_ctem_fire) then
          pa%embcrow = 0.0 ! initialize
          pa%emocrow = 0.0 
+         pa%emso2row = 0.0 
          do l=1,ictem    ! pfts
            do m=1,ntld    ! mosaic tiles
              do i=il1,il2
@@ -1038,8 +1040,9 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
               else
                   farea=0.
               end if
-              pa%embcrow(i) = pa%embcrow(i) + vrot%emit_bc(i,m,l) * farea * vrot%fcancmx(i,m,l)*savectm
-              pa%emocrow(i) = pa%emocrow(i) + vrot%emit_oc(i,m,l) * farea * vrot%fcancmx(i,m,l)*savectm
+               pa%embcrow(i)  = pa%embcrow(i)  + vrot%emit_bc(i,m,l)  * farea * vrot%fcancmx(i,m,l)*savectm
+               pa%emocrow(i)  = pa%emocrow(i)  + vrot%emit_oc(i,m,l)  * farea * vrot%fcancmx(i,m,l)*savectm
+               pa%emso2row(i) = pa%emso2row(i) + vrot%emit_so2(i,m,l) * farea * vrot%fcancmx(i,m,l)*savectm
             end do
           end do
         end do

@@ -186,21 +186,22 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
   real, intent(inout)  :: ltrcemls(ilg,icc) !<
   real, intent(inout)  :: blfltrdt(ilg,icc) !<
   real, intent(inout)  :: blcaemls(ilg,icc) !<
-  real, intent(out)  :: burnfrac(ilg) !<
-  real, intent(out)  :: emit_co2(ilg) !<
-  real, intent(out)  :: emit_co(ilg) !<
-  real, intent(out)  :: emit_ch4(ilg) !<
+  real, intent(out)  :: burnfrac(ilg)  !<
+  real, intent(out)  :: emit_co2(ilg)  !<
+  real, intent(out)  :: emit_co(ilg)   !<
+  real, intent(out)  :: emit_ch4(ilg)  !<
   real, intent(out)  :: emit_nmhc(ilg) !<
-  real, intent(out)  :: emit_h2(ilg) !<
-  real, intent(out)  :: emit_nox(ilg) !<
-  real, intent(out)  :: emit_n2o(ilg) !<
+  real, intent(out)  :: emit_h2(ilg)   !<
+  real, intent(out)  :: emit_nox(ilg)  !<
+  real, intent(out)  :: emit_n2o(ilg)  !<
   real, intent(out)  :: emit_pm25(ilg) !<
-  real, intent(out)  :: emit_tpm(ilg) !<
-  real, intent(out)  :: emit_tc(ilg) !<
-  real, intent(out)  :: emit_oc(ilg) !<
-  real, intent(out)  :: emit_bc(ilg)  !< fire emissions of BC \f$[g]\f$
-  real, intent(out)  :: fiengat(ilg)  !< fire plume energy using CFFEPS method \f$[J]\f$
-  real, intent(out)  :: burnarea(ilg) !< total area burned due to fire\f$[km^2]\f$
+  real, intent(out)  :: emit_tpm(ilg)  !<
+  real, intent(out)  :: emit_tc(ilg)   !<
+  real, intent(out)  :: emit_bc(ilg)   !< fire emissions of BC \f$[g]\f$
+  real, intent(out)  :: emit_oc(ilg)   !< fire emissions of OC \f$[g]\f$
+  real, intent(out)  :: emit_bc(ilg)   !< fire emissions of SO2 \f$[g]\f$
+  real, intent(out)  :: fiengat(ilg)   !< fire plume energy using CFFEPS method \f$[J]\f$
+  real, intent(out)  :: burnarea(ilg)  !< total area burned due to fire\f$[km^2]\f$
   !
   real        :: bmasthrs(2) !<
   real        :: zero !<
@@ -230,8 +231,9 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
   real        :: emif_pm25(kk) !<
   real        :: emif_tpm(kk) !<
   real        :: emif_tc(kk) !<
-  real        :: emif_oc(kk) !<
   real        :: emif_bc(kk) !<
+  real        :: emif_oc(kk) !<
+  real        :: emif_so2(kk) !<
   !
   real   :: biomass(ilg,icc) !<
   real   :: bterm(ilg) !<
@@ -451,6 +453,13 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
                8.3, 3.4, 0.0, &
                8.3, 3.4, 0.0/
 
+  !     pft-specific emission factors for bc
+  !     (black carbon)
+  data emif_bc/ 0.56, 0.56, 0.00, &
+               0.56, 0.56, 0.47, &
+               0.56, 0.47, 0.00, &
+               0.56, 0.47, 0.00/
+
   !     pft-specific emission factors for oc
   !     (organic carbon)
   data emif_oc/ 9.1, 9.1, 0.0, &
@@ -458,12 +467,15 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
                9.1, 3.2, 0.0, &
                9.1, 3.2, 0.0/
 
-  !     pft-specific emission factors for bc
-  !     (black carbon)
-  data emif_bc/ 0.56, 0.56, 0.00, &
-               0.56, 0.56, 0.47, &
-               0.56, 0.47, 0.00, &
-               0.56, 0.47, 0.00/
+  !     pft-specific emission factors for so2
+  !     (sulfur dioxide) using Andreae 2019 values: 
+  !     sav=0.47, trop=0.77, temf=0.70, borf=0.75
+  !     approximating extrop = (temf+borf)/2
+  data emif_so2/ 0.72, 0.72, 0.0, &
+                 0.75, 0.72, 0.47, &
+                 0.72, 0.47, 0.0, &
+                 0.72, 0.47, 0.0/
+
 
   !     conversion factor from carbon to dry organic matter
   !     value is from li et al. 2012 biogeosci
@@ -547,8 +559,9 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
     emit_pm25(i) = 0.0
     emit_tpm(i) = 0.0
     emit_tc(i) = 0.0
-    emit_oc(i) = 0.0
     emit_bc(i) = 0.0
+    emit_oc(i) = 0.0
+    emit_so2(i) = 0.0
 
   end do ! loop 180
 
@@ -977,9 +990,11 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
                           tot_emit_dom(i) * fcancmx(i,j)
             emit_tc(i) = emit_tc(i) + emif_tc(j) * &
                           tot_emit_dom(i) * fcancmx(i,j)
+            emit_bc(i) = emit_bc(i) + emif_bc(j) * &
+                          tot_emit_dom(i) * fcancmx(i,j)
             emit_oc(i) = emit_oc(i) + emif_oc(j) * &
                           tot_emit_dom(i) * fcancmx(i,j)
-            emit_bc(i) = emit_bc(i) + emif_bc(j) * &
+            emit_so2(i) = emit_so2(i) + emif_so2(j) * &
                           tot_emit_dom(i) * fcancmx(i,j)
 			
           end if

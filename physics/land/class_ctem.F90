@@ -105,8 +105,8 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   ! For using online lightning:	       
 		       elcgrow, switch_lightning, & ! popdin, 
   ! For fire plume height 		
-		       embcrow, emocrow, fienrow, fabrow, cffeps_plume, ctem_fire, &
-		       embcrol, emocrol, fienrol)
+		       embcrow, emocrow, emso2row, fienrow, fabrow, cffeps_plume, ctem_fire, &
+		       embcrol, emocrol, emso2rol, fienrol)
   ! ===========================================================================
   !
   !     * Feb 09/2022 - E. Chan.    - Merge updates from CanESM5 v5.1.0.
@@ -428,9 +428,11 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(out),   dimension(ilg) :: fabrow !< Fire area burned \f$[km^2]\f$
   real, intent(out),   dimension(ilg) :: embcrow !< Fire BC emissions \f$[g]\f$
   real, intent(out),   dimension(ilg) :: emocrow !< Fire OC emissions \f$[g]\f$
+  real, intent(out),   dimension(ilg) :: emso2row !< Fire SO2 emissions \f$[g]\f$
   real, intent(out),   dimension(ilg) :: fienrol !< instantaneous fire energy \f$[J]\f$
   real, intent(out),   dimension(ilg) :: embcrol !< instantaneous fire BC emissions \f$[g/timestep]\f$
   real, intent(out),   dimension(ilg) :: emocrol !< instantaneous fire OC emissions \f$[g/timestep]\f$
+  real, intent(out),   dimension(ilg) :: emso2rol !< instantaneous fire SO2 emissions \f$[g/timestep]\f$
   !real, intent(out),   dimension(ilg) :: cdhl !< Variable description\f$[units]\f$
   !real, intent(out),   dimension(ilg) :: z0_momentum_land !< Variable description\f$[units]\f$
   !real, intent(out),   dimension(ilg) :: z0_heat_land !< Variable description\f$[units]\f$
@@ -688,6 +690,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, dimension(ilgm) :: fabgat  !< gathered fire area burned \f$[km^2]\f$
   real, dimension(ilgm) :: embcgat !< gathered fire BC emissions \f$[g]\f$
   real, dimension(ilgm) :: emocgat !< gathered fire OC emissions \f$[g]\f$
+  real, dimension(ilgm) :: emso2gat !< gathered fire SO2 emissions \f$[g]\f$
   !
   !     * gather-scatter index arrays.
   !
@@ -1994,7 +1997,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                 cflhgat,   cffdgat,   cfnlgat,   cfnsgat, &
                 cfnrgat,   ch4hgat,   ch4ngat,   wfragat, &
                 cw1dgat,   cw2dgat,   paicgat,  slaicgat, &
-		embcgat, emocgat, fiengat, fabgat)
+		embcgat, emocgat, emso2gat, fiengat, fabgat)
 
 !    ---------------- outputs are listed above this line ------------
 !
@@ -2040,6 +2043,8 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
       embcrol(ilmos(k))=embcrol(ilmos(k))+embcgat(k)*farea*savebeg
       emocrow(ilmos(k))=emocrow(ilmos(k))+emocgat(k)*farea*savectm
       emocrol(ilmos(k))=emocrol(ilmos(k))+emocgat(k)*farea*savebeg
+      emso2row(ilmos(k))=emso2row(ilmos(k))+emso2gat(k)*farea*savectm
+      emso2rol(ilmos(k))=emso2rol(ilmos(k))+emso2gat(k)*farea*savebeg
       cfrhrow(ilmos(k))=cfrhrow(ilmos(k))+cfrhgat(k)*farea*savectm
       cfhtrow(ilmos(k))=cfhtrow(ilmos(k))+cfhtgat(k)*farea*savectm
       cflfrow(ilmos(k))=cflfrow(ilmos(k))+cflfgat(k)*farea*savectm

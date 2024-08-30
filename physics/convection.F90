@@ -14,7 +14,7 @@
                        dshj, shj, sgj, shtj, sgbj, rain, snow, rainls, depbrol,   &
                        gustrol, utendcv, vtendcv, ozchm, hno3phs, nh3phs, nh4phs, &
                        il1, il2, delt, dtadv, jlat, kount, lstag,                 &
-                       saverad, save3hr, ishf, msg)
+                       saverad, save3hr, ishf, msg, radj)
   use agcm_types_mod,   only : phys_arrays_type
   use agcm_types_mod,   only : phys_options
   use agcm_types_mod,   only : phys_diag
@@ -64,6 +64,7 @@
   real, intent(in),    dimension(ilg,ilev)       :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
   real, intent(in),    dimension(ilg,ilev)       :: sgbj   !< Eta-level for base of momentum layers \f$[unitless]\f$
   real, intent(in),    dimension(ilg,ilev)       :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
+  real, intent(in),    dimension(ilg)            :: radj  !< latitude \f$[radians]\f$
   real, intent(in),    dimension(ilg,ilev)       :: dpog   !< Mass of air in grid cell area \f$[kg/m2]\f$
   !
   !
@@ -75,10 +76,21 @@
   !
   !     * CO2 concentration in ppv.
   real,   dimension(ilg,ilev)       :: co2chm !<
-
+  !
+  ! Local arrays for lightning scheme
+  real, dimension(ilg) :: elcgrox !< cloud-to-ground lightning flash rate. Included in fire (disturb.F90) and gas-phase chemistry
+  real, dimension(ilg) :: elccrox !< cloud-to-cloud lightning flash rate. Included in gas-phase chemistry
+  real, dimension(ilg) :: elitrox !< total lightning flashrate. Included in gas-phase chemistry
+  real, dimension(ilg) :: olitrox
+  real, dimension(ilg) :: elnirox !< 3D distribution of NOx emissions from lightning included in gas-phase chemistry
+  real, dimension(ilg) :: plclrox
+  real, dimension(ilg) :: rrox
+  real, dimension(ilg) :: rsrox
+  real, dimension(ilg) :: capexrox
+  real, dimension(ilg,ilev) :: emlnrox
+  !
   ! Local arrays for gas-phase chemistry:
   real, dimension(ilg, nwflx) :: wflxrox
-  real, dimension(ilg)        :: elccrox, elcgrox, elnirox  !< lightning diagnostics included in gas-phase chemistry
   real, dimension(ilg,ilev)   :: emisln  !< 3D distribution of NOx emissions from lightning included in gas-phase chemistry
   !
   ! Local arrays for extra chemistry diagnostic fields
@@ -217,7 +229,10 @@
               phys_options%scheme_deep_conv, pa%rscalrow,             &
               phys_options%switch_shallow_convection,                 &
               ! Variables for gas-phase chemistry, when switched on
-              phys_options%gas_chem, wflxrox, elnirox,elcgrox,elccrox, emisln)
+              phys_options%gas_chem, wflxrox,                         &
+              emlnrox, elnirox, elcgrox, elccrox, elitrox, olitrox,   &
+              plclrox, rrox, rsrox, radj, &
+	      phys_options%lightning, capexrox, pa%phisrow, emisln)
 
   if (phys_diag%xtrachem) then
      pa%wdd4row(il1:il2) =  pa%wdd4row(il1:il2) + wdd4rox(il1:il2) * saverad
@@ -271,9 +286,21 @@
   ! Arrays used by gas-phase chemistry in conv17.
   if (phys_options%gas_chem) then
      pa%wflxrow(il1:il2, 1:2) = pa%wflxrow(il1:il2, 1:2) + wflxrox(il1:il2, 1:2)*saverad
-     pa%elccrow(il1:il2) = pa%elccrow(il1:il2) + elccrox(il1:il2)*saverad
-     pa%elcgrow(il1:il2) = pa%elcgrow(il1:il2) + elcgrox(il1:il2)*saverad
-     pa%elnirow(il1:il2) = pa%elnirow(il1:il2) + elnirox(il1:il2)*saverad
+  end if
+
+  if (phys_options%lightning .or. phys_options%gas_chem) then
+     ! save lightning output - accumulate the rol into the row for diagnostics
+     pa%elcgrow(:) = pa%elcgrow(:) + elcgrox(:) * saverad
+     pa%elccrow(:) = pa%elccrow(:) + elccrox(:) * saverad
+     pa%elitrow(:) = pa%elitrow(:) + elitrox(:) * saverad
+     pa%olitrow(:) = pa%olitrow(:) + olitrox(:) * saverad
+     pa%rrow(:)    = pa%rrow(:) + rrox(:)*saverad       
+     pa%rsrow(:)   = pa%rsrow(:) + rsrox(:)*saverad     
+     pa%plclrow(:) = pa%plclrow(:) + plclrox(:)*saverad 
+     pa%capexrow(:) = pa%capexrow(:) + capexrox(:)*saverad 
+
+     pa%elnirow(:) = pa%elnirow(:) + elnirox(:) * saverad
+     pa%emlnrow(:,:) = pa%emlnrow(:,:) + emlnrox(:,:)*saverad
   end if
 
   if (phys_options%pla .and. phys_options%pam) then

@@ -1556,15 +1556,47 @@
       end if
     end if
 
+  !  if (phys_options%ctem_fire) then
+  !    call putgg (embcpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EMBC"), 1)
+  !    call pkzeros2 (embcpak, ijpak, 1)
+  !  end if
+  
+    if (phys_options%cffeps_plume) then
+      call putgg (plhpak, lon1, ilat, khem, npgg, k, nutd, nc4to8("PLH"), 1)
+      call pkzeros2 (plhpak, ijpak, 1)
+    end if  
+
+    if (phys_options%lightning) then
+      call putgg (elitpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ELIT"), 1)
+      call putgg (olitpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("OLIT"), 1)
+      call putgg (plclpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("PLCL"), 1)
+      call putgg (rpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("RNEW"), 1)
+      call putgg (rspak, lon1, ilat, khem, npgg, k, nupr, nc4to8("RSNW"), 1)
+      call putgg (capexpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("CAPX"), 1)
+
+      call pkzeros2 (elitpak, ijpak, 1)
+      call pkzeros2 (olitpak, ijpak, 1)
+      call pkzeros2 (plclpak, ijpak, 1)
+      call pkzeros2 (rpak, ijpak, 1)
+      call pkzeros2 (rspak, ijpak, 1)
+      call pkzeros2 (capexpak, ijpak, 1)
+    end if
+
+    if (phys_options%gas_chem .or. phys_options%lightning) then
+      call putgg (elnipak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ELNI"), 1)
+      call putgg (elcgpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ELCG"), 1)
+      call putgg (elccpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ELCC"), 1)
+
+      call pkzeros2 (elnipak, ijpak, 1)
+      call pkzeros2 (elcgpak, ijpak, 1)
+      call pkzeros2 (elccpak, ijpak, 1)
+    end if
+
     if (phys_options%gas_chem) then
       do n = 1, nwflx
         call name2 (nam, 'WF', n)
         call putgg (wflxpak(1,n), lon1, ilat, khem, npgg, k, nupr,nam, 1)
       enddo
-
-      call putgg (elnipak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ELNI"), 1)
-      call putgg (elcgpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ELCG"), 1)
-      call putgg (elccpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ELCC"), 1)
 
       do n = 1, nchdg
         call name2 (nam,'CH',n)
@@ -1589,9 +1621,6 @@
       enddo
 
       call pkzeros2 (wflxpak,ijpak,nwflx)
-      call pkzeros2 (elnipak,ijpak,    1)
-      call pkzeros2 (elcgpak,ijpak,    1)
-      call pkzeros2 (elccpak,ijpak,    1)
       call pkzeros2 (chdgpak,ijpak,nchdg*ilev)
       call pkzeros2 (avsppak,ijpak,    1)
       call pkzeros2 (chltpak,ijpak,nchl)

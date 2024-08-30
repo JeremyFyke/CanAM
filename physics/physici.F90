@@ -681,7 +681,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,    &
   !
   !     * general internal work space.
   !
-  real,   dimension(ilg,ilev,ntrac)   :: xrow !<
+  real,   dimension(ilg,ilev,ntrac)   :: xrow !< tracer mixing ratio array
   real,   dimension(ilg,ilev)         :: throw !<
   real,   dimension(ilg,ilev+1)       :: tfrow !<
   real,   dimension(ilg,ilev)         :: qrow !<
@@ -1038,7 +1038,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,    &
                   dpog, dshj, shj, sgj, shtj, sgbj, rain, snow, rainls, depbrol, &
                   gustrol, utendcv, vtendcv, ozchm, hno3phs, nh3phs, nh4phs,     &
                   il1, il2, delt, dtadv, jlat, kount, lstag,                     &
-                  saverad, save3hr, ishf, msg)
+                  saverad, save3hr, ishf, msg, radj)
 !
 ! =============================================================================
 ! Call the interface to gas-phase chemistry, when phys_options%gas_chem = TRUE
@@ -1079,8 +1079,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,    &
                gustrol, zsnm, zspd, zspdso, zspdsbs, gtrowbs, ustarbs, &
                radj,   dlonrow, arearow, jlat, il1, il2, ilg, iosic, &
                kount,  gmt, savebeg, saverad, save3hr, sicn_crt, lstag)
-
-
+  
   !=======================================================================
   !     * tracer-specific injections and sinks.
   !
@@ -1093,8 +1092,8 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,    &
                 dshj, shj, shtj1, gtrowl, gtrowbs, ustarbs, snorowl, fcanrow,   &
                 dbcem1, dbcem2, dbcem3, dbcem4, docem1, docem2, docem3, docem4, & 
                 dsuem1, dsuem2, dsuem3, dsuem4, ogpp,                           &
-                bsfrac, smfrac, fwatrow, fnrol, zspdso, zspdsbs, zsnm,          &
-                iosic, iowat, irlic, iulak,  radj,                              &
+                bsfrac, smfrac, fwatrow, fnrol, zspdso, zspdsbs, zsnm,  &
+                iosic, iowat, irlic, iulak,  radj,  zh, ph,                             &
                 sicn_crt, saverad, isbeg, kount, dtadv, il1, il2, ilg)
   !
   !=======================================================================

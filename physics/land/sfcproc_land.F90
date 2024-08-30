@@ -243,8 +243,11 @@
                            lc_isndrot, lc_igdrrot,                          &
                            kstart, kount, gmt, delt, iday, il1, il2, jlat,  &
                            savebeg, saverad, save3hr,                       &
-                           asvdrot, asidrot)
-                           !vddprox, vdsfrox, phys_options%gas_chem)        ! For gas-phase chemistry, not supported yet.
+                           asvdrot, asidrot,                                &
+			   ! For using online lightning and fire plume:
+			   phys_options%lightning, phys_options%ctem_fire, phys_options%cffeps_plume)
+                           ! For gas-phase chemistry, not supported yet.
+			   !vddprox, vdsfrox, phys_options%gas_chem)       
 
   else
 
@@ -325,8 +328,13 @@
                     zsnmin, zsnmax1, zsnmax2, reff0, &
                     !
                     ! For gas-phase chemistry, if needed:
-                    vddprox, vdsfrox, phys_options%gas_chem)
-
+                    vddprox, vdsfrox, phys_options%gas_chem, &
+		    ! For using online lightning:
+		    pa%elcgrow, phys_options%lightning, &  !  pa%popdin, 
+		    ! For fire plume height:
+		    pa%embcrow, pa%emocrow, pa%fienrow, pa%fabrow, phys_options%cffeps_plume, &
+		    phys_options%ctem_fire, pa%embcrol, pa%emocrol, pa%fienrol)
+		    
   end if
   
   ! Save isndrot and igdrrot indices

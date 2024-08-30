@@ -28,17 +28,15 @@ subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, zair, &
   real, intent(in), dimension(ilg,ilev)   :: throw !< Physics internal field for temperature \f$[K]\f$
   real, intent(in), dimension(ilg,ilev)   :: dshj  !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev)   :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
-  real, intent(in), dimension(ilg,ilev)   :: zf    !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev)   :: gp    !< geopotential height\f$[m^2/s^2]\f$
-  real, intent(in), dimension(ilg,ilev)   :: zh    !< height above ground \f$[m]\f$
   real, intent(in), dimension(ilg,ilev)   :: ph    !< pressure \f$[hPa]\f$
+  real, intent(in), dimension(ilg,ilev)   :: zh    !< height above ground \f$[m]\f$
+  real, intent(in), dimension(ilg,ilev)   :: zf    !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev+1) :: zfs   !< Variable description\f$[units]\f$
   real, intent(in), dimension(levair) :: zair      !< Reference heights for aircraft emissions \f$[m]\f$
   !
   real, intent(out), dimension(ilg,ilev,ntrac) :: xemis !< Output aerosol emission variable \f$[units]\f$
   real, intent(out), dimension(ilg)            :: pltop !< Fire plume top height from cffeps_plume \f$[m]\f$ 
-  !
-  logical, intent(in) :: cffeps_plume !< logical switch to use cffeps fire plume height or not \f$[unitless]\f$
 
 
   !==================================================================

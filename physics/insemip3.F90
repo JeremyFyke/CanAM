@@ -338,6 +338,7 @@
                    dsuem1, dsuem2, dsuem3, dsuem4, &
                    zair, levair, levwf,            &
                    pressg, dshj, zf, zfs, dtadv,   &
+                   throw, zh, ph, shj, pltop,      & 
                    il1, il2, ilg, ilev, ntrac)
       ! Half of the terpene emissions forms new particles near emission 
       ! sources, the other half can condense onto existing aerosol.

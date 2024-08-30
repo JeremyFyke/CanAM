@@ -10,11 +10,11 @@ subroutine getlday(lday,iday)
   !
   !     * sets "LDAY", ie first day of next target month.
   !
+  use mpi_info_mod, only : mynode
   implicit none
   !
   integer, intent(in) :: iday   !< Julian calendar day of year \f$[day]\f$
   integer, intent(out) :: lday   !< Julian calendar day of next first-day-of-month \f$[day]\f$
-  integer*4 :: mynode !<
   integer, dimension(12) :: nfdm !<
   integer :: l !<
   integer :: n !<
@@ -32,9 +32,6 @@ subroutine getlday(lday,iday)
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
-
-  !
-  common /mpinfo/ mynode
   !
   data nfdm/1,32,60,91,121,152,182,213,244,274,305,335/
   !---------------------------------------------------------------------

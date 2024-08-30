@@ -5,7 +5,7 @@
 !
 subroutine getace(nf,ebbtpak,eobtpak,ebftpak,eoftpak, &
                   esdtpak,esitpak,esstpak,esotpak,esptpak, &
-                  esrtpak,ijpak,nlon,nlat,gg)
+                  esrtpak,ijpak,nlon,nlat)
   !
   !     * knut von salzen - feb 07,2009. new routine for gcm15h to read in
   !     *                                ebbt,eobt,ebft,eoft
@@ -32,10 +32,6 @@ subroutine getace(nf,ebbtpak,eobtpak,ebftpak,eoftpak, &
   real, intent(out), dimension(ijpak) :: esotpak !< Variable description\f$[units]\f$
   real, intent(out), dimension(ijpak) :: esptpak !< Variable description\f$[units]\f$
   real, intent(out), dimension(ijpak) :: esrtpak !< Variable description\f$[units]\f$
-  !
-  !     * work field:
-  !
-  real, intent(in), dimension(1) :: gg !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -56,17 +52,17 @@ subroutine getace(nf,ebbtpak,eobtpak,ebftpak,eoftpak, &
 
   rewind nf
 
-  call getggbx(ebbtpak,nc4to8("EBBT"),nf,nlon,nlat,0,1,gg)
-  call getggbx(eobtpak,nc4to8("EOBT"),nf,nlon,nlat,0,1,gg)
-  call getggbx(ebftpak,nc4to8("EBFT"),nf,nlon,nlat,0,1,gg)
-  call getggbx(eoftpak,nc4to8("EOFT"),nf,nlon,nlat,0,1,gg)
+  call getggbx(ebbtpak,nc4to8("EBBT"),nf,nlon,nlat,0,1)
+  call getggbx(eobtpak,nc4to8("EOBT"),nf,nlon,nlat,0,1)
+  call getggbx(ebftpak,nc4to8("EBFT"),nf,nlon,nlat,0,1)
+  call getggbx(eoftpak,nc4to8("EOFT"),nf,nlon,nlat,0,1)
   !
-  call getggbx(esdtpak,nc4to8("ESDT"),nf,nlon,nlat,0,1,gg)
-  call getggbx(esitpak,nc4to8("ESIT"),nf,nlon,nlat,0,1,gg)
-  call getggbx(esstpak,nc4to8("ESST"),nf,nlon,nlat,0,1,gg)
-  call getggbx(esotpak,nc4to8("ESOT"),nf,nlon,nlat,0,1,gg)
-  call getggbx(esptpak,nc4to8("ESPT"),nf,nlon,nlat,0,1,gg)
-  call getggbx(esrtpak,nc4to8("ESRT"),nf,nlon,nlat,0,1,gg)
+  call getggbx(esdtpak,nc4to8("ESDT"),nf,nlon,nlat,0,1)
+  call getggbx(esitpak,nc4to8("ESIT"),nf,nlon,nlat,0,1)
+  call getggbx(esstpak,nc4to8("ESST"),nf,nlon,nlat,0,1)
+  call getggbx(esotpak,nc4to8("ESOT"),nf,nlon,nlat,0,1)
+  call getggbx(esptpak,nc4to8("ESPT"),nf,nlon,nlat,0,1)
+  call getggbx(esrtpak,nc4to8("ESRT"),nf,nlon,nlat,0,1)
   !
   return
 end subroutine getace

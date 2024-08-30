@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine getco2e(co2epak,co2epal,nlon1,nlat, &
-                   irefyr,irefmn,iday,kount,ijpak,nuem,gg)
+                   irefyr,irefmn,iday,kount,ijpak,nuem)
   !
 
   !     * april 28, 2018 - m. lazare.    routine built on getco2e, but
@@ -15,6 +15,7 @@ subroutine getco2e(co2epak,co2epal,nlon1,nlat, &
   ! this is a multi year data set (currently for years 1850-2002) so this
   ! routine also depends on iyear, passed in via common /keeptim/.
   !***********************************************************************
+  use mpi_info_mod, only : mynode
 
   implicit none
   integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
@@ -28,8 +29,6 @@ subroutine getco2e(co2epak,co2epal,nlon1,nlat, &
 
   real, intent(inout), dimension(ijpak) :: co2epak !< pak is the interpolated value\f$[units]\f$
   real, intent(out),   dimension(ijpak) :: co2epal !< pal is the target value\f$[units]\f$
-
-  real, intent(in) :: gg( * ) !< Variable description\f$[units]\f$
 
   !==================================================================
   ! physical (adjustable) parameters
@@ -68,10 +67,6 @@ subroutine getco2e(co2epak,co2epal,nlon1,nlat, &
 
   !--- keeptime is required for iyear
   common /keeptim/ iyear,iymdh,myrssti,isavdts
-
-  !--- mynode used to control i/o to stdout
-  integer*4 :: mynode
-  common /mpinfo/ mynode
 
   !--- a list containing mid month days of the year
   integer, parameter, dimension(12) :: mm_doy = (/ 16,46,75,106,136,167,197,228,259,289,320,350 /)
@@ -147,8 +142,7 @@ subroutine getco2e(co2epak,co2epal,nlon1,nlat, &
     end if
     ib2p = year_prev * 100 + mon_prev
     rewind nuem
-    call getggbx(co2epak,nc4to8(" CO2"),nuem, &
-                 nlon1,nlat,ib2p,1,gg)
+    call getggbx(co2epak,nc4to8(" CO2"),nuem,nlon1,nlat,ib2p,1)
 
     !--- get field for next mid-month day
     if (mynode == 0) then
@@ -158,8 +152,7 @@ subroutine getco2e(co2epak,co2epal,nlon1,nlat, &
     end if
     ib2n = year_next * 100 + mon_next
     rewind nuem
-    call getggbx(co2epal,nc4to8(" CO2"),nuem, &
-                 nlon1,nlat,ib2n,1,gg)
+    call getggbx(co2epal,nc4to8(" CO2"),nuem,nlon1,nlat,ib2n,1)
 
     !--- interpolate to current day
     day1 = real(mm_doy(mon_prev))
@@ -189,8 +182,7 @@ subroutine getco2e(co2epak,co2epal,nlon1,nlat, &
     !--- get field for next mid-month day
     ib2n = year_next * 100 + mon_next
     rewind nuem
-    call getggbx(co2epal,nc4to8(" CO2"),nuem, &
-                 nlon1,nlat,ib2n,1,gg)
+    call getggbx(co2epal,nc4to8(" CO2"),nuem,nlon1,nlat,ib2n,1)
   end if
 
   return

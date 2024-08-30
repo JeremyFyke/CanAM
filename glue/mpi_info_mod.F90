@@ -3,7 +3,7 @@
 !!
 !! @author Routine author name(s)
 !
-
+ module mpi_info_mod
 !     * nov 14/2003 - d.robitaille
 
 !     define some variable types for mpi communication
@@ -12,22 +12,25 @@
   integer*4 :: atmos !<
   integer*4 :: ocean !<
   character*8 :: member(0:1000) !<
-
-  common /mpimodules/ coupler, atmos, ocean, member
-
-  integer*4 :: status(mpi_status_size) !<
-  integer*4 :: ierr !<
   !
-  !     * common block to hold the number of nodes and communicator.
+  !     * number of communicator.
   !
-  integer*4 :: nnode !<
   integer*4 :: agcm_commwrld !<
   integer*4 :: my_cmplx_type !<
   integer*4 :: my_real_type !<
   integer*4 :: my_int_type !<
-  common /mpicomm/ nnode, agcm_commwrld, my_cmplx_type,my_real_type, &
-                  my_int_type
+  !
+  !     * On the IBM, the mpi_integer is 32 bits.  mpi_int_sz is the number of
+  !     * mpi_integers that comprise an integer so normally mpi_int_sz
+  !     * is 2.  That is there are two 32 bit integers in a 64-bit integer.
+  !
+  integer*4 :: mpi_int_sz !<
 
+  !     * number of nodes.
+  integer :: mynode = 0
+  integer :: nnode = 1 !<
+  
+ end module mpi_info_mod
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

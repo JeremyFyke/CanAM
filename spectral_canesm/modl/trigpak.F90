@@ -13,6 +13,7 @@ subroutine trigpak(wjpak,radjpak,dlonpak,latupak, &
   !
   !     * gets pak fields of selected trig fields from zonal values.
   !
+  use mpi_info_mod, only : mynode
   implicit none
   integer, intent(in) :: ijpak
   integer, intent(in) :: ilat
@@ -70,10 +71,7 @@ subroutine trigpak(wjpak,radjpak,dlonpak,latupak, &
   !==================================================================
 
   !
-  integer*4 :: mynode !<
-  !
   common /sizes/  ilg,nlat,ilev,levs,lrlmt,icoord,lay,ptoit
-  common /mpinfo/ mynode
   !---------------------------------------------------------------------
   !     * mpi hook.
   !

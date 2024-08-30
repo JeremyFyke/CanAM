@@ -1,5 +1,5 @@
-subroutine getcteman(nuan,wetfpak,wetspak,lghtpak, & ! popdpak,
-                     month,nlon,nlat,ijpak,gg)
+subroutine getcteman(nuan,wetfpak,wetspak,lghtpak, &
+                     month,nlon,nlat,ijpak)
   !
   !     * feb 26/2018 - v.arora remove reading of wetf (prescribed
   !                             wetland fraction and set it to zero)
@@ -22,16 +22,11 @@ subroutine getcteman(nuan,wetfpak,wetspak,lghtpak, & ! popdpak,
   real, intent(inout), dimension(ijpak) :: lghtpak
  ! real, intent(inout), dimension(ijpak) :: popdpak
   !
-  real, intent(in) :: gg( * )
-  !
   integer, intent(in) :: nlon
   integer, intent(in) :: nlat
   integer, intent(in) :: ijpak
   integer, intent(in) :: nuan
   integer, intent(in) :: month
-  !
-  integer*4 :: mynode
-  common /mpinfo/ mynode
   !
   !     * local data.
   !
@@ -61,13 +56,13 @@ subroutine getcteman(nuan,wetfpak,wetspak,lghtpak, & ! popdpak,
   !     * slope based wetland fraction.
   !
   call recget(nuan,nc4to8("LABL"), - 1,nc4to8("LABL"), - 1,ibuf,maxx,ok)
-  call getggbx(wetspak,nc4to8("WETS"),nuan,nlon,nlat,1,1,gg)
+  call getggbx(wetspak,nc4to8("WETS"),nuan,nlon,nlat,1,1)
   if (.not. ok)                           call xit('GETCTEMAN', - 1)
   !
   !     * lightning frequency for the current month.
   !
   call recget(nuan,nc4to8("LABL"), - 1,nc4to8("LABL"), - 1,ibuf,maxx,ok)
-  call getggbx(lghtpak,nc4to8("LGT1"),nuan,nlon,nlat,month,1,gg)
+  call getggbx(lghtpak,nc4to8("LGT1"),nuan,nlon,nlat,month,1)
   if (.not. ok)                           call xit('GETCTEMAN', - 2)
   !
   !     * Static human population density for fire ignition.

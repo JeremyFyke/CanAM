@@ -25,6 +25,7 @@ subroutine putgg(ggpak, ilg1, ilat, khem, npgg, kount, nf, name, lev)
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
+  use mpi_info_mod, only : mynode, my_real_type, nnode, agcm_commwrld
 
   implicit none
 
@@ -57,18 +58,7 @@ subroutine putgg(ggpak, ilg1, ilat, khem, npgg, kount, nf, name, lev)
   real    :: ptoit
   common /sizes/  lonsl,nlat,ilev,levs,lrlmt,icoord,lay,ptoit
 
-  ! mpi/communicator vars
-  integer*4 :: mynode
-  integer*4 :: nnode
-  integer*4 :: agcm_commwrld
-  integer*4 :: my_cmplx_type
-  integer*4 :: my_real_type
-  integer*4 :: my_int_type
-  common /mpinfo/ mynode
-  common /mpicomm/ nnode, agcm_commwrld, my_cmplx_type,my_real_type, &
-                       my_int_type
-
-  ! time vars
+   ! time vars
   integer :: iyear
   integer :: imdh
   integer :: myrssti

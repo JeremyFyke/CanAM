@@ -3,7 +3,7 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine getagbx(ggpak,name,nf,nlon,nlat,iday,gg)
+subroutine getagbx(ggpak,name,nf,nlon,nlat,iday)
   !
   !     * jun 20/03 - m.lazare. - convert grid to ordered s-n pairs
   !     *                         with cyclic longitude removed, as
@@ -27,7 +27,6 @@ subroutine getagbx(ggpak,name,nf,nlon,nlat,iday,gg)
   integer, intent(in) :: nlon
   !
   real, intent(out), dimension((nlon-1)*ilat) :: ggpak !< Variable description\f$[units]\f$
-  real, intent(in),  dimension(nlon,nlat) :: gg !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -47,6 +46,7 @@ subroutine getagbx(ggpak,name,nf,nlon,nlat,iday,gg)
   integer :: intsize
   integer :: machine
   integer :: maxx
+  real,  dimension(nlon,nlat) :: gg !< Variable description\f$[units]\f$
 
   integer, external :: nc4to8
   logical :: ok

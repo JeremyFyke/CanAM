@@ -75,7 +75,6 @@ subroutine rpkphs4(nf,g,nlev,ibuf,lon,nlat,ilat,lev,lh)
   integer :: lon1
   integer, external :: nc4to8
   integer, dimension(8) :: kbuf
-  real, dimension( (lon + 1) * nlat) :: gg
   !-----------------------------------------------------------------------
   lon1 = lon + 1
   !
@@ -98,7 +97,7 @@ subroutine rpkphs4(nf,g,nlev,ibuf,lon,nlat,ilat,lev,lh)
       kbuf(4) = lh(l)
     end if
     !
-    call getggbx(g(1,l),kbuf(3),nf,lon1,nlat,kbuf(2),kbuf(4),gg)
+    call getggbx(g(1,l),kbuf(3),nf,lon1,nlat,kbuf(2),kbuf(4))
   end do ! loop 100
   !
   do i = 1,8

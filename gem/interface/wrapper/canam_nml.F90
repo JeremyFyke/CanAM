@@ -3,24 +3,26 @@
 !!
 !! @author Deji Akingunola
 !
-  function canam_nml(unf, mynode) result(istat)
+  function canam_nml(unf, myrank) result(istat)
     use agcm_types_mod,   only : phys_config_type
     use phy_options,      only : canam_gem_cfgs
     use comopen,          only : read_phys_namelists
+    use mpi_info_mod,     only : mynode
 
     implicit none
 
     integer, intent(in) :: unf
-    integer, intent(in) :: mynode
+    integer, intent(in) :: myrank
 
     integer :: istat
     type(phys_config_type) :: phys_config
 
+    mynode = myrank
     ! Initialize (read from the namelist) the Physics' sizes and configuration options
-    call phys_config%initialize(unf, mynode)
+    call phys_config%initialize(unf)
 
     ! Read input namelists (via the comopen module).
-    call read_phys_namelists(unf, unf, mynode)
+    call read_phys_namelists(unf, unf)
 
     !  Read the canam_gem_cfgs input namelist
     rewind(unf)
@@ -39,9 +41,9 @@
 
  contains
 
-   integer function canam_nml_check(nml_S, read_status, funit, onode)
+   integer function canam_nml_check(nml_S, read_status, funit)
       implicit none
-      integer,          intent(in) :: funit, onode  !
+      integer,          intent(in) :: funit  !
       integer,          intent(in) :: read_status
       character(len=*), intent(in) :: nml_S
 
@@ -52,7 +54,7 @@
       canam_nml_check = 1
 
       if (read_status > 0) then
-         if (onode == 0) then
+         if (mynode == 0) then
             backspace(funit)
             read(funit, '(a)') name_S
             write(6, '(a,a,a,a)') '(canam_nml): Error in reading namelist ', &
@@ -61,7 +63,7 @@
          canam_nml_check = -1
          return
       else if (read_status < 0) then
-         if (onode == 0) write(6, '(a,a,a,a)') trim(name_S), trim(nml_S), ' not available in input namelist file '
+         if (mynode == 0) write(6, '(a,a,a,a)') trim(name_S), trim(nml_S), ' not available in input namelist file '
          canam_nml_check = -1
          return
       end if

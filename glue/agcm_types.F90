@@ -418,7 +418,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   character(len=16) :: scheme_rad = "RADDRIV11"     ! Other option is 'RADDRIV10'
   character(len=4)  :: aeromxdata_resoln = "HIGH"   ! Other option is 'LOW' (only for bulk aerosol)
   !--- Set the default deep convection sceheme
-  character(len=4)  :: scheme_deep_conv = "AED"     ! Default is the "AED" (adaptive entrainment and detrainment) scheme
+  character(len=4)  :: scheme_deep_conv = "ZM"      ! Default is the "AED" (adaptive entrainment and detrainment) scheme
                          ! Other option is "ZM" (Zhang-McFarlane)
 
   namelist / phys_options / &
@@ -896,10 +896,12 @@ subroutine initialize_phys_diag( self, nml_unit, mynode )
 
 end subroutine initialize_phys_diag
 
-subroutine initialize_config( self, nml_unit_phys, mynode )
+subroutine initialize_config( self, nml_unit_phys )
+  use mpi_info_mod, only : mynode
+  implicit none
+
   class(phys_config_type), intent(inout) :: self
-  integer,                 intent(in)    :: nml_unit_phys         !< Handle to the opened namelist for physics
-  integer,                 intent(in)    :: mynode                !< MPI CPU tile
+  integer,                 intent(in)    :: nml_unit_phys  !< Handle to the opened namelist for physics
 
   self%options => phys_options
   call self%options%initialize(nml_unit_phys, mynode)

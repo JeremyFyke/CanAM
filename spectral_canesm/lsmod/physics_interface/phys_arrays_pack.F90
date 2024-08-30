@@ -1,4 +1,9 @@
-  !> Pack the physics array back into the PAK/PAL arrays (only needed for non-pointer mode).
+!> \file
+!> \brief Pack the physics array back into the PAK/PAL arrays (only needed for non-pointer mode).
+!!
+!! @author Andrew Shao and Deji Akingunola
+!
+  !> 
   subroutine phys_arrays_pack(pa, ioff, il1, il2, ioffz, il1z, kount)
     use compak
     use times_mod,      only : kstart

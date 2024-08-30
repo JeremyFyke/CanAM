@@ -14,6 +14,7 @@ subroutine spec_bwd_xfer2(nl2, ilat, nlat, lm, lmtotal, yy, xx, &
   !     * jan 23/2004 - r.mclay.  previous version spec_bwd_xfer
   !     *                         developed for conversion to ibm.
   !
+  use mpi_info_mod, only : my_real_type, nnode, agcm_commwrld
   implicit none
   integer(4), intent(inout) :: sz(0:nnode-1) !<
   integer(4), intent(inout) :: soffset(0:nnode-1) !<
@@ -26,16 +27,6 @@ subroutine spec_bwd_xfer2(nl2, ilat, nlat, lm, lmtotal, yy, xx, &
   real, intent(inout), dimension(nl2, nlat, lm) :: xx !< Variable description\f$[units]\f$
   real, intent(in)       :: yy(nl2, ilat, lm,   0:nnode-1) !< Variable description\f$[units]\f$
   real, intent(in)       :: sbuf(nl2, ilat, lm/2, 0:nnode-1) !< Variable description\f$[units]\f$
-  !
-  !     * common block to hold the number of nodes and communicator.
-  !
-  integer(4) :: nnode !<
-  integer(4) :: agcm_commwrld !<
-  integer(4) :: my_cmplx_type !<
-  integer(4) :: my_real_type !<
-  integer(4) :: my_int_type !<
-  common /mpicomm/ nnode, agcm_commwrld, my_cmplx_type,my_real_type, &
-                  my_int_type
 
   integer(4) :: ierr !<
   integer(4) :: offset !<
@@ -72,8 +63,8 @@ subroutine spec_bwd_xfer2(nl2, ilat, nlat, lm, lmtotal, yy, xx, &
   end do
 
   call mpi_alltoallv(yy(1,1,1,0),   sz, soffset, my_real_type, &
-                 sbuf(1,1,1,0), sz, roffset, my_real_type, &
-                 agcm_commwrld, ierr)
+                     sbuf(1,1,1,0), sz, roffset, my_real_type, &
+                     agcm_commwrld, ierr)
 
   do mm = 1, lmhalf
     jj = 1
@@ -91,8 +82,8 @@ subroutine spec_bwd_xfer2(nl2, ilat, nlat, lm, lmtotal, yy, xx, &
 
 
   call mpi_alltoallv(yy(1,1,1,0),   sz, soffset, my_real_type, &
-                 sbuf(1,1,1,0), sz, roffset, my_real_type, &
-                 agcm_commwrld, ierr)
+                     sbuf(1,1,1,0), sz, roffset, my_real_type, &
+                     agcm_commwrld, ierr)
 
   do mm = 1, lmhalf
     jj = 1

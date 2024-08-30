@@ -11,6 +11,7 @@ subroutine getspn(nf,g,latotal,lmtotal,la,lm,lsrtotal, &
   !     *                       which contains subset of data applicable
   !     *                       for each node.
   !
+  use mpi_info_mod, only : mynode
   implicit none
   integer, intent(in) :: kindc
   integer, intent(in) :: la
@@ -41,7 +42,6 @@ subroutine getspn(nf,g,latotal,lmtotal,la,lm,lsrtotal, &
   integer :: n
   integer :: nl
   integer :: nr
-  integer*4 :: mynode
   !
   !==================================================================
   ! physical (adjustable) parameters
@@ -56,8 +56,6 @@ subroutine getspn(nf,g,latotal,lmtotal,la,lm,lsrtotal, &
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
-  !
-  common /mpinfo/ mynode
   !
   !     * icom is a shared i/o area. it must be large enough
   !     * for an 8 word label followed by a packed gaussian grid.

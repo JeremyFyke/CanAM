@@ -194,10 +194,12 @@ module agcm_config_mod
 
  end subroutine initialize_agcm_options
 
- subroutine initialize_config(self, nml_unit, mynode)
+ subroutine initialize_config(self, nml_unit)
+   use mpi_info_mod, only : mynode
+   implicit none
+
    class(agcm_config_type), intent(inout) :: self
    integer,                 intent(in)    :: nml_unit !< Handle to the opened namelist
-   integer,                 intent(in   ) :: mynode   !< MPI CPU tile
 
    self%options => agcm_options
    call self%options%initialize(nml_unit, mynode)

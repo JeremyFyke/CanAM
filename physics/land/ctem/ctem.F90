@@ -36,7 +36,7 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
                           lucsocin, dstcemls3, gavgnplf,  gavgnpst, &
                           gavgnprt,   ch4wet1,  ch4wet2,   wetfdyn, &
                           ch4dyn1,   ch4dyn2,  paicgat,  slaicgat,  &
-			  embcgat, emocgat, emso2gat, fiengat, fabgat)
+                          embcgat, emocgat, emso2gat, fiengat, fabgat)
   !
   !    ---------------- outputs are listed above this line ------------
   !
@@ -1454,7 +1454,7 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   call disturb (stemmass, rootmass, gleafmas, bleafmas, &
                           thliqc,   wiltsm,  fieldsm,     vmod, &
                           lightng,  elcgrow, switch_lightning, cffeps_plume, &
-			  fcancmx,  litrmass, rmatctem, pftareab, &
+                          fcancmx,  litrmass, rmatctem, pftareab, &
                           il1,      il2,       ig,      icc, &
                           ilg,     sort, nol2pfts,       ic, &
                           grclarea,   thicec,   popdin, lucemcom, &
@@ -1466,7 +1466,7 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
                           emit_co2, emit_co,  emit_ch4, emit_nmhc, &
                           emit_h2,  emit_nox, emit_n2o, emit_pm25, &
                           emit_tpm, emit_tc,  emit_bc,  emit_oc,  emit_so2, &
-			  fiengat, fabgat)
+                          fiengat, fabgat)
   !
   if(ctem_fire) then
     do i = il1, il2  

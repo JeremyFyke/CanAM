@@ -1,7 +1,7 @@
 subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
                           thliq,   wiltsm,  fieldsm,     vmod, &
                           lightng,  elcgrow, switch_lightning, cffeps_plume, &
-			  fcancmx,  litrmass, rmatctem, pftareab, &
+                          fcancmx,  litrmass, rmatctem, pftareab, &
                           il1,      il2,       ig,      icc, &
                           ilg,     sort, nol2pfts,       ic, &
                           grclarea,    thice,   popdin, lucemcom, &
@@ -12,8 +12,8 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
                           blcaemls, ltrcemls, burnfrac, probfire, &
                           emit_co2, emit_co,  emit_ch4, emit_nmhc, &
                           emit_h2,  emit_nox, emit_n2o, emit_pm25, &
-                          emit_tpm, emit_tc,  emit_oc,  emit_bc, &
-			  fiengat, burnarea)
+                          emit_tpm, emit_tc, emit_bc, emit_oc, emit_so2 &
+                          fiengat, burnarea)
 
   !    b ------------------outputs above this line ----------------------
   !
@@ -199,7 +199,7 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
   real, intent(out)  :: emit_tc(ilg)   !<
   real, intent(out)  :: emit_bc(ilg)   !< fire emissions of BC \f$[g]\f$
   real, intent(out)  :: emit_oc(ilg)   !< fire emissions of OC \f$[g]\f$
-  real, intent(out)  :: emit_bc(ilg)   !< fire emissions of SO2 \f$[g]\f$
+  real, intent(out)  :: emit_so2(ilg)  !< fire emissions of SO2 \f$[g]\f$
   real, intent(out)  :: fiengat(ilg)   !< fire plume energy using CFFEPS method \f$[J]\f$
   real, intent(out)  :: burnarea(ilg)  !< total area burned due to fire\f$[km^2]\f$
   !

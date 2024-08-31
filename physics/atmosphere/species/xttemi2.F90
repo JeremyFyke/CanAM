@@ -22,13 +22,10 @@ subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, zair, &
   type(phys_arrays_type), intent(inout) :: pa
   !
   real, intent(in) :: ztmst
-  real, intent(in), dimension(ilg) :: fienrow      !< Fire energy \f$[J]\f$
-  real, intent(in), dimension(ilg) :: fabrow       !< Fire area burned \f$[km^2]\f$
   real, intent(in), dimension(ilg) :: pressg       !< Surface pressure \f$[Pa]\f$
   real, intent(in), dimension(ilg,ilev)   :: throw !< Physics internal field for temperature \f$[K]\f$
   real, intent(in), dimension(ilg,ilev)   :: dshj  !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev)   :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
-  real, intent(in), dimension(ilg,ilev)   :: gp    !< geopotential height\f$[m^2/s^2]\f$
   real, intent(in), dimension(ilg,ilev)   :: ph    !< pressure \f$[hPa]\f$
   real, intent(in), dimension(ilg,ilev)   :: zh    !< height above ground \f$[m]\f$
   real, intent(in), dimension(ilg,ilev)   :: zf    !< Variable description\f$[units]\f$
@@ -210,6 +207,7 @@ subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, zair, &
                                + pa%sshirow(il1:il2) & ! anthro shipping (SO2)
                                + pa%ssavrow(il1:il2) & ! sava, peat, agri burning (SO2)
                                ) * fso2
+    end if
 
   else ! old emission sectors
     
@@ -376,13 +374,13 @@ subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, zair, &
   
   ! injection height from CFFEPS plume rise algorithm
   if (phys_options%cffeps_plume) then
-    call plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
-	                   il1,il2,ilg,ilev,ntrac,zfire,pltop,zh,ph,shj)	
+    call plumeheight(x2demisf,pa%fienrow,pa%fabrow,throw,pressg, &
+                     il1,il2,ilg,ilev,ntrac,zfire,pltop,zh,ph,shj)
     do l = 1,ilev
       do il = il1,il2
         do n = 1,ntrac
-	        xemis(il,l,n) = xemis(il,l,n) + zfire(il,l,n)
-	      end do
+          xemis(il,l,n) = xemis(il,l,n) + zfire(il,l,n)
+        end do
       end do
     end do
 
@@ -430,7 +428,7 @@ subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, zair, &
         end do
       end do
     end do
-  
+  end if 
   
   !
   return

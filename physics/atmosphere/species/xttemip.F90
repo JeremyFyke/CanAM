@@ -31,7 +31,6 @@ subroutine xttemip(pa,xemis,                    &
   !
   real, intent(in), dimension(levair) :: zair     !< Reference heights for aircraft emissions \f$[m]\f$
   real, intent(in), dimension(ilg) :: pressg      !< Surface pressure \f$[Pa]\f$
-  real, intent(in), dimension(ilg,ilev)  :: dshj  !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
   real, intent(in) :: ztmst
   !
   type(phys_arrays_type), intent(inout) :: pa
@@ -39,7 +38,6 @@ subroutine xttemip(pa,xemis,                    &
   real, intent(in), dimension(ilg,ilev)    :: throw !< Physics internal field for temperature \f$[K]\f$
   real, intent(in), dimension(ilg,ilev)    :: dshj  !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev)    :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
-  real, intent(in), dimension(ilg,ilev)    :: gp    !< geopotential height\f$[m^2/s^2]\f$
   real, intent(in), dimension(ilg,ilev)    :: ph    !< pressure \f$[hPa]\f$
   real, intent(in), dimension(ilg,ilev)    :: zh    !< height above ground \f$[m]\f$
   real, intent(in), dimension(ilg,ilev)    :: zf    !< Variable description\f$[units]\f$

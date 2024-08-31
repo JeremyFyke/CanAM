@@ -12,7 +12,7 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
                           blcaemls, ltrcemls, burnfrac, probfire, &
                           emit_co2, emit_co,  emit_ch4, emit_nmhc, &
                           emit_h2,  emit_nox, emit_n2o, emit_pm25, &
-                          emit_tpm, emit_tc, emit_bc, emit_oc, emit_so2 &
+                          emit_tpm, emit_tc, emit_bc, emit_oc, emit_so2, &
                           fiengat, burnarea)
 
   !    b ------------------outputs above this line ----------------------

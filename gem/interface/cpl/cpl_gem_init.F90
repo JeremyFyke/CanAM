@@ -5,7 +5,7 @@
 !
  integer function cpl_gem_init (F_path_S, F_print_L, F_unout, F_dateo, F_dt,   &
                                 F_ni, F_nj, F_phy_gni, F_phy_gnj, F_nk,        &
-                                F_phy_i0, F_phy_j0,                            &
+                                F_phy_i0, F_phy_j0, phy_lcl_gid, phy_glb_gid,  &
                                 F_biogeochem_l, F_river_routing_l, F_cplocn_l)
    use cpl_gem_vars
    use wb_itf_mod,       only: WB_OK, wb_get
@@ -23,11 +23,12 @@
    logical, intent(in)          :: F_print_L
    integer, intent(in)          :: F_dateo, F_unout, F_nk, F_ni, F_nj, &
                                    F_phy_gni, F_phy_gnj, F_phy_i0, F_phy_j0
+   integer, intent(in)          :: phy_lcl_gid, phy_glb_gid
    logical, intent(in)          :: F_biogeochem_l, F_river_routing_l, F_cplocn_l
    real   , intent(in)          :: F_dt
 
    ! LOCAL
-   integer :: phy_lcl_gid, phy_glb_gid, p_lcl_i0, p_lcl_j0, p_lni, p_lnj
+   integer :: p_lcl_i0, p_lcl_j0, p_lni, p_lnj
    integer :: istat
    integer :: nvars
    integer, parameter :: maxvars = 20
@@ -51,13 +52,6 @@
    cpl_phy_gni = F_phy_gni; cpl_phy_gnj  = F_phy_gnj
    cpl_lcl_i0  = F_phy_i0 ; cpl_lcl_j0   = F_phy_j0
 
-   istat = WB_OK
-   istat = min(wb_get('model/pe_color', cpl_ptopo_color), istat)
-   istat = min(wb_get('model/Hgrid/is_yinyang', Grd_yinyang_L), istat)
-   istat = min(hgrid_wb_get('model/Hgrid/lclphy', phy_lcl_gid), istat)
-   istat = min(hgrid_wb_get('model/Hgrid/glbphy', phy_glb_gid), istat)
-   if (istat /= WB_OK) return
-
    call rpn_comm_rank(RPN_COMM_GRID, cpl_myproc, istat)
    call rpn_comm_size(RPN_COMM_GRID, cpl_numproc, istat)
 
@@ -66,7 +60,6 @@
    CPL_VAR(ind_flnd, 'FLNDROW', 'FLND', 'Land mask')
    CPL_VAR(ind_flku, 'FLKUROW', 'FLKU', 'Unresolved Lake Fraction')
    CPL_VAR(ind_flkr, 'FLKRROW', 'FLKR', 'Resolved Lake Fraction')
-   CPL_VAR(ind_gmsk, 'GRDMASK', 'GMSK', 'Grid Mask')
    cpl_init_nvars = nvars
    ! Allocate memory space for the 2D coupler_in array
    allocate(cpl_init_bus_names(cpl_init_nvars), cpl_init_xch_names(cpl_init_nvars))
@@ -167,6 +160,16 @@
                          basepntr, cpl_window, istat)
    call c_f_pointer(basepntr, cpl_comm_data, shape=[cpl_phy_lni * cpl_phy_lnj] )
    cpl_comm_data = 0.0
+
+   if (.not. F_cplocn_l) then
+      cpl_gem_init = 1
+      return
+   end if
+
+   istat = WB_OK
+   istat = min(wb_get('model/pe_color', cpl_ptopo_color), istat)
+   istat = min(wb_get('model/Hgrid/is_yinyang', Grd_yinyang_L), istat)
+   if (istat /= WB_OK) return
 
    cpl_gem_init = 1
 

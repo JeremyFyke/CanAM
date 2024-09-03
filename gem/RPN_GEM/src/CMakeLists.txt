@@ -1,12 +1,12 @@
-set(WITH_SYSTEM_RPN FALSE CACHE BOOL "Control whether to use installed RPN-SI libs")
-if ($ENV{WITH_SYSTEM_RPN})
-  message(STATUS "(EC) Using RPN-SI installed libraries = $ENV{WITH_SYSTEM_RPN}")
+if(DEFINED ENV{WITH_SYSTEM_RPN})
+  set(WITH_SYSTEM_RPN $ENV{WITH_SYSTEM_RPN} CACHE BOOL "Control whether to use installed RPN-SI libs")
 else()
-  message(STATUS "(EC) Using RPN-SI installed libraries = ${WITH_SYSTEM_RPN}")
+  set(WITH_SYSTEM_RPN FALSE CACHE BOOL "Control whether to use installed RPN-SI libs")
 endif()
+message(STATUS "(EC) Using RPN-SI installed libraries = ${WITH_SYSTEM_RPN}")
 
 # Use installed RPN libraries (WITH_SYSTEM_RPN=TRUE)
-if ((WITH_SYSTEM_RPN) OR (CACHE WITH_SYSTEM_RPN) OR ($ENV{WITH_SYSTEM_RPN}))
+if(WITH_SYSTEM_RPN)
   find_package(rmn ${rmn_REQ_VERSION} COMPONENTS static REQUIRED)
   find_package(tdpack ${tdpack_REQ_VERSION} COMPONENTS static REQUIRED)
   find_package(rpncomm ${rpncomm_REQ_VERSION} REQUIRED)
@@ -57,7 +57,7 @@ endif()
 add_subdirectory(gem gem)
 
 # Add those tools only for external users, or if WITH_SYSTEM_RPN is FALSE
-if ((NOT DEFINED ENV{EC_ARCH} ) OR (NOT ((WITH_SYSTEM_RPN) OR (CACHE WITH_SYSTEM_RPN) OR ($ENV{WITH_SYSTEM_RPN}))))
+if((NOT DEFINED ENV{EC_ARCH}) OR (NOT WITH_SYSTEM_RPN))
   add_subdirectory(rpn-si/cclargs cclargs)
   add_subdirectory(rpn-si/fst-tools fst-tools)
   add_subdirectory(rpn-si/filetype filetype)
@@ -65,8 +65,11 @@ endif()
 
 # To be installed only with package
 install(DIRECTORY ../scripts/ DESTINATION scripts USE_SOURCE_PERMISSIONS PATTERN "rpy" EXCLUDE PATTERN "support" EXCLUDE)
-install(DIRECTORY ../share/gem-maestro/ DESTINATION share/gem-maestro USE_SOURCE_PERMISSIONS PATTERN "version.in" EXCLUDE)
 install(DIRECTORY ../share/configurations/ DESTINATION share/configurations USE_SOURCE_PERMISSIONS)
+
+if (EXISTS ${CMAKE_SOURCE_DIR}/share/gem-maestro)
+  install(DIRECTORY ../share/gem-maestro/ DESTINATION share/gem-maestro USE_SOURCE_PERMISSIONS PATTERN "version.in" EXCLUDE)
+endif()
 
 # Generate version specific nml
 install(CODE "
@@ -87,4 +90,4 @@ install(CODE "
      ")
 
 install(FILES "${CMAKE_SOURCE_DIR}/share/nml_ref/gem_settings.${GEM_VERSION}.ref" DESTINATION share/nml_ref)
-install(FILES "${CMAKE_SOURCE_DIR}/src/gemdyn/bin/gemdyn_nml_mkref" DESTINATION scripts)
+install(PROGRAMS "${CMAKE_SOURCE_DIR}/src/gemdyn/bin/gemdyn_nml_mkref" DESTINATION scripts)

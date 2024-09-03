@@ -19,9 +19,11 @@ ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml step/Step_dt=${CanAM_de
 # Set initial model run start datetime
 if [ -z ${COLDSTART_BUSPER} ] ; then
    run_start_yyyy=$((10#${run_start_time%%:*}))
+   agcm_init=1
 else
   # if initiating a cold-start with a BUSPER.tar, set the start year to one year prior
   run_start_yyyy=$(expr $((10#${run_start_year})) - 1 )
+  agcm_init=0
 fi
 run_start_yyyymm=$(printf "%04d%02d" ${run_start_yyyy} ${start_time##*:})
 CANAM_STRT_DT=$(echo ${run_start_yyyymm} | cut -c1-6)"01.000000"
@@ -35,6 +37,13 @@ else
 fi
 ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml canam_gem_cfgs/cplocn_l=${cpl_mode}
 
+if [[ "${CANAM_GEM_restart_file}" == "phy_fst_restart" ]] ; then
+   fst_restart_mode=.true.
+else
+   fst_restart_mode=.false.
+fi
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml canam_gem_cfgs/phy_fst_restart_l=${fst_restart_mode}
+
 ## set icsw/iclw (radiative transfer frequencies)
 ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml freq_cfgs/icsw=${icsw}
 ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml freq_cfgs/iclw=${iclw}
@@ -45,6 +54,7 @@ ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml freq_cfgs/ishf=${ishf}
 
 # Set phy_options over-rides
 ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml phys_options/use_gem=${use_gem}
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml phys_options/agcm_classic=${agcm_classic:-.false.}
 ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml phys_options/with_solvar=${with_solvar}
 ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml diag_switches/canam_mach=${canam_mach_l}
 ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml phys_options/pam=${pam:-.false.}
@@ -73,9 +83,13 @@ ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml em_scenario_cfgs/vtaufi
 ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml tracer_config/tr_monot=\'"${tr_monot}"\'
 ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml tracer_config/tr_massc=\'"${tr_massc}"\'
 ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml tracer_config/tr_hzd=${tr_hzd}
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml tracer_config/tr_min=${tr_min}
 ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml tracer_config/moistc=\'"${moistc}"\'
 ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml tracer_config/itrvarc=\'"${itrvarc}"\'
 ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml tracer_config/sref=${sref}
+
+# Spectral nudging configurations (if set)
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml spn/Spn_freq=${spn_freq:--1}
 
 eval $(${TASK_BIN}/rpy.nml_get -f ${TASK_WORK}/gem_settings.nml -n step Fcst_start_S -k)
 Fcst_start_S=${Fcst_start_S:-'0'}
@@ -83,7 +97,11 @@ start_dt=$(${TASK_BIN}/r.date -V ${SEQ_DATE} +${Fcst_start_S})
 GEMSET_STRT_DT=$(echo ${start_dt} | cut -c1-8)"."$(echo ${start_dt} | cut -c9-14)
 ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml step/Step_runstrt_S=\'${GEMSET_STRT_DT}\'
 
-cp ${TASK_WORK}/gem_settings.nml ${TASK_OUTPUT}/gem_settings.nml
+eval $(${TASK_BIN}/rpy.nml_get -f ${TASK_WORK}/gem_settings.nml -n phys_options agcm_classic -k)
+if [ "${agcm_classic}" == ".true." ] ; then
+# Append the CLASSIC settings file to the gem_settings namelist file
+  cat ${CANAM_classic_settings_template} >> ${TASK_WORK}/gem_settings.nml
+fi
 
 # Update the output setting (outcfg.out);
 # First get the length of model run in hours
@@ -94,21 +112,22 @@ if [[ $runlength == *D ]] ; then
 else
   runlength=${runlength%H}
 fi
-isbeg_hr=$(( isbeg / 3600 ))
-israd_hr=$(( israd / 3600 ))
-issp_hr=$(( issp / 3600 ))
-if [[ $isgg -lt $isbeg ]] ; then
-  outfreq=${issp_hr}
-else
-  outfreq=${isbeg_hr}
-fi
-runlength_m1=$(( runlength - issp_hr ))
-sed -i 's/laststep_m1/'"${runlength_m1}"'/g' ${TASK_WORK}/outcfg.out
 sed -i 's/laststep/'"${runlength}"'/g' ${TASK_WORK}/outcfg.out
 sed -i 's/outfreq/'"${outfreq}"'/g' ${TASK_WORK}/outcfg.out
 sed -i 's/isbeg_hr/'"${isbeg_hr}"'/g' ${TASK_WORK}/outcfg.out
 sed -i 's/israd_hr/'"${israd_hr}"'/g' ${TASK_WORK}/outcfg.out
 
+#Output precision for all variable (except for those defined in Out_xnbits_s).
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml out/Out3_nbitg=${gem_output_nbitg:-16}
+# Set the model output frequency
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml out/Out3_close_interval_S=\'${outfreq}h\'
+# Break the "Sortie" post-processing task into 12 chunks of the first 360 days of model run,
+# such that post-processing of the last 5 days last quickly enough for the "model_restart" task
+# to run and initiate the next cycle.
+sortie_int=$(( (360*24) / (12*outfreq) ))
+${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml out/Out3_postproc_fact=${sortie_int}
+
+cp ${TASK_WORK}/gem_settings.nml ${TASK_OUTPUT}/gem_settings.nml
 cp ${TASK_WORK}/outcfg.out ${TASK_OUTPUT}/outcfg.out
 
 # Extract the fields for initial condition from the restart file into MODEL_ANALYSIS file (init.fst)
@@ -128,90 +147,46 @@ if [ -L ${TASK_INPUT}/canam_gem_analysis_file ]; then
 
 fi
 
-# Create the 'extra_input' directory to contain additional forcing data such as the CTEM input fields,
-# solar variability data and radiative forcing data (albedo, stratospheric aerosol optics, etc.)
-# This directory needs to be created whether or not these files are actually present.
+CANAM_SRC_ROOT=$CANESM_SRC_ROOT/CanAM
+config=${CANESM_mode}
+gemdyn_init_file=${COLDSTART_INPUT}
+
+##*** Prepare the Physics analysis, transient and climatological input ***
+phys_forcing_dir=${TASK_OUTPUT}/extra_input
 mkdir ${TASK_OUTPUT}/extra_input
 
-yyyy=$(echo ${SEQ_SHORT_DATE} | cut -c1-4)
+job_start_year=$(echo ${SEQ_SHORT_DATE} | cut -c1-4)
+job_start_year=$((10#${job_start_year}))
+job_start_month=$(echo ${SEQ_SHORT_DATE} | cut -c5-6)
+job_start_day=$(echo ${SEQ_SHORT_DATE} | cut -c7-8)
 
-# Prepare the Physics analysis input by combining the transient data and AMIP data
-source forcings_prep.sh
-mv canam_gem_forcings.fst ${TASK_OUTPUT}/extra_input/canam_gem_forcings.fst
+run_start_date=$(printf "%04d%02d%02d" ${run_start_year} ${run_start_month} ${run_start_day})
+job_start_date=$(echo ${SEQ_SHORT_DATE} | cut -c1-8)
 
-# Prepare Land cover input fields
-if [ $((10#$lndcvrmod)) == 12345  ] || [ ${run_start_year} == ${yyyy} ] || [[ "${CANAM_GEM_restart_file}" == "phy_fst_restart" ]] ; then
-  source lndcvr_prep.sh
-  cp lndcvr_file.fst ${TASK_OUTPUT}/extra_input/
-fi
+source $CANAM_SRC_ROOT/scripts/gem_prep_physics_forcings.sh
 
-if [ -L ${TASK_INPUT}/canam_gem_albtab_file ]; then
-    ln -s ${TASK_INPUT}/canam_gem_albtab_file ${TASK_OUTPUT}/extra_input/albtab.fst
-fi
+mv analysis.fst ${TASK_OUTPUT}/analysis.fst
 
-if [ -L ${TASK_INPUT}/canam_gem_varsolar_file ]; then
-    ln -s ${TASK_INPUT}/canam_gem_varsolar_file ${TASK_OUTPUT}/extra_input/varsolar.fst
-fi
-
-# Prepare PLA/PAM input files
-if [ -L ${TASK_INPUT}/pam_data_dir ]; then
-   ln -s ${TASK_INPUT}/pam_data_dir/coagdat.001 ${TASK_OUTPUT}/extra_input/COAGDAT
-   ln -s ${TASK_INPUT}/pam_data_dir/ssdat.001 ${TASK_OUTPUT}/extra_input/SSDAT
-   ln -s ${TASK_INPUT}/pam_data_dir/actdat1.001 ${TASK_OUTPUT}/extra_input/ACTDAT1
-fi
-
-# Prepare Lake nudging input files
-if [ ${relax_lake} -gt 0 ] || [ ${lake_param} -gt 0 ] ; then
-  source ${TASK_BIN}/lkn_prep_script
-  mv lkn_data_file ${TASK_OUTPUT}/extra_input/
-fi
-
-${TASK_BIN}/editfst -s ${CANAM_GEM_ipemi_file} -d ${TASK_OUTPUT}/analysis.fst -i << EOF
- desire(-1,['SPOT','ST01','ST02','ST03','ST04','ST06'])
- desire(-1,['ST13','ST14','ST15','ST16','ST17'])
- desire(-1,['ESCV','EHCV','ESEV','EHEV'])
- desire(-1,['^^','>>','^>'])
- end
-EOF
-
-# Add the Physics restart file to the "ANALYSIS" input, if using native GEM-format restart file
-if [[ "${CANAM_GEM_restart_file}" == "phy_fst_restart" ]] ; then
-  if [[ -e ${CANAM_GEM_phy_restart} ]] ; then
-     ${TASK_BIN}/editfst -s ${CANAM_GEM_phy_restart} -d ${TASK_OUTPUT}/analysis.fst -i 0
-  fi
-fi
-
-# Prepare the "CLIMATO" file containing needed climatological input for CanAM-GEM
-#First extract the needed contents from the IPEMI file
-${TASK_BIN}/editfst -s ${CANAM_GEM_ipemi_file} -d ${TASK_OUTPUT}/canam_gem_climato.fst -i << EOF
- desire(-1,['DMSL','EDML','OSTL','UZ0L','PDSL','FWAL','FAIR'])
- desire(-1,['^^','>>','^>'])
- end
-EOF
-
-#Then extract other climatologies from the old (T63-resolution) "CLIM" file
-${TASK_BIN}/editfst -s ${CANAM_GEM_clim_file} -d ${TASK_OUTPUT}/canam_gem_climato.fst -i << EOF
- desire(-1,['TROL','LGT1'])
- desire(-1,['H2OL','HNOL','NH3L','NH4L','NO3L','O3L','OHL','O3CL'])
- desire(-1,['^^','>>','^>','!!'])
- end
-EOF
+mv canam_gem_climato.fst ${TASK_OUTPUT}/canam_gem_climato.fst
 
 # Prepare lateral boundary conditions for RCM
 if [ -L ${TASK_INPUT}/canam_gem_bc_dir ]; then
    mkdir -p ${TASK_OUTPUT}/gem_inrep
    
+   modelyear=${job_start_year}
    start_month=$((10#${RUNCYCLE_start_month}))
    stop_month=$((10#${RUNCYCLE_stop_month}))
    for mnt_c in $(seq ${start_month} $(( stop_month + 1 ))) ; do
       if [ ${mnt_c} -gt 12 ] ; then
          mnt=$(( mnt_c % 12 ))
-         yyyy=$(( yyyy + 1 ))
+         yyyy=$(( modelyear + 1 ))
       else
          mnt=${mnt_c}
+         yyyy=${modelyear}
       fi
       # Get the last day of the month (First day of the month + 1 month - 1 day)
-      mnt_end=$(date -d "$mnt/1 + 1 month - 1 day" "+%d")
+      # Add 2023 to ensure no-leap year calendar
+      mnt_end=$(date -d "2023/$mnt/1 + 1 month - 1 day" "+%d")
       yyyymm=$(printf "%04d%02d" ${yyyy} ${mnt})
 
       # GEM setup requires the boundary condition input for the next Fcst_nesdt after last day of RUNCYCLE

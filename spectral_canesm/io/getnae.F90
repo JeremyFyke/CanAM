@@ -45,8 +45,8 @@ subroutine getnae(nf,escvpak,ehcvpak,esevpak,ehevpak, &
   rewind nf
   !
   call getggbx(escvpak,nc4to8("ESCV"),nf,nlon,nlat,0,1)
-  call getggbx(ehcvpak,nc4to8("EHCV"),nf,nlon,nlat,0,1)
   call getggbx(esevpak,nc4to8("ESEV"),nf,nlon,nlat,0,1)
+  call getggbx(ehcvpak,nc4to8("EHCV"),nf,nlon,nlat,0,1)
   call getggbx(ehevpak,nc4to8("EHEV"),nf,nlon,nlat,0,1)
   !
   return

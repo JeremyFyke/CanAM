@@ -482,7 +482,7 @@
    if (relax_ocn == 1) then
 !  get the reference data at this time.
       if (mynode == 0) print *, 'read SST' // str, iymdh0_ocn
-      call getggbx(ref_sst(1, irx), nc4to8(" SST"), &
+      call getggbx(ref_sst(:, irx), nc4to8(" SST"), &
                    -iorelax_sst, lonsl+1, nlat, iymdh0_ocn, -1)
 !  use 1958-1962 climatology for years before 1958 (labeled as year 1957)
       if (iyr0 < 1958) then
@@ -492,7 +492,7 @@
       end if
 
       if (mynode == 0) print *, 'read SICN' // str, iymdh0_ocn_sicn
-      call getggbx(ref_sicn(1, irx), nc4to8("SICN"), &
+      call getggbx(ref_sicn(:, irx), nc4to8("SICN"), &
                    -iorelax_sicn, lonsl+1, nlat, iymdh0_ocn_sicn, -1)
 !  re-use year 1948 for earlier years
       if (iyr0 < 1948) then
@@ -501,7 +501,7 @@
          iymdh0_ocn_sic = iymdh0_ocn/100
       end if
       if (mynode == 0) print *, 'read SIC' // str, iymdh0_ocn_sic
-      call getggbx(ref_sic(1, irx), nc4to8(" SIC"), &
+      call getggbx(ref_sic(:, irx), nc4to8(" SIC"), &
                    -iorelax_sic, lonsl+1, nlat, iymdh0_ocn_sic, -1)
    end if ! relax_ocn
 
@@ -588,7 +588,7 @@
       if (iyr0 >= 1958) then
 !  soit data are available only from 1958...
          if (mynode == 0) print *, 'read SOIT', iymdh0_lnd
-         call getggbx(ref_tg1(1,irx), nc4to8("SOIT"), &
+         call getggbx(ref_tg1(:,irx), nc4to8("SOIT"), &
                       -iorelax_tg1, lonsl+1, nlat, iymdh0_lnd, 0)
       else
          if (mynode == 0) print *, 'set SOIT=1e38'
@@ -602,7 +602,7 @@
       if (iyr0 >= 1958) then
 !  soim data are available only from 1958...
          if (mynode == 0) print *, 'read SOIM', iymdh0_lnd
-         call getggbx(ref_wg1(1, irx), nc4to8("SOIM"), &
+         call getggbx(ref_wg1(:, irx), nc4to8("SOIM"), &
                       -iorelax_wg1, lonsl+1, nlat, iymdh0_lnd, 0)
       else
          if (mynode == 0) print *, 'set SOIM=1e38'
@@ -639,13 +639,13 @@
 
    if (relax_tg1_bc == 1) then
       if (mynode == 0) print *, 'iymdh0_lnd_clm TTG' // str // '=', iymdh0_lnd_clm
-      call getggbx(rec_tg1(1, irx), nc4to8("TTG1"), &
+      call getggbx(rec_tg1(:, irx), nc4to8("TTG1"), &
                    -iorelax_tgrd, lonsl+1, nlat, iymdh0_lnd_clm, -1)
    end if ! relax_tg1_bc
 
    if (relax_wg1_bc == 1) then
       if (mynode == 0)print *, 'iymdh0_lnd_clm TWG' // str // '=', iymdh0_lnd_clm
-      call getggbx(rec_wg1(1, irx), nc4to8("TWG1"), &
+      call getggbx(rec_wg1(:, irx), nc4to8("TWG1"), &
                    -iorelax_tgrd, lonsl+1, nlat, iymdh0_lnd_clm, -1)
    end if ! relax_wg1_bc
 

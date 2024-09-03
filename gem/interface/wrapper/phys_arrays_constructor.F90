@@ -46,36 +46,48 @@
     ! Special treatment for the stratospheric aerosol fields
     if (options%explvol .and. ivtau == 2) then
        nullify(pa%sw_ext_sa_rol)
-       pa%sw_ext_sa_rol(1:ilg, 1:levsa, 1:nbs) => p(n_swe1_rol:)
+       pa%sw_ext_sa_rol(1:ilg, 1:levsa, 1:nbs) => p(n_sw_ext_sa_rol:)
        nullify(pa%sw_ssa_sa_rol)
-       pa%sw_ssa_sa_rol(1:ilg, 1:levsa, 1:nbs) => p(n_sws1_rol:)
+       pa%sw_ssa_sa_rol(1:ilg, 1:levsa, 1:nbs) => p(n_sw_ssa_sa_rol:)
        nullify(pa%sw_g_sa_rol)
-       pa%sw_g_sa_rol(1:ilg, 1:levsa, 1:nbs) => p(n_swg1_rol:)
+       pa%sw_g_sa_rol(1:ilg, 1:levsa, 1:nbs) => p(n_sw_g_sa_rol:)
 !       
        nullify(pa%lw_ext_sa_rol)
-       pa%lw_ext_sa_rol(1:ilg, 1:levsa, 1:nbl) => p(n_lwe1_rol:)
+       pa%lw_ext_sa_rol(1:ilg, 1:levsa, 1:nbl) => p(n_lw_ext_sa_rol:)
        nullify(pa%lw_ssa_sa_rol)
-       pa%lw_ssa_sa_rol(1:ilg, 1:levsa, 1:nbl) => p(n_lws1_rol:)
+       pa%lw_ssa_sa_rol(1:ilg, 1:levsa, 1:nbl) => p(n_lw_ssa_sa_rol:)
        
        ! ROL fields
        nullify(pa%sw_ext_sa_row)
-       pa%sw_ext_sa_row(1:ilg, 1:levsa, 1:nbs) => p(n_sle1_row:)
+       pa%sw_ext_sa_row(1:ilg, 1:levsa, 1:nbs) => p(n_sw_ext_sa_row:)
        nullify(pa%sw_ssa_sa_row)
-       pa%sw_ssa_sa_row(1:ilg, 1:levsa, 1:nbs) => p(n_sls1_row:)
+       pa%sw_ssa_sa_row(1:ilg, 1:levsa, 1:nbs) => p(n_sw_ssa_sa_row:)
        nullify(pa%sw_g_sa_row)
-       pa%sw_g_sa_row(1:ilg, 1:levsa, 1:nbs) => p(n_slg1_row:)
+       pa%sw_g_sa_row(1:ilg, 1:levsa, 1:nbs) => p(n_sw_g_sa_row:)
 !       
        nullify(pa%lw_ext_sa_row)
-       pa%lw_ext_sa_row(1:ilg, 1:levsa, 1:nbl) => p(n_lle1_row:)
+       pa%lw_ext_sa_row(1:ilg, 1:levsa, 1:nbl) => p(n_lw_ext_sa_row:)
        nullify(pa%lw_ssa_sa_row)
-       pa%lw_ssa_sa_row(1:ilg, 1:levsa, 1:nbl) => p(n_lls1_row:)
-     end if
+       pa%lw_ssa_sa_row(1:ilg, 1:levsa, 1:nbl) => p(n_lw_ssa_sa_row:)
+    end if
 
-     ! Temporary work-aeound for extraneous lake temperature levels (TLAK)
-     nullify(pa%tlakrow)
-     pa%tlakrow(1:ilg, 1:nlklm) => p(n_tlakrow1:)
+    ! Special treatment for large CLASSIC arrays
+    if (options%agcm_classic) then
+       nullify(pa%litrmassrot)
+       pa%litrmassrot(1:ilg, 1:ntld, 1:ictemp2, 1:ignd) => p(n_litrmassrot:)
+       nullify(pa%soilcmasrot)
+       pa%soilcmasrot(1:ilg, 1:ntld, 1:ictemp2, 1:ignd) => p(n_soilcmasrot:)
+       nullify(pa%tracLitrMassrot)
+       pa%tracLitrMassrot(1:ilg, 1:ntld, 1:ictemp2, 1:ignd)  => p(n_tracLitrMassrot:)
+       nullify(pa%tracSoilCMassrot)
+       pa%tracSoilCMassrot(1:ilg, 1:ntld, 1:ictemp2, 1:ignd) => p(n_tracSoilCMassrot:)
+    end if
      
-     return
+    ! Temporary work-around for extraneous lake temperature levels (TLAK)
+    nullify(pa%tlakrow)
+    pa%tlakrow(1:ilg, 1:nlklm) => p(n_tlakrow:)
+     
+    return
   end subroutine phys_arrays_constructor
 
  end module phys_arrays_constructor_mod

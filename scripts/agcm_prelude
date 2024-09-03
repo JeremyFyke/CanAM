@@ -1,0 +1,87 @@
+#!/bin/bash
+set -e
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# Setup CanAM-GEM for a simulation
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# Check required input variables
+#-------------------------------
+is_defined $tmp_rundir                  || { >&2 echo "tmp_rundir must be defined!"; exit 1; }
+is_defined $tmp_workspace               || { >&2 echo "tmp_workspace must be defined!"; exit 1; }
+is_defined $EXEC_STORAGE_DIR            || { >&2 echo "EXEC_STORAGE_DIR must be defined!"; exit 1; }
+is_defined $GEM_CONFIG_FILES            || { >&2 echo "GEM_CONFIG_FILES must be defined!"; exit 1; }
+is_defined $GEM_GEOPHY_FILE             || { >&2 echo "GEM_GEOPHY_FILE must be defined!"; exit 1; }
+is_defined $WRK_DIR                     || { >&2 echo "WRK_DIR must be defined!"; exit 1; }
+is_defined $GEM_EXEC                    || { >&2 echo "GEM_EXEC must be defined!"; exit 1; }
+is_defined $GEM_NPEX                    || { >&2 echo "GEM_NPEX must be defined!"; exit 1; }
+is_defined $GEM_NPEY                    || { >&2 echo "GEM_NPEY must be defined!"; exit 1; }
+is_defined $GEM_NGRIDS                  || { >&2 echo "GEM_NGRIDS must be defined!"; exit 1; }
+is_defined $runid                       || { >&2 echo "runid must be defined!"; exit 1; }
+is_defined $uxxx                        || { >&2 echo "uxxx (model file prefix) must be defined!"; exit 1;}
+is_defined $input_rs_date_string        || { >&2 echo "input_rs_date_string must be defined!"; exit 1; }
+is_defined $CANESM_SRC_ROOT             || { >&2 echo "CANESM_SRC_ROOT must be defined!"; exit 1; }
+is_defined $CANAM_GEM_CONSTANT_FILE     || { >&2 echo "CANAM_GEM_CONSTANT_FILE must be defined!"; exit 1; }
+is_on_path editfst                      || { >&2 echo "editfst must be on your PATH!"; exit 1; }
+is_on_path access                       || { >&2 echo "access must be on your PATH!"; exit 1; }
+
+CANAM_SRC_ROOT=$CANESM_SRC_ROOT/CanAM
+
+# get gem executable
+#--------------------
+cp ${EXEC_STORAGE_DIR}/${GEM_EXEC} $tmp_workspace/
+
+# Setup file structure
+#----------------------
+gem_input_dir=${tmp_rundir}/input
+gem_output_dir=${tmp_rundir}/output
+gem_config_dir=${tmp_workspace}/cfg_0000
+mkdir -p ${gem_output_dir}/cfg_0000
+mkdir -p ${gem_input_dir}/cfg_0000
+mkdir -p ${gem_config_dir}
+
+# Restart file
+#--------------
+agcm_input_rs=${uxxx}_${runid}_${input_rs_date_string}_agcmrs
+access $agcm_input_rs $agcm_input_rs nocp=off
+source $CANAM_SRC_ROOT/scripts/gem_prep_restart.sh
+
+# Setup additional inputs
+#------------------------
+
+# get and prep forcing files
+phys_forcing_dir=$gem_input_dir/cfg_0000/MODEL_INPUT
+mkdir -p $phys_forcing_dir
+
+source $CANAM_SRC_ROOT/scripts/gem_prep_physics_forcings.sh
+
+analysis_target=${gem_input_dir}/cfg_0000/ANALYSIS
+ln -s $(pwd)/analysis.fst $analysis_target
+
+# get the climatology file
+clim_target=${gem_input_dir}/cfg_0000/CLIMATO
+ln -s $(pwd)/canam_gem_climato.fst $clim_target
+
+# get the GEOPHY file (defines land mask)
+mkdir -p $gem_input_dir/cfg_0000/GEOPHY
+cp $GEM_GEOPHY_FILE $gem_input_dir/cfg_0000/GEOPHY/Gem_geophy.fst
+
+# get the constants file
+# TODO: should we be getting these from an input file?
+constant_target=${gem_input_dir}/cfg_0000/constantes
+ln -s $CANAM_GEM_CONSTANT_FILE $constant_target
+
+# get CanAM-GEM config files
+for fl in $GEM_CONFIG_FILES; do
+    cp ${WRK_DIR}/config/namelists/${fl} $gem_config_dir/
+done
+
+rm -f ${gem_input_dir}/cfg_0000/physics_input_table
+mv ${gem_config_dir}/physics_input_table_* ${gem_input_dir}/cfg_0000/physics_input_table
+
+
+# setup environment
+#-------------------
+# Gem input card
+export CCARD_ARGS="-dom_start 0 -dom_end 0 -dom_last 0 -npex $GEM_NPEX -npey $GEM_NPEY -ngrids $GEM_NGRIDS -smtdyn 0 -smtphy 0 -along_Y .true. -input $gem_input_dir -output $gem_output_dir"
+
+# Gem mpi tasks
+CANAMGEM_MPI_TASKS=$(( GEM_NPEX * GEM_NPEY * GEM_NGRIDS ))

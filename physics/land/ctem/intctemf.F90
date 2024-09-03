@@ -8,6 +8,10 @@ subroutine intctemf (curfrac,todfrac,fcanmx, &
   !     *                          fraction fields, from previous and next mid-month values.
   !
   implicit none
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer :: il !<
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   !
   !     * output fields:
   !
@@ -23,10 +27,6 @@ subroutine intctemf (curfrac,todfrac,fcanmx, &
   real, intent(in), dimension(ilg) :: soildpth !<
   integer, intent(in), dimension(4) :: nol2pfts !<
   !
-  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
-  integer :: il !<
-  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer :: i !<
   integer :: j !<
   integer :: m !<
@@ -56,11 +56,6 @@ subroutine intctemf (curfrac,todfrac,fcanmx, &
   !     * local data.
   !
   real, dimension(3) :: c_tmp_time !<
-  !
-  integer :: monthp1 !<
-  integer :: tmestmp1 !<
-  integer :: tmestmp2 !<
-  integer :: nint !<
   !-----------------------------------------------------------------------------
   !     * we have new and previous land cover we find the land
   !     * cover for the given day which we call curfrac (this is infact
@@ -143,4 +138,4 @@ subroutine intctemf (curfrac,todfrac,fcanmx, &
   end do
 
   return
-end
+end subroutine intctemf

@@ -145,6 +145,9 @@ module phy_options
    !# Height at which to compute anemomenter-level winds (m)
    real              :: zu = 10.0
 
+   ! Logical to indicate if to save Physics restart in standard RPN file
+   logical           :: phy_fst_restart_l = .false.
+
    ! * Ocean coupling options
    ! Logical to indicate if ocean coupling is enabled
    logical           :: cplocn_l = .true.
@@ -153,6 +156,7 @@ module phy_options
    ! Logical to indicate if the river routing option is enabled or not
    logical           :: river_routing_l = .false.
    namelist /canam_gem_cfgs/ run_start_s, zt, zu, &
+                             phy_fst_restart_l, &
                              cplocn_l, biogeochem_l, river_routing_l
 
  contains

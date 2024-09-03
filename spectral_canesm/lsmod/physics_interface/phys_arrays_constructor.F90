@@ -1,11 +1,14 @@
-!> Sets up the arrays in phys_arrays_vars. In the case of dynamically allocated arrays arrays are explicitly allocated.
+!> \file
+!> \brief Sets up the arrays in phys_arrays_vars. In the case of dynamically allocated arrays arrays are explicitly allocated.
 !! For static allocation, nothing is done.
+!!
+!! @author Andrew Shao and Deji Akingunola
+!
 
   subroutine phys_arrays_constructor( pa )
 ! Dimensions that are defined in other modules
-    use agcm_types_mod,  only : phys_arrays_type
-    use agcm_types_mod,  only : options => phys_options
-    use agcm_types_mod,  only : diag_options => phys_diag
+    use agcm_types_mod,  only : phys_arrays_type, options => phys_options, &
+                                diag_options => phys_diag
     use chem_params_mod, only : levssad, nlvarc, nchdg, nlso4, nsfcem, nvdep, &
                                 nwflx, nchl
     use compar,          only : kextt, isdust, isdiag, isdnum
@@ -39,10 +42,9 @@
 
   subroutine phys_arrays_destructor( pa )
 ! Dimensions that are defined in other modules
+    use agcm_types_mod,  only : phys_arrays_type, options => phys_options, &
+                                diag_options => phys_diag
     use sdparm,          only : isaint
-    use agcm_types_mod,  only : phys_arrays_type
-    use agcm_types_mod,  only : options => phys_options
-    use agcm_types_mod,  only : diag_options => phys_diag
     use em_scenarios_defs, only : ivtau
 
     implicit none

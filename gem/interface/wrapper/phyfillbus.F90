@@ -15,7 +15,7 @@
 !-------------------------------------- LICENCE END ---------------------------
 
 module phyfillbus
-   use, intrinsic :: iso_fortran_env, only: REAL64, INT64
+   use, intrinsic :: iso_fortran_env, only: REAL64, REAL32, INT64
    use clib_itf_mod, only: clib_tolower, clib_toupper
    use phygridmap, only: phy_lcl_ni, phy_lcl_nj, phy_lcl_i0, phy_lcl_in, phy_lcl_j0, phy_lcl_jn, phydim_nk
    use phyfold, only: phyfoldmeta1, phyfold1
@@ -42,8 +42,7 @@ function phyfillbus1(F_kount) result(F_istat)
 #include <rmnlib_basics.hf>
 
    integer, parameter :: MUST_INIT = 1
-   character(len=*), parameter :: FLD_INIT(5) = (/ &
-        'GRDMASK', &
+   character(len=*), parameter :: FLD_INIT(4) = (/ &
         'TDMASK ', &
         'DLAT   ', &
         'DLON   ', &
@@ -56,6 +55,8 @@ function phyfillbus1(F_kount) result(F_istat)
    integer :: iv, k0, istat, err, ijkmin(3), ijkmax(3)
    real, pointer :: src2d(:,:), src3d(:,:,:)
    real, pointer :: src2d1(:,:), src3d1(:,:,:)
+   real(kind=REAL64), pointer :: src2d_8(:,:)
+   real(kind=REAL32), dimension(phy_lcl_ni, phy_lcl_nj), target :: src2d_4
    !     ---------------------------------------------------------------
    F_istat = RMN_ERR
 
@@ -78,6 +79,16 @@ function phyfillbus1(F_kount) result(F_istat)
             istat = RMN_ERR
          endif
       enddo
+      nullify(src2d_8)
+      istat = min(gmm_get("GRDMASK", src2d_8, gmeta), istat)
+      if (associated(src2d_8)) then
+         src2d_4(1:,1:) = real(src2d_8(phy_lcl_i0:phy_lcl_in,phy_lcl_j0:phy_lcl_jn), kind=REAL32)
+         src2d1(1:,1:) => src2d_4(1:,1:)
+         istat = min(phyfold1(src2d1, "GRDMASK", 'P', ijkmin, ijkmax), istat)
+      else
+         call msg(MSG_ERROR, '(phyfillbus) missing GMM var: GRDMASK')
+         istat = RMN_ERR
+      endif
       if (.not.GMM_IS_OK(istat)) then
          call msg(MSG_ERROR, '(phyfillbus) cannot access required initializations')
          return

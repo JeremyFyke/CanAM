@@ -334,7 +334,7 @@
   !-----------------------------------------------------------------------
   !     * abort if ipcp/=4 (new standard).
   !
-  if (ipcp /= 4) call xit('SURFACE', -1)
+  if (ipcp /= 4) call xit('SURFACE', -2)
   !
   !     * general calculations useful over both land and water.
   !
@@ -384,7 +384,7 @@
               .or. pa%csfbrot(il,mm,ib) < 0.0) then
             write(6,*) il,ib,pa%fsdbrot(il,mm,ib),pa%fsfbrot(il,mm,ib), &
                              pa%csdbrot(il,mm,ib),pa%csfbrot(il,mm,ib)
-            call xit('SURFACE', -1)
+            call xit('SURFACE', -3)
           end if
         end do
       end do

@@ -18,6 +18,7 @@ subroutine getcac2(eostpak,eostpal, &
   !     *                                eost (used to be done before
   !     *                                in getchem2).
   !
+  use mpi_info_mod, only : mynode
   use msizes, only: ilat
   implicit none
   integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
@@ -60,9 +61,6 @@ subroutine getcac2(eostpak,eostpal, &
   real :: w1
   real :: w2
   !
-  integer*4 :: mynode
-  !
-  common /mpinfo/ mynode
   !----------------------------------------------------------------------
   jour = mday
   jour1 = mday1

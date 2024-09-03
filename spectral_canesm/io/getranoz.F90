@@ -3,8 +3,8 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine getranoz(ozpak,ozpal,name,lo,levoz,nlon,nlat, &
-                    incd,irefyr,kount,ijpak,nuan)
+subroutine getranoz(ozpak, ozpal, name, lo, levoz, nlon, nlat, &
+                    incd, irefyr, kount, ijpak, nuan)
   !
   !     * april 17, 2015 - m.lazare.     cosmetic revision (same name kept)
   !     *                                to have "keeptim" common block
@@ -16,6 +16,7 @@ subroutine getranoz(ozpak,ozpal,name,lo,levoz,nlon,nlat, &
   !     *                            transient ozone. based on routine
   !     *                            getch developed by knut.
   !
+  use mpi_info_mod, only : mynode
   use msizes, only: ilat
   implicit none
   integer, intent(in) :: ijpak
@@ -50,9 +51,6 @@ subroutine getranoz(ozpak,ozpal,name,lo,levoz,nlon,nlat, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
 
-  !--- mynode used to control i/o to stdout
-  integer*4 :: mynode
-  common /mpinfo/ mynode
 
   !--- local
   integer :: ib2p

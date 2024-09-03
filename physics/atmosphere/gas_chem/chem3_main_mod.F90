@@ -30,6 +30,7 @@ contains
   use chem_params_mod, only : jpntjv, nsfcem, nvdep, nchdg, nchl, nwflx, jpnrks, &
                               vpavno, vpugc, vpbltz, vppi, vpcv, rc
   use phys_consts, only : grav, rgas, mma_g
+  use mpi_info_mod, only : mynode
 
   implicit none
 
@@ -70,10 +71,6 @@ contains
   real(kind=rc) :: qconst
   real(kind=rc) :: dtadv_rc
   real(kind=rc), parameter :: eps = 1.0e-35_rc
-
-  ! For debugging
-  integer*4 :: mynode
-  common /mpinfo/ mynode
 
 ! -----------------------------------------------------------------------------
 ! Convert water vapour from specific humidity to VMR

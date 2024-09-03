@@ -27,6 +27,7 @@ module cpl_itf
     use cancpl_gem,  only: cpl_cancpl_initiate_recv, cpl_cancpl_terminate_send
     use cpl_gem_mod, only: cpl_init_grid_params, cpl_get_gem_fld, rotate_wind
     use cpl_gem_mod, only: scatter_global_fld, get_var_index
+    use cpl_gem_mod, only: get_grid_mask
     use cpl_gem_vars,only: cpl_window, cpl_ocn_L, cpl_phy_lni, cpl_phy_lnj
     use cpl_gem_vars,only: cpl_send_nvars, cpl_send_vars, cpl_send_xch_names
     use cpl_gem_vars,only: cpl_recv_nvars, cpl_recv_vars, cpl_recv_xch_names
@@ -69,6 +70,7 @@ contains
       integer function cpl_init (F_path_S, F_print_L, F_unout, F_dateo, F_dt, &
                                  F_ni, F_nj, F_phy_gni, F_phy_gnj, F_nk,      &
                                  F_phy_i0, F_phy_j0, F_isbeg, F_cplocn_L,     &
+                                 phy_lcl_gid, phy_glb_gid,                    &
                                  F_earths_radius, F_biogeochem_l, F_river_routing_l)
 
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -88,16 +90,17 @@ contains
             integer, intent(in)          :: F_dateo, F_unout, F_nk, F_ni, F_nj, &
                                             F_phy_gni, F_phy_gnj, F_phy_i0, F_phy_j0
             integer, intent(in)          :: F_isbeg
+            integer, intent(in)          :: phy_lcl_gid, phy_glb_gid
             logical, intent(in)          :: F_biogeochem_l, F_river_routing_l, F_cplocn_L
             real   , intent(in)          :: F_dt, F_earths_radius
 
             ! LOCAL
             integer :: steps_between_coupling_cycles, ierr
-            real(kind=REAL32), dimension(F_phy_gni,    F_phy_gnj   *2) :: cell_area_glb
-            real(kind=REAL32), dimension(F_phy_gni,    F_phy_gnj   *2) :: center_lon_coord_glb
-            real(kind=REAL32), dimension(F_phy_gni,    F_phy_gnj   *2) :: center_lat_coord_glb
-            real(kind=REAL32), dimension(F_phy_gni+1, (F_phy_gnj+1)*2) :: corner_lon_coord_glb
-            real(kind=REAL32), dimension(F_phy_gni+1, (F_phy_gnj+1)*2) :: corner_lat_coord_glb
+            real(kind=REAL64), dimension(F_phy_gni,    F_phy_gnj   *2) :: cell_area_glb
+            real(kind=REAL64), dimension(F_phy_gni,    F_phy_gnj   *2) :: center_lon_coord_glb
+            real(kind=REAL64), dimension(F_phy_gni,    F_phy_gnj   *2) :: center_lat_coord_glb
+            real(kind=REAL64), dimension(F_phy_gni+1, (F_phy_gnj+1)*2) :: corner_lon_coord_glb
+            real(kind=REAL64), dimension(F_phy_gni+1, (F_phy_gnj+1)*2) :: corner_lat_coord_glb
 
             ! EXTERNAL FUNCTIONS
             integer, external :: cpl_gem_init
@@ -107,22 +110,23 @@ contains
             !~~~~~~~~~~~~~~~~~~~~~~~~~
             cpl_init = cpl_gem_init(F_path_S, F_print_L, F_unout, F_dateo, F_dt,   &
                                     F_ni, F_nj, F_phy_gni, F_phy_gnj, F_nk,        &
-                                    F_phy_i0, F_phy_j0,                            &
+                                    F_phy_i0, F_phy_j0, phy_lcl_gid, phy_glb_gid,  &
                                     F_biogeochem_l, F_river_routing_l, F_cplocn_L)
 
             gem_step = F_dt
             coupling_freq = F_isbeg
             steps_between_coupling_cycles = coupling_freq / gem_step
 
+            cpl_ocn_L = F_cplocn_L
+            if (.not. F_cplocn_L) return
+
             ! gather global coordinate info onto root tasks for Yin/Yang
-            call cpl_init_grid_params(center_lon_coord_glb = center_lon_coord_glb, &
+            call cpl_init_grid_params(phy_glb_gid,  &
+                                      center_lon_coord_glb = center_lon_coord_glb, &
                                       center_lat_coord_glb = center_lat_coord_glb, &
                                       corner_lon_coord_glb = corner_lon_coord_glb, &
                                       corner_lat_coord_glb = corner_lat_coord_glb, &
                                       cell_area_glb = cell_area_glb)
-
-            if (.not. F_cplocn_L) return
-            cpl_ocn_L = F_cplocn_L
 
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             ! Initialize CanCPL machinery
@@ -161,20 +165,20 @@ contains
             !   coupler that aren't available during the cpl_init
             !   call.
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            use cpl_gem_vars, only: ind_flkr, ind_flku, ind_flnd, ind_gmsk
+            use cpl_gem_vars, only: ind_flkr, ind_flku, ind_flnd
             implicit none
-            real, allocatable, dimension(:,:) :: global_fld
-            real, dimension(cpl_phy_lni, cpl_phy_lnj) :: local_fld
-
+            real(kind=REAL64), allocatable, dimension(:,:) :: global_fld
+            real(kind=REAL64), dimension(cpl_phy_lni, cpl_phy_lnj) :: grid_mask
+            real(kind=REAL32), dimension(cpl_phy_lni, cpl_phy_lnj) :: flno
             ! pull init fields into bus work space
             allocate(cpl_init_vars(cpl_phy_lni, cpl_phy_lnj, cpl_init_nvars))
             call cpl_bus_io("INIT")
 
             ! get a global version of the FLND
-            local_fld(:,:) = cpl_init_vars(:, :, ind_flnd) + & ! Land Fraction
-                             cpl_init_vars(:, :, ind_flkr) + & ! Resolved Lake Fraction
-                             cpl_init_vars(:, :, ind_flku)     ! Unresolved Lake Fraction
-            call cpl_get_gem_fld(global_fld, local_fld)
+            flno(:, :) = cpl_init_vars(:, :, ind_flnd) + & ! Land Fraction
+                         cpl_init_vars(:, :, ind_flkr) + & ! Resolved Lake Fraction
+                         cpl_init_vars(:, :, ind_flku)     ! Unresolved Lake Fraction
+            call cpl_get_gem_fld(global_fld, flno)
 
             ! send to the coupler
             if ( myrank == agcm_root_in_model_comm ) then
@@ -182,8 +186,8 @@ contains
             end if
 
             ! get a global version of the grid mask (panel weights)
-            local_fld(:,:) = cpl_init_vars(:, :, ind_gmsk)
-            call cpl_get_gem_fld(global_fld, local_fld)
+            call get_grid_mask(grid_mask)
+            call cpl_get_gem_fld(global_fld, grid_mask)
 
             ! send to the coupler
             if ( myrank == agcm_root_in_model_comm ) then
@@ -224,8 +228,8 @@ contains
             integer :: var_index
             real    :: time_elapsed
             logical :: send_fields
-            real, allocatable, dimension(:,:) :: global_fld
-            real, dimension(cpl_phy_lni, cpl_phy_lnj) :: local_fld
+            real(kind=REAL64), allocatable, dimension(:,:) :: global_fld
+            real(kind=REAL32), dimension(cpl_phy_lni, cpl_phy_lnj) :: local_fld
 
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             ! Begin by assuming we aren't sending anything

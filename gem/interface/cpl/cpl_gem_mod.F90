@@ -16,7 +16,7 @@ module cpl_gem_mod
                                           stdout => output_unit, stderr => error_unit
 
  public  :: cpl_init_grid_params
- public  :: cpl_get_gem_fld
+ public  :: cpl_get_gem_fld, cpl_get_gem_fld_4, cpl_get_gem_fld_8
  public  :: scatter_global_fld
  public  :: rotate_wind
  public  :: get_var_index
@@ -27,9 +27,14 @@ module cpl_gem_mod
  private :: scatter_grid_fld_rma
  private :: gather_grid_fld
 
+ interface cpl_get_gem_fld
+    module procedure cpl_get_gem_fld_4
+    module procedure cpl_get_gem_fld_8
+ end interface
+
  contains
 
-  subroutine cpl_get_gem_fld(fld, lcl_fld)
+  subroutine cpl_get_gem_fld_8(fld, lcl_fld)
     !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     !   Get global gem field, using the exchange name
     !   defined by "name"
@@ -39,18 +44,14 @@ module cpl_gem_mod
     !
     !   Assumes cpl_bus_io has already been called
     !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    ! VARIABLE IMPORT
-    use cpl_gem_vars, only: cpl_send_vars, cpl_send_xch_names
-    use cpl_gem_vars, only: cpl_init_vars, ind_flkr, ind_flku, ind_flnd
-
     implicit none
 
     ! OUTPUTS
-    real, allocatable, dimension(:,:), intent(out) :: fld ! only populated on root task of ENTIRE AGCM
-    real, dimension(lni, lnj),         intent(in)  :: lcl_fld  ! for the local mpi tile
+    real(kind=REAL64), allocatable, dimension(:,:), intent(out) :: fld ! only populated on root task of ENTIRE AGCM
+    real(kind=REAL64), dimension(lni, lnj),         intent(in)  :: lcl_fld  ! for the local mpi tile
 
     ! LOCAL
-    real, allocatable, dimension(:,:) :: grid_fld   ! for the full grid (only allocated for the main grid task)
+    real(kind=REAL64), allocatable, dimension(:,:) :: grid_fld   ! for the full grid (only allocated for the main grid task)
     integer :: ierr
 
     !~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -71,7 +72,31 @@ module cpl_gem_mod
     !~~~~~~~~~~
     if ( allocated(grid_fld) ) deallocate(grid_fld)
 
-  end subroutine cpl_get_gem_fld
+  end subroutine cpl_get_gem_fld_8
+
+  subroutine cpl_get_gem_fld_4(fld, lcl_fld_4)
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    !   Get global gem field, using the exchange name
+    !   defined by "name"
+    !
+    !   Currently returns a global field, ONLY on the
+    !   root task
+    !
+    !   Assumes cpl_bus_io has already been called
+    !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    implicit none
+
+    ! OUTPUTS
+    real(kind=REAL64), allocatable, dimension(:,:), intent(out) :: fld ! only populated on root task of ENTIRE AGCM
+    real(kind=REAL32), dimension(lni, lnj),         intent(in)  :: lcl_fld_4  ! for the local mpi tile
+
+    ! LOCAL
+    real(kind=REAL64), dimension(lni, lnj) :: lcl_fld_8
+
+    lcl_fld_8 = real(lcl_fld_4, kind=REAL64)
+    call cpl_get_gem_fld_8(fld, lcl_fld_8)
+
+  end subroutine cpl_get_gem_fld_4
 
   function get_var_index(var_name, var_list) result(indx)
     !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -119,32 +144,34 @@ module cpl_gem_mod
 
   end function get_var_index
 
-  subroutine cpl_init_grid_params(center_lon_coord_glb, center_lat_coord_glb, &
+  subroutine cpl_init_grid_params(glbphy_gid, &
+                                  center_lon_coord_glb, center_lat_coord_glb, &
                                   corner_lon_coord_glb, corner_lat_coord_glb, &
                                   cell_area_glb)
 
     implicit none
 
-    real(kind=REAL32), dimension(gni,   gnj*2),     intent(out) :: cell_area_glb
-    real(kind=REAL32), dimension(gni,   gnj*2),     intent(out) :: center_lon_coord_glb
-    real(kind=REAL32), dimension(gni,   gnj*2),     intent(out) :: center_lat_coord_glb
-    real(kind=REAL32), dimension(gni+1, (gnj+1)*2), intent(out) :: corner_lon_coord_glb
-    real(kind=REAL32), dimension(gni+1, (gnj+1)*2), intent(out) :: corner_lat_coord_glb
+    real(kind=REAL64), dimension(gni,   gnj*2),     intent(out) :: cell_area_glb
+    real(kind=REAL64), dimension(gni,   gnj*2),     intent(out) :: center_lon_coord_glb
+    real(kind=REAL64), dimension(gni,   gnj*2),     intent(out) :: center_lat_coord_glb
+    real(kind=REAL64), dimension(gni+1, (gnj+1)*2), intent(out) :: corner_lon_coord_glb
+    real(kind=REAL64), dimension(gni+1, (gnj+1)*2), intent(out) :: corner_lat_coord_glb
 
-    real(kind=REAL32), dimension(gni,   gnj)   :: cell_area_grd
-    real(kind=REAL32), dimension(gni,   gnj)   :: center_lon_coord_grd
-    real(kind=REAL32), dimension(gni,   gnj)   :: center_lat_coord_grd
-    real(kind=REAL32), dimension(gni+1, gnj+1) :: corner_lon_coord_grd
-    real(kind=REAL32), dimension(gni+1, gnj+1) :: corner_lat_coord_grd
+    real(kind=REAL64), dimension(gni,   gnj)   :: cell_area_grd
+    real(kind=REAL64), dimension(gni,   gnj)   :: center_lon_coord_grd
+    real(kind=REAL64), dimension(gni,   gnj)   :: center_lat_coord_grd
+    real(kind=REAL64), dimension(gni+1, gnj+1) :: corner_lon_coord_grd
+    real(kind=REAL64), dimension(gni+1, gnj+1) :: corner_lat_coord_grd
+    integer, intent(in) :: glbphy_gid
 
     ! Obtain the grid coordinate parameters
-    call get_grid_params(center_lon_coord_grd, center_lat_coord_grd, &
+    call get_grid_params(glbphy_gid, center_lon_coord_grd, center_lat_coord_grd, &
                          corner_lon_coord_grd, corner_lat_coord_grd, cell_area_grd)
 
     if (cpl_myproc /= 0) then
-       center_lon_coord_glb = 0.0 ; center_lat_coord_glb = 0.0
-       corner_lon_coord_glb = 0.0 ; corner_lat_coord_glb = 0.0
-       cell_area_glb = 0.0
+       center_lon_coord_glb = 0.0d0 ; center_lat_coord_glb = 0.0d0
+       corner_lon_coord_glb = 0.0d0 ; corner_lat_coord_glb = 0.0d0
+       cell_area_glb = 0.0d0
        return
     end if
 
@@ -168,18 +195,19 @@ module cpl_gem_mod
     return
   end subroutine cpl_init_grid_params
 !
-  subroutine get_grid_params(center_lon_coord, center_lat_coord, &
+  subroutine get_grid_params(glbphy_gid, center_lon_coord, center_lat_coord, &
                              corner_lon_coord, corner_lat_coord, cell_area)
    use wb_itf_mod
    use hgrid_wb,     only: hgrid_wb_get
    use tdpack_const, only: pi_8, rayt_8
    implicit none
 
-   real(kind=REAL32), dimension(gni,   gnj),   intent(out) :: cell_area
-   real(kind=REAL32), dimension(gni,   gnj),   intent(out) :: center_lon_coord
-   real(kind=REAL32), dimension(gni,   gnj),   intent(out) :: center_lat_coord
-   real(kind=REAL32), dimension(gni+1, gnj+1), intent(out) :: corner_lon_coord
-   real(kind=REAL32), dimension(gni+1, gnj+1), intent(out) :: corner_lat_coord
+   real(kind=REAL64), dimension(gni,   gnj),   intent(out) :: cell_area
+   real(kind=REAL64), dimension(gni,   gnj),   intent(out) :: center_lon_coord
+   real(kind=REAL64), dimension(gni,   gnj),   intent(out) :: center_lat_coord
+   real(kind=REAL64), dimension(gni+1, gnj+1), intent(out) :: corner_lon_coord
+   real(kind=REAL64), dimension(gni+1, gnj+1), intent(out) :: corner_lat_coord
+   integer, intent(in) :: glbphy_gid
 
    integer :: istat
    integer :: ier
@@ -191,7 +219,7 @@ module cpl_gem_mod
    integer :: ni, nj
    integer :: Gdyn_ni, Gdyn_nj
    integer :: gphy_i0, gphy_in, gphy_j0, gphy_jn
-   integer :: glbphy_gid, Grd_global_gid, dgid
+   integer :: Grd_global_gid, dgid
    integer, dimension(4) :: hgc_array
    real :: Grd_dx
    real :: Grd_dy
@@ -199,7 +227,6 @@ module cpl_gem_mod
    real(kind=REAL64) :: Grd_xl_8
    real(kind=REAL64) :: Grd_y0_8
    real(kind=REAL64) :: Grd_yl_8
-   real(kind=REAL64), dimension(gni, gnj) :: cell_area_8
    real, allocatable, dimension(:) :: xpi
    real, allocatable, dimension(:) :: ypi
    real(kind=REAL64), allocatable, dimension(:) :: posx_8
@@ -208,11 +235,14 @@ module cpl_gem_mod
    real(kind=REAL64) :: x0, xl, y0, yl
    real(kind=REAL32), dimension(3, 3) :: r
    real(kind=REAL64), parameter :: deg2rad_8 = pi_8 / 180.0d0
+   real(kind=REAL32), dimension(gni,   gnj) :: center_lon_coord_4
+   real(kind=REAL32), dimension(gni,   gnj) :: center_lat_coord_4
+   real(kind=REAL32), dimension(gni+1, gnj+1) :: corner_lon_coord_4
+   real(kind=REAL32), dimension(gni+1, gnj+1) :: corner_lat_coord_4
 
    integer, external :: gdll, ezgdef_fmem
 
    istat = WB_OK
-   istat = hgrid_wb_get('model/Hgrid/glbphy', glbphy_gid)
    istat = hgrid_wb_get('model/Hgrid/global', Grd_global_gid, F_lni=Gdyn_ni, F_lnj=Gdyn_nj)
    istat = min(wb_get('model/Hgrid/Grd_dx',   Grd_dx  ), istat)
    istat = min(wb_get('model/Hgrid/Grd_dy',   Grd_dy  ), istat)
@@ -236,7 +266,7 @@ module cpl_gem_mod
    if (cpl_myproc /= 0) then
       center_lon_coord = 0.0 ; center_lat_coord = 0.0
       corner_lon_coord = 0.0 ; corner_lat_coord = 0.0
-      cell_area = 0.0
+      cell_area = 0.0d0
       return
    end if
 
@@ -283,18 +313,21 @@ module cpl_gem_mod
    do jj = 1, gnj
       j2 = jj + gphy_j0 - 1
       do ii = 1, gni
-         cell_area_8(ii, jj) = del_xy_8 * cos(posy_8(j2) * deg2rad_8)
+         cell_area(ii, jj) = del_xy_8 * cos(posy_8(j2) * deg2rad_8)
       end do
    end do
-   cell_area = real(cell_area_8, kind=REAL32)
 
    deallocate (posx_8, posy_8, xpi, ypi)
 
    ! True grid (lat/lon) centers
-   ier = gdll(glbphy_gid, center_lat_coord, center_lon_coord)
+   ier = gdll(glbphy_gid, center_lat_coord_4, center_lon_coord_4)
+   center_lat_coord = real(center_lat_coord_4, kind=REAL64)
+   center_lon_coord = real(center_lon_coord_4, kind=REAL64)
 
    ! True grid (lat/lon) corners
-   ier = gdll(dgid, corner_lat_coord, corner_lon_coord)
+   ier = gdll(dgid, corner_lat_coord_4, corner_lon_coord_4)
+   corner_lat_coord = real(corner_lat_coord_4, kind=REAL64)
+   corner_lon_coord = real(corner_lon_coord_4, kind=REAL64)
 
    return
   end subroutine get_grid_params
@@ -342,11 +375,11 @@ module cpl_gem_mod
 
    integer, intent(in) :: ni
    integer, intent(in) :: nj
-   real, dimension(ni, nj),   intent(in)  :: cpl_var_grd
-   real, dimension(ni, nj*2), intent(out) :: cpl_var_glb
+   real(kind=REAL64), dimension(ni, nj),   intent(in)  :: cpl_var_grd
+   real(kind=REAL64), dimension(ni, nj*2), intent(out) :: cpl_var_glb
 
-   real, allocatable, dimension(:, :) :: vec1
-   real, allocatable, dimension(:, :) :: vec2
+   real(kind=REAL64), allocatable, dimension(:, :) :: vec1
+   real(kind=REAL64), allocatable, dimension(:, :) :: vec2
    integer :: ierr
    integer :: stat
    integer :: tag
@@ -360,7 +393,7 @@ module cpl_gem_mod
 
       allocate(vec2(ni * nj, 2))
       vec2 = reshape(cpl_var_glb(:, :), [ni * nj, 2])
-      call RPN_COMM_recv(vec2(1,2), ni * nj, 'MPI_REAL', 1, tag, 'GRIDPEERS', stat, ierr)
+      call RPN_COMM_recv(vec2(1,2), ni * nj, 'MPI_DOUBLE_PRECISION', 1, tag, 'GRIDPEERS', stat, ierr)
       cpl_var_glb(:, :) = reshape(vec2, [ni, nj*2])
 
       deallocate(vec2)
@@ -369,10 +402,10 @@ module cpl_gem_mod
 
       allocate(vec1(ni * nj, 1))
       vec1 = reshape(cpl_var_grd(:, :), [ni * nj, 1])
-      call RPN_COMM_send(vec1, ni * nj, 'MPI_REAL', 0, tag, 'GRIDPEERS', ierr)
+      call RPN_COMM_send(vec1, ni * nj, 'MPI_DOUBLE_PRECISION', 0, tag, 'GRIDPEERS', ierr)
 
       deallocate(vec1)
-      cpl_var_glb = 0.0
+      cpl_var_glb = 0.0d0
    end if
 
    return
@@ -605,10 +638,10 @@ module cpl_gem_mod
    implicit none
 
    integer,                           intent(out) :: ierr
-   real, allocatable, dimension(:,:), intent(out) :: grd_fld
-   real, dimension(lni, lnj),         intent(in)  :: lcl_fld
+   real(kind=REAL64), allocatable, dimension(:,:), intent(out) :: grd_fld
+   real(kind=REAL64), dimension(lni, lnj),         intent(in)  :: lcl_fld
 
-   real, allocatable, dimension(:) :: vec0 ! send buffer
+   real(kind=REAL64), allocatable, dimension(:) :: vec0 ! send buffer
    integer :: iproc
    integer :: jbuf
    integer :: stat
@@ -636,7 +669,7 @@ module cpl_gem_mod
          jbuf = (glb_i0_j0(4, iproc) - glb_i0_j0(2, iproc) + 1) * &
                 (glb_i0_j0(3, iproc) - glb_i0_j0(1, iproc) + 1)
 
-         call RPN_COMM_recv(vec0, jbuf, 'MPI_REAL', iproc - 1, tag, 'GRID', stat, ierr)
+         call RPN_COMM_recv(vec0, jbuf, 'MPI_DOUBLE_PRECISION', iproc - 1, tag, 'GRID', stat, ierr)
          jbuf = 0
          do jj = glb_i0_j0(2, iproc), glb_i0_j0(4, iproc)
             do ii = glb_i0_j0(1, iproc), glb_i0_j0(3, iproc)
@@ -656,13 +689,40 @@ module cpl_gem_mod
             vec0(jbuf) = lcl_fld(ii, jj)
          end do
       end do
-      call RPN_COMM_send(vec0, jbuf, 'MPI_REAL', 0, tag, 'GRID', ierr)
+      call RPN_COMM_send(vec0, jbuf, 'MPI_DOUBLE_PRECISION', 0, tag, 'GRID', ierr)
 
    end if
    deallocate(vec0)
 
    return
   end subroutine gather_grid_fld
+
+  subroutine get_grid_mask(grid_mask)
+   use rmn_gmm
+
+   implicit none
+
+   real(kind=REAL64), dimension(:, :), pointer :: grd_fld
+   real(kind=REAL64), dimension(lni, lnj), intent(out) :: grid_mask
+   type(gmm_metadata) :: pmeta
+   integer :: ier
+   integer :: l_maxx, l_maxy
+
+   l_maxx = l_minx + lni - 1
+   l_maxy = l_miny + lnj - 1
+   nullify(grd_fld)
+   ier = gmm_get('GRDMASK', grd_fld, pmeta)
+   if (associated(grd_fld)) then
+      grid_mask(1:lni, 1:lnj) = grd_fld(l_minx:l_maxx, l_miny:l_maxy)
+   else
+      ier = -1
+      write(*, *) 'ERROR: missing GMM var=> GRDMASK'
+      call xit('GET_GRID_MASK', -1)
+   end if
+   nullify(grd_fld)
+
+   return
+  end subroutine get_grid_mask
 
   subroutine rotate_wind()
    use rmn_gmm

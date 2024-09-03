@@ -18,7 +18,7 @@
 
   use times_mod,        only : delt
   use psizes_19,        only : im, nbs, nbl, ilg, ilev, ntrac, levoz, levsa, ioztyp, &
-                               nrfp, nxloc, ipph, ipph_re, ioverlap, ivers, max_sam
+                               nrfp, nxloc, ipph, ipph_re, ioverlap, ivers, max_sam, lev1
   use phys_consts,      only : grav, cpres, pi
   use solvar,           only : solv
   use radcons_mod,      only : solar_c, co2_ppm, &
@@ -38,6 +38,7 @@
   use strat_aerosol_mod, only: strat_aerosol_optics
   use aerosols_optics_mod, only: aerosols_optics
 
+  implicit none
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: idimr  !< Number of aerosol tracers \f$[unitless]\f$
@@ -320,15 +321,9 @@
   !
   real, dimension(nbs), parameter :: sun = [0.46288996, 0.32269499, 0.18182821, 0.032586781]
   !
-  integer :: lev1
-  !
-  !     * common blocks to hold index of topmost layer for full l/w radiation.
-  !
-  common /itoplw/ lev1
-
   integer :: iswath !<
   integer :: nsubcol
-  integer, dimension(ilg)            :: iceres !<
+  integer, dimension(ilg) :: iceres !<
   real    :: savecosp
   !
   if (phys_diag%aodpth) then

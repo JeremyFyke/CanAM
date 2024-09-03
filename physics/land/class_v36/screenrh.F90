@@ -43,6 +43,7 @@ subroutine screenrh(srh,stda,st,sq,pressg,fmask,ilg,il1,il2)
   real, parameter :: b = 17.27 !< parameter for dew point temperature calculation
   real :: fac_A  !< surrogate factor for dew point temperature calculation  
   real :: temp_C !< temperature in Celcius as need for dew point temperature calculation
+  real :: sdp    !< Surface dew point temperature  
   !
   integer :: il !<
   !
@@ -80,9 +81,9 @@ subroutine screenrh(srh,stda,st,sq,pressg,fmask,ilg,il1,il2)
           /(qsw*(1.+sq(il)*facte)),0.),1.)
 
       temp_C = st(il) -tfrez
-      fac_A= log(srh(il)) + (b * temp_C) / (a + temp_C)
-      stda(il) = tfrez + a * fac_A / (b - fac_A)
-      stda(il) = min(stda(il), st(il)) 
+      fac_A = log(srh(il)) + (b * temp_C) / (a + temp_C)
+      sdp = tfrez + a * fac_A / (b - fac_A)
+      stda(il) = min(sdp, st(il)) 
     end if
   end do
   !

@@ -144,7 +144,8 @@ module cpl_gem_mod
 
   end function get_var_index
 
-  subroutine cpl_init_grid_params(center_lon_coord_glb, center_lat_coord_glb, &
+  subroutine cpl_init_grid_params(glbphy_gid, &
+                                  center_lon_coord_glb, center_lat_coord_glb, &
                                   corner_lon_coord_glb, corner_lat_coord_glb, &
                                   cell_area_glb)
 
@@ -161,9 +162,10 @@ module cpl_gem_mod
     real(kind=REAL64), dimension(gni,   gnj)   :: center_lat_coord_grd
     real(kind=REAL64), dimension(gni+1, gnj+1) :: corner_lon_coord_grd
     real(kind=REAL64), dimension(gni+1, gnj+1) :: corner_lat_coord_grd
+    integer, intent(in) :: glbphy_gid
 
     ! Obtain the grid coordinate parameters
-    call get_grid_params(center_lon_coord_grd, center_lat_coord_grd, &
+    call get_grid_params(glbphy_gid, center_lon_coord_grd, center_lat_coord_grd, &
                          corner_lon_coord_grd, corner_lat_coord_grd, cell_area_grd)
 
     if (cpl_myproc /= 0) then
@@ -193,7 +195,7 @@ module cpl_gem_mod
     return
   end subroutine cpl_init_grid_params
 !
-  subroutine get_grid_params(center_lon_coord, center_lat_coord, &
+  subroutine get_grid_params(glbphy_gid, center_lon_coord, center_lat_coord, &
                              corner_lon_coord, corner_lat_coord, cell_area)
    use wb_itf_mod
    use hgrid_wb,     only: hgrid_wb_get
@@ -205,6 +207,7 @@ module cpl_gem_mod
    real(kind=REAL64), dimension(gni,   gnj),   intent(out) :: center_lat_coord
    real(kind=REAL64), dimension(gni+1, gnj+1), intent(out) :: corner_lon_coord
    real(kind=REAL64), dimension(gni+1, gnj+1), intent(out) :: corner_lat_coord
+   integer, intent(in) :: glbphy_gid
 
    integer :: istat
    integer :: ier
@@ -216,7 +219,7 @@ module cpl_gem_mod
    integer :: ni, nj
    integer :: Gdyn_ni, Gdyn_nj
    integer :: gphy_i0, gphy_in, gphy_j0, gphy_jn
-   integer :: glbphy_gid, Grd_global_gid, dgid
+   integer :: Grd_global_gid, dgid
    integer, dimension(4) :: hgc_array
    real :: Grd_dx
    real :: Grd_dy
@@ -240,7 +243,6 @@ module cpl_gem_mod
    integer, external :: gdll, ezgdef_fmem
 
    istat = WB_OK
-   istat = hgrid_wb_get('model/Hgrid/glbphy', glbphy_gid)
    istat = hgrid_wb_get('model/Hgrid/global', Grd_global_gid, F_lni=Gdyn_ni, F_lnj=Gdyn_nj)
    istat = min(wb_get('model/Hgrid/Grd_dx',   Grd_dx  ), istat)
    istat = min(wb_get('model/Hgrid/Grd_dy',   Grd_dy  ), istat)

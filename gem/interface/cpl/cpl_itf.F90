@@ -70,6 +70,7 @@ contains
       integer function cpl_init (F_path_S, F_print_L, F_unout, F_dateo, F_dt, &
                                  F_ni, F_nj, F_phy_gni, F_phy_gnj, F_nk,      &
                                  F_phy_i0, F_phy_j0, F_isbeg, F_cplocn_L,     &
+                                 phy_lcl_gid, phy_glb_gid,                    &
                                  F_earths_radius, F_biogeochem_l, F_river_routing_l)
 
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -89,6 +90,7 @@ contains
             integer, intent(in)          :: F_dateo, F_unout, F_nk, F_ni, F_nj, &
                                             F_phy_gni, F_phy_gnj, F_phy_i0, F_phy_j0
             integer, intent(in)          :: F_isbeg
+            integer, intent(in)          :: phy_lcl_gid, phy_glb_gid
             logical, intent(in)          :: F_biogeochem_l, F_river_routing_l, F_cplocn_L
             real   , intent(in)          :: F_dt, F_earths_radius
 
@@ -108,22 +110,23 @@ contains
             !~~~~~~~~~~~~~~~~~~~~~~~~~
             cpl_init = cpl_gem_init(F_path_S, F_print_L, F_unout, F_dateo, F_dt,   &
                                     F_ni, F_nj, F_phy_gni, F_phy_gnj, F_nk,        &
-                                    F_phy_i0, F_phy_j0,                            &
+                                    F_phy_i0, F_phy_j0, phy_lcl_gid, phy_glb_gid,  &
                                     F_biogeochem_l, F_river_routing_l, F_cplocn_L)
 
             gem_step = F_dt
             coupling_freq = F_isbeg
             steps_between_coupling_cycles = coupling_freq / gem_step
 
+            cpl_ocn_L = F_cplocn_L
+            if (.not. F_cplocn_L) return
+
             ! gather global coordinate info onto root tasks for Yin/Yang
-            call cpl_init_grid_params(center_lon_coord_glb = center_lon_coord_glb, &
+            call cpl_init_grid_params(phy_glb_gid,  &
+                                      center_lon_coord_glb = center_lon_coord_glb, &
                                       center_lat_coord_glb = center_lat_coord_glb, &
                                       corner_lon_coord_glb = corner_lon_coord_glb, &
                                       corner_lat_coord_glb = corner_lat_coord_glb, &
                                       cell_area_glb = cell_area_glb)
-
-            if (.not. F_cplocn_L) return
-            cpl_ocn_L = F_cplocn_L
 
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             ! Initialize CanCPL machinery

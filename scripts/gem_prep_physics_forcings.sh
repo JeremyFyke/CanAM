@@ -67,6 +67,7 @@ if [ ${run_start_date} == ${job_start_date} ] ; then
 fi
 
 # prep the climatology file
+rm -f canam_gem_climato.fst
 #-- First extract the needed contents from the IPEMI file
 editfst -s ipemi.fst -d canam_gem_climato.fst -i << EOF
  desire(-1,['DMSL','EDML','OSTL','UZ0L','PDSL','FWAL','FAIR'])

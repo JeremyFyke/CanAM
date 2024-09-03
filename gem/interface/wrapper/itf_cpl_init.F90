@@ -16,7 +16,7 @@
 function itf_cpl_init(F_path_S, F_print_L, F_unout, F_dateo, F_dt) result(F_istat)
    use cpl_itf,          only: cpl_init
    use phygridmap,       only: phydim_nk, phydim_ni, phydim_nj, phy_glb_ni, phy_glb_nj
-   use phygridmap,       only: phy_lcl_i0, phy_lcl_j0
+   use phygridmap,       only: phy_lcl_i0, phy_lcl_j0, phy_lcl_gid, phy_glb_gid
    use phys_consts,      only: earths_radius => rayon
    use intervals,        only: isbeg
    use phy_options,      only: cplocn_l, biogeochem_l, river_routing_l
@@ -41,7 +41,7 @@ function itf_cpl_init(F_path_S, F_print_L, F_unout, F_dateo, F_dt) result(F_ista
    istat = cpl_init(F_path_S, F_print_L, F_unout, F_dateo, F_dt,  &
                     phydim_ni, phydim_nj, phy_glb_ni, phy_glb_nj, &
                     phydim_nk, phy_lcl_i0, phy_lcl_j0, isbeg,     &
-                    cplocn_l,                                     &
+                    cplocn_l, phy_lcl_gid, phy_glb_gid,           &
                     earths_radius, biogeochem_l, river_routing_l)
 
    if (F_print_L) then

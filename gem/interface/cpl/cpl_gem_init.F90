@@ -113,7 +113,7 @@
    if (F_biogeochem_l) then
    CPL_VAR(ind_fco2, 'FCOOROW', 'CO2flx', 'CO2 flux')
    end if
-!   CPL_VAR(ind_gtx,  'GTROX',   )
+   CPL_VAR(ind_gtx,  'GTROX',  'GTIO'   , 'Ground temperature over the sea-ice' )
    cpl_recv_nvars = nvars
    !
    ! Allocate memory space for the 2D coupler_in array

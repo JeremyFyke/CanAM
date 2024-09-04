@@ -141,10 +141,6 @@
   real, parameter :: air_mwg = 28.970
   !
   real :: facsf
-  real :: psuef1
-  real :: psuef2
-  real :: psuef3
-  real :: psuef4
   real :: rden
   real :: rnum
   real :: xmmr
@@ -282,7 +278,7 @@
 !
   call xtevolc4(xemis, pressg, dshj, zf,                       &
                 pa%escvrow, pa%ehcvrow, pa%esevrow,            &
-                pa%ehevrow, esvcrox, esverox, dsuem2, psuef2,  &
+                pa%ehevrow, esvcrox, esverox, dsuem2,          &
                 iso2, phys_diag%xtrachem, phys_options%pla,    &
                 ilg, il1, il2, ilev, ntrac, dtadv)
   call xtesoa3(xemis, pressg, dshj, pa%eostrow, phys_options%pla, ogpp, &

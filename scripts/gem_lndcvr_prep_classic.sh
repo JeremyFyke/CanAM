@@ -12,6 +12,7 @@ set -x
 [[ -z "$job_start_month" ]]      && { >&2 echo "job_start_month must be defined!"; exit 1; }
 [[ -z "$job_start_day" ]]        && { >&2 echo "job_start_day must be defined!"; exit 1; }
 [[ -z "$lndcvrmod" ]]            && { >&2 echo "lndcvrmod must be defined!"; exit 1; }
+[[ -z "$transientPOPD" ]]        && { >&2 echo "transientPOPD must be defined!"; exit 1; }
 [[ -z "$phys_forcing_dir" ]]     && { >&2 echo "phys_forcing_dir must be defined!"; exit 1; }
 command -v r.date >/dev/null 2>&1  || { >&2 echo "r.date must be on your PATH!"; exit 1; }
 command -v editfst >/dev/null 2>&1 || { >&2 echo "editfst must be on your PATH!"; exit 1; }
@@ -82,8 +83,13 @@ if [ -e ./dir_frac2 ]; then
 EOF
 fi
 
-# The next line needs future revision to account for CLASSIC's transientPOPD/fixedYearPOPD settings
-popd_ref_year=${modelyear}
+# Population density forcing
+if [[ "${transientPOPD}" == ".false." ]] ; then
+   [[ -z "$fixedYearPOPD" ]] && { >&2 echo "fixedYearPOPD must be defined!"; exit 1 ;}
+   popd_ref_year=$fixedYearPOPD
+else
+   popd_ref_year=${modelyear}
+fi
 pop_infile=$(echo ${CANAM_GEM_POPD_DIR}/*_${popd_ref_year}.fst | xargs -n 1 basename)
 editfst -s ${CANAM_GEM_POPD_DIR}/${pop_infile} -d lndcvr_file.fst -i 0
 

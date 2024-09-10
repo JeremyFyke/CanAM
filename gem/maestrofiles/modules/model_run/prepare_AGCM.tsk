@@ -101,6 +101,8 @@ eval $(${TASK_BIN}/rpy.nml_get -f ${TASK_WORK}/gem_settings.nml -n phys_options 
 if [ "${agcm_classic}" == ".true." ] ; then
 # Append the CLASSIC settings file to the gem_settings namelist file
   cat ${CANAM_classic_settings_template} >> ${TASK_WORK}/gem_settings.nml
+  ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml joboptions/transientPOPD=${transientPOPD}
+  ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml joboptions/fixedYearPOPD=${fixedYearPOPD:-1850}
 fi
 
 # Update the output setting (outcfg.out);

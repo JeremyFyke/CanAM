@@ -168,6 +168,12 @@ job_start_date=$(echo ${SEQ_SHORT_DATE} | cut -c1-8)
 source $CANAM_SRC_ROOT/scripts/gem_prep_physics_forcings.sh
 
 mv analysis.fst ${TASK_OUTPUT}/analysis.fst
+# Add the Physics restart file to the "ANALYSIS" input, if using native GEM-format restart file
+if [[ "${CANAM_GEM_restart_file}" == "phy_fst_restart" ]] ; then
+  if [[ -e ${CANAM_GEM_phy_restart} ]] ; then
+     ${TASK_BIN}/editfst -s ${CANAM_GEM_phy_restart} -d ${TASK_OUTPUT}/analysis.fst -i 0
+  fi
+fi
 
 mv canam_gem_climato.fst ${TASK_OUTPUT}/canam_gem_climato.fst
 

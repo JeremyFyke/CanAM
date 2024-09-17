@@ -39,10 +39,8 @@ subroutine phystepinit(phys_arrays, ni, trnch)
   real :: depthx !<
   real :: largex
   integer :: ier !<
-  integer :: indx !<
-  integer :: m !<
+   integer :: m !<
   integer :: n !<
-  integer :: nt !<
   !
   real, parameter :: rhow = 1.0e3    !< Water density, kg/m3
   real, parameter :: rlim = 0.025    !<

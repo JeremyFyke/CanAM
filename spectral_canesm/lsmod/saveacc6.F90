@@ -386,7 +386,7 @@
     call putgg(pmslipal, lon1, ilat, khem, npgg, k, nu3hr, &
                       nc4to8("PSMI"), 1)
     call putgg(gtpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8(" GTI"), 1)
+                      nc4to8(" GTL"), 1)
 
     call putgg(cfgppal, lon1, ilat, khem, npgg, k, nu3hr, &
                nc4to8("CFGP"), 1)

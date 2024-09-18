@@ -101,6 +101,8 @@ eval $(${TASK_BIN}/rpy.nml_get -f ${TASK_WORK}/gem_settings.nml -n phys_options 
 if [ "${agcm_classic}" == ".true." ] ; then
 # Append the CLASSIC settings file to the gem_settings namelist file
   cat ${CANAM_classic_settings_template} >> ${TASK_WORK}/gem_settings.nml
+  ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml joboptions/transientPOPD=${transientPOPD}
+  ${TASK_BIN}/rpy.nml_set -f ${TASK_WORK}/gem_settings.nml joboptions/fixedYearPOPD=${fixedYearPOPD:-1850}
 fi
 
 # Update the output setting (outcfg.out);
@@ -166,6 +168,12 @@ job_start_date=$(echo ${SEQ_SHORT_DATE} | cut -c1-8)
 source $CANAM_SRC_ROOT/scripts/gem_prep_physics_forcings.sh
 
 mv analysis.fst ${TASK_OUTPUT}/analysis.fst
+# Add the Physics restart file to the "ANALYSIS" input, if using native GEM-format restart file
+if [[ "${CANAM_GEM_restart_file}" == "phy_fst_restart" ]] ; then
+  if [[ -e ${CANAM_GEM_phy_restart} ]] ; then
+     ${TASK_BIN}/editfst -s ${CANAM_GEM_phy_restart} -d ${TASK_OUTPUT}/analysis.fst -i 0
+  fi
+fi
 
 mv canam_gem_climato.fst ${TASK_OUTPUT}/canam_gem_climato.fst
 

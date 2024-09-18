@@ -29,7 +29,6 @@ is_on_path access               || { >&2 echo "access must be on your PATH!"; ex
 is_on_path r.fstliste           || { >&2 echo "r.fstliste must be on your PATH!"; exit 1; }
 is_on_path editfst              || { >&2 echo "editfst must be on your PATH!"; exit 1; }
 is_on_path pgsm                 || { >&2 echo "pgsm must be on your PATH!"; exit 1; }
-is_on_path d.compute_pressure   || { >&2 echo "d.compute_pressure must be on your PATH!"; exit 1; }
 is_on_path r.diag               || { >&2 echo "r.diag must be on your PATH!"; exit 1; }
 is_on_path sortlab              || { >&2 echo "sortlab must be on your PATH!"; exit 1; }
 is_on_path spltall              || { >&2 echo "spltall must be on your PATH!"; exit 1; }
@@ -253,9 +252,6 @@ EOF
     ###
 
     ### convert data from rpn format into ccc format
-     # generate px (in hPa) on-the-fly
-     [[ -z $(r.fstliste -izfst $modfile -nomvar "PX") && $(r.fstliste -izfst $modfile -nomvar "TT") ]] && d.compute_pressure -s $modfile -d $modfile -var all_levels
-
      # remove ES from rpn file to avoid conflict with SHUM(HU), which will be converted into ES in ccc format
      [[ -z $(r.fstliste -izfst $modfile -nomvar "ES") ]] && mv $modfile ccctmp || r.diag enleve $modfile ./ccctmp -name es
 
@@ -293,15 +289,6 @@ EOF
         done
         return 0
      fi
-
-     # remove level 1 from the output of GEM dynamics variables
-     for var in U V TEMP ES PHI RHUM ; do
-        if [[ -s $var ]]; then
-           nvar=$(printf "%4s\n" ${var})
-           echo "C*ENLEVE STEP           0  99999999    6 LEVS    1    1 name $nvar"| ccc enleve $var tempo
-           mv tempo $var
-        fi
-     done
 
      # in gem output, phi has been output on both the momentum levels and the thermal levels
      # here we select and keep phi on the thermal levels only

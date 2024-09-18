@@ -54,7 +54,7 @@
       integer grille_x0,grille_x1,grille_y0,grille_y1
       integer, dimension(:), allocatable :: indo_pres,indo,irff
       integer, dimension(:), pointer     :: ip1m
-      logical flag_clos, write_diag_lev, accum_L
+      logical flag_clos, write_diag_lev, accum_L, near_sfc_L
       real(kind=REAL64) avgfact
       real, dimension (l_ni,l_nj,G_nk+1), target :: wlnpi_m,wlnpi_t
       real, dimension(:), pointer    :: hybm,hybt
@@ -120,7 +120,9 @@
          allocate ( indo( min(Level_max(levset),Level_momentum ) ) )
 
          call out_slev (Level(1,levset), Level_max(levset), &
-                         Level_momentum,indo,nko,write_diag_lev)
+                         Level_momentum,indo,nko,near_sfc_L)
+
+         write_diag_lev = near_sfc_L .and. out3_sfcdiag_L
 
          if (Level_typ_S(levset) == 'P') then
             nko_pres = Level_max(levset)

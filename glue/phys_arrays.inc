@@ -29,7 +29,7 @@
   MKARR2DN(hno3rol,          hno3pal,              ILG,LEVOX             , HNOL, Target interpolation field for HNO3 oxidant [m3/m3{VMR}]                               ,  p, 1, 0, )
   MKARR2DN(hno3row,          hno3pak,              ILG,LEVOX             , HNO3, HNO3 Oxidant Concentration [m3/m3{VMR}]                                                ,  p, 0, 1, )
   MKARR2DN(hrlrow,           hrlpak,               ILG,ILEV              ,  HRL, All-sky thermal heating rate [K/s]                                                     ,  p, 0, 0, )
-  MKARR2DN(hrsrow,           hrspak,               ILG,ILEV              ,  HRS, All-sky solarheating rate [K/s]                                                        ,  p, 0, 0, )
+  MKARR2DN(hrsrow,           hrspak,               ILG,ILEV              ,  HRS, All-sky solar heating rate [K/s]                                                       ,  p, 0, 0, )
   MKARR2DN(hrlcrow,          hrlcpak,              ILG,ILEV              , HLCR, Clear-sky thermal heating rate [K/s]                                                   ,  p, 0, 0, )
   MKARR2DN(hrscrow,          hrscpak,              ILG,ILEV              , HSCR, Clear-sky solar heating rate [K/s]                                                     ,  p, 0, 0, )
   MKARR2DN(nh3rol,           nh3pal,               ILG,LEVOX             , NH3L, Target interpolation field for NH3 oxidant [m3/m3{VMR}]                                ,  p, 1, 0, )
@@ -230,7 +230,7 @@ IF_BLOCK(options%use_tke)
   MKARR2DN(xlmrow,           xlmpak,               ILG,ILEV              ,  XLM, Mixing length aggregated over all tiles [m]                                            ,  v, 0, 0, )
   MKARR2DN(svarrow,          svarpak,              ILG,ILEV              , SVAR, Standard deviation  of the Mellors supersaturation {defined in statcld5} [Kg/Kg]       ,  v, 0, 0, )
   MKARR3DN(xlmrot,           xlmpat,               ILG,ILEV,IM           , XLMx, Mixing length for each tile [m]                                                        ,  p, 0, 1, )
-!  MKARR3DN(tkemrot,          tkempat,              ILG,ILEV,IM           , TKEx, Tiled turbulent kinetic energy per unit mass [m^2/s^2]                                 ,  p, 0, 1, )
+!  MKARR3DN(tkemrot,          tkempat,              ILG,ILEV,IM           , TKEx, Tiled turbulent kinetic energy per unit mass [m^2/s^2]                                ,  p, 0, 1, )
 IF_BLOCK_END
   !
   !     deep convection additional fields
@@ -287,7 +287,7 @@ IF_BLOCK_END
   MKARR2DN(varol,            vapal,                ILG,ILEV              ,  VAI, Instantaneous northward wind {from physics} [m/sec]                                    ,  v, 0, 0, )
   MKARR2DN(qarol,            qapal,                ILG,ILEV              ,  QAI, Instantaneous specific humidity {from physics} [Kg/Kg]                                 ,  v, 0, 0, )
   MKARR2DN(rhrol,            rhpal,                ILG,ILEV              ,  RHI, Instantaneous relative humidity {from physics} [dimensionless]                         ,  v, 0, 0, )
-  MKARR2DN(zgrol,            zgpal,                ILG,ILEV              ,  ZGI, Instantaneous geopotential height {from physics} [m]                                   ,  v, 0, 0, )
+  MKARR2DN(zgrol,            zgpal,                ILG,ILEV              ,  ZGI, Instantaneous geopotential height {from physics} [m2/s2]                               ,  v, 0, 0, )
   MKARR2DN(rkhrol,           rkhpal,               ILG,ILEV              , RKHI, Instantaneous eddy diffusivity coefficient for temperature [m2/sec]                    ,  v, 0, 0, )
   MKARR2DN(rkmrol,           rkmpal,               ILG,ILEV              , RKMI, Instantaneous eddy diffusivity coefficient for momentum [m2/sec]                       ,  v, 0, 0, )
   MKARR2DN(rkqrol,           rkqpal,               ILG,ILEV              , RKQI, Instantaneous eddy diffusivity coefficient for water vapour [m2/sec]                   ,  v, 0, 0, )

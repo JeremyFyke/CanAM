@@ -162,9 +162,6 @@ EOF
     ###
 
     ### convert data from rpn format into ccc format
-     # generate px (in hPa) on-the-fly
-     [[ -z $(r.fstliste -izfst $modfile -nomvar "PX") && $(r.fstliste -izfst $modfile -nomvar "TT") ]] && ${TASK_BIN}/compute_pressure -s $modfile -d $modfile -var all_levels
-
      # remove ES from rpn file to avoid conflict with SHUM(HU), which will be converted into ES in ccc format
      [[ -z $(${TASK_BIN}/r.fstliste -izfst $modfile -nomvar "ES") ]] && mv $modfile ccctmp || ${TASK_BIN}/r.diag enleve $modfile ./ccctmp -name es
 
@@ -233,15 +230,6 @@ EOF
             fi
           done
         fi
-
-      # remove level 1 from the output of GEM dynamics variables
-        for var in U V TEMP ES PHI RHUM ; do
-           if [[ -s $var ]]; then
-              nvar=$(printf "%4s\n" ${var})
-              echo "C*ENLEVE STEP           0  99999999    6 LEVS    1    1 name $nvar"|${TASK_BIN}/ccc enleve $var tempo
-              mv tempo $var
-           fi
-        done
 
       # in gem output, phi has been output on both the momentum levels and the thermal levels
       # here we select and keep phi on the thermal levels only

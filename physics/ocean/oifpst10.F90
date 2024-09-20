@@ -90,7 +90,7 @@ subroutine oifpst10(zsnow,albs,snom,tisl,snofac,fflxt, &
   !  snom  - snow melting rate (water equivilent) (kg m-2 s-1)
   !  tfrez - freezing temperature of fresh water or melting point of snow (k)
   !
-  use phys_consts, only : tfrez, gtfsw, snomax
+  use phys_consts, only : tfrez, gtfsw, snomax, deni, dfsic
   use phys_parm_defs, only: ap_seaice_cons, ap_seaice_coni
   implicit none
   !
@@ -178,6 +178,9 @@ subroutine oifpst10(zsnow,albs,snom,tisl,snofac,fflxt, &
     if (gc(i)>0.5 .and. sno(i)>0.) then
       zsnow(i)=sno(i)/dens(i)
       cons(i)=2.805e-6 * dens(i)**2 
+      dsic=sic(i)/deni
+      dsic=max(dsic,dfsic)
+      zice(i)=dsic
       tisl(i)=(-coni*zsnow(i)*gtfsw-cons(i)*zice(i) * &
               gt(i))/(-coni*zsnow(i)-cons(i)*zice(i))
     else

@@ -186,6 +186,7 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
         do i = 1, ni
            fbus(cpl_sno + i - 1) = phys_arrays%snorot(i, iosic)
            fbus(cpl_sst + i - 1) = phys_arrays%gtrot(i, iowat)
+           fbus(cpl_gti + i - 1) = phys_arrays%gtrot(i, iosic)
         end do
      end if
   end if

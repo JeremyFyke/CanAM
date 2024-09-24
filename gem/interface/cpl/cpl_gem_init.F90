@@ -113,7 +113,6 @@
    if (F_biogeochem_l) then
    CPL_VAR(ind_fco2, 'FCOOROW', 'CO2flx', 'CO2 flux')
    end if
-   !CPL_VAR(ind_gtx,  'GTROX',  'GTIO'   , 'Ground temperature over the sea-ice' )
    CPL_VAR(ind_gtx,  'CPL_GTI', 'GTIO  ', 'Ground temperature over the sea-ice')
    cpl_recv_nvars = nvars
    !

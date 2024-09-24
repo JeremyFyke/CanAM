@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine oifprp10(sno, qg, albs, dens, &   !output
-                    snow, gt, gc, ps, delt, ilg, iis, iif) ! input
+                    snow, gt, gc, ps, delt, ilg, iis, iif, cpl_gtio_l) ! input
   !
   !     * feb 13/21 - m.lazare. pass in snow density and define to lim2
   !                       value when new snow falls.
@@ -42,6 +42,7 @@ subroutine oifprp10(sno, qg, albs, dens, &   !output
   integer, intent(in) :: ilg !< Variable description\f$[units]\f$
   integer, intent(in) :: iis !< Variable description\f$[units]\f$
   integer, intent(in) :: iif !< Variable description\f$[units]\f$
+  logical, intent(in) :: cpl_gtio_l !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -102,6 +103,7 @@ subroutine oifprp10(sno, qg, albs, dens, &   !output
     if (gc(i)==1.) then
       dens(i)=0.
       if (snow(i) > 0.) then
+          if (.not.cpl_gtio_l) sno(i)=sno(i)+snow(i)*delt 
         albs(i)=0.84
       endif
       if(sno(i) > 0.) then

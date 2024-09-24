@@ -28,7 +28,7 @@ contains
 !/@*
 subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
   !
-  use phy_options,       only : debug_mem_l, delt, cplocn_l
+  use phy_options,       only : debug_mem_l, delt, cplocn_l, cpl_gtio_l
   use phybus
   use agcm_types_mod,    only : phys_arrays_type
   use agcm_types_mod,    only : phys_diag
@@ -186,7 +186,7 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
         do i = 1, ni
            fbus(cpl_sno + i - 1) = phys_arrays%snorot(i, iosic)
            fbus(cpl_sst + i - 1) = phys_arrays%gtrot(i, iowat)
-           fbus(cpl_gti + i - 1) = phys_arrays%gtrot(i, iosic)
+           if (cpl_gtio_l) fbus(cpl_gti + i - 1) = phys_arrays%gtrot(i, iosic)
         end do
      end if
   end if

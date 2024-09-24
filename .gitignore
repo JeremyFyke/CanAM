@@ -2,11 +2,6 @@
 .#*
 \#*#
 *.swp
-build/deps
-build/bin
-build/mkmf.template
-build/include/cppdef_sizes.h
-build/include/cppdef_config.h
 docs/documentation/html/*
 docs/documentation/latex/*
 docs/bib*.aux

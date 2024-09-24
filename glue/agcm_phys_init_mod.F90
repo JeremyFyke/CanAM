@@ -252,6 +252,12 @@ module agcm_phys_init_mod
   if (phys_options%transient_ozone_concentrations) then
      !   * only randel and cmip6 ozone have transient data !
      if (ioztyp /= 4 .and. ioztyp /= 6) call xit("GCM_PHYS_INIT", -7)
+
+     if (ioztyp < 1 .or. ioztyp > 6)  call xit("GCM_PHYS_INIT", -8)
+
+    ! * permitted choices for oxidants.
+     if (ioxtyp < 0 .or. ioxtyp > 1)  call xit("AGCM_PHYS_INIT", -11)
+
   end if
 
   if (phys_options%mam) then

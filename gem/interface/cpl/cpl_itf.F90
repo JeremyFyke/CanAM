@@ -71,7 +71,7 @@ contains
                                  F_ni, F_nj, F_phy_gni, F_phy_gnj, F_nk,      &
                                  F_phy_i0, F_phy_j0, F_isbeg, F_cplocn_L,     &
                                  phy_lcl_gid, phy_glb_gid,                    &
-                                 F_earths_radius, F_biogeochem_l, F_river_routing_l)
+                                 F_earths_radius, F_biogeochem_l)
 
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             !> @author
@@ -91,7 +91,7 @@ contains
                                             F_phy_gni, F_phy_gnj, F_phy_i0, F_phy_j0
             integer, intent(in)          :: F_isbeg
             integer, intent(in)          :: phy_lcl_gid, phy_glb_gid
-            logical, intent(in)          :: F_biogeochem_l, F_river_routing_l, F_cplocn_L
+            logical, intent(in)          :: F_biogeochem_l, F_cplocn_L
             real   , intent(in)          :: F_dt, F_earths_radius
 
             ! LOCAL
@@ -111,7 +111,7 @@ contains
             cpl_init = cpl_gem_init(F_path_S, F_print_L, F_unout, F_dateo, F_dt,   &
                                     F_ni, F_nj, F_phy_gni, F_phy_gnj, F_nk,        &
                                     F_phy_i0, F_phy_j0, phy_lcl_gid, phy_glb_gid,  &
-                                    F_biogeochem_l, F_river_routing_l, F_cplocn_L)
+                                    F_biogeochem_l, F_cplocn_L)
 
             gem_step = F_dt
             coupling_freq = F_isbeg

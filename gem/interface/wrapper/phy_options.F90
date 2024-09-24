@@ -153,11 +153,9 @@ module phy_options
    logical           :: cplocn_l = .true.
    ! Logical to indicate if the ocean bio-geochemistry option is enabled or not
    logical           :: biogeochem_l = .true.
-   ! Logical to indicate if the river routing option is enabled or not
-   logical           :: river_routing_l = .false.
    namelist /canam_gem_cfgs/ run_start_s, zt, zu, &
                              phy_fst_restart_l, &
-                             cplocn_l, biogeochem_l, river_routing_l
+                             cplocn_l, biogeochem_l
 
  contains
 

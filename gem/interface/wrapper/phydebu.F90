@@ -21,9 +21,8 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    use phy_options,       only: delt, jdateo, debug_mem_L
    use phymem,            only: phymem_alloc
    use agcm_types_mod,    only: phys_diag
-   use msizes,            only: im, ntld, ntlk, ntwt, lonsz, &
-                                ilev, ilevp1, ilevp2, levs, lonsl, lonp, nlatj, &
-                                ilg, ilgz, ilgl, ilgk, ilgw, ilgm, ip0j
+   use msizes,            only: im, ntld, ntlk, ntwt, ilev, ilevp1, ilevp2, levs, &
+                                ilg, ilgl, ilgk, ilgw, ilgm, ip0j
    use psizes_19,         only: ican, ilglc, ilgim
    use cosp_defs,         only: use_vgrid
    use phys_cosp_itf,     only: llidar, lradar
@@ -137,14 +136,6 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
 ! --------------------------------------------------------
    ! Set 'msizes' fields
    ilg = p_ni
-  !     * number of longitudes on the physics grid
-   lonsl = p_ni
-  !     * grid points per slice in physics
-   lonp = p_ni
-  !     * zonal mean latitude dimension
-   ilgz = lonsz + 1
-  !     * number of chained physics latitudes or 1 for sublatitude cases
-   nlatj = max(lonp / lonsl, 1)
    ip0j = p_ni*p_nj
   !
   !     * physics tile gathered array dimension

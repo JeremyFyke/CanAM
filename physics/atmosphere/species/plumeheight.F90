@@ -168,7 +168,8 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
 
 !/* 3.e. Calculate total energy needed to heat plume to dry adiabat */
          Qatm = q * mplume / 1e6      !  /* eqn 17 */ 
-	 ![CW] Reducing Qatm above by dividing by 1e6 gets PLH reasonable results, but it still makes no sense...
+	 ![CW] Reducing Qatm above by dividing by 1e6 gets PLH reasonable results. It's either a m^2--km^2 conversion, or 
+	 ! ...could be related to the mass of the plume being only the mass of BC+OC+SO2, perhaps?
 	! write(*,*) 'Qatm is',Qatm
 
 !/* 3.f. If energy required to heat the air mass (Qatm) is greater than 
@@ -253,10 +254,11 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
    end do
    weight(i,ilev) = weight(i,ilev) / zh(i,ilev)
 
- ! ! Debugging write statement:
- !  if (fienrow(i) > 0.0) then  ! only if there are fire emissions
- !     write(*,*) 'The weight is:',weight(i,:)
- !  end if
+  ! Debugging write statement:
+   if (fienrow(i) > 0.0) then  ! only if there are fire emissions
+      write(*,*) 'The weight in each vertical level is:',weight(i,:)
+      write(*,*) 'The sum of the weights across vertical levels is:',sum(weight(i,:))
+   end if
     
  end do ! *** End loop over each horizontal grid ***
 

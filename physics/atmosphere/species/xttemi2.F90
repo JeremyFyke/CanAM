@@ -5,7 +5,7 @@
 !
 subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, zair, &
                    levwf, levair, throw, zh, ph, shj, pltop,      & 
-                   il1, il2, ilg, ilev, ntrac)
+                   il1, il2, ilg, ilev, ntrac, arearow)
   use phys_consts, only : grav
   use agcm_types_mod,   only: phys_arrays_type, phys_options
   use tracers_info_mod, only: ibco, ibcy, ioco, iocy, iso2
@@ -21,7 +21,7 @@ subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, zair, &
   !
   type(phys_arrays_type), intent(inout) :: pa
   !
-  real, intent(in) :: ztmst
+  real, intent(in) :: ztmst                        !< advection time step \f$[seconds]\f$ 
   real, intent(in), dimension(ilg) :: pressg       !< Surface pressure \f$[Pa]\f$
   real, intent(in), dimension(ilg,ilev)   :: throw !< Physics internal field for temperature \f$[K]\f$
   real, intent(in), dimension(ilg,ilev)   :: dshj  !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
@@ -31,6 +31,8 @@ subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, zair, &
   real, intent(in), dimension(ilg,ilev)   :: zf    !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev+1) :: zfs   !< Variable description\f$[units]\f$
   real, intent(in), dimension(levair) :: zair      !< Reference heights for aircraft emissions \f$[m]\f$
+  real, intent(in), dimension(ilg)    :: arearow   !< grid cell area\f$[km^2]\f$
+
   !
   real, intent(out), dimension(ilg,ilev,ntrac) :: xemis !< Output aerosol emission variable \f$[units]\f$
   real, intent(out), dimension(ilg)            :: pltop !< Fire plume top height from cffeps_plume \f$[m]\f$ 
@@ -375,7 +377,7 @@ subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, zair, &
   ! injection height from CFFEPS plume rise algorithm
   if (phys_options%cffeps_plume) then
     call plumeheight(x2demisf,pa%fienrow,pa%fabrow,throw,pressg, &
-                     il1,il2,ilg,ilev,ntrac,zfire,pltop,zh,ph,shj)
+                     il1,il2,ilg,ilev,ntrac,zfire,pltop,zh,ph,shj,ztmst,arearow)
     do l = 1,ilev
       do il = il1,il2
         do n = 1,ntrac

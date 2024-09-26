@@ -5,7 +5,8 @@
 !   
 
 subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
-                       il1,il2,ilg,ilev,ntrac,zfire,pltop,zh,ph,shj)
+                       il1,il2,ilg,ilev,ntrac,zfire,pltop,zh,ph,&
+		       shj,ztmst,cell_area)
   
   use agcm_types_mod,  only: phys_options
  ! use phys_consts,     only: grav, rgas
@@ -25,6 +26,9 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
   real, intent(in), dimension(ilg) :: fienrow        !< fire plume energy for the day (Qt) \f$[J]\f$
   real, intent(in), dimension(ilg) :: fabrow         !< fire area burned for the day \f$[km^2]\f$
   real, intent(in), dimension(ilg) :: pressg         !< surface pressure \f$[mb]\f$
+  real, intent(in), dimension(ilg) :: cell_area      !< grid cell area \f$[km^2]\f$
+  real, intent(in) :: ztmst                          !< advection time step \f$[seconds]\f$ 
+
   real, intent(out), dimension(ilg,ilev,ntrac) :: zfire  !< vertically distributed fire plume emissions  \f$[kg/sec/m^2]\f$
   real, intent(out), dimension(ilg) :: pltop !< plume top height \f$[m]\f$
   
@@ -266,10 +270,21 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
  do l = 1,ilev
    do i=il1, il2
      do n=1,ntrac
-        zfire(i,l,n) = weight(i,l) * x2demisf(i,n)
-     end do
+      !  zfire(i,l,n) = weight(i,l) * x2demisf(i,n)
+      ! this is closer to the GM-CFFEPS code:
+        zfire(i,l,n) = weight(i,l)*1.E6*ztmst/(cell_area(i)*rho(i,l)) * x2demisf(i,n)  
+     end do 
    end do
  end do 
+
+   ! Debugging write statement:
+ do i=il1, il2
+   if (fienrow(i) > 0.0) then  ! only if there are fire emissions
+      write(*,*) 'The sum of the 2D emissions is (for one location, all species):',sum(x2demisf(i,:))
+      write(*,*) 'The sum of the 3D emissions is (should be same as 2D):',sum(zfire(i,:,:))
+   end if 
+ end do
+
 
  ! debugging:
  temp=0.

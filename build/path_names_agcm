@@ -174,8 +174,6 @@
 ../physics/atmosphere/phys/vrtdftke.F90
 ../physics/atmosphere/phys/vrossr.F90
 ../physics/atmosphere/phys/mvidx.F90
-../physics/atmosphere/phys/sdet_mod.F90
-../physics/atmosphere/phys/angles.F90
 ../physics/atmosphere/phys/int_vert_strat_aerosol_eth.F90
 ../physics/atmosphere/phys/surface_layer.F90
 ../physics/xtchem.F90
@@ -459,7 +457,6 @@
 ../spectral_canesm/trans/swaps.F90
 ../spectral_canesm/trans/vfastx2.F90
 ../spectral_canesm/trans/alpst3x.F90
-../spectral_canesm/trans/legbs2.F90
 ../spectral_canesm/trans/rzero.F90
 ../spectral_canesm/trans/ffwfg4.F90
 ../spectral_canesm/trans/swapf4x.F90
@@ -491,9 +488,7 @@
 ../spectral_canesm/io/getwfh2.F90
 ../spectral_canesm/io/getdue.F90
 ../spectral_canesm/io/getggbx.F90
-../spectral_canesm/io/getso2.F90
 ../spectral_canesm/io/getrac4.F90
-../spectral_canesm/io/getwildf2.F90
 ../spectral_canesm/io/putstg9.F90
 ../spectral_canesm/io/getranoz.F90
 ../spectral_canesm/io/getfrc.F90
@@ -504,9 +499,7 @@
 ../spectral_canesm/io/pkzeros2.F90
 ../spectral_canesm/io/rgtocg2.F90
 ../spectral_canesm/io/putstg9last.F90
-../spectral_canesm/io/getxfxx.F90
 ../spectral_canesm/io/getach2.F90
-../spectral_canesm/io/rpknaphs.F90
 ../spectral_canesm/io/putdtnd.F90
 ../spectral_canesm/io/getracna3.F90
 ../spectral_canesm/io/get_zonal.F90
@@ -518,6 +511,7 @@
 ../spectral_canesm/io/getvtau.F90
 ../spectral_canesm/io/get_strat_aerosol_optics.F90
 ../spectral_canesm/io/expand_zonal_2D.F90
+../spectral_canesm/io/getagbx.F90
 ../spectral_canesm/io/getcac2.F90
 ../spectral_canesm/io/getspn.F90
 ../spectral_canesm/io/putgg.F90
@@ -549,7 +543,6 @@
 ../spectral_canesm/lsmod/read_ghg_timeseries.F90
 ../spectral_canesm/lsmod/dyncal4d.F90
 ../spectral_canesm/lsmod/rstarth.F90
-../spectral_canesm/lsmod/coupling_h.h
 ../spectral_canesm/lsmod/core18p.F90
 ../spectral_canesm/lsmod/canam_init.F90
 ../spectral_canesm/lsmod/core_arrays_mod.F90
@@ -625,6 +618,7 @@
 ../spectral_canesm/lsmod/physics_interface/phys_arrays_pack.F90
 ../spectral_canesm/lsmod/physics_interface/phys_arrays_setup.F90
 ../spectral_canesm/lsmod/physics_interface/cosp_io.F90
+../glue/sdet_mod.F90
 ../glue/surface_albedo_data_mod.F90
 ../glue/agcm_phys_init_mod.F90
 ../glue/comopen10.F90

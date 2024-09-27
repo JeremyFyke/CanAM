@@ -10,6 +10,7 @@ subroutine truncfilt(g,wrk,lm,la,latotal,lmtotal, &
   !     1 < ntrunc
   !     0 > ntrunc
   !
+  use mpi_info_mod, only : mynode
   implicit none
   real :: eh
   real :: gi
@@ -41,8 +42,6 @@ subroutine truncfilt(g,wrk,lm,la,latotal,lmtotal, &
   complex, intent(inout) :: g(la) !< Variable description\f$[units]\f$
   complex, intent(inout) :: wrk(latotal) !< Variable description\f$[units]\f$
   integer, intent(in) :: lsrtotal(2,lmtotal+1) !< Variable description\f$[units]\f$
-  integer*4 :: mynode !<
-  common /mpinfo/ mynode
   !==================================================================
   ! physical (adjustable) parameters
   !

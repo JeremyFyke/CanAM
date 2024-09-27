@@ -35,7 +35,8 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
   use physics_mod,       only : physici
   use tracers_info_mod,  only : modl_tracers, indxa, indxna
   use phys_consts,       only : pi, grav, rgas
-  use tracers_defs_mod,  only : qmin
+  use tracers_defs_mod,  only : qmin, tr_monot
+  use times_mod,         only : phys_kount => kount
   use tileinfo_mod,      only : iowat, iosic
   use cosp_defs,         only : allocate_cosp_acc_arrays, allocate_cosp_swath_acc_arrays, &
                                 deallocate_cosp_acc_arrays, deallocate_cosp_swath_acc_arrays, &
@@ -169,7 +170,7 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
 
   call phystepinit(phys_arrays, ni, trnch)
 
-  if (kount == 0) then
+  if (phys_kount == 0) then
   ! Set the minimum concentration for the non-advected tracers
      do n = 1, ntracn
         nn = indxna(n)
@@ -180,8 +181,10 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
            end do
         end do
      end do
+  end if
 
    ! initialize the SST and sea ice snow water on the bus in coupled mode
+  if (kount == 0) then
      if (cplocn_l) then
         do i = 1, ni
            fbus(cpl_sno + i - 1) = phys_arrays%snorot(i, iosic)
@@ -324,26 +327,30 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
 
   qg = esg
 
-! if(any(qg < 0.0)) then
-!   write(*,*) "STOP due to negative HU"
-!   stop
-! endif
-
-  do k = 1, nk-1
-    do i = 1, ni
-      qaddrol(i,k) = max(qmin - qg(i,k),0.)
-      qg(i,k) = max(qg(i,k), qmin)
-    end do
-  end do
-  !
-  do n = 1, ntrac
-    do k = 1, nk-1
-      do i = 1, ni
-        xaddrol(i,k,n) = max(modl_tracers(n)%tmin - xg(i,k,n), 0.)
-        xg(i,k,n) = max(xg(i,k,n), modl_tracers(n)%tmin)
-      end do
-    end do
-  end do
+  !!NOTE: The "tr_monot" setting doesn't really apply to the humidity tracer HU;
+  !       therefore care must be taken to ensure that mono > 0 is set for HU in the
+  !       tr3d_cfg section of the gem_settings.nml namelist if/when tr_monot /= 'NIL'.
+  !       And conversely the conditional below needs to be adjusted if mono=0 is desired
+  !       for HU, while tr_monot /= 'NIL'.
+  if (trim(adjustl(tr_monot)) == 'NIL') then
+     do k = 1, nk-1
+       do i = 1, ni
+!         phys_arrays%qwf0rol(i,k) = qg(i,k)
+         qaddrol(i,k) = max(qmin - qg(i,k),0.)
+         qg(i,k) = max(qg(i,k), qmin)
+       end do
+     end do
+     !
+     do n = 1, ntrac
+       do k = 1, nk-1
+         do i = 1, ni
+!           phys_arrays%xwf0rol(i,k,n) = xg(i,k,n)
+           xaddrol(i,k,n) = max(modl_tracers(n)%tmin - xg(i,k,n), 0.)
+           xg(i,k,n) = max(xg(i,k,n), modl_tracers(n)%tmin)
+         end do
+       end do
+     end do
+  end if
   !
   !     perform physics calculations.
   !
@@ -360,21 +367,23 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
                ihymrg, ihyfrc)
   !====================================================================
 
-  do k=1,nk-1
-    do i=1,ni
-      qorow  (i,k) = qorow(i,k) - qaddrol(i,k)
-      qaddrol(i,k) = 0.
-    end do
-  end do
-  !
-  do n=1,ntrac
-    do k=1,nk-1
-      do i=1,ni
-        xorow  (i,k,n) = xorow(i,k,n) - xaddrol(i,k,n)
-        xaddrol(i,k,n) = 0.
-      end do
-    end do
-  end do
+  if (trim(adjustl(tr_monot)) == 'NIL') then
+     do k=1,nk-1
+       do i=1,ni
+!         phys_arrays%qwfmrol(i,k) = qorow(i,k)
+         qorow  (i,k) = qorow(i,k) - qaddrol(i,k)
+       end do
+     end do
+     !
+     do n=1,ntrac
+       do k=1,nk-1
+         do i=1,ni
+!           phys_arrays%xwfmrol(i,k,n) = xorow(i,k,n)
+           xorow  (i,k,n) = xorow(i,k,n) - xaddrol(i,k,n)
+         end do
+       end do
+     end do
+  end if
   !
 
   do k=1,nk-1
@@ -399,7 +408,6 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
 
   do k = 1,nk-1
     do i = 1,ni
-      ! d(huplus + ik(i,k))=d(indx + ik(i,k))+v(huphytd+ik(i,k))*delt
       dbus(huplus + ik(i,k))= qorow(i,k)
     end do
   end do
@@ -409,7 +417,6 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
      indx = tr_bus_offset(nn)
      do k = 1, nk-1
         do i = 1, ni
-        !       d(indx + ik(i,k))=d(indx + ik(i,k))+xtg(i,k,nn)*delt
            dbus(indx + ik(i,k)) = xorow(i, k, nn)
         end do
      end do
@@ -420,7 +427,6 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
      indx = tr_bus_offset(nn)
      do k = 1, nk-1
         do i = 1, ni
-        !         f(indx + ik(i,k))=f(indx + ik(i,k))+xtg(i,k,nn)*delt
            fbus(indx + ik(i,k)) = xorow(i, k, nn)
         end do
      end do

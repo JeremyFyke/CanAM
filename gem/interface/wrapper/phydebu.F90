@@ -16,7 +16,6 @@
 !/@*
 function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    use iso_c_binding
-   use rpn_comm_itf_mod,  only: RPN_COMM_GRID
    use wb_itf_mod,        only: wb_get
    use phy_status,        only: PHY_ERROR, PHY_OK, phy_error_L
    use phy_options,       only: delt, jdateo, debug_mem_L
@@ -30,6 +29,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    use phys_cosp_itf,     only: llidar, lradar
    use canam_phys_fst_io, only: open_phys_inputfiles, close_phys_inputfiles
    use agcm_phys_init_mod, only: agcm_phys_init
+   use mpi_info_mod,      only: mynode
 
    implicit none
 !!!#include <arch_specific.hf>
@@ -121,7 +121,6 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    real,    dimension(p_nk+1) :: hybm
    real,    dimension(p_nk+1) :: hybt
    !
-   integer :: mynode
 
    !---------------------------------------------------------------------
    F_istat = PHY_ERROR
@@ -130,8 +129,6 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
       call msg(MSG_ERROR,'(phydebu) VARIABLES: jdateo,delt NOT INITIALIZED')
       return
    endif
-
-   call rpn_comm_rank(RPN_COMM_GRID, mynode, ier)
 
    ier = wb_get('model/Vgrid/ptop', ptoit_8)
    ier = wb_get('model/Vgrid/hybm', hybm, nlevs)
@@ -177,7 +174,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    else
       tracers_ou = -1
    end if
-   call trinfo(mynode, tracers_ou)
+   call trinfo(tracers_ou)
 !
    sg  = hybm(1:p_nk-1)
    shb = hybt(1:p_nk-1)

@@ -5,7 +5,7 @@ if (MPI_FOUND)
    set(CMAKE_Fortran_COMPILER ${MPI_Fortran_COMPILER})
 endif()
 
-file(GLOB_RECURSE CANAM_F_FILES glue/*.F90 physics/*.F90 gem/interface/*.F90 external/COSP/*.F external/PAM/*.F90 external/CanCPL_open/*.F90)
+file(GLOB_RECURSE CANAM_F_FILES glue/*.F90 physics/*.F90 gem/interface/*.F90 external/COSP/*.F external/PAM/*.F90)
 file(GLOB_RECURSE CLASSIC_F_FILES external/CLASSIC/src/base/*.f90 external/CLASSIC/src/base/*.F90)
 
 set_source_files_properties(${CLASSIC_F_FILES} PROPERTIES COMPILE_OPTIONS "-nostand")
@@ -40,9 +40,11 @@ add_dependencies(cccmaphy cccmaphy_cpl ${PROJECT_NAME}_build_info)
 
 # Coupler source codes
 add_library(cccmaphy_cpl STATIC
+   external/CanCPL/strings.F90
    external/CanCPL/com_cpl.F90
    external/CanCPL/mpi_types.F90
    external/CanCPL/cancpl_gem.F90
+   external/CanCPL/clip_boundary_values.F90
    gem/interface/cpl/cpl_gem_vars.F90
    gem/interface/cpl/cpl_gem_mod.F90
    gem/interface/cpl/cpl_gem_init.F90

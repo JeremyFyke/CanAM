@@ -6,27 +6,10 @@ function check_env(){
     return 0
 }
 
-function set_spoofed_tag(){
-    local spoofed_tag=$1
-    local tag_present
-
-    # check if its present
-    tag_present=1
-    git tag -l | grep "${spoofed_tag}" > /dev/null || tag_present=0
-    if (( tag_present == 0 )); then
-        # tag isn't present.. add spoofed tag
-        git tag $spoofed_tag
-    fi
-    return 0
-}
-
 function compile_CanAM(){
     local build_dir work_dir exec_exists
     cd ${CANESM_SOURCE_DIR}/CanAM/gem/RPN_GEM
     source .eccc_setup_intel > $canam_bld_log 2>&1
-
-    # Add spoofed tag if not already present
-    set_spoofed_tag "v9.9.9"
 
     # check for existing build directories
     build_dir=build-${GEM_ARCH}

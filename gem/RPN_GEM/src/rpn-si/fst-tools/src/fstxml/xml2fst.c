@@ -9,9 +9,7 @@
 #include <pwd.h>
 
 #include <App.h>
-#include <rmn/rpnmacros.h>
-#include <rmn/fnom.h>
-#include <rmn/fstd98.h>
+#include <rmn.h>
 
 #include "fst-tools_build_info.h"
 

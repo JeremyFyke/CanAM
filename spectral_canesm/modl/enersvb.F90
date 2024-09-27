@@ -39,6 +39,7 @@ subroutine enersvb (ener,ttrac,t,es,trac,phis,ps,press, &
   !     *
   !     * energy/mass conservation calculation routine.
   !
+  use mpi_info_mod, only : mynode
   use tracers_info_mod, only: spc_tracers,  &
                               xsrcrat, xsrcrm1, xpp, xp0, xpm, tficxm, &
                               xsrc0,  xsrcm, xscl0, xsclm, wp0, wpm, wpp, &
@@ -107,7 +108,6 @@ subroutine enersvb (ener,ttrac,t,es,trac,phis,ps,press, &
   integer :: nrec
   real :: qtot
   real :: scl
-  real :: smin
   real :: temp
   real :: xtrdef
   !
@@ -115,15 +115,10 @@ subroutine enersvb (ener,ttrac,t,es,trac,phis,ps,press, &
   real, dimension(ilev) :: tcol !< Variable description\f$[units]\f$
   real, dimension(ilev) :: escol !< Variable description\f$[units]\f$
   real, dimension(ilev) :: tracol !< Variable description\f$[units]\f$
-  !
-  integer*4 :: mynode !<
-  !
+   !
   logical :: pnt !<
   !
-  common /mpinfo/ mynode
-
-  !
-  data smin / 1.e-09 /
+  real, parameter :: smin = 1.e-09
   !----------------------------------------------------------------------
   !
   if (iepr>0) then

@@ -363,19 +363,19 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   integer :: pam_step_factor = 1
   integer :: ilaun = 0
   integer :: relax_lake = 0
-  integer :: rad_flux_nstrm = 0
+  integer :: rad_flux_nstrm = 4 ! 4-stream flux approximation for radiative scheme. Other options are '0' and '2'
   logical :: switch_rt_column_sample =.true.
   logical :: carbon = .false.
   logical :: envelop = .true.
   logical :: mam = .false.      ! Use high-top 80-level configuration
-  logical :: cslm = .false.
+  logical :: cslm = .true.
   logical :: transient_aerosol_emissions = .false.
   logical :: emists = .false.
   logical :: explvol = .false.
   logical :: pla = .false.
   logical :: pam = .false.
   logical :: pam_knitrate = .false.
-  logical :: agcm_classic = .false.
+  logical :: agcm_classic = .true.
   logical :: cfc11_effective = .false.
   logical :: co2_1ppy = .false.
   logical :: co2_rev1ppy = .false.
@@ -393,9 +393,9 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   logical :: solar_refraction = .true.     ! Default is .true., refract direct-beam in solar radiative transfer
   logical :: zero_thermal_source = .false. ! Default is .false., include thermal sources in thermal radiative transfer
   logical :: gas_chem = .false.            ! Default is .false., do not run gas chemistry
-  logical :: use_tke = .false.             ! Default is .false., do not use tke
-  logical :: cslm_mod = .false.
-  logical :: with_2022_emissions = .false. ! Use 2022 updated non-transient aerosol emission file
+  logical :: use_tke = .true.              ! Default is .true., to use tke
+  logical :: cslm_mod = .true.
+  logical :: with_2022_emissions = .true.  ! Use 2022 updated non-transient aerosol emission file
   logical :: switch_shallow_convection = .true. ! Switch to turn on/off shallow convection (default is true)
   logical :: fine_dust_sed = .false.       ! Default is .false., only calculate sedimentation for coarse dust
 
@@ -407,11 +407,11 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   !--- Set the default for the minaml background vertical diffusivity
   character (len=8) :: scheme_min_background_vrtdf = "variable"
   !--- Set the default radiative transfer scheme
-  character(len=16) :: scheme_rad = "RADDRIV10"     ! Other option is 'RADDRIV11'
-  character(len=4)  :: aeromxdata_resoln = "LOW "   ! Other option is 'HIGH' (Default for PAM)
+  character(len=16) :: scheme_rad = "RADDRIV11"     ! Other option is 'RADDRIV10'
+  character(len=4)  :: aeromxdata_resoln = "HIGH"   ! Other option is 'LOW' (only for bulk aerosol)
   !--- Set the default deep convection sceheme
-  character(len=4)  :: scheme_deep_conv = "ZM"       ! Default is the Zhang-McFarlane scheme
-                         ! Other option is "AED" (adaptive entrainment and detrainment)
+  character(len=4)  :: scheme_deep_conv = "ZM"      ! Default is the "AED" (adaptive entrainment and detrainment) scheme
+                         ! Other option is "ZM" (Zhang-McFarlane)
 
   namelist / phys_options / &
     carbon, ilaun, mam, cslm, transient_aerosol_emissions, emists, explvol, agcm_classic, &
@@ -885,10 +885,12 @@ subroutine initialize_phys_diag( self, nml_unit, mynode )
 
 end subroutine initialize_phys_diag
 
-subroutine initialize_config( self, nml_unit_phys, mynode )
+subroutine initialize_config( self, nml_unit_phys )
+  use mpi_info_mod, only : mynode
+  implicit none
+
   class(phys_config_type), intent(inout) :: self
-  integer,                 intent(in)    :: nml_unit_phys         !< Handle to the opened namelist for physics
-  integer,                 intent(in)    :: mynode                !< MPI CPU tile
+  integer,                 intent(in)    :: nml_unit_phys  !< Handle to the opened namelist for physics
 
   self%options => phys_options
   call self%options%initialize(nml_unit_phys, mynode)

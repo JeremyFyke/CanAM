@@ -33,7 +33,6 @@
   integer :: ind_flnd = 0
   integer :: ind_flkr = 0
   integer :: ind_flku = 0
-  integer :: ind_gmsk = 0
   integer :: cpl_init_nvars = 0
 
   character(len=16), allocatable, dimension(:)  :: cpl_init_bus_names
@@ -57,6 +56,9 @@
   integer :: ind_swal = 0
   integer :: ind_psll = 0
   integer :: ind_co2s = 0
+  integer :: ind_rivo = 0
+  integer :: ind_rof = 0
+  integer :: ind_rofo = 0
   integer :: cpl_send_nvars = 0
 
   character(len=16), allocatable, dimension(:)  :: cpl_send_bus_names

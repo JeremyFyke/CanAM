@@ -39,16 +39,15 @@ subroutine phystepinit(phys_arrays, ni, trnch)
   real :: depthx !<
   real :: largex
   integer :: ier !<
-  integer :: indx !<
-  integer :: m !<
+   integer :: m !<
   integer :: n !<
-  integer :: nt !<
   !
   real, parameter :: rhow = 1.0e3    !< Water density, kg/m3
   real, parameter :: rlim = 0.025    !<
   real, parameter :: tzeroc = 273.16 !< Zero-point temperature, K
   !
 
+  real, dimension(ni) :: flno
   real, dimension(ni) :: gtano !<
   real, pointer, contiguous, dimension(:) :: gtrot_wat
   real, dimension(ni) :: wrk_array_1d
@@ -90,6 +89,15 @@ subroutine phystepinit(phys_arrays, ni, trnch)
      end do
   end if
 
+  ! Evaluate the combined grid fraction for land and lake fractions 
+  do i = 1, ni
+     flno(i) = phys_arrays%flndrow(i) + phys_arrays%flkrrow(i) + phys_arrays%flkurow(i)
+  end do
+  
+  ! We're currently not using the randel ozone climatology
+  ! i.e. ioztyp /= 4 .and. iozchem == 0)
+  phys_arrays%o3crol = 0.0
+  
   if (kount == 0) then
      ! Load sicrow and sicnrow from the entry bus at initial time
      phys_arrays%sicrow(1:ni) = read_phybus_1d('SIC_ENT', 'E', ni, trnch)
@@ -146,12 +154,14 @@ subroutine phystepinit(phys_arrays, ni, trnch)
         if (ivtau == 1) phys_arrays%vtaurow(:) = phys_arrays%vtaurol(:)
         phys_arrays%troprow(:) = phys_arrays%troprol(:)
 
-        phys_arrays%sw_ext_sa_row(:, :, :) = phys_arrays%sw_ext_sa_rol(:, :, :)
-        phys_arrays%sw_ssa_sa_row(:, :, :) = phys_arrays%sw_ssa_sa_rol(:, :, :)
-        phys_arrays%sw_g_sa_row(:, :, :) = phys_arrays%sw_g_sa_rol(:, :, :)
+        if (sum(phys_arrays%sw_ext_sa_row) == 0.0) then
+           phys_arrays%sw_ext_sa_row(:, :, :) = phys_arrays%sw_ext_sa_rol(:, :, :)
+           phys_arrays%sw_ssa_sa_row(:, :, :) = phys_arrays%sw_ssa_sa_rol(:, :, :)
+           phys_arrays%sw_g_sa_row(:, :, :) = phys_arrays%sw_g_sa_rol(:, :, :)
 
-        phys_arrays%lw_ext_sa_row(:, :, :) = phys_arrays%lw_ext_sa_rol(:, :, :)
-        phys_arrays%lw_ssa_sa_row(:, :, :) = phys_arrays%lw_ssa_sa_rol(:, :, :)
+           phys_arrays%lw_ext_sa_row(:, :, :) = phys_arrays%lw_ext_sa_rol(:, :, :)
+           phys_arrays%lw_ssa_sa_row(:, :, :) = phys_arrays%lw_ssa_sa_rol(:, :, :)
+        end if
 
         do k = 1,levsa
            do i = 1, ni
@@ -160,14 +170,6 @@ subroutine phystepinit(phys_arrays, ni, trnch)
               phys_arrays%pressure_sa_row(i, k) = phys_arrays%pressure_sa_rol(i, k)
            end do
         end do
-     end if
-
-     if (options%explvol) then
-        phys_arrays%troprow(:) = phys_arrays%troprol(:)
-
-        if (ivtau == 1) then
-           phys_arrays%vtaurow(:) = phys_arrays%vtaurol(:)
-        end if
      end if
 
      if (options%carbon .and. (.not. options%specified_co2)) then
@@ -248,13 +250,12 @@ subroutine phystepinit(phys_arrays, ni, trnch)
      if (iowat > 0) then
         do i = 1, ni
            phys_arrays%farerot(i, iowat) = (1.0 - phys_arrays%sicnrow(i)) * &
-               (1.0 - phys_arrays%flndrow(i) - phys_arrays%flkrrow(i) - phys_arrays%flkurow(i))
+                                           (1.0 - flno(i))
         end do
      end if
      if (iosic > 0) then
         do i = 1, ni
-           phys_arrays%farerot(i, iosic) = phys_arrays%sicnrow(i) * &
-             (1. - phys_arrays%flndrow(i) - phys_arrays%flkrrow(i) - phys_arrays%flkurow(i))
+           phys_arrays%farerot(i, iosic) = phys_arrays%sicnrow(i) * (1.0 - flno(i))
         end do
      end if
      if ((iowat + iosic) <= 0) then
@@ -492,7 +493,7 @@ subroutine phystepinit(phys_arrays, ni, trnch)
 !
 !        * ocean tiles (assume no snow and ice-covered).
 !
-        fwat=1. - phys_arrays%flndrow(i) - phys_arrays%flkurow(i) - phys_arrays%flkrrow(i)
+        fwat = 1.0 - flno(i)
         if (fwat > 0.) then
            if (phys_arrays%sicnrow(i) > 0.) then
               phys_arrays%gtrot  (i, iosic) = 273.15
@@ -574,20 +575,17 @@ subroutine phystepinit(phys_arrays, ni, trnch)
   gtano = 0.
   gtrot_wat(1:ni) => phys_arrays%gtrot(1:ni, iowat)
   call apply_clipping_gt_sic_sicn(gtrot_wat, gtano, phys_arrays%sicrow, phys_arrays%sicnrow, &
-                                  phys_arrays%flndrow, ni, 1, ni, sicmin, gtfsw)
+                                  flno, ni, 1, ni, sicmin, gtfsw)
 
   if (kstart == kount) then
+     if (lndcvrmod /= 12345) then
+        phys_arrays%newfrot(:, :, :) = phys_arrays%prefrot(:, :, :)
+     end if
 !
-! CTEM initializations
+! Surface initializations
 !
      phys_arrays%fsnowrtl = 0.
-     phys_arrays%tcanortl = 0.
-     phys_arrays%tcansrtl = 0.
         phys_arrays%tartl = 0.
-      phys_arrays%ancgrtl = 0.
-      phys_arrays%ancsrtl = 0.
-     phys_arrays%rmlcgrtl = 0.
-     phys_arrays%rmlcsrtl = 0.
       phys_arrays%tbarrtl = 0.
      if (options%agcm_classic) then
         phys_arrays%fsinacc       = 0.0      
@@ -608,8 +606,19 @@ subroutine phystepinit(phys_arrays, ni, trnch)
         phys_arrays%rmlcgvga      = 0.0     
         phys_arrays%thliqacc      = 0.0     
         phys_arrays%thiceacc      = 0.0     
-        phys_arrays%qfcacc        = 0.0       
+        phys_arrays%qfcacc        = 0.0
+        
+        ! Load initial PREFROT and NEWFROT from the entry bus at initial time
+        if (lndcvrmod == 12345) then
+           phys_arrays%newfrot = read_phybus_3d('FRAC_ENT', 'E', ni, ntld, ictem, trnch)
+        end if
      else
+          phys_arrays%tcanortl = 0.
+          phys_arrays%tcansrtl = 0.
+           phys_arrays%ancgrtl = 0.
+           phys_arrays%ancsrtl = 0.
+          phys_arrays%rmlcgrtl = 0.
+          phys_arrays%rmlcsrtl = 0.
           phys_arrays%tbarcrtl = 0.
          phys_arrays%tbarcsrtl = 0.
           phys_arrays%tbargrtl = 0.
@@ -635,10 +644,12 @@ subroutine phystepinit(phys_arrays, ni, trnch)
 
   else
 
-     if (gmt == 0. .and. lndcvrmod == 12345 .and. &
-         iday == lndcvr_mid_month_days(month)) then
-        phys_arrays%prefrot(:, :, :) = phys_arrays%newfrot(:, :, :)
-        phys_arrays%newfrot = read_phybus_3d('FRAC_ENT', 'E', ni, ntld, ictem, trnch)
+     if (.not. options%agcm_classic) then
+        if (gmt == 0. .and. lndcvrmod == 12345 .and. &
+           iday == lndcvr_mid_month_days(month)) then
+           phys_arrays%prefrot(:, :, :) = phys_arrays%newfrot(:, :, :)
+           phys_arrays%newfrot = read_phybus_3d('FRAC_ENT', 'E', ni, ntld, ictem, trnch)
+        end if
      end if
 
   end if

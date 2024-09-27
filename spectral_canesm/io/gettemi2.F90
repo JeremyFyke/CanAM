@@ -20,6 +20,7 @@ subroutine gettemi2 (eairpak, esfcpak, ebiopak, eshipak, estkpak, efirpak, &
   !
   !     * read-in transient emission data.
   !
+  use mpi_info_mod, only : mynode
   use msizes, only: ilat
   implicit none
   integer, intent(in) :: ijpak
@@ -55,10 +56,6 @@ subroutine gettemi2 (eairpak, esfcpak, ebiopak, eshipak, estkpak, efirpak, &
   !
   !     * work space
   !
-  !--- mynode used to control i/o to stdout
-  integer*4 :: mynode
-  common /mpinfo/ mynode
-
   !--- local
   integer :: ib2p
   integer :: ib2n
@@ -89,6 +86,7 @@ subroutine gettemi2 (eairpak, esfcpak, ebiopak, eshipak, estkpak, efirpak, &
       !         * start-up time. read-in fields for average of month.
       !         * initialize target fields as well, although not used.
       !
+      rewind(nuan)
       call getggbx(eairpal,nc4to8(airlbl),nuan,nlon,nlat,ib2n,1)
       call getggbx(esfcpal,nc4to8(sfclbl),nuan,nlon,nlat,ib2n,1)
       call getggbx(ebiopal,nc4to8(biolbl),nuan,nlon,nlat,ib2n,1)

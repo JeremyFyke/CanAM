@@ -154,7 +154,7 @@ subroutine river_routing(fout,fout_land,velocity, &
   real, intent(in), dimension(lonsl,lat) :: lon6 !< Variable description\f$[units]\f$
   real, intent(in), dimension(lonsl,lat) :: lon7 !< Variable description\f$[units]\f$
 
-  real, intent(in), dimension(lonsl,lat) :: gcm_cell_area !< Grid cell area \f$[m^2]\f$
+  real(kind=8), intent(in), dimension(lonsl,lat) :: gcm_cell_area !< Grid cell area \f$[m^2]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

@@ -46,6 +46,7 @@ subroutine getchem4(dmsopak,dmsopal,edmspak,edmspal, &
   !     * and interpolation will be done between the two adjacent
   !     * mid month days. "PAK" is the precedent, "PAL" is the target.
   !
+  use mpi_info_mod, only : mynode
   use msizes, only: ilat
   implicit none
   integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
@@ -116,9 +117,6 @@ subroutine getchem4(dmsopak,dmsopal,edmspak,edmspal, &
   real :: w1
   real :: w2
 
-  integer*4 :: mynode
-  !
-  common /mpinfo/ mynode
   !----------------------------------------------------------------------
   jour = mday
   jour1 = mday1
@@ -135,14 +133,14 @@ subroutine getchem4(dmsopak,dmsopal,edmspak,edmspal, &
       !
       rewind nuch
       !
-      call getggbx(dmsopak,nc4to8("DMSO"),nuch,nlon,nlat,iday,1)
-      call getggbx(dmsopal,nc4to8("DMSO"),nuch,nlon,nlat,iday,1)
-      call getggbx(edmspak,nc4to8("EDMS"),nuch,nlon,nlat,iday,1)
-      call getggbx(edmspal,nc4to8("EDMS"),nuch,nlon,nlat,iday,1)
-      call getggbx(suz0pak,nc4to8("SUZ0"),nuch,nlon,nlat,iday,1)
-      call getggbx(suz0pal,nc4to8("SUZ0"),nuch,nlon,nlat,iday,1)
-      call getggbx(pdsfpak,nc4to8("SLAI"),nuch,nlon,nlat,iday,1)
-      call getggbx(pdsfpal,nc4to8("SLAI"),nuch,nlon,nlat,iday,1)
+      call getagbx(dmsopak,nc4to8("DMSO"),nuch,nlon,nlat,iday)
+      call getagbx(dmsopal,nc4to8("DMSO"),nuch,nlon,nlat,iday)
+      call getagbx(edmspak,nc4to8("EDMS"),nuch,nlon,nlat,iday)
+      call getagbx(edmspal,nc4to8("EDMS"),nuch,nlon,nlat,iday)
+      call getagbx(suz0pak,nc4to8("SUZ0"),nuch,nlon,nlat,iday)
+      call getagbx(suz0pal,nc4to8("SUZ0"),nuch,nlon,nlat,iday)
+      call getagbx(pdsfpak,nc4to8("SLAI"),nuch,nlon,nlat,iday)
+      call getagbx(pdsfpal,nc4to8("SLAI"),nuch,nlon,nlat,iday)
       !
       rewind nuox
       !

@@ -32,16 +32,17 @@
 
       logical, external :: decomp
       integer, parameter :: lowest = 2
-      integer :: minx, maxx, n, npartiel, n0
+      integer, dimension(Ptopo_npex) :: nis
+      integer, dimension(Ptopo_npey) :: njs
+      integer :: minx, maxx, npartiel, n0
       integer :: k, err1, err2, tmdt
-      real    :: t_turn, b_turn, pi2
+      real    :: t_turn, b_turn
 !
 !----------------------------------------------------------------------
 !
       if ( Grd_yinyang_L .or. (Spn_freq<=0) ) return
 
       err1= 0 ; err2= 0
-      pi2 = atan( 1.d0 )*2.d0
 
       call low2up( Spn_trans_shape_S, Spn_trans_shape_S )
 
@@ -50,23 +51,23 @@
       if (Lun_out > 0) write(Lun_out,1002) ' Transpose 1===>2 for SPN:', &
                  ' G_nk distributed on Ptopo_npex PEs', G_nk,Ptopo_npex
       
-      if (.not. decomp (G_nk, minx, maxx, n, npartiel, 0, n0, &
+      if (.not. decomp (G_nk, minx, maxx, nis, npartiel, 0, n0, &
                 .true., .true., Ptopo_npex, -1, .false., 3 )) err1 = -1
       
       Spn_12smin = minx
       Spn_12smax = maxx
-      Spn_12sn   = n
+      Spn_12sn   = nis(1)
       Spn_12sn0  = n0
       
       if (Lun_out > 0) write(Lun_out,1002) ' Transpose 2===>2 for SPN:', &
                  ' G_ni distributed on Ptopo_npey PEs', G_ni,Ptopo_npey
 
-      if (.not. decomp (G_ni, minx, maxx, n, npartiel, 0, n0, &
+      if (.not. decomp (G_ni, minx, maxx, nis, npartiel, 0, n0, &
                 .false., .true., Ptopo_npex, lowest, .false., 0 )) err1 = -1
 
       Spn_22min = minx
       Spn_22max = maxx
-      Spn_22n   = n
+      Spn_22n   = nis(1)
       Spn_22n0  = n0
 
       Spn_22pil_w= 0 ;  Spn_22pil_e= 0
@@ -109,12 +110,12 @@
 !            end if
 !            prof(k) = prof(k)*prof(k)
            if (Ver_hyb%m(k) > b_turn) then
-                   prof(k)=cos(pi2*(Ver_hyb%m(k)-b_turn)/  &
+                   prof(k)=cos(pi_8*2.0d0*(Ver_hyb%m(k)-b_turn)/  &
                    (1.-b_turn))
                    prof(k)=max(prof(k),0.)
                    prof(k)=prof(k)*prof(k)*1./Spn_relax_hours_bottom
            else if (Ver_hyb%m(k) < t_turn) then
-                   prof(k)=cos(pi2*(t_turn-Ver_hyb%m(k))/(t_turn))
+                   prof(k)=cos(pi_8*2.0d0*(t_turn-Ver_hyb%m(k))/(t_turn))
                    prof(k)=max(prof(k),0.)
                    prof(k)=prof(k)*prof(k)*1./Spn_relax_hours_top
            else

@@ -5,7 +5,7 @@
 !
 
  subroutine prep_phystep(F_stepcount, F_dt, inputobj, nbvar_input)
-   use phy_options,       only: jdateo, run_start_s, cplocn_l
+   use phy_options,       only: jdateo, run_start_s, cplocn_l, phy_fst_restart_l
    use msizes,            only: lndcvrmod
    use ctem_time,         only: c_clim_time, month, lndcvryr2
    use intervals
@@ -16,8 +16,9 @@
    use agcm_phys_init_mod, only: phys_curr_step_init
    use mu_jdate_mod,      only: jdate_to_cmc, jdate_to_print, jdate_day_of_year, jdate_from_print
    use inputio_mod,       only: inputio_t, inputio_add, inputio_nbvar
-   use rpn_comm_itf_mod,  only: RPN_COMM_GRID
    use phy_status,        only: phy_run_ctrl, PHY_OK
+   use mpi_info_mod,      only: mynode
+   use phy_restart_mod,   only: num_phy_restart_fields
 
    implicit none
 
@@ -34,15 +35,12 @@
    real*8 :: hours, seconds
    integer :: ii
    integer :: istat
-   integer :: mynode
    integer :: iyear
    integer, dimension(12), parameter :: lmd = [32, 60, 91,121,152,182,213,244,274,305,335,1]
 
    character(len=128) :: incfg_S, freq_S
    !
    istat = 0
-
-   call rpn_comm_rank(RPN_COMM_GRID, mynode, istat)
 
    !---------------------------------------------------------------
    !* Section 1: Date, time and interval settings
@@ -134,14 +132,36 @@
       end if
 
       ! Add land cover fractions to the physics input list
-      if (lndcvrmod == 12345) then
-         incfg_S = '(prep_phystep) Adding land cover fractions to the input list'
-         if (mynode == 0) write(*, *) trim(incfg_S)
-         freq_S = 'freq=week,0,2; '
-         incfg_S = 'search=MINPUT; hinterp=linear; tinterp=next; levels= 1,9;'
-         istat = min(inputio_add(inputobj%cfg, 'in=FRAC; ' // trim(freq_S) // trim(incfg_S)), istat)
+      incfg_S = '(prep_phystep) Adding land cover fractions to the input list'
+      if (mynode == 0) write(*, *) trim(incfg_S)
+      incfg_S = 'search=MINPUT; hinterp=near; levels= 1,9;'
+      if (options%agcm_classic) then
+         write(freq_S, '("freq=",i0,"; ")') F_stepcount
+         if (lndcvrmod == 12345) then
+            istat = min(inputio_add(inputobj%cfg, 'in=FRAC; ' // trim(freq_S) // &
+                                    & trim(incfg_S) // ' tinterp=any;'), istat)
+         end if
+      else
+         if (lndcvrmod == 12345) then
+            freq_S = 'freq=hour,0,24; '
+             istat = min(inputio_add(inputobj%cfg, 'in=FRAC; ' // trim(freq_S) // &
+                                   & trim(incfg_S) // ' tinterp=next;'), istat)
+         end if
+      end if
+      if (kount == 0) then
+         freq_S = 'freq=0;'
+         istat = min(inputio_add(inputobj%cfg, 'in=FCNP; ' // trim(freq_S) // &
+                                 & trim(incfg_S) // ' tinterp=any;'), istat)
       end if
 
+      ! Add population density data to the physics input list
+      if (options%agcm_classic) then
+         incfg_S = 'search=MINPUT; hinterp=near; tinterp=any;'
+         write(freq_S, '("freq=",i0,"; ")') F_stepcount
+         istat = min(inputio_add(inputobj%cfg, 'in=POPD; ' // trim(freq_S) // &
+                                 & trim(incfg_S)), istat)
+      end if
+      
       ! Add lake nudging input reference data to the physics input list
       if (options%relax_lake > 0) then
          incfg_S = '(prep_phystep) Adding lake nudging input reference fields to the input list'
@@ -158,7 +178,12 @@
          end if
       end if
 
-      call canam_phy_incfgs(inputobj, nbvar_input, kount, mynode)
+      if (kount == 0 .or. phy_fst_restart_l) then
+         call canam_phy_incfgs(inputobj, nbvar_input, kount, mynode)
+         if (.not. phy_fst_restart_l) num_phy_restart_fields = 0
+      else
+         num_phy_restart_fields = 0
+      end if
       
       nbvar_input = inputio_nbvar(inputobj)
 
@@ -174,9 +199,6 @@
    !
    !  * And, update ctem interpolation variables if have reach new
    !  * mid-month on final coupling step of day.
-
-!   if (first_call_L .or. (gmt == 0. .and. lndcvrmod == 12345 .and. &
-!                         iday == start_days_of_months(month)+14 )) then
    if (.not. options%agcm_classic) then
       if ((lndcvrmod == 12345) .or. first_call_L) then
          call getctemf_gem(c_clim_time, iyear, iday, lndcvryr2)

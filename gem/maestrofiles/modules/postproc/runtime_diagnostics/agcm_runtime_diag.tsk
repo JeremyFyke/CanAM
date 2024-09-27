@@ -4,7 +4,7 @@
 #-----------------------------------------
 set -x
 #Runtime diagnostics job
-if [[ "${CANAM_GEM_mode}" = "GCM" ]] ; then
+if [[ "${CANAM_mode}" = "GCM" ]] ; then
 
    CCC_TMPFSDIR=${CCC_TMPFSDIR:-${PBSTMPFSDIR}}
 

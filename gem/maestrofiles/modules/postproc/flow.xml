@@ -2,6 +2,7 @@
 
   <SUBMITS sub_name="runtime_diagnostics"/>
   <SUBMITS sub_name="diagnostics"/>
+  <SUBMITS sub_name="netcdf_conv"/>
   <SUBMITS sub_name="rebuild_ocean_tiles"/>
 
   <FAMILY name="runtime_diagnostics">
@@ -18,12 +19,17 @@
     <SUBMITS sub_name="spltdiag"/>
   </TASK>
 
-  <TASK name="rebuild_ocean_tiles"/>
   <TASK name="spltdiag"/>
   <TASK name="pooling">
     <SUBMITS sub_name="plotmix"/>
   </TASK>
 
   <TASK name="plotmix"/>
+  
+  <TASK name="netcdf_conv">
+    <DEPENDS_ON dep_name="/canesm/runcycle/postproc/spltdiag"/>
+  </TASK>
+  
+  <TASK name="rebuild_ocean_tiles"/>
 
 </MODULE>

@@ -3,7 +3,7 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine getggbx (ggpak, name, nf, nlon, nlat, itim, lvl, gg)
+subroutine getggbx (ggpak, name, nf, nlon, nlat, itim, lvl)
   !
   !     * jun 20/03 - m.lazare. - convert grid to ordered s-n pairs
   !     *                         with cyclic longitude removed, as
@@ -35,7 +35,6 @@ subroutine getggbx (ggpak, name, nf, nlon, nlat, itim, lvl, gg)
   integer, intent(in) :: nlon
   !
   real, intent(out), dimension((nlon-1)*ilat) :: ggpak !< Variable description\f$[units]\f$
-  real, intent(in),  dimension(nlon,nlat), optional :: gg !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -50,12 +49,12 @@ subroutine getggbx (ggpak, name, nf, nlon, nlat, itim, lvl, gg)
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
 
-  real, dimension(nlon,nlat) :: buffer !< Variable description\f$[units]\f$
   integer :: ibuf
   integer :: idat
   integer :: intsize
   integer :: machine
   integer :: maxx
+  real, dimension(nlon,nlat) :: gg !< Variable description\f$[units]\f$
 
   integer, external :: nc4to8
   logical :: ok
@@ -73,7 +72,7 @@ subroutine getggbx (ggpak, name, nf, nlon, nlat, itim, lvl, gg)
 
   if (lvl == 1) rewind nf
 
-  call getfld2 (nf, buffer, nc4to8("GRID"), itim, name, lvl, ibuf, maxx, ok)
+  call getfld2 (nf, gg, nc4to8("GRID"), itim, name, lvl, ibuf, maxx, ok)
   if (.not. ok) then
     ! * error exit - stop if grid is missing or is the wrong size.
     write(6,*), "GETGGBX error: Input grid missing or the wrong size!"
@@ -98,7 +97,7 @@ subroutine getggbx (ggpak, name, nf, nlon, nlat, itim, lvl, gg)
   !
   !     * convert to ordered s-n pairs.
   !
-  call rgtocg2(ggpak,buffer,nlon - 1,nlat,ilat)
+  call rgtocg2(ggpak,gg,nlon - 1,nlat,ilat)
 
   return
   !

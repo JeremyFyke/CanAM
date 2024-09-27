@@ -21,6 +21,7 @@ subroutine triglx2(nlath,ilat,sr,wr,cr,radr,wosq, &
   !     *      sr=sin(lat),  cr=cos(lat),  radr=latitude in radians.
   !     *      wr = gaussian weights,  wosq = wr/(sr**2).
   !
+  use mpi_info_mod, only : mynode
   implicit none
   integer, intent(in) :: ilat
   integer, intent(in) :: nlath
@@ -58,9 +59,6 @@ subroutine triglx2(nlath,ilat,sr,wr,cr,radr,wosq, &
   integer :: nlat
   real :: pih
 
-  integer*4 :: mynode !<
-  !
-  common /mpinfo/ mynode
   !--------------------------------------------------------------------
   !     * first make s-n complete grid.
   !     * crx,wrx,wosqx are symmetric about the equator.

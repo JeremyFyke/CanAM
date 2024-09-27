@@ -15,6 +15,7 @@ subroutine getco2e(co2epak, co2epal, nlon1, nlat, &
   ! this is a multi year data set (currently for years 1850-2002) so this
   ! routine also depends on iyear, passed in via common /keeptim/.
   !***********************************************************************
+  use mpi_info_mod, only : mynode
 
   use msizes, only: ilat
   implicit none
@@ -42,10 +43,6 @@ subroutine getco2e(co2epak, co2epal, nlon1, nlat, &
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
-
-  !--- mynode used to control i/o to stdout
-  integer*4 :: mynode
-  common /mpinfo/ mynode
 
   !--- local
   integer :: ib2p

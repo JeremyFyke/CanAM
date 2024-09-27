@@ -16,7 +16,7 @@
                      dsuem1, dsuem2, dsuem3, dsuem4, ogpp,                           &
                      bsfrac, smfrac, fwatrow, fnrol, zspdso, zspdsbs, zsnm,          &
                      iosic, iowat, irlic, iulak, radj,   zh, ph,                     &
-                     sicn_crt, saverad, isbeg, kount, dtadv, il1, il2, ilg)
+                     sicn_crt, saverad, isbeg, kount, dtadv, il1, il2, ilg, arearow)
 !
 !     * jul 30, 2018 - m.lazare.     remove non-transient cpp if blocks.
 !     * aug 10, 2017 - m.lazare.     no maskrow passed in call to xtemiss10.
@@ -84,6 +84,7 @@
   real, intent(in)   , dimension(ilg)        :: zsnm !<
   real, intent(in)   , dimension(ilg)        :: smfrac !<
   real, intent(in)   , dimension(ilg)        :: shtj1   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
+  real, intent(in)   , dimension(ilg)      :: arearow !< grid cell area \f$[km^2]\f$
   real, intent(inout), dimension(ilg)      :: depbrol !<
   real, intent(out)  , dimension(ilg,ilev) :: ogpp !<
 

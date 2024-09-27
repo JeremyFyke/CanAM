@@ -377,11 +377,21 @@ subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, zair, &
   ! injection height from CFFEPS plume rise algorithm
   if (phys_options%cffeps_plume) then
     call plumeheight(x2demisf,pa%fienrow,pa%fabrow,throw,pressg, &
-                     il1,il2,ilg,ilev,ntrac,zfire,pltop,zh,ph,shj,ztmst,arearow)
+                     il1,il2,ilg,ilev,ntrac,zfire,pltop,zh,ph,shj, &
+		     ztmst,arearow)
     do l = 1,ilev
       do il = il1,il2
         do n = 1,ntrac
-          xemis(il,l,n) = xemis(il,l,n) + zfire(il,l,n)
+          fact = ztmst * grav/(dshj(il,l) * pressg(il)) ! use scale factor to convert units
+!         if (n==ibco .and. zfire(il,l,n)>0.) then
+!	     write(*,*) 'xemis before', xemis(il,l,n)
+!	     write(*,*) 'zfire is:', zfire(il,l,n)
+!	     write(*,*) 'fact is:', fact
+!	  end if
+	  xemis(il,l,n) = xemis(il,l,n) + zfire(il,l,n) * fact
+!          if (n==ibco .and. zfire(il,l,n)>0.) then
+!	     write(*,*) 'xemis after', xemis(il,l,n)
+!	  end if
         end do
       end do
     end do

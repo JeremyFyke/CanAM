@@ -5,10 +5,11 @@
 !   
 
 subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
-                       il1,il2,ilg,ilev,ntrac,zfire,pltop,zh,ph,&
-		       shj,ztmst,cell_area)
+                       il1,il2,ilg,ilev,ntrac,zfire,pltop,zh,ph,shj, &
+		       ztmst,cell_area)
   
   use agcm_types_mod,  only: phys_options
+  use tracers_info_mod, only: ibco
  ! use phys_consts,     only: grav, rgas
 
   implicit none
@@ -18,6 +19,7 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
   integer, intent(in) :: il2    !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilev   !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: ilg    !< Total number of atmospheric columns \f$[unitless]\f$
+  real, intent(in)    :: ztmst  !< advection time step \f$[seconds]\f$ 
   real, intent(in), dimension(ilg,ntrac) :: x2demisf !< 2D wildfire emissions \f$[kg/m^2/s]\f$
   real, intent(in), dimension(ilg,ilev)  :: shj    !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev)  :: throw    !< Physics internal field for temperature \f$[K]\f$
@@ -27,8 +29,6 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
   real, intent(in), dimension(ilg) :: fabrow         !< fire area burned for the day \f$[km^2]\f$
   real, intent(in), dimension(ilg) :: pressg         !< surface pressure \f$[mb]\f$
   real, intent(in), dimension(ilg) :: cell_area      !< grid cell area \f$[km^2]\f$
-  real, intent(in) :: ztmst                          !< advection time step \f$[seconds]\f$ 
-
   real, intent(out), dimension(ilg,ilev,ntrac) :: zfire  !< vertically distributed fire plume emissions  \f$[kg/sec/m^2]\f$
   real, intent(out), dimension(ilg) :: pltop !< plume top height \f$[m]\f$
   
@@ -257,12 +257,6 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
       weight(i,l) = weight(i,l) / (zh(i,l) - zh(i,l+1))
    end do
    weight(i,ilev) = weight(i,ilev) / zh(i,ilev)
-
-  ! Debugging write statement:
-   if (fienrow(i) > 0.0) then  ! only if there are fire emissions
-      write(*,*) 'The weight in each vertical level is:',weight(i,:)
-      write(*,*) 'The sum of the weights across vertical levels is:',sum(weight(i,:))
-   end if
     
  end do ! *** End loop over each horizontal grid ***
 
@@ -270,20 +264,21 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
  do l = 1,ilev
    do i=il1, il2
      do n=1,ntrac
-      !  zfire(i,l,n) = weight(i,l) * x2demisf(i,n)
-      ! this is closer to the GM-CFFEPS code:
-        zfire(i,l,n) = weight(i,l)*1.E6*ztmst/(cell_area(i)*rho(i,l)) * x2demisf(i,n)  
+        zfire(i,l,n) = weight(i,l) * x2demisf(i,n)
      end do 
    end do
  end do 
 
-   ! Debugging write statement:
- do i=il1, il2
-   if (fienrow(i) > 0.0) then  ! only if there are fire emissions
-      write(*,*) 'The sum of the 2D emissions is (for one location, all species):',sum(x2demisf(i,:))
-      write(*,*) 'The sum of the 3D emissions is (should be same as 2D):',sum(zfire(i,:,:))
-   end if 
- end do
+   ! Debugging write statement: -- done, proper
+ !do i=il1, il2
+ !  if (fienrow(i) > 0.0) then  ! only if there are fire emissions
+ !     write(*,*) 'The sum of the 2D emissions is (for one location, all species):',sum(x2demisf(i,:))
+ !     write(*,*) 'The sum of the 3D emissions is (should be same as 2D):',sum(zfire(i,:,:))
+
+!      write(*,*) 'The sum of the 2D emis for BCo (for one location, 1 species):',x2demisf(i,ibco)
+!      write(*,*) 'The sum of the 3D emis for BCo (should be same as 2D):',sum(zfire(i,:,ibco))
+!   end if 
+! end do
 
 
  ! debugging:

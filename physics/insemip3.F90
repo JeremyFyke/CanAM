@@ -354,7 +354,7 @@
         ! save fire plume top output for diagnostics
         pa%plhrow(:) = 0.0 ! initialize
         do il = il1, il2
-          pa%plhrow(il) = pa%plhrow(il) + pltop(il) ! * saverad
+          pa%plhrow(il) = pa%plhrow(il) + pltop(il) 
         end do
       end if
     end if

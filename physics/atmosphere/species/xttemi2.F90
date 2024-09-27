@@ -34,7 +34,7 @@ subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, zair, &
   real, intent(in), dimension(ilg)    :: arearow   !< grid cell area\f$[km^2]\f$
 
   !
-  real, intent(out), dimension(ilg,ilev,ntrac) :: xemis !< Output aerosol emission variable \f$[units]\f$
+  real, intent(out), dimension(ilg,ilev,ntrac) :: xemis !< 3D emissions for each tracer \f$[kgC/m^2/sec]\f$
   real, intent(out), dimension(ilg)            :: pltop !< Fire plume top height from cffeps_plume \f$[m]\f$ 
 
 
@@ -349,14 +349,14 @@ subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, zair, &
 
   if (phys_options%ctem_fire) then 
     if (phys_options%agcm_classic) then 
-      ! CLASSIC comes in kgC/m2/sec
+      ! CLASSIC comes in kgC/m2/sec, which is what xemis expects
       x2demisf(il1:il2,ibco) = pa%embcrow(il1:il2)  * fbco 
       x2demisf(il1:il2,ibcy) = pa%embcrow(il1:il2)  * fbcy  
       x2demisf(il1:il2,ioco) = pa%emocrow(il1:il2)  * foco  
       x2demisf(il1:il2,iocy) = pa%emocrow(il1:il2)  * focy  
       x2demisf(il1:il2,iso2) = pa%emso2row(il1:il2) * fso2  
     else 
-      ! CTEM comes in g/m2/day 
+      ! CTEM comes in g/m2/day, so convert to kgC/m^2/sec
       x2demisf(il1:il2,ibco) = pa%embcrow(il1:il2)  * fbco / 1000. / 86400. 
       x2demisf(il1:il2,ibcy) = pa%embcrow(il1:il2)  * fbcy / 1000. / 86400. 
       x2demisf(il1:il2,ibco) = pa%emocrow(il1:il2)  * foco / 1000. / 86400. 
@@ -379,24 +379,38 @@ subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, zair, &
     call plumeheight(x2demisf,pa%fienrow,pa%fabrow,throw,pressg, &
                      il1,il2,ilg,ilev,ntrac,zfire,pltop,zh,ph,shj, &
 		     ztmst,arearow)
-    do l = 1,ilev
+
+    !!! DEBUGGING
       do il = il1,il2
         do n = 1,ntrac
-          fact = ztmst * grav/(dshj(il,l) * pressg(il)) ! use scale factor to convert units
-!         if (n==ibco .and. zfire(il,l,n)>0.) then
-!	     write(*,*) 'xemis before', xemis(il,l,n)
-!	     write(*,*) 'zfire is:', zfire(il,l,n)
-!	     write(*,*) 'fact is:', fact
-!	  end if
+         if (n==ibco .and. zfire(il,l,n)>0.) then
+	     write(*,*) 'xemis before (sum of all levels)', sum(xemis(il,:,n))
+	     write(*,*) 'x2demisf is:', x2demisf(il,n)
+	     write(*,*) 'zfire is (sum of all levels):', sum(zfire(il,:,n))
+	  end if
+	end do
+      end do
+    !!!
+	     	     
+    do l = 1,ilev
+      do il = il1,il2
+        fact = ztmst * grav/(dshj(il,l) * pressg(il)) ! use scale factor to convert units
+        do n = 1,ntrac
 	  xemis(il,l,n) = xemis(il,l,n) + zfire(il,l,n) * fact
-!          if (n==ibco .and. zfire(il,l,n)>0.) then
-!	     write(*,*) 'xemis after', xemis(il,l,n)
-!	  end if
         end do
       end do
     end do
 
-    
+    !!! DEBUGGING
+      do il = il1,il2
+        do n = 1,ntrac    
+          if (n==ibco .and. zfire(il,l,n)>0.) then
+	     write(*,*) 'xemis after (sum of all levels)', sum(xemis(il,:,n))
+	  end if
+	end do
+     end do    
+   !!! 
+     
   ! injection height from FBBC
   else 
     do k = 1,levwf

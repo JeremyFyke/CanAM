@@ -251,8 +251,10 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
       else
          weight(i,l) = 1.0 / zplm_nlay
       end if
-   end do  
-   ! normalize weighing factor by layer thickness
+   end do
+   ! note: the weights above, when summed=1.
+     
+   ! normalize weighing factor by layer thickness - equivalend to lines 440-444 in xttemi2.F90
    do l = 1, ilev-1
       weight(i,l) = weight(i,l) / (zh(i,l) - zh(i,l+1))
    end do

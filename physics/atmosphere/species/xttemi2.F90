@@ -374,23 +374,12 @@ subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, zair, &
 
   ! determine injection height (from FBBC or CFFEPS plume rise algorithm)
   
-  ! injection height from CFFEPS plume rise algorithm
+  ! injection height from CFFEPS plume rise algorithm:
   if (phys_options%cffeps_plume) then
+
     call plumeheight(x2demisf,pa%fienrow,pa%fabrow,throw,pressg, &
                      il1,il2,ilg,ilev,ntrac,zfire,pltop,zh,ph,shj, &
 		     ztmst,arearow)
-
-    !!! DEBUGGING
-      do il = il1,il2
-        do n = 1,ntrac
-         if (n==ibco .and. zfire(il,l,n)>0.) then
-	     write(*,*) 'xemis before (sum of all levels)', sum(xemis(il,:,n))
-	     write(*,*) 'x2demisf is:', x2demisf(il,n)
-	     write(*,*) 'zfire is (sum of all levels):', sum(zfire(il,:,n))
-	  end if
-	end do
-      end do
-    !!!
 	     	     
     do l = 1,ilev
       do il = il1,il2
@@ -400,18 +389,8 @@ subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, zair, &
         end do
       end do
     end do
-
-    !!! DEBUGGING
-      do il = il1,il2
-        do n = 1,ntrac    
-          if (n==ibco .and. zfire(il,l,n)>0.) then
-	     write(*,*) 'xemis after (sum of all levels)', sum(xemis(il,:,n))
-	  end if
-	end do
-     end do    
-   !!! 
-     
-  ! injection height from FBBC
+  
+  ! ...Or injection height from FBBC
   else 
     do k = 1,levwf
       ruh = zwf(k)

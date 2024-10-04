@@ -141,10 +141,13 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
 
    totm = sum(x2demisf(i,:)) ! sum up mass of all species from the fire emissions
    if(fienrow(i) > 0.0) then  ! only if there are fire emissions
+
+     ! write(*,*) 'fienrow for this fire is',fienrow(i)
       
       dz = 1000.0    ! // first guest at height, in m
       ddz = 1000.0   ! // step used in the iterative process
       Le = Le1       ! // first try, set Le to Le1
+    !  write(*,*) 'Le for this fire is',Le
 
       ii = 0
       do while ((ii < imax) .and. (abs(ddz) >= 1.0))
@@ -171,6 +174,7 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
          Qatm = q * mplume / 1e6      !  /* eqn 17 */ 
 	 ![CW] Reducing Qatm above by dividing by 1e6 gets PLH reasonable results. It's either a m^2--km^2 conversion, or 
 	 ! ...could be related to the mass of the plume being only the mass of BC+OC+SO2, perhaps?
+	! write(*,*) 'Qatm is',Qatm
 
 !/* 3.f. If energy required to heat the air mass (Qatm) is greater than 
 !        plume energy (fienrow), halve the height-step size and reduce the height, 
@@ -198,6 +202,7 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
             !/* expect this to converge to within less than a metre */      
       end do
       pltop(i) = dz ! once convergence happens, keep that plume top height (m) in the 2D array
+    !  write(*,*) 'plume height is', dz, pltop(i)  ! this is 1.2E7 over random ocean horizontal stripes, which is clearly an error. Fien values are fine.
       
    else   ! set plume top to zero if there is no fire in the grid cell
       pltop(i) = 0.0  
@@ -231,6 +236,9 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
          exit
       end if
    end do
+ !  if (fienrow(i)>0.0) then
+ !     write(*,*) 'vertical index of pltop:',zplm_indx
+ !  end if
 !
    zplm_nlay = ilev - zplm_indx + 1  ! find # of layers below ZPLM
    ! calculate smoke density below pltop (zplm)
@@ -245,6 +253,12 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
       end if
    end do
    ! note: the weights above, when summed=1.
+     
+   !! normalize weighing factor by layer thickness - equivalent to lines 440-444 in xttemi2.F90
+   !do l = 1, ilev-1
+   !   weight(i,l) = weight(i,l) / (zh(i,l) - zh(i,l+1))
+   !end do
+   !weight(i,ilev) = weight(i,ilev) / zh(i,ilev)
     
  end do ! *** End loop over each horizontal grid ***
 
@@ -256,6 +270,34 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
      end do 
    end do
  end do 
+
+   ! Debugging write statement: -- done, proper
+! do i=il1, il2
+!   if (fienrow(i) > 0.0) then  ! only if there are fire emissions
+!      write(*,*) 'The sum of the 2D emissions is (for one location, all species):',sum(x2demisf(i,:))
+!      write(*,*) 'The sum of the 3D emissions is (should be same as 2D):',sum(zfire(i,:,:))
+
+!      write(*,*) 'The sum of the 2D emis for BCo (for one location, 1 species):',x2demisf(i,ibco)
+!      write(*,*) 'The sum of the 3D emis for BCo (should be same as 2D):',sum(zfire(i,:,ibco))
+!   end if 
+! end do
+
+
+ ! debugging:
+ temp=0.
+ n=0
+ do i=il1,il2
+    if (pltop(i)>0.0) then
+       temp = temp+pltop(i)
+       n=n+1
+    end if
+ end do
+ if (n>0) then
+    temp = temp/n   ! compute the 'global' (subset) mean of pltops.
+    tmpmax = maxval(pltop)
+    write(*,*) 'pltop, max and mean (of non-zero) are (m):',tmpmax, temp
+ end if
+
 
 
  return

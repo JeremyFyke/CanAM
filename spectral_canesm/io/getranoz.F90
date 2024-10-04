@@ -16,33 +16,23 @@ subroutine getranoz(ozpak,ozpal,name,lo,levoz,nlon,nlat, &
   !     *                            transient ozone. based on routine
   !     *                            getch developed by knut.
   !
+  use msizes, only: ilat
   implicit none
-  real :: day1
-  real :: day2
-  real :: day3
-  integer :: i
   integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
   integer, intent(in) :: ijpak
-  integer :: imdh
   integer, intent(in) :: incd
   integer, intent(in) :: irefyr
-  integer :: isavdts
-  integer :: iyear
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
-  integer :: l
   integer, intent(in) :: levoz  !< Number of vertical layers for ozone input data (other than chemistry) \f$[unitless]\f$
-  integer :: myrssti
   integer, intent(in) :: name
   integer, intent(in) :: nlat
   integer, intent(in) :: nlon
   integer, intent(in) :: nuan
-  real :: w1
-  real :: w2
   !
   !     * surface emissions/concentrations.
   !
   real, intent(inout), dimension(ijpak,levoz) :: ozpak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ijpak,levoz) :: ozpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,levoz) :: ozpal !< Variable description\f$[units]\f$
   !
   !     * integer :: level index array for ozone.
   !
@@ -64,6 +54,19 @@ subroutine getranoz(ozpak,ozpal,name,lo,levoz,nlon,nlat, &
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
+
+  real :: day1
+  real :: day2
+  real :: day3
+  integer :: i
+  integer :: ijpakx
+  integer :: imdh
+  integer :: isavdts
+  integer :: iyear
+  integer :: l
+  integer :: myrssti
+  real :: w1
+  real :: w2
 
   !--- mynode used to control i/o to stdout
   integer*4 :: mynode
@@ -223,8 +226,9 @@ subroutine getranoz(ozpak,ozpal,name,lo,levoz,nlon,nlat, &
          ' using weights ',w1,w2
       end if
       !
+      ijpakx = (nlon - 1) * ilat
       do l = 1,levoz
-        do i = 1,ijpak
+        do i = 1,ijpakx
           ozpak(i,l) = w1 * ozpal(i,l) + w2 * ozpak(i,l)
         end do
       end do
@@ -240,7 +244,7 @@ subroutine getranoz(ozpak,ozpal,name,lo,levoz,nlon,nlat, &
   end if
   !
   return
-end
+end subroutine getranoz
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

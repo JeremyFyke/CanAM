@@ -26,10 +26,12 @@ subroutine vfastx2(f,s,wlp, &
   !     * sizes referring to level are passed as "2*...".
   !
   implicit none
-  real, intent(in) :: s(2*nlev,ntot) !< Variable description\f$[units]\f$
-  real, intent(in) :: f(2*nlev,nlat) !< Variable description\f$[units]\f$
+  integer, intent(in) :: nlev !< Variable description\f$[units]\f$
+  integer, intent(in) :: nlat !< Variable description\f$[units]\f$
+  integer, intent(in) :: ntot !< Variable description\f$[units]\f$
+  real, intent(inout) :: s(2*nlev,ntot) !< Variable description\f$[units]\f$
+  real, intent(in)    :: f(2*nlev,nlat) !< Variable description\f$[units]\f$
   real*8, intent(in)  :: wlp(nlat,ntot+1) !< Variable description\f$[units]\f$
-  real :: alpha !<
   real, intent(in) :: beta !< Variable description\f$[units]\f$
 
   !
@@ -39,12 +41,10 @@ subroutine vfastx2(f,s,wlp, &
   !
   real*4  :: wlp4(nlat,ntot+1) !<
   !
+  real :: alpha !<
   integer*4 :: ntot4 !<
   integer*4 :: nlat4 !<
   integer*4 :: nlev4 !<
-  integer, intent(in) :: nlev !< Variable description\f$[units]\f$
-  integer, intent(in) :: nlat !< Variable description\f$[units]\f$
-  integer, intent(in) :: ntot !< Variable description\f$[units]\f$
   integer :: machine !<
   integer :: intsize !<
   !==================================================================
@@ -66,13 +66,12 @@ subroutine vfastx2(f,s,wlp, &
   common /machtyp/ machine,intsize
   !-----------------------------------------------------------------------
   alpha  = 1.
-  ntot4  = ntot
-  nlat4  = nlat
-  nlev4  = 2*nlev
-  !
-  wlp4(1:nlat,1:ntot+1)=wlp(1:nlat,1:ntot+1)
   !
   if (machine==2) then
+    ntot4  = ntot
+    nlat4  = nlat
+    nlev4  = 2*nlev
+    wlp4(1:nlat,1:ntot+1)=wlp(1:nlat,1:ntot+1)
     call sgemm('N', 'N', nlev4 , ntot4, nlat4, alpha, f, &
                   nlev4, wlp4, nlat4, beta, s, nlev4)
   else
@@ -83,7 +82,7 @@ subroutine vfastx2(f,s,wlp, &
   end if
   !
   return
-end
+end subroutine vfastx2
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

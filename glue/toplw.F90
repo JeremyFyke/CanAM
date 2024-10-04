@@ -49,7 +49,7 @@ subroutine toplw(shb,ptoit,ilev)
   lwtop = 1
   !
   !     * if top layer below threshold, xit with lwtop=1. otherwise, calculate
-  !     * layaer index for which the top interface pressure first exceeds
+  !     * layer index for which the top interface pressure first exceeds
   !     * "thresh".
   !
   if (pfull0 < thresh) then

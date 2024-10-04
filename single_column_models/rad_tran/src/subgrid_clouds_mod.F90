@@ -7,23 +7,23 @@
 
 module subgrid_clouds_mod
   implicit none
-  
+
 contains
-  
+
   subroutine subgrid_clouds(cfg)
-    
-    ! generate the subgrid-scale cloud properties using the stochastic cloud 
+
+    ! generate the subgrid-scale cloud properties using the stochastic cloud
     ! generator.
-    
+
     use read_config_file_mod, only : cfg_values
 
     use parameters_mod, only : mtop, &
                                r_zero
-                               
+
     use arrays_mod, only : rlc_cf,    &
                            rlc_cw,    &
                            anu,       &
-                           cldrow,    &  
+                           cldrow,    &
                            clwrow,    &
                            cicrow,    &
                            cldcdd,    &
@@ -39,12 +39,14 @@ contains
                            shtj,      &
                            unotnd,    &
                            pressg
-                           
+
+    use xcw_data, only : calc_xcw_data
+
     implicit none
-    
+
     ! input
     type(cfg_values), intent(in) :: cfg !, Configuration
-    
+
     ! local
     integer :: il1
     integer :: il2
@@ -53,14 +55,14 @@ contains
     integer :: lev
     integer :: nxloc
     integer :: ipph
-    integer :: ipph_re    
+    integer :: ipph_re
     integer :: ioverlap
 
     real, dimension(cfg%ilg,cfg%ilev) :: sigma_qcw ! 1/sqrt(anu)
-    
+
     ! Copy to local arrays the information from cfg.  Probably unnecessary
     ! but if used repeatedly can make routines more conpact (use same names).
-    
+
     il1      = cfg%il1
     il2      = cfg%il2
     ilg      = cfg%ilg
@@ -70,7 +72,10 @@ contains
     ipph     = cfg%ipph
     ipph_re  = cfg%ipph_re
     ioverlap = cfg%ioverlap
-    
+
+    ! Set up initialization data for Stochastic Cloud Generator
+    call calc_xcw_data()
+
     ! Define the information needed to describe the subgrid-scale
     ! clouds, i.e., decorrelation lengths and horizontal
     ! inhomogeneity.
@@ -81,13 +86,13 @@ contains
     ! call prep_cld_gen2(sigma_qcw, rlc_cf, rlc_cw, & ! output
     !                    anu,                       & ! input
     !                    il1, il2, ilg, ilev)
-    
+
     where (anu <= r_zero)
       sigma_qcw = r_zero
     elsewhere
       sigma_qcw = 1.0/sqrt(anu)
     end where ! anu
-    
+
     ! Call the stochastic cloud generator of Raisenen et al.
 
      call cld_gen_driver3(ncldy, clw_sub, cic_sub,             & ! output
@@ -109,13 +114,13 @@ contains
                                      clw_sub, cic_sub,         &
                                      il1, il2, ilg, ilev, lev, &
                                      nxloc, ipph_re)
-    
+
     return
-    
+
   end subroutine subgrid_clouds
-  
+
 end module subgrid_clouds_mod
 
 !> \file
-!> Routines to read in the inputs needed for the radiative transfer 
+!> Routines to read in the inputs needed for the radiative transfer
 !! calculations.

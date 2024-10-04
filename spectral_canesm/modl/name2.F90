@@ -22,14 +22,9 @@ subroutine name2(nam,ic,integ)
   !     * traceurs en fonction du nombre de traceurs.
 
   implicit none
-  integer, intent(inout) :: integ
-  integer :: n1
-  integer :: n2
-  integer, intent(inout) :: nam
-  integer :: nc4to8
-
-  character*4 :: cnam !<
-  character*1, intent(inout) :: ic(2) !< Variable description\f$[units]\f$
+  integer, intent(in)  :: integ
+  integer, intent(out) :: nam
+  character(len=1), intent(in) :: ic(2) !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -43,18 +38,25 @@ subroutine name2(nam,ic,integ)
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
+  integer :: n1
+  integer :: n2
+  integer :: nc4to8
+
+  character(len=1) :: ic_wrk(2)
+  character(len=4) :: cnam !<
 
   !----------------------------------------------------------------------
   n2=integ/10
   n1=integ-n2*10
+  ic_wrk = ic
   if (integ>99) call xit('NAME2',-1)
-  if (ic(2)==' ') ic(2)='0'
-  write(cnam,1000) ic,n2,n1
+  if (ic_wrk(2)==' ') ic_wrk(2)='0'
+  write(cnam,1000) ic_wrk,n2,n1
   nam=nc4to8(cnam)
 
   1000 format(2a1,2i1)
   return
-end
+end subroutine name2
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

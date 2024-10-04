@@ -3,9 +3,7 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine putspnr(nf,g,la, &
-                   lsrtotal,latotal,lmtotal,gll, &
-                   jbuf,maxj,ipiosw,ok)
+subroutine putspnr(nf, g, la, lsrtotal, latotal, lmtotal, jbuf, ipiosw)
 
   !     * may 01/18 - s.kharin.  write re-ordered fields.
   !     * oct 11/06 - f.majaess (replace direct binary "DATA" record
@@ -17,19 +15,13 @@ subroutine putspnr(nf,g,la, &
   !     * all fields are written unpacked.
   !
   implicit none
-  integer :: ibuf
-  integer :: idat
   integer, intent(in) :: ipiosw
   integer, intent(in) :: la
   integer, intent(in) :: latotal
   integer, intent(in) :: lmtotal
-  integer, intent(in) :: maxj
-  integer :: maxx
   integer, intent(in) :: nf
 
   complex, intent(inout) :: g(la)                     !< Variable description\f$[units]\f$
-  complex, intent(inout) :: gll(latotal)              !< Variable description\f$[units]\f$
-  complex :: fll(latotal)
 
   integer, intent(in), dimension(2,lmtotal + 1) :: lsrtotal !< Variable description\f$[units]\f$
   integer, intent(in), dimension(8) :: jbuf !< Variable description\f$[units]\f$
@@ -48,8 +40,6 @@ subroutine putspnr(nf,g,la, &
   integer*4 :: sz
   integer*4 :: master
   integer*4 :: ierr
-
-  logical, intent(in) :: ok !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -64,13 +54,17 @@ subroutine putspnr(nf,g,la, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
 
+  integer :: ibuf
+  integer :: idat
+  integer :: maxx
+  complex, dimension(latotal) :: gll
+  complex, dimension(latotal) :: fll
 
   !     * icom is a shared i/o area. it must be large enough
   !     * for an 8 word label followed by a packed gaussian grid.
   !
   common /icom/ ibuf(8),idat(1)
   !--------------------------------------------------------------------
-
 
   if (nnode > 1 .and. ipiosw == 0) then
     !
@@ -102,7 +96,7 @@ subroutine putspnr(nf,g,la, &
   end if
   !
   return
-end
+end subroutine putspnr
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

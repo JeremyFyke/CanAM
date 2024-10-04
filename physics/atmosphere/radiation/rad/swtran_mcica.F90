@@ -87,27 +87,14 @@ subroutine swtran_mcica (refl, tran, itile, &
   !----------------------------------------------------------------------c
   implicit none
   real, intent(in) :: cut
-  real :: dmm
-  real :: dpp
-  real :: fmm
-  real :: fpp
-  integer :: i
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer :: k
-  integer :: km1
-  integer :: l
   integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: lev1  !< Vertical level at which pressure becomes greater than 1 hPa \f$[unitless]\f$
-  integer :: lp1
-  integer :: m
   integer, intent(in) :: ntile  !< Number of surface tiles in an atmospheric column \f$[unitless]\f$
-  real :: umm
-  real :: upp
   !
-  real, dimension(ilg,2,lev) :: cumdtr
   real, intent(inout), dimension(ilg,2,lev) :: ucumdtr !< Direct transmission for multi-layers using unscale cloud properties \f$[1]\f$
   real, intent(inout), dimension(ilg) :: tran0 !< Downward solar flux at highest computation level \f$[W/m^2]\f$
   real, intent(inout), dimension(ilg,ntile,2,lev) :: refl !< Layer reflectivity for all sky and clear sky (tiled) \f$[W/m^2]\f$
@@ -128,6 +115,23 @@ subroutine swtran_mcica (refl, tran, itile, &
   real, intent(in), dimension(ilg) :: rmu !< Diffuse reflection from model bottom level \f$[W/m^2]\f$
   real, intent(in), dimension(ilg) :: c1 !< Factor based on solar zenith \f$[1]\f$
   real, intent(in), dimension(ilg) :: c2 !< Factor based on solar zenith \f$[1]\f$
+  !
+  integer, intent(in), dimension(ilg) :: nct !< Index of highest cloud level \f$[1]\f$
+  integer, intent(in), dimension(ilg,ntile) :: itile !< Index of surface tile \f$[1]\f$
+  !
+  real :: dmm
+  real :: dpp
+  real :: fmm
+  real :: fpp
+  integer :: i
+  integer :: k
+  integer :: km1
+  integer :: l
+  integer :: lp1
+  integer :: m
+  real :: umm
+  real :: upp
+  real, dimension(ilg,2,lev) :: cumdtr
   real*8 , dimension(ilg,2,lay) :: rdf
   real*8 , dimension(ilg,2,lay) :: tdf
   real*8 , dimension(ilg,2,lay) :: rdr
@@ -139,8 +143,6 @@ subroutine swtran_mcica (refl, tran, itile, &
   real*8 , dimension(ilg,ntile,2,lev) :: tmdr
   real*8 , dimension(ilg,ntile,2,lev) :: rmur
   real*8 , dimension(ilg,ntile,2,lev) :: rmuf
-  integer, intent(in), dimension(ilg) :: nct !< Index of highest cloud level \f$[1]\f$
-  integer, intent(in), dimension(ilg,ntile) :: itile !< Index of surface tile \f$[1]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -200,7 +202,6 @@ subroutine swtran_mcica (refl, tran, itile, &
   real*8 :: x6
   real*8 :: x7
   real*8 :: x
-  real*8 :: lowbnd
 
   real*8 :: rdf8
   real*8 :: tdf8
@@ -235,7 +236,7 @@ subroutine swtran_mcica (refl, tran, itile, &
   real*8, parameter :: eps_10 = 1.0d-10
   real*8, parameter :: eps_20 = 1.0d-20
 
-  data lowbnd /1.e-15/
+  real*8, parameter :: lowbnd = 1.e-15
 
   !-------------------
   ! initializations
@@ -644,8 +645,8 @@ subroutine swtran_mcica (refl, tran, itile, &
   end do ! loop 950
 
   return
-end
+end subroutine swtran_mcica
 !> \file
-!> Compute solar radiative transfer using delta-Eddington approximation and adding process for clear and   
-!! all sky, the adding method by \cite Coakley1983. This code can deal with solar radiative transfer 
+!> Compute solar radiative transfer using delta-Eddington approximation and adding process for clear and
+!! all sky, the adding method by \cite Coakley1983. This code can deal with solar radiative transfer
 !! through atmosphere with cloud fraction either 1 or 0.

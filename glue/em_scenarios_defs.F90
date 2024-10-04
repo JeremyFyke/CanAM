@@ -12,7 +12,16 @@ module em_scenarios_defs
    !---         =   -1     continuously update from time series
    !---         = -YYYYMM  use the data from year "YYYY" (timeslice)
    !---         =    0     use climatology (non-transient)
+   !--- em_aerosol_scn_mode is for all aerosols
+   !--- em_aerosol_bc_scn_mode is for black carbon aerosols (optional otherwise default to em_aerosol_scn_mode)
+   !--- em_aerosol_oc_scn_mode is for organic carbon aerosols (optional otherwise default to em_aerosol_scn_mode)
+   !--- em_aerosol_sulf_scn_mode is for sulfate aerosols (optional otherwise default to em_aerosol_scn_mode)
+   !---
+   !--- The ind_* are used to indicate which arary element is assocociated with which aerosol emission.
    integer :: em_aerosol_scn_mode
+   integer :: em_aerosol_bc_scn_mode, ind_bc
+   integer :: em_aerosol_oc_scn_mode, ind_oc
+   integer :: em_aerosol_sulf_scn_mode, ind_sulf
 
    !--- Flag to indicate how surface anthropogenic CO2 emissions are to be interpolated
    !--- it has the following meaning:
@@ -61,17 +70,18 @@ module em_scenarios_defs
    real*8 :: ghg_co2_scn_offset, ghg_ch4_scn_offset, ghg_n2o_scn_offset
    real*8 :: ghg_f11_scn_offset, ghg_f12_scn_offset, ghg_f113_scn_offset, ghg_f114_scn_offset
 
-   integer :: irefyra     ! Reference year to be used in aerosol emission
-                          ! scenario (if zero, AEROCOMM used).
-                          ! Determined from em_aerosol_scn_mode above
-   integer :: irefyre     ! Reference year to be used in surface co2 emissions scenario
-   integer :: irefmne     ! Reference month to be used in surface co2 emissions scenario.
-   integer :: irefyro     ! Reference year to be used in ozone concentration
-                          ! scenario (if zero, climatology used).
-   integer :: irefyrv     ! Reference year to be used in stratospheric aerosol scenario
-   integer :: irefmnv     ! Reference month to be used in stratospheric aerosol scenario
-   integer :: ivtau       ! "ivtau" based on vtaufile_type
-   integer :: ioffyrv     ! Set "ioffyrv"  based on vtau_offset_year
+   integer, parameter :: num_em_aero = 3 ! Maximum number of emission scenarios that could be set.
+   integer :: irefyra(num_em_aero)       ! Reference years to be used in aerosol emission
+                                         ! scenario (if zero, AEROCOMM used).
+                                         ! Determined from em_aerosol_*_scn_modes above
+   integer :: irefyre                    ! Reference year to be used in surface co2 emissions scenario
+   integer :: irefmne                    ! Reference month to be used in surface co2 emissions scenario.
+   integer :: irefyro                    ! Reference year to be used in ozone concentration
+                                         ! scenario (if zero, climatology used).
+   integer :: irefyrv                    ! Reference year to be used in stratospheric aerosol scenario
+   integer :: irefmnv                    ! Reference month to be used in stratospheric aerosol scenario
+   integer :: ivtau                      ! "ivtau" based on vtaufile_type
+   integer :: ioffyrv                    ! Set "ioffyrv"  based on vtau_offset_year
 
    logical :: interp_ghgts ! Determine if time interpolation of GHG data is required
 
@@ -80,7 +90,8 @@ module em_scenarios_defs
    !-------------------------------------------------------------
    !--- Set up namelists for CanAM run-time options
    !-------------------------------------------------------------
-   namelist /em_scenario_cfgs/ em_aerosol_scn_mode, em_co2_scn_mode, conc_ozone_scn_mode,  &
+   namelist /em_scenario_cfgs/ em_aerosol_scn_mode, em_aerosol_bc_scn_mode, em_aerosol_oc_scn_mode, &
+                               em_aerosol_sulf_scn_mode, em_co2_scn_mode, conc_ozone_scn_mode,  &
                                vtau_scn_mode, vtaufile_type, vtau_offset_year,       &
                                ghg_co2_scn_mode, ghg_ch4_scn_mode, ghg_n2o_scn_mode, &
                                ghg_f11_scn_mode, ghg_f12_scn_mode, ghg_f113_scn_mode,&

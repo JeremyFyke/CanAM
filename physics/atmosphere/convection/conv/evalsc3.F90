@@ -5,7 +5,8 @@
 !
 
 subroutine evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
-                   iclos,ishall,ilg,ilgg,il1,il2,ilev,msg,wst)
+                   iclos,ishall,ilg,ilgg,il1,il2,ilev,msg,wst,&
+                   switch_shallow_convection)
   !-------------------------------------------------------------------------
   !     * may 27/2006 - m.lazare.    new version for gcm15f:
   !     *                            - now uses internal work arrays
@@ -66,6 +67,11 @@ subroutine evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
   integer, intent(in),dimension(ilg)  :: lpbl !< Variable description\f$[units]\f$
   integer, intent(inout),dimension(ilg)  :: ishall !< Variable description\f$[units]\f$
 
+  !
+  ! * logical inputs
+  !
+  logical, intent(in) :: switch_shallow_convection
+
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -110,7 +116,13 @@ subroutine evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
     mb(il)    = 0.
     tvppbl(il) = 0.
     dpbl(il)  = 0.
-    iclos(il) = 1
+    if (switch_shallow_convection) then 
+      iclos(il) = 1
+    else
+      ! To turn off shallow convection it is simply forced 
+      ! that every grid cell had shallow convection occurrences
+      iclos(il) = 0
+    end if 
   end do ! loop 20
   !
   !     * put upper bound on pbl height.

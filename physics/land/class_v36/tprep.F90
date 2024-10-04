@@ -11,7 +11,8 @@ subroutine tprep(thliqc, thliqg, thicec, thiceg, tbarc,  tbarg, &
                        ilmox,  uex,    hblx, &
                        ilmo,   ue,     hbl, &
                        st,     su,     sv,     sq,     srh, &
-                       cdh,    cdm,    qsens,  qevap,  qlwavg, &
+                       cdh,    cdm,    z0_momentum, z0_heat, & 
+                       qsens,  qevap,  qlwavg, &
                        fsgv,   fsgs,   fsgg,   flgv,   flgs,   flgg, &
                        hfsc,   hfss,   hfsg,   hevc,   hevs,   hevg, &
                        hmfc,   hmfn,   qfcf,   qfcl,   evppot, acond, &
@@ -216,6 +217,8 @@ subroutine tprep(thliqc, thliqg, thicec, thiceg, tbarc,  tbarg, &
   real, intent(inout) :: srh   (ilg) !<
   real, intent(inout) :: cdh   (ilg) !<
   real, intent(inout) :: cdm   (ilg) !<
+  real, intent(inout) :: z0_momentum   (ilg) !<
+  real, intent(inout) :: z0_heat   (ilg) !<
   real, intent(inout) :: qsens (ilg) !<
   real, intent(inout) :: qevap (ilg) !<
   real, intent(inout) :: qlwavg(ilg) !<
@@ -372,6 +375,8 @@ subroutine tprep(thliqc, thliqg, thicec, thiceg, tbarc,  tbarg, &
     srh   (i)=0.
     cdh   (i)=0.
     cdm   (i)=0.
+    z0_momentum   (i)=0.
+    z0_heat   (i)=0.
     qsens (i)=0.
     qevap (i)=0.
     evap  (i)=0.

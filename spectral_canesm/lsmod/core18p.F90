@@ -14,9 +14,8 @@ contains
 
 subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
                     four1p, fourp1, &
-                    alfmod, il1,   il2,  il1z, il2z, lev, &
-                    tracna, ntrspec, inp, ivtau, itrac, ptoit, ifax, trigs, &
-                    kount,    gmt,     day,     dt, &
+                    alfmod, il1,   il2,  il1z, il2z, lev, dt,  &
+                    tracna, ntrspec, inp, ivtau, ptoit, ifax, trigs, &
                     ag, ah, bg, bh, acg, ach, bcg, bch, db, &
                     tficqj, tficxj, tmomj, totenerj, tphsxj, tracolj, tscalj, &
                     qmomj, scalj, bwgk, qfso, xsfx, xtvi, &
@@ -179,9 +178,6 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
   !     * ntrspec  : integer  : number of spectrally-advected tracers.
   !     * inp      : integer  : t+1 time-index of non-advected tracers.
   !
-  !     * kount    : integer  : current timestep number.
-  !     * gmt      : real     : greewich time of the day (sec)
-  !     * day      : real     : day of the year.
   !     * dt       : real     : timestep length (= delt or delt/2)
   !
   !     * sref     : real     : reference moisture value for qhyb.
@@ -202,7 +198,7 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
   use psizes_19
   use core_arrays_mod
   use compak,            only : ilslpak, jlpak, dlonpak, radjpak, wjpak
-  use times_mod,         only : kstart
+  use times_mod,         only : kstart, kount
   use phys_consts,       only : grav, rgas, pi, rayon
   use intervals,         only : israd, ismon
   use agcm_types_mod,    only : phys_arrays_type
@@ -217,12 +213,11 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
   use tileinfo_mod,      only : iowat, iulak
   use cosp_defs
   use physics_mod,       only : physici
+  use trregrp_mod
   !
   implicit none
   real, intent(in) :: alfmod
-  real, intent(in) :: day
   real, intent(in) :: dt
-  real, intent(in) :: gmt  !< Real value of number of elapsed seconds in current day \f$[seconds]\f$
   real, intent(in) :: ptoit
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il1z  !<
@@ -231,12 +226,10 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
   integer, intent(in) :: inp
   integer, intent(in) :: ioff
   integer, intent(in) :: ioffz
-  integer, intent(in) :: itrac
   integer, intent(in) :: ivtau  !< Switch for type of stratospheric aerosol \f$[unitless]\f$
   integer, intent(in) :: j
   integer, intent(in) :: joff
   integer, intent(in) :: joffz
-  integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: nlevi
   integer, intent(in) :: nlevo
@@ -261,9 +254,9 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
   real, intent(in), dimension(ilev) :: bg
   real, intent(in), dimension(ilev) :: bh
   real, intent(in), dimension(ilev) :: acg
-  real, intent(in), dimension(ilev) :: ach
   real, intent(in), dimension(ilev) :: bcg
-  real, intent(in), dimension(ilev) :: bch
+  real, intent(in), dimension(ilev) :: ach  !< coefficient for sigma level calculation
+  real, intent(in), dimension(ilev) :: bch  !< coefficient for sigma level calculation
   real, intent(in), dimension(ilev) :: db
   !
   integer, intent(in), dimension(10)    :: ifax
@@ -397,6 +390,11 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
   integer, dimension(ilg)           :: jl !<
   integer, dimension(ilg)           :: ilsl !<
   integer, dimension(ntrac)         :: itradv
+
+  ! For gas-phase chemistry, two indices are required to set the vertical levels
+  ! associated with partitioning between tropospheric and stratospheric tracers.
+  ! They are needed only in the spectral model, and are treated as local.
+  integer :: ihyfrc, ihymrg
   !
   !     * there are two options for running with "Q" for moisture and/or tracers.
   !     * the default is to borrow around a latitude circle first if possible
@@ -433,7 +431,7 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
   !
   call phys_arrays_constructor(phys_arrays)
 
-  if (phys_diag%use_cosp) then
+  if (phys_diag%switch_cosp_diag) then
      call allocate_cosp_acc_arrays(ilg,ilev,nxloc, &
                                    nceres,misr_n_cth, &
                                    a_nummodistaubins, &
@@ -524,6 +522,20 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
   call levcal3 (sgbj, shtj, sgj,shj, dsgj, dshj, &
                 ag, bg, ah, bh, acg, bcg, ach, bch, pressg, &
                 ilev, ilev + 1, ilg, il1, il2, j, ptoit)
+
+  ihymrg = 0
+  ihyfrc = 0
+  if (phys_options%gas_chem) then
+    ! Set IHYMRG, the level index where the tropospheric hybrid tracers merge
+    ! with the stratospheric mixing ratio tracers,
+    ! and IHYFRC, the level index where the hybrid tracer is forced to zero.
+    ! Exit the loop when pressure levels are too far into the troposphere.
+    do l = 1, ilev
+      if (ach(l)/1.0e5 + bch(l) < 0.3)  ihymrg = l
+      if (ach(l)/1.0e5 + bch(l) < 0.02) ihyfrc = l
+      if (ach(l)/1.0e5 + bch(l) > 0.3)  exit
+    enddo
+  endif
   !
   call calcw (wg, phys_arrays%ometrow, &
               cg, ug, vg, tg, psdlg, psdpg, pressg, &
@@ -638,8 +650,7 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
     !
     do l = msg + 1,ilev
       if (speccor) then
-        call holefil3(qg(1,l),qaddrol(1,l),qmin, &
-                              ilg,lonsl,il1,il2)
+        call holefil3(qg(1,l), qaddrol(1,l), qmin, ilg, lonsl, il1, il2)
       else
         do i = il1,il2
           qaddrol(i,l) = max(qmin - qg(i,l),0.)
@@ -686,40 +697,44 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
   !     * set lower bound on qg at kount=0 in case initialization inadequate.
   !     * add offset at kount=0.
   !
-  do l = 1,ilev
-    do il = il1,il2
-      if (kount == 0) then
+  if (kount == 0) then
+    do l = 1,ilev
+      do il = il1,il2
         qg(il,l) = max(qg(il,l),2.e-6)
         qg(il,l) = qg(il,l) + qmin
-      end if
+      end do
     end do
-  end do
+  end if
   !======================================================================
   !     * tracer correction section.
   !
   do n = 1,ntrac
     if (spc_tracers(n)%adv /= 0) then
-       if (phys_options%specified_co2) then
-          if (n == ico2) then
-            cycle
-          end if
+      if (phys_options%specified_co2) then
+        if (n == ico2) then
+          cycle
         end if
+      end if
       if (itrvar == nc4to8("   Q") .or. spc_tracers(n)%xref == 0.) then
         !
-        !           * fill in "HOLES" in tracer field if tracer variable is
-        !           * specific concentration. the array xaddrol represents the
-        !           * tracer quantity added to the system.
+        ! * Fill in "HOLES" in tracer field if tracer variable is specific
+        ! * concentration. The array XADDROL represents the tracer quantity
+        ! * added to the system.
+        ! * When gas-phase chemistry is active, skip the call to holefil3. In
+        ! * this case, XADDROL carries the mass added to fill holes regardless
+        ! * of whether SPECCOR is true or false.
         !
         do l = 1,ilev
-          if (speccor) then
-            call holefil3(xg(1,l,n), xaddrol(1,l,n), modl_tracers(n)%tmin, &
-                          ilg, lonsl, il1, il2)
+          if (speccor .and. .not. phys_options%gas_chem) then
+            call holefil3( xg(1,l,n), xaddrol(1,l,n), modl_tracers(n)%tmin, &
+                           ilg, lonsl, il1, il2)
           else
             do i = il1,il2
               xaddrol(i,l,n) = max(modl_tracers(n)%tmin - xg(i,l,n),0.)
               xg     (i,l,n) = max(xg(i,l,n), modl_tracers(n)%tmin)
             end do
           end if
+
           if (phys_diag%xconsav) then
              do i = il1,il2
                phys_arrays%xtpfrow(i,l,n)   = phys_arrays%xtpfrow(i,l,n) + &
@@ -729,32 +744,50 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
         end do
       end if
       !
-      !         * conserve tracer based on ratio of time-stepped global tracer
-      !         * to actual tracer amount derived from gaussian quadrature
-      !         * on grid (lagged by 2 timesteps to avoid de-coupling).
-      !         * treat non-hybrid tracers "Q" in the same way as "QHYB"
-      !         * tracers w.r.t. conservation.
+      ! * Conserve tracer based on the ratio of time-stepped global tracer
+      ! * to actual tracer amount, derived from Gaussian quadrature on grid
+      ! * (lagged by two timesteps to avoid de-coupling).
+      ! * In general, treat non-hybrid tracers "Q" in the same way as "QHYB"
+      ! * tracers with respect to conservation.
+      ! * NB: When gas-phase chemistry is active, consider only hybrid tracers
+      ! *     and CO2!
       !
-      do l = 1,ilev
-        do il = il1,il2
-          xold  = xg(il,l,n)
-          afact = (1. - xsclm(n)) * xsrcm(n) * phys_arrays%xwfmrol(il,l,n) &
-                    + xsclm(n)
-          xg(il,l,n) = xg(il,l,n) * (1. + (xsrcrm1(n) - 1.) * afact)
-          dx    = xg(il,l,n) - xold
-          const = dshj(il,l) * pressg(il) * fac
-          phys_arrays%xtphrom(il,n)   = phys_arrays%xtphrom(il,n)   + const * dx * savemon
-          if (phys_diag%xconsav) then
-            dx2             = dx * dx
-            phys_arrays%xtphrow(il,1,n) = phys_arrays%xtphrow(il,1,n) + const * dx * saverad
-            phys_arrays%xtphrow(il,2,n) = phys_arrays%xtphrow(il,2,n) + const * dx2 * saverad
-          end if
-        end do
-      end do
+      if (.not. phys_options%gas_chem   &
+          .or. (phys_options%gas_chem .and. &
+                 (itrvar/=nc4to8("   Q") .and. spc_tracers(n)%xref>0.0 &
+                  .or. modl_tracers(n)%name == " CO2")) ) then
+        do l = 1,ilev
+          do il = il1,il2
+
+            xold  = xg(il,l,n)
+            afact = (1. - xsclm(n)) * xsrcm(n) * phys_arrays%xwfmrol(il,l,n) &
+                  + xsclm(n)
+            xg(il,l,n) = xg(il,l,n) * (1. + (xsrcrm1(n) - 1.) * afact)
+            dx    = xg(il,l,n) - xold
+            const = dshj(il,l) * pressg(il) * fac
+            phys_arrays%xtphrom(il,n) = phys_arrays%xtphrom(il,n) &
+                                      + const * dx * savemon
+            if (phys_diag%xconsav) then
+              dx2 = dx * dx
+              phys_arrays%xtphrow(il,1,n) = phys_arrays%xtphrow(il,1,n) &
+                                          + const * dx * saverad
+              phys_arrays%xtphrow(il,2,n) = phys_arrays%xtphrow(il,2,n) &
+                                          + const * dx2 * saverad
+            end if
+          end do
+        enddo   ! end loop over ILEV
+      endif  ! end conditional on gas-phase chemistry consideration
     end if
-  end do
+  enddo   ! end loop over NTRAC
   !
-  !     * add offset at kount=0.
+  if (phys_options%gas_chem) then
+    ! Force the sum of certain tracers to be equal to that of the larger
+    ! family, and turn off any mass correction for those tracers
+    ! constrained by the larger family.
+      call trregrpa (xg, xaddrol, il1, il2)
+  endif
+  !
+  ! * Add offset at kount=0.
   !
   if (kount == 0) then
     do n = 1,ntrac
@@ -780,12 +813,14 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
   !
   !     * perform physics calculations.
   !
-  call physici (j, qg, tg, xg, ug, vg, pressg, wg,               &
-                qorow, xorow, qtg, ttg, xtg, utg, vtg,           &
-                sgj,   shj,    sgbj,   shtj,   dsgj,   dshj,     &
-                radjn, arearow,  ilsl, jl,     dlon,             &
-                ivtau, dtadv, kount, gmt, lev, il1, il2, ilg_tp, &
-                itrac, phys_arrays)
+  call physici (j, qg, tg, xg, ug, vg, pressg, wg,     &
+                qorow, xorow, qtg, ttg, xtg, utg, vtg, &
+                sgj, shj, sgbj, shtj, dsgj, dshj,      &
+                radjn, arearow,  ilsl, jl,     dlon,   &
+                ivtau, dtadv, lev, il1, il2, ilg_tp,   &
+                phys_arrays,                           &
+                ! These are non-zero when gas-phase chemistry is active
+                ihymrg, ihyfrc)
 
   call physici_exit_checkpoint%capture(               &
     xg, xtg, xorow, ug, utg, vg, vtg, tg, ttg,        &
@@ -829,6 +864,12 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
       end if
     end do
   end if
+  !
+  if (phys_options%gas_chem) then
+    ! Reflect changes in the concentration of individual advected species
+    ! in the concentration of the larger family.
+    call trregrpb (xorow, il1, il2)
+  endif
   !
   ! * Model variable tendencies.
   ! * ** note ! ** If not running with hybrid variable, typically ESTG will be
@@ -977,7 +1018,7 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
   !
 ! cosp output
 ! put the accumulating arrays from cosp into the output arrays
-  if (phys_diag%use_cosp) then
+  if (phys_diag%switch_cosp_diag) then
      call canam_cosp_output(ioff, il1, il2, ilev)
 
      call deallocate_cosp_acc_arrays()
@@ -994,16 +1035,16 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
   ! * finally, compute contributions to global integrals for this pass.
   !
   call enerqx4(totenerj(1,4,j), qmomj(1,j), phys_arrays%qwf0rol, &
-               scalj(1,j), tracolj (1,1,j), tmomj(1,1,j),   &
-               phys_arrays%xwf0rol, tscalj(1,1,j),        &
-               xorow, itrac, ntrac, iten, qorow, pressg, iqen, &
+               scalj(1,j), tracolj (1,1,j), tmomj(1,1,j),        &
+               phys_arrays%xwf0rol, tscalj(1,1,j),               &
+               xorow, ntrac, iten, qorow, pressg, iqen,          &
                dshj, il1, il2, ilg, ilev, lonsl, wj)
 
   call ener9  (totenerj(1,1,j), totenerj(1,2,j), totenerj(1,3,j), &
-               totenerj(1,5,j), totenerj(1,6,j),               &
-               tficxj(1,1,j), tphsxj(1,1,j), xaddrol, xtg,     &
-               tr_xref, itrac, ntrac, itrvar, tficqj(1,j), qaddrol, &
-               pg, cg, tg, ug, vg, pressg, &
+               totenerj(1,5,j), totenerj(1,6,j),                  &
+               tficxj(1,1,j), tphsxj(1,1,j), xaddrol, xtg,        &
+               tr_xref, ntrac, itrvar, tficqj(1,j), qaddrol,      &
+               pg, cg, tg, ug, vg, pressg,                        &
                moist, dsgj, dshj, ilg, ilg_tp, il1, il2, ilev, lonsl, wj)
   !
   ! * Do quadrature for bwgk and qfso. fractions in

@@ -8,7 +8,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
                    ufsrol, vfsrol,  ufs,     vfs,    ufsinst, vfsinst, &
                    almx,   almc,    pbltrow, uerol,  ilmorol,  &
                    cndrol, deprol,  wsub,    rkmrol, rkhrol,  rkqrol, &
-                   !
+!
                    !    -------------- outputs or updated inputs are above this line,
                    !    -------------- inputs are below.
                    !
@@ -21,7 +21,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
                    shj,    dsgj,   dshj,    cvsg,  zclfc, &
                    iowat,  iosic, &
                    ztmst,    ilg,    il1,    il2,  ntile, &
-                   ilev,    lev,   ntrac,   ipam, &
+                   ilev,    lev,   ntrac,   switch_pla, &
                    xtrals_l, canam_mach_l, saverad,savebeg)
   !
   !     * may 03/2018 - n.mcfarlane.   added code to prevent statcld crashes.
@@ -334,7 +334,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
   integer, intent(in)   :: ntrac   !< Total number of tracers in atmospheric model \f$[unitless]\f$
   integer, intent(in)   :: iowat !< Open water surface tile index \f$[unitless]\f$
   integer, intent(in)   :: iosic !< Sea-ice tile index \f$[unitless]\f$
-  integer, intent(in)   :: ipam   !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
+  logical, intent(in)   :: switch_pla  !< Switch to use PAM or bulk aerosol scheme \f$[unitless]\f$
   logical, intent(in)   :: xtrals_l    !< Switch to save extra cloud microphysic diagnostics \f$[unitless]\f$
   logical, intent(in)   :: canam_mach_l !< Switch to enable CanAM-MACH \f$[unitless]\f$
   !
@@ -431,6 +431,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
 
   integer, dimension(ilg) :: ipbl
   integer, dimension(ilg) :: ipblc
+
   !
   !==================================================================
   ! physical (adjustable) parameters
@@ -543,6 +544,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
   real, parameter :: one = 1.
   !
   xlmin = ap_xlmin
+
   !--------------------------------------------------------------------
   !     * set tiling loop index based on choice of "ITILVRT".
   !
@@ -581,6 +583,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
       zf(il,l) = zf(il,l + 1) + rog * tio(il,l) * log(pf(il,l + 1)/pf(il,l))
     end do
   end do ! loop 40
+
   !
   !     * parameters for moist physics.
   !
@@ -614,6 +617,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
   !     * calculate vertically-integrated gravity-wave drag effects.
   !     * initialize other fields.
   !
+
   do i = il1,il2
     ugwts(i)  = 0.
     vgwts(i)  = 0.
@@ -894,7 +898,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
           fac = (p(i,l)/pf(i,lpbl)) ** 2.
           xinglh = 10. + (ximint - 10.) * fac
           xinglm = 10. + (ximint - 10.) * fac
-          if (ipam == 1) then
+          if (switch_pla) then
             almcx(i,l) = flnd(i) * 600. + (1. - flnd(i)) * 100.
             almcx(i,l) = min(almcx(i,l) * fac,vkc * (z(i,l) - zf(i,lpbl)))
           else
@@ -969,7 +973,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
     !     * aerosol activation is obtained by applying a scaling factor
     !     * to the velocity standard deviation (scalf).
     !
-    atune = flnd * 1. + (1. - flnd) * 0.05
+    atune(il1:il2) = flnd(il1:il2) * 1. + (1. - flnd(il1:il2)) * 0.05
     scalf = 0.7
     facts = scalf * sqrt(2. * pi)
     do l = 1,ilevm
@@ -1037,7 +1041,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
                   rkm,sgj,sgbj,shj,tsgb,todt,.true.)
 
     call implvd7 (a,b,c,cl,u,cl,il1,il2,ilg,ilev,todt, &
-                  tend,dsgj,raus,work,vint)
+                  tend,dsgj,raus,vint)
     !
     !     * combine the tendencies due to momentum diffusion.
     !
@@ -1065,7 +1069,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
     end do ! loop 500
 
     call implvd7 (a,b,c,cl,v,cl,il1,il2,ilg,ilev,todt, &
-                  tend,dsgj,raus,work,vint)
+                  tend,dsgj,raus,vint)
 
     do i = il1,il2
       if (fare(i) > 0.) then
@@ -1130,7 +1134,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
                       th(1,ilev),tf,todt)
 
         call implvd7(a,b,c,cl,xrow(:,:,n),zer,il1,il2,ilg,ilev, &
-                     todt,tend,dshj,raus,work,vint)
+                     todt,tend,dshj,raus,vint)
         !
         !        * now apply the tendency computed in implvd7:
         !
@@ -1162,7 +1166,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
                   th(1,ilev),tf,todt)
 
     call implvd7(a,b,c,cl,hmn,hmng,il1,il2,ilg,ilev, &
-                 todt,tend,dshj,raus,work,vint)
+                 todt,tend,dshj,raus,vint)
     !
     !     * now apply the tendency computed in implvd7:
     !
@@ -1178,7 +1182,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
                   th(1,ilev),tf,todt)
 
     call implvd7(a,b,c,cl,qt,qtg,il1,il2,ilg,ilev, &
-                 todt,tend,dshj,raus,work,vint)
+                 todt,tend,dshj,raus,vint)
     !
     !     * now apply the tendency computed in implvd7:
     !

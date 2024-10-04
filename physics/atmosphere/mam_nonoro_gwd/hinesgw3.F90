@@ -31,6 +31,8 @@ subroutine hinesgw3 (ug,vg,th,tsg,pressg,sgj,shj,shxkj,dsgj, &
   !     *                        new routines with correct heating as well as
   !     *                        nonzero m_min for different slopes are used)
 
+  use phys_consts, only : grav
+
   implicit none
   real :: bvfreq_min
   real :: dttdsf
@@ -52,7 +54,6 @@ subroutine hinesgw3 (ug,vg,th,tsg,pressg,sgj,shj,shxkj,dsgj, &
   integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
   real, intent(in) :: rgas   !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
   real, intent(in) :: rgocp   !< Ideal gas constant divided by heat capacity for dry air \f$[unitless]\f$
-  real :: grav !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: ug !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: vg !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: th !< Variable description\f$[units]\f$
@@ -102,11 +103,6 @@ subroutine hinesgw3 (ug,vg,th,tsg,pressg,sgj,shj,shxkj,dsgj, &
   !      integer  :: jilg, jilev, nazmth
   !      parameter  ( jilg = $i$, jilev = $l$, nazmth = 8)
   !      parameter(nazmth = 8)
-  ! ccc      logical :: lodrag(ilg),
-  ! ccc     1        lodragil(ilg,ilev), lodo_alpha(ilg,nazmth)
-  integer, dimension(ilg) :: lodrag
-  integer, dimension(ilg,ilev) :: lodragil
-  integer, dimension(ilg,nazmth) :: lodo_alpha
   real, dimension(ilg,ilev,nazmth) :: m_alpha
   real, dimension(ilg,ilev,nazmth) :: sigma_alpha
   real, dimension(ilg,ilev,nazmth) :: sigsqh_alpha
@@ -120,8 +116,6 @@ subroutine hinesgw3 (ug,vg,th,tsg,pressg,sgj,shj,shxkj,dsgj, &
   real, dimension(ilg,ilev) :: alt
   real, dimension(ilg,nazmth) :: ak_alpha
   real, dimension(ilg,nazmth) :: k_alpha
-  real, dimension(ilg,nazmth) :: mmin_alpha
-  real, dimension(ilg,nazmth) :: i_alpha
   real, dimension(ilg,nazmth) :: v_alpha
   real, dimension(ilg,nazmth) :: specfac
   real, dimension(ilg) :: rmswind
@@ -214,7 +208,6 @@ subroutine hinesgw3 (ug,vg,th,tsg,pressg,sgj,shj,shxkj,dsgj, &
   !
   !     * specify constants needed for hines gwd calculations.
   !
-  grav = 9.80616
   jilg = ilg
   jilev = ilev
   levbot = ilev
@@ -406,8 +399,7 @@ subroutine hinesgw3 (ug,vg,th,tsg,pressg,sgj,shj,shxkj,dsgj, &
                    ug,vg,bvfreq,density,visc_mol,alt, &
                    rmswind,k_alpha,v_alpha,m_alpha, &
                    sigma_alpha,sigsqh_alpha,ak_alpha, &
-                   specfac,lodo_alpha,lodrag,lodragil, &
-                   mmin_alpha,i_alpha,urms,densb,bvfb, &
+                   specfac,urms,densb,bvfb, &
                    ub,vb,iheatcal,icutoff,iprnt1,iprnt2, &
                    nsmax,smco,alt_cutoff,kstar,m_min,slope, &
                    f1,f2,f3,f5,f6,naz,il1,il2,levbot,levtop, &
@@ -427,7 +419,7 @@ subroutine hinesgw3 (ug,vg,th,tsg,pressg,sgj,shj,shxkj,dsgj, &
 
   return
   !-----------------------------------------------------------------------
-end
+end subroutine hinesgw3
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine enerqx4(twv,twvx,qwf0,qscal,ttrac,ttracx,xwf0, &
-                         xscal,tracg,itrac,ntrac,itrvar, &
+                         xscal,tracg,ntrac,itrvar, &
                          qg,pressg,imoist, &
                          dshj,il1,il2,ilg,ilev,lonsl, &
                          wj)
@@ -40,15 +40,14 @@ subroutine enerqx4(twv,twvx,qwf0,qscal,ttrac,ttracx,xwf0, &
   !
   use phys_consts, only : grav
   implicit none
-  integer, intent(inout) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(inout) :: ilev  !< Number of vertical levels \f$[unitless]\f$
-  integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(inout) :: imoist
-  integer, intent(inout) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
-  integer, intent(inout) :: itrvar
-  integer, intent(inout) :: lonsl
-  integer, intent(inout) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: imoist
+  integer, intent(in) :: itrvar
+  integer, intent(in) :: lonsl
+  integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   !
   real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev) :: qg !< Variable description\f$[units]\f$
@@ -117,7 +116,7 @@ subroutine enerqx4(twv,twvx,qwf0,qscal,ttrac,ttracx,xwf0, &
     end do ! loop 200
   end if
   !
-  if (itrac/=0 .and. itrvar==1) then
+  if (itrvar == 1) then
     !
     !        * accumulate the mass associated with each tracer.
     !

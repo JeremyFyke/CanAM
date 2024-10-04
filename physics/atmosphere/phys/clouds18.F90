@@ -7,7 +7,7 @@ subroutine clouds18(ccld, cld, rh, clw, cic, &
                     wcdw, wcdi, radeqvw, radeqvi, cldcdd, eta, &
                     shj,  dz,   qlwc, qiwc, t, h, &
                     zclf, zcdn, sclf, scdn, slwc, psfc, bcyload, &
-                    il1, il2, ilg, lay, lev, ipam)
+                    il1, il2, ilg, lay, lev, switch_pla)
   !
   !     * apr 26/2018 - j.cole removed calculation of clwt, cict, cldt
   !     * jun 25/2013 - k.vonsalzen/new version for gcm17:
@@ -47,9 +47,9 @@ subroutine clouds18(ccld, cld, rh, clw, cic, &
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: ipam  !< Switch to use PAM or bulk aerosol scheme (0=bulk. 1=PAM) \f$[unitless]\f$
   integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
+  logical, intent(in) :: switch_pla !< Switch to use PAM or bulk aerosol scheme \f$[unitless]\f$
   !
   !     * output arrays...
   !
@@ -151,13 +151,13 @@ subroutine clouds18(ccld, cld, rh, clw, cic, &
       p = psfc(k) * shj(k,j)
       rho(k,j) = p / (rgas * t(k,j))
       !
-      if (ipam == 1) then
+      if (switch_pla) then
         tclf = min(max(zclf(k,j),zero),one)
       else
         tclf = min(max(zclf(k,j),sclf(k,j),zero),one)
       end if
       if (tclf >= cut) then
-        if (ipam == 1) then
+        if (switch_pla) then
           wcdw(k,j) = qlwc(k,j) * rho(k,j) * 1000./tclf
         else
           wcdw(k,j) = (qlwc(k,j) + slwc(k,j)) * rho(k,j) * 1000./tclf
@@ -193,7 +193,7 @@ subroutine clouds18(ccld, cld, rh, clw, cic, &
       !
       wcd(k,j)  = wcdw(k,j) + wcdi(k,j)
       clw(k,j)  = qlwc(k,j)
-      if (ipam /= 1) clw(k,j) = clw(k,j) + slwc(k,j)
+      if (.not. switch_pla) clw(k,j) = clw(k,j) + slwc(k,j)
       cic(k,j)  = qiwc(k,j)
       wclw(k,j) = wcdw(k,j) * dz(k,j)
       wcli(k,j) = wcdi(k,j) * dz(k,j)
@@ -204,7 +204,7 @@ subroutine clouds18(ccld, cld, rh, clw, cic, &
       !         * note that cloud droplet density now includes effect of
       !         * shallow clouds !
       !
-      if (ipam == 1) then
+      if (switch_pla) then
         pcdnc = (zclf(k,j) * zcdn(k,j))/max(ccld(k,j),cldmin)
       else
         pcdnc = (zclf(k,j) * zcdn(k,j) + sclf(k,j) * scdn(k,j)) &
@@ -213,7 +213,7 @@ subroutine clouds18(ccld, cld, rh, clw, cic, &
       cdd = max(min(zcdnmax,pcdnc * 1.e-6),zcdnmin)
       cldcdd(k,j) = cdd
       !
-      if (ipam == 1) then
+      if (switch_pla) then
         !
         !           * dispersion effect (peng and lohmann, 2003).
         !

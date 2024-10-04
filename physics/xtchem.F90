@@ -14,7 +14,7 @@
   subroutine xtchem(pa, throw, qrow, xrow, pressg, dlonrow, radj, dshj,          &
                     shj, shtj1, atau, cszchem, o3phs, hno3phs, nh3phs, nh4phs,   &
                     sgpp, depbrol, zclf, zmratep, zfsnow, zfrain, zmlwc, zfevap, &
-                    clrfr, clrfs, zfsubl, ozchm, itrac, gmt, dtadv, saverad,     &
+                    clrfr, clrfs, zfsubl, ozchm, gmt, dtadv, saverad,            &
                     kount, il1, il2, lev)
 
   use agcm_types_mod,  only : phys_arrays_type
@@ -28,7 +28,6 @@
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
-  integer, intent(in) :: itrac  !< Switch to indicate use of tracers in CanAM (0 = no, 1 = yes) \f$[unitless]\f$
   integer, intent(in) :: kount !< Current model timestep \f$[unitless]\f$
   real, intent(in) :: dtadv  !< Timestep for atmospheric model \f$[seconds]\f$
   real, intent(in) :: gmt  !< Real value of number of elapsed seconds in current day \f$[seconds]\f$
@@ -161,9 +160,9 @@
                        ntrac, ilg, il1, il2, ilev, lev)
      !
         if (phys_diag%xtrachem) then
-           pa%dox4row = pa%dox4row + dox4rox * saverad
-           pa%doxdrow = pa%doxdrow + doxdrox * saverad
-           pa%noxdrow = pa%noxdrow + noxdrox * saverad
+           pa%dox4row(il1:il2) = pa%dox4row(il1:il2) + dox4rox(il1:il2) * saverad
+           pa%doxdrow(il1:il2) = pa%doxdrow(il1:il2) + doxdrox(il1:il2) * saverad
+           pa%noxdrow(il1:il2) = pa%noxdrow(il1:il2) + noxdrox(il1:il2) * saverad
         end if
      end if
   else
@@ -175,28 +174,28 @@
                     phlrox, wdl4rox, wdl6rox, dox4rox, doxdrox, noxdrox,    &
                     depbrol, phys_diag%xtrachem,                            &
                     zclf, zmratep, zfsnow, zfrain, zmlwc, zfevap,           &
-                    clrfr, clrfs, zfsubl, itrac, kount, dtadv,              &
+                    clrfr, clrfs, zfsubl, kount, dtadv,                     &
                     ntrac, ilg, il1, il2, ilev, lev,                        &
-  ! The following is used by gas-phase chemistry when it is active.
+     ! The following are used by gas-phase chemistry when it is active.
                     wflxrox, phys_options%gas_chem)
      !
      if (phys_diag%xtrachem) then
         pa%phlrow = phlrox
-        pa%wdldrow = pa%wdldrow + wdldrox * saverad
-        pa%wdlbrow = pa%wdlbrow + wdlbrox * saverad
-        pa%wdlorow = pa%wdlorow + wdlorox * saverad
-        pa%wdlsrow = pa%wdlsrow + wdlsrox * saverad
-        pa%slo3row = pa%slo3row + slo3rox * saverad
-        pa%slhprow = pa%slhprow + slhprox * saverad
-        pa%wdl4row = pa%wdl4row + wdl4rox * saverad
-        pa%wdl6row = pa%wdl6row + wdl6rox * saverad
-        pa%dox4row = pa%dox4row + dox4rox * saverad
-        pa%doxdrow = pa%doxdrow + doxdrox * saverad
-        pa%noxdrow = pa%noxdrow + noxdrox * saverad
+        pa%wdldrow(il1:il2) = pa%wdldrow(il1:il2) + wdldrox(il1:il2) * saverad
+        pa%wdlbrow(il1:il2) = pa%wdlbrow(il1:il2) + wdlbrox(il1:il2) * saverad
+        pa%wdlorow(il1:il2) = pa%wdlorow(il1:il2) + wdlorox(il1:il2) * saverad
+        pa%wdlsrow(il1:il2) = pa%wdlsrow(il1:il2) + wdlsrox(il1:il2) * saverad
+        pa%slo3row(il1:il2) = pa%slo3row(il1:il2) + slo3rox(il1:il2) * saverad
+        pa%slhprow(il1:il2) = pa%slhprow(il1:il2) + slhprox(il1:il2) * saverad
+        pa%wdl4row(il1:il2) = pa%wdl4row(il1:il2) + wdl4rox(il1:il2) * saverad
+        pa%wdl6row(il1:il2) = pa%wdl6row(il1:il2) + wdl6rox(il1:il2) * saverad
+        pa%dox4row(il1:il2) = pa%dox4row(il1:il2) + dox4rox(il1:il2) * saverad
+        pa%doxdrow(il1:il2) = pa%doxdrow(il1:il2) + doxdrox(il1:il2) * saverad
+        pa%noxdrow(il1:il2) = pa%noxdrow(il1:il2) + noxdrox(il1:il2) * saverad
      end if
 
      if (phys_options%gas_chem) then
-        pa%wflxrow(:, 1:2) = pa%wflxrow(:, 1:2) + wflxrox(:, 1:2)*saverad
+        pa%wflxrow(il1:il2, 1:2) = pa%wflxrow(il1:il2, 1:2) + wflxrox(il1:il2, 1:2)*saverad
      end if
   end if
   !

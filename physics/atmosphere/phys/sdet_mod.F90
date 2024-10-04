@@ -47,7 +47,6 @@ module sdet_mod
   !       omegar -> precession factor in radians.
   !       rrsq ---> ratio of square mean annual value orbital radius
   !                 (due eccentricc orbit) to the current value.
-  !                 passed through common block to shortwave radiation.
   !       sinsd --> sine of solar declination.
   !       tanomal-> true anomaly (real :: angle between perihelion and
   !                 the current position of the earth on its orbit.

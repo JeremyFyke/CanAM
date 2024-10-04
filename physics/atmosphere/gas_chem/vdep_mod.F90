@@ -64,7 +64,7 @@ contains
   real :: prcnst
 
 
-! The following were variables Dave used for modified stomatal resistant, for
+! The following were variables Dave used for modified stomatal resistance, for
 ! the version of CLASS (2.7) that was in gcm13e. They were used for tests, and
 ! remain here as a reminder that further tests may be needed.
 ! * Minimum stomatal resistance for the four vegetation types in CLASS : 
@@ -72,8 +72,6 @@ contains
 !  real, dimension(ican), parameter :: stomin = (/ 200.0, 200.0, 80.0, 125.0 /)
 !  real, dimension(ilg) :: vdstom, vdstoms
 ! ------------------------------------------------------------------------------
-
-! Assign some variables. This could all go into the gas tracer module.
 
 ! * Data constants for the gas-phase chemistry dry deposition calculation.
 !

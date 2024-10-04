@@ -364,7 +364,7 @@ subroutine dustemi3(flndrow,gtrow,pressg,dshj,smfrac,fnrol,bsfrac, &
         fa10row(il) = 0.0
         fa2row(il) = 0.0
         fa1row(il) = 0.0
-    end do
+     end do
   end if
   !
   !      ! calculation

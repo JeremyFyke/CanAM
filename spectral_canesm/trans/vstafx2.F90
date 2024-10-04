@@ -26,11 +26,12 @@ subroutine vstafx2(f,s,alp, &
   !     * sizes referring to level are passed as "2*...".
   !
   implicit none
-  real, intent(in) :: s(2*nlev,ntot) !< Variable description\f$[units]\f$
-  real, intent(in) :: f(2*nlev,nlat) !< Variable description\f$[units]\f$
+  integer, intent(in) :: nlev !<
+  integer, intent(in) :: nlat !<
+  integer, intent(in) :: ntot !<
+  real, intent(in)    :: s(2*nlev,ntot) !< Variable description\f$[units]\f$
+  real, intent(inout) :: f(2*nlev,nlat) !< Variable description\f$[units]\f$
   real*8, intent(in)  :: alp(nlat,ntot+1) !< Variable description\f$[units]\f$
-  real :: alpha !<
-  real :: beta !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -51,12 +52,11 @@ subroutine vstafx2(f,s,alp, &
   !
   real*4  :: alp4(nlat,ntot+1) !<
   !
+  real :: alpha !<
+  real :: beta !< Variable description\f$[units]\f$
   integer*4 :: ntot4 !<
   integer*4 :: nlat4 !<
   integer*4 :: nlev4 !<
-  integer, intent(in) :: nlev !<
-  integer, intent(in) :: nlat !<
-  integer, intent(in) :: ntot !<
   integer :: machine !<
   integer :: intsize !<
   !
@@ -66,11 +66,11 @@ subroutine vstafx2(f,s,alp, &
   !-----------------------------------------------------------------------
   alpha  = 1.
   beta   = 0.
-  ntot4  = ntot
-  nlat4  = nlat
-  nlev4  = 2*nlev
   !
   if (machine==2) then
+    ntot4  = ntot
+    nlat4  = nlat
+    nlev4  = 2*nlev
     alp4(1:nlat,1:ntot+1)=alp(1:nlat,1:ntot+1)
     call sgemm('N', 'T', nlev4 , nlat4, ntot4, alpha, s, &
                   nlev4, alp4, nlat4, beta, f, nlev4)
@@ -82,7 +82,7 @@ subroutine vstafx2(f,s,alp, &
   end if
   !
   return
-end
+end subroutine vstafx2
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

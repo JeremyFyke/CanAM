@@ -7,7 +7,8 @@ public :: tsolve
 contains
 subroutine tsolve(isnow,fi, &
                         qswnet,qlwout,qtrans,qsens,qevap,evap, &
-                        tzero,qzero,gzero,qmelt,cdh,cdm,rib,cflux, &
+                        tzero,qzero,gzero,qmelt,cdh,cdm,z0_momentum,z0_heat, &
+                        rib,cflux, &
                         ftemp,fvap,ilmo,ue,h, &
                         qlwin,tpota,qa,va,padry,rhoair, &
                         alvisg,alnirg,crib,cphch,cevap,tvirta, &
@@ -140,6 +141,8 @@ subroutine tsolve(isnow,fi, &
   real, intent(inout) :: qmelt (ilg) !<
   real, intent(inout) :: cdh   (ilg) !<
   real, intent(inout) :: cdm   (ilg) !<
+  real, intent(inout) :: z0_momentum   (ilg) !<
+  real, intent(inout) :: z0_heat   (ilg) !<
   real, intent(inout) :: rib   (ilg) !<
   real, intent(inout) :: cflux (ilg) !<
   real, intent(inout) :: ftemp (ilg) !<
@@ -232,6 +235,9 @@ subroutine tsolve(isnow,fi, &
   real :: drdt0 !<
   real :: tzerot !<
   real :: ezero !<
+
+
+
   !-----------------------------------------------------------------------
   !     * initialization and pre-iteration sequence.
   !
@@ -371,7 +377,7 @@ subroutine tsolve(isnow,fi, &
     !     * other related quantities.
     !
     if (islfd<2) then
-      call drcoef (cdm,cdh,rib,cflux,qzero,qa,zosclm,zosclh, &
+      call drcoef (cdm,z0_momentum,z0_heat,cdh,rib,cflux,qzero,qa,zosclm,zosclh, &
                          crib,tvirts,tvirta,va,fi,iter, &
                          ilg,il1,il2)
     else
@@ -519,7 +525,7 @@ subroutine tsolve(isnow,fi, &
     !
     if (numit>0) then
       if (islfd<2) then
-        call drcoef (cdm,cdh,rib,cflux,qzero,qa,zosclm,zosclh, &
+        call drcoef (cdm,z0_momentum,z0_heat,cdh,rib,cflux,qzero,qa,zosclm,zosclh, &
                          crib,tvirts,tvirta,va,fi,jevap, &
                          ilg,il1,il2)
       else
@@ -577,7 +583,7 @@ subroutine tsolve(isnow,fi, &
     !       * other related quantities.
     !
     if (islfd<2) then
-      call drcoef (cdm,cdh,rib,cflux,qzero,qa,zosclm,zosclh, &
+      call drcoef (cdm,z0_momentum, z0_heat,cdh,rib,cflux,qzero,qa,zosclm,zosclh, &
                          crib,tvirts,tvirta,va,fi,iter, &
                          ilg,il1,il2)
     else
@@ -634,6 +640,10 @@ subroutine tsolve(isnow,fi, &
     end if
   end do ! loop 350
   !
+
+  !print*, "tsolve", zom,zoh
+
+
   return
 end subroutine tsolve
 

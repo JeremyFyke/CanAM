@@ -28,8 +28,6 @@ real :: pp_e_folding_strat_aerosol !< e-folding for decay of stratospheric aeros
 logical :: print_phys_checksums
 
 
-! For now "switches" are being added to this module.  To be updated later.
-
 real :: ap_uicefac
 real :: ap_facaut
 real :: ap_facacc
@@ -52,6 +50,13 @@ real :: ap_almc_min
 real :: ap_csigma
 real :: ap_scale_cvsg
 real :: ap_drngat
+
+! Gravity wave drag 
+real :: ap_gwd_fcrit      ! critical inverse Froude number (gwdfl17) \f$[unitless]\f$                                 
+real :: ap_gwd_gphil      ! topographic sharpness parameter  (gwdfl17) \f$[]\f$
+real :: ap_gwd_cdblk2d    ! bulk drag coefficients for the 2D components of the sub-grid orography (gwdfl17) \f$[]\f$
+real :: ap_gwd_cdblk3d    ! bulk drag coefficients for the 3D components of the sub-grid orography (gwdfl17) \f$[]\f$
+
 
 !--- namelist used to read in parmsub parameters
 !--- This namelist is read in init_phys_parm
@@ -84,7 +89,12 @@ namelist /adjustable_parm/ ap_uicefac,     &
                            ap_almc_min,    &
                            ap_csigma,      &
                            ap_scale_cvsg,  &
-                           ap_drngat
+                           ap_drngat,      & 
+                           ap_gwd_fcrit,   &                            
+                           ap_gwd_gphil,   &
+                           ap_gwd_cdblk2d, & 
+                           ap_gwd_cdblk3d
+
 
 namelist /phys_debug/ print_phys_checksums
 

@@ -5,9 +5,10 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
               evapc,  evapcg, evapg,  evapcs, evpcsg, evapgs, tcano,  tcans, &
               raican, snocan, raicns, snocns, chcap,  chcaps, tpondc, tpondg, &
               tpndcs, tpndgs, tsnocs, tsnogs, wsnocs, wsnogs, rhoscs, rhosgs, &
-              iterct, cdh,    cdm,    qsens,  tflux,  qevap,  evap, &
+              iterct, cdh,    cdm,    z0_momentum,    z0_heat, &
+              qsens,  tflux,  qevap,  evap, &
               evppot, acond,  evapb,  gt,     qg, &
-              st,     su,     sv,     sq,     srh, &
+              st,     stda,    su,     sv,     sq,     srh, &
               gtbs, sfcubs, sfcvbs, ustarbs, &
               fsgv,   fsgs,   fsgg,   flgv,   flgs,   flgg, &
               hfsc,   hfss,   hfsg,   hevc,   hevs,   hevg,   hmfc,   hmfn, &
@@ -262,6 +263,8 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
   !
   real, intent(inout) :: cdh   (ilg) !<
   real, intent(inout) :: cdm   (ilg) !<
+  real, intent(inout) :: z0_momentum   (ilg) !<
+  real, intent(inout) :: z0_heat   (ilg) !<
   real, intent(inout) :: qsens (ilg) !<
   real, intent(inout) :: tflux (ilg) !<
   real, intent(inout) :: qevap (ilg) !<
@@ -275,6 +278,7 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
   real, intent(inout) :: qg    (ilg) !<
   real, intent(inout) :: wtable(ilg) !<
   real, intent(inout) :: st    (ilg) !<
+  real, intent(inout) :: stda    (ilg) !< surface dew point temperarture 
   real, intent(inout) :: su    (ilg) !<
   real, intent(inout) :: sv    (ilg) !<
   real, intent(inout) :: sq    (ilg) !<
@@ -486,6 +490,8 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
   real :: cflux (ilg) !<
   real :: cdhx  (ilg) !<
   real :: cdmx  (ilg) !<
+  real :: z0_momentumx  (ilg) !<
+  real :: z0_heatx  (ilg) !<
   real :: qswx  (ilg) !<
   real :: qswnc (ilg) !<
   real :: qswng (ilg) !<
@@ -512,6 +518,7 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
   real :: hblx  (ilg) !<
   real :: zero  (ilg) !<
   real :: stt   (ilg) !<
+  real :: stdat   (ilg) !< temporary dew point temperature array 
   real :: sqt   (ilg) !<
   real :: sut   (ilg) !<
   real :: svt   (ilg) !<
@@ -666,7 +673,8 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
                        ilmox,  uex,    hblx, &
                        ilmo,   ue,     hbl, &
                        st,     su,     sv,     sq,     srh, &
-                       cdh,    cdm,    qsens,  qevap,  qlwavg, &
+                       cdh,    cdm,    z0_momentum, z0_heat,  & 
+                       qsens,  qevap,  qlwavg, &
                        fsgv,   fsgs,   fsgg,   flgv,   flgs,   flgg, &
                        hfsc,   hfss,   hfsg,   hevc,   hevs,   hevg, &
                        hmfc,   hmfn,   qfcf,   qfcl,   evppot, acond, &
@@ -750,7 +758,8 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
                       qswx,qswnc,qswng,qlwx,qlwoc,qlwog,qtrans, &
                       qsensx,qsensc,qsensg,qevapx,qevapc,qevapg,evapcs, &
                       evpcsg,evap,tcans,qcanx,tsurx,qsurx,gsnowc,qphchc, &
-                      qmeltc,raicns,snocns,cdhx,cdmx,ribx,taccs,qaccs, &
+                      qmeltc,raicns,snocns,cdhx,cdmx,z0_momentumx,z0_heatx, &
+                      ribx,taccs,qaccs, &
                       cflux,ftempx,fvapx,ilmox,uex,hblx,qfcf,qfcl,htcc, &
                       qswinv,qswini,qlwin,tpota,ta,qa,va,vac,padry, &
                       rhoair,alvscs,alircs,alvssc,alirsc,trvscs,trircs, &
@@ -803,11 +812,12 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
         end if
       end do ! loop 150
       !
-      call screenrh(sht,stt,sqt,pressg,fcs,ilg,il1,il2)
+      call screenrh(sht,stdat,stt,sqt,pressg,fcs,ilg,il1,il2)
       !
       do i=il1,il2
         if (fcs(i)>0.) then
           st (i)=st (i)+fcs(i)*stt(i)
+          stda (i)=stda (i)+fcs(i)*stdat(i)
           sq (i)=sq (i)+fcs(i)*sqt(i)
           su (i)=su (i)+fcs(i)*sut(i)
           sv (i)=sv (i)+fcs(i)*svt(i)
@@ -821,11 +831,12 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
                         taccs,qaccs,zom,zoh,fcs,zrsldm, &
                         zdslm,zdslh,ilg,il1,il2,jl)
       !
-      call screenrh(sht,stt,sqt,pressg,fcs,ilg,il1,il2)
+      call screenrh(sht,stdat,stt,sqt,pressg,fcs,ilg,il1,il2)
       !
       do i=il1,il2
         if (fcs(i)>0.) then
           st (i)=st (i)+fcs(i)*stt(i)
+          stda (i)=stda (i)+fcs(i)*stdat(i)
           sq (i)=sq (i)+fcs(i)*sqt(i)
           su (i)=su (i)+fcs(i)*sut(i)
           sv (i)=sv (i)+fcs(i)*svt(i)
@@ -858,6 +869,8 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
         hbl(i)  =hbl(i)+fcs(i)*hblx(i)
         cdh (i) =cdh(i)+fcs(i)*cdhx(i)
         cdm (i) =cdm(i)+fcs(i)*cdmx(i)
+        z0_momentum (i) =z0_momentum(i)+fcs(i)*z0_momentumx(i)
+        z0_heat (i) =z0_heat(i)+fcs(i)*z0_heatx(i)
         tsfsav(i,1)=tsurx(i)
 
         if (switch_gas_chem) then
@@ -944,7 +957,8 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
     isnow=1
     call tsolve(isnow,fgs, &
                       qswx,qlwx,qtrans,qsensx,qevapx,evapgs, &
-                      tsurx,qsurx,gsnowg,qmeltg,cdhx,cdmx,ribx,cflux, &
+                      tsurx,qsurx,gsnowg,qmeltg,cdhx,cdmx,z0_momentumx, z0_heatx, &
+                      ribx,cflux, &
                       ftempx,fvapx,ilmox,uex,hblx, &
                       qlwin,tpota,qa,va,padry,rhoair, &
                       alvssn,alirsn,crib,cphchg,cevap,tvirta, &
@@ -990,11 +1004,12 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
         end if
       end do ! loop 250
       !
-      call screenrh(sht,stt,sqt,pressg,fgs,ilg,il1,il2)
+      call screenrh(sht,stdat,stt,sqt,pressg,fgs,ilg,il1,il2)
       !
       do i=il1,il2
         if (fgs(i)>0.) then
           st (i)=st (i)+fgs(i)*stt(i)
+          stda (i)=stda (i)+fgs(i)*stdat(i)
           sq (i)=sq (i)+fgs(i)*sqt(i)
           su (i)=su (i)+fgs(i)*sut(i)
           sv (i)=sv (i)+fgs(i)*svt(i)
@@ -1008,11 +1023,12 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
                         tsurx,qsurx,zom,zoh,fgs,zrsldm, &
                         zdslm,zdslh,ilg,il1,il2,jl)
       !
-      call screenrh(sht,stt,sqt,pressg,fgs,ilg,il1,il2)
+      call screenrh(sht,stdat,stt,sqt,pressg,fgs,ilg,il1,il2)
       !
       do i=il1,il2
         if (fgs(i)>0.) then
           st (i)=st (i)+fgs(i)*stt(i)
+          stda (i)=stda (i)+fgs(i)*stdat(i)
           sq (i)=sq (i)+fgs(i)*sqt(i)
           su (i)=su (i)+fgs(i)*sut(i)
           sv (i)=sv (i)+fgs(i)*svt(i)
@@ -1024,6 +1040,7 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
                           zom,zoh,ilmox,zrslfm,hblx,uex,ftempx,fvapx, &
                           zdslm,zdslh,radj,fgs,il1,il2,jl)
     end if
+
     !
     do i=il1,il2
       if (fgs(i)>0.) then
@@ -1035,6 +1052,8 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
         hbl(i)  =hbl(i)+fgs(i)*hblx(i)
         cdh (i) =cdh(i)+fgs(i)*cdhx(i)
         cdm (i) =cdm(i)+fgs(i)*cdmx(i)
+        z0_momentum (i) =z0_momentum(i)+fgs(i)*z0_momentumx(i)
+        z0_heat (i) =z0_heat(i)+fgs(i)*z0_heatx(i)
         tsfsav(i,2)=tsurx(i)
 
         if (switch_gas_chem) then
@@ -1115,7 +1134,8 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
                       qswx,qswnc,qswng,qlwx,qlwoc,qlwog,qtrans, &
                       qsensx,qsensc,qsensg,qevapx,qevapc,qevapg,evapc, &
                       evapcg,evap,tcano,qcanx,tsurx,qsurx,gzeroc,qphchc, &
-                      qfrezc,raican,snocan,cdhx,cdmx,ribx,tacco,qacco, &
+                      qfrezc,raican,snocan,cdhx,cdmx,z0_momentumx,z0_heatx, &
+                      ribx,tacco,qacco, &
                       cflux,ftempx,fvapx,ilmox,uex,hblx,qfcf,qfcl,htcc, &
                       qswinv,qswini,qlwin,tpota,ta,qa,va,vac,padry, &
                       rhoair,alvscn,alircn,alvsgc,alirgc,trvscn,trircn, &
@@ -1163,11 +1183,12 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
         end if
       end do ! loop 350
       !
-      call screenrh(sht,stt,sqt,pressg,fc,ilg,il1,il2)
+      call screenrh(sht,stdat,stt,sqt,pressg,fc,ilg,il1,il2)
       !
       do i=il1,il2
         if (fc(i)>0.) then
           st (i)=st (i)+fc(i)*stt(i)
+          stda (i)=stda (i)+fc(i)*stdat(i)
           sq (i)=sq (i)+fc(i)*sqt(i)
           su (i)=su (i)+fc(i)*sut(i)
           sv (i)=sv (i)+fc(i)*svt(i)
@@ -1180,11 +1201,12 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
                         tacco,qacco,zom,zoh,fc,zrsldm, &
                         zdslm,zdslh,ilg,il1,il2,jl)
       !
-      call screenrh(sht,stt,sqt,pressg,fc,ilg,il1,il2)
+      call screenrh(sht,stdat,stt,sqt,pressg,fc,ilg,il1,il2)
       !
       do i=il1,il2
         if (fc(i)>0.) then
           st (i)=st (i)+fc(i)*stt(i)
+          stda (i)=stda (i)+fc(i)*stdat(i)
           sq (i)=sq (i)+fc(i)*sqt(i)
           su (i)=su (i)+fc(i)*sut(i)
           sv (i)=sv (i)+fc(i)*svt(i)
@@ -1217,6 +1239,8 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
         hbl(i)  =hbl(i)+fc(i)*hblx(i)
         cdh (i) =cdh(i)+fc(i)*cdhx(i)
         cdm (i) =cdm(i)+fc(i)*cdmx(i)
+        z0_momentum (i) =z0_momentum(i)+fc(i)*z0_momentumx(i)
+        z0_heat (i) =z0_heat(i)+fc(i)*z0_heatx(i)
         tsfsav(i,3)=tsurx(i)
 
         if (switch_gas_chem) then
@@ -1295,7 +1319,8 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
     isnow=0
     call tsolve(isnow,fg, &
                       qswx,qlwx,qtrans,qsensx,qevapx,evapg, &
-                      tsurx,qsurx,gzerog,qfrezg,cdhx,cdmx,ribx,cflux, &
+                      tsurx,qsurx,gzerog,qfrezg,cdhx,cdmx,z0_momentumx, &
+                      z0_heatx, ribx,cflux, &
                       ftempx,fvapx,ilmox,uex,hblx, &
                       qlwin,tpota,qa,va,padry,rhoair, &
                       alvsg,alirg,crib,cphchg,cevap,tvirta, &
@@ -1335,11 +1360,12 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
         end if
       end do ! loop 450
       !
-      call screenrh(sht,stt,sqt,pressg,fg,ilg,il1,il2)
+      call screenrh(sht,stdat,stt,sqt,pressg,fg,ilg,il1,il2)
       !
       do i=il1,il2
         if (fg(i)>0.) then
           st (i)=st (i)+fg(i)*stt(i)
+          stda (i)=stda (i)+fg(i)*stdat(i)
           sq (i)=sq (i)+fg(i)*sqt(i)
           su (i)=su (i)+fg(i)*sut(i)
           sv (i)=sv (i)+fg(i)*svt(i)
@@ -1355,11 +1381,12 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
                         tsurx,qsurx,zom,zoh,fg,zrsldm, &
                         zdslm,zdslh,ilg,il1,il2,jl)
       !
-      call screenrh(sht,stt,sqt,pressg,fg,ilg,il1,il2)
+      call screenrh(sht,stdat,stt,sqt,pressg,fg,ilg,il1,il2)
       !
       do i=il1,il2
         if (fg(i)>0.) then
           st (i)=st (i)+fg(i)*stt(i)
+          stda (i)=stda (i)+fg(i)*stdat(i)
           sq (i)=sq (i)+fg(i)*sqt(i)
           su (i)=su (i)+fg(i)*sut(i)
           sv (i)=sv (i)+fg(i)*svt(i)
@@ -1385,6 +1412,8 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
         hbl(i)  =hbl(i)+fg(i)*hblx(i)
         cdh (i) =cdh(i)+fg(i)*cdhx(i)
         cdm (i) =cdm(i)+fg(i)*cdmx(i)
+        z0_momentum (i) =z0_momentum(i)+fg(i)*z0_momentumx(i)
+        z0_heat (i) =z0_heat(i)+fg(i)*z0_heatx(i)
         tsfsav(i,4)=tsurx(i)
 
         if (switch_gas_chem) then

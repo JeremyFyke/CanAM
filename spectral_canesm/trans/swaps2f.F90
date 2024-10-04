@@ -21,9 +21,9 @@ subroutine swaps2f(s, wrks, la, ilev, hoskf)
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: la
 
-  real, intent(in), dimension(2,la,ilev) :: s !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(2,ilev,la) :: wrks !< Variable description\f$[units]\f$
-  real, intent(in), dimension(2,la) :: hoskf !< Variable description\f$[units]\f$
+  complex, intent(in),  dimension(la,ilev) :: s !< Variable description\f$[units]\f$
+  complex, intent(out), dimension(ilev,la) :: wrks !< Variable description\f$[units]\f$
+  complex, intent(in),  dimension(la) :: hoskf !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -38,35 +38,23 @@ subroutine swaps2f(s, wrks, la, ilev, hoskf)
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
   real    :: flt
-  integer :: i
   integer :: j
-  real, dimension(2,la+1,ilev) :: s1 !< Variable description\f$[units]\f$
+  complex, dimension(la,ilev) :: s1 !< Variable description\f$[units]\f$
   !-----------------------------------------------------------------------
   !     * first determine if la is an exact multiple of 32 to
   !     * see if bank conflicts may be a problem.
   !
   if (mod(la,32)/=0) then
-    do j=1,la
-      flt=hoskf(1,j)
-      do i=1,ilev
-        wrks(1,i,j) = s(1,j,i)*flt
-        wrks(2,i,j) = s(2,j,i)*flt
-      end do
+    do j = 1, la
+      flt = real(hoskf(j))
+      wrks(1:ilev, j) = s(j, 1:ilev) * flt
     end do ! loop 10
   else
-    do i=1,ilev
-      do j=1,la
-        s1(1,j,i) = s(1,j,i)
-        s1(2,j,i) = s(2,j,i)
-      end do
-    end do ! loop 20
+    s1(1:la, 1:ilev) = s(1:la, 1:ilev)
     !
-    do j=1,la
-      flt=hoskf(1,j)
-      do i=1,ilev
-        wrks(1,i,j) = s1(1,j,i)*flt
-        wrks(2,i,j) = s1(2,j,i)*flt
-      end do
+    do j = 1,la
+      flt = real(hoskf(j))
+      wrks(1:ilev, j) = s1(j, 1:ilev) * flt
     end do ! loop 30
   end if
   !

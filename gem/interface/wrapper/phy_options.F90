@@ -155,9 +155,11 @@ module phy_options
    logical           :: biogeochem_l = .true.
    ! Logical to indicate if the river routing option is enabled or not
    logical           :: river_routing_l = .false.
+   ! Logical to indicate if the GT over the ice from the coupler (e.i. SI3) is used
+   logical           :: cpl_gtio_l = .true.
    namelist /canam_gem_cfgs/ run_start_s, zt, zu, &
                              phy_fst_restart_l, &
-                             cplocn_l, biogeochem_l, river_routing_l
+                             cplocn_l, biogeochem_l, river_routing_l, cpl_gtio_l
 
  contains
 

@@ -51,8 +51,8 @@ subroutine snosica(salb,csal, &
   real, intent(in), dimension(ilg) :: ts !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: albs !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: gc !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: gta !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: sic !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: gta !Only used when [use_gtio_cpl = .false.], if .true., replaced by gt
   real, intent(in), dimension(ilg) :: csz !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: rhon !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: gt !< Variable description\f$[units]\f$
@@ -202,7 +202,7 @@ subroutine snosica(salb,csal, &
       !         * which follow from ebert and curry).
       !         * these are in effect until "PUDDLING" occurs, which
       !         * is included to reduce albedo in each spectral interval,
-      !         * only if gta lies between gtfsw and gtmsi. the effect
+      !         * only if gt lies between gtfsw and gtmsi. the effect
       !         * of snow is then superimposed, based on the above value, the
       !         * effective snow coverage (snofac) and the above-calculated deep
       !         * snow albedoes.

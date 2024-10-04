@@ -1228,6 +1228,7 @@ program canam
   !     * arrays for communication with coupler_in/out
   !
   real*8, dimension(ip0j) :: gtpat8 !<
+  real*8, dimension(ip0j) :: gtpat_iosic8 !< Ground temperature over sea ice, from the ocean [K]
   real*8, dimension(ip0j) :: sicpak8 !<
   real*8, dimension(ip0j) :: sicnpak8 !<
   real*8, dimension(ip0j) :: snopat8 !<
@@ -1957,14 +1958,16 @@ program canam
 ! *     snopat8 needs to be defined from the field read in the restart in case it is
 ! *     not read in the coupler. this is true for amip mode.       
         snopat8(1:ijpakx)=snopat(1:ijpakx,iosic)
+        gtpat_iosic8=0.
         fcoopak8 = 0.0d0
-        call coupler_in(gtpat8,sicpak8,sicnpak8,snopat8,fcoopak8, &
+        call coupler_in(gtpat8,sicpak8,sicnpak8,snopat8,fcoopak8,gtpat_iosic8, &
                         int(ijpak,kind=8),int(lon1,kind=8), &
                         int(ilat,kind=8),int(nlat,kind=8))
 !       
         sicpak=sicpak8
         sicnpak=sicnpak8
         gtpat(1:ijpakx,iowat)=gtpat8(1:ijpakx)
+        gtpat(1:ijpakx,iosic)=gtpat_iosic8(1:ijpakx)
         snopat(1:ijpakx,iosic)=snopat8(1:ijpakx)
         if (agcm_options%biogeochem) then
            fcoopak=fcoopak8

@@ -19,6 +19,9 @@ module times_mod
                              !< 0 for restart inside a run
   integer :: nsecs
 
+  integer :: kount           !< Current model timestep (since initialization) \f$[unitless]\f$
+  real    :: gmt             !< Real value of number of elapsed seconds in current day \f$[seconds]\f$
+
   save
 end module times_mod
 !> \file

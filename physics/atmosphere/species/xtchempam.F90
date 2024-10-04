@@ -287,8 +287,8 @@ subroutine xtchempam(xrow,th,qv, &
   end where
   tmpscl(il1:il2,:)=max(min(tmpscl(il1:il2,:),1.),0.)
   sfrc(il1:il2,:,ihpo)=tmpscl(il1:il2,:)*sfrc(il1:il2,:,ihpo)
-  xarow=xrow(il1:il2,1:ilev,ihpo)
-  xcrow=xrow(il1:il2,1:ilev,ihpo)
+  xarow(il1:il2,1:ilev)=xrow(il1:il2,1:ilev,ihpo)
+  xcrow(il1:il2,1:ilev)=xrow(il1:il2,1:ilev,ihpo)
   where (zclf(il1:il2,:) < zcthr &
       .and. (1.-zclf(il1:il2,:)) < zcthr)
     xarow(il1:il2,:)=xarow(il1:il2,:) &

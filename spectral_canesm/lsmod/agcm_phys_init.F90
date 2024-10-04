@@ -4,10 +4,11 @@
 !! @author Routine author name(s)
 !
  subroutine agcm_phys_init(mynode, shb, sg, ptoit, icosp)
-  use psizes_19,         only : ntlk, nbs, nbl, ican, ilev, ip0j, nxloc, ioztyp, levsa, mcica
+  use psizes_19,         only : ntlk, nbs, nbl, ican, ilev, ip0j, nxloc, ioztyp, levsa, &
+                                ioxtyp, levox
   use agcm_types_mod,    only : phys_options
   use agcm_types_mod,    only : phys_diag
-  use comopen,           only : nurad1, nucoa, nuact, nurad1, nupf, nughg, nujtab1, nujtab2
+  use comopen,           only : nurad1, nucoa, nuact, nurad1, nughg, nujtab1, nujtab2
   use io_labels,         only : lh
   use intervals,         only : icsw
   use compak,            only : kthpal
@@ -59,6 +60,10 @@
      end if
   end if
   !
+  ! * Consistency checks for oxidants levels.
+  !  * if oxidants are cmip6 ones on model thermodynamic levels, set levox to ilev
+  if (ioxtyp == 0) levox = ilev
+  !
   if (phys_diag%radforce) then
 
      call set_radforce_trop_idx(mynode, lh)
@@ -83,19 +88,10 @@
   !
   call toplw(shb, ptoit, ilev)
   !
-  !     * define radiation constants and data here. note that for time-
-  !     * varying constants, one can use these as values at kount=0, then
-  !     * modify in time at start of section 2, based on values of kount,delt.
+  !     * initialize aerosol properties and set up pla calculations.
   !
-  call ckdsw4
-  call ckdlw4
-  call datcldop3
-  call aeromx3data
-!
-!     * initialize aerosol properties and set up pla calculations.
-!
   if (phys_options%pla) then
-      call init_pla_pam(nucoa, nuact, nurad1, nupf, './', mynode)
+      call init_pla_pam(nucoa, nuact, nurad1, './', mynode)
   end if
   !
   if (phys_options%gas_chem) then
@@ -109,7 +105,6 @@
     write(6,*) jp1, jp2, jp3, jp4
     write(6,*) "agcm_phys_init: compare to jpnjt1, jpntpl, jpntsza, jpntoz:"
     write(6,*) jpnjt1, jpntpl, jpntsza, jpntoz
-! To do: a XIT call would be better here
     if (itjtab /= 0) then
       stop "agcm_phys_init gas-chem: A) mis-match between J-table dimensions coming from the file and those coming from the model. Stopping."
     endif
@@ -146,9 +141,6 @@
         read(nujtab1) ( (rjvtab1(ii,jj,kk,ll),ii=1,jpnjt1), jj=1,jpntpl )
       enddo
     enddo
-    if (mynode==0) then
-      write(6,*) "agcm_phys_init gas-chem: rjvtab1", rjvtab1(1,2,3,4)
-    endif
 
     ! Read in the rates dependent on surface albedo (second table)
     write(6,*) "agcm_phys_init: reading albedo-dependent J-table from unit", nujtab2
@@ -201,22 +193,19 @@
         enddo
       enddo
     enddo
-    if (mynode==0) then
-      write(6,*) "agcm_phys_init: rjvtab2", rjvtab2(1,2,3,4,jpnalb)
-    endif
     !
   endif  ! end conditional on phys_options%gas_chem
   !
   !     * call subroutines that fills look-up table for new gwd.
   !
   call gwlooku3
-  if (phys_options%use_mcica .or. phys_diag%use_cosp) then
+  if (phys_options%use_mcica .or. phys_diag%switch_cosp_diag) then
 ! jnsc add call to read xcw
       call calc_xcw_data()
   end if
 
   icosp=0
-  if (phys_diag%use_cosp) then
+  if (phys_diag%switch_cosp_diag) then
      icosp=icsw
      call init_cosp(ip0j, ilev, nxloc)
   end if
@@ -255,10 +244,9 @@
 
   if (phys_options%mam) then
   ! Character string "scheme_nogwd" gives the choice of non-orographic
-  ! gravity-wave drag scheme. It is set on PHYS_PARM and the default scheme
+  ! gravity-wave drag scheme. It is set on canam-settings. The default scheme
   ! is SCINOCCA. Other options are HINES and MEDKLA (for Medvedev-Klaassen).
-     ! write(6,*) "agcm_phys_init: choice of non-oro GWD scheme is ",trim(phys_options%scheme_nogwd)
-      !
+      write(6,*) "agcm_phys_init: choice of non-oro GWD scheme is ",trim(phys_options%scheme_nogwd)
       call mamrad_init3(sg, ptoit, co2_ppm)
   end if
 

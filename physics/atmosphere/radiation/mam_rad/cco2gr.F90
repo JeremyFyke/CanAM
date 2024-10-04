@@ -45,6 +45,8 @@ subroutine cco2gr(rco2)
   !           could be used.
 
   implicit none
+  real, intent(in) :: rco2
+
   real :: a
   real :: a18lin
   real :: a150
@@ -71,7 +73,6 @@ subroutine cco2gr(rco2)
   integer :: ig
   integer :: isgn
   integer :: j
-  real, intent(in) :: rco2
   real :: uco2
   real :: uco2co
   real :: uco2ro
@@ -106,10 +107,12 @@ subroutine cco2gr(rco2)
 
   real :: uref(4) !<
   real :: co2int(4) !<
-  real, dimension(1) :: y2_1 !<
+  real, dimension(1) :: rco2_arr !<
+  real, dimension(1) :: y2_arr !<
 
   ! interplolate coefficients for the matrix paramerization:
 
+  rco2_arr = [rco2]
   do i = 1,43
     do j = 1,9
       if ((i<=5).and.(j==2)) cycle
@@ -132,8 +135,8 @@ subroutine cco2gr(rco2)
         co2int(4) = log(co2int(4))
         a = exp(a18lin(rco2,co2o,co2int,1,4))
       else
-        call a18int(co2o,co2int,[rco2],y2_1,4,1)
-        a = y2_1(1)
+        call a18int(co2o,co2int,rco2_arr,y2_arr,4,1)
+        a = y2_arr(1)
       end if
       amat(i,j)=a*rco2
 
@@ -156,8 +159,8 @@ subroutine cco2gr(rco2)
         co2int(4) = log(co2int(4))
         a = exp(a18lin(rco2,co2o,co2int,1,4))
       else
-        call a18int(co2o,co2int,[rco2],y2_1,4,1)
-        a = y2_1(1)
+        call a18int(co2o,co2int,rco2_arr,y2_arr,4,1)
+        a = y2_arr(1)
       end if
       bmat(i,j)=a*rco2
     end do
@@ -190,7 +193,7 @@ subroutine cco2gr(rco2)
   end do ! loop 3
 
   return
-end
+end subroutine cco2gr
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

@@ -10,11 +10,11 @@
    use msizes
    use intervals
    use em_scenarios_defs, only : interp_ghgts
-   use gem_wrapper_mod, only: gmt, mynode, phys_step_kount
+   use gem_wrapper_mod, only: mynode
    use agcm_types_mod, only : options => phys_options
    use agcm_types_mod, only : diag_options => phys_diag
    use times_mod, only : delt, kstart, iday, lday, mday, mdayt, ndays, nsecs, &
-                         ktotal, incd, ifdiff, newrun
+                         ktotal, incd, ifdiff, newrun, gmt, kount
    use mu_jdate_mod, only: jdate_to_cmc, jdate_to_print, jdate_day_of_year, jdate_from_print
    use sdet_mod, only : sdet4
 
@@ -23,7 +23,7 @@
 
    implicit none
 
-   integer, intent(in) :: F_stepcount     !< Step kount incrementing from 0
+   integer, intent(in) :: F_stepcount     !< Step count incrementing from 0
    real,    intent(in) :: F_dt            !< Time step length (secs)
 
    integer(kind=8) :: jdatev, jdate_init
@@ -119,12 +119,10 @@
 
    if (first_call_L) then
     ! Set the initial physics step count
-    ! TODO: Below assumes an initialization run, which starts with phys_step_kount=0,
-    !       needs to make provision for non-initialization run.
       jdate_init = jdate_from_print(run_start_s)
-      phys_step_kount = int(jdatev - jdate_init) / nint(delt)
-      kstart = phys_step_kount
-      if (mynode == 0) write (*, *) 'Initial physics step count = ', phys_step_kount
+      kstart = int(jdatev - jdate_init) / nint(delt)
+      kount = kstart
+      if (mynode == 0) write (*, *) 'Initial physics step count = ', kount
 
       icsw   =max(1,nint( icsw/delt))  ! 1 hour
       iclw   =max(1,nint( iclw/delt))  ! 1 hour
@@ -141,10 +139,10 @@
 
    else
       ! Increment physics step count
-      phys_step_kount = phys_step_kount + 1
-   endif
+      kount = kount + 1
+   end if
 
-   if (diag_options%use_cosp) then
+   if (diag_options%switch_cosp_diag) then
       iscosp = icsw
    else
       iscosp = 0

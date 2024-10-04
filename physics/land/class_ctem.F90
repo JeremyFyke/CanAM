@@ -5,11 +5,13 @@
 !
 
 subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
-                       hfsrot, cdmrot, qgrot,  qfsrot, &
-                       qgrow,  cdhrow, cdmrow,  efrow, gsnorow, &
+                       hfsrot, cdmrot, cdhrot, z0_momentum_rot, z0_heat_rot, &
+                       qgrot,  qfsrot, &
+                       qgrow,  cdhrow, cdmrow, &
+                       efrow, gsnorow, &
                        rof3hrol, &
                        fcrol,   fgrol,   fcsrol,       fgsrol, &
-                       sfctrow,sfcqrow,sfcurow,sfcvrow,sfchrow, &
+                       sfctrow, sfctdrow, sfcqrow,sfcurow,sfcvrow,sfchrow, &
                        csalrol,salbrol,emisrow,csalrot,salbrot,emisrot, &
                        gtrot, snorot,  anrot,rhonrot, fnrot, &
                        tnrot,  ttrot,  tvrot, wvlrot, wvfrot,  mvrot, &
@@ -189,6 +191,9 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(inout), dimension(ilg,im) :: bcsnrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,im) :: emisrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,im) :: cdmrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,im) :: cdhrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,im) :: z0_momentum_rot  !< tiled surface roughness for momentum \f$[m]\f$
+  real, intent(inout), dimension(ilg,im) :: z0_heat_rot  !< tiled surface roughness for momentum \f$[m]\f$
   real, intent(inout), dimension(ilg,im) :: qgrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,im) :: hfsrot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,im) :: qfsrot !< Variable description\f$[units]\f$
@@ -319,6 +324,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(inout), dimension(ilg) :: qgrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: gsnorow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: sfctrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: sfctdrow !< 2m dew point temperature \f$[K]\f$
   real, intent(inout), dimension(ilg) :: sfcurow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: sfcvrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: sfcqrow !< Variable description\f$[units]\f$
@@ -411,6 +417,9 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(out),   dimension(ilg) :: gtrowbs !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg) :: ustarbs !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg) :: cdml !< Variable description\f$[units]\f$
+  !real, intent(out),   dimension(ilg) :: cdhl !< Variable description\f$[units]\f$
+  !real, intent(out),   dimension(ilg) :: z0_momentum_land !< Variable description\f$[units]\f$
+  !real, intent(out),   dimension(ilg) :: z0_heat_land !< Variable description\f$[units]\f$
   !=============================================================================
   !     * ctem variables (dimensioned even if not used).
   !
@@ -581,9 +590,9 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
 ! Gas-phase chemistry
 ! Dry deposition for gas-phase chemistry species:
   real, dimension(ilg,nvdep), intent(inout) :: vddprow
-  real, dimension(ilg)      , intent(inout) :: vdsfrow
+  real, dimension(ilg)      , intent(out) :: vdsfrow
   !
-  !==================================================================================
+  !=============================================================================
   !
   real :: barefrac
   real :: bsf
@@ -789,6 +798,8 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
 
   real, dimension(ilgm) :: cdhgat !<
   real, dimension(ilgm) :: cdmgat !<
+  real, dimension(ilgm) :: z0_momentum_gat !<
+  real, dimension(ilgm) :: z0_heat_gat !<
   real, dimension(ilgm) :: hfsgat !<
   real, dimension(ilgm) :: tfxgat !<
   real, dimension(ilgm) :: hflgat !<
@@ -801,6 +812,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, dimension(ilgm) :: alswgat !<
   real, dimension(ilgm) :: allwgat !<
   real, dimension(ilgm) :: sfctgat !<
+  real, dimension(ilgm) :: sfctdgat !<
   real, dimension(ilgm) :: sfcugat !<
   real, dimension(ilgm) :: sfcvgat !<
   real, dimension(ilgm) :: sfcqgat !<
@@ -1278,10 +1290,11 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   tvrow=0.   ; wvlrow=0.  ; wvfrow=0.
   ttrow=0.   ; mvrow=0.   ; wsnorow=0.
   wgfrow=0.  ; wglrow=0.  ; dzgrow=0.  ; porgrow=0.  ; fcaprow=0.
-  bsfrac=0.  ; smfrac=0.  ; gtrowbs=0.  ; vmodsbs=0.
-  ustarbs=0. ; cdml=0.
-  fcanrow=0. ; lnz0row=0.
+  bsfrac=0.  ; smfrac=0.  ; gtrowbs=0. ; vmodsbs=0.
+  ustarbs=0. ; cdml=0.    ; fcanrow=0. ; lnz0row=0.
   fcrol=0.   ; fgrol=0.   ; fcsrol=0.  ; fgsrol=0.
+  !
+  vdsfrow = 0.0
   !
   !-----------------------------------------------------------------------
   !     * calculate indices for land gather/scatter in mosaic framework.
@@ -1334,8 +1347,9 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
     ! * These are fields that exist for the water tile also.
     !
     cdhgat=0.  ; cdmgat=0.  ; hfsgat=0.  ; tfxgat=0.  ; qfsgat=0.
+    z0_momentum_gat=0.; z0_heat_gat=0.
     qfxgat=0.  ; hflgat=0.  ; efgat=0.   ; qggat=0.
-    sfctgat=0. ; sfcugat=0. ; sfcvgat=0. ; sfcqgat=0. ; sfchgat=0.
+    sfctgat=0. ; sfctdgat = 0. ; sfcugat=0. ; sfcvgat=0. ; sfcqgat=0. ; sfchgat=0.
     zngat=0.   ; smltgat=0. ; fngat=0.   ; drgat=0.
     salbgat=0. ; csalgat=0. ; emisgat=0.
     rofngat=0. ; wtrngat=0. ; wtrggat=0.
@@ -1701,9 +1715,10 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                  evapc,  evapcg, evapg,  evapcs, evpcsg, evapgs, tcano,  tcans, &
                  raican, snocan, raicns, snocns, chcap,  chcaps, tpondc, tpondg, &
                  tpndcs, tpndgs, tsnocs, tsnogs, wsnocs, wsnogs, rhoscs, rhosgs, &
-                 itctgat,cdhgat, cdmgat, hfsgat, tfxgat, hflgat, qfsgat, &
+                 itctgat,cdhgat, cdmgat, z0_momentum_gat, z0_heat_gat, &
+                 hfsgat, tfxgat, hflgat, qfsgat, &
                  petgat, gagat,  efgat,  gtgat,  qggat, &
-                 sfctgat,sfcugat,sfcvgat,sfcqgat,sfchgat, &
+                 sfctgat, sfctdgat, sfcugat,sfcvgat,sfcqgat,sfchgat, &
                  gtrowbsgat,sfcubsgat,sfcvbsgat,ustarbsgat, &
                  fsgvgat,fsgngat,fsgggat,flgvgat,flgngat,flgggat, &
                  hfsvgat,hfsngat,hfsggat,hflvgat,hflngat,hflggat,hmfvgat,hmfngat, &
@@ -2157,54 +2172,55 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                  snorot, gtrot,  tvrot,  wvlrot, wvfrot, &
                  ttrot,  mvrot,  tacrot, qacrot, wsnorot, &
                  refrot, bcsnrot,emisrot,salbrot,csalrot, &
-                 cdmrot, qgrot,  hfsrot, qfsrot, fnrot, &
-                 ilmos,jlmos, &
+                 cdmrot, cdhrot, z0_momentum_rot, z0_heat_rot,    &
+                 qgrot,  hfsrot, qfsrot, fnrot, ilmos,jlmos, &
                  nml,ilg,ntld,im,ilgm,ignd,ican,ican+1,nbs, &
                  tggat,  thlqgat,thicgat,tsfsgat,tpndgat, &
                  zpndgat,tbasgat,angat,  tngat,  rhongat, &
                  snogat, gtgat,  tvgat,  wvlgat, wvfgat, &
                  ttgat,  mvgat,  tacgat, qacgat, wsnogat, &
                  refgat, bcsngat,emisgat,salbgat,csalgat, &
-                 cdmgat, qggat,  hfsgat, qfsgat, fngat)
+                 cdmgat, cdhgat, z0_momentum_gat, z0_heat_gat,   &
+                 qggat,  hfsgat, qfsgat, fngat)
     !
     call ctems (rmatcrot,rtctmrot, &
-           ailcrot,paicrot,slaicrot, &
-           fcancrot,todfcrot,ailcgrot,slairot, &
-           cfcanrot,calvcrot,calicrot, &
-           zolncrot,cmascrot, &
-           cfluxcgrot,cfluxcsrot, &
-           co2cg1rot,co2cg2rot,co2cs1rot,co2cs2rot, &
-           tartl,fsnowrtl,tcanortl,tcansrtl, &
-           tbarrtl,tbarcrtl,tbarcsrtl,tbargrtl, &
-           tbargsrtl,thliqcrtl,thliqgrtl,thicecrtl, &
-           ancsrtl,ancgrtl,rmlcsrtl,rmlcgrtl, &
-           soilcrot,litrcrot,rootcrot,stemcrot, &
-           gleafcrot,bleafcrot,fallhrot,posphrot, &
-           leafsrot,growtrot,lastrrot,lastsrot, &
-           thisylrot,stemhrot,roothrot,tempcrot, &
-           ailcbrot,bmasvrot,veghrot,rootdrot, &
-           cvegrot,cdebrot,chumrot,fcolrot, &
-           prefrot,newfrot, &
-           ilmos,jlmos, &
-           nml,ilg,ntld,ilgm,ignd,ican,icanp1,ictem,ictemp1, &
-           rmatcgat,rtctmgat, &
-           ailcgat,paicgat,slaicgat, &
-           fcancgat,todfcgat,ailcggat,slaigat, &
-           cfcangat,calvcgat,calicgat, &
-           zolncgat,cmascgat, &
-           cfluxcggat,cfluxcsgat, &
-           co2cg1gat,co2cg2gat,co2cs1gat,co2cs2gat, &
-           tagtl,fsnowgtl,tcanogtl,tcansgtl, &
-           tbargtl,tbarcgtl,tbarcsgtl,tbarggtl, &
-           tbargsgtl,thliqcgtl,thliqggtl,thicecgtl, &
-           ancsgtl,ancggtl,rmlcsgtl,rmlcggtl, &
-           soilcgat,litrcgat,rootcgat,stemcgat, &
-           gleafcgat,bleafcgat,fallhgat,posphgat, &
-           leafsgat,growtgat,lastrgat,lastsgat, &
-           thisylgat,stemhgat,roothgat,tempcgat, &
-           ailcbgat,bmasvgat,veghgat,rootdgat, &
-           cveggat,cdebgat,chumgat,fcolgat, &
-           prefgat,newfgat)
+                ailcrot,paicrot,slaicrot, &
+                fcancrot,todfcrot,ailcgrot,slairot, &
+                cfcanrot,calvcrot,calicrot, &
+                zolncrot,cmascrot, &
+                cfluxcgrot,cfluxcsrot, &
+                co2cg1rot,co2cg2rot,co2cs1rot,co2cs2rot, &
+                tartl,fsnowrtl,tcanortl,tcansrtl, &
+                tbarrtl,tbarcrtl,tbarcsrtl,tbargrtl, &
+                tbargsrtl,thliqcrtl,thliqgrtl,thicecrtl, &
+                ancsrtl,ancgrtl,rmlcsrtl,rmlcgrtl, &
+                soilcrot,litrcrot,rootcrot,stemcrot, &
+                gleafcrot,bleafcrot,fallhrot,posphrot, &
+                leafsrot,growtrot,lastrrot,lastsrot, &
+                thisylrot,stemhrot,roothrot,tempcrot, &
+                ailcbrot,bmasvrot,veghrot,rootdrot, &
+                cvegrot,cdebrot,chumrot,fcolrot, &
+                prefrot,newfrot, &
+                ilmos,jlmos, &
+                nml,ilg,ntld,ilgm,ignd,ican,icanp1,ictem,ictemp1, &
+                rmatcgat,rtctmgat, &
+                ailcgat,paicgat,slaicgat, &
+                fcancgat,todfcgat,ailcggat,slaigat, &
+                cfcangat,calvcgat,calicgat, &
+                zolncgat,cmascgat, &
+                cfluxcggat,cfluxcsgat, &
+                co2cg1gat,co2cg2gat,co2cs1gat,co2cs2gat, &
+                tagtl,fsnowgtl,tcanogtl,tcansgtl, &
+                tbargtl,tbarcgtl,tbarcsgtl,tbarggtl, &
+                tbargsgtl,thliqcgtl,thliqggtl,thicecgtl, &
+                ancsgtl,ancggtl,rmlcsgtl,rmlcggtl, &
+                soilcgat,litrcgat,rootcgat,stemcgat, &
+                gleafcgat,bleafcgat,fallhgat,posphgat, &
+                leafsgat,growtgat,lastrgat,lastsgat, &
+                thisylgat,stemhgat,roothgat,tempcgat, &
+                ailcbgat,bmasvgat,veghgat,rootdgat, &
+                cveggat,cdebgat,chumgat,fcolgat, &
+                prefgat,newfgat)
 !
 !   * zero out urban fields for {cfcan,calvc,calic}.
 !   * these are always zero **for now**.
@@ -2304,6 +2320,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
       efrow  (ilmos(k)) = efrow  (ilmos(k)) + efgat  (k)*farea
       qgrow  (ilmos(k)) = qgrow  (ilmos(k)) + qggat  (k)*farea
       sfctrow(ilmos(k)) = sfctrow(ilmos(k)) + sfctgat(k)*farea
+      sfctdrow(ilmos(k)) = sfctdrow(ilmos(k)) + sfctdgat(k)*farea
       sfcurow(ilmos(k)) = sfcurow(ilmos(k)) + sfcugat(k)*farea
       sfcvrow(ilmos(k)) = sfcvrow(ilmos(k)) + sfcvgat(k)*farea
       sfcqrow(ilmos(k)) = sfcqrow(ilmos(k)) + sfcqgat(k)*farea
@@ -2336,7 +2353,6 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
         enddo
       enddo
 
-      vdsfrow(:) = 0.0
       do k = 1, nml
         farea = farerot(ilmos(k),jlmos(k))
         vdsfrow(ilmos(k)) = vdsfrow(ilmos(k)) + farea*vdsfgat(k)

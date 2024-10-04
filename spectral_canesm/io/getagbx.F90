@@ -18,22 +18,16 @@ subroutine getagbx(ggpak,name,nf,nlon,nlat,iday,gg)
   !     * just a copy of the first point in the row.
   !     * iday is the day of the year.
   !
+  use msizes, only: ilat
   implicit none
-  integer :: ibuf
-  integer :: idat
   integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
-  integer :: ilat
-  integer :: intsize
-  integer :: machine
-  integer :: maxx
   integer, intent(in) :: name
   integer, intent(in) :: nf
   integer, intent(in) :: nlat
   integer, intent(in) :: nlon
-  integer :: nc4to8
   !
-  real, intent(in), dimension(1) :: ggpak !< Variable description\f$[units]\f$
-  real, intent(in), dimension(nlon,nlat) :: gg !< Variable description\f$[units]\f$
+  real, intent(out), dimension((nlon-1)*ilat) :: ggpak !< Variable description\f$[units]\f$
+  real, intent(in),  dimension(nlon,nlat) :: gg !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -48,7 +42,13 @@ subroutine getagbx(ggpak,name,nf,nlon,nlat,iday,gg)
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
 
+  integer :: ibuf
+  integer :: idat
+  integer :: intsize
+  integer :: machine
+  integer :: maxx
 
+  integer, external :: nc4to8
   logical :: ok
   !
   !     * icom is a shared scm i/o area. it must be large enough
@@ -56,7 +56,6 @@ subroutine getagbx(ggpak,name,nf,nlon,nlat,iday,gg)
   !
   common /icom/ ibuf(8),idat(1)
   common /machtyp/ machine, intsize
-  common /mpilat/ ilat
   !-----------------------------------------------------------------------
   !     * rewind the file and read the field.
   !     * stop if not found or wrong size is read.
@@ -90,7 +89,7 @@ subroutine getagbx(ggpak,name,nf,nlon,nlat,iday,gg)
 6020 format('0GRID',i10,1x,a4,5x,'SIZE',2i6,5x,'NOT FOUND')
 6025 format(' ',a4,i10,1x,a4,5i6)
 6030 format(' + ',55x,a4,' BIAS = ',1pe12.4)
-end
+end subroutine getagbx
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

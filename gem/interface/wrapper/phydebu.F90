@@ -27,9 +27,9 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    use gem_wrapper_mod, only: lcl_i0, lcl_j0, ptoit, mynode
    use agcm_types_mod, only : phys_dims, phys_options, phys_diag
    use msizes,    only : im, ntld, ntlk, ntwt, lonsz, &
-                         ilev, ilevp1, levs, lonsl, lonp, nlatj, &
+                         ilev, ilevp1, ilevp2, levs, lonsl, lonp, nlatj, &
                          ilg, ilgz, ilgl, ilgk, ilgw, ilgm
-   use psizes_19, only : idist, ican, ilglc, ilgim, nxloc
+   use psizes_19, only : idist, ican, ilglc, ilgim, nxloc, ioxtyp, levox
    use em_scenarios_defs, only : irefyra, irefyro, interp_ghgts
    use xcw_data, only: calc_xcw_data
    use radcons_mod, only : co2_ppm, set_mmr
@@ -114,6 +114,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
 #include <msg.h>
 #include <rmnlib_basics.hf>
    character(len=512) :: fstfile
+   character(len=512) :: inputdir
    integer :: rad_iu, sv_iu, tracers_ou
    integer :: lcl_lni, lcl_lnj
    integer :: ksalb
@@ -129,21 +130,8 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    integer :: nucoa
    integer :: nuact
    integer :: nurad
-   integer :: nupf
-
-   integer, parameter :: bitness = bit_size(0_C_INTPTR_T)
-   integer :: machine
-   integer :: intsize
-   common /machtyp/ machine,intsize !
    !---------------------------------------------------------------------
    F_istat = PHY_ERROR
-
-   intsize = 1
-   if (bitness == 64) then
-      machine = 1
-   else
-      machine = 2
-   end if
 
    if (jdateo == 0 .or. delt == 0.) then
       call msg(MSG_ERROR,'(phydebu) VARIABLES: jdateo,delt NOT INITIALIZED')
@@ -178,11 +166,14 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
 !       * number of model levels
    ilev  = p_nk - 1
    ilevp1 = ilev + 1
+   ilevp2 = ilev + 2
    levs = ilev
 !
    ! Set land surface (class) gathered array sizes.
    ilglc = ilgl * ican !<
    ilgim = ilg * im !<
+
+   inputdir = trim(F_path_S) // '/MODEL_INPUT'
 !
 !   * Set up the model tracers (sets ntrac, ntraca, and ntracn)
 !
@@ -192,31 +183,27 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    else
       tracers_ou = -1
    end if
-   call trinfo(mynode, machine, tracers_ou)
+   call trinfo(mynode, tracers_ou)
 !
 !     * define level which serves as interface between full l/w radiation
 !     * and more simplified code above ("lev1").
 !
    call toplw(hybm, ptoit, p_nk-1)
 !
-!     * define radiation constants and data here.
-!
-   call ckdsw4
-   call ckdlw4
-   call datcldop3
-   call aeromx3data
+! * Consistency checks for oxidants levels.
+!     * if oxidants are cmip6 ones on model thermodynamic levels, set levox to ilev
+   if (ioxtyp == 0) levox = ilev
 !
 !     * initialize aerosol properties and set up pla calculations.
 !
    if (phys_options%pla) then
       ! Set unit numbers for PLA/PAM input files
       if (mynode == 0) then
-         nucoa = 77 ; nuact = 78 ; nurad = 79 ; nupf = 81
+         nucoa = 77 ; nuact = 78 ; nurad = 79
       else
-         nucoa = -1 ; nuact = -1 ; nurad = -1 ; nupf = -1
+         nucoa = -1 ; nuact = -1 ; nurad = -1
       end if
-      call init_pla_pam(nucoa, nuact, nurad, nupf, &
-                        trim(F_path_S)//'/MODEL_INPUT', mynode)
+      call init_pla_pam(nucoa, nuact, nurad, inputdir, mynode)
    end if
 !
 !     * call subroutines that fills look-up table for new gwd and
@@ -231,7 +218,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
       if (phys_diag%radforce) call set_radforce_trop_idx(mynode, lh)
    end if
 
-   if (phys_diag%use_cosp) then
+   if (phys_diag%switch_cosp_diag) then
 ! If use_vgrid=.true. then grid defined in cosp_sim_driver
 ! If not, need to put "flipped" levels in lh into llidar and lradar
       if (.not. use_vgrid) then
@@ -245,14 +232,14 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
       call init_cosp(p_ni*p_nj, ilev, nxloc)
    end if
 
-   if (phys_options%use_mcica .or. phys_diag%use_cosp) then
+   if (phys_options%use_mcica .or. phys_diag%switch_cosp_diag) then
 ! jnsc add call to read xcw
       call calc_xcw_data
    end if
 !
 !
 ! Open the input file containing the surface albedo forcing fields.
-   fstfile = trim(F_path_S)//'/MODEL_INPUT/albtab.fst'
+   fstfile = trim(inputdir) // '/albtab.fst'
    call open_close_fstfile(rad_iu, fstfile, 'O')
 
 !     * initialize surface albedo parameters
@@ -308,7 +295,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
 !.........READ TIME SERIES FOR VARIABILITY OF SOLAR CONTSTANT
 !         THERE IS ONE TIME SERIES FOR EACH RADIATION BAND
     ! Open the input file containing the radiation forcing fields.
-      fstfile = trim(F_path_S)//'/MODEL_INPUT/varsolar.fst'
+      fstfile = trim(inputdir) // '/varsolar.fst'
       call open_close_fstfile(sv_iu, fstfile, 'O')
       call read_solar_variability_gem(sv_iu, mynode)
       call open_close_fstfile(sv_iu, fstfile, 'C')

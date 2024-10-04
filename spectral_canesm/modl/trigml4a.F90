@@ -33,27 +33,20 @@ subroutine trigml4a(nlath,ilat,sr,wr,cr,radr,wosq, &
   !     *      wr = gaussian weights,  wosq = wr/(sr**2).
   !
   implicit none
-  integer, intent(inout) :: ilat
-  integer :: j
-  integer :: j0
-  integer :: jq
-  integer :: nj
-  integer :: nlat
-  integer, intent(inout) :: nlath
-  integer :: nlatq
-  real, intent(inout) :: pi
-  real :: pih
+  integer, intent(in) :: ilat
+  integer, intent(in) :: nlath
+  real, intent(in) :: pi
   !
-  real*8, intent(inout) , dimension(1) :: srx !< Variable description\f$[units]\f$
-  real*8, intent(inout) , dimension(1) :: wrx !< Variable description\f$[units]\f$
-  real*8, intent(inout) , dimension(1) :: crx !< Variable description\f$[units]\f$
-  real*8, intent(inout) , dimension(1) :: radrx !< Variable description\f$[units]\f$
-  real*8, intent(inout) , dimension(1) :: wosqx !< Variable description\f$[units]\f$
-  real*8, intent(inout) , dimension(1) :: sr !< Variable description\f$[units]\f$
-  real*8, intent(inout) , dimension(1) :: wr !< Variable description\f$[units]\f$
-  real*8, intent(inout) , dimension(1) :: cr !< Variable description\f$[units]\f$
-  real*8, intent(inout) , dimension(1) :: radr !< Variable description\f$[units]\f$
-  real*8, intent(inout) , dimension(1) :: wosq !< Variable description\f$[units]\f$
+  real*8, intent(in) , dimension(ilat) :: srx !< Variable description\f$[units]\f$
+  real*8, intent(in) , dimension(ilat) :: wrx !< Variable description\f$[units]\f$
+  real*8, intent(in) , dimension(ilat) :: crx !< Variable description\f$[units]\f$
+  real*8, intent(in) , dimension(ilat) :: radrx !< Variable description\f$[units]\f$
+  real*8, intent(in) , dimension(ilat) :: wosqx !< Variable description\f$[units]\f$
+  real*8, intent(out), dimension(ilat) :: sr !< Variable description\f$[units]\f$
+  real*8, intent(out), dimension(ilat) :: wr !< Variable description\f$[units]\f$
+  real*8, intent(out), dimension(ilat) :: cr !< Variable description\f$[units]\f$
+  real*8, intent(out), dimension(ilat) :: radr !< Variable description\f$[units]\f$
+  real*8, intent(out), dimension(ilat) :: wosq !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -67,6 +60,13 @@ subroutine trigml4a(nlath,ilat,sr,wr,cr,radr,wosq, &
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
+  integer :: j
+  integer :: j0
+  integer :: jq
+  integer :: nj
+  integer :: nlat
+  integer :: nlatq
+  real :: pih
 
   !--------------------------------------------------------------------
   pih=pi/2.
@@ -121,7 +121,7 @@ subroutine trigml4a(nlath,ilat,sr,wr,cr,radr,wosq, &
   end do ! loop 150
   !
   return
-end
+end subroutine trigml4a
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

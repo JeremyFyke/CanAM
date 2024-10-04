@@ -23,7 +23,7 @@ subroutine gather_real_field(infieldpak,ilg1,ilat, & ! input
   ! output data
   !
 
-  real, intent(inout), dimension(205120) :: outfieldpak !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg1*ilat) :: outfieldpak !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -80,7 +80,7 @@ subroutine gather_real_field(infieldpak,ilg1,ilat, & ! input
   !     * hard code "XPAK" dimension due to problem with "NANS" initialization
   !     * UNDER AIX. IT'S SET TO HANDLE UP TO 641X320 (T213 GRID).
 
-  real, target  , dimension(205120) :: xpak !<
+  real, target  , dimension(ilg1*ilat) :: xpak !<
   real, pointer , dimension(:) :: gbuf !<
 
   integer*4 :: sz !<
@@ -105,8 +105,6 @@ subroutine gather_real_field(infieldpak,ilg1,ilat, & ! input
   common /icom/ ibuf(8),idat(1)
 
   !---------------------------------------------------------------------
-  if (ilg1*nlat>205120)            call xit('GATHER_REAL',-1)
-
   !     * store values of ggpak into gll, adding cyclic longitude.
   !     * note that this is not done for the rcm !
   !

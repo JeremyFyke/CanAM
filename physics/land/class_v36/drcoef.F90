@@ -1,6 +1,6 @@
-subroutine drcoef(cdm,cdh,rib,cflux,qg,qa,zomin,zohin, &
+subroutine drcoef(cdm,z0_momentum,z0_heat,cdh,rib,cflux,qg,qa,zomin,zohin, &
                         crib,tvirtg,tvirta,va,fi,iter, &
-                        ilg,il1,il2)
+                        ilg,il1,il2) 
   !
   !     * nov 04/04 - d.verseghy. add "IMPLICIT NONE" command.
   !     * sep 10/02 - k.abdella.  bugfix in calculation of "OLS" (2 places).
@@ -76,6 +76,8 @@ subroutine drcoef(cdm,cdh,rib,cflux,qg,qa,zomin,zohin, &
   !     * output arrays.
 
   real, intent(inout) :: cdm    (ilg) !<
+  real, intent(inout) :: z0_momentum    (ilg) !<
+  real, intent(inout) :: z0_heat    (ilg) !<
   real, intent(inout) :: cdh    (ilg) !<
   real, intent(inout) :: rib    (ilg) !<
   real, intent(inout) :: cflux  (ilg) !<
@@ -158,8 +160,8 @@ subroutine drcoef(cdm,cdh,rib,cflux,qg,qa,zomin,zohin, &
        do i=il1,il2
         if(fi(i).gt.0. .and. iter(i).eq.1)                         then
           rib(i)=crib(i)*(tvirtg(i)-tvirta(i))
+          zlev=-crib(i)*tvirta(i)*(va(i)**2)/grav
           if(rib(i).ge.0.0) then
-            zlev=-crib(i)*tvirta(i)*(va(i)**2)/grav
             zs=max(10.,5.*max(zomin(i)*zlev, zohin(i)*zlev))
             zs=zlev*(1.+rib(i))/(1.+(zlev/zs)*rib(i))
             zom(i)=zomin(i)*zlev/zs
@@ -258,6 +260,8 @@ subroutine drcoef(cdm,cdh,rib,cflux,qg,qa,zomin,zohin, &
           cdm(i)=ustar**2.0
           cdh(i)=ustar*tstar/pr
 !
+          z0_momentum(i)=exp(zmln)*zlev
+          z0_heat(i)=exp(zoln)*zlev
 !         * calculate cd*mod(v) under free-convective limit.
 !
           if(tvirtg(i).gt.tvirta(i))    then
@@ -275,8 +279,8 @@ subroutine drcoef(cdm,cdh,rib,cflux,qg,qa,zomin,zohin, &
       do i=il1,il2
         if (fi(i)>0. .and. iter(i)==1) then
           rib(i)=crib(i)*(tvirtg(i)-tvirta(i))
+          zlev=-crib(i)*tvirta(i)*(va(i)**2)/grav
           if (rib(i)>=0.0) then
-            zlev=-crib(i)*tvirta(i)*(va(i)**2)/grav
             zs=max(10.,5.*max(zomin(i)*zlev, zohin(i)*zlev))
             zs=zlev*(1.+rib(i))/(1.+(zlev/zs)*rib(i))
             zom(i)=zomin(i)*zlev/zs
@@ -369,7 +373,9 @@ subroutine drcoef(cdm,cdh,rib,cflux,qg,qa,zomin,zohin, &
 
           cdm(i)=ustar**2.0
           cdh(i)=ustar*tstar/pr
-          !
+          
+          z0_momentum(i)=exp(zmln)*zlev
+          z0_heat(i)=exp(zoln)*zlev
           !         * calculate cd*mod(v) under free-convective limit.
           !
           if (tvirtg(i)>tvirta(i)) then
@@ -381,7 +387,6 @@ subroutine drcoef(cdm,cdh,rib,cflux,qg,qa,zomin,zohin, &
       end if
     end do ! loop 100
   endif
-
   !-------------------------------------------------------------
   return
 end subroutine drcoef

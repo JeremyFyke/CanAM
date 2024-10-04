@@ -27,27 +27,16 @@ subroutine getfrc  (amldfpak,reamfpak,veamfpak,fr1fpak,fr2fpak, &
   !     * mid month days. "PAK" is the precedent, "PAL" is the target.
   !
   implicit none
-  real :: day1
-  real :: day2
-  real :: day3
-  integer :: i
   integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
   integer, intent(in) :: ijpak
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: incd
-  integer :: jour
-  integer :: jour1
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
-  integer :: l
-  integer :: lon
   integer, intent(in) :: mday  !< Julian calendar day of next mid-month \f$[day]\f$
   integer, intent(in) :: mday1 !< Variable description\f$[units]\f$
   integer, intent(in) :: nlat
   integer, intent(in) :: nlon
   integer, intent(in) :: nupf
-  integer :: nc4to8
-  real :: w1
-  real :: w2
   !
   !     * single-level fields.
   !
@@ -112,6 +101,17 @@ subroutine getfrc  (amldfpak,reamfpak,veamfpak,fr1fpak,fr2fpak, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
 
+  real :: day1
+  real :: day2
+  real :: day3
+  integer :: i
+  integer :: jour
+  integer :: jour1
+  integer :: l
+  integer :: lon
+  integer, external :: nc4to8
+  real :: w1
+  real :: w2
 
   integer*4 :: mynode
   !
@@ -615,7 +615,7 @@ subroutine getfrc  (amldfpak,reamfpak,veamfpak,fr1fpak,fr2fpak, &
   !---------------------------------------------------------------------
 6000 format(' INTERPOLATING FOR', i5, ' BETWEEN', i5, ' AND', &
         i5, ' WITH WEIGHTS = ', 2f7.3)
-end
+end subroutine getfrc
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

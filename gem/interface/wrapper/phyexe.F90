@@ -31,13 +31,14 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   use tracers_info_mod,  only : modl_tracers, indxa, indxna
   use phys_consts,       only : pi, grav, rgas
   use tracers_defs_mod,  only : qmin
-  use gem_wrapper_mod,   only : lcl_i0, lcl_j0, gmt, phys_step_kount
+  use gem_wrapper_mod,   only : lcl_i0, lcl_j0
   use cosp_defs,         only : allocate_cosp_acc_arrays, allocate_cosp_swath_acc_arrays, &
                                 deallocate_cosp_acc_arrays, deallocate_cosp_swath_acc_arrays, &
                                 nceres, misr_n_cth, &
                                 a_nummodistaubins, a_nummodispressurebins, &
                                 a_nummodisreffliqbins, a_nummodisrefficebins
   use phys_arrays_constructor_mod, only : phys_arrays_constructor
+  use chem_params_mod,   only : ihyfrc, ihymrg
 
 ! Dimensions that are defined in other modules
   use psizes_19, only : ignd, nxloc
@@ -92,10 +93,7 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   !
   !     general variables:
   !
-  integer :: i !<
-  integer :: k !<
-  integer :: n !<
-  integer :: nn !<
+  integer :: i, k, l, n, nn !<
   real :: tracp !<
   real :: rad2deg !<
   real :: dtadv !<
@@ -141,8 +139,6 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
 
   real :: xaddrol  (ni,nk-1,ntrac) !<
 
-  integer :: itrac
-
   !***********************************************************************
   !
   !----------------------------------------------------------------
@@ -153,7 +149,6 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   !       lev      : integer  : number of levels + 1 (uses nk + 1)
   !       kount    : integer  : current timestep number.
 
-  !       gmt      : real     : greewich time of the day (sec)
   !       dt       : real     : timestep length (= delt or delt/2)
   !
   !
@@ -172,10 +167,7 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
 
   if (.not. debug_mem_l) v = 0.0
 
-  call phystepinit(phys_arrays, ni, nk, phys_step_kount, trnch)
-
-  ! * set itrac to one, since always running with tracers.
-  itrac = 1
+  call phystepinit(phys_arrays, ni, nk, trnch)
 
   ! Set the minimum concentration for the non-advected tracers
   if (kount == 0) then
@@ -233,7 +225,7 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   !
   !     * setup for cosp.
   !
-  if (phys_diag%use_cosp) then
+  if (phys_diag%switch_cosp_diag) then
      call allocate_cosp_acc_arrays(ni, nk - 1, nxloc,  &
                                    nceres, misr_n_cth, &
                                    a_nummodistaubins, &
@@ -286,6 +278,14 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
      ! shtj(i, nk) = 1.0
      ! shtj(i, 1)  = ptoit / pressg(i)
   end do
+
+  ! The following two are dummy variables since they refer to a calculation
+  ! undertaken in physici when pas-phase chemistry is active. In discussions
+  ! in April 2023 it was decided to move that calculation out of physici and
+  ! into the spectral_canesm code body. Until that happens, these two dummies
+  ! must stay here for consistency in the physici call signature. -Barbara
+  ihymrg = 0
+  ihyfrc = 0
 
   ! calculte sigma(shtj) at flux levels
   do i = 1, ni
@@ -346,12 +346,14 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   !     perform physics calculations.
   !
 
-  call physici(trnch, qg, tempg, xg, ug, vg, pressg, wg, qorow, xorow,   &
-               qtg, v(tphytd), xtg,  v(uphytd), v(vphytd),               &
-               sgj, shj, sgbj, shtj, dsgj, dshj,                         &
-               radj, arearow, ilsl, jl, deglon,                          &
-               ivtau, dtadv, kount, gmt, nk, 1, ni, ni, itrac, phys_arrays)
-  !======================================================================
+  call physici(trnch, qg, tempg, xg, ug, vg, pressg, wg, qorow, xorow, &
+               qtg, v(tphytd), xtg,  v(uphytd), v(vphytd),             &
+               sgj, shj, sgbj, shtj, dsgj, dshj,                       &
+               radj, arearow, ilsl, jl, deglon,                        &
+               ivtau, dtadv, nk, 1, ni, ni, phys_arrays,               &
+               ! These are non-zero when gas-phase chemistry is active
+               ihymrg, ihyfrc)
+  !====================================================================
 
   do k=1,nk-1
     do i=1,ni
@@ -419,7 +421,7 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
      end do
   end do
 
-  if (phys_diag%use_cosp) then
+  if (phys_diag%switch_cosp_diag) then
      call deallocate_cosp_acc_arrays()
      call deallocate_cosp_swath_acc_arrays()
   end if

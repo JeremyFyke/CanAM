@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine cslmg (hlakgat,llakgat,blakgat,nlakgat, &
-                  tlakgat,t0lakgat,hicelgat,hdpthgat, &
+                  tlakgat,t0lakgat,tslkgat,hicelgat,hdpthgat, &
                   expwgat,dtmpgat,tkelgat,delugat,gredgat,rhomgat, &
                   snogat,rhongat,tngat,angat,wsnogat, &
                   fsvgat,fsigat,fdlgat,fsggat,flggat,cszgat, &
@@ -15,7 +15,7 @@ subroutine cslmg (hlakgat,llakgat,blakgat,nlakgat, &
                   refgat,bcsngat,depbgat, &
                   ikmos,jkmos,nlakmax,nmk,nl,nm,ilg,nbs, &
                   hlakrow,llakrow,blakrow,nlakrow, &
-                  tlakrow,t0lakrow,hicelrow,hdpthrow, &
+                  tlakrow,t0lakrow,tslkrow,hicelrow,hdpthrow, &
                   expwrow,dtmprow,tkelrow,delurow,gredrow,rhomrow, &
                   snorot,rhonrot,tnrot,anrot,wsnorot, &
                   fsvrot,fsirot,fdlrot,fsgrot,flgrot,cszrow, &
@@ -52,6 +52,7 @@ subroutine cslmg (hlakgat,llakgat,blakgat,nlakgat, &
   real, intent(in), dimension(nl) :: llakrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(nl) :: blakrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(nl) :: t0lakrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl) :: tslkrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(nl) :: hicelrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(nl) :: hdpthrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(nl) :: expwrow !< Variable description\f$[units]\f$
@@ -83,6 +84,7 @@ subroutine cslmg (hlakgat,llakgat,blakgat,nlakgat, &
   real, intent(inout), dimension(ilg) :: llakgat !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: blakgat !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: t0lakgat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: tslkgat !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: hicelgat !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: hdpthgat !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: expwgat !< Variable description\f$[units]\f$
@@ -200,6 +202,7 @@ subroutine cslmg (hlakgat,llakgat,blakgat,nlakgat, &
       blakgat (k) = blakrow (ikmos(k))
       nlakgat (k) = nint(nlakrow (ikmos(k)))
       t0lakgat(k) = t0lakrow(ikmos(k))
+      tslkgat(k) = tslkrow(ikmos(k))
       hicelgat(k) = hicelrow(ikmos(k))
       hdpthgat(k) = hdpthrow(ikmos(k))
       expwgat (k) = expwrow (ikmos(k))

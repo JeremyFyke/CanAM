@@ -3,10 +3,10 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine phystepinit(phys_arrays, ni, nk, kount, trnch)
+subroutine phystepinit(phys_arrays, ni, nk, trnch)
   use psizes_19
   use clip_boundary_values
-  use times_mod, only: kstart
+  use times_mod, only: kstart, kount
   use agcm_types_mod, only : phys_arrays_type
   use agcm_types_mod, only : options => phys_options
   use agcm_types_mod, only : diag_options => phys_diag
@@ -25,7 +25,6 @@ subroutine phystepinit(phys_arrays, ni, nk, kount, trnch)
 
   integer,                intent(in)    :: ni     !< Number of grid point (along x)
   integer,                intent(in)    :: nk     !< Number of model vertical levels
-  integer,                intent(in)    :: kount  !< Current time step count (from start of model integration)
   integer,                intent(in)    :: trnch  !< Latitude slice index
   type(phys_arrays_type), intent(inout) :: phys_arrays
 
@@ -300,6 +299,10 @@ subroutine phystepinit(phys_arrays, ni, nk, kount, trnch)
               phys_arrays%tkelrow(i) = 1.0e-12                ! tkemin=1.0e-12
               phys_arrays%ldmxrow(i) = 0.5*nint(phys_arrays%nlklrow(i)) - 1
               phys_arrays%dtmprow(i) = 0.
+
+              if (options%relax_lake > 0) then
+                 phys_arrays%ldmxrow(i) = 0.5
+              end if
 !
 !             * initial mixed layer temp (celsius), density, expansivity,
 !             * and reduced gravity.

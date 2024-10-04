@@ -112,10 +112,10 @@
   r8_cumdtr = r8_0d0
   r8_reflt = r8_0d0
   r8_trant = r8_0d0
-  r8_tauc = real(tauc,8)
-  r8_taug = real(taug,8)
-  r8_taua = real(taua,8)
-  r8_taur = real(taur,8)
+  r8_tauc(il1:il2, :) = real(tauc(il1:il2, :), 8)
+  r8_taug(il1:il2, :) = real(taug(il1:il2, :), 8)
+  r8_taua(il1:il2, :) = real(taua(il1:il2, :), 8)
+  r8_taur(il1:il2, :) = real(taur(il1:il2, :), 8)
 
 !
   do m = 1, ntile
@@ -514,9 +514,9 @@
   enddo ! k
 
 ! Convert reflectance and tranmissivity to real*4
-  reflt = real(r8_reflt,4)
-  trant = real(r8_trant,4)
-  cumdtr = real(r8_cumdtr,4)
+  reflt(il1:il2, :, :, :) = real(r8_reflt(il1:il2, :, :, :), 4)
+  trant(il1:il2, :, :, :) = real(r8_trant(il1:il2, :, :, :), 4)
+  cumdtr(il1:il2, :, :) = real(r8_cumdtr(il1:il2, :, :), 4)
 
 !
   return
@@ -622,18 +622,18 @@
 
   ! Convert the precision for select arrays so it is not happening
   ! in the larger loops below.
-  r8_tauc         = real(tauc,8)
-  r8_taug         = real(taug,8)
-  r8_taua         = real(taua,8)
-  r8_taur         = real(taur,8)
-  r8_tauomc       = real(tauomc,8)
-  r8_tauoma       = real(tauoma,8)
-  r8_tauomga      = real(tauomga,8)
-  r8_tauomgc      = real(tauomgc,8)
-  r8_f1           = real(f1,8)
-  r8_f2           = real(f2,8)
-  r8_tauomgc_4str = real(tauomgc_4str,8)
-  r8_tauomga_4str = real(tauomga_4str,8)
+  r8_tauc        (il1:il2, :)    = real(tauc(il1:il2, :), 8)
+  r8_taug        (il1:il2, :)    = real(taug(il1:il2, :), 8)
+  r8_taua        (il1:il2, :)    = real(taua(il1:il2, :), 8)
+  r8_taur        (il1:il2, :)    = real(taur(il1:il2, :), 8)
+  r8_tauomc      (il1:il2, :)    = real(tauomc(il1:il2, :), 8)
+  r8_tauoma      (il1:il2, :)    = real(tauoma(il1:il2, :), 8)
+  r8_tauomga     (il1:il2, :)    = real(tauomga(il1:il2, :), 8)
+  r8_tauomgc     (il1:il2, :)    = real(tauomgc(il1:il2, :), 8)
+  r8_f1          (il1:il2, :)    = real(f1(il1:il2, :), 8)
+  r8_f2          (il1:il2, :)    = real(f2(il1:il2, :), 8)
+  r8_tauomgc_4str(il1:il2, :, :) = real(tauomgc_4str(il1:il2, :, :), 8)
+  r8_tauomga_4str(il1:il2, :, :) = real(tauomga_4str(il1:il2, :, :), 8)
 
 !
 ! ...   clear sky calculation

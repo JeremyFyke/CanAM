@@ -10,7 +10,7 @@ subroutine phystepinit(phys_arrays, ni, trnch)
   use agcm_types_mod, only : phys_arrays_type
   use agcm_types_mod, only : options => phys_options
   use agcm_types_mod, only : diag_options => phys_diag
-  use phy_options,    only : cplocn_l, biogeochem_l
+  use phy_options,    only : cplocn_l, biogeochem_l, cpl_gtio_l
   use tileinfo_mod,   only : iulak, irlwt, irlic, iowat, iosic
   use em_scenarios_defs, only : ivtau
   use ctem_time,      only : month
@@ -65,8 +65,19 @@ subroutine phystepinit(phys_arrays, ni, trnch)
            end if
         end do
 
+        if (cpl_gtio_l) then
+          ! Load the GT over sea ice  received from the coupler
+          wrk_array_1d = read_phybus_1d('CPL_GTI', 'P', ni, trnch)
+          do i = 1, ni
+             if (phys_arrays%farerot(i, iosic) > 0.0) then
+                phys_arrays%gtrot(i, iosic) = wrk_array_1d(i)
+             end if
+          end do
+        end if
+
      ! Load the SST received from the coupler
         wrk_array_1d = read_phybus_1d('CPL_SST', 'P', ni, trnch)
+
      else
      ! Load the SST read from input from the permanent bus after initial time (for non-coupled runs)
         wrk_array_1d = read_phybus_1d('WRK_SST', 'P', ni, trnch)

@@ -83,8 +83,8 @@
    CPL_VAR(ind_bwgi, 'BWGIROL',  'BWGI', 'sea ice fresh water budget')
    CPL_VAR(ind_slim, 'SLIMROL',  'SLIM', 'non-solar sensitivity to temperature over sea ice')
    CPL_VAR(ind_swal, 'SWAROL',   'SWMX', 'mixed 10 meter wind')
+   CPL_VAR(ind_psll, 'PMSLROL',  'PMSL', 'mean sea level pressure')
    if (F_biogeochem_l) then
-     CPL_VAR(ind_psll, 'PMSLROL',  'PMSL', 'mean sea level pressure')
      CPL_VAR(ind_co2s, 'CO2SRFROL','CO2 ', 'atm co2 concentration')
    end if
    CPL_VAR(ind_rof,  'ROFROL',   'ROF ', 'total runoff')
@@ -105,7 +105,7 @@
    if (F_biogeochem_l) then
    CPL_VAR(ind_fco2, 'FCOOROW', 'CO2flx', 'CO2 flux')
    end if
-!   CPL_VAR(ind_gtx,  'GTROX',   )
+   CPL_VAR(ind_gtx,  'CPL_GTI', 'GTIO  ', 'Ground temperature over the sea-ice')
    cpl_recv_nvars = nvars
    !
    ! Allocate memory space for the 2D coupler_in array

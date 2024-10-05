@@ -41,7 +41,6 @@ mkdir -p ${gem_config_dir}
 # Restart file
 #--------------
 agcm_input_rs=${uxxx}_${runid}_${input_rs_date_string}_agcmrs
-access $agcm_input_rs $agcm_input_rs nocp=off
 source $CANAM_SRC_ROOT/scripts/gem_prep_restart.sh
 
 # Setup additional inputs

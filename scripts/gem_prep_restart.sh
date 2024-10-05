@@ -18,23 +18,30 @@ is_defined $job_start_month         || { >&2 echo "job_start_month must be defin
 is_defined $job_start_day           || { >&2 echo "job_start_day must be defined!"; exit 1; }
 is_on_path editfst                  || { >&2 echo "editfst must exist!"; exit 1 ;}
 
-#~~~~~~~~~~~~~~~~~
-# Physics restart
-#~~~~~~~~~~~~~~~~~
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# Get the restart bundle (if required)
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 if (( agcm_init == 1 )) && [[ $job_start_date == $run_start_date ]]; then
-    # do nothing. we are spinning up the physics
-    echo "Ignoring AGCM physics restart file.. doing cold physics start"
-    echo "  and will add extra fields to the analysis file"
+    echo "Not retrieving AGCM restart bundle ... doing initialization run"
+    echo "  Additional files will be added to the analysis file"
 else
+    _using_previous_restart=1
+    access $agcm_input_rs $agcm_input_rs nocp=off
+fi
+
+#~~~~~~~~~~~~~~~~~~~~~~~~
+# Physics restart fields
+#~~~~~~~~~~~~~~~~~~~~~~~~
+if (( _using_previous_restart == 1 )); then
     # NOTE: we currently need this fake tar file as a signal file for GEM
     touch ${gem_input_dir}/cfg_0000/BUSPER.tar
     mkdir ${gem_config_dir}/busper
     mv ${agcm_input_rs}/${gemphys_rstrt_bundle}/* ${gem_config_dir}/busper/
 fi
 
-#~~~~~~~~~~~~~~~~~~
-# Dynamics restart
-#~~~~~~~~~~~~~~~~~~
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# Prep dynamics restart fields
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 #-- create directory locations
 date_string=$(printf "%04d%02d%02d.000000" $job_start_year $job_start_month $job_start_day)
 phys_fields_dir=${gem_input_dir}/cfg_0000/MODEL_ANALYSIS/VALID_${date_string}
@@ -44,11 +51,11 @@ mkdir -p $dyn_fields_dir
 
 #-- store files and store names in content
 # dyn fields
-if (( agcm_init == 1 )) && [[ $job_start_date == $run_start_date ]]; then
+if (( _using_previous_restart == 1 )); then
+   mv $agcm_input_rs/$gemdyn_rstrt_bundle $dyn_fields_dir/dynfields.fst
+else
    is_defined $gemdyn_init_file || { >&2 echo "gemdyn_init_file must be defined!"; exit 1 ;}
    cp $gemdyn_init_file $dyn_fields_dir/dynfields.fst
-else
-   mv $agcm_input_rs/$gemdyn_rstrt_bundle $dyn_fields_dir/dynfields.fst
 fi
 echo "1" > $dyn_fields_dir/content
 echo "dynfields.fst" >> $dyn_fields_dir/content

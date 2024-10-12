@@ -193,6 +193,7 @@ function monthly_convert {
         if [[ $modgrid == U ]] ; then
           # Create a copy of the tictac on target grid here
           cp $GEM_TICTAC_FILE ${modfile}
+          chmod +w ${modfile}
           read -r ip1 ip2 ip3 <<<$(r.fstliste -izfst ${modfile} -nomvar ">>" -col 3-5)
           # else; in case of last step in a RCM run, the dynamical fields output
           #       are expected to be on the larger model grid (as opposed to the 'core' physics grid).

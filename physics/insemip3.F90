@@ -350,11 +350,17 @@
                    levwf, levair, throw, zh, ph, shj, pltop,      & 
                    il1, il2, ilg, ilev, ntrac)
 
-      if (phys_options%cffeps_plume) then
-        ! save fire plume top output for diagnostics
+      ! save fire plume top output for diagnostics
+      if (phys_options%cffeps_plume) then        
         pa%plhrow(:) = 0.0 ! initialize
+        pa%plmrow(:) = 0.0
         do il = il1, il2
           pa%plhrow(il) = pa%plhrow(il) + pltop(il) 
+          
+	  ! also save the clear-sky/daytime PLH for diagnostics
+          if (pa%cszrol(il) > 0.001 .and. pa%cldtrol(il) < 0.5) then
+            pa%plmrow(il) =  pa%plmrow(il) + pltop(il) * saverad
+	  end if
         end do
       end if
     end if

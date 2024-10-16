@@ -308,8 +308,17 @@ subroutine restart_classic(in, lu, lev, ibuf, kount, khem)
     call rpkphs4(lu,twarmmpak,1,ibuf,lonsl,nlat,ilat,lev,lct)
 
     if (phys_options%ctem_fire) then
-       ibuf(3) = nc4to8("FIEN")
-       call rpkphs4(lu,fienpak,1,ibuf,lonsl,nlat,ilat,lev,lct)
+      ! FIEN might not be in the restart. Set to zero if not present, but read in if present.
+      call fbuffin (-lu,jbuf,-8,kk,klen)
+      backspace (lu)
+      if (lwrk(3)/=nc4to8("FIEN")) then
+        write(6,*) 'Fire energy not in restart.'
+        write(6,*) 'Setting to zero.'
+        fienpak = 0.0
+      else  
+        ibuf(3) = nc4to8("FIEN")
+        call rpkphs4(lu,fienpak,1,ibuf,lonsl,nlat,ilat,lev,lct)
+      end if
     end if
 
     close(lu)

@@ -856,6 +856,18 @@ module restart_mod
     ibuf(3) = nc4to8("OSTL")
     call rpkphs4(lu,eostpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
 
+    if (phys_options%ctem_fire) then
+        ! Check if EMBC is in the restart file:
+	call fbuffin (-lu,lwrk,-8,kk,klen)
+        backspace(lu)
+        if (lwrk(3)/=nc4to8("EMBC")) then ! EMBC is not in the restart file, so set to zero initially.
+           embcpak = 0.  ! set EMBC to zero if not in restart file
+        else
+           ibuf(3) = nc4to8("EMBC")
+           call rpkphs4(lu,embcpak,levwf,ibuf,lonsl,nlat,ilat,lev,lf)	   
+	end if
+    end if      
+    
     if (phys_options%transient_aerosol_emissions) then
 
        ibuf(3) = nc4to8("EWAL")
@@ -2567,6 +2579,12 @@ module restart_mod
 
     ibuf(3) = nc4to8("OSTL")
     call wpkphs4(lu,eostpal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
+
+    ! [CW] once this works, add for EMOC and EMS2 as well.
+    if (phys_options%ctem_fire) then
+       ibuf(3) = nc4to8("EMBC")
+       call wpkphs4(lu,embcpak, 1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
+    end if      
 
     if (phys_options%transient_aerosol_emissions) then
        ibuf(3) = nc4to8("EWAL")

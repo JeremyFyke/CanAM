@@ -1556,10 +1556,14 @@
       end if
     end if
 
-  !  if (phys_options%ctem_fire) then
-  !    call putgg (embcpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EMBC"), 1)
-  !    call pkzeros2 (embcpak, ijpak, 1)
-  !  end if
+    if (phys_options%ctem_fire) then
+      call putgg (embcpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EMBC"), 1)
+      call putgg (emocpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EMOC"), 1)
+      call putgg (emso2pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EMS2"), 1)
+      call pkzeros2 (embcpak, ijpak, 1)
+      call pkzeros2 (emocpak, ijpak, 1)
+      call pkzeros2 (emso2pak, ijpak, 1)
+    end if
   
     if (phys_options%cffeps_plume) then
       call putgg (plhpak, lon1, ilat, khem, npgg, k, nutd, nc4to8("PLH"), 1)

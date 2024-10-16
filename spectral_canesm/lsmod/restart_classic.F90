@@ -25,6 +25,7 @@ subroutine restart_classic(in, lu, lev, ibuf, kount, khem)
   use psizes_19
   use compak
   use io_labels, only : lct, lctem, lctemg
+  use agcm_types_mod,    only : phys_options
   !
   implicit none
   integer, intent(in) :: in
@@ -306,6 +307,11 @@ subroutine restart_classic(in, lu, lev, ibuf, kount, khem)
     ibuf(3) = nc4to8("TWRM")
     call rpkphs4(lu,twarmmpak,1,ibuf,lonsl,nlat,ilat,lev,lct)
 
+    if (phys_options%ctem_fire) then
+       ibuf(3) = nc4to8("FIEN")
+       call rpkphs4(lu,fienpak,1,ibuf,lonsl,nlat,ilat,lev,lct)
+    end if
+
     close(lu)
 
   !----------------------------------------------------------------------
@@ -524,6 +530,11 @@ subroutine restart_classic(in, lu, lev, ibuf, kount, khem)
     ibuf(3) = nc4to8("TWRM")
     call wpkphs4(lu,twarmmpak,1,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
 
+    if (phys_options%ctem_fire) then
+      ibuf(3) = nc4to8("FIEN")
+      call wpkphs4(lu,fienpak,1,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
+    end if 
+    
     close(lu)
 
   end if

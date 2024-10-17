@@ -311,7 +311,7 @@ subroutine restart_classic(in, lu, lev, ibuf, kount, khem)
       ! FIEN might not be in the restart. Set to zero if not present, but read in if present.
       call fbuffin (-lu,jbuf,-8,kk,klen)
       backspace (lu)
-      if (lwrk(3)/=nc4to8("FIEN")) then
+      if (jbuf(3)/=nc4to8("FIEN")) then
         write(6,*) 'Fire energy not in restart.'
         write(6,*) 'Setting to zero.'
         fienpak = 0.0

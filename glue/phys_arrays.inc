@@ -521,7 +521,7 @@ IF_BLOCK(options%ctem_fire .or. options%cffeps_plume)
   MKARR1DN(fabrow,           fabpak,               ILG                   , FAB,  Fire area burned from CTEM [km^2]                                                      ,  p, 0, 0, )
   MKARR1DN(plherol,          plhepal,              ILG                   , PLHE, Fire plume height instantaneous [m]                                                    ,  p, 0, 0, )
   MKARR1DN(plhrow,           plhpak,               ILG                   , PLH,  Fire plume height time agregated [m]                                                   ,  p, 0, 0, )
-  MKARR1DN(plmrow,           plmpak,               ILG                   , PLM,  Fire plume height with clear-sky, daytime mask [m]                                     ,  p, 0, 0, )
+  MKARR1DN(plmrow,           plmpak,               ILG                   , PLM,  Fire plume height with clear-sky daytime mask [m]                                      ,  p, 0, 0, )
 IF_BLOCK_END
 IF_BLOCK(options%gas_chem)
   MKARR2DN(ssadrow,          ssadpak,              ILG,LEVSSAD           , SADI, GAS-PHASE CHEMISTRY SSADROW                                                            ,  p, 0, 1, )

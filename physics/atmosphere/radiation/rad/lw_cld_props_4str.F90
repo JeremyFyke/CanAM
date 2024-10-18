@@ -166,6 +166,25 @@ subroutine lw_cld_props_4str(tauci, omci, gci, psi, f2,     & ! output
         gli4  = cil(1,ib,4) + cil(2,ib,4) * dg + cil(3,ib,4) * dg2 + cil(4,ib,4) * dg3
         !
         taucl    =  taulw + tauli
+
+        if (taulw <= 0.0) then
+          taulw = 0.0
+          omlw = 0.0
+          glw  = 0.0
+          glw2 = 0.0
+          glw3 = 0.0
+          glw4 = 0.0
+        end if
+        if (tauli < 0.0) then
+          tauli = 0.0
+          absli = 0.0
+          omli = 0.0
+          gli  = 0.0
+          gli2 = 0.0
+          gli3 = 0.0
+          gli4 = 0.0
+        end if        
+
         if (taucl > 0.) then
           y1    = omlw * taulw
           y2    = omli * tauli
@@ -175,15 +194,16 @@ subroutine lw_cld_props_4str(tauci, omci, gci, psi, f2,     & ! output
           gcl2  = (glw2 * y1 + gli2 * y2) / y12
           gcl3  = (glw3 * y1 + gli3 * y2) / y12
           gcl4  = (glw4 * y1 + gli4 * y2) / y12
+          tauci(i,k) = taucl
        else
           omcl  = 0.
           gcl   = 0.
           gcl2  = 0.0
           gcl3  = 0.0
           gcl4  = 0.0
+          tauci(i,k) = 0.0
         end if
         !
-        tauci(i,k) = taucl
         omci(i,k)  = omcl * tauci(i,k)
 
         if (nstrm == 2) then

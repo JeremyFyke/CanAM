@@ -97,6 +97,7 @@
   real*8, parameter :: r8_0d0 = 0.0_8
   real*8, parameter :: r8_0d25 = 0.25_8
   real*8, parameter :: r8_1d0 = 1.0_8
+  real*8, parameter :: r8_small_positive = real(1.0E-20,8)
 
 !
   call swtrlayer(rdfa, tdfa, rdra, tdra, dtr, rdfc, tdfc, rdrc, tdrc, &
@@ -567,7 +568,7 @@
 !
   real*8 :: x1,x2,extopta,omars,ssalb,g,g2,g3,f,ssalbf,om,tau, &
             omega1,omega2,omega3,a0,a1,a2,a3,a01,a23,a03,b0,b1,b2,b3,a3b2,a0b1,dmub0,dmub3, &
-            uu,uu2,vv,alams1,alams2,alam1,alam2,tr1,tr2,delta,eta0,eta1,eta2,eta3,p1,q1, &
+            uu,uu2,vv,vv2,alams1,alams2,alam1,alam2,tr1,tr2,delta,eta0,eta1,eta2,eta3,p1,q1, &
             r1,p2,q2,r2,h1,h2,h3,h4,w11,w12,w13,w14,w21,w22,w23,w24,wa,wb,wc,wd,we,wf,det, &
             ya,yb,yc,yd,ye,yf,yg,yh,c1,d1,c2,d2,c1t,c2t,d1t,d2t,ted0,ted1,ted2,ted3, &
             teu0,teu1,teu2,teu3,extopt,omarcs,r_omars,r_omarcs,r_1mf,r_alam1,r_alam2,r_a3, &
@@ -682,10 +683,11 @@
       uu              =  a01 + d9 * (a23 + r8_4d0 * a03)
       uu2             =  uu * uu
       vv              =  r8_4d0 * d9 * a01 * a23
+      vv2             =  max(uu2 - vv, r8_small_positive)
 !
-      a_sqrt          =  sqrt(uu2 - vv)
-      alams1          =  r8_0d5 * (uu + a_sqrt)
-      alams2          =  r8_0d5 * (uu - a_sqrt)
+      a_sqrt          =  sqrt(vv2)
+      alams1          =  max(r8_0d5 * (uu + a_sqrt),r8_small_positive)
+      alams2          =  max(r8_0d5 * (uu - a_sqrt),r8_small_positive)
 
       alam1           =  sqrt(alams1)
       alam2           =  sqrt(alams2)

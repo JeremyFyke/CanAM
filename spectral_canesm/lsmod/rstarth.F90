@@ -861,10 +861,11 @@ module restart_mod
 	call fbuffin (-lu,lwrk,-8,kk,klen)
         backspace(lu)
         if (lwrk(3)/=nc4to8("EMBC")) then ! EMBC is not in the restart file, so set to zero initially.
-           embcpak = 0.  ! set EMBC to zero if not in restart file
+           write(6,*) 'restart does not include EMBC. Setting it to zero.'
+	   embcpak = 0.  ! set EMBC to zero if not in restart file
         else
            ibuf(3) = nc4to8("EMBC")
-           call rpkphs4(lu,embcpak,levwf,ibuf,lonsl,nlat,ilat,lev,lf)	   
+           call rpkphs4(lu,embcpak,1,ibuf,lonsl,nlat,ilat,lev,lh)	   
 	end if
     end if      
     

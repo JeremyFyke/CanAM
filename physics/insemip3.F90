@@ -359,7 +359,7 @@
           
 	  ! also save the clear-sky/daytime PLH for diagnostics
           if (pa%cszrol(il) > 0.001 .and. pa%cldtrol(il) < 0.5) then
-            pa%plmrow(il) =  pa%plmrow(il) + pltop(il) * saverad
+            pa%plmrow(il) =  pa%plmrow(il) + pltop(il) 
 	  end if
         end do
       end if

@@ -15,7 +15,6 @@ is_defined $job_start_month     || { >&2 echo "job_start_month must be defined!"
 is_defined $job_stop_date       || { >&2 echo "job_stop_date must be defined!"; exit 1; }
 is_defined $job_stop_year       || { >&2 echo "job_stop_year must be defined!"; exit 1; }
 is_defined $job_stop_month      || { >&2 echo "job_stop_month must be defined!"; exit 1; }
-is_defined $config              || { >&2 echo "config must be defined!"; exit 1; }
 is_defined $POSTPROC_CHUNK_SIZE || { >&2 echo "POSTPROC_CHUNK_SIZE must be defined!"; exit 1; }
 is_defined $months              || { >&2 echo "months (model chunk size) must be defined!"; exit 1; }
 is_defined $delt                || { >&2 echo "delt must be defined!"; exit 1; }
@@ -38,8 +37,6 @@ is_on_path sortvar              || { >&2 echo "sortvar must be on your PATH!"; e
 is_on_path select               || { >&2 echo "select must be on your PATH!"; exit 1; }
 is_on_path relabl               || { >&2 echo "relabl must be on your PATH!"; exit 1; }
 is_on_path txt2bin              || { >&2 echo "txt2bin must be on your PATH!"; exit 1; }
-is_on_path joinup               || { >&2 echo "joinup must be on your PATH!"; exit 1; }
-is_on_path xsave                || { >&2 echo "xsave must be on your PATH!"; exit 1; }
 is_on_path sortime              || { >&2 echo "sortime must be on your PATH!"; exit 1; }
 is_on_path save                 || { >&2 echo "save must be on your PATH!"; exit 1; }
 
@@ -111,19 +108,18 @@ function rotate_wind {
   rm -f $wind *.rot
 }
 
-function monthly_convert {
+function daily_convert {
   set -x
 
-  mnt=$1
-  padded_month=$(pad_integer $mnt 2)
-  gsfile=${uxxx}_${runid}_${chunk_start_year}_m${padded_month}_gs # chunk_start_year defined before this function gets called
-  tempdir=${workdir}/monthly_convert_${padded_month}
+  day=$1
+  is_the_1st_day=$2
+
+  gsday=gs${day}
+  tempdir=${workdir}/daily_convert_${day}
   mkdir -p ${tempdir}
   cd ${tempdir}
-  rm -f $gsfile
-
-  #number of days before the begining of the month
-  nmd=(0 31 59 90 120 151 181 212 243 273 304 334 365)
+  rm -rf $gsday
+  mkdir $gsday
 
   # Single-level tracer diagnostics.
   # VInn - vertical integral,
@@ -131,75 +127,43 @@ function monthly_convert {
   # XFnn - surface flux.
   #tracer diagnostics
   tracer_diag_fields=(VIXX VMXX VSXX XFXX XKXX XLXX)
-
   # get the run's tracer info
   if [[ ! -e TRACERS_INFO ]]; then
       access TRACERS_INFO ${uxxx}_${runid}_${padded_stop_year}_m${padded_stop_month}_tracers_info nocp=off
   fi
   source TRACERS_INFO
 
-  # Figure out what file suffixes we need
-  if [[ $output_step_method == "hourly" ]]; then
-    is_defined $outfreq || { >&2 echo "outfreq must be defined!"; exit 1; }
-    file_suffix_end=""
-    start_mnth_minus1=$(( chunk_start_month - 1 ))
-    if (( mnt > 0 )) ; then
-      prev_mnt=$(( mnt - 1 ))
-      file_out_start=$(( nmd[${prev_mnt}] * 24 + outfreq - nmd[${start_mnth_minus1}] * 24 ))
-      file_out_stop=$(( nmd[$mnt] * 24 - nmd[${start_mnth_minus1}] * 24))
-    else
-      # special case for the zeroth conversion
-      #   we open the initial physics output file to obtain grid description/invariant fields
-      file_out_start=${outfreq}
-      file_out_stop=${file_out_start}
-    fi
-    sequence=$(seq ${file_out_start} ${outfreq} ${file_out_stop})
-  elif [[ $output_step_method == "daily" ]]; then
-    file_suffix_end="d"
-    start_mnth_minus1=$(( chunk_start_month - 1 ))
-    if (( mnt > 0 )); then
-        prev_mnt=$(( mnt - 1 ))
-        file_out_start=$(( nmd[${prev_mnt}] + 1 - nmd[${start_mnth_minus1}] ))
-        file_out_stop=$(( nmd[${mnt}] - nmd[${start_mnth_minus1}] ))
-    else
-        # special case for the zeroth conversion
-        #   we open the initial physics output file to obtain grid description/invariant fields
-        file_out_start=1
-        file_out_stop=1
-    fi
-    sequence=$( seq ${file_out_start} ${file_out_stop} )
-  elif [[ $output_step_method == "monthly" ]]; then
-    # we only need one file
-    file_suffix_end="n"
-    if (( mnt > 0 )); then
-        file_out_start=$mnt
-        file_out_stop=$mnt
-        sequence=$mnt
-    else
-        # special case, for the zeroth conversion
-        file_out_start=1
-        file_out_stop=1
-        sequence=1
-    fi
+  #Obtain and process each model output file within the month
+  # Note: This assumes the output are requested from outcfg.out in hourly steps
+  is_defined $outfreq || { >&2 echo "outfreq must be defined!"; exit 1; }
+  file_suffix_end=""
+  day=$((10#${day}))
+  if [[ $day -gt 0 ]] ; then
+     file_out_start=$(( (day-1) * 24 + $outfreq ))
+#     file_out_start=$(( file_out_start + outfreq ))
+     file_out_stop=$(( day * 24 ))
+  else
+     #special case, only for the initial hour to obtain grid description fields
+     file_out_start=${outfreq}
+     file_out_stop=${outfreq}
   fi
 
-  # Loop over each file within the month
-  for file_out_suffix in ${sequence} ; do
+  for file_out_suffix in $(seq ${file_out_start} ${outfreq} ${file_out_stop}) ; do
      modfile=${gem_date}_$(printf "%08d" ${file_out_suffix})${file_suffix_end}
      rm -f ccctmp* griddesc.tmp
 
-     if [[ $modgrid == U || ${file_out_suffix} == ${runlength} ]]; then
-        # for GYY output on U grid, interpolate data to target GU/GG grid (uniform grid)
+     if [[ $modgrid == U ]] ; then #|| ${file_out_suffix} == ${runlength} ]]; then
+        # for GYY output on U grid, interpolate data to target GU/GG grid
         if [[ $modgrid == U ]] ; then
           # Create a copy of the tictac on target grid here
-          cp $GEM_TICTAC_FILE ${modfile}
-          chmod +w ${modfile}
+          cp ${GEM_TICTAC_FILE} ${modfile}
+          chmod +rw ${modfile}
           read -r ip1 ip2 ip3 <<<$(r.fstliste -izfst ${modfile} -nomvar ">>" -col 3-5)
           # else; in case of last step in a RCM run, the dynamical fields output
           #       are expected to be on the larger model grid (as opposed to the 'core' physics grid).
           #       Therefore, interpolate all the model output fields at this step to the physics grid
         else
-          read -r ip1 ip2 ip3 <<<$(r.fstliste -izfst ${workdir}/gem_output/${modfile} -nomvar "SICN" -col 15-17)
+          read -r ip1 ip2 ip3<<<$(r.fstliste -izfst ${workdir}/gem_output/${modfile} -nomvar "SICN" -col 15-17)
           editfst -s ${workdir}/gem_output/${modfile} -d ${modfile} <<EOF
    desire(-1,[">>","^^","!!"],-1,-1,$ip1,$ip2)
    end
@@ -228,7 +192,7 @@ EOF
         read -r lonsl nlat <<<$(r.fstliste -izfst ${modfile} -nomvar "SICN" -col 6-7)
         read -r ig1 ig2 <<<$(r.fstliste -izfst ${modfile} -nomvar "SICN" -col 15-16)
         # Obtain the tictac info for the grid description super-label
-        if (( mnt == 0 )); then
+        if [[ $day -eq 0 ]] ; then
            rm -f zticztac.fst
            editfst -s ${modfile} -d zticztac.fst <<EOF
    desire(-1,">>",-1,-1,$ig1,$ig2)
@@ -239,26 +203,18 @@ EOF
    stdcopi(-1)
    end
 EOF
+           #Disable the next line for now, it crashes r.diag's convert...
+           #editfst -s zticztac.fst -d ${modfile} -i 0
         fi
      fi
 
-    ### Hack to temporarily include 'RIVO' for use in the gsstats7.sh diagnostic script
-     rm -f rivo_temp.fst
-     editfst -s ${modfile} -d rivo_temp.fst <<EOF
-   desire(-1,"ROVG")
-   zap(-1,"RIVO")
-   end
-EOF
-     editfst -s rivo_temp.fst -d ${modfile} -i 0
-    ###
-
-    ### convert data from rpn format into ccc format
+     ### convert data from rpn format into ccc format
      # remove ES from rpn file to avoid conflict with SHUM(HU), which will be converted into ES in ccc format
      [[ -z $(r.fstliste -izfst $modfile -nomvar "ES") ]] && mv $modfile ccctmp || r.diag enleve $modfile ./ccctmp -name es
 
      # Rotate wind fields to true East/North
      rotate_wind ccctmp ccctmp0
-     
+
      # convert SHUM into ES. Don't forget to set moist=Q in ccc diag package
      r.diag convert -opktyp PK92 -es SHUM -pmslmb -rpn ccctmp0 -ccrn ./ccctmp1
 
@@ -268,161 +224,214 @@ EOF
      # split all variables by name
      spltall ccctmp2
 
-      ### Create mask/soil parameters to go into data description
-     desc_vars=(MASK DZG PORG FLND FLKU FLKR PLAT PLON CLON CLAT ZTIC ZTAC)
-     if (( mnt == 0 )); then
-        if [[ -f LO ]]; then
-          echo "C*  NEWNAM ZLON"| ccc newnam LO PLON
+     ### Create mask/soil parameters to go into data description
+     desc_vars=(MASK DZG PORG FLND FLKU FLKR ZLAT ZLON ZTIC ZTAC)
+     if [[ ${day} -eq 0 ]]; then
+        if [[ $modgrid == Z && -f LO ]]; then
+          echo "C*  NEWNAM ZLON"|ccc newnam LO ZLON
           sed -i '0,/  LO /s//ZLON /' .VARTABLE
           rm -f LO
         fi
 
-        if [[ -f LA ]]; then
-          echo "C*  NEWNAM ZLAT"| ccc newnam LA PLAT
+        if [[ $modgrid == Z && -f LA ]]; then
+          echo "C*  NEWNAM ZLAT"|ccc newnam LA ZLAT
           sed -i '0,/  LA /s//ZLAT /' .VARTABLE
           rm -f LA
         fi
 
         for var in ${desc_vars[@]} ; do
            if [[ -f $var ]] ; then
-              cat $var >> griddesc.tmp
-           fi
+              sortlev $var sorted_${var}
+              rm -f $var
+              mv sorted_${var} $var
+            fi
         done
         return 0
      fi
 
-     # in gem output, phi has been output on both the momentum levels and the thermal levels
-     # here we select and keep phi on the thermal levels only
-     if [[ -f PHI ]]; then
-       sortvar PHI TEMP tempo; mv tempo PHI
-     fi
-
-     # Rename PMSL (converted from the 'PN' field in the original RPN output format) to PNSL,
-     # to avoid conflict with GCM diag PMSL
-     if [[ -f PMSL ]]; then
-       echo "C*  NEWNAM PNSL"| ccc newnam PMSL PNSL
-       sed -i '0,/PMSL /s//PNSL /' .VARTABLE
-       rm -f PMSL
-     fi
-
-     # split px into thermal levels (APT) and momentum levels (APM)
-     if [[ -f PX ]]; then
-       sortvar PX TEMP tempo
-
-       echo "C*  NEWNAM  APT"| ccc newnam tempo APT
-       sed -i -e '/ PX /p' -e '0,/  PX /s// APT /' .VARTABLE
-
-       sortvar PX U tempo
-       echo "C*  NEWNAM  APM"| ccc newnam tempo APM
-       sed -i '0,/  PX /s// APM /' .VARTABLE
-       rm -f PX
-     fi
-
-     # keep/rename omeg on level 1 into 1000
-     if [[ -f OMEG ]]; then
-       printf "C*RELABL   GRID           OMEG    1\nC*RELABL   GRID           OMEG 1000" | ccc relabl OMEG tempo
-       mv tempo OMEG
-     fi
-
-     # Avoid doubly-listing fields in the data description superlabel
-     for var in ${desc_vars[@]} ; do
-        if [[ -f $var ]] ; then
-           rm -f $var
-           sed -i '/'$var'/d' .VARTABLE
-        fi
-     done
-
-     #Split up single-level tracer diagnostic fields into component vectors
-     for var in ${tracer_diag_fields[@]} ; do
-        if [[ -f $var ]] ; then
-           ntr=1
-           while [ $ntr -le $ntrac ] ; do
-              i2=$(printf "%02d" ${ntr})
-              eval xn=\${it$i2}
-              if [ -n ${xn} ] ; then
-                 xnnn="${var:0:2}$i2"
-                 rm -f $xnnn TMP0
-                 echo "SELECT    STEPS         1 999999999    1 LEVS   $i2   $i2 NAME $var" | ccc select $var TMP0 || true
-                 printf "C*RELABL   GRID           $var  $i2\nC*RELABL   GRID           $xnnn   1" | ccc relabl TMP0 $xnnn
-                 rm -f TMP0
-                 echo $xnnn >> .VARTABLE
+     if [[ $(basename $(readlink ${workdir}/gem_output)) == "pres" ]]; then
+      # sort selected dynamics variables into hourly files based on the timestamps inside the file
+        for var in $(cat .VARTABLE |awk '{print $1}'); do
+           if [[ -s $var ]]; then
+              if [[ $modfile != *d && $modhour == $nexthour ]]; then
+                 :
+              else
+                 rm -f sortout*
+                 sortime $var
+                 for sortout in $(ls sortout*); do
+                     [[ -s $sortout ]] && sortlev $sortout ${sortout}lev
+                 done
+                 cat sortout*lev >> gpres_$var
               fi
-              ntr=$(( ntr + 1 ))
-           done
-           rm -f $var
-           sed -i '/'$var'/d' .VARTABLE
-        fi
-     done
-
-     # for all other steps of the month, all variables go to gs file
-     while read line; do
-       var=$(echo $line | cut -d" " -f1)
-       cat $var >> ccctmp3
-       rm -f $var
-     done < .VARTABLE
-
-     # sort the time (in ibuf2) in case there is more than a single
-     #  timestep in each file
-     sortime ccctmp3
-     cat sortout* > ccctmp3
-     rm -f sortout*
-
-     # sort vertical levels monotonically
-     sortlev ccctmp3 ccctmp4
-
-     # put data description at the begining of each gs file
-     if [[ ${file_out_suffix} -eq ${file_out_start} ]]; then
-
-        # Reset output intervals in units of model time-step
-        # get israd (steps of output frequency of accumulated variables)
-        israd=$((israd/delt))
-        # get isgg and isbeg (unit in steps)
-        isgg=$((isgg/delt))
-        isbeg=$((isbeg/delt))
-        rm -f dummy parm.*
-        echo " +PARM                                         "   > parm.txt
-        echo "    nlat=${nlat}                               "  >> parm.txt
-        echo "    lonsl=$(( lonsl - 1 ))                     "  >> parm.txt
-        echo "    ilev=${ilev}                               "  >> parm.txt
-        echo "    levs=$(( ilev + 1 ))                       "  >> parm.txt
-        echo "    delt=${delt}                               "  >> parm.txt
-        echo "    isgg=${isgg}                               "  >> parm.txt
-        echo "    isbeg=${isbeg}                             "  >> parm.txt
-        echo "    israd=${israd}                             "  >> parm.txt
-        txt2bin parm.txt parm.ccc
-
-        # access tracers_info and convert to binary
-        echo " +TRIN" > txt2bin_tr.in
-        cat TRACERS_INFO >> txt2bin_tr.in
-        txt2bin txt2bin_tr.in TRIN output=TRINFO_out
-        rm -f TRINFO_out txt2bin_tr.in
-
-        if [[ -e ${workdir}/monthly_convert_00/griddesc.tmp ]]; then
-          sortlev ${workdir}/monthly_convert_00/griddesc.tmp griddesc.ccc
-          cat griddesc.ccc >> parm.ccc
-        fi
-
-        # merge TRIN and PAR records
-        joinup datadesc TRIN parm.ccc
-
-        printf "C*XSAVE       DATA DESCRIPTION  \n\n"  > ic.xsave
-        printf "C*XSAVE       MODEL OUTPUT      \n\n" >> ic.xsave
-        xsave dummy datadesc ccctmp4 $gsfile input=ic.xsave
-        rm -f ic.xsave dummy parm.* TRIN datadesc griddesc.ccc
+           fi
+        done
      else
-        # simply inject the final file into the gs file
-        cat ccctmp4 >> $gsfile
+        if [[ $modgrid == Z ]]; then
+          ### for RCM dynamic variables, strip 2 points on each side
+          nlon=$(ggstat PHIS|grep GRID|head -1|awk '{print $6}')
+          nlat=$(ggstat PHIS|grep GRID|head -1|awk '{print $7}')
+
+          nlon=$(echo $nlon |awk '{printf "%5d",$1-2}')
+          nlat=$(echo $nlat |awk '{printf "%5d",$1-2}')
+          for var in PX PHIS LNSP PMSL U V TEMP ES PHI RHUM OMEG SSA SSC DUA DUC DMS SO2 SO4 BCO BCY OCO OCY CO2 SUUM SVVM STTM SQQM SUU SVV STT SQQ; do
+            if [[ -s $var ]]; then
+              echo "C*WINDOW      3${nlon}    3${nlat}"| ccc window ${var} tempo; mv tempo $var
+            fi
+          done
+        fi
+
+      # in gem output, phi has been output on both the momentum levels and the thermal levels
+      # here we select and keep phi on the thermal levels only
+        if [[ -f PHI ]]; then
+          sortvar PHI TEMP tempo; mv tempo PHI
+        fi
+
+      # Rename PMSL (converted from the 'PN' field in the original RPN output format) to PNSL,
+      # to avoid conflict with GCM diag PMSL
+        if [[ -f PMSL ]]; then
+          echo "C*  NEWNAM PNSL"|ccc newnam PMSL PNSL
+          sed -i '0,/PMSL /s//PNSL /' .VARTABLE
+          rm -f PMSL
+        fi
+
+      # split px into thermal levels (APT) and momentum levels (APM)
+        if [[ -f PX ]]; then
+          sortvar PX TEMP tempo
+
+          echo "C*  NEWNAM  APT"|ccc newnam tempo APT
+          sed -i -e '/ PX /p' -e '0,/  PX /s// APT /' .VARTABLE
+
+          sortvar PX U tempo
+          echo "C*  NEWNAM  APM"|ccc newnam tempo APM
+          sed -i '0,/  PX /s// APM /' .VARTABLE
+          rm -f PX
+        fi
+
+      # keep/rename omeg on level 1 into 1000
+        if [[ -f OMEG ]]; then
+          printf "C*RELABL   GRID           OMEG    1\nC*RELABL   GRID           OMEG 1000" | ccc relabl OMEG tempo
+          mv tempo OMEG
+        fi
+
+        # Avoid doubly-listing fields in the data description superlabel
+        for var in ${desc_vars[@]} LA LO; do
+           if [[ -f $var ]] ; then
+              rm -f $var
+              sed -i '/'$var'/d' .VARTABLE
+           fi
+        done
+
+        #Split up single-level tracer diagnostic fields into component vectors
+        for var in ${tracer_diag_fields[@]} ; do
+           if [[ -f $var ]] ; then
+              ntr=1
+              while [ $ntr -le $ntrac ] ; do
+                 i2=$(printf "%02d" ${ntr})
+                 eval xn=\${it$i2}
+                 if [ -n ${xn} ] ; then
+                    xnnn="${var:0:2}$i2"
+                    rm -f $xnnn TMP0
+                    echo "SELECT    STEPS         1 999999999    1 LEVS   $i2   $i2 NAME $var" | ccc select $var TMP0 || true
+                    printf "C*RELABL   GRID           $var  $i2\nC*RELABL   GRID           $xnnn   1" | ccc relabl TMP0 $xnnn
+                    rm -f TMP0
+                    echo $xnnn >> .VARTABLE
+                 fi
+                 ntr=$(( ntr + 1 ))
+              done
+              rm -f $var
+              sed -i '/'$var'/d' .VARTABLE
+           fi
+        done
+
+         # for all other steps of the month, all variables go to gs file
+        while read line; do
+          var=$(echo $line | cut -d" " -f1)
+          # sort vertical levels monotonically
+          sortlev $var sorted_${var}
+          cat sorted_${var} >> $gsday/$var
+          rm -f $var sorted_${var}
+        done < .VARTABLE
+
+      # put data description at the begining of each gs file
+        if [[ ${file_out_suffix} -eq ${file_out_start} && ${is_the_1st_day} -eq 1 ]]; then
+
+          # Reset output intervals in units of model time-step
+          # get israd (steps of output frequency of accumulated variables)
+          israd=$((israd/delt))
+          # get isgg and isbeg (unit in steps)
+          isgg=$((isgg/delt))
+          isbeg=$((isbeg/delt))
+          rm -f dummy parm.*
+          echo " +PARM                                         "   > parm.txt
+          #echo "    gem_settings.nml/outcfg.out                "  >> parm.txt
+          #cat ${TASK_INPUT}/gem_settings                          >> parm.txt
+          #cat ${SEQ_EXP_HOME}/config/${SEQ_CURRENT_CONTAINER}.cfg >> parm.txt
+          #cat ${TASK_INPUT}/outcfg                                >> parm.txt
+          echo "    nlat=${nlat}                               "  >> parm.txt
+          echo "    lonsl=$(( lonsl - 1 ))                     "  >> parm.txt
+          echo "    ilev=${ilev}                               "  >> parm.txt
+          echo "    levs=$(( ilev + 1 ))                       "  >> parm.txt
+          echo "    delt=${delt}                               "  >> parm.txt
+          echo "    isgg=${isgg}                               "  >> parm.txt
+          echo "    isbeg=${isbeg}                             "  >> parm.txt
+          echo "    israd=${israd}                             "  >> parm.txt
+          txt2bin parm.txt PARM output=PARM_out
+          rm -f parm.txt PARM_out
+
+          # access tracers_info and convert to binary
+          echo " +TRIN" > txt2bin_tr.in
+          cat TRACERS_INFO >> txt2bin_tr.in
+          txt2bin txt2bin_tr.in TRIN output=TRINFO_out
+          rm -f TRINFO_out txt2bin_tr.in
+
+          # Add directory containing TRIN and PAR records, and other invariant data description records
+          for var in ${desc_vars[@]} ; do
+            if [[ -f ${workdir}/daily_convert_000/$var ]] ; then
+              cp ${workdir}/daily_convert_000/$var $gsday
+            fi
+          done
+          cp TRIN PARM $gsday
+        fi
+
      fi
   done
+  rm -f ../${joblog}
 
-  save $gsfile $gsfile
-  cd ${workdir} ; rm -rf ${tempdir}
+}
+
+function monthly_gsdir {
+  mnt=$1
+  firstday=$2
+  lastday=$3
+
+  padded_month=$(pad_integer $mnt 2)
+  gsdir=${uxxx}_${runid}_${chunk_start_year}_m${padded_month}_gs
+  rm -rf ${workdir}/$gsdir
+  mkdir ${workdir}/$gsdir
+
+  for dd in $(seq ${firstday} ${lastday}); do
+    day=$(printf "%03d" ${dd})
+    cd ${workdir}/daily_convert_${day}/gs${day}
+    for var in [[:upper:]]*; do
+      cat ${var} >> ${workdir}/${gsdir}/${var}
+    done
+  done
+  cd ${workdir}
+
+  save $gsdir $gsdir
 }
 
 #--------------------------------------------------------------------
 # Script start
 #--------------------------------------------------------------------
 workdir=$(pwd)
+
+#number of days before the begining of the month
+nmd=(1 32 60 91 121 152 182 213 244 274 305 335 366)
+
+# Number of threads available for this task
+numcpus=${OMP_NUM_THREADS:-1}
+
 num_model_chunks_per_post_proc=$(( POSTPROC_CHUNK_SIZE / months ))
 first_chunk="yes"
 for n in $(seq ${num_model_chunks_per_post_proc}); do
@@ -484,7 +493,6 @@ for n in $(seq ${num_model_chunks_per_post_proc}); do
     runlength_days=$( days_between $chunk_start_date $chunk_stop_date )
     if [[ $output_step_method == "hourly" ]]; then
         runlength=$(( runlength_days * 24 ))
-        firststep_file=${gem_date}_$(printf "%08d" 0)
         laststep_file=${gem_date}_$(printf "%08d" ${runlength})
 
         # we need to open files every n hours to get the desired vars
@@ -499,7 +507,6 @@ for n in $(seq ${num_model_chunks_per_post_proc}); do
         laststep_file=${gem_date}_$(printf "%08d" ${runlength})d
     elif [[ $output_step_method == "monthly" ]]; then
         runlength=${months}
-        firststep_file=${gem_date}_$(printf "%08d" 0)n
         laststep_file=${gem_date}_$(printf "%08d" ${runlength})n
     fi
 
@@ -520,22 +527,48 @@ for n in $(seq ${num_model_chunks_per_post_proc}); do
       setintx=cubique
     fi
 
-    # First obtain the grid descrption/masksoil variables
-    if [[ $first_chunk == "yes" ]]; then
-        thismnt=0
-        monthly_convert $thismnt > ${workdir}/monthly_convert_$(printf "%02d" $thismnt)_job.log 2>&1
-    fi
+    ### day 0 is used to get grid description information
+    day=000
+    joblog=daily_convert_${day}_job.log
+    daily_convert $day ${is_the_1st_day} > ${workdir}/${joblog} 2>&1
+    for day in $(seq -w ${dayofyear_start} ${dayofyear_stop}); do
+      ### check if this day is the first day of the month
+      is_the_1st_day=0
+      for dd in ${nmd[@]} ; do
+        if [[ ${dd} -eq $((10#${day})) ]]; then
+          is_the_1st_day=1
+        fi
+      done
 
-    # Run the file format conversion script in parallel, storing the PIDs so we can
-    #   check the exit status of each parallel process
-    set +x
-    for mm in $(seq ${chunk_start_month} ${chunk_stop_month}) ; do
-        monthly_convert $mm > ${workdir}/monthly_convert_$(printf "%02d" ${mm})_job.log 2>&1 &
-        pids[${mm}]=$!
-        sleep 3
+      ### Run the file format conversion script in parallel
+      joblog=daily_convert_${day}_job.log
+      (daily_convert $day ${is_the_1st_day} > ${workdir}/${joblog} 2>&1) &
+      [[ $((10#${day}%${numcpus})) -eq 0 ]] && wait
     done
-    echo "Monthly conversion tasks launched!"
-    echo "  See monthly_convert_* logs in ${workdir} to monitor them"
+    wait
+    echo "Daily conversion tasks launched!"
+    echo "  See daily_convert_* logs in ${workdir} to monitor them"
+
+    for day in $(seq -w ${dayofyear_start} ${dayofyear_stop}); do
+      joblog=daily_convert_${day}_job.log
+      if [[ -e $joblog ]] ; then
+        echo "Failures detected!"
+        echo "================== Output from conversion for day $day ========================="
+        cat $joblog
+        echo ""
+        exit 1
+      fi
+    done
+
+    ### concatenate daily data into monthly gs directory
+    for mm in $(seq $chunk_start_month $chunk_stop_month) ; do
+      firstday=$((nmd[$((mm-1))]))
+      lastday=$((nmd[$((mm))]-1))
+
+      mo=$(printf "%02d" ${mm})
+      (monthly_gsdir $mo ${firstday} ${lastday} > ${workdir}/monthly_concat_${mo}_job.log 2>&1) &
+    done
+    wait
 
     # Wait for each pid explicitly and check their exit status
     failures=""

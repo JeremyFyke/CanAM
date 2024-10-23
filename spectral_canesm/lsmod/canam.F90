@@ -1802,7 +1802,7 @@ program canam
     if (phys_options%agcm_classic) then
     
     !   * Read CLASSIC input file for wetland fractions and lightning strikes.
-        call getcteman2(nucteman,wetfpat,wetspat,lightpak, &
+        call getcteman2(nucteman,wetfpat,wetspat,lightpak,soilphpak, &
                         lon1,nlat,ijpak)
     
     !   * Read CLASSIC restart file.

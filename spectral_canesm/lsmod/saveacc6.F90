@@ -122,6 +122,7 @@
   use agcm_types_mod,   only : phys_options
   use agcm_types_mod,    only : phys_diag
   use em_scenarios_defs, only : ivtau
+  use classicParams, only : c_switch
 
   implicit none
   integer, intent(in)    :: ijpak

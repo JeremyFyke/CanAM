@@ -1070,6 +1070,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       pa%nfuprow=0.
       pa%nfvsrow=0.
       pa%nf2orow=0.
+      pa%maxAnnualActLyrrow=0.
       pa%vmaxrow=0.
       pa%smfcrow=0.
 
@@ -1148,7 +1149,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
         pa%nfuprow(ilk)=pa%nfuprow(ilk)+vgat%fNup(k)*fracland(k)*savectm
         pa%nfvsrow(ilk)=pa%nfvsrow(ilk)+vgat%fNvegSoil(k)*fracland(k)*savectm
         pa%nf2orow(ilk)=pa%nf2orow(ilk)+vgat%fN2o(k)*fracland(k)*savectm
-
+        pa%maxAnnualActLyrrow(ilk)=pa%maxAnnualActLyrrow(ilk)+clg%maxAnnualActLyrGAT(k)*fracland(k)*savectm
         do l=1,ictem
           pa%vmaxrow(ilk)=pa%vmaxrow(ilk)+vgat%vcmax0(k,l)*fracland(k)*savectm*vgat%fcancmx(k,l)
           pa%smfcrow(ilk)=pa%smfcrow(ilk)+vgat%avesmfunc(k,l)*fracland(k)*savectm*vgat%fcancmx(k,l)
@@ -1175,7 +1176,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
         !     additional ctem related cmip6 output
         !
         pa%clndrow(ilk)=pa%clndrow(ilk) & ! cland
-                         +(vgat%vgbiomas(k)+vgat%gavgltms(k)+vgat%gavgscms(k))*fracland(k)
+                         +(vgat%vgbiomas(k)+vgat%gavgltms(k)+vgat%gavgscms(k)+vgat%cproduct(k))*fracland(k)
         !
         ! sampled fields. this is to fulfill a request for cmip6 of 3-hourly data.
         ! Tricky since CTEM is performed once per day I'll just sample the fields.

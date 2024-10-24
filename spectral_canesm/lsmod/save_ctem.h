@@ -317,13 +317,18 @@ if (phys_options%agcm_CLASSIC) then
                           nc4to8("NF2O"),1)                                                                                                         
   end if
 
-    !          72. vmaxpak   ! vmax
+    !          72. maxAnnualActLyrpak   ! MALD
+    call putgg(maxAnnualActLyrpak,lon1,ilat,khem,npgg,k,nutm, &
+                          nc4to8("MALD"),1)  
+
+    !          73. vmaxpak   ! vmax
     call putgg(vmaxpak,lon1,ilat,khem,npgg,k,nutm, &
                           nc4to8("VMAX"),1)  
 
-    !          73. smfcpak   ! smfc
+    !          74. smfcpak   ! smfc
     call putgg(smfcpak,lon1,ilat,khem,npgg,k,nutm, &
                           nc4to8("SMFC"),1)  
+    
 end if
 ! ------------------------------------------------------------- /
 

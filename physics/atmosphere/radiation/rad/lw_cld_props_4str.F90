@@ -73,12 +73,14 @@ subroutine lw_cld_props_4str(tauci, omci, gci, psi, f2,     & ! output
   real  :: dg2
   real  :: dg3
   real  :: taulw
+  real  :: taulw_tmp
   real  :: omlw
   real  :: glw
   real  :: glw2
   real  :: glw3
   real  :: glw4
   real  :: tauli
+  real  :: tauli_tmp
   real  :: omli
   real  :: gli
   real  :: gli2
@@ -137,19 +139,30 @@ subroutine lw_cld_props_4str(tauci, omci, gci, psi, f2,     & ! output
         dg2  = dg  * dg
         dg3  = dg2 * dg
         !
-        taulw = wclw(i,k) * (awl(1,ib) + awl(2,ib) * rew1 + &
-                awl(3,ib) / rew1 + awl(4,ib) / rew2  + &
-                awl(5,ib) / rew3)
-        omlw  = 1.0 - (bwl(1,ib) + bwl(2,ib) / rew1 + &
-                bwl(3,ib) * rew1 + bwl(4,ib) * rew2)
-        glw   = cwl(1,ib,1) + cwl(2,ib,1) / rew1 + &
-                cwl(3,ib,1) * rew1 + cwl(4,ib,1) * rew2
-        glw2  = cwl(1,ib,2) + cwl(2,ib,2) / rew1 + &
-                cwl(3,ib,2) * rew1 + cwl(4,ib,2) * rew2
-        glw3  = cwl(1,ib,3) + cwl(2,ib,3) / rew1 + &
-                cwl(3,ib,3) * rew1 + cwl(4,ib,3) * rew2
-        glw4  = cwl(1,ib,4) + cwl(2,ib,4) / rew1 + &
-                cwl(3,ib,4) * rew1 + cwl(4,ib,4) * rew2
+        taulw_tmp = wclw(i,k) * (awl(1,ib) + awl(2,ib) * rew1 + &
+                    awl(3,ib) / rew1 + awl(4,ib) / rew2  + &
+                    awl(5,ib) / rew3)
+        if (taulw_tmp > 0.0) then
+                omlw  = 1.0 - (bwl(1,ib) + bwl(2,ib) / rew1 + &
+                        bwl(3,ib) * rew1 + bwl(4,ib) * rew2)
+                glw   = cwl(1,ib,1) + cwl(2,ib,1) / rew1 + &
+                        cwl(3,ib,1) * rew1 + cwl(4,ib,1) * rew2
+                glw2  = cwl(1,ib,2) + cwl(2,ib,2) / rew1 + &
+                        cwl(3,ib,2) * rew1 + cwl(4,ib,2) * rew2
+                glw3  = cwl(1,ib,3) + cwl(2,ib,3) / rew1 + &
+                        cwl(3,ib,3) * rew1 + cwl(4,ib,3) * rew2
+                glw4  = cwl(1,ib,4) + cwl(2,ib,4) / rew1 + &
+                        cwl(3,ib,4) * rew1 + cwl(4,ib,4) * rew2
+                taulw = taulw_tmp
+        else
+                taulw = 0.0
+                omlw  = 0.0
+                glw   = 0.0
+                glw2  = 0.0
+                glw3  = 0.0
+                glw4  = 0.0
+        end if
+     
         !
         !----------------------------------------------------------------------c
         !     since in yang, it is a param for absorptance depth
@@ -158,15 +171,27 @@ subroutine lw_cld_props_4str(tauci, omci, gci, psi, f2,     & ! output
         absli = ail(1,ib) + ail(2,ib) / dg + ail(3,ib) / dg2
         omli  = 1.0 - (bil(1,ib) + bil(2,ib) * dg + &
                 bil(3,ib) * dg2 + bil(4,ib) * dg3)
-        tauli = wcli(i,k) * (absli / (1.0 - omli))
-        gli   = cil(1,ib,1) + cil(2,ib,1) * dg + cil(3,ib,1) * dg2 + &
-                cil(4,ib,1) * dg3
-        gli2  = cil(1,ib,2) + cil(2,ib,2) * dg + cil(3,ib,2) * dg2 + cil(4,ib,2) * dg3
-        gli3  = cil(1,ib,3) + cil(2,ib,3) * dg + cil(3,ib,3) * dg2 + cil(4,ib,3) * dg3
-        gli4  = cil(1,ib,4) + cil(2,ib,4) * dg + cil(3,ib,4) * dg2 + cil(4,ib,4) * dg3
-        !
+        tauli_tmp = wcli(i,k) * (absli / (1.0 - omli))
+        if (tauli_tmp > 0.0) then
+                gli   = cil(1,ib,1) + cil(2,ib,1) * dg + cil(3,ib,1) * dg2 + &
+                        cil(4,ib,1) * dg3
+                gli2  = cil(1,ib,2) + cil(2,ib,2) * dg + cil(3,ib,2) * dg2 + cil(4,ib,2) * dg3
+                gli3  = cil(1,ib,3) + cil(2,ib,3) * dg + cil(3,ib,3) * dg2 + cil(4,ib,3) * dg3
+                gli4  = cil(1,ib,4) + cil(2,ib,4) * dg + cil(3,ib,4) * dg2 + cil(4,ib,4) * dg3
+                tauli = tauli_tmp
+        else
+                tauli = 0.0
+                absli = 0.0
+                omli  = 0.0
+                gli   = 0.0
+                gli2  = 0.0
+                gli3  = 0.0
+                gli4  = 0.0
+        end if
+     
         taucl    =  taulw + tauli
-        if (taucl > 0.) then
+
+        if (taucl > 0.0) then
           y1    = omlw * taulw
           y2    = omli * tauli
           y12   = y1 + y2
@@ -175,15 +200,16 @@ subroutine lw_cld_props_4str(tauci, omci, gci, psi, f2,     & ! output
           gcl2  = (glw2 * y1 + gli2 * y2) / y12
           gcl3  = (glw3 * y1 + gli3 * y2) / y12
           gcl4  = (glw4 * y1 + gli4 * y2) / y12
+          tauci(i,k) = taucl
        else
-          omcl  = 0.
-          gcl   = 0.
+          omcl  = 0.0
+          gcl   = 0.0
           gcl2  = 0.0
           gcl3  = 0.0
           gcl4  = 0.0
+          tauci(i,k) = 0.0
         end if
         !
-        tauci(i,k) = taucl
         omci(i,k)  = omcl * tauci(i,k)
 
         if (nstrm == 2) then
@@ -196,7 +222,7 @@ subroutine lw_cld_props_4str(tauci, omci, gci, psi, f2,     & ! output
 !     psi5=psi(1-2)=psi(2-1), psi6=psi(2-2)
 !
            f2(i,k)    =  gcl4
-           xinv       = 1.0 / (1.0 - f2(i,k))
+           xinv       =  1.0 / (1.0 - f2(i,k))
            x1         =  3.0 * (gcl - f2(i,k)) * xinv
            x2         =  5.0 * (gcl2 - f2(i,k)) * xinv
            x3         =  7.0 * (gcl3 - f2(i,k)) * xinv
@@ -214,8 +240,8 @@ subroutine lw_cld_props_4str(tauci, omci, gci, psi, f2,     & ! output
         gci(i,k)   = (gcl - f2(i,k)) / (1.0 - f2(i,k))
         gci(i,k)   =  - 0.5 * (1.0 - uu3 * gci(i,k))
       end if
-    end do
-  end do
+    end do ! i
+  end do ! k
 
   return
 end subroutine lw_cld_props_4str

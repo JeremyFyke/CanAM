@@ -807,6 +807,7 @@ IF_BLOCK(options%agcm_classic)
   MKARR2DN(actLyrThisYrROT,  actLyrThisYrpat,      ILG,NTLD              , ACLY, Active layer depth maximum starting from summer solstice for the present year [m]      ,  p, 0, 0, )
   MKARR2DN(lucemcomrow,      lucemcompak,          ILG,NTLD              , LUCE, land use change related combustion emission losses[mu mol CO2 m^-2 s^-1]               ,  p, 0, 0, )
   MKARR3DN(nppvegrot,        nppvetpat,            ILG,NTLD,ICTEM        , NPPV, NPP for individual PFTs[mu mol CO2 m^-2 s^-1]                                          ,  p, 0, 0, )
+  MKARR1DN(nmfirow,          nmfipak,              ILG                   , NMFI, Grid total number of fires                                                             ,  p, 0, 0, )
 IF_BLOCK_ELSE
   MKARR3DN(ancgrtl,          ancgptl,              ILG,NTLD,ICTEM        , ANCG, Daily accumulated net photosynthesis rate for CTEM PFTs over canopy over ground sub-ar ,  p, 0, 0, )
   MKARR3DN(ancsrtl,          ancsptl,              ILG,NTLD,ICTEM        , ANCS, Daily accumulated net photosynthesis rate for CTEM PFTs over canopy over snow sub-area ,  p, 0, 0, )

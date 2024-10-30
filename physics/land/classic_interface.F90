@@ -497,6 +497,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     vrot%gavgltms = pa%cdebrot                        !< real, dimension(:,:) : 
     vrot%gavgscms = pa%chumrot                        !< real, dimension(:,:) : 
     vrot%stmhrlos = pa%stemhrot                       !< real, dimension(:,:,:) : 
+    vrot%nmfirow  = pa%nmfirot                        !< real, dimension(:,:) : 
    
     vrot%rmatc    = pa%rmatcrot                       !< real, dimension(:,:,:,:) : 
     vrot%rmatctem = pa%rtctmrot                       !< real, dimension(:,:,:,:) : 
@@ -871,6 +872,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     pa%veghrot    = vrot%veghght
     pa%rootdrot   = vrot%rootdpth 
     pa%cvegrot    = vrot%vgbiomas 
+    pa%nmfirot    = vrot%nmfirow
     pa%cdebrot    = vrot%gavgltms 
     pa%chumrot    = vrot%gavgscms 
     pa%fcancrot   = vrot%fcancmx
@@ -1072,7 +1074,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       !
          
       pa%cvegrow=0.  ; pa%cdebrow=0.  ; pa%chumrow=0.
-      pa%clairow=0.
+      pa%clairow=0. ; pa%nmfirow=0.
       !pa%cvglrow=0.  ; pa%cvgsrow=0.  ; pa%cvgrrow=0.
       pa%curfrow=0.
       !
@@ -1139,6 +1141,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
         pa%cfrdrow(ilk)=pa%cfrdrow(ilk)+vgat%litres(k)*fracland(k)*savectm
         pa%cfrgrow(ilk)=pa%cfrgrow(ilk)+vgat%rg(k)*fracland(k)*savectm
         pa%cfrmrow(ilk)=pa%cfrmrow(ilk)+vgat%rm(k)*fracland(k)*savectm
+        pa%nmfirow(ilk)=pa%nmfirow(ilk)+vgat%nmfigat(k)*fracland(k)*savectm
       
         ! gat variables need to be mapped
         !pa%cvglrow(ilk)=pa%cvglrow(ilk)+cvglgat(k)*fracland(k)

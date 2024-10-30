@@ -867,6 +867,28 @@ module restart_mod
            ibuf(3) = nc4to8("EMBC")
            call rpkphs4(lu,embcpak,1,ibuf,lonsl,nlat,ilat,lev,lh)	   
 	end if
+
+        ! Check if EMOC is in the restart file:
+	call fbuffin (-lu,lwrk,-8,kk,klen)
+        backspace(lu)
+        if (lwrk(3)/=nc4to8("EMOC")) then ! EMOC is not in the restart file, so set to zero initially.
+           write(6,*) 'restart does not include EMOC. Setting it to zero.'
+	   emocpak = 0.  ! set EMOC to zero if not in restart file
+        else
+           ibuf(3) = nc4to8("EMOC")
+           call rpkphs4(lu,emocpak,1,ibuf,lonsl,nlat,ilat,lev,lh)	   
+	end if
+
+        ! Check if EMS2 is in the restart file:
+	call fbuffin (-lu,lwrk,-8,kk,klen)
+        backspace(lu)
+        if (lwrk(3)/=nc4to8("EMS2")) then ! EMS2 is not in the restart file, so set to zero initially.
+           write(6,*) 'restart does not include EMS2. Setting it to zero.'
+	   emso2pak = 0.  ! set EMS2 to zero if not in restart file
+        else
+           ibuf(3) = nc4to8("EMS2")
+           call rpkphs4(lu,emso2pak,1,ibuf,lonsl,nlat,ilat,lev,lh)	   
+	end if	
     end if      
     
     if (phys_options%transient_aerosol_emissions) then
@@ -2585,6 +2607,12 @@ module restart_mod
     if (phys_options%ctem_fire) then
        ibuf(3) = nc4to8("EMBC")
        call wpkphs4(lu,embcpak, 1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
+
+       ibuf(3) = nc4to8("EMOC")
+       call wpkphs4(lu,emocpak, 1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
+
+       ibuf(3) = nc4to8("EMS2")
+       call wpkphs4(lu,emso2pak, 1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
     end if      
 
     if (phys_options%transient_aerosol_emissions) then

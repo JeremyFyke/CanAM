@@ -229,9 +229,14 @@ call putgg(c4pfpak,lon1,ilat,khem,npgg,k,nutm, &
 call putgg(clndpak,lon1,ilat,khem,npgg,k,nutm, &
                       nc4to8("CLND"),1)
 		      
-!          51. fienpak   ! fienrow
-!call putgg(fienpak,lon1,ilat,khem,npgg,k,nutd, &
-!                      nc4to8("FIE"),1)	
+          51. fienpak   ! fienrow
+call putgg(fienpak,lon1,ilat,khem,npgg,k,nutd, &
+                      nc4to8("FIE"),1)	
+!
+          52. nmfipak   ! nmfirow
+call putgg(nmfipak,lon1,ilat,khem,npgg,k,nutd, &
+                      nc4to8("NMFI"),1)	
+
 !
 !     *    zero out accumulated fields.
 !     *    note that {cveg,cdeb,chum,clai,cvgl,cvgs,cvgr,curf}
@@ -268,7 +273,8 @@ call pkzeros2(wfrapak,ijpak,   1)
 call pkzeros2(cw1dpak,ijpak,   1)
 call pkzeros2(cw2dpak,ijpak,   1)
 call pkzeros2(fcolpak,ijpak,   1)
-!call pkzeros2(fienpak,ijpak,   1) ! [CW] TO DO: put this somewhere else eventually
+call pkzeros2(fienpak,ijpak,   1) ! [CW] TO DO: put this somewhere else eventually
+call pkzeros2(nmfipak,ijpak,   1) 
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

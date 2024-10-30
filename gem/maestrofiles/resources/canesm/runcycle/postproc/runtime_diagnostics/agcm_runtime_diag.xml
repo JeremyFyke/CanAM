@@ -2,10 +2,10 @@
 <NODE_RESOURCES>
   <BATCH
       machine="${FRONTEND}"
-      memory="80G"
-      mpi="1"
+      memory="4G"
+      mpi="0"
       queue="${FRONTEND_DEFAULT_Q}"
-      wallclock="180"
+      wallclock="60"
       soumet_args="-shell bash"
   />
   <ABORT_ACTION name="stop"/>

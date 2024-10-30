@@ -69,7 +69,8 @@ function daily_convert {
   tempdir=${TASK_WORK}/daily_convert_${day}
   mkdir -p ${tempdir}
   cd ${tempdir}
-  rm -f $gsday
+  rm -rf $gsday
+  mkdir $gsday
 
   # Single-level tracer diagnostics.
   # VInn - vertical integral,
@@ -151,17 +152,7 @@ EOF
         fi
      fi
 
-    ### Hack to temporarily include 'RIVO' for use in the gsstats7.sh diagnostic script
-     rm -f rivo_temp.fst
-     ${TASK_BIN}/editfst -s ${modfile} -d rivo_temp.fst <<EOF
-   desire(-1,"ROVG")
-   zap(-1,"RIVO")
-   end
-EOF
-      ${TASK_BIN}/editfst -s rivo_temp.fst -d ${modfile} -i 0
-    ###
-
-    ### convert data from rpn format into ccc format
+     ### convert data from rpn format into ccc format
      # remove ES from rpn file to avoid conflict with SHUM(HU), which will be converted into ES in ccc format
      [[ -z $(${TASK_BIN}/r.fstliste -izfst $modfile -nomvar "ES") ]] && mv $modfile ccctmp || ${TASK_BIN}/r.diag enleve $modfile ./ccctmp -name es
 
@@ -178,23 +169,25 @@ EOF
      ${TASK_BIN}/spltall ccctmp2
 
       ### Create mask/soil parameters to go into data description
-     desc_vars=(MASK DZG PORG FLND FLKU FLKR PLAT PLON CLON CLAT ZTIC ZTAC)
+     desc_vars=(MASK DZG PORG FLND FLKU FLKR ZLAT ZLON ZTIC ZTAC)
      if [[ ${day} -eq 0 ]]; then
-        if [[ -f LO ]]; then
-          echo "C*  NEWNAM ZLON"|${TASK_BIN}/ccc newnam LO PLON
+        if [[ $modgrid == Z && -f LO ]]; then
+          echo "C*  NEWNAM ZLON"|${TASK_BIN}/ccc newnam LO ZLON
           sed -i '0,/  LO /s//ZLON /' .VARTABLE
           rm -f LO
         fi
 
-        if [[ -f LA ]]; then
-          echo "C*  NEWNAM ZLAT"|${TASK_BIN}/ccc newnam LA PLAT
+        if [[ $modgrid == Z && -f LA ]]; then
+          echo "C*  NEWNAM ZLAT"|${TASK_BIN}/ccc newnam LA ZLAT
           sed -i '0,/  LA /s//ZLAT /' .VARTABLE
           rm -f LA
         fi
 
         for var in ${desc_vars[@]} ; do
            if [[ -f $var ]] ; then
-              cat $var >> griddesc.tmp
+              ${TASK_BIN}/sortlev $var sorted_${var}
+              rm -f $var
+              mv sorted_${var} $var
            fi
         done
         return 0
@@ -265,7 +258,7 @@ EOF
         fi
 
         # Avoid doubly-listing fields in the data description superlabel
-        for var in ${desc_vars[@]} ; do
+        for var in ${desc_vars[@]} LA LO; do
            if [[ -f $var ]] ; then
               rm -f $var
               sed -i '/'$var'/d' .VARTABLE
@@ -297,12 +290,11 @@ EOF
          # for all other steps of the month, all variables go to gs file
         while read line; do
           var=$(echo $line | cut -d" " -f1)
-          cat $var >> ccctmp3
-          rm -f $var
+          # sort vertical levels monotonically
+          ${TASK_BIN}/sortlev $var sorted_${var}
+          cat sorted_${var} >> $gsday/$var
+          rm -f $var sorted_${var}
         done < .VARTABLE
-
-        # sort vertical levels monotonically
-        ${TASK_BIN}/sortlev ccctmp3 ccctmp4
 
       # put data description at the begining of each gs file
         if [[ ${file_out_suffix} -eq ${file_out_start} && ${is_the_1st_day} -eq 1 ]]; then
@@ -328,7 +320,8 @@ EOF
           echo "    isgg=${isgg}                               "  >> parm.txt
           echo "    isbeg=${isbeg}                             "  >> parm.txt
           echo "    israd=${israd}                             "  >> parm.txt
-          ${TASK_BIN}/txt2bin parm.txt parm.ccc
+          ${TASK_BIN}/txt2bin parm.txt PARM output=PARM_out
+          rm -f parm.txt PARM_out
 
           # access tracers_info and convert to binary
           echo " +TRIN" > txt2bin_tr.in
@@ -336,23 +329,13 @@ EOF
           ${TASK_BIN}/txt2bin txt2bin_tr.in TRIN output=TRINFO_out
           rm -f TRINFO_out txt2bin_tr.in
 
-          if [[ -e ${TASK_WORK}/daily_convert_000/griddesc.tmp ]]; then
-            ${TASK_BIN}/sortlev ${TASK_WORK}/daily_convert_000/griddesc.tmp griddesc.ccc
-            cat griddesc.ccc >> parm.ccc
-          fi
-
-          # merge TRIN and PAR records
-          ${TASK_BIN}/joinup datadesc TRIN parm.ccc
-
-          printf "C*XSAVE       DATA DESCRIPTION  \n\n"  > ic.xsave
-          printf "C*XSAVE       MODEL OUTPUT      \n\n" >> ic.xsave
-          ${TASK_BIN}/xsave dummy datadesc ccctmp4 $gsday input=ic.xsave
-          rm -f ic.xsave dummy parm.* TRIN datadesc griddesc.ccc
-        else
-          # sort by time in case of GEM output are saved in daily files
-          ${TASK_BIN}/sortime ccctmp4
-          cat sortout* >> $gsday
-          rm -f sortout*
+          # Add directory containing TRIN and PAR records, and other invariant data description records
+          for var in ${desc_vars[@]} ; do
+            if [[ -f ${TASK_WORK}/daily_convert_000/$var ]] ; then
+              cp ${TASK_WORK}/daily_convert_000/$var $gsday
+            fi
+          done
+          cp TRIN PARM $gsday
         fi
 
      fi
@@ -361,22 +344,25 @@ EOF
 
 }
 
-function monthly_concat {
+function monthly_gsdir {
   mo=$1
   firstday=$2
   lastday=$3
 
-  gsfile=${uxxx}_${runid}_${RUNCYCLE_year}_m${mo}_gs
-  rm -f $gsfile
+  gsdir=${uxxx}_${runid}_${RUNCYCLE_year}_m${mo}_gs
+  rm -f ${TASK_WORK}/$gsdir
+  mkdir ${TASK_WORK}/$gsdir
 
   for dd in $(seq ${firstday} ${lastday}); do
     day=$(printf "%03d" ${dd})
-    cat daily_convert_${day}/gs${day} >> ${gsfile}
+    cd ${TASK_WORK}/daily_convert_${day}/gs${day}
+    for var in [[:upper:]]*; do
+      cat ${var} >> ${TASK_WORK}/${gsdir}/${var}
+    done
   done
+  cd ${TASK_WORK}
 
-  mv ${gsfile} ${DATAPATH}/${gsfile}.001
-  ${TASK_BIN}/fdb delete ${gsfile} 001 || :
-  ${TASK_BIN}/fdb save   ${DATAPATH}/${gsfile}.001
+  ${TASK_BIN}/save $gsdir $gsdir
 }
 
 #--------------------------------------------------------------------
@@ -387,8 +373,6 @@ workdir=$(pwd)
 
 uxxx=mc
 
-grdtyp=$(${TASK_BIN}/rpy.nml_get -f ${TASK_INPUT}/gem_settings -n grid Grd_typ_s)
-
 # get the length of model run in hours
 eval $(${TASK_BIN}/rpy.nml_get Fcst_end_S -n step -f ${TASK_INPUT}/gem_settings -k)
 runlength=$(echo ${Fcst_end_S} | tr '[:lower:]' '[:upper:]')
@@ -398,7 +382,6 @@ else
   runlength=${runlength%H}
 fi
 firststep=${CANAM_GEM_DATE}_$(printf "%08d" 0)
-laststep=${CANAM_GEM_DATE}_$(printf "%08d" ${runlength})
 
 # Determine the model grid from the first file
 modgrid=$(r.fstliste -izfst ${TASK_INPUT}/model_out_dir/${firststep} -nomvar TT -col 14)
@@ -438,7 +421,13 @@ wait
 
 for day in $(seq -w 1 365); do
   joblog=daily_convert_${day}_job.log
-  [[ -e $joblog ]] && exit 1 || :
+  if [[ -e $joblog ]] ; then
+    echo "Failures detected!"
+    echo "================== Output from conversion for day $day ========================="
+    cat $joblog
+    echo ""
+    exit 1
+  fi
 done
 ### concatenate daily data into monthly gs file
 for mm in $(seq ${RUNCYCLE_start_month} ${RUNCYCLE_stop_month}) ; do
@@ -446,7 +435,7 @@ for mm in $(seq ${RUNCYCLE_start_month} ${RUNCYCLE_stop_month}) ; do
   lastday=$((nmd[$((mm))]-1))
 
   mo=$(printf "%02d" ${mm})
-  (monthly_concat $mo ${firstday} ${lastday} > ${TASK_WORK}/monthly_concat_${mo}_job.log 2>&1) &
+  (monthly_gsdir $mo ${firstday} ${lastday} > ${TASK_WORK}/monthly_gsdir_${mo}_job.log 2>&1) &
 done
 wait
 

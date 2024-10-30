@@ -1,11 +1,11 @@
 <?xml version="1.0" ?>
 <NODE_RESOURCES>
   <BATCH machine="${FRONTEND}"
-         memory="20G"
+         memory="30G"
          mpi="0"
-         wallclock="180"
+         wallclock="120"
          catchup="1"
-         cpu="20"
+         cpu="30"
          queue="${FRONTEND_DEFAULT_Q}"/>
   <ABORT_ACTION name="stop"/>
 </NODE_RESOURCES>

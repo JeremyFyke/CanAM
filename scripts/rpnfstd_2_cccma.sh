@@ -15,7 +15,6 @@ is_defined $job_start_month     || { >&2 echo "job_start_month must be defined!"
 is_defined $job_stop_date       || { >&2 echo "job_stop_date must be defined!"; exit 1; }
 is_defined $job_stop_year       || { >&2 echo "job_stop_year must be defined!"; exit 1; }
 is_defined $job_stop_month      || { >&2 echo "job_stop_month must be defined!"; exit 1; }
-is_defined $config              || { >&2 echo "config must be defined!"; exit 1; }
 is_defined $POSTPROC_CHUNK_SIZE || { >&2 echo "POSTPROC_CHUNK_SIZE must be defined!"; exit 1; }
 is_defined $months              || { >&2 echo "months (model chunk size) must be defined!"; exit 1; }
 is_defined $delt                || { >&2 echo "delt must be defined!"; exit 1; }

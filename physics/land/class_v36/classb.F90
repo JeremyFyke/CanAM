@@ -115,6 +115,7 @@ subroutine classb(thpor,thlret,thlmin,bi,psisat,grksat, &
   integer :: i !<
   integer :: j !<
   integer :: m !<
+  integer :: isoci !<
   !
   !     * temporary variables.
   !
@@ -173,10 +174,12 @@ subroutine classb(thpor,thlret,thlmin,bi,psisat,grksat, &
         zbotw(i,m,j)=max(0.0,zbot(j)-delz(j))+delzw(i,m,j)
       end do ! loop 150
       if (sand(i,m,1)>=-3.5) then
-        algwv(i,m)=alwv(nint(soci(i,m)))
-        algwn(i,m)=alwn(nint(soci(i,m)))
-        algdv(i,m)=aldv(nint(soci(i,m)))
-        algdn(i,m)=aldn(nint(soci(i,m)))
+        isoci = nint(soci(i,m))
+        if (sand(i,m,1) == -3 .and. isoci == 0) isoci = 16
+        algwv(i,m)=alwv(isoci)
+        algwn(i,m)=alwn(isoci)
+        algdv(i,m)=aldv(isoci)
+        algdn(i,m)=aldn(isoci)
       else
         algwv(i,m)=0.0
         algwn(i,m)=0.0

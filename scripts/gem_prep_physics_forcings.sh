@@ -1,6 +1,7 @@
 #!/bin/bash
 set -e
 
+[[ -z "$agcm_classic" ]]                && { >&2 echo "agcm_classic must be defined!"; exit 1; }
 [[ -z "$lndcvrmod" ]]                   && { >&2 echo "lndcvrmod must be defined!"; exit 1; }
 [[ -z "$job_start_date" ]]              && { >&2 echo "job_start_date must be defined!"; exit 1; }
 [[ -z "$run_start_date" ]]              && { >&2 echo "run_start_date must be defined!"; exit 1; }

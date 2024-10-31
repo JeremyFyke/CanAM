@@ -399,7 +399,13 @@
                nc4to8("CFRD"), 1)
 
   end if ! ls3hr
+  
+  if (phys_options%cffeps_plume) then
+    call putgg(plmpak, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("PLM"), 1)
+    call pkzeros2 (plmpak, ijpak, 1)
+  end if 
   !
+  
   if (lsbeg) then
     !
     !        * save i/o grids on file nupr every isbeg steps, if requested.
@@ -1570,8 +1576,6 @@
     if (phys_options%cffeps_plume) then
       call putgg (plhpak, lon1, ilat, khem, npgg, k, nutd, nc4to8("PLH"), 1)
       call pkzeros2 (plhpak, ijpak, 1)
-      call putgg (plmpak, lon1, ilat, khem, npgg, k, nutd, nc4to8("PLM"), 1)
-      call pkzeros2 (plmpak, ijpak, 1)
     end if  
 
     if (phys_options%lightning) then

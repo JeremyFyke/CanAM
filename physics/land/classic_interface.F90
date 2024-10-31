@@ -447,7 +447,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
 
     clr%sandrot = pa%sandrot                                     !< real, dimension(:,:,:) : percentage sand content of soil 
     clr%clayrot = pa%clayrot                                     !< real, dimension(:,:,:) : percentage clay content of soil 
-    clr%orgmrot = pa%orgmrot                                     !< real, dimension(:,:,:) : percentage organic matter content of soil 
+    clr%orgmrot = pa%orgmrot                                     !< real, dimension(:,:,:) : percentage organic matter content of soil
     clr%socirot  = pa%socirot                                    !< real, dimension(:,:) : 
     clr%sdeprot(il1:il2,:)  = max(pa%dpthrot(il1:il2,:), 0.0)    !< real, dimension(:,:) : depth to bedrock in the soil profile 
 
@@ -732,7 +732,9 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
                           c_switch%KsatScalaron)
                           
       pa%nppvegrot(il1:il2,1:ntld,1:ictem) = 0.0 
-      !                    
+
+      where(isndrot == -3) clr%thlqrot = 0.0
+      !
     else
       clr%fcanrot  = pa%fcanrot                    !< real, dimension(:,:,:) : 
       vrot%fcancmx = pa%fcancrot                   !< real, dimension(:,:,:) :

@@ -497,7 +497,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     vrot%gavgltms = pa%cdebrot                        !< real, dimension(:,:) : 
     vrot%gavgscms = pa%chumrot                        !< real, dimension(:,:) : 
     vrot%stmhrlos = pa%stemhrot                       !< real, dimension(:,:,:) : 
-    vrot%nmfirow  = pa%nmfirot                        !< real, dimension(:,:) : 
    
     vrot%rmatc    = pa%rmatcrot                       !< real, dimension(:,:,:,:) : 
     vrot%rmatctem = pa%rtctmrot                       !< real, dimension(:,:,:,:) : 
@@ -786,6 +785,8 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
        vrot%emit_so2 = 0.0
     end if
     
+    pa%nmfirow = 0.0 ! initialize    
+    
     if (ncount == nday) then
        vrot%nppveg(il1:il2,1:ntld,:) = pa%nppvegrot(il1:il2,1:ntld,:)
     end if
@@ -872,7 +873,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     pa%veghrot    = vrot%veghght
     pa%rootdrot   = vrot%rootdpth 
     pa%cvegrot    = vrot%vgbiomas 
-    pa%nmfirot    = vrot%nmfirow
     pa%cdebrot    = vrot%gavgltms 
     pa%chumrot    = vrot%gavgscms 
     pa%fcancrot   = vrot%fcancmx
@@ -1064,6 +1064,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
             do l=1,ictem    ! pfts
 	      ! Add up across mosaic tiles and PFTs to get total fire energy for the grid cell  
   	      pa%fienrow(i) = pa%fienrow(i) + vrot%fienrow(i,m,l) * farea * vrot%fcancmx(i,m,l)*savectm  
+              pa%nmfirow(i) = pa%nmfirow(i) + vrot%nmfirow(i,m,l) * farea * vrot%fcancmx(i,m,l)*savectm
             end do
 	  end do
 	end do  
@@ -1074,7 +1075,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       !
          
       pa%cvegrow=0.  ; pa%cdebrow=0.  ; pa%chumrow=0.
-      pa%clairow=0. ; pa%nmfirow=0.
+      pa%clairow=0.
       !pa%cvglrow=0.  ; pa%cvgsrow=0.  ; pa%cvgrrow=0.
       pa%curfrow=0.
       !
@@ -1141,7 +1142,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
         pa%cfrdrow(ilk)=pa%cfrdrow(ilk)+vgat%litres(k)*fracland(k)*savectm
         pa%cfrgrow(ilk)=pa%cfrgrow(ilk)+vgat%rg(k)*fracland(k)*savectm
         pa%cfrmrow(ilk)=pa%cfrmrow(ilk)+vgat%rm(k)*fracland(k)*savectm
-        pa%nmfirow(ilk)=pa%nmfirow(ilk)+vgat%nmfigat(k)*fracland(k)*savectm
       
         ! gat variables need to be mapped
         !pa%cvglrow(ilk)=pa%cvglrow(ilk)+cvglgat(k)*fracland(k)

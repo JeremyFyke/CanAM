@@ -398,12 +398,13 @@
     call putgg(cfrdpal, lon1, ilat, khem, npgg, k, nu3hr, &
                nc4to8("CFRD"), 1)
 
+    if (phys_options%cffeps_plume) then
+      call putgg(plmpak, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("PLM"), 1)
+      call pkzeros2 (plmpak, ijpak, 1)
+    end if 
+
   end if ! ls3hr
   
-  if (phys_options%cffeps_plume) then
-    call putgg(plmpak, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("PLM"), 1)
-    call pkzeros2 (plmpak, ijpak, 1)
-  end if 
   !
   
   if (lsbeg) then

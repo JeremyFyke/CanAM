@@ -8,7 +8,7 @@ subroutine tsolvl(tlak,t0,tslk,lkiceh,klak,glak,q0sat, &
                   qswin,qlwin,csz,ta,qa,va,pres,rhoair,cdh, &
                   gzerol,qtransl,htcl,fls,fice,albw,albi, &
                   cq1a,cq1b,cq2a,cq2b,cq3a,cq3b, &
-                  cq1bi,cq2bi,cq3bi,g0, &
+                  cq1bi,cq2bi,cq3bi,g0,dzlkvar, &
                   nlakmax,ilg,il1,il2,skin_inc,relax_lake,cslm_mod, &
                   flgla,hfsla,hevla,qsurfla,llak)
   !======================================================================
@@ -39,6 +39,7 @@ subroutine tsolvl(tlak,t0,tslk,lkiceh,klak,glak,q0sat, &
   ! ----* global lake variables *---------------------------------------
   !
   integer, intent(in) :: nlakmax
+  real, intent(in),dimension(nlakmax)  :: dzlkvar !< variable depth of lake levels \f$[m]\f$
   real, intent(inout),dimension(ilg) :: t0 !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: tslk !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: lkiceh !< Variable description\f$[units]\f$
@@ -149,7 +150,8 @@ subroutine tsolvl(tlak,t0,tslk,lkiceh,klak,glak,q0sat, &
   !
   ! ----* local parameter definitions *-------------------------------
   !
-  dz = delzlk
+!!$  dz = delzlk
+  dz = dzlkvar(1)
   ds = delskin
   rhoiw = rhoice/rhow
   !----------------------------------------------------------------------

@@ -18,6 +18,7 @@ module agcm_types_mod
    integer :: pam_step_factor !< Factor of model time-step at which PAM is run
    integer :: ilaun
    integer :: relax_lake
+   integer :: laklvar
    integer :: rad_flux_nstrm  !< RT flux approximation type; => 0 (Default) Legacy method; => 2 for 2-stream approximation; => 4 for 4-stream approximation.
    logical :: switch_rt_column_sample !< Switch between how subcolumns are sampled (true = common, false = separate for solar and thermal) \f$[unitless]\f$
    logical :: carbon
@@ -365,6 +366,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   integer :: ilaun = 0
   integer :: relax_lake = 0
   integer :: rad_flux_nstrm = 4 ! 4-stream flux approximation for radiative scheme. Other options are '0' and '2'
+  integer :: laklvar = 0
   logical :: switch_rt_column_sample =.true.
   logical :: carbon = .false.
   logical :: envelop = .true.
@@ -424,7 +426,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
     gas_chem, scheme_nogwd, scheme_rad, rad_flux_nstrm, with_2022_emissions, &
     envelop, relax_lake, cslm_mod, use_gem, scheme_min_background_vrtdf, aeromxdata_resoln, &
     scheme_deep_conv, switch_shallow_convection, switch_rt_column_sample, fine_dust_sed, &
-    switch_new_lltrans, pam_step_factor
+    switch_new_lltrans, pam_step_factor, laklvar
 
   rewind(nml_unit)
   read(nml_unit, nml=phys_options)
@@ -444,6 +446,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   self%cslm = cslm
   self%relax_lake = relax_lake
   self%cslm_mod = cslm_mod
+  self%laklvar = laklvar
   self%transient_aerosol_emissions = transient_aerosol_emissions
   self%emists = emists
   self%explvol = explvol

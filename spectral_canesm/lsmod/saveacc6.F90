@@ -927,10 +927,18 @@
                   nc4to8("TSLK"), 1)
           call putgg(tkelpak, lon1, ilat, khem, npgg, k, nupr, &
                   nc4to8("TKEL"), 1)
-          do l=1,100
-           call putgg(tlakpak(1,l), lon1, ilat, khem, npgg, k, nupr, &
-                   nc4to8("TLAK"),l)
-          end do
+
+          if(phys_options%laklvar == 1) then
+             do l=1,nlklm
+                call putgg(tlakpak(1,l), lon1, ilat, khem, npgg, k, nupr, &
+                     nc4to8("TLAK"),l)
+             end do
+          else
+             do l=1,100
+                call putgg(tlakpak(1,l), lon1, ilat, khem, npgg, k, nupr, &
+                     nc4to8("TLAK"),l)
+             end do
+          endif
 !
 !         * accumulated fields.
 !

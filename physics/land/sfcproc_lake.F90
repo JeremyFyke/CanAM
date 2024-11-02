@@ -226,6 +226,8 @@
   real, dimension(ilgm) :: luingat !<
   real, dimension(ilgm) :: ldmxgat !<
   real, dimension(ilgm) :: lzicgat !<
+  real, dimension(nlklm) :: dzlkvar !< !variable depth of lake levels \f$[m]\f$
+
   !
   !   * cslm fields
   real, dimension(ilgm)    :: delugat !<
@@ -252,6 +254,16 @@
   real :: roficeh(ilgm) !<
   real :: g0slgat(ilgm) !<
   real :: tsed(ilgm) !<
+
+  ! set up static variable lake levels
+  if(phys_options%laklvar.eq.1) then
+     dzlkvar(1)=0.5 ! depth increment between base and level above
+     do k=2,nlklm 
+        dzlkvar(k)=0.5*2**(k-1)-0.5*2**(k-2)
+     enddo
+  else
+     dzlkvar = 0.5 ! this will not be used so set all 200 levels to 0.5 to avoid large exponentials 
+  endif
   !
   !***********************************************************************
   !     * lakes component.
@@ -402,30 +414,55 @@
         endif
 
        ! apply nudging increment or bias correction (contained in flx_skin_gat)
-
-        call classl(hlakgat, llakgat, blakgat, nlklgat, tlakgat, &
-              t0lkgat, tslkgat, ldmxgat, lzicgat, sniceh,  roficeh, tsed, &
-              expwgat, dtmpgat, tkelgat, delugat, gredgat, rhomgat, &
-              snogat,  rhongat, tngat,   angat,   wsnogat, &
-              cdhgat,  cdmgat, z0_momentum_gat, z0_heat_gat, &
-              hfsgat,  tfxgat, &
-              hflgat,  qfsgat,  qfxgat,  petgat, &
-              gtgat,   qggat,   drgat,   tcsngat, gsnogat, &
-              sfctgat, sfctdgat, sfcugat, sfcvgat, sfcqgat, sfchgat, &
-              qlwavg,  alswgat, allwgat, &
-              fsgggat, flgggat, hfsggat, hflggat, hmfggat, hfcggat, &
-              fsgngat, flgngat, hfsngat, hflngat, hmfngat, hfcngat, &
-              piggat,  pingat,  qfggat,  qfngat, &
-              rofngat, luingat, fngat,   g0slgat, &
-              fsvgat,  fsigat,  fdlgat,  ulgat,   vlgat,   tagat, &
-              qagat,   rhoagat, padrgat, presgat, cszgat, &
-              zrfmgat, zrfhgat, zdmgat,  zdhgat,  rpcpgat, &
-              trpcgat, spcpgat, tspcgat, rhsigat, radjgat, &
-              asvdgat, asidgat, fsdbgat, fsfbgat, fssbgat, &
-              refgat,  bcsngat, &
-              ilgm, 1, nmk, jlat, nlklm, islfd, izref, itg, &
-              ials, nbs, isnoalb, igl, flx_skin_gat, &
-              phys_options%relax_lake, phys_options%cslm_mod)
+        if(phys_options%laklvar.eq.1) then
+           call classl_var(hlakgat, llakgat, blakgat, nlklgat, tlakgat, &
+                t0lkgat, tslkgat, ldmxgat, lzicgat, sniceh,  roficeh, tsed, &
+                expwgat, dtmpgat, tkelgat, delugat, gredgat, rhomgat, &
+                snogat,  rhongat, tngat,   angat,   wsnogat, &
+                cdhgat,  cdmgat, z0_momentum_gat, z0_heat_gat, &
+                hfsgat,  tfxgat, &
+                hflgat,  qfsgat,  qfxgat,  petgat, &
+                gtgat,   qggat,   drgat,   tcsngat, gsnogat, &
+                sfctgat, sfctdgat, sfcugat, sfcvgat, sfcqgat, sfchgat, &
+                qlwavg,  alswgat, allwgat, &
+                fsgggat, flgggat, hfsggat, hflggat, hmfggat, hfcggat, &
+                fsgngat, flgngat, hfsngat, hflngat, hmfngat, hfcngat, &
+                piggat,  pingat,  qfggat,  qfngat, &
+                rofngat, luingat, fngat,   g0slgat, &
+                fsvgat,  fsigat,  fdlgat,  ulgat,   vlgat,   tagat, &
+                qagat,   rhoagat, padrgat, presgat, cszgat, &
+                zrfmgat, zrfhgat, zdmgat,  zdhgat,  rpcpgat, &
+                trpcgat, spcpgat, tspcgat, rhsigat, radjgat, &
+                asvdgat, asidgat, fsdbgat, fsfbgat, fssbgat, &
+                refgat,  bcsngat, dzlkvar,&
+                ilgm, 1, nmk, jlat, nlklm, islfd, izref, itg, &
+                ials, nbs, isnoalb, igl, flx_skin_gat, &
+                phys_options%relax_lake, phys_options%cslm_mod)
+        else
+           call classl(hlakgat, llakgat, blakgat, nlklgat, tlakgat, &
+                t0lkgat, tslkgat, ldmxgat, lzicgat, sniceh,  roficeh, tsed, &
+                expwgat, dtmpgat, tkelgat, delugat, gredgat, rhomgat, &
+                snogat,  rhongat, tngat,   angat,   wsnogat, &
+                cdhgat,  cdmgat, z0_momentum_gat, z0_heat_gat, &
+                hfsgat,  tfxgat, &
+                hflgat,  qfsgat,  qfxgat,  petgat, &
+                gtgat,   qggat,   drgat,   tcsngat, gsnogat, &
+                sfctgat, sfctdgat, sfcugat, sfcvgat, sfcqgat, sfchgat, &
+                qlwavg,  alswgat, allwgat, &
+                fsgggat, flgggat, hfsggat, hflggat, hmfggat, hfcggat, &
+                fsgngat, flgngat, hfsngat, hflngat, hmfngat, hfcngat, &
+                piggat,  pingat,  qfggat,  qfngat, &
+                rofngat, luingat, fngat,   g0slgat, &
+                fsvgat,  fsigat,  fdlgat,  ulgat,   vlgat,   tagat, &
+                qagat,   rhoagat, padrgat, presgat, cszgat, &
+                zrfmgat, zrfhgat, zdmgat,  zdhgat,  rpcpgat, &
+                trpcgat, spcpgat, tspcgat, rhsigat, radjgat, &
+                asvdgat, asidgat, fsdbgat, fsfbgat, fssbgat, &
+                refgat,  bcsngat,&
+                ilgm, 1, nmk, jlat, nlklm, islfd, izref, itg, &
+                ials, nbs, isnoalb, igl, flx_skin_gat, &
+                phys_options%relax_lake, phys_options%cslm_mod)
+        endif
 !
 !       * calculation of other fields about to be scattered back.
 !

@@ -26,21 +26,23 @@ function usage(){
 function setup_maestro_suite(){
     local maestro_src_dir maestro_dest_dir
 
-    maestro_src_dir=${CANESM_SOURCE_DIR}/CanAM/gem/maestrofiles
-    maestro_dest_dir=${suite_dir}/${CANESM_RUNID}
-    rsync -az --exclude=listings --exclude=hub --exclude=sequencing --exclude=logs ${maestro_src_dir}/ ${maestro_dest_dir}
+    maestro_src_dir=${CANESM_SRC_ROOT}/CanAM/gem/maestrofiles
+    maestro_dest_dir=${WRK_DIR}/sequencer
+    rsync -az --exclude=listings --exclude=hub --exclude=sequencing --exclude=logs --exclude=config ${maestro_src_dir}/ ${maestro_dest_dir}
 
-    cd ${maestro_dest_dir}
+    pushd ${maestro_dest_dir} >> /dev/null
     mkdir -p logs sequencing listings hub
     export SEQ_EXP_HOME=${PWD}
-    makelinks -d $HOME/.suites/.default_links
+    makelinks -f -d $HOME/.suites/.default_links
+    ln -s ${maestro_dest_dir} ${suite_dir}/${CANESM_RUNID}
+    popd >> /dev/null
 }
 
 function setup_gem_configs(){
-    local cfg_base_dir maestro_dest_dir
+    local cfg_base_dir config_src_dir
 
-    cfg_base_dir=${CANESM_SOURCE_DIR}/CanAM/gem/GEM_cfgs
-    maestro_dest_dir=${suite_dir}/${CANESM_RUNID}
+    cfg_base_dir=${CANESM_SRC_ROOT}/CanAM/gem/GEM_cfgs
+    config_src_dir=${cfg_base_dir}/${cfg_dir}
 
     ### make sure machine names are correctly defined
     FRONTEND=${TRUE_HOST}
@@ -50,29 +52,35 @@ function setup_gem_configs(){
     [[ $TRUE_HOST == *ppp5 ]] && BACKEND=underhill
     [[ $TRUE_HOST == *ppp6 ]] && BACKEND=robert
 
-    cd ${cfg_base_dir}/${cfg_dir}
+    cp -pr ${CANESM_SRC_ROOT}/CanAM/gem/maestrofiles/config ${WRK_DIR}/config
+    cp ${config_src_dir}/canesm.cfg          ${WRK_DIR}/config
+    cp ${config_src_dir}/model_run.cfg       ${WRK_DIR}/config/canesm/runcycle
+    cp ${config_src_dir}/postproc.cfg        ${WRK_DIR}/config/canesm/runcycle
+    cp ${config_src_dir}/outcfg.out          ${WRK_DIR}/config/canesm/runcycle/model_run/gem
+    cp ${config_src_dir}/gem_settings.nml    ${WRK_DIR}/config/canesm/runcycle/model_run/gem
+    cp ${config_src_dir}/physics_input_table ${WRK_DIR}/config/canesm/runcycle/model_run/gem
+    cp ${config_src_dir}/resources.def       ${WRK_DIR}/sequencer/resources
+    cp ${config_src_dir}/model_restarts.xml  ${WRK_DIR}/sequencer/resources/canesm/runcycle/model_run
 
-    cp canesm.cfg          ${maestro_dest_dir}/config
-    cp model_run.cfg       ${maestro_dest_dir}/config/canesm/runcycle
-    cp postproc.cfg        ${maestro_dest_dir}/config/canesm/runcycle
-    cp outcfg.out          ${maestro_dest_dir}/config/canesm/runcycle/model_run/gem
-    cp gem_settings.nml    ${maestro_dest_dir}/config/canesm/runcycle/model_run/gem
-    cp physics_input_table ${maestro_dest_dir}/config/canesm/runcycle/model_run/gem
-    cp resources.def       ${maestro_dest_dir}/resources
-    cp model_restarts.xml  ${maestro_dest_dir}/resources/canesm/runcycle/model_run
-
-    cp ${CANESM_SOURCE_DIR}/CONFIG/COMMON/namelists/AGCM/canam_settings ${maestro_dest_dir}/config/canesm/runcycle/model_run/gem/canam_settings
-    cp ${CANESM_SOURCE_DIR}/CONFIG/COMMON/namelists/AGCM/classic_settings ${maestro_dest_dir}/config/canesm/runcycle/model_run/gem/classic_settings
+    cp ${CANESM_SRC_ROOT}/CONFIG/COMMON/namelists/AGCM/canam_settings ${WRK_DIR}/config/canesm/runcycle/model_run/gem/canam_settings
+    cp ${CANESM_SRC_ROOT}/CONFIG/COMMON/namelists/AGCM/classic_settings ${WRK_DIR}/config/canesm/runcycle/model_run/gem/classic_settings
     
     # For temporary development work on CanAM-GEM, use the CanAN-5.1 based canam_settings in the
     # GEM_cfg directories (if it exist)
     if [[ -e canam_settings ]] ; then
-      cp canam_settings    ${maestro_dest_dir}/config/canesm/runcycle/model_run/gem/canam_settings
+      cp ${config_src_dir}/canam_settings ${WRK_DIR}/config/canesm/runcycle/model_run/gem/canam_settings
     fi
 
     if [[ $FRONTEND == ppp* ]]; then
-      sed -i -e "s/FRONTEND=.*/FRONTEND=$FRONTEND/" -e "s/BACKEND=.*/BACKEND=$BACKEND/" -e "s/SEQ_DEFAULT_MACHINE=.*/SEQ_DEFAULT_MACHINE=$FRONTEND/" ${maestro_dest_dir}/resources/resources.def
+      sed -i -e "s/FRONTEND=.*/FRONTEND=$FRONTEND/" -e "s/BACKEND=.*/BACKEND=$BACKEND/" -e "s/SEQ_DEFAULT_MACHINE=.*/SEQ_DEFAULT_MACHINE=$FRONTEND/" ${WRK_DIR}/sequencer/resources/resources.def
     fi
+
+    ln -s ${WRK_DIR}/config ${suite_dir}/${CANESM_RUNID}/config
+    ln -s ${WRK_DIR}/executables ${suite_dir}/${CANESM_RUNID}/executables
+
+    # store necessary vars in experiment.cfg file
+    echo "CANESM_SRC_ROOT=${CANESM_SRC_ROOT}" >> ${WRK_DIR}/sequencer/experiment.cfg
+
 }
 
 function parse_arguments(){
@@ -114,7 +122,8 @@ function parse_arguments(){
 #*********************************************#
 #           MAIN PROGRAM
 #*********************************************#
-[[ -z "${CANESM_SOURCE_DIR}" ]] && { echo "CANESM_SOURCE_DIR must bet set. Source env_setup_file"; exit 1; }
+[[ -z "${runid_env}" ]] && { echo "runid_env must bet set. Source env_setup_file"; exit 1; }
+[[ -z "${CCRNSRC}" ]]   && { echo "CCRNSRC must bet set. Source env_setup_file"; exit 1; }
 
 call_dir=$(pwd)
 
@@ -123,17 +132,24 @@ call_dir=$(pwd)
 #~~~~~~~~~~~~~~~~~
 parse_arguments $@
 
+CANESM_SRC_ROOT=${CCRNSRC}/CanESM
+CANESM_RUNID=${runid_env}
+
+# create config directory
+if [ -d ${WRK_DIR}/sequencer/stats ] ; then
+  rm -rf ${WRK_DIR}/sequencer $CCRNSRC/tmp_sequencing_files
+  mkdir -p ${WRK_DIR}/sequencer
+fi
+
+# create executables directory
+mkdir -p ${WRK_DIR}/executables
+
 #~~~~~~~~~~~~~~~~~
 # Setup the maestro suite
 #~~~~~~~~~~~~~~~~~
 setup_maestro_suite
-cd ${call_dir}
 
 #~~~~~~~~~~~~~~~~~
-# Populate the maestro suite with the requested configuration files
+# Setup the configuration sub-directory of the maestro suite with the requested configuration files
 #~~~~~~~~~~~~~~~~~
 setup_gem_configs
-
-# store necessary vars in experiment.cfg file
-echo "CANESM_SRC_ROOT=${CANESM_SOURCE_DIR}" >> ${suite_dir}/${CANESM_RUNID}/experiment.cfg
-cat ${WRK_DIR}/gem_build_env >> ${suite_dir}/${CANESM_RUNID}/experiment.cfg

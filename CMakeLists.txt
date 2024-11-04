@@ -8,6 +8,7 @@ endif()
 file(GLOB_RECURSE CANAM_F_FILES glue/*.F90 physics/*.F90 gem/interface/*.F90 external/COSP/*.F external/PAM/*.F90)
 file(GLOB_RECURSE CLASSIC_F_FILES external/CLASSIC/src/base/*.f90 external/CLASSIC/src/base/*.F90)
 
+#set_source_files_properties(${CANAM_F_FILES} PROPERTIES COMPILE_FLAGS "-g -C -init=snan -init=arrays")
 set_source_files_properties(${CLASSIC_F_FILES} PROPERTIES COMPILE_OPTIONS "-nostand")
 
 set(CMAKE_Fortran_MODULE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/modules )

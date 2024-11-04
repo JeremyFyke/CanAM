@@ -7,7 +7,6 @@
 set -e
 script_name="gem-rebuild-output.sh"
 is_defined $runid                       || { >&2 echo "$script_name: runid must be defined!"; exit 1;}
-is_defined $config                      || { >&2 echo "$script_name: config must be defined!"; exit 1;}
 is_defined $nprocs_rebuild_agcm_tiles   || { >&2 echo "$script_name: nprocs_rebuild_agcm_tiles must be defined!"; exit 1;}
 is_defined $POSTPROC_CHUNK_SIZE         || { >&2 echo "$script_name: POSTPROC_CHUNK_SIZE must be defined!"; exit 1;}
 is_defined $months                      || { >&2 echo "$script_name: months (model chunk size) must be defined!"; exit 1;}

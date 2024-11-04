@@ -50,7 +50,7 @@ vtau_fields='SLS1,SLS2,SLS3,SLS4,SLE1,SLE2,SLE3,SLE4,
              EL55,EL11,PRES'
              
 amip_bc=""
-if [[ "$cpl_bc_in_gem" = .false. ]] ; then
+if [ "$cpl_bc_in_gem" == ".false." ] ; then
   amip_bc="gt_sic_sicn"
   amip_bc_fields='GT,SIC,SICN'
 fi
@@ -120,9 +120,9 @@ for transients in su_emis bc_emis oc_emis oz_conc vtau ${amip_bc} ; do
    
    drefyear=$(printf "%04d" ${refyear})
    if [[ "${transients}" == "gt_sic_sicn" ]] ; then
-      amipdata_file=${CANAM_GEM_AMIP_INPUT_DIR}/amipbc_${drefyear}.rpn
+      amipdata_file=$(echo ${CANAM_GEM_AMIP_INPUT_DIR}/*${drefyear}* | xargs -n 1 basename)
      # [[ -f $amipdata_file ]] && { >&2 echo "$amipdata_file doesn't exist!" ; exit 1 ; }
-      ln -sf ${amipdata_file} ${input_file}
+      ln -sf ${CANAM_GEM_AMIP_INPUT_DIR}/${amipdata_file} ${input_file}
 
       # Exit the for loop if we're running the RCM, 'cos the AMIP BC are hourly instead of monthly
       if [[ "${config}" == "RCM" ]] ; then

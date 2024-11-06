@@ -380,15 +380,15 @@ subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, zair, &
                      il1,il2,ilg,ilev,ntrac,zfire,pltop,zh,ph,shj, &
 		     ztmst,arearow)
 
-    !!! DEBUGGING
-      do il = il1,il2
-         if (zfire(il,ilev,ibco)>0.) then
-	     write(*,*) 'xemis bco before (sum of all levels)', sum(xemis(il,:,ibco))
-	     write(*,*) 'x2demisf bco is:', x2demisf(il,ibco)
-	     write(*,*) 'zfire bco is (sum of all levels):', sum(zfire(il,:,ibco))
-	 end if
-      end do
-    !!!
+   ! !!! DEBUGGING
+   !   do il = il1,il2
+   !      if (zfire(il,ilev,ibco)>0.) then
+!	     write(*,*) 'xemis bco before (sum of all levels)', sum(xemis(il,:,ibco))
+!	     write(*,*) 'x2demisf bco is:', x2demisf(il,ibco)
+!	     write(*,*) 'zfire bco is (sum of all levels):', sum(zfire(il,:,ibco))
+!	 end if
+!      end do
+!    !!!
 	     	     
     do l = 1,ilev
       do il = il1,il2
@@ -399,13 +399,13 @@ subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, zair, &
       end do
     end do
 
-    !!! DEBUGGING
-      do il = il1,il2
-         if (zfire(il,ilev,ibco)>0.) then
-	    write(*,*) 'xemis bco after (sum of all levels)', sum(xemis(il,:,ibco))
-	 end if
-     end do    
-   !!! 
+!    !!! DEBUGGING
+!      do il = il1,il2
+!         if (zfire(il,ilev,ibco)>0.) then
+!	    write(*,*) 'xemis bco after (sum of all levels)', sum(xemis(il,:,ibco))
+!	 end if
+!     end do    
+!   !!! 
      
   ! injection height from FBBC
   else 

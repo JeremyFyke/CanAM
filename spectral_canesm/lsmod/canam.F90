@@ -1971,13 +1971,13 @@ program canam
         call coupler_in(gtpat8,sicpak8,sicnpak8,snopat8,fcoopak8, &
                         int(ijpak,kind=8),int(lon1,kind=8), &
                         int(ilat,kind=8),int(nlat,kind=8))
-!       
-        sicpak=sicpak8
-        sicnpak=sicnpak8
+!
+        sicpak(1:ijpakx) = sicpak8(1:ijpakx)
+        sicnpak(1:ijpakx) = sicnpak8(1:ijpakx)
         gtpat(1:ijpakx,iowat)=gtpat8(1:ijpakx)
         snopat(1:ijpakx,iosic)=snopat8(1:ijpakx)
         if (agcm_options%biogeochem) then
-           fcoopak=fcoopak8
+           fcoopak(1:ijpakx) = fcoopak8(1:ijpakx)
         else
            fcoopak = 0.0d0
         end if
@@ -3366,7 +3366,7 @@ program canam
                           int(ntrac,kind=8),int(ijpak,kind=8), &
                           int(lon1,kind=8),int(ilat,kind=8),int(nlat,kind=8),int(nlatx,kind=8), &
                           int(mynode,kind=4),int(khem,kind=8),int(k,kind=8),int(ico2,kind=8))
-        
+
         call cpu_time(secm4)
         if (mynode==0) then
           write(6,6014) kount,(secm4-secm3)*1000

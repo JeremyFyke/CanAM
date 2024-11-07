@@ -34,43 +34,35 @@ subroutine oequip2 (ilg,ilev,neqp,ilevi,il1,il2,achpa,atemp)
   !==================================================================
   integer :: l !< Variable description\f$[units]\f$
   integer :: il !< Variable description\f$[units]\f$
-  real*8 :: temp
+  real(kind=8) :: temp
+  real(kind=8) :: fac1
+  real(kind=8) :: fac2
+  real(kind=8), dimension(neqp) :: achpa8
   real, parameter :: r4limit = huge(1.0)
   !-----------------------------------------------------------------------
   !
   do l = ilevi,ilev
     do il = il1,il2
-      temp = atemp(il,l)
-      achpa(il,l,1) = temp * &
-                      1.0093e-01 * exp (3120. * (1./temp - 1./298.))
-      achpa(il,l,2) = temp * &
-                      1.7158e-03 * exp (5210. * (1./temp - 1./298.))
-      achpa(il,l,3) = temp * &
-                      1.0295e-10 * exp (6330. * (1./temp - 1./298.))
-      achpa(il,l,4) = temp * &
-                      2.5520e-03 * exp (2423. * (1./temp - 1./298.))
-      achpa(il,l,5) = temp * &
-                      1.0973e-09 * exp (1510. * (1./temp - 1./298.))
-      achpa(il,l,6) = temp * &
-                      7.9595e+03 * exp (6600. * (1./temp - 1./298.))
-      achpa(il,l,7) = temp * &
-                      9.4366e-04 * exp (2560. * (1./temp - 1./298.))
-      achpa(il,l,8) = temp * &
-                      206.032e+03 * exp (29.1657 * (298./temp - 1.) &
-                      + 16.8322 * (1. + log (298./temp) &
-                      - 298./temp) )
-      achpa(il,l,9) = min(temp * &
-                      8.44851e+09 * exp (34.8536 * (298./temp - 1.) &
-                      - 5.3930 * (1. + log (298./temp) &
-                      - 298./temp)), r4limit)
-      achpa(il,l,10) = temp * &
-                       161.675e+03 * exp (30.2355 * (298./temp - 1.) &
-                       + 19.9083 * (1. + log (298./temp) &
-                       - 298./temp) )
-      achpa(il,l,11) = 4.4e+11 * exp ( - 4131. / temp)
-      achpa(il,l,12) = 2.6e+03 * exp ( - 966.  / temp)
-      achpa(il,l,13)  = 8.0e+04 &
-                        * exp ( - 3650. * (1. / temp - 1. / 298.) )
+      temp = real(atemp(il,l), kind=8)
+      fac1 = (1.d0 / temp - 1.d0 / 298.d0)
+      fac2 = (1.d0 + log (298.d0 / temp) - 298.d0 / temp)
+      achpa8(1)  = temp * 1.0093d-01 * exp (3120.d0 * fac1)
+      achpa8(2)  = temp * 1.7158d-03 * exp (5210.d0 * fac1)
+      achpa8(3)  = temp * 1.0295d-10 * exp (6330.d0 * fac1)
+      achpa8(4)  = temp * 2.5520d-03 * exp (2423.d0 * fac1)
+      achpa8(5)  = temp * 1.0973d-09 * exp (1510.d0 * fac1)
+      achpa8(6)  = temp * 7.9595d+03 * exp (6600.d0 * fac1)
+      achpa8(7)  = temp * 9.4366d-04 * exp (2560.d0 * fac1)
+      achpa8(8)  = temp * 206.032d+03 * exp (29.1657d0 * 298.d0 * fac1 + &
+                   16.8322d0 * fac2)
+      achpa8(9)  = temp * 8.44851d+09 * exp (34.8536d0 * 298.d0 * fac1 - &
+                  5.3930d0 * fac2)
+      achpa8(10) = temp * 161.675d+03 * exp (30.2355d0 * 298.d0 * fac1 + &
+                  19.9083d0 * fac2)
+      achpa8(11) = 4.4d+11 * exp ( - 4131.d0 / temp)
+      achpa8(12) = 2.6d+03 * exp ( - 966.d0  / temp)
+      achpa8(13) = 8.0d+04 * exp ( - 3650.d0 * fac1)
+      achpa(il,l,1:13) = real(min(achpa8(1:13), r4limit), kind=4)
     end do
   end do ! loop 100
   !

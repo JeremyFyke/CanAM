@@ -516,10 +516,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     ! FLAG: Should isolate variables needed for Ncycle into if-block.
   
     clr%maxAnnualActLyrROT = pa%maxAnnActLyrrot       !< real, dimension(:,:) : Active layer depth maximum over the e-folding period specified by parameter eftime (m). 
-    vrot%anndefct          = pa%anndefctrow           !< real, dimension(:) : 
-    vrot%annpcp            = pa%annpcprow             !< real, dimension(:) : 
-    vrot%aridity           = pa%aridityrow            !< real, dimension(:) : 
-    vrot%annsrpls          = pa%annsrplsrow           !< real, dimension(:) : 
     vrot%bnf_ant           = pa%bnf_antrot            !< real, dimension(:,:) :
     vrot%bnf_nat           = pa%bnf_natrot            !< real, dimension(:,:) :
     vrot%gleafmas_ns       = pa%gleafmas_nsrot        !< real, dimension(:,:,:) :
@@ -533,10 +529,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     vrot%soilcmas          = pa%soilcmasrot           !< real, dimension(:,:,:,:) : 
     vrot%stemmass_ns       = pa%stemmass_nsrot        !< real, dimension(:,:,:) :
     vrot%stemmass_s        = pa%stemmass_srot         !< real, dimension(:,:,:) :
-    vrot%defctmon          = pa%defctmonrow           !< real, dimension(:) : 
     vrot%dmoss             = pa%dmossrot              !< real, dimension(:,:) : 
-    vrot%dry_season_length = pa%dryseason_lenrow      !< real, dimension(:) : 
-    vrot%gdd5              = pa%gdd5row               !< real, dimension(:) : 
     vrot%colddays_harvest (il1:il2,:) = nint(pa%colddays_harvrot(il1:il2,:))!< integer, dimension(:,:) :
     vrot%colddays_leaffall(il1:il2,:) = nint(pa%colddays_lfalrot(il1:il2,:))!< integer, dimension(:,:) :
     vrot%flhrloss_ns       = pa%flhrloss_nsrot        !< real, dimension(:,:,:) :
@@ -555,9 +548,29 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     vrot%soilnmas          = pa%soilnmasrot           !< real, dimension(:,:,:) :
     vrot%nstemmass_ns      = pa%nstemmass_nsrot       !< real, dimension(:,:,:) :
     vrot%nstemmass_s       = pa%nstemmass_srot        !< real, dimension(:,:,:) :
-    vrot%srplsmon          = pa%srplsmonrow           !< real, dimension(:) : 
-    vrot%tcoldm            = pa%tcoldmrow             !< real, dimension(:) : 
-    vrot%twarmm            = pa%twarmmrow             !< real, dimension(:) :
+    if (c_switch%PFTCompetition) then
+       vrot%anndefct          = pa%anndefctrow           !< real, dimension(:) :
+       vrot%annpcp            = pa%annpcprow             !< real, dimension(:) :
+       vrot%aridity           = pa%aridityrow            !< real, dimension(:) :
+       vrot%annsrpls          = pa%annsrplsrow           !< real, dimension(:) :
+       vrot%defctmon          = pa%defctmonrow           !< real, dimension(:) :
+       vrot%dry_season_length = pa%dryseason_lenrow      !< real, dimension(:) :
+       vrot%gdd5              = pa%gdd5row               !< real, dimension(:) :
+       vrot%srplsmon          = pa%srplsmonrow           !< real, dimension(:) :
+       vrot%tcoldm            = pa%tcoldmrow             !< real, dimension(:) :
+       vrot%twarmm            = pa%twarmmrow             !< real, dimension(:) :
+    else
+       vrot%anndefct          = 0.0
+       vrot%annpcp            = 0.0
+       vrot%aridity           = 0.0
+       vrot%annsrpls          = 0.0
+       vrot%defctmon          = 0.0
+       vrot%dry_season_length = 0.0
+       vrot%gdd5              = 0.0
+       vrot%srplsmon          = 0.0
+       vrot%tcoldm            = 0.0
+       vrot%twarmm            = 0.0
+    end if
     ! Set ipeatland to "0" for online CLASSIC
 !    vrot%ipeatland(il1:il2,:) = nint(pa%ipeatlandrot(il1:il2,:))    !< integer, dimension(:,:) :
     vrot%ipeatland(il1:il2,:) = 0
@@ -871,10 +884,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     ! Variables in CLASSIC restart file:
   
     pa%maxAnnActLyrrot      = clr%maxAnnualActLyrROT
-    pa%anndefctrow          = vrot%anndefct
-    pa%annpcprow            = vrot%annpcp
-    pa%aridityrow           = vrot%aridity
-    pa%annsrplsrow          = vrot%annsrpls
     pa%bnf_antrot           = vrot%bnf_ant
     pa%bnf_natrot           = vrot%bnf_nat
     pa%gleafmas_nsrot       = vrot%gleafmas_ns
@@ -888,10 +897,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     pa%soilcmasrot          = vrot%soilcmas
     pa%stemmass_nsrot       = vrot%stemmass_ns
     pa%stemmass_srot        = vrot%stemmass_s
-    pa%defctmonrow          = vrot%defctmon
     pa%dmossrot             = vrot%dmoss
-    pa%dryseason_lenrow     = vrot%dry_season_length
-    pa%gdd5row              = vrot%gdd5
     pa%colddays_harvrot     = vrot%colddays_harvest
     pa%colddays_lfalrot     = vrot%colddays_leaffall
     pa%flhrloss_nsrot       = vrot%flhrloss_ns
@@ -910,9 +916,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     pa%soilnmasrot          = vrot%soilnmas
     pa%nstemmass_nsrot      = vrot%nstemmass_ns
     pa%nstemmass_srot       = vrot%nstemmass_s
-    pa%srplsmonrow          = vrot%srplsmon
-    pa%tcoldmrow            = vrot%tcoldm
-    pa%twarmmrow            = vrot%twarmm
     pa%tracBLeafMassrot     = tracer%BLeafMassrot
     pa%tracGLeafMassrot     = tracer%GLeafMassrot
     pa%tracLitrMassrot      = tracer%LitrMassrot
@@ -921,7 +924,19 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     pa%tracRootMassrot      = tracer%RootMassrot
     pa%tracSoilCMassrot     = tracer%SoilCMassrot
     pa%tracStemMassrot      = tracer%StemMassrot
-  
+    pa%anndefctrow          = vrot%anndefct
+    if (c_switch%PFTCompetition) then
+       pa%annpcprow            = vrot%annpcp
+       pa%aridityrow           = vrot%aridity
+       pa%annsrplsrow          = vrot%annsrpls
+       pa%defctmonrow          = vrot%defctmon
+       pa%dryseason_lenrow     = vrot%dry_season_length
+       pa%gdd5row              = vrot%gdd5
+       pa%srplsmonrow          = vrot%srplsmon
+       pa%tcoldmrow            = vrot%tcoldm
+       pa%twarmmrow            = vrot%twarmm
+    end if
+
     ! Scatter out accumulated variables for CTEM. FLAG: these are not done in CLASSIC.
     ! FLAG: old variables commented out and new ones need to be defined in phys_arrays.
   

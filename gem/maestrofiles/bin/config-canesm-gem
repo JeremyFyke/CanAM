@@ -33,7 +33,7 @@ function setup_maestro_suite(){
     pushd ${maestro_dest_dir} >> /dev/null
     mkdir -p logs sequencing listings hub
     export SEQ_EXP_HOME=${PWD}
-    makelinks -f -d $HOME/.suites/.default_links
+    makelinks -f -e ${CANESM_RUNID} -d $HOME/.suites/.default_links
     ln -s ${maestro_dest_dir} ${suite_dir}/${CANESM_RUNID}
     popd >> /dev/null
 }

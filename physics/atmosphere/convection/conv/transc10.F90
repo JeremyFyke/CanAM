@@ -812,6 +812,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,          
   
   dqdt(1:ilgg, 1:ilev)        = dqdtg(1:ilgg, 1:ilev)
   dtdt(1:ilgg, 1:ilev)        = dtdtg(1:ilgg, 1:ilev)
+  xsnk(:, :) = 0.0
   do n = 1, ntra_phs
      nn = itx_phs(n) 
      dxdt(1:ilgg, 1:ilev, nn) = dxdtg(1:ilgg, 1:ilev, n)

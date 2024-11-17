@@ -64,6 +64,8 @@ real :: ap_gwd_fcrit      ! critical inverse Froude number (gwdfl17) \f$[unitles
 real :: ap_gwd_gphil      ! topographic sharpness parameter  (gwdfl17) \f$[]\f$
 real :: ap_gwd_cdblk2d    ! bulk drag coefficients for the 2D components of the sub-grid orography (gwdfl17) \f$[]\f$
 real :: ap_gwd_cdblk3d    ! bulk drag coefficients for the 3D components of the sub-grid orography (gwdfl17) \f$[]\f$
+real :: ap_gwd_qvcrit     ! critical wind speed that the excess velocity drag does not allow to surpass 
+real :: ap_gwd_mam_qvcrit ! critical wind speed that the excess velocity drag does not allow to surpass in MAM mode/spin-up 
 
 !--- Vertical diffusion
 real :: ap_vrtdf_rkxmin         ! background vertical diffusivity of tracers (vrtdf22) \f$[m s^{-2}]\f$
@@ -148,7 +150,9 @@ namelist /adjustable_parm/ ap_uicefac,              &
                            ap_aero_cuscale,         &
                            ap_vrtdftke_c0,          &          
                            ap_vrtdftke_an2min,      &     
-                           ap_vrtdftke_tkefmin    
+                           ap_vrtdftke_tkefmin,     & 
+                           ap_gwd_qvcrit,           &
+                           ap_gwd_mam_qvcrit    
 
 namelist /phys_debug/ print_phys_checksums
 

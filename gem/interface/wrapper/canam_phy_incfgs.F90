@@ -13,7 +13,8 @@
     use em_scenarios_defs, only: ivtau
     use clib_itf_mod,      only: clib_toupper
     use phy_restart_mod,   only: phy_restart_fields, num_phy_restart_fields
-      
+    use classicParams,     only : ctem_options => c_switch
+
     implicit none
     type(inputio_t), intent(inout) :: inputobj
     integer, intent(inout) :: nbvar_input

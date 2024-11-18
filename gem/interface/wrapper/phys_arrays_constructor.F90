@@ -18,6 +18,7 @@
     use rdmod,           only : nbs, nbl
     use chem_params_mod, only : levssad, nlvarc, nchdg, nlso4, nsfcem, nvdep, nwflx, nchl
     use em_scenarios_defs, only : ivtau
+    use classicParams,   only : ctem_options => c_switch
 
     implicit none
     type(phys_arrays_type), intent(inout) :: pa

@@ -583,12 +583,14 @@ IF_BLOCK(PHY_INVARIANTS)
 IF_BLOCK(options%agcm_classic)
   MKARR3DN(wetsrot,          wetspat,              ILG,NTLD,NSLOPES      , WETS, Slope based wetland fraction for % slopes .025 .05 .10 .15 .20 .25 .30 .35 [fraction]  ,  p, 1, 3, )
   MKARR2DN(lightrow,         lightpak,             ILG,12                , LGT1, Total lightning [flashes/{m2-yr}]                                                      ,  p, 1, 0, IN=LGT1)
-  MKARR1DN(soilphrow,        soilphpak,            ILG                   , SOPH, Soil Ph [unitless]                                                                     ,  p, 1, 0, )
   MKARR1DN(popdrow,          popdpak,              ILG                   , POPD, Population density [people/km2]                                                        ,  p, 1, 0, )
-  MKARR1DN(nferrow,          nferpak,              ILG                   , NFER, Nitrogen fertilizer [g N/{m2-yr}]                                                      ,  p, 0, 0, )
-  MKARR1DN(ndeprow,          ndeppak,              ILG                   , NDEP, Nitrogen deposition [g N/{m2-yr}]                                                      ,  p, 0, 0, )
+  IF_BLOCK(ctem_options%Ncycle_on)
+  MKARR1DN(soilphrow,        soilphpak,            ILG                   , SOPH, Soil Ph [unitless]                                                                     ,  p, 1, 0, )
+  MKARR1DN(nferrow,          nferpak,              ILG                   , NFER, Nitrogen fertilizer [g N/{m2-yr}]                                                      ,  p, 1, 0, )
+  MKARR1DN(ndeprow,          ndeppak,              ILG                   , NDEP, Nitrogen deposition [g N/{m2-yr}]                                                      ,  p, 1, 0, )
+  IF_BLOCK_END
 IF_BLOCK_ELSE
-  MKARR2DN(drnrot,           drnpat,               ILG,NTLD              ,  DRN, Tiled {land only} drainage factor for CLASS. NOTE that this is currently overwritten by,  p, 1, 3, )
+!  MKARR2DN(drnrot,           drnpat,               ILG,NTLD              ,  DRN, Tiled {land only} drainage factor for CLASS. NOTE that this is currently overwritten by,  p, 1, 3, )
   MKARR1DN(wetfrow,          wetfpak,              ILG                   , WETF, Specified wetland fraction read from file [fraction]                                   ,  v, 0, 0, )
   MKARR1DN(wetsrow,          wetspak,              ILG                   , WETS, Specified slope-based max. wetland fraction fromm which dynamic wetland fraction is ca ,  p, 1, 3, )
   MKARR1DN(lghtrow,          lghtpak,              ILG                   , LGHT, Total lightning [flashes/{m2-yr}]                                                      ,  p, 1, 0, IN=LGT1)
@@ -746,11 +748,14 @@ IF_BLOCK(options%agcm_classic)
   MKARR3DN(lmaxtrow,         lmaxtpak,             ILG,NTLD,ICTEM        , LMXT, Previous year green leaf C mass [KgC/m2]                                               ,  p, 0, 0, )
   MKARR3DN(smaxtrow,         smaxtpak,             ILG,NTLD,ICTEM        , SMXT, Previous year stem leaf C mass [KgC/m2]                                                ,  p, 0, 0, )
   MKARR3DN(rmaxtrow,         rmaxtpak,             ILG,NTLD,ICTEM        , RMXT, Previous year root leaf C mass [KgC/m2]                                                ,  p, 0, 0, )
-  MKARR3DN(nvgbiomas_vegrow, nvgbiomas_vegpak,     ILG,NTLD,ICTEM        , NVGB, N vegetation biomass for individual PFTs [N/m^2 day]                                   ,  p, 0, 0, )
   MKARR2DN(pddrow,           pddpak,               ILG,NTLD              ,  PDD, Peatland degree days above 0 deg C [dimensionless]                                     ,  p, 0, 0, )
   MKARR2DN(actLyrThisYrROT,  actLyrThisYrpat,      ILG,NTLD              , ACLY, Active layer depth maximum starting from summer solstice for the present year [m]      ,  p, 0, 0, )
   MKARR2DN(lucemcomrow,      lucemcompak,          ILG,NTLD              , LUCE, land use change related combustion emission losses[mu mol CO2 m^-2 s^-1]               ,  p, 0, 0, )
   MKARR3DN(nppvegrot,        nppvetpat,            ILG,NTLD,ICTEM        , NPPV, NPP for individual PFTs[mu mol CO2 m^-2 s^-1]                                          ,  p, 0, 0, )
+ IF_BLOCK(ctem_options%Ncycle_on)
+  MKARR3DN(nvgbiomas_vegrow, nvgbiomas_vegpak,     ILG,NTLD,ICTEM        , NVGB, N vegetation biomass for individual PFTs [N/m^2 day]                                   ,  p, 0, 0, )
+ IF_BLOCK_END
+
 IF_BLOCK_ELSE
   MKARR3DN(ancgrtl,          ancgptl,              ILG,NTLD,ICTEM        , ANCG, Daily accumulated net photosynthesis rate for CTEM PFTs over canopy over ground sub-ar ,  p, 0, 0, )
   MKARR3DN(ancsrtl,          ancsptl,              ILG,NTLD,ICTEM        , ANCS, Daily accumulated net photosynthesis rate for CTEM PFTs over canopy over snow sub-area ,  p, 0, 0, )
@@ -811,7 +816,7 @@ IF_BLOCK(options%agcm_classic)
   MKARR2DN(tracMossCMassrot, tracerMossCMasspat,   ILG,NTLD              , TMOS, Tracer for moss C mass [KgC/m2]                                                        ,  p, 1, 2, )
   MKARR3DN(tracRootMassrot,  tracerRootMasspat,    ILG,NTLD,ICTEM        , TRTM, Tracer for root mass [KgC/m2]                                                          ,  p, 1, 2, )
   MKARR3DN(tracStemMassrot,  tracerStemMasspat,    ILG,NTLD,ICTEM        , TSTM, Tracer for stem mass [KgC/m2]                                                          ,  p, 1, 2, )
- IF_BLOCK(.not. options%use_gem) ! The conditional really needed here is (classic_options%PFTCompetition)
+ IF_BLOCK(ctem_options%PFTCompetition)
   MKARR1DN(anndefctrow,      anndefctpak,          ILG                   , ADFC, Annual water deficit - PFT competition variable [mm]                                   ,  p, 1, 2, )
   MKARR1DN(annpcprow,        annpcppak,            ILG                   , APCP, Annual precipitation - PFT competition variable [mm]                                   ,  p, 1, 2, )
   MKARR1DN(aridityrow,       ariditypak,           ILG                   , ARID, Aridity index - ratio of PE to PCP - PFT competition variable [dimensionless]          ,  p, 1, 2, )
@@ -893,15 +898,15 @@ IF_BLOCK_END
   MKARR1DN(cfnlrow,          cfnlpak,              ILG                   , CFNL, Grid-averaged leaf net primary productivity [u-mol CO2/m2.s]                           ,  p, 0, 0, )
   MKARR1DN(cfnsrow,          cfnspak,              ILG                   , CFNS, Grid-averaged stem net primary productivity [u-mol CO2/m2.s]                           ,  p, 0, 0, )
   MKARR1DN(cfnrrow,          cfnrpak,              ILG                   , CFNR, Grid-averaged root net primary productivity [u-mol CO2/m2.s]                           ,  p, 0, 0, )
-!     Vivek's comments
-!     the following two variables are now obsolete can can be removed
   MKARR1DN(ch4hrow,          ch4hpak,              ILG                   , CH4H, Grid-averaged wetland methane emissions based on heterotrophic respiration using speci ,  p, 0, 0, )
-  MKARR1DN(ch4nrow,          ch4npak,              ILG                   , CH4N, Grid-averaged wetland methane emissions based on net primary productivity using specif ,  p, 0, 0, )
   MKARR1DN(wfrarow,          wfrapak,              ILG                   , WFRA, Dynamically simulated wetland fraction [fraction]                                      ,  p, 0, 0, )
   MKARR1DN(cw1drow,          cw1dpak,              ILG                   , CW1D, Grid-averaged wetland methane emissions based on heterotrophic respiration [u-mol CH4- ,  p, 0, 0, )
-  MKARR1DN(cw2drow,          cw2dpak,              ILG                   , CW2D, Grid-averaged wetland methane emissions based on net primary productivity [u-mol CH4-C ,  p, 0, 0, )
   MKARR1DN(fcolrow,          fcolpak,              ILG                   , FCOL, Grid-averaged net land to atmos CO2 flux [mol CO2-C/m2.s]                              ,  p, 0, 0, )
   MKARR2DN(curfrow,          curfpak,              ILG,ICTEM             , CURF, Current fractional coverage of CTEM PFts [fraction]                                    ,  p, 0, 0, )
+IF_BLOCK(.not. options%agcm_classic)
+  MKARR1DN(ch4nrow,          ch4npak,              ILG                   , CH4N, Grid-averaged wetland methane emissions based on net primary productivity using specif ,  p, 0, 0, )
+  MKARR1DN(cw2drow,          cw2dpak,              ILG                   , CW2D, Grid-averaged wetland methane emissions based on net primary productivity [u-mol CH4-C ,  p, 0, 0, )
+IF_BLOCK_END
 !
 !     additional ctem related cmip6 output
 !
@@ -922,10 +927,10 @@ IF_BLOCK_END
   MKARR1DN(c4pfrow,          c4pfpak,              ILG                   , C4PF, Fractional coverage of all C4 PFTs [fraction]                                          ,  p, 0, 0, )
   MKARR1DN(clndrow,          clndpak,              ILG                   , CLND, Total carbon over land {live vegetation + dead organic matter} [KgC/m2]                ,  p, 0, 0, )
 
-  ! additional variables added by Vivek/Luke after Ed's changes --------\
   MKARR1DN(cprdrow,          cprdpak,              ILG                   , CPRD, Carbon Mass in Products of Land-Use Change [KgC/m2]                                    ,  p, 0, 0, )
   MKARR1DN(cfpdrow,          cfpdpak,              ILG                   , CFPD, Decomposition out of Product Pools to CO2 in Atmosphere as Carbon Mass Flux [u-mol CO2/m2.s] ,  p, 0, 0, )
 
+  IF_BLOCK(ctem_options%Ncycle_on)
   MKARR1DN(nnh4row,          nnh4pak,              ILG                   , NNH4, N mass in ammonium pool [kgN/m2]                                    ,  p, 0, 0, )
   MKARR1DN(nno3row,          nno3pak,              ILG                   , NNO3, N mass in nitrate pool [kgN/m2]                                    ,  p, 0, 0, )
   MKARR1DN(nvegrow,          nvegpak,              ILG                   , NVEG, N mass in vegetation pool [kgN/m2]                                    ,  p, 0, 0, )
@@ -945,11 +950,10 @@ IF_BLOCK_END
   MKARR1DN(nfuprow,          nfuppak,              ILG                   , NFUP, Total Plant Nitrogen Uptake Sum of Ammonium and Nitrate Irrespective of the Source of Nitrogen  [kgN/m2/s]                                    ,  p, 0, 0, )
   MKARR1DN(nfvsrow,          nfvspak,              ILG                   , NFVS, Total Nitrogen Mass Flux from Vegetation Directly to Soil  [kgN/m2/s]                                    ,  p, 0, 0, )
   MKARR1DN(nf2orow,          nf2opak,              ILG                   , NF2O, Total Land N2O Flux  [kgN/m2/s]                                    ,  p, 0, 0, )
+  IF_BLOCK_END
   MKARR1DN(maxAnnualActLyrrow, maxAnnualActLyrpak, ILG                   , MALD, Max annual active layer depth in an efold sense  [m]                                    ,  p, 0, 0, )
   MKARR1DN(vmaxrow,          vmaxpak,              ILG                   , VMAX, VCMAX  [mol co2/m2/s]                                    ,  p, 0, 0, )
   MKARR1DN(smfcrow,          smfcpak,              ILG                   , SMFC, Soil moisture scalar on photosyntehsis [unitless]                                    ,  p, 0, 0, )
-
-  ! --------------------------------------------------------------------- /
 !
 ! instantaneous output (used for subdaily output)
 !

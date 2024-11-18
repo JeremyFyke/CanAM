@@ -185,20 +185,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   !real, dimension(ilgm) :: frainc !<
   !real, dimension(ilgm) :: fsnowc !<
   !
-  !==================================================================
-  !
-  !     * CMIP output variables.
-  !
-  ! FLAG: need to map ...
-  !real :: cvglgat(ilgm) !< Grid-averaged vegetation biomass in leaves
-  !real :: cvgsgat(ilgm) !< Grid-averaged vegetation biomass in stem
-  !real :: cvgrgat(ilgm) !< Grid-averaged vegetation in root
-  !real :: cfnlgat(ilgm) !< Grid averaged leaf npp
-  !real :: cfnsgat(ilgm) !< Grid averaged stem npp
-  !real :: cfnrgat(ilgm) !< Grid averaged root npp
-  !real :: ch4ngat(ilgm) !< Grid-averaged wetland methane emissions based on npp using specified wetlands
-  !real :: cw2dgat(ilgm) !< Grid-averaged wetland methane emissions based on npp
-  
+
   real :: fcolgat(ilgm)
   
   ! =================================================================================
@@ -677,8 +664,14 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     !< Here we read in soil ph for classic if N cycle is active
     if (c_switch%Ncycle_on) then
       do m=1,ntld
-        vrot%soilpH(il1:il2,m)=pa%soilpHrow(il1:il2)
+        vrot%soilpH  (il1:il2,m) = pa%soilpHrow(il1:il2)
+        vrot%nfertil (il1:il2,m) = pa%nferrow(il1:il2) !< nitrogen fertilizer \f$(g N m^{-2} cropland yr^{-1}\f$
+        vrot%ndeposit(il1:il2,m) = pa%ndeprow(il1:il2) !< nitrogen deposition \f$(g N m^{-2} yr^{-1}\f$
       end do
+    else
+      vrot%soilpH  (:, :) = 0.0
+      vrot%nfertil (:, :) = 0.0
+      vrot%ndeposit(:, :) = 0.0
     end if
 
     !-----------------------------------------------------------------------
@@ -690,8 +683,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     ! Tiled versions are required by CLASSIC.
     do m=1,ntld
       vrot%popdin (il1:il2,m) = pa%popdrow(il1:il2)  !< population density \f$(people / km^2)\f$
-      vrot%nfertil (il1:il2,m) = pa%nferrow(il1:il2) !< nitrogen fertilizer \f$(g N m^{-2} cropland yr^{-1}\f$
-      vrot%ndeposit(il1:il2,m) = pa%ndeprow(il1:il2) !< nitrogen deposition \f$(g N m^{-2} yr^{-1}\f$
       vrot%co2conc(il1:il2,m) = co2row(il1:il2)      !< atmospheric CO2 concentration in ppm
     end do
 
@@ -759,7 +750,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       clr%fcanrot  = pa%fcanrot                    !< real, dimension(:,:,:) : 
       vrot%fcancmx = pa%fcancrot                   !< real, dimension(:,:,:) :
       vrot%pdd(il1:il2, :) = pa%pddrow(il1:il2, :) !< real, dimension(:) :
-      vrot%nvgbiomas_veg = pa%nvgbiomas_vegrow
       vrot%lucemcom = pa%lucemcomrow
       clr%actLyrThisYrROT(il1:il2, :) = pa%actLyrThisYrROT(il1:il2, :)
     end if
@@ -884,10 +874,12 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     pa%lmaxtrow   = vrot%lmaxt
     pa%smaxtrow   = vrot%smaxt
     pa%rmaxtrow   = vrot%rmaxt
-    pa%nvgbiomas_vegrow = vrot%nvgbiomas_veg
     pa%pddrow(il1:il2, :)   = vrot%pdd(il1:il2, :)
     pa%lucemcomrow = vrot%lucemcom
-    
+    if (c_switch%Ncycle_on) then
+       pa%nvgbiomas_vegrow = vrot%nvgbiomas_veg
+    end if
+
     ! Variables in CLASSIC restart file:
   
     pa%maxAnnActLyrrot      = clr%maxAnnualActLyrROT
@@ -1030,10 +1022,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   
     if (ncount == nday) then
 
-      ! FLAG: these need to be mapped.
-      !cfnlgat=0.  ; cfnsgat=0.  ; cfnrgat=0. ; ch4ngat=0.  ; cw2dgat=0. 
-      !
-         
       pa%cvegrow=0.  ; pa%cdebrow=0.  ; pa%chumrow=0.
       pa%clairow=0.
       pa%cvglrow=0.  ; pa%cvgsrow=0.  ; pa%cvgrrow=0.
@@ -1070,25 +1058,27 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       ! New vars added by Vivek/Luke after Ed's changes -- \
       pa%cprdrow=0.          !cProduct from LUC
       pa%cfpdrow=0.          !fProductDecomp from LUC
-      pa%nnh4row=0.
-      pa%nno3row=0.
-      pa%nvegrow=0.
-      pa%ndebrow=0.
-      pa%nhumrow=0.
-      pa%nvlerow=0.
-      pa%nvstrow=0.
-      pa%nvrorow=0.
-      pa%nfbnrow=0.
-      pa%nfderow=0.
-      pa%nfferow=0.
-      pa%nfgnrow=0.
-      pa%nfgfrow=0.
-      pa%nfgarow=0.
-      pa%nfnmrow=0.
-      pa%nfoxrow=0.
-      pa%nfuprow=0.
-      pa%nfvsrow=0.
-      pa%nf2orow=0.
+      if (c_switch%Ncycle_on) then
+         pa%nnh4row=0.
+         pa%nno3row=0.
+         pa%nvegrow=0.
+         pa%ndebrow=0.
+         pa%nhumrow=0.
+         pa%nvlerow=0.
+         pa%nvstrow=0.
+         pa%nvrorow=0.
+         pa%nfbnrow=0.
+         pa%nfderow=0.
+         pa%nfferow=0.
+         pa%nfgnrow=0.
+         pa%nfgfrow=0.
+         pa%nfgarow=0.
+         pa%nfnmrow=0.
+         pa%nfoxrow=0.
+         pa%nfuprow=0.
+         pa%nfvsrow=0.
+         pa%nf2orow=0.
+      end if
       pa%maxAnnualActLyrrow=0.
       pa%vmaxrow=0.
       pa%smfcrow=0.
@@ -1148,26 +1138,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
         pa%cfnsrow(ilk)=pa%cfnsrow(ilk)+vgat%nppstem(k)*fracland(k)*savectm ! Stem NPP flux
         pa%cfnrrow(ilk)=pa%cfnrrow(ilk)+vgat%npproot(k)*fracland(k)*savectm ! Root NPP flux
 
-        pa%nnh4row(ilk)=pa%nnh4row(ilk)+vgat%nMineralNH4(k)*fracland(k)
-        pa%nno3row(ilk)=pa%nno3row(ilk)+vgat%nMineralNO3(k)*fracland(k)
-        pa%nvegrow(ilk)=pa%nvegrow(ilk)+vgat%nVeg(k)*fracland(k)
-        pa%ndebrow(ilk)=pa%ndebrow(ilk)+vgat%nLitter(k)*fracland(k)
-        pa%nhumrow(ilk)=pa%nhumrow(ilk)+vgat%nSoil(k)*fracland(k)
-        pa%nvlerow(ilk)=pa%nvlerow(ilk)+vgat%nLeaf(k)*fracland(k)
-        pa%nvstrow(ilk)=pa%nvstrow(ilk)+vgat%nStem(k)*fracland(k)
-        pa%nvrorow(ilk)=pa%nvrorow(ilk)+vgat%nRoot(k)*fracland(k)
-
-        pa%nfbnrow(ilk)=pa%nfbnrow(ilk)+vgat%fBNF(k)*fracland(k)*savectm
-        pa%nfderow(ilk)=pa%nfderow(ilk)+vgat%fNdep(k)*fracland(k)*savectm
-        pa%nfferow(ilk)=pa%nfferow(ilk)+vgat%fNfert(k)*fracland(k)*savectm
-        pa%nfgnrow(ilk)=pa%nfgnrow(ilk)+vgat%fNgasNonFire(k)*fracland(k)*savectm
-        pa%nfgfrow(ilk)=pa%nfgfrow(ilk)+vgat%fNgasFire(k)*fracland(k)*savectm
-        pa%nfgarow(ilk)=pa%nfgarow(ilk)+vgat%fNgas(k)*fracland(k)*savectm
-        pa%nfnmrow(ilk)=pa%nfnmrow(ilk)+vgat%fNnetmin(k)*fracland(k)*savectm
-        pa%nfoxrow(ilk)=pa%nfoxrow(ilk)+vgat%fNOx(k)*fracland(k)*savectm
-        pa%nfuprow(ilk)=pa%nfuprow(ilk)+vgat%fNup(k)*fracland(k)*savectm
-        pa%nfvsrow(ilk)=pa%nfvsrow(ilk)+vgat%fNvegSoil(k)*fracland(k)*savectm
-        pa%nf2orow(ilk)=pa%nf2orow(ilk)+vgat%fN2o(k)*fracland(k)*savectm
         pa%maxAnnualActLyrrow(ilk)=pa%maxAnnualActLyrrow(ilk)+clg%maxAnnualActLyrGAT(k)*fracland(k)*savectm
         do l=1,ictem
           pa%vmaxrow(ilk)=pa%vmaxrow(ilk)+vgat%vcmax0(k,l)*fracland(k)*savectm*vgat%fcancmx(k,l)
@@ -1176,16 +1146,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
 
         ! ---------------------------------------------------/
 
-        ! gat variables need to be mapped
-        !pa%cvglrow(ilk)=pa%cvglrow(ilk)+cvglgat(k)*fracland(k)
-        !pa%cvgsrow(ilk)=pa%cvgsrow(ilk)+cvgsgat(k)*fracland(k)
-        !pa%cvgrrow(ilk)=pa%cvgrrow(ilk)+cvgrgat(k)*fracland(k)
-        !pa%cfnlrow(ilk)=pa%cfnlrow(ilk)+cfnlgat(k)*fracland(k)*savectm
-        !pa%cfnsrow(ilk)=pa%cfnsrow(ilk)+cfnsgat(k)*fracland(k)*savectm
-        !pa%cfnrrow(ilk)=pa%cfnrrow(ilk)+cfnrgat(k)*fracland(k)*savectm
-        !pa%ch4nrow(ilk)=pa%ch4nrow(ilk)+ch4ngat(k)*fracland(k)*savectm
-        !pa%cw2drow(ilk)=pa%cw2drow(ilk)+cw2dgat(k)*fracland(k)*savectm
-      
         pa%ch4hrow(ilk)=pa%ch4hrow(ilk)+vgat%ch4WetSpec(k)*fracland(k)*savectm
         pa%wfrarow(ilk)=pa%wfrarow(ilk)+vgat%wetfdyn(k)*fracland(k)*savectm
         pa%cw1drow(ilk)=pa%cw1drow(ilk)+vgat%ch4WetDyn(k)*fracland(k)*savectm
@@ -1207,6 +1167,32 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       
         pa%fcolrot(ilk, jlmos(k)) = fcolgat(k)
       end do
+      !
+      if (c_switch%Ncycle_on) then
+         do k=1,nml
+           ilk = ilmos(k)
+           pa%nnh4row(ilk)=pa%nnh4row(ilk)+vgat%nMineralNH4(k)*fracland(k)
+           pa%nno3row(ilk)=pa%nno3row(ilk)+vgat%nMineralNO3(k)*fracland(k)
+           pa%nvegrow(ilk)=pa%nvegrow(ilk)+vgat%nVeg(k)*fracland(k)
+           pa%ndebrow(ilk)=pa%ndebrow(ilk)+vgat%nLitter(k)*fracland(k)
+           pa%nhumrow(ilk)=pa%nhumrow(ilk)+vgat%nSoil(k)*fracland(k)
+           pa%nvlerow(ilk)=pa%nvlerow(ilk)+vgat%nLeaf(k)*fracland(k)
+           pa%nvstrow(ilk)=pa%nvstrow(ilk)+vgat%nStem(k)*fracland(k)
+           pa%nvrorow(ilk)=pa%nvrorow(ilk)+vgat%nRoot(k)*fracland(k)
+
+           pa%nfbnrow(ilk)=pa%nfbnrow(ilk)+vgat%fBNF(k)*fracland(k)*savectm
+           pa%nfderow(ilk)=pa%nfderow(ilk)+vgat%fNdep(k)*fracland(k)*savectm
+           pa%nfferow(ilk)=pa%nfferow(ilk)+vgat%fNfert(k)*fracland(k)*savectm
+           pa%nfgnrow(ilk)=pa%nfgnrow(ilk)+vgat%fNgasNonFire(k)*fracland(k)*savectm
+           pa%nfgfrow(ilk)=pa%nfgfrow(ilk)+vgat%fNgasFire(k)*fracland(k)*savectm
+           pa%nfgarow(ilk)=pa%nfgarow(ilk)+vgat%fNgas(k)*fracland(k)*savectm
+           pa%nfnmrow(ilk)=pa%nfnmrow(ilk)+vgat%fNnetmin(k)*fracland(k)*savectm
+           pa%nfoxrow(ilk)=pa%nfoxrow(ilk)+vgat%fNOx(k)*fracland(k)*savectm
+           pa%nfuprow(ilk)=pa%nfuprow(ilk)+vgat%fNup(k)*fracland(k)*savectm
+           pa%nfvsrow(ilk)=pa%nfvsrow(ilk)+vgat%fNvegSoil(k)*fracland(k)*savectm
+           pa%nf2orow(ilk)=pa%nf2orow(ilk)+vgat%fN2o(k)*fracland(k)*savectm
+         end do
+      end if
       !
       do l=1,ictem
         do k=1,nml

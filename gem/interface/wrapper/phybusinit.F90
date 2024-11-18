@@ -29,6 +29,7 @@
   use em_scenarios_defs, only : ivtau
   use tracers_defs_mod, only : tr_hzd, tr_massc, tr_min, tr_monot
   use phy_options,      only : cplocn_l
+  use classicParams,    only : ctem_options => c_switch
 
   implicit none
   integer, intent(in) :: ni, nk

@@ -43,11 +43,6 @@ if [ $agcm_diag_parallel -eq 1 ] ; then
   if [ $chunk_size -gt 12 ] ; then
     chunk_size=12
   fi
-
-  # Limit the chuck size to maximum of 3 months for the RCM because of large memory requirements.
-  if [[ "${CANAM_mode}" = "RCM" && $chunk_size -gt 3 ]] ; then
-     chunk_size=3
-  fi
 else
   chunk_size=1
 fi

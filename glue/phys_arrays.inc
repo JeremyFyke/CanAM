@@ -613,6 +613,7 @@ IF_BLOCK(options%agcm_classic)
   MKARR2DN(wetfrot,          wetfpat,              ILG,NTLD              , WETF, Specified wetland fraction [fraction]                                                  ,  v, 0, 0, )
   MKARR3DN(wetsrot,          wetspat,              ILG,NTLD,NSLOPES      , WETS, Slope based wetland fraction for % slopes .025 .05 .10 .15 .20 .25 .30 .35 [fraction]  ,  p, 1, 3, )
   MKARR2DN(lightrow,         lightpak,             ILG,12                , LGT1, Total lightning [flashes/{m2-yr}]                                                      ,  p, 1, 0, IN=LGT1)
+  MKARR1DN(soilphrow,        soilphpak,            ILG                   , SOPH, Soil Ph [unitless]                                                                     ,  p, 1, 0, )
   MKARR1DN(popdrow,          popdpak,              ILG                   , POPD, Population density [people/km2]                                                        ,  p, 1, 0, )
   MKARR1DN(nferrow,          nferpak,              ILG                   , NFER, Nitrogen fertilizer [g N/{m2-yr}]                                                      ,  p, 1, 0, )
   MKARR1DN(ndeprow,          ndeppak,              ILG                   , NDEP, Nitrogen deposition [g N/{m2-yr}]                                                      ,  p, 1, 0, )
@@ -947,6 +948,35 @@ IF_BLOCK_END
   MKARR1DN(c3pfrow,          c3pfpak,              ILG                   , C3PF, Fractional coverage of all C3 PFTs [fraction]                                          ,  p, 0, 0, )
   MKARR1DN(c4pfrow,          c4pfpak,              ILG                   , C4PF, Fractional coverage of all C4 PFTs [fraction]                                          ,  p, 0, 0, )
   MKARR1DN(clndrow,          clndpak,              ILG                   , CLND, Total carbon over land {live vegetation + dead organic matter} [KgC/m2]                ,  p, 0, 0, )
+
+  ! additional variables added by Vivek/Luke after Ed's changes --------\
+  MKARR1DN(cprdrow,          cprdpak,              ILG                   , CPRD, Carbon Mass in Products of Land-Use Change [KgC/m2]                                    ,  p, 0, 0, )
+  MKARR1DN(cfpdrow,          cfpdpak,              ILG                   , CFPD, Decomposition out of Product Pools to CO2 in Atmosphere as Carbon Mass Flux [u-mol CO2/m2.s] ,  p, 0, 0, )
+
+  MKARR1DN(nnh4row,          nnh4pak,              ILG                   , NNH4, N mass in ammonium pool [kgN/m2]                                    ,  p, 0, 0, )
+  MKARR1DN(nno3row,          nno3pak,              ILG                   , NNO3, N mass in nitrate pool [kgN/m2]                                    ,  p, 0, 0, )
+  MKARR1DN(nvegrow,          nvegpak,              ILG                   , NVEG, N mass in vegetation pool [kgN/m2]                                    ,  p, 0, 0, )
+  MKARR1DN(ndebrow,          ndebpak,              ILG                   , NDEB, N mass in litter pool [kgN/m2]                                    ,  p, 0, 0, )
+  MKARR1DN(nhumrow,          nhumpak,              ILG                   , NHUM, N mass in soil pool [kgN/m2]                                    ,  p, 0, 0, )
+  MKARR1DN(nvlerow,          nvlepak,              ILG                   , NVLE, N mass in leaf pool [kgN/m2]                                    ,  p, 0, 0, )
+  MKARR1DN(nvstrow,          nvstpak,              ILG                   , NVST, N mass in stem pool [kgN/m2]                                    ,  p, 0, 0, )
+  MKARR1DN(nvrorow,          nvropak,              ILG                   , NVRO, N mass in root pool [kgN/m2]                                    ,  p, 0, 0, )
+  MKARR1DN(nfbnrow,          nfbnpak,              ILG                   , NFBN, Biological Nitrogen Fixation  [kgN/m2/s]                                    ,  p, 0, 0, )
+  MKARR1DN(nfderow,          nfdepak,              ILG                   , NFDE, Dry and Wet Deposition of Reactive Nitrogen onto Land  [kgN/m2/s]                                    ,  p, 0, 0, )
+  MKARR1DN(nfferow,          nffepak,              ILG                   , NFFE, Total Nitrogen Added for Cropland Fertilisation Artificial and Manure  [kgN/m2/s]                                    ,  p, 0, 0, )
+  MKARR1DN(nfgnrow,          nfgnpak,              ILG                   , NFGN, Total Nitrogen Lost to the Atmosphere Including NHx NOx N2O N2 from All Processes Except Fire  [kgN/m2/s]                                    ,  p, 0, 0, )
+  MKARR1DN(nfgfrow,          nfgfpak,              ILG                   , NFGF, Total Nitrogen Lost to the Atmosphere Including NHx NOx N2O N2 from Fire  [kgN/m2/s]                                    ,  p, 0, 0, )
+  MKARR1DN(nfgarow,          nfgapak,              ILG                   , NFGA, Total Nitrogen Lost to the Atmosphere Sum of NHx NOx N2O N2  [kgN/m2/s]                                    ,  p, 0, 0, )
+  MKARR1DN(nfnmrow,          nfnmpak,              ILG                   , NFNM, Net Nitrogen Release from Soil and Litter as the Outcome of Nitrogen Immobilisation and Gross Mineralisation  [kgN/m2/s]                                    ,  p, 0, 0, )
+  MKARR1DN(nfoxrow,          nfoxpak,              ILG                   , NFOX, Total Land NOx Flux  [kgN/m2/s]                                    ,  p, 0, 0, )
+  MKARR1DN(nfuprow,          nfuppak,              ILG                   , NFUP, Total Plant Nitrogen Uptake Sum of Ammonium and Nitrate Irrespective of the Source of Nitrogen  [kgN/m2/s]                                    ,  p, 0, 0, )
+  MKARR1DN(nfvsrow,          nfvspak,              ILG                   , NFVS, Total Nitrogen Mass Flux from Vegetation Directly to Soil  [kgN/m2/s]                                    ,  p, 0, 0, )
+  MKARR1DN(nf2orow,          nf2opak,              ILG                   , NF2O, Total Land N2O Flux  [kgN/m2/s]                                    ,  p, 0, 0, )
+  MKARR1DN(maxAnnualActLyrrow, maxAnnualActLyrpak, ILG                   , MALD, Max annual active layer depth in an efold sense  [m]                                    ,  p, 0, 0, )
+  MKARR1DN(vmaxrow,          vmaxpak,              ILG                   , VMAX, VCMAX  [mol co2/m2/s]                                    ,  p, 0, 0, )
+  MKARR1DN(smfcrow,          smfcpak,              ILG                   , SMFC, Soil moisture scalar on photosyntehsis [unitless]                                    ,  p, 0, 0, )
+
+  ! --------------------------------------------------------------------- /
 !
 ! instantaneous output (used for subdaily output)
 !

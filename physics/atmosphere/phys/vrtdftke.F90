@@ -69,6 +69,21 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
 
   implicit none
   !
+  !     * scalars passed in call:
+  !
+  real, intent(in)      :: ztmst !<
+  real, intent(in)      :: delt   !< Timestep for atmospheric model \f$[seconds]\f$
+  integer, intent(in)   :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in)   :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in)   :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in)   :: ntile   !< Number of surface tiles in an atmospheric column \f$[unitless]\f$
+  integer, intent(in)   :: ilev   !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in)   :: lev   !< Number of vertical levels plus 1 \f$[unitless]\f$
+  integer, intent(in)   :: ntrac   !< Total number of tracers in atmospheric model \f$[unitless]\f$
+  integer, intent(in)   :: itkep  !< Switch for diagnostic TKE=0, or prognostic TKE=1 \f$[unitless]\f$
+  logical, intent(in)   :: xtrals_l    !< Switch to save extra cloud microphysic diagnostics \f$[unitless]\f$
+  logical, intent(in)   :: canam_mach_l !< Switch to enable CanAM-MACH \f$[unitless]\f$
+  !
   !     * i/o arrays.
   !
   real, intent(inout), dimension(ilg,ilev) :: tio !< Variable description\f$[units]\f$
@@ -130,21 +145,6 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
   real, intent(in), dimension(ilg,ilev) :: dsgj   !< Thickness of momentum layers in eta coordinates \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
   real, intent(inout), dimension(ilg,ilev) :: cvsg !< Variable description\f$[units]\f$
-  !
-  !     * scalars passed in call:
-  !
-  real, intent(in)      :: ztmst !<
-  real, intent(in)      :: delt   !< Timestep for atmospheric model \f$[seconds]\f$
-  integer, intent(in)   :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in)   :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in)   :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in)   :: ntile   !< Number of surface tiles in an atmospheric column \f$[unitless]\f$
-  integer, intent(in)   :: ilev   !< Number of vertical levels \f$[unitless]\f$
-  integer, intent(in)   :: lev   !< Number of vertical levels plus 1 \f$[unitless]\f$
-  integer, intent(in)   :: ntrac   !< Total number of tracers in atmospheric model \f$[unitless]\f$
-  integer, intent(in)   :: itkep  !< Switch for diagnostic TKE=0, or prognostic TKE=1 \f$[unitless]\f$
-  logical, intent(in)   :: xtrals_l    !< Switch to save extra cloud microphysic diagnostics \f$[unitless]\f$
-  logical, intent(in)   :: canam_mach_l !< Switch to enable CanAM-MACH \f$[unitless]\f$
   !
   !     * internal work arrays.
   !
@@ -253,9 +253,6 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
   real  ,  dimension(ilg)       :: an2cld_he !<
   real  ,  dimension(ilg)       :: slscalfac !<
   real  ,  dimension(ilg)       :: afascalfac !<
-  !** elevated us layer base
-  real  ,  dimension(ilg)       :: zusbase !<
-  !**
 
   ! cloud-tke
   real  ,  dimension(ilg,ilev)  :: cld_he !<
@@ -734,8 +731,6 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
 
       ifind_ent(il)=1
       l_ent(il) = ilev
-      !** elevated us layer base initialized to surface
-      zusbase(il)=0.
       buoyf_nl(il,lev)=0.
       !**
     end do ! loop 50
@@ -1087,10 +1082,9 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
         end if
       end do ! loop 245
       !
-      zusbase(i)=zf(i,l_bnd(i))
       if (ifind_ent(i)<2) then
         write(*,*)'can not find L_bnd up to 3rd level'
-        stop
+        call xit('VRTDFTKE', -1)
       end if
       !
       ipbl_he(i)=l_ent(i)
@@ -1354,7 +1348,7 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
            if ((iter0>=itmax).and.(restar>0.05)) then
              write(*,*)i,iter0,'v: estar= ',estar_new,estar_old,restar
              write(*,*)i,'HFS, Lent, GT= ',hfs(i),l_ent(i),gt(i)
-             call xit('VRTDFTKE', -1)
+             call xit('VRTDFTKE', -2)
            end if
            iter0 = iter0 + 1
            estar_old=estar_new

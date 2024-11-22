@@ -347,8 +347,6 @@
   pa%xsfxrow(il1:il2,:)  = pa%xsfxrow(il1:il2,:) + xemis(il1:il2,ilev,:)
 !
 !     * diagnose emissions (the e* emissions are the ones that get output) 
-!       we create fields for both the old and new lltrans sectors, 
-!       and then leave as zero the unused ones.
 !
   if (phys_diag%xtrachem .and. phys_options%emists) then
 

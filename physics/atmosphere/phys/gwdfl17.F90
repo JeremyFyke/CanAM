@@ -301,7 +301,7 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
                              ap_gwd_cdblk2d,   & ! bulk drag coefficients for the 2D components of the sub-grid orography (gwdfl17) \f$[]\f$
                              ap_gwd_cdblk3d,   & ! bulk drag coefficients for the 3D components of the sub-grid orography (gwdfl17) \f$[]\f$
                              ap_gwd_qvcrit,    & ! critical wind speed that the excess velocity drag does not allow to surpass 
-                             ap_gwd_mam_qvcrit & ! critical wind speed that the excess velocity drag does not allow to surpass in MAM mode/spin-up
+                             ap_gwd_mam_qvcrit   ! critical wind speed that the excess velocity drag does not allow to surpass in MAM mode/spin-up
   implicit none
   integer, intent(in) :: idamp !< 1/0 on/off switch for strong excess velocity drag applied in CMAM runs at top
                                   !!  of the model for first two weeks of a simulation to prevent crashes \f$[dimensionless]\f$
@@ -688,9 +688,9 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
   !     * qvcrit set to low value in spinup period for mam runs (idamp=1).
   !
   if (idamp == 1) then
-    qvcrit = ap_gwd_mam_qvcrit.
+    qvcrit = ap_gwd_mam_qvcrit
   else
-    qvcrit = ap_gwd_qvcrit.
+    qvcrit = ap_gwd_qvcrit
   end if
   !
   !

@@ -113,6 +113,8 @@ function daily_convert {
 
   day=$1
   is_the_1st_day=$2
+  day0=$3
+  echo day=$day is_the_1st_day=$is_the_1st_day day0=$day0
 
   gsday=gs${day}
   tempdir=${workdir}/daily_convert_${day}
@@ -139,17 +141,19 @@ function daily_convert {
   file_suffix_end=""
   day=$((10#${day}))
   if [[ $day -gt 0 ]] ; then
-     file_out_start=$(( (day-1) * 24 + $outfreq ))
+     file_out_start=$(( (day-day0) * 24 + $outfreq ))
 #     file_out_start=$(( file_out_start + outfreq ))
-     file_out_stop=$(( day * 24 ))
+     file_out_stop=$(( (day-day0+1) * 24 ))
   else
      #special case, only for the initial hour to obtain grid description fields
      file_out_start=${outfreq}
      file_out_stop=${outfreq}
   fi
+  echo file_out_start=$file_out_start file_out_stop=$file_out_stop
 
   for file_out_suffix in $(seq ${file_out_start} ${outfreq} ${file_out_stop}) ; do
      modfile=${gem_date}_$(printf "%08d" ${file_out_suffix})${file_suffix_end}
+     echo modfile=$modfile
      rm -f ccctmp* griddesc.tmp
 
      if [[ $modgrid == U ]] ; then #|| ${file_out_suffix} == ${runlength} ]]; then
@@ -517,6 +521,7 @@ for n in $(seq ${num_model_chunks_per_post_proc}); do
     if (( dayofyear_start >= dayofyear_stop )) || (( runlength_days > 365 )); then
         bail "rpnfstd_2_cccma.sh: currently assumes it runs in chunks less than or a year and doesn't cross year boundaries!"
     fi
+    echo dayofyear_start=$dayofyear_start dayofyear_stop=$dayofyear_stop
 
     # Determine the model grid from the last file
     modgrid=$(r.fstliste -izfst gem_output/${laststep_file} -nomvar TT -col 14)
@@ -529,9 +534,10 @@ for n in $(seq ${num_model_chunks_per_post_proc}); do
 
     ### day 0 is used to get grid description information
     day=000
+    is_the_1st_day=0
     joblog=daily_convert_${day}_job.log
-    daily_convert $day ${is_the_1st_day} > ${workdir}/${joblog} 2>&1
-    for day in $(seq -w ${dayofyear_start} ${dayofyear_stop}); do
+    daily_convert $day ${is_the_1st_day} $day > ${workdir}/${joblog} 2>&1
+    for day in $(seq -f "%03g" ${dayofyear_start} ${dayofyear_stop}); do
       ### check if this day is the first day of the month
       is_the_1st_day=0
       for dd in ${nmd[@]} ; do
@@ -542,14 +548,14 @@ for n in $(seq ${num_model_chunks_per_post_proc}); do
 
       ### Run the file format conversion script in parallel
       joblog=daily_convert_${day}_job.log
-      (daily_convert $day ${is_the_1st_day} > ${workdir}/${joblog} 2>&1) &
+      (daily_convert $day ${is_the_1st_day} ${dayofyear_start} > ${workdir}/${joblog} 2>&1) &
       [[ $((10#${day}%${numcpus})) -eq 0 ]] && wait
     done
     wait
     echo "Daily conversion tasks launched!"
     echo "  See daily_convert_* logs in ${workdir} to monitor them"
 
-    for day in $(seq -w ${dayofyear_start} ${dayofyear_stop}); do
+    for day in $(seq -f "%03g" ${dayofyear_start} ${dayofyear_stop}); do
       joblog=daily_convert_${day}_job.log
       if [[ -e $joblog ]] ; then
         echo "Failures detected!"

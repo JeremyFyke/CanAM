@@ -83,9 +83,15 @@
          write(zz, '(Z1)') nn
          irst = irst + 1 ; phy_rstrt(irst)%olbl = "TLA" // zz
       end do
-      !irst = irst + 1 ; phy_rstrt(irst)%olbl = "TLA1"
-      !irst = irst + 1 ; phy_rstrt(irst)%olbl = "TLA2"
       
+      ! Add the TKE mixing length restart field
+      if (options%use_tke) then
+         do nn = 1, im
+            write(zz, '(Z1)') nn
+            irst = irst + 1 ; phy_rstrt(irst)%olbl = "XLM" // zz
+         end do
+      end if
+
       if (irst > phy_incfg_fields_nmax) then
          write(*, *) "ERROR: Total number of enumerated restart fields greater than phy_incfg_fields "
          call xit('PHY_INCFGS', -1)

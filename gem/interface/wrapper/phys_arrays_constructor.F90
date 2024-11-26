@@ -43,6 +43,12 @@
     nullify(pa%sfrcrol)
     pa%sfrcrol(1:ilg, 1:ilev, 1:ntrac) => p(n_sfrcrol:)
     
+    ! Setup the TKE's tiled mixing length array
+    if (options%use_tke) then
+       nullify(pa%xlmrot)
+       pa%xlmrot(1:ilg, 1:ilev, 1:im) => p(n_xlmrot:)
+    end if
+
     ! Special treatment for the stratospheric aerosol fields
     if (options%explvol .and. ivtau == 2) then
        nullify(pa%sw_ext_sa_rol)

@@ -6,7 +6,6 @@ set -x
 
 # Check necessary arguments/environment
 #---------------------------------------
-[[ -z "$run_start_yyyymm" ]]       && { >&2 echo "run_start_yyyymm must be defined!"; exit 1; }
 [[ -z "$CANAM_GEM_restart_file" ]] && { >&2 echo "CANAM_GEM_restart_file must be defined!"; exit 1; }
 [[ -z "$CANAM_GEM_settings_template" ]] && { >&2 echo "CANAM_GEM_settings_template must be defined!"; exit 1; }
 [[ -z "$CANAM_settings_template" ]] && { >&2 echo "CANAM_settings_template must be defined!"; exit 1; }
@@ -22,9 +21,6 @@ cp ${CANAM_GEM_outcfg_template} outcfg.out
 
 # set delt (time step of model run)
 rpy.nml_set -f gem_settings.nml step/Step_dt=${CanAM_delt}
-
-CANAM_STRT_DT=$(echo ${run_start_yyyymm} | cut -c1-6)"01.000000"
-rpy.nml_set -f gem_settings.nml canam_gem_cfgs/run_start_s=\'${CANAM_STRT_DT}\'
 
 # AMIP or Coupled (ESM) mode;
 if [[ "${CANESM_mode}" == "ESM" ]] ; then

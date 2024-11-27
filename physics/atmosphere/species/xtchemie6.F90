@@ -178,6 +178,7 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   !
   !     * general work arrays for xtchemie5
   !
+  real  ,  dimension(ilg,ilev,ntrac)  :: atmp3
   real  ,  dimension(ilg,ilev,ntrac)  :: zxte
   real  ,  dimension(ilg,ilev,ntrac)  :: xcld
   real  ,  dimension(ilg,ilev,ntrac)  :: xclr
@@ -376,9 +377,14 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   jt = iso4
   do jk = 1,ilev
     do il = il1,il2
-      xclr(il,jk,jt) = max(xrow(il,jk,jt),zero) &
-                       /(zclf(il,jk) * (sfrc(il,jk,jt) - 1.) + 1.)
-      zso4(il,jk) = sfrc(il,jk,jt) * xclr(il,jk,jt)
+      if (zclf(il,jk) == 1.0 .and. sfrc(il,jk,jt) <= 1.0e-7) then
+         xclr(il,jk,jt) = 0.0
+         zso4(il,jk) = max(xrow(il,jk,jt),zero)
+      else
+         xclr(il,jk,jt) = max(xrow(il,jk,jt),zero) &
+                          /(zclf(il,jk) * (sfrc(il,jk,jt) - 1.) + 1.)
+         zso4(il,jk) = sfrc(il,jk,jt) * xclr(il,jk,jt)
+      end if
       xcld(il,jk,jt) = zso4(il,jk)
       zso4(il,jk) = max(zero,zso4(il,jk))
     end do ! loop 302
@@ -420,9 +426,14 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   !
   do jk = 1,ilev
     do il = il1,il2
-      zxtp10(il,jk) = xrow(il,jk,jt) &
-                      /(zclf(il,jk) * (sfrc(il,jk,jt) - 1.) + 1.)
-      zxtp1c(il,jk) = sfrc(il,jk,jt) * zxtp10(il,jk)
+      if (zclf(il,jk) == 1.0 .and. sfrc(il,jk,jt) <= 1.0e-7) then
+         zxtp10(il,jk) = 0.0
+         zxtp1c(il,jk) = xrow(il,jk,jt)
+      else
+         zxtp10(il,jk) = xrow(il,jk,jt) &
+                         /(zclf(il,jk) * (sfrc(il,jk,jt) - 1.) + 1.)
+         zxtp1c(il,jk) = sfrc(il,jk,jt) * zxtp10(il,jk)
+      end if
       xcld(il,jk,jt) = zxtp1c(il,jk)
       xclr(il,jk,jt) = zxtp10(il,jk)
     end do
@@ -487,8 +498,12 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
         do jk = 1,ilev
           do il = il1,il2
             zxtp1c(il,jk) = zso4(il,jk)
-            zxtp10(il,jk) = xrow(il,jk,jt) &
-                            /(zclf(il,jk) * (sfrc(il,jk,jt) - 1.) + 1.)
+            if (zclf(il,jk) == 1.0 .and. sfrc(il,jk,jt) <= 1.0e-7) then
+               zxtp10(il,jk) = 0.0
+            else
+               zxtp10(il,jk) = xrow(il,jk,jt) &
+                               /(zclf(il,jk) * (sfrc(il,jk,jt) - 1.) + 1.)
+            end if
             xcld(il,jk,jt) = zso4(il,jk)
             xclr(il,jk,jt) = zxtp10(il,jk)
             zdep3d(il,jk) = 0.
@@ -497,9 +512,14 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
       else
         do jk = 1,ilev
           do il = il1,il2
-            zxtp10(il,jk) = xrow(il,jk,jt) &
-                            /(zclf(il,jk) * (sfrc(il,jk,jt) - 1.) + 1.)
-            zxtp1c(il,jk) = sfrc(il,jk,jt) * zxtp10(il,jk)
+            if (zclf(il,jk) == 1.0 .and. sfrc(il,jk,jt) <= 1.0e-7) then
+               zxtp10(il,jk) = 0.0
+               zxtp1c(il,jk) = xrow(il,jk,jt)
+            else
+               zxtp10(il,jk) = xrow(il,jk,jt) &
+                               /(zclf(il,jk) * (sfrc(il,jk,jt) - 1.) + 1.)
+               zxtp1c(il,jk) = sfrc(il,jk,jt) * zxtp10(il,jk)
+            end if
             xcld(il,jk,jt) = zxtp1c(il,jk)
             xclr(il,jk,jt) = zxtp10(il,jk)
             zdep3d(il,jk) = 0.
@@ -554,9 +574,14 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
 
       do jk = 1, ilev
         do il = il1, il2
-          zxtp10(il,jk) = xrow(il,jk,jt) /    &
-                        (zclf(il,jk)*(sfrc(il,jk,jt) - 1.0) + 1.0)
-          zxtp1c(il,jk) = sfrc(il,jk,jt) * zxtp10(il,jk)
+           if (zclf(il,jk) == 1.0 .and. sfrc(il,jk,jt) <= 1.0e-7) then
+              zxtp10(il,jk) = 0.0
+              zxtp1c(il,jk) = xrow(il,jk,jt)
+           else
+              zxtp10(il,jk) = xrow(il,jk,jt) /    &
+                              (zclf(il,jk)*(sfrc(il,jk,jt) - 1.0) + 1.0)
+              zxtp1c(il,jk) = sfrc(il,jk,jt) * zxtp10(il,jk)
+           end if
         enddo
       enddo
       xcld(:,:,jt) = zxtp1c(:,:)
@@ -763,60 +788,67 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
         !
         ! Calculate the flux (diagnostic) 
         !
-        atmp = 0.0
+        atmp3(il, jk, jt) = 0.0
         mr2flux = pcons2 * dshj(il,jk) * pressg(il)
         if ((zxte(il,jk,jt) * ztmst) < (-1.*xrow(il,jk,jt))) then
-          atmp = xrow(il,jk,jt) * mr2flux
+          atmp3(il, jk, jt) = xrow(il,jk,jt) * mr2flux
         else
-          atmp = - 1.*zxte(il,jk,jt) * ztmst * mr2flux 
-        end if
-        if (jt == ibco .or. jt == ibcy) depb(il) = depb(il) + atmp
-        if (lsvchem) then
-          if (jt == iso2) &
-              wdl4(il) = wdl4(il) + atmp
-          if (jt == iso4) &
-              wdl6(il) = wdl6(il) + atmp
-          if (jt == idua) &
-              wdla(il) = wdla(il) + atmp
-          if (jt == iduc) &
-              wdlc(il) = wdlc(il) + atmp
-          if (jt == idua .or. jt == iduc) &
-              wdld(il) = wdld(il) + atmp
-          if (jt == ibco .or. jt == ibcy) &
-              wdlb(il) = wdlb(il) + atmp
-          if (jt == ioco .or. jt == iocy) &
-              wdlo(il) = wdlo(il) + atmp
-          if (jt == issa .or. jt == issc) &
-              wdls(il) = wdls(il) + atmp
+          atmp3(il, jk, jt) = - 1.*zxte(il,jk,jt) * ztmst * mr2flux
         end if
         !
         ! Update the mixing ratio xrow
         !
         xrow(il,jk,jt) = xrow(il,jk,jt) + zxte(il,jk,jt)*ztmst
         xrow(il,jk,jt) = max(xrow(il,jk,jt),zero)
-        !
-        !  Update the cloudy to clear sky ratio src
-        !
-        if (modl_tracers(jt)%wet /=0 .and. jt/=iso2 .and. jt/=ihpo) then
-          if (xrow(il,jk,jt) > zmin .and. zclf(il,jk) > 1.e-02) then
-            if (xclr(il,jk,jt) > zmin ) then
-              sfrc(il,jk,jt) = xcld(il,jk,jt)/xclr(il,jk,jt)
-              sfrc(il,jk,jt) = min(plarge,max(1.0/plarge,sfrc(il,jk,jt)))
-            else
-              sfrc(il,jk,jt) = plarge
-            end if
-          else
-            sfrc(il,jk,jt) = 1.0
-          end if
-        end if
-        !
       end do  ! end do il = il1, il2
     end do  ! end do jk = 1, ilev
   end do  ! end do jt = 1, ntrac
 
-  
+  do jk = 1, ilev
+     do il = il1, il2
+        depb(il) = depb(il) + atmp3(il,jk,ibco) + atmp3(il,jk,ibcy)
+     end do
+  end do
+  !
+  if (lsvchem) then
+     do jk = 1, ilev
+        do il = il1, il2
+           wdl4(il) = wdl4(il) + atmp3(il,jk,iso2)
+           wdl6(il) = wdl6(il) + atmp3(il,jk,iso4)
+           wdla(il) = wdla(il) + atmp3(il,jk,idua)
+           wdlc(il) = wdlc(il) + atmp3(il,jk,iduc)
+           wdld(il) = wdld(il) + atmp3(il,jk,idua) + atmp3(il,jk,iduc)
+           wdlb(il) = wdlb(il) + atmp3(il,jk,ibco) + atmp3(il,jk,ibcy)
+           wdlo(il) = wdlo(il) + atmp3(il,jk,ioco) + atmp3(il,jk,iocy)
+           wdls(il) = wdls(il) + atmp3(il,jk,issa) + atmp3(il,jk,issc)
+        end do
+     end do
+  end if
+  !
+  !  Update the cloudy to clear sky ratio src
+  !
+  do jt = 1, ntrac
+    if (modl_tracers(jt)%wet /=0 .and. jt/=iso2 .and. jt/=ihpo) then
+       do jk = 1, ilev
+          do il = il1, il2
+             if (xrow(il,jk,jt) > zmin .and. zclf(il,jk) > 1.e-02) then
+               if (xclr(il,jk,jt) > zmin ) then
+                 sfrc(il,jk,jt) = xcld(il,jk,jt)/xclr(il,jk,jt)
+                 sfrc(il,jk,jt) = min(plarge,max(1.0/plarge,sfrc(il,jk,jt)))
+               else
+                 sfrc(il,jk,jt) = plarge
+               end if
+             else
+               sfrc(il,jk,jt) = 1.0
+             end if
+          end do  ! end do il = il1, il2
+       end do  ! end do jk = 1, ilev
+    else
+      sfrc(:, :, jt) = 1.0
+    end if
+  end do  ! end do jt = 1, ntrac
+
   ! additional src calculations for gas chem only
-  
   if (switch_gas_chem) then
     ! Calculate SFRC for gas-phase species that wet deposit 
     ! because these species have ITRWET=0

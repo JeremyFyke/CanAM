@@ -954,6 +954,9 @@ IF_BLOCK_END
   MKARR1DN(maxAnnualActLyrrow, maxAnnualActLyrpak, ILG                   , MALD, Max annual active layer depth in an efold sense  [m]                                    ,  p, 0, 0, )
   MKARR1DN(vmaxrow,          vmaxpak,              ILG                   , VMAX, VCMAX  [mol co2/m2/s]                                    ,  p, 0, 0, )
   MKARR1DN(smfcrow,          smfcpak,              ILG                   , SMFC, Soil moisture scalar on photosyntehsis [unitless]                                    ,  p, 0, 0, )
+  MKARR1DN(nfleachrow,          nfleachpak,              ILG                   , NFLH, nitrogen leaching  [kgN/m2/s]                                    ,  p, 0, 0, )
+  MKARR1DN(nfvolrow,          nfvolpak,              ILG                   , NFVO, nitrogen volatilization  [kgN/m2/s]                                    ,  p, 0, 0, )
+ 
 
   ! --------------------------------------------------------------------- /
 !

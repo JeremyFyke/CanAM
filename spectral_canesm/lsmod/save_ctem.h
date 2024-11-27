@@ -314,18 +314,26 @@ if (phys_options%agcm_CLASSIC) then
 
     !          71. nf2opak   ! fN2o
     call putgg(nf2opak,lon1,ilat,khem,npgg,k,nutm, &
-                          nc4to8("NF2O"),1)                                                                                                         
+                          nc4to8("NF2O"),1)  
+
+    !          72. nfleachpak   ! NFLH
+    call putgg(nfleachpak,lon1,ilat,khem,npgg,k,nutm, &
+                          nc4to8("NFLH"),1)
+
+    !          73. nfvolpak   ! NFVO
+    call putgg(nfvolpak,lon1,ilat,khem,npgg,k,nutm, &
+                          nc4to8("NFVO"),1)                                                                                                       
   end if
 
-    !          72. maxAnnualActLyrpak   ! MALD
+    !          74. maxAnnualActLyrpak   ! MALD
     call putgg(maxAnnualActLyrpak,lon1,ilat,khem,npgg,k,nutm, &
                           nc4to8("MALD"),1)  
 
-    !          73. vmaxpak   ! vmax
+    !          75. vmaxpak   ! vmax
     call putgg(vmaxpak,lon1,ilat,khem,npgg,k,nutm, &
                           nc4to8("VMAX"),1)  
 
-    !          74. smfcpak   ! smfc
+    !          76. smfcpak   ! smfc
     call putgg(smfcpak,lon1,ilat,khem,npgg,k,nutm, &
                           nc4to8("SMFC"),1)  
     
@@ -384,6 +392,8 @@ if (phys_options%agcm_CLASSIC) then
     call pkzeros2(nfuppak,ijpak,   1)
     call pkzeros2(nfvspak,ijpak,   1)
     call pkzeros2(nf2opak,ijpak,   1)
+    call pkzeros2(nfleachpak,ijpak,   1)
+    call pkzeros2(nfvolpak,ijpak,   1)
   end if
 end if
 ! ------------------------------------------------------------- /

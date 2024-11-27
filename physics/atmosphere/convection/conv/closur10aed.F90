@@ -220,11 +220,15 @@ subroutine closur10aed(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
   ! Set adjustable parameters:
   
   lambda   = ap_deep_conv_lambda
+  !!lambda = 2.4e6
   pwr      = ap_deep_conv_yp_pwr
+  !!pwr=1./5.
   taudis   = ap_deep_conv_taudis
+  !!taudis=18000.0
   wrkthres = ap_deep_conv_wrkthres
   tscalfac = ap_deep_conv_tscalfac
   mfref    = ap_deep_conv_mfref
+  !!mfref=0.01
   depmin   = ap_deep_conv_depmin
   blfac= 0.5
 
@@ -247,6 +251,8 @@ subroutine closur10aed(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
   switch_genclosfix=.true.
   blswitch = .false.
   gffac = gamma(1.+1./shpar)
+ 
+  print*, "I am in the new precipitaiton"
   
   !
   !     * obtain gathered fields at "MX" for ensuing use.
@@ -485,7 +491,8 @@ subroutine closur10aed(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
 
     do il = il1g,il2g
       
-      if (zf(il,jt(il)) >= depmin .and. dadt(il) < 0. .and. workfn(il) > wrkmin) then
+      !!sep9_2024     if (zf(il,jt(il)) >= depmin .and. dadt(il) < 0. .and. workfn(il) > wrkmin) then
+    if (zf(il,jt(il)) >= depmin .and. t(il,jt(il))< 258. .and. workfn(il) > wrkmin) then
         if(switch_yppr) then
 
           bdens=100.*pmax(il)/(rgas*t(il,mx(il)))
@@ -519,8 +526,8 @@ subroutine closur10aed(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
                 fac3=(0.5/fac1)*(fac2+sqrt(fac2**2+4.*fac1*rs(il)))
                 rs(il)=fac3
                 mb(il)=phi*mfref*rs(il)**(3/rgm)
-                fac1=mb(il)/(mscb(il)+mb(il))
-                mscb(il)=mscb(il)*(1.-fac1)
+                !may22_2024                fac1=mb(il)/(mscb(il)+mb(il))
+                !may22_2024                mscb(il)=mscb(il)*(1.-fac1)
 !nov9
             end if
             if(switch_genclosdyn) then 
@@ -538,8 +545,11 @@ subroutine closur10aed(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
                 !   Generalized closure with fixed time scale (taudis)
                 !! Revised version, Nov 24, 2023 using adaptive time scale (tauref)
                 !! with pwr=1/2. 
-!may6_2024 - Back to fixed time scale version with pwr=1/3 as most consistent with
-!may6_2024 - Cohen & Craig (2006), Parodi & Emanuel (2009). 
+!sep20_2024 - Fixed time scale version with pwr=1/5 as qualitatively consistent with
+!sep20_2024 - Robe & Emanuel(1996) and Parodi & Emanuel (2009). 
+!sep20_2024 - A damping time of ~ 5h with lambda = 2.4e6 m^2/s is suggested 
+!sep20_2024 - by comparing simple model results with
+!sep20_2024 - the CRM results of Jones & Randall (2011).  
                 !
 !nov23                mfqe=(max(mb(il)/mfref,0.001))**pwr
                 !nov22                fac1=delt*pwr/(taudis*(1.+pwr)) 
@@ -547,19 +557,18 @@ subroutine closur10aed(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
                 phi=0.5*(1.0+tanh(workfn(il)/wrkthres-wrkthres/workfn(il)))
                 !may6_2024                tauref = tscalfac*sqrt((bdens*cdepth**3)/(lambda*mfref)) 
                 !may6_2024                mfqe=phi**(1./(1.+pwr))                
-                tauref=taudis 
-                mfqe=phi              
+                tauref=taudis               
                 fac1=delt*pwr/(tauref*(1.+pwr)) 
-                fac2=delt*pwr*workfn(il)*mfqe/(lambda*(1.+pwr))
+                fac2=delt*pwr*workfn(il)*phi/(lambda*(1.+pwr))
                 fac3=(rs(il)+fac2)/(1.+fac1)
                 rs(il)=fac3
-                mb(il)=mfref*mfqe*fac3**(1./pwr)
+                mb(il)=mfref*phi*fac3**(1./pwr)
 !nov25
             ! Adjust residual boundary layer mass flux for shallow cumulus
 !
-                fac1=max(mscb(il)-mb(il),0.0)
-                fac2=0.5*(fac1+sqrt(fac1**2 +4.*mb(il)*fac1))
-                mscb(il)=fac2
+                !may22_2024                fac1=max(mscb(il)-mb(il),0.0)
+                !may22_2024                fac2=0.5*(fac1+sqrt(fac1**2 +4.*mb(il)*fac1))
+                !may22_2024                mscb(il)=fac2
 !
             end if
           else
@@ -573,11 +582,13 @@ subroutine closur10aed(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
         end if
       else
           mb(il)=0.0
-          rs(il)=rsmin
+          !sep9_2024         rs(il)=rsmin
+          rs(il)=0.
       end if
     end do ! loop 450
   end if  
 
+  print*, "I am at the end of the new precipitaiton"
   !
   return
 end subroutine closur10aed

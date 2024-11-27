@@ -274,6 +274,7 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   real  , parameter :: one = 1.
 
   real, parameter :: rmf = 3.
+  real, parameter :: mudyn=1./2.
   real :: vmasfc 
   real :: dragfac = 0.0001
   real, parameter :: vvsqmin = 0.0001
@@ -312,7 +313,9 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   dragfac = ap_deep_conv_dragfac
   qlthres = ap_deep_conv_qlthres
   vmasfc  = ap_deep_conv_vmasfc
-  ddragfc=0.5+vmasfc
+!  vmasfc=0.75
+!aug29_2024  ddragfc=0.5+vmasfc
+  ddragfc = 1.0
 !**
 
   !! Switch for saturated downdrafts
@@ -572,8 +575,8 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
 !c*
      vvsq(il,jb(il))=vvel(il)**2
      !aug28
-     rmfac=(2.*rmf/max(rmf-1,0.001))**(rmf/(1.+rmf))
-     zbref(il)=min(zbref(il),rmfac*zf(il,jb(il)))
+!nov1_2024     rmfac=(2.*rmf/max(rmf-1,0.001))**(rmf/(1.+rmf))
+!nov1_2024     zbref(il)=min(zbref(il),rmfac*zf(il,jb(il)))
      mfb(il)= (zf(il,jb(il))/zbref(il))**1./rmf
      epsmax=((1.+rmf)*mfb(il)/ &
             (rmf*zbref(il)*(rmf-1.+2.*(mfb(il)**(1.+rmf)))))
@@ -743,20 +746,24 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
 ! Evaluate the updraft vertical velocity at the upper interface for both both minimum and 
 ! dynamical entrainment rates and use the minimum of the two estimates 
 !aug23**
-              befscaldy=2.*dz(il,j)/((2.+vmasfc))
-              dbuoy=buoyan(il,j)-buoyan(il,j+1)
-           wexfac=befscaldy/hdens
-              wfac1=exp(wexfac)
-              buoyfac=buoyan(il,j+1)+dbuoy/wexfac
-              vvsqtst1=vvsq(il,j+1)*wfac1 &
-                       +hdens*(buoyfac*(wfac1-1.)-dbuoy)
+              befscaldy=2.*dz(il,j)/((1.+mudyn+vmasfc))
+!!***              dbuoy=buoyan(il,j)-buoyan(il,j+1)
+!!***              wexfac=befscaldy/hdens
+!!***              wfac1=exp(wexfac)
+!!***              buoyfac=buoyan(il,j+1)+dbuoy/wexfac
+!!***              vvsqtst1=vvsq(il,j+1)*wfac1 &
+!!***                       +hdens*(buoyfac*(wfac1-1.)-dbuoy)
+             wexfac=max(1.- mudyn*befscaldy/hdens,1.e-6)
+             vvsqtst1=(vvsq(il,j+1)+befscaldy*buoyan(il, j))/wexfac
 !aug23
               dreff=max((fmexp/mu(il,j+1)-1.)/dz(il,j),1.e-6)
-wexfac=befscal*dreff
-           wfac1=exp(-wexfac)
-           buoyfac=buoyan(il,j+1)-dbuoy/wexfac
-              vvsqtst2=vvsq(il,j+1)*wfac1 &
-                       +(buoyfac*(1.-wfac1)+dbuoy)/dreff       
+!!***              wexfac=befscal*dreff
+!!***              wfac1=exp(-wexfac)
+!!***              buoyfac=buoyan(il,j+1)-dbuoy/wexfac
+!!***              vvsqtst2=vvsq(il,j+1)*wfac1 &
+!!***                       +(buoyfac*(1.-wfac1)+dbuoy)/dreff  
+             wexfac=1.+befscal*dreff 
+             vvsqtst2= (vvsq(il,j+1)+befscal*buoyan(il, j))/wexfac   
 !aug23
            If (dynent) then
               vvsqtst=min(vvsqtst1,vvsqtst2)
@@ -767,14 +774,16 @@ wexfac=befscal*dreff
            if(dyndrag) then 
 !aug23
            befscaldy=2.*dz(il,j)/(1.+vmasfc-ddragfc)
-           dreff=(1.+ddragfc)*max(fmexp/mu(il,j+1)-1.,0.)/dz(il,j)&
+           dreff=max(fmexp/mu(il,j+1)-1.,0.)/dz(il,j)&
                + (ddragfc)/hdens
-           wexfac=befscaldy*max(dreff, 1.e-6)
-           wfac1=exp(-wexfac)
-           dbuoy=buoyan(il,j)-buoyan(il,j+1)
-           buoyfac=buoyan(il,j+1)-dbuoy/wexfac
-           vvsqtst1=vvsq(il,j+1)*wfac1 &
-                       +(buoyfac*(1.-wfac1)+dbuoy)/dreff       
+!aug29_2024           wexfac=befscaldy*max(dreff, 1.e-6)
+!aug29_2024           wfac1=exp(-wexfac)
+!aug29_2024           dbuoy=buoyan(il,j)-buoyan(il,j+1)
+!aug29_2024           buoyfac=buoyan(il,j+1)-dbuoy/wexfac
+!aug29_2024           vvsqtst1=vvsq(il,j+1)*wfac1 &
+!aug29_2024                       +(buoyfac*(1.-wfac1)+dbuoy)/dreff 
+           wexfac=1.+befscaldy*dreff
+           vvsqtst1=(vvsq(il,j+1)+befscaldy*buoyan(il, j))/wexfac      
            vvsqtst=min(vvsqtst,vvsqtst1)          
            end if
 !aug23
@@ -792,14 +801,14 @@ wexfac=befscal*dreff
 !* get corrected mass flux at the upper interface and updraft properties
 !* if dynamical entrainment is active.
 !*          
-              fmtest=mu(il,j+1)*dfafc*famult 
+              fmtest=mu(il,j+1)*(dfafc**mudyn)*famult
               deltfm=fmtest-mu(il,j)
               if(deltfm > 0.) then
-!aug24
-                if(zf(il, j) > zbref(il)) then
+!
+                if(zf(il, j) > max(zbref(il), zf(il,jlfc(il)))) then
                 dynent=.true.
                 end if
-!aug24
+!
 !*
 !* limit the dynamical component of the entrainment to the region above the lfc of cloudy air
 !*
@@ -809,11 +818,13 @@ wexfac=befscal*dreff
                     eutst= (mu(il,j)-mu(il,j+1))/dz(il,j)
                     eu(il,j)=max(eu(il,j),eutst) 
                   else 
+                    fmtest=mu(il,j+1)*dfafc*famult
                     famult=mu(il,j)/fmtest
                     dfarea(il,j)=famult*dfarea(il,j+1) 
                     famult=1. 
                   end if
                  else
+                  fmtest=mu(il,j+1)*dfafc*famult
                   famult=mu(il,j)/fmtest
                   dfarea(il,j)=famult*dfarea(il,j+1) 
                   famult=1. 
@@ -824,7 +835,7 @@ wexfac=befscal*dreff
 !* 
 !* detrainment activation when deltfm < 0. 
 !*
-                 mu(il,j)=fmtest                    
+                 mu(il,j)=mu(il,j+1)*(dfafc)*famult                   
                  fmbar=0.5*(mu(il,j)+mu(il,j+1))
                  summf(il)=summf(il)+dz(il,j)*fmbar
                  du(il,j)=max(fmexp-mu(il,j),0.)/dz(il,j)
@@ -833,7 +844,7 @@ wexfac=befscal*dreff
                  end if
               end if
 !*
-!* correction step for updraft properties for enhanced entrainment  
+!* correction step for updraft properties for dynamical entrainment  
 !*       
               if(deltfm > 0.0) then
                  denmse=mu(il,j+1)+eu(il,j)*dz(il,j)
@@ -940,20 +951,24 @@ wexfac=befscal*dreff
                  buoybar=0.5*(buoyan(il,j)+buoyan(il,j+1))
                  !aug22*
 !aug23**
-              befscaldy=2.*dz(il,j)/((2.+vmasfc))
-              dbuoy=buoyan(il,j)-buoyan(il,j+1)
-                 wexfac=befscaldy/hdens
-              wfac1=exp(wexfac)
-              buoyfac=buoyan(il,j+1)+dbuoy/wexfac
-              vvsqtst1=vvsq(il,j+1)*wfac1 &
-                       +hdens*(buoyfac*(wfac1-1.)-dbuoy)
+              befscaldy=2.*dz(il,j)/((1.+mudyn+vmasfc))
+!****              dbuoy=buoyan(il,j)-buoyan(il,j+1)
+!****                 wexfac=befscaldy/hdens
+!****              wfac1=exp(wexfac)
+!****              buoyfac=buoyan(il,j+1)+dbuoy/wexfac
+!****              vvsqtst1=vvsq(il,j+1)*wfac1 &
+!****                       +hdens*(buoyfac*(wfac1-1.)-dbuoy)
+             wexfac=1.-mudyn*befscaldy/hdens
+             vvsqtst1=(vvsq(il,j+1)+befscaldy*buoyan(il, j))/wexfac
 !aug23
-              dreff=max((fmexp/mu(il,j+1)-1.)/dz(il,j),1.e-6)
-wexfac=befscal*dreff
-                 wfac1=exp(-wexfac)
-                 buoyfac=buoyan(il,j+1)-dbuoy/wexfac
-              vvsqtst2=vvsq(il,j+1)*wfac1 &
-                       +(buoyfac*(1.-wfac1)+dbuoy)/dreff       
+                 dreff=max((fmexp/mu(il,j+1)-1.)/dz(il,j),1.e-6)
+!aug29_2024                 wexfac=befscal*dreff
+!aug29_2024                 wfac1=exp(-wexfac)
+!aug29_2024                 buoyfac=buoyan(il,j+1)-dbuoy/wexfac
+!aug29_2024              vvsqtst2=vvsq(il,j+1)*wfac1 &
+!aug29_2024                       +(buoyfac*(1.-wfac1)+dbuoy)/dreff  
+             wexfac=1.+befscal*dreff 
+             vvsqtst2= (vvsq(il,j+1)+befscal*buoyan(il, j))/wexfac        
 !aug23
            If (dynent) then
               vvsqtst=min(vvsqtst1,vvsqtst2)
@@ -964,15 +979,17 @@ wexfac=befscal*dreff
            if(dyndrag) then 
 !aug23
            befscaldy=2.*dz(il,j)/(1.+vmasfc-ddragfc)
-           dreff=(1.+ddragfc)*max(fmexp/mu(il,j+1)-1.,0.)/dz(il,j)&
+           dreff=max(fmexp/mu(il,j+1)-1.,0.)/dz(il,j)&
                + (ddragfc)/hdens
-           wexfac=befscaldy*max(dreff, 1.e-6)
-           wfac1=exp(-wexfac)
-                 dbuoy=buoyan(il,j)-buoyan(il,j+1)
-                 buoyfac=buoyan(il,j+1)-dbuoy/wexfac
-                 vvsqtst1=vvsq(il,j+1)*wfac1 &
-                       +(buoyfac*(1.-wfac1)+dbuoy)/dreff       
-           vvsqtst=min(vvsqtst,vvsqtst1)          
+!aug29_2024           wexfac=befscaldy*max(dreff, 1.e-6)
+!aug29_2024           wfac1=exp(-wexfac)
+!aug29_2024                 dbuoy=buoyan(il,j)-buoyan(il,j+1)
+!aug29_2024                 buoyfac=buoyan(il,j+1)-dbuoy/wexfac
+!aug29_2024                 vvsqtst1=vvsq(il,j+1)*wfac1 &
+!aug29_2024                       +(buoyfac*(1.-wfac1)+dbuoy)/dreff  
+           wexfac=1.+befscaldy*dreff
+           vvsqtst1=(vvsq(il,j+1)+befscaldy*buoyan(il, j))/wexfac      
+           vvsqtst=min(vvsqtst,vvsqtst1)                         
            end if
 !aug23           
 !aug22*

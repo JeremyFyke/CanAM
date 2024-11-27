@@ -385,7 +385,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,          
   zintp(arg1,arg2,arg3) = arg3 * arg1 + (1. - arg3) * arg2
   !-----------------------------------------------------------------------
   !     * initializations.
-
+!!
   if (trim(scheme_deep_conv) == "ZM") then 
     ap_vmasfc = ap_gamma
   else if (trim(scheme_deep_conv) == "AED") then 
@@ -436,6 +436,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,          
   else if (trim(scheme_deep_conv) == "AED") then 
      freezing_thres = 258.
   end if 
+
   lnb(:) = idef
   do il = 1,ilgg
     lnb_lev: do l = ilev,msg + 2, - 1
@@ -461,14 +462,15 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,          
   end do ! loop 220
   if (trim(scheme_deep_conv) == "AED") then 
     do il = 1,ilgg
-      tincrg (il) = scalfac * cpres * tincr(ishall(il))
-      qincrg (il) = scalfac * qincr(ishall(il))       
-    end do ! loop 220
+     tincrg (il) = scalfac * cpres * tincr(ishall(il))
+     qincrg (il) = scalfac * qincr(ishall(il))       
+   end do ! loop 220
+!
   else
       tincrg(:) = 0.0
       qincrg(:) = 0.0
   end if
-  
+!  
   do l = msg + 1,ilev
     do il = 1,ilgg
       ih = ishall(il)

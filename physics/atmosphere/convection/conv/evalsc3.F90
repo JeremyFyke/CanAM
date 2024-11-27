@@ -149,17 +149,23 @@ subroutine evalsc3(t, q, z,  p, dz, mb, qfxrow, tfxrow, maxi, lpbl,   &
      return
   end if
   
-  if (trim(scheme_deep_conv) == "ZM") then 
+if (trim(scheme_deep_conv) == "ZM") then 
     do il = il1,il2
        l = lptmp(il)
        zrho = 100. * p(il,l)/(rgas * t(il,l))
        mb(il) = ap_scale_scmbf * zrho * wst(il)
     end do
     where (mb == 0.) iclos = 0
-  else
+else
+!!sep20_2024    do il = il1,il2
+!!sep20_2024       l = lptmp(il)
+!!sep20_2024       zrho = 100. * p(il,l)/(rgas * t(il,l))
+!!sep20_2024       mb(il) = ap_scale_scmbf * zrho * wst(il)
+!!sep20_2024    end do
+
     mb(il1:il2) = mscb(il1:il2)
-    where (mb <= tiny(ap_scale_scmbf)) iclos = 0
-  end if  
+where (mb <= tiny(ap_scale_scmbf)) iclos = 0
+end if  
   !
   !     * determine grid points at which the situation permits
   !     * shallow convection to occur.

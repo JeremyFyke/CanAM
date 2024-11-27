@@ -407,8 +407,8 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
       !
       !         *** put bounds on pe and pd.
       !
-      pe(il,l) = min(max( amu * dbcdz,zero),opem2)
-      pd(il,l) = min(max( - amu * dbcdz,zero),opem2)
+!!sep20_2024      pe(il,l) = min(max( amu * dbcdz,zero),opem2)
+!!sep20_2024      pd(il,l) = min(max( - amu * dbcdz,zero),opem2)
       !
       !         *** set lateral detrainment to zero.
       !
@@ -436,12 +436,10 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
         !
         !         *** put bounds on pe and pd.
         !
-        pe(il,l) = min(max( amu * dbcdz,zero),opem2)
-        pd(il,l) = min(max( - amu * dbcdz,zero),opem2)
-        !
-        !         *** set lateral detrainment to zero.
-        !
-        !            pd(il,l)=0.
+!!sep20_2024 suppress dynamical components of lateral entrainment/detrainemnt 
+!!
+!!sep20_2024        pe(il,l) = min(max( amu * dbcdz,zero),opem2)
+!!sep20_2024        pd(il,l) = min(max( - amu * dbcdz,zero),opem2)
       end if
     end do
   end do ! loop 70
@@ -545,13 +543,16 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
                         * dg(il,l)
             hct(il,l) = hmng(il,l) + (hct(il,l + 1) - hmng(il,l)) &
                         * dg(il,l)
-          else
-            qct(il,l) = qct(il,l + 1)
-            hct(il,l) = hct(il,l + 1)
+!!sep20_2024 retain input values of updraft core moist static energy and humidity in the absence
+!! of dynamical entrainment and detrainment
+!!
+!!sep20_2024          else
+!!sep20_2024            qct(il,l) = qct(il,l + 1)
+!!sep20_2024            hct(il,l) = hct(il,l + 1)
           end if
-        else
-          qct(il,l) = qct(il,l + 1)
-          hct(il,l) = hct(il,l + 1)
+!!sep20_2024        else
+!!sep20_2024          qct(il,l) = qct(il,l + 1)
+!!sep20_2024          hct(il,l) = hct(il,l + 1)
         end if
       end if
     end do

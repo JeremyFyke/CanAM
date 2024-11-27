@@ -194,9 +194,8 @@ subroutine closur10aed(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
   real, parameter :: rsmin = 0.1
   real :: cvelsc
   real :: tscalfac
-  real, parameter :: rgm=3./4.
+  real, parameter :: rgm=1.0
   real, parameter :: rhm=1.0
-  
   logical :: switch_yppr
   logical :: switch_modyp
   logical :: switch_genclosdyn
@@ -208,8 +207,6 @@ subroutine closur10aed(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
   real :: taudis   ! Dissipation time scale
   real :: pwr      ! power of the relationship K ~ m_b ** (1+pwr) -> Ca: Now set to
                    ! at 1./2. to be consistent with the adaptive damping time scale (tauref).
-!may6_2024         ! Restored to 1./3., in conjunction with a fixed  value of the damping time scale ( taudis)
-!may6_2024         ! To be more consistent with Craig and Cohen (2006), Parodi and Emanuel (2009). 
   real :: depmin   ! Minimal depth of deep convective clouds to initiate deep_convection code
   real :: tauref
   real :: fac1 
@@ -220,14 +217,11 @@ subroutine closur10aed(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
   ! Set adjustable parameters:
   
   lambda   = ap_deep_conv_lambda
-  !pwr      = ap_deep_conv_yp_pwr
-pwr=1./3.
-!  taudis   = ap_deep_conv_taudis
-taudis = 3*3600
+  pwr      = ap_deep_conv_yp_pwr
+  taudis   = ap_deep_conv_taudis
   wrkthres = ap_deep_conv_wrkthres
   tscalfac = ap_deep_conv_tscalfac
-!may6_2024  mfref    = ap_deep_conv_mfref
-  mfref= lambda/1.e8
+  mfref    = ap_deep_conv_mfref
   depmin   = ap_deep_conv_depmin
   blfac= 0.5
 
@@ -245,11 +239,11 @@ taudis = 3*3600
   !     * constants for prognostic closure scheme.
   !
   switch_yppr = .true.
-  switch_modyp=.false.
+  switch_modyp=.true.
   switch_genclosdyn=.false.
-  switch_genclosfix=.true.
+  switch_genclosfix=.false.
   blswitch = .false.
-  gffac = gamma(1.+1./shpar)
+!!dec31  gffac = gamma(1.+1./shpar)
   
   !
   !     * obtain gathered fields at "MX" for ensuing use.
@@ -495,35 +489,34 @@ taudis = 3*3600
           cdepth = max(3000.,zf(il,jt(il)))
           cvelsc = max(0.001,(mfref*workfn(il)/bdens)**(1./3.))
           tscalsim = cdepth/cvelsc
-          fac1=wrkthres*gffac/max(workfn(il),0.01)
+!!dec31          fac1=wrkthres*gffac/max(workfn(il),0.01)
          
           if(mb(il) > 0.0 .or. workfn(il)>= wrkthres) then
             if(switch_modyp) then 
-!!oct18                phi = exp(-(fac1**shpar))
-!!oct18                tscaldyn=sqrt((bdens*cdepth**3)/(lambda*mfref))
-!!oct18                !   Pure dynamical time scale version version
+!!dec31
                 !!! Modified YP version with new adaptive time scale and revised A/E function
+                !!! allowing for a boundary layer contribution to this function.
                 !!! Euler-backward time stepping for the transformed mass flux variable 
-                !!nov12                phi=0.5*(1.0+tanh(workfn(il)/wrkthres-wrkthres/workfn(il)))
-                fac1=workfn(il)/wrkthres-wrkthres/workfn(il)
+                fac1=0.5*(workfn(il)/wrkthres-wrkthres/workfn(il))
                 if(blswitch) then
                    fac2=(mscb(il)/mfref)-mfref/max(mscb(il), 1.e-6)
                    phi=0.5*(1.+tanh(fac1))*(1.+blfac*tanh(fac2))/(1.+blfac)
                 else
                    phi=0.5*(1.+tanh(fac1))
                 end if
-!nov9
-                fac1=(((mfref*phi*workfn(il)/bdens)**(1./3.))/cdepth)**rgm
-                fac2=(workfn(il)*phi/lambda)**(1.-rgm)
-                tscaldyn=1/(fac1*fac2)
-                tauref = sqrt((bdens*cdepth**3)/(lambda*mfref))
-                fac1=(rgm*rhm/3.)*delt/tscaldyn
-                fac2=(rgm/3.)*delt*(workfn(il)*phi/lambda-(1.-rhm)/tauref)-1.
+!!dec31
+                tauref = tscalsim/(phi**(1./3.))
+                fac1=(1./3.)*delt/tauref
+                fac2=(1./3.)*delt*(workfn(il)*phi/lambda)-1.
                 fac3=(0.5/fac1)*(fac2+sqrt(fac2**2+4.*fac1*rs(il)))
                 rs(il)=fac3
-                mb(il)=phi*mfref*rs(il)**(3/rgm)
-                fac1=mb(il)/(mscb(il)+mb(il))
-                mscb(il)=mscb(il)*(1.-fac1)
+                mb(il)=phi*mfref*rs(il)**(3)
+!
+            ! Adjust residual boundary layer mass flux for shallow cumulus
+!
+                fac1=max(mscb(il)-mb(il),0.0)
+                fac2=0.5*(fac1+sqrt(fac1**2 +4.*mb(il)*fac1))
+                mscb(il)=fac2
 !nov9
             end if
             if(switch_genclosdyn) then 
@@ -541,17 +534,14 @@ taudis = 3*3600
                 !   Generalized closure with fixed time scale (taudis)
                 !! Revised version, Nov 24, 2023 using adaptive time scale (tauref)
                 !! with pwr=1/2. 
-!may6_2024 - Back to fixed time scale version with pwr=1/3 as most consistent with
-!may6_2024 - Cohen & Craig (2006), Parodi & Emanuel (2009). 
                 !
 !nov23                mfqe=(max(mb(il)/mfref,0.001))**pwr
                 !nov22                fac1=delt*pwr/(taudis*(1.+pwr)) 
                 !nov22                fac2=workfn(il)*taudis/lambda
-                phi=0.5*(1.0+tanh(workfn(il)/wrkthres-wrkthres/workfn(il)))
-!may6_2024                tauref = tscalfac*sqrt((bdens*cdepth**3)/(lambda*mfref))
-!may6_2024                mfqe=phi**(1./(1.+pwr)) 
-                tauref=taudis 
-                mfqe=phi              
+                phi=0.5*(1.0+tanh(0.5*(workfn(il)/wrkthres-wrkthres/workfn(il))))
+!!dec30                tauref = tscalfac*sqrt((bdens*cdepth**3)/(lambda*mfref)) 
+                tauref = tscalsim/(phi**(pwr/(1.+pwr)))
+                mfqe=phi**(1./(1.+pwr))                
                 fac1=delt*pwr/(tauref*(1.+pwr)) 
                 fac2=delt*pwr*workfn(il)*mfqe/(lambda*(1.+pwr))
                 fac3=(rs(il)+fac2)/(1.+fac1)

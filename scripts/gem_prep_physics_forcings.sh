@@ -19,7 +19,7 @@ source $CANAM_SRC_ROOT/scripts/gem_forcings_prep.sh
 # get prep the land cover inputs if we are updating it constantly (i.e. lndcvrmod = 12345)
 #   or we're at the beginning of a run
 if [ "${agcm_classic}" == ".true." ] ; then
-  srf_aux_fields="'WETS','LGT1'"
+  srf_aux_fields="'WETS','LGT1','SOPH'"
   source $CANAM_SRC_ROOT/scripts/gem_lndcvr_prep_classic.sh
 else
   srf_aux_fields="'WETS'"

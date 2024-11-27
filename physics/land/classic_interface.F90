@@ -1026,12 +1026,34 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   
     if (ncount == nday) then
 
+      pa%nppvegrot(il1:il2,1:ntld,:) = vrot%nppveg(il1:il2,1:ntld,:)
+      !
+      do k=1,nml
+        fcolgat(k) = -1.0*vgat%nbp(k)*1.e-6
+      end do
+      ! ---------------------------------------------------/
+      !
+      !   * calculate the diagnostic output results.
+      !   * first, determine the number of timesteps to normalize with.
+      !   * for now, the ctem fields are only calculated once per
+      !   * day, so savectm=1. if we change this later to calculate and
+      !   * save every timestep, we need to change to savectm=savebeg.
+      !
+      !savectm=savebeg
+      savectm=1.
+      !
       pa%cvegrow=0.  ; pa%cdebrow=0.  ; pa%chumrow=0.
       pa%clairow=0.
       pa%cvglrow=0.  ; pa%cvgsrow=0.  ; pa%cvgrrow=0.
       pa%cfnlrow=0.  ; pa%cfnsrow=0.  ; pa%cfnrrow=0.
       pa%curfrow=0.
       !
+      pa%cfnprow = 0.0 ; pa%cfnerow = 0.0 ; pa%cfrvrow = 0.0 ; pa%cfgprow = 0.0
+      pa%cfnbrow = 0.0 ; pa%cffvrow = 0.0 ; pa%cffdrow = 0.0 ; pa%cflvrow = 0.0
+      pa%cfldrow = 0.0 ; pa%cflhrow = 0.0 ; pa%cbrnrow = 0.0 ; pa%cfrhrow = 0.0
+      pa%cfhtrow = 0.0 ; pa%cflfrow = 0.0 ; pa%cfrdrow = 0.0 ; pa%cfrgrow = 0.0
+      pa%cfrmrow = 0.0 ; pa%ch4hrow = 0.0 ; pa%wfrarow = 0.0 ; pa%cw1drow = 0.0
+      pa%fcolrow = 0.0
       !     additional cmip6 ctem output variables
       !     name in code        cmip6 name
       !
@@ -1050,15 +1072,13 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       pa%vegfrow=0.          ! vegfrac
       pa%c3pfrow=0.          ! c3pftfrac
       pa%c4pfrow=0.          ! c4pftfrac
-  
       pa%clndrow=0.          ! cland
-  
+
       pa%cfgprol=0.0
       pa%cfrvrol=0.0
       pa%cfrhrol=0.0
       pa%cfrdrol=0.0
       !
-
       ! New vars added by Vivek/Luke after Ed's changes -- \
       pa%cprdrow=0.          !cProduct from LUC
       pa%cfpdrow=0.          !fProductDecomp from LUC
@@ -1087,23 +1107,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       pa%vmaxrow=0.
       pa%smfcrow=0.
 
-      ! ---------------------------------------------------/ 
-
-      pa%nppvegrot(il1:il2,1:ntld,:) = vrot%nppveg(il1:il2,1:ntld,:)
-      !
-      do k=1,nml
-        fcolgat(k) = -1.0*vgat%nbp(k)*1.e-6
-      end do
-      !
-      !   * calculate the diagnostic output results.
-      !   * first, determine the number of timesteps to normalize with.
-      !   * for now, the ctem fields are only calculated once per
-      !   * day, so savectm=1. if we change this later to calculate and
-      !   * save every timestep, we need to change to savectm=savebeg.
-      !
-      !savectm=savebeg
-      savectm=1.
-      !
       do k=1,nml
       !
         ilk = ilmos(k)
@@ -1128,7 +1131,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
         pa%cfrdrow(ilk)=pa%cfrdrow(ilk)+vgat%litres(k)*fracland(k)*savectm
         pa%cfrgrow(ilk)=pa%cfrgrow(ilk)+vgat%rg(k)*fracland(k)*savectm
         pa%cfrmrow(ilk)=pa%cfrmrow(ilk)+vgat%rm(k)*fracland(k)*savectm
-      
         !
         ! New vars added by Vivek/Luke/Sal after Ed's changes -- \
         pa%cprdrow(ilk)=pa%cprdrow(ilk)+vgat%cproduct(k)*fracland(k) ! cProduct pool from LUC

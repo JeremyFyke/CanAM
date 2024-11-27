@@ -89,10 +89,12 @@ subroutine init_phys_parm(phys_parm_iu, mynode)
   ap_deep_conv_depmin = 0       ! Minimal deep convective cloud height in order to initiate the deep convection code (closur10aed.F90)
 
   ! Gravity wave drag
-  ap_gwd_fcrit = 0.22  ! critical inverse Froude number (gwdfl17) \f$[unitless]\f$
-  ap_gwd_gphil = 1.0   ! topographic sharpness parameter (gwdfl17) \f$[]\f$
-  ap_gwd_cdblk2d = 1.0 ! bulk drag coefficients for the 2D components of the sub-grid orography (gwdfl17) \f$[]\f$
-  ap_gwd_cdblk3d = 0.5 ! bulk drag coefficients for the 3D components of the sub-grid orography (gwdfl17) \f$[]\f$
+  ap_gwd_fcrit = 0.22     ! critical inverse Froude number (gwdfl17) \f$[unitless]\f$
+  ap_gwd_gphil = 1.0      ! topographic sharpness parameter (gwdfl17) \f$[]\f$
+  ap_gwd_cdblk2d = 1.0    ! bulk drag coefficients for the 2D components of the sub-grid orography (gwdfl17) \f$[]\f$
+  ap_gwd_cdblk3d = 0.5    ! bulk drag coefficients for the 3D components of the sub-grid orography (gwdfl17) \f$[]\f$
+  ap_gwd_qvcrit = 90.     ! critical wind speed that the excess velocity drag does not allow to surpass 
+  ap_gwd_mam_qvcrit = 50. ! critical wind speed that the excess velocity drag does not allow to surpass in MAM mode/spin-up
 
   ! Vertical diffusion
   ap_vrtdf_rkxmin = 0.1           ! background vertical diffusivity of tracers (vrtdf22) \f$[m s^{-2}]\f$

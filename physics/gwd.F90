@@ -96,8 +96,6 @@
   ! * NCDIM - number of phase speeds used to discretize the spectrum.
   ! * NADIM - number of azimuthal directions.
   !
-  logical, parameter :: gspong = .true.  !< GSPONG=true/false means the non-zonal sponge is on/off
-
   integer, parameter :: nazmth = 8  !< number of azimuths for the Hines non-oro gwd scheme
   integer, parameter :: nhar   = 15 !< number of harmonics for the Medvedev-Klassen scheme
   integer, parameter :: nadim  = 4  !< number of azimuthal directions for the Scinocca scheme
@@ -193,7 +191,7 @@
                utendgw, vtendgw, utenddw, vtenddw, utendlb, vtendlb,   &
                pa%ftoxrow, pa%ftoyrow, pa%tdoxrow, pa%tdoyrow,         &
                rgas,  rgocp,  dtadv,   ilev,    il1,    il2,   ilg,    &
-               gspong, phys_options%envelop, ifizgwd, ugrow, vgrow,    &
+               phys_options%switch_gwd_sponge, phys_options%envelop, ifizgwd, ugrow, vgrow,    &
                usrow, vsrow, ufrow, vfrow, unotnd, vnotnd, phys_options%mam)
   !
   if (phys_diag%uprhsc) then

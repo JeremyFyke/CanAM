@@ -3,7 +3,10 @@
 !!
 !! @author Jiangnan Li
 !
-!     J.Li 2020.3 four_stream lw transfer for large optical case
+  subroutine lwtragh4st(fut, fdt, slwf, rmu, tauci, omci, taual, taug, bf, urbf, cld, &
+                        em0t, bst, itile, cut, il1, il2, ilg, lay, lev, ntile)
+!
+!      j.li 2020.3 four_stream lw transfer for large optical case
 !
 !     in the g space with interval close 1(very large optical depth)
 !     or in the case with cloud absorption is very small or the weight
@@ -16,10 +19,7 @@
 !     accurate in the region above 200 mb in comparison with linear
 !     source function
 !
-
-
-  subroutine lwtragh4st(fut, fdt, slwf, tauci, omci, taual, taug, bf, urbf, cld, &
-                        em0t, bst, itile, cut, il1, il2, ilg, lay, lev, ntile)
+!
   implicit none
 !
   integer, intent(in)                  :: il1, il2, ilg, lay, lev
@@ -29,6 +29,7 @@
   real, intent(out), dimension(ilg,ntile,2,lev) :: fdt !< Tiled downward infrared flux \f$[W/m^2]\f$
 !
   real, intent(in), dimension(ilg)     :: slwf !< Input solar flux at model top level \f$[W/m^2]\f$
+  real, intent(in), dimension(ilg)     :: rmu  !< Cosine of solar zenith angle \f$[1]\f$
   real, intent(in), dimension(ilg,lay) :: tauci !< Cloud optical depth \f$[0]\f$
   real, intent(in), dimension(ilg,lay) :: omci !< Cloud single sacttering albedo \f$[0]\f$
   real, intent(in), dimension(ilg,lay) :: taual !< Aerosol optical depth \f$[0]\f$
@@ -42,7 +43,7 @@
   real, intent(in) :: cut
 !
   real, dimension(ilg,ntile,2,lev) :: fut1, fut2
-  real, dimension(ilg,2,lev)       :: fd1, fd2
+  real, dimension(ilg,2,lev)       :: fd1, fd2, cumdtr
   real, dimension(ilg,2,lay)       :: xu1, xu2, xd1, xd2, dtr1, dtr2
 !
   real    :: taula, rtaul1, rtaul2, ubeta1, ubeta2, epsd1, epsd2, &
@@ -64,15 +65,15 @@
 !
   do iatm = 1, 2
     do i = il1, il2
-      fd1(i,iatm,1) =  slwf(i)
-      fd2(i,iatm,1)  =  slwf(i)
+      fd1(i,iatm,1)  =  0.0
+      fd2(i,iatm,1)  =  0.0
     end do
   end do
 
   do m = 1, ntile
     do i = il1, il2
-      fdt(i,m,1,1) =  u1 * fd1(i,1,1) + u2 * fd2(i,1,1)
-      fdt(i,m,2,1) =  u1 * fd1(i,2,1) + u2 * fd2(i,2,1)
+      fdt(i,m,1,1)   =  slwf(i)
+      fdt(i,m,2,1)   =  slwf(i)
     end do
   end do
 !
@@ -82,6 +83,7 @@
     km1 = k - 1
     do i = il1, il2
       taula              =  taual(i,km1) + taug(i,km1) + 1.e-20
+      cumdtr(i,1,k)      =  cumdtr(i,1,km1) * exp(- taula / rmu(i))
       rtaul1             =  taula * ru1
       rtaul2             =  taula * ru2
       dtr1(i,1,km1)      =  exp( - rtaul1)
@@ -122,10 +124,12 @@
       if(cld(i,km1) < cut) then
         fd1(i,2,k)       =  fd1(i,2,km1) * dtr1(i,1,km1) + xd1(i,1,km1)
         fd2(i,2,k)       =  fd2(i,2,km1) * dtr2(i,1,km1) + xd2(i,1,km1)
+        cumdtr(i,2,k)    =  cumdtr(i,2,km1) * exp(- taula / rmu(i))
       else      
         taulc            =  tauci(i,km1) + taula
         cow              =  1.0 - omci(i,km1) / taulc
         akaba            =  cow * taulc
+        cumdtr(i,2,k)    =  cumdtr(i,2,km1) * exp(- akaba / rmu(i))
         crtaul1          =  akaba * ru1
         crtaul2          =  akaba * ru2
         dtr1(i,2,km1)    =  exp( - crtaul1)
@@ -168,7 +172,7 @@
     do iatm = 1, 2
       do m = 1, ntile
         do i = il1, il2
-          fdt(i,m,iatm,k) =  u1 * fd1(i,iatm,k) + u2 * fd2(i,iatm,k)
+          fdt(i,m,iatm,k) =  u1 * fd1(i,iatm,k) + u2 * fd2(i,iatm,k) + cumdtr(i,iatm,k) * slwf(i)
         end do
       end do
     end do
@@ -179,8 +183,10 @@
     do m = 1, ntile
       do i = il1, il2
         if (itile(i,m) > 0) then
-          fut1(i,m,iatm,lev)  =  fd1(i,iatm,lev) + em0t(i,m) * (bst(i,m) - fd1(i,iatm,lev))
-          fut2(i,m,iatm,lev)  =  fd2(i,iatm,lev) + em0t(i,m) * (bst(i,m) - fd2(i,iatm,lev))
+          fut1(i,m,iatm,lev)  =  em0t(i,m) * bst(i,m) + (1.0 - em0t(i,m)) *  &
+                                (fd1(i,iatm,lev) + cumdtr(i,iatm,k) * slwf(i))
+          fut2(i,m,iatm,lev)  =  em0t(i,m) * bst(i,m) + (1.0 - em0t(i,m)) *  &
+                                (fd2(i,iatm,lev) + cumdtr(i,iatm,k) * slwf(i))
           fut(i,m,iatm,lev)   =  u1 * fut1(i,m,iatm,lev) + u2 * fut2(i,m,iatm,lev)
         end if
       end do
@@ -214,30 +220,3 @@
 !
   return
   end subroutine lwtragh4st
-
-!> \file
-!> This is an example of adding text at the end of the routine.
-!! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.
-!! Doxygen should be able to translate LaTeX and it is possible to include
-!! references using "\cite", for example, \cite vonSalzen2013.
-!! Equations can be included as well, as inline equations \f$ F=ma \f$,
-!! or in the equation environment \n
-!! (NOTE that HTML will not number the equation but it will in LaTeX),
-!! \f{equation}{
-!!  F_1=ma_1
-!! \f}
-!! Changes made before git 2018 and git version control can be found \ref lwtragh4st_change_log "here" while changes after
-!! this time can be found in git (logs and histories)
-!!
-!> \file 
-!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
-!! 
-!!<table> 
-!!<caption id="lwtragh4st_change_log">Changelog for lwtragh4st</caption>
-!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
-!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-!!<tr><td>Mar. ?, 2020</td>		<td>J.li</td>			<td>Inital commit 												</td></tr>
-!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-!!</table>

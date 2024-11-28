@@ -1,6 +1,7 @@
- subroutine lwtran4st (fut, fdt, slwf, tauc, omc, psi, fl, taual, taug, bf, bst, urbf, &
+ subroutine lwtran4st (fut, fdt, slwf, rmu, tauc, omc, psi, fl, taual, taug, bf, bst, urbf, &
                        dbf, em0t, cld, nct, cut, itile, il1, il2, ilg, lay, lev, ntile)
 !
+!     * 2020.3 - j. li: lw four-stream + tilling
 !----------------------------------------------------------------------
 !     calculation of longwave radiative transfer using absorption
 !     approximation, but including corrections for scattering
@@ -17,6 +18,7 @@
  real, intent(out)   :: fdt(ilg,ntile,2,lev)!<downward infrared flux with titling \f$[Wm^(-2)]\f$
 
  real, intent(in)    :: slwf(ilg)           !<input solar flux at model top level \f$[W/m^2]\f$
+ real, intent(in)    :: rmu(ilg)            !< Cosine of solar zenith angle \f$[1:w]\f$
  real, intent(in)    :: tauc(ilg,lay)       !<cloud optical depth\f$[0]\f$
  real, intent(in)    :: omc(ilg,lay)        !<cloud single scattering albedo\f$[0]\f$
  real, intent(in)    :: psi(ilg,lay,6)      !<6 psi function for 4stream \f$[0]\f$
@@ -40,8 +42,9 @@
  real, dimension(ilg,ntile)      :: embst, abse0t
  real, dimension(ilg,2,lay)      :: scatsm11, scatsm12, scatsm21, scatsm22
  real, dimension(ilg,lay)        :: scatbk11, scatbk12, scatbk21, scatbk22, &
-                                    scatfw11, scatfw12, scatfw21, scatfw22
+                                    scatfw11, scatfw12, scatfw21, scatfw22, dtr
  real, dimension(ilg,2,lay)      :: xd1, xd2, xu1, xu2, dtr1, dtr2
+ real, dimension(ilg,2,lev)      :: cumdtr
  real :: wp1, wp2, wp3, wp4, wp5, wp6, wp_fac
 
  integer :: i, m, k, km1, kp1, iatm 
@@ -67,18 +70,20 @@
  do iatm = 1, 2
   do m = 1, ntile
     do i = il1, il2
-      fdt1(i,m,iatm,1) =  slwf(i)
-      fdt2(i,m,iatm,1) =  slwf(i)
+      fdt1(i,m,iatm,1) =  0.0
+      fdt2(i,m,iatm,1) =  0.0
       fdt(i,m,iatm,1)  =  slwf(i)
     enddo
   enddo
 enddo
 !
+ cumdtr(:,:,1) =  1.0
+!
  do m = 1, ntile
    do i = il1, il2
       if (itile(i,m) > 0) then
-         embst(i,m)       =  em0t(i,m) * bst(i,m)
-         abse0t(i,m)      =  1.0 - em0t(i,m)
+         embst(i,m)  =  em0t(i,m) * bst(i,m)
+         abse0t(i,m) =  1.0 - em0t(i,m)
       end if
    enddo
  enddo
@@ -96,6 +101,8 @@ enddo
    km1 = k - 1
    do i = il1, il2
      taula               =  taual(i,km1) + taug(i,km1) + 1.0e-15
+     dtr(i,km1)          =  exp(-taula / rmu(i))
+     cumdtr(i,1,k)       =  cumdtr(i,1,km1) * dtr(i,km1)
      rtaula1             =  taula * ru1
      rtaula2             =  taula * ru2
      dtr1(i,1,km1)       =  exp(-rtaula1)
@@ -135,11 +142,9 @@ enddo
   km1 = k - 1
   do m = 1, ntile
     do i = il1, il2
-      !if (itile(i,m) > 0) then
-        fdt1(i,m,1,k)       =  fdt1(i,m,1,km1) * dtr1(i,1,km1) + xd1(i,1,km1)
-        fdt2(i,m,1,k)       =  fdt2(i,m,1,km1) * dtr2(i,1,km1) + xd2(i,1,km1)
-        fdt(i,m,1,k)        =  u1 * fdt1(i,m,1,k) + u2 * fdt2(i,m,1,k)
-      !end if
+        fdt1(i,m,1,k)    =  fdt1(i,m,1,km1) * dtr1(i,1,km1) + xd1(i,1,km1)
+        fdt2(i,m,1,k)    =  fdt2(i,m,1,km1) * dtr2(i,1,km1) + xd2(i,1,km1)
+        fdt(i,m,1,k)     =  u1 * fdt1(i,m,1,k) + u2 * fdt2(i,m,1,k) + cumdtr(i,1,k) * slwf(i)
     enddo
   enddo
  enddo
@@ -147,9 +152,9 @@ enddo
  do m = 1, ntile
    do i = il1, il2
       if (itile(i,m) > 0) then
-         fut1(i,m,1,lev)     =  embst(i,m) + abse0t(i,m) * fdt1(i,m,1,lev)
-         fut2(i,m,1,lev)     =  embst(i,m) + abse0t(i,m) * fdt2(i,m,1,lev)
-         fut(i,m,1,lev)      =  u1 * fut1(i,m,1,lev) + u2 * fut2(i,m,1,lev)
+         fut1(i,m,1,lev) =  embst(i,m) + abse0t(i,m) * fdt1(i,m,1,lev)
+         fut2(i,m,1,lev) =  embst(i,m) + abse0t(i,m) * fdt2(i,m,1,lev)
+         fut(i,m,1,lev)  =  u1 * fut1(i,m,1,lev) + u2 * fut2(i,m,1,lev)
       end if
    enddo
  enddo
@@ -159,9 +164,9 @@ enddo
    do m = 1, ntile
      do i =  il1, il2
        if (itile(i,m) > 0) then
-          fut1(i,m,1,k)   =  fut1(i,m,1,kp1) * dtr1(i,1,k) + xu1(i,1,k)
-          fut2(i,m,1,k)   =  fut2(i,m,1,kp1) * dtr2(i,1,k) + xu2(i,1,k)
-          fut(i,m,1,k)    =  u1 * fut1(i,m,1,k) + u2 * fut2(i,m,1,k)
+          fut1(i,m,1,k)  =  fut1(i,m,1,kp1) * dtr1(i,1,k) + xu1(i,1,k)
+          fut2(i,m,1,k)  =  fut2(i,m,1,kp1) * dtr2(i,1,k) + xu2(i,1,k)
+          fut(i,m,1,k)   =  u1 * fut1(i,m,1,k) + u2 * fut2(i,m,1,k)
        end if
      enddo
    enddo
@@ -184,6 +189,7 @@ enddo
       sf                =  ssalb * fl(i,km1)
       w                 =  (ssalb - sf) /(1.0 - sf)
       cow               =  1.0 - w
+      cumdtr(i,2,k)     =  cumdtr(i,2,km1) * exp(-cow * taulc / rmu(i))
       taum1             =  (cow * taulc * (1.0 - sf) + taual(i,km1)) * ru1
       taum2             =  (cow * taulc * (1.0 - sf) + taual(i,km1)) * ru2
       zeta1             =  dbf(i,km1) / taum1
@@ -248,14 +254,16 @@ enddo
       if (k <= nct(i)) then
         fdt1(i,m,2,k)    =  fdt1(i,m,1,k)
         fdt2(i,m,2,k)    =  fdt2(i,m,1,k)
+        cumdtr(i,2,k)    =  cumdtr(i,1,k)
       else
         if (cld(i,km1) < cut) then
-          fdt1(i,m,2,k)     =  fdt1(i,m,2,km1) * dtr1(i,1,km1) + xd1(i,1,km1)
-          fdt2(i,m,2,k)     =  fdt2(i,m,2,km1) * dtr2(i,1,km1) + xd2(i,1,km1)
+          fdt1(i,m,2,k)  =  fdt1(i,m,2,km1) * dtr1(i,1,km1) + xd1(i,1,km1)
+          fdt2(i,m,2,k)  =  fdt2(i,m,2,km1) * dtr2(i,1,km1) + xd2(i,1,km1)
+          cumdtr(i,2,k)  =  cumdtr(i,2,km1) * dtr(i,km1)
         else
-          fdt1(i,m,2,k)     =   fdt1(i,m,2,km1) * dtr1(i,2,km1) + xd1(i,2,km1)
-          fdt2(i,m,2,k)     =   fdt2(i,m,2,km1) * dtr2(i,2,km1) + xd2(i,2,km1)
-          fdt(i,m,2,k)      =   u1 * fdt1(i,m,2,k) + u2 * fdt2(i,m,2,k)
+          fdt1(i,m,2,k)  =  fdt1(i,m,2,km1) * dtr1(i,2,km1) + xd1(i,2,km1)
+          fdt2(i,m,2,k)  =  fdt2(i,m,2,km1) * dtr2(i,2,km1) + xd2(i,2,km1)
+          fdt(i,m,2,k)   =  u1 * fdt1(i,m,2,k) + u2 * fdt2(i,m,2,k) 
         endif
       endif
     enddo
@@ -266,9 +274,9 @@ enddo
  do m = 1, ntile
    do i = il1, il2
       if (itile(i,m) > 0) then
-         fut1(i,m,2,lev)   =  embst(i,m) + abse0t(i,m) * fdt1(i,m,2,lev)
-         fut2(i,m,2,lev)   =  embst(i,m) + abse0t(i,m) * fdt2(i,m,2,lev)
-         fut(i,m,2,lev)    =  u1 * fut1(i,m,2,lev) + u2 * fut2(i,m,2, lev)
+         fut1(i,m,2,lev) =  embst(i,m) + abse0t(i,m) * fdt1(i,m,2,lev)
+         fut2(i,m,2,lev) =  embst(i,m) + abse0t(i,m) * fdt2(i,m,2,lev)
+         fut(i,m,2,lev)  =  u1 * fut1(i,m,2,lev) + u2 * fut2(i,m,2, lev)
       end if
    enddo
  enddo
@@ -283,17 +291,17 @@ enddo
               fut1(i,m,2,k) =  fut1(i,m,2,kp1) * dtr1(i,1,k) + xu1(i,1,k)
               fut2(i,m,2,k) =  fut2(i,m,2,kp1) * dtr2(i,1,k) + xu2(i,1,k)
            else
-              fut1(i,m,2,k) =  fut1(i,m,2,kp1) * dtr1(i,2,k) + xu1(i,2,k) + &
-                                 0.5 * (fut1(i,m,2,kp1) * scatfw11(i,k) + &
-                                 fdt1(i,m,2,k) * scatbk11(i,k) + scatsm11(i,2,k) + &
-                                 fut2(i,m,2,kp1) * scatfw12(i,k) +   &
-                                 fdt2(i,m,2,k) * scatbk12(i,k) + scatsm12(i,2,k))
+              fut1(i,m,2,k) =  fut1(i,m,2,kp1) * dtr1(i,2,k) + xu1(i,2,k) +      &
+                               0.5 * (fut1(i,m,2,kp1) * scatfw11(i,k) +          &
+                               fdt1(i,m,2,k) * scatbk11(i,k) + scatsm11(i,2,k) + &
+                               fut2(i,m,2,kp1) * scatfw12(i,k) +                 &
+                               fdt2(i,m,2,k) * scatbk12(i,k) + scatsm12(i,2,k))
 
-              fut2(i,m,2,k) =  fut2(i,m,2,kp1) * dtr2(i,2,k) + xu2(i,2,k) + &
-                                 0.5 * (fut1(i,m,2,kp1) * scatfw21(i,k) + &
-                                 fdt1(i,m,2,k) * scatbk21(i,k) + scatsm21(i,2,k) + &
-                                 fut2(i,m,2,kp1) * scatfw22(i,k) +   &
-                                 fdt2(i,m,2,k) * scatbk22(i,k) + scatsm22(i,2,k))
+              fut2(i,m,2,k) =  fut2(i,m,2,kp1) * dtr2(i,2,k) + xu2(i,2,k) +      &
+                               0.5 * (fut1(i,m,2,kp1) * scatfw21(i,k) +          &
+                               fdt1(i,m,2,k) * scatbk21(i,k) + scatsm21(i,2,k) + &
+                               fut2(i,m,2,kp1) * scatfw22(i,k) +                 &
+                               fdt2(i,m,2,k) * scatbk22(i,k) + scatsm22(i,2,k))
            endif
            fut(i,m,2,k)     =  u1 * fut1(i,m,2,k) + u2 * fut2(i,m,2,k)
         end if
@@ -311,19 +319,19 @@ enddo
               fdt1(i,m,2,k) =  fdt1(i,m,2,km1) * dtr1(i,1,km1) + xd1(i,1,km1)
               fdt2(i,m,2,k) =  fdt2(i,m,2,km1) * dtr2(i,1,km1) + xd2(i,1,km1)
            else
-              fdt1(i,m,2,k) =  fdt1(i,m,2,km1) * dtr1(i,2,km1) + xd1(i,2,km1) + &
-                               0.5 * (fdt1(i,m,2,km1) * scatfw11(i,km1) + &
+              fdt1(i,m,2,k) =  fdt1(i,m,2,km1) * dtr1(i,2,km1) + xd1(i,2,km1) +      &
+                               0.5 * (fdt1(i,m,2,km1) * scatfw11(i,km1) +            &
                                fut1(i,m,2,k) * scatbk11(i,km1) + scatsm11(i,1,km1) + &
-                               fdt2(i,m,2,km1) * scatfw12(i,km1) +   &
+                               fdt2(i,m,2,km1) * scatfw12(i,km1) +                   &
                                fut2(i,m,2,k) * scatbk12(i,km1) + scatsm12(i,1,km1))
                             
-              fdt2(i,m,2,k) =  fdt2(i,m,2,km1) * dtr2(i,2,km1) + xd2(i,2,km1) + &
-                               0.5 * (fdt1(i,m,2,km1) * scatfw21(i,km1) + &
+              fdt2(i,m,2,k) =  fdt2(i,m,2,km1) * dtr2(i,2,km1) + xd2(i,2,km1) +      &
+                               0.5 * (fdt1(i,m,2,km1) * scatfw21(i,km1) +            &
                                fut1(i,m,2,k) * scatbk21(i,km1) + scatsm21(i,1,km1) + &
-                               fdt2(i,m,2,km1) * scatfw22(i,km1) +   &
+                               fdt2(i,m,2,km1) * scatfw22(i,km1) +                   &
                                fut2(i,m,2,k) * scatbk22(i,km1) + scatsm22(i,1,km1))
            end if
-           fdt(i,m,2,k)     =  u1 * fdt1(i,m,2,k) + u2 * fdt2(i,m,2,k)
+           fdt(i,m,2,k)     =  u1 * fdt1(i,m,2,k) + u2 * fdt2(i,m,2,k) + cumdtr(i,2,k) * slwf(i)
         end if
      enddo
    enddo
@@ -331,32 +339,3 @@ enddo
 !
  return
  end subroutine lwtran4st
-
-!> \file
-!> This is an example of adding text at the end of the routine.
-!! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.
-!! Doxygen should be able to translate LaTeX and it is possible to include
-!! references using "\cite", for example, \cite vonSalzen2013.
-!! Equations can be included as well, as inline equations \f$ F=ma \f$,
-!! or in the equation environment \n
-!! (NOTE that HTML will not number the equation but it will in LaTeX),
-!! \f{equation}{
-!!  F_1=ma_1
-!! \f}
-!!
-!! Changes made before git 2018 and git version control can be found \ref lwtran4st_change_log "here" while changes after
-!! this time can be found in git (logs and histories)
-!!
-!> \file 
-!> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
-!! 
-!!<table> 
-!!<caption id="lwtran4st_change_log">Changelog for lwtran4st</caption>
-!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-!!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
-!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-!!<tr><td>March ?, 2020</td>		<td>J.  Li</td>			<td>Lw four-stream + tilling</td></tr>
-!!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-!!</table>
-

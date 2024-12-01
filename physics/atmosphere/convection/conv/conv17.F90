@@ -170,7 +170,8 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   use phys_consts,      only: grav, rgas, rgasv, cpres, hv, depth, mma_kg, rgocp, tvfa, pi
   use lightning_mod,    only: lflash
   use phys_parm_defs,   only: ap_c0fac,              &
-                              ap_deep_conv_yp_pwr 
+                              ap_deep_conv_yp_pwr,   &
+                              ap_deep_conv_scale_cvmc 
    
   use chem_params_mod,  only: nwflx, irnpos, chnrya, chnryb
   use tracers_info_mod, only: modl_tracers, iso2, iso4, ihpo, issa, issc, &
@@ -1134,7 +1135,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
         utg(ideep(k),l) = utg(ideep(k),l) + dudt(k,l)
         vtg(ideep(k),l) = vtg(ideep(k),l) + dvdt(k,l)
         clcvrow(ideep(k),l) = cldcv (k,l)
-        cvmcrow(ideep(k),l) = mc    (k,l) * 100./grav
+        cvmcrow(ideep(k),l) = ap_deep_conv_scale_cvmc * mc    (k,l) * 100./grav
         zxql   (ideep(k),l) = ql    (k,l)
         dqldt  (ideep(k),l) = dqldtg(k,l)
       end do

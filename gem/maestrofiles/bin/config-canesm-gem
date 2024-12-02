@@ -67,7 +67,7 @@ function setup_gem_configs(){
     
     # For temporary development work on CanAM-GEM, use the CanAN-5.1 based canam_settings in the
     # GEM_cfg directories (if it exist)
-    if [[ -e canam_settings ]] ; then
+    if [[ -e ${config_src_dir}/canam_settings ]] ; then
       cp ${config_src_dir}/canam_settings ${WRK_DIR}/config/canesm/runcycle/model_run/gem/canam_settings
     fi
 

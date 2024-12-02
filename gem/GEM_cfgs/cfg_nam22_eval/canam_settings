@@ -229,6 +229,7 @@
       envelop = .true.                         ! envelop indicates whether envelope orography field is to be used
                                                ! (should always be true, since old gravity wave drag scheme has been removed !).
       scheme_nogwd="SCINOCCA"                  ! Select non-oro GWD scheme. Other options are HINES and MEDKLA (for Medvedev-Klaassen)
+      switch_gwd_sponge = .true.               ! Switch to turn on (true) or off (false) the zonal momentum sponge for gravity wave drag parameterization
 
       ! Affects mainly radiative transfer
       scheme_rad="RADDRIV10"                   ! Select the radiative transfer scheme. Other options is "RADDRIV11"
@@ -325,6 +326,8 @@
       ap_gwd_gphil = 1.2   ! topographic sharpness parameter (gwdfl17) \f$[]\f$
       ap_gwd_cdblk2d = 1.0 ! bulk drag coefficients for the 2D components of the sub-grid orography (gwdfl17) \f$[]\f$
       ap_gwd_cdblk3d = 0.5 ! bulk drag coefficients for the 3D components of the sub-grid orography (gwdfl17) \f$[]\f$
+      ap_gwd_qvcrit = 90.     ! critical wind speed that the excess velocity drag does not allow to surpass
+      ap_gwd_mam_qvcrit = 50. ! critical wind speed that the excess velocity drag does not allow to surpass in MAM mode/spin-up
 
       ! Land module
       ap_ct = 1.00E-3           ! Heat Ventilation Rate over water in hydcon5.f
@@ -467,7 +470,7 @@
 &diag_switches
     !--- Switches to turn on diagnostics within CanAM
     switch_cosp_diag  = .false.       ! Switch to turn on COSP diagnostics
-    switch_pbl_diag   = .false.       ! Switch to turn on planetary boundary layer diagnostics
+    switch_pbl_diag   = .true.        ! Switch to turn on planetary boundary layer diagnostics
     xtraconv          = .true.        ! Switch to turn on convective diagnostics
     xtrachem          = .true.        ! Switch to turn on chemistry diagnostics
     xtrals            = .false.       ! Switch to turn on cloud microphysics diagnostics
@@ -529,7 +532,7 @@
 ! ----------------- Planetary bouyndary layer -------------------------------
 &pbl_diag_options
    !--- Switches to control further subbranching of boundary layer diagnostics
-   switch_pbl_state_heights   = .false.       ! Switch to calculate state variables on predefined heights (z_pbl_state)
+   switch_pbl_state_heights   = .true.        ! Switch to calculate state variables on predefined heights (z_pbl_state)
    switch_pbl_wind_gust       = .false.       ! Switch to estimate wind gusts on predefined heights (z_pbl_gust)
    !--- Diagnostic height levels for planetary boundary layer state variables (maximum of 20)
    z_pbl_thermo_state    = 2,10,50,100,150,200,250,300  ! Predefined heights (m) to evaluate thermodynamic state variables in the planetary boundary layer.

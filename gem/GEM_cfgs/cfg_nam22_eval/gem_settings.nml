@@ -14,7 +14,7 @@
   Step_runstrt_S = "19790101.000000"
   Fcst_nesdt_S   = '6h'
   Fcst_end_S     = "365d"
-  Fcst_rstrt_S   = "130d"
+  Fcst_rstrt_S   = "200d"
   Fcst_gstat_s   = '240h'
   Fcst_spinphy_S = '365d'
   Step_dt        =  600.

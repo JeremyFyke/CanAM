@@ -1,0 +1,9 @@
+<?xml version="1.0" ?>
+<NODE_RESOURCES>
+  <BATCH catchup="3" machine="${FRONTEND}" queue="${FRONTEND_DEFAULT_Q}" memory="80G" wallclock="180" cpu="80" />
+  <DEPENDS_ON dep_name="./gem" status="end" type="node"/>
+  <!--
+  <DEPENDS_ON dep_name="./gem/Sortie" index="Sortie=S01_0000000252" status="end" type="node"/>
+  -->
+</NODE_RESOURCES>
+

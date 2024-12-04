@@ -143,4 +143,5 @@ EOF
       done
    done
 
+   source ${SEQ_EXP_HOME}/modules/${SEQ_MODULE}/scripts/prep_cabcor.sh
 fi

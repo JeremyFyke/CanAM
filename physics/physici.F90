@@ -1091,12 +1091,12 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,    &
   call pahgt2(pf, ph, zf, zh, throw, tfrow, shj, shtj, pressg, &
               ilg, ilev, il1, il2, ilevp1)
 
-  call insemip3(phys_arrays, xrow, throw, qrow, hrow, pressg, zf, dp, depbrol, &
-                dshj, shj, shtj1, gtrowl, gtrowbs, ustarbs, snorowl, fcanrow,  &
-                docem1, docem2, docem3, docem4, dbcem1, dbcem2,                &
-                dbcem3, dbcem4, dsuem1, dsuem2, dsuem3, dsuem4, ogpp,          &
-                bsfrac, smfrac, fwatrow, fnrol, zspdso, zspdsbs, zsnm,         &
-                iosic, iowat, irlic, iulak,  radj,                             &
+  call insemip3(phys_arrays, xrow, throw, qrow, hrow, pressg, zf, dp, depbrol,  &
+                dshj, shj, shtj1, gtrowl, gtrowbs, ustarbs, snorowl, fcanrow,   &
+                dbcem1, dbcem2, dbcem3, dbcem4, docem1, docem2, docem3, docem4, & 
+                dsuem1, dsuem2, dsuem3, dsuem4, ogpp,                           &
+                bsfrac, smfrac, fwatrow, fnrol, zspdso, zspdsbs, zsnm,          &
+                iosic, iowat, irlic, iulak,  radj,                              &
                 sicn_crt, saverad, isbeg, kount, dtadv, il1, il2, ilg)
   !
   !=======================================================================

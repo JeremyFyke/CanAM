@@ -633,6 +633,26 @@ module restart_mod
     ibuf(3) = nc4to8("EMIS")
     call rpkphs4(lu,emispat,  im,ibuf,lonsl,nlat,ilat,lev,lswt)
 
+    ! The FN and SWWX might not be in the restart.  Set them to zero
+    ! if they are not present, read them in if they are present.  
+    ! They go together for the SL12 snow albedo parameterization so one 
+    ! check will do.
+
+    call fbuffin (-lu,lwrk,-8,kk,klen)
+    backspace (lu)
+    if (lwrk(3)/=nc4to8("  FN")) then
+      write(6,*) 'WARNING: Snow fraction and maximum effective snow mass are not in the restart.'
+      write(6,*) 'the values will be set to zero for the first time step.'
+      fnpat = 0.0
+      smmxpat = 0.0
+    else
+      ibuf(3) = nc4to8("  FN")
+      call rpkphs4(lu,fnpat,  im,ibuf,lonsl,nlat,ilat,lev,lswt)
+
+      ibuf(3) = nc4to8("SMMX")
+      call rpkphs4(lu,smmxpat,  im,ibuf,lonsl,nlat,ilat,lev,lswt)
+    end if
+
     ibuf(3) = nc4to8("RHON")
     call rpkphs4(lu,rhonpat,  im,ibuf,lonsl,nlat,ilat,lev,lswt)
 

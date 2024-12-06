@@ -29,6 +29,7 @@
 
    integer(kind=8) :: jdatev
    character(len=15) :: datetime_s  ! Current date.time (YYYYMMDD.HHMMSS)
+   character(len=8) :: datetime2_s  ! Current date.time (YYYYMMDDHHMM)
    logical, save:: first_call_L = .true.
    real :: co2_mmr_lowlev
    real*8, parameter :: hid = 24.0d0
@@ -36,6 +37,7 @@
    integer :: ii
    integer :: istat
    integer :: iyear
+   integer :: idatetime
    integer, dimension(12), parameter :: lmd = [32, 60, 91,121,152,182,213,244,274,305,335,1]
 
    character(len=128) :: incfg_S, freq_S
@@ -221,6 +223,9 @@
    !* Section 4: Generate random seeds for Radiative transfer
    !---------------------------------------------------------------
    !
+   datetime2_s = datetime_s(5:8) // datetime_s(10:13)
+   read(datetime2_s(1:8), '(I8)') idatetime
+   idatetime = idatetime + iyear
    call generate_random_seed(kount)
    !
    !---------------------------------------------------------------

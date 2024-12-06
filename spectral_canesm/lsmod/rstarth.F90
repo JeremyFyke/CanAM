@@ -2382,6 +2382,12 @@ module restart_mod
     ibuf(3) = nc4to8("EMIS")
     call wpkphs4(lu,emispat,  im,ibuf,lonsl,nlat,ilat,ilev, lev,lswt)
 
+    ibuf(3) = nc4to8("  FN")
+    call wpkphs4(lu,fnpat,  im,ibuf,lonsl,nlat,ilat,ilev, lev,lswt)
+
+    ibuf(3) = nc4to8("SMMX")
+    call wpkphs4(lu,smmxpat,  im,ibuf,lonsl,nlat,ilat,ilev, lev,lswt)
+
     ibuf(3) = nc4to8("RHON")
     call wpkphs4(lu,rhonpat,  im,ibuf,lonsl,nlat,ilat,ilev, lev,lswt)
 

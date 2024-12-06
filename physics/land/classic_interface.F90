@@ -717,10 +717,9 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     ! Note: Input PFT fractions are now yearly instead of monthly.
 
     if ( kount == kstart ) then
-!      if (fracSnowParam == 'SL12') then
-         where(pa%snorot(il1:il2,:) > 0.0 .and. pa%fnrot(il1:il2,:) < 1.E-5) &
-          pa%fnrot(il1:il2,:) = MAX(0.,MIN(1.,TANH(0.1 * pa%snorot(il1:il2,:) / delt)))
-!      end if
+      !Ensure in the first time step, fn > 0. where sno > 0. in the restart file
+      where(pa%snorot(il1:il2,:) > 0.0 .and. pa%fnrot(il1:il2,:) < 1.E-5) &
+      pa%fnrot(il1:il2,:) = MAX(0.,MIN(1.,TANH(0.1 * pa%snorot(il1:il2,:) / delt)))
 
       ! Ensure that all PFT fractions are zero for surface rock/glacier.
       veg_mask = 1.0

@@ -29,6 +29,7 @@
   use em_scenarios_defs, only : ivtau
   use tracers_defs_mod, only : tr_hzd, tr_massc, tr_min, tr_monot
   use phy_options,      only : cplocn_l
+  use classicParams,    only : ctem_options => c_switch
 
   implicit none
   integer, intent(in) :: ni, nk
@@ -278,7 +279,7 @@
         bus_string = 'VN=XLM_' // z1 // '_rol; ON=' // trname // ';VD=' // trim(vdname) // ';VS=T;VB=P0'
         call gesdict(ni, nk, group_offsets(nn), trim(bus_string))
      end do
-     n_xlmrot = sfrc_offset(1)
+     n_xlmrot = group_offsets(1)
   end if
 
 ! Work-around for splitting some CLASSIC arrays with large sizes, to make them manage-able for

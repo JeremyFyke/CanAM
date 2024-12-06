@@ -88,6 +88,7 @@ subroutine init_phys_parm(phys_parm_iu, mynode)
   ap_deep_conv_mfref = 0.01     ! Reference mass flux through a deep convective cell (closur10aed.F90)
   ap_deep_conv_depmin = 0       ! Minimal deep convective cloud height in order to initiate the deep convection code (closur10aed.F90)
   ap_deep_conv_scale_cvmc = 1.  ! Scaling factor to scale the contribution of deep convection to the variance of statistical cloud scheme (conv17.F90)
+  ap_deep_conv_mudyn = 0.5      ! dynamical entrainment scaling in updraft (cldprpcaed.F90)
 
 
   ! Gravity wave drag

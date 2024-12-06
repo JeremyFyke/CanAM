@@ -18,6 +18,7 @@
     use rdmod,           only : nbs, nbl
     use chem_params_mod, only : levssad, nlvarc, nchdg, nlso4, nsfcem, nvdep, nwflx, nchl
     use em_scenarios_defs, only : ivtau
+    use classicParams,   only : ctem_options => c_switch
 
     implicit none
     type(phys_arrays_type), intent(inout) :: pa
@@ -39,16 +40,6 @@
 #  include "array_operations.inc"
 #  include "phys_arrays.inc"
    
-    ! Special treatment for the Ratio of in-cloud over clear-sky tracer mixing ratios
-    nullify(pa%sfrcrol)
-    pa%sfrcrol(1:ilg, 1:ilev, 1:ntrac) => p(n_sfrcrol:)
-    
-    ! Setup the TKE's tiled mixing length array
-    if (options%use_tke) then
-       nullify(pa%xlmrot)
-       pa%xlmrot(1:ilg, 1:ilev, 1:im) => p(n_xlmrot:)
-    end if
-
     ! Special treatment for the stratospheric aerosol fields
     if (options%explvol .and. ivtau == 2) then
        nullify(pa%sw_ext_sa_rol)

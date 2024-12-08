@@ -1099,7 +1099,7 @@
 
             icolumn = icolumn + 1
 
-            if (nstrm > 0) rel = min(max(rel, 2.0), 20.0)
+            if (nstrm > 0) rel = min(max(rel, 3.0), 20.0)
             !
             ! compute nct for the selected subcolumns.
             !
@@ -1750,7 +1750,7 @@
 
           icolumn = icolumn + 1
 
-          if (nstrm > 0) rel = min(max(rel, 2.0), 20.0)
+          if (nstrm > 0) rel = min(max(rel, 3.0), 20.0)
           !
           ! compute nct for the selected subcolumns.
           !

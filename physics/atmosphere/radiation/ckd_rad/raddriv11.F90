@@ -489,6 +489,7 @@
   integer, dimension(ilg)         :: isun
   real, dimension(ilg)            :: slwf0
   real, dimension(ilg)            :: slwf
+  real, dimension(ilg)            :: fd0
   real, dimension(ilg)            :: uvinx
   !
   !     * work arrays used generally by longwave.
@@ -1794,18 +1795,32 @@
             call lattenu7 (tau0, ib, ig, o3top, qg, co2, ch4, an2o, &
                            dp0, dt, gh, il1, il2, ilg, lay)
             !
-            !   calcualtion of moon layer effect to the downward flux
-            !
-            do i = il1, il2
-                slwf(i) =  slwf0(i) * exp( - tau0(i) / rmu(i))
-            end do
-            !
             if (nstrm == 2 .or. nstrm == 0) then
+               tran0(i)  =  exp(- ru * tau0(i))
+               x         =  max(tau0(i), 1.e-12)
+               eps0      =  urbf0(i) / x + 1.0
+               if (abs(eps0) > 0.001) then
+                 slwf(i) =  slwf0(i) * tran0(i) + (bf(i,1) - bf0(i) * tran0(i)) / eps0
+               else
+                 slwf(i) =  slwf0(i) * tran0(i) + ru * x * bf0(i) * tran0(i)
+               end if
+
                call lwtran_mcica3(reflt, trant, slwf, tauci, omci, gci, &
                                   f2, taua, taug, bf, bst, urbf2, dbf, em0tl, &
                                   cf_mcica, nct, cut, itile, &
                                   il1, il2, ilg, lay, lev, ntile)
             else if (nstrm == 4) then
+               !
+               !   calcualtion of moon layer effect to the downward flux
+               !
+               do i = il1, il2
+                 if (rmu(i) > cut) then
+                   slwf(i) =  slwf0(i) * exp( - tau0(i) / rmu(i))
+                 else
+                   slwf(i) = 0.0
+                 end if
+               end do
+
                call lwtran4st(reflt, trant, slwf, rmu, tauci, omci, psi, f2, taua, taug, &
                               bf, bst, urbf4, dbf, em0tl, cf_mcica, &
                               nct, cut, itile, il1, il2, ilg, lay, lev, ntile)
@@ -1972,25 +1987,46 @@
             call lattenu7(tau0, ib, ig, o3top, qg, co2, ch4, an2o, dp0, &
                           dt, gh, il1, il2, ilg, lay)
             !
-            !   calcualtion of moon layer effect to the downward flux
-            !
-            do i = il1, il2
-              tran0(i)  =  exp( - ru * tau0(i))
-              x         =  max(tau0(i), 1.e-12)
-              eps0      =  urbf0(i) / x + 1.0
-              if (abs(eps0) > 0.001) then
-                slwf(i) =  slwf0(i) * tran0(i) + (bf(i,1) - bf0(i) * tran0(i)) / eps0
-              else
-                slwf(i) =  slwf0(i) * tran0(i) + ru * x * bf0(i) * tran0(i)
-              end if
-            end do
-            !
             if (nstrm == 2 .or. nstrm == 0) then
+               !
+               !   calcualtion of moon layer effect to the downward flux
+               !
+               do i = il1, il2
+                 tran0(i)  =  exp( - ru * tau0(i))
+                 x         =  max(tau0(i), 1.e-12)
+                 eps0      =  urbf0(i) / x + 1.0
+                 if (abs(eps0) > 0.001) then
+                   slwf(i) =  slwf0(i) * tran0(i) + (bf(i,1) - bf0(i) * tran0(i)) / eps0
+                 else
+                   slwf(i) =  slwf0(i) * tran0(i) + ru * x * bf0(i) * tran0(i)
+                 end if
+               end do
+
                call lwtragh4(reflt, trant, slwf, tauci, omci, taua, taug, &
                              bf, urbf2, cf_mcica, em0tl, bst, itile, cut, &
                              il1, il2, ilg, lay, lev, ntile)
             else if (nstrm == 4) then
-               call lwtragh4st(reflt, trant, slwf, rmu, tauci, omci, taua, taug, &
+               !
+               !   calcualtion of moon layer effect to the downward flux
+               !
+               do i = il1, il2
+                 if (rmu(i) > cut) then
+                   slwf(i) =  slwf0(i) * exp( - tau0(i) / rmu(i))
+                 else
+                   slwf(i) = 0.0
+                 end if
+
+                 tran0(i)  =  exp( - ru * tau0(i))
+                 x         =  max(tau0(i), 1.e-12)
+                 eps0      =  urbf0(i) / x + 1.0
+                 if (abs(eps0) > 0.001) then
+                   fd0(i) =  (bf(i,1) - bf0(i) * tran0(i)) / eps0
+                 else
+                   fd0(i) =  ru * x * bf0(i) * tran0(i)
+                 end if
+               end do
+
+               call lwtragh4st(reflt, trant, slwf, rmu, fd0, tauci, omci, taua, taug, &
                                bf, urbf4, cf_mcica, em0tl, bst, itile, cut, &
                                il1, il2, ilg, lay, lev, ntile)
             endif

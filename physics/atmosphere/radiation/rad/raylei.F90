@@ -33,7 +33,7 @@ subroutine raylei (taur, ib, dp, il1, il2, ilg, lay)
   ibm1 = ib - 1
   do k = 1, lay
     do i = il1, il2
-      taur(i,k) = 1.08 * ri(ibm1) * dp(i,k)
+      taur(i,k) = ri(ibm1) * dp(i,k)
     end do
   end do ! loop 100
   !

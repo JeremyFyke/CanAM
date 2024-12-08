@@ -45,6 +45,8 @@
                                     scatfw11, scatfw12, scatfw21, scatfw22, dtr
  real, dimension(ilg,2,lay)      :: xd1, xd2, xu1, xu2, dtr1, dtr2
  real, dimension(ilg,2,lev)      :: cumdtr
+ real, dimension(ilg)            :: rmu_loc
+
  real :: wp1, wp2, wp3, wp4, wp5, wp6, wp_fac
 
  integer :: i, m, k, km1, kp1, iatm 
@@ -55,6 +57,7 @@
  real, parameter :: u2 = 0.7886751
  real, parameter :: ru1 = 4.732050
  real, parameter :: ru2 = 1.2679492
+ real, parameter :: rmu_min = 0.001 ! Minimum value for cosine of the solar zenith angle
 !
  do k = 1, lev
   do iatm = 1, 2
@@ -78,6 +81,10 @@
 enddo
 !
  cumdtr(:,:,1) =  1.0
+ rmu_loc = rmu
+ where (rmu < rmu_min)
+  rmu_loc = rmu_min
+ end where
 !
  do m = 1, ntile
    do i = il1, il2
@@ -101,7 +108,7 @@ enddo
    km1 = k - 1
    do i = il1, il2
      taula               =  taual(i,km1) + taug(i,km1) + 1.0e-15
-     dtr(i,km1)          =  exp(-taula / rmu(i))
+     dtr(i,km1)          =  exp(-taula / rmu_loc(i))
      cumdtr(i,1,k)       =  cumdtr(i,1,km1) * dtr(i,km1)
      rtaula1             =  taula * ru1
      rtaula2             =  taula * ru2
@@ -189,7 +196,7 @@ enddo
       sf                =  ssalb * fl(i,km1)
       w                 =  (ssalb - sf) /(1.0 - sf)
       cow               =  1.0 - w
-      cumdtr(i,2,k)     =  cumdtr(i,2,km1) * exp(-cow * taulc / rmu(i))
+      cumdtr(i,2,k)     =  cumdtr(i,2,km1) * exp(-cow * taulc / rmu_loc(i))
       taum1             =  (cow * taulc * (1.0 - sf) + taual(i,km1)) * ru1
       taum2             =  (cow * taulc * (1.0 - sf) + taual(i,km1)) * ru2
       zeta1             =  dbf(i,km1) / taum1

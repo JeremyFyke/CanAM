@@ -23,7 +23,7 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
                              ap_deep_conv_dragfac,  &     ! momentum drag factor caused by the vertical motions of the deep convection cells
                              ap_deep_conv_c0sund,   &     ! inverse length scale to obtain conversion rates of water vapour to liquid
                              ap_deep_conv_qlthres,  &     ! condensate mixing ratio threshold for precipitation production
-                             ap_deep_conv_mudyn           ! dynamical entrainment scaling 
+                             ap_deep_conv_mudyn           ! dynamical entrainment scaling in updraft
 
   implicit none
   real, intent(in) :: c0fac

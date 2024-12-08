@@ -22,7 +22,8 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
                              ap_deep_conv_vmasfc,   &     ! virtual mass parameter
                              ap_deep_conv_dragfac,  &     ! momentum drag factor caused by the vertical motions of the deep convection cells
                              ap_deep_conv_c0sund,   &     ! inverse length scale to obtain conversion rates of water vapour to liquid
-                             ap_deep_conv_qlthres         ! condensate mixing ratio threshold for precipitation production
+                             ap_deep_conv_qlthres,  &     ! condensate mixing ratio threshold for precipitation production
+                             ap_deep_conv_mudyn           ! dynamical entrainment scaling in updraft
 
   implicit none
   real, intent(in) :: c0fac
@@ -274,7 +275,7 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   real  , parameter :: one = 1.
 
   real, parameter :: rmf = 3.
-  real, parameter :: mudyn=1./2.
+  real :: mudyn
   real :: vmasfc 
   real :: dragfac = 0.0001
   real, parameter :: vvsqmin = 0.0001
@@ -313,6 +314,7 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   dragfac = ap_deep_conv_dragfac
   qlthres = ap_deep_conv_qlthres
   vmasfc  = ap_deep_conv_vmasfc
+  mudyn   = ap_deep_conv_mudyn
 !  vmasfc=0.75
 !aug29_2024  ddragfc=0.5+vmasfc
   ddragfc = 1.0

@@ -797,7 +797,7 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   ! Update diagnostic fluxes
   !  - Need to do this before modifying xrow so that we can 
   !    compare wetdeptrac(il,jk,jt) to xrow_old(il,jk,jt)
-  !  - Calculate atmp3 for all tracers even though only 
+  !  - Calculate atmp3d for all tracers even though only 
   !    bco/bcy get used when lsvchem=false (more efficient
   !    than checking lsvchem at every gridpoint)
   !
@@ -822,7 +822,7 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   ! apply calculated flux to depb regardless of lsvchem
   do jk = 1, ilev
      do il = il1, il2
-        depb(il) = depb(il) + atmp3(il,jk,ibco) + atmp3(il,jk,ibcy)
+        depb(il) = depb(il) + atmp3d(il,jk,ibco) + atmp3d(il,jk,ibcy)
      end do
   end do
   !

@@ -73,7 +73,6 @@ subroutine oxistr3(il1,     il2,     ilev,    ilg,     ntrac,   kchem,  &
   real, dimension(ilg) :: af2v !< Variable description\f$[units]\f$
   real, dimension(ilg) :: amhv !< Variable description\f$[units]\f$
   real :: adeltax
-  real :: adeltx
   real :: afact
   real :: afras
   real :: agtco2
@@ -465,8 +464,6 @@ subroutine oxistr3(il1,     il2,     ilev,    ilg,     ntrac,   kchem,  &
   do l = 1,ilev
     do il = 1,ilgg
       if (kcalc(ichem(il),l) ) then
-        adeltx = zclf(ichem(il),l) * (agtho2(il,l) - aoh2o2(il,l)) &
-                 * ycom3l * ymass/roarow(ichem(il),l)
         !
         !         *** hydrogen peroxide.
         !

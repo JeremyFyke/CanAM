@@ -1811,17 +1811,28 @@
                                   il1, il2, ilg, lay, lev, ntile)
             else if (nstrm == 4) then
                !
-               !   calcualtion of moon layer effect to the downward flux
+               !   calculation of moon layer effect to the downward flux
                !
+
                do i = il1, il2
                  if (rmu(i) > cut) then
                    slwf(i) =  slwf0(i) * exp( - tau0(i) / rmu(i))
                  else
                    slwf(i) = 0.0
                  end if
+
+                 tran0(i)  =  exp(- ru * tau0(i))
+                 x         =  max(tau0(i), 1.e-12)
+                 eps0      =  urbf0(i) / x + 1.0
+
+                 if (abs(eps0) > 0.001) then
+                  fd0(i) =  (bf(i,1) - bf0(i) * tran0(i)) / eps0
+                else
+                  fd0(i) =  ru * x * bf0(i) * tran0(i)
+                end if
                end do
 
-               call lwtran4st(reflt, trant, slwf, rmu, tauci, omci, psi, f2, taua, taug, &
+               call lwtran4st(reflt, trant, slwf, rmu, fd0, tauci, omci, psi, f2, taua, taug, &
                               bf, bst, urbf4, dbf, em0tl, cf_mcica, &
                               nct, cut, itile, il1, il2, ilg, lay, lev, ntile)
             end if

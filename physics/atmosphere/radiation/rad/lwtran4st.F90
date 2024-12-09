@@ -1,4 +1,4 @@
- subroutine lwtran4st (fut, fdt, slwf, rmu, tauc, omc, psi, fl, taual, taug, bf, bst, urbf, &
+ subroutine lwtran4st (fut, fdt, slwf, rmu, fd0, tauc, omc, psi, fl, taual, taug, bf, bst, urbf, &
                        dbf, em0t, cld, nct, cut, itile, il1, il2, ilg, lay, lev, ntile)
 !
 !     * 2020.3 - j. li: lw four-stream + tilling
@@ -18,6 +18,7 @@
  real, intent(out)   :: fdt(ilg,ntile,2,lev)!<downward infrared flux with titling \f$[Wm^(-2)]\f$
 
  real, intent(in)    :: slwf(ilg)           !<input solar flux at model top level \f$[W/m^2]\f$
+ real, intent(in)    :: fd0(ilg)            !< Input thermal flux at model top level \f$[W/m^2]\f$
  real, intent(in)    :: rmu(ilg)            !< Cosine of solar zenith angle \f$[1:w]\f$
  real, intent(in)    :: tauc(ilg,lay)       !<cloud optical depth\f$[0]\f$
  real, intent(in)    :: omc(ilg,lay)        !<cloud single scattering albedo\f$[0]\f$
@@ -73,9 +74,9 @@
  do iatm = 1, 2
   do m = 1, ntile
     do i = il1, il2
-      fdt1(i,m,iatm,1) =  0.0
-      fdt2(i,m,iatm,1) =  0.0
-      fdt(i,m,iatm,1)  =  slwf(i)
+      fdt1(i,m,iatm,1) =  fd0(i)
+      fdt2(i,m,iatm,1) =  fd0(i)
+      fdt(i,m,iatm,1)  =  fd0(i) + slwf(i)
     enddo
   enddo
 enddo

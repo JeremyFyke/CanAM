@@ -69,15 +69,16 @@
 !
   do iatm = 1, 2
     do i = il1, il2
-      fd1(i,iatm,1)  =  0.0
-      fd2(i,iatm,1)  =  0.0
+      fd1(i,iatm,1)  =  fd0(i)
+      fd2(i,iatm,1)  =  fd0(i)
     end do
   end do
 
+  ! Initialize the downwelling flux at the top of the domain
   do m = 1, ntile
     do i = il1, il2
-      fdt(i,m,1,1)   =  fd0(i)
-      fdt(i,m,2,1)   =  fd0(i)
+      fdt(i,m,1,1)   =  fd0(i)+slwf(i)
+      fdt(i,m,2,1)   =  fd0(i)+slwf(i)
     end do
   end do
 

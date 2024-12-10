@@ -43,7 +43,9 @@
  real, dimension(ilg,ntile)      :: embst, abse0t
  real, dimension(ilg,2,lay)      :: scatsm11, scatsm12, scatsm21, scatsm22
  real, dimension(ilg,lay)        :: scatbk11, scatbk12, scatbk21, scatbk22, &
-                                    scatfw11, scatfw12, scatfw21, scatfw22, dtr
+                                    scatfw11, scatfw12, scatfw21, scatfw22
+ real, dimension(ilg,lay)        :: dtr_c ! Layer attenuation for clear-sky
+ real, dimension(ilg,lay)        :: dtr_a ! Layer attenuation for all-sky (dtr_a)
  real, dimension(ilg,2,lay)      :: xd1, xd2, xu1, xu2, dtr1, dtr2
  real, dimension(ilg,2,lev)      :: cumdtr
  real, dimension(ilg)            :: rmu_loc
@@ -59,6 +61,7 @@
  real, parameter :: ru1 = 4.732050
  real, parameter :: ru2 = 1.2679492
  real, parameter :: rmu_min = 0.001 ! Minimum value for cosine of the solar zenith angle
+ real, parameter :: cumdtr_min = 1.0E-15 ! Minimum value for cumulative solar direct beam attenuation
 !
  do k = 1, lev
   do iatm = 1, 2
@@ -109,8 +112,8 @@ enddo
    km1 = k - 1
    do i = il1, il2
      taula               =  taual(i,km1) + taug(i,km1) + 1.0e-15
-     dtr(i,km1)          =  exp(-taula / rmu_loc(i))
-     cumdtr(i,1,k)       =  cumdtr(i,1,km1) * dtr(i,km1)
+     dtr_c(i,km1)        =  exp(-taula / rmu_loc(i))
+     cumdtr(i,1,k)       =  max(cumdtr(i,1,km1) * dtr_c(i,km1),cumdtr_min)
      rtaula1             =  taula * ru1
      rtaula2             =  taula * ru2
      dtr1(i,1,km1)       =  exp(-rtaula1)
@@ -188,6 +191,15 @@ enddo
 !     singulairity                                                     c
 !
 
+  ! Initialize all-sky to clear-sky
+ do k = 1, lay
+  do i = il1, il2
+    if (cld(i,k) < cut) then
+      dtr_a(i,k)  =  dtr_c(i,k)
+    end if
+  end do ! i
+ end do ! k
+
  do k = 2, lev
    km1 = k - 1
    do i = il1, il2
@@ -197,7 +209,7 @@ enddo
       sf                =  ssalb * fl(i,km1)
       w                 =  (ssalb - sf) /(1.0 - sf)
       cow               =  1.0 - w
-      cumdtr(i,2,k)     =  cumdtr(i,2,km1) * exp(-cow * taulc / rmu_loc(i))
+      dtr_a(i,km1)      =  exp(-cow * taulc / rmu_loc(i))
       taum1             =  (cow * taulc * (1.0 - sf) + taual(i,km1)) * ru1
       taum2             =  (cow * taulc * (1.0 - sf) + taual(i,km1)) * ru2
       zeta1             =  dbf(i,km1) / taum1
@@ -267,11 +279,12 @@ enddo
         if (cld(i,km1) < cut) then
           fdt1(i,m,2,k)  =  fdt1(i,m,2,km1) * dtr1(i,1,km1) + xd1(i,1,km1)
           fdt2(i,m,2,k)  =  fdt2(i,m,2,km1) * dtr2(i,1,km1) + xd2(i,1,km1)
-          cumdtr(i,2,k)  =  cumdtr(i,2,km1) * dtr(i,km1)
+          cumdtr(i,2,k)  =  max(cumdtr(i,2,km1) * dtr_c(i,km1),cumdtr_min)
         else
           fdt1(i,m,2,k)  =  fdt1(i,m,2,km1) * dtr1(i,2,km1) + xd1(i,2,km1)
           fdt2(i,m,2,k)  =  fdt2(i,m,2,km1) * dtr2(i,2,km1) + xd2(i,2,km1)
-          fdt(i,m,2,k)   =  u1 * fdt1(i,m,2,k) + u2 * fdt2(i,m,2,k) 
+          fdt(i,m,2,k)   =  u1 * fdt1(i,m,2,k) + u2 * fdt2(i,m,2,k)
+          cumdtr(i,2,k)  =  max(cumdtr(i,2,km1) * dtr_a(i,km1),cumdtr_min)
         endif
       endif
     enddo

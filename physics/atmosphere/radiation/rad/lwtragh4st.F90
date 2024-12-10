@@ -56,6 +56,7 @@
   real, parameter :: ru1 = 4.73205
   real, parameter :: ru2 = 1.2679492
   real, parameter :: rmu_min = 0.001 ! Minimum value for cosine of the solar zenith angle
+  real, parameter :: cumdtr_min = 1.0E-15 ! Minimum value for cumulative solar direct beam attenuation
 
 !
 !     initialization for first layer. calculate the downward flux in
@@ -95,7 +96,7 @@
     km1 = k - 1
     do i = il1, il2
       taula              =  taual(i,km1) + taug(i,km1) + 1.e-20
-      cumdtr(i,1,k)      =  cumdtr(i,1,km1) * exp(- taula / rmu_loc(i))
+      cumdtr(i,1,k)      =  max(cumdtr(i,1,km1) * exp(- taula / rmu_loc(i)),cumdtr_min)
       rtaul1             =  taula * ru1
       rtaul2             =  taula * ru2
       dtr1(i,1,km1)      =  exp( - rtaul1)
@@ -136,12 +137,12 @@
       if(cld(i,km1) < cut) then
         fd1(i,2,k)       =  fd1(i,2,km1) * dtr1(i,1,km1) + xd1(i,1,km1)
         fd2(i,2,k)       =  fd2(i,2,km1) * dtr2(i,1,km1) + xd2(i,1,km1)
-        cumdtr(i,2,k)    =  cumdtr(i,2,km1) * exp(- taula / rmu_loc(i))
+        cumdtr(i,2,k)    =  max(cumdtr(i,2,km1) * exp(- taula / rmu_loc(i)),cumdtr_min)
       else      
         taulc            =  tauci(i,km1) + taula
         cow              =  1.0 - omci(i,km1) / taulc
         akaba            =  cow * taulc
-        cumdtr(i,2,k)    =  cumdtr(i,2,km1) * exp(- akaba / rmu_loc(i))
+        cumdtr(i,2,k)    =  max(cumdtr(i,2,km1) * exp(- akaba / rmu_loc(i)),cumdtr_min)
         crtaul1          =  akaba * ru1
         crtaul2          =  akaba * ru2
         dtr1(i,2,km1)    =  exp( - crtaul1)

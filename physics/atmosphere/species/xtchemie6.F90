@@ -574,14 +574,9 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
 
       do jk = 1, ilev
         do il = il1, il2
-           if (zclf(il,jk) == 1.0 .and. sfrc(il,jk,jt) <= 1.0e-7) then
-              zxtp10(il,jk) = 0.0
-              zxtp1c(il,jk) = xrow(il,jk,jt)
-           else
-              zxtp10(il,jk) = xrow(il,jk,jt) /    &
-                              (zclf(il,jk)*(sfrc(il,jk,jt) - 1.0) + 1.0)
-              zxtp1c(il,jk) = sfrc(il,jk,jt) * zxtp10(il,jk)
-           end if
+           zxtp10(il,jk) = xrow(il,jk,jt) /    &
+                           (zclf(il,jk)*(sfrc(il,jk,jt) - 1.0) + 1.0)
+           zxtp1c(il,jk) = sfrc(il,jk,jt) * zxtp10(il,jk)
         enddo
       enddo
       xcld(:,:,jt) = zxtp1c(:,:)

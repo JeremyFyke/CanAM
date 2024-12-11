@@ -47,7 +47,6 @@
    !* Section 1: Date, time and interval settings
    !---------------------------------------------------------------
    !
-   isst = 2
    delt = F_dt
 
    seconds = dble(F_stepcount) * dble(delt)
@@ -64,14 +63,11 @@
    read(datetime_s(1:4), '(I4)') iyear
    read(datetime_s(5:6), '(I2)') month
 
-   ! TODO: Needs the conditional below to compare against the value of "Fcst_end_S" in days
-   ! This section is currently disabled why we used the BUSPERSPINPHY restarts; it needs to
-   ! be re-enabled for the Physics restarts using native FST 
-   !if (ndays > 365) then
-   !   phy_run_ctrl = PHY_OK
-   !   write(*, *) 'PHYSICS RUN FOR THE CYCLE ENDED AT STEP: ', F_stepcount
-   !   return
-   !end if
+   if (ndays > 365) then
+      phy_run_ctrl = PHY_OK
+      write(*, *) 'PHYSICS RUN FOR THE CYCLE ENDED AT STEP: ', F_stepcount
+      return
+   end if
    
    do ii = 1, 13
       if (iday >= mid_month_days(ii) .and. iday < mid_month_days(ii + 1)) &

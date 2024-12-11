@@ -667,11 +667,13 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
         vrot%soilpH  (il1:il2,m) = pa%soilpHrow(il1:il2)
         vrot%nfertil (il1:il2,m) = pa%nferrow(il1:il2) !< nitrogen fertilizer \f$(g N m^{-2} cropland yr^{-1}\f$
         vrot%ndeposit(il1:il2,m) = pa%ndeprow(il1:il2) !< nitrogen deposition \f$(g N m^{-2} yr^{-1}\f$
+        vrot%redcoeff_vcmax(il1:il2,m,:) = pa%redcoeff_vcmaxrow(il1:il2,m,:)
       end do
     else
       vrot%soilpH  (:, :) = 0.0
       vrot%nfertil (:, :) = 0.0
       vrot%ndeposit(:, :) = 0.0
+      vrot%redcoeff_vcmax(:, :, :) = 0.0
     end if
 
     !-----------------------------------------------------------------------
@@ -882,6 +884,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     pa%lucemcomrow = vrot%lucemcom
     if (c_switch%Ncycle_on) then
        pa%nvgbiomas_vegrow = vrot%nvgbiomas_veg
+       pa%redcoeff_vcmaxrow = vrot%redcoeff_vcmax
     end if
 
     ! Variables in CLASSIC restart file:

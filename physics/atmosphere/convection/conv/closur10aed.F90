@@ -503,12 +503,11 @@ subroutine closur10aed(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
          
           if(mb(il) > 0.0 .or. workfn(il)>= wrkthres) then
             if(switch_modyp) then 
-!!oct18                phi = exp(-(fac1**shpar))
-!!oct18                tscaldyn=sqrt((bdens*cdepth**3)/(lambda*mfref))
-!!oct18                !   Pure dynamical time scale version version
+                !!! Carsten Abraham change
+                !!!   Pure dynamical time scale version version
                 !!! Modified YP version with new adaptive time scale and revised A/E function
                 !!! Euler-backward time stepping for the transformed mass flux variable 
-                !!nov12                phi=0.5*(1.0+tanh(workfn(il)/wrkthres-wrkthres/workfn(il)))
+               
                 fac1=workfn(il)/wrkthres-wrkthres/workfn(il)
                 if(blswitch) then
                    fac2=(mscb(il)/mfref)-mfref/max(mscb(il), 1.e-6)
@@ -516,7 +515,6 @@ subroutine closur10aed(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
                 else
                    phi=0.5*(1.+tanh(fac1))
                 end if
-!nov9
                 fac1=(((mfref*phi*workfn(il)/bdens)**(1./3.))/cdepth)**rgm
                 fac2=(workfn(il)*phi/lambda)**(1.-rgm)
                 tscaldyn=1/(fac1*fac2)
@@ -526,9 +524,6 @@ subroutine closur10aed(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
                 fac3=(0.5/fac1)*(fac2+sqrt(fac2**2+4.*fac1*rs(il)))
                 rs(il)=fac3
                 mb(il)=phi*mfref*rs(il)**(3/rgm)
-                !may22_2024                fac1=mb(il)/(mscb(il)+mb(il))
-                !may22_2024                mscb(il)=mscb(il)*(1.-fac1)
-!nov9
             end if
             if(switch_genclosdyn) then 
                 !   Generalized closure with dynamical time scale
@@ -545,30 +540,21 @@ subroutine closur10aed(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
                 !   Generalized closure with fixed time scale (taudis)
                 !! Revised version, Nov 24, 2023 using adaptive time scale (tauref)
                 !! with pwr=1/2. 
-!sep20_2024 - Fixed time scale version with pwr=1/5 as qualitatively consistent with
-!sep20_2024 - Robe & Emanuel(1996) and Parodi & Emanuel (2009). 
-!sep20_2024 - A damping time of ~ 5h with lambda = 2.4e6 m^2/s is suggested 
-!sep20_2024 - by comparing simple model results with
-!sep20_2024 - the CRM results of Jones & Randall (2011).  
+!Fixed time scale version with pwr=1/5 as qualitatively consistent with
+!Robe & Emanuel(1996) and Parodi & Emanuel (2009). 
+!A damping time of ~ 5h with lambda = 2.4e6 m^2/s is suggested 
+!comparing simple model results with
+!the CRM results of Jones & Randall (2011).  
                 !
-!nov23                mfqe=(max(mb(il)/mfref,0.001))**pwr
-                !nov22                fac1=delt*pwr/(taudis*(1.+pwr)) 
-                !nov22                fac2=workfn(il)*taudis/lambda
                 phi=0.5*(1.0+tanh(workfn(il)/wrkthres-wrkthres/workfn(il)))
-                !may6_2024                tauref = tscalfac*sqrt((bdens*cdepth**3)/(lambda*mfref)) 
-                !may6_2024                mfqe=phi**(1./(1.+pwr))                
                 tauref=taudis               
                 fac1=delt*pwr/(tauref*(1.+pwr)) 
                 fac2=delt*pwr*workfn(il)*phi/(lambda*(1.+pwr))
                 fac3=(rs(il)+fac2)/(1.+fac1)
                 rs(il)=fac3
                 mb(il)=mfref*phi*fac3**(1./pwr)
-!nov25
+
             ! Adjust residual boundary layer mass flux for shallow cumulus
-!
-                !may22_2024                fac1=max(mscb(il)-mb(il),0.0)
-                !may22_2024                fac2=0.5*(fac1+sqrt(fac1**2 +4.*mb(il)*fac1))
-                !may22_2024                mscb(il)=fac2
 !
             end if
           else
@@ -582,7 +568,6 @@ subroutine closur10aed(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
         end if
       else
           mb(il)=0.0
-          !sep9_2024         rs(il)=rsmin
           rs(il)=0.
       end if
     end do ! loop 450

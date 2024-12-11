@@ -163,7 +163,6 @@ else
        mb(il) = ap_scale_scmbf * zrho * wst(il)
     end do
 !
-!!dec7_2024    mb(il1:il2) = mscb(il1:il2)
 where (mb <= tiny(ap_scale_scmbf)) iclos = 0
 end if  
   !

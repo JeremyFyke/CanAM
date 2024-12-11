@@ -805,7 +805,8 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   do jt = 1, ntrac
     do jk = 1, ilev
       do il = il1, il2
-        atmp3d(il,jk,jt) = 0.0 
+        atmp3d(il,jk,jt) = 0.0
+        mr2flux = pcons2 * dshj(il,jk) * pressg(il)  ! unit conversion mixing ratio to flux 
         if ((zxte(il,jk,jt) * ztmst) < (-1.*xrow(il,jk,jt))) then ! xrow will be clipped; will wet dep flux?
           if (wetdeptrac(il,jk,jt) > xrow(il,jk,jt)) then  
             atmp3d(il,jk,jt) = xrow(il,jk,jt) * mr2flux       ! wet dep > current xrow --> clip diagnosed wet dep

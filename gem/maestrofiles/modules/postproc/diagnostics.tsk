@@ -111,17 +111,18 @@ npg="    2"; ncx="    2"; ncy="    2";
  nsavesgw_per_day="   4" ### NB FOR RUNS DONE PRIOR TO ~FEB 18, 2019 this parameter should be set to 1
 
 #canesm_diag_decks="delmodinfo.sh gpintstat2.sh gsstats7.sh xstats5.sh xtrachem.sh xtraconv2.sh effrdsrbc1.sh aodpth_volc1.sh lakestats.sh sfctile.sh xtradust_bulk.sh tmstats.sh daily_cmip6.sh epflux_cmip6.sh gwdiag_cmip6.sh cosp4_monthly.sh radprof_radforce_cmip6.sh cldmic2.sh rhs_cmip6.sh cleanall.sh"
-pam_opt=${pam:-.false.}
-canesm_diag_decks="delmodinfo.sh gpintstat2.sh gsstats7.sh xstats5.sh"
-if [[ "${CANAM_mode}" = "RCM" ]] ; then
-  canesm_diag_decks="${canesm_diag_decks} daily_cordex.sh hourly_cordex.sh"
-else
-  canesm_diag_decks="${canesm_diag_decks} xtrachem.sh xtraconv2.sh"
-  if [[ "${pam_opt}" = ".false." ]] ; then
-     canesm_diag_decks="${canesm_diag_decks} xtradust_bulk.sh"
-  fi
-fi
-canesm_diag_decks="${canesm_diag_decks} cleanall.sh" 
+# Commenting out below since it is more explicit to set canesm_diag_decks in configuration.
+#pam_opt=${pam:-.false.}
+#canesm_diag_decks="delmodinfo.sh gpintstat2.sh gsstats7.sh xstats5.sh"
+#if [[ "${CANAM_mode}" = "RCM" ]] ; then
+#  canesm_diag_decks="${canesm_diag_decks} daily_cordex.sh hourly_cordex.sh"
+#else
+#  canesm_diag_decks="${canesm_diag_decks} xtrachem.sh xtraconv2.sh"
+#  if [[ "${pam_opt}" = ".false." ]] ; then
+#     canesm_diag_decks="${canesm_diag_decks} xtradust_bulk.sh"
+#  fi
+#fi
+#canesm_diag_decks="${canesm_diag_decks} cleanall.sh" 
 ${TASK_BIN}/merge_diag_scripts -f -l ${CANDIAG_SCRIPT_PATH} -o ${TASK_BIN}/merged_diag_deck.sh $canesm_diag_decks
 chmod +x ${TASK_BIN}/merged_diag_deck.sh
 #

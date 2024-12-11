@@ -157,13 +157,13 @@ if (trim(scheme_deep_conv) == "ZM") then
     end do
     where (mb == 0.) iclos = 0
 else
-!!sep20_2024    do il = il1,il2
-!!sep20_2024       l = lptmp(il)
-!!sep20_2024       zrho = 100. * p(il,l)/(rgas * t(il,l))
-!!sep20_2024       mb(il) = ap_scale_scmbf * zrho * wst(il)
-!!sep20_2024    end do
-
-    mb(il1:il2) = mscb(il1:il2)
+    do il = il1,il2
+       l = lptmp(il)
+       zrho = 100. * p(il,l)/(rgas * t(il,l))
+       mb(il) = ap_scale_scmbf * zrho * wst(il)
+    end do
+!
+!!dec7_2024    mb(il1:il2) = mscb(il1:il2)
 where (mb <= tiny(ap_scale_scmbf)) iclos = 0
 end if  
   !

@@ -678,6 +678,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       vrot%popdin (il1:il2,m) = pa%popdrow(il1:il2)  !< population density \f$(people / km^2)\f$
       vrot%nfertil (il1:il2,m) = pa%nferrow(il1:il2) !< nitrogen fertilizer \f$(g N m^{-2} cropland yr^{-1}\f$
       vrot%ndeposit(il1:il2,m) = pa%ndeprow(il1:il2) !< nitrogen deposition \f$(g N m^{-2} yr^{-1}\f$
+      vrot%redcoeff_vcmax(il1:il2,m,:) = pa%redcoeff_vcmaxrow(il1:il2,m,:)
       vrot%co2conc(il1:il2,m) = co2row(il1:il2)      !< atmospheric CO2 concentration in ppm
       clr%stddevTopographyrot(il1:il2,m) = pa%envrow(il1:il2) !< standard deviation of subgrid topography
     end do
@@ -875,6 +876,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     pa%smaxtrow   = vrot%smaxt
     pa%rmaxtrow   = vrot%rmaxt
     pa%nvgbiomas_vegrow = vrot%nvgbiomas_veg
+    pa%redcoeff_vcmaxrow = vrot%redcoeff_vcmax
     pa%pddrow(il1:il2, :)   = vrot%pdd(il1:il2, :)
     pa%lucemcomrow = vrot%lucemcom
     

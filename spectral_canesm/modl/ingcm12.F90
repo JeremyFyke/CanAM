@@ -36,6 +36,7 @@ subroutine ingcm12(sg, sh, idiv, kfinal, avgps, levoz, nilev, nlevs, ntrac)
   use tracers_info_mod, only: xsrcrat, xsrcrm1, xpp, xp0, xpm, tficxm, &
                               xsrc0,  xsrcm, xscl0, xsclm, wp0, wpm, wpp, &
                               qscl0, qsclm, qsrc0, qsrcm, qsrcrat, qsrcrm1, tficqm
+  use mpi_info_mod, only : mynode
 
   implicit none
   real, intent(inout) :: avgps
@@ -101,13 +102,10 @@ subroutine ingcm12(sg, sh, idiv, kfinal, avgps, levoz, nilev, nlevs, ntrac)
   !==================================================================
 
 
-  integer*4 :: mynode !<
-
   character(len=4) :: icoordc
 
   common /sizes/  ilg,ilat,ilev,levs,lrlmt,icoord,lay,ptoit
   common /keeptim/iyear,imdh,myrssti,isavdts
-  common /mpinfo/ mynode
 
   common /icom/ ibuf(8), idat(imx)
   !

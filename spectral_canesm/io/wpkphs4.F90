@@ -52,53 +52,34 @@ subroutine wpkphs4(nf,g,nlev,ibuf,lon,nlat,ilat,ilev,lev,lh)
   !     * output: g    = packed array preceded by the eight word
   !     *                label ibuf.
   !
+  use mpi_info_mod, only : mynode, my_int_type, nnode, agcm_commwrld, mpi_int_sz
   implicit none
-  integer :: i
-  integer :: idat
   integer, intent(in) :: ilat
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
+  integer, intent(in) :: lon
+  integer, intent(in) :: nf
+  integer, intent(in) :: nlat
+  integer, intent(in) :: nlev
+  integer, dimension(8) :: kbuf
+  integer, intent(inout), dimension(8) :: ibuf !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(nlev) :: lh !< Variable description\f$[units]\f$
+  real, intent(in) :: g( (lon * ilat + 1) * nlev) !< Variable description\f$[units]\f$
+  !
+  integer :: i
+  integer :: idat
   integer :: intsize
   integer :: j
   integer :: jbuf
   integer :: jx
   integer :: l
-  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
-  integer, intent(in) :: lon
   integer :: lon1
   integer :: machine
-  integer, intent(in) :: nf
-  integer, intent(in) :: nlat
-  integer, intent(in) :: nlev
   integer, external :: nc4to8
   !
-  integer, intent(inout), dimension(8) :: ibuf !< Variable description\f$[units]\f$
-  integer, dimension(8) :: kbuf
-  integer, intent(in), dimension(nlev) :: lh !< Variable description\f$[units]\f$
 
   common /icom/ jbuf(8), idat(1)
   common /machtyp/ machine,intsize
-  integer*4 :: mynode
-  common /mpinfo/ mynode
-
-  !     * common block to hold the number of nodes and communicator.
-
-  integer*4 :: nnode
-  integer*4 :: agcm_commwrld
-  integer*4 :: my_cmplx_type
-  integer*4 :: my_real_type
-  integer*4 :: my_int_type
-  common /mpicomm/ nnode, agcm_commwrld, my_cmplx_type,my_real_type, &
-                  my_int_type
-
-  !
-  !     * on the ibm, the mpi_integer :: is 32 bits.  mpi_int_sz is the number of
-  !     * mpi_integers that comprise an integer :: so normally mpi_int_sz
-  !     * is 2.  that is there are 232 bit integers in a 64-bit integer.
-  !
-  integer*4 :: mpi_int_sz
-  common /mpisize/ mpi_int_sz
-
-  real, intent(in) :: g( (lon * ilat + 1) * nlev) !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

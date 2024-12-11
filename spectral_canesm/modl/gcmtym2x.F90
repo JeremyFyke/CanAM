@@ -23,6 +23,7 @@ subroutine gcmtym2x(iday,kount,ndays,nsecs,delt,incd,sec2)
   !     * lday = date of next available physics grids (Julian calendar day of next first-day-of-month).
   !     * sec2 = current c.p. clock time
   !
+  use mpi_info_mod, only : mynode
   use times_mod, only : lday
   implicit none
   
@@ -51,7 +52,6 @@ subroutine gcmtym2x(iday,kount,ndays,nsecs,delt,incd,sec2)
   real :: sec1
 
   real*4 , dimension(4) :: tarray !<
-  integer*4 :: mynode !<
   character*3 :: month !<
   !==================================================================
   ! physical (adjustable) parameters
@@ -68,7 +68,6 @@ subroutine gcmtym2x(iday,kount,ndays,nsecs,delt,incd,sec2)
   !==================================================================
 
 
-  common /mpinfo/ mynode
   common /keeptim/ iyear,imdh,myrssti,isavdts
   !--------------------------------------------------------------------
   if (incd/=0 .and. iday==lday) then

@@ -39,6 +39,7 @@ subroutine enersvb (ener,ttrac,t,es,trac,phis,ps,press, &
   !     *
   !     * energy/mass conservation calculation routine.
   !
+  use mpi_info_mod, only : mynode
   use tracers_info_mod, only: spc_tracers,  &
                               xsrcrat, xsrcrm1, xpp, xp0, xpm, tficxm, &
                               xsrc0,  xsrcm, xscl0, xsclm, wp0, wpm, wpp, &
@@ -122,13 +123,10 @@ subroutine enersvb (ener,ttrac,t,es,trac,phis,ps,press, &
   real, dimension(ilev) :: tcol !< Variable description\f$[units]\f$
   real, dimension(ilev) :: escol !< Variable description\f$[units]\f$
   real, dimension(ilev) :: tracol !< Variable description\f$[units]\f$
-  !
-  integer*4 :: mynode !<
-  !
+   !
   logical :: pnt !<
   !
   common /keeptim/ iyear,imdh,myrssti,isavdts
-  common /mpinfo/ mynode
 
   !     * icom is a shared i/o area. it must be large enough
   !     * for an 8 word label followed by a packed gaussian grid.

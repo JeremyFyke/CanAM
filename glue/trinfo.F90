@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 
-  subroutine trinfo(mynode, out_funit)
+  subroutine trinfo(out_funit)
 !
 !     * Aug 12/2021 - D.Akingunola. Refactor for new tracer-config input
 !     *                           namelist structure and write out TRACERS_INFO.
@@ -66,10 +66,10 @@
                               xsrcrat, xsrcrm1, xpp, xp0, xpm, tficxm, &
                               xsrc0,  xsrcm, xscl0, xsclm
   use strings,          only: upperc
+  use mpi_info_mod,     only: mynode
 
   implicit none
 
-  integer, intent(in)  :: mynode
   integer, intent(in)  :: out_funit
 
   ! -- Local variables

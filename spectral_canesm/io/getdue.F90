@@ -6,7 +6,7 @@
 subroutine getdue(nf,spotpak,st01pak,st02pak, &
                   st03pak,st04pak,st06pak,st13pak, &
                   st14pak,st15pak,st16pak,st17pak, &
-                  ijpak,nlon,nlat,gg)
+                  ijpak,nlon,nlat)
   !
   !     * may/08 - y.peng. new routine for gcm16 to get
   !     *                  fields required for new dust
@@ -31,10 +31,6 @@ subroutine getdue(nf,spotpak,st01pak,st02pak, &
   real, intent(out), dimension(ijpak) :: st15pak !< Variable description\f$[units]\f$
   real, intent(out), dimension(ijpak) :: st16pak !< Variable description\f$[units]\f$
   real, intent(out), dimension(ijpak) :: st17pak !< Variable description\f$[units]\f$
-  !
-  !     * work field:
-  !
-  real, intent(in), dimension(*) :: gg !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -55,17 +51,17 @@ subroutine getdue(nf,spotpak,st01pak,st02pak, &
 
   rewind nf
   !
-  call getggbx(spotpak,nc4to8("SPOT"),nf,nlon,nlat,0,1,gg)
-  call getggbx(st01pak,nc4to8("ST01"),nf,nlon,nlat,0,1,gg)
-  call getggbx(st02pak,nc4to8("ST02"),nf,nlon,nlat,0,1,gg)
-  call getggbx(st03pak,nc4to8("ST03"),nf,nlon,nlat,0,1,gg)
-  call getggbx(st04pak,nc4to8("ST04"),nf,nlon,nlat,0,1,gg)
-  call getggbx(st06pak,nc4to8("ST06"),nf,nlon,nlat,0,1,gg)
-  call getggbx(st13pak,nc4to8("ST13"),nf,nlon,nlat,0,1,gg)
-  call getggbx(st14pak,nc4to8("ST14"),nf,nlon,nlat,0,1,gg)
-  call getggbx(st15pak,nc4to8("ST15"),nf,nlon,nlat,0,1,gg)
-  call getggbx(st16pak,nc4to8("ST16"),nf,nlon,nlat,0,1,gg)
-  call getggbx(st17pak,nc4to8("ST17"),nf,nlon,nlat,0,1,gg)
+  call getggbx(spotpak,nc4to8("SPOT"),nf,nlon,nlat,0,1)
+  call getggbx(st01pak,nc4to8("ST01"),nf,nlon,nlat,0,1)
+  call getggbx(st02pak,nc4to8("ST02"),nf,nlon,nlat,0,1)
+  call getggbx(st03pak,nc4to8("ST03"),nf,nlon,nlat,0,1)
+  call getggbx(st04pak,nc4to8("ST04"),nf,nlon,nlat,0,1)
+  call getggbx(st06pak,nc4to8("ST06"),nf,nlon,nlat,0,1)
+  call getggbx(st13pak,nc4to8("ST13"),nf,nlon,nlat,0,1)
+  call getggbx(st14pak,nc4to8("ST14"),nf,nlon,nlat,0,1)
+  call getggbx(st15pak,nc4to8("ST15"),nf,nlon,nlat,0,1)
+  call getggbx(st16pak,nc4to8("ST16"),nf,nlon,nlat,0,1)
+  call getggbx(st17pak,nc4to8("ST17"),nf,nlon,nlat,0,1)
   !
   return
 end subroutine getdue

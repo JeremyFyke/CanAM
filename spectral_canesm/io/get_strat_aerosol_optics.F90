@@ -40,6 +40,7 @@ subroutine get_strat_aerosol_optics(sw_ext_sa_pak, & ! output
   !                                  dataset from ethz which are height and
   !                                  latitude resolved optical properties.
 
+  use mpi_info_mod, only : mynode
   implicit none
 
   ! parameters
@@ -132,8 +133,6 @@ subroutine get_strat_aerosol_optics(sw_ext_sa_pak, & ! output
   integer :: isavdts
   integer :: ijpak_loc
 
-  integer*4 :: mynode
-
   real :: day1
   real :: day2
   real :: day3
@@ -153,10 +152,6 @@ subroutine get_strat_aerosol_optics(sw_ext_sa_pak, & ! output
   real, dimension(ijpakz,levsa) :: idata_pal
 
   character(len = 4) :: name
-
-  ! common data
-  !--- mynode used to control i/o to stdout
-  common /mpinfo/ mynode
 
   !--- keeptime is required for iyear
   common /keeptim/ iyear,imdh,rssti,isavdts

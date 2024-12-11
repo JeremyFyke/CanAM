@@ -97,6 +97,7 @@
   real*8, parameter :: r8_0d0 = 0.0_8
   real*8, parameter :: r8_0d25 = 0.25_8
   real*8, parameter :: r8_1d0 = 1.0_8
+  real*8, parameter :: r8_small_positive = real(1.0E-20,8)
 
 !
   call swtrlayer(rdfa, tdfa, rdra, tdra, dtr, rdfc, tdfc, rdrc, tdrc, &
@@ -112,10 +113,10 @@
   r8_cumdtr = r8_0d0
   r8_reflt = r8_0d0
   r8_trant = r8_0d0
-  r8_tauc = real(tauc,8)
-  r8_taug = real(taug,8)
-  r8_taua = real(taua,8)
-  r8_taur = real(taur,8)
+  r8_tauc(il1:il2, :) = real(tauc(il1:il2, :), 8)
+  r8_taug(il1:il2, :) = real(taug(il1:il2, :), 8)
+  r8_taua(il1:il2, :) = real(taua(il1:il2, :), 8)
+  r8_taur(il1:il2, :) = real(taur(il1:il2, :), 8)
 
 !
   do m = 1, ntile
@@ -514,9 +515,9 @@
   enddo ! k
 
 ! Convert reflectance and tranmissivity to real*4
-  reflt = real(r8_reflt,4)
-  trant = real(r8_trant,4)
-  cumdtr = real(r8_cumdtr,4)
+  reflt(il1:il2, :, :, :) = real(r8_reflt(il1:il2, :, :, :), 4)
+  trant(il1:il2, :, :, :) = real(r8_trant(il1:il2, :, :, :), 4)
+  cumdtr(il1:il2, :, :) = real(r8_cumdtr(il1:il2, :, :), 4)
 
 !
   return
@@ -567,7 +568,7 @@
 !
   real*8 :: x1,x2,extopta,omars,ssalb,g,g2,g3,f,ssalbf,om,tau, &
             omega1,omega2,omega3,a0,a1,a2,a3,a01,a23,a03,b0,b1,b2,b3,a3b2,a0b1,dmub0,dmub3, &
-            uu,uu2,vv,alams1,alams2,alam1,alam2,tr1,tr2,delta,eta0,eta1,eta2,eta3,p1,q1, &
+            uu,uu2,vv,vv2,alams1,alams2,alam1,alam2,tr1,tr2,delta,eta0,eta1,eta2,eta3,p1,q1, &
             r1,p2,q2,r2,h1,h2,h3,h4,w11,w12,w13,w14,w21,w22,w23,w24,wa,wb,wc,wd,we,wf,det, &
             ya,yb,yc,yd,ye,yf,yg,yh,c1,d1,c2,d2,c1t,c2t,d1t,d2t,ted0,ted1,ted2,ted3, &
             teu0,teu1,teu2,teu3,extopt,omarcs,r_omars,r_omarcs,r_1mf,r_alam1,r_alam2,r_a3, &
@@ -622,18 +623,18 @@
 
   ! Convert the precision for select arrays so it is not happening
   ! in the larger loops below.
-  r8_tauc         = real(tauc,8)
-  r8_taug         = real(taug,8)
-  r8_taua         = real(taua,8)
-  r8_taur         = real(taur,8)
-  r8_tauomc       = real(tauomc,8)
-  r8_tauoma       = real(tauoma,8)
-  r8_tauomga      = real(tauomga,8)
-  r8_tauomgc      = real(tauomgc,8)
-  r8_f1           = real(f1,8)
-  r8_f2           = real(f2,8)
-  r8_tauomgc_4str = real(tauomgc_4str,8)
-  r8_tauomga_4str = real(tauomga_4str,8)
+  r8_tauc        (il1:il2, :)    = real(tauc(il1:il2, :), 8)
+  r8_taug        (il1:il2, :)    = real(taug(il1:il2, :), 8)
+  r8_taua        (il1:il2, :)    = real(taua(il1:il2, :), 8)
+  r8_taur        (il1:il2, :)    = real(taur(il1:il2, :), 8)
+  r8_tauomc      (il1:il2, :)    = real(tauomc(il1:il2, :), 8)
+  r8_tauoma      (il1:il2, :)    = real(tauoma(il1:il2, :), 8)
+  r8_tauomga     (il1:il2, :)    = real(tauomga(il1:il2, :), 8)
+  r8_tauomgc     (il1:il2, :)    = real(tauomgc(il1:il2, :), 8)
+  r8_f1          (il1:il2, :)    = real(f1(il1:il2, :), 8)
+  r8_f2          (il1:il2, :)    = real(f2(il1:il2, :), 8)
+  r8_tauomgc_4str(il1:il2, :, :) = real(tauomgc_4str(il1:il2, :, :), 8)
+  r8_tauomga_4str(il1:il2, :, :) = real(tauomga_4str(il1:il2, :, :), 8)
 
 !
 ! ...   clear sky calculation
@@ -682,10 +683,11 @@
       uu              =  a01 + d9 * (a23 + r8_4d0 * a03)
       uu2             =  uu * uu
       vv              =  r8_4d0 * d9 * a01 * a23
+      vv2             =  max(uu2 - vv, r8_small_positive)
 !
-      a_sqrt          =  sqrt(uu2 - vv)
-      alams1          =  r8_0d5 * (uu + a_sqrt)
-      alams2          =  r8_0d5 * (uu - a_sqrt)
+      a_sqrt          =  sqrt(vv2)
+      alams1          =  max(r8_0d5 * (uu + a_sqrt),r8_small_positive)
+      alams2          =  max(r8_0d5 * (uu - a_sqrt),r8_small_positive)
 
       alam1           =  sqrt(alams1)
       alam2           =  sqrt(alams2)

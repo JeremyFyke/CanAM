@@ -3,10 +3,10 @@
 !!
 !! @author John Scinocca
 !
-subroutine cslm_relax_setup(tref_in, iref_in, sbc_in, kount, work_io, relax_lake)
+subroutine cslm_relax_setup(tref_in, iref_in, sbc_in, kount, relax_lake)
 
   use times_mod, only : delt
-  use psizes_19, only : ip0j, ngll, lonsl, nlat, ilat
+  use psizes_19, only : ip0j, lonsl, nlat, ilat
   use compak,    only : tref_pak, ifracref_pak, laksbc_pak, amsk_pak, &
                         llakpak, hlakpak, blakpak
   use comopen,   only : iorelax_cslm_amsk, iorelax_cslm_iref, &
@@ -20,8 +20,6 @@ subroutine cslm_relax_setup(tref_in, iref_in, sbc_in, kount, work_io, relax_lake
 
   integer, intent(in)    :: kount !< timestep number [-]
   integer, intent(in)    :: relax_lake !< Model option: 1 relaxation, 2 bias correction, 0 return
-  real, intent(inout), dimension(ngll) :: work_io ! i/o work array
-
 
   real, intent(inout), dimension(ip0j,2) :: tref_in !< time end points of reference lake teperature  [K]
   real, intent(inout), dimension(ip0j,2) :: iref_in !< time end points of reference lake ice fraction [%]
@@ -43,14 +41,14 @@ subroutine cslm_relax_setup(tref_in, iref_in, sbc_in, kount, work_io, relax_lake
 ! optional read of lake parameters
   if(lake_param == 1) then
      call getggbx(hlakpak,nc4to8("LDPT"), &
-          -iorelax_cslm_param,lonsl+1,nlat,-1,-1,work_io)
+          -iorelax_cslm_param,lonsl+1,nlat,-1,-1)
      call getggbx(llakpak,nc4to8("LLAK"), &
-          -iorelax_cslm_param,lonsl+1,nlat,-1,-1,work_io)
+          -iorelax_cslm_param,lonsl+1,nlat,-1,-1)
      call getggbx(blakpak,nc4to8("BLAK"), &
-          -iorelax_cslm_param,lonsl+1,nlat,-1,-1,work_io)
+          -iorelax_cslm_param,lonsl+1,nlat,-1,-1,)
   elseif(lake_param == 2) then
      call getggbx(llakpak,nc4to8("LLAK"), &
-          -iorelax_cslm_param,lonsl+1,nlat,-1,-1,work_io)
+          -iorelax_cslm_param,lonsl+1,nlat,-1,-1)
   endif
 
 ! check if lake nudging/bc active
@@ -82,16 +80,16 @@ subroutine cslm_relax_setup(tref_in, iref_in, sbc_in, kount, work_io, relax_lake
      call tstamp(kount_re,delt,iyr,imn,idy,ihr,iymdh) ! get timestamp of boundary prior to current kount (eg Dec 31 12Z)
      tstamp_nohr=lake_ref_year*10000+imn*100+idy ! time stamp absent hour information
      if(relax_lake == 1) then ! read in reference temp and ice info for relaxation
-        call getggbx(tref_in(1,ind1),nc4to8("ARCT"), &
-             iorelax_cslm_tref,lonsl+1,nlat,tstamp_nohr,-1,work_io)
-        call getggbx(iref_in(1,ind1),nc4to8("ICON"), &
-             iorelax_cslm_iref,lonsl+1,nlat,tstamp_nohr,-1,work_io)
+        call getggbx(tref_in(:,ind1),nc4to8("ARCT"), &
+             iorelax_cslm_tref,lonsl+1,nlat,tstamp_nohr,-1)
+        call getggbx(iref_in(:,ind1),nc4to8("ICON"), &
+             iorelax_cslm_iref,lonsl+1,nlat,tstamp_nohr,-1)
         call getggbx(amsk_pak,nc4to8("AMSK"), &
-             iorelax_cslm_amsk,lonsl+1,nlat,-1,-1,work_io)
+             iorelax_cslm_amsk,lonsl+1,nlat,-1,-1)
      else ! read in bias-correction temp and ice tendency info reference temp and ice info
         tstamp_nohr=100*tstamp_nohr+24
-        call getggbx(sbc_in(1,ind1),nc4to8("LSBC"), &
-             iorelax_cslm_sbc,lonsl+1,nlat,tstamp_nohr,-1,work_io)
+        call getggbx(sbc_in(:,ind1),nc4to8("LSBC"), &
+             iorelax_cslm_sbc,lonsl+1,nlat,tstamp_nohr,-1)
      endif
      ! the above reads are always guaranteed to find values in the
      ! sequential file as this is the first read after opening the file
@@ -107,14 +105,14 @@ subroutine cslm_relax_setup(tref_in, iref_in, sbc_in, kount, work_io, relax_lake
      call tstamp(kount_re,delt,iyr,imn,idy,ihr,iymdh) ! get timestamp of kount_re (eg Jan 1 12Z)
      tstamp_nohr=lake_ref_year*10000+imn*100+idy ! time stamp absent hour information
      if(relax_lake == 1) then ! read in reference temp and ice info
-        call getggbx(tref_in(1,ind2),nc4to8("ARCT"), &
-             iorelax_cslm_tref,lonsl+1,nlat,tstamp_nohr,-1,work_io)
-        call getggbx(iref_in(1,ind2),nc4to8("ICON"), &
-             iorelax_cslm_iref,lonsl+1,nlat,tstamp_nohr,-1,work_io)
+        call getggbx(tref_in(:,ind2),nc4to8("ARCT"), &
+             iorelax_cslm_tref,lonsl+1,nlat,tstamp_nohr,-1)
+        call getggbx(iref_in(:,ind2),nc4to8("ICON"), &
+             iorelax_cslm_iref,lonsl+1,nlat,tstamp_nohr,-1)
      else ! read in bias-correction temp and ice tendency info reference temp and ice info
         tstamp_nohr=100*tstamp_nohr+24
-        call getggbx(sbc_in(1,ind2),nc4to8("LSBC"), &
-             iorelax_cslm_sbc,lonsl+1,nlat,tstamp_nohr,-1,work_io)
+        call getggbx(sbc_in(:,ind2),nc4to8("LSBC"), &
+             iorelax_cslm_sbc,lonsl+1,nlat,tstamp_nohr,-1)
      endif
   else
 ! this is the conditional section that will be seem most often (ie at every timestep after restarting)
@@ -137,14 +135,14 @@ subroutine cslm_relax_setup(tref_in, iref_in, sbc_in, kount, work_io, relax_lake
         endif
         tstamp_nohr=lake_ref_year*10000+imn*100+idy ! time stamp absent hour information
         if(relax_lake == 1) then ! read in reference temp and ice info
-           call getggbx(tref_in(1,ind2),nc4to8("ARCT"), &
-                iorelax_cslm_tref,lonsl+1,nlat,tstamp_nohr,-1,work_io)
-           call getggbx(iref_in(1,ind2),nc4to8("ICON"), &
-                iorelax_cslm_iref,lonsl+1,nlat,tstamp_nohr,-1,work_io)
+           call getggbx(tref_in(:,ind2),nc4to8("ARCT"), &
+                iorelax_cslm_tref,lonsl+1,nlat,tstamp_nohr,-1)
+           call getggbx(iref_in(:,ind2),nc4to8("ICON"), &
+                iorelax_cslm_iref,lonsl+1,nlat,tstamp_nohr,-1)
         else ! read in bias-correction temp and ice tendency info reference temp and ice info
            tstamp_nohr=100*tstamp_nohr+24
-           call getggbx(sbc_in(1,ind2),nc4to8("LSBC"), &
-                iorelax_cslm_sbc,lonsl+1,nlat,tstamp_nohr,-1,work_io)
+           call getggbx(sbc_in(:,ind2),nc4to8("LSBC"), &
+                iorelax_cslm_sbc,lonsl+1,nlat,tstamp_nohr,-1)
         endif
      endif
   endif

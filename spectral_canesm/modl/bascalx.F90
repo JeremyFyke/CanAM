@@ -37,6 +37,7 @@ subroutine bascalx(sgb,shb, sg,sh, nk,lay)
   !     * les milieux de couches ne sont pas definis de facon
   !     * appropries.
   !
+  use mpi_info_mod, only : mynode
   implicit none
   integer :: k
   integer, intent(inout) :: lay  !< Number of vertical layers \f$[unitless]\f$
@@ -59,11 +60,6 @@ subroutine bascalx(sgb,shb, sg,sh, nk,lay)
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
-
-  !
-  integer*4 :: mynode !<
-  !
-  common /mpinfo/ mynode
   !--------------------------------------------------------------------
   !     * definition des bases des couches.
   !

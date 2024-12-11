@@ -35,21 +35,12 @@ subroutine trigml4(nlat,ilat,sr,wr,cr,radr,wosq,radbu,radbd, &
   !     *      sr=sin(lat),  cr=cos(lat),  radr=latitude in radians.
   !     *      wr = gaussian weights,  wosq = wr/(sr**2).
   !
+  use mpi_info_mod, only : mynode
   implicit none
   integer, intent(in) :: ilat
   integer, intent(in) :: nlat
   integer, intent(in) :: nntp
   real, intent(in) :: pi
-  integer :: j
-  integer :: j0
-  integer :: jend
-  integer :: jq
-  integer :: jstart
-  integer :: nj
-  integer :: nlath
-  integer :: nlatq
-  real :: pih
-  !
   real*8, intent(in) , dimension(nlat) :: srx !< Variable description\f$[units]\f$
   real*8, intent(in) , dimension(nlat) :: wrx !< Variable description\f$[units]\f$
   real*8, intent(in) , dimension(nlat) :: crx !< Variable description\f$[units]\f$
@@ -77,11 +68,16 @@ subroutine trigml4(nlat,ilat,sr,wr,cr,radr,wosq,radbu,radbd, &
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
-
+  integer :: j
+  integer :: j0
+  integer :: jend
+  integer :: jq
+  integer :: jstart
+  integer :: nj
+  integer :: nlath
+  integer :: nlatq
+  real :: pih
   !
-  integer*4 :: mynode !<
-  !
-  common /mpinfo/ mynode
   !--------------------------------------------------------------------
   pih=pi/2.
   nlath=nlat/2

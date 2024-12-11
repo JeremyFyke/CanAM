@@ -19,7 +19,7 @@
    use agcm_phys_init_mod, only: phys_curr_step_init
    use mu_jdate_mod,      only: jdate_to_cmc, jdate_to_print, jdate_day_of_year, jdate_from_print
    use inputio_mod,       only: inputio_t, inputio_add, inputio_nbvar
-   use rpn_comm_itf_mod,  only: RPN_COMM_GRID
+   use mpi_info_mod,      only: mynode
 
    !GEMDYN module
    use out_mod, only : Out_dirname_S
@@ -39,7 +39,6 @@
    real*8 :: hours, seconds
    integer :: ii
    integer :: istat
-   integer :: mynode
    integer :: iyear
    integer, dimension(14), parameter :: mmd = [ 0, 16, 46, 75,106,136,167,197,228,259,289,320,350,365]
    integer, dimension(12), parameter :: lmd = [32, 60, 91,121,152,182,213,244,274,305,335,1]
@@ -50,8 +49,6 @@
    character(len=128) :: incfg_S, freq_S
    !
    istat = 0
-
-   call rpn_comm_rank(RPN_COMM_GRID, mynode, istat)
 
    !---------------------------------------------------------------
    !* Section 1: Date, time and interval settings

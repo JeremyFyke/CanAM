@@ -18,7 +18,7 @@
   use agcm_types_mod, only : phys_arrays_type
   use agcm_types_mod, only : phys_options
   use agcm_types_mod, only : phys_diag
-  use psizes_19,      only : ilg, ilev, ntrac, lev1
+  use psizes_19,      only : ilg, ilev, ntrac, lev1, im
 
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
@@ -95,6 +95,7 @@
 !
   integer :: il
   integer :: jk
+  integer :: nt
   real    :: dtodt
   real    :: dqodt
   real    :: rcdt
@@ -130,8 +131,17 @@
       end do  ! l
   end if
 
-! TKE scheme's mixing length
-  if (phys_options%use_tke) xlmrox = pa%xlmrow
+! TKE scheme's mixing length (aggregated across surface tiles)
+  if (phys_options%use_tke) then
+     xlmrox = 0.0
+     do nt = 1, im
+        do jk = 1, ilev
+           do il = il1, il2
+              xlmrox(il, jk) = xlmrox(il, jk) + pa%xlmrot(il, jk, nt) * pa%farerot(il, nt)
+           end do
+        end do
+     end do
+  end if
 !
   if (phys_options%pla) then
 !

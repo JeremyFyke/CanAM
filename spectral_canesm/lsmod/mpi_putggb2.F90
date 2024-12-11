@@ -4,8 +4,7 @@
 !! @author Routine author name(s)
 !
 
-subroutine mpi_putggb2(ggpak,ilg1,ilat,khem,npgg,kount, &
-                             nf,name,lev,gll,wrks,tag)
+subroutine mpi_putggb2(ggpak,ilg1,ilat,nlat,khem,kount,lev,tag)
   !
   !     * apr 26/10 - m.lazare.     new version for gcm15i:
   !     *                           - remove unnecessary call
@@ -19,48 +18,27 @@ subroutine mpi_putggb2(ggpak,ilg1,ilat,khem,npgg,kount, &
   !     * the first point in each row is copied into the last point.
   !
   !     * level 2,ggpak,gll
-  use com_cpl, only: send_fld
+  use mpi,          only: mpi_double_precision
+  use mpi_info_mod, only: mynode, nnode, agcm_commwrld, coupler
+  use com_cpl,      only: send_fld
 
   implicit none
   integer, intent(in) :: ilg1  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: khem
+  integer, intent(in) :: nlat
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
-  integer, intent(in) :: name
-  integer, intent(in) :: nf
-  integer, intent(in) :: npgg
   integer, intent(in), dimension(3) :: tag !< Variable description\f$[units]\f$
   integer, intent(in) :: ilat !<
 
   real, intent(in) :: ggpak(ilat*(ilg1-1)) !< Variable description\f$[units]\f$
-  real, intent(in), dimension(1) :: wrks !< Variable description\f$[units]\f$
-  real, intent(inout), target  :: gll(ilg1*ilat) !< Variable description\f$[units]\f$
   integer :: i
   integer :: igrid
   integer :: ij
   integer :: ilg
   integer :: ioff
   integer :: j
-  integer :: kfld
-  integer :: nlatx
-  integer :: npack
   integer :: nc4to8
-
-  include 'mpif.h'
-
-#include "coupling_h.h"
-  integer*4 :: lonsl !<
-  integer*4 :: nlat !<
-  integer*4 :: ilev !<
-  integer*4 :: levs !<
-  integer*4 :: lrlmt !<
-  integer*4 :: icoord !<
-  integer*4 :: lay !<
-  real*4 :: ptoit !<
-  common /sizes/  lonsl,nlat,ilev,levs,lrlmt,icoord,lay,ptoit
-
-  integer*4 :: mynode !<
-  common /mpinfo/ mynode
 
   integer, dimension(8) :: ibuf !<
 
@@ -82,11 +60,13 @@ subroutine mpi_putggb2(ggpak,ilg1,ilat,khem,npgg,kount, &
   !     * hard code "XPAK" dimension due to problem with "NANS" initialization
   !     * UNDER AIX. IT'S SET TO HANDLE UP TO 641X320 (T213 GRID).
 
+  real, target  , dimension(ilg1*nlat) :: gll(ilg1*ilat)
   real, target  , dimension(ilg1*nlat) :: xpak !<
   real, pointer , dimension(:) :: gbuf !<
 
-  real, dimension(ilg1*nlat) :: gg !<
+  real, dimension(ilg1,nlat) :: gg !<
 
+  integer*4 :: ierr
   integer*4 :: sz !<
   integer*4 :: master !<
   !---------------------------------------------------------------------
@@ -110,20 +90,17 @@ subroutine mpi_putggb2(ggpak,ilg1,ilat,khem,npgg,kount, &
   !
   if (nnode  > 1) then
     gbuf => xpak(1:ilg1*nlat)
-    call wrap_gather(gll   , sz,            mpi_double_precision, &
-                     gbuf  , sz,            mpi_double_precision, &
-                     master, agcm_commwrld, ierr)
+    call mpi_gather(gll   , sz,            mpi_double_precision, &
+                    gbuf  , sz,            mpi_double_precision, &
+                    master, agcm_commwrld, ierr)
   else
     gbuf => gll
   end if
   !
-  kfld=igrid
-  npack=0
   if (mynode == 0) then
-    nlatx=nlat
-    call cgtorg_cpl(gg,gbuf,ilg1,nlatx)
+    call cgtorg_cpl(gg,gbuf,ilg1,nlat)
 
-    call setlab(ibuf,kfld,kount,tag(2),lev,ilg1,nlat,khem,0)
+    call setlab(ibuf,igrid,kount,tag(2),lev,ilg1,nlat,khem,0)
     call send_fld (gg, ibuf, coupler, tag)
 
   end if

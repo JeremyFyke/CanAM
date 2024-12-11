@@ -172,6 +172,7 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   real :: zx
   real :: zxtp1dms
   real :: zxtp1so2
+  real :: mr2flux
   !
   !     * internal work arrays:
   !
@@ -476,10 +477,6 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
       zxte(il,jk,jt) = (zxtp1(il) - xrow(il,jk,jt)) * pqtmst
       xcld(il,jk,jt) = zxtp1c(il,jk) - pdcld(il,jk)
       xclr(il,jk,jt) = zxtp10(il,jk) - pdclr(il,jk)
-      if (lsvchem) then
-        atmp = max(zdep3d(il,jk) * pcons2 * dshj(il,jk) * pressg(il),0.)
-        wdl4(il) = wdl4(il) + atmp
-      end if
     end do ! loop 324
   end do ! loop 325
   !
@@ -538,24 +535,6 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
           zxte(il,jk,jt) = (zxtp1(il) - xrow(il,jk,jt)) * pqtmst
           xcld(il,jk,jt) = zxtp1c(il,jk) - pdcld(il,jk)
           xclr(il,jk,jt) = zxtp10(il,jk) - pdclr(il,jk)
-          atmp = max(zdep3d(il,jk) * pcons2 * dshj(il,jk) * pressg(il),0.)
-          if (jt == ibco .or. jt == ibcy) depb(il) = depb(il) + atmp
-          if (lsvchem) then
-            if (jt == iso4) &
-                wdl6(il) = wdl6(il) + atmp
-            if (jt == idua) &
-                wdla(il) = wdla(il) + atmp
-            if (jt == iduc) &
-                wdlc(il) = wdlc(il) + atmp
-            if (jt == idua .or. jt == iduc) &
-                wdld(il) = wdld(il) + atmp
-            if (jt == ibco .or. jt == ibcy) &
-                wdlb(il) = wdlb(il) + atmp
-            if (jt == ioco .or. jt == iocy) &
-                wdlo(il) = wdlo(il) + atmp
-            if (jt == issa .or. jt == issc) &
-                wdls(il) = wdls(il) + atmp
-          end if
         end do
       end do ! loop 336
       !
@@ -742,39 +721,105 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
     end do ! loop 414
   end do ! loop 416
   !
-  if (switch_gas_chem) then
-    do jt = 1, ntrac
-    ! Revised logic regarding the calculation of cloudy to clear sky ratios.
-    ! Update the concentrations:
-      do jk = 1, ilev
-        do il = il1, il2
-          xrow(il,jk,jt) = xrow(il,jk,jt) + zxte(il,jk,jt)*ztmst
-          xrow(il,jk,jt) = max(xrow(il,jk,jt),zero)
-        enddo
-      enddo
 
-      if (modl_tracers(jt)%wet /=0 .and. jt/=iso2 .and. jt/=ihpo) then
-        do jk=1,ilev
-          do il=il1,il2
-            if (xrow(il,jk,jt) > zmin .and. zclf(il,jk) > 1.e-02) then
-              if (xclr(il,jk,jt) > zmin ) then
-                sfrc(il,jk,jt) = xcld(il,jk,jt) / xclr(il,jk,jt)
-                sfrc(il,jk,jt) = min(plarge, max(1.0/plarge,sfrc(il,jk,jt)))
-              else
-                sfrc(il,jk,jt) = plarge
-              endif
+  ! Calculate deposition flux, and update xrow and src. 
+  ! These calculations are the same regardless of switch_gas_chem
+  ! (additional gas-chem-only calculations provided further down).
+   
+  ! The calculations have been recently revised. Explanation:  
+  !
+  !   The change in xrow is zxte*dt
+  !   For non-sulfur-related tracers: 
+  !
+  !      zxte = (zxtp1 - xrow_old) * 1/dt
+  !      zxtp1 = xrow_old - zdep3d
+  !      so xrow_new is just xrow_old - zdep3d 
+  !      and atmp = zdep3d * [unit conversion to flux]
+  !      * note the opposite signs of atmp and d_xrow
+  !
+  !   But we can't actually use zdep3d in this calculation because it
+  !   gets calculated and then over-written for each tracer in turn.
+  !   Also, for sulfur-related tracers, zxtp1 and zxte are modified by 
+  !   oxidn & chemistry so zdep3d would not reflect the final change in xrow.
+  !
+  !   Thus to capture the changes for *all* tracers we need to use zxte. 
+  !
+  !   Normally: 
+  !      
+  !      xrow_new = xrow_old + zxte * ztmst 
+  !      atmp = - zxte * ztmst * [unit conversion]
+  !  
+  !   But if (zxte*ztmst) is negative and large enough to reduce xrow to negative
+  !   (ie if (zxte*ztmst)<-xrow_old) then
+  !  
+  !      xrow_new = 0 = xrow_old - xrow_old
+  !      atmp = + xrow_old * ztmst * [unit conversion]
+  !
+  !   Unlike previous versions of the code we are allowing atmp<0.
+  !
+  do jt = 1, ntrac
+    do jk = 1, ilev
+      do il = il1, il2
+        !
+        ! Calculate the flux (diagnostic) 
+        !
+        atmp = 0.0
+        mr2flux = pcons2 * dshj(il,jk) * pressg(il)
+        if ((zxte(il,jk,jt) * ztmst) < (-1.*xrow(il,jk,jt))) then
+          atmp = xrow(il,jk,jt) * mr2flux
+        else
+          atmp = - 1.*zxte(il,jk,jt) * ztmst * mr2flux 
+        end if
+        if (jt == ibco .or. jt == ibcy) depb(il) = depb(il) + atmp
+        if (lsvchem) then
+          if (jt == iso2) &
+              wdl4(il) = wdl4(il) + atmp
+          if (jt == iso4) &
+              wdl6(il) = wdl6(il) + atmp
+          if (jt == idua) &
+              wdla(il) = wdla(il) + atmp
+          if (jt == iduc) &
+              wdlc(il) = wdlc(il) + atmp
+          if (jt == idua .or. jt == iduc) &
+              wdld(il) = wdld(il) + atmp
+          if (jt == ibco .or. jt == ibcy) &
+              wdlb(il) = wdlb(il) + atmp
+          if (jt == ioco .or. jt == iocy) &
+              wdlo(il) = wdlo(il) + atmp
+          if (jt == issa .or. jt == issc) &
+              wdls(il) = wdls(il) + atmp
+        end if
+        !
+        ! Update the mixing ratio xrow
+        !
+        xrow(il,jk,jt) = xrow(il,jk,jt) + zxte(il,jk,jt)*ztmst
+        xrow(il,jk,jt) = max(xrow(il,jk,jt),zero)
+        !
+        !  Update the cloudy to clear sky ratio src
+        !
+        if (modl_tracers(jt)%wet /=0 .and. jt/=iso2 .and. jt/=ihpo) then
+          if (xrow(il,jk,jt) > zmin .and. zclf(il,jk) > 1.e-02) then
+            if (xclr(il,jk,jt) > zmin ) then
+              sfrc(il,jk,jt) = xcld(il,jk,jt)/xclr(il,jk,jt)
+              sfrc(il,jk,jt) = min(plarge,max(1.0/plarge,sfrc(il,jk,jt)))
             else
-                sfrc(il,jk,jt) = 1.0
-            endif
-          enddo
-        enddo
-      else
-        sfrc(:,:,jt) = 1.0
-      endif
-    enddo       ! end outer loop 422 over JT=1,NTRAC
-    !
-    ! Calculate SFRC for gas-phase species that wet deposit because
-    ! these species have ITRWET=0
+              sfrc(il,jk,jt) = plarge
+            end if
+          else
+            sfrc(il,jk,jt) = 1.0
+          end if
+        end if
+        !
+      end do  ! end do il = il1, il2
+    end do  ! end do jk = 1, ilev
+  end do  ! end do jt = 1, ntrac
+
+  
+  ! additional src calculations for gas chem only
+  
+  if (switch_gas_chem) then
+    ! Calculate SFRC for gas-phase species that wet deposit 
+    ! because these species have ITRWET=0
     do jp = 1, jpwetr
       jt = irnpos(jp)
       do jk = 1, ilev
@@ -785,37 +830,15 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
               sfrc(il,jk,jt) = min( plarge, max(1.0/plarge,sfrc(il,jk,jt)) )
             else
               sfrc(il,jk,jt) = plarge
-            endif
-          else
-            sfrc(il,jk,jt) = 1.0
-          endif
-        enddo
-      enddo
-    enddo
-
-  else  ! default calculation when switch_gas_chem=F
-    do jt = 1, ntrac
-      do jk = 1, ilev
-        do il = il1, il2
-
-          xrow(il,jk,jt) = xrow(il,jk,jt) + zxte(il,jk,jt) * ztmst
-          xrow(il,jk,jt) = max(xrow(il,jk,jt),zero)
-          if (modl_tracers(jt)%wet /= 0 .and. xrow(il,jk,jt) > zmin &
-              .and. zclf(il,jk) > 1.e-02 .and. jt /= iso2 .and. jt /= ihpo) then
-            if (xclr(il,jk,jt) > zmin) then
-              sfrc(il,jk,jt) = xcld(il,jk,jt)/xclr(il,jk,jt)
-              sfrc(il,jk,jt) = min(plarge,max(1.0/plarge,sfrc(il,jk,jt)))
-            else
-              sfrc(il,jk,jt) = plarge
             end if
           else
             sfrc(il,jk,jt) = 1.0
           end if
-        enddo ! loop 420
-      enddo   ! loop 421
-    enddo       ! end outer loop 422 over JT=1,NTRAC
-  endif     ! end conditional on logical switch_gas_chem
-  !
+        end do
+      end do
+    end do
+  end if
+
   return
 end subroutine xtchemie6
 !> \file

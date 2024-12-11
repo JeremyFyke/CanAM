@@ -185,17 +185,17 @@
    return
   end subroutine open_modl_namelists
 
-  subroutine read_phys_namelists(phys_nml_iu, classic_nml_iu, mynode)
+  subroutine read_phys_namelists(phys_nml_iu, classic_nml_iu)
    use agcm_types_mod,    only : phys_options
    use agcm_types_mod,    only : phys_diag
    use tracers_defs_mod,  only : tracers_nml_input
    use tileinfo_mod,      only : sfc_tileinfo
    use intervals,         only : intervals_nml_input
+   use mpi_info_mod,      only : mynode
    implicit none
 
    integer, intent(in)  :: phys_nml_iu
    integer, intent(in)  :: classic_nml_iu
-   integer, intent(in)  :: mynode
 
    integer :: err
   !
@@ -242,16 +242,16 @@
   end subroutine read_phys_namelists
 
 
-  subroutine open_io_files(mynode, agcm_relax_option, agcm_myrssti_option, &
+  subroutine open_io_files(agcm_relax_option, agcm_myrssti_option, &
                            agcm_river_routing_option)
    use agcm_types_mod,    only : phys_options
    use em_scenarios_defs, only : interp_ghgts
    use ghgts_defs,        only : ghgts_fn
+   use mpi_info_mod,      only : mynode
    use relax_cslm_param_defs, only : lake_param
 
    implicit none
 
-   integer, intent(in) :: mynode
    logical, intent(in) :: agcm_relax_option
    logical, intent(in) :: agcm_myrssti_option
    logical, intent(in) :: agcm_river_routing_option

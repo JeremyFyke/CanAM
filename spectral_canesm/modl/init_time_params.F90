@@ -16,7 +16,7 @@ subroutine init_time_params(kstart, delt, iyear,  &
     !           string. Work should be done to inspect the calls to idatec to see if it could be updated without 
     !           deleterious affects.
     
-    use iso_fortran_env, only : STDERR => error_unit, STDOUT => output_unit
+    use iso_fortran_env, only : int64, STDERR => error_unit, STDOUT => output_unit
     implicit none
     !========
     ! Inputs
@@ -40,38 +40,29 @@ subroutine init_time_params(kstart, delt, iyear,  &
     ! Local Vars
     !============
     integer, parameter :: seconds_in_a_hour = 60*60
-    integer, parameter :: days_in_a_year    = 365
-    integer, parameter :: seconds_in_a_day  = 60*60*24
-    integer, parameter :: seconds_in_a_year = 60*60*24*365
+    integer(kind=int64), parameter :: days_in_a_year    = 365
+    integer(kind=int64), parameter :: seconds_in_a_day  = 60*60*24
+    integer(kind=int64), parameter :: seconds_in_a_year = 60*60*24*365
     integer :: date_year, date_month, date_day, date_hour, date_seconds
     integer :: day_of_year
     integer :: seconds_into_current_day
-    integer :: number_of_years_passed
-    real    :: days_since_kount0
-    real    :: back_calcd_days_since_kount0
-    real    :: days_into_current_year
+    integer(kind=int64) :: number_of_years_passed
+    integer(kind=int64) :: days_since_kount0
+    integer(kind=int64) :: kstart8
+    integer    :: days_into_current_year
 
     ! these are needed for dummy function arguments that aren't needed in this context
     integer :: dummy_var1, dummy_var2, dummy_var3
 
     ! determine date associated with kstart
-    days_since_kount0           = kstart*real(delt)/real(seconds_in_a_day)
-    number_of_years_passed      = int(days_since_kount0/days_in_a_year)
-    days_into_current_year      = mod( days_since_kount0, real(days_in_a_year) )    ! can include fractional days
-    day_of_year                 = int(days_into_current_year) + 1                   ! days start at 1
-    seconds_into_current_day    = nint(mod(days_into_current_year, 1.0)*seconds_in_a_day)
-
-    ! back calculate days_since_kount0 to make sure no time was lost to roundoff
-    back_calcd_days_since_kount0 = number_of_years_passed*days_in_a_year &
-                                 + seconds_into_current_day/seconds_in_a_day &
-                                 + (day_of_year-1)
-    if ( back_calcd_days_since_kount0 /= days_since_kount0 ) then
-        write(STDERR,*) "Problem in calculating date from kstart and delt!", kstart, delt
-        write(STDERR,*) "   It appears time was lost to round off!"
-        write(STDERR,*) "   Initial days_since_kount0:", days_since_kount0
-        write(STDERR,*) "   back calculated days_since_kount0:", back_calcd_days_since_kount0
-        call xit("init_time_params", -1)
-    endif
+    kstart8 = kstart
+    days_since_kount0           = kstart8 * dble(delt) / seconds_in_a_day
+    number_of_years_passed      = days_since_kount0 / days_in_a_year
+    days_into_current_year      = mod(days_since_kount0, days_in_a_year)
+    day_of_year                 = days_into_current_year + 1                ! days start at 1
+    seconds_into_current_day    = kstart8 * dble(delt) - &
+                                  (number_of_years_passed * seconds_in_a_year) - &
+                                  (days_into_current_year * seconds_in_a_day)
 
     date_year    = number_of_years_passed + 1                   ! start from year 1
     call convert_dayofyear2monthday(day_of_year, date_month, date_day)
@@ -92,4 +83,6 @@ subroutine init_time_params(kstart, delt, iyear,  &
     ndays = number_of_years_passed*365 + day_of_year - 1
     nsecs = date_seconds
     imdh  = 10000*date_month + 100*date_day + date_hour
+    
+    return
 end subroutine init_time_params

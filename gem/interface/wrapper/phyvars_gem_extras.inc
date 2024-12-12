@@ -47,6 +47,10 @@ IF_BLOCK_ELSE
   PHYVAR2D(wrk_sst ,          'VN=WRK_SST     ;ON=SSTW ;VD=Working bus for reading sst                    ;VS=A  ;VB=p1 ;IN=GT' )
 IF_BLOCK_END
 
+  PHYVAR3D(biasu,          'VN=BIASU     ;ON=BASU  ;VD=bias for u   ;VS=M        ;VB=p1; IN=BCUU' )
+  PHYVAR3D(biasv,          'VN=BIASV     ;ON=BASV  ;VD=bias for v   ;VS=M        ;VB=p1; IN=BCVV' )
+  PHYVAR3D(biast,          'VN=BIAST     ;ON=BAST  ;VD=bias for t   ;VS=T        ;VB=p1; IN=BCTT' )
+
 ! BUS ENT
 
   PHYVAR2D(snorow_ent ,       'VN=SNO_ENT     ;ON=SNOI ;VD=Entry bus for reading [initial] snow mass      ;VS=A  ;VB=e1 ;IN=SNO' )

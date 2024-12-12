@@ -33,10 +33,15 @@ fi
 # Physics restart fields
 #~~~~~~~~~~~~~~~~~~~~~~~~
 if (( _using_previous_restart == 1 )); then
-    # NOTE: we currently need this fake tar file as a signal file for GEM
-    touch ${gem_input_dir}/cfg_0000/BUSPER.tar
-    mkdir ${gem_config_dir}/busper
-    mv ${agcm_input_rs}/${gemphys_rstrt_bundle}/* ${gem_config_dir}/busper/
+   if [ "${phys_restart_type}" == "fst" ] ; then
+      # Add restart file to model ANALYSIS
+      editfst -s ${agcm_input_rs}/${gemphys_rstrt_bundle} -d ${gem_input_dir}/cfg_0000/ANALYSIS -i 0
+   else
+      # NOTE: we currently need this fake tar file as a signal file for GEM
+      touch ${gem_input_dir}/cfg_0000/BUSPER.tar
+      mkdir ${gem_config_dir}/busper
+      mv ${agcm_input_rs}/${gemphys_rstrt_bundle}/* ${gem_config_dir}/busper/
+   fi
 fi
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -61,7 +66,3 @@ echo "1" > $dyn_fields_dir/content
 echo "dynfields.fst" >> $dyn_fields_dir/content
 
 # phys fields
-( cd $phys_fields_dir; \
-  ln -s $dyn_fields_dir/dynfields.fst physfields.fst )
-echo "1" > $phys_fields_dir/content
-echo "physfields.fst" > $phys_fields_dir/content

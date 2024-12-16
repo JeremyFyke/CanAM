@@ -741,6 +741,14 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
 !!
 !! Evaluate launch level variables
 !!
+if (trim(scheme_deep_conv) == "AED" ) then
+   wftmp_scale=2.0
+   std_theta_q_scale=-1.43
+else if (trim(scheme_deep_conv) == "ZM" ) then
+   wftmp_scale=1.24
+   std_theta_q_scale=-0.887
+end if 
+!!
    do il = il1,il2
     zrho = 100. * p(il,ilev)/(rgas * t(il,ilev))
     drdqv = (1. + q(il,ilev)) ** 2
@@ -748,10 +756,10 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     tpot = theta(il,ilev)
     tvpot = tpot*(1.+tvfa*q(il,ilev))
     vptflx = - tfxrow(il) * (1. + tvfa * q(il,ilev)) - tvfa * rfx * tpot
-    wftmp = 2.0*max(grav * vptflx * z(il,ilev)/tvpot,zero) ** (1./3.)
+    wftmp = wftmp_scale*max(grav * vptflx * z(il,ilev)/tvpot,zero) ** (1./3.)
     wfconv(il) = max(wftmp, 1.e-01)
-    sdtheta =max(- 1.43*tfxrow(il)/wfconv(il),0.1)
-    sdqtot =max( -1.43*rfx/wfconv(il),1.e-04) 
+    sdtheta =max(std_theta_q_scale*tfxrow(il)/wfconv(il),0.1)
+    sdqtot =max( std_theta_q_scale*rfx/wfconv(il),1.e-04) 
     dlambw = 0.
     lambef = min(lambw+dlambw,10.23)
     wtail(il) = sqrt(wmin**2+lambef*wfconv(il)**2) 

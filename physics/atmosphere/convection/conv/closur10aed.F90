@@ -208,8 +208,9 @@ subroutine closur10aed(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
   real :: taudis   ! Dissipation time scale
   real :: pwr      ! power of the relationship K ~ m_b ** (1+pwr) -> Ca: Now set to
                    ! at 1./2. to be consistent with the adaptive damping time scale (tauref).
-!may6_2024         ! Restored to 1./3., in conjunction with a fixed  value of the damping time scale ( taudis)
-!may6_2024         ! To be more consistent with Craig and Cohen (2006), Parodi and Emanuel (2009). 
+                   ! Restored to 1./3., in conjunction with a fixed  value of the damping time scale ( taudis)
+                   ! To be more consistent with Craig and Cohen (2006), Parodi and Emanuel (2009).
+                   ! But then reset to 0.2 (Oct 2024) 
   real :: depmin   ! Minimal depth of deep convective clouds to initiate deep_convection code
   real :: tauref
   real :: fac1 
@@ -220,16 +221,12 @@ subroutine closur10aed(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
   ! Set adjustable parameters:
   
   lambda   = ap_deep_conv_lambda
-  !!lambda = 2.4e6
   pwr      = ap_deep_conv_yp_pwr
-  !!pwr=1./5.
-  taudis   = ap_deep_conv_taudis
-  !!taudis=18000.0
-  wrkthres = ap_deep_conv_wrkthres
+ taudis   = ap_deep_conv_taudis
+ wrkthres = ap_deep_conv_wrkthres
   tscalfac = ap_deep_conv_tscalfac
   mfref    = ap_deep_conv_mfref
-  !!mfref=0.01
-  depmin   = ap_deep_conv_depmin
+ depmin   = ap_deep_conv_depmin
   blfac= 0.5
 
   !---------------------------------------------------------------------------
@@ -252,8 +249,6 @@ subroutine closur10aed(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
   blswitch = .false.
   gffac = gamma(1.+1./shpar)
  
-  print*, "I am in the new precipitaiton"
-  
   !
   !     * obtain gathered fields at "MX" for ensuing use.
   !     * initialize "DADT" array.
@@ -491,7 +486,7 @@ subroutine closur10aed(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
 
     do il = il1g,il2g
       
-      !!sep9_2024     if (zf(il,jt(il)) >= depmin .and. dadt(il) < 0. .and. workfn(il) > wrkmin) then
+ 
     if (zf(il,jt(il)) >= depmin .and. t(il,jt(il))< 258. .and. workfn(il) > wrkmin) then
         if(switch_yppr) then
 
@@ -529,7 +524,6 @@ subroutine closur10aed(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
                 !   Generalized closure with dynamical time scale
                 phi=0.5*(1.0+tanh(workfn(il)/wrkthres-wrkthres/workfn(il)))
                 tscaldyn=tscalfac*cdepth/sqrt(workfn(il)*sqrt(phi*mfref*cdepth/(bdens*lambda)))
-!****                 
                 fac1=4.*tscaldyn/delt
                 fac2=fac1*rs(il)+phi*tscaldyn*workfn(il)/lambda
                 fac3=(fac1/3.)**3+(fac2/2.)**2
@@ -540,11 +534,11 @@ subroutine closur10aed(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
                 !   Generalized closure with fixed time scale (taudis)
                 !! Revised version, Nov 24, 2023 using adaptive time scale (tauref)
                 !! with pwr=1/2. 
-!Fixed time scale version with pwr=1/5 as qualitatively consistent with
-!Robe & Emanuel(1996) and Parodi & Emanuel (2009). 
-!A damping time of ~ 5h with lambda = 2.4e6 m^2/s is suggested 
-!comparing simple model results with
-!the CRM results of Jones & Randall (2011).  
+                !Fixed time scale version with pwr=1/5 as qualitatively consistent with
+                !Robe & Emanuel(1996) and Parodi & Emanuel (2009). 
+                !A damping time of ~ 5h with lambda = 2.4e6 m^2/s is suggested 
+                !comparing simple model results with
+                !the CRM results of Jones & Randall (2011).  
                 !
                 phi=0.5*(1.0+tanh(workfn(il)/wrkthres-wrkthres/workfn(il)))
                 tauref=taudis               

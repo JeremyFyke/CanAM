@@ -7,7 +7,7 @@ subroutine getbndx(gtpak,  gtpal,  gtpam, &
                    sicpak, sicpal, sicpam, &
                    sicnpak,sicnpal,sicnpam, &
                    maskpak,nlon,nlat,incd,iday,mday, &
-                   kount,nugc,nugt,nusic,gg)
+                   kount,nugc,nugt,nusic)
   !
   !     * sep 27/03 - m.lazare. incorporates necessary mpi revisiions.
   !     * may 28/03 - m.lazare. row/rol fields removed (not used) and
@@ -40,6 +40,7 @@ subroutine getbndx(gtpak,  gtpal,  gtpam, &
   !     * then new fields are read on every mid month day (mmd),
   !     * and interpolation will be done between the two adjacent
   !     * mid month days. "PAK" is the precedent, "PAL" is the target.
+  use mpi_info_mod, only : mynode
 
   implicit none
   integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
@@ -62,7 +63,6 @@ subroutine getbndx(gtpak,  gtpal,  gtpam, &
   real, intent(inout) :: sicnpal( * ) !< Variable description\f$[units]\f$
   real, intent(inout) :: sicnpam( * ) !< Variable description\f$[units]\f$
   real, intent(inout) :: maskpak( * ) !< Variable description\f$[units]\f$
-  real, intent(in)    :: gg( * ) !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -100,10 +100,8 @@ subroutine getbndx(gtpak,  gtpal,  gtpam, &
 
   integer, dimension(12), parameter :: nfdm = [1, 32, 60, 91,121,152,182,213,244,274,305,335]
   integer, dimension(12), parameter :: mmd = [16, 46, 75,106,136,167,197,228,259,289,320,350]
-  integer*4 :: mynode
   !
   common /keeptim/ iyear,imdh,myrssti,isavdts
-  common /mpinfo/ mynode
   !
   !----------------------------------------------------------------------
   !     * determine next mid-month indicator.
@@ -159,15 +157,15 @@ subroutine getbndx(gtpak,  gtpal,  gtpam, &
       !         * start-up time. read-in fields for average of month.
       !         * initialize target fields as well, although not used.
       !
-      call getagbx(gtpak,nc4to8("  GT"), nugt,nlon,nlat,iday,gg)
-      call getagbx(gtpal,nc4to8("  GT"), nugt,nlon,nlat,iday,gg)
-      call getagbx(gtpam,nc4to8("  GT"), nugt,nlon,nlat,iday,gg)
-      call getagbx(sicpak,nc4to8(" SIC"),nusic,nlon,nlat,iday,gg)
-      call getagbx(sicpal,nc4to8(" SIC"),nusic,nlon,nlat,iday,gg)
-      call getagbx(sicpam,nc4to8(" SIC"),nusic,nlon,nlat,iday,gg)
-      call getagbx(sicnpak,nc4to8("SICN"), nugc,nlon,nlat,iday,gg)
-      call getagbx(sicnpal,nc4to8("SICN"), nugc,nlon,nlat,iday,gg)
-      call getagbx(sicnpam,nc4to8("SICN"), nugc,nlon,nlat,iday,gg)
+      call getagbx(gtpak,nc4to8("  GT"), nugt,nlon,nlat,iday)
+      call getagbx(gtpal,nc4to8("  GT"), nugt,nlon,nlat,iday)
+      call getagbx(gtpam,nc4to8("  GT"), nugt,nlon,nlat,iday)
+      call getagbx(sicpak,nc4to8(" SIC"),nusic,nlon,nlat,iday)
+      call getagbx(sicpal,nc4to8(" SIC"),nusic,nlon,nlat,iday)
+      call getagbx(sicpam,nc4to8(" SIC"),nusic,nlon,nlat,iday)
+      call getagbx(sicnpak,nc4to8("SICN"), nugc,nlon,nlat,iday)
+      call getagbx(sicnpal,nc4to8("SICN"), nugc,nlon,nlat,iday)
+      call getagbx(sicnpam,nc4to8("SICN"), nugc,nlon,nlat,iday)
 
     else
       !
@@ -188,36 +186,27 @@ subroutine getbndx(gtpak,  gtpal,  gtpam, &
       !
       if (myrssti == 0) then
         !
-        call getagbx(gtpam,nc4to8("  GT"),nugt,nlon,nlat,jour1,gg)
-        call getagbx(gtpal,nc4to8("  GT"),nugt,nlon,nlat,jour ,gg)
-        call getagbx(gtpak,nc4to8("  GT"),nugt,nlon,nlat,iday ,gg)
+        call getagbx(gtpam,nc4to8("  GT"),nugt,nlon,nlat,jour1)
+        call getagbx(gtpal,nc4to8("  GT"),nugt,nlon,nlat,jour )
+        call getagbx(gtpak,nc4to8("  GT"),nugt,nlon,nlat,iday )
         !
-        call getagbx(sicnpam,nc4to8("SICN"),nugc,nlon,nlat,jour1,gg)
-        call getagbx(sicnpal,nc4to8("SICN"),nugc,nlon,nlat,jour ,gg)
-        call getagbx(sicnpak,nc4to8("SICN"),nugc,nlon,nlat,iday ,gg)
+        call getagbx(sicnpam,nc4to8("SICN"),nugc,nlon,nlat,jour1)
+        call getagbx(sicnpal,nc4to8("SICN"),nugc,nlon,nlat,jour )
+        call getagbx(sicnpak,nc4to8("SICN"),nugc,nlon,nlat,iday )
         !
-        call getagbx(sicpam,nc4to8(" SIC"),nusic,nlon,nlat,jour1,gg)
-        call getagbx(sicpal,nc4to8(" SIC"),nusic,nlon,nlat,jour ,gg)
-        call getagbx(sicpak,nc4to8(" SIC"),nusic,nlon,nlat,iday ,gg)
+        call getagbx(sicpam,nc4to8(" SIC"),nusic,nlon,nlat,jour1)
+        call getagbx(sicpal,nc4to8(" SIC"),nusic,nlon,nlat,jour )
+        call getagbx(sicpak,nc4to8(" SIC"),nusic,nlon,nlat,iday )
       else
-        call getagbx(gtpak,nc4to8("  GT"), nugt,nlon,nlat, &
-                     iymdh,gg)
-        call getagbx(gtpal,nc4to8("  GT"), nugt,nlon,nlat, &
-                     iymdh,gg)
-        call getagbx(gtpam,nc4to8("  GT"), nugt,nlon,nlat, &
-                     iymdh,gg)
-        call getagbx(sicnpak,nc4to8("SICN"), nugc,nlon,nlat, &
-                     iymdh,gg)
-        call getagbx(sicnpal,nc4to8("SICN"), nugc,nlon,nlat, &
-                     iymdh,gg)
-        call getagbx(sicnpam,nc4to8("SICN"), nugc,nlon,nlat, &
-                     iymdh,gg)
-        call getagbx(sicpak,nc4to8(" SIC"),nusic,nlon,nlat, &
-                     iymdh,gg)
-        call getagbx(sicpal,nc4to8(" SIC"),nusic,nlon,nlat, &
-                     iymdh,gg)
-        call getagbx(sicpam,nc4to8(" SIC"),nusic,nlon,nlat, &
-                     iymdh,gg)
+        call getagbx(gtpak,nc4to8("  GT"), nugt,nlon,nlat,iymdh)
+        call getagbx(gtpal,nc4to8("  GT"), nugt,nlon,nlat,iymdh)
+        call getagbx(gtpam,nc4to8("  GT"), nugt,nlon,nlat,iymdh)
+        call getagbx(sicnpak,nc4to8("SICN"), nugc,nlon,nlat,iymdh)
+        call getagbx(sicnpal,nc4to8("SICN"), nugc,nlon,nlat,iymdh)
+        call getagbx(sicnpam,nc4to8("SICN"), nugc,nlon,nlat,iymdh)
+        call getagbx(sicpak,nc4to8(" SIC"),nusic,nlon,nlat,iymdh)
+        call getagbx(sicpal,nc4to8(" SIC"),nusic,nlon,nlat,iymdh)
+        call getagbx(sicpam,nc4to8(" SIC"),nusic,nlon,nlat,iymdh)
       end if
 
     else
@@ -243,49 +232,31 @@ subroutine getbndx(gtpak,  gtpal,  gtpam, &
         !           * 3 fields did, the rewinds could be removed !
         !
         if (iday == mmd(1) .or. iday == mmd(12)) then
-          call getggbx(sicnpal,nc4to8("SICN"),nuan,nlon,nlat, &
-                       mbuf2,1,gg)
-          call getggbx(sicpal,nc4to8(" SIC"),nuan,nlon,nlat, &
-                       mbuf2,1,gg)
-          call getggbx(gtpal,nc4to8("  GT"),nuan,nlon,nlat, &
-                       mbuf2,1,gg)
+          call getggbx(sicnpal,nc4to8("SICN"),nuan,nlon,nlat,mbuf2,1)
+          call getggbx(sicpal,nc4to8(" SIC"),nuan,nlon,nlat,mbuf2,1)
+          call getggbx(gtpal,nc4to8("  GT"),nuan,nlon,nlat,mbuf2,1)
           rewind nuan
-          call getggbx(sicnpam,nc4to8("SICN"),nuan,nlon,nlat, &
-                       mbuf1,1,gg)
-          call getggbx(sicpam,nc4to8(" SIC"),nuan,nlon,nlat, &
-                       mbuf1,1,gg)
-          call getggbx(gtpam,nc4to8("  GT"),nuan,nlon,nlat, &
-                       mbuf1,1,gg)
+          call getggbx(sicnpam,nc4to8("SICN"),nuan,nlon,nlat,mbuf1,1)
+          call getggbx(sicpam,nc4to8(" SIC"),nuan,nlon,nlat,mbuf1,1)
+          call getggbx(gtpam,nc4to8("  GT"),nuan,nlon,nlat,mbuf1,1)
         else
-          call getggbx(sicnpam,nc4to8("SICN"),nuan,nlon,nlat, &
-                       mbuf1,1,gg)
-          call getggbx(sicpam,nc4to8(" SIC"),nuan,nlon,nlat, &
-                       mbuf1,1,gg)
-          call getggbx(gtpam,nc4to8("  GT"),nuan,nlon,nlat, &
-                       mbuf1,1,gg)
+          call getggbx(sicnpam,nc4to8("SICN"),nuan,nlon,nlat,mbuf1,1)
+          call getggbx(sicpam,nc4to8(" SIC"),nuan,nlon,nlat,mbuf1,1)
+          call getggbx(gtpam,nc4to8("  GT"),nuan,nlon,nlat,mbuf1,1)
           rewind nuan
-          call getggbx(sicnpal,nc4to8("SICN"),nuan,nlon,nlat, &
-                       mbuf2,1,gg)
-          call getggbx(sicpal,nc4to8(" SIC"),nuan,nlon,nlat, &
-                       mbuf2,1,gg)
-          call getggbx(gtpal,nc4to8("  GT"),nuan,nlon,nlat, &
-                       mbuf2,1,gg)
+          call getggbx(sicnpal,nc4to8("SICN"),nuan,nlon,nlat,mbuf2,1)
+          call getggbx(sicpal,nc4to8(" SIC"),nuan,nlon,nlat,mbuf2,1)
+          call getggbx(gtpal,nc4to8("  GT"),nuan,nlon,nlat,mbuf2,1)
         end if
 
       else
 
-        call getagbx(gtpal,nc4to8("  GT"), nugt,nlon,nlat, &
-                     mbuf2,gg)
-        call getagbx(sicnpal,nc4to8("SICN"), nugc,nlon,nlat, &
-                     mbuf2,gg)
-        call getagbx(sicpal,nc4to8(" SIC"),nusic,nlon,nlat, &
-                     mbuf2,gg)
-        call getagbx(gtpam,nc4to8("  GT"), nugt,nlon,nlat, &
-                     mbuf1,gg)
-        call getagbx(sicnpam,nc4to8("SICN"), nugc,nlon,nlat, &
-                     mbuf1,gg)
-        call getagbx(sicpam,nc4to8(" SIC"),nusic,nlon,nlat, &
-                     mbuf1,gg)
+        call getagbx(gtpal,nc4to8("  GT"), nugt,nlon,nlat,mbuf2)
+        call getagbx(sicnpal,nc4to8("SICN"), nugc,nlon,nlat,mbuf2)
+        call getagbx(sicpal,nc4to8(" SIC"),nusic,nlon,nlat,mbuf2)
+        call getagbx(gtpam,nc4to8("  GT"), nugt,nlon,nlat,mbuf1)
+        call getagbx(sicnpam,nc4to8("SICN"), nugc,nlon,nlat,mbuf1)
+        call getagbx(sicpam,nc4to8(" SIC"),nusic,nlon,nlat,mbuf1)
 
       end if
 

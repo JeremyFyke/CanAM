@@ -6,6 +6,7 @@ use mpi
 
 implicit none; private
 
+integer, parameter :: MPI_INT_KIND = kind(MPI_INTEGER4)
 integer, parameter :: CHKSUM_MOD = 10000000
 integer, parameter :: STRING_LENGTH = 255
 
@@ -140,10 +141,10 @@ end subroutine capture_field_3d_real
 
 !> Perform a global reduction across MPI tasks on the field and its stats
 subroutine print_global_field(self, mpi_root, mpi_comm, write_unit)
-  class(field_type), intent(inout) :: self
-  integer,           intent(in   ) :: mpi_root !< The root PE within the MPI communicator
-  integer,           intent(in   ) :: mpi_comm !< The MPI communicator over which to reduce over
-  integer, optional, intent(in   ) :: write_unit !< If present, override the default stdout unit
+  class(field_type),          intent(inout) :: self
+  integer(kind=MPI_INT_KIND), intent(in   ) :: mpi_root !< The root PE within the MPI communicator
+  integer(kind=MPI_INT_KIND), intent(in   ) :: mpi_comm !< The MPI communicator over which to reduce over
+  integer, optional,          intent(in   ) :: write_unit !< If present, override the default stdout unit
 
   integer :: ierror, rank
   integer :: default_real, default_integer
@@ -313,9 +314,9 @@ end subroutine capture_fields_3d_real
 !> Print all the checksums within this group of fields
 subroutine print_global_fields(self, mpi_root, mpi_comm, write_unit)
   class(multiple_fields_type) :: self
-  integer,           intent(in   ) :: mpi_root !< The root PE within the MPI communicator
-  integer,           intent(in   ) :: mpi_comm !< The MPI communicator over which to reduce over
-  integer, optional, intent(in   ) :: write_unit !< If present, override the default stdout unit
+  integer(kind=MPI_INT_KIND), intent(in) :: mpi_root !< The root PE within the MPI communicator
+  integer(kind=MPI_INT_KIND), intent(in) :: mpi_comm !< The MPI communicator over which to reduce over
+  integer, optional,          intent(in) :: write_unit !< If present, override the default stdout unit
 
   type(field_type), pointer :: current
   integer :: dest_unit, rank, ierror

@@ -228,6 +228,7 @@ module restart_mod
                               xsrc0,  xsrcm, xscl0, xsclm, wp0, wpm, wpp,     &
                               qscl0, qsclm, qsrc0, qsrcm, qsrcrat, qsrcrm1, tficqm
 
+  use mpi_info_mod,     only: mynode
   use tracers_defs_mod, only: itrlvf, itrlvs
 
   use compar, only: kextt
@@ -338,13 +339,6 @@ module restart_mod
 
   real, dimension(imx) :: f !<
 
-  !     * common block to hold information pertinent to mpi.
-  !     * in particular, this is shared with the i/o routines (for input).
-  !     * these variables are defined in section 0.
-  !
-  integer*4 :: mynode !<
-  common /mpinfo/ mynode
-
   integer, dimension(8) :: jbuf !< Variable description\f$[units]\f$
 !
 !     * internal work array for cslm lake levels for tlakpak i/o.
@@ -370,7 +364,6 @@ module restart_mod
   !
   logical :: ok !<
   logical :: pla_restarts !<
-
   !
   data mx/imx/
   !
@@ -464,7 +457,7 @@ module restart_mod
     call getspn (lu,phis,latotal,lmtotal,la,lm,lsrtotal, &
                     nc4to8("SPEC"), kount, nc4to8("PHIS"),-1, ok)
     if (.not.ok)  call xit('RSTARTH',-11)
-
+    
     if (phys_options%pla) then
     !
     !         * attempt to read tracers. if insufficient number of tracers
@@ -521,7 +514,7 @@ module restart_mod
             n=indxna(nn)
             call name2(nam,'X0',n)
             ibuf(3) = nam
-            call rpkphs4(lu,tnap(1,itrlvs,nn),nalev, &
+            call rpkphs4(lu,tnap(:,itrlvs,nn),nalev, &
                     ibuf,lonsl,nlat,ilat,nalev+1, lh(itrlvs))
           end do
 !
@@ -529,7 +522,7 @@ module restart_mod
             n=indxna(nn)
             call name2(nam,'XM',n)
             ibuf(3) = nam
-            call rpkphs4(lu,tnam(1,itrlvs,nn),nalev, &
+            call rpkphs4(lu,tnam(:,itrlvs,nn),nalev, &
                     ibuf,lonsl,nlat,ilat,nalev+1, lh(itrlvs))
           end do
        end if
@@ -563,7 +556,7 @@ module restart_mod
             n=indxna(nn)
             call name2(nam,'X0',n)
             ibuf(3) = nam
-            call rpkphs4(lu,tnap(1,itrlvs,nn),nalev, &
+            call rpkphs4(lu,tnap(:,itrlvs,nn),nalev, &
                     ibuf,lonsl,nlat,ilat,nalev+1, lh(itrlvs))
           end do
 !
@@ -571,7 +564,7 @@ module restart_mod
             n=indxna(nn)
             call name2(nam,'XM',n)
             ibuf(3) = nam
-            call rpkphs4(lu,tnam(1,itrlvs,nn),nalev, &
+            call rpkphs4(lu,tnam(:,itrlvs,nn),nalev, &
                     ibuf,lonsl,nlat,ilat,nalev+1, lh(itrlvs))
           end do
        end if
@@ -733,11 +726,11 @@ module restart_mod
           do n=1,im
             call name2(nam,'XLM',n)
             ibuf(3) = nam
-            call rpkphs4(lu, xlmpat(1,1,n),ilev,ibuf,lonsl,nlat,ilat,lev,lh)
+            call rpkphs4(lu, xlmpat(:,:,n),ilev,ibuf,lonsl,nlat,ilat,lev,lh)
           
 !            call name2(nam,'TKE',n)
 !            ibuf(3) = nam
-!            call rpkphs4(lu, tkempat(1,1,n),ilev,ibuf,lonsl,nlat,ilat,lev,lh)
+!            call rpkphs4(lu, tkempat(:,:,n),ilev,ibuf,lonsl,nlat,ilat,lev,lh)
           end do
        end if
     end if
@@ -862,17 +855,6 @@ module restart_mod
 
     ibuf(3) = nc4to8("OSTL")
     call rpkphs4(lu,eostpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-    !
-    ibuf(3) = nc4to8("ESCV")
-    call rpkphs4(lu,escvpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8("EHCV")
-    call rpkphs4(lu,ehcvpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8("ESEV")
-    call rpkphs4(lu,esevpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-    ibuf(3) = nc4to8("EHEV")
-    call rpkphs4(lu,ehevpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
 
     if (phys_options%transient_aerosol_emissions) then
 
@@ -889,113 +871,193 @@ module restart_mod
        call rpkphs4(lu,fairpal,levair,ibuf,lonsl,nlat,ilat,lev,lair)
 
        if (phys_options%emists) then
-          ibuf(3) = nc4to8("SAIR")
-          call rpkphs4(lu,sairpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
 
-          ibuf(3) = nc4to8("SSFC")
-          call rpkphs4(lu,ssfcpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+          ! If using the new lltrans sectors, the restart files might not contain
+          ! the sectors we need. In this case, exit and use a different restart 
+          ! (or do an initialization run to create one). 
+       
+          ! new emission sectors
+          if (phys_options%switch_new_lltrans) then
+            write(6, * )'RSTARTH: using new aerosol emission sectors (read step)'
+            ! If the restart file contains the new sectors the first one will be BSFF, 
+            ! and if it contains the old sectors the first one will be SAIR. 
+            ! So start by checking for BSFF. 
+            call fbuffin (-lu,lwrk,-8,kk,klen)
+            backspace(lu)
+            if (lwrk(3)/=nc4to8("BSFF")) then ! next record is not BSFF
+              write(6, * )'RSTARTH: restart file does not contain the new emission sectors!'
+              write(6, * )'         pick a different restart file or do an initialization run.'
+              call xit('RSTARTH',14)
+            end if
+            ! if the restart contains the new sectors: read in normally
+            ibuf(3) = nc4to8("BSFF")
+            call rpkphs4(lu,bsffpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("BSTK")
+            call rpkphs4(lu,bstkpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("BSHI")
+            call rpkphs4(lu,bshipak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("BABB")
+            call rpkphs4(lu,babbpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("BAIR")
+            call rpkphs4(lu,bairpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("BSAV")
+            call rpkphs4(lu,bsavpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("BFIR")
+            call rpkphs4(lu,bfirpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("BSFP")
+            call rpkphs4(lu,bsffpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("BSTP")
+            call rpkphs4(lu,bstkpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("BSHP")
+            call rpkphs4(lu,bshipal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("BABP")
+            call rpkphs4(lu,babbpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("BAIP")
+            call rpkphs4(lu,bairpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("BSAP")
+            call rpkphs4(lu,bsavpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("BFIP")
+            call rpkphs4(lu,bfirpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            !              
+            ibuf(3) = nc4to8("OSFF")
+            call rpkphs4(lu,osffpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("OSTK")
+            call rpkphs4(lu,ostkpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("OSHI")
+            call rpkphs4(lu,oshipak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("OABB")
+            call rpkphs4(lu,oabbpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("OAIR")
+            call rpkphs4(lu,oairpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("OSAV")
+            call rpkphs4(lu,osavpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("OFIR")
+            call rpkphs4(lu,ofirpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("OSFP")
+            call rpkphs4(lu,osffpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("OSTP")
+            call rpkphs4(lu,ostkpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("OSHP")
+            call rpkphs4(lu,oshipal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("OABP")
+            call rpkphs4(lu,oabbpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("OAIP")
+            call rpkphs4(lu,oairpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("OSAP")
+            call rpkphs4(lu,osavpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("OFIP")
+            call rpkphs4(lu,ofirpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            !
+            ibuf(3) = nc4to8("SSFF")
+            call rpkphs4(lu,ssffpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("SSTK")
+            call rpkphs4(lu,sstkpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("SSHI")
+            call rpkphs4(lu,sshipak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("SABB")
+            call rpkphs4(lu,sabbpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("SAIR")
+            call rpkphs4(lu,sairpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("SSAV")
+            call rpkphs4(lu,ssavpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("SFIR")
+            call rpkphs4(lu,sfirpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("SSFP")
+            call rpkphs4(lu,ssffpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("SSTP")
+            call rpkphs4(lu,sstkpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("SSHP")
+            call rpkphs4(lu,sshipal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("SABP")
+            call rpkphs4(lu,sabbpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("SAIP")
+            call rpkphs4(lu,sairpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("SSAP")
+            call rpkphs4(lu,ssavpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("SFIP")
+            call rpkphs4(lu,sfirpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
 
-          ibuf(3) = nc4to8("SBIO")
-          call rpkphs4(lu,sbiopak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-          ibuf(3) = nc4to8("SSHI")
-          call rpkphs4(lu,sshipak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-          ibuf(3) = nc4to8("SSTK")
-          call rpkphs4(lu,sstkpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-          ibuf(3) = nc4to8("SFIR")
-          call rpkphs4(lu,sfirpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-          ibuf(3) = nc4to8("SAIP")
-          call rpkphs4(lu,sairpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-          ibuf(3) = nc4to8("SSFP")
-          call rpkphs4(lu,ssfcpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-          ibuf(3) = nc4to8("SBIP")
-          call rpkphs4(lu,sbiopal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-          ibuf(3) = nc4to8("SSHP")
-          call rpkphs4(lu,sshipal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-          ibuf(3) = nc4to8("SSTP")
-          call rpkphs4(lu,sstkpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-          ibuf(3) = nc4to8("SFIP")
-          call rpkphs4(lu,sfirpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-          ibuf(3) = nc4to8("OAIR")
-          call rpkphs4(lu,oairpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-          ibuf(3) = nc4to8("OSFC")
-          call rpkphs4(lu,osfcpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-          ibuf(3) = nc4to8("OBIO")
-          call rpkphs4(lu,obiopak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-          ibuf(3) = nc4to8("OSHI")
-          call rpkphs4(lu,oshipak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-          ibuf(3) = nc4to8("OSTK")
-          call rpkphs4(lu,ostkpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-          ibuf(3) = nc4to8("OFIR")
-          call rpkphs4(lu,ofirpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-          ibuf(3) = nc4to8("OAIP")
-          call rpkphs4(lu,oairpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-          ibuf(3) = nc4to8("OSFP")
-          call rpkphs4(lu,osfcpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-          ibuf(3) = nc4to8("OBIP")
-          call rpkphs4(lu,obiopal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-          ibuf(3) = nc4to8("OSPP")
-          call rpkphs4(lu,oshipal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-          ibuf(3) = nc4to8("OSTP")
-          call rpkphs4(lu,ostkpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-          ibuf(3) = nc4to8("OFIP")
-          call rpkphs4(lu,ofirpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-          ibuf(3) = nc4to8("BAIR")
-          call rpkphs4(lu,bairpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-          ibuf(3) = nc4to8("BSFC")
-          call rpkphs4(lu,bsfcpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-          ibuf(3) = nc4to8("BBIO")
-          call rpkphs4(lu,bbiopak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-          ibuf(3) = nc4to8("BSHI")
-          call rpkphs4(lu,bshipak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-          ibuf(3) = nc4to8("BSTK")
-          call rpkphs4(lu,bstkpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-          ibuf(3) = nc4to8("BFIR")
-          call rpkphs4(lu,bfirpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-          ibuf(3) = nc4to8("BAIP")
-          call rpkphs4(lu,bairpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-          ibuf(3) = nc4to8("BSFP")
-          call rpkphs4(lu,bsfcpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-          ibuf(3) = nc4to8("BBIP")
-          call rpkphs4(lu,bbiopal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-          ibuf(3) = nc4to8("BSPP")
-          call rpkphs4(lu,bshipal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-          ibuf(3) = nc4to8("BSTP")
-          call rpkphs4(lu,bstkpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-          ibuf(3) = nc4to8("BFIP")
-          call rpkphs4(lu,bfirpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+          ! old emission sectors: read in as normal
+          ! in the restarts they are in the sequence: 
+          ! {S,O,B}{AIR, SFC, BIO, SHI, STK, FIR}
+          else 
+              !
+            ibuf(3) = nc4to8("SAIR")
+            call rpkphs4(lu,sairpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("SSFC")
+            call rpkphs4(lu,ssfcpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("SBIO")
+            call rpkphs4(lu,sbiopak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("SSHI")
+            call rpkphs4(lu,sshipak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("SSTK")
+            call rpkphs4(lu,sstkpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("SFIR")
+            call rpkphs4(lu,sfirpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("SAIP")
+            call rpkphs4(lu,sairpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("SSFP")
+            call rpkphs4(lu,ssfcpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("SBIP")
+            call rpkphs4(lu,sbiopal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("SSHP")
+            call rpkphs4(lu,sshipal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("SSTP")
+            call rpkphs4(lu,sstkpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("SFIP")
+            call rpkphs4(lu,sfirpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            !
+            ibuf(3) = nc4to8("OAIR")
+            call rpkphs4(lu,oairpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("OSFC")
+            call rpkphs4(lu,osfcpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("OBIO")
+            call rpkphs4(lu,obiopak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("OSHI")
+            call rpkphs4(lu,oshipak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("OSTK")
+            call rpkphs4(lu,ostkpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("OFIR")
+            call rpkphs4(lu,ofirpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("OAIP")
+            call rpkphs4(lu,oairpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("OSFP")
+            call rpkphs4(lu,osfcpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("OBIP")
+            call rpkphs4(lu,obiopal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("OSPP")
+            call rpkphs4(lu,oshipal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("OSTP")
+            call rpkphs4(lu,ostkpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("OFIP")
+            call rpkphs4(lu,ofirpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            !
+            ibuf(3) = nc4to8("BAIR")
+            call rpkphs4(lu,bairpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("BSFC")
+            call rpkphs4(lu,bsfcpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("BBIO")
+            call rpkphs4(lu,bbiopak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("BSHI")
+            call rpkphs4(lu,bshipak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("BSTK")
+            call rpkphs4(lu,bstkpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("BFIR")
+            call rpkphs4(lu,bfirpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("BAIP")
+            call rpkphs4(lu,bairpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("BSFP")
+            call rpkphs4(lu,bsfcpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("BBIP")
+            call rpkphs4(lu,bbiopal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("BSPP")
+            call rpkphs4(lu,bshipal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("BSTP")
+            call rpkphs4(lu,bstkpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("BFIP")
+            call rpkphs4(lu,bfirpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            !
+          end if
        end if
     end if
 !
@@ -1180,13 +1242,13 @@ module restart_mod
       do n=1,nsfcem
         call name2(nam,'SE',n)
         ibuf(3) = nam
-        call rpkphs4(lu,sfempak(1,n),  1,ibuf,lonsl,nlat,ilat, lev,lh)
+        call rpkphs4(lu,sfempak(:,n),  1,ibuf,lonsl,nlat,ilat, lev,lh)
       enddo
 
       do n=1,nsfcem
         call name2(nam,'SL',n)
         ibuf(3) = nam
-        call rpkphs4(lu,sfempal(1,n),  1,ibuf,lonsl,nlat,ilat, lev,lh)
+        call rpkphs4(lu,sfempal(:,n),  1,ibuf,lonsl,nlat,ilat, lev,lh)
       enddo
 
       ibuf(3) = nc4to8("ACEK")
@@ -1340,7 +1402,7 @@ module restart_mod
          end if
       end if
       ibuf(3)=nam
-      call rpkphs4(lu,sfrcpal(1,1,n),ilev,ibuf,lonsl,nlat,ilat,lev,lh)
+      call rpkphs4(lu,sfrcpal(:,:,n),ilev,ibuf,lonsl,nlat,ilat,lev,lh)
     end do ntrac_loop2
 
     if (phys_options%carbon .and. (.not. phys_options%specified_co2) ) then
@@ -1387,38 +1449,6 @@ module restart_mod
     ibuf(3) = nc4to8(" QTM")
     call rpkphs4(lu,qtptpam,   1,ibuf,lonsl,nlat,ilat,lev,lh)
 
-    ibuf(3) = nc4to8("SPOT")
-    call rpkphs4(lu,spotpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8("ST01")
-    call rpkphs4(lu,st01pak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8("ST02")
-    call rpkphs4(lu,st02pak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8("ST03")
-    call rpkphs4(lu,st03pak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8("ST04")
-    call rpkphs4(lu,st04pak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8("ST06")
-    call rpkphs4(lu,st06pak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8("ST13")
-    call rpkphs4(lu,st13pak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8("ST14")
-    call rpkphs4(lu,st14pak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8("ST15")
-    call rpkphs4(lu,st15pak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
-    ibuf(3) = nc4to8("ST16")
-    call rpkphs4(lu,st16pak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-    ibuf(3) = nc4to8("ST17")
-    call rpkphs4(lu,st17pak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-
     ibuf(3) = nc4to8("SUZ0")
     call rpkphs4(lu,suz0pak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
 
@@ -1460,11 +1490,11 @@ module restart_mod
          end if
       end if
       ibuf(3)=nam
-      call rpkphs4(lu,xwf0pal(1,1,n),ilev,ibuf,lonsl,nlat,ilat,lev,lh)
+      call rpkphs4(lu,xwf0pal(:,:,n),ilev,ibuf,lonsl,nlat,ilat,lev,lh)
 
       call name2(nam,'WM',n)
       ibuf(3)=nam
-      call rpkphs4(lu,xwfmpal(1,1,n),ilev,ibuf,lonsl,nlat,ilat,lev,lh)
+      call rpkphs4(lu,xwfmpal(:,:,n),ilev,ibuf,lonsl,nlat,ilat,lev,lh)
 
     end do ntrac_loop3
     !
@@ -1580,32 +1610,32 @@ module restart_mod
 
              write(vnam,'(A3,I1)') "SWE",IB
              ibuf(3) =  nc4to8(vnam)
-             call rpkphs4(lu,sw_ext_sa_pak(1,1,ib),levsa,ibuf,lonsz, &
+             call rpkphs4(lu,sw_ext_sa_pak(:,:,ib),levsa,ibuf,lonsz, &
                      nlat,ilat,lev,lsa)
 
              write(vnam,'(A3,I1)') "SLE",IB
              ibuf(3) =  nc4to8(vnam)
-             call rpkphs4(lu,sw_ext_sa_pal(1,1,ib),levsa,ibuf,lonsz, &
+             call rpkphs4(lu,sw_ext_sa_pal(:,:,ib),levsa,ibuf,lonsz, &
                      nlat,ilat,lev,lsa)
 
              write(vnam,'(A3,I1)') "SWS",IB
              ibuf(3) =  nc4to8(vnam)
-             call rpkphs4(lu,sw_ssa_sa_pak(1,1,ib),levsa,ibuf,lonsz, &
+             call rpkphs4(lu,sw_ssa_sa_pak(:,:,ib),levsa,ibuf,lonsz, &
                      nlat,ilat,lev,lsa)
 
              write(vnam,'(A3,I1)') "SLS",IB
              ibuf(3) =  nc4to8(vnam)
-             call rpkphs4(lu,sw_ssa_sa_pal(1,1,ib),levsa,ibuf,lonsz, &
+             call rpkphs4(lu,sw_ssa_sa_pal(:,:,ib),levsa,ibuf,lonsz, &
                      nlat,ilat,lev,lsa)
 
              write(vnam,'(A3,I1)') "SWG",IB
              ibuf(3) =  nc4to8(vnam)
-             call rpkphs4(lu,sw_g_sa_pak(1,1,ib),levsa,ibuf,lonsz, &
+             call rpkphs4(lu,sw_g_sa_pak(:,:,ib),levsa,ibuf,lonsz, &
                      nlat,ilat,lev,lsa)
 
              write(vnam,'(A3,I1)') "SLG",IB
              ibuf(3) =  nc4to8(vnam)
-             call rpkphs4(lu,sw_g_sa_pal(1,1,ib),levsa,ibuf,lonsz, &
+             call rpkphs4(lu,sw_g_sa_pal(:,:,ib),levsa,ibuf,lonsz, &
                      nlat,ilat,lev,lsa)
 
             end do ! ib
@@ -1614,32 +1644,32 @@ module restart_mod
 
              write(vnam,'(A3,I1)') "LWE",IB
              ibuf(3) =  nc4to8(vnam)
-             call rpkphs4(lu,lw_ext_sa_pak(1,1,ib),levsa,ibuf,lonsz, &
+             call rpkphs4(lu,lw_ext_sa_pak(:,:,ib),levsa,ibuf,lonsz, &
                      nlat,ilat,lev,lsa)
 
              write(vnam,'(A3,I1)') "LLE",IB
              ibuf(3) =  nc4to8(vnam)
-             call rpkphs4(lu,lw_ext_sa_pal(1,1,ib),levsa,ibuf,lonsz, &
+             call rpkphs4(lu,lw_ext_sa_pal(:,:,ib),levsa,ibuf,lonsz, &
                      nlat,ilat,lev,lsa)
 
              write(vnam,'(A3,I1)') "LWS",IB
              ibuf(3) =  nc4to8(vnam)
-             call rpkphs4(lu,lw_ssa_sa_pak(1,1,ib),levsa,ibuf,lonsz, &
+             call rpkphs4(lu,lw_ssa_sa_pak(:,:,ib),levsa,ibuf,lonsz, &
                      nlat,ilat,lev,lsa)
 
              write(vnam,'(A3,I1)') "LLS",IB
              ibuf(3) =  nc4to8(vnam)
-             call rpkphs4(lu,lw_ssa_sa_pal(1,1,ib),levsa,ibuf,lonsz, &
+             call rpkphs4(lu,lw_ssa_sa_pal(:,:,ib),levsa,ibuf,lonsz, &
                      nlat,ilat,lev,lsa)
 
              write(vnam,'(A3,I1)') "LWG",IB
              ibuf(3) =  nc4to8(vnam)
-             call rpkphs4(lu,lw_g_sa_pak(1,1,ib),levsa,ibuf,lonsz, &
+             call rpkphs4(lu,lw_g_sa_pak(:,:,ib),levsa,ibuf,lonsz, &
                      nlat,ilat,lev,lsa)
 
              write(vnam,'(A3,I1)') "LLG",IB
              ibuf(3) =  nc4to8(vnam)
-             call rpkphs4(lu,lw_g_sa_pal(1,1,ib),levsa,ibuf,lonsz, &
+             call rpkphs4(lu,lw_g_sa_pal(:,:,ib),levsa,ibuf,lonsz, &
                      nlat,ilat,lev,lsa)
 
             end do ! ib
@@ -1805,12 +1835,12 @@ module restart_mod
           do kx=1,kextt
             write(vnam, '(A3,I1)') "OED", kx
             ibuf(3) =  nc4to8(vnam)
-            call rpkphs4(lu,oednpak(1,1,kx),ilev,ibuf,lonsl,nlat,ilat, &
+            call rpkphs4(lu,oednpak(:,:,kx),ilev,ibuf,lonsl,nlat,ilat, &
                                                    lev,lh)
 
             write(vnam, '(A3,I1)') "OER", kx
             ibuf(3) =  nc4to8(vnam)
-            call rpkphs4(lu,oercpak(1,1,kx),ilev,ibuf,lonsl,nlat,ilat, &
+            call rpkphs4(lu,oercpak(:,:,kx),ilev,ibuf,lonsl,nlat,ilat, &
                                                    lev,lh)
           end do
 
@@ -1832,17 +1862,17 @@ module restart_mod
           do kx=1,kextt
             write(vnam, '(A3,I1)') "DEV", kx
             ibuf(3) =  nc4to8(vnam)
-            call rpkphs4(lu,devbpak(1,1,kx),ilev,ibuf,lonsl,nlat,ilat, &
+            call rpkphs4(lu,devbpak(:,:,kx),ilev,ibuf,lonsl,nlat,ilat, &
                                                    lev,lh)
 
             write(vnam, '(A3,I1)') "DEM", kx
             ibuf(3) =  nc4to8(vnam)
-            call rpkphs4(lu,dembpak(1,1,kx),ilev,ibuf,lonsl,nlat,ilat, &
+            call rpkphs4(lu,dembpak(:,:,kx),ilev,ibuf,lonsl,nlat,ilat, &
                                                    lev,lh)
 
             write(vnam, '(A3,I1)') "DEC", kx
             ibuf(3) =  nc4to8(vnam)
-            call rpkphs4(lu,decbpak(1,1,kx),ilev,ibuf,lonsl,nlat,ilat, &
+            call rpkphs4(lu,decbpak(:,:,kx),ilev,ibuf,lonsl,nlat,ilat, &
                                                    lev,lh)
           end do
 
@@ -1858,17 +1888,17 @@ module restart_mod
           do kx=1,kextt
             write(vnam, '(A3,I1)') "REV", kx
             ibuf(3) =  nc4to8(vnam)
-            call rpkphs4(lu,revbpak(1,1,kx),ilev,ibuf,lonsl,nlat,ilat, &
+            call rpkphs4(lu,revbpak(:,:,kx),ilev,ibuf,lonsl,nlat,ilat, &
                                                    lev,lh)
 
             write(vnam, '(A3,I1)') "REM", kx
             ibuf(3) =  nc4to8(vnam)
-            call rpkphs4(lu,rembpak(1,1,kx),ilev,ibuf,lonsl,nlat,ilat, &
+            call rpkphs4(lu,rembpak(:,:,kx),ilev,ibuf,lonsl,nlat,ilat, &
                                                    lev,lh)
 
             write(vnam, '(A3,I1)') "REC", kx
             ibuf(3) =  nc4to8(vnam)
-            call rpkphs4(lu,recbpak(1,1,kx),ilev,ibuf,lonsl,nlat,ilat, &
+            call rpkphs4(lu,recbpak(:,:,kx),ilev,ibuf,lonsl,nlat,ilat, &
                                                    lev,lh)
           end do
 
@@ -1930,6 +1960,18 @@ module restart_mod
        end if
     end if
 
+    call fbuffin (-lu,lwrk,-8,kk,klen)
+    if (kk>=0) call print_ibufbad(lwrk(3), -4)
+    backspace (lu)
+    if (lwrk(3) /= nc4to8("RSCL")) then
+       write(6,*) 'RSTARTH: Scaling of mass flux in deep convection variable not in restart file.'
+       write(6,*) 'Setting to zero.'
+       rscalpak = 0.0
+    else
+       ibuf(3) = nc4to8("RSCL")
+       call rpkphs4(lu, rscalpak,1,ibuf,lonsl,nlat,ilat,lev,lh)
+    end if
+       
     if (agcm_options%agcm_river_routing) then
 
        call getfld2(lu,ygwogrd,nc4to8("GRID"),kount,nc4to8("YGWO"), &
@@ -2526,18 +2568,6 @@ module restart_mod
     ibuf(3) = nc4to8("OSTL")
     call wpkphs4(lu,eostpal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
-    ibuf(3) = nc4to8("ESCV")
-    call wpkphs4(lu,escvpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("EHCV")
-    call wpkphs4(lu,ehcvpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("ESEV")
-    call wpkphs4(lu,esevpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("EHEV")
-    call wpkphs4(lu,ehevpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
     if (phys_options%transient_aerosol_emissions) then
        ibuf(3) = nc4to8("EWAL")
        call wpkphs4(lu,fbbcpak,levwf,ibuf,lonsl,nlat,ilat,ilev,lev,lf)
@@ -2552,116 +2582,190 @@ module restart_mod
 
        if (phys_options%emists) then
 
-          ibuf(3) = nc4to8("SAIR")
-          call wpkphs4(lu,sairpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
+          ! new emission sectors
+          if (phys_options%switch_new_lltrans) then
+            !
+            write(6, * )'RSTARTH: write out new emission sectors'
+            !
+            ibuf(3) = nc4to8("BSFF")
+            call wpkphs4(lu,bsffpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("BSTK")
+            call wpkphs4(lu,bstkpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("BSHI")
+            call wpkphs4(lu,bshipak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("BABB")
+            call wpkphs4(lu,babbpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("BAIR")
+            call wpkphs4(lu,bairpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("BSAV")
+            call wpkphs4(lu,bsavpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("BFIR")
+            call wpkphs4(lu,bfirpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            !
+            ibuf(3) = nc4to8("BSFP")
+            call wpkphs4(lu,bsffpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("BSTP")
+            call wpkphs4(lu,bstkpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("BSHP")
+            call wpkphs4(lu,bshipal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("BABP")
+            call wpkphs4(lu,babbpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("BAIP")
+            call wpkphs4(lu,bairpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("BSAP")
+            call wpkphs4(lu,bsavpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("BFIP")
+            call wpkphs4(lu,bfirpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            !
+            ibuf(3) = nc4to8("OSFF")
+            call wpkphs4(lu,osffpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("OSTK")
+            call wpkphs4(lu,ostkpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("OSHI")
+            call wpkphs4(lu,oshipak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("OABB")
+            call wpkphs4(lu,oabbpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("OAIR")
+            call wpkphs4(lu,oairpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("OSAV")
+            call wpkphs4(lu,osavpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("OFIR")
+            call wpkphs4(lu,ofirpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            !
+            ibuf(3) = nc4to8("OSFP")
+            call wpkphs4(lu,osffpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("OSTP")
+            call wpkphs4(lu,ostkpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("OSHP")
+            call wpkphs4(lu,oshipal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("OABP")
+            call wpkphs4(lu,oabbpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("OAIP")
+            call wpkphs4(lu,oairpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("OSAP")
+            call wpkphs4(lu,osavpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("OFIP")
+            call wpkphs4(lu,ofirpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            !
+            ibuf(3) = nc4to8("SSFF")
+            call wpkphs4(lu,ssffpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("SSTK")
+            call wpkphs4(lu,sstkpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("SSHI")
+            call wpkphs4(lu,sshipak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("SABB")
+            call wpkphs4(lu,sabbpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("SAIR")
+            call wpkphs4(lu,sairpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("SSAV")
+            call wpkphs4(lu,ssavpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("SFIR")
+            call wpkphs4(lu,sfirpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            !
+            ibuf(3) = nc4to8("SSFP")
+            call wpkphs4(lu,ssffpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("SSTP")
+            call wpkphs4(lu,sstkpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("SSHP")
+            call wpkphs4(lu,sshipal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("SABP")
+            call wpkphs4(lu,sabbpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("SAIP")
+            call wpkphs4(lu,sairpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("SSAP")
+            call wpkphs4(lu,ssavpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("SFIP")
+            call wpkphs4(lu,sfirpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
 
-          ibuf(3) = nc4to8("SSFC")
-          call wpkphs4(lu,ssfcpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
-          ibuf(3) = nc4to8("SBIO")
-          call wpkphs4(lu,sbiopak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-          ibuf(3) = nc4to8("SSHI")
-          call wpkphs4(lu,sshipak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-          ibuf(3) = nc4to8("SSTK")
-          call wpkphs4(lu,sstkpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-          ibuf(3) = nc4to8("SFIR")
-          call wpkphs4(lu,sfirpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-          ibuf(3) = nc4to8("SAIP")
-          call wpkphs4(lu,sairpal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-          ibuf(3) = nc4to8("SSFP")
-          call wpkphs4(lu,ssfcpal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-          ibuf(3) = nc4to8("SBIP")
-          call wpkphs4(lu,sbiopal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-          ibuf(3) = nc4to8("SSHP")
-          call wpkphs4(lu,sshipal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-          ibuf(3) = nc4to8("SSTP")
-          call wpkphs4(lu,sstkpal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-          ibuf(3) = nc4to8("SFIP")
-          call wpkphs4(lu,sfirpal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-          ibuf(3) = nc4to8("OAIR")
-          call wpkphs4(lu,oairpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-          ibuf(3) = nc4to8("OSFC")
-          call wpkphs4(lu,osfcpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-          ibuf(3) = nc4to8("OBIO")
-          call wpkphs4(lu,obiopak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-          ibuf(3) = nc4to8("OSHI")
-          call wpkphs4(lu,oshipak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-          ibuf(3) = nc4to8("OSTK")
-          call wpkphs4(lu,ostkpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-          ibuf(3) = nc4to8("OFIR")
-          call wpkphs4(lu,ofirpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-          ibuf(3) = nc4to8("OAIP")
-          call wpkphs4(lu,oairpal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-          ibuf(3) = nc4to8("OSFP")
-          call wpkphs4(lu,osfcpal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-          ibuf(3) = nc4to8("OBIP")
-          call wpkphs4(lu,obiopal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-          ibuf(3) = nc4to8("OSPP")
-          call wpkphs4(lu,oshipal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-          ibuf(3) = nc4to8("OSTP")
-          call wpkphs4(lu,ostkpal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-          ibuf(3) = nc4to8("OFIP")
-          call wpkphs4(lu,ofirpal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-          ibuf(3) = nc4to8("BAIR")
-          call wpkphs4(lu,bairpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-          ibuf(3) = nc4to8("BSFC")
-          call wpkphs4(lu,bsfcpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-          ibuf(3) = nc4to8("BBIO")
-          call wpkphs4(lu,bbiopak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-          ibuf(3) = nc4to8("BSHI")
-          call wpkphs4(lu,bshipak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-          ibuf(3) = nc4to8("BSTK")
-          call wpkphs4(lu,bstkpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-          ibuf(3) = nc4to8("BFIR")
-          call wpkphs4(lu,bfirpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-          ibuf(3) = nc4to8("BAIP")
-          call wpkphs4(lu,bairpal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-          ibuf(3) = nc4to8("BSFP")
-          call wpkphs4(lu,bsfcpal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-          ibuf(3) = nc4to8("BBIP")
-          call wpkphs4(lu,bbiopal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-          ibuf(3) = nc4to8("BSPP")
-          call wpkphs4(lu,bshipal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-          ibuf(3) = nc4to8("BSTP")
-          call wpkphs4(lu,bstkpal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-          ibuf(3) = nc4to8("BFIP")
-          call wpkphs4(lu,bfirpal,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
+          ! old emission sectors
+          else 
+            !
+            write(6, * )'RSTARTH: write out old emission sectors'
+            !
+            ibuf(3) = nc4to8("SAIR")
+            call wpkphs4(lu,sairpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("SSFC")
+            call wpkphs4(lu,ssfcpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("SBIO")
+            call wpkphs4(lu,sbiopak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("SSHI")
+            call wpkphs4(lu,sshipak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("SSTK")
+            call wpkphs4(lu,sstkpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("SFIR")
+            call wpkphs4(lu,sfirpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            !
+            ibuf(3) = nc4to8("SAIP")
+            call wpkphs4(lu,sairpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("SSFP")
+            call wpkphs4(lu,ssfcpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("SBIP")
+            call wpkphs4(lu,sbiopal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("SSHP")
+            call wpkphs4(lu,sshipal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("SSTP")
+            call wpkphs4(lu,sstkpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("SFIP")
+            call wpkphs4(lu,sfirpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            !
+            ibuf(3) = nc4to8("OAIR")
+            call wpkphs4(lu,oairpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("OSFC")
+            call wpkphs4(lu,osfcpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("OBIO")
+            call wpkphs4(lu,obiopak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("OSHI")
+            call wpkphs4(lu,oshipak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("OSTK")
+            call wpkphs4(lu,ostkpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("OFIR")
+            call wpkphs4(lu,ofirpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            !
+            ibuf(3) = nc4to8("OAIP")
+            call wpkphs4(lu,oairpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("OSFP")
+            call wpkphs4(lu,osfcpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("OBIP")
+            call wpkphs4(lu,obiopal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("OSPP")
+            call wpkphs4(lu,oshipal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("OSTP")
+            call wpkphs4(lu,ostkpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("OFIP")
+            call wpkphs4(lu,ofirpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            !
+            ibuf(3) = nc4to8("BAIR")
+            call wpkphs4(lu,bairpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("BSFC")
+            call wpkphs4(lu,bsfcpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("BBIO")
+            call wpkphs4(lu,bbiopak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("BSHI")
+            call wpkphs4(lu,bshipak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("BSTK")
+            call wpkphs4(lu,bstkpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("BFIR")
+            call wpkphs4(lu,bfirpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            !
+            ibuf(3) = nc4to8("BAIP")
+            call wpkphs4(lu,bairpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("BSFP")
+            call wpkphs4(lu,bsfcpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("BBIP")
+            call wpkphs4(lu,bbiopal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("BSPP")
+            call wpkphs4(lu,bshipal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("BSTP")
+            call wpkphs4(lu,bstkpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            ibuf(3) = nc4to8("BFIP")
+            call wpkphs4(lu,bfirpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            !
+          end if
+       
        end if
     end if
-
+      
     if (phys_options%pla .and. phys_diag%pfrc) then
        ibuf(3) = nc4to8("BCDK")
        call wpkphs4(lu,bcdpfpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
@@ -2967,39 +3071,6 @@ module restart_mod
 
     ibuf(3) = nc4to8(" QTM")
     call wpkphs4(lu,qtptpam,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("SPOT")
-    call wpkphs4(lu,spotpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("ST01")
-    call wpkphs4(lu,st01pak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("ST02")
-    call wpkphs4(lu,st02pak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("ST03")
-    call wpkphs4(lu,st03pak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("ST04")
-    call wpkphs4(lu,st04pak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("ST06")
-    call wpkphs4(lu,st06pak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("ST13")
-    call wpkphs4(lu,st13pak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("ST14")
-    call wpkphs4(lu,st14pak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("ST15")
-    call wpkphs4(lu,st15pak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("ST16")
-    call wpkphs4(lu,st16pak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
-
-    ibuf(3) = nc4to8("ST17")
-    call wpkphs4(lu,st17pak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
     ibuf(3) = nc4to8("SUZ0")
     call wpkphs4(lu,suz0pak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
@@ -3364,6 +3435,9 @@ module restart_mod
        end if
     end if
 
+    ibuf(3) = nc4to8("RSCL")
+    call wpkphs4(lu, rscalpak, 1, ibuf, lonsl, nlat, ilat, ilev, lev, lh)
+       
     if (agcm_options%agcm_river_routing) then
     !
        if (mynode==0) then

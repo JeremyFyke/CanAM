@@ -66,18 +66,18 @@
 !     * and activated by "%df emists", in kg/m2-s (s or c).
 !     * --------------------------------------------------------------
 
-!     * sair    aircraft emissions of sulphur dioxide
-!     * ssfc    anthropogenic surface emissions of sulphur dioxde
-!     * sstk    stack emissions of sulphur dioxide
-!     * sfir    forest fire emissions of sulphur dioxide
-!     * oair    aircraft emissions of organic carbon aerosol
-!     * osfc    anthropogenic surface emissions of organic carbon aerosol
-!     * ostk    stack emissions of organic carbon aerosol
-!     * ofir    forest fire emissions of organic carbon aerosol
 !     * bair    aircraft emissions of black carbon aerosol
 !     * bsfc    anthropogenic surface emissions of black carbon aerosol
 !     * bstk    stack emissions of black carbon aerosol
 !     * bfir    forest fire emissions of black carbon aerosol
+!     * oair    aircraft emissions of organic carbon aerosol
+!     * osfc    anthropogenic surface emissions of organic carbon aerosol
+!     * ostk    stack emissions of organic carbon aerosol
+!     * ofir    forest fire emissions of organic carbon aerosol
+!     * sair    aircraft emissions of sulphur dioxide
+!     * ssfc    anthropogenic surface emissions of sulphur dioxde
+!     * sstk    stack emissions of sulphur dioxide
+!     * sfir    forest fire emissions of sulphur dioxide
 
 !     * the following are for "transient historic emissions" (1850-2000)
 !     * regardless of the "%df histemi" or "%df emists" settings

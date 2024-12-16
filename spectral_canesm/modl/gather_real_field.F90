@@ -8,6 +8,7 @@ subroutine gather_real_field(infieldpak,ilg1,ilat, & ! input
 
   ! subroutine based on putggb3 to gather up the variable
 
+  use mpi_info_mod, only : mynode, my_real_type, nnode, agcm_commwrld
   implicit none
 
   !
@@ -61,19 +62,6 @@ subroutine gather_real_field(infieldpak,ilg1,ilat, & ! input
   integer :: ipio_loc !<
 
   common /sizes/  lonsl,nlat,ilev,levs,lrlmt,icoord,lay,ptoit
-
-  integer*4 :: mynode !<
-  common /mpinfo/ mynode
-
-  !     * common block to hold the number of nodes and communicator.
-
-  integer*4 :: nnode !<
-  integer*4 :: agcm_commwrld !<
-  integer*4 :: my_cmplx_type !<
-  integer*4 :: my_real_type !<
-  integer*4 :: my_int_type !<
-  common /mpicomm/ nnode, agcm_commwrld, my_cmplx_type,my_real_type, &
-                  my_int_type
 
   real, target  :: gll(ilg1*ilat) !<
 
@@ -134,8 +122,8 @@ subroutine gather_real_field(infieldpak,ilg1,ilat, & ! input
     sz     = ilat*ilg1
     gbuf => xpak(1:ilg1*nlat)
     call wrap_gather(gll   , sz,            my_real_type, &
-                         gbuf  , sz,            my_real_type, &
-                         master, agcm_commwrld, ierr)
+                     gbuf  , sz,            my_real_type, &
+                     master, agcm_commwrld, ierr)
     !
     outfieldpak(1:ilg1*nlat) = gbuf(1:ilg1*nlat)
   else

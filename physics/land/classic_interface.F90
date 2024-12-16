@@ -503,9 +503,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     !vrot%wetfrac_pres = pa%wetfrot                   !< real, dimension(:,:) : 
     vrot%slopefrac    = pa%wetsrot                    !< real, dimension(:,:,:) : 
    
-    ! FLAG: is this needed -- CLASSIC doesn't appear to use it for input?
-    vrot%nbp =     pa%fcolrot                         !< real, dimension(:,:) : 
-   
     vrot%rothrlos = pa%roothrot                       !< real, dimension(:,:,:) : 
    
     vrot%alvsctm(il1:il2,:,:) = pa%calvcrot(il1:il2,:,:)          !< real, dimension(:,:,:) : 
@@ -579,11 +576,14 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     vrot%rootmass(il1:il2,:,:) = vrot%rootmass_ns(il1:il2,:,:) + vrot%rootmass_s(il1:il2,:,:)
     vrot%flhrloss(il1:il2,:,:) = vrot%flhrloss_ns(il1:il2,:,:) + vrot%flhrloss_s(il1:il2,:,:)
 
-    if (c_switch%Ncycle_on) then
+    !if (c_switch%Ncycle_on) then
+    ! Remove the  "Ncycle_on" conditional for now, since the related *_ns and *_s fields are
+    ! already been read from restart, and also these fields are used in CTEM without the 
+    ! "Ncycle_on" conditional.
       vrot%ngleafmas(il1:il2,:,:) = vrot%ngleafmas_ns(il1:il2,:,:) + vrot%ngleafmas_s(il1:il2,:,:)
       vrot%nstemmass(il1:il2,:,:) = vrot%nstemmass_ns(il1:il2,:,:) + vrot%nstemmass_s(il1:il2,:,:)
       vrot%nrootmass(il1:il2,:,:) = vrot%nrootmass_ns(il1:il2,:,:) + vrot%nrootmass_s(il1:il2,:,:)
-    end if
+    !end if
 
     ! Gather accumulated variables for CTEM. FLAG: these are not done in CLASSIC.
     ! FLAG: see equivalent scatter section below for old/new variables.
@@ -594,9 +594,9 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       vgat%fsinacc_gat(k)          = pa%fsinacc(ilk,jlk)
       vgat%flinacc_gat(k)          = pa%flinacc(ilk,jlk)
       vgat%flutacc_gat(k)          = pa%flutacc(ilk,jlk)
-      vgat%preacc_gat(k)           = pa%preacc(ilk,jlk)
       vgat%altotcount_ctm(k)       = pa%altotcount(ilk,jlk)
       vgat%altotacc_gat(k)         = pa%altotacc(ilk,jlk)
+      vgat%preacc_gat(k)           = pa%preacc(ilk,jlk)
       ctem_tile%taaccgat_t(k)      = pa%tartl(ilk,jlk)
       ctem_tile%fsnowacc_t(k)      = pa%fsnowrtl(ilk,jlk)
       ctem_tile%vvaccgat_t(k)      = pa%vvacc(ilk,jlk)
@@ -615,10 +615,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       do k=1,nml
         ilk = ilmos(k)
         jlk = jlmos(k)
-        !ancsrtl  (ilk,jlk,l)=ancsgtl(k,l)
-        !ancgrtl  (ilk,jlk,l)=ancggtl(k,l)
-        !rmlcsrtl (ilk,jlk,l)=rmlcsgtl(k,l)
-        !rmlcgrtl (ilk,jlk,l)=rmlcggtl(k,l)
         ctem_tile%ancgvgac_t(k,l) = pa%ancgvgac(ilk,jlk,l)
         ctem_tile%rmlcgvga_t(k,l) = pa%rmlcgvga(ilk,jlk,l)
       end do
@@ -628,13 +624,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       do k=1,nml
         ilk = ilmos(k)
         jlk = jlmos(k)
-        !tbarcrtl (ilk,jlk,l)=tbarcgtl (k,l)
-        !tbarcsrtl(ilk,jlk,l)=tbarcsgtl(k,l)
-        !tbargrtl (ilk,jlk,l)=tbarggtl (k,l)
-        !tbargsrtl(ilk,jlk,l)=tbargsgtl(k,l)
-        !thliqcrtl(ilk,jlk,l)=thliqcgtl(k,l)
-        !thliqgrtl(ilk,jlk,l)=thliqggtl(k,l)
-        !thicecrtl(ilk,jlk,l)=thicecgtl(k,l)
         ctem_tile%tbaraccgat_t(k,l) = pa%tbarrtl(ilk,jlk,l)
         ctem_tile%thliqacc_t(k,l)   = pa%thliqacc(ilk,jlk,l)
         ctem_tile%thiceacc_t(k,l)   = pa%thiceacc(ilk,jlk,l)
@@ -669,6 +658,13 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       ilk = ilmos(k)
       vgat%lightng(k) = (1-fraction_month)*pa%lightrow(ilk,month) + fraction_month*pa%lightrow(ilk,month1)
     end do
+
+    !< Here we read in soil ph for classic if N cycle is active
+    if (c_switch%Ncycle_on) then
+      do m=1,ntld
+        vrot%soilpH(il1:il2,m)=pa%soilpHrow(il1:il2)
+      end do
+    end if
 
     !-----------------------------------------------------------------------
 
@@ -739,6 +735,8 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
                           clg%delz, clg%zbot, clr%sdeprot, isndrot, igdrrot, &
                           ilg, ntld, il1, il2, ntld, ignd, vrot%ipeatland, &
                           c_switch%KsatScalaron)
+                          
+      pa%nppvegrot(il1:il2,1:ntld,1:ictem) = 0.0 
       !                    
     else
       clr%fcanrot  = pa%fcanrot                    !< real, dimension(:,:,:) : 
@@ -775,6 +773,10 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
 
     ! Set atmospheric trace gas concentrations
     vrot%ch4conc = rmch4
+    
+    if (ncount == nday) then
+       vrot%nppveg(il1:il2,1:ntld,:) = pa%nppvegrot(il1:il2,1:ntld,:)
+    end if
     !***********************************************************************
     ! * Call CLASSIC.
     !***********************************************************************
@@ -859,7 +861,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     pa%cvegrot    = vrot%vgbiomas 
     pa%cdebrot    = vrot%gavgltms 
     pa%chumrot    = vrot%gavgscms 
-    pa%fcolrot    = vrot%nbp
     pa%fcancrot   = vrot%fcancmx
     pa%prefrot    = vrot%pfcancmx 
     pa%newfrot    = vrot%nfcancmx
@@ -933,12 +934,10 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       pa%fsinacc(ilk,jlk)       = vgat%fsinacc_gat(k)
       pa%flinacc(ilk,jlk)       = vgat%flinacc_gat(k)
       pa%flutacc(ilk,jlk)       = vgat%flutacc_gat(k)
-      pa%preacc(ilk,jlk)        = vgat%preacc_gat(k)
       pa%altotcount(ilk,jlk)    = vgat%altotcount_ctm(k)
       pa%altotacc(ilk,jlk)      = vgat%altotacc_gat(k)
+      pa%preacc(ilk,jlk)        = vgat%preacc_gat(k)
   
-      !tcanortl(ilk,jlk) = tcanogtl  (k)
-      !tcansrtl(ilk,jlk) = tcansgtl  (k) 
       pa%tartl(ilk,jlk)         = ctem_tile%taaccgat_t(k)
       pa%fsnowrtl(ilk,jlk)      = ctem_tile%fsnowacc_t(k)
       pa%vvacc(ilk,jlk)         = ctem_tile%vvaccgat_t(k)
@@ -957,10 +956,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       do k=1,nml
         ilk = ilmos(k)
         jlk = jlmos(k)
-        !ancsrtl  (ilk,jlk,l)=ancsgtl(k,l)
-        !ancgrtl  (ilk,jlk,l)=ancggtl(k,l)
-        !rmlcsrtl (ilk,jlk,l)=rmlcsgtl(k,l)
-        !rmlcgrtl (ilk,jlk,l)=rmlcggtl(k,l)
         pa%ancgvgac(ilk,jlk,l) = ctem_tile%ancgvgac_t(k,l)
         pa%rmlcgvga(ilk,jlk,l) = ctem_tile%rmlcgvga_t(k,l)
       end do
@@ -970,13 +965,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       do k=1,nml
         ilk = ilmos(k)
         jlk = jlmos(k)
-        !tbarcrtl (ilk,jlk,l)=tbarcgtl (k,l)
-        !tbarcsrtl(ilk,jlk,l)=tbarcsgtl(k,l)
-        !tbargrtl (ilk,jlk,l)=tbarggtl (k,l)
-        !tbargsrtl(ilk,jlk,l)=tbargsgtl(k,l)
-        !thliqcrtl(ilk,jlk,l)=thliqcgtl(k,l)
-        !thliqgrtl(ilk,jlk,l)=thliqggtl(k,l)
-        !thicecrtl(ilk,jlk,l)=thicecgtl(k,l)
         pa%tbarrtl(ilk,jlk,l)  = ctem_tile%tbaraccgat_t(k,l)
         pa%thliqacc(ilk,jlk,l) = ctem_tile%thliqacc_t(k,l)
         pa%thiceacc(ilk,jlk,l) = ctem_tile%thiceacc_t(k,l)
@@ -1029,7 +1017,8 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
          
       pa%cvegrow=0.  ; pa%cdebrow=0.  ; pa%chumrow=0.
       pa%clairow=0.
-      !pa%cvglrow=0.  ; pa%cvgsrow=0.  ; pa%cvgrrow=0.
+      pa%cvglrow=0.  ; pa%cvgsrow=0.  ; pa%cvgrrow=0.
+      pa%cfnlrow=0.  ; pa%cfnsrow=0.  ; pa%cfnrrow=0.
       pa%curfrow=0.
       !
       !     additional cmip6 ctem output variables
@@ -1057,6 +1046,37 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       pa%cfrvrol=0.0
       pa%cfrhrol=0.0
       pa%cfrdrol=0.0
+      !
+
+      ! New vars added by Vivek/Luke after Ed's changes -- \
+      pa%cprdrow=0.          !cProduct from LUC
+      pa%cfpdrow=0.          !fProductDecomp from LUC
+      pa%nnh4row=0.
+      pa%nno3row=0.
+      pa%nvegrow=0.
+      pa%ndebrow=0.
+      pa%nhumrow=0.
+      pa%nvlerow=0.
+      pa%nvstrow=0.
+      pa%nvrorow=0.
+      pa%nfbnrow=0.
+      pa%nfderow=0.
+      pa%nfferow=0.
+      pa%nfgnrow=0.
+      pa%nfgfrow=0.
+      pa%nfgarow=0.
+      pa%nfnmrow=0.
+      pa%nfoxrow=0.
+      pa%nfuprow=0.
+      pa%nfvsrow=0.
+      pa%nf2orow=0.
+      pa%maxAnnualActLyrrow=0.
+      pa%vmaxrow=0.
+      pa%smfcrow=0.
+
+      ! ---------------------------------------------------/ 
+
+      pa%nppvegrot(il1:il2,1:ntld,:) = vrot%nppveg(il1:il2,1:ntld,:)
       !
       do k=1,nml
         fcolgat(k) = -1.0*vgat%nbp(k)*1.e-6
@@ -1096,6 +1116,47 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
         pa%cfrgrow(ilk)=pa%cfrgrow(ilk)+vgat%rg(k)*fracland(k)*savectm
         pa%cfrmrow(ilk)=pa%cfrmrow(ilk)+vgat%rm(k)*fracland(k)*savectm
       
+        !
+        ! New vars added by Vivek/Luke/Sal after Ed's changes -- \
+        pa%cprdrow(ilk)=pa%cprdrow(ilk)+vgat%cproduct(k)*fracland(k) ! cProduct pool from LUC
+        pa%cfpdrow(ilk)=pa%cfpdrow(ilk)+vgat%fproductdecomp(k)*fracland(k)*savectm  !fProductDecomp flux from LUC 
+
+        pa%cvglrow(ilk)=pa%cvglrow(ilk)+vgat%cleaf(k)*fracland(k) ! cLeaf grid-averaged pool
+        pa%cvgsrow(ilk)=pa%cvgsrow(ilk)+vgat%cstem(k)*fracland(k) ! cStem grid-averaged pool
+        pa%cvgrrow(ilk)=pa%cvgrrow(ilk)+vgat%croot(k)*fracland(k) ! cRoot grid-averaged pool
+
+        pa%cfnlrow(ilk)=pa%cfnlrow(ilk)+vgat%nppleaf(k)*fracland(k)*savectm ! Leaf NPP flux
+        pa%cfnsrow(ilk)=pa%cfnsrow(ilk)+vgat%nppstem(k)*fracland(k)*savectm ! Stem NPP flux
+        pa%cfnrrow(ilk)=pa%cfnrrow(ilk)+vgat%npproot(k)*fracland(k)*savectm ! Root NPP flux
+
+        pa%nnh4row(ilk)=pa%nnh4row(ilk)+vgat%nMineralNH4(k)*fracland(k)
+        pa%nno3row(ilk)=pa%nno3row(ilk)+vgat%nMineralNO3(k)*fracland(k)
+        pa%nvegrow(ilk)=pa%nvegrow(ilk)+vgat%nVeg(k)*fracland(k)
+        pa%ndebrow(ilk)=pa%ndebrow(ilk)+vgat%nLitter(k)*fracland(k)
+        pa%nhumrow(ilk)=pa%nhumrow(ilk)+vgat%nSoil(k)*fracland(k)
+        pa%nvlerow(ilk)=pa%nvlerow(ilk)+vgat%nLeaf(k)*fracland(k)
+        pa%nvstrow(ilk)=pa%nvstrow(ilk)+vgat%nStem(k)*fracland(k)
+        pa%nvrorow(ilk)=pa%nvrorow(ilk)+vgat%nRoot(k)*fracland(k)
+
+        pa%nfbnrow(ilk)=pa%nfbnrow(ilk)+vgat%fBNF(k)*fracland(k)*savectm
+        pa%nfderow(ilk)=pa%nfderow(ilk)+vgat%fNdep(k)*fracland(k)*savectm
+        pa%nfferow(ilk)=pa%nfferow(ilk)+vgat%fNfert(k)*fracland(k)*savectm
+        pa%nfgnrow(ilk)=pa%nfgnrow(ilk)+vgat%fNgasNonFire(k)*fracland(k)*savectm
+        pa%nfgfrow(ilk)=pa%nfgfrow(ilk)+vgat%fNgasFire(k)*fracland(k)*savectm
+        pa%nfgarow(ilk)=pa%nfgarow(ilk)+vgat%fNgas(k)*fracland(k)*savectm
+        pa%nfnmrow(ilk)=pa%nfnmrow(ilk)+vgat%fNnetmin(k)*fracland(k)*savectm
+        pa%nfoxrow(ilk)=pa%nfoxrow(ilk)+vgat%fNOx(k)*fracland(k)*savectm
+        pa%nfuprow(ilk)=pa%nfuprow(ilk)+vgat%fNup(k)*fracland(k)*savectm
+        pa%nfvsrow(ilk)=pa%nfvsrow(ilk)+vgat%fNvegSoil(k)*fracland(k)*savectm
+        pa%nf2orow(ilk)=pa%nf2orow(ilk)+vgat%fN2o(k)*fracland(k)*savectm
+        pa%maxAnnualActLyrrow(ilk)=pa%maxAnnualActLyrrow(ilk)+clg%maxAnnualActLyrGAT(k)*fracland(k)*savectm
+        do l=1,ictem
+          pa%vmaxrow(ilk)=pa%vmaxrow(ilk)+vgat%vcmax0(k,l)*fracland(k)*savectm*vgat%fcancmx(k,l)
+          pa%smfcrow(ilk)=pa%smfcrow(ilk)+vgat%avesmfunc(k,l)*fracland(k)*savectm*vgat%fcancmx(k,l)
+        end do
+
+        ! ---------------------------------------------------/
+
         ! gat variables need to be mapped
         !pa%cvglrow(ilk)=pa%cvglrow(ilk)+cvglgat(k)*fracland(k)
         !pa%cvgsrow(ilk)=pa%cvgsrow(ilk)+cvgsgat(k)*fracland(k)
@@ -1115,7 +1176,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
         !     additional ctem related cmip6 output
         !
         pa%clndrow(ilk)=pa%clndrow(ilk) & ! cland
-                         +(vgat%vgbiomas(k)+vgat%gavgltms(k)+vgat%gavgscms(k))*fracland(k)
+                         +(vgat%vgbiomas(k)+vgat%gavgltms(k)+vgat%gavgscms(k)+vgat%cproduct(k))*fracland(k)
         !
         ! sampled fields. this is to fulfill a request for cmip6 of 3-hourly data.
         ! Tricky since CTEM is performed once per day I'll just sample the fields.
@@ -1125,6 +1186,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
         pa%cfrhrol(ilk)=pa%cfrhrol(ilk)+vgat%socres(k)*fracland(k)
         pa%cfrdrol(ilk)=pa%cfrdrol(ilk)+vgat%litres(k)*fracland(k)
       
+        pa%fcolrot(ilk, jlmos(k)) = fcolgat(k)
       end do
       !
       do l=1,ictem

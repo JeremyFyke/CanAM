@@ -5,7 +5,7 @@
 !
 subroutine getcac2(eostpak,eostpal, &
                    nlon,nlat,incd,iday,mday,mday1, &
-                   kount,ijpak,nuan,gg)
+                   kount,ijpak,nuan)
   !
   !     * may 10/2012 - m.lazare. new version for gcm16:
   !     *                         - mdayt,mdayt1 passed in (as
@@ -18,6 +18,7 @@ subroutine getcac2(eostpak,eostpal, &
   !     *                                eost (used to be done before
   !     *                                in getchem2).
   !
+  use mpi_info_mod, only : mynode
   use msizes, only: ilat
   implicit none
   integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
@@ -34,8 +35,6 @@ subroutine getcac2(eostpak,eostpal, &
   !
   real, intent(inout), dimension(ijpak) :: eostpak !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ijpak) :: eostpal !< Variable description\f$[units]\f$
-  !
-  real, intent(in) :: gg( * ) !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -62,9 +61,6 @@ subroutine getcac2(eostpak,eostpal, &
   real :: w1
   real :: w2
   !
-  integer*4 :: mynode
-  !
-  common /mpinfo/ mynode
   !----------------------------------------------------------------------
   jour = mday
   jour1 = mday1
@@ -78,10 +74,10 @@ subroutine getcac2(eostpak,eostpal, &
       !        * start-up time. get fields for previous and target mid-month days.
       !
       rewind nuan
-      call getggbx(eostpak,nc4to8("EOST"),nuan,nlon,nlat,jour1,1,gg)
+      call getggbx(eostpak,nc4to8("EOST"),nuan,nlon,nlat,jour1,1)
       !
       rewind nuan
-      call getggbx(eostpal,nc4to8("EOST"),nuan,nlon,nlat,jour,1,gg)
+      call getggbx(eostpal,nc4to8("EOST"),nuan,nlon,nlat,jour,1)
       !
       lon = nlon - 1
       ijpakx = lon * ilat
@@ -103,7 +99,7 @@ subroutine getcac2(eostpak,eostpal, &
       !
       rewind nuan
       !
-      call getggbx(eostpal,nc4to8("EOST"),nuan,nlon,nlat,jour,1,gg)
+      call getggbx(eostpal,nc4to8("EOST"),nuan,nlon,nlat,jour,1)
     end if
   end if
   return

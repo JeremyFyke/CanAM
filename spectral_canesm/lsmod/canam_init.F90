@@ -6,11 +6,11 @@
  subroutine canam_init(ps, p, c, t, es, phis, trac, tracna, inp, inm, &
                        psm, pm, cm, tm, esm, tracm, indxa, indxna, &
                        qsrcratl, xsrcratl, ntrspec, levspec, idiv, &
-                       kount, ijpak, ijpakz, lon1, rhow, rlim, gll, mynode)
+                       kount, ijpak, lon1, rhow, rlim)
   use compak
   use io_labels,        only : ls, lh, lsrtotal, lc, lg, lct, lgt
-  use comopen,          only : nugg, nuch, nusp
-  use times_mod,        only : iday, mday, mdayt
+  use comopen,          only : nugg, nusp
+  use times_mod,        only : iday
   use phys_consts,      only : grav, tfrez
   use tracers_info_mod, only : itrinit, xsrcrat, xsrcrm1, xsrc0, xsrcm, xscl0, xsclm, &
                                qscl0, qsclm, qsrc0, qsrcm, qsrcrat, qsrcrm1
@@ -26,16 +26,13 @@
   integer, intent(in)    :: inp
   integer, intent(in)    :: inm
   integer, intent(in)    :: ijpak
-  integer, intent(in)    :: ijpakz
   integer, intent(in)    :: levspec
   integer, intent(in)    :: ntrspec
   integer, intent(in)    :: kount
   integer, intent(in)    :: lon1
-  integer, intent(in)    :: mynode
   logical, intent(in)    :: idiv
   real,    intent(in)    :: rhow
   real,    intent(in)    :: rlim
-  real,    dimension(ngll), intent(in) :: gll !< Variable description\f$[units]\f$
 
   complex, intent(inout), dimension(rl) :: p !< Variable description\f$[units]\f$
   complex, intent(inout), dimension(rl) :: c !< Variable description\f$[units]\f$
@@ -65,11 +62,9 @@
   integer :: ii
   integer :: ijpakx
   integer :: isf
-  logical :: is_init
 
   real :: tzeroc, fveg, sandx, depthx, fwat
 !
-  is_init = .false.
   ! * Section 1. Input for initial start of the model, i.e. kount=0.
   ! *            Get grid physics from nugg and spectral fields from nusp.
 
@@ -84,14 +79,7 @@
                hlakpak,llakpak,blakpak, &
                flkupak,flkrpak,flndpak, &
                lc,lg,lct,lgt,ican,icanp1,ignd,ntld,ijpak, &
-               lon1,nlat,iday,gll)
-  !
-  call getnae (nuch,escvpak,ehcvpak,esevpak,ehevpak, &
-               ijpak,lon1,nlat,gll)
-  call getdue (nuch,spotpak,st01pak,st02pak, &
-               st03pak,st04pak,st06pak,st13pak, &
-               st14pak,st15pak,st16pak,st17pak, &
-               ijpak,lon1,nlat,gll)
+               lon1,nlat,iday)
 
   call getspex (nusp,phis,ps, t ,p,c,es,la,lm,ilev,levspec, &
                 ls,lh,idiv,latotal,lmtotal,lsrtotal)
@@ -109,7 +97,7 @@
     !
     if (ntracn > 0) then
       call getracna3 (nusp,tracna,ilev,lh,ntrac,ntracn, &
-                      indxna,ip0j,lon1,nlat,gll)
+                      indxna,ip0j,lon1,nlat)
     end if
   end if
   !
@@ -145,10 +133,6 @@
   ! * Initialize grid fields.
   !
 
-  !
-  ! * Read specified chemistry forcing from a file at start of run.
-  !
-  call read_chem_forcings(kount, .false., .false., ijpak, ijpakz, lon1, gll, mynode)
   !
   ! * Initialize t-1 spectral fields.
   !
@@ -601,6 +585,8 @@
   call pkzeros2(almxpak,ijpak,ilev)
   call pkzeros2(almcpak,ijpak,ilev)
 
+  ! AED Convective scheme
+  rscalpak = 0.0
   !
   ! * TKE.
   !
@@ -631,13 +617,69 @@
   !
   ! * time varying CTEM.
   !
-  soilcpat  = 0.
-  litrcpat  = 0.
-  rootcpat  = 0.
-  stemcpat  = 0.
-  gleafcpat = 0.
+  if (phys_options%agcm_classic) then
+     maxAnnualActLyrpat    = 0.0
+     anndefctpak           = 0.0
+     annpcppak             = 0.0
+     ariditypak            = 0.0
+     annsrplspak           = 0.0
+     bnf_antpat            = 0.0
+     bnf_natpat            = 0.0
+     gleafmas_nspat        = 0.0
+     gleafmas_spat         = 0.0
+     litrmsmosspat         = 0.0
+     litrmasspat           = 0.0
+     Cmossmaspat           = 0.0
+     peatSoilCpat          = 0.0
+     rootmass_nspat        = 0.0
+     rootmass_spat         = 0.0
+     soilcmaspat           = 0.0
+     stemmass_nspat        = 0.0
+     stemmass_spat         = 0.0
+     defctmonpak           = 0.0
+     dmosspat              = 0.0
+     dry_season_lengthpak  = 0.0
+     gdd5pak               = 0.0
+     colddays_harvestpat   = 0.0
+     colddays_leaffallpat  = 0.0
+     flhrloss_nspat        = 0.0
+     flhrloss_spat         = 0.0
+     lygleafmasmaxpat      = 0.0
+     lyrootmassmaxpat      = 0.0
+     lystemmassmaxpat      = 0.0
+     ipeatlandpat          = 0.0
+     nbleafmaspat          = 0.0
+     ngleafmas_nspat       = 0.0
+     ngleafmas_spat        = 0.0
+     nlitrmasspat          = 0.0
+     nh4_masspat           = 0.0
+     no3_masspat           = 0.0
+     nrootmass_nspat       = 0.0
+     nrootmass_spat        = 0.0
+     soilnmaspat           = 0.0
+     nstemmass_nspat       = 0.0
+     nstemmass_spat        = 0.0
+     srplsmonpak           = 0.0
+     tracerBLeafMasspat    = 0.0
+     tcoldmpak             = 0.0
+     tracerGLeafMasspat    = 0.0
+     tracerLitrMasspat     = 0.0
+     tracerMossLitrMasspat = 0.0
+     tracerMossCMasspat    = 0.0
+     tracerRootMasspat     = 0.0
+     tracerSoilCMasspat    = 0.0
+     tracerStemMasspat     = 0.0
+     twarmmpak             = 0.0
+  else
+     soilcpat  = 0.
+     litrcpat  = 0.
+     rootcpat  = 0.
+     stemcpat  = 0.
+     gleafcpat = 0.
+     fallhpat  = 0.
+     tempcpat  = 0.
+  end if
   bleafcpat = 0.
-  fallhpat  = 0.
   posphpat  = 0.
   leafspat  = 0.
   growtpat  = 0.
@@ -646,11 +688,11 @@
   thisylpat = 0.
   stemhpat  = 0.
   roothpat  = 0.
-  tempcpat  = 0.
   ailcbpat  = 0.
   bmasvpat  = 0.
   veghpat   = 0.
   rootdpat  = 0.
+  fcolpat   = 0.
   !
   prefpat   = 0.
   newfpat   = 0.
@@ -661,12 +703,10 @@
 
   sfrcpal = 1.
     !
-  do n = 1,ntrac
-    call pkzeros2(xsrfpal(1,n)  ,ijpak,   1)
-    call pkzeros2(xwf0pal(1,1,n),ijpak,ilev)
-    call pkzeros2(xwfmpal(1,1,n),ijpak,ilev)
+  xsrfpal = 0.0
+  xwf0pal = 0.0
+  xwfmpal = 0.0
     !
-  end do
   if (phys_options%pla .and. phys_options%pam) then
       call pkzeros2(ssldpak,ijpak,ilev)
       call pkzeros2(resspak,ijpak,ilev)
@@ -697,18 +737,14 @@
       call pkzeros2(svmbpak,ijpak,ilev)
       call pkzeros2(svcbpak,ijpak,ilev)
       devbpak = yna
-      do isf = 1,kextt
-        call pkzeros2(dembpak(1,1,isf),ijpak,ilev)
-        call pkzeros2(decbpak(1,1,isf),ijpak,ilev)
-      end do
+      dembpak = 0.0
+      decbpak = 0.0
       divbpak = yna
       call pkzeros2(dimbpak,ijpak,ilev)
       call pkzeros2(dicbpak,ijpak,ilev)
       revbpak = yna
-      do isf = 1,kextt
-        call pkzeros2(rembpak(1,1,isf),ijpak,ilev)
-        call pkzeros2(recbpak(1,1,isf),ijpak,ilev)
-      end do
+      rembpak = 0.0
+      recbpak = 0.0
       rivbpak = yna
       call pkzeros2(rimbpak,ijpak,ilev)
       call pkzeros2(ricbpak,ijpak,ilev)

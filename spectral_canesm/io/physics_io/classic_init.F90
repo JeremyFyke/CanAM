@@ -1,4 +1,4 @@
-subroutine classic_init(nu,varname,pak,iyear,nlon,nlat,ijpak,gg)
+subroutine classic_init(nu,varname,pak,iyear,nlon,nlat,ijpak)
   !
   !     * Oct 18, 2023 - E.Chan.   New routine to read in CLASSIC input from files for a specific year.
   !                                Variables supported include population density, 
@@ -27,8 +27,6 @@ subroutine classic_init(nu,varname,pak,iyear,nlon,nlat,ijpak,gg)
   integer, intent(in) :: nlon
   integer, intent(in) :: nlat
   integer, intent(in) :: ijpak
-  !
-  real, intent(in) :: gg( * )
   !
   !     * local data.
   !
@@ -77,7 +75,7 @@ subroutine classic_init(nu,varname,pak,iyear,nlon,nlat,ijpak,gg)
     timestamp = 185001
   end if
 
-  call getggbx(pak,nc4to8(varname),nu,nlon,nlat,timestamp,1,gg)
+  call getggbx(pak,nc4to8(varname),nu,nlon,nlat,timestamp,1)
 
   close(nu)
 

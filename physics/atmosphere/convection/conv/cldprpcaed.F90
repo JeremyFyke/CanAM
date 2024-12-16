@@ -168,6 +168,7 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   real :: hdens
   real :: ddragf
   real :: rmfac
+  real :: rand_real
   logical :: dyndrag
   logical :: dynent
   logical :: switch_saturated_downdraft
@@ -1005,11 +1006,17 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
      fact(il)=0.
      if(jt(il) < j0(il) .and. jlcl(il) > j0(il)+1) then
         jd(il)=jlcl(il)      
+        ! Generate a random real number in [0, 1)
+        CALL random_number(rand_real)
+        ! Scale and convert to integer in [j0(il), jlcl(il)]
+        jd(il) = j0(il) + int(rand_real * (jlcl(il) - j0(il) + 1)) 
+      
         if(jd(il) < jb(il)-1) then
           fact(il)=1.
           md(il,jd(il))=-1.
         end if
-        hd(il,jd(il))=cpres*shat(il,jd(il))+hv*qhat(il,jd(il))         
+        !hd(il,jd(il))=cpres*shat(il,jd(il))+hv*qhat(il,jd(il)) 
+        hd(il,jd(il))=min((cpres*shat(il,jd(il))+hv*qhat(il,jd(il))),(cpres*shat(il,jlcl(il))+hv*qhat(il,jlcl(il))))        
      end if
   end do ! loop 625
 	

@@ -20,7 +20,7 @@ program gem
    call define_group('atm', WORLD_COMM_MPI)
    WORLD_COMM_MPI_INIT = .true.
 
-   call app_start(
+   call app_start()
  
    ! Initialize: Domain, MPI, processor topology and ptopo.cdk
    call init_component()

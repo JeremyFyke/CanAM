@@ -376,6 +376,8 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real :: dlambw 
   real :: lambef   
   real :: rtest
+  real :: wftmp_scale
+  real :: std_theta_q_scale
 
 
   integer, parameter :: ntra_cnv = 6

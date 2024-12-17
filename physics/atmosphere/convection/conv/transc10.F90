@@ -771,7 +771,8 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,          
               xct,neqp,xcta,xga,sc,rhoa,rgas,tvfa,ap_vmasfc, &
               iso2_phs,iso4_phs,ihpo_phs,issa_phs,issc_phs,rufac, &
               irnpos_phs, &
-              iskip,dct,dzo,dt,qlwc,scdng,phsrox,switch_pla,switch_gas_chem)
+              iskip,dct,dzo,dt,qlwc,scdng,phsrox,switch_pla,switch_gas_chem,
+              scheme_deep_conv)
   !
   !     * define shallow cloud fraction.
   !

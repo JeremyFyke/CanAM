@@ -11,7 +11,8 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
                   buoy,tdry,tfe,wc,tstar,dz,tc,hct,qct,qlct, &
                   xct,neqp,xcta,xga,sc,rhoa,rgas,tvfa,ap_vmasfc, &
                   iso2,iso4,ihpo,issa,issc,rufac,irnpos, &
-                  iskip,dct,dzo,dto,qlwc,scdng,phsrox,switch_pla,switch_gas_chem)
+                  iskip,dct,dzo,dto,qlwc,scdng,phsrox,switch_pla,switch_gas_chem, & 
+                  scheme_deep_conv)
 
   !-----------------------------------------------------------------------
   !     * calculates cloud properties and fluxes in transient shallow
@@ -51,6 +52,9 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   integer, intent(in) :: ntraca    !< Total number of tracers in convection (sulfur cycle, convective momentum drag plus prognostic tracers) \f$[unitless]\f$
   logical, intent(in) :: switch_pla !< Switch to use PAM or bulk aerosol scheme \f$[unitless]\f$
   logical, intent(in) :: switch_gas_chem  !< Switch for gas-phase chemistry \f$[unitless]\f$
+  ! Setting the deep convection scheme
+  character(len=*),intent(in) :: scheme_deep_conv  !< String to switch the deep-convection scheme
+  
   real, intent(in) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
   real, intent(in) :: rrl
   real, intent(in) :: tvfa
@@ -407,8 +411,10 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
       !
       !         *** put bounds on pe and pd.
       !
-!!sep20_2024      pe(il,l) = min(max( amu * dbcdz,zero),opem2)
-!!sep20_2024      pd(il,l) = min(max( - amu * dbcdz,zero),opem2)
+      if (trim(scheme_deep_conv) == "ZM") then 
+          pe(il,l) = min(max( amu * dbcdz,zero),opem2)
+          pd(il,l) = min(max( - amu * dbcdz,zero),opem2)
+      end if 
       !
       !         *** set lateral detrainment to zero.
       !
@@ -436,10 +442,11 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
         !
         !         *** put bounds on pe and pd.
         !
-!!sep20_2024 suppress dynamical components of lateral entrainment/detrainemnt 
-!!
-!!sep20_2024        pe(il,l) = min(max( amu * dbcdz,zero),opem2)
-!!sep20_2024        pd(il,l) = min(max( - amu * dbcdz,zero),opem2)
+        !! suppress dynamical components of lateral entrainment/detrainemnt in AED scheme
+        if (trim(scheme_deep_conv) == "ZM") then 
+            pe(il,l) = min(max( amu * dbcdz,zero),opem2)
+            pd(il,l) = min(max( - amu * dbcdz,zero),opem2)
+        end if 
       end if
     end do
   end do ! loop 70
@@ -546,13 +553,18 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
 !!sep20_2024 retain input values of updraft core moist static energy and humidity in the absence
 !! of dynamical entrainment and detrainment
 !!
-!!sep20_2024          else
-!!sep20_2024            qct(il,l) = qct(il,l + 1)
-!!sep20_2024            hct(il,l) = hct(il,l + 1)
+          else 
+            if (trim(scheme_deep_conv) == "ZM") then 
+
+              qct(il,l) = qct(il,l + 1)
+              hct(il,l) = hct(il,l + 1)
+            end if 
           end if
-!!sep20_2024        else
-!!sep20_2024          qct(il,l) = qct(il,l + 1)
-!!sep20_2024          hct(il,l) = hct(il,l + 1)
+        else
+            if (trim(scheme_deep_conv) == "ZM") then 
+              qct(il,l) = qct(il,l + 1)
+              hct(il,l) = hct(il,l + 1)
+            end if 
         end if
       end if
     end do

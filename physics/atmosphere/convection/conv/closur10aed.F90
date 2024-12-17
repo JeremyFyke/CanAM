@@ -567,7 +567,6 @@ subroutine closur10aed(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
     end do ! loop 450
   end if  
 
-  print*, "I am at the end of the new precipitaiton"
   !
   return
 end subroutine closur10aed

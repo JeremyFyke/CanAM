@@ -252,7 +252,6 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
         l = lmag(il)-1
         wc(il,l + 1) = max(vvcbg(il), 0.)
         do l = ilevm,msg + 2, - 1
-!!sep18           if (l < lmag(il) .and. wc(il,l + 1) >= 0.) then
            if (l < lmag(il)) then
               zratio(il, l) = (zf(il,l+1) / zf(il,l))**atmp
            end if
@@ -263,23 +262,16 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
   
   do l = ilevm,msg + 2, - 1
     do il = 1,ilgg
-  if (trim(scheme_deep_conv) == "ZM") then 
+  
       if (l <= lcl(il) .and. iskip(il) == 0 .and. wc(il,l + 1) >= 0.) then
         dxdg = ( buoy(il,l) - buoy(il,l + 1) )/dz(il,l)
         atmp = (buoy(il,l + 1) - dxdg * zf(il,l + 1)) * dz(il,l) &
                + .5 * dxdg * (zf(il,l) ** 2 - zf(il,l + 1) ** 2)
         atmp = (wc(il,l + 1) ** 2) * zratio(il, l) + atmp * (1.0 + zratio(il, l))
         wc(il,l) = sign(sqrt(abs(atmp)),atmp)
+  
       end if
-  else
-      if (l < lmag(il) .and. iskip(il) == 0 .and. wc(il,l + 1) >= 0.) then
-        dxdg = ( buoy(il,l) - buoy(il,l + 1) )/dz(il,l)
-        atmp = (buoy(il,l + 1) - dxdg * zf(il,l + 1)) * dz(il,l) &
-               + .5 * dxdg * (zf(il,l) ** 2 - zf(il,l + 1) ** 2)
-        atmp = (wc(il,l + 1) ** 2) * zratio(il, l) + atmp * (1.0 + zratio(il, l))
-        wc(il,l) = sign(sqrt(abs(atmp)),atmp)
-      end if
-     end if
+     
     end do
   end do ! loop 310
  ! 

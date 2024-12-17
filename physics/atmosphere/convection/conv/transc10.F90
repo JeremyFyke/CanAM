@@ -385,7 +385,6 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,          
   zintp(arg1,arg2,arg3) = arg3 * arg1 + (1. - arg3) * arg2
   !-----------------------------------------------------------------------
   !     * initializations.
-!!
   if (trim(scheme_deep_conv) == "ZM") then 
     ap_vmasfc = ap_gamma
   else if (trim(scheme_deep_conv) == "AED") then 

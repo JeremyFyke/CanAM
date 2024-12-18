@@ -930,8 +930,8 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     pa%tracRootMassrot      = tracer%RootMassrot
     pa%tracSoilCMassrot     = tracer%SoilCMassrot
     pa%tracStemMassrot      = tracer%StemMassrot
-    pa%anndefctrow          = vrot%anndefct
     if (c_switch%PFTCompetition) then
+       pa%anndefctrow          = vrot%anndefct
        pa%annpcprow            = vrot%annpcp
        pa%aridityrow           = vrot%aridity
        pa%annsrplsrow          = vrot%annsrpls

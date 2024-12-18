@@ -755,8 +755,8 @@ IF_BLOCK(options%agcm_classic)
   MKARR2DN(lucemcomrow,      lucemcompak,          ILG,NTLD              , LUCE, land use change related combustion emission losses[mu mol CO2 m^-2 s^-1]               ,  p, 0, 0, )
   MKARR3DN(nppvegrot,        nppvetpat,            ILG,NTLD,ICTEM        , NPPV, NPP for individual PFTs[mu mol CO2 m^-2 s^-1]                                          ,  p, 0, 0, )
  IF_BLOCK(ctem_options%Ncycle_on)
-  MKARR3DN(nvgbiomas_vegrow, nvgbiomas_vegpak,     ILG,NTLD,ICTEM        , NVGB, N vegetation biomass for individual PFTs [N/m^2 day]                                   ,  p, 0, 0, )
   MKARR3DN(redcoeff_vcmaxrow, redcoeff_vcmaxpak,   ILG,NTLD,ICTEM        , REDC, Reduction coeff. passed to the Photosynthesis subroutine [dimensionless]               ,  p, 0, 2, )
+  MKARR3DN(nvgbiomas_vegrow, nvgbiomas_vegpak,     ILG,NTLD,ICTEM        , NVGB, N vegetation biomass for individual PFTs [N/m^2 day]                                   ,  p, 0, 0, )
  IF_BLOCK_END
 
 IF_BLOCK_ELSE
@@ -934,8 +934,8 @@ IF_BLOCK_END
   MKARR1DN(cfpdrow,          cfpdpak,              ILG                   , CFPD, Decomposition out of Product Pools to CO2 in Atmosphere as Carbon Mass Flux [u-mol CO2/m2.s] ,  p, 0, 0, )
 
   IF_BLOCK(ctem_options%Ncycle_on)
-  MKARR1DN(nnh4row,          nnh4pak,              ILG                   , NNH4, N mass in ammonium pool [kgN/m2]                                                       ,  p, 0, 0, )
-  MKARR1DN(nno3row,          nno3pak,              ILG                   , NNO3, N mass in nitrate pool [kgN/m2]                                                        ,  p, 0, 0, )
+  MKARR1DN(nnh4row,          nnh4pak,              ILG                   , NH4M, N mass in ammonium pool [kgN/m2]                                                       ,  p, 0, 0, )
+  MKARR1DN(nno3row,          nno3pak,              ILG                   , NO3M, N mass in nitrate pool [kgN/m2]                                                        ,  p, 0, 0, )
   MKARR1DN(nvegrow,          nvegpak,              ILG                   , NVEG, N mass in vegetation pool [kgN/m2]                                                     ,  p, 0, 0, )
   MKARR1DN(ndebrow,          ndebpak,              ILG                   , NDEB, N mass in litter pool [kgN/m2]                                                         ,  p, 0, 0, )
   MKARR1DN(nhumrow,          nhumpak,              ILG                   , NHUM, N mass in soil pool [kgN/m2]                                                           ,  p, 0, 0, )

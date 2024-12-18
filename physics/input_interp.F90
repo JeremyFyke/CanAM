@@ -160,16 +160,7 @@
 !     * interpolate emissions.
 !
   if (phys_options%emists) then
-     call inttemi2(pa%sairrow, pa%sairrol, pa%ssfcrow, pa%ssfcrol, &
-                   pa%sbiorow, pa%sbiorol, pa%sshirow, pa%sshirol, &
-                   pa%sstkrow, pa%sstkrol, pa%sfirrow, pa%sfirrol, &
-                   pa%oairrow, pa%oairrol, pa%osfcrow, pa%osfcrol, &
-                   pa%obiorow, pa%obiorol, pa%oshirow, pa%oshirol, &
-                   pa%ostkrow, pa%ostkrol, pa%ofirrow, pa%ofirrol, &
-                   pa%bairrow, pa%bairrol, pa%bsfcrow, pa%bsfcrol, &
-                   pa%bbiorow, pa%bbiorol, pa%bshirow, pa%bshirol, &
-                   pa%bstkrow, pa%bstkrol, pa%bfirrow, pa%bfirrol, &
-                   ilg, il1, il2, stepsm)
+     call inttemi2(pa,ilg, il1, il2, stepsm)
   end if
 
 ! * Interpolate CO2 surface emission values (at coupling intervals).

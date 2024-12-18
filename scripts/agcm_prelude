@@ -38,12 +38,7 @@ mkdir -p ${gem_output_dir}/cfg_0000
 mkdir -p ${gem_input_dir}/cfg_0000
 mkdir -p ${gem_config_dir}
 
-# Restart file
-#--------------
-agcm_input_rs=${uxxx}_${runid}_${input_rs_date_string}_agcmrs
-source $CANAM_SRC_ROOT/scripts/gem_prep_restart.sh
-
-# Setup additional inputs
+# Setup model inputs
 #------------------------
 
 # get and prep forcing files
@@ -62,6 +57,11 @@ ln -s $(pwd)/canam_gem_climato.fst $clim_target
 # get the GEOPHY file (defines land mask)
 mkdir -p $gem_input_dir/cfg_0000/GEOPHY
 cp $GEM_GEOPHY_FILE $gem_input_dir/cfg_0000/GEOPHY/Gem_geophy.fst
+
+# Restart file
+#--------------
+agcm_input_rs=${uxxx}_${runid}_${input_rs_date_string}_agcmrs
+source $CANAM_SRC_ROOT/scripts/gem_prep_restart.sh
 
 # get the constants file
 # TODO: should we be getting these from an input file?

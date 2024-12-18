@@ -33,6 +33,7 @@ else
    cpl_mode=.false.
 fi
 rpy.nml_set -f gem_settings.nml canam_gem_cfgs/cplocn_l=${cpl_mode}
+rpy.nml_set -f gem_settings.nml canam_gem_cfgs/cpl_gtio_l=${cpl_gtio_l}
 
 if [[ "${CANAM_GEM_restart_file}" == "phy_fst_restart" ]] ; then
    fst_restart_mode=.true.

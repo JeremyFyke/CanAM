@@ -62,11 +62,11 @@ for file_type in $gemdyn_rstrt_inp_prefix_list; do
     echo "Retiling $num_files $file_type files and putting them into ${gemdyn_rstrt_bundle}!"
 
     editfst -s ${file_list} -d ${gemdyn_rstrt_bundle} -i <<EOF
-exclure (-1,[">>","^^","^>","!!"])
+ exclure (-1,[">>","^^","^>","!!"])
 EOF
 
     editfst -s ${file_list} -d ${gemdyn_rstrt_bundle} -e -i <<EOF
-desire (-1,[">>","^^","^>","!!"])
+ desire (-1,[">>","^^","^>","!!"])
 EOF
 done
 chmod +w ${gemdyn_rstrt_bundle}
@@ -80,15 +80,31 @@ echo "DYNAMICS BUNDLING COMPLETE"
 #   inputting into the next chunk
 echo ""
 echo "STARTING PHYSICS BUNDLING"
-file_list=$(find ${tmp_workspace} -name "${gemphys_rstrt_inp_prefix}*${gem_next_date_string}*")
-num_files=$(echo $file_list | wc -w)
-base_dir=${tmp_workspace}/cfg_0000
-echo "Storing ${num_files} ${gemphys_rstrt_inp_prefix} files in ${gemphys_rstrt_bundle}"
-mkdir ${gemphys_rstrt_bundle}
-for f in ${file_list}; do
-    dest_file=${gemphys_rstrt_bundle}/${f##${base_dir}/}
-    mkdir -p $(dirname ${dest_file})
-    cp ${f} $dest_file
-done
+if [ "${phys_restart_type}" == "fst" ] ; then
+   file_prefix=${gemphys_rstrt_inp_prefix}${gem_date_string}00
+   file_list=$(find ${final_output_directory} \
+                    -name "${file_prefix}-*${final_output_suffix}")
+   num_files=$(echo $file_list | wc -w)
+   echo "Retiling $num_files $file_type files and putting them into ${gemphys_rstrt_bundle}!"
+
+   editfst -s ${file_list} -d ${gemphys_rstrt_bundle} -i <<EOF
+ exclure (-1,[">>","^^","^>","!!"])
+EOF
+
+   editfst -s ${file_list} -d ${gemphys_rstrt_bundle} -e -i <<EOF
+ desire (-1,[">>","^^","^>","!!"])
+EOF
+else
+   file_list=$(find ${tmp_workspace} -name "${gemphys_rstrt_inp_prefix}*${gem_next_date_string}*")
+   num_files=$(echo $file_list | wc -w)
+   base_dir=${tmp_workspace}/cfg_0000
+   echo "Storing ${num_files} ${gemphys_rstrt_inp_prefix} files in ${gemphys_rstrt_bundle}"
+   mkdir ${gemphys_rstrt_bundle}
+   for f in ${file_list}; do
+       dest_file=${gemphys_rstrt_bundle}/${f##${base_dir}/}
+       mkdir -p $(dirname ${dest_file})
+       cp ${f} $dest_file
+   done
+fi
 chmod -R +w ${gemphys_rstrt_bundle}
 echo "PHYSICS BUNDLING COMPLETE"

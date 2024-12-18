@@ -44,7 +44,7 @@ spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_uxxx=dc
 #  spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_suffix_list="gp zp tp dd dp 6h 1h dx"
 if [[ "${CANAM_mode}" = "RCM" ]] ; then
   spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_suffix_list="gp dd dp 6h 1h "
-  if [[ $(issp/3600) == 3 ]]; then
+  if [[ $((issp/3600)) == 3 ]]; then
     spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_suffix_list="$spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_suffix_list 3h"
   fi
   if [[ $gssave == on ]]; then

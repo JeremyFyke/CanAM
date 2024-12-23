@@ -93,6 +93,24 @@ fi
 pop_infile=$(echo ${CANAM_GEM_POPD_DIR}/*_${popd_ref_year}.fst | xargs -n 1 basename)
 editfst -s ${CANAM_GEM_POPD_DIR}/${pop_infile} -d lndcvr_file.fst -i 0
 
+# Repeat similar POPD treatment for Nitrogen cycle deposition and fertilizar forcing fields
+if [[ "${transientNDEP}" == ".false." ]] ; then
+   [[ -z "$fixedYearNDEP" ]] && { >&2 echo "fixedYearNDEP must be defined!"; exit 1 ;}
+   ndep_ref_year=$fixedYearNDEP
+else
+   ndep_ref_year=${modelyear}
+fi
+ndep_infile=$(echo ${CANAM_GEM_NDEP_DIR}/*_${ndep_ref_year}.fst | xargs -n 1 basename)
+editfst -s ${CANAM_GEM_NDEP_DIR}/${ndep_infile} -d lndcvr_file.fst -i 0
+
+if [[ "${transientNFER}" == ".false." ]] ; then
+   [[ -z "$fixedYearNFER" ]] && { >&2 echo "fixedYearNFER must be defined!"; exit 1 ;}
+   nfer_ref_year=$fixedYearNFER
+else
+   nfer_ref_year=${modelyear}
+fi
+nfer_infile=$(echo ${CANAM_GEM_NFER_DIR}/*_${nfer_ref_year}.fst | xargs -n 1 basename)
+editfst -s ${CANAM_GEM_NFER_DIR}/${nfer_infile} -d lndcvr_file.fst -i 0
 
 #--------------------
 rm -f ${phys_forcing_dir}/lndcvr_file.fst

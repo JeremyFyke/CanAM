@@ -13,6 +13,7 @@
    use times_mod,         only: delt, kstart, iday, lday, mday, mdayt, ndays, nsecs, &
                                 ktotal, incd, ifdiff, newrun, gmt, kount, mid_month_days
    use phys_consts,       only: daylnt
+   use classicParams,     only: c_switch
    use agcm_phys_init_mod, only: phys_curr_step_init
    use mu_jdate_mod,      only: jdate_to_cmc, jdate_to_print, jdate_day_of_year
    use inputio_mod,       only: inputio_t, inputio_add, inputio_nbvar
@@ -151,12 +152,19 @@
                                  & trim(incfg_S) // ' tinterp=any;'), istat)
       end if
 
-      ! Add population density data to the physics input list
+      ! Add population density (and Fertilizer/ N-deposition, if N-cycle enabled) data
+      ! to the physics input list
       if (options%agcm_classic) then
          incfg_S = 'search=MINPUT; hinterp=near; tinterp=any;'
          write(freq_S, '("freq=",i0,"; ")') F_stepcount
          istat = min(inputio_add(inputobj%cfg, 'in=POPD; ' // trim(freq_S) // &
                                  & trim(incfg_S)), istat)
+         if (c_switch%Ncycle_on) then
+            istat = min(inputio_add(inputobj%cfg, 'in=NDEP; ' // trim(freq_S) // &
+                                    & trim(incfg_S)), istat)
+            istat = min(inputio_add(inputobj%cfg, 'in=NFER; ' // trim(freq_S) // &
+                                    & trim(incfg_S)), istat)
+         end if
       end if
       
       ! Add lake nudging input reference data to the physics input list

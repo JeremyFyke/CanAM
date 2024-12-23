@@ -159,7 +159,8 @@
                        phys_diag%xtrachem, dox4rox, doxdrox, noxdrox,    &
                        zclf, zmratep, zfsnow, zfrain, zmlwc, zfevap,     &
                        clrfr, clrfs, zfsubl, atau, kount, dtadv,         &
-                       ntrac, ilg, il1, il2, ilev, lev)
+                       ntrac, ilg, il1, il2, ilev, lev,                  &
+                       phys_options%phys_init_mode)
      !
         if (phys_diag%xtrachem) then
            pa%dox4row(il1:il2) = pa%dox4row(il1:il2) + dox4rox(il1:il2) * saverad
@@ -177,7 +178,7 @@
                     doxdrox, noxdrox, depbrol, phys_diag%xtrachem,          &
                     zclf, zmratep, zfsnow, zfrain, zmlwc, zfevap,           &
                     clrfr, clrfs, zfsubl, kount, dtadv,                     &
-                    ntrac, ilg, il1, il2, ilev, lev,                        &
+                    ntrac, ilg, il1, il2, ilev, lev, phys_options%phys_init_mode, &
      ! The following are used by gas-phase chemistry when it is active.
                     wflxrox, phys_options%gas_chem)
      !

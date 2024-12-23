@@ -12,7 +12,7 @@ set -x
 [[ -z "$job_start_year" ]]         && { >&2 echo "job_start_year must be defined!"; exit 1; }
 [[ -z "$job_start_month" ]]        && { >&2 echo "job_start_month must be defined!"; exit 1; }
 [[ -z "$job_start_day" ]]          && { >&2 echo "job_start_day must be defined!"; exit 1; }
-[[ -z "$run_start_year" ]]         && { >&2 echo "run_start_year must be defined!"; exit 1; }
+[[ -z "$phys_from_rest" ]]         && { >&2 echo "phys_from_rest must be defined!"; exit 1; }
 [[ -z "$config" ]]                 && { >&2 echo "config must be defined!"; exit 1; }
 [[ -z "$em_aerosol_scn_mode" ]]    && { >&2 echo "em_aerosol_scn_mode must be defined!"; exit 1; }
 [[ -z "$conc_ozone_scn_mode" ]]    && { >&2 echo "conc_ozone_scn_mode must be defined!"; exit 1; }
@@ -185,7 +185,7 @@ EOF
       continue
    fi
 
-   if [ ${job_start_year} == ${run_start_year} ] ; then
+   if [ "${phys_from_rest}" == ".true." ] ; then
       # doing a PHYSICS cold start - need to add more fields to the input "analysis file"
       incmcdate=$(r.date ${refdatetime0})
       oucmcdate=$(r.date ${modeldatetime0})

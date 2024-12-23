@@ -55,6 +55,7 @@ module agcm_types_mod
    logical :: switch_shallow_convection !< Switch to turn on/off shallow convection
    logical :: fine_dust_sed !< Switch to turn on fine dust sedimentation in xtsink3.F90 
    logical :: switch_gwd_sponge !< Switch to turn on zonal momentum sponge for gravity wave drag scheme
+   logical :: phys_init_mode !< If true, the Physics runs in initialization mode (no restart)
 
 ! Character string indicating the choice of non-orographic gravity-wave drag
 ! scheme. Presently the three options are SCINOCCA, HINES and MEDKLA (Medvedev-
@@ -399,6 +400,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   logical :: switch_shallow_convection = .true. ! Switch to turn on/off shallow convection (default is true)
   logical :: fine_dust_sed = .false.       ! Default is .false., only calculate sedimentation for coarse dust
   logical :: switch_gwd_sponge = .true.    ! Default is .true. as it was needed in spectral model (open to debate whether GEM requires maybe .false.)
+  logical :: phys_init_mode = .false.      ! If true, the Physics runs in initialization mode (no restart)
 
   logical :: use_gem = .false.
 
@@ -423,7 +425,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
     gas_chem, scheme_nogwd, scheme_rad, rad_flux_nstrm, with_2022_emissions, &
     envelop, relax_lake, cslm_mod, use_gem, scheme_min_background_vrtdf, aeromxdata_resoln, &
     scheme_deep_conv, switch_shallow_convection, switch_rt_column_sample, fine_dust_sed, &
-    pam_step_factor, switch_gwd_sponge
+    pam_step_factor, switch_gwd_sponge, phys_init_mode
 
   rewind(nml_unit)
   read(nml_unit, nml=phys_options)
@@ -479,6 +481,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   self%switch_shallow_convection = switch_shallow_convection
   self%fine_dust_sed = fine_dust_sed
   self%switch_gwd_sponge = switch_gwd_sponge
+  self%phys_init_mode = phys_init_mode
   !
   ! * Consistency check for annual cycle CO2 in lowest level CPP directive.
   !

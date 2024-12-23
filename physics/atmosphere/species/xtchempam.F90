@@ -3,7 +3,8 @@ subroutine xtchempam(xrow,th,qv, &
                            sfrc,ohrow,h2o2row,o3row,no3row,lsvchem, &
                            dox4row,doxdrow,noxdrow,zclf,zmratep,zfsnow, &
                            zfrain,zmlwc,zfevap,clrfr,clrfs,zfsubl,atau, &
-                           kount,ztmst,ntrac,ilg,il1,il2,ilev,lev)
+                           kount,ztmst,ntrac,ilg,il1,il2,ilev,lev, &
+                           phys_init_mode)
   use phys_consts, only : grav, rgas, rgasv
   use tracers_info_mod, only: modl_tracers, iso2, idms, ihpo, iaindt, ntracp
   implicit none
@@ -15,6 +16,7 @@ subroutine xtchempam(xrow,th,qv, &
   integer, intent(in) :: lev
   integer, intent(in) :: ntrac
   logical, intent(in) :: lsvchem
+  logical, intent(in) :: phys_init_mode
   real, intent(in) :: ztmst
   !
   real, dimension(ilg,ilev,ntrac), intent(inout) :: xrow !<
@@ -250,7 +252,7 @@ subroutine xtchempam(xrow,th,qv, &
   doxdrow = 0.0
   noxdrow = 0.0
   !
-  if (kount < 2) return
+  if (kount < 2 .and. phys_init_mode) return
   !
   do jk=1,ilev
     do il=il1,il2

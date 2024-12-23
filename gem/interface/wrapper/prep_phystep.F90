@@ -5,7 +5,7 @@
 !
 
  subroutine prep_phystep(F_stepcount, F_dt, inputobj, nbvar_input)
-   use phy_options,       only: jdateo, run_start_s, cplocn_l, phy_fst_restart_l
+   use phy_options,       only: jdateo, cplocn_l, phy_fst_restart_l
    use msizes,            only: lndcvrmod
    use ctem_time,         only: c_clim_time, month, lndcvryr2
    use intervals
@@ -14,7 +14,7 @@
                                 ktotal, incd, ifdiff, newrun, gmt, kount, mid_month_days
    use phys_consts,       only: daylnt
    use agcm_phys_init_mod, only: phys_curr_step_init
-   use mu_jdate_mod,      only: jdate_to_cmc, jdate_to_print, jdate_day_of_year, jdate_from_print
+   use mu_jdate_mod,      only: jdate_to_cmc, jdate_to_print, jdate_day_of_year
    use inputio_mod,       only: inputio_t, inputio_add, inputio_nbvar
    use phy_status,        only: phy_run_ctrl, PHY_OK
    use mpi_info_mod,      only: mynode
@@ -27,8 +27,9 @@
    type(inputio_t), intent(inout) :: inputobj
    integer(kind=4), intent(inout) :: nbvar_input
 
-   integer(kind=8) :: jdatev, jdate_init
+   integer(kind=8) :: jdatev
    character(len=15) :: datetime_s  ! Current date.time (YYYYMMDD.HHMMSS)
+   character(len=8) :: datetime2_s  ! Current date.time (YYYYMMDDHHMM)
    logical, save:: first_call_L = .true.
    real :: co2_mmr_lowlev
    real*8, parameter :: hid = 24.0d0
@@ -36,6 +37,7 @@
    integer :: ii
    integer :: istat
    integer :: iyear
+   integer :: idatetime
    integer, dimension(12), parameter :: lmd = [32, 60, 91,121,152,182,213,244,274,305,335,1]
 
    character(len=128) :: incfg_S, freq_S
@@ -87,8 +89,7 @@
 
    if (first_call_L) then
     ! Set the initial physics step count
-      jdate_init = jdate_from_print(run_start_s)
-      kstart = (jdatev - jdate_init) / nint(delt)
+      kstart = F_stepcount
       kount = kstart
       if (mynode == 0) write (*, *) 'Initial physics step count = ', kount
 
@@ -218,6 +219,9 @@
    !* Section 4: Generate random seeds for Radiative transfer
    !---------------------------------------------------------------
    !
+   datetime2_s = datetime_s(5:8) // datetime_s(10:13)
+   read(datetime2_s(1:8), '(I8)') idatetime
+   idatetime = idatetime + iyear
    call generate_random_seed(kount)
    !
    !---------------------------------------------------------------

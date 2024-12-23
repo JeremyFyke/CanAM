@@ -9,7 +9,7 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
                      wdl4,wdl6,dox4row,doxdrow,noxdrow,depb,lsvchem, &
                      zclf,zmratep,zfsnow,zfrain,zmlwc,zfevap, &
                      clrfr,clrfs,zfsubl,kount,ztmst, &
-                     ntrac,ilg,il1,il2,ilev,lev, &
+                     ntrac,ilg,il1,il2,ilev,lev, phys_init_mode, &
   ! Additional optional variable required by gas-phase chemistry
                      wflxrow, switch_gas_chem)
   !
@@ -44,6 +44,7 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   logical, intent(in) :: lsvchem  !< Switch to save extra chemistry diagnostics \f$[unitless]\f$
   logical, intent(in) :: switch_gas_chem !< Switch for gas-phase chemistry \f$[unitless]\f$
+  logical, intent(in) :: phys_init_mode  !< True for a Physics initialization run \f$[unitless]\f$
   real, intent(in) :: ztmst
   real, intent(inout), dimension(ilg,ilev,ntrac) :: xrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev,ntrac) :: sfrc !< Variable description\f$[units]\f$
@@ -267,7 +268,7 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
 
   if (switch_gas_chem) wflxrow = 0.0
   !
-  if (kount < 2) return
+  if (kount < 2 .and. phys_init_mode) return
   !
   !    constants
   !
@@ -346,7 +347,7 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
       agthpo(il,jk) = zzh2o2(il,jk) * 1.e+06 * 32.06e-03 &
                       / (6.022045e+23 * zrho0(il,jk))
       !
-      if (kount == 2) xrow(il,jk,ihpo) = agthpo(il,jk)
+      if (kount == 2 .and. phys_init_mode) xrow(il,jk,ihpo) = agthpo(il,jk)
       xrow(il,jk,ihpo) = xrow(il,jk,ihpo) - min (ztmst/ytau, one) &
                          * (xrow(il,jk,ihpo) - agthpo(il,jk) )
       !

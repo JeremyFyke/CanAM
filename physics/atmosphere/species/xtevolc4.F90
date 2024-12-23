@@ -5,7 +5,7 @@
 !
 subroutine xtevolc4(xemis, pressg, dshj, zf, &
                     escvrow, ehcvrow, esevrow, ehevrow, esvcrow, &
-                    esverow, dsu, psuef, iso2, lsvchem, lpam, &
+                    esverow, dsu, iso2, lsvchem, lpam, &
                     ilg, il1, il2, ilev, ntrac, ztmst)
   use phys_consts, only : grav
   implicit none
@@ -17,7 +17,6 @@ subroutine xtevolc4(xemis, pressg, dshj, zf, &
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   logical, intent(in) :: lpam  !< Switch to use PAM aerosol scheme \f$[unitless]\f$
   logical, intent(in) :: lsvchem  !< Switch to save extra chemistry diagnostics \f$[unitless]\f$
-  real, intent(in) :: psuef
   real, intent(in) :: ztmst
   !
   !     * i/o fields.

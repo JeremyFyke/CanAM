@@ -428,7 +428,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     ! Although drnrot is passed in, it isn't used. In class_ctem, drnrot is gathered
     ! to drngat but overwritten with ap_drngat (set in PHYS_PARM). 
     ! Here, drnrot is set to ap_drngat so that it will be gathered correctly by CLASSIC.
-    clr%drnrot  = 1.0 !ap_drngat                     !< real, dimension(:,:) : 
+    clr%drnrot  = 1.0 !ap_drngat                                 !< real, dimension(:,:) :
   
     clr%farerot(il1:il2,1:ntld)  = pa%farerot(il1:il2,1:ntld)    !< real, dimension(:,:) : fractional coverage of mosaic tile on modelled area 
   
@@ -829,14 +829,18 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       pa%bcsnrot(il1:il2,m) = clr%bcsnrow(il1:il2)
     end do
 
-    pa%emisrot(il1:il2,1:ntld) = clr%emisrot(il1:il2,1:ntld)
     cdmrot(il1:il2,1:ntld)     = clr%cdmrot (il1:il2,1:ntld)  
     qgrot(il1:il2,1:ntld)      = clr%qgrot  (il1:il2,1:ntld)  
     pa%hfsrot(il1:il2,1:ntld)  = clr%hfsrot (il1:il2,1:ntld)  
     pa%qfsrot(il1:il2,1:ntld)  = clr%qfsrot (il1:il2,1:ntld)  
     pa%fnrot(il1:il2,1:ntld)   = clr%fsnorot(il1:il2,1:ntld)
     pa%actLyrThisYrROT(il1:il2,:) = clr%actLyrThisYrROT(il1:il2, :)
-  
+    do k=1,nml
+       ilk = ilmos(k)
+       jlk = jlmos(k)
+       pa%emisrot(ilk,jlk) = clg%emisgat(k)
+    end do
+
     ! Variables scattered out from CTEM.
   
     pa%rmatcrot   = vrot%rmatc 

@@ -93,7 +93,7 @@ subroutine phystepinit(phys_arrays, ni, trnch)
   do i = 1, ni
      flno(i) = phys_arrays%flndrow(i) + phys_arrays%flkrrow(i) + phys_arrays%flkurow(i)
   end do
-  
+
   ! We're currently not using the randel ozone climatology
   ! i.e. ioztyp /= 4 .and. iozchem == 0)
   phys_arrays%o3crol = 0.0
@@ -555,7 +555,7 @@ subroutine phystepinit(phys_arrays, ni, trnch)
         phys_arrays%zdetrow(i, 1:ilev) = 0.0
      enddo
 
-     phys_arrays%sfrcrol(:, :, :) = 1.0
+     phys_arrays%sfrcrol(1:ni, 1:ilev, 1:ntrac) = 1.0
   !
   !     * initialize angle to due e-w for gwd launching to zero for agcm.
   !     * this will **not** be true for rcm wrapper !
@@ -569,6 +569,8 @@ subroutine phystepinit(phys_arrays, ni, trnch)
   !
         phys_arrays%kthrol(:) = diag_options%radforce_trop_idx
      end if
+
+     if (options%use_tke) phys_arrays%xlmrot(:, :, :) = 0.0
 
   end if !kount
 

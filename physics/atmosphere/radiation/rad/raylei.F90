@@ -27,7 +27,7 @@ subroutine raylei (taur, ib, dp, il1, il2, ilg, lay)
   integer :: ibm1
   integer :: k
   real, dimension(3), parameter :: ri = &   !<extinction coefficient \f$[cm^2/gram]\f$
-                                        [1.649498e-05, 1.7997e-06, 0.13586e-06]
+                                         [.16305e-04, .17997e-05, .13586e-06]
   !=======================================================================
   !
   ibm1 = ib - 1

@@ -31,7 +31,8 @@ module agcm_phys_init_mod
   ! an underscore appended to the name.
   use classicParams,     only : ican_ => ican, icc, l2max_ => l2max, icp1, iccp1, iccp2, &
                                 ignd_ => ignd, nlat, nmos, ilg_ => ilg, nbs_ => nbs, &
-                                albdif_lut, albdir_lut, trandif_lut, trandir_lut
+                                albdif_lut, albdir_lut, trandif_lut, trandir_lut, &
+                                use_tke_ => use_tke
 
   implicit none
 
@@ -297,6 +298,7 @@ module agcm_phys_init_mod
      trandif_lut(:,:,:,:,:,:) = trandif(:,:,:,:,:,:)
      trandir_lut(:,:,:,:,:,:) = trandir(:,:,:,:,:,:)
      
+     use_tke_ = phys_options%use_tke
   end if
 
   return

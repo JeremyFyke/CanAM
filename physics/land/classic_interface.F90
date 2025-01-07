@@ -32,6 +32,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   ! FLAG: gas-phase chemistry routine (vdep2) NOT called/supported yet ...
   !
   use agcm_types_mod,  only: phys_arrays_type
+  use agcm_types_mod,  only: phys_options
 
   use psizes_19
   use phys_parm_defs,  only : ap_drngat
@@ -782,7 +783,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     !***********************************************************************
   
     call main_core_driver(clg, clr, vrot, vgat, ctem_tile, tracer, &
-                          il2,nml,nday,ncount,iday,lastDOY,leapnow,N)
+                          il2,nml,nday,ncount,iday,lastDOY,leapnow,N, phys_options%use_tke)
 
     ! =================================================================================
     ! Assign CanAM variables to equivalent CLASSIC variables.

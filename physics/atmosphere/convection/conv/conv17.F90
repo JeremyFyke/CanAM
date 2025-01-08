@@ -1340,14 +1340,14 @@ end if
         do il = 1,ilgg
           dsdtmin = - (afs * (t(ishall(il),l) &
                     + dsfdt(ishall(il),l) * ztmst))/ztmst
-          if (dsdt(il,l) < dsdtmin) then
+          if (dsdt(il,l) < dsdtmin .and. dsdt(il,l) /= 0.0) then
             acort = - (afs * (t(ishall(il),l) &
                     + dsfdt(ishall(il),l) * ztmst))/(dsdt(il,l) * ztmst)
             acor(il) = max(min(acor(il),acort),zero)
           end if
           dqdtmin = - (afs * (q(ishall(il),l) &
                     + dqfdt(ishall(il),l) * ztmst))/ztmst
-          if (dqdt(il,l) < dqdtmin) then
+          if (dqdt(il,l) < dqdtmin .and. dqdt(il,l) /= 0.0) then
             acort = - (afs * (q(ishall(il),l) &
                     + dqfdt(ishall(il),l) * ztmst))/(dqdt(il,l) * ztmst)
             acor(il) = max(min(acor(il),acort),zero)

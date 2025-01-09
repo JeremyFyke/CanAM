@@ -7,7 +7,8 @@ subroutine strandngh5 (tran, gwgh, atten, taua, tauoma, taucs, tauomc, &
                        cld, rmu, dp, o3, q, co2, ch4, o2, ib, ig,      &
                        inpt, dip, dt, cut, il1, il2, ilg, lay, lev)
   !
-  !     * JUN 18,2021 - J.LI      FOR NEW CKD
+  !     * jun 18,2024 - j.li      add ch4 in band 3.
+  !     * jun 18,2021 - j.li      for new ckd
   !     * jun 02,2015 - m.lazare/ new version for gcm19:
   !     *               j.cole:   - add tiled radiation calculations
   !     *                           (ie "trant")
@@ -34,7 +35,7 @@ subroutine strandngh5 (tran, gwgh, atten, taua, tauoma, taucs, tauomc, &
   !----------------------------------------------------------------------
   use ckdsw5, only: gws1gh, cs1o3gh, cs1o2gh3,  &
                     gws2gh, cs2o2gh,  &
-                    gws3gh, cs3h2ogh, cs3co2gh, &
+                    gws3gh, cs3h2ogh, cs3co2gh, cs3ch4gh, &
                     gws4gh, cs4h2ogh, cs4ch4gh, cs4co2gh
   implicit none
   real, intent(in)    :: cut
@@ -83,12 +84,11 @@ subroutine strandngh5 (tran, gwgh, atten, taua, tauoma, taucs, tauomc, &
   integer :: im
   integer :: k
   integer :: kp1
-  integer :: igm
+  integer :: initaug
   !
   !     * internal work array.
   !
   real, dimension(ilg,lay) :: taug
-  integer, parameter :: initaug = 2
   real, pointer, dimension(:, :) :: coeff1, coeff2, coeff3
   !
   !=======================================================================
@@ -133,6 +133,7 @@ subroutine strandngh5 (tran, gwgh, atten, taua, tauoma, taucs, tauomc, &
     !     and o3.
     !----------------------------------------------------------------------
     !
+    initaug = 2
     coeff1 => cs2o2gh (:, :, ig)
     call tline1a (taug, coeff1, o2, dp, dip, dt, inpt, initaug, il1, il2, ilg, lay) 
     !
@@ -145,11 +146,17 @@ subroutine strandngh5 (tran, gwgh, atten, taua, tauoma, taucs, tauomc, &
     !     co2.
     !----------------------------------------------------------------------
     !
+    initaug = 2
     coeff1 => cs3h2ogh(:, :, ig)
     coeff2 => cs3co2gh(:, :, ig)
     call tline2a (taug, coeff1, coeff2, q, co2, dp, dip, dt, inpt, initaug, &
                   il1, il2, ilg, lay)
     !
+    if (ig <=3) then
+      initaug = 1
+      coeff1 => cs3ch4gh(:, :, ig)
+      call tline1a (taug, coeff1, ch4, dp, dip, dt, inpt, initaug, il1, il2, ilg, lay)
+    endif
     gwgh =  gws3gh(ig)
     !
   else if (ib == 4) then
@@ -159,19 +166,11 @@ subroutine strandngh5 (tran, gwgh, atten, taua, tauoma, taucs, tauomc, &
     !     and ch4.
     !----------------------------------------------------------------------
     !
-    if(ig <= 5) then
-      coeff1 => cs4h2ogh(:, :, ig)
-      coeff2 => cs4ch4gh(:, :, ig)
-      call tline2a (taug, coeff1, coeff2, q, ch4, dp, dip, dt, inpt, initaug, &
-                    il1, il2, ilg, lay)
-    else            
-      igm = ig - 5
-      coeff1 => cs4h2ogh(:, :, ig)
-      coeff2 => cs4ch4gh(:, :, ig)      
-      coeff3 => cs4co2gh(:, :, igm)
-      call tline3a(taug, coeff1, coeff2, coeff3, q, ch4, co2, dp, dip, dt, &
-                   inpt, il1, il2, ilg, lay)
-    end if
+    coeff1 => cs4h2ogh(:, :, ig)
+    coeff2 => cs4ch4gh(:, :, ig)      
+    coeff3 => cs4co2gh(:, :, ig)
+    call tline3a(taug, coeff1, coeff2, coeff3, q, ch4, co2, dp, dip, dt, &
+                 inpt, il1, il2, ilg, lay)
     !
     gwgh =  gws4gh(ig)
     !

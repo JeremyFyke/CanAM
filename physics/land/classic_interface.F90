@@ -401,6 +401,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     clr%rhosrot(il1:il2,1:ntld) = pa%rhonrot(il1:il2,1:ntld)      !< real, dimension(:,:) : 
     clr%scanrot = pa%wvfrot                                       !< real, dimension(:,:) : 
     clr%snorot(il1:il2,1:ntld)  = pa%snorot(il1:il2,1:ntld)       !< real, dimension(:,:) : 
+    clr%maxsnorot(il1:il2,1:ntld)  = pa%smmxrot(il1:il2,1:ntld)     !< real, dimension(:,:) :
     clr%tacrot  = pa%tavrot                                       !< real, dimension(:,:) : 
     clr%tbasrot = pa%tbasrot                                      !< real, dimension(:,:) : 
     clr%tcanrot = pa%tvrot                                        !< real, dimension(:,:) : 
@@ -686,6 +687,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     do m=1,ntld
       vrot%popdin (il1:il2,m) = pa%popdrow(il1:il2)  !< population density \f$(people / km^2)\f$
       vrot%co2conc(il1:il2,m) = co2row(il1:il2)      !< atmospheric CO2 concentration in ppm
+      clr%stddevTopographyrot(il1:il2,m) = pa%envrow(il1:il2) !< standard deviation of subgrid topography
     end do
 
     ! Fraction of diffused radiation
@@ -723,6 +725,10 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     ! Note: Input PFT fractions are now yearly instead of monthly.
 
     if ( kount == kstart ) then
+      !Ensure in the first time step, fn > 0. where sno > 0. in the restart file
+      where(pa%snorot(il1:il2,:) > 0.0 .and. pa%fnrot(il1:il2,:) < 1.E-5) &
+      pa%fnrot(il1:il2,:) = MAX(0.,MIN(1.,TANH(0.1 * pa%snorot(il1:il2,:) / delt)))
+
       ! Ensure that all PFT fractions are zero for surface rock/glacier.
       veg_mask = 1.0
       where(pa%sandrot(il1:il2,:,1) < -2.5) veg_mask(il1:il2,:) = 0.0
@@ -819,6 +825,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     pa%tnrot(il1:il2,1:ntld)   = clr%tsnorot(il1:il2,1:ntld) 
     pa%rhonrot(il1:il2,1:ntld) = clr%rhosrot(il1:il2,1:ntld) 
     pa%snorot(il1:il2,1:ntld)  = clr%snorot (il1:il2,1:ntld) 
+    pa%smmxrot(il1:il2,1:ntld) = clr%maxsnorot(il1:il2,1:ntld)
     pa%gtrot(il1:il2,1:ntld)   = clr%gtrot  (il1:il2,1:ntld)
     pa%wsnorot(il1:il2,1:ntld) = clr%wsnorot(il1:il2,1:ntld) 
     pa%refrot(il1:il2,1:ntld)  = clr%refrot (il1:il2,1:ntld) 
@@ -1109,6 +1116,8 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       pa%maxAnnualActLyrrow=0.
       pa%vmaxrow=0.
       pa%smfcrow=0.
+      pa%nfleachrow=0.
+      pa%nfvolrow=0.
 
       do k=1,nml
       !
@@ -1148,6 +1157,9 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
         pa%cfnrrow(ilk)=pa%cfnrrow(ilk)+vgat%npproot(k)*fracland(k)*savectm ! Root NPP flux
 
         pa%maxAnnualActLyrrow(ilk)=pa%maxAnnualActLyrrow(ilk)+clg%maxAnnualActLyrGAT(k)*fracland(k)*savectm
+        pa%nfleachrow(ilk)=pa%nfleachrow(ilk)+vgat%fNleach(k)*fracland(k)*savectm
+        pa%nfvolrow(ilk)=pa%nfvolrow(ilk)+vgat%fNVol(k)*fracland(k)*savectm
+
         do l=1,ictem
           pa%vmaxrow(ilk)=pa%vmaxrow(ilk)+vgat%vcmax0(k,l)*fracland(k)*savectm*vgat%fcancmx(k,l)
           pa%smfcrow(ilk)=pa%smfcrow(ilk)+vgat%avesmfunc(k,l)*fracland(k)*savectm*vgat%fcancmx(k,l)

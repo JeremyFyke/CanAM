@@ -651,8 +651,9 @@ IF_BLOCK_END
   MKARR1DN(flgnrow,          flgnpak,              ILG                   , FLGN, Net longwave flux across snow surface [W/m2]                                           ,  p, 0, 0, )
   MKARR1DN(flgvrow,          flgvpak,              ILG                   , FLGV, Net longwave flux into vegetation [W/m2]                                               ,  p, 0, 0, )
   MKARR1DN(fnlarow,          fnlapak,              ILG                   , FNLA, Snow fraction over land portion of land tiles [dimensionless]                          ,  p, 0, 0, )
-  MKARR1DN(fnrow,            fnpak,                ILG                   ,   FN, Snow fraction aggregated over all tiles [fraction]                                     ,  p, 0, 0, )
-  MKARR2DN(fnrot,            fnpat,                ILG,IM                ,  FNT, Tiled snow fraction [dimensionless]                                                    ,  p, 0, 0, )
+  MKARR1DN(fnrow,            fnpak,                ILG                   , FN, Snow fraction aggregated over all tiles [fraction]                                     ,  p, 0, 0, )
+  MKARR2DN(fnrot,            fnpat,                ILG,IM                , FNT, Tiled snow fraction [dimensionless]                                                    ,  p, 0, 0, )
+  MKARR2DN(smmxrot,          smmxpat,              ILG,IM                , SMMX, Tiled effective maximum snow mass used in recession curve [Kg/m2]                      ,  p, 0, 0, )
   MKARR1DN(fsggrow,          fsggpak,              ILG                   , FSGG, Net shortwave flux across soil surface [W/m2]                                          ,  p, 0, 0, )
   MKARR1DN(fsgnrow,          fsgnpak,              ILG                   , FSGN, Net shortwave flux across snow surface [W/m2]                                          ,  p, 0, 0, )
   MKARR1DN(fsgvrow,          fsgvpak,              ILG                   , FSGV, Net shortwave flux into vegetation [W/m2]                                              ,  p, 0, 0, )
@@ -978,6 +979,8 @@ IF_BLOCK_END
   MKARR1DN(maxAnnualActLyrrow, maxAnnualActLyrpak, ILG                   , MALD, Max annual active layer depth in an efold sense  [m]                                   ,  p, 0, 0, )
   MKARR1DN(vmaxrow,          vmaxpak,              ILG                   , VMAX, VCMAX  [mol co2/m2/s]                                                                  ,  p, 0, 0, )
   MKARR1DN(smfcrow,          smfcpak,              ILG                   , SMFC, Soil moisture scalar on photosyntehsis [unitless]                                      ,  p, 0, 0, )
+  MKARR1DN(nfleachrow,       nfleachpak,           ILG                   , NFLH, Nitrogen leaching  [kgN/m2/s]                                                          ,  p, 0, 0, )
+  MKARR1DN(nfvolrow,         nfvolpak,             ILG                   , NFVO, Nitrogen volatilization  [kgN/m2/s]                                                    ,  p, 0, 0, )
 !
 ! instantaneous output (used for subdaily output)
 !

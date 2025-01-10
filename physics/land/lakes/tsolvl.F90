@@ -8,7 +8,7 @@ subroutine tsolvl(tlak,t0,tslk,lkiceh,klak,glak,q0sat, &
                   qswin,qlwin,csz,ta,qa,va,pres,rhoair,cdh, &
                   gzerol,qtransl,htcl,fls,fice,albw,albi, &
                   cq1a,cq1b,cq2a,cq2b,cq3a,cq3b, &
-                  cq1bi,cq2bi,cq3bi,g0,dzlkvar, &
+                  cq1bi,cq2bi,cq3bi,g0,dzlkvar1, &
                   nlakmax,ilg,il1,il2,skin_inc,relax_lake,cslm_mod, &
                   flgla,hfsla,hevla,qsurfla,llak)
   !======================================================================
@@ -35,11 +35,16 @@ subroutine tsolvl(tlak,t0,tslk,lkiceh,klak,glak,q0sat, &
                      delskin, delzlk, hcpw, hcpice, sphair, rhow, rhoice, emsw
   !
   implicit none
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: relax_lake !< nudge/bias correction flag (1,2) \f$[unitless]\f$
+  logical, intent(in) :: cslm_mod !< modified/standard cslm (.true. or .false.) \f$[unitless]\f$
   !
   ! ----* global lake variables *---------------------------------------
   !
   integer, intent(in) :: nlakmax
-  real, intent(in),dimension(nlakmax)  :: dzlkvar !< variable depth of lake levels \f$[m]\f$
+  real, intent(in) :: dzlkvar1 !< Depth of first lake level \f$[m]\f$
   real, intent(inout),dimension(ilg) :: t0 !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: tslk !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: lkiceh !< Variable description\f$[units]\f$
@@ -91,11 +96,6 @@ subroutine tsolvl(tlak,t0,tslk,lkiceh,klak,glak,q0sat, &
   real, intent(in),dimension(ilg) :: cq2bi !< Variable description\f$[units]\f$
   real, intent(in),dimension(ilg) :: cq3bi !< Variable description\f$[units]\f$
   real, intent(in),dimension(ilg) :: llak !< Variable description\f$[units]\f$
-  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: relax_lake !< nudge/bias correction flag (1,2) \f$[unitless]\f$
-  logical, intent(in) :: cslm_mod !< modified/standard cslm (.true. or .false.) \f$[unitless]\f$
 
   !
   ! ----* internal arrays *----------------------------------------------
@@ -150,8 +150,7 @@ subroutine tsolvl(tlak,t0,tslk,lkiceh,klak,glak,q0sat, &
   !
   ! ----* local parameter definitions *-------------------------------
   !
-!!$  dz = delzlk
-  dz = dzlkvar(1)
+  dz = dzlkvar1
   ds = delskin
   rhoiw = rhoice/rhow
   !----------------------------------------------------------------------

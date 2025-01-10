@@ -794,13 +794,15 @@ module restart_mod
     ibuf(3) = nc4to8("LDMX")
     call rpkphs4(lu,ldmxpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
     ! limit the mixed layer depth to lake depth on second last level when using variable levels.  Only important whan starting from a 200 run
-    if (phys_options%laklvar == 1) then
-       ldmxpak(i) = min(ldmxpak(i),0.5*2**(nlklm-2))
+    if (phys_options%reduced_lake_levels) then
+       do i = 1, ip0j
+          ldmxpak(i) = min(ldmxpak(i),0.5*2**(nlklm-2))
+       end do
     end if
 
     ibuf(3) = nc4to8("LZIC")
     call rpkphs4(lu,lzicpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-    if (phys_options%laklvar == 1) then
+    if (phys_options%reduced_lake_levels) then
        do i=1,ip0j
           lzicpak(i)=min(0.5*2**(nlklm-1),lzicpak(i)) ! limit ice depth to maximum nlklm level - important when starting varibale lake levels from 200 level lakes
        end do
@@ -823,7 +825,7 @@ module restart_mod
        ibuf(3) = nc4to8("NLKL")
        call rpkphs4(lu,nlklpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
        ! overwrite nlklpak - only important when restarting from 200 restart for a variable level run
-       if (phys_options%laklvar == 1) then
+       if (phys_options%reduced_lake_levels) then
           do i=1,ip0j
              hlakmax=min(0.5*2**(nlklm-1),hlakpak(i)) ! limit lake depth to maximum nlklm level 
              nlklpak(i) = real(nint(log(hlakmax)/log(2.))+2) ! closest level index defined from levels 0.5*2**(nlkpak-1)

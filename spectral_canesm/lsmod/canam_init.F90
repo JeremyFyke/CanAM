@@ -215,7 +215,7 @@
         !
         do i = 1,lonsl * ilat
           if (flkupak(i) /= 0.) then
-             if(phys_options%laklvar == 1) then
+             if(phys_options%reduced_lake_levels) then
                 hlakmax=min(0.5*2**(nlklm-1),hlakpak(i)) ! limit lake depth to maximum nlklm level 
                 nlklpak(i) = real(nint(log(hlakmax)/log(2.))+2) ! closest level index defined from levels 0.5*2**(nlkpak-1)
                 ldmxpak(i) = 0.5 * nint(nlklpak(i)) - 1 ! leave initial mix layer depth at half the levels

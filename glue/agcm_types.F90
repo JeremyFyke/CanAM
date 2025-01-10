@@ -18,7 +18,6 @@ module agcm_types_mod
    integer :: pam_step_factor !< Factor of model time-step at which PAM is run
    integer :: ilaun
    integer :: relax_lake
-   integer :: laklvar
    integer :: rad_flux_nstrm  !< RT flux approximation type; => 0 (Default) Legacy method; => 2 for 2-stream approximation; => 4 for 4-stream approximation.
    logical :: switch_rt_column_sample !< Switch between how subcolumns are sampled (true = common, false = separate for solar and thermal) \f$[unitless]\f$
    logical :: carbon
@@ -51,6 +50,7 @@ module agcm_types_mod
    logical :: zero_thermal_source !< Switch to control if the thermal sources in thermal radiative transfer \f$[unitless]\f$
    logical :: gas_chem !< Switch to run with trace gas chemistry \f$[T,F]\f$
    logical :: cslm_mod
+   logical :: reduced_lake_levels
    logical :: with_2022_emissions !< Use 2022 updated non-transient aerosol emission file
    logical :: use_gem
    logical :: switch_shallow_convection !< Switch to turn on/off shallow convection
@@ -283,7 +283,7 @@ module agcm_types_mod
 subroutine initialize_phys_dims( self, nml_unit, mynode )
   use psizes_19, only : ntld, ntlk, ntwt, levoz, levox, ioxtyp, ioztyp, &
                         initpool, lndcvrmod, lndcvr_offset, &
-                        im, levsa, nxloc, ntlkd, &
+                        im, levsa, nxloc, ntlkd, nlklm, nlklm_10, nlklm_200, &
                         ignd, delz, zbot, ignd_3, delz_3, zbot_3, ignd_20, delz_20, zbot_20
   implicit none
 
@@ -333,6 +333,12 @@ subroutine initialize_phys_dims( self, nml_unit, mynode )
 
   self%im = im
 
+  if (phys_options%reduced_lake_levels) then
+     nlklm = nlklm_10
+  else
+     nlklm = nlklm_200
+  end if
+
   ! Configuration dependent model sizes and checks
   if (phys_options%explvol) levsa = 70
   self%levsa = levsa
@@ -366,7 +372,6 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   integer :: ilaun = 0
   integer :: relax_lake = 0
   integer :: rad_flux_nstrm = 4 ! 4-stream flux approximation for radiative scheme. Other options are '0' and '2'
-  integer :: laklvar = 0
   logical :: switch_rt_column_sample =.true.
   logical :: carbon = .false.
   logical :: envelop = .true.
@@ -398,6 +403,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   logical :: gas_chem = .false.            ! Default is .false., do not run gas chemistry
   logical :: use_tke = .true.              ! Default is .true., to use tke
   logical :: cslm_mod = .true.
+  logical :: reduced_lake_levels = .false.
   logical :: with_2022_emissions = .true.  ! Use 2022 updated non-transient aerosol emission file
   logical :: switch_shallow_convection = .true. ! Switch to turn on/off shallow convection (default is true)
   logical :: fine_dust_sed = .false.       ! Default is .false., only calculate sedimentation for coarse dust
@@ -426,7 +432,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
     gas_chem, scheme_nogwd, scheme_rad, rad_flux_nstrm, with_2022_emissions, &
     envelop, relax_lake, cslm_mod, use_gem, scheme_min_background_vrtdf, aeromxdata_resoln, &
     scheme_deep_conv, switch_shallow_convection, switch_rt_column_sample, fine_dust_sed, &
-    switch_new_lltrans, pam_step_factor, laklvar
+    switch_new_lltrans, pam_step_factor, reduced_lake_levels
 
   rewind(nml_unit)
   read(nml_unit, nml=phys_options)
@@ -446,7 +452,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   self%cslm = cslm
   self%relax_lake = relax_lake
   self%cslm_mod = cslm_mod
-  self%laklvar = laklvar
+  self%reduced_lake_levels = reduced_lake_levels
   self%transient_aerosol_emissions = transient_aerosol_emissions
   self%emists = emists
   self%explvol = explvol

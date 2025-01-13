@@ -416,7 +416,7 @@ function monthly_gsdir {
   for dd in $(seq ${firstday} ${lastday}); do
     day=$(printf "%03d" ${dd})
     cd ${workdir}/daily_convert_${day}/gs${day}
-    for var in [[:upper:]]*; do
+    for var in [[:upper:]]* 3H*; do
       cat ${var} >> ${workdir}/${gsdir}/${var}
     done
   done

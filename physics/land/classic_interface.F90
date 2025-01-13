@@ -726,8 +726,10 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
 
     if ( kount == kstart ) then
       !Ensure in the first time step, fn > 0. where sno > 0. in the restart file
-      where(pa%snorot(il1:il2,:) > 0.0 .and. pa%fnrot(il1:il2,:) < 1.E-5) &
-      pa%fnrot(il1:il2,:) = MAX(0.,MIN(1.,TANH(0.1 * pa%snorot(il1:il2,:) / delt)))
+      where (clr%snorot(il1:il2,1:ntld) > 0.0 .and. &
+             clr%fsnorot(il1:il2,1:ntld) < 1.E-5) &
+        clr%fsnorot(il1:il2,1:ntld) = max(0., min(1., &
+                                          tanh(0.1 * clr%snorot(il1:il2,1:ntld) / delt)))
 
       ! Ensure that all PFT fractions are zero for surface rock/glacier.
       veg_mask = 1.0

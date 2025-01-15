@@ -136,25 +136,52 @@ subroutine lightning (cape,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
      endif
   enddo
 
-     sum_r      = sum(r(il1:il2))
-     sum_cape   = sum(cape(il1:il2))
-     sum_patlcl = sum(patlcl(il1:il2))
+    ! [CW]: future work, write rnew, plcl, and capx into the restart files, so that the global mean
+    !       and global std of each can be computed on an annual basis for long term trends. For now,  
+    !       use present day values:
+    ! sum_r      = sum(r(il1:il2))
+    ! sum_cape   = sum(cape(il1:il2))
+    ! sum_patlcl = sum(patlcl(il1:il2))
+   !! present day values:
+    sum_r = 0.75
+    sum_cape = 37.
+    sum_patlcl = 900.
 
      ! standardize the input variables, cape, p(lcl), and r (add an 's'):
 
      ! 1. calculate the standard deviations (std):
-     stdcape = stdev((il2-il1+1), cape)
-     stdr = stdev((il2-il1+1), r)
-     stdlcl = stdev((il2-il1+1), patlcl)
+    ! stdcape = stdev((il2-il1+1), cape)
+    ! stdr = stdev((il2-il1+1), r)
+    ! stdlcl = stdev((il2-il1+1), patlcl)
+   !! present day values:
+    stdcape = 74.
+    stdr = 0.25
+    stdlcl = 99.
 
      ! 2. for each variable, subtract off the avg and divide by the std:
      ! Note: a latitude-based scaling factor for cape is included to account for the standardization
-     ! only occurring over lat-bands in the spectral model and not the whole globe.
+     ! only occurring over a subset of the whole globe.
      do i=il1,il2
        lat = radj(i) * 180.0 / pi  ! convert radians to degrees
-       capes(i) = (cape(i) - (sum_cape / (il2-il1+1))) / stdcape * (2*exp(-((abs(lat)-9)**2/(47**2))))
-       lcls(i) = (patlcl(i) - (sum_patlcl / (il2-il1+1))) / stdlcl
-       rs(i) = (r(i) - (sum_r / (il2-il1+1))) / stdr
+       if (stdcape > 0.) then
+       !  capes(i) = (cape(i) - (sum_cape / (il2-il1+1))) / stdcape *(2*exp(-((abs(lat)-9)**2/(47**2))))
+       ! For now, 'sum_' is actually the mean: 
+	 capes(i) = (cape(i) - sum_cape) / stdcape 
+       else
+         capes(i) = 0.0
+       end if
+       if (stdlcl > 0.) then
+        ! lcls(i) = (patlcl(i) - (sum_patlcl / (il2-il1+1))) / stdlcl
+         lcls(i) = (patlcl(i) - sum_patlcl) / stdlcl
+       else
+         lcls(i) = 0
+       end if
+       if (stdr > 0.) then 
+        ! rs(i) = (r(i) - (sum_r / (il2-il1+1))) / stdr
+         rs(i) = (r(i) - sum_r) / stdr
+       else
+         rs(i) = 0
+       end if
      enddo
   
   ! calculate probability of lightning occurence for each model grid box (horizontally) from Etton-Bohm et al (2021).
@@ -180,18 +207,8 @@ subroutine lightning (cape,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
 
 
   ! from total flashrate, set a fraction to cloud-to-ground and the rest cloud-to-cloud.
- ! ! Note, global average c-to-g is 25% with 50% at high-lats and 10% in tropics. To be adjusted with a parameterization later.
- ! do i=il1,il2
- !    lat = radj(i) * 180.0 / pi  ! convert radians to degrees
- !    if (abs(lat) > 55) then
- !       cgfgat(i) = 0.5
- !    else if (abs(lat) < 15) then
- !       cgfgat(i) = 0.1
- !    else
- !       cgfgat(i) = 0.25
- !    endif
- ! enddo
-   ! Testing a linear parameterization of cloud-to-ground fraction
+  ! Note, global average c-to-g is 25% with 50% at high-lats and 10% in tropics. 
+   ! linear parameterization of cloud-to-ground fraction
    do i=il1,il2
      lat = radj(i) * 180.0 / pi  ! convert radians to degrees
      cgfgat(i) = 0.1 + abs(lat) * 0.3/45 ! linear parameterization (0.1 at equator, 0.4 at 45 deg)

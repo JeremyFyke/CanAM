@@ -819,6 +819,63 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     end if
   end do ! loop 150
   lengath = jyes
+
+
+
+   
+  if (switch_lightning) then
+    !! ** Lightning calculated with full arrays **
+    ! first need pressure thickness (dp) for all model columns (not just gathered, dp)
+    do l = 1,ilev
+      do k = il1,il2
+         dpa(k,l) = 0.01 * pressg(k) * del(k,l)
+      end do 
+    end do
+    
+    ! Now I need saturation mixing ratio everywhere (qse), not just gathered (which is qs). 
+    ! Set up calculation as in cldprpc.F90, but using non-gathered arrays:
+    epslim = 0.001
+    do l = 1,ilev
+      do k = il1,il2
+        etmp = esw(t(k,l))
+        estref = p(k,l) * (1. - epslim)/(1. - epslim * eps2)
+        if (etmp < estref) then
+          est(k) = etmp
+        else
+          est(k) = estref
+        end if
+        if (l >= lel(k)) then
+          qse(k,l) = eps1 * est(k)/(p(k,l) - est(k))
+        else
+	  qse(k,l) = q(k,l)
+        end if
+     end do
+    end do
+ 
+    call lightning(capex,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
+                    qh,qse,ilev,ilg,il1,il2,dpa,jt,maxg,msg,du,radj, &
+                    r,rsl,patlcl,pl,switch_gas_chem,phis,pressg)
+    !
+    ! instantaneous lightning fields:
+     do k=il1,il2
+       olitrol(k) = pl(k)       ! lightning occurrence
+       elnirol(k) = elnigat(k)  ! 2-D lightning NOx emissions
+       elcgrol(k) = cgfgat(k)*flshgat(k)           ! cloud-to-ground flash rate
+       elccrol(k) = (1.0 - cgfgat(k))*flshgat(k)   ! cloud-to-cloud flash rate
+       elitrol(k) = flshgat(k)  ! total flash rate
+       plclrol(k) = patlcl(k)   ! pressure at lifting condensation level
+       rrol(k) = r(k)           ! column saturation fraction, r
+       rsrol(k) = rsl(k)        ! standardized r
+     end do
+       !
+     do l = msg + 1,ilev
+       do k=il1,il2
+         emlnrol(k,l) = emlngat(k,l) ! 3D lightning NOx emissions
+       end do
+     end do
+  end if  ! end (switch_lightning) logic
+
+
   if (lengath /= 0) then ! * skip to shallow convection if lengath /= 0
     !
     !     * obtain gathered arrays necessary for ensuing calculations.
@@ -968,57 +1025,6 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
                   delt,ilev,ilg,1,lengath,msg,capelmt)
     end if 
     !
-    !! ** This branch doesn't do the lightning calculation using gathered, but full arrays **
-    ! first need pressure thickness (dp) for all model columns (not just gathered, dp)
-    do l = 1,ilev
-      do k = il1,il2
-         dpa(k,l) = 0.01 * pressg(k) * del(k,l)
-      end do 
-    end do
-    
-    ! Now I need saturation mixing ratio everywhere (qse), not just gathered (which is qs). 
-    ! Set up calculation as in cldprpc.F90, but using non-gathered arrays:
-    epslim = 0.001
-    do l = 1,ilev
-      do k = il1,il2
-         etmp = esw(t(k,l))
-         estref = p(k,l) * (1. - epslim)/(1. - epslim * eps2)
-         if (etmp < estref) then
-          est(k) = etmp
-         else
-           est(k) = estref
-         end if
-         if (l >= lel(k)) then
-	   qse(k,l) = eps1 * est(k)/(p(k,l) - est(k))
-	 else
-	   qse(k,l) = q(k,l)
-	 end if
-      end do
-    end do
-      
-    if (switch_lightning) then
-       call lightning(capex,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
-                      qh,qse,ilev,ilg,il1,il2,dpa,jt,maxg,msg,du,radj, &
-                      r,rsl,patlcl,pl,switch_gas_chem,phis,pressg)
-      !
-      ! instantaneous lightning fields:
-       do k=il1,il2
-         olitrol(k) = pl(k)       ! lightning occurrence
-         elnirol(k) = elnigat(k)  ! 2-D lightning NOx emissions
-         elcgrol(k) = cgfgat(k)*flshgat(k)           ! cloud-to-ground flash rate
-         elccrol(k) = (1.0 - cgfgat(k))*flshgat(k)   ! cloud-to-cloud flash rate
-         elitrol(k) = flshgat(k)  ! total flash rate
-         plclrol(k) = patlcl(k)   ! pressure at lifting condensation level
-         rrol(k) = r(k)           ! column saturation fraction, r
-         rsrol(k) = rsl(k)        ! standardized r
-       end do
-       !
-       do l = msg + 1,ilev
-         do k=il1,il2
-           emlnrol(k,l) = emlngat(k,l) ! 3D lightning NOx emissions
-         end do
-       end do
-    end if
     !
     !     * limit cloud base mass flux to theoretical upper bound.
     !     * no deep is done for pathological :: case where the lifting
@@ -1307,6 +1313,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
       end do
     end if
   !
+  
   if (switch_gas_chem) then
     ! Wet deposition of nitrogen compounds by deep convection in units of
     ! moles/m^2/sec. Assuming gas-phase species in volume mixing ratio.
@@ -1540,7 +1547,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
       end if
     end if
   
-  end if
+  end if  ! [CW] end of (lengath /= 0) logic?
   !
   !    * convert back to specific humidity from mixing ratio.
   !    * take into account any moisture added to ensure positiveness

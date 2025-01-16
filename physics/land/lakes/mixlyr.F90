@@ -7,7 +7,7 @@ subroutine mixlyr(dtemp,q0,nlak,ustar,il1,il2,ilg,nlakmax, &
                   hdpth,tke,delu,fqu,bflx,diss,expw,qstar, &
                   fshear,fentra,hlak,llak,gred,tran, &
                   cq1a,cq1b,cq2a,cq2b,cq3a,cq3b,rhomix, &
-                  lstar,qsens,qevap,lkiceh)
+                  lstar,qsens,qevap,lkiceh,zlak)
   !=======================================================================
   !     * may 30/18 - m.mackay.   remove xit,-1 call due to change in tsolvl.
   !     * feb 3/12  - m.mackay.   suppress buoyancy production under ice
@@ -24,15 +24,32 @@ subroutine mixlyr(dtemp,q0,nlak,ustar,il1,il2,ilg,nlakmax, &
   !     *
   !
   use times_mod, only : delt
-  use hydcon, only : grav, delskin, delzlk, dhmax, dumax, hdpthmin, &
+  use hydcon, only : grav, delskin, dhmax, dumax, hdpthmin, &
                      tkecn, tkecf, tkece, tkecs, tkecl, tkemin, sphw
   !
   implicit none
   !
-  ! ----* global lake variables *---------------------------------------
+  ! ----* input fields *------------------------------------------------
   !
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: nlakmax !< Variable description\f$[units]\f$
   integer, intent(in),dimension(ilg) :: nlak !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: ustar !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: cq1a !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: cq1b !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: cq2a !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: cq2b !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: cq3a !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: cq3b !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: lstar !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: qsens !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: qevap !< Variable description\f$[units]\f$
+  !
+  ! ----* global lake variables *---------------------------------------
+  !
+  real, intent(in),dimension(0:nlakmax) :: zlak !< Variable description\f$[units]\f$
   real, intent(in),dimension(ilg) :: qstar !< Variable description\f$[units]\f$
   real, intent(in),dimension(ilg) :: q0 !< Variable description\f$[units]\f$
   real, intent(in),dimension(ilg) :: expw !< Variable description\f$[units]\f$
@@ -51,22 +68,6 @@ subroutine mixlyr(dtemp,q0,nlak,ustar,il1,il2,ilg,nlakmax, &
   real, intent(inout),dimension(ilg) :: tran !< Variable description\f$[units]\f$
   real, intent(in),dimension(ilg) :: rhomix !< Variable description\f$[units]\f$
   real, intent(in),dimension(ilg) :: lkiceh !< Variable description\f$[units]\f$
-  !
-  ! ----* input fields *------------------------------------------------
-  !
-  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  real, intent(in),dimension(ilg) :: ustar !< Variable description\f$[units]\f$
-  real, intent(in),dimension(ilg) :: cq1a !< Variable description\f$[units]\f$
-  real, intent(in),dimension(ilg) :: cq1b !< Variable description\f$[units]\f$
-  real, intent(in),dimension(ilg) :: cq2a !< Variable description\f$[units]\f$
-  real, intent(in),dimension(ilg) :: cq2b !< Variable description\f$[units]\f$
-  real, intent(in),dimension(ilg) :: cq3a !< Variable description\f$[units]\f$
-  real, intent(in),dimension(ilg) :: cq3b !< Variable description\f$[units]\f$
-  real, intent(in),dimension(ilg) :: lstar !< Variable description\f$[units]\f$
-  real, intent(in),dimension(ilg) :: qsens !< Variable description\f$[units]\f$
-  real, intent(in),dimension(ilg) :: qevap !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -204,7 +205,7 @@ subroutine mixlyr(dtemp,q0,nlak,ustar,il1,il2,ilg,nlakmax, &
       hdpth(i) = hdpth_old + dhmax
     end if
 
-    dpthmax = nlak(i) * delzlk
+    dpthmax = zlak(nlak(i))
     hdpth(i) = min(max(hdpth(i),hdpthmin),dpthmax)
     dhdt(i) = (hdpth(i) - hdpth_old)/delt
 

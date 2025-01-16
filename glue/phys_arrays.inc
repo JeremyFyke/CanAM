@@ -975,12 +975,12 @@ IF_BLOCK_END
   MKARR1DN(nfuprow,          nfuppak,              ILG                   , NFUP, Total Plant Nitrogen Uptake Sum of Ammonium and Nitrate Irrespective of the Source of Nitrogen  [kgN/m2/s] ,  p, 0, 0, )
   MKARR1DN(nfvsrow,          nfvspak,              ILG                   , NFVS, Total Nitrogen Mass Flux from Vegetation Directly to Soil  [kgN/m2/s]                  ,  p, 0, 0, )
   MKARR1DN(nf2orow,          nf2opak,              ILG                   , NF2O, Total Land N2O Flux  [kgN/m2/s]                                                        ,  p, 0, 0, )
+  MKARR1DN(nfleachrow,       nfleachpak,           ILG                   , NFLH, Nitrogen leaching  [kgN/m2/s]                                                          ,  p, 0, 0, )
+  MKARR1DN(nfvolrow,         nfvolpak,             ILG                   , NFVO, Nitrogen volatilization  [kgN/m2/s]                                                    ,  p, 0, 0, )
   IF_BLOCK_END
   MKARR1DN(maxAnnualActLyrrow, maxAnnualActLyrpak, ILG                   , MALD, Max annual active layer depth in an efold sense  [m]                                   ,  p, 0, 0, )
   MKARR1DN(vmaxrow,          vmaxpak,              ILG                   , VMAX, VCMAX  [mol co2/m2/s]                                                                  ,  p, 0, 0, )
   MKARR1DN(smfcrow,          smfcpak,              ILG                   , SMFC, Soil moisture scalar on photosyntehsis [unitless]                                      ,  p, 0, 0, )
-  MKARR1DN(nfleachrow,       nfleachpak,           ILG                   , NFLH, Nitrogen leaching  [kgN/m2/s]                                                          ,  p, 0, 0, )
-  MKARR1DN(nfvolrow,         nfvolpak,             ILG                   , NFVO, Nitrogen volatilization  [kgN/m2/s]                                                    ,  p, 0, 0, )
 !
 ! instantaneous output (used for subdaily output)
 !

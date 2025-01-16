@@ -17,7 +17,7 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
                    qswinv, qswini, qlwin, uwind, vwind, ta, qa, &
                    rhoair, padry, pres, csz, zrefm, zrefh, &
                    zdiagm, zdiagh, r, tr, s, ts, rhosni, radj, &
-                   asvdat, asidat, fsdb, fsfb, fssb, refsn, bcsn, &
+                   asvdat, asidat, fsdb, fsfb, fssb, refsn, bcsn, dzlkvar, &
                    ilg, il1, il2, jl, nlakmax, islfd, izref, itg, &
                    ials, nbs, isnoalb, igl, flx_skin, relax_lake, cslm_mod)
   !
@@ -209,7 +209,8 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   real, intent(inout),dimension(ilg) :: qlwavg !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: alvs !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: alir !< Variable description\f$[units]\f$
-  real, intent(in),dimension(ilg) :: flx_skin !< heating/cooling flux applied to top of skin-layer \f$[W/m^2 = J/s]\f$
+  real, intent(in),dimension(ilg)    :: flx_skin !< heating/cooling flux applied to top of skin-layer \f$[W/m^2 = J/s]\f$
+  real, intent(in),dimension(nlakmax) :: dzlkvar !< variable depth of lake levels \f$[m]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -474,7 +475,8 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   real, dimension(ilg) :: hevla
   real, dimension(ilg) :: qsurfla
 
-  ! tst  real(dp) :: tbar,rho1,rho2,tc1,tc2
+  real, dimension(0:nlakmax) :: zlak
+  real, dimension(nlakmax)   :: fdzlkvar
   !
   ! sediment properties  ------------------------------------------------
   !     dsed=5.0       ! thickness of sediment layer (m)  (std)
@@ -492,6 +494,20 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   snolim = 0.10
   !      snolim=0.15   ! test mdm
   rhoiw = rhoice/rhow
+  !
+  ! Set depth below mixed layer
+  zlak(0) = 0.0
+  if (nlakmax <= 20) then
+     do j = 1, nlakmax
+        zlak(j) = zlak(j-1) + dzlkvar(j)
+     end do
+     fdzlkvar(:) = dzlkvar(:)
+  else
+     do j = 1, nlakmax
+        zlak(j) = dzlkvar(j)
+     end do
+     fdzlkvar(:) = delzlk
+  end if
   !
   !======================================================================
   !    * class small lake module
@@ -715,15 +731,15 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
     ! any heat added goes into layer 1, not the skin layer.
     !
     icebot = rhoiw * lkiceh0(i)   ! bottom of floating ice
-    ztop = delskin             ! top of first layer
-    zbot = delskin + delzlk    ! bottom of first layer
+    ztop = delskin                ! top of first layer
+    zbot = delskin + dzlkvar(1)   ! bottom of first layer
     if (icebot >= zbot) then
       hcap = hcpice
     else if (icebot <= ztop) then
       hcap = hcpw
     else
       z = icebot - ztop
-      hcap = (z * hcpice + (delzlk - z) * hcpw)/delzlk
+      hcap = (z * hcpice + (dzlkvar(1) - z) * hcpw)/dzlkvar(1)
     end if
     !-----------------------------------------------------------
     ! add heat of snow melt/rain reaching bottom of snowcover to ice
@@ -740,7 +756,7 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
       ! cool rofn to tfrez, then add heat to ice layer below skin
       hwarm = hcpw * (trpcn(i) - 0.0) * delt * rofn(i)/rhow
       hfrez = rhoice * clhmlt * rofice
-      tlak(i,1) = tlak(i,1) + (hfrez + hwarm)/(hcap * delzlk)
+      tlak(i,1) = tlak(i,1) + (hfrez + hwarm)/(hcap * dzlkvar(1))
       ! mdm         lkiceh(i)=lkiceh(i)+rofice
     end if
     !======================================================================
@@ -755,7 +771,8 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
     end if
     bblfac = 1.0                         ! non-bubble fraction in snow ice
     icecap = lkiceh0(i) * (rhow - rhoice)   ! snow holding capacity of ice
-    zbot = min(10.0, (nlak(i) - 1.) * delzlk)   ! limit snow ice production to 10m or depth of lake (less 0.5m)
+    ! limit snow ice production to 10m or depth of lake minus the last level
+    zbot = min(10.0, zlak(nlak(i) - 1))
     if (sno(i) > icecap .and. lkiceh0(i) > 0.0 &
         .and. lkiceh0(i) <= zbot) then
       ice0 = lkiceh0(i)            ! initial ice thickness
@@ -790,14 +807,14 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
         hflxs = hflx         ! all latent heat goes into snow cover
 
         hflxi = hflx - hflxs
-        tlak(i,1) = tlak(i,1) + hflxi/(hcap * delzlk) ! mdm test
+        tlak(i,1) = tlak(i,1) + hflxi/(hcap * dzlkvar(1)) ! mdm test
         tsnow(i) = tsnow(i) + hflxs/(hcpsno(i) * sno(i)/rhosno(i))
         if (tsnow(i) > tfrez) then
           qmlts = (tsnow(i) - tfrez) * hcpsno(i) * sno(i)/rhosno(i) ! j/m2
           if (qmlts > sno(i) * clhmlt) then
             ! all snow melts. excess heat put in lake
             hflx = qmlts - sno(i) * clhmlt
-            tlak(i,1) = tlak(i,1) + hflx/(hcap * delzlk)
+            tlak(i,1) = tlak(i,1) + hflx/(hcap * dzlkvar(1))
             sno(i) = 0.0
             tsnow(i) = 0.0
             rhosno(i) = 0.
@@ -810,7 +827,7 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
           end if
         end if
       else
-        tlak(i,1) = tlak(i,1) + (hfrez - hwarm)/(hcap * delzlk)
+        tlak(i,1) = tlak(i,1) + (hfrez - hwarm)/(hcap * dzlkvar(1))
       end if
     end if
     if (sno(i) > 0.0) then
@@ -842,7 +859,7 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   !  - include skin layer if no ice is present
   !  -  sept 2, 2011 m mackay
   !
-  call freeconv(lkiceh,t0,tlak,rhoiw,nlak,nlakmax,ilg,il1,il2)
+  call freeconv(lkiceh,t0,tlak,rhoiw,fdzlkvar,zlak,nlak,nlakmax,ilg,il1,il2)
   !
   !-----------------------------------------------------------------------
   ! --- * compute water extinction coefficients
@@ -859,7 +876,7 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
               qswin,qlwin,csz,ta,qa,va,pres,rhoair,cdhl, &
               gzerosl,qtransl,htcl,fls,fice,albw,albi, &
               cq1a,cq1b,cq2a,cq2b,cq3a,cq3b, &
-              cq1bi,cq2bi,cq3bi,g0, &
+              cq1bi,cq2bi,cq3bi,g0,dzlkvar(1), &
               nlakmax,ilg,il1,il2,flx_skin,relax_lake,cslm_mod, &
               flgla,hfsla,hevla,qsurfla,llak)
   !
@@ -871,7 +888,7 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
     icebot = rhoiw * lkiceh(i)
     icetop = lkiceh(i) - icebot
     do j = 1,nlak(i)
-      z = delskin + delzlk * j
+      z = delskin + zlak(j)
       if (lkiceh(i) <= 0.0) then        ! no ice
         atten1 = cq1b(i) * z
         atten2 = cq2b(i) * z
@@ -908,24 +925,24 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
     icebot = rhoiw * lkiceh(i)
     icetop = lkiceh(i) - icebot
     do j = 1,nlak(i) - 1
-      ztop = delskin + delzlk * (j - 1)
-      zbot = delskin + delzlk * j
+      ztop = delskin + zlak(j - 1)
+      zbot = delskin + zlak(j)
       if (icebot >= zbot) then
-        fflx(i,j) = ( - tcice/delzlk) * (tlak(i,j + 1) - tlak(i,j))
+        fflx(i,j) = ( - tcice/fdzlkvar(j)) * (tlak(i,j + 1) - tlak(i,j))
       else if (icebot < zbot .and. icebot > ztop) then
-        tc = ((icebot - ztop) * tcice + (zbot - icebot) * tcw)/delzlk
-        fflx(i,j) = ( - tc/delzlk) * (tlak(i,j + 1) - tlak(i,j))
+        tc = ((icebot - ztop) * tcice + (zbot - icebot) * tcw)/fdzlkvar(j)
+        fflx(i,j) = ( - tc/fdzlkvar(j)) * (tlak(i,j + 1) - tlak(i,j))
       else
-        fflx(i,j) = ( - tcw/delzlk) * (tlak(i,j + 1) - tlak(i,j))
+        fflx(i,j) = ( - tcw/fdzlkvar(j)) * (tlak(i,j + 1) - tlak(i,j))
       end if
     end do ! loop 250
     nlev = nlak(i)
     ! ---* compute thermal flux at lake bottom into sediment
     ! ---* assumes lake does not freeze to bottom
     ! ---* (adiabatic bc recovered when tcsed=0)
-    tsedt = ( (tcsed * tsed(i)/dsed) + (tcw * tlak(i,nlev)/delzlk) )/ &
-            ( (tcsed/dsed) + (tcw/delzlk) )
-    fflx(i,nlev) = ( - 2.0 * tcw/delzlk) * (tsedt - tlak(i,nlev))
+    tsedt = ( (tcsed * tsed(i)/dsed) + (tcw * tlak(i,nlev)/fdzlkvar(nlev)) )/ &
+            ( (tcsed/dsed) + (tcw/fdzlkvar(nlev)) )
+    fflx(i,nlev) = ( - 2.0 * tcw/fdzlkvar(nlev)) * (tsedt - tlak(i,nlev))
     fflx(i,nlev) = 0.0    ! adiabatic lower b.c.
   end do ! loop 300
   !
@@ -944,22 +961,22 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
     ! --column  --- temp before melt/freeze
     do j = 1,nlak(i)
       tlak0(j) = tlak(i,j)
-      ztop = delskin + delzlk * (j - 1)
-      zbot = delskin + delzlk * j
+      ztop = delskin + zlak(j - 1)
+      zbot = delskin + zlak(j)
       if (icebot >= zbot) then
         hcap = hcpice
       else if (icebot <= ztop) then
         hcap = hcpw
       else
         z = icebot - ztop
-        hcap = (z * hcpice + (delzlk - z) * hcpw)/delzlk
+        hcap = (z * hcpice + (fdzlkvar(j) - z) * hcpw)/fdzlkvar(j)
       end if
       if (j == 1) then
         eflux = f0(i) - fflx(i,1) + q0(i) - qflx(i,1)
       else
         eflux = fflx(i,j - 1) - fflx(i,j) + qflx(i,j - 1) - qflx(i,j)
       end if
-      tlak(i,j) = tlak(i,j) + (delt/(delzlk * hcap)) * eflux
+      tlak(i,j) = tlak(i,j) + (delt/(fdzlkvar(j) * hcap)) * eflux
     end do ! loop 310
     ! --update sediment temperature
     nlev = nlak(i)
@@ -970,8 +987,8 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
     !   ice growth or decay
     !
     do j = 1,nlak(i)
-      ztop = delskin + delzlk * (j - 1)
-      zbot = delskin + delzlk * j
+      ztop = delskin + zlak(j - 1)
+      zbot = delskin + zlak(j)
       if (j == 1) then
         eflux = f0(i) - fflx(i,1) + q0(i) - qflx(i,1)
       else
@@ -998,7 +1015,7 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
           !-----limit ice growth to the current layer
           if (icebot > zbot) then
             eheat = (rhoice * clhmlt * (icebot - zbot))/delt
-            tlak(i,j) = tlak(i,j) - (eheat * delt)/(delzlk * hcpice)
+            tlak(i,j) = tlak(i,j) - (eheat * delt)/(fdzlkvar(j) * hcpice)
             lkiceh(i) = zbot/rhoiw
           end if
         end if
@@ -1008,7 +1025,7 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
       !
       if (eflux > 0.0 .and. icebot0 > ztop) then
         ! ----net energy flux used to raise t to tfrez
-        zice = min(delzlk, icebot0 - ztop)
+        zice = min(fdzlkvar(j), icebot0 - ztop)
         eheat = zice * hcpice * (tfrez - tlak0(j))/delt
         ! ----remaining energy flux (if any) used to melt ice
         eavail = eflux - eheat
@@ -1020,7 +1037,7 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
           !-----limit ice melt to the current layer
           if (icebot < ztop) then
             eheat = rhoice * clhmlt * (ztop - icebot)/delt
-            tlak(i,j) = tfrez + (eheat * delt)/(delzlk * hcpw)
+            tlak(i,j) = tfrez + (eheat * delt)/(fdzlkvar(j) * hcpw)
             lkiceh(i) = ztop/rhoiw
           end if
         end if
@@ -1036,29 +1053,29 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
               hdpth,tkel,delu,fqu,bflx,diss,expw,fsgl, &
               fshear,fentra,hlak,llak,gred,tran, &
               cq1a,cq1b,cq2a,cq2b,cq3a,cq3b,rhomix, &
-              flgl,hfsl,hevl,lkiceh)
+              flgl,hfsl,hevl,lkiceh,zlak)
   !
   !-----------------------------------------------------------------------
   ! ---* mix temp over mixed layer (now mass weighted)
   !
+  z2 = delskin + dzlkvar(1) ! top of second layer of lake
   do i = il1,il2
     icebot = rhoiw * lkiceh(i)
     !
-    z2 = delzlk + delskin
-    zbot = delskin + delzlk * nlak(i)
+    zbot = delskin + zlak(nlak(i)) ! bottom of lake
     if (hdpth(i) < z2) then   ! fully stratified: no mixing
       jmix = 1
-      zmix = delzlk + delskin
+      zmix = delskin + dzlkvar(1)
     else if (hdpth(i) >= zbot) then   ! fully mixed
       jmix = nlak(i)
       zmix = zbot
     else
       do j = 2,nlak(i)
-        z = delskin + delzlk * j
+        z = delskin + zlak(j)
         if (hdpth(i) < z) exit
       end do ! loop 510
       jmix = j - 1
-      zmix = z - delzlk
+      zmix = z - fdzlkvar(j)
     end if
     ! ---------------------------------------------------------------------------
     ! -- mixing under ice allowed (ie temp mixed between bottom of mixed layer
@@ -1074,16 +1091,16 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
       mass = 0.0
     end if
     do j = 1,jmix
-      ztop = delskin + (j - 1) * delzlk
-      zbot = ztop + delzlk
+      ztop = delskin + zlak(j - 1)
+      zbot = ztop + fdzlkvar(j)
       if (icebot <= ztop) then
         tc1 = tlak(i,j) - tfrez
         call eqnst(xxx,rho1,tc1,zbot)
-        tbar = tbar + rho1 * tlak(i,j) * delzlk
-        mass = mass + rho1 * delzlk
+        tbar = tbar + rho1 * tlak(i,j) * fdzlkvar(j)
+        mass = mass + rho1 * fdzlkvar(j)
       end if
     end do ! loop 520
-    if ((jmix >= 2) .and. ((zmix - icebot) >= delzlk) ) then
+    if ((jmix >= 2) .and. ((zmix - icebot) >= dzlkvar(1)) ) then
       tmix = tbar/mass
     else
       tmix = tlak(i,1)
@@ -1096,10 +1113,10 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
     if ( (lkiceh(i) <= 0.0) .and. (jmix == 1) ) then
       tc1 = t0(i) - tfrez
       tc2 = tlak(i,1) - tfrez
-      call eqnst(xxx,rho1,tc1,0.05)
-      call eqnst(xxx,rho2,tc2,0.5)
-      t0(i) = (rho1 * delskin * t0(i) + rho2 * delzlk * tlak(i,1))/ &
-              (rho1 * delskin + rho2 * delzlk)
+      call eqnst(xxx,rho1,tc1,delskin)
+      call eqnst(xxx,rho2,tc2,dzlkvar(1))
+      t0(i) = (rho1 * delskin * t0(i) + rho2 * dzlkvar(1) * tlak(i,1))/ &
+              (rho1 * delskin + rho2 * dzlkvar(1))
       tlak(i,1) = t0(i)
     else if ( (lkiceh(i) <= 0.0) .and. (jmix >= 2) ) then
       t0(i) = tmix
@@ -1108,10 +1125,10 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
       end do ! loop 525
       !
       !--- mixing under ice
-    else if ((jmix >= 2) .and. ((zmix - icebot) >= delzlk) ) then
+    else if ((jmix >= 2) .and. ((zmix - icebot) >= dzlkvar(1)) ) then
       !          print*, "MIXING UNDER ICE"
       do j = 1,jmix
-        ztop = delskin + (j - 1) * delzlk
+        ztop = delskin + zlak(j - 1)
         if (icebot <= ztop) then 
              if (.not. cslm_mod) tlak(i,j) = tmix ! turn off mixing under lake ice to prevent
                                                   ! ice from getting stuck at level interfaces
@@ -1148,21 +1165,21 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
       htop = hdpth(i) - (delthrm/2.)
       hbot = hdpth(i) + (delthrm/2.)
       do j = 1,nlak(i)
-        z = delzlk * j
+        z = zlak(j)
         if (htop < z) exit
       end do ! loop 540
       jtop = j - 1
       if (jtop < 1) jtop = 1
-      ztop = delzlk * jtop
+      ztop = zlak(jtop)
       ttop = tlak(i,jtop)
 
       do j = 1,nlak(i)
-        z = delzlk * j
+        z = zlak(j)
         if (hbot < z) exit
       end do ! loop 550
       jbot = j - 1
       if (jbot < 1) jbot = 1
-      zbot = delzlk * jbot
+      zbot = zlak(jbot)
       tbot = tlak(i,jbot)
       if (jbot < jtop)       call xit('CLASSL', - 3)
 

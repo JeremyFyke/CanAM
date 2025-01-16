@@ -1114,12 +1114,12 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
          pa%nfuprow=0.
          pa%nfvsrow=0.
          pa%nf2orow=0.
+         pa%nfleachrow=0.
+         pa%nfvolrow=0.
       end if
       pa%maxAnnualActLyrrow=0.
       pa%vmaxrow=0.
       pa%smfcrow=0.
-      pa%nfleachrow=0.
-      pa%nfvolrow=0.
 
       do k=1,nml
       !
@@ -1159,8 +1159,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
         pa%cfnrrow(ilk)=pa%cfnrrow(ilk)+vgat%npproot(k)*fracland(k)*savectm ! Root NPP flux
 
         pa%maxAnnualActLyrrow(ilk)=pa%maxAnnualActLyrrow(ilk)+clg%maxAnnualActLyrGAT(k)*fracland(k)*savectm
-        pa%nfleachrow(ilk)=pa%nfleachrow(ilk)+vgat%fNleach(k)*fracland(k)*savectm
-        pa%nfvolrow(ilk)=pa%nfvolrow(ilk)+vgat%fNVol(k)*fracland(k)*savectm
 
         do l=1,ictem
           pa%vmaxrow(ilk)=pa%vmaxrow(ilk)+vgat%vcmax0(k,l)*fracland(k)*savectm*vgat%fcancmx(k,l)
@@ -1214,6 +1212,8 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
            pa%nfuprow(ilk)=pa%nfuprow(ilk)+vgat%fNup(k)*fracland(k)*savectm
            pa%nfvsrow(ilk)=pa%nfvsrow(ilk)+vgat%fNvegSoil(k)*fracland(k)*savectm
            pa%nf2orow(ilk)=pa%nf2orow(ilk)+vgat%fN2o(k)*fracland(k)*savectm
+           pa%nfleachrow(ilk)=pa%nfleachrow(ilk)+vgat%fNleach(k)*fracland(k)*savectm
+           pa%nfvolrow(ilk)=pa%nfvolrow(ilk)+vgat%fNVol(k)*fracland(k)*savectm
          end do
       end if
       !

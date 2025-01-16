@@ -237,6 +237,117 @@ call putgg(clndpak,lon1,ilat,khem,npgg,k,nutm, &
 !call putgg(nmfipak,lon1,ilat,khem,npgg,k,nutd, &
 !                      nc4to8("NMFI"),1)	
 
+! New variables added by Vivek/Luke/Sal after Ed's changes only avaliable with agcm_CLASSIC \
+if (phys_options%agcm_CLASSIC) then
+  !          51. cprdpak   ! cProduct
+  call putgg(cprdpak,lon1,ilat,khem,npgg,k,nutm, &
+                        nc4to8("CPRD"),1)
+
+  !          52. cfpdpak   ! fProductDecomp
+  call putgg(cfpdpak,lon1,ilat,khem,npgg,k,nutm, &
+                        nc4to8("CFPD"),1)
+
+  if (c_switch%Ncycle_on) then
+    !          53. nnh4pak   ! nMineralNH4
+    call putgg(nnh4pak,lon1,ilat,khem,npgg,k,nutm, &
+                          nc4to8("NNH4"),1)
+
+    !          54. nno3pak   ! nMineralNO3
+    call putgg(nno3pak,lon1,ilat,khem,npgg,k,nutm, &
+                          nc4to8("NNO3"),1)
+
+    !          55. nvegpak   ! nVeg
+    call putgg(nvegpak,lon1,ilat,khem,npgg,k,nutm, &
+                          nc4to8("NVEG"),1)
+
+    !          56. ndebpak   ! nLitter
+    call putgg(ndebpak,lon1,ilat,khem,npgg,k,nutm, &
+                          nc4to8("NDEB"),1)
+
+    !          57. nhumpak   ! nSoil
+    call putgg(nhumpak,lon1,ilat,khem,npgg,k,nutm, &
+                          nc4to8("NHUM"),1)
+
+    !          58. nvlepak   ! nLeaf
+    call putgg(nvlepak,lon1,ilat,khem,npgg,k,nutm, &
+                          nc4to8("NVLE"),1)
+
+    !          59. nvropak   ! nRoot
+    call putgg(nvropak,lon1,ilat,khem,npgg,k,nutm, &
+                          nc4to8("NVRO"),1)
+
+    !          60. nvstpak   ! nStem
+    call putgg(nvstpak,lon1,ilat,khem,npgg,k,nutm, &
+                          nc4to8("NVST"),1)
+
+    !          61. nfbnpak   ! fBNF
+    call putgg(nfbnpak,lon1,ilat,khem,npgg,k,nutm, &
+                          nc4to8("NFBN"),1)
+
+    !          62. nfdepak   ! fNdep
+    call putgg(nfdepak,lon1,ilat,khem,npgg,k,nutm, &
+                          nc4to8("NFDE"),1)
+
+    !          63. nffepak   ! fNfert
+    call putgg(nffepak,lon1,ilat,khem,npgg,k,nutm, &
+                          nc4to8("NFFE"),1)   
+
+    !          64. nfgnpak   ! fNgasNonFire
+    call putgg(nfgnpak,lon1,ilat,khem,npgg,k,nutm, &
+                          nc4to8("NFGN"),1)
+
+    !          65. nfgfpak   ! fNgasFire
+    call putgg(nfgfpak,lon1,ilat,khem,npgg,k,nutm, &
+                          nc4to8("NFGF"),1)
+
+    !          66. nfgapak   ! fNgas
+    call putgg(nfgapak,lon1,ilat,khem,npgg,k,nutm, &
+                          nc4to8("NFGA"),1)   
+
+    !          67. nfnmpak   ! fNnetmin
+    call putgg(nfnmpak,lon1,ilat,khem,npgg,k,nutm, &
+                          nc4to8("NFNM"),1)
+
+    !          68. nfoxpak   ! fNOx
+    call putgg(nfoxpak,lon1,ilat,khem,npgg,k,nutm, &
+                          nc4to8("NFOX"),1)
+
+    !          69. nfuppak   ! fNup
+    call putgg(nfuppak,lon1,ilat,khem,npgg,k,nutm, &
+                          nc4to8("NFUP"),1) 
+
+    !          70. nfvspak   ! fNvegSoil
+    call putgg(nfvspak,lon1,ilat,khem,npgg,k,nutm, &
+                          nc4to8("NFVS"),1)
+
+    !          71. nf2opak   ! fN2o
+    call putgg(nf2opak,lon1,ilat,khem,npgg,k,nutm, &
+                          nc4to8("NF2O"),1)  
+
+    !          72. nfleachpak   ! NFLH
+    call putgg(nfleachpak,lon1,ilat,khem,npgg,k,nutm, &
+                          nc4to8("NFLH"),1)
+
+    !          73. nfvolpak   ! NFVO
+    call putgg(nfvolpak,lon1,ilat,khem,npgg,k,nutm, &
+                          nc4to8("NFVO"),1)                                                                                                       
+  end if
+
+    !          74. maxAnnualActLyrpak   ! MALD
+    call putgg(maxAnnualActLyrpak,lon1,ilat,khem,npgg,k,nutm, &
+                          nc4to8("MALD"),1)  
+
+    !          75. vmaxpak   ! vmax
+    call putgg(vmaxpak,lon1,ilat,khem,npgg,k,nutm, &
+                          nc4to8("VMAX"),1)  
+
+    !          76. smfcpak   ! smfc
+    call putgg(smfcpak,lon1,ilat,khem,npgg,k,nutm, &
+                          nc4to8("SMFC"),1)  
+    
+end if
+! ------------------------------------------------------------- /
+
 !
 !     *    zero out accumulated fields.
 !     *    note that {cveg,cdeb,chum,clai,cvgl,cvgs,cvgr,curf}
@@ -273,8 +384,30 @@ call pkzeros2(wfrapak,ijpak,   1)
 call pkzeros2(cw1dpak,ijpak,   1)
 call pkzeros2(cw2dpak,ijpak,   1)
 call pkzeros2(fcolpak,ijpak,   1)
-!call pkzeros2(fienpak,ijpak,   1) ! [CW] TO DO: put this somewhere else eventually
+!call pkzeros2(fienpak,ijpak,   1) ! [CW] TO DO: put this somewhere else or behind a switch eventually
 !call pkzeros2(nmfipak,ijpak,   1) 
+
+! New variables added by Vivek/Luke after Ed's changes -------- \
+if (phys_options%agcm_CLASSIC) then
+  call pkzeros2(cfpdpak,ijpak,   1)
+  if (c_switch%Ncycle_on) then
+    call pkzeros2(nfbnpak,ijpak,   1)
+    call pkzeros2(nfdepak,ijpak,   1)
+    call pkzeros2(nffepak,ijpak,   1)
+    call pkzeros2(nfgnpak,ijpak,   1)
+    call pkzeros2(nfgfpak,ijpak,   1)
+    call pkzeros2(nfgapak,ijpak,   1)
+    call pkzeros2(nfnmpak,ijpak,   1)
+    call pkzeros2(nfoxpak,ijpak,   1)
+    call pkzeros2(nfuppak,ijpak,   1)
+    call pkzeros2(nfvspak,ijpak,   1)
+    call pkzeros2(nf2opak,ijpak,   1)
+    call pkzeros2(nfleachpak,ijpak,   1)
+    call pkzeros2(nfvolpak,ijpak,   1)
+  end if
+end if
+! ------------------------------------------------------------- /
+
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

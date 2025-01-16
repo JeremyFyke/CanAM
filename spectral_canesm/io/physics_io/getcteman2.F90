@@ -1,4 +1,4 @@
-subroutine getcteman2(nuan,wetfpat,wetspat,lightpak, &
+subroutine getcteman2(nuan,wetfpat,wetspat,lightpak,soilphpak, &
                       nlon,nlat,ijpak)
   !
   !     * Jun 19/2023 - E.Chan. Revised to read all 12 months of lightning LGT1 
@@ -29,6 +29,7 @@ subroutine getcteman2(nuan,wetfpat,wetspat,lightpak, &
   real, intent(out), dimension(ijpak,ntld)         :: wetfpat
   real, intent(out), dimension(ijpak,ntld,nslopes) :: wetspat
   real, intent(out), dimension(ijpak,12)           :: lightpak
+  real, intent(out), dimension(ijpak)              :: soilphpak
   !
   integer, intent(in) :: nlon
   integer, intent(in) :: nlat
@@ -46,6 +47,7 @@ subroutine getcteman2(nuan,wetfpat,wetspat,lightpak, &
   integer :: idat
   integer :: maxx
   logical :: ok
+  real :: light2pak(ijpak,12)
 
   common /icom/ ibuf(8),idat(1)
   common /machtyp/ machine, intsize
@@ -101,7 +103,20 @@ subroutine getcteman2(nuan,wetfpat,wetspat,lightpak, &
   do n = 1, 12
     call getggbx(lightpak(1,n),nc4to8("LGT1"),nuan,nlon,nlat,n,1)
   end do
-   
+
+  ! Read the second lightning frequency data into a dummy location
+  call recget(nuan,nc4to8("LABL"), - 1,nc4to8("LABL"), - 1,ibuf,maxx,ok)
+  if (.not. ok)                           call xit('GETCTEMAN2', - 5)
+
+  do n = 1, 12
+    call getggbx(light2pak(1,n),nc4to8("LGT2"),nuan,nlon,nlat,n,1)
+  end do
+
+  ! Read in soil ph
+  call recget(nuan,nc4to8("LABL"), - 1,nc4to8("LABL"), - 1,ibuf,maxx,ok)
+  if (.not. ok)                           call xit('GETCTEMAN2', - 5)
+  call getggbx(soilphpak,nc4to8("SOPH"),nuan,nlon,nlat,1,1)
+
   close(nuan)
 
   return

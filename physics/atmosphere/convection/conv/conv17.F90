@@ -173,7 +173,10 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   !
   use phys_consts,      only: grav, rgas, rgasv, cpres, hv, depth, mma_kg, rgocp, tvfa, pi, eps1, eps2, rw1, rw2, rw3
   use lightning_mod,    only: lflash
-  use phys_parm_defs,   only: ap_c0fac
+  use phys_parm_defs,   only: ap_c0fac,              &
+                              ap_deep_conv_yp_pwr,   &
+                              ap_deep_conv_scale_cvmc 
+   
   use chem_params_mod,  only: nwflx, irnpos, chnrya, chnryb
   use tracers_info_mod, only: modl_tracers, iso2, iso4, ihpo, issa, issc, &
                               idua, iduc, ibco, ibcy, ioco, iocy
@@ -372,6 +375,9 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real :: estref
   real :: etmp
   real :: ttt
+  real :: pwr      ! power of the relationship K ~ m_b ** (1+pwr) -> Ca: Now set to
+                   ! at 1./2. to be consistent with the adaptive damping time scale (tauref).
+
 
   real :: anum
   real :: zrho
@@ -387,6 +393,8 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real :: dlambw 
   real :: lambef   
   real :: rtest
+  real :: wftmp_scale
+  real :: std_theta_q_scale
 
 
   integer, parameter :: ntra_cnv = 6
@@ -498,6 +506,9 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real  , dimension(ilg)             :: sdb
   real  , dimension(ilg)             :: dsubcld
   real  , dimension(ilg)             :: mb
+
+  real  , dimension(ilg)             :: mbmax
+
   real  , dimension(ilg)             :: eps0
   integer,dimension(ilg)             :: jt
   integer,dimension(ilg)             :: j0
@@ -566,6 +577,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
 
   !-----------------------------------------------------------------------
   c0fac = ap_c0fac
+  pwr   = ap_deep_conv_yp_pwr
   !
   !     * initialize necessary arrays.
   !
@@ -771,6 +783,14 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
 !!
 !! Evaluate launch level variables
 !!
+if (trim(scheme_deep_conv) == "AED" ) then
+   wftmp_scale=2.0
+   std_theta_q_scale=-1.43
+else if (trim(scheme_deep_conv) == "ZM" ) then
+   wftmp_scale=1.24
+   std_theta_q_scale=-0.887
+end if 
+!!
    do il = il1,il2
     zrho = 100. * p(il,ilev)/(rgas * t(il,ilev))
     drdqv = (1. + q(il,ilev)) ** 2
@@ -778,10 +798,10 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     tpot = theta(il,ilev)
     tvpot = tpot*(1.+tvfa*q(il,ilev))
     vptflx = - tfxrow(il) * (1. + tvfa * q(il,ilev)) - tvfa * rfx * tpot
-    wftmp = 1.24*max(grav * vptflx * z(il,ilev)/tvpot,zero) ** (1./3.)
+    wftmp = wftmp_scale*max(grav * vptflx * z(il,ilev)/tvpot,zero) ** (1./3.)
     wfconv(il) = max(wftmp, 1.e-01)
-    sdtheta =max(- 0.887*tfxrow(il)/wfconv(il),0.1)
-    sdqtot =max( -0.887*rfx/wfconv(il),1.e-04) 
+    sdtheta =max(std_theta_q_scale*tfxrow(il)/wfconv(il),0.1)
+    sdqtot =max( std_theta_q_scale*rfx/wfconv(il),1.e-04) 
     dlambw = 0.
     lambef = min(lambw+dlambw,10.23)
     wtail(il) = sqrt(wmin**2+lambef*wfconv(il)**2) 
@@ -799,18 +819,20 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   !
   !     * determine whether grid points will undergo some deep convection
   !     * (ideep=1) or not (ideep=0), based on values of cape,lcl,lel
-  !     * (require cape>capelmt as minimum conditions).
+  !     * (require cape>capelmt and T< Tfrez at the LEL as minimum conditions).
   !
   jyes = 0
   jno  = il2 - il1 + 2
   do il = il1,il2
     if (cape(il) > capelmt) then
+!!CA: possible change to make deep convection deeper 
+!!   if (cape(il) > capelmt .and. t(il,lel(il)) < 258.0) then
       jyes        = jyes + 1
       ideep(jyes) = il
     else
       jno         = jno  - 1
       ideep(jno)  = il
-      rscal(il)   = rsmin
+      rscal(il)=0.0
     end if
     !
     if (lsvconv) then
@@ -1032,8 +1054,12 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     !
     do l = msg + 2,ilev
       do k = 1,lengath
-        if (mu(k,l) > 0.) then
-          mb(k) = min( mb(k) , dp(k,l)/(ztmst * mu(k,l) * dsrg(k,l)) )
+        if (mu(k,l) > 0. .and. mb(k) > 0.) then
+          mbmax(k) = min( mb(k) , dp(k,l)/(ztmst * mu(k,l) * dsrg(k,l)) )
+          mb(k) = mbmax(k)
+          if ( trim(scheme_deep_conv) == "AED" ) then
+          	rs(k) = rs(k)*(mbmax(k)/mb(k))**pwr
+          end if 
         end if
       end do
     end do ! loop 190
@@ -1044,13 +1070,20 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
       mb(k) = max( mb(k) , zero)
       if (switch_shallow_convection) then 
         if ((trim(scheme_deep_conv) == "ZM") &
-                .and. tg(k,jt(k)) >= 273. .or. lclg(k) <= j0(k)) mb(k) = 0.
+                .and. tg(k,jt(k)) >= 273. .or. lclg(k) <= j0(k)) mb(k) = 0. 
       else
-        if (lclg(k) <= j0(k))  mb(k)=0.
+! CA: Possibility to make deep convection deeper
+!        if (lclg(k) <= j0(k))  mb(k)=0.
+!        if (tg(il,jt(il)) >=258. .or. lclg(k) <= j0(k)) then
+        if (lclg(k) <= j0(k))  then
+           mb(k)=0.
+           rs(k)=0.
+        end if
       end if 
       ! eliminate pathological cases where convection is impossible
       if(jt(k) == ilev .or.  maxg(k) == 1) then 
         mb(k)=0.
+        rs(k)=0.
       end if 
     end do ! loop 192
     !
@@ -1197,7 +1230,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
         utg(ideep(k),l) = utg(ideep(k),l) + dudt(k,l)
         vtg(ideep(k),l) = vtg(ideep(k),l) + dvdt(k,l)
         clcvrow(ideep(k),l) = cldcv (k,l)
-        cvmcrow(ideep(k),l) = mc    (k,l) * 100./grav
+        cvmcrow(ideep(k),l) = ap_deep_conv_scale_cvmc * mc    (k,l) * 100./grav
         zxql   (ideep(k),l) = ql    (k,l)
         dqldt  (ideep(k),l) = dqldtg(k,l)
       end do

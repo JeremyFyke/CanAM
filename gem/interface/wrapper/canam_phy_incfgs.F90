@@ -79,10 +79,12 @@
       end if
       
       ! Add the split lake temperature profiles
-      do nn = 1, 5
-         write(zz, '(Z1)') nn
-         irst = irst + 1 ; phy_rstrt(irst)%olbl = "TLA" // zz
-      end do
+      if (.not. options%reduced_lake_levels) then
+         do nn = 1, 5
+            write(zz, '(Z1)') nn
+            irst = irst + 1 ; phy_rstrt(irst)%olbl = "TLA" // zz
+         end do
+      end if
       
       ! Add the TKE mixing length restart field
       if (options%use_tke) then

@@ -198,7 +198,7 @@ subroutine lightning (cape,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
      
      if (pl(i) > 0.05 .and. cape(i) > 0.) then  ! if probability is > 0.05 and cape > 0, then lightning flash occurs:
         litocc(i)=1
-        flshgat(i)=pl(i)*500.0	! roughly 1% (0.01) flash occurance probability corresponds with ~1(or 20) flashes/year/km^2 in the LIS obs.
+        flshgat(i)=pl(i)*400.0	! roughly 1% (0.01) flash occurance probability corresponds with ~1(or 20) flashes/year/km^2 in the LIS obs.
      else
         litocc(i)=0
         flshgat(i)=0.0

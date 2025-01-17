@@ -664,6 +664,16 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
 
     !< Here we read in soil ph for classic if N cycle is active
     if (c_switch%Ncycle_on) then
+      if (kount == kstart) then
+        !> check over soil ph
+        do i = il1,il2
+           if (pa%soilpHrow(i) < 4.0 .or. pa%soilpHrow(i) > 8.5) then
+              write(6,*)'warning: soil ph=',pa%soilpHrow(i),' and is outside normal range at i=',i,' setting to 6.3'
+              pa%soilpHrow(i) = 6.3
+           end if
+        end do
+      end if
+
       do m=1,ntld
         vrot%soilpH  (il1:il2,m) = pa%soilpHrow(il1:il2)
         vrot%nfertil (il1:il2,m) = pa%nferrow(il1:il2) !< nitrogen fertilizer \f$(g N m^{-2} cropland yr^{-1}\f$

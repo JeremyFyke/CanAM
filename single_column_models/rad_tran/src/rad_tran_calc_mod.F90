@@ -603,10 +603,10 @@ contains
     call aerosols_optics(aerin, exta055, exta, exoma, exomga, fa, absa,        &
                          rhc, delp, cfg%pam, cfg%isvaod, cfg%idimr,            &
                          cfg%il1, cfg%ilg, cfg%ilg, cfg%ilev,                  &
-                         exb1rol, exb2rol, exb3rol, exb4rol, exb5rol, exbtrol, &
-                         odb1rol, odb2rol, odb3rol, odb4rol, odb5rol, odbtrol, &
-                         ofb1rol, ofb2rol, ofb3rol, ofb4rol, ofb5rol, ofbtrol, &
-                         abb1rol, abb2rol, abb3rol, abb4rol, abb5rol, abbtrol, &
+                         exb2rol, exb3rol, exbtrol, &
+                         odb2rol, odb3rol, odbtrol, &
+                         ofb2rol, ofb3rol, ofbtrol, &
+                         abb2rol, abb3rol, abbtrol, &
                          exs1rol, exs2rol, exs3rol, exs4rol, exs5rol, exstrol, &
                          ods1rol, ods2rol, ods3rol, ods4rol, ods5rol, odstrol, &
                          ofs1rol, ofs2rol, ofs3rol, ofs4rol, ofs5rol, ofstrol, &

@@ -1925,40 +1925,6 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
       spinfast = 1  ! default value = 1. use higher values for faster
 !                   ! spin up of soil c pool
 !
-! following agcm_ctem block moved from the beginning of this subroutine
-! to this place in order to output ctem variables inside GEM dynamics.
-!
-      cvegrow=0.  ; cdebrow=0.  ; chumrow=0.
-      clairow=0.
-      cvglrow=0.  ; cvgsrow=0.  ; cvgrrow=0.
-      curfrow=0.
-!
-!     additional cmip6 ctem output variables
-!     name in code        cmip6 name
-!
-      brfrrow=0.          ! baresoilfrac
-      c3crrow=0.          ! cropfracc3
-      c4crrow=0.          ! cropfracc4
-      crpfrow=0.          ! cropfrac
-      c3grrow=0.          ! grassfracc3
-      c4grrow=0.          ! grassfracc4
-      grsfrow=0.          ! grassfrac
-      bdtfrow=0.          ! treefracbdldcd
-      betfrow=0.          ! treefracbdlevg
-      ndtfrow=0.          ! treefracndldcd
-      netfrow=0.          ! treefracndlevg
-      treerow=0.          ! treefrac
-      vegfrow=0.          ! vegfrac
-      c3pfrow=0.          ! c3pftfrac
-      c4pfrow=0.          ! c4pftfrac
-
-      clndrow=0.          ! cland
-
-      cfgprol=0.0
-      cfrvrol=0.0
-      cfrhrol=0.0
-      cfrdrol=0.0
-
       call ctem (fcancgat,  fsnowgtl,   sandgat,   claygat, &
                      ican,      ilgm,         1,       nml, &
                      ignd,     ictem,      iday,   radjgat, &
@@ -2009,6 +1975,45 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
 !     savectm=savebeg
       savectm=1.
 !   
+      cvegrow=0.  ; cdebrow=0.  ; chumrow=0.
+      clairow=0.
+      cvglrow=0.  ; cvgsrow=0.  ; cvgrrow=0.
+      curfrow=0.
+      cfnlrow=0.  ; cfnsrow=0.  ; cfnrrow=0.
+      !
+      cfnprow = 0.0 ; cfnerow = 0.0 ; cfrvrow = 0.0 ; cfgprow = 0.0
+      cfnbrow = 0.0 ; cffvrow = 0.0 ; cffdrow = 0.0 ; cflvrow = 0.0
+      cfldrow = 0.0 ; cflhrow = 0.0 ; cbrnrow = 0.0 ; cfrhrow = 0.0
+      cfhtrow = 0.0 ; cflfrow = 0.0 ; cfrdrow = 0.0 ; cfrgrow = 0.0
+      cfrmrow = 0.0 ; ch4hrow = 0.0 ; wfrarow = 0.0 ; cw1drow = 0.0
+      fcolrow = 0.0 ; ch4nrow = 0.0 ; cw2drow = 0.0
+!
+!     additional cmip6 ctem output variables
+!     name in code        cmip6 name
+!
+      brfrrow=0.          ! baresoilfrac
+      c3crrow=0.          ! cropfracc3
+      c4crrow=0.          ! cropfracc4
+      crpfrow=0.          ! cropfrac
+      c3grrow=0.          ! grassfracc3
+      c4grrow=0.          ! grassfracc4
+      grsfrow=0.          ! grassfrac
+      bdtfrow=0.          ! treefracbdldcd
+      betfrow=0.          ! treefracbdlevg
+      ndtfrow=0.          ! treefracndldcd
+      netfrow=0.          ! treefracndlevg
+      treerow=0.          ! treefrac
+      vegfrow=0.          ! vegfrac
+      c3pfrow=0.          ! c3pftfrac
+      c4pfrow=0.          ! c4pftfrac
+
+      clndrow=0.          ! cland
+
+      cfgprol=0.0
+      cfrvrol=0.0
+      cfrhrol=0.0
+      cfrdrol=0.0
+
       do k=1,nml
         ilk = ilmos(k)
 !   

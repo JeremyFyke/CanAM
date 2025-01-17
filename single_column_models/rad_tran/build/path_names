@@ -12,6 +12,7 @@
 ../src/subgrid_clouds_mod.F90
 ../src/write_output_mod.F90
 ../src/xit.F90
+../src/agcm_types.F90 
 ../../../physics/kissvec.F90
 ../src/raddriv.F90
 ../../../glue/sdet_mod.F90
@@ -32,16 +33,11 @@
 ../../../physics/atmosphere/clouds/gcf.F90
 ../../../physics/atmosphere/clouds/root_limit_mod.F90
 ../../../physics/atmosphere/clouds/xcw_data.F90
-../../../physics/atmosphere/radiation/aerosols_rad/aeros4.F90
 ../../../physics/atmosphere/radiation/aerosols_rad/sulfaero5.F90
-../../../physics/atmosphere/radiation/aerosols_rad/bcaero4.F90
 ../../../physics/atmosphere/radiation/aerosols_rad/aeromx3data.F90
-../../../physics/atmosphere/radiation/aerosols_rad/ssaltaerop.F90
 ../../../physics/atmosphere/radiation/aerosols_rad/dustaero3.F90
 ../../../physics/atmosphere/radiation/aerosols_rad/aeromx3op.F90
-../../../physics/atmosphere/radiation/aerosols_rad/ocaero4.F90
 ../../../physics/atmosphere/radiation/aerosols_rad/ssaltaero5.F90
-../../../physics/atmosphere/radiation/aerosols_rad/dustaerop.F90
 ../../../physics/atmosphere/radiation/aerosols_rad/aerosols_optics.F90
 ../../../physics/atmosphere/radiation/aerosols_rad/strat_aerosol_optics.F90
 ../../../physics/atmosphere/radiation/aerosols_rad/aeromx3op1.F90

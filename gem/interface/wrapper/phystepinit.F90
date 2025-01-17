@@ -93,7 +93,7 @@ subroutine phystepinit(phys_arrays, ni, trnch)
   do i = 1, ni
      flno(i) = phys_arrays%flndrow(i) + phys_arrays%flkrrow(i) + phys_arrays%flkurow(i)
   end do
-  
+
   ! We're currently not using the randel ozone climatology
   ! i.e. ioztyp /= 4 .and. iozchem == 0)
   phys_arrays%o3crol = 0.0
@@ -112,64 +112,79 @@ subroutine phystepinit(phys_arrays, ni, trnch)
      end if
 
      ! Initialize time-interpolated emissions forcings
-     do k = 1, levox
-        do i = 1, ni
-           phys_arrays%h2o2row(i, k) = phys_arrays%h2o2rol(i, k)
-           phys_arrays%hno3row(i, k) = phys_arrays%hno3rol(i, k)
-           phys_arrays%nh3row(i, k) = phys_arrays%nh3rol(i, k)
-           phys_arrays%nh4row(i, k) = phys_arrays%nh4rol(i, k)
-           phys_arrays%no3row(i, k) = phys_arrays%no3rol(i, k)
-           phys_arrays%o3row(i, k) = phys_arrays%o3rol(i, k)
-           phys_arrays%ohrow(i, k) = phys_arrays%ohrol(i, k)
-        end do
-     end do
+     phys_arrays%h2o2row(1:ni, 1:levox) = phys_arrays%h2o2rol(1:ni, 1:levox)
+     phys_arrays%hno3row(1:ni, 1:levox) = phys_arrays%hno3rol(1:ni, 1:levox)
+     phys_arrays%nh3row(1:ni, 1:levox) = phys_arrays%nh3rol(1:ni, 1:levox)
+     phys_arrays%nh4row(1:ni, 1:levox) = phys_arrays%nh4rol(1:ni, 1:levox)
+     phys_arrays%no3row(1:ni, 1:levox) = phys_arrays%no3rol(1:ni, 1:levox)
+     phys_arrays%o3row(1:ni, 1:levox) = phys_arrays%o3rol(1:ni, 1:levox)
+     phys_arrays%ohrow(1:ni, 1:levox) = phys_arrays%ohrol(1:ni, 1:levox)
 
-     do k = 1, levozc
-        do i = 1, ni
-           phys_arrays%o3crow(i, k) = phys_arrays%o3crol(i, k)
-        end do
-     end do
+     !if (options%transient_ozone_concentrations) then
+        phys_arrays%o3crow(1:ni, 1:levozc) = phys_arrays%o3crol(1:ni, 1:levozc)
+        phys_arrays%ozrow(1:ni, 1:levoz) = phys_arrays%ozrol(1:ni, 1:levoz)
+     !end if
 
-     do i = 1, ni
-        phys_arrays%dmsorow(i) = phys_arrays%dmsorol(i)
-        phys_arrays%edmsrow(i) = phys_arrays%edmsrol(i)
-        phys_arrays%eostrow(i) = phys_arrays%eostrol(i)
-     end do
+     phys_arrays%dmsorow(1:ni) = phys_arrays%dmsorol(1:ni)
+     phys_arrays%edmsrow(1:ni) = phys_arrays%edmsrol(1:ni)
+     phys_arrays%eostrow(1:ni) = phys_arrays%eostrol(1:ni)
+
+     phys_arrays%pdsfrow(1:ni) = phys_arrays%pdsfrol(1:ni)
+     phys_arrays%suz0row(1:ni) = phys_arrays%suz0rol(1:ni)
 
      if (options%transient_aerosol_emissions) then
-        do k = 1, levwf
-           do i = 1, ni
-              phys_arrays%fbbcrow(i, k) = phys_arrays%fbbcrol(i, k)
-           end do
-        end do
+        phys_arrays%fbbcrow(1:ni, 1:levwf) = phys_arrays%fbbcrol(1:ni, 1:levwf)
 
-        do k = 1,levair
-           do i = 1, ni
-              phys_arrays%fairrow(i, k) = phys_arrays%fairrol(i, k)
-           end do
-        end do
+        phys_arrays%fairrow(1:ni, 1:levair) = phys_arrays%fairrol(1:ni, 1:levair)
      end if
 
      if (options%explvol) then
         if (ivtau == 1) phys_arrays%vtaurow(:) = phys_arrays%vtaurol(:)
         phys_arrays%troprow(:) = phys_arrays%troprol(:)
 
-        if (sum(phys_arrays%sw_ext_sa_row) == 0.0) then
-           phys_arrays%sw_ext_sa_row(:, :, :) = phys_arrays%sw_ext_sa_rol(:, :, :)
-           phys_arrays%sw_ssa_sa_row(:, :, :) = phys_arrays%sw_ssa_sa_rol(:, :, :)
-           phys_arrays%sw_g_sa_row(:, :, :) = phys_arrays%sw_g_sa_rol(:, :, :)
+        phys_arrays%sw_ext_sa_row(:, :, :) = phys_arrays%sw_ext_sa_rol(:, :, :)
+        phys_arrays%sw_ssa_sa_row(:, :, :) = phys_arrays%sw_ssa_sa_rol(:, :, :)
+        phys_arrays%sw_g_sa_row(:, :, :) = phys_arrays%sw_g_sa_rol(:, :, :)
 
-           phys_arrays%lw_ext_sa_row(:, :, :) = phys_arrays%lw_ext_sa_rol(:, :, :)
-           phys_arrays%lw_ssa_sa_row(:, :, :) = phys_arrays%lw_ssa_sa_rol(:, :, :)
+        phys_arrays%lw_ext_sa_row(:, :, :) = phys_arrays%lw_ext_sa_rol(:, :, :)
+        phys_arrays%lw_ssa_sa_row(:, :, :) = phys_arrays%lw_ssa_sa_rol(:, :, :)
+
+        phys_arrays%w055_ext_sa_row(1:ni, 1:levsa) = phys_arrays%w055_ext_sa_rol(1:ni, 1:levsa)
+        phys_arrays%w110_ext_sa_row(1:ni, 1:levsa) = phys_arrays%w110_ext_sa_rol(1:ni, 1:levsa)
+        phys_arrays%pressure_sa_row(1:ni, 1:levsa) = phys_arrays%pressure_sa_rol(1:ni, 1:levsa)
+     end if
+
+     if (options%emists) then
+        phys_arrays%bairrow(1:ni) = phys_arrays%bairrol(1:ni)
+        phys_arrays%bshirow(1:ni) = phys_arrays%bshirol(1:ni)
+        phys_arrays%bstkrow(1:ni) = phys_arrays%bstkrol(1:ni)
+        phys_arrays%bfirrow(1:ni) = phys_arrays%bfirrol(1:ni)
+        phys_arrays%oairrow(1:ni) = phys_arrays%oairrol(1:ni)
+        phys_arrays%oshirow(1:ni) = phys_arrays%oshirol(1:ni)
+        phys_arrays%ostkrow(1:ni) = phys_arrays%ostkrol(1:ni)
+        phys_arrays%ofirrow(1:ni) = phys_arrays%ofirrol(1:ni)
+        phys_arrays%sairrow(1:ni) = phys_arrays%sairrol(1:ni)
+        phys_arrays%sshirow(1:ni) = phys_arrays%sshirol(1:ni)
+        phys_arrays%sstkrow(1:ni) = phys_arrays%sstkrol(1:ni)
+        phys_arrays%sfirrow(1:ni) = phys_arrays%sfirrol(1:ni)
+        if (options%switch_new_lltrans) then
+          phys_arrays%bsffrow(1:ni) = phys_arrays%bsffrol(1:ni)
+          phys_arrays%bsavrow(1:ni) = phys_arrays%bsavrol(1:ni)
+          phys_arrays%babbrow(1:ni) = phys_arrays%babbrol(1:ni)
+          phys_arrays%osffrow(1:ni) = phys_arrays%osffrol(1:ni)
+          phys_arrays%osavrow(1:ni) = phys_arrays%osavrol(1:ni)
+          phys_arrays%oabbrow(1:ni) = phys_arrays%oabbrol(1:ni)
+          phys_arrays%ssffrow(1:ni) = phys_arrays%ssffrol(1:ni)
+          phys_arrays%ssavrow(1:ni) = phys_arrays%ssavrol(1:ni)
+          phys_arrays%sabbrow(1:ni) = phys_arrays%sabbrol(1:ni)
+        else
+          phys_arrays%bsfcrow(1:ni) = phys_arrays%bsfcrol(1:ni)
+          phys_arrays%bbiorow(1:ni) = phys_arrays%bbiorol(1:ni)
+          phys_arrays%osfcrow(1:ni) = phys_arrays%osfcrol(1:ni)
+          phys_arrays%obiorow(1:ni) = phys_arrays%obiorol(1:ni)
+          phys_arrays%ssfcrow(1:ni) = phys_arrays%ssfcrol(1:ni)
+          phys_arrays%sbiorow(1:ni) = phys_arrays%sbiorol(1:ni)
         end if
-
-        do k = 1,levsa
-           do i = 1, ni
-              phys_arrays%w055_ext_sa_row(i, k) = phys_arrays%w055_ext_sa_rol(i, k)
-              phys_arrays%w110_ext_sa_row(i, k) = phys_arrays%w110_ext_sa_rol(i, k)
-              phys_arrays%pressure_sa_row(i, k) = phys_arrays%pressure_sa_rol(i, k)
-           end do
-        end do
      end if
 
      if (options%carbon .and. (.not. options%specified_co2)) then
@@ -177,11 +192,6 @@ subroutine phystepinit(phys_arrays, ni, trnch)
         ! zero out the ocean CO2 flux, if ocean's biogeochemistry is not enabled
         if (.not. biogeochem_l) phys_arrays%fcoorow = 0.0 
      end if
-
-     do i = 1, ni
-        phys_arrays%pdsfrow(i) = phys_arrays%pdsfrol(i)
-        phys_arrays%suz0row(i) = phys_arrays%suz0rol(i)
-     end do
 !
      do n = 1,ntld
         do i = 1, ni
@@ -555,7 +565,7 @@ subroutine phystepinit(phys_arrays, ni, trnch)
         phys_arrays%zdetrow(i, 1:ilev) = 0.0
      enddo
 
-     phys_arrays%sfrcrol(:, :, :) = 1.0
+     phys_arrays%sfrcrol(1:ni, 1:ilev, 1:ntrac) = 1.0
   !
   !     * initialize angle to due e-w for gwd launching to zero for agcm.
   !     * this will **not** be true for rcm wrapper !
@@ -569,6 +579,8 @@ subroutine phystepinit(phys_arrays, ni, trnch)
   !
         phys_arrays%kthrol(:) = diag_options%radforce_trop_idx
      end if
+
+     if (options%use_tke) phys_arrays%xlmrot(:, :, :) = 0.0
 
   end if !kount
 

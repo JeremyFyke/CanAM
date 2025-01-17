@@ -31,7 +31,7 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
   use phy_options,       only : debug_mem_l, delt, cplocn_l, cpl_gtio_l
   use phybus
   use agcm_types_mod,    only : phys_arrays_type
-  use agcm_types_mod,    only : phys_diag
+  use agcm_types_mod,    only : phys_diag, phys_options
   use physics_mod,       only : physici
   use tracers_info_mod,  only : modl_tracers, indxa, indxna
   use phys_consts,       only : pi, grav, rgas
@@ -48,7 +48,7 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
 
 ! Dimensions that are defined in other modules
   use psizes_19, only : nxloc
-  use msizes,    only : ilev, ntrac, ntraca, ntracn
+  use msizes,    only : ilev, im, ntrac, ntraca, ntracn
   implicit none
   !
   integer, intent(in) :: trnch !<
@@ -140,21 +140,6 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
 
   real :: xaddrol  (ni,nk-1,ntrac) !<
 
-  !***********************************************************************
-  !
-  !----------------------------------------------------------------
-  !     documentation of cccma internal variables which have been added:
-  !
-  !         name       type    signification
-  !       ---------  -------   -------------
-  !       lev      : integer  : number of levels + 1 (uses nk + 1)
-  !       kount    : integer  : current timestep number.
-
-  !       dt       : real     : timestep length (= delt or delt/2)
-  !
-  !
-  !-------------------------------------------------------------
-  !
   !
   real :: p !<
   integer :: ik !<
@@ -165,6 +150,38 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
 
   ! Point the Physics arrays to the appropriate locations on the permanent bus
   call phys_arrays_constructor(phys_arrays, fbus, vbus)
+
+  ! Special treatments are needed for multi-level 3D Physics arrays like sfrcrol and xlmrot,
+  ! because the Physics bus stores 3D array on contiguous (1:ni,1:nk) dimensions,
+  ! whereas the CanAM Physics 3D array arrays are only defined on (1:ni,1:ilev) dimensions,
+  ! where ilev==nk-1.
+  ! Special treatment for the Ratio of in-cloud over clear-sky tracer mixing ratios
+  indx = n_sfrcrol
+  allocate(phys_arrays%sfrcrol(ni, nk-1, ntrac))
+  do nn = 1, ntrac
+     do k = 1, nk-1
+        do i = 1, ni
+           phys_arrays%sfrcrol(i, k, nn) = fbus(indx)
+           indx = indx + 1
+        end do
+     end do
+     indx = indx + ni ! Account for the bus indices on the extra level included in the bus
+  end do
+
+  ! Setup the TKE's tiled mixing length array
+  if (phys_options%use_tke) then
+     indx = n_xlmrot
+     allocate(phys_arrays%xlmrot(ni, nk-1, im))
+     do nn = 1, im
+        do k = 1, nk-1
+           do i = 1, ni
+              phys_arrays%xlmrot(i, k, nn) = fbus(indx)
+              indx = indx + 1
+           end do
+        end do
+        indx = indx + ni ! Account for the bus indices on the extra level included in the bus
+     end do
+  end if
 
   if (.not. debug_mem_l) vbus = 0.0
 
@@ -431,6 +448,32 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
         end do
      end do
   end do
+
+  indx = n_sfrcrol
+  do nn = 1, ntrac
+     do k = 1, nk-1
+        do i = 1, ni
+           fbus(indx) = phys_arrays%sfrcrol(i, k, nn)
+           indx = indx + 1
+        end do
+     end do
+     indx = indx + ni
+  end do
+  deallocate(phys_arrays%sfrcrol)
+
+  if (phys_options%use_tke) then
+     indx = n_xlmrot
+     do nn = 1, im
+        do k = 1, nk-1
+           do i = 1, ni
+              fbus(indx) = phys_arrays%xlmrot(i, k, nn)
+              indx = indx + 1
+           end do
+        end do
+        indx = indx + ni
+     end do
+     deallocate(phys_arrays%xlmrot)
+  end if
 
   if (phys_diag%switch_cosp_diag) then
      call deallocate_cosp_acc_arrays()

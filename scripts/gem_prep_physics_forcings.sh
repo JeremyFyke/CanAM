@@ -3,8 +3,7 @@ set -e
 
 [[ -z "$agcm_classic" ]]                && { >&2 echo "agcm_classic must be defined!"; exit 1; }
 [[ -z "$lndcvrmod" ]]                   && { >&2 echo "lndcvrmod must be defined!"; exit 1; }
-[[ -z "$job_start_date" ]]              && { >&2 echo "job_start_date must be defined!"; exit 1; }
-[[ -z "$run_start_date" ]]              && { >&2 echo "run_start_date must be defined!"; exit 1; }
+[[ -z "$phys_from_rest" ]]              && { >&2 echo "phys_from_rest must be defined!"; exit 1; }
 [[ -z "$CANAM_GEM_ALBTAB_FILE" ]]       && { >&2 echo "CANAM_GEM_ALBTAB_FILE must be defined!"; exit 1; }
 [[ -z "$CANAM_GEM_VARSOLAR_FILE" ]]     && { >&2 echo "CANAM_GEM_VARSOLAR_FILE must be defined!"; exit 1; }
 [[ -z "$CANAM_GEM_SRF_ANALYSIS_FILE" ]] && { >&2 echo "CANAM_GEM_SRF_ANALYSIS_FILE must be defined!"; exit 1; }
@@ -19,7 +18,7 @@ source $CANAM_SRC_ROOT/scripts/gem_forcings_prep.sh
 # get prep the land cover inputs if we are updating it constantly (i.e. lndcvrmod = 12345)
 #   or we're at the beginning of a run
 if [ "${agcm_classic}" == ".true." ] ; then
-  srf_aux_fields="'WETS','LGT1'"
+  srf_aux_fields="'WETS','LGT1','SOPH'"
   source $CANAM_SRC_ROOT/scripts/gem_lndcvr_prep_classic.sh
 else
   srf_aux_fields="'WETS'"
@@ -61,7 +60,7 @@ editfst -s ipemi.fst -d analysis.fst -i << EOF
  end
 EOF
 
-if [ ${run_start_date} == ${job_start_date} ] ; then
+if [ "${phys_from_rest}" == ".true." ] ; then
    # These are only needed for initializing the model, they are subsequently
    # taken from the Physics restart
    editfst -s ${CANAM_GEM_SRF_ANALYSIS_FILE} -d analysis.fst -i 0

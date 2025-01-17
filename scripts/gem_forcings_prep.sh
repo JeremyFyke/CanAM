@@ -12,7 +12,7 @@ set -x
 [[ -z "$job_start_year" ]]         && { >&2 echo "job_start_year must be defined!"; exit 1; }
 [[ -z "$job_start_month" ]]        && { >&2 echo "job_start_month must be defined!"; exit 1; }
 [[ -z "$job_start_day" ]]          && { >&2 echo "job_start_day must be defined!"; exit 1; }
-[[ -z "$run_start_year" ]]         && { >&2 echo "run_start_year must be defined!"; exit 1; }
+[[ -z "$phys_from_rest" ]]         && { >&2 echo "phys_from_rest must be defined!"; exit 1; }
 [[ -z "$config" ]]                 && { >&2 echo "config must be defined!"; exit 1; }
 [[ -z "$em_aerosol_scn_mode" ]]    && { >&2 echo "em_aerosol_scn_mode must be defined!"; exit 1; }
 [[ -z "$conc_ozone_scn_mode" ]]    && { >&2 echo "conc_ozone_scn_mode must be defined!"; exit 1; }
@@ -22,7 +22,7 @@ command -v editfst >/dev/null 2>&1 || { >&2 echo "editfst must be on your PATH!"
 if (( agcm_init == 1 )); then
     [[ -z $gemdyn_init_file ]]  && { >&2 echo "agcm_init = 1! gemdyn_init_file must be defined and point to where the dynamics initial condition file is!"; exit 1; }
 fi
-if [[ "$cpl_bc_in_gem" = .false. ]] ; then
+if [[ "$cpl_bc_to_gem" = .false. ]] ; then
     [[ -z "$amip_bc_mode" ]]              && { >&2 echo "amip_bc_mode must be defined!"; exit 1 ;}
     [[ -z "$CANAM_GEM_AMIP_INPUT_DIR" ]]  && { >&2 echo "CANAM_GEM_AMIP_INPUT_DIR must be defined!"; exit 1; }
 fi
@@ -30,19 +30,10 @@ fi
 modelyear=$job_start_year
 monthdates=(121600000000 011600000000 021412000000 031600000000 041512000000 051600000000 061512000000 071600000000 081600000000 091512000000 101600000000 111512000000 121600000000 011600000000)
 
-bc_emis_fields='BAIP,BSHP,BSFP,BSTP,BFIP,BBIP'
-bc_emis_fields_en='BAIR,BSHI,BSFC,BSTK,BFIR,BBIO'
-oc_emis_fields='OAIP,OSHP,OSFP,OSTP,OFIP,OBIP'
-oc_emis_fields_en='OAIR,OSHI,OSFC,OSTK,OFIR,OBIO'
-su_emis_fields='SAIP,SSHL,SSFP,SSTP,SFIP,SBIP'
-su_emis_fields_en='SAIR,SSHI,SSFC,SSTK,SFIR,SBIO'
+bc_emis_fields='BAIP,BSTP,BSHP,BFIP,BSFP,BABP,BSAP,BBIP'
+oc_emis_fields='OAIP,OSTP,OSHP,OFIP,OSFP,OABP,OSAP,OBIP'
+su_emis_fields='SAIP,SSTP,SSHL,SFIP,SSFP,SABP,SSAP,SBIP'
 oz_conc_fields='OZ'
-oz_conc_fields_en='OZL'
-vtau_fields_en='SWS1,SWS2,SWS3,SWS4,SWE1,SWE2,SWE3,SWE4,
-                SWG1,SWG2,SWG3,SWG4,
-                LWS1,LWS2,LWS3,LWS4,LWS5,LWS6,LWS7,LWS8,LWS9,
-                LWE1,LWE2,LWE3,LWE4,LWE5,LWE6,LWE7,LWE8,LWE9,
-                E055,E110,PRSP'
 vtau_fields='SLS1,SLS2,SLS3,SLS4,SLE1,SLE2,SLE3,SLE4,
              SLG1,SLG2,SLG3,SLG4,
              LLS1,LLS2,LLS3,LLS4,LLS5,LLS6,LLS7,LLS8,LLS9,
@@ -50,7 +41,7 @@ vtau_fields='SLS1,SLS2,SLS3,SLS4,SLE1,SLE2,SLE3,SLE4,
              EL55,EL11,PRES'
              
 amip_bc=""
-if [ "$cpl_bc_in_gem" == ".false." ] ; then
+if [ "$cpl_bc_to_gem" == ".false." ] ; then
   amip_bc="gt_sic_sicn"
   amip_bc_fields='GT,SIC,SICN'
 fi
@@ -63,24 +54,19 @@ for transients in su_emis bc_emis oc_emis oz_conc vtau ${amip_bc} ; do
    if [ "${transients}" == "bc_emis" ] ; then
       transients_mode=${em_aerosol_scn_mode}
       transient_fields=${bc_emis_fields}
-      transient_fields_en=${bc_emis_fields_en}
    elif [ "${transients}" == "oc_emis" ] ; then
       transients_mode=${em_aerosol_scn_mode}
       transient_fields=${oc_emis_fields}
-      transient_fields_en=${oc_emis_fields_en}
    elif [ "${transients}" == "su_emis" ] ; then
       transients_mode=${em_aerosol_scn_mode}
       transient_fields=${su_emis_fields}
-      transient_fields_en=${su_emis_fields_en}
    elif [ "${transients}" == "oz_conc" ] ; then
       transients_mode=${conc_ozone_scn_mode}
       transient_fields=${oz_conc_fields}
-      transient_fields_en=${oz_conc_fields_en}
       input_en_dir=${CANAM_GEM_OZONE_DIR}
    elif [ "${transients}" == "vtau" ] ; then
       transients_mode=${vtau_scn_mode}
       transient_fields=${vtau_fields}
-      transient_fields_en=${vtau_fields_en}
       # If VTAU scenario mode is +ve YYYYMM, the set the reference month
       if [ ${vtau_scn_mode} -ge 100000 ] ; then
          refmnt=$(echo $((10#${vtau_scn_mode})) | cut -c5-6)
@@ -90,14 +76,12 @@ for transients in su_emis bc_emis oc_emis oz_conc vtau ${amip_bc} ; do
    elif [ "${transients}" == "gt_sic_sicn" ] ; then
       transients_mode=${amip_bc_mode}
       transient_fields=${amip_bc_fields}
-      transient_fields_en=""
       input_file=input_amipbc_tmp.fst
       input_en_dir=$CANAM_GEM_AMIP_INPUT_DIR
       monthdates=(120112000000 010112000000 020112000000 030112000000 040112000000 050112000000 060112000000 070112000000 080112000000 090112000000 100112000000 110112000000 120112000000 010112000000)
    fi
    
    transient_fields=$(echo ${transient_fields} | sed "s|[[:space:]]||g")
-   transient_fields_en=$(echo ${transient_fields_en} | sed "s|[[:space:]]||g")
 
    transients_mode=${transients_mode#-}
    if [ ${transients_mode} -le 1000 ] ; then
@@ -185,7 +169,7 @@ EOF
       continue
    fi
 
-   if [ ${job_start_year} == ${run_start_year} ] ; then
+   if [ "${phys_from_rest}" == ".true." ] ; then
       # doing a PHYSICS cold start - need to add more fields to the input "analysis file"
       incmcdate=$(r.date ${refdatetime0})
       oucmcdate=$(r.date ${modeldatetime0})
@@ -199,20 +183,6 @@ EOF
  stdcopi(-1)
 EOF
       editfst -s ${input_file} -d tmp_emis_anal -i ./dir_transients
-
-      if [ $agcm_init == 1 ] ; then
-        IFS=', ' read -r -a infields <<< "${transient_fields}"
-        IFS=', ' read -r -a infields_en <<< "${transient_fields_en}"
-        rm -f dir_transients
-        for ifl in ${!infields[@]} ; do
-           fld=${infields[$ifl]}
-           echo " desire(-1,['$fld'],-1,${oucmcdate},-1,-1,-1)" >>dir_transients
-           echo " zap(-1,['${infields_en[$ifl]}'],-1,-1,-1,-1,-1)" >>dir_transients
-           echo " stdcopi(-1)" >>dir_transients
-        done
-
-        editfst -s tmp_emis_anal -d analysis.fst -i ./dir_transients
-      fi
    fi
 
 done #transients_loop
@@ -232,7 +202,7 @@ editfst -s input_transient_tmp.fst -d canam_gem_forcings.fst -i << EOF
 EOF
 
 # Finally merge the file containing the transients forcings with the AMIP forcing data
-if [[ "$cpl_bc_in_gem" = .false. ]] ; then
+if [[ "$cpl_bc_to_gem" = .false. ]] ; then
    editfst -s input_amipbc_tmp.fst -d canam_gem_forcings.fst -i << EOF
  desire(-1,['^^','>>','^>'])
  end

@@ -31,7 +31,8 @@ module agcm_phys_init_mod
   ! an underscore appended to the name.
   use classicParams,     only : ican_ => ican, icc, l2max_ => l2max, icp1, iccp1, iccp2, &
                                 ignd_ => ignd, nlat, nmos, ilg_ => ilg, nbs_ => nbs, &
-                                albdif_lut, albdir_lut, trandif_lut, trandir_lut
+                                albdif_lut, albdir_lut, trandif_lut, trandir_lut, &
+                                use_tke_ => use_tke
 
   implicit none
 
@@ -303,6 +304,7 @@ module agcm_phys_init_mod
      trandif_lut(:,:,:,:,:,:) = trandif(:,:,:,:,:,:)
      trandir_lut(:,:,:,:,:,:) = trandir(:,:,:,:,:,:)
      
+     use_tke_ = phys_options%use_tke
   end if
 
   return
@@ -397,15 +399,6 @@ module agcm_phys_init_mod
     !
     ! * calculate monthly saving frequency for current timestep.
     ismon = nmd(imonth) * nint(daylnt / delt)
-    !
-    ! * Ensure that the first timestep of a run is a full radiation calculation.
-    ! * This is necessary since we don't save the intermediate instantaneous
-    ! * radiative fluxes or heating rates in the restart !
-    !
-    if (kount <= kstart .and. (.not. lcsw .or. .not. lclw)) then
-      lcsw = .true.
-      lclw = .true.
-    end if        
     !
     ! * Ensure calculating shortwave radiation if this is a full longwave
     ! * radiation step, since the full longwave radiation calculation requires

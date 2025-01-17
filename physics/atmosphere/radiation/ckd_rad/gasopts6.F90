@@ -3,10 +3,11 @@
 !!
 !! @author Jiangnan Li
 !
-subroutine gasopts6 (taug, gw, dp, ib, ig, o3, q, co2, ch4, o2, inpt,&
+subroutine gasopts6 (taug, gw, dp, ib, ig, o3, q, co2, ch4, an2o, o2, inpt,&
                      inptr, mcont, dir, dip, dt, rmu3, il1, il2, ilg, lay)
   !
-  !     * JUN 18,2021 - J.LI.     FOR NEW CKD
+  !     * jun 18,2024 - j.li.     add n2o in solar band4, improve co2
+  !     * jun 18,2021 - j.li.     for new ckd
   !     * may 01,2012 - j.li.     new version for gcm16:
   !     *                         - include water vapour continuum
   !     *                           (bands 2-4).
@@ -35,7 +36,7 @@ subroutine gasopts6 (taug, gw, dp, ib, ig, o3, q, co2, ch4, o2, inpt,&
   use ckdsw5, only: gws1, cs1o3, cs1o21, &
                     gws2, cs2h2o, cs2o2, cs2o3, cs2cs, cs2cf, &
                     gws3, cs3h2od, cs3co2u, cs3co2d, cs3cs, cs3cf, cs3ch4, &
-                    gws4, cs4h2o, cs4ch4, cs4cs, cs4cf
+                    gws4, cs4h2o, cs4ch4, cs4co2, cs4n2o, cs4cs, cs4cf
 
   implicit none
   real, intent(inout) :: gw
@@ -55,6 +56,7 @@ subroutine gasopts6 (taug, gw, dp, ib, ig, o3, q, co2, ch4, o2, inpt,&
   real, intent(in), dimension(ilg,lay) :: q !< H2O mixing ratio \f$[gram/gram]\f$
   real, intent(in), dimension(ilg,lay) :: co2 !< CO2 mixing ratio \f$[gram/gram]\f$
   real, intent(in), dimension(ilg,lay) :: ch4 !< CH4 mixing ratio \f$[gram/gram]\f$
+  real, intent(in), dimension(ilg,lay) :: an2o !< N2O mixing ratio \f$[gram/gram]\f$
   real, intent(in), dimension(ilg,lay) :: o2 !< O2 mixing ratio \f$[gram/gram]\f$
   real, intent(in), dimension(ilg,lay) :: dip !< Interpretation between two neighboring standard input pressure levels \f$[1]\f$
   real, intent(in), dimension(ilg,lay) :: dir !< Variable description\f$[units]\f$
@@ -67,14 +69,14 @@ subroutine gasopts6 (taug, gw, dp, ib, ig, o3, q, co2, ch4, o2, inpt,&
   !     absorption for the solar, in each layer for a given band ib and
   !     cumulative probability gw.
   !     relative solar energy in each solar band are
-  !     band 1: 630.4401 W
-  !     band 2: 438.2035 W
-  !     band 3: 246.9550 W
-  !     band 4:  40.5571 W
+  !     band 1: 622.943787 w
+  !     band 2: 435.972382 w
+  !     band 3: 249.655121 w
+  !     band 4: 40.2644005 w
   !
   !     total relative solar energy in from 0.2 - 4 um is
-  !     1356.1556 w / m2, plus 11.9096 w / m2 in 4 - 10 um.
-  !     total  1368.0652 w / m2
+  !     1348.83569 w / m2, plus 11.7944937 w / m2 in 4 - 10 um.
+  !     total  1360.6318 w / m2
   !
   !==================================================================
   !
@@ -84,8 +86,8 @@ subroutine gasopts6 (taug, gw, dp, ib, ig, o3, q, co2, ch4, o2, inpt,&
   integer :: lc
   integer :: m
   real :: x
-  real, pointer, dimension(:, :) :: coeff1, coeff2, coeff3
-  real, pointer, dimension(:, :, :) :: coeff4, coeff5
+  real, pointer, dimension(:, :) :: coeff1, coeff2, coeff3, coeff4
+  real, pointer, dimension(:, :, :) :: coeff5, coeff6
   !
   real, parameter :: r_zero = 0.0
   integer :: initaug 
@@ -169,15 +171,10 @@ subroutine gasopts6 (taug, gw, dp, ib, ig, o3, q, co2, ch4, o2, inpt,&
     !----------------------------------------------------------------------
     !
     initaug = 2
-    if (ig <= 2) then
       coeff1 => cs2h2o(:, :, ig)
       coeff2 => cs2o2(:, :, ig)
       call tline2a (taug, coeff1, coeff2, q, o2, dp, dip, dt, inpt, initaug, &
                     il1, il2, ilg, lay)
-    else
-      coeff1 => cs2h2o(:, :, ig)
-      call tline1a (taug, coeff1, q, dp, dip, dt, inpt, initaug, il1, il2, ilg, lay)
-    end if
     !
     !----------------------------------------------------------------------c
     !     simply add o3 effect                                             c
@@ -212,22 +209,20 @@ subroutine gasopts6 (taug, gw, dp, ib, ig, o3, q, co2, ch4, o2, inpt,&
     !
     initaug = 1
     coeff1 => cs3co2u(:, :, ig)
-    coeff4 => cs3h2od(:, :, :, ig)
-    coeff5 => cs3co2d(:, :, :, ig)
-    call tlinehc5(taug, coeff1, coeff4, coeff5, q, co2, dp, dip, dir, dt, &
+    coeff5 => cs3h2od(:, :, :, ig)
+    coeff6 => cs3co2d(:, :, :, ig)
+    call tlinehc5(taug, coeff1, coeff5, coeff6, q, co2, dp, dip, dir, dt, &
                   inptr, inpt, il1, il2, ilg, lay)
-    if (ig <= 3) then
-      coeff1 => cs3ch4(:, :, ig)
-      call tline1a (taug, coeff1, ch4, dp, dip, dt, inpt, initaug, il1, il2, ilg, lay)
-    end if      
+    coeff1 => cs3ch4(:, :, ig)
+    call tline1a(taug, coeff1, ch4, dp, dip, dt, inpt, initaug, il1, il2, ilg, lay)
     !
     !----------------------------------------------------------------------c
     !     water vapour continuum                                           c
     !----------------------------------------------------------------------c
     !
-    coeff4 => cs3cs(:, :, :, ig)
-    coeff5 => cs3cf(:, :, :, ig)
-    call tconthl5(taug, coeff4, coeff5, q, dp, dip, dir, dt, inptr, inpt, mcont, &
+    coeff5 => cs3cs(:, :, :, ig)
+    coeff6 => cs3cf(:, :, :, ig)
+    call tconthl5(taug, coeff5, coeff6, q, dp, dip, dir, dt, inptr, inpt, mcont, &
                   il1, il2, ilg, lay)
     !
     gw =  gws3(ig)
@@ -239,21 +234,15 @@ subroutine gasopts6 (taug, gw, dp, ib, ig, o3, q, co2, ch4, o2, inpt,&
     !     and co2                                                          c
     !----------------------------------------------------------------------c
     !
-    initaug = 2
+    initaug = 1
     coeff1 => cs4h2o(:, :, ig)
     coeff2 => cs4ch4(:, :, ig)
-      call tline2a (taug, coeff1, coeff2, q, ch4, dp, dip, dt, inpt, initaug, &
-                    il1, il2, ilg, lay)
+    coeff3 => cs4co2(:, :, ig)
+    coeff4 => cs4n2o(:, :, ig) 
+      call tline3a(taug, coeff1, coeff2, coeff3, q, ch4, co2, dp, dip, dt, &
+                   inpt, il1, il2, ilg, lay)
+      call tline1a(taug, coeff4, an2o, dp, dip, dt, inpt, initaug, il1, il2, ilg, lay)
     !
-    !  simply addd co2 effect
-    !    
-    if(ig == 3) then
-      do k = 1, lay
-      do i = il1, il2
-        taug(i,k) = taug(i,k) + 0.08 * co2(i,k) * dp(i,k) 
-      end do
-      end do
-    endif
     !
     !----------------------------------------------------------------------c
     !     water vapour continuum                                           c

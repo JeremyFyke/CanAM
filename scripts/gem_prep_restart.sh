@@ -11,8 +11,7 @@ is_defined $gem_config_dir          || { >&2 echo "gem_config_dir must be define
 is_defined $agcm_input_rs           || { >&2 echo "agcm_input_rs must be defined!"; exit 1 ;}
 is_defined $gemphys_rstrt_bundle    || { >&2 echo "gemphys_rstrt_bundle must be defined!"; exit 1 ;}
 is_defined $gemdyn_rstrt_bundle     || { >&2 echo "gemdyn_rstrt_bundle must be defined!"; exit 1; }
-is_defined $job_start_date          || { >&2 echo "job_start_date must be defined!"; exit 1; }
-is_defined $run_start_date          || { >&2 echo "run_start_date must be defined!"; exit 1; }
+is_defined $phys_from_rest          || { >&2 echo "phys_from_rest must be defined!"; exit 1; }
 is_defined $job_start_year          || { >&2 echo "job_start_year must be defined!"; exit 1; }
 is_defined $job_start_month         || { >&2 echo "job_start_month must be defined!"; exit 1; }
 is_defined $job_start_day           || { >&2 echo "job_start_day must be defined!"; exit 1; }
@@ -21,7 +20,7 @@ is_on_path editfst                  || { >&2 echo "editfst must exist!"; exit 1 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # Get the restart bundle (if required)
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-if (( agcm_init == 1 )) && [[ $job_start_date == $run_start_date ]]; then
+if [ "${phys_from_rest}" == ".true." ] ; then
     echo "Not retrieving AGCM restart bundle ... doing initialization run"
     echo "  Additional files will be added to the analysis file"
 else

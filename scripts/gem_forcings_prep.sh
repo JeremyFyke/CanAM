@@ -22,7 +22,7 @@ command -v editfst >/dev/null 2>&1 || { >&2 echo "editfst must be on your PATH!"
 if (( agcm_init == 1 )); then
     [[ -z $gemdyn_init_file ]]  && { >&2 echo "agcm_init = 1! gemdyn_init_file must be defined and point to where the dynamics initial condition file is!"; exit 1; }
 fi
-if [[ "$cpl_bc_in_gem" = .false. ]] ; then
+if [[ "$cpl_bc_to_gem" = .false. ]] ; then
     [[ -z "$amip_bc_mode" ]]              && { >&2 echo "amip_bc_mode must be defined!"; exit 1 ;}
     [[ -z "$CANAM_GEM_AMIP_INPUT_DIR" ]]  && { >&2 echo "CANAM_GEM_AMIP_INPUT_DIR must be defined!"; exit 1; }
 fi
@@ -41,7 +41,7 @@ vtau_fields='SLS1,SLS2,SLS3,SLS4,SLE1,SLE2,SLE3,SLE4,
              EL55,EL11,PRES'
              
 amip_bc=""
-if [ "$cpl_bc_in_gem" == ".false." ] ; then
+if [ "$cpl_bc_to_gem" == ".false." ] ; then
   amip_bc="gt_sic_sicn"
   amip_bc_fields='GT,SIC,SICN'
 fi
@@ -202,7 +202,7 @@ editfst -s input_transient_tmp.fst -d canam_gem_forcings.fst -i << EOF
 EOF
 
 # Finally merge the file containing the transients forcings with the AMIP forcing data
-if [[ "$cpl_bc_in_gem" = .false. ]] ; then
+if [[ "$cpl_bc_to_gem" = .false. ]] ; then
    editfst -s input_amipbc_tmp.fst -d canam_gem_forcings.fst -i << EOF
  desire(-1,['^^','>>','^>'])
  end

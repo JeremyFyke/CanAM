@@ -4,7 +4,7 @@
     use agcm_types_mod,    only: diag_options => phys_diag
     use compar,            only: kextt, isdust, isdiag, isdnum
     use sdparm,            only: isaint, kints
-    use msizes,            only: ntld, ilev, ilevp2, ilg, ntrac, im
+    use msizes,            only: ntld, ilev, ilevp2, ilg, ntrac, im, ntracn
     use psizes_19,         only: levoz, levox, levsa, ictemp1, icanp1, ictemp2
     use psizes_19,         only: ictem, ican, ignd, nslopes, levozc, levwf, levair, nlklm, nrfp
     use psizes_19,         only: izpblm, izpblt
@@ -13,7 +13,8 @@
     use em_scenarios_defs, only: ivtau
     use clib_itf_mod,      only: clib_toupper
     use phy_restart_mod,   only: phy_restart_fields, num_phy_restart_fields
-    use classicParams,     only : ctem_options => c_switch
+    use classicParams,     only: ctem_options => c_switch
+    use tracers_info_mod,  only: modl_tracers, indxna
 
     implicit none
     type(inputio_t), intent(inout) :: inputobj
@@ -93,6 +94,13 @@
             irst = irst + 1 ; phy_rstrt(irst)%olbl = "XLM" // zz
          end do
       end if
+
+      ! Add the non-advected tracer fields
+      do nr = 1, ntracn
+         nn = indxna(nr)
+         irst = irst + 1
+         phy_rstrt(irst)%olbl = adjustl(modl_tracers(nn) % name)
+      end do
 
       if (irst > phy_incfg_fields_nmax) then
          write(*, *) "ERROR: Total number of enumerated restart fields greater than phy_incfg_fields "

@@ -100,7 +100,7 @@ subroutine phystepinit(phys_arrays, ni, trnch)
   ! i.e. ioztyp /= 4 .and. iozchem == 0)
   phys_arrays%o3crol = 0.0
   
-  if (kount == 0) then
+  if (kount == 0 .and. options%phys_init_mode) then
      ! Load sicrow and sicnrow from the entry bus at initial time
      phys_arrays%sicrow(1:ni) = read_phybus_1d('SIC_ENT', 'E', ni, trnch)
 

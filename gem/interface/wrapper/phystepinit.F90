@@ -38,13 +38,15 @@ subroutine phystepinit(phys_arrays, ni, trnch)
   real :: sandx !<
   real :: depthx !<
   real :: largex
+  real :: hlakmax
   integer :: ier !<
-   integer :: m !<
+  integer :: m !<
   integer :: n !<
   !
   real, parameter :: rhow = 1.0e3    !< Water density, kg/m3
   real, parameter :: rlim = 0.025    !<
   real, parameter :: tzeroc = 273.16 !< Zero-point temperature, K
+  real, parameter :: log2 = log(2.0)
   !
 
   real, dimension(ni) :: flno
@@ -98,7 +100,7 @@ subroutine phystepinit(phys_arrays, ni, trnch)
   ! i.e. ioztyp /= 4 .and. iozchem == 0)
   phys_arrays%o3crol = 0.0
   
-  if (kount == 0) then
+  if (kount == 0 .and. options%phys_init_mode) then
      ! Load sicrow and sicnrow from the entry bus at initial time
      phys_arrays%sicrow(1:ni) = read_phybus_1d('SIC_ENT', 'E', ni, trnch)
 
@@ -218,13 +220,23 @@ subroutine phystepinit(phys_arrays, ni, trnch)
      do i = 1, ni
         if (phys_arrays%flkurow(i) /= 0.0) then
            phys_arrays%lzicrow(i) = phys_arrays%luimrow(i) / 913.
-           if (options%cslm) then
-              phys_arrays%nlklrow(i) = real(nint(phys_arrays%hlakrow(i) / 0.50))    ! delzlk=0.5
+        end if
+     end do
+     if (options%cslm) then
+        do i = 1, ni
+           if (phys_arrays%flkurow(i) /= 0.0) then
               phys_arrays%delurow(i) = 0.
               phys_arrays%t0lkrow(i) = max(phys_arrays%gtrow(i), 277.16)
               phys_arrays%tkelrow(i) = 1.0e-12                ! tkemin=1.0e-12
-              phys_arrays%ldmxrow(i) = 0.5*nint(phys_arrays%nlklrow(i)) - 1
               phys_arrays%dtmprow(i) = 0.
+              if (options%reduced_lake_levels) then
+                 hlakmax = min(0.5*2**(nlklm-1), phys_arrays%hlakrow(i)) ! limit lake depth to maximum nlklm level
+
+                 phys_arrays%nlklrow(i) = real(nint(log(hlakmax)/log2)+2)    ! closest level index defined from levels 0.5*2**(nlkpak-1)
+              else
+                 phys_arrays%nlklrow(i) = real(nint(phys_arrays%hlakrow(i) / 0.50))    ! delzlk=0.5
+              end if
+              phys_arrays%ldmxrow(i) = 0.5*nint(phys_arrays%nlklrow(i)) - 1
 
               if (options%relax_lake > 0) then
                  phys_arrays%ldmxrow(i) = 0.5
@@ -253,9 +265,9 @@ subroutine phystepinit(phys_arrays, ni, trnch)
               do l = 1, nint(phys_arrays%nlklrow(i))
                  phys_arrays%tlakrow(i, l) = max(phys_arrays%gtrow(i), 277.16)
               end do
-           end if
-        end if
-     end do
+            end if
+        end do
+     end if
 
      if (iowat > 0) then
         do i = 1, ni

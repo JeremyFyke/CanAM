@@ -664,6 +664,16 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
 
     !< Here we read in soil ph for classic if N cycle is active
     if (c_switch%Ncycle_on) then
+      if (kount == kstart) then
+        !> check over soil ph
+        do i = il1,il2
+           if (pa%soilpHrow(i) < 4.0 .or. pa%soilpHrow(i) > 8.5) then
+              write(6,*)'warning: soil ph=',pa%soilpHrow(i),' and is outside normal range at i=',i,' setting to 6.3'
+              pa%soilpHrow(i) = 6.3
+           end if
+        end do
+      end if
+
       do m=1,ntld
         vrot%soilpH  (il1:il2,m) = pa%soilpHrow(il1:il2)
         vrot%nfertil (il1:il2,m) = pa%nferrow(il1:il2) !< nitrogen fertilizer \f$(g N m^{-2} cropland yr^{-1}\f$
@@ -1114,12 +1124,12 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
          pa%nfuprow=0.
          pa%nfvsrow=0.
          pa%nf2orow=0.
+         pa%nfleachrow=0.
+         pa%nfvolrow=0.
       end if
       pa%maxAnnualActLyrrow=0.
       pa%vmaxrow=0.
       pa%smfcrow=0.
-      pa%nfleachrow=0.
-      pa%nfvolrow=0.
 
       do k=1,nml
       !
@@ -1159,8 +1169,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
         pa%cfnrrow(ilk)=pa%cfnrrow(ilk)+vgat%npproot(k)*fracland(k)*savectm ! Root NPP flux
 
         pa%maxAnnualActLyrrow(ilk)=pa%maxAnnualActLyrrow(ilk)+clg%maxAnnualActLyrGAT(k)*fracland(k)*savectm
-        pa%nfleachrow(ilk)=pa%nfleachrow(ilk)+vgat%fNleach(k)*fracland(k)*savectm
-        pa%nfvolrow(ilk)=pa%nfvolrow(ilk)+vgat%fNVol(k)*fracland(k)*savectm
 
         do l=1,ictem
           pa%vmaxrow(ilk)=pa%vmaxrow(ilk)+vgat%vcmax0(k,l)*fracland(k)*savectm*vgat%fcancmx(k,l)
@@ -1214,6 +1222,8 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
            pa%nfuprow(ilk)=pa%nfuprow(ilk)+vgat%fNup(k)*fracland(k)*savectm
            pa%nfvsrow(ilk)=pa%nfvsrow(ilk)+vgat%fNvegSoil(k)*fracland(k)*savectm
            pa%nf2orow(ilk)=pa%nf2orow(ilk)+vgat%fN2o(k)*fracland(k)*savectm
+           pa%nfleachrow(ilk)=pa%nfleachrow(ilk)+vgat%fNleach(k)*fracland(k)*savectm
+           pa%nfvolrow(ilk)=pa%nfvolrow(ilk)+vgat%fNVol(k)*fracland(k)*savectm
          end do
       end if
       !

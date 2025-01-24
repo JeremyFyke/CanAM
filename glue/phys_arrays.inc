@@ -364,7 +364,7 @@ IF_BLOCK_END
   MKARR1DN(t0lkrow,          t0lkpak,              ILG                   , T0LK, Average unresolved lake surface temperature in grid cell [K]                           ,  p, 0, 1, )
   MKARR1DN(tslkrow,          tslkpak,              ILG                   , TSLK, Effective unresolved lake surface temperature seen by the atmosphere cell [K]          ,  p, 0, 0, )
   MKARR1DN(tkelrow,          tkelpak,              ILG                   , TKEL, Mean mixed layer TKE per unit mass of unresolved lakes in grid cell [m2/sec2]          ,  p, 0, 1, )
-IF_BLOCK(.not. options%use_gem)
+IF_BLOCK((.not. options%use_gem) .or. options%reduced_lake_levels)
   MKARR2DN(tlakrow,          tlakpak,              ILG,NLKLM             , TLAK, Temperature profile of unresolved lake tile [K]                                        ,  p, 0, 1, )
 IF_BLOCK_END
   MKARR1DN(flglrow,          flglpak,              ILG                   , FLGL, Average net downward thermal flux over unresolved lakes in grid cell [W/m2]            ,  p, 0, 0, )
@@ -975,12 +975,12 @@ IF_BLOCK_END
   MKARR1DN(nfuprow,          nfuppak,              ILG                   , NFUP, Total Plant Nitrogen Uptake Sum of Ammonium and Nitrate Irrespective of the Source of Nitrogen  [kgN/m2/s] ,  p, 0, 0, )
   MKARR1DN(nfvsrow,          nfvspak,              ILG                   , NFVS, Total Nitrogen Mass Flux from Vegetation Directly to Soil  [kgN/m2/s]                  ,  p, 0, 0, )
   MKARR1DN(nf2orow,          nf2opak,              ILG                   , NF2O, Total Land N2O Flux  [kgN/m2/s]                                                        ,  p, 0, 0, )
+  MKARR1DN(nfleachrow,       nfleachpak,           ILG                   , NFLH, Nitrogen leaching  [kgN/m2/s]                                                          ,  p, 0, 0, )
+  MKARR1DN(nfvolrow,         nfvolpak,             ILG                   , NFVO, Nitrogen volatilization  [kgN/m2/s]                                                    ,  p, 0, 0, )
   IF_BLOCK_END
   MKARR1DN(maxAnnualActLyrrow, maxAnnualActLyrpak, ILG                   , MALD, Max annual active layer depth in an efold sense  [m]                                   ,  p, 0, 0, )
   MKARR1DN(vmaxrow,          vmaxpak,              ILG                   , VMAX, VCMAX  [mol co2/m2/s]                                                                  ,  p, 0, 0, )
   MKARR1DN(smfcrow,          smfcpak,              ILG                   , SMFC, Soil moisture scalar on photosyntehsis [unitless]                                      ,  p, 0, 0, )
-  MKARR1DN(nfleachrow,       nfleachpak,           ILG                   , NFLH, Nitrogen leaching  [kgN/m2/s]                                                          ,  p, 0, 0, )
-  MKARR1DN(nfvolrow,         nfvolpak,             ILG                   , NFVO, Nitrogen volatilization  [kgN/m2/s]                                                    ,  p, 0, 0, )
 !
 ! instantaneous output (used for subdaily output)
 !

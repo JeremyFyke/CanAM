@@ -214,14 +214,16 @@
   n_sfrcrol = sfrc_offset(1)
   
 ! Temporary work-around for the issue in reading the extraneous number lake temperature levels
-  do nn = 1, 5
-     write(z1, '(i0)') nn
-     trname = "TLA" // z1
-     vdname = "Part " // z1 // "-Temperature profile of unresolved lake tile [K]"
-     bus_string = 'VN=TLAK' // z1 // '; ON=' // trname // ';VD=' // trim(vdname) // ';VS=A*40;VB=P0'
-     call gesdict(ni, nk, phys_bus_offset(nn), trim(bus_string))
-  end do
-  n_tlakrow = phys_bus_offset(1)
+  if (.not. options%reduced_lake_levels) then
+     do nn = 1, 5
+        write(z1, '(i0)') nn
+        trname = "TLA" // z1
+        vdname = "Part " // z1 // "-Temperature profile of unresolved lake tile [K]"
+        bus_string = 'VN=TLAK' // z1 // '; ON=' // trname // ';VD=' // trim(vdname) // ';VS=A*40;VB=P0'
+        call gesdict(ni, nk, phys_bus_offset(nn), trim(bus_string))
+     end do
+     n_tlakrow = phys_bus_offset(1)
+  end if
   
 ! Work-around for issues in reading multi-level explosive volcano optics input, when 'LEVSA'
 ! is greater than number of model levels

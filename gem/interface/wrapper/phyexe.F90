@@ -187,7 +187,7 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
 
   call phystepinit(phys_arrays, ni, trnch)
 
-  if (phys_kount == 0) then
+  if (phys_kount == 0 .and. phys_options%phys_init_mode) then
   ! Set the minimum concentration for the non-advected tracers
      do n = 1, ntracn
         nn = indxna(n)
@@ -201,7 +201,7 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
   end if
 
    ! initialize the SST and sea ice snow water on the bus in coupled mode
-  if (kount == 0) then
+  if (kount == 0 .and. phys_options%phys_init_mode) then
      if (cplocn_l) then
         do i = 1, ni
            fbus(cpl_sno + i - 1) = phys_arrays%snorot(i, iosic)

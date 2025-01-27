@@ -12,10 +12,10 @@ module agcm_phys_init_mod
                                 ioxtyp, levox
   use agcm_types_mod,    only : phys_options
   use agcm_types_mod,    only : phys_diag
-  use comopen,           only : nurad1, nucoa, nuact, nurad1, nughg, nujtab1, nujtab2, &
-                                nualb, nusv, nusno
+  use comopen,           only : nurad1, nucoa, nuact, nughg, nujtab1, nujtab2, &
+                                nuods, nualb, nusv, nusno
   use intervals,         only : icsw, icosp
-  use em_scenarios_defs, only : interp_ghgts
+  use em_scenarios_defs, only : interp_ghgts, ods_mode
   use rad_force2,        only : init_radforce_scenario, set_radforce_trop_idx
   use radcons_mod,       only : set_mmr, co2_ppm
   use xcw_data,          only : calc_xcw_data
@@ -202,6 +202,14 @@ module agcm_phys_init_mod
         enddo
       enddo
     enddo
+
+    ! Read the forcing file of transient ozone-depleting substances (ODS) if
+    ! requested. Otherwise (ie when ods_mode=0), the fixed values specified in
+    ! gaschem_tracers_init will be used.
+    if (ods_mode /= 0) then
+      call read_ods_timeseries (nuods, mynode)
+      call init_ods (mynode)
+    endif
     !
   endif  ! end conditional on phys_options%gas_chem
   !
@@ -414,6 +422,17 @@ module agcm_phys_init_mod
       !--- interpolate ghg scenario values to the current time
       call interp_ghg_scenario2(curr_time, kount, mynode)
     end if
+    !
+    if ( phys_options%gas_chem .and. (ods_mode /= 0) &
+         .and. (lsday .or. kount<=kstart) ) then
+
+      steps_this_year = mod(kount, nint(steps_per_year))
+      curr_time = iyear + steps_this_year/steps_per_year
+
+      ! Interpolate values of ozone-depleting substances (ODS) to
+      ! the current time
+      call interp_ods_transient (curr_time, kount, mynode)
+    endif
     !
     if (phys_options%carbon) then
        if (phys_options%specified_anncycle_co2_lowlev) then

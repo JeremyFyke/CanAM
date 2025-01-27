@@ -10,7 +10,8 @@
 !
 
 program canam
-  !
+  !   * Apr 2024     - K. Dube  - Added option to read transient ODS forcings
+  !                               for gas-phase chemistry from file
   !   * Mar-Apr 2021 - B.Winter - Move call to init_phys_parm so it happens
   !                               just before call to trinfo10.F.
   !                             - Add chem tracer option to common block ITRIND.

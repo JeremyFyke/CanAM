@@ -6,7 +6,7 @@
 subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
                              qgrot, qgrow, cdhrow, cdmrow,                    &
                              fcrol, fgrol, fcsrol, fgsrol,                    &
-                             sfctrow, sfcqrow, sfcurow, sfcvrow, sfchrow,     &
+                             sfctrow, sfctdrow, sfcqrow, sfcurow, sfcvrow, sfchrow,     &
                              znrol, hmfnrol, ilmorow, uerow,                  &
                              ulrow, vlrow, vmodl, gustrol, co2row,            &
                              dlonrow, bsfrac, smfrac, gtrowl, snorowl, fnrol, &
@@ -126,6 +126,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   real, intent(inout), dimension(ilg) :: qfsrol  !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: qgrow   !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: sfctrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: sfctdrow !< Diagnosed screen-level dew point temperature \f$[K]\f$
   real, intent(inout), dimension(ilg) :: sfcurow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: sfcvrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: sfcqrow !< Variable description\f$[units]\f$
@@ -1355,6 +1356,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       pa%qfxrow (ilk) = pa%qfxrow (ilk) + clg%qfxgat (k)*farea
       qgrow  (ilk) = qgrow  (ilk) + clg%qggat  (k)*farea
       sfctrow(ilk) = sfctrow(ilk) + clg%sfctgat(k)*farea
+      sfctdrow(ilk) = sfctdrow(ilk) + clg%sfctdgat(k)*farea
       sfcurow(ilk) = sfcurow(ilk) + clg%sfcugat(k)*farea
       sfcvrow(ilk) = sfcvrow(ilk) + clg%sfcvgat(k)*farea
       sfcqrow(ilk) = sfcqrow(ilk) + clg%sfcqgat(k)*farea

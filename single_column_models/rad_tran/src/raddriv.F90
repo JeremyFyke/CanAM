@@ -251,11 +251,10 @@
                       fsau, fsad, flau, flad, fscu, fscd, flcu, flcd,       &
                       fsg,  fsd,  fsf,  fsv,  fsi,  fdl,  flg,  fdlc,       &
                       csb,  clb,  fsr,  fsrc, olr,  olrc, par,  csd,        &
-                      csf,  fslo, fsamoon, flamoon, fso, fsdb, fsfb, csdb,  &
-                      csfb, fssb, fsscb, wrka, wrkb, fsgt, fsdt, fsft,      &
-                      fsvt, fsit, fdlt, flgt, fdlct, csbt, clbt, csdt,      &
-                      csft, fsdbt, fsfbt, csdbt, csfbt, fssbt, fsscbt,      &
-                      tbnd, shtj, tfull, shj, dp, dz, t, o3, q,             &
+                      csf,  fslo, fsamoon, flamoon, fso, fsgt, fsdt, fsft,  &
+                      fsvt, fsit, fdlt, flgt, csbt, clbt, csdt, csft, fsdbt,&
+                      fsfbt, csdbt, csfbt, fssbt, tbnd, wrka,               &
+                      shtj, tfull, shj, dp, dz, t, o3, q,                   &
                       co2, ch4, an2o, f11, f12, anu, eta, switch_mam,       &
                       salb, csal, pressg, gt, o3top, rmu, solv,             &
                       vstau, vsssa, vsg, vsabs,                             &

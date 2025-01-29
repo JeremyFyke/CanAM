@@ -18,6 +18,7 @@
     use rdmod,           only : nbs, nbl
     use chem_params_mod, only : levssad, nlvarc, nchdg, nlso4, nsfcem, nvdep, nwflx, nchl
     use em_scenarios_defs, only : ivtau
+    use classicParams,   only : ctem_options => c_switch
 
     implicit none
     type(phys_arrays_type), intent(inout) :: pa
@@ -39,10 +40,6 @@
 #  include "array_operations.inc"
 #  include "phys_arrays.inc"
    
-    ! Special treatment for the Ratio of in-cloud over clear-sky tracer mixing ratios
-    nullify(pa%sfrcrol)
-    pa%sfrcrol(1:ilg, 1:ilev, 1:ntrac) => p(n_sfrcrol:)
-    
     ! Special treatment for the stratospheric aerosol fields
     if (options%explvol .and. ivtau == 2) then
        nullify(pa%sw_ext_sa_rol)
@@ -84,8 +81,10 @@
     end if
      
     ! Temporary work-around for extraneous lake temperature levels (TLAK)
-    nullify(pa%tlakrow)
-    pa%tlakrow(1:ilg, 1:nlklm) => p(n_tlakrow:)
+    if (.not. options%reduced_lake_levels) then
+       nullify(pa%tlakrow)
+       pa%tlakrow(1:ilg, 1:nlklm) => p(n_tlakrow:)
+    end if
      
     return
   end subroutine phys_arrays_constructor

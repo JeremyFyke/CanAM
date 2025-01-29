@@ -642,6 +642,8 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   type(phys_arrays_type), intent(inout) :: phys_arrays
   !
   real :: dtodt
+  real :: dtodt_1
+  real :: dtodt_2
   real :: dxodt
 
   real :: fac
@@ -1090,12 +1092,12 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   call pahgt2(pf, ph, zf, zh, throw, tfrow, shj, shtj, pressg, &
               ilg, ilev, il1, il2, ilevp1)
 
-  call insemip3(phys_arrays, xrow, throw, qrow, hrow, pressg, zf, dp, depbrol, &
-                dshj, shj, shtj1, gtrowl, gtrowbs, ustarbs, snorowl, fcanrow,  &
-                docem1, docem2, docem3, docem4, dbcem1, dbcem2,                &
-                dbcem3, dbcem4, dsuem1, dsuem2, dsuem3, dsuem4, ogpp,          &
-                bsfrac, smfrac, fwatrow, fnrol, zspdso, zspdsbs, zsnm,         &
-                iosic, iowat, irlic, iulak,  radj,                             &
+  call insemip3(phys_arrays, xrow, throw, qrow, hrow, pressg, zf, dp, depbrol,  &
+                dshj, shj, shtj1, gtrowl, gtrowbs, ustarbs, snorowl, fcanrow,   &
+                dbcem1, dbcem2, dbcem3, dbcem4, docem1, docem2, docem3, docem4, & 
+                dsuem1, dsuem2, dsuem3, dsuem4, ogpp,                           &
+                bsfrac, smfrac, fwatrow, fnrol, zspdso, zspdsbs, zsnm,          &
+                iosic, iowat, irlic, iulak,  radj,                              &
                 sicn_crt, saverad, isbeg, kount, dtadv, il1, il2, ilg)
   !
   !=======================================================================
@@ -1264,16 +1266,50 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   !
   do l=ilev,1,-1
     do il=il1,il2
-      dtodt         = - (ug(il,l) * utg(il,l) + vg(il,l) * vtg(il,l)) / cpres
-      ttg(il,l)     = ttg(il,l) + dtodt
       if (l >= nint(phys_arrays%pbltrow(il))) then
         pblhrol(il) = pblhrol(il) + dz(il,l)
       end if
+    end do 
+  end do 
+
+
+  if (lstag) then 
+      do l=ilev-1,1,-1
+        do il=il1,il2
+          
+          dtodt_1       = - (ug(il,l) * utg(il,l) + vg(il,l) * vtg(il,l)) / cpres
+          dtodt_2       = - (ug(il,l+1) * utg(il,l+1) + vg(il,l+1) * vtg(il,l+1)) / cpres
+          dtodt         = (dtodt_1 * log(sgj(il,l+1)/shj(il,l)) + dtodt_2 * log(shj(il,l)/sgj(il,l))) / &
+                          log(sgj(il,l+1)/sgj(il,l))
+          ttg(il,l)     = ttg(il,l) + dtodt
+          
       if (phys_diag%tprhsc) then
          phys_arrays%ttpkrow(il,l) = phys_arrays%ttpkrow(il,l) + dtodt*saverad
       end if
     end do
-  end do ! loop 975
+
+      end do 
+      do il=il1,il2
+          dtodt_1       = - (ug(il,ilev) * utg(il,ilev) + vg(il,ilev) * vtg(il,ilev)) / cpres
+          dtodt         = (dtodt_1 * log(1./shj(il,ilev))) / &
+                          log(1./sgj(il,ilev))
+          ttg(il,ilev)     = ttg(il,ilev) + dtodt
+          if (phys_diag%tprhsc) then
+             phys_arrays%ttpkrow(il,ilev) = phys_arrays%ttpkrow(il,ilev) + dtodt*saverad
+          end if
+      end do 
+  else
+
+      do l=ilev,1,-1
+        do il=il1,il2
+          dtodt         = - (ug(il,l) * utg(il,l) + vg(il,l) * vtg(il,l)) / cpres
+          ttg(il,l)     = ttg(il,l) + dtodt
+          if (phys_diag%tprhsc) then
+             phys_arrays%ttpkrow(il,l) = phys_arrays%ttpkrow(il,l) + dtodt*saverad
+          end if
+        end do
+      end do
+   end if 
   !
   !     * for now, pbl height is not accumulated. should it be in the
   !     * future, the instantaneous calculation (pblhrol) is avaialable.

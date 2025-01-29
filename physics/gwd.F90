@@ -107,7 +107,7 @@
 !   * Set flag to put strong overhead absorber on in first two weeks
 !   * of MAM run with initsp=on.
 !
-    if (kount * delt < pp_mam_damp_gw_time) then
+    if ((kount * delt < pp_mam_damp_gw_time) .and. phys_options%phys_init_mode) then
       idamp = 1
     else
       idamp = 0

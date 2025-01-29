@@ -13,7 +13,8 @@
     use em_scenarios_defs, only: ivtau
     use clib_itf_mod,      only: clib_toupper
     use phy_restart_mod,   only: phy_restart_fields, num_phy_restart_fields
-      
+    use classicParams,     only : ctem_options => c_switch
+
     implicit none
     type(inputio_t), intent(inout) :: inputobj
     integer, intent(inout) :: nbvar_input
@@ -78,13 +79,21 @@
       end if
       
       ! Add the split lake temperature profiles
-      do nn = 1, 5
-         write(zz, '(Z1)') nn
-         irst = irst + 1 ; phy_rstrt(irst)%olbl = "TLA" // zz
-      end do
-      !irst = irst + 1 ; phy_rstrt(irst)%olbl = "TLA1"
-      !irst = irst + 1 ; phy_rstrt(irst)%olbl = "TLA2"
+      if (.not. options%reduced_lake_levels) then
+         do nn = 1, 5
+            write(zz, '(Z1)') nn
+            irst = irst + 1 ; phy_rstrt(irst)%olbl = "TLA" // zz
+         end do
+      end if
       
+      ! Add the TKE mixing length restart field
+      if (options%use_tke) then
+         do nn = 1, im
+            write(zz, '(Z1)') nn
+            irst = irst + 1 ; phy_rstrt(irst)%olbl = "XLM" // zz
+         end do
+      end if
+
       if (irst > phy_incfg_fields_nmax) then
          write(*, *) "ERROR: Total number of enumerated restart fields greater than phy_incfg_fields "
          call xit('PHY_INCFGS', -1)

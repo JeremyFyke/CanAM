@@ -19,7 +19,7 @@
   use agcm_types_mod,   only : phys_options
   use tileinfo_mod,     only : iulak, irlic, irlwt
   use psizes_19,        only : ilg, im, ilgm, ignd, ntld, nbs, nlklm, igl
-  use hydcon,           only : clhmlt, emsw, hcpw, delskin
+  use hydcon,           only : clhmlt, emsw, hcpw, delskin, delzlk
 
 
   !
@@ -226,6 +226,8 @@
   real, dimension(ilgm) :: luingat !<
   real, dimension(ilgm) :: ldmxgat !<
   real, dimension(ilgm) :: lzicgat !<
+  real, dimension(nlklm) :: dzlkvar !< !variable depth of lake levels \f$[m]\f$
+
   !
   !   * cslm fields
   real, dimension(ilgm)    :: delugat !<
@@ -252,6 +254,18 @@
   real :: roficeh(ilgm) !<
   real :: g0slgat(ilgm) !<
   real :: tsed(ilgm) !<
+
+  ! set up static variable lake levels
+  if (phys_options%reduced_lake_levels) then
+     dzlkvar(1) = 0.5 ! depth increment between base and level above
+     do k = 2, nlklm
+        dzlkvar(k) = 0.5*2**(k-1)-0.5*2**(k-2)
+     enddo
+  else
+     do k = 1, nlklm
+        dzlkvar(k) = delzlk * k
+     end do
+  end if
   !
   !***********************************************************************
   !     * lakes component.
@@ -419,7 +433,7 @@
               zrfmgat, zrfhgat, zdmgat,  zdhgat,  rpcpgat, &
               trpcgat, spcpgat, tspcgat, rhsigat, radjgat, &
               asvdgat, asidgat, fsdbgat, fsfbgat, fssbgat, &
-              refgat,  bcsngat, &
+              refgat,  bcsngat, dzlkvar, &
               ilgm, 1, nmk, jlat, nlklm, islfd, izref, itg, &
               ials, nbs, isnoalb, igl, flx_skin_gat, &
               phys_options%relax_lake, phys_options%cslm_mod)

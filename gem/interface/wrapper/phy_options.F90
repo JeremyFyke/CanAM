@@ -137,9 +137,6 @@ module phy_options
    !-------------------------------------------------------------
    !--- Set up namelists to hold general CanAM-GEM settings
    !-------------------------------------------------------------
-   ! CanAM run starting date (YYYYMMDD.HHMMSS)
-   character(len=15) :: run_start_s      = "YYYYMMDD.HHMMSS"
-!
    !# Height at which to compute screen-level temperature (m)
    real              :: zt = 2.0
    !# Height at which to compute anemomenter-level winds (m)
@@ -155,7 +152,7 @@ module phy_options
    logical           :: biogeochem_l = .true.
    ! Logical to indicate if the GT over the ice from the coupler (e.i. SI3) is used
    logical           :: cpl_gtio_l = .true.
-   namelist /canam_gem_cfgs/ run_start_s, zt, zu, &
+   namelist /canam_gem_cfgs/ zt, zu, &
                              phy_fst_restart_l, &
                              cplocn_l, biogeochem_l, cpl_gtio_l
 

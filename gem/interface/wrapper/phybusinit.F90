@@ -29,6 +29,7 @@
   use em_scenarios_defs, only : ivtau
   use tracers_defs_mod, only : tr_hzd, tr_massc, tr_min, tr_monot
   use phy_options,      only : cplocn_l
+  use classicParams,    only : ctem_options => c_switch
 
   implicit none
   integer, intent(in) :: ni, nk
@@ -207,20 +208,22 @@
      write(zz, '(i2.2)') nn
      trname = "SF" // zz
      vdname = "Tracer " // zz // " ratio of in-cloud MMR to clear-sky MMR"
-     bus_string = 'VN=SFRC' // zz // 'rol; ON=' // trname // ';VD=' // trim(vdname) // ';VS=T;VB=P0'
+     bus_string = 'VN=SFRC_' // zz // '_rol; ON=' // trname // ';VD=' // trim(vdname) // ';VS=T;VB=P0'
      call gesdict(ni, nk, sfrc_offset(nn), trim(bus_string))
   end do
   n_sfrcrol = sfrc_offset(1)
   
 ! Temporary work-around for the issue in reading the extraneous number lake temperature levels
-  do nn = 1, 5
-     write(z1, '(i0)') nn
-     trname = "TLA" // z1
-     vdname = "Part " // z1 // "-Temperature profile of unresolved lake tile [K]"
-     bus_string = 'VN=TLAK' // z1 // '; ON=' // trname // ';VD=' // trim(vdname) // ';VS=A*40;VB=P0'
-     call gesdict(ni, nk, phys_bus_offset(nn), trim(bus_string))
-  end do
-  n_tlakrow = phys_bus_offset(1)
+  if (.not. options%reduced_lake_levels) then
+     do nn = 1, 5
+        write(z1, '(i0)') nn
+        trname = "TLA" // z1
+        vdname = "Part " // z1 // "-Temperature profile of unresolved lake tile [K]"
+        bus_string = 'VN=TLAK' // z1 // '; ON=' // trname // ';VD=' // trim(vdname) // ';VS=A*40;VB=P0'
+        call gesdict(ni, nk, phys_bus_offset(nn), trim(bus_string))
+     end do
+     n_tlakrow = phys_bus_offset(1)
+  end if
   
 ! Work-around for issues in reading multi-level explosive volcano optics input, when 'LEVSA'
 ! is greater than number of model levels
@@ -269,7 +272,19 @@
           
   end if
   
-! Work-around for splitting some CLASSIC arrays with large sizes, to make them manage-able for 
+  ! Setup the TKE's tiled mixing length array
+  if (options%use_tke) then
+     do nn = 1, im
+        write(z1, '(i0)') nn
+        trname = "XLM" // z1
+        vdname = "TKE Mixing length for tile " // z1 // " (m)"
+        bus_string = 'VN=XLM_' // z1 // '_rol; ON=' // trname // ';VD=' // trim(vdname) // ';VS=T;VB=P0'
+        call gesdict(ni, nk, group_offsets(nn), trim(bus_string))
+     end do
+     n_xlmrot = group_offsets(1)
+  end if
+
+! Work-around for splitting some CLASSIC arrays with large sizes, to make them manage-able for
 ! I/O (initialization and restarts) procedures
   if (options%agcm_classic) then
      nam_S(1) = "CL" ; nam_S(2) = "CS" ; nam_S(3) = "TL" ; nam_S(4) = "TS"

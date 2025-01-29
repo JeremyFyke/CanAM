@@ -104,7 +104,9 @@ module psizes_19
   !
   !     * maximum number of lake levels in cslm.
   !
-  integer, parameter :: nlklm = 200
+  integer, parameter :: nlklm_200 = 200
+  integer, parameter :: nlklm_10  = 10
+  integer :: nlklm
   integer, parameter :: igl = 1
   !
   !     * gathered array sizes.

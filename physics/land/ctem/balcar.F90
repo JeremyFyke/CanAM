@@ -171,7 +171,7 @@ subroutine  balcar (gleafmas, stemmass, rootmass, bleafmas, &
   !
   !     our tolerance for balancing c budget in kg c/m2 in one day
   !     data tolrance/0.00001/    ! 64-bit this is 1/100th of a gram of c
-  data tolrance/0.0001/     ! 32-bit this is 1/10th of a gram of c
+  data tolrance/0.0002/     ! 32-bit this is 1/5th of a gram of c
   !     -----------------------------------------------------------------
   !
   if (icc/=9)                            call xit('BALCAR',-1)

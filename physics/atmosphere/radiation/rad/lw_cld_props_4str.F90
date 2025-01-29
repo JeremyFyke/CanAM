@@ -65,6 +65,7 @@ subroutine lw_cld_props_4str(tauci, omci, gci, psi, f2,     & ! output
   !
   !     * local data (scalar)
   real, parameter :: uu3 = 1.1036383  !< Factor for perturbation method in longwave radiative transfer solution \f$[1]\f$
+  real, parameter :: glw4_min = 1e-04 ! Minimum threshold for glw4
   !
   real  :: rew1
   real  :: rew2
@@ -123,6 +124,10 @@ subroutine lw_cld_props_4str(tauci, omci, gci, psi, f2,     & ! output
 
   !----------------------------------------------------------------------c
   !
+
+  ! Initialize gci since it is only computed when using nstrm=2
+  gci(:,:) = 0.0
+  
   do k = 1, lay
     do i = il1, il2
       if (cld(i,k) <= cut) then
@@ -146,13 +151,18 @@ subroutine lw_cld_props_4str(tauci, omci, gci, psi, f2,     & ! output
                 omlw  = 1.0 - (bwl(1,ib) + bwl(2,ib) / rew1 + &
                         bwl(3,ib) * rew1 + bwl(4,ib) * rew2)
                 glw   = cwl(1,ib,1) + cwl(2,ib,1) / rew1 + &
-                        cwl(3,ib,1) * rew1 + cwl(4,ib,1) * rew2
+                        cwl(3,ib,1) * rew1 + cwl(4,ib,1) * rew2 + &
+                        cwl(5,ib,1) * rew3
                 glw2  = cwl(1,ib,2) + cwl(2,ib,2) / rew1 + &
-                        cwl(3,ib,2) * rew1 + cwl(4,ib,2) * rew2
+                        cwl(3,ib,2) * rew1 + cwl(4,ib,2) * rew2 + &
+                        cwl(5,ib,2) * rew3
                 glw3  = cwl(1,ib,3) + cwl(2,ib,3) / rew1 + &
-                        cwl(3,ib,3) * rew1 + cwl(4,ib,3) * rew2
+                        cwl(3,ib,3) * rew1 + cwl(4,ib,3) * rew2 + &
+                        cwl(5,ib,3) * rew3
                 glw4  = cwl(1,ib,4) + cwl(2,ib,4) / rew1 + &
-                        cwl(3,ib,4) * rew1 + cwl(4,ib,4) * rew2
+                        cwl(3,ib,4) * rew1 + cwl(4,ib,4) * rew2 + &
+                        cwl(5,ib,4) * rew3
+                glw4  =  max(glw4,glw4_min)
                 taulw = taulw_tmp
         else
                 taulw = 0.0
@@ -215,7 +225,8 @@ subroutine lw_cld_props_4str(tauci, omci, gci, psi, f2,     & ! output
         if (nstrm == 2) then
            f2(i,k) = gcl2
            psi(i,k,:) = 0.0
-
+           gci(i,k)   = (gcl - f2(i,k)) / (1.0 - f2(i,k))
+           gci(i,k)   =  - 0.5 * (1.0 - uu3 * gci(i,k))
         else if (nstrm == 4) then
 !...  aerosol scattering in longwave is not considered, uu3 see li (2002)
 !     psi1 = psi(11), psi2=psi(12)=psi(21), psi3=psi(22), psi4 = psi(1-1),
@@ -236,9 +247,6 @@ subroutine lw_cld_props_4str(tauci, omci, gci, psi, f2,     & ! output
            psi(i,k,5) = -0.5 * (1.0 - 0.1666667 * x1 - 0.1875000 * x2 + 0.0127315 * x3)
            psi(i,k,6) = -0.5 * (1.0 - 0.6220084 * x1 + 0.1875000 * x2 - 0.0018830 * x3)
         end if
-
-        gci(i,k)   = (gcl - f2(i,k)) / (1.0 - f2(i,k))
-        gci(i,k)   =  - 0.5 * (1.0 - uu3 * gci(i,k))
       end if
     end do ! i
   end do ! k

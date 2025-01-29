@@ -5,7 +5,7 @@
 !
 
  subroutine prep_phystep(F_stepcount, F_dt, inputobj, nbvar_input)
-   use phy_options,       only: jdateo, run_start_s, cplocn_l, phy_fst_restart_l
+   use phy_options,       only: jdateo, cplocn_l, phy_fst_restart_l
    use msizes,            only: lndcvrmod
    use ctem_time,         only: c_clim_time, month, lndcvryr2
    use intervals
@@ -13,8 +13,9 @@
    use times_mod,         only: delt, kstart, iday, lday, mday, mdayt, ndays, nsecs, &
                                 ktotal, incd, ifdiff, newrun, gmt, kount, mid_month_days
    use phys_consts,       only: daylnt
+   use classicParams,     only: c_switch
    use agcm_phys_init_mod, only: phys_curr_step_init
-   use mu_jdate_mod,      only: jdate_to_cmc, jdate_to_print, jdate_day_of_year, jdate_from_print
+   use mu_jdate_mod,      only: jdate_to_cmc, jdate_to_print, jdate_day_of_year
    use inputio_mod,       only: inputio_t, inputio_add, inputio_nbvar
    use phy_status,        only: phy_run_ctrl, PHY_OK
    use mpi_info_mod,      only: mynode
@@ -27,8 +28,9 @@
    type(inputio_t), intent(inout) :: inputobj
    integer(kind=4), intent(inout) :: nbvar_input
 
-   integer(kind=8) :: jdatev, jdate_init
+   integer(kind=8) :: jdatev
    character(len=15) :: datetime_s  ! Current date.time (YYYYMMDD.HHMMSS)
+   character(len=8) :: datetime2_s  ! Current date.time (YYYYMMDDHHMM)
    logical, save:: first_call_L = .true.
    real :: co2_mmr_lowlev
    real*8, parameter :: hid = 24.0d0
@@ -36,6 +38,7 @@
    integer :: ii
    integer :: istat
    integer :: iyear
+   integer :: idatetime
    integer, dimension(12), parameter :: lmd = [32, 60, 91,121,152,182,213,244,274,305,335,1]
 
    character(len=128) :: incfg_S, freq_S
@@ -46,7 +49,6 @@
    !* Section 1: Date, time and interval settings
    !---------------------------------------------------------------
    !
-   isst = 2
    delt = F_dt
 
    seconds = dble(F_stepcount) * dble(delt)
@@ -63,14 +65,11 @@
    read(datetime_s(1:4), '(I4)') iyear
    read(datetime_s(5:6), '(I2)') month
 
-   ! TODO: Needs the conditional below to compare against the value of "Fcst_end_S" in days
-   ! This section is currently disabled why we used the BUSPERSPINPHY restarts; it needs to
-   ! be re-enabled for the Physics restarts using native FST 
-   !if (ndays > 365) then
-   !   phy_run_ctrl = PHY_OK
-   !   write(*, *) 'PHYSICS RUN FOR THE CYCLE ENDED AT STEP: ', F_stepcount
-   !   return
-   !end if
+   if (ndays > 365) then
+      phy_run_ctrl = PHY_OK
+      write(*, *) 'PHYSICS RUN FOR THE CYCLE ENDED AT STEP: ', F_stepcount
+      return
+   end if
    
    do ii = 1, 13
       if (iday >= mid_month_days(ii) .and. iday < mid_month_days(ii + 1)) &
@@ -91,8 +90,7 @@
 
    if (first_call_L) then
     ! Set the initial physics step count
-      jdate_init = jdate_from_print(run_start_s)
-      kstart = (jdatev - jdate_init) / nint(delt)
+      kstart = F_stepcount
       kount = kstart
       if (mynode == 0) write (*, *) 'Initial physics step count = ', kount
 
@@ -154,12 +152,19 @@
                                  & trim(incfg_S) // ' tinterp=any;'), istat)
       end if
 
-      ! Add population density data to the physics input list
+      ! Add population density (and Fertilizer/ N-deposition, if N-cycle enabled) data
+      ! to the physics input list
       if (options%agcm_classic) then
          incfg_S = 'search=MINPUT; hinterp=near; tinterp=any;'
          write(freq_S, '("freq=",i0,"; ")') F_stepcount
          istat = min(inputio_add(inputobj%cfg, 'in=POPD; ' // trim(freq_S) // &
                                  & trim(incfg_S)), istat)
+         if (c_switch%Ncycle_on) then
+            istat = min(inputio_add(inputobj%cfg, 'in=NDEP; ' // trim(freq_S) // &
+                                    & trim(incfg_S)), istat)
+            istat = min(inputio_add(inputobj%cfg, 'in=NFER; ' // trim(freq_S) // &
+                                    & trim(incfg_S)), istat)
+         end if
       end if
       
       ! Add lake nudging input reference data to the physics input list
@@ -222,6 +227,9 @@
    !* Section 4: Generate random seeds for Radiative transfer
    !---------------------------------------------------------------
    !
+   datetime2_s = datetime_s(5:8) // datetime_s(10:13)
+   read(datetime2_s(1:8), '(I8)') idatetime
+   idatetime = idatetime + iyear
    call generate_random_seed(kount)
    !
    !---------------------------------------------------------------

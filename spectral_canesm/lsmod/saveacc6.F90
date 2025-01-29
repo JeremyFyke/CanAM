@@ -1576,18 +1576,18 @@
       call putgg (embcpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EMBC"), 1)
       call putgg (emocpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EMOC"), 1)
       call putgg (emso2pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EMS2"), 1)
-      call putgg (nmfipak, lon1, ilat, khem, npgg, k, nupr, nc4to8("NMFI"), 1)
-      call putgg (fienpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("FIE"), 1)
       call pkzeros2 (embcpak, ijpak, 1)
       call pkzeros2 (emocpak, ijpak, 1)
       call pkzeros2 (emso2pak, ijpak, 1)
-      call pkzeros2 (nmfipak, ijpak, 1)
-      call pkzeros2 (fienpak, ijpak, 1)
     end if
   
     if (phys_options%cffeps_plume) then
       call putgg (plhpak, lon1, ilat, khem, npgg, k, nutd, nc4to8("PLH"), 1)
+      call putgg (fienpak, lon1, ilat, khem, npgg, k, nutd, nc4to8("FIE"), 1)
+      call putgg (nmfipak, lon1, ilat, khem, npgg, k, nutd, nc4to8("NMFI"), 1)
       call pkzeros2 (plhpak, ijpak, 1)
+      call pkzeros2 (fienpak, ijpak, 1)
+      call pkzeros2 (nmfipak, ijpak, 1)
     end if  
 
     if (phys_options%lightning) then

@@ -1,4 +1,4 @@
-  subroutine canam_phy_incfgs(inputobj, nbvar_input, phystep, mynode)
+  subroutine canam_phy_incfgs(inputobj, nbvar_input, mynode)
     use inputio_mod,       only: inputio_t, inputio_add, inputio_nbvar
     use agcm_types_mod,    only: options => phys_options
     use agcm_types_mod,    only: diag_options => phys_diag
@@ -19,7 +19,6 @@
     implicit none
     type(inputio_t), intent(inout) :: inputobj
     integer, intent(inout) :: nbvar_input
-    integer, intent(in)    :: phystep
     integer, intent(in)    :: mynode
 
     integer, parameter :: phy_incfg_fields_nmax = 500
@@ -125,23 +124,18 @@
       
       allocate(phy_restart_fields(num_phy_restart_fields))
          
-      ! # Add Physics restart fields to the Physics input table in model restarts 
+      ! # Add Physics restart fields to the Physics input table in model restarts
       incfg_S = '(canam_gem_phy_incfgs) Adding Physics restart fields to the input list'
       if (mynode == 0) write(*, *) trim(incfg_S)
-      ! Add fields that are required for restarts, but also needs to be initialized for init runs 
-      if (phystep == 0) then
-         ! These are mostly surface fields that could be read from the surface analysis 
-         ! input file "ANAL"
-         incfg_S = 'freq=0; search=ANAL; hinterp=near; tinterp=any;'
-      else
-         incfg_S = 'freq=0; search=ANAL; hinterp=near;'
-      end if
+
+      ! The following surface fields also needs to be initialized for init runs from the surface analysis input file "ANAL"
+      incfg_S = 'freq=0; search=ANAL; hinterp=near; tinterp=any;'
       do nr = 1, isrf
          sname = adjustl(phy_sanal(nr)%olbl)
          ier = clib_toupper(sname)
          phy_restart_fields(nr) = sname
          in_sname = trim(adjustl(phy_sanal(nr)%ilbl))
-         if (in_sname /= '' .and. phystep == 0) then
+         if (in_sname /= '') then
             sname = in_sname(4:7)
             ier = clib_toupper(sname)
          end if
@@ -160,16 +154,12 @@
          ier = clib_toupper(sname)
          phy_restart_fields(nr) = sname
       end do
-      if (phystep == 0) then
-         incfg_S = 'freq=0; search=ANAL; hinterp=linear; levels=-1; mandatory=false'
-       else
-         incfg_S = 'freq=0; search=ANAL; hinterp=nearest; levels=-1; mandatory=false'
-       end if
-       do nn = 1, irst
-          nr = nn + isrf
-          sname = phy_restart_fields(nr)
-          ier = min(inputio_add(inputobj%cfg, 'in='//sname//'; ' // trim(incfg_S)), ier)
-       end do
+      incfg_S = 'freq=0; search=ANAL; hinterp=nearest; levels=-1; mandatory=false'
+      do nn = 1, irst
+         nr = nn + isrf
+         sname = phy_restart_fields(nr)
+         ier = min(inputio_add(inputobj%cfg, 'in='//sname//'; ' // trim(incfg_S)), ier)
+      end do
       
       return
   end subroutine canam_phy_incfgs

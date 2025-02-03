@@ -72,7 +72,7 @@ subroutine read_ods_timeseries(nuods, mynode)
   odsts_time(:) = 0.0
   call getfld2 (nuods, odsts_time, nc4to8("TIME"), -1, nc4to8("YRFR"), &
                 -1, ibuf, 2*max_ghg_scn, ok)
-  if (.not. ok) call xit('READ_GHG_TIMESERIES', -1)
+  if (.not. ok) call xit('READ_ODS_TIMESERIES', -1)
 
   if (ibuf(5) > max_ghg_scn) then
     write(6,*) 'Increase the value of MAX_GHG_SCN in module GHGTS2_DEFS', &

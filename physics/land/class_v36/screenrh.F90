@@ -78,7 +78,7 @@ subroutine screenrh(srh,stda,st,sq,pressg,fmask,ilg,il1,il2)
       !
       qsw=eps1*esat/(0.01*pressg(il)-eps2*esat)
       srh(il)=min(max((sq(il)*(1.+qsw*facte)) &
-          /(qsw*(1.+sq(il)*facte)),0.),1.)
+          /(qsw*(1.+sq(il)*facte)),0.001),1.)
 
       temp_C = st(il) -tfrez
       fac_A = log(srh(il)) + (b * temp_C) / (a + temp_C)

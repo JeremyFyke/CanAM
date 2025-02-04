@@ -290,28 +290,7 @@ subroutine phystepinit(phys_arrays, ni, trnch)
      end do
 
      do i = 1, ni
-        if (phys_arrays%snorow(i) > 1.0e-3) then
-           phys_arrays%rhonrow(i) = 300.
-           phys_arrays%anrow  (i) = 0.84
-           phys_arrays%fnrow  (i) = 1.
-           phys_arrays%refrow (i) = 5.45256270447e-05
-           phys_arrays%bcsnrow(i) = 0.
-        else
-           phys_arrays%snorow (i) = 0.
-           phys_arrays%rhonrow(i) = 0.
-           phys_arrays%anrow  (i) = 0.
-           phys_arrays%fnrow  (i) = 0.
-           phys_arrays%refrow (i) = 0.
-           phys_arrays%bcsnrow(i) = 0.
-        end if
-     end do
-
-     do i = 1, ni
         phys_arrays%emisrow(i) = 1.
-     end do
-
-     do i = 1, ni
-        phys_arrays%tnrow(i) = min(phys_arrays%gtrow(i), tzeroc)
      end do
 
      do i = 1, ni
@@ -426,12 +405,12 @@ subroutine phystepinit(phys_arrays, ni, trnch)
 !
               if (phys_arrays%snorow(i) > 0.) then
                  phys_arrays%snorot (i, m) = phys_arrays%snorow (i)
-                 phys_arrays%anrot  (i, m) = phys_arrays%anrow  (i)
-                 phys_arrays%fnrot  (i, m) = phys_arrays%fnrow  (i)
-                 phys_arrays%tnrot  (i, m) = phys_arrays%tnrow  (i)
-                 phys_arrays%rhonrot(i, m) = phys_arrays%rhonrow(i)
-                 phys_arrays%refrot (i, m) = phys_arrays%refrow (i)
-                 phys_arrays%bcsnrot(i, m) = phys_arrays%bcsnrow(i)
+                 phys_arrays%anrot  (i, m) = 0.84
+                 phys_arrays%fnrot  (i, m) = 1.0
+                 phys_arrays%tnrot  (i, m) = min(phys_arrays%gtrow(i), tzeroc)
+                 phys_arrays%rhonrot(i, m) = 300.0
+                 phys_arrays%refrot (i, m) = 5.45256270447e-05
+                 phys_arrays%bcsnrot(i, m) = 0.0
               else
                  phys_arrays%snorot (i, m) = 0.
                  phys_arrays%anrot  (i, m) = 0.

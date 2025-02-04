@@ -290,10 +290,6 @@ subroutine phystepinit(phys_arrays, ni, trnch)
      end do
 
      do i = 1, ni
-        phys_arrays%emisrow(i) = 1.
-     end do
-
-     do i = 1, ni
         if (phys_arrays%flndrow(i) > 0.) then
            if (phys_arrays%gtrow(i) > tzeroc) then
               do n = 1, ntld

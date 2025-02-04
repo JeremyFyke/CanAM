@@ -573,7 +573,7 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
       rn(i) = 0.0
       rl(i) = 0.0
     end if
-    if (fls(i) > 0) then
+    if (fls(i) > 0.0) then
       fscall(i) = fls(i)
       tstart(i) = tsnow(i)
     else

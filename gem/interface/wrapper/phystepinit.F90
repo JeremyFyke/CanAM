@@ -339,18 +339,6 @@ subroutine phystepinit(phys_arrays, ni, trnch)
         end if
 
         do n = 1, ntld
-           fveg=0.
-           do l = 1, icanp1
-              fveg=fveg+phys_arrays%fcanrot(i, n, l)
-           end do
-           if (fveg > 1.0) then
-              do l = 1, icanp1
-                 phys_arrays%fcanrot(i, n, l) = phys_arrays%fcanrot(i, n , l) / fveg
-              end do
-           end if
-        end do
-
-        do n = 1, ntld
            do l = 1, ignd
               sandx = phys_arrays%sandrot(i, n, l)
               depthx = zbot(l) - delz(l) + rlim
@@ -582,9 +570,7 @@ subroutine phystepinit(phys_arrays, ni, trnch)
   !     * initialize angle to due e-w for gwd launching to zero for agcm.
   !     * this will **not** be true for rcm wrapper !
   !
-     do i = 1, ni
-        phys_arrays%phierow(i) = 0.0
-     end do
+     phys_arrays%phierow(1:ni) = 0.0
   !
      if (diag_options%radforce) then
   !     * initialize radiative forcing tropopause index
@@ -593,6 +579,25 @@ subroutine phystepinit(phys_arrays, ni, trnch)
      end if
 
      if (options%use_tke) phys_arrays%xlmrot(:, :, :) = 0.0
+
+     if (.not. options%agcm_classic) then
+        ! TODO: This fcanrot modification is only valid for CLASS-CTEM, and the loop below
+        !       should be moved to the offline initialization program to avoid future
+        !       modification of fcanrot here
+        do i = 1, ni
+           do n = 1, ntld
+              fveg=0.
+              do l = 1, icanp1
+                 fveg=fveg+phys_arrays%fcanrot(i, n, l)
+              end do
+              if (fveg > 1.0) then
+                 do l = 1, icanp1
+                    phys_arrays%fcanrot(i, n, l) = phys_arrays%fcanrot(i, n , l) / fveg
+                 end do
+              end if
+           end do
+        end do
+     end if
 
   end if !kount
 

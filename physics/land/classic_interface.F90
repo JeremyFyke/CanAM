@@ -767,7 +767,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       where(isndrot == -3) clr%thlqrot = 0.0
       !
     else
-      clr%fcanrot  = pa%fcanrot                    !< real, dimension(:,:,:) : 
+      clr%fcanrot  = pa%fcanmxrot                  !< real, dimension(:,:,:) :
       vrot%fcancmx = pa%fcancrot                   !< real, dimension(:,:,:) :
       vrot%pdd(il1:il2, :) = pa%pddrow(il1:il2, :) !< real, dimension(:) :
       vrot%lucemcom = pa%lucemcomrow
@@ -817,7 +817,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   
     ! Variables passed back out from CLASS.
   
-    pa%fcanrot = clr%fcanrot
+    pa%fcanmxrot = clr%fcanrot
     pa%tgrot(il1:il2,1:ntld,:) = clr%TBARROT(il1:il2,1:ntld,:) 
     pa%thlqrot = clr%thlqrot 
     pa%thicrot = clr%thicrot 

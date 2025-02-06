@@ -229,7 +229,7 @@
     call classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
                            qgrot, qgrow, cdhrow, cdmrow,                    &
                            fcrol, fgrol, fcsrol, fgsrol,                    &
-                           sfctrow, sfcqrow, sfcurow, sfcvrow, sfchrow,     &
+                           sfctrow, sfctdrow, sfcqrow, sfcurow, sfcvrow, sfchrow,     &
                            znrol, hmfnrol, ilmorow, uerow,                  &
                            ulrow, vlrow, vmodl, gustrol, co2row,            &
                            dlonrow, bsfrac, smfrac, gtrowl, snorowl, fnrol, &

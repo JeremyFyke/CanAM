@@ -40,23 +40,10 @@ subroutine interp_ghg_scenario2(at_time, kount, mynode)
   integer, intent(in) :: kount   !< Current model timestep \f$[unitless]\f$
   integer*4, intent(in) :: mynode !< Variable description\f$[units]\f$
   !==================================================================
-  ! physical (adjustable) parameters
-  !
-  ! define and document here any adjustable parameters.
-  ! this should be variable described using the doxygen format above as
-  ! well as a description of its minimum/default/maximum.
-  !
-  ! here is an example,
-  !
-  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-  !           !! It is compute differently when using bulk or PAM aerosols.
-  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-  !==================================================================
-
   !--- local
-
-  !--- ghg_vals ...an array of length 7 which will contain
-  !---             the ghg values interpolated to at_time
+  !
+  !--- GHG_VALS : An array of length 7 to contain the GHG values
+  !               interpolated to AT_TIME
   !---     ghg_vals(1) = co2
   !---     ghg_vals(2) = ch4
   !---     ghg_vals(3) = n2o

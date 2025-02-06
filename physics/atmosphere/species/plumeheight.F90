@@ -140,7 +140,7 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
    ! work if from CTEM, b/c then we have fienrow (fire energy).
 
    totm = sum(x2demisf(i,:)) ! sum up mass of all species from the fire emissions
-   if(fienrow(i) > 0.0) then  ! only if there are fire emissions
+   if(totm > 0.0) then  ! only if there are fire emissions
 
      ! write(*,*) 'fienrow for this fire is',fienrow(i)
       
@@ -207,7 +207,7 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
    else   ! set plume top to zero if there is no fire in the grid cell
       pltop(i) = 0.0  
    
-   end if  ! End of the if(fienrow> 0.0) from line 146.
+   end if  ! End of the if(totm > 0.0) from line 146.
 
 
   ! *** Calculate the vertical distribution from plume injection height (fractions of the total) ***

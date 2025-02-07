@@ -17,7 +17,6 @@
    use agcm_phys_init_mod, only: phys_curr_step_init
    use mu_jdate_mod,      only: jdate_to_cmc, jdate_to_print, jdate_day_of_year
    use inputio_mod,       only: inputio_t, inputio_add, inputio_nbvar
-   use phy_status,        only: phy_run_ctrl, PHY_OK
    use mpi_info_mod,      only: mynode
    use phy_restart_mod,   only: num_phy_restart_fields
 
@@ -65,12 +64,6 @@
    read(datetime_s(1:4), '(I4)') iyear
    read(datetime_s(5:6), '(I2)') month
 
-   if (ndays > 365) then
-      phy_run_ctrl = PHY_OK
-      write(*, *) 'PHYSICS RUN FOR THE CYCLE ENDED AT STEP: ', F_stepcount
-      return
-   end if
-   
    do ii = 1, 13
       if (iday >= mid_month_days(ii) .and. iday < mid_month_days(ii + 1)) &
          mday = mid_month_days(ii + 1)
@@ -146,7 +139,7 @@
                                    & trim(incfg_S) // ' tinterp=next;'), istat)
          end if
       end if
-      if (kount == 0) then
+      if (options%phys_init_mode .and. kount == 0) then
          freq_S = 'freq=0;'
          istat = min(inputio_add(inputobj%cfg, 'in=FCNP; ' // trim(freq_S) // &
                                  & trim(incfg_S) // ' tinterp=any;'), istat)
@@ -183,8 +176,8 @@
          end if
       end if
 
-      if (kount == 0 .or. phy_fst_restart_l) then
-         call canam_phy_incfgs(inputobj, nbvar_input, kount, mynode)
+      if (options%phys_init_mode .or. phy_fst_restart_l) then
+         call canam_phy_incfgs(inputobj, nbvar_input, mynode)
          if (.not. phy_fst_restart_l) num_phy_restart_fields = 0
       else
          num_phy_restart_fields = 0
@@ -230,7 +223,7 @@
    datetime2_s = datetime_s(5:8) // datetime_s(10:13)
    read(datetime2_s(1:8), '(I8)') idatetime
    idatetime = idatetime + iyear
-   call generate_random_seed(kount)
+   call generate_random_seed(idatetime)
    !
    !---------------------------------------------------------------
 

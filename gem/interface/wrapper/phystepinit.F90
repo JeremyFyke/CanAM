@@ -38,13 +38,15 @@ subroutine phystepinit(phys_arrays, ni, trnch)
   real :: sandx !<
   real :: depthx !<
   real :: largex
+  real :: hlakmax
   integer :: ier !<
-   integer :: m !<
+  integer :: m !<
   integer :: n !<
   !
   real, parameter :: rhow = 1.0e3    !< Water density, kg/m3
   real, parameter :: rlim = 0.025    !<
   real, parameter :: tzeroc = 273.16 !< Zero-point temperature, K
+  real, parameter :: log2 = log(2.0)
   !
 
   real, dimension(ni) :: flno
@@ -98,7 +100,7 @@ subroutine phystepinit(phys_arrays, ni, trnch)
   ! i.e. ioztyp /= 4 .and. iozchem == 0)
   phys_arrays%o3crol = 0.0
   
-  if (kount == 0) then
+  if (kount == 0 .and. options%phys_init_mode) then
      ! Load sicrow and sicnrow from the entry bus at initial time
      phys_arrays%sicrow(1:ni) = read_phybus_1d('SIC_ENT', 'E', ni, trnch)
 
@@ -218,13 +220,23 @@ subroutine phystepinit(phys_arrays, ni, trnch)
      do i = 1, ni
         if (phys_arrays%flkurow(i) /= 0.0) then
            phys_arrays%lzicrow(i) = phys_arrays%luimrow(i) / 913.
-           if (options%cslm) then
-              phys_arrays%nlklrow(i) = real(nint(phys_arrays%hlakrow(i) / 0.50))    ! delzlk=0.5
+        end if
+     end do
+     if (options%cslm) then
+        do i = 1, ni
+           if (phys_arrays%flkurow(i) /= 0.0) then
               phys_arrays%delurow(i) = 0.
               phys_arrays%t0lkrow(i) = max(phys_arrays%gtrow(i), 277.16)
               phys_arrays%tkelrow(i) = 1.0e-12                ! tkemin=1.0e-12
-              phys_arrays%ldmxrow(i) = 0.5*nint(phys_arrays%nlklrow(i)) - 1
               phys_arrays%dtmprow(i) = 0.
+              if (options%reduced_lake_levels) then
+                 hlakmax = min(0.5*2**(nlklm-1), phys_arrays%hlakrow(i)) ! limit lake depth to maximum nlklm level
+
+                 phys_arrays%nlklrow(i) = real(nint(log(hlakmax)/log2)+2)    ! closest level index defined from levels 0.5*2**(nlkpak-1)
+              else
+                 phys_arrays%nlklrow(i) = real(nint(phys_arrays%hlakrow(i) / 0.50))    ! delzlk=0.5
+              end if
+              phys_arrays%ldmxrow(i) = 0.5*nint(phys_arrays%nlklrow(i)) - 1
 
               if (options%relax_lake > 0) then
                  phys_arrays%ldmxrow(i) = 0.5
@@ -253,9 +265,9 @@ subroutine phystepinit(phys_arrays, ni, trnch)
               do l = 1, nint(phys_arrays%nlklrow(i))
                  phys_arrays%tlakrow(i, l) = max(phys_arrays%gtrow(i), 277.16)
               end do
-           end if
-        end if
-     end do
+            end if
+        end do
+     end if
 
      if (iowat > 0) then
         do i = 1, ni
@@ -275,31 +287,6 @@ subroutine phystepinit(phys_arrays, ni, trnch)
      do i = 1, ni
         if (phys_arrays%sandrot(i, 1, 1) == -4.0 .and. &
             phys_arrays%snorow(i) > 60.0) phys_arrays%snorow(i)=60.
-     end do
-
-     do i = 1, ni
-        if (phys_arrays%snorow(i) > 1.0e-3) then
-           phys_arrays%rhonrow(i) = 300.
-           phys_arrays%anrow  (i) = 0.84
-           phys_arrays%fnrow  (i) = 1.
-           phys_arrays%refrow (i) = 5.45256270447e-05
-           phys_arrays%bcsnrow(i) = 0.
-        else
-           phys_arrays%snorow (i) = 0.
-           phys_arrays%rhonrow(i) = 0.
-           phys_arrays%anrow  (i) = 0.
-           phys_arrays%fnrow  (i) = 0.
-           phys_arrays%refrow (i) = 0.
-           phys_arrays%bcsnrow(i) = 0.
-        end if
-     end do
-
-     do i = 1, ni
-        phys_arrays%emisrow(i) = 1.
-     end do
-
-     do i = 1, ni
-        phys_arrays%tnrow(i) = min(phys_arrays%gtrow(i), tzeroc)
      end do
 
      do i = 1, ni
@@ -325,18 +312,6 @@ subroutine phystepinit(phys_arrays, ni, trnch)
               phys_arrays%tvrot(i, n) = 0.
            end do
         end if
-
-        do n = 1, ntld
-           fveg=0.
-           do l = 1, icanp1
-              fveg=fveg+phys_arrays%fcanrot(i, n, l)
-           end do
-           if (fveg > 1.0) then
-              do l = 1, icanp1
-                 phys_arrays%fcanrot(i, n, l) = phys_arrays%fcanrot(i, n , l) / fveg
-              end do
-           end if
-        end do
 
         do n = 1, ntld
            do l = 1, ignd
@@ -426,12 +401,12 @@ subroutine phystepinit(phys_arrays, ni, trnch)
 !
               if (phys_arrays%snorow(i) > 0.) then
                  phys_arrays%snorot (i, m) = phys_arrays%snorow (i)
-                 phys_arrays%anrot  (i, m) = phys_arrays%anrow  (i)
-                 phys_arrays%fnrot  (i, m) = phys_arrays%fnrow  (i)
-                 phys_arrays%tnrot  (i, m) = phys_arrays%tnrow  (i)
-                 phys_arrays%rhonrot(i, m) = phys_arrays%rhonrow(i)
-                 phys_arrays%refrot (i, m) = phys_arrays%refrow (i)
-                 phys_arrays%bcsnrot(i, m) = phys_arrays%bcsnrow(i)
+                 phys_arrays%anrot  (i, m) = 0.84
+                 phys_arrays%fnrot  (i, m) = 1.0
+                 phys_arrays%tnrot  (i, m) = min(phys_arrays%gtrow(i), tzeroc)
+                 phys_arrays%rhonrot(i, m) = 300.0
+                 phys_arrays%refrot (i, m) = 5.45256270447e-05
+                 phys_arrays%bcsnrot(i, m) = 0.0
               else
                  phys_arrays%snorot (i, m) = 0.
                  phys_arrays%anrot  (i, m) = 0.
@@ -570,9 +545,7 @@ subroutine phystepinit(phys_arrays, ni, trnch)
   !     * initialize angle to due e-w for gwd launching to zero for agcm.
   !     * this will **not** be true for rcm wrapper !
   !
-     do i = 1, ni
-        phys_arrays%phierow(i) = 0.0
-     end do
+     phys_arrays%phierow(1:ni) = 0.0
   !
      if (diag_options%radforce) then
   !     * initialize radiative forcing tropopause index
@@ -581,6 +554,25 @@ subroutine phystepinit(phys_arrays, ni, trnch)
      end if
 
      if (options%use_tke) phys_arrays%xlmrot(:, :, :) = 0.0
+
+     if (.not. options%agcm_classic) then
+        ! TODO: This fcanrot modification is only valid for CLASS-CTEM, and the loop below
+        !       should be moved to the offline initialization program to avoid future
+        !       modification of fcanrot here
+        do i = 1, ni
+           do n = 1, ntld
+              fveg=0.
+              do l = 1, icanp1
+                 fveg=fveg+phys_arrays%fcanrot(i, n, l)
+              end do
+              if (fveg > 1.0) then
+                 do l = 1, icanp1
+                    phys_arrays%fcanrot(i, n, l) = phys_arrays%fcanrot(i, n , l) / fveg
+                 end do
+              end if
+           end do
+        end do
+     end if
 
   end if !kount
 

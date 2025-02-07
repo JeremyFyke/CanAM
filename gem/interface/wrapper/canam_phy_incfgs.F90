@@ -1,10 +1,10 @@
-  subroutine canam_phy_incfgs(inputobj, nbvar_input, phystep, mynode)
+  subroutine canam_phy_incfgs(inputobj, nbvar_input, mynode)
     use inputio_mod,       only: inputio_t, inputio_add, inputio_nbvar
     use agcm_types_mod,    only: options => phys_options
     use agcm_types_mod,    only: diag_options => phys_diag
     use compar,            only: kextt, isdust, isdiag, isdnum
     use sdparm,            only: isaint, kints
-    use msizes,            only: ntld, ilev, ilevp2, ilg, ntrac, im
+    use msizes,            only: ntld, ilev, ilevp2, ilg, ntrac, im, ntracn
     use psizes_19,         only: levoz, levox, levsa, ictemp1, icanp1, ictemp2
     use psizes_19,         only: ictem, ican, ignd, nslopes, levozc, levwf, levair, nlklm, nrfp
     use psizes_19,         only: izpblm, izpblt
@@ -13,12 +13,12 @@
     use em_scenarios_defs, only: ivtau
     use clib_itf_mod,      only: clib_toupper
     use phy_restart_mod,   only: phy_restart_fields, num_phy_restart_fields
-    use classicParams,     only : ctem_options => c_switch
+    use classicParams,     only: ctem_options => c_switch
+    use tracers_info_mod,  only: modl_tracers, indxna
 
     implicit none
     type(inputio_t), intent(inout) :: inputobj
     integer, intent(inout) :: nbvar_input
-    integer, intent(in)    :: phystep
     integer, intent(in)    :: mynode
 
     integer, parameter :: phy_incfg_fields_nmax = 500
@@ -79,10 +79,12 @@
       end if
       
       ! Add the split lake temperature profiles
-      do nn = 1, 5
-         write(zz, '(Z1)') nn
-         irst = irst + 1 ; phy_rstrt(irst)%olbl = "TLA" // zz
-      end do
+      if (.not. options%reduced_lake_levels) then
+         do nn = 1, 5
+            write(zz, '(Z1)') nn
+            irst = irst + 1 ; phy_rstrt(irst)%olbl = "TLA" // zz
+         end do
+      end if
       
       ! Add the TKE mixing length restart field
       if (options%use_tke) then
@@ -91,6 +93,13 @@
             irst = irst + 1 ; phy_rstrt(irst)%olbl = "XLM" // zz
          end do
       end if
+
+      ! Add the non-advected tracer fields
+      do nr = 1, ntracn
+         nn = indxna(nr)
+         irst = irst + 1
+         phy_rstrt(irst)%olbl = adjustl(modl_tracers(nn) % name)
+      end do
 
       if (irst > phy_incfg_fields_nmax) then
          write(*, *) "ERROR: Total number of enumerated restart fields greater than phy_incfg_fields "
@@ -115,23 +124,18 @@
       
       allocate(phy_restart_fields(num_phy_restart_fields))
          
-      ! # Add Physics restart fields to the Physics input table in model restarts 
+      ! # Add Physics restart fields to the Physics input table in model restarts
       incfg_S = '(canam_gem_phy_incfgs) Adding Physics restart fields to the input list'
       if (mynode == 0) write(*, *) trim(incfg_S)
-      ! Add fields that are required for restarts, but also needs to be initialized for init runs 
-      if (phystep == 0) then
-         ! These are mostly surface fields that could be read from the surface analysis 
-         ! input file "ANAL"
-         incfg_S = 'freq=0; search=ANAL; hinterp=near; tinterp=any;'
-      else
-         incfg_S = 'freq=0; search=ANAL; hinterp=near;'
-      end if
+
+      ! The following surface fields also needs to be initialized for init runs from the surface analysis input file "ANAL"
+      incfg_S = 'freq=0; search=ANAL; hinterp=near; tinterp=any;'
       do nr = 1, isrf
          sname = adjustl(phy_sanal(nr)%olbl)
          ier = clib_toupper(sname)
          phy_restart_fields(nr) = sname
          in_sname = trim(adjustl(phy_sanal(nr)%ilbl))
-         if (in_sname /= '' .and. phystep == 0) then
+         if (in_sname /= '') then
             sname = in_sname(4:7)
             ier = clib_toupper(sname)
          end if
@@ -150,16 +154,12 @@
          ier = clib_toupper(sname)
          phy_restart_fields(nr) = sname
       end do
-      if (phystep == 0) then
-         incfg_S = 'freq=0; search=ANAL; hinterp=linear; levels=-1; mandatory=false'
-       else
-         incfg_S = 'freq=0; search=ANAL; hinterp=nearest; levels=-1; mandatory=false'
-       end if
-       do nn = 1, irst
-          nr = nn + isrf
-          sname = phy_restart_fields(nr)
-          ier = min(inputio_add(inputobj%cfg, 'in='//sname//'; ' // trim(incfg_S)), ier)
-       end do
+      incfg_S = 'freq=0; search=ANAL; hinterp=nearest; levels=-1; mandatory=false'
+      do nn = 1, irst
+         nr = nn + isrf
+         sname = phy_restart_fields(nr)
+         ier = min(inputio_add(inputobj%cfg, 'in='//sname//'; ' // trim(incfg_S)), ier)
+      end do
       
       return
   end subroutine canam_phy_incfgs

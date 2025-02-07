@@ -81,8 +81,10 @@
     end if
      
     ! Temporary work-around for extraneous lake temperature levels (TLAK)
-    nullify(pa%tlakrow)
-    pa%tlakrow(1:ilg, 1:nlklm) => p(n_tlakrow:)
+    if (.not. options%reduced_lake_levels) then
+       nullify(pa%tlakrow)
+       pa%tlakrow(1:ilg, 1:nlklm) => p(n_tlakrow:)
+    end if
      
     return
   end subroutine phys_arrays_constructor

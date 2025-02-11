@@ -21,8 +21,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
                              kstart, kount, gmt, delt, iday, il1, il2, jlat,  &
                              savebeg, saverad, save3hr,                       &
                              asvdrot, asidrot,                                &
-			     ! For using online lightning and plume height:
-			     switch_lightning, switch_ctem_fire, switch_cffeps_plume)
+			     )
                              ! For gas-phase chemistry, not supported yet.
 			     !vddprox, vdsfrox, switch_gas_chem)              
 
@@ -45,7 +44,8 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   !use vdep_mod,        only : vdep2
 
   use mainCore,           only : main_core_driver
-  use classicParams,      only : rsmn, qa50, vpda, vpdb, psga, psgb, c_switch
+  use classicParams,      only : rsmn, qa50, vpda, vpdb, psga, psgb, c_switch, &
+                                 switch_lightning, switch_ctem_fire, switch_cffeps_plume
   use ctemStateVars,      only : veg_rot, veg_gat, ctem_tile_level, tracersType, &
                                  initRowVarsBioGeoChem
   use classStateVars,     only : class_gather, class_rowtile !, initRowVarsPhysics
@@ -70,10 +70,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
 
   real, intent(in), dimension(ilg,im) :: asvdrot !<
   real, intent(in), dimension(ilg,im) :: asidrot !<
-
-  logical, intent(in) :: switch_lightning !< switch to use online lightning instead of climatological input
-  logical, intent(in) :: switch_ctem_fire !< switch to use CTEM or CLASSIC's fire emissions in the atmosphere
-  logical, intent(in) :: switch_cffeps_plume !< switch to calculate fire energy for cffeps plume height
 
   !===========================================================================
   !     * arrays to support 4-band solar for land surface.
@@ -810,8 +806,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     !***********************************************************************
   
     call main_core_driver(clg, clr, vrot, vgat, ctem_tile, tracer, &
-                          il2,nml,nday,ncount,iday,lastDOY,leapnow,N, &
-			  switch_lightning, switch_cffeps_plume)
+                          il2,nml,nday,ncount,iday,lastDOY,leapnow,N) 
 
     ! =================================================================================
     ! Assign CanAM variables to equivalent CLASSIC variables.

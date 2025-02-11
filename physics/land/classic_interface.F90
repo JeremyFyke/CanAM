@@ -20,7 +20,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
                              isndrot, igdrrot,                                &
                              kstart, kount, gmt, delt, iday, il1, il2, jlat,  &
                              savebeg, saverad, save3hr,                       &
-                             asvdrot, asidrot,                                &
+                             asvdrot, asidrot                                &
 			     )
                              ! For gas-phase chemistry, not supported yet.
 			     !vddprox, vdsfrox, switch_gas_chem)              

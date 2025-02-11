@@ -33,6 +33,7 @@ module agcm_phys_init_mod
                                 ignd_ => ignd, nlat, nmos, ilg_ => ilg, nbs_ => nbs, &
                                 albdif_lut, albdir_lut, trandif_lut, trandir_lut, &
                                 use_tke_ => use_tke, switch_lightning => switch_lightning, &
+				switch_ctem_fire => switch_ctem_fire, &
 				switch_cffeps_plume => switch_cffeps_plume
 
   implicit none
@@ -309,6 +310,7 @@ module agcm_phys_init_mod
      
      use_tke_ = phys_options%use_tke
      switch_lightning = phys_options%lightning
+     switch_ctem_fire = phys_options%ctem_fire
      switch_cffeps_plume = phys_options%cffeps_plume
   end if
 

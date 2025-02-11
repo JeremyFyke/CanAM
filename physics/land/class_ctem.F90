@@ -1921,7 +1921,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
       ch4hgat=0.  ; ch4ngat=0.  ; wfragat=0.
       cw1dgat=0.  ; cw2dgat=0.  ; fcolgat=0.
 !
-      dofire   = .true.
+      dofire   = .false.
       ctmdeltat= 1. ! ctem timestep
       phtsynon = 1
       dynvegon = 1

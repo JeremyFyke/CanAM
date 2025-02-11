@@ -6,7 +6,7 @@
 
 subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
                        il1,il2,ilg,ilev,ntrac,zfire,pltop,zh,ph,shj, &
-		       ztmst,cell_area)
+		       ztmst)
   
   use agcm_types_mod,  only: phys_options
   use tracers_info_mod, only: ibco
@@ -28,7 +28,6 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
   real, intent(in), dimension(ilg) :: fienrow        !< fire plume energy for the day (Qt) \f$[J]\f$
   real, intent(in), dimension(ilg) :: fabrow         !< fire area burned for the day \f$[km^2]\f$
   real, intent(in), dimension(ilg) :: pressg         !< surface pressure \f$[mb]\f$
-  real, intent(in), dimension(ilg) :: cell_area      !< grid cell area \f$[km^2]\f$
   real, intent(out), dimension(ilg,ilev,ntrac) :: zfire  !< vertically distributed fire plume emissions  \f$[kg/sec/m^2]\f$
   real, intent(out), dimension(ilg) :: pltop !< plume top height \f$[m]\f$
   

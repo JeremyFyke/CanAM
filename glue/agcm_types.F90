@@ -52,7 +52,6 @@ module agcm_types_mod
    logical :: lightning   !< Switch to enable the lightning scheme \f$[T,F]\f$
    logical :: ctem_fire   !< Switch to use ctem fire emissions in atmosphere instead of default input \f$[T,F]\f$
    logical :: cffeps_plume !< Switch to use CFFEPS plume height instead of default climatological from AEROCOM \f$[T,F]\f$
-   logical :: new_duinit !< Switch to control if using updated version of routine to initialize soil fields for dust emission \f$[T,F]\f$
    logical :: cslm_mod
    logical :: with_2022_emissions !< Use 2022 updated non-transient aerosol emission file
    logical :: use_gem

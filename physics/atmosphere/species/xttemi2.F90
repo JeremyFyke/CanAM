@@ -5,7 +5,7 @@
 !
 subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, zair, &
                    levwf, levair, throw, zh, ph, shj, pltop,      & 
-                   il1, il2, ilg, ilev, ntrac, arearow)
+                   il1, il2, ilg, ilev, ntrac)
   use phys_consts, only : grav
   use agcm_types_mod,   only: phys_arrays_type, phys_options
   use tracers_info_mod, only: ibco, ibcy, ioco, iocy, iso2
@@ -31,7 +31,6 @@ subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, zair, &
   real, intent(in), dimension(ilg,ilev)   :: zf    !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev+1) :: zfs   !< Variable description\f$[units]\f$
   real, intent(in), dimension(levair) :: zair      !< Reference heights for aircraft emissions \f$[m]\f$
-  real, intent(in), dimension(ilg)    :: arearow   !< grid cell area\f$[km^2]\f$
 
   !
   real, intent(out), dimension(ilg,ilev,ntrac) :: xemis !< 3D emissions for each tracer \f$[kgC/m^2/sec]\f$
@@ -378,7 +377,7 @@ subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, zair, &
   if (phys_options%cffeps_plume) then
     call plumeheight(x2demisf,pa%fienrow,pa%fabrow,throw,pressg, &
                      il1,il2,ilg,ilev,ntrac,zfire,pltop,zh,ph,shj, &
-		     ztmst,arearow)
+		     ztmst)
 
    ! !!! DEBUGGING
    !   do il = il1,il2

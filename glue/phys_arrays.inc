@@ -646,7 +646,6 @@ IF_BLOCK_ELSE
   MKARR1DN(wetfrow,          wetfpak,              ILG                   , WETF, Specified wetland fraction read from file [fraction]                                   ,  v, 0, 0, )
   MKARR1DN(wetsrow,          wetspak,              ILG                   , WETS, Specified slope-based max. wetland fraction fromm which dynamic wetland fraction is ca ,  p, 1, 3, )
   MKARR1DN(lghtrow,          lghtpak,              ILG                   , LGHT, Total lightning [flashes/{m2-yr}]                                                      ,  p, 1, 0, IN=LGT1)
-!  MKARR1DN(popdin,           popdpat,              ILG                   , POPD, Human population density [people/km2]                                                  ,  p, 1, 0, IN=POPD)
 IF_BLOCK_END
   MKARR1DN(lrinrow,          lrinpak,              ILG                   , LRIN, Average resolved lake-ice fraction in grid cell [dimensionless]                        ,  p, 1, 3, )
   MKARR1DN(spotrow,          spotpak,              ILG                   , SPOT, Fraction of paleo lake bed soils [dimensionless]                                       ,  p, 1, 3, )

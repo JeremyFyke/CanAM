@@ -10,7 +10,8 @@
 !
 
 program canam
-  !
+  !   * Apr 2024     - K. Dube  - Added option to read transient ODS forcings
+  !                               for gas-phase chemistry from file
   !   * Mar-Apr 2021 - B.Winter - Move call to init_phys_parm so it happens
   !                               just before call to trinfo10.F.
   !                             - Add chem tracer option to common block ITRIND.
@@ -1803,7 +1804,7 @@ program canam
     if (phys_options%agcm_classic) then
     
     !   * Read CLASSIC input file for wetland fractions and lightning strikes.
-        call getcteman2(nucteman,wetfpat,wetspat,lightpak, &
+        call getcteman2(nucteman,wetfpat,wetspat,lightpak,soilphpak, &
                         lon1,nlat,ijpak)
     
     !   * Read CLASSIC restart file.

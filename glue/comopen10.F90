@@ -3,8 +3,8 @@
 !!
 !! @author Routine author name(s)
 !
-
-!
+! * apr 9/2024 - K. Dube     Add new variable nuods and new unit number 82 for
+!                            file of transient ODS used with gas-phase chemistry
 ! * aug 17/2021 - B. Winter   Add new units 28:33 for gas-phase chemistry input
 ! * mar 22/2019 - j. cole      add new unit numer 18 for site output (nusite).
 ! * nov 03/2018 - m.lazare.    add new unit number 17 for 3-hr saving (nu3hr).
@@ -107,6 +107,7 @@
   integer, parameter :: nuacftem = 31
   integer, parameter :: nussad   = 32
   integer, parameter :: nuso4    = 33
+  integer, parameter :: nuods    = 82
 
   integer, parameter :: lugc  = 50
   integer, parameter :: lugt  = 51
@@ -245,8 +246,8 @@
   subroutine open_io_files(agcm_relax_option, agcm_myrssti_option, &
                            agcm_river_routing_option)
    use agcm_types_mod,    only : phys_options
-   use em_scenarios_defs, only : interp_ghgts
-   use ghgts_defs,        only : ghgts_fn
+   use em_scenarios_defs, only : interp_ghgts, ods_mode
+   use ghgts_defs,        only : ghgts_fn, odsts_fn
    use mpi_info_mod,      only : mynode
    use relax_cslm_param_defs, only : lake_param
 
@@ -282,10 +283,24 @@
    end if
 
    if (phys_options%gas_chem) then
+     open(nujtab1,  file='JTAB1',    form='unformatted')
+     open(nujtab2,  file='JTAB2',    form='unformatted')
      open(nusfcem,  file='SFCEMIS',  form='unformatted')
      open(nuacftem, file='ACFTEMIS', form='unformatted')
      open(nussad,   file='SSADF',    form='unformatted')
      open(nuso4,    file='SULPHATE', form='unformatted')
+
+     if (ods_mode /= 0) then
+       ! open the ODS file
+       inquire (file=odsts_fn, exist=ok)
+
+       if (ok) then
+         open (nuods, file=odsts_fn, form='unformatted')
+       else
+         write(6,*) "comopen10: file ODS_TRANSIENT_FILE is missing."
+         call xit ('COMOPEN:ODS_TRANSIENT_FILE', -3)
+       endif
+     endif
    end if
    !
    if (agcm_relax_option) then

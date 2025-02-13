@@ -542,7 +542,6 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
     areamult(i)=0.0         ! multiplier to find area burned
     vegarea(i)=0.0          ! total vegetated area in a grid cell
     tot_emit_dom(i)=0.0     ! total emissions of dry organic matter [kg/m^2]
-    fiengat(i) = 0.0        ! fire energy
     
     emit_co2(i) = 0.0       ! fire emissions for each species
     emit_co(i) = 0.0

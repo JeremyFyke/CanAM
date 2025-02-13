@@ -415,7 +415,6 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(out),   dimension(ilg) :: gtrowbs !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg) :: ustarbs !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg) :: cdml !< Variable description\f$[units]\f$
-  real, intent(out),   dimension(ilg) :: fabrow !< Fire area burned \f$[km^2]\f$
   real, intent(out),   dimension(ilg) :: embcrow !< Fire BC emissions \f$[g]\f$
   real, intent(out),   dimension(ilg) :: emocrow !< Fire OC emissions \f$[g]\f$
   real, intent(out),   dimension(ilg) :: emso2row !< Fire SO2 emissions \f$[g]\f$

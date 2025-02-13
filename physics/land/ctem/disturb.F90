@@ -1,7 +1,6 @@
 subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
                           thliq,   wiltsm,  fieldsm,     vmod, &
-                          lightng,  elcgrow, switch_lightning, cffeps_plume, &
-                          fcancmx,  litrmass, rmatctem, pftareab, &
+                          lightng, fcancmx,  litrmass, rmatctem, pftareab, &
                           il1,      il2,       ig,      icc, &
                           ilg,     sort, nol2pfts,       ic, &
                           grclarea,    thice,   popdin, lucemcom, &
@@ -12,8 +11,7 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
                           blcaemls, ltrcemls, burnfrac, probfire, &
                           emit_co2, emit_co,  emit_ch4, emit_nmhc, &
                           emit_h2,  emit_nox, emit_n2o, emit_pm25, &
-                          emit_tpm, emit_tc, emit_bc, emit_oc, emit_so2, &
-                          fiengat, burnarea)
+                          emit_tpm, emit_tc, emit_bc, emit_oc, emit_so2)
 
   !    b ------------------outputs above this line ----------------------
   !
@@ -163,9 +161,6 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
   real, intent(in)  :: vmod(ilg) !<
   real, intent(in)  :: fcancmx(ilg,icc) !<
   real, intent(in)  :: lightng(ilg) !< total (actually c-to-g fraction) lightning from climatology \f$[flashes/(km^2.year)]\f$ 
-  real, intent(in)  :: elcgrow(ilg) !< cloud-to-ground lightning from CanAM \f$[flashes/(cm^2.sec)]\f$
-  logical, intent(in) :: switch_lightning  !< switch to use online lightning scheme instead of climatological lightning file
-  logical, intent(in) :: cffeps_plume  !< switch to turn on the CFFEPS fire energy and plume injection height calculations
   real, intent(in)  :: litrmass(ilg,icc+1) !<
   real  :: prbfrhuc(ilg) !<
   real  :: extnprob(ilg) !<
@@ -200,8 +195,6 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
   real, intent(out)  :: emit_bc(ilg)   !< fire emissions of BC \f$[g]\f$
   real, intent(out)  :: emit_oc(ilg)   !< fire emissions of OC \f$[g]\f$
   real, intent(out)  :: emit_so2(ilg)  !< fire emissions of SO2 \f$[g]\f$
-  real, intent(out)  :: fiengat(ilg)   !< fire plume energy using CFFEPS method \f$[J]\f$
-  real, intent(out)  :: burnarea(ilg)  !< total area burned due to fire\f$[km^2]\f$
   !
   real        :: bmasthrs(2) !<
   real        :: zero !<
@@ -234,6 +227,8 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
   real        :: emif_bc(kk) !<
   real        :: emif_oc(kk) !<
   real        :: emif_so2(kk) !<
+  real        :: burnarea(ilg)  !< total area burned due to fire\f$[km^2]\f$
+
   !
   real   :: biomass(ilg,icc) !<
   real   :: bterm(ilg) !<
@@ -706,13 +701,9 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
     !     few lightning flashes.
     !
     do i = il1, il2
-      if(switch_lightning) then
-         ! use CanAM's new lightning scheme as lightning instead of the climatological input    
-         c2glgtng(i)=elcgrow(i) * 3.154E17 ! factor to convert flashes/cm2/sec to flashes/km2/year
-      else
-        !use climatological lightning
-	c2glgtng(i)=lightng(i)    ! [CW] removed the 0.25* factor b/c the input file has been pre-processed to be c-to-g
-      end if
+      
+      !use climatological lightning
+      c2glgtng(i)=lightng(i)    ! [CW] removed the 0.25* factor b/c the input file has been pre-processed to be c-to-g
       
       if (c2glgtng(i)<=lwrlthrs) then
         betalght(i)=0.0
@@ -1003,10 +994,6 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
       end do ! loop 530
     end do ! loop 520
     
-    if(cffeps_plume) then
-       call fireenergy(ilg,il1,il2,tot_emit_dom,burnarea,fiengat,burnveg,icc)
-      ! write(*,*) 'fiengat =',fiengat
-    endif
     
   end if ! dofire
   return

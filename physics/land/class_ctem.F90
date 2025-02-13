@@ -100,9 +100,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                        savebeg,saverad,save3hr, &
                        asvdrot, asidrot, zsnmin, zsnmax1, zsnmax2, reff0_land, &
   ! For gas-phase chemistry, if needed:
-                       vddprow, vdsfrow, switch_gas_chem, &
-  ! For fires  		
-		       embcrow, emocrow, emso2row)
+                       vddprow, vdsfrow, switch_gas_chem)
   ! ===========================================================================
   !
   !     * Feb 09/2022 - E. Chan.    - Merge updates from CanESM5 v5.1.0.
@@ -415,9 +413,6 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(out),   dimension(ilg) :: gtrowbs !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg) :: ustarbs !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg) :: cdml !< Variable description\f$[units]\f$
-  real, intent(out),   dimension(ilg) :: embcrow !< Fire BC emissions \f$[g]\f$
-  real, intent(out),   dimension(ilg) :: emocrow !< Fire OC emissions \f$[g]\f$
-  real, intent(out),   dimension(ilg) :: emso2row !< Fire SO2 emissions \f$[g]\f$
   !real, intent(out),   dimension(ilg) :: cdhl !< Variable description\f$[units]\f$
   !real, intent(out),   dimension(ilg) :: z0_momentum_land !< Variable description\f$[units]\f$
   !real, intent(out),   dimension(ilg) :: z0_heat_land !< Variable description\f$[units]\f$
@@ -670,9 +665,6 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, dimension(ilgm) :: sfcubsgat !<
   real, dimension(ilgm) :: sfcvbsgat !<
   real, dimension(ilgm) :: ustarbsgat !<
-  real, dimension(ilgm) :: embcgat !< gathered fire BC emissions \f$[g]\f$
-  real, dimension(ilgm) :: emocgat !< gathered fire OC emissions \f$[g]\f$
-  real, dimension(ilgm) :: emso2gat !< gathered fire SO2 emissions \f$[g]\f$
   !
   !     * gather-scatter index arrays.
   !
@@ -1977,8 +1969,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                 cbrngat,  probfire,   cflvgat,   cfldgat, &
                 cflhgat,   cffdgat,   cfnlgat,   cfnsgat, &
                 cfnrgat,   ch4hgat,   ch4ngat,   wfragat, &
-                cw1dgat,   cw2dgat,   paicgat,  slaicgat, &
-		embcgat, emocgat, emso2gat)
+                cw1dgat,   cw2dgat,   paicgat,  slaicgat)
 
 !    ---------------- outputs are listed above this line ------------
 !
@@ -2017,9 +2008,6 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
       cfldrow(ilmos(k))=cfldrow(ilmos(k))+cfldgat(k)*farea*savectm
       cflhrow(ilmos(k))=cflhrow(ilmos(k))+cflhgat(k)*farea*savectm
       cbrnrow(ilmos(k))=cbrnrow(ilmos(k))+cbrngat(k)*farea*savectm
-      embcrow(ilmos(k))=embcrow(ilmos(k))+embcgat(k)*farea*savectm
-      emocrow(ilmos(k))=emocrow(ilmos(k))+emocgat(k)*farea*savectm
-      emso2row(ilmos(k))=emso2row(ilmos(k))+emso2gat(k)*farea*savectm
       cfrhrow(ilmos(k))=cfrhrow(ilmos(k))+cfrhgat(k)*farea*savectm
       cfhtrow(ilmos(k))=cfhtrow(ilmos(k))+cfhtgat(k)*farea*savectm
       cflfrow(ilmos(k))=cflfrow(ilmos(k))+cflfgat(k)*farea*savectm

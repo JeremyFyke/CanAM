@@ -354,13 +354,6 @@ subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, zair, &
       x2demisf(il1:il2,ioco) = pa%emocrow(il1:il2)  * foco  
       x2demisf(il1:il2,iocy) = pa%emocrow(il1:il2)  * focy  
       x2demisf(il1:il2,iso2) = pa%emso2row(il1:il2) * fso2  
-    else 
-      ! CTEM comes in g/m2/day, so convert to kgC/m^2/sec
-      x2demisf(il1:il2,ibco) = pa%embcrow(il1:il2)  * fbco / 1000. / 86400. 
-      x2demisf(il1:il2,ibcy) = pa%embcrow(il1:il2)  * fbcy / 1000. / 86400. 
-      x2demisf(il1:il2,ibco) = pa%emocrow(il1:il2)  * foco / 1000. / 86400. 
-      x2demisf(il1:il2,ibcy) = pa%emocrow(il1:il2)  * focy / 1000. / 86400. 
-      x2demisf(il1:il2,iso2) = pa%emso2row(il1:il2) * fso2 / 1000. / 86400. 
     end if
   else
     ! prescribed 3D fire emissions from lltrans
@@ -379,15 +372,6 @@ subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, zair, &
                      il1,il2,ilg,ilev,ntrac,zfire,pltop,zh,ph,shj, &
 		     ztmst)
 
-   ! !!! DEBUGGING
-   !   do il = il1,il2
-   !      if (zfire(il,ilev,ibco)>0.) then
-!	     write(*,*) 'xemis bco before (sum of all levels)', sum(xemis(il,:,ibco))
-!	     write(*,*) 'x2demisf bco is:', x2demisf(il,ibco)
-!	     write(*,*) 'zfire bco is (sum of all levels):', sum(zfire(il,:,ibco))
-!	 end if
-!      end do
-!    !!!
 	     	     
     do l = 1,ilev
       do il = il1,il2
@@ -398,14 +382,6 @@ subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, zair, &
       end do
     end do
 
-!    !!! DEBUGGING
-!      do il = il1,il2
-!         if (zfire(il,ilev,ibco)>0.) then
-!	    write(*,*) 'xemis bco after (sum of all levels)', sum(xemis(il,:,ibco))
-!	 end if
-!     end do    
-!   !!! 
-     
   ! injection height from FBBC
   else 
     do k = 1,levwf

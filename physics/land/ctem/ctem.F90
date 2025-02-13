@@ -34,8 +34,7 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
                           burnfrac, probfire,  lucemcom,  lucltrin, &
                           lucsocin, dstcemls3, gavgnplf,  gavgnpst, &
                           gavgnprt,   ch4wet1,  ch4wet2,   wetfdyn, &
-                          ch4dyn1,   ch4dyn2,  paicgat,  slaicgat,  &
-                          embcgat, emocgat, emso2gat)
+                          ch4dyn1,   ch4dyn2,  paicgat,  slaicgat)
   !
   !    ---------------- outputs are listed above this line ------------
   !
@@ -523,9 +522,6 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   real     :: emit_bc(ilg) !< Black Carbon fire emissions \f$[g]\f$
   real     :: emit_oc(ilg) !< Organic Carbon fire emissions \f$[g]\f$
   real     :: emit_so2(ilg) !< Sulfur dioxide fire emissions \f$[g]\f$
-  real, intent(out) :: embcgat(ilg) !< fire black carbon emissions \f$[g/day]\f$
-  real, intent(out) :: emocgat(ilg) !< fire organic carbon emissions \f$[g/day]\f$
-  real, intent(out) :: emso2gat(ilg) !< fire sulfur dioxide emissions \f$[g/day]\f$
   real :: emn2ogat(ilg) !< fire nitrous oxide emissions \f$[g/day]\f$
   real :: emnoxgat(ilg) !< fire NOx emissions \f$[g/day]\f$
   real :: emnmhcgat(ilg) !< fire non-methane hydrocarbon emissions \f$[g/day]\f$

@@ -328,9 +328,7 @@
                     zsnmin, zsnmax1, zsnmax2, reff0, &
                     !
                     ! For gas-phase chemistry, if needed:
-                    vddprox, vdsfrox, phys_options%gas_chem, &
-		    ! For fire plume height:
-		    pa%embcrow, pa%emocrow, pa%emso2row)
+                    vddprox, vdsfrox, phys_options%gas_chem)
 		    
   end if
   

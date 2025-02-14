@@ -404,13 +404,13 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   logical :: gas_chem = .false.            ! Default is .false., do not run gas chemistry
   logical :: use_tke = .true.              ! Default is .true., to use tke
   logical :: cslm_mod = .true.
-  logical :: reduced_lake_levels = .false.
+  logical :: reduced_lake_levels = .true.
   logical :: with_2022_emissions = .true.  ! Use 2022 updated non-transient aerosol emission file
   logical :: switch_shallow_convection = .true. ! Switch to turn on/off shallow convection (default is true)
   logical :: fine_dust_sed = .false.       ! Default is .false., only calculate sedimentation for coarse dust
   logical :: switch_gwd_sponge = .true.    ! Default is .true. as it was needed in spectral model (open to debate whether GEM requires maybe .false.)
   logical :: phys_init_mode = .false.      ! If true, the Physics runs in initialization mode (no restart)
-  logical :: switch_new_lltrans = .false.  ! Default is .false., use old aerosol emission sectors
+  logical :: switch_new_lltrans = .true.  ! Default is .false., use old aerosol emission sectors
 
   logical :: use_gem = .false.
 
@@ -423,7 +423,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   character(len=16) :: scheme_rad = "RADDRIV11"     ! Other option is 'RADDRIV10'
   character(len=4)  :: aeromxdata_resoln = "HIGH"   ! Other option is 'LOW' (only for bulk aerosol)
   !--- Set the default deep convection sceheme
-  character(len=4)  :: scheme_deep_conv = "ZM"      ! Default is the "AED" (adaptive entrainment and detrainment) scheme
+  character(len=4)  :: scheme_deep_conv = "AED"      ! Default is the "AED" (adaptive entrainment and detrainment) scheme
                          ! Other option is "ZM" (Zhang-McFarlane)
 
   namelist / phys_options / &

@@ -31,8 +31,6 @@ module phy_status
 
    integer :: phy_init_ctrl = PHY_ERROR
 
-   integer :: phy_run_ctrl = PHY_NONE   ! Used to specify end of Physics steps in a model integration 
-
 contains
 
    !# This s/r is needed for the compiler to produce a .o of this file (make requirement)

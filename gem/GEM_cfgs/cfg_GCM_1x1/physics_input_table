@@ -4,15 +4,13 @@ in=ALIC; freq=0; search=GEOP;      hinterp=near; levels= 1,5;
 in=ALVC; freq=0; search=GEOP;      hinterp=near; levels= 1,5;
 in=CMAS; freq=0; search=GEOP;      hinterp=near; levels= 1,4;
 in=DPTT; freq=0; search=GEOP;      hinterp=near;
-in=DRN ; freq=0; search=GEOP;      hinterp=near;
-in=FCAN; freq=0; search=GEOP;      hinterp=near; levels= 1,5;
 in=LAMN; freq=0; search=GEOP;      hinterp=near; levels= 1,4;
 in=LAMX; freq=0; search=GEOP;      hinterp=near; levels= 1,4;
 in=LNZ0; freq=0; search=GEOP;      hinterp=near; levels= 1,5;
 in=ROOT; freq=0; search=GEOP;      hinterp=near; levels= 1,4;
-in=CLAY; freq=0; search=GEOP;      hinterp=near; levels= 1,3;
-in=ORGM; freq=0; search=GEOP;      hinterp=near; levels= 1,3;
-in=SAND; freq=0; search=GEOP;      hinterp=near; levels= 1,3;
+in=CLAY; freq=0; search=GEOP;      hinterp=near; levels= 1,20;
+in=ORGM; freq=0; search=GEOP;      hinterp=near; levels= 1,20;
+in=SAND; freq=0; search=GEOP;      hinterp=near; levels= 1,20;
 
 in=SOCI; freq=0; search=GEOP;      hinterp=near;
 in=FLND; freq=0; search=GEOP;      hinterp=near;
@@ -36,7 +34,9 @@ in=GT0 ; freq=0; search=GEOP;      hinterp=near;
 in=SIC0; freq=0; search=GEOP;      hinterp=near;
 in=SCN0; freq=0; search=GEOP;      hinterp=near;
 
-in=WETS; freq=0; search=ANAL;      hinterp=near;   tinterp=any;
+in=WETS; freq=0; search=ANAL;      hinterp=near;   tinterp=any; levels= 1,8;
+in=LGT1; freq=0; search=ANAL;      hinterp=near;   tinterp=any; levels= 1,12;
+in=SOPH; freq=0; search=ANAL;      hinterp=near;   tinterp=any;
 
 in=ESCV; freq=0; search=ANAL;      hinterp=near;   tinterp=any;
 in=EHCV; freq=0; search=ANAL;      hinterp=near;   tinterp=any;
@@ -125,7 +125,6 @@ in=OSTL; freq=hour,0,24; search=CLIM;      hinterp=near;   tinterp=next;
 in=UZ0L; freq=hour,0,24; search=CLIM;      hinterp=near;   tinterp=next;
 in=PDSL; freq=hour,0,24; search=CLIM;      hinterp=near;   tinterp=next;
 in=TROL; freq=hour,0,24; search=CLIM;      hinterp=near;   tinterp=next;
-in=LGT1; freq=hour,0,24; search=CLIM;      hinterp=near;   tinterp=next;
 in=FWAL; freq=hour,0,24; search=CLIM;      hinterp=near;   tinterp=next; levels= 1,6;
 in=FAIR; freq=hour,0,24; search=CLIM;      hinterp=near;   tinterp=next; levels= 1,25;
 

@@ -16,7 +16,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
                      salb, csal, pressg, gt, o3top, rmu, solv,              &
                      vstau, vsssa, vsg, vsabs,                              &
                      exta, exoma, exomga, fa, absa,                         &
-                     em0, cldt, rel_sub, rei_sub, clw_sub, cic_sub, ncldy,  &
+                     cldt, rel_sub, rei_sub, clw_sub, cic_sub, ncldy,       &
                      salbt, csalt, em0t, gtt, faret,                        &
                      colnum_sw, colnum_lw, max_sam, iseedrow, lcsw, lclw,   &
                      il1, il2, ilg, lay, lev, lev1, nxloc, ntile, cldwatmin,&
@@ -154,7 +154,6 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
   real, intent(in), dimension(ilg)           :: gt !< Surface temperature \f$[K]\f$
   real, intent(in), dimension(ilg)           :: o3top !< O3 for layer between model top and top of atmosphere \f$[1]\f$
   real, intent(in), dimension(ilg)           :: rmu !< Cosine of solar zenith angle \f$[1]\f$
-  real, intent(in), dimension(ilg)           :: em0 !< Surface emisivity \f$[1]\f$
   real, intent(in), dimension(ilg)           :: cldt !< Total vertically projected cloud fraction \f$[1]\f$
   real, intent(in), dimension(12)            :: solv !< Variability of incident solar radiation at top of atmosphere for each band \f$[1]\f$
   real, intent(in), dimension(ilg,lay,nbs)   :: exta   !< Aerosol shortwave extinction optical depth
@@ -487,7 +486,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
           itile(i,k) = 0
           farel(i,k) = 0.0
         end if
-        em0tl(i,k) = em0(i)
+        em0tl(i,k) = em0t(i,k)
         gttl(i,k)  = gt(i)
         do ib = 1, nbs
           salbtl(i,k,ib) = salb(i,ib)

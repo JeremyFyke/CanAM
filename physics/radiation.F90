@@ -292,6 +292,8 @@
   real,    dimension(ilg)            :: abb3rox
   real,    dimension(ilg)            :: abbtrox
   !
+  real,    dimension(ilg)            :: emisrox  ! Aggregated surface emissivity
+  !
   real :: const
   real :: csdf
   real :: fsgfact
@@ -640,8 +642,7 @@
                  ccld, anu, eta, phys_options%mam,                         &
                  pa%salbrol, pa%csalrol, pressg, pa%gtrow, oztop,          &
                  pa%cszrol, solv, vstau, vsssa, vsg, vsabs,                &
-                 exta, exoma, exomga, fa, absa,                            &
-                 pa%emisrow, pa%cldtrol,                                   &
+                 exta, exoma, exomga, fa, absa, pa%cldtrol,                &
                  rel_sub, rei_sub, clw_sub, cic_sub, ncldy,                &
                  pa%salbrot, pa%csalrot, pa%emisrot, pa%gtrot, pa%farerot, &
                  colnum_sw, colnum_lw, colnum, max_sam, iseedrow, lcsw, lclw, &
@@ -659,6 +660,13 @@
       iceres(il1:il2) = 1
       iswath          = 0
       if (lscosp) then
+        ! Aggregated surface emissivity
+        emisrox = 0
+        do jk = 1, im
+           do il = il1, il2
+              emisrox(il) = emisrox(il) + pa%emisrot(il,jk) * pa%farerot(il,jk)
+           end do
+        end do
         call cosp_sim_driver(clw_sub, & ! cloud liquid water  (subcolumn input)
                              cic_sub, & ! cloud ice water
                              rel_sub, & ! liquid particle sizes
@@ -680,7 +688,7 @@
                              pa%cszrol, & ! cosine of solar zenith angle
                              pa%gtrow, & ! surface temperature
                              pa%farerot(:,iowat), & ! open ocean fraction
-                             pa%emisrow, & ! surface emissivity
+                             emisrox, & ! surface emissivity
                              radj, & ! latitude in radians
                              dlonrow, & ! longitide in degrees
                              iceres, & ! flag that gridbox under swath
@@ -1005,8 +1013,7 @@
                        ccld, anu, eta, phys_options%mam,                               &
                        pa%salbrol, pa%csalrol, pressg, pa%gtrow,                       &
                        oztop, pa%cszrol, solv, vstau, vsssa, vsg, vsabs,               &
-                       exta, exoma, exomga, fa, absa,                                  &
-                       pa%emisrow, pa%cldtrol,                                         &
+                       exta, exoma, exomga, fa, absa, pa%cldtrol,                      &
                        rel_sub, rei_sub, clw_sub, cic_sub, ncldy,                      &
                        pa%salbrot, pa%csalrot, pa%emisrot, pa%gtrot, pa%farerot,       &
                        colnum_sw, colnum_lw, colnum, max_sam, iseedrow,                &
@@ -1377,7 +1384,7 @@
                      salb, csal, pressg, gt, o3top, rmu, solv,             &
                      vstau, vsssa, vsg, vsabs,                             &
                      exta, exoma, exomga, fa, absa,                        &
-                     em0, cldt, rel_sub, rei_sub, clw_sub, cic_sub, ncldy, &
+                     cldt, rel_sub, rei_sub, clw_sub, cic_sub, ncldy,      &
                      salbt, csalt, em0t, gtt, faret,                       &
                      colnum_sw, colnum_lw, colnum, max_sam, iseedrow, lcsw, lclw,  &
                      icolumn_sw,                                           &
@@ -1519,7 +1526,6 @@
     real, intent(in), dimension(ilg)           :: gt !< Surface temperature \f$[K]\f$
     real, intent(in), dimension(ilg)           :: o3top !< O3 for layer between model top and top of atmosphere \f$[1]\f$
     real, intent(in), dimension(ilg)           :: rmu !< Cosine of solar zenith angle \f$[1]\f$
-    real, intent(in), dimension(ilg)           :: em0 !< Surface emisivity \f$[1]\f$
     real, intent(in), dimension(ilg)           :: cldt !< Total vertically projected cloud fraction \f$[1]\f$
     real, intent(in), dimension(12)            :: solv !< Variability of incident solar radiation at top of atmosphere for each band \f$[1]\f$
     real, intent(in), dimension(ilg,lay,nbs)   :: exta   !< Aerosol shortwave extinction optical depth
@@ -1611,7 +1617,7 @@
                       salb, csal, pressg, gt, o3top, rmu, solv,             &
                       vstau, vsssa, vsg, vsabs,                             &
                       exta, exoma, exomga, fa, absa,                        &
-                      em0, cldt, rel_sub, rei_sub, clw_sub, cic_sub, ncldy, &
+                      cldt, rel_sub, rei_sub, clw_sub, cic_sub, ncldy,      &
                       salbt, csalt, em0t, gtt, faret,                       &
                       colnum_sw, colnum_lw, colnum, nsample_sw, nsample_lw, &
                       icolumn_sw,                                           &
@@ -1637,7 +1643,7 @@
                       salb, csal, pressg, gt, o3top, rmu, solv,              &
                       vstau, vsssa, vsg, vsabs,                              &
                       exta, exoma, exomga, fa, absa,                         &
-                      em0, cldt, rel_sub, rei_sub, clw_sub, cic_sub, ncldy,  &
+                      cldt, rel_sub, rei_sub, clw_sub, cic_sub, ncldy,       &
                       salbt, csalt, em0t, gtt, faret,                        &
                       colnum_sw, colnum_lw, max_sam, iseedrow, lcsw, lclw,   &
                       il1, il2, ilg, lay, lev, lev1, nxloc, ntile, cldwatmin,&

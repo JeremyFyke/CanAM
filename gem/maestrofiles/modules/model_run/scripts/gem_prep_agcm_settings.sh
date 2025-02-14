@@ -91,6 +91,13 @@ if [ "${agcm_classic}" == ".true." ] ; then
   cat ${CANAM_classic_settings_template} >> gem_settings.nml
   rpy.nml_set -f gem_settings.nml joboptions/transientPOPD=${transientPOPD}
   rpy.nml_set -f gem_settings.nml joboptions/fixedYearPOPD=${fixedYearPOPD:-1850}
+  rpy.nml_set -f gem_settings.nml joboptions/Ncycle_on=${Ncycle_on}
+  rpy.nml_set -f gem_settings.nml joboptions/transientDEP=${transientDEP}
+  rpy.nml_set -f gem_settings.nml joboptions/fixedYearDEP=${fixedYearDEP:-1850}
+  rpy.nml_set -f gem_settings.nml joboptions/transientFER=${transientFER}
+  rpy.nml_set -f gem_settings.nml joboptions/fixedYearFER=${fixedYearFER:-1850}
+  rpy.nml_set -f gem_settings.nml joboptions/fracSnowParam=${fracSnowParam}
+  rpy.nml_set -f gem_settings.nml joboptions/EcTResistancePart=${EcTResistancePart}
 fi
 
 # Update the output setting (outcfg.out);

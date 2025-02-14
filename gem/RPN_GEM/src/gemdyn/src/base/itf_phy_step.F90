@@ -65,8 +65,6 @@
          end if
       end if
 
-      if ( Rstri_user_busper_L .and. (F_step_kount == 0) ) return
-
       call gtmg_start ( 40, 'PHYSTEP', 1 )
 
       if (Lun_out > 0) write (Lun_out,1001) F_lctl_step

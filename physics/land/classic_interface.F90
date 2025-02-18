@@ -31,7 +31,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   !
   ! FLAG: gas-phase chemistry routine (vdep2) NOT called/supported yet ...
   !
-  use agcm_types_mod,  only: phys_arrays_type
+  use agcm_types_mod,  only: phys_arrays_type, phys_options
 
   use psizes_19
   use phys_parm_defs,  only : ap_drngat
@@ -196,6 +196,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   integer :: ncount       !< counter for daily averaging
   integer :: lastDOY      !< Initialized to 365 days, can be overwritten later is leap = true and it is a leap year.
   logical :: leapnow      !< Leap year flag.
+  logical :: ctem_step
   integer :: N            !< timestep counter
 
   real, dimension(ilg,ntld) :: veg_mask
@@ -255,8 +256,14 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     !! runs at the end of a day. 
   
     nday = daylnt/nint(delt)
-  
-    if (gmt==daylnt-delt) then
+
+    ctem_step = .false.
+    if (phys_options%use_gem .and. kount /=0) then
+       ctem_step = (gmt == 0.0)
+    else
+       ctem_step = (gmt == daylnt-delt)
+    end if
+    if (ctem_step) then
       ncount = nday
     else
       ncount = 1

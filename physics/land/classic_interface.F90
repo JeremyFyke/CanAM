@@ -423,8 +423,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     clr%cdmrot(il1:il2,1:ntld)   = cdmrot(il1:il2,1:ntld)        !< real, dimension(:,:) : 
     clr%fsnorot(il1:il2,1:ntld)  = pa%fnrot(il1:il2,1:ntld)      !< real, dimension(:,:) : 
     clr%gtrot(il1:il2,1:ntld)    = pa%gtrot(il1:il2,1:ntld)      !< real, dimension(:,:) : diagnosed effective surface black-body temperature [k] 
-    clr%hfsrot(il1:il2,1:ntld)   = pa%hfsrot(il1:il2,1:ntld)     !< real, dimension(:,:) : 
-    clr%qfsrot(il1:il2,1:ntld)   = pa%qfsrot(il1:il2,1:ntld)     !< real, dimension(:,:) : 
     clr%qgrot(il1:il2,1:ntld)    = qgrot(il1:il2,1:ntld)         !< real, dimension(:,:) : 
   
     ! FLAG: To do - tgrot needs to be r8, even when code is compiled for 32-bit.
@@ -458,14 +456,14 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     vrot%zolnc    = pa%zolncrot                       !< real, dimension(:,:,:) : 
     vrot%ailc     = pa%ailcrot                        !< real, dimension(:,:,:) : 
     vrot%ailcg    = pa%ailcgrot                       !< real, dimension(:,:,:) : 
-   
+    vrot%slai     = pa%slairot                        !< real, dimension(:,:,:) :
+    vrot%ailcb    = pa%ailcbrot                       !< real, dimension(:,:,:) :
+
     vrot%co2i1cg  = pa%co2cg1rot                      !< real, dimension(:,:,:) : 
     vrot%co2i1cs  = pa%co2cs1rot                      !< real, dimension(:,:,:) : 
     vrot%co2i2cg  = pa%co2cg2rot                      !< real, dimension(:,:,:) : 
     vrot%co2i2cs  = pa%co2cs2rot                      !< real, dimension(:,:,:) : 
   
-    vrot%slai     = pa%slairot                        !< real, dimension(:,:,:) : 
-    vrot%ailcb    = pa%ailcbrot                       !< real, dimension(:,:,:) : 
     vrot%grwtheff = pa%growtrot                       !< real, dimension(:,:,:) : 
     vrot%lystmmas = pa%lastsrot                       !< real, dimension(:,:,:) : 
     vrot%lyrotmas = pa%lastrrot                       !< real, dimension(:,:,:) :    
@@ -496,7 +494,8 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     vrot%alvsctm(il1:il2,:,:) = pa%calvcrot(il1:il2,:,:)          !< real, dimension(:,:,:) : 
     vrot%paic   (il1:il2,:,:) = pa%paicrot (il1:il2,:,:)          !< real, dimension(:,:,:) : 
     vrot%slaic  (il1:il2,:,:) = pa%slaicrot(il1:il2,:,:)          !< real, dimension(:,:,:) : 
-    vrot%alirctm(il1:il2,:,:) = pa%calicrot(il1:il2,:,:)          !< real, dimension(:,:,:) : 
+    vrot%alirctm(il1:il2,:,:) = pa%calicrot(il1:il2,:,:)          !< real, dimension(:,:,:) :
+
     vrot%cfluxcg(il1:il2,:)   = pa%cfluxcgrot(il1:il2,:)          !< real, dimension(:,:) : 
     vrot%cfluxcs(il1:il2,:)   = pa%cfluxcsrot(il1:il2,:)          !< real, dimension(:,:) : 
    
@@ -597,7 +596,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       vgat%fsinacc_gat(k)          = pa%fsinacc(ilk,jlk)
       vgat%flinacc_gat(k)          = pa%flinacc(ilk,jlk)
       vgat%flutacc_gat(k)          = pa%flutacc(ilk,jlk)
-      vgat%altotcount_ctm(k)       = pa%altotcount(ilk,jlk)
+      vgat%altotcount_ctm(k)       = nint(pa%altotcount(ilk,jlk))
       vgat%altotacc_gat(k)         = pa%altotacc(ilk,jlk)
       vgat%preacc_gat(k)           = pa%preacc(ilk,jlk)
       ctem_tile%taaccgat_t(k)      = pa%tartl(ilk,jlk)
@@ -851,6 +850,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     qgrot(il1:il2,1:ntld)      = clr%qgrot  (il1:il2,1:ntld)  
     pa%hfsrot(il1:il2,1:ntld)  = clr%hfsrot (il1:il2,1:ntld)  
     pa%qfsrot(il1:il2,1:ntld)  = clr%qfsrot (il1:il2,1:ntld)  
+    pa%hflrot(il1:il2,1:ntld)  = clr%qevprot (il1:il2,1:ntld)
     pa%fnrot(il1:il2,1:ntld)   = clr%fsnorot(il1:il2,1:ntld)
     pa%actLyrThisYrROT(il1:il2,:) = clr%actLyrThisYrROT(il1:il2, :)
     do k=1,nml
@@ -971,7 +971,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       pa%fsinacc(ilk,jlk)       = vgat%fsinacc_gat(k)
       pa%flinacc(ilk,jlk)       = vgat%flinacc_gat(k)
       pa%flutacc(ilk,jlk)       = vgat%flutacc_gat(k)
-      pa%altotcount(ilk,jlk)    = vgat%altotcount_ctm(k)
+      pa%altotcount(ilk,jlk)    = real(vgat%altotcount_ctm(k))
       pa%altotacc(ilk,jlk)      = vgat%altotacc_gat(k)
       pa%preacc(ilk,jlk)        = vgat%preacc_gat(k)
   

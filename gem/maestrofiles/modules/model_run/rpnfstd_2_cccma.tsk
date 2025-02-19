@@ -261,7 +261,8 @@ EOF
         for var in ${desc_vars[@]} LA LO; do
            if [[ -f $var ]] ; then
               rm -f $var
-              sed -i '/'$var'/d' .VARTABLE
+              var4=$(printf "%4s" $var)  # 4-character with leading space
+              sed -i '/'"${var4}"'/d' .VARTABLE
            fi
         done
 

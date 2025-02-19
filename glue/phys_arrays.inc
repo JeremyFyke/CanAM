@@ -93,7 +93,6 @@ IF_BLOCK_END
   MKARR1DN(bwgorol,          bwgopal,              ILG                   , BWGO, Net fresh water flux {positive downward} over open ocean tile [Kg/{m2-sec}]            ,  p, 0, 0, )
   MKARR1DN(bwgrol,           bwgpal,               ILG                   ,  BWG, Net fresh water flux {positive downward} aggregated over all tiles [Kg/{m2-sec}]       ,  p, 0, 0, )
   MKARR1DN(cbmfrol,          cbmfpal,              ILG                   , CBML, Cloud base mass flux [Mb/sec]                                                          ,  p, 0, 1, )
-  MKARR1DN(chfxrow,          chfxpak,              ILG                   , CHFX, Liquid water static energy at cloud base [J/{m2-sec}]                                  ,  v, 0, 0, )
   MKARR1DN(cictrow,          cictpak,              ILG                   , CICT, Ice water path [Kg/m2]                                                                 ,  p, 0, 0, )
   MKARR1DN(clbrol,           clbpal,               ILG                   , CLBL, Instantaneous net clear-sky longwave flux at the surface aggregated over all tiles [W/m,  p, 0, 0, )
   MKARR2DN(clbrot,           clbpat,               ILG,IM                , CLBT, Tiled instantaneous net clear-sky longwave flux at the surface [W/m2]                  ,  p, 0, 0, )
@@ -103,7 +102,10 @@ IF_BLOCK_END
   MKARR1DN(cldarol,          cldapal,              ILG                   , CLAL, Instantaneous total cloud fraction that is consistent with WRKB [dimensionless]        ,  v, 0, 0, )
   MKARR1DN(cldarow,          cldapak,              ILG                   , CLDA, Average total cloud fraction that is consistent with WRKB [dimensionless]              ,  p, 0, 0, )
   MKARR1DN(clwtrow,          clwtpak,              ILG                   , CLWT, Liquid water path [Kg/m2]                                                              ,  p, 0, 0, )
+IF_BLOCK(options%scheme_deep_conv(1:2) == "ZM")
+  MKARR1DN(chfxrow,          chfxpak,              ILG                   , CHFX, Liquid water static energy at cloud base [J/{m2-sec}]                                  ,  v, 0, 0, )
   MKARR1DN(cqfxrow,          cqfxpak,              ILG                   , CQFX, Total water flux at cumulus cloud base [Kg/{m2-sec}]                                   ,  v, 0, 0, )
+IF_BLOCK_END
   MKARR1DN(csbrol,           csbpal,               ILG                   , CSBL, Instantaneous net clear-sky solar flux at the surface aggregated over all tiles [W/m2] ,  p, 0, 0, )
   MKARR2DN(csbrot,           csbpat,               ILG,IM                , CSBT, Tiled instantaneous net clear-sky solar flux at the surface [W/m2]                     ,  p, 0, 0, )
   MKARR1DN(csdrol,           csdpal,               ILG                   , CSDL, Instantaneous direct clear-sky solar flux at the surface aggregated over all tiles [W/m,  p, 0, 0, )

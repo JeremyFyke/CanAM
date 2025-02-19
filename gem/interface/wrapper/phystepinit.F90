@@ -52,6 +52,7 @@ subroutine phystepinit(phys_arrays, ni, trnch)
   real, dimension(ni) :: flno
   real, dimension(ni) :: gtano !<
   real, pointer, contiguous, dimension(:) :: gtrot_wat
+  real, dimension(ni) :: sno_entry
   real, dimension(ni) :: wrk_array_1d
   !
 #include <rmnlib_basics.hf>
@@ -284,9 +285,11 @@ subroutine phystepinit(phys_arrays, ni, trnch)
         call xit('PHYSTEPINIT', -3)
      end if
 
+     ! Read initial snow mass from the geophysical file on the entry bus
+     sno_entry(1:ni) = read_phybus_1d('SNO_ENT', 'E', ni, trnch)
      do i = 1, ni
         if (phys_arrays%sandrot(i, 1, 1) == -4.0 .and. &
-            phys_arrays%snorow(i) > 60.0) phys_arrays%snorow(i)=60.
+            sno_entry(i) > 60.0) sno_entry(i)=60.
      end do
 
      do i = 1, ni
@@ -318,12 +321,10 @@ subroutine phystepinit(phys_arrays, ni, trnch)
               sandx = phys_arrays%sandrot(i, n, l)
               depthx = zbot(l) - delz(l) + rlim
               if (phys_arrays%sandrot(i, n, 1) == -4) then
-                 phys_arrays%sandrot(i, n, l) = -4.
                  phys_arrays%thlqrot(i, n, l) = 0.
                  phys_arrays%thicrot(i, n, l) = 1.
                  phys_arrays%tgrot  (i, n, l) = min(phys_arrays%tgrot(i, n, l),tzeroc)
               else if(sandx /= -3. .and. phys_arrays%dpthrot(i, n) < depthx) then
-                 phys_arrays%sandrot(i, n, l) = -3.
                  phys_arrays%thlqrot(i, n, l) = 0.
                  phys_arrays%thicrot(i, n, l) = 0.
               end if
@@ -334,7 +335,7 @@ subroutine phystepinit(phys_arrays, ni, trnch)
 !      * initialization of grid-average (untiled) albedoes.
 !
      do i = 1, ni
-        if (phys_arrays%sicnrow(i) >= 0.15 .or. phys_arrays%snorow(i) > 0.) then
+        if (phys_arrays%sicnrow(i) >= 0.15 .or. sno_entry(i) > 0.) then
            phys_arrays%csalrol(i, 1) = 0.778
            phys_arrays%salbrol(i, 1) = 0.778
            phys_arrays%csalrol(i, 2) = 0.443
@@ -399,8 +400,8 @@ subroutine phystepinit(phys_arrays, ni, trnch)
               phys_arrays%csalrot(i, m, 4) = 0.25
               phys_arrays%salbrot(i, m, 4) = 0.25
 !
-              if (phys_arrays%snorow(i) > 0.) then
-                 phys_arrays%snorot (i, m) = phys_arrays%snorow (i)
+              if (sno_entry(i) > 0.) then
+                 phys_arrays%snorot (i, m) = sno_entry(i)
                  phys_arrays%anrot  (i, m) = 0.84
                  phys_arrays%fnrot  (i, m) = 1.0
                  phys_arrays%tnrot  (i, m) = min(phys_arrays%gtrow(i), tzeroc)

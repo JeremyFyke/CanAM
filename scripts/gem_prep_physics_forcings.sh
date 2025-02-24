@@ -13,7 +13,7 @@ set -e
 command -v editfst >/dev/null 2>&1 || { >&2 echo "editfst must be on your PATH!"; exit 1; }
 
 rm -f analysis.fst
-source $CANAM_SRC_ROOT/scripts/gem_forcings_prep.sh
+source $CANAM_SRC_ROOT/scripts/gem_prep_transient_forcings.sh
 
 # get prep the land cover inputs if we are updating it constantly (i.e. lndcvrmod = 12345)
 #   or we're at the beginning of a run
@@ -68,18 +68,10 @@ fi
 
 # prep the climatology file
 rm -f canam_gem_climato.fst
-#-- First extract the needed contents from the IPEMI file
-editfst -s ipemi.fst -d canam_gem_climato.fst -i << EOF
- desire(-1,['DMSL','EDML','OSTL','UZ0L','PDSL','FWAL','FAIR'])
- desire(-1,['^^','>>','^>'])
-EOF
 
-#Extract chemical oxidant fields (including the stratospheric aerosol's TROP field) from the OXIDANTS file
-editfst -s ${CANAM_GEM_OXIDANTS_FILE} -d canam_gem_climato.fst -i << EOF
- desire(-1,['TROL','H2OL','HNOL','NH3L','NH4L','NO3L','O3L','OHL'])
- desire(-1,['^^','>>','^>','!!'])
- end
-EOF
+# The climatological CanAM IPEMI and oxidant fields are now processed as annually, as part of
+# model "transient" forcings, to make it easier to read in the physics_input_table
+source $CANAM_SRC_ROOT/scripts/gem_prep_clim_forcings.sh
 
 #Add lightning climatologies from the auxilliary surface forcing file
 if [ "${agcm_classic}" == ".false." ] ; then
@@ -88,6 +80,8 @@ if [ "${agcm_classic}" == ".false." ] ; then
  desire(-1,['^^','>>','^>'])
  end
 EOF
+else
+ touch canam_gem_climato.fst
 fi
 
 # potentially get lake nudging file

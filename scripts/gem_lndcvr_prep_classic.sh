@@ -41,7 +41,7 @@ if [ ${modelyear} == ${lndcvr_ref_year} ] ; then
   sameyear=1
 fi
   
-rm -f lndcvr_tmp.fst lndcvr_file dir_frac dir_frac2
+rm -f lndcvr_tmp.fst lndcvr_file.fst dir_frac dir_frac2
 
 lndcvr_infile=$(echo ${CANAM_GEM_LNDCVR_DIR}/*_${lndcvr_ref_year}.fst | xargs -n 1 basename)
 ln -sf ${CANAM_GEM_LNDCVR_DIR}/${lndcvr_infile} lndcvr_tmp.fst
@@ -50,32 +50,30 @@ if [ -n "${next_year}" ] ; then
    ln -sf ${CANAM_GEM_LNDCVR_DIR}/${lndcvr_infile2} lndcvr_tmp2.fst
 fi
 
-date_string=$(printf "%04d%02d%02d000000" ${modelyear} $job_start_month $job_start_day)
-oucmcdate=$(r.date ${date_string})
-cat << EOF > ./dir_frac
+if [ ${run_start_year} == ${modelyear} ] ; then
+   date_string=$(printf "%04d%02d%02d000000" ${modelyear} $job_start_month $job_start_day)
+   oucmcdate=$(r.date ${date_string})
+   cat << EOF > ./dir_frac
    desire(-1,"FRAC",-1,-1,-1,-1,-1)
    zap(-1,"FCNP",-1,${oucmcdate},-1,-1,-1)
    stdcopi(-1)
 EOF
 
+   editfst -s lndcvr_tmp.fst -d lndcvr_file.fst -i ./dir_frac
+   editfst -s lndcvr_tmp.fst -d lndcvr_file.fst -i  << EOF
+  desire(-1,['^^','>>','^>'])
+  end
+EOF
+fi
+
 # Extract next year data for the rest of the year 
 if [ $((10#$lndcvrmod)) == 12345 ] ; then
-  cat << EOF2 >> ./dir_frac2
+  cat << EOF2 > ./dir_frac2
  desire(-1,"FRAC",-1,-1,-1,-1,-1)
  zap(-1,-1,-1,${oucmcdate},-1,-1,-1)
  stdcopi(-1)
 EOF2
-fi
 
-rm -f lndcvr_file.fst
-if [ -e ./dir_frac ]; then
-  editfst -s lndcvr_tmp.fst -d lndcvr_file.fst -i ./dir_frac
-  editfst -s lndcvr_tmp.fst -d lndcvr_file.fst -i  << EOF
- desire(-1,['^^','>>','^>'])
- end
-EOF
-fi
-if [ -e ./dir_frac2 ]; then
   editfst -s lndcvr_tmp2.fst -d lndcvr_file.fst -i ./dir_frac2
   editfst -s lndcvr_tmp2.fst -d lndcvr_file.fst -i  << EOF
  desire(-1,['^^','>>','^>'])
@@ -95,18 +93,18 @@ editfst -s ${CANAM_GEM_POPD_DIR}/${pop_infile} -d lndcvr_file.fst -i 0
 
 if [[ "${Ncycle_on}" == ".true." ]] ; then
   # Repeat similar POPD treatment for Nitrogen cycle deposition and fertilizar forcing fields
-  if [[ "${transientNDEP}" == ".false." ]] ; then
-     [[ -z "$fixedYearNDEP" ]] && { >&2 echo "fixedYearNDEP must be defined!"; exit 1 ;}
-     ndep_ref_year=$fixedYearNDEP
+  if [[ "${transientDEP}" == ".false." ]] ; then
+     [[ -z "$fixedYearDEP" ]] && { >&2 echo "fixedYearDEP must be defined!"; exit 1 ;}
+     ndep_ref_year=$fixedYearDEP
   else
      ndep_ref_year=${modelyear}
   fi
   ndep_infile=$(echo ${CANAM_GEM_NDEP_DIR}/*_${ndep_ref_year}.fst | xargs -n 1 basename)
   editfst -s ${CANAM_GEM_NDEP_DIR}/${ndep_infile} -d lndcvr_file.fst -i 0
 
-  if [[ "${transientNFER}" == ".false." ]] ; then
-     [[ -z "$fixedYearNFER" ]] && { >&2 echo "fixedYearNFER must be defined!"; exit 1 ;}
-     nfer_ref_year=$fixedYearNFER
+  if [[ "${transientFER}" == ".false." ]] ; then
+     [[ -z "$fixedYearFER" ]] && { >&2 echo "fixedYearER must be defined!"; exit 1 ;}
+     nfer_ref_year=$fixedYearFER
   else
      nfer_ref_year=${modelyear}
   fi

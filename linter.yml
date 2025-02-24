@@ -3,6 +3,8 @@ ignore:
   directories:
     - ./external
     - ./gem
+  files:
+    - None
 
 # Rules for various checks
 rules:

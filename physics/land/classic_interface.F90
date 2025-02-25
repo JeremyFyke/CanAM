@@ -44,11 +44,12 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   use mainCore,           only : main_core_driver
   use classicParams,      only : rsmn, qa50, vpda, vpdb, psga, psgb, c_switch
   use ctemStateVars,      only : veg_rot, veg_gat, ctem_tile_level, tracersType, &
-                                 initRowVarsBioGeoChem
+                                 initRowVarsBioGeoChem, resetMosaicAccum
   use classStateVars,     only : class_gather, class_rowtile !, initRowVarsPhysics
   use landuseChange,      only : initializeLandCover
   use classGatherScatter, only : classGatherPrep
   use generalUtils,       only : findDaylength
+  use ctemUtilities,      only : ctemInit
 
   implicit none
    
@@ -463,7 +464,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     vrot%zolnc    = pa%zolncrot                       !< real, dimension(:,:,:) : 
     vrot%ailc     = pa%ailcrot                        !< real, dimension(:,:,:) : 
     vrot%ailcg    = pa%ailcgrot                       !< real, dimension(:,:,:) : 
-    vrot%slai     = pa%slairot                        !< real, dimension(:,:,:) :
     vrot%ailcb    = pa%ailcbrot                       !< real, dimension(:,:,:) :
 
     vrot%co2i1cg  = pa%co2cg1rot                      !< real, dimension(:,:,:) : 
@@ -474,14 +474,8 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     vrot%grwtheff = pa%growtrot                       !< real, dimension(:,:,:) : 
     vrot%lystmmas = pa%lastsrot                       !< real, dimension(:,:,:) : 
     vrot%lyrotmas = pa%lastrrot                       !< real, dimension(:,:,:) :    
-    vrot%lmaxt    = pa%lmaxtrow                       !< real, dimension(:,:) :
-    vrot%smaxt    = pa%smaxtrow                       !< real, dimension(:,:) :
-    vrot%rmaxt    = pa%rmaxtrow                       !< real, dimension(:,:) :
   
     vrot%tymaxlai = pa%thisylrot                      !< real, dimension(:,:,:) : 
-    vrot%vgbiomas = pa%cvegrot                        !< real, dimension(:,:) : 
-    vrot%gavgltms = pa%cdebrot                        !< real, dimension(:,:) : 
-    vrot%gavgscms = pa%chumrot                        !< real, dimension(:,:) : 
     vrot%stmhrlos = pa%stemhrot                       !< real, dimension(:,:,:) : 
    
     vrot%rmatc    = pa%rmatcrot                       !< real, dimension(:,:,:,:) : 
@@ -568,6 +562,8 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     ! Set ipeatland to "0" for online CLASSIC
 !    vrot%ipeatland(il1:il2,:) = nint(pa%ipeatlandrot(il1:il2,:))    !< integer, dimension(:,:) :
     vrot%ipeatland(il1:il2,:) = 0
+    vrot%peatdep = 0.0
+    vrot%peatSoilC = 0.0
   
     tracer%BLeafMassrot    = pa%tracBLeafMassrot      !< real, dimension(:,:,:) :   Tracer mass in the brown leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$
     tracer%GLeafMassrot    = pa%tracGLeafMassrot      !< real, dimension(:,:,:) :   Tracer mass in the green leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$
@@ -593,52 +589,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       vrot%nstemmass(il1:il2,:,:) = vrot%nstemmass_ns(il1:il2,:,:) + vrot%nstemmass_s(il1:il2,:,:)
       vrot%nrootmass(il1:il2,:,:) = vrot%nrootmass_ns(il1:il2,:,:) + vrot%nrootmass_s(il1:il2,:,:)
     !end if
-
-    ! Gather accumulated variables for CTEM. FLAG: these are not done in CLASSIC.
-    ! FLAG: see equivalent scatter section below for old/new variables.
-  
-    do k=1,nml
-      ilk = ilmos(k)
-      jlk = jlmos(k)
-      vgat%fsinacc_gat(k)          = pa%fsinacc(ilk,jlk)
-      vgat%flinacc_gat(k)          = pa%flinacc(ilk,jlk)
-      vgat%flutacc_gat(k)          = pa%flutacc(ilk,jlk)
-      vgat%altotcount_ctm(k)       = nint(pa%altotcount(ilk,jlk))
-      vgat%altotacc_gat(k)         = pa%altotacc(ilk,jlk)
-      vgat%preacc_gat(k)           = pa%preacc(ilk,jlk)
-      ctem_tile%taaccgat_t(k)      = pa%tartl(ilk,jlk)
-      ctem_tile%fsnowacc_t(k)      = pa%fsnowrtl(ilk,jlk)
-      ctem_tile%vvaccgat_t(k)      = pa%vvacc(ilk,jlk)
-      ctem_tile%uvaccgat_t(k)      = pa%uvacc(ilk,jlk)
-      ctem_tile%cflux_gaacc_t(k)   = pa%cflux_gaacc(ilk,jlk)
-      ctem_tile%ustarbs_gaacc_t(k) = pa%ustarbs_gaacc(ilk,jlk)
-      ctem_tile%rofbacc_t(k)       = pa%rofbacc(ilk,jlk)
-  
-      ! Peatland related.
-      ctem_tile%anmossac_t(k)      = pa%anmossac(ilk,jlk)
-      ctem_tile%rmlmossac_t(k)     = pa%rmlmossac(ilk,jlk)
-      ctem_tile%gppmossac_t(k)     = pa%gppmossac(ilk,jlk)
-    end do
-  
-    do l=1,ictem
-      do k=1,nml
-        ilk = ilmos(k)
-        jlk = jlmos(k)
-        ctem_tile%ancgvgac_t(k,l) = pa%ancgvgac(ilk,jlk,l)
-        ctem_tile%rmlcgvga_t(k,l) = pa%rmlcgvga(ilk,jlk,l)
-      end do
-    end do
-  
-    do l=1,ignd
-      do k=1,nml
-        ilk = ilmos(k)
-        jlk = jlmos(k)
-        ctem_tile%tbaraccgat_t(k,l) = pa%tbarrtl(ilk,jlk,l)
-        ctem_tile%thliqacc_t(k,l)   = pa%thliqacc(ilk,jlk,l)
-        ctem_tile%thiceacc_t(k,l)   = pa%thiceacc(ilk,jlk,l)
-        ctem_tile%qfcacc_t(k,l)     = pa%qfcacc(ilk,jlk,l)
-      end do
-    end do
 
     ! NB: Lightning is read in as monthly fields whereas CLASSIC expects daily input,
     !     Also, only the gathered version is available in CLASSIC offline.
@@ -756,6 +706,9 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       end do
       vrot%fcancmx  = pa%prefrot
       call initializeLandCover(vrot, clr)
+
+      call ctemInit(clr, vrot, il2, ntld)
+      call resetMosaicAccum(vgat, ctem_tile, ilg, ignd)
       !
       !> Assign soil thermal and hydraulic properties on the basis of the
       !! textural information read in for each of the soil layers.
@@ -776,13 +729,66 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       clr%fcanrot  = pa%fcanmxrot                  !< real, dimension(:,:,:) :
       vrot%fcancmx = pa%fcancrot                   !< real, dimension(:,:,:) :
       vrot%pdd(il1:il2, :) = pa%pddrow(il1:il2, :) !< real, dimension(:) :
-      vrot%lucemcom = pa%lucemcomrow
       clr%actLyrThisYrROT(il1:il2, :) = pa%actLyrThisYrROT(il1:il2, :)
+
+       vrot%slai     = pa%slairot                        !< real, dimension(:,:,:) :
+       vrot%vgbiomas = pa%cvegrot                        !< real, dimension(:,:) :
+       vrot%gavglai  = pa%clairot
+       vrot%gavgltms = pa%cdebrot                        !< real, dimension(:,:) :
+       vrot%gavgscms = pa%chumrot                        !< real, dimension(:,:) :
+       vrot%lmaxt    = pa%lmaxtrow                       !< real, dimension(:,:) :
+       vrot%smaxt    = pa%smaxtrow                       !< real, dimension(:,:) :
+       vrot%rmaxt    = pa%rmaxtrow                       !< real, dimension(:,:) :
+
+       ! Gather accumulated variables for CTEM. FLAG: these are not done in CLASSIC.
+       ! FLAG: see equivalent scatter section below for old/new variables.
+       do k=1,nml
+         ilk = ilmos(k)
+         jlk = jlmos(k)
+         vgat%fsinacc_gat(k)          = pa%fsinacc(ilk,jlk)
+         vgat%flinacc_gat(k)          = pa%flinacc(ilk,jlk)
+         vgat%flutacc_gat(k)          = pa%flutacc(ilk,jlk)
+         vgat%altotcount_ctm(k)       = nint(pa%altotcount(ilk,jlk))
+         vgat%altotacc_gat(k)         = pa%altotacc(ilk,jlk)
+         vgat%preacc_gat(k)           = pa%preacc(ilk,jlk)
+
+         ctem_tile%vvaccgat_t(k)      = pa%vvacc(ilk,jlk)
+         ctem_tile%uvaccgat_t(k)      = pa%uvacc(ilk,jlk)
+         ctem_tile%taaccgat_t(k)      = pa%tartl(ilk,jlk)
+         ctem_tile%fsnowacc_t(k)      = pa%fsnowrtl(ilk,jlk)
+         ctem_tile%cflux_gaacc_t(k)   = pa%cflux_gaacc(ilk,jlk)
+         ctem_tile%ustarbs_gaacc_t(k) = pa%ustarbs_gaacc(ilk,jlk)
+         ctem_tile%rofbacc_t(k)       = pa%rofbacc(ilk,jlk)
+
+         ! Peatland related.
+         ctem_tile%anmossac_t(k)      = pa%anmossac(ilk,jlk)
+         ctem_tile%rmlmossac_t(k)     = pa%rmlmossac(ilk,jlk)
+         ctem_tile%gppmossac_t(k)     = pa%gppmossac(ilk,jlk)
+       end do
+       do l=1,ictem
+         do k=1,nml
+           ilk = ilmos(k)
+           jlk = jlmos(k)
+           ctem_tile%ancgvgac_t(k,l)  = pa%ancgvgac(ilk,jlk,l)
+           ctem_tile%rmlcgvga_t(k,l)  = pa%rmlcgvga(ilk,jlk,l)
+         end do
+       end do
+
+       do l=1,ignd
+         do k=1,nml
+           ilk = ilmos(k)
+           jlk = jlmos(k)
+           ctem_tile%thliqacc_t(k,l)   = pa%thliqacc(ilk,jlk,l)
+           ctem_tile%thiceacc_t(k,l)   = pa%thiceacc(ilk,jlk,l)
+           ctem_tile%tbaraccgat_t(k,l) = pa%tbarrtl(ilk,jlk,l)
+           ctem_tile%qfcacc_t(k,l)     = pa%qfcacc(ilk,jlk,l)
+         end do
+       end do
     end if
-    
-    vrot%pfcancmx = pa%prefrot                      !< real, dimension(:,:,:) : 
+
+    vrot%pfcancmx = pa%prefrot                      !< real, dimension(:,:,:) :
     vrot%nfcancmx = pa%newfrot                      !< real, dimension(:,:,:) : 
-      !
+    !
     clr%thprot   = pa%porgrot    
     clr%thrrot   = pa%thrrot    
     clr%thmrot   = pa%thmrot    
@@ -898,7 +904,8 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     pa%veghrot    = vrot%veghght
     pa%rootdrot   = vrot%rootdpth 
     pa%cvegrot    = vrot%vgbiomas 
-    pa%cdebrot    = vrot%gavgltms 
+    pa%clairot    = vrot%gavglai
+    pa%cdebrot    = vrot%gavgltms
     pa%chumrot    = vrot%gavgscms 
     pa%fcancrot   = vrot%fcancmx
     pa%prefrot    = vrot%pfcancmx 
@@ -907,7 +914,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     pa%smaxtrow   = vrot%smaxt
     pa%rmaxtrow   = vrot%rmaxt
     pa%pddrow(il1:il2, :)   = vrot%pdd(il1:il2, :)
-    pa%lucemcomrow = vrot%lucemcom
     if (c_switch%Ncycle_on) then
        pa%nvgbiomas_vegrow = vrot%nvgbiomas_veg
        pa%redcoeff_vcmaxrow = vrot%redcoeff_vcmax

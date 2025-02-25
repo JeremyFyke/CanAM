@@ -593,26 +593,6 @@ subroutine phystepinit(phys_arrays, ni, trnch)
         phys_arrays%tartl = 0.
       phys_arrays%tbarrtl = 0.
      if (options%agcm_classic) then
-        phys_arrays%fsinacc       = 0.0      
-        phys_arrays%flinacc       = 0.0      
-        phys_arrays%flutacc       = 0.0      
-        phys_arrays%preacc        = 0.0       
-        phys_arrays%altotacc      = 0.0     
-        phys_arrays%altotcount    = 0.0   
-        phys_arrays%vvacc         = 0.0        
-        phys_arrays%uvacc         = 0.0        
-        phys_arrays%cflux_gaacc   = 0.0  
-        phys_arrays%ustarbs_gaacc = 0.0
-        phys_arrays%rofbacc       = 0.0      
-        phys_arrays%anmossac      = 0.0     
-        phys_arrays%rmlmossac     = 0.0    
-        phys_arrays%gppmossac     = 0.0    
-        phys_arrays%ancgvgac      = 0.0     
-        phys_arrays%rmlcgvga      = 0.0     
-        phys_arrays%thliqacc      = 0.0     
-        phys_arrays%thiceacc      = 0.0     
-        phys_arrays%qfcacc        = 0.0
-        
         ! Load initial PREFROT and NEWFROT from the entry bus at initial time
         if (lndcvrmod == 12345) then
            phys_arrays%newfrot = read_phybus_3d('FRAC_ENT', 'E', ni, ntld, ictem, trnch)

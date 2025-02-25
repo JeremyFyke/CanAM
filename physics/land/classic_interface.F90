@@ -20,10 +20,9 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
                              isndrot, igdrrot,                                &
                              kstart, kount, gmt, delt, iday, il1, il2, jlat,  &
                              savebeg, saverad, save3hr,                       &
-                             asvdrot, asidrot                                &
-			     )
+                             asvdrot, asidrot)
                              ! For gas-phase chemistry, not supported yet.
-			     !vddprox, vdsfrox, switch_gas_chem)              
+                             !vddprox, vdsfrox, switch_gas_chem)
 
   !****************************************************************************
   ! Interface to call CLASSIC:
@@ -787,17 +786,11 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
 
     ! For using online lightning:
     if(switch_lightning) then
-       vrot%elcgrow = pa%elcgrow 
+       vrot%elcgrow = pa%elcgrow
+    else
+       vrot%elcgrow = 0.0
     end if    
   
-    if (switch_ctem_fire) then
-       vrot%emit_bc = 0.0
-       vrot%emit_oc = 0.0
-       vrot%emit_so2 = 0.0
-    end if
-    
-    pa%nmfirow = 0.0 ! initialize    
-    
     if (ncount == nday) then
        vrot%nppveg(il1:il2,1:ntld,:) = pa%nppvegrot(il1:il2,1:ntld,:)
     end if
@@ -1040,52 +1033,9 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       !savectm=savebeg
       savectm=1.
 
-      ! For fire emissions and energy used in atmosphere:
-      ! add up the emissions across all mosaic tiles and all PFTs
-      if(switch_ctem_fire) then
-         pa%embcrow = 0.0 ! initialize
-         pa%emocrow = 0.0 
-         pa%emso2row = 0.0 
-         do l=1,ictem    ! pfts
-           do m=1,ntld    ! mosaic tiles
-             do i=il1,il2
-              if (pa%flndrow(i)>0.) then
-                  farea=pa%farerot(i,m)/pa%flndrow(i)
-              else
-                  farea=0.
-              end if
-               pa%embcrow(i)  = pa%embcrow(i)  + vrot%emit_bc(i,m,l)  * farea * vrot%fcancmx(i,m,l)*savectm
-               pa%emocrow(i)  = pa%emocrow(i)  + vrot%emit_oc(i,m,l)  * farea * vrot%fcancmx(i,m,l)*savectm
-               pa%emso2row(i) = pa%emso2row(i) + vrot%emit_so2(i,m,l) * farea * vrot%fcancmx(i,m,l)*savectm
-            end do
-          end do
-        end do
-      end if
-
-      if(switch_cffeps_plume) then
-        pa%fienrow = 0.0 ! initialize
-        pa%fabrow = 0.0
-        do m=1,ntld    ! mosaic tiles
-          do i=il1,il2
-            if (pa%flndrow(i)>0.) then
-              farea=pa%farerot(i,m)/pa%flndrow(i)
-            else
-              farea=0.
-            end if
-            pa%fabrow(i) = pa%fabrow(i) + vrot%fabrow(i)* farea * savectm  ! do I need *farea?
-            do l=1,ictem    ! pfts
-	      ! Add up across mosaic tiles and PFTs to get total fire energy for the grid cell  
-  	      pa%fienrow(i) = pa%fienrow(i) + vrot%fienrow(i,m,l) * farea * vrot%fcancmx(i,m,l)*savectm  
-              pa%nmfirow(i) = pa%nmfirow(i) + vrot%nmfirow(i,m,l) * farea * vrot%fcancmx(i,m,l)*savectm
-            end do
-	  end do
-	end do  
-      end if   
-
       ! FLAG: these need to be mapped.
       !cfnlgat=0.  ; cfnsgat=0.  ; cfnrgat=0. ; ch4ngat=0.  ; cw2dgat=0. 
       !
-         
       pa%cvegrow=0.  ; pa%cdebrow=0.  ; pa%chumrow=0.
       pa%clairow=0.
       pa%cvglrow=0.  ; pa%cvgsrow=0.  ; pa%cvgrrow=0.
@@ -1147,7 +1097,9 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       pa%nfleachrow=0.
       pa%nfvolrow=0.
 
-      ! ---------------------------------------------------/ 
+      pa%nmfirow = 0.0 ! initialize
+
+      ! ---------------------------------------------------/
 
       pa%nppvegrot(il1:il2,1:ntld,:) = vrot%nppveg(il1:il2,1:ntld,:)
       !
@@ -1225,8 +1177,11 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
         pa%nfvolrow(ilk)=pa%nfvolrow(ilk)+vgat%fNVol(k)*fracland(k)*savectm
 
         do l=1,ictem
-          pa%vmaxrow(ilk)=pa%vmaxrow(ilk)+vgat%vcmax0(k,l)*fracland(k)*savectm*vgat%fcancmx(k,l)
-          pa%smfcrow(ilk)=pa%smfcrow(ilk)+vgat%avesmfunc(k,l)*fracland(k)*savectm*vgat%fcancmx(k,l)
+          factadd = fracland(k) * savectm * vgat%fcancmx(k,l)
+          pa%vmaxrow(ilk) = pa%vmaxrow(ilk) + vgat%vcmax0(k,l) * factadd
+          pa%smfcrow(ilk) = pa%smfcrow(ilk) + vgat%avesmfunc(k,l) * factadd
+
+          pa%nmfirow(ilk) = pa%nmfirow(ilk) + vgat%nmfigat(k,l) * factadd
         end do
 
         ! ---------------------------------------------------/
@@ -1316,6 +1271,38 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
                               +vgat%fcancmx(k,9) &
                              )*fracland(k)                  ! c4pftfrac
       end do
+
+      ! For fire emissions and energy used in atmosphere:
+      ! add up the emissions across all mosaic tiles and all PFTs
+      if (switch_ctem_fire) then
+         pa%embcrow = 0.0 ! initialize
+         pa%emocrow = 0.0
+         pa%emso2row = 0.0
+
+         do k = 1, nml
+            ilk = ilmos(k)
+            do l = 1, ictem    ! pfts
+               factadd = fracland(k) * savectm * vgat%fcancmx(k,l)
+               pa%embcrow(ilk)  = pa%embcrow(ilk)  + vgat%emit_bc(k,l)  * factadd
+               pa%emocrow(ilk)  = pa%emocrow(ilk)  + vgat%emit_oc(k,l)  * factadd
+               pa%emso2row(ilk) = pa%emso2row(ilk) + vgat%emit_so2(k,l) * factadd
+            end do
+         end do
+      end if
+
+      if (switch_cffeps_plume) then
+         pa%fienrow = 0.0 ! initialize
+         pa%fabrow  = 0.0
+         do k = 1, nml
+            ilk = ilmos(k)
+            pa%fabrow(ilk) = pa%fabrow(ilk) + vgat%fabgat(k) * fracland(k) * savectm
+            do l = 1, ictem    ! pfts
+            ! Add up across mosaic tiles and PFTs to get total fire energy for the grid cell
+               pa%fienrow(ilk) = pa%fienrow(ilk) + vgat%fiengat(k,l) * fracland(k) * &
+                                                   vgat%fcancmx(k,l) * savectm
+            end do
+         end do
+      end if
 
     end if ! end condition ncount==nday
 

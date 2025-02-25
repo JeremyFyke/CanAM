@@ -400,8 +400,8 @@
                nc4to8("CFRD"), 1)
 
     if (phys_options%cffeps_plume) then
-      call putgg(plmpak, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("PLM"), 1)
-      call pkzeros2 (plmpak, ijpak, 1)
+      call putgg(plmpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("PLM"), 1)
+      call pkzeros2 (plmpal, ijpak, 1)
     end if 
 
   end if ! ls3hr
@@ -1573,15 +1573,13 @@
     end if
   
     if (phys_options%cffeps_plume) then
-      call putgg (plhpak, lon1, ilat, khem, npgg, k, nutd, nc4to8("PLH"), 1)
-   !   call putgg (fienpak, lon1, ilat, khem, npgg, k, nutd, nc4to8("FIE"), 1) ! Moved to save_ctem.h
-   !   call putgg (nmfipak, lon1, ilat, khem, npgg, k, nutd, nc4to8("NMFI"), 1)
-      call pkzeros2 (plhpak, ijpak, 1)
-   !   call pkzeros2 (fienpak, ijpak, 1)
-   !   call pkzeros2 (nmfipak, ijpak, 1)
+      call putgg (plhepal, lon1, ilat, khem, npgg, k, nutd, nc4to8("PLHE"), 1)
+      call pkzeros2 (plhepal, ijpak, 1)
     end if  
 
     if (phys_options%lightning) then
+      call putgg (elcgpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ELCG"), 1)
+      call putgg (elccpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ELCC"), 1)
       call putgg (elitpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ELIT"), 1)
       call putgg (olitpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("OLIT"), 1)
       call putgg (plclpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("PLCL"), 1)
@@ -1589,22 +1587,19 @@
       call putgg (rspak, lon1, ilat, khem, npgg, k, nupr, nc4to8("RSNW"), 1)
       call putgg (capexpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("CAPX"), 1)
 
+      call pkzeros2 (elcgpak, ijpak, 1)
+      call pkzeros2 (elccpak, ijpak, 1)
       call pkzeros2 (elitpak, ijpak, 1)
       call pkzeros2 (olitpak, ijpak, 1)
       call pkzeros2 (plclpak, ijpak, 1)
       call pkzeros2 (rpak, ijpak, 1)
       call pkzeros2 (rspak, ijpak, 1)
       call pkzeros2 (capexpak, ijpak, 1)
-    end if
 
-    if (phys_options%gas_chem .or. phys_options%lightning) then
-      call putgg (elnipak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ELNI"), 1)
-      call putgg (elcgpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ELCG"), 1)
-      call putgg (elccpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ELCC"), 1)
-
-      call pkzeros2 (elnipak, ijpak, 1)
-      call pkzeros2 (elcgpak, ijpak, 1)
-      call pkzeros2 (elccpak, ijpak, 1)
+       if (phys_options%gas_chem) then
+          call putgg (elnipak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ELNI"), 1)
+          call pkzeros2 (elnipak, ijpak, 1)
+       end if
     end if
 
     if (phys_options%gas_chem) then

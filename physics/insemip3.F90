@@ -16,7 +16,7 @@
                      dsuem1, dsuem2, dsuem3, dsuem4, ogpp,                           &
                      bsfrac, smfrac, fwatrow, fnrol, zspdso, zspdsbs, zsnm,          &
                      iosic, iowat, irlic, iulak, radj,   zh, ph,                     &
-                     sicn_crt, saverad, isbeg, kount, dtadv, il1, il2, ilg, arearow)
+                     sicn_crt, saverad, isbeg, kount, dtadv, il1, il2, ilg)
 !
 !     * jul 30, 2018 - m.lazare.     remove non-transient cpp if blocks.
 !     * aug 10, 2017 - m.lazare.     no maskrow passed in call to xtemiss10.
@@ -84,7 +84,6 @@
   real, intent(in)   , dimension(ilg)        :: zsnm !<
   real, intent(in)   , dimension(ilg)        :: smfrac !<
   real, intent(in)   , dimension(ilg)        :: shtj1   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
-  real, intent(in)   , dimension(ilg)      :: arearow !< grid cell area \f$[km^2]\f$
   real, intent(inout), dimension(ilg)      :: depbrol !<
   real, intent(out)  , dimension(ilg,ilev) :: ogpp !<
 
@@ -335,30 +334,30 @@
                    dsuem1, dsuem2, dsuem3, dsuem4, &
                    zair, levair, levwf,            &
                    pressg, dshj, zf, zfs, dtadv,   &
-                   throw, zh, ph, shj, pltop,      & 
+                   throw, zh, ph, shj,             &
                    il1, il2, ilg, ilev, ntrac)
       ! Half of the terpene emissions forms new particles near emission 
       ! sources, the other half can condense onto existing aerosol.
       docem2(il1:il2,:) = docem2(il1:il2,:) + ogpp(il1:il2,:)*0.5
       ogpp(il1:il2,:) = ogpp(il1:il2,:)*0.5
-    else 
+
+      pltop(:) = 0.0
+    else
+
       call xttemi2(pa, xemis, pressg, dshj, zf, zfs, dtadv, zair, &
                    levwf, levair, throw, zh, ph, shj, pltop,      & 
                    il1, il2, ilg, ilev, ntrac)
+    end if
+    ! save fire plume top output for diagnostics
+    if (phys_options%cffeps_plume) then
+       do il = il1, il2
+          pa%plherol(il) = pltop(il)
 
-      ! save fire plume top output for diagnostics
-      if (phys_options%cffeps_plume) then        
-        pa%plhrow(:) = 0.0 ! initialize
-        pa%plmrow(:) = 0.0
-        do il = il1, il2
-          pa%plhrow(il) = pa%plhrow(il) + pltop(il) 
-          
-	  ! also save the clear-sky/daytime PLH for diagnostics
+          ! also save the clear-sky/daytime PLH for diagnostics
           if (pa%cszrol(il) > 0.001 .and. pa%cldtrol(il) < 0.5) then
-            pa%plmrow(il) =  pa%plmrow(il) + pltop(il) 
-	  end if
-        end do
-      end if
+            pa%plmrol(il) = pltop(il)
+          end if
+       end do
     end if
   end if
 !

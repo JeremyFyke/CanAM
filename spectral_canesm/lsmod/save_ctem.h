@@ -229,14 +229,14 @@ call putgg(c4pfpak,lon1,ilat,khem,npgg,k,nutm, &
 call putgg(clndpak,lon1,ilat,khem,npgg,k,nutm, &
                       nc4to8("CLND"),1)
 !
-if (phys_options%cffeps_plume) then		      
+if (phys_options%cffeps_plume) then
 !          ! fienpak   ! fienrow
 call putgg(fienpak,lon1,ilat,khem,npgg,k,nutm, &
-                      nc4to8("FIE"),1)	
+                      nc4to8("FIEN"),1)
 
 !          ! nmfipak   ! nmfirow
 call putgg(nmfipak,lon1,ilat,khem,npgg,k,nutm, &
-                      nc4to8("NMFI"),1)	
+                      nc4to8("NMFI"),1)
 end if    
 ! 
 if (phys_options%ctem_fire) then
@@ -394,14 +394,8 @@ call pkzeros2(cw1dpak,ijpak,   1)
 call pkzeros2(cw2dpak,ijpak,   1)
 call pkzeros2(fcolpak,ijpak,   1)
 if (phys_options%cffeps_plume) then
-  call pkzeros2(fienpak,ijpak,   1) 
   call pkzeros2(nmfipak,ijpak,   1) 
 end if
-if (phys_options%ctem_fire) then
-   call pkzeros2 (embcpak, ijpak, 1)
-   call pkzeros2 (emocpak, ijpak, 1)
-   call pkzeros2 (emso2pak, ijpak, 1)
-end if 
 ! New variables added by Vivek/Luke after Ed's changes -------- \
 if (phys_options%agcm_CLASSIC) then
   call pkzeros2(cfpdpak,ijpak,   1)

@@ -91,7 +91,6 @@
   !
   ! Local arrays for gas-phase chemistry:
   real, dimension(ilg, nwflx) :: wflxrox
-  real, dimension(ilg,ilev)   :: emisln  !< 3D distribution of NOx emissions from lightning included in gas-phase chemistry
   !
   ! Local arrays for extra chemistry diagnostic fields
   real, dimension(ilg,ilev) :: phdrox !< Variable description\f$[units]\f$
@@ -232,7 +231,7 @@
               phys_options%gas_chem, wflxrox,                         &
               emlnrox, elnirox, elcgrox, elccrox, elitrox, olitrox,   &
               plclrox, rrox, rsrox, radj, &
-	      phys_options%lightning, capexrox, pa%phisrow, emisln)
+              phys_options%lightning, capexrox, pa%phisrow)
 
   if (phys_diag%xtrachem) then
      pa%wdd4row(il1:il2) =  pa%wdd4row(il1:il2) + wdd4rox(il1:il2) * saverad
@@ -288,19 +287,21 @@
      pa%wflxrow(il1:il2, 1:2) = pa%wflxrow(il1:il2, 1:2) + wflxrox(il1:il2, 1:2)*saverad
   end if
 
-  if (phys_options%lightning .or. phys_options%gas_chem) then
-     ! save lightning output - accumulate the rol into the row for diagnostics
-     pa%elcgrow(:) = pa%elcgrow(:) + elcgrox(:) * saverad
-     pa%elccrow(:) = pa%elccrow(:) + elccrox(:) * saverad
-     pa%elitrow(:) = pa%elitrow(:) + elitrox(:) * saverad
-     pa%olitrow(:) = pa%olitrow(:) + olitrox(:) * saverad
-     pa%rrow(:)    = pa%rrow(:) + rrox(:)*saverad       
-     pa%rsrow(:)   = pa%rsrow(:) + rsrox(:)*saverad     
-     pa%plclrow(:) = pa%plclrow(:) + plclrox(:)*saverad 
-     pa%capexrow(:) = pa%capexrow(:) + capexrox(:)*saverad 
+  ! save lightning output - accumulate the rol into the row for diagnostics
+  if (phys_options%lightning) then
+     pa%elcgrow(il1:il2) = pa%elcgrow(il1:il2) + elcgrox(il1:il2) * saverad
+     pa%elccrow(il1:il2) = pa%elccrow(il1:il2) + elccrox(il1:il2) * saverad
 
-     pa%elnirow(:) = pa%elnirow(:) + elnirox(:) * saverad
-     pa%emlnrow(:,:) = pa%emlnrow(:,:) + emlnrox(:,:)*saverad
+     pa%elitrow(il1:il2) = pa%elitrow(il1:il2) + elitrox(il1:il2) * saverad
+     pa%olitrow(il1:il2) = pa%olitrow(il1:il2) + olitrox(il1:il2) * saverad
+     pa%rrow(il1:il2)    = pa%rrow(il1:il2) + rrox(il1:il2) * saverad
+     pa%rsrow(il1:il2)   = pa%rsrow(il1:il2) + rsrox(il1:il2) * saverad
+     pa%plclrow(il1:il2) = pa%plclrow(il1:il2) + plclrox(il1:il2) * saverad
+     pa%capexrow(il1:il2) = pa%capexrow(il1:il2) + capexrox(il1:il2) * saverad
+     if (phys_options%gas_chem) then
+        pa%elnirow(il1:il2) = pa%elnirow(il1:il2) + elnirox(il1:il2) * saverad
+        pa%emlnrow(il1:il2,:) = pa%emlnrow(il1:il2,:) + emlnrox(il1:il2,:) * saverad
+     end if
   end if
 
   if (phys_options%pla .and. phys_options%pam) then

@@ -1470,7 +1470,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
 !-----------------------------------------------------------------------
 !   * set population density to zero but eventually this needs to be read in.
 !
-    popdin=0.  ! [CW] now reading in from file
+    popdin=0.
 !-----------------------------------------------------------------------
 !   * ctem vegetation class fraction interpolation (once per coupling cycle).
 !

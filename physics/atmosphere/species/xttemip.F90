@@ -10,7 +10,7 @@ subroutine xttemip(pa,xemis,                    &
                    dsuem1,dsuem2,dsuem3,dsuem4, &
                    zair,levair,levwf,           &
                    pressg,dshj,zf,zfs,ztmst,    &
-                   throw, zh, ph, shj, pltop,   & 
+                   throw, zh, ph, shj,          &
                    il1,il2,ilg,ilev,ntrac)
   !
   use phys_consts,      only : grav
@@ -56,7 +56,6 @@ subroutine xttemip(pa,xemis,                    &
   real, intent(out), dimension(ilg,ilev) :: dsuem3 !< Ammonium sulphate emissions from aviation \f$[kg/kg/sec]\f$
   real, intent(out), dimension(ilg,ilev) :: dsuem4 !< Ammonium sulphate emissions from shipping \f$[kg/kg/sec]\f$
   real, intent(out), dimension(ilg,ilev,ntrac) :: xemis !< Emissions (will only hold gas-phase SO2) \f$[units]\f$
-  real, intent(out), dimension(ilg)            :: pltop !< Fire plume top height from cffeps_plume \f$[m]\f$ 
   !
   !==================================================================
   ! physical (adjustable) parameters
@@ -74,7 +73,6 @@ subroutine xttemip(pa,xemis,                    &
   real :: bffe
   real :: dul
   real :: dz
-  real :: fact
   integer :: il
   integer :: k
   integer :: l
@@ -96,6 +94,7 @@ subroutine xttemip(pa,xemis,                    &
   real, dimension(ilg) :: tmpemibc  !< temporary array for BC emissions
   real, dimension(ilg) :: tmpemioc  !< temporary array for OC emissions
   real, dimension(ilg) :: tmpemiso2 !< temporary array for SO2 emissions
+  real, dimension(ilg,ilev)  :: fact3d   ! scale factor to convert units
   !
   !-------------------------------------------------------------------
   !     * check dimensions.
@@ -103,6 +102,12 @@ subroutine xttemip(pa,xemis,                    &
   if (levwf  /= 6) call xit("xttemi", - 1)
   if (levair /= 25) call xit("xttemi", - 2)
   !
+  ! scale factor to convert units
+  do l = 1,ilev
+     do il = il1,il2
+        fact3d(il, l) = ztmst * grav/(dshj(il,l) * pressg(il))
+     end do
+  end do
   !-------------------------------------------------------------------
   !     * initialize emission fields.
   !
@@ -199,11 +204,10 @@ subroutine xttemip(pa,xemis,                    &
   !  inject emissions into surface level
   !
   do il = il1,il2
-    fact = ztmst * grav/(dshj(il,ilev) * pressg(il)) ! unit conversion  
-    dbcem1(il,ilev) = dbcem1(il,ilev) + tmpemibc(il)  * fact/ztmst
-    docem1(il,ilev) = docem1(il,ilev) + tmpemioc(il)  * fact/ztmst * oc2pom
-    dsuem1(il,ilev) = dsuem1(il,ilev) + tmpemiso2(il) * fact/ztmst * psuef1 * wamsul/ws
-    xemis(il,ilev,iso2) = xemis(il,ilev,iso2) + tmpemiso2(il) * fact * (1. - psuef1)
+    dbcem1(il,ilev) = dbcem1(il,ilev) + tmpemibc(il)  * fact3d(il,ilev)/ztmst
+    docem1(il,ilev) = docem1(il,ilev) + tmpemioc(il)  * fact3d(il,ilev)/ztmst * oc2pom
+    dsuem1(il,ilev) = dsuem1(il,ilev) + tmpemiso2(il) * fact3d(il,ilev)/ztmst * psuef1 * wamsul/ws
+    xemis(il,ilev,iso2) = xemis(il,ilev,iso2) + tmpemiso2(il) * fact3d(il,ilev) * (1. - psuef1)
   end do
   !    
   !-------------------------------------------------------------------
@@ -283,13 +287,11 @@ subroutine xttemip(pa,xemis,                    &
           else
             wgt = 0.
           end if
-          ! scale factor for unit conversions
-          fact = ztmst * grav/(dshj(il,l) * pressg(il))
           ! inject the emissions 
-          dbcem1(il,l) = dbcem1(il,l) + tmpemibc(il)  * wgt * pa%fbbcrow(il,k) * fact/ztmst
-          docem1(il,l) = docem1(il,l) + tmpemioc(il)  * wgt * pa%fbbcrow(il,k) * fact/ztmst * oc2pom
-          dsuem1(il,l) = dsuem1(il,l) + tmpemiso2(il) * wgt * pa%fbbcrow(il,k) * fact/ztmst * psuef1 * wamsul/ws
-          xemis(il,l,iso2) = xemis(il,l,iso2) + tmpemiso2(il) * wgt * pa%fbbcrow(il,k) * fact * (1. - psuef1)
+          dbcem1(il,l) = dbcem1(il,l) + tmpemibc(il)  * wgt * pa%fbbcrow(il,k) * fact3d(il,l)/ztmst
+          docem1(il,l) = docem1(il,l) + tmpemioc(il)  * wgt * pa%fbbcrow(il,k) * fact3d(il,l)/ztmst * oc2pom
+          dsuem1(il,l) = dsuem1(il,l) + tmpemiso2(il) * wgt * pa%fbbcrow(il,k) * fact3d(il,l)/ztmst * psuef1 * wamsul/ws
+          xemis(il,l,iso2) = xemis(il,l,iso2) + tmpemiso2(il) * wgt * pa%fbbcrow(il,k) * fact3d(il,l) * (1. - psuef1)
         end do
       end do
     end do
@@ -323,11 +325,10 @@ subroutine xttemip(pa,xemis,                    &
   !  inject emissions into surface level
   !
   do il = il1,il2
-    fact = ztmst * grav/(dshj(il,ilev) * pressg(il)) ! unit conversion  
-    dbcem2(il,ilev) = dbcem2(il,ilev) + tmpemibc(il)  * fact/ztmst
-    docem2(il,ilev) = docem2(il,ilev) + tmpemioc(il)  * fact/ztmst * oc2pom
-    dsuem2(il,ilev) = dsuem2(il,ilev) + tmpemiso2(il) * fact/ztmst * psuef1 * wamsul/ws
-    xemis(il,ilev,iso2) = xemis(il,ilev,iso2) + tmpemiso2(il) * fact * (1. - psuef1)
+    dbcem2(il,ilev) = dbcem2(il,ilev) + tmpemibc(il)  * fact3d(il,ilev)/ztmst
+    docem2(il,ilev) = docem2(il,ilev) + tmpemioc(il)  * fact3d(il,ilev)/ztmst * oc2pom
+    dsuem2(il,ilev) = dsuem2(il,ilev) + tmpemiso2(il) * fact3d(il,ilev)/ztmst * psuef1 * wamsul/ws
+    xemis(il,ilev,iso2) = xemis(il,ilev,iso2) + tmpemiso2(il) * fact3d(il,ilev) * (1. - psuef1)
   end do
   !  
   !-------------------------------------------------------------------
@@ -371,13 +372,11 @@ subroutine xttemip(pa,xemis,                    &
       else
         wgt = 0.
       end if
-      ! scale factor for unit conversions
-      fact = ztmst * grav/(dshj(il,l) * pressg(il))
       ! inject the emissions 
-      dbcem2(il,l) = dbcem2(il,l) + tmpemibc(il)  * wgt * fact/ztmst
-      docem2(il,l) = docem2(il,l) + tmpemioc(il)  * wgt * fact/ztmst * oc2pom
-      dsuem2(il,l) = dsuem2(il,l) + tmpemiso2(il) * wgt * fact/ztmst * psuef1 * wamsul/ws
-      xemis(il,l,iso2) = xemis(il,l,iso2) + tmpemiso2(il) * wgt * fact * (1. - psuef1)
+      dbcem2(il,l) = dbcem2(il,l) + tmpemibc(il)  * wgt * fact3d(il,l)/ztmst
+      docem2(il,l) = docem2(il,l) + tmpemioc(il)  * wgt * fact3d(il,l)/ztmst * oc2pom
+      dsuem2(il,l) = dsuem2(il,l) + tmpemiso2(il) * wgt * fact3d(il,l)/ztmst * psuef1 * wamsul/ws
+      xemis(il,l,iso2) = xemis(il,l,iso2) + tmpemiso2(il) * wgt * fact3d(il,l) * (1. - psuef1)
     end do
   end do
    
@@ -430,13 +429,11 @@ subroutine xttemip(pa,xemis,                    &
         else
           wgt = 0.
         end if
-        ! scale factor for unit conversions
-        fact = ztmst * grav/(dshj(il,l) * pressg(il))
         ! inject the emissions
-        dbcem3(il,l) = dbcem3(il,l) + tmpemibc(il)  * wgt * pa%fairrow(il,k) * fact/ztmst
-        docem3(il,l) = docem3(il,l) + tmpemioc(il)  * wgt * pa%fairrow(il,k) * fact/ztmst * oc2pom
-        dsuem3(il,l) = dsuem3(il,l) + tmpemiso2(il) * wgt * pa%fairrow(il,k) * fact/ztmst * psuef1 * wamsul/ws
-        xemis(il,l,iso2) = xemis(il,l,iso2) + tmpemiso2(il) * wgt * pa%fairrow(il,k) * fact * (1. - psuef1)
+        dbcem3(il,l) = dbcem3(il,l) + tmpemibc(il)  * wgt * pa%fairrow(il,k) * fact3d(il,l)/ztmst
+        docem3(il,l) = docem3(il,l) + tmpemioc(il)  * wgt * pa%fairrow(il,k) * fact3d(il,l)/ztmst * oc2pom
+        dsuem3(il,l) = dsuem3(il,l) + tmpemiso2(il) * wgt * pa%fairrow(il,k) * fact3d(il,l)/ztmst * psuef1 * wamsul/ws
+        xemis(il,l,iso2) = xemis(il,l,iso2) + tmpemiso2(il) * wgt * pa%fairrow(il,k) * fact3d(il,l) * (1. - psuef1)
       end do
     end do
   end do
@@ -457,11 +454,10 @@ subroutine xttemip(pa,xemis,                    &
   !  inject emissions into surface level
   !
   do il = il1,il2
-    fact = ztmst * grav/(dshj(il,ilev) * pressg(il)) ! unit conversion  
-    dbcem4(il,ilev) = dbcem4(il,ilev) + tmpemibc(il)  * fact/ztmst
-    docem4(il,ilev) = docem4(il,ilev) + tmpemioc(il)  * fact/ztmst * oc2pom
-    dsuem4(il,ilev) = dsuem4(il,ilev) + tmpemiso2(il) * fact/ztmst * psuef1 * wamsul/ws
-    xemis(il,ilev,iso2) = xemis(il,ilev,iso2) + tmpemiso2(il) * fact * (1. - psuef1)
+    dbcem4(il,ilev) = dbcem4(il,ilev) + tmpemibc(il)  * fact3d(il,ilev)/ztmst
+    docem4(il,ilev) = docem4(il,ilev) + tmpemioc(il)  * fact3d(il,ilev)/ztmst * oc2pom
+    dsuem4(il,ilev) = dsuem4(il,ilev) + tmpemiso2(il) * fact3d(il,ilev)/ztmst * psuef1 * wamsul/ws
+    xemis(il,ilev,iso2) = xemis(il,ilev,iso2) + tmpemiso2(il) * fact3d(il,ilev) * (1. - psuef1)
   end do
 
   !

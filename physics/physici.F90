@@ -1094,9 +1094,9 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,    &
                 dshj, shj, shtj1, gtrowl, gtrowbs, ustarbs, snorowl, fcanrow,   &
                 dbcem1, dbcem2, dbcem3, dbcem4, docem1, docem2, docem3, docem4, & 
                 dsuem1, dsuem2, dsuem3, dsuem4, ogpp,                           &
-                bsfrac, smfrac, fwatrow, fnrol, zspdso, zspdsbs, zsnm,  &
-                iosic, iowat, irlic, iulak,  radj,  zh, ph,                             &
-                sicn_crt, saverad, isbeg, kount, dtadv, il1, il2, ilg,arearow)
+                bsfrac, smfrac, fwatrow, fnrol, zspdso, zspdsbs, zsnm,          &
+                iosic, iowat, irlic, iulak,  radj,  zh, ph,                     &
+                sicn_crt, saverad, isbeg, kount, dtadv, il1, il2, ilg)
   !
   !=======================================================================
   !     * vertical diffusion, surface fluxes and screen-level fields.

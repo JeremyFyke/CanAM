@@ -830,13 +830,21 @@
      call pkzeros2 (chdgpak,ijpak,nchdg*ilev)
      call pkzeros2 (chlspak,ijpak,nchl)
      call pkzeros2 (chltpak,ijpak,nchl)
-     call pkzeros2 (elnipak,ijpak,1)
      call pkzeros2 (avsppak,ijpak,1)
   end if
   
-  if (phys_options%gas_chem .or. phys_options%lightning) then
+  if (phys_options%lightning) then
      call pkzeros2 (elcgpak,ijpak,1)
      call pkzeros2 (elccpak,ijpak,1)
+     call pkzeros2 (elitpak,ijpak,1)
+     call pkzeros2 (olitpak,ijpak,1)
+     call pkzeros2 (plclpak,ijpak,1)
+     call pkzeros2 (rpak,ijpak,1)
+     call pkzeros2 (rspak,ijpak,1)
+     call pkzeros2 (capexpak,ijpak,1)
+     if (phys_options%gas_chem) then
+        call pkzeros2 (elnipak,ijpak,1)
+     end if
   end if  
 !
 ! Initialize CTEM daily accumulators
@@ -866,15 +874,6 @@
   call pkzeros2(cw1dpak,ijpak,   1)
   call pkzeros2(cw2dpak,ijpak,   1)
   call pkzeros2(fcolpak,ijpak,   1)
-if (phys_options%ctem_fire .or. phys_options%cffeps_plume) then
-  call pkzeros2(fienpak,ijpak,   1)
-  call pkzeros2(plhpak, ijpak,   1)
-  call pkzeros2(plmpak, ijpak,   1)
-  call pkzeros2(embcpak,ijpak,   1)
-  call pkzeros2(emocpak,ijpak,   1)
-  call pkzeros2(emso2pak,ijpak,  1)
-  call pkzeros2(nmfipak,ijpak,   1)
-end if
 
 ! boundary layer output
   if (phys_diag%switch_pbl_diag .and. phys_diag%switch_pbl_state_heights) then

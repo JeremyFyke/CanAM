@@ -6,11 +6,11 @@
 
 subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
                        il1,il2,ilg,ilev,ntrac,zfire,pltop,zh,ph,shj, &
-		       ztmst)
+                       ztmst)
   
-  use agcm_types_mod,  only: phys_options
+  use agcm_types_mod,   only: phys_options
   use tracers_info_mod, only: ibco
- ! use phys_consts,     only: grav, rgas
+  use phys_consts,      only: grav, rgas, cpd => cp, rgasd => rgas
 
   implicit none
 
@@ -33,34 +33,30 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
   
   ! parameters:
   integer, parameter :: imax = 12000 ! 12 km max plume height, which is 2km higher than that in CFFEPS
-  real, parameter    :: cpd = 1005.0 ! heat capacity of dry air \f$[J kg-1 K-1]\f$
-  real, parameter    :: rgasd = 287.05  ! universal gas constant (change to phys_const, rgas?)
   real, parameter    :: Ld = -0.0098	! dry adiabatic lapse rate of 9.8 degrees per km (negative with height) \f$[degrees/m]\f$
-  real, parameter    :: grav = 9.8      ! gravitational acceleration \f$[m/s]\f$
-  real, parameter    :: rgas = 287.05   ! gas constant  \f$[J kg-1 K-1]\f$
     
   ! internal work variables
   real :: dz
   real :: ddz
-  real :: area		! area burned in m^2
+  real :: area          ! area burned in m^2
   real :: Le            ! environmental lapse rate [oC/m] 
   real :: Le1, Le2, Le3, Le4  ! Le for surface to 850,700,500,200hPa, respectively [oC/m] 
-  real :: ps		! surface pressure in pa
-  real :: q		! energy per unit mass required to modify the atmosphere above the fire plume [J/kg]
-  real :: Qatm		! total energy needed to heat plume to dry adiabat [J]
+  real :: ps            ! surface pressure in pa
+  real :: q             ! energy per unit mass required to modify the atmosphere above the fire plume [J/kg]
+  real :: Qatm          ! total energy needed to heat plume to dry adiabat [J]
   real :: work          ! work to lift the fire plume (part of q eqn)
-  real :: mplume	! mass of the cylindrical plume [kg]
-  real :: rsmoke	! mixing ratio of smoke to clear air [g/kg]
-  real :: totm		! sum up the fire emissions from all species
+  real :: mplume        ! mass of the cylindrical plume [kg]
+  real :: rsmoke        ! mixing ratio of smoke to clear air [g/kg]
+  real :: totm          ! sum up the fire emissions from all species
   real :: weight_f_sum
   integer :: zplm_nlay  ! number of vertical layers from surface to pltop
   integer :: zplm_indx  ! vertical index of the pltop [unitless]
   integer :: ii, i, l, n
   integer :: ref1, ref2, ref3, ref4, ref5
-  real, dimension(ilg,ilev) :: rho	! air density in [g/m^3]
-  real, dimension(ilg,ilev) :: weight	! fraction of total fire emissions in each vertical layer
+  real, dimension(ilg,ilev) :: rho      ! air density in [g/m^3]
+  real, dimension(ilg,ilev) :: weight   ! fraction of total fire emissions in each vertical layer
   real, dimension(ilev)     :: weight_f ! sum of weighting factors for normalization
-  real, dimension(ilg)      :: tsurf	! surface temperature
+  real, dimension(ilg)      :: tsurf    ! surface temperature
   real :: temp, tmpmax
 
  ! start with surface to ~2 km lapse: 
@@ -139,10 +135,8 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
    ! work if from CTEM, b/c then we have fienrow (fire energy).
 
    totm = sum(x2demisf(i,:)) ! sum up mass of all species from the fire emissions
-   if(totm > 0.0) then  ! only if there are fire emissions
+   if (totm > 0.0) then  ! only if there are fire emissions
 
-     ! write(*,*) 'fienrow for this fire is',fienrow(i)
-      
       dz = 1000.0    ! // first guest at height, in m
       ddz = 1000.0   ! // step used in the iterative process
       Le = Le1       ! // first try, set Le to Le1
@@ -153,12 +147,12 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
 
 !/* 2.a. Calculate the energy per unit mass needed to heat plume to dry adiabat*/
          if (tsurf(i) > 0.0) then
-	   q = -.5 * cpd * Ld * dz * log(1.0 + dz * (Le - Ld) / tsurf(i))  
+            q = -.5 * cpd * Ld * dz * log(1.0 + dz * (Le - Ld) / tsurf(i))
                                                            !/* eqn 8 */
-         else
-	    write(*,*) 'plumeheight: tsurf is absolute zero'
-	 end if
-	    
+!         else
+!          write(*,*) 'plumeheight: tsurf is absolute zero'
+         end if
+
 !/* 2.b. Calculate the column mass of the plume */
          if (Le /= 0.0) then
             work = (1.0 + Le * dz / tsurf(i))**(-grav / Le / rgasd)
@@ -170,10 +164,9 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
                
 
 !/* 3.e. Calculate total energy needed to heat plume to dry adiabat */
-         Qatm = q * mplume / 1e6      !  /* eqn 17 */ 
-	 ![CW] Reducing Qatm above by dividing by 1e6 gets PLH reasonable results. It's either a m^2--km^2 conversion, or 
-	 ! ...could be related to the mass of the plume being only the mass of BC+OC+SO2, perhaps?
-	! write(*,*) 'Qatm is',Qatm
+         Qatm = q * mplume ! / 1e6      !  /* eqn 17 */
+        ![CW] Reducing Qatm above by dividing by 1e6 gets PLH reasonable results. It's either a m^2--km^2 conversion, or
+        ! ...could be related to the mass of the plume being only the mass of BC+OC+SO2, perhaps?
 
 !/* 3.f. If energy required to heat the air mass (Qatm) is greater than 
 !        plume energy (fienrow), halve the height-step size and reduce the height, 
@@ -187,21 +180,20 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
          end if
 
          ! decision tree on Le calculation         
-	 if (dz>2000. .and. dz<=4000.) then
-	   Le = Le2
-	 else if (dz>4000. .and. dz<=7000.) then
-	   Le = Le3
-	 else if (dz>7000.) then
-	   Le = Le4
-	 else
-	   Le = Le1
-	 end if
+         if (dz>2000. .and. dz<=4000.) then
+            Le = Le2
+         else if (dz>4000. .and. dz<=7000.) then
+            Le = Le3
+         else if (dz>7000.) then
+            Le = Le4
+         else
+            Le = Le1
+         end if
          ii = ii + 1
 !/* 3.g. Repeat calculations until the height-step size is less than a metre */
             !/* expect this to converge to within less than a metre */      
       end do
       pltop(i) = dz ! once convergence happens, keep that plume top height (m) in the 2D array
-    !  write(*,*) 'plume height is', dz, pltop(i)  ! this is 1.2E7 over random ocean horizontal stripes, which is clearly an error. Fien values are fine.
       
    else   ! set plume top to zero if there is no fire in the grid cell
       pltop(i) = 0.0  
@@ -235,9 +227,6 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
          exit
       end if
    end do
- !  if (fienrow(i)>0.0) then
- !     write(*,*) 'vertical index of pltop:',zplm_indx
- !  end if
 !
    zplm_nlay = ilev - zplm_indx + 1  ! find # of layers below ZPLM
    ! calculate smoke density below pltop (zplm)
@@ -269,34 +258,6 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
      end do 
    end do
  end do 
-
-   ! Debugging write statement: -- done, proper
-! do i=il1, il2
-!   if (fienrow(i) > 0.0) then  ! only if there are fire emissions
-!      write(*,*) 'The sum of the 2D emissions is (for one location, all species):',sum(x2demisf(i,:))
-!      write(*,*) 'The sum of the 3D emissions is (should be same as 2D):',sum(zfire(i,:,:))
-
-!      write(*,*) 'The sum of the 2D emis for BCo (for one location, 1 species):',x2demisf(i,ibco)
-!      write(*,*) 'The sum of the 3D emis for BCo (should be same as 2D):',sum(zfire(i,:,ibco))
-!   end if 
-! end do
-
-
- ! debugging:
- temp=0.
- n=0
- do i=il1,il2
-    if (pltop(i)>0.0) then
-       temp = temp+pltop(i)
-       n=n+1
-    end if
- end do
- if (n>0) then
-    temp = temp/n   ! compute the 'global' (subset) mean of pltops.
-    tmpmax = maxval(pltop)
-    write(*,*) 'pltop, max and mean (of non-zero) are (m):',tmpmax, temp
- end if
-
 
 
  return

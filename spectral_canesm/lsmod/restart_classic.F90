@@ -308,6 +308,28 @@ subroutine restart_classic(in, lu, lev, ibuf, kount, khem)
     call rpkphs4(lu,twarmmpak,1,ibuf,lonsl,nlat,ilat,lev,lct)
 
     if (phys_options%ctem_fire) then
+        ! Check if EMBC is in the restart file:
+       call fbuffin (-lu,jbuf,-8,kk,klen)
+       backspace(lu)
+       if (jbuf(3)/=nc4to8("EMBC")) then
+          ! EMBC is not in the restart file, so set to zero initially.
+          write(6,*) 'restart does not include EMBC/EMOC/EMS2. Setting it to zero.'
+          embcpak = 0.  ! set EMBC to zero if not in restart file
+          emocpak = 0.  ! set EMOC to zero if not in restart file
+          emso2pak = 0. ! set EMS2 to zero if not in restart file
+       else
+          ibuf(3) = nc4to8("EMBC")
+          call rpkphs4(lu,embcpak,1,ibuf,lonsl,nlat,ilat,lev,lct)
+
+          ibuf(3) = nc4to8("EMOC")
+          call rpkphs4(lu,emocpak,1,ibuf,lonsl,nlat,ilat,lev,lct)
+
+          ibuf(3) = nc4to8("EMS2")
+          call rpkphs4(lu,emso2pak,1,ibuf,lonsl,nlat,ilat,lev,lct)
+       end if
+    end if
+
+    if (phys_options%cffeps_plume) then
       ! FIEN might not be in the restart. Set to zero if not present, but read in if present.
       call fbuffin (-lu,jbuf,-8,kk,klen)
       backspace (lu)
@@ -315,9 +337,12 @@ subroutine restart_classic(in, lu, lev, ibuf, kount, khem)
         write(6,*) 'Fire energy not in restart.'
         write(6,*) 'Setting to zero.'
         fienpak = 0.0
+        fabpak = 0.0
       else  
         ibuf(3) = nc4to8("FIEN")
         call rpkphs4(lu,fienpak,1,ibuf,lonsl,nlat,ilat,lev,lct)
+        ibuf(3) = nc4to8(" FAB")
+        call rpkphs4(lu,fabpak,1,ibuf,lonsl,nlat,ilat,lev,lct)
       end if
     end if
 
@@ -540,9 +565,22 @@ subroutine restart_classic(in, lu, lev, ibuf, kount, khem)
     call wpkphs4(lu,twarmmpak,1,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
 
     if (phys_options%ctem_fire) then
+       ibuf(3) = nc4to8("EMBC")
+       call wpkphs4(lu,embcpak, 1,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
+
+       ibuf(3) = nc4to8("EMOC")
+       call wpkphs4(lu,emocpak, 1,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
+
+       ibuf(3) = nc4to8("EMS2")
+       call wpkphs4(lu,emso2pak, 1,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
+    end if
+
+    if (phys_options%cffeps_plume) then
       ibuf(3) = nc4to8("FIEN")
       call wpkphs4(lu,fienpak,1,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
-    end if 
+      ibuf(3) = nc4to8(" FAB")
+      call wpkphs4(lu,fabpak,1,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
+    end if
     
     close(lu)
 

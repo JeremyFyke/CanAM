@@ -47,7 +47,6 @@ subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, zair, &
   !
   real :: dul
   real :: dz
-  real :: fact
   integer :: il
   integer :: k
   integer :: l
@@ -64,6 +63,7 @@ subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, zair, &
   real :: fso2
   integer, dimension(ilg) :: llow
   integer, dimension(ilg) :: lhgh
+  real, dimension(ilg,ilev)  :: fact3d   ! scale factor to convert units
   real, dimension(ilg,ntrac) :: x2demiss !< 2d emissions: surface sources
   real, dimension(ilg,ntrac) :: x2demisk !< 2d emissions: stack emissions
   real, dimension(ilg,ntrac) :: x2demisa !< 2d emissions: aviation
@@ -76,6 +76,12 @@ subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, zair, &
   if (levwf  /= 6) call xit("xttemi2", - 1)
   if (levair /= 25) call xit("xttemi2", - 2)
   !
+  ! scale factor to convert units
+  do l = 1,ilev
+     do il = il1,il2
+        fact3d(il, l) = ztmst * grav/(dshj(il,l) * pressg(il))
+     end do
+  end do
   !==================================================================
   !
   !     * The bulk scheme groups aerosol emissions into 4 categories: 
@@ -223,8 +229,7 @@ subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, zair, &
   ! use x2demiss to update xemis (inject into near-surface layer)
   do n = 1,ntrac
     do il = il1,il2
-      fact = ztmst * grav/(dshj(il,ilev) * pressg(il)) ! scale factor to convert units
-      xemis(il,ilev,n) = xemis(il,ilev,n) + x2demiss(il,n) * fact
+      xemis(il,ilev,n) = xemis(il,ilev,n) + x2demiss(il,n) * fact3d(il, ilev)
     end do
   end do
 
@@ -268,11 +273,9 @@ subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, zair, &
       else
         wgt = 0.
       end if
-      ! scale factor to convert units
-      fact = ztmst * grav/(dshj(il,l) * pressg(il)) 
       ! use x2demisk to update xemis (distributed b/w llow and lhigh)
       do n = 1,ntrac
-        xemis(il,l,n) = xemis(il,l,n) + x2demisk(il,n) * wgt * fact
+        xemis(il,l,n) = xemis(il,l,n) + x2demisk(il,n) * wgt * fact3d(il, l)
       end do
     end do
   end do
@@ -322,18 +325,14 @@ subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, zair, &
           wgt = ( zfs(il,l - 1) - rlh)/dul
         else
           wgt = 0.
-        ! scale factor to convert units
-        fact = ztmst * grav/(dshj(il,l) * pressg(il))
         end if
         ! use x2demisa to update xemis (distributed b/w llow and lhigh)
         do n = 1,ntrac
-          xemis(il,l,n) = xemis(il,l,n) + x2demisa(il,n) * pa%fairrow(il,k) * wgt * fact
+          xemis(il,l,n) = xemis(il,l,n) + x2demisa(il,n) * pa%fairrow(il,k) * wgt * fact3d(il, l)
         end do
       end do
     end do
   end do
-
-
 
 !-------------------------------------------------------------------
 !     * elevated wild fire emissions
@@ -346,15 +345,13 @@ subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, zair, &
 
   ! distribute biomass burning emissions amongst tracers
 
-  if (phys_options%ctem_fire) then 
-    if (phys_options%agcm_classic) then 
+  if (phys_options%ctem_fire .and. phys_options%agcm_classic) then
       ! CLASSIC comes in kgC/m2/sec, which is what xemis expects
-      x2demisf(il1:il2,ibco) = pa%embcrow(il1:il2)  * fbco 
-      x2demisf(il1:il2,ibcy) = pa%embcrow(il1:il2)  * fbcy  
-      x2demisf(il1:il2,ioco) = pa%emocrow(il1:il2)  * foco  
-      x2demisf(il1:il2,iocy) = pa%emocrow(il1:il2)  * focy  
-      x2demisf(il1:il2,iso2) = pa%emso2row(il1:il2) * fso2  
-    end if
+     x2demisf(il1:il2,ibco) = pa%embcrow(il1:il2)  * fbco
+     x2demisf(il1:il2,ibcy) = pa%embcrow(il1:il2)  * fbcy
+     x2demisf(il1:il2,ioco) = pa%emocrow(il1:il2)  * foco
+     x2demisf(il1:il2,iocy) = pa%emocrow(il1:il2)  * focy
+     x2demisf(il1:il2,iso2) = pa%emso2row(il1:il2) * fso2
   else
     ! prescribed 3D fire emissions from lltrans
     x2demisf(il1:il2,ibco) = pa%bfirrow(il1:il2) * fbco
@@ -370,14 +367,12 @@ subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, zair, &
   if (phys_options%cffeps_plume) then
     call plumeheight(x2demisf,pa%fienrow,pa%fabrow,throw,pressg, &
                      il1,il2,ilg,ilev,ntrac,zfire,pltop,zh,ph,shj, &
-		     ztmst)
+                     ztmst)
 
-	     	     
     do l = 1,ilev
       do il = il1,il2
-        fact = ztmst * grav/(dshj(il,l) * pressg(il)) ! use scale factor to convert units
         do n = 1,ntrac
-	  xemis(il,l,n) = xemis(il,l,n) + zfire(il,l,n) * fact
+           xemis(il,l,n) = xemis(il,l,n) + zfire(il,l,n) * fact3d(il, l)
         end do
       end do
     end do
@@ -416,11 +411,9 @@ subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, zair, &
           else
             wgt = 0.
           end if
-          ! scale factor to convert units
-          fact = ztmst * grav/(dshj(il,l) * pressg(il))
           ! use x2demisa to update xemis (distributed b/w llow and lhigh)
           do n = 1,ntrac
-            xemis(il,l,n) = xemis(il,l,n) + x2demisf(il,n) * pa%fbbcrow(il,k) * wgt * fact
+            xemis(il,l,n) = xemis(il,l,n) + x2demisf(il,n) * pa%fbbcrow(il,k) * wgt * fact3d(il, l)
           end do
         end do
       end do

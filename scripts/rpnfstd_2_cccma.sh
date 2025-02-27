@@ -537,6 +537,7 @@ for n in $(seq ${num_model_chunks_per_post_proc}); do
     is_the_1st_day=0
     joblog=daily_convert_${day}_job.log
     daily_convert $day ${is_the_1st_day} $day > ${workdir}/${joblog} 2>&1
+    cd ${workdir}
     for day in $(seq -f "%03g" ${dayofyear_start} ${dayofyear_stop}); do
       ### check if this day is the first day of the month
       is_the_1st_day=0
@@ -556,7 +557,7 @@ for n in $(seq ${num_model_chunks_per_post_proc}); do
     echo "  See daily_convert_* logs in ${workdir} to monitor them"
 
     for day in $(seq -f "%03g" ${dayofyear_start} ${dayofyear_stop}); do
-      joblog=daily_convert_${day}_job.log
+      joblog=${workdir}/daily_convert_${day}_job.log
       if [[ -e $joblog ]] ; then
         echo "Failures detected!"
         echo "================== Output from conversion for day $day ========================="

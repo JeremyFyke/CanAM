@@ -13,7 +13,7 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   ! Additional optional variable required by gas-phase chemistry
                      wflxrow, switch_gas_chem)
   !
-  !**** *xtchemie5*  calculates dry and wet chemistry
+  !**** *xtchemie6*  calculates dry and wet chemistry
   !
   !      purpose
   !      ---------
@@ -22,7 +22,7 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   !
   !**    interface
   !      -----------
-  !      *xtchemie5*   is called from   *physics*
+  !      *xtchemie6*   is called from   *physics*
   !
   !      externals
   !      ------------
@@ -176,11 +176,13 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   !
   !     * internal work arrays:
   !
-  !     * general work arrays for xtchemie5
+  !     * general work arrays for xtchemie6
   !
   real  ,  dimension(ilg,ilev,ntrac)  :: zxte
   real  ,  dimension(ilg,ilev,ntrac)  :: xcld
   real  ,  dimension(ilg,ilev,ntrac)  :: xclr
+  real  ,  dimension(ilg,ilev,ntrac)  :: wetdeptrac
+  real  ,  dimension(ilg,ilev,ntrac)  :: atmp3d
   real  ,  dimension(ilg,ilev)  :: zxtp10
   real  ,  dimension(ilg,ilev)  :: zxtp1c
   real  ,  dimension(ilg,ilev)  :: zhenry
@@ -471,6 +473,7 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   !
   do jk = 1,ilev
     do il = il1,il2
+      wetdeptrac(il,jk,jt) = zdep3d(il,jk)
       zxtp1(il) = (1. - zclf(il,jk)) * zxtp10(il,jk) + &
                   zclf(il,jk) * zxtp1c(il,jk)
       zxtp1(il) = zxtp1(il) - zdep3d(il,jk)
@@ -529,6 +532,7 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
       !   calculate new tendencies
       do jk = 1,ilev
         do il = il1,il2
+          wetdeptrac(il,jk,jt) = zdep3d(il,jk)
           zxtp1(il) = (1. - zclf(il,jk)) * zxtp10(il,jk) + &
                       zclf(il,jk) * zxtp1c(il,jk)
           zxtp1(il) = zxtp1(il) - zdep3d(il,jk)
@@ -733,85 +737,144 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   !
   !      zxte = (zxtp1 - xrow_old) * 1/dt
   !      zxtp1 = xrow_old - zdep3d
-  !      so xrow_new is just xrow_old - zdep3d 
-  !      and atmp = zdep3d * [unit conversion to flux]
+  !      So xrow_new is just xrow_old - zdep3d
+  !      where zdep3d is the change in MR calculated in wetdep4()
+  !      and the diagnosed wet deposition flux is calculatd as
+  !      atmp = zdep3d * [unit conversion to flux].
   !      * note the opposite signs of atmp and d_xrow
   !
-  !   But we can't actually use zdep3d in this calculation because it
-  !   gets calculated and then over-written for each tracer in turn.
-  !   Also, for sulfur-related tracers, zxtp1 and zxte are modified by 
-  !   oxidn & chemistry so zdep3d would not reflect the final change in xrow.
+  !   For sulfur-related tracers, zxtp1 and zxte are modified by 
+  !   oxidation & chemistry as well as wet dep.  We need to make sure that: 
   !
-  !   Thus to capture the changes for *all* tracers we need to use zxte. 
+  !      i.   the change applied to xrow include all 3 processes 
+  !           (wet dep, oxidn, chem); 
+  !      ii.  the diagnosed flux contains wet dep only;
+  !      iii. if xrow is clipped, so are the diagnosed fluxes.
   !
-  !   Normally: 
+  !   The original code satisfied (i) and (ii) but not (iii), 
+  !   because wet deposition fluxes were calculated immediately 
+  !   after calling wetdep4 (long before updating xrow). 
+  !   This led to issues with apparent non-conservation of tracers.
+  !   (The original code also enforced atmp>0, which was not reflected 
+  !   in xrow, increasing the issues with apparent non-conservation.)
+
+  !   The challenge with (iii) is that, for sulfur-related species, 
+  !   either wet deposition or oxidation/chemistry OR A MIX could 
+  !   contribute to the overflow. If it is a mix, how much should we
+  !   clip the diagnosed wet deposition? There's no easy way to tell. 
+  !   We take the simplified approach of assuming that the overflow
+  !   is caused by one process or the other but not a mixture.
+  !
+  !   In order to manage the above, we've introduced a new array
+  !   wetdeptrac such that wetdeptrac(il,jk,jt) = zdep3d(il,jk). 
+  !   This should contain the change in mixing ratio from wet deposition
+  !   only, without the impacts of oxidation/chemistry.
+  !    
+  !   In the revised code, for cases where xrow does not need clipping: 
   !      
   !      xrow_new = xrow_old + zxte * ztmst 
-  !      atmp = - zxte * ztmst * [unit conversion]
+  !      atmp = wetdeptrac * [unit conversion to flux]
   !  
-  !   But if (zxte*ztmst) is negative and large enough to reduce xrow to negative
+  !   (noting that for non-S tracers, zxte*ztmst = wetdeptrac; 
+  !   for S-related tracers, zxte*ztmst = wetdeptrac + chem/oxidn.)
+  !  
+  !   If (zxte*ztmst) is negative and large enough to make xrow negative
   !   (ie if (zxte*ztmst)<-xrow_old) then
   !  
   !      xrow_new = 0 = xrow_old - xrow_old
-  !      atmp = + xrow_old * ztmst * [unit conversion]
+  !      if the overflow is caused by wet dep (ie wetdeptrac > xrow): 
+  !          atmp = + xrow_old * [unit conversion to flux]
+  !      if wetdeptrac < xrow, we will assume that chem was responsible
+  !          atmp = wetdeptrac * [unit conversion to flux]
   !
   !   Unlike previous versions of the code we are allowing atmp<0.
+  !
+  !   - Ruth Digby, Nov 2024
+  !
+  
+
+  !
+  ! Update diagnostic fluxes
+  !  - Need to do this before modifying xrow so that we can 
+  !    compare wetdeptrac(il,jk,jt) to xrow_old(il,jk,jt)
+  !  - Calculate atmp3d for all tracers even though only 
+  !    bco/bcy get used when lsvchem=false (more efficient
+  !    than checking lsvchem at every gridpoint)
+  !
+  ! calculate the flux 
+  do jt = 1, ntrac
+    do jk = 1, ilev
+      do il = il1, il2
+        atmp3d(il,jk,jt) = 0.0
+        mr2flux = pcons2 * dshj(il,jk) * pressg(il)  ! unit conversion mixing ratio to flux 
+        if ((zxte(il,jk,jt) * ztmst) < (-1.*xrow(il,jk,jt))) then ! xrow will be clipped; will wet dep flux?
+          if (wetdeptrac(il,jk,jt) > xrow(il,jk,jt)) then  
+            atmp3d(il,jk,jt) = xrow(il,jk,jt) * mr2flux       ! wet dep > current xrow --> clip diagnosed wet dep
+          else
+            atmp3d(il,jk,jt) = wetdeptrac(il,jk,jt) * mr2flux ! wet dep < current xrow --> overflow from chem
+          end if
+        else   ! neither xrow nor wet dep flux need clipping
+          atmp3d(il,jk,jt) = wetdeptrac(il,jk,jt) * mr2flux 
+        end if
+      end do  ! end do il = il1, il2
+    end do  ! end do jk = 1, ilev
+  end do  ! end do jt = 1, ntrac
+  !
+  ! apply calculated flux to depb regardless of lsvchem
+  do jk = 1, ilev
+     do il = il1, il2
+        depb(il) = depb(il) + atmp3d(il,jk,ibco) + atmp3d(il,jk,ibcy)
+     end do
+  end do
+  !
+  ! apply calculated flux to other tracers if appropriate
+  if (lsvchem) then
+    do jk = 1, ilev
+      do il = il1, il2
+        wdl4(il) = wdl4(il) + atmp3d(il,jk,iso2)
+        wdl6(il) = wdl6(il) + atmp3d(il,jk,iso4)
+        wdla(il) = wdla(il) + atmp3d(il,jk,idua)
+        wdlc(il) = wdlc(il) + atmp3d(il,jk,iduc)
+        wdld(il) = wdld(il) + atmp3d(il,jk,idua) + atmp3d(il,jk,iduc)
+        wdlb(il) = wdlb(il) + atmp3d(il,jk,ibco) + atmp3d(il,jk,ibcy)
+        wdlo(il) = wdlo(il) + atmp3d(il,jk,ioco) + atmp3d(il,jk,iocy)
+        wdls(il) = wdls(il) + atmp3d(il,jk,issa) + atmp3d(il,jk,issc)
+      end do  ! end do il = il1, il2
+    end do  ! end do jk = 1, ilev
+  end if  ! end if (lsvchem)
+  !
+  !  Update xrow
   !
   do jt = 1, ntrac
     do jk = 1, ilev
       do il = il1, il2
-        !
-        ! Calculate the flux (diagnostic) 
-        !
-        atmp = 0.0
-        mr2flux = pcons2 * dshj(il,jk) * pressg(il)
-        if ((zxte(il,jk,jt) * ztmst) < (-1.*xrow(il,jk,jt))) then
-          atmp = xrow(il,jk,jt) * mr2flux
-        else
-          atmp = - 1.*zxte(il,jk,jt) * ztmst * mr2flux 
-        end if
-        if (jt == ibco .or. jt == ibcy) depb(il) = depb(il) + atmp
-        if (lsvchem) then
-          if (jt == iso2) &
-              wdl4(il) = wdl4(il) + atmp
-          if (jt == iso4) &
-              wdl6(il) = wdl6(il) + atmp
-          if (jt == idua) &
-              wdla(il) = wdla(il) + atmp
-          if (jt == iduc) &
-              wdlc(il) = wdlc(il) + atmp
-          if (jt == idua .or. jt == iduc) &
-              wdld(il) = wdld(il) + atmp
-          if (jt == ibco .or. jt == ibcy) &
-              wdlb(il) = wdlb(il) + atmp
-          if (jt == ioco .or. jt == iocy) &
-              wdlo(il) = wdlo(il) + atmp
-          if (jt == issa .or. jt == issc) &
-              wdls(il) = wdls(il) + atmp
-        end if
-        !
-        ! Update the mixing ratio xrow
-        !
-        xrow(il,jk,jt) = xrow(il,jk,jt) + zxte(il,jk,jt)*ztmst
-        xrow(il,jk,jt) = max(xrow(il,jk,jt),zero)
-        !
-        !  Update the cloudy to clear sky ratio src
-        !
-        if (modl_tracers(jt)%wet /=0 .and. jt/=iso2 .and. jt/=ihpo) then
-          if (xrow(il,jk,jt) > zmin .and. zclf(il,jk) > 1.e-02) then
-            if (xclr(il,jk,jt) > zmin ) then
-              sfrc(il,jk,jt) = xcld(il,jk,jt)/xclr(il,jk,jt)
-              sfrc(il,jk,jt) = min(plarge,max(1.0/plarge,sfrc(il,jk,jt)))
-            else
-              sfrc(il,jk,jt) = plarge
-            end if
-          else
-            sfrc(il,jk,jt) = 1.0
-          end if
-        end if
-        !
-      end do  ! end do il = il1, il2
-    end do  ! end do jk = 1, ilev
+         xrow(il,jk,jt) = xrow(il,jk,jt) + zxte(il,jk,jt)*ztmst
+         xrow(il,jk,jt) = max(xrow(il,jk,jt),zero)
+       end do  ! end do il = il1, il2
+     end do  ! end do jk = 1, ilev
+   end do  ! end do jt = 1, ntrac
+  !
+  !  Update the cloudy to clear sky ratio src
+  !
+  do jt = 1, ntrac
+    if (modl_tracers(jt)%wet /=0 .and. jt/=iso2 .and. jt/=ihpo) then
+       do jk = 1, ilev
+          do il = il1, il2
+             if (xrow(il,jk,jt) > zmin .and. zclf(il,jk) > 1.e-02) then
+               if (xclr(il,jk,jt) > zmin ) then
+                 sfrc(il,jk,jt) = xcld(il,jk,jt)/xclr(il,jk,jt)
+                 sfrc(il,jk,jt) = min(plarge,max(1.0/plarge,sfrc(il,jk,jt)))
+               else
+                 sfrc(il,jk,jt) = plarge
+               end if
+             else
+               sfrc(il,jk,jt) = 1.0
+             end if
+          end do  ! end do il = il1, il2
+       end do  ! end do jk = 1, ilev
+    else
+      sfrc(:, :, jt) = 1.0
+    end if
   end do  ! end do jt = 1, ntrac
 
   

@@ -580,6 +580,20 @@
     call pkzeros2(plhfpak,ijpak,   1)
     call pkzeros2(pshfpak,ijpak,   1)
 
+    !     * save TKE output when turbulence kinetic energy boundary layer scheme is used
+    if (phys_options%use_tke) then
+       k=kount
+       do l=1,ilev
+          call putgg(tkempak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                              nc4to8("TKEM"),lh(l))
+          call putgg(xlmpak(1,l), lon1,ilat,khem,npgg,k,nupr, &
+                                nc4to8(" XLM"),lh(l))
+          call putgg(svarpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
+                                nc4to8("SVAR"),lh(l))
+       end do
+    end if
+    
+
     !     * save boundary layer output
     !
     if (phys_diag%switch_pbl_diag .and. phys_diag%switch_pbl_state_heights) then

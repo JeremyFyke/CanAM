@@ -2788,7 +2788,6 @@ module restart_mod
             call wpkphs4(lu,bfirpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
             !
           end if
-       
        end if
     end if
       

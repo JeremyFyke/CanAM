@@ -228,7 +228,24 @@ call putgg(c4pfpak,lon1,ilat,khem,npgg,k,nutm, &
 !          50. clndpak   ! cland
 call putgg(clndpak,lon1,ilat,khem,npgg,k,nutm, &
                       nc4to8("CLND"),1)
+!
+if (phys_options%cffeps_plume) then
+!          ! fienpak   ! fienrow
+call putgg(fienpak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("FIEN"),1)
 
+!          ! nmfipak   ! nmfirow
+call putgg(nmfipak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("NMFI"),1)
+end if    
+! 
+if (phys_options%ctem_fire) then
+    ! Fire emissions of BC, OC, and SO2:
+    call putgg (embcpak, lon1, ilat, khem, npgg, k, nutm, nc4to8("EMBC"), 1)
+    call putgg (emocpak, lon1, ilat, khem, npgg, k, nutm, nc4to8("EMOC"), 1)
+    call putgg (emso2pak, lon1, ilat, khem, npgg, k, nutm, nc4to8("EMS2"), 1)
+end if
+!
 ! New variables added by Vivek/Luke/Sal after Ed's changes only avaliable with agcm_CLASSIC \
 if (phys_options%agcm_CLASSIC) then
   !          51. cprdpak   ! cProduct
@@ -376,7 +393,9 @@ call pkzeros2(wfrapak,ijpak,   1)
 call pkzeros2(cw1dpak,ijpak,   1)
 call pkzeros2(cw2dpak,ijpak,   1)
 call pkzeros2(fcolpak,ijpak,   1)
-
+if (phys_options%cffeps_plume) then
+  call pkzeros2(nmfipak,ijpak,   1) 
+end if
 ! New variables added by Vivek/Luke after Ed's changes -------- \
 if (phys_options%agcm_CLASSIC) then
   call pkzeros2(cfpdpak,ijpak,   1)

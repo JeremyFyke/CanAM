@@ -21,7 +21,10 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
                    ifizcon, ntrac, lstag, switch_pla,                    &
                    scheme_deep_conv, rscal, switch_shallow_convection,   &
   ! Additional variables used by gas-phase chemistry:
-                   switch_gas_chem, wflxrow, elnirow, elcgrow, elccrow, emisln)
+                   switch_gas_chem, wflxrow,                             &
+                   emlnrol, elnirol, elcgrol, elccrol, elitrol, olitrol, &
+                   plclrol, rrol, rsrol, radj,                           &
+                   switch_lightning, capex, phis)
   !
   !     * performs deep convective adjustment based on mass-flux closure
   !     * algorithm.
@@ -110,10 +113,11 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   !  wg * qdb      row of qd at cloud base.
   !  wg * qg       grid slice of gathered values of q.
   ! i/o * qh       grid slice of specific humidity.
+  !  wg * qhg      grid slice of gathered values of qh
   !  w  * qh0      grid slice of initial specific humidity.
   !  wg * qhat     grid slice of upper interface mixing ratio.
   !  wg * ql       grid slice of cloud liquid water.
-  !  wg * qs       grid slice of saturation mixing ratio.
+  !  wg * qs       grid slice of saturation mixing ratio (gathered)
   !  w  * qstp     grid slice of parcel temp. saturation mixing ratio.
   !  wg * qstpg    grid slice of gathered values of qstp.
   !  wg * qu       grid slice of mixing ratio in updraft.
@@ -167,7 +171,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   !  wg * zg       grid slice of gathered values of z.
   !     ******************************************************************
   !
-  use phys_consts,      only: grav, rgas, rgasv, cpres, hv, depth, mma_kg, rgocp, tvfa, pi
+  use phys_consts,      only: grav, rgas, rgasv, cpres, hv, depth, mma_kg, rgocp, tvfa, pi, eps1, eps2, rw1, rw2, rw3
   use lightning_mod,    only: lflash
   use phys_parm_defs,   only: ap_c0fac,              &
                               ap_deep_conv_yp_pwr,   &
@@ -194,6 +198,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
 
   logical, intent(in) :: lstag
   logical, intent(in) :: switch_gas_chem
+  logical, intent(in) :: switch_lightning
   logical, intent(in) :: switch_shallow_convection !< Switch tu turn on or off the shallow convection scheme (default is true)
   !
   character(len=*), intent(in) :: scheme_deep_conv  !< String to switch the deep-convection scheme
@@ -220,7 +225,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real, intent(in)     , dimension(ilg,ilev+1)      :: tf !< Variable description\f$[units]\f$
   real, intent(in)     , dimension(ilg,ilev)        :: sgj  !< Eta-level for mid-point of the momentum layer \f$[unitless]\f$
   real, intent(in)     , dimension(ilg,ilev)        :: sgbj  !< Eta-level for base of momentum layers \f$[unitless]\f$
-
+  real, intent(in)     , dimension(ilg)             :: radj  !< latitude \f$[radians]\f$
   real, intent(inout)  , dimension(ilg)             :: pcp !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg)             :: pcps !< Variable description\f$[units]\f$
   real, intent(out)    , dimension(ilg)             :: tcv !< Variable description\f$[units]\f$
@@ -232,19 +237,25 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real, intent(inout)  , dimension(ilg)             :: cbmf !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg)             :: rscal 
   !
+  ! Fields for lightning
+  real, intent(out) , dimension(ilg,ilev)           :: emlnrol !< 3D lightning NOx emissions \f$[molec/cm^2/sec]\f$
+  real, intent(out) , dimension(ilg)                :: elnirol !< vertically integrated lightning NOx emissions \f$[molec/cm^2/sec]\f$
+  real, intent(out) , dimension(ilg)                :: elcgrol !< cloud-to-ground lightning flash rate \f$[flashes/cm^2/sec]\f$
+  real, intent(out) , dimension(ilg)                :: elccrol !< cloud-to-cloud lightning flash rate \f$[flashes/cm^2/sec]\f$
+  real, intent(out) , dimension(ilg)                :: elitrol !< total lightning flash rate \f$[flashes/cm^2/sec]\f$
+  real, intent(out) , dimension(ilg)                :: olitrol !< lightning occurence \f$[unitless]\f$
+  real, intent(out) , dimension(ilg)                :: rrol  !< column saturation ratio, r
+  real, intent(out) , dimension(ilg)                :: rsrol !< standardized r
+  real, intent(out) , dimension(ilg)                :: plclrol !< pressure at LCL level
+  real, intent(in)  , dimension(ilg)                :: phis    !< surface geopotential \f$[m2/sec2]\f$
+  real, intent(out) , dimension(ilg)                :: capex   !< convective available potential energy \f$[J/kg]\f$
+
   ! Fields required for wet deposition of gas-phase chemical species:
   real, intent(out)    , dimension(ilg,nwflx)       :: wflxrow
-  ! Diagnostics for lightning:
-  real, intent(out)    , dimension(ilg)             :: elccrow
-  real, intent(out)    , dimension(ilg)             :: elcgrow
-  real, intent(out)    , dimension(ilg)             :: elnirow
   !
   ! 3D distribution of NOx emissions from lightning. For now this is not
   ! calculated, and instead is set explicitly to zero in this routine as well
   ! as in chem3_main_mod.F90 so it doesn't mess anything up.
-  ! TO DO: Cyndi uses the name EMISLN as well and it might be good to call the
-  ! inactive gas-phase one something else, to avoid confusion.
-  real, intent(out)    , dimension(ilg,ilev)        :: emisln
   !
   !     * physics tendencies (only if ifizcon/=0):
   !
@@ -357,6 +368,9 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real :: qdifr
   real :: rog
   real :: sdifr
+  real :: epslim
+  real :: estref
+  real :: etmp
   real :: ttt
   real :: pwr      ! power of the relationship K ~ m_b ** (1+pwr) -> Ca: Now set to
                    ! at 1./2. to be consistent with the adaptive damping time scale (tauref).
@@ -382,8 +396,6 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
 
   integer, parameter :: ntra_cnv = 6
   integer, parameter :: neqp = 13
-  real  , dimension(ilg,ilev)    :: cdphrow !< Variable description\f$[units]\f$
-  real  , dimension(ilg)         :: scmtrow !< Variable description\f$[units]\f$
   !
   !     * general work fields:
   !
@@ -418,7 +430,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real  , dimension(ilg)             :: wrk
   real  , dimension(ilg)             :: acor
   integer,dimension(ilg)             :: lcl
-  integer,dimension(ilg)             :: lel
+  integer,dimension(ilg)             :: lel !< level of neutral bouyancy for an undiluted parcel ascending from the base level\f$[1]\f$
   integer,dimension(ilg)             :: lon
   integer,dimension(ilg)             :: maxi
   integer,dimension(ilg)             :: ideep
@@ -446,6 +458,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   integer,dimension(ilg)             :: lelg
   integer,dimension(ilg)             :: long
   integer,dimension(ilg)             :: maxg
+  real  , dimension(ilg,ilev)        :: qhg
   !
   !     * work fields arising from deep convection calculations.
   !
@@ -470,7 +483,8 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real  , dimension(ilg,ilev)        :: su
   real  , dimension(ilg,ilev)        :: qs
   real  , dimension(ilg,ilev)        :: shat
-  real  , dimension(ilg,ilev)        :: dp
+  real  , dimension(ilg,ilev)        :: dp  ! layer thickness in mb for gathered 
+  real  , dimension(ilg,ilev)        :: dpa ! layer thickness in mb for all
   real  , dimension(ilg,ilev)        :: hmn
   real  , dimension(ilg,ilev)        :: hsat
   real  , dimension(ilg,ilev)        :: ql
@@ -526,6 +540,13 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real, parameter :: rsmin = 0.01  
 
   !
+  ! * work arrays for lightning
+  real, dimension(ilg)               :: est
+  real, dimension(ilg,ilev)          :: qse ! saturation mixing ratio everywhere [kg/kg]
+  ! Arrays for the lightning parametrization included in gas-phase chemistry
+  real, dimension(ilg)               :: cgfgat  !< gathered fraction of total flashes that are cloud-to-ground
+  real, dimension(ilg)               :: flshgat !< gathered total flash rate (flashs/cm^2/sec)
+  !
   !     * work arrays for shallow convection adjustment.
   !
   real  , dimension(ilg,ilev,ntrac)  :: dxfdt
@@ -538,13 +559,11 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   integer,dimension(ilg)             :: lptmp
   integer,dimension(ilg)             :: ishall
   integer,dimension(ilg)             :: lpbl
-
-  ! Arrays for the lightning parametrization included in gas-phase chemistry
-  real, dimension(ilg) :: cgfgat  !< gathered fraction of total flashes that are cloud-to-ground
-  real, dimension(ilg) :: flshgat !< gathered total flash rate (flashs/cm^2/sec)
-  real, dimension(ilg) :: elnigat !< vertically integrated NOx emission
-  real, dimension(ilg,ilev) :: emlngat !< 3-D lightning NOx emission in each model level (molec/cm^2/sec)
-
+  !     * statement function to calculate saturation vapour pressure
+  !     * over water.
+  real :: esw
+  esw(ttt)    = exp(rw1 + rw2/ttt) * ttt ** rw3
+  
   !-----------------------------------------------------------------------
   c0fac = ap_c0fac
   pwr   = ap_deep_conv_yp_pwr
@@ -657,13 +676,17 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
      smcrow  = 0.0
   end if
 
+! initialize lightning arrays
+  if (switch_lightning) then
+     elcgrol = 0.
+     elccrol = 0.
+     elitrol = 0.
+  end if
+
   ! Initialize gas-phase chemistry arrays
   if (switch_gas_chem) then
-    wflxrow(:, 1:2) = 0.0
-    elnirow(:) = 0.0
-    elccrow(:) = 0.0
-    elcgrow(:) = 0.0
-  endif
+     wflxrow(:, 1:2) = 0.0
+  end if
   !
   ! * Copy xh into the work array. It is assumed that xh is in units
   ! * of kg-tracer per kg of total (wet) air. In the following, the
@@ -737,21 +760,21 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   !     * evaluate convective available potential energy (cape).
   !
   call buoyana(z,p,pf,t,q,pressg,ilev,ilevm,ilg,il1,il2, &
-               msg,maxi,lcl,lel,lpbl,tl,cape,capep, &
+               msg,maxi,lcl,lel,lpbl,tl,cape,capep,capex, &
                tp,qstp,hmn,pblt)
 
 !!
 !! Evaluate launch level variables
 !!
-if (trim(scheme_deep_conv) == "AED" ) then
-   wftmp_scale=2.0
-   std_theta_q_scale=-1.43
-else if (trim(scheme_deep_conv) == "ZM" ) then
-   wftmp_scale=1.24
-   std_theta_q_scale=-0.887
-end if 
+  if (trim(scheme_deep_conv) == "AED" ) then
+     wftmp_scale=2.0
+     std_theta_q_scale=-1.43
+  else if (trim(scheme_deep_conv) == "ZM" ) then
+     wftmp_scale=1.24
+     std_theta_q_scale=-0.887
+  end if
 !!
-   do il = il1,il2
+  do il = il1,il2
     zrho = 100. * p(il,ilev)/(rgas * t(il,ilev))
     drdqv = (1. + q(il,ilev)) ** 2
     rfx = qfxrow(il) * drdqv
@@ -771,7 +794,48 @@ end if
     anum=0.76*(wtail(il)/wfconv(il))**2
     tincrll(il)=anum*sdtheta
     qincrll(il)=anum*sdqtot       
-   end do ! loop 102
+  end do ! loop 102
+
+  if (switch_lightning) then
+    !! ** Lightning calculated with full arrays **
+    ! first need pressure thickness (dp) for all model columns (not just gathered, dp)
+    do l = 1,ilev
+      do k = il1,il2
+         dpa(k,l) = 0.01 * pressg(k) * del(k,l)
+      end do
+    end do
+
+    ! Now I need saturation mixing ratio everywhere (qse), not just gathered (which is qs).
+    ! Set up calculation as in cldprpc.F90, but using non-gathered arrays:
+    epslim = 0.001
+    do l = 1,ilev
+      do k = il1,il2
+        etmp = esw(t(k,l))
+        estref = p(k,l) * (1. - epslim)/(1. - epslim * eps2)
+        if (etmp < estref) then
+          est(k) = etmp
+        else
+          est(k) = estref
+        end if
+        if (l >= lel(k)) then
+          qse(k,l) = eps1 * est(k)/(p(k,l) - est(k))
+        else
+          qse(k,l) = q(k,l)
+        end if
+     end do
+    end do
+
+    call lightning(capex,lcl,emlnrol,elnirol,flshgat,cgfgat,p, &
+                   qh,qse,ilev,ilg,il1,il2,dpa,jt,maxg,msg,du,radj, &
+                   rrol,rsrol,plclrol,olitrol,switch_gas_chem,phis,pressg)
+    !
+    ! instantaneous lightning fields:
+     do k=il1,il2
+       elcgrol(k) = cgfgat(k)*flshgat(k)           ! cloud-to-ground flash rate
+       elccrol(k) = (1.0 - cgfgat(k))*flshgat(k)   ! cloud-to-cloud flash rate
+       elitrol(k) = flshgat(k)  ! total flash rate
+     end do
+  end if  ! end (switch_lightning) logic
   !
   !     *****************************************************************
   !     * perform deep convective adjustment.
@@ -801,6 +865,7 @@ end if
     end if
   end do ! loop 150
   lengath = jyes
+
   if (lengath /= 0) then ! * skip to shallow convection if lengath /= 0
     !
     !     * obtain gathered arrays necessary for ensuing calculations.
@@ -822,6 +887,7 @@ end if
         ug   (k,l) = u   (ideep(k),l)
         vg   (k,l) = v   (ideep(k),l)
         dsrg (k,l) = dsr (ideep(k),l)
+        qhg  (k,l) = qh  (ideep(k),l)
       end do
     end do ! loop 155
     !
@@ -949,6 +1015,7 @@ end if
                   delt,ilev,ilg,1,lengath,msg,capelmt)
     end if 
     !
+    !
     !     * limit cloud base mass flux to theoretical upper bound.
     !     * no deep is done for pathological :: case where the lifting
     !     * condensation level is at or above the minimum of hsat.
@@ -987,25 +1054,6 @@ end if
         rs(k)=0.
       end if 
     end do ! loop 192
-    !
-    if (switch_gas_chem) then
-      call lflash (emlngat, elnigat, flshgat, cgfgat, pressgg, pg, tg,  &
-                   zg, dp, mu, du, mb, jt, maxg, msg, 1, lengath)
-
-      do k = 1, lengath
-        elnirow(ideep(k)) = elnirow(ideep(k)) + elnigat(k)
-        elcgrow(ideep(k)) = elcgrow(ideep(k)) + cgfgat(k)*flshgat(k)
-        elccrow(ideep(k)) = elccrow(ideep(k)) + (1.0 - cgfgat(k))*flshgat(k)
-      enddo
-      !
-      ! Block for now; not passing lightning emissions to chemistry yet
-      emisln = 0.0
-!      do l = msg + 1, ilev
-!        do k = 1, lengath
-!          emisln(ideep(k),l) = emlngat(k,l)
-!        enddo
-!      enddo
-    endif   ! end conditional on switch_gas_chem
     !
     do l = msg + 1,ilev
       do k = 1,lengath
@@ -1255,7 +1303,8 @@ end if
         depbrol(il) = depbrol(il) + xsnk(k,ibco) + xsnk(k,ibcy)
       end do
     end if
-  end if
+    !
+  end if     ! end of (lengath /= 0) logic
   !
   if (switch_gas_chem) then
     ! Wet deposition of nitrogen compounds by deep convection in units of

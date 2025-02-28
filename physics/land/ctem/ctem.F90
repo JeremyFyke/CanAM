@@ -5,8 +5,7 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
                           tbarg,   tbargs,       ta,     delzw, &
                           ancsveg,  ancgveg, rmlcsveg,  rmlcgveg, &
                           zbotw,   thliqc,   thliqg,    deltat, &
-                          vmod,  lightng, &
-                          tbar,    l2max, &
+                          vmod,  lightng,    tbar,    l2max, &
                           nol2pfts, pfcancmx, nfcancmx,  lnduseon, &
                           thicec, soildpth, spinfast,   todfrac, &
                           wetfrac,wetfrac_s,   popdin,    dofire, &
@@ -239,7 +238,7 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   logical, intent(in)   :: dofire !<
 
   integer, intent(in)      :: ic !<
-  integer, intent(in)      :: icc !<
+  integer, intent(in)      :: icc !< no of pfts for use by ctem, currently 9 \f$[unitless]\f$
   integer, intent(in)      :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in)      :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in)      :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
@@ -350,10 +349,10 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   real, intent(inout) :: tymaxlai(ilg,icc) !<
 
   real, intent(in)      :: area(ilg) !<
-  real, intent(in)         :: vmod(ilg) !<
-  real, intent(in)         :: lightng(ilg) !<
-
-  real, intent(inout)      :: burnfrac(ilg) !<
+  real, intent(in)      :: vmod(ilg) !< windspeed \f$[m/s]\f$ 
+  real, intent(in)      :: lightng(ilg) !< total lightning from climatology \f$[flashes/km2/year]\f$
+  
+  real, intent(inout)      :: burnfrac(ilg) !< area burned as fraction of grid cell \f$[unitless]\f$ 
   real, intent(inout)      :: probfire(ilg) !<
   real, intent(inout) :: tltrleaf(ilg,icc) !<
   real, intent(inout) :: tltrstem(ilg,icc) !<
@@ -361,7 +360,7 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   !
   real, intent(inout)  :: paicgat(ilg,ic) !<
   real, intent(inout)  :: slaicgat(ilg,ic) !<
-  real, intent(in)  :: popdin(ilg) !<
+  real, intent(in)  :: popdin(ilg) !< Human population density \f$[people/km2]\f$
   !
   real, intent(in)    :: wetfrac(ilg) !<
   real, intent(inout) :: ch4wet1(ilg) !<
@@ -510,18 +509,25 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   real         :: dscemlv2(ilg,icc) !<
   real         :: burnveg(ilg,icc) !<
   !
-  real     :: emit_co2(ilg) !<
-  real     :: emit_co(ilg) !<
-  real     :: emit_ch4(ilg) !<
-  real     :: emit_nmhc(ilg) !<
-  real     :: emit_h2(ilg) !<
-  real     :: emit_nox(ilg) !<
-  real     :: emit_n2o(ilg) !<
-  real     :: emit_pm25(ilg) !<
-  real     :: emit_tpm(ilg) !<
-  real     :: emit_tc(ilg) !<
-  real     :: emit_oc(ilg) !<
-  real     :: emit_bc(ilg) !<
+  real     :: emit_co2(ilg) !< carbon dioxide fire emissions \f$[g]\f$
+  real     :: emit_co(ilg) !< carbon monoxide fire emissions \f$[g]\f$
+  real     :: emit_ch4(ilg) !< methane fire emissions \f$[g]\f$
+  real     :: emit_nmhc(ilg) !< non-methane hydrocarbon fire emissions \f$[g]\f$
+  real     :: emit_h2(ilg) !< H2 fire emission \f$[g]\f$
+  real     :: emit_nox(ilg) !< nitrogen oxide fire emissions \f$[g]\f$
+  real     :: emit_n2o(ilg) !< Nitrous oxide fire emissions \f$[g]\f$
+  real     :: emit_pm25(ilg) !< Fine particulate matter fire emissions \f$[g]\f$
+  real     :: emit_tpm(ilg) !< Total particulate matter fire emissions \f$[g]\f$
+  real     :: emit_tc(ilg) !< Total Carbon fire emissions \f$[g]\f$
+  real     :: emit_bc(ilg) !< Black Carbon fire emissions \f$[g]\f$
+  real     :: emit_oc(ilg) !< Organic Carbon fire emissions \f$[g]\f$
+  real     :: emit_so2(ilg) !< Sulfur dioxide fire emissions \f$[g]\f$
+  real :: emn2ogat(ilg) !< fire nitrous oxide emissions \f$[g/day]\f$
+  real :: emnoxgat(ilg) !< fire NOx emissions \f$[g/day]\f$
+  real :: emnmhcgat(ilg) !< fire non-methane hydrocarbon emissions \f$[g/day]\f$
+  real :: emch4gat(ilg) !< fire methane emissions \f$[g/day]\f$
+  real :: emcogat(ilg) !< fire carbon monoxide emissions \f$[g/day]\f$
+  real :: emco2gat(ilg) !< fire CO2 emissions \f$[g]\f$
   !
   common /ctem1/ eta, kappa, kn
   common /ctem2/ lfespany, fracbofg, specsla
@@ -1436,8 +1442,7 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   !
   call disturb (stemmass, rootmass, gleafmas, bleafmas, &
                           thliqc,   wiltsm,  fieldsm,     vmod, &
-                          lightng,  fcancmx, litrmass, &
-                          rmatctem, pftareab, &
+                          lightng,  fcancmx,  litrmass, rmatctem, pftareab, &
                           il1,      il2,       ig,      icc, &
                           ilg,     sort, nol2pfts,       ic, &
                           grclarea,   thicec,   popdin, lucemcom, &
@@ -1448,7 +1453,7 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
                           blcaemls, ltrcemls, burnfrac, probfire, &
                           emit_co2, emit_co,  emit_ch4, emit_nmhc, &
                           emit_h2,  emit_nox, emit_n2o, emit_pm25, &
-                          emit_tpm, emit_tc,  emit_oc,  emit_bc)
+                          emit_tpm, emit_tc,  emit_bc,  emit_oc,  emit_so2)
   !
   !    ------------------------------------------------------------------
   !

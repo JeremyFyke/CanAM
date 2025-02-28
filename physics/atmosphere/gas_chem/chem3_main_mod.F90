@@ -244,6 +244,9 @@ contains
 
   ! 1004: there are no lightning emissions yet, so set emisln to zero.
   emisln = 0.0
+  !if (phys_options%switch_lightning) then
+  !   emisln(il1, il2, i:ilev) = pa%emlnrow(il1, il2, i:ilev)
+  !end if
 
   dtadv_rc = real(dtadv, kind=rc)
   call mamchmf2 (arj, ark, chltrox, chlsrox, chdgrox, csadrow, &

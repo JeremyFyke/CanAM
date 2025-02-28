@@ -44,7 +44,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                        tbasrot, fnrow,smltrol, &
                        fsfrot, fdlrot, fsvrot, fsirot, fsgrot, flgrot, &
                        fvgrow, fvnrow,skygrow,skynrow, &
-                       cszrow,presrow,  drrow,cldtrol, &
+                       cszrow, presrow,  drrow,cldtrol, &
                        tpndrot,zpndrot, tacrot, qacrot,wsnorot,tsfsrot, &
                        tgrow,zpndrow,tbasrow,  anrow,  tnrow,rhonrow, &
                        snorow,  tvrow, wvlrow, wvfrow,  ttrow, &
@@ -99,7 +99,6 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                        kstart, kount, gmt, delt, iday, il1, il2, jlat, &
                        savebeg,saverad,save3hr, &
                        asvdrot, asidrot, zsnmin, zsnmax1, zsnmax2, reff0_land, &
-  !
   ! For gas-phase chemistry, if needed:
                        vddprow, vdsfrow, switch_gas_chem)
   ! ===========================================================================
@@ -1021,7 +1020,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   integer :: dynvegon !<
   integer :: lnduseon !<
   real :: ctmdeltat !<
-  logical :: dofire !<
+  logical :: dofire !< If true, will turn on fire
   logical :: balcheck !<
   real :: gcmin !<
   real :: gcmax !<
@@ -1149,7 +1148,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   !
   real :: wetfgat(ilgm) !<
   real :: wetsgat(ilgm) !<
-  real :: lghtgat(ilgm) !<
+  real :: lghtgat(ilgm) !< climatological lightning \f$[flashes/km2/year]\f$
   !
   !     * ctem pft fractions.
   !
@@ -1945,11 +1944,10 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                tbarggtl, tbargsgtl,     tagtl,   dlzwgat, &
                 ancsgtl,   ancggtl,  rmlcsgtl,  rmlcggtl, &
                 zbtwgat, thliqcgtl, thliqggtl, ctmdeltat, &
-                vmodgat,   lghtgat, &
-                tbargtl,     l2max, &
+                vmodgat,   lghtgat, tbargtl,     l2max, &
                nol2pfts,  pfcancmx,  nfcancmx,  lnduseon, &
               thicecgtl,   sdepgat,  spinfast,  todfcgat, &
-                wetfgat,   wetsgat,    popdin,    dofire, &
+                wetfgat,   wetsgat,  popdin,    dofire, &   
                 isndgat,   areagat, &
 !    -------------- inputs used by ctem are above this line ---------
                stemcgat,  rootcgat,  litrcgat, gleafcgat, &

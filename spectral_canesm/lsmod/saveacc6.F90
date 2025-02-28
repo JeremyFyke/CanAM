@@ -200,7 +200,7 @@
     end do
   end if
 
-!     * save selected fields on file nu3hr every is3hr (3-hour) steps.
+!     * save selected fields on file nu3hr every is 3hr (3-hour) steps.
 
   if (ls3hr) then
     k=kount
@@ -399,8 +399,15 @@
     call putgg(cfrdpal, lon1, ilat, khem, npgg, k, nu3hr, &
                nc4to8("CFRD"), 1)
 
+    if (phys_options%cffeps_plume) then
+      call putgg(plmpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("PLM"), 1)
+      call pkzeros2 (plmpal, ijpak, 1)
+    end if 
+
   end if ! ls3hr
+  
   !
+  
   if (lsbeg) then
     !
     !        * save i/o grids on file nupr every isbeg steps, if requested.
@@ -1578,16 +1585,42 @@
           
       end if
     end if
+  
+    if (phys_options%cffeps_plume) then
+      call putgg (plhepal, lon1, ilat, khem, npgg, k, nutd, nc4to8("PLHE"), 1)
+      call pkzeros2 (plhepal, ijpak, 1)
+    end if  
+
+    if (phys_options%lightning) then
+      call putgg (elcgpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ELCG"), 1)
+      call putgg (elccpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ELCC"), 1)
+      call putgg (elitpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ELIT"), 1)
+      call putgg (olitpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("OLIT"), 1)
+      call putgg (plclpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("PLCL"), 1)
+      call putgg (rpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("RNEW"), 1)
+      call putgg (rspak, lon1, ilat, khem, npgg, k, nupr, nc4to8("RSNW"), 1)
+      call putgg (capexpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("CAPX"), 1)
+
+      call pkzeros2 (elcgpak, ijpak, 1)
+      call pkzeros2 (elccpak, ijpak, 1)
+      call pkzeros2 (elitpak, ijpak, 1)
+      call pkzeros2 (olitpak, ijpak, 1)
+      call pkzeros2 (plclpak, ijpak, 1)
+      call pkzeros2 (rpak, ijpak, 1)
+      call pkzeros2 (rspak, ijpak, 1)
+      call pkzeros2 (capexpak, ijpak, 1)
+
+       if (phys_options%gas_chem) then
+          call putgg (elnipak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ELNI"), 1)
+          call pkzeros2 (elnipak, ijpak, 1)
+       end if
+    end if
 
     if (phys_options%gas_chem) then
       do n = 1, nwflx
         call name2 (nam, 'WF', n)
         call putgg (wflxpak(1,n), lon1, ilat, khem, npgg, k, nupr,nam, 1)
       enddo
-
-      call putgg (elnipak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ELNI"), 1)
-      call putgg (elcgpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ELCG"), 1)
-      call putgg (elccpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ELCC"), 1)
 
       do n = 1, nchdg
         call name2 (nam,'CH',n)
@@ -1612,9 +1645,6 @@
       enddo
 
       call pkzeros2 (wflxpak,ijpak,nwflx)
-      call pkzeros2 (elnipak,ijpak,    1)
-      call pkzeros2 (elcgpak,ijpak,    1)
-      call pkzeros2 (elccpak,ijpak,    1)
       call pkzeros2 (chdgpak,ijpak,nchdg*ilev)
       call pkzeros2 (avsppak,ijpak,    1)
       call pkzeros2 (chltpak,ijpak,nchl)

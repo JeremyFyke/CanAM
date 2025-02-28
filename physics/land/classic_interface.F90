@@ -21,7 +21,8 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
                              kstart, kount, gmt, delt, iday, il1, il2, jlat,  &
                              savebeg, saverad, save3hr,                       &
                              asvdrot, asidrot)
-                             !vddprox, vdsfrox, switch_gas_chem)              ! For gas-phase chemistry, not supported yet.
+                             ! For gas-phase chemistry, not supported yet.
+                             !vddprox, vdsfrox, switch_gas_chem)
 
   !****************************************************************************
   ! Interface to call CLASSIC:
@@ -42,7 +43,8 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   !use vdep_mod,        only : vdep2
 
   use mainCore,           only : main_core_driver
-  use classicParams,      only : rsmn, qa50, vpda, vpdb, psga, psgb, c_switch
+  use classicParams,      only : rsmn, qa50, vpda, vpdb, psga, psgb, c_switch, &
+                                 switch_lightning, switch_ctem_fire, switch_cffeps_plume
   use ctemStateVars,      only : veg_rot, veg_gat, ctem_tile_level, tracersType, &
                                  initRowVarsBioGeoChem
   use classStateVars,     only : class_gather, class_rowtile !, initRowVarsPhysics
@@ -200,7 +202,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   !real :: ch4ngat(ilgm) !< Grid-averaged wetland methane emissions based on npp using specified wetlands
   !real :: cw2dgat(ilgm) !< Grid-averaged wetland methane emissions based on npp
   
-  real :: fcolgat(ilgm)
+  real :: fcolgat(ilgm)  !< carbon flux over land
   
   ! =================================================================================
   !     * CLASSIC local variables
@@ -781,7 +783,14 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
 
     ! Set atmospheric trace gas concentrations
     vrot%ch4conc = rmch4
-    
+
+    ! For using online lightning:
+    if(switch_lightning) then
+       vrot%elcgrow = pa%elcgrow
+    else
+       vrot%elcgrow = 0.0
+    end if    
+  
     if (ncount == nday) then
        vrot%nppveg(il1:il2,1:ntld,:) = pa%nppvegrot(il1:il2,1:ntld,:)
     end if
@@ -790,7 +799,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     !***********************************************************************
   
     call main_core_driver(clg, clr, vrot, vgat, ctem_tile, tracer, &
-                          il2,nml,nday,ncount,iday,lastDOY,leapnow,N)
+                          il2,nml,nday,ncount,iday,lastDOY,leapnow,N) 
 
     ! =================================================================================
     ! Assign CanAM variables to equivalent CLASSIC variables.
@@ -812,7 +821,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     pa%ttrot   = clr%grorot  
     pa%mvrot   = clr%cmairot 
     pa%tavrot  = clr%tacrot  
-    pa%qavrot  = clr%qacrot  
+    pa%qavrot  = clr%qacrot 
 
     pa%anrot(il1:il2,1:ntld)   = clr%albsrot(il1:il2,1:ntld) 
     pa%tnrot(il1:il2,1:ntld)   = clr%tsnorot(il1:il2,1:ntld) 
@@ -1021,10 +1030,12 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   
     if (ncount == nday) then
 
+      !savectm=savebeg
+      savectm=1.
+
       ! FLAG: these need to be mapped.
       !cfnlgat=0.  ; cfnsgat=0.  ; cfnrgat=0. ; ch4ngat=0.  ; cw2dgat=0. 
       !
-         
       pa%cvegrow=0.  ; pa%cdebrow=0.  ; pa%chumrow=0.
       pa%clairow=0.
       pa%cvglrow=0.  ; pa%cvgsrow=0.  ; pa%cvgrrow=0.
@@ -1086,7 +1097,9 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       pa%nfleachrow=0.
       pa%nfvolrow=0.
 
-      ! ---------------------------------------------------/ 
+      pa%nmfirow = 0.0 ! initialize
+
+      ! ---------------------------------------------------/
 
       pa%nppvegrot(il1:il2,1:ntld,:) = vrot%nppveg(il1:il2,1:ntld,:)
       !
@@ -1100,8 +1113,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       !   * day, so savectm=1. if we change this later to calculate and
       !   * save every timestep, we need to change to savectm=savebeg.
       !
-      !savectm=savebeg
-      savectm=1.
       !
       do k=1,nml
       !
@@ -1166,8 +1177,11 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
         pa%nfvolrow(ilk)=pa%nfvolrow(ilk)+vgat%fNVol(k)*fracland(k)*savectm
 
         do l=1,ictem
-          pa%vmaxrow(ilk)=pa%vmaxrow(ilk)+vgat%vcmax0(k,l)*fracland(k)*savectm*vgat%fcancmx(k,l)
-          pa%smfcrow(ilk)=pa%smfcrow(ilk)+vgat%avesmfunc(k,l)*fracland(k)*savectm*vgat%fcancmx(k,l)
+          factadd = fracland(k) * savectm * vgat%fcancmx(k,l)
+          pa%vmaxrow(ilk) = pa%vmaxrow(ilk) + vgat%vcmax0(k,l) * factadd
+          pa%smfcrow(ilk) = pa%smfcrow(ilk) + vgat%avesmfunc(k,l) * factadd
+
+          pa%nmfirow(ilk) = pa%nmfirow(ilk) + vgat%nmfigat(k,l) * factadd
         end do
 
         ! ---------------------------------------------------/
@@ -1257,6 +1271,38 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
                               +vgat%fcancmx(k,9) &
                              )*fracland(k)                  ! c4pftfrac
       end do
+
+      ! For fire emissions and energy used in atmosphere:
+      ! add up the emissions across all mosaic tiles and all PFTs
+      if (switch_ctem_fire) then
+         pa%embcrow = 0.0 ! initialize
+         pa%emocrow = 0.0
+         pa%emso2row = 0.0
+
+         do k = 1, nml
+            ilk = ilmos(k)
+            do l = 1, ictem    ! pfts
+               factadd = fracland(k) * savectm * vgat%fcancmx(k,l)
+               pa%embcrow(ilk)  = pa%embcrow(ilk)  + vgat%emit_bc(k,l)  * factadd
+               pa%emocrow(ilk)  = pa%emocrow(ilk)  + vgat%emit_oc(k,l)  * factadd
+               pa%emso2row(ilk) = pa%emso2row(ilk) + vgat%emit_so2(k,l) * factadd
+            end do
+         end do
+      end if
+
+      if (switch_cffeps_plume) then
+         pa%fienrow = 0.0 ! initialize
+         pa%fabrow  = 0.0
+         do k = 1, nml
+            ilk = ilmos(k)
+            pa%fabrow(ilk) = pa%fabrow(ilk) + vgat%fabgat(k) * fracland(k) * savectm
+            do l = 1, ictem    ! pfts
+            ! Add up across mosaic tiles and PFTs to get total fire energy for the grid cell
+               pa%fienrow(ilk) = pa%fienrow(ilk) + vgat%fiengat(k,l) * fracland(k) * &
+                                                   vgat%fcancmx(k,l) * savectm
+            end do
+         end do
+      end if
 
     end if ! end condition ncount==nday
 

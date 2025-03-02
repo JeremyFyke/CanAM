@@ -90,7 +90,7 @@ subroutine init_phys_parm(phys_parm_iu, mynode)
   ap_deep_conv_scale_cvmc = 0.  ! Scaling factor to scale the contribution of deep convection to the variance of statistical cloud scheme (conv17.F90)
   ap_deep_conv_mudyn = 0.33333  ! dynamical entrainment scaling in updraft (cldprpcaed.F90)
   ap_deep_conv_wmin = 0.5       ! Minumum vertical wind speed (conv17.F90)
-  ap_deep_conv_lambw = 1.3
+  ap_deep_conv_lambw = 2.5
 
   ap_shallow_conv_vmasfc = 1.5
 

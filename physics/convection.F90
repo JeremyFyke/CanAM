@@ -227,6 +227,7 @@
               ntrac, lstag, phys_options%pla,                         &
               phys_options%scheme_deep_conv, pa%rscalrow,             &
               phys_options%switch_shallow_convection,                 &
+              phys_options%scheme_shallow_conv,                       &      
               ! Variables for gas-phase chemistry, when switched on
               phys_options%gas_chem, wflxrox,                         &
               emlnrox, elnirox, elcgrox, elccrox, elitrox, olitrox,   &

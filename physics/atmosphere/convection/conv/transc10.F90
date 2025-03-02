@@ -9,9 +9,9 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,          
                      ilgg, il1, il2, msg, msgg, ntrac, neqp, ntra_cnv,          &
                      inh3, ihno3, io3, ico2, switch_pla, phsrow, cscbrol,       &
                      bcsrow, tcsrow, cvmc, smct, cqfxrow, chfxrow, sclf,        &
-                     tincr, qincr, vvcb,                                        &
+                     tincr, qincr, vvcb, wfconv,                                &
                      xsrc, xsnk, scdn, slwc, lsvconv, lsvchem, switch_gas_chem, &
-                     ntra_phs, no_shallow_conv, scheme_deep_conv)
+                     ntra_phs, no_shallow_conv, scheme_shallow_conv)
   !
   !     * performs transient shallow convection adjustment based on
   !     * mass-flux algorithm (von salzen and mcfarlane, jas, 2001).
@@ -178,7 +178,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,          
   use chem_params_mod,  only: irnpos, jpwetr
 
   use phys_parm_defs, only:  ap_gamma,                   &   
-                             ap_deep_conv_vmasfc
+                             ap_shallow_conv_vmasfc
   implicit none
 
   real, intent(in) :: dt
@@ -202,8 +202,8 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,          
   logical, intent(in) :: lsvconv  !< Switch to save extra convection diagnostics \f$[unitless]\f$
   logical, intent(in) :: switch_pla !< Switch to use PAM or bulk aerosol scheme \f$[unitless]\f$
   logical, intent(in) :: switch_gas_chem  !< Switch for gas-phase chemistry \f$[unitless]\f$
-  ! Setting the deep convection scheme
-  character(len=*),intent(in) :: scheme_deep_conv  !< String to switch the deep-convection scheme
+  ! Setting the shallow convection scheme
+  character(len=*),intent(in) :: scheme_shallow_conv  !< String to switch the shallow-convection scheme
   !
   logical, intent(out) :: no_shallow_conv
   !     * multi-level i/o fields.
@@ -247,6 +247,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,          
   real, intent(in), dimension(ilg) :: vvcb
   real, intent(in), dimension(ilg) :: tincr
   real, intent(in), dimension(ilg) :: qincr
+  real, intent(in), dimension(ilg) :: wfconv
   !
   integer :: jk, ndx
 
@@ -276,7 +277,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,          
   real, dimension(ilgg) :: tincrg
   real, dimension(ilgg) :: qincrg
   real, dimension(ilgg) :: vvcbg
-
+  real, dimension(ilgg) :: wfconvg
   real :: mfrat
   real, parameter :: scalfac = 1.0 
 
@@ -385,10 +386,11 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,          
   zintp(arg1,arg2,arg3) = arg3 * arg1 + (1. - arg3) * arg2
   !-----------------------------------------------------------------------
   !     * initializations.
-  if (trim(scheme_deep_conv) == "ZM") then 
+!!
+  if (trim(scheme_shallow_conv) == "VSM") then 
     ap_vmasfc = ap_gamma
-  else if (trim(scheme_deep_conv) == "AED") then 
-    ap_vmasfc = ap_deep_conv_vmasfc
+  else if (trim(scheme_shallow_conv) == "AM") then 
+    ap_vmasfc = ap_shallow_conv_vmasfc
   end if 
 
   !
@@ -430,10 +432,11 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,          
   !
   msgg = ilev
 
-  if (trim(scheme_deep_conv) == "ZM") then 
+  if (trim(scheme_shallow_conv) == "VSM") then 
      freezing_thres = 273.
-  else if (trim(scheme_deep_conv) == "AED") then 
-     freezing_thres = 258.
+  else if (trim(scheme_shallow_conv) == "AM") then 
+!feb22_2025     freezing_thres = 258.
+     freezing_thres = 233.
   end if 
 
   lnb(:) = idef
@@ -458,8 +461,9 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,          
     mbg  (il) = mb    (ishall(il))
     lmag (il) = lalma (ishall(il))
     vvcbg (il) = vvcb (ishall(il))
+    wfconvg(il) = wfconv(ishall(il))
   end do ! loop 220
-  if (trim(scheme_deep_conv) == "AED") then 
+  if (trim(scheme_shallow_conv) == "AM") then 
     do il = 1,ilgg
      tincrg (il) = scalfac * cpres * tincr(ishall(il))
      qincrg (il) = scalfac * qincr(ishall(il))       
@@ -657,8 +661,8 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,          
   call parprp4(buoy,tc,qstc,hmnc,hmnmg,qc,qmg,qf,ilev,ilevm, &
                ilgg,msgg,lmag,lcl,fcb,tdry,zfg,tstar,wc,dz, &
                pfg,tfe,iskip,hv,grav,cpres,eps1,eps2,a,b,rgas, &
-               rgasv,tvfa,adef,ltm,mbg,pg,vvcbg, &
-               hmng,qg,ap_vmasfc,scheme_deep_conv)
+               Rgasv,tvfa,adef,ltm,mbg,pg,vvcbg,wfconvg, &
+               hmng,qg,ap_vmasfc,scheme_shallow_conv)
   !
   !     * restrict vertical domain to levels with can be reached by
   !     * the undiluted parcel (i.e. wc > 0).
@@ -712,7 +716,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,          
   !     * initiating updraft properties below lcl set to be
   !     * equal to properties at maximum parcel launching level.
   !
-  if (trim(scheme_deep_conv) == "ZM") then
+  if (trim(scheme_shallow_conv) == "VSM") then
      do l = ilevm,msgg + 2, - 1
         do il = 1,ilgg
           if (l < lmag(il) .and. l >= (lcl(il) + 1) .and. iskip(il) == 0) then
@@ -772,7 +776,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,          
               iso2_phs,iso4_phs,ihpo_phs,issa_phs,issc_phs,rufac, &
               irnpos_phs, &
               iskip,dct,dzo,dt,qlwc,scdng,phsrox,switch_pla,switch_gas_chem, &
-              scheme_deep_conv)
+              scheme_shallow_conv)
   !
   !     * define shallow cloud fraction.
   !
@@ -831,7 +835,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,          
   !     * at cloud base. positive sign for upward fluxes.
   !
 
-  if (trim(scheme_deep_conv) == "ZM") then 
+  if (trim(scheme_shallow_conv) == "VSM") then 
     do il = 1,ilgg
       if (iskip(il) == 0) then
         l = lcl(il) + 1

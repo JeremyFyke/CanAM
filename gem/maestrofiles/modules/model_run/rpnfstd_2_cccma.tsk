@@ -89,8 +89,8 @@ function daily_convert {
      file_out_stop=$(( day * 24 ))
   else
      #special case, only for the initial hour to obtain grid description fields
-     file_out_start=${outfreq}
-     file_out_stop=${outfreq}
+     file_out_start=0
+     file_out_stop=0
   fi
 
   for file_out_suffix in $(seq ${file_out_start} ${outfreq} ${file_out_stop}) ; do
@@ -169,7 +169,7 @@ EOF
      ${TASK_BIN}/spltall ccctmp2
 
       ### Create mask/soil parameters to go into data description
-     desc_vars=(MASK DZG PORG FLND FLKU FLKR ZLAT ZLON ZTIC ZTAC)
+     desc_vars=(MASK DPTH DZG PORG FLND FLKU FLKR ZLAT ZLON ZTIC ZTAC)
      if [[ ${day} -eq 0 ]]; then
         if [[ $modgrid == Z && -f LO ]]; then
           echo "C*  NEWNAM ZLON"|${TASK_BIN}/ccc newnam LO ZLON
@@ -212,12 +212,12 @@ EOF
      else
         if [[ $modgrid == Z ]]; then
           ### for RCM dynamic variables, strip 2 points on each side 
-          nlon=$(ggstat PHIS|grep GRID|head -1|awk '{print $6}')
-          nlat=$(ggstat PHIS|grep GRID|head -1|awk '{print $7}')
+          nlon=$(ggstat PMSL|grep GRID|head -1|awk '{print $6}')
+          nlat=$(ggstat PMSL|grep GRID|head -1|awk '{print $7}')
 
           nlon=$(echo $nlon |awk '{printf "%5d",$1-2}')
           nlat=$(echo $nlat |awk '{printf "%5d",$1-2}')
-          for var in PX PHIS LNSP PMSL U V TEMP ES PHI RHUM OMEG SSA SSC DUA DUC DMS SO2 SO4 BCO BCY OCO OCY CO2 SUUM SVVM STTM SQQM SUU SVV STT SQQ; do
+          for var in PX LNSP PMSL U V TEMP ES PHI RHUM OMEG SSA SSC DUA DUC DMS SO2 SO4 BCO BCY OCO OCY CO2 SUUM SVVM STTM SQQM SUU SVV STT SQQ; do
             if [[ -s $var ]]; then
               echo "C*WINDOW      3${nlon}    3${nlat}"| ${TASK_BIN}/ccc window ${var} tempo; mv tempo $var
             fi

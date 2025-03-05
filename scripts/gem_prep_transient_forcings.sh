@@ -28,7 +28,7 @@ if [[ "$cpl_bc_to_gem" = .false. ]] ; then
 fi
 
 modelyear=$job_start_year
-monthdates=(121600000000 011600000000 021412000000 031600000000 041512000000 051600000000 061512000000 071600000000 081600000000 091512000000 101600000000 111512000000 121600000000 011600000000)
+monthdates=(011600000000 011600000000 021412000000 031600000000 041512000000 051600000000 061512000000 071600000000 081600000000 091512000000 101600000000 111512000000 121600000000 011600000000)
 
 bc_emis_fields='BAIP,BSTP,BSHP,BFIP,BSFP,BABP,BSAP,BBIP'
 oc_emis_fields='OAIP,OSTP,OSHP,OFIP,OSFP,OABP,OSAP,OBIP'
@@ -123,7 +123,11 @@ for transients in su_emis bc_emis oc_emis oz_conc vtau ${amip_bc} ; do
    refyear_prev=$(( refyear - 1 ))
    drefyear_prev=$(printf "%04d" ${refyear_prev})
    dmodelyear=$(printf "%04d" ${modelyear})
-   refdatetime0=$(echo ${drefyear_prev}${monthdates[0]})
+   if [[ "${transients}" == "gt_sic_sicn" ]] ; then
+      refdatetime0=$(echo ${drefyear_prev}${monthdates[0]})
+   else
+      refdatetime0=$(echo ${drefyear}${monthdates[0]})
+   fi
    modeldatetime0=$(printf "%04d%02d%02d00" ${dmodelyear} $job_start_month $job_start_day)
    refdatetime+=( ${refdatetime0} )
    modeldatetime+=( ${modeldatetime0} )

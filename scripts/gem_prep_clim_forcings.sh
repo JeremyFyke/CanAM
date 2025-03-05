@@ -13,7 +13,7 @@ command -v r.date >/dev/null 2>&1   || { >&2 echo "r.date must be on your PATH!"
 command -v editfst >/dev/null 2>&1  || { >&2 echo "editfst must be on your PATH!"; exit 1; }
 
 modelyear=$job_start_year
-monthdates=(121600000000 011600000000 021412000000 031600000000 041512000000 051600000000 061512000000 071600000000 081600000000 091512000000 101600000000 111512000000 121600000000 011600000000)
+monthdates=(011600000000 011600000000 021412000000 031600000000 041512000000 051600000000 061512000000 071600000000 081600000000 091512000000 101600000000 111512000000 121600000000 011600000000)
 
 oxi_clim_fields='TROL,H2OL,HNOL,NH3L,NH4L,NO3L,O3L,OHL'
 ipemi_clim_fields='DMSL,EDML,OSTL,UZ0L,PDSL,FWAL,FAIR'
@@ -43,12 +43,9 @@ for clims in oxi_clim ipemi_clim ; do
    dmodelyear_next=$(printf "%04d" ${modelyear_next})
    modeldatetime+=( $(echo ${dmodelyear_next}${monthdates[13]}) )
 
-   for dt in ${!modeldatetime[@]} ; do
-      incmcdate=$(r.date ${modeldatetime[$dt]})
+   for dt in {1..13} ; do
       mm=$dt
-      if [ $dt == 0 ] ; then
-         mm=12
-      elif [ $dt == 13 ] ; then
+      if [ $dt == 13 ] ; then
          mm=1
       fi
       rm -f dir_climatos
@@ -57,9 +54,9 @@ for clims in oxi_clim ipemi_clim ; do
          echo " desire(-1,['$(echo $fld | sed "s|,|','|g")'],-1,-1,-1,$mm)" >>dir_climatos
       done
 
-      oucmcdate=$(r.date ${modeldatetime[$dt]})
+      cmcdate=$(r.date ${modeldatetime[$dt]})
       cat << EOF >> ./dir_climatos
- zap(-1,-1,-1,${oucmcdate},-1,-1,-1)
+ zap(-1,-1,-1,${cmcdate},-1,-1,-1)
  stdcopi(-1)
  end
 EOF

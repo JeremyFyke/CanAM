@@ -243,11 +243,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       !> Initialize variables in preparation for the run
       call initRowVarsBioGeoChem(vrot, ilg, ntld, ignd)
 !      call initRowVarsPhysics(clr,ntld,ilg,ignd,nbs) 
-      do m = 1, ntld
-         do i = il1, il2
-            clr%actLyrThisYrROT(i,m) = 0.0 
-         end do
-      end do
     end if
   
     !> The daily averaging counter NCOUNT is set to 1, and the total number of
@@ -258,12 +253,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   
     nday = daylnt/nint(delt)
 
-    ctem_step = .false.
-    if (phys_options%use_gem .and. kount /=0) then
-       ctem_step = (gmt == 0.0)
-    else
-       ctem_step = (gmt == daylnt-delt)
-    end if
+    ctem_step = (gmt == daylnt-delt)
     if (ctem_step) then
       ncount = nday
     else
@@ -724,6 +714,8 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       pa%nppvegrot(il1:il2,1:ntld,1:ictem) = 0.0 
 
       where(isndrot == -3) clr%thlqrot = 0.0
+
+      clr%actLyrThisYrROT(il1:il2,1:ntld) = 0.0
       !
     else
       clr%fcanrot  = pa%fcanmxrot                  !< real, dimension(:,:,:) :

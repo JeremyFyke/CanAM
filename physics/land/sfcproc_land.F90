@@ -244,7 +244,8 @@
                            kstart, kount, gmt, delt, iday, il1, il2, jlat,  &
                            savebeg, saverad, save3hr,                       &
                            asvdrot, asidrot)
-                           !vddprox, vdsfrox, phys_options%gas_chem)        ! For gas-phase chemistry, not supported yet.
+                           ! For gas-phase chemistry, not supported yet.
+                           !vddprox, vdsfrox, phys_options%gas_chem)
 
   else
 
@@ -326,7 +327,7 @@
                     !
                     ! For gas-phase chemistry, if needed:
                     vddprox, vdsfrox, phys_options%gas_chem)
-
+		    
   end if
   
   ! Save isndrot and igdrrot indices

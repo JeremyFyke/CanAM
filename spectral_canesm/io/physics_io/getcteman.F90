@@ -20,6 +20,7 @@ subroutine getcteman(nuan,wetfpak,wetspak,lghtpak, &
   real, intent(inout), dimension(ijpak) :: wetfpak
   real, intent(inout), dimension(ijpak) :: wetspak
   real, intent(inout), dimension(ijpak) :: lghtpak
+ ! real, intent(inout), dimension(ijpak) :: popdpak
   !
   integer, intent(in) :: nlon
   integer, intent(in) :: nlat
@@ -63,6 +64,12 @@ subroutine getcteman(nuan,wetfpak,wetspak,lghtpak, &
   call recget(nuan,nc4to8("LABL"), - 1,nc4to8("LABL"), - 1,ibuf,maxx,ok)
   call getggbx(lghtpak,nc4to8("LGT1"),nuan,nlon,nlat,month,1)
   if (.not. ok)                           call xit('GETCTEMAN', - 2)
+  !
+  !     * Static human population density for fire ignition.
+  !
+ ! call recget(nuan,nc4to8("LABL"), - 1,nc4to8("LABL"), - 1,ibuf,maxx,ok)
+ ! call getggbx(popdpak,nc4to8("POPD"),nuan,nlon,nlat,1,1,gg)
+ ! if (.not. ok)                           call xit('GETCTEMAN', - 2)
   !
   close(nuan)
 

@@ -830,11 +830,22 @@
      call pkzeros2 (chdgpak,ijpak,nchdg*ilev)
      call pkzeros2 (chlspak,ijpak,nchl)
      call pkzeros2 (chltpak,ijpak,nchl)
-     call pkzeros2 (elnipak,ijpak,1)
-     call pkzeros2 (elcgpak,ijpak,1)
-     call pkzeros2 (elccpak,ijpak,1)
      call pkzeros2 (avsppak,ijpak,1)
   end if
+  
+  if (phys_options%lightning) then
+     call pkzeros2 (elcgpak,ijpak,1)
+     call pkzeros2 (elccpak,ijpak,1)
+     call pkzeros2 (elitpak,ijpak,1)
+     call pkzeros2 (olitpak,ijpak,1)
+     call pkzeros2 (plclpak,ijpak,1)
+     call pkzeros2 (rpak,ijpak,1)
+     call pkzeros2 (rspak,ijpak,1)
+     call pkzeros2 (capexpak,ijpak,1)
+     if (phys_options%gas_chem) then
+        call pkzeros2 (elnipak,ijpak,1)
+     end if
+  end if  
 !
 ! Initialize CTEM daily accumulators
   call pkzeros2(cfnppak,ijpak,   1)

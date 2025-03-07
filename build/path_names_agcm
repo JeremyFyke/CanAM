@@ -295,6 +295,7 @@
 ../physics/atmosphere/convection/conv/tdcal6.F90
 ../physics/atmosphere/convection/conv/tincld3.F90
 ../physics/atmosphere/convection/conv/moment2.F90
+../physics/atmosphere/convection/conv/lightning.F90
 ../physics/convection.F90
 ../physics/pam_driver.F90
 ../external/PAM/cloud/ccnact.F90
@@ -435,6 +436,7 @@
 ../physics/atmosphere/species/xtesoa3.F90
 ../physics/atmosphere/species/intchem4.F90
 ../physics/atmosphere/species/partition_mod.F90
+../physics/atmosphere/species/plumeheight.F90
 ../physics/atmosphere/gas_chem/gaschem_tracers_init.F90
 ../physics/atmosphere/gas_chem/chem_params_mod.F90
 ../physics/atmosphere/gas_chem/chem_input_interp_mod.F90
@@ -718,6 +720,7 @@
 ../../CLASSIC/src/base/turnoverMod.f90
 ../../CLASSIC/src/base/mortality.f90
 ../../CLASSIC/src/base/disturbance.f90
+../../CLASSIC/src/base/fireenergycl.F90
 ../../CLASSIC/src/base/competitionMod.f90
 ../../CLASSIC/src/base/landuseChangeMod.f90
 ../../CLASSIC/src/base/allocateCarbon.f90

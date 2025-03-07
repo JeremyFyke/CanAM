@@ -309,14 +309,6 @@
     !
     ! * tke fields.
     !
-    if (phys_options%use_tke) then
-       do l=1,ilev
-          call putgg(xlmpak(1,l), lon1,ilat,khem,npgg,k,nupr, &
-                                nc4to8(" XLM"),lh(l))
-          call putgg(svarpak(1,l),lon1,ilat,khem,npgg,k,nupr, &
-                                nc4to8("SVAR"),lh(l))
-       end do
-    end if
 
     if (phys_diag%xconsav) then
        do n=1,ntrac
@@ -347,16 +339,6 @@
   !    1                                     nam,lh(l))
   !           end do
   !        end do
-    end if
-  end if
-  if (lshf) then
-    ! * save high-frequency fields on file nupr every isgg steps, if requested.
-    if (phys_options%use_tke) then
-       k=kount
-       do l=1,ilev
-          call putgg(tkempak(1,l),lon1,ilat,khem,npgg,k,nupr, &
-                              nc4to8("TKEM"),lh(l))
-       end do
     end if
   end if
 

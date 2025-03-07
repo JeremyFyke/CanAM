@@ -108,7 +108,7 @@
     real, intent(in) ::  b !<Variable description\f$[units]\f$
     real, intent(in) ::  x !<Variable description\f$[units]\f$
 
-    real bt
+    real :: bt
     if (x < 0. .or. x > 1.) write(*,*) 'bad argument x in betai'
     if (x == 0. .or. x == 1.) then
        bt = 0.
@@ -159,8 +159,8 @@
   real function gammp(a,x)
     real,  intent(in) ::  a !<Variable description\f$[units]\f$
     real,  intent(in) ::  x !<Variable description\f$[units]\f$
-    real gammcf
-    real gamser
+    real :: gammcf
+    real :: gamser
     if (x < 0. .or. a <= 0.) write(*,*) 'bad arguments in gammp'
     if (x < a+1.) then
        call gser(gamser,a,x)

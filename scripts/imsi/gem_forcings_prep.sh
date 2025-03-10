@@ -16,7 +16,8 @@ set -x
 [[ -e vtau_inputs ]]            || { >&2 echo "vtau_inputs must exist! See your config's input file list"; exit 1; }
 command -v r.date >/dev/null 2>&1  || { >&2 echo "r.date must be on your PATH!"; exit 1; }
 command -v editfst >/dev/null 2>&1 || { >&2 echo "editfst must be on your PATH!"; exit 1; }
-if [[ $model_config == "AMIP" ]]; then
+#if [[ $model_config == "AMIP" ]]; then  # cowardly commenting this for now, as it doesn't apply when SAS is enabled
+if [[ "$cpl_bc_to_gem" = .false. ]] ; then
     [[ -z "$amip_bc_mode" ]]    && { >&2 echo "amip_bc_mode must be defined!"; exit 1 ;}
     [[ -z amip_bc_inputs ]]     || { >&2 echo "amip_bc_inputs must exist for AMIP mode!"; exit 1;}
 fi
@@ -35,7 +36,7 @@ vtau_fields='SLS1,SLS2,SLS3,SLS4,SLE1,SLE2,SLE3,SLE4,
              EL55,EL11,PRES'
              
 amip_bc=""
-if [[ $model_config == "AMIP" ]]; then
+if [[ "$cpl_bc_to_gem" = .false. ]] ; then
   amip_bc="gt_sic_sicn"
   amip_bc_fields='GT,SIC,SICN'
 fi
@@ -185,7 +186,8 @@ editfst -s ${input_file} -d canam_gem_forcings.fst -i << EOF
 EOF
 
 # Finally merge the file containing the transients forcings with the AMIP forcing data
-if [[ "$model_config" = "AMIP" ]] || [[ "$model_config" == "RCM" ]] ; then
+# if [[ "$model_config" = "AMIP" ]] || [[ "$model_config" == "RCM" ]] ; then
+if [[ "$cpl_bc_to_gem" = .false. ]] ; then
    editfst -s amip_bc_inputs -d canam_gem_forcings.fst -i << EOF
  desire(-1,['^^','>>','^>'])
  end

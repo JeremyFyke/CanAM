@@ -55,7 +55,6 @@ module agcm_types_mod
    logical :: cslm_mod
    logical :: with_2022_emissions !< Use 2022 updated non-transient aerosol emission file
    logical :: use_gem
-   logical :: switch_shallow_convection !< Switch to turn on/off shallow convection
    logical :: fine_dust_sed !< Switch to turn on fine dust sedimentation in xtsink3.F90 
    logical :: switch_new_lltrans !< Switch to use new aerosol emission sectors (ie new lltrans input file)
 
@@ -81,7 +80,7 @@ module agcm_types_mod
    character (len=4)  :: scheme_deep_conv
 ! Character string indicating the choice of the shallow convection scheme.
 ! Options are VSM (von Salzen & McFarlane scheme), 
-! AM (Abraham & McFarlane scheme)
+! AM (Abraham & McFarlane scheme), or NIL (No shallow convection)
    character (len=4)  :: scheme_shallow_conv
 
    contains
@@ -408,7 +407,6 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   logical :: use_tke = .true.              ! Default is .true., to use tke
   logical :: cslm_mod = .true.
   logical :: with_2022_emissions = .true.  ! Use 2022 updated non-transient aerosol emission file
-  logical :: switch_shallow_convection = .true. ! Switch to turn on/off shallow convection (default is true)
   logical :: fine_dust_sed = .false.       ! Default is .false., only calculate sedimentation for coarse dust
   logical :: switch_new_lltrans = .false.  ! Default is .false., use old aerosol emission sectors
 
@@ -426,7 +424,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   character(len=4)  :: scheme_deep_conv = "AED"       ! Default is the Zhang-McFarlane scheme
                          ! Other option is "AED" (adaptive entrainment and detrainment)
   character(len=4)  :: scheme_shallow_conv = "AM"   ! Default is the vonSalzen-McFarlane scheme
-                         ! Other option is "AM" (Abraham-McFarlane scheme)
+                         ! Other option is "AM" (Abraham-McFarlane scheme) or "NIL" (No shallow conv.)
 
 
   namelist / phys_options / &
@@ -437,7 +435,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
     decay_strat_aerosol, use_tke, solar_refraction, zero_thermal_source, &
     gas_chem, lightning, ctem_fire, cffeps_plume, scheme_nogwd, scheme_rad, rad_flux_nstrm, with_2022_emissions, &
     envelop, relax_lake, cslm_mod, use_gem, scheme_min_background_vrtdf, aeromxdata_resoln, &
-    scheme_deep_conv, scheme_shallow_conv, switch_shallow_convection, switch_rt_column_sample, fine_dust_sed, &
+    scheme_deep_conv, scheme_shallow_conv, switch_rt_column_sample, fine_dust_sed, &
     switch_new_lltrans, pam_step_factor
 
   rewind(nml_unit)
@@ -494,7 +492,6 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   self%scheme_rad = scheme_rad
   self%aeromxdata_resoln = aeromxdata_resoln
   self%scheme_deep_conv = scheme_deep_conv
-  self%switch_shallow_convection = switch_shallow_convection
   self%scheme_shallow_conv = scheme_shallow_conv
   self%fine_dust_sed = fine_dust_sed
   self%switch_new_lltrans = switch_new_lltrans

@@ -20,6 +20,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
                    delt, ztmst, jlat, kount, lsvchem, lsvconv,           &
                    ifizcon, ntrac, lstag, switch_pla,                    &
                    scheme_deep_conv, rscal, switch_shallow_convection,   &
+                   scheme_shallow_conv,                                  &
   ! Additional variables used by gas-phase chemistry:
                    switch_gas_chem, wflxrow,                             &
                    emlnrol, elnirol, elcgrol, elccrol, elitrol, olitrol, &
@@ -173,9 +174,11 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   !
   use phys_consts,      only: grav, rgas, rgasv, cpres, hv, depth, mma_kg, rgocp, tvfa, pi, eps1, eps2, rw1, rw2, rw3
   use lightning_mod,    only: lflash
-  use phys_parm_defs,   only: ap_c0fac,              &
-                              ap_deep_conv_yp_pwr,   &
-                              ap_deep_conv_scale_cvmc 
+  use phys_parm_defs,   only: ap_c0fac,                &
+                              ap_deep_conv_yp_pwr,     &
+                              ap_deep_conv_scale_cvmc, & 
+                              ap_deep_conv_wmin,       & ! Minimum wind speed of vertical velocity
+                              ap_deep_conv_lambw         ! 
    
   use chem_params_mod,  only: nwflx, irnpos, chnrya, chnryb
   use tracers_info_mod, only: modl_tracers, iso2, iso4, ihpo, issa, issc, &
@@ -201,7 +204,8 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   logical, intent(in) :: switch_lightning
   logical, intent(in) :: switch_shallow_convection !< Switch tu turn on or off the shallow convection scheme (default is true)
   !
-  character(len=*), intent(in) :: scheme_deep_conv  !< String to switch the deep-convection scheme
+  character(len=*), intent(in) :: scheme_deep_conv      !< String to switch the deep-convection scheme
+  character(len=*), intent(in) :: scheme_shallow_conv   !< String to switch the shallow-convection scheme
   !
   !     * general i/o fields:
   !
@@ -535,8 +539,10 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real  , dimension(ilg)             :: tincrllg
   real  , dimension(ilg)             :: qincrllg
 
-  real, parameter :: lambw = 3.84
-  real, parameter :: wmin = 0.25  
+!feb11_2025  real, parameter :: lambw = 3.84
+  real  :: lambw
+  real  :: wmin  
+  ! 0.25 ZM or AM -scheme?
   real, parameter :: rsmin = 0.01  
 
   !
@@ -565,8 +571,12 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   esw(ttt)    = exp(rw1 + rw2/ttt) * ttt ** rw3
   
   !-----------------------------------------------------------------------
+  ! Load adjustable parameter
   c0fac = ap_c0fac
   pwr   = ap_deep_conv_yp_pwr
+  wmin  = ap_deep_conv_wmin
+  lambw = ap_deep_conv_lambw
+
   !
   !     * initialize necessary arrays.
   !
@@ -1327,7 +1337,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   !
   call evalsc3(t, q, z, p, dz, mb, qfxrow, tfxrow, maxi, lpbl,    &
                ishall, ilg, ilgg, il1, il2, ilev, msg, wst, mscb, & 
-               scheme_deep_conv, switch_shallow_convection)
+               scheme_shallow_conv, switch_shallow_convection)
   !
   !     * initialize fields in case no shallow points around chained
   !     * latitude circle.
@@ -1366,9 +1376,9 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
                    ilgg, il1, il2, msg, msgg, ntrac, neqp, ntra_cnv,          &
                    inh3, ihno3, io3, ico2, switch_pla, phsrow, cscbrol,       &
                    bcsrol, tcsrol, cvmcrow, smct, cqfxrow, chfxrow, sclf,     &
-                   tincrll,qincrll,wtail,                                     &
+                   tincrll,qincrll,wtail, wfconv,                             &
                    xsrc, xsnk, scdn, slwc, lsvconv, lsvchem, switch_gas_chem, &
-                   ntrac_phs, no_shallow_conv, scheme_deep_conv)
+                   ntrac_phs, no_shallow_conv, scheme_shallow_conv)
                    !
     if (.not. no_shallow_conv) then
       !

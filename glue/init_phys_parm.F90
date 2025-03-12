@@ -68,7 +68,7 @@ subroutine init_phys_parm(phys_parm_iu, mynode)
   ap_scale_scmbf = 0.03         ! Shallow convection cloud base mass flux, CBMF (evalsc3) \f$[]\f$
   ap_weight = 0.75              ! Downdraft evaporation efficiency (cldprpc) \f$[]\f$
   ap_fmax = 0.0002              ! maximum updraft fractional entrainment rate (cldprpc) \f$[]\f$
-  ap_alf = 5.0E8                ! Prognostic closure limiting value of convective mass flux (closur10) \f$[]\f$
+  ap_alf = 5.0E+8               ! Prognostic closure limiting value of convective mass flux (closur10) \f$[]\f$
   ap_taus1 = 21600.0            ! Dissipation timescale (closur10) \f$[s]\f$
   ap_c0fac = 0.02               ! Magnitude of the updraft precipitation conversion rate (conv17, contra9, and cldprpc) \f$[]\f$
   ap_scale_cvsg = 3.0E-3        ! Convective variance in statistical cloud scheme (statcld5) \f$[]\f$
@@ -76,24 +76,28 @@ subroutine init_phys_parm(phys_parm_iu, mynode)
   ap_gamma = 5                  !    (scprp8, transc10) \f$[]\f$
   ap_amu = 4.5                  ! lateral cloud mixing of shallow convection (scprp8) \f$[]\f$
   ap_aphi = 4.E-04              ! cloud-top mixing of shallow convection (scprp8) \f$[]\f$
-  ap_deep_conv_vmasfc = 0.5     ! virtual mass parameter (cldprpcaed.F90)
-  ap_deep_conv_dragfac = 2e-4   ! momentum drag factor caused by the vertical motions of the deep convection cells (cldprpcaed.F90)
+  ap_deep_conv_vmasfc = 1.0     ! virtual mass parameter (cldprpcaed.F90)
+  ap_deep_conv_dragfac = 1e-4   ! momentum drag factor caused by the vertical motions of the deep convection cells (cldprpcaed.F90)
   ap_deep_conv_c0sund = 2e-2    ! inverse length scale to obtain conversion rates of water vapour to liquid (cldprpcaed.F90)
   ap_deep_conv_qlthres = 5e-4   ! condensate mixing ratio threshold for precipitation production (cldprpcaed.F90)
   ap_deep_conv_wrkthres = 10.   ! minimal required energy for deep convection (closur10aed.F90)
-  ap_deep_conv_lambda = 5e+5    ! proportionality relating vertically integrated convective kinetic energy to mass base flux (closur10aed.F90)
-  ap_deep_conv_yp_pwr = 0.33333 ! power of the vertically integrated convective kinetic energy and how it relates to the mass base flux (closur10aed.F90)
-  ap_deep_conv_taudis = 2500.   ! Dissipation time scale for fixed decay of convection (closur10aed.F90)
+  ap_deep_conv_lambda = 2.4e+6  ! proportionality relating vertically integrated convective kinetic energy to mass base flux (closur10aed.F90)
+  ap_deep_conv_yp_pwr = 0.2     ! power of the vertically integrated convective kinetic energy and how it relates to the mass base flux (closur10aed.F90)
+  ap_deep_conv_taudis = 18000.  ! Dissipation time scale for fixed decay of convection (closur10aed.F90)
   ap_deep_conv_tscalfac = 1.0   ! Sacling factor in dynamical depletion timescale of deep convection (closur10aed.F90)
-  ap_deep_conv_mfref = 0.01     ! Reference mass flux through a deep convective cell (closur10aed.F90)
+  ap_deep_conv_mfref = 0.005    ! Reference mass flux through a deep convective cell (closur10aed.F90)
   ap_deep_conv_depmin = 0       ! Minimal deep convective cloud height in order to initiate the deep convection code (closur10aed.F90)
-  ap_deep_conv_scale_cvmc = 1.  ! Scaling factor to scale the contribution of deep convection to the variance of statistical cloud scheme (conv17.F90)
-  ap_deep_conv_mudyn = 0.5      ! dynamical entrainment scaling in updraft (cldprpcaed.F90)
+  ap_deep_conv_scale_cvmc = 0.  ! Scaling factor to scale the contribution of deep convection to the variance of statistical cloud scheme (conv17.F90)
+  ap_deep_conv_mudyn = 0.33333  ! dynamical entrainment scaling in updraft (cldprpcaed.F90)
+  ap_deep_conv_wmin = 0.5       ! Minumum vertical wind speed (conv17.F90)
+  ap_deep_conv_lambw = 2.5
+
+  ap_shallow_conv_vmasfc = 1.5
 
 
   ! Gravity wave drag
-  ap_gwd_fcrit = 0.22  ! critical inverse Froude number (gwdfl17) \f$[unitless]\f$
-  ap_gwd_gphil = 1.0   ! topographic sharpness parameter (gwdfl17) \f$[]\f$
+  ap_gwd_fcrit = 0.35  ! critical inverse Froude number (gwdfl17) \f$[unitless]\f$
+  ap_gwd_gphil = 2.0   ! topographic sharpness parameter (gwdfl17) \f$[]\f$
   ap_gwd_cdblk2d = 1.0 ! bulk drag coefficients for the 2D components of the sub-grid orography (gwdfl17) \f$[]\f$
   ap_gwd_cdblk3d = 0.5 ! bulk drag coefficients for the 3D components of the sub-grid orography (gwdfl17) \f$[]\f$
 

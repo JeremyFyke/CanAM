@@ -12,7 +12,7 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
                   xct,neqp,xcta,xga,sc,rhoa,rgas,tvfa,ap_vmasfc, &
                   iso2,iso4,ihpo,issa,issc,rufac,irnpos, &
                   iskip,dct,dzo,dto,qlwc,scdng,phsrox,switch_pla,switch_gas_chem, & 
-                  scheme_deep_conv)
+                  scheme_shallow_conv)
 
   !-----------------------------------------------------------------------
   !     * calculates cloud properties and fluxes in transient shallow
@@ -53,7 +53,7 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   logical, intent(in) :: switch_pla !< Switch to use PAM or bulk aerosol scheme \f$[unitless]\f$
   logical, intent(in) :: switch_gas_chem  !< Switch for gas-phase chemistry \f$[unitless]\f$
   ! Setting the deep convection scheme
-  character(len=*),intent(in) :: scheme_deep_conv  !< String to switch the deep-convection scheme
+  character(len=*),intent(in) :: scheme_shallow_conv  !< String to switch the deep-convection scheme
   
   real, intent(in) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
   real, intent(in) :: rrl
@@ -411,7 +411,7 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
       !
       !         *** put bounds on pe and pd.
       !
-      if (trim(scheme_deep_conv) == "ZM") then 
+      if (trim(scheme_shallow_conv) == "VSM") then 
           pe(il,l) = min(max( amu * dbcdz,zero),opem2)
           pd(il,l) = min(max( - amu * dbcdz,zero),opem2)
       end if 
@@ -443,7 +443,7 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
         !         *** put bounds on pe and pd.
         !
         !! suppress dynamical components of lateral entrainment/detrainemnt in AED scheme
-        if (trim(scheme_deep_conv) == "ZM") then 
+        if (trim(scheme_shallow_conv) == "VSM") then 
             pe(il,l) = min(max( amu * dbcdz,zero),opem2)
             pd(il,l) = min(max( - amu * dbcdz,zero),opem2)
         end if 
@@ -554,14 +554,14 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
 !! of dynamical entrainment and detrainment
 !!
           else 
-            if (trim(scheme_deep_conv) == "ZM") then 
+            if (trim(scheme_shallow_conv) == "VSM") then 
 
               qct(il,l) = qct(il,l + 1)
               hct(il,l) = hct(il,l + 1)
             end if 
           end if
         else
-            if (trim(scheme_deep_conv) == "ZM") then 
+            if (trim(scheme_shallow_conv) == "VSM") then 
               qct(il,l) = qct(il,l + 1)
               hct(il,l) = hct(il,l + 1)
             end if 

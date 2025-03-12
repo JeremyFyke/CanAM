@@ -6,7 +6,7 @@
 
 subroutine evalsc3(t, q, z,  p, dz, mb, qfxrow, tfxrow, maxi, lpbl,   &
                    ishall, ilg, ilgg, il1, il2, ilev, msg, wst, mscb, &
-                   scheme_deep_conv, switch_shallow_convection)
+                   scheme_shallow_conv, switch_shallow_convection)
   !-------------------------------------------------------------------------
   !     * calculates cloud-base mass flux in shallow cumulus cloud
   !     * ensemble and other parameters needed in subroutine transc.
@@ -44,8 +44,8 @@ subroutine evalsc3(t, q, z,  p, dz, mb, qfxrow, tfxrow, maxi, lpbl,   &
 
   real,    intent(in),  dimension(ilg) :: mscb
   
-  ! Setting the deep convection scheme
-  character(len=*), intent(in) :: scheme_deep_conv  !< String to switch the deep-convection scheme
+  ! Setting the shallow convection scheme
+  character(len=*), intent(in) :: scheme_shallow_conv  !< String to switch the shallow-convection scheme
   !
   ! * logical inputs
   !
@@ -149,14 +149,21 @@ subroutine evalsc3(t, q, z,  p, dz, mb, qfxrow, tfxrow, maxi, lpbl,   &
      return
   end if
   
+if (trim(scheme_shallow_conv) == "VSM") then 
   do il = il1,il2
        l = lptmp(il)
        zrho = 100. * p(il,l)/(rgas * t(il,l))
        mb(il) = ap_scale_scmbf * zrho * wst(il)
   end do
-!
+    where (mb == 0.) iclos = 0
+else if (trim(scheme_shallow_conv) == "AM" ) then 
+    do il = il1,il2
+       l = lptmp(il)
+       zrho = 100. * p(il,l)/(rgas * t(il,l))
+       mb(il) = mscb(il)
+    end do
   where (mb <= tiny(ap_scale_scmbf)) iclos = 0
-
+end if  
   !
   !     * determine grid points at which the situation permits
   !     * shallow convection to occur.

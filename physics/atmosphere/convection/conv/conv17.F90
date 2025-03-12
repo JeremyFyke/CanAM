@@ -19,8 +19,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
                    ilev, ilevm, ilg, il1, il2,                           &
                    delt, ztmst, jlat, kount, lsvchem, lsvconv,           &
                    ifizcon, ntrac, lstag, switch_pla,                    &
-                   scheme_deep_conv, rscal, switch_shallow_convection,   &
-                   scheme_shallow_conv,                                  &
+                   scheme_deep_conv, rscal, scheme_shallow_conv,         &
   ! Additional variables used by gas-phase chemistry:
                    switch_gas_chem, wflxrow,                             &
                    emlnrol, elnirol, elcgrol, elccrol, elitrol, olitrol, &
@@ -202,7 +201,6 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   logical, intent(in) :: lstag
   logical, intent(in) :: switch_gas_chem
   logical, intent(in) :: switch_lightning
-  logical, intent(in) :: switch_shallow_convection !< Switch tu turn on or off the shallow convection scheme (default is true)
   !
   character(len=*), intent(in) :: scheme_deep_conv      !< String to switch the deep-convection scheme
   character(len=*), intent(in) :: scheme_shallow_conv   !< String to switch the shallow-convection scheme
@@ -1035,21 +1033,21 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
         if (mu(k,l) > 0. .and. mb(k) > 0.) then
           mbmax(k) = min( mb(k) , dp(k,l)/(ztmst * mu(k,l) * dsrg(k,l)) )
           mb(k) = mbmax(k)
-          if ( trim(scheme_deep_conv) == "AED" ) then
-          	rs(k) = rs(k)*(mbmax(k)/mb(k))**pwr
-          end if 
         end if
       end do
     end do ! loop 190
     !
     !     * further restrictions on mb.
     !
-    do k = 1,lengath
-      mb(k) = max( mb(k) , zero)
-      if (switch_shallow_convection) then 
-        if ((trim(scheme_deep_conv) == "ZM") &
-                .and. tg(k,jt(k)) >= 273. .or. lclg(k) <= j0(k)) mb(k) = 0. 
-      else
+    mb(:) = max(mb(:), zero)
+    if (scheme_shallow_conv(1:3) /= "NIL") then
+      if (trim(scheme_deep_conv) == "ZM") then
+        do k = 1,lengath
+          if (tg(k,jt(k)) >= 273. .or. lclg(k) <= j0(k)) mb(k) = 0.
+        end do
+      end if
+    else
+     do k = 1,lengath
 ! CA: Possibility to make deep convection deeper
 !        if (lclg(k) <= j0(k))  mb(k)=0.
 !        if (tg(il,jt(il)) >=258. .or. lclg(k) <= j0(k)) then
@@ -1057,13 +1055,15 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
            mb(k)=0.
            rs(k)=0.
         end if
-      end if 
+      end do
+    end if
+    do k = 1,lengath
       ! eliminate pathological cases where convection is impossible
       if(jt(k) == ilev .or.  maxg(k) == 1) then 
         mb(k)=0.
         rs(k)=0.
       end if 
-    end do ! loop 192
+    end do
     !
     do l = msg + 1,ilev
       do k = 1,lengath
@@ -1337,7 +1337,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   !
   call evalsc3(t, q, z, p, dz, mb, qfxrow, tfxrow, maxi, lpbl,    &
                ishall, ilg, ilgg, il1, il2, ilev, msg, wst, mscb, & 
-               scheme_shallow_conv, switch_shallow_convection)
+               scheme_shallow_conv)
   !
   !     * initialize fields in case no shallow points around chained
   !     * latitude circle.

@@ -93,18 +93,18 @@ editfst -s ${CANAM_GEM_POPD_DIR}/${pop_infile} -d lndcvr_file.fst -i 0
 
 if [[ "${Ncycle_on}" == ".true." ]] ; then
   # Repeat similar POPD treatment for Nitrogen cycle deposition and fertilizar forcing fields
-  if [[ "${transientNDEP}" == ".false." ]] ; then
-     [[ -z "$fixedYearNDEP" ]] && { >&2 echo "fixedYearNDEP must be defined!"; exit 1 ;}
-     ndep_ref_year=$fixedYearNDEP
+  if [[ "${transientDEP}" == ".false." ]] ; then
+     [[ -z "$fixedYearDEP" ]] && { >&2 echo "fixedYearDEP must be defined!"; exit 1 ;}
+     ndep_ref_year=$fixedYearDEP
   else
      ndep_ref_year=${modelyear}
   fi
   ndep_infile=$(echo ${CANAM_GEM_NDEP_DIR}/*_${ndep_ref_year}.fst | xargs -n 1 basename)
   editfst -s ${CANAM_GEM_NDEP_DIR}/${ndep_infile} -d lndcvr_file.fst -i 0
 
-  if [[ "${transientNFER}" == ".false." ]] ; then
-     [[ -z "$fixedYearNFER" ]] && { >&2 echo "fixedYearNFER must be defined!"; exit 1 ;}
-     nfer_ref_year=$fixedYearNFER
+  if [[ "${transientFER}" == ".false." ]] ; then
+     [[ -z "$fixedYearFER" ]] && { >&2 echo "fixedYearER must be defined!"; exit 1 ;}
+     nfer_ref_year=$fixedYearFER
   else
      nfer_ref_year=${modelyear}
   fi

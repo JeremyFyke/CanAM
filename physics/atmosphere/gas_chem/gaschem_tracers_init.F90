@@ -126,7 +126,7 @@ integer function gaschem_tracers_init (start_idx)
     init_agcm_tracers(idx) % mw = mma_g  ! Only for advected tracers
   enddo
 
-  ! Set overrides for gas-phase species
+  ! Set climatological (year 2000) defaults for gas-phase species
   do ii = 1, ntracgas
     idx = start_idx + ii
 

@@ -549,6 +549,10 @@ subroutine closur10aed(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
                 mb(il)=mfref*phi*fac3**(1./pwr)
 
             ! Adjust residual boundary layer mass flux for shallow cumulus
+            !
+            ! fac1=max(mscb(il)-mb(il),0.0)
+            ! fac2=0.5*(fac1+sqrt(fac1**2 +4.*mb(il)*fac1))
+            ! mscb(il)=fac2
 !
             end if
           else

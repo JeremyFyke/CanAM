@@ -4,6 +4,8 @@
 !!
 !! @author D. Akingunola (Spring, 2021)
 !
+! * Apr/2024 -  K. Dube   Added new variables for gas-phase chemistry input
+!
  subroutine init_em_scenarios(nml_funit, mynode)
    use em_scenarios_defs
    implicit none
@@ -12,9 +14,9 @@
    integer, intent(in) :: nml_funit
 !
 !  Local variable declarations
-!
+! 
    integer   :: nml_read_status
-   integer   :: em_aerosol(3) ! Array to hold all of the aerosol scene modes
+   integer   :: em_aerosol(3) ! Array to hold all of the aerosol scenario modes
    character(len=128) :: line
 !
 !    Assign default values for the em_scenario_cfgs namelist variables
@@ -53,6 +55,10 @@
     ghg_f12_scn_offset = 0.d0
    ghg_f113_scn_offset = 0.d0
    ghg_f114_scn_offset = 0.d0
+
+   ! Default values for alternate ODS emissions used when gas-phase chem is on
+   ods_mode = 0
+   ods_offset = 0.d0
 
 !  Read the em_scenario_cfgs input namelist
 !
@@ -116,9 +122,9 @@
    !--- Set "ioffyrv"  based on vtau_offset_year
    ioffyrv = vtau_offset_year
 
-   !--- If any of the "ghg_*_scn_mode" parameters are non zero then
-   !--- interpolation is required, and data must be read from a file
-   !--- otherwise do not interpolate and it is not necessary to read from a file.
+   !--- If any of the "ghg_*_scn_mode" parameters are non-zero, then
+   !--- interpolation is required, and data must be read from a file.
+   !--- Otherwise do not interpolate and do not read from a file.
 
    interp_ghgts = any([ghg_co2_scn_mode, ghg_ch4_scn_mode, ghg_n2o_scn_mode,  &
                        ghg_f11_scn_mode, ghg_f12_scn_mode, ghg_f113_scn_mode, &

@@ -48,12 +48,14 @@ module agcm_types_mod
    logical :: use_tke             !< Switch to control whether the TKE scheme is active or not \f$[unitless]\f$
    logical :: solar_refraction    !< Switch to control if the direct-beam is refracted in solar radiative transfer \f$[unitless]\f$
    logical :: zero_thermal_source !< Switch to control if the thermal sources in thermal radiative transfer \f$[unitless]\f$
-   logical :: gas_chem !< Switch to run with trace gas chemistry \f$[T,F]\f$
+   logical :: gas_chem    !< Switch to run with trace gas chemistry \f$[T,F]\f$
+   logical :: lightning   !< Switch to enable the lightning scheme \f$[T,F]\f$
+   logical :: ctem_fire   !< Switch to use ctem fire emissions in atmosphere instead of default input \f$[T,F]\f$
+   logical :: cffeps_plume !< Switch to use CFFEPS plume height instead of default climatological from AEROCOM \f$[T,F]\f$
    logical :: cslm_mod
    logical :: reduced_lake_levels
    logical :: with_2022_emissions !< Use 2022 updated non-transient aerosol emission file
    logical :: use_gem
-   logical :: switch_shallow_convection !< Switch to turn on/off shallow convection
    logical :: fine_dust_sed !< Switch to turn on fine dust sedimentation in xtsink3.F90 
    logical :: switch_gwd_sponge !< Switch to turn on zonal momentum sponge for gravity wave drag scheme
    logical :: phys_init_mode !< If true, the Physics runs in initialization mode (no restart)
@@ -79,6 +81,10 @@ module agcm_types_mod
 ! Character string indicating the choice of the deep convection scheme.
 ! Options are ZM, AED (adaptive entrainment and detrainment)
    character (len=4)  :: scheme_deep_conv
+! Character string indicating the choice of the shallow convection scheme.
+! Options are VSM (von Salzen & McFarlane scheme), 
+! AM (Abraham & McFarlane scheme), or NIL (No shallow convection)
+   character (len=4)  :: scheme_shallow_conv
 
    contains
 
@@ -402,11 +408,14 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   logical :: solar_refraction = .true.     ! Default is .true., refract direct-beam in solar radiative transfer
   logical :: zero_thermal_source = .false. ! Default is .false., include thermal sources in thermal radiative transfer
   logical :: gas_chem = .false.            ! Default is .false., do not run gas chemistry
+  logical :: lightning = .false.           ! Default is .false., do not enable the lightning scheme
+  logical :: ctem_fire = .false.           ! Default is .false., do not use the fire emissions from CTEM (instead from input file)
+  logical :: cffeps_plume = .false.        ! Default is .false., do not use CFFEPS for fire plume vertical distribution (instead climatological values)
+  logical :: new_duinit = .false.          ! Default is .false., do not use updated version of routine to initialize soil fields for dust emission
   logical :: use_tke = .true.              ! Default is .true., to use tke
   logical :: cslm_mod = .true.
   logical :: reduced_lake_levels = .true.
   logical :: with_2022_emissions = .true.  ! Use 2022 updated non-transient aerosol emission file
-  logical :: switch_shallow_convection = .true. ! Switch to turn on/off shallow convection (default is true)
   logical :: fine_dust_sed = .false.       ! Default is .false., only calculate sedimentation for coarse dust
   logical :: switch_gwd_sponge = .true.    ! Default is .true. as it was needed in spectral model (open to debate whether GEM requires maybe .false.)
   logical :: phys_init_mode = .false.      ! If true, the Physics runs in initialization mode (no restart)
@@ -425,6 +434,8 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   !--- Set the default deep convection sceheme
   character(len=4)  :: scheme_deep_conv = "AED"      ! Default is the "AED" (adaptive entrainment and detrainment) scheme
                          ! Other option is "ZM" (Zhang-McFarlane)
+  character(len=4)  :: scheme_shallow_conv = "AM"   ! Default is the vonSalzen-McFarlane scheme
+                         ! Other option is "AM" (Abraham-McFarlane scheme) or "NIL" (No shallow conv.)
 
   namelist / phys_options / &
     carbon, ilaun, mam, cslm, transient_aerosol_emissions, emists, explvol, agcm_classic, &
@@ -432,9 +443,9 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
     with_solvar, use_mcica, transient_ozone_concentrations, salbform1, salbtable, specified_co2, &
     specified_anncycle_co2_lowlev, decoupled_bgc_co2, decoupled_rad_co2, &
     decay_strat_aerosol, use_tke, solar_refraction, zero_thermal_source, &
-    gas_chem, scheme_nogwd, scheme_rad, rad_flux_nstrm, with_2022_emissions, &
+    gas_chem, lightning, ctem_fire, cffeps_plume, scheme_nogwd, scheme_rad, rad_flux_nstrm, with_2022_emissions, &
     envelop, relax_lake, cslm_mod, use_gem, scheme_min_background_vrtdf, aeromxdata_resoln, &
-    scheme_deep_conv, switch_shallow_convection, switch_rt_column_sample, fine_dust_sed, &
+    scheme_deep_conv, scheme_shallow_conv, switch_rt_column_sample, fine_dust_sed, &
     pam_step_factor, switch_gwd_sponge, phys_init_mode, switch_new_lltrans, reduced_lake_levels
 
   rewind(nml_unit)
@@ -481,6 +492,9 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   self%solar_refraction = solar_refraction
   self%zero_thermal_source = zero_thermal_source
   self%gas_chem = gas_chem
+  self%lightning = lightning
+  self%ctem_fire = ctem_fire
+  self%cffeps_plume = cffeps_plume
   self%use_tke = use_tke
   self%with_2022_emissions = with_2022_emissions
   self%use_gem = use_gem
@@ -489,7 +503,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   self%scheme_rad = scheme_rad
   self%aeromxdata_resoln = aeromxdata_resoln
   self%scheme_deep_conv = scheme_deep_conv
-  self%switch_shallow_convection = switch_shallow_convection
+  self%scheme_shallow_conv = scheme_shallow_conv
   self%fine_dust_sed = fine_dust_sed
   self%switch_gwd_sponge = switch_gwd_sponge
   self%phys_init_mode = phys_init_mode

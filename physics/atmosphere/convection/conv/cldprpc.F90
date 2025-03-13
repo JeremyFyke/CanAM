@@ -107,7 +107,7 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
 
   !     ************************************************************
   !
-  real, dimension(ilg,ilev) :: gamma
+  real, dimension(ilg,ilev) :: vmf_gamma
   real, dimension(ilg,ilev) :: dz
   real, dimension(ilg,ilev) :: hu
   real, dimension(ilg,ilev) :: hd
@@ -205,7 +205,7 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
       else
         qst(il,k) = q(il,k)
       end if
-      gamma(il,k) = qst(il,k) * (1. + qst(il,k)/eps1) * eps1 * hv &
+      vmf_gamma(il,k) = qst(il,k) * (1. + qst(il,k)/eps1) * eps1 * hv &
                     /(rgas * t(il,k) ** 2) * hv/cpres
       hmn (il,k) = cpres * t(il,k) + grav * z(il,k) + hv * q  (il,k)
       hsat(il,k) = cpres * t(il,k) + grav * z(il,k) + hv * qst(il,k)
@@ -216,7 +216,7 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   do il = il1g,il2g
     hsthat(il,msg + 1) = hsat(il,msg + 1)
     qsthat(il,msg + 1) = qst(il,msg + 1)
-    gamhat(il,msg + 1) = gamma(il,msg + 1)
+    gamhat(il,msg + 1) = vmf_gamma(il,msg + 1)
     totpcp(il)  = 0.
     totevp(il)  = 0.
     dz(il,ilev) = zf(il,ilev)
@@ -238,16 +238,16 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   do k = msg + 2,ilev
     do il = il1g,il2g
       qsthat(il,k) = qst(il,k)
-      gamhat(il,k) = gamma(il,k)
+      gamhat(il,k) = vmf_gamma(il,k)
       if (k >= lel(il)) then
         if (qst(il,k - 1) /= qst(il,k)) then
           qsthat(il,k) = log(qst(il,k - 1)/qst(il,k)) * qst(il,k - 1) * qst(il,k) &
                          /(qst(il,k - 1) - qst(il,k))
         end if
         !
-        if (gamma(il,k - 1) /= gamma(il,k)) then
-          gamhat(il,k) = log(gamma(il,k - 1)/gamma(il,k)) &
-                         * gamma(il,k - 1) * gamma(il,k)/(gamma(il,k - 1) - gamma(il,k))
+        if (vmf_gamma(il,k - 1) /= vmf_gamma(il,k)) then
+          gamhat(il,k) = log(vmf_gamma(il,k - 1)/vmf_gamma(il,k)) &
+                         * vmf_gamma(il,k - 1) * vmf_gamma(il,k)/(vmf_gamma(il,k - 1) - vmf_gamma(il,k))
         end if
       end if
       hsthat(il,k) = cpres * shat(il,k) + hv * qsthat(il,k)

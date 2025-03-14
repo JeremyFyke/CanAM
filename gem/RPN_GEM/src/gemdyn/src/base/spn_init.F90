@@ -260,6 +260,11 @@
         endif
       endif
 
+      do k = 1, G_nk
+      prof_buv(k)=prof_buv(k)*Cstv_dt_8/3600.
+      prof_bt(k)=prof_bt(k)*Cstv_dt_8/3600.
+      enddo
+
       
  999  call gem_error ( min(err1,err2),'spn_init',&
           'Wrong choice for Spn_trans_shape_S or transpose problems')

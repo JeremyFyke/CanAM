@@ -114,7 +114,6 @@ function rotate_wind {
     cp $infile $outfile
   fi
 
-  r.diag joinup $outfile cccWindTmp *.rot 
   rm -f $wind *.rot
 }
 

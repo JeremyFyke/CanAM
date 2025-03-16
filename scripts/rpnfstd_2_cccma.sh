@@ -66,8 +66,10 @@ function rotate_wind {
   done
 
   rm -f $wind *.rot
-  r.diag select $infile $wind -name $wind
-  r.diag enleve $infile cccWindTmp -name $wind
+  if [[ -n "$wind" ]]; then
+    r.diag select $infile $wind -name $wind
+    r.diag enleve $infile cccWindTmp -name $wind
+  fi
 
   if [[ -e uu ]]; then
     ### sort uu and vv
@@ -103,6 +105,14 @@ function rotate_wind {
   [[ -e su   ]] && r.diag ggvecz   su   sv   su.rot   sv.rot
   [[ -e ufs  ]] && r.diag ggvecz  ufs  vfs  ufs.rot  vfs.rot
   [[ -e oufs ]] && r.diag ggvecz oufs ovfs oufs.rot ovfs.rot
+
+  # Check if there any files to join.  If there is join then
+  # if not just copy the input file.
+  if [[ -n "$wind" ]]; then
+    r.diag joinup $outfile cccWindTmp *.rot
+  else
+    cp $infile $outfile
+  fi
 
   r.diag joinup $outfile cccWindTmp *.rot 
   rm -f $wind *.rot
@@ -416,7 +426,7 @@ function monthly_gsdir {
   for dd in $(seq ${firstday} ${lastday}); do
     day=$(printf "%03d" ${dd})
     cd ${workdir}/daily_convert_${day}/gs${day}
-    for var in [[:upper:]]* 3H*; do
+    for var in `ls -1 [[:upper:]]* 3H*`; do
       cat ${var} >> ${workdir}/${gsdir}/${var}
     done
   done

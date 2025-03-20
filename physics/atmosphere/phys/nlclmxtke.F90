@@ -3,11 +3,11 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine nlclmxtke(xrow, qh, th, p, z, zf, dshj, shxkj, &
-                     sqflx, tqflx, shflx, thflx, cdm, cvsg, pressg, &
-                     dt, msg, il1, il2, ilg, ilev, ntrac, &
+subroutine nlclmxtke(xrow, qh, th, p, z, zf, dshj, shxkj,     &
+                     sqflx, shflx, cdm, cvsg, pressg,         &
+                     dt, msg, il1, il2, ilg, ilev, ntrac,     &
                      qt, hmn, dsr, chi, rrl, cpm, zer, vmodl, &
-                     imxl, cndrol, deprol, xlwrol, xicrol, &
+                     imxl, cndrol, deprol, xlwrol, xicrol,    &
                      xlmtke, cld_he)
   !
   !     * performs non-local mixing in planetary boundary layer based
@@ -38,9 +38,7 @@ subroutine nlclmxtke(xrow, qh, th, p, z, zf, dshj, shxkj, &
   real, intent(in), dimension(ilg,ilev) :: shxkj !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: cvsg !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: sqflx !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: tqflx !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: shflx !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: thflx !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: cdm !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
   real, intent(in), dimension(ilg) :: zer !< Variable description\f$[units]\f$

@@ -138,15 +138,15 @@
       call gtmg_stop  ( 47 )
       !call pw_glbstat('PW_AFT')
 
+      err_step = phy_post ( F_step_kount, F_lctl_step )
+      call gem_error (err_step, 'itf_phy_step', 'Problem with phy_post')
+
       call gtmg_start ( 48, 'PHY_output', 40 )
       call itf_phy_output ( F_step_kount, F_lctl_step )
       call gtmg_stop  ( 48 )
 
       call itf_phy_diag ()
       
-      err_step = phy_post ( F_step_kount, F_lctl_step )
-      call gem_error (err_step, 'itf_phy_step', 'Problem with phy_post')
-
       if ( Init_mode_L ) then
          if (F_step_kount ==   Init_halfspan) then
             err = phy_snapshot('W')

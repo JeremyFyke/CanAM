@@ -109,6 +109,21 @@ function compile_CanAM(){
     else
        echo "Failed to build maingemdm!"
     fi
+
+    # check if needed FST utilities are built successffully, and if so, save them to appropriate paths
+    fst_tools="editfst pgsm yydecode yyencode"
+    for fst_tool in ${fst_tools} ; do
+       tool_exists=0
+       find ${GEM_WORK}/bin -type f -name "${fst_tool}*" | grep . > /dev/null && tool_exists=1
+       if (( tool_exists == 1 )); then
+          exec_path=$(find ${GEM_WORK}/bin -type f -name "${fst_tool}*")
+          cp -pr ${exec_path} ${SEQ_EXP_HOME}/bin/${fst_tool}
+          echo "Built ${fst_tool}"
+       else
+          echo "Failed to build ${fst_tool}!"
+       fi
+    done
+
     return 0
 }
 

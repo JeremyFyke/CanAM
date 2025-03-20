@@ -340,7 +340,7 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
   do l = ilevm,msg + 2, - 1
     do il = 1,ilgg
       if (l <= lcl(il) .and. iskip(il) == 0 &
-          .and. l >= (ltm(il) + 1) ) then
+          .and. l >= (ltm(il) + 1) .and. wc(il,l) /= -1.* wc(il,l+1) ) then
         tstar(il,l) = tstar(il,l + 1) + 2. * dz(il,l) &
                       /(wc(il,l) + wc(il,l + 1))
       end if

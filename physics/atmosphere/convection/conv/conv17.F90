@@ -1035,10 +1035,13 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
       do k = 1,lengath
         if (mu(k,l) > 0. .and. mb(k) > 0.) then
           mbmax(k) = min( mb(k) , dp(k,l)/(ztmst * mu(k,l) * dsrg(k,l)) )
+          if (trim(scheme_deep_conv) == "AED") then
+             rs(k) = rs(k)*(mbmax(k)/mb(k))**pwr
+          end if
           mb(k) = mbmax(k)
         end if
       end do
-    end do ! loop 190
+    end do
     !
     !     * further restrictions on mb.
     !

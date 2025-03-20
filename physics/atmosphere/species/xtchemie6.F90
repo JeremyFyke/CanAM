@@ -545,6 +545,8 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
         end do
       end do ! loop 336
       !
+    else
+      wetdeptrac(:, :, jt) = 0.0
     end if
   end do ! loop 354
   !   end of tracer loop

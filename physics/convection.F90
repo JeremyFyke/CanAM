@@ -118,6 +118,8 @@
   real,   dimension(ilg)            :: cdcbrox
   real,   dimension(ilg)            :: cscbrox
   real,   dimension(ilg)            :: tcdrox
+  real,   dimension(ilg)            :: chfxrox
+  real,   dimension(ilg)            :: cqfxrox
 
   real,   dimension(ilg,ilev)       :: tprow !<
   real,   dimension(ilg,ilev)       :: tcrow !<
@@ -206,7 +208,7 @@
               wdd4rox, wdd6rox, wds4rox, wds6rox,                     & 
               wdddrox, wddarox, wddcrox, wddbrox, wddorox, wddsrox,   &
               wdsdrox, wdsarox, wdscrox, wdsbrox, wdsorox, wdssrox,   &
-              pa%cbmfrol, pa%cqfxrow, pa%chfxrow,                     &
+              pa%cbmfrol, cqfxrox, chfxrox,                           &
               pa%sclfrow, pa%scdnrow, pa%slwcrow, pa%cvmcrow,         &
               smcrox, dmcurox, dmcdrox, cinhrox, caperox, bcsrox,     &
               tcsrox, cscbrox, cdcbrox, dmcrox,                       &
@@ -218,6 +220,11 @@
               phys_options%switch_shallow_convection,                 &
               ! Variables for gas-phase chemistry, when switched on
               phys_options%gas_chem, wflxrox, elnirox,elcgrox,elccrox, emisln)
+
+  if (trim(phys_options%scheme_deep_conv) == "ZM") then
+     pa%chfxrow(il1:il2) = chfxrox(il1:il2)
+     pa%cqfxrow(il1:il2) = cqfxrox(il1:il2)
+  end if
 
   if (phys_diag%xtrachem) then
      pa%wdd4row(il1:il2) =  pa%wdd4row(il1:il2) + wdd4rox(il1:il2) * saverad

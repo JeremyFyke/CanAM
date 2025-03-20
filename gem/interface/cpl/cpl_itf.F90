@@ -368,7 +368,7 @@ contains
 
           if (.not. cpl_ocn_L) return
 
-          if ( F_stepcount == 1 ) then
+          if ( F_stepcount == 0 ) then
              call cpl_send_init_fields_to_cpl()
           end if
 
@@ -395,9 +395,6 @@ contains
           if (cpl_ocn_L) call cpl_send_fields_to_cpl(F_stepcount)
 
           time_elapsed = float(F_stepcount) * gem_step
-          if (mod(time_elapsed, coupling_freq) == 0) then
-             call cpl_bus_io("ZERO") ! Reset the coupling fields accumulators to zero
-          end if
 
           return
       end subroutine cpl_update

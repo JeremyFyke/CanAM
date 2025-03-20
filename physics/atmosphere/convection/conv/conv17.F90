@@ -642,6 +642,9 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
         wddbrow = 0.0
         wddorow = 0.0
         wddsrow = 0.0
+
+        phsrow = 0.0
+        phdrow = 0.0
      end if
   end if
 

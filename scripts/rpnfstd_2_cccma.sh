@@ -121,8 +121,10 @@ function rotate_wind_on_yy {
   done
 
   rm -f $wind
-  r.diag select $infile $wind -name $wind
-  r.diag enleve $infile cccWindTmp -name $wind
+  if [[ -n "$wind" ]]; then
+     r.diag select $infile $wind -name $wind
+     r.diag enleve $infile cccWindTmp -name $wind
+  fi
 
   for var in $wind; do
     rm -f ${var}_yin ${var}_yan
@@ -440,7 +442,7 @@ function monthly_gsdir {
   for dd in $(seq ${firstday} ${lastday}); do
     day=$(printf "%03d" ${dd})
     cd ${workdir}/daily_convert_${day}/gs${day}
-    for var in `ls -1 [[:upper:]]* 3H*`; do
+    for var in `ls -1 [[:upper:]]* {1..9}*`; do
       cat ${var} >> ${workdir}/${gsdir}/${var}
     done
   done

@@ -1,0 +1,112 @@
+#!/bin/bash
+#
+# Currently assumes:
+#   - we aren't crossing year boundaries
+#   - we start at the beginning of a month, and end at the end of one
+#
+#   TODO:
+set -ex
+
+is_defined $runid               || { >&2 echo "runid must be defined!"; exit 1; }
+is_defined $job_start_date      || { >&2 echo "job_start_date must be defined!"; exit 1; }
+is_defined $job_start_year      || { >&2 echo "job_start_year must be defined!"; exit 1; }
+is_defined $job_start_month     || { >&2 echo "job_start_month must be defined!"; exit 1; }
+is_defined $job_stop_date       || { >&2 echo "job_stop_date must be defined!"; exit 1; }
+is_defined $job_stop_year       || { >&2 echo "job_stop_year must be defined!"; exit 1; }
+is_defined $job_stop_month      || { >&2 echo "job_stop_month must be defined!"; exit 1; }
+is_defined $POSTPROC_CHUNK_SIZE || { >&2 echo "POSTPROC_CHUNK_SIZE must be defined!"; exit 1; }
+is_defined $months              || { >&2 echo "months (model chunk size) must be defined!"; exit 1; }
+is_defined $uxxx                || { >&2 echo "uxxx (model file prefix) must be defined!"; exit 1; }
+is_on_path access               || { >&2 echo "access must be on your PATH!"; exit 1; }
+is_on_path save                 || { >&2 echo "save must be on your PATH!"; exit 1; }
+is_on_path canam_fst2nc         || { >&2 echo "canam_fst2nc must be on your PATH!"; exit 1; }
+
+#--------------------------------------------------------------------
+# Script start
+#--------------------------------------------------------------------
+workdir=$(pwd)
+
+# Number of threads available for this task
+numcpus=${OMP_NUM_THREADS:-1}
+
+num_model_chunks_per_post_proc=$(( POSTPROC_CHUNK_SIZE / months ))
+first_chunk="yes"
+for n in $(seq ${num_model_chunks_per_post_proc}); do
+    cd $workdir
+
+    #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    # Determine dates for this chunk
+    #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    date_array=( $(determine_job_dates segment_start_date=$job_start_date job_chunk_duration=$months num_chunks_ran=$((n-1))) )
+
+    # populate start vars
+    chunk_start_date=${date_array[0]}
+    chunk_start_array=( ${chunk_start_date//-/ } )
+    padded_start_year=${chunk_start_array[0]}
+    padded_start_month=${chunk_start_array[1]}
+    padded_start_day=${chunk_start_array[2]}
+    chunk_start_year=$(strip_leading_zeros $padded_start_year)
+    chunk_start_month=$(strip_leading_zeros $padded_start_month)
+    chunk_start_day=$(strip_leading_zeros $padded_start_day)
+
+    # populate stop vars
+    chunk_stop_date=${date_array[1]}
+    chunk_stop_array=( ${chunk_stop_date//-/ } )
+    padded_stop_year=${chunk_stop_array[0]}
+    padded_stop_month=${chunk_stop_array[1]}
+    padded_stop_day=${chunk_stop_array[2]}
+    chunk_stop_year=$(strip_leading_zeros $padded_stop_year)
+    chunk_stop_month=$(strip_leading_zeros $padded_stop_month)
+    chunk_stop_day=$(strip_leading_zeros $padded_stop_day)
+
+    #~~~~~~~~~~~~~~~~~~~
+    # Get the input file
+    #~~~~~~~~~~~~~~~~~~~
+    [[ -e gem_output ]] && rm -rf gem_output
+    saved_output_directory=${uxxx}_${runid}_${padded_start_year}_m${padded_start_month}_gem
+    access gem_output $saved_output_directory
+
+    # get the run's output settings file
+    if [[ ! -e output_settings ]]; then
+        access output_settings ${uxxx}_${runid}_${padded_stop_year}_m${padded_stop_month}_canamg_outcfg nocp=off
+    fi
+#    cp ${WRK_DIR}/config/output_settings ./
+
+    mkdir -p $workdir/input
+    mv gem_output $workdir/input/model
+    mv output_settings $workdir/input/
+    gem_date_string=$( echo $chunk_start_date | sed "s/-//g" )
+    ### Run the ESMF-based regrid program monthly
+    for mm in $(seq $chunk_start_month $chunk_stop_month) ; do
+
+      mo=$(printf "%02d" ${mm})
+      (canam_fst2nc $workdir ${gem_date_string}00 $mo 0 > ${workdir}/monthly_regrid_${mo}_job.log 2>&1) &
+    done
+    wait
+
+    # Wait for each pid explicitly and check their exit status, and
+    # Save the monthly netCDF output to the run database.
+    failures=""
+    for mm in $(seq ${chunk_start_month} ${chunk_stop_month}); do
+        wait ${pids[${mm}]} || failures="${failures} $mm"
+
+        mo=$(printf "%02d" ${mm})
+        ncdir=${uxxx}_${runid}_${chunk_start_year}_m${mo}_nc
+        save $workdir/ncdir/${gem_date_string}00_${mo} $ncdir
+    done
+    if [[ -z ${failures} ]]; then
+        echo "All conversion tasks completed successfully!"
+        echo "  Model history files in CCCma format created"
+    else
+        echo "Failures detected!"
+        for mm in ${failures}; do
+            echo "===================== Output from conversion for month $mm ============================"
+            cat ${workdir}/monthly_convert_$(printf "%02d" ${mm})_job.log
+            echo ""
+        done
+        exit 1
+    fi
+    set -x
+
+    first_chunk="no"
+done

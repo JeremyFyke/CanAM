@@ -1,0 +1,1109 @@
+
+ module regrid_canamg_mod
+  use, intrinsic :: iso_fortran_env, only: stdout => output_unit, real32, int32, real64
+  use vGrid_Descriptors,  only: vgrid_descriptor, vgd_new, vgd_get, &
+                                VGD_OK, vgd_free
+  use mpi
+  use nc_helpher
+  use ESMF
+
+  implicit none
+  private
+  public :: esmf_regrid_canamg
+
+  integer, parameter :: maxlevs = 200
+
+  ! Common Physics grid attributes/values
+  integer :: nip, njp, ip1_surf
+  integer :: datyp, ig1, ig2, ig3, ig4, swa, lng, dltf, ubc, ex1, ex2, ex3
+  character(len=12) :: etiket
+  ! Dynamical core grid sizes
+  integer :: nid, njd
+
+  !        Staggerred levels ip1 lists and vertical coordinates
+  integer                        :: nkM, nkT, nkW, ip1vM_diag, ip1vT_diag, ip1vG_diag
+  integer, dimension(:), pointer :: ip1vM, ip1vT, ip1vW
+  type(vgrid_descriptor)         :: vgd
+
+  real, dimension(:,:), pointer :: grid_mask_sub
+  real(kind=ESMF_KIND_R8), dimension(:,:), allocatable :: grid_mask_corr
+  integer :: gdgem, gdgauss, nsubgrids
+  integer, dimension(:),  allocatable :: subgridids
+
+  ! Target global uniform Gaussian grid
+  integer, parameter :: ni_g = 360, nj_g = 180
+  real, dimension(ni_g, nj_g) :: grid_mask_corr_r4
+
+  logical :: write_netcdf_output
+  logical :: goddard_weighting
+  logical :: goddard_weighting_corr
+  character(len=6) :: regrid_type
+
+  ! Common ESMF grid and field definitions used for the ESMF regridding procedure
+  type(ESMF_grid) :: esmf_yygrid1, esmf_yygrid2, esmf_gu1x1   ! ESMF grid object
+  type(ESMF_field) :: fld_fyin, fld_fyan, fld_fgu1x1
+  type(ESMF_routeHandle) :: erh_yin_to_gu1x1, erh_yan_to_gu1x1
+  integer, dimension(2) :: gu1x1_shape
+ contains
+
+  ! Extract and regrid all the fields for every file in Path_workdir_S/model/
+ subroutine esmf_regrid_canamg(Path_workdir_S, start_date, imonth, total_days)
+  use read_outcfg_vars, only: Outd_var_S, Outp_var_S, &
+                              Outd_allvar_max, Outp_allvar_max, &
+                              invariant_output_hour => hour_int
+
+  implicit none
+
+  character(len=*),  intent(in) :: Path_workdir_S
+  character(len=10), intent(in) :: start_date
+  integer,           intent(in) :: imonth
+  integer,           intent(in) :: total_days
+
+  ! Local parameters
+  integer, parameter :: LONG_CHAR = 1024
+  ! Days in a month
+  integer, dimension(13), parameter :: nmd = &
+                          [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334, 365]
+
+  ! Local variables
+  integer :: irank, isize, isub, hour_int
+  integer :: err, fdin, nrec, nix, njx, nk, ip1, ip2
+  integer :: xoffset, yoffset
+  integer, dimension(maxlevs) :: ip1List, ip1Indx
+  real, dimension(:, :, :), pointer :: fld3D
+  real, dimension(:, :),  allocatable :: lat_sub1, lon_sub1, lat_sub2, lon_sub2
+  real, dimension(:, :),  allocatable :: x_bounds, y_bounds, lat_bounds, lon_bounds
+  real, dimension(:, :),  allocatable, target :: ones, grid_mask
+  real, dimension(ni_g, nj_g) :: lat_g, lon_g, area_g, &
+                                 grid_mask_int_yan, grid_mask_int_yin
+  character(len=4) :: nomvar, itc_S
+  character(len=LONG_CHAR) :: infile, nc_outdir, outputdir
+
+  integer :: itc, iv, ncidx, wcount, rc, ii, jj
+  integer :: nlevs, fkey
+  integer :: last_hr, start_hr, each_mpi_length, nsteps
+  real    :: nsecs
+
+  logical :: do_datetime, file_exists
+!  character(len=15) :: datetime_c
+
+  integer, parameter :: num_phy_wind_flds = 18
+  integer, parameter :: num_dyn_wind_flds = 2
+  integer, dimension(num_phy_wind_flds) :: wncidp
+  integer, dimension(num_dyn_wind_flds) :: wncidd
+  character(len=4), dimension(num_phy_wind_flds) :: phy_wind_flds
+  character(len=4), dimension(num_dyn_wind_flds) :: dyn_wind_flds
+
+  integer :: esmfComm
+
+  ! External functions
+  integer, external :: fstinf, fstinl, fstlir, fstprm, fstluk
+  integer, external :: ezqkdef, ezdefset, ezget_nsubgrids, ezget_subgridids, &
+                       ezsint, ezsetopt, ezsetval, gdll, gdrls, gdllfxy
+
+  write_netcdf_output = .true.
+  goddard_weighting = .true.
+  goddard_weighting_corr = .true.
+  regrid_type = "ESMF"
+
+  call MPI_Comm_rank(MPI_COMM_WORLD, irank, err)
+  call MPI_Comm_size(MPI_COMM_WORLD, isize, err)
+
+  hour_int = 1
+  if (imonth < 1 .or. imonth > 12) then
+     each_mpi_length = total_days / isize
+     start_hr = (irank * each_mpi_length * 24) + hour_int
+     last_hr = start_hr + (each_mpi_length * 24) - hour_int !8760
+     if (irank == (isize - 1)) last_hr = total_days * 24
+     isub = irank
+  else
+     start_hr = (nmd(imonth) * 24) + hour_int
+     last_hr = (nmd(imonth + 1) * 24)
+     isub = imonth
+  end if
+
+  ! Open the first model output file to
+  ! Obtain horizontal grid information (cell area, grid mask, lon/lat, etc)
+  write(itc_S, "(i4.4)") invariant_output_hour
+  infile = trim(Path_workdir_S) // "/input/model/" // start_date // "_0000" // itc_S
+  call open_fstfile(fdin, nrec, infile, 'RND+OLD+R/O', 'RND')
+
+  if (regrid_type(1:4) == "ESMF") then
+     ! Initialize the ESMF subsystem; while nesting ESMF on a single subset of each MPI rank,
+     ! to avoid ESM spliting data
+     call MPI_Comm_split(MPI_COMM_WORLD, irank, 0, esmfComm, err)
+     call ESMF_Initialize(mpiCommunicator=esmfComm, &
+                          defaultlogfilename="regrid_esmf_log_"//itc_S//".log", &
+                          logkindflag=ESMF_LOGKIND_Multi_On_Error, rc=rc)
+     if (rc /= ESMF_SUCCESS) call ESMF_Finalize(endflag=ESMF_END_ABORT)
+  end if
+
+  ! Setup the target global uniform 1x1 deg. (gaussian) grid
+  gdgauss = ezqkdef(ni_g, nj_g, 'A', 0, 0, 0, 0, 0)
+  err = gdll(gdgauss, lat_g, lon_g)
+
+  if (regrid_type(1:4) == "ESMF") then
+     ! Estimate the grid cell area for the global uniform grid, for ESMF grid setup
+     gu1x1_shape = [ni_g, nj_g]
+     call calc_glb_uniform_grid_area(lon_g, lat_g, area_g, ni_g, nj_g)
+
+     allocate(x_bounds(ni_g+1,nj_g+1), y_bounds(ni_g+1,nj_g+1))
+     allocate(lon_bounds(ni_g+1,nj_g+1), lat_bounds(ni_g+1,nj_g+1))
+     ! Define boundary points (in units of grid cells)
+     do jj = 1, nj_g+1
+        do ii = 1, ni_g+1
+           x_bounds(ii, jj) = ii - 0.5
+           y_bounds(ii, jj) = jj - 0.5
+        end do
+     end do
+     ! Get lat/lon at the boundaries.
+     err = gdllfxy(gdgauss, lat_bounds, lon_bounds, x_bounds, y_bounds, (ni_g+1)*(nj_g+1))
+     call define_esmf_grid("1peri", "gu1x1 grid", esmf_gu1x1, ni_g, nj_g, lon_g, lat_g, area_g, &
+                           lon_bounds, lat_bounds)
+     deallocate(x_bounds, y_bounds, lon_bounds, lat_bounds)
+  else
+     ! Set interpolation and extrapolation options for ezscint
+     err = ezsetopt('INTERP_DEGREE', 'LINEAR')
+     err = ezsetval('EXTRAP_VALUE', 0.0)
+     err = ezsetopt('EXTRAP_DEGREE', 'VALUE')
+  end if
+
+  ! Model (Physics) grid parameters
+  call define_model_yygrid_parameters(fdin, regrid_type)
+
+  ! Setup the Yin-Yang individual sub-grid
+  !! Useful for ESMF regridding each sub-grid to target grid, as well as for wind rotation purposes
+  allocate(lon_sub1(nip, njp/2), lat_sub1(nip, njp/2))
+  allocate(lon_sub2(nip, njp/2), lat_sub2(nip, njp/2))
+  err = gdll(subgridids(1), lat_sub1, lon_sub1)
+  err = gdll(subgridids(2), lat_sub2, lon_sub2)
+
+  ! Read the grid mask (the "Goddard weight") from the model output file
+  allocate(grid_mask(nip, njp), stat=err)
+  err = fstlir(grid_mask, fdin, nix, njx, nk, -1, ' ', -1, -1, -1, ' ', 'GMSK')
+  if (goddard_weighting) then
+     grid_mask_sub(1:nix, 1:njx/2) => grid_mask(1:nix, 1:njx/2)
+  else
+     allocate(ones(nix, njx/2))
+     ones = 1.0
+     grid_mask_sub => ones
+  end if
+
+  if (.not. goddard_weighting) then
+     goddard_weighting_corr = .false.
+  end if
+
+  if (regrid_type(1:4) == "ESMF") then
+     ! Define ESMF fields and setup Goddard weight correction field (based on the Physics grid)
+     allocate(grid_mask_corr(ni_g, nj_g), stat=err)
+     call yyg_esmf_fields_definition(grid_mask_sub, goddard_weighting_corr)
+  else
+     if (goddard_weighting_corr) then
+        err = ezdefset(gdgauss, subgridids(1))
+        err = ezsint(grid_mask_int_yin, grid_mask_sub)
+        err = ezdefset(gdgauss, subgridids(2))
+        err = ezsint(grid_mask_int_yan, grid_mask_sub)
+        grid_mask_corr_r4 = grid_mask_int_yin + grid_mask_int_yan
+     else if (goddard_weighting) then
+        err = ezdefset(gdgauss, gdgem)
+        grid_mask_corr_r4 = 1.0
+     end if
+  end if
+
+  allocate(fld3D(nip, njp, maxlevs), stat=err)
+
+  ! Model dynamical core grid dimensions nid and njd, using the surface pressure 'P0' data
+  nomvar = "ME  "
+  fkey = fstinf(fdin, nid, njd, nk, -1, ' ', -1, -1, -1, ' ', nomvar)
+
+  call close_fstfile(fdin)
+
+  ! Setup the netCDF output properties
+  outputdir = trim(Path_workdir_S) // "/ncdir/"// start_date
+  write(stdout, *) 'total number of vars: ', Outp_allvar_max + Outd_allvar_max
+  nsteps = int((last_hr - start_hr) / hour_int) + 1
+  if (write_netcdf_output) &
+     call ncf_alloc(Outp_allvar_max + Outd_allvar_max, isub, outputdir, start_date, nsteps)
+
+  do_datetime = .true.
+
+  ! Main body of the program that loop through all the specified model output files
+  ! to perform the regridding of all output fields from YYG to global 1x1 deg uniform grid
+  write(stdout, *) 'start_hr, last_hr, hour_int: ', start_hr, last_hr, hour_int
+  do itc = start_hr, last_hr, hour_int
+     ! Open input and output files
+     write(itc_S, "(i4.4)") itc
+     infile = trim(Path_workdir_S) // "/input/model/" // start_date // "_0000" // itc_S
+     inquire(file=infile, exist=file_exists)
+     if (.not. file_exists) cycle
+
+     call open_fstfile(fdin, nrec, infile, 'RND+OLD+R/O', 'RND')
+
+     ! Loop over all Physics fields
+     xoffset = 0 ; yoffset = 0
+     phy_wind_flds = ['SU  ', 'SV  ', 'UFS ', 'VFS ', 'OUFS', 'OVFS', &
+                      'UFSI', 'VFSI', 'UFSO', 'VFSO', 'UFII', 'VFII', &
+                      'SUL ', 'SVL ', 'UAI ', 'VAI ', '3H22', '3H23']
+     ncidx = 0
+     wncidp = -1
+     do iv = 1, Outp_allvar_max
+        nomvar = Outp_var_S(iv)
+
+        ncidx = ncidx + 1
+        if (any(nomvar == phy_wind_flds)) then
+           wcount = findloc(phy_wind_flds, value=nomvar, dim=1)
+           wncidp(wcount) = ncidx
+           cycle
+        end if
+
+        call read_field(nomvar, fld3D, ip1List, ip1Indx, nlevs, fdin, nip, njp, maxlevs, &
+                        xoffset, yoffset, ncidx, do_datetime, nsecs)
+        call write_field(nomvar, fld3D, ip1List, ip1Indx, maxlevs, nlevs, nsecs, ncidx)
+
+     end do
+     ! Read, regrid and write out the regrridded wind (vector) fields separately
+     call read_wind_fields(phy_wind_flds, num_phy_wind_flds, subgridids, nsubgrids, &
+                           lat_sub1, lon_sub1, lat_sub2, lon_sub2, &
+                           fdin, nip, njp, xoffset, yoffset, wncidp, do_datetime)
+
+     !! Loop over all dynamics fields
+     xoffset = 2 ; yoffset = 2
+     dyn_wind_flds = ['UU  ', 'VV  ']
+     wncidd = -1
+     do iv = 1, Outd_allvar_max
+
+        nomvar = Outd_var_S(iv)
+        ncidx = ncidx + 1
+        if (any(nomvar == dyn_wind_flds)) then
+           wcount = findloc(dyn_wind_flds, value=nomvar, dim=1)
+           wncidd(wcount) = ncidx
+           cycle
+        end if
+
+        call read_field(nomvar, fld3D, ip1List, ip1Indx, nlevs, fdin, nid, njd, maxlevs, &
+                        xoffset, yoffset, ncidx, do_datetime, nsecs)
+        call write_field(nomvar, fld3D, ip1List, ip1Indx, maxlevs, nlevs, nsecs, ncidx)
+
+     end do
+     call read_wind_fields(dyn_wind_flds, num_dyn_wind_flds, subgridids, nsubgrids, &
+                           lat_sub1, lon_sub1, lat_sub2, lon_sub2, &
+                           fdin, nid, njd, xoffset, yoffset, wncidd, do_datetime)
+
+     do_datetime = .true.
+
+     write(stdout, *) 'end of step: ', itc !, ' ', datetime_c
+
+     ! Close input and output files
+     call close_fstfile(fdin)
+  end do
+
+  deallocate (grid_mask, stat=err)
+  deallocate(subgridids, lat_sub1, lon_sub1, lat_sub2, lon_sub2, stat=err)
+  if (.not. goddard_weighting) deallocate(ones, stat=err)
+  deallocate(fld3D, stat=err)
+
+  if (write_netcdf_output) then
+     do iv = 1, ncidx
+        call ncf_close(iv, ni_g, nj_g, lon_g, lat_g)
+     end do
+  end if
+
+  if (regrid_type(1:4) == "ESMF") then
+     call ESMF_Finalize(endflag=ESMF_END_KEEPMPI, rc=rc)
+  end if
+
+  !  Release ezscint grid
+  err = gdrls(gdgem)
+  err = gdrls(gdgauss)
+
+  return
+ end subroutine esmf_regrid_canamg
+
+!============================================================================
+ subroutine read_wind_fields(wind_flds, num_wind_flds, gridids, ngrids, &
+                             lat1, lon1, lat2, lon2, &
+                             iunit, ni, nj, xoff, yoff, wncid, calc_datetime_l)
+  implicit none
+
+  integer, intent(in) :: num_wind_flds
+  integer, intent(in) :: ngrids
+  integer, intent(in) :: ni, nj
+  integer, intent(in) :: iunit
+  integer, intent(in) :: xoff, yoff
+  integer, dimension(num_wind_flds), intent(in) :: wncid
+  real, dimension(nip, njp/2), intent(in) :: lat1, lon1, lat2, lon2
+  integer, dimension(ngrids), intent(in) :: gridids
+  character(len=4), dimension(num_wind_flds) :: wind_flds
+  logical, intent(inout) :: calc_datetime_l
+ ! character(len=15), intent(inout) :: date_time_c
+
+  character(len=4) :: var1, var2
+  real, dimension(nip, njp/2) :: zwnd, mwnd
+  real, dimension(nip, njp/2) :: zwndrot, mwndrot
+  real, dimension(nip, njp, nkM) :: field1, field2
+  integer :: nlevs, npts, njpo2
+  integer :: ncidx1, ncidx2
+  integer :: ik, nw, ier
+  integer, dimension(nkM) :: ip1List, ip1Indx
+  real :: nseconds
+
+  integer, external :: gdlluvfuv
+
+  njpo2 = njp / 2
+  npts = nip * njpo2
+  do nw = 1, num_wind_flds, 2
+     ! First check if thiss wind field is available in the list of output variables
+     if (wncid(nw) < 1 .or. wncid(nw+1) < 1) cycle
+
+     var1 = wind_flds(nw)
+     ncidx1 = wncid(nw)
+     call read_field(var1, field1, ip1List, ip1Indx, nlevs, iunit, ni, nj, nkM, &
+                     xoff, yoff, ncidx1, calc_datetime_l, nseconds)
+     ! No point in continuing if the first field of the pair is not found
+     if (nlevs == 0) cycle
+
+     var2 = wind_flds(nw + 1)
+     ncidx2 = wncid(nw + 1)
+     call read_field(var2, field2, ip1List, ip1Indx, nlevs, iunit, ni, nj, nkM, &
+                     xoff, yoff, ncidx2, calc_datetime_l, nseconds)
+     if (nlevs == 0) cycle
+     ! Rotate the wind fields, sub-grid by sub-grid, level by level
+     do ik = 1, nlevs
+        ! First sub (Yin) grid
+        zwnd(1:nip, 1:njpo2) = field1(1:nip, 1:njpo2, ik)
+        mwnd(1:nip, 1:njpo2) = field2(1:nip, 1:njpo2, ik)
+        ier = gdlluvfuv(gridids(1), zwndrot, mwndrot, zwnd, mwnd, lat1, lon1, npts)
+        field1(1:nip, 1:njpo2, ik) = zwndrot(1:nip, 1:njpo2)
+        field2(1:nip, 1:njpo2, ik) = mwndrot(1:nip, 1:njpo2)
+        ! Second sub (Yan) grid
+        zwnd(1:nip, 1:njpo2) = field1(1:nip, (njpo2+1):njp, ik)
+        mwnd(1:nip, 1:njpo2) = field2(1:nip, (njpo2+1):njp, ik)
+        ier = gdlluvfuv(gridids(2), zwndrot, mwndrot, zwnd, mwnd, lat2, lon2, npts)
+        field1(1:nip, (njpo2+1):njp, ik) = zwndrot(1:nip, 1:njpo2)
+        field2(1:nip, (njpo2+1):njp, ik) = mwndrot(1:nip, 1:njpo2)
+     end do
+
+     call write_field(var1, field1, ip1List, ip1Indx, nkM, nlevs, nseconds, ncidx1)
+     call write_field(var2, field2, ip1List, ip1Indx, nkM, nlevs, nseconds, ncidx2)
+  end do
+
+  return
+ end subroutine read_wind_fields
+
+!!============================================================================
+ subroutine define_model_yygrid_parameters(fdin, regrid_type)
+   implicit none
+!
+    integer,          intent(in) :: fdin
+    character(len=6), intent(in) :: regrid_type
+!
+    ! Local variables
+    integer :: err, fkey, njpo2, dateo, deet, npas, nbits, nx, ny, nk, ip1, ip2, ip3
+    integer :: ii, jj
+    character(len=1) :: typvar, grtyp
+    character(len=4) :: nomvar
+!
+    real, dimension(:, :),  allocatable, target :: lat, lon, cell_area
+    real, dimension(:, :),  allocatable :: x_bounds, y_bounds, lat_bounds, lon_bounds
+    real, dimension(:, :),  pointer :: lat_sub1, lon_sub1, lat_sub2, lon_sub2, &
+                                       area_sub1, area_sub2
+
+    ! External functions
+    integer, external :: fstinf, fstinl, fstlir, fstprm, fstluk
+    integer, external :: ezqkdef, ezget_nsubgrids, ezget_subgridids, gdll, gdllfxy
+!
+    ! Model Staggerred 3D Vertical level attributes
+    fkey = fstinf(fdin, nx, ny, nk, -1, ' ', -1, -1, -1, ' ', '!!')
+    err = fstprm(fkey, dateo, deet, npas, nx, ny, nk, nbits, datyp, &
+                 ip1, ip2, ip3, typvar, nomvar, etiket, grtyp,      &
+                 ig1, ig2, ig3, ig4, swa, lng, dltf, ubc, ex1, ex2, ex3)
+    err = vgd_new(vgd, unit=fdin, format='fst', ip1=ip1, ip2=ip2)
+    if (err /= VGD_OK) then
+       print*, 'regrid_canamg error: cannot access the coordinate descriptor'
+       stop
+    end if
+    if (vgd_get(vgd, 'VIPM - level ip1 list (m)', ip1vM) /= VGD_OK) err = -1
+    if (vgd_get(vgd, 'VIPT - level ip1 list (t)', ip1vT) /= VGD_OK) err = -1
+    if (vgd_get(vgd, 'VIPW - level ip1 list (w)', ip1vW) /= VGD_OK) err = -1
+    if (vgd_get(vgd, 'DIPM - IP1 of diagnostic level (m)', ip1vM_diag) /= VGD_OK) err = -1
+    if (vgd_get(vgd, 'DIPT - IP1 of diagnostic level (t)', ip1vT_diag) /= VGD_OK) err = -1
+  ! if (vgd_get(vgd, 'DIPW - IP1 of diagnostic level (w)', ip1vW_diag) /= VGD_OK) err = -1
+    if (vgd_get(vgd, 'NL_M - number of momentum levels', nkM) /= VGD_OK) err = -1
+    if (vgd_get(vgd, 'NL_T - number of thermodynamic levels', nkT) /= VGD_OK) err = -1
+    if (vgd_get(vgd, 'NL_W - number of thermodynamic levels', nkW) /= VGD_OK) err = -1
+    ip1vG_diag = ip1vM(nkM - 1)
+
+
+    nomvar = "DX  "
+    fkey = fstinf(fdin, nip, njp, nk, -1, ' ', -1, -1, -1, ' ', nomvar)
+    err = fstprm(fkey, dateo, deet, npas, nip, njp, nk, nbits, datyp, &
+                 ip1, ip2, ip3, typvar, nomvar, etiket, grtyp,        &
+                 ig1, ig2, ig3, ig4, swa, lng, dltf, ubc, ex1, ex2, ex3)
+    ip1_surf = ip1
+
+    gdgem = ezqkdef(nip, njp, grtyp, ig1, ig2, ig3, ig4, fdin)
+    nsubgrids = ezget_nsubgrids(gdgem)
+    allocate(subgridids(nsubgrids))
+    err = ezget_subgridids(gdgem, subgridids)
+
+    if (regrid_type(1:4) == "ESMF") then
+       allocate(lon(nip, njp), lat(nip, njp), cell_area(nip, njp), stat=err)
+
+       err = fstluk(cell_area, fkey, nx, ny, nk)
+       !err = fstlir(lat, fdin, nx, ny, nk, -1, ' ', -1, -1, -1, ' ', 'LA')
+       !err = fstlir(lon, fdin, nx, ny, nk, -1, ' ', -1, -1, -1, ' ', 'LO')
+       err = gdll(gdgem, lat, lon)
+
+       njpo2 = njp/2
+       lon_sub1(1:nip, 1:njpo2) => lon(1:nip, 1:njpo2)
+       lat_sub1(1:nip, 1:njpo2) => lat(1:nip, 1:njpo2)
+       lon_sub2(1:nip, 1:njpo2) => lon(1:nip, (njpo2+1):njp)
+       lat_sub2(1:nip, 1:njpo2) => lat(1:nip, (njpo2+1):njp)
+       area_sub1(1:nip, 1:njpo2) => cell_area(1:nip, 1:njpo2)
+       area_sub2(1:nip, 1:njpo2) => cell_area(1:nip, (njpo2+1):njp)
+
+       allocate(x_bounds(nip+1,njpo2+1), y_bounds(nip+1,njpo2+1))
+       allocate(lon_bounds(nip+1,njpo2+1), lat_bounds(nip+1,njpo2+1))
+       ! Define boundary points (in units of grid cells)
+       do jj = 1, njpo2+1
+          do ii = 1, nip+1
+             x_bounds(ii, jj) = ii - 0.5
+             y_bounds(ii, jj) = jj - 0.5
+          end do
+       end do
+       ! Get lat/lon at the boundaries.
+       err = gdllfxy(subgridids(1), lat_bounds, lon_bounds, x_bounds, y_bounds, (nip+1)*(njpo2+1))
+       call define_esmf_grid("noperi", "yin grid", esmf_yygrid1, nip, njpo2, lon_sub1, lat_sub1, &
+                             area_sub1, lon_bounds, lat_bounds)
+
+       err = gdllfxy(subgridids(2), lat_bounds, lon_bounds, x_bounds, y_bounds, (nip+1)*(njpo2+1))
+       call define_esmf_grid("noperi", "yan grid", esmf_yygrid2, nip, njpo2, lon_sub2, lat_sub2, &
+                             area_sub2, lon_bounds, lat_bounds)
+
+       deallocate(lat, lon, cell_area)
+       deallocate(x_bounds, y_bounds, lon_bounds, lat_bounds)
+    end if
+
+    return
+ end subroutine define_model_yygrid_parameters
+
+!============================================================================
+ subroutine open_fstfile(file_unit, nrecords, file_name, file_type, options)
+   implicit none
+
+!  Arguments
+   integer, intent(out) :: file_unit
+   integer, intent(out) :: nrecords
+   character(len=*), intent(in) :: file_name
+   character(len=*), intent(in) :: file_type
+   character(len=*), intent(in) :: options
+
+!  External functions
+   integer, external :: fnom, fstouv
+
+   file_unit = 0
+   if (fnom (file_unit, trim(file_name), trim(file_type), 0) < 0) then
+      write(stdout, *) '### Error in open_fstfile ###'
+      write(stdout, *) '# fnom failed for:', trim(file_name)
+      write(stdout, *) '###           ABORT          ###'
+      call qqexit(1)
+   end if
+   nrecords = fstouv(file_unit, trim(options))
+   if (nrecords < 0) then
+      write(stdout, *) '### Error in open_fstfile ###'
+      write(stdout, *) '# fstouv failed for:', trim(file_name)
+      write(stdout, *) '###           ABORT          ###'
+      call qqexit(1)
+   end if
+
+   return
+ end subroutine open_fstfile
+
+!============================================================================
+ subroutine close_fstfile(file_unit)
+   implicit none
+
+   integer, intent(in) :: file_unit
+   integer err
+
+   integer, external :: fclos, fstfrm
+
+   err = 0
+   err = min(err, fstfrm(file_unit))
+   err = min(err, fclos(file_unit))
+
+   return
+ end subroutine close_fstfile
+
+!============================================================================
+ subroutine read_field(flabel, fvar, ip1s, ip1_indx, nlevs, iun, ni, nj, nvk, xoffset, yoffset, ncid, calc_datetime, nsecs)
+   implicit none
+
+   integer, intent(in)  :: iun, ni, nj, nvk
+   integer, intent(in)  :: xoffset, yoffset, ncid
+   integer, intent(out) :: nlevs
+   integer, dimension(nvk), intent(out) :: ip1s
+   integer, dimension(nvk), intent(out) :: ip1_indx
+   real, dimension(nip, njp, nvk), intent(out) :: fvar
+   character(len=4), intent(in)  :: flabel
+   logical, intent(inout) :: calc_datetime
+  ! character(len=15), intent(out) :: datetime_s
+   real, intent(out) :: nsecs
+
+   character(len=1) :: typvarx, grtyp
+   character(len=4) :: nomvar
+   character(len=12) :: etiketx
+   integer :: dateox, deetx, npasx, nbitsx, datypx, nx, ny, nz, ip1, ip2x, ip3x, &
+              ig1x, ig2x, ig3x, ig4x, swax, lngx, dltfx, ubcx, ex1x, ex2x, ex3x
+   integer :: nkeys, idatev, datev, hhmmss00
+   integer :: err, ik, jk
+   integer :: istart, iend, jstart, jend, jstart2, jend2, njpo2
+   logical :: is_thermo, is_mom, is_vwind, is_GZ_diag
+   integer, dimension(maxlevs) :: keys
+   real, dimension(ni, nj) :: fvar2D
+   real :: jdat
+   real(kind=real64) :: nhours
+   character(len=15) :: datetime_s
+   real, external    :: jjulien
+   integer, external :: fstinl, fstluk, fstprm, fstlir, fstlis, newdate
+
+   nlevs = 0
+
+   err = fstinl(iun, nx, ny, nz, -1, '', -1, -1, -1, '', flabel, &
+                keys, nkeys, maxlevs)
+!   call handle_error(err,'regrid_main','Getting key list')
+   if (nkeys < 1) return
+
+   if (trim(flabel) == 'WW') then
+      is_vwind = .true.
+   else
+      is_vwind = .false.
+   end if
+   is_thermo = .false.
+   is_mom = .false.
+   is_GZ_diag = .false.
+   ip1s = -999
+
+   istart = 1 + xoffset ; iend = ni - xoffset
+   jstart = 1 + yoffset ; jend = nj/2 - yoffset
+   jstart2 = nj / 2 + 1 + yoffset ; jend2 = nj - yoffset
+   njpo2 = njp / 2
+   if ((iend - istart + 1) /= nip .or. (jend - jstart + 1) /= njp/2 .or. &
+       (jend2 - jstart2 + 1) /= njp/2 ) then
+      write(stdout, *) 'Expected output field dimensions does not match the Physics grid ', nomvar
+      write(stdout, *) istart, iend, jstart, jend, jstart2, jend2, xoffset, yoffset
+      write(stdout, *) nx, ny, ni, nj, nip, njp
+      stop
+   end if
+   jk = 0
+   do ik = 1, nkeys
+      err = fstprm(keys(ik), dateox, deetx, npasx, nx, ny, nz, nbitsx, datypx, &
+                   ip1, ip2x, ip3x, typvarx, nomvar, etiketx, grtyp,           &
+                   ig1x, ig2x, ig3x, ig4x, swax, lngx, dltfx, ubcx, ex1x, ex2x, ex3x)
+      if (nomvar == 'CO2 ') then
+         if (nx /= nid .or. ny /= njd) cycle
+      end if
+!      call handle_error(err, 'regrid_main', 'Getting record information')
+      ! Determine if thermodynamic or momentum diagnostic level exist
+      if (ip1 == ip1vT(1)) then
+         is_thermo = .true.
+      end if
+      if (ip1 == ip1vM(1)) then
+         is_mom = .true.
+      end if
+      if (ip1 == ip1vG_diag) then
+         is_GZ_diag = .true.
+         cycle
+      end if
+      jk = jk + 1
+      ip1s(jk) = ip1
+
+      err = fstluk(fvar2D, keys(ik), nx, ny, nz)
+      fvar(1:nip, 1:njpo2, jk) = fvar2D(istart:iend, jstart:jend) * grid_mask_sub(1:nip, 1:njpo2)
+      fvar(1:nip, (njpo2+1):njp, jk) = fvar2D(istart:iend, jstart2:jend2) * grid_mask_sub(1:nip, 1:njpo2)
+   end do
+
+   nsecs = real(deetx) * npasx
+   if (.not. calc_datetime) then
+      jdat = jjulien(real(deetx), npasx, dateox)
+      nhours = real((jdat - 1.0)*24.0, kind=real64)
+      call incdatr(idatev, dateox, nhours)
+      err = newdate(idatev, datev, hhmmss00, -3)
+
+      write(datetime_s, "(i8.8, a1, i6.6)") datev, ".", hhmmss00/100
+      calc_datetime = .true.
+   end if
+
+   nlevs = jk
+   if (is_GZ_diag) then
+      is_mom = .false. ; is_thermo = .false.
+   end if
+   if (is_mom .or. is_thermo) nlevs = nkM - 2
+
+   if (nlevs == 0) return
+
+   if (nlevs == 1) then
+      ip1_indx(1) = 1
+   else
+      call reorder_keys(ip1s, ip1_indx, nkeys, nlevs, nvk, is_mom, is_thermo, is_vwind, is_GZ_diag)
+   end if
+
+   if (write_netcdf_output) then
+      call ncf_def(flabel, ni_g, nj_g, nlevs, ncid)
+   end if
+
+   return
+ end subroutine read_field
+
+!============================================================================
+ subroutine write_field(flabel, fvar, ip1s, ip1_indx, nvk, nlevs, nsecs, ncid)
+   implicit none
+
+   integer, intent(in)  :: nlevs, nvk, ncid
+   integer, dimension(nvk), intent(in) :: ip1s
+   integer, dimension(nvk), intent(in) :: ip1_indx
+   real, dimension(nip, njp, nvk), intent(in), target :: fvar
+   character(len=4),  intent(in) :: flabel
+   real, intent(in) :: nsecs
+
+   ! Diagnostic tracer fields to be split by levels into different labels
+    character(len=4), dimension(6) :: tracer_diags = ['VIXX', 'VMXX', 'VSXX', &
+                                                      'XFXX', 'XKXX', 'XLXX']
+   integer :: njpo2
+   integer :: err, ik, jk, nk
+   real, dimension(ni_g, nj_g) :: outfld, outfld_yin, outfld_yan
+   real, dimension(ni_g, nj_g, nlevs), target :: fvar_g
+   real, dimension(:, :), pointer :: fvar2D
+   real, dimension(nip, njp/2) :: fvar2D_yin, fvar2D_yan
+
+   character(len=4) :: olabl
+   character(len=2) :: zz
+   logical :: split_levels
+
+   integer, external :: ezdefset, ezsint
+
+   if (nlevs < 1) return
+
+   nk = 1
+
+   split_levels = .false.
+   if (any(flabel == tracer_diags)) split_levels = .true.
+   njpo2 = njp / 2
+   do ik = 1, nlevs
+      jk = ip1_indx(ik)
+      fvar2D_yin(1:nip, 1:njpo2) = fvar(1:nip, 1:njpo2, ik)
+      fvar2D_yan(1:nip, 1:njpo2) = fvar(1:nip, (njpo2+1):njp, ik)
+
+      if (regrid_type(1:4) == "ESMF") then
+         ! Do the "operational" full remap and correction
+         call regrid_yg_field_esmf(fvar2D_yin, fvar2D_yan, outfld, ni_g, nj_g)
+      else
+         err = ezdefset(gdgauss, subgridids(1))
+         err = ezsint(outfld_yin, fvar2D_yin)
+         err = ezdefset(gdgauss, subgridids(2))
+         err = ezsint(outfld_yan, fvar2D_yan)
+         outfld = (outfld_yin + outfld_yan) / grid_mask_corr_r4
+      end if
+
+      fvar_g(1:ni_g, 1:nj_g, jk) = outfld(1:ni_g, 1:nj_g)
+   end do
+
+   if (split_levels) then
+      do jk = 1, nlevs
+         write(zz, '(i2.2)') jk
+         olabl = flabel(1:2) // zz
+         fvar2D(1:ni_g, 1:nj_g) => fvar_g(:, :, jk)
+      end do
+   else
+      do jk = 1, nlevs
+         fvar2D(1:ni_g, 1:nj_g) => fvar_g(:, :, jk)
+      end do
+   end if
+   if (write_netcdf_output) then
+      call ncf_write(fvar_g, ni_g, nj_g, nlevs, nsecs, ncid)
+   end if
+
+   return
+ end subroutine write_field
+
+!============================================================================
+ subroutine reorder_keys(F_ip1s, F_ip1_ind, F_nkeys, F_nlevs, nvk, is_mom, is_thermo, is_vwind, &
+                         is_GZ_diag)
+   implicit none
+
+   integer, intent(in) :: F_nkeys, F_nlevs, nvk
+   logical, intent(in) :: is_mom, is_thermo, is_vwind, is_GZ_diag
+   integer, dimension(nvk), intent(in)  :: F_ip1s
+   integer, dimension(nvk), intent(out) :: F_ip1_ind
+
+   character(len=12) :: dummy_S
+   integer :: ip1_kind, k, new_indx, nm
+   real :: zp1
+
+   if (F_nkeys == 1) return
+
+   if (is_mom) then
+      do k = 1, F_nkeys
+         new_indx = findloc(ip1vM, value=F_ip1s(k), dim=1)
+         if (new_indx < 1 .or. F_ip1s(k) == ip1vM_diag) cycle
+         F_ip1_ind(k) = new_indx
+      end do
+   else if (is_thermo) then
+      do k = 1, F_nkeys
+         new_indx = findloc(ip1vT, value=F_ip1s(k), dim=1)
+         if (new_indx < 1 .or. F_ip1s(k) == ip1vT_diag) cycle
+         F_ip1_ind(k) = new_indx
+      end do
+   else if (is_vwind) then
+      do k = 1, F_nkeys
+         new_indx = findloc(ip1vW, value=F_ip1s(k), dim=1)
+         if (new_indx < 1 .or. F_ip1s(k) == ip1vT_diag) cycle
+         F_ip1_ind(k) = new_indx
+      end do
+   else if (is_GZ_diag) then
+      do k = 1, F_nkeys
+         nm = findloc(ip1vM, value=F_ip1s(k), dim=1)
+         if (nm < 1) cycle
+         new_indx = (nm * 2) - 1
+         F_ip1_ind(k) = new_indx
+      end do
+      do k = 1, F_nkeys
+         nm = findloc(ip1vT, value=F_ip1s(k), dim=1)
+         if (nm < 1) cycle
+         new_indx = nm * 2
+         F_ip1_ind(k) = new_indx
+      end do
+   else
+      ip1_kind = 3
+      call convip_plus(F_ip1s(1), zp1, ip1_kind, -1, dummy_S, .false.)
+      if (ip1_kind /= 3) then
+         ! Matching level encodings, or any level type that is not KIND_ARBITRARY return
+         do k = 1, F_nkeys
+            F_ip1_ind(k) = k
+         end do
+      else
+         ! Non-matching level encodings, recorder the keys
+         new_indx = nint(zp1)
+         F_ip1_ind(1) = new_indx
+         do k = 2, F_nkeys
+            call convip_plus(F_ip1s(k), zp1, ip1_kind, -1, dummy_S, .false.)
+            new_indx = nint(zp1)
+            F_ip1_ind(k) = new_indx
+         end do
+      end if
+   end if
+
+   return
+ end subroutine reorder_keys
+
+!============================================================================
+ subroutine calc_glb_uniform_grid_area(lon, lat, area, nx, ny)
+   implicit none
+
+   integer, intent(in)  :: nx, ny
+   real, dimension(nx, ny), intent(in)  :: lat, lon
+   real, dimension(nx, ny), intent(out) :: area
+
+   real, dimension(nx, ny) :: dx
+   real, dimension(ny) :: dy
+   real, parameter :: re = 6371220.0   !Earth radius
+   real, parameter :: rad = 4.0*atan(1.0)/180.0
+   real :: rr, dlon
+   integer :: ii, jj
+
+   rr     = re * rad
+   dlon   = abs(lon(2,1) - lon(1,1)) * rr
+   dx     = dlon * cos(lat(:,:) * rad)    !lat can have variable spacing
+   dy(1)  = abs(lat(1,2)-lat(1,1))*rr
+   do jj = 2, ny-1
+      dy(jj) = abs(lat(1,jj+1) - lat(1,jj-1)) * rr * 0.5
+   end do
+   dy(ny) = abs(lat(1,ny) - lat(1,ny-1))*rr
+   ! cell area function of latitude only
+   do jj = 1, ny
+      do ii = 1, nx
+         area(ii, jj) = dx(ii, jj) * dy(jj)
+      end do
+   end do
+
+   return
+ end subroutine calc_glb_uniform_grid_area
+
+!============================================================================
+ subroutine define_esmf_grid(gridtype, gridname, my_esmf_grid, nx, ny, lons, lats, area, &
+                             lon_bnds, lat_bnds)
+   implicit none
+   integer, parameter :: sp = real32
+   character(*), intent(in) :: gridtype         ! Type ESM grid: either '1peri' or 'noperi'
+   character(*), intent(in) :: gridname          ! Name of the grid in the ESMF object
+   type(ESMF_Grid), intent(out) :: my_esmf_grid   ! ESMF grid object
+   integer, intent(in) :: nx, ny
+   real(sp), intent(in), dimension(nx,ny) :: lons  ! incoming lon at grid center
+   real(sp), intent(in), dimension(nx,ny) :: lats  ! incoming lats at grid center
+   real(sp), intent(in), dimension(nx,ny), optional :: area  ! optional incoming area
+
+   real(sp), intent(in), dimension(nx+1,ny+1) :: lon_bnds  ! lon at grid corners
+   real(sp), intent(in), dimension(nx+1,ny+1) :: lat_bnds  ! lats at grid corners
+   real(ESMF_KIND_R8), pointer :: ptr_grid_mid_lon(:,:) => null()
+   real(ESMF_KIND_R8), pointer :: ptr_grid_mid_lat(:,:) => null()
+   real(ESMF_KIND_R8), pointer :: ptr_grid_corn_lon(:,:) => null()
+   real(ESMF_KIND_R8), pointer :: ptr_grid_corn_lat(:,:) => null()
+   real(ESMF_KIND_R8), pointer :: ptr_grid_area(:,:) => null()
+   integer :: rc, ii, jj
+   integer :: gdims(2)
+
+   gdims = [nx, ny]
+   select case(gridtype)
+       case('noperi')
+           ! Create a non perdioc grid object
+           my_esmf_grid = ESMF_GridCreateNoPeriDim(maxIndex=gdims, &
+                   coordSys=ESMF_COORDSYS_SPH_DEG, name=gridname, &
+                   rc=rc)
+           if (rc /= ESMF_SUCCESS) call ESMF_Finalize(endflag=ESMF_END_ABORT)
+       case('1peri')
+           my_esmf_grid = ESMF_GridCreate1PeriDim(maxIndex=gdims, &
+               coordSys=ESMF_COORDSYS_SPH_DEG, &
+               indexflag=ESMF_INDEX_GLOBAL,    &
+               name=gridname, rc=rc)
+           if (rc /= ESMF_SUCCESS) call ESMF_Finalize(endflag=ESMF_END_ABORT)
+       case Default
+           write(6, *) "define_esmf_grid: gridtype must be one of '1peri' or 'noperi'"
+           stop
+   end select
+   ! Add center and corner coordinate references
+   ! Add grid centers
+
+   ! Add center storage
+   call ESMF_GridAddCoord(my_esmf_grid, staggerloc=ESMF_STAGGERLOC_CENTER, rc=rc)
+   if (rc /= ESMF_SUCCESS) call ESMF_Finalize(endflag=ESMF_END_ABORT)
+   ! Get a pointer array for cell center lons
+   call ESMF_GridGetCoord(my_esmf_grid, coordDim=1, localDE=0, &
+                           staggerloc=ESMF_STAGGERLOC_CENTER, &
+                           farrayPtr=ptr_grid_mid_lon, rc=rc)
+   if (rc /= ESMF_SUCCESS) call ESMF_Finalize(endflag=ESMF_END_ABORT)
+   ptr_grid_mid_lon = real(lons(:,:), kind = ESMF_KIND_R8)
+
+   !Get a pointer array for cell center lat
+   call ESMF_GridGetCoord(my_esmf_grid, coordDim=2, localDE=0, &
+                           staggerloc=ESMF_STAGGERLOC_CENTER, &
+                           farrayPtr=ptr_grid_mid_lat, rc=rc)
+   if (rc /= ESMF_SUCCESS) call ESMF_Finalize(endflag=ESMF_END_ABORT)
+   ptr_grid_mid_lon = real(lats(:,:), kind = ESMF_KIND_R8)
+
+
+   ! Add corner storage
+   call ESMF_GridAddCoord(my_esmf_grid, staggerloc=ESMF_STAGGERLOC_CORNER, rc=rc)
+   if (rc /= ESMF_SUCCESS) call ESMF_Finalize(endflag=ESMF_END_ABORT)
+   !--- Retrieve a pointer to the cell corner lon (dim 1) coordinate values
+   !--- add assign these values using input data
+   call ESMF_GridGetCoord(my_esmf_grid, coordDim=1, localDE=0, &
+                          staggerloc=ESMF_STAGGERLOC_CORNER, &
+                          farrayPtr=ptr_grid_corn_lon, rc=rc)
+   if (rc /= ESMF_SUCCESS) call ESMF_Finalize(endflag=ESMF_END_ABORT)
+   ptr_grid_corn_lon = real(lon_bnds(:,:), kind = ESMF_KIND_R8)
+
+   !--- Retrieve a pointer to the cell corner lat (dim 2) coordinate values
+   !--- add assign these values using data read from the file
+   call ESMF_GridGetCoord(my_esmf_grid, coordDim=2, localDE=0, &
+                           staggerloc=ESMF_STAGGERLOC_CORNER, &
+                           farrayPtr=ptr_grid_corn_lat, rc=rc)
+   if (rc /= ESMF_SUCCESS) call ESMF_Finalize(endflag=ESMF_END_ABORT)
+   ptr_grid_corn_lat = real(lat_bnds(:,:), kind = ESMF_KIND_R8)
+
+   ! Add an area reference, if it was passed
+   if (present(area)) then
+       call ESMF_GridAddItem(my_esmf_grid, itemflag=ESMF_GRIDITEM_AREA, &
+                           staggerloc=ESMF_STAGGERLOC_CENTER, rc=rc)
+       call ESMF_GridGetItem(my_esmf_grid, &
+                               staggerloc=ESMF_STAGGERLOC_CENTER, &
+                               itemflag=ESMF_GRIDITEM_AREA, &
+                               farrayPtr=ptr_grid_area, rc=rc)
+       ptr_grid_area = real(area(:,:), kind = ESMF_KIND_R8)
+   end if
+
+   return
+ end subroutine define_esmf_grid
+
+!============================================================================
+ subroutine define_esmf_field(grid, inarray, field)
+   implicit none
+   type(ESMF_grid), intent(in) :: grid
+   type(ESMF_field), intent(out) :: field
+   real(ESMF_KIND_R4), dimension(:,:), intent(in), optional :: inarray
+   real(ESMF_KIND_R8), pointer :: ptr_esmf_var(:,:) => null()
+   integer rc
+
+   field = ESMF_FieldCreate(grid,              &
+           staggerloc=ESMF_STAGGERLOC_CENTER,  &
+           typekind=ESMF_TYPEKIND_R8,          &
+           rc=rc)
+   if (rc /= ESMF_SUCCESS) call ESMF_Finalize(endflag=ESMF_END_ABORT)
+   if (present(inarray)) then
+       call ESMF_FieldGet(field=field, farrayPtr=ptr_esmf_var, &
+                         rc=rc)
+       if (rc /= ESMF_SUCCESS) call ESMF_Finalize(endflag=ESMF_END_ABORT)
+       ptr_esmf_var(:,:) = real(inarray(:,:), kind=ESMF_KIND_R8)
+   end if
+
+   return
+ end subroutine define_esmf_field
+
+!============================================================================
+ subroutine yyg_esmf_fields_definition(gweights, apply_goddard_correction)
+   implicit none
+
+   real(ESMF_KIND_R4), dimension(nip, njp/2), intent(in) :: gweights ! Goddard weights (same on the Yin and Yang grids)
+   logical, intent(in) :: apply_goddard_correction
+
+   type(ESMF_field) :: fld_gweights_yin, fld_gweights_yan, fld_correction
+   type(ESMF_field) :: fld_srcfrc_yin, fld_srcfrc_yan
+   type(ESMF_field) :: fgu1x1_yan, fgu1x1_yin, fld_dstfrc_yin, fld_dstfrc_yan
+
+   real(ESMF_KIND_R8), dimension(:, :), allocatable :: tmp_correction
+  ! Common pointer and array used for Goddard weighting correction
+   real(ESMF_KIND_R8), dimension(:, :), pointer :: ptr_correction
+   integer :: rc
+
+   ! Yin field
+   call define_esmf_field(esmf_yygrid1, gweights, fld_gweights_yin)
+   call define_esmf_field(esmf_yygrid1, field=fld_fyin)
+   call define_esmf_field(esmf_yygrid1, field=fld_srcfrc_yin)
+
+   ! Yan field
+   call define_esmf_field(esmf_yygrid2, gweights, fld_gweights_yan)
+   call define_esmf_field(esmf_yygrid2, field=fld_fyan)
+   call define_esmf_field(esmf_yygrid2, field=fld_srcfrc_yan)
+
+   ! Yin field on GU_1x1 grid
+   call define_esmf_field(esmf_gu1x1, field=fgu1x1_yin)
+   call define_esmf_field(esmf_gu1x1, field=fld_dstfrc_yin)
+
+   ! Yan field on GU_1x1 grid
+   call define_esmf_field(esmf_gu1x1, field=fgu1x1_yan)
+   call define_esmf_field(esmf_gu1x1, field=fld_dstfrc_yan)
+
+   ! Global field
+   ! Goddard weight correction
+   call define_esmf_field(esmf_gu1x1, field=fld_correction)
+   ! summed Yin+Yan
+   call define_esmf_field(esmf_gu1x1, field=fld_fgu1x1)
+
+   ! Setup routehandles
+   ! Yin to GU_1x1
+   call ESMF_FieldRegridStore(srcField=fld_fyin, &
+                              dstField=fgu1x1_yin, &
+                             ! dstMaskValues=(/0/), &
+                             ! srcMaskValues=(/1/), &
+                              regridmethod=ESMF_REGRIDMETHOD_CONSERVE, &
+                              normType=ESMF_NORMTYPE_FRACAREA, &
+                              unmappedaction=ESMF_UNMAPPEDACTION_IGNORE, &
+                              routeHandle=erh_yin_to_gu1x1,  &
+                              srcfracfield=fld_srcfrc_yin, &
+                              dstfracfield=fld_dstfrc_yin, &
+                              rc=rc)
+
+   if (rc /= ESMF_SUCCESS) call ESMF_Finalize(endflag=ESMF_END_ABORT)
+
+   ! Yan to GU_1x1
+   call ESMF_FieldRegridStore(srcField=fld_fyan, &
+                              dstField=fgu1x1_yan, &
+                            !   srcMaskValues=(/1/), &
+                            !   dstMaskValues=(/0/), &
+                              regridmethod=ESMF_REGRIDMETHOD_CONSERVE, &
+                              normType=ESMF_NORMTYPE_FRACAREA, &
+                              unmappedaction=ESMF_UNMAPPEDACTION_IGNORE, &
+                              routeHandle=erh_yan_to_gu1x1, &
+                              srcfracfield=fld_srcfrc_yan, &
+                              dstfracfield=fld_dstfrc_yan, &
+                              rc=rc)
+   if (rc /= ESMF_SUCCESS) call ESMF_Finalize(endflag=ESMF_END_ABORT)
+
+   ! Define a correction / rescaling of a YG->global remap. This correction term
+   ! is used to rescale the sum of a Yin->global and Yan->global remap (on the global grid).
+   ! The correction is defined on the target grid, and is made up of the
+   ! sum of the Goddard weights, remapped from the Yin and Yang grids.
+   !
+   ! Allocate tmp storage based on the shape on the correction data
+   allocate(tmp_correction(gu1x1_shape(1), gu1x1_shape(2)), stat=rc)
+
+   if (apply_goddard_correction) then
+      ! Get the pointer to the correction data
+      call ESMF_FieldGet(field=fld_correction, farrayPtr=ptr_correction, rc=rc)
+      if (rc /= ESMF_SUCCESS) call ESMF_Finalize(endflag=ESMF_END_ABORT)
+
+      ! Do the Yin regrid
+      call ESMF_FieldRegrid(fld_gweights_yin, fld_correction, &
+                            routeHandle=erh_yin_to_gu1x1, zeroregion=ESMF_REGION_TOTAL,rc=rc)
+      if (rc /= ESMF_SUCCESS) call ESMF_Finalize(endflag=ESMF_END_ABORT)
+      call ESMF_FieldGet(field=fld_correction, farrayPtr=ptr_correction, rc=rc)
+      if (rc /= ESMF_SUCCESS) call ESMF_Finalize(endflag=ESMF_END_ABORT)
+      tmp_correction(:,:) = ptr_correction(:,:)
+
+      ! Do the Yan regrid
+      call ESMF_FieldRegrid(fld_gweights_yan, fld_correction, &
+                            routeHandle=erh_yan_to_gu1x1, zeroregion=ESMF_REGION_TOTAL,rc=rc)
+      if (rc /= ESMF_SUCCESS) call ESMF_Finalize(endflag=ESMF_END_ABORT)
+      call ESMF_FieldGet(field=fld_correction, farrayPtr=ptr_correction, rc=rc)
+      if (rc /= ESMF_SUCCESS) call ESMF_Finalize(endflag=ESMF_END_ABORT)
+
+      ! Sum corrections on the global grid. This is what is ultimately returned for later use in the correction field.
+      ptr_correction(:,:) =  ptr_correction(:,:) + tmp_correction(:,:)
+      grid_mask_corr(:, :) = ptr_correction(:,:)
+   else
+      grid_mask_corr(:, :) = 1.0d0
+   end if
+
+   deallocate(tmp_correction)
+   return
+ end subroutine yyg_esmf_fields_definition
+
+!============================================================================
+ subroutine regrid_yg_field_esmf(inarray_yin, inarray_yan, out_array, nig, njg)
+   ! Produce a corrected global field, remapped from Yin and Yang input fields to outfield, and corrected
+   ! with a correction defined by "yg_remap_correction" (remapped Goddard weights)
+   ! The result of this routine is a valid field on the global uniform grid.
+   implicit none
+   integer, intent(in) :: nig, njg
+   real(ESMF_KIND_R4), dimension(nip,njp/2), intent(in)  :: inarray_yan, inarray_yin
+   real(ESMF_KIND_R4), dimension(nig,njg), intent(out) :: out_array
+
+   real(ESMF_KIND_R8), dimension(:,:), pointer :: ptr_esmf_var_yan => null()
+   real(ESMF_KIND_R8), dimension(:,:), pointer :: ptr_esmf_var_yin => null()
+   real(ESMF_KIND_R8), dimension(:,:), pointer :: ptr_outfield
+   real(ESMF_KIND_R8), dimension(nig, njg) :: tmp_outfield
+   integer :: rc
+
+   ! Get the pointer to the input data
+   call ESMF_FieldGet(field=fld_fyin, farrayPtr=ptr_esmf_var_yin, rc=rc)
+   if (rc /= ESMF_SUCCESS) call ESMF_Finalize(endflag=ESMF_END_ABORT)
+   ptr_esmf_var_yin(:,:) = real(inarray_yin(:,:), kind=ESMF_KIND_R8)
+
+   call ESMF_FieldGet(field=fld_fyan, farrayPtr=ptr_esmf_var_yan, rc=rc)
+   if (rc /= ESMF_SUCCESS) call ESMF_Finalize(endflag=ESMF_END_ABORT)
+   ptr_esmf_var_yan(:,:) = real(inarray_yan(:,:), kind=ESMF_KIND_R8)
+
+   ! Remap Yin to global and capture result
+   call ESMF_FieldRegrid(fld_fyin, fld_fgu1x1, &
+                         routeHandle=erh_yin_to_gu1x1, zeroregion=ESMF_REGION_TOTAL,rc=rc)
+   if (rc /= ESMF_SUCCESS) call ESMF_Finalize(endflag=ESMF_END_ABORT)
+   call ESMF_FieldGet(field=fld_fgu1x1, farrayPtr=ptr_outfield, rc=rc)
+   if (rc /= ESMF_SUCCESS) call ESMF_Finalize(endflag=ESMF_END_ABORT)
+   tmp_outfield(:,:) = ptr_outfield(:,:)   ! Store this result, as the pointer will get overwritten below.
+
+   ! Remap Yan to global
+   call ESMF_FieldRegrid(fld_fyan, fld_fgu1x1, &
+                         routeHandle=erh_yan_to_gu1x1, zeroregion=ESMF_REGION_TOTAL,rc=rc)
+   if (rc /= ESMF_SUCCESS) call ESMF_Finalize(endflag=ESMF_END_ABORT)
+   call ESMF_FieldGet(field=fld_fgu1x1, farrayPtr=ptr_outfield, rc=rc)
+   if (rc /= ESMF_SUCCESS) call ESMF_Finalize(endflag=ESMF_END_ABORT)
+
+   ! Sum the result from both regrids, and apply the correction
+   ptr_outfield(:,:) = (ptr_outfield(:,:) + tmp_outfield(:,:)) / grid_mask_corr(:,:)
+
+   out_array(:, :) = real(ptr_outfield(:,:), kind=ESMF_KIND_R4)
+
+   return
+ end subroutine regrid_yg_field_esmf
+
+
+ end module regrid_canamg_mod

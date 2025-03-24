@@ -6,8 +6,8 @@ set -x
 
 # Check necessary arguments/environment
 #---------------------------------------
-[[ -e oxidants_inputs ]]            && { >&2 echo "oxidants_inputs must be defined!"; exit 1; }
-[[ -e ipemi_inputs ]]               && { >&2 echo "ipemi_inputs must exist!"; exit 1; }
+[[ -e oxidants_inputs ]]            || { >&2 echo "oxidants_inputs must be defined!"; exit 1; }
+[[ -e ipemi_inputs ]]               || { >&2 echo "ipemi_inputs must exist!"; exit 1; }
 [[ -z "$job_start_year" ]]          && { >&2 echo "job_start_year must be defined!"; exit 1; }
 command -v r.date >/dev/null 2>&1   || { >&2 echo "r.date must be on your PATH!"; exit 1; }
 command -v editfst >/dev/null 2>&1  || { >&2 echo "editfst must be on your PATH!"; exit 1; }

@@ -38,11 +38,6 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
   use tracers_defs_mod,  only : qmin, tr_monot
   use times_mod,         only : phys_kount => kount
   use tileinfo_mod,      only : iowat, iosic
-  use cosp_defs,         only : allocate_cosp_acc_arrays, allocate_cosp_swath_acc_arrays, &
-                                deallocate_cosp_acc_arrays, deallocate_cosp_swath_acc_arrays, &
-                                nceres, misr_n_cth, &
-                                a_nummodistaubins, a_nummodispressurebins, &
-                                a_nummodisreffliqbins, a_nummodisrefficebins
   use phys_arrays_constructor_mod, only : phys_arrays_constructor
   use chem_params_mod,   only : ihyfrc, ihymrg
 
@@ -250,18 +245,6 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
         end do
      end do
   end do
-  !
-  !     * setup for cosp.
-  !
-  if (phys_diag%switch_cosp_diag) then
-     call allocate_cosp_acc_arrays(ni, nk - 1, nxloc,  &
-                                   nceres, misr_n_cth, &
-                                   a_nummodistaubins, &
-                                   a_nummodispressurebins, &
-                                   a_nummodisreffliqbins, &
-                                   a_nummodisrefficebins)
-      call allocate_cosp_swath_acc_arrays(ni, nk - 1, nxloc, nceres)
-  end if
   !
   !     * initial preparation.
   !
@@ -473,11 +456,6 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
         indx = indx + ni
      end do
      deallocate(phys_arrays%xlmrot)
-  end if
-
-  if (phys_diag%switch_cosp_diag) then
-     call deallocate_cosp_acc_arrays()
-     call deallocate_cosp_swath_acc_arrays()
   end if
 
   return

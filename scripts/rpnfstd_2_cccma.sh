@@ -373,6 +373,15 @@ function daily_convert {
           mv tempo OMEG
         fi
 
+        ### sort COSP variables monotonically then insert COSP levels
+        for var in CLPP CLPM CLCP CLCM CIPP CIPM; do
+         if [[ -f $var ]]; then
+            sortlev $var ${var}.lev
+            cosplev ${var}.lev ${var}
+            rm -f ${var}.lev
+          fi
+        done
+
         # Avoid doubly-listing fields in the data description superlabel
         for var in ${desc_vars[@]} LA LO; do
            if [[ -f $var ]] ; then

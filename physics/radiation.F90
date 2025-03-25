@@ -691,6 +691,7 @@
                              emisrox, & ! surface emissivity
                              radj, & ! latitude in radians
                              dlonrow, & ! longitide in degrees
+                             pa, &      ! physics arrays
                              iceres, & ! flag that gridbox under swath
                              llidar, & ! lidar vertical grid
                              lradar, & ! radar vertical grid

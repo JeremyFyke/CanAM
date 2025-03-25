@@ -1401,7 +1401,7 @@
         !
         smixrol(il,jk) = 0.0
         srefrol(il,jk) = 0.0
-        if (zsnft(il) > zepclc) then
+        if (zsnft(il) > zepclc .AND. (zsfln(il) > 0.0)) then
           zsflnl = zsfln(il)/zsnft(il)
           zxsp1 = (1./zrho0) * (zsflnl/3.23) ** (1./1.17)
           if (zxsp1 >= zsec) then ! do i need this check?

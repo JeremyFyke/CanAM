@@ -31,11 +31,11 @@ contains
    !/@*
    function gesdictadd(varname, outname, inname, sername, vardesc, &
         shape, dynini, stagg, fmul, nmosaic, vmin, vmax, &
-        wload, hzd, monot, massc, flags, &
+        wload, hzd, monot, massc, intp_S, flags, &
         busidx, ni ,nk, memgap) result(F_istat)
       implicit none
       integer :: F_istat
-      character(len=*), intent(in) :: varname, outname, inname, sername, vardesc, shape, flags(:)
+      character(len=*), intent(in) :: varname, outname, inname, sername, vardesc, intp_S, shape, flags(:)
       integer,          intent(in) :: dynini, stagg, fmul, nmosaic, wload, hzd, monot, massc, busidx, ni ,nk, memgap
       real :: vmin, vmax
       !*@/
@@ -91,6 +91,7 @@ contains
       pbuslist(busidx)%meta(idxb)%hzd = (hzd > 0)
       pbuslist(busidx)%meta(idxb)%monot = monot
       pbuslist(busidx)%meta(idxb)%massc = massc
+      pbuslist(busidx)%meta(idxb)%intp  = intp_S
       pbuslist(busidx)%meta(idxb)%vmin = vmin
       pbuslist(busidx)%meta(idxb)%vmax = vmax
 
@@ -201,6 +202,7 @@ subroutine gesdict(ni, nk, lindex, lachaine)
    !         HZD= ;       ===> Horizontal diffusion (default=0)
    !       MASSC= ;       ===> mass conserv (default=0)
    !       MONOT= ;       ===> monotone interpolation (default=1)
+   !       INTP=  ;       ===> interpolation method (default="TRICUB")
    !       FLAGS= ;       ===> list of keywords '+' separated
    !*@/
 #include <rmnlib_basics.hf>
@@ -215,6 +217,7 @@ subroutine gesdict(ni, nk, lindex, lachaine)
    character(len=4) ::   outname,inname,sername
    character(len=3) ::   shape
    character(len=7) ::   struc
+   character(len=9) ::   intp_S
    character(len=PHY_NAMELEN) ::  varname, flags(PHY_MAXFLAGS)
    character(len=256) :: vdescrp
    character(len=256) :: vardesc
@@ -236,7 +239,7 @@ subroutine gesdict(ni, nk, lindex, lachaine)
    call low2up(lachaine,string)
    istat = splitst4(varname, outname, inname, sername, &
         vdescrp, struc, shape, nmosaic, fmul, bus, dynini,&
-        stagg, vmin, vmax, wload, hzd, monot, massc, flags, string)
+        stagg, vmin, vmax, wload, hzd, monot, massc, intp_S, flags, string)
    if (.not.RMN_IS_OK(istat)) then
       call physeterror('gesdict', 'Invalid gesdict string: '//trim(string))
       return
@@ -262,7 +265,7 @@ subroutine gesdict(ni, nk, lindex, lachaine)
    lindex = gesdictadd( &
         varname, outname, inname, sername, &
         vardesc, shape, dynini, stagg, fmul, nmosaic, vmin, vmax, &
-        wload, hzd, monot, massc, flags, &
+        wload, hzd, monot, massc, intp_S, flags, &
         busidx, ni, nk, memgap)
    if (.not.RMN_IS_OK(lindex)) then
       call physeterror('gesdict', 'Problem getting lindex')

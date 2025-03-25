@@ -21,7 +21,7 @@ module phymem
    integer, parameter, public :: PHY_MAXVARS = 1200  !# max nb vr per bus (need at least double for all 4: phyvar has ~900 entries
    integer, parameter, public :: PHY_NAMELEN  = 32
    integer, parameter, public :: PHY_DESCLEN  = 256
-   integer, parameter, public :: PHY_MAXFLAGS = 16
+   integer, parameter, public :: PHY_MAXFLAGS = 17
    
    integer, parameter, public :: PHY_STAG_SFC = 0
    integer, parameter, public :: PHY_STAG_MOM = 0
@@ -64,6 +64,7 @@ module phymem
       integer :: massc   !# tracer attribute: 1 = use mass conservation in adv, 0 otherwise
       real    :: vmin    !# applied minvalue for the field
       real    :: vmax    !# applied maxvalue for the field
+      character(len=9) :: intp    !# tracer attribute: advection interpolation method
 
       character(len=PHY_NAMELEN) :: bus    !# name of the bus containing the field 
       character(len=PHY_NAMELEN) :: vname  !# var name (in code name)

@@ -154,6 +154,9 @@ EOF
         ( rebuild_output_step $gem_date_string $stamp $(pwd)/GEM_OUTPUT $(pwd)/GEM_OUTPUT_REBUILT ) > "proc${process_num}_${gem_date_string}_${stamp}.log" 2>&1 &
         pids[$process_num]=$! # this defines a map between process number and pid
 
+        # make doubly sure we have the process limit in place so we don't thrash the file system
+        is_defined $max_procs   || { >&2 echo "$script_name: max_procs must be defined!"; exit 1;}
+
         # avoid launching more tasks than cpus
         if (( process_num % max_procs == 0 )) || (( process_num == num_stamps )); then
             echo "Waiting for rebuild tasks $proc_chunk_start - $process_num"

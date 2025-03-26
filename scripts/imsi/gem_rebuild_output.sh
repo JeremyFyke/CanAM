@@ -6,6 +6,7 @@
 #       - dates don't cross year boundaries (we should remove this assumption later)
 set -e
 script_name="gem-rebuild-output.sh"
+is_defined $nprocs_rebuild_agcm_tiles   || { >&2 echo "$script_name: nprocs_rebuild_agcm_tiles must be defined!"; exit 1;}
 
 file_prefix=$uxxx
 

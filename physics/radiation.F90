@@ -656,7 +656,7 @@
                  nstrm_s, phys_options%switch_rt_column_sample             )
     !
     if (phys_diag%switch_cosp_diag) then
-      savecosp = 1./real(israd/iscosp)
+      savecosp = 0.5*saverad !1./real(israd/iscosp)
       iceres(il1:il2) = 1
       iswath          = 0
       if (lscosp) then

@@ -114,14 +114,14 @@ npg="    2"; ncx="    2"; ncy="    2";
 pam_opt=${pam:-.false.}
 canesm_diag_decks="delmodinfo.sh gpintstat2.sh gsstats7.sh xstats5.sh"
 if [[ "${CANAM_mode}" = "RCM" ]] ; then
-  canesm_diag_decks="${canesm_diag_decks} daily_cordex.sh hourly_cordex.sh"
+  canesm_diag_decks="delmodinfo.sh gpintstat2.sh gsstats7.sh xstats5.sh daily_cordex.sh hourly_cordex.sh"
 else
   canesm_diag_decks="${canesm_diag_decks} xtrachem.sh xtraconv2.sh"
   if [[ "${pam_opt}" = ".false." ]] ; then
      canesm_diag_decks="${canesm_diag_decks} xtradust_bulk.sh"
   fi
 fi
-canesm_diag_decks="${canesm_diag_decks} cleanall.sh" 
+canesm_diag_decks="${canesm_diag_decks} cleanall.sh"
 ${TASK_BIN}/merge_diag_scripts -f -l ${CANDIAG_SCRIPT_PATH} -o ${TASK_BIN}/merged_diag_deck.sh $canesm_diag_decks
 chmod +x ${TASK_BIN}/merged_diag_deck.sh
 #

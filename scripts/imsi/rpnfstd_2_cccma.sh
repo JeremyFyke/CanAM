@@ -16,13 +16,13 @@ is_defined $isgg                || { >&2 echo "isgg must be defined!"; exit 1; }
 is_defined $isbeg               || { >&2 echo "isbeg must be defined!"; exit 1; }
 is_defined $israd               || { >&2 echo "israd must be defined!"; exit 1; }
 is_defined $issp                || { >&2 echo "issp must be defined!"; exit 1; }
-is_defined $GEM_TICTAC_FILE     || { >&2 echo "GEM_TICTAC_FILE must be defined!"; exit 1; }
 is_defined $uxxx                || { >&2 echo "uxxx (model file prefix) must be defined!"; exit 1; }
 is_on_path access               || { >&2 echo "access must be on your PATH!"; exit 1; }
 is_on_path r.fstliste           || { >&2 echo "r.fstliste must be on your PATH!"; exit 1; }
-is_on_path editfst              || { >&2 echo "editfst must be on your PATH!"; exit 1; }
 is_on_path pgsm                 || { >&2 echo "pgsm must be on your PATH!"; exit 1; }
 is_on_path r.diag               || { >&2 echo "r.diag must be on your PATH!"; exit 1; }
+is_on_path yyencode             || { >&2 echo "yyencode must be on your PATH!"; exit 1; }
+is_on_path yydecode             || { >&2 echo "yydecode must be on your PATH!"; exit 1; }
 is_on_path sortlab              || { >&2 echo "sortlab must be on your PATH!"; exit 1; }
 is_on_path spltall              || { >&2 echo "spltall must be on your PATH!"; exit 1; }
 is_on_path ccc                  || { >&2 echo "ccc must be on your PATH!"; exit 1; }
@@ -44,61 +44,126 @@ FORT_BLOCKSIZE=1048576 ; export FORT_BLOCKSIZE
 export OMP_STACKSIZE=2G
 export AWK=awk
 
-function rotate_wind {
+function rotate_wind_on_rcm {
   ### rotate uu vv; su sv; ufs vfs and oufs ovfs from tic/tac wind to lon/lat wind, if they exist
   set -x
 
   infile=$1
   outfile=$2
-  
+
   export BIG_TMPDIR=$(pwd)
-  
+
   wind=""
   for var in uu vv su sv ufs vfs oufs ovfs suu svv suum svvm; do
     cvar=$(printf "%-4s" ${var^^})
     [[ $(r.fstliste -izfst $infile -nomvar "${cvar}" -col 1) ]] && wind="$wind $var"
   done
 
+  rm -f $wind
+  if [[ -n "$wind" ]]; then
+    r.diag select $infile $wind -name $wind
+    r.diag enleve $infile cccWindTmp -name $wind
+  fi
+
+  rm -f *.rot
+  for ux in uu suu suum ; do
+    ### rotate 3D vectors
+    if [[ -e ${ux} ]]; then
+      vx=${ux/uu/vv}
+      ### sort ux and vx
+      rm -f u1 v1
+      r.diag fsttri -s ${ux} -d u1 -ip1 1
+      r.diag fsttri -s ${vx} -d v1 -ip1 1
+      ### rotate sorted ux and vx
+      r.diag ggvecz u1 v1 ${ux}.rot ${vx}.rot
+      rm -f u1 v1 ${ux} ${vx}
+    fi
+  done
+
+  for ux in su ufs oufs; do
+    ### rotate 2D vectors
+    vx=${ux/u/v}
+    if [[ -e ${ux} ]]; then
+      r.diag ggvecz ${ux} ${vx} ${ux}.rot ${vx}.rot
+      rm -f ${ux} ${vx}
+    fi
+  done
+
+  if [[ -n "$wind" ]]; then
+    r.diag joinup $outfile cccWindTmp *.rot
+  else
+    cp $infile $outfile
+  fi
+  
   rm -f $wind *.rot
-  r.diag select $infile $wind -name $wind
-  r.diag enleve $infile cccWindTmp -name $wind
 
-  if [[ -e uu ]]; then
-    ### sort uu and vv
-    rm -f u1 v1
-    r.diag fsttri -s uu -d u1 -ip1 1
-    r.diag fsttri -s vv -d v1 -ip1 1
-    ### rotate sorted uu and vv
-    r.diag ggvecz u1 v1 uu.rot vv.rot
-    rm -f u1 v1
+}
+
+function rotate_wind_on_yy {
+  ### rotate uu vv; su sv; ufs vfs and oufs ovfs from tic/tac wind to lon/lat wind, if they exist
+  set -x
+
+  infile=$1
+  outfile=$2
+
+  export BIG_TMPDIR=$(pwd)
+
+  wind=""
+  for var in uu vv su sv ufs vfs oufs ovfs suu svv suum svvm; do
+    cvar=$(printf "%-4s" ${var^^})
+    [[ $(r.fstliste -izfst $infile -nomvar "${cvar}" -col 1) ]] && wind="$wind $var"
+  done
+
+  rm -f $wind
+  if [[ -n "$wind" ]]; then
+     r.diag select $infile $wind -name $wind
+     r.diag enleve $infile cccWindTmp -name $wind
   fi
 
-  if [[ -e suu ]]; then
-    ### sort suu and svv
-    rm -f u1 v1
-    r.diag fsttri -s suu -d u1 -ip1 1
-    r.diag fsttri -s svv -d v1 -ip1 1
-    ### rotate sorted uu and vv
-    r.diag ggvecz u1 v1 suu.rot svv.rot
-    rm -f u1 v1
+  for var in $wind; do
+    rm -f ${var}_yin ${var}_yan
+    yydecode -i $var -yin ${var}_yin -yan ${var}_yan
+  done
+
+  rm -f *.rot
+  for grd in yin yan; do
+    for ux in uu suu suum ; do
+      ### rotate 3D vectors
+      if [[ -e ${ux}_${grd} ]]; then
+        vx=${ux/uu/vv}
+        ### sort ux and vx
+        rm -f u1 v1
+        r.diag fsttri -s ${ux}_${grd} -d u1 -ip1 1
+        r.diag fsttri -s ${vx}_${grd} -d v1 -ip1 1
+        ### rotate sorted ux and vx
+        r.diag ggvecz u1 v1 ${ux}_${grd}.rot ${vx}_${grd}.rot
+        rm -f u1 v1 ${ux}_${grd} ${vx}_${grd}
+      fi
+    done
+
+    for ux in su ufs oufs; do
+      ### rotate 2D vectors
+      vx=${ux/u/v}
+      if [[ -e ${ux}_${grd} ]]; then
+        r.diag ggvecz ${ux}_${grd} ${vx}_${grd} ${ux}_${grd}.rot ${vx}_${grd}.rot
+        rm -f ${ux}_${grd} ${vx}_${grd}
+      fi
+    done
+  done
+
+  for var in $wind; do
+    yyencode -o ${var}.rot -yin ${var}_yin.rot -yan ${var}_yan.rot
+    rm -f ${var}_yin.rot ${var}_yan.rot
+  done
+
+  # Check if there any files to join.  If there is join then
+  # if not just copy the input file.
+  if [[ -n "$wind" ]]; then
+    r.diag joinup $outfile cccWindTmp *.rot
+  else
+    cp $infile $outfile
   fi
 
-  if [[ -e suum ]]; then
-    ### sort suum and svvm
-    rm -f u1 v1
-    r.diag fsttri -s suum -d u1 -ip1 1
-    r.diag fsttri -s svvm -d v1 -ip1 1
-    ### rotate sorted uu and vv
-    r.diag ggvecz u1 v1 suum.rot svvm.rot
-    rm -f u1 v1
-  fi
-
-  ### rotate surface vectors
-  [[ -e su   ]] && r.diag ggvecz   su   sv   su.rot   sv.rot
-  [[ -e ufs  ]] && r.diag ggvecz  ufs  vfs  ufs.rot  vfs.rot
-  [[ -e oufs ]] && r.diag ggvecz oufs ovfs oufs.rot ovfs.rot
-
-  r.diag joinup $outfile cccWindTmp *.rot 
   rm -f $wind *.rot
 }
 
@@ -140,8 +205,8 @@ function daily_convert {
      file_out_stop=$(( (day-day0+1) * 24 ))
   else
      #special case, only for the initial hour to obtain grid description fields
-     file_out_start=${outfreq}
-     file_out_stop=${outfreq}
+     file_out_start=0
+     file_out_stop=0
   fi
   echo file_out_start=$file_out_start file_out_stop=$file_out_stop
 
@@ -151,79 +216,44 @@ function daily_convert {
      rm -f ccctmp* griddesc.tmp
 
      if [[ $modgrid == U ]] ; then #|| ${file_out_suffix} == ${runlength} ]]; then
-        # for GYY output on U grid, interpolate data to target GU/GG grid
-        if [[ $modgrid == U ]] ; then
-          # Create a copy of the tictac on target grid here
-          cp ${GEM_TICTAC_FILE} ${modfile}
-          chmod +rw ${modfile}
-          read -r ip1 ip2 ip3 <<<$(r.fstliste -izfst ${modfile} -nomvar ">>" -col 3-5)
-          # else; in case of last step in a RCM run, the dynamical fields output
-          #       are expected to be on the larger model grid (as opposed to the 'core' physics grid).
-          #       Therefore, interpolate all the model output fields at this step to the physics grid
-        else
-          read -r ip1 ip2 ip3<<<$(r.fstliste -izfst ${workdir}/gem_output/${modfile} -nomvar "SICN" -col 15-17)
-          editfst -s ${workdir}/gem_output/${modfile} -d ${modfile} <<EOF
-   desire(-1,[">>","^^","!!"],-1,-1,$ip1,$ip2)
-   end
-EOF
-        fi
+       # Rotate wind fields to true East/North
+       ln -s ${workdir}/gem_output/${modfile} ${modfile}
+       rotate_wind_on_yy ${modfile} ccctmp
 
-        echo "
-      sortie(STD,4000,R)
-      setintx($setintx)
-      grille(TAPE2,$ip1,$ip2,$ip3)
-      heure(TOUT)
-      compac=origin
-      champ(TOUT)
-      champ('USMK',TOUT)
-      champ('VSXX',TOUT)
-      champ('UV',TOUT)  " > p1.dir
-
-        pgsm -iment ${workdir}/gem_output/${modfile} -ozsrt ${modfile} -i p1.dir
-        rm -f liste p1.dir
-
+       # interpolate data form GY grid to target GU/GG grid
+       GRILLE="(LATLON,361,180,-89.5,0.0,1.0,1.0)"
+       echo "sortie(STD,4000,R)  "  > pgsmdir
+       echo "heure(TOUT)         " >> pgsmdir
+       echo "compac=origin       " >> pgsmdir
+       echo "grille${GRILLE}     " >> pgsmdir
+       echo "setintx(lineair)    " >> pgsmdir
+       echo "champ(TOUT)         " >> pgsmdir
+       echo "champ('USMK',TOUT)  " >> pgsmdir
+       echo "champ('VSXX',TOUT)  " >> pgsmdir
+       echo "champ('UV',TOUT)    " >> pgsmdir
+       pgsm -iment ccctmp -ozsrt ccctmp0 -i pgsmdir
      else
-        ln -s ${workdir}/gem_output/${modfile} ${modfile}
+       # Rotate wind fields to true East/North
+       ln -s ${workdir}/gem_output/${modfile} ${modfile}
+       rotate_wind_on_rcm ${modfile} ccctmp0
      fi
-
-     if [[ ${file_out_suffix} -eq ${file_out_start} ]]; then
-        read -r lonsl nlat <<<$(r.fstliste -izfst ${modfile} -nomvar "SICN" -col 6-7)
-        read -r ig1 ig2 <<<$(r.fstliste -izfst ${modfile} -nomvar "SICN" -col 15-16)
-        # Obtain the tictac info for the grid description super-label
-        if [[ $day -eq 0 ]] ; then
-           rm -f zticztac.fst
-           editfst -s ${modfile} -d zticztac.fst <<EOF
-   desire(-1,">>",-1,-1,$ig1,$ig2)
-   zap('A',"ZTIC")
-   stdcopi(-1)
-   desire(-1,"^^",-1,-1,$ig1,$ig2)
-   zap('A',"ZTAC")
-   stdcopi(-1)
-   end
-EOF
-           #Disable the next line for now, it crashes r.diag's convert...
-           #editfst -s zticztac.fst -d ${modfile} -i 0
-        fi
-     fi
+     read -r lonsl nlat <<<$(r.fstliste -izfst ccctmp0 -nomvar "FLND" -col 6-7)
 
      ### convert data from rpn format into ccc format
      # remove ES from rpn file to avoid conflict with SHUM(HU), which will be converted into ES in ccc format
-     [[ -z $(r.fstliste -izfst $modfile -nomvar "ES") ]] && mv $modfile ccctmp || r.diag enleve $modfile ./ccctmp -name es
-
-     # Rotate wind fields to true East/North
-     rotate_wind ccctmp ccctmp0
+     r.diag enleve ccctmp0 ./ccctmp1 -name es
 
      # convert SHUM into ES. Don't forget to set moist=Q in ccc diag package
-     r.diag convert -opktyp PK92 -es SHUM -pmslmb -rpn ccctmp0 -ccrn ./ccctmp1
+     r.diag convert -opktyp PK92 -es SHUM -pmslmb -rpn ccctmp1 -ccrn ./ccctmp2
 
      # remove tictactoe
-     sortlab ccctmp1 ccctmp2
+     sortlab ccctmp2 ccctmp3
 
      # split all variables by name
-     spltall ccctmp2
+     spltall ccctmp3
 
      ### Create mask/soil parameters to go into data description
-     desc_vars=(MASK DZG PORG FLND FLKU FLKR ZLAT ZLON ZTIC ZTAC)
+     desc_vars=(MASK DPTH DZG PORG FLND FLKU FLKR ZLAT ZLON ZTIC ZTAC)
      if [[ ${day} -eq 0 ]]; then
         if [[ $modgrid == Z && -f LO ]]; then
           echo "C*  NEWNAM ZLON"|ccc newnam LO ZLON
@@ -244,6 +274,32 @@ EOF
               mv sorted_${var} $var
             fi
         done
+
+        # Create the invariant TRIN and PARM records needed for (some) CanDIAG scripts
+        # get israd (steps of output frequency of accumulated variables)
+        israd=$((israd/delt))
+        # get isgg and isbeg (unit in steps)
+        isgg=$((isgg/delt))
+        isbeg=$((isbeg/delt))
+        rm -f dummy parm.*
+        echo " +PARM                                         "   > parm.txt
+        echo "    nlat=${nlat}                               "  >> parm.txt
+        echo "    lonsl=$(( lonsl - 1 ))                     "  >> parm.txt
+        echo "    ilev=${ilev}                               "  >> parm.txt
+        echo "    levs=$(( ilev + 1 ))                       "  >> parm.txt
+        echo "    delt=${delt}                               "  >> parm.txt
+        echo "    isgg=${isgg}                               "  >> parm.txt
+        echo "    isbeg=${isbeg}                             "  >> parm.txt
+        echo "    israd=${israd}                             "  >> parm.txt
+        txt2bin parm.txt PARM output=PARM_out
+        rm -f parm.txt PARM_out
+
+        # access tracers_info and convert to binary
+        echo " +TRIN" > txt2bin_tr.in
+        cat TRACERS_INFO >> txt2bin_tr.in
+        txt2bin txt2bin_tr.in TRIN output=TRINFO_out
+        rm -f TRINFO_out txt2bin_tr.in
+
         return 0
      fi
 
@@ -266,12 +322,12 @@ EOF
      else
         if [[ $modgrid == Z ]]; then
           ### for RCM dynamic variables, strip 2 points on each side
-          nlon=$(ggstat PHIS|grep GRID|head -1|awk '{print $6}')
-          nlat=$(ggstat PHIS|grep GRID|head -1|awk '{print $7}')
+          nlon=$(ggstat PMSL|grep GRID|head -1|awk '{print $6}')
+          nlat=$(ggstat PMSL|grep GRID|head -1|awk '{print $7}')
 
           nlon=$(echo $nlon |awk '{printf "%5d",$1-2}')
           nlat=$(echo $nlat |awk '{printf "%5d",$1-2}')
-          for var in PX PHIS LNSP PMSL U V TEMP ES PHI RHUM OMEG SSA SSC DUA DUC DMS SO2 SO4 BCO BCY OCO OCY CO2 SUUM SVVM STTM SQQM SUU SVV STT SQQ; do
+          for var in PX LNSP PMSL U V TEMP ES PHI RHUM OMEG SSA SSC DUA DUC DMS SO2 SO4 BCO BCY OCO OCY CO2 SUUM SVVM STTM SQQM SUU SVV STT SQQ; do
             if [[ -s $var ]]; then
               echo "C*WINDOW      3${nlon}    3${nlat}"| ccc window ${var} tempo; mv tempo $var
             fi
@@ -315,7 +371,8 @@ EOF
         for var in ${desc_vars[@]} LA LO; do
            if [[ -f $var ]] ; then
               rm -f $var
-              sed -i '/'$var'/d' .VARTABLE
+              var4=$(printf "%4s" $var)  # 4-character with leading space
+              sed -i '/'"${var4}"'/d' .VARTABLE
            fi
         done
 
@@ -350,45 +407,14 @@ EOF
           rm -f $var sorted_${var}
         done < .VARTABLE
 
-      # put data description at the begining of each gs file
+      # Put data description (invariant data with TRIN and PARM records) at the begining of each gs file
         if [[ ${file_out_suffix} -eq ${file_out_start} && ${is_the_1st_day} -eq 1 ]]; then
 
-          # Reset output intervals in units of model time-step
-          # get israd (steps of output frequency of accumulated variables)
-          israd=$((israd/delt))
-          # get isgg and isbeg (unit in steps)
-          isgg=$((isgg/delt))
-          isbeg=$((isbeg/delt))
-          rm -f dummy parm.*
-          echo " +PARM                                         "   > parm.txt
-          #echo "    gem_settings.nml/outcfg.out                "  >> parm.txt
-          #cat ${TASK_INPUT}/gem_settings                          >> parm.txt
-          #cat ${SEQ_EXP_HOME}/config/${SEQ_CURRENT_CONTAINER}.cfg >> parm.txt
-          #cat ${TASK_INPUT}/outcfg                                >> parm.txt
-          echo "    nlat=${nlat}                               "  >> parm.txt
-          echo "    lonsl=$(( lonsl - 1 ))                     "  >> parm.txt
-          echo "    ilev=${ilev}                               "  >> parm.txt
-          echo "    levs=$(( ilev + 1 ))                       "  >> parm.txt
-          echo "    delt=${delt}                               "  >> parm.txt
-          echo "    isgg=${isgg}                               "  >> parm.txt
-          echo "    isbeg=${isbeg}                             "  >> parm.txt
-          echo "    israd=${israd}                             "  >> parm.txt
-          txt2bin parm.txt PARM output=PARM_out
-          rm -f parm.txt PARM_out
-
-          # access tracers_info and convert to binary
-          echo " +TRIN" > txt2bin_tr.in
-          cat TRACERS_INFO >> txt2bin_tr.in
-          txt2bin txt2bin_tr.in TRIN output=TRINFO_out
-          rm -f TRINFO_out txt2bin_tr.in
-
-          # Add directory containing TRIN and PAR records, and other invariant data description records
-          for var in ${desc_vars[@]} ; do
+          for var in ${desc_vars[@]} TRIN PARM ; do
             if [[ -f ${workdir}/daily_convert_000/$var ]] ; then
               cp ${workdir}/daily_convert_000/$var $gsday
             fi
           done
-          cp TRIN PARM $gsday
         fi
 
      fi
@@ -410,7 +436,7 @@ function monthly_gsdir {
   for dd in $(seq ${firstday} ${lastday}); do
     day=$(printf "%03d" ${dd})
     cd ${workdir}/daily_convert_${day}/gs${day}
-    for var in [[:upper:]]*; do
+    for var in `ls -1 [[:upper:]]* {1..9}*`; do
       cat ${var} >> ${workdir}/${gsdir}/${var}
     done
   done
@@ -532,6 +558,7 @@ for n in $(seq ${num_model_chunks_per_post_proc}); do
     is_the_1st_day=0
     joblog=daily_convert_${day}_job.log
     daily_convert $day ${is_the_1st_day} $day > ${workdir}/${joblog} 2>&1
+    cd ${workdir}
     for day in $(seq -f "%03g" ${dayofyear_start} ${dayofyear_stop}); do
       ### check if this day is the first day of the month
       is_the_1st_day=0
@@ -551,7 +578,7 @@ for n in $(seq ${num_model_chunks_per_post_proc}); do
     echo "  See daily_convert_* logs in ${workdir} to monitor them"
 
     for day in $(seq -f "%03g" ${dayofyear_start} ${dayofyear_stop}); do
-      joblog=daily_convert_${day}_job.log
+      joblog=${workdir}/daily_convert_${day}_job.log
       if [[ -e $joblog ]] ; then
         echo "Failures detected!"
         echo "================== Output from conversion for day $day ========================="

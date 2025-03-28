@@ -73,9 +73,15 @@ for fl in $GEM_CONFIG_FILES; do
     cp ${WRK_DIR}/config/namelists/${fl} $gem_config_dir/
 done
 
+# move the physics input table into input directory with expected name
 rm -f ${gem_input_dir}/cfg_0000/physics_input_table
 mv ${gem_config_dir}/physics_input_table_* ${gem_input_dir}/cfg_0000/physics_input_table
 
+# if the output settings file has a suffix, remove it and set to expected name
+specific_output_settings_file=$(ls ${gem_config_dir}/output_settings_* 2>&1 || :)
+if [[ -e $specific_output_settings_file ]]; then
+    mv $specific_output_settings_file ${gem_config_dir}/output_settings
+fi
 
 # setup environment
 #-------------------

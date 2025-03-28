@@ -66,8 +66,10 @@ function rotate_wind_on_rcm {
   done
 
   rm -f $wind
-  r.diag select $infile $wind -name $wind
-  r.diag enleve $infile cccWindTmp -name $wind
+  if [[ -n "$wind" ]]; then
+    r.diag select $infile $wind -name $wind
+    r.diag enleve $infile cccWindTmp -name $wind
+  fi
 
   rm -f *.rot
   for ux in uu suu suum ; do
@@ -93,8 +95,14 @@ function rotate_wind_on_rcm {
     fi
   done
 
-  r.diag joinup $outfile cccWindTmp *.rot
+  if [[ -n "$wind" ]]; then
+    r.diag joinup $outfile cccWindTmp *.rot
+  else
+    cp $infile $outfile
+  fi
+  
   rm -f $wind *.rot
+
 }
 
 function rotate_wind_on_yy {
@@ -113,8 +121,10 @@ function rotate_wind_on_yy {
   done
 
   rm -f $wind
-  r.diag select $infile $wind -name $wind
-  r.diag enleve $infile cccWindTmp -name $wind
+  if [[ -n "$wind" ]]; then
+     r.diag select $infile $wind -name $wind
+     r.diag enleve $infile cccWindTmp -name $wind
+  fi
 
   for var in $wind; do
     rm -f ${var}_yin ${var}_yan
@@ -152,7 +162,14 @@ function rotate_wind_on_yy {
     rm -f ${var}_yin.rot ${var}_yan.rot
   done
 
-  r.diag joinup $outfile cccWindTmp *.rot
+  # Check if there any files to join.  If there is join then
+  # if not just copy the input file.
+  if [[ -n "$wind" ]]; then
+    r.diag joinup $outfile cccWindTmp *.rot
+  else
+    cp $infile $outfile
+  fi
+
   rm -f $wind *.rot
 }
 
@@ -425,7 +442,7 @@ function monthly_gsdir {
   for dd in $(seq ${firstday} ${lastday}); do
     day=$(printf "%03d" ${dd})
     cd ${workdir}/daily_convert_${day}/gs${day}
-    for var in [[:upper:]]*; do
+    for var in `ls -1 [[:upper:]]* {1..9}*`; do
       cat ${var} >> ${workdir}/${gsdir}/${var}
     done
   done

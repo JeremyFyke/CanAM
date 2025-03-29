@@ -173,11 +173,8 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
   else if (trim(scheme_shallow_conv) == "AM") then
      buoy_scaling = 1.0 / (1.+ ap_vmasfc)
   end if
-  do l = msg + 1,ilev
-    do il = 1,ilgg
-      buoy(il,l) = - 1.e-10
-    end do
-  end do ! loop 200
+
+  buoy(:, :) = -1.e-10
   do l = msg + 2,ilev
     do il = 1,ilgg
       if (l <= lmag(il) ) then
@@ -217,6 +214,7 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
       end if
     end do
   end do ! loop 250
+
   do il = 1,ilgg
     if (ltm(il) == 0 .or. lcl(il) >= ilev) then
       iskip(il) = 1
@@ -233,11 +231,7 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
   !
   !     * vertical velocity of parcel.
   !
-  do l = msg + 1,ilev
-    do il = 1,ilgg
-      wc(il,l) = adef
-    end do
-  end do ! loop 295
+  wc(:, :) = adef
   zratio(:, :) = 1.0
   if (trim(scheme_shallow_conv) == "VSM") then 
     do il = 1,ilgg
@@ -264,55 +258,57 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
     end do
   end if
   
-  do l = ilevm,msg + 2, - 1
-    do il = 1,ilgg
-  if (trim(scheme_shallow_conv) == "VSM") then 
-        if (l <= lcl(il) .and. iskip(il) == 0 .and. wc(il,l + 1) >= 0.) then
-          dxdg = ( buoy(il,l) - buoy(il,l + 1) )/dz(il,l)
-          atmp = (buoy(il,l + 1) - dxdg * zf(il,l + 1)) * dz(il,l) &
-                 + .5 * dxdg * (zf(il,l) ** 2 - zf(il,l + 1) ** 2)
-          atmp = (wc(il,l + 1) ** 2) * zratio(il, l) + atmp * (1.0 + zratio(il, l))
-          wc(il,l) = sign(sqrt(abs(atmp)),atmp)
-        end if 
-  else if (trim(scheme_shallow_conv) == "AM" ) then 
-     if (l < lmag(il) .and. iskip(il) == 0) then
-      if(l>=lcl(il)) then
-        atmp = ((wc(il,l + 1) ** 2)+buoy(il,l+1)*dz(il,l)) * zratio(il, l) & 
-                                   + buoy(il,l)*dz(il,l)
-        wc(il,l) = sign(sqrt(abs(atmp)),atmp)
-
-        if (l==lcl(il)) then
-         atmp = 2. / (3. * (1. + ap_vmasfc))
-         expfac1=max(1.0-(wc(il,l)/0.5)**2,0.0)
-         expfac=(0.25)*expfac1*(zf(il,lcl(il))/zf(il,lmag(il)))**atmp
-         expfac1=sqrt(vvcbg(il)**2+expfac)
-         vmodll(il)=expfac1-(2./3.14159)*(wfconvg(il)**2)/expfac1 
-         atmp=vvcbg(il)-(2./3.14159)*(wfconvg(il)**2)/vvcbg(il)
-         expfac=max(vmodll(il)**2-atmp**2,0.)/(wfconvg(il)**2)      
-         mb(il)=mb(il)*exp(-0.5*expfac)
-         wc(il,l)=max(wc(il,l),0.5)
-        end if 
-      else
-       if(wc(il,l+1)>=0) then
-        atmp = ((wc(il,l + 1) ** 2)+buoy(il,l+1)*dz(il,l)) * zratio(il, l) &
-                                   + buoy(il,l)*dz(il,l)
-          wc(il,l) = sign(sqrt(abs(atmp)),atmp)
-        end if
-      end if
-      end if
-     end if
+  if (trim(scheme_shallow_conv) == "VSM") then
+    do l = ilevm,msg + 2, - 1
+      do il = 1,ilgg
+          if (l <= lcl(il) .and. iskip(il) == 0 .and. wc(il,l + 1) >= 0.) then
+            dxdg = ( buoy(il,l) - buoy(il,l + 1) )/dz(il,l)
+            atmp = (buoy(il,l + 1) - dxdg * zf(il,l + 1)) * dz(il,l) &
+                   + .5 * dxdg * (zf(il,l) ** 2 - zf(il,l + 1) ** 2)
+            atmp = (wc(il,l + 1) ** 2) * zratio(il, l) + atmp * (1.0 + zratio(il, l))
+            wc(il,l) = sign(sqrt(abs(atmp)),atmp)
+          end if
+      end do
     end do
-  end do ! loop 310
- ! 
+  else if (trim(scheme_shallow_conv) == "AM" ) then
+    do l = ilevm,msg + 2, - 1
+      do il = 1,ilgg
+       if (l < lmag(il) .and. iskip(il) == 0) then
+        if (l>=lcl(il)) then
+          atmp = ((wc(il,l + 1) ** 2)+buoy(il,l+1)*dz(il,l)) * zratio(il, l) &
+                                     + buoy(il,l)*dz(il,l)
+          wc(il,l) = sign(sqrt(abs(atmp)),atmp)
+
+          if (l==lcl(il)) then
+           atmp = 2. / (3. * (1. + ap_vmasfc))
+           expfac1=max(1.0-(wc(il,l)/0.5)**2,0.0)
+           expfac=(0.25)*expfac1*(zf(il,lcl(il))/zf(il,lmag(il)))**atmp
+           expfac1=sqrt(vvcbg(il)**2+expfac)
+           vmodll(il)=expfac1-(2./3.14159)*(wfconvg(il)**2)/expfac1
+           atmp=vvcbg(il)-(2./3.14159)*(wfconvg(il)**2)/vvcbg(il)
+           expfac=max(vmodll(il)**2-atmp**2,0.)/(wfconvg(il)**2)
+           mb(il)=mb(il)*exp(-0.5*expfac)
+           wc(il,l)=max(wc(il,l),0.5)
+          end if
+        else
+          if (wc(il,l+1)>=0) then
+            atmp = ((wc(il,l + 1) ** 2)+buoy(il,l+1)*dz(il,l)) * zratio(il, l) &
+                                     + buoy(il,l)*dz(il,l)
+            wc(il,l) = sign(sqrt(abs(atmp)),atmp)
+          end if
+        end if
+       end if
+      end do
+    end do ! loop 310
+  end if
+ !
   do il = 1,ilgg
     ltm(il) = msg + 2
   end do ! loop 330
   
   if (trim(scheme_shallow_conv) == "AM") then 
     do il = 1,ilgg
-
-         mb(il) = mb(il) * mu(il,lcl(il))
-
+       mb(il) = mb(il) * mu(il,lcl(il))
     end do ! loop 330
   end if 
   
@@ -326,11 +322,7 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
   !
   !     * time at which parcel reaches a certain level above the LCL.
   !
-  do l = msg + 1,ilev
-    do il = 1,ilgg
-      tstar(il,l) = adef
-    end do
-  end do ! loop 390
+  tstar(:, :) = adef
   do il = 1,ilgg
     if (iskip(il) == 0) then
       l = lcl(il) + 1
@@ -340,7 +332,7 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
   do l = ilevm,msg + 2, - 1
     do il = 1,ilgg
       if (l <= lcl(il) .and. iskip(il) == 0 &
-          .and. l >= (ltm(il) + 1) .and. wc(il,l) /= -1.* wc(il,l+1) ) then
+          .and. l >= (ltm(il) + 1) .and. wc(il,l) /= -1.* wc(il,l+1)) then
         tstar(il,l) = tstar(il,l + 1) + 2. * dz(il,l) &
                       /(wc(il,l) + wc(il,l + 1))
       end if

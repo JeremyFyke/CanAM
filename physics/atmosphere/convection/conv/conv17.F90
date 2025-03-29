@@ -1031,21 +1031,30 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     !     * no deep is done for pathological :: case where the lifting
     !     * condensation level is at or above the minimum of hsat.
     !
-    do l = msg + 2,ilev
-      do k = 1,lengath
-        if (mu(k,l) > 0. .and. mb(k) > 0.) then
-          mbmax(k) = min( mb(k) , dp(k,l)/(ztmst * mu(k,l) * dsrg(k,l)) )
-          if (trim(scheme_deep_conv) == "AED") then
-             rs(k) = rs(k)*(mbmax(k)/mb(k))**pwr
+    if (trim(scheme_deep_conv) == "AED") then
+      do l = msg + 2,ilev
+        do k = 1,lengath
+          if (mu(k,l) > 0. .and. mb(k) > 0.) then
+            mbmax(k) = min( mb(k) , dp(k,l)/(ztmst * mu(k,l) * dsrg(k,l)) )
+            rs(k) = rs(k)*(mbmax(k)/mb(k))**pwr
+            mb(k) = mbmax(k)
           end if
-          mb(k) = mbmax(k)
-        end if
+        end do
       end do
-    end do
+    else
+      do l = msg + 2,ilev
+        do k = 1,lengath
+          if (mu(k,l) > 0. .and. mb(k) > 0.) then
+            mbmax(k) = min( mb(k) , dp(k,l)/(ztmst * mu(k,l) * dsrg(k,l)) )
+            mb(k) = mbmax(k)
+          end if
+        end do
+      end do
+    end if
     !
     !     * further restrictions on mb.
     !
-    mb(:) = max(mb(:), zero)
+    mb(1:lengath) = max(mb(1:lengath), zero)
     if (scheme_shallow_conv(1:3) /= "NIL") then
       if (trim(scheme_deep_conv) == "ZM") then
         do k = 1,lengath

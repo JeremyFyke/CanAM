@@ -17310,10 +17310,10 @@
       end
 
 
-      SUBROUTINE COSP_SIM_DRIVER(CLW_SUB,    ! CLOUD LIQUID WATER   ! SUBCOLUMN INPUT
-     +                           CIC_SUB,    ! CLOUD ICE WATER
-     +                           REL_SUB,    ! LIQUID PARTICLE SIZES
-     +                           REI_SUB,    ! ICE PARTICLE SIZES
+      SUBROUTINE COSP_SIM_DRIVER(CLW_SUB_IN,    ! CLOUD LIQUID WATER   ! SUBCOLUMN INPUT
+     +                           CIC_SUB_IN,    ! CLOUD ICE WATER
+     +                           REL_SUB_IN,    ! LIQUID PARTICLE SIZES
+     +                           REI_SUB_IN,    ! ICE PARTICLE SIZES
      +                           TINT_IN,    ! INTERFACE TEMPERATURE
      +                           RMIX_IN,    ! RAIN MIXING RATIOS   ! 3D INPUT
      +                           SMIX_IN,    ! SNOW MIXING RATIOS
@@ -17339,12 +17339,14 @@
      +                           LLIDAR,     ! LIDAR VERTICAL GRID
      +                           LRADAR,     ! RADAR VERTICAL GRID
      +                           LLIDARTEMP, ! LIDAR CLOUD PHASE TEMPERATURE BINS
+     +                           ISEEDROW,   ! Random number seed
      +                           IL1,        ! SIZES, CUTOFFS AND FLAGS
      +                           IL2,
      +                           ILG,
      +                           LAY,
      +                           LEV,
      +                           NXLOC,
+     +                           NXLOC_COSP,
      +                           JLAT,
      +                           NSUBCOL,
      +                           CLDWATMIN,
@@ -17371,10 +17373,10 @@
 
 ! Input variables
       REAL, DIMENSION(ILG,LAY,NXLOC), INTENT(IN) ::
-     + CLW_SUB,
-     + CIC_SUB,
-     + REL_SUB,
-     + REI_SUB
+     + CLW_SUB_IN,
+     + CIC_SUB_IN,
+     + REL_SUB_IN,
+     + REI_SUB_IN
 
       REAL, DIMENSION(ILG,LEV), INTENT(IN) ::
      + TINT_IN
@@ -17404,6 +17406,9 @@
      + LON_IN,
      + Z_SFC
 
+      integer, dimension(ilg, 4), intent(in) ::
+     + iseedrow
+
       INTEGER, DIMENSION(ILG), INTENT(IN) ::
      + ICERES
 
@@ -17414,6 +17419,7 @@
      + LAY,
      + LEV,
      + NXLOC,
+     + NXLOC_COSP,
      + JLAT,
      + NSUBCOL,
      + Iswath
@@ -17440,7 +17446,8 @@
       integer :: Nlevels        ! Number of levels
 
       integer,parameter :: ntsteps=1
-      integer :: i,k,ip,it,n,il,ipnt,ir,isr,ize,icol,ibox
+      integer :: i,k,ip,it,n,il,ipnt,ir,isr,ize,icol,ibox,ind1,
+     +           icolumn, isample
 
       type(cosp_config) :: cfg  ! Configuration options
       type(cosp_gridbox) :: gbx ! Gridbox information. Input for COSP
@@ -17472,10 +17479,22 @@
       integer :: platform,satellite,Instrument,Nchannels
       double precision :: time(ntsteps)=(/1.D0/)
       double precision :: time_bnds(ntsteps+1)=(/1.D0,2.D0/)
+      logical :: rt_column_sample
 ! New local variables
       real, dimension(ILG,LAY) :: DZ ! Layer thickness in meters
       REAL :: ROG
+      REAL, DIMENSION(ILG,LAY,NXLOC_COSP) ::
+     + CLW_SUB,
+     + CIC_SUB,
+     + REL_SUB,
+     + REI_SUB
 
+       integer, dimension(ILG) ::
+     + ran_index
+
+      real, dimension(ILG) ::
+     + ran_num
+     
   !---------------- End of declaration of variables --------------
 
 ! PARAMETERS
@@ -17542,6 +17561,18 @@
      3  landmask(Npoints),mr_ozone(Npoints,Nlevels),
      4  u_wind(Npoints),v_wind(Npoints))
 
+      rt_column_sample=.true.
+      if (rt_column_sample) then
+         clw_sub(il1:il2,1:lay,1:nxloc_cosp)  =  
+     +                           clw_sub_in(il1:il2,1:lay,1:nxloc:3)
+         cic_sub(il1:il2,1:lay,1:nxloc_cosp)  =  
+     +                           cic_sub_in(il1:il2,1:lay,1:nxloc:3)
+         rel_sub(il1:il2,1:lay,1:nxloc_cosp)  =  
+     +                           rel_sub_in(il1:il2,1:lay,1:nxloc:3)
+         rei_sub(il1:il2,1:lay,1:nxloc_cosp)  =  
+     +                           rei_sub_in(il1:il2,1:lay,1:nxloc:3)
+      end if ! rt_column_sample
+
 !    Example that processes ntsteps. It always uses the same input data
 !      wmode = 'replace'         ! Only for first iteration
       do i=1,1
@@ -17576,6 +17607,8 @@
          IF (use_vgrid) THEN
             DO k = 1, Nlr
                LLIDAR(k) = vgrid%z(k)
+            END DO ! k
+            DO k = 1, Nlr               
                LRADAR(k) = vgrid%z(k)
             END DO ! k
          END IF
@@ -17646,7 +17679,7 @@
      +                           ILG,
      +                           LAY,
      +                           LEV,
-     +                           NXLOC,
+     +                           NXLOC_COSP,
      +                           NSUBCOL,
      +                           CLDWATMIN,
      +                           COSZ_MIN,
@@ -17686,8 +17719,7 @@
 !      9                         LAY,
 !      1                         ILG,
 !      2                         ceres)        ! Output
-
-
+!
 !       END IF
 
         !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -18778,8 +18810,13 @@
       REAL, DIMENSION(ILG,LAY) ::
      + RHO_AIR
 
+      REAL, DIMENSION(ILG) ::
+     + log_tmp,
+     + log_tmp_a
+
       REAL ::
      + ROG,
+     + INV_GRAV,
      + RAD2DEG
 
       INTEGER ::
@@ -18796,6 +18833,7 @@
 
 ! Set some variables
       ROG     = RGAS/GRAV
+      INV_GRAV = 1.0/GRAV
       RAD2DEG = 180.0/3.141592654
 
 ! Need the density of air (kg/m^3)
@@ -18808,70 +18846,63 @@
 
 ! Work over surface variables
 
+! Is a gridpoint sunlit (1) or not (0)
       ipnt = 1
       DO IL = IL1, IL2
-
-! Is a gridpoint sunlit (1) or not (0)
          IF (CSZ_IN(IL) .GE. COSZ_MIN) THEN
             gbx%sunlit(ipnt) = 1.0
          ELSE
             gbx%sunlit(ipnt) = 0.0
          END IF
+         ipnt = ipnt + 1
+      END DO
 
 ! Is it over land (1) or not (0)
 
+      ipnt = 1
+      DO IL = IL1, IL2
          IF (LANDMASK_IN(IL) .LT. 0.5) THEN ! Land or sea-ice
             gbx%land(ipnt) = 1
          ELSE
             gbx%land(ipnt) = 0
          END IF
-
-! Transfer skin temperature
-
-         gbx%skt(ipnt) = SKT_IN(IL)
-
-! Transfer surface emissivity
-         gbx%isccp_emsfc_lw(ipnt) = EMIS_IN(IL)
-
-! Transfer longitude
-         gbx%longitude(ipnt) = LON_IN(IL)
-
-! Transfer latitude
-         gbx%latitude(ipnt) = LAT_IN(IL)*RAD2DEG
-
-! Transfer surface pressure
-         gbx%psfc(ipnt) = PSFC_IN(IL)
-
          ipnt = ipnt + 1
       END DO
 
+! Transfer skin temperature
+      gbx%skt(1:ILG) = SKT_IN(IL1:IL2)
+
+! Transfer surface emissivity
+      gbx%isccp_emsfc_lw(1:ILG) = EMIS_IN(IL1:IL2)
+
+! Transfer longitude
+      gbx%longitude(1:ILG) = LON_IN(IL1:IL2)
+
+! Transfer latitude
+      gbx%latitude(1:ILG) = LAT_IN(IL1:IL2)*RAD2DEG
+
+! Transfer surface pressure
+      gbx%psfc(1:ILG) = PSFC_IN(IL1:IL2)
+
 ! Fill in the gridbox fields that just need to be transferred
-      LFLIP = 1
-      DO L = LAY,1,-1
-         ipnt = 1
-         DO IL = IL1, IL2
-            gbx%T(ipnt,LFLIP)                 = TEMP_IN(IL,L)
-            gbx%q(ipnt,LFLIP)                 = RH_IN(IL,L)*100.0
-            gbx%sh(ipnt,LFLIP)                = QV_IN(IL,L)
-            gbx%mr_ozone(ipnt,LFLIP)          = O3_IN(IL,L)
-            gbx%cdnc(ipnt,LFLIP)              = CDNC_IN(IL,L)
+      gbx%T(1:ILG,1:LAY)                 = TEMP_IN(IL1:IL2,LAY:1:-1)
+      gbx%q(1:ILG,1:LAY)                 = RH_IN(IL1:IL2,LAY:1:-1)*100.0
+      gbx%sh(1:ILG,1:LAY)                = QV_IN(IL1:IL2,LAY:1:-1)
+      gbx%mr_ozone(1:ILG,1:LAY)          = O3_IN(IL1:IL2,LAY:1:-1)
+      gbx%cdnc(1:ILG,1:LAY)              = CDNC_IN(IL1:IL2,LAY:1:-1)
 
-            gbx%mr_hydro(ipnt,LFLIP,I_LSRAIN) = RMIX_IN(IL,L)
-            gbx%mr_hydro(ipnt,LFLIP,I_LSSNOW) = SMIX_IN(IL,L)
-            gbx%mr_hydro(ipnt,LFLIP,I_LSGRPL) = 0.0
-            gbx%mr_hydro(ipnt,LFLIP,I_CVRAIN) = 0.0
-            gbx%mr_hydro(ipnt,LFLIP,I_CVSNOW) = 0.0
+      gbx%mr_hydro(1:ILG,1:LAY,I_LSRAIN) = RMIX_IN(IL1:IL2,LAY:1:-1)
+      gbx%mr_hydro(1:ILG,1:LAY,I_LSSNOW) = SMIX_IN(IL1:IL2,LAY:1:-1)
+      gbx%mr_hydro(1:ILG,1:LAY,I_LSGRPL) = 0.0
+      gbx%mr_hydro(1:ILG,1:LAY,I_CVRAIN) = 0.0
+      gbx%mr_hydro(1:ILG,1:LAY,I_CVSNOW) = 0.0
 
-            gbx%Reff(ipnt,LFLIP,I_LSRAIN)     = RREF_IN(IL,L)
-            gbx%Reff(ipnt,LFLIP,I_LSSNOW)     = SREF_IN(IL,L)
-            gbx%Reff(ipnt,LFLIP,I_LSGRPL)     = 0.0
-            gbx%Reff(ipnt,LFLIP,I_CVRAIN)     = 0.0
-            gbx%Reff(ipnt,LFLIP,I_CVSNOW)     = 0.0
+      gbx%Reff(1:ILG,1:LAY,I_LSRAIN)     = RREF_IN(IL1:IL2,LAY:1:-1)
+      gbx%Reff(1:ILG,1:LAY,I_LSSNOW)     = SREF_IN(IL1:IL2,LAY:1:-1)
+      gbx%Reff(1:ILG,1:LAY,I_LSGRPL)     = 0.0
+      gbx%Reff(1:ILG,1:LAY,I_CVRAIN)     = 0.0
+      gbx%Reff(1:ILG,1:LAY,I_CVSNOW)     = 0.0
 
-            ipnt = ipnt + 1
-         END DO ! IL
-         LFLIP = LFLIP + 1
-      END DO ! L
 
 ! Fill in the pressure fields
 ! COSP seems to only need the lower pressure interface
@@ -18883,89 +18914,66 @@
 
       LFLIP = 1
       DO L = LAY,1,-1
-         ipnt = 1
-         DO IL = IL1, IL2
-            gbx%ph(ipnt,LFLIP) = SHTJ(IL,L+1)*PSFC_IN(IL)
-            gbx%p(ipnt,LFLIP)  = SHJ(IL,L)*PSFC_IN(IL)
-            ipnt = ipnt + 1
-         END DO ! IL
+         gbx%ph(1:ILG,LFLIP) = SHTJ(IL1:IL2,L+1)*PSFC_IN(IL1:IL2)
+         gbx%p(1:ILG,LFLIP)  = SHJ(IL1:IL2,L)*PSFC_IN(IL1:IL2)
          LFLIP = LFLIP + 1
       END DO ! L
 
 ! Fill in the mid-layer height fields
-      ipnt = 1
-      DO IL = IL1, IL2
-         gbx%zlev(ipnt,1) = ROG*gbx%T(ipnt,1)
-     1                    * LOG(gbx%psfc(ipnt)/gbx%p(ipnt,1))
-         ipnt = ipnt + 1
-      END DO ! IPNT
+      log_tmp_a(1:ILG) = gbx%psfc(1:ILG)/gbx%p(1:ILG,1)
+      log_tmp(1:ILG) = log(log_tmp_a(1:ILG))
+      gbx%zlev(1:ILG,1) = ROG*gbx%T(1:ILG,1)
+     1                  * log_tmp(1:ILG)
 
       LFLIP = LAY
       DO L = 2,LAY
          LM1 = L-1
-         ipnt = 1
-         DO IL = IL1, IL2
-            gbx%zlev(ipnt,L) = gbx%zlev(ipnt,LM1)
-     1       + ROG*TINT_IN(IL,LFLIP)* LOG(gbx%p(ipnt,LM1)/gbx%p(ipnt,L))
-            ipnt = ipnt + 1
-         END DO ! IL
+         log_tmp_a(1:ILG) = gbx%p(1:ILG,LM1)/gbx%p(1:ILG,L)
+         log_tmp(1:ILG) = log(log_tmp_a(1:ILG))
+         gbx%zlev(1:ILG,L) = gbx%zlev(1:ILG,LM1)
+     1       + ROG*TINT_IN(IL1:IL2,LFLIP)*log_tmp(1:ILG)
          LFLIP = LFLIP-1
       END DO ! L
 
 ! Add the height of the topography to the height above surface to get the
 ! height above mean sea level
       DO L = 1,LAY
-         ipnt = 1
-         DO IL = IL1, IL2
-            gbx%zlev(ipnt,L) = gbx%zlev(ipnt,L)+Z_SFC(IL)/GRAV
-            ipnt = ipnt + 1
-         END DO ! IL
+         gbx%zlev(1:ILG,L) = gbx%zlev(1:ILG,L)+Z_SFC(IL1:IL2)*INV_GRAV
       END DO ! L
 
 ! Fill in the interface height fields
 ! COSP seems to need the lower interface only
-      ipnt = 1
-      DO IL = IL1, IL2
-         gbx%zlev_half(ipnt,1) = 0.0
-         ipnt = ipnt + 1
-      END DO ! ipnt
+      gbx%zlev_half(1:ILG,1) = 0.0
 
       DO L = 2,LAY
          LM1 = L-1
-         ipnt = 1
-         DO IL = IL1, IL2
-            gbx%zlev_half(ipnt,L) = gbx%zlev_half(ipnt,LM1)
-     1        + ROG*gbx%T(ipnt,LM1)*LOG(gbx%ph(ipnt,LM1)/gbx%ph(ipnt,L))
-            ipnt = ipnt + 1
-         END DO ! ipnt
+         log_tmp_a(1:ILG) = gbx%ph(1:ILG,LM1)/gbx%ph(1:ILG,L)
+         log_tmp(1:ILG) = log(log_tmp_a(1:ILG))
+         gbx%zlev_half(1:ILG,L) = gbx%zlev_half(1:ILG,LM1)
+     1                          + ROG*gbx%T(1:ILG,LM1)*log_tmp(1:ILG)
       END DO ! L
 
 ! Add the height of the topography to the height above surface to get the
 ! height above mean sea level
       DO L = 1,LAY
-         ipnt = 1
-         DO IL = IL1, IL2
-            gbx%zlev_half(ipnt,L) = gbx%zlev_half(ipnt,L)+Z_SFC(IL)/GRAV
-            ipnt = ipnt + 1
-         END DO ! IL
+         gbx%zlev_half(1:ILG,L) = gbx%zlev_half(1:ILG,L)
+     1                          + Z_SFC(IL1:IL2)*INV_GRAV
       END DO ! L
 
 ! Transfer the subcolumn information
 ! Wants cloud water contents in kg/kg, provided as g/m^3
 ! Expecting fields from surface to TOA, GCM provides from TOA to surface
+      log_tmp(1:ILG) = 1.0/(1000.0*RHO_AIR(IL1:IL2,L))
       DO ICOL = 1, NXLOC
          LFLIP = 1
          DO L = LAY,1,-1
-            ipnt = 1
-            DO IL = IL1, IL2
-               sgx%mr_liq(ipnt,ICOL,LFLIP)   = CLW_SUB(IL,L,ICOL)
-     1                                       / (1000.0*RHO_AIR(IL,L))
-               sgx%mr_ice(ipnt,ICOL,LFLIP)   = CIC_SUB(IL,L,ICOL)
-     1                                       / (1000.0*RHO_AIR(IL,L))
-               sgx%reff_liq(ipnt,ICOL,LFLIP) = REL_SUB(IL,L,ICOL)*1.0E-6 ! Microns to m
-               sgx%reff_ice(ipnt,ICOL,LFLIP) = REI_SUB(IL,L,ICOL)*1.0E-6 ! Microns to m
-               ipnt = ipnt + 1
-            END DO              ! IL
+            sgx%mr_liq(1:ILG,ICOL,LFLIP) = CLW_SUB(IL1:IL2,L,ICOL)
+     1                                   * log_tmp(1:ILG)
+            sgx%mr_ice(1:ILG,ICOL,LFLIP) = CIC_SUB(IL1:IL2,L,ICOL)
+     1                                   * log_tmp(1:ILG)
+            ! Microns to m
+            sgx%reff_liq(1:ILG,ICOL,LFLIP) = REL_SUB(IL1:IL2,L,ICOL)*1.0E-6
+            sgx%reff_ice(1:ILG,ICOL,LFLIP) = REI_SUB(IL1:IL2,L,ICOL)*1.0E-6
             LFLIP = LFLIP + 1
          END DO                 ! L
       END DO ! ICOL
@@ -19184,94 +19192,113 @@
       REAL ::
      1 REL,
      2 REI,
-     3 INVREL,
-     4 INVREI,
-     5 CLW,
-     6 CIC,
-     7 TAULIQVIS,
-     8 TAULIQIR,
+     2 ROG,
+     5 EMS_CLD
+
+      REAL, DIMENSION(ILG,LAY) ::
+     + DZ
+
+      REAL, DIMENSION(ILG) ::
+     + tmp_log_a,
+     + tmp_log,
+     + INVREL,
+     + INVREI,     
+     + CLW,
+     + CIC,
+     + LWP,
+     + IWP,
+     + TAULIQVIS,
+     + TAULIQIR,
      + TAUICEVIS,
      + TAUICEIR,
-     9 DZ,
-     2 ROG,
-     3 TAU_VIS,
-     4 TAU_IR,
-     5 EMS_CLD
+     + TAU_VIS,
+     + TAU_IR
+
 
       ROG     = RGAS/GRAV
 
 ! COMPUTE THE CLOUD OPTICAL THICKNESS AT ~0.6 AND ~10.5 MICRONS
 ! THESE VALUES ARE FROM J. LI (JAN. 22, 2006)
 
+! First compute the layer geometric thickness
+      DO ILAY = 1,LAY
+         tmp_log_a(1:ILG) = SHTJ(IL1:IL2,ILAY+1)/SHTJ(IL1:IL2,ILAY)
+         tmp_log(1:ILG)   = log(tmp_log_a(1:ILG))
+         DZ(1:ILG,ILAY)   = ROG*TEMP_IN(IL1:IL2,ILAY)*tmp_log(1:ILG)
+      END DO ! ILAY
+
       DO ICOL = 1,NXLOC
          ILAY_FLIP = 1
          DO ILAY = 1,LAY
-            IPNT = 1
-            DO IL = IL1,IL2
-
-               DZ = ROG*TEMP_IN(IL,ILAY)
-     1            * LOG(SHTJ(IL,ILAY+1)/SHTJ(IL,ILAY))
-
-! Change units of cloud water contents from kg/kg back into g/m^3
-               CLW = CLW_SUB(IL,ILAY,ICOL)
-               CIC = CIC_SUB(IL,ILAY,ICOL)
-
-               IF (CLW*DZ .GT. CLDWATMIN) THEN
-
-                  REL    = REL_SUB(IL,ILAY,ICOL)
-                  INVREL = 1.0/REL
 
 ! COMPUTE OPTICAL THICKNESS WATER CLOUDS
-                  TAULIQVIS = CLW*(4.483e-04+INVREL*(1.501
-     1                      + INVREL*(7.441e-01-INVREL*9.620e-01)))
-                  TAULIQIR  = CLW*(0.14532e-01-0.47449e-03
-     1                      * REL + INVREL*(0.22898e+01-INVREL
-     2                      * (0.92402e+01-INVREL*0.100999e+02)))
-               ELSE
-                  TAULIQVIS = 0.0
-                  TAULIQIR  = 0.0
-               END IF
+            CLW(1:ILG)     = CLW_SUB(IL1:IL2,ILAY,ICOL)
+            LWP(1:ILG)     = CLW(1:ILG)*DZ(1:ILG,ILAY)
+            INVREL(1:ILG) = 1.0/(REL_SUB(IL1:IL2,ILAY,ICOL))
+            TAULIQVIS(1:ILG)  = 0.0
+            TAULIQIR(1:ILG)   = 0.0
 
-               IF (CIC*DZ .GT. CLDWATMIN) THEN
+            WHERE(LWP(1:ILG) .GT. CLDWATMIN)
+               TAULIQVIS(1:ILG) = CLW(1:ILG)*(4.483e-04
+     1                                     + INVREL(1:ILG)*(1.501
+     2                                     + INVREL(1:ILG)*(7.441e-01
+     3                                      -INVREL(1:ILG)*9.620e-01)))
+               TAULIQIR(1:ILG)  = CLW(1:ILG)*(0.14532e-01-0.47449e-03
+     1                                   *REL_SUB(1:ILG,ILAY,ICOL) 
+     2                                   +INVREL(1:ILG)*(0.22898e+01
+     3                                   -INVREL(1:ILG)*(0.92402e+01
+     4                                   -INVREL(1:ILG)*0.100999e+02)))
+            END WHERE
 
-                  REI  = 1.5396*REI_SUB(IL,ILAY,ICOL) ! CONVERT TO GENERALIZED DIMENSION
-                  INVREI = 1.0/REI
 
 ! COMPUTE OPTICAL THICKNESS ICE CLOUDS
-                  TAUICEVIS = CIC
-     1                      * (-0.303108e-04+0.251805e+01*INVREI)
+            CIC(1:ILG)     = CIC_SUB(IL1:IL2,ILAY,ICOL)
+            IWP(1:ILG)     = CIC(1:ILG)*DZ(1:ILG,ILAY)
+            INVREL(1:ILG) = 1.0/(0.5396*REI_SUB(IL1:IL2,ILAY,ICOL))
+            TAUICEVIS(1:ILG)  = 0.0
+            TAUICEIR(1:ILG)   = 0.0
 
-                  TAUICEIR = CIC*(-7.627102e-03+3.406420
-     1                     * INVREI-1.732583e+01*(INVREI**2))
-               ELSE
-                  TAUICEVIS = 0.0
-                  TAUICEIR  = 0.0
-               END IF
+            WHERE(IWP(1:ILG) .GT. CLDWATMIN)
+               TAUICEVIS(1:ILG) = CIC(1:ILG)
+     1                          *(-0.303108e-04
+     2                            +0.251805e+01*INVREL(1:ILG))
+               TAUICEIR(1:ILG)  = CIC(1:ILG)*(-7.627102e-03+3.406420
+     1                          * INVREI(1:ILG)-1.732583e+01
+     2                          * (INVREL(1:ILG)**2))
+            END WHERE
 
-               TAU_VIS = (TAULIQVIS + TAUICEVIS)*DZ
-               TAU_IR  = (TAULIQIR  + TAUICEIR)*DZ
+            TAU_VIS(1:ILG) = (TAULIQVIS(1:ILG) + TAUICEVIS(1:ILG))
+     1                     * DZ(1:ILG,LAY)
+            TAU_IR(1:ILG)  = (TAULIQIR(1:ILG)  + TAUICEIR(1:ILG))
+     1                     * DZ(1:ILG,LAY)
 
-               EMS_CLD = 1.0-EXP(-RU*TAU_IR)
+            sgx%dtau_s(1:ILG,icol,ilay_flip) = TAU_VIS(1:ILG)
+            sgx%dtau_c(1:ILG,icol,ilay_flip) = 0.0
 
-               sgx%dtau_s(ipnt,icol,ilay_flip) = TAU_VIS
-               sgx%dtau_c(ipnt,icol,ilay_flip) = 0.0
-               sgx%dems_s(ipnt,icol,ilay_flip) = EMS_CLD
-               sgx%dems_c(ipnt,icol,ilay_flip) = 0.0
+            tmp_log_a(1:ILG) = -1.0*RU*TAU_IR(1:ILG)
+            tmp_log(1:ILG)   = EXP(tmp_log_a)
+            sgx%dems_s(1:ILG,icol,ilay_flip) = 1.0-tmp_log(1:ILG)
+            sgx%dems_c(1:ILG,icol,ilay_flip) = 0.0
 
-               sgx%dtau_s_l(ipnt,icol,ilay_flip) = TAULIQVIS*DZ
-               sgx%dtau_c_l(ipnt,icol,ilay_flip) = 0.0
-               sgx%dems_s_l(ipnt,icol,ilay_flip) =
-     1                                          1.0-EXP(-RU*TAULIQIR*DZ)
-               sgx%dems_c_l(ipnt,icol,ilay_flip) = 0.0
+            sgx%dtau_s_l(1:ILG,icol,ilay_flip) = TAULIQVIS(1:ILG)
+     1                                         * DZ(1:ILG,LAY)
+            sgx%dtau_c_l(1:ILG,icol,ilay_flip) = 0.0
 
-               sgx%dtau_s_i(ipnt,icol,ilay_flip) = TAUICEVIS*DZ
-               sgx%dtau_c_i(ipnt,icol,ilay_flip) = 0.0
-               sgx%dems_s_i(ipnt,icol,ilay_flip) =
-     1                                          1.0-EXP(-RU*TAUICEIR*DZ)
-               sgx%dems_c_i(ipnt,icol,ilay_flip) = 0.0
+            tmp_log_a(1:ILG) = -1.0*RU*TAULIQIR(1:ILG)*DZ(1:ILG,LAY)
+            tmp_log(1:ILG)   = EXP(tmp_log_a)
+            sgx%dems_s_l(1:ILG,icol,ilay_flip) = 1.0-tmp_log(1:ILG)
+            sgx%dems_c_l(1:ILG,icol,ilay_flip) = 0.0
 
-               IPNT = IPNT + 1
-            END DO              ! IPNT
+
+            sgx%dtau_s_i(1:ILG,icol,ilay_flip) = TAUICEVIS(1:ILG)
+     1                                         * DZ(1:ILG,LAY)
+            sgx%dtau_c_i(1:ILG,icol,ilay_flip) = 0.0
+
+            tmp_log_a(1:ILG) = -1.0*RU*TAUICEIR(1:ILG)*DZ(1:ILG,LAY)
+            tmp_log(1:ILG)   = EXP(tmp_log_a)
+            sgx%dems_s_i(1:ILG,icol,ilay_flip) = 1.0-tmp_log
+            sgx%dems_c_i(1:ILG,icol,ilay_flip) = 0.0
+
             ILAY_FLIP = ILAY_FLIP+1
          END DO                 ! ILAY
       END DO                    ! ICOL

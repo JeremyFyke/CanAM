@@ -216,7 +216,7 @@ module agcm_phys_init_mod
 
   icosp=0
   if (phys_diag%switch_cosp_diag) then
-     icosp=2*icsw
+     icosp=icsw
      call init_cosp(ip0j, ilev, nxloc)
   end if
   if (mod(icosp, icsw) /= 0)  call xit ('GCM_PHYS_INIT', -6)

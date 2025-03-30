@@ -18,7 +18,8 @@
 
   use times_mod,        only : delt
   use psizes_19,        only : im, nbs, nbl, ilg, ilev, ntrac, levoz, levsa, ioztyp, &
-                               nrfp, nxloc, ipph, ipph_re, ioverlap, ivers, max_sam, lev1
+                               nrfp, nxloc, nxloc_cosp, ipph, ipph_re, ioverlap, ivers, &
+                               max_sam, lev1
   use phys_consts,      only : grav, cpres, pi
   use solvar,           only : solv
   use radcons_mod,      only : solar_c, co2_ppm, &
@@ -656,7 +657,7 @@
                  nstrm_s, phys_options%switch_rt_column_sample             )
     !
     if (phys_diag%switch_cosp_diag) then
-      savecosp = 0.5*saverad !1./real(israd/iscosp)
+      savecosp = 1./real(israd)!/iscosp)
       iceres(il1:il2) = 1
       iswath          = 0
       if (lscosp) then
@@ -702,6 +703,7 @@
                              ilev, &
                              lev, &
                              nxloc, &
+                             nxloc_cosp, &
                              jlat, &
                              nsubcol, &
                              cldwatmin, &

@@ -8,7 +8,7 @@ set -e
 command -v editfst >/dev/null 2>&1 || { >&2 echo "editfst must be on your PATH!"; exit 1; }
 
 rm -f analysis.fst
-source $CANAM_SRC_ROOT/scripts/imsi/gem_forcings_prep.sh
+source $CANAM_SRC_ROOT/scripts/imsi/gem_prep_transient_forcings.sh
 
 # get prep the land cover inputs if we are updating it constantly (i.e. lndcvrmod = 12345)
 #   or we're at the beginning of a run

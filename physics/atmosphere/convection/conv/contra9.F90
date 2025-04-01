@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 
-subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
+subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,cldcv,wrk, &
                     ideep,duo,euo,edo,mu,md,mdo,ql,q,t,p,pfg,dz, &
                     dp,pressg,mb,eps0,jb,jt,mx,jd, &
                     xsrc,xsnk,phdrow,dsr,ntrac, &
@@ -15,6 +15,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   use phys_consts, only : grav, rgas, t1s
   use tracers_info_mod, only: modl_tracers, iso2, iso4, ihpo, issa, issc
   use chem_params_mod,  only: chnrya, chnryb, irnpos, jpwetr
+  use, intrinsic :: iso_fortran_env, only: real32, real64
 
   implicit none
   real, intent(in) :: c0fac
@@ -42,11 +43,10 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   !
   !     * output arrays.
   !
-  real, intent(inout)  , dimension(ilg,ilev,ntrac)  :: xu !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg,ilev,ntrac)  :: xd !< Variable description\f$[units]\f$
-  real, intent(inout)  , dimension(ilg,ilev,ntrac)  :: dxdt !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev,ntrac)  :: xu !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev,ntrac)  :: xd !< Variable description\f$[units]\f$
+  real, intent(out)  , dimension(ilg,ilev,ntrac)  :: dxdt !< Variable description\f$[units]\f$
 
-  real, intent(inout)  , dimension(ilg,ntrac)   :: sumdx !< Variable description\f$[units]\f$
   real, intent(out)  , dimension(ilg,ntrac)     :: xsrc !< Variable description\f$[units]\f$
   real, intent(out)  , dimension(ilg,ntrac)     :: xsnk !< Variable description\f$[units]\f$
 
@@ -104,66 +104,66 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   real, parameter :: beta   = .5
   real, parameter :: ccu = 0.
   real, parameter :: ccd = 0.
-  real, parameter :: opem1  = 1.e-1
-  real, parameter :: opem10 = 1.e-10
+  real(kind=real64), parameter :: opem1  = 1.d-1
+  real(kind=real64), parameter :: opem10 = 1.d-10
 
   !==================================================================
 
   real :: aco2
-  real :: aconvf
   real :: acort
-  real :: adelta
   real :: aexp
   real :: af1
   real :: af2
   real :: afakt
-  real :: afcl
-  real :: afco3
-  real :: afhso
-  real :: afnh4
-  real :: afno3
-  real :: afoh
-  real :: afrah
-  real :: afras
   real :: afs
-  real :: agtco2
-  real :: agthcl
-  real :: agthno3
-  real :: agtnh3
-  real :: agtso2
-  real :: agtso4
   real :: ahno3
-  real :: amcl
-  real :: amh
-  real :: amhcl
-  real :: amnh4
-  real :: amno3
   real :: amr2m
-  real :: amso3
-  real :: amso4
-  real :: amssani
-  real :: amsscat
-  real :: amsscl
-  real :: amssso4
-  real :: amuo
   real :: anh3
   real :: ap1
   real :: ap2
-  real :: asrco2
-  real :: asrhno
-  real :: asrhpo
-  real :: asrnh3
-  real :: asro3
   real :: asrphob
-  real :: asrso2
   real :: asrso4
-  real :: assmr
   real :: atmp
-  real :: atval
-  real :: atvo3
-  real :: c0
-  real :: entwgt1, entwgt2, velwgt1, velwgt2
-  real :: fac
+  real(kind=real64) :: aconvf
+  real(kind=real64) :: adelta
+  real(kind=real64) :: af1_8
+  real(kind=real64) :: af2_8
+  real(kind=real64) :: afcl
+  real(kind=real64) :: afco3
+  real(kind=real64) :: afhso
+  real(kind=real64) :: afnh4
+  real(kind=real64) :: afno3
+  real(kind=real64) :: afoh
+  real(kind=real64) :: afrah
+  real(kind=real64) :: afras
+  real(kind=real64) :: agtco2
+  real(kind=real64) :: agthcl
+  real(kind=real64) :: agthno3
+  real(kind=real64) :: agtnh3
+  real(kind=real64) :: agtso2
+  real(kind=real64) :: agtso4
+  real(kind=real64) :: alwcvmr_8
+  real(kind=real64) :: amcl
+  real(kind=real64) :: amh
+  real(kind=real64) :: amhcl
+  real(kind=real64) :: amnh4
+  real(kind=real64) :: amno3
+  real(kind=real64) :: amso3
+  real(kind=real64) :: amso4
+  real(kind=real64) :: amssani
+  real(kind=real64) :: amsscat
+  real(kind=real64) :: amsscl
+  real(kind=real64) :: amssso4
+  real(kind=real64) :: asrco2
+  real(kind=real64) :: asrhno
+  real(kind=real64) :: asrhpo
+  real(kind=real64) :: asrnh3
+  real(kind=real64) :: asro3
+  real(kind=real64) :: asrso2
+  real(kind=real64) :: assmr
+  real(kind=real64) :: atval
+  real(kind=real64) :: atvo3
+  real :: entwgt1, entwgt2
   real :: fact
   real :: hpot
   integer :: il
@@ -171,7 +171,6 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   integer :: l
   integer :: n
   real :: rufac
-  real :: scat
   real :: so2t
   real :: so4a
   real :: so4t
@@ -186,30 +185,32 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   !
   !     * parameters.
   !
+  real(kind=real64), parameter :: zero8 = 0.0d0
   real, parameter :: zero   = 0.
   real, parameter :: one    = 1.
   !
   !     * internal work arrays.
   !
-  real  , dimension(ilg,ilev,ntrac)  :: sc
-  real  , dimension(ilg,ilev,ntrac)  :: ru
-  real  , dimension(ilg,ilev,ntrac)  :: xf
-  real  , dimension(ilg,ilev,ntrac)  :: wrkx
-  real  , dimension(ilg,ilev,ntra_cnv) :: xua
-  real  , dimension(ilg,ilev,ntra_cnv) :: xda
-  real  , dimension(ilg,ilev,ntra_cnv) :: rua
-  real  , dimension(ilg,ilev,ntra_cnv) :: xfa
-  real  , dimension(ilg,ilev,ntra_cnv) :: wrkxa
-  real  , dimension(ilg,ilev,neqp)   :: achpa
-  real  , dimension(ilg,ilev)        :: alwcvmr
-  real  , dimension(ilg,ilev)        :: wrks
-  real  , dimension(ilg)             :: amhval
-  real  , dimension(ilg)             :: facv
-  real  , dimension(ilg)             :: atmpv
-  real  , dimension(ilg)             :: c0v
-  real  , dimension(ilg)             :: mbc
-  real  , dimension(ilg)             :: ambcor
+  real(kind=8), dimension(ilg,ilev,neqp) :: achpa
+  real, dimension(ilg,ilev,ntrac)  :: sc
+  real, dimension(ilg,ilev,ntrac)  :: ru
+  real, dimension(ilg,ilev,ntra_cnv) :: xua
+  real, dimension(ilg,ilev,ntra_cnv) :: xda
+  real, dimension(ilg,ilev,ntra_cnv) :: rua
+  real, dimension(ilg,ilev,ntra_cnv) :: wrkxa
+  real, dimension(ilg,ilev,2)      :: velwgt
+  real, dimension(ilg,ilev)        :: alwcvmr
+  real, dimension(ilg,ilev)        :: atmp3d
+  real, dimension(ilg,ntrac)       :: sumdx !< Variable description\f$[units]\f$
+  real, dimension(ilg)             :: amhval
+  real, dimension(ilg)             :: facv
+  real, dimension(ilg)             :: atmpv
+  real, dimension(ilg)             :: c0v
+  real, dimension(ilg)             :: mbc
+  real, dimension(ilg)             :: ambcor
   !
+  logical, dimension(ilg,ilev)     :: updraft_cond, updraft_cond0
+  logical, dimension(ilg,ilev)     :: downdraft_cond
   logical :: kchem
   logical :: krit1
   logical :: krit2
@@ -278,21 +279,39 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
     end do
   end do ! loop 30
   !
+  ! Updraft/Downdraft 2-D conditional
+  !
+  do j = ilev-1, msg + 1, -1
+     do il = il1g, il2g
+        updraft_cond0(il, j) = (eps0(il) > 0. .and. (j > jt(il) .and. j < jb(il)) .and. &
+                               mu(il,j+1) /= 0.)
+        if (updraft_cond0(il, j)) then
+           if (euo(il,j) <= 10. * abs(euo(il,j) - duo(il,j))) then
+              aexp = euo(il,j)/(duo(il,j) - euo(il,j))
+              atmp3d(il,j) = (abs(mu(il,j)/mu(il,j + 1))) ** aexp
+           else
+              atmp3d(il,j) = exp( - mb(il) * euo(il,j) * dp(il,j)/mu(il,j + 1))
+           end if
+        end if
+     end do
+  end do
+  do j = msg+1, ilev
+     do il = il1g, il2g
+        updraft_cond(il, j) = (eps0(il) > 0. .and. (j > jt(il) .and. j < jb(il)) .and. &
+                               mu(il,j) /= 0.)
+        downdraft_cond(il, j) = ((j > jd(il) .and. j <= jb(il)) .and. eps0(il) > 0. .and. &
+                               jd(il) < jb(il))
+     end do
+  end do
+  !
   !     * calculate updraft properties for passive tracers.
   !
   do n = 1,ntrac
     if (modl_tracers(n)%phs > 0 .and. modl_tracers(n)%cch == 0) then
       do j = ilev - 1,msg + 1, - 1
         do il = il1g,il2g
-          if (eps0(il) > 0. .and. (j > jt(il) .and. j < jb(il)) .and. &
-              mu(il,j + 1) /= 0. ) then
-            if (euo(il,j) <= 10. * abs(euo(il,j) - duo(il,j))) then
-              aexp = euo(il,j)/(duo(il,j) - euo(il,j))
-              atmp = (abs(mu(il,j)/mu(il,j + 1))) ** aexp
-            else
-              atmp = exp( - mb(il) * euo(il,j) * dp(il,j)/mu(il,j + 1))
-            end if
-            xu(il,j,n) = x(il,j,n) + (xu(il,j + 1,n) - x(il,j,n)) * atmp
+          if (updraft_cond0(il, j)) then
+            xu(il,j,n) = x(il,j,n) + (xu(il,j + 1,n) - x(il,j,n)) * atmp3d(il,j)
           end if
         end do
       end do
@@ -323,72 +342,75 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
       end if
     end do
   end do ! loop 160
-  do n = iu,iv
-    do j = ilev - 1,msg + 1, - 1
-      do il = il1g,il2g
-        if (eps0(il) > 0. .and. (j > jt(il) .and. j < jb(il)) .and. &
-            mu(il,j + 1) /= 0. ) then
+
+  if (lstag) then
+     do j = ilev - 1,msg + 1, - 1
+        do il = il1g,il2g
+           if (updraft_cond0(il, j)) then
+              velwgt(il,j,1)=(pstag(il,j+1)-pfstag(il,j+1))/(pstag(il,j+1)-pstag(il,j))
+              velwgt(il,j,2)=(pfstag(il,j+1)-pstag(il,j))/(pstag(il,j+1)-pstag(il,j))
+           end if
+        end do
+     end do
+     do n = iu,iv
+        do j = ilev - 1,msg + 1, - 1
+           do il = il1g,il2g
+              if (updraft_cond0(il, j)) then
+                 !
+                 ! * unperturbed wind in updraft.
+                 !
+                 if (euo(il,j) <= 10. * abs(euo(il,j) - duo(il,j))) then
+                    aexp = euo(il,j)/(duo(il,j) - euo(il,j))
+                    atmp = (abs(mu(il,j)/mu(il,j + 1))) ** aexp
+                 else
+                    entwgt1=euo(il,j+1)*(pstag(il,j+1)-pfstag(il,j+1))
+                    entwgt2=euo(il,j)*(pfstag(il,j+1)-pstag(il,j))
+                    atmp=exp(-mb(il)*(entwgt1/mu(il,j+1)+entwgt2/mu(il,j)))
+                 end if
+                 wrkxa(il,j,n)=xga(il,j+1,n)*velwgt(il,j,1) +xga(il,j,n)*velwgt(il,j,2)
+                 xua(il,j,n)=wrkxa(il,j,n)*(1.-atmp)+ xua(il,j+1,n)*atmp
+              end if
+           end do
+        end do
+     end do ! loop 161
+     do n = iu,iv
+        do j = ilev - 1,msg + 1, - 1
+           do il = il1g,il2g
+              if (updraft_cond0(il, j)) then
+                 !
+                 ! * wind in updraft from pressure gradient force perturbation.
+                 !
+                 xua(il,j,n)=ccu*wrkxa(il,j,n)+(1.-ccu)*xua(il,j,n)
+              end if
+           end do
+        end do
+     end do ! loop 162
+  else
+     do n = iu,iv
+       do j = ilev - 1,msg + 1, - 1
+         do il = il1g,il2g
+           if (updraft_cond0(il, j)) then
           !
-          !          * unperturbed wind in updraft.
+          !   * unperturbed wind in updraft.
           !
-          if (euo(il,j) <= 10. * abs(euo(il,j) - duo(il,j))) then
-            aexp = euo(il,j)/(duo(il,j) - euo(il,j))
-            atmp = (abs(mu(il,j)/mu(il,j + 1))) ** aexp
-          else
-            if(lstag) then
-              entwgt1=euo(il,j+1)*(pstag(il,j+1)-pfstag(il,j+1))
-              entwgt2=euo(il,j)*(pfstag(il,j+1)-pstag(il,j))
-              atmp=exp(-mb(il)*(entwgt1/mu(il,j+1)+entwgt2/mu(il,j)))
-            else
-              atmp=exp(-mb(il)*euo(il,j)*dp(il,j)/mu(il,j+1))
-            endif
-          end if
-          if(lstag) then
-            velwgt1=(pstag(il,j+1)-pfstag(il,j+1))/(pstag(il,j+1)-pstag(il,j))
-            velwgt2=(pfstag(il,j+1)-pstag(il,j))/(pstag(il,j+1)-pstag(il,j))
-            wrkxa(il,j,n)=xga(il,j+1,n)*velwgt1 +xga(il,j,n)*velwgt2
-            xua(il,j,n)=wrkxa(il,j,n)*(1.-atmp)+ xua(il,j+1,n)*atmp
-          else
-           xua(il,j,n)=xga(il,j,n)+(xua(il,j+1,n)-xga(il,j,n))*atmp
-          endif
-        endif
-      end do
-    end do
-  end do ! loop 161
-  do n = iu,iv
-    do j = ilev - 1,msg + 1, - 1
-      do il = il1g,il2g
-        if (eps0(il) > 0. .and. (j > jt(il) .and. j < jb(il)) .and. mu(il,j + 1) /= 0. ) then
-          if (euo(il,j) <= 10. * abs(euo(il,j) - duo(il,j))) then
-            aexp = euo(il,j)/(duo(il,j) - euo(il,j))
-            atmp = (abs(mu(il,j)/mu(il,j + 1))) ** aexp
-          else
-            if(lstag) then
-              entwgt1=euo(il,j+1)*(pstag(il,j+1)-pfstag(il,j+1))
-              entwgt2=euo(il,j)*(pfstag(il,j+1)-pstag(il,j))
-              atmp=exp(-mb(il)*(entwgt1/mu(il,j+1)+entwgt2/mu(il,j)))
-            else
-              atmp=exp(-mb(il)*euo(il,j)*dp(il,j)/mu(il,j+1))
-            endif
-          endif
+              xua(il,j,n)=xga(il,j,n)+(xua(il,j+1,n)-xga(il,j,n))*atmp3d(il,j)
+           endif
+         end do
+       end do
+     end do ! loop 161
+     do n = iu,iv
+       do j = ilev - 1,msg + 1, - 1
+         do il = il1g,il2g
+           if (updraft_cond0(il, j)) then
           !
-          !         * wind in updraft from pressure gradient force perturbation.
+          ! * wind in updraft from pressure gradient force perturbation.
           !
-          !*
-          !* STAGGERED VERSION
-          !*
-          if(lstag) then
-           velwgt1=(pstag(il,j+1)-pfstag(il,j+1))/(pstag(il,j+1)-pstag(il,j))
-           velwgt2=(pfstag(il,j+1)-pstag(il,j))/(pstag(il,j+1)-pstag(il,j))
-           wrkxa(il,j,n)=xga(il,j+1,n)*velwgt1 +xga(il,j,n)*velwgt2
-           xua(il,j,n)=ccu*wrkxa(il,j,n)+(1.-ccu)*xua(il,j,n)
-          else
             xua(il,j,n) = ccu * xga(il,j,n) + (1. - ccu) * xua(il,j,n)
-          endif
-        end if
-      end do
-    end do
-  end do ! loop 162
+           endif
+         end do
+       end do
+     end do ! loop 162
+  end if
   !
   if (kchem .and. (.not. switch_pla)) then
   ! * Compute Henry's Law constants.
@@ -403,8 +425,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
         zrhol = 100.0 * p(il,l)  /(rgas * t(il,l))
         zrhoh = 100.0 * p(il,l-1)/(rgas * t(il,l-1))
 
-        if (eps0(il) > 0.0 .and. (l > jt(il) .and. l < jb(il)) &
-                           .and. mu(il,l) > 0.0 .and. (ql(il,l) > 1.e-09) &
+        if (updraft_cond(il, l) .and. (ql(il,l) > 1.e-09) &
                            .and. (cldcv(il,l) > 1.e-06) ) then
           alwcvmr(il,l) = ql(il,l) * 0.5 * (zrhol+zrhoh) / yrhow
         endif
@@ -427,8 +448,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
         do k = msg+2, ilev
           do il = il1g, il2g
             if (alwcvmr(il,k) > yeps) then
-              chenry = chnrya(n) *    &
-                       exp( chnryb(n)*(1.0/t(il,k) - tinv1) )
+              chenry = chnrya(n) * exp( chnryb(n)*(1.0/t(il,k) - tinv1) )
               aqfrac(il,k,n) = 1.0 - 1.0 /  &
                                ( alwcvmr(il,k)*chenry*rgcnst*t(il,k) + 1.0 )
             endif
@@ -449,8 +469,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
       atmpv(il) = 0.
       facv(il) = 0.
       c0v(il) = 0.
-      if (l > jt(il) .and. l < jb(il) .and. eps0(il) > 0. &
-          .and. mu(il,l) > 0. ) then
+      if (updraft_cond(il, l)) then
         if (euo(il,l) <= 10. * abs(euo(il,l) - duo(il,l))) then
           aexp = euo(il,l)/(duo(il,l) - euo(il,l))
           atmp = (abs(mu(il,l)/mu(il,l + 1))) ** aexp
@@ -458,13 +477,21 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
           atmp = exp( - mb(il) * euo(il,l) * dp(il,l)/mu(il,l + 1))
         end if
         afakt = 0.
+        atmp = min(atmp, one)
         atmpv(il) = atmp
         if (euo(il,l) /= 0. ) then
           facv(il) = (1. - atmp)/euo(il,l)
-        else
-          facv(il) = 0.
         end if
-        c0v(il) = 0.
+        !
+        !   *** calculate tracer scavenging proportional to conversion
+        !   *** of cloud water into precipitation.
+        !
+        if (mbc(il) > 0.0) then
+          fact = max(t(il,jb(il)) - .5 * (t(il,l + 1) + t(il,l)),zero) &
+                /max(t(il,jb(il)) - t1s, one)
+          c0v(il) = c0fac * min(fact ** 2, one) * mu(il,l)/mbc(il)
+        end if
+        !
         if (.not. switch_pla) then
           so2t = max(x(il,l,iso2) + (xu(il,l + 1,iso2) - x(il,l,iso2)) &
                  * atmp,zero)
@@ -476,7 +503,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
                   * dz(il,l))
           af1 = 0.
           af2 = 0.
-          if (alwcvmr(il,l) > yeps .and. kchem) then
+          if ((alwcvmr(il,l) > yeps) .and. kchem .and. (mbc(il) > 0.0)) then
             !
             !              *** reaction rates af1 and af2 (in litre/mol/sec) and
             !              *** scavenging rates. cloud water ph and concentrations
@@ -491,34 +518,31 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
             !
             zrhoh = 100. * p(il,l)/(rgas * t(il,l))
             zrhol = 100. * p(il,l + 1)/(rgas * t(il,l + 1))
-            amr2m = (beta * zrhol + (1. - beta) * zrhoh) &
-                    /(ysmass * ycom3l)
-            agtso2 = amr2m * ( beta * xu (il,l + 1,iso2) + (1. - beta) * so2t)
-            agtso4 = amr2m * ( beta * xu (il,l + 1,iso4) + (1. - beta) * so4t)
-            ahno3 = xga(il,l,ihno3) + (xua(il,l + 1,ihno3) - xga(il,l,ihno3) &
-                    ) * atmp
-            agthno3 = amr2m * ( beta * xua(il,l + 1,ihno3) + (1. - beta) * ahno3)
-            anh3 = xga(il,l,inh3) + (xua(il,l + 1,inh3) - xga(il,l,inh3) &
-                   ) * atmp
-            agtnh3 = amr2m * ( beta * xua(il,l + 1,inh3) + (1. - beta) * anh3)
-            aco2 = xga(il,l,ico2) + (xua(il,l + 1,ico2) - xga(il,l,ico2) &
-                   ) * atmp
-            agtco2 = amr2m * ( beta * xua(il,l + 1,ico2) + (1. - beta) * aco2)
+            amr2m = (beta * zrhol + (1. - beta) * zrhoh) / (ysmass * ycom3l)
+            agtso2 = real(amr2m * ( beta * xu (il,l + 1,iso2) + (1. - beta) * so2t), kind=REAL64)
+            agtso4 = real(amr2m * ( beta * xu (il,l + 1,iso4) + (1. - beta) * so4t), kind=REAL64)
+            ahno3 = xga(il,l,ihno3) + (xua(il,l + 1,ihno3) - xga(il,l,ihno3)) * atmp
+            agthno3 = real(amr2m * ( beta * xua(il,l + 1,ihno3) + (1. - beta) * ahno3), kind=REAL64)
+            anh3 = xga(il,l,inh3) + (xua(il,l + 1,inh3) - xga(il,l,inh3)) * atmp
+            agtnh3 = real(amr2m * ( beta * xua(il,l + 1,inh3) + (1. - beta) * anh3), kind=REAL64)
+            aco2 = xga(il,l,ico2) + (xua(il,l + 1,ico2) - xga(il,l,ico2)) * atmp
+            agtco2 = real(amr2m * ( beta * xua(il,l + 1,ico2) + (1. - beta) * aco2), kind=REAL64)
             !
             !              sea salt species.
             !
-            assmr = xu(il,l + 1,issa) + xu(il,l + 1,issc)
-            aconvf = (beta * zrhol + (1. - beta) * zrhoh) &
-                     /(alwcvmr(il,l) * ycom3l)
+            assmr = real(xu(il,l + 1,issa) + xu(il,l + 1,issc), kind=REAL64)
+            aconvf = real((beta * zrhol + (1. - beta) * zrhoh) &
+                     /(alwcvmr(il,l) * ycom3l), kind=REAL64)
             !
             !            *** initial guess for ph.
             !
             !              initial molarities in cloud water.
             !
-            amso3 = 0.                         ! so3(2-)
-            amnh4 = agtnh3 /alwcvmr(il,l)      ! nh4(+)
-            amno3 = agthno3/alwcvmr(il,l)      ! no3(-)
-            amso4 = agtso4 /alwcvmr(il,l)      ! so4(2-)
+            alwcvmr_8 = real(alwcvmr(il,l) , kind=REAL64)
+            amso3 = 0.0d0                  ! so3(2-)
+            amnh4 = agtnh3 /alwcvmr_8      ! nh4(+)
+            amno3 = agthno3/alwcvmr_8      ! no3(-)
+            amso4 = agtso4 /alwcvmr_8      ! so4(2-)
             !
             !              calculate molarities of sea salt species assuming a typical
             !              composition of sea water. no anions other than sulphate and
@@ -527,84 +551,79 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
             !              h+ is accounted for in the ion balance and in the calculation
             !              of hydrogen chlorine in the gas phase.
             !
-            amssso4 = 0.077 * aconvf/96.058e-03 * assmr
-            amsscl = 0.552 * aconvf/35.453e-03 * assmr
-            amssani = 0.
-            amsscat = (amsscl + 2. * amssso4 + amssani) * (1. - 1.048e-08)
+            amssso4 = 0.077d0 * aconvf/96.058d-03 * assmr
+            amsscl = 0.552d0 * aconvf/35.453d-03 * assmr
+            amssani = 0.d0
+            amsscat = (amsscl + 2.0d0 * amssso4 + amssani) * (1.d0 - 1.048d-08)
             amso4 = amso4 + amssso4
             amcl = amsscl
-            amhcl = amsscl * 6.31e-09/achpa(il,l,10)
-            agthcl = (amsscl + amhcl) * alwcvmr(il,l)
-            !              agthcl=amsscl*alwcvmr(il,l)
+            amhcl = amsscl * 6.31d-09/achpa(il,l,10)
+            agthcl = (amsscl + amhcl) * alwcvmr_8
+            !              agthcl=amsscl*alwcvmr_8
             !
             !              initial guess h+ molarity from initial ion molarities.
             !
-            adelta = amno3 + 2. * (amso4 + amso3) + amcl + amssani - amnh4 &
+            adelta = amno3 + 2.0d0 * (amso4 + amso3) + amcl + amssani - amnh4 &
                      - amsscat
-            afoh = 1.e-14
-            amh = 0.5 * ( adelta + sqrt(adelta ** 2 + 4. * (afoh &
+            afoh = 1.d-14
+            amh = 0.5d0 * ( adelta + sqrt(adelta ** 2 + 4.d0 * (afoh &
                   + achpa(il,l,2) * agtso2 + achpa(il,l,5) * agtco2)) )
             amh = max(min(amh,opem1),opem10)
             !
             !              equilibrium parameters for soluble species.
             !
-            atval = achpa(il,l,1) + achpa(il,l,2)/amh + achpa(il,l,3) &
-                    /amh ** 2
-            afras = 1./( 1. + alwcvmr(il,l) * atval)
-            afnh4 = 1./( 1. + agtnh3/(1./achpa(il,l,9) &
-                    + alwcvmr(il,l) * amh) )
-            afno3 = agthno3/( 1./achpa(il,l,8) + alwcvmr(il,l)/amh)
+            atval = achpa(il,l,1) + achpa(il,l,2)/amh + achpa(il,l,3) / amh ** 2
+            afras = 1.d0/( 1.d0 + alwcvmr_8 * atval)
+            afnh4 = 1.d0/( 1.d0 + agtnh3/(1./achpa(il,l,9) + alwcvmr_8 * amh) )
+            afno3 = agthno3/( 1.d0/achpa(il,l,8) + alwcvmr_8/amh)
             !
             !              first iteration h+ molarity calculation.
             !
-            afcl = agthcl/( 1./achpa(il,l,10) + alwcvmr(il,l)/amh)
+            afcl = agthcl/( 1.0d0/achpa(il,l,10) + alwcvmr_8/amh)
             afhso = agtso2 * afras * achpa(il,l,2)
             afco3 = agtco2 * achpa(il,l,5)
             amso3 = ( agtso2 * afras * achpa(il,l,3) )/amh ** 2
-            adelta = afnh4 * ( 2. * (amso4 + amso3) + amssani - amsscat)
-            amh = 0.5 * ( adelta + sqrt(adelta ** 2 + 4. * afnh4 * (afoh &
-                  + afco3 + afhso + afno3 + afcl)) )
+            adelta = afnh4 * ( 2.d0 * (amso4 + amso3) + amssani - amsscat)
+            af1_8 = 4.d0 * afnh4 * (afoh + afco3 + afhso + afno3 + afcl)
+            amh = 0.5d0 * ( adelta + sqrt(adelta ** 2 + af1_8))
             amh = max(min(amh,opem1),opem10)
-            atval = achpa(il,l,1) + achpa(il,l,2)/amh + achpa(il,l,3) &
-                    /amh ** 2
-            afras = 1./( 1. + alwcvmr(il,l) * atval)
-            afnh4 = 1./( 1. + agtnh3/(1./achpa(il,l,9) &
-                    + alwcvmr(il,l) * amh) )
-            afno3 = agthno3/( 1./achpa(il,l,8) + alwcvmr(il,l)/amh)
+            atval = achpa(il,l,1) + achpa(il,l,2)/amh + achpa(il,l,3)/amh ** 2
+            afras = 1.d0/( 1.d0 + alwcvmr(il,l) * atval)
+            afnh4 = 1.d0/( 1.d0 + agtnh3/(1./achpa(il,l,9) + alwcvmr_8 * amh) )
+            afno3 = agthno3/( 1.d0/achpa(il,l,8) + alwcvmr_8/amh)
             !
             !              second iteration h+ molarity calculation.
             !
-            afcl = agthcl/( 1./achpa(il,l,10) + alwcvmr(il,l)/amh)
+            afcl = agthcl/( 1.d0/achpa(il,l,10) + alwcvmr_8/amh)
             afhso = agtso2 * afras * achpa(il,l,2)
             afco3 = agtco2 * achpa(il,l,5)
-            amso3 = ( agtso2 * afras * achpa(il,l,3) )/amh ** 2
-            adelta = afnh4 * ( 2. * (amso4 + amso3) + amssani - amsscat)
-            amh = 0.5 * ( adelta + sqrt(adelta ** 2 + 4. * afnh4 * (afoh &
-                  + afco3 + afhso + afno3 + afcl)) )
+            amso3 = (agtso2 * afras * achpa(il,l,3))/amh ** 2
+            adelta = afnh4 * ( 2.d0 * (amso4 + amso3) + amssani - amsscat)
+            af1_8 = 4.d0 * afnh4 * (afoh + afco3 + afhso + afno3 + afcl)
+            amh = 0.5d0 * (adelta + sqrt(adelta ** 2 + af1_8))
             amh = max(min(amh,opem1),opem10)
-            atval = achpa(il,l,1) + achpa(il,l,2)/amh + achpa(il,l,3) &
-                    /amh ** 2
-            afras = 1./( 1. + alwcvmr(il,l) * atval)
-            amhval(il) = amh
+            atval = achpa(il,l,1) + achpa(il,l,2)/amh + achpa(il,l,3) /amh ** 2
+            afras = 1.d0/( 1.d0 + alwcvmr_8 * atval)
+            amhval(il) = real(amh, kind=real32)
             !
             !              ozone oxidation parameter (in litre-air/mol/sec).
             !
-            atvo3 = 1./( 1. + alwcvmr(il,l) * achpa(il,l,7) )
-            af1 = ( achpa(il,l,11) + achpa(il,l,12)/amh) * afras &
-                  * atval * atvo3 * achpa(il,l,7) * alwcvmr(il,l)
+            atvo3 = 1.0d0/( 1.0d0 + alwcvmr_8 * achpa(il,l,7) )
+            af1_8 = ( achpa(il,l,11) + achpa(il,l,12)/amh) * afras &
+                  * atval * atvo3 * achpa(il,l,7) * alwcvmr_8
             !
             !              hydrogen peroxide oxidation parameter
             !              (in litre-air/mol/sec).
             !
-            afrah = 1./( 1. + alwcvmr(il,l) * achpa(il,l,6) )
-            af2 = ( achpa(il,l,13)/(0.1 + amh) ) * afras &
-                  * achpa(il,l,1) * afrah * achpa(il,l,6) * alwcvmr(il,l)
+            afrah = 1.0d0/( 1.d0 + alwcvmr_8 * achpa(il,l,6) )
+            af2_8 = ( achpa(il,l,13)/(0.1d0 + amh) ) * afras &
+                  * achpa(il,l,1) * afrah * achpa(il,l,6) * alwcvmr_8
             !
             !            *** conversion from litre/mol/sec to
             !            *** kg-air/kg-sulphur/sec.
             !
-            af1 = af1 * amr2m
-            af2 = af2 * amr2m
+            af1 = real(af1_8, kind=real32) * amr2m
+            af2 = real(af2_8, kind=real32) * amr2m
             !
             !            *** conversion to hpa/(sec*m*cloud_base_flx)*kg-air/kg-s,
             !            *** horizontally averaged in grid cell.
@@ -615,34 +634,22 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
             !            *** scavenging ratios, i.e. fraction of tracer that
             !            *** is dissolved.
             !
-            asrso2 = max( 1. - afras, zero)
-            asrhpo = max( 1. - afrah, zero)
-            asro3 = max( 1. - atvo3, zero)
-            asrnh3 = max(alwcvmr(il,l) * amh/(1./achpa(il,l,9) &
-                     + alwcvmr(il,l) * amh),zero)
-            asrhno = max(alwcvmr(il,l)/(amh/achpa(il,l,8) &
-                     + alwcvmr(il,l)),zero)
-            asrco2 = max(alwcvmr(il,l) * achpa(il,l,5)/amh,zero)
-            !
-            !            *** calculate tracer scavenging proportional to conversion
-            !            *** of cloud water into precipitation.
-            !
-            fac = max(t(il,jb(il)) - .5 * (t(il,l + 1) + t(il,l)),zero) &
-                  /max(t(il,jb(il)) - t1s, one)
-            c0 = 0.
-            if (mbc(il) > 0. ) &
-                c0 = c0fac * min(fac ** 2, one) * mu(il,l)/mbc(il)
-            c0v(il) = c0
+            asrso2 = max( 1.0d0 - afras, zero8)
+            asrhpo = max( 1.0d0 - afrah, zero8)
+            asro3 = max( 1.0d0 - atvo3, zero8)
+            asrnh3 = max(alwcvmr_8 * amh/(1./achpa(il,l,9) + alwcvmr_8 * amh),zero8)
+            asrhno = max(alwcvmr_8/(amh/achpa(il,l,8) + alwcvmr_8),zero8)
+            asrco2 = max(alwcvmr_8 * achpa(il,l,5)/amh,zero8)
             !
             !            *** scavenging rates.
             !
-            ru (il,l,iso4) = asrso4 * c0
-            ru (il,l,iso2) = asrso2 * c0
-            ru (il,l,ihpo) = asrhpo * c0
-            rua(il,l,inh3) = asrnh3 * c0
-            rua(il,l,ihno3) = asrhno * c0
-            rua(il,l,ico2) = asrco2 * c0
-            rua(il,l,io3)  = asro3  * c0
+            ru (il,l,iso4) = asrso4 * c0v(il)
+            ru (il,l,iso2) = real(asrso2, kind=real32) * c0v(il)
+            ru (il,l,ihpo) = real(asrhpo, kind=real32) * c0v(il)
+            rua(il,l,inh3) = real(asrnh3, kind=real32) * c0v(il)
+            rua(il,l,ihno3) = real(asrhno, kind=real32) * c0v(il)
+            rua(il,l,ico2) = real(asrco2, kind=real32) * c0v(il)
+            rua(il,l,io3)  = real(asro3, kind=real32)  * c0v(il)
           end if
           !
           !          *** updraft tracer concentrations for additional species.
@@ -667,11 +674,10 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
           if ( ((af1 * xua(il,l,io3) + af2 * hpot) * so2t) > 0. &
               .and. (.5 * (t(il,l) + t(il,l + 1))) > 273. &
               .and. facv(il) /= 0. ) then
+            fact = 1. + facv(il) * (ru(il,l,iso2) + af1 * xua(il,l,io3))
             ap1 = - (1. + facv(il) * (ru(il,l,iso2) + af1 * xua(il,l,io3) &
-                  + af2 * (hpot - so2t)))/(2. * af2 * facv(il) * ( &
-                  1. + facv(il) * (ru(il,l,iso2) + af1 * xua(il,l,io3))))
-            ap2 = so2t/(af2 * facv(il) * ( &
-                  1. + facv(il) * (ru(il,l,iso2) + af1 * xua(il,l,io3))))
+                  + af2 * (hpot - so2t)))/(2. * af2 * facv(il) * fact)
+            ap2 = so2t/(af2 * facv(il) * fact)
             xu(il,l,iso2) = ap1 + sqrt(ap1 ** 2 + ap2)
             xu(il,l,ihpo) = hpot/(1. + (ru(il,l,ihpo) &
                             + af2 * xu(il,l,iso2)) * facv(il))
@@ -694,15 +700,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
           xu(il,l,iso2) = max(xu(il,l,iso2),zero)
           xu(il,l,iso4) = max(xu(il,l,iso4),zero)
           xu(il,l,ihpo) = max(xu(il,l,ihpo),zero)
-        else                                               ! switch_pla
-          fac = max(t(il,jb(il)) - .5 * (t(il,l + 1) + t(il,l)),zero) &
-                /max(t(il,jb(il)) - t1s, one)
-          c0 = 0.
-          if (mbc(il) > 0. ) then
-            c0 = c0fac * min(fac ** 2, one) * mu(il,l)/mbc(il)
-          end if
-          c0v(il) = c0
-        end if                                              ! switch_pla
+        end if ! switch_pla
       end if
     end do ! loop 240
     !
@@ -727,8 +725,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
         end if
         !
         do il = il1g,il2g
-          if (l > jt(il) .and. l < jb(il) .and. eps0(il) > 0. &
-              .and. mu(il,l) > 0. ) then
+          if (updraft_cond(il, l)) then
             ru(il,l,n) = rufac * c0v(il)
             xu(il,l,n) = (x(il,l,n) + (xu(il,l + 1,n) - x(il,l,n)) * atmpv(il))/ &
                          (1. + ru(il,l,n) * facv(il))
@@ -744,8 +741,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
       do n = 1, jpwetr
         ndx = irnpos(n)
         do il = il1g, il2g
-          if (l>jt(il) .and. l<jb(il) .and. eps0(il)>0.0  &
-                       .and. mu(il,l)>0.0) then
+          if (updraft_cond(il, l)) then
             ru(il,l,ndx) = aqfrac(il,l,n) * c0v(il)
             xu(il,l,ndx) = (x(il,l,ndx) + (xu(il,l+1,ndx)-x(il,l,ndx))  &
                          * atmpv(il)) / (1.0+ru(il,l,ndx) * facv(il))
@@ -798,12 +794,12 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   !     *** flux of tracers into the downdraft due to evaporation
   !     *** of rain (units kg/m**2/sec).
   !
+  sumdx(:, :) = 0.0
   do n = 1,ntrac
     if (modl_tracers(n)%cch /= 0) then
       do l = ilev - 1,msg + 2, - 1
         do il = il1g,il2g
-          if (l > jt(il) .and. l < jb(il) .and. eps0(il) > 0. &
-              .and. mu(il,l) > 0.) then
+          if (updraft_cond(il, l)) then
             sumdx(il,n) = sumdx(il,n) + wrk(il) * ru(il,l,n) * 100. * dp(il,l) &
                           /(dsr(il,l) * grav)
           end if
@@ -820,8 +816,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
 
       do l = ilev-1, msg+2, -1
         do il = il1g, il2g
-          if (l>jt(il) .and. l<jb(il) .and. eps0(il)>0.0   &
-                       .and. mu(il,l) > 0.0) then
+          if (updraft_cond(il, l)) then
             sumdx(il,ndx) = sumdx(il,ndx) + wrk(il) * ru(il,l,ndx) *  &
                             100.0 * dp(il,l) / (dsr(il,l)*grav)
           endif
@@ -865,14 +860,20 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
     end do
   end do ! loop 910
   !
+  do j = msg+2, ilev
+     do il = il1g, il2g
+        if (downdraft_cond(il, j)) then
+           atmp3d(il,j) = mdo(il, j-1) / mdo(il,j)
+        end if
+     end do
+  end do
   do n = 1,ntrac
     if (modl_tracers(n)%phs > 0) then
       do j = msg + 2,ilev
         do il = il1g,il2g
-          if ((j > jd(il) .and. j <= jb(il)) .and. eps0(il) > 0. &
-              .and. jd(il) < jb(il)) then
+          if (downdraft_cond(il, j)) then
             xd(il,j,n) = x(il,j - 1,n) + (xd(il,j - 1,n) - x(il,j - 1,n)) &
-                         * (mdo(il,j - 1)/mdo(il,j))
+                         * atmp3d(il,j)
           end if
         end do
       end do ! loop 920
@@ -886,53 +887,73 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
     end do
   end do ! loop 930
   !
-  do n = iu,iv
-    do j = msg + 2,ilev
-      do il = il1g,il2g
-        if ((j > jd(il) .and. j <= jb(il)) .and. eps0(il) > 0. &
-            .and. jd(il) < jb(il)) then
-          atmp = mdo(il,j)/mdo(il,j - 1)
-          !
-          !         * unperturbed wind in downdraft.
-          !
-          if(lstag) then
-            velwgt1=(pstag(il,j)-pfstag(il,j))/(pstag(il,j)-pstag(il,j-1))
-            velwgt2=(pfstag(il,j)-pstag(il,j-1))/(pstag(il,j)-pstag(il,j-1))
-            wrkxa(il,j-1,n)=velwgt1*xga(il,j,n)+velwgt2*xga(il,j-1,n)
-            xda(il,j,n)=wrkxa(il,j-1,n)*(1.-1./atmp)+xda(il,j-1,n)/atmp
-          else
-            xda(il,j,n)=xga(il,j-1,n)+(xda(il,j-1,n)-xga(il,j-1,n))/atmp
-          endif
-        end if
-      end do
-    end do
-  end do ! loop 940
-  do n = iu,iv
-    do j = msg + 2,ilev
-      do il = il1g,il2g
-        if ((j > jd(il) .and. j <= jb(il)) .and. eps0(il) > 0. &
-            .and. jd(il) < jb(il)) then
-          atmp = mdo(il,j)/mdo(il,j - 1)
-          !
-          !         * wind in downdraft from pressure gradient force perturbation.
-          !
-          if(lstag) then
-            velwgt1=(pstag(il,j)-pfstag(il,j))/(pstag(il,j)-pstag(il,j-1))
-            velwgt2=(pfstag(il,j)-pstag(il,j-1))/(pstag(il,j)-pstag(il,j-1))
-            wrkxa(il,j-1,n)=velwgt1*xga(il,j,n)+velwgt2*xga(il,j-1,n)
-            xda(il,j,n)=wrkxa(il,j-1,n)*(1.-1./atmp)+xda(il,j-1,n)/atmp
-          else
-            xda(il,j,n) = ccd * xga(il,j - 1,n) + (1. - ccd) * xda(il,j,n)
-          endif
-        end if
-      end do
-    end do
-  end do ! loop 941
+  if (lstag) then
+     do j = msg + 2,ilev
+        do il = il1g,il2g
+           if (downdraft_cond(il, j)) then
+              velwgt(il,j,1)=(pstag(il,j)-pfstag(il,j))/(pstag(il,j)-pstag(il,j-1))
+              velwgt(il,j,2)=(pfstag(il,j)-pstag(il,j-1))/(pstag(il,j)-pstag(il,j-1))
+           end if
+        end do
+     end do
+  !
+  !  * Unperturbed wind in downdraft.
+  !
+    do n = iu,iv
+       do j = msg + 2,ilev
+          do il = il1g,il2g
+             if (downdraft_cond(il, j)) then
+                wrkxa(il,j-1,n)=velwgt(il,j,1)*xga(il,j,n)+velwgt(il,j,2)*xga(il,j-1,n)
+                xda(il,j,n)=wrkxa(il,j-1,n)*(1.-atmp3d(il,j))+xda(il,j-1,n)*atmp3d(il,j)
+             end if
+          end do
+       end do
+    end do ! loop 940
+  !
+  !  * Wind in downdraft from pressure gradient force perturbation.
+  !
+    do n = iu,iv
+       do j = msg + 2,ilev
+          do il = il1g,il2g
+             if (downdraft_cond(il, j)) then
+                xda(il,j,n)=wrkxa(il,j-1,n)*(1.-atmp3d(il,j))+xda(il,j-1,n)*atmp3d(il,j)
+             end if
+          end do
+       end do
+    end do ! loop 941
+    !
+ else
+  !
+  !  * Unperturbed wind in downdraft.
+  !
+    do n = iu,iv
+       do j = msg + 2,ilev
+          do il = il1g,il2g
+             if (downdraft_cond(il, j)) then
+                xda(il,j,n)=xga(il,j-1,n)+(xda(il,j-1,n)-xga(il,j-1,n))*atmp3d(il,j)
+              end if
+          end do
+       end do
+    end do ! loop 940
+  !
+  !  * Wind in downdraft from pressure gradient force perturbation.
+  !
+    do n = iu,iv
+       do j = msg + 2,ilev
+          do il = il1g,il2g
+             if (downdraft_cond(il, j)) then
+                xda(il,j,n) = ccd * xga(il,j - 1,n) + (1. - ccd) * xda(il,j,n)
+             end if
+          end do
+       end do
+    end do ! loop 941
+    !
+ end if
   !
   !     * update tracer tendencies.
   !
-  call xtend5(dudt,dvdt,xga,xfa,xua,xda,dxdt,x,xf,xu,xd, &
-              sc,ru,mu,md,dsr,wrkx,wrkxa,sumdx,wrks,dp,pfg,p, &
+  call xtend5(dudt,dvdt,xga,xua,xda,dxdt,x,xu,xd, &
+              sc,ru,mu,md,dsr,sumdx,dp,pfg,p, &
               pressg,mbc,ambcor,jb,jt,mx,dt,grav,rog, &
               ilg,ilev,il1g,il2g,msg,iu,iv,ntrac,ntra_cnv, &
               lstag,pstag,pfstag)
@@ -990,8 +1011,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
     do n = 1,ntrac
       do l = ilev - 1,msg + 2, - 1
         do il = il1g,il2g
-          if (l > jt(il) .and. l < jb(il) .and. eps0(il) > 0. &
-              .and. mu(il,l) > 0. ) then
+          if (updraft_cond(il, l)) then
             fact = (1. - wrk(il)) * 100. * dp(il,l)/(dsr(il,l) * grav)
             xsnk(il,n) = xsnk(il,n) + ru(il,l,n) * fact
           end if

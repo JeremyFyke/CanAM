@@ -62,23 +62,23 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   !     * work fields (first set are promoted for consistency
   !     * with rest of shallow).
   !
-  real*8, intent(inout),  dimension(ilgg,ilev)         :: buoy !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilgg,ilev)         :: qf !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilgg,ilev)         :: pf !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilgg,ilev)         :: qc !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilgg,ilev)         :: qstc !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilgg,ilev)         :: tc !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilgg,ilev)         :: hmnf !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilgg,ilev)         :: dz   !< Layer thickness for thermodynamic layers \f$[m]\f$
-  real*8, intent(in),     dimension(ilgg,ilev)         :: zg !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilgg,ilev)         :: zf !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilgg,ilev)         :: tdry !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilgg,ilev)         :: hmnc !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilgg,ilev)         :: qct !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilgg,ilev)         :: hct !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilgg,ilev)         :: dg !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilgg,ilev)         :: wc !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilgg,ilev)         :: tstar !< Variable description\f$[units]\f$
+  real(kind=8), intent(inout), dimension(ilgg,ilev)   :: buoy !< Variable description\f$[units]\f$
+  real(kind=8), intent(inout), dimension(ilgg,ilev)   :: qf !< Variable description\f$[units]\f$
+  real(kind=8), intent(inout), dimension(ilgg,ilev)   :: pf !< Variable description\f$[units]\f$
+  real(kind=8), intent(inout), dimension(ilgg,ilev)   :: qc !< Variable description\f$[units]\f$
+  real(kind=8), intent(inout), dimension(ilgg,ilev)   :: qstc !< Variable description\f$[units]\f$
+  real(kind=8), intent(inout), dimension(ilgg,ilev)   :: tc !< Variable description\f$[units]\f$
+  real(kind=8), intent(inout), dimension(ilgg,ilev)   :: hmnf !< Variable description\f$[units]\f$
+  real(kind=8), intent(inout), dimension(ilgg,ilev)   :: dz   !< Layer thickness for thermodynamic layers \f$[m]\f$
+  real(kind=8), intent(in),    dimension(ilgg,ilev)   :: zg !< Variable description\f$[units]\f$
+  real(kind=8), intent(inout), dimension(ilgg,ilev)   :: zf !< Variable description\f$[units]\f$
+  real(kind=8), intent(inout), dimension(ilgg,ilev)   :: tdry !< Variable description\f$[units]\f$
+  real(kind=8), intent(inout), dimension(ilgg,ilev)   :: hmnc !< Variable description\f$[units]\f$
+  real(kind=8), intent(inout), dimension(ilgg,ilev)   :: qct !< Variable description\f$[units]\f$
+  real(kind=8), intent(inout), dimension(ilgg,ilev)   :: hct !< Variable description\f$[units]\f$
+  real(kind=8), intent(inout), dimension(ilgg,ilev)   :: dg !< Variable description\f$[units]\f$
+  real(kind=8), intent(inout), dimension(ilgg,ilev)   :: wc !< Variable description\f$[units]\f$
+  real(kind=8), intent(inout), dimension(ilgg,ilev)   :: tstar !< Variable description\f$[units]\f$
 
   real, intent(inout),   dimension(ilgg,ilev)         :: auto !< Variable description\f$[units]\f$
   real, intent(inout),   dimension(ilgg,ilev)         :: tfe !< Variable description\f$[units]\f$
@@ -241,20 +241,21 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   real, dimension(ilgg,ilev)        :: wrk
   real, dimension(ilgg,ilev,ntrac)  :: xc !< Variable description\f$[units]\f$
 
-  real*8   :: atl
-  real*8   :: ath
-  real*8   :: wthres
-  real*8   :: dhdf
-  real*8   :: dtdf
-  real*8   :: dqdf
-  real*8   :: dqsdt
-  real*8, dimension(ilgg,ilev)      :: pe
-  real*8, dimension(ilgg,ilev)      :: pd
-  real*8, dimension(ilgg,ilev)      :: alpha
-  real*8, dimension(ilgg)           :: fct
-  real*8, dimension(ilgg)           :: tauc
+  real(kind=8)   :: atl
+  real(kind=8)   :: ath
+  real(kind=8)   :: wthres
+  real(kind=8)   :: dhdf
+  real(kind=8)   :: dtdf
+  real(kind=8)   :: dqdf
+  real(kind=8)   :: dqsdt
+  real(kind=8), dimension(ilgg,ilev)      :: pe
+  real(kind=8), dimension(ilgg,ilev)      :: pd
+  real(kind=8), dimension(ilgg,ilev)      :: alpha
+  real(kind=8), dimension(ilgg)           :: fct
+  real(kind=8), dimension(ilgg)           :: tauc
 !
-  real, dimension(ilgg,ilev,neqp) :: achpa !< CHEMICAL PARAMETERS, I.E. HENRY'S LAW CONSTANTS ETC.\f$[units]\f$
+  real(kind=8), dimension(ilgg,ilev,neqp) :: achpa_8 !< CHEMICAL PARAMETERS, I.E. HENRY'S LAW CONSTANTS ETC.\f$[units]\f$
+  real, dimension(neqp) :: achpa !< CHEMICAL PARAMETERS, I.E. HENRY'S LAW CONSTANTS ETC.\f$[units]\f$
   !
   !==================================================================
   ! physical (adjustable) parameters
@@ -302,9 +303,9 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   real, parameter :: ycuth  =  2.96e-02   ! accuracy 3% for exponential
   real, parameter :: zcdnmin = 1.e6
   !
-  real*8, parameter :: yfpa = - 2.1066
-  real*8, parameter :: yfpb = 1.0443
-  real*8, parameter :: yfpc = - 0.87296
+  real(kind=8), parameter :: yfpa = - 2.1066
+  real(kind=8), parameter :: yfpb = 1.0443
+  real(kind=8), parameter :: yfpc = - 0.87296
   !
   real, parameter :: zero   =  0.
   real, parameter :: one    =  1.
@@ -313,18 +314,18 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   real, parameter :: opem10 = 1.e-10
   real, parameter :: tfhun  = 2400.
   !
-  real*8 :: zinte
-  real*8 :: arg1
-  real*8 :: arg2
-  real*8 :: yefpa
-  real*8 :: apa
-  real*8 :: aexpf
-  real*8 :: app
-  real*8 :: ag
-  real*8 :: apdf0
-  real*8 :: atempo
-  real*8 :: aetmp
-  real*8 :: smallzinte
+  real(kind=8) :: zinte
+  real(kind=8) :: arg1
+  real(kind=8) :: arg2
+  real(kind=8) :: yefpa
+  real(kind=8) :: apa
+  real(kind=8) :: aexpf
+  real(kind=8) :: app
+  real(kind=8) :: ag
+  real(kind=8) :: apdf0
+  real(kind=8) :: atempo
+  real(kind=8) :: aetmp
+  real(kind=8) :: smallzinte
   !
   !     * internal functions.
   !
@@ -1189,7 +1190,7 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
     !
     !         *** HENRY'S LAW CONSTANTS AT AMBIENT TEMPERATURES.
     !
-    call oequip2(ilgg,ilev,neqp,msg + 2,1,ilgg,achpa,tfe)
+    call oequip2(ilgg,ilev,neqp,msg + 2,1,ilgg,achpa_8,tfe)
     !
     !         *** mixing ratios of chemical species at next level above.
     !
@@ -1220,6 +1221,7 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
           alwcvmr = (     beta * qlct(il,l + 1) * rhoa(il,l + 1) &
                     + (1. - beta) * qlct(il,l) * rhoa(il,l))/yrhowat
           if (l < lcl(il) .and. wc(il,l) > 0. .and. alwcvmr > yeps) then
+            achpa(1:13) = real(achpa_8(il, l, 1:13), kind=4)
             !
             !                  *** reaction rates af1 and af2 (in litre/mol/sec).
             !                  *** the ph and concentrations relevant to af1 and af2
@@ -1275,63 +1277,58 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
             adelta = amno3 + 2. * (amso4 + amso3) + amcl - amnh4 - amna
             afoh = 1.e-14
             amh = 0.5 * ( adelta + sqrt(adelta ** 2 + 4. * (afoh &
-                  + achpa(il,l,2) * agtso2 + achpa(il,l,5) * agtco2)) )
+                  + achpa(2) * agtso2 + achpa(5) * agtco2)) )
             amh = max(min(amh,opem1),opem10)
             !
             !                    equilibrium parameters for soluble species.
             !
-            atval = achpa(il,l,1) + achpa(il,l,2)/amh &
-                    + achpa(il,l,3)/amh ** 2
+            atval = achpa(1) + achpa(2)/amh + achpa(3)/amh ** 2
             afras = 1./( 1. + alwcvmr * atval)
-            afnh4 = 1./( 1. + agtnh3/(1./achpa(il,l,9) &
-                    + alwcvmr * amh) )
-            afno3 = agthno3/( 1./achpa(il,l,8) + alwcvmr/amh)
+            afnh4 = 1./( 1. + agtnh3/(1./achpa(9) + alwcvmr * amh) )
+            afno3 = agthno3/( 1./achpa(8) + alwcvmr/amh)
             !
             !                    first iteration h+ molarity calculation.
             !
-            afcl = agthcl/( 1./achpa(il,l,10) + alwcvmr/amh)
-            afhso = agtso2 * afras * achpa(il,l,2)
-            afco3 = agtco2 * achpa(il,l,5)
-            amso3 = ( agtso2 * afras * achpa(il,l,3) )/amh ** 2
+            afcl = agthcl/( 1./achpa(10) + alwcvmr/amh)
+            afhso = agtso2 * afras * achpa(2)
+            afco3 = agtco2 * achpa(5)
+            amso3 = ( agtso2 * afras * achpa(3) )/amh ** 2
             adelta = afnh4 * ( 2. * (amso4 + amso3) - amna)
             amh = 0.5 * ( adelta + sqrt(adelta ** 2 + 4. * afnh4 * (afoh &
                   + afco3 + afhso + afno3 + afcl)) )
             amh = max(min(amh,opem1),opem10)
-            atval = achpa(il,l,1) + achpa(il,l,2)/amh &
-                    + achpa(il,l,3)/amh ** 2
+            atval = achpa(1) + achpa(2)/amh + achpa(3)/amh ** 2
             afras = 1./( 1. + alwcvmr * atval)
-            afnh4 = 1./( 1. + agtnh3/(1./achpa(il,l,9) &
-                    + alwcvmr * amh) )
-            afno3 = agthno3/( 1./achpa(il,l,8) + alwcvmr/amh)
+            afnh4 = 1./( 1. + agtnh3/(1./achpa(9) + alwcvmr * amh) )
+            afno3 = agthno3/( 1./achpa(8) + alwcvmr/amh)
             !
             !                    second iteration h+ molarity calculation.
             !
-            afcl = agthcl/( 1./achpa(il,l,10) + alwcvmr/amh)
-            afhso = agtso2 * afras * achpa(il,l,2)
-            afco3 = agtco2 * achpa(il,l,5)
-            amso3 = ( agtso2 * afras * achpa(il,l,3) )/amh ** 2
+            afcl = agthcl/( 1./achpa(10) + alwcvmr/amh)
+            afhso = agtso2 * afras * achpa(2)
+            afco3 = agtco2 * achpa(5)
+            amso3 = ( agtso2 * afras * achpa(3) )/amh ** 2
             adelta = afnh4 * ( 2. * (amso4 + amso3) - amna)
             amh = 0.5 * ( adelta + sqrt(adelta ** 2 + 4. * afnh4 * (afoh &
                   + afco3 + afhso + afno3 + afcl)) )
             amh = max(min(amh,opem1),opem10)
-            atval = achpa(il,l,1) + achpa(il,l,2)/amh &
-                    + achpa(il,l,3)/amh ** 2
+            atval = achpa(1) + achpa(2)/amh + achpa(3)/amh ** 2
             afras = 1./( 1. + alwcvmr * atval)
             !
             amhval(il) = amh
             !
             !                    ozone oxidation parameter (in litre-air/mol/sec).
             !
-            atvo3 = 1./( 1. + alwcvmr * achpa(il,l,7) )
-            af1 = ( achpa(il,l,11) + achpa(il,l,12)/amh) * afras &
-                  * atval * atvo3 * achpa(il,l,7) * alwcvmr
+            atvo3 = 1./( 1. + alwcvmr * achpa(7) )
+            af1 = ( achpa(11) + achpa(12)/amh) * afras &
+                  * atval * atvo3 * achpa(7) * alwcvmr
             !
             !                    hydrogen peroxide oxidation parameter
             !                    (in litre-air/mol/sec).
             !
-            afrah = 1./( 1. + alwcvmr * achpa(il,l,6) )
-            af2 = ( achpa(il,l,13)/(0.1 + amh) ) * afras &
-                  * achpa(il,l,1) * afrah * achpa(il,l,6) * alwcvmr
+            afrah = 1./( 1. + alwcvmr * achpa(6) )
+            af2 = ( achpa(13)/(0.1 + amh) ) * afras &
+                  * achpa(1) * afrah * achpa(6) * alwcvmr
             !
             !                  *** conversion from litre/mol/sec to
             !                  *** kg-air/kg-sulphur/sec.
@@ -1353,14 +1350,15 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
             !
             apa = beta * qlct(il,l + 1) + (1. - beta) * qlct(il,l)
             apb = beta * auto(il,l + 1) + (1. - beta) * auto(il,l)
+            apc = apb/apa
             !
-            ru (il,l,iso4) = asrso4 * apb/apa
-            ru (il,l,iso2) = asrso2 * apb/apa
-            ru (il,l,ihpo) = asrhpo * apb/apa
-            rua(il,l,inh3) = asrnh3 * apb/apa
-            rua(il,l,ihno3) = asrhno * apb/apa
-            rua(il,l,ico2) = asrco2 * apb/apa
-            rua(il,l,io3)  = asro3 * apb/apa
+            ru (il,l,iso4) = asrso4 * apc
+            ru (il,l,iso2) = asrso2 * apc
+            ru (il,l,ihpo) = asrhpo * apc
+            rua(il,l,inh3) = asrnh3 * apc
+            rua(il,l,ihno3) = asrhno * apc
+            rua(il,l,ico2) = asrco2 * apc
+            rua(il,l,io3)  = asro3 * apc
           end if
           apa = .5 * (wc(il,l + 1) * atl + wc(il,l) * ath)
           apb = 1. - dg(il,l)

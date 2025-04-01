@@ -14,6 +14,10 @@ gem_date_string=$( echo $chunk_start_date | sed "s/-//g" )
 gem_next_date_string=$( echo $next_start_date | sed "s/-//g" )
 num_days=$(days_between $chunk_start_date $chunk_stop_date)
 gem_num_hours=$(( num_days * 24 ))
+
+# We need to fetch the timestep!
+namelist_file=${tmp_workspace}/cfg_0000/model_settings.nml
+delt=$(get_namelist_var Step_dt ${namelist_file}); export delt
 gem_num_steps=$(( gem_num_hours * 3600 / delt ))
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

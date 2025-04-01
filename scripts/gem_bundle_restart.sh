@@ -6,6 +6,7 @@ set -e
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 is_defined $tmp_workspace                || { >&2 echo "tmp_workspace must be defined!"; exit 1; }
 is_defined $gem_output_dir               || { >&2 echo "gem_output_dir must be defined!"; exit 1; }
+is_defined $delt                         || { >&2 echo "delt must be defined!"; exit 1; }
 is_defined $chunk_start_date             || { >&2 echo "chunk_start_date must be defined!"; exit 1; }
 is_defined $chunk_stop_date              || { >&2 echo "chunk_stop_date must be defined!"; exit 1; }
 is_defined $gemphys_rstrt_inp_prefix     || { >&2 echo "gemphys_rstrt_inp_prefix must be defined!"; exit 1;}
@@ -19,6 +20,9 @@ is_on_path editfst                       || { >&2 echo "editfst must be on your 
 next_start_date=$(increment_day $chunk_stop_date 1)
 gem_date_string=$( echo $chunk_start_date | sed "s/-//g" )
 gem_next_date_string=$( echo $next_start_date | sed "s/-//g" )
+num_days=$(days_between $chunk_start_date $chunk_stop_date)
+gem_num_hours=$(( num_days * 24 ))
+gem_num_steps=$(( gem_num_hours * 3600 / delt ))
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # Make sure we are in a clean space
@@ -35,20 +39,13 @@ rm -rf ${gemphys_rstrt_bundle}
 #   hours, there will be no letter.
 
 # first determine the housing directory
-output_directories=$(ls -d --color=never ${gem_output_dir}/cfg_0000/laststep_*)
-final_laststep_suffix=$( for f in $output_directories; do echo ${f##*laststep_}; done | sort | tail -n 1 )
+final_laststep_suffix=$(printf "%010d" $gem_num_steps )
 final_output_directory=${gem_output_dir}/cfg_0000/laststep_${final_laststep_suffix}
 
 # next determine the suffix for the final files
-output_files=$(find $final_output_directory -name "*${gem_date_string}*")
-output_step_id=$( echo $output_files | awk '{print $NF}' | xargs basename | awk -F_ '{print $NF}' | sed "s/[0-9]*//" )
-if [[ -z $output_step_id ]]; then
-    final_output_suffix=$(for f in $output_files; do echo ${f##*_}; done | sort | uniq | tail -n 1)
-else
-    final_output_suffix=$(for f in $output_files; do echo ${f##*_} | sed "s/${output_step_id}//"; done | sort | uniq | tail -n 1)
-    final_output_suffix=${final_output_suffix}${output_step_id}
-fi
-
+# Note the number of digits for final_output_suffix can be robustly determine from the
+# "Out3_ndigits" variable in the &out section of the gem_settings.nml namelist
+final_output_suffix=$(printf "%08d" ${gem_num_hours})
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # Retile the Dynamics outputs and add into bundle
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -81,9 +78,13 @@ echo "DYNAMICS BUNDLING COMPLETE"
 echo ""
 echo "STARTING PHYSICS BUNDLING"
 if [ "${phys_restart_type}" == "fst" ] ; then
+   file_type=${gemphys_rstrt_inp_prefix}
    file_prefix=${gemphys_rstrt_inp_prefix}${gem_date_string}00
-   file_list=$(find ${final_output_directory} \
-                    -name "${file_prefix}-*${final_output_suffix}")
+   rm -rf tmp_phys_restarts
+   mkdir tmp_phys_restarts
+   find ${final_output_directory} -name "${file_prefix}-*${final_output_suffix}" \
+        -exec mv {} tmp_phys_restarts/ \;
+   file_list=$(echo tmp_phys_restarts/*)
    num_files=$(echo $file_list | wc -w)
    echo "Retiling $num_files $file_type files and putting them into ${gemphys_rstrt_bundle}!"
 
@@ -94,6 +95,7 @@ EOF
    editfst -s ${file_list} -d ${gemphys_rstrt_bundle} -e -i <<EOF
  desire (-1,[">>","^^","^>","!!"])
 EOF
+   rm -rf tmp_phys_restarts
 else
    file_list=$(find ${tmp_workspace} -name "${gemphys_rstrt_inp_prefix}*${gem_next_date_string}*")
    num_files=$(echo $file_list | wc -w)

@@ -53,6 +53,7 @@ module agcm_types_mod
    logical :: ctem_fire   !< Switch to use ctem fire emissions in atmosphere instead of default input \f$[T,F]\f$
    logical :: cffeps_plume !< Switch to use CFFEPS plume height instead of default climatological from AEROCOM \f$[T,F]\f$
    logical :: cslm_mod
+   logical :: reduced_lake_levels
    logical :: with_2022_emissions !< Use 2022 updated non-transient aerosol emission file
    logical :: use_gem
    logical :: fine_dust_sed !< Switch to turn on fine dust sedimentation in xtsink3.F90 
@@ -288,7 +289,7 @@ module agcm_types_mod
 subroutine initialize_phys_dims( self, nml_unit, mynode )
   use psizes_19, only : ntld, ntlk, ntwt, levoz, levox, ioxtyp, ioztyp, &
                         initpool, lndcvrmod, lndcvr_offset, &
-                        im, levsa, nxloc, ntlkd, &
+                        im, levsa, nxloc, ntlkd, nlklm, nlklm_10, nlklm_200, &
                         ignd, delz, zbot, ignd_3, delz_3, zbot_3, ignd_20, delz_20, zbot_20
   implicit none
 
@@ -337,6 +338,12 @@ subroutine initialize_phys_dims( self, nml_unit, mynode )
   self%ntwt = ntwt
 
   self%im = im
+
+  if (phys_options%reduced_lake_levels) then
+     nlklm = nlklm_10
+  else
+     nlklm = nlklm_200
+  end if
 
   ! Configuration dependent model sizes and checks
   if (phys_options%explvol) levsa = 70
@@ -406,6 +413,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   logical :: new_duinit = .false.          ! Default is .false., do not use updated version of routine to initialize soil fields for dust emission
   logical :: use_tke = .true.              ! Default is .true., to use tke
   logical :: cslm_mod = .true.
+  logical :: reduced_lake_levels = .false.
   logical :: with_2022_emissions = .true.  ! Use 2022 updated non-transient aerosol emission file
   logical :: fine_dust_sed = .false.       ! Default is .false., only calculate sedimentation for coarse dust
   logical :: switch_new_lltrans = .false.  ! Default is .false., use old aerosol emission sectors
@@ -436,7 +444,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
     gas_chem, lightning, ctem_fire, cffeps_plume, scheme_nogwd, scheme_rad, rad_flux_nstrm, with_2022_emissions, &
     envelop, relax_lake, cslm_mod, use_gem, scheme_min_background_vrtdf, aeromxdata_resoln, &
     scheme_deep_conv, scheme_shallow_conv, switch_rt_column_sample, fine_dust_sed, &
-    switch_new_lltrans, pam_step_factor
+    switch_new_lltrans, pam_step_factor, reduced_lake_levels
 
   rewind(nml_unit)
   read(nml_unit, nml=phys_options)
@@ -456,6 +464,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   self%cslm = cslm
   self%relax_lake = relax_lake
   self%cslm_mod = cslm_mod
+  self%reduced_lake_levels = reduced_lake_levels
   self%transient_aerosol_emissions = transient_aerosol_emissions
   self%emists = emists
   self%explvol = explvol

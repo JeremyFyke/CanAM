@@ -62,8 +62,11 @@
   integer :: ii
   integer :: ijpakx
   integer :: isf
+  ! variable lake levels
+  integer, parameter :: nlkltot = 10 
 
   real :: tzeroc, fveg, sandx, depthx, fwat
+  real :: hlakmax
 !
   ! * Section 1. Input for initial start of the model, i.e. kount=0.
   ! *            Get grid physics from nugg and spectral fields from nusp.
@@ -212,12 +215,18 @@
         !
         do i = 1,lonsl * ilat
           if (flkupak(i) /= 0.) then
-             nlklpak(i) = real(nint(hlakpak(i)/0.50))    ! delzlk=0.5
+             if(phys_options%reduced_lake_levels) then
+                hlakmax=min(0.5*2**(nlklm-1),hlakpak(i)) ! limit lake depth to maximum nlklm level 
+                nlklpak(i) = real(nint(log(hlakmax)/log(2.))+2) ! closest level index defined from levels 0.5*2**(nlkpak-1)
+                ldmxpak(i) = 0.5 * nint(nlklpak(i)) - 1 ! leave initial mix layer depth at half the levels
+             else
+                nlklpak(i) = real(nint(hlakpak(i)/0.50))    ! delzlk=0.5
+                ldmxpak(i) = 0.5 * nint(nlklpak(i)) - 1
+             endif
              delupak(i) = 0.
              t0lkpak(i) = max(gtpak(i), 277.16)
              tslkpak(i) = max(gtpak(i), 277.16)
              tkelpak(i) = 1.0e-12                ! tkemin=1.0e-12
-             ldmxpak(i) = 0.5 * nint(nlklpak(i)) - 1
              dtmppak(i) = 0.
 !
 !            * initial mixed layer temp (celsius), density, expansivity,

@@ -1,5 +1,6 @@
 ../physics/ocean/oiflux11.F90
 ../physics/ocean/oifprp10.F90
+../physics/ocean/oifpst10_gta.F90
 ../physics/ocean/oifpst10.F90
 ../physics/ocean/albval2.F90
 ../physics/ocean/oceans.F90

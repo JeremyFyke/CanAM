@@ -5,7 +5,7 @@
 !
 subroutine snosica(salb,csal, &
                    fsd,fsf,csd,csf, &
-                   sno,ts,albs,gc,sic,csz, &
+                   sno,ts,albs,gc,gta,sic,csz, &
                    rhon,gt,refsn,bcsn, &
                    ilg,iis,iif,nbs,isnoalb)
   !
@@ -52,6 +52,7 @@ subroutine snosica(salb,csal, &
   real, intent(in), dimension(ilg) :: albs !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: gc !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: sic !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: gta !Only used when [use_gtio_cpl = .false.], if .true., replaced by gt
   real, intent(in), dimension(ilg) :: csz !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: rhon !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: gt !< Variable description\f$[units]\f$
@@ -304,7 +305,7 @@ subroutine snosica(salb,csal, &
       !         * ESTIMATE MELT POND FRACTION ('PUDDLE') FROM SURFACE AIR TEMP.
       !         * (note maximum pond fraction is 0.25, as in ebert and curry, 1993)
       !
-      puddle = max(0., (min((gt(i)-gtfsw)/4.,puddle_max)))
+      puddle = max(0., (min((gta(i)-gtfsw)/4.,puddle_max)))
       !
       !         * now take total ice albedo to be mix of bare ice and pond
       !         * albedo weighted by melt pond fraction.

@@ -44,7 +44,7 @@
   real, dimension(:), pointer :: emistmp1, emistmp2
   integer, external :: nc4to8
 
-  if (.not. is_init) then
+  if ((.not. is_init) .or. (kount == 0)) then
   !
      call getmdayt(mdayt, mdayt1, iday, mon, mon1)
   end if
@@ -138,7 +138,7 @@
                  st14pak,st15pak,st16pak,st17pak, &
                  ijpak,lon1,nlat)
                  
-     return
+     if (kount > 0) return
   end if
   !
   !     * 3d atmospheric chemical fields.

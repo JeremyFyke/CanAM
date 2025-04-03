@@ -1978,7 +1978,7 @@ program canam
         sicpak(1:ijpakx) = sicpak8(1:ijpakx)
         sicnpak(1:ijpakx) = sicnpak8(1:ijpakx)
         gtpat(1:ijpakx,iowat)=gtpat8(1:ijpakx)
-        gtpat(1:ijpakx,iosic)=gtpat_iosic8(:)
+        gtpat(1:ijpakx,iosic)=gtpat_iosic8(1:ijpakx)
         snopat(1:ijpakx,iosic)=snopat8(1:ijpakx)
         if (agcm_options%biogeochem) then
            fcoopak(1:ijpakx) = fcoopak8(1:ijpakx)

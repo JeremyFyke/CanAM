@@ -1039,7 +1039,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     !
     !     * further restrictions on mb.
     !
-    mb(:) = max(mb(:), zero)
+    mb(1:lengath) = max(mb(1:lengath), zero)
     if (scheme_shallow_conv(1:3) /= "NIL") then
       if (trim(scheme_deep_conv) == "ZM") then
         do k = 1,lengath

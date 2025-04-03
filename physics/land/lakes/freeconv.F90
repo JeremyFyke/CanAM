@@ -3,14 +3,21 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine freeconv(lkiceh,t0,tlak,rhoiw,nlak,nlakmax,ilg,il1,il2)
+subroutine freeconv(lkiceh,t0,tlak,rhoiw,dzlkvar,zlak,nlak,nlakmax,ilg,il1,il2)
   !=======================================================================
   !     * dec 10/16 - m.lazare. integer :: timekeeping variables removed.
   !
   use times_mod, only : delt
-  use hydcon, only : tfrez, delmax, delmin, delskin, delzlk
+  use hydcon, only : tfrez, delmax, delmin, delskin
   !
   implicit none
+  !
+  ! ----* input *-------------------------------------------
+  !
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  real, intent(in) :: rhoiw !< Variable description\f$[units]\f$
   !
   ! ----* lake model variables *----------------------------------------
   !
@@ -19,13 +26,8 @@ subroutine freeconv(lkiceh,t0,tlak,rhoiw,nlak,nlakmax,ilg,il1,il2)
   real, intent(inout),dimension(ilg) :: t0 !< Variable description\f$[units]\f$
   real, intent(in),dimension(ilg) :: lkiceh !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg,nlakmax) :: tlak !< Variable description\f$[units]\f$
-  !
-  ! ----* input *-------------------------------------------
-  !
-  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  real, intent(in) :: rhoiw !< Variable description\f$[units]\f$
+  real, intent(in),dimension(nlakmax)   :: dzlkvar !< variable depth of lake levels \f$[m]\f$
+  real, intent(in),dimension(0:nlakmax) :: zlak !< variable depth of lake levels \f$[m]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -64,10 +66,10 @@ subroutine freeconv(lkiceh,t0,tlak,rhoiw,nlak,nlakmax,ilg,il1,il2)
       tc1 = t0(i) - tfrez
       tc2 = tlak(i,1) - tfrez
       call eqnst(xxx,rho1,tc1,delskin)
-      call eqnst(xxx,rho2,tc2,delzlk)
+      call eqnst(xxx,rho2,tc2,dzlkvar(1))
       if (rho1 > rho2) then
-        tbar = ((delskin * rho1 * t0(i)) + (delzlk * rho2 * tlak(i,1)))/ &
-               ((delskin * rho1) + (delzlk * rho2))
+        tbar = ((delskin * rho1 * t0(i)) + (dzlkvar(1) * rho2 * tlak(i,1)))/ &
+               ((delskin * rho1) + (dzlkvar(1) * rho2))
         t0(i) = tbar
         tlak(i,1) = tbar
       end if
@@ -76,15 +78,15 @@ subroutine freeconv(lkiceh,t0,tlak,rhoiw,nlak,nlakmax,ilg,il1,il2)
 
     nmix = 1
     do j = 1,nlak(i) - 1
-      ztop = delskin + (j - 1) * delzlk
-      zbot = ztop + delzlk
+      ztop = delskin + zlak(j - 1)
+      zbot = delskin + zlak(j)
       if (icebot <= ztop) then
         tc1 = tlak(i,j) - tfrez
         tc2 = tlak(i,j + 1) - tfrez
         ! mdm       ttest=(tc1-3.9816)*(tc2-3.9816)
         ttest = (tc1 - 3.98275) * (tc2 - 3.98275)
         call eqnst(xxx,rho1,tc1,zbot)
-        call eqnst(xxx,rho2,tc2,zbot + delzlk)
+        call eqnst(xxx,rho2,tc2,zbot + dzlkvar(j+1))
         !--------- mix layers if rho1>rho2 or temperatures span
         !--------- t_maxdensity=3.9816 c.
         if ((rho1 > rho2) .or. (ttest < 0.0)) then

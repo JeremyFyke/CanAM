@@ -57,24 +57,12 @@ if [ "${phys_from_rest}" == ".true." ] ; then
    editfst -s srf_analysis_inputs -d analysis.fst -i 0
 fi
 
+# prep the climatology file
+rm -f canam_gem_climato.fst
+
 # The climatological CanAM IPEMI and oxidant fields are now processed as annually, as part of
 # model "transient" forcings, to make it easier to read in the physics_input_table
 source $CANAM_SRC_ROOT/scripts/imsi/gem_prep_clim_forcings.sh
-
-# prep the climatology file
-rm -f canam_gem_climato.fst
-# #-- First extract the needed contents from the IPEMI file
-# editfst -s ipemi_inputs -d canam_gem_climato.fst -i << EOF
-#  desire(-1,['DMSL','EDML','OSTL','UZ0L','PDSL','FWAL','FAIR'])
-#  desire(-1,['^^','>>','^>'])
-# EOF
-
-# #Extract chemical oxidant fields (including the stratospheric aerosol's TROP field) from the OXIDANTS file
-# editfst -s oxidants_inputs -d canam_gem_climato.fst -i << EOF
-#  desire(-1,['TROL','H2OL','HNOL','NH3L','NH4L','NO3L','O3L','OHL'])
-#  desire(-1,['^^','>>','^>','!!'])
-#  end
-# EOF
 
 #Add lightning climatologies from the auxilliary surface forcing file
 if [ "${agcm_classic}" == ".false." ] ; then
@@ -83,6 +71,8 @@ if [ "${agcm_classic}" == ".false." ] ; then
  desire(-1,['^^','>>','^>'])
  end
 EOF
+else
+ touch canam_gem_climato.fst
 fi
 
 # potentially get lake nudging file

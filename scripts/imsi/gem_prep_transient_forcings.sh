@@ -97,6 +97,7 @@ for transients in su_emis bc_emis oc_emis oz_conc vtau ${amip_bc} ; do
    
    drefyear=$(printf "%04d" ${refyear})
    if [[ "${transients}" == "gt_sic_sicn" ]] && [[ "${model_config}" == "RCM" ]]; then
+      # RJD: I believe the code block that was here is entirely superseded by imsi's get input files mechanic
       # Exit the for loop if we're running the RCM, 'cos the AMIP BC are hourly instead of monthly
       break
    fi

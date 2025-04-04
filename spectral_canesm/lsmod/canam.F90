@@ -1233,6 +1233,7 @@ program canam
   !     * arrays for communication with coupler_in/out
   !
   real*8, dimension(ip0j) :: gtpat8 !<
+  real*8, dimension(ip0j) :: gtpat_iosic8 !< Ground temperature over sea ice, from the ocean [K]
   real*8, dimension(ip0j) :: sicpak8 !<
   real*8, dimension(ip0j) :: sicnpak8 !<
   real*8, dimension(ip0j) :: snopat8 !<
@@ -1969,13 +1970,15 @@ program canam
 ! *     not read in the coupler. this is true for amip mode.       
         snopat8(1:ijpakx)=snopat(1:ijpakx,iosic)
         fcoopak8 = 0.0d0
-        call coupler_in(gtpat8,sicpak8,sicnpak8,snopat8,fcoopak8, &
+        gtpat_iosic8=0.0d0
+        call coupler_in(gtpat8,sicpak8,sicnpak8,snopat8,fcoopak8,gtpat_iosic8, &
                         int(ijpak,kind=8),int(lon1,kind=8), &
                         int(ilat,kind=8),int(nlat,kind=8))
 !
         sicpak(1:ijpakx) = sicpak8(1:ijpakx)
         sicnpak(1:ijpakx) = sicnpak8(1:ijpakx)
         gtpat(1:ijpakx,iowat)=gtpat8(1:ijpakx)
+        gtpat(1:ijpakx,iosic)=gtpat_iosic8(:)
         snopat(1:ijpakx,iosic)=snopat8(1:ijpakx)
         if (agcm_options%biogeochem) then
            fcoopak(1:ijpakx) = fcoopak8(1:ijpakx)
@@ -3320,12 +3323,15 @@ program canam
            call name2(nam,'XL',n)
            call putgg(xsrfpal(1,n),lon1,ilat,khem,npgg,k,nupr,nam,1)
         end do
-!       
-!       * zero out rofpal. it is the only field accumulated over isbeg
-!       * that is not passed into coupler_out and zeroed there. that is
-!       * because it is used for river_routing only.
-!       
-        rofpal=0.
+
+        if (agcm_options%agcm_river_routing) then
+          !
+          !   * zero out rofpal. it is the only field accumulated over isbeg
+          !   * that is not passed into coupler_out and zeroed there. that is
+          !   * because it is used for river_routing only.
+          !
+          rofpal=0.
+        end if
         
         if (agcm_options%relax) then
 !       
@@ -3353,6 +3359,7 @@ program canam
         call coupler_out( real(ufspal,kind=8),real(vfspal,kind=8),real(ufsopal,kind=8), &
                           real(vfsopal,kind=8),real(ufsipal,kind=8),real(vfsipal,kind=8), &
                           real(rofopal,kind=8), &
+                          real(rofpal,kind=8), &
                           real(rivogrd,kind=8), &
                           real(gtpat(:,iowat),kind=8),real(sicpak,kind=8), &
                           real(sicnpak,kind=8),real(snopat(:,iosic),kind=8), &

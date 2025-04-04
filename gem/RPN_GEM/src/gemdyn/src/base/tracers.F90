@@ -71,7 +71,7 @@
          Tr3d_hzd (dejala)= pmeta(i)%hzd   ; Tr3d_wload(dejala)= pmeta(i)%wload
          Tr3d_mono(dejala)= pmeta(i)%monot ; Tr3d_mass (dejala)= pmeta(i)%massc
          Tr3d_vmin(dejala)= pmeta(i)%vmin  ; Tr3d_vmax (dejala)= pmeta(i)%vmax
-         Tr3d_intp(dejala)= 'TRICUB'
+         Tr3d_intp(dejala)= trim(pmeta(i)%intp)
       end do
 
       do i=1,MAXTR3D

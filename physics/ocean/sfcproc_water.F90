@@ -22,6 +22,7 @@
   use hydcon,           only : clhmlt, clhvap, sphair
   use chem_params_mod,  only : nvdep
   use vdep_mod,         only : vdep2
+  use agcm_config_mod,  only : agcm_options
   !
   implicit none
   real, intent(in) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
@@ -204,6 +205,7 @@
   !
   real, dimension(ilg,im) :: gcrot !<
   real, dimension(ilgm) :: slimgat !<
+  real, dimension(ilgm) :: gtagat !< Only needed if cpl_gtio_l = .false.
   real, dimension(ilgm) :: sicgat !<
   real, dimension(ilgm) :: snowgat !<
   real, dimension(ilgm) :: vmodsogat !<
@@ -386,9 +388,13 @@
       iw = iwmos(k)
       if (gcgat(k) == 1.) then
         sicgat   (k)=pa%sicrow (iw)/pa%sicnrow(iw) ! value over ice-covered portion
+        if (.not.agcm_options%cpl_gtio_l) then; gtagat   (k)=pa%gtarow(iw) ! take GT from gtarow (internal)
+        else ; gtagat   (k)=gtgat(k)  ! take GT from gtgat (coupler)
+        endif
         wcapgat  (k)=0.
       else if (gcgat(k) == 0.) then
         sicgat   (k)=0.
+        gtagat   (k)=gtgat(k)
         if (pa%sicnrow(iw) > sicn_crt) then
           wcapgat(k)=0.
         else
@@ -412,7 +418,7 @@
     !
     call oifprp10(snogat,  qggat,  angat, rhongat, &
                   snowgat, gtgat,   gcgat,  presgat, &
-                  delt,ilgm,1,nmw)
+                  delt,ilgm,1,nmw,agcm_options%cpl_gtio_l )
     !----------------------------------------------------------------
     !       * latent and sensible fluxes over water/sea-ice.
     !
@@ -457,7 +463,7 @@
       call snosica(salbgat, csalgat, &
                        fsdbgat, fsfbgat, csdbgat, csfbgat, &
                        snogat,  tagat,   angat,   gcgat, &
-                       sicgat,  cszgat, &
+                       gtagat,  sicgat,  cszgat, &
                        rhongat, gtgat,   refgat,  bcsngat, &
                        ilgm,1,nmw,nbs,isnoalb)
     end if
@@ -505,9 +511,22 @@
     !       * thermodynamic sea-ice model over sea-ice.
     !
     if (nice > 0) then
-      call oifpst10(zngat, angat, smltgat, tislgat, fngat, rofngat, &
-                    gtgat, snogat, sicgat, rhongat, gcgat, &
-                    delt,ilgm,1,nmw)
+      if (agcm_options%cpl_gtio_l) then
+           ! New gt calculation (from coupler)
+           call oifpst10(zngat, angat, smltgat, tislgat, fngat, rofngat, &
+                         gtgat, snogat, sicgat, rhongat, gcgat, &
+                         delt,ilgm,1,nmw)
+      else
+           ! Old GT calculation (internal gta)
+           call oifpst10_gta(gtgat,   snogat,  sicgat, &
+                             zngat,   angat,   gcgat, &
+                             gtagat,  hseagat, &
+                             hfsgat,  hflgat,  fsggat,  flggat, &
+                             smltgat, &
+                             wtrggat, wtrngat, tislgat, rhongat, &
+                             rofngat, fngat, &
+                             delt,ilgm,1,nmw)
+      end if                
     end if
     !
     do k=1,nmw

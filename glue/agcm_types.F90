@@ -58,6 +58,7 @@ module agcm_types_mod
    logical :: use_gem
    logical :: fine_dust_sed !< Switch to turn on fine dust sedimentation in xtsink3.F90 
    logical :: switch_new_lltrans !< Switch to use new aerosol emission sectors (ie new lltrans input file)
+   logical :: switch_gwd_sponge !< Switch to turn on zonal momentum sponge for gravity wave drag scheme
 
 ! Character string indicating the choice of non-orographic gravity-wave drag
 ! scheme. Presently the three options are SCINOCCA, HINES and MEDKLA (Medvedev-
@@ -417,6 +418,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   logical :: with_2022_emissions = .true.  ! Use 2022 updated non-transient aerosol emission file
   logical :: fine_dust_sed = .false.       ! Default is .false., only calculate sedimentation for coarse dust
   logical :: switch_new_lltrans = .false.  ! Default is .false., use old aerosol emission sectors
+  logical :: switch_gwd_sponge = .true.    ! Default is .true. as it was needed in spectral model (open to debate whether GEM requires maybe .false.)
 
   logical :: use_gem = .false.
 
@@ -444,7 +446,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
     gas_chem, lightning, ctem_fire, cffeps_plume, scheme_nogwd, scheme_rad, rad_flux_nstrm, with_2022_emissions, &
     envelop, relax_lake, cslm_mod, use_gem, scheme_min_background_vrtdf, aeromxdata_resoln, &
     scheme_deep_conv, scheme_shallow_conv, switch_rt_column_sample, fine_dust_sed, &
-    switch_new_lltrans, pam_step_factor, reduced_lake_levels
+    switch_new_lltrans, switch_gwd_sponge, pam_step_factor, reduced_lake_levels
 
   rewind(nml_unit)
   read(nml_unit, nml=phys_options)
@@ -504,6 +506,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   self%scheme_shallow_conv = scheme_shallow_conv
   self%fine_dust_sed = fine_dust_sed
   self%switch_new_lltrans = switch_new_lltrans
+  self%switch_gwd_sponge = switch_gwd_sponge
   !
   ! * Consistency check for annual cycle CO2 in lowest level CPP directive.
   !

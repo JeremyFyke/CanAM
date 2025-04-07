@@ -220,6 +220,7 @@
       cslm = .true.                            ! Use inland lake model (.true.) or not (.false.).  Should be .false. if there is a lake tile.
       relax_lake = 0
       cslm_mod = .false.
+      reduced_lake_levels = .false.
 
      ! Affects physics connecting to dynamic core and other physics
       use_gem = .false.                        ! Is physics in GEM dynamical model (.true.)
@@ -260,8 +261,9 @@
       ! Affects mainly aerosols and chemistry
       transient_aerosol_emissions = .true.     ! Use transient aerosol emissions (.true.)
       transient_ozone_concentrations = .true.  ! Use transient ozone emissions (.true.)
-      emists = .true.                          ! Emissions???
+      emists = .true.                          ! Use prescibed transient anthro + biomass burning aerosol emissions?
       with_2022_emissions = .true.             ! Use 2022 updated non-transient aerosol emission file
+      switch_new_lltrans = .false.             ! Use new transient aerosol emission sectors (.true.) or old sectors (.false.)
       fine_dust_sed = .false.                  ! Include sedimentation for fine dust (.true.) or only for coarse dust (.false.) 
 
       ! Affects vertical diffusion
@@ -322,7 +324,8 @@
       ap_deep_conv_tscalfac = 1.0   ! Sacling factor in dynamical depletion timescale of deep convection (closur10aed.F90)
       ap_deep_conv_mfref = 0.01     ! Reference mass flux through a deep convective cell (closur10aed.F90)
       ap_deep_conv_depmin = 0       ! Minimal deep convective cloud height in order to initiate the deep convection code (closur10aed.F90)
-
+      ap_deep_conv_scale_cvmc = 1.0 ! Scaling factor to scale the contribution of deep convection to the variance of statistical cloud scheme (conv17.F90)
+      ap_deep_conv_mudyn = 0.5      ! dynamical entrainment scaling in updraft (cldprpcaed.F90)
       ! Gravity Wave
       ap_gwd_fcrit = 0.4   ! critical inverse Froude number (gwdfl17) \f$[unitless]\f$
       ap_gwd_gphil = 1.2   ! topographic sharpness parameter (gwdfl17) \f$[]\f$

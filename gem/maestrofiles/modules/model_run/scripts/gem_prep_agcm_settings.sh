@@ -42,6 +42,7 @@ rpy.nml_set -f gem_settings.nml canam_gem_cfgs/phy_fst_restart_l=${fst_restart_m
 rpy.nml_set -f gem_settings.nml freq_cfgs/icsw=${icsw}
 rpy.nml_set -f gem_settings.nml freq_cfgs/iclw=${iclw}
 ## get israd (output frequency of accumulated variables
+rpy.nml_set -f gem_settings.nml freq_cfgs/isgg=${isgg}
 rpy.nml_set -f gem_settings.nml freq_cfgs/israd=${israd}
 rpy.nml_set -f gem_settings.nml freq_cfgs/isbeg=${isbeg}
 rpy.nml_set -f gem_settings.nml freq_cfgs/ishf=${ishf}
@@ -76,6 +77,7 @@ rpy.nml_set -f gem_settings.nml em_scenario_cfgs/vtaufile_type=${vtaufile_type}
 # Set tracer configurations
 rpy.nml_set -f gem_settings.nml tracer_config/tr_monot=\'"${tr_monot}"\'
 rpy.nml_set -f gem_settings.nml tracer_config/tr_massc=\'"${tr_massc}"\'
+rpy.nml_set -f gem_settings.nml tracer_config/tr_intp=${tr_intp}
 rpy.nml_set -f gem_settings.nml tracer_config/tr_hzd=${tr_hzd}
 rpy.nml_set -f gem_settings.nml tracer_config/tr_min=${tr_min}
 rpy.nml_set -f gem_settings.nml tracer_config/moistc=\'"${moistc}"\'

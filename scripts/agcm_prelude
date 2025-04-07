@@ -41,6 +41,8 @@ mkdir -p ${gem_config_dir}
 # Setup model inputs
 #------------------------
 
+namelist_file=${WRK_DIR}/config/namelists/model_settings.nml
+
 # get and prep forcing files
 phys_forcing_dir=$gem_input_dir/cfg_0000/MODEL_INPUT
 mkdir -p $phys_forcing_dir

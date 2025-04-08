@@ -54,6 +54,8 @@ module tracers_defs_mod
   character(len=4) :: tr_monot
   !  Mass conservation option for tracers dynamical advection
   character(len=4) :: tr_massc
+  !  Interpolation method for tracers dynamical advection
+  character(len=9) :: tr_intp
   !  Horizontal advection option for tracers dynamical advection
   logical :: tr_hzd
   !  Minimum concentration for all tracers
@@ -69,7 +71,7 @@ module tracers_defs_mod
                            sref, spow, moistc,      &
                            reset_tracer_at_kount, &
                            reset_tracer_corr, reset_xsfx_corr, &
-                           tr_monot, tr_massc, tr_hzd, tr_min
+                           tr_monot, tr_massc, tr_intp, tr_hzd, tr_min
 
   contains
 
@@ -107,6 +109,7 @@ module tracers_defs_mod
     ! Default tracer dynamical advection settings in GEM
     tr_monot = "CLIP"
     tr_massc = "NIL "
+    tr_intp = "tricub"
     tr_hzd = .true.
     tr_min = 1.0e-30
 

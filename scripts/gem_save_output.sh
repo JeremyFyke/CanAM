@@ -22,5 +22,5 @@ release output_settings
 mkdir GEM_OUTPUT
 mv ${gem_output_dir}/cfg_0000/laststep_* GEM_OUTPUT
 save GEM_OUTPUT ${model}tiled_gem
-release GEM_OUTPUT
+rm -f GEM_OUTPUT
 

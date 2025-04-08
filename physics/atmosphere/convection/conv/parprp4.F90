@@ -99,6 +99,7 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
   !
   real*8, parameter  :: zero = 0.0
   real*8, parameter  :: p999999 = 0.999999
+  real,   parameter  :: tstarmax = 1.0e5
   !
   !-----------------------------------------------------------------------
   real :: atmp
@@ -331,10 +332,13 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
   end do ! loop 400
   do l = ilevm,msg + 2, - 1
     do il = 1,ilgg
-      if (l <= lcl(il) .and. iskip(il) == 0 &
-          .and. l >= (ltm(il) + 1) .and. wc(il,l) /= -1.* wc(il,l+1)) then
-        tstar(il,l) = tstar(il,l + 1) + 2. * dz(il,l) &
-                      /(wc(il,l) + wc(il,l + 1))
+      if (l <= lcl(il) .and. iskip(il) == 0 .and. l >= (ltm(il) + 1)) then
+         if (wc(il,l) /= -1.* wc(il,l+1)) then
+            tstar(il,l) = tstar(il,l + 1) + 2. * dz(il,l) &
+                          /(wc(il,l) + wc(il,l + 1))
+         else
+            tstar(il,l) = max(tstar(il,l + 1) , tstarmax)
+         end if
       end if
     end do
   end do ! loop 410

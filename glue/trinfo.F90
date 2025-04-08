@@ -59,7 +59,8 @@
   use msizes,           only: ntrac, ntraca, ntracn
   use agcm_types_mod,   only: phys_options
   use tracers_defs_mod, only: tracers_inp_list, max_ntrac_nml, &
-                              sref, spow, smin, qmin, moistc, itrvarc, tr_min, tr_massc, tr_monot
+                              sref, spow, smin, qmin, moistc, itrvarc, &
+                              tr_min, tr_massc, tr_monot, tr_intp
   use tracers_info_mod, only: spc_tracers, modl_tracers, init_agcm_tracers, &
                               num_agcm_tracers, num_phys_tracers, indxa, indxna, &
                               itrinit, itraflx, tracer_properties, ico2, &
@@ -223,7 +224,7 @@
   if (mynode == 0) then
     write(6, 1006) sref, spow, moistc, itrvarc
     if (phys_options%use_gem) &
-    write(6, *) 'tr_massc = ', tr_massc, 'and tr_monot = ', tr_monot
+    write(6, *) 'tr_massc = ', tr_massc, '; tr_monot = ', tr_monot, ' and tr_intp = ', tr_intp
     write(6, 1001) "  TRINFO: Final list of all model tracers:"
     do nn = 1, num_agcm_tracers
       write(6,1002) nn, init_agcm_tracers(nn)%name, init_agcm_tracers(nn) % adv, &

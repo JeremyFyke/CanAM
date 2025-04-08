@@ -10,7 +10,7 @@
  public :: input_interp
 
  contains
- subroutine input_interp(pa, ivtau, il1, il2, ilg)
+ subroutine input_interp(pa, il1, il2, ilg)
 !
   use agcm_types_mod,   only: phys_arrays_type
   use agcm_types_mod,   only: phys_options
@@ -20,9 +20,9 @@
   use intervals,        only: isbeg
   use tracers_info_mod, only: modl_tracers, itraflx
   use chem_params_mod,  only: levssad, nlvarc, nlso4, nsfcem
+  use em_scenarios_defs, only : ivtau
   implicit none
 
-  integer, intent(in) :: ivtau  !< Switch for type of stratospheric aerosol \f$[unitless]\f$
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$

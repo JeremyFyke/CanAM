@@ -23,18 +23,18 @@
 
   integer :: icosp = 0 !< interval at which the COSP diagnostic package is run
   
-  logical :: lssp   !< Variable description\f$[units]\f$
-  logical :: lsgg   !< Variable description\f$[units]\f$
-  logical :: lsrad  !< Variable description\f$[units]\f$
-  logical :: lsbeg  !< Variable description\f$[units]\f$
-  logical :: lsday  !< Variable description\f$[units]\f$
-  logical :: lstr   !< Variable description\f$[units]\f$
-  logical :: lshf   !< Variable description\f$[units]\f$
+  logical :: lssp   !< Switch representing end of issp interval\f$[unitless]\f$
+  logical :: lsgg   !< Switch representing end of isgg interval\f$[unitless]\f$
+  logical :: lsrad  !< Switch representing end of israd interval\f$[unitless]\f$
+  logical :: lsbeg  !< Switch representing end of isbeg interval\f$[unitless]\f$
+  logical :: lsday  !< Switch representing end of isday interval\f$[unitless]\f$
+  logical :: lstr   !< Switch representing end of istr interval\f$[unitless]\f$
+  logical :: lshf   !< Switch representing end of high frequency interval\f$[unitless]\f$
   logical :: lcsw   !< Switch to do solar radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
   logical :: lclw   !< Switch to do thermal radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
-  logical :: ls3hr  !< Variable description\f$[units]\f$
+  logical :: ls3hr  !< Switch representing end of 3-hour interval\f$[unitless]\f$
   logical :: lscosp !< Switch to use COSP (.true.= use, .false. = don't use) \f$[unitless]\f$
-  logical :: lsst   !< Variable description\f$[units]\f$
+  logical :: lsst   !< Switch representing end of isst interval\f$[unitless]\f$
 
   namelist /freq_cfgs/ icsw, iclw, isbeg, ishf, israd, istr, &
                        isgg, isst, issp, iepr

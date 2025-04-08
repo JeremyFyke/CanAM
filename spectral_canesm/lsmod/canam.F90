@@ -572,7 +572,6 @@ program canam
   use phys_parm_defs,    only : pp_rdm_num_pert, print_phys_checksums, &
                                 pp_mam_damp_gw_time
 
-  use em_scenarios_defs, only : ivtau
   use agcm_relax,  only : relax_init, relax_input, relax_step, relax_dyn_read, &
                           relax_ocn_read, relax_ocn_clm_read, relax_tnd_write, &
                           relax_lnd_read, relax_lnd_clm_read
@@ -1588,7 +1587,7 @@ program canam
     ! ccc     write(6,*) "i,hoskf,unitf ",i,hoskf(i),unitf(i)
   end do
 !
-  call zeroacc4(ijpak, ivtau)
+  call zeroacc4(ijpak)
   !
   call physici_entry_checkpoint%initialize('physici entry',print_phys_checksums)
   call physici_exit_checkpoint%initialize( 'physici exit', print_phys_checksums)
@@ -1719,7 +1718,7 @@ program canam
 
     call rstarth (+1, nusp, lev, ibuf, ijpak, -1,            &
                  lrlmt, khem, sg, sh, avgps, imdh, iyear,    &
-                 lay, icoord, ptoit,  moist, itrvar, ivtau,  &
+                 lay, icoord, ptoit,  moist, itrvar,         &
                  tracna(1,inp), tracna(1,inm),               &
                  xsfxt, xsfxtc, xtvit0, xtvit, xsfxcorr,     &
                  p, c, t, es, pm, cm, tm, esm, ps, psm, phis, trac, tracm)
@@ -1804,8 +1803,7 @@ program canam
     if (phys_options%agcm_classic) then
     
     !   * Read CLASSIC input file for wetland fractions and lightning strikes.
-        call getcteman2(nucteman,wetfpat,wetspat,lightpak,soilphpak, &
-                        lon1,nlat,ijpak)
+        call getcteman2(nucteman,wetspat,lightpak,soilphpak,lon1,nlat,ijpak)
     
     !   * Read CLASSIC restart file.
         call restart_classic(+1, luts, lev, ibuf, iymd, khem)
@@ -2683,7 +2681,7 @@ program canam
                        four1p,    fourp1,  &
 #endif
                        alfmod, il1,  il2,   il1z, il2z, lev, dt, &
-                       tracna, ntrspec, inp,  ivtau, ptoit, ifax, trigs, &
+                       tracna, ntrspec, inp,  ptoit, ifax, trigs, &
                        ag, ah, bg, bh, acg, ach, bcg, bch, db, &
                        tficqj, tficxj, tmomj, totenerj, tphsxj, tracolj, tscalj, &
                        qmomj, scalj, bwgk, qfso, xsfx, xtvi, &
@@ -3460,7 +3458,7 @@ program canam
 
   call rstarth(-1, nusp, lev, ibuf, ijpak, kount,          &
                lrlmt, khem, sg, sh, avgps, imdh,  iyear,   &
-               lay, icoord,  ptoit,  moist, itrvar, ivtau, &
+               lay, icoord,  ptoit,  moist, itrvar,        &
                tracna(1,inp), tracna(1,inm),               &
                xsfxt, xsfxtc, xtvit0, xtvit, xsfxcorr,     &
                p, c, t, es, pm, cm, tm, esm, ps, psm, phis, trac, tracm)

@@ -334,14 +334,11 @@
     !       * initialize lake-specific gathered work arrays.
     !
     luingat=0. ; luimgat=0.
-    hlakgat=0. ; llakgat=0. ; blakgat=0.
-    ldmxgat=0. ; lzicgat=0.
     !----------------------------------------------------------------------
     if (nmk > 0) then
       if (phys_options%cslm) then
 !
-        delugat=0. ; dtmpgat=0. ; expwgat=0. ; gredgat=0.
-        rhomgat=0. ; t0lkgat=0. ; tslkgat=0. ; tkelgat=0. ; tlakgat=0.
+        tslkgat=0. ; 
         tcsngat=0. ; gsnogat=0.
         qlwavg=0.  ; alswgat=0. ; allwgat=0.
         fsgggat=0. ; flgggat=0. ; hfsggat=0. ; hflggat=0.
@@ -355,7 +352,7 @@
         nlklgat=0
 !
         call cslmg (hlakgat,llakgat,blakgat,nlklgat, &
-               tlakgat,t0lkgat,tslkgat,lzicgat,ldmxgat, &
+               tlakgat,t0lkgat,lzicgat,ldmxgat, &
                expwgat,dtmpgat,tkelgat,delugat,gredgat,rhomgat, &
                snogat,rhongat,tngat,angat,wsnogat, &
                fsvgat,fsigat,fdlgat,fsggat,flggat,cszgat, &
@@ -366,7 +363,7 @@
                refgat,bcsngat,depbgat, pregat, &
                ikmos,iulak,nlklm,nmk,ilg,im,ilgm,nbs, &
                pa%hlakrow,pa%llakrow,pa%blakrow,pa%nlklrow, &
-               pa%tlakrow,pa%t0lkrow,pa%tslkrow,pa%lzicrow,pa%ldmxrow, &
+               pa%tlakrow,pa%t0lkrow,pa%lzicrow,pa%ldmxrow, &
                pa%expwrow,pa%dtmprow,pa%tkelrow,pa%delurow,pa%gredrow,pa%rhomrow, &
                pa%snorot,pa%rhonrot,pa%tnrot,pa%anrot,pa%wsnorot, &
                pa%fsvrot,pa%fsirot,pa%fdlrot,pa%fsgrot,pa%flgrot,pa%cszrol, &

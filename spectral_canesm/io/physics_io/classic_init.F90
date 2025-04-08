@@ -44,9 +44,11 @@ subroutine classic_init(nu,varname,pak,iyear,nlon,nlat,ijpak)
     switch=c_switch%transientPOPD
     fixed_year=c_switch%fixedYearPOPD
   case ('NFER')
+    if (.not. c_switch%Ncycle_on) return
     switch=c_switch%transientFER
     fixed_year=c_switch%fixedYearFER
   case ('NDEP')
+    if (.not. c_switch%Ncycle_on) return
     switch=c_switch%transientDEP
     fixed_year=c_switch%fixedYearDEP
   end select
@@ -80,4 +82,4 @@ subroutine classic_init(nu,varname,pak,iyear,nlon,nlat,ijpak)
   close(nu)
 
   return
-end
+end subroutine classic_init

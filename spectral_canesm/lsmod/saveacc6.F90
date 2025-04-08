@@ -495,8 +495,10 @@
     call putgg(mvpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("  MV"), 1)
     call putgg(tfxpak, lon1, ilat, khem, npgg, k, nupr, nc4to8(" TFX"), 1)
     call putgg(qfxpak, lon1, ilat, khem, npgg, k, nupr, nc4to8(" QFX"), 1)
-    call putgg(chfxpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("CHFX"), 1)
-    call putgg(cqfxpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("CQFX"), 1)
+    if (phys_options%scheme_deep_conv(1:2) == "ZM") then
+       call putgg(chfxpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("CHFX"), 1)
+       call putgg(cqfxpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("CQFX"), 1)
+    end if
     call putgg(cbmfpal, lon1, ilat, khem, npgg, k, nupr, nc4to8("CBML"), 1)
     call putgg(pbltpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("PBLT"), 1)
     call putgg(tcvpak, lon1, ilat, khem, npgg, k, nupr, nc4to8(" TCV"), 1)
@@ -2657,9 +2659,11 @@
 !
        if (phys_options%explvol) then
           call putgg(odbvpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ODBV")   , 1)
-          call putgg(odsvpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ODSV")   , 1)
           call pkzeros2(odbvpak,ijpak,   1)
-          call pkzeros2(odsvpak,ijpak,   1)
+          if (ivtau == 1) then
+             call putgg(odsvpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ODSV")   , 1)
+             call pkzeros2(odsvpak,ijpak,   1)
+          end if
        end if
 
        if (.not. phys_options%pla) then

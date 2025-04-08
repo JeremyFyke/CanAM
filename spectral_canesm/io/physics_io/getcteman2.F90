@@ -1,5 +1,4 @@
-subroutine getcteman2(nuan,wetfpat,wetspat,lightpak,soilphpak, &
-                      nlon,nlat,ijpak)
+subroutine getcteman2(nuan,wetspat,lightpak,soilphpak,nlon,nlat,ijpak)
   !
   !     * Jun 19/2023 - E.Chan. Revised to read all 12 months of lightning LGT1 
   !
@@ -20,13 +19,13 @@ subroutine getcteman2(nuan,wetfpat,wetspat,lightpak,soilphpak, &
   !
   !     * read in ctem invariant fields.
   !
-  use psizes_19, only : ntld, nslopes
+  use psizes_19,     only : ntld, nslopes
+  use classicParams, only : c_switch
 
   implicit none
   !
   !     * fields read:
   !
-  real, intent(out), dimension(ijpak,ntld)         :: wetfpat
   real, intent(out), dimension(ijpak,ntld,nslopes) :: wetspat
   real, intent(out), dimension(ijpak,12)           :: lightpak
   real, intent(out), dimension(ijpak)              :: soilphpak
@@ -61,7 +60,7 @@ subroutine getcteman2(nuan,wetfpat,wetspat,lightpak,soilphpak, &
   !     call recget(nuan,nc4to8("LABL"),-1,nc4to8("LABL"),-1,ibuf,maxx,ok)
   !     call getggbx(wetfpak,nc4to8("WETF"),nuan,nlon,nlat,1,1)
   !     IF (.NOT. OK) CALL XIT('GETCTEMAN',-3)
-  wetfpat(:,:) = 0
+  !    wetfpat(:,:) = 0
 
   !
   !     * Slope based wetland fraction. Note that there are 2 superlabels.
@@ -106,16 +105,18 @@ subroutine getcteman2(nuan,wetfpat,wetspat,lightpak,soilphpak, &
 
   ! Read the second lightning frequency data into a dummy location
   call recget(nuan,nc4to8("LABL"), - 1,nc4to8("LABL"), - 1,ibuf,maxx,ok)
-  if (.not. ok)                           call xit('GETCTEMAN2', - 5)
+  if (.not. ok) call xit('GETCTEMAN2', - 5)
 
   do n = 1, 12
     call getggbx(light2pak(1,n),nc4to8("LGT2"),nuan,nlon,nlat,n,1)
   end do
 
-  ! Read in soil ph
-  call recget(nuan,nc4to8("LABL"), - 1,nc4to8("LABL"), - 1,ibuf,maxx,ok)
-  if (.not. ok)                           call xit('GETCTEMAN2', - 5)
-  call getggbx(soilphpak,nc4to8("SOPH"),nuan,nlon,nlat,1,1)
+  if (c_switch%Ncycle_on) then
+     ! Read in soil ph
+     call recget(nuan,nc4to8("LABL"), - 1,nc4to8("LABL"), - 1,ibuf,maxx,ok)
+     if (.not. ok) call xit('GETCTEMAN2', - 5)
+     call getggbx(soilphpak,nc4to8("SOPH"),nuan,nlon,nlat,1,1)
+  end if
 
   close(nuan)
 

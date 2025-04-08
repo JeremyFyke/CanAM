@@ -255,7 +255,7 @@
     !
     k=kount
     if (phys_options%explvol) then
-      call putgg(vtaupak,lon1,ilat,khem,npgg,k,nupr,nc4to8("VTAU"),1)
+      if (ivtau == 1) call putgg(vtaupak,lon1,ilat,khem,npgg,k,nupr,nc4to8("VTAU"),1)
       call putgg(troppak,lon1,ilat,khem,npgg,k,nupr,nc4to8("TROP"),1)
     end if
     !

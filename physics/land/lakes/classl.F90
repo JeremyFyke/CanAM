@@ -5,7 +5,7 @@
 !
 subroutine classl (hlak, llak, blak, nlak, tlak, &
                    t0, tslk, hdpth, lkiceh, sniceh, roficeh, tsed, &
-                   expw, dtemp, tke, delu, gred, rhomix, &
+                   expw, dtemp, tkel, delu, gred, rhomix, &
                    sno, rhosno, tsnow, albsno, wsnow, &
                    cdh, cdm, z0_momentum, z0_heat, &
                    qsens, tflux, qevap, evap, qflux, &
@@ -111,14 +111,14 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   real, intent(in),dimension(ilg) :: llak !< Variable description\f$[units]\f$
   real, intent(in),dimension(ilg) :: blak !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: t0 !< Variable description\f$[units]\f$
-  real, intent(inout),dimension(ilg) :: tslk !< Variable description\f$[units]\f$
+  real, intent(out),  dimension(ilg) :: tslk !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: hdpth !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: lkiceh !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: sniceh !< Variable description\f$[units]\f$
   real, intent(in),dimension(ilg) :: roficeh !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: expw !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: dtemp !< Variable description\f$[units]\f$
-  real, intent(inout),dimension(ilg) :: tke !< Variable description\f$[units]\f$
+  real, intent(inout),dimension(ilg) :: tkel !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: delu !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: gred !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: rhomix !< Variable description\f$[units]\f$
@@ -573,7 +573,7 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
       rn(i) = 0.0
       rl(i) = 0.0
     end if
-    if (fls(i) > 0) then
+    if (fls(i) > 0.0) then
       fscall(i) = fls(i)
       tstart(i) = tsnow(i)
     else
@@ -1046,11 +1046,11 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   end do ! loop 400
 
   !-----------------------------------------------------------------------
-  ! ---* compute mixed layer depth (hdpth), tke, shear flow (delu)
+  ! ---* compute mixed layer depth (hdpth), tkel, shear flow (delu)
   !    * for next timestep
   !
   call mixlyr(dtemp,q0,nlak,ustar,il1,il2,ilg,nlakmax, &
-              hdpth,tke,delu,fqu,bflx,diss,expw,fsgl, &
+              hdpth,tkel,delu,fqu,bflx,diss,expw,fsgl, &
               fshear,fentra,hlak,llak,gred,tran, &
               cq1a,cq1b,cq2a,cq2b,cq3a,cq3b,rhomix, &
               flgl,hfsl,hevl,lkiceh,zlak)
@@ -1231,7 +1231,7 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
     !     2   rhosni(i)*s(i),rhow*r(i),osw(i)
     !      write(72,6020) (tlak(i,j)-tfrez,j=1,nlak(i))
     !      write(73,6030) fqu(i),bflx(i),diss(i),
-    !     1               tke(i),delu(i),hdpth(i),jmix,zmix,tmix,dtemp(i),
+    !     1               tkel(i),delu(i),hdpth(i),jmix,zmix,tmix,dtemp(i),
     !     2               fshear(i),fentra(i)
     !      write(74,6040) ustar(i),gred(i),wedb,
     !     1               hdpth(i),delthrm,delu(i),

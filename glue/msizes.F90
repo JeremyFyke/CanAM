@@ -184,14 +184,6 @@ module msizes
   !     lndcvr_offset ! = offset to add to model year to get calendar
   !                   !   year to use for land cover when lndcvrmod = 12345
   !
-  !     initpool  ! = -ve means, initialize pools from coupler restart file
-  !               ! = +ve means, initialize pools as below even if there are
-  !                   values in the restart file.
-  !               ! = 0 means, initialize pools from zero
-  !               ! = 1850 or any other value means initialize pools from that year.
-  !               !   of course, the relevant file must be present.
-  !
-  integer :: initpool    ! Used only in spectral
   integer :: lndcvrmod
   integer :: lndcvr_offset
 

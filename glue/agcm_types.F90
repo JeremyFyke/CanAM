@@ -289,7 +289,7 @@ module agcm_types_mod
 !> Read in dimensions associated with all arrays in phys_arrays.
 subroutine initialize_phys_dims( self, nml_unit, mynode )
   use psizes_19, only : ntld, ntlk, ntwt, levoz, levox, ioxtyp, ioztyp, &
-                        initpool, lndcvrmod, lndcvr_offset, &
+                        lndcvrmod, lndcvr_offset, &
                         im, levsa, nxloc, ntlkd, nlklm, nlklm_10, nlklm_200, &
                         ignd, delz, zbot, ignd_3, delz_3, zbot_3, ignd_20, delz_20, zbot_20
   implicit none
@@ -307,13 +307,12 @@ subroutine initialize_phys_dims( self, nml_unit, mynode )
   ioxtyp = 1
   ioztyp = 6
 
-  initpool      = -1000
   lndcvrmod     = 1850
   lndcvr_offset = 0
 
   namelist /phys_dims/ ntld, levoz, levox, ntlk, ntwt, ioxtyp, ioztyp
 
-  namelist /ctem_params/ initpool, lndcvrmod, lndcvr_offset
+  namelist /ctem_params/ lndcvrmod, lndcvr_offset
 
   rewind(nml_unit)
   read(nml_unit, phys_dims)
@@ -414,7 +413,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   logical :: new_duinit = .false.          ! Default is .false., do not use updated version of routine to initialize soil fields for dust emission
   logical :: use_tke = .true.              ! Default is .true., to use tke
   logical :: cslm_mod = .true.
-  logical :: reduced_lake_levels = .false.
+  logical :: reduced_lake_levels = .true.
   logical :: with_2022_emissions = .true.  ! Use 2022 updated non-transient aerosol emission file
   logical :: fine_dust_sed = .false.       ! Default is .false., only calculate sedimentation for coarse dust
   logical :: switch_new_lltrans = .false.  ! Default is .false., use old aerosol emission sectors

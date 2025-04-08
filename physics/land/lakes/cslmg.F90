@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine cslmg (hlakgat,llakgat,blakgat,nlakgat, &
-                  tlakgat,t0lakgat,tslkgat,hicelgat,hdpthgat, &
+                  tlakgat,t0lakgat,hicelgat,hdpthgat, &
                   expwgat,dtmpgat,tkelgat,delugat,gredgat,rhomgat, &
                   snogat,rhongat,tngat,angat,wsnogat, &
                   fsvgat,fsigat,fdlgat,fsggat,flggat,cszgat, &
@@ -15,7 +15,7 @@ subroutine cslmg (hlakgat,llakgat,blakgat,nlakgat, &
                   refgat,bcsngat,depbgat,pregat, &
                   ikmos,iulak,nlakmax,nmk,nl,nm,ilg,nbs, &
                   hlakrow,llakrow,blakrow,nlakrow, &
-                  tlakrow,t0lakrow,tslkrow,hicelrow,hdpthrow, &
+                  tlakrow,t0lakrow,hicelrow,hdpthrow, &
                   expwrow,dtmprow,tkelrow,delurow,gredrow,rhomrow, &
                   snorot,rhonrot,tnrot,anrot,wsnorot, &
                   fsvrot,fsirot,fdlrot,fsgrot,flgrot,cszrow, &
@@ -50,7 +50,6 @@ subroutine cslmg (hlakgat,llakgat,blakgat,nlakgat, &
   real, intent(in), dimension(nl) :: llakrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(nl) :: blakrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(nl) :: t0lakrow !< Variable description\f$[units]\f$
-  real, intent(in), dimension(nl) :: tslkrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(nl) :: hicelrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(nl) :: hdpthrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(nl) :: expwrow !< Variable description\f$[units]\f$
@@ -83,7 +82,6 @@ subroutine cslmg (hlakgat,llakgat,blakgat,nlakgat, &
   real, intent(out), dimension(ilg) :: llakgat !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: blakgat !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: t0lakgat !< Variable description\f$[units]\f$
-  real, intent(out), dimension(ilg) :: tslkgat !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: hicelgat !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: hdpthgat !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: expwgat !< Variable description\f$[units]\f$
@@ -177,82 +175,79 @@ subroutine cslmg (hlakgat,llakgat,blakgat,nlakgat, &
   integer :: l
 
   !----------------------------------------------------------------------
-  if (nmk > 0) then
-    !
-    !       * gather lake relevant variables into
-    !       * lake-tile gat arrays
-    !
-    do k = 1,nmk
-      ik = ikmos(k)
-      snogat (k) = snorot (ik,iulak)
-      rhongat(k) = rhonrot(ik,iulak)
-      tngat  (k) = tnrot  (ik,iulak)
-      angat  (k) = anrot  (ik,iulak)
-      asvdgat(k) = asvdrot(ik,iulak)
-      asidgat(k) = asidrot(ik,iulak)
-      refgat (k) = refrot (ik,iulak)
-      bcsngat(k) = bcsnrot(ik,iulak)
-      wsnogat(k) = wsnorot(ik,iulak)
-      fsvgat (k) = fsvrot (ik,iulak)
-      fsigat (k) = fsirot (ik,iulak)
-      fdlgat (k) = fdlrot (ik,iulak)
-      fsggat (k) = fsgrot (ik,iulak)
-      flggat (k) = flgrot (ik,iulak)
-      fsigat (k) = fsirot (ik,iulak)
-    end do ! loop 100
-    !
-    do k = 1,nmk
-      ik = ikmos(k)
-      hlakgat (k) = hlakrow (ik)
-      llakgat (k) = llakrow (ik)
-      blakgat (k) = blakrow (ik)
-      nlakgat (k) = nint(nlakrow (ik))
-      t0lakgat(k) = t0lakrow(ik)
-      tslkgat (k) = tslkrow (ik)
-      hicelgat(k) = hicelrow(ik)
-      hdpthgat(k) = hdpthrow(ik)
-      expwgat (k) = expwrow (ik)
-      dtmpgat (k) = dtmprow (ik)
-      tkelgat (k) = tkelrow (ik)
-      delugat (k) = delurow (ik)
-      gredgat (k) = gredrow (ik)
-      rhomgat (k) = rhomrow (ik)
-      depbgat (k) = depbrow (ik)
-      do l = 1,nlakgat(k)
-        tlakgat(k,l) = tlakrow(ik,l)
-      end do
-    end do ! loop 200
+  !
+  !       * gather lake relevant variables into
+  !       * lake-tile gat arrays
+  !
+  do k = 1,nmk
+    ik = ikmos(k)
+    snogat (k) = snorot (ik,iulak)
+    rhongat(k) = rhonrot(ik,iulak)
+    tngat  (k) = tnrot  (ik,iulak)
+    angat  (k) = anrot  (ik,iulak)
+    asvdgat(k) = asvdrot(ik,iulak)
+    asidgat(k) = asidrot(ik,iulak)
+    refgat (k) = refrot (ik,iulak)
+    bcsngat(k) = bcsnrot(ik,iulak)
+    wsnogat(k) = wsnorot(ik,iulak)
+    fsvgat (k) = fsvrot (ik,iulak)
+    fsigat (k) = fsirot (ik,iulak)
+    fdlgat (k) = fdlrot (ik,iulak)
+    fsggat (k) = fsgrot (ik,iulak)
+    flggat (k) = flgrot (ik,iulak)
+    fsigat (k) = fsirot (ik,iulak)
+  end do ! loop 100
+  !
+  do k = 1,nmk
+    ik = ikmos(k)
+    hlakgat (k) = hlakrow (ik)
+    llakgat (k) = llakrow (ik)
+    blakgat (k) = blakrow (ik)
+    nlakgat (k) = nint(nlakrow (ik))
+    t0lakgat(k) = t0lakrow(ik)
+    hicelgat(k) = hicelrow(ik)
+    hdpthgat(k) = hdpthrow(ik)
+    expwgat (k) = expwrow (ik)
+    dtmpgat (k) = dtmprow (ik)
+    tkelgat (k) = tkelrow (ik)
+    delugat (k) = delurow (ik)
+    gredgat (k) = gredrow (ik)
+    rhomgat (k) = rhomrow (ik)
+    depbgat (k) = depbrow (ik)
+    do l = 1,nlakgat(k)
+      tlakgat(k,l) = tlakrow(ik,l)
+    end do
+  end do ! loop 200
 
-    !       * atmospheric forcing variables needed for lake tiles
-    !
-    do k = 1,nmk
-      ik = ikmos(k)
-      cszgat (k) = cszrow (ik)
-      ulgat  (k) = ulrow  (ik)
-      vlgat  (k) = vlrow  (ik)
-      tagat  (k) = tarow  (ik)
-      qagat  (k) = qarow  (ik)
-      rhoagat(k) = rhoarow(ik)
-      padrgat(k) = padrrow(ik)
-      presgat(k) = presrow(ik)
-      zrfmgat(k) = zrfmrow(ik)
-      zrfhgat(k) = zrfhrow(ik)
-      zdmgat (k) = zdmrow (ik)
-      zdhgat (k) = zdhrow (ik)
-      rpcpgat(k) = rpcprow(ik)
-      trpcgat(k) = trpcrow(ik)
-      spcpgat(k) = spcprow(ik)
-      tspcgat(k) = tspcrow(ik)
-      rhsigat(k) = rhsirow(ik)
-      radjgat(k) = radjrow(ik)
-      pregat (k) = prerow (ik)
-      do l = 1,nbs
-        fsdbgat(k,l) = fsdbrot(ik,iulak,l)
-        fsfbgat(k,l) = fsfbrot(ik,iulak,l)
-        fssbgat(k,l) = fssbrot(ik,iulak,l)
-      end do
-    end do ! loop 300
-  end if
+  !       * atmospheric forcing variables needed for lake tiles
+  !
+  do k = 1,nmk
+    ik = ikmos(k)
+    cszgat (k) = cszrow (ik)
+    ulgat  (k) = ulrow  (ik)
+    vlgat  (k) = vlrow  (ik)
+    tagat  (k) = tarow  (ik)
+    qagat  (k) = qarow  (ik)
+    rhoagat(k) = rhoarow(ik)
+    padrgat(k) = padrrow(ik)
+    presgat(k) = presrow(ik)
+    zrfmgat(k) = zrfmrow(ik)
+    zrfhgat(k) = zrfhrow(ik)
+    zdmgat (k) = zdmrow (ik)
+    zdhgat (k) = zdhrow (ik)
+    rpcpgat(k) = rpcprow(ik)
+    trpcgat(k) = trpcrow(ik)
+    spcpgat(k) = spcprow(ik)
+    tspcgat(k) = tspcrow(ik)
+    rhsigat(k) = rhsirow(ik)
+    radjgat(k) = radjrow(ik)
+    pregat (k) = prerow (ik)
+    do l = 1,nbs
+      fsdbgat(k,l) = fsdbrot(ik,iulak,l)
+      fsfbgat(k,l) = fsfbrot(ik,iulak,l)
+      fssbgat(k,l) = fssbrot(ik,iulak,l)
+    end do
+  end do ! loop 300
 
   return
 end subroutine cslmg

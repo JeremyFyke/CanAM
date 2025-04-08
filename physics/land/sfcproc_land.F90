@@ -129,6 +129,8 @@
   real, dimension(ilg) :: ilmorow !< Variable description\f$[units]\f$
   real, dimension(ilg) :: uerow !< Variable description\f$[units]\f$
 
+  real, dimension(ilg,ntld)      :: drnrot !< Variable description\f$[units]\f$
+
   integer, dimension(ilg, ntld, ignd) :: lc_isndrot
   integer, dimension(ilg, ntld)       :: lc_igdrrot
 
@@ -167,6 +169,7 @@
   !
   asvdrot = 1.0
   asidrot = 1.0
+  drnrot  = 1.0
   !=======================================================================
   !     * zero out rot work arrays for initialization.
   !

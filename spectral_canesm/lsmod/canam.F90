@@ -1860,7 +1860,8 @@ program canam
                 rflndpak8,earth_radius,                                  &
                 lon_coord,lat_coord,gauss_wgt,cell_area,                 &
                 logical(agcm_options%biogeochem,kind=4),                 &
-                logical(agcm_options%agcm_river_routing,kind=4))
+                logical(agcm_options%agcm_river_routing,kind=4),         &
+                logical(agcm_options%cpl_gtio_l,kind=4))
 
     !
     !===================
@@ -1978,8 +1979,10 @@ program canam
         sicpak(1:ijpakx) = sicpak8(1:ijpakx)
         sicnpak(1:ijpakx) = sicnpak8(1:ijpakx)
         gtpat(1:ijpakx,iowat)=gtpat8(1:ijpakx)
-        gtpat(1:ijpakx,iosic)=gtpat_iosic8(1:ijpakx)
         snopat(1:ijpakx,iosic)=snopat8(1:ijpakx)
+        if (agcm_options%cpl_gtio_l) then 
+            gtpat(1:ijpakx,iosic)=gtpat_iosic8(1:ijpakx)
+        end if
         if (agcm_options%biogeochem) then
            fcoopak(1:ijpakx) = fcoopak8(1:ijpakx)
         else

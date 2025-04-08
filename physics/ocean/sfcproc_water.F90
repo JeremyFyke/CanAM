@@ -388,9 +388,7 @@
       iw = iwmos(k)
       if (gcgat(k) == 1.) then
         sicgat   (k)=pa%sicrow (iw)/pa%sicnrow(iw) ! value over ice-covered portion
-        if (.not.agcm_options%cpl_gtio_l) then; gtagat   (k)=pa%gtarow(iw) ! take GT from gtarow (internal)
-        else ; gtagat   (k)=gtgat(k)  ! take GT from gtgat (coupler)
-        endif
+        gtagat   (k)=pa%gtarow(iw)
         wcapgat  (k)=0.
       else if (gcgat(k) == 0.) then
         sicgat   (k)=0.

@@ -4,6 +4,7 @@
 !! @author Routine author name(s)
 !
  module mpi_info_mod
+  implicit none
 !     * nov 14/2003 - d.robitaille
 
 !     define some variable types for mpi communication

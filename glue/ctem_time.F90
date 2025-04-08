@@ -9,6 +9,7 @@
 !     * define some timekeeping variable types for inter-communication
 !     * between ctem routines in agcm driver and those inside the
 !     * surfaces processes driver.
+  implicit none
 
   real, dimension(3,1:2) :: c_clim_time  = 0.0 !<
   integer :: month = 0     !<

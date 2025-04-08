@@ -1,4 +1,5 @@
  module surface_albedo_data
+  implicit none
   ! This module contains the data for the general surface albedo, as well
   ! as the snow albedo and tranmissivity lookup tables.
   

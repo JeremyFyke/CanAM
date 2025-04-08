@@ -746,7 +746,7 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
               dreff=log(1.+ratio*eps0(il))/dz(il, j)+dragfac
              end if
              wexfac=1.+befscal*dreff 
-             vvsqtst1= (vvsq(il,j+1)+befscal*buoyan(il, j))/wexfac  
+             vvsqtst1= max((vvsq(il,j+1)+befscal*buoyan(il, j))/wexfac,vvsqmin)
              vvfac=sqrt(vvsqtst1/vvsq(il,j+1))
              dfafc=vvfac*rhorat(il,j)/rhorat(il,j+1) 
              wfac1=(dfafc)**mudyn
@@ -755,7 +755,7 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
              dreff=log(1.+0.5*ratio*eps0(il)*(1.+fafcn))/dz(il, j)&
                      +dragfac-mudyn/hdens
              wexfac=1.+befscaldy*dreff 
-             vvsqtst2=(vvsq(il,j+1)+befscaldy*buoyan(il, j))/wexfac
+             vvsqtst2=max((vvsq(il,j+1)+befscaldy*buoyan(il, j))/wexfac,vvsqmin)
              vvsqtst=min(vvsqtst1,vvsqtst2)
              vvfac=sqrt(vvsqtst/vvsq(il,j+1))
              dfafc=vvfac*rhorat(il,j)/rhorat(il,j+1) 

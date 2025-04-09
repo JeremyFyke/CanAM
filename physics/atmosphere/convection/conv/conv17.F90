@@ -14,7 +14,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
                    wdsdrow, wdsarow, wdscrow, wdsbrow, wdsorow, wdssrow, &
                    cbmf, cqfxrow, chfxrow, sclf, scdn, slwc, cvmcrow,    &
                    smcrow, dmcurow, dmcdrow, cinhrol, caperol, bcsrol,   &
-                   tcsrol, cscbrol, cdcbrol, dmcrol,                     &
+                   tcsrol, cscbrol, cdcbrol, dmcrol, rseedrow,           &
                    ttpm, ttpc, qtpm, qtpc, xtpm, xtpc,                   &
                    ilev, ilevm, ilg, il1, il2,                           &
                    delt, ztmst, jlat, kount, lsvchem, lsvconv,           &
@@ -251,6 +251,8 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real, intent(out) , dimension(ilg)                :: plclrol !< pressure at LCL level
   real, intent(in)  , dimension(ilg)                :: phis    !< surface geopotential \f$[m2/sec2]\f$
   real, intent(out) , dimension(ilg)                :: capex   !< convective available potential energy \f$[J/kg]\f$
+
+  real, intent(in)     , dimension(ilg,4)           :: rseedrow !< Random Number Generator Seed [dimensionless]\f$
 
   ! Fields required for wet deposition of gas-phase chemical species:
   real, intent(out)    , dimension(ilg,nwflx)       :: wflxrow
@@ -564,6 +566,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   integer,dimension(ilg)             :: lptmp
   integer,dimension(ilg)             :: ishall
   integer,dimension(ilg)             :: lpbl
+  integer,dimension(ilg,4)           :: iseed
   !     * statement function to calculate saturation vapour pressure
   !     * over water.
   real :: esw
@@ -980,10 +983,13 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     !     * obtain cloud properties.
     !
     if (trim(scheme_deep_conv) == "AED" ) then
-        call cldprpcaed(qg,tg,pg,zg,sg,mu,eu,du,md,ed,sd,qd,mc,qu,su,zfg,qs, &
-                       hmn,hsat,alpha,shat,ql, &
-                       euo,edo,dzo,duo,mdo,eps0, &
-                       maxg,lelg,jt,maxg,j0,jd,wrk, &
+       do k = 1,lengath
+         jk = ideep(k)
+         iseed(k, :) = nint(rseedrow(jk, :))
+       end do
+       call cldprpcaed(qg,tg,pg,zg,sg,mu,eu,du,md,ed,sd,qd,mc,qu,su,zfg,qs, &
+                       hmn,hsat,alpha,shat,ql,euo,edo,dzo,duo,mdo,eps0, &
+                       maxg,lelg,jt,maxg,j0,jd,wrk,iseed, &
                        ilev,ilg,1,lengath,c0fac,msg, &
                        sdet,sdhat,qdet,qdhat,qld,qicd, &
                        sent,qent,wtailg,tincrllg,qincrllg,lclg)

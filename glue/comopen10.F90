@@ -3,8 +3,8 @@
 !!
 !! @author Routine author name(s)
 !
-
-!
+! * apr 9/2024 - K. Dube     Add new variable nuods and new unit number 82 for
+!                            file of transient ODS used with gas-phase chemistry
 ! * aug 17/2021 - B. Winter   Add new units 28:33 for gas-phase chemistry input
 ! * mar 22/2019 - j. cole      add new unit numer 18 for site output (nusite).
 ! * nov 03/2018 - m.lazare.    add new unit number 17 for 3-hr saving (nu3hr).
@@ -65,6 +65,7 @@
   integer, parameter :: nuacftem = 31
   integer, parameter :: nussad   = 32
   integer, parameter :: nuso4    = 33
+  integer, parameter :: nuods    = 82
 
   integer, parameter :: lugc  = 50
   integer, parameter :: lugt  = 51

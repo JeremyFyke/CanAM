@@ -232,7 +232,7 @@
     call classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
                            qgrot, qgrow, cdhrow, cdmrow,                    &
                            fcrol, fgrol, fcsrol, fgsrol,                    &
-                           sfctrow, sfcqrow, sfcurow, sfcvrow, sfchrow,     &
+                           sfctrow, sfctdrow, sfcqrow, sfcurow, sfcvrow, sfchrow,     &
                            znrol, hmfnrol, ilmorow, uerow,                  &
                            ulrow, vlrow, vmodl, gustrol, co2row,            &
                            dlonrow, bsfrac, smfrac, gtrowl, snorowl, fnrol, &
@@ -247,7 +247,8 @@
                            kstart, kount, gmt, delt, iday, il1, il2, jlat,  &
                            savebeg, saverad, save3hr,                       &
                            asvdrot, asidrot)
-                           !vddprox, vdsfrox, phys_options%gas_chem)        ! For gas-phase chemistry, not supported yet.
+                           ! For gas-phase chemistry, not supported yet.
+                           !vddprox, vdsfrox, phys_options%gas_chem)
 
   else
 
@@ -329,7 +330,7 @@
                     !
                     ! For gas-phase chemistry, if needed:
                     vddprox, vdsfrox, phys_options%gas_chem)
-
+		    
   end if
   
   ! Save isndrot and igdrrot indices

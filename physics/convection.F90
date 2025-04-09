@@ -222,7 +222,7 @@
               pa%cbmfrol, cqfxrox, chfxrox,                           &
               pa%sclfrow, pa%scdnrow, pa%slwcrow, pa%cvmcrow,         &
               smcrox, dmcurox, dmcdrox, cinhrox, caperox, bcsrox,     &
-              tcsrox, cscbrox, cdcbrox, dmcrox,                       &
+              tcsrox, cscbrox, cdcbrox, dmcrox, pa%rseedrow,          &
               tprow, tcrow, qprow, qcrow, xprow, xcrow,               &
               ilev, ilev-1, ilg, il1, il2, delt, dtadv, jlat, kount,  &
               phys_diag%xtrachem, phys_diag%xtraconv, ifizcon,        &

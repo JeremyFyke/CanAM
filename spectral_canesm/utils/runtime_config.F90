@@ -6,7 +6,6 @@ module agcm_config_mod
  type, public :: agcm_options_type
 
    logical :: agcm_river_routing
-   logical :: cpl_gtio_l
    logical :: biogeochem
    logical :: cf_sites
    logical :: dynrhs
@@ -159,7 +158,6 @@ module agcm_config_mod
 
    logical :: agcm_river_routing = .false.
    logical :: biogeochem = .false.
-   logical :: cpl_gtio_l = .false.
    logical :: cf_sites = .false.
    logical :: dynrhs = .false.
    logical :: isavdts = .false.
@@ -172,7 +170,7 @@ module agcm_config_mod
 
    namelist / agcm_options / &
      agcm_river_routing, biogeochem, cf_sites, dynrhs, isavdts, myrssti, &
-     cpl_gtio_l, parallel_io, relax, timers, use_canam_32bit, rcm
+     parallel_io, relax, timers, use_canam_32bit, rcm
 
    rewind(nml_unit)
    read(nml_unit, nml=agcm_options)
@@ -183,7 +181,6 @@ module agcm_config_mod
    end if
 
    self%agcm_river_routing = agcm_river_routing
-   self%cpl_gtio_l = cpl_gtio_l
    self%biogeochem = biogeochem
    self%cf_sites = cf_sites
    self%dynrhs = dynrhs

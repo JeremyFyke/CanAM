@@ -22,7 +22,6 @@
   use hydcon,           only : clhmlt, clhvap, sphair
   use chem_params_mod,  only : nvdep
   use vdep_mod,         only : vdep2
-  use agcm_config_mod,  only : agcm_options
   !
   implicit none
   real, intent(in) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
@@ -416,7 +415,7 @@
     !
     call oifprp10(snogat,  qggat,  angat, rhongat, &
                   snowgat, gtgat,   gcgat,  presgat, &
-                  delt,ilgm,1,nmw,agcm_options%cpl_gtio_l )
+                  delt,ilgm,1,nmw,phys_options%cpl_gtio_l )
     !----------------------------------------------------------------
     !       * latent and sensible fluxes over water/sea-ice.
     !
@@ -509,7 +508,7 @@
     !       * thermodynamic sea-ice model over sea-ice.
     !
     if (nice > 0) then
-      if (agcm_options%cpl_gtio_l) then
+      if (phys_options%cpl_gtio_l) then
            ! New gt calculation (from coupler)
            call oifpst10(zngat, angat, smltgat, tislgat, fngat, rofngat, &
                          gtgat, snogat, sicgat, rhongat, gcgat, &

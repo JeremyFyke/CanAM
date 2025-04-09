@@ -159,7 +159,7 @@ module agcm_config_mod
 
    logical :: agcm_river_routing = .false.
    logical :: biogeochem = .false.
-   logical :: cpl_gtio_l = .true.
+   logical :: cpl_gtio_l = .false.
    logical :: cf_sites = .false.
    logical :: dynrhs = .false.
    logical :: isavdts = .false.

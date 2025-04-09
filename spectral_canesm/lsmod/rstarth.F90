@@ -378,7 +378,7 @@ module restart_mod
   real*8 , dimension(5) :: xsfxw8 !<
   real, dimension(10) :: xsfxw !<
   equivalence (xsfxw8,xsfxw)
-  real hlakmax
+  real :: hlakmax
 
   !-----------------------------------------------------------------------
 

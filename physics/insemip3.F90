@@ -15,7 +15,7 @@
                      dbcem1, dbcem2, dbcem3, dbcem4, docem1, docem2, docem3, docem4, &
                      dsuem1, dsuem2, dsuem3, dsuem4, ogpp,                           &
                      bsfrac, smfrac, fwatrow, fnrol, zspdso, zspdsbs, zsnm,          &
-                     iosic, iowat, irlic, iulak, radj,                               &
+                     iosic, iowat, irlic, iulak, radj,   zh, ph,                     &
                      sicn_crt, saverad, isbeg, kount, dtadv, il1, il2, ilg)
 !
 !     * jul 30, 2018 - m.lazare.     remove non-transient cpp if blocks.
@@ -54,18 +54,20 @@
   integer, intent(in) :: iulak
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
-  real, intent(in) :: dtadv
+  real, intent(in) :: dtadv  !< advective time step for atmospheric model \f$[seconds]\f$
   real, intent(in) :: sicn_crt
   real, intent(in), dimension(ilg) :: radj   !< Latitude \f$[radians]\f$
 
   type(phys_arrays_type), intent(inout)      :: pa
 
   real, intent(inout), dimension(ilg,ilev,ntrac) :: xrow !< Tracer mixing ratio\f$[units]\f$
-  real, intent(in)   , dimension(ilg,ilev)   :: zf !<
+  real, intent(in)   , dimension(ilg,ilev)   :: zf !< height above ground at grid cell interface \f$[m]\f$ 
   real, intent(in)   , dimension(ilg,ilev)   :: throw !< Physics internal field for temperature \f$[K]\f$
   real, intent(in)   , dimension(ilg,ilev)   :: qrow  !< Physics internal field for specific humidity \f$[kg kg^{-1}]\f$
   real, intent(in)   , dimension(ilg)        :: pressg !< Surface pressure \f$[Pa]\f$
   real, intent(in)   , dimension(ilg,ilev)   :: dp     !< Pressure thickness of thermodynamic layers \f$[Pa]\f$
+  real, intent(in)   , dimension(ilg,ilev)   :: zh     !< height above ground \f$[m]\f$
+  real, intent(in)   , dimension(ilg,ilev)   :: ph     !< Pressure \f$[hPa]\f$
   real, intent(in)   , dimension(ilg,ilev)   :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
   real, intent(in)   , dimension(ilg,ilev)   :: shj    !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
   real, intent(in)   , dimension(ilg,ilev)   :: hrow !<
@@ -126,13 +128,14 @@
   real, dimension(ilg) :: duthrox !< Variable description\f$[units]\f$
   real, dimension(ilg) :: usmkrox !< Variable description\f$[units]\f$
 
-  real, dimension(ilg,ilev,ntrac) :: xemis !<
+  real, dimension(ilg,ilev,ntrac) :: xemis !< 3D emissions for each tracer \f$[kgC/m^2/sec]\f$
   real, dimension(ilg,ilev+1)     :: zfs !<
   real, dimension(ilg)            :: gtroww !<
   real, dimension(ilg)            :: ticn !<
   real, dimension(ilg)            :: gtrowi !<
   real, dimension(ilg)            :: zsoi !<
   real, dimension(ilg)            :: zfor !<
+  real, dimension(ilg)            :: pltop !< fire plume height \f$[m]\f$
 
   ! Local variables for gas-phase chemistry, when it is turned on.
   real :: prx1, xmmrf
@@ -264,6 +267,7 @@
     zsoi(il)=merge(1., 0., pa%pcprol(il) > 0.)
     zfor(il)=fcanrow(il,1)+fcanrow(il,2)
   end do
+!  
 ! zfs is related to aviation (used in xttemi2, xttemip)
   do jk = 1, ilev
      zfs(il1:il2, jk) = zf(il1:il2, jk) + pa%phisrow(il1:il2) / grav
@@ -322,29 +326,45 @@
 !     * anthropogenic and anthropogenically influenced emissions.
 !
   if (phys_options%emists) then
-     if (phys_options%with_2022_emissions) then
-        zair => zair_new
-     else
-        zair => zair_old
-     end if
-     if (.not. phys_options%pla) then
-        call xttemi2(pa, xemis, pressg, dshj, zf, zfs, dtadv, &
-                     zair, levwf, levair, il1, il2, ilg, ilev, ntrac)
-     else
-        call xttemip(pa, xemis,                      &
-                     dbcem1, dbcem2, dbcem3, dbcem4, &
-                     docem1, docem2, docem3, docem4, &
-                     dsuem1, dsuem2, dsuem3, dsuem4, &
-                     zair, levair, levwf,            &
-                     pressg, dshj, zf, zfs, dtadv,   &
-                     il1, il2, ilg, ilev, ntrac)
-              
-        ! Half of the terpene emissions forms new particles near emission 
-        ! sources, the other half can condense onto existing aerosol.
-        docem2(il1:il2,:) = docem2(il1:il2,:) + ogpp(il1:il2,:)*0.5
-        ogpp(il1:il2,:) = ogpp(il1:il2,:)*0.5
-              
-     end if
+    !
+    if (phys_options%with_2022_emissions) then
+      zair => zair_new
+    else
+      zair => zair_old
+    end if
+    !
+    if (phys_options%pla) then
+      call xttemip(pa, xemis,                      &
+                   dbcem1, dbcem2, dbcem3, dbcem4, &
+                   docem1, docem2, docem3, docem4, &
+                   dsuem1, dsuem2, dsuem3, dsuem4, &
+                   zair, levair, levwf,            &
+                   pressg, dshj, zf, zfs, dtadv,   &
+                   throw, zh, ph, shj,             &
+                   il1, il2, ilg, ilev, ntrac)
+      ! Half of the terpene emissions forms new particles near emission 
+      ! sources, the other half can condense onto existing aerosol.
+      docem2(il1:il2,:) = docem2(il1:il2,:) + ogpp(il1:il2,:)*0.5
+      ogpp(il1:il2,:) = ogpp(il1:il2,:)*0.5
+
+      pltop(:) = 0.0
+    else
+
+      call xttemi2(pa, xemis, pressg, dshj, zf, zfs, dtadv, zair, &
+                   levwf, levair, throw, zh, ph, shj, pltop,      & 
+                   il1, il2, ilg, ilev, ntrac)
+    end if
+    ! save fire plume top output for diagnostics
+    if (phys_options%cffeps_plume) then
+       do il = il1, il2
+          pa%plherol(il) = pltop(il)
+
+          ! also save the clear-sky/daytime PLH for diagnostics
+          if (pa%cszrol(il) > 0.001 .and. pa%cldtrol(il) < 0.5) then
+            pa%plmrol(il) = pltop(il)
+          end if
+       end do
+    end if
   end if
 !
 !     * adjust tracer mixing ratios to account for emissions.

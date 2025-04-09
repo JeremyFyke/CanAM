@@ -10,6 +10,7 @@ subroutine xttemip(pa,xemis,                    &
                    dsuem1,dsuem2,dsuem3,dsuem4, &
                    zair,levair,levwf,           &
                    pressg,dshj,zf,zfs,ztmst,    &
+                   throw, zh, ph, shj,          &
                    il1,il2,ilg,ilev,ntrac)
   !
   use phys_consts,      only : grav
@@ -30,13 +31,18 @@ subroutine xttemip(pa,xemis,                    &
   !
   real, intent(in), dimension(levair) :: zair     !< Reference heights for aircraft emissions \f$[m]\f$
   real, intent(in), dimension(ilg) :: pressg      !< Surface pressure \f$[Pa]\f$
-  real, intent(in), dimension(ilg,ilev)  :: dshj  !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
   real, intent(in) :: ztmst
   !
   type(phys_arrays_type), intent(inout) :: pa
   !
-  real, intent(in), dimension(ilg,ilev)  :: zf !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev + 1) :: zfs   !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev)    :: throw !< Physics internal field for temperature \f$[K]\f$
+  real, intent(in), dimension(ilg,ilev)    :: dshj  !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
+  real, intent(in), dimension(ilg,ilev)    :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
+  real, intent(in), dimension(ilg,ilev)    :: ph    !< pressure \f$[hPa]\f$
+  real, intent(in), dimension(ilg,ilev)    :: zh    !< height above ground \f$[m]\f$
+  real, intent(in), dimension(ilg,ilev)    :: zf    !< Variable description\f$[units]\f$
+  real, intent(in),  dimension(ilg,ilev+1) :: zfs   !< Variable description\f$[units]\f$
+  !
   real, intent(out), dimension(ilg,ilev) :: dbcem1 !< BC emissions from biomass burning \f$[kg/kg/sec]\f$
   real, intent(out), dimension(ilg,ilev) :: dbcem2 !< BC emissions from fossil fuels \f$[kg/kg/sec]\f$
   real, intent(out), dimension(ilg,ilev) :: dbcem3 !< BC emissions from aviation \f$[kg/kg/sec]\f$
@@ -49,7 +55,7 @@ subroutine xttemip(pa,xemis,                    &
   real, intent(out), dimension(ilg,ilev) :: dsuem2 !< Ammonium sulphate emissions from fossil fuels \f$[kg/kg/sec]\f$
   real, intent(out), dimension(ilg,ilev) :: dsuem3 !< Ammonium sulphate emissions from aviation \f$[kg/kg/sec]\f$
   real, intent(out), dimension(ilg,ilev) :: dsuem4 !< Ammonium sulphate emissions from shipping \f$[kg/kg/sec]\f$
-  real, intent(out), dimension(ilg,ilev,ntrac) :: xemis !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev,ntrac) :: xemis !< Emissions (will only hold gas-phase SO2) \f$[units]\f$
   !
   !==================================================================
   ! physical (adjustable) parameters
@@ -67,7 +73,6 @@ subroutine xttemip(pa,xemis,                    &
   real :: bffe
   real :: dul
   real :: dz
-  real :: fact
   integer :: il
   integer :: k
   integer :: l
@@ -89,6 +94,7 @@ subroutine xttemip(pa,xemis,                    &
   real, dimension(ilg) :: tmpemibc  !< temporary array for BC emissions
   real, dimension(ilg) :: tmpemioc  !< temporary array for OC emissions
   real, dimension(ilg) :: tmpemiso2 !< temporary array for SO2 emissions
+  real, dimension(ilg,ilev)  :: fact3d   ! scale factor to convert units
   !
   !-------------------------------------------------------------------
   !     * check dimensions.
@@ -96,6 +102,12 @@ subroutine xttemip(pa,xemis,                    &
   if (levwf  /= 6) call xit("xttemi", - 1)
   if (levair /= 25) call xit("xttemi", - 2)
   !
+  ! scale factor to convert units
+  do l = 1,ilev
+     do il = il1,il2
+        fact3d(il, l) = ztmst * grav/(dshj(il,l) * pressg(il))
+     end do
+  end do
   !-------------------------------------------------------------------
   !     * initialize emission fields.
   !
@@ -124,8 +136,13 @@ subroutine xttemip(pa,xemis,                    &
   !     * PAM groups aerosol emissions into 4 categories: 
   !
   !       dXXem1: biomass burning related emissions
-  !               surface: anthro burning, grassfires, etc
-  !               3D: forest fires; distrib via plume height
+  !               if using prescribed burning from lltrans: 
+  !                   surface: anthro burning, grassfires, etc
+  !                   3D: forest fires; distrib via plume height
+  !               if using prognostic emissions from classic/ctem: 
+  !                   no need to separate into surface vs elevated
+  !                   if using CFFEPS plume height: calculate injection height
+  !                   else: inject at climatological plume height 
   !       dXXem2: fossil fuel related emissions
   !               surface: surface-level fossil fuel emissions
   !               3D: anthro stack emissions (100-300m)
@@ -156,18 +173,28 @@ subroutine xttemip(pa,xemis,                    &
   !-------------------------------------------------------------------
   !
   !      Category 1, surface
-  !          new lltrans sectors ABB + SAV
-  !              ABB = anthro biomass/biofuel burning,
-  !              SAV = sava, peat, agri burning
-  !          old lltrans sector BIO
-  !              BIO = ABB + SAV with no way to separate them
+  !          if ctem_fire (requires new lltrans sectors): 
+  !              only include ABB (anthro burning) here
+  !              will distribute all CTEM/CLASSIC fires in next step
+  !          else: 
+  !              new lltrans sectors ABB + SAV
+  !                  ABB = anthro biomass/biofuel burning,
+  !                  SAV = sava, peat, agri burning
+  !              old lltrans sector BIO
+  !                  BIO = ABB + SAV with no way to separate them
   !
   !  combine sectors
   !
   if (phys_options%switch_new_lltrans) then 
-    tmpemibc(il1:il2)  = pa%babbrow(il1:il2) + pa%bsavrow(il1:il2) 
-    tmpemioc(il1:il2)  = pa%oabbrow(il1:il2) + pa%osavrow(il1:il2) 
-    tmpemiso2(il1:il2) = pa%sabbrow(il1:il2) + pa%ssavrow(il1:il2) 
+    if (phys_options%ctem_fire) then 
+      tmpemibc(il1:il2)  = pa%babbrow(il1:il2)
+      tmpemioc(il1:il2)  = pa%oabbrow(il1:il2)
+      tmpemiso2(il1:il2) = pa%sabbrow(il1:il2) 
+    else 
+      tmpemibc(il1:il2)  = pa%babbrow(il1:il2) + pa%bsavrow(il1:il2) 
+      tmpemioc(il1:il2)  = pa%oabbrow(il1:il2) + pa%osavrow(il1:il2) 
+      tmpemiso2(il1:il2) = pa%sabbrow(il1:il2) + pa%ssavrow(il1:il2) 
+    end if
   else
     tmpemibc(il1:il2)  = pa%bbiorow(il1:il2)
     tmpemioc(il1:il2)  = pa%obiorow(il1:il2)
@@ -177,70 +204,98 @@ subroutine xttemip(pa,xemis,                    &
   !  inject emissions into surface level
   !
   do il = il1,il2
-    fact = ztmst * grav/(dshj(il,ilev) * pressg(il)) ! unit conversion  
-    dbcem1(il,ilev) = dbcem1(il,ilev) + tmpemibc(il)  * fact/ztmst
-    docem1(il,ilev) = docem1(il,ilev) + tmpemioc(il)  * fact/ztmst * oc2pom
-    dsuem1(il,ilev) = dsuem1(il,ilev) + tmpemiso2(il) * fact/ztmst * psuef1 * wamsul/ws
-    xemis(il,ilev,iso2) = xemis(il,ilev,iso2) + tmpemiso2(il) * fact * (1. - psuef1)
+    dbcem1(il,ilev) = dbcem1(il,ilev) + tmpemibc(il)  * fact3d(il,ilev)/ztmst
+    docem1(il,ilev) = docem1(il,ilev) + tmpemioc(il)  * fact3d(il,ilev)/ztmst * oc2pom
+    dsuem1(il,ilev) = dsuem1(il,ilev) + tmpemiso2(il) * fact3d(il,ilev)/ztmst * psuef1 * wamsul/ws
+    xemis(il,ilev,iso2) = xemis(il,ilev,iso2) + tmpemiso2(il) * fact3d(il,ilev) * (1. - psuef1)
   end do
   !    
   !-------------------------------------------------------------------
   !
   !      Category 1, 3D
-  !          lltrans sector FIR (same for old and new lltrans)
-  !          FIR = boreal forest, temperate forest, deforestation burning
+  !          if ctem_fire (requires new lltrans sectors): 
+  !              inject all simulated fire emissions in this step
+  !              if cffeps_plume: calculate injection height
+  !              else: use climatological plume height from FBBC
+  !          else: 
+  !              lltrans sector FIR (same for old and new lltrans)
+  !              FIR = boreal forest, temperate forest, deforestation burning
   !
   !  combine sectors
   !
-  tmpemibc(il1:il2)  = pa%bfirrow(il1:il2)
-  tmpemioc(il1:il2)  = pa%ofirrow(il1:il2)
-  tmpemiso2(il1:il2) = pa%sfirrow(il1:il2)
+  if (phys_options%ctem_fire) then 
+    if (phys_options%agcm_classic) then 
+      ! CLASSIC comes in kgC/m2/sec
+      tmpemibc(il1:il2)  = pa%embcrow(il1:il2)
+      tmpemioc(il1:il2)  = pa%emocrow(il1:il2)
+      tmpemiso2(il1:il2) = pa%emso2row(il1:il2)
+    else 
+      ! CTEM comes in g/m2/day 
+      tmpemibc(il1:il2)  = pa%embcrow(il1:il2)  / 1000. / 86400.
+      tmpemioc(il1:il2)  = pa%emocrow(il1:il2)  / 1000. / 86400.
+      tmpemiso2(il1:il2) = pa%emso2row(il1:il2) / 1000. / 86400.
+    end if 
+  else 
+    ! prescribed 3D fires from lltrans
+    tmpemibc(il1:il2)  = pa%bfirrow(il1:il2)
+    tmpemioc(il1:il2)  = pa%ofirrow(il1:il2)
+    tmpemiso2(il1:il2) = pa%sfirrow(il1:il2)
+  end if
   !
-  !  distribute in 3D according to FBBC
+  !  distribute in 3D according to FBBC or CFFEPS plume calculation
   !
-   do k = 1,levwf
-    ruh = zwf(k)
-    if (k == 1) then
-      rlh = 0.
-    else
-      rlh = zwf(k - 1)
-    end if
-    dul = ruh - rlh
-    ! calculate possible injection range in each column
-    llow(il1:il2) = 0
-    lhgh(il1:il2) = 0
-    do l = ilev,1, - 1
-      do il = il1,il2
-        if (zf(il,l) <= rlh)   llow(il) = l
-        if (zf(il,l) <= ruh)   lhgh(il) = l
-        if (rlh <= 0.)         llow(il) = ilev
+  
+  ! injection height from CFFEPS plume rise algorithm
+  ! cannot currently do this because it expects x2demisf
+  ! which has different dimensions than dXXem1
+  if (phys_options%cffeps_plume) then
+    write(6, * )'XTTEMIP: CFFEPS plume rise algorithm not implemented yet'
+    call xit("XTTEMIP",-1)
+  
+  ! injection height from FBBC (climatological plume height)
+  else 
+    do k = 1,levwf
+      ruh = zwf(k)
+      if (k == 1) then
+        rlh = 0.
+      else
+        rlh = zwf(k - 1)
+      end if
+      dul = ruh - rlh
+      ! calculate possible injection range in each column
+      llow(il1:il2) = 0
+      lhgh(il1:il2) = 0
+      do l = ilev,1, - 1
+        do il = il1,il2
+          if (zf(il,l) <= rlh)   llow(il) = l
+          if (zf(il,l) <= ruh)   lhgh(il) = l
+          if (rlh <= 0.)         llow(il) = ilev
+        end do
+      end do
+      ! iterate through grid
+      do l = 1,ilev
+        do il = il1,il2
+          ! calculate weights to distribute emissions in 3D
+          if (l == llow(il) .and. l == lhgh(il) ) then
+            wgt = 1.
+          else if (l == lhgh(il) ) then
+            wgt = ( ruh - zf(il,l) )/dul
+          else if (l > lhgh(il) .and. l < llow(il) .and. l > 1) then
+            wgt = (zf(il,l - 1) - zf(il,l))/dul
+          else if (l == llow(il) .and. l > 1) then
+            wgt = ( zf(il,l - 1) - rlh)/dul
+          else
+            wgt = 0.
+          end if
+          ! inject the emissions 
+          dbcem1(il,l) = dbcem1(il,l) + tmpemibc(il)  * wgt * pa%fbbcrow(il,k) * fact3d(il,l)/ztmst
+          docem1(il,l) = docem1(il,l) + tmpemioc(il)  * wgt * pa%fbbcrow(il,k) * fact3d(il,l)/ztmst * oc2pom
+          dsuem1(il,l) = dsuem1(il,l) + tmpemiso2(il) * wgt * pa%fbbcrow(il,k) * fact3d(il,l)/ztmst * psuef1 * wamsul/ws
+          xemis(il,l,iso2) = xemis(il,l,iso2) + tmpemiso2(il) * wgt * pa%fbbcrow(il,k) * fact3d(il,l) * (1. - psuef1)
+        end do
       end do
     end do
-    ! iterate through grid
-    do l = 1,ilev
-      do il = il1,il2
-        ! calculate weights to distribute emissions in 3D
-        if (l == llow(il) .and. l == lhgh(il) ) then
-          wgt = 1.
-        else if (l == lhgh(il) ) then
-          wgt = ( ruh - zf(il,l) )/dul
-        else if (l > lhgh(il) .and. l < llow(il) .and. l > 1) then
-          wgt = (zf(il,l - 1) - zf(il,l))/dul
-        else if (l == llow(il) .and. l > 1) then
-          wgt = ( zf(il,l - 1) - rlh)/dul
-        else
-          wgt = 0.
-        end if
-        ! scale factor for unit conversions
-        fact = ztmst * grav/(dshj(il,l) * pressg(il))
-        ! inject the emissions 
-        dbcem1(il,l) = dbcem1(il,l) + tmpemibc(il)  * wgt * pa%fbbcrow(il,k) * fact/ztmst
-        docem1(il,l) = docem1(il,l) + tmpemioc(il)  * wgt * pa%fbbcrow(il,k) * fact/ztmst * oc2pom
-        dsuem1(il,l) = dsuem1(il,l) + tmpemiso2(il) * wgt * pa%fbbcrow(il,k) * fact/ztmst * psuef1 * wamsul/ws
-        xemis(il,l,iso2) = xemis(il,l,iso2) + tmpemiso2(il) * wgt * pa%fbbcrow(il,k) * fact * (1. - psuef1)
-      end do
-    end do
-  end do
+  end if
 
   !==================================================================
   !
@@ -270,11 +325,10 @@ subroutine xttemip(pa,xemis,                    &
   !  inject emissions into surface level
   !
   do il = il1,il2
-    fact = ztmst * grav/(dshj(il,ilev) * pressg(il)) ! unit conversion  
-    dbcem2(il,ilev) = dbcem2(il,ilev) + tmpemibc(il)  * fact/ztmst
-    docem2(il,ilev) = docem2(il,ilev) + tmpemioc(il)  * fact/ztmst * oc2pom
-    dsuem2(il,ilev) = dsuem2(il,ilev) + tmpemiso2(il) * fact/ztmst * psuef1 * wamsul/ws
-    xemis(il,ilev,iso2) = xemis(il,ilev,iso2) + tmpemiso2(il) * fact * (1. - psuef1)
+    dbcem2(il,ilev) = dbcem2(il,ilev) + tmpemibc(il)  * fact3d(il,ilev)/ztmst
+    docem2(il,ilev) = docem2(il,ilev) + tmpemioc(il)  * fact3d(il,ilev)/ztmst * oc2pom
+    dsuem2(il,ilev) = dsuem2(il,ilev) + tmpemiso2(il) * fact3d(il,ilev)/ztmst * psuef1 * wamsul/ws
+    xemis(il,ilev,iso2) = xemis(il,ilev,iso2) + tmpemiso2(il) * fact3d(il,ilev) * (1. - psuef1)
   end do
   !  
   !-------------------------------------------------------------------
@@ -318,13 +372,11 @@ subroutine xttemip(pa,xemis,                    &
       else
         wgt = 0.
       end if
-      ! scale factor for unit conversions
-      fact = ztmst * grav/(dshj(il,l) * pressg(il))
       ! inject the emissions 
-      dbcem2(il,l) = dbcem2(il,l) + tmpemibc(il)  * wgt * fact/ztmst
-      docem2(il,l) = docem2(il,l) + tmpemioc(il)  * wgt * fact/ztmst * oc2pom
-      dsuem2(il,l) = dsuem2(il,l) + tmpemiso2(il) * wgt * fact/ztmst * psuef1 * wamsul/ws
-      xemis(il,l,iso2) = xemis(il,l,iso2) + tmpemiso2(il) * wgt * fact * (1. - psuef1)
+      dbcem2(il,l) = dbcem2(il,l) + tmpemibc(il)  * wgt * fact3d(il,l)/ztmst
+      docem2(il,l) = docem2(il,l) + tmpemioc(il)  * wgt * fact3d(il,l)/ztmst * oc2pom
+      dsuem2(il,l) = dsuem2(il,l) + tmpemiso2(il) * wgt * fact3d(il,l)/ztmst * psuef1 * wamsul/ws
+      xemis(il,l,iso2) = xemis(il,l,iso2) + tmpemiso2(il) * wgt * fact3d(il,l) * (1. - psuef1)
     end do
   end do
    
@@ -377,13 +429,11 @@ subroutine xttemip(pa,xemis,                    &
         else
           wgt = 0.
         end if
-        ! scale factor for unit conversions
-        fact = ztmst * grav/(dshj(il,l) * pressg(il))
         ! inject the emissions
-        dbcem3(il,l) = dbcem3(il,l) + tmpemibc(il)  * wgt * pa%fairrow(il,k) * fact/ztmst
-        docem3(il,l) = docem3(il,l) + tmpemioc(il)  * wgt * pa%fairrow(il,k) * fact/ztmst * oc2pom
-        dsuem3(il,l) = dsuem3(il,l) + tmpemiso2(il) * wgt * pa%fairrow(il,k) * fact/ztmst * psuef1 * wamsul/ws
-        xemis(il,l,iso2) = xemis(il,l,iso2) + tmpemiso2(il) * wgt * pa%fairrow(il,k) * fact * (1. - psuef1)
+        dbcem3(il,l) = dbcem3(il,l) + tmpemibc(il)  * wgt * pa%fairrow(il,k) * fact3d(il,l)/ztmst
+        docem3(il,l) = docem3(il,l) + tmpemioc(il)  * wgt * pa%fairrow(il,k) * fact3d(il,l)/ztmst * oc2pom
+        dsuem3(il,l) = dsuem3(il,l) + tmpemiso2(il) * wgt * pa%fairrow(il,k) * fact3d(il,l)/ztmst * psuef1 * wamsul/ws
+        xemis(il,l,iso2) = xemis(il,l,iso2) + tmpemiso2(il) * wgt * pa%fairrow(il,k) * fact3d(il,l) * (1. - psuef1)
       end do
     end do
   end do
@@ -404,11 +454,10 @@ subroutine xttemip(pa,xemis,                    &
   !  inject emissions into surface level
   !
   do il = il1,il2
-    fact = ztmst * grav/(dshj(il,ilev) * pressg(il)) ! unit conversion  
-    dbcem4(il,ilev) = dbcem4(il,ilev) + tmpemibc(il)  * fact/ztmst
-    docem4(il,ilev) = docem4(il,ilev) + tmpemioc(il)  * fact/ztmst * oc2pom
-    dsuem4(il,ilev) = dsuem4(il,ilev) + tmpemiso2(il) * fact/ztmst * psuef1 * wamsul/ws
-    xemis(il,ilev,iso2) = xemis(il,ilev,iso2) + tmpemiso2(il) * fact * (1. - psuef1)
+    dbcem4(il,ilev) = dbcem4(il,ilev) + tmpemibc(il)  * fact3d(il,ilev)/ztmst
+    docem4(il,ilev) = docem4(il,ilev) + tmpemioc(il)  * fact3d(il,ilev)/ztmst * oc2pom
+    dsuem4(il,ilev) = dsuem4(il,ilev) + tmpemiso2(il) * fact3d(il,ilev)/ztmst * psuef1 * wamsul/ws
+    xemis(il,ilev,iso2) = xemis(il,ilev,iso2) + tmpemiso2(il) * fact3d(il,ilev) * (1. - psuef1)
   end do
 
   !

@@ -14,14 +14,17 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
                    wdsdrow, wdsarow, wdscrow, wdsbrow, wdsorow, wdssrow, &
                    cbmf, cqfxrow, chfxrow, sclf, scdn, slwc, cvmcrow,    &
                    smcrow, dmcurow, dmcdrow, cinhrol, caperol, bcsrol,   &
-                   tcsrol, cscbrol, cdcbrol, dmcrol,                     &
+                   tcsrol, cscbrol, cdcbrol, dmcrol, rseedrow,           &
                    ttpm, ttpc, qtpm, qtpc, xtpm, xtpc,                   &
                    ilev, ilevm, ilg, il1, il2,                           &
                    delt, ztmst, jlat, kount, lsvchem, lsvconv,           &
                    ifizcon, ntrac, lstag, switch_pla,                    &
-                   scheme_deep_conv, rscal, switch_shallow_convection,   &
+                   scheme_deep_conv, rscal, scheme_shallow_conv,         &
   ! Additional variables used by gas-phase chemistry:
-                   switch_gas_chem, wflxrow, elnirow, elcgrow, elccrow, emisln)
+                   switch_gas_chem, wflxrow,                             &
+                   emlnrol, elnirol, elcgrol, elccrol, elitrol, olitrol, &
+                   plclrol, rrol, rsrol, radj,                           &
+                   switch_lightning, capex, phis)
   !
   !     * performs deep convective adjustment based on mass-flux closure
   !     * algorithm.
@@ -110,10 +113,11 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   !  wg * qdb      row of qd at cloud base.
   !  wg * qg       grid slice of gathered values of q.
   ! i/o * qh       grid slice of specific humidity.
+  !  wg * qhg      grid slice of gathered values of qh
   !  w  * qh0      grid slice of initial specific humidity.
   !  wg * qhat     grid slice of upper interface mixing ratio.
   !  wg * ql       grid slice of cloud liquid water.
-  !  wg * qs       grid slice of saturation mixing ratio.
+  !  wg * qs       grid slice of saturation mixing ratio (gathered)
   !  w  * qstp     grid slice of parcel temp. saturation mixing ratio.
   !  wg * qstpg    grid slice of gathered values of qstp.
   !  wg * qu       grid slice of mixing ratio in updraft.
@@ -167,11 +171,13 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   !  wg * zg       grid slice of gathered values of z.
   !     ******************************************************************
   !
-  use phys_consts,      only: grav, rgas, rgasv, cpres, hv, depth, mma_kg, rgocp, tvfa, pi
+  use phys_consts,      only: grav, rgas, rgasv, cpres, hv, depth, mma_kg, rgocp, tvfa, pi, eps1, eps2, rw1, rw2, rw3
   use lightning_mod,    only: lflash
-  use phys_parm_defs,   only: ap_c0fac,              &
-                              ap_deep_conv_yp_pwr,   &
-                              ap_deep_conv_scale_cvmc 
+  use phys_parm_defs,   only: ap_c0fac,                &
+                              ap_deep_conv_yp_pwr,     &
+                              ap_deep_conv_scale_cvmc, & 
+                              ap_deep_conv_wmin,       & ! Minimum wind speed of vertical velocity
+                              ap_deep_conv_lambw         ! 
    
   use chem_params_mod,  only: nwflx, irnpos, chnrya, chnryb
   use tracers_info_mod, only: modl_tracers, iso2, iso4, ihpo, issa, issc, &
@@ -194,9 +200,10 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
 
   logical, intent(in) :: lstag
   logical, intent(in) :: switch_gas_chem
-  logical, intent(in) :: switch_shallow_convection !< Switch tu turn on or off the shallow convection scheme (default is true)
+  logical, intent(in) :: switch_lightning
   !
-  character(len=*), intent(in) :: scheme_deep_conv  !< String to switch the deep-convection scheme
+  character(len=*), intent(in) :: scheme_deep_conv      !< String to switch the deep-convection scheme
+  character(len=*), intent(in) :: scheme_shallow_conv   !< String to switch the shallow-convection scheme
   !
   !     * general i/o fields:
   !
@@ -220,7 +227,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real, intent(in)     , dimension(ilg,ilev+1)      :: tf !< Variable description\f$[units]\f$
   real, intent(in)     , dimension(ilg,ilev)        :: sgj  !< Eta-level for mid-point of the momentum layer \f$[unitless]\f$
   real, intent(in)     , dimension(ilg,ilev)        :: sgbj  !< Eta-level for base of momentum layers \f$[unitless]\f$
-
+  real, intent(in)     , dimension(ilg)             :: radj  !< latitude \f$[radians]\f$
   real, intent(inout)  , dimension(ilg)             :: pcp !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg)             :: pcps !< Variable description\f$[units]\f$
   real, intent(out)    , dimension(ilg)             :: tcv !< Variable description\f$[units]\f$
@@ -232,19 +239,27 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real, intent(inout)  , dimension(ilg)             :: cbmf !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg)             :: rscal 
   !
+  ! Fields for lightning
+  real, intent(out) , dimension(ilg,ilev)           :: emlnrol !< 3D lightning NOx emissions \f$[molec/cm^2/sec]\f$
+  real, intent(out) , dimension(ilg)                :: elnirol !< vertically integrated lightning NOx emissions \f$[molec/cm^2/sec]\f$
+  real, intent(out) , dimension(ilg)                :: elcgrol !< cloud-to-ground lightning flash rate \f$[flashes/cm^2/sec]\f$
+  real, intent(out) , dimension(ilg)                :: elccrol !< cloud-to-cloud lightning flash rate \f$[flashes/cm^2/sec]\f$
+  real, intent(out) , dimension(ilg)                :: elitrol !< total lightning flash rate \f$[flashes/cm^2/sec]\f$
+  real, intent(out) , dimension(ilg)                :: olitrol !< lightning occurence \f$[unitless]\f$
+  real, intent(out) , dimension(ilg)                :: rrol  !< column saturation ratio, r
+  real, intent(out) , dimension(ilg)                :: rsrol !< standardized r
+  real, intent(out) , dimension(ilg)                :: plclrol !< pressure at LCL level
+  real, intent(in)  , dimension(ilg)                :: phis    !< surface geopotential \f$[m2/sec2]\f$
+  real, intent(out) , dimension(ilg)                :: capex   !< convective available potential energy \f$[J/kg]\f$
+
+  real, intent(in)     , dimension(ilg,4)           :: rseedrow !< Random Number Generator Seed [dimensionless]\f$
+
   ! Fields required for wet deposition of gas-phase chemical species:
   real, intent(out)    , dimension(ilg,nwflx)       :: wflxrow
-  ! Diagnostics for lightning:
-  real, intent(out)    , dimension(ilg)             :: elccrow
-  real, intent(out)    , dimension(ilg)             :: elcgrow
-  real, intent(out)    , dimension(ilg)             :: elnirow
   !
   ! 3D distribution of NOx emissions from lightning. For now this is not
   ! calculated, and instead is set explicitly to zero in this routine as well
   ! as in chem3_main_mod.F90 so it doesn't mess anything up.
-  ! TO DO: Cyndi uses the name EMISLN as well and it might be good to call the
-  ! inactive gas-phase one something else, to avoid confusion.
-  real, intent(out)    , dimension(ilg,ilev)        :: emisln
   !
   !     * physics tendencies (only if ifizcon/=0):
   !
@@ -344,6 +359,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   integer :: io3
   integer :: iu
   integer :: iv
+  integer :: jk
   integer :: jno
   integer :: jyes
   integer :: k
@@ -357,6 +373,9 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real :: qdifr
   real :: rog
   real :: sdifr
+  real :: epslim
+  real :: estref
+  real :: etmp
   real :: ttt
   real :: pwr      ! power of the relationship K ~ m_b ** (1+pwr) -> Ca: Now set to
                    ! at 1./2. to be consistent with the adaptive damping time scale (tauref).
@@ -382,8 +401,6 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
 
   integer, parameter :: ntra_cnv = 6
   integer, parameter :: neqp = 13
-  real  , dimension(ilg,ilev)    :: cdphrow !< Variable description\f$[units]\f$
-  real  , dimension(ilg)         :: scmtrow !< Variable description\f$[units]\f$
   !
   !     * general work fields:
   !
@@ -418,7 +435,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real  , dimension(ilg)             :: wrk
   real  , dimension(ilg)             :: acor
   integer,dimension(ilg)             :: lcl
-  integer,dimension(ilg)             :: lel
+  integer,dimension(ilg)             :: lel !< level of neutral bouyancy for an undiluted parcel ascending from the base level\f$[1]\f$
   integer,dimension(ilg)             :: lon
   integer,dimension(ilg)             :: maxi
   integer,dimension(ilg)             :: ideep
@@ -446,6 +463,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   integer,dimension(ilg)             :: lelg
   integer,dimension(ilg)             :: long
   integer,dimension(ilg)             :: maxg
+  real  , dimension(ilg,ilev)        :: qhg
   !
   !     * work fields arising from deep convection calculations.
   !
@@ -470,7 +488,8 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real  , dimension(ilg,ilev)        :: su
   real  , dimension(ilg,ilev)        :: qs
   real  , dimension(ilg,ilev)        :: shat
-  real  , dimension(ilg,ilev)        :: dp
+  real  , dimension(ilg,ilev)        :: dp  ! layer thickness in mb for gathered 
+  real  , dimension(ilg,ilev)        :: dpa ! layer thickness in mb for all
   real  , dimension(ilg,ilev)        :: hmn
   real  , dimension(ilg,ilev)        :: hsat
   real  , dimension(ilg,ilev)        :: ql
@@ -521,10 +540,19 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real  , dimension(ilg)             :: tincrllg
   real  , dimension(ilg)             :: qincrllg
 
-  real, parameter :: lambw = 3.84
-  real, parameter :: wmin = 0.25  
+!feb11_2025  real, parameter :: lambw = 3.84
+  real  :: lambw
+  real  :: wmin  
+  ! 0.25 ZM or AM -scheme?
   real, parameter :: rsmin = 0.01  
 
+  !
+  ! * work arrays for lightning
+  real, dimension(ilg)               :: est
+  real, dimension(ilg,ilev)          :: qse ! saturation mixing ratio everywhere [kg/kg]
+  ! Arrays for the lightning parametrization included in gas-phase chemistry
+  real, dimension(ilg)               :: cgfgat  !< gathered fraction of total flashes that are cloud-to-ground
+  real, dimension(ilg)               :: flshgat !< gathered total flash rate (flashs/cm^2/sec)
   !
   !     * work arrays for shallow convection adjustment.
   !
@@ -538,16 +566,19 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   integer,dimension(ilg)             :: lptmp
   integer,dimension(ilg)             :: ishall
   integer,dimension(ilg)             :: lpbl
-
-  ! Arrays for the lightning parametrization included in gas-phase chemistry
-  real, dimension(ilg) :: cgfgat  !< gathered fraction of total flashes that are cloud-to-ground
-  real, dimension(ilg) :: flshgat !< gathered total flash rate (flashs/cm^2/sec)
-  real, dimension(ilg) :: elnigat !< vertically integrated NOx emission
-  real, dimension(ilg,ilev) :: emlngat !< 3-D lightning NOx emission in each model level (molec/cm^2/sec)
-
+  integer,dimension(ilg,4)           :: iseed
+  !     * statement function to calculate saturation vapour pressure
+  !     * over water.
+  real :: esw
+  esw(ttt)    = exp(rw1 + rw2/ttt) * ttt ** rw3
+  
   !-----------------------------------------------------------------------
+  ! Load adjustable parameter
   c0fac = ap_c0fac
   pwr   = ap_deep_conv_yp_pwr
+  wmin  = ap_deep_conv_wmin
+  lambw = ap_deep_conv_lambw
+
   !
   !     * initialize necessary arrays.
   !
@@ -660,13 +691,17 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
      smcrow  = 0.0
   end if
 
+! initialize lightning arrays
+  if (switch_lightning) then
+     elcgrol = 0.
+     elccrol = 0.
+     elitrol = 0.
+  end if
+
   ! Initialize gas-phase chemistry arrays
   if (switch_gas_chem) then
-    wflxrow(:, 1:2) = 0.0
-    elnirow(:) = 0.0
-    elccrow(:) = 0.0
-    elcgrow(:) = 0.0
-  endif
+     wflxrow(:, 1:2) = 0.0
+  end if
   !
   ! * Copy xh into the work array. It is assumed that xh is in units
   ! * of kg-tracer per kg of total (wet) air. In the following, the
@@ -740,21 +775,21 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   !     * evaluate convective available potential energy (cape).
   !
   call buoyana(z,p,pf,t,q,pressg,ilev,ilevm,ilg,il1,il2, &
-               msg,maxi,lcl,lel,lpbl,tl,cape,capep, &
+               msg,maxi,lcl,lel,lpbl,tl,cape,capep,capex, &
                tp,qstp,hmn,pblt)
 
 !!
 !! Evaluate launch level variables
 !!
-if (trim(scheme_deep_conv) == "AED" ) then
-   wftmp_scale=2.0
-   std_theta_q_scale=-1.43
-else if (trim(scheme_deep_conv) == "ZM" ) then
-   wftmp_scale=1.24
-   std_theta_q_scale=-0.887
-end if 
+  if (trim(scheme_deep_conv) == "AED" ) then
+     wftmp_scale=2.0
+     std_theta_q_scale=-1.43
+  else if (trim(scheme_deep_conv) == "ZM" ) then
+     wftmp_scale=1.24
+     std_theta_q_scale=-0.887
+  end if
 !!
-   do il = il1,il2
+  do il = il1,il2
     zrho = 100. * p(il,ilev)/(rgas * t(il,ilev))
     drdqv = (1. + q(il,ilev)) ** 2
     rfx = qfxrow(il) * drdqv
@@ -774,7 +809,48 @@ end if
     anum=0.76*(wtail(il)/wfconv(il))**2
     tincrll(il)=anum*sdtheta
     qincrll(il)=anum*sdqtot       
-   end do ! loop 102
+  end do ! loop 102
+
+  if (switch_lightning) then
+    !! ** Lightning calculated with full arrays **
+    ! first need pressure thickness (dp) for all model columns (not just gathered, dp)
+    do l = 1,ilev
+      do k = il1,il2
+         dpa(k,l) = 0.01 * pressg(k) * del(k,l)
+      end do
+    end do
+
+    ! Now I need saturation mixing ratio everywhere (qse), not just gathered (which is qs).
+    ! Set up calculation as in cldprpc.F90, but using non-gathered arrays:
+    epslim = 0.001
+    do l = 1,ilev
+      do k = il1,il2
+        etmp = esw(t(k,l))
+        estref = p(k,l) * (1. - epslim)/(1. - epslim * eps2)
+        if (etmp < estref) then
+          est(k) = etmp
+        else
+          est(k) = estref
+        end if
+        if (l >= lel(k)) then
+          qse(k,l) = eps1 * est(k)/(p(k,l) - est(k))
+        else
+          qse(k,l) = q(k,l)
+        end if
+     end do
+    end do
+
+    call lightning(capex,lcl,emlnrol,elnirol,flshgat,cgfgat,p, &
+                   qh,qse,ilev,ilg,il1,il2,dpa,jt,maxg,msg,du,radj, &
+                   rrol,rsrol,plclrol,olitrol,switch_gas_chem,phis,pressg)
+    !
+    ! instantaneous lightning fields:
+     do k=il1,il2
+       elcgrol(k) = cgfgat(k)*flshgat(k)           ! cloud-to-ground flash rate
+       elccrol(k) = (1.0 - cgfgat(k))*flshgat(k)   ! cloud-to-cloud flash rate
+       elitrol(k) = flshgat(k)  ! total flash rate
+     end do
+  end if  ! end (switch_lightning) logic
   !
   !     *****************************************************************
   !     * perform deep convective adjustment.
@@ -804,27 +880,30 @@ end if
     end if
   end do ! loop 150
   lengath = jyes
+
   if (lengath /= 0) then ! * skip to shallow convection if lengath /= 0
     !
     !     * obtain gathered arrays necessary for ensuing calculations.
     !
     do l = 1,ilev
       do k = 1,lengath
-        dp   (k,l) = 0.01 * pressg(ideep(k)) * del(ideep(k),l)
-        qg   (k,l) = q   (ideep(k),l)
-        tg   (k,l) = t   (ideep(k),l)
-        pg   (k,l) = p   (ideep(k),l)
-        pfg  (k,l) = pf  (ideep(k),l)
-        pstag(k,l) = psta(ideep(k),l)
-        pfstag(k,l)= pfsta(ideep(k),l)
-        zg   (k,l) = z   (ideep(k),l)
-        sg   (k,l) = s   (ideep(k),l)
-        tpg  (k,l) = tp  (ideep(k),l)
-        zfg  (k,l) = zf  (ideep(k),l)
-        qstpg(k,l) = qstp(ideep(k),l)
-        ug   (k,l) = u   (ideep(k),l)
-        vg   (k,l) = v   (ideep(k),l)
-        dsrg (k,l) = dsr (ideep(k),l)
+        jk = ideep(k)
+        dp   (k,l) = 0.01 * pressg(jk) * del(jk,l)
+        qg   (k,l) = q   (jk,l)
+        tg   (k,l) = t   (jk,l)
+        pg   (k,l) = p   (jk,l)
+        pfg  (k,l) = pf  (jk,l)
+        pstag(k,l) = psta(jk,l)
+        pfstag(k,l)= pfsta(jk,l)
+        zg   (k,l) = z   (jk,l)
+        sg   (k,l) = s   (jk,l)
+        tpg  (k,l) = tp  (jk,l)
+        zfg  (k,l) = zf  (jk,l)
+        qstpg(k,l) = qstp(jk,l)
+        ug   (k,l) = u   (jk,l)
+        vg   (k,l) = v   (jk,l)
+        dsrg (k,l) = dsr (jk,l)
+        qhg  (k,l) = qh  (jk,l)
       end do
     end do ! loop 155
     !
@@ -837,19 +916,20 @@ end if
     end do ! loop 158
     !
     do k = 1,lengath
-      pressgg(k) = pressg(ideep(k))
-      capeg  (k) = cape  (ideep(k))
-      lclg   (k) = lcl   (ideep(k))
-      lelg   (k) = lel   (ideep(k))
-      long   (k) = lon   (ideep(k))
-      maxg   (k) = maxi  (ideep(k))
-      tlg    (k) = tl    (ideep(k))
-      mb     (k) = cbmf  (ideep(k))
-      rs     (k) = rscal  (ideep(k))
-      mscbg  (k) = mscb  (ideep(k))
-      wtailg (k) = wtail (ideep(k)) 
-      tincrllg (k) = tincrll (ideep(k))
-      qincrllg (k) = qincrll (ideep(k)) 
+      jk = ideep(k)
+      pressgg(k) = pressg(jk)
+      capeg  (k) = cape  (jk)
+      lclg   (k) = lcl   (jk)
+      lelg   (k) = lel   (jk)
+      long   (k) = lon   (jk)
+      maxg   (k) = maxi  (jk)
+      tlg    (k) = tl    (jk)
+      mb     (k) = cbmf  (jk)
+      rs     (k) = rscal  (jk)
+      mscbg  (k) = mscb  (jk)
+      wtailg (k) = wtail (jk)
+      tincrllg (k) = tincrll (jk)
+      qincrllg (k) = qincrll (jk)
      
     end do ! loop 160
     !
@@ -903,10 +983,13 @@ end if
     !     * obtain cloud properties.
     !
     if (trim(scheme_deep_conv) == "AED" ) then
-        call cldprpcaed(qg,tg,pg,zg,sg,mu,eu,du,md,ed,sd,qd,mc,qu,su,zfg,qs, &
-                       hmn,hsat,alpha,shat,ql, &
-                       euo,edo,dzo,duo,mdo,eps0, &
-                       maxg,lelg,jt,maxg,j0,jd,wrk, &
+       do k = 1,lengath
+         jk = ideep(k)
+         iseed(k, :) = nint(rseedrow(jk, :))
+       end do
+       call cldprpcaed(qg,tg,pg,zg,sg,mu,eu,du,md,ed,sd,qd,mc,qu,su,zfg,qs, &
+                       hmn,hsat,alpha,shat,ql,euo,edo,dzo,duo,mdo,eps0, &
+                       maxg,lelg,jt,maxg,j0,jd,wrk,iseed, &
                        ilev,ilg,1,lengath,c0fac,msg, &
                        sdet,sdhat,qdet,qdhat,qld,qicd, &
                        sent,qent,wtailg,tincrllg,qincrllg,lclg)
@@ -952,30 +1035,43 @@ end if
                   delt,ilev,ilg,1,lengath,msg,capelmt)
     end if 
     !
+    !
     !     * limit cloud base mass flux to theoretical upper bound.
     !     * no deep is done for pathological :: case where the lifting
     !     * condensation level is at or above the minimum of hsat.
     !
-    do l = msg + 2,ilev
-      do k = 1,lengath
-        if (mu(k,l) > 0. .and. mb(k) > 0.) then
-          mbmax(k) = min( mb(k) , dp(k,l)/(ztmst * mu(k,l) * dsrg(k,l)) )
-          mb(k) = mbmax(k)
-          if ( trim(scheme_deep_conv) == "AED" ) then
-          	rs(k) = rs(k)*(mbmax(k)/mb(k))**pwr
-          end if 
-        end if
+    if (trim(scheme_deep_conv) == "AED") then
+      do l = msg + 2,ilev
+        do k = 1,lengath
+          if (mu(k,l) > 0. .and. mb(k) > 0.) then
+            mbmax(k) = min( mb(k) , dp(k,l)/(ztmst * mu(k,l) * dsrg(k,l)) )
+            rs(k) = rs(k)*(mbmax(k)/mb(k))**pwr
+            mb(k) = mbmax(k)
+          end if
+        end do
       end do
-    end do ! loop 190
+    else
+      do l = msg + 2,ilev
+        do k = 1,lengath
+          if (mu(k,l) > 0. .and. mb(k) > 0.) then
+            mbmax(k) = min( mb(k) , dp(k,l)/(ztmst * mu(k,l) * dsrg(k,l)) )
+            mb(k) = mbmax(k)
+          end if
+        end do
+      end do
+    end if
     !
     !     * further restrictions on mb.
     !
-    do k = 1,lengath
-      mb(k) = max( mb(k) , zero)
-      if (switch_shallow_convection) then 
-        if ((trim(scheme_deep_conv) == "ZM") &
-                .and. tg(k,jt(k)) >= 273. .or. lclg(k) <= j0(k)) mb(k) = 0. 
-      else
+    mb(1:lengath) = max(mb(1:lengath), zero)
+    if (scheme_shallow_conv(1:3) /= "NIL") then
+      if (trim(scheme_deep_conv) == "ZM") then
+        do k = 1,lengath
+          if (tg(k,jt(k)) >= 273. .or. lclg(k) <= j0(k)) mb(k) = 0.
+        end do
+      end if
+    else
+     do k = 1,lengath
 ! CA: Possibility to make deep convection deeper
 !        if (lclg(k) <= j0(k))  mb(k)=0.
 !        if (tg(il,jt(il)) >=258. .or. lclg(k) <= j0(k)) then
@@ -983,32 +1079,15 @@ end if
            mb(k)=0.
            rs(k)=0.
         end if
-      end if 
+      end do
+    end if
+    do k = 1,lengath
       ! eliminate pathological cases where convection is impossible
       if(jt(k) == ilev .or.  maxg(k) == 1) then 
         mb(k)=0.
         rs(k)=0.
       end if 
-    end do ! loop 192
-    !
-    if (switch_gas_chem) then
-      call lflash (emlngat, elnigat, flshgat, cgfgat, pressgg, pg, tg,  &
-                   zg, dp, mu, du, mb, jt, maxg, msg, 1, lengath)
-
-      do k = 1, lengath
-        elnirow(ideep(k)) = elnirow(ideep(k)) + elnigat(k)
-        elcgrow(ideep(k)) = elcgrow(ideep(k)) + cgfgat(k)*flshgat(k)
-        elccrow(ideep(k)) = elccrow(ideep(k)) + (1.0 - cgfgat(k))*flshgat(k)
-      enddo
-      !
-      ! Block for now; not passing lightning emissions to chemistry yet
-      emisln = 0.0
-!      do l = msg + 1, ilev
-!        do k = 1, lengath
-!          emisln(ideep(k),l) = emlngat(k,l)
-!        enddo
-!      enddo
-    endif   ! end conditional on switch_gas_chem
+    end do
     !
     do l = msg + 1,ilev
       do k = 1,lengath
@@ -1086,9 +1165,10 @@ end if
     !
     do k = 1,lengath
       if (mb(k) > 0. ) then
-        cdcbrol(ideep(k)) = 1.0
-        bcdrol(ideep(k)) = 100. * pfg(k,lclg(k))
-        tcdrol(ideep(k)) = 100. * pfg(k,jt(k))
+        jk = ideep(k)
+        cdcbrol(jk) = 1.0
+        bcdrol(jk) = 100. * pfg(k,lclg(k))
+        tcdrol(jk) = 100. * pfg(k,jt(k))
       end if
     end do ! k
     !
@@ -1101,24 +1181,20 @@ end if
     aconv = 32.06/28.84
     do l = 1,ilev
       do k = 1,lengath
+        jk = ideep(k)
         xga(k,l,iu) = ug(k,l)
         xga(k,l,iv) = vg(k,l)
-        xga(k,l,inh3) = aconv * (nh3row(ideep(k),l) + nh4row(ideep(k),l))
-        xga(k,l,ihno3) = aconv * hno3row(ideep(k),l)
-        xga(k,l,io3) = aconv * o3row(ideep(k),l)
-        xga(k,l,ico2) = aconv * co2row(ideep(k),l)
+        xga(k,l,inh3) = aconv * (nh3row(jk,l) + nh4row(jk,l))
+        xga(k,l,ihno3) = aconv * hno3row(jk,l)
+        xga(k,l,io3) = aconv * o3row(jk,l)
+        xga(k,l,ico2) = aconv * co2row(jk,l)
       end do
     end do ! loop 350
     !
     !       * determine updraft and downdraft properties for components
     !       * of sulphur cycle.
     !
-    do n = 1,ntrac
-      do k = 1,lengath
-        sumdx(k,n) = 0.
-      end do
-    end do ! loop 360
-    call contra9 (xg,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
+    call contra9 (xg,xu,xd,dxdt,dudt,dvdt,xga,cldcv,wrk, &
                   ideep,duo,euo,edo,mu,md,mdo,ql,qg,tg,pg,pfg,dzo, &
                   dp,pressgg,mb,eps0,maxg,jt,maxg,jd, &
                   xsrc,xsnk,phdrow,dsrg,ntrac, &
@@ -1138,22 +1214,24 @@ end if
     end if
     do l = msg + 1,ilev
       do k = 1,lengath
-        u(ideep(k),l) = u(ideep(k),l) + ztmst * dudt(k,l)
-        v(ideep(k),l) = v(ideep(k),l) + ztmst * dvdt(k,l)
-        utg(ideep(k),l) = utg(ideep(k),l) + dudt(k,l)
-        vtg(ideep(k),l) = vtg(ideep(k),l) + dvdt(k,l)
-        clcvrow(ideep(k),l) = cldcv (k,l)
-        cvmcrow(ideep(k),l) = ap_deep_conv_scale_cvmc * mc    (k,l) * 100./grav
-        zxql   (ideep(k),l) = ql    (k,l)
-        dqldt  (ideep(k),l) = dqldtg(k,l)
+        jk = ideep(k)
+        u(jk,l) = u(jk,l) + ztmst * dudt(k,l)
+        v(jk,l) = v(jk,l) + ztmst * dvdt(k,l)
+        utg(jk,l) = utg(jk,l) + dudt(k,l)
+        vtg(jk,l) = vtg(jk,l) + dvdt(k,l)
+        clcvrow(jk,l) = cldcv (k,l)
+        cvmcrow(jk,l) = ap_deep_conv_scale_cvmc * mc    (k,l) * 100./grav
+        zxql   (jk,l) = ql    (k,l)
+        dqldt  (jk,l) = dqldtg(k,l)
       end do
     end do ! loop 450
     !
     do k = 1,lengath
-      tcv (ideep(k)) = float(jt(k))
-      cbmf(ideep(k)) = mb(k)
-      rscal(ideep(k)) = rs(k)
-      mscb(ideep(k)) = mscbg(k)      
+      jk = ideep(k)
+      tcv (jk) = float(jt(k))
+      cbmf(jk) = mb(k)
+      rscal(jk) = rs(k)
+      mscb(jk) = mscbg(k)
 
     end do ! loop 470
     !
@@ -1161,11 +1239,12 @@ end if
     !
     do l = msg + 1,ilev
       do k = 1,lengath
-        mct  (ideep(k),l) = 100. * mu(k,l)
-        dsfdt(ideep(k),l) = dsfdt(ideep(k),l) + dsdt(k,l)
-        dqfdt(ideep(k),l) = dqfdt(ideep(k),l) + dqdt(k,l)
-        qtpc(ideep(k),l) = dqdt(k,l)
-        ttpc(ideep(k),l) = dsdt(k,l)
+        jk = ideep(k)
+        mct  (jk,l) = 100. * mu(k,l)
+        dsfdt(jk,l) = dsfdt(jk,l) + dsdt(k,l)
+        dqfdt(jk,l) = dqfdt(jk,l) + dqdt(k,l)
+        qtpc(jk,l) = dqdt(k,l)
+        ttpc(jk,l) = dsdt(k,l)
       end do
     end do ! loop 480
     !
@@ -1194,9 +1273,10 @@ end if
       if (modl_tracers(n)%phs > 0) then
         do l = msg + 1,ilev
           do k = 1,lengath
-            dxfdt(ideep(k),l,n) = dxfdt(ideep(k),l,n) + dxdt(k,l,n)
+            jk = ideep(k)
+            dxfdt(jk,l,n) = dxfdt(jk,l,n) + dxdt(k,l,n)
             if (ifizcon /= 0) then
-              xtpc(ideep(k),l,n) = dxdt(k,l,n)
+              xtpc(jk,l,n) = dxdt(k,l,n)
             end if
           end do
         end do ! loop 483
@@ -1205,11 +1285,9 @@ end if
     !
     !     * diagnose residual source/sink terms.
     !
+    sumdx(1:lengath, :) = 0.
     do n = 1,ntrac
       if (modl_tracers(n)%phs > 0) then
-        do k = 1,lengath
-          sumdx(k,n) = 0.
-        end do ! loop 486
         !
         do l = msg + 1,ilev
           do k = 1,lengath
@@ -1258,7 +1336,8 @@ end if
         depbrol(il) = depbrol(il) + xsnk(k,ibco) + xsnk(k,ibcy)
       end do
     end if
-  end if
+    !
+  end if     ! end of (lengath /= 0) logic
   !
   if (switch_gas_chem) then
     ! Wet deposition of nitrogen compounds by deep convection in units of
@@ -1281,7 +1360,7 @@ end if
   !
   call evalsc3(t, q, z, p, dz, mb, qfxrow, tfxrow, maxi, lpbl,    &
                ishall, ilg, ilgg, il1, il2, ilev, msg, wst, mscb, & 
-               scheme_deep_conv, switch_shallow_convection)
+               scheme_shallow_conv)
   !
   !     * initialize fields in case no shallow points around chained
   !     * latitude circle.
@@ -1320,9 +1399,9 @@ end if
                    ilgg, il1, il2, msg, msgg, ntrac, neqp, ntra_cnv,          &
                    inh3, ihno3, io3, ico2, switch_pla, phsrow, cscbrol,       &
                    bcsrol, tcsrol, cvmcrow, smct, cqfxrow, chfxrow, sclf,     &
-                   tincrll,qincrll,wtail,                                     &
+                   tincrll,qincrll,wtail, wfconv,                             &
                    xsrc, xsnk, scdn, slwc, lsvconv, lsvchem, switch_gas_chem, &
-                   ntrac_phs, no_shallow_conv, scheme_deep_conv)
+                   ntrac_phs, no_shallow_conv, scheme_shallow_conv)
                    !
     if (.not. no_shallow_conv) then
       !
@@ -1402,26 +1481,20 @@ end if
       !       * update tracers tendencies.
       !
       do n = 1,ntrac
+        sumdx(1:ilgg,n) = 0.
         if (modl_tracers(n)%phs > 0) then
           do l = msg + 1,ilev
-            do il = 1,ilgg
-              dxfdt(ishall(il),l,n) = dxfdt(ishall(il),l,n) &
-                                      + dxdt(il,l,n) * acorx(il,n)
+            do k = 1,ilgg
+              dxfdt(ishall(k),l,n) = dxfdt(ishall(k),l,n) &
+                                      + dxdt(k,l,n) * acorx(k,n)
+
+              sumdx(k,n) = sumdx(k,n) + dxdt(k,l,n) * acorx(k,n) &
+                         * del(ishall(k),l) * pressg(ishall(k))/grav &
+                         /dsr(ishall(k),l)
             end do
           end do ! loop 538
         end if
       end do ! loop 540
-      !
-      sumdx(1:ilgg,:) = 0.
-      do n = 1,ntrac
-        do l = msg + 1,ilev
-          do k = 1,ilgg
-            sumdx(k,n) = sumdx(k,n) + dxdt(k,l,n) * acorx(k,n) &
-                         * del(ishall(k),l) * pressg(ishall(k))/grav &
-                         /dsr(ishall(k),l)
-          end do
-        end do
-      end do ! loop 546
       !
       xsrc1(1:ilgg,:) = 0.
       xsrc2(1:ilgg,:) = 0.

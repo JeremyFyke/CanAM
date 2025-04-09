@@ -282,9 +282,9 @@
         trname = "XLM" // z1
         vdname = "TKE Mixing length for tile " // z1 // " (m)"
         bus_string = 'VN=XLM_' // z1 // '_rol; ON=' // trname // ';VD=' // trim(vdname) // ';VS=T;VB=P0'
-        call gesdict(ni, nk, group_offsets(nn), trim(bus_string))
+        call gesdict(ni, nk, phys_bus_offset(nn), trim(bus_string))
      end do
-     n_xlmrot = group_offsets(1)
+     n_xlmrot = phys_bus_offset(1)
   end if
 
 ! Work-around for splitting some CLASSIC arrays with large sizes, to make them manage-able for

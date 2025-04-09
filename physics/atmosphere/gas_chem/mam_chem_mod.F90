@@ -1454,48 +1454,58 @@ contains
   real(kind=rc) :: zl1, zl2, zl3, zl9, zl10, zl11
 ! -----------------------------------------------------------------------------
 
+! Vertical integration of total chemical tendencies from the diagnosed thermal
+! tropopause (given by indxtrp) to the ground
   do i = il1, il2
     do k = indxtrp(i), ilev
       prx1 = 0.5_rc / emiswrk(i,k)
 
-      chltrox(i,3)  = prx1*(an2(2,i,k)  - an0(2,i,k))
-      chltrox(i,8)  = prx1*(an2(30,i,k) - an0(30,i,k))
-      chltrox(i,11) = prx1*(an2(31,i,k) - an0(31,i,k))
-      chltrox(i,12) = prx1*(an2(34,i,k) - an0(34,i,k))
-      chltrox(i,13) = prx1*(an2(35,i,k) - an0(35,i,k))
-      chltrox(i,14) = prx1*(an2(36,i,k) - an0(36,i,k))
-      chltrox(i,15) = prx1*(an2(37,i,k) - an0(37,i,k))
-      chltrox(i,16) = prx1*(an2(38,i,k) - an0(38,i,k))
-      chltrox(i,18) = prx1*(an2(40,i,k) - an0(40,i,k))
-      chltrox(i,19) = prx1*(an2(41,i,k) - an0(41,i,k))
-      chltrox(i,20) = prx1*(an2(42,i,k) - an0(42,i,k))
+      chltrox(i,3)  = chltrox(i,3)  + prx1*(an2(2,i,k)  - an0(2,i,k))
+      chltrox(i,8)  = chltrox(i,8)  + prx1*(an2(30,i,k) - an0(30,i,k))
+      chltrox(i,11) = chltrox(i,11) + prx1*(an2(31,i,k) - an0(31,i,k))
+      chltrox(i,12) = chltrox(i,12) + prx1*(an2(34,i,k) - an0(34,i,k))
+      chltrox(i,13) = chltrox(i,13) + prx1*(an2(35,i,k) - an0(35,i,k))
+      chltrox(i,14) = chltrox(i,14) + prx1*(an2(36,i,k) - an0(36,i,k))
+      chltrox(i,15) = chltrox(i,15) + prx1*(an2(37,i,k) - an0(37,i,k))
+      chltrox(i,16) = chltrox(i,16) + prx1*(an2(38,i,k) - an0(38,i,k))
+      chltrox(i,18) = chltrox(i,18) + prx1*(an2(40,i,k) - an0(40,i,k))
+      chltrox(i,19) = chltrox(i,19) + prx1*(an2(41,i,k) - an0(41,i,k))
+      chltrox(i,20) = chltrox(i,20) + prx1*(an2(42,i,k) - an0(42,i,k))
     enddo
   enddo
 
+! Vertical integration of total chemical tendencies in the lowermost
+! stratosphere defined as between 100 hPa (indxlst) and the thermal tropopause
+! (given by indxtrp)
   do i = il1, il2
     do k = indxlst(i), indxtrp(i)
       prx1 = 0.5_rc / emiswrk(i,k)
-      chlsrox(i,3) = prx1 * (an2(2,i,k)-an0(2,i,k))
+      chlsrox(i,3) = chlsrox(i,3) + prx1*(an2(2,i,k) - an0(2,i,k))
     enddo
   enddo
-
+!
+! Vertical integration of total chemical tendencies from the top of the model
+! down to the thermal tropopause (given by indxtrp)
   do i = il1, il2
     do k = 1, indxtrp(i)-1
       prx1 = 0.5_rc / emiswrk(i,k)
 
-      chlsrox(i,8)  = prx1 * (an2(30,i,k) - an0(30,i,k))
-      chlsrox(i,11) = prx1 * (an2(31,i,k) - an0(31,i,k))
-      chlsrox(i,12) = prx1 * (an2(34,i,k) - an0(34,i,k))
-      chlsrox(i,13) = prx1 * (an2(35,i,k) - an0(35,i,k))
-      chlsrox(i,14) = prx1 * (an2(36,i,k) - an0(36,i,k))
-      chlsrox(i,15) = prx1 * (an2(37,i,k) - an0(37,i,k))
-      chlsrox(i,16) = prx1 * (an2(38,i,k) - an0(38,i,k))
-      chlsrox(i,18) = prx1 * (an2(40,i,k) - an0(40,i,k))
-      chlsrox(i,19) = prx1 * (an2(41,i,k) - an0(41,i,k))
-      chlsrox(i,20) = prx1 * (an2(42,i,k) - an0(42,i,k))
+      chlsrox(i,8)  = chlsrox(i,8) +  prx1*(an2(30,i,k) - an0(30,i,k))
+      chlsrox(i,11) = chlsrox(i,11) + prx1*(an2(31,i,k) - an0(31,i,k))
+      chlsrox(i,12) = chlsrox(i,12) + prx1*(an2(34,i,k) - an0(34,i,k))
+      chlsrox(i,13) = chlsrox(i,13) + prx1*(an2(35,i,k) - an0(35,i,k))
+      chlsrox(i,14) = chlsrox(i,14) + prx1*(an2(36,i,k) - an0(36,i,k))
+      chlsrox(i,15) = chlsrox(i,15) + prx1*(an2(37,i,k) - an0(37,i,k))
+      chlsrox(i,16) = chlsrox(i,16) + prx1*(an2(38,i,k) - an0(38,i,k))
+      chlsrox(i,18) = chlsrox(i,18) + prx1*(an2(40,i,k) - an0(40,i,k))
+      chlsrox(i,19) = chlsrox(i,19) + prx1*(an2(41,i,k) - an0(41,i,k))
+      chlsrox(i,20) = chlsrox(i,20) + prx1*(an2(42,i,k) - an0(42,i,k))
     enddo
   enddo
 
+! Vertical integration of Ox chemical production and destruction rate between
+! the tropopause (indxtrp) and the ground.
+! The factor of step in prx1 is to remove the factor of dt in emiswrk.
   do i = il1, il2
     do k = indxtrp(i), ilev
       prx1 = 0.5_rc * step / emiswrk(i,k)
@@ -1515,12 +1525,13 @@ contains
     ! Ox chemical production
       pr1 = rk(13,i,k)*an2(5,i,k)**2 + rk(80,i,k)*an2(4,i,k)*an2(6,i,k) &
           + rk(87,i,k)*an45*an2(8,i,k) + rk(89,i,k)*an45*an43           &
-          + 2.0_rc*rj(1,i,k)*an43 + rj(14,i,k)*an2(19,i,k)                 &
+          + 2.0_rc*rj(1,i,k)*an43 + rj(14,i,k)*an2(19,i,k)              &
           + rj(15,i,k)*an2(21,i,k) + rj(27,i,k)*an2(27,i,k)             &
           + rj(29,i,k)*an46 + rj(36,i,k)*an2(8,i,k)
 
       pr3 = rj(26,i,k)*an2(27,i,k) + rj(28,i,k)*an2(30,i,k)
-      chltrox(i,1) = prx1*(pr1 + pr3 + max(b1,0.0_rc) + max(c1,0.0_rc))
+      chltrox(i,1) = chltrox(i,1) + prx1*(pr1 + pr3 + max(b1,0.0_rc) &
+                     + max(c1,0.0_rc))
 
     ! Ox chemical destruction
       zl1 = 2.0_rc*rk(77,i,k)*an2(1,i,k) + rk(2,i,k)*an2(2,i,k)  &
@@ -1541,12 +1552,12 @@ contains
           + rk(76,i,k)*an2(2,i,k) + rk(78,i,k)*an2(35,i,k)   &
           + rk(92,i,k)*an2(38,i,k)
 
-      chltrox(i,2) = prx1*(zl1*an2(1,i,k) + zl2*an2(2,i,k)  &
+      chltrox(i,2) = chltrox(i,2) + prx1*(zl1*an2(1,i,k) + zl2*an2(2,i,k)  &
                    + zl3*an2(3,i,k) - min(b1,0.0_rc) - min(c1,0.0_rc))
     enddo
   enddo
 
-  ! Ox chemical production
+  ! 3-D rate of Ox chemical production
   do k = 1, ilev
     do i = il1, il2
 
@@ -1573,7 +1584,7 @@ contains
     enddo
   enddo
 
-  ! Ox chemical destruction
+  ! 3-D rate of Ox chemical destruction
   do k = 1, ilev
     do i = il1, il2
 
@@ -1603,23 +1614,23 @@ contains
       chdgrox(i,k,2) = zl1*an2(1,i,k)  &
                      + zl2*an2(2,i,k) + zl3*an2(3,i,k)-min(b1,0.0_rc)-min(c1,0.0_rc)
 
-  ! CH4 chemical destruction
+  ! 3-D rate of CH4 chemical destruction
       chdgrox(i,k,3) = an2(31,i,k) * ( rk(6,i,k)*an2(3,i,k) + rk(63,i,k)*an2(5,i,k) &
                      + rk(65,i,k)*an2(12,i,k) + rj(24,i,k) + rj(25,i,k) )
 
-  ! Average OH concentration
+  ! 3-D average OH concentration
       chdgrox(i,k,4) = an2(5,i,k)
 
   ! Average rate constant for N2O5 hydrolysis
   !     chdgrox(i,k,10) = rk(99,i,k)
 
-  ! Average NO3 concentration
+  ! 3-D average NO3 concentration
       chdgrox(i,k,14) = an2(10,i,k)
     enddo
   enddo
 
-  ! Production of Ox using an expanded definition of Ox:
-  ! O3 + O(1D) + O(3P) + NO2 + HNO4 + 2xNO3 + 3xN2O5
+  ! 3-D photochemical production rate of Ox using an expanded definition 
+  ! of Ox: O3 + O(1D) + O(3P) + NO2 + HNO4 + 2xNO3 + 3xN2O5
 
   do k = 1, ilev
     do i = il1, il2
@@ -1650,7 +1661,9 @@ contains
     enddo
   enddo
 
-  ! Photochemical destruction of Ox using the expanded definition
+  ! 3-D photochemical destruction rate of Ox using the expanded definition.
+  ! The Ox photochemical loss frequency (s-1) is saved in oxlfr for use in
+  ! the calculation of the diagnostic stratospheric ozone tracer.
   do k = 1, ilev
     do i = il1, il2
 

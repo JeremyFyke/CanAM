@@ -11,7 +11,7 @@ subroutine oequip2 (ilg,ilev,neqp,ilevi,il1,il2,achpa,atemp)
   implicit none
   !
   real, intent(in), dimension(ilg,ilev) :: atemp !< Variable description\f$[units]\f$
-  real, intent(out), dimension(ilg,ilev,neqp) :: achpa !< Variable description\f$[units]\f$
+  real(kind=8), intent(out), dimension(ilg,ilev,neqp) :: achpa !< Variable description\f$[units]\f$
   !
   integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: ilev   !< Number of vertical levels \f$[unitless]\f$
@@ -37,8 +37,6 @@ subroutine oequip2 (ilg,ilev,neqp,ilevi,il1,il2,achpa,atemp)
   real(kind=8) :: temp
   real(kind=8) :: fac1
   real(kind=8) :: fac2
-  real(kind=8), dimension(neqp) :: achpa8
-  real, parameter :: r4limit = huge(1.0)
   !-----------------------------------------------------------------------
   !
   do l = ilevi,ilev
@@ -46,23 +44,22 @@ subroutine oequip2 (ilg,ilev,neqp,ilevi,il1,il2,achpa,atemp)
       temp = real(atemp(il,l), kind=8)
       fac1 = (1.d0 / temp - 1.d0 / 298.d0)
       fac2 = (1.d0 + log (298.d0 / temp) - 298.d0 / temp)
-      achpa8(1)  = temp * 1.0093d-01 * exp (3120.d0 * fac1)
-      achpa8(2)  = temp * 1.7158d-03 * exp (5210.d0 * fac1)
-      achpa8(3)  = temp * 1.0295d-10 * exp (6330.d0 * fac1)
-      achpa8(4)  = temp * 2.5520d-03 * exp (2423.d0 * fac1)
-      achpa8(5)  = temp * 1.0973d-09 * exp (1510.d0 * fac1)
-      achpa8(6)  = temp * 7.9595d+03 * exp (6600.d0 * fac1)
-      achpa8(7)  = temp * 9.4366d-04 * exp (2560.d0 * fac1)
-      achpa8(8)  = temp * 206.032d+03 * exp (29.1657d0 * 298.d0 * fac1 + &
-                   16.8322d0 * fac2)
-      achpa8(9)  = temp * 8.44851d+09 * exp (34.8536d0 * 298.d0 * fac1 - &
-                  5.3930d0 * fac2)
-      achpa8(10) = temp * 161.675d+03 * exp (30.2355d0 * 298.d0 * fac1 + &
-                  19.9083d0 * fac2)
-      achpa8(11) = 4.4d+11 * exp ( - 4131.d0 / temp)
-      achpa8(12) = 2.6d+03 * exp ( - 966.d0  / temp)
-      achpa8(13) = 8.0d+04 * exp ( - 3650.d0 * fac1)
-      achpa(il,l,1:13) = real(min(achpa8(1:13), r4limit), kind=4)
+      achpa(il,l,1)  = temp * 1.0093d-01 * exp (3120.d0 * fac1)
+      achpa(il,l,2)  = temp * 1.7158d-03 * exp (5210.d0 * fac1)
+      achpa(il,l,3)  = temp * 1.0295d-10 * exp (6330.d0 * fac1)
+      achpa(il,l,4)  = temp * 2.5520d-03 * exp (2423.d0 * fac1)
+      achpa(il,l,5)  = temp * 1.0973d-09 * exp (1510.d0 * fac1)
+      achpa(il,l,6)  = temp * 7.9595d+03 * exp (6600.d0 * fac1)
+      achpa(il,l,7)  = temp * 9.4366d-04 * exp (2560.d0 * fac1)
+      achpa(il,l,8)  = temp * 206.032d+03 * exp (29.1657d0 * 298.d0 * fac1 + &
+                       16.8322d0 * fac2)
+      achpa(il,l,9)  = temp * 8.44851d+09 * exp (34.8536d0 * 298.d0 * fac1 - &
+                       5.3930d0 * fac2)
+      achpa(il,l,10) = temp * 161.675d+03 * exp (30.2355d0 * 298.d0 * fac1 + &
+                       19.9083d0 * fac2)
+      achpa(il,l,11) = 4.4d+11 * exp ( - 4131.d0 / temp)
+      achpa(il,l,12) = 2.6d+03 * exp ( - 966.d0  / temp)
+      achpa(il,l,13) = 8.0d+04 * exp ( - 3650.d0 * fac1)
     end do
   end do ! loop 100
   !

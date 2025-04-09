@@ -3,11 +3,11 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine xtend5( dudt,dvdt,xga,xfa,xua,xda,dxdt,xg,xf,xu,xd, &
-            sc,ru,mu,md,dsr,wrkx,wrkxa,sumdx,wrk,dp,pfg,pg, &
-            pressg,mb,ambcor,jb,jt,mx,dt,grav,rog, &
-            ilg,ilev,il1g,il2g,msg,iu,iv,ntrac,ntraca,    &
-            lstag,pstag,pfstag)
+subroutine xtend5(dudt,dvdt,xga,xua,xda,dxdt,xg,xu,xd, &
+                  sc,ru,mu,md,dsr,sumdx,dp,pfg,pg, &
+                  pressg,mb,ambcor,jb,jt,mx,dt,grav,rog, &
+                  ilg,ilev,il1g,il2g,msg,iu,iv,ntrac,ntraca, &
+                  lstag,pstag,pfstag)
   !-----------------------------------------------------------------------
   !     * calculates final tendencies from vertical fluxes and
   !     * cloud properties with an explicit method. updrafts and
@@ -31,7 +31,6 @@ subroutine xtend5( dudt,dvdt,xga,xfa,xua,xda,dxdt,xg,xf,xu,xd, &
   !
   !     * multi-level work fields.
   !
-  real, intent(inout), dimension(ilg,ilev) :: wrk !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: pfg !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: dp !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: mu !< Variable description\f$[units]\f$
@@ -47,13 +46,8 @@ subroutine xtend5( dudt,dvdt,xga,xfa,xua,xda,dxdt,xg,xf,xu,xd, &
   real, intent(in), dimension(ilg,ilev,ntraca) :: xga !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev,ntraca) :: xua !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev,ntraca) :: xda !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev,ntraca) :: xfa !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev,ntraca) :: wrkxa !< Variable description\f$[units]\f$
-
-  real, intent(inout), dimension(ilg,ilev,ntrac) :: wrkx !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev,ntrac) :: dxdt !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev,ntrac) :: dxdt !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev,ntrac) :: xg !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev,ntrac) :: xf !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev,ntrac) :: xu !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev,ntrac) :: xd !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev,ntrac) :: sc !< Variable description\f$[units]\f$
@@ -70,6 +64,14 @@ subroutine xtend5( dudt,dvdt,xga,xfa,xua,xda,dxdt,xg,xf,xu,xd, &
   integer, intent(in), dimension(ilg) :: jt !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ilg) :: jb !< Variable description\f$[units]\f$
   !
+  real, dimension(ilg,ilev) :: wrk !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: dsrdp_mom !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: dsrdp_th !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: dsrfac_mom !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: dsrfac_th !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev,ntrac)  :: xf !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev,ntraca) :: wrkxa !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev,ntrac)  :: wrkx !< Variable description\f$[units]\f$
   real :: afrac
   real :: aintp
   real :: aintt
@@ -108,8 +110,39 @@ subroutine xtend5( dudt,dvdt,xga,xfa,xua,xda,dxdt,xg,xf,xu,xd, &
       wrk (il,l) = 0.
       dudt(il,l) = 0.
       dvdt(il,l) = 0.
+      dsrdp_th(il,l) = dsr(il,l)/dp(il,l)
+      dsrfac_th(il,l) = 1.0 / (dt * grav * dsr(il,l))
     end do
   end do ! loop 50
+
+  if (lstag) then
+     do l = msg + 1,ilev
+        do il = il1g,il2g
+           if (l == ilev) then
+              wgt1 = pressg(il)*0.01 - pstag(il,l)
+           else
+              wgt1 = pfstag(il,l+1) - pstag(il,l)
+           endif
+           wgt2 = pstag(il,l) - pfstag(il,l)
+           dpstag = wgt1 + wgt2
+           if (l == msg+1) then
+              dsrav = (wgt1*dsr(il,l) + wgt2) / dpstag
+           else
+              dsrav = (wgt1*dsr(il,l) + wgt2*dsr(il,l-1)) / dpstag
+           end if
+           dsrdp_mom(il,l) = dsrav / dpstag
+           dsrfac_mom(il,l) = 1.0 / (dt * grav * dsrav)
+        end do
+     end do
+  else
+     do l = msg + 1,ilev
+        do il = il1g,il2g
+           dsrdp_mom(il,l) = dsrdp_th(il,l)
+           dsrfac_mom(il,l) = dsrfac_th(il,l)
+        end do
+     end do
+  end if
+
   do n = 1,ntrac
     do l = msg + 1,ilev
       do il = il1g,il2g
@@ -140,20 +173,6 @@ subroutine xtend5( dudt,dvdt,xga,xfa,xua,xda,dxdt,xg,xf,xu,xd, &
       end do
     end do
   end do ! loop 130
-  do n = iu,iv
-    do l = 2,ilev
-      do il = il1g,il2g
-        atmp = ( pfg(il,l) - pg(il,l - 1) )/( pg(il,l) - pg(il,l - 1) )
-        xfa(il,l,n) = zintp( xga(il,l,n),xga(il,l - 1,n),atmp)
-      end do
-    end do
-  end do ! loop 140
-  l = 1
-  do n = iu,iv
-    do il = il1g,il2g
-      xfa(il,l,n) = xga(il,l,n)
-    end do
-  end do ! loop 150
   !
   !     * effective fluxes of cloud properties at grid cell
   !     * interfaces below cloud base.
@@ -162,11 +181,9 @@ subroutine xtend5( dudt,dvdt,xga,xfa,xua,xda,dxdt,xg,xf,xu,xd, &
     if (modl_tracers(n)%phs > 0) then
       do l = msg + 1,ilev
         do il = il1g,il2g
-          if (l > jt(il) .and. l <= jb(il) .and. mb(il) > 0. &
-              ) then
+          if (l > jt(il) .and. l <= jb(il) .and. mb(il) > 0.) then
             wrkx(il,l,n) = wrkx(il,l,n) + (mu(il,l) * xu(il,l,n) &
-                           + md(il,l) * xd(il,l,n)) &
-                           * ambcor(il)
+                           + md(il,l) * xd(il,l,n)) * ambcor(il)
           end if
         end do
       end do ! loop 160
@@ -178,11 +195,9 @@ subroutine xtend5( dudt,dvdt,xga,xfa,xua,xda,dxdt,xg,xf,xu,xd, &
   do n = iu,iv
     do l = msg + 1,ilev
       do il = il1g,il2g
-        if (l > jt(il) .and. l <= jb(il) .and. mb(il) > 0. &
-            ) then
+        if (l > jt(il) .and. l <= jb(il) .and. mb(il) > 0.) then
           wrkxa(il,l,n) = wrkxa(il,l,n) + (mu(il,l) * xua(il,l,n) &
-                          + md(il,l) * xda(il,l,n)) &
-                          * ambcor(il)
+                          + md(il,l) * xda(il,l,n)) * ambcor(il)
         end if
       end do
     end do
@@ -195,25 +210,21 @@ subroutine xtend5( dudt,dvdt,xga,xfa,xua,xda,dxdt,xg,xf,xu,xd, &
       do il = il1g,il2g
         if (mb(il) > 0. ) then
           l = jb(il)
-          dxdt(il,l,n) = dxdt(il,l,n) - wrkx(il,l,n) * dsr(il,l) &
-                         /dp(il,l)
+          dxdt(il,l,n) = dxdt(il,l,n) - wrkx(il,l,n) * dsrdp_th(il,l)
         end if
       end do ! loop 340
       do l = msg + 1,ilev - 1
         do il = il1g,il2g
-          if (l > jt(il) .and. l < jb(il) .and. mb(il) > 0. &
-              ) then
-            dxdt(il,l,n) = dxdt(il,l,n) &
-                           + (wrkx(il,l + 1,n) - wrkx(il,l,n) ) &
-                           * dsr(il,l)/dp(il,l)
+          if (l > jt(il) .and. l < jb(il) .and. mb(il) > 0.) then
+            dxdt(il,l,n) = dxdt(il,l,n) + &
+                           (wrkx(il,l + 1,n) - wrkx(il,l,n)) * dsrdp_th(il,l)
           end if
         end do
       end do ! loop 360
       do il = il1g,il2g
         if (mb(il) > 0. ) then
           l = jt(il)
-          dxdt(il,l,n) = dxdt(il,l,n) + wrkx(il,l + 1,n) * dsr(il,l) &
-                         /dp(il,l)
+          dxdt(il,l,n) = dxdt(il,l,n) + wrkx(il,l + 1,n) * dsrdp_th(il,l)
         end if
       end do ! loop 380
     end if
@@ -223,66 +234,26 @@ subroutine xtend5( dudt,dvdt,xga,xfa,xua,xda,dxdt,xg,xf,xu,xd, &
   !
   do il = il1g,il2g
     if (mb(il) > 0. ) then
-      l = jb(il)
-
-      if(lstag) then
-        if(l == ilev) then
-          wgt1=pressg(il)*0.01-pstag(il,l)
-        else
-          wgt1=pfstag(il,l+1)-pstag(il,l)
-        endif
-        wgt2=pstag(il,l)-pfstag(il,l)
-        dpstag=wgt1+wgt2
-        dsrav=(wgt1*dsr(il,l)+wgt2*dsr(il,l-1))/dpstag
-        dudt(il,l)=dudt(il,l)-wrkxa(il,l,iu)*dsrav/dpstag
-        dvdt(il,l)=dvdt(il,l)-wrkxa(il,l,iv)*dsrav/dpstag
-      else
-        dudt(il,l) = dudt(il,l) - wrkxa(il,l,iu) * dsr(il,l)/dp(il,l)
-        dvdt(il,l) = dvdt(il,l) - wrkxa(il,l,iv) * dsr(il,l)/dp(il,l)
-      endif
+       l = jb(il)
+       dudt(il,l) = dudt(il,l) - wrkxa(il,l,iu) * dsrdp_mom(il,l)
+       dvdt(il,l) = dvdt(il,l) - wrkxa(il,l,iv) * dsrdp_mom(il,l)
     end if
   end do ! loop 395
   do l = msg + 1,ilev - 1
     do il = il1g,il2g
       if (l > jt(il) .and. l < jb(il) .and. mb(il) > 0. ) then
-        if (lstag) then
-          wgt1=pfstag(il,l+1)-pstag(il,l)
-          wgt2=pstag(il,l)-pfstag(il,l)
-          dpstag=wgt1+wgt2
-          if(l == msg+1) then
-            dsrav=(wgt1*dsr(il,l)+wgt2)/dpstag
-          else
-            dsrav=(wgt1*dsr(il,l)+wgt2*dsr(il,l-1))/dpstag
-          endif
-          dudt(il,l)=dudt(il,l) + ( wrkxa(il,l+1,iu)-wrkxa(il,l,iu) )*dsrav/dpstag
-          dvdt(il,l)=dvdt(il,l) + ( wrkxa(il,l+1,iv)-wrkxa(il,l,iv) )*dsrav/dpstag
-         else
-           dudt(il,l) = dudt(il,l) &
-                        + (wrkxa(il,l + 1,iu) - wrkxa(il,l,iu) ) * dsr(il,l)/dp(il,l)
-           dvdt(il,l) = dvdt(il,l) &
-                        + (wrkxa(il,l + 1,iv) - wrkxa(il,l,iv) ) * dsr(il,l)/dp(il,l)
-         endif
+         dudt(il,l) = dudt(il,l) + &
+                      (wrkxa(il,l + 1,iu) - wrkxa(il,l,iu) ) * dsrdp_mom(il,l)
+         dvdt(il,l) = dvdt(il,l) + &
+                      (wrkxa(il,l + 1,iv) - wrkxa(il,l,iv) ) * dsrdp_mom(il,l)
       end if
     end do
   end do ! loop 400
   do il = il1g,il2g
     if (mb(il) > 0. ) then
       l = jt(il)
-      if (lstag) then
-        wgt1=pfstag(il,l+1)-pstag(il,l)
-        wgt2=pstag(il,l)-pfstag(il,l)
-        dpstag=wgt1+wgt2
-        if (l == msg+1) then
-          dsrav=(wgt1*dsr(il,l)+wgt2)/dpstag
-        else
-          dsrav=(wgt1*dsr(il,l)+wgt2*dsr(il,l-1))/dpstag
-        endif
-        dudt(il,l)=dudt(il,l)+wrkxa(il,l+1,iu)*dsrav/dpstag
-        dvdt(il,l)=dvdt(il,l)+wrkxa(il,l+1,iv)*dsrav/dpstag
-      else
-        dudt(il,l) = dudt(il,l) + wrkxa(il,l + 1,iu) * dsr(il,l)/dp(il,l)
-        dvdt(il,l) = dvdt(il,l) + wrkxa(il,l + 1,iv) * dsr(il,l)/dp(il,l)
-      endif
+      dudt(il,l) = dudt(il,l) + wrkxa(il,l + 1,iu) * dsrdp_mom(il,l)
+      dvdt(il,l) = dvdt(il,l) + wrkxa(il,l + 1,iv) * dsrdp_mom(il,l)
     end if
   end do ! loop 405
   !
@@ -313,22 +284,19 @@ subroutine xtend5( dudt,dvdt,xga,xfa,xua,xda,dxdt,xg,xf,xu,xd, &
     if (modl_tracers(n)%phs > 0) then
       do l = msg + 1,ilev - 1
         do il = il1g,il2g
-          if (l <= jb(il) .and. l > jt(il) .and. mb(il) > 0. &
-              ) then
+          if (l <= jb(il) .and. l > jt(il) .and. mb(il) > 0.) then
             if (wrk(il,l) < pfg(il,l) ) then
               zfh = pfg(il,l - 1)
               zfm = pg(il,l - 1)
               zfl = pfg(il,l)
               dpldl = (xg(il,l - 1,n) - xf(il,l  ,n))/(zfm - zfl)
               dpldh = (xf(il,l - 1,n) - xg(il,l - 1,n))/(zfh - zfm)
-              aintt = zmean(xf(il,l,n),dpldl,zfl,zfm, &
-                      dp(il,l - 1))
+              aintt = zmean(xf(il,l,n),dpldl,zfl,zfm,dp(il,l - 1))
               if (wrk(il,l) <= zfm) then
                 aintp = aintt + zmean(xg(il,l - 1,n),dpldh,zfm, &
                         wrk(il,l),dp(il,l - 1))
               else
-                aintp = zmean(xf(il,l,n),dpldl,zfl,wrk(il,l), &
-                        dp(il,l - 1))
+                aintp = zmean(xf(il,l,n),dpldl,zfl,wrk(il,l),dp(il,l - 1))
               end if
               aintt = aintt + zmean(xg(il,l - 1,n),dpldh,zfm,zfh, &
                       dp(il,l - 1))
@@ -337,48 +305,41 @@ subroutine xtend5( dudt,dvdt,xga,xfa,xua,xda,dxdt,xg,xf,xu,xd, &
               else
                 afrac = 1.
               end if
-              wrkx(il,l,n) = aintp * afrac * dp(il,l - 1) &
-                             /(dt * grav * dsr(il,l))
+              wrkx(il,l,n) = aintp * afrac * dp(il,l - 1) * dsrfac_th(il,l)
             else if (wrk(il,l) > pfg(il,l) ) then
               zfh = pfg(il,l)
               zfm = pg(il,l)
               zfl = pfg(il,l + 1)
               dpldl = (xg(il,l,n) - xf(il,l + 1,n))/(zfm - zfl)
               dpldh = (xf(il,l,n) - xg(il,l  ,n))/(zfh - zfm)
-              aintt = zmean(xg(il,l,n),dpldh,zfm,zfh, &
-                      dp(il,l))
+              aintt = zmean(xg(il,l,n),dpldh,zfm,zfh,dp(il,l))
               if (wrk(il,l) >= zfm) then
                 aintp = aintt + zmean(xg(il,l,n), - dpldl,wrk(il,l), &
                         zfm,dp(il,l))
               else
-                aintp = zmean(xf(il,l,n), - dpldh,wrk(il,l),zfl, &
-                        dp(il,l))
+                aintp = zmean(xf(il,l,n), - dpldh,wrk(il,l),zfl,dp(il,l))
               end if
-              aintt = aintt + zmean(xf(il,l + 1,n),dpldl,zfl,zfm, &
-                      dp(il,l))
+              aintt = aintt + zmean(xf(il,l + 1,n),dpldl,zfl,zfm,dp(il,l))
               if (abs(aintt) > 1.e-20) then
                 afrac = xg(il,l,n)/aintt
               else
                 afrac = 1.
               end if
-              wrkx(il,l,n) = aintp * afrac * dp(il,l) &
-                             /(dt * grav * dsr(il,l))
+              wrkx(il,l,n) = aintp * afrac * dp(il,l) * dsrfac_th(il,l)
             end if
           end if
         end do
       end do ! loop 570
       l = ilev
       do il = il1g,il2g
-        if (l <= jb(il) .and. l > jt(il) .and. mb(il) > 0. &
-            ) then
+        if (l <= jb(il) .and. l > jt(il) .and. mb(il) > 0.) then
           if (wrk(il,l) < pfg(il,l) ) then
             zfh = pfg(il,l - 1)
             zfm = pg(il,l - 1)
             zfl = pfg(il,l)
             dpldl = (xg(il,l - 1,n) - xf(il,l  ,n))/(zfm - zfl)
             dpldh = (xf(il,l - 1,n) - xg(il,l - 1,n))/(zfh - zfm)
-            aintt = zmean(xf(il,l,n),dpldl,zfl,zfm, &
-                    dp(il,l - 1))
+            aintt = zmean(xf(il,l,n),dpldl,zfl,zfm,dp(il,l - 1))
             if (wrk(il,l) <= zfm) then
               aintp = aintt + zmean(xg(il,l - 1,n),dpldh,zfm, &
                       wrk(il,l),dp(il,l - 1))
@@ -393,32 +354,27 @@ subroutine xtend5( dudt,dvdt,xga,xfa,xua,xda,dxdt,xg,xf,xu,xd, &
             else
               afrac = 1.
             end if
-            wrkx(il,l,n) = aintp * afrac * dp(il,l - 1) &
-                           /(dt * grav * dsr(il,l))
+            wrkx(il,l,n) = aintp * afrac * dp(il,l - 1) * dsrfac_th(il,l)
           else if (wrk(il,l) > pfg(il,l) ) then
             zfh = pfg(il,l)
             zfm = pg(il,l)
             zfl = pressg(il) * 0.01
             dpldl = 0.
             dpldh = (xf(il,l,n) - xg(il,l  ,n))/(zfh - zfm)
-            aintt = zmean(xg(il,l,n),dpldh,zfm,zfh, &
-                    dp(il,l))
+            aintt = zmean(xg(il,l,n),dpldh,zfm,zfh,dp(il,l))
             if (wrk(il,l) >= zfm) then
               aintp = aintt + zmean(xg(il,l,n), - dpldl,wrk(il,l), &
                       zfm,dp(il,l))
             else
-              aintp = zmean(xf(il,l,n), - dpldh,wrk(il,l),zfl, &
-                      dp(il,l))
+              aintp = zmean(xf(il,l,n), - dpldh,wrk(il,l),zfl,dp(il,l))
             end if
-            aintt = aintt + zmean(xg(il,l,n),dpldl,zfl,zfm, &
-                    dp(il,l))
+            aintt = aintt + zmean(xg(il,l,n),dpldl,zfl,zfm,dp(il,l))
             if (abs(aintt) > 1.e-20) then
               afrac = xg(il,l,n)/aintt
             else
               afrac = 1.
             end if
-            wrkx(il,l,n) = aintp * afrac * dp(il,l) &
-                           /(dt * grav * dsr(il,l))
+            wrkx(il,l,n) = aintp * afrac * dp(il,l) * dsrfac_th(il,l)
           end if
         end if
       end do ! loop 590
@@ -438,30 +394,12 @@ subroutine xtend5( dudt,dvdt,xga,xfa,xua,xda,dxdt,xg,xf,xu,xd, &
     do l = 2,ilev
       do il = il1g,il2g
         if (l <= jb(il) .and. l > jt(il) .and. mb(il) > 0. ) then
-          if(l == ilev) then
-            wgt1=pressg(il)*0.01-pstag(il,l)
-          else
-            wgt1=pfstag(il,l+1)-pstag(il,l)
-          endif
-          wgt2=pstag(il,l)-pfstag(il,l)
-          dpstag=wgt1+wgt2
-          dsrav=(wgt1*dsr(il,l)+wgt2*dsr(il,l-1))/dpstag
           if (wrk(il,l) < pfg(il,l) ) then
-            if(lstag) then
-              aintp=(pfg(il,l)-wrk(il,l))*xga(il,l-1,n)
-              wrkxa(il,l,n)=aintp/(dt*grav*dsrav)
-            else
-              aintp = (pfg(il,l) - wrk(il,l)) * xga(il,l - 1,n)/dp(il,l - 1)
-              wrkxa(il,l,n) = aintp * dp(il,l - 1)/(dt * grav * dsr(il,l))
-            endif
+             aintp = (pfg(il,l)-wrk(il,l))*xga(il,l-1,n)
+             wrkxa(il,l,n) = aintp * dsrfac_mom(il,l)
           else if (wrk(il,l) > pfg(il,l) ) then
-            if(lstag) then
-              aintp=(pfg(il,l)-wrk(il,l))*xga(il,l,n)
-              wrkxa(il,l,n)=aintp/(dt*grav*dsrav)
-            else
-              aintp = (pfg(il,l) - wrk(il,l)) * xga(il,l,n)/dp(il,l)
-              wrkxa(il,l,n) = aintp * dp(il,l)/(dt * grav * dsr(il,l))
-            endif
+             aintp = (pfg(il,l)-wrk(il,l))*xga(il,l,n)
+             wrkxa(il,l,n) = aintp * dsrfac_mom(il,l)
           end if
         end if
       end do
@@ -470,41 +408,15 @@ subroutine xtend5( dudt,dvdt,xga,xfa,xua,xda,dxdt,xg,xf,xu,xd, &
   !
   l = ilev
   do il = il1g,il2g
-    wgt1=pressg(il)*0.01-pstag(il,l)
-    wgt2=pstag(il,l)-pfstag(il,l)
-    dpstag=wgt1+wgt2
-    dsrav=(wgt1*dsr(il,l)+wgt2*dsr(il,l-1))/dpstag
-    if(lstag) then
-         dudt(il,l)=dudt(il,l)+wrkxa(il,l,iu)*grav/dpstag*dsrav
-         dvdt(il,l)=dvdt(il,l)+wrkxa(il,l,iv)*grav/dpstag*dsrav
-    else
-      dudt(il,l) = dudt(il,l) + wrkxa(il,l,iu) * grav/dp(il,l) &
-                   * dsr(il,l)
-      dvdt(il,l) = dvdt(il,l) + wrkxa(il,l,iv) * grav/dp(il,l) &
-                   * dsr(il,l)
-    endif
+     dudt(il,l) = dudt(il,l) + wrkxa(il,l,iu) * grav * dsrdp_mom(il,l)
+     dvdt(il,l) = dvdt(il,l) + wrkxa(il,l,iv) * grav * dsrdp_mom(il,l)
   end do ! loop 675
   do l = msg + 1,ilev - 1
     do il = il1g,il2g
-      wgt1=pfstag(il,l+1)-pstag(il,l)
-      wgt2=pstag(il,l)-pfstag(il,l)
-      dpstag=wgt1+wgt2
-      if(l == msg+1) then
-        dsrav=(wgt1*dsr(il,l)+wgt2)/dpstag
-      else
-        dsrav=(wgt1*dsr(il,l)+wgt2*dsr(il,l-1))/dpstag
-      endif
-      if(lstag) then
-         dudt(il,l)=dudt(il,l)-( wrkxa(il,l+1,iu)-wrkxa(il,l,iu) )*grav*dsrav/dpstag
-         dvdt(il,l)=dvdt(il,l)-( wrkxa(il,l+1,iv)-wrkxa(il,l,iv) )*grav*dsrav/dpstag
-      else
-        dudt(il,l) = dudt(il,l) &
-                     - (wrkxa(il,l + 1,iu) - wrkxa(il,l,iu) ) * grav &
-                     * dsr(il,l)/dp(il,l)
-        dvdt(il,l) = dvdt(il,l) &
-                     - (wrkxa(il,l + 1,iv) - wrkxa(il,l,iv) ) * grav &
-                     * dsr(il,l)/dp(il,l)
-      endif
+       dudt(il,l) = dudt(il,l) - &
+                    (wrkxa(il,l + 1,iu) - wrkxa(il,l,iu) ) * grav * dsrdp_mom(il,l)
+       dvdt(il,l) = dvdt(il,l) - &
+                    (wrkxa(il,l + 1,iv) - wrkxa(il,l,iv) ) * grav * dsrdp_mom(il,l)
     end do
   end do ! loop 680
   !
@@ -515,14 +427,14 @@ subroutine xtend5( dudt,dvdt,xga,xfa,xua,xda,dxdt,xg,xf,xu,xd, &
     if (modl_tracers(n)%phs > 0) then
       l = ilev
       do il = il1g,il2g
-        dxdt(il,l,n) = dxdt(il,l,n) + wrkx(il,l,n) * grav/dp(il,l) &
-                       * dsr(il,l) + sc(il,l,n) - ru(il,l,n)
+        dxdt(il,l,n) = dxdt(il,l,n) + wrkx(il,l,n) * grav &
+                       * dsrdp_th(il,l) + sc(il,l,n) - ru(il,l,n)
       end do ! loop 645
       do l = msg + 1,ilev - 1
         do il = il1g,il2g
           dxdt(il,l,n) = dxdt(il,l,n) &
                          - (wrkx(il,l + 1,n) - wrkx(il,l,n) ) * grav &
-                         * dsr(il,l)/dp(il,l) + sc(il,l,n) - ru(il,l,n)
+                         * dsrdp_th(il,l) + sc(il,l,n) - ru(il,l,n)
         end do
       end do ! loop 650
     end if

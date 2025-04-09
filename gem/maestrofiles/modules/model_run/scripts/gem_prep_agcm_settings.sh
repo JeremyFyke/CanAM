@@ -46,6 +46,7 @@ rpy.nml_set -f gem_settings.nml freq_cfgs/isgg=${isgg}
 rpy.nml_set -f gem_settings.nml freq_cfgs/israd=${israd}
 rpy.nml_set -f gem_settings.nml freq_cfgs/isbeg=${isbeg}
 rpy.nml_set -f gem_settings.nml freq_cfgs/ishf=${ishf}
+rpy.nml_set -f gem_settings.nml freq_cfgs/isgg=${isgg}
 
 # Set phy_options over-rides
 rpy.nml_set -f gem_settings.nml phys_options/use_gem=${use_gem}

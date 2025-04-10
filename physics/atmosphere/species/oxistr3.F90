@@ -52,6 +52,7 @@ subroutine oxistr3(il1,     il2,     ilev,    ilg,     ntrac,   kchem,  &
   !
   integer, parameter :: neqp = 13
   integer, dimension(ilg) :: ichem !< Variable description\f$[units]\f$
+  real(kind=8), dimension(ilg,ilev,neqp) :: achpa !< Variable description\f$[units]\f$
   real, dimension(ilg,ilev) :: aresid !< Variable description\f$[units]\f$
   real, dimension(ilg,ilev) :: ogtso2 !< Variable description\f$[units]\f$
   real, dimension(ilg,ilev) :: agtso4 !< Variable description\f$[units]\f$
@@ -68,7 +69,6 @@ subroutine oxistr3(il1,     il2,     ilev,    ilg,     ntrac,   kchem,  &
   real, dimension(ilg,ilev) :: wrk1 !< Variable description\f$[units]\f$
   real, dimension(ilg,ilev) :: wrk2 !< Variable description\f$[units]\f$
   real, dimension(ilg,ilev) :: wrk3 !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev,neqp) :: achpa !< Variable description\f$[units]\f$
   real, dimension(ilg) :: af1v !< Variable description\f$[units]\f$
   real, dimension(ilg) :: af2v !< Variable description\f$[units]\f$
   real, dimension(ilg) :: amhv !< Variable description\f$[units]\f$
@@ -95,13 +95,13 @@ subroutine oxistr3(il1,     il2,     ilev,    ilg,     ntrac,   kchem,  &
   !==================================================================
   ! physical (adjustable) parameters
   !
-  real, parameter :: ycom3l = 1.e+03
+  real(kind=8), parameter :: ycom3l = 1.d+03
   real, parameter :: ymass  = 32.06e-03
   real, parameter :: ymolga = 28.84
   real, parameter :: yrhow  = 1.e+03
   integer, parameter :: ysub = 2
-  real*8, parameter :: amhmax = 1.e-01
-  real*8, parameter :: amhmin = 1.e-10
+  real(kind=8), parameter :: amhmax = 1.d-01
+  real(kind=8), parameter :: amhmin = 1.d-10
   !
   !==================================================================
   !
@@ -109,37 +109,37 @@ subroutine oxistr3(il1,     il2,     ilev,    ilg,     ntrac,   kchem,  &
   !
   !     * scalar promotion.
   !
-  real*8 :: amso3
-  real*8 :: amnh4
-  real*8 :: amno3
-  real*8 :: amso4
-  real*8 :: assmr
-  real*8 :: aconvf
-  real*8 :: amssso4
-  real*8 :: amsscl
-  real*8 :: amssant
-  real*8 :: amsscat
-  real*8 :: amcl
-  real*8 :: amhcl
-  real*8 :: agthcl
-  real*8 :: adelta
-  real*8 :: afoh
-  real*8 :: amh
-  real*8 :: atval
-  real*8 :: afnh4
-  real*8 :: afno3
-  real*8 :: afcl
-  real*8 :: afhso
-  real*8 :: afco3
-  real*8 :: atvo3
-  real*8 :: af1
-  real*8 :: afrah
-  real*8 :: af2
-  real*8 :: apara
-  real*8 :: aparb
-  real*8 :: aparc
-  real*8 :: apard
-  real*8 :: atvalx
+  real(kind=8) :: amso3
+  real(kind=8) :: amnh4
+  real(kind=8) :: amno3
+  real(kind=8) :: amso4
+  real(kind=8) :: assmr
+  real(kind=8) :: aconvf
+  real(kind=8) :: amssso4
+  real(kind=8) :: amsscl
+  real(kind=8) :: amssant
+  real(kind=8) :: amsscat
+  real(kind=8) :: amcl
+  real(kind=8) :: amhcl
+  real(kind=8) :: agthcl
+  real(kind=8) :: adelta
+  real(kind=8) :: afoh
+  real(kind=8) :: amh
+  real(kind=8) :: atval
+  real(kind=8) :: afnh4
+  real(kind=8) :: afno3
+  real(kind=8) :: afcl
+  real(kind=8) :: afhso
+  real(kind=8) :: afco3
+  real(kind=8) :: atvo3
+  real(kind=8) :: af1
+  real(kind=8) :: afrah
+  real(kind=8) :: af2
+  real(kind=8) :: apara
+  real(kind=8) :: aparb
+  real(kind=8) :: aparc
+  real(kind=8) :: apard
+  real(kind=8) :: atvalx
   !
   !-----------------------------------------------------------------------
   !

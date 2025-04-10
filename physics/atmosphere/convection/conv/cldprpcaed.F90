@@ -9,9 +9,8 @@
 !! @author Norm McFarlane, John Scinocca, Carsten Abraham
 !
 subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
-                   hmn,hsat,alpha,shat,ql, &
-                   euo,edo,dzo,duo,mdo,eps0o, &
-                   jb,lel,jt,mx,j0,jd,wrk, &
+                   hmn,hsat,alpha,shat,ql,euo,edo,dzo,duo,mdo,eps0o, &
+                   jb,lel,jt,mx,j0,jd,wrk,iseed, &
                    ilev,ilg,il1g,il2g,c0fac,msg, &
                    sdet,sdhat,qdet,qdhat,qld,qicd, &
                    sent,qent,wtail,tincrll,qincrll,lcl)
@@ -87,6 +86,7 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   real, intent(in), dimension(ilg)      :: wtail
   real, intent(in), dimension(ilg)      :: tincrll
   real, intent(in), dimension(ilg)      :: qincrll
+  integer, intent(in), dimension(ilg,4) :: iseed !< Random Number Generator Seed [dimensionless]\f$
 
   ! ###############################################################
   !
@@ -109,7 +109,6 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   real :: weight
   real :: zeps
   real :: r
-  real :: tinynum
   real :: epsrat
   real :: deltqs
   real :: afipterm
@@ -201,7 +200,6 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   real, dimension(ilg,ilev) :: qtot	 
   real, dimension(ilg,ilev) :: tincr	 
   real, dimension(ilg,ilev) :: qincr	 
-  real, dimension(ilg)      :: rnumb
   real, dimension(ilg,ilev) :: frmxfac	
   real, dimension(ilg,ilev) :: adens  
   real, dimension(ilg,ilev) :: hbuoy	 
@@ -258,6 +256,7 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   real, dimension(ilg,ilev) :: qdw
   real :: satpres
 
+  real(kind=8), dimension(ilg) :: rnumb
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -315,7 +314,6 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   vmasfc  = ap_deep_conv_vmasfc
   mudyn   = ap_deep_conv_mudyn
 
-
   ddragfc = 1.0
 !**
 
@@ -327,8 +325,11 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   weight = ap_weight
   satpres=25.
   fmax = 0.005
-  tinynum=tiny(r)
-  call random_number(rnumb)
+
+  ! Generate a random real number in [0, 1)
+  do il = 1, 30
+     call kissvec(iseed, rnumb, il1g, il2g, ilg)
+  end do
 
   !----------------------------------------------------------------------
   zeps = 1.e-33
@@ -746,7 +747,7 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
               dreff=log(1.+ratio*eps0(il))/dz(il, j)+dragfac
              end if
              wexfac=1.+befscal*dreff 
-             vvsqtst1= (vvsq(il,j+1)+befscal*buoyan(il, j))/wexfac  
+             vvsqtst1= max((vvsq(il,j+1)+befscal*buoyan(il, j))/wexfac,vvsqmin)
              vvfac=sqrt(vvsqtst1/vvsq(il,j+1))
              dfafc=vvfac*rhorat(il,j)/rhorat(il,j+1) 
              wfac1=(dfafc)**mudyn
@@ -755,7 +756,7 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
              dreff=log(1.+0.5*ratio*eps0(il)*(1.+fafcn))/dz(il, j)&
                      +dragfac-mudyn/hdens
              wexfac=1.+befscaldy*dreff 
-             vvsqtst2=(vvsq(il,j+1)+befscaldy*buoyan(il, j))/wexfac
+             vvsqtst2=max((vvsq(il,j+1)+befscaldy*buoyan(il, j))/wexfac,vvsqmin)
              vvsqtst=min(vvsqtst1,vvsqtst2)
              vvfac=sqrt(vvsqtst/vvsq(il,j+1))
              dfafc=vvfac*rhorat(il,j)/rhorat(il,j+1) 
@@ -1017,9 +1018,8 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
      fact(il)=0.
      if(jt(il) < j0(il) .and. jlcl(il) > j0(il)+1) then
         jd(il)=jlcl(il)      
-        ! Generate a random real number in [0, 1)
-        CALL random_number(rand_real)
         ! Scale and convert to integer in [j0(il), jlcl(il)]
+        rand_real = real(rnumb(il), kind =4)
         jd(il) = j0(il) + int(rand_real * (jlcl(il) - j0(il) + 1)) 
         if(jd(il) < jb(il)-1) then
           fact(il)=1.

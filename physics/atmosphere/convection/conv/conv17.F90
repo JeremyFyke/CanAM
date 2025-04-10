@@ -14,7 +14,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
                    wdsdrow, wdsarow, wdscrow, wdsbrow, wdsorow, wdssrow, &
                    cbmf, cqfxrow, chfxrow, sclf, scdn, slwc, cvmcrow,    &
                    smcrow, dmcurow, dmcdrow, cinhrol, caperol, bcsrol,   &
-                   tcsrol, cscbrol, cdcbrol, dmcrol,                     &
+                   tcsrol, cscbrol, cdcbrol, dmcrol, rseedrow,           &
                    ttpm, ttpc, qtpm, qtpc, xtpm, xtpc,                   &
                    ilev, ilevm, ilg, il1, il2,                           &
                    delt, ztmst, jlat, kount, lsvchem, lsvconv,           &
@@ -252,6 +252,8 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real, intent(in)  , dimension(ilg)                :: phis    !< surface geopotential \f$[m2/sec2]\f$
   real, intent(out) , dimension(ilg)                :: capex   !< convective available potential energy \f$[J/kg]\f$
 
+  real, intent(in)     , dimension(ilg,4)           :: rseedrow !< Random Number Generator Seed [dimensionless]\f$
+
   ! Fields required for wet deposition of gas-phase chemical species:
   real, intent(out)    , dimension(ilg,nwflx)       :: wflxrow
   !
@@ -357,6 +359,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   integer :: io3
   integer :: iu
   integer :: iv
+  integer :: jk
   integer :: jno
   integer :: jyes
   integer :: k
@@ -563,6 +566,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   integer,dimension(ilg)             :: lptmp
   integer,dimension(ilg)             :: ishall
   integer,dimension(ilg)             :: lpbl
+  integer,dimension(ilg,4)           :: iseed
   !     * statement function to calculate saturation vapour pressure
   !     * over water.
   real :: esw
@@ -669,6 +673,9 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
         wddbrow = 0.0
         wddorow = 0.0
         wddsrow = 0.0
+
+        phsrow = 0.0
+        phdrow = 0.0
      end if
   end if
 
@@ -880,22 +887,23 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     !
     do l = 1,ilev
       do k = 1,lengath
-        dp   (k,l) = 0.01 * pressg(ideep(k)) * del(ideep(k),l)
-        qg   (k,l) = q   (ideep(k),l)
-        tg   (k,l) = t   (ideep(k),l)
-        pg   (k,l) = p   (ideep(k),l)
-        pfg  (k,l) = pf  (ideep(k),l)
-        pstag(k,l) = psta(ideep(k),l)
-        pfstag(k,l)= pfsta(ideep(k),l)
-        zg   (k,l) = z   (ideep(k),l)
-        sg   (k,l) = s   (ideep(k),l)
-        tpg  (k,l) = tp  (ideep(k),l)
-        zfg  (k,l) = zf  (ideep(k),l)
-        qstpg(k,l) = qstp(ideep(k),l)
-        ug   (k,l) = u   (ideep(k),l)
-        vg   (k,l) = v   (ideep(k),l)
-        dsrg (k,l) = dsr (ideep(k),l)
-        qhg  (k,l) = qh  (ideep(k),l)
+        jk = ideep(k)
+        dp   (k,l) = 0.01 * pressg(jk) * del(jk,l)
+        qg   (k,l) = q   (jk,l)
+        tg   (k,l) = t   (jk,l)
+        pg   (k,l) = p   (jk,l)
+        pfg  (k,l) = pf  (jk,l)
+        pstag(k,l) = psta(jk,l)
+        pfstag(k,l)= pfsta(jk,l)
+        zg   (k,l) = z   (jk,l)
+        sg   (k,l) = s   (jk,l)
+        tpg  (k,l) = tp  (jk,l)
+        zfg  (k,l) = zf  (jk,l)
+        qstpg(k,l) = qstp(jk,l)
+        ug   (k,l) = u   (jk,l)
+        vg   (k,l) = v   (jk,l)
+        dsrg (k,l) = dsr (jk,l)
+        qhg  (k,l) = qh  (jk,l)
       end do
     end do ! loop 155
     !
@@ -908,19 +916,20 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     end do ! loop 158
     !
     do k = 1,lengath
-      pressgg(k) = pressg(ideep(k))
-      capeg  (k) = cape  (ideep(k))
-      lclg   (k) = lcl   (ideep(k))
-      lelg   (k) = lel   (ideep(k))
-      long   (k) = lon   (ideep(k))
-      maxg   (k) = maxi  (ideep(k))
-      tlg    (k) = tl    (ideep(k))
-      mb     (k) = cbmf  (ideep(k))
-      rs     (k) = rscal  (ideep(k))
-      mscbg  (k) = mscb  (ideep(k))
-      wtailg (k) = wtail (ideep(k)) 
-      tincrllg (k) = tincrll (ideep(k))
-      qincrllg (k) = qincrll (ideep(k)) 
+      jk = ideep(k)
+      pressgg(k) = pressg(jk)
+      capeg  (k) = cape  (jk)
+      lclg   (k) = lcl   (jk)
+      lelg   (k) = lel   (jk)
+      long   (k) = lon   (jk)
+      maxg   (k) = maxi  (jk)
+      tlg    (k) = tl    (jk)
+      mb     (k) = cbmf  (jk)
+      rs     (k) = rscal  (jk)
+      mscbg  (k) = mscb  (jk)
+      wtailg (k) = wtail (jk)
+      tincrllg (k) = tincrll (jk)
+      qincrllg (k) = qincrll (jk)
      
     end do ! loop 160
     !
@@ -974,10 +983,13 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     !     * obtain cloud properties.
     !
     if (trim(scheme_deep_conv) == "AED" ) then
-        call cldprpcaed(qg,tg,pg,zg,sg,mu,eu,du,md,ed,sd,qd,mc,qu,su,zfg,qs, &
-                       hmn,hsat,alpha,shat,ql, &
-                       euo,edo,dzo,duo,mdo,eps0, &
-                       maxg,lelg,jt,maxg,j0,jd,wrk, &
+       do k = 1,lengath
+         jk = ideep(k)
+         iseed(k, :) = nint(rseedrow(jk, :))
+       end do
+       call cldprpcaed(qg,tg,pg,zg,sg,mu,eu,du,md,ed,sd,qd,mc,qu,su,zfg,qs, &
+                       hmn,hsat,alpha,shat,ql,euo,edo,dzo,duo,mdo,eps0, &
+                       maxg,lelg,jt,maxg,j0,jd,wrk,iseed, &
                        ilev,ilg,1,lengath,c0fac,msg, &
                        sdet,sdhat,qdet,qdhat,qld,qicd, &
                        sent,qent,wtailg,tincrllg,qincrllg,lclg)
@@ -1028,14 +1040,26 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     !     * no deep is done for pathological :: case where the lifting
     !     * condensation level is at or above the minimum of hsat.
     !
-    do l = msg + 2,ilev
-      do k = 1,lengath
-        if (mu(k,l) > 0. .and. mb(k) > 0.) then
-          mbmax(k) = min( mb(k) , dp(k,l)/(ztmst * mu(k,l) * dsrg(k,l)) )
-          mb(k) = mbmax(k)
-        end if
+    if (trim(scheme_deep_conv) == "AED") then
+      do l = msg + 2,ilev
+        do k = 1,lengath
+          if (mu(k,l) > 0. .and. mb(k) > 0.) then
+            mbmax(k) = min( mb(k) , dp(k,l)/(ztmst * mu(k,l) * dsrg(k,l)) )
+            rs(k) = rs(k)*(mbmax(k)/mb(k))**pwr
+            mb(k) = mbmax(k)
+          end if
+        end do
       end do
-    end do ! loop 190
+    else
+      do l = msg + 2,ilev
+        do k = 1,lengath
+          if (mu(k,l) > 0. .and. mb(k) > 0.) then
+            mbmax(k) = min( mb(k) , dp(k,l)/(ztmst * mu(k,l) * dsrg(k,l)) )
+            mb(k) = mbmax(k)
+          end if
+        end do
+      end do
+    end if
     !
     !     * further restrictions on mb.
     !
@@ -1141,9 +1165,10 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     !
     do k = 1,lengath
       if (mb(k) > 0. ) then
-        cdcbrol(ideep(k)) = 1.0
-        bcdrol(ideep(k)) = 100. * pfg(k,lclg(k))
-        tcdrol(ideep(k)) = 100. * pfg(k,jt(k))
+        jk = ideep(k)
+        cdcbrol(jk) = 1.0
+        bcdrol(jk) = 100. * pfg(k,lclg(k))
+        tcdrol(jk) = 100. * pfg(k,jt(k))
       end if
     end do ! k
     !
@@ -1156,24 +1181,20 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     aconv = 32.06/28.84
     do l = 1,ilev
       do k = 1,lengath
+        jk = ideep(k)
         xga(k,l,iu) = ug(k,l)
         xga(k,l,iv) = vg(k,l)
-        xga(k,l,inh3) = aconv * (nh3row(ideep(k),l) + nh4row(ideep(k),l))
-        xga(k,l,ihno3) = aconv * hno3row(ideep(k),l)
-        xga(k,l,io3) = aconv * o3row(ideep(k),l)
-        xga(k,l,ico2) = aconv * co2row(ideep(k),l)
+        xga(k,l,inh3) = aconv * (nh3row(jk,l) + nh4row(jk,l))
+        xga(k,l,ihno3) = aconv * hno3row(jk,l)
+        xga(k,l,io3) = aconv * o3row(jk,l)
+        xga(k,l,ico2) = aconv * co2row(jk,l)
       end do
     end do ! loop 350
     !
     !       * determine updraft and downdraft properties for components
     !       * of sulphur cycle.
     !
-    do n = 1,ntrac
-      do k = 1,lengath
-        sumdx(k,n) = 0.
-      end do
-    end do ! loop 360
-    call contra9 (xg,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
+    call contra9 (xg,xu,xd,dxdt,dudt,dvdt,xga,cldcv,wrk, &
                   ideep,duo,euo,edo,mu,md,mdo,ql,qg,tg,pg,pfg,dzo, &
                   dp,pressgg,mb,eps0,maxg,jt,maxg,jd, &
                   xsrc,xsnk,phdrow,dsrg,ntrac, &
@@ -1193,22 +1214,24 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     end if
     do l = msg + 1,ilev
       do k = 1,lengath
-        u(ideep(k),l) = u(ideep(k),l) + ztmst * dudt(k,l)
-        v(ideep(k),l) = v(ideep(k),l) + ztmst * dvdt(k,l)
-        utg(ideep(k),l) = utg(ideep(k),l) + dudt(k,l)
-        vtg(ideep(k),l) = vtg(ideep(k),l) + dvdt(k,l)
-        clcvrow(ideep(k),l) = cldcv (k,l)
-        cvmcrow(ideep(k),l) = ap_deep_conv_scale_cvmc * mc    (k,l) * 100./grav
-        zxql   (ideep(k),l) = ql    (k,l)
-        dqldt  (ideep(k),l) = dqldtg(k,l)
+        jk = ideep(k)
+        u(jk,l) = u(jk,l) + ztmst * dudt(k,l)
+        v(jk,l) = v(jk,l) + ztmst * dvdt(k,l)
+        utg(jk,l) = utg(jk,l) + dudt(k,l)
+        vtg(jk,l) = vtg(jk,l) + dvdt(k,l)
+        clcvrow(jk,l) = cldcv (k,l)
+        cvmcrow(jk,l) = ap_deep_conv_scale_cvmc * mc    (k,l) * 100./grav
+        zxql   (jk,l) = ql    (k,l)
+        dqldt  (jk,l) = dqldtg(k,l)
       end do
     end do ! loop 450
     !
     do k = 1,lengath
-      tcv (ideep(k)) = float(jt(k))
-      cbmf(ideep(k)) = mb(k)
-      rscal(ideep(k)) = rs(k)
-      mscb(ideep(k)) = mscbg(k)      
+      jk = ideep(k)
+      tcv (jk) = float(jt(k))
+      cbmf(jk) = mb(k)
+      rscal(jk) = rs(k)
+      mscb(jk) = mscbg(k)
 
     end do ! loop 470
     !
@@ -1216,11 +1239,12 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     !
     do l = msg + 1,ilev
       do k = 1,lengath
-        mct  (ideep(k),l) = 100. * mu(k,l)
-        dsfdt(ideep(k),l) = dsfdt(ideep(k),l) + dsdt(k,l)
-        dqfdt(ideep(k),l) = dqfdt(ideep(k),l) + dqdt(k,l)
-        qtpc(ideep(k),l) = dqdt(k,l)
-        ttpc(ideep(k),l) = dsdt(k,l)
+        jk = ideep(k)
+        mct  (jk,l) = 100. * mu(k,l)
+        dsfdt(jk,l) = dsfdt(jk,l) + dsdt(k,l)
+        dqfdt(jk,l) = dqfdt(jk,l) + dqdt(k,l)
+        qtpc(jk,l) = dqdt(k,l)
+        ttpc(jk,l) = dsdt(k,l)
       end do
     end do ! loop 480
     !
@@ -1249,9 +1273,10 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
       if (modl_tracers(n)%phs > 0) then
         do l = msg + 1,ilev
           do k = 1,lengath
-            dxfdt(ideep(k),l,n) = dxfdt(ideep(k),l,n) + dxdt(k,l,n)
+            jk = ideep(k)
+            dxfdt(jk,l,n) = dxfdt(jk,l,n) + dxdt(k,l,n)
             if (ifizcon /= 0) then
-              xtpc(ideep(k),l,n) = dxdt(k,l,n)
+              xtpc(jk,l,n) = dxdt(k,l,n)
             end if
           end do
         end do ! loop 483
@@ -1260,11 +1285,9 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     !
     !     * diagnose residual source/sink terms.
     !
+    sumdx(1:lengath, :) = 0.
     do n = 1,ntrac
       if (modl_tracers(n)%phs > 0) then
-        do k = 1,lengath
-          sumdx(k,n) = 0.
-        end do ! loop 486
         !
         do l = msg + 1,ilev
           do k = 1,lengath
@@ -1399,14 +1422,14 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
         do il = 1,ilgg
           dsdtmin = - (afs * (t(ishall(il),l) &
                     + dsfdt(ishall(il),l) * ztmst))/ztmst
-          if (dsdt(il,l) < dsdtmin) then
+          if (dsdt(il,l) < dsdtmin .and. dsdt(il,l) /= 0.0) then
             acort = - (afs * (t(ishall(il),l) &
                     + dsfdt(ishall(il),l) * ztmst))/(dsdt(il,l) * ztmst)
             acor(il) = max(min(acor(il),acort),zero)
           end if
           dqdtmin = - (afs * (q(ishall(il),l) &
                     + dqfdt(ishall(il),l) * ztmst))/ztmst
-          if (dqdt(il,l) < dqdtmin) then
+          if (dqdt(il,l) < dqdtmin .and. dqdt(il,l) /= 0.0) then
             acort = - (afs * (q(ishall(il),l) &
                     + dqfdt(ishall(il),l) * ztmst))/(dqdt(il,l) * ztmst)
             acor(il) = max(min(acor(il),acort),zero)
@@ -1458,26 +1481,20 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
       !       * update tracers tendencies.
       !
       do n = 1,ntrac
+        sumdx(1:ilgg,n) = 0.
         if (modl_tracers(n)%phs > 0) then
           do l = msg + 1,ilev
-            do il = 1,ilgg
-              dxfdt(ishall(il),l,n) = dxfdt(ishall(il),l,n) &
-                                      + dxdt(il,l,n) * acorx(il,n)
+            do k = 1,ilgg
+              dxfdt(ishall(k),l,n) = dxfdt(ishall(k),l,n) &
+                                      + dxdt(k,l,n) * acorx(k,n)
+
+              sumdx(k,n) = sumdx(k,n) + dxdt(k,l,n) * acorx(k,n) &
+                         * del(ishall(k),l) * pressg(ishall(k))/grav &
+                         /dsr(ishall(k),l)
             end do
           end do ! loop 538
         end if
       end do ! loop 540
-      !
-      sumdx(1:ilgg,:) = 0.
-      do n = 1,ntrac
-        do l = msg + 1,ilev
-          do k = 1,ilgg
-            sumdx(k,n) = sumdx(k,n) + dxdt(k,l,n) * acorx(k,n) &
-                         * del(ishall(k),l) * pressg(ishall(k))/grav &
-                         /dsr(ishall(k),l)
-          end do
-        end do
-      end do ! loop 546
       !
       xsrc1(1:ilgg,:) = 0.
       xsrc2(1:ilgg,:) = 0.

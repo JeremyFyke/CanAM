@@ -60,6 +60,9 @@ real :: ap_deep_conv_mfref      ! Reference mass flux for a deep convective cell
 real :: ap_deep_conv_depmin     ! Minimal deep convective cloud height in order to initiate the deep convection code (closur10aed.F90)
 real :: ap_deep_conv_scale_cvmc ! Scaling factor to scale the contribution of deep convection to the variance of statistical cloud scheme (conv17.F90)
 real :: ap_deep_conv_mudyn      ! dynamical entrainment scaling in updraft (cldprpcaed.F90) 
+real :: ap_deep_conv_wmin       ! Minimum wind speed for vertical velocity in convective updraft
+real :: ap_deep_conv_lambw
+real :: ap_shallow_conv_vmasfc
   
 ! Gravity wave drag 
 real :: ap_gwd_fcrit      ! critical inverse Froude number (gwdfl17) \f$[unitless]\f$                                 
@@ -131,7 +134,10 @@ namelist /adjustable_parm/ ap_uicefac,              &
                            ap_deep_conv_mfref,      &
                            ap_deep_conv_depmin,     &
                            ap_deep_conv_scale_cvmc, &    
-                           ap_deep_conv_mudyn,      &    
+                           ap_deep_conv_mudyn,      &
+                           ap_deep_conv_lambw,      &
+                           ap_deep_conv_wmin,       &
+                           ap_shallow_conv_vmasfc,  &    
                            ap_vrtdf_rkxmin,         &
                            ap_vrtdf_rkmn,           &
                            ap_vrtdf_rkhmin,         &

@@ -3,6 +3,8 @@
 !!
 !! @author
 !
+! * Apr/2024 - K. Dube   Added new variables for gas-phase chemistry input
+!
 module em_scenarios_defs
 
    implicit none
@@ -70,6 +72,17 @@ module em_scenarios_defs
    real*8 :: ghg_co2_scn_offset, ghg_ch4_scn_offset, ghg_n2o_scn_offset
    real*8 :: ghg_f11_scn_offset, ghg_f12_scn_offset, ghg_f113_scn_offset, ghg_f114_scn_offset
 
+   !--- Flags to indicate how emissions of Ozone Depleting Substances (ODS) are
+   !    to be interpolated if gas_chem=TRUE
+   !--- ods_mode = -1       continuously update emission from ODS timeseries
+   !---              = YYYYMMDD use the emission for date YYYYMMDD
+   !---              = -12      use the first year in the ODS time series for a repeating annual cycle
+   !---              = 0        use a default value corresponding to the year 2000, set in gaschem_tracers_init
+   integer :: ods_mode
+   !--- A year offset that is added to each ODS time array
+   real*8 :: ods_offset
+
+
    integer, parameter :: num_em_aero = 3 ! Maximum number of emission scenarios that could be set.
    integer :: irefyra(num_em_aero)       ! Reference years to be used in aerosol emission
                                          ! scenario (if zero, AEROCOMM used).
@@ -95,10 +108,10 @@ module em_scenarios_defs
                                vtau_scn_mode, vtaufile_type, vtau_offset_year,       &
                                ghg_co2_scn_mode, ghg_ch4_scn_mode, ghg_n2o_scn_mode, &
                                ghg_f11_scn_mode, ghg_f12_scn_mode, ghg_f113_scn_mode,&
-                               ghg_f114_scn_mode, &
+                               ghg_f114_scn_mode, ods_mode, &
                                ghg_co2_scn_offset, ghg_ch4_scn_offset, ghg_n2o_scn_offset, &
                                ghg_f11_scn_offset, ghg_f12_scn_offset, ghg_f113_scn_offset,&
-                               ghg_f114_scn_offset
+                               ghg_f114_scn_offset, ods_offset
 
 end module em_scenarios_defs
 !> \file

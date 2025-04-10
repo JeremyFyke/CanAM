@@ -1,7 +1,6 @@
 subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
                           thliq,   wiltsm,  fieldsm,     vmod, &
-                          lightng,  fcancmx, litrmass, &
-                          rmatctem, pftareab, &
+                          lightng, fcancmx,  litrmass, rmatctem, pftareab, &
                           il1,      il2,       ig,      icc, &
                           ilg,     sort, nol2pfts,       ic, &
                           grclarea,    thice,   popdin, lucemcom, &
@@ -12,7 +11,7 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
                           blcaemls, ltrcemls, burnfrac, probfire, &
                           emit_co2, emit_co,  emit_ch4, emit_nmhc, &
                           emit_h2,  emit_nox, emit_n2o, emit_pm25, &
-                          emit_tpm, emit_tc,  emit_oc,  emit_bc)
+                          emit_tpm, emit_tc, emit_bc, emit_oc, emit_so2)
 
   !    b ------------------outputs above this line ----------------------
   !
@@ -125,10 +124,11 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
 
 
   !
+
   implicit none
   !
   integer, intent(in)    :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in)    :: icc !<
+  integer, intent(in)    :: icc   !< no. of ctem plant function types, currently 9\f$[unitless]\f$
   integer, intent(in)    :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in)    :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer    :: i !<
@@ -149,7 +149,7 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
   integer, intent(in)       :: sort(icc) !<
   integer, intent(in)       :: nol2pfts(ic) !<
 
-  logical, intent(in) :: dofire !<
+  logical, intent(in) :: dofire !< boolean, if true allow fire, if false no fire.\f$[unitless]\f$
   !
   real, intent(in)  :: stemmass(ilg,icc) !<
   real, intent(in)  :: rootmass(ilg,icc) !<
@@ -160,20 +160,20 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
   real, intent(in)  :: fieldsm(ilg,ig) !<
   real, intent(in)  :: vmod(ilg) !<
   real, intent(in)  :: fcancmx(ilg,icc) !<
-  real, intent(in)  :: lightng(ilg) !<
+  real, intent(in)  :: lightng(ilg) !< total (actually c-to-g fraction) lightning from climatology \f$[flashes/(km^2.year)]\f$ 
   real, intent(in)  :: litrmass(ilg,icc+1) !<
   real  :: prbfrhuc(ilg) !<
   real  :: extnprob(ilg) !<
-  real, intent(in)  :: pftareab(ilg,icc) !<
+  real, intent(in)  :: pftareab(ilg,icc) !< areas of different pfts in a grid cell, before fire f$[km^2]\f$
   real, intent(in)  :: rmatctem(ilg,icc,ig) !<
   real, intent(in)  :: thice(ilg,ig) !<
   real, intent(in)  :: popdin(ilg) !<
   real, intent(in)  :: lucemcom(ilg) !<
+  
   !
   real, intent(inout)  :: stemltdt(ilg,icc) !<
   real, intent(inout)  :: rootltdt(ilg,icc) !<
   real, intent(inout)  :: glfltrdt(ilg,icc) !<
-  real  :: burnarea(ilg) !<
   real, intent(inout)  :: pftareaa(ilg,icc) !<
   real, intent(inout)  :: glcaemls(ilg,icc) !<
   real, intent(inout)  :: rtcaemls(ilg,icc) !<
@@ -181,19 +181,20 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
   real, intent(inout)  :: ltrcemls(ilg,icc) !<
   real, intent(inout)  :: blfltrdt(ilg,icc) !<
   real, intent(inout)  :: blcaemls(ilg,icc) !<
-  real, intent(inout)  :: burnfrac(ilg) !<
-  real, intent(inout)  :: emit_co2(ilg) !<
-  real, intent(inout)  :: emit_co(ilg) !<
-  real, intent(inout)  :: emit_ch4(ilg) !<
-  real, intent(inout)  :: emit_nmhc(ilg) !<
-  real, intent(inout)  :: emit_h2(ilg) !<
-  real, intent(inout)  :: emit_nox(ilg) !<
-  real, intent(inout)  :: emit_n2o(ilg) !<
-  real, intent(inout)  :: emit_pm25(ilg) !<
-  real, intent(inout)  :: emit_tpm(ilg) !<
-  real, intent(inout)  :: emit_tc(ilg) !<
-  real, intent(inout)  :: emit_oc(ilg) !<
-  real, intent(inout)  :: emit_bc(ilg) !<
+  real, intent(out)  :: burnfrac(ilg)  !<
+  real, intent(out)  :: emit_co2(ilg)  !<
+  real, intent(out)  :: emit_co(ilg)   !<
+  real, intent(out)  :: emit_ch4(ilg)  !<
+  real, intent(out)  :: emit_nmhc(ilg) !<
+  real, intent(out)  :: emit_h2(ilg)   !<
+  real, intent(out)  :: emit_nox(ilg)  !<
+  real, intent(out)  :: emit_n2o(ilg)  !<
+  real, intent(out)  :: emit_pm25(ilg) !<
+  real, intent(out)  :: emit_tpm(ilg)  !<
+  real, intent(out)  :: emit_tc(ilg)   !<
+  real, intent(out)  :: emit_bc(ilg)   !< fire emissions of BC \f$[g]\f$
+  real, intent(out)  :: emit_oc(ilg)   !< fire emissions of OC \f$[g]\f$
+  real, intent(out)  :: emit_so2(ilg)  !< fire emissions of SO2 \f$[g]\f$
   !
   real        :: bmasthrs(2) !<
   real        :: zero !<
@@ -223,8 +224,11 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
   real        :: emif_pm25(kk) !<
   real        :: emif_tpm(kk) !<
   real        :: emif_tc(kk) !<
-  real        :: emif_oc(kk) !<
   real        :: emif_bc(kk) !<
+  real        :: emif_oc(kk) !<
+  real        :: emif_so2(kk) !<
+  real        :: burnarea(ilg)  !< total area burned due to fire\f$[km^2]\f$
+
   !
   real   :: biomass(ilg,icc) !<
   real   :: bterm(ilg) !<
@@ -253,12 +257,12 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
   real   :: lbratio(ilg) !<
   real   :: arbn1day(ilg) !<
   real   :: areamult(ilg) !<
-  real   :: burnveg(ilg,icc) !<
+  real   :: burnveg(ilg,icc) !< burn area for each pft \f$[km2]\f$
   real   :: vegarea(ilg) !<
   real, intent(in)   :: grclarea(ilg) !<
   real   :: reparea !<
-  real   :: tot_emit !<
-  real   :: tot_emit_dom !<
+  real   :: tot_emit !< sum of all pools to be converted to emissions/aerosols \f$[g c/m2]\f$
+  real   :: tot_emit_dom(ilg) !< tot_emit of dry organic matter \f$[kg dom / m2]\f$
 
   real          :: hb_interm !<
   real          :: hbratio(ilg) !<
@@ -444,6 +448,13 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
                8.3, 3.4, 0.0, &
                8.3, 3.4, 0.0/
 
+  !     pft-specific emission factors for bc
+  !     (black carbon)
+  data emif_bc/ 0.56, 0.56, 0.00, &
+               0.56, 0.56, 0.47, &
+               0.56, 0.47, 0.00, &
+               0.56, 0.47, 0.00/
+
   !     pft-specific emission factors for oc
   !     (organic carbon)
   data emif_oc/ 9.1, 9.1, 0.0, &
@@ -451,12 +462,15 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
                9.1, 3.2, 0.0, &
                9.1, 3.2, 0.0/
 
-  !     pft-specific emission factors for bc
-  !     (black carbon)
-  data emif_bc/ 0.56, 0.56, 0.00, &
-               0.56, 0.56, 0.47, &
-               0.56, 0.47, 0.00, &
-               0.56, 0.47, 0.00/
+  !     pft-specific emission factors for so2
+  !     (sulfur dioxide) using Andreae 2019 values: 
+  !     sav=0.47, trop=0.77, temf=0.70, borf=0.75
+  !     approximating extrop = (temf+borf)/2
+  data emif_so2/ 0.72, 0.72, 0.0, &
+                 0.75, 0.72, 0.47, &
+                 0.72, 0.47, 0.0, &
+                 0.72, 0.47, 0.0/
+
 
   !     conversion factor from carbon to dry organic matter
   !     value is from li et al. 2012 biogeosci
@@ -516,7 +530,7 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
     lterm(i)=0.0            ! lightning fire probability term
     probfire(i)=0.0         ! probability of fire
     fire(i)=0               ! fire, 1 means yes, 0 means no
-    burnarea(i)=0.0         ! total area burned due to fire
+    burnarea(i)=0.0         ! total area burned due to fire (km^2)
     burnfrac(i)=0.0         ! total areal :: fraction burned due to fire
     betmsprd(i)=0.0         ! beta moisture for calculating fire spread rate
     smfunc(i)=0.0           ! soil moisture function used for fire spread rate
@@ -527,8 +541,9 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
     arbn1day(i)=0.0         ! area burned in 1 day, km^2
     areamult(i)=0.0         ! multiplier to find area burned
     vegarea(i)=0.0          ! total vegetated area in a grid cell
-
-    emit_co2(i) = 0.0
+    tot_emit_dom(i)=0.0     ! total emissions of dry organic matter [kg/m^2]
+    
+    emit_co2(i) = 0.0       ! fire emissions for each species
     emit_co(i) = 0.0
     emit_ch4(i) = 0.0
     emit_nmhc(i) = 0.0
@@ -538,8 +553,9 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
     emit_pm25(i) = 0.0
     emit_tpm(i) = 0.0
     emit_tc(i) = 0.0
-    emit_oc(i) = 0.0
     emit_bc(i) = 0.0
+    emit_oc(i) = 0.0
+    emit_so2(i) = 0.0
 
   end do ! loop 180
 
@@ -684,11 +700,13 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
     !     few lightning flashes.
     !
     do i = il1, il2
-      c2glgtng(i)=0.25*lightng(i)
+      
+      !use climatological lightning
+      c2glgtng(i)=lightng(i)    ! [CW] removed the 0.25* factor b/c the input file has been pre-processed to be c-to-g
+      
       if (c2glgtng(i)<=lwrlthrs) then
         betalght(i)=0.0
-      else if (c2glgtng(i)>lwrlthrs.and. &
-    c2glgtng(i)<hgrlthrs) then
+      else if (c2glgtng(i)>lwrlthrs.and. c2glgtng(i)<hgrlthrs) then
         betalght(i)=(c2glgtng(i)-lwrlthrs)/(hgrlthrs-lwrlthrs)
       else if (c2glgtng(i)>=hgrlthrs) then
         betalght(i)=1.0
@@ -934,43 +952,48 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
             !          to g c m-2 (day-1) before adding to tot_emit
             tot_emit = tot_emit + (lucemcom(i) / 963.62 * 1000.0)
 
-            !          convert burnt plant matter from carbon to dry organic matter using
+            !          convert burnt plant matter from carbon to dry organic matter (dom) using
             !          a conversion factor, assume all parts of the plant has the same
             !          ratio of carbon to dry organic matter. units: kg dom / m2
-            tot_emit_dom = tot_emit / c2dom
+            tot_emit_dom(i) = tot_emit / c2dom
 
             !          convert the dom to emissions/aerosols using emissions factors
             !          units: g compound / m2
 
             emit_co2(i) = emit_co2(i) + emif_co2(j) * &
-                          tot_emit_dom * fcancmx(i,j)
+                          tot_emit_dom(i) * fcancmx(i,j)
             emit_co(i) = emit_co(i) + emif_co(j) * &
-                          tot_emit_dom * fcancmx(i,j)
+                          tot_emit_dom(i) * fcancmx(i,j)
             emit_ch4(i) = emit_ch4(i) + emif_ch4(j) * &
-                          tot_emit_dom * fcancmx(i,j)
+                          tot_emit_dom(i) * fcancmx(i,j)
             emit_nmhc(i) = emit_nmhc(i) + emif_nmhc(j) * &
-                            tot_emit_dom * fcancmx(i,j)
+                            tot_emit_dom(i) * fcancmx(i,j)
             emit_h2(i) = emit_h2(i) + emif_h2(j) * &
-                          tot_emit_dom * fcancmx(i,j)
+                          tot_emit_dom(i) * fcancmx(i,j)
             emit_nox(i) = emit_nox(i) + emif_nox(j) * &
-                          tot_emit_dom * fcancmx(i,j)
+                          tot_emit_dom(i) * fcancmx(i,j)
             emit_n2o(i) = emit_n2o(i) + emif_n2o(j) * &
-                          tot_emit_dom * fcancmx(i,j)
+                          tot_emit_dom(i) * fcancmx(i,j)
             emit_pm25(i) = emit_pm25(i) + emif_pm25(j) * &
-                            tot_emit_dom * fcancmx(i,j)
+                            tot_emit_dom(i) * fcancmx(i,j)
             emit_tpm(i) = emit_tpm(i) + emif_tpm(j) * &
-                          tot_emit_dom * fcancmx(i,j)
+                          tot_emit_dom(i) * fcancmx(i,j)
             emit_tc(i) = emit_tc(i) + emif_tc(j) * &
-                          tot_emit_dom * fcancmx(i,j)
-            emit_oc(i) = emit_oc(i) + emif_oc(j) * &
-                          tot_emit_dom * fcancmx(i,j)
+                          tot_emit_dom(i) * fcancmx(i,j)
             emit_bc(i) = emit_bc(i) + emif_bc(j) * &
-                          tot_emit_dom * fcancmx(i,j)
+                          tot_emit_dom(i) * fcancmx(i,j)
+            emit_oc(i) = emit_oc(i) + emif_oc(j) * &
+                          tot_emit_dom(i) * fcancmx(i,j)
+            emit_so2(i) = emit_so2(i) + emif_so2(j) * &
+                          tot_emit_dom(i) * fcancmx(i,j)
+			
           end if
           !
         end if
       end do ! loop 530
     end do ! loop 520
+    
+    
   end if ! dofire
   return
 end

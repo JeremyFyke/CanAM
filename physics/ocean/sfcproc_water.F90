@@ -210,6 +210,7 @@
   real, dimension(ilgm) :: snowgat !<
   real, dimension(ilgm) :: vmodsogat !<
   real, dimension(ilgm) :: wcapgat !<
+  real, dimension(ilg)  :: sic_area_dens
   !
   !***********************************************************************
   !     * water/ice component.
@@ -230,13 +231,14 @@
   !       * reset gtrot over seaice if ice has formed.
   !       * set gtrot to gtfsw over "LEADS".
   !       * redefine farerot to account for possibly changed sicnrow.
-  !       * define local gcrot.
+  !       * define local gcrot and sic_area_dens.
   !
   gcrot = -999.0
+  sic_area_dens(il1:il2) = pa%sicrow(il1:il2)
   do il=il1,il2
-    if (pa%sicnrow(il) > sicn_crt .and. pa%sicrow(il) == 0.) then
+    if (pa%sicnrow(il) > sicn_crt .and. sic_area_dens(il) == 0.) then
        write(6, *) '0inconsistent sea-ice: il, sicnrow, sicrow = ', &
-                   il, pa%sicnrow(il), pa%sicrow(il)
+                   il, pa%sicnrow(il), sic_area_dens(il)
     end if
     !
     if (fwatrow(il) == 0.) then
@@ -290,11 +292,11 @@
     !         * of boundary-layer forcing, for sicn less than the old
     !         * minimum value of 0.15.
     !
-    if (pa%sicnrow(il) > 0. .and. pa%sicrow(il) == 0.) then
+    if (pa%sicnrow(il) > 0. .and. sic_area_dens(il) == 0.) then
       if (pa%sicnrow(il) > 0.15) then
         call xit('SFCPROC_WATER', -1)
       else
-        pa%sicrow(il) = 300. * pa%sicnrow(il)
+        sic_area_dens(il) = 300. * pa%sicnrow(il)
       end if
     end if
     !
@@ -387,7 +389,7 @@
     do k=1,nmw
       iw = iwmos(k)
       if (gcgat(k) == 1.) then
-        sicgat   (k)=pa%sicrow (iw)/pa%sicnrow(iw) ! value over ice-covered portion
+        sicgat   (k)=sic_area_dens(iw)/pa%sicnrow(iw) ! value over ice-covered portion
         if (.not.cpl_gtio_l) then; gtagat   (k)=pa%gtarow(iw) ! take GT from gtarow (internal)
         else ; gtagat   (k)=gtgat(k)  ! take GT from gtgat (coupler)
         endif

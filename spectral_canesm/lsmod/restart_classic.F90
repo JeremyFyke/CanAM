@@ -24,8 +24,9 @@ subroutine restart_classic(in, lu, lev, ibuf, kount, khem)
   !
   use psizes_19
   use compak
-  use io_labels, only : lct, lctem, lctemg
-  use agcm_types_mod,    only : phys_options
+  use io_labels,      only : lct, lctem, lctemg
+  use agcm_types_mod, only : phys_options
+  use classicParams,  only : c_switch
   !
   implicit none
   integer, intent(in) :: in
@@ -106,23 +107,11 @@ subroutine restart_classic(in, lu, lev, ibuf, kount, khem)
     ibuf(3) = nc4to8("ACVT")
     call rpkphs4(lu,maxAnnualActLyrpat,ntld,ibuf,lonsl,nlat,ilat,lev,lct)
 
-    ibuf(3) = nc4to8("ADFC")
-    call rpkphs4(lu,anndefctpak,1,ibuf,lonsl,nlat,ilat,lev,lct)
-
-    ibuf(3) = nc4to8("APCP")
-    call rpkphs4(lu,annpcppak,1,ibuf,lonsl,nlat,ilat,lev,lct)
-
     ibuf(3) = nc4to8("ARCG")
     call rpkphs4(lu,cfluxcgpat,ntld,ibuf,lonsl,nlat,ilat,lev,lct)
 
     ibuf(3) = nc4to8("ARCS")
     call rpkphs4(lu,cfluxcspat,ntld,ibuf,lonsl,nlat,ilat,lev,lct)
-
-    ibuf(3) = nc4to8("ARID")
-    call rpkphs4(lu,ariditypak,1,ibuf,lonsl,nlat,ilat,lev,lct)
-
-    ibuf(3) = nc4to8("ASRP")
-    call rpkphs4(lu,annsrplspak,1,ibuf,lonsl,nlat,ilat,lev,lct)
 
     ibuf(3) = nc4to8("BNFA")
     call rpkphs4(lu,bnf_antpat, ntlc,ibuf,lonsl,nlat,ilat,lev,lctem)
@@ -178,20 +167,11 @@ subroutine restart_classic(in, lu, lev, ibuf, kount, khem)
     ibuf(3) = nc4to8("CSTS")
     call rpkphs4(lu,stemmass_spat,  ntlc,ibuf,lonsl,nlat,ilat,lev,lctem)
 
-    ibuf(3) = nc4to8("DEFM")
-    call rpkphs4(lu,defctmonpak,1,ibuf,lonsl,nlat,ilat,lev,lct)
-
     ibuf(3) = nc4to8("DMOS")
     call rpkphs4(lu,dmosspat,ntld,ibuf,lonsl,nlat,ilat,lev,lct)
 
-    ibuf(3) = nc4to8("DSNL")
-    call rpkphs4(lu,dry_season_lengthpak,1,ibuf,lonsl,nlat,ilat,lev,lct)
-
     ibuf(3) = nc4to8("FCOL")
     call rpkphs4(lu,fcolpat,ntld,ibuf,lonsl,nlat,ilat,lev,lct)
-
-    ibuf(3) = nc4to8("GDD5")
-    call rpkphs4(lu,gdd5pak,1,ibuf,lonsl,nlat,ilat,lev,lct)
 
     ibuf(3) = nc4to8("HCL1")
     call rpkphs4(lu,colddays_harvestpat,ntld,ibuf,lonsl,nlat,ilat,lev,lct)
@@ -274,14 +254,8 @@ subroutine restart_classic(in, lu, lev, ibuf, kount, khem)
     ibuf(3) = nc4to8("NSTS")
     call rpkphs4(lu,nstemmass_spat,ntlc,ibuf,lonsl,nlat,ilat,lev,lctem)
 
-    ibuf(3) = nc4to8("SRPM")
-    call rpkphs4(lu,srplsmonpak,1,ibuf,lonsl,nlat,ilat,lev,lct)
-
     ibuf(3) = nc4to8("TBLF")
     call rpkphs4(lu,tracerBLeafMasspat,ntlc,ibuf,lonsl,nlat,ilat,lev,lctem)
-
-    ibuf(3) = nc4to8("TCLD")
-    call rpkphs4(lu,tcoldmpak,1,ibuf,lonsl,nlat,ilat,lev,lct)
 
     ibuf(3) = nc4to8("TGLF")
     call rpkphs4(lu,tracerGLeafMasspat,ntlc,ibuf,lonsl,nlat,ilat,lev,lctem)
@@ -304,8 +278,56 @@ subroutine restart_classic(in, lu, lev, ibuf, kount, khem)
     ibuf(3) = nc4to8("TSTM")
     call rpkphs4(lu,tracerStemMasspat,ntlc,ibuf,lonsl,nlat,ilat,lev,lctem)
 
-    ibuf(3) = nc4to8("TWRM")
-    call rpkphs4(lu,twarmmpak,1,ibuf,lonsl,nlat,ilat,lev,lct)
+    if (c_switch%PFTCompetition) then
+        ! Check if EMBC is in the restart file:
+       call fbuffin (-lu,jbuf,-8,kk,klen)
+       backspace(lu)
+       if (jbuf(3) /= nc4to8("ADFC")) then
+          ! ADFC as a representation of the PFTCompetition option is not in the restart file,
+          ! so set to zero initially.
+          write(6,*) 'restart does not include PFTCompetition fields. Setting it to zero.'
+          anndefctpak = 0.
+          annpcppak = 0.
+          ariditypak = 0.
+          annsrplspak = 0.0
+          defctmonpak = 0.0
+          dry_season_lengthpak = 0.0
+          gdd5pak = 0.0
+          srplsmonpak = 0.0
+          tcoldmpak = 0.0
+          twarmmpak = 0.0
+       else
+          ibuf(3) = nc4to8("ADFC")
+          call rpkphs4(lu,anndefctpak,1,ibuf,lonsl,nlat,ilat,lev,lct)
+
+          ibuf(3) = nc4to8("APCP")
+          call rpkphs4(lu,annpcppak,1,ibuf,lonsl,nlat,ilat,lev,lct)
+
+          ibuf(3) = nc4to8("ARID")
+          call rpkphs4(lu,ariditypak,1,ibuf,lonsl,nlat,ilat,lev,lct)
+
+          ibuf(3) = nc4to8("ASRP")
+          call rpkphs4(lu,annsrplspak,1,ibuf,lonsl,nlat,ilat,lev,lct)
+
+          ibuf(3) = nc4to8("DEFM")
+          call rpkphs4(lu,defctmonpak,1,ibuf,lonsl,nlat,ilat,lev,lct)
+
+          ibuf(3) = nc4to8("DSNL")
+          call rpkphs4(lu,dry_season_lengthpak,1,ibuf,lonsl,nlat,ilat,lev,lct)
+
+          ibuf(3) = nc4to8("GDD5")
+          call rpkphs4(lu,gdd5pak,1,ibuf,lonsl,nlat,ilat,lev,lct)
+
+          ibuf(3) = nc4to8("SRPM")
+          call rpkphs4(lu,srplsmonpak,1,ibuf,lonsl,nlat,ilat,lev,lct)
+
+          ibuf(3) = nc4to8("TCLD")
+          call rpkphs4(lu,tcoldmpak,1,ibuf,lonsl,nlat,ilat,lev,lct)
+
+          ibuf(3) = nc4to8("TWRM")
+          call rpkphs4(lu,twarmmpak,1,ibuf,lonsl,nlat,ilat,lev,lct)
+       end if
+    end if
 
     if (phys_options%ctem_fire) then
         ! Check if EMBC is in the restart file:
@@ -363,23 +385,11 @@ subroutine restart_classic(in, lu, lev, ibuf, kount, khem)
     ibuf(3) = nc4to8("ACVT")
     call wpkphs4(lu,maxAnnualActLyrpat,ntld,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
 
-    ibuf(3) = nc4to8("ADFC")
-    call wpkphs4(lu,anndefctpak,1,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
-
-    ibuf(3) = nc4to8("APCP")
-    call wpkphs4(lu,annpcppak,1,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
-
     ibuf(3) = nc4to8("ARCG")
     call wpkphs4(lu,cfluxcgpat,ntld,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
 
     ibuf(3) = nc4to8("ARCS")
     call wpkphs4(lu,cfluxcspat,ntld,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
-
-    ibuf(3) = nc4to8("ARID")
-    call wpkphs4(lu,ariditypak,1,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
-
-    ibuf(3) = nc4to8("ASRP")
-    call wpkphs4(lu,annsrplspak,1,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
 
     ibuf(3) = nc4to8("BNFA")
     call wpkphs4(lu,bnf_antpat, ntlc,ibuf,lonsl,nlat,ilat,ilev,lev,lctem)
@@ -435,20 +445,11 @@ subroutine restart_classic(in, lu, lev, ibuf, kount, khem)
     ibuf(3) = nc4to8("CSTS")
     call wpkphs4(lu,stemmass_spat,  ntlc,ibuf,lonsl,nlat,ilat,ilev,lev,lctem)
 
-    ibuf(3) = nc4to8("DEFM")
-    call wpkphs4(lu,defctmonpak,1,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
-
     ibuf(3) = nc4to8("DMOS")
     call wpkphs4(lu,dmosspat,ntld,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
 
-    ibuf(3) = nc4to8("DSNL")
-    call wpkphs4(lu,dry_season_lengthpak,1,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
-
     ibuf(3) = nc4to8("FCOL")
     call wpkphs4(lu,fcolpat,ntld,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
-
-    ibuf(3) = nc4to8("GDD5")
-    call wpkphs4(lu,gdd5pak,1,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
 
     ibuf(3) = nc4to8("HCL1")
     call wpkphs4(lu,colddays_harvestpat,ntld,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
@@ -531,14 +532,8 @@ subroutine restart_classic(in, lu, lev, ibuf, kount, khem)
     ibuf(3) = nc4to8("NSTS")
     call wpkphs4(lu,nstemmass_spat,ntlc,ibuf,lonsl,nlat,ilat,ilev,lev,lctem)
 
-    ibuf(3) = nc4to8("SRPM")
-    call wpkphs4(lu,srplsmonpak,1,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
-
     ibuf(3) = nc4to8("TBLF")
     call wpkphs4(lu,tracerBLeafMasspat,ntlc,ibuf,lonsl,nlat,ilat,ilev,lev,lctem)
-
-    ibuf(3) = nc4to8("TCLD")
-    call wpkphs4(lu,tcoldmpak,1,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
 
     ibuf(3) = nc4to8("TGLF")
     call wpkphs4(lu,tracerGLeafMasspat,ntlc,ibuf,lonsl,nlat,ilat,ilev,lev,lctem)
@@ -561,8 +556,37 @@ subroutine restart_classic(in, lu, lev, ibuf, kount, khem)
     ibuf(3) = nc4to8("TSTM")
     call wpkphs4(lu,tracerStemMasspat,ntlc,ibuf,lonsl,nlat,ilat,ilev,lev,lctem)
 
-    ibuf(3) = nc4to8("TWRM")
-    call wpkphs4(lu,twarmmpak,1,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
+    if (c_switch%PFTCompetition) then
+       ibuf(3) = nc4to8("ADFC")
+       call wpkphs4(lu,anndefctpak,1,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
+
+       ibuf(3) = nc4to8("APCP")
+       call wpkphs4(lu,annpcppak,1,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
+
+       ibuf(3) = nc4to8("ARID")
+       call wpkphs4(lu,ariditypak,1,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
+
+       ibuf(3) = nc4to8("ASRP")
+       call wpkphs4(lu,annsrplspak,1,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
+
+       ibuf(3) = nc4to8("DEFM")
+       call wpkphs4(lu,defctmonpak,1,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
+
+       ibuf(3) = nc4to8("DSNL")
+       call wpkphs4(lu,dry_season_lengthpak,1,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
+
+       ibuf(3) = nc4to8("GDD5")
+       call wpkphs4(lu,gdd5pak,1,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
+
+       ibuf(3) = nc4to8("SRPM")
+       call wpkphs4(lu,srplsmonpak,1,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
+
+       ibuf(3) = nc4to8("TCLD")
+       call wpkphs4(lu,tcoldmpak,1,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
+
+       ibuf(3) = nc4to8("TWRM")
+       call wpkphs4(lu,twarmmpak,1,ibuf,lonsl,nlat,ilat,ilev,lev,lct)
+    end if
 
     if (phys_options%ctem_fire) then
        ibuf(3) = nc4to8("EMBC")

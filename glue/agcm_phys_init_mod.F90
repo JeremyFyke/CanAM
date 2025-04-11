@@ -263,6 +263,12 @@ module agcm_phys_init_mod
   if (phys_options%transient_ozone_concentrations) then
      !   * only randel and cmip6 ozone have transient data !
      if (ioztyp /= 4 .and. ioztyp /= 6) call xit("GCM_PHYS_INIT", -7)
+
+     if (ioztyp < 1 .or. ioztyp > 6)  call xit("GCM_PHYS_INIT", -8)
+
+    ! * permitted choices for oxidants.
+     if (ioxtyp < 0 .or. ioxtyp > 1)  call xit("AGCM_PHYS_INIT", -11)
+
   end if
 
   if (phys_options%mam) then
@@ -321,7 +327,7 @@ module agcm_phys_init_mod
 
    use agcm_types_mod,    only: phys_options
    use intervals
-   use solvar
+   use solvar,            only: solv, solvtimes, solvts, sv_nts
    use em_scenarios_defs, only: interp_ghgts, ods_mode
    use times_mod,         only: delt, kstart, iday, mdayt, gmt, kount, stepsm
    use phys_consts,       only: daylnt
@@ -406,7 +412,6 @@ module agcm_phys_init_mod
     !
     ! * calculate monthly saving frequency for current timestep.
     ismon = nmd(imonth) * nint(daylnt / delt)
-    
     !
     ! * Ensure calculating shortwave radiation if this is a full longwave
     ! * radiation step, since the full longwave radiation calculation requires
@@ -414,18 +419,10 @@ module agcm_phys_init_mod
     !
     if (lclw) lcsw = .true.
     !
-    ! * Abort if first timestep of a run is not a full radiation calculation.
-    ! * This is necessary since we don't save the intermediate instantaneous
-    ! * radiative fluxes or heating rates in the restart !
-    !
-    if (kount <= kstart .and. (.not. lcsw .or. .not. lclw)) then
-      call xit('GCM_PHYS_INIT', -13)
-    endif
-    !
     if (interp_ghgts .and. (lsday .or. kount<=kstart)) then
 
       !--- interpolate ghg scenario values to the current time
-      call interp_ghg_scenario2(curr_time, kount, mynode)
+      call interp_ghg_scenario2(curr_time, kount, day, mynode)
     end if
     !
     if ( phys_options%gas_chem .and. (ods_mode /= 0) &

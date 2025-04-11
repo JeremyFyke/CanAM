@@ -13,12 +13,10 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
   !
                     gtrot,  qgrot, cdmrot, qfsrot, hfsrot, &
                     gtagg,  qgagg, cdmagg, qfsagg, hfsagg, &
-                    farerot, pressg,    zspd,    flnd,     &
-                    cqfxrow, chfxrow,   tsgb,    tf,       &
+                    farerot, pressg, zspd, flnd, tsgb, tf, &
                     sgj,   sgbj, shtxkj,  shxkj,   shtj,   &
                     shj,   dsgj,   dshj,   cvsg,           &
-                    ztmst,   delt,  ilg,    il1,    il2,   &
-                    ntile,   ilev,  lev,  ntrac,           &
+                    ztmst, delt, ilg, il1, il2, ntile, ilev, ntrac, &
                     itkep, xtrals_l, canam_mach_l)
   !
   !     * calculate the tendencies of u,v,lwse,qt,x due to vertical diffusion.
@@ -78,7 +76,6 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
   integer, intent(in)   :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in)   :: ntile   !< Number of surface tiles in an atmospheric column \f$[unitless]\f$
   integer, intent(in)   :: ilev   !< Number of vertical levels \f$[unitless]\f$
-  integer, intent(in)   :: lev   !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in)   :: ntrac   !< Total number of tracers in atmospheric model \f$[unitless]\f$
   integer, intent(in)   :: itkep  !< Switch for diagnostic TKE=0, or prognostic TKE=1 \f$[unitless]\f$
   logical, intent(in)   :: xtrals_l    !< Switch to save extra cloud microphysic diagnostics \f$[unitless]\f$
@@ -130,8 +127,6 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
   real, intent(in), dimension(ilg) :: hfsagg !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
   real, intent(in), dimension(ilg) :: zspd !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: cqfxrow !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: chfxrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: flnd !< Variable description\f$[units]\f$
 
   real, intent(in), dimension(ilg,ilev) :: tsgb !< Variable description\f$[units]\f$
@@ -140,7 +135,7 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
   real, intent(in), dimension(ilg,ilev) :: sgbj   !< Eta-level for base of momentum layers \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev) :: shtxkj !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: shxkj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg, lev) :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
+  real, intent(in), dimension(ilg,ilev+1) :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev) :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev) :: dsgj   !< Thickness of momentum layers in eta coordinates \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
@@ -244,7 +239,7 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
   real  ,  dimension(ilg,ilev)  :: xinglm_he !<
   real  ,  dimension(ilg,ilev)  :: afa_he !<
   real  ,  dimension(ilg,ilev)  :: afa0 !<
-  real  ,  dimension(ilg,lev)   :: buoyf_nl ! should this now be ilev instead of lev???
+  real  ,  dimension(ilg,ilev+1) :: buoyf_nl
 
   real  ,  dimension(ilg)       :: moleninv !<
   real  ,  dimension(ilg)       :: ustar
@@ -731,7 +726,7 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
 
       ifind_ent(il)=1
       l_ent(il) = ilev
-      buoyf_nl(il,lev)=0.
+      buoyf_nl(il,ilev+1)=0.
       !**
     end do ! loop 50
 
@@ -761,11 +756,11 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
     !     * perform non-local mixing.
     !
     !-----------------------------------------------------------------
-    call nlclmxtke(xrow, q, th, p, z, zf, dshj, shxkj, &
-                   qfs, cqfxrow, hfs, chfxrow, cdm, cvsg, pressg, &
-                   ztmst, msg, il1, il2, ilg, ilev, ntrac, &
+    call nlclmxtke(xrow, q, th, p, z, zf, dshj, shxkj,      &
+                   qfs, hfs, cdm, cvsg, pressg,             &
+                   ztmst, msg, il1, il2, ilg, ilev, ntrac,  &
                    qt, hmn, dsr, chi, rrl, cpm, zer, vmodl, &
-                   ipbl, cndrolx, deprolx, xlwrol, xicrol, &
+                   ipbl, cndrolx, deprolx, xlwrol, xicrol,  &
                    xlmtkex, cld_he)
     !
     do i=il1,il2

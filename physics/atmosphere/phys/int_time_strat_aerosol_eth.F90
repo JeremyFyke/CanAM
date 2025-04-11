@@ -60,14 +60,14 @@ subroutine int_time_strat_aerosol_eth(sw_ext_sa_row, & ! output
 
   ! output
 
-  real, intent(out) , dimension(ilg,nlev,nbs) :: sw_ext_sa_row !< Variable description\f$[units]\f$
-  real, intent(out) , dimension(ilg,nlev,nbs) :: sw_ssa_sa_row !< Variable description\f$[units]\f$
-  real, intent(out) , dimension(ilg,nlev,nbs) :: sw_g_sa_row !< Variable description\f$[units]\f$
-  real, intent(out) , dimension(ilg,nlev,nbl) :: lw_ext_sa_row !< Variable description\f$[units]\f$
-  real, intent(out) , dimension(ilg,nlev,nbl) :: lw_ssa_sa_row !< Variable description\f$[units]\f$
-  real, intent(out) , dimension(ilg,nlev) :: w055_ext_sa_row !< Variable description\f$[units]\f$
-  real, intent(out) , dimension(ilg,nlev) :: w110_ext_sa_row !< Variable description\f$[units]\f$
-  real, intent(out) , dimension(ilg,nlev) :: pressure_sa_row !< Variable description\f$[units]\f$
+  real, intent(inout) , dimension(ilg,nlev,nbs) :: sw_ext_sa_row !< Variable description\f$[units]\f$
+  real, intent(inout) , dimension(ilg,nlev,nbs) :: sw_ssa_sa_row !< Variable description\f$[units]\f$
+  real, intent(inout) , dimension(ilg,nlev,nbs) :: sw_g_sa_row !< Variable description\f$[units]\f$
+  real, intent(inout) , dimension(ilg,nlev,nbl) :: lw_ext_sa_row !< Variable description\f$[units]\f$
+  real, intent(inout) , dimension(ilg,nlev,nbl) :: lw_ssa_sa_row !< Variable description\f$[units]\f$
+  real, intent(inout) , dimension(ilg,nlev) :: w055_ext_sa_row !< Variable description\f$[units]\f$
+  real, intent(inout) , dimension(ilg,nlev) :: w110_ext_sa_row !< Variable description\f$[units]\f$
+  real, intent(inout) , dimension(ilg,nlev) :: pressure_sa_row !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

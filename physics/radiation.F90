@@ -13,7 +13,7 @@
  subroutine radiation(pa, xrow, unotnd, rhc, pressg, shtj, shj, shxkj, dshj, dz, tfrow, &
                       hrow, qlwc, qiwc, qcwvar, rmixrol, smixrol, rrefrol, srefrol,     &
                       zclf, zcdn, sclfrow, scdnrow, slwcrow, bcyload, dlonrow, qc,      &
-                      lclw, lcsw, lscosp, radj, kount, jlat, idimr, ivtau, israd,       &
+                      lclw, lcsw, lscosp, radj, kount, jlat, idimr, israd,              &
                       saverad, savebeg, save3hr, il1, il2, lev)
 
   use times_mod,        only : delt
@@ -34,6 +34,7 @@
   use tracers_info_mod, only : ico2, iso4, ibco, ibcy, &
                                ioco, iocy, issa, issc, idua, iduc
   use tileinfo_mod,     only : iowat, iosic
+  use em_scenarios_defs, only : ivtau
   use strat_aerosol_mod, only: strat_aerosol_optics
   use aerosols_optics_mod, only: aerosols_optics
 
@@ -42,7 +43,6 @@
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: idimr  !< Number of aerosol tracers \f$[unitless]\f$
   integer, intent(in) :: israd  !< Timestep interval to save radiative transfer output \f$[unitless]\f$
-  integer, intent(in) :: ivtau  !< Switch for type of stratospheric aerosol \f$[unitless]\f$
   integer, intent(in) :: jlat
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer, intent(in) :: lev  !< Number of vertical layers \f$[unitless]\f$
@@ -410,16 +410,7 @@
   ! * Stratospheric aerosols optical depth, single scattering albedo and absorption coefficients.
   !
   if (phys_options%explvol) then
-     call strat_aerosol_optics(vstau, vsssa, vsg, vsabs, shtj, shj, dz, pressg, &
-                               pa%vtaurow, pa%troprow, pa%sw_ext_sa_row, &
-                               pa%sw_ssa_sa_row, pa%sw_g_sa_row, &
-                               pa%lw_ext_sa_row, pa%lw_ssa_sa_row, &
-                               pa%w055_ext_sa_row, pa%w110_ext_sa_row, &
-                               pa%pressure_sa_row, pa%vtaurol, &
-                               pa%sw_ext_sa_rol, pa%lw_ext_sa_rol, &
-                               pa%w055_ext_sa_rol, pa%w110_ext_sa_rol, &
-                               pa%w055_vtau_sa_rol, pa%w110_vtau_sa_rol, &
-                               pa%w055_gcm_sa_rol, pa%w110_gcm_sa_rol, &
+     call strat_aerosol_optics(pa, vstau, vsssa, vsg, vsabs, shtj, shj, dz, pressg, &
                                ivtau, il1, il2, ilg, ilev, lev, delt, lcsw, lclw, &
                                phys_options%decay_strat_aerosol)
      if (isvaod /= 0 .and. (lcsw .or. lclw)) then

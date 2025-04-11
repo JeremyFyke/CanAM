@@ -187,13 +187,11 @@
       !-------- inputs are below.
 
                    pa%gtrot, qgrot, cdmrot, pa%qfsrot, pa%hfsrot, &
-                   pa%gtrow, qgrow, cdm, qfsrol, hfsrol,    &
-                   pa%farerot, pressg, zspd, pa%flndrow,    &
-                   pa%cqfxrow, pa%chfxrow, tsgb, tfrow,     &
-                   sgj, sgbj, shtxkj, shxkj, shtj, shj,     &
-                   dsgj, dshj, pa%cvsgrow,                  &
-                   dtadv, delt, ilg, il1, il2, im, ilev,    &
-                   ilev+1, ntrac,                           &
+                   pa%gtrow, qgrow, cdm, qfsrol, hfsrol,          &
+                   pa%farerot, pressg, zspd, pa%flndrow, tsgb,    &
+                   tfrow, sgj, sgbj, shtxkj, shxkj, shtj, shj,    &
+                   dsgj, dshj, pa%cvsgrow,                        &
+                   dtadv, delt, ilg, il1, il2, im, ilev, ntrac,   &
                    itkep, phys_diag%xtrals, phys_diag%canam_mach)
 !
      if (itkep == 0) then
@@ -204,6 +202,12 @@
 !
   else
 !
+     if (trim(phys_options%scheme_deep_conv) /= "ZM") then
+        write(6, *) "The Zhang-McFarlane (ZM) convection scheme is required "
+        write(6, *) " for the non-TKE vertical diffusion scheme "
+        call xit('VRTDF', -2)
+     end if
+
      call vrtdf22(throw, qrow, urow, vrow, xrow, utg, vtg,               &
                   pa%almxrow, pa%almcrow, pa%pbltrow, uerox, ilmorox,    &
                   cndrox, deprox, wsub, pa%rkmrol, pa%rkhrol, pa%rkqrol, &

@@ -18,6 +18,8 @@
     use psizes_19,       only : ictem, ican, ignd, nslopes, levozc, levwf, levair, nlklm, nrfp
     use psizes_19,       only : izpblm, izpblt
     use rdmod,           only : nbs, nbl
+    use em_scenarios_defs, only: ivtau
+    use classicParams,   only : ctem_options => c_switch
 
     implicit none
     type(phys_arrays_type), intent(inout) :: pa   !< The phys_arrays type to be all allocated
@@ -44,6 +46,8 @@
     use agcm_types_mod,  only : phys_arrays_type, options => phys_options, &
                                 diag_options => phys_diag
     use sdparm,          only : isaint
+    use em_scenarios_defs, only: ivtau
+    use classicParams,   only : ctem_options => c_switch
 
     implicit none
     type(phys_arrays_type), intent(inout) :: pa   !< The phys_arrays type to be all allocated

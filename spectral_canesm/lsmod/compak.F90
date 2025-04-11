@@ -218,6 +218,8 @@ module compak
   use sdparm,          only : isaint, kints
   use chem_params_mod, only : levssad, nlvarc, nchdg, nlso4, nsfcem, nvdep, &
                               nwflx, nchl
+  use em_scenarios_defs, only: ivtau
+  use classicParams,   only : ctem_options => c_switch
 
   implicit none
 

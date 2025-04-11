@@ -120,6 +120,31 @@ subroutine    bio2str(gleafmas, bleafmas, stemmass, rootmass, &
   integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ig !<
+  integer, intent(in) :: nol2pfts(ic) !<
+  integer, intent(in) :: l2max !<
+  real, intent(in)  :: gleafmas(ilg,icc) !<
+  real, intent(in)  :: bleafmas(ilg,icc) !<
+  real, intent(in)  :: stemmass(ilg,icc) !<
+  real, intent(in)  :: rootmass(ilg,icc) !<
+  real, intent(out) :: ailcg(ilg,icc) !<
+  real, intent(out) :: ailcb(ilg,icc) !<
+  real, intent(out) :: ailc(ilg,ic) !<
+  real, intent(out) :: zolnc(ilg,ic) !<
+  real, intent(out) :: paic(ilg, ic) !<
+  real, intent(out) :: rmatc(ilg,ic,ig) !<
+  real, intent(in)  :: fcancmx(ilg,icc) !<
+  real, intent(in)  :: delzw(ilg,ig) !<
+  real, intent(in)  :: zbotw(ilg,ig) !<
+  real, intent(out) :: rmatctem(ilg,icc,ig) !<
+  real, intent(out) :: slai(ilg,icc) !<
+  real, intent(out) :: bmasveg(ilg,icc) !<
+  real, intent(out) :: cmasvegc(ilg,ic) !<
+  real, intent(out) :: alvisc(ilg,ic) !<
+  real, intent(out) :: alnirc(ilg,ic) !<
+  real, intent(out) :: slaic(ilg,ic) !<
+  real, intent(out) :: veghght(ilg,icc) !<
+  real, intent(out) :: rootdpth(ilg,icc) !<
+  real, intent(in)  :: soildpth(ilg) !<
   integer :: i !<
   integer :: j !<
   integer :: k !<
@@ -128,8 +153,6 @@ subroutine    bio2str(gleafmas, bleafmas, stemmass, rootmass, &
   integer :: kk !<
   integer :: k1c !<
   integer :: k2c !<
-  integer, intent(in) :: nol2pfts(ic) !<
-  integer, intent(in) :: l2max !<
   integer :: icount !<
   integer :: sort(icc) !<
   integer :: kend !<
@@ -138,46 +161,23 @@ subroutine    bio2str(gleafmas, bleafmas, stemmass, rootmass, &
 
   parameter (kk=12) ! PRODUCT OF L2MAX AND CLASS' PFTs
 
-  real, intent(in)  :: gleafmas(ilg,icc) !<
-  real, intent(in)  :: bleafmas(ilg,icc) !<
-  real, intent(in)  :: stemmass(ilg,icc) !<
-  real, intent(in)  :: rootmass(ilg,icc) !<
-  real, intent(inout)  :: ailcg(ilg,icc) !<
-  real, intent(inout)  :: ailcb(ilg,icc) !<
-  real, intent(inout)  :: ailc(ilg,ic) !<
-  real, intent(inout)  :: zolnc(ilg,ic) !<
-  real, intent(inout)  :: paic(ilg, ic) !<
-  real, intent(inout)  :: rmatc(ilg,ic,ig) !<
-  real, intent(in)  :: fcancmx(ilg,icc) !<
-  real, intent(in)  :: delzw(ilg,ig) !<
-  real, intent(in)  :: zbotw(ilg,ig) !<
-  real, intent(inout)  :: rmatctem(ilg,icc,ig) !<
-  real, intent(inout)  :: slai(ilg,icc) !<
-  real, intent(inout)  :: bmasveg(ilg,icc) !<
-  real, intent(inout)  :: cmasvegc(ilg,ic) !<
   real  :: sai(ilg,icc) !<
   real  :: saic(ilg,ic) !<
   real  :: sfcancmx(ilg,ic) !<
-  real, intent(inout)  :: alvisc(ilg,ic) !<
-  real, intent(inout)  :: alnirc(ilg,ic) !<
   real  :: pai(ilg,icc) !<
-  real, intent(inout)  :: slaic(ilg,ic) !<
 
   real       :: lfespany(kk) !<
   real       :: sla(icc) !<
-  real, intent(inout)       :: veghght(ilg,icc) !<
   real       :: lnrghlth(ilg,icc) !<
   real       :: averough(ilg,ic) !<
   real       :: abar(kk) !<
   real       :: avertmas(kk) !<
   real       :: alpha(kk) !<
   real       :: b(icc) !<
-  real, intent(inout)       :: rootdpth(ilg,icc) !<
   real       :: usealpha(ilg,icc) !<
   real       :: a(ilg,icc) !<
   real       :: useb(ilg,icc) !<
   real       :: zroot !<
-  real, intent(in)       :: soildpth(ilg) !<
   real       :: prcnslai(kk) !<
   real       :: eta(kk) !<
   real       :: kappa(kk) !<
@@ -790,5 +790,5 @@ subroutine    bio2str(gleafmas, bleafmas, stemmass, rootmass, &
   end do ! loop 730
 
   return
-end
+end subroutine bio2str
 

@@ -24,16 +24,11 @@
 
  contains
 
-  subroutine strat_aerosol_optics(vstau, vsssa, vsg, vsabs, shtj, shj, dz, pressg, &
-                           vtaurow, troprow, sw_ext_sa_row, sw_ssa_sa_row, sw_g_sa_row, &
-                           lw_ext_sa_row, lw_ssa_sa_row, w055_ext_sa_row, w110_ext_sa_row, &
-                           pressure_sa_row, vtaurol, &
-                           sw_ext_sa_rol, lw_ext_sa_rol, w055_ext_sa_rol, w110_ext_sa_rol, &
-                           w055_vtau_sa_rol, w110_vtau_sa_rol, &
-                           w055_ext_gcm_sa_rol, w110_ext_gcm_sa_rol, &
-                           ivtau, il1, il2, ilg, lay, lev, delt, lcsw, lclw, &
-                           switch_decay_strat_aerosol)
+  subroutine strat_aerosol_optics(pa, vstau, vsssa, vsg, vsabs, shtj, shj, dz, pressg, &
+                                  ivtau, il1, il2, ilg, lay, lev, delt, lcsw, lclw,    &
+                                  switch_decay_strat_aerosol)
 
+    use agcm_types_mod, only : phys_arrays_type
     use phys_parm_defs, only : pp_vtau_background,         &
                                pp_ext_sa_background,       &
                                pp_e_folding_strat_aerosol
@@ -53,6 +48,8 @@
                                   !! (.true.= use, .false. = don't use) \f$[unitless]\f$
     logical, intent(in) :: switch_decay_strat_aerosol
 
+    type(phys_arrays_type), intent(inout)       :: pa
+
     real, dimension(ilg, lev),      intent(in)  :: shtj   !< Eta-level for top of thermodynamic layer,
                                                           !! plus eta-level for surface (base of lowest layer) \f$[1]\f$
     real, dimension(ilg, lay),      intent(in)  :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[1]\f$
@@ -64,30 +61,11 @@
     real, dimension(ilg, lay, nbs), intent(out) :: vsg    !< Output solar stratospheric aerosol asymmetry factor \f$[1]\f$
     real, dimension(ilg, lay, nbl), intent(out) :: vsabs  !< Output thermal stratospheric aerosol absorptance \f$[m^2/gram]\f$
 
-    real, dimension(ilg),             intent(inout) :: vtaurow !< Stratospheric aerosol optical depth at 0.55\f$\mu\f$m \f$[1]\f$
-    real, dimension(ilg),             intent(inout) :: troprow !< Height of tropopause \f$[m]\f$
-    real, dimension(ilg, levsa, nbs), intent(inout) :: sw_ext_sa_row ! output
-    real, dimension(ilg, levsa, nbs), intent(inout) :: sw_ssa_sa_row
-    real, dimension(ilg, levsa, nbs), intent(inout) :: sw_g_sa_row
-    real, dimension(ilg, levsa, nbl), intent(inout) :: lw_ext_sa_row
-    real, dimension(ilg, levsa, nbl), intent(inout) :: lw_ssa_sa_row
-    real, dimension(ilg, levsa),      intent(inout) :: w055_ext_sa_row
-    real, dimension(ilg, levsa),      intent(inout) :: w110_ext_sa_row
-    real, dimension(ilg, levsa),      intent(inout) :: pressure_sa_row
-    real, dimension(ilg),             intent(inout) :: vtaurol !< Stratospheric aerosol optical depth at 0.55\f$\mu\f$m \f$[1]\f$
-    real, dimension(ilg, levsa, nbs), intent(inout) :: sw_ext_sa_rol ! input
-    real, dimension(ilg, levsa, nbl), intent(inout) :: lw_ext_sa_rol
-    real, dimension(ilg, levsa),      intent(inout) :: w055_ext_sa_rol
-    real, dimension(ilg, levsa),      intent(inout) :: w110_ext_sa_rol
-    real, dimension(ilg),             intent(inout) :: w055_vtau_sa_rol
-    real, dimension(ilg),             intent(inout) :: w110_vtau_sa_rol
-    real, dimension(ilg, lay),        intent(inout) :: w055_ext_gcm_sa_rol
-    real, dimension(ilg, lay),        intent(inout) :: w110_ext_gcm_sa_rol
-
     real, dimension(ilg, lay, nbs) :: sw_ext_sa !< Input solar stratospheric aerosol extinction coefficient \f$[m^2/gram]\f$
     real, dimension(ilg, lay, nbs) :: sw_ssa_sa !< Input solar stratospheric aerosol single scattering albedo \f$[1]\f$
     real, dimension(ilg, lay, nbs) :: sw_g_sa !< Input solar stratospheric aerosol asymmetry factor \f$[1]\f$
     real, dimension(ilg, lay, nbl) :: lw_abs_sa !< Input thermal stratospheric aerosol absorptance \f$[m^2/gram]\f$
+    real, dimension(ilg) :: vtaurox
 
     integer :: ib
     integer :: il
@@ -95,35 +73,32 @@
 !
     real :: sa_decay_rate ! exponential decay rate for stratospheric aerosols
 
-    if (ivtau == 1) then
-       if (switch_decay_strat_aerosol) then
-          sa_decay_rate = exp(-delt / pp_e_folding_strat_aerosol)
+    if (switch_decay_strat_aerosol) then
+       sa_decay_rate = exp(-delt / pp_e_folding_strat_aerosol)
+       if (ivtau == 1) then
           ! Exponential decay of initial optical depth to a user specified background
           do il = il1, il2
-             if (vtaurow(il) > 0.0) then
-               vtaurol(il) = pp_vtau_background
-               vtaurow(il) = max(sa_decay_rate * vtaurow(il), vtaurol(il))
+             if (pa%vtaurow(il) > 0.0) then
+                pa%vtaurol(il) = pp_vtau_background
+                pa%vtaurow(il) = max(sa_decay_rate * pa%vtaurow(il), pa%vtaurol(il))
              end if
           end do ! il
-       end if
 
-    else if (ivtau == 2) then
+       else if (ivtau == 2) then
 
-       if (switch_decay_strat_aerosol) then
           ! Exponential decay of initial extinction to a user specified background.
           ! This will be done uniformly for each level, grid-point and band for the
           ! extinction only.  The single-scattering albedo and asymmetry parameter
           ! will be kept constant.
-          sa_decay_rate = exp(-delt / pp_e_folding_strat_aerosol)
           do ib = 1, nbs
              do jk = 1, levsa
                 do il = il1, il2
-                   if (sw_ext_sa_row(il,jk,ib) > 0.0) then
-                     sw_ext_sa_rol(il,jk,ib) = pp_ext_sa_background * &
-                     sw_sa_weight(ib)
-                     sw_ext_sa_row(il,jk,ib) = &
-                        max(sa_decay_rate * sw_ext_sa_row(il,jk,ib), &
-                            sw_ext_sa_rol(il,jk,ib))
+                   if (pa%sw_ext_sa_row(il,jk,ib) > 0.0) then
+                      pa%sw_ext_sa_rol(il,jk,ib) = pp_ext_sa_background * &
+                        sw_sa_weight(ib)
+                      pa%sw_ext_sa_row(il,jk,ib) = &
+                        max(sa_decay_rate * pa%sw_ext_sa_row(il,jk,ib), &
+                            pa%sw_ext_sa_rol(il,jk,ib))
                    end if ! sw_ext_sa_row
                 end do ! il
              end do ! jk
@@ -132,11 +107,11 @@
           do ib = 1, nbl
              do jk = 1, levsa
                 do il = il1, il2
-                   if (lw_ext_sa_row(il,jk,ib) > 0.0) then
-                     lw_ext_sa_rol(il,jk,ib) = pp_ext_sa_background * lw_sa_weight(ib)
-                     lw_ext_sa_row(il,jk,ib) = max(sa_decay_rate * &
-                                            lw_ext_sa_row(il,jk,ib), &
-                                            lw_ext_sa_rol(il,jk,ib))
+                   if (pa%lw_ext_sa_row(il,jk,ib) > 0.0) then
+                      pa%lw_ext_sa_rol(il,jk,ib) = pp_ext_sa_background * lw_sa_weight(ib)
+                      pa%lw_ext_sa_row(il,jk,ib) = max(sa_decay_rate * &
+                                                       pa%lw_ext_sa_row(il,jk,ib), &
+                                                       pa%lw_ext_sa_rol(il,jk,ib))
                    end if ! lw_ext_sa_row
                 end do ! il
              end do ! jk
@@ -147,13 +122,14 @@
 
           do jk = 1, levsa
              do il = il1, il2
-               w055_ext_sa_rol(il,jk) = pp_ext_sa_background
-               w110_ext_sa_rol(il,jk) = pp_ext_sa_background * lw_sa_weight(ib)
-               w055_ext_sa_row(il,jk) = max(sa_decay_rate * w055_ext_sa_row(il,jk), &
-                                            w055_ext_sa_rol(il,jk))
+                pa%w055_ext_sa_rol(il,jk) = pp_ext_sa_background
+                pa%w110_ext_sa_rol(il,jk) = pp_ext_sa_background * lw_sa_weight(ib)
+                pa%w055_ext_sa_row(il,jk) = max(sa_decay_rate * pa%w055_ext_sa_row(il,jk), &
+                                                pa%w055_ext_sa_rol(il,jk))
 
-                w110_ext_sa_row(il,jk) = max(sa_decay_rate * w110_ext_sa_row(il,jk), &
-                                             w110_ext_sa_rol(il,jk))
+                pa%w110_ext_sa_row(il,jk) = max(sa_decay_rate * pa%w110_ext_sa_row(il,jk), &
+                                                pa%w110_ext_sa_rol(il,jk))
+
              end do ! il
           end do ! jk
        endif
@@ -161,6 +137,12 @@
 !
     if (lclw .or. lcsw) then
 !
+       if (ivtau == 1) then
+          vtaurox(il1:il2) = pa%vtaurow(il1:il2)
+       else
+          vtaurox = 0.0
+       end if
+
        if (ivtau == 2) then
 !=======================================================================
 !     * interpolate ethz stratospheric aerosols to model levels every
@@ -170,22 +152,22 @@
                                           sw_ssa_sa, &
                                           sw_g_sa, &
                                           lw_abs_sa, &
-                                          w055_vtau_sa_rol, &
-                                          w110_vtau_sa_rol, &
-                                          w055_ext_gcm_sa_rol, &
-                                          w110_ext_gcm_sa_rol, &
-                                          sw_ext_sa_row, & ! input
-                                          sw_ssa_sa_row, &
-                                          sw_g_sa_row, &
-                                          lw_ext_sa_row, &
-                                          lw_ssa_sa_row, &
-                                          w055_ext_sa_row, &
-                                          w110_ext_sa_row, &
-                                          pressure_sa_row, &
+                                          pa%w055_vtau_sa_rol, &
+                                          pa%w110_vtau_sa_rol, &
+                                          pa%w055_gcm_sa_rol, &
+                                          pa%w110_gcm_sa_rol, &
+                                          pa%sw_ext_sa_row, & ! input
+                                          pa%sw_ssa_sa_row, &
+                                          pa%sw_g_sa_row, &
+                                          pa%lw_ext_sa_row, &
+                                          pa%lw_ssa_sa_row, &
+                                          pa%w055_ext_sa_row, &
+                                          pa%w110_ext_sa_row, &
+                                          pa%pressure_sa_row, &
                                           shtj, &
                                           shj, &
                                           dz, &
-                                          troprow, &
+                                          pa%troprow, &
                                           pressg, &
                                           ilg, &
                                           il1, &
@@ -195,12 +177,14 @@
                                           levsa, &
                                           nbs, &
                                           nbl)
+       else
+          sw_ext_sa = 0.0; sw_ssa_sa = 0.0; sw_g_sa = 0.0; lw_abs_sa = 0.0
        end if
        ! *
        ! * Evaluate the stratospheric aerosols optical properties.
        ! *
        call calc_strat_aerosol_optics(vstau, vsssa, vsg, vsabs, shtj, dz, pressg, &
-                                      vtaurow, troprow,                           &
+                                      vtaurox, pa%troprow,                        &
                                       sw_ext_sa, sw_ssa_sa, sw_g_sa, lw_abs_sa,   &
                                       ivtau, il1, il2, ilg, lay, lev)
     end if

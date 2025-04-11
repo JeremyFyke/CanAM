@@ -88,6 +88,10 @@ module tileinfo_mod
      irlic = 0
   end if
   !
+  if ((iulak + irlwt + irlic) <= 0) then
+     call xit('SFC_TILEINFO', -2)
+  end if
+  !
   !     * calculate tile index locations for ocean
   !     * water/ice tiles referenced by the pat/rot
   !     * arrays like farepat/farerot.

@@ -60,7 +60,7 @@
 !     * general diagnostic fields not under control of cpp directives
 !     * and not used in coupler.
 !
- subroutine zeroacc4(ijpak, ivtau)
+ subroutine zeroacc4(ijpak)
   use compak
   use agcm_types_mod,    only : phys_options
   use agcm_types_mod,    only : phys_diag
@@ -68,7 +68,6 @@
   implicit none
 
   integer, intent(in) :: ijpak
-  integer, intent(in) :: ivtau
 
   integer :: isf
   integer :: n
@@ -556,9 +555,11 @@
   if (phys_diag%aodpth) then
      if (phys_options%explvol) then
         call pkzeros2(odbvpak,ijpak,   1)
-        call pkzeros2(odsvpak,ijpak,   1)
         call pkzeros2(odbvpal,ijpak,   1)
-        call pkzeros2(odsvpal,ijpak,   1)
+        if (ivtau == 1) then
+           call pkzeros2(odsvpak,ijpak,   1)
+           call pkzeros2(odsvpal,ijpak,   1)
+        end if
      end if
      if (.not. phys_options%pla) then
         call pkzeros2(exb2pak,ijpak,   1)
@@ -869,11 +870,13 @@
   call pkzeros2(cfnspak,ijpak,   1)
   call pkzeros2(cfnrpak,ijpak,   1)
   call pkzeros2(ch4hpak,ijpak,   1)
-  call pkzeros2(ch4npak,ijpak,   1)
   call pkzeros2(wfrapak,ijpak,   1)
   call pkzeros2(cw1dpak,ijpak,   1)
-  call pkzeros2(cw2dpak,ijpak,   1)
   call pkzeros2(fcolpak,ijpak,   1)
+  if (.not. phys_options%agcm_classic) then
+     call pkzeros2(ch4npak,ijpak,   1)
+     call pkzeros2(cw2dpak,ijpak,   1)
+  end if
 
 ! boundary layer output
   if (phys_diag%switch_pbl_diag .and. phys_diag%switch_pbl_state_heights) then

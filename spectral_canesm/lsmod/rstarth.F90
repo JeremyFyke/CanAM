@@ -13,7 +13,7 @@ module restart_mod
 
  subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
                     lrlmt, khem, sg, sh, avgps, imdh, iyear, &
-                    lay, icoord,  ptoit,  moist, itrvar, ivtau, tnap, tnam, &
+                    lay, icoord,  ptoit,  moist, itrvar, tnap, tnam, &
                     xsfxt, xsfxtc, xtvit0, xtvit, xsfxcorr, &
                     p, c, t, es, pm, cm, tm, esm, &
                     ps, psm, phis, trac, tracm)
@@ -250,7 +250,6 @@ module restart_mod
   integer, intent(in) :: ijpak
   integer, intent(in) :: in
   integer, intent(in) :: itrvar
-  integer, intent(in) :: ivtau  !< Switch for type of stratospheric aerosol \f$[unitless]\f$
   integer, intent(in) :: imdh
   integer, intent(in) :: iyear
   integer, intent(in) :: khem
@@ -379,7 +378,7 @@ module restart_mod
   real*8 , dimension(5) :: xsfxw8 !<
   real, dimension(10) :: xsfxw !<
   equivalence (xsfxw8,xsfxw)
-  real hlakmax
+  real :: hlakmax
 
   !-----------------------------------------------------------------------
 
@@ -597,8 +596,10 @@ module restart_mod
 
     ntlc=ntld*ican
     ntlcp1=ntld*icanp1
-    ibuf(3) = nc4to8("FCAN")
-    call rpkphs4(lu,fcanpat,ntlcp1,ibuf,lonsl,nlat,ilat,lev,lct)
+    if (.not. phys_options%agcm_classic) then
+       ibuf(3) = nc4to8("FCAN")
+       call rpkphs4(lu,fcanpat,ntlcp1,ibuf,lonsl,nlat,ilat,lev,lct)
+    end if
 
     ibuf(3) = nc4to8("ALVC")
     call rpkphs4(lu,alvcpat,ntlcp1,ibuf,lonsl,nlat,ilat,lev,lct)
@@ -687,8 +688,10 @@ module restart_mod
     ibuf(3) = nc4to8("DPTH")
     call rpkphs4(lu,dpthpat,ntld,ibuf,lonsl,nlat,ilat,lev,lct)
 
-    ibuf(3) = nc4to8(" DRN")
-    call rpkphs4(lu, drnpat,ntld,ibuf,lonsl,nlat,ilat,lev,lct)
+    if (.not. phys_options%agcm_classic) then
+       ibuf(3) = nc4to8(" DRN")
+       call rpkphs4(lu, drnpat,ntld,ibuf,lonsl,nlat,ilat,lev,lct)
+    end if
 
     ibuf(3) = nc4to8("SOCI")
     call rpkphs4(lu,socipat,ntld,ibuf,lonsl,nlat,ilat,lev,lct)
@@ -2367,7 +2370,9 @@ module restart_mod
     ntlc=ntld*ican
     ntlcp1=ntld*icanp1
     ibuf(3) = nc4to8("FCAN")
-    call wpkphs4(lu,fcanpat,ntlcp1,ibuf,lonsl,nlat,ilat,ilev, lev,lct)
+    if (.not. phys_options%agcm_classic) then
+      call wpkphs4(lu,fcanpat,ntlcp1,ibuf,lonsl,nlat,ilat,ilev, lev,lct)
+    end if
 
     ibuf(3) = nc4to8("ALVC")
     call wpkphs4(lu,alvcpat,ntlcp1,ibuf,lonsl,nlat,ilat,ilev, lev,lct)
@@ -2442,8 +2447,10 @@ module restart_mod
     ibuf(3) = nc4to8("DPTH")
     call wpkphs4(lu,dpthpat,ntld,ibuf,lonsl,nlat,ilat,ilev, lev,lct)
 
-    ibuf(3) = nc4to8(" DRN")
-    call wpkphs4(lu, drnpat,ntld,ibuf,lonsl,nlat,ilat,ilev, lev,lct)
+    if (.not. phys_options%agcm_classic) then
+       ibuf(3) = nc4to8(" DRN")
+       call wpkphs4(lu, drnpat,ntld,ibuf,lonsl,nlat,ilat,ilev, lev,lct)
+    end if
 
     ibuf(3) = nc4to8("SOCI")
     call wpkphs4(lu,socipat,ntld,ibuf,lonsl,nlat,ilat,ilev, lev,lct)

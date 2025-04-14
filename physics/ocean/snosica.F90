@@ -52,7 +52,7 @@ subroutine snosica(salb,csal, &
   real, intent(in), dimension(ilg) :: albs !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: gc !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: sic !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: gta !Only used when [use_gtio_cpl = .false.], if .true., replaced by gt
+  real, intent(in), dimension(ilg) :: gta
   real, intent(in), dimension(ilg) :: csz !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: rhon !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: gt !< Variable description\f$[units]\f$

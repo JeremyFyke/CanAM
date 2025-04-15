@@ -645,13 +645,15 @@ module restart_mod
       write(6,*) 'WARNING: Snow fraction and maximum effective snow mass are not in the restart.'
       write(6,*) 'the values will be set to zero for the first time step.'
       fnpat = 0.0
-      smmxpat = 0.0
+      if (phys_options%agcm_classic) smmxpat = 0.0
     else
       ibuf(3) = nc4to8("  FN")
       call rpkphs4(lu,fnpat,  im,ibuf,lonsl,nlat,ilat,lev,lswt)
 
-      ibuf(3) = nc4to8("SMMX")
-      call rpkphs4(lu,smmxpat,  im,ibuf,lonsl,nlat,ilat,lev,lswt)
+      if (phys_options%agcm_classic) then
+         ibuf(3) = nc4to8("SMMX")
+         call rpkphs4(lu,smmxpat,  im,ibuf,lonsl,nlat,ilat,lev,lswt)
+      end if
     end if
 
     ibuf(3) = nc4to8("RHON")
@@ -780,9 +782,11 @@ module restart_mod
     ibuf(3) = nc4to8("BLAK")
     call rpkphs4(lu,blakpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
 
+    hlakpak = 0.0
     ibuf(3) = nc4to8("HLAK")
     call rpkphs4(lu,hlakpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
 
+    llakpak = 0.0
     ibuf(3) = nc4to8("LLAK")
     call rpkphs4(lu,llakpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
 
@@ -794,6 +798,7 @@ module restart_mod
        end if
     end if
 
+    ldmxpak = 0.0
     ibuf(3) = nc4to8("LDMX")
     call rpkphs4(lu,ldmxpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
     ! limit the mixed layer depth to lake depth on second last level when using variable levels.  Only important whan starting from a 200 run
@@ -803,6 +808,7 @@ module restart_mod
        end do
     end if
 
+    lzicpak = 0.0
     ibuf(3) = nc4to8("LZIC")
     call rpkphs4(lu,lzicpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
     if (phys_options%reduced_lake_levels) then
@@ -831,7 +837,7 @@ module restart_mod
        if (phys_options%reduced_lake_levels) then
           do i=1,ip0j
              hlakmax=min(0.5*2**(nlklm-1),hlakpak(i)) ! limit lake depth to maximum nlklm level 
-             nlklpak(i) = real(nint(log(hlakmax)/log(2.))+2) ! closest level index defined from levels 0.5*2**(nlkpak-1)
+             if (hlakmax> 0.0) nlklpak(i) = real(nint(log(hlakmax)/log(2.))+2) ! closest level index defined from levels 0.5*2**(nlkpak-1)
           end do
        end if
 
@@ -2410,8 +2416,10 @@ module restart_mod
     ibuf(3) = nc4to8("  FN")
     call wpkphs4(lu,fnpat,  im,ibuf,lonsl,nlat,ilat,ilev, lev,lswt)
 
-    ibuf(3) = nc4to8("SMMX")
-    call wpkphs4(lu,smmxpat,  im,ibuf,lonsl,nlat,ilat,ilev, lev,lswt)
+    if (phys_options%agcm_classic) then
+       ibuf(3) = nc4to8("SMMX")
+       call wpkphs4(lu,smmxpat,  im,ibuf,lonsl,nlat,ilat,ilev, lev,lswt)
+    end if
 
     ibuf(3) = nc4to8("RHON")
     call wpkphs4(lu,rhonpat,  im,ibuf,lonsl,nlat,ilat,ilev, lev,lswt)

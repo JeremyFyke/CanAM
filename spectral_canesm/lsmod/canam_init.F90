@@ -627,6 +627,7 @@
   ! * time varying CTEM.
   !
   if (phys_options%agcm_classic) then
+     smmxpat               = 0.0
      maxAnnualActLyrpat    = 0.0
      anndefctpak           = 0.0
      annpcppak             = 0.0

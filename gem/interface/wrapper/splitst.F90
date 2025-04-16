@@ -24,7 +24,7 @@ contains
 
    function splitst4(cvn, con, cin, csn, cvd1, cvd2, cvs, fmosaik, fmul,  &
         cvb, dynini, stagg, F_vmin, F_vmax, F_wload, F_hzd, F_monot, F_massc, &
-        F_flags, F_string_S) result(F_istat)
+        F_intp, F_flags, F_string_S) result(F_istat)
       use str_mod
       use clib_itf_mod, only: clib_toupper
       use tracers_attributes_mod, only: tracers_attributes
@@ -34,6 +34,7 @@ contains
       character(len=*), intent(in)  :: F_string_S
       character(len=*), intent(out) :: con,cvn,cin,csn,cvd1,cvd2,cvb,cvs
       character(len=*), intent(out) :: F_flags(:)
+      character(len=*), intent(out) :: F_intp
       integer, intent(out) ::  fmul,fmosaik,dynini,stagg
       real, intent(out) :: F_vmin, F_vmax
       integer, intent(out) :: F_wload, F_hzd, F_monot, F_massc
@@ -70,6 +71,7 @@ contains
       ! hzd       horizontal diffusion flag
       ! monot     monotoicity flag
       ! massc     mass conserversion flag
+      ! intp      interpolation method flag
       ! flags     other flags
       !
       !            - Input -
@@ -93,9 +95,10 @@ contains
       integer,parameter :: IDX_HZD = 11
       integer,parameter :: IDX_MONOT = 12
       integer,parameter :: IDX_MASSC = 13
-      integer,parameter :: IDX_FLAGS = 14
+      integer,parameter :: IDX_INTP = 14
+      integer,parameter :: IDX_FLAGS = 15
 
-      integer,parameter :: NIDX = 14
+      integer,parameter :: NIDX = 15
       integer,parameter :: NIDX_MIN = 5
       integer,parameter :: NIDX_EXTRA = 32 - NIDX
       integer,parameter :: NIDX_MAX = NIDX + NIDX_EXTRA
@@ -116,10 +119,12 @@ contains
            'hzd    ', &
            'monot  ', &
            'massc  ', &
+           'intp   ', &
            'flags  '  &
            /)
 
       character(len=1024) :: string_S,kv_S(2,NIDX_MAX),s1_S,s2_S,attr_S,str2(2)
+      character(len=9) :: intp_S
       integer :: nkeys, istat, ind,iwload, ihzd, imonot, imassc, n
       real :: rvmin
       !-------------------------------------------------------------------
@@ -145,7 +150,8 @@ contains
          cvn  = cvn(1:ind-1)
       endif
       if (attr_S /= ' ') then
-         istat = tracers_attributes(attr_S, iwload, ihzd, imonot, imassc, rvmin, F_ignore_L=.true.)
+         istat = tracers_attributes(attr_S, iwload, ihzd, imonot, imassc, rvmin, &
+                                    F_intp_S=intp_S, F_ignore_L=.true.)
          call msg(MSG_WARNING, '(splitst/gesdict) Attibute specified within vname depracated: '//trim(kv_S(VAL,IDX_VN)))
       endif
 
@@ -233,6 +239,11 @@ contains
       if (kv_S(VAL,IDX_MASSC) /= '') then
          istat = str_toint(F_massc, kv_S(VAL,IDX_MASSC))
          if (.not.RMN_IS_OK(istat)) return
+      endif
+
+      F_intp = 'TRICUB'
+      if (kv_S(VAL,IDX_INTP) /= '') then
+        F_intp = kv_S(VAL,IDX_INTP)
       endif
 
       F_flags = ''

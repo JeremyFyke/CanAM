@@ -6,7 +6,7 @@
 
 subroutine init_ghg_scenario2(mynode)
   !***********************************************************************
-  ! read ghg scenario values from a file named ghg_scenario
+  ! Read GHG scenario values from a file named ghg_scenario
   !
   ! input
   !   integer*4 :: mynode  ...mpi node (used to restrict i/o to node 0)
@@ -15,7 +15,7 @@ subroutine init_ghg_scenario2(mynode)
   !   logical :: interp_ghgts ...flags interpolation of ghg time series in
   !                           the gcm driver.
   !
-  ! jason cole....... jan 112016. removed initialization from internal
+  ! jason cole....... jan 11,2016. removed initialization from internal
   !                                data statements.  always from file.
   !                                removed stuff that seemed unnecessary.
   ! larry solheim ... jun 23,2013. add interpolation of rcp6 and use
@@ -28,7 +28,8 @@ subroutine init_ghg_scenario2(mynode)
                                 ghg_n2o_scn_offset, ghg_f11_scn_offset,  &
                                 ghg_f12_scn_offset, ghg_f113_scn_offset, &
                                 ghg_f114_scn_offset
-  !--- ghg constants used by the radiation
+
+  !--- GHG constants used by the radiation
   use radcons_mod,       only : co2_ppm, ch4_ppm, n2o_ppm, f11_ppm, f12_ppm, &
                                 f113_ppm, f114_ppm
   use agcm_types_mod,    only : phys_options

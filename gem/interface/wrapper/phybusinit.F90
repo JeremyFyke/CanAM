@@ -27,7 +27,7 @@
   use tracers_info_mod, only : modl_tracers, num_agcm_tracers, indxa, indxna
   use chem_params_mod,  only : levssad, nlvarc, nchdg, nlso4, nsfcem, nvdep, nwflx, nchl
   use em_scenarios_defs, only : ivtau
-  use tracers_defs_mod, only : tr_hzd, tr_massc, tr_min, tr_monot
+  use tracers_defs_mod, only : tr_hzd, tr_massc, tr_min, tr_monot, tr_intp
   use phy_options,      only : cplocn_l
   use classicParams,    only : ctem_options => c_switch
 
@@ -54,7 +54,7 @@
   character(len=2)   :: zz
   character(len=12)  :: tmin_s
   character(len=80)  :: vdname      ! Tracer descriptive name
-  character(len=50)  :: dyn_attr
+  character(len=65)  :: dyn_attr
   character(len=128) :: bus_string
   
   integer, dimension(ntrac) :: sfrc_offset
@@ -156,6 +156,7 @@
   !
   allocate(tr_bus_offset(ntrac))
 
+  ! Monotonicity setting for all tracers
   if (trim(tr_monot) == 'ILMC') then
      ioption = 2
   else if (trim(tr_monot) == 'QMSL') then
@@ -165,6 +166,7 @@
   end if
   write(imono, '(i1)') ioption
 
+  ! Mass conservation setting for all tracers
   if (trim(adjustl(tr_massc)) == 'BC') then
      ioption = 1
   else ! assumes trim(tr_massc) == 'NIL'
@@ -172,6 +174,7 @@
   end if
   write(imassc, '(i1)') ioption
 
+  ! Horizontal diffusion logical setting for all tracers
   if (tr_hzd) then
      ioption = 1
   else
@@ -187,7 +190,7 @@
      vdname = modl_tracers(nn) % lng_name
      ! Convert all dynamic options to strings
      write(tmin_s, '(e12.3)') modl_tracers(nn) % tmin
-     dyn_attr = ';min=' // trim(tmin_s) // ';monot=' // imono  // ';massc=' // imassc // ';hzd=' // ihzd
+     dyn_attr = ';min=' // trim(tmin_s) // ';monot=' // imono  // ';massc=' // imassc // ';hzd=' // ihzd // ';intp=' // trim(tr_intp)
 
      bus_string = 'VN=TR/' // trim(trname) // ':P' // trim(dyn_attr) // &
                    & '; ON=' // trim(trname) // ';VD=' // trim(vdname) // ';VS=T;VB=D1'
@@ -279,9 +282,9 @@
         trname = "XLM" // z1
         vdname = "TKE Mixing length for tile " // z1 // " (m)"
         bus_string = 'VN=XLM_' // z1 // '_rol; ON=' // trname // ';VD=' // trim(vdname) // ';VS=T;VB=P0'
-        call gesdict(ni, nk, group_offsets(nn), trim(bus_string))
+        call gesdict(ni, nk, phys_bus_offset(nn), trim(bus_string))
      end do
-     n_xlmrot = group_offsets(1)
+     n_xlmrot = phys_bus_offset(1)
   end if
 
 ! Work-around for splitting some CLASSIC arrays with large sizes, to make them manage-able for

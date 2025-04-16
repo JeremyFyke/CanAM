@@ -9,9 +9,8 @@
 !! @author Norm McFarlane, John Scinocca, Carsten Abraham
 !
 subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
-                   hmn,hsat,alpha,shat,ql, &
-                   euo,edo,dzo,duo,mdo,eps0o, &
-                   jb,lel,jt,mx,j0,jd,wrk, &
+                   hmn,hsat,alpha,shat,ql,euo,edo,dzo,duo,mdo,eps0o, &
+                   jb,lel,jt,mx,j0,jd,wrk,iseed, &
                    ilev,ilg,il1g,il2g,c0fac,msg, &
                    sdet,sdhat,qdet,qdhat,qld,qicd, &
                    sent,qent,wtail,tincrll,qincrll,lcl)
@@ -87,6 +86,7 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   real, intent(in), dimension(ilg)      :: wtail
   real, intent(in), dimension(ilg)      :: tincrll
   real, intent(in), dimension(ilg)      :: qincrll
+  integer, intent(in), dimension(ilg,4) :: iseed !< Random Number Generator Seed [dimensionless]\f$
 
   ! ###############################################################
   !
@@ -109,7 +109,6 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   real :: weight
   real :: zeps
   real :: r
-  real :: tinynum
   real :: epsrat
   real :: deltqs
   real :: afipterm
@@ -169,7 +168,7 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   real :: ddragf
   real :: rmfac
   real :: rand_real
-  logical :: dyndrag
+  logical :: dyndet
   logical :: dynent
   logical :: switch_saturated_downdraft
   
@@ -201,7 +200,6 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   real, dimension(ilg,ilev) :: qtot	 
   real, dimension(ilg,ilev) :: tincr	 
   real, dimension(ilg,ilev) :: qincr	 
-  real, dimension(ilg)      :: rnumb
   real, dimension(ilg,ilev) :: frmxfac	
   real, dimension(ilg,ilev) :: adens  
   real, dimension(ilg,ilev) :: hbuoy	 
@@ -224,7 +222,7 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   real, dimension(ilg,ilev) :: phat	 
   real, dimension(ilg,ilev) :: rhorat	 
   real, dimension(ilg) :: mfb    
-  real, dimension(ilg,ilev) :: gamma
+  real, dimension(ilg,ilev) :: vmf_gamma
   real, dimension(ilg,ilev) :: dz
   real, dimension(ilg,ilev) :: hu
   real, dimension(ilg,ilev) :: hd
@@ -234,6 +232,8 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   real, dimension(ilg,ilev) :: cu
   real, dimension(ilg,ilev) :: qds
   real, dimension(ilg)      :: eps0
+  real, dimension(ilg)      :: fdet 
+
   real, dimension(ilg)      :: rmue
   real, dimension(ilg)      :: zdef
   real, dimension(ilg)      :: fact
@@ -256,6 +256,7 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   real, dimension(ilg,ilev) :: qdw
   real :: satpres
 
+  real(kind=8), dimension(ilg) :: rnumb
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -276,7 +277,7 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   real, parameter :: rmf = 3.
   real :: mudyn
   real :: vmasfc 
-  real :: dragfac = 0.0001
+  real :: dragfac
   real, parameter :: vvsqmin = 0.0001
   real, parameter :: fmmin = 0.00001 
   real :: qlthres  
@@ -313,7 +314,6 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   vmasfc  = ap_deep_conv_vmasfc
   mudyn   = ap_deep_conv_mudyn
 
-
   ddragfc = 1.0
 !**
 
@@ -325,8 +325,11 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   weight = ap_weight
   satpres=25.
   fmax = 0.005
-  tinynum=tiny(r)
-  call random_number(rnumb)
+
+  ! Generate a random real number in [0, 1)
+  do il = 1, 30
+     call kissvec(iseed, rnumb, il1g, il2g, ilg)
+  end do
 
   !----------------------------------------------------------------------
   zeps = 1.e-33
@@ -407,17 +410,17 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
       gamip=qsip*(1.+qsip/eps1)*eps1*hs &
            /(rgas*t(il,k)**2)*hv/cpres
       if(t(il,k) >= t2) then
-         gamma(il,k)=gamwp
+         vmf_gamma(il,k)=gamwp
       end if
       if(t(il,k) <= t1) then
-         gamma(il,k)=gamip
+         vmf_gamma(il,k)=gamip
       end if
       if(t(il,k) > t1 .and. t(il,k) < t2) then
          afacwp=(1.-friw)*eps1*hv/(rgas*t(il,k)**2) +dfriw
          afwpterm=afacwp*qswp*(1.+qswp/eps1)
          afacip=friw*eps1*hs/(rgas*t(il,k)**2) -dfriw
          afipterm=afacip*qsip*(1.+qsip/eps1)
-         gamma(il,k)=(afwpterm+afipterm)*hv/cpres
+         vmf_gamma(il,k)=(afwpterm+afipterm)*hv/cpres
       endif
       
       hmn (il,k)=cpres*t(il,k)+grav*z(il,k)+hv*q  (il,k)
@@ -430,14 +433,14 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
       
       deltqs=max(qst(il,k)-q(il,k),0.)
       epsrat=cpres*t(il,k)/hv
-      anum=0.608*(1.+gamma(il,k))*hv*epsrat
-      denomx=1.+0.608*gamma(il,k)*epsrat
+      anum=0.608*(1.+vmf_gamma(il,k))*hv*epsrat
+      denomx=1.+0.608*vmf_gamma(il,k)*epsrat
       hbuoy(il,k)=hsat(il,k)-anum*deltqs/denomx
       anum1=0.608*epsrat/denomx
-      frmnum=epsrat*(1.+gamma(il,k))*hv
-      frmxfac(il,k)=(denomx+gamma(il,k)*epsrat)/(1.+gamma(il,k)) 
+      frmnum=epsrat*(1.+vmf_gamma(il,k))*hv
+      frmxfac(il,k)=(denomx+vmf_gamma(il,k)*epsrat)/(1.+vmf_gamma(il,k)) 
       hbuoy(il,k)=max(hbuoy(il,k),hmn(il,k))
-      qbuoy(il,k)=q(il,k)+deltqs-anum1*gamma(il,k)*deltqs
+      qbuoy(il,k)=q(il,k)+deltqs-anum1*vmf_gamma(il,k)*deltqs
       sbuoy(il,k)=(hbuoy(il,k)-hv*qbuoy(il,k))/cpres
       hbcfc(il,k)=0.608*grav*denomx/anum
     end do
@@ -446,7 +449,7 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   do il = il1g,il2g
      hsthat(il,msg+1)=hsat(il,msg+1)
      qsthat(il,msg+1)=qst(il,msg+1)
-     gamhat(il,msg+1)=gamma(il,msg+1)
+     gamhat(il,msg+1)=vmf_gamma(il,msg+1)
      qhat(il,msg+1)=q(il,msg+1)
      hsum(il)=0.
      totpcp(il)  =0.
@@ -457,6 +460,7 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
      rl(il)=hv
      jt(il)=max(lel(il),msg+2)
      eps0(il)=0.
+     fdet(il) = 0.0001
      buoysum(il)=0.
      hub(il)=hu(il,ilev)
      j0(il)=ilev
@@ -479,7 +483,7 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   do k = msg + 2,ilev
     do il = il1g,il2g
        qsthat(il,k)=qst(il,k)
-       gamhat(il,k)=gamma(il,k)
+       gamhat(il,k)=vmf_gamma(il,k)
        qhat(il,k)=q(il,k)
        if(k >= lel(il)) then
           if(qst(il,k-1) /= qst(il,k))  then
@@ -492,9 +496,9 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
                   /(q(il,k-1)-q(il,k))
           end if
           
-          if(gamma(il,k-1) /= gamma(il,k))  then
-             gamhat(il,k)=log(gamma(il,k-1)/gamma(il,k)) &
-                  *gamma(il,k-1)*gamma(il,k)/(gamma(il,k-1)-gamma(il,k))
+          if(vmf_gamma(il,k-1) /= vmf_gamma(il,k))  then
+             gamhat(il,k)=log(vmf_gamma(il,k-1)/vmf_gamma(il,k)) &
+                  *vmf_gamma(il,k-1)*vmf_gamma(il,k)/(vmf_gamma(il,k-1)-vmf_gamma(il,k))
           end if
        end if
        hsthat(il,k)=cpres*shat(il,k)+hv*qsthat(il,k)
@@ -617,11 +621,12 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   do j=ilev-1,msg+2,-1
      do il=il1g,il2g
         pcpinc=0. 
-        fafcn=0.
+        fafcn=1.0
         famult=1.
         befscal=2.*dz(il,j)/(1.+vmasfc)
+        befscaldy=2.*dz(il,j)/((1.+mudyn+vmasfc))
         hdens = rgas * t(il,j) / grav ! Calculation of density scale height of atmosphere
-        dyndrag =.false.
+        dyndet =.false.
         dynent = .false. 
 !
 !   initial updraft calculations
@@ -633,16 +638,17 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
               eu(il,j)=(mu(il,j)-mu(il,j+1))/dz(il,j)
               du(il,j)=0.
            else
-              ratio=mu(il,j+1)*dz(il,j)/ &
+             wfac1=1.0-0.5*dz(il, j)/(zf(il,jt(il))-zf(il,j+1))
+             ratio=mu(il,j+1)*dz(il,j)*wfac1/ &
                    (1.+2.*eps0(il)*summf(il))
-              fmexp=mu(il,j+1)*(1.+ratio*eps0(il)) 
+             fmexp=mu(il,j+1)*(1.+ratio*eps0(il))*(1.-dz(il, j)/(zf(il,jt(il))-zf(il,j+1))) 
 
 !
 !  *switch on the boundary layer enhancement below the lcl of undiluted ambient surface layer air. 
 !
               mu(il,j)=fmexp
-              eu (il,j)=(fmexp-mu(il,j+1))/dz(il,j)
-              du (il,j)=0.0 
+              du(il, j)=2.*mu(il,j+1) * (1.-wfac1)/dz(il, j)
+              eu(il, j)=(fmexp-mu(il,j+1))/dz(il,j) + du(il, j) 
            end if
            denmse=mu(il,j+1)+eu(il,j)*dz(il,j)
            anumse=mu(il,j+1)*hu(il,j+1) &
@@ -692,9 +698,9 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
             !Precipitation formation and fallout similar to D'Andrea et al. (2014) 
             ! except applied only to the liquid water component in mixed phase cloud. 
             ! "softened" conversion/fallout rate based on a specified threshold condensed water content (qlthres).
-                 alphamp=1.-friw
-                 qltmp=(1.-friw)*max(qtot(il,j)-qu(il,j),0.)
-                                  bffac = 1.0
+                 alphamp=1.
+                 qltmp=max(qtot(il,j)-qu(il,j),0.)
+                 bffac = 1.0
                  facerfc=qlthres/(bffac*max(qltmp,qlthres/1000.)) 
                  fac=bffac*(1.+facerfc)*exp(-2.*facerfc)
                  c0=alphamp*fac*c0Sund/sqrt(max(vvsq(il, j+1),vvsqmin))                   
@@ -735,30 +741,33 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
 ! To correctly implement dynamical entrainment 
 ! Evaluate the updraft vertical velocity at the upper interface for both both minimum and 
 ! dynamical entrainment rates and use the minimum of the two estimates 
-!aug23**
-              befscaldy=2.*dz(il,j)/((1.+mudyn+vmasfc))
-             wexfac=max(1.- mudyn*befscaldy/hdens,1.e-6)
-             vvsqtst1=(vvsq(il,j+1)+befscaldy*buoyan(il, j))/wexfac
-             dreff=max((fmexp/mu(il,j+1)-1.)/dz(il,j),1.e-6)
+             if(j>=jlcl(il)) then
+              dreff=eu(il,j)/fmbar
+             else
+              dreff=log(1.+ratio*eps0(il))/dz(il, j)+dragfac
+             end if
              wexfac=1.+befscal*dreff 
-             vvsqtst2= (vvsq(il,j+1)+befscal*buoyan(il, j))/wexfac   
-
-           If (dynent) then
-              vvsqtst=min(vvsqtst1,vvsqtst2)
+             vvsqtst1= max((vvsq(il,j+1)+befscal*buoyan(il, j))/wexfac,vvsqmin)
+             vvfac=sqrt(vvsqtst1/vvsq(il,j+1))
+             dfafc=vvfac*rhorat(il,j)/rhorat(il,j+1) 
+             wfac1=(dfafc)**mudyn
+             fafcn=wfac1*(1.-dz(il, j)/(zf(il,jt(il))-zf(il,j+1)))
+             ratio=mu(il,j+1)*dz(il,j)/(1.+2.*eps0(il)*summf(il))
+             dreff=log(1.+0.5*ratio*eps0(il)*(1.+fafcn))/dz(il, j)&
+                     +dragfac-mudyn/hdens
+             wexfac=1.+befscaldy*dreff 
+             vvsqtst2=max((vvsq(il,j+1)+befscaldy*buoyan(il, j))/wexfac,vvsqmin)
+             vvsqtst=min(vvsqtst1,vvsqtst2)
+             vvfac=sqrt(vvsqtst/vvsq(il,j+1))
+             dfafc=vvfac*rhorat(il,j)/rhorat(il,j+1) 
+!
+             if(dfafc>1.0 .and. j< jlcl(il)) then
+              dynent=.true.
            else
-              vvsqtst = vvsqtst2 
+              vvsqtst=vvsqtst1
            end if
-
-           if(dyndrag) then 
-
-           befscaldy=2.*dz(il,j)/(1.+vmasfc-ddragfc)
-           dreff=max(fmexp/mu(il,j+1)-1.,0.)/dz(il,j)&
-               + (ddragfc)/hdens
-           wexfac=1.+befscaldy*dreff
-           vvsqtst1=(vvsq(il,j+1)+befscaldy*buoyan(il, j))/wexfac      
-           vvsqtst=min(vvsqtst,vvsqtst1)          
-           end if
-
+!
+!****
            vvsq(il,j)=max(vvsqtst,vvsqmin)
            vvfac=sqrt(vvsq(il,j)/vvsq(il,j+1))
            dfafc=vvfac*rhorat(il,j)/rhorat(il,j+1)
@@ -773,200 +782,203 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
 !* get corrected mass flux at the upper interface and updraft properties
 !* if dynamical entrainment is active.
 !*          
-              fmtest=mu(il,j+1)*(dfafc**mudyn)*famult
-              deltfm=fmtest-mu(il,j)
-              if(deltfm > 0.) then
-!
-                if(zf(il, j) > max(zbref(il), zf(il,jlfc(il)))) then
-                dynent=.true.
-                end if
+           wfac1=(dfafc)**mudyn
+           fafcn=wfac1*(1.-dz(il, j)/(zf(il,jt(il))-zf(il,j+1)))
+           fmtest = mu(il,j+1)*(1.+0.5*ratio*eps0(il)*(1.+fafcn))*fafcn
+           deltfm=fmtest-mu(il,j)
+           if(deltfm > 0.) then
 !
 !*
-!* limit the dynamical component of the entrainment to the region above the lfc of cloudy air
+!* limit the dynamical component of the entrainment to the region above the LCL of cloudy air
 !*
-                 if((j < jlfc(il)) .and. (zf(il,j) > zbref(il)))  then 
+               if((j < jlcl(il)) .and. (zf(il,j) > zbref(il)))  then 
                   if(dynent) then
                     mu(il,j)=fmtest 
                     eutst= (mu(il,j)-mu(il,j+1))/dz(il,j)
-                    eu(il,j)=max(eu(il,j),eutst) 
+                    du(il, j)=mu(il,j+1)/(zf(il,jt(il))-zf(il,j+1))
+                    eu(il, j)=eutst+du(il, j)
                   else 
                     fmtest=mu(il,j+1)*dfafc*famult
                     famult=mu(il,j)/fmtest
                     dfarea(il,j)=famult*dfarea(il,j+1) 
                     famult=1. 
                   end if
-                 else
+               else
                   fmtest=mu(il,j+1)*dfafc*famult
                   famult=mu(il,j)/fmtest
                   dfarea(il,j)=famult*dfarea(il,j+1) 
                   famult=1. 
-                end if
+               end if
                  fmbar=0.5*(mu(il,j)+mu(il,j+1))
                  summf(il)=summf(il)+dz(il,j)*fmbar
-              else
+           else
 !* 
 !* detrainment activation when deltfm < 0. 
 !*
-                 mu(il,j)=mu(il,j+1)*(dfafc)*famult                   
-                 fmbar=0.5*(mu(il,j)+mu(il,j+1))
-                 summf(il)=summf(il)+dz(il,j)*fmbar
-                 du(il,j)=max(fmexp-mu(il,j),0.)/dz(il,j)
-                 if (du(il, j) > 0.0) then
-                 dyndrag=.true.
-                 end if
-              end if
+
+               mu(il,j) = fmtest                            
+               fmbar=0.5*(mu(il,j)+mu(il,j+1))
+               summf(il)=summf(il)+dz(il,j)*fmbar
+               du(il, j)=mu(il,j+1)*max(1.-wfac1,0.)/dz(il, j)
+               if (du(il, j) > 0.0) then
+                  dyndet=.true.
+                  du(il, j)=du(il, j)+mu(il,j+1)/(zf(il,jt(il))-zf(il,j+1))
+                  eu(il, j)=max(du(il, j)+(mu(il, j)-mu(il,j+1))/dz(il, j),0.)
+               end if
+           end if
 !*
 !* correction step for updraft properties for dynamical entrainment  
 !*       
-              if(deltfm > 0.0) then
-                 denmse=mu(il,j+1)+eu(il,j)*dz(il,j)
-                 anumse=mu(il,j+1)*hu(il,j+1) &
+
+           if(dynent.or.dyndet) then
+               denmse=mu(il,j+1)+eu(il,j)*dz(il,j)
+               anumse=mu(il,j+1)*hu(il,j+1) &
                       +dz(il,j)*eu(il,j)*hent(il,j) 
-                 hu(il,j)=anumse/denmse
-                 anumqt=mu(il,j+1)*qtot(il,j+1) &
+               hu(il,j)=anumse/denmse
+               anumqt=mu(il,j+1)*qtot(il,j+1) &
                       +dz(il,j)*eu(il,j)*qent(il,j)           
-                 qtot(il,j)=anumqt/denmse 
+               qtot(il,j)=anumqt/denmse 
 !* 
 !*  check for condensation and rain water production
 !*
-                 if(j < jb(il)) then
-                    hueff=hu(il,j)+(hs-hv)*qicd(il,j+1)
-                 else
-                    hueff=hu(il,j)
-                 end if
-                 stest = shat(il,j) &
+               if(j < jb(il)) then
+                  hueff=hu(il,j)+(hs-hv)*qicd(il,j+1)
+               else
+                  hueff=hu(il,j)
+               end if
+               stest = shat(il,j) &
                        + (hueff-hsthat(il,j))/ &
                          (cpres * (1.+gamhat(il,j)))
-                 qtest = qsthat(il,j) &
+               qtest = qsthat(il,j) &
                        + gamhat(il,j)*(hueff-hsthat(il,j))/ &
                          (hv*(1.+gamhat(il,j)))
                  
-                 if(qtot(il,j) >= qtest)   then
-                    su(il,j)=stest
-                    qu(il,j)=qtest
-                    qdet(il,j)=qtest
-                    sdet(il,j)=stest
+               if(qtot(il,j) >= qtest)   then
+                  su(il,j)=stest
+                  qu(il,j)=qtest
+                  qdet(il,j)=qtest
+                  sdet(il,j)=stest
 !*
 !* rain production above the lcl
 !*
-                    ttst=su(il,j)-grav*zf(il,j)/cpres
-!!Dec14_2023
-                    t1=235.16
-                    t2=273.16
-                    friw=0.
-                    if(ttst < t2 .and. ttst > t1) then
-                       friw = (t2-ttst)/(t2-t1)  
-                    else 
-                       if(ttst <= t1) then
-                          friw=1.
-                       end if
-                    end if
-!!dec13_2023
-                    if(j < jlcl(il)) then
+                  ttst=su(il,j)-grav*zf(il,j)/cpres
+                  t1=235.16
+                  t2=273.16
+                  friw=0.
+                  if(ttst < t2 .and. ttst > t1) then
+                     friw = (t2-ttst)/(t2-t1)  
+                  else 
+                     if(ttst <= t1) then
+                        friw=1.
+                     end if
+                  end if
+                  if(j < jlcl(il)) then
                     !
                     ! Precipitation formation and fallout for the correction step 
                     ! 
-                        alphamp=1.-friw 
-                        qltmp=(1.-friw)*max(qtot(il,j)-qu(il,j),0.)
-                        bffac = 1.0
-                        facerfc=qlthres/(bffac*max(qltmp,qlthres/1000.)) 
-                        fac=bffac*(1.+facerfc)*exp(-2.*facerfc)       
-                        c0=alphamp*fac*c0Sund/sqrt(max(vvsq(il, j),vvsqmin))  
-                    else
-                         c0=0.
-                    end if
-                    qlfac=c0*mu(il,j)*dz(il,j)/denmse
-                    qtest=(qtot(il,j)+qlfac*qu(il,j))/(1.+qlfac)
-                    qtot(il,j)=max(qtest, qu(il,j))
-                    ql(il,j)=qtot(il,j)-qu(il,j)
-!!dec14
-                    qld(il,j)=(1.-friw)*ql(il,j)
-                    qicd(il,j)=friw*ql(il,j)
+                     alphamp=1.
+                     qltmp=max(qtot(il,j)-qu(il,j),0.)
+                     bffac = 1.0
+                     facerfc=qlthres/(bffac*max(qltmp,qlthres/1000.)) 
+                     fac=bffac*(1.+facerfc)*exp(-2.*facerfc)       
+                     c0=alphamp*fac*c0Sund/sqrt(max(vvsq(il, j),vvsqmin))  
+                  else
+                     c0=0.
+                  end if
+                  qlfac=c0*mu(il,j)*dz(il,j)/denmse
+                  qtest=(qtot(il,j)+qlfac*qu(il,j))/(1.+qlfac)
+                  qtot(il,j)=max(qtest, qu(il,j))
+                  ql(il,j)=qtot(il,j)-qu(il,j)
+                  qld(il,j)=(1.-friw)*ql(il,j)
+                  qicd(il,j)=friw*ql(il,j)
                     
 !
 ! correct updraft temperature and humidity
 !
-                    if(j < jb(il)) then
-                       hueff=hu(il,j)+(hs-hv)*qicd(il,j)
-                    else
-                       hueff=hu(il,j)
-                    end if
-                    stest = shat(il,j) &
+                  if(j < jb(il)) then
+                     hueff=hu(il,j)+(hs-hv)*qicd(il,j)
+                  else
+                     hueff=hu(il,j)
+                  end if
+                  stest = shat(il,j) &
                           + (hueff-hsthat(il,j))/ &
                             (cpres*(1.+gamhat(il,j)))
-                    qtest = qsthat(il,j) &
+                  qtest = qsthat(il,j) &
                           + gamhat(il,j)*(hueff-hsthat(il,j))/ &
                             (hv*(1.+gamhat(il,j)))
-                    su(il,j)=stest
-                    qu(il,j)=qtest
-                    qdet(il,j)=qtest
-                    sdet(il,j)=stest
+                  su(il,j)=stest
+                  qu(il,j)=qtest
+                  qdet(il,j)=qtest
+                  sdet(il,j)=stest
 !*
 !* increment precip. at this stage
 !*
-                    pcpinc=c0*mu(il,j)*dz(il,j)*(qtot(il,j)-qu(il,j)) 
-                 else
-                    qu(il,j)=qtot(il,j)
-                    su(il,j)=(hu(il,j)-hv*qtot(il,j))/cpres
-                    ql(il,j)=0.
-                    sdet(il,j)=su(il,j)
-                    qdet(il,j)=qtot(il,j)
-                    qld(il,j)=0.
-                 end if
+                  pcpinc=c0*mu(il,j)*dz(il,j)*(qtot(il,j)-qu(il,j)) 
+               else
+                  qu(il,j)=qtot(il,j)
+                  su(il,j)=(hu(il,j)-hv*qtot(il,j))/cpres
+                  ql(il,j)=0.
+                  sdet(il,j)=su(il,j)
+                  qdet(il,j)=qtot(il,j)
+                  qld(il,j)=0.
+               end if
 !*
 !* reevaluate buoyancy and vertical velocity at the upper interface
 !*
-                 ttst=su(il,j)-grav*zf(il,j)/cpres
-                 dtvbuoy=ttst-that(il,j) &
+               ttst=su(il,j)-grav*zf(il,j)/cpres
+               dtvbuoy=ttst-that(il,j) &
                       +.608*that(il,j)*(qu(il,j)-qhat(il,j))
-                 buoyan(il,j)=grav*(dtvbuoy/that(il,j)-ql(il,j))
-                 buoybar=0.5*(buoyan(il,j)+buoyan(il,j+1))
-                 befscaldy=2.*dz(il,j)/((1.+mudyn+vmasfc))
-             wexfac=1.-mudyn*befscaldy/hdens
-             vvsqtst1=(vvsq(il,j+1)+befscaldy*buoyan(il, j))/wexfac
-                 dreff=max((fmexp/mu(il,j+1)-1.)/dz(il,j),1.e-6)
-             wexfac=1.+befscal*dreff 
-             vvsqtst2= (vvsq(il,j+1)+befscal*buoyan(il, j))/wexfac        
-           If (dynent) then
-              vvsqtst=min(vvsqtst1,vvsqtst2)
-           else
-              vvsqtst = vvsqtst2 
+               buoyan(il,j)=grav*(dtvbuoy/that(il,j)-ql(il,j))
+               buoybar=0.5*(buoyan(il,j)+buoyan(il,j+1))
+
+               if(dyndet.or.dynent) then 
+!**** 
+                  wfac1=(dfafc)**mudyn
+                  fafcn=wfac1*(1.-dz(il, j)/(zf(il,jt(il))-zf(il,j+1)))
+                  ratio=mu(il,j+1)*dz(il,j)/(1.+2.*eps0(il)*summf(il))
+                  if(dynent) then 
+                     dreff=log(1.+0.5*ratio*eps0(il)*(1.+fafcn))/dz(il, j)&
+                        +dragfac-mudyn/hdens
+                     wexfac=1.+befscaldy*dreff 
+                     vvsqtst=(vvsq(il,j+1)+befscaldy*buoyan(il, j))/wexfac
+                  else
+                     dreff=log(1.+0.5*ratio*eps0(il)*(1.+fafcn))/dz(il, j)&
+                        +dragfac
+                     wexfac=1.+befscal*dreff 
+                     vvsqtst=(vvsq(il,j+1)+befscal*buoyan(il, j))/wexfac
+                  end if
+               end if
+               vvsq(il,j)=max(vvsqtst,vvsqmin)
+               vvfac=sqrt(vvsq(il,j)/vvsq(il,j+1))
+               dfafc=vvfac*rhorat(il,j)/rhorat(il,j+1)
+               famult=mu(il,j)/(dfafc*mu(il,j+1))
+               dfarea(il,j)=famult*dfarea(il,j+1)
+               famult=1.0
            end if
-           if(dyndrag) then 
-           befscaldy=2.*dz(il,j)/(1.+vmasfc-ddragfc)
-           dreff=max(fmexp/mu(il,j+1)-1.,0.)/dz(il,j)&
-               + (ddragfc)/hdens
-           wexfac=1.+befscaldy*dreff
-           vvsqtst1=(vvsq(il,j+1)+befscaldy*buoyan(il, j))/wexfac      
-           vvsqtst=min(vvsqtst,vvsqtst1)                         
+           if(qld(il,j) > 0.) then
+               jlcl(il)=max(jlcl(il),j)
+               if(buoyan(il,j) > 0.) then
+                  jlfc(il)=max(jlfc(il),j)
+               end if
            end if
-                 vvsq(il,j)=max(vvsqtst,vvsqmin)
-              end if
-              if(qld(il,j) > 0.) then
-                 jlcl(il)=max(jlcl(il),j)
-                 if(buoyan(il,j) > 0.) then
-                    jlfc(il)=max(jlfc(il),j)
-                 end if
-              end if
-           end if
+         end if
 !*
 !*mse/se buoyancy correction
 !*
-           buoybar=0.5*(buoyan(il,j)+buoyan(il,j+1))
-           huinc=-dz(il,j)*fmbar*buoybar/(3.*denmse)
-           hu(il,j)=hu(il,j)+huinc
-           su(il,j)=su(il,j)+huinc/cpres
-           sdet(il,j)=sdet(il,j)+huinc/cpres
+         buoybar=0.5*(buoyan(il,j)+buoyan(il,j+1))
+         huinc=-dz(il,j)*fmbar*buoybar/(3.*denmse)
+         hu(il,j)=hu(il,j)+huinc
+         su(il,j)=su(il,j)+huinc/cpres
+         sdet(il,j)=sdet(il,j)+huinc/cpres
 !*
 !* reset jt at this stage if the mass flux is small or  
 !* the vertical velocity has diminished to the minimum value
 !*
-           if(mu(il,j) <= fmmin &
-                .or. vvsq(il,j) == vvsqmin) then
-              jt(il)=j
-           end if
-        end if
-        totpcp(il)=totpcp(il)+pcpinc
+         if(mu(il,j) <= fmmin .or. vvsq(il,j) == vvsqmin) then
+            jt(il)=j
+         end if
+      end if
+      totpcp(il)=totpcp(il)+pcpinc
      end do
   end do ! loop 476
   
@@ -1006,11 +1018,9 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
      fact(il)=0.
      if(jt(il) < j0(il) .and. jlcl(il) > j0(il)+1) then
         jd(il)=jlcl(il)      
-        ! Generate a random real number in [0, 1)
-        CALL random_number(rand_real)
         ! Scale and convert to integer in [j0(il), jlcl(il)]
+        rand_real = real(rnumb(il), kind =4)
         jd(il) = j0(il) + int(rand_real * (jlcl(il) - j0(il) + 1)) 
-      
         if(jd(il) < jb(il)-1) then
           fact(il)=1.
           md(il,jd(il))=-1.

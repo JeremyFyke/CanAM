@@ -278,8 +278,22 @@ subroutine restart_classic(in, lu, lev, ibuf, kount, khem)
     ibuf(3) = nc4to8("TSTM")
     call rpkphs4(lu,tracerStemMasspat,ntlc,ibuf,lonsl,nlat,ilat,lev,lctem)
 
+    if (c_switch%Ncycle_on) then
+        ! Check if REDC is in the restart file:
+       call fbuffin (-lu,jbuf,-8,kk,klen)
+       backspace(lu)
+       if (jbuf(3) /= nc4to8("REDC")) then
+          ! REDC is not in the restart file, so set to zero initially.
+          write(6,*) "restart does not include N-cycle field redcoeff_vcmaxpak. Setting it to zero."
+          redcoeff_vcmaxpak = 0.
+       else
+          ibuf(3) = nc4to8("REDC")
+          call rpkphs4(lu,redcoeff_vcmaxpak,ntlc,ibuf,lonsl,nlat,ilat,lev,lctem)
+       end if
+    end if
+
     if (c_switch%PFTCompetition) then
-        ! Check if EMBC is in the restart file:
+        ! Check if ADFC is in the restart file:
        call fbuffin (-lu,jbuf,-8,kk,klen)
        backspace(lu)
        if (jbuf(3) /= nc4to8("ADFC")) then
@@ -555,6 +569,11 @@ subroutine restart_classic(in, lu, lev, ibuf, kount, khem)
 
     ibuf(3) = nc4to8("TSTM")
     call wpkphs4(lu,tracerStemMasspat,ntlc,ibuf,lonsl,nlat,ilat,ilev,lev,lctem)
+
+    if (c_switch%Ncycle_on) then
+       ibuf(3) = nc4to8("REDC")
+       call wpkphs4(lu,redcoeff_vcmaxpak,ntlc,ibuf,lonsl,nlat,ilat,ilev,lev,lctem)
+    end if
 
     if (c_switch%PFTCompetition) then
        ibuf(3) = nc4to8("ADFC")

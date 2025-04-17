@@ -20,6 +20,7 @@
   use agcm_types_mod,   only : phys_options
   use agcm_types_mod,   only : phys_diag
   use agcm_config_mod,  only : agcm_options
+  use classicParams,    only : c_switch
 
   implicit none
 
@@ -340,17 +341,19 @@
     !
     !        * ensure total vegetation cover is less than/equal to 1.
     !
-    do m = 1,ntld
-      fveg = 0.0
-      do l = 1,icanp1
-        fveg = fveg + fcanpat(i,m,l)
-      end do
-      if (fveg > 1.0) then
-        do l = 1,icanp1
-          fcanpat(i,m,l) = fcanpat(i,m,l)/fveg
-        end do
-      end if
-    end do
+    if (.not. phys_options%agcm_classic) then
+       do m = 1,ntld
+         fveg = 0.0
+         do l = 1,icanp1
+           fveg = fveg + fcanpat(i,m,l)
+         end do
+         if (fveg > 1.0) then
+           do l = 1,icanp1
+             fcanpat(i,m,l) = fcanpat(i,m,l)/fveg
+           end do
+         end if
+       end do
+    end if
     !
     !        * set liquid/frozen water contents for rock layers
     !        * and glaciers and set tg for glaciers.
@@ -629,10 +632,6 @@
   if (phys_options%agcm_classic) then
      smmxpat               = 0.0
      maxAnnualActLyrpat    = 0.0
-     anndefctpak           = 0.0
-     annpcppak             = 0.0
-     ariditypak            = 0.0
-     annsrplspak           = 0.0
      bnf_antpat            = 0.0
      bnf_natpat            = 0.0
      gleafmas_nspat        = 0.0
@@ -646,10 +645,7 @@
      soilcmaspat           = 0.0
      stemmass_nspat        = 0.0
      stemmass_spat         = 0.0
-     defctmonpak           = 0.0
      dmosspat              = 0.0
-     dry_season_lengthpak  = 0.0
-     gdd5pak               = 0.0
      colddays_harvestpat   = 0.0
      colddays_leaffallpat  = 0.0
      flhrloss_nspat        = 0.0
@@ -669,9 +665,7 @@
      soilnmaspat           = 0.0
      nstemmass_nspat       = 0.0
      nstemmass_spat        = 0.0
-     srplsmonpak           = 0.0
      tracerBLeafMasspat    = 0.0
-     tcoldmpak             = 0.0
      tracerGLeafMasspat    = 0.0
      tracerLitrMasspat     = 0.0
      tracerMossLitrMasspat = 0.0
@@ -679,7 +673,21 @@
      tracerRootMasspat     = 0.0
      tracerSoilCMasspat    = 0.0
      tracerStemMasspat     = 0.0
-     twarmmpak             = 0.0
+     if (c_switch%Ncycle_on) then
+        redcoeff_vcmaxpak = 0.0
+     end if
+     if (c_switch%PFTCompetition) then
+        anndefctpak           = 0.0
+        annpcppak             = 0.0
+        ariditypak            = 0.0
+        annsrplspak           = 0.0
+        defctmonpak           = 0.0
+        dry_season_lengthpak  = 0.0
+        gdd5pak               = 0.0
+        srplsmonpak           = 0.0
+        tcoldmpak             = 0.0
+        twarmmpak             = 0.0
+     end if
   else
      soilcpat  = 0.
      litrcpat  = 0.

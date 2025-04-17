@@ -47,6 +47,7 @@ subroutine getgg14(nf,tbarpat,thlqpat,thicpat, &
   !     * input grids can be in any order on the file.
   !     * row length in the model is nlon-1.
   !
+  use agcm_types_mod, only : phys_options
   implicit none
   integer, intent(in) :: ican
   integer, intent(in) :: icanp1
@@ -162,7 +163,6 @@ subroutine getgg14(nf,tbarpat,thlqpat,thicpat, &
   !
   do m = 1,ntld
     call getggbx(dpthpat(1,m),nc4to8("DPTH"),nf,nlon,nlat,0,m)
-    call getggbx(drnpat(1,m),nc4to8(" DRN"),nf,nlon,nlat,0,m)
     call getggbx(socipat(1,m),nc4to8("SOCI"),nf,nlon,nlat,0,m)
   end do
   !
@@ -187,12 +187,6 @@ subroutine getgg14(nf,tbarpat,thlqpat,thicpat, &
   end do ! loop 20
   !
   do l = 1,ican
-    do m = 1,ntld
-      ml = (l - 1) * ntld + m
-      call getggbx(fcanpat(1,m,l),nc4to8("FCAN"),nf,nlon,nlat,0, &
-                   lct(ml))
-    end do
-
     do m = 1,ntld
       ml = (l - 1) * ntld + m
       call getggbx(alvcpat(1,m,l),nc4to8("ALVC"),nf,nlon,nlat,0, &
@@ -239,12 +233,6 @@ subroutine getgg14(nf,tbarpat,thlqpat,thicpat, &
   l = icanp1
   do m = 1,ntld
     ml = (l - 1) * ntld + m
-    call getggbx(fcanpat(1,m,l),nc4to8("FCAN"),nf,nlon,nlat,0, &
-                 lct(ml))
-  end do
-
-  do m = 1,ntld
-    ml = (l - 1) * ntld + m
     call getggbx(alvcpat(1,m,l),nc4to8("ALVC"),nf,nlon,nlat,0, &
                  lct(ml))
   end do
@@ -269,6 +257,19 @@ subroutine getgg14(nf,tbarpat,thlqpat,thicpat, &
   call getggbx(flkrpak,nc4to8("FLKR"),nf,nlon,nlat,0,1)
   !
   call getggbx(phispak,nc4to8("PHIS"),nf,nlon,nlat,0,1)
+
+  if (.not. phys_options%agcm_classic) then
+     do l = 1,icanp1
+       do m = 1,ntld
+         ml = (l - 1) * ntld + m
+         call getggbx(fcanpat(1,m,l),nc4to8("FCAN"),nf,nlon,nlat,0, &
+                      lct(ml))
+       end do
+     end do
+     do m = 1,ntld
+       call getggbx(drnpat(1,m),nc4to8(" DRN"),nf,nlon,nlat,0,m)
+     end do
+  end if
 
   return
 end subroutine getgg14

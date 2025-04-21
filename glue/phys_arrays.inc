@@ -77,7 +77,7 @@ IF_BLOCK(options%mam)
   MKARR2DN(rhogrow,          rhogpak,              ILG,ILEV              , RHOG, density as seen in non-oro gravity wave scheme [kg/m3]                                 ,  p, 0, 0, )
 IF_BLOCK_END
 
-IF_BLOCK(options%carbon .and. (.not. options%specified_co2))
+IF_BLOCK(.not. options%specified_co2)
   MKARR1DN(eco2rol,          eco2pal,              ILG                   , ECOL, Mid-month CO2 surface emissions [m3/m3{VMR}]                                           ,  p, 1, 0, IN= CO2)
   MKARR1DN(eco2row,          eco2pak,              ILG                   , ECO2, Time-interpolated CO2 Surface emissions [m3/m3{VMR}]                                   ,  p, 0, 1, )
 IF_BLOCK_END
@@ -558,7 +558,7 @@ IF_BLOCK_END
   !
   !     * general tracer arrays.
   !
-  MKARR2DN(xsfxrow,          xsfxpak,              ILG,NTRAC             , XSxx, Instantaneous surface flux injection of tracer [Kg/{m2-sec}]                           ,  p, 0, 0, )
+  MKARR2DN(xsfxrow,          xsfxpak,              ILG,NTRAC             , XSxx, Instantaneous surface flux injection of tracer [Kg/{m2-sec}]                           ,  v, 0, 0, )
   MKARR2DN(xfsrow,           xfspak,               ILG,NTRAC             , XFxx, Average surface flux injection of tracer. [Kg/{m2-sec}]                                ,  p, 0, 0, )
   MKARR2DN(xsrfrow,          xsrfpak,              ILG,NTRAC             , XKxx, Average lowest layer tracer amount over save interval [Kg/m3]                          ,  p, 0, 0, )
   MKARR2DN(xtviros,          xtvipas,              ILG,NTRAC             , VSxx, Sampled vertically-integrated tracer amount [Kg/m2]                                    ,  v, 0, 0, )

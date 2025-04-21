@@ -1051,8 +1051,8 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
 !
 ! =============================================================================
 !
-  if (phys_options%carbon .and. phys_options%specified_co2) then
-        xrow(1:ilg,1:ilev,ico2) = rmco2
+  if (phys_options%specified_co2) then
+     xrow(1:ilg,1:ilev,ico2) = rmco2
   end if
 !
 ! =============================================================================
@@ -1135,13 +1135,11 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   !====================================================================
   !     * re-define carbon tracer mmr under certain options.
   !
-  if (phys_options%carbon) then
-     if (phys_options%specified_co2) then
-        xrow(1:ilg,1:ilev,ico2) = rmco2
-     end if
-     if (phys_options%specified_anncycle_co2_lowlev) then
-        xrow(il1:il2,ilev,ico2) = xrow(il1:il2,ilev,ico2) + offset_co2_mmr_lowlevp
-     end if
+  if (phys_options%specified_co2) then
+     xrow(1:ilg,1:ilev,ico2) = rmco2
+  end if
+  if (phys_options%specified_anncycle_co2_lowlev) then
+     xrow(il1:il2,ilev,ico2) = xrow(il1:il2,ilev,ico2) + offset_co2_mmr_lowlevp
   end if
   !====================================================================
   !     * calculate the diagnostic vertically-integrated tracers.

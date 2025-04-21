@@ -174,14 +174,10 @@
   !     * first set appropriate co2 value in ppv for chemistry in
   !     * convection.
   !
-  if (phys_options%carbon) then
-     if (phys_options%specified_co2) then
-        co2chm(:,:) = co2_ppm
-     else
-        co2chm(:,:) = (air_mwg / co2_mwg) * xrow(:,:,ico2)
-     end if
-  else
+  if (phys_options%specified_co2) then
      co2chm(:,:) = co2_ppm
+  else
+     co2chm(:,:) = (air_mwg / co2_mwg) * xrow(:,:,ico2)
   end if
   !
   if (phys_diag%uprhsc) then

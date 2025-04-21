@@ -1454,7 +1454,7 @@ module restart_mod
       call rpkphs4(lu,sfrcpal(:,:,n),ilev,ibuf,lonsl,nlat,ilat,lev,lh)
     end do ntrac_loop2
 
-    if (phys_options%carbon .and. (.not. phys_options%specified_co2) ) then
+    if (.not. phys_options%specified_co2) then
       !--- read the label at the current file pointer then reposition
       !--- the pointer at the start of this label
       call fbuffin (-lu,jbuf,-8,kk,klen)
@@ -1549,52 +1549,50 @@ module restart_mod
     !
     !         * tracer flux corrections
     !
-    if (phys_options%carbon) then
-       n=1
-       call name2(nam,'XC',n)
-       call fbuffin (-lu,lwrk,-8,kk,klen)
-       if (kk>=0) call print_ibufbad(lwrk(3), -9)
-       call prtlab(ibuf)
-       backspace (lu)
-       if (lwrk(3)/=nam) then
-         write(6,*) 'RSTARTH: XC',n,' not in restart file.'
-         write(6,*) 'Setting to zero.'
-         xsfxt(:)=0.
-         xsfxtc(:)=0.
-         xtvit0(:)=0.
-         xtvit(:)=0.
-         xsfxcorr(:)=0.
-       else
-         do n=1,ntrac
-            call name2(nam,'XC',n)
-            ibuf(3)=nam
-            call getfld2(lu,xsfxw,-1,-1,nam,1,ibuf,mx,ok)
-            if (.not.ok) call print_ibufbad(ibuf(3), -10)
-            if ((.not. phys_options%specified_co2) .and. &
-                (.not. phys_options%specified_anncycle_co2_lowlev)) then
-               !--- use these records from restart files only in free-co2 runs
-               xsfxt(n)=xsfxw8(1)    ! current flux
-               xsfxtc(n)=xsfxw8(2)   ! cumulative flux
-               xtvit0(n)=xsfxw8(3)   ! initial burden
-               xtvit(n)=xsfxw8(4)    ! current burden
-               xsfxcorr(n)=xsfxw8(5) ! flux correction
-            else
-               xsfxt(n)=0.
-               xsfxtc(n)=0.
-               xtvit0(n)=0.
-               xtvit(n)=0.
-               xsfxcorr(n)=0.
-            end if
-            if (mynode==0) then
-               write(6,'(A,I2,5(A,E22.15))')'N=',n, &
-               ' XSFXT=',xsfxt(n), &
-               ' XSFXTC=',xsfxtc(n), &
-               ' XTVIT0=',xtvit0(n), &
-               ' XTVIT=',xtvit(n), &
-               ' XSFXCORR=',xsfxcorr(n)
-            end if
-         end do
-       end if
+    n=1
+    call name2(nam,'XC',n)
+    call fbuffin (-lu,lwrk,-8,kk,klen)
+    if (kk>=0) call print_ibufbad(lwrk(3), -9)
+    call prtlab(ibuf)
+    backspace (lu)
+    if (lwrk(3)/=nam) then
+      write(6,*) 'RSTARTH: XC',n,' not in restart file.'
+      write(6,*) 'Setting to zero.'
+      xsfxt(:)=0.
+      xsfxtc(:)=0.
+      xtvit0(:)=0.
+      xtvit(:)=0.
+      xsfxcorr(:)=0.
+    else
+      do n=1,ntrac
+         call name2(nam,'XC',n)
+         ibuf(3)=nam
+         call getfld2(lu,xsfxw,-1,-1,nam,1,ibuf,mx,ok)
+         if (.not.ok) call print_ibufbad(ibuf(3), -10)
+         if ((.not. phys_options%specified_co2) .and. &
+             (.not. phys_options%specified_anncycle_co2_lowlev)) then
+            !--- use these records from restart files only in free-co2 runs
+            xsfxt(n)=xsfxw8(1)    ! current flux
+            xsfxtc(n)=xsfxw8(2)   ! cumulative flux
+            xtvit0(n)=xsfxw8(3)   ! initial burden
+            xtvit(n)=xsfxw8(4)    ! current burden
+            xsfxcorr(n)=xsfxw8(5) ! flux correction
+         else
+            xsfxt(n)=0.
+            xsfxtc(n)=0.
+            xtvit0(n)=0.
+            xtvit(n)=0.
+            xsfxcorr(n)=0.
+         end if
+         if (mynode==0) then
+            write(6,'(A,I2,5(A,E22.15))')'N=',n, &
+            ' XSFXT=',xsfxt(n), &
+            ' XSFXTC=',xsfxtc(n), &
+            ' XTVIT0=',xtvit0(n), &
+            ' XTVIT=',xtvit(n), &
+            ' XSFXCORR=',xsfxcorr(n)
+         end if
+      end do
     end if
 
     if (phys_options%explvol) then
@@ -2190,15 +2188,13 @@ module restart_mod
       f(1)= real(iyear)
       f(2)= real(imdh)
       call putfld2(lu,f,ibuf,mx)
-      if (phys_options%carbon) then
-         if (phys_options%specified_anncycle_co2_lowlev) then
+      if (phys_options%specified_anncycle_co2_lowlev) then
 
-          ibuf(4) = 4
-          ibuf(5) = 2
-          f(1)= offset_co2_mmr_lowlev
-          f(2)= offset_co2_mmr_lowlevp
-          call putfld2(lu,f,ibuf,mx)
-         end if
+       ibuf(4) = 4
+       ibuf(5) = 2
+       f(1)= offset_co2_mmr_lowlev
+       f(2)= offset_co2_mmr_lowlevp
+       call putfld2(lu,f,ibuf,mx)
       end if
 
     end if
@@ -3106,7 +3102,7 @@ module restart_mod
       call wpkphs4(lu,sfrcpal(1,1,n),ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
     end do
 
-    if (phys_options%carbon .and. (.not. phys_options%specified_co2) ) then
+    if (.not. phys_options%specified_co2) then
       ibuf(3) = nc4to8("ECO2")
       call wpkphs4(lu,eco2pak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
@@ -3160,29 +3156,27 @@ module restart_mod
     !
     ! * Tracer flux corrections
     !
-    if (phys_options%carbon) then
-       if (.not. phys_options%specified_co2) then
-          if (.not. phys_options%specified_anncycle_co2_lowlev) then
-             if (mynode==0) then
-               do n=1,ntrac
-                 call name2(nam,'XC',n)
-                 ibuf(3) =nam
-                 xsfxw8(1)=xsfxt(n)    ! current flux
-                 xsfxw8(2)=xsfxtc(n)   ! cumulative flux
-                 xsfxw8(3)=xtvit0(n)   ! initial burden
-                 xsfxw8(4)=xtvit(n)    ! current burden
-                 xsfxw8(5)=xsfxcorr(n) ! flux correction
-                 nwds=5*machine
-                 call setlab(ibuf,nc4to8("DATA"),kount,nam,1,nwds,1,0,0)
-                 call putfld2(lu,xsfxw,ibuf,mx)
-                 write(6,'(A,I2,5(A,E22.15))')'N=',n, &
-                      ' XSFXT=',xsfxt(n), &
-                      ' XSFXTC=',xsfxtc(n), &
-                      ' XTVIT0=',xtvit0(n), &
-                      ' XTVIT=',xtvit(n), &
-                      ' XSFXCORR=',xsfxcorr(n)
-               end do
-             end if
+    if (.not. phys_options%specified_co2) then
+       if (.not. phys_options%specified_anncycle_co2_lowlev) then
+          if (mynode==0) then
+            do n=1,ntrac
+              call name2(nam,'XC',n)
+              ibuf(3) =nam
+              xsfxw8(1)=xsfxt(n)    ! current flux
+              xsfxw8(2)=xsfxtc(n)   ! cumulative flux
+              xsfxw8(3)=xtvit0(n)   ! initial burden
+              xsfxw8(4)=xtvit(n)    ! current burden
+              xsfxw8(5)=xsfxcorr(n) ! flux correction
+              nwds=5*machine
+              call setlab(ibuf,nc4to8("DATA"),kount,nam,1,nwds,1,0,0)
+              call putfld2(lu,xsfxw,ibuf,mx)
+              write(6,'(A,I2,5(A,E22.15))')'N=',n, &
+                   ' XSFXT=',xsfxt(n), &
+                   ' XSFXTC=',xsfxtc(n), &
+                   ' XTVIT0=',xtvit0(n), &
+                   ' XTVIT=',xtvit(n), &
+                   ' XSFXCORR=',xsfxcorr(n)
+            end do
           end if
        end if
     end if

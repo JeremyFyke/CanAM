@@ -165,8 +165,7 @@
 
 ! * Interpolate CO2 surface emission values (at coupling intervals).
 !
-  if (phys_options%carbon .and. (.not. phys_options%specified_co2) .and. &
-      mod(kount, isbeg) == 0) then
+  if ((.not. phys_options%specified_co2) .and. mod(kount, isbeg) == 0) then
      stepsmx = stepsm / float(isbeg)
      call intfld(pa%eco2row, pa%eco2rol, il1, il2, ilg, stepsmx)
   end if

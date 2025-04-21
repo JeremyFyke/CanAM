@@ -161,8 +161,7 @@
   !     * inject general tracer.
   !
   pa%xsfxrow = 0.0
-  if (phys_options%carbon .and. (.not. phys_options%specified_co2) .and. &
-      mod(kount, isbeg) == 0) then
+  if ((.not. phys_options%specified_co2) .and. mod(kount, isbeg) == 0) then
      pa%xsfxrow(il1:il2, ico2) = pa%xsfxrow(il1:il2, ico2) + pa%eco2row(il1:il2)
      !       
      !* Add CO2 flux from coupler over non-land (fcoorow > 0.0 only if the coupler's
@@ -219,8 +218,7 @@
     end if
   end do  ! end loop NN over NTRAC tracers
   
-  if (phys_options%carbon .and. &
-      (.not. phys_options%specified_co2) .and. &
+  if ((.not. phys_options%specified_co2) .and. &
       (.not. phys_options%specified_anncycle_co2_lowlev)) then
 !
 !    * apply correction every isbeg time step

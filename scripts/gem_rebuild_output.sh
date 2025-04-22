@@ -193,4 +193,8 @@ EOF
     #~~~~~~~~~~~~~~~~~~~~~~~
     saved_rebuilt_file=${file_prefix}_${runid}_${padded_year}_m${padded_month}_gem
     save GEM_OUTPUT_REBUILT $saved_rebuilt_file
+    #~~~~~~~~~~~~~~~~~~~~~~~
+    # Delete the tiles files
+    #~~~~~~~~~~~~~~~~~~~~~~~
+    delete GEM_OUTPUT
 done # chunk loop

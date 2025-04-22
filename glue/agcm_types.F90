@@ -31,6 +31,7 @@ module agcm_types_mod
    logical :: pam
    logical :: pam_knitrate  ! Switch to turn on/off PAM's prognostic nitrate and ammonium
    logical :: agcm_classic
+   logical :: cpl_gtio_l    ! Logical to indicate if the GT over the ice from the coupler (i.e. SI3) is used
    logical :: cfc11_effective
    logical :: co2_1ppy
    logical :: co2_rev1ppy
@@ -391,6 +392,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   logical :: pam = .false.
   logical :: pam_knitrate = .false.
   logical :: agcm_classic = .true.
+  logical :: cpl_gtio_l = .false.
   logical :: cfc11_effective = .false.
   logical :: co2_1ppy = .false.
   logical :: co2_rev1ppy = .false.
@@ -442,7 +444,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
     pla, pam, pam_knitrate, cfc11_effective, isnoalb, co2_mult, co2_1ppy, co2_rev1ppy, &
     with_solvar, use_mcica, transient_ozone_concentrations, salbform1, salbtable, specified_co2, &
     specified_anncycle_co2_lowlev, decoupled_bgc_co2, decoupled_rad_co2, &
-    decay_strat_aerosol, use_tke, solar_refraction, zero_thermal_source, &
+    decay_strat_aerosol, use_tke, solar_refraction, zero_thermal_source, cpl_gtio_l, &
     gas_chem, lightning, ctem_fire, cffeps_plume, scheme_nogwd, scheme_rad, rad_flux_nstrm, with_2022_emissions, &
     envelop, relax_lake, cslm_mod, use_gem, scheme_min_background_vrtdf, aeromxdata_resoln, &
     scheme_deep_conv, scheme_shallow_conv, switch_rt_column_sample, fine_dust_sed, &
@@ -475,6 +477,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   self%pam_knitrate = pam_knitrate
   self%pam_step_factor = pam_step_factor
   self%agcm_classic = agcm_classic
+  self%cpl_gtio_l = cpl_gtio_l
   self%cfc11_effective = cfc11_effective
   self%co2_1ppy = co2_1ppy
   self%co2_rev1ppy = co2_rev1ppy

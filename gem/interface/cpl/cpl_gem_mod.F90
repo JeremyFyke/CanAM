@@ -777,4 +777,48 @@ module cpl_gem_mod
    return
   end subroutine rotate_wind
 
+  subroutine scale_total_fresh_water()
+   use cpl_gem_vars, only: ind_bwgi, ind_bwgk, ind_bwgl, ind_bwgo, ind_qfso, cpl_send_vars
+   implicit none
+
+   !TODO These parameters needs to be passed to the coupler interface
+   integer, parameter :: im = 6 , iulak = 2, iowat = 5, iosic = 6
+   real, dimension(:, :), pointer :: bwgi, bwgk, bwgl, bwgo, qfso
+   real, dimension(lni, lnj, im)  :: farerot
+   real, dimension(lni, lnj, 1)   :: bwgrol
+   real :: bwgkt, qfsot, bwgkt_loc, qfsot_loc, net_water_ratio
+   integer :: ii, jj
+   integer :: ierr
+
+   nullify(bwgk, bwgi, bwgl, bwgo, qfso)
+   bwgi => cpl_send_vars(1:lni, 1:lnj, ind_bwgi)
+   bwgk => cpl_send_vars(1:lni, 1:lnj, ind_bwgk)
+   bwgl => cpl_send_vars(1:lni, 1:lnj, ind_bwgl)
+   bwgo => cpl_send_vars(1:lni, 1:lnj, ind_bwgo)
+   qfso => cpl_send_vars(1:lni, 1:lnj, ind_qfso)
+
+   bwgkt_loc = sum(bwgk(1:lni, 1:lnj))
+   qfsot_loc = sum(qfso(1:lni, 1:lnj))
+   ! Obtain the integral sum of each of bwgkt and qfsot over the grid
+   call RPN_COMM_Allreduce(bwgkt_loc, bwgkt, 1, "MPI_REAL", "MPI_SUM", "MULTIGRID", ierr)
+   call RPN_COMM_Allreduce(qfsot_loc, qfsot, 1, "MPI_REAL", "MPI_SUM", "MULTIGRID", ierr)
+
+   call cpl_bus_io("GET3D", farerot, 6, ["FAREROT"], 1)
+   net_water_ratio = bwgkt / qfsot
+   do jj = 1, lnj
+      do ii = 1, lni
+         bwgo(ii, jj) = bwgo(ii, jj) - net_water_ratio * qfso(ii, jj)
+         bwgrol(ii, jj, 1) = farerot(ii, jj, 1) *  bwgl(ii, jj) + &
+                             farerot(ii, jj, iulak) *  bwgk(ii, jj) + &
+                             farerot(ii, jj, iowat) *  bwgo(ii, jj) + &
+                             farerot(ii, jj, iosic) *  bwgi(ii, jj)
+      end do
+   end do
+
+   ! Save the aggregated fresh water flux back in the Physics (permanent) bus
+   call cpl_bus_io("PUT2D", bwgrol, 1, ["BWGROL"], 1)
+
+   return
+  end subroutine scale_total_fresh_water
+
  end module cpl_gem_mod

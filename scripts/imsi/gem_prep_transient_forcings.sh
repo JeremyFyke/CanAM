@@ -19,7 +19,7 @@ command -v editfst >/dev/null 2>&1 || { >&2 echo "editfst must be on your PATH!"
 #if [[ $model_config == "AMIP" ]]; then  # cowardly commenting this for now, as it doesn't apply when SAS is enabled
 if [[ "$cpl_bc_to_gem" = .false. ]] ; then
     [[ -z "$amip_bc_mode" ]]    && { >&2 echo "amip_bc_mode must be defined!"; exit 1 ;}
-    [[ -z amip_bc_inputs ]]     || { >&2 echo "amip_bc_inputs must exist for AMIP mode!"; exit 1;}
+    [[ -e amip_bc_inputs ]]     || { >&2 echo "amip_bc_inputs must exist for AMIP mode!"; exit 1;}
 fi
 
 modelyear=$job_start_year

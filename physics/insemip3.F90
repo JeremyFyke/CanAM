@@ -191,12 +191,6 @@
          xrow(il,ilev,nn) = xrow(il,ilev,nn) + pa%xsfxrow(il,nn) * facsf / dp(il,ilev)
       end do
     !
-    else if (modl_tracers(nn)%srf >= 1) then ! .and. nn /= ico2
-       do il = il1, il2
-          xrow(il,ilev,nn) = xrow(il,ilev,nn) + &
-                             pa%xsfxrow(il, nn) * facsf / dp(il,ilev)
-       end do
-
     else if (modl_tracers(nn)%srf == -1) then
       do il = il1, il2
         pa%xsfxrow(il,nn) = (xmmr - xrow(il,ilev,nn)) * dp(il,ilev) / facsf
@@ -209,22 +203,19 @@
         xrow(il,1,nn)  = xmmr
       end do
     !
-    elseif (phys_options%gas_chem .and. modl_tracers(nn)%srf==-3) then
+    else if (phys_options%gas_chem .and. modl_tracers(nn)%srf == -3) then
       ! TO DO: tie Dave to his chair until he says what these magic numbers are
       do il = il1, il2
         if (abs(radj(il)) < 0.34907) then
           xmmrf = xmmr
         else if (radj(il) > 0.0) then
           prx1 = min(radj(il), 0.785398)
-          xmmrf = (xmmr-4.0E-13) *0.5 * (1.0 + cos(36.0*(prx1-0.34907)/5.0)) &
-                + 4.0e-13
+          xmmrf = (xmmr-4.0E-13) *0.5 * (1.0 + cos(36.0*(prx1-0.34907)/5.0)) + 4.0e-13
         else if (radj(il) < 0.0) then
           prx1 = min(-1.0*radj(il), 0.785398)
-          xmmrf = (xmmr-6.0e-13) * 0.5 * (1.0 + cos(36.0*(prx1-0.34907)/5.0)) &
-                + 6.0e-13
+          xmmrf = (xmmr-6.0e-13) * 0.5 * (1.0 + cos(36.0*(prx1-0.34907)/5.0)) + 6.0e-13
         end if
-        pa%xsfxrow(il,nn) = (xmmrf-xrow(il,ilev,nn)) &
-                          * (dshj(il,ilev)*pressg(il)) / facsf
+        pa%xsfxrow(il,nn) = (xmmrf - xrow(il,ilev,nn)) * dp(il,ilev) / facsf
         xrow(il,ilev,nn) = xmmrf
       end do
     end if

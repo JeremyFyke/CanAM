@@ -29,7 +29,6 @@ else
    cpl_mode=.false.
 fi
 rpy.nml_set -f gem_settings.nml canam_gem_cfgs/cplocn_l=${cpl_mode}
-rpy.nml_set -f gem_settings.nml canam_gem_cfgs/cpl_gtio_l=${cpl_gtio_l}
 
 if [[ "${CANAM_GEM_restart_file}" == "phy_fst_restart" ]] ; then
    fst_restart_mode=.true.
@@ -57,6 +56,8 @@ rpy.nml_set -f gem_settings.nml phys_options/pam=${pam:-.false.}
 rpy.nml_set -f gem_settings.nml phys_options/pla=${pla:-.false.}
 rpy.nml_set -f gem_settings.nml diag_switches/xtrapla1=${xtrapla1:-.false.}
 rpy.nml_set -f gem_settings.nml diag_switches/xtrapla2=${xtrapla2:-.false.}
+
+rpy.nml_set -f gem_settings.nml phys_options/cpl_gtio_l=${cpl_gtio_l}
 
 rpy.nml_set -f gem_settings.nml phys_options/relax_lake=${relax_lake:-0}
 rpy.nml_set -f gem_settings.nml relax_cslm_param/lake_ref_year=${lake_ref_year:-2004}

@@ -48,7 +48,7 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
 
 ! Dimensions that are defined in other modules
   use psizes_19, only : nxloc
-  use msizes,    only : ilev, im, ntrac, ntraca, ntracn
+  use msizes,    only : ilev, im, ntrac, ntraca, ntracn, ptoit
   implicit none
   !
   integer, intent(in) :: trnch !<
@@ -288,7 +288,6 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
     deglon(i+1)  = fbus(dlon+i)*rad2deg
     cosj  (i+1)  = cos(radj(i+1))
   end do
-
   !
   !     level information
   !
@@ -306,22 +305,14 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
      sgbj(i, nk - 1) = 1.0
   end do
 
-  ! The following two are dummy variables since they refer to a calculation
-  ! undertaken in physici when pas-phase chemistry is active. In discussions
-  ! in April 2023 it was decided to move that calculation out of physici and
-  ! into the spectral_canesm code body. Until that happens, these two dummies
-  ! must stay here for consistency in the physici call signature. -Barbara
-  ihymrg = 0
-  ihyfrc = 0
-
   ! calculte sigma(shtj) at flux levels
   do i = 1, ni
-     shtj(i, 1) = shj(i, 1) * sqrt(shj(i, 1) / shj(i, 2))
+     shtj(i, 1) = ptoit / pressg(i)
      shtj(i, nk) = 1.0
   end do
   do k = 2, nk - 1
      do i = 1, ni
-        shtj(i, k) = sqrt(shj(i, k-1) * shj(i, k))
+        shtj(i, k) = sgj(i, k)
      end do
   end do
 
@@ -336,6 +327,14 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
       dshj(i,k) = shtj(i,k+1)- shtj(i,k)
     end do
   end do
+
+  ! The following two are dummy variables since they refer to a calculation
+  ! undertaken in physici when pas-phase chemistry is active. In discussions
+  ! in April 2023 it was decided to move that calculation out of physici and
+  ! into the spectral_canesm code body. Until that happens, these two dummies
+  ! must stay here for consistency in the physici call signature. -Barbara
+  ihymrg = 0
+  ihyfrc = 0
   !
   !     store rpn vertical velocity/p in cccm diagnostic field.
   !

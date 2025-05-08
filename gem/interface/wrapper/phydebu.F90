@@ -22,7 +22,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    use phymem,            only: phymem_alloc
    use agcm_types_mod,    only: phys_diag
    use msizes,            only: im, ntld, ntlk, ntwt, ilev, ilevp1, ilevp2, levs, &
-                                ilg, ilgl, ilgk, ilgw, ilgm, ip0j
+                                ilg, ilgl, ilgk, ilgw, ilgm, ip0j, ptoit
    use psizes_19,         only: ican, ilglc, ilgim
    use cosp_defs,         only: use_vgrid
    use phys_cosp_itf,     only: llidar, lradar
@@ -109,7 +109,6 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    character(len=512) :: inputdir
    integer :: tracers_ou
    real    :: pinv
-   real    :: ptoit
    real*8  :: ptoit_8
 
    integer :: ier, ii

@@ -469,12 +469,14 @@ for n in $(seq ${num_model_chunks_per_post_proc}); do
     if [[ $output_step_method == "hourly" ]]; then
         runlength=$(( runlength_days * 24 ))
         laststep_file=${gem_date}_$(printf "%08d" ${runlength})
-
-        # we need to open files every n hours to get the desired vars
-        if [[ $isgg -lt $isbeg ]] ; then
-           outfreq=$(( isgg / 3600 ))
-        else
-           outfreq=$(( isbeg / 3600 ))
+        # we need this to only run the first chunk of the model
+        if [[ n -eq 0 ]]
+            # we need to open files every n hours to get the desired vars
+            if [[ $isgg -lt $isbeg ]] ; then
+              outfreq=$(( isgg / 3600 ))
+            else
+              outfreq=$(( isbeg / 3600 ))
+            fi
         fi
     elif [[ $output_step_method == "daily" ]]; then
         runlength=${runlength_days}
@@ -507,7 +509,10 @@ for n in $(seq ${num_model_chunks_per_post_proc}); do
     day=000
     is_the_1st_day=0
     joblog=daily_convert_${day}_job.log
-    daily_convert $day ${is_the_1st_day} $day > ${workdir}/${joblog} 2>&1
+    # only run this the first chunk of model
+    if [[ n -eq 0 ]]
+      daily_convert $day ${is_the_1st_day} $day > ${workdir}/${joblog} 2>&1
+    fi
     for day in $(seq -f "%03g" ${dayofyear_start} ${dayofyear_stop}); do
       ### check if this day is the first day of the month
       is_the_1st_day=0

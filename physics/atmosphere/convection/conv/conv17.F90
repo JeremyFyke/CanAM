@@ -69,7 +69,6 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   ! ic  * grav     acceleration due to gravity in m/sec2.
   !  wg * du       detrainment in updraft.
   !  wg * ed       entrainment in downdraft.
-  !  wg * edo      entrainment in downdraft (passed from cldprpb to contra3).
   !  wg * eu       entrainment in updraft.
   !  wg * hmn      moist static energy.
   !  wg * hsat     saturated moist static energy.
@@ -451,6 +450,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real  , dimension(ilg,ilev)        :: qstpg
   real  , dimension(ilg,ilev)        :: tpg
   real  , dimension(ilg,ilev)        :: zfg
+  real  , dimension(ilg,ilev)        :: dzg
   real  , dimension(ilg,ilev)        :: ug
   real  , dimension(ilg,ilev)        :: vg
   real  , dimension(ilg,ilev)        :: dsrg
@@ -497,8 +497,6 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real  , dimension(ilg,ilev)        :: duo
   real  , dimension(ilg,ilev)        :: mdo
   real  , dimension(ilg,ilev)        :: euo
-  real  , dimension(ilg,ilev)        :: edo
-  real  , dimension(ilg,ilev)        :: dzo
   real  , dimension(ilg,ilev)        :: cldcv
   real  , dimension(ilg,ilev)        :: dudt
   real  , dimension(ilg,ilev)        :: dvdt
@@ -518,13 +516,9 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real  , dimension(ntrac)           :: sumdx2
 
   real  , dimension(ilg,ilev)        :: sdet
-  real  , dimension(ilg,ilev)        :: sdhat
   real  , dimension(ilg,ilev)        :: qdet
-  real  , dimension(ilg,ilev)        :: qdhat
   real  , dimension(ilg,ilev)        :: qld
   real  , dimension(ilg,ilev)        :: qicd
-  real  , dimension(ilg,ilev)        :: sent
-  real  , dimension(ilg,ilev)        :: qent
   real  , dimension(ilg)             :: wtail
   real  , dimension(ilg)             :: tincrll
   real  , dimension(ilg)             :: qincrll
@@ -899,6 +893,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
         sg   (k,l) = s   (jk,l)
         tpg  (k,l) = tp  (jk,l)
         zfg  (k,l) = zf  (jk,l)
+        dzg  (k,l) = dz  (jk,l)
         qstpg(k,l) = qstp(jk,l)
         ug   (k,l) = u   (jk,l)
         vg   (k,l) = v   (jk,l)
@@ -987,16 +982,14 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
          jk = ideep(k)
          iseed(k, :) = nint(rseedrow(jk, :))
        end do
-       call cldprpcaed(qg,tg,pg,zg,sg,mu,eu,du,md,ed,sd,qd,mc,qu,su,zfg,qs, &
-                       hmn,hsat,alpha,shat,ql,euo,edo,dzo,duo,mdo,eps0, &
+       call cldprpcaed(qg,tg,pg,zg,sg,mu,eu,du,md,ed,sd,qd,mc,qu,su,zfg,dzg, &
+                       qs,hmn,hsat,alpha,shat,ql,euo,duo,mdo,eps0, &
                        maxg,lelg,jt,maxg,j0,jd,wrk,iseed, &
                        ilev,ilg,1,lengath,c0fac,msg, &
-                       sdet,sdhat,qdet,qdhat,qld,qicd, &
-                       sent,qent,wtailg,tincrllg,qincrllg,lclg)
+                       sdet,qdet,qld,qicd,wtailg,tincrllg,qincrllg,lclg)
     else if (trim(scheme_deep_conv) == "ZM") then 
-        call cldprpc(qg,tg,pg,zg,sg,mu,eu,du,md,ed,sd,qd,mc,qu,su,zfg,qs, &
-                 hmn,hsat,alpha,shat,ql, &
-                 euo,edo,dzo,duo,mdo,eps0, &
+        call cldprpc(qg,tg,pg,zg,sg,mu,eu,du,md,ed,sd,qd,mc,qu,su,zfg,dzg, &
+                 qs,hmn,hsat,alpha,shat,ql,euo,duo,mdo,eps0, &
                  maxg,lelg,jt,maxg,j0,jd,wrk, &
                  ilev,ilg,1,lengath,c0fac,msg)
     end if
@@ -1012,22 +1005,18 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     !
     !     * convert detrainment from units of "1/M" to "1/MB".
     !
-    do l = msg + 1,ilev - 1
+    do l = msg + 1,ilev
       do k = 1,lengath
-         du(k,l) = du(k,l) * (zfg(k,l) - zfg(k,l + 1)) * dsrg(k,l)/dp(k,l)
+         du(k,l) = du(k,l) * dzg(k,l) * dsrg(k,l) / dp(k,l)
       end do
     end do ! loop 185
-    !
-    do k = 1,lengath
-       du(k,ilev) = du(k,ilev) * zfg(k,ilev) * dsrg(k,ilev)/dp(k,ilev)
-    end do ! loop 188
     !
     if (trim(scheme_deep_conv) == "AED" ) then
         call closur10aed(qg,tg,pg,zg,sg,tpg,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
                   qhat,shat,dp,qstpg,zfg,ql,dsubcld,mb,qdb,sdb,dsrg, &
                   ug,vg,betau,betad,capeg,tlg,lclg,lelg,jt,maxg,j0, &
                   delt,ilev,ilg,1,lengath,msg,capelmt,              &
-                  mscbg,rs,sdet,sdhat,qdet,qdhat,qld,qicd)
+                  mscbg,rs,sdet,qdet,qld,qicd)
     else if (trim(scheme_deep_conv) == "ZM") then 
         call closur10(qg,tg,pg,zg,sg,tpg,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
                   qhat,shat,dp,qstpg,zfg,ql,dsubcld,mb,qdb,sdb,dsrg, &
@@ -1129,7 +1118,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
                  mu,md,sd,qd,ql,dqldtg,dsrg, &
                  dsubcld,mb,jt,maxg, &
                  ztmst,ilev,ilg,1,lengath,msg, & 
-                 eu,sdet,qdet,qld,qicd,sdhat,qdhat,sent,qent)
+                 eu,sdet,qdet,qld,qicd)
     else if (trim(scheme_deep_conv) == "ZM") then 
         call tqtend2(dqdt,dsdt,qg,sg,qs,qu,su,mc,du,qhat,shat,dp, &
                  mu,md,sd,qd,ql,dqldtg,dsrg, &
@@ -1195,7 +1184,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     !       * of sulphur cycle.
     !
     call contra9 (xg,xu,xd,dxdt,dudt,dvdt,xga,cldcv,wrk, &
-                  ideep,duo,euo,edo,mu,md,mdo,ql,qg,tg,pg,pfg,dzo, &
+                  ideep,duo,euo,mu,md,mdo,ql,qg,tg,pg,pfg,dzg, &
                   dp,pressgg,mb,eps0,maxg,jt,maxg,jd, &
                   xsrc,xsnk,phdrow,dsrg,ntrac, &
                   ntra_cnv,iu,iv,inh3,ihno3,io3,ico2, &

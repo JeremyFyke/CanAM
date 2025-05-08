@@ -5,7 +5,7 @@
 !
 
 subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,cldcv,wrk, &
-                    ideep,duo,euo,edo,mu,md,mdo,ql,q,t,p,pfg,dz, &
+                    ideep,duo,euo,mu,md,mdo,ql,q,t,p,pfg,dz, &
                     dp,pressg,mb,eps0,jb,jt,mx,jd, &
                     xsrc,xsnk,phdrow,dsr,ntrac, &
                     ntra_cnv,iu,iv,inh3,ihno3,io3,ico2, &
@@ -68,7 +68,6 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,cldcv,wrk, &
   real, intent(in)  , dimension(ilg,ilev)        :: duo !< Variable description\f$[units]\f$
   real, intent(in)  , dimension(ilg,ilev)        :: euo !< Variable description\f$[units]\f$
   real, intent(in)  , dimension(ilg,ilev)        :: dsr !< Variable description\f$[units]\f$
-  real, intent(in)  , dimension(ilg,ilev)        :: edo !< Variable description\f$[units]\f$
   real, intent(in)  , dimension(ilg,ilev)        :: pfg !< Variable description\f$[units]\f$
   real, intent(in)  , dimension(ilg,ilev)        :: mdo !< Variable description\f$[units]\f$
   real, intent(in)  , dimension(ilg,ilev)        :: ql !< Variable description\f$[units]\f$

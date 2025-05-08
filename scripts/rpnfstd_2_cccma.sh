@@ -370,7 +370,7 @@ function daily_convert {
 
      fi
   done
-  rm -f ../${joblog}
+  # rm -f ../${joblog}
 
 }
 
@@ -470,7 +470,7 @@ for n in $(seq ${num_model_chunks_per_post_proc}); do
         runlength=$(( runlength_days * 24 ))
         laststep_file=${gem_date}_$(printf "%08d" ${runlength})
         # we need this to only run the first chunk of the model
-        if [[ n -eq 0 ]]
+        if [[ n -eq 0 ]]; then
             # we need to open files every n hours to get the desired vars
             if [[ $isgg -lt $isbeg ]] ; then
               outfreq=$(( isgg / 3600 ))
@@ -510,7 +510,7 @@ for n in $(seq ${num_model_chunks_per_post_proc}); do
     is_the_1st_day=0
     joblog=daily_convert_${day}_job.log
     # only run this the first chunk of model
-    if [[ n -eq 0 ]]
+    if [[ n -eq 0 ]]; then
       daily_convert $day ${is_the_1st_day} $day > ${workdir}/${joblog} 2>&1
     fi
     for day in $(seq -f "%03g" ${dayofyear_start} ${dayofyear_stop}); do

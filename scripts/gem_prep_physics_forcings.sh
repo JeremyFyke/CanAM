@@ -4,13 +4,15 @@ set -e
 [[ -z "$agcm_classic" ]]                && { >&2 echo "agcm_classic must be defined!"; exit 1; }
 [[ -z "$lndcvrmod" ]]                   && { >&2 echo "lndcvrmod must be defined!"; exit 1; }
 [[ -z "$phys_from_rest" ]]              && { >&2 echo "phys_from_rest must be defined!"; exit 1; }
+[[ -z "${namelist_file}" ]]             && { >&2 echo "namelist_file must be defined!"; exit 1; }
 [[ -z "$CANAM_GEM_ALBTAB_FILE" ]]       && { >&2 echo "CANAM_GEM_ALBTAB_FILE must be defined!"; exit 1; }
 [[ -z "$CANAM_GEM_VARSOLAR_FILE" ]]     && { >&2 echo "CANAM_GEM_VARSOLAR_FILE must be defined!"; exit 1; }
 [[ -z "$CANAM_GEM_SRF_ANALYSIS_FILE" ]] && { >&2 echo "CANAM_GEM_SRF_ANALYSIS_FILE must be defined!"; exit 1; }
 [[ -z "$CANAM_GEM_SRF_AUX_FILE" ]]      && { >&2 echo "CANAM_GEM_SRF_AUX_FILE must be defined!"; exit 1; }
 [[ -z "$CANAM_GEM_IPEMI_FILE" ]]        && { >&2 echo "CANAM_GEM_IPEMI_FILE must be defined!"; exit 1; }
 [[ -z "$CANAM_GEM_OXIDANTS_FILE" ]]     && { >&2 echo "CANAM_GEM_OXIDANTS_FILE must be defined!"; exit 1; }
-command -v editfst >/dev/null 2>&1 || { >&2 echo "editfst must be on your PATH!"; exit 1; }
+command -v editfst >/dev/null 2>&1     || { >&2 echo "editfst must be on your PATH!"; exit 1; }
+command -v rpy.nml_get >/dev/null 2>&1 || { >&2 echo "rpy.nml_get must be on your PATH!"; exit 1; }
 
 rm -f analysis.fst
 source $CANAM_SRC_ROOT/scripts/gem_prep_transient_forcings.sh
@@ -84,10 +86,9 @@ else
  touch canam_gem_climato.fst
 fi
 
-# potentially get lake nudging file
+eval $(rpy.nml_get -f ${namelist_file} -u -k phys_options/relax_lake | cut -f1 -d"!")
+eval $(rpy.nml_get -f ${namelist_file} -u -k relax_cslm_param/lake_param | cut -f1 -d"!")
 if (( relax_lake > 0 )) || (( lake_param > 0 )); then
-    # source $CANAM_SRC_ROOT/scripts/gem_lkn_prep.sh
-    >&2 echo "Lake nudging not yet supported"
-    exit 1
+    source $CANAM_SRC_ROOT/scripts/gem_lkn_prep.sh
 fi
 

@@ -1,5 +1,6 @@
  subroutine save_extra_options()
   use HORgrid_options
+  use spn_options, only: Bcor_cabcor_S
   use ptopo
   use wb_itf_mod
   implicit none
@@ -21,6 +22,9 @@
   istat = min(wb_put('model/Hgrid/Grd_xl_8', Grd_xl_8, options), istat)
   istat = min(wb_put('model/Hgrid/Grd_y0_8', Grd_y0_8, options), istat)
   istat = min(wb_put('model/Hgrid/Grd_yl_8', Grd_yl_8, options), istat)
+
+  ! Add CABCOR option to the whiteboard
+  istat = min(wb_put('itf_phy/Bcor_cabcor' , Bcor_cabcor_S, WB_REWRITE_AT_RESTART), istat)
 
   return
  end subroutine save_extra_options

@@ -114,7 +114,7 @@ npg="    2"; ncx="    2"; ncy="    2";
 pam_opt=${pam:-.false.}
 canesm_diag_decks="delmodinfo.sh gpintstat2.sh gsstats7.sh xstats5.sh"
 if [[ "${CANAM_mode}" = "RCM" ]] ; then
-  canesm_diag_decks="delmodinfo.sh gpintstat2.sh gsstats7.sh xstats5.sh daily_cordex.sh hourly_cordex.sh"
+  canesm_diag_decks="delmodinfo.sh gpintstat2.sh gsstats7.sh daily_cordex.sh hourly_cordex.sh"
 else
   canesm_diag_decks="${canesm_diag_decks} xtrachem.sh xtraconv2.sh"
   if [[ "${pam_opt}" = ".false." ]] ; then

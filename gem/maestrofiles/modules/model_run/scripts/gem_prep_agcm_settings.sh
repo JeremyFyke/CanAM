@@ -29,7 +29,6 @@ else
    cpl_mode=.false.
 fi
 rpy.nml_set -f gem_settings.nml canam_gem_cfgs/cplocn_l=${cpl_mode}
-rpy.nml_set -f gem_settings.nml canam_gem_cfgs/cpl_gtio_l=${cpl_gtio_l}
 
 if [[ "${CANAM_GEM_restart_file}" == "phy_fst_restart" ]] ; then
    fst_restart_mode=.true.
@@ -42,6 +41,7 @@ rpy.nml_set -f gem_settings.nml canam_gem_cfgs/phy_fst_restart_l=${fst_restart_m
 rpy.nml_set -f gem_settings.nml freq_cfgs/icsw=${icsw}
 rpy.nml_set -f gem_settings.nml freq_cfgs/iclw=${iclw}
 ## get israd (output frequency of accumulated variables
+rpy.nml_set -f gem_settings.nml freq_cfgs/isgg=${isgg}
 rpy.nml_set -f gem_settings.nml freq_cfgs/israd=${israd}
 rpy.nml_set -f gem_settings.nml freq_cfgs/isbeg=${isbeg}
 rpy.nml_set -f gem_settings.nml freq_cfgs/ishf=${ishf}
@@ -56,6 +56,8 @@ rpy.nml_set -f gem_settings.nml phys_options/pam=${pam:-.false.}
 rpy.nml_set -f gem_settings.nml phys_options/pla=${pla:-.false.}
 rpy.nml_set -f gem_settings.nml diag_switches/xtrapla1=${xtrapla1:-.false.}
 rpy.nml_set -f gem_settings.nml diag_switches/xtrapla2=${xtrapla2:-.false.}
+
+rpy.nml_set -f gem_settings.nml phys_options/cpl_gtio_l=${cpl_gtio_l}
 
 rpy.nml_set -f gem_settings.nml phys_options/relax_lake=${relax_lake:-0}
 rpy.nml_set -f gem_settings.nml relax_cslm_param/lake_ref_year=${lake_ref_year:-2004}
@@ -77,6 +79,7 @@ rpy.nml_set -f gem_settings.nml em_scenario_cfgs/vtaufile_type=${vtaufile_type}
 # Set tracer configurations
 rpy.nml_set -f gem_settings.nml tracer_config/tr_monot=\'"${tr_monot}"\'
 rpy.nml_set -f gem_settings.nml tracer_config/tr_massc=\'"${tr_massc}"\'
+rpy.nml_set -f gem_settings.nml tracer_config/tr_intp=${tr_intp}
 rpy.nml_set -f gem_settings.nml tracer_config/tr_hzd=${tr_hzd}
 rpy.nml_set -f gem_settings.nml tracer_config/tr_min=${tr_min}
 rpy.nml_set -f gem_settings.nml tracer_config/moistc=\'"${moistc}"\'

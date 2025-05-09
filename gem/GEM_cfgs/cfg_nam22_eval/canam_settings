@@ -125,7 +125,8 @@
 !              = -YYYYMM  use an annual cycle from year abs(YYYYMM)/100
 !              =    0   turn it off
 !
-! The ghg_xxx_scn_mode parameters determine how the data in ghg_scenario is to be interpolated.
+! The ghg_xxx_scn_mode and ods_mode parameters determine how the data in ghg_scenario 
+! or ods_transient is to be interpolated. ODS parameters are only used for gas-phase chemistry runs.
 !  ghg_xxx is one of ghg_co2, ghg_ch4, ghg_n2o, ghg_f11, ghg_f12, ghg_f113, ghg_f114
 !
 ! ghg_xxx_scn_mode =   -1     continuously update GHG time series from data in the file
@@ -179,6 +180,9 @@
    ghg_f113_scn_offset = 0.d0
    ghg_f114_scn_offset = 0.d0
 
+    ods_mode = 0
+  ods_offset = 0.d0
+
   vtau_scn_mode=0
   vtaufile_type=2
   vtau_offset_year=0
@@ -213,16 +217,19 @@
       pam = .false.                            ! Use PLA Aerosol Model (PAM) for aerosols (.true.) or bulk scheme (.false.)
       pam_step_factor = 2                      ! PAM time-step skipping factor
       mam = .false.                            ! Related to MAM (check connection to switch_mam)
+      lightning = .false.                      ! lightning scheme from Etton-Bohm et al (2021) for fire ignition in CTEM and for NOx emissions in gas chemistry.
+      ctem_fire = .false.                      ! Use CTEM fire emissions for atmospheric aerosols (.true.) instead of the input fire emissions
+      cffeps_plume = .false.                   ! Use CFFEPS fire plume height calculation (.true.) instead of the default vertical distribution (.false.)
       agcm_classic = .false.                   ! Use CLASSIC (.true.) or CLASS-CTEM (.false.)
-      switch_shallow_convection = .true.       ! Turn on/off the shallow convection scheme (defaul is .true.)
 
        ! Lake model options
       cslm = .true.                            ! Use inland lake model (.true.) or not (.false.).  Should be .false. if there is a lake tile.
       relax_lake = 0
       cslm_mod = .false.
+      reduced_lake_levels = .false.
 
      ! Affects physics connecting to dynamic core and other physics
-      use_gem = .false.                        ! Is physics in GEM dynamical model (.true.)
+      use_gem = .true.                        ! Is physics in GEM dynamical model (.true.)
 
       ! Affects GWD
       ilaun = 0                                ! non-orography scheme launching height (for 'MAM').
@@ -260,8 +267,9 @@
       ! Affects mainly aerosols and chemistry
       transient_aerosol_emissions = .true.     ! Use transient aerosol emissions (.true.)
       transient_ozone_concentrations = .true.  ! Use transient ozone emissions (.true.)
-      emists = .true.                          ! Emissions???
+      emists = .true.                          ! Use prescibed transient anthro + biomass burning aerosol emissions?
       with_2022_emissions = .true.             ! Use 2022 updated non-transient aerosol emission file
+      switch_new_lltrans = .false.             ! Use new transient aerosol emission sectors (.true.) or old sectors (.false.)
       fine_dust_sed = .false.                  ! Include sedimentation for fine dust (.true.) or only for coarse dust (.false.) 
 
       ! Affects vertical diffusion
@@ -272,6 +280,11 @@
       ! Affects deep convection scheme
       scheme_deep_conv = "ZM"                  ! Sets the type of deep convection scheme. The default is "ZM" (Zhang McFarlane scheme)
                                                ! Other options are "AED" -> adaptive entrainment and detrainment scheme (McFarlan, Scinocca, Abraham)
+      ! Affecrs shallow convection scheme
+      scheme_shallow_conv = "AM"                ! Character string indicating the choice of the shallow convection scheme.
+                                                ! Options are VSM (von Salzen & McFarlane scheme),
+                                                ! AM (Abraham & McFarlane scheme), or
+                                                ! NIL (for no shallow convection scheme)
 
       phys_init_mode = .false.                 ! If true, the Physics runs in initialization mode (no restart)
 
@@ -322,7 +335,12 @@
       ap_deep_conv_tscalfac = 1.0   ! Sacling factor in dynamical depletion timescale of deep convection (closur10aed.F90)
       ap_deep_conv_mfref = 0.01     ! Reference mass flux through a deep convective cell (closur10aed.F90)
       ap_deep_conv_depmin = 0       ! Minimal deep convective cloud height in order to initiate the deep convection code (closur10aed.F90)
+      ap_deep_conv_scale_cvmc = 1.0 ! Scaling factor to scale the contribution of deep convection to the variance of statistical cloud scheme (conv17.F90)
+      ap_deep_conv_mudyn = 0.5      ! dynamical entrainment scaling in updraft (cldprpcaed.F90)
+      ap_deep_conv_lambw = 3.84     ! Minimum is 4/pi, Maximum 12/pi
+      ap_deep_conv_wmin = 0.25      ! Minimum vertical wind speed
 
+      ap_shallow_conv_vmasfc = 1.5
       ! Gravity Wave
       ap_gwd_fcrit = 0.4   ! critical inverse Froude number (gwdfl17) \f$[unitless]\f$
       ap_gwd_gphil = 1.2   ! topographic sharpness parameter (gwdfl17) \f$[]\f$

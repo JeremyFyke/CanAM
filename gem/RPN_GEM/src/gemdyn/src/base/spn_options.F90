@@ -23,18 +23,24 @@ module spn_options
 !   real :: Spn_start_lev = 1.0
 !   namelist /spn  / Spn_start_lev
 !   namelist /spn_p/ Spn_start_lev
-   real :: Spn_bottom_lev = 0.5
-   namelist /spn  / Spn_bottom_lev
-   namelist /spn_p/ Spn_bottom_lev
+   real :: Spn_bottom_lev_uv = 0.5
+   namelist /spn  / Spn_bottom_lev_uv
+   namelist /spn_p/ Spn_bottom_lev_uv
+   real :: Spn_bottom_lev_t = 0.5
+   namelist /spn  / Spn_bottom_lev_t
+   namelist /spn_p/ Spn_bottom_lev_t
 
    !# Nudging profile upper end in hyb level (eg. 0.0 or 0.2)
    !# profile wll be set to 1.0 when hyb < 0.2
 !   real :: Spn_up_const_lev = 0.0
 !   namelist /spn  / Spn_up_const_lev
 !   namelist /spn_p/ Spn_up_const_lev
-   real :: Spn_top_lev = 0.0
-   namelist /spn  / Spn_top_lev
-   namelist /spn_p/ Spn_top_lev
+   real :: Spn_top_lev_uv = 0.0
+   namelist /spn  / Spn_top_lev_uv
+   namelist /spn_p/ Spn_top_lev_uv
+   real :: Spn_top_lev_t = 0.0
+   namelist /spn  / Spn_top_lev_t
+   namelist /spn_p/ Spn_top_lev_t
    
    !# Nudging profile transition shape('COS2' or 'LINEAR')
    !# Set the shape between Spn_start_lev and Spn_up_const_lev
@@ -46,24 +52,36 @@ module spn_options
 !   real :: Spn_relax_hours = 10.
 !   namelist /spn  / Spn_relax_hours
 !   namelist /spn_p/ Spn_relax_hours
-   real :: Spn_relax_hours_bottom = 6.
-   namelist /spn  / Spn_relax_hours_bottom
-   namelist /spn_p/ Spn_relax_hours_bottom
+   real :: Spn_relax_hours_bottom_uv = 6.
+   namelist /spn  / Spn_relax_hours_bottom_uv
+   namelist /spn_p/ Spn_relax_hours_bottom_uv
+   real :: Spn_relax_hours_bottom_t = 6.
+   namelist /spn  / Spn_relax_hours_bottom_t
+   namelist /spn_p/ Spn_relax_hours_bottom_t
 
-   real :: Spn_relax_hours_top = 6.
-   namelist /spn  / Spn_relax_hours_top
-   namelist /spn_p/ Spn_relax_hours_top
+   real :: Spn_relax_hours_top_uv = 6.
+   namelist /spn  / Spn_relax_hours_top_uv
+   namelist /spn_p/ Spn_relax_hours_top_uv
+   real :: Spn_relax_hours_top_t = 6.
+   namelist /spn  / Spn_relax_hours_top_t
+   namelist /spn_p/ Spn_relax_hours_top_t
    !# The filter will be set to 0. for smaller scales (in km)
-   real :: Spn_cutoff_scale_large = 1650.
-   namelist /spn  / Spn_cutoff_scale_large
-   namelist /spn_p/ Spn_cutoff_scale_large
+   real :: Spn_cutoff_scale_large_uv = 1650.
+   namelist /spn  / Spn_cutoff_scale_large_uv
+   namelist /spn_p/ Spn_cutoff_scale_large_uv
+   real :: Spn_cutoff_scale_large_t = 1650.
+   namelist /spn  / Spn_cutoff_scale_large_t
+   namelist /spn_p/ Spn_cutoff_scale_large_t
 
    !# The filter will be set to 1.0 for larger scales (in km)
    !# Transition between Spn_cutoff_scale_small and Spn_cutoff_scale_large
    !# will have a COS2 shape.
-   real :: Spn_cutoff_scale_small = 750.
-   namelist /spn  / Spn_cutoff_scale_small
-   namelist /spn_p/ Spn_cutoff_scale_small
+   real :: Spn_cutoff_scale_small_uv = 750.
+   namelist /spn  / Spn_cutoff_scale_small_uv
+   namelist /spn_p/ Spn_cutoff_scale_small_uv
+   real :: Spn_cutoff_scale_small_t = 750.
+   namelist /spn  / Spn_cutoff_scale_small_t
+   namelist /spn_p/ Spn_cutoff_scale_small_t
 
    !# Nudging interval - in sec
    !# Nudging is performed every every Spn_freq sec
@@ -85,16 +103,62 @@ module spn_options
    integer :: Spn_wt_pwr = 2
    namelist /spn  / Spn_wt_pwr
    namelist /spn_p/ Spn_wt_pwr
+
+   character(len=16) :: Spn_nudging_S = ' '
+   namelist /spn  / Spn_nudging_S
+   namelist /spn_p/ Spn_nudging_S
+
+
+   real :: Bcor_relax_hours_bottom_uv = 0.
+   namelist /spn  / Bcor_relax_hours_bottom_uv
+   namelist /spn_p/ Bcor_relax_hours_bottom_uv
+   real :: Bcor_relax_hours_top_uv = 0.
+   namelist /spn  / Bcor_relax_hours_top_uv
+   namelist /spn_p/ Bcor_relax_hours_top_uv
+
+   real :: Bcor_relax_hours_bottom_t = 0.
+   namelist /spn  / Bcor_relax_hours_bottom_t
+   namelist /spn_p/ Bcor_relax_hours_bottom_t
+   real :: Bcor_relax_hours_top_t= 0.
+   namelist /spn  / Bcor_relax_hours_top_t
+   namelist /spn_p/ Bcor_relax_hours_top_t
+
+   real :: Bcor_relax_top_lev_uv = 0.0
+   namelist /spn  / Bcor_relax_top_lev_uv
+   namelist /spn_p/ Bcor_relax_top_lev_uv
+   real :: Bcor_relax_top_lev_t = 0.0
+   namelist /spn  / Bcor_relax_top_lev_t
+   namelist /spn_p/ Bcor_relax_top_lev_t
+
+   real :: Bcor_relax_bottom_lev_uv = 0.8
+   namelist /spn  / Bcor_relax_bottom_lev_uv
+   namelist /spn_p/ Bcor_relax_bottom_lev_uv
+   real :: Bcor_relax_bottom_lev_t = 0.8
+   namelist /spn  / Bcor_relax_bottom_lev_t
+   namelist /spn_p/ Bcor_relax_bottom_lev_t
+
+   character(len=16) :: Bcor_trans_shape_S = 'COS2'
+   namelist /spn  / Bcor_trans_shape_S
+   namelist /spn_p/ Bcor_trans_shape_S
+
+   character(len=16) :: Bcor_cabcor_S = ' '
+   namelist /spn  / Bcor_cabcor_S
+   namelist /spn_p/ Bcor_cabcor_S
+
+   character(len=16) :: Bcor_relaxation_S = ' '
+   namelist /spn  / Bcor_relaxation_S
+   namelist /spn_p/ Bcor_relaxation_S   
       
-   character(len=16) :: Spn_nudging_S = ' ' ! depricated
+!QMW   character(len=16) :: Spn_nudging_S = ' ' ! depricated
    logical :: Spn_ON_L = .false.
    integer :: Spn_12smin, Spn_12smax, Spn_12sn, Spn_12sn0
    integer :: Spn_22min , Spn_22max , Spn_22n , Spn_22n0
    integer :: Spn_22pil_w, Spn_22pil_e, Spn_interval, Spn_ws
    integer :: Spn_njnh,Spn_nk12,Spn_ni22
    real :: Spn_weight
-   real, dimension(:), allocatable :: prof
-   real(kind=REAL64) , dimension(:,:  ), allocatable :: Spn_flt
+   real, dimension(:), allocatable :: prof, prof_uv,prof_t
+   real, dimension(:), allocatable :: prof_buv,prof_bt
+   real(kind=REAL64) , dimension(:,:  ), allocatable :: Spn_flt, Spn_flt_uv,Spn_flt_t
    real(kind=REAL64) , dimension(:,:,:), allocatable :: Spn_fft,&
                                                Spn_fdg, Spn_wrk
 

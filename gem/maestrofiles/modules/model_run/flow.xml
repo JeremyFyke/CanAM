@@ -12,7 +12,7 @@
 
   <TASK name="prepare_model">
     <SUBMITS sub_name="gem"/>
-    <SUBMITS sub_name="model_restarts"/>
+    <SUBMITS sub_name="cabcor"/>
     <SUBMITS sub_name="clean"/>
     <DEPENDS_ON dep_name="./prepare_COUPLER" status="end" type="node"/>
     <DEPENDS_ON dep_name="./prepare_OMIP" status="end" type="node"/>
@@ -20,6 +20,9 @@
 
   <MODULE name="gem"/>
 
+  <TASK name="cabcor">
+    <SUBMITS sub_name="model_restarts"/>
+  </TASK>
   <TASK name="model_restarts">
     <SUBMITS sub_name="rpnfstd_2_cccma"/>
   </TASK>

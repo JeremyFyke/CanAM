@@ -8,12 +8,11 @@
 !!
 !! @author Norm McFarlane, John Scinocca, Carsten Abraham
 !
-subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
-                   hmn,hsat,alpha,shat,ql,euo,edo,dzo,duo,mdo,eps0o, &
+subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,dz, &
+                   qst,hmn,hsat,alpha,shat,ql,euo,duo,mdo,eps0, &
                    jb,lel,jt,mx,j0,jd,wrk,iseed, &
                    ilev,ilg,il1g,il2g,c0fac,msg, &
-                   sdet,sdhat,qdet,qdhat,qld,qicd, &
-                   sent,qent,wtail,tincrll,qincrll,lcl)
+                   sdet,qdet,qld,qicd,wtail,tincrll,qincrll,lcl)
   
   use phys_consts, only : grav, rgas, cpres, eps1, eps2, t1s, hv, hs, rw1, rw2, rw3, tfrez, pi
   use phys_parm_defs, only : ap_weight,   &
@@ -50,42 +49,37 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   real, intent(inout)  , dimension(ilg,ilev) :: qu !< Updraft water vapor mixing ratio \f$[g/g]\f$
   real, intent(inout)  , dimension(ilg,ilev) :: su !< Ratio of the updraft dry static energy to the specific heat at constant pressure \f$[K]\f$
   real, intent(in)  , dimension(ilg,ilev) :: zf !< Height of model interface levels above the local surface \f$[m]\f$
-  real, intent(inout)  , dimension(ilg,ilev) :: qst !< Saturation value of the water vapor mixing ratio corresponding to the large-scale temperature \f$[g/g]\f$
-  real, intent(inout)  , dimension(ilg,ilev) :: hmn !< Large-scale moist static energy \f$[J/kg]\f$
-  real, intent(inout)  , dimension(ilg,ilev) :: hsat !< Large-scale moist static energy at saturation \f$[J/kg]\f$
+  real, intent(in)  , dimension(ilg,ilev) :: dz !< Layer depths \f$[m]\f$
+  real, intent(out)  , dimension(ilg,ilev) :: qst !< Saturation value of the water vapor mixing ratio corresponding to the large-scale temperature \f$[g/g]\f$
+  real, intent(out)  , dimension(ilg,ilev) :: hmn !< Large-scale moist static energy \f$[J/kg]\f$
+  real, intent(out)  , dimension(ilg,ilev) :: hsat !< Large-scale moist static energy at saturation \f$[J/kg]\f$
   real, intent(in)  , dimension(ilg,ilev) :: alpha !< Work array not currently used in subroutine \f$[units]\f$
   real, intent(in)  , dimension(ilg,ilev) :: shat !< S interpolated to model interface levels \f$[K]\f$
-  real, intent(inout)  , dimension(ilg,ilev) :: ql !< Updraft liquid water mixing ratio \f$[g/g]\f$
-  real, intent(inout)  , dimension(ilg,ilev) :: euo !< Updraft entrainment rate used in scalar chemical tracer convective effects calculations \f$[m^{-1}]\f$
-  real, intent(inout)  , dimension(ilg,ilev) :: edo !< Downdraft entrainment rate used in scalar chemical tracer convective effects calculations \f$[m^{-1}]\f$
-  real, intent(inout)  , dimension(ilg,ilev) :: dzo   !< Layer depths used in scalar chemical tracer convective effects calculations \f$[m]\f$
-  real, intent(inout)  , dimension(ilg,ilev) :: duo !< Updraft detrainment rate used in scalar chemical tracer convective effects calculations \f$[m^{-1}]\f$
-  real, intent(inout)  , dimension(ilg,ilev) :: mdo !< Downdraft mass flux used in scalar chemical tracer convective effects calculations \f$[m^{-1}]\f$
+  real, intent(out)  , dimension(ilg,ilev) :: ql !< Updraft liquid water mixing ratio \f$[g/g]\f$
+  real, intent(out)  , dimension(ilg,ilev) :: euo !< Updraft entrainment rate used in scalar chemical tracer convective effects calculations \f$[m^{-1}]\f$
+  real, intent(out)  , dimension(ilg,ilev) :: duo !< Updraft detrainment rate used in scalar chemical tracer convective effects calculations \f$[m^{-1}]\f$
+  real, intent(out)  , dimension(ilg,ilev) :: mdo !< Downdraft mass flux used in scalar chemical tracer convective effects calculations \f$[m^{-1}]\f$
 
-  real, intent(inout)  , dimension(ilg) :: eps0o !< Maximum updraft entrainment rate for the column \f$[m^{-1}]\f$
-  real, intent(inout)  , dimension(ilg) :: wrk !< Downdraft weighting function \f${[}\mu/(1+\mu PCP/EVP)]\f$ (note OUT) \f$[units]\f$
+  real, intent(out)  , dimension(ilg) :: eps0 !< Maximum updraft entrainment rate for the column \f$[m^{-1}]\f$
+  real, intent(out)  , dimension(ilg) :: wrk !< Downdraft weighting function \f${[}\mu/(1+\mu PCP/EVP)]\f$ (note OUT) \f$[units]\f$
 
   integer, intent(in),dimension(ilg) :: jb !< Index for the base level of the convective region for the column \f$[1]\f$
   integer, intent(in),dimension(ilg) :: lel !< Level of neutral buoyancy for an undiluted parcel ascending from the base level\f$[1]\f$
-  integer, intent(inout),dimension(ilg) :: jt !< Top level of deep convection (initially set to LEL and subsequently re-evaluated (note INOUT) \f$[1]\f$
+  integer, intent(out),dimension(ilg) :: jt !< Top level of deep convection (initially set to LEL and subsequently re-evaluated (note INOUT) \f$[1]\f$
   integer, intent(in),dimension(ilg) :: mx !< Lowest level for initiation of moist convection \f$[1]\f$
-  integer, intent(inout),dimension(ilg) :: j0 !< Level of minimum saturated moist static energy (note OUT) \f$[1]\f$
-  integer, intent(inout),dimension(ilg) :: jd !< Level of the base of the updraft detrainment layer (note OUT) \f$[1]\f$
+  integer, intent(out),dimension(ilg) :: j0 !< Level of minimum saturated moist static energy (note OUT) \f$[1]\f$
+  integer, intent(out),dimension(ilg) :: jd !< Level of the base of the updraft detrainment layer (note OUT) \f$[1]\f$
 
   ! ################################################################
   ! CA: new in/out fields of the new convection scheme
-  real, intent(inout)  , dimension(ilg,ilev) :: sdet !< \f$[]\f$
-  real, intent(inout)  , dimension(ilg,ilev) :: sdhat !< \f$[]\f$
-  real, intent(inout)  , dimension(ilg,ilev) :: qdet !< \f$[]\f$
-  real, intent(inout)  , dimension(ilg,ilev) :: qdhat !< \f$[]\f$
-  real, intent(inout)  , dimension(ilg,ilev) :: qld !< \f$[]\f$
-  real, intent(inout)  , dimension(ilg,ilev) :: qicd !< \f$[]\f$
-  integer, intent(inout)  , dimension(ilg) :: lcl !< \f$[]\f$
-  real, intent(inout)  , dimension(ilg,ilev) :: sent !< \f$[]\f$
-  real, intent(inout)  , dimension(ilg,ilev) :: qent !< \f$[]\f$
+  real, intent(out)  , dimension(ilg,ilev) :: sdet !< \f$[]\f$
+  real, intent(out)  , dimension(ilg,ilev) :: qdet !< \f$[]\f$
+  real, intent(out)  , dimension(ilg,ilev) :: qld !< \f$[]\f$
+  real, intent(out)  , dimension(ilg,ilev) :: qicd !< \f$[]\f$
   real, intent(in), dimension(ilg)      :: wtail
   real, intent(in), dimension(ilg)      :: tincrll
   real, intent(in), dimension(ilg)      :: qincrll
+  integer, intent(inout)  , dimension(ilg) :: lcl !< \f$[]\f$
   integer, intent(in), dimension(ilg,4) :: iseed !< Random Number Generator Seed [dimensionless]\f$
 
   ! ###############################################################
@@ -194,19 +188,19 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   !
   real, dimension(ilg,ilev) :: dfarea
   real, dimension(ilg,ilev) :: vvsq
-  real, dimension(ilg,ilev) :: hent	 
-  real, dimension(ilg,ilev) :: hbhat	 
-  real, dimension(ilg,ilev) :: buoyan	 
-  real, dimension(ilg,ilev) :: qtot	 
-  real, dimension(ilg,ilev) :: tincr	 
-  real, dimension(ilg,ilev) :: qincr	 
-  real, dimension(ilg,ilev) :: frmxfac	
+  real, dimension(ilg,ilev) :: hent
+  real, dimension(ilg,ilev) :: hbhat
+  real, dimension(ilg,ilev) :: buoyan
+  real, dimension(ilg,ilev) :: qtot
+  real, dimension(ilg,ilev) :: tincr
+  real, dimension(ilg,ilev) :: qincr
+  real, dimension(ilg,ilev) :: frmxfac
   real, dimension(ilg,ilev) :: adens  
-  real, dimension(ilg,ilev) :: hbuoy	 
-  real, dimension(ilg,ilev) :: qbuoy	 
-  real, dimension(ilg,ilev) :: sbuoy	 
-  real, dimension(ilg,ilev) :: hbcfc	 
-  real, dimension(ilg,ilev) :: qhat	 
+  real, dimension(ilg,ilev) :: hbuoy
+  real, dimension(ilg,ilev) :: qbuoy
+  real, dimension(ilg,ilev) :: sbuoy
+  real, dimension(ilg,ilev) :: hbcfc
+  real, dimension(ilg,ilev) :: qhat
   real, dimension(ilg) :: hsum   
   real, dimension(ilg) :: summf            
   real, dimension(ilg) :: buoysum
@@ -215,15 +209,14 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   real, dimension(ilg) :: zbref  
   real, dimension(ilg) :: vvel   
   real, dimension(ilg) :: entd   
-  real, dimension(ilg,ilev) :: qbhat	 
-  real, dimension(ilg,ilev) :: sbhat	 
-  real, dimension(ilg,ilev) :: hbcfhat	   
-  real, dimension(ilg,ilev) :: that	 
-  real, dimension(ilg,ilev) :: phat	 
-  real, dimension(ilg,ilev) :: rhorat	 
+  real, dimension(ilg,ilev) :: qbhat
+  real, dimension(ilg,ilev) :: sbhat
+  real, dimension(ilg,ilev) :: hbcfhat
+  real, dimension(ilg,ilev) :: that
+  real, dimension(ilg,ilev) :: phat
+  real, dimension(ilg,ilev) :: rhorat
   real, dimension(ilg) :: mfb    
   real, dimension(ilg,ilev) :: vmf_gamma
-  real, dimension(ilg,ilev) :: dz
   real, dimension(ilg,ilev) :: hu
   real, dimension(ilg,ilev) :: hd
   real, dimension(ilg,ilev) :: qsthat
@@ -231,7 +224,6 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   real, dimension(ilg,ilev) :: gamhat
   real, dimension(ilg,ilev) :: cu
   real, dimension(ilg,ilev) :: qds
-  real, dimension(ilg)      :: eps0
   real, dimension(ilg)      :: fdet 
 
   real, dimension(ilg)      :: rmue
@@ -334,11 +326,6 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   !----------------------------------------------------------------------
   zeps = 1.e-33
   epslim = 0.001
-  do k = msg + 1,ilev - 1
-    do il = il1g,il2g
-      dz(il,k) = zf(il,k) - zf(il,k + 1)
-    end do
-  end do ! loop 10
   !
 
   do k = msg + 1,ilev
@@ -428,8 +415,6 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
       hu(il,k)=hmn(il,k)
       hbhat(il,k)=hmn(il,k)
       hent(il,k)= hmn(il,k)
-      qent(il,k)= q(il,k)
-      sent(il,k)= s(il,k)
       
       deltqs=max(qst(il,k)-q(il,k),0.)
       epsrat=cpres*t(il,k)/hv
@@ -456,7 +441,6 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
      totevp(il)  =0.
      summf(il)=0.
      sumdsv(il) = 0.
-     dz(il,ilev) =zf(il,ilev)
      rl(il)=hv
      jt(il)=max(lel(il),msg+2)
      eps0(il)=0.
@@ -511,8 +495,6 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
        end if
        sbhat(il,k)=0.5*(sbuoy(il,k-1)+sbuoy(il,k))
        hbhat(il,k)=cpres*sbhat(il,k)+hv*qbhat(il,k)
-       sdhat(il,k)=sbuoy(il,k)
-       qdhat(il,k)=qbuoy(il,k)
        hbcfhat(il,k)=0.5*(hbcfc(il,k-1)+hbcfc(il,k))
        that(il,k)=2.*t(il,k)*t(il,k-1)/(t(il,k)+t(il,k-1))
        phat(il,k)=2.*p(il,k)*p(il,k-1)/(p(il,k)+p(il,k-1))
@@ -549,7 +531,7 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
                    +dz(il,j)*eu(il,j)*hent(il,j)
             hu(il,j)=anumse/mu(il,j) 
             anumqt=mu(il,j+1)*qu(il,j+1) &
-                   +dz(il,j)*eu(il,j)*qent(il,j)           
+                   +dz(il,j)*eu(il,j)*q(il,j)
             qu(il,j)=anumqt/mu(il,j) 
             if(j < jb(il)) then
                hueff=hu(il,j)+(hs-hv)*qicd(il,j+1)
@@ -655,7 +637,7 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
                 +dz(il,j)*eu(il,j)*hent(il,j)
            hu(il,j)=anumse/denmse 
            anumqt=mu(il,j+1)*qtot(il,j+1) &
-                +dz(il,j)*eu(il,j)*qent(il,j)           
+                +dz(il,j)*eu(il,j)*q(il,j)
            qtot(il,j)=anumqt/denmse 
 !      
 !     *  check for condensation
@@ -836,7 +818,7 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
                       +dz(il,j)*eu(il,j)*hent(il,j) 
                hu(il,j)=anumse/denmse
                anumqt=mu(il,j+1)*qtot(il,j+1) &
-                      +dz(il,j)*eu(il,j)*qent(il,j)           
+                      +dz(il,j)*eu(il,j)*q(il,j)
                qtot(il,j)=anumqt/denmse 
 !* 
 !*  check for condensation and rain water production
@@ -1001,14 +983,9 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
            mu(il,j)=0.
            dfarea(il,j)=0.
            hu(il,j)=hbhat(il,j)
-           sdhat(il,j)=sbhat(il,j)
-           qdhat(il,j)=qbhat(il,j)
            sdet(il,j)=sbuoy(il,j)
            qdet(il,j)=qbuoy(il,j)
            qld(il,j)=0.
-        else
-           sdhat(il,j)=su(il,j)
-           qdhat(il,j)=qu(il,j)
         end if
      end do
   end do ! loop 480
@@ -1086,17 +1063,14 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   !
   do j = msg + 1,ilev
     do il = il1g,il2g
-      dzo(il,j) = dz(il,j)
       euo(il,j) = eu(il,j)
-      edo(il,j) = ed(il,j)
       duo(il,j) = du(il,j)
       mdo(il,j) = md(il,j)
     end do
   end do ! loop 923
   !
   do il = il1g,il2g
-    eps0o(il) = eps0(il)
-    if(fact(il) > 0.) then
+    if (fact(il) > 0.) then
 
       totevp(il) = totevp(il) + md(il,jd(il)) * qhat(il,jd(il)) &
                    - md(il,jb(il)) * qd(il,jb(il))
@@ -1109,10 +1083,8 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
       jt(il) = ilev
     end if
 
-     totpcp(il)=max(totpcp(il),0.)
-     totevp(il)=max(totevp(il),0.)
-
-
+    totpcp(il)=max(totpcp(il), 0.)
+    totevp(il)=max(totevp(il), 0.)
   end do ! loop 925
 
   ratio=0.
@@ -1128,15 +1100,14 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
         end if
      end do
   end do ! loop 950
-
   !
   !     * save fraction of rain which evaporates in the downdrafts.
   !
   do il=il1g,il2g
      wrk(il)=0.
-     if (eps0(il) > 0. .and. totevp(il) > 0.) then
-        wrk(il)=min(one, weight*totevp(il) &
-             /(totevp(il)+totpcp(il)))
+     fac = totevp(il) + weight * totpcp(il)
+     if (fac > 0.) then
+        wrk(il) = min(one, weight * totevp(il) / fac)
      end if
   end do ! loop 960
 !
@@ -1150,9 +1121,9 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
         end if
      end do
   end do ! loop 975
-  return
-end
 
+  return
+end subroutine cldprpcaed
 
 !> \file
 !! \section sec_theory Theoretical basis

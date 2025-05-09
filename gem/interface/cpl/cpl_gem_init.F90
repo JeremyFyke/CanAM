@@ -31,7 +31,7 @@
    integer :: p_lcl_i0, p_lcl_j0, p_lni, p_lnj
    integer :: istat
    integer :: nvars
-   integer, parameter :: maxvars = 20
+   integer, parameter :: maxvars = 30
    character(len=16), dimension(maxvars) :: vars_btmp
    character(len=16), dimension(maxvars) :: vars_ctmp
    integer, allocatable, dimension(:, :) :: lcl_i0_j0
@@ -89,6 +89,10 @@
    end if
    CPL_VAR(ind_rof,  'ROFROL',   'ROF ', 'total runoff')
    CPL_VAR(ind_rofo, 'ROFOROL',  'ROFO', 'overland runoff')
+   ! Other fields needed for conservation of fresh water with lakes
+   CPL_VAR(ind_bwgk, 'BWGKROL',  'BWGK', 'Net lake freshwater budget')
+   CPL_VAR(ind_bwgl, 'BWGLROL',  'BWGL', 'Net land freshwater budget')
+   CPL_VAR(ind_qfso, 'QFSOROL',  'QFSO', 'moisture flux over open ocean')
    cpl_send_nvars = nvars
    !
    ! Allocate memory space for the 2D coupler_in array

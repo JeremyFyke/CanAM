@@ -37,7 +37,7 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
   use phys_consts,       only : pi, grav, rgas
   use tracers_defs_mod,  only : qmin, tr_monot
   use times_mod,         only : phys_kount => kount
-  use tileinfo_mod,      only : iowat, iosic
+  use tileinfo_mod,      only : iowat, iosic, iulak
   use cosp_defs,         only : allocate_cosp_acc_arrays, allocate_cosp_swath_acc_arrays, &
                                 deallocate_cosp_acc_arrays, deallocate_cosp_swath_acc_arrays, &
                                 nceres, misr_n_cth, &
@@ -476,6 +476,16 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
         indx = indx + ni
      end do
      deallocate(phys_arrays%xlmrot)
+  end if
+
+  ! * Produce total bwg from the various components.
+  if (.not. cplocn_l) then
+     do i = 1, ni
+        phys_arrays%bwgrol(i) = phys_arrays%bwglrol(i) * phys_arrays%flndrow(i) + &
+                                phys_arrays%bwgkrol(i) * phys_arrays%farerot(i, iulak) + &
+                                phys_arrays%bwgorol(i) * phys_arrays%farerot(i, iowat) + &
+                                phys_arrays%bwgirol(i) * phys_arrays%farerot(i, iosic)
+     end do
   end if
 
   if (phys_diag%switch_cosp_diag) then

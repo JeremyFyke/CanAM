@@ -27,11 +27,11 @@ module cpl_itf
     use cancpl_gem,  only: cpl_cancpl_initiate_recv, cpl_cancpl_terminate_send
     use cpl_gem_mod, only: cpl_init_grid_params, cpl_get_gem_fld, rotate_wind
     use cpl_gem_mod, only: scatter_global_fld, get_var_index
-    use cpl_gem_mod, only: get_grid_mask
+    use cpl_gem_mod, only: get_grid_mask, scale_total_fresh_water
     use cpl_gem_vars,only: cpl_window, cpl_ocn_L, cpl_phy_lni, cpl_phy_lnj
-    use cpl_gem_vars,only: cpl_send_nvars, cpl_send_vars, cpl_send_xch_names
-    use cpl_gem_vars,only: cpl_recv_nvars, cpl_recv_vars, cpl_recv_xch_names
-    use cpl_gem_vars,only: cpl_init_nvars, cpl_init_vars
+    use cpl_gem_vars,only: cpl_send_nvars, cpl_send_vars, cpl_send_xch_names, cpl_send_bus_names
+    use cpl_gem_vars,only: cpl_recv_nvars, cpl_recv_vars, cpl_recv_xch_names, cpl_recv_bus_names
+    use cpl_gem_vars,only: cpl_init_nvars, cpl_init_vars, cpl_init_bus_names
 
     implicit none
 
@@ -172,7 +172,8 @@ contains
             real(kind=REAL32), dimension(cpl_phy_lni, cpl_phy_lnj) :: flno
             ! pull init fields into bus work space
             allocate(cpl_init_vars(cpl_phy_lni, cpl_phy_lnj, cpl_init_nvars))
-            call cpl_bus_io("INIT")
+            call cpl_bus_io("GET2D", cpl_init_vars, cpl_init_nvars, cpl_init_bus_names, &
+                            cpl_init_nvars)
 
             ! get a global version of the FLND
             flno(:, :) = cpl_init_vars(:, :, ind_flnd) + & ! Land Fraction
@@ -256,8 +257,10 @@ contains
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             if ( send_fields ) then
                 allocate(cpl_send_vars(cpl_phy_lni, cpl_phy_lnj, cpl_send_nvars))
-                call cpl_bus_io("SEND")
+                call cpl_bus_io("GET2D", cpl_send_vars, cpl_send_nvars, cpl_send_bus_names, &
+                                cpl_send_nvars)
                 call rotate_wind()
+                call scale_total_fresh_water()
 
                 do i = 1, size(send_sequence)
                     ! find index in exchange list and use it to get the local field
@@ -343,7 +346,9 @@ contains
                                               var_list = cpl_recv_xch_names)
                     cpl_recv_vars(:,:,var_index) = local_fld(:,:)
                 end do
-                call cpl_bus_io("RECV") ! update the bus with the new values
+                ! update the bus with the new values
+                call cpl_bus_io("PUT2D", cpl_recv_vars, cpl_recv_nvars, cpl_recv_bus_names, &
+                                cpl_recv_nvars)
                 deallocate(cpl_recv_vars)
             end if
 

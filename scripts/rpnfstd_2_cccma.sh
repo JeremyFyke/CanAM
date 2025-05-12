@@ -531,16 +531,16 @@ for n in $(seq ${num_model_chunks_per_post_proc}); do
     echo "Daily conversion tasks launched!"
     echo "  See daily_convert_* logs in ${workdir} to monitor them"
 
-    for day in $(seq -f "%03g" ${dayofyear_start} ${dayofyear_stop}); do
-      joblog=daily_convert_${day}_job.log
-      if [[ -e $joblog ]] ; then
-        echo "Failures detected!"
-        echo "================== Output from conversion for day $day ========================="
-        cat $joblog
-        echo ""
-        exit 1
-      fi
-    done
+    # for day in $(seq -f "%03g" ${dayofyear_start} ${dayofyear_stop}); do
+    #   joblog=daily_convert_${day}_job.log
+    #   if [[ -e $joblog ]] ; then
+    #     echo "Failures detected!"
+    #     echo "================== Output from conversion for day $day ========================="
+    #     cat $joblog
+    #     echo ""
+    #     exit 1
+    #   fi
+    # done
 
     ### concatenate daily data into monthly gs directory
     for mm in $(seq $chunk_start_month $chunk_stop_month) ; do

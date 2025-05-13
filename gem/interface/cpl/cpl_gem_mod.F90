@@ -9,6 +9,7 @@ module cpl_gem_mod
                              l_minx => cpl_lcl_i0, l_miny => cpl_lcl_j0, &
                              lni_max => cpl_lni_max, lnj_max => cpl_lnj_max, &
                              glb_i0_j0, cpl_numproc, &
+                             im, iosic, iowat, iulak, &
                              cpl_myproc, cpl_ptopo_color, Grd_yinyang_L, &
                              cpl_window, cpl_comm_data, &
                              xlon1, xlat1, xlon2, xlat2, rot_matrix
@@ -781,8 +782,6 @@ module cpl_gem_mod
    use cpl_gem_vars, only: ind_bwgi, ind_bwgk, ind_bwgl, ind_bwgo, ind_qfso, cpl_send_vars
    implicit none
 
-   !TODO These parameters needs to be passed to the coupler interface
-   integer, parameter :: im = 6 , iulak = 2, iowat = 5, iosic = 6
    real, dimension(:, :), pointer :: bwgi, bwgk, bwgl, bwgo, qfso
    real, dimension(lni, lnj, im)  :: farerot
    real, dimension(lni, lnj, 1)   :: bwgrol
@@ -803,7 +802,7 @@ module cpl_gem_mod
    call RPN_COMM_Allreduce(bwgkt_loc, bwgkt, 1, "MPI_REAL", "MPI_SUM", "MULTIGRID", ierr)
    call RPN_COMM_Allreduce(qfsot_loc, qfsot, 1, "MPI_REAL", "MPI_SUM", "MULTIGRID", ierr)
 
-   call cpl_bus_io("GET3D", farerot, 6, ["FAREROT"], 1)
+   call cpl_bus_io("GET3D", farerot, im, ["FAREROT"], 1)
    net_water_ratio = bwgkt / qfsot
    do jj = 1, lnj
       do ii = 1, lni

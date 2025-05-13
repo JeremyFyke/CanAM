@@ -67,10 +67,10 @@ contains
           return
       end function cpl_nml
 
-      integer function cpl_init (F_path_S, F_print_L, F_unout, F_dateo, F_dt, &
-                                 F_ni, F_nj, F_phy_gni, F_phy_gnj, F_nk,      &
-                                 F_phy_i0, F_phy_j0, F_isbeg, F_cplocn_L,     &
-                                 phy_lcl_gid, phy_glb_gid,                    &
+      integer function cpl_init (F_path_S, F_print_L, F_unout, F_dateo, F_dt,  &
+                                 F_ni, F_nj, F_phy_gni, F_phy_gnj, F_nk,       &
+                                 F_phy_i0, F_phy_j0, phy_lcl_gid, phy_glb_gid, &
+                                 F_isbeg, F_cplocn_L, F_im, F_iulak, F_iowat, F_iosic, &
                                  F_earths_radius, F_biogeochem_l)
 
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -89,8 +89,9 @@ contains
             logical, intent(in)          :: F_print_L
             integer, intent(in)          :: F_dateo, F_unout, F_nk, F_ni, F_nj, &
                                             F_phy_gni, F_phy_gnj, F_phy_i0, F_phy_j0
-            integer, intent(in)          :: F_isbeg
             integer, intent(in)          :: phy_lcl_gid, phy_glb_gid
+            integer, intent(in)          :: F_isbeg
+            integer, intent(in)          :: F_im, F_iulak, F_iowat, F_iosic
             logical, intent(in)          :: F_biogeochem_l, F_cplocn_L
             real   , intent(in)          :: F_dt, F_earths_radius
 
@@ -111,7 +112,7 @@ contains
             cpl_init = cpl_gem_init(F_path_S, F_print_L, F_unout, F_dateo, F_dt,   &
                                     F_ni, F_nj, F_phy_gni, F_phy_gnj, F_nk,        &
                                     F_phy_i0, F_phy_j0, phy_lcl_gid, phy_glb_gid,  &
-                                    F_biogeochem_l, F_cplocn_L)
+                                    F_im, F_iulak, F_iowat, F_iosic, F_biogeochem_l, F_cplocn_L)
 
             gem_step = F_dt
             coupling_freq = F_isbeg

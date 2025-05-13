@@ -83,4 +83,8 @@
 
   real :: xlon1, xlat1, xlon2, xlat2
   real, dimension(3, 3) :: rot_matrix
+
+  ! Model sizes and indices from Physics
+  integer :: im, iulak, iowat, iosic
+
 end module

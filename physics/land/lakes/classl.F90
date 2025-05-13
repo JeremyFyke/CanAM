@@ -681,9 +681,8 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   !
   call tlspost(gsnow,tsnow,wsnow,rhosno,qmelts,gzerosl, &
                tsnbot,htcs,hmfn,qfn,evaps,rpcn,trpcn,spcn,tspcn, &
-               gconsts,gcoeffs,t0,zsnow,tcsnow,hcpsno,qtransl, &
-               rn,tr,sn,ts,tzeros,rhosni, &
-               fls,ilg,il1,il2,jl)
+               t0,zsnow,tcsnow,hcpsno,rn,tr,sn,ts, &
+               tzeros,rhosni,fls,ilg,il1,il2,jl)
   !
   call snovap(rhosno,zsnow,hcpsno,tsnow,evaps,qfn,qfl,htcs, &
               wlost,trunof,runoff,tovrfl,ovrflw, &
@@ -1100,7 +1099,7 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
         mass = mass + rho1 * fdzlkvar(j)
       end if
     end do ! loop 520
-    if ((jmix >= 2) .and. ((zmix - icebot) >= dzlkvar(1)) ) then
+    if ((jmix >= 2) .and. ((zmix - icebot) >= dzlkvar(1)) .and. mass /= 0.0) then
       tmix = tbar/mass
     else
       tmix = tlak(i,1)

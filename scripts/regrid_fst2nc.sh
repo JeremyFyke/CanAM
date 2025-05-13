@@ -72,7 +72,7 @@ for n in $(seq ${num_model_chunks_per_post_proc}); do
     fi
 #    cp ${WRK_DIR}/config/output_settings ./
 
-    mkdir -p $workdir/input
+    mkdir -p $workdir/input $workdir/output
     mv gem_output $workdir/input/model
     mv output_settings $workdir/input/
     gem_date_string=$( echo $chunk_start_date | sed "s/-//g" )
@@ -92,16 +92,16 @@ for n in $(seq ${num_model_chunks_per_post_proc}); do
 
         mo=$(printf "%02d" ${mm})
         ncdir=${uxxx}_${runid}_${chunk_start_year}_m${mo}_nc
-        save $workdir/ncdir/${gem_date_string}00_${mo} $ncdir
+        save $workdir/output/ncdir/${gem_date_string}00_${mo} $ncdir
     done
     if [[ -z ${failures} ]]; then
         echo "All conversion tasks completed successfully!"
-        echo "  Model history files in CCCma format created"
+        echo "  Model history files in netCDF format created"
     else
         echo "Failures detected!"
         for mm in ${failures}; do
             echo "===================== Output from conversion for month $mm ============================"
-            cat ${workdir}/monthly_convert_$(printf "%02d" ${mm})_job.log
+            cat ${workdir}/monthly_regrid_$(printf "%02d" ${mm})_job.log
             echo ""
         done
         exit 1

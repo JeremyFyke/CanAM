@@ -94,10 +94,13 @@
 
   integer, parameter :: num_phy_wind_flds = 18
   integer, parameter :: num_dyn_wind_flds = 2
+  integer, parameter :: num_invariant_flds = 5
   integer, dimension(num_phy_wind_flds) :: wncidp
   integer, dimension(num_dyn_wind_flds) :: wncidd
   character(len=4), dimension(num_phy_wind_flds) :: phy_wind_flds
   character(len=4), dimension(num_dyn_wind_flds) :: dyn_wind_flds
+  character(len=4), dimension(num_invariant_flds) :: invariant_flds
+  integer :: total_output_vars
 
   ! External functions
   integer, external :: fstinf, fstinl, fstlir, fstprm, fstluk
@@ -216,25 +219,45 @@
      lon_out => lon_sub1
   end if
 
+  ! Setup the netCDF output properties
+  outputdir = trim(Path_workdir_S) // "/output/ncdir/"// start_date
+  total_output_vars = Outp_allvar_max + Outd_allvar_max + num_invariant_flds
+  write(stdout, *) 'total number of vars: ', total_output_vars
+  nsteps = int((last_hr - start_hr) / hour_int) + 1
+  if (write_netcdf_output) &
+     call ncf_alloc(total_output_vars, isub, outputdir, start_date, nsteps)
+
   allocate(fld3D(nip, njp, maxlevs), stat=err)
 
   ! Model dynamical core grid dimensions nid and njd, using the surface pressure 'P0' data
   nomvar = "ME  "
   fkey = fstinf(fdin, nid, njd, nk, -1, ' ', -1, -1, -1, ' ', nomvar)
 
-  call close_fstfile(fdin)
-
-  ! Setup the netCDF output properties
-  outputdir = trim(Path_workdir_S) // "/output/ncdir/"// start_date
-  write(stdout, *) 'total number of vars: ', Outp_allvar_max + Outd_allvar_max
-  nsteps = int((last_hr - start_hr) / hour_int) + 1
-  if (write_netcdf_output) &
-     call ncf_alloc(Outp_allvar_max + Outd_allvar_max, isub, outputdir, start_date, nsteps)
-
   do_datetime = .true.
+  ncidx = 0
+
+  ! Read the needed model invariant fields from the step 0 model output
+  invariant_flds = ['DPTH', 'DZG ', 'FLND', 'FLKR', 'FLKU']
+  xoffset = 0 ; yoffset = 0
+  do iv = 1, num_invariant_flds
+     nomvar = invariant_flds(iv)
+     ncidx = ncidx + 1
+
+     call read_field(nomvar, fld3D, ip1List, ip1Indx, nlevs, fdin, nip, njp, maxlevs, &
+                     xoffset, yoffset, ncidx, do_datetime, nsecs)
+     call write_field(nomvar, fld3D, ip1List, ip1Indx, maxlevs, nlevs, nsecs, ncidx)
+
+  end do
+
+  call close_fstfile(fdin)
 
   ! Main body of the program that loop through all the specified model output files
   ! to perform the regridding of all output fields from YYG to global 1x1 deg uniform grid
+  phy_wind_flds = ['SU  ', 'SV  ', 'UFS ', 'VFS ', 'OUFS', 'OVFS', &
+                   'UFSI', 'VFSI', 'UFSO', 'VFSO', 'UFII', 'VFII', &
+                   'SUL ', 'SVL ', 'UAI ', 'VAI ', '3H22', '3H23']
+  dyn_wind_flds = ['UU  ', 'VV  ']
+
   write(stdout, *) 'start_hr, last_hr, hour_int: ', start_hr, last_hr, hour_int
   do itc = start_hr, last_hr, hour_int
      ! Open input and output files
@@ -245,11 +268,10 @@
 
      call open_fstfile(fdin, nrec, infile, 'RND+OLD+R/O', 'RND')
 
+     do_datetime = .true.
+
      ! Loop over all Physics fields
      xoffset = 0 ; yoffset = 0
-     phy_wind_flds = ['SU  ', 'SV  ', 'UFS ', 'VFS ', 'OUFS', 'OVFS', &
-                      'UFSI', 'VFSI', 'UFSO', 'VFSO', 'UFII', 'VFII', &
-                      'SUL ', 'SVL ', 'UAI ', 'VAI ', '3H22', '3H23']
      ncidx = 0
      wncidp = -1
      do iv = 1, Outp_allvar_max
@@ -274,7 +296,6 @@
 
      !! Loop over all dynamics fields
      xoffset = 2 ; yoffset = 2
-     dyn_wind_flds = ['UU  ', 'VV  ']
      wncidd = -1
      do iv = 1, Outd_allvar_max
 

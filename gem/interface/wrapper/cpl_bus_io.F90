@@ -52,7 +52,7 @@
         call xit('CPL_BUS_IO', -2)
         return
      end if
-     ier = phymem_find(phy_idxvlist, trim(var_bus_names(1)), F_npath='V', F_bpath='DP', &
+     ier = phymem_find(phy_idxvlist, trim(var_bus_names(1)), F_npath='V', F_bpath='DPV', &
                       F_quiet=.true., F_shortmatch=.false.)
      if (ier < 0) then
         call xit('CPL_BUS_IO', -3)

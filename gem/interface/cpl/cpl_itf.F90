@@ -206,7 +206,7 @@ contains
             deallocate(cpl_init_vars)
       end subroutine cpl_send_init_fields_to_cpl
 
-      subroutine cpl_send_fields_to_cpl(F_stepcount, force_send)
+      subroutine cpl_send_fields_to_cpl(F_stepcount, area_mask, force_send)
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             !> @author
             !> Clint Seinen
@@ -223,6 +223,7 @@ contains
 
             ! INPUTS
             integer, intent(in) :: F_stepcount
+            real(kind=REAL32), dimension(cpl_phy_lni, cpl_phy_lnj) :: area_mask
             logical, intent(in), optional :: force_send
 
             ! LOCAL
@@ -261,7 +262,7 @@ contains
                 call cpl_bus_io("GET2D", cpl_send_vars, cpl_send_nvars, cpl_send_bus_names, &
                                 cpl_send_nvars)
                 call rotate_wind()
-                call scale_total_fresh_water()
+                call scale_total_fresh_water(area_mask)
 
                 do i = 1, size(send_sequence)
                     ! find index in exchange list and use it to get the local field
@@ -391,16 +392,24 @@ contains
           !     updated physics fields to the ocean,
           !     via the coupler
           !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+          use tdpack_const, only: pi, rayt
           implicit none
 
             ! INPUTS
           integer, intent(in) :: F_stepcount
 
-          real :: time_elapsed
+          real(kind=REAL64), dimension(cpl_phy_lni, cpl_phy_lnj) :: grid_mask
+          real(kind=REAL32), dimension(cpl_phy_lni, cpl_phy_lnj) :: grid_area
+          real(kind=REAL32), dimension(cpl_phy_lni, cpl_phy_lnj) :: quad_term
+          real(kind=REAL32), parameter :: earth_circ = 4.0 * pi * rayt**2
 
-          if (cpl_ocn_L) call cpl_send_fields_to_cpl(F_stepcount)
+          call get_grid_mask(grid_mask)
+          call cpl_bus_io("GET2D", grid_area, 1, ["DXDY"], 1)
+          !Quadrature term, estimated using the information from spectral model's core18p "wl" array
+          quad_term(:, :) = (grid_area(:, :) * real(grid_mask, kind=REAL32)) / earth_circ
 
-          time_elapsed = float(F_stepcount) * gem_step
+          call global_co2_integrals(quad_term)
+          if (cpl_ocn_L) call cpl_send_fields_to_cpl(F_stepcount, quad_term)
 
           return
       end subroutine cpl_update

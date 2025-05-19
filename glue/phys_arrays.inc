@@ -78,7 +78,7 @@ IF_BLOCK(options%mam)
 IF_BLOCK_END
 
 IF_BLOCK(.not. options%specified_co2)
-  MKARR1DN(eco2rol,          eco2pal,              ILG                   , ECOL, Mid-month CO2 surface emissions [m3/m3{VMR}]                                           ,  p, 1, 0, IN= CO2)
+  MKARR1DN(eco2rol,          eco2pal,              ILG                   , ECOL, Mid-month CO2 surface emissions [m3/m3{VMR}]                                           ,  p, 1, 0, )
   MKARR1DN(eco2row,          eco2pak,              ILG                   , ECO2, Time-interpolated CO2 Surface emissions [m3/m3{VMR}]                                   ,  p, 0, 1, )
 IF_BLOCK_END
   MKARR1DN(fcoorow,          fcoopak,              ILG                   , FCOO, CO2 flux over ocean tile [Kg/{m2-sec}]                                                 ,  p, 0, 0, )

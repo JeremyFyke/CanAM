@@ -33,7 +33,7 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
   use agcm_types_mod,    only : phys_arrays_type
   use agcm_types_mod,    only : phys_diag, phys_options
   use physics_mod,       only : physici
-  use tracers_info_mod,  only : modl_tracers, indxa, indxna
+  use tracers_info_mod,  only : modl_tracers, indxa, indxna, ico2
   use phys_consts,       only : pi, grav, rgas
   use tracers_defs_mod,  only : qmin, tr_monot
   use times_mod,         only : phys_kount => kount
@@ -45,6 +45,7 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
                                 a_nummodisreffliqbins, a_nummodisrefficebins
   use phys_arrays_constructor_mod, only : phys_arrays_constructor
   use chem_params_mod,   only : ihyfrc, ihymrg
+  use radcons_mod,       only : rmco2
 
 ! Dimensions that are defined in other modules
   use psizes_19, only : nxloc
@@ -192,16 +193,14 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
      do n = 1, ntracn
         nn = indxna(n)
         indx = tr_bus_offset(nn)
-        do k = 1, nk
+        do k = 1, nk - 1
            do i = 1, ni
               fbus(indx + ik(i,k)) = modl_tracers(nn) % tmin
            end do
         end do
      end do
-  end if
 
-   ! initialize the SST and sea ice snow water on the bus in coupled mode
-  if (kount == 0 .and. phys_options%phys_init_mode) then
+   ! Initialize the SST and sea ice snow water on the bus in coupled mode
      if (cplocn_l) then
         do i = 1, ni
            fbus(cpl_sno + i - 1) = phys_arrays%snorot(i, iosic)
@@ -212,6 +211,16 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
               fbus(cpl_gti + i - 1) = phys_arrays%gtrot(i, iosic)
            end do
         end if
+     end if
+
+   ! Initialize atmospheric CO2 tracer concentration
+     indx = tr_bus_offset(ico2)
+     if (dbus(indx + ik(1, nk-1)) <= 1.0e-11) then
+        do k = 1, nk - 1
+           do i = 1, ni
+              dbus(indx + ik(i,k)) = rmco2
+           end do
+        end do
      end if
   end if
 

@@ -360,7 +360,7 @@ module cpl_gem_mod
     !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     ! Scatter the grid field across tiles
     !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    !call scatter_grid_fld_rma(lcl_fld, grid_fld, ierr)
+    !call scatter_grid_fld_no_rma(lcl_fld, grid_fld, ierr)
     call scatter_grid_fld(lcl_fld, grid_fld, ierr)
 
     !~~~~~~~~~~
@@ -703,8 +703,9 @@ module cpl_gem_mod
 
    implicit none
 
-   real(kind=REAL64), dimension(:, :), pointer :: grd_fld
    real(kind=REAL64), dimension(lni, lnj), intent(out) :: grid_mask
+
+   real(kind=REAL64), dimension(:, :), pointer :: grd_fld
    type(gmm_metadata) :: pmeta
    integer :: ier
    integer :: l_maxx, l_maxy
@@ -778,9 +779,11 @@ module cpl_gem_mod
    return
   end subroutine rotate_wind
 
-  subroutine scale_total_fresh_water()
+  subroutine scale_total_fresh_water(area_mask)
    use cpl_gem_vars, only: ind_bwgi, ind_bwgk, ind_bwgl, ind_bwgo, ind_qfso, cpl_send_vars
    implicit none
+
+   real(kind=REAL32), dimension(lni, lnj), intent(in) :: area_mask
 
    real, dimension(:, :), pointer :: bwgi, bwgk, bwgl, bwgo, qfso
    real, dimension(lni, lnj, im)  :: farerot
@@ -796,8 +799,8 @@ module cpl_gem_mod
    bwgo => cpl_send_vars(1:lni, 1:lnj, ind_bwgo)
    qfso => cpl_send_vars(1:lni, 1:lnj, ind_qfso)
 
-   bwgkt_loc = sum(bwgk(1:lni, 1:lnj))
-   qfsot_loc = sum(qfso(1:lni, 1:lnj))
+   bwgkt_loc = sum(bwgk(1:lni, 1:lnj) * area_mask(1:lni, 1:lnj))
+   qfsot_loc = sum(qfso(1:lni, 1:lnj) * area_mask(1:lni, 1:lnj))
    ! Obtain the integral sum of each of bwgkt and qfsot over the grid
    call RPN_COMM_Allreduce(bwgkt_loc, bwgkt, 1, "MPI_REAL", "MPI_SUM", "MULTIGRID", ierr)
    call RPN_COMM_Allreduce(qfsot_loc, qfsot, 1, "MPI_REAL", "MPI_SUM", "MULTIGRID", ierr)

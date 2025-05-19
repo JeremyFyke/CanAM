@@ -362,14 +362,9 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   jt = iso4
   do jk = 1,ilev
     do il = il1,il2
-      if (zclf(il,jk) == 1.0 .and. sfrc(il,jk,jt) <= 1.0e-7) then
-         xclr(il,jk,jt) = 0.0
-         zso4(il,jk) = max(xrow(il,jk,jt),zero)
-      else
-         xclr(il,jk,jt) = max(xrow(il,jk,jt),zero) &
-                          /(zclf(il,jk) * (sfrc(il,jk,jt) - 1.) + 1.)
-         zso4(il,jk) = sfrc(il,jk,jt) * xclr(il,jk,jt)
-      end if
+      xclr(il,jk,jt) = max(xrow(il,jk,jt), zero) / &
+                          (zclf(il,jk) * (sfrc(il,jk,jt) - 1.) + 1.)
+      zso4(il,jk) = sfrc(il,jk,jt) * xclr(il,jk,jt)
       xcld(il,jk,jt) = zso4(il,jk)
       zso4(il,jk) = max(zero,zso4(il,jk))
     end do ! loop 302
@@ -411,14 +406,8 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   !
   do jk = 1,ilev
     do il = il1,il2
-      if (zclf(il,jk) == 1.0 .and. sfrc(il,jk,jt) <= 1.0e-7) then
-         zxtp10(il,jk) = 0.0
-         zxtp1c(il,jk) = xrow(il,jk,jt)
-      else
-         zxtp10(il,jk) = xrow(il,jk,jt) &
-                         /(zclf(il,jk) * (sfrc(il,jk,jt) - 1.) + 1.)
-         zxtp1c(il,jk) = sfrc(il,jk,jt) * zxtp10(il,jk)
-      end if
+      zxtp10(il,jk) = xrow(il,jk,jt) / (zclf(il,jk) * (sfrc(il,jk,jt) - 1.) + 1.)
+      zxtp1c(il,jk) = sfrc(il,jk,jt) * zxtp10(il,jk)
       xcld(il,jk,jt) = zxtp1c(il,jk)
       xclr(il,jk,jt) = zxtp10(il,jk)
     end do
@@ -484,12 +473,7 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
         do jk = 1,ilev
           do il = il1,il2
             zxtp1c(il,jk) = zso4(il,jk)
-            if (zclf(il,jk) == 1.0 .and. sfrc(il,jk,jt) <= 1.0e-7) then
-               zxtp10(il,jk) = 0.0
-            else
-               zxtp10(il,jk) = xrow(il,jk,jt) &
-                               /(zclf(il,jk) * (sfrc(il,jk,jt) - 1.) + 1.)
-            end if
+            zxtp10(il,jk) = xrow(il,jk,jt) / (zclf(il,jk) * (sfrc(il,jk,jt) - 1.) + 1.)
             xcld(il,jk,jt) = zso4(il,jk)
             xclr(il,jk,jt) = zxtp10(il,jk)
             zdep3d(il,jk) = 0.
@@ -498,14 +482,8 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
       else
         do jk = 1,ilev
           do il = il1,il2
-            if (zclf(il,jk) == 1.0 .and. sfrc(il,jk,jt) <= 1.0e-7) then
-               zxtp10(il,jk) = 0.0
-               zxtp1c(il,jk) = xrow(il,jk,jt)
-            else
-               zxtp10(il,jk) = xrow(il,jk,jt) &
-                               /(zclf(il,jk) * (sfrc(il,jk,jt) - 1.) + 1.)
-               zxtp1c(il,jk) = sfrc(il,jk,jt) * zxtp10(il,jk)
-            end if
+            zxtp10(il,jk) = xrow(il,jk,jt) / (zclf(il,jk) * (sfrc(il,jk,jt) - 1.) + 1.)
+            zxtp1c(il,jk) = sfrc(il,jk,jt) * zxtp10(il,jk)
             xcld(il,jk,jt) = zxtp1c(il,jk)
             xclr(il,jk,jt) = zxtp10(il,jk)
             zdep3d(il,jk) = 0.

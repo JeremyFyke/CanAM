@@ -17564,13 +17564,13 @@
       rt_column_sample=.true.
       if (rt_column_sample) then
          clw_sub(il1:il2,1:lay,1:nxloc_cosp)  =  
-     +                           clw_sub_in(il1:il2,1:lay,1:nxloc:3)
+     +                           clw_sub_in(il1:il2,1:lay,1:nxloc:1)
          cic_sub(il1:il2,1:lay,1:nxloc_cosp)  =  
-     +                           cic_sub_in(il1:il2,1:lay,1:nxloc:3)
+     +                           cic_sub_in(il1:il2,1:lay,1:nxloc:1)
          rel_sub(il1:il2,1:lay,1:nxloc_cosp)  =  
-     +                           rel_sub_in(il1:il2,1:lay,1:nxloc:3)
+     +                           rel_sub_in(il1:il2,1:lay,1:nxloc:1)
          rei_sub(il1:il2,1:lay,1:nxloc_cosp)  =  
-     +                           rei_sub_in(il1:il2,1:lay,1:nxloc:3)
+     +                           rei_sub_in(il1:il2,1:lay,1:nxloc:1)
       end if ! rt_column_sample
 
 !    Example that processes ntsteps. It always uses the same input data

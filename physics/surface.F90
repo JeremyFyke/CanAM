@@ -112,6 +112,7 @@
   real,   dimension(ilg) :: smlt !<
   real,   dimension(ilg) :: znrol !<
   real,   dimension(ilg) :: pmsl !<
+
   !     * internal work arrays to determine reference level information
   !     * to be passed to class.
   !

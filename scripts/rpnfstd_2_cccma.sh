@@ -27,8 +27,6 @@ is_on_path access               || { >&2 echo "access must be on your PATH!"; ex
 is_on_path r.fstliste           || { >&2 echo "r.fstliste must be on your PATH!"; exit 1; }
 is_on_path pgsm                 || { >&2 echo "pgsm must be on your PATH!"; exit 1; }
 is_on_path r.diag               || { >&2 echo "r.diag must be on your PATH!"; exit 1; }
-is_on_path yyencode             || { >&2 echo "yyencode must be on your PATH!"; exit 1; }
-is_on_path yydecode             || { >&2 echo "yydecode must be on your PATH!"; exit 1; }
 is_on_path sortlab              || { >&2 echo "sortlab must be on your PATH!"; exit 1; }
 is_on_path spltall              || { >&2 echo "spltall must be on your PATH!"; exit 1; }
 is_on_path ccc                  || { >&2 echo "ccc must be on your PATH!"; exit 1; }
@@ -60,7 +58,7 @@ function rotate_wind_on_rcm {
   export BIG_TMPDIR=$(pwd)
 
   wind=""
-  for var in uu vv su sv ufs vfs oufs ovfs suu svv suum svvm; do
+  for var in uu vv su sv ufs vfs oufs ovfs ufso vfso ufsi vfsi ufii vfii sul svl; do
     cvar=$(printf "%-4s" ${var^^})
     [[ $(r.fstliste -izfst $infile -nomvar "${cvar}" -col 1) ]] && wind="$wind $var"
   done
@@ -72,7 +70,7 @@ function rotate_wind_on_rcm {
   fi
 
   rm -f *.rot
-  for ux in uu suu suum ; do
+  for ux in uu ; do
     ### rotate 3D vectors
     if [[ -e ${ux} ]]; then
       vx=${ux/uu/vv}
@@ -86,7 +84,7 @@ function rotate_wind_on_rcm {
     fi
   done
 
-  for ux in su ufs oufs; do
+  for ux in su ufs oufs ufso ufsi ufii sul; do
     ### rotate 2D vectors
     vx=${ux/u/v}
     if [[ -e ${ux} ]]; then
@@ -103,74 +101,6 @@ function rotate_wind_on_rcm {
   
   rm -f $wind *.rot
 
-}
-
-function rotate_wind_on_yy {
-  ### rotate uu vv; su sv; ufs vfs and oufs ovfs from tic/tac wind to lon/lat wind, if they exist
-  set -x
-
-  infile=$1
-  outfile=$2
-
-  export BIG_TMPDIR=$(pwd)
-
-  wind=""
-  for var in uu vv su sv ufs vfs oufs ovfs suu svv suum svvm; do
-    cvar=$(printf "%-4s" ${var^^})
-    [[ $(r.fstliste -izfst $infile -nomvar "${cvar}" -col 1) ]] && wind="$wind $var"
-  done
-
-  rm -f $wind
-  if [[ -n "$wind" ]]; then
-     r.diag select $infile $wind -name $wind
-     r.diag enleve $infile cccWindTmp -name $wind
-  fi
-
-  for var in $wind; do
-    rm -f ${var}_yin ${var}_yan
-    yydecode -i $var -yin ${var}_yin -yan ${var}_yan
-  done
-
-  rm -f *.rot
-  for grd in yin yan; do
-    for ux in uu suu suum ; do
-      ### rotate 3D vectors
-      if [[ -e ${ux}_${grd} ]]; then
-        vx=${ux/uu/vv}
-        ### sort ux and vx
-        rm -f u1 v1
-        r.diag fsttri -s ${ux}_${grd} -d u1 -ip1 1
-        r.diag fsttri -s ${vx}_${grd} -d v1 -ip1 1
-        ### rotate sorted ux and vx
-        r.diag ggvecz u1 v1 ${ux}_${grd}.rot ${vx}_${grd}.rot
-        rm -f u1 v1 ${ux}_${grd} ${vx}_${grd}
-      fi
-    done
-
-    for ux in su ufs oufs; do
-      ### rotate 2D vectors
-      vx=${ux/u/v}
-      if [[ -e ${ux}_${grd} ]]; then
-        r.diag ggvecz ${ux}_${grd} ${vx}_${grd} ${ux}_${grd}.rot ${vx}_${grd}.rot
-        rm -f ${ux}_${grd} ${vx}_${grd}
-      fi
-    done
-  done
-
-  for var in $wind; do
-    yyencode -o ${var}.rot -yin ${var}_yin.rot -yan ${var}_yan.rot
-    rm -f ${var}_yin.rot ${var}_yan.rot
-  done
-
-  # Check if there any files to join.  If there is join then
-  # if not just copy the input file.
-  if [[ -n "$wind" ]]; then
-    r.diag joinup $outfile cccWindTmp *.rot
-  else
-    cp $infile $outfile
-  fi
-
-  rm -f $wind *.rot
 }
 
 function daily_convert {
@@ -224,7 +154,6 @@ function daily_convert {
      if [[ $modgrid == U ]] ; then #|| ${file_out_suffix} == ${runlength} ]]; then
        # Rotate wind fields to true East/North
        ln -s ${workdir}/gem_output/${modfile} ${modfile}
-       rotate_wind_on_yy ${modfile} ccctmp
 
        # interpolate data form GY grid to target GU/GG grid
        GRILLE="(LATLON,361,180,-89.5,0.0,1.0,1.0)"
@@ -233,11 +162,27 @@ function daily_convert {
        echo "compac=origin       " >> pgsmdir
        echo "grille${GRILLE}     " >> pgsmdir
        echo "setintx(lineair)    " >> pgsmdir
+       echo "paires('SUV',  'SU',   'SV',   0)" >> pgsmdir
+       echo "paires('UVF',  'UFS',  'VFS',  0)" >> pgsmdir
+       echo "paires('OUVF', 'OUFS', 'OVFS', 0)" >> pgsmdir
+       echo "paires('UVFO', 'UFSO', 'VFSO', 0)" >> pgsmdir
+       echo "paires('UVFI', 'UFSI', 'VFSI', 0)" >> pgsmdir
+       echo "paires('UVII', 'UFII', 'VFII', 0)" >> pgsmdir
+       echo "paires('SUVL', 'SUL',  'SVL',  0)" >> pgsmdir
+       echo "paires('UV3H', '3H22', '3H23', 0)" >> pgsmdir
        echo "champ(TOUT)         " >> pgsmdir
        echo "champ('USMK',TOUT)  " >> pgsmdir
        echo "champ('VSXX',TOUT)  " >> pgsmdir
        echo "champ('UV',TOUT)    " >> pgsmdir
-       pgsm -iment ccctmp -ozsrt ccctmp0 -i pgsmdir
+       echo "champ('SUV',TOUT)    " >> pgsmdir
+       echo "champ('UVF',TOUT)    " >> pgsmdir
+       echo "champ('OUVF',TOUT)    " >> pgsmdir
+       echo "champ('UVFO',TOUT)    " >> pgsmdir
+       echo "champ('UVFI',TOUT)    " >> pgsmdir
+       echo "champ('UVII',TOUT)    " >> pgsmdir
+       echo "champ('SUVL',TOUT)    " >> pgsmdir
+       echo "champ('UV3H',TOUT)    " >> pgsmdir
+       pgsm -iment ${modfile} -ozsrt ccctmp0 -i pgsmdir
      else
        # Rotate wind fields to true East/North
        ln -s ${workdir}/gem_output/${modfile} ${modfile}
@@ -434,8 +379,7 @@ function daily_convert {
 
      fi
   done
-  rm -f ../${joblog}
-
+  echo "SUCCESS - daily_convert complete"
 }
 
 function monthly_gsdir {
@@ -533,12 +477,14 @@ for n in $(seq ${num_model_chunks_per_post_proc}); do
     if [[ $output_step_method == "hourly" ]]; then
         runlength=$(( runlength_days * 24 ))
         laststep_file=${gem_date}_$(printf "%08d" ${runlength})
-
-        # we need to open files every n hours to get the desired vars
-        if [[ $isgg -lt $isbeg ]] ; then
-           outfreq=$(( isgg / 3600 ))
-        else
-           outfreq=$(( isbeg / 3600 ))
+        # we need this to only run the first chunk of the model
+        if [[ $n -eq 1 ]]; then
+            # we need to open files every n hours to get the desired vars
+            if [[ $isgg -lt $isbeg ]] ; then
+              outfreq=$(( isgg / 3600 ))
+            else
+              outfreq=$(( isbeg / 3600 ))
+            fi
         fi
     elif [[ $output_step_method == "daily" ]]; then
         runlength=${runlength_days}
@@ -571,7 +517,10 @@ for n in $(seq ${num_model_chunks_per_post_proc}); do
     day=000
     is_the_1st_day=0
     joblog=daily_convert_${day}_job.log
-    daily_convert $day ${is_the_1st_day} $day > ${workdir}/${joblog} 2>&1
+    # only run this the first chunk of model
+    if [[ $n -eq 1 ]]; then
+      daily_convert $day ${is_the_1st_day} $day > ${workdir}/${joblog} 2>&1
+    fi
     for day in $(seq -f "%03g" ${dayofyear_start} ${dayofyear_stop}); do
       ### check if this day is the first day of the month
       is_the_1st_day=0
@@ -591,16 +540,13 @@ for n in $(seq ${num_model_chunks_per_post_proc}); do
     echo "  See daily_convert_* logs in ${workdir} to monitor them"
 
     for day in $(seq -f "%03g" ${dayofyear_start} ${dayofyear_stop}); do
-      joblog=daily_convert_${day}_job.log
-      if [[ -e $joblog ]] ; then
-        echo "Failures detected!"
-        echo "================== Output from conversion for day $day ========================="
-        cat $joblog
-        echo ""
-        exit 1
+      joblog=${workdir}/daily_convert_${day}_job.log
+      if [[ "$(tail -n 1 $joblog)" != "SUCCESS - daily_convert complete" ]]; then
+          echo "Failures detected in daily_convert on day $day"
+          exit 1
       fi
     done
-
+    
     ### concatenate daily data into monthly gs directory
     for mm in $(seq $chunk_start_month $chunk_stop_month) ; do
       firstday=$((nmd[$((mm-1))]))

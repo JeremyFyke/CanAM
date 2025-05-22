@@ -89,7 +89,7 @@
   !
   real, intent(inout), dimension(ilg,ilev,ntrac) :: xrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: th !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: qv !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: qv !< specific humidity\f$[units]\f$
   real, intent(out),   dimension(ilg,ilev) :: rh !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg,ilev) :: zclf !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: zcdn !< Variable description\f$[units]\f$
@@ -108,9 +108,9 @@
   real, intent(out),   dimension(ilg,ilev) :: zmratep !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg,ilev) :: zfsnow !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg,ilev) :: zmlwc !< Variable description\f$[units]\f$
-  real, intent(out),   dimension(ilg,ilev) :: qc !< Variable description\f$[units]\f$
-  real, intent(out),   dimension(ilg,ilev) :: rhc !< Variable description\f$[units]\f$
-  real, intent(out),   dimension(ilg,ilev) :: cvar !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,ilev) :: qc !< Clear sky specific humidity\f$[units]\f$
+  real, intent(out),   dimension(ilg,ilev) :: rhc !< clear-sky relative humidity\f$[units]\f$
+  real, intent(in),    dimension(ilg,ilev) :: cvar !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg,ilev) :: almx !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: almc !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg,ilev) :: cvdu !< Variable description\f$[units]\f$
@@ -353,6 +353,7 @@
   real  ,  dimension(ilg,ilev)  :: p
   real  ,  dimension(ilg,ilev)  :: hmnn
   real  ,  dimension(ilg,ilev)  :: qtn
+  real  ,  dimension(ilg,ilev)  :: dsrn ! conversion factor from mixing ratio to specific humidity 
   real  ,  dimension(ilg) :: zdp
   real  ,  dimension(ilg) :: zevp
   real  ,  dimension(ilg) :: zfrl

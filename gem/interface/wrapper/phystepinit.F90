@@ -10,7 +10,7 @@ subroutine phystepinit(phys_arrays, ni, trnch)
   use agcm_types_mod, only : phys_arrays_type
   use agcm_types_mod, only : options => phys_options
   use agcm_types_mod, only : diag_options => phys_diag
-  use phy_options,    only : cplocn_l, biogeochem_l, cpl_gtio_l
+  use phy_options,    only : cplocn_l, biogeochem_l
   use tileinfo_mod,   only : iulak, irlwt, irlic, iowat, iosic
   use em_scenarios_defs, only : ivtau
   use ctem_time,      only : month
@@ -68,7 +68,7 @@ subroutine phystepinit(phys_arrays, ni, trnch)
            end if
         end do
 
-        if (cpl_gtio_l) then
+        if (options%cpl_gtio_l) then
           ! Load the GT over sea ice  received from the coupler
           wrk_array_1d = read_phybus_1d('CPL_GTI', 'P', ni, trnch)
           do i = 1, ni
@@ -92,21 +92,35 @@ subroutine phystepinit(phys_arrays, ni, trnch)
      end do
   end if
 
-  ! Evaluate the combined grid fraction for land and lake fractions 
+  ! Evaluate the combined grid fraction for land and lake fractions
   do i = 1, ni
      flno(i) = phys_arrays%flndrow(i) + phys_arrays%flkrrow(i) + phys_arrays%flkurow(i)
   end do
+
+  ! Load sicrow and sicnrow from the entry bus at initial time
+  if (kount == 0 .and. options%phys_init_mode) then
+     phys_arrays%sicrow(1:ni) = read_phybus_1d('SIC_ENT', 'E', ni, trnch)
+
+     phys_arrays%sicnrow(1:ni) = read_phybus_1d('SICN_ENT', 'E', ni, trnch)
+
+     ! Initialize gtrot over all tiles
+     do m = 1, im
+        phys_arrays%gtrot(1:ni, m) = phys_arrays%gtrow(1:ni)
+     end do
+  end if
+
+  if (kount == 0 .or. (.not. cplocn_l)) then
+     gtano = 0.
+     gtrot_wat(1:ni) => phys_arrays%gtrot(1:ni, iowat)
+     call apply_clipping_gt_sic_sicn(gtrot_wat, gtano, phys_arrays%sicrow, phys_arrays%sicnrow, &
+                                     flno, ni, 1, ni, sicmin, gtfsw)
+  end if
 
   ! We're currently not using the randel ozone climatology
   ! i.e. ioztyp /= 4 .and. iozchem == 0)
   phys_arrays%o3crol = 0.0
   
   if (kount == 0 .and. options%phys_init_mode) then
-     ! Load sicrow and sicnrow from the entry bus at initial time
-     phys_arrays%sicrow(1:ni) = read_phybus_1d('SIC_ENT', 'E', ni, trnch)
-
-     phys_arrays%sicnrow(1:ni) = read_phybus_1d('SICN_ENT', 'E', ni, trnch)
-
      if (lndcvrmod == 12345) then
         ! Load initial PREFROT and NEWFROT from the entry bus at initial time
         phys_arrays%newfrot = read_phybus_3d('FRAC_ENT', 'E', ni, ntld, ictem, trnch)
@@ -372,7 +386,6 @@ subroutine phystepinit(phys_arrays, ni, trnch)
            phys_arrays%csalrot(i, m, 4) = 0.
            phys_arrays%salbrot(i, m, 4) = 0.
 !
-           phys_arrays%gtrot  (i, m) = phys_arrays%gtrow(i)
            phys_arrays%snorot (i, m) = 0.
            phys_arrays%anrot  (i, m) = 0.
            phys_arrays%fnrot  (i, m) = 0.
@@ -482,7 +495,7 @@ subroutine phystepinit(phys_arrays, ni, trnch)
         fwat = 1.0 - flno(i)
         if (fwat > 0.) then
            if (phys_arrays%sicnrow(i) > 0.) then
-              phys_arrays%gtrot  (i, iosic) = 273.15
+              phys_arrays%gtrot  (i, iosic) = gtfsw
               phys_arrays%emisrot(i, iosic) = 1.
               phys_arrays%csalrot(i, iosic, 1) = 0.778
               phys_arrays%salbrot(i, iosic, 1) = 0.778
@@ -494,7 +507,6 @@ subroutine phystepinit(phys_arrays, ni, trnch)
               phys_arrays%salbrot(i, iosic, 4) = 0.036
            end if
            if (phys_arrays%sicnrow(i) < 1.) then
-              phys_arrays%gtrot  (i, iowat) = phys_arrays%gtrow(i)
               phys_arrays%emisrot(i, iowat) = 0.97   !emsw
               phys_arrays%csalrot(i, iowat, 1) = 0.05
               phys_arrays%salbrot(i, iowat, 1) = 0.05
@@ -576,11 +588,6 @@ subroutine phystepinit(phys_arrays, ni, trnch)
      end if
 
   end if !kount
-
-  gtano = 0.
-  gtrot_wat(1:ni) => phys_arrays%gtrot(1:ni, iowat)
-  call apply_clipping_gt_sic_sicn(gtrot_wat, gtano, phys_arrays%sicrow, phys_arrays%sicnrow, &
-                                  flno, ni, 1, ni, sicmin, gtfsw)
 
   if (kstart == kount) then
      if (lndcvrmod /= 12345) then

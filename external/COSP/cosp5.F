@@ -17510,7 +17510,7 @@
 ! Set some of the the configuration flags passed in from GCM
 
       NPOINTS=IL2-IL1+1         ! Number of gridpoints
-      NCOLUMNS=NXLOC            ! Number of subcolumns
+      NCOLUMNS=NXLOC_COSP       ! Number of subcolumns
       NLEVELS=LAY               ! Number of model levels
 
 
@@ -17648,6 +17648,7 @@
         !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
         ! Compute various fields from GCM input
         !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+     
          call create_fields_cosp(gbx,      ! OUTPUT
      +                           sgx,
      +                           CLW_SUB,  ! INPUT
@@ -18808,7 +18809,7 @@
 
 ! LOCAL VARIABLES
       REAL, DIMENSION(ILG,LAY) ::
-     + RHO_AIR
+     + R_RHO_AIR
 
       REAL, DIMENSION(ILG) ::
      + log_tmp,
@@ -18840,7 +18841,8 @@
 
       DO L = 1,LAY
          DO IL = IL1, IL2
-            RHO_AIR(IL,L) = SHJ(IL,L)*PSFC_IN(IL)/(RGAS*TEMP_IN(IL,L))
+            R_RHO_AIR(IL,L) = 0.001/(SHJ(IL,L)*PSFC_IN(IL)
+     +                               /(RGAS*TEMP_IN(IL,L)))
          END DO ! IL
       END DO ! L
 
@@ -18963,14 +18965,14 @@
 ! Transfer the subcolumn information
 ! Wants cloud water contents in kg/kg, provided as g/m^3
 ! Expecting fields from surface to TOA, GCM provides from TOA to surface
-      log_tmp(1:ILG) = 1.0/(1000.0*RHO_AIR(IL1:IL2,L))
+      !log_tmp(1:ILG) = 1.0/(1000.0*RHO_AIR(IL1:IL2,L))
       DO ICOL = 1, NXLOC
          LFLIP = 1
          DO L = LAY,1,-1
             sgx%mr_liq(1:ILG,ICOL,LFLIP) = CLW_SUB(IL1:IL2,L,ICOL)
-     1                                   * log_tmp(1:ILG)
+     1                                   * R_RHO_AIR(IL1:IL2,L)
             sgx%mr_ice(1:ILG,ICOL,LFLIP) = CIC_SUB(IL1:IL2,L,ICOL)
-     1                                   * log_tmp(1:ILG)
+     1                                   * R_RHO_AIR(IL1:IL2,L)
             ! Microns to m
             sgx%reff_liq(1:ILG,ICOL,LFLIP) = REL_SUB(IL1:IL2,L,ICOL)*1.0E-6
             sgx%reff_ice(1:ILG,ICOL,LFLIP) = REI_SUB(IL1:IL2,L,ICOL)*1.0E-6
@@ -19254,23 +19256,23 @@
 ! COMPUTE OPTICAL THICKNESS ICE CLOUDS
             CIC(1:ILG)     = CIC_SUB(IL1:IL2,ILAY,ICOL)
             IWP(1:ILG)     = CIC(1:ILG)*DZ(1:ILG,ILAY)
-            INVREL(1:ILG) = 1.0/(0.5396*REI_SUB(IL1:IL2,ILAY,ICOL))
+            INVREI(1:ILG)  = 1.0/(1.5396*REI_SUB(IL1:IL2,ILAY,ICOL))
             TAUICEVIS(1:ILG)  = 0.0
             TAUICEIR(1:ILG)   = 0.0
 
             WHERE(IWP(1:ILG) .GT. CLDWATMIN)
                TAUICEVIS(1:ILG) = CIC(1:ILG)
      1                          *(-0.303108e-04
-     2                            +0.251805e+01*INVREL(1:ILG))
+     2                            +0.251805e+01*INVREI(1:ILG))
                TAUICEIR(1:ILG)  = CIC(1:ILG)*(-7.627102e-03+3.406420
      1                          * INVREI(1:ILG)-1.732583e+01
-     2                          * (INVREL(1:ILG)**2))
+     2                          * (INVREI(1:ILG)**2))
             END WHERE
 
             TAU_VIS(1:ILG) = (TAULIQVIS(1:ILG) + TAUICEVIS(1:ILG))
-     1                     * DZ(1:ILG,LAY)
+     1                     * DZ(1:ILG,ILAY)
             TAU_IR(1:ILG)  = (TAULIQIR(1:ILG)  + TAUICEIR(1:ILG))
-     1                     * DZ(1:ILG,LAY)
+     1                     * DZ(1:ILG,ILAY)
 
             sgx%dtau_s(1:ILG,icol,ilay_flip) = TAU_VIS(1:ILG)
             sgx%dtau_c(1:ILG,icol,ilay_flip) = 0.0
@@ -19281,22 +19283,22 @@
             sgx%dems_c(1:ILG,icol,ilay_flip) = 0.0
 
             sgx%dtau_s_l(1:ILG,icol,ilay_flip) = TAULIQVIS(1:ILG)
-     1                                         * DZ(1:ILG,LAY)
+     1                                         * DZ(1:ILG,ILAY)
             sgx%dtau_c_l(1:ILG,icol,ilay_flip) = 0.0
 
-            tmp_log_a(1:ILG) = -1.0*RU*TAULIQIR(1:ILG)*DZ(1:ILG,LAY)
+            tmp_log_a(1:ILG) = -1.0*RU*TAULIQIR(1:ILG)*DZ(1:ILG,ILAY)
             tmp_log(1:ILG)   = EXP(tmp_log_a)
             sgx%dems_s_l(1:ILG,icol,ilay_flip) = 1.0-tmp_log(1:ILG)
             sgx%dems_c_l(1:ILG,icol,ilay_flip) = 0.0
 
 
             sgx%dtau_s_i(1:ILG,icol,ilay_flip) = TAUICEVIS(1:ILG)
-     1                                         * DZ(1:ILG,LAY)
+     1                                         * DZ(1:ILG,ILAY)
             sgx%dtau_c_i(1:ILG,icol,ilay_flip) = 0.0
 
-            tmp_log_a(1:ILG) = -1.0*RU*TAUICEIR(1:ILG)*DZ(1:ILG,LAY)
+            tmp_log_a(1:ILG) = -1.0*RU*TAUICEIR(1:ILG)*DZ(1:ILG,ILAY)
             tmp_log(1:ILG)   = EXP(tmp_log_a)
-            sgx%dems_s_i(1:ILG,icol,ilay_flip) = 1.0-tmp_log
+            sgx%dems_s_i(1:ILG,icol,ilay_flip) = 1.0-tmp_log(1:ILG)
             sgx%dems_c_i(1:ILG,icol,ilay_flip) = 0.0
 
             ILAY_FLIP = ILAY_FLIP+1

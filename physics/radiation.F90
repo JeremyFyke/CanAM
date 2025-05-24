@@ -697,6 +697,7 @@
                              llidar, & ! lidar vertical grid
                              lradar, & ! radar vertical grid
                              llidartemp, & ! lidar temperature grid
+                             iseedrow, & ! Random number seed
                              il1, & ! sizes, cutoffs and flags
                              il2, &
                              ilg, &

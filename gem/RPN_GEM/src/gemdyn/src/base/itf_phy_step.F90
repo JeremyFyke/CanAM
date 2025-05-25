@@ -17,7 +17,7 @@
 
       subroutine itf_phy_step ( F_step_kount, F_lctl_step )
       use iso_c_binding
-      use phy_itf, only: phy_input1, phy_step, phy_post, phy_snapshot
+      use phy_itf, only: phy_input1, phy_step, phy_post, phy_snapshot, phy_fst_restart_l
       use itf_phy_cloud_objects, only: cldobj_displace,cldobj_expand,CLDOBJ_OK
       use itf_phy_filter, only: ipf_smooth_fld, sfcflxfilt_o, nsurfag
       use init_options
@@ -168,8 +168,11 @@
       end if
 
       if (F_step_kount == Step_spinphy) then
-         call itf_phy_outrst(F_step_kount, F_lctl_step)
-         call itf_phy_restart('W', .true.)
+         if (phy_fst_restart_l) then
+            call itf_phy_outrst(F_step_kount, F_lctl_step)
+         else
+            call itf_phy_restart('W', .true.)
+         end if
       end if
 
       call gtmg_stop ( 40 )

@@ -19,8 +19,13 @@ cmake-static:
 cmake-all:
 	( export WITH_SYSTEM_RPN=FALSE && cd build-${GEM_ARCH} && cd `/bin/pwd` && cmake ${gem_DIR} )
 
+# compiling everything with debug settings set
 cmake-all-debug:
 	( export WITH_SYSTEM_RPN=FALSE && cd build-${GEM_ARCH} && cd `/bin/pwd` && cmake -DCMAKE_BUILD_TYPE=Debug ${gem_DIR} )
+
+# Compiling everything with lighter debug settings (no -ftrapuv flag)
+cmake-all-debug-lite:
+	( export WITH_SYSTEM_RPN=FALSE && cd build-${GEM_ARCH} && cd `/bin/pwd` && cmake -DCMAKE_BUILD_TYPE=DEBUGLITE ${gem_DIR} )
 
 # with CMAKE_BUILD_TYPE=Debug
 cmake-debug:

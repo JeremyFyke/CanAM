@@ -65,8 +65,6 @@ for transients in su_emis bc_emis oc_emis co2_emis oz_conc vtau ${amip_bc} ; do
       transients_mode=${em_co2_scn_mode}
       transient_fields=${co2_emis_fields}
       input_en_dir=${CANAM_GEM_CO2EMIS_DIR}
-      # Assume zero CO2 emission if ${CANAM_GEM_OZONE_DIR} is not defined.
-      [[ -z "$CANAM_GEM_CO2EMIS_DIR" ]] && { >&2 echo "ZERO CO2 emission assumed!"; continue ; }
    elif [ "${transients}" == "oz_conc" ] ; then
       transients_mode=${conc_ozone_scn_mode}
       transient_fields=${oz_conc_fields}
@@ -119,6 +117,38 @@ for transients in su_emis bc_emis oc_emis co2_emis oz_conc vtau ${amip_bc} ; do
       if [[ "${config}" == "RCM" ]] ; then
          break
       fi
+   # Special treatment for CO2 zero CO2 emission
+   # Assume zero CO2 emission if ${CANAM_GEM_OZONE_DIR} is not defined.
+   elif [[ "${transients}" == "co2_emis" ]] && [[ -z "$CANAM_GEM_CO2EMIS_DIR" ]] ; then
+      for dt in ${!refdatetime[@]} ; do
+         if [ ${dt} == 0 ] ; then
+            continue
+         fi
+         oucmcdate=$(r.date ${modeldatetime[$dt]})
+         pgsm -iment canam_gem_forcings.fst -ozsrt co2_emis.fst -i <<EOF
+  SORTIE(STD, 4000, R)
+  LIREE('SAIP', ' ', ${oucmcdate}, -1, -1, -1, ' ')
+  PFOIS(0.0, 0.0, 1.0)
+  ECRITS('ECOL', -32, -1, -1, -1, -1, -1, -1, -1, non)
+EOF
+      done
+      editfst -s co2_emis.fst -d canam_gem_forcings.fst -i 0
+      rm -f co2_emis.fst
+
+      if [ -e tmp_emis_anal ] ; then
+         oucmcdate=$(r.date ${modeldatetime0})
+         pgsm -iment tmp_emis_anal -ozsrt co2_emis.fst -i <<EOF
+ SORTIE(STD, 4000, R)
+ LIREE('SAIP', ' ', ${oucmcdate}, -1, -1, -1, ' ')
+ PFOIS(0.0, 0.0, 1.0)
+ ECRITS('ECOL', -32, -1, -1, -1, -1, -1, -1, -1, non)
+EOF
+         editfst -s co2_emis.fst -d tmp_emis_anal -i 0
+         rm -f co2_emis.fst
+      fi
+
+      continue
+
    else
       transient_file=${input_en_dir}/*_${drefyear}.fst
       [[ -f $transient_file ]] && { >&2 echo "$transient_file doesn't exist!" ; exit 1 ; }
@@ -198,35 +228,6 @@ EOF
 
 done #transients_loop
 rm -f ./dir_transients
-
-if [[ -z "$CANAM_GEM_CO2EMIS_DIR" ]] ; then
-   for dt in ${!refdatetime[@]} ; do
-      if [ ${dt} == 0 ] ; then
-         continue
-      fi
-      oucmcdate=$(r.date ${modeldatetime[$dt]})
-      pgsm -iment canam_gem_forcings.fst -ozsrt co2_emis.fst -i <<EOF
- SORTIE(STD, 4000, R)
- LIREE('SAIP', ' ', ${oucmcdate}, -1, -1, -1, ' ')
- PFOIS(0.0, 0.0, 1.0)
- ECRITS('ECOL', -32, -1, -1, -1, -1, -1, -1, -1, non)
-EOF
-   done
-   editfst -s co2_emis.fst -d canam_gem_forcings.fst -i 0
-   rm -f co2_emis.fst
-
-   if [ -e tmp_emis_anal ] ; then
-      oucmcdate=$(r.date ${modeldatetime0})
-      pgsm -iment tmp_emis_anal -ozsrt co2_emis.fst -i <<EOF
- SORTIE(STD, 4000, R)
- LIREE('SAIP', ' ', ${oucmcdate}, -1, -1, -1, ' ')
- PFOIS(0.0, 0.0, 1.0)
- ECRITS('ECOL', -32, -1, -1, -1, -1, -1, -1, -1, non)
-EOF
-      editfst -s co2_emis.fst -d tmp_emis_anal -i 0
-      rm -f co2_emis.fst
-   fi
-fi
 
 #For RCM, simply add all the GT,SIC,SICN from the input file, assuming the right datetime stamps.
 if [[ "${config}" == "RCM" ]] ; then

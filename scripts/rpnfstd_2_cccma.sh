@@ -181,6 +181,7 @@ function daily_convert {
        echo "champ('UVFI',TOUT)    " >> pgsmdir
        echo "champ('UVII',TOUT)    " >> pgsmdir
        echo "champ('SUVL',TOUT)    " >> pgsmdir
+       echo "champ('SUNL',TOUT)  " >> pgsmdir
        echo "champ('UV3H',TOUT)    " >> pgsmdir
        pgsm -iment ${modfile} -ozsrt ccctmp0 -i pgsmdir
      else

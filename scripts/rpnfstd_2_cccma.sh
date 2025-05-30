@@ -370,11 +370,7 @@ function daily_convert {
 
      fi
   done
-  if [[ $day -eq 10 ]]; then
-    echo "fAiLeD! jk lol" 
-  else
-    echo "SUCCESS - daily_convert complete"
-  fi
+  echo "SUCCESS - daily_convert complete"
 }
 
 function monthly_gsdir {

@@ -567,7 +567,7 @@ program canam
   !--- cpl_agcm contains agcm procedures used when coupled with cancpl
   use cpl_agcm,    only : send_data_rec, recv_data_rec, &
                           coupler_atm_coords, coupler_atm_init, &
-                          coupler_in, coupler_out
+                          coupler_in, coupler_out, cpl_verbosity
   !
   use phys_parm_defs,    only : pp_rdm_num_pert, print_phys_checksums, &
                                 pp_mam_damp_gw_time
@@ -1905,7 +1905,7 @@ program canam
         end if
 !       
         if (mynode==0) then
-          call recv_data_rec(msg, cpl_master, "MSG")
+          call recv_data_rec(msg, cpl_master, "MSG", verbosity=cpl_verbosity)
           msg_mpi = msg(1)
         end if
 
@@ -3409,7 +3409,7 @@ program canam
           msg(6) = nint(delt)
           msg(7) = kount
           call setlab(jbuf,nc4to8("DATA"),1,nc4to8(" MSG"),1,8,1,0,1)
-          call send_data_rec(msg, cpl_master, "MSG")
+          call send_data_rec(msg, cpl_master, "MSG", verbosity=cpl_verbosity)
         end if
         
         if (agcm_options%timers) then

@@ -6,7 +6,7 @@
  integer function cpl_gem_init (F_path_S, F_print_L, F_unout, F_dateo, F_dt,   &
                                 F_ni, F_nj, F_phy_gni, F_phy_gnj, F_nk,        &
                                 F_phy_i0, F_phy_j0, phy_lcl_gid, phy_glb_gid,  &
-                                F_biogeochem_l, F_cplocn_l)
+                                F_im, F_iulak, F_iowat, F_iosic, F_biogeochem_l, F_cplocn_l)
    use cpl_gem_vars
    use wb_itf_mod,       only: WB_OK, wb_get
    use hgrid_wb,         only: hgrid_wb_get
@@ -24,6 +24,7 @@
    integer, intent(in)          :: F_dateo, F_unout, F_nk, F_ni, F_nj, &
                                    F_phy_gni, F_phy_gnj, F_phy_i0, F_phy_j0
    integer, intent(in)          :: phy_lcl_gid, phy_glb_gid
+   integer, intent(in)          :: F_im, F_iulak, F_iowat, F_iosic
    logical, intent(in)          :: F_biogeochem_l, F_cplocn_l
    real   , intent(in)          :: F_dt
 
@@ -31,7 +32,7 @@
    integer :: p_lcl_i0, p_lcl_j0, p_lni, p_lnj
    integer :: istat
    integer :: nvars
-   integer, parameter :: maxvars = 20
+   integer, parameter :: maxvars = 30
    character(len=16), dimension(maxvars) :: vars_btmp
    character(len=16), dimension(maxvars) :: vars_ctmp
    integer, allocatable, dimension(:, :) :: lcl_i0_j0
@@ -51,6 +52,8 @@
    cpl_phy_lni = F_ni     ; cpl_phy_lnj  = F_nj
    cpl_phy_gni = F_phy_gni; cpl_phy_gnj  = F_phy_gnj
    cpl_lcl_i0  = F_phy_i0 ; cpl_lcl_j0   = F_phy_j0
+
+   im = F_im; iosic = F_iosic; iowat = F_iowat; iulak = F_iulak
 
    call rpn_comm_rank(RPN_COMM_GRID, cpl_myproc, istat)
    call rpn_comm_size(RPN_COMM_GRID, cpl_numproc, istat)
@@ -89,6 +92,10 @@
    end if
    CPL_VAR(ind_rof,  'ROFROL',   'ROF ', 'total runoff')
    CPL_VAR(ind_rofo, 'ROFOROL',  'ROFO', 'overland runoff')
+   ! Other fields needed for conservation of fresh water with lakes
+   CPL_VAR(ind_bwgk, 'BWGKROL',  'BWGK', 'Net lake freshwater budget')
+   CPL_VAR(ind_bwgl, 'BWGLROL',  'BWGL', 'Net land freshwater budget')
+   CPL_VAR(ind_qfso, 'QFSOROL',  'QFSO', 'moisture flux over open ocean')
    cpl_send_nvars = nvars
    !
    ! Allocate memory space for the 2D coupler_in array

@@ -20,6 +20,8 @@ function itf_cpl_init(F_path_S, F_print_L, F_unout, F_dateo, F_dt) result(F_ista
    use phys_consts,      only: earths_radius => rayon
    use intervals,        only: isbeg
    use phy_options,      only: cplocn_l, biogeochem_l
+   use msizes,           only: im
+   use tileinfo_mod,     only: iulak, iowat, iosic
    implicit none
 
    character(len=*), intent(in) :: F_path_S
@@ -40,8 +42,9 @@ function itf_cpl_init(F_path_S, F_print_L, F_unout, F_dateo, F_dt) result(F_ista
 
    istat = cpl_init(F_path_S, F_print_L, F_unout, F_dateo, F_dt,  &
                     phydim_ni, phydim_nj, phy_glb_ni, phy_glb_nj, &
-                    phydim_nk, phy_lcl_i0, phy_lcl_j0, isbeg,     &
-                    cplocn_l, phy_lcl_gid, phy_glb_gid,           &
+                    phydim_nk, phy_lcl_i0, phy_lcl_j0,            &
+                    phy_lcl_gid, phy_glb_gid,                     &
+                    isbeg, cplocn_l, im, iulak, iowat, iosic,     &
                     earths_radius, biogeochem_l)
 
    if (F_print_L) then

@@ -9,6 +9,7 @@ module cpl_gem_mod
                              l_minx => cpl_lcl_i0, l_miny => cpl_lcl_j0, &
                              lni_max => cpl_lni_max, lnj_max => cpl_lnj_max, &
                              glb_i0_j0, cpl_numproc, &
+                             im, iosic, iowat, iulak, &
                              cpl_myproc, cpl_ptopo_color, Grd_yinyang_L, &
                              cpl_window, cpl_comm_data, &
                              xlon1, xlat1, xlon2, xlat2, rot_matrix
@@ -359,7 +360,7 @@ module cpl_gem_mod
     !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     ! Scatter the grid field across tiles
     !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    !call scatter_grid_fld_rma(lcl_fld, grid_fld, ierr)
+    !call scatter_grid_fld_no_rma(lcl_fld, grid_fld, ierr)
     call scatter_grid_fld(lcl_fld, grid_fld, ierr)
 
     !~~~~~~~~~~
@@ -702,8 +703,9 @@ module cpl_gem_mod
 
    implicit none
 
-   real(kind=REAL64), dimension(:, :), pointer :: grd_fld
    real(kind=REAL64), dimension(lni, lnj), intent(out) :: grid_mask
+
+   real(kind=REAL64), dimension(:, :), pointer :: grd_fld
    type(gmm_metadata) :: pmeta
    integer :: ier
    integer :: l_maxx, l_maxy
@@ -776,5 +778,49 @@ module cpl_gem_mod
 
    return
   end subroutine rotate_wind
+
+  subroutine scale_total_fresh_water(area_mask)
+   use cpl_gem_vars, only: ind_bwgi, ind_bwgk, ind_bwgl, ind_bwgo, ind_qfso, cpl_send_vars
+   implicit none
+
+   real(kind=REAL32), dimension(lni, lnj), intent(in) :: area_mask
+
+   real, dimension(:, :), pointer :: bwgi, bwgk, bwgl, bwgo, qfso
+   real, dimension(lni, lnj, im)  :: farerot
+   real, dimension(lni, lnj, 1)   :: bwgrol
+   real :: bwgkt, qfsot, bwgkt_loc, qfsot_loc, net_water_ratio
+   integer :: ii, jj
+   integer :: ierr
+
+   nullify(bwgk, bwgi, bwgl, bwgo, qfso)
+   bwgi => cpl_send_vars(1:lni, 1:lnj, ind_bwgi)
+   bwgk => cpl_send_vars(1:lni, 1:lnj, ind_bwgk)
+   bwgl => cpl_send_vars(1:lni, 1:lnj, ind_bwgl)
+   bwgo => cpl_send_vars(1:lni, 1:lnj, ind_bwgo)
+   qfso => cpl_send_vars(1:lni, 1:lnj, ind_qfso)
+
+   bwgkt_loc = sum(bwgk(1:lni, 1:lnj) * area_mask(1:lni, 1:lnj))
+   qfsot_loc = sum(qfso(1:lni, 1:lnj) * area_mask(1:lni, 1:lnj))
+   ! Obtain the integral sum of each of bwgkt and qfsot over the grid
+   call RPN_COMM_Allreduce(bwgkt_loc, bwgkt, 1, "MPI_REAL", "MPI_SUM", "MULTIGRID", ierr)
+   call RPN_COMM_Allreduce(qfsot_loc, qfsot, 1, "MPI_REAL", "MPI_SUM", "MULTIGRID", ierr)
+
+   call cpl_bus_io("GET3D", farerot, im, ["FAREROT"], 1)
+   net_water_ratio = bwgkt / qfsot
+   do jj = 1, lnj
+      do ii = 1, lni
+         bwgo(ii, jj) = bwgo(ii, jj) - net_water_ratio * qfso(ii, jj)
+         bwgrol(ii, jj, 1) = farerot(ii, jj, 1) *  bwgl(ii, jj) + &
+                             farerot(ii, jj, iulak) *  bwgk(ii, jj) + &
+                             farerot(ii, jj, iowat) *  bwgo(ii, jj) + &
+                             farerot(ii, jj, iosic) *  bwgi(ii, jj)
+      end do
+   end do
+
+   ! Save the aggregated fresh water flux back in the Physics (permanent) bus
+   call cpl_bus_io("PUT2D", bwgrol, 1, ["BWGROL"], 1)
+
+   return
+  end subroutine scale_total_fresh_water
 
  end module cpl_gem_mod

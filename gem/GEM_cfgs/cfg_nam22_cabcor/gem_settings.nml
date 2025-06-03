@@ -1,0 +1,188 @@
+
+&grid
+ Grd_typ_S = 'LU'       ,
+ Grd_ni    =  360       ,  Grd_nj    =  320       ,
+ Grd_dx    =    0.22000 ,  Grd_dy    =    0.22000 ,
+ Grd_iref  =   25       ,  Grd_jref  =   31       ,
+ Grd_lonr  =  146.01000 ,  Grd_latr  =  -28.51000 ,
+ Grd_xlon1 =  263.00000 ,  Grd_xlat1 =   47.50000 ,
+ Grd_xlon2 =  353.00000 ,  Grd_xlat2 =    0.00000 ,
+ Grd_maxcfl= 3
+/
+
+ &step
+  Step_runstrt_S = "19790101.000000"
+  Fcst_nesdt_S   = '6h'
+  Fcst_end_S     = "365d"
+  Fcst_rstrt_S   = "200d"
+  Fcst_gstat_s   = '240h'
+  Fcst_spinphy_S = '365d'
+  Step_dt        =  600.
+  Step_leapyears_L = .false.
+/
+
+ &vert_layers
+
+  hyb = 0.00108,
+        0.00144,
+        0.00190,
+        0.00250,
+        0.00327,
+        0.00426,
+        0.00550,
+        0.00708,
+        0.00904,
+        0.01150,
+        0.01450,
+        0.01820,
+        0.02280,
+        0.02830,
+        0.03500,
+        0.04300,
+        0.05250,
+        0.06370,
+        0.07690,
+        0.09230,
+        0.11000,
+        0.13100,
+        0.15400,
+        0.18100,
+        0.21100,
+        0.24500,
+        0.28300,
+        0.32500,
+        0.37000,
+        0.42000,
+        0.47400,
+        0.53100,
+        0.59200,
+        0.64800,
+        0.69800,
+        0.74200,
+        0.78000,
+        0.81300,
+        0.84100,
+        0.86500,
+        0.88500,
+        0.90200,
+        0.91600,
+        0.93000,
+        0.94400,
+        0.95800,
+        0.97200,
+        0.98600,
+        0.99500,
+
+  hyb_rcoef = 3., 15.
+/
+
+&spn
+ Spn_nudging_S='uvt'
+ Spn_freq=600
+ Spn_trans_shape_S='COS2'
+
+ Spn_cutoff_scale_small_uv =750.
+ Spn_cutoff_scale_large_uv =1650.
+
+ Spn_relax_hours_top_uv =6.
+ Spn_relax_hours_bottom_uv =6.
+
+ Spn_bottom_lev_uv =0.5
+ Spn_top_lev_uv =0.0
+
+ Spn_cutoff_scale_small_t =750.
+ Spn_cutoff_scale_large_t =1650.
+
+ Spn_relax_hours_top_t =6.
+ Spn_relax_hours_bottom_t =6.
+
+ Spn_bottom_lev_t=0.5
+ Spn_top_lev_t=0.0
+
+ Bcor_trans_shape_S = 'COS2'
+ Bcor_cabcor_S = ''
+
+ Bcor_relax_hours_top_uv =24.
+ Bcor_relax_hours_bottom_uv =24.
+
+ Bcor_relax_hours_top_t =24.
+ Bcor_relax_hours_bottom_t =24.
+
+ Bcor_relax_bottom_lev_uv=0.999
+ Bcor_relax_top_lev_uv=0.0
+
+ Bcor_relax_bottom_lev_t=0.999
+ Bcor_relax_top_lev_t=0.0
+/
+
+ &lam
+  Lam_blend_H = 20
+  Lam_blend_tau = 24
+/
+
+ &dyn_kernel
+  dynamics_hydro_l  = .true.
+  dynamics_Kernel_S = 'DYNAMICS_FISL_P'
+/
+
+ &gem_cfgs
+
+  Tr3d_list_S =
+              'HU,hzd=1,mono=1,mass=1,min=1.0e-20,intp=BICUBH_QV',
+/
+
+ &dyn_fisl
+  Cstv_tstr_8     = 240.0
+
+  Schm_nblendyy   = 1
+  Schm_itcn       = 2          ,
+  Schm_itnlh      = 2          ,
+  Schm_hzdadw_L     = .true.
+  Schm_wload_L    = .false.     , Schm_psadj        = 1
+  Schm_dry_mixing_ratio_L = .false.
+/
+
+ &hvdif
+  Hzd_pwr         = 4          , Hzd_lnr       = 0.10
+  Hzd_pwr_tr      = 2          , Hzd_lnr_tr    = 0.03
+
+  Eq_sponge       = 50.0, 46.6, 38.3, 28.2, 18.4, 10.4, 4.6, 1.1
+
+  P_lmvd_weigh_high_lat = 0.0  ,
+/
+
+ &inp
+  Inp_npes   = 49 ,
+/
+
+ &out
+  Out3_etik_s     = "gcm18"   ,
+  Out3_lieb_levels= 5000., 4900., 4800., 4700., 4600., 4500., 4400., 4300., 4200., 4100.,
+                    4000., 3900., 3800., 3700., 3600., 3500., 3400., 3300., 3200., 3100.,
+                    3000., 2900., 2800., 2700., 2600., 2500., 2400., 2300., 2200., 2100.,
+                    2000., 1900., 1800., 1700., 1600., 1500., 1400., 1300., 1200., 1100.,
+                    1000.,  900.,  800.,  700.,  600.,  500.,  400.,  300.,  200.,  100.,
+  Out3_nbitg      = 32         , Out3_cliph_L     = .false.    ,
+  Out3_postproc_fact= 480      , Out3_close_interval_S = '1h'   ,
+  Out3_linbot     =  3         , Out3_ndigits      = 8        ,
+
+  Out3_npes       = 49
+
+/
+
+ &init
+  Init_balgm_L    = .false.    , Init_dftr_L     = .false.
+  Init_dfwin_L    = .true.     , Init_dflength_S = '6h'
+  Init_dfpl_S     = '6h'
+/
+
+&physics_cfgs
+ indiag_list_s = ' ',
+/
+
+&canam_gem_cfgs
+ zt = 0.0,
+ zu = 0.0,
+ cplocn_l = .false.
+ phy_fst_restart_l = .true.
+/

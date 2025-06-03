@@ -73,6 +73,7 @@ module msizes
   integer :: lndcvrmod
   integer :: lndcvr_offset
 
+  real :: ptoit
 end module msizes
 !> \file
 !> This is an example of adding text at the end of the routine.

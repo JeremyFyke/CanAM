@@ -14,11 +14,12 @@
 !---------------------------------- LICENCE END --------------------------------
 
 module phy_restart_mod
-   use clib_itf_mod, only: clib_toupper
-  use cpl_itf, only: cpl_restart
+  use clib_itf_mod, only: clib_toupper
+  use cpl_itf,      only: cpl_restart
+  use phy_options,  only: phy_fst_restart_l
   implicit none
   private
-  public :: phy_restart, phy_restart_fields, num_phy_restart_fields
+  public :: phy_restart, phy_restart_fields, num_phy_restart_fields, phy_fst_restart_l
 
   character(len=4), parameter, public :: PHY_RESTART_READ  = 'R'
   character(len=4), parameter, public :: PHY_RESTART_WRITE = 'W'

@@ -22,7 +22,7 @@
       use out_vref, only: out_vref_itf
       use phy_itf, only: phy_get,phymeta,phy_getmeta,phy_put
       use phy_itf, only: phy_restart_fields, num_phy_restart_fields
-      use phy_output_mod, only: phy_output0
+      use phy_output_mod, only: phy_output_xgrid
       use step_options
       use HORgrid_options
       use gem_options
@@ -35,6 +35,7 @@
       use outp
       use out_listes
       use out_mod
+      use ptopo, only: Ptopo_couleur
       use, intrinsic :: iso_fortran_env
       implicit none
 #include <arch_specific.hf>
@@ -178,6 +179,10 @@
                end if FIELD_SHAPE
             end if WRITE_FIELD
          end do PHYSICS_VARS
+
+         call phy_output_xgrid(Out_unf, Out_dateo, Out_deet, Out_npas, Out_etik_S, &
+                               Out_ig1, Out_ig2, Out_ig3, Out_ig4, Out_rewrit_L, &
+                               F_step_kount, Out3_iome, Ptopo_couleur)
 
          deallocate (indo)
 

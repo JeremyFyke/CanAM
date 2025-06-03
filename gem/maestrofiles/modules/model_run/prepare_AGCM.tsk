@@ -74,6 +74,7 @@ gemdyn_init_file=${COLDSTART_INPUT}
 phys_forcing_dir=${TASK_OUTPUT}/extra_input
 mkdir ${TASK_OUTPUT}/extra_input
 
+namelist_file=${TASK_OUTPUT}/gem_settings.nml
 source $CANAM_SRC_ROOT/scripts/gem_prep_physics_forcings.sh
 
 mv analysis.fst ${TASK_OUTPUT}/analysis.fst
@@ -142,4 +143,5 @@ EOF
       done
    done
 
+   source ${SEQ_EXP_HOME}/modules/${SEQ_MODULE}/scripts/prep_cabcor.sh
 fi

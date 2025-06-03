@@ -27,11 +27,11 @@ module cpl_itf
     use cancpl_gem,  only: cpl_cancpl_initiate_recv, cpl_cancpl_terminate_send
     use cpl_gem_mod, only: cpl_init_grid_params, cpl_get_gem_fld, rotate_wind
     use cpl_gem_mod, only: scatter_global_fld, get_var_index
-    use cpl_gem_mod, only: get_grid_mask
+    use cpl_gem_mod, only: get_grid_mask, scale_total_fresh_water
     use cpl_gem_vars,only: cpl_window, cpl_ocn_L, cpl_phy_lni, cpl_phy_lnj
-    use cpl_gem_vars,only: cpl_send_nvars, cpl_send_vars, cpl_send_xch_names
-    use cpl_gem_vars,only: cpl_recv_nvars, cpl_recv_vars, cpl_recv_xch_names
-    use cpl_gem_vars,only: cpl_init_nvars, cpl_init_vars
+    use cpl_gem_vars,only: cpl_send_nvars, cpl_send_vars, cpl_send_xch_names, cpl_send_bus_names
+    use cpl_gem_vars,only: cpl_recv_nvars, cpl_recv_vars, cpl_recv_xch_names, cpl_recv_bus_names
+    use cpl_gem_vars,only: cpl_init_nvars, cpl_init_vars, cpl_init_bus_names
 
     implicit none
 
@@ -67,10 +67,10 @@ contains
           return
       end function cpl_nml
 
-      integer function cpl_init (F_path_S, F_print_L, F_unout, F_dateo, F_dt, &
-                                 F_ni, F_nj, F_phy_gni, F_phy_gnj, F_nk,      &
-                                 F_phy_i0, F_phy_j0, F_isbeg, F_cplocn_L,     &
-                                 phy_lcl_gid, phy_glb_gid,                    &
+      integer function cpl_init (F_path_S, F_print_L, F_unout, F_dateo, F_dt,  &
+                                 F_ni, F_nj, F_phy_gni, F_phy_gnj, F_nk,       &
+                                 F_phy_i0, F_phy_j0, phy_lcl_gid, phy_glb_gid, &
+                                 F_isbeg, F_cplocn_L, F_im, F_iulak, F_iowat, F_iosic, &
                                  F_earths_radius, F_biogeochem_l)
 
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -89,8 +89,9 @@ contains
             logical, intent(in)          :: F_print_L
             integer, intent(in)          :: F_dateo, F_unout, F_nk, F_ni, F_nj, &
                                             F_phy_gni, F_phy_gnj, F_phy_i0, F_phy_j0
-            integer, intent(in)          :: F_isbeg
             integer, intent(in)          :: phy_lcl_gid, phy_glb_gid
+            integer, intent(in)          :: F_isbeg
+            integer, intent(in)          :: F_im, F_iulak, F_iowat, F_iosic
             logical, intent(in)          :: F_biogeochem_l, F_cplocn_L
             real   , intent(in)          :: F_dt, F_earths_radius
 
@@ -111,7 +112,7 @@ contains
             cpl_init = cpl_gem_init(F_path_S, F_print_L, F_unout, F_dateo, F_dt,   &
                                     F_ni, F_nj, F_phy_gni, F_phy_gnj, F_nk,        &
                                     F_phy_i0, F_phy_j0, phy_lcl_gid, phy_glb_gid,  &
-                                    F_biogeochem_l, F_cplocn_L)
+                                    F_im, F_iulak, F_iowat, F_iosic, F_biogeochem_l, F_cplocn_L)
 
             gem_step = F_dt
             coupling_freq = F_isbeg
@@ -172,7 +173,8 @@ contains
             real(kind=REAL32), dimension(cpl_phy_lni, cpl_phy_lnj) :: flno
             ! pull init fields into bus work space
             allocate(cpl_init_vars(cpl_phy_lni, cpl_phy_lnj, cpl_init_nvars))
-            call cpl_bus_io("INIT")
+            call cpl_bus_io("GET2D", cpl_init_vars, cpl_init_nvars, cpl_init_bus_names, &
+                            cpl_init_nvars)
 
             ! get a global version of the FLND
             flno(:, :) = cpl_init_vars(:, :, ind_flnd) + & ! Land Fraction
@@ -204,7 +206,7 @@ contains
             deallocate(cpl_init_vars)
       end subroutine cpl_send_init_fields_to_cpl
 
-      subroutine cpl_send_fields_to_cpl(F_stepcount, force_send)
+      subroutine cpl_send_fields_to_cpl(F_stepcount, area_mask, force_send)
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             !> @author
             !> Clint Seinen
@@ -221,6 +223,7 @@ contains
 
             ! INPUTS
             integer, intent(in) :: F_stepcount
+            real(kind=REAL32), dimension(cpl_phy_lni, cpl_phy_lnj) :: area_mask
             logical, intent(in), optional :: force_send
 
             ! LOCAL
@@ -256,8 +259,10 @@ contains
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             if ( send_fields ) then
                 allocate(cpl_send_vars(cpl_phy_lni, cpl_phy_lnj, cpl_send_nvars))
-                call cpl_bus_io("SEND")
+                call cpl_bus_io("GET2D", cpl_send_vars, cpl_send_nvars, cpl_send_bus_names, &
+                                cpl_send_nvars)
                 call rotate_wind()
+                call scale_total_fresh_water(area_mask)
 
                 do i = 1, size(send_sequence)
                     ! find index in exchange list and use it to get the local field
@@ -343,7 +348,9 @@ contains
                                               var_list = cpl_recv_xch_names)
                     cpl_recv_vars(:,:,var_index) = local_fld(:,:)
                 end do
-                call cpl_bus_io("RECV") ! update the bus with the new values
+                ! update the bus with the new values
+                call cpl_bus_io("PUT2D", cpl_recv_vars, cpl_recv_nvars, cpl_recv_bus_names, &
+                                cpl_recv_nvars)
                 deallocate(cpl_recv_vars)
             end if
 
@@ -385,16 +392,24 @@ contains
           !     updated physics fields to the ocean,
           !     via the coupler
           !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+          use tdpack_const, only: pi, rayt
           implicit none
 
             ! INPUTS
           integer, intent(in) :: F_stepcount
 
-          real :: time_elapsed
+          real(kind=REAL64), dimension(cpl_phy_lni, cpl_phy_lnj) :: grid_mask
+          real(kind=REAL32), dimension(cpl_phy_lni, cpl_phy_lnj) :: grid_area
+          real(kind=REAL32), dimension(cpl_phy_lni, cpl_phy_lnj) :: quad_term
+          real(kind=REAL32), parameter :: earth_circ = 4.0 * pi * rayt**2
 
-          if (cpl_ocn_L) call cpl_send_fields_to_cpl(F_stepcount)
+          call get_grid_mask(grid_mask)
+          call cpl_bus_io("GET2D", grid_area, 1, ["DXDY"], 1)
+          !Quadrature term, estimated using the information from spectral model's core18p "wl" array
+          quad_term(:, :) = (grid_area(:, :) * real(grid_mask, kind=REAL32)) / earth_circ
 
-          time_elapsed = float(F_stepcount) * gem_step
+          call global_co2_integrals(quad_term)
+          if (cpl_ocn_L) call cpl_send_fields_to_cpl(F_stepcount, quad_term)
 
           return
       end subroutine cpl_update

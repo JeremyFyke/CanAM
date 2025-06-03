@@ -16,7 +16,7 @@
                      dsuem1, dsuem2, dsuem3, dsuem4, ogpp,                           &
                      bsfrac, smfrac, fwatrow, fnrol, zspdso, zspdsbs, zsnm,          &
                      iosic, iowat, irlic, iulak, radj,   zh, ph,                     &
-                     sicn_crt, saverad, isbeg, kount, dtadv, il1, il2, ilg)
+                     sicn_crt, saverad, kount, dtadv, il1, il2, ilg)
 !
 !     * jul 30, 2018 - m.lazare.     remove non-transient cpp if blocks.
 !     * aug 10, 2017 - m.lazare.     no maskrow passed in call to xtemiss10.
@@ -42,12 +42,12 @@
   use psizes_19,        only: ilev, levair, levwf, ntrac, ican, ntld
   use phys_consts,      only: grav
   use tracers_info_mod, only: modl_tracers, ico2, iso2, ibco, ibcy,  ioco, iocy, co2_xsfxcorr
+  use intervals,        only: lsbeg
 !
   implicit none
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: isbeg  !< Timestep interval for coupling to ocean/sea-ice and to save fields related to that coupling \f$[unitless]\f$
   integer, intent(in) :: iosic
   integer, intent(in) :: iowat
   integer, intent(in) :: irlic
@@ -161,8 +161,7 @@
   !     * inject general tracer.
   !
   pa%xsfxrow = 0.0
-  if (phys_options%carbon .and. (.not. phys_options%specified_co2) .and. &
-      mod(kount, isbeg) == 0) then
+  if ((.not. phys_options%specified_co2) .and. lsbeg) then
      pa%xsfxrow(il1:il2, ico2) = pa%xsfxrow(il1:il2, ico2) + pa%eco2row(il1:il2)
      !       
      !* Add CO2 flux from coupler over non-land (fcoorow > 0.0 only if the coupler's
@@ -186,12 +185,6 @@
          xrow(il,ilev,nn) = xrow(il,ilev,nn) + pa%xsfxrow(il,nn) * facsf / dp(il,ilev)
       end do
     !
-    else if (modl_tracers(nn)%srf >= 1) then ! .and. nn /= ico2
-       do il = il1, il2
-          xrow(il,ilev,nn) = xrow(il,ilev,nn) + &
-                             pa%xsfxrow(il, nn) * facsf / dp(il,ilev)
-       end do
-
     else if (modl_tracers(nn)%srf == -1) then
       do il = il1, il2
         pa%xsfxrow(il,nn) = (xmmr - xrow(il,ilev,nn)) * dp(il,ilev) / facsf
@@ -204,34 +197,30 @@
         xrow(il,1,nn)  = xmmr
       end do
     !
-    elseif (phys_options%gas_chem .and. modl_tracers(nn)%srf==-3) then
+    else if (phys_options%gas_chem .and. modl_tracers(nn)%srf == -3) then
       ! TO DO: tie Dave to his chair until he says what these magic numbers are
       do il = il1, il2
         if (abs(radj(il)) < 0.34907) then
           xmmrf = xmmr
         else if (radj(il) > 0.0) then
           prx1 = min(radj(il), 0.785398)
-          xmmrf = (xmmr-4.0E-13) *0.5 * (1.0 + cos(36.0*(prx1-0.34907)/5.0)) &
-                + 4.0e-13
+          xmmrf = (xmmr-4.0E-13) *0.5 * (1.0 + cos(36.0*(prx1-0.34907)/5.0)) + 4.0e-13
         else if (radj(il) < 0.0) then
           prx1 = min(-1.0*radj(il), 0.785398)
-          xmmrf = (xmmr-6.0e-13) * 0.5 * (1.0 + cos(36.0*(prx1-0.34907)/5.0)) &
-                + 6.0e-13
+          xmmrf = (xmmr-6.0e-13) * 0.5 * (1.0 + cos(36.0*(prx1-0.34907)/5.0)) + 6.0e-13
         end if
-        pa%xsfxrow(il,nn) = (xmmrf-xrow(il,ilev,nn)) &
-                          * (dshj(il,ilev)*pressg(il)) / facsf
+        pa%xsfxrow(il,nn) = (xmmrf - xrow(il,ilev,nn)) * dp(il,ilev) / facsf
         xrow(il,ilev,nn) = xmmrf
       end do
     end if
   end do  ! end loop NN over NTRAC tracers
   
-  if (phys_options%carbon .and. &
-      (.not. phys_options%specified_co2) .and. &
+  if ((.not. phys_options%specified_co2) .and. &
       (.not. phys_options%specified_anncycle_co2_lowlev)) then
 !
 !    * apply correction every isbeg time step
 !
-     if (mod(kount, isbeg) == 0) then
+     if (lsbeg) then
         do il = il1,il2
            xrow(il,ilev,ico2) = xrow(il,ilev,ico2) + co2_xsfxcorr * facsf / dp(il,ilev)
         end do

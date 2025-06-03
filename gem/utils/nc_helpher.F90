@@ -1,0 +1,180 @@
+ module nc_helpher
+  use netcdf
+  use, intrinsic :: iso_fortran_env, only: stdout => output_unit
+
+  integer, dimension(:), allocatable :: file_id
+  integer, dimension(:), allocatable :: var_id
+  integer, dimension(:), allocatable :: write_count
+  real, dimension(:, :), allocatable, target :: time_array
+
+  integer :: lon_var_id, lat_var_id, time_var_id
+  character(len=19)   :: ncf_start_time
+  character(len=1024) :: ncf_outdir
+
+  contains
+
+  ! Check netCDF call error status
+  subroutine nc_check(istatus)
+   implicit none
+
+   integer, intent(in) :: istatus
+
+   !- If there is no error then simply return
+   if (istatus /= NF90_NOERR) then
+      !--- See what the netcdf libs have to say about this error
+      write(stdout, '(a)') trim(adjustl(nf90_strerror(istatus)))
+      stop
+   end if
+
+   return
+  end subroutine nc_check
+
+  subroutine ncf_alloc(num_allvars, rank, outdir, start_time, nsteps)
+   implicit none
+
+   integer, intent(in) :: num_allvars
+   integer, intent(in) :: rank
+   integer, intent(in) :: nsteps
+   character(len=10),   intent(in) :: start_time  ! in YYYYMMDDHH
+   character(len=1024), intent(in) :: outdir
+
+   character(len=2) :: rank_s
+
+   allocate(file_id(num_allvars))
+   allocate(var_id(num_allvars))
+   allocate(write_count(num_allvars))
+   allocate(time_array(num_allvars, nsteps))
+
+   file_id = -999
+   write_count = 0
+
+   write(rank_s, "(i2.2)") rank
+   ncf_outdir = trim(outdir) // "_" // rank_s
+   ! Time attribute in "YYYY-MM-DD HH:MM:SS" format
+   ncf_start_time = start_time(1:4) // "-" // start_time(5:6) // "-" // start_time(7:8) &
+                    & // " " // start_time(9:10) // ":00:00"
+   !! Find better ways to avoid these next 2 lines
+   call system("rm -rf " // trim(ncf_outdir))
+   call system("mkdir -p " // trim(ncf_outdir))
+   !!
+
+   return
+  end subroutine ncf_alloc
+
+  ! Create the netCDF file and define dimensions
+  subroutine ncf_def(flabel, ni, nj, nlev, fidx)
+   implicit none
+
+   integer, intent(in) :: ni, nj, nlev
+   integer, intent(in) :: fidx
+   character(len=4), intent(in) :: flabel
+
+   character(len=1024) :: filename
+   integer :: fid, vid
+   integer :: xdim_id, ydim_id, zdim_id, tdim_id
+   integer, dimension(3) :: arr3d_dims
+   integer, dimension(4) :: arr4d_dims
+   logical :: file_exist
+
+   filename = trim(ncf_outdir) // "/" // trim(flabel) // ".nc"
+   inquire(file=trim(filename), exist=file_exist)
+
+   ! if the file doesn't exist yet, create it and define the dimensions
+   if (.not. file_exist) then
+
+      ! Create the netCDF file
+      call nc_check(nf90_create(filename, ior(NF90_NETCDF4,NF90_CLOBBER), fid))
+      file_id(fidx) = fid
+
+      ! Define the dimensions
+      call nc_check(nf90_def_dim(fid, "lon", ni, xdim_id))
+      call nc_check(nf90_def_dim(fid, "lat", nj, ydim_id))
+      call nc_check(nf90_def_dim(fid, "time", nf90_unlimited, tdim_id))
+
+      if (nlev > 1) then
+         call nc_check(nf90_def_dim(fid, "level", nlev, zdim_id))
+         arr4d_dims = [xdim_id, ydim_id, zdim_id, tdim_id]
+         call nc_check(nf90_def_var(fid, flabel, NF90_FLOAT, arr4d_dims, vid))
+      else
+         arr3d_dims = [xdim_id, ydim_id, tdim_id]
+         call nc_check(nf90_def_var(fid, flabel, NF90_FLOAT, arr3d_dims, vid))
+      end if
+
+      ! Define the horizontal coordinate variables
+      call nc_check(nf90_def_var(fid, "lon", NF90_FLOAT, xdim_id, lon_var_id))
+      call nc_check(nf90_def_var(fid, "lat", NF90_FLOAT, ydim_id, lat_var_id))
+      ! Define the time coordinate variable
+      call nc_check(nf90_def_var(fid, "time", NF90_FLOAT, tdim_id, time_var_id))
+      call nc_check(nf90_put_att(fid, time_var_id, "units", "seconds since " // ncf_start_time))
+
+      var_id(fidx) = vid
+
+      call nc_check(nf90_enddef(fid))
+   end if
+
+   return
+  end subroutine ncf_def
+
+  subroutine ncf_write(fvar, ni, nj, nlev, nsecs, fidx)
+   implicit none
+
+   integer, intent(in) :: ni, nj, nlev
+   integer, intent(in) :: fidx
+   real,    intent(in) :: nsecs
+   real, dimension(ni, nj, nlev), intent(in) :: fvar
+
+   integer :: fid, vid, wct
+
+   write_count(fidx) = write_count(fidx) + 1
+   fid = file_id(fidx)
+   wct = write_count(fidx)
+   time_array(fidx, wct) = nsecs
+   if (fid < -990) return
+
+   vid = var_id(fidx)
+   if (nlev > 1) then
+      call nc_check(nf90_put_var(fid, vid, fvar, start=[1, 1, 1, wct], count=[ni,nj,nlev,1]))
+   else
+      call nc_check(nf90_put_var(fid, vid, fvar, start=[1, 1, wct], count=[ni,nj,1]))
+   end if
+
+   return
+  end subroutine ncf_write
+
+!  subroutine ncf_open
+!   implicit none
+!
+!   return
+!  end subroutine ncf_open
+
+  ! Close the netCDF file
+  subroutine ncf_close(fidx, ni, nj, lon, lat)
+   implicit none
+
+   integer, intent(in) :: ni, nj
+   integer, intent(in) :: fidx
+   real, dimension(ni, nj), intent(in) :: lat, lon
+
+   integer :: fid, wct
+   real, dimension(ni) :: lon1d
+   real, dimension(nj) :: lat1d
+   real, pointer, dimension(:) :: times
+
+   fid = file_id(fidx)
+   if (fid < -990) return
+
+   ! Write out the lat/lon values
+   lon1d(1:ni) = lon(1:ni, 1)
+   call nc_check(nf90_put_var(fid, lon_var_id, lon1d))
+   lat1d(1:nj) = lat(1, 1:nj)
+   call nc_check(nf90_put_var(fid, lat_var_id, lat1d))
+
+   wct = write_count(fidx)
+   times(1:wct) => time_array(fidx, 1:wct)
+   call nc_check(nf90_put_var(fid, time_var_id, times))
+
+   call nc_check(nf90_close(fid))
+   return
+  end subroutine ncf_close
+
+ end module nc_helpher

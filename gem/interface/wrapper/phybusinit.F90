@@ -30,6 +30,7 @@
   use tracers_defs_mod, only : tr_hzd, tr_massc, tr_min, tr_monot, tr_intp
   use phy_options,      only : cplocn_l
   use classicParams,    only : ctem_options => c_switch
+  use wb_itf_mod,        only: wb_get
 
   implicit none
   integer, intent(in) :: ni, nk
@@ -47,7 +48,7 @@
 
   character(len=4) :: c_levssad, c_nlvarc, c_nchdg, c_nlso4, c_nsfcem, c_nvdep, c_nwflx, c_nchl
 
-  integer :: nm, nn
+  integer :: nm, nn, istat
   integer :: ioption
   character(len=1)   :: imono, imassc, ihzd, z1
   character(len=4)   :: trname
@@ -56,6 +57,7 @@
   character(len=80)  :: vdname      ! Tracer descriptive name
   character(len=65)  :: dyn_attr
   character(len=128) :: bus_string
+  character(len=16)  :: Bcor_cabcor_S
   
   integer, dimension(ntrac) :: sfrc_offset
   integer, dimension(25) :: phys_bus_offset
@@ -144,6 +146,8 @@
   if (diag_options%switch_pbl_wind_gust) then
      write(c_izpblm,  '(i4)') izpblm
   end if
+
+  istat = wb_get('itf_phy/Bcor_cabcor', Bcor_cabcor_S)
 
 #define PHYSBUSDEF
 

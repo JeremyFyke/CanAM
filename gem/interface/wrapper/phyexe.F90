@@ -33,11 +33,11 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
   use agcm_types_mod,    only : phys_arrays_type
   use agcm_types_mod,    only : phys_diag, phys_options
   use physics_mod,       only : physici
-  use tracers_info_mod,  only : modl_tracers, indxa, indxna
+  use tracers_info_mod,  only : modl_tracers, indxa, indxna, ico2
   use phys_consts,       only : pi, grav, rgas
   use tracers_defs_mod,  only : qmin, tr_monot
   use times_mod,         only : phys_kount => kount
-  use tileinfo_mod,      only : iowat, iosic
+  use tileinfo_mod,      only : iowat, iosic, iulak
   use cosp_defs,         only : allocate_cosp_acc_arrays, allocate_cosp_swath_acc_arrays, &
                                 deallocate_cosp_acc_arrays, deallocate_cosp_swath_acc_arrays, &
                                 nceres, misr_n_cth, &
@@ -45,10 +45,11 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
                                 a_nummodisreffliqbins, a_nummodisrefficebins
   use phys_arrays_constructor_mod, only : phys_arrays_constructor
   use chem_params_mod,   only : ihyfrc, ihymrg
+  use radcons_mod,       only : rmco2
 
 ! Dimensions that are defined in other modules
   use psizes_19, only : nxloc
-  use msizes,    only : ilev, im, ntrac, ntraca, ntracn
+  use msizes,    only : ilev, im, ntrac, ntraca, ntracn, ptoit
   implicit none
   !
   integer, intent(in) :: trnch !<
@@ -192,16 +193,14 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
      do n = 1, ntracn
         nn = indxna(n)
         indx = tr_bus_offset(nn)
-        do k = 1, nk
+        do k = 1, nk - 1
            do i = 1, ni
               fbus(indx + ik(i,k)) = modl_tracers(nn) % tmin
            end do
         end do
      end do
-  end if
 
-   ! initialize the SST and sea ice snow water on the bus in coupled mode
-  if (kount == 0 .and. phys_options%phys_init_mode) then
+   ! Initialize the SST and sea ice snow water on the bus in coupled mode
      if (cplocn_l) then
         do i = 1, ni
            fbus(cpl_sno + i - 1) = phys_arrays%snorot(i, iosic)
@@ -212,6 +211,16 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
               fbus(cpl_gti + i - 1) = phys_arrays%gtrot(i, iosic)
            end do
         end if
+     end if
+
+   ! Initialize atmospheric CO2 tracer concentration
+     indx = tr_bus_offset(ico2)
+     if (dbus(indx + ik(1, nk-1)) <= 1.0e-11) then
+        do k = 1, nk - 1
+           do i = 1, ni
+              dbus(indx + ik(i,k)) = rmco2
+           end do
+        end do
      end if
   end if
 
@@ -288,7 +297,6 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
     deglon(i+1)  = fbus(dlon+i)*rad2deg
     cosj  (i+1)  = cos(radj(i+1))
   end do
-
   !
   !     level information
   !
@@ -306,22 +314,14 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
      sgbj(i, nk - 1) = 1.0
   end do
 
-  ! The following two are dummy variables since they refer to a calculation
-  ! undertaken in physici when pas-phase chemistry is active. In discussions
-  ! in April 2023 it was decided to move that calculation out of physici and
-  ! into the spectral_canesm code body. Until that happens, these two dummies
-  ! must stay here for consistency in the physici call signature. -Barbara
-  ihymrg = 0
-  ihyfrc = 0
-
   ! calculte sigma(shtj) at flux levels
   do i = 1, ni
-     shtj(i, 1) = shj(i, 1) * sqrt(shj(i, 1) / shj(i, 2))
+     shtj(i, 1) = ptoit / pressg(i)
      shtj(i, nk) = 1.0
   end do
   do k = 2, nk - 1
      do i = 1, ni
-        shtj(i, k) = sqrt(shj(i, k-1) * shj(i, k))
+        shtj(i, k) = sgj(i, k)
      end do
   end do
 
@@ -336,6 +336,14 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
       dshj(i,k) = shtj(i,k+1)- shtj(i,k)
     end do
   end do
+
+  ! The following two are dummy variables since they refer to a calculation
+  ! undertaken in physici when pas-phase chemistry is active. In discussions
+  ! in April 2023 it was decided to move that calculation out of physici and
+  ! into the spectral_canesm code body. Until that happens, these two dummies
+  ! must stay here for consistency in the physici call signature. -Barbara
+  ihymrg = 0
+  ihyfrc = 0
   !
   !     store rpn vertical velocity/p in cccm diagnostic field.
   !
@@ -477,6 +485,16 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
         indx = indx + ni
      end do
      deallocate(phys_arrays%xlmrot)
+  end if
+
+  ! * Produce total bwg from the various components.
+  if (.not. cplocn_l) then
+     do i = 1, ni
+        phys_arrays%bwgrol(i) = phys_arrays%bwglrol(i) * phys_arrays%flndrow(i) + &
+                                phys_arrays%bwgkrol(i) * phys_arrays%farerot(i, iulak) + &
+                                phys_arrays%bwgorol(i) * phys_arrays%farerot(i, iowat) + &
+                                phys_arrays%bwgirol(i) * phys_arrays%farerot(i, iosic)
+     end do
   end if
 
   if (phys_diag%switch_cosp_diag) then

@@ -5,7 +5,9 @@ set -e
 [[ -z "$lndcvrmod" ]]           && { >&2 echo "lndcvrmod must be defined!"; exit 1; }
 [[ -z "$phys_forcing_dir" ]]    && { >&2 echo "phys_forcing_dir must be defined!"; exit 1; } 
 [[ -z "$phys_from_rest" ]]      && { >&2 echo "phys_from_rest must be defined!"; exit 1; }
-command -v editfst >/dev/null 2>&1 || { >&2 echo "editfst must be on your PATH!"; exit 1; }
+[[ -z "${config_namelist}" ]]   && { >&2 echo "config_namelist must be defined!"; exit 1; }
+command -v editfst >/dev/null 2>&1     || { >&2 echo "editfst must be on your PATH!"; exit 1; }
+command -v rpy.nml_get >/dev/null 2>&1 || { >&2 echo "rpy.nml_get must be on your PATH!"; exit 1; }
 
 rm -f analysis.fst
 source $CANAM_SRC_ROOT/scripts/imsi/gem_prep_transient_forcings.sh
@@ -75,10 +77,10 @@ else
  touch canam_gem_climato.fst
 fi
 
+eval $(rpy.nml_get -f ${config_namelist} -u -k phys_options/relax_lake | cut -f1 -d"!")
+eval $(rpy.nml_get -f ${config_namelist} -u -k relax_cslm_param/lake_param | cut -f1 -d"!")
 # potentially get lake nudging file
 if (( relax_lake > 0 )) || (( lake_param > 0 )); then
-    # source $CANAM_SRC_ROOT/scripts/gem_lkn_prep.sh
-    >&2 echo "Lake nudging not yet supported"
-    exit 1
+    source $CANAM_SRC_ROOT/scripts/gem_lkn_prep.sh
 fi
 

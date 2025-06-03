@@ -28,6 +28,7 @@ monthdates=(011600000000 011600000000 021412000000 031600000000 041512000000 051
 bc_emis_fields='BAIP,BSTP,BSHP,BFIP,BSFP,BABP,BSAP,BBIP'
 oc_emis_fields='OAIP,OSTP,OSHP,OFIP,OSFP,OABP,OSAP,OBIP'
 su_emis_fields='SAIP,SSTP,SSHL,SFIP,SSFP,SABP,SSAP,SBIP'
+co2_emis_fields='ECOL'
 oz_conc_fields='OZ'
 vtau_fields='SLS1,SLS2,SLS3,SLS4,SLE1,SLE2,SLE3,SLE4,
              SLG1,SLG2,SLG3,SLG4,
@@ -41,8 +42,8 @@ if [ "$cpl_bc_to_gem" == ".false." ] ; then
   amip_bc_fields='GT,SIC,SICN'
 fi
 
-rm -f canam_gem_forcings.fst
-for transients in su_emis bc_emis oc_emis oz_conc vtau ${amip_bc} ; do
+rm -f canam_gem_forcings.fst tmp_emis_anal
+for transients in su_emis bc_emis oc_emis co2_emis oz_conc vtau ${amip_bc} ; do
    refmnt=0  # Initialize reference month to '0' for all transients' mode
    input_file=aerosol_inputs
    if [ "${transients}" == "bc_emis" ] ; then
@@ -54,6 +55,10 @@ for transients in su_emis bc_emis oc_emis oz_conc vtau ${amip_bc} ; do
    elif [ "${transients}" == "su_emis" ] ; then
       transients_mode=${em_aerosol_scn_mode}
       transient_fields=${su_emis_fields}
+   elif [ "${transients}" == "co2_emis" ] ; then
+      transients_mode=${em_co2_scn_mode}
+      transient_fields=${co2_emis_fields}
+      input_file=co2_inputs
    elif [ "${transients}" == "oz_conc" ] ; then
       transients_mode=${conc_ozone_scn_mode}
       transient_fields=${oz_conc_fields}
@@ -100,6 +105,38 @@ for transients in su_emis bc_emis oc_emis oz_conc vtau ${amip_bc} ; do
       # RJD: I believe the code block that was here is entirely superseded by imsi's get input files mechanic
       # Exit the for loop if we're running the RCM, 'cos the AMIP BC are hourly instead of monthly
       break
+   # Special treatment for CO2 zero CO2 emission
+   # Assume zero CO2 emission if co2_inputs is not present
+   elif [[ "${transients}" == "co2_emis" ]] && [[ ! -f co2_inputs ]] ; then
+      for dt in ${!refdatetime[@]} ; do
+         if [ ${dt} == 0 ] ; then
+            continue
+         fi
+         oucmcdate=$(r.date ${modeldatetime[$dt]})
+         pgsm -iment canam_gem_forcings.fst -ozsrt ${input_file} -i <<EOF
+  SORTIE(STD, 4000, R)
+  LIREE('SAIP', ' ', ${oucmcdate}, -1, -1, -1, ' ')
+  PFOIS(0.0, 0.0, 1.0)
+  ECRITS('ECOL', -32, -1, -1, -1, -1, -1, -1, -1, non)
+EOF
+      done
+      editfst -s ${input_file} -d canam_gem_forcings.fst -i 0
+      rm -f ${input_file}
+
+      if [ -e tmp_emis_anal ] ; then
+         oucmcdate=$(r.date ${modeldatetime0})
+         pgsm -iment tmp_emis_anal -ozsrt ${input_file} -i <<EOF
+ SORTIE(STD, 4000, R)
+ LIREE('SAIP', ' ', ${oucmcdate}, -1, -1, -1, ' ')
+ PFOIS(0.0, 0.0, 1.0)
+ ECRITS('ECOL', -32, -1, -1, -1, -1, -1, -1, -1, non)
+EOF
+         editfst -s ${input_file} -d tmp_emis_anal -i 0
+         rm -f ${input_file}
+      fi
+
+      continue
+   
    fi
 
    modeldatetime=()
@@ -161,7 +198,7 @@ EOF
       # doing a PHYSICS cold start - need to add more fields to the input "analysis file"
       incmcdate=$(r.date ${refdatetime0})
       oucmcdate=$(r.date ${modeldatetime0})
-      rm -f dir_transients tmp_emis_anal
+      rm -f dir_transients
       for fld in $(echo ${transient_fields} | xargs -n 5 -d , | tr ' ' ','); do
          select_fld=$(echo $fld | sed "s|,|','|g")
          echo " desire(-1,['$(echo $fld | sed "s|,|','|g")'],-1,${incmcdate},-1,-1,-1)" >>dir_transients

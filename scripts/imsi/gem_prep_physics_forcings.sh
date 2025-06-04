@@ -81,6 +81,6 @@ eval $(rpy.nml_get -f ${config_namelist} -u -k phys_options/relax_lake | cut -f1
 eval $(rpy.nml_get -f ${config_namelist} -u -k relax_cslm_param/lake_param | cut -f1 -d"!")
 # potentially get lake nudging file
 if (( relax_lake > 0 )) || (( lake_param > 0 )); then
-    source $CANAM_SRC_ROOT/scripts/gem_lkn_prep.sh
+    source $CANAM_SRC_ROOT/scripts/imsi/gem_lkn_prep.sh
 fi
 

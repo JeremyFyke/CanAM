@@ -93,10 +93,10 @@ subroutine lattenu7(tau0, taubnd, ib, ig, o3, q, co2, ch4, an2o, dp, &
         mmr = q(:, 1)
       else if (ig == 4) then
         coeff => cl4n2o(:, :, ig)
-        mmr = an2o(:, 1)
+        mmr = 0.5*an2o(:, 1)
       else if (ig == 5) then
         coeff => cl4ch4(:, :, ig)
-        mmr = ch4(:, 1)
+        mmr = 0.7*ch4(:, 1)
       endif
   !
     else if (ib == 5) then
@@ -136,10 +136,10 @@ subroutine lattenu7(tau0, taubnd, ib, ig, o3, q, co2, ch4, an2o, dp, &
         mmr = q(:, 1)
       else if (ig <= 3) then
         coeff => cl4n2ogh(:, :, ig)
-        mmr = an2o(:, 1)
+        mmr = 0.5*an2o(:, 1)
       else if (ig <= 4) then
         coeff => cl4ch4gh(:, :, ig)
-        mmr = ch4(:, 1)
+        mmr = 0.7*ch4(:, 1)
       endif
   !
     else if (ib == 5) then

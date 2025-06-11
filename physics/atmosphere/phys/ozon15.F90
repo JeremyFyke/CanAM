@@ -272,7 +272,7 @@ subroutine ozon15(oz, o3top, ozzxj, pressg, shtj1, shj, &
     !       * (new default).
     !
     do i = il1, il2
-      o3top(i) = oz(i,1)
+      o3top(i) = 0.5*oz(i,1)
     end do ! loop 230
 
   end if

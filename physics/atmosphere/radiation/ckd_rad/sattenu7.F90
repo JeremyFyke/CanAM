@@ -118,7 +118,7 @@ subroutine sattenu7 (attens, taubnd, ib, ig, rmu, o3, co2, ch4, o2, dp, &
       endif
     else if (ib == 4) then
         coeff => cs4ch4(:, :, ig)
-        mmr = ch4(:, 1)
+        mmr = 0.7*ch4(:, 1)
         call attenue6 (attens, taubnd, coeff, mmr, dp, dt0, rmu, isl, ntl, il1, il2, ilg, lay)
     endif
   !
@@ -165,7 +165,7 @@ subroutine sattenu7 (attens, taubnd, ib, ig, rmu, o3, co2, ch4, o2, dp, &
         call attenue6 (attens, taubnd, cs4co2gh, mmr, dp, dt0, rmu, isl, ntl, il1, il2, ilg, lay)
       else 
         coeff => cs4ch4gh(:, :, ig)
-        mmr = ch4(:,1)
+        mmr = 0.7*ch4(:,1)
         call attenue6 (attens, taubnd, coeff, mmr, dp, dt0, rmu, isl, ntl, il1, il2, ilg, lay)
       endif
     endif

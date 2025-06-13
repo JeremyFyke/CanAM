@@ -29,6 +29,9 @@ nmd=(1 32 60 91 121 152 182 213 244 274 305 335 366)
 # Number of threads available for this task
 numcpus=${OMP_NUM_THREADS:-1}
 
+# "gs" directory output file format; 'ncf'=> netCDF; 'ccc'=> CCCma legacy file format, 'fst'=>RPN FSTD
+output_type="ncf"
+
 gem_date_string=$(echo ${start_dt} | cut -c1-8)
 ### Run the ESMF-based regrid program monthly
 # Ideally, loop through the model years between ${start_dt} and ${end_dt}, but, for now,
@@ -39,7 +42,7 @@ nhours=$(${TASK_BIN}/r.date -n ${end_dt} ${start_dt})
 chunk_stop_month=$(( nhours / (24*30) ))
 for mm in $(seq $chunk_start_month $chunk_stop_month) ; do
   mo=$(printf "%02d" ${mm})
-  (canam_fst2nc ${TASK_BASEDIR} ${gem_date_string}00 $mo 0 > monthly_regrid_${mo}_job.log 2>&1) &
+  (canam_fst2nc ${TASK_BASEDIR} ${output_type} ${gem_date_string}00 $mo 0 > monthly_regrid_${mo}_job.log 2>&1) &
 done
 wait
 

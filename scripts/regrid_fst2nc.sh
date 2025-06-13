@@ -29,6 +29,9 @@ workdir=$(pwd)
 # Number of threads available for this task
 numcpus=${OMP_NUM_THREADS:-1}
 
+# "gs" directory output file format; 'ncf'=> netCDF; 'ccc'=> CCCma legacy file format, 'fst'=>RPN FSTD
+output_type="ncf"
+
 num_model_chunks_per_post_proc=$(( POSTPROC_CHUNK_SIZE / months ))
 first_chunk="yes"
 for n in $(seq ${num_model_chunks_per_post_proc}); do
@@ -80,7 +83,7 @@ for n in $(seq ${num_model_chunks_per_post_proc}); do
     for mm in $(seq $chunk_start_month $chunk_stop_month) ; do
 
       mo=$(printf "%02d" ${mm})
-      (canam_fst2nc $workdir ${gem_date_string}00 $mo 0 > ${workdir}/monthly_regrid_${mo}_job.log 2>&1) &
+      (canam_fst2nc $workdir ${output_type} ${gem_date_string}00 $mo 0 > ${workdir}/monthly_regrid_${mo}_job.log 2>&1) &
     done
     wait
 

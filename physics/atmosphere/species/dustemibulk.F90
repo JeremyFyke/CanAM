@@ -66,11 +66,6 @@ subroutine dustemibulk(xemis, esdrow, esdarow, esdcrow, esdxrow, dmskrow, xtradu
   ! 
   !  internal work fields
   !
-  real, dimension(nbins) :: uth !< threshold wind friction vel for a smooth dry surface [cm/s]
-  real, dimension(nsoils,nbins) :: mrel !< mass distribution of each soil type [dimensionless]
-  real, dimension(nsoils,nbins) :: mcum !< cumulative mass distribution of each soil type [dimensionless]
-  real, dimension(nsoils,nbins) :: srel !< "relative surface" distribution of each soil type [dimensionless]
-  !
   real, dimension(ilg,nbins) :: fluxdist !< size-resolved dust flux [g/cm2/s]
   real, dimension(ilg) :: flux_ai !< fine mode dust flux [kg/m2/s]
   real, dimension(ilg) :: flux_ci !< coarse mode dust flux [kg/m2/s]
@@ -81,17 +76,11 @@ subroutine dustemibulk(xemis, esdrow, esdarow, esdcrow, esdxrow, dmskrow, xtradu
 
   real :: num_samples
   !
-  !  call duinit: calculate inputs for dust emission
-  !  only needs to be done once/run but is alas done every timestep
-  !
-  call duinit(uth, mrel, mcum, srel)
-
-  !
   !  call dustflux: calculate emission flux per gridcell in 192 size bins.
   !  Results are in cgs account for barefrac but not flnd.
   !
     
-  call dustflux(fluxdist, uth, mrel, mcum, srel, dmskrow,                & 
+  call dustflux(fluxdist, dmskrow,                &
                 ustarbs, zspdsbs, flndrow, bsfrac, gtrow, smfrac, fnrol, &
                 suz0row, spotrow, st01row, st02row, st03row, st04row,    &
                 st06row, st13row, st14row, st15row, st16row, st17row,    &

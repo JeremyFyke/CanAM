@@ -31,10 +31,10 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsng, &
   !     * multi-level work fields (first set are promoted for consistency
   !     * with rest of shallow).
   !
-  real*8, intent(in), dimension(ilgg,ilev) :: dz   !< Layer thickness for thermodynamic layers \f$[m]\f$
-  real*8, intent(in), dimension(ilgg,ilev) :: zg !< Variable description\f$[units]\f$
-  real*8, intent(in), dimension(ilgg,ilev) :: qct !< Variable description\f$[units]\f$
-  real*8, intent(in), dimension(ilgg,ilev) :: wc !< Variable description\f$[units]\f$
+  real(kind=8), intent(in), dimension(ilgg,ilev) :: dz   !< Layer thickness for thermodynamic layers \f$[m]\f$
+  real(kind=8), intent(in), dimension(ilgg,ilev) :: zg !< Variable description\f$[units]\f$
+  real(kind=8), intent(in), dimension(ilgg,ilev) :: qct !< Variable description\f$[units]\f$
+  real(kind=8), intent(in), dimension(ilgg,ilev) :: wc !< Variable description\f$[units]\f$
 
   real, intent(in),  dimension(ilgg,ilev) :: mc !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilgg,ilev) :: wrk3 !< Variable description\f$[units]\f$
@@ -55,7 +55,6 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsng, &
   real, intent(in),  dimension(ilgg,ilev) :: dsnfo !< Variable description\f$[units]\f$
   real, intent(in),  dimension(ilgg,ilev) :: qlct !< Variable description\f$[units]\f$
   real, intent(in),  dimension(ilgg,ilev) :: dsr !< Variable description\f$[units]\f$
-
 
   real, intent(in),  dimension(ilgg,ilev,ntrac) :: xct !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilgg,ilev,ntrac) :: dxdt !< Variable description\f$[units]\f$
@@ -81,11 +80,6 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsng, &
   real :: afs
   real :: aintp
   real :: aintt
-  real :: arg1
-  real :: arg2
-  real :: arg3
-  real :: arg4
-  real :: arg5
   real :: dpldh
   real :: dpldl
   real :: dpst
@@ -125,12 +119,6 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsng, &
 
   !
   real, parameter :: zero = 0.
-  !
-  !     * internal functions.
-  !
-  real :: zmean
-  zmean(arg1,arg2,arg3,arg4,arg5) = (arg1 + .5 * arg2 * (arg4 - arg3)) &
-                                    * (arg4 - arg3)/arg5
   !
   !-----------------------------------------------------------------------
   !
@@ -568,6 +556,26 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsng, &
   end do ! loop 950
   !
   return
+
+  contains
+  !
+  !     * internal function.
+  !
+  real function zmean(arg1, arg2, arg3, arg4, arg5)
+    implicit none
+
+    real, intent(in) :: arg1
+    real, intent(in) :: arg2
+    real, intent(in) :: arg3
+    real, intent(in) :: arg4
+    real, intent(in) :: arg5
+
+    zmean = (arg1 + .5 * arg2 * (arg4 - arg3)) * &
+            (arg4 - arg3) / arg5
+
+    return
+  end function zmean
+
 end subroutine tdcal6
 !> \file
 !> This is an example of adding text at the end of the routine.

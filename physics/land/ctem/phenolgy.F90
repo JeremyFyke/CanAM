@@ -76,6 +76,7 @@ subroutine phenolgy(gleafmas, bleafmas,      icc,       ig, &
   !
   !     ------------------------------------------------------------------
   !
+  use ctem_data, only: kk, eta, kappa, kn, specsla, lfespany, fracbofg
   implicit none
   !
   integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
@@ -83,18 +84,8 @@ subroutine phenolgy(gleafmas, bleafmas,      icc,       ig, &
   integer, intent(in) :: ig !<
   integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer :: i !<
-  integer :: j !<
-  integer :: k !<
   integer, intent(in) :: iday   !< Julian calendar day of year \f$[day]\f$
-  integer :: kk !<
-  integer :: n !<
-  integer :: m !<
   integer, intent(in) :: ic !<
-  integer :: k1 !<
-  integer :: k2 !<
-  !
-  parameter (kk=12)  ! product of class pfts and l2max
   !
   integer, intent(in)        :: sort(icc) !<
   integer, intent(in)        :: nol2pfts(ic) !<
@@ -105,8 +96,6 @@ subroutine phenolgy(gleafmas, bleafmas,      icc,       ig, &
   real, intent(in)  :: ta(ilg) !<
   real, intent(in)  :: tbar(ilg,ig) !<
   real, intent(in)  :: thliq(ilg,ig) !<
-  real  :: sand(ilg,ig) !<
-  real  :: clay(ilg,ig) !<
   real, intent(in)  :: anveg(ilg,icc) !<
   real, intent(inout)  :: leaflitr(ilg,icc) !<
   real, intent(in)  :: roottemp(ilg,icc) !<
@@ -114,9 +103,25 @@ subroutine phenolgy(gleafmas, bleafmas,      icc,       ig, &
   real, intent(in)  :: stemmass(ilg,icc) !<
   real, intent(in)  :: rootmass(ilg,icc) !<
   real, intent(in)  :: fcancmx(ilg,icc) !<
+  integer, intent(inout) :: pandays(ilg,icc) !<
+  integer, intent(inout) :: lfstatus(ilg,icc) !<
+  integer, intent(inout) :: colddays(ilg,2) !<
+  real, intent(in)       :: fieldsm(ilg,ig) !<
+  real, intent(in)       :: wiltsm(ilg,ig) !<
+  real, intent(in)       :: radl(ilg) !<
+  real, intent(inout)    :: flhrloss(ilg,icc) !<
   !
+  integer :: i !<
+  integer :: j !<
+  integer :: k !<
+  integer :: n !<
+  integer :: m !<
+  integer :: k1 !<
+  integer :: k2 !<
   !
-  real     :: lfespany(kk) !<
+  real  :: sand(ilg,ig) !<
+  real  :: clay(ilg,ig) !<
+  !
   real     :: drlsrtmx(kk) !<
   real     :: cdlsrtmx(kk) !<
   real     :: drgta(kk) !<
@@ -127,17 +132,10 @@ subroutine phenolgy(gleafmas, bleafmas,      icc,       ig, &
   real     :: coldthrs(2) !<
   real     :: flhrspan(2) !<
   real     :: thrprcnt(kk) !<
-  real     :: eta(kk) !<
-  real     :: kappa(kk) !<
-  real     :: kn(kk) !<
-  real     :: specsla(kk) !<
   real     :: roothrsh !<
 
   integer  :: dayschk(kk) !<
-  integer, intent(inout)  :: pandays(ilg,icc) !<
-  integer, intent(inout)  :: lfstatus(ilg,icc) !<
   integer  :: chkmode(ilg,icc) !<
-  integer, intent(inout)  :: colddays(ilg,2) !<
   integer  :: coldlmt(2) !<
   !
   real        :: sla(icc) !<
@@ -145,10 +143,7 @@ subroutine phenolgy(gleafmas, bleafmas,      icc,       ig, &
   real        :: ailcb(ilg,icc) !<
 
   !
-  real, intent(in)                      :: fieldsm(ilg,ig) !<
-  real, intent(in)                      :: wiltsm(ilg,ig) !<
   real                      :: day !<
-  real, intent(in)                      :: radl(ilg) !<
   real                      :: theta !<
   real                      :: decli !<
   real                      :: term !<
@@ -161,12 +156,7 @@ subroutine phenolgy(gleafmas, bleafmas,      icc,       ig, &
   real                      :: coldloss(ilg,icc) !<
   real                      :: coldstrs(ilg,icc) !<
   real                      :: coldlsrt(ilg,icc) !<
-  real, intent(inout)                      :: flhrloss(ilg,icc) !<
   real                      :: lfthrs(ilg,icc) !<
-  real                      :: fracbofg !<
-  !
-  common /ctem1/ eta, kappa, kn
-  common /ctem2/ lfespany, fracbofg, specsla
   !
   !     ------------------------------------------------------------------
   !                     constants and parameters used

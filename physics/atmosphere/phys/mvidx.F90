@@ -23,9 +23,10 @@ integer function mvidx(v,n,x)
   !-----------------------------------------------------------------------
   implicit none
 
-  real :: x !<
-  real, dimension(n) :: v !<
-  integer :: n !<
+  integer,  intent(in) :: n !<
+  real,  intent(in) :: x !<
+  real,  intent(in), dimension(n) :: v !<
+
   integer :: jl !<
   integer :: jm !<
   integer :: ju !<

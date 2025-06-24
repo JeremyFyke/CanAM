@@ -127,9 +127,9 @@ subroutine flxsurfz(cdm, cdh, ctu, rib, ftemp, fvap, ilmo, &
   real :: he !<
   real :: hs !<
   real :: unsl !<
-  real*8 :: dthv !<
-  real*8 :: tva !<
-  real*8 :: tvs !<
+  real(kind=8) :: dthv !<
+  real(kind=8) :: tva !<
+  real(kind=8) :: tvs !<
   real :: hl !<
   real :: u !<
   real :: cs !<
@@ -140,13 +140,11 @@ subroutine flxsurfz(cdm, cdh, ctu, rib, ftemp, fvap, ilmo, &
   real :: zb !<
   real :: dd !<
   real :: ilmox !<
-  real :: df !<
-  real :: zz !<
   real :: betsasx !<
   real :: aa !<
   real :: bb !<
   real :: cc !<
-  real,save :: vmodmin=-1.0 !<
+  real, parameter :: vmodmin=1.0 !<
   !
   real, parameter :: vamin = 1.0
   !
@@ -154,11 +152,8 @@ subroutine flxsurfz(cdm, cdh, ctu, rib, ftemp, fvap, ilmo, &
   integer, parameter :: itmax = 3
   real, parameter :: epsln = 1.0e-05
   !
-  df(zz)=(1-zz*hi)*sqrt(1+(4*as*beta*ilmo(j))*zz/(1-zz*hi))
-  !
   rac3=sqrt(3.0)
   cs=as*2.5
-  if (vmodmin<0.0) vmodmin=sqrt(vamin)
   betsasx=1./asx
   !
   do j=il1,il2
@@ -361,4 +356,15 @@ contains
     !
     return
   end function psi
+
+  real function df(zz)
+    implicit none
+
+    real, intent(in) :: zz !<
+
+    df = (1.0-zz*hi) * sqrt(1.0+(4.0*as*beta*ilmo(j)) * zz / (1.0-zz*hi))
+
+    return
+  end function df
+
 end subroutine flxsurfz

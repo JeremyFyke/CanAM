@@ -14,7 +14,8 @@ subroutine layer_rh_diag(rh, t, q, pressg, ilg, lay, il1, il2)
   !     * this subroutine is effectively identical to screenrh except
   !     * it compute the relative humidity for each model layer
   !
-  use phys_consts, only : eps1, eps2, t1s, rw1, rw2, rw3, ri1, ri2, ri3
+  use phys_consts, only : eps1, eps2
+  use phys_functions, only: saturation_water_vapour_pressure
   implicit none
   integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: lay   !< Number of vertical layers \f$[unitless]\f$
@@ -33,16 +34,10 @@ subroutine layer_rh_diag(rh, t, q, pressg, ilg, lay, il1, il2)
 
   real :: facte
   real :: epslim
-  real :: fracw
   real :: etmp
   real :: estref
   real :: esat
   real :: qsw
-  real :: esw
-  real :: esi
-  real :: esteff
-  real :: ttt
-  real :: uuu
   !
   integer :: il
   integer :: l
@@ -60,12 +55,6 @@ subroutine layer_rh_diag(rh, t, q, pressg, ilg, lay, il1, il2)
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
   !
-  !     * computes the saturation vapour pressure over water or ice.
-  !
-  esw(ttt)        = exp(rw1 + rw2/ttt) * ttt ** rw3
-  esi(ttt)        = exp(ri1 + ri2/ttt) * ttt ** ri3
-  esteff(ttt,uuu) = uuu * esw(ttt) + (1. - uuu) * esi(ttt)
-  !========================================================================
   epslim = 0.001
   facte = 1./eps1 - 1.
   do l = 1, lay
@@ -75,15 +64,11 @@ subroutine layer_rh_diag(rh, t, q, pressg, ilg, lay, il1, il2)
       !       * existing as a function of temperature (from rockel,
       !       * raschke and weyres, beitr. phys. atmosph., 1991.)
       !
-      fracw = merge( 1., &
-              0.0059 + 0.9941 * exp( - 0.003102 * (t1s - t(il,l)) ** 2), &
-              t(il,l) >= t1s)
-      !
-      etmp = esteff(t(il,l),fracw)
+      etmp = saturation_water_vapour_pressure(t(il,l))
       estref = 0.01 * pressg(il) * (1. - epslim)/(1. - epslim * eps2)
       esat = merge(etmp, estref, etmp < estref)
       !
-      qsw = eps1 * esat/(0.01 * pressg(il) - eps2 * esat)
+      qsw = eps1 * esat / (0.01 * pressg(il) - eps2 * esat)
       rh(il,l) = min(max((q(il,l) * (1. + qsw * facte)) &
                  /(qsw * (1. + q(il,l) * facte)),0.),1.)
     end do ! il

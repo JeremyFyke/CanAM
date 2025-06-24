@@ -872,7 +872,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
               il1,il2,iunstagg,istagg,ilbad,sgj(ilbad,ilev), &
               shj(ilbad,ilev),shj(ilbad,ilev-1), &
               pressg(ilbad),phys_arrays%flndrow(ilbad)
-    call flush(6)
+    flush(6)
     call xit('PHYSICI',-2)
   end if
   !

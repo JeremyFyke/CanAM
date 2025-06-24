@@ -44,11 +44,11 @@ subroutine rdsdry(snow,tsnow,zsnow,tzsnow,rhosno,reff, &
   integer :: i
   integer :: l
   integer :: m
-  real*8 :: kappa
-  real*8 :: tau
-  real*8 :: drdt
-  real*8 :: refdif
-  real*8 :: fact
+  real(kind=8) :: kappa
+  real(kind=8) :: tau
+  real(kind=8) :: drdt
+  real(kind=8) :: refdif
+  real(kind=8) :: fact
   integer, parameter :: kmax = 11
   integer, parameter :: lmax = 31
   integer, parameter :: mmax = 8

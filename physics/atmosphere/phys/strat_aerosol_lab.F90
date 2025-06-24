@@ -9,12 +9,12 @@ subroutine strat_aerosol_lab(lsa,levsa,ivtau)
 
   implicit none
 
-  ! output data
-  integer, intent(out), dimension(levsa) :: lsa !< Variable description\f$[units]\f$
-
   ! input data
   integer, intent(in) :: levsa   !< Variable description\f$[units]\f$
   integer, intent(in) :: ivtau   !< Switch for type of stratospheric aerosol \f$[unitless]\f$
+  ! output data
+  integer, intent(out), dimension(levsa) :: lsa !< Variable description\f$[units]\f$
+
   !==================================================================
   ! physical (adjustable) parameters
   !

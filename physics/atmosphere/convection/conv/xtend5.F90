@@ -75,11 +75,6 @@ subroutine xtend5(dudt,dvdt,xga,xua,xda,dxdt,xg,xu,xd, &
   real :: afrac
   real :: aintp
   real :: aintt
-  real :: arg1
-  real :: arg2
-  real :: arg3
-  real :: arg4
-  real :: arg5
   real :: atmp
   real :: dpldh
   real :: dpldl
@@ -92,15 +87,7 @@ subroutine xtend5(dudt,dvdt,xga,xua,xda,dxdt,xg,xu,xd, &
   real :: zfh
   real :: zfl
   real :: zfm
-  !
-  !     * internal functions.
-  !
   real :: wgt1, wgt2
-  real :: zintp
-  real :: zmean
-  zintp(arg1,arg2,arg3) = arg3 * arg1 + (1. - arg3) * arg2
-  zmean(arg1,arg2,arg3,arg4,arg5) = (arg1 + .5 * arg2 * (arg4 - arg3)) &
-                                    * (arg4 - arg3)/arg5
   !
   !-----------------------------------------------------------------------
   !     * initializations.
@@ -452,6 +439,38 @@ subroutine xtend5(dudt,dvdt,xga,xua,xda,dxdt,xg,xu,xd, &
   end do ! loop 700
   !
   return
+
+  contains
+  !
+  !     * internal functions.
+  !
+  real function zintp(arg1, arg2, arg3)
+    implicit none
+
+    real, intent(in) :: arg1
+    real, intent(in) :: arg2
+    real, intent(in) :: arg3
+
+    zintp = arg3 * arg1 + (1. - arg3) * arg2
+
+    return
+  end function zintp
+
+  real function zmean(arg1, arg2, arg3, arg4, arg5)
+    implicit none
+
+    real, intent(in) :: arg1
+    real, intent(in) :: arg2
+    real, intent(in) :: arg3
+    real, intent(in) :: arg4
+    real, intent(in) :: arg5
+
+    zmean = (arg1 + .5 * arg2 * (arg4 - arg3)) * &
+            (arg4 - arg3) / arg5
+
+    return
+  end function zmean
+
 end subroutine xtend5
 !> \file
 !> This is an example of adding text at the end of the routine.

@@ -112,7 +112,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    integer :: tracers_ou
    real    :: pinv
    real    :: ptoit
-   real*8  :: ptoit_8
+   real(kind=8)  :: ptoit_8
 
    integer :: ier, ii
    integer :: nlevs

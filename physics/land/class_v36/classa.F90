@@ -142,6 +142,10 @@
   integer, intent(in) :: n !<
   integer, intent(in) :: nbs   !< Number of wavelength intervals for solar radiative transfer \f$[unitless]\f$
   integer, intent(in) :: isnoalb !<
+  integer, intent(in) :: ictem !<
+  integer, intent(in) :: ictemmod !<
+  integer, intent(in) :: l2max !<
+  integer, intent(in) :: nol2pfts(ic) !<
   logical, intent(in) :: switch_gas_chem !<
   !
   !     * output arrays.
@@ -321,10 +325,6 @@
   real, intent(inout) :: fcancs(ilg,ictem) !<
   real, intent(in) :: slaic(ilg,ic) !<
 
-  integer, intent(in) :: ictem !<
-  integer, intent(in) :: ictemmod !<
-  integer, intent(in) :: l2max !<
-  integer, intent(in) :: nol2pfts(ic) !<
   !
   !     * internal work arrays for this and associated subroutines.
   !

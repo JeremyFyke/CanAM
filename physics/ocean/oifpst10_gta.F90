@@ -128,6 +128,12 @@ subroutine oifpst10_gta(gt,sno,sic,zsnow,albs, &
   use phys_consts, only : tfrez, hs, hv, gtfsw, snomax, deni, dfsic, cice
   use phys_parm_defs, only: ap_seaice_cons, ap_seaice_coni
   implicit none
+
+  real, intent(in) :: delt !<
+  integer, intent(in) :: ilg !<
+  integer, intent(in) :: iis !<
+  integer, intent(in) :: iif !<
+
   !
   !     * output fields:
   !
@@ -153,12 +159,6 @@ subroutine oifpst10_gta(gt,sno,sic,zsnow,albs, &
   real, intent(in)  , dimension(ilg)  :: hlat !< Variable description\f$[units]\f$
   real, intent(in)  , dimension(ilg)  :: fsg !< Variable description\f$[units]\f$
   real, intent(in)  , dimension(ilg)  :: flg !< Variable description\f$[units]\f$
-
-  real, intent(in) :: delt !<
-  integer, intent(in) :: ilg !<
-  integer, intent(in) :: iis !<
-  integer, intent(in) :: iif !<
-
   !==================================================================
   ! physical (adjustable) parameters
   !

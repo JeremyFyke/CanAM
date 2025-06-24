@@ -93,6 +93,10 @@ subroutine oifpst10(zsnow,albs,snom,tisl,snofac,fflxt, &
   use phys_consts, only : tfrez, gtfsw, snomax, deni, dfsic
   use phys_parm_defs, only: ap_seaice_cons, ap_seaice_coni
   implicit none
+  real,    intent(in) :: delt !<
+  integer, intent(in) :: ilg !<
+  integer, intent(in) :: iis !<
+  integer, intent(in) :: iif !<
   !
   !     * output fields:
   !
@@ -110,12 +114,6 @@ subroutine oifpst10(zsnow,albs,snom,tisl,snofac,fflxt, &
   real, intent(in), dimension(ilg) :: sic !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: dens !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: gc  !< Variable description\f$[units]\f$
-
-  real,    intent(in) :: delt !<
-  integer, intent(in) :: ilg !<
-  integer, intent(in) :: iis !<
-  integer, intent(in) :: iif !<
-
   !==================================================================
   ! physical (adjustable) parameters
   !

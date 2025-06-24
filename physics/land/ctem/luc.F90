@@ -490,8 +490,7 @@ subroutine    luc(icc,      ilg,      il1,       il2, &
   do j = 1, icc
     do i = il1, il2
       if (treatind(i,j)==0) then
-        write(6,*)'TREATMENT INDEX ZERO FOR GRID CELL ',i,' AND PFT &
- ',J
+        write(6,*)'TREATMENT INDEX ZERO FOR GRID CELL ',i,' AND PFT ',J
         call xit('LUC',-11)
       end if
     end do ! loop 531

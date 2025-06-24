@@ -170,7 +170,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   !  wg * zg       grid slice of gathered values of z.
   !     ******************************************************************
   !
-  use phys_consts,      only: grav, rgas, rgasv, cpres, hv, depth, mma_kg, rgocp, tvfa, pi, eps1, eps2, rw1, rw2, rw3
+  use phys_consts,      only: grav, rgas, rgasv, cpres, hv, depth, mma_kg, rgocp, tvfa, pi, eps1, eps2
   use lightning_mod,    only: lflash
   use phys_parm_defs,   only: ap_c0fac,                &
                               ap_deep_conv_yp_pwr,     &
@@ -181,6 +181,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   use chem_params_mod,  only: nwflx, irnpos, chnrya, chnryb
   use tracers_info_mod, only: modl_tracers, iso2, iso4, ihpo, issa, issc, &
                               idua, iduc, ibco, ibcy, ioco, iocy
+  use phys_functions,   only: esw
   implicit none
   real, intent(in) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
   integer, intent(in) :: ifizcon  !< Switch to save convective tracer tendency terms (0 = don't save, 1 = save) \f$[unitless]\f$
@@ -375,7 +376,6 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real :: epslim
   real :: estref
   real :: etmp
-  real :: ttt
   real :: pwr      ! power of the relationship K ~ m_b ** (1+pwr) -> Ca: Now set to
                    ! at 1./2. to be consistent with the adaptive damping time scale (tauref).
 
@@ -561,10 +561,6 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   integer,dimension(ilg)             :: ishall
   integer,dimension(ilg)             :: lpbl
   integer,dimension(ilg,4)           :: iseed
-  !     * statement function to calculate saturation vapour pressure
-  !     * over water.
-  real :: esw
-  esw(ttt)    = exp(rw1 + rw2/ttt) * ttt ** rw3
   
   !-----------------------------------------------------------------------
   ! Load adjustable parameter

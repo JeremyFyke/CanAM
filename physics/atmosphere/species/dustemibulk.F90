@@ -71,7 +71,7 @@ subroutine dustemibulk(xemis, esdrow, esdarow, esdcrow, esdxrow, dmskrow, xtradu
   real, dimension(ilg) :: flux_ci !< coarse mode dust flux [kg/m2/s]
   real, dimension(ilg) :: flux_xi !< ultracoarse mode dust flux [kg/m2/s]
   !
-  real :: il
+  integer :: il
   real :: fac
 
   real :: num_samples

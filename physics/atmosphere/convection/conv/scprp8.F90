@@ -314,9 +314,6 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   real, parameter :: opem10 = 1.e-10
   real, parameter :: tfhun  = 2400.
   !
-  real(kind=8) :: zinte
-  real(kind=8) :: arg1
-  real(kind=8) :: arg2
   real(kind=8) :: yefpa
   real(kind=8) :: apa
   real(kind=8) :: aexpf
@@ -326,12 +323,6 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   real(kind=8) :: atempo
   real(kind=8) :: aetmp
   real(kind=8) :: smallzinte
-  !
-  !     * internal functions.
-  !
-  zinte(arg1,arg2) = (1./arg2) * (arg1 - 5. * (1./arg2) * (arg1 - &
-                     4. * (1./arg2) * (arg1 - 3. * (1./arg2) * (arg1 - &
-                     2. * (1./arg2) * (arg1 + (1./arg2) * (1 - arg1))))))
   !
   !-----------------------------------------------------------------------
   ! Initialize from adjustable parameters  
@@ -1597,6 +1588,23 @@ subroutine scprp8(mc,hmnc,qc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
   end if
   !
   return
+
+  contains
+  !
+  !     * internal functions.
+  !
+  real(kind=8) function zinte(arg1,arg2)
+    implicit none
+    real(kind=8), intent(in) :: arg1
+    real(kind=8), intent(in) :: arg2
+
+    zinte = (1.0_8/arg2) * (arg1 - 5.0_8 * (1.0_8/arg2) * &
+            (arg1 - 4.0_8 * (1.0_8/arg2) * (arg1 - 3.0_8 * (1.0_8/arg2) * &
+            (arg1 - 2.0_8 * (1.0_8/arg2) * (arg1 + (1.0_8/arg2) * (1.0_8 - arg1))))))
+
+    return
+  end function zinte
+
 end subroutine scprp8
 
 !> \file

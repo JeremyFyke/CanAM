@@ -47,10 +47,14 @@ subroutine snow_tranval(trandif, & ! output
   ! trandif: diffuse snow transmission (aka white sky transmission)
   ! trandir: direct beam snow transmission (aka black sky transmission)
   !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
   !
   ! input
   !
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: nbnd !< Variable description\f$[units]\f$
+
   real, intent(in), dimension(ilg) :: smu !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: bc_conc !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: snow_reff !< Variable description\f$[units]\f$
@@ -59,11 +63,6 @@ subroutine snow_tranval(trandif, & ! output
   real, intent(in), dimension(ilg,nbnd) :: salb !< Variable description\f$[units]\f$
 
   integer, intent(in), dimension(ilg) :: c_ind !< Variable description\f$[units]\f$
-
-  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: nbnd !< Variable description\f$[units]\f$
 
   !
   ! output

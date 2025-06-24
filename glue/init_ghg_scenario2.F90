@@ -38,7 +38,7 @@ subroutine init_ghg_scenario2(mynode)
   implicit none
 
   !--- input
-  integer*4, intent(in) :: mynode !< Variable description\f$[units]\f$
+  integer(kind=4), intent(in) :: mynode !< Variable description\f$[units]\f$
 
   !==================================================================
   ! physical (adjustable) parameters

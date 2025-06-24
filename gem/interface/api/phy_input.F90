@@ -676,10 +676,10 @@ contains
       allocate(dataarr(minxyz(1):maxxyz(1),minxyz(2):maxxyz(2),minxyz(3):maxxyz(3)))
       dataarr(:,:,:) = my_data(:,:,:)
       my_istat = RMN_OK
-      if (.not. is_geop) then
-         my_istat = pre_fold_opr_clbk(dataarr, my_meta%vname, my_horiz_interp_S, &
-              minxyz(1), maxxyz(1), minxyz(2), maxxyz(2), minxyz(3), maxxyz(3))
-      end if
+!      if (.not. is_geop) then
+!         my_istat = pre_fold_opr_clbk(dataarr, my_meta%vname, my_horiz_interp_S, &
+!              minxyz(1), maxxyz(1), minxyz(2), maxxyz(2), minxyz(3), maxxyz(3))
+!      end if
 
       dataarr(:,:,:) = min(max(my_vmin, dataarr(:,:,:)), my_vmax)
 

@@ -22,7 +22,7 @@ subroutine init_phys_parm(phys_parm_iu, mynode)
   implicit none
 
   !--- Input
-  integer*4, intent(in) :: mynode       !<Variable description\f$[units]\f$
+  integer(kind=4), intent(in) :: mynode       !<Variable description\f$[units]\f$
   integer,   intent(in) :: phys_parm_iu !<PHYS_PARM file unit number\f$[unit-less]\f$
   !==================================================================
   ! PHYSICAL (ADJUSTABLE) PARAMETERS

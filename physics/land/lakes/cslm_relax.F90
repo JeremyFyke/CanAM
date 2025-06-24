@@ -10,6 +10,9 @@ subroutine cslm_relax(t_ref_in, icon_ref, amsk, flx_skin, &
 
   implicit none
 
+  integer, intent(in) :: ilg !< dimension of row arrays \f$[n/a]\f$
+  integer, intent(in) :: il1,il2 !< start end indices of gathered arrays \f$[n/a]\f$
+
   real, intent(in),dimension(ilg) :: t_ref_in !< reference lake surface water temperature \f$[K]\f$
   real, intent(in),dimension(ilg) :: icon_ref !< reference lake ice concentration [0,100] \f$[%]\f$
   real, intent(in),dimension(ilg) :: amsk !< weight applied to lake nudging [0,1] \f$[n/a]\f$
@@ -17,9 +20,6 @@ subroutine cslm_relax(t_ref_in, icon_ref, amsk, flx_skin, &
   real, intent(in),dimension(ilg) :: t0 !< skin layer temperature \f$[K]\f$
   real, intent(in),dimension(ilg) :: lkiceh !< average lake ice thickness over whole lake \f$[m]\f$
   real, intent(in),dimension(ilg) :: dmix_in !< depth of mixed layer depth \f$[m]\f$
-
-  integer, intent(in) :: ilg !< dimension of row arrays \f$[n/a]\f$
-  integer, intent(in) :: il1,il2 !< start end indices of gathered arrays \f$[n/a]\f$
 
 
 ! internal arrays

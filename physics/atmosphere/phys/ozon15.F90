@@ -14,13 +14,7 @@ subroutine ozon15(oz, o3top, ozzxj, pressg, shtj1, shj, &
   use phys_consts, only: mma_g
 
   implicit none
-  !
-  !     * output array...
-
-  real, intent(out) , dimension(ilg,ilev) :: oz !< Variable description\f$[units]\f$
-  real, intent(out) , dimension(ilg) :: o3top !< Variable description\f$[units]\f$
   !     * input
-
   integer, intent(in) :: levoz   !< Number of vertical layers for ozone input data (other than chemistry) \f$[unitless]\f$
   integer, intent(in) :: ilev   !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
@@ -31,6 +25,10 @@ subroutine ozon15(oz, o3top, ozzxj, pressg, shtj1, shj, &
   real, intent(in) , dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
   real, intent(in) , dimension(ilg) :: shtj1   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
   real, intent(in) :: shj(ilg,ilev)   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
+  !
+  !     * output array...
+  real, intent(out) , dimension(ilg,ilev) :: oz !< Variable description\f$[units]\f$
+  real, intent(out) , dimension(ilg) :: o3top !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

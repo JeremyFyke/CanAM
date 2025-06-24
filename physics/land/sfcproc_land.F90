@@ -330,7 +330,6 @@
                     !
                     ! For gas-phase chemistry, if needed:
                     vddprox, vdsfrox, phys_options%gas_chem)
-		    
   end if
   
   ! Save isndrot and igdrrot indices

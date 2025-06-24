@@ -16,7 +16,7 @@ subroutine ctm2sec(cyear,cday,csec,sec)
   real, intent(in)    :: cyear !<
   real, intent(in)    :: cday !<
   real, intent(in)    :: csec !<
-  real*8, intent(out) :: sec !<
+  real(kind=8), intent(out) :: sec !<
 
   ! * Add the following temporary variables to "intent" specifications in timeck
   real :: cyear_tmp, cday_tmp, csec_tmp

@@ -33,7 +33,7 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
   
   ! parameters:
   integer, parameter :: imax = 12000 ! 12 km max plume height, which is 2km higher than that in CFFEPS
-  real, parameter    :: Ld = -0.0098	! dry adiabatic lapse rate of 9.8 degrees per km (negative with height) \f$[degrees/m]\f$
+  real, parameter    :: Ld = -0.0098 ! dry adiabatic lapse rate of 9.8 degrees per km (negative with height) \f$[degrees/m]\f$
     
   ! internal work variables
   real :: dz
@@ -85,8 +85,8 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
  do i = il1,il2
 
    ! * initial calculations * 
-   ps = pressg(i) * 100.	! convert mb to pa
-   area=fabrow(i)*1000.*1000.	! burned area, converted from km^2 to m^2 for calculations
+   ps = pressg(i) * 100.      ! convert mb to pa
+   area=fabrow(i)*1000.*1000. ! burned area, converted from km^2 to m^2 for calculations
 
    ! determine the vertical layers corresponding to 850, 700, 500, and 200 hPa (for Le calculations)
    do l = 1,ilev
@@ -100,11 +100,11 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
    do l = 1,ilev
       ref4 = l
       if (ph(i,l) >= 500.) exit
-   end do	
+   end do
    do l = 1,ilev
       ref5 = l
       if (ph(i,l) >= 200.) exit
-   end do	
+   end do
       
    do l=1,ilev
      ! air density, rho, in kg/m^3

@@ -7,7 +7,7 @@ subroutine dustemibulk(xemis, esdrow, esdarow, esdcrow, esdxrow, dmskrow, xtradu
                        ustarbs, zspdsbs, flndrow, bsfrac, gtrow, smfrac, fnrol,     &
                        suz0row, spotrow, st01row, st02row, st03row, st04row,        &
                        st06row, st13row, st14row, st15row, st16row, st17row,        &
-                       pressg, dshj, ilg, il1, il2, ilev, ntrac, ztmst, idua, iduc)
+                       fact3d, ilg, il1, il2, ilev, ntrac, idua, iduc)
   !
   !     * this routine calculates the surface dust emission flux
   !     * in accumulation and coarse modes
@@ -16,7 +16,6 @@ subroutine dustemibulk(xemis, esdrow, esdarow, esdcrow, esdxrow, dmskrow, xtradu
                      imin_fine, imax_fine, &
                      imin_coarse, imax_coarse
                      
-  use sdphys, only : grav
   !
   implicit none
   !
@@ -28,7 +27,6 @@ subroutine dustemibulk(xemis, esdrow, esdarow, esdcrow, esdxrow, dmskrow, xtradu
   integer, intent(in) :: iduc
   integer, intent(in) :: ntrac
   logical, intent(in) :: xtradust
-  real,    intent(in) :: ztmst
   !
   !      * i/o fields.
   !
@@ -40,8 +38,7 @@ subroutine dustemibulk(xemis, esdrow, esdarow, esdcrow, esdxrow, dmskrow, xtradu
   real, intent(in), dimension(ilg) :: smfrac  !< soil moisture [???]
   real, intent(in), dimension(ilg) :: fnrol   !< snow cover [???]
   !   
-  real, intent(in), dimension(ilg)      :: pressg !< 
-  real, intent(in), dimension(ilg,ilev) :: dshj !< 
+  real, intent(in), dimension(ilg,ilev) :: fact3d   ! scale factor to convert units
   ! 
   real, intent(in), dimension(ilg) :: suz0row !< climatological surface roughness length [cm]
   real, intent(in), dimension(ilg) :: spotrow !< fraction of paleo lake bed soils in gridcell [dimensionless] 
@@ -72,7 +69,6 @@ subroutine dustemibulk(xemis, esdrow, esdarow, esdcrow, esdxrow, dmskrow, xtradu
   real, dimension(ilg) :: flux_xi !< ultracoarse mode dust flux [kg/m2/s]
   !
   integer :: il
-  real :: fac
 
   real :: num_samples
   !
@@ -119,10 +115,8 @@ subroutine dustemibulk(xemis, esdrow, esdarow, esdcrow, esdxrow, dmskrow, xtradu
   do il = il1, il2
     ! 
     ! update xemis (converting from flux to change in mixing ratio)
-    ! we are in SI units now so grav can be used as-is.
-    fac = ztmst * grav / (dshj(il,ilev) * pressg(il))
-    xemis(il,ilev,idua) = xemis(il,ilev,idua) + flux_ai(il) * fac
-    xemis(il,ilev,iduc) = xemis(il,ilev,iduc) + flux_ci(il) * fac
+    xemis(il,ilev,idua) = xemis(il,ilev,idua) + flux_ai(il) * fact3d(il,ilev)
+    xemis(il,ilev,iduc) = xemis(il,ilev,iduc) + flux_ci(il) * fact3d(il,ilev)
     !
     ! save diagnostic fluxes
     if (xtradust) then

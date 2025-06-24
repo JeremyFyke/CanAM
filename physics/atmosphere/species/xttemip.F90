@@ -4,16 +4,14 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine xttemip(pa,xemis,                    &
-                   dbcem1,dbcem2,dbcem3,dbcem4, &
-                   docem1,docem2,docem3,docem4, &
-                   dsuem1,dsuem2,dsuem3,dsuem4, &
-                   zair,levair,levwf,           &
-                   pressg,dshj,zf,zfs,ztmst,    &
-                   throw, zh, ph, shj,          &
-                   il1,il2,ilg,ilev,ntrac)
+subroutine xttemip(pa, xemis,                      &
+                   dbcem1, dbcem2, dbcem3, dbcem4, &
+                   docem1, docem2, docem3, docem4, &
+                   dsuem1, dsuem2, dsuem3, dsuem4, &
+                   zair, levair, levwf, zf,        &
+                   zfs, ztmst, throw, zh, fact3d,  &
+                   il1, il2, ilg, ilev, ntrac)
   !
-  use phys_consts,      only : grav
   use tracers_info_mod, only: iso2
   use agcm_types_mod,   only: phys_arrays_type, phys_options
   use sdemi,            only: sue1, sue2, sue3, sue4
@@ -30,31 +28,28 @@ subroutine xttemip(pa,xemis,                    &
   integer, intent(in) :: levwf    !< Number of vertical layers for wildfire emissions input data \f$[unitless]\f$
   !
   real, intent(in), dimension(levair) :: zair     !< Reference heights for aircraft emissions \f$[m]\f$
-  real, intent(in), dimension(ilg) :: pressg      !< Surface pressure \f$[Pa]\f$
   real, intent(in) :: ztmst
   !
   type(phys_arrays_type), intent(inout) :: pa
   !
   real, intent(in), dimension(ilg,ilev)    :: throw !< Physics internal field for temperature \f$[K]\f$
-  real, intent(in), dimension(ilg,ilev)    :: dshj  !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
-  real, intent(in), dimension(ilg,ilev)    :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
-  real, intent(in), dimension(ilg,ilev)    :: ph    !< pressure \f$[hPa]\f$
+  real, intent(in), dimension(ilg,ilev)    :: fact3d   ! scale factor to convert units
   real, intent(in), dimension(ilg,ilev)    :: zh    !< height above ground \f$[m]\f$
   real, intent(in), dimension(ilg,ilev)    :: zf    !< Variable description\f$[units]\f$
   real, intent(in),  dimension(ilg,ilev+1) :: zfs   !< Variable description\f$[units]\f$
   !
-  real, intent(out), dimension(ilg,ilev) :: dbcem1 !< BC emissions from biomass burning \f$[kg/kg/sec]\f$
-  real, intent(out), dimension(ilg,ilev) :: dbcem2 !< BC emissions from fossil fuels \f$[kg/kg/sec]\f$
-  real, intent(out), dimension(ilg,ilev) :: dbcem3 !< BC emissions from aviation \f$[kg/kg/sec]\f$
-  real, intent(out), dimension(ilg,ilev) :: dbcem4 !< BC emissions from shipping \f$[kg/kg/sec]\f$
-  real, intent(out), dimension(ilg,ilev) :: docem1 !< OC emissions from biomass burning \f$[kg/kg/sec]\f$
-  real, intent(out), dimension(ilg,ilev) :: docem2 !< OC emissions from fossil fuels \f$[kg/kg/sec]\f$
-  real, intent(out), dimension(ilg,ilev) :: docem3 !< OC emissions from aviation \f$[kg/kg/sec]\f$
-  real, intent(out), dimension(ilg,ilev) :: docem4 !< OC emissions from shipping \f$[kg/kg/sec]\f$
-  real, intent(out), dimension(ilg,ilev) :: dsuem1 !< Ammonium sulphate emissions from biomass burning \f$[kg/kg/sec]\f$
-  real, intent(out), dimension(ilg,ilev) :: dsuem2 !< Ammonium sulphate emissions from fossil fuels \f$[kg/kg/sec]\f$
-  real, intent(out), dimension(ilg,ilev) :: dsuem3 !< Ammonium sulphate emissions from aviation \f$[kg/kg/sec]\f$
-  real, intent(out), dimension(ilg,ilev) :: dsuem4 !< Ammonium sulphate emissions from shipping \f$[kg/kg/sec]\f$
+  real, intent(inout), dimension(ilg,ilev) :: dbcem1 !< BC emissions from biomass burning \f$[kg/kg/sec]\f$
+  real, intent(inout), dimension(ilg,ilev) :: dbcem2 !< BC emissions from fossil fuels \f$[kg/kg/sec]\f$
+  real, intent(inout), dimension(ilg,ilev) :: dbcem3 !< BC emissions from aviation \f$[kg/kg/sec]\f$
+  real, intent(inout), dimension(ilg,ilev) :: dbcem4 !< BC emissions from shipping \f$[kg/kg/sec]\f$
+  real, intent(inout), dimension(ilg,ilev) :: docem1 !< OC emissions from biomass burning \f$[kg/kg/sec]\f$
+  real, intent(inout), dimension(ilg,ilev) :: docem2 !< OC emissions from fossil fuels \f$[kg/kg/sec]\f$
+  real, intent(inout), dimension(ilg,ilev) :: docem3 !< OC emissions from aviation \f$[kg/kg/sec]\f$
+  real, intent(inout), dimension(ilg,ilev) :: docem4 !< OC emissions from shipping \f$[kg/kg/sec]\f$
+  real, intent(inout), dimension(ilg,ilev) :: dsuem1 !< Ammonium sulphate emissions from biomass burning \f$[kg/kg/sec]\f$
+  real, intent(inout), dimension(ilg,ilev) :: dsuem2 !< Ammonium sulphate emissions from fossil fuels \f$[kg/kg/sec]\f$
+  real, intent(inout), dimension(ilg,ilev) :: dsuem3 !< Ammonium sulphate emissions from aviation \f$[kg/kg/sec]\f$
+  real, intent(inout), dimension(ilg,ilev) :: dsuem4 !< Ammonium sulphate emissions from shipping \f$[kg/kg/sec]\f$
   real, intent(out), dimension(ilg,ilev,ntrac) :: xemis !< Emissions (will only hold gas-phase SO2) \f$[units]\f$
   !
   !==================================================================
@@ -94,7 +89,6 @@ subroutine xttemip(pa,xemis,                    &
   real, dimension(ilg) :: tmpemibc  !< temporary array for BC emissions
   real, dimension(ilg) :: tmpemioc  !< temporary array for OC emissions
   real, dimension(ilg) :: tmpemiso2 !< temporary array for SO2 emissions
-  real, dimension(ilg,ilev)  :: fact3d   ! scale factor to convert units
   !
   !-------------------------------------------------------------------
   !     * check dimensions.
@@ -102,27 +96,6 @@ subroutine xttemip(pa,xemis,                    &
   if (levwf  /= 6) call xit("xttemi", - 1)
   if (levair /= 25) call xit("xttemi", - 2)
   !
-  ! scale factor to convert units
-  do l = 1,ilev
-     do il = il1,il2
-        fact3d(il, l) = ztmst * grav/(dshj(il,l) * pressg(il))
-     end do
-  end do
-  !-------------------------------------------------------------------
-  !     * initialize emission fields.
-  !
-  dbcem1(il1:il2,:) = 0.
-  dbcem2(il1:il2,:) = 0.
-  dbcem3(il1:il2,:) = 0.
-  dbcem4(il1:il2,:) = 0.
-  docem1(il1:il2,:) = 0.
-  docem2(il1:il2,:) = 0.
-  docem3(il1:il2,:) = 0.
-  docem4(il1:il2,:) = 0.
-  dsuem1(il1:il2,:) = 0.
-  dsuem2(il1:il2,:) = 0.
-  dsuem3(il1:il2,:) = 0.
-  dsuem4(il1:il2,:) = 0.
   !-------------------------------------------------------------------
   !     * primary particle emission efficiencies
   !

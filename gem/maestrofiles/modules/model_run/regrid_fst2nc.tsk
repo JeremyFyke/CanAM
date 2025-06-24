@@ -23,9 +23,6 @@ mkdir -p ${DATAPATH}
 # Create an empty database (at $DATAPATH_DB), if one does not yet exist
 if [ ! -e ${DATAPATH_DB} ] ; then fdb empty ; fi
 
-#number of days before the begining of the month
-nmd=(1 32 60 91 121 152 182 213 244 274 305 335 366)
-
 # Number of threads available for this task
 numcpus=${OMP_NUM_THREADS:-1}
 

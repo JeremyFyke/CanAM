@@ -5,8 +5,7 @@
 !   
 
 subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
-                       il1,il2,ilg,ilev,ntrac,zfire,pltop,zh,ph,shj, &
-                       ztmst)
+                       il1,il2,ilg,ilev,ntrac,zfire,pltop,zh,ph,shj)
   
   use agcm_types_mod,   only: phys_options
   use tracers_info_mod, only: ibco
@@ -19,7 +18,6 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
   integer, intent(in) :: il2    !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilev   !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: ilg    !< Total number of atmospheric columns \f$[unitless]\f$
-  real, intent(in)    :: ztmst  !< advection time step \f$[seconds]\f$ 
   real, intent(in), dimension(ilg,ntrac) :: x2demisf !< 2D wildfire emissions \f$[kg/m^2/s]\f$
   real, intent(in), dimension(ilg,ilev)  :: shj    !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev)  :: throw    !< Physics internal field for temperature \f$[K]\f$

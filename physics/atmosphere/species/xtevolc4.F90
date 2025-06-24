@@ -3,11 +3,10 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine xtevolc4(xemis, pressg, dshj, zf, &
+subroutine xtevolc4(xemis, fact3d, zf, &
                     escvrow, ehcvrow, esevrow, ehevrow, esvcrow, &
                     esverow, dsu, iso2, lsvchem, lpam, &
                     ilg, il1, il2, ilev, ntrac, ztmst)
-  use phys_consts, only : grav
   implicit none
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
@@ -22,8 +21,7 @@ subroutine xtevolc4(xemis, pressg, dshj, zf, &
   !     * i/o fields.
   !
   real, intent(inout), dimension(ilg,ilev,ntrac) :: xemis !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
-  real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
+  real, intent(in), dimension(ilg,ilev)   :: fact3d   ! scale factor to convert units
   real, intent(in), dimension(ilg,ilev)  :: zf !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: dsu !< Variable description\f$[units]\f$
   !
@@ -41,11 +39,10 @@ subroutine xtevolc4(xemis, pressg, dshj, zf, &
   real :: elev
   real :: eucv
   real :: euev
-  real :: fact
   integer :: il
   integer :: jt
   integer :: l
-  real :: wgt
+  real, dimension(ilg,ilev) :: wgt
   integer, dimension(ilg) :: lso2
   integer, dimension(ilg) :: hso2
   !==================================================================
@@ -82,33 +79,45 @@ subroutine xtevolc4(xemis, pressg, dshj, zf, &
   end do ! loop 205
   !
   jt = iso2
+  wgt(:, :) = 0.0
   do l = 1,ilev
     do il = il1,il2
       if (escvrow(il) > 0.) then
         elcv = 0.67 * ehcvrow(il)
         eucv = 1.00 * ehcvrow(il)
-        fact = ztmst * grav/(dshj(il,l) * pressg(il))
         if (l == hso2(il) .and. l == lso2(il)) then
-          wgt = 1.
+          wgt(il,l) = 1.
         else if (l == hso2(il)) then
-          wgt = (eucv - zf(il,l))/(eucv - elcv)
+          wgt(il,l) = (eucv - zf(il,l))/(eucv - elcv)
         else if (l > hso2(il) .and. l < lso2(il)) then
-          wgt = (zf(il,l - 1) - zf(il,l))/(eucv - elcv)
+          wgt(il,l) = (zf(il,l - 1) - zf(il,l))/(eucv - elcv)
         else if (l == lso2(il)) then
-          wgt = (zf(il,l - 1) - elcv)/(eucv - elcv)
+          wgt(il,l) = (zf(il,l - 1) - elcv)/(eucv - elcv)
         else
-          wgt = 0.
+          wgt (il,l)= 0.
         end if
-        xemis(il,l,jt) = xemis(il,l,jt) + wgt * escvrow(il) * fact &
+        xemis(il,l,jt) = xemis(il,l,jt) + wgt(il,l) * escvrow(il) * fact3d(il, l) &
                          * 32.064/64.059 * (1. - psueft)
-        if (lpam) dsu(il,l) = dsu(il,l) &
-            + wgt * escvrow(il) * fact * wrat * psueft/ztmst
-        if (lsvchem) then
-          esvcrow(il) = wgt * escvrow(il) * 32.064/64.059
-        end if
       end if
     end do
   end do ! loop 220
+
+  if (lpam) then
+     do l = 1, ilev
+        do il = il1, il2
+           dsu(il,l) = dsu(il,l) + &
+                       wgt(il,l) * escvrow(il) * fact3d(il, l) * wrat * psueft/ztmst
+        end do
+     end do
+  end if
+
+  if (lsvchem) then
+     do l = 1, ilev
+        do il = il1, il2
+           esvcrow(il) = wgt(il,l) * escvrow(il) * 32.064/64.059
+        end do
+     end do
+  end if
   !
   !     * esev: eruptive volcanic emissions
   !     * note ! these are only done if the local switch "volcexp" is .true.
@@ -126,33 +135,45 @@ subroutine xtevolc4(xemis, pressg, dshj, zf, &
       end do
     end do ! loop 305
     !
+    wgt(:, :) = 0.0
     do l = 1,ilev
       do il = il1,il2
         if (esevrow(il) > 0.) then
           elev = ehevrow(il) + 500.
           euev = ehevrow(il) + 1500.
-          fact = ztmst * grav/(dshj(il,l) * pressg(il))
           if (l == hso2(il) .and. l == lso2(il)) then
-            wgt = 1.
+            wgt(il,l) = 1.
           else if (l == hso2(il)) then
-            wgt = (euev - zf(il,l))/(euev - elev)
+            wgt(il,l) = (euev - zf(il,l))/(euev - elev)
           else if (l > hso2(il) .and. l < lso2(il)) then
-            wgt = (zf(il,l - 1) - zf(il,l))/(euev - elev)
+            wgt(il,l) = (zf(il,l - 1) - zf(il,l))/(euev - elev)
           else if (l == lso2(il)) then
-            wgt = (zf(il,l - 1) - elev)/(euev - elev)
+            wgt(il,l) = (zf(il,l - 1) - elev)/(euev - elev)
           else
-            wgt = 0.
+            wgt(il,l) = 0.
           end if
-          xemis(il,l,jt) = xemis(il,l,jt) + wgt * esevrow(il) * fact &
+          xemis(il,l,jt) = xemis(il,l,jt) + wgt(il,l) * esevrow(il) * fact3d(il, l) &
                            * 32.064/64.059 * (1. - psueft)
-          if (lpam) dsu(il,l) = dsu(il,l) &
-              + wgt * esevrow(il) * fact * wrat * psueft/ztmst
-          if (lsvchem) then
-            esverow(il) = wgt * esevrow(il) * 32.064/64.059
-          end if
         end if
       end do
     end do ! loop 320
+
+    if (lpam) then
+       do l = 1, ilev
+          do il = il1, il2
+             dsu(il,l) = dsu(il,l) + &
+                         wgt(il,l) * esevrow(il) * fact3d(il, l) * wrat * psueft/ztmst
+          end do
+       end do
+    end if
+
+    if (lsvchem) then
+       do l = 1, ilev
+          do il = il1, il2
+             esverow(il) = wgt(il,l) * esevrow(il) * 32.064/64.059
+          end do
+       end do
+    end if
   end if
   !
   return

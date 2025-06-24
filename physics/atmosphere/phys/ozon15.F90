@@ -12,7 +12,7 @@ subroutine ozon15(oz, o3top, ozzxj, pressg, shtj1, shj, &
   !
 
   use phys_consts, only: mma_g
-
+  use phys_parm_defs, only : pp_moon_layer_O3_fac
   implicit none
   !     * input
   integer, intent(in) :: levoz   !< Number of vertical layers for ozone input data (other than chemistry) \f$[unitless]\f$
@@ -272,7 +272,7 @@ subroutine ozon15(oz, o3top, ozzxj, pressg, shtj1, shj, &
     !       * (new default).
     !
     do i = il1, il2
-      o3top(i) = 0.5*oz(i,1)
+      o3top(i) = pp_moon_layer_O3_fac*oz(i,1)
     end do ! loop 230
 
   end if

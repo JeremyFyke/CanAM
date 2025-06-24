@@ -30,6 +30,12 @@ subroutine lattenu7(tau0, ib, ig, o3, q, co2, ch4, an2o, dp, &
                     cl6h2o, cl7co2u, cl8h2o, cl9h2o, &
                     cl1co2gh, cl3h2ogh, cl4h2ogh, cl4n2ogh, cl4ch4gh, &
                     cl5o3gh, cl7co2gh, cl8h2ogh, cl9h2ogh
+  
+  use phys_parm_defs, only : pp_moon_layer_CO2_fac, &
+                             pp_moon_layer_CH4_fac, &
+                             pp_moon_layer_Q_fac, &
+                             pp_moon_layer_N2O_fac
+
   implicit none
   !
   integer, intent(in) :: ib
@@ -73,69 +79,69 @@ subroutine lattenu7(tau0, ib, ig, o3, q, co2, ch4, an2o, dp, &
   if (.not. gh) then
     if (ib == 1) then
       coeff => cl1co2
-      mmr = co2(:, 1)
+      mmr = pp_moon_layer_CO2_fac*co2(:, 1)
   !
     else if (ib == 2) then
       coeff => cl2h2o(:, :, ig)
-      mmr = q(:, 1)
+      mmr = pp_moon_layer_Q_fac*q(:, 1)
   !
     else if (ib == 3) then
       coeff => cl3h2o(:, :, ig)
-      mmr = q(:, 1)
+      mmr = pp_moon_layer_Q_fac*q(:, 1)
   !
     else if (ib == 4) then
       if (ig <= 3) then
         coeff => cl4h2o(:, :, ig)
-        mmr = q(:, 1)
+        mmr = pp_moon_layer_Q_fac*q(:, 1)
       else if (ig == 4) then
         coeff => cl4n2o(:, :, ig)
-        mmr = 0.5*an2o(:, 1)
+        mmr = pp_moon_layer_N2O_fac*an2o(:, 1)
       else if (ig == 5) then
         coeff => cl4ch4(:, :, ig)
-        mmr = 0.7*ch4(:, 1)
+        mmr = pp_moon_layer_CH4_fac*ch4(:, 1)
       endif
   !
     else if (ib == 5) then
       coeff => cl5h2o(:, :, ig)
-      mmr = q(:, 1)
+      mmr = pp_moon_layer_Q_fac*q(:, 1)
   !
     else if (ib == 6) then
       coeff => cl6h2o(:, :, ig)
-      mmr = q(:, 1)
+      mmr = pp_moon_layer_Q_fac*q(:, 1)
   !
     else if (ib == 7) then
       coeff => cl7co2u(:, :, ig)
-      mmr = 1.3 * co2(:, 1)
+      mmr = pp_moon_layer_CO2_fac * 1.3 * co2(:, 1)
   !
     else if (ib == 8) then
       coeff => cl8h2o(:, :, ig)
-      mmr = q(:, 1)
+      mmr = pp_moon_layer_Q_fac*q(:, 1)
   !
     else if (ib == 9) then
       coeff => cl9h2o(:, :, ig)
-      mmr = q(:, 1)
+      mmr = pp_moon_layer_Q_fac*q(:, 1)
   !
     end if
   else if (gh) then
 
     if (ib == 1) then
       coeff => cl1co2gh(:, :, ig)
-      mmr = co2(:, 1)
+      mmr = pp_moon_layer_CO2_fac*co2(:, 1)
   !
     else if (ib == 3) then
       coeff => cl3h2ogh
-      mmr = q(:, 1)
+      mmr = pp_moon_layer_Q_fac*q(:, 1)
   !
     else if (ib == 4) then
       if (ig <= 2) then
         coeff => cl4h2ogh(:, :, ig)
-        mmr = q(:, 1)
+        mmr = pp_moon_layer_Q_fac*q(:, 1)
       else if (ig <= 3) then
         coeff => cl4n2ogh(:, :, ig)
-        mmr = 0.5*an2o(:, 1)
+        mmr = pp_moon_layer_N2O_fac*an2o(:, 1)
       else if (ig <= 4) then
         coeff => cl4ch4gh(:, :, ig)
-        mmr = 0.7*ch4(:, 1)
+        mmr = pp_moon_layer_CH4_fac*ch4(:, 1)
       endif
   !
     else if (ib == 5) then
@@ -144,15 +150,15 @@ subroutine lattenu7(tau0, ib, ig, o3, q, co2, ch4, an2o, dp, &
   !
     else if (ib == 7) then
       coeff => cl7co2gh(:, :, ig)
-      mmr = 1.3 * co2(:, 1)
+      mmr = pp_moon_layer_CO2_fac * 1.3 * co2(:, 1)
   !
     else if (ib == 8) then
       coeff => cl8h2ogh(:, :, ig)
-      mmr = q(:, 1)
+      mmr = pp_moon_layer_Q_fac*q(:, 1)
   !
     else if (ib == 9) then
       coeff => cl9h2ogh(:, :, ig)
-      mmr = q(:, 1)
+      mmr = pp_moon_layer_Q_fac*q(:, 1)
   !
     endif
   endif

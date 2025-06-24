@@ -115,7 +115,12 @@ namelist /phys_parm/ pp_solar_const,       &
                      pp_mam_damp_gw_time,  &
                      pp_vtau_background,   &
                      pp_ext_sa_background, &
-                     pp_e_folding_strat_aerosol
+                     pp_e_folding_strat_aerosol, &
+                     pp_moon_layer_CO2_fac, &
+                     pp_moon_layer_N2O_fac, &
+                     pp_moon_layer_CH4_fac, &
+                     pp_moon_layer_O3_fac, &
+                     pp_moon_layer_Q_fac
 
 namelist /adjustable_parm/ ap_uicefac,              &
                            ap_facaut,               &

@@ -11,11 +11,11 @@ public :: physici
 
 contains
 
-subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,    &
-                   qorow, xorow, qtg, ttg, xtg, utg, vtg,   &
-                   sgj, shj, sgbj, shtj, dsgj, dshj,        &
-                   radj, arearow, dlonrow, dtadv,           &
-                   lev, il1, il2, ilgp, phys_arrays,        &
+subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
+                   qorow, xorow, qtg, ttg, xtg, utg, vtg, &
+                   sgj, shj, sgbj, shtj, dsgj, dshj,      &
+                   radj, arearow, dlonrow, dtadv,         &
+                   lev, il1, il2, ilgp, phys_arrays,      &
                    ! These are non-zero when gas-chem runs in MAM config
                    ihymrg, ihyfrc)
   !
@@ -1055,6 +1055,8 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,    &
      xrow(1:ilg,1:ilev,ico2) = rmco2
   end if
 !
+! =============================================================================
+!
   call radiation(phys_arrays, xrow, unotnd, rhc, pressg, shtj, shj, shxkj, dshj, dz,  &
                  tfrow, hrow, qlwc, qiwc, qcwvar, rmixrol, smixrol, rrefrol, srefrol, &
                  zclf, zcdn, sclfrow_pre, scdnrow_pre, slwcrow_pre, bcyload, dlonrow, &
@@ -1095,7 +1097,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,    &
                 dsuem1, dsuem2, dsuem3, dsuem4, ogpp,                           &
                 bsfrac, smfrac, fwatrow, fnrol, zspdso, zspdsbs, zsnm,          &
                 iosic, iowat, irlic, iulak,  radj,  zh, ph,                     &
-                sicn_crt, saverad, isbeg, kount, dtadv, il1, il2, ilg)
+                sicn_crt, saverad, kount, dtadv, il1, il2, ilg)
   !
   !=======================================================================
   !     * vertical diffusion, surface fluxes and screen-level fields.

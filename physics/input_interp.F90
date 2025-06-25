@@ -20,7 +20,7 @@
   use intervals,        only: isbeg
   use tracers_info_mod, only: modl_tracers, itraflx
   use chem_params_mod,  only: levssad, nlvarc, nlso4, nsfcem
-  use em_scenarios_defs, only : ivtau
+  use em_scenarios_defs, only: ivtau
   implicit none
 
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$

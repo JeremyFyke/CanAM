@@ -13,10 +13,10 @@
  subroutine insemip3(pa, xrow, throw, qrow, hrow, pressg, zf, dp, depbrol,           &
                      dshj, shj, shtj1, gtrowl, gtrowbs, ustarbs, snorowl, fcanrow,   &
                      dbcem1, dbcem2, dbcem3, dbcem4, docem1, docem2, docem3, docem4, &
-                     dsuem1, dsuem2, dsuem3, dsuem4, ogpp,                           &
+                     dsuem1, dsuem2, dsuem3, dsuem4, ogpp, fluxdist,                 &
                      bsfrac, smfrac, fwatrow, fnrol, zspdso, zspdsbs, zsnm,          &
                      iosic, iowat, irlic, iulak, radj,   zh, ph,                     &
-                     sicn_crt, saverad, kount, dtadv, il1, il2, ilg)
+                     saverad, kount, dtadv, il1, il2, ilg)
 !
 !     * jul 30, 2018 - m.lazare.     remove non-transient cpp if blocks.
 !     * aug 10, 2017 - m.lazare.     no maskrow passed in call to xtemiss10.
@@ -42,6 +42,7 @@
   use psizes_19,        only: ilev, levair, levwf, ntrac, ican, ntld
   use phys_consts,      only: grav
   use tracers_info_mod, only: modl_tracers, ico2, iso2, ibco, ibcy,  ioco, iocy, co2_xsfxcorr
+  use duparm,           only: nbins
   use intervals,        only: lsbeg
 !
   implicit none
@@ -55,7 +56,6 @@
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
   real, intent(in) :: dtadv  !< advective time step for atmospheric model \f$[seconds]\f$
-  real, intent(in) :: sicn_crt
   real, intent(in), dimension(ilg) :: radj   !< Latitude \f$[radians]\f$
 
   type(phys_arrays_type), intent(inout)      :: pa
@@ -86,6 +86,7 @@
   real, intent(in)   , dimension(ilg)        :: shtj1   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
   real, intent(inout), dimension(ilg)      :: depbrol !<
   real, intent(out)  , dimension(ilg,ilev) :: ogpp !<  secondary organic aerosol precursor gas chemical production or emission rate \f$[kg/kg/sec]\f$
+  real, intent(out)  , dimension(ilg,nbins) :: fluxdist !< size-resolved dust flux \f$[g/cm2/s]\f$
 
   ! PAM emission arrays
   real, intent(out)  , dimension(ilg,ilev) :: dbcem1 !< Black carbon emission rate for open vegetation and biofuel burning \f$[kg/kg/sec]\f$
@@ -306,14 +307,18 @@
 
   gtroww(il1:il2) = pa%gtrot(il1:il2, iowat)
 
-  call xtemiss10(xemis, xrow, esdrox, esdarox, esdcrox, esdxrox, dmskrox,                &
+  call xtemiss10(xemis, xrow, esdrox, esdarox, esdcrox, esdxrox,                         &
                  throw, gtrowbs, gtroww, smfrac, bsfrac, pa%pdsfrow,                     &
                  pa%flndrow, fwatrow, fnrol, ustarbs, zspdso, zspdsbs,                   &
-                 pa%dmsorow, pa%edmsrow, edsorox, edslrox, pa%sicnrow, sicn_crt,         &
+                 pa%dmsorow, pa%edmsrow, edsorox, edslrox, dmskrox,                      &
                  pa%spotrow, pa%st01row, pa%st02row, pa%st03row, pa%st04row, pa%st06row, &
                  pa%st13row, pa%st14row, pa%st15row, pa%st16row, pa%st17row, pa%suz0row, & 
-                 ilg, il1, il2, ilev, ntrac, fact3d, ph,                                 &
+                 ilg, il1, il2, ilev, ntrac, fact3d, ph,  fluxdist,                      &
                  phys_options%pla, phys_diag%xtradust, phys_diag%xtrachem)
+
+  if (phys_diag%xtradust) then
+     pa%dmskrow(il1:il2) = pa%dmskrow(il1:il2) + dmskrox(il1:il2) * saverad
+  end if
 
   if (phys_diag%xtradust .and. (.not. phys_options%pla)) then
      do il = il1, il2
@@ -321,7 +326,6 @@
         pa%esdarow(il) = pa%esdarow(il) + esdarox(il) * saverad
         pa%esdcrow(il) = pa%esdcrow(il) + esdcrox(il) * saverad
         pa%esdxrow(il) = pa%esdxrow(il) + esdxrox(il) * saverad
-        pa%dmskrow(il) = pa%dmskrow(il) + dmskrox(il) * saverad
      end do
   end if
 

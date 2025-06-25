@@ -119,14 +119,8 @@
   real, dimension(ilg) :: esdrox  !< Instantaneous Mineral dust emission (total) \f$[g/s]\f$
   real, dimension(ilg) :: esdarox !< Instantaneous Mineral dust emission (fine) \f$[g/s]\f$
   real, dimension(ilg) :: esdcrox !< Instantaneous Mineral dust emission (coarse) \f$[g/s]\f$
-  real, dimension(ilg) :: fallrox !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: fa10rox !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: fa2rox  !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: fa1rox  !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: duwdrox !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: dustrox !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: duthrox !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: usmkrox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: esdxrox !< Instantaneous Mineral dust emission (ultracoarse, nonadvected) \f$[g/s]\f$
+  real, dimension(ilg) :: dmskrox !< Dust emissions mask (is this gridcell a potential source?) \f$[dimensionless]\f$
 
   real, dimension(ilg,ilev,ntrac) :: xemis !< 3D emissions for each tracer \f$[kgC/m^2/sec]\f$
   real, dimension(ilg,ilev+1)     :: zfs !<
@@ -289,30 +283,25 @@
                ioco, iocy, ilg, il1, il2, ilev, ntrac, dtadv)
 
   gtroww(il1:il2) = pa%gtrot(il1:il2, iowat)
-  call xtemiss10(xemis, xrow, ilg, il1, il2, ilev, ntrac, dtadv, throw, gtrowbs, &
-                 ustarbs, gtroww, pressg, dshj, pa%dmsorow, pa%edmsrow,          &
-                 shj, pa%sicnrow, edsorox, edslrox, zspdso, zspdsbs,             &
-                 pa%flndrow, fwatrow, fnrol, pa%spotrow, pa%st01row,             &
-                 pa%st02row, pa%st03row, pa%st04row, pa%st06row,                 &
-                 pa%st13row, pa%st14row, pa%st15row, pa%st16row,                 &
-                 pa%st17row, pa%suz0row, pa%pdsfrow, phys_diag%xtradust,         &
-                 fallrox, fa10rox, fa2rox, fa1rox, duwdrox, dustrox, duthrox,    &
-                 usmkrox, esdrox, esdarox, esdcrox, bsfrac, smfrac,              &
-                 phys_options%pla, sicn_crt, phys_diag%xtrachem)
+
+
+  call xtemiss10(xemis, xrow, esdrox, esdarox, esdcrox, esdxrox, dmskrox,                &
+                 throw, gtrowbs, gtroww, smfrac, bsfrac, pa%pdsfrow,                     &
+                 pa%flndrow, fwatrow, fnrol, ustarbs, zspdso, zspdsbs,                   &
+                 pa%dmsorow, pa%edmsrow, edsorox, edslrox, pa%sicnrow, sicn_crt,         &
+                 pa%spotrow, pa%st01row, pa%st02row, pa%st03row, pa%st04row, pa%st06row, &
+                 pa%st13row, pa%st14row, pa%st15row, pa%st16row, pa%st17row, pa%suz0row, & 
+                 ilg, il1, il2, ilev, ntrac, dtadv, pressg, dshj, shj,                   &
+                 phys_options%pla, phys_diag%xtradust, phys_diag%xtrachem)
+
 
   if (phys_diag%xtradust .and. (.not. phys_options%pla)) then
      do il = il1, il2
-        pa%fallrow(il) = pa%fallrow(il) + fallrox(il) * saverad
-        pa%fa10row(il) = pa%fa10row(il) + fa10rox(il) * saverad
-        pa%fa2row(il)  = pa%fa2row(il)  + fa2rox(il)  * saverad
-        pa%fa1row(il)  = pa%fa1row(il)  + fa1rox(il)  * saverad
-        pa%duwdrow(il) = pa%duwdrow(il) + duwdrox(il) * saverad
-        pa%dustrow(il) = pa%dustrow(il) + dustrox(il) * saverad
-        pa%duthrow(il) = pa%duthrow(il) + duthrox(il) * saverad
-        pa%usmkrow(il) = pa%usmkrow(il) + usmkrox(il) * saverad
         pa%esdrow(il)  = pa%esdrow(il)  + esdrox(il)  * saverad
         pa%esdarow(il) = pa%esdarow(il) + esdarox(il) * saverad
         pa%esdcrow(il) = pa%esdcrow(il) + esdcrox(il) * saverad
+        pa%esdxrow(il) = pa%esdxrow(il) + esdxrox(il) * saverad
+        pa%dmskrow(il) = pa%dmskrow(il) + dmskrox(il) * saverad
      end do
   end if
 

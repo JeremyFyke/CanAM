@@ -353,12 +353,11 @@
 ../external/PAM/diag/pamdi.F90
 ../external/PAM/diag/sdfilt.F90
 ../external/PAM/diag/vintsd.F90
-../external/PAM/dust/dplaout.F90
-../external/PAM/dust/dufcc.F90
 ../external/PAM/dust/duinit.F90
-../external/PAM/dust/duparm1_mod.F90
-../external/PAM/dust/dustem.F90
-../external/PAM/dust/dustp.F90
+../external/PAM/dust/dustemipam.F90
+../external/PAM/dust/dustflux.F90
+../external/PAM/dust/dustflux2pla.F90
+../external/PAM/dust/duparm.F90
 ../external/PAM/emis/priaem.F90
 ../external/PAM/emis/sdemi_mod.F90
 ../external/PAM/emis/sdpemi.F90
@@ -415,7 +414,7 @@
 ../external/PAM/seas/ssfcc.F90
 ../external/PAM/seas/ssgen.F90
 ../external/COSP/cosp5.F
-../physics/atmosphere/species/dustemi3.F90
+../physics/atmosphere/species/dustemibulk.F90
 ../physics/atmosphere/species/drydep6.F90
 ../physics/atmosphere/species/xtewf5.F90
 ../physics/atmosphere/species/xttemip.F90

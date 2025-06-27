@@ -160,9 +160,9 @@
   ! Reset the CO2 surface flux attribute if specified_co2 is set
   if (phys_options%specified_co2) then
      init_agcm_tracers(ico2) % srf = 0
-  else if (phys_options%carbon) then
+  else
      if (init_agcm_tracers(ico2)%srf /= 2) then
-        write(6,*)'TRINFO: modl_tracers(ico2)%srf /= 2 with carbon turned on.'
+        write(6,*)'TRINFO: modl_tracers(ico2)%srf /= 2 without specified_co2 turned on.'
         call xit("TRINFO", -4)
      end if
   end if

@@ -7,7 +7,7 @@
  subroutine init_aerosols(nucoa, nuact, nurad, input_dir, mynode)
    use compar,         only : icfrq, pamfq, kintt
    use compar,         only : kxtra1, kxtra2
-   use duparm1,        only : cuscpla
+   use duparm,         only : cuscpla
    use agcm_types_mod, only : phys_options
    use agcm_types_mod, only : phys_diag
    use phys_parm_defs, only : ap_aero_cuscale

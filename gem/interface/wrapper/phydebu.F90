@@ -22,7 +22,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    use phymem,            only: phymem_alloc
    use agcm_types_mod,    only: phys_diag
    use msizes,            only: im, ntld, ntlk, ntwt, ilev, ilevp1, ilevp2, levs, &
-                                ilg, ilgl, ilgk, ilgw, ilgm, ip0j
+                                ilg, ilgl, ilgk, ilgw, ilgm, ip0j, ptoit
    use psizes_19,         only: ican, ilglc, ilgim
    use canam_phys_fst_io, only: open_phys_inputfiles, close_phys_inputfiles
    use agcm_phys_init_mod, only: agcm_phys_init
@@ -107,7 +107,6 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    character(len=512) :: inputdir
    integer :: tracers_ou
    real    :: pinv
-   real    :: ptoit
    real*8  :: ptoit_8
 
    integer :: ier, ii
@@ -171,13 +170,15 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    ptoit = real(ptoit_8, kind=4)
    !
    ! Open the input file containing the surface albedo forcing fields.
-   call open_phys_inputfiles(inputdir)
+   call open_phys_inputfiles(F_path_S)
    !
    !--------------------------------------------------------------------------
    ! * Define all the time-invariant constants for the physics.
    !
    call agcm_phys_init(mynode, shb, sg, ptoit, lh, inputdir)
    !
+   ! Read needed CO2 fluxes from restart for free CO2 runs
+   call read_co2_flux_restart(mynode)
 
    ! Close the (albedo and 'solvar') input file.
    call close_phys_inputfiles()

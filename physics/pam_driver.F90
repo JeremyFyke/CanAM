@@ -206,16 +206,10 @@
   real, dimension(ilg,isdust) :: dmcorox
   real, dimension(ilg,isdust) :: dnacrox
   real, dimension(ilg,isdust) :: dncorox
-  real, dimension(ilg)        :: duwdrox
-  real, dimension(ilg)        :: dustrox
-  real, dimension(ilg)        :: duthrox
-  real, dimension(ilg)        :: fallrox
-  real, dimension(ilg)        :: fa10rox
-  real, dimension(ilg)        :: fa2rox
-  real, dimension(ilg)        :: fa1rox
-  real, dimension(ilg)        :: usmkrox
+  real, dimension(ilg)        :: dmskrox
   real, dimension(ilg)        :: defarox
   real, dimension(ilg)        :: defcrox
+  real, dimension(ilg)        :: defzrox
   !
   ! pamdiag extrals
   real, dimension(ilg,isdiag) :: sdvlrox
@@ -288,7 +282,7 @@
                pa%pbltrow, smfrac, fcs, fgs, fc, fg, &
                zspd, zspdso, zspdsbs, cdml, cdmnl, ustarbs, &
                pa%flndrow, fwatrow, pa%sicnrow, gtrowbs, fnrol, fcanrow, &
-               pa%spotrow, pa%st02row, pa%st03row, pa%st04row, &
+               pa%spotrow, pa%st01row, pa%st02row, pa%st03row, pa%st04row, &
                pa%st06row, pa%st13row, pa%st14row, pa%st15row, &
                pa%st16row, pa%st17row, pa%suz0row, bsfrac, &
                pa%pdsfrow, atau, zfsh, pressg, &
@@ -306,8 +300,7 @@
                vmdwrox, vsswrox, voadrox, vbcdrox, vasdrox, vmddrox, vssdrox, voagrox, &
                vbcgrox, vasgrox, vmdgrox, vssgrox, vasirox, vas1rox, vas2rox, vas3rox, &
                henrrox, o3frox, h2o2frox, wparrox, vccnrox, vcnerox, dmacrox, dmcorox, &
-               dnacrox, dncorox, duwdrox, dustrox, duthrox, fallrox, fa10rox, fa2rox,  &
-               fa1rox ,usmkrox, defarox, defcrox, &
+               dnacrox, dncorox, dmskrox, defarox, defcrox, defzrox, &
                sicn_crt, phys_diag%xtradust, phys_options%pam_knitrate, leva, ilga, mynode)
 
   if (phys_diag%xtrapla1) then
@@ -402,17 +395,10 @@
      pa%dncorow(il1:il2, :) = pa%dncorow(il1:il2, :) + dncorox(il1:il2, :) * savepam
      pa%defxrow(il1:il2, :) = pa%defxrow(il1:il2, :) + defxrox(il1:il2, :) * savepam
      pa%defnrow(il1:il2, :) = pa%defnrow(il1:il2, :) + defnrox(il1:il2, :) * savepam
-
-     pa%duwdrow(il1:il2)    = pa%duwdrow(il1:il2) + duwdrox(il1:il2) * savepam
-     pa%dustrow(il1:il2)    = pa%dustrow(il1:il2) + dustrox(il1:il2) * savepam
-     pa%duthrow(il1:il2)    = pa%duthrow(il1:il2) + duthrox(il1:il2) * savepam
-     pa%fallrow(il1:il2)    = pa%fallrow(il1:il2) + fallrox(il1:il2) * savepam
-     pa%fa10row(il1:il2)    = pa%fa10row(il1:il2) + fa10rox(il1:il2) * savepam
-     pa%fa2row (il1:il2)    = pa%fa2row (il1:il2) +  fa2rox(il1:il2) * savepam
-     pa%fa1row (il1:il2)    = pa%fa1row (il1:il2) +  fa1rox(il1:il2) * savepam
-     pa%usmkrow(il1:il2)    = pa%usmkrow(il1:il2) + usmkrox(il1:il2) * savepam
+     pa%dmskrow(il1:il2)    = pa%dmskrow(il1:il2) + dmskrox(il1:il2) * savepam
      pa%defarow(il1:il2)    = pa%defarow(il1:il2) + defarox(il1:il2) * savepam
      pa%defcrow(il1:il2)    = pa%defcrow(il1:il2) + defcrox(il1:il2) * savepam
+     pa%defzrow(il1:il2)    = pa%defzrow(il1:il2) + defzrox(il1:il2) * savepam
   end if
 !
 !     * diagnostic calculations for aerosol optical and other

@@ -20,7 +20,6 @@ module agcm_types_mod
    integer :: relax_lake
    integer :: rad_flux_nstrm  !< RT flux approximation type; => 0 (Default) Legacy method; => 2 for 2-stream approximation; => 4 for 4-stream approximation.
    logical :: switch_rt_column_sample !< Switch between how subcolumns are sampled (true = common, false = separate for solar and thermal) \f$[unitless]\f$
-   logical :: carbon
    logical :: envelop
    logical :: mam
    logical :: cslm
@@ -382,7 +381,6 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   integer :: relax_lake = 0
   integer :: rad_flux_nstrm = 4 ! 4-stream flux approximation for radiative scheme. Other options are '0' and '2'
   logical :: switch_rt_column_sample =.true.
-  logical :: carbon = .false.
   logical :: envelop = .true.
   logical :: mam = .false.      ! Use high-top 80-level configuration
   logical :: cslm = .true.
@@ -398,7 +396,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   logical :: co2_1ppy = .false.
   logical :: co2_rev1ppy = .false.
   logical :: isnoalb = .false.
-  logical :: specified_co2 = .false.
+  logical :: specified_co2 = .true.
   logical :: with_solvar = .false.
   logical :: use_mcica = .false.
   logical :: transient_ozone_concentrations = .false.
@@ -441,7 +439,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
                          ! Other option is "AM" (Abraham-McFarlane scheme) or "NIL" (No shallow conv.)
 
   namelist / phys_options / &
-    carbon, ilaun, mam, cslm, transient_aerosol_emissions, emists, explvol, agcm_classic, &
+    ilaun, mam, cslm, transient_aerosol_emissions, emists, explvol, agcm_classic, &
     pla, pam, pam_knitrate, cfc11_effective, isnoalb, co2_mult, co2_1ppy, co2_rev1ppy, &
     with_solvar, use_mcica, transient_ozone_concentrations, salbform1, salbtable, specified_co2, &
     specified_anncycle_co2_lowlev, decoupled_bgc_co2, decoupled_rad_co2, &
@@ -459,10 +457,12 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
     write(6, nml = phys_options)
   end if
 
+  ! Overrides
+  if (specified_anncycle_co2_lowlev) specified_co2 = .false.
+
   self%co2_mult = co2_mult
   self%rad_flux_nstrm = rad_flux_nstrm
   self%switch_rt_column_sample = switch_rt_column_sample
-  self%carbon = carbon
   self%mam = mam
   self%envelop = envelop
   self%ilaun = ilaun

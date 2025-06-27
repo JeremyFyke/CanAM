@@ -53,6 +53,10 @@ module gmm_pw
       real(kind=REAL64), pointer, dimension (:,:)   :: pw_p0_moins_8 => null()
       real(kind=REAL64), pointer, dimension (:,:)   :: pw_p0_plus_8  => null()
 
+      real, pointer, contiguous, dimension (:,:,:) :: nest_biasu  => null()
+      real, pointer, contiguous, dimension (:,:,:) :: nest_biasv  => null()
+      real, pointer, contiguous, dimension (:,:,:) :: nest_biast  => null()
+
       integer, parameter :: MAXNAMELENGTH = 32
 
       character(len=MAXNAMELENGTH), parameter:: gmmk_pw_uu_plus_s = 'PW_UU:P'

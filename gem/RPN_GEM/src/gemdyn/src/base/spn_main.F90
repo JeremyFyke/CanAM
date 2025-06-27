@@ -23,6 +23,9 @@
       use gmm_vt1
       use mem_nest
       use tdpack
+
+      use ldnh
+
       implicit none
 !
 !----------------------------------------------------------------------
@@ -37,9 +40,35 @@
          if (Spn_weight_L) then
             Spn_weight = sqrt((cos(pi_8*(float(Lctl_step)/float(Spn_ws))))**2)**Spn_wt_pwr
          end if
+
+         if ( index( Spn_nudging_S,'t' ) > 0 ) then
+         prof = prof_t
+         Spn_flt = Spn_flt_t
          call spn_apply (tt1, nest_t, l_minx,l_maxx,l_miny,l_maxy, l_nk)
+         endif
+         if ( index( Spn_nudging_S,'u' ) > 0 ) then
+         prof = prof_uv
+         Spn_flt = Spn_flt_uv
          call spn_apply (ut1, nest_u, l_minx,l_maxx,l_miny,l_maxy, l_nk)
+         endif
+         if ( index( Spn_nudging_S,'v' ) > 0 ) then
+         prof = prof_uv
+         Spn_flt = Spn_flt_uv
          call spn_apply (vt1, nest_v, l_minx,l_maxx,l_miny,l_maxy, l_nk)
+         endif
+
+            if ( index( Bcor_cabcor_S,'t' ) > 0 )        &
+                call bias_fld( ldnh_minx,ldnh_maxx,      &
+                ldnh_miny,  ldnh_maxy, G_nk,    't' )
+
+            if ( index( Bcor_cabcor_S,'u' ) > 0 )        &
+                call bias_fld( ldnh_minx,ldnh_maxx,      &
+                ldnh_miny,  ldnh_maxy, G_nk,    'u' )
+
+            if ( index( Bcor_cabcor_S,'v' ) > 0 )        &
+                call bias_fld( ldnh_minx,ldnh_maxx,      &
+                ldnh_miny,  ldnh_maxy, G_nk,    'v' )
+
       
       end if
 

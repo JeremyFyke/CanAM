@@ -9,7 +9,7 @@ subroutine closur10aed(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
                     qhat,shat,dp,qstp,zf,ql,dsubcld,mb,qdb,sdb,dsr, &
                     ug,vg,betau,betad,cape,tl,lcl,lel,jt,mx,j0, &
                     delt,ilev,ilg,il1g,il2g,msg,capelmt,       &
-                    mscb,rs,sdet,sdhat,qdet,qdhat,qld,qicd)
+                    mscb,rs,sdet,qdet,qld,qicd)
 
   use phys_consts, only : grav, rgas, cpres, eps1, t1s, hs, hv
   use phys_parm_defs, only : ap_alf,                &  
@@ -76,9 +76,7 @@ subroutine closur10aed(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
   real, intent(inout)  , dimension(ilg) :: mscb !< 
   real, intent(inout)  , dimension(ilg) :: rs !< 
   real, intent(inout)  , dimension(ilg,ilev) :: sdet  
-  real, intent(inout)  , dimension(ilg,ilev) :: sdhat 
   real, intent(inout)  , dimension(ilg,ilev) :: qdet  
-  real, intent(inout)  , dimension(ilg,ilev) :: qdhat 
   real, intent(inout)  , dimension(ilg,ilev) :: qld   
   real, intent(inout)  , dimension(ilg,ilev) :: qicd 
 

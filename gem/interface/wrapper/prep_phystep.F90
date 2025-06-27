@@ -15,6 +15,7 @@
    use phys_consts,       only: daylnt
    use classicParams,     only: c_switch
    use agcm_phys_init_mod, only: phys_curr_step_init
+   use tracers_info_mod,  only: co2_mmr_lowlev
    use mu_jdate_mod,      only: jdate_to_cmc, jdate_to_print, jdate_day_of_year
    use inputio_mod,       only: inputio_t, inputio_add, inputio_nbvar
    use mpi_info_mod,      only: mynode
@@ -31,7 +32,6 @@
    character(len=15) :: datetime_s  ! Current date.time (YYYYMMDD.HHMMSS)
    character(len=8) :: datetime2_s  ! Current date.time (YYYYMMDDHHMM)
    logical, save:: first_call_L = .true.
-   real :: co2_mmr_lowlev
    real*8, parameter :: hid = 24.0d0
    real*8 :: hours, seconds
    integer :: ii

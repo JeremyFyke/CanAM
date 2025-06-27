@@ -436,15 +436,13 @@ module agcm_phys_init_mod
       call interp_ods_transient (curr_time, kount, mynode)
     endif
     !
-    if (phys_options%carbon) then
-       if (phys_options%specified_anncycle_co2_lowlev) then
-        !--- interpolate intra-annual co2 range to current day and add
-        !--- to current daily ppm value.
-        !--- for ppmv->mmr conversion for co2, 1.5188126 = 44. / 28.97
+    if (phys_options%specified_anncycle_co2_lowlev) then
+     !--- interpolate intra-annual co2 range to current day and add
+     !--- to current daily ppm value.
+     !--- for ppmv->mmr conversion for co2, 1.5188126 = 44. / 28.97
 
-           call interp_specified_anncycle_co2(co2_lowlev_anncycle, day)
-           co2_mmr_lowlev = 1.5188126*(co2_ppm + 1.e-6*co2_lowlev_anncycle)
-       end if
+        call interp_specified_anncycle_co2(co2_lowlev_anncycle, day)
+        co2_mmr_lowlev = 1.5188126*(co2_ppm + 1.e-6*co2_lowlev_anncycle)
     end if
 
     ! Set delt used in CLASSIC routines.

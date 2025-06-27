@@ -21,9 +21,17 @@
   <MODULE name="gem"/>
 
   <TASK name="model_restarts">
-    <SUBMITS sub_name="rpnfstd_2_cccma"/>
+    <SUBMITS sub_name="cabcor"/>
   </TASK>
+  <TASK name="cabcor">
+    <SUBMITS sub_name="rpnfstd_2_cccma"/>
+    <SUBMITS sub_name="regrid_fst2nc"/>
+    <DEPENDS_ON dep_name="./gem" status="end" type="node"/>
+  </TASK>
+
   <TASK name="rpnfstd_2_cccma">
+  </TASK>
+  <TASK name="regrid_fst2nc">
     <DEPENDS_ON dep_name="./gem" status="end" type="node"/>
   </TASK>
 

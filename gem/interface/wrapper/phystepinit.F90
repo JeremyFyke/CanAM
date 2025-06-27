@@ -204,7 +204,7 @@ subroutine phystepinit(phys_arrays, ni, trnch)
         end if
      end if
 
-     if (options%carbon .and. (.not. options%specified_co2)) then
+     if (.not. options%specified_co2) then
         phys_arrays%eco2row(1:ni) = phys_arrays%eco2rol(1:ni)
         ! zero out the ocean CO2 flux, if ocean's biogeochemistry is not enabled
         if (.not. biogeochem_l) phys_arrays%fcoorow = 0.0 

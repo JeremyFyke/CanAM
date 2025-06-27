@@ -64,6 +64,7 @@ if(DEFINED ENV{ORDENV_ARCH})
 endif()
 configure_file(${CMAKE_CURRENT_SOURCE_DIR}/include/cccmaphy_version.in ${CMAKE_CURRENT_SOURCE_DIR}/include/cccmaphy_version.inc @ONLY)
 
+add_subdirectory(utils canam-utils)
 add_subdirectory(../ cccmaphy)
 
 #----- Packaging

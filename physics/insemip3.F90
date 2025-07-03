@@ -145,17 +145,11 @@
   integer :: jk
   integer :: nn
   !
-  real, dimension(levair), target :: zair_old = &
-           [ 610., 1220., 1830., 2440., 3050., 3660., 4270., &
-            4880., 5490., 6100., 6710., 7320., 7930., 8540., &
-            9150., 9760.,10370.,10980.,11590.,12200.,12810., &
-           13420.,14030.,14640.,15250. ]
-  real, dimension(levair), target :: zair_new = &
+  real, dimension(levair) :: zair = &
            [ 1000.,  2000.,  3000.,  4000.,  5000.,  6000.,  7000., &
              8000.,  9000., 10000., 11000., 12000., 13000., 14000., &
             15000., 16000., 17000., 18000., 19000., 20000., 21000., &
             22000., 23000., 24000., 25000.]
-  real, pointer, dimension(:) :: zair
   !
   !=======================================================================
   !     * inject general tracer.
@@ -302,12 +296,6 @@
 !     * anthropogenic and anthropogenically influenced emissions.
 !
   if (phys_options%emists) then
-    !
-    if (phys_options%with_2022_emissions) then
-      zair => zair_new
-    else
-      zair => zair_old
-    end if
     !
     if (phys_options%pla) then
       call xttemip(pa, xemis,                      &

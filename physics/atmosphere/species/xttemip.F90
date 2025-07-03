@@ -238,11 +238,27 @@ subroutine xttemip(pa,xemis,                    &
   !
   
   ! injection height from CFFEPS plume rise algorithm
-  ! cannot currently do this because it expects x2demisf
-  ! which has different dimensions than dXXem1
+  ! plumeheight() expects arrays in a different shape than tmpemi*
+  ! hence the temporary use of x2demisf 
   if (phys_options%cffeps_plume) then
-    write(6, * )'XTTEMIP: CFFEPS plume rise algorithm not implemented yet'
-    call xit("XTTEMIP",-1)
+    x2demisf(:,:) = 0.
+    ! temporarily use ibco, ioco, iso2 to hold emis
+    x2demisf(il1:il2,ibco) = tmpemibc(il1:il2)
+    x2demisf(il1:il2,ioco) = tmpemioc(il1:il2)
+    x2demisf(il1:il2,iso2) = tmpemiso2(il1:il2)
+    ! call plume height algorithm
+    call plumeheight(x2demisf,pa%fienrow,pa%fabrow,throw,pressg, &
+                     il1,il2,ilg,ilev,ntrac,zfire,pltop,zh,ph,shj, &
+                     ztmst)
+    ! distribute emissions at heights calculated in plumeheight()
+    do l = 1,ilev
+      do il = il1,il2
+        dbcem1(il,l) = dbcem1(il,l) + zfire(il,l,ibco) * fact3d(il,l) / ztmst
+        docem1(il,l) = docem1(il,l) + zfire(il,l,ioco) * fact3d(il,l) / ztmst * oc2pom
+        dsuem1(il,l) = dsuem1(il,l) + zfire(il,l,iso2) * fact3d(il,l) / ztmst * psuef1 * wamsul/ws
+        xemis(il,l,iso2) = xemis(il,l,iso2) + zfire(il,l,iso2) * fact3d(il,l) / ztmst * (1.-psuef1)
+      end do
+    end do
   
   ! injection height from FBBC (climatological plume height)
   else 

@@ -4,7 +4,7 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine xttemip(pa,xemis,                    &
+subroutine xttemip(pa,xemis,pltop,              &
                    dbcem1,dbcem2,dbcem3,dbcem4, &
                    docem1,docem2,docem3,docem4, &
                    dsuem1,dsuem2,dsuem3,dsuem4, &
@@ -56,6 +56,7 @@ subroutine xttemip(pa,xemis,                    &
   real, intent(out), dimension(ilg,ilev) :: dsuem3 !< Ammonium sulphate emissions from aviation \f$[kg/kg/sec]\f$
   real, intent(out), dimension(ilg,ilev) :: dsuem4 !< Ammonium sulphate emissions from shipping \f$[kg/kg/sec]\f$
   real, intent(out), dimension(ilg,ilev,ntrac) :: xemis !< Emissions (will only hold gas-phase SO2) \f$[units]\f$
+  real, intent(out), dimension(ilg)            :: pltop !< Fire plume top height from cffeps_plume \f$[m]\f$
   !
   !==================================================================
   ! physical (adjustable) parameters
@@ -263,7 +264,8 @@ subroutine xttemip(pa,xemis,                    &
     end do
   
   ! injection height from FBBC (climatological plume height)
-  else 
+  else
+    pltop(:) = 0. 
     do k = 1,levwf
       ruh = zwf(k)
       if (k == 1) then

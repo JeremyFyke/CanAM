@@ -298,7 +298,7 @@
   if (phys_options%emists) then
     !
     if (phys_options%pla) then
-      call xttemip(pa, xemis,                      &
+      call xttemip(pa, xemis,pltop,                &
                    dbcem1, dbcem2, dbcem3, dbcem4, &
                    docem1, docem2, docem3, docem4, &
                    dsuem1, dsuem2, dsuem3, dsuem4, &
@@ -311,7 +311,6 @@
       docem2(il1:il2,:) = docem2(il1:il2,:) + ogpp(il1:il2,:)*0.5
       ogpp(il1:il2,:) = ogpp(il1:il2,:)*0.5
 
-      pltop(:) = 0.0
     else
 
       call xttemi2(pa, xemis, pressg, dshj, zf, zfs, dtadv, zair, &

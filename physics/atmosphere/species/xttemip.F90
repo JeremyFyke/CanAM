@@ -14,7 +14,7 @@ subroutine xttemip(pa,xemis,                    &
                    il1,il2,ilg,ilev,ntrac)
   !
   use phys_consts,      only : grav
-  use tracers_info_mod, only: iso2
+  use tracers_info_mod, only: ibco, ioco, iso2
   use agcm_types_mod,   only: phys_arrays_type, phys_options
   use sdemi,            only: sue1, sue2, sue3, sue4
 
@@ -95,6 +95,8 @@ subroutine xttemip(pa,xemis,                    &
   real, dimension(ilg) :: tmpemioc  !< temporary array for OC emissions
   real, dimension(ilg) :: tmpemiso2 !< temporary array for SO2 emissions
   real, dimension(ilg,ilev)  :: fact3d   ! scale factor to convert units
+  real, dimension(ilg,ntrac)      :: x2demisf !< only used if cffeps_plume==.true. 
+  real, dimension(ilg,ilev,ntrac) :: zfire    !< only used if cffeps_plume==.true. 
   !
   !-------------------------------------------------------------------
   !     * check dimensions.

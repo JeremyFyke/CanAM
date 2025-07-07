@@ -150,6 +150,9 @@
              8000.,  9000., 10000., 11000., 12000., 13000., 14000., &
             15000., 16000., 17000., 18000., 19000., 20000., 21000., &
             22000., 23000., 24000., 25000.]
+    real, dimension(levwf), parameter :: zwf = &
+           [100., 500., 1000., 2000., 3000., 6000.]
+
   !
   !=======================================================================
   !     * inject general tracer.
@@ -251,7 +254,7 @@
   end do
   zfs(il1:il2,ilev+1)=0.
 !
-!     * save altitude.
+! save altitude.
 !
   pa%altirow(il1:il2, 1) = pa%altirow(il1:il2, 1) + (zfs(il1:il2, 1) + &
                     0.5 * (zfs(il1:il2, 1) - zfs(il1:il2, 2))) * saverad
@@ -297,12 +300,15 @@
 !
   if (phys_options%emists) then
     !
+    ! initialize pltop (only used if cffeps_plume=.true.)
+    pltop(:) = 0.
+    !
     if (phys_options%pla) then
       call xttemip(pa, xemis,pltop,                &
                    dbcem1, dbcem2, dbcem3, dbcem4, &
                    docem1, docem2, docem3, docem4, &
                    dsuem1, dsuem2, dsuem3, dsuem4, &
-                   zair, levair, levwf,            &
+                   zair, zwf, levair, levwf,       &
                    pressg, dshj, zf, zfs, dtadv,   &
                    throw, zh, ph, shj,             &
                    il1, il2, ilg, ilev, ntrac)
@@ -313,8 +319,8 @@
 
     else
 
-      call xttemi2(pa, xemis, pressg, dshj, zf, zfs, dtadv, zair, &
-                   levwf, levair, throw, zh, ph, shj, pltop,      & 
+      call xttemi2(pa, xemis, pltop, pressg, dshj, zf, zfs, dtadv, &
+                   zair, zwf, levair, levwf, throw, zh, ph, shj,   & 
                    il1, il2, ilg, ilev, ntrac)
     end if
     ! save fire plume top output for diagnostics

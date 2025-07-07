@@ -3,8 +3,8 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, zair, &
-                   levwf, levair, throw, zh, ph, shj, pltop,      & 
+subroutine xttemi2(pa, xemis, pltop, pressg, dshj, zf, zfs, dtadv, &
+                   zair, zwf, levair, levwf, throw, zh, ph, shj,   & 
                    il1, il2, ilg, ilev, ntrac)
   use phys_consts, only : grav
   use agcm_types_mod,   only: phys_arrays_type, phys_options
@@ -31,19 +31,10 @@ subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, zair, &
   real, intent(in), dimension(ilg,ilev)   :: zf    !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev+1) :: zfs   !< Variable description\f$[units]\f$
   real, intent(in), dimension(levair) :: zair      !< Reference heights for aircraft emissions \f$[m]\f$
-
+  real, intent(in), dimension(levair) :: zwf       !< Reference heights for wildfire emissions \f$[m]\f$
   !
   real, intent(out), dimension(ilg,ilev,ntrac) :: xemis !< 3D emissions for each tracer \f$[kgC/m^2/sec]\f$
   real, intent(out), dimension(ilg)            :: pltop !< Fire plume top height from cffeps_plume \f$[m]\f$ 
-
-
-  !==================================================================
-  ! physical (adjustable) parameters
-  !
-  !  related to wildfire emission injection height
-  real, dimension(6), parameter :: zwf = [100., 500., 1000., 2000., 3000., 6000.]
-  !
-  !==================================================================
   !
   real :: dul
   real :: dz

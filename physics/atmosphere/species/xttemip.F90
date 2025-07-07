@@ -8,7 +8,7 @@ subroutine xttemip(pa,xemis,pltop,              &
                    dbcem1,dbcem2,dbcem3,dbcem4, &
                    docem1,docem2,docem3,docem4, &
                    dsuem1,dsuem2,dsuem3,dsuem4, &
-                   zair,levair,levwf,           &
+                   zair,zwf,levair,levwf,       &
                    pressg,dshj,zf,zfs,ztmst,    &
                    throw, zh, ph, shj,          &
                    il1,il2,ilg,ilev,ntrac)
@@ -30,6 +30,7 @@ subroutine xttemip(pa,xemis,pltop,              &
   integer, intent(in) :: levwf    !< Number of vertical layers for wildfire emissions input data \f$[unitless]\f$
   !
   real, intent(in), dimension(levair) :: zair     !< Reference heights for aircraft emissions \f$[m]\f$
+  real, intent(in), dimension(levair) :: zwf      !< Reference heights for wildfire emissions \f$[m]\f$
   real, intent(in), dimension(ilg) :: pressg      !< Surface pressure \f$[Pa]\f$
   real, intent(in) :: ztmst
   !
@@ -66,7 +67,6 @@ subroutine xttemip(pa,xemis,pltop,              &
   real, parameter :: wnh3 = 17.030   ! molec wgt of nh3 [kg/mol]
   real, parameter :: wamsul = wh2so4 + 2. * wnh3 ! molec wgt of (nh4)2so4 [kg/mol]
   real, parameter :: oc2pom = 1.4
-  real, dimension(6), parameter :: zwf = [100., 500., 1000., 2000., 3000., 6000.]
   !
   !==================================================================
   !

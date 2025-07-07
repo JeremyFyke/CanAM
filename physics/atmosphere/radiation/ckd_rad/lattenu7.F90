@@ -30,6 +30,9 @@ subroutine lattenu7(tau0, ib, ig, o3, q, co2, ch4, an2o, dp, &
                     cl6h2o, cl7co2u, cl8h2o, cl9h2o, &
                     cl1co2gh, cl3h2ogh, cl4h2ogh, cl4n2ogh, cl4ch4gh, &
                     cl5o3gh, cl7co2gh, cl8h2ogh, cl9h2ogh
+  
+  use phys_consts, only : taug_min
+
   implicit none
   !
   integer, intent(in) :: ib
@@ -161,7 +164,7 @@ subroutine lattenu7(tau0, ib, ig, o3, q, co2, ch4, an2o, dp, &
      dt0 = dt(:, 1)
      call attenue6(tau0, coeff, mmr, dp, dt0, rmu, isl, ntl, il1, il2, ilg)
   else
-     tau0 = 0.0
+     tau0 = taug_min
   end if
   !
   return

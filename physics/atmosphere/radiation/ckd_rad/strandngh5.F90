@@ -37,6 +37,8 @@ subroutine strandngh5 (tran, gwgh, atten, taua, tauoma, taucs, tauomc, &
                     gws2gh, cs2o2gh,  &
                     gws3gh, cs3h2ogh, cs3co2gh, cs3ch4gh, &
                     gws4gh, cs4h2ogh, cs4ch4gh, cs4co2gh
+  use phys_consts, only : taug_min
+
   implicit none
   real, intent(in)    :: cut
   real, intent(inout) :: gwgh
@@ -176,6 +178,12 @@ subroutine strandngh5 (tran, gwgh, atten, taua, tauoma, taucs, tauomc, &
     !
   end if
 
+  ! Ensure that the gas optical thickness is greater or equal to minimum value
+  ! to avoid unphysical negative values.
+  where (taug < taug_min)
+    taug = taug_min
+  end where
+    
   do k = 1, lay
     kp1 = k + 1
     do i = il1, il2

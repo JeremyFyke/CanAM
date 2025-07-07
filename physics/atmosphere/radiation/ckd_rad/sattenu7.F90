@@ -32,6 +32,9 @@ subroutine sattenu7 (attens, ib, ig, rmu, o3, co2, ch4, o2, dp, &
   !----------------------------------------------------------------------
   use ckdsw5, only: ntl, cs1o3, cs1o21, cs2o2, cs3co2u, cs4ch4, &
                     cs1o3gh, cs1o2gh3, cs2o2gh, cs3co2gh, cs4ch4gh, cs4co2gh
+
+  use phys_consts, only : taug_min
+
   implicit none
   !
   integer, intent(in) :: ib
@@ -74,6 +77,7 @@ subroutine sattenu7 (attens, ib, ig, rmu, o3, co2, ch4, o2, dp, &
           dto3      =  dt(i,1) + 23.13
           tau       =  1.02 * ((cs1o3(1,ig) + dto3 * (cs1o3(2,ig) + &
                        dto3 * cs1o3(3,ig))) * o3(i,1) + cs1o21 * o2(i,1)) * dp(i)
+          if (tau < taug_min) tau = taug_min
           attens(i) =  exp( - tau / rmu(i))
         end do ! loop 120
       else
@@ -81,6 +85,7 @@ subroutine sattenu7 (attens, ib, ig, rmu, o3, co2, ch4, o2, dp, &
           dto3      =  dt(i,1) + 23.13
           tau       =  1.02 * (cs1o3(1,ig) + dto3 * (cs1o3(2,ig) + &
                        dto3 * cs1o3(3,ig))) * o3(i,1) * dp(i)
+          if (tau < taug_min) tau = taug_min                       
           attens(i) = exp(- tau / rmu(i))
         end do ! loop 130
       endif
@@ -118,6 +123,7 @@ subroutine sattenu7 (attens, ib, ig, rmu, o3, co2, ch4, o2, dp, &
           dto3      =  dt(i,1) + 23.13
           tau       =  1.02 * ((cs1o3gh(1,ig) + dto3 * (cs1o3gh(2,ig) + &
                        dto3 * cs1o3gh(3,ig))) * o3(i,1) +  cs1o2gh3 * o2(i,1)) * dp(i)
+          if (tau < taug_min) tau = taug_min                       
           attens(i) =  exp( - tau / rmu(i))
         end do ! loop 100
       else
@@ -125,6 +131,7 @@ subroutine sattenu7 (attens, ib, ig, rmu, o3, co2, ch4, o2, dp, &
           dto3      =  dt(i,1) + 23.13
           tau       =  1.02 * (cs1o3gh(1,ig) + dto3 * &
                       (cs1o3gh(2,ig) + dto3 * cs1o3gh(3,ig))) * o3(i,1) * dp(i)
+          if (tau < taug_min) tau = taug_min
           attens(i) =  exp( - tau / rmu(i))
         end do ! loop 110
       endif

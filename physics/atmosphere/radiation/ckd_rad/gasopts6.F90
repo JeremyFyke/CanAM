@@ -38,6 +38,8 @@ subroutine gasopts6 (taug, gw, dp, ib, ig, o3, q, co2, ch4, an2o, o2, inpt,&
                     gws3, cs3h2od, cs3co2u, cs3co2d, cs3cs, cs3cf, cs3ch4, &
                     gws4, cs4h2o, cs4ch4, cs4co2, cs4n2o, cs4cs, cs4cf
 
+  use phys_consts, only : taug_min
+
   implicit none
   real, intent(inout) :: gw
   integer, intent(in) :: ib
@@ -257,14 +259,13 @@ subroutine gasopts6 (taug, gw, dp, ib, ig, o3, q, co2, ch4, an2o, o2, inpt,&
     gw =  gws4(ig)
     !
   end if
-  !
-  ! check to verify that taug is greater than 0.0
 
-  do k = 1, lay
-    do i = il1, il2
-      if (taug(i,k) < r_zero) taug(i,k) = r_zero
-    end do ! i
-  end do ! i
+  !
+  ! Ensure that the gas optical thickness is greater or equal to minimum value
+  ! to avoid unphysical negative values.
+  where (taug < taug_min)
+    taug = taug_min
+  end where
 
   return
 end subroutine gasopts6

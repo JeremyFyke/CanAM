@@ -46,6 +46,8 @@ subroutine attenue6(atten, coef1, s1, dp, dt, rmu, isl, lc, il1, il2, ilg)
   !     the model top level
   !----------------------------------------------------------------------
   !
+  use phys_consts, only : taug_min
+
   implicit none
   !
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
@@ -78,6 +80,7 @@ subroutine attenue6(atten, coef1, s1, dp, dt, rmu, isl, lc, il1, il2, ilg)
         tau= (coef1(1,1) + dt(i) * (coef1(2,1) + dt(i) * &
              (coef1(3,1) + dt(i) * (coef1(4,1) + dt(i) * &
               coef1(5,1)))) ) * s1(i) * dp(i)
+         if (tau < taug_min) tau = taug_min
         !
         atten(i) = exp( - tau / rmu(i))
      end do 
@@ -87,6 +90,7 @@ subroutine attenue6(atten, coef1, s1, dp, dt, rmu, isl, lc, il1, il2, ilg)
         tau= (coef1(1,1) + dt(i) * (coef1(2,1) + dt(i) * &
              (coef1(3,1) + dt(i) * (coef1(4,1) + dt(i) * &
               coef1(5,1)))) ) * s1(i) * dp(i)
+        if (tau < taug_min) tau = taug_min
         !
         atten(i) =  tau 
      end do 

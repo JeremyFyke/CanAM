@@ -177,8 +177,8 @@ subroutine xttemip(pa,xemis,pltop,              &
   !
   !      Category 1, surface
   !          if ctem_fire: 
-  !              only include ABB (anthro burning) here
-  !              will distribute all CTEM/CLASSIC fires in next step
+  !              if cffeps_plume: distribute all CLASSIC fires in next step
+  !              else: include CLASSIC surface fires now
   !          else: 
   !              lltrans sectors ABB + SAV
   !                  ABB = anthro biomass/biofuel burning
@@ -187,9 +187,16 @@ subroutine xttemip(pa,xemis,pltop,              &
   !  combine sectors
   !
   if (phys_options%ctem_fire) then 
-    tmpemibc(il1:il2)  = pa%babbrow(il1:il2)
-    tmpemioc(il1:il2)  = pa%oabbrow(il1:il2)
-    tmpemiso2(il1:il2) = pa%sabbrow(il1:il2) 
+    if (phys_options%cffeps_plume) then
+      ! use cffeps scheme for all fire emissions
+      tmpemibc(il1:il2)  = pa%babbrow(il1:il2)
+      tmpemioc(il1:il2)  = pa%oabbrow(il1:il2)
+      tmpemiso2(il1:il2) = pa%sabbrow(il1:il2)
+    else  ! put classic surface fires into surface layer
+      tmpemibc(il1:il2)  = pa%babbrow(il1:il2) + pa%esbcrow(il1:il2) 
+      tmpemioc(il1:il2)  = pa%oabbrow(il1:il2) + pa%esocrow(il1:il2)
+      tmpemiso2(il1:il2) = pa%sabbrow(il1:il2) + pa%esso2row(il1:il2)
+    end if       
   else 
     tmpemibc(il1:il2)  = pa%babbrow(il1:il2) + pa%bsavrow(il1:il2) 
     tmpemioc(il1:il2)  = pa%oabbrow(il1:il2) + pa%osavrow(il1:il2) 
@@ -209,27 +216,24 @@ subroutine xttemip(pa,xemis,pltop,              &
   !
   !      Category 1, 3D
   !          if ctem_fire: 
-  !              inject all simulated fire emissions in this step
-  !              if cffeps_plume: calculate injection height
-  !              else: use climatological plume height from FBBC
+  !              if cffeps_plume: inject all simulated fire emissions in this step
+  !             else: include CLASSIC 3D fires now
   !          else: 
   !              lltrans sector FIR
   !              FIR = boreal forest, temperate forest, deforestation burning
   !
   !  combine sectors
   !
-  if (phys_options%ctem_fire) then 
-    if (phys_options%agcm_classic) then 
-      ! CLASSIC comes in kgC/m2/sec
+  if (phys_options%ctem_fire .and. phys_options%agcm_classic) then 
+    if (phys_options%cffeps_plume) then
       tmpemibc(il1:il2)  = pa%embcrow(il1:il2)
       tmpemioc(il1:il2)  = pa%emocrow(il1:il2)
       tmpemiso2(il1:il2) = pa%emso2row(il1:il2)
-    else 
-      ! CTEM comes in g/m2/day 
-      tmpemibc(il1:il2)  = pa%embcrow(il1:il2)  / 1000. / 86400.
-      tmpemioc(il1:il2)  = pa%emocrow(il1:il2)  / 1000. / 86400.
-      tmpemiso2(il1:il2) = pa%emso2row(il1:il2) / 1000. / 86400.
-    end if 
+    else
+      tmpemibc(il1:il2)  = (pa%embcrow(il1:il2)-pa%esbcrow(il1:il2))
+      tmpemioc(il1:il2)  = (pa%emocrow(il1:il2)-pa%esocrow(il1:il2))
+      tmpemiso2(il1:il2) = (pa%emso2row(il1:il2)-pa%esso2row(il1:il2))
+    end if     
   else 
     ! prescribed 3D fires from lltrans
     tmpemibc(il1:il2)  = pa%bfirrow(il1:il2)
@@ -265,7 +269,6 @@ subroutine xttemip(pa,xemis,pltop,              &
   
   ! injection height from FBBC (climatological plume height)
   else
-    pltop(:) = 0. 
     do k = 1,levwf
       ruh = zwf(k)
       if (k == 1) then

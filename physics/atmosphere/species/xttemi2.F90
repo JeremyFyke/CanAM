@@ -91,23 +91,19 @@ subroutine xttemi2(pa, xemis, pltop, pressg, dshj, zf, zfs, dtadv, &
   !
   !
   !    * As of Aug 2024 we have the option to use prognostic fire emissions
-  !      from CLASSIC/CTEM and to calculate fire plume height instead of using FBBC.
+  !      from CLASSIC and, optionally, to calculate fire plume height 
+  !      instead of using FBBC.
   !
-  !        * ctem_fire=.true.: use CLASSIC/CTEM fire emissions
+  !        * ctem_fire=.true.: use CLASSIC fire emissions instead of the 
+  !                            prescribed SAV (surface) and FIR (3D) emissions. 
   !
-  !              - do not include surface biomass burning in "SURFACE" emissions
-  !              - replace "3D FIRE" emissions with those from CLASSIC/CTEM, 
-  !                which will include both surface-level and elevated emissions
-  !                (best done with cffeps_plume=.true. so that the suface-level
-  !                emissions actually are emitted at the surface instead of at 
-  !                the climatological plume height indicated by FBBC, but can 
-  !                technically be run with cffeps_plume=.false. if desired)
-  !
-  !        * cffeps_plume=.true.: use CFFEPS plume rise algorithm to calcualte
-  !          injection height, instead of using climatological plume heights from FBBC
-  !
-  !              - only impacts the "3D FIRES" emissions (BFIR, OFIR, SFIR)
-  !              - requires ctem_fire=.true.
+  !            * cffeps_plume=.false.: inject CLASSIC's surface fire emissions
+  !                                    in the first model level and CLASSIC's 
+  !                                    3D emissions according to FBBC
+  !            
+  !            * cffeps_plume=.true.: inject CLASSIC's total fire emissions
+  !                                   at plume heights calculated using the 
+  !                                   CFFEPS algorithm (no surface injections)
   !
   !==================================================================
 
@@ -132,11 +128,14 @@ subroutine xttemi2(pa, xemis, pltop, pressg, dshj, zf, zfs, dtadv, &
  !---------------------------------------------------------------------
  !
  !     * surface emissions
- !      = sectors ABB + SFF + SHI + SAV
+ !      = sectors ABB + SFF + SHI (+ SAV)
  !     (contains a mix of anthro and biomass burning sources)
  !
- !     If using fire emissions from CLASSIC/CTEM, do not include
- !     the surface burning component SAV
+ !     If using prescribed fire emissions, include the SAV sector.
+ !     If using fire emissions from CLASSIC:
+ !       - if using prescribed plume height, inject prognostic surface fire emis
+ !       - if using CFFEPS plume height, do not inject any surface emissions
+ ! 
 
   ! first introduce the emissions that are used no matter what: ABB, SFF, SHI.
 
@@ -165,18 +164,25 @@ subroutine xttemi2(pa, xemis, pltop, pressg, dshj, zf, zfs, dtadv, &
                            + pa%sshirow(il1:il2) & ! anthro shipping (SO2)
                            ) * fso2
 
-  ! then if not using fire emissions from CLASSIC/CTEM, add the surface fire 
-  ! component SAV (sava, peat, agri burning)
-
-  if (.not. phys_options%ctem_fire) then
-
+  ! then if necessary, add surface-level biomass burning emissions.  
+  if (phys_options%ctem_fire) then
+    if (.not. phys_options%cffeps_plume) then
+      ! add CLASSIC's surface fire emissions
+      x2demiss(il1:il2,ibco) = x2demiss(il1:il2,ibco) + pa%esbcrow(il1:il2) * fbco
+      x2demiss(il1:il2,ibcy) = x2demiss(il1:il2,ibcy) + pa%esbcrow(il1:il2) * fbcy
+      x2demiss(il1:il2,ioco) = x2demiss(il1:il2,ioco) + pa%esocrow(il1:il2) * foco
+      x2demiss(il1:il2,iocy) = x2demiss(il1:il2,iocy) + pa%esocrow(il1:il2) * focy
+      x2demiss(il1:il2,iso2) = x2demiss(il1:il2,iso2) + pa%esso2row(il1:il2) * fso2
+    end if
+  else 
+    ! add prescribed surface fire emissions
     x2demiss(il1:il2,ibco) = x2demiss(il1:il2,ibco) + pa%bsavrow(il1:il2) * fbco
     x2demiss(il1:il2,ibcy) = x2demiss(il1:il2,ibcy) + pa%bsavrow(il1:il2) * fbcy
     x2demiss(il1:il2,ioco) = x2demiss(il1:il2,ioco) + pa%osavrow(il1:il2) * foco
     x2demiss(il1:il2,iocy) = x2demiss(il1:il2,iocy) + pa%osavrow(il1:il2) * focy
     x2demiss(il1:il2,iso2) = x2demiss(il1:il2,iso2) + pa%ssavrow(il1:il2) * fso2
-
   end if
+
 
   ! use x2demiss to update xemis (inject into near-surface layer)
   do n = 1,ntrac
@@ -287,7 +293,7 @@ subroutine xttemi2(pa, xemis, pltop, pressg, dshj, zf, zfs, dtadv, &
 !-------------------------------------------------------------------
 !     * elevated wild fire emissions
 !     = lltrans sector FIR
-!       OR fire emissions out of CLASSIC/CTEM (if ctem_fire=.true.)
+!       OR fire emissions out of CLASSIC (if ctem_fire=.true.)
 !     (remember that if using prescribed emissions, some biomass burning 
 !      emissions are emitted at the surface from the SAV sector)
 !     If ctem_fire=.true., also have the option to calculate injection
@@ -296,12 +302,23 @@ subroutine xttemi2(pa, xemis, pltop, pressg, dshj, zf, zfs, dtadv, &
   ! distribute biomass burning emissions amongst tracers
 
   if (phys_options%ctem_fire .and. phys_options%agcm_classic) then
-      ! CLASSIC comes in kgC/m2/sec, which is what xemis expects
-     x2demisf(il1:il2,ibco) = pa%embcrow(il1:il2)  * fbco
-     x2demisf(il1:il2,ibcy) = pa%embcrow(il1:il2)  * fbcy
-     x2demisf(il1:il2,ioco) = pa%emocrow(il1:il2)  * foco
-     x2demisf(il1:il2,iocy) = pa%emocrow(il1:il2)  * focy
-     x2demisf(il1:il2,iso2) = pa%emso2row(il1:il2) * fso2
+    if (phys_options%cffeps_plume) then 
+      ! CFFEPS calculates plume height for total (sfc+3D) emissions
+      x2demisf(il1:il2,ibco) = pa%embcrow(il1:il2)  * fbco
+      x2demisf(il1:il2,ibcy) = pa%embcrow(il1:il2)  * fbcy
+      x2demisf(il1:il2,ioco) = pa%emocrow(il1:il2)  * foco
+      x2demisf(il1:il2,iocy) = pa%emocrow(il1:il2)  * focy
+      x2demisf(il1:il2,iso2) = pa%emso2row(il1:il2) * fso2
+      if (phys_options%xco_tracer) x2demisf(il1:il2,ixco) = pa%emcorow(il1:il2)
+    else 
+      ! if using prescribed plume heights, these are for non-surface fires only
+      x2demisf(il1:il2,ibco) = (pa%embcrow(il1:il2)-pa%esbcrow(il1:il2)) * fbco
+      x2demisf(il1:il2,ibcy) = (pa%embcrow(il1:il2)-pa%esbcrow(il1:il2)) * fbcy
+      x2demisf(il1:il2,ioco) = (pa%emocrow(il1:il2)-pa%esocrow(il1:il2)) * foco
+      x2demisf(il1:il2,iocy) = (pa%emocrow(il1:il2)-pa%esocrow(il1:il2)) * focy
+      x2demisf(il1:il2,iso2) = (pa%emso2row(il1:il2)-pa%esso2row(il1:il2))*fso2  
+      if (phys_options%xco_tracer) x2demisf(il1:il2,ixco) = pa%emcorow(il1:il2)-pa%escorow(il1:il2)
+    end if 
   else
     ! prescribed 3D fire emissions from lltrans
     x2demisf(il1:il2,ibco) = pa%bfirrow(il1:il2) * fbco
@@ -309,7 +326,10 @@ subroutine xttemi2(pa, xemis, pltop, pressg, dshj, zf, zfs, dtadv, &
     x2demisf(il1:il2,ioco) = pa%ofirrow(il1:il2) * foco
     x2demisf(il1:il2,iocy) = pa%ofirrow(il1:il2) * focy
     x2demisf(il1:il2,iso2) = pa%sfirrow(il1:il2) * fso2
+    x2demisf(il1:il2,ixco) = pa%xfirrow(il1:il2)
+    if (phys_options%xco_tracer) x2demisf(il1:il2,ixco) = pa%xfirrow(il1:il2)
   end if 
+
 
   ! determine injection height (from FBBC or CFFEPS plume rise algorithm)
   

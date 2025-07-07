@@ -506,9 +506,12 @@ IF_BLOCK(options%lightning)
  IF_BLOCK_END
 IF_BLOCK_END
 IF_BLOCK(options%ctem_fire .and. options%agcm_classic)
-  MKARR1DN(embcrow,          embcpak,              ILG                   , EMBC, CTEM fire emissions of BC [g/day]                                                      ,  p, 0, 1, )
-  MKARR1DN(emocrow,          emocpak,              ILG                   , EMOC, CTEM fire emissions of OC [g/day]                                                      ,  p, 0, 1, )
-  MKARR1DN(emso2row,         emso2pak,             ILG                   , EMS2, CTEM fire emissions of SO2 [g/day]                                                     ,  p, 0, 1, )
+  MKARR1DN(embcrow,          embcpak,              ILG                   , EMBC, CLASSIC total fire emissions of BC [g/day]                                             ,  p, 0, 1, )
+  MKARR1DN(esbcrow,          esbcpak,              ILG                   , ESBC, CLASSIC surface fire emissions of BC [g/day]                                           ,  p, 0, 1, )
+  MKARR1DN(emocrow,          emocpak,              ILG                   , EMOC, CLASSIC total fire emissions of OC [g/day]                                             ,  p, 0, 1, )
+  MKARR1DN(esocrow,          esocpak,              ILG                   , ESOC, CLASSIC surface fire emissions of OC [g/day]                                           ,  p, 0, 1, )
+  MKARR1DN(emso2row,         emso2pak,             ILG                   , EMS2, CLASSIC total fire emissions of SO2 [g/day]                                            ,  p, 0, 1, )
+  MKARR1DN(esso2row,         esso2pak,             ILG                   , ESS2, CLASSIC surface fire emissions of SO2 [g/day]                                          ,  p, 0, 1, )
 IF_BLOCK_END
 IF_BLOCK(options%cffeps_plume)
   MKARR1DN(fienrow,          fienpak,              ILG                   , FIEN,  Fire energy time integrated [J]                                                       ,  p, 0, 1, )

@@ -1306,14 +1306,25 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
          pa%embcrow = 0.0 ! initialize
          pa%emocrow = 0.0
          pa%emso2row = 0.0
+         pa%esbcrow = 0.0
+         pa%esocrow = 0.0
+         pa%esso2row = 0.0
 
          do k = 1, nml
             ilk = ilmos(k)
-            do l = 1, ictem    ! pfts
+            ! Total fire emissions: sum over all PFTs
+            do l = 1, ictem
                factadd = fracland(k) * savectm * vgat%fcancmx(k,l)
                pa%embcrow(ilk)  = pa%embcrow(ilk)  + vgat%emit_bc(k,l)  * factadd
                pa%emocrow(ilk)  = pa%emocrow(ilk)  + vgat%emit_oc(k,l)  * factadd
                pa%emso2row(ilk) = pa%emso2row(ilk) + vgat%emit_so2(k,l) * factadd
+            end do
+            ! Surface fire emissions: sum over PFT #s for grasses and crops
+            do l = 6,9 
+               factadd = fracland(k) * savectm * vgat%fcancmx(k,l)
+               pa%esbcrow(ilk)  = pa%esbcrow(ilk)  + vgat%emit_bc(k,l)  * factadd
+               pa%esocrow(ilk)  = pa%esocrow(ilk)  + vgat%emit_oc(k,l)  * factadd
+               pa%esso2row(ilk) = pa%esso2row(ilk) + vgat%emit_so2(k,l) * factadd
             end do
          end do
       end if

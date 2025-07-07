@@ -47,6 +47,8 @@ subroutine gasoptl8(taug, gw, dp, ib, ig, o3, q, co2, ch4, an2o, &
                     gwl8, cl8h2o, cl8cs, cl8cf, &
                     gwl9, cl9h2o, cl9cs, cl9cf
 
+  use phys_consts, only : taug_min
+  
   implicit none
   real, intent(inout) :: gw
   integer, intent(in) :: ib
@@ -320,6 +322,12 @@ subroutine gasoptl8(taug, gw, dp, ib, ig, o3, q, co2, ch4, an2o, &
     gw =  gwl9(ig)
     !
   end if
+
+  ! Ensure that the gas optical thickness is greater or equal to minimum value
+  ! to avoid unphysical negative values.
+  where (taug < taug_min)
+    taug = taug_min
+  end where
   !
   return
 end subroutine gasoptl8

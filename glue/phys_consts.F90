@@ -144,6 +144,10 @@ module phys_consts
 ! these can be removed here
   real, parameter :: rmos1 = 16.0
   real, parameter :: rmos2 = 16.0
+
+! Radiation related parameters
+
+  real, parameter :: taug_min = 1.0E-12 ! Minimum gas optical thickness 
   !-----------------------------------------------------------------------
 end module phys_consts
 !> \file

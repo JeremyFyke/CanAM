@@ -34,7 +34,6 @@
    !
    machine = me32o64(idummy)
    intsize = inteflt(idummy)
-   write(*, *) 'machine, intsize: ', machine, intsize
 
    allocate(file_iunit(num_allvars))
 
@@ -82,10 +81,6 @@
         cclabel = "TEMP"
         offset = tnams
         fact = 1.0
-      case ("HU")
-        cclabel = "ES"
-        offset = 0.0
-        fact = 1.0
       case ("UU")
         cclabel = "U"
         offset = 0.0
@@ -100,10 +95,6 @@
         fact = grav * 10.0   ! convert from dams to m2/s2
       case ("P0")
         cclabel = "LNSP"
-        offset = 0.0
-        fact = 1.0
-      case ("WW")
-        cclabel = "OMEG"
         offset = 0.0
         fact = 1.0
       case default
@@ -137,12 +128,12 @@
    khem = 0
    name = nc4to8(adjustr(cclabel))
    npack = 2
-   maxx = ni * nj * 2
+   maxx = 8+(ni * nj * 2)
 
    do kk = 1, nlev
       lev = vert_enc(kk)
       call setlab(ibuf(1:8), igrid, ibuf2, name, lev, ni, nj, khem, npack)
-      fvar2D = fvar(1:ni, 1:nj, kk) * fact + offset
+      fvar2D(1:ni, 1:nj) = fvar(1:ni, 1:nj, kk) * fact + offset
       call putfld2(fid, fvar2D, ibuf, maxx)
    end do
 

@@ -29,6 +29,90 @@ is_on_path canam_fst2nc         || { >&2 echo "canam_fst2nc must be on your PATH
 #--------------------------------------------------------------------
 # Script start
 #--------------------------------------------------------------------
+function split_ccc_field {
+  mn=$1
+
+  if [ -z "$F_UFMTENDIAN" ] ; then
+      F_UFMTENDIAN='big' ; export F_UFMTENDIAN
+  fi
+  FORT_BUFFERED=TRUE ; export FORT_BUFFERED
+  FORT_BUFFERCOUNT=100 ; export FORT_BUFFERCOUNT
+  FORT_BLOCKSIZE=1048576 ; export FORT_BLOCKSIZE
+  export AWK=awk
+
+  # Single-level tracer diagnostics.
+  # VInn - vertical integral,
+  # XKnn/XLnn - lowest level concentration,
+  # XFnn - surface flux.
+  #tracer diagnostics
+  tracer_diag_fields=(VIXX VMXX VSXX XFXX XKXX XLXX)
+
+  cd $workdir/output/gsdir/${gem_date_string}00_${mn}
+
+  # Select and keep phi on the thermo levels only
+  if [[ -f PHI ]]; then
+    sortvar PHI TEMP tempo; mv tempo PHI
+  fi
+
+  # Split px into thermal levels (APT) and momentum levels (APM)
+  if [[ -f PX ]]; then
+    sortvar PX TEMP tempo
+    echo "C*  NEWNAM  APT"|ccc newnam tempo APT
+    rm -f tempo
+
+    sortvar PX U tempo
+    echo "C*  NEWNAM  APM"|ccc newnam tempo APM
+    rm -f PX tempo
+  fi
+
+  # Other renames
+  if [[ -f HU ]]; then
+    echo "C*  NEWNAM   ES"|ccc newnam HU ES
+    rm -f HU
+  fi
+  if [[ -f HR ]]; then
+    echo "C*  NEWNAM RHUM"|ccc newnam HR RHUM
+    rm -f HR
+  fi
+  if [[ -f PN ]]; then
+    echo "C*  NEWNAM PNSL"|ccc newnam PN PNSL
+    rm -f PN
+  fi
+  if [[ -f WW ]]; then
+    echo "C*  NEWNAM OMEG"|ccc newnam WW OMEG
+    rm -f WW
+  fi
+  # Rename TTPAK label for CanDIAG deck
+  if [[ -f GR ]]; then
+    echo "C*  NEWNAM   TT"|ccc newnam GR TT
+    rm -f GR
+  fi
+
+  #Split up single-level tracer diagnostic fields into component vectors
+  source ${workdir}/TRACERS_INFO
+  for var in ${tracer_diag_fields[@]} ; do
+     if [[ -f $var ]] ; then
+        ntr=1
+        while [ $ntr -le $ntrac ] ; do
+           i2=$(printf "%02d" ${ntr})
+           eval xn=\${it$i2}
+           if [ -n ${xn} ] ; then
+              xnnn="${var:0:2}$i2"
+              rm -f $xnnn TMP0
+              echo "SELECT    STEPS         1 999999999    1 LEVS   $i2   $i2 NAME $var" | ccc select $var TMP0 || true
+              printf "C*RELABL   GRID           $var  $i2\nC*RELABL   GRID           $xnnn   1" | ccc relabl TMP0 $xnnn
+              rm -f TMP0
+           fi
+           ntr=$(( ntr + 1 ))
+        done
+        rm -f $var
+     fi
+  done
+
+  cp $workdir/PARM $workdir/TRIN ./
+
+}
+
 workdir=$(pwd)
 
 # Number of threads available for this task
@@ -36,14 +120,6 @@ numcpus=${OMP_NUM_THREADS:-1}
 
 # "gs" directory output file format; 'ncf'=> netCDF; 'ccc'=> CCCma legacy file format, 'fst'=>RPN FSTD
 output_type="ccc"
-
-# Single-level tracer diagnostics.
-# VInn - vertical integral,
-# XKnn/XLnn - lowest level concentration,
-# XFnn - surface flux.
-#tracer diagnostics
-tracer_diag_fields=(VIXX VMXX VSXX XFXX XKXX XLXX)
-# get the run's tracer info
 
 num_model_chunks_per_post_proc=$(( POSTPROC_CHUNK_SIZE / months ))
 first_chunk="yes"
@@ -86,7 +162,6 @@ for n in $(seq ${num_model_chunks_per_post_proc}); do
     if [[ ! -e output_settings ]]; then
         access output_settings ${uxxx}_${runid}_${padded_stop_year}_m${padded_stop_month}_canamg_outcfg nocp=off
     fi
-#    cp ${WRK_DIR}/config/output_settings ./
 
     mkdir -p $workdir/input $workdir/output
     mv gem_output $workdir/input/model
@@ -96,9 +171,23 @@ for n in $(seq ${num_model_chunks_per_post_proc}); do
     for mm in $(seq $chunk_start_month $chunk_stop_month) ; do
 
       mo=$(printf "%02d" ${mm})
+      touch error_status_$mo
       (canam_fst2nc $workdir ${output_type} ${gem_date_string}00 $mo 0 > ${workdir}/monthly_regrid_${mo}_job.log 2>&1) &
+      sleep 3
     done
     wait
+
+    #Check if any of the conversion program instances failed
+    if compgen -G "${workdir}/error_status_*" > /dev/null; then
+       echo "Conversion program failed ..."
+       for mm in $(seq $chunk_start_month $chunk_stop_month) ; do
+           mo=$(printf "%02d" ${mm})
+           cat ${workdir}/monthly_regrid_${mo}_job.log
+       done
+       exit 1
+    else
+       echo "All conversion program threads completed succesfully"
+    fi
 
     # Create the invariant TRIN and PARM records needed for (some) CanDIAG scripts
     # get israd (steps of output frequency of accumulated variables)
@@ -127,55 +216,23 @@ for n in $(seq ${num_model_chunks_per_post_proc}); do
     if [[ ! -e TRACERS_INFO ]]; then
         access TRACERS_INFO ${uxxx}_${runid}_${padded_stop_year}_m${padded_stop_month}_tracers_info nocp=off
     fi
-    source TRACERS_INFO
     echo " +TRIN" > txt2bin_tr.in
     cat TRACERS_INFO >> txt2bin_tr.in
     txt2bin txt2bin_tr.in TRIN output=TRINFO_out
     rm -f TRINFO_out txt2bin_tr.in
+
+    for mm in $(seq ${chunk_start_month} ${chunk_stop_month}); do
+        mo=$(printf "%02d" ${mm})
+        (split_ccc_field $mo > monthly_ccc_field_split_${mo}.log 2>&1) &
+        sleep 3
+    done
+    wait
 
     # Wait for each pid explicitly and check their exit status, and
     # Save the monthly CCCma output to the run database.
     failures=""
     for mm in $(seq ${chunk_start_month} ${chunk_stop_month}); do
         mo=$(printf "%02d" ${mm})
-
-        #Split up single-level tracer diagnostic fields into component vectors
-        cd $workdir/output/gsdir/${gem_date_string}00_${mo}
-
-      # Select and keep phi on the thermo levels only
-        if [[ -f PHI ]]; then
-          sortvar PHI TEMP tempo; mv tempo PHI
-        fi
-
-      # Split px into thermal levels (APT) and momentum levels (APM)
-        if [[ -f PX ]]; then
-          sortvar PX TEMP tempo
-          echo "C*  NEWNAM  APT"|ccc newnam tempo APT
-
-          sortvar PX U tempo
-          echo "C*  NEWNAM  APM"|ccc newnam tempo APM
-          rm -f PX
-        fi
-
-        for var in ${tracer_diag_fields[@]} ; do
-           if [[ -f $var ]] ; then
-              ntr=1
-              while [ $ntr -le $ntrac ] ; do
-                 i2=$(printf "%02d" ${ntr})
-                 eval xn=\${it$i2}
-                 if [ -n ${xn} ] ; then
-                    xnnn="${var:0:2}$i2"
-                    rm -f $xnnn TMP0
-                    echo "SELECT    STEPS         1 999999999    1 LEVS   $i2   $i2 NAME $var" | ccc select $var TMP0 || true
-                    printf "C*RELABL   GRID           $var  $i2\nC*RELABL   GRID           $xnnn   1" | ccc relabl TMP0 $xnnn
-                    rm -f TMP0
-                 fi
-                 ntr=$(( ntr + 1 ))
-              done
-              rm -f $var
-           fi
-        done
-        cp $workdir/PARM $workdir/TRIN .
 
         wait ${pids[${mm}]} || failures="${failures} $mm"
 
@@ -191,7 +248,7 @@ for n in $(seq ${num_model_chunks_per_post_proc}); do
         echo "Failures detected!"
         for mm in ${failures}; do
             echo "===================== Output from conversion for month $mm ============================"
-            cat ${workdir}/monthly_regrid_$(printf "%02d" ${mm})_job.log
+            cat ${workdir}/monthly_ccc_field_split_$(printf "%02d" ${mm})_job.log
             echo ""
         done
         exit 1

@@ -1,6 +1,88 @@
 #!/bin/bash
 set -ex
 
+function split_ccc_field {
+  mn=$1
+
+  if [ -z "$F_UFMTENDIAN" ] ; then
+     F_UFMTENDIAN='big' ; export F_UFMTENDIAN
+  fi
+  FORT_BUFFERED=TRUE ; export FORT_BUFFERED
+  FORT_BUFFERCOUNT=100 ; export FORT_BUFFERCOUNT
+  FORT_BLOCKSIZE=1048576 ; export FORT_BLOCKSIZE
+
+  # Single-level tracer diagnostics.
+  # VInn - vertical integral,
+  # XKnn/XLnn - lowest level concentration,
+  # XFnn - surface flux.
+  #tracer diagnostics
+  tracer_diag_fields=(VIXX VMXX VSXX XFXX XKXX XLXX)
+
+  cd ${TASK_BASEDIR}/output/gsdir/${gem_date_string}00_${mn}
+
+  # Select and keep phi on the thermo levels only
+  if [[ -f PHI ]]; then
+    ${TASK_BIN}/sortvar PHI TEMP tempo; mv tempo PHI
+  fi
+
+  # Split px into thermal levels (APT) and momentum levels (APM)
+  if [[ -f PX ]]; then
+    ${TASK_BIN}/sortvar PX TEMP tempo
+    echo "C*  NEWNAM  APT"|${TASK_BIN}/ccc newnam tempo APT
+    rm -f tempo
+
+    ${TASK_BIN}/sortvar PX U tempo
+    echo "C*  NEWNAM  APM"|${TASK_BIN}/ccc newnam tempo APM
+    rm -f PX tempo
+  fi
+
+  # Other renames
+  if [[ -f HU ]]; then
+    echo "C*  NEWNAM   ES"|${TASK_BIN}/ccc newnam HU ES
+    rm -f HU
+  fi
+  if [[ -f HR ]]; then
+    echo "C*  NEWNAM RHUM"|${TASK_BIN}/ccc newnam HR RHUM
+    rm -f HR
+  fi
+  if [[ -f PN ]]; then
+    echo "C*  NEWNAM PNSL"|${TASK_BIN}/ccc newnam PN PNSL
+    rm -f PN
+  fi
+  if [[ -f WW ]]; then
+    echo "C*  NEWNAM OMEG"|${TASK_BIN}/ccc newnam WW OMEG
+    rm -f WW
+  fi
+  # Rename TTPAK label for CanDIAG deck
+  if [[ -f GR ]]; then
+    echo "C*  NEWNAM   TT"|${TASK_BIN}/ccc newnam GR TT
+    rm -f GR
+  fi
+
+  #Split up single-level tracer diagnostic fields into component vectors
+  source ${CANAM_GEM_xfer}/TRACERS_INFO
+  for var in ${tracer_diag_fields[@]} ; do
+     if [[ -f $var ]] ; then
+        ntr=1
+        while [ $ntr -le $ntrac ] ; do
+           i2=$(printf "%02d" ${ntr})
+           eval xn=\${it$i2}
+           if [ -n ${xn} ] ; then
+              xnnn="${var:0:2}$i2"
+              rm -f $xnnn TMP0
+              echo "SELECT    STEPS         1 999999999    1 LEVS   $i2   $i2 NAME $var" | ${TASK_BIN}/ccc ${TASK_BIN}/select $var TMP0 || true
+              printf "C*RELABL   GRID           $var  $i2\nC*RELABL   GRID           $xnnn   1" | ${TASK_BIN}/ccc relabl TMP0 $xnnn
+              rm -f TMP0
+           fi
+           ntr=$(( ntr + 1 ))
+        done
+        rm -f $var
+     fi
+  done
+
+  cp $workdir/PARM $workdir/TRIN ./
+}
+
 workdir=$(pwd)
 
 uxxx=mc
@@ -35,9 +117,23 @@ nhours=$(${TASK_BIN}/r.date -n ${end_dt} ${start_dt})
 chunk_stop_month=$(( nhours / (24*30) ))
 for mm in $(seq $chunk_start_month $chunk_stop_month) ; do
   mo=$(printf "%02d" ${mm})
+  touch error_status_$mo
   (canam_fst2nc ${TASK_BASEDIR} ${output_type} ${gem_date_string}00 $mo 0 > monthly_regrid_${mo}_job.log 2>&1) &
+  sleep 3
 done
 wait
+
+#Check if any of the conversion program instances failed
+if compgen -G "${workdir}/error_status_*" > /dev/null; then
+   echo "Conversion program failed ..."
+   for mm in $(seq $chunk_start_month $chunk_stop_month) ; do
+       mo=$(printf "%02d" ${mm})
+       cat ${workdir}/monthly_regrid_${mo}_job.log
+   done
+   exit 1
+else
+   echo "All conversion program threads completed succesfully"
+fi
 
 # Create the invariant TRIN and PARM records needed for (some) CanDIAG scripts
 delt=${CanAM_delt%.*}
@@ -59,62 +155,23 @@ echo "    israd=${israd}                             "  >> parm.txt
 ${TASK_BIN}/txt2bin parm.txt PARM output=PARM_out
 rm -f parm.txt PARM_out
 
-source ${CANAM_GEM_xfer}/TRACERS_INFO
 echo " +TRIN" > txt2bin_tr.in
-cat TRACERS_INFO >> txt2bin_tr.in
+cat ${CANAM_GEM_xfer}/TRACERS_INFO >> txt2bin_tr.in
 ${TASK_BIN}/txt2bin txt2bin_tr.in TRIN output=TRINFO_out
 rm -f TRINFO_out txt2bin_tr.in
 
-# Single-level tracer diagnostics.
-# VInn - vertical integral,
-# XKnn/XLnn - lowest level concentration,
-# XFnn - surface flux.
-#tracer diagnostics
-tracer_diag_fields=(VIXX VMXX VSXX XFXX XKXX XLXX)
+for mm in $(seq ${chunk_start_month} ${chunk_stop_month}); do
+    mo=$(printf "%02d" ${mm})
+    (split_ccc_field $mo > monthly_ccc_field_split_${mo}.log 2>&1) &
+    sleep 3
+done
+wait
 
 # Wait for each pid explicitly and check their exit status, and
 # Save the monthly netCDF output to the run database.
 failures=""
 for mm in $(seq ${chunk_start_month} ${chunk_stop_month}); do
     mo=$(printf "%02d" ${mm})
-
-    #Split up single-level tracer diagnostic fields into component vectors
-    cd ${TASK_BASEDIR}/output/gsdir/${gem_date_string}00_${mo}
-
-    # Select and keep phi on the thermo levels only
-    if [[ -f PHI ]]; then
-      ${TASK_BIN}/sortvar PHI TEMP tempo; mv tempo PHI
-    fi
-
-    # Split px into thermal levels (APT) and momentum levels (APM)
-    if [[ -f PX ]]; then
-      ${TASK_BIN}/sortvar PX TEMP tempo
-      echo "C*  NEWNAM  APT"|${TASK_BIN}/ccc newnam tempo APT
-
-      ${TASK_BIN}/sortvar PX U tempo
-      echo "C*  NEWNAM  APM"|${TASK_BIN}/ccc newnam tempo APM
-      rm -f PX
-    fi
-
-    for var in ${tracer_diag_fields[@]} ; do
-       if [[ -f $var ]] ; then
-          ntr=1
-          while [ $ntr -le $ntrac ] ; do
-             i2=$(printf "%02d" ${ntr})
-             eval xn=\${it$i2}
-             if [ -n ${xn} ] ; then
-                xnnn="${var:0:2}$i2"
-                rm -f $xnnn TMP0
-                echo "SELECT    STEPS         1 999999999    1 LEVS   $i2   $i2 NAME $var" | ${TASK_BIN}/ccc ${TASK_BIN}/select $var TMP0 || true
-                printf "C*RELABL   GRID           $var  $i2\nC*RELABL   GRID           $xnnn   1" | ${TASK_BIN}/ccc relabl TMP0 $xnnn
-                rm -f TMP0
-             fi
-             ntr=$(( ntr + 1 ))
-          done
-          rm -f $var
-       fi
-    done
-    cp $workdir/PARM $workdir/TRIN .
 
     wait ${pids[${mm}]} || failures="${failures} $mm"
 

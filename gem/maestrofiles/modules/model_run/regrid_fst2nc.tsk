@@ -39,33 +39,34 @@ nhours=$(${TASK_BIN}/r.date -n ${end_dt} ${start_dt})
 chunk_stop_month=$(( nhours / (24*30) ))
 for mm in $(seq $chunk_start_month $chunk_stop_month) ; do
   mo=$(printf "%02d" ${mm})
+  touch error_status_$mo
   (canam_fst2nc ${TASK_BASEDIR} ${output_type} ${gem_date_string}00 $mo 0 > monthly_regrid_${mo}_job.log 2>&1) &
+  sleep 3
 done
 wait
 
-# Wait for each pid explicitly and check their exit status, and
+#Check if any of the conversion program instances failed
+if compgen -G "${workdir}/error_status_*" > /dev/null; then
+   echo "Conversion program failed ..."
+   for mm in $(seq $chunk_start_month $chunk_stop_month) ; do
+       mo=$(printf "%02d" ${mm})
+       echo "======= Output from conversion for month $mo ======="
+       cat ${workdir}/monthly_regrid_${mo}_job.log
+   done
+   exit 1
+else
+   echo "All conversion tasks completed successfully!"
+   echo "  Model history files in netCDF format created"
+fi
+
 # Save the monthly netCDF output to the run database.
 failures=""
 for mm in $(seq ${chunk_start_month} ${chunk_stop_month}); do
-    wait ${pids[${mm}]} || failures="${failures} $mm"
-
     mo=$(printf "%02d" ${mm})
     ncdir=${uxxx}_${runid}_${chunk_start_year}_m${mo}_nc
     save ${TASK_BASEDIR}/output/ncdir/${gem_date_string}00_${mo} $ncdir
 done
 
-if [[ -z ${failures} ]]; then
-    echo "All conversion tasks completed successfully!"
-    echo "  Model history files in netCDF format created"
-else
-    echo "Failures detected!"
-    for mm in ${failures}; do
-        echo "=================== Output from conversion for month $mm ========================"
-        cat monthly_regrid_$(printf "%02d" ${mm})_job.log
-        echo ""
-    done
-    exit 1
-fi
 set -x
 
 echo "model history files in netCDF format created"

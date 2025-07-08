@@ -101,6 +101,7 @@
   real, dimension(ni_g, nj_g), target :: lat_g, lon_g
   real, dimension(ni_g, nj_g) :: area_g, grid_mask_int_yan, grid_mask_int_yin
   character(len=4) :: nomvar, itc_S
+  character(len=2) :: isub_s
   character(len=LONG_CHAR) :: infile, nc_outdir, outputdir
 
   integer :: itc, iv, ncidx, wcount, rc, ii, jj
@@ -123,7 +124,7 @@
   integer :: total_output_vars
 
   ! External functions
-  integer, external :: fstinf, fstinl, fstlir, fstprm, fstluk
+  integer, external :: fstinf, fstlir, fstprm
   integer, external :: ezqkdef, ezdefset, ezget_nsubgrids, ezget_subgridids, &
                        ezsint, ezsetopt, ezsetval, gdll, gdrls, gdllfxy
 
@@ -388,6 +389,10 @@
   err = gdrls(gdgem)
   err = gdrls(gdgauss)
 
+  ! Remove the error status file to signifiy that the prgram successfully ran till completion
+  write(isub_s, "(i2.2)") isub
+  call system("rm -f error_status_" // isub_s)
+
   return
  end subroutine esmf_regrid_canamg
 
@@ -414,7 +419,7 @@
                                        area_sub1, area_sub2
 
     ! External functions
-    integer, external :: fstinf, fstinl, fstlir, fstprm, fstluk
+    integer, external :: fstinf, fstlir, fstprm, fstluk
     integer, external :: ezqkdef, ezget_nsubgrids, ezget_subgridids, gdll, gdllfxy
 !
     ! Model Staggerred 3D Vertical level attributes
@@ -441,10 +446,6 @@
     if (vgd_get(vgd, 'NL_W - number of thermodynamic levels', nkW) /= VGD_OK) err = -1
     nkM2 = nkM * 2
     ip1vG_diag = ip1vM(nkM - 1)
-       write(*, *) ip1vT_diag, ip1vM_diag, ip1vG_diag
-    do ii = 1, nKT
-       write(*, *) ii, ip1vT(ii), ip1vM(ii), hybt(ii)
-    end do
 
     nomvar = "DX  "
     fkey = fstinf(fdin, nip, njp, nk, -1, ' ', -1, -1, -1, ' ', nomvar)
@@ -639,7 +640,10 @@
    nlevs = 0
 
    err = fstinl(iun, nx, ny, nz, -1, '', -1, -1, -1, '', flabel, keys, nkeys, nKM2)
-!   call handle_error(err,'regrid_main','Getting key list')
+   if (err < 0) then
+      write(*, *) 'fstinl error;', err, nkeys, nkM2, flabel
+      stop 1
+   end if
    if (nkeys < 1) return
 
    if (trim(flabel) == 'WW') then

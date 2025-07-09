@@ -3,7 +3,7 @@
 !!
 !! @author Jiangnan Li
 !
-subroutine gasoptl8(taug, gw, dp, ib, ig, o3, q, co2, ch4, an2o, &
+subroutine gasoptl8(taug, gw, taubnd, dp, ib, ig, o3, q, co2, ch4, an2o, &
                     f11, f12, inptr, inpt, mcont, dir, dip, dt, &
                     il1, il2, ilg, lay)
   !
@@ -60,6 +60,7 @@ subroutine gasoptl8(taug, gw, dp, ib, ig, o3, q, co2, ch4, an2o, &
   integer, intent(in) :: mcont!< Highest model level for water vapor continuum calculation \f$[1]\f$
   !
   real, intent(out), dimension(ilg,lay) :: taug !< Gas optical thickness \f$[1]\f$
+  real, intent(inout), dimension(ilg,lay) :: taubnd !< Occurrences of gas optical thickness below specified threshold \f$[1]\f$
   !
   real, intent(in), dimension(ilg,lay) :: dp  !< Airmass path for layer \f$[gram/cm^2]\f$
   real, intent(in), dimension(ilg,lay) :: o3  !< O3 mixing ratio \f$[gram/gram]\f$
@@ -327,6 +328,7 @@ subroutine gasoptl8(taug, gw, dp, ib, ig, o3, q, co2, ch4, an2o, &
   ! to avoid unphysical negative values.
   where (taug < taug_min)
     taug = taug_min
+    taubnd = taubnd + 1.0
   end where
   !
   return

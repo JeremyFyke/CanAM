@@ -3,7 +3,7 @@
 !!
 !! @author Jiangnan Li
 !
-subroutine lattenu7(tau0, ib, ig, o3, q, co2, ch4, an2o, dp, &
+subroutine lattenu7(tau0, taubnd, ib, ig, o3, q, co2, ch4, an2o, dp, &
                     dt, gh, il1, il2, ilg, lay)
   !
   !     * jun 22,2013 - j.cole.   set the radiative effect of the moon
@@ -43,6 +43,7 @@ subroutine lattenu7(tau0, ib, ig, o3, q, co2, ch4, an2o, dp, &
   integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
   !
   real, intent(out), dimension(ilg)     :: tau0 !< lw optical depth in moon layer \f$[1]\f$
+  real, intent(inout), dimension(ilg,lay) :: taubnd !< Occurrences of gas optical thickness below specified threshold \f$[1]\f$
   real, intent(in), dimension(ilg)      :: o3 !< O3 mixing ratio \f$[gram/gram]\f$
   real, intent(in), dimension(ilg, lay) :: q !< Water vapor \f$[gram/gram]\f$
   real, intent(in), dimension(ilg, lay) :: co2 !< CO2 \f$[gram/gram]\f$
@@ -162,7 +163,7 @@ subroutine lattenu7(tau0, ib, ig, o3, q, co2, ch4, an2o, dp, &
 
   if (associated(coeff)) then
      dt0 = dt(:, 1)
-     call attenue6(tau0, coeff, mmr, dp, dt0, rmu, isl, ntl, il1, il2, ilg)
+     call attenue6(tau0, taubnd, coeff, mmr, dp, dt0, rmu, isl, ntl, il1, il2, ilg)
   else
      tau0 = taug_min
   end if

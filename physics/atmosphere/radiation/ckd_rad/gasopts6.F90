@@ -3,7 +3,7 @@
 !!
 !! @author Jiangnan Li
 !
-subroutine gasopts6 (taug, gw, dp, ib, ig, o3, q, co2, ch4, an2o, o2, inpt,&
+subroutine gasopts6 (taug, gw, taubnd, dp, ib, ig, o3, q, co2, ch4, an2o, o2, inpt,&
                      inptr, mcont, dir, dip, dt, rmu3, il1, il2, ilg, lay)
   !
   !     * jun 18,2024 - j.li.     add n2o in solar band4, improve co2
@@ -52,6 +52,7 @@ subroutine gasopts6 (taug, gw, dp, ib, ig, o3, q, co2, ch4, an2o, o2, inpt,&
   integer, intent(in) :: mcont!< Highest level for water vapor continuum calculation \f$[1]\f$
   !
   real, intent(out), dimension(ilg,lay) :: taug !< Gaseous optical thickness \f$[1]\f$
+  real, intent(inout), dimension(ilg,lay) :: taubnd !< Occurrences of gas optical thickness below specified threshold \f$[1]\f$
   !
   real, intent(in), dimension(ilg,lay) :: dp !< Airmass path of layer \f$[gram/cm^2]\f$
   real, intent(in), dimension(ilg,lay) :: o3 !< O3 mixing ratio \f$[gram/gram]\f$
@@ -265,6 +266,7 @@ subroutine gasopts6 (taug, gw, dp, ib, ig, o3, q, co2, ch4, an2o, o2, inpt,&
   ! to avoid unphysical negative values.
   where (taug < taug_min)
     taug = taug_min
+    taubnd = taubnd + 1.0
   end where
 
   return

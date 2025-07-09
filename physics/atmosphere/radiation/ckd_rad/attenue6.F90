@@ -3,7 +3,7 @@
 !!
 !! @author Jiangnan Li
 !
-subroutine attenue6(atten, taubnd, coef1, s1, dp, dt, rmu, isl, lc, il1, il2, ilg)
+subroutine attenue6(atten, taubnd, coef1, s1, dp, dt, rmu, isl, lc, il1, il2, ilg, lay)
   !
   !     * may 01,2012 - m.lazare. new version for gcm16:
   !     *                         - corrects bug which (it turns out)
@@ -53,6 +53,7 @@ subroutine attenue6(atten, taubnd, coef1, s1, dp, dt, rmu, isl, lc, il1, il2, il
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: lay  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: isl
   integer, intent(in) :: lc
   real, intent(inout), dimension(ilg) :: atten !< Attenuated transmission factor for solar and thermal radiation \f$[1]\f$

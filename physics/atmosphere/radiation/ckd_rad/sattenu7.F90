@@ -3,7 +3,7 @@
 !!
 !! @author Jiangnan Li
 !
-subroutine sattenu7 (attens, ib, ig, rmu, o3, co2, ch4, o2, dp, &
+subroutine sattenu7 (attens, taubnd, ib, ig, rmu, o3, co2, ch4, o2, dp, &
                      dt, gh, il1, il2, ilg, lay)
   !
   !     * jun 22,2013 - j.cole.   set the radiative effect of the moon
@@ -45,6 +45,7 @@ subroutine sattenu7 (attens, ib, ig, rmu, o3, co2, ch4, o2, dp, &
   integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
   !
   real, intent(inout), dimension(ilg) :: attens !< Attenuated transmission factor for solar \f$[1]\f$
+  real, intent(inout), dimension(ilg,lay) :: taubnd !< Occurrences of gas optical thickness below specified threshold \f$[1]\f$
   real, intent(in), dimension(ilg) :: rmu !< Cosine of zenith angle \f$[1]\f$
   real, intent(in), dimension(ilg,lay) :: o3 !< O3 mixing ratio \f$[gram/gram]\f$
   real, intent(in), dimension(ilg,lay) :: co2 !< CO2 mixing ratio \f$[gram/gram]\f$
@@ -77,7 +78,10 @@ subroutine sattenu7 (attens, ib, ig, rmu, o3, co2, ch4, o2, dp, &
           dto3      =  dt(i,1) + 23.13
           tau       =  1.02 * ((cs1o3(1,ig) + dto3 * (cs1o3(2,ig) + &
                        dto3 * cs1o3(3,ig))) * o3(i,1) + cs1o21 * o2(i,1)) * dp(i)
-          if (tau < taug_min) tau = taug_min
+          if (tau < taug_min) then
+            tau = taug_min
+            taubnd(i,1) = taubnd(i,1) + 1.0
+          end if
           attens(i) =  exp( - tau / rmu(i))
         end do ! loop 120
       else
@@ -85,7 +89,10 @@ subroutine sattenu7 (attens, ib, ig, rmu, o3, co2, ch4, o2, dp, &
           dto3      =  dt(i,1) + 23.13
           tau       =  1.02 * (cs1o3(1,ig) + dto3 * (cs1o3(2,ig) + &
                        dto3 * cs1o3(3,ig))) * o3(i,1) * dp(i)
-          if (tau < taug_min) tau = taug_min                       
+          if (tau < taug_min) then
+            tau = taug_min
+            taubnd(i,1) = taubnd(i,1) + 1.0
+          end if
           attens(i) = exp(- tau / rmu(i))
         end do ! loop 130
       endif
@@ -123,7 +130,10 @@ subroutine sattenu7 (attens, ib, ig, rmu, o3, co2, ch4, o2, dp, &
           dto3      =  dt(i,1) + 23.13
           tau       =  1.02 * ((cs1o3gh(1,ig) + dto3 * (cs1o3gh(2,ig) + &
                        dto3 * cs1o3gh(3,ig))) * o3(i,1) +  cs1o2gh3 * o2(i,1)) * dp(i)
-          if (tau < taug_min) tau = taug_min                       
+          if (tau < taug_min) then
+            tau = taug_min
+            taubnd(i,1) = taubnd(i,1) + 1.0
+          end if            
           attens(i) =  exp( - tau / rmu(i))
         end do ! loop 100
       else
@@ -131,7 +141,10 @@ subroutine sattenu7 (attens, ib, ig, rmu, o3, co2, ch4, o2, dp, &
           dto3      =  dt(i,1) + 23.13
           tau       =  1.02 * (cs1o3gh(1,ig) + dto3 * &
                       (cs1o3gh(2,ig) + dto3 * cs1o3gh(3,ig))) * o3(i,1) * dp(i)
-          if (tau < taug_min) tau = taug_min
+          if (tau < taug_min) then
+            tau = taug_min
+            taubnd(i,1) = taubnd(i,1) + 1.0
+          end if            
           attens(i) =  exp( - tau / rmu(i))
         end do ! loop 110
       endif

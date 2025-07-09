@@ -207,6 +207,7 @@
   real,    dimension(ilg,ilev)       :: hrlch4row_r !<
   real,    dimension(ilg,ilev)       :: hrln2orow_r !<
   real,    dimension(ilg,ilev)       :: tbndrol_r !<
+  real,    dimension(ilg,ilev)       :: taubndrol_r !<
   !
   !     * temporary space for fields passed out of the additional
   !     * radiative forcing radiation calls.
@@ -629,6 +630,7 @@
                  pa%fsfrot,  pa%fsvrot,  pa%fsirot,  pa%fdlrot, pa%flgrot, &
                  pa%csbrot,  pa%clbrot,  pa%csdrot,  pa%csfrot, pa%fsdbrot,&
                  pa%fsfbrot, pa%csdbrot, pa%csfbrot, pa%fssbrot, pa%tbndrol,&
+                 pa%taubndrol,                                             &
                  shtj, tfrow, shj, delp, dz, unotnd,                       &
                  ozphs, qc, co2rox, ch4rox, n2orox,                        &
                  f11rox, f12rox, f113rox, f114rox,                         &
@@ -995,7 +997,7 @@
                        fdlrot_r,    pa_flgrot_r,  pa_csbrot_r,                        &
                        pa_clbrot_r, csdrot_r,     csfrot_r,     fsdbrot_r,            &
                        fsfbrot_r,   csdbrot_r,    csfbrot_r,    fssbrot_r,            &
-                       tbndrol_r, shtj, tfrow_r, shj, delp, dz, throw_r, ozphs,        &
+                       tbndrol_r, taubndrol_r, shtj, tfrow_r, shj, delp, dz, throw_r, ozphs, &
                        qc, co2rox, ch4rox, n2orox, f11rox, f12rox, f113rox, f114rox,   &
                        ccld, anu, eta, phys_options%mam,                               &
                        pa%salbrol, pa%csalrol, pressg, pa%gtrow,                       &
@@ -1253,11 +1255,13 @@
 
   do jk = 1,ilev
     do il = il1,il2
-      pa%tbndrow(il,jk) = pa%tbndrow(il,jk) + pa%tbndrol(il,jk) * saverad
-      pa%ttpsrol(il,jk) = pa%hrsrow(il,jk)
-      pa%ttplrol(il,jk) = pa%hrlrow(il,jk)
-      pa%ttscrol(il,jk) = pa%hrscrow(il,jk)
-      pa%ttlcrol(il,jk) = pa%hrlcrow(il,jk)
+      pa%tbndrow(il,jk)   = pa%tbndrow(il,jk) +   pa%tbndrol(il,jk) * saverad
+      pa%taubndrow(il,jk) = pa%taubndrow(il,jk) + pa%taubndrol(il,jk) * saverad
+      pa%ea55row(il,jk)   = pa%ea55row(il,jk) + pa  %ea55rol(il,jk) * saverad
+      pa%ttpsrol(il,jk)   = pa%hrsrow(il,  jk)
+      pa%ttplrol(il,jk)   = pa%hrlrow(il,j  k)
+      pa%ttscrol(il,jk)   = pa%hrscrow(il,j  k)
+      pa%ttlcrol(il,jk)   = pa%hrlcrow(il,j  k)
     end do
   end do ! loop 350
 
@@ -1368,7 +1372,7 @@
                      csf,  fslo, fsamoon, flamoon, fso, wrka,              &
                      fsgt, fsdt, fsft, fsvt, fsit, fdlt, flgt, csbt, clbt, &
                      csdt, csft, fsdbt, fsfbt, csdbt, csfbt, fssbt,        &
-                     tbnd, shtj, tfull, shj, dp, dz, t, o3, q,             &
+                     tbnd, taubnd, shtj, tfull, shj, dp, dz, t, o3, q,     &
                      co2, ch4, an2o, f11, f12, f113, f114,                 &
                      cld, anu, eta, switch_mam,                            &
                      salb, csal, pressg, gt, o3top, rmu, solv,             &
@@ -1509,7 +1513,8 @@
                                                       !! cloud horizontal variability \f$[1]\f$
     real, intent(in), dimension(ilg,lay)       :: eta !< Volume fraction of black carbon in cloud droplet
                                                       !! (for semi-direct effect) \f$[m^3/m^3]\f$
-    real, intent(out), dimension(ilg,lay)      :: tbnd !< Occurrences of temperature beyond the specified max/min \f$[K]\f$
+    real, intent(out), dimension(ilg,lay)      :: tbnd !< Occurrences of temperature beyond the specified max/min \f$[1]\f$
+    real, intent(out), dimension(ilg,lay)      :: taubnd !< Occurrences of gas optical thickness below specified threshold \f$[1]\f$
     real, intent(in), dimension(ilg,nbs)       :: salb !< All sky surface albedo \f$[1]\f$
     real, intent(in), dimension(ilg,nbs)       :: csal !< Clear sky surface albedo \f$[1]\f$
     real, intent(in), dimension(ilg)           :: pressg   !< Surface presure \f$[Pa]\f$
@@ -1602,7 +1607,7 @@
                       csb,  clb,  fsr,  fsrc, olr,  olrc, par,  csd,        &
                       csf,  fslo, fsamoon, flamoon, fso, fsgt, fsdt, fsft,  &
                       fsvt, fsit, fdlt, flgt, csbt, clbt, csdt, csft, fsdbt,&
-                      fsfbt, csdbt, csfbt, fssbt, tbnd, wrka,               &
+                      fsfbt, csdbt, csfbt, fssbt, tbnd, taubnd, wrka,       &
                       shtj, tfull, shj, dp, dz, t, o3, q,                   &
                       co2, ch4, an2o, f11, f12, anu, eta, switch_mam,       &
                       salb, csal, pressg, gt, o3top, rmu, solv,             &

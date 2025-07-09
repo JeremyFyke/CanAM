@@ -3,7 +3,7 @@
 !!
 !! @author Jiangnan Li
 !
-subroutine strandngh5 (tran, gwgh, atten, taua, tauoma, taucs, tauomc, &
+subroutine strandngh5 (tran, gwgh, taubnd, atten, taua, tauoma, taucs, tauomc, &
                        cld, rmu, dp, o3, q, co2, ch4, o2, ib, ig,      &
                        inpt, dip, dt, cut, il1, il2, ilg, lay, lev)
   !
@@ -51,6 +51,7 @@ subroutine strandngh5 (tran, gwgh, atten, taua, tauoma, taucs, tauomc, &
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   !
   real, intent(out), dimension(ilg,2,lev) :: tran !< Downward solar flux \f$[W/m^2]\f$
+  real, intent(inout), dimension(ilg,lay) :: taubnd !< Occurrences of gas optical thickness below specified threshold \f$[1]\f$
   real, intent(in), dimension(ilg) :: atten !< Attenuated downward solar flux from
                                             !! top of atmosphere to model top \f$[W/m^2]\f$
   real, intent(in), dimension(ilg,lay) :: taua !< Gas plus aerosol optical thickness \f$[1]\f$
@@ -99,6 +100,9 @@ subroutine strandngh5 (tran, gwgh, atten, taua, tauoma, taucs, tauomc, &
     tran(i,1,1)           =  atten(i)
     tran(i,2,1)           =  atten(i)
   end do
+
+  taug = 0.0
+
   !
   if (ib == 1) then
     !
@@ -180,9 +184,14 @@ subroutine strandngh5 (tran, gwgh, atten, taua, tauoma, taucs, tauomc, &
 
   ! Ensure that the gas optical thickness is greater or equal to minimum value
   ! to avoid unphysical negative values.
-  where (taug < taug_min)
-    taug = taug_min
-  end where
+  do k = 1, lay
+    do i = il1, il2
+      if (taug(i,k) < taug_min) then
+        taug(i,k) = taug_min
+        taubnd(i,k) = taubnd(i,k)+1.0
+      end if
+    end do
+  end do
     
   do k = 1, lay
     kp1 = k + 1

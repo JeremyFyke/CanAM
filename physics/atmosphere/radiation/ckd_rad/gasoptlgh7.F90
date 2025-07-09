@@ -3,7 +3,7 @@
 !!
 !! @author Jiangnan Li
 !
-subroutine gasoptlgh7(taug, gwgh, dp, ib, ig, o3, q, co2, ch4, &
+subroutine gasoptlgh7(taug, gwgh, taubnd, dp, ib, ig, o3, q, co2, ch4, &
                       an2o, inpt, mcont, dip, dt, il1, il2, ilg, lay)
   !
   !     * JUN 18/2021 - J.LI      FOR NEW CKD
@@ -58,6 +58,7 @@ subroutine gasoptlgh7(taug, gwgh, dp, ib, ig, o3, q, co2, ch4, &
   integer, intent(in) :: mcont
   !
   real, intent(out), dimension(ilg,lay) :: taug !< Gas optical depth \f$[1]\f$
+  real, intent(inout), dimension(ilg,lay) :: taubnd !< Occurrences of gas optical thickness below specified threshold \f$[1]\f$
   !
   real, intent(in), dimension(ilg,lay) :: dp  !< Airmass path of a layer \f$[gram/cm^2]\f$
   real, intent(in), dimension(ilg,lay) :: q   !< H2O mixing ratio \f$[gram/gram]\f$
@@ -208,6 +209,7 @@ subroutine gasoptlgh7(taug, gwgh, dp, ib, ig, o3, q, co2, ch4, &
   ! to avoid unphysical negative values.
   where (taug < taug_min)
     taug = taug_min
+    taubnd = taubnd + 1.0
   end where
     
   return

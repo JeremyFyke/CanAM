@@ -1266,9 +1266,9 @@
       pa%taubndrow(il,jk) = pa%taubndrow(il,jk) + pa%taubndrol(il,jk) * saverad
       pa%ea55row(il,jk)   = pa%ea55row(il,jk) + pa  %ea55rol(il,jk) * saverad
       pa%ttpsrol(il,jk)   = pa%hrsrow(il,  jk)
-      pa%ttplrol(il,jk)   = pa%hrlrow(il,j  k)
-      pa%ttscrol(il,jk)   = pa%hrscrow(il,j  k)
-      pa%ttlcrol(il,jk)   = pa%hrlcrow(il,j  k)
+      pa%ttplrol(il,jk)   = pa%hrlrow(il, jk)
+      pa%ttscrol(il,jk)   = pa%hrscrow(il, jk)
+      pa%ttlcrol(il,jk)   = pa%hrlcrow(il, jk)
     end do
   end do ! loop 350
 

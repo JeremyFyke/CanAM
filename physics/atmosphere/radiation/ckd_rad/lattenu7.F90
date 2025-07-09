@@ -163,7 +163,7 @@ subroutine lattenu7(tau0, taubnd, ib, ig, o3, q, co2, ch4, an2o, dp, &
 
   if (associated(coeff)) then
      dt0 = dt(:, 1)
-     call attenue6(tau0, taubnd, coeff, mmr, dp, dt0, rmu, isl, ntl, il1, il2, ilg)
+     call attenue6(tau0, taubnd, coeff, mmr, dp, dt0, rmu, isl, ntl, il1, il2, ilg, lay)
   else
      tau0 = taug_min
   end if

@@ -1264,7 +1264,7 @@
     do il = il1,il2
       pa%tbndrow(il,jk)   = pa%tbndrow(il,jk) +   pa%tbndrol(il,jk) * saverad
       pa%taubndrow(il,jk) = pa%taubndrow(il,jk) + pa%taubndrol(il,jk) * saverad
-      pa%ea55row(il,jk)   = pa%ea55row(il,jk) + pa  %ea55rol(il,jk) * saverad
+      pa%ea55row(il,jk)   = pa%ea55row(il,jk) + pa%ea55rol(il,jk) * saverad
       pa%ttpsrol(il,jk)   = pa%hrsrow(il,  jk)
       pa%ttplrol(il,jk)   = pa%hrlrow(il, jk)
       pa%ttscrol(il,jk)   = pa%hrscrow(il, jk)

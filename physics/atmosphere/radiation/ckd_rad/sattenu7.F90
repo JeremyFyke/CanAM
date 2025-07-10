@@ -100,7 +100,7 @@ subroutine sattenu7 (attens, taubnd, ib, ig, rmu, o3, co2, ch4, o2, dp, &
       if (ig <= 2) then
         coeff => cs2o2(:, :, ig)
         mmr = o2(:, 1)
-        call attenue6(attens, coeff, mmr, dp, dt0, rmu, isl, ntl, il1, il2, ilg, lay)
+        call attenue6(attens, taubnd, coeff, mmr, dp, dt0, rmu, isl, ntl, il1, il2, ilg, lay)
       else
         do i = il1, il2
           attens(i) =  1.0
@@ -114,12 +114,12 @@ subroutine sattenu7 (attens, taubnd, ib, ig, rmu, o3, co2, ch4, o2, dp, &
       else
         coeff => cs3co2u(:, :, ig)
         mmr = co2(:, 1)
-        call attenue6 (attens, coeff, mmr, dp, dt0, rmu, isl, ntl, il1, il2, ilg, lay)
+        call attenue6 (attens, taubnd, coeff, mmr, dp, dt0, rmu, isl, ntl, il1, il2, ilg, lay)
       endif
     else if (ib == 4) then
         coeff => cs4ch4(:, :, ig)
         mmr = ch4(:, 1)
-        call attenue6 (attens, coeff, mmr, dp, dt0, rmu, isl, ntl, il1, il2, ilg, lay)
+        call attenue6 (attens, taubnd, coeff, mmr, dp, dt0, rmu, isl, ntl, il1, il2, ilg, lay)
     endif
   !
   else if (gh) then
@@ -152,21 +152,21 @@ subroutine sattenu7 (attens, taubnd, ib, ig, rmu, o3, co2, ch4, o2, dp, &
     else if (ib == 2) then
       coeff => cs2o2gh(:, :, ig)
       mmr = o2(:,1)
-      call attenue6 (attens, coeff, mmr, dp, dt0, rmu, isl, ntl, il1, il2, ilg, lay)
+      call attenue6 (attens, taubnd, coeff, mmr, dp, dt0, rmu, isl, ntl, il1, il2, ilg, lay)
   !
     else if (ib == 3) then
       coeff => cs3co2gh(:, :, ig)
       mmr = co2(:,1)
-      call attenue6 (attens, coeff, mmr, dp, dt0, rmu, isl, ntl, il1, il2, ilg, lay)
+      call attenue6 (attens, taubnd, coeff, mmr, dp, dt0, rmu, isl, ntl, il1, il2, ilg, lay)
   !
     else if (ib == 4) then
       if (ig == 6) then
         mmr = co2(:,1)
-        call attenue6 (attens, cs4co2gh, mmr, dp, dt0, rmu, isl, ntl, il1, il2, ilg, lay)
+        call attenue6 (attens, taubnd, cs4co2gh, mmr, dp, dt0, rmu, isl, ntl, il1, il2, ilg, lay)
       else 
         coeff => cs4ch4gh(:, :, ig)
         mmr = ch4(:,1)
-        call attenue6 (attens, coeff, mmr, dp, dt0, rmu, isl, ntl, il1, il2, ilg, lay)
+        call attenue6 (attens, taubnd, coeff, mmr, dp, dt0, rmu, isl, ntl, il1, il2, ilg, lay)
       endif
     endif
   !

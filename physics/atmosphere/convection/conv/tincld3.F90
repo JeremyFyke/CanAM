@@ -23,13 +23,13 @@ subroutine tincld3(tc,ilg,ilev,msg,il1,il2,lal,wrk,hmnc,qc,qstc, &
   integer, intent(in) :: msg !< Index of the starting level for prognostic moisture in the model \f$[1]\f$
   integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  real*8, intent(inout), dimension(ilg,ilev) :: tc !< Parcel temperature \f$[K]\f$
-  real*8, intent(inout), dimension(ilg,ilev) :: wrk !< Variable description\f$[units]\f$
-  real*8, intent(in),    dimension(ilg,ilev) :: zf !< Local height above ground of model levels \f$[m]\f$
-  real*8, intent(inout), dimension(ilg,ilev) :: qstc !< Saturation water vapor mixing ratio \f$[kg/kg]\f$
-  real*8, intent(in),    dimension(ilg,ilev) :: pf !< Local ambient atmospheric pressure on model levels \f$[mb]\f$
-  real*8, intent(in),    dimension(ilg,ilev) :: hmnc !< Moist static energy for ambient air \f$[J/g]\f$
-  real*8, intent(in),    dimension(ilg,ilev) :: qc !< Ambient total water mixing ratio \f$[kg/kg]\f$
+  real(kind=8), intent(inout), dimension(ilg,ilev) :: tc !< Parcel temperature \f$[K]\f$
+  real(kind=8), intent(inout), dimension(ilg,ilev) :: wrk !< Variable description\f$[units]\f$
+  real(kind=8), intent(in),    dimension(ilg,ilev) :: zf !< Local height above ground of model levels \f$[m]\f$
+  real(kind=8), intent(inout), dimension(ilg,ilev) :: qstc !< Saturation water vapor mixing ratio \f$[kg/kg]\f$
+  real(kind=8), intent(in),    dimension(ilg,ilev) :: pf !< Local ambient atmospheric pressure on model levels \f$[mb]\f$
+  real(kind=8), intent(in),    dimension(ilg,ilev) :: hmnc !< Moist static energy for ambient air \f$[J/g]\f$
+  real(kind=8), intent(in),    dimension(ilg,ilev) :: qc !< Ambient total water mixing ratio \f$[kg/kg]\f$
 
   !
   !     * single-level work fields.
@@ -52,8 +52,8 @@ subroutine tincld3(tc,ilg,ilev,msg,il1,il2,lal,wrk,hmnc,qc,qstc, &
   !==================================================================
   ! physical (adjustable) parameters
   !
-  real*8, parameter :: tmin = 150.
-  real*8, parameter :: tmax = 400.
+  real(kind=8), parameter :: tmin = 150.
+  real(kind=8), parameter :: tmax = 400.
   ! define and document here any adjustable parameters.
   ! this should be variable described using the doxygen format above as
   ! well as a description of its minimum/default/maximum.
@@ -69,15 +69,15 @@ subroutine tincld3(tc,ilg,ilev,msg,il1,il2,lal,wrk,hmnc,qc,qstc, &
   !
   !     * internal scalar quantities.
   !
-  real*8  :: awrk
-  real*8  :: est
-  real*8  :: estref
-  real*8  :: qsttmp
-  real*8  :: qtemp
-  real*8  :: ttemp
-  real*8  :: hmnpr
-  real*8  :: dhmnpr
-  real*8  :: etmp
+  real(kind=8)  :: awrk
+  real(kind=8)  :: est
+  real(kind=8)  :: estref
+  real(kind=8)  :: qsttmp
+  real(kind=8)  :: qtemp
+  real(kind=8)  :: ttemp
+  real(kind=8)  :: hmnpr
+  real(kind=8)  :: dhmnpr
+  real(kind=8)  :: etmp
   real    :: epslim
   integer :: l
   integer :: il

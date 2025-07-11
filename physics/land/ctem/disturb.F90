@@ -986,7 +986,6 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
                           tot_emit_dom(i) * fcancmx(i,j)
             emit_so2(i) = emit_so2(i) + emif_so2(j) * &
                           tot_emit_dom(i) * fcancmx(i,j)
-			
           end if
           !
         end if
@@ -996,4 +995,4 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
     
   end if ! dofire
   return
-end
+end subroutine disturb

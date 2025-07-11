@@ -47,10 +47,14 @@ subroutine snow_albval(albdif, & ! output
   ! albdif: diffuse snow albedo (aka white sky albedo)
   ! albdir: direct beam snow albedo (aka black sky albedo)
   !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
   !
   ! input
   !
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: nbnd !< Variable description\f$[units]\f$
+
   real, intent(in), dimension(ilg) :: smu !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: bc_conc !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: snow_reff !< Variable description\f$[units]\f$
@@ -58,12 +62,6 @@ subroutine snow_albval(albdif, & ! output
 
   real, intent(in), dimension(ilg,nbnd) :: salb !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ilg) :: c_ind !< Variable description\f$[units]\f$
-
-  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: nbnd !< Variable description\f$[units]\f$
-
   !
   ! output
   !

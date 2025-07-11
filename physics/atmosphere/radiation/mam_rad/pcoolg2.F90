@@ -26,37 +26,49 @@ subroutine pcoolg2(h,t,co2,o2,sn2,o,am,zco2o,flux, &
 
   ! called by mamrad2
   ! calls nothing
+  use dpmco2, only: xf, ig, const, constb, boltz, a10, aku, &
+                    amat, bmat, al
 
   implicit none
-  real :: a10
-  real :: aku
-  real :: al
-  real :: amat
-  real :: ao3
-  real :: bmat
-  real :: boltz
-  real :: const
-  real :: constb
+  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  real, intent(in) :: zco2o
+  real, intent(inout), dimension(ilg,59) :: h !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: flux !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,67) :: t !< Variable description\f$[units]\f$
+  real, intent(in), dimension(17) :: co2 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(17) :: o2 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(17) :: sn2 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(17) :: o !< Variable description\f$[units]\f$
+  real, intent(in), dimension(17) :: am !< Variable description\f$[units]\f$
+  ! internal arrays:
+
+  ! su(ilg,67)  - exponential part of the planck function for co2 band
+  !               at x(67) grid
+  ! lambda(ilg,17) - quantum survival probability at the x grid for levels
+  !                  above x=12.5 (indexes 51-67)
+
+  real, intent(inout), dimension(ilg,67) :: su !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,17) :: lambda !< Variable description\f$[units]\f$
+
+  ! auxiliary arrays
+  !
+  real, intent(inout), dimension(ilg) :: h2 !< Variable description\f$[units]\f$
+
   real :: d
   real :: d1
   real :: d2
   real :: hh
   integer :: i
-  integer :: ig
   integer :: il
-  integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer :: im
   integer :: is
   integer :: j
   integer :: js
   real :: tt
-  real :: x
-  real :: xh
   real :: y
   real :: z
-  real, intent(in) :: zco2o
   real :: zn2
   real :: zo2
 
@@ -68,11 +80,11 @@ subroutine pcoolg2(h,t,co2,o2,sn2,o,am,zco2o,flux, &
   ! zco2o    - collisional deactivation rate constant (in cm3/sec)
   ! ilg = il1, il2 - longitude indexes
   ! parameterization coeficients for co2 (calculated by cco2gr) come from
-  ! the co2cfg and piro3 common blocks.
-  ! the following data are defined in the block data dpmco2:
-  ! irregular vertical grid (ig(9)) comes from the pirmgr common block
-  ! pressure scale height arrays (0(2)-16.5,0.25) - pirgrd common block
-  ! some constants for cooling rate calculation - pircons common block
+  ! the dpmco2 module.
+  ! the following data are also defined in the dpmco2 module:
+  ! irregular vertical grid (ig(9))
+  ! pressure scale height arrays (0(2)-16.5,0.25)
+  ! some constants for cooling rate calculation
 
   ! output:
   !  h(ilg,59) - heating rates in erg/g/sec at x = 2-16.5, 0.25
@@ -90,34 +102,6 @@ subroutine pcoolg2(h,t,co2,o2,sn2,o,am,zco2o,flux, &
   !          pressure. where cp = r/am * {7/2*sum[rv,i - for 2-atom gases] +
   !          5/2*SUM[Rv,i - for 1-atom gases]}, R - gas constant, Rv - vmr's.
 
-  real, intent(inout), dimension(ilg,59) :: h !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: flux !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,67) :: t !< Variable description\f$[units]\f$
-  real, intent(in), dimension(17) :: co2 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(17) :: o2 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(17) :: sn2 !< Variable description\f$[units]\f$
-  real, intent(in), dimension(17) :: o !< Variable description\f$[units]\f$
-  real, intent(in), dimension(17) :: am !< Variable description\f$[units]\f$
-
-  common /co2cfg/ amat(43,9),bmat(43,9),al(17)
-  common /pirmgr/ ig(9)
-  common /piro3/  ao3(35,9)
-  common /pirgrd/ x(67),xh(59)
-  common /pircons/ const, constb, boltz, a10, aku
-
-  ! internal arrays:
-
-  ! su(ilg,67)  - exponential part of the planck function for co2 band
-  !               at x(67) grid
-  ! lambda(ilg,17) - quantum survival probability at the x grid for levels
-  !                  above x=12.5 (indexes 51-67)
-
-  real, intent(inout), dimension(ilg,67) :: su !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,17) :: lambda !< Variable description\f$[units]\f$
-
-  ! auxiliary arrays
-  !
-  real, intent(inout), dimension(ilg) :: h2 !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -153,7 +137,7 @@ subroutine pcoolg2(h,t,co2,o2,sn2,o,am,zco2o,flux, &
       zo2=1.e-15*exp(23.37-230.9*y+564.*y*y)
 
       ! ----- air number density:
-      d=1.e6*exp(-x(i+50))/(tt*boltz)
+      d=1.e6*exp(-xf(i+50))/(tt*boltz)
 
       ! ----- collisional deactivation rate:
       z=(sn2(i)*zn2+o2(i)*zo2+o(i)*zco2o)*d
@@ -234,7 +218,7 @@ subroutine pcoolg2(h,t,co2,o2,sn2,o,am,zco2o,flux, &
   end do ! loop 29
 
   return
-end
+end subroutine pcoolg2
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

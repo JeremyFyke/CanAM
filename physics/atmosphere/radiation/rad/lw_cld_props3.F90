@@ -10,6 +10,12 @@ subroutine lw_cld_props3(tauci, omci, gci, f2, & ! output
   use datcldop4, only :  awl => awl_2str, bwl => bwl_2str, cwl => cwl_2str, &
                          ail, bil, cil
   implicit none
+
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: lay   !< Number of vertical layers \f$[unitless]\f$
+  integer, intent(in) :: ib !< Longwave band number \f$[1]\f$
   !
   !     * output data.
   !
@@ -27,12 +33,6 @@ subroutine lw_cld_props3(tauci, omci, gci, f2, & ! output
   real, intent(in) , dimension(ilg,lay) :: radeqvi !< Ice cloud effective radius \f$[um]\f$
 
   real, intent(in) :: cut !< Minimum threshold for input cloud to be considered for radaitive transfer \f$[1]\f$
-
-  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: lay   !< Number of vertical layers \f$[unitless]\f$
-  integer, intent(in) :: ib !< Longwave band number \f$[1]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

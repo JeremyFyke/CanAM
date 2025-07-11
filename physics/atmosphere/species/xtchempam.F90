@@ -173,20 +173,6 @@ subroutine xtchempam(xrow,th,qv, &
   real, parameter :: one = 1.
   real, parameter :: plarge = 1.e+02
   real, parameter :: zero = 0.
-  real, parameter :: zfarr1 = 8.e+04
-  real, parameter :: zfarr2 = -3650.
-  real, parameter :: zfarr3 = 9.7e+04
-  real, parameter :: zfarr4 = 6600.
-  !=======================================================================
-  !     * define function for changing the units
-  !     * from mass-mixing ratio to molecules per cm**3 and vice versa
-  !
-  real :: xtoc
-  real :: ctox
-  xtoc(x,y)=x*6.022e+20/y
-  ctox(x,y)=y/(6.022e+20*x)
-  !
-  !     * x = density of air, y = mol weight in gramm
   !-----------------------------------------------------------------------
   !
   !     * constants.
@@ -530,6 +516,34 @@ subroutine xtchempam(xrow,th,qv, &
   end do
   !
   return
+
+  contains
+
+  !=======================================================================
+  !     * define function for changing the units
+  !     * from mass-mixing ratio to molecules per cm**3 and vice versa
+  !
+  !     * x = density of air, y = mol weight in gramm
+  real function ctox(x, y)
+    implicit none
+    real, intent(in) :: x
+    real, intent(in) :: y
+
+    ctox = y / (6.022e+20 * x)
+
+    return
+  end function ctox
+
+  real function xtoc(x, y)
+    implicit none
+    real, intent(in) :: x
+    real, intent(in) :: y
+
+    xtoc = x * 6.022e+20 / y
+
+    return
+  end function xtoc
+
 end subroutine xtchempam
 
 !> \file

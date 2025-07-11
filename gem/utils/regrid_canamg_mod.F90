@@ -5,13 +5,12 @@
                                 VGD_OK, vgd_free
   use mpi
   use nc_helpher
+  use ccc_helpher
   use ESMF
 
   implicit none
   private
   public :: esmf_regrid_canamg
-
-  integer, parameter :: maxlevs = 200
 
   ! Common Physics grid attributes/values
   integer :: nip, njp, ip1_surf, njpo2
@@ -21,8 +20,9 @@
   integer :: nid, njd
 
   !        Staggerred levels ip1 lists and vertical coordinates
-  integer                        :: nkM, nkT, nkW, ip1vM_diag, ip1vT_diag, ip1vG_diag
+  integer                        :: nkM, nkT, nkW, nkM2, ip1vM_diag, ip1vT_diag, ip1vG_diag
   integer, dimension(:), pointer :: ip1vM, ip1vT, ip1vW
+  real,    dimension(:), pointer :: hybm, hybt, hybw
   type(vgrid_descriptor)         :: vgd
 
   real, dimension(:,:), pointer :: grid_mask_sub, lat_out, lon_out
@@ -37,7 +37,9 @@
   ! Output grid sizes
   integer :: ni_out, nj_out
 
-  logical :: write_netcdf_output
+  logical :: write_netcdf_output = .false.
+  logical :: write_cccma_output = .false.
+  logical :: write_fst_output = .false.
   logical :: goddard_weighting
   logical :: goddard_weighting_corr
   character(len=6) :: regrid_type
@@ -49,10 +51,25 @@
   type(ESMF_field) :: fld_fyin, fld_fyan, fld_fgu1x1
   type(ESMF_routeHandle) :: erh_yin_to_gu1x1, erh_yan_to_gu1x1
   integer, dimension(2) :: gu1x1_shape
+
+  ! Only for use when "write_cccma_output=.true." setting
+  integer, dimension(50), parameter :: ccc_therm_lev = &
+               [-0125, -0165, -0218, -0286, -0373, -0484, -0624, -0800,    10,    13, &
+                   16,    20,    25,    31,    39,    48,    58,    70,    84,   101, &
+                  120,   142,   167,   195,   227,   263,   303,   347,   394,   446, &
+                  502,   561,   619,   673,   720,   761,   796,   827,   853,   875, &
+                  893,   909,   923,   937,   951,   965,   979,   990,   997,  1000]
+  integer, dimension(50), parameter :: ccc_mom_lev = &
+               [-0108, -0144, -0190, -0250, -0327, -0426, -0550, -0708, -0904, 99115, &
+                99145, 99182, 99228, 99283, 99350, 99430, 99525, 99637, 99769, 99923, &
+                  110,   131,   154,   181,   211,   245,   283,   325,   370,   420, &
+                  474,   531,   592,   648,   698,   742,   780,   813,   841,   865, &
+                  885,   902,   916,   930,   944,   958,   972,   986,   995,  1000]
+
  contains
 
   ! Extract and regrid all the fields for every file in Path_workdir_S/model/
- subroutine esmf_regrid_canamg(Path_workdir_S, start_date, imonth, total_days)
+ subroutine esmf_regrid_canamg(Path_workdir_S, start_date, imonth, total_days, out_file_format)
   use read_outcfg_vars, only: Outd_var_S, Outp_var_S, &
                               Outd_allvar_max, Outp_allvar_max, &
                               invariant_output_hour => hour_int
@@ -63,6 +80,7 @@
   character(len=10), intent(in) :: start_date
   integer,           intent(in) :: imonth
   integer,           intent(in) :: total_days
+  character(len=3),  intent(in) :: out_file_format
 
   ! Local parameters
   integer, parameter :: LONG_CHAR = 1024
@@ -74,7 +92,8 @@
   integer :: irank, isize, isub, hour_int
   integer :: err, fdin, nrec, nix, njx, nk, ip1, ip2
   integer :: xoffset, yoffset
-  integer, dimension(maxlevs) :: ip1List, ip1Indx
+  integer, dimension(:), allocatable :: ip1List, ip1Indx
+  integer, dimension(:), allocatable :: cccLevs
   real, dimension(:, :, :), pointer :: fld3D
   real, dimension(:, :),  allocatable, target :: lat_sub1, lon_sub1, lat_sub2, lon_sub2
   real, dimension(:, :),  allocatable :: x_bounds, y_bounds, lat_bounds, lon_bounds
@@ -82,19 +101,21 @@
   real, dimension(ni_g, nj_g), target :: lat_g, lon_g
   real, dimension(ni_g, nj_g) :: area_g, grid_mask_int_yan, grid_mask_int_yin
   character(len=4) :: nomvar, itc_S
+  character(len=2) :: isub_s
   character(len=LONG_CHAR) :: infile, nc_outdir, outputdir
 
   integer :: itc, iv, ncidx, wcount, rc, ii, jj
-  integer :: nlevs, fkey
+  integer :: nlevs, nkeys, fkey
   integer :: last_hr, start_hr, each_mpi_length, nsteps
-  real    :: nsecs
+  integer :: field_id
+  real    :: ntime
 
   logical :: do_datetime, file_exists
 !  character(len=15) :: datetime_c
 
   integer, parameter :: num_phy_wind_flds = 18
   integer, parameter :: num_dyn_wind_flds = 2
-  integer, parameter :: num_invariant_flds = 5
+  integer, parameter :: num_invariant_flds = 6
   integer, dimension(num_phy_wind_flds) :: wncidp
   integer, dimension(num_dyn_wind_flds) :: wncidd
   character(len=4), dimension(num_phy_wind_flds) :: phy_wind_flds
@@ -103,11 +124,20 @@
   integer :: total_output_vars
 
   ! External functions
-  integer, external :: fstinf, fstinl, fstlir, fstprm, fstluk
+  integer, external :: fstinf, fstlir, fstprm
   integer, external :: ezqkdef, ezdefset, ezget_nsubgrids, ezget_subgridids, &
                        ezsint, ezsetopt, ezsetval, gdll, gdrls, gdllfxy
 
-  write_netcdf_output = .true.
+  select case (out_file_format)
+     case ("ncf")
+        write_netcdf_output = .true.
+     case ("fst")
+        write_fst_output = .true.
+     case ("ccc")
+        write_cccma_output = .true.
+     case default
+        write_netcdf_output = .true.
+  end select
   goddard_weighting = .true.
   goddard_weighting_corr = .true.
   regrid_type = "ESMF"
@@ -135,7 +165,7 @@
   call open_fstfile(fdin, nrec, infile, 'RND+OLD+R/O', 'RND')
 
   ! Model (Physics) grid parameters
-  call define_model_yygrid_parameters(fdin, irank, regrid_type)
+  call define_model_grid_parameters(fdin, irank, regrid_type)
 
   if (yinyang_grd_l) then
      ! Setup the target global uniform 1x1 deg. (gaussian) grid
@@ -220,33 +250,41 @@
   end if
 
   ! Setup the netCDF output properties
-  outputdir = trim(Path_workdir_S) // "/output/ncdir/"// start_date
   total_output_vars = Outp_allvar_max + Outd_allvar_max + num_invariant_flds
   write(stdout, *) 'total number of vars: ', total_output_vars
   nsteps = int((last_hr - start_hr) / hour_int) + 1
-  if (write_netcdf_output) &
+  if (write_netcdf_output) then
+     outputdir = trim(Path_workdir_S) // "/output/ncdir/"// start_date
      call ncf_alloc(total_output_vars, isub, outputdir, start_date, nsteps)
+  else
+     outputdir = trim(Path_workdir_S) // "/output/gsdir/"// start_date
+     call ccc_alloc(total_output_vars, isub, outputdir)
+  end if
 
-  allocate(fld3D(nip, njp, maxlevs), stat=err)
+  allocate(fld3D(nip, njp, nkM2), stat=err)
+  allocate(ip1List(nkM2), ip1Indx(nkM2), cccLevs(nkM2))
 
   ! Model dynamical core grid dimensions nid and njd, using the surface pressure 'P0' data
   nomvar = "ME  "
   fkey = fstinf(fdin, nid, njd, nk, -1, ' ', -1, -1, -1, ' ', nomvar)
 
   do_datetime = .true.
-  ncidx = 0
 
   ! Read the needed model invariant fields from the step 0 model output
-  invariant_flds = ['DPTH', 'DZG ', 'FLND', 'FLKR', 'FLKU']
+  invariant_flds = ['DPTH', 'DZG ', 'PORG', 'FLND', 'FLKR', 'FLKU']
   xoffset = 0 ; yoffset = 0
   do iv = 1, num_invariant_flds
      nomvar = invariant_flds(iv)
-     ncidx = ncidx + 1
 
-     call read_field(nomvar, fld3D, ip1List, ip1Indx, nlevs, fdin, nip, njp, maxlevs, &
-                     xoffset, yoffset, ncidx, do_datetime, nsecs)
-     call write_field(nomvar, fld3D, ip1List, ip1Indx, maxlevs, nlevs, nsecs, ncidx)
+     call read_field(nomvar, fld3D, ip1List, ip1Indx, cccLevs, nlevs, nkeys, fdin, nip, njp, &
+                     xoffset, yoffset, do_datetime, ntime)
+     call write_field(nomvar, fld3D, ip1Indx, cccLevs, nlevs, nkeys, ntime, iv)
 
+     if (write_netcdf_output) then
+        call ncf_close(iv, ni_out, nj_out, lon_out, lat_out)
+     else
+        call ccc_close(iv)
+     end if
   end do
 
   call close_fstfile(fdin)
@@ -272,21 +310,20 @@
 
      ! Loop over all Physics fields
      xoffset = 0 ; yoffset = 0
-     ncidx = 0
      wncidp = -1
      do iv = 1, Outp_allvar_max
         nomvar = Outp_var_S(iv)
 
-        ncidx = ncidx + 1
+        ncidx = iv
         if (any(nomvar == phy_wind_flds)) then
            wcount = findloc(phy_wind_flds, value=nomvar, dim=1)
            wncidp(wcount) = ncidx
            cycle
         end if
 
-        call read_field(nomvar, fld3D, ip1List, ip1Indx, nlevs, fdin, nip, njp, maxlevs, &
-                        xoffset, yoffset, ncidx, do_datetime, nsecs)
-        call write_field(nomvar, fld3D, ip1List, ip1Indx, maxlevs, nlevs, nsecs, ncidx)
+        call read_field(nomvar, fld3D, ip1List, ip1Indx, cccLevs, nlevs, nkeys, fdin, nip, njp, &
+                        xoffset, yoffset, do_datetime, ntime)
+        call write_field(nomvar, fld3D, ip1Indx, cccLevs, nlevs, nkeys, ntime, ncidx)
 
      end do
      ! Read, regrid and write out the regrridded wind (vector) fields separately
@@ -300,16 +337,16 @@
      do iv = 1, Outd_allvar_max
 
         nomvar = Outd_var_S(iv)
-        ncidx = ncidx + 1
+        ncidx = Outp_allvar_max + iv
         if (any(nomvar == dyn_wind_flds)) then
            wcount = findloc(dyn_wind_flds, value=nomvar, dim=1)
            wncidd(wcount) = ncidx
            cycle
         end if
 
-        call read_field(nomvar, fld3D, ip1List, ip1Indx, nlevs, fdin, nid, njd, maxlevs, &
-                        xoffset, yoffset, ncidx, do_datetime, nsecs)
-        call write_field(nomvar, fld3D, ip1List, ip1Indx, maxlevs, nlevs, nsecs, ncidx)
+        call read_field(nomvar, fld3D, ip1List, ip1Indx, cccLevs, nlevs, nkeys, fdin, nid, njd, &
+                        xoffset, yoffset, do_datetime, ntime)
+        call write_field(nomvar, fld3D, ip1Indx, cccLevs, nlevs, nkeys, ntime, ncidx)
 
      end do
      call read_wind_fields(dyn_wind_flds, num_dyn_wind_flds, subgridids, nsubgrids, &
@@ -324,6 +361,16 @@
      call close_fstfile(fdin)
   end do
 
+  if (write_netcdf_output) then
+     do iv = 1, total_output_vars
+        call ncf_close(iv, ni_out, nj_out, lon_out, lat_out)
+     end do
+  else
+     do iv = 1, ncidx
+        call ccc_close(iv)
+     end do
+  end if
+
   if (yinyang_grd_l) then
      deallocate (grid_mask, stat=err)
      deallocate(subgridids, lat_sub1, lon_sub1, lat_sub2, lon_sub2, stat=err)
@@ -332,12 +379,7 @@
      deallocate(lon_sub1, lat_sub1, stat=err)
   end if
   deallocate(fld3D, stat=err)
-
-  if (write_netcdf_output) then
-     do iv = 1, ncidx
-        call ncf_close(iv, ni_out, nj_out, lon_out, lat_out)
-     end do
-  end if
+  deallocate(ip1List, ip1Indx, cccLevs)
 
   if (regrid_type(1:4) == "ESMF") then
      call ESMF_Finalize(endflag=ESMF_END_KEEPMPI, rc=rc)
@@ -347,11 +389,15 @@
   err = gdrls(gdgem)
   err = gdrls(gdgauss)
 
+  ! Remove the error status file to signifiy that the prgram successfully ran till completion
+  write(isub_s, "(i2.2)") isub
+  call system("rm -f error_status_" // isub_s)
+
   return
  end subroutine esmf_regrid_canamg
 
 !!============================================================================
- subroutine define_model_yygrid_parameters(fdin, irank, regrid_type)
+ subroutine define_model_grid_parameters(fdin, irank, regrid_type)
    implicit none
 !
     integer,          intent(in)    :: fdin
@@ -373,7 +419,7 @@
                                        area_sub1, area_sub2
 
     ! External functions
-    integer, external :: fstinf, fstinl, fstlir, fstprm, fstluk
+    integer, external :: fstinf, fstlir, fstprm, fstluk
     integer, external :: ezqkdef, ezget_nsubgrids, ezget_subgridids, gdll, gdllfxy
 !
     ! Model Staggerred 3D Vertical level attributes
@@ -389,14 +435,17 @@
     if (vgd_get(vgd, 'VIPM - level ip1 list (m)', ip1vM) /= VGD_OK) err = -1
     if (vgd_get(vgd, 'VIPT - level ip1 list (t)', ip1vT) /= VGD_OK) err = -1
     if (vgd_get(vgd, 'VIPW - level ip1 list (w)', ip1vW) /= VGD_OK) err = -1
+    if (vgd_get(vgd, 'VCDM - vertical coordinate (m)', hybm) /= VGD_OK) err = -1
+    if (vgd_get(vgd, 'VCDT - vertical coordinate (t)', hybt) /= VGD_OK) err = -1
+    if (vgd_get(vgd, 'VCDW - vertical coordinate (w)', hybw) /= VGD_OK) err = -1
     if (vgd_get(vgd, 'DIPM - IP1 of diagnostic level (m)', ip1vM_diag) /= VGD_OK) err = -1
     if (vgd_get(vgd, 'DIPT - IP1 of diagnostic level (t)', ip1vT_diag) /= VGD_OK) err = -1
   ! if (vgd_get(vgd, 'DIPW - IP1 of diagnostic level (w)', ip1vW_diag) /= VGD_OK) err = -1
     if (vgd_get(vgd, 'NL_M - number of momentum levels', nkM) /= VGD_OK) err = -1
     if (vgd_get(vgd, 'NL_T - number of thermodynamic levels', nkT) /= VGD_OK) err = -1
     if (vgd_get(vgd, 'NL_W - number of thermodynamic levels', nkW) /= VGD_OK) err = -1
+    nkM2 = nkM * 2
     ip1vG_diag = ip1vM(nkM - 1)
-
 
     nomvar = "DX  "
     fkey = fstinf(fdin, nip, njp, nk, -1, ' ', -1, -1, -1, ' ', nomvar)
@@ -469,7 +518,7 @@
     end if
 
     return
- end subroutine define_model_yygrid_parameters
+ end subroutine define_model_grid_parameters
 
 !============================================================================
  subroutine read_wind_fields(wind_flds, num_wind_flds, gridids, ngrids, &
@@ -492,11 +541,12 @@
   character(len=4) :: var1, var2
   real, dimension(nip, njpo2) :: zwnd, mwnd
   real, dimension(nip, njpo2) :: zwndrot, mwndrot
-  real, dimension(nip, njp, nkM) :: field1, field2
-  integer :: nlevs, npts
+  real, dimension(nip, njp, nkM2) :: field1, field2
+  integer :: nlevs, nkeys, npts
   integer :: ncidx1, ncidx2
   integer :: ik, nw, ier
-  integer, dimension(nkM) :: ip1List, ip1Indx
+  integer, dimension(nkM2) :: ip1List, ip1Indx
+  integer, dimension(nkM2) :: cccLevs
   real :: nseconds
 
   integer, external :: gdlluvfuv
@@ -508,15 +558,15 @@
 
      var1 = wind_flds(nw)
      ncidx1 = wncid(nw)
-     call read_field(var1, field1, ip1List, ip1Indx, nlevs, iunit, ni, nj, nkM, &
-                     xoff, yoff, ncidx1, calc_datetime_l, nseconds)
+     call read_field(var1, field1, ip1List, ip1Indx, cccLevs, nlevs, nkeys, iunit, ni, nj, &
+                     xoff, yoff, calc_datetime_l, nseconds)
      ! No point in continuing if the first field of the pair is not found
      if (nlevs == 0) cycle
 
      var2 = wind_flds(nw + 1)
      ncidx2 = wncid(nw + 1)
-     call read_field(var2, field2, ip1List, ip1Indx, nlevs, iunit, ni, nj, nkM, &
-                     xoff, yoff, ncidx2, calc_datetime_l, nseconds)
+     call read_field(var2, field2, ip1List, ip1Indx, cccLevs, nlevs, nkeys, iunit, ni, nj, &
+                     xoff, yoff, calc_datetime_l, nseconds)
      if (nlevs == 0) cycle
      ! Rotate the wind fields, sub-grid by sub-grid, level by level
 
@@ -546,38 +596,40 @@
         end do
      end if
 
-     call write_field(var1, field1, ip1List, ip1Indx, nkM, nlevs, nseconds, ncidx1)
-     call write_field(var2, field2, ip1List, ip1Indx, nkM, nlevs, nseconds, ncidx2)
+     call write_field(var1, field1, ip1Indx, cccLevs, nlevs, nkeys, nseconds, ncidx1)
+     call write_field(var2, field2, ip1Indx, cccLevs, nlevs, nkeys, nseconds, ncidx2)
   end do
 
   return
  end subroutine read_wind_fields
 
 !============================================================================
- subroutine read_field(flabel, fvar, ip1s, ip1_indx, nlevs, iun, ni, nj, nvk, xoffset, yoffset, ncid, calc_datetime, nsecs)
+ subroutine read_field(flabel, fvar, ip1s, ip1_indx, ccclevels, nlevs, nkeys, iun, ni, nj, &
+                       xoffset, yoffset, calc_datetime, ntime)
    implicit none
 
-   integer, intent(in)  :: iun, ni, nj, nvk
-   integer, intent(in)  :: xoffset, yoffset, ncid
-   integer, intent(out) :: nlevs
-   integer, dimension(nvk), intent(out) :: ip1s
-   integer, dimension(nvk), intent(out) :: ip1_indx
-   real, dimension(nip, njp, nvk), intent(out) :: fvar
+   integer, intent(in)  :: iun, ni, nj
+   integer, intent(in)  :: xoffset, yoffset
+   integer, intent(out) :: nkeys, nlevs
+   integer, dimension(nkM2), intent(out) :: ip1s
+   integer, dimension(nkM2), intent(out) :: ip1_indx
+   integer, dimension(nkM2), intent(out) :: ccclevels
+   real, dimension(nip, njp, nkM2), intent(out) :: fvar
    character(len=4), intent(in)  :: flabel
    logical, intent(inout) :: calc_datetime
   ! character(len=15), intent(out) :: datetime_s
-   real, intent(out) :: nsecs
+   real, intent(out) :: ntime
 
    character(len=1) :: typvarx, grtyp
    character(len=4) :: nomvar
    character(len=12) :: etiketx
    integer :: dateox, deetx, npasx, nbitsx, datypx, nx, ny, nz, ip1, ip2x, ip3x, &
               ig1x, ig2x, ig3x, ig4x, swax, lngx, dltfx, ubcx, ex1x, ex2x, ex3x
-   integer :: nkeys, idatev, datev, hhmmss00
+   integer :: idatev, datev, hhmmss00
    integer :: err, ik, jk
    integer :: istart, iend, jstart, jend, jstart2, jend2
    logical :: is_thermo, is_mom, is_vwind, is_GZ_diag
-   integer, dimension(maxlevs) :: keys
+   integer, dimension(nKM2) :: keys
    real, dimension(ni, nj) :: fvar2D
    real :: jdat
    real(kind=real64) :: nhours
@@ -587,9 +639,11 @@
 
    nlevs = 0
 
-   err = fstinl(iun, nx, ny, nz, -1, '', -1, -1, -1, '', flabel, &
-                keys, nkeys, maxlevs)
-!   call handle_error(err,'regrid_main','Getting key list')
+   err = fstinl(iun, nx, ny, nz, -1, '', -1, -1, -1, '', flabel, keys, nkeys, nKM2)
+   if (err < 0) then
+      write(*, *) 'fstinl error;', err, nkeys, nkM2, flabel
+      stop 1
+   end if
    if (nkeys < 1) return
 
    if (trim(flabel) == 'WW') then
@@ -621,10 +675,7 @@
       err = fstprm(keys(ik), dateox, deetx, npasx, nx, ny, nz, nbitsx, datypx, &
                    ip1, ip2x, ip3x, typvarx, nomvar, etiketx, grtyp,           &
                    ig1x, ig2x, ig3x, ig4x, swax, lngx, dltfx, ubcx, ex1x, ex2x, ex3x)
-      if (nomvar == 'CO2 ') then
-         if (nx /= nid .or. ny /= njd) cycle
-      end if
-!      call handle_error(err, 'regrid_main', 'Getting record information')
+
       ! Determine if thermodynamic or momentum diagnostic level exist
       if (ip1 == ip1vT(1)) then
          is_thermo = .true.
@@ -648,7 +699,11 @@
       end if
    end do
 
-   nsecs = real(deetx) * npasx
+   if (write_cccma_output) then
+      ntime = real(npasx)
+   else
+      ntime = real(deetx) * npasx
+   end if
    if (.not. calc_datetime) then
       jdat = jjulien(real(deetx), npasx, dateox)
       nhours = real((jdat - 1.0)*24.0, kind=real64)
@@ -659,22 +714,19 @@
       calc_datetime = .true.
    end if
 
-   nlevs = jk
    if (is_GZ_diag) then
       is_mom = .false. ; is_thermo = .false.
    end if
-   if (is_mom .or. is_thermo) nlevs = nkM - 2
 
-   if (nlevs == 0) return
+   if (jk == 0) return
 
-   if (nlevs == 1) then
+   if (jk == 1) then
       ip1_indx(1) = 1
+      nlevs = 1
+      ccclevels(1) = 1
    else
-      call reorder_keys(ip1s, ip1_indx, nkeys, nlevs, nvk, is_mom, is_thermo, is_vwind, is_GZ_diag)
-   end if
-
-   if (write_netcdf_output) then
-      call ncf_def(flabel, ni_out, nj_out, nlevs, ncid)
+      call reorder_keys(ip1s, ip1_indx, ccclevels, nkeys, nlevs, &
+                        is_mom, is_thermo, is_vwind, is_GZ_diag)
    end if
 
    return
@@ -729,25 +781,25 @@
  end subroutine close_fstfile
 
 !============================================================================
- subroutine write_field(flabel, fvar, ip1s, ip1_indx, nvk, nlevs, nsecs, ncid)
+ subroutine write_field(flabel, fvar, ip1_indx, ccclevels, nlevs, nkeys, ntime, ncid)
    implicit none
 
-   integer, intent(in)  :: nlevs, nvk, ncid
-   integer, dimension(nvk), intent(in) :: ip1s
-   integer, dimension(nvk), intent(in) :: ip1_indx
-   real, dimension(nip, njp, nvk), intent(in), target :: fvar
+   integer, intent(in)  :: nlevs, nkeys, ncid
+   integer, dimension(nkM2), intent(in) :: ip1_indx
+   integer, dimension(nkM2), intent(in) :: ccclevels
+   real, dimension(nip, njp, nkM2), intent(in) :: fvar
    character(len=4),  intent(in) :: flabel
-   real, intent(in) :: nsecs
+   real, intent(in) :: ntime
 
    ! Diagnostic tracer fields to be split by levels into different labels
     character(len=4), dimension(6) :: tracer_diags = ['VIXX', 'VMXX', 'VSXX', &
                                                       'XFXX', 'XKXX', 'XLXX']
-   integer :: err, ik, jk, nk
+   integer :: err, ik, jk
    real, dimension(ni_out, nj_out) :: outfld, outfld_yin, outfld_yan
    real, dimension(ni_out, nj_out, nlevs), target :: fvar_g
-   real, dimension(:, :), pointer :: fvar2D
    real, dimension(nip, njpo2) :: fvar2D_yin, fvar2D_yan
 
+   integer, dimension(nlevs) :: levels_enc
    character(len=4) :: olabl
    character(len=2) :: zz
    logical :: split_levels
@@ -756,13 +808,12 @@
 
    if (nlevs < 1) return
 
-   nk = 1
+   split_levels = any(flabel == tracer_diags)
 
-   split_levels = .false.
-   if (any(flabel == tracer_diags)) split_levels = .true.
    if (yinyang_grd_l) then
-      do ik = 1, nlevs
+      do ik = 1, nkeys
          jk = ip1_indx(ik)
+         if (jk < 1) cycle
          fvar2D_yin(1:nip, 1:njpo2) = fvar(1:nip, 1:njpo2, ik)
          fvar2D_yan(1:nip, 1:njpo2) = fvar(1:nip, (njpo2+1):njp, ik)
 
@@ -780,75 +831,99 @@
          fvar_g(1:ni_out, 1:nj_out, jk) = outfld(1:ni_out, 1:nj_out)
       end do
    else
-      do ik = 1, nlevs
+      do ik = 1, nkeys
          jk = ip1_indx(ik)
+         if (jk < 1) cycle
          fvar_g(1:ni_out, 1:nj_out, jk) = fvar(1:nip, 1:njpo2, ik)
       end do
    end if
 
-!   if (split_levels) then
-!      do jk = 1, nlevs
-!         write(zz, '(i2.2)') jk
-!         olabl = flabel(1:2) // zz
-!         fvar2D(1:ni_g, 1:nj_g) => fvar_g(:, :, jk)
-!      end do
-!   else
-!      do jk = 1, nlevs
-!         fvar2D(1:ni_g, 1:nj_g) => fvar_g(:, :, jk)
-!      end do
-!   end if
    if (write_netcdf_output) then
-      call ncf_write(fvar_g, ni_out, nj_out, nlevs, nsecs, ncid)
+      call ncf_def(flabel, ni_out, nj_out, nlevs, ncid)
+      call ncf_write(fvar_g, ni_out, nj_out, nlevs, ntime, ncid)
+   else
+      !if (split_levels) then
+      !   do jk = 1, nlevs
+      !      write(zz, '(i2.2)') jk
+      !      olabl = flabel(1:2) // zz
+      !      levels_enc(jk) = 1
+      !      call ccc_write(fvar_g(:, :, jk:jk), ni_out, nj_out, 1, olabl, levels_enc(jk:jk), ntime, ncid)
+      !   end do
+      !else
+         levels_enc(1:nlevs) = ccclevels(1:nlevs)
+         call ccc_write(fvar_g, ni_out, nj_out, nlevs, flabel, levels_enc, ntime, ncid)
+      !end if
    end if
 
    return
  end subroutine write_field
 
 !============================================================================
- subroutine reorder_keys(F_ip1s, F_ip1_ind, F_nkeys, F_nlevs, nvk, is_mom, is_thermo, is_vwind, &
-                         is_GZ_diag)
+ subroutine reorder_keys(F_ip1s, F_ip1_ind, F_clevs, F_nkeys, F_nlevs, &
+                         is_mom, is_thermo, is_vwind, is_GZ_diag)
    implicit none
 
-   integer, intent(in) :: F_nkeys, F_nlevs, nvk
-   logical, intent(in) :: is_mom, is_thermo, is_vwind, is_GZ_diag
-   integer, dimension(nvk), intent(in)  :: F_ip1s
-   integer, dimension(nvk), intent(out) :: F_ip1_ind
+   integer, intent(in)  :: F_nkeys
+   integer, intent(out) :: F_nlevs
+   logical, intent(in)  :: is_mom, is_thermo, is_vwind, is_GZ_diag
+   integer, dimension(nkM2), intent(in)  :: F_ip1s
+   integer, dimension(nkM2), intent(out) :: F_ip1_ind
+   integer, dimension(nkM2), intent(out) :: F_clevs
 
    character(len=12) :: dummy_S
-   integer :: ip1_kind, k, new_indx, nm
+   integer :: ip1_kind, k, jk, new_indx, nm
    real :: zp1
 
-   if (F_nkeys == 1) return
+   F_ip1_ind = -1
 
+   if (F_nkeys == 1) then
+      F_nlevs = 1
+      F_ip1_ind(1) = 1
+      F_clevs(1) = 1
+      return
+   end if
+
+   jk = 0
    if (is_mom) then
       do k = 1, F_nkeys
          new_indx = findloc(ip1vM, value=F_ip1s(k), dim=1)
          if (new_indx < 1 .or. F_ip1s(k) == ip1vM_diag) cycle
+         jk = jk + 1
          F_ip1_ind(k) = new_indx
+         F_clevs(jk) = ccc_mom_lev(jk)
       end do
    else if (is_thermo) then
       do k = 1, F_nkeys
          new_indx = findloc(ip1vT, value=F_ip1s(k), dim=1)
          if (new_indx < 1 .or. F_ip1s(k) == ip1vT_diag) cycle
+         jk = jk + 1
          F_ip1_ind(k) = new_indx
+         F_clevs(jk) = ccc_therm_lev(jk)
       end do
    else if (is_vwind) then
       do k = 1, F_nkeys
          new_indx = findloc(ip1vW, value=F_ip1s(k), dim=1)
          if (new_indx < 1 .or. F_ip1s(k) == ip1vT_diag) cycle
+         jk = jk + 1
          F_ip1_ind(k) = new_indx
+         F_clevs(jk) = ccc_therm_lev(jk)
       end do
    else if (is_GZ_diag) then
       do k = 1, F_nkeys
+         ! First look for the levels' ip1 in the momentum ip1s
          nm = findloc(ip1vM, value=F_ip1s(k), dim=1)
-         if (nm < 1) cycle
-         new_indx = (nm * 2) - 1
-         F_ip1_ind(k) = new_indx
-      end do
-      do k = 1, F_nkeys
-         nm = findloc(ip1vT, value=F_ip1s(k), dim=1)
-         if (nm < 1) cycle
-         new_indx = nm * 2
+         if (nm < 1) then
+            ! Try a second check in the thermodynamic levels' ip1s
+            nm = findloc(ip1vT, value=F_ip1s(k), dim=1)
+            if (nm < 1) cycle
+            new_indx = nm * 2
+            jk = jk + 1
+            F_clevs(new_indx) = ccc_therm_lev(nm)
+         else
+            new_indx = (nm * 2) - 1
+            jk = jk + 1
+            F_clevs(new_indx) = ccc_mom_lev(nm)
+         end if
          F_ip1_ind(k) = new_indx
       end do
    else
@@ -858,18 +933,24 @@
          ! Matching level encodings, or any level type that is not KIND_ARBITRARY return
          do k = 1, F_nkeys
             F_ip1_ind(k) = k
+            F_clevs(k) = k
          end do
       else
          ! Non-matching level encodings, recorder the keys
          new_indx = nint(zp1)
          F_ip1_ind(1) = new_indx
+         F_clevs(1) = 1
          do k = 2, F_nkeys
             call convip_plus(F_ip1s(k), zp1, ip1_kind, -1, dummy_S, .false.)
             new_indx = nint(zp1)
             F_ip1_ind(k) = new_indx
+            F_clevs(k) = k
          end do
       end if
+      jk = F_nkeys
    end if
+
+   F_nlevs = jk
 
    return
  end subroutine reorder_keys

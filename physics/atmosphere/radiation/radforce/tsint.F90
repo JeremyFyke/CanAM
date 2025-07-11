@@ -6,13 +6,13 @@
 subroutine tsint(rval,curr_time,times,ts,ld,nin,nt)
   implicit none
   !
-  real, intent(inout), dimension(nin) :: rval !< space for return values\f$[units]\f$
-  real*8, intent(in) :: curr_time !< current time\f$[units]\f$
-  real*8, intent(in) , dimension(nt) :: times !< times corresponding to 2nd dim of TS\f$[units]\f$
-  real, intent(in), dimension(ld,nt) :: ts !< nodal values\f$[units]\f$
   integer, intent(in) :: ld !< leading dim of TS\f$[units]\f$
   integer, intent(in) :: nin !< number of values to interpolate\f$[units]\f$
   integer, intent(in) :: nt !< number of temporal nodes\f$[units]\f$
+  real, intent(inout), dimension(nin) :: rval !< space for return values\f$[units]\f$
+  real(kind=8), intent(in) :: curr_time !< current time\f$[units]\f$
+  real(kind=8), intent(in) , dimension(nt) :: times !< times corresponding to 2nd dim of TS\f$[units]\f$
+  real, intent(in), dimension(ld,nt) :: ts !< nodal values\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -28,7 +28,7 @@ subroutine tsint(rval,curr_time,times,ts,ld,nin,nt)
   !==================================================================
 
   !--- local
-  real*8 :: den
+  real(kind=8) :: den
   real :: w1
   real :: w2
   integer :: i
@@ -78,12 +78,12 @@ subroutine tsint(rval,curr_time,times,ts,ld,nin,nt)
   end do
   if (verbose > 0) then
     nn = min(5,nin)
-    write(6,'(a,i6,a,1pe16.8,a,$)')'node ',n1,' :: time ', &
+    write(6,'(a,i6,a,1pe16.8,a)')'node ',n1,' :: time ', &
                                   times(n1),' :: '
     write(6,'(1p6e16.8)')ts(1:nn,n1)
-    write(6,'(a,1pe16.8,a,$)')'   int val :: time ',curr_time,' :: '
+    write(6,'(a,1pe16.8,a)')'   int val :: time ',curr_time,' :: '
     write(6,'(1p6e16.8)')rval(1:nn)
-    write(6,'(a,i6,a,1pe16.8,a,$)')'node ',n2,' :: time ', &
+    write(6,'(a,i6,a,1pe16.8,a)')'node ',n2,' :: time ', &
                                   times(n2),' :: '
     write(6,'(1p6e16.8)')ts(1:nn,n2)
     write(6, * )'===================================================='
@@ -91,7 +91,7 @@ subroutine tsint(rval,curr_time,times,ts,ld,nin,nt)
 
   return
   !-----------------------------------------------------------------------
-end
+end subroutine tsint
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

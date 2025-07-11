@@ -38,26 +38,14 @@ subroutine co2nir(hsco2,hr,rmu0, &
   !                 by precl2 which is called after thermdat2)
   ! k1co2s,k2co2s, wco2s,wco2st - indexes and weights to implement the heating
   !                           (passed through radidx, calculated in thermdat2)
-
+  use pco2nir, only: tco2ir, qnir
+  use dpmco2,  only: co2cl
   implicit none
-  real :: a18lin
   real, intent(in) :: cco2
-  real :: co2cl
-  real :: co2vp
-  real :: g
-  real :: heatco2
-  integer :: i
-  integer :: il
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer :: k
-  integer :: kk
   integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
-  real :: qnir
-  real :: tco2
-  real :: tco2ir
-
   real, intent(inout), dimension(ilg,lay) :: hsco2 !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: rmu0 !< Variable description\f$[units]\f$
 
@@ -69,14 +57,20 @@ subroutine co2nir(hsco2,hr,rmu0, &
   integer, intent(in) :: k1co2s !< Variable description\f$[units]\f$
   integer, intent(in) :: k2co2s !< Variable description\f$[units]\f$
   integer, intent(in),dimension(lay)   :: icd !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,49) :: hr !< Variable description\f$[units]\f$
 
-  common /pirco2/ co2vp(67), co2cl(67)
-  common /co2nirp/ tco2ir(49,10),qnir(49,10)
+  real :: a18lin
+  real :: g
+  real :: heatco2
+  integer :: i
+  integer :: il
+  integer :: k
+  integer :: kk
+  real :: tco2
 
   ! auxiliary arrays
-  real, intent(inout), dimension(ilg,49) :: hr !< Variable description\f$[units]\f$
-  real :: tco2o(10) !<
-  real :: qco2o(10) !<
+  real, dimension(10) :: tco2o !<
+  real, dimension(10) :: qco2o !<
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -156,7 +150,7 @@ subroutine co2nir(hsco2,hr,rmu0, &
   end do ! loop 22
 
   return
-end
+end subroutine co2nir
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

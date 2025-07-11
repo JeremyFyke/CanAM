@@ -69,8 +69,8 @@ module em_scenarios_defs
    integer :: ghg_co2_scn_mode, ghg_ch4_scn_mode, ghg_n2o_scn_mode
    integer :: ghg_f11_scn_mode, ghg_f12_scn_mode, ghg_f113_scn_mode, ghg_f114_scn_mode
    !--- A year offset that is added to each GHG time array
-   real*8 :: ghg_co2_scn_offset, ghg_ch4_scn_offset, ghg_n2o_scn_offset
-   real*8 :: ghg_f11_scn_offset, ghg_f12_scn_offset, ghg_f113_scn_offset, ghg_f114_scn_offset
+   real(kind=8) :: ghg_co2_scn_offset, ghg_ch4_scn_offset, ghg_n2o_scn_offset
+   real(kind=8) :: ghg_f11_scn_offset, ghg_f12_scn_offset, ghg_f113_scn_offset, ghg_f114_scn_offset
 
    !--- Flags to indicate how emissions of Ozone Depleting Substances (ODS) are
    !    to be interpolated if gas_chem=TRUE
@@ -80,7 +80,7 @@ module em_scenarios_defs
    !---              = 0        use a default value corresponding to the year 2000, set in gaschem_tracers_init
    integer :: ods_mode
    !--- A year offset that is added to each ODS time array
-   real*8 :: ods_offset
+   real(kind=8) :: ods_offset
 
 
    integer, parameter :: num_em_aero = 3 ! Maximum number of emission scenarios that could be set.

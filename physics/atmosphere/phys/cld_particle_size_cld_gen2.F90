@@ -10,6 +10,15 @@ subroutine cld_particle_size_cld_gen2(rel_sub, rei_sub, & ! output
                                       nx_loc, ipph_re)
   implicit none
 
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: lay   !< Number of vertical layers \f$[unitless]\f$
+  integer, intent(in) :: lev   !< Number of vertical levels plus 1 \f$[unitless]\f$
+  integer, intent(in) :: nx_loc   !< Number of cloud subcolumns in an atmospheric column \f$[unitless]\f$
+
+  integer, intent(in) :: ipph_re !< Variable description\f$[units]\f$
+
   !
   ! input data
   !
@@ -19,15 +28,6 @@ subroutine cld_particle_size_cld_gen2(rel_sub, rei_sub, & ! output
   real, intent(in) , dimension(ilg,lay) :: cdd !< Cloud liquid water droplet number concentration\f$[units]\f$
   real, intent(in) , dimension(ilg,lay) :: radeqvw !< Liquid cloud particle size\f$[units]\f$
   real, intent(in) , dimension(ilg,lay) :: radeqvi !< Ice cloud particle size\f$[units]\f$
-
-  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: lay   !< Number of vertical layers \f$[unitless]\f$
-  integer, intent(in) :: lev   !< Number of vertical levels plus 1 \f$[unitless]\f$
-  integer, intent(in) :: nx_loc   !< Number of cloud subcolumns in an atmospheric column \f$[unitless]\f$
-
-  integer, intent(in) :: ipph_re !< Variable description\f$[units]\f$
 
   !
   ! output data

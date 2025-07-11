@@ -55,6 +55,8 @@
   MKARR2DN(slwcrow,          slwcpak,              ILG,ILEV              , SLWC, Shallow cumulus cloud liquid mixing ratio [Kg/Kg]                                      ,  p, 0, 1, )
   MKARR2DN(tbndrol,          tbndpal,              ILG,ILEV              , TBNL, Number of times temperatures are clipped on a radiative timestep [dimensionless]       ,  p, 0, 0, )
   MKARR2DN(tbndrow,          tbndpak,              ILG,ILEV              , TBND, Average number of times temperatures are clipped over ISRAD timesteps [dimensionless]  ,  p, 0, 0, )
+  MKARR2DN(taubndrol,        taubndpal,            ILG,ILEV              , TAUL, Number of times gas optical thickness are reset on a radiative timestep [dimensionless],  p, 0, 0, )
+  MKARR2DN(taubndrow,        taubndpak,            ILG,ILEV              , TAUB, Average number of times gas optical thickness are reset over ISRAD timesteps [dimensionless]  ,  p, 0, 0, )
   MKARR2DN(ea55rol,          ea55pal,              ILG,ILEV              , E55L, Instantaneous aerosol extinction optical thickness at 0.55 microns [dimensionless]     ,  p, 0, 0, )
   MKARR2DN(ea55row,          ea55pak,              ILG,ILEV              , EA55, Average aerosol extinction optical thickness at 0.55 microns  [dimensionless]          ,  p, 0, 0, )
   MKARR2DN(wrkarol,          wrkapal,              ILG,NBS               , WRKA, Vertically integrated aerosol optical thickness [dimensionless]                        ,  p, 0, 0, )

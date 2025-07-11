@@ -14,6 +14,9 @@ subroutine lktrans (cq1a,cq1b,cq2a,cq2b,cq3a,cq3b, &
   !
   ! ----* input fields *------------------------------------------------
   !
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
   real, intent(in),dimension(ilg) :: blak !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: cq1a !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: cq1b !< Variable description\f$[units]\f$
@@ -24,9 +27,6 @@ subroutine lktrans (cq1a,cq1b,cq2a,cq2b,cq3a,cq3b, &
   real, intent(inout),dimension(ilg) :: cq1bi !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: cq2bi !< Variable description\f$[units]\f$
   real, intent(inout),dimension(ilg) :: cq3bi !< Variable description\f$[units]\f$
-  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

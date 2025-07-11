@@ -28,6 +28,12 @@ subroutine ocnalb(salb, csal, & ! output
   !     * ksalb = 2...surface albedo is calculated from a formula
   !
   implicit none
+  integer, intent(in) :: ksalb !< Variable description\f$[units]\f$
+  integer, intent(in) :: il1 !< Variable description\f$[units]\f$
+  integer, intent(in) :: il2 !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilg !< Variable description\f$[units]\f$
+  integer, intent(in) :: nbs !< Variable description\f$[units]\f$
+  integer, intent(in) :: isnoalb !< Variable description\f$[units]\f$
   !
   !     * output data.
   !
@@ -46,12 +52,10 @@ subroutine ocnalb(salb, csal, & ! output
   real, intent(in) , dimension(ilg) :: wcap !< Variable description\f$[units]\f$
   real, intent(in) , dimension(ilg) :: gt !< Variable description\f$[units]\f$
 
-  integer, intent(in) :: ksalb !< Variable description\f$[units]\f$
-  integer, intent(in) :: il1 !< Variable description\f$[units]\f$
-  integer, intent(in) :: il2 !< Variable description\f$[units]\f$
-  integer, intent(in) :: ilg !< Variable description\f$[units]\f$
-  integer, intent(in) :: nbs !< Variable description\f$[units]\f$
-  integer, intent(in) :: isnoalb !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,nbs) :: fsd !<
+  real, intent(in), dimension(ilg,nbs) :: fsf !<
+  real, intent(in), dimension(ilg,nbs) :: csd !<
+  real, intent(in), dimension(ilg,nbs) :: csf !<
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -71,10 +75,6 @@ subroutine ocnalb(salb, csal, & ! output
   !
   !     * local data.
   !
-  real, intent(in), dimension(ilg,nbs) :: fsd !<
-  real, intent(in), dimension(ilg,nbs) :: fsf !<
-  real, intent(in), dimension(ilg,nbs) :: csd !<
-  real, intent(in), dimension(ilg,nbs) :: csf !<
   real, dimension(ilg,nbs) :: wdircta !<
   real, dimension(ilg,nbs) :: wdirctc !<
   real, dimension(ilg,nbs) :: wdiffua !<
@@ -101,9 +101,6 @@ subroutine ocnalb(salb, csal, & ! output
   real  :: alball !<
   real  :: alwcap !<
   real  :: x !<
-  real  :: acoef !<
-  real  :: bcoef !<
-  real  :: arg !<
   !
   real :: ws !<
   real :: fs !<
@@ -133,11 +130,6 @@ subroutine ocnalb(salb, csal, & ! output
   integer :: i !<
   integer :: ib !<
   !
-  !     * statement functions for whitecaps parameterizations.
-  !
-  acoef(arg)=6.779e-03-1.83e-03*arg+1.917e-04*arg**2 &
-           -3.778e-06*arg**3
-  bcoef(arg)=0.7566+6.096e-02*arg-6.547e-03*arg**2+1.276e-04*arg**3
   !======================================================================
   if (ksalb==1) then
     !
@@ -334,7 +326,33 @@ subroutine ocnalb(salb, csal, & ! output
   end if ! ksalb
   !
   return
-end
+
+  contains
+  !
+  !     * statement functions for whitecaps parameterizations.
+  !
+  real function acoef(arg)
+    implicit none
+
+    real, intent(in) :: arg
+
+    acoef = 6.779e-03 - 1.83e-03 * arg + 1.917e-04 * arg**2 - &
+            3.778e-06 * arg**3
+
+    return
+  end function acoef
+
+  real function bcoef(arg)
+    implicit none
+
+    real, intent(in) :: arg
+
+    bcoef = 0.7566 + 6.096e-02 * arg - 6.547e-03 * arg**2 + 1.276e-04 * arg**3
+
+    return
+  end function bcoef
+
+end subroutine ocnalb
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

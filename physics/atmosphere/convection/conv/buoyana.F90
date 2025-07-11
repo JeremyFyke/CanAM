@@ -69,13 +69,13 @@ subroutine buoyana(z,p,pf,t,q,pressg,ilev,ilevm,ilg,il1,il2, &
   real :: tpv
   real :: tv
 
-  real*8, dimension(ilg,ilev) :: tc8
-  real*8, dimension(ilg,ilev) :: tdry
-  real*8, dimension(ilg,ilev) :: hmnc
-  real*8, dimension(ilg,ilev) :: qc8
-  real*8, dimension(ilg,ilev) :: qstc8
-  real*8, dimension(ilg,ilev) :: z8
-  real*8, dimension(ilg,ilev) :: p8
+  real(kind=8), dimension(ilg,ilev) :: tc8
+  real(kind=8), dimension(ilg,ilev) :: tdry
+  real(kind=8), dimension(ilg,ilev) :: hmnc
+  real(kind=8), dimension(ilg,ilev) :: qc8
+  real(kind=8), dimension(ilg,ilev) :: qstc8
+  real(kind=8), dimension(ilg,ilev) :: z8
+  real(kind=8), dimension(ilg,ilev) :: p8
   real, dimension(ilg,ilev)   :: wc
   real, dimension(ilg,ilev)   :: buoy
   real, dimension(ilg,ilev)   :: fact
@@ -262,7 +262,7 @@ subroutine buoyana(z,p,pf,t,q,pressg,ilev,ilevm,ilg,il1,il2, &
       if (idoc(il) /= 0 .and. l < maxi(il) .and. l >= lnb(il)) then
         cape(il) = cape(il) + fact(il,l)
         if (l <= lcl(il) ) capep(il) = capep(il) + fact(il,l)
-	if (fact(il,l) >= 0. ) capex(il) = capex(il) + fact(il,l)
+        if (fact(il,l) >= 0. ) capex(il) = capex(il) + fact(il,l)
       end if
     end do
   end do ! loop 600

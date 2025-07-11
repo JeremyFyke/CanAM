@@ -13,22 +13,18 @@ subroutine kissvec(seed,ran_arr,il1,il2,ilg)
   ! this should be threadsafe
 
   implicit none
-
-  !
-  ! inout
-  !
-
-  real(8), dimension (ilg), intent(inout)   :: ran_arr !< Variable description\f$[units]\f$
-
-  integer(4), dimension(ilg, 4), intent(inout) :: seed !< Variable description\f$[units]\f$
-
   !
   ! input
   !
-
   integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  !
+  ! inout
+  !
+  real(8), dimension (ilg), intent(inout)   :: ran_arr !< Variable description\f$[units]\f$
+
+  integer(4), dimension(ilg, 4), intent(inout) :: seed !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -49,17 +45,11 @@ subroutine kissvec(seed,ran_arr,il1,il2,ilg)
   integer    :: i !<
   integer    :: sz !<
   integer    :: kiss !<
-  integer(4) :: m !<
-  integer(4) :: k !<
-  integer(4) :: n !<
-
-  ! inline function
-  m(k, n) = ieor (k, ishft (k, n) )
 
   sz = size(ran_arr)
   do i = il1, il2
     seed(i,1)   = 69069_4 * seed(i,1) + 1327217885_4
-    seed(i,2)   = m (m (m (seed(i,2), 13_4), - 17_4), 5_4)
+    seed(i,2)   = mint (mint (mint (seed(i,2), 13_4), - 17_4), 5_4)
     seed(i,3)   = 18000_4 * iand (seed(i,3), 65535_4) &
                       + ishft (seed(i,3), - 16_4)
     seed(i,4)   = 30903_4 * iand (seed(i,4), 65535_4) &
@@ -70,6 +60,19 @@ subroutine kissvec(seed,ran_arr,il1,il2,ilg)
   end do ! i
 
   return
+
+  contains
+
+  ! internal function
+   integer function mint(k, n)
+    integer(4) :: m !<
+    integer(4) :: k !<
+    integer(4) :: n !<
+
+    mint = ieor (k, ishft (k, n) )
+    return
+   end function mint
+
 end subroutine kissvec
 !> \file
 !> This is an example of adding text at the end of the routine.

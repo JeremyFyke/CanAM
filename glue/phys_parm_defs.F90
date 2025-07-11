@@ -24,6 +24,14 @@ real :: pp_mam_damp_gw_time !< Period of time to damp gravity waves at beginning
 real :: pp_vtau_background !< Target background stratospheric optical depth at 550 nm \f$[unitless]\f$
 real :: pp_ext_sa_background !< Target background stratospheric extinction at 550 nm \f$[m^{-1}]\f$
 real :: pp_e_folding_strat_aerosol !< e-folding for decay of stratospheric aerosols \f$[s]\f$
+
+real :: pp_moon_layer_CO2_fac  !< Scaling factor for CO2 in moon layer \f$[unitless]\f$
+real :: pp_moon_layer_N2O_fac  !< Scaling factor for N2O in moon layer \f$[unitless]\f$
+real :: pp_moon_layer_CH4_fac  !< Scaling factor for methane in moon layer \f$[unitless]\f$
+real :: pp_moon_layer_O3_fac   !< Scaling factor for ozone in moon layer \f$[unitless]\f$
+real :: pp_moon_layer_Q_fac    !< Scaling factor for water vapour in moon layer \f$[unitless]\f$
+
+
 !> If true, calculate, store, and print checksums at various points in the physics
 logical :: print_phys_checksums
 
@@ -107,7 +115,12 @@ namelist /phys_parm/ pp_solar_const,       &
                      pp_mam_damp_gw_time,  &
                      pp_vtau_background,   &
                      pp_ext_sa_background, &
-                     pp_e_folding_strat_aerosol
+                     pp_e_folding_strat_aerosol, &
+                     pp_moon_layer_CO2_fac, &
+                     pp_moon_layer_N2O_fac, &
+                     pp_moon_layer_CH4_fac, &
+                     pp_moon_layer_O3_fac, &
+                     pp_moon_layer_Q_fac
 
 namelist /adjustable_parm/ ap_uicefac,              &
                            ap_facaut,               &

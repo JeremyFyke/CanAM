@@ -51,6 +51,13 @@ subroutine init_phys_parm(phys_parm_iu, mynode)
   pp_ext_sa_background = 14.0E-5            ! Units => m^-1
   pp_e_folding_strat_aerosol = 31536000.0   ! Units => seconds
 
+  !--- Settings for the "moon layer" in the radiation code
+  pp_moon_layer_CO2_fac = 1.0 ! Scaling factor for CO2 in moon layer \f$[unitless]\f$
+  pp_moon_layer_N2O_fac = 0.2 ! Scaling factor for N2O in moon layer \f$[unitless]\f$
+  pp_moon_layer_CH4_fac = 0.4 ! Scaling factor for methane in moon layer \f$[unitless]\f$
+  pp_moon_layer_O3_fac = 0.3  ! Scaling factor for ozone in moon layer \f$[unitless]\f$
+  pp_moon_layer_Q_fac = 1.0   ! Scaling factor for water vapour in moon layer \f$[unitless]\f$
+  
   print_phys_checksums = .false.           ! If true, print checksums of physici
 
   !##############################################################################

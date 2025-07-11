@@ -199,6 +199,9 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
   integer, intent(in) :: ig !<
   integer, intent(in) :: izref !<
   integer, intent(in) :: islfd !<
+  integer, intent(in) :: ictem !<
+  integer, intent(in) :: ictemmod !<
+  integer, intent(in) :: l2max !<
   logical, intent(in) :: switch_gas_chem !<
   !
   !     * output fields.
@@ -436,9 +439,6 @@ subroutine classt (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
   real, intent(inout) :: cfluxcg(ilg) !<
   real, intent(inout) :: cfluxcs(ilg) !<
   !
-  integer, intent(in) :: ictem !<
-  integer, intent(in) :: ictemmod !<
-  integer, intent(in) :: l2max !<
   integer, intent(in) :: nol2pfts(ic) !<
 
 ! For gas-phase chemistry: collect the different resistances for transfer

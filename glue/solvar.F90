@@ -9,7 +9,7 @@ module solvar
   integer, parameter :: sv_nts_max=5414
   integer, parameter :: sv_subands=12
   real, dimension(sv_subands,sv_nts_max) :: solvts
-  real*8, dimension(sv_nts_max) :: solvtimes
+  real(kind=8), dimension(sv_nts_max) :: solvtimes
   real, save, dimension(sv_subands) :: solv=0.0
   integer, save :: sv_nts
   character(len=4), parameter, dimension(sv_subands) :: &

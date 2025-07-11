@@ -18,16 +18,16 @@ contains
 
         implicit none
 !
+!         * i/o scalars
+        integer, intent(in)                 :: n_in    ! Number of data points of original array
+        integer, intent(in)                 :: n_out   ! Number of data points of interpolated array
+!
 !         * i/o arrays
 !   
         real, intent(in), dimension(n_in)   :: x_in    ! Original input data
         real, intent(in), dimension(n_in)   :: z_in    ! Coordinates of input data
         real, intent(out), dimension(n_out) :: x_out   ! Data array of interpolated values
         real, intent(in), dimension(n_out)  :: z_out   ! Coordintates to which the data should be interpolated
-!
-!         * i/o scalars
-        integer, intent(in)                 :: n_in    ! Number of data points of original array
-        integer, intent(in)                 :: n_out   ! Number of data points of interpolated array
 !
 !         * internal scalars     
 !

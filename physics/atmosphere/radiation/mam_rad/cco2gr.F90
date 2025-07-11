@@ -44,50 +44,20 @@ subroutine cco2gr(rco2)
   !           so that starting up from this level any arbitrary vertical grid
   !           could be used.
 
+  use dpmco2, only: co2o, a150, b150, a360, b360, a540, b540, a720, b720, &
+                    alo, uco2co, uco2ro, cor150, cor360, cor540, cor720, co2cl, &
+                    amat, bmat, al
   implicit none
   real, intent(in) :: rco2
 
   real :: a
-  real :: a18lin
-  real :: a150
-  real :: a360
-  real :: a540
-  real :: a720
-  real :: al
-  real :: alo
-  real :: amat
-  real :: b150
-  real :: b360
-  real :: b540
-  real :: b720
-  real :: bmat
-  real :: co2cl
-  real :: co2o
-  real :: co2vp
   real :: cor
-  real :: cor150
-  real :: cor360
-  real :: cor540
-  real :: cor720
   integer :: i
-  integer :: ig
   integer :: isgn
   integer :: j
   real :: uco2
-  real :: uco2co
-  real :: uco2ro
+  real, external :: a18lin
 
-  common /co2cfg/ amat(43,9),bmat(43,9),al(17)
-
-  ! data from subroutine pco2o3
-
-  common /pirco2/ co2vp(67), co2cl(67)
-  common /pirlte/ a150(43,9),b150(43,9), a360(43,9),b360(43,9), &
-                 a540(43,9),b540(43,9), a720(43,9),b720(43,9), &
-                 co2o(4)
-  common /pirmgr/ ig(9)
-  common /pirne/ uco2ro(51),alo(51), &
-                cor150(6),cor360(6),cor540(6),cor720(6),uco2co(6)
   !==================================================================
   ! physical (adjustable) parameters
   !

@@ -252,9 +252,6 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,          
   integer :: jk, ndx
 
   real :: aptmp
-  real :: arg1
-  real :: arg2
-  real :: arg3
   real :: epslim
   real :: est
   real :: estref
@@ -309,24 +306,24 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,          
   !     * internal work fields (first set are promoted for consistency
   !     * with rest of shallow).
   !*******************************************************************
-  real*8, dimension(ilgg,ilev)      :: buoy
-  real*8, dimension(ilgg,ilev)      :: qf
-  real*8, dimension(ilgg,ilev)      :: pfg
-  real*8, dimension(ilgg,ilev)      :: qc
-  real*8, dimension(ilgg,ilev)      :: qstc
-  real*8, dimension(ilgg,ilev)      :: tc
-  real*8, dimension(ilgg,ilev)      :: hmnf
-  real*8, dimension(ilgg,ilev)      :: dz
-  real*8, dimension(ilgg,ilev)      :: zg
-  real*8, dimension(ilgg,ilev)      :: zfg
-  real*8, dimension(ilgg,ilev)      :: tdry
-  real*8, dimension(ilgg,ilev)      :: hmnc
-  real*8, dimension(ilgg,ilev)      :: qct
-  real*8, dimension(ilgg,ilev)      :: hct
-  real*8, dimension(ilgg,ilev)      :: dg
-  real*8, dimension(ilgg,ilev)      :: wc
-  real*8, dimension(ilgg,ilev)      :: tstar
-  real*8, dimension(ilgg)           :: fcb
+  real(kind=8), dimension(ilgg,ilev)      :: buoy
+  real(kind=8), dimension(ilgg,ilev)      :: qf
+  real(kind=8), dimension(ilgg,ilev)      :: pfg
+  real(kind=8), dimension(ilgg,ilev)      :: qc
+  real(kind=8), dimension(ilgg,ilev)      :: qstc
+  real(kind=8), dimension(ilgg,ilev)      :: tc
+  real(kind=8), dimension(ilgg,ilev)      :: hmnf
+  real(kind=8), dimension(ilgg,ilev)      :: dz
+  real(kind=8), dimension(ilgg,ilev)      :: zg
+  real(kind=8), dimension(ilgg,ilev)      :: zfg
+  real(kind=8), dimension(ilgg,ilev)      :: tdry
+  real(kind=8), dimension(ilgg,ilev)      :: hmnc
+  real(kind=8), dimension(ilgg,ilev)      :: qct
+  real(kind=8), dimension(ilgg,ilev)      :: hct
+  real(kind=8), dimension(ilgg,ilev)      :: dg
+  real(kind=8), dimension(ilgg,ilev)      :: wc
+  real(kind=8), dimension(ilgg,ilev)      :: tstar
+  real(kind=8), dimension(ilgg)           :: fcb
   !
   real, dimension(ilgg,ilev,ntra_phs) :: xfo
   real, dimension(ilgg,ilev,ntra_phs) :: xf
@@ -379,11 +376,6 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,          
   ! Local variables needed for gas-phase chemistry
   integer, dimension(jpwetr)        :: irnpos_phs
   real :: freezing_thres
-  real :: zintp
-  !
-  !     * internal functions.
-  !
-  zintp(arg1,arg2,arg3) = arg3 * arg1 + (1. - arg3) * arg2
   !-----------------------------------------------------------------------
   !     * initializations.
 !!
@@ -901,6 +893,23 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,          
   no_shallow_conv = .false.
   !
   return
+
+  contains
+  !
+  !     * internal functions.
+  !
+  real function zintp(arg1, arg2, arg3)
+    implicit none
+
+    real, intent(in) :: arg1
+    real, intent(in) :: arg2
+    real, intent(in) :: arg3
+
+    zintp = arg3 * arg1 + (1. - arg3) * arg2
+
+    return
+  end function zintp
+
 end subroutine transc10
 
 !> \file

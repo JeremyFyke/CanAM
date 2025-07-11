@@ -16,12 +16,12 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,dz, &
   
   use phys_consts, only : grav, rgas, cpres, eps1, eps2, t1s, hv, hs, rw1, rw2, rw3, tfrez, pi
   use phys_parm_defs, only : ap_weight,   &
-                             ap_fmax,     & 
                              ap_deep_conv_vmasfc,   &     ! virtual mass parameter
                              ap_deep_conv_dragfac,  &     ! momentum drag factor caused by the vertical motions of the deep convection cells
                              ap_deep_conv_c0sund,   &     ! inverse length scale to obtain conversion rates of water vapour to liquid
                              ap_deep_conv_qlthres,  &     ! condensate mixing ratio threshold for precipitation production
                              ap_deep_conv_mudyn           ! dynamical entrainment scaling in updraft
+  use phys_functions, only: esw => esw_aed, esi => esi_aed
 
   implicit none
   real, intent(in) :: c0fac
@@ -167,22 +167,21 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,dz, &
   logical :: switch_saturated_downdraft
   
   !     *** the following must be promoted for accuracy 
-  real*8, dimension(ilg,ilev) :: iprm
-  real*8, dimension(ilg,ilev) :: i1
-  real*8, dimension(ilg,ilev) :: i2
-  real*8, dimension(ilg,ilev) :: ihat
-  real*8, dimension(ilg,ilev) :: i3
-  real*8, dimension(ilg,ilev) :: idag
-  real*8, dimension(ilg,ilev) :: i4
-  real*8, dimension(ilg,ilev) :: f
-  real*8, dimension(ilg,ilev) :: eps
-  real*8, dimension(ilg)      :: hmin
-  real*8, dimension(ilg)      :: expdif
-  real*8, dimension(ilg)      :: expnum
-  real*8, dimension(ilg)      :: ftemp
-  real*8, dimension(ilg)      :: hmax
-  real*8, dimension(ilg)      :: zuef
-  real*8  :: fmax
+  real(kind=8), dimension(ilg,ilev) :: iprm
+  real(kind=8), dimension(ilg,ilev) :: i1
+  real(kind=8), dimension(ilg,ilev) :: i2
+  real(kind=8), dimension(ilg,ilev) :: ihat
+  real(kind=8), dimension(ilg,ilev) :: i3
+  real(kind=8), dimension(ilg,ilev) :: idag
+  real(kind=8), dimension(ilg,ilev) :: i4
+  real(kind=8), dimension(ilg,ilev) :: f
+  real(kind=8), dimension(ilg,ilev) :: eps
+  real(kind=8), dimension(ilg)      :: hmin
+  real(kind=8), dimension(ilg)      :: expdif
+  real(kind=8), dimension(ilg)      :: expnum
+  real(kind=8), dimension(ilg)      :: ftemp
+  real(kind=8), dimension(ilg)      :: hmax
+  real(kind=8), dimension(ilg)      :: zuef
 
   !     ************************************************************
   !
@@ -263,7 +262,7 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,dz, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
 
-  real*8, parameter :: zero = 0.
+  real(kind=8), parameter :: zero = 0.
   real  , parameter :: one = 1.
 
   real, parameter :: rmf = 3.
@@ -283,21 +282,6 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,dz, &
   real :: alphamp
   real :: qltmp
   real :: bffac
-  !
-  !     * statement function to calculate saturation vapour pressure
-  !     * over water.
-  !
-  real :: esw
-  real :: esi   
-  real :: esteff
-  real :: uuu
-  real :: ttt
-
-! CA: These should be defined inthe centralized funciton section
-  esw(ttt) = 6.11*exp(19.843*(1.-273.16/ttt))  
-  esi(ttt) = 6.11*exp(22.493*(1.-273.16/ttt))
-  esteff(ttt,uuu) = uuu*esw(ttt) + (1.-uuu)*esi(ttt) 
-! CA: End of inclusion into centralized functions 
 
   ! Set adjustable parameters
   c0Sund  = ap_deep_conv_c0sund
@@ -313,10 +297,8 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,dz, &
 !
   switch_saturated_downdraft = .false.
   !
-  fmax = ap_fmax
   weight = ap_weight
   satpres=25.
-  fmax = 0.005
 
   ! Generate a random real number in [0, 1)
   do il = 1, 30
@@ -370,7 +352,7 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,dz, &
             friw=1.
          end if
       end if
-      etmp=esteff(t(il,k),1.-friw)   
+      etmp = (1.0-friw)*esw(t(il,k)) + friw*esi(t(il,k))
       estref = p(il,k) * (1. - epslim)/(1. - epslim * eps2)
       if (etmp < estref) then
         est(il) = etmp
@@ -1006,7 +988,7 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,dz, &
         hd(il,jd(il))=min((cpres*shat(il,jd(il))+hv*qhat(il,jd(il))),(cpres*shat(il,jlcl(il))+hv*qhat(il,jlcl(il))))        
      end if
   end do ! loop 625
-	
+
   do j=msg+2,ilev
      do il=il1g,il2g
         if((j > jd(il) .and. j <= jb(il)) .and. (fact(il) > 0.)) then

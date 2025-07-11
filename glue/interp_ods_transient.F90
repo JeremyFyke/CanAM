@@ -11,8 +11,8 @@ subroutine interp_ods_transient (at_time, kount, mynode)
   ! to the current time. Use this to update bndc in modl_tracers
   !
   ! input
-  !   real*8 :: at_time   ...time in years at which to interpolate
-  !   integer*4 :: mynode ...mpi node (used to restrict i/o to node 0)
+  !   real(kind=8) :: at_time   ...time in years at which to interpolate
+  !   integer(kind=4) :: mynode ...mpi node (used to restrict i/o to node 0)
   !
   ! ****************************************************************************
 
@@ -26,9 +26,9 @@ subroutine interp_ods_transient (at_time, kount, mynode)
   implicit none
   
   ! input
-  real*8,    intent(in) :: at_time  !< Variable description\f$[units]\f$
+  real(kind=8),    intent(in) :: at_time  !< Variable description\f$[units]\f$
   integer,   intent(in) :: kount    !< Current model timestep \f$[unitless]\f$
-  integer*4, intent(in) :: mynode   !< Variable description\f$[units]\f$
+  integer(kind=4), intent(in) :: mynode   !< Variable description\f$[units]\f$
   
   ! local
   ! ods_vals : An array of length 9 for the ODS values interpolated to at_time
@@ -48,16 +48,16 @@ subroutine interp_ods_transient (at_time, kount, mynode)
   integer :: mon !<
   integer :: day !<
   real :: delta_time !<
-  real*8 :: year8 !<
-  real*8 :: day8 !<
-  real*8 :: run_start_time !<
+  real(kind=8) :: year8 !<
+  real(kind=8) :: day8 !<
+  real(kind=8) :: run_start_time !<
   
   ! Number of days from jan 01 00:00:00 to the start of each month
-  real*8, parameter, dimension(12) :: som = (/ 0.d0, 31.d0,  59.d0,  90.d0, &
+  real(kind=8), parameter, dimension(12) :: som = (/ 0.d0, 31.d0,  59.d0,  90.d0, &
             120.d0, 151.d0, 181.d0, 212.d0, 243.d0, 273.d0, 304.d0, 334.d0 /) !<
   
   ! Number of days from jan 01 00:00:00 to the end of each month
-  real*8, parameter, dimension(12) :: eom = (/31.d0, 59.d0,  90.d0, 120.d0, &
+  real(kind=8), parameter, dimension(12) :: eom = (/31.d0, 59.d0,  90.d0, 120.d0, &
             151.d0, 181.d0, 212.d0, 243.d0, 273.d0, 304.d0, 334.d0, 365.d0 /) !<
   
   !----------------------------------------------------------------------------
@@ -93,7 +93,7 @@ subroutine interp_ods_transient (at_time, kount, mynode)
             "  F3=", e12.4,"  F4=", e12.4, "  F5=", e12.4,"  F6=", e12.4, &
             "  CB=", e12.4)
     write(6,*)' '
-    call flush(6)
+    flush(6)
   endif
   
   contains
@@ -109,24 +109,24 @@ subroutine interp_ods_transient (at_time, kount, mynode)
   implicit none
   
   ! input
-  real*8,        intent(in) :: at_time !< time in years at which to interpolate
-  integer,       intent(in) :: interp_mode !< mode flag
-  character*(*), intent(in) :: gname       !< name of gas (e.g. co2, ch4,...)
-  integer*4,     intent(in) :: mynode      !< mpi node (used to restrict i/o)
+  real(kind=8),     intent(in) :: at_time !< time in years at which to interpolate
+  integer,          intent(in) :: interp_mode !< mode flag
+  character(len=*), intent(in) :: gname       !< name of gas (e.g. co2, ch4,...)
+  integer(kind=4),  intent(in) :: mynode      !< mpi node (used to restrict i/o)
   
   ! output
   real,       intent(inout) :: val         !< GHG or ODS value
   
   ! local
   integer :: year, mon, day
-  real*8  :: year8, day8, xtime, xtime1
+  real(kind=8)  :: year8, day8, xtime, xtime1
   
   ! Number of days from jan 01 00:00:00 to the start of each month
-  real*8, parameter, dimension(12) :: som =(/   0.d0,  31.d0,  59.d0,  90.d0, &
+  real(kind=8), parameter, dimension(12) :: som =(/   0.d0,  31.d0,  59.d0,  90.d0, &
                120.d0, 151.d0,181.d0, 212.d0, 243.d0, 273.d0, 304.d0, 334.d0 /)
   
   ! Number of days from jan 01 00:00:00 to the end of each month
-  real*8, parameter, dimension(12) :: eom =(/  31.d0,  59.d0,  90.d0, 120.d0, &
+  real(kind=8), parameter, dimension(12) :: eom =(/  31.d0,  59.d0,  90.d0, 120.d0, &
                151.d0, 181.d0,212.d0, 243.d0, 273.d0, 304.d0, 334.d0, 365.d0 /)
 
   !----------------------------------------------------------------------------
@@ -270,14 +270,13 @@ subroutine interp_ods_transient (at_time, kount, mynode)
   implicit none
   
   ! Input
-  real*8 :: xtime                 !< time in years at which to interpolate
-  real*8 , dimension(nt) :: ftime !< time in years of function values
-  real,    dimension(nt) :: fval  !< function values
+  integer(kind=4), intent(in) :: mynode       !< mpi node (used to restrict i/o)
+  integer,         intent(in) :: nt           !< length of input arrays
+  real(kind=8),    intent(in) :: xtime        !< time in years at which to interpolate
+  real(kind=8), dimension(nt), intent(in) :: ftime !< time in years of function values
+  real,         dimension(nt), intent(in) :: fval  !< function values
 
-  integer*4 :: mynode             !< mpi node (used to restrict i/o)
-  integer :: nt                   !< length of input arrays
-
-  character*(*) :: strng !<
+  character(len=*) :: strng !<
   
   ! Local / Output
   real, dimension(1)     :: xval    !< function value interpolated at xtime

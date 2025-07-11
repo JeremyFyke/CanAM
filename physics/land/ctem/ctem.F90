@@ -233,6 +233,7 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   !     burnarea - area burned due to fire for every grid cell, km2
   !     probfire - probability of fire for every grid cell
   !
+  use ctem_data, only: kk, kn, grescoef, humicfac
   implicit none
   !
   logical, intent(in)   :: dofire !<
@@ -370,10 +371,6 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   real, intent(inout) :: ch4dyn1(ilg) !<
   real, intent(inout) :: ch4dyn2(ilg) !<
   !
-  integer     :: kk !<
-
-  parameter(kk=12)  ! product of class pfts and l2max (4 x 3 = 12)
-  !
   logical   :: do_mortality !<
   integer      :: i !<
   integer      :: j !<
@@ -387,26 +384,17 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   integer      :: k2 !<
 
   real :: yesfrac(ilg,icc) !<
-  real  :: gppcsveg(ilg,icc) !<
-  real  :: gppcgveg(ilg,icc) !<
-  real   :: galtcels(ilg) !<
-  real   :: dstcemls2(ilg) !<
-  real    :: fc(ilg) !<
-  real    :: fg(ilg) !<
-  real    :: fcs(ilg) !<
-  real    :: fgs(ilg) !<
-  real    :: fcans(ilg,ic) !<
-  real    :: fcan(ilg,ic) !<
-  real    :: zero !<
-  real    :: grescoef(kk) !<
-  real    :: humicfac(kk) !<
-  real    :: kn(kk) !<
-  real    :: term !<
-  real    :: eta(kk) !<
-  real    :: kappa(kk) !<
-  real    :: lfespany(kk) !<
-  real    :: fracbofg !<
-  real    :: specsla(kk) !<
+  real :: gppcsveg(ilg,icc) !<
+  real :: gppcgveg(ilg,icc) !<
+  real :: galtcels(ilg) !<
+  real :: dstcemls2(ilg) !<
+  real :: fc(ilg) !<
+  real :: fg(ilg) !<
+  real :: fcs(ilg) !<
+  real :: fgs(ilg) !<
+  real :: fcans(ilg,ic) !<
+  real :: fcan(ilg,ic) !<
+  real :: term !<
   !
   real :: pglfmass(ilg,icc) !<
   real :: pblfmass(ilg,icc) !<
@@ -529,79 +517,6 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   real :: emcogat(ilg) !< fire carbon monoxide emissions \f$[g/day]\f$
   real :: emco2gat(ilg) !< fire CO2 emissions \f$[g]\f$
   !
-  common /ctem1/ eta, kappa, kn
-  common /ctem2/ lfespany, fracbofg, specsla
-  !     ---------------------------------------------------------------
-  !                     constants and parameters
-  !
-  !     note the structure of vectors which clearly shows the class
-  !     pfts (along rows) and ctem sub-pfts (along columns)
-  !
-  !     needle leaf |  evg       dcd       ---
-  !     broad leaf  |  evg   dcd-cld   dcd-dry
-  !     crops       |   c3        c4       ---
-  !     grasses     |   c3        c4       ---
-  !
-  !     growth respiration coefficient
-  data grescoef/0.15, 0.15, 0.00, &
-               0.15, 0.15, 0.15, &
-               0.15, 0.15, 0.00, &
-               0.15, 0.15, 0.00/
-  !
-  !     humification factor - used for transferring carbon from litter into
-  !     soil c pool
-  !     data humicfac/0.42, 0.42, 0.00,
-  !    &              0.53, 0.48, 0.48,
-  !    &              0.10, 0.10, 0.00,
-  !    &              0.42, 0.42, 0.00/
-  !
-  !     values for cmip6 canesm5-rc1. increase humicfac by 0.04 to increase soil
-  !     carbon pool a little bit
-  data humicfac/0.46, 0.46, 0.00, &
-               0.57, 0.52, 0.48, &
-  !    &              0.42, 0.42, 0.00, these were the original values for crops
-               0.10, 0.10, 0.00, &
-               0.45, 0.45, 0.00/
-
-
-
-  !     canopy light/nitrogen extinction coefficient
-  data   kn/0.50, 0.50, 0.00, &
-           0.50, 0.50, 0.50, &
-           0.40, 0.48, 0.00, &
-           0.46, 0.44, 0.00/
-  !
-  !     eta and kappa, parameters for estimating min. stem+root biomass
-  !     required to support green leaf biomass. kappa is 1.6 for trees
-  !     and crops, and 1.2 for grasses.
-  data eta/10.0, 30.8, 0.00, &
-          31.0, 50.0, 30.0, &
-           7.0,  7.0, 0.00, &
-           3.0,  3.0, 0.00/
-
-  data kappa/1.6, 1.6, 0.0, &
-            1.6, 1.6, 1.6, &
-            1.6, 1.6, 0.0, &
-            1.2, 1.2, 0.0/
-  !
-  !     LEAF LIFE SPAN (IN YEARS) FOR CTEM's 9 PFTs
-  data  lfespany/5.0, 1.00, 0.00, &
-               1.75, 1.00, 1.00, &
-               1.75, 1.75, 0.00, &
-               1.00, 1.00, 0.00/
-  !
-  !     ctem can use user-specified specific leaf areas (sla) if the
-  !     following specified values are greater than zero
-  !
-  data specsla/11.0, 0.0, 0.0, &
-               0.0, 0.0, 0.0, &
-               0.0, 0.0, 0.0, &
-               0.0, 0.0, 0.0/
-  !
-  !     fracbofg, parameter used to estimate lai of brown leaves. we
-  !     assume that sla of brown leaves is this fraction of sla of
-  !     green leaves
-  data fracbofg/0.55/
   !
   real, parameter :: pi=3.1415926535898 !<
   !
@@ -609,7 +524,7 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   real, parameter :: earthrad=6371.22 !<
   !
   !     zero
-  data zero/1e-20/
+  real, parameter :: zero = 1e-20
   !
   !     -----------------------------------------------------------------
   !

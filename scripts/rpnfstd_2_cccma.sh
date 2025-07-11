@@ -40,14 +40,45 @@ function split_ccc_field {
   FORT_BLOCKSIZE=1048576 ; export FORT_BLOCKSIZE
   export AWK=awk
 
+  cd $workdir/output/gsdir/${gem_date_string}00_${mn}
+
+  # Create the invariant TRIN and PARM records needed for (some) CanDIAG scripts
+  # get israd (steps of output frequency of accumulated variables)
+  lonsl=$(ggstat FLND | grep FLND | tail -1 | awk '{printf "%5d", $6}')
+  nlat=$(ggstat FLND | grep FLND | tail -1 | awk '{printf "%5d", $7}')
+
+  israd=$((israd/delt))
+  # get isgg and isbeg (unit in steps)
+  isgg=$((isgg/delt))
+  isbeg=$((isbeg/delt))
+  rm -f dummy parm.*
+  echo " +PARM                                         "   > parm.txt
+  echo "    nlat=$(( nlat + 0 ))                       "  >> parm.txt
+  echo "    lonsl=$(( lonsl + 0 ))                     "  >> parm.txt
+  echo "    ilev=${ilev}                               "  >> parm.txt
+  echo "    levs=$(( ilev + 1 ))                       "  >> parm.txt
+  echo "    delt=${delt}                               "  >> parm.txt
+  echo "    isgg=${isgg}                               "  >> parm.txt
+  echo "    isbeg=${isbeg}                             "  >> parm.txt
+  echo "    israd=${israd}                             "  >> parm.txt
+  txt2bin parm.txt PARM output=PARM_out
+  rm -f parm.txt PARM_out
+
+  # access tracers_info and convert to binary
+  if [[ ! -e TRACERS_INFO ]]; then
+      access TRACERS_INFO ${uxxx}_${runid}_${padded_stop_year}_m${padded_stop_month}_tracers_info nocp=off
+  fi
+  echo " +TRIN" > txt2bin_tr.in
+  cat TRACERS_INFO >> txt2bin_tr.in
+  txt2bin txt2bin_tr.in TRIN output=TRINFO_out
+  rm -f TRINFO_out txt2bin_tr.in
+
   # Single-level tracer diagnostics.
   # VInn - vertical integral,
   # XKnn/XLnn - lowest level concentration,
   # XFnn - surface flux.
   #tracer diagnostics
   tracer_diag_fields=(VIXX VMXX VSXX XFXX XKXX XLXX)
-
-  cd $workdir/output/gsdir/${gem_date_string}00_${mn}
 
   # Select and keep phi on the thermo levels only
   if [[ -f PHI ]]; then
@@ -89,7 +120,7 @@ function split_ccc_field {
   fi
 
   #Split up single-level tracer diagnostic fields into component vectors
-  source ${workdir}/TRACERS_INFO
+  source TRACERS_INFO
   for var in ${tracer_diag_fields[@]} ; do
      if [[ -f $var ]] ; then
         ntr=1
@@ -109,7 +140,7 @@ function split_ccc_field {
      fi
   done
 
-  cp $workdir/PARM $workdir/TRIN ./
+  rm -f TRACERS_INFO
 
 }
 
@@ -188,38 +219,6 @@ for n in $(seq ${num_model_chunks_per_post_proc}); do
     else
        echo "All conversion program threads completed succesfully"
     fi
-
-    # Create the invariant TRIN and PARM records needed for (some) CanDIAG scripts
-    # get israd (steps of output frequency of accumulated variables)
-    gsdir_last_mo=$workdir/output/gsdir/${gem_date_string}00_${mo}
-    lonsl=$(ggstat ${gsdir_last_mo}/FLND | grep FLND | tail -1 | awk '{printf "%5d", $6}')
-    nlat=$(ggstat ${gsdir_last_mo}/FLND | grep FLND | tail -1 | awk '{printf "%5d", $7}')
-
-    israd=$((israd/delt))
-    # get isgg and isbeg (unit in steps)
-    isgg=$((isgg/delt))
-    isbeg=$((isbeg/delt))
-    rm -f dummy parm.*
-    echo " +PARM                                         "   > parm.txt
-    echo "    nlat=$(( nlat + 0 ))                       "  >> parm.txt
-    echo "    lonsl=$(( lonsl + 0 ))                     "  >> parm.txt
-    echo "    ilev=${ilev}                               "  >> parm.txt
-    echo "    levs=$(( ilev + 1 ))                       "  >> parm.txt
-    echo "    delt=${delt}                               "  >> parm.txt
-    echo "    isgg=${isgg}                               "  >> parm.txt
-    echo "    isbeg=${isbeg}                             "  >> parm.txt
-    echo "    israd=${israd}                             "  >> parm.txt
-    txt2bin parm.txt PARM output=PARM_out
-    rm -f parm.txt PARM_out
-
-    # access tracers_info and convert to binary
-    if [[ ! -e TRACERS_INFO ]]; then
-        access TRACERS_INFO ${uxxx}_${runid}_${padded_stop_year}_m${padded_stop_month}_tracers_info nocp=off
-    fi
-    echo " +TRIN" > txt2bin_tr.in
-    cat TRACERS_INFO >> txt2bin_tr.in
-    txt2bin txt2bin_tr.in TRIN output=TRINFO_out
-    rm -f TRINFO_out txt2bin_tr.in
 
     for mm in $(seq ${chunk_start_month} ${chunk_stop_month}); do
         mo=$(printf "%02d" ${mm})

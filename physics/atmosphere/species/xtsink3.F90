@@ -3,7 +3,7 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine xtsink3(xrow, pressg, dshj, shj, th, rh, shtj1, &
+subroutine xtsink3(xrow, ph, dshj, shj, th, rh, shtj1, &
                    ilg, il1, il2, ilev, ntrac, ztmst)
   !
   !     * calculates change due to sedimentation for black/organic carbon,
@@ -25,7 +25,7 @@ subroutine xtsink3(xrow, pressg, dshj, shj, th, rh, shtj1, &
   real, intent(inout), dimension(ilg,ilev,ntrac) :: xrow !< Variable description\f$[units]\f$
   !
   real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
-  real, intent(in), dimension(ilg)      :: pressg !< Surface pressure \f$[Pa]\f$
+  real, intent(in), dimension(ilg,ilev) :: ph     !< Pressure levels\f$[Pa]\f$
   real, intent(in), dimension(ilg,ilev) :: rh     !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: shj    !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev) :: th     !< Variable description\f$[units]\f$
@@ -306,10 +306,9 @@ subroutine xtsink3(xrow, pressg, dshj, shj, th, rh, shtj1, &
   do jk = 1,ilev - 1
     !
     do il = il1,il2
-      p = shj(il,jk) * pressg(il)
       ztc = th(il,jk) - 273.15
       zeta = (1.718 + 0.0049 * ztc - 0.000012 * ztc * ztc) * 0.0001
-      zlambda(il) = zlambda0 * zpref/p * th(il,jk)/ztref
+      zlambda(il) = zlambda0 * zpref/ph(il,jk) * th(il,jk)/ztref
       zrhoair = p/rgas/th(il,jk)/1000.
       zkdc(il) = afac * (rsddensdc - zrhoair)/zeta  ! coarse dust 
       zks(il) = afac * (rsddenss - zrhoair)/zeta    ! coarse sea salt
@@ -409,18 +408,12 @@ subroutine xtsink3(xrow, pressg, dshj, shj, th, rh, shtj1, &
     !
     !   Calculate representative sedimentation velocities
     !   for mineral dust and sea salt (in si-units).
-    !   Note that fact1,fact2 and their use in determining xaddrow
-    !   changes are commented out, since the operation is a shift
-    !   in mass and thus the column-integral remains unaffected.
-    !   The lines are left in for reference.
     !
     !====================================================================
     !
     do il = il1,il2
       zdp1 = dshj(il,jk)
       zdp2 = dshj(il,jk + 1)
-      !       fact1=dshj(il,jk)*pressg(il)/grav
-      !       fact2=dshj(il,jk+1)*pressg(il)/grav
       !
       if (jk == 1) then
         zdz = rgas * th(il,jk)/grav * (log(shj(il,1)/shtj1(il)))

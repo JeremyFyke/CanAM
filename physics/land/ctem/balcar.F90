@@ -110,9 +110,6 @@ subroutine  balcar (gleafmas, stemmass, rootmass, bleafmas, &
   integer, intent(in) :: icc !<
   integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer :: i !<
-  integer :: j !<
-  integer :: k !<
   !
   real, intent(in) :: stemmass(ilg,icc) !<
   real, intent(in) :: rootmass(ilg,icc) !<
@@ -157,13 +154,16 @@ subroutine  balcar (gleafmas, stemmass, rootmass, bleafmas, &
   real, intent(in) :: nbp(ilg) !<
   real, intent(in) :: litrfall(ilg) !<
   real, intent(in) :: humiftrs(ilg) !<
-  real :: zero !<
-  real :: tolrance !<
   real, intent(in) :: deltat   !< Timestep for CTEM \f$[days]\f$
   real, intent(in) :: galtcels(ilg) !<
   !
-  real             :: diff1 !<
-  real             :: diff2 !<
+  real :: zero !<
+  real :: tolrance !<
+  real :: diff1 !<
+  real :: diff2 !<
+  integer :: i !<
+  integer :: j !<
+  integer :: k !<
   !
   !
   !     -----------------------------------------------------------------
@@ -189,8 +189,8 @@ subroutine  balcar (gleafmas, stemmass, rootmass, bleafmas, &
       blcaemls(i,j))*(deltat/963.62)
       if ((abs(diff1-diff2))>tolrance) then
         write(6,2000)i,j,abs(diff1-diff2),tolrance
-2000    format('AT (I)= (',i3,'), PFT=',i2,', ',f12.6,' IS GREATER &
-  than our tolerance of ',F12.6,' for leaves')
+2000    format('AT (I)= (',i3,'), PFT=',i2,', ',f12.6, &
+               ' IS GREATER than our tolerance of ',F12.6,' for leaves')
         call xit('BALCAR',-2)
       end if
     end do ! loop 110
@@ -205,8 +205,8 @@ subroutine  balcar (gleafmas, stemmass, rootmass, bleafmas, &
       stcaemls(i,j))*(deltat/963.62)
       if ((abs(diff1-diff2))>tolrance) then
         write(6,2001)i,j,abs(diff1-diff2),tolrance
-2001    format('AT (I)= (',i3,'), PFT=',i2,', ',f12.6,' IS GREATER &
- than our tolerance of ',F12.6,' for stem')
+2001    format('AT (I)= (',i3,'), PFT=',i2,', ',f12.6, &
+               ' IS GREATER than our tolerance of ',F12.6,' for stem')
         call xit('BALCAR',-3)
       end if
     end do ! loop 160
@@ -221,8 +221,8 @@ subroutine  balcar (gleafmas, stemmass, rootmass, bleafmas, &
       rtcaemls(i,j))*(deltat/963.62)
       if ((abs(diff1-diff2))>tolrance) then
         write(6,2002)i,j,abs(diff1-diff2),tolrance
-2002    format('AT (I)= (',i3,'), PFT=',i2,', ',f12.6,' IS GREATER &
- than our tolerance of ',F12.6,' for root')
+2002    format('AT (I)= (',i3,'), PFT=',i2,', ',f12.6, &
+               ' IS GREATER than our tolerance of ',F12.6,' for root')
         call xit('BALCAR',-4)
       end if
     end do ! loop 210
@@ -237,8 +237,8 @@ subroutine  balcar (gleafmas, stemmass, rootmass, bleafmas, &
        ltresveg(i,j)-humtrsvg(i,j)-ltrcemls(i,j))*(deltat/963.62)
       if ((abs(diff1-diff2))>tolrance) then
         write(6,2003)i,j,abs(diff1-diff2),tolrance
-2003    format('AT (I)= (',i3,'), PFT=',i2,', ',f12.6,' IS GREATER &
- than our tolerance of ',F12.6,' for litter')
+2003    format('AT (I)= (',i3,'), PFT=',i2,', ',f12.6, &
+               ' IS GREATER than our tolerance of ',F12.6,' for litter')
         call xit('BALCAR',-5)
       end if
     end do ! loop 260
@@ -267,8 +267,8 @@ subroutine  balcar (gleafmas, stemmass, rootmass, bleafmas, &
       diff2=( humtrsvg(i,j)-scresveg(i,j) )*(deltat/963.62)
       if ((abs(diff1-diff2))>tolrance) then
         write(6,2004)i,j,abs(diff1-diff2),tolrance
-2004    format('AT (I)= (',i3,'), PFT=',i2,', ',f12.6,' IS GREATER &
- than our tolerance of ',F12.6,' for soil c')
+2004    format('AT (I)= (',i3,'), PFT=',i2,', ',f12.6, &
+               ' IS GREATER than our tolerance of ',F12.6,' for soil c')
         call xit('BALCAR',-7)
       end if
     end do ! loop 310
@@ -293,8 +293,8 @@ subroutine  balcar (gleafmas, stemmass, rootmass, bleafmas, &
       write(6,3001)'DSTCEMLS(',i,')=',dstcemls(i)
 3001  format(a9,i2,a2,f14.9)
       write(6,2005)i,abs(diff1-diff2),tolrance
-2005  format('AT (I)= (',i3,'),',f12.6,' IS GREATER &
- than our tolerance of ',F12.6,' for vegetation biomass')
+2005  format('AT (I)= (',i3,'),',f12.6, &
+             ' IS GREATER than our tolerance of ',F12.6,' for vegetation biomass')
       call xit('BALCAR',-8)
     end if
   end do ! loop 350
@@ -313,8 +313,8 @@ subroutine  balcar (gleafmas, stemmass, rootmass, bleafmas, &
       write(6,3001)'HUMIFTRS(',i,')=',humiftrs(i)
       write(6,3001)'GALTCELS(',i,')=',galtcels(i)
       write(6,2006)i,abs(diff1-diff2),tolrance
-2006  format('AT (I)= (',i3,'),',f12.6,' IS GREATER &
- than our tolerance of ',F12.6,' for litter mass')
+2006  format('AT (I)= (',i3,'),',f12.6, &
+             ' IS GREATER than our tolerance of ',F12.6,' for litter mass')
       call xit('BALCAR',-9)
     end if
   end do ! loop 380
@@ -330,12 +330,12 @@ subroutine  balcar (gleafmas, stemmass, rootmass, bleafmas, &
       write(6,3001)'HUMIFTRS(',i,')=',humiftrs(i)
       write(6,3001)'  SOCRES(',i,')=',socres(i)
       write(6,2007)i,abs(diff1-diff2),tolrance
-2007  format('AT (I)= (',i3,'),',f12.6,' IS GREATER &
- than our tolerance of ',F12.6,' for soil c mass')
+2007  format('AT (I)= (',i3,'),',f12.6, &
+             ' IS GREATER than our tolerance of ',F12.6,' for soil c mass')
       call xit('BALCAR',-10)
     end if
   end do ! loop 390
   !
   return
-end
+end subroutine balcar
 

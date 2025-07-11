@@ -12,16 +12,6 @@ subroutine oxp2e(ohphs,h2o2phs,o3phs,no3phs,hno3phs,nh3phs,nh4phs, &
   !
   implicit none
   !
-  !     * output arrays...
-  !
-  real, intent(out) , dimension(ilg,ilev) :: ohphs      !< Variable description\f$[units]\f$
-  real, intent(out) , dimension(ilg,ilev) :: h2o2phs    !< Variable description\f$[units]\f$
-  real, intent(out) , dimension(ilg,ilev) :: o3phs      !< Variable description\f$[units]\f$
-  real, intent(out) , dimension(ilg,ilev) :: no3phs     !< Variable description\f$[units]\f$
-  real, intent(out) , dimension(ilg,ilev) :: hno3phs    !< Variable description\f$[units]\f$
-  real, intent(out) , dimension(ilg,ilev) :: nh3phs     !< Variable description\f$[units]\f$
-  real, intent(out) , dimension(ilg,ilev) :: nh4phs     !< Variable description\f$[units]\f$
-  !
   !     * input
   !
   integer, intent(in) :: levox      !< Number of vertical layers for oxidant input data \f$[unitless]\f$
@@ -40,6 +30,16 @@ subroutine oxp2e(ohphs,h2o2phs,o3phs,no3phs,hno3phs,nh3phs,nh4phs, &
   real, intent(in) , dimension(ilg,levox) :: nh4row     !< Variable description\f$[units]\f$
   real, intent(in) , dimension(ilg) :: pressg             !< Surface pressure \f$[Pa]\f$
   real, intent(in) , dimension(ilg,ilev) :: shj           !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
+  !
+  !     * output arrays...
+  !
+  real, intent(out) , dimension(ilg,ilev) :: ohphs      !< Variable description\f$[units]\f$
+  real, intent(out) , dimension(ilg,ilev) :: h2o2phs    !< Variable description\f$[units]\f$
+  real, intent(out) , dimension(ilg,ilev) :: o3phs      !< Variable description\f$[units]\f$
+  real, intent(out) , dimension(ilg,ilev) :: no3phs     !< Variable description\f$[units]\f$
+  real, intent(out) , dimension(ilg,ilev) :: hno3phs    !< Variable description\f$[units]\f$
+  real, intent(out) , dimension(ilg,ilev) :: nh3phs     !< Variable description\f$[units]\f$
+  real, intent(out) , dimension(ilg,ilev) :: nh4phs     !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

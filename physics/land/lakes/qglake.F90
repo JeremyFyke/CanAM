@@ -12,8 +12,14 @@ subroutine qglake(qg, & ! output
   !
   !     * calculates ground specific humidity over water and ice.
   !
-  use phys_consts, only : eps1, eps2, t1s, rw1, rw2, rw3, ri1, ri2, ri3
+  use phys_consts, only : eps1, eps2
+  use phys_functions, only: saturation_water_vapour_pressure
   implicit none
+  !
+  real, intent(in) :: delt  !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: iis !< Variable description\f$[units]\f$
+  integer, intent(in) :: iif !< Variable description\f$[units]\f$
   !
   !     * output or i/o fields:
   !
@@ -23,11 +29,6 @@ subroutine qglake(qg, & ! output
   !
   real, intent(in), dimension(ilg) :: gt !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: ps !< Variable description\f$[units]\f$
-  !
-  real, intent(in) :: delt  !< Variable description\f$[units]\f$
-  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: iis !< Variable description\f$[units]\f$
-  integer, intent(in) :: iif !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -42,26 +43,9 @@ subroutine qglake(qg, & ! output
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
 
-  real :: fracw !< Variable description\f$[units]\f$
   integer :: i !< Variable description\f$[units]\f$
-  !
-  !     * in-line functions:
-  !
-  !     * computes the saturation vapour pressure over water or ice.
-  !
-  real :: ttt
-  real :: uuu
-  real :: esw
-  real :: esi
-  real :: esteff
-  real :: q
-  real :: eee
-  real :: p
   real :: est
-  esw(ttt)    = exp(rw1 + rw2/ttt) * ttt ** rw3
-  esi(ttt)    = exp(ri1 + ri2/ttt) * ttt ** ri3
-  esteff(ttt,uuu) = uuu * esw(ttt) + (1. - uuu) * esi(ttt)
-  q(eee,p,eps1,eps2) = eps1 * eee/(p - eps2 * eee)
+  !
   !-----------------------------------------------------------------------
   do i = iis,iif
     !
@@ -70,12 +54,8 @@ subroutine qglake(qg, & ! output
     !       * as a function of temperature (from rockel,
     !       * raschke and weyres, beitr. phys. atmosph., 1991.)
     !
-    fracw = 1.
-    if (gt(i) < t1s) then
-      fracw = 0.0059 + 0.9941 * exp( - 0.003102 * (t1s - gt(i)) ** 2)
-    end if
-    est = esteff(gt(i),fracw)
-    qg(i) = q(est, .01 * ps(i), eps1, eps2)
+    est = saturation_water_vapour_pressure(gt(i))
+    qg(i) = eps1 * est / ((0.01*ps(i)) - eps2 * est)
   end do ! loop 100
   !--------------------------------------------------------------------
   return

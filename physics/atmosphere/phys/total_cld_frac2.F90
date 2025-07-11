@@ -17,17 +17,15 @@ subroutine total_cld_frac2(cldt,cldo,clwt,cict, & ! output
   implicit none
 
   !
-  ! output
-  !
-
-  real, dimension(ilg),intent(out) :: cldt !< TOTAL CLOUD FRACTION (USING CLDWATMIN THRESHOLD)\f$[units]\f$
-  real, dimension(ilg),intent(out) :: cldo !< TOTAL CLOUD FRACTION (USING TAU > 0.2 THRESHOLD)\f$[units]\f$
-  real, dimension(ilg),intent(out) :: clwt !< TOTAL CLOUD LIQUID WATER PATH (KG/M2)\f$[units]\f$
-  real, dimension(ilg),intent(out) :: cict !< TOTAL CLOUD ICE PATH (KG/M2)\f$[units]\f$
-
-  !
   ! input
   !
+  real, intent(in) :: cldwatmin   !< Minimum threshold for cloud water content \f$[kg/kg]\f$
+
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev   !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: nxloc   !< Number of cloud subcolumns in an atmospheric column \f$[unitless]\f$
 
   real, dimension(ilg,ilev,nxloc),intent(in) :: clw !< CLOUD LIQUID WATER                 (UNITS)\f$[units]\f$
   real, dimension(ilg,ilev,nxloc),intent(in) :: cic !< CLOUD ICE WATER                     (UNITS)\f$[units]\f$
@@ -36,13 +34,14 @@ subroutine total_cld_frac2(cldt,cldo,clwt,cict, & ! output
 
   real, dimension(ilg,ilev),intent(in) :: dz   !< Layer thickness for thermodynamic layers \f$[m]\f$
 
-  real, intent(in) :: cldwatmin   !< Minimum threshold for cloud water content \f$[kg/kg]\f$
+  !
+  ! output
+  !
 
-  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: ilev   !< Number of vertical levels \f$[unitless]\f$
-  integer, intent(in) :: nxloc   !< Number of cloud subcolumns in an atmospheric column \f$[unitless]\f$
+  real, dimension(ilg),intent(out) :: cldt !< TOTAL CLOUD FRACTION (USING CLDWATMIN THRESHOLD)\f$[units]\f$
+  real, dimension(ilg),intent(out) :: cldo !< TOTAL CLOUD FRACTION (USING TAU > 0.2 THRESHOLD)\f$[units]\f$
+  real, dimension(ilg),intent(out) :: clwt !< TOTAL CLOUD LIQUID WATER PATH (KG/M2)\f$[units]\f$
+  real, dimension(ilg),intent(out) :: cict !< TOTAL CLOUD ICE PATH (KG/M2)\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

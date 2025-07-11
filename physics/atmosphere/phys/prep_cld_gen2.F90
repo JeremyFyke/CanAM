@@ -11,13 +11,12 @@ subroutine prep_cld_gen2(sigma_qcw, rlc_cf, rlc_cw, & ! output
   !
   ! input data
   !
-
-  real, intent(in) , dimension(ilg,lay) :: anu !< SQUARE OF MEAN OVER STANDARD DEVIATION OF TAU (OR CLOUD WATER)\f$[units]\f$
-
   integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: lay   !< Number of vertical layers \f$[unitless]\f$
+
+  real, intent(in) , dimension(ilg,lay) :: anu !< SQUARE OF MEAN OVER STANDARD DEVIATION OF TAU (OR CLOUD WATER)\f$[units]\f$
 
   !
   ! output data

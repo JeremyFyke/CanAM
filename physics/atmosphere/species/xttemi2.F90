@@ -3,10 +3,9 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, zair, &
-                   levwf, levair, throw, zh, ph, shj, pltop,      & 
+subroutine xttemi2(pa, xemis, pressg, throw, zf, zfs, zair, &
+                   levwf, levair, zh, ph, shj, pltop, fact3d, &
                    il1, il2, ilg, ilev, ntrac)
-  use phys_consts, only : grav
   use agcm_types_mod,   only: phys_arrays_type, phys_options
   use tracers_info_mod, only: ibco, ibcy, ioco, iocy, iso2
 
@@ -21,10 +20,9 @@ subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, zair, &
   !
   type(phys_arrays_type), intent(inout) :: pa
   !
-  real, intent(in) :: ztmst                        !< advection time step \f$[seconds]\f$ 
   real, intent(in), dimension(ilg) :: pressg       !< Surface pressure \f$[Pa]\f$
   real, intent(in), dimension(ilg,ilev)   :: throw !< Physics internal field for temperature \f$[K]\f$
-  real, intent(in), dimension(ilg,ilev)   :: dshj  !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
+  real, intent(in), dimension(ilg,ilev)   :: fact3d   ! scale factor to convert units
   real, intent(in), dimension(ilg,ilev)   :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev)   :: ph    !< pressure \f$[hPa]\f$
   real, intent(in), dimension(ilg,ilev)   :: zh    !< height above ground \f$[m]\f$
@@ -63,7 +61,6 @@ subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, zair, &
   real :: fso2
   integer, dimension(ilg) :: llow
   integer, dimension(ilg) :: lhgh
-  real, dimension(ilg,ilev)  :: fact3d   ! scale factor to convert units
   real, dimension(ilg,ntrac) :: x2demiss !< 2d emissions: surface sources
   real, dimension(ilg,ntrac) :: x2demisk !< 2d emissions: stack emissions
   real, dimension(ilg,ntrac) :: x2demisa !< 2d emissions: aviation
@@ -76,12 +73,6 @@ subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, zair, &
   if (levwf  /= 6) call xit("xttemi2", - 1)
   if (levair /= 25) call xit("xttemi2", - 2)
   !
-  ! scale factor to convert units
-  do l = 1,ilev
-     do il = il1,il2
-        fact3d(il, l) = ztmst * grav/(dshj(il,l) * pressg(il))
-     end do
-  end do
   !==================================================================
   !
   !     * The bulk scheme groups aerosol emissions into 4 categories: 
@@ -366,8 +357,7 @@ subroutine xttemi2(pa, xemis, pressg, dshj, zf, zfs, ztmst, zair, &
   ! injection height from CFFEPS plume rise algorithm
   if (phys_options%cffeps_plume) then
     call plumeheight(x2demisf,pa%fienrow,pa%fabrow,throw,pressg, &
-                     il1,il2,ilg,ilev,ntrac,zfire,pltop,zh,ph,shj, &
-                     ztmst)
+                     il1,il2,ilg,ilev,ntrac,zfire,pltop,zh,ph,shj)
 
     do l = 1,ilev
       do il = il1,il2

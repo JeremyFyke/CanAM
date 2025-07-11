@@ -26,6 +26,16 @@ subroutine cld_gen_driver3(ncldy, clw_sub,cic_sub, & ! output
   !
   ! input data
   !
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: lay   !< Number of vertical layers \f$[unitless]\f$
+  integer, intent(in) :: lev   !< Number of vertical levels plus 1 \f$[unitless]\f$
+  integer, intent(in) :: nx_loc   !< Number of cloud subcolumns in an atmospheric column \f$[unitless]\f$
+  integer, intent(in) :: mtop !< Variable description\f$[units]\f$
+
+  integer, intent(in) :: ioverlap !< Overlap flag\f$[units]\f$
+  integer, intent(in) :: ipph !< Plane-parallel homogeneous flag\f$[units]\f$
 
   real, intent(in) , dimension(ilg, lay) :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
   real, intent(in) , dimension(ilg,lay) :: t !< Variable description\f$[units]\f$
@@ -37,17 +47,6 @@ subroutine cld_gen_driver3(ncldy, clw_sub,cic_sub, & ! output
   real, intent(in) , dimension(ilg,lay) :: clw !< Variable description\f$[units]\f$
   real, intent(in) , dimension(ilg,lay) :: cic !< Variable description\f$[units]\f$
   real, intent(in) , dimension(ilg,lev) :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
-
-  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: lay   !< Number of vertical layers \f$[unitless]\f$
-  integer, intent(in) :: lev   !< Number of vertical levels plus 1 \f$[unitless]\f$
-  integer, intent(in) :: nx_loc   !< Number of cloud subcolumns in an atmospheric column \f$[unitless]\f$
-  integer, intent(in) :: mtop !< Variable description\f$[units]\f$
-
-  integer, intent(in) :: ioverlap !< Overlap flag\f$[units]\f$
-  integer, intent(in) :: ipph !< Plane-parallel homogeneous flag\f$[units]\f$
 
   integer(4), intent(inout) , dimension(ilg,4) :: iseedrow ! seed for kissvec rng
 

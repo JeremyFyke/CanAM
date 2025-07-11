@@ -18,7 +18,7 @@ subroutine init_relax_cslm_param(nml_iu, mynode)
   implicit none
 
   !--- input
-  integer*4, intent(in) :: mynode !< Variable description\f$[units]\f$
+  integer(kind=4), intent(in) :: mynode !< Variable description\f$[units]\f$
   integer,   intent(in) :: nml_iu !< Input namelist file unit number\f$[unit-less]\f$
   !==================================================================
   ! physical (adjustable) parameters
@@ -55,7 +55,7 @@ subroutine init_relax_cslm_param(nml_iu, mynode)
     write(6,*)' '
     write(6,relax_cslm_param)
     write(6,*)' '
-    call flush(6)
+    flush(6)
   end if
 
 end subroutine init_relax_cslm_param

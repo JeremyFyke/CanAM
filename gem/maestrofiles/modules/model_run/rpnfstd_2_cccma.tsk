@@ -11,14 +11,39 @@ function split_ccc_field {
   FORT_BUFFERCOUNT=100 ; export FORT_BUFFERCOUNT
   FORT_BLOCKSIZE=1048576 ; export FORT_BLOCKSIZE
 
+  cd ${TASK_BASEDIR}/output/gsdir/${gem_date_string}00_${mn}
+
+  # Create the invariant TRIN and PARM records needed for (some) CanDIAG scripts
+  delt=${CanAM_delt%.*}
+  # get israd (steps of output frequency of accumulated variables)
+  israd=$((israd/delt))
+  # get isgg and isbeg (unit in steps)
+  isgg=$((isgg/delt))
+  isbeg=$((isbeg/delt))
+  rm -f dummy parm.*
+  echo " +PARM                                         "   > parm.txt
+  echo "    nlat=${nlat}                               "  >> parm.txt
+  echo "    lonsl=$(( lonsl - 0 ))                     "  >> parm.txt
+  echo "    ilev=${ilev}                               "  >> parm.txt
+  echo "    levs=$(( ilev + 1 ))                       "  >> parm.txt
+  echo "    delt=${delt}                               "  >> parm.txt
+  echo "    isgg=${isgg}                               "  >> parm.txt
+  echo "    isbeg=${isbeg}                             "  >> parm.txt
+  echo "    israd=${israd}                             "  >> parm.txt
+  ${TASK_BIN}/txt2bin parm.txt PARM output=PARM_out
+  rm -f parm.txt PARM_out
+
+  echo " +TRIN" > txt2bin_tr.in
+  cat ${CANAM_GEM_xfer}/TRACERS_INFO >> txt2bin_tr.in
+  ${TASK_BIN}/txt2bin txt2bin_tr.in TRIN output=TRINFO_out
+  rm -f TRINFO_out txt2bin_tr.in
+
   # Single-level tracer diagnostics.
   # VInn - vertical integral,
   # XKnn/XLnn - lowest level concentration,
   # XFnn - surface flux.
   #tracer diagnostics
   tracer_diag_fields=(VIXX VMXX VSXX XFXX XKXX XLXX)
-
-  cd ${TASK_BASEDIR}/output/gsdir/${gem_date_string}00_${mn}
 
   # Select and keep phi on the thermo levels only
   if [[ -f PHI ]]; then
@@ -80,7 +105,6 @@ function split_ccc_field {
      fi
   done
 
-  cp $workdir/PARM $workdir/TRIN ./
 }
 
 workdir=$(pwd)
@@ -134,31 +158,6 @@ if compgen -G "${workdir}/error_status_*" > /dev/null; then
 else
    echo "All conversion program threads completed succesfully"
 fi
-
-# Create the invariant TRIN and PARM records needed for (some) CanDIAG scripts
-delt=${CanAM_delt%.*}
-# get israd (steps of output frequency of accumulated variables)
-israd=$((israd/delt))
-# get isgg and isbeg (unit in steps)
-isgg=$((isgg/delt))
-isbeg=$((isbeg/delt))
-rm -f dummy parm.*
-echo " +PARM                                         "   > parm.txt
-echo "    nlat=${nlat}                               "  >> parm.txt
-echo "    lonsl=$(( lonsl - 0 ))                     "  >> parm.txt
-echo "    ilev=${ilev}                               "  >> parm.txt
-echo "    levs=$(( ilev + 1 ))                       "  >> parm.txt
-echo "    delt=${delt}                               "  >> parm.txt
-echo "    isgg=${isgg}                               "  >> parm.txt
-echo "    isbeg=${isbeg}                             "  >> parm.txt
-echo "    israd=${israd}                             "  >> parm.txt
-${TASK_BIN}/txt2bin parm.txt PARM output=PARM_out
-rm -f parm.txt PARM_out
-
-echo " +TRIN" > txt2bin_tr.in
-cat ${CANAM_GEM_xfer}/TRACERS_INFO >> txt2bin_tr.in
-${TASK_BIN}/txt2bin txt2bin_tr.in TRIN output=TRINFO_out
-rm -f TRINFO_out txt2bin_tr.in
 
 for mm in $(seq ${chunk_start_month} ${chunk_stop_month}); do
     mo=$(printf "%02d" ${mm})

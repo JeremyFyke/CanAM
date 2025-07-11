@@ -34,6 +34,11 @@ subroutine snosica(salb,csal, &
   !
   use phys_consts, only : gtfsw, deni
   implicit none
+  integer, intent(in) :: ilg !< Variable description\f$[units]\f$
+  integer, intent(in) :: iis  !< Variable description\f$[units]\f$
+  integer, intent(in) :: iif  !< Variable description\f$[units]\f$
+  integer, intent(in) :: nbs !< Variable description\f$[units]\f$
+  integer, intent(in) :: isnoalb !< Variable description\f$[units]\f$
   !
   !     * output or i/o fields:
   !
@@ -58,12 +63,6 @@ subroutine snosica(salb,csal, &
   real, intent(in), dimension(ilg) :: gt !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: refsn !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: bcsn !< Variable description\f$[units]\f$
-
-  integer, intent(in) :: ilg !< Variable description\f$[units]\f$
-  integer, intent(in) :: iis  !< Variable description\f$[units]\f$
-  integer, intent(in) :: iif  !< Variable description\f$[units]\f$
-  integer, intent(in) :: nbs !< Variable description\f$[units]\f$
-  integer, intent(in) :: isnoalb !< Variable description\f$[units]\f$
 
   !==================================================================
   ! physical (adjustable) parameters

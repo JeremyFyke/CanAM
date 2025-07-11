@@ -36,34 +36,34 @@ module gwdtabl
   !
   use phys_consts, only: pi
   implicit none
-  real*8 :: apsi
-  real*8 :: b1
-  real*8 :: b2
-  real*8 :: ba1
-  real*8 :: c1
-  real*8 :: c2
-  real*8 :: gam
+  real(kind=8) :: apsi
+  real(kind=8) :: b1
+  real(kind=8) :: b2
+  real(kind=8) :: ba1
+  real(kind=8) :: c1
+  real(kind=8) :: c2
+  real(kind=8) :: gam
   integer :: i
   integer :: j
-  real*8 :: pih
-  real*8 :: psi
-  real*8 :: d3p
-  real*8 :: d3m
-  real*8 :: t3p
-  real*8 :: t3m
-  real*8 :: bp
-  real*8 :: bm
-  real*8 :: cp
-  real*8 :: cm
-  real*8 :: bb
-  real*8 :: cc
-  real*8 :: bpi
-  real*8 :: cpi
-  real*8 :: csp
-  real*8 :: snp
-  real*8 :: fct1
-  real*8 :: fct2
-  real*8 :: gams
+  real(kind=8) :: pih
+  real(kind=8) :: psi
+  real(kind=8) :: d3p
+  real(kind=8) :: d3m
+  real(kind=8) :: t3p
+  real(kind=8) :: t3m
+  real(kind=8) :: bp
+  real(kind=8) :: bm
+  real(kind=8) :: cp
+  real(kind=8) :: cm
+  real(kind=8) :: bb
+  real(kind=8) :: cc
+  real(kind=8) :: bpi
+  real(kind=8) :: cpi
+  real(kind=8) :: csp
+  real(kind=8) :: snp
+  real(kind=8) :: fct1
+  real(kind=8) :: fct2
+  real(kind=8) :: gams
 
   !==================================================================
   ! physical (adjustable) parameters
@@ -126,20 +126,20 @@ module gwdtabl
   return
  end subroutine gwlooku3
 
- real*8 function ef3(rk,arg)
+ real(kind=8) function ef3(rk,arg)
   !
   !     * function used to evaluate incomplete elliptic integrals
   !     * based on elle of numerical recipes
   !
 
   implicit none
-  real*8, intent(in) :: rk !< Variable description\f$[units]\f$
-  real*8, intent(in) :: arg !< Variable description\f$[units]\f$
+  real(kind=8), intent(in) :: rk !< Variable description\f$[units]\f$
+  real(kind=8), intent(in) :: arg !< Variable description\f$[units]\f$
 
-  real*8 :: x
-  real*8 :: y
-  real*8 :: z
-  real*8 :: rksq
+  real(kind=8) :: x
+  real(kind=8) :: y
+  real(kind=8) :: z
+  real(kind=8) :: rksq
 
   !====================================================================
   rksq = rk ** 2
@@ -153,19 +153,19 @@ module gwdtabl
   return
  end function ef3
 
- real*8 function kf3(rk,arg)
+ real(kind=8) function kf3(rk,arg)
   !
   !     * function used to evaluate incomplete elliptic integrals
   !     * based on ellf of numerical recipes
   !
   implicit none
-  real*8, intent(in) :: rk !< Variable description\f$[units]\f$
-  real*8, intent(in) :: arg !< Variable description\f$[units]\f$
+  real(kind=8), intent(in) :: rk !< Variable description\f$[units]\f$
+  real(kind=8), intent(in) :: arg !< Variable description\f$[units]\f$
   !
-  real*8 :: x
-  real*8 :: y
-  real*8 :: z
-  real*8 :: rksq
+  real(kind=8) :: x
+  real(kind=8) :: y
+  real(kind=8) :: z
+  real(kind=8) :: rksq
 
   !==============================================================
   rksq = rk ** 2
@@ -179,7 +179,7 @@ module gwdtabl
   return
  end function kf3
 
- real*8 function rd3(x,y,z)
+ real(kind=8) function rd3(x,y,z)
   !
   !     * numerical recipes routine used to evaluate incomplete
   !     * elliptic integrals. called by gwlooku2 through functions
@@ -189,9 +189,9 @@ module gwdtabl
   !     (c) copr. 1986-92 numerical recipes software #=! e=#,)]ubcj
   !
   implicit none
-  real*8, intent(in) :: x !< Variable description\f$[units]\f$
-  real*8, intent(in) :: y !< Variable description\f$[units]\f$
-  real*8, intent(in) :: z !< Variable description\f$[units]\f$
+  real(kind=8), intent(in) :: x !< Variable description\f$[units]\f$
+  real(kind=8), intent(in) :: y !< Variable description\f$[units]\f$
+  real(kind=8), intent(in) :: z !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -206,28 +206,28 @@ module gwdtabl
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
 
-  real*8, parameter :: errtol = 0.05d0, dtiny = 1.d-50, big = 4.5d42, &
+  real(kind=8), parameter :: errtol = 0.05d0, dtiny = 1.d-50, big = 4.5d42, &
                        c1 = 3.d0/14.d0, c2 = 1.d0/6.d0, c3 = 9.d0/22.d0, &
                        c4 = 3.d0/26.d0, c5 = 0.25d0 * c3, c6 = 1.5d0 * c4
 
-  real*8 :: alamb
-  real*8 :: ave
-  real*8 :: delx
-  real*8 :: dely
-  real*8 :: delz
-  real*8 :: ea
-  real*8 :: eb
-  real*8 :: ec
-  real*8 :: ed
-  real*8 :: ee
-  real*8 :: fac
-  real*8 :: sqrtx
-  real*8 :: sqrty
-  real*8 :: sqrtz
-  real*8 :: ssum
-  real*8 :: xt
-  real*8 :: yt
-  real*8 :: zt
+  real(kind=8) :: alamb
+  real(kind=8) :: ave
+  real(kind=8) :: delx
+  real(kind=8) :: dely
+  real(kind=8) :: delz
+  real(kind=8) :: ea
+  real(kind=8) :: eb
+  real(kind=8) :: ec
+  real(kind=8) :: ed
+  real(kind=8) :: ee
+  real(kind=8) :: fac
+  real(kind=8) :: sqrtx
+  real(kind=8) :: sqrty
+  real(kind=8) :: sqrtz
+  real(kind=8) :: ssum
+  real(kind=8) :: xt
+  real(kind=8) :: yt
+  real(kind=8) :: zt
   !======================================================================
   if (min(x,y) < 0.d0 .or. min(x + y,z) < dtiny .or. max(x,y,z) > big) then
     write(6,'(A)') ' INVALID ARGUMENTS IN RD'
@@ -271,7 +271,7 @@ module gwdtabl
   return
  end function rd3
 
- real*8 function rf3(x,y,z)
+ real(kind=8) function rf3(x,y,z)
   !
   !     * numerical recipes routine used to evaluate incomplete
   !     * elliptic integrals. called by gwlooku2 through functions
@@ -281,9 +281,9 @@ module gwdtabl
   !     (c) copr. 1986-92 numerical recipes software #=! e=#,)]ubcj
   !
   implicit none
-  real*8, intent(in) :: x !< Variable description\f$[units]\f$
-  real*8, intent(in) :: y !< Variable description\f$[units]\f$
-  real*8, intent(in) :: z !< Variable description\f$[units]\f$
+  real(kind=8), intent(in) :: x !< Variable description\f$[units]\f$
+  real(kind=8), intent(in) :: y !< Variable description\f$[units]\f$
+  real(kind=8), intent(in) :: z !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -298,22 +298,22 @@ module gwdtabl
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
 
-  real*8, parameter :: errtol = 0.08d0, dtiny = 1.5d-42, big = 3.d42, third = 1.d0/3.d0, &
+  real(kind=8), parameter :: errtol = 0.08d0, dtiny = 1.5d-42, big = 3.d42, third = 1.d0/3.d0, &
                        c1 = 1.d0/24.d0, c2 = 0.1d0, c3 = 3.d0/44.d0, c4 = 1.d0/14.d0
 
-  real*8 :: alamb
-  real*8 :: ave
-  real*8 :: delx
-  real*8 :: dely
-  real*8 :: delz
-  real*8 :: e2
-  real*8 :: e3
-  real*8 :: sqrtx
-  real*8 :: sqrty
-  real*8 :: sqrtz
-  real*8 :: xt
-  real*8 :: yt
-  real*8 :: zt
+  real(kind=8) :: alamb
+  real(kind=8) :: ave
+  real(kind=8) :: delx
+  real(kind=8) :: dely
+  real(kind=8) :: delz
+  real(kind=8) :: e2
+  real(kind=8) :: e3
+  real(kind=8) :: sqrtx
+  real(kind=8) :: sqrty
+  real(kind=8) :: sqrtz
+  real(kind=8) :: xt
+  real(kind=8) :: yt
+  real(kind=8) :: zt
   !======================================================================
   if (min(x,y,z) < 0.d0 .or. min(x + y,x + z,y + z) < dtiny .or. max(x,y,z) > big) then
     write(6,'(A)') ' INVALID ARGUMENTS IN RF3'
@@ -378,7 +378,7 @@ end module gwdtabl
 !!										    called {ef3,kf3,rf3,rd3}.										</li></ul></td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
 !!<tr><td>Sep. 11/2006</td>		<td>F. Majaess</td>			<td>Previous version for gcm15f:									<br>
-!!									    <ul><li>Hard-coded to real*8 ::and calls new function names now is "model" instead of "comm", treated similarily.</li></ul></td></tr>
+!!									    <ul><li>Hard-coded to real(kind=8) ::and calls new function names now is "model" instead of "comm", treated similarily.</li></ul></td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
 !!<tr><td>Mar. 24/1999</td>		<td>J. Scinocca</td>			<td>Original version gwlooku.										</td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->

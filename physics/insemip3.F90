@@ -13,10 +13,10 @@
  subroutine insemip3(pa, xrow, throw, qrow, hrow, pressg, zf, dp, depbrol,           &
                      dshj, shj, shtj1, gtrowl, gtrowbs, ustarbs, snorowl, fcanrow,   &
                      dbcem1, dbcem2, dbcem3, dbcem4, docem1, docem2, docem3, docem4, &
-                     dsuem1, dsuem2, dsuem3, dsuem4, ogpp,                           &
+                     dsuem1, dsuem2, dsuem3, dsuem4, ogpp, fluxdist,                 &
                      bsfrac, smfrac, fwatrow, fnrol, zspdso, zspdsbs, zsnm,          &
                      iosic, iowat, irlic, iulak, radj,   zh, ph,                     &
-                     sicn_crt, saverad, kount, dtadv, il1, il2, ilg)
+                     saverad, kount, dtadv, il1, il2, ilg)
 !
 !     * jul 30, 2018 - m.lazare.     remove non-transient cpp if blocks.
 !     * aug 10, 2017 - m.lazare.     no maskrow passed in call to xtemiss10.
@@ -42,6 +42,7 @@
   use psizes_19,        only: ilev, levair, levwf, ntrac, ican, ntld
   use phys_consts,      only: grav
   use tracers_info_mod, only: modl_tracers, ico2, iso2, ibco, ibcy,  ioco, iocy, co2_xsfxcorr
+  use duparm,           only: nbins
   use intervals,        only: lsbeg
 !
   implicit none
@@ -55,7 +56,6 @@
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
   real, intent(in) :: dtadv  !< advective time step for atmospheric model \f$[seconds]\f$
-  real, intent(in) :: sicn_crt
   real, intent(in), dimension(ilg) :: radj   !< Latitude \f$[radians]\f$
 
   type(phys_arrays_type), intent(inout)      :: pa
@@ -85,7 +85,8 @@
   real, intent(in)   , dimension(ilg)        :: smfrac !<
   real, intent(in)   , dimension(ilg)        :: shtj1   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
   real, intent(inout), dimension(ilg)      :: depbrol !<
-  real, intent(out)  , dimension(ilg,ilev) :: ogpp !<
+  real, intent(out)  , dimension(ilg,ilev) :: ogpp !<  secondary organic aerosol precursor gas chemical production or emission rate \f$[kg/kg/sec]\f$
+  real, intent(out)  , dimension(ilg,nbins) :: fluxdist !< size-resolved dust flux \f$[g/cm2/s]\f$
 
   ! PAM emission arrays
   real, intent(out)  , dimension(ilg,ilev) :: dbcem1 !< Black carbon emission rate for open vegetation and biofuel burning \f$[kg/kg/sec]\f$
@@ -124,6 +125,7 @@
 
   real, dimension(ilg,ilev,ntrac) :: xemis !< 3D emissions for each tracer \f$[kgC/m^2/sec]\f$
   real, dimension(ilg,ilev+1)     :: zfs !<
+  real, dimension(ilg,ilev)       :: fact3d !<
   real, dimension(ilg)            :: gtroww !<
   real, dimension(ilg)            :: ticn !<
   real, dimension(ilg)            :: gtrowi !<
@@ -241,6 +243,25 @@
 ! 
   xemis(:,:,:)=0.
 !
+  if (phys_options%pla .and. phys_options%pam) then
+!
+!     * initializations of pam emission fields.
+!
+     docem1(il1:il2,:) = 0.
+     docem2(il1:il2,:) = 0.
+     docem3(il1:il2,:) = 0.
+     docem4(il1:il2,:) = 0.
+     dbcem1(il1:il2,:) = 0.
+     dbcem2(il1:il2,:) = 0.
+     dbcem3(il1:il2,:) = 0.
+     dbcem4(il1:il2,:) = 0.
+     dsuem1(il1:il2,:) = 0.
+     dsuem2(il1:il2,:) = 0.
+     dsuem3(il1:il2,:) = 0.
+     dsuem4(il1:il2,:) = 0.
+     ogpp  (il1:il2,:) = 0.
+  end if
+!
 !  The intialization of bulk- and PAM-specific emission fields 
 !  have been moved to the bulk- and PAM-specific emission modules
 !  xttemi2 and xttemip respectively
@@ -265,28 +286,39 @@
      pa%altirow(il1:il2, jk) = pa%altirow(il1:il2, jk) + &
                     0.5 * (zfs(il1:il2, jk) + zfs(il1:il2, jk-1)) * saverad
   end do
+  !
+  ! scale factor to convert units
+  do jk = 1,ilev
+     do il = il1,il2
+        fact3d(il, jk) = dtadv * grav / (dshj(il,jk) * pressg(il))
+     end do
+  end do
 !
 !---------------------------------------------------------------------
 !     * natural emissions.
 !
-  call xtevolc4(xemis, pressg, dshj, zf,                       &
+  call xtevolc4(xemis, fact3d, zf,                       &
                 pa%escvrow, pa%ehcvrow, pa%esevrow,            &
                 pa%ehevrow, esvcrox, esverox, dsuem2,          &
                 iso2, phys_diag%xtrachem, phys_options%pla,    &
                 ilg, il1, il2, ilev, ntrac, dtadv)
-  call xtesoa3(xemis, pressg, dshj, pa%eostrow, phys_options%pla, ogpp, &
+  call xtesoa3(xemis, fact3d, pa%eostrow, phys_options%pla, ogpp, &
                ioco, iocy, ilg, il1, il2, ilev, ntrac, dtadv)
 
   gtroww(il1:il2) = pa%gtrot(il1:il2, iowat)
 
-  call xtemiss10(xemis, xrow, esdrox, esdarox, esdcrox, esdxrox, dmskrox,                &
+  call xtemiss10(xemis, xrow, esdrox, esdarox, esdcrox, esdxrox,                         &
                  throw, gtrowbs, gtroww, smfrac, bsfrac, pa%pdsfrow,                     &
                  pa%flndrow, fwatrow, fnrol, ustarbs, zspdso, zspdsbs,                   &
-                 pa%dmsorow, pa%edmsrow, edsorox, edslrox, pa%sicnrow, sicn_crt,         &
+                 pa%dmsorow, pa%edmsrow, edsorox, edslrox, dmskrox,                      &
                  pa%spotrow, pa%st01row, pa%st02row, pa%st03row, pa%st04row, pa%st06row, &
                  pa%st13row, pa%st14row, pa%st15row, pa%st16row, pa%st17row, pa%suz0row, & 
-                 ilg, il1, il2, ilev, ntrac, dtadv, pressg, dshj, shj,                   &
+                 ilg, il1, il2, ilev, ntrac, fact3d, ph,  fluxdist,                      &
                  phys_options%pla, phys_diag%xtradust, phys_diag%xtrachem)
+
+  if (phys_diag%xtradust) then
+     pa%dmskrow(il1:il2) = pa%dmskrow(il1:il2) + dmskrox(il1:il2) * saverad
+  end if
 
   if (phys_diag%xtradust .and. (.not. phys_options%pla)) then
      do il = il1, il2
@@ -294,7 +326,6 @@
         pa%esdarow(il) = pa%esdarow(il) + esdarox(il) * saverad
         pa%esdcrow(il) = pa%esdcrow(il) + esdcrox(il) * saverad
         pa%esdxrow(il) = pa%esdxrow(il) + esdxrox(il) * saverad
-        pa%dmskrow(il) = pa%dmskrow(il) + dmskrox(il) * saverad
      end do
   end if
 
@@ -314,20 +345,19 @@
                    dbcem1, dbcem2, dbcem3, dbcem4, &
                    docem1, docem2, docem3, docem4, &
                    dsuem1, dsuem2, dsuem3, dsuem4, &
-                   zair, levair, levwf,            &
-                   pressg, dshj, zf, zfs, dtadv,   &
-                   throw, zh, ph, shj,             &
+                   zair, levair, levwf, zf,        &
+                   zfs, dtadv, throw, zh, fact3d,  &
                    il1, il2, ilg, ilev, ntrac)
       ! Half of the terpene emissions forms new particles near emission 
       ! sources, the other half can condense onto existing aerosol.
-      docem2(il1:il2,:) = docem2(il1:il2,:) + ogpp(il1:il2,:)*0.5
-      ogpp(il1:il2,:) = ogpp(il1:il2,:)*0.5
+      ogpp(il1:il2,:) = ogpp(il1:il2,:) * 0.5
+      docem2(il1:il2,:) = docem2(il1:il2,:) + ogpp(il1:il2,:)
 
       pltop(:) = 0.0
     else
 
-      call xttemi2(pa, xemis, pressg, dshj, zf, zfs, dtadv, zair, &
-                   levwf, levair, throw, zh, ph, shj, pltop,      & 
+      call xttemi2(pa, xemis, pressg, throw, zf, zfs, zair, &
+                   levwf, levair, zh, ph, shj, pltop, fact3d, &
                    il1, il2, ilg, ilev, ntrac)
     end if
     ! save fire plume top output for diagnostics
@@ -402,7 +432,7 @@
 ! * tracer sinks.
 !
   if (.not. phys_options%pla) then
-     call xtsink3(xrow, pressg, dshj, shj, throw, hrow, shtj1, &
+     call xtsink3(xrow, ph, dshj, shj, throw, hrow, shtj1, &
                   ilg, il1, il2, ilev, ntrac, dtadv)
   end if
 !
@@ -430,10 +460,10 @@
     end if
   end do
 !
-  call drydep6(xrow, pa%flndrow, gtrowl, gtrowi, pressg, dshj, throw,          &
-               shj, ticn, snorowl, zsoi, qrow, zsnm, zfor, depbrol,            &
+  call drydep6(xrow, pa%flndrow, gtrowl, gtrowi, ph, throw, fact3d,            &
+               ticn, snorowl, zsoi, qrow, zsnm, zfor, depbrol,                 &
                dd4rox, dd6rox, dddrox, ddarox, ddcrox, ddbrox, ddorox, ddsrox, &
-               phys_diag%xtrachem, phys_options%pla, dtadv, ilg, il1, il2, ilev, ntrac)
+               phys_diag%xtrachem, phys_options%pla, ilg, il1, il2, ilev, ntrac)
 !
   if (phys_diag%xtrachem) then
      do il = il1, il2

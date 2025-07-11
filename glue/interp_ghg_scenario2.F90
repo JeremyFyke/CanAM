@@ -9,8 +9,8 @@ subroutine interp_ghg_scenario2(at_time, kount, rday, mynode)
   ! interpolate ghg scenario values to the current time
   !
   ! input
-  !   real*8 :: at_time   ...time in years at which to interpolate
-  !   integer*4 :: mynode ...mpi node (used to restrict i/o to node 0)
+  !   real(kind=8) :: at_time   ...time in years at which to interpolate
+  !   integer(kind=4) :: mynode ...mpi node (used to restrict i/o to node 0)
   !
   ! duo yang      ... apr 18,2019. add an optional section "co2_rev1ppy"
   ! mike lazare   ... jun 30,2015. add back in cpp optional sections
@@ -36,10 +36,10 @@ subroutine interp_ghg_scenario2(at_time, kount, rday, mynode)
   implicit none
 
   !--- input
-  real*8, intent(in) :: at_time !< Variable description\f$[units]\f$
-  real,   intent(in) :: rday    !< Current fractional day of the year \f$[unitless]\f$
-  integer, intent(in) :: kount   !< Current model timestep \f$[unitless]\f$
-  integer*4, intent(in) :: mynode !< Variable description\f$[units]\f$
+  real(kind=8), intent(in) :: at_time !< Variable description\f$[units]\f$
+  real,         intent(in) :: rday    !< Current fractional day of the year \f$[unitless]\f$
+  integer,      intent(in) :: kount   !< Current model timestep \f$[unitless]\f$
+  integer(kind=4), intent(in) :: mynode !< Variable description\f$[units]\f$
   !==================================================================
   !--- local
   !
@@ -58,16 +58,16 @@ subroutine interp_ghg_scenario2(at_time, kount, rday, mynode)
   integer :: mon !<
   integer :: day !<
   real :: delta_time !<
-  real*8 :: year8 !<
-  real*8 :: day8 !<
-  real*8 :: run_start_time !<
+  real(kind=8) :: year8 !<
+  real(kind=8) :: day8 !<
+  real(kind=8) :: run_start_time !<
 
   !--- number of days since jan 10:0:0 to the start of each month
-  real*8, parameter, dimension(12) :: som = (/   0.d0,  31.d0,  59.d0,  90.d0, &
+  real(kind=8), parameter, dimension(12) :: som = (/   0.d0,  31.d0,  59.d0,  90.d0, &
     120.d0, 151.d0, 181.d0, 212.d0, 243.d0, 273.d0, 304.d0, 334.d0 /) !<
 
   !--- number of days since jan 10:0:0 to the end of each month
-  real*8, parameter, dimension(12) :: eom = (/  31.d0,  59.d0,  90.d0, 120.d0, &
+  real(kind=8), parameter, dimension(12) :: eom = (/  31.d0,  59.d0,  90.d0, 120.d0, &
     151.d0, 181.d0, 212.d0, 243.d0, 273.d0, 304.d0, 334.d0, 365.d0 /) !<
 
   !-----------------------------------------------------------------------
@@ -185,7 +185,7 @@ subroutine interp_ghg_scenario2(at_time, kount, rday, mynode)
           "   F11=",e12.4,"   F12=",e12.4, &
           "   F113=",e12.4,"   F114=",e12.4)
     write(6,*)' '
-    call flush(6)
+    flush(6)
   end if
 
 contains
@@ -198,10 +198,10 @@ contains
     implicit none
 
     !--- input
-    real*8, intent(in) :: at_time !--- time in years at which to interpolate
-    integer, intent(in) :: scn_mode !--- mode flag
-    character*(*), intent(in) :: gname !--- name of ghg (e.g. co2,ch4,...)
-    integer*4, intent(in) :: mynode !--- mpi node (used to restrict i/o)
+    real(kind=8), intent(in) :: at_time !--- time in years at which to interpolate
+    integer,      intent(in) :: scn_mode !--- mode flag
+    character(len=*), intent(in) :: gname !--- name of ghg (e.g. co2,ch4,...)
+    integer(kind=4), intent(in) :: mynode !--- mpi node (used to restrict i/o)
 
     !--- output
     real, intent(inout) :: val !--- ghg value
@@ -210,17 +210,17 @@ contains
     integer :: year !<
     integer :: mon !<
     integer :: day !<
-    real*8 :: year8 !<
-    real*8 :: day8 !<
-    real*8 :: xtime !<
-    real*8 :: xtime1 !<
+    real(kind=8) :: year8 !<
+    real(kind=8) :: day8 !<
+    real(kind=8) :: xtime !<
+    real(kind=8) :: xtime1 !<
 
     !--- number of days since jan 10:0:0 to the start of each month
-    real*8, parameter, dimension(12) :: som =(/   0.d0,  31.d0,  59.d0,  90.d0, &
+    real(kind=8), parameter, dimension(12) :: som =(/   0.d0,  31.d0,  59.d0,  90.d0, &
       120.d0, 151.d0,181.d0, 212.d0, 243.d0, 273.d0, 304.d0, 334.d0 /) !<
 
     !--- number of days since jan 10:0:0 to the end of each month
-    real*8, parameter, dimension(12) :: eom =(/  31.d0,  59.d0,  90.d0, 120.d0, &
+    real(kind=8), parameter, dimension(12) :: eom =(/  31.d0,  59.d0,  90.d0, 120.d0, &
       151.d0, 181.d0,212.d0, 243.d0, 273.d0, 304.d0, 334.d0, 365.d0 /) !<
     !-------------------------------------------------------------
 
@@ -346,17 +346,17 @@ contains
 
   end subroutine interp_ghg_mode
 
-  real function interp_ghg(xtime,nt,fval,ftime,strng,mynode)
+  real function interp_ghg(xtime, nt, fval, ftime, strng, mynode)
 
     implicit none
 
     !--- input
-    real*8  :: xtime !--- time in years at which to interpolate
-    integer :: nt !--- length of input arrays
-    real, dimension(nt) :: fval !--- function values
-    real*8  , dimension(nt) :: ftime !--- time in years of function values
-    character*(*) :: strng !<
-    integer*4 :: mynode !--- mpi node (used to restrict i/o)
+    real(kind=8), intent(in) :: xtime !--- time in years at which to interpolate
+    integer,      intent(in) :: nt !--- length of input arrays
+    real,         dimension(nt), intent(in) :: fval !--- function values
+    real(kind=8), dimension(nt), intent(in) :: ftime !--- time in years of function values
+    character(len=*), intent(in) :: strng !<
+    integer(kind=4), intent(in) :: mynode !--- mpi node (used to restrict i/o)
 
     !--- local/output
     real, dimension(1) :: xval !--- function value interpolated at xtime

@@ -14,9 +14,10 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,dz, &
                    jb,lel,jt,mx,j0,jd,wrk, &
                    ilev,ilg,il1g,il2g,c0fac,msg)
   
-  use phys_consts, only : grav, rgas, cpres, eps1, eps2, t1s, hv, rw1, rw2, rw3
-  use phys_parm_defs, only : ap_weight, &
-                             ap_fmax
+  use phys_consts,    only: grav, rgas, cpres, eps1, eps2, t1s, hv
+  use phys_parm_defs, only: ap_weight, &
+                            ap_fmax
+  use phys_functions, only: esw
 
   implicit none
   real, intent(in) :: c0fac
@@ -81,27 +82,26 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,dz, &
   integer :: k
   real :: qstu
   real :: ratio
-  real :: ttt
   real :: weight
   real :: zeps
   !
   !     *** the following must be promoted for accuracy !! ! *********
-  real*8, dimension(ilg,ilev) :: iprm
-  real*8, dimension(ilg,ilev) :: i1
-  real*8, dimension(ilg,ilev) :: i2
-  real*8, dimension(ilg,ilev) :: ihat
-  real*8, dimension(ilg,ilev) :: i3
-  real*8, dimension(ilg,ilev) :: idag
-  real*8, dimension(ilg,ilev) :: i4
-  real*8, dimension(ilg,ilev) :: f
-  real*8, dimension(ilg,ilev) :: eps
-  real*8, dimension(ilg)      :: hmin
-  real*8, dimension(ilg)      :: expdif
-  real*8, dimension(ilg)      :: expnum
-  real*8, dimension(ilg)      :: ftemp
-  real*8, dimension(ilg)      :: hmax
-  real*8, dimension(ilg)      :: zuef
-  real*8  :: fmax
+  real(kind=8), dimension(ilg,ilev) :: iprm
+  real(kind=8), dimension(ilg,ilev) :: i1
+  real(kind=8), dimension(ilg,ilev) :: i2
+  real(kind=8), dimension(ilg,ilev) :: ihat
+  real(kind=8), dimension(ilg,ilev) :: i3
+  real(kind=8), dimension(ilg,ilev) :: idag
+  real(kind=8), dimension(ilg,ilev) :: i4
+  real(kind=8), dimension(ilg,ilev) :: f
+  real(kind=8), dimension(ilg,ilev) :: eps
+  real(kind=8), dimension(ilg)      :: hmin
+  real(kind=8), dimension(ilg)      :: expdif
+  real(kind=8), dimension(ilg)      :: expnum
+  real(kind=8), dimension(ilg)      :: ftemp
+  real(kind=8), dimension(ilg)      :: hmax
+  real(kind=8), dimension(ilg)      :: zuef
+  real(kind=8)  :: fmax
 
   !     ************************************************************
   !
@@ -144,16 +144,10 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,dz, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
 
-  real*8, parameter :: zero = 0.
+  real(kind=8), parameter :: zero = 0.
   real  , parameter :: one = 1.
   !
-  !     * statement function to calculate saturation vapour pressure
-  !     * over water.
-  !
-  real :: esw
-  esw(ttt)    = exp(rw1 + rw2/ttt) * ttt ** rw3
-  !
-  fmax = ap_fmax
+  fmax = real(ap_fmax, kind=8)
   weight = ap_weight
   !----------------------------------------------------------------------
   zeps = 1.e-33

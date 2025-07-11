@@ -30,11 +30,11 @@ contains
 
   implicit none
 
+  integer, intent(in) :: il1, il2, ilg, nvdep
   real, dimension(ilg,nvdep), intent(out) :: vdep  !< dry deposition velocity
   real, dimension(ilg),       intent(out), optional :: vdsf  !< ozone deposition velocity
 
 ! * inputs
-  integer, intent(in) :: il1, il2, ilg, nvdep
   real, dimension(ilg,4), intent(in) :: vdra
   real, dimension(ilg),   intent(in) :: gc, ta, vmod
   real, dimension(ilg,4), intent(in), optional :: vdrc

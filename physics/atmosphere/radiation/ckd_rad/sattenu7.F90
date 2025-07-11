@@ -3,7 +3,7 @@
 !!
 !! @author Jiangnan Li
 !
-subroutine sattenu7 (attens, ib, ig, rmu, o3, co2, ch4, o2, dp, &
+subroutine sattenu7 (attens, taubnd, ib, ig, rmu, o3, co2, ch4, o2, dp, &
                      dt, gh, il1, il2, ilg, lay)
   !
   !     * jun 22,2013 - j.cole.   set the radiative effect of the moon
@@ -32,9 +32,10 @@ subroutine sattenu7 (attens, ib, ig, rmu, o3, co2, ch4, o2, dp, &
   !----------------------------------------------------------------------
   use ckdsw5, only: ntl, cs1o3, cs1o21, cs2o2, cs3co2u, cs4ch4, &
                     cs1o3gh, cs1o2gh3, cs2o2gh, cs3co2gh, cs4ch4gh, cs4co2gh
-  
   use phys_parm_defs, only : pp_moon_layer_CO2_fac, &
                              pp_moon_layer_CH4_fac
+  use phys_consts,    only : taug_min
+
   implicit none
   !
   integer, intent(in) :: ib
@@ -45,6 +46,7 @@ subroutine sattenu7 (attens, ib, ig, rmu, o3, co2, ch4, o2, dp, &
   integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
   !
   real, intent(inout), dimension(ilg) :: attens !< Attenuated transmission factor for solar \f$[1]\f$
+  real, intent(inout), dimension(ilg,lay) :: taubnd !< Occurrences of gas optical thickness below specified threshold \f$[1]\f$
   real, intent(in), dimension(ilg) :: rmu !< Cosine of zenith angle \f$[1]\f$
   real, intent(in), dimension(ilg,lay) :: o3 !< O3 mixing ratio \f$[gram/gram]\f$
   real, intent(in), dimension(ilg,lay) :: co2 !< CO2 mixing ratio \f$[gram/gram]\f$
@@ -76,8 +78,11 @@ subroutine sattenu7 (attens, ib, ig, rmu, o3, co2, ch4, o2, dp, &
         do i = il1, il2
           dto3      =  dt(i,1) + 23.13
           tau       =  1.02 * ((cs1o3(1,ig) + dto3 * (cs1o3(2,ig) + &
-                       dto3 * cs1o3(3,ig))) * o3(i,1) + &
-                       cs1o21 * o2(i,1)) * dp(i)
+                       dto3 * cs1o3(3,ig))) * o3(i,1) + cs1o21 * o2(i,1)) * dp(i)
+          if (tau < taug_min) then
+            tau = taug_min
+            taubnd(i,1) = taubnd(i,1) + 1.0
+          end if
           attens(i) =  exp( - tau / rmu(i))
         end do ! loop 120
       else
@@ -85,6 +90,10 @@ subroutine sattenu7 (attens, ib, ig, rmu, o3, co2, ch4, o2, dp, &
           dto3      =  dt(i,1) + 23.13
           tau       =  1.02 * (cs1o3(1,ig) + dto3 * (cs1o3(2,ig) + &
                        dto3 * cs1o3(3,ig))) * o3(i,1) * dp(i)
+          if (tau < taug_min) then
+            tau = taug_min
+            taubnd(i,1) = taubnd(i,1) + 1.0
+          end if
           attens(i) = exp(- tau / rmu(i))
         end do ! loop 130
       endif
@@ -92,7 +101,7 @@ subroutine sattenu7 (attens, ib, ig, rmu, o3, co2, ch4, o2, dp, &
       if (ig <= 2) then
         coeff => cs2o2(:, :, ig)
         mmr = o2(:, 1)
-        call attenue6(attens, coeff, mmr, dp, dt0, rmu, isl, ntl, il1, il2, ilg)
+        call attenue6(attens, taubnd, coeff, mmr, dp, dt0, rmu, isl, ntl, il1, il2, ilg, lay)
       else
         do i = il1, il2
           attens(i) =  1.0
@@ -106,12 +115,12 @@ subroutine sattenu7 (attens, ib, ig, rmu, o3, co2, ch4, o2, dp, &
       else
         coeff => cs3co2u(:, :, ig)
         mmr = pp_moon_layer_CO2_fac*co2(:, 1)
-        call attenue6 (attens, coeff, mmr, dp, dt0, rmu, isl, ntl, il1, il2, ilg)
+        call attenue6 (attens, taubnd, coeff, mmr, dp, dt0, rmu, isl, ntl, il1, il2, ilg, lay)
       endif
     else if (ib == 4) then
         coeff => cs4ch4(:, :, ig)
         mmr = pp_moon_layer_CH4_fac*ch4(:, 1)
-        call attenue6 (attens, coeff, mmr, dp, dt0, rmu, isl, ntl, il1, il2, ilg)
+        call attenue6 (attens, taubnd, coeff, mmr, dp, dt0, rmu, isl, ntl, il1, il2, ilg, lay)
     endif
   !
   else if (gh) then
@@ -122,6 +131,10 @@ subroutine sattenu7 (attens, ib, ig, rmu, o3, co2, ch4, o2, dp, &
           dto3      =  dt(i,1) + 23.13
           tau       =  1.02 * ((cs1o3gh(1,ig) + dto3 * (cs1o3gh(2,ig) + &
                        dto3 * cs1o3gh(3,ig))) * o3(i,1) +  cs1o2gh3 * o2(i,1)) * dp(i)
+          if (tau < taug_min) then
+            tau = taug_min
+            taubnd(i,1) = taubnd(i,1) + 1.0
+          end if            
           attens(i) =  exp( - tau / rmu(i))
         end do ! loop 100
       else
@@ -129,6 +142,10 @@ subroutine sattenu7 (attens, ib, ig, rmu, o3, co2, ch4, o2, dp, &
           dto3      =  dt(i,1) + 23.13
           tau       =  1.02 * (cs1o3gh(1,ig) + dto3 * &
                       (cs1o3gh(2,ig) + dto3 * cs1o3gh(3,ig))) * o3(i,1) * dp(i)
+          if (tau < taug_min) then
+            tau = taug_min
+            taubnd(i,1) = taubnd(i,1) + 1.0
+          end if            
           attens(i) =  exp( - tau / rmu(i))
         end do ! loop 110
       endif
@@ -136,21 +153,21 @@ subroutine sattenu7 (attens, ib, ig, rmu, o3, co2, ch4, o2, dp, &
     else if (ib == 2) then
       coeff => cs2o2gh(:, :, ig)
       mmr = o2(:,1)
-      call attenue6 (attens, coeff, mmr, dp, dt0, rmu, isl, ntl, il1, il2, ilg)
+      call attenue6 (attens, taubnd, coeff, mmr, dp, dt0, rmu, isl, ntl, il1, il2, ilg, lay)
   !
     else if (ib == 3) then
       coeff => cs3co2gh(:, :, ig)
       mmr = pp_moon_layer_CO2_fac*co2(:,1)
-      call attenue6 (attens, coeff, mmr, dp, dt0, rmu, isl, ntl, il1, il2, ilg)
+      call attenue6 (attens, taubnd, coeff, mmr, dp, dt0, rmu, isl, ntl, il1, il2, ilg, lay)
   !
     else if (ib == 4) then
       if (ig == 6) then
         mmr = pp_moon_layer_CO2_fac*co2(:,1)
-        call attenue6 (attens, cs4co2gh, mmr, dp, dt0, rmu, isl, ntl, il1, il2, ilg)
+        call attenue6 (attens, taubnd, cs4co2gh, mmr, dp, dt0, rmu, isl, ntl, il1, il2, ilg, lay)
       else 
         coeff => cs4ch4gh(:, :, ig)
         mmr = pp_moon_layer_CH4_fac*ch4(:,1)
-        call attenue6 (attens, coeff, mmr, dp, dt0, rmu, isl, ntl, il1, il2, ilg)
+        call attenue6 (attens, taubnd, coeff, mmr, dp, dt0, rmu, isl, ntl, il1, il2, ilg, lay)
       endif
     endif
   !

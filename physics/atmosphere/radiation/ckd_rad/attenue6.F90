@@ -3,7 +3,7 @@
 !!
 !! @author Jiangnan Li
 !
-subroutine attenue6(atten, coef1, s1, dp, dt, rmu, isl, lc, il1, il2, ilg)
+subroutine attenue6(atten, taubnd, coef1, s1, dp, dt, rmu, isl, lc, il1, il2, ilg, lay)
   !
   !     * may 01,2012 - m.lazare. new version for gcm16:
   !     *                         - corrects bug which (it turns out)
@@ -46,14 +46,18 @@ subroutine attenue6(atten, coef1, s1, dp, dt, rmu, isl, lc, il1, il2, ilg)
   !     the model top level
   !----------------------------------------------------------------------
   !
+  use phys_consts, only : taug_min
+
   implicit none
   !
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: lay  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: isl
   integer, intent(in) :: lc
   real, intent(inout), dimension(ilg) :: atten !< Attenuated transmission factor for solar and thermal radiation \f$[1]\f$
+  real, intent(inout), dimension(ilg,lay) :: taubnd !< Occurrences of gas optical thickness below specified threshold \f$[1]\f$
   real, intent(in), dimension(5, lc)  :: coef1 !< Polynomial coefficients used in equation for extinction
                                              !! \f$[cm^2/gram,cm^2/gram K^(-1),cm^2/gram
                                              !! K^(-2),cm^2/gram K^(-3),cm^2/gram K^(-4)]\f$
@@ -78,6 +82,10 @@ subroutine attenue6(atten, coef1, s1, dp, dt, rmu, isl, lc, il1, il2, ilg)
         tau= (coef1(1,1) + dt(i) * (coef1(2,1) + dt(i) * &
              (coef1(3,1) + dt(i) * (coef1(4,1) + dt(i) * &
               coef1(5,1)))) ) * s1(i) * dp(i)
+         if (tau < taug_min) then
+            tau = taug_min
+            taubnd(i,1) = taubnd(i,1) + 1.0
+         end if
         !
         atten(i) = exp( - tau / rmu(i))
      end do 
@@ -87,6 +95,10 @@ subroutine attenue6(atten, coef1, s1, dp, dt, rmu, isl, lc, il1, il2, ilg)
         tau= (coef1(1,1) + dt(i) * (coef1(2,1) + dt(i) * &
              (coef1(3,1) + dt(i) * (coef1(4,1) + dt(i) * &
               coef1(5,1)))) ) * s1(i) * dp(i)
+        if (tau < taug_min) then
+         tau = taug_min
+         taubnd(i,1) = taubnd(i,1) + 1.0
+        end if
         !
         atten(i) =  tau 
      end do 

@@ -3,7 +3,7 @@
 !!
 !! @author Jiangnan Li
 !
-subroutine lattenu7(tau0, ib, ig, o3, q, co2, ch4, an2o, dp, &
+subroutine lattenu7(tau0, taubnd, ib, ig, o3, q, co2, ch4, an2o, dp, &
                     dt, gh, il1, il2, ilg, lay)
   !
   !     * jun 22,2013 - j.cole.   set the radiative effect of the moon
@@ -30,11 +30,11 @@ subroutine lattenu7(tau0, ib, ig, o3, q, co2, ch4, an2o, dp, &
                     cl6h2o, cl7co2u, cl8h2o, cl9h2o, &
                     cl1co2gh, cl3h2ogh, cl4h2ogh, cl4n2ogh, cl4ch4gh, &
                     cl5o3gh, cl7co2gh, cl8h2ogh, cl9h2ogh
-  
   use phys_parm_defs, only : pp_moon_layer_CO2_fac, &
                              pp_moon_layer_CH4_fac, &
                              pp_moon_layer_Q_fac, &
                              pp_moon_layer_N2O_fac
+  use phys_consts,    only : taug_min
 
   implicit none
   !
@@ -46,6 +46,7 @@ subroutine lattenu7(tau0, ib, ig, o3, q, co2, ch4, an2o, dp, &
   integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
   !
   real, intent(out), dimension(ilg)     :: tau0 !< lw optical depth in moon layer \f$[1]\f$
+  real, intent(inout), dimension(ilg,lay) :: taubnd !< Occurrences of gas optical thickness below specified threshold \f$[1]\f$
   real, intent(in), dimension(ilg)      :: o3 !< O3 mixing ratio \f$[gram/gram]\f$
   real, intent(in), dimension(ilg, lay) :: q !< Water vapor \f$[gram/gram]\f$
   real, intent(in), dimension(ilg, lay) :: co2 !< CO2 \f$[gram/gram]\f$
@@ -165,9 +166,9 @@ subroutine lattenu7(tau0, ib, ig, o3, q, co2, ch4, an2o, dp, &
 
   if (associated(coeff)) then
      dt0 = dt(:, 1)
-     call attenue6(tau0, coeff, mmr, dp, dt0, rmu, isl, ntl, il1, il2, ilg)
+     call attenue6(tau0, taubnd, coeff, mmr, dp, dt0, rmu, isl, ntl, il1, il2, ilg, lay)
   else
-     tau0 = 0.0
+     tau0 = taug_min
   end if
   !
   return

@@ -10,7 +10,7 @@
                       csb,  clb,  fsr,  fsrc, olr,  olrc, par,  csd,        &
                       csf,  fslo, fsamoon, flamoon, fso, fsgt, fsdt, fsft,  &
                       fsvt, fsit, fdlt, flgt, csbt, clbt, csdt, csft, fsdbt,&
-                      fsfbt, csdbt, csfbt, fssbt, tbnd, wrka,               &
+                      fsfbt, csdbt, csfbt, fssbt, tbnd, taubnd, wrka,       &
                       shtj, tfull, shj, dp, dz, t, o3, q,                   &
                       co2, ch4, an2o, f11, f12, anu, eta, switch_mam,       &
                       salb, csal, pressg, gt, o3top, rmu, solv,             &
@@ -215,7 +215,8 @@
   real, intent(out), dimension(ilg)     :: flamoon !< All-sky longwave flux absorbed in layer between model top and top of atmosphere \f$[W/m^2]\f$
   real, intent(out), dimension(ilg)     :: fso  !< Total solar radiation incident at top of atmosphere \f$[W/m^2]\f$
   real, intent(out), dimension(ilg,nbs) :: wrka !< Vertical integral of aerosol optical depth for each wavelength band \f$[1]\f$
-  real, intent(out), dimension(ilg,lay) :: tbnd  !< Occurrences of temperature beyond the specified max/min \f$[K]\f$
+  real, intent(out), dimension(ilg,lay) :: tbnd  !< Occurrences of temperature beyond the specified max/min \f$[1]\f$
+  real, intent(out), dimension(ilg,lay) :: taubnd  !< Occurrences of gas optical thickness below specified threshold \f$[1]\f$
 
   !
   !     * tiled radiation arrays.
@@ -580,6 +581,9 @@
     mtop(i)       =  0
     isun(i)       =  1
   end do
+
+  taubnd(il1:il2, 1:lay) = 0.0
+
   !------------------------------------------------------------------------
   ! create mask indicating if calculation should be performed for current
   ! tile (1) or not (0).  if itilerad=0 (no tiles) it defaults to only one
@@ -1159,10 +1163,10 @@
               !     downward flux above 1 mb, further flux attenuation factor for
               !     the lower region
               !
-              call sattenu7(attens, ib, ig, rmug, o3topg, co2g, ch4g, o2g, &
+              call sattenu7(attens, taubnd, ib, ig, rmug, o3topg, co2g, ch4g, o2g, &
                             dp0g, dt, gh, il1g, il2g, ilg, lay)
               !
-              call gasopts6(taug, gw, dpg, ib, ig, o3g, qg, co2g, ch4g, an2og, &
+              call gasopts6(taug, gw, taubnd, dpg, ib, ig, o3g, qg, co2g, ch4g, an2og, &
                             o2g, inptg, inpr, mcont, gci, omci, dt, rmu3g, &
                             il1g, il2g, ilg, lay)
               !
@@ -1358,10 +1362,10 @@
               !     simplified by ignoring scattering, reflection, cloud and aerosol.
               !----------------------------------------------------------------------
               !
-              call sattenu7(attens, ib, ig, rmug, o3topg, co2g, ch4g, o2g, &
+              call sattenu7(attens, taubnd, ib, ig, rmug, o3topg, co2g, ch4g, o2g, &
                             dp0g, dt, gh, il1g, il2g, ilg, lay)
               !
-              call strandngh5(tran, gwgh, attens, taua, tauoma, taucsg, tauomc,  &
+              call strandngh5(tran, gwgh, taubnd, attens, taua, tauoma, taucsg, tauomc,  &
                               cldg, rmug, dpg, o3g, qg, co2g, ch4g, o2g, ib, ig, &
                               inptg, omci, dt, cut, il1g, il2g, ilg, lay, lev)
               !
@@ -1787,11 +1791,11 @@
           !
           if (.not. gh) then      ! perform integration over these ig values
             !
-            call gasoptl8(taug, gw, dp, ib, ig, o3, qg, co2, ch4, an2o, &
+            call gasoptl8(taug, gw, taubnd, dp, ib, ig, o3, qg, co2, ch4, an2o, &
                           f11, f12, inpr, inpt, mcont, pg, dip, dt, &
                           il1, il2, ilg, lay)
             !
-            call lattenu7 (tau0, ib, ig, o3top, qg, co2, ch4, an2o, &
+            call lattenu7 (tau0, taubnd, ib, ig, o3top, qg, co2, ch4, an2o, &
                            dp0, dt, gh, il1, il2, ilg, lay)
             !
             if (nstrm == 2 .or. nstrm == 0) then
@@ -1991,7 +1995,7 @@
             !
           else if (gh .and. ib /= 2 .and. ib /= 6) then ! perform integration over these ig points
             !
-            call gasoptlgh7(taug, gwgh, dp, ib, ig, o3, qg, co2, ch4, &
+            call gasoptlgh7(taug, gwgh, taubnd, dp, ib, ig, o3, qg, co2, ch4, &
                             an2o, inpt, mcont, dip, dt, il1, il2, ilg, lay)
             !
             !     consider the attenuation for the downward flux above the model
@@ -1999,7 +2003,7 @@
             !     the model top level pressure is lower than 0.01. this is not
             !     necessary
             !
-            call lattenu7(tau0, ib, ig, o3top, qg, co2, ch4, an2o, dp0, &
+            call lattenu7(tau0, taubnd, ib, ig, o3top, qg, co2, ch4, an2o, dp0, &
                           dt, gh, il1, il2, ilg, lay)
             !
             if (nstrm == 2 .or. nstrm == 0) then

@@ -4,12 +4,12 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine xttemip(pa, xemis, pltop,               &
-                   dbcem1, dbcem2, dbcem3, dbcem4, &
-                   docem1, docem2, docem3, docem4, &
-                   dsuem1, dsuem2, dsuem3, dsuem4, &
-                   zair, zwf, levair, levwf, zf,   &
-                   zfs, ztmst, throw, zh, fact3d,  &
+subroutine xttemip(pa, xemis, pltop,                  &
+                   dbcem1, dbcem2, dbcem3, dbcem4,    &
+                   docem1, docem2, docem3, docem4,    &
+                   dsuem1, dsuem2, dsuem3, dsuem4,    &
+                   zair, zwf, levair, levwf, zf, zfs, &
+                   ztmst, throw, pressg, zh, ph, shj, fact3d, &
                    il1, il2, ilg, ilev, ntrac)
   !
   use tracers_info_mod, only: ibco, ioco, iso2
@@ -33,11 +33,14 @@ subroutine xttemip(pa, xemis, pltop,               &
   !
   type(phys_arrays_type), intent(inout) :: pa
   !
-  real, intent(in), dimension(ilg,ilev)    :: throw !< Physics internal field for temperature \f$[K]\f$
-  real, intent(in), dimension(ilg,ilev)    :: fact3d   ! scale factor to convert units
-  real, intent(in), dimension(ilg,ilev)    :: zh    !< height above ground \f$[m]\f$
-  real, intent(in), dimension(ilg,ilev)    :: zf    !< Variable description\f$[units]\f$
-  real, intent(in),  dimension(ilg,ilev+1) :: zfs   !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev)    :: throw  !< Physics internal field for temperature \f$[K]\f$
+  real, intent(in), dimension(ilg,ilev)    :: fact3d !< scale factor to convert units
+  real, intent(in), dimension(ilg)         :: pressg !< Surface pressure \f$[Pa]\f$
+  real, intent(in), dimension(ilg,ilev)    :: zh     !< height above ground \f$[m]\f$
+  real, intent(in), dimension(ilg,ilev)    :: ph     !< pressure \f$[hPa]\f$
+  real, intent(in), dimension(ilg,ilev)    :: shj    !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
+  real, intent(in), dimension(ilg,ilev)    :: zf     !< Variable description\f$[units]\f$
+  real, intent(in),  dimension(ilg,ilev+1) :: zfs    !< Variable description\f$[units]\f$
   !
   real, intent(inout), dimension(ilg,ilev) :: dbcem1 !< BC emissions from biomass burning \f$[kg/kg/sec]\f$
   real, intent(inout), dimension(ilg,ilev) :: dbcem2 !< BC emissions from fossil fuels \f$[kg/kg/sec]\f$
@@ -229,8 +232,7 @@ subroutine xttemip(pa, xemis, pltop,               &
     x2demisf(il1:il2,iso2) = tmpemiso2(il1:il2)
     ! call plume height algorithm
     call plumeheight(x2demisf,pa%fienrow,pa%fabrow,throw,pressg, &
-                     il1,il2,ilg,ilev,ntrac,zfire,pltop,zh,ph,shj, &
-                     ztmst)
+                     il1,il2,ilg,ilev,ntrac,zfire,pltop,zh,ph,shj)
     ! distribute emissions at heights calculated in plumeheight()
     do l = 1,ilev
       do il = il1,il2

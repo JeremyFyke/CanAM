@@ -300,7 +300,6 @@ subroutine xttemi2(pa, xemis, pltop, pressg, throw, zf, zfs,      &
       x2demisf(il1:il2,ioco) = pa%emocrow(il1:il2)  * foco
       x2demisf(il1:il2,iocy) = pa%emocrow(il1:il2)  * focy
       x2demisf(il1:il2,iso2) = pa%emso2row(il1:il2) * fso2
-      if (phys_options%xco_tracer) x2demisf(il1:il2,ixco) = pa%emcorow(il1:il2)
     else 
       ! if using prescribed plume heights, these are for non-surface fires only
       x2demisf(il1:il2,ibco) = (pa%embcrow(il1:il2)-pa%esbcrow(il1:il2)) * fbco
@@ -308,7 +307,6 @@ subroutine xttemi2(pa, xemis, pltop, pressg, throw, zf, zfs,      &
       x2demisf(il1:il2,ioco) = (pa%emocrow(il1:il2)-pa%esocrow(il1:il2)) * foco
       x2demisf(il1:il2,iocy) = (pa%emocrow(il1:il2)-pa%esocrow(il1:il2)) * focy
       x2demisf(il1:il2,iso2) = (pa%emso2row(il1:il2)-pa%esso2row(il1:il2))*fso2  
-      if (phys_options%xco_tracer) x2demisf(il1:il2,ixco) = pa%emcorow(il1:il2)-pa%escorow(il1:il2)
     end if 
   else
     ! prescribed 3D fire emissions from lltrans
@@ -317,8 +315,6 @@ subroutine xttemi2(pa, xemis, pltop, pressg, throw, zf, zfs,      &
     x2demisf(il1:il2,ioco) = pa%ofirrow(il1:il2) * foco
     x2demisf(il1:il2,iocy) = pa%ofirrow(il1:il2) * focy
     x2demisf(il1:il2,iso2) = pa%sfirrow(il1:il2) * fso2
-    x2demisf(il1:il2,ixco) = pa%xfirrow(il1:il2)
-    if (phys_options%xco_tracer) x2demisf(il1:il2,ixco) = pa%xfirrow(il1:il2)
   end if 
 
 

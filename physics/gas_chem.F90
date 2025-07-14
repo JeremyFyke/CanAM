@@ -71,8 +71,8 @@
   ! The gas-phase chemistry includes emissions and dry deposition.
   call chem3 (xrow, qrow, chltrox, chlsrox, chdgrox, wflxrox,          &
               acemphs, pa%csadrow, pa%sfemrow, pa%vddprow, pa%vdsfrow, &
-              sfsaphs, pa%clifrow, pa%cmhfrow, pa%csalrol, ssadphs,    &
-              pressg, shj, shtj, throw, tfrow, cszchem,                &
+              sfsaphs, pa%clifrow, pa%cmhfrow, pa%csalrol, pa%emlnrow, &
+              ssadphs, pressg, shj, shtj, throw, tfrow, cszchem,       &
               delt, dtadv, iday, kount, il1, il2, msg, nbs)
 
   ! Take copy of ozone in lowest model layer for high-frequency output

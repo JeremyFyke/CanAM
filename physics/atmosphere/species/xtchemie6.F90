@@ -121,8 +121,6 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   real :: pcons2
   real :: pqtmst
   real :: t
-  real :: x
-  real :: y
   real :: zavo
   real :: ze1h
   real :: ze1k
@@ -131,13 +129,11 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   real :: zexp
   real :: zfac1
   real :: zf_h2o2
-  real :: zh
   real :: zhil
   real :: zhp
   real :: zhpbase
   real :: zh_h2o2
   real :: zh_so2
-  real :: zk
   real :: zk2
   real :: zk2f
   real :: zk2i
@@ -164,7 +160,6 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   real :: ztk2
   real :: ztk23b
   real :: ztk3
-  real :: ztpq
   real :: zx
   real :: zxtp1dms
   real :: zxtp1so2
@@ -221,18 +216,6 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   !
   real, parameter :: one = 1.
   real, parameter :: zero = 0.
-  !=======================================================================
-  !
-  !     define function for changing the units
-  !     from mass-mixing ratio to molecules per cm**3 and vice versa
-  real :: ctox
-  real :: xtoc
-  real :: zfarr
-  xtoc(x,y) = x * 6.022e+20/y
-  ctox(x,y) = y/(6.022e+20 * x)
-  !   x = density of air, y = mol weight in gramm
-  !
-  zfarr(zk,zh,ztpq) = zk * exp(zh * ztpq)
   !-----------------------------------------------------------------------
   !
   !     * initializations.
@@ -882,6 +865,46 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   end if
 
   return
+
+  contains
+
+  !=======================================================================
+  !
+  !     define function for changing the units
+  !     from mass-mixing ratio to molecules per cm**3 and vice versa
+  !   x = density of air, y = mol weight in gramm
+  !
+  real function ctox(x, y)
+    implicit none
+    real, intent(in) :: x
+    real, intent(in) :: y
+
+    ctox = y / (6.022e+20 * x)
+
+    return
+  end function ctox
+
+  real function xtoc(x, y)
+    implicit none
+    real, intent(in) :: x
+    real, intent(in) :: y
+
+    xtoc = x * 6.022e+20 / y
+
+    return
+  end function xtoc
+
+  real function zfarr(zk,zh,ztpq)
+    implicit none
+    real, intent(in) :: zk
+    real, intent(in) :: zh
+    real, intent(in) :: ztpq
+
+    zfarr = zk * exp(zh * ztpq)
+
+    return
+  end function zfarr
+
 end subroutine xtchemie6
 !> \file
 !> This is an example of adding text at the end of the routine.

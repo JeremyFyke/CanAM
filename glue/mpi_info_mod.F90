@@ -9,23 +9,23 @@
 
 !     define some variable types for mpi communication
 
-  integer*4 :: coupler !<
-  integer*4 :: atmos !<
-  integer*4 :: ocean !<
-  character*8 :: member(0:1000) !<
+  integer(kind=4) :: coupler !<
+  integer(kind=4) :: atmos !<
+  integer(kind=4) :: ocean !<
+  character(len=8) :: member(0:1000) !<
   !
   !     * number of communicator.
   !
-  integer*4 :: agcm_commwrld !<
-  integer*4 :: my_cmplx_type !<
-  integer*4 :: my_real_type !<
-  integer*4 :: my_int_type !<
+  integer(kind=4) :: agcm_commwrld !<
+  integer(kind=4) :: my_cmplx_type !<
+  integer(kind=4) :: my_real_type !<
+  integer(kind=4) :: my_int_type !<
   !
   !     * On the IBM, the mpi_integer is 32 bits.  mpi_int_sz is the number of
   !     * mpi_integers that comprise an integer so normally mpi_int_sz
   !     * is 2.  That is there are two 32 bit integers in a 64-bit integer.
   !
-  integer*4 :: mpi_int_sz !<
+  integer(kind=4) :: mpi_int_sz !<
 
   !     * number of nodes.
   integer :: mynode = 0

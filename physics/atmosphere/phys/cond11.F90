@@ -65,14 +65,14 @@
   !     modifications.
   !
   use psizes_19,   only : lev1
-  use phys_consts, only : grav, rgas, rgasv, cpres, cp, hs, hv, eps1, eps2, t1s, &
-                          rw1, rw2, rw3, ri1, ri2, ri3, ai, bi, aw, bw, api => pi
+  use phys_consts, only : grav, rgas, rgasv, cpres, cp, hs, hv, eps1, eps2, t1s, api => pi
   use phys_parm_defs, only : ap_uicefac, &
                              ap_facaut, &
                              ap_facacc, &
                              ap_cdnc_fac, &
                              ap_cdnc_exp
   use tracers_info_mod, only: ilwc, iiwc, iso4, issa, issc
+  use phys_functions,   only: esw, esi, htvocp
   implicit none
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
@@ -249,11 +249,9 @@
   real :: susati
   real :: susatw
   real :: therco
-  real :: ttt
   real :: tx
   real :: uice
   real :: uicefac
-  real :: uuu
   real :: wcfac
   real :: wcmin
   real :: xsum
@@ -401,24 +399,6 @@
   !     * there must be no cloud within first "LEV1" layers for radiation
   !     * to work properly. this is defined in the "TOPLW" subroutine
   !     * called at the beginning of the model.
-  !
-  !     * computes the ratio of latent heat of vaporization of
-  !     * water or ice to the specific heat of air at constant
-  !     * pressure cp.
-  real :: esi
-  real :: esw
-  real :: htvocp
-  real :: ti
-  real :: tw
-  tw(ttt)     = aw - bw * ttt
-  ti(ttt)     = ai - bi * ttt
-  htvocp(ttt,uuu) = uuu * tw(ttt) + (1. - uuu) * ti(ttt)
-
-  !     * c) computes the saturation vapour pressure over water or ice.
-  !
-  esw(ttt)    = exp(rw1 + rw2/ttt) * ttt ** rw3
-  esi(ttt)    = exp(ri1 + ri2/ttt) * ttt ** ri3
-  !     esteff(ttt,uuu) = (1.-uuu)*esw(ttt) + uuu*esi(ttt)
   !
   !=======================================================================
   !

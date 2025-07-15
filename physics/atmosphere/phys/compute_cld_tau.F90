@@ -15,6 +15,12 @@ subroutine compute_cld_tau(wrkb, clda, & ! output
 
   implicit none
 
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilev   !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: nxloc   !< Number of cloud subcolumns in an atmospheric column \f$[unitless]\f$
+  integer, intent(in) :: nbs   !< Number of wavelength intervals for solar radiative transfer \f$[unitless]\f$
   !
   ! output
   !
@@ -38,12 +44,6 @@ subroutine compute_cld_tau(wrkb, clda, & ! output
 
   real, intent(in) :: cldwatmin   !< Minimum threshold for cloud water content \f$[kg/kg]\f$
 
-  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: ilev   !< Number of vertical levels \f$[unitless]\f$
-  integer, intent(in) :: nxloc   !< Number of cloud subcolumns in an atmospheric column \f$[unitless]\f$
-  integer, intent(in) :: nbs   !< Number of wavelength intervals for solar radiative transfer \f$[unitless]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

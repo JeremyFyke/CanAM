@@ -40,6 +40,13 @@ subroutine int_time_strat_aerosol_eth(sw_ext_sa_row, & ! output
   implicit none
 
   ! input
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: nlev !< Variable description\f$[units]\f$
+  integer, intent(in) :: nbs   !< Number of wavelength intervals for solar radiative transfer \f$[unitless]\f$
+  integer, intent(in) :: nbl   !< Number of wavelength intervals for thermal radiative transfer \f$[unitless]\f$
+  real, intent(in) :: stepsm   !< Number of timesteps from current step to date of target field \f$[unitless]\f$
 
   real, intent(in) , dimension(ilg,nlev,nbs) :: sw_ext_sa_rol !< Variable description\f$[units]\f$
   real, intent(in) , dimension(ilg,nlev,nbs) :: sw_ssa_sa_rol !< Variable description\f$[units]\f$
@@ -49,14 +56,6 @@ subroutine int_time_strat_aerosol_eth(sw_ext_sa_row, & ! output
   real, intent(in) , dimension(ilg,nlev) :: w055_ext_sa_rol !< Variable description\f$[units]\f$
   real, intent(in) , dimension(ilg,nlev) :: w110_ext_sa_rol !< Variable description\f$[units]\f$
   real, intent(in) , dimension(ilg,nlev) :: pressure_sa_rol !< Variable description\f$[units]\f$
-
-  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: nlev !< Variable description\f$[units]\f$
-  integer, intent(in) :: nbs   !< Number of wavelength intervals for solar radiative transfer \f$[unitless]\f$
-  integer, intent(in) :: nbl   !< Number of wavelength intervals for thermal radiative transfer \f$[unitless]\f$
-  real, intent(in) :: stepsm   !< Number of timesteps from current step to date of target field \f$[unitless]\f$
 
   ! output
 

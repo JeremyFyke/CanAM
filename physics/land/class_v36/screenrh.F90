@@ -8,8 +8,13 @@ subroutine screenrh(srh,stda,st,sq,pressg,fmask,ilg,il1,il2)
   !     * the formulae used here are consistent with that used else where
   !     * in the gcm physics.
   !
-  use phys_consts, only : eps1, eps2, t1s, rw1, rw2, rw3, ri1, ri2, ri3, tfrez
+  use phys_consts,    only: eps1, eps2, tfrez
+  use phys_functions, only: saturation_water_vapour_pressure
   implicit none
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  !
   !
   !     * output field:
   !
@@ -23,22 +28,12 @@ subroutine screenrh(srh,stda,st,sq,pressg,fmask,ilg,il1,il2)
   real, intent(in),   dimension(ilg)              :: pressg   !< Surface pressure \f$[Pa]\f$
   real, intent(in),   dimension(ilg)              :: fmask !<
   !
-  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  !
   real :: facte !<
   real :: epslim !<
-  real :: fracw !<
   real :: etmp !<
   real :: estref !<
   real :: esat !<
   real :: qsw !<
-  real :: esw !<
-  real :: esi !<
-  real :: esteff !<
-  real :: ttt !<
-  real :: uuu !<
   real, parameter :: a = 237.7 !< parameter for dew point temperature calculation
   real, parameter :: b = 17.27 !< parameter for dew point temperature calculation
   real :: fac_A  !< surrogate factor for dew point temperature calculation  
@@ -46,12 +41,7 @@ subroutine screenrh(srh,stda,st,sq,pressg,fmask,ilg,il1,il2)
   real :: sdp    !< Surface dew point temperature  
   !
   integer :: il !<
-  !
-  !     * computes the saturation vapour pressure over water or ice.
-  !
-  esw(ttt)        = exp(rw1+rw2/ttt)*ttt**rw3
-  esi(ttt)        = exp(ri1+ri2/ttt)*ttt**ri3
-  esteff(ttt,uuu) = uuu*esw(ttt) + (1.-uuu)*esi(ttt)
+
   !========================================================================
   epslim=0.001
   facte=1./eps1-1.
@@ -62,14 +52,8 @@ subroutine screenrh(srh,stda,st,sq,pressg,fmask,ilg,il1,il2)
       !       * existing as a function of temperature (from rockel,
       !       * raschke and weyres, beitr. phys. atmosph., 1991.)
       !
-      if (st(il)>=t1s) then
-        fracw=1.0
-      else
-        fracw=0.0059+0.9941*exp(-0.003102*(t1s-st(il))**2)
-      end if
-      !
-      etmp=esteff(st(il),fracw)
-      estref=0.01*pressg(il)*(1.-epslim)/(1.-epslim*eps2)
+      etmp = saturation_water_vapour_pressure(st(il))
+      estref=0.01 * pressg(il) * (1. - epslim) / (1. - epslim * eps2)
       if (etmp<estref) then
         esat=etmp
       else

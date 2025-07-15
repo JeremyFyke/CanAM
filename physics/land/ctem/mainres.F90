@@ -59,19 +59,11 @@ subroutine mainres (fcan,      fct,     stemmass,   rootmass, &
   integer, intent(in) :: ig !<
   integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer :: i !<
-  integer :: j !<
-  integer :: k !<
-  integer, intent(in) :: sort(icc) !<
-  integer :: kk !<
-  integer, intent(in) :: nol2pfts(ic) !<
-  integer :: k1 !<
-  integer :: k2 !<
   integer, intent(in) :: ic !<
-  integer :: m !<
-  integer, intent(in) :: isand(ilg,ig) !<
+  integer, intent(in) :: sort(icc) !<
   !
-  parameter(kk=12) ! product of class pfts and l2max (4 x 3 = 12)
+  integer, intent(in) :: nol2pfts(ic) !<
+  integer, intent(in) :: isand(ilg,ig) !<
   !
   real, intent(in)  :: fcan(ilg,icc) !<
   real, intent(in)  :: fct(ilg) !<
@@ -82,12 +74,19 @@ subroutine mainres (fcan,      fct,     stemmass,   rootmass, &
   real, intent(inout)  :: rmsveg(ilg,icc) !<
   real, intent(inout)  :: rmrveg(ilg,icc) !<
   real, intent(in)  :: rmatctem(ilg,icc,ig) !<
+  real, intent(inout)  :: roottemp(ilg,icc) !<
   !
+  integer :: i !<
+  integer :: j !<
+  integer :: k !<
+  integer :: k1 !<
+  integer :: k2 !<
+  integer :: m !<
+  integer, parameter :: kk =12 ! product of class pfts and l2max (4 x 3 = 12)
   real  :: bsrtstem(kk) !<
   real  :: bsrtroot(kk) !<
   real  :: tempq10r(ilg,icc) !<
   real  :: tempq10s(ilg) !<
-  real, intent(inout)  :: roottemp(ilg,icc) !<
   real  :: q10 !<
   real  :: q10func !<
   real  :: zero !<

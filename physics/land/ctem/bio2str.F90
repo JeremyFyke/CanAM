@@ -112,6 +112,7 @@ subroutine    bio2str(gleafmas, bleafmas, stemmass, rootmass, &
   !
   !     ----------------------------------------------------------------
   !
+  use ctem_data, only: kk, eta, kn, kappa, specsla, lfespany, fracbofg
   implicit none
 
   integer, intent(in) :: ic !<
@@ -150,7 +151,6 @@ subroutine    bio2str(gleafmas, bleafmas, stemmass, rootmass, &
   integer :: k !<
   integer :: m !<
   integer :: n !<
-  integer :: kk !<
   integer :: k1c !<
   integer :: k2c !<
   integer :: icount !<
@@ -159,14 +159,11 @@ subroutine    bio2str(gleafmas, bleafmas, stemmass, rootmass, &
 
   logical :: deeproots !<
 
-  parameter (kk=12) ! PRODUCT OF L2MAX AND CLASS' PFTs
-
   real  :: sai(ilg,icc) !<
   real  :: saic(ilg,ic) !<
   real  :: sfcancmx(ilg,ic) !<
   real  :: pai(ilg,icc) !<
 
-  real       :: lfespany(kk) !<
   real       :: sla(icc) !<
   real       :: lnrghlth(ilg,icc) !<
   real       :: averough(ilg,ic) !<
@@ -179,11 +176,7 @@ subroutine    bio2str(gleafmas, bleafmas, stemmass, rootmass, &
   real       :: useb(ilg,icc) !<
   real       :: zroot !<
   real       :: prcnslai(kk) !<
-  real       :: eta(kk) !<
-  real       :: kappa(kk) !<
   real       :: minslai(kk) !<
-  real       :: specsla(kk) !<
-  real       :: kn(kk) !<
   real       :: mxrtdpth(kk) !<
   real       :: albvis(kk) !<
   real       :: albnir(kk) !<
@@ -192,13 +185,9 @@ subroutine    bio2str(gleafmas, bleafmas, stemmass, rootmass, &
 
   real             :: fcoeff !<
   real             :: zero !<
-  real             :: fracbofg !<
   real           :: rmat_sum !<
   real           :: tolrnce !<
   !
-  !
-  common /ctem1/ eta, kappa, kn
-  common /ctem2/ lfespany, fracbofg, specsla
   !     ---------------------------------------------------------------
   !     parameters used. also note the structure of parameter vectors
   !     which clearly shows the class pfts (along rows) and ctem sub-pfts
@@ -616,8 +605,8 @@ subroutine    bio2str(gleafmas, bleafmas, stemmass, rootmass, &
         !
         if (kend == 9999) then
           write(6,2100) i,j,k,kend
-2100      format(' AT (I) = (',i3,'), PFT=',i2,', DEPTH=',i2,' KEND &
-  is not assigned. kend  = ',I5)
+2100      format(' AT (I) = (',i3,'), PFT=',i2,', DEPTH=',i2, &
+                 ' KEND is not assigned. kend  = ',I5)
           call xit('BIO2STR',-3)
         end if
 
@@ -658,8 +647,8 @@ subroutine    bio2str(gleafmas, bleafmas, stemmass, rootmass, &
         !
         if (abs(rmat_sum-1.0)>tolrnce) then
           write(6,2300) i,j,rmat_sum
-2300      format(' AT (I) = (',i3,'), PFT=',i2,' FRACTIONS OF ROOTS &
- not adding to one. sum  = ',F12.7)
+2300      format(' AT (I) = (',i3,'), PFT=',i2, &
+                 ' FRACTIONS OF ROOTS not adding to one. sum  = ',F12.7)
           call xit('BIO2STR',-4)
         end if
       end if

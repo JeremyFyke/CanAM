@@ -107,7 +107,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    character(len=512) :: inputdir
    integer :: tracers_ou
    real    :: pinv
-   real*8  :: ptoit_8
+   real(kind=8)  :: ptoit_8
 
    integer :: ier, ii
    integer :: nlevs

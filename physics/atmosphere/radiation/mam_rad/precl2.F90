@@ -3,8 +3,7 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine precl2(pdr,pcd,idr,icd, &
-                        xvf,n)
+subroutine precl2(pdr,pcd,idr,icd,xvf,n)
 
   !*********************************************************************
   !*                                                                   *
@@ -21,25 +20,25 @@ subroutine precl2(pdr,pcd,idr,icd, &
   ! called by driver (after thermdat2, before any model loops)
   ! calls detint
   !
+  use dpmco2, only: xf, xhf
 
   implicit none
-  integer :: i
-  integer :: k
-  real :: xc
-  real :: xr
-  real :: z
-  real :: z1
-  real :: z2
-
   !  input: n     - number of model levels
   !         xvf   - model levels (mid-layer, defined in thermdat2)
 
+  integer, intent(in) :: n !< Variable description\f$[units]\f$
   real, intent(in), dimension(n) :: xvf !< Variable description\f$[units]\f$
   real, intent(inout), dimension(3,n) :: pcd !< Variable description\f$[units]\f$
   real, intent(inout), dimension(3,67) :: pdr !< Variable description\f$[units]\f$
   integer, intent(inout), dimension(n) :: icd !< Variable description\f$[units]\f$
   integer, intent(inout), dimension(67) :: idr !< Variable description\f$[units]\f$
-  integer, intent(in) :: n !< Variable description\f$[units]\f$
+
+  integer :: i
+  integer :: k
+  real :: z
+  real :: z1
+  real :: z2
+
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -55,24 +54,23 @@ subroutine precl2(pdr,pcd,idr,icd, &
   !==================================================================
 
   ! output: (eventually stored in common block /vfclpr/):
-  !    pdr(3,67)- coefficients for interpolation from x(n) to xr(67) grid
+  !    pdr(3,67)- coefficients for interpolation from x(n) to xf(67) grid
   !    idr(67)- the indexes of levels (for x(n)) for second order
-  !             interpolation from x(n) to xr(67) grid
+  !             interpolation from x(n) to xf(67) grid
   !    pcd(3,n),icd(n) - coefficients and indexes of levels for
-  !                      interpolation from xc(59) to x(n)
+  !                      interpolation from xhf(59) to x(n)
   !
-  common /pirgrd/ xr(67), xc(59)
   !-------------------------------------------------------------
   !     to form pdr(3,67),idr(67) arrays
 
   do i=1,67
-    if (xr(i)<=xvf(1)) then
+    if (xf(i)<=xvf(1)) then
       pdr(1,i) = 1.
       pdr(2,i) = 0.
       pdr(3,i) = 0.
       idr(i) = 1
     else
-      call detint(xr(i),xvf,n,z,z1,z2,k)
+      call detint(xf(i),xvf,n,z,z1,z2,k)
       pdr(1,i)=z
       pdr(2,i)=z1
       pdr(3,i)=z2
@@ -83,7 +81,7 @@ subroutine precl2(pdr,pcd,idr,icd, &
   !     to form the pcd(3,n),icd(n) arrays
 
   do i=1,n
-    call detint(xvf(i),xc,59,z,z1,z2,k)
+    call detint(xvf(i),xhf,59,z,z1,z2,k)
     pcd(1,i)=z
     pcd(2,i)=z1
     pcd(3,i)=z2
@@ -91,7 +89,7 @@ subroutine precl2(pdr,pcd,idr,icd, &
   end do ! loop 4
 
   return
-end
+end subroutine precl2
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

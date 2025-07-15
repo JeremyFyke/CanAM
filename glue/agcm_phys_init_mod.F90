@@ -33,8 +33,8 @@ module agcm_phys_init_mod
                                 ignd_ => ignd, nlat, nmos, ilg_ => ilg, nbs_ => nbs, &
                                 albdif_lut, albdir_lut, trandif_lut, trandir_lut, &
                                 use_tke_ => use_tke, switch_lightning => switch_lightning, &
-				switch_ctem_fire => switch_ctem_fire, &
-				switch_cffeps_plume => switch_cffeps_plume
+                                switch_ctem_fire => switch_ctem_fire, &
+                                switch_cffeps_plume => switch_cffeps_plume
 
   implicit none
 
@@ -346,9 +346,9 @@ module agcm_phys_init_mod
    real   :: daysm
    real   :: co2_lowlev_anncycle
   !     * 8 byte variables to hold time in years info used by interpolation
-   real*8 :: steps_per_year !<
-   real*8 :: steps_this_year !<
-   real*8 :: curr_time !<
+   real(kind=8) :: steps_per_year !<
+   real(kind=8) :: steps_this_year !<
+   real(kind=8) :: curr_time !<
    integer :: mm
    integer :: month_end_days 
    integer, dimension(12), parameter :: nmd = [31,28,31,30,31,30,31,31,30,31,30,31]

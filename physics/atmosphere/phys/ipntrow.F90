@@ -28,19 +28,19 @@ subroutine ipntrow (ifld,name,loc,nlev,loff,ilg,il1,il2,jlat)
   !     *      jlat = current latitude row for printout.
   !
   implicit none
-  integer :: il
   integer, intent(inout) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(inout) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(inout) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(inout) :: jlat
-  integer :: l
-  integer :: lind
   integer, intent(inout) :: loff
   integer, intent(inout) :: nlev
-
   integer, intent(in), dimension(ilg,nlev) :: ifld !< Variable description\f$[units]\f$
-  character*14, intent(inout) :: loc          !< Variable description\f$[units]\f$
-  character*7, intent(inout) :: name          !< Variable description\f$[units]\f$
+
+  integer :: il
+  integer :: l
+  integer :: lind
+  character(len=14), intent(inout) :: loc          !< Variable description\f$[units]\f$
+  character(len=7), intent(inout) :: name          !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

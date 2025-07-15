@@ -138,9 +138,6 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
 
   !
   real :: p !<
-  integer :: ik !<
-  !     fonction-formule pour faciliter le calcul des indices
-  ik(i,k) = (k-1)*ni + i -1
 
   integer :: indx !<
 
@@ -485,6 +482,18 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
   !----------------------------------------------------------------
   !
 end subroutine phyexe1
+
+ integer function ik(ii, kk)
+  use msizes, only: ilg
+  implicit none
+  integer :: ii
+  integer :: kk
+
+  !     fonction-formule pour faciliter le calcul des indices
+   ik = (kk - 1) * ilg + ii - 1
+
+  return
+ end function ik
 
 end module phyexe
 !> \file

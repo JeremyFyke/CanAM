@@ -166,13 +166,6 @@ module pbl_diag_mod
 
            implicit none
 
-           real, dimension(ilg,ipbl_t), intent(inout) :: pbl_t  !> temperature estimated on defined heights in the planetary boundary layer \f$[K]\f$
-           real, dimension(ilg,ipbl_t), intent(inout) :: pbl_q  !> specific humidity estiamted on defined heights in the planetaray boundary layer \f$[m]\f$
-           real, dimension(ilg,ipbl_m), intent(inout) :: pbl_u  !> zonal wind estimated on defined heights in the planetary boundary layer \f$[m s^{-1}]\f$
-           real, dimension(ilg,ipbl_m), intent(inout) :: pbl_v  !> meridional wind estiamted on defined heights in the planetary boundary layer \f$[m s^{-1}]\f$
-
-           logical, intent(in) :: switch_staggered  !< Switch to determine whether prognostic values are staggered
-
            integer, intent(in) :: il1    !< Index of first atmospheric column for calculations \f$[unitless]\f$
            integer, intent(in) :: il2    !< Index of last atmospheric column for calculations \f$[unitless]\f$
            integer, intent(in) :: ilg    !< Total number of atmospheric columns \f$[unitless]\f$
@@ -180,6 +173,13 @@ module pbl_diag_mod
            integer, intent(in) :: ntile  !< Number of tiles \$[unitless]\f$
            integer, intent(in) :: ipbl_m !< Number of diagnostic momentum levels in the atmospheric boundary layer \f$[unitless]\f$
            integer, intent(in) :: ipbl_t !< Number of diagnostic thermodynamic levels in the atmospheric boundary layer \f$[unitless]\f$
+
+           real, dimension(ilg,ipbl_t), intent(inout) :: pbl_t  !> temperature estimated on defined heights in the planetary boundary layer \f$[K]\f$
+           real, dimension(ilg,ipbl_t), intent(inout) :: pbl_q  !> specific humidity estiamted on defined heights in the planetaray boundary layer \f$[m]\f$
+           real, dimension(ilg,ipbl_m), intent(inout) :: pbl_u  !> zonal wind estimated on defined heights in the planetary boundary layer \f$[m s^{-1}]\f$
+           real, dimension(ilg,ipbl_m), intent(inout) :: pbl_v  !> meridional wind estiamted on defined heights in the planetary boundary layer \f$[m s^{-1}]\f$
+
+           logical, intent(in) :: switch_staggered  !< Switch to determine whether prognostic values are staggered
 
            real, dimension(ilg,ilev), intent(in), target :: z_therm_mid        !< Physical height of thermodynamic mid-levels \f$[m]\f$
            real, dimension(ilg,ilev), intent(in) :: shtxkj             !< sigma**(rgas/cpres) at top of thermodynamic layers \f$[unitless]\f$

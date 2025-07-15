@@ -174,6 +174,9 @@
    call nc_check(nf90_put_var(fid, time_var_id, times))
 
    call nc_check(nf90_close(fid))
+
+   file_id(fidx) = -999
+   write_count(fidx) = 0
    return
   end subroutine ncf_close
 

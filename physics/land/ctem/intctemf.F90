@@ -12,6 +12,16 @@ subroutine intctemf (curfrac,todfrac,fcanmx, &
   integer :: il !<
   integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ic !<
+  integer, intent(in) :: ig !<
+  integer, intent(in) :: icc !<
+  integer, intent(in) :: iday   !< Julian calendar day of year \f$[day]\f$
+
+  integer, intent(in) :: month ! extended time month     (1, 2, 3...  12)
+  real, intent(in) :: gmt   !< Real value of number of elapsed seconds in current day \f$[seconds]\f$
+  !
+  integer, intent(in) :: lndcvryr2 !<
+  real, intent(in), dimension(3,2) :: c_clim_time !<
   !
   !     * output fields:
   !
@@ -33,16 +43,6 @@ subroutine intctemf (curfrac,todfrac,fcanmx, &
   integer :: k !<
   integer :: k1 !<
   integer :: k2 !<
-  integer, intent(in) :: ic !<
-  integer, intent(in) :: ig !<
-  integer, intent(in) :: icc !<
-  integer, intent(in) :: iday   !< Julian calendar day of year \f$[day]\f$
-
-  integer, intent(in) :: month ! extended time month     (1, 2, 3...  12)
-  real, intent(in) :: gmt   !< Real value of number of elapsed seconds in current day \f$[seconds]\f$
-  !
-  integer, intent(in) :: lndcvryr2 !<
-  real, intent(in), dimension(3,2) :: c_clim_time !<
   !
   !     * local work arrays.
   !     * these are dimensioned only with the size of the actual size of

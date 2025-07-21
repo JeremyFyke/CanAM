@@ -29,6 +29,7 @@
   real(kind=ESMF_KIND_R8), dimension(:,:), allocatable :: grid_mask_corr
   integer :: gdgem, gdgauss, nsubgrids
   integer, dimension(:),  allocatable :: subgridids
+  real :: offset_steps
 
   ! Target global uniform Gaussian grid (for Yin-Yan grid)
   integer, parameter :: ni_g = 360, nj_g = 180
@@ -65,6 +66,14 @@
                   110,   131,   154,   181,   211,   245,   283,   325,   370,   420, &
                   474,   531,   592,   648,   698,   742,   780,   813,   841,   865, &
                   885,   902,   916,   930,   944,   958,   972,   986,   995,  1000]
+
+  integer, parameter :: cosp_nlevs = 40
+  integer, dimension(cosp_nlevs), parameter :: cosplevs = &
+               [240  , 720  , 1200 , 1680 , 2160 , 2640 , 3120 , 3600 ,  &
+                4080 , 4560 , 5040 , 5520 , 6000 , 6480 , 6960 , 7440 ,  &
+                7920 , 8400 , 8880 , 9360 , 9840 , 10320, 10800, 11280,  &
+                11760, 12240, 12720, 13200, 13680, 14160, 14640, 15120,  &
+                15600, 16080, 16560, 17040, 17520, 18000, 18480, 18960]
 
  contains
 
@@ -106,7 +115,7 @@
 
   integer :: itc, iv, ncidx, wcount, rc, ii, jj
   integer :: nlevs, nkeys, fkey
-  integer :: last_hr, start_hr, each_mpi_length, nsteps
+  integer :: last_hr, start_hr, each_mpi_length, nsteps, offset_hrs
   integer :: field_id
   real    :: ntime
 
@@ -145,6 +154,16 @@
   call MPI_Comm_rank(MPI_COMM_WORLD, irank, err)
   call MPI_Comm_size(MPI_COMM_WORLD, isize, err)
 
+  call Ignore_LeapYear()
+
+  ! Open the first model output file to
+  write(itc_S, "(i4.4)") invariant_output_hour
+  infile = trim(Path_workdir_S) // "/input/model/" // start_date // "_0000" // itc_S
+  call open_fstfile(fdin, nrec, infile, 'RND+OLD+R/O', 'RND')
+
+  ! Model (Physics) grid parameters
+  call define_model_grid_parameters(fdin, irank, offset_hrs, regrid_type)
+
   hour_int = 1
   if (imonth < 1 .or. imonth > 12) then
      each_mpi_length = total_days / isize
@@ -153,19 +172,10 @@
      if (irank == (isize - 1)) last_hr = total_days * 24
      isub = irank
   else
-     start_hr = (nmd(imonth) * 24) + hour_int
-     last_hr = (nmd(imonth + 1) * 24)
+     start_hr = (nmd(imonth) * 24) + hour_int - offset_hrs
+     last_hr = (nmd(imonth + 1) * 24) - offset_hrs
      isub = imonth
   end if
-
-  ! Open the first model output file to
-  ! Obtain horizontal grid information (cell area, grid mask, lon/lat, etc)
-  write(itc_S, "(i4.4)") invariant_output_hour
-  infile = trim(Path_workdir_S) // "/input/model/" // start_date // "_0000" // itc_S
-  call open_fstfile(fdin, nrec, infile, 'RND+OLD+R/O', 'RND')
-
-  ! Model (Physics) grid parameters
-  call define_model_grid_parameters(fdin, irank, regrid_type)
 
   if (yinyang_grd_l) then
      ! Setup the target global uniform 1x1 deg. (gaussian) grid
@@ -296,7 +306,7 @@
                    'SUL ', 'SVL ', 'UAI ', 'VAI ', '3H22', '3H23']
   dyn_wind_flds = ['UU  ', 'VV  ']
 
-  write(stdout, *) 'start_hr, last_hr, hour_int: ', start_hr, last_hr, hour_int
+  write(stdout, *) 'start_hr, last_hr, hour_int, offset_hrs: ', start_hr, last_hr, hour_int, offset_hrs
   do itc = start_hr, last_hr, hour_int
      ! Open input and output files
      write(itc_S, "(i4.4)") itc
@@ -397,17 +407,19 @@
  end subroutine esmf_regrid_canamg
 
 !!============================================================================
- subroutine define_model_grid_parameters(fdin, irank, regrid_type)
+ subroutine define_model_grid_parameters(fdin, irank, offset_hours, regrid_type)
    implicit none
 !
     integer,          intent(in)    :: fdin
     integer,          intent(in)    :: irank
+    integer,          intent(out)   :: offset_hours
     character(len=6), intent(inout) :: regrid_type
 !
     ! Local variables
     integer :: err, fkey, dateo, deet, npas, nbits, nx, ny, nk, ip1, ip2, ip3
     integer :: ii, jj
     integer :: esmfComm, rc
+    real :: jdat, nhours
 
     character(len=1) :: typvar, grtyp
     character(len=4) :: nomvar
@@ -419,6 +431,7 @@
                                        area_sub1, area_sub2
 
     ! External functions
+    real, external :: jjulien
     integer, external :: fstinf, fstlir, fstprm, fstluk
     integer, external :: ezqkdef, ezget_nsubgrids, ezget_subgridids, gdll, gdllfxy
 !
@@ -455,6 +468,11 @@
     ip1_surf = ip1
 
     gdgem = ezqkdef(nip, njp, grtyp, ig1, ig2, ig3, ig4, fdin)
+
+    jdat = jjulien(real(deet), npas, dateo)
+    nhours = (jdat - 1.0) * 24.0
+    offset_hours = nint(nhours)
+    offset_steps = nhours * 3600.0 / deet
 
     if (grtyp /= "U") then
        yinyang_grd_l = .false.
@@ -700,9 +718,9 @@
    end do
 
    if (write_cccma_output) then
-      ntime = real(npasx)
+      ntime = real(npasx) + offset_steps
    else
-      ntime = real(deetx) * npasx
+      ntime = real(deetx) * (npasx + nint(offset_steps))
    end if
    if (.not. calc_datetime) then
       jdat = jjulien(real(deetx), npasx, dateox)
@@ -792,8 +810,11 @@
    real, intent(in) :: ntime
 
    ! Diagnostic tracer fields to be split by levels into different labels
-    character(len=4), dimension(6) :: tracer_diags = ['VIXX', 'VMXX', 'VSXX', &
+   character(len=4), dimension(6) :: tracer_diags = ['VIXX', 'VMXX', 'VSXX', &
                                                       'XFXX', 'XKXX', 'XLXX']
+   ! Diagnostic COSP fields on set cosp_nlevs
+   character(len=4), dimension(6) :: cosp_diags = ['CLPP', 'CLPM', 'CLCP', &
+                                                   'CLCM', 'CIPP', 'CIPM']
    integer :: err, ik, jk
    real, dimension(ni_out, nj_out) :: outfld, outfld_yin, outfld_yan
    real, dimension(ni_out, nj_out, nlevs), target :: fvar_g
@@ -803,12 +824,14 @@
    character(len=4) :: olabl
    character(len=2) :: zz
    logical :: split_levels
+   logical :: is_cosp_l
 
    integer, external :: ezdefset, ezsint
 
    if (nlevs < 1) return
 
    split_levels = any(flabel == tracer_diags)
+   is_cosp_l = any(flabel == cosp_diags)
 
    if (yinyang_grd_l) then
       do ik = 1, nkeys
@@ -851,6 +874,9 @@
       !   end do
       !else
          levels_enc(1:nlevs) = ccclevels(1:nlevs)
+         if (is_cosp_l .and. (nlevs == cosp_nlevs)) then
+            levels_enc(1:nlevs) = cosplevs(1:nlevs)
+         end if
          call ccc_write(fvar_g, ni_out, nj_out, nlevs, flabel, levels_enc, ntime, ncid)
       !end if
    end if

@@ -130,12 +130,11 @@
 module RPN_COMM_io_pe_tables   ! this module may also be used by data distribution routines
   use ISO_C_BINDING
 #if ! defined(STAND_ALONE)
-  use rpn_comm
+  use rpn_comm_globals
 #else
 #define RPN_COMM_OK 0
 #define RPN_COMM_ERROR -1
 #endif
-#include "RPN_COMM_interfaces_int.inc"
   type :: RPN_COMM_io_set
     integer, dimension(:), pointer :: x    ! x coordinate in grid of IO PEs in this set
     integer, dimension(:), pointer :: y    ! y coordinate in grid of IO PEs in this set
@@ -186,8 +185,9 @@ contains
   end function is_io_pe
 !
   function io_pe_comm(setno) result(communicator)  ! is this pe part of IO PE set setno. if yes return set communicator, else return MPI_COMM_NULL
+    use rpn_comm_globals
+    use rpn_comm_mpi
     implicit none
-    include 'mpif.h'
     integer, intent(IN) :: setno             ! set number as returned by create_ioset
     integer :: communicator
     integer :: i
@@ -267,8 +267,9 @@ contains
   end function io_pe_groups
 !
   function free_ioset(setno) result(freed)   ! free table space associated with IO PE set setno
+    use rpn_comm_globals
+    use rpn_comm_mpi
     implicit none
-    include 'mpif.h'
     integer, intent(IN) :: setno             ! set number as returned by create_ioset
     integer :: freed
     integer :: ierr
@@ -291,6 +292,9 @@ contains
   end function free_ioset
 !
   function create_ioset(npes,method) result(setno)  ! pe_indomm AKA "GRID" is assumed as a communicator
+    use rpn_comm_globals
+    use rpn_comm_mpi
+    use rpn_comm, only: RPN_COMM_check_ioset
     implicit none
     integer, intent(IN) :: npes
     integer, intent(IN) :: method
@@ -298,7 +302,6 @@ contains
     integer :: ierr, my_color, i, j, newset, ordinal_in_set
 
 #if defined(STAND_ALONE)
-    include 'mpif.h'
     integer :: pe_mex, pe_mey, pe_indomm, pe_me, pe_nx, pe_ny
     integer, external :: RPN_COMM_comm, RPN_COMM_mype
     pe_indomm = RPN_COMM_comm('GRID')          ! grid communicator
@@ -387,7 +390,6 @@ end module RPN_COMM_io_pe_tables
   subroutine RPN_COMM_io_pe_test()
   use rpn_comm
   implicit none
-#include <RPN_COMM_interfaces.inc>
 #endif
 !****f* rpn_comm/example example code
 ! EXAMPLE
@@ -692,6 +694,7 @@ subroutine RPN_COMM_io_pe_bcast(buffer,count,datatype,root,setno,ierr) ! cannot 
 !  M.Valin Recherche en Prevision Numerique 2015
 ! IGNORE
   use RPN_COMM_io_pe_tables
+  use rpn_comm, only: RPN_COMM_datyp
   implicit none
 ! ARGUMENTS
   integer, intent(IN) :: setno                ! set number as returned by RPN_COMM_create_io_set
@@ -718,6 +721,7 @@ function RPN_COMM_io_pe_valid_set(x,y,npes,penx,peny,diag,method) result(status)
 !  M.Valin Recherche en Prevision Numerique 2015
 ! IGNORE
   use RPN_COMM_io_pe_tables
+  use rpn_comm, only: RPN_COMM_check_ioset
   implicit none
 ! ARGUMENTS
     integer, intent(IN) :: npes                !InTf!   ! number of PEs in set
@@ -746,8 +750,8 @@ end function RPN_COMM_io_pe_valid_set !InTf!
 !
 #if defined SELF_TEST
 program self_test
+  use rpn_comm_globals
   implicit none
-  include 'mpif.h'
   integer ierr,pe_me,pe_mex,pe_mey,npes,pe_nx,pe_ny,pe_indomm
   integer, external :: RPN_COMM_mype, RPN_COMM_comm
 
@@ -768,16 +772,16 @@ program self_test
   end
 !
 integer function RPN_COMM_comm(what)
+  use mpi
   implicit none
-  include 'mpif.h'
   character (len=*) :: what
   RPN_COMM_comm = MPI_COMM_WORLD
   return
 end
 !
 integer function RPN_COMM_datyp(what)
+  use mpi
   implicit none
-  include 'mpif.h'
   character (len=*) :: what
   RPN_COMM_datyp = MPI_UNDEFINED
   if(trim(what) .ne. 'MPI_INTEGER') return
@@ -785,8 +789,8 @@ integer function RPN_COMM_datyp(what)
 end function RPN_COMM_datyp
 !
 integer function RPN_COMM_mype(pe_me,pe_mex,pe_mey)
+  use mpi
   implicit none
-  include 'mpif.h'
   integer, intent(OUT) :: pe_me,pe_mex,pe_mey
   integer :: i
   integer :: ierr,npes

@@ -579,6 +579,7 @@ static int same_vec_i(int *vec1, int n1, int *vec2, int n2) {
 }
 
 static int same_vec_r8(double *vec1, int n1, double *vec2, int n2) {
+//VL this routine is only useful if comparing with same arch, compiler results
   if(vec1) {
     if (vec2) {
       if ( n1 == n2 ) {	
@@ -601,6 +602,7 @@ static int same_vec_r8(double *vec1, int n1, double *vec2, int n2) {
 }
 
 static int similar_vec_r8(double *vec1, int n1, double *vec2, int n2) {
+//VL this routine is good for comparing results expected to be non bit-reprod.
   int i;
   if(vec1) {
     if (vec2) {
@@ -612,7 +614,9 @@ static int similar_vec_r8(double *vec1, int n1, double *vec2, int n2) {
 	      return(-1);
 	    }
 	  } else {
-	    if ( fabs(vec1[i]-vec2[i])/fabs(vec1[i]) > 1.e-15 ){
+            // e-15 is too strict if comparing values between compilers,arch
+	    //if ( fabs(vec1[i]-vec2[i])/fabs(vec1[i]) > 1.e-15 ){
+	    if ( fabs(vec1[i]-vec2[i])/fabs(vec1[i]) > 1.e-5 ){
 	      //printf("non zero, vec1[i] = %f, vec2[i] = %f, fabs(vec1[i]-vec2[i])/vec1[i]= %f\n", vec1[i], vec2[i], fabs(vec1[i]-vec2[i])/vec1[i]);
 	      return(-1);
 	    }
@@ -805,15 +809,18 @@ int Cvgd_vgdcmp(vgrid_descriptor *vgd1, vgrid_descriptor *vgd2) {
   if(same_vec_i (vgd1->ip1_m, vgd1->nl_m, vgd2->ip1_m, vgd2->nl_m) != 0) return (-9);
   if(same_vec_i (vgd1->ip1_t, vgd1->nl_t, vgd2->ip1_t, vgd2->nl_t) != 0) return (-10);
   if(same_vec_i (vgd1->ip1_w, vgd1->nl_w, vgd2->ip1_w, vgd2->nl_w) != 0) return (-24);
-  if(same_vec_r8(vgd1->a_m_8, vgd1->nl_m, vgd2->a_m_8, vgd2->nl_m) != 0) return (-11);
+  //if(same_vec_r8(vgd1->a_m_8, vgd1->nl_m, vgd2->a_m_8, vgd2->nl_m) != 0) return (-11);
+  if(similar_vec_r8(vgd1->a_m_8, vgd1->nl_m, vgd2->a_m_8, vgd2->nl_m) != 0) return (-11);
   //if(same_vec_r8(vgd1->b_m_8, vgd1->nl_m, vgd2->b_m_8, vgd2->nl_m) != 0) return (-12);
   if(similar_vec_r8(vgd1->b_m_8, vgd1->nl_m, vgd2->b_m_8, vgd2->nl_m) != 0) return (-12);
   //if(same_vec_r8(vgd1->c_m_8, vgd1->nl_m, vgd2->c_m_8, vgd2->nl_m) != 0) return (-18);
-  if(same_vec_r8(vgd1->a_t_8, vgd1->nl_t, vgd2->a_t_8, vgd2->nl_t) != 0) return (-13);
+  //if(same_vec_r8(vgd1->a_t_8, vgd1->nl_t, vgd2->a_t_8, vgd2->nl_t) != 0) return (-13);
+  if(similar_vec_r8(vgd1->a_t_8, vgd1->nl_t, vgd2->a_t_8, vgd2->nl_t) != 0) return (-13);
   //if(same_vec_r8(vgd1->b_t_8, vgd1->nl_t, vgd2->b_t_8, vgd2->nl_t) != 0) return (-14);
   if(similar_vec_r8(vgd1->b_t_8, vgd1->nl_t, vgd2->b_t_8, vgd2->nl_t) != 0) return (-14);
   //if(same_vec_r8(vgd1->c_t_8, vgd1->nl_t, vgd2->c_t_8, vgd2->nl_t) != 0) return (-19);
-  if(same_vec_r8(vgd1->a_w_8, vgd1->nl_w, vgd2->a_w_8, vgd2->nl_w) != 0) return (-25);
+  //if(same_vec_r8(vgd1->a_w_8, vgd1->nl_w, vgd2->a_w_8, vgd2->nl_w) != 0) return (-25);
+  if(similar_vec_r8(vgd1->a_w_8, vgd1->nl_w, vgd2->a_w_8, vgd2->nl_w) != 0) return (-25);
   if(similar_vec_r8(vgd1->b_w_8, vgd1->nl_w, vgd2->b_w_8, vgd2->nl_w) != 0) return (-26);
   //if(same_vec_r8(vgd1->c_w_8, vgd1->nl_w, vgd2->c_w_8, vgd2->nl_w) != 0) return (-27);
  
@@ -3674,7 +3681,7 @@ static int C_genab_1003(float *hybuser, int nk, float rcoef, double ptop_8, doub
     (*ip1_m)[k] = ip1;
     hyb = pres + ( 1. - pres ) * ptop_8/pref_8;
     if( k == 0){
-      if( memcmp( &(hybuser[k]), &f_zero, sizeof(float)/sizeof(char)) ){
+      if( memcmp( &(hybuser[k]), &f_zero, sizeof(float)/sizeof(char)) == 0 ){
 	// Complete set
 	complete = 1;
 	hybtop = hyb;
@@ -3702,7 +3709,7 @@ static int C_genab_2001(float *pres, int nk, double **a_m_8, double **b_m_8, int
 
   // Andre Plante May 2015. 
   char ok = 1;
-  int k, ip1;
+  int k;
   
   if( my_alloc_double(a_m_8, nk, "C_genab_2001: malloc error with a_m_8") == VGD_ERROR )
     return(VGD_ERROR);
@@ -4167,7 +4174,7 @@ static int c_vgrid_genab_5005(float *hybuser, int nk, int *nl_m, int *nl_t, floa
   char ok = 1;
   int k;
   float hybtop, rcoef;
-  double zsrf_8, ztop_8, zeta_8, lamda_8, pr1, zetau_8, zeta2_8;
+  double zsrf_8, ztop_8, zeta_8, lamda_8, pr1, zetau_8;
   
   *nl_m = nk + 2;
   *nl_t = nk + 2;
@@ -5793,7 +5800,7 @@ int Cvgd_new_gen3(vgrid_descriptor **self, int kind, int version, float *hyb, in
   case 1:	
     Lib_Log(APP_LIBVGRID,APP_ERROR,"%s: kind=%d, version=%d\n cannot be generated, function to do this is in Nemo\n",__func__,kind,version);
     return(VGD_ERROR);
-    break;
+    /*    break; */
   case 1001:	
     nk   = size_hyb;
     nl_m = size_hyb;
@@ -5819,7 +5826,7 @@ int Cvgd_new_gen3(vgrid_descriptor **self, int kind, int version, float *hyb, in
   case 1003:
     Lib_Log(APP_LIBVGRID,APP_ERROR,"%s:  kind=%d, version=%d\n cannot be generated, please use kind 1 of version 2\n",__func__,kind,version);
     return(VGD_ERROR);
-    break;
+    /*    break; */
   case 2001:
     nk   = size_hyb;
     nl_m = size_hyb;
@@ -6149,7 +6156,7 @@ static int C_gen_legacy_desc(vgrid_descriptor **self, int unit, int *keylist , i
           Lib_Log(APP_LIBVGRID,APP_ERROR,"%s: ptop from HY is %f while it is %f in PT record\n",__func__,ptop_8/100.,ptop);
           goto bomb;
         }
-	      Lib_Log(APP_LIBVGRID,APP_ERROR,"%s: HY record consistent with PT\n",__func__);
+	      Lib_Log(APP_LIBVGRID,APP_INFO,"%s: HY record consistent with PT\n",__func__);
       }
       if( e1_key >= 0){
         Lib_Log(APP_LIBVGRID,APP_ERROR,"%s: add support to 1004 etasef coordinate",__func__);
@@ -6202,7 +6209,7 @@ static int C_gen_legacy_desc(vgrid_descriptor **self, int unit, int *keylist , i
     }
     if( Cvgd_new_build_vert2(self, kind, 1, nb, var.ig1, var.ig2, NULL, NULL, NULL, NULL, NULL, NULL, a_m_8, b_m_8, NULL, NULL, NULL, NULL, NULL, NULL, NULL, ip1, NULL, NULL, nb, 0, 0) == VGD_ERROR ){
       goto bomb;
-    }	
+    }
   } else if ( kind == 5 ){
     App_Log(APP_INFO,"%s: Hybrid coordinate found\n",__func__);
     if( C_get_consistent_hy(unit, var, &va2, "HY  ") == VGD_ERROR ){

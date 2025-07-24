@@ -41,11 +41,13 @@
 #include <string.h>
 
 #include <App.h>
+#include <rmn.h>
 #include <rmn/rpnmacros.h>
 #include <rmn/convert_ip.h>
 #include <rmn/fstd98.h>
 #include <rmn/excdes_new.h>
 
+#include "base/base.h"
 #include "FC_string.h"
 
 
@@ -171,111 +173,105 @@ int XC_get_MAX_requetes() {
 
 
 //! Write requet table in text format
-void WriteRequestTable(
+static void WriteRequestTable(
     //! [in] When other than 0, print separators, otherwise produce "csv" type output
-    const int use_header,
-    //! [in] Path of the file into which to write (without separators; ignore use_header). When NULL, write to stdout
-    const char * const filename
+    const int use_header
 ) {
     char *sep = "\n      ";
-    FILE *outfile = NULL;
-    int header = use_header;
 
     if (package_not_initialized) {
         RequetesInit();
     }
-    if (filename) {
-        outfile = fopen(filename, "w");
-        // disregard use_header if filename is not NULL
-        header = 0;
-    }
 
-    if (outfile == NULL) {
-        // filename NULL or error opening file
-        outfile = stdout;
-    }
-    if (header) {
+    if (use_header) {
         sep = ", ";
     }
     for (int i = first_R; i <= last_R; i++) {
         if(Requests[i].in_use) {
-            if (header) fprintf(outfile, "=================== Request no %d ===================\n", i);
+            char buffer[2048];
+            if (use_header) Lib_Log(APP_LIBFST, APP_INFO, "=================== Request no %d ===================\n", i);
             if (Requests[i].ip1s.in_use) {
-                fprintf(outfile, "%2d, '%c', ", i, Requests[i].exdes == DESIRE ? 'D' : 'E');
-                fprintf(outfile, "'IP1       ', '%6s', %2d%s %d", in_use[Requests[i].ip1s.in_use], Requests[i].ip1s.nelm, sep, Requests[i].ip1s.data[0]);
+                char* ptr = buffer;
+                ptr += sprintf(ptr, "%2d, '%c', ", i, Requests[i].exdes == DESIRE ? 'D' : 'E');
+                ptr += sprintf(ptr, "'IP1       ', '%6s', %2d%s %d", in_use[Requests[i].ip1s.in_use], Requests[i].ip1s.nelm, sep, Requests[i].ip1s.data[0]);
                 for (int j = 1 ; j < Requests[i].ip1s.nelm ; j++) {
-                    fprintf(outfile, ", %d", Requests[i].ip1s.data[j]);
+                    ptr += sprintf(ptr, ", %d", Requests[i].ip1s.data[j]);
                 }
-                fprintf(outfile, "\n");
+                Lib_Log(APP_LIBFST, APP_INFO, "%s\n", buffer);
             }
             if (Requests[i].ip2s.in_use) {
-                fprintf(outfile, "%2d, '%c', ", i, Requests[i].exdes == DESIRE ? 'D' : 'E');
-                fprintf(outfile, "'IP2       ', '%6s', %2d%s %d", in_use[Requests[i].ip2s.in_use], Requests[i].ip2s.nelm, sep, Requests[i].ip2s.data[0]);
+                char* ptr = buffer;
+                ptr += sprintf(ptr, "%2d, '%c', ", i, Requests[i].exdes == DESIRE ? 'D' : 'E');
+                ptr += sprintf(ptr, "'IP2       ', '%6s', %2d%s %d", in_use[Requests[i].ip2s.in_use], Requests[i].ip2s.nelm, sep, Requests[i].ip2s.data[0]);
                 for (int j = 1 ; j < Requests[i].ip2s.nelm ; j++) {
-                    fprintf(outfile, ", %d", Requests[i].ip2s.data[j]);
+                    ptr += sprintf(ptr, ", %d", Requests[i].ip2s.data[j]);
                 }
-                fprintf(outfile, "\n");
+                Lib_Log(APP_LIBFST, APP_INFO, "%s\n", buffer);
             }
             if (Requests[i].ip3s.in_use) {
-                fprintf(outfile, "%2d, '%c', ", i, Requests[i].exdes == DESIRE ? 'D' : 'E');
-                fprintf(outfile, "'IP3       ', '%6s', %2d%s %d", in_use[Requests[i].ip3s.in_use], Requests[i].ip3s.nelm, sep, Requests[i].ip3s.data[0]);
+                char* ptr = buffer;
+                ptr += sprintf(ptr, "%2d, '%c', ", i, Requests[i].exdes == DESIRE ? 'D' : 'E');
+                ptr += sprintf(ptr, "'IP3       ', '%6s', %2d%s %d", in_use[Requests[i].ip3s.in_use], Requests[i].ip3s.nelm, sep, Requests[i].ip3s.data[0]);
                 for (int j = 1 ; j < Requests[i].ip3s.nelm ; j++) {
-                    fprintf(outfile, ", %d", Requests[i].ip3s.data[j]);
+                    ptr += sprintf(ptr, ", %d", Requests[i].ip3s.data[j]);
                 }
-                fprintf(outfile, "\n");
+                Lib_Log(APP_LIBFST, APP_INFO, "%s\n", buffer);
             }
             if (Requests[i].dates.in_use) {
-                fprintf(outfile, "%2d, '%c', ", i, Requests[i].exdes == DESIRE ? 'D' : 'E');
-                fprintf(outfile, "'Dates     ', '%6s', %2d%s %d", in_use[Requests[i].dates.in_use], Requests[i].dates.nelm, sep, Requests[i].dates.data[0]);
+                char* ptr = buffer;
+                ptr += sprintf(ptr, "%2d, '%c', ", i, Requests[i].exdes == DESIRE ? 'D' : 'E');
+                ptr += sprintf(ptr, "'Dates     ', '%6s', %2d%s %d", in_use[Requests[i].dates.in_use], Requests[i].dates.nelm, sep, Requests[i].dates.data[0]);
                 for (int j = 1 ; j < Requests[i].dates.nelm ; j++) {
-                    fprintf(outfile, ", %d", Requests[i].dates.data[j]);
+                    ptr += sprintf(ptr, ", %d", Requests[i].dates.data[j]);
                 }
-                fprintf(outfile, "\n");
+                Lib_Log(APP_LIBFST, APP_INFO, "%s\n", buffer);
             }
             if (Requests[i].nomvars.in_use) {
-                fprintf(outfile, "%2d, '%c', ", i, Requests[i].exdes == DESIRE ? 'D' : 'E');
-                fprintf(outfile, "'Nomvar    ', '%6s', %2d%s '%-4s'", in_use[Requests[i].nomvars.in_use], Requests[i].nomvars.nelm, sep, Requests[i].nomvars.pdata[0]);
+                char* ptr = buffer;
+                ptr += sprintf(ptr, "%2d, '%c', ", i, Requests[i].exdes == DESIRE ? 'D' : 'E');
+                ptr += sprintf(ptr, "'Nomvar    ', '%6s', %2d%s '%-4s'", in_use[Requests[i].nomvars.in_use], Requests[i].nomvars.nelm, sep, Requests[i].nomvars.pdata[0]);
                 for (int j = 1 ; j < Requests[i].nomvars.nelm ; j++) {
-                    fprintf(outfile, ", '%-4s'", Requests[i].nomvars.pdata[j]);
+                    ptr += sprintf(ptr, ", '%-4s'", Requests[i].nomvars.pdata[j]);
                 }
-                fprintf(outfile, "\n");
+                Lib_Log(APP_LIBFST, APP_INFO, "%s\n", buffer);
             }
             if (Requests[i].typvars.in_use) {
-                fprintf(outfile, "%2d, '%c', ", i, Requests[i].exdes == DESIRE ? 'D' : 'E');
-                fprintf(outfile, "'Typvar    ', '%6s', %2d%s '%-2s'", in_use[Requests[i].typvars.in_use], Requests[i].typvars.nelm, sep, Requests[i].typvars.pdata[0]);
+                char* ptr = buffer;
+                ptr += sprintf(ptr, "%2d, '%c', ", i, Requests[i].exdes == DESIRE ? 'D' : 'E');
+                ptr += sprintf(ptr, "'Typvar    ', '%6s', %2d%s '%-2s'", in_use[Requests[i].typvars.in_use], Requests[i].typvars.nelm, sep, Requests[i].typvars.pdata[0]);
                 for (int j = 1 ; j < Requests[i].typvars.nelm ; j++) {
-                    fprintf(outfile, ", '%-2s'", Requests[i].typvars.pdata[j]);
+                    ptr += sprintf(ptr, ", '%-2s'", Requests[i].typvars.pdata[j]);
                 }
-                fprintf(outfile, "\n");
+                Lib_Log(APP_LIBFST, APP_INFO, "%s\n", buffer);
             }
             if (Requests[i].etiquettes.in_use) {
-                fprintf(outfile, "%2d, '%c', ", i, Requests[i].exdes == DESIRE ? 'D' : 'E');
-                fprintf(outfile, "'Etiket    ', '%6s', %2d%s '%-12s'", in_use[Requests[i].etiquettes.in_use], Requests[i].etiquettes.nelm, sep, Requests[i].etiquettes.pdata[0]);
+                char* ptr = buffer;
+                ptr += sprintf(ptr, "%2d, '%c', ", i, Requests[i].exdes == DESIRE ? 'D' : 'E');
+                ptr += sprintf(ptr, "'Etiket    ', '%6s', %2d%s '%-12s'", in_use[Requests[i].etiquettes.in_use], Requests[i].etiquettes.nelm, sep, Requests[i].etiquettes.pdata[0]);
                 for (int j = 1 ; j < Requests[i].etiquettes.nelm ; j++) {
-                    fprintf(outfile, ", '%-12s'", Requests[i].etiquettes.pdata[j]);
+                    ptr += sprintf(ptr, ", '%-12s'", Requests[i].etiquettes.pdata[j]);
                 }
-                fprintf(outfile, "\n");
+                Lib_Log(APP_LIBFST, APP_INFO, "%s\n", buffer);
             }
             if (Requests[i].in_use_supp) {
-                fprintf(outfile, "%2d, '%c', ", i, Requests[i].exdes == DESIRE ? 'D' : 'E');
-                fprintf(outfile, "'Xtra      ', 'value ',  8%s %d, %d, %d, %d, %d, %d, %d, '%c'\n", sep,
+                char* ptr = buffer;
+                ptr += sprintf(ptr, "%2d, '%c', ", i, Requests[i].exdes == DESIRE ? 'D' : 'E');
+                ptr += sprintf(ptr, "'Xtra      ', 'value ',  8%s %d, %d, %d, %d, %d, %d, %d, '%c'\n", sep,
                         Requests[i].nis, Requests[i].njs, Requests[i].nks,
                         Requests[i].ig1s, Requests[i].ig2s, Requests[i].ig3s, Requests[i].ig4s, Requests[i].grdtyps);
+                Lib_Log(APP_LIBFST, APP_INFO, "%s\n", buffer);
             }
         }  /* if */
     }  /* for */
-    if (! header) {
-        fprintf(outfile, " 0\n");
-    }
-    if (outfile != stdout) {
-        fclose(outfile);
+    if (! use_header) {
+        Lib_Log(APP_LIBFST, APP_INFO, " 0\n");
     }
 }
 
 
 void DumpRequestTable()
 {
-  WriteRequestTable(1, NULL);
+  WriteRequestTable(1);
 }
 
 
@@ -321,7 +317,7 @@ static int ValidateRequestForSet(int set_nb, int des_exc, int nelm, int nelm_lt,
 int Xc_Select_ip1(
     //! Number associated to a set of elements to include or exclude
     const int set_nb,
-    //! Exclude when 0, include otherwise (desire)
+    //! Include when 1 (desire), exclude otherwise
     const int des_exc,
     //! [in] List of 1 or more IP1 to search or exclude
     //! iplist(1) = -1                                     toute valeur de x
@@ -558,7 +554,8 @@ int Xc_Select_date(int set_nb, int des_exc, int *date_list, int nelm)
       }
       Requests[set_nb].dates.nelm = 2;
     }
-    dbprint(stddebug, "Debug Requests[%d].dates.data[%d] = %d\n", set_nb, i, Requests[set_nb].dates.data[i]);
+    Lib_Log(APP_LIBFST, APP_DEBUG, "%s: Requests[%d].dates.data[%d] = %d\n",
+            __func__, set_nb, i, Requests[set_nb].dates.data[i]);
   }
   return 0;
 error:
@@ -594,8 +591,8 @@ int Xc_Select_etiquette(int set_nb, int des_exc, char *etiq_list[], int nelm)
   Requests[set_nb].etiquettes.nelm = nelm;
   for (i=0; i<nelm; i++) {
     strncpy(Requests[set_nb].etiquettes.pdata[i], etiq_list[i], 13);
-    dbprint(stddebug, "Debug Requests[%i].etiquettes.pdata[%i]=%s\n",
-           set_nb, i, Requests[set_nb].etiquettes.pdata[i]);
+    Lib_Log(APP_LIBFST, APP_DEBUG, "%s: Requests[%i].etiquettes.pdata[%i]=%s\n",
+            __func__, set_nb, i, Requests[set_nb].etiquettes.pdata[i]);
   }
   return 0;
 error:
@@ -631,8 +628,8 @@ int Xc_Select_nomvar(int set_nb, int des_exc, char *nomv_list[], int nelm)
   Requests[set_nb].nomvars.nelm = nelm;
   for (i=0; i<nelm; i++) {
     strncpy(Requests[set_nb].nomvars.pdata[i], nomv_list[i], 5);
-    dbprint(stddebug, "Debug Requests[%i].nomvars.pdata[%i]=%s\n",
-           set_nb, i, Requests[set_nb].nomvars.pdata[i]);
+    Lib_Log(APP_LIBFST, APP_DEBUG, "%s: Requests[%i].nomvars.pdata[%i]=%s\n",
+            __func__, set_nb, i, Requests[set_nb].nomvars.pdata[i]);
   }
   return 0;
 error:
@@ -710,8 +707,8 @@ int Xc_Select_typvar(int set_nb, int des_exc, char *typv_list[], int nelm)
   Requests[set_nb].typvars.nelm = nelm;
   for (i=0; i<nelm; i++) {
     strncpy(Requests[set_nb].typvars.pdata[i], typv_list[i], 3);
-    dbprint(stddebug, "Debug Requests[%i].typvars.pdata[%i]=%s\n",
-           set_nb, i, Requests[set_nb].typvars.pdata[i]);
+    Lib_Log(APP_LIBFST, APP_DEBUG, "%s: Requests[%i].typvars.pdata[%i]=%s\n",
+            __func__, set_nb, i, Requests[set_nb].typvars.pdata[i]);
   }
   return 0;
 error:
@@ -919,11 +916,11 @@ int C_filtre_desire()
   bundle_nb++;
   desire_exclure = 1;
   if (bundle_nb > MAX_requetes-1) {
-    fprintf(stderr, "ERROR: C_filtre_desire nb=%d > MAX desire/exclure =%d\n", bundle_nb, MAX_requetes-1);
+    Lib_Log(APP_LIBFST, APP_ERROR, "%s: C_filtre_desire nb=%d > MAX desire/exclure =%d\n", __func__, bundle_nb, MAX_requetes-1);
     return -1;
   }
-  printf("desire bundle_nb = %d, desire_exclure = %d\n", bundle_nb, desire_exclure);
-return 0; /*CHC/NRC*/
+  Lib_Log(APP_LIBFST, APP_INFO, "%s: desire bundle_nb = %d, desire_exclure = %d\n", __func__, bundle_nb, desire_exclure);
+  return 0; /*CHC/NRC*/
 }
 
 /*****************************************************************************
@@ -941,11 +938,11 @@ int C_filtre_exclure()
   bundle_nb++;
   desire_exclure = 0;
   if (bundle_nb > MAX_requetes-1) {
-    fprintf(stderr, "ERROR: C_filtre_exclure nb=%d > MAX desire/exclure =%d\n", bundle_nb, MAX_requetes-1);
+    Lib_Log(APP_LIBFST, APP_ERROR, "%s: C_filtre_exclure nb=%d > MAX desire/exclure =%d\n", __func__, bundle_nb, MAX_requetes-1);
     return -1;
   }
-  printf("exclure bundle_nb = %d, desire_exclure = %d\n", bundle_nb, desire_exclure);
-return 0; /*CHC/NRC*/
+  Lib_Log(APP_LIBFST, APP_INFO, "%s: exclure bundle_nb = %d, desire_exclure = %d\n", __func__, bundle_nb, desire_exclure);
+  return 0; /*CHC/NRC*/
 }
 
 /*****************************************************************************
@@ -1050,7 +1047,7 @@ int C_fstmatch_parm(int handle, int datevalid, int ni, int nj, int nk,
                      int ip1, int ip2, int ip3, char *typvar, char *nomvar, char *etiket,
                      char *grtyp, int ig1, int ig2, int ig3, int ig4)
 {
-  int i, set_nb, last_in_use;
+  int i, last_in_use;
   int amatch = 0;
   int debut, fin, date;
   double diff_deb, diff_fin, delta8, remainder;
@@ -1059,27 +1056,32 @@ int C_fstmatch_parm(int handle, int datevalid, int ni, int nj, int nk,
   int nb_desire = 0;
 
   if(package_not_initialized) {
-    Lib_Log(APP_LIBFST,APP_INFO,"%s: C_fstmatch_parm, initializing request tables\n",__func__);
+    Lib_Log(APP_LIBFST,APP_INFO,"%s: initializing request tables\n", __func__);
     RequetesInit();
   }
 //  if (! Requests[first_R].in_use) return 1;        /* aucune requete desire ou exclure */
 
-#ifdef NOTUSED
-  dbprint(stddebug, "Debug C_fst_match_req fstprm date=%d ip1=%d ip2=%d ip3=%d nomvar-->%s<-- typvar-->%s<-- etiket-->%s<--\n",
-                   date, ip1, ip2, ip3, nomvar, typvar, etiket);
-#endif
+  Lib_Log(APP_LIBFST, APP_EXTRA, "%s: fstprm date=%d ip1=%d ip2=%d ip3=%d nomvar=\"%s\" typvar=\"%s\" etiket=\"%s\"\n",
+          __func__, date, ip1, ip2, ip3, nomvar, typvar, etiket);
   translatable = FstCanTranslateName(nomvar) ;
   date = datevalid;
-//  for (set_nb=first_R; set_nb <= last_R ; set_nb++) fprintf(stderr, " %d", Requests[set_nb].in_use) ; fprintf(stderr, "\n");
 
-  for (set_nb=first_R; (set_nb <= last_R) ; set_nb++) {
+  if (Lib_LogLevel(APP_LIBFST, NULL) >= APP_EXTRA) {
+    char buffer[1024];
+    char* ptr = buffer;
+    for (int set_nb=first_R; set_nb <= last_R && (ptr - buffer < 1000) ; set_nb++)
+      ptr += sprintf(ptr, " %d", Requests[set_nb].in_use);
+    Lib_Log(APP_LIBFST, APP_EXTRA, "%s: %s\n", __func__, buffer);
+  }
+
+  for (int set_nb=first_R; (set_nb <= last_R) ; set_nb++) {
     if(Requests[set_nb].in_use == 0)continue ;
 
     /* process supplementary parameters if any right here */
     amatch = 0;
     if (Requests[set_nb].exdes == DESIRE) nb_desire++;
     desire_exclure = (Requests[set_nb].exdes == DESIRE)  ? "desire" : "exclure";
-//fprintf(stderr, "matching request set %d\n", set_nb);
+    Lib_Log(APP_LIBFST, APP_EXTRA, "%s: matching request set %d (%s)\n", __func__, set_nb, desire_exclure);
     Supplements:
       if (Requests[set_nb].in_use_supp) {   /* les criteres supplementires sont globaux */
         if( (Requests[set_nb].ig1s != ig1 && Requests[set_nb].ig1s != -1)
@@ -1096,11 +1098,11 @@ int C_fstmatch_parm(int handle, int datevalid, int ni, int nj, int nk,
       if (Requests[set_nb].etiquettes.in_use) {
         amatch = 0;
         if(Requests[set_nb].etiquettes.pdata[0][0] == ' ') amatch = 1;
-        dbprint(stddebug, "Debug C_fst_match_req verifie etiquettes du fichier=%s set_nb=%d\n", etiket, set_nb);
+        Lib_Log(APP_LIBFST, APP_EXTRA, "%s: C_fst_match_req verifie etiquettes du fichier=%s set_nb=%d\n", __func__, etiket, set_nb);
         for (i=0; i < Requests[set_nb].etiquettes.nelm && amatch == 0; i++) {
           if (strncmp(Requests[set_nb].etiquettes.pdata[i], etiket, Min(12, strlen(Requests[set_nb].etiquettes.pdata[i]))) == 0) {
             amatch = 1;       /* requete satisfaite jusqu'ici */
-            dbprint(stddebug, "Debug C_fst_match_req match %s\n", desire_exclure);
+            Lib_Log(APP_LIBFST, APP_DEBUG, "%s: C_fst_match_req match %s\n", __func__, desire_exclure);
           }
         }
 //fprintf(stderr, "matching etiket, amatch=%d\n", amatch);
@@ -1111,11 +1113,11 @@ int C_fstmatch_parm(int handle, int datevalid, int ni, int nj, int nk,
       if (Requests[set_nb].nomvars.in_use) {
         amatch = 0;
         if(Requests[set_nb].nomvars.pdata[0][0] == ' ') amatch = 1;
-        dbprint(stddebug, "Debug C_fst_match_req verifie nomvars du fichier=%s set_nb=%d\n", nomvar, set_nb);
+        Lib_Log(APP_LIBFST, APP_EXTRA, "%s: C_fst_match_req verifie nomvars du fichier=%s set_nb=%d\n", __func__, nomvar, set_nb);
         for (i=0; i < Requests[set_nb].nomvars.nelm && amatch == 0; i++)
           if (strncmp(Requests[set_nb].nomvars.pdata[i], nomvar, Min(4, strlen(Requests[set_nb].nomvars.pdata[i]))) == 0) {
             amatch = 1;       /* requete satisfaite jusqu'ici */
-            dbprint(stddebug, "Debug C_fst_match_req match %s\n", desire_exclure);
+            Lib_Log(APP_LIBFST, APP_DEBUG, "%s: C_fst_match_req match %s\n", __func__, desire_exclure);
           }
 //fprintf(stderr, "matching nomvar, amatch=%d\n", amatch);
         if (amatch == 0) continue;  /* requete non satisfaite pour nomvars */
@@ -1125,11 +1127,11 @@ int C_fstmatch_parm(int handle, int datevalid, int ni, int nj, int nk,
       if (Requests[set_nb].typvars.in_use) {
         amatch = 0;
         if(Requests[set_nb].typvars.pdata[0][0] == ' ') amatch = 1;
-        dbprint(stddebug, "Debug C_fst_match_req verifie typvars set_nb=%d\n", set_nb);
+        Lib_Log(APP_LIBFST, APP_EXTRA, "%s: C_fst_match_req verifie typvars set_nb=%d\n", __func__, set_nb);
         for (i=0; i < Requests[set_nb].typvars.nelm && amatch == 0; i++)
           if (strncmp(Requests[set_nb].typvars.pdata[i], typvar, Min(2, strlen(Requests[set_nb].typvars.pdata[i]))) == 0) {
             amatch = 1;       /* requete satisfaite jusqu'ici */
-            dbprint(stddebug, "Debug C_fst_match_req match %s\n", desire_exclure);
+            Lib_Log(APP_LIBFST, APP_DEBUG, "%s: C_fst_match_req match %s\n", __func__, desire_exclure);
           }
 //fprintf(stderr, "matching typvar, amatch=%d\n", amatch);
         if (amatch == 0) continue;  /* requete non satisfaite pour typvars */
@@ -1141,12 +1143,12 @@ int C_fstmatch_parm(int handle, int datevalid, int ni, int nj, int nk,
           switch (Requests[set_nb].dates.in_use) {
 
           case VALUE:
-            dbprint(stddebug, "Debug C_fst_match_req verifie dates entier set_nb=%d\n", set_nb);
+            Lib_Log(APP_LIBFST, APP_EXTRA, "%s: C_fst_match_req verifie dates entier set_nb=%d\n", __func__, set_nb);
             if(Requests[set_nb].dates.data[0] == -1) amatch = 1;
             for (i=0; i < Requests[set_nb].dates.nelm && amatch == 0; i++)
               if (Requests[set_nb].dates.data[i] == date) {
                 amatch = 1;
-                dbprint(stddebug, "Debug C_fst_match_req match %s\n", desire_exclure);
+                Lib_Log(APP_LIBFST, APP_DEBUG, "%s: C_fst_match_req match %s\n", __func__, desire_exclure);
               }
 //fprintf(stderr, "matching date value, amatch=%d\n", amatch);
             if(amatch == 0) continue;  /* rien trouve qui satisfasse la requete pour dates */
@@ -1162,20 +1164,20 @@ int C_fstmatch_parm(int handle, int datevalid, int ni, int nj, int nk,
               fin = date;
             else
               fin = Requests[set_nb].dates.data[1];
-            dbprint(stddebug, "Debug C_fst_match_req verifie dates debut=%d fin=%d set_nb=%d\n", debut, fin, set_nb);
+            Lib_Log(APP_LIBFST, APP_EXTRA, "%s: C_fst_match_req verifie dates debut=%d fin=%d set_nb=%d\n", __func__, debut, fin, set_nb);
             f77name(difdatr)(&date, &debut, &diff_deb);
             f77name(difdatr)(&date, &fin, &diff_fin);
-            dbprint(stddebug, "Debug diff_deb=%f diff_fin=%f\n", diff_deb, diff_fin);
+            Lib_Log(APP_LIBFST, APP_EXTRA, "%s: diff_deb=%f diff_fin=%f\n", __func__, diff_deb, diff_fin);
             if ((diff_deb >= 0.) && (diff_fin <= 0.)) {
               amatch = 1;
-              dbprint(stddebug, "Debug C_fst_match_req match %s\n", desire_exclure);
+              Lib_Log(APP_LIBFST, APP_DEBUG, "%s: C_fst_match_req match %s\n", __func__, desire_exclure);
             }
 //fprintf(stderr, "matching date range, amatch=%d\n", amatch);
             if(amatch == 0) continue;  /* rien trouve qui satisfasse la requete desire/exclure */
             break;   /* requete satisfaite jusqu'ici */
 
           case DELTA:
-            dbprint(stddebug, "Debug C_fst_match_req verifie dates debut fin delta set_nb=%d\n", set_nb);
+            Lib_Log(APP_LIBFST, APP_EXTRA, "%s: C_fst_match_req verifie dates debut fin delta set_nb=%d\n", __func__, set_nb);
             if (Requests[set_nb].dates.data[0] <= 0)
               debut = date;
             else {
@@ -1187,22 +1189,22 @@ int C_fstmatch_parm(int handle, int datevalid, int ni, int nj, int nk,
               fin = Requests[set_nb].dates.data[1];
             delta8 = Requests[set_nb].dates.delta;
             delta8 /= 3600.0;  /* put delta in hours */
-            dbprint(stddebug, "Debug C_fst_match_req verifie dates debut=%d fin=%d delta=%f\n", debut, fin, delta8);
+            Lib_Log(APP_LIBFST, APP_EXTRA, "%s: C_fst_match_req verifie dates debut=%d fin=%d delta=%f\n", __func__, debut, fin, delta8);
             f77name(difdatr)(&date, &debut, &diff_deb);
             f77name(difdatr)(&date, &fin, &diff_fin);
             remainder = fmod(diff_deb, delta8);
-            dbprint(stddebug, "Debug diff_deb=%f diff_fin=%f modulo=%f\n", diff_deb, diff_fin, remainder);
+            Lib_Log(APP_LIBFST, APP_EXTRA, "%s: diff_deb=%f diff_fin=%f modulo=%f\n", __func__, diff_deb, diff_fin, remainder);
             if ((diff_deb >= 0.) && (diff_fin <= 0.) && (remainder <= (5.0/3600.))) {
               amatch = 1;
-              dbprint(stddebug, "Debug C_fst_match_req match %s\n", desire_exclure);
+              Lib_Log(APP_LIBFST, APP_DEBUG, "%s: C_fst_match_req match %s\n", __func__, desire_exclure);
             }
 //fprintf(stderr, "matching date delta, amatch=%d\n", amatch);
             if(amatch == 0) continue;  /* rien trouve qui satisfait la requete desire/exclure */
             break;   /* requete satisfaite jusqu'ici */
 
           default:
-            fprintf(stderr, "ERROR: (C_fst_match_req) invalid Requests[%d].dates.in_use=%d\n",
-                  set_nb, Requests[set_nb].dates.in_use);
+            Lib_Log(APP_LIBFST, APP_ERROR, "%s: (C_fst_match_req) invalid Requests[%d].dates.in_use=%d\n",
+                    __func__, set_nb, Requests[set_nb].dates.in_use);
             return 0;
             break;     /* this never gets executed */
 
@@ -1212,7 +1214,7 @@ int C_fstmatch_parm(int handle, int datevalid, int ni, int nj, int nk,
     Ip1s:
       if (Requests[set_nb].ip1s.in_use) {
         amatch = (Requests[set_nb].ip1s.data[0] == -1) ? 1 : 0 ;
-        dbprint(stddebug, "Debug C_fst_match_req verifie ip1s set_nb=%d\n", set_nb);
+        Lib_Log(APP_LIBFST, APP_EXTRA, "%s: C_fst_match_req verifie ip1s set_nb=%d\n", __func__, set_nb);
         if( amatch == 0)
           amatch = match_ip(Requests[set_nb].ip1s.in_use, Requests[set_nb].ip1s.nelm, Requests[set_nb].ip1s.data, ip1, translatable);
 //fprintf(stderr, "%s matching ip1=%d, amatch=%d\n", in_use[Requests[set_nb].ip1s.in_use], ip1, amatch);
@@ -1222,7 +1224,7 @@ int C_fstmatch_parm(int handle, int datevalid, int ni, int nj, int nk,
     Ip2s:
       if (Requests[set_nb].ip2s.in_use) {
         amatch = (Requests[set_nb].ip2s.data[0] == -1) ? 1 : 0 ;
-        dbprint(stddebug, "Debug C_fst_match_req verifie ip2s set_nb=%d\n", set_nb);
+        Lib_Log(APP_LIBFST, APP_EXTRA, "%s: C_fst_match_req verifie ip2s set_nb=%d\n", __func__, set_nb);
         if( amatch == 0)
           amatch = match_ip(Requests[set_nb].ip2s.in_use, Requests[set_nb].ip2s.nelm, Requests[set_nb].ip2s.data, ip2, translatable);
 //printf(stderr, "%s matching ip2=%d, amatch=%d\n", in_use[Requests[set_nb].ip2s.in_use], ip2, amatch);
@@ -1232,16 +1234,19 @@ int C_fstmatch_parm(int handle, int datevalid, int ni, int nj, int nk,
     Ip3s:
       if (Requests[set_nb].ip3s.in_use) {
         amatch = (Requests[set_nb].ip3s.data[0] == -1) ? 1 : 0 ;
-        dbprint(stddebug, "Debug C_fst_match_req verifie ip3s set_nb=%d\n", set_nb);
+        Lib_Log(APP_LIBFST, APP_EXTRA, "%s: C_fst_match_req verifie ip3s set_nb=%d\n", __func__, set_nb);
         if( amatch == 0)
           amatch = match_ip(Requests[set_nb].ip3s.in_use, Requests[set_nb].ip3s.nelm, Requests[set_nb].ip3s.data, ip3, translatable);
 //fprintf(stderr, "%s matching ip3=%d, amatch=%d\n", in_use[Requests[set_nb].ip3s.in_use], ip3, amatch);
-        if(amatch == 0) continue ;  /* requete non satisfaite pour ip3 */
+        if (amatch == 0) {
+          Lib_Log(APP_LIBFST, APP_EXTRA, "%s: Request not satisfied for ip3 (we have %d) \n", __func__, ip3);
+          continue ;  /* requete non satisfaite pour ip3 */
+        }
       }
 
     Fin:
       if (amatch == 1) {
-        dbprint(stddebug, "Debug C_fst_match_req fin requete %s satisfaite, handle=%d \n", desire_exclure, handle);
+        Lib_Log(APP_LIBFST, APP_DEBUG, "%s: C_fst_match_req fin requete %s satisfaite, handle=%d \n", __func__, desire_exclure, handle);
         Requests[set_nb].hit++ ;                                    /* add one to this request's hit count */
         return (Requests[set_nb].exdes == DESIRE) ? set_nb+1 : 0 ;  /* requete desire satisfaite */
       }
@@ -1414,10 +1419,10 @@ int Xf_Select_etiquette(int set_nb, int des_exc, char *etiq_list, int nelm, int 
 {
   char **string_array;
   int i, ier;
-  dbprint(stddebug, "Debug desire_etiquette lng=%d nelm=%d\n", flng, nelm);
+  Lib_Log(APP_LIBFST, APP_DEBUG, "%s: desire_etiquette lng=%d nelm=%d\n", __func__, flng, nelm);
   string_array = fill_string_array(allocate_string_array(nelm), etiq_list, flng, nelm, 0);
   for (i=0; i < nelm; i++)
-      dbprint(stddebug, "Debug string_array[%d]-->%s<--\n", i, string_array[i]);
+      Lib_Log(APP_LIBFST, APP_DEBUG, "%s: string_array[%d]-->%s<--\n", __func__, i, string_array[i]);
   ier = Xc_Select_etiquette(set_nb, des_exc, string_array, nelm);
   free_string_array(string_array);
   return ier;
@@ -1427,10 +1432,10 @@ int f77name(f_select_etiquette)(char *etiq_list, int *nelm, F2Cl flng)
 {
   char **string_array;
   int i, ier, lng=flng;
-  dbprint(stddebug, "Debug desire_etiquette lng=%d nelm=%d\n", lng, *nelm);
+  Lib_Log(APP_LIBFST, APP_DEBUG, "%s: desire_etiquette lng=%d nelm=%d\n", __func__, lng, *nelm);
   string_array = fill_string_array(allocate_string_array(*nelm), etiq_list, lng, *nelm, 0);
   for (i=0; i < *nelm; i++)
-      dbprint(stddebug, "Debug string_array[%d]-->%s<--\n", i, string_array[i]);
+      Lib_Log(APP_LIBFST, APP_DEBUG, "%s: string_array[%d]-->%s<--\n", __func__, i, string_array[i]);
   ier = Xc_Select_etiquette(bundle_nb, desire_exclure, string_array, *nelm);
   free_string_array(string_array);
   return ier;
@@ -1440,10 +1445,10 @@ int Xf_Select_nomvar(int set_nb, int des_exc, char *nomv_list, int nelm, int fln
 {
   char **string_array;
   int i, ier;
-  dbprint(stddebug, "Debug desire_etiquette lng=%d nelm=%d\n", flng, nelm);
+  Lib_Log(APP_LIBFST, APP_DEBUG, "%s: desire_etiquette lng=%d nelm=%d\n", __func__, flng, nelm);
   string_array = fill_string_array(allocate_string_array(nelm), nomv_list, flng, nelm, 0);
   for (i=0; i < nelm; i++)
-      dbprint(stddebug, "Debug string_array[%d]-->%s<--\n", i, string_array[i]);
+      Lib_Log(APP_LIBFST, APP_DEBUG, "%s: string_array[%d]-->%s<--\n", __func__, i, string_array[i]);
   ier = Xc_Select_nomvar(set_nb, des_exc, string_array, nelm);
   free_string_array(string_array);
   return ier;
@@ -1453,10 +1458,10 @@ int f77name(f_select_nomvar)(char *nomv_list, int *nelm, F2Cl flng)
 {
   char **string_array;
   int i, ier, lng=flng;
-  dbprint(stddebug, "Debug desire_nomvar lng=%d nelm=%d\n", lng, *nelm);
+  Lib_Log(APP_LIBFST, APP_DEBUG, "%s: desire_nomvar lng=%d nelm=%d\n", __func__, lng, *nelm);
   string_array = fill_string_array(allocate_string_array(*nelm), nomv_list, lng, *nelm, 0);
   for (i=0; i < *nelm; i++)
-      dbprint(stddebug, "Debug string_array[%d]-->%s<--\n", i, string_array[i]);
+      Lib_Log(APP_LIBFST, APP_DEBUG, "%s: string_array[%d]-->%s<--\n", __func__, i, string_array[i]);
   ier = Xc_Select_nomvar(bundle_nb, desire_exclure, string_array, *nelm);
   free_string_array(string_array);
   return ier;
@@ -1466,10 +1471,10 @@ int Xf_Select_typvar(int set_nb, int des_exc, char *typv_list, int nelm, int fln
 {
   char **string_array;
   int i, ier;
-  dbprint(stddebug, "Debug desire_etiquette lng=%d nelm=%d\n", flng, nelm);
+  Lib_Log(APP_LIBFST, APP_DEBUG, "%s: desire_etiquette lng=%d nelm=%d\n", __func__, flng, nelm);
   string_array = fill_string_array(allocate_string_array(nelm), typv_list, flng, nelm, 0);
   for (i=0; i < nelm; i++)
-      dbprint(stddebug, "Debug string_array[%d]-->%s<--\n", i, string_array[i]);
+      Lib_Log(APP_LIBFST, APP_DEBUG, "%s: string_array[%d]-->%s<--\n", __func__, i, string_array[i]);
   ier = Xc_Select_typvar(set_nb, des_exc, string_array, nelm);
   free_string_array(string_array);
   return ier;
@@ -1479,10 +1484,10 @@ int f77name(f_select_typvar)(char *typv_list, int *nelm, F2Cl flng)
 {
   char **string_array;
   int i, ier, lng=flng;
-  dbprint(stddebug, "Debug desire_typvar lng=%d nelm=%d\n", lng, *nelm);
+  Lib_Log(APP_LIBFST, APP_DEBUG, "%s: desire_typvar lng=%d nelm=%d\n", __func__, lng, *nelm);
   string_array = fill_string_array(allocate_string_array(*nelm), typv_list, lng, *nelm, 0);
   for (i=0; i < *nelm; i++)
-      dbprint(stddebug, "Debug string_array[%d]-->%s<--\n", i, string_array[i]);
+      Lib_Log(APP_LIBFST, APP_DEBUG, "%s: string_array[%d]-->%s<--\n", __func__, i, string_array[i]);
   ier = Xc_Select_typvar(bundle_nb, desire_exclure, string_array, *nelm);
   free_string_array(string_array);
   return ier;
@@ -1613,462 +1618,7 @@ void C_requetes_init(char *requetes_filename, const char * const debug_filename)
     for (int i = 0; i < MAX_requetes; i++) {
         C_requetes_reset(i, 0, 0, 0, 0, 0, 0, 0);
     }
-#ifdef NO_LONGER_USED
-    /* requetes_filename = getenv("FST_FILTER_FILE"); */
-    if (requetes_filename != NULL)
-        ier = C_requetes_read_file(requetes_filename);
-#endif
-    dbprint(stderr, "INFO: (C_requetes_init) request table initialized \n");
+
+    Lib_Log(APP_LIBFST, APP_INFO, "%s: request table initialized\n", __func__);
     package_not_initialized = 0;
 }
-
-/*****************************************   start of deprecated code *****************************************/
-#ifdef NO_LONGER_USED
-
-/*****************************************************************************
- *                      D I R E C T I V E S _ I P 1 2 3                      *
- *                                                                           *
- *Objet                                                                      *
- *   Traiter les directives desires pour ip1 ip2 et ip3                      *
- *                                                                           *
- *****************************************************************************/
-int Directive_ip123(int argc , char **argv, char cmd_strt,  void *func(), char *Private_Data_2)
-{
-  int i, set_nb, des_exc, nelm, kind, offset, n, range;
-  int list_entier[100];
-  float list_reel[100];
-
-/*  for (i=0;i<=argc;i++)
-    printf("argument # %d-->%s<-- \n", i, argv[i]); */
-
-  set_nb = bundle_nb;
-  des_exc = desire_exclure;
-  if ((strncasecmp(argv[1], "asis", 3) == 0) || (strncasecmp(argv[1], "telquel", 3) == 0))
-    kind = -1;
-  else if ((strncasecmp(argv[1], "height", 3) == 0) || (strncasecmp(argv[1], "hauteur", 3) ==0))
-    kind = 0;
-  else if (strncasecmp(argv[1], "sigma", 3) == 0)
-    kind = 1;
-  else if (strncasecmp(argv[1], "pression", 3) == 0)
-    kind = 2;
-  else if (strncasecmp(argv[1], "arbitraire", 3) == 0)
-    kind = 3;
-  else if ((strncasecmp(argv[1], "ground", 3) == 0) || (strncasecmp(argv[1], "sol", 3) ==0))
-    kind = 4;
-  else if (strncasecmp(argv[1], "hybride", 3) == 0)
-    kind = 5;
-  else if (strncasecmp(argv[1], "theta", 3) == 0)
-    kind = 6;
-  else if ((strncasecmp(argv[1], "temps", 3) == 0) || (strncasecmp(argv[1], "time", 3) == 0))
-    kind = 10;
-  else if (strncasecmp(argv[1], "galchen", 3) == 0)
-    kind = 21;
-  else if (strncasecmp(argv[1], "kind_", 5) == 0)
-    kind = atoi(argv[1]+5);
-  else {
-    printf("Directive_ip123 error: unknown kind =%s\n", argv[1]);
-    kind = -1;
-    }
-
-  if (argc > 2) {
-    sscanf(argv[2], "[%d]", &nelm);
-    offset=3;
-    }
-  else {
-    nelm = 1;
-    offset=2;
-    }
-
-  printf("ip123 set_nb=%d, des_exc=%d, nelm=%d, kind=%d\n\n", set_nb, des_exc, nelm, kind);
-
-  range = 0;
-  n = 0;
-  if ((kind == -1) || (kind == -2)) {
-    for (i=0; i<nelm; i++) {
-      if ((i == 1) && (strncasecmp(argv[i+offset], "to", 2) == 0))
-        range = 1;
-      else {
-        list_entier[n] = atoi(argv[i+offset]);
-        printf("list_entier[%d]=%d\n", n, list_entier[n]);
-        n++;
-        }
-      }
-    if (range) nelm = -2;
-    func(set_nb, des_exc, list_entier, nelm, kind);
-  }
-  else {
-    for (i=0; i<nelm; i++) {
-      if ((i == 1) && (strncasecmp(argv[i+offset], "to", 2) == 0))
-        range = 1;
-      else {
-        sscanf(argv[i+offset], "%f", list_reel+n);
-        printf("list_reel[%d]=%f\n", n, list_reel[n]);
-        n++;
-        }
-      }
-    if (range) nelm = -2;
-    func(set_nb, des_exc, list_reel, nelm, kind);
-  }
-
-  return 0;
-}
-
-/*****************************************************************************
- *                      D I R E C T I V E S _ D A T E S                      *
- *                                                                           *
- *Objet                                                                      *
- *   Traiter les directives desires pour la date (en format datestamp)       *
- *                                                                           *
- *****************************************************************************/
-int Directive_dates(int argc , char **argv, char cmd_strt,  void *func(int set_nb, int des_exc, int *date_list, int nelm, float delta), char *Private_Data_2)
-{
-  int i, set_nb, des_exc, nelm, offset, n, range;
-  float delta;
-  int list_entier[100];
-  int ier;
-
-  for (i=0;i<=argc;i++)
-    printf("argument # %d-->%s<-- \n", i, argv[i]);
-
-  set_nb = bundle_nb;
-  des_exc = desire_exclure;
-  delta = 0.0;
-
-  if (argc > 1) {
-    sscanf(argv[1], "[%d]", &nelm);
-    offset=2;
-  }
-  else {
-    nelm = 1;
-    offset=1;
-  }
-
-  n = 0;
-  range = 0;
-  for (i=0; i<nelm; i++) {
-    if ((i == 1) && (strncasecmp(argv[i+offset], "to", 2) == 0))
-      range = 1;
-    else {
-      if ((i == 3) && (range)) {
-        sscanf(argv[i+offset], "%f", &delta);
-        printf("delta=%f\n", delta);
-        break;
-        }
-      else {
-        list_entier[n] = atoi(argv[i+offset]);
-        printf("list_entier[%d]=%d\n", n, list_entier[n]);
-        n++;
-        }
-      }
-    }
-
-  if (range) nelm = -2;
-  /* ier = func(set_nb, des_exc, list_entier, nelm, delta); */
-  Xc_Select_date(set_nb, des_exc, list_entier, nelm);
-  return 0;
-}
-
-/*****************************************************************************
- *                      D I R E C T I V E S _ D A T E V                      *
- *                                                                           *
- *Objet                                                                      *
- *   Traiter les directives desires pour la date (en format visuel)          *
- *                                                                           *
- *****************************************************************************/
-int Directive_datev(int argc , char **argv, char cmd_strt,  void *func(), char *Private_Data_2)
-{
-  int i, j, set_nb, des_exc, nelm, offset;
-  int yyyymmdd, hhmmss, stamp;
-  int mode=3, range;
-  float delta;
-  int list_entier[100];
-
-  for (i=0;i<=argc;i++)
-    printf("argument # %d-->%s<-- \n", i, argv[i]);
-
-/*  set_nb = atoi(argv[1]); */
-/*  des_exc = atoi(argv[2]); */
-  set_nb = bundle_nb;
-  des_exc = desire_exclure;
-  delta = 0.0;
-
-  if (argc > 1) {
-    sscanf(argv[1], "[%d]", &nelm);
-    if (((nelm % 2) != 0) && (nelm != 5)) {
-      printf("Directive_datev error: visual date format list must contain an even number of date elements\n");
-      return -1;
-      }
-    offset=2;
-  }
-  else {
-    printf("Directive_datev error: visual date format list must contain an even number of date elements\n");
-    return -1;
-  }
-
-  range = 0;
-  j = 0;
-  for (i=0; i<nelm; i++) {
-    if ((i == 2) && (strncasecmp(argv[i+offset], "to", 2) == 0))
-      range = 1;
-    else {
-      if ((i == 5) && (range)) {
-        sscanf(argv[i+offset], "%f", &delta);
-        printf("delta=%f\n", delta);
-        break;
-        }
-      else {
-        yyyymmdd = atoi(argv[i+offset]);
-        hhmmss =   atoi(argv[i+1+offset]);
-        f77name(newdate)(&stamp, &yyyymmdd, &hhmmss, &mode);
-        list_entier[j] = stamp;
-        printf("list_entier[%d]=%d\n", j, list_entier[j]);
-        j++;
-        i++;
-        }
-      }
-    }
-
-  if (range)
-    nelm = -2;
-  else
-    nelm = j;
-  /* func(set_nb, des_exc, list_entier, nelm, delta); */
-  Xc_Select_date(set_nb, des_exc, list_entier, nelm);
-  return 0;
-}
-
-/*****************************************************************************
- *                      D I R E C T I V E S _ C H A R V A R                  *
- *                                                                           *
- *Objet                                                                      *
- *   Traiter les directives desires pour nomvar, typvar et etiquette         *
- *                                                                           *
- *****************************************************************************/
-int Directive_charvar(int argc , char **argv, char cmd_strt,  void *func(), char *Private_Data_2)
-{
-  int i, set_nb, des_exc, nelm, offset;
-  char **string_array;
-
-/*  for (i=0;i<=argc;i++)
-    printf("argument # %d-->%s<-- \n", i, argv[i]); */
-
-  set_nb = bundle_nb;
-  des_exc = desire_exclure;
-
-  if (argc > 1) {
-    sscanf(argv[1], "[%d]", &nelm);
-    offset=2;
-  }
-  else {
-    nelm = 1;
-    offset=1;
-  }
-
-  printf("\ncharvar set_nb=%d, des_exc=%d, nelm=%d\n", set_nb, des_exc, nelm);
-
-  string_array = allocate_string_array(nelm);
-  for (i=0; i<nelm; i++) {
-    if ((*argv[i+offset] == '\'') || (*argv[i+offset] == '"')) {
-      *(argv[i+offset]+strlen(argv[i+offset])-1) = '\0';
-      argv[i+offset]++;
-    }
-    string_array[i] = malloc(12 * sizeof(char));
-    sscanf(argv[i+offset], "%s", string_array[i]);
-    printf("string_array[%d]=%s\n", i, string_array[i]);
-  }
-
-  /* printf("Debug+ Directive_charvar appel la fonction avec set_nb=%d nelm=%d\n", set_nb, nelm); */
-  func(set_nb, des_exc, string_array, nelm);
-  free_string_array(string_array);
-  return 0;
-}
-
-/*****************************************************************************
- *                      D I R E C T I V E S _ D E S I R E                    *
- *                                                                           *
- *Objet                                                                      *
- *   Change la variable globale pour le mode desire                          *
- *                                                                           *
- *****************************************************************************/
-int Directive_desire(int argc , char **argv, char cmd_strt,  void *func(), char *Private_Data_2)
-{
-  func();
-/*CHC/NRC*/
-  return 0;
-}
-
-/*****************************************************************************
- *                      D I R E C T I V E S _ E X C L U R E                  *
- *                                                                           *
- *Objet                                                                      *
- *   Change la variable globale pour le mode exclure                         *
- *                                                                           *
- *****************************************************************************/
-int Directive_exclure(int argc , char **argv, char cmd_strt,  void *func(), char *Private_Data_2)
-{
-  func();
-/*CHC/NRC*/
-  return 0;
-}
-
-/*****************************************************************************
- *                C _ R E Q U E T E S _ R E A D _ F I L E                    *
- *                                                                           *
- *Objet                                                                      *
- *   Definir un ensemble de requetes a partir d'un fichier                   *
- *                                                                           *
- *****************************************************************************/
-int C_requetes_read_file(const char * const requetes_file)
-{
-    FILE *fp;
-    int *pv2 = 0;
-
-    fprintf(stderr, "C _ R E Q U E T E S _ R E A D _ F I L E : FEATURE NOT ACTIVE\n");
-    return 0;
-
-    fp = fopen(requetes_file, "r");
-    if (fp == (FILE *) NULL) {
-        fprintf(stderr, "C_requetes_read_file error opening file %s\n", requetes_file);
-        fprintf(stderr, "filter file ignored\n");
-        return -1;
-    } else {
-        fprintf(stderr, "warning: FSTD software uses filter file %s for scans\n", requetes_file);
-    }
-
-    rpn_c_callback("ip1", Directive_ip123, "", Xc_Select_ip1, pv2);
-    rpn_c_callback("ip2", Directive_ip123, "", Xc_Select_ip2, pv2);
-    rpn_c_callback("ip3", Directive_ip123, "", Xc_Select_ip3, pv2);
-    rpn_c_callback("datestamp", Directive_dates, "", Xc_Select_date, pv2);
-    rpn_c_callback("datevisual", Directive_datev, "", Xc_Select_date, pv2);
-    rpn_c_callback("nomvar", Directive_charvar, "", Xc_Select_nomvar, pv2);
-    rpn_c_callback("typvar", Directive_charvar, "", Xc_Select_typvar, pv2);
-    rpn_c_callback("etiquette", Directive_charvar, "", Xc_Select_etiquette, pv2);
-    rpn_c_callback("desire", Directive_desire, "", C_filtre_desire, pv2);
-    rpn_c_callback("exclure", Directive_exclure, "", C_filtre_exclure, pv2);
-    process_c_callback(requetes_file);
-
-    return 0; /*CHC/NRC*/
-}
-
-#endif
-/*****************************************   end of deprecated code *****************************************/
-#if defined (TEST)
-//void f77name(c_main)(int *handle)
-//c_main(int argc, char **argv)
-c_main(int argc, char **argv)
-{
-
-  union {
-    int i;
-    float f;
-  }i_or_f;
-  int i, j;
-  float heures;
-  int ip1s_i[] = { 400, 500, 600, 750 };
-  float ip1s_r[] = { .3840, .4440, 0.6110 };
-  float ip1s_r_range[] = { .3280, 0.8000 };
-  int ip1s_range[] = {400, READLX_RANGE, 750};
-  int ip1s_range2[] = {READLX_RANGE, 750};
-  int ip1s_range3[] = { 750, READLX_RANGE};
-  int ip2s[] = {0, 12, 24};
-  int ip3s[] = {0, 80, 90};
-  int dates[] = {313290800, 313301600};
-  int dates_range[] = {313280000, READLX_RANGE, 313290800};
-  int dates_range1[] = {313280000, READLX_RANGE, 313290800, READLX_DELTA, 12};
-  int dates_range2[] = {313280000, READLX_RANGE};
-  int dates_range3[] = {READLX_RANGE, 313290800};
-  int dates_range4[] = {313280000, READLX_RANGE, 313290800, READLX_DELTA, 12};
-
-  char *testeti[] = { "Etiquette #1", "R2428V4N", "Etiquet #3" };
-  char *testnom[2] = { "TT", "GZ" };
-  char *testtyp[4] = { "P", "V1", "V2", "V3" };
-  int narg = 2;
-
-  i_or_f.f = 5399.6;
-  dates_range1[4] = i_or_f.i;
-
-  dbprint(stddebug, "Debug debut \n");
-  dbprint(stddebug, "Debug testeti=%s %s %s \n", testeti[0], testeti[1], testeti[2]);
-  dbprint(stddebug, "Debug testeti=%s %s %s \n", testeti[0], testeti[1], testeti[2]);
-  dbprint(stddebug, "Debug testnom=%s %s \n", testnom[0], testnom[1]);
-  dbprint(stddebug, "Debug testtyp=%s %s %s %s \n", testtyp[0], testtyp[1], testtyp[2], testtyp[3]);
-  RequetesInit();
-fprintf(stderr, "DEBUG: %d\n", 1);
-  i = Xc_Select_etiquette(5, 1, testeti, 3);
-  i = Xc_Select_nomvar(5, 1, testnom, 2);
-  i = Xc_Select_typvar(5, 1, testtyp, 4);
-  i = Xc_Select_ip1(5, 1, ip1s_range, 3);
-//  i = Xc_Select_ip1(1, 1, ip1s_i, 4);
-  i = Xc_Select_ip2(5, 1, ip2s, 3);
-  i = Xc_Select_date(5, 1, dates_range4, 5);
-
-  i = Xc_Select_etiquette(2, 1, testeti, 3);
-  i = Xc_Select_nomvar(2, 1, testnom, 2);
-  i = Xc_Select_typvar(2, 1, testtyp, 4);
-  i = Xc_Select_ip1(2, 1, ip1s_range, 3);
-//  i = Xc_Select_ip1(2, 1, ip1s_i, 4);
-  i = Xc_Select_ip2(2, 1, ip2s, 3);
-  i = Xc_Select_date(2, 1, dates_range1, 5);
-
-  i = Xc_Select_ip1(3, 1, ip1s_range2, 2);
-  i = Xc_Select_ip3(3, 1, ip3s, 3);
-  i = Xc_Select_ip2(3, 1, ip1s_range3, 2);
-  i = Xc_Select_date(3, 1, dates_range2, 2);
-
-  i = Xc_Select_ip1(4, -1, ip1s_range3, 2);
-  i = Xc_Select_ip2(4, -1, ip1s_range2, 2);
-  i = Xc_Select_date(4, -1, dates_range3, 2);
-  i = C_select_groupset(2, 5);
-  if(argc > 1)
-    WriteRequestTable(atoi(argv[1]), NULL);
-  else
-    WriteRequestTable(0, NULL);
-
-//i=C_fstmatch_parm(handle,  datevalid, ni, nj, nk,       ip1,       ip2,       ip3, typvar, nomvar,      etiket, grtyp, ig1, ig2, ig3, ig4)
-  i=C_fstmatch_parm(-1    ,  313280000, 50, 51, 52,       500,        12,         0,   "P",  "TT",  "R2428V4N", "X"  ,  0,  0,  0,  0);
-  fprintf(stderr, "match result = %d \n", i);
-  i=C_fstmatch_parm(-1    ,  313280000, 50, 51, 52,  41394464,        12,         0,   "P",  "TT",  "R2428V4N", "X"  ,  0,  0,  0,  0);
-  fprintf(stderr, "match result = %d \n", i);
-  i=C_fstmatch_parm(-1    ,  313290800, 50, 51, 52,       750,       750,     77777,   "P",  "TT",  "R2428V4N", "X"  ,  0,  0,  0,  0);
-  fprintf(stderr, "match result = %d \n", i);
-  if(argc>narg){
-    WriteRequestTable(0, argv[narg]);
-    RequetesInit();
-    ReadRequestTable(argv[narg]);
-    fprintf(stdout, "=========== Reading Back table===========\n");
-    WriteRequestTable(1, NULL);
-  }
-  narg++ ;
-  fprintf(stdout, "\n=========================================\n\n");
-
-  RequetesInit();
-  i = Xc_Select_ip1(1, 1, ip1s_i, 4);
-//  i = Xc_Select_suppl(1, 1, -1, -1, -1, -1, -1, -1, -1, 'Z');
-  i = Xc_Select_date(1, 1, dates_range, 3);
-  i = C_select_groupset(0, 1);
-  if(argc > 1)
-    WriteRequestTable(atoi(argv[1]), NULL);
-  else
-    WriteRequestTable(0, NULL);
-  if(argc>narg){
-    WriteRequestTable(0, argv[narg]);
-    RequetesInit();
-    ReadRequestTable(argv[narg]);
-    fprintf(stdout, "=========== Reading Back table===========\n");
-    WriteRequestTable(1, NULL);
-  }
-  narg++ ;
-//  DumpRequestTable(0, NULL);
-//  i = Xc_Select_ip1(0, 1, ip1s_r, 3);
-/*  i = Xc_Select_ip1(1, 1, ip1s_range, -2);*/
-//  i = Xc_Select_ip1(1, 1, ip1s_r_range, -2);
-//  heures=12.0;
-//  i = Xc_Select_date(1, 1, dates_range, -2);
-/*  heures=0.0;
-  i = Xc_Select_date(1, 1, dates_range, -2, heures);*/
- /* j = C_fstmatch_req(1, *handle);*/
-//  j = C_fstmatch_req(*handle);
-
-}
-#endif
-

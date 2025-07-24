@@ -12,7 +12,7 @@ ec_parse_manifest()
 # AVOID GIT TAG ERRORS .. this information gets compiled into the code for
 #   rpncomm and results in build failures if the _latest_ tag doesn't match
 #   a prescribed format..
-set(VERSION "0.0")
+set(VERSION "4.6.3")
 set(STATE "")
 
 project(${NAME} VERSION ${VERSION} DESCRIPTION "${DESCRIPTION}" LANGUAGES C Fortran)
@@ -29,15 +29,9 @@ if (RPN_SERIAL)
    set(RPN_SERIAL FALSE)
 endif()
 
-enable_language(Fortran)
-enable_language(C)
 include(ec_compiler_presets)
 
-find_package(MPI)
-if (MPI_FOUND)
-   set(CMAKE_Fortran_COMPILER ${MPI_Fortran_COMPILER})
-   set(CMAKE_C_COMPILER ${MPI_C_COMPILER})
-endif()
+find_package(MPI REQUIRED)
 
 # Find out MPI version (to use in rpncomm version)
 if (NOT RPN_SERIAL)
@@ -51,6 +45,11 @@ if (NOT RPN_SERIAL)
        OUTPUT_STRIP_TRAILING_WHITESPACE)
      set(MPI_LIBRARY_VERSION "_${MPI_LIBRARY_VERSION}")
    endif()
+endif()
+
+if (EC_INIT_DONE LESS 2)
+   include(CTest)
+   add_custom_target(check COMMAND CTEST_OUTPUT_ON_FAILURE=TRUE ${CMAKE_CTEST_COMMAND})
 endif()
 
 add_subdirectory(src)

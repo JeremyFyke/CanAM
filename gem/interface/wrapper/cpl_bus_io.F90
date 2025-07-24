@@ -22,7 +22,7 @@
 ! Local variables
 !
   real, dimension(:, :, :), pointer :: field
-  real, dimension(:, :),    pointer :: field2
+  real, dimension(:, :),    pointer, contiguous :: field2
   real, dimension(l_minx:l_minx + lni - 1, l_miny:l_miny + lnj - 1), target :: var2D
   integer, dimension(1) :: phy_idxvlist  !# List of indices in pvarlist for var matching provided params
   integer :: l_maxx

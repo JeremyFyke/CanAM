@@ -72,7 +72,7 @@ function compile_CanAM(){
     storage_model=${WRK_DIR}/build ; export storage_model=${storage_model}
 
     cd ${CANESM_SRC_ROOT}/CanAM/gem/RPN_GEM
-    source .eccc_setup_intel > $canam_bld_log 2>&1
+    source .eccc_setup_intel_2025.1.0 > $canam_bld_log 2>&1
     if ! grep -qR "gem_DIR" ${WRK_DIR}/sequencer/experiment.cfg
     then
       echo "export gem_DIR=${gem_DIR}"                     >> ${WRK_DIR}/config/canesm.cfg

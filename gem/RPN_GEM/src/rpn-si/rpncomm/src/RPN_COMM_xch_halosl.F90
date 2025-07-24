@@ -21,8 +21,8 @@
       SUBROUTINE RPN_COMM_xch_halosl(g,minx,maxx,miny,maxy,ni,nj,nk,halox,haloy,periodx,periody,gni,npol_row,nimax)
 !     nj, haloy, periody, npol_row : NOT USED
       use rpn_comm
+      use rpn_comm_mpi
       implicit none
-!      include 'mpif.h'
 !     
 !     exchange a halo with neighbours, semi-lagrangian fashion for E-W part of exchange
 !     (really an allgather, G needs to be large enough for the entire E-W dimension)
@@ -42,7 +42,7 @@
 
       integer status(MPI_STATUS_SIZE)
       integer sendtag, recvtag, sendpe, recvpe, sendi, recvi
-      integer procx, ierr, RPN_COMM_limit, offset, temp
+      integer procx, ierr, offset, temp
 
 
       ierr = RPN_COMM_limit(pe_mex,pe_nx,1,gni,gmin,gmax,count,depl)

@@ -372,7 +372,7 @@
      if (phys_options%switch_new_lltrans) then 
 
         ! switch_new_lltrans=.true. anthro sectors
-        pa%eabbrow(il1:il2) = pa%eabcrow(il1:il2) + ( pa%bsffrow(il1:il2) + pa%babbrow(il1:il2) ) * saverad
+        pa%eabbrow(il1:il2) = pa%eabbrow(il1:il2) + ( pa%bsffrow(il1:il2) + pa%babbrow(il1:il2) ) * saverad
         pa%eaborow(il1:il2) = pa%eaborow(il1:il2) + ( pa%osffrow(il1:il2) + pa%oabbrow(il1:il2) ) * saverad
         pa%eab4row(il1:il2) = pa%eab4row(il1:il2) + ( pa%ssffrow(il1:il2) + pa%sabbrow(il1:il2) ) * saverad
 
@@ -381,10 +381,10 @@
            ! fire emissions from CLASSIC
            pa%eabbrow(il1:il2) = pa%eabbrow(il1:il2) + pa%embcrow(il1:il2) * saverad
            pa%eaborow(il1:il2) = pa%eaborow(il1:il2) + pa%emocrow(il1:il2) * saverad
-           pa%eab4row(il1:il2) = pa%eab4row(il1:il2) + pa%ems2row(il1:il2) * saverad
+           pa%eab4row(il1:il2) = pa%eab4row(il1:il2) + pa%emso2row(il1:il2) * saverad
         else 
            ! prescribed fire emissions
-           pa%eabbrow(il1:il2) = pa%eabcrow(il1:il2) + ( pa%bsavrow(il1:il2) + pa%bfirrow(il1:il2) ) * saverad
+           pa%eabbrow(il1:il2) = pa%eabbrow(il1:il2) + ( pa%bsavrow(il1:il2) + pa%bfirrow(il1:il2) ) * saverad
            pa%eaborow(il1:il2) = pa%eaborow(il1:il2) + ( pa%osavrow(il1:il2) + pa%ofirrow(il1:il2) ) * saverad
            pa%eab4row(il1:il2) = pa%eab4row(il1:il2) + ( pa%ssavrow(il1:il2) + pa%sfirrow(il1:il2) ) * saverad
         end if 

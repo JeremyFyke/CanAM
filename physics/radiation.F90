@@ -473,14 +473,12 @@
     f113rox(1:ilg,1:ilev) = rmf113
     f114rox(1:ilg,1:ilev) = rmf114
 
-    if (phys_options%carbon) then
-       if (phys_options%decoupled_rad_co2) then
+    if (phys_options%decoupled_rad_co2) then
 !     for c4mip biogeochemically coupled simulation radiation sees pi co2 of 284.317 ppm
 !     i.e. radiation is decoupled
-           co2rox(il1:il2,1:ilev) = 284.317*1.5188126*1.e-6
-       else
-           co2rox(il1:il2,1:ilev) = xrow(il1:il2,1:ilev,ico2)
-       end if
+       co2rox(il1:il2,1:ilev) = 284.317*1.5188126*1.e-6
+    else
+       co2rox(il1:il2,1:ilev) = xrow(il1:il2,1:ilev,ico2)
     end if
     !
     iactive_rt = 1

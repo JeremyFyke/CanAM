@@ -1377,26 +1377,24 @@ program canam
      kthpal(:) = phys_diag%radforce_trop_idx
   end if
 
-  if (phys_options%carbon) then
-     if (phys_options%specified_anncycle_co2_lowlev) then
+  if (phys_options%specified_anncycle_co2_lowlev) then
 !
 ! * Read in additional data record for "specified_anncycle_co2_lowlev" option.
 ! * This will not be found only if running from a restart file generated before
 ! * the option was added. In that case, rewind the file so that the spectral
 ! * data can be successfully found in the restart subroutine.
 !
-        call getfld2(nusp,gll,nc4to8("DATA"),-1,-1,4,ibuf,ngll,ok)
-        if (.not. ok) then
-          if (mynode==0)  print *, '0NO OFFSET IN RESTART FILE !'
-          offset_co2_mmr_lowlev  = 0.
-          offset_co2_mmr_lowlevp = 0.
-          rewind nusp
-        else
-          offset_co2_mmr_lowlev  = gll(1)
-          offset_co2_mmr_lowlevp = gll(2)
-          if (mynode==0)  print *, '0OFFSET IN RESTART FILE = ', &
-             offset_co2_mmr_lowlev, offset_co2_mmr_lowlevp
-        end if
+     call getfld2(nusp,gll,nc4to8("DATA"),-1,-1,4,ibuf,ngll,ok)
+     if (.not. ok) then
+       if (mynode==0)  print *, '0NO OFFSET IN RESTART FILE !'
+       offset_co2_mmr_lowlev  = 0.
+       offset_co2_mmr_lowlevp = 0.
+       rewind nusp
+     else
+       offset_co2_mmr_lowlev  = gll(1)
+       offset_co2_mmr_lowlevp = gll(2)
+       if (mynode==0)  print *, '0OFFSET IN RESTART FILE = ', &
+          offset_co2_mmr_lowlev, offset_co2_mmr_lowlevp
      end if
   end if
   !     * abort if read-in values of lonsl and nlat (in common block "SIZES")
@@ -1736,9 +1734,7 @@ program canam
       call undotf1(trac, tracm, fx, la*ilev*ntrspec)
     end if
 
-    if (phys_options%carbon) then
-       co2_xsfxcorr = xsfxcorr(ico2)
-    end if
+    co2_xsfxcorr = xsfxcorr(ico2)
 
   end if  ! end conditional on kstart<=0
 
@@ -2898,18 +2894,16 @@ program canam
       end if
       co2_xsfxcorr = xsfxcorr(ico2)
      
-      if (phys_options%carbon) then
-         if (.not. phys_options%specified_co2) then
-            if (.not. phys_options%specified_anncycle_co2_lowlev) then
-               if (mynode == 0 .and. mod(kount,isbeg) == 0) then
-                 write(6,*)'XTVIT0=',xtvit0(ico2)
-                 write(6,*)'XTVIT =',xtvit(ico2)
-                 write(6,*)'XSFXT =',xsfxt (ico2)
-                 write(6,*)'XSFXTacc=',xsfxtc(ico2)
-                 write(6,*)'XTVITdif=',xtvit(ico2)-xtvit0(ico2)
-                 write(6,*)'XSFXTscl=',xsfxtc(ico2)*delt
-                 write(6,*)'XSFXCORR=',xsfxcorr(ico2)
-               end if
+      if (.not. phys_options%specified_co2) then
+         if (.not. phys_options%specified_anncycle_co2_lowlev) then
+            if (mynode == 0 .and. mod(kount,isbeg) == 0) then
+              write(6,*)'XTVIT0=',xtvit0(ico2)
+              write(6,*)'XTVIT =',xtvit(ico2)
+              write(6,*)'XSFXT =',xsfxt (ico2)
+              write(6,*)'XSFXTacc=',xsfxtc(ico2)
+              write(6,*)'XTVITdif=',xtvit(ico2)-xtvit0(ico2)
+              write(6,*)'XSFXTscl=',xsfxtc(ico2)*delt
+              write(6,*)'XSFXCORR=',xsfxcorr(ico2)
             end if
          end if
       end if
@@ -2961,28 +2955,26 @@ program canam
                    la, ilev, levspec, dt, itrspec, ntrspec, &
                    pt, ct, tt, est, tract)
   
-      if (phys_options%carbon) then
-         if (phys_options%specified_anncycle_co2_lowlev) then
+      if (phys_options%specified_anncycle_co2_lowlev) then
   !
-  !       * calculate global mean of lowest-level co2 after
-  !       * application of physics tendencies.
-  !       * note !! "TXLCO2" MUST BE COMMUNICATED VIA MPI TO
-  !       *        other nodes !! !! ! !!
+  !    * calculate global mean of lowest-level co2 after
+  !    * application of physics tendencies.
+  !    * note !! "TXLCO2" MUST BE COMMUNICATED VIA MPI TO
+  !    *        other nodes !! !! ! !!
   !
-            if (mynode==0) then
-              do na=1,ntrspec
-                n=indxa(na)
-                if (n==ico2) then
-                  mnk    = (ilev-1)*la+1
-                  txlco2 = real(trac(mnk,na))/sqrt(2.)
-                end if
-              end do
-            end if
+         if (mynode==0) then
+           do na=1,ntrspec
+             n=indxa(na)
+             if (n==ico2) then
+               mnk    = (ilev-1)*la+1
+               txlco2 = real(trac(mnk,na))/sqrt(2.)
+             end if
+           end do
+         end if
   !
-            if (nnode  > 1) then
-              call mpi_bcast(txlco2, 1_4, my_real_type, 0_4, &
-                        agcm_commwrld, ierr)
-            end if
+         if (nnode  > 1) then
+           call mpi_bcast(txlco2, 1_4, my_real_type, 0_4, &
+                     agcm_commwrld, ierr)
          end if
       end if
   
@@ -3141,12 +3133,7 @@ program canam
          !       * use gll temporary workspace.
          !
          call setlab(ibuf,nc4to8("GRID"),kount,nc4to8("XXXX"),0,1,1,10,1)
-         if (.not. phys_options%carbon) then
-            ibuf(3)=nc4to8(" CO2")
-            gll(1)=co2_ppm
-            call putfld2(nupr,gll,ibuf,ngll)
-         end if
-            !
+         !
          ibuf(3)=nc4to8(" CH4")
          gll(1)=ch4_ppm
          call putfld2(nupr,gll,ibuf,ngll)
@@ -3191,19 +3178,17 @@ program canam
           wc_saveacc = wc_saveacc + (w2_saveacc - w1_saveacc)
       end if
   
-      if (phys_options%carbon) then
-         if (phys_options%specified_anncycle_co2_lowlev) then
+      if (phys_options%specified_anncycle_co2_lowlev) then
   !
-  !     * calculate correction to lowest level co2 based on
-  !     * global mean (from spectral (0,0) coefficient, relative
-  !     * to specified lowest level input (both having been
-  !     * accumulated over coupling frequency).
-  !     * first store previous timestep value into "__P" variable.
-  !     * (this will be used in the next timestep).
+  !   * calculate correction to lowest level co2 based on
+  !   * global mean (from spectral (0,0) coefficient, relative
+  !   * to specified lowest level input (both having been
+  !   * accumulated over coupling frequency).
+  !   * first store previous timestep value into "__P" variable.
+  !   * (this will be used in the next timestep).
   !
-            offset_co2_mmr_lowlevp = offset_co2_mmr_lowlev
-            offset_co2_mmr_lowlev  = co2_mmr_lowlev - txlco2
-         end if
+         offset_co2_mmr_lowlevp = offset_co2_mmr_lowlev
+         offset_co2_mmr_lowlev  = co2_mmr_lowlev - txlco2
       end if
   !=================================================
   ! The end of a coupling cycle

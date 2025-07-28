@@ -123,16 +123,12 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   real :: x
   real :: y
   real :: zavo
-  real :: zdms
   real :: ze1h
   real :: ze1k
   real :: ze2h
   real :: ze2k
-  real :: ze3h
-  real :: ze3k
-  real :: ze4h
-  real :: ze4k
   real :: zexp
+  real :: zfac1
   real :: zf_h2o2
   real :: zh
   real :: zhil
@@ -163,7 +159,6 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   real :: zrgas
   real :: zrk
   real :: zrke
-  real :: zso2
   real :: ztk1
   real :: ztk2
   real :: ztk23b
@@ -172,7 +167,6 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   real :: zx
   real :: zxtp1dms
   real :: zxtp1so2
-  real :: mr2flux
   !
   !     * internal work arrays:
   !
@@ -200,18 +194,11 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   real  ,  dimension(ilg,ilev)  :: zdep3d
   real  ,  dimension(ilg,ilev)  :: pdclr
   real  ,  dimension(ilg,ilev)  :: pdcld
-  real  ,  dimension(ilg)  :: zdt
-  real  ,  dimension(ilg)  :: ze3
-  real  ,  dimension(ilg)  :: zfac1
-  real  ,  dimension(ilg)  :: zf_o3
+  real  ,  dimension(ilg,ilev)  :: zdmsd
+  real  ,  dimension(ilg,ilev)  :: zdmsn
+  real  ,  dimension(ilg,ilev)  :: zso2
   real  ,  dimension(ilg)  :: zf_so2
-  real  ,  dimension(ilg)  :: zh2o2m
-  real  ,  dimension(ilg)  :: zso2m
-  real  ,  dimension(ilg)  :: zso4m
-  real  ,  dimension(ilg)  :: zsumh2o2
-  real  ,  dimension(ilg)  :: zsumo3
   real  ,  dimension(ilg)  :: zxtp1
-  real  ,  dimension(ilg)  :: zza
   !
   real :: qmr
   real :: rgasa
@@ -296,10 +283,6 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   ze1h = 2300.
   ze2k = 1.23
   ze2h = 3020.
-  ze3k = 1.2e-02
-  ze3h = 2010.
-  ze4k = 6.6e-08
-  ze4h = 1510.
   zq298 = 1./298.
   zrgas = 8.2e-02
   !
@@ -316,7 +299,7 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
                      * (1. + (rgasv/rgas - 1.) * qv(il,jk)))
       zrhxtoc(il,jk) = xtoc(zrho0(il,jk),zmolgs)
       zrhctox(il,jk) = ctox(zrho0(il,jk),zmolgs)
-      zmtof(il,jk) = pcons2 * dshj(il,jk) * pressg(il)
+      zmtof(il,jk) = pcons2 * dshj(il,jk) * pressg(il) ! unit conversion mixing ratio to flux
     end do
   end do ! loop 100
   !
@@ -378,8 +361,8 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   jt = iso4
   do jk = 1,ilev
     do il = il1,il2
-      xclr(il,jk,jt) = max(xrow(il,jk,jt),zero) &
-                       /(zclf(il,jk) * (sfrc(il,jk,jt) - 1.) + 1.)
+      xclr(il,jk,jt) = max(xrow(il,jk,jt), zero) / &
+                          (zclf(il,jk) * (sfrc(il,jk,jt) - 1.) + 1.)
       zso4(il,jk) = sfrc(il,jk,jt) * xclr(il,jk,jt)
       xcld(il,jk,jt) = zso4(il,jk)
       zso4(il,jk) = max(zero,zso4(il,jk))
@@ -422,8 +405,7 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   !
   do jk = 1,ilev
     do il = il1,il2
-      zxtp10(il,jk) = xrow(il,jk,jt) &
-                      /(zclf(il,jk) * (sfrc(il,jk,jt) - 1.) + 1.)
+      zxtp10(il,jk) = xrow(il,jk,jt) / (zclf(il,jk) * (sfrc(il,jk,jt) - 1.) + 1.)
       zxtp1c(il,jk) = sfrc(il,jk,jt) * zxtp10(il,jk)
       xcld(il,jk,jt) = zxtp1c(il,jk)
       xclr(il,jk,jt) = zxtp10(il,jk)
@@ -490,8 +472,7 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
         do jk = 1,ilev
           do il = il1,il2
             zxtp1c(il,jk) = zso4(il,jk)
-            zxtp10(il,jk) = xrow(il,jk,jt) &
-                            /(zclf(il,jk) * (sfrc(il,jk,jt) - 1.) + 1.)
+            zxtp10(il,jk) = xrow(il,jk,jt) / (zclf(il,jk) * (sfrc(il,jk,jt) - 1.) + 1.)
             xcld(il,jk,jt) = zso4(il,jk)
             xclr(il,jk,jt) = zxtp10(il,jk)
             zdep3d(il,jk) = 0.
@@ -500,8 +481,7 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
       else
         do jk = 1,ilev
           do il = il1,il2
-            zxtp10(il,jk) = xrow(il,jk,jt) &
-                            /(zclf(il,jk) * (sfrc(il,jk,jt) - 1.) + 1.)
+            zxtp10(il,jk) = xrow(il,jk,jt) / (zclf(il,jk) * (sfrc(il,jk,jt) - 1.) + 1.)
             zxtp1c(il,jk) = sfrc(il,jk,jt) * zxtp10(il,jk)
             xcld(il,jk,jt) = zxtp1c(il,jk)
             xclr(il,jk,jt) = zxtp10(il,jk)
@@ -560,9 +540,9 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
 
       do jk = 1, ilev
         do il = il1, il2
-          zxtp10(il,jk) = xrow(il,jk,jt) /    &
-                        (zclf(il,jk)*(sfrc(il,jk,jt) - 1.0) + 1.0)
-          zxtp1c(il,jk) = sfrc(il,jk,jt) * zxtp10(il,jk)
+           zxtp10(il,jk) = xrow(il,jk,jt) /    &
+                           (zclf(il,jk)*(sfrc(il,jk,jt) - 1.0) + 1.0)
+           zxtp1c(il,jk) = sfrc(il,jk,jt) * zxtp10(il,jk)
         enddo
       enddo
       xcld(:,:,jt) = zxtp1c(:,:)
@@ -661,46 +641,42 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   !
   ! Oxidation with OH
   !
+  zso2(:,:) = 0.0
+  zdmsd(:,:) = 0.0
+  zdmsn(:,:) = 0.0
+
   jt = iso2
   !   day-time chemistry
   do jk = 1,ilev
     do il = il1,il2
       if (cszrow(il) > 0.) then
         zxtp1so2 = xrow(il,jk,jt) + zxte(il,jk,jt) * ztmst
-        if (zxtp1so2 <= zmin) then
-          zso2 = 0.
-        else
+        if (zxtp1so2 > zmin) then
           ztk2 = zk2 * (th(il,jk)/300.) ** ( - 3.3)
           zm = zrho0(il,jk) * znamair
           zhil = ztk2 * zm/zk2i
           zexp = log10(zhil)
           zexp = 1./(1. + zexp * zexp)
           ztk23b = ztk2 * zm/(1. + zhil) * zk2f ** zexp
-          zso2 = zxtp1so2 * zrhxtoc(il,jk) * zzoh(il,jk) * ztk23b * zdayl(il)
-          zso2 = zso2 * zrhctox(il,jk)
-          zso2 = min(zso2,zxtp1so2 * pqtmst)
-          zxte(il,jk,jt) = zxte(il,jk,jt) - zso2
-          zxte(il,jk,iso4) = zxte(il,jk,iso4) + zso2
+          zso2(il,jk) = zxtp1so2 * zrhxtoc(il,jk) * zzoh(il,jk) * ztk23b * zdayl(il)
+          zso2(il,jk) = zso2(il,jk) * zrhctox(il,jk)
+          zso2(il,jk) = min(zso2(il,jk), zxtp1so2 * pqtmst)
+          zxte(il,jk,jt) = zxte(il,jk,jt) - zso2(il,jk)
+          zxte(il,jk,iso4) = zxte(il,jk,iso4) + zso2(il,jk)
         end if
         !
         zxtp1dms = xrow(il,jk,idms) + zxte(il,jk,idms) * ztmst
-        if (zxtp1dms <= zmin) then
-          zdms = 0.
-        else
+        if (zxtp1dms > zmin) then
           t = th(il,jk)
           ztk1 = (t * exp( - 234./t) + 8.46e-10 * exp(7230./t) + &
                  2.68e-10 * exp(7810./t))/(1.04e+11 * t + 88.1 * exp(7460./t))
-          zdms = zxtp1dms * zrhxtoc(il,jk) * zzoh(il,jk) * ztk1 * zdayl(il)
-          zdms = zdms * zrhctox(il,jk)
-          zdms = min(zdms,zxtp1dms * pqtmst)
-          zxte(il,jk,idms) = zxte(il,jk,idms) - zdms
-          zxte(il,jk,jt) = zxte(il,jk,jt) + zdms
+          zdmsd(il,jk) = zxtp1dms * zrhxtoc(il,jk) * zzoh(il,jk) * ztk1 * zdayl(il)
+          zdmsd(il,jk) = zdmsd(il,jk) * zrhctox(il,jk)
+          zdmsd(il,jk) = min(zdmsd(il,jk), zxtp1dms * pqtmst)
+          zxte(il,jk,idms) = zxte(il,jk,idms) - zdmsd(il,jk)
+          zxte(il,jk,jt) = zxte(il,jk,jt) + zdmsd(il,jk)
         end if
         !
-        if (lsvchem) then
-          dox4row(il) = dox4row(il) + zso2 * dshj(il,jk) * pressg(il) / grav
-          doxdrow(il) = doxdrow(il) + zdms * dshj(il,jk) * pressg(il) / grav
-        end if
       end if
     end do ! loop 410
   end do ! loop 412
@@ -710,22 +686,27 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
     do il = il1,il2
       if (cszrow(il) <= 0.) then
         zxtp1dms = xrow(il,jk,idms) + zxte(il,jk,idms) * ztmst
-        if (zxtp1dms <= zmin) then
-          zdms = 0.
-        else
+        if (zxtp1dms > zmin) then
           ztk3 = zk3 * exp(520./th(il,jk))
-          zdms = zxtp1dms * zrhxtoc(il,jk) * zzno3(il,jk) * ztk3
-          zdms = zdms * zrhctox(il,jk)
-          zdms = min(zdms,zxtp1dms * pqtmst)
-          zxte(il,jk,idms) = zxte(il,jk,idms) - zdms
-          zxte(il,jk,jt) = zxte(il,jk,jt) + zdms
-          if (lsvchem) then
-            noxdrow(il) = noxdrow(il) + zdms * dshj(il,jk) * pressg(il) / grav
-          end if
+          zdmsn(il,jk) = zxtp1dms * zrhxtoc(il,jk) * zzno3(il,jk) * ztk3
+          zdmsn(il,jk) = zdmsn(il,jk) * zrhctox(il,jk)
+          zdmsn(il,jk) = min(zdmsn(il,jk), zxtp1dms * pqtmst)
+          zxte(il,jk,idms) = zxte(il,jk,idms) - zdmsn(il,jk)
+          zxte(il,jk,jt) = zxte(il,jk,jt) + zdmsn(il,jk)
         end if
       end if
     end do ! loop 414
   end do ! loop 416
+  if (lsvchem) then
+     do jk = 1,ilev
+        do il = il1,il2
+          zfac1 = dshj(il,jk) * pressg(il) / grav
+          dox4row(il) = dox4row(il) + zso2(il,jk)  * zfac1
+          doxdrow(il) = doxdrow(il) + zdmsd(il,jk) * zfac1
+          noxdrow(il) = noxdrow(il) + zdmsn(il,jk) * zfac1
+        end do
+     end do
+  end if
   !
 
   ! Calculate deposition flux, and update xrow and src. 
@@ -793,8 +774,6 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   !
   !   - Ruth Digby, Nov 2024
   !
-  
-
   !
   ! Update diagnostic fluxes
   !  - Need to do this before modifying xrow so that we can 
@@ -808,15 +787,14 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
     do jk = 1, ilev
       do il = il1, il2
         atmp3d(il,jk,jt) = 0.0
-        mr2flux = pcons2 * dshj(il,jk) * pressg(il)  ! unit conversion mixing ratio to flux 
         if ((zxte(il,jk,jt) * ztmst) < (-1.*xrow(il,jk,jt))) then ! xrow will be clipped; will wet dep flux?
           if (wetdeptrac(il,jk,jt) > xrow(il,jk,jt)) then  
-            atmp3d(il,jk,jt) = xrow(il,jk,jt) * mr2flux       ! wet dep > current xrow --> clip diagnosed wet dep
+            atmp3d(il,jk,jt) = xrow(il,jk,jt) * zmtof(il,jk)       ! wet dep > current xrow --> clip diagnosed wet dep
           else
-            atmp3d(il,jk,jt) = wetdeptrac(il,jk,jt) * mr2flux ! wet dep < current xrow --> overflow from chem
+            atmp3d(il,jk,jt) = wetdeptrac(il,jk,jt) * zmtof(il,jk) ! wet dep < current xrow --> overflow from chem
           end if
         else   ! neither xrow nor wet dep flux need clipping
-          atmp3d(il,jk,jt) = wetdeptrac(il,jk,jt) * mr2flux 
+          atmp3d(il,jk,jt) = wetdeptrac(il,jk,jt) * zmtof(il,jk)
         end if
       end do  ! end do il = il1, il2
     end do  ! end do jk = 1, ilev
@@ -852,9 +830,9 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
       do il = il1, il2
          xrow(il,jk,jt) = xrow(il,jk,jt) + zxte(il,jk,jt)*ztmst
          xrow(il,jk,jt) = max(xrow(il,jk,jt),zero)
-       end do  ! end do il = il1, il2
-     end do  ! end do jk = 1, ilev
-   end do  ! end do jt = 1, ntrac
+      end do  ! end do il = il1, il2
+    end do  ! end do jk = 1, ilev
+  end do  ! end do jt = 1, ntrac
   !
   !  Update the cloudy to clear sky ratio src
   !
@@ -879,9 +857,7 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
     end if
   end do  ! end do jt = 1, ntrac
 
-  
   ! additional src calculations for gas chem only
-  
   if (switch_gas_chem) then
     ! Calculate SFRC for gas-phase species that wet deposit 
     ! because these species have ITRWET=0

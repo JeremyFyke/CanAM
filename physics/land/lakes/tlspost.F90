@@ -5,9 +5,8 @@
 !
 subroutine tlspost(gsnow,tsnow,wsnow,rhosno,qmelts,gzero,tsnbot, &
                    htcs,hmfn,qfn,evaps,rpcn,trpcn,spcn,tspcn, &
-                   gconsts,gcoeffs,t0,zsnow,tcsnow,hcpsno,qtrans, &
-                   rpcp,trpcp,spcp,tspcp,tzeros,rhosni, &
-                   fls,ilg,il1,il2,jl)
+                   t0,zsnow,tcsnow,hcpsno,rpcp,trpcp,spcp,tspcp, &
+                   tzeros,rhosni,fls,ilg,il1,il2,jl)
   !
   !     * jan 30/18 - m.lazare.   last element in call, "N", removed
   !     *                         because not in call statement from
@@ -56,9 +55,6 @@ subroutine tlspost(gsnow,tsnow,wsnow,rhosno,qmelts,gzero,tsnbot, &
   real, intent(in), dimension(ilg) :: zsnow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: tcsnow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: hcpsno !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: qtrans !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: gconsts !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: gcoeffs !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: rpcp !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: trpcp !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: spcp !< Variable description\f$[units]\f$
@@ -91,6 +87,7 @@ subroutine tlspost(gsnow,tsnow,wsnow,rhosno,qmelts,gzero,tsnbot, &
   real :: hadd
   real :: hconv
   real :: wfrez
+  real, parameter :: tsnow_limit = 70.0
   !-----------------------------------------------------------------------
   !
   do i = il1,il2
@@ -124,19 +121,17 @@ subroutine tlspost(gsnow,tsnow,wsnow,rhosno,qmelts,gzero,tsnbot, &
       hconv = clhmlt * wsnow(i)
       if (hadd <= hconv) then
         wfrez = hadd/clhmlt
-        hadd = 0.0
         wsnow(i) = max(0.0,wsnow(i) - wfrez)
         tsnow(i) = 0.0
         rhosno(i) = rhosno(i) + wfrez/zsnow(i)
         hcpsno(i) = hcpice * rhosno(i)/rhoice + hcpw * wsnow(i)/ &
                     (rhow * zsnow(i))
       else
-        hadd = hadd - hconv
         wfrez = wsnow(i)
         wsnow(i) = 0.0
         rhosno(i) = rhosno(i) + wfrez/zsnow(i)
         hcpsno(i) = hcpice * rhosno(i)/rhoice
-        tsnow(i) = - hadd/(hcpsno(i) * zsnow(i))
+        tsnow(i) = - min(tsnow_limit, (hadd - hconv)/(hcpsno(i) * zsnow(i)))
       end if
       hmfn(i) = hmfn(i) - fls(i) * clhmlt * wfrez/delt
       htcs(i) = htcs(i) - fls(i) * clhmlt * wfrez/delt

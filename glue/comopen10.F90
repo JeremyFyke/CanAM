@@ -394,14 +394,12 @@
       open(nurt, file='TARGET', form='UNFORMATTED')
    end if
 
-   if (phys_options%carbon) then
-      if (.not. phys_options%specified_co2) then
+   if (.not. phys_options%specified_co2) then
 !
 !     * open the file containing surface anthropogenic emissions values
 !
-         nuem=newunit(80)
-         open(nuem, file='EMCO2S', form='UNFORMATTED')
-      end if
+      nuem=newunit(80)
+      open(nuem, file='EMCO2S', form='UNFORMATTED')
    end if
 
    if (interp_ghgts) then

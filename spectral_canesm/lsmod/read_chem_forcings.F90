@@ -49,16 +49,14 @@
      call getmdayt(mdayt, mdayt1, iday, mon, mon1)
   end if
 
-  if (phys_options%carbon) then
-     if (.not. phys_options%specified_co2) then
-      !
-      !     * get monthly co2 surface emission values.
-      !
-        if (mynode==0) print *, '0before getco2e: iday, mdayt, irefyre, irefmne = ', &
-                              iday, mdayt, irefyre, irefmne
-        call getco2e(eco2pak, eco2pal, lon1, nlat, &
-                     irefyre, irefmne, iday, kount, ijpak, nuem)
-     end if
+  if (.not. phys_options%specified_co2) then
+   !
+   !     * get monthly co2 surface emission values.
+   !
+     if (mynode==0) print *, '0before getco2e: iday, mdayt, irefyre, irefmne = ', &
+                           iday, mdayt, irefyre, irefmne
+     call getco2e(eco2pak, eco2pal, lon1, nlat, &
+                  irefyre, irefmne, iday, kount, ijpak, nuem)
   end if
   !
   if (phys_options%explvol) then

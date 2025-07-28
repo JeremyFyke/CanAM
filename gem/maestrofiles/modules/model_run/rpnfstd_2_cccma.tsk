@@ -105,14 +105,6 @@ function split_ccc_field {
      fi
   done
 
-  ### Insert appropriate levels for COSP variables
-  for var in CLPP CLPM CLCP CLCM CIPP CIPM; do
-     if [[ -f $var ]]; then
-        mv ${var} ${var}.lev
-        cosplev ${var}.lev ${var}
-        rm -f ${var}.lev
-     fi
-  done
 }
 
 workdir=$(pwd)

@@ -142,15 +142,6 @@ function split_ccc_field {
 
   rm -f TRACERS_INFO
 
-  ### Insert appropriate vertical levels for COSP variables
-  for var in CLPP CLPM CLCP CLCM CIPP CIPM; do
-     if [[ -f $var ]]; then
-        mv ${var} ${var}.lev
-        cosplev ${var}.lev ${var}
-        rm -f ${var}.lev
-     fi
-  done
-
 }
 
 workdir=$(pwd)

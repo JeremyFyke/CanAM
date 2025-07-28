@@ -1034,40 +1034,9 @@
         call putgg(dd4pak, lon1, ilat, khem, npgg, k, nupr, nc4to8(" DD4"), 1)
         call putgg(dox4pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("DOX4"), 1)
         call putgg(doxdpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("DOXD"), 1)
-        !  emission sectors used with both old and new lltrans: 
-        call putgg(eaibpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EAIB"), 1)
-        call putgg(estbpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ESTB"), 1)
-        call putgg(eshbpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ESHB"), 1)
-        call putgg(efibpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EFIB"), 1)
-        call putgg(eaiopak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EAIO"), 1)
-        call putgg(estopak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ESTO"), 1)
-        call putgg(eshopak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ESHO"), 1)
-        call putgg(efiopak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EFIO"), 1)
-        call putgg(eaispak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EAIS"), 1)
-        call putgg(estspak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ESTS"), 1)
-        call putgg(eshspak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ESHS"), 1)
-        call putgg(efispak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EFIS"), 1)
-        !  emission sectors used with new lltrans only
-        if (phys_options%switch_new_lltrans) then
-           call putgg(effbpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EFFB"), 1)
-           call putgg(eabbpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EABB"), 1)
-           call putgg(esabpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ESAB"), 1)
-           call putgg(effopak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EFFO"), 1)
-           call putgg(eabopak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EABO"), 1)
-           call putgg(esaopak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ESAO"), 1)
-           call putgg(effspak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EFFS"), 1)
-           call putgg(eabspak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EABS"), 1)
-           call putgg(esaspak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ESAS"), 1)
-        !  emission sectors used with old lltrans only
-        else
-           call putgg(esfbpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ESFB"), 1)
-           call putgg(ebibpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EBIB"), 1)
-           call putgg(esfopak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ESFO"), 1)
-           call putgg(ebiopak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EBIO"), 1)
-           call putgg(esfspak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ESFS"), 1)
-           call putgg(ebispak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EBIS"), 1)
-        end if
-        !  more xtrachem fields
+        call putgg(eab4pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EAB4"), 1)
+        call putgg(eabbpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EABB"), 1)
+        call putgg(eabopak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EABO"), 1)
         call putgg(edslpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EDSL"), 1)
         call putgg(edsopak, lon1, ilat, khem, npgg, k, nupr, nc4to8("EDSO"), 1)
         call putgg(esvcpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ESVC"), 1)
@@ -1079,41 +1048,9 @@
        call pkzeros2(dd4pak,ijpak,   1)
        call pkzeros2(dox4pak,ijpak,   1)
        call pkzeros2(doxdpak,ijpak,   1)
-       !  emission sectors used with both old and new lltrans: 
-       call pkzeros2(eaibpak,ijpak,   1)
-       call pkzeros2(estbpak,ijpak,   1)
-       call pkzeros2(eshbpak,ijpak,   1)
-       call pkzeros2(efibpak,ijpak,   1)
-       call pkzeros2(eaiopak,ijpak,   1)
-       call pkzeros2(estopak,ijpak,   1)
-       call pkzeros2(eshopak,ijpak,   1)
-       call pkzeros2(efiopak,ijpak,   1)
-       call pkzeros2(eaispak,ijpak,   1)
-       call pkzeros2(estspak,ijpak,   1)
-       call pkzeros2(eshspak,ijpak,   1)
-       call pkzeros2(efispak,ijpak,   1)
-       !  emission sectors used with new lltrans only
-       if (phys_options%switch_new_lltrans) then
-          call pkzeros2(effbpak,ijpak,   1)
-          call pkzeros2(eabbpak,ijpak,   1)
-          call pkzeros2(esabpak,ijpak,   1)
-          call pkzeros2(effopak,ijpak,   1)
-          call pkzeros2(eabopak,ijpak,   1)
-          call pkzeros2(esaopak,ijpak,   1)
-          call pkzeros2(effspak,ijpak,   1)
-          call pkzeros2(eabspak,ijpak,   1)
-          call pkzeros2(esaspak,ijpak,   1)
-       !  emission sectors used with old lltrans only
-       else
-          call pkzeros2(esfbpak,ijpak,   1)
-          call pkzeros2(ebibpak,ijpak,   1)
-          call pkzeros2(esfopak,ijpak,   1)
-          call pkzeros2(ebiopak,ijpak,   1)
-          call pkzeros2(esfspak,ijpak,   1)
-          call pkzeros2(ebispak,ijpak,   1)
-       end if
-       !  more xtrachem fields 
-
+       call pkzeros2(eab4pak,ijpak,   1)
+       call pkzeros2(eabbpak,ijpak,   1)
+       call pkzeros2(eabopak,ijpak,   1)
        call pkzeros2(edslpak,ijpak,   1)
        call pkzeros2(edsopak,ijpak,   1)
        call pkzeros2(esvcpak,ijpak,   1)

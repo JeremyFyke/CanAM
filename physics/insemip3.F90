@@ -366,53 +366,52 @@
   xrow(il1:il2,1:ilev,:) = xrow(il1:il2,1:ilev,:) + xemis(il1:il2,1:ilev,:)
   pa%xsfxrow(il1:il2,:)  = pa%xsfxrow(il1:il2,:) + xemis(il1:il2,ilev,:)
 !
-!     * diagnose emissions (the e* emissions are the ones that get output) 
+!     * diagnose total emissions
+!      The sectors used depend on switch_new_lltrans and whether
+!      biomass burning is prescribed or prognistic 
+!      (see xttemi{2/p} for details).
 !
   if (phys_diag%xtrachem .and. phys_options%emists) then
 
-     ! used in both old and new lltrans: 
-     !  - AIR --> eai{b,o,s}
-     pa%eaibrow(il1:il2)=pa%eaibrow(il1:il2)+pa%bairrow(il1:il2)*saverad
-     pa%eaiorow(il1:il2)=pa%eaiorow(il1:il2)+pa%oairrow(il1:il2)*saverad
-     pa%eaisrow(il1:il2)=pa%eaisrow(il1:il2)+pa%sairrow(il1:il2)*saverad
-     !  - STK --> est{b,o,s}
-     pa%estbrow(il1:il2)=pa%estbrow(il1:il2)+pa%bstkrow(il1:il2)*saverad
-     pa%estorow(il1:il2)=pa%estorow(il1:il2)+pa%ostkrow(il1:il2)*saverad
-     pa%estsrow(il1:il2)=pa%estsrow(il1:il2)+pa%sstkrow(il1:il2)*saverad
-     !  - SHI --> esh{b,o,s}
-     pa%eshbrow(il1:il2)=pa%eshbrow(il1:il2)+pa%bshirow(il1:il2)*saverad
-     pa%eshorow(il1:il2)=pa%eshorow(il1:il2)+pa%oshirow(il1:il2)*saverad
-     pa%eshsrow(il1:il2)=pa%eshsrow(il1:il2)+pa%sshirow(il1:il2)*saverad
-     !  - FIR --> efi{b,o,s}
-     pa%efibrow(il1:il2)=pa%efibrow(il1:il2)+pa%bfirrow(il1:il2)*saverad
-     pa%efiorow(il1:il2)=pa%efiorow(il1:il2)+pa%ofirrow(il1:il2)*saverad
-     pa%efisrow(il1:il2)=pa%efisrow(il1:il2)+pa%sfirrow(il1:il2)*saverad
+     ! first add up anthro sectors used in both old and new lltrans 
+     pa%eabbrow(il1:il2) = pa%eabbrow(il1:il2) + &
+                           ( pa%bairrow(il1:il2) + pa%bstkrow(il1:il2) &
+                           + pa%bshirow(il1:il2) ) * saverad 
+
+     pa%eaborow(il1:il2) = pa%eaborow(il1:il2) + &
+                           ( pa%oairrow(il1:il2) + pa%ostkrow(il1:il2) &
+                           + pa%oshirow(il1:il2) ) * saverad 
+
+     pa%eab4row(il1:il2) = pa%eab4row(il1:il2) + &
+                           ( pa%sairrow(il1:il2) + pa%sstkrow(il1:il2) &
+                           + pa%sshirow(il1:il2) ) * saverad 
      
-     ! used in new lltrans only: 
+     ! then add the remaining emissions depending on experiment configuration
      if (phys_options%switch_new_lltrans) then 
-       !  - SFF --> eff{b,o,s}
-       pa%effbrow(il1:il2)=pa%effbrow(il1:il2)+pa%bsffrow(il1:il2)*saverad
-       pa%efforow(il1:il2)=pa%efforow(il1:il2)+pa%osffrow(il1:il2)*saverad
-       pa%effsrow(il1:il2)=pa%effsrow(il1:il2)+pa%ssffrow(il1:il2)*saverad
-       !  - ABB --> eab{b,o,s}
-       pa%eabbrow(il1:il2)=pa%eabbrow(il1:il2)+pa%babbrow(il1:il2)*saverad
-       pa%eaborow(il1:il2)=pa%eaborow(il1:il2)+pa%oabbrow(il1:il2)*saverad
-       pa%eabsrow(il1:il2)=pa%eabsrow(il1:il2)+pa%sabbrow(il1:il2)*saverad
-       !  - SAV --> esa{b,o,s}
-       pa%esabrow(il1:il2)=pa%esabrow(il1:il2)+pa%bsavrow(il1:il2)*saverad
-       pa%esaorow(il1:il2)=pa%esaorow(il1:il2)+pa%osavrow(il1:il2)*saverad
-       pa%esasrow(il1:il2)=pa%esasrow(il1:il2)+pa%ssavrow(il1:il2)*saverad
-     
-     ! used in old lltrans only: 
+
+        ! switch_new_lltrans=.true. anthro sectors
+        pa%eabbrow(il1:il2) = pa%eabcrow(il1:il2) + ( pa%bsffrow(il1:il2) + pa%babbrow(il1:il2) ) * saverad
+        pa%eaborow(il1:il2) = pa%eaborow(il1:il2) + ( pa%osffrow(il1:il2) + pa%oabbrow(il1:il2) ) * saverad
+        pa%eab4row(il1:il2) = pa%eab4row(il1:il2) + ( pa%ssffrow(il1:il2) + pa%sabbrow(il1:il2) ) * saverad
+
+        ! switch_new_lltrans=.true. biomass burning sectors
+        if (phys_options%ctem_fire) then
+           ! fire emissions from CLASSIC
+           pa%eabbrow(il1:il2) = pa%eabbrow(il1:il2) + pa%embcrow(il1:il2) * saverad
+           pa%eaborow(il1:il2) = pa%eaborow(il1:il2) + pa%emocrow(il1:il2) * saverad
+           pa%eab4row(il1:il2) = pa%eab4row(il1:il2) + pa%ems2row(il1:il2) * saverad
+        else 
+           ! prescribed fire emissions
+           pa%eabbrow(il1:il2) = pa%eabcrow(il1:il2) + ( pa%bsavrow(il1:il2) + pa%bfirrow(il1:il2) ) * saverad
+           pa%eaborow(il1:il2) = pa%eaborow(il1:il2) + ( pa%osavrow(il1:il2) + pa%ofirrow(il1:il2) ) * saverad
+           pa%eab4row(il1:il2) = pa%eab4row(il1:il2) + ( pa%ssavrow(il1:il2) + pa%sfirrow(il1:il2) ) * saverad
+        end if 
+
      else
-       !  - SFC --> esf{b,o,s}
-       pa%esfbrow(il1:il2)=pa%esfbrow(il1:il2)+pa%bsfcrow(il1:il2)*saverad
-       pa%esforow(il1:il2)=pa%esforow(il1:il2)+pa%osfcrow(il1:il2)*saverad
-       pa%esfsrow(il1:il2)=pa%esfsrow(il1:il2)+pa%ssfcrow(il1:il2)*saverad
-       !  - BIO --> ebi{b,o,s}
-       pa%ebibrow(il1:il2)=pa%ebibrow(il1:il2)+pa%bbiorow(il1:il2)*saverad
-       pa%ebiorow(il1:il2)=pa%ebiorow(il1:il2)+pa%obiorow(il1:il2)*saverad
-       pa%ebisrow(il1:il2)=pa%ebisrow(il1:il2)+pa%sbiorow(il1:il2)*saverad
+        ! switch_new_lltrans=.false. mixed anthro and biomass burning sectors
+        pa%eabbrow(il1:il2) = pa%eabbrow(il1:il2) + ( pa%bsfcrow(il1:il2) + pa%bbiorow(il1:il2) ) * saverad
+        pa%eaborow(il1:il2) = pa%eaborow(il1:il2) + ( pa%osfcrow(il1:il2) + pa%obiorow(il1:il2) ) * saverad
+        pa%eab4row(il1:il2) = pa%eab4row(il1:il2) + ( pa%ssfcrow(il1:il2) + pa%sbiorow(il1:il2) ) * saverad
      end if
   end if
 

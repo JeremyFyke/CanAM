@@ -395,40 +395,9 @@
     call pkzeros2(dd4pak,ijpak,   1)
     call pkzeros2(dox4pak,ijpak,   1)
     call pkzeros2(doxdpak,ijpak,   1)
-    !  emission sectors used with both old and new lltrans: 
-    call pkzeros2(eaibpak,ijpak,   1)
-    call pkzeros2(estbpak,ijpak,   1)
-    call pkzeros2(eshbpak,ijpak,   1)
-    call pkzeros2(efibpak,ijpak,   1)
-    call pkzeros2(eaiopak,ijpak,   1)
-    call pkzeros2(estopak,ijpak,   1)
-    call pkzeros2(eshopak,ijpak,   1)
-    call pkzeros2(efiopak,ijpak,   1)
-    call pkzeros2(eaispak,ijpak,   1)
-    call pkzeros2(estspak,ijpak,   1)
-    call pkzeros2(eshspak,ijpak,   1)
-    call pkzeros2(efispak,ijpak,   1)
-    !  emission sectors used with new lltrans only
-    if (phys_options%switch_new_lltrans) then
-       call pkzeros2(effbpak,ijpak,   1)
-       call pkzeros2(eabbpak,ijpak,   1)
-       call pkzeros2(esabpak,ijpak,   1)
-       call pkzeros2(effopak,ijpak,   1)
-       call pkzeros2(eabopak,ijpak,   1)
-       call pkzeros2(esaopak,ijpak,   1)
-       call pkzeros2(effspak,ijpak,   1)
-       call pkzeros2(eabspak,ijpak,   1)
-       call pkzeros2(esaspak,ijpak,   1)
-    !  emission sectors used with old lltrans only
-    else
-       call pkzeros2(esfbpak,ijpak,   1)
-       call pkzeros2(ebibpak,ijpak,   1)
-       call pkzeros2(esfopak,ijpak,   1)
-       call pkzeros2(ebiopak,ijpak,   1)
-       call pkzeros2(esfspak,ijpak,   1)
-       call pkzeros2(ebispak,ijpak,   1)
-    end if
-    !  more xtrachem fields
+    call pkzeros2(eab4pak,ijpak,   1)
+    call pkzeros2(eabbpak,ijpak,   1)
+    call pkzeros2(eabopak,ijpak,   1)
     call pkzeros2(edslpak,ijpak,   1)
     call pkzeros2(edsopak,ijpak,   1)
     call pkzeros2(esvcpak,ijpak,   1)

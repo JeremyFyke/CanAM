@@ -17,9 +17,9 @@ is_defined $job_stop_month      || { >&2 echo "job_stop_month must be defined!";
 is_defined $POSTPROC_CHUNK_SIZE || { >&2 echo "POSTPROC_CHUNK_SIZE must be defined!"; exit 1; }
 is_defined $months              || { >&2 echo "months (model chunk size) must be defined!"; exit 1; }
 is_defined $uxxx                || { >&2 echo "uxxx (model file prefix) must be defined!"; exit 1; }
+is_defined $EXEC_STORAGE_DIR    || { >&2 echo "EXEC_STORAGE_DIR must be defined!"; exit 1; }
 is_on_path access               || { >&2 echo "access must be on your PATH!"; exit 1; }
 is_on_path save                 || { >&2 echo "save must be on your PATH!"; exit 1; }
-is_on_path canam_fst2nc         || { >&2 echo "canam_fst2nc must be on your PATH!"; exit 1; }
 
 #--------------------------------------------------------------------
 # Script start
@@ -31,6 +31,7 @@ numcpus=${OMP_NUM_THREADS:-1}
 
 # "gs" directory output file format; 'ncf'=> netCDF; 'ccc'=> CCCma legacy file format, 'fst'=>RPN FSTD
 output_type="ncf"
+conv_exec=${EXEC_STORAGE_DIR}/canam_fst2nc
 
 num_model_chunks_per_post_proc=$(( POSTPROC_CHUNK_SIZE / months ))
 first_chunk="yes"
@@ -76,7 +77,7 @@ for n in $(seq ${num_model_chunks_per_post_proc}); do
 #    cp ${WRK_DIR}/config/output_settings ./
 
     mkdir -p $workdir/input $workdir/output
-    mv gem_output $workdir/input/model
+    rm -rf $workdir/input/model ; mv gem_output $workdir/input/model
     mv output_settings $workdir/input/
     gem_date_string=$( echo $chunk_start_date | sed "s/-//g" )
     ### Run the ESMF-based regrid program monthly
@@ -84,7 +85,7 @@ for n in $(seq ${num_model_chunks_per_post_proc}); do
 
       mo=$(printf "%02d" ${mm})
       touch error_status_$mo
-      (canam_fst2nc $workdir ${output_type} ${gem_date_string}00 $mo 0 > ${workdir}/monthly_regrid_${mo}_job.log 2>&1) &
+      (${conv_exec} $workdir ${output_type} ${gem_date_string}00 $mo 0 > ${workdir}/monthly_regrid_${mo}_job.log 2>&1) &
       sleep 3
     done
     wait

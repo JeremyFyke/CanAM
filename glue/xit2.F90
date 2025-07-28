@@ -41,9 +41,9 @@ subroutine xit(name,n)
   integer :: lename
   integer, intent(in) :: n
 
-  character*( * ), intent(in) :: name !< Variable description\f$[units]\f$
-  character*80  :: dash !<
-  character*80  :: star !<
+  character(len=*), intent(in) :: name !< Variable description\f$[units]\f$
+  character(len=80)  :: dash !<
+  character(len=80)  :: star !<
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -60,12 +60,12 @@ subroutine xit(name,n)
   !
   !     * common block to hold the number of nodes and communicator.
   !
-  integer*4 :: ierr !<
-  integer*4 :: iou !<
-  integer*4 :: io5 !<
-  integer*4 :: io6 !<
+  integer(kind=4) :: ierr !<
+  integer(kind=4) :: iou !<
+  integer(kind=4) :: io5 !<
+  integer(kind=4) :: io6 !<
 #if defined with_MPI_ || defined with_COUPLED_
-  integer(4) :: n4 !<
+  integer(kind=4) :: n4 !<
 #endif
   !
   data dash(1:40)/'----------------------------------------'/
@@ -96,17 +96,17 @@ subroutine xit(name,n)
       if (iou /= io5 .and. iou /= io6) close (iou)
     end do
   end if
-  call flush(6)
+  flush(6)
   !
   if (n >= 0 .or. n < - 100) then
 
 #if defined with_MPI_ || defined with_COUPLED_
         write(6, *) '0got to before mpi_finalize'
-        call flush(6)
+        flush(6)
         call MPI_Barrier(agcm_commwrld, ierr)
         call mpi_finalize(ierr)
         write(6, *) '0got to after mpi_finalize'
-        call flush(6)
+        flush(6)
 #endif
   else
 #if defined with_MPI_ || defined with_COUPLED_

@@ -151,6 +151,11 @@ subroutine aprep(fc,fg,fcs,fgs,paican,paicns,fsvf,fsvfs, &
   integer, intent(in) :: ipai !<
   integer, intent(in) :: ihgt !<
   !
+  integer, intent(in) :: ictem !<
+  integer, intent(in) :: l2max !<
+  integer, intent(in) :: nol2pfts(ic) !<
+  integer, intent(in) :: ictemmod !<
+  !
   !     * output arrays used else where in class.
   !
   real, intent(inout) :: fc    (ilg) !<
@@ -285,11 +290,6 @@ subroutine aprep(fc,fg,fcs,fgs,paican,paicns,fsvf,fsvfs, &
   real, intent(inout) :: sresid(ilg) !<
   real, intent(inout) :: frtot (ilg) !<
   real, intent(inout) :: frtots(ilg) !<
-  !
-  integer, intent(in) :: ictem !<
-  integer, intent(in) :: l2max !<
-  integer, intent(in) :: nol2pfts(ic) !<
-  integer, intent(in) :: ictemmod !<
   !
   !     * temporary variables.
   !

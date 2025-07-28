@@ -3,13 +3,13 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine xtemiss10(xemis, xrow, esdrow, esdarow, esdcrow, esdxrow, dmskrow,        &
-                     throw, gtrowbs, gtroww, smfrac, bsfrac, pdsfrow,       &
-                     flndrow, fwatrow, fnrol, ustarbs,  zspdso, zspdsbs,    &
-                     dmsorow, edmsrow, edsorow, edslrow, sicnrow, sicn_crt, &
-                     spotrow, st01row, st02row, st03row, st04row, st06row,  &
-                     st13row, st14row, st15row, st16row, st17row, suz0row,  &
-                     ilg, il1, il2, ilev, ntrac, ztmst, pressg, dshj, shj,  &
+subroutine xtemiss10(xemis, xrow, esdrow, esdarow, esdcrow, esdxrow,       &
+                     throw, gtrowbs, gtroww, smfrac, bsfrac, pdsfrow,      &
+                     flndrow, fwatrow, fnrol, ustarbs,  zspdso, zspdsbs,   &
+                     dmsorow, edmsrow, edsorow, edslrow, dmskrow,          &
+                     spotrow, st01row, st02row, st03row, st04row, st06row, &
+                     st13row, st14row, st15row, st16row, st17row, suz0row, &
+                     ilg, il1, il2, ilev, ntrac, fact3d, ph, fluxdist,     &
                      switch_pla, xtradust, xtrachem)
   !
   !     * this routine calculates the oceanic surface dms emission
@@ -17,8 +17,8 @@ subroutine xtemiss10(xemis, xrow, esdrow, esdarow, esdcrow, esdxrow, dmskrow,   
   !     * (accumulation and coarse modes) and the volcanic dry
   !     * dry deposition flux.
   !
-  use phys_consts, only : grav, rgas
-  use duparm
+  use phys_consts,      only: rgas
+  use duparm,           only: nbins
   use tracers_info_mod, only: iso2, idms, issa, issc, idua, iduc
 
   implicit none
@@ -30,16 +30,13 @@ subroutine xtemiss10(xemis, xrow, esdrow, esdarow, esdcrow, esdxrow, dmskrow,   
   logical, intent(in) :: switch_pla !< Switch to use PAM aerosol scheme \f$[unitless]\f$
   logical, intent(in) :: xtradust   !< Switch to save extra aerosol (dust) diagnostics \f$[unitless]\f$
   logical, intent(in) :: xtrachem   !< Switch to save extra chemistry diagnostics \f$[unitless]\f$
-  real, intent(in) :: sicn_crt
-  real, intent(in) :: ztmst
   !
   !     * i/o fields.
   !
   real, intent(in), dimension(ilg) :: gtrowbs !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: ustarbs !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: gtroww !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: pressg !< Variable description\f$[units]\f$
+  !
   real, intent(in), dimension(ilg) :: dmsorow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: edmsrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev,ntrac) :: xemis !< Variable description\f$[units]\f$
@@ -48,18 +45,19 @@ subroutine xtemiss10(xemis, xrow, esdrow, esdarow, esdcrow, esdxrow, dmskrow,   
   real, intent(in), dimension(ilg) :: zspdsbs !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: flndrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: fwatrow !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: sicnrow !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: edsorow !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: edslrow !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: shj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: ph !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: throw !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: fact3d   ! scale factor to convert units
   real, intent(in), dimension(ilg) :: bsfrac !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: smfrac !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: esdrow  !< Diagnostic: total dust emission flux \f$\f$[units]\f$
   real, intent(out), dimension(ilg) :: esdarow !< Diagnostic: fine dust emission flux \f$\f$[units]\f$
   real, intent(out), dimension(ilg) :: esdcrow !< Diagnostic: coarse dust emission flux \f$[units]\f$
   real, intent(out), dimension(ilg) :: esdxrow !< Diagnostic: coarse dust emission flux \f$[units]\f$
-  real, intent(out), dimension(ilg) :: dmskrow !< Diagnostic: dust emission mask [dimensionless]
+  real, intent(out), dimension(ilg) :: dmskrow !< Diagnostic: dust emission mask \f$[dimensionless]\f$
+  real, intent(out), dimension(ilg,nbins) :: fluxdist !< size-resolved dust flux \f$[g/cm2/s]\f$
 !
   real, intent(in), dimension(ilg) :: fnrol !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: suz0row !< Variable description\f$[units]\f$
@@ -76,16 +74,13 @@ subroutine xtemiss10(xemis, xrow, esdrow, esdarow, esdcrow, esdxrow, dmskrow,   
   real, intent(in), dimension(ilg) :: st16row !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: st17row !< Variable description\f$[units]\f$
 
-  real :: afac
   real :: alpha
   real :: amwr
   real :: asq
   real :: assa
   real :: assc
   real :: atune
-  real :: dztr
   real :: edmslnd
-  real :: fact
   real :: xgamma
   integer :: il
   real :: zdmscon
@@ -97,14 +92,6 @@ subroutine xtemiss10(xemis, xrow, esdrow, esdarow, esdcrow, esdxrow, dmskrow,   
   real :: zspdgust
   real :: zsst
   real :: zvdms
-  !
-  real :: ssfrac1 !< Variable description\f$[units]\f$
-  real :: ssfrac2 !< Variable description\f$[units]\f$
-  real :: wlt1 !< Variable description\f$[units]\f$
-  real :: pflx1 !< Variable description\f$[units]\f$
-  real :: pflx2 !< Variable description\f$[units]\f$
-  real :: spedt !< Variable description\f$[units]\f$
-  real :: upliftc !< Variable description\f$[units]\f$
   !
   !==================================================================
   ! physical (adjustable) parameters
@@ -119,8 +106,6 @@ subroutine xtemiss10(xemis, xrow, esdrow, esdarow, esdcrow, esdxrow, dmskrow,   
   real, parameter :: sstmax = 36.
   real, parameter :: sstmin = -1.8
   real, parameter :: opem4 = 0.0001
-  real, parameter :: wlt1min = 0.1
-  real, parameter :: wlt1max = 0.15
   !==================================================================
   !
   !     * internal work fields.
@@ -137,13 +122,22 @@ subroutine xtemiss10(xemis, xrow, esdrow, esdarow, esdcrow, esdxrow, dmskrow,   
   !     * dry sea salt concentration in first model layer (in kg/kg).
   !     * dust source flux calculation.
   !
+  !
+  ! --------------------------------------------------------------
+  !  Calculate emission flux per gridcell in 192 size bins.
+  !  Results are in cgs account for barefrac but not flnd.
+  !
+  call dustflux(fluxdist, dmskrow,                                         &
+                ustarbs, zspdsbs, flndrow, bsfrac, gtrowbs, smfrac, fnrol, &
+                suz0row, spotrow, st01row, st02row, st03row, st04row,      &
+                st06row, st13row, st14row, st15row, st16row, st17row,      &
+                ilg)
+  !
   atune = 1.3
   if (.not. switch_pla) then
     do il = il1,il2
-      if (fwatrow(il) > 0. .and. sicnrow(il) <= sicn_crt) then
-        zrho0 = shj(il,ilev) * pressg(il)/(rgas * throw(il,ilev))
-        dztr = (dshj(il,ilev) * pressg(il))/grav
-        afac = fwatrow(il) * (1. - sicnrow(il))
+      if (fwatrow(il) > 0.) then
+        zrho0 = ph(il,ilev) / (rgas * throw(il,ilev))
         zspdgust = zspdso(il)
         if (zspdgust <= 6. ) then
           assa = (apaa(1) + apba(1) * zspdgust)/zrho0 * 1.e-09
@@ -168,17 +162,14 @@ subroutine xtemiss10(xemis, xrow, esdrow, esdarow, esdcrow, esdxrow, dmskrow,   
           assc = (apac(7) + apbc(7) * zspdgust)/zrho0 * 1.e-09
         end if
         xemis(il,ilev,issa) = xemis(il,ilev,issa) + &
-                              afac * (atune * assa - xrow(il,ilev,issa))
+                              fwatrow(il) * (atune * assa - xrow(il,ilev,issa))
         xemis(il,ilev,issc) = xemis(il,ilev,issc) + &
-                              afac * (atune * assc - xrow(il,ilev,issc))
+                              fwatrow(il) * (atune * assc - xrow(il,ilev,issc))
       end if
     end do ! loop 10
     !    
-    call dustemibulk(xemis, esdrow, esdarow, esdcrow, esdxrow, dmskrow, xtradust, &
-                     ustarbs, zspdsbs, flndrow, bsfrac, gtrowbs, smfrac, fnrol,   &
-                     suz0row, spotrow, st01row, st02row, st03row, st04row,        &
-                     st06row, st13row, st14row, st15row, st16row, st17row,        &
-                     pressg, dshj, ilg, il1, il2, ilev, ntrac, ztmst, idua, iduc)
+    call dustemibulk(xemis, esdrow, esdarow, esdcrow, esdxrow, fluxdist, xtradust, &
+                     flndrow, fact3d, ilg, il1, il2, ilev, ntrac, idua, iduc)
   end if
   !
   !     * calculate dms emissions following liss+merlivat
@@ -189,8 +180,8 @@ subroutine xtemiss10(xemis, xrow, esdrow, esdarow, esdcrow, esdxrow, dmskrow,   
   edslrow = 0.0
   edsorow = 0.0
   do il = il1,il2
-    if (fwatrow(il) > 0. .and. sicnrow(il) <= sicn_crt) then
-      zdmscon = dmsorow(il) * fwatrow(il) * (1. - sicnrow(il))
+    if (fwatrow(il) > 0.) then
+      zdmscon = dmsorow(il) * fwatrow(il)
       zsst = max( sstmin, min(gtroww(il) - 273.15,sstmax) )
       !
       !       * schmidt number according to saltzman et al. (1993).
@@ -219,8 +210,7 @@ subroutine xtemiss10(xemis, xrow, esdrow, esdarow, esdcrow, esdxrow, dmskrow,   
       !
       !       * nanomol/ltr*cm/hour --> kg/m**2/sec
       !
-      xemis(il,ilev,idms) = xemis(il,ilev,idms) + zdmsemiss * &
-                            ztmst * grav/(dshj(il,ilev) * pressg(il))
+      xemis(il,ilev,idms) = xemis(il,ilev,idms) + zdmsemiss * fact3d(il,ilev)
       if (xtrachem) then
         edsorow(il) = zdmsemiss
       end if
@@ -231,9 +221,8 @@ subroutine xtemiss10(xemis, xrow, esdrow, esdarow, esdcrow, esdxrow, dmskrow,   
   !
   do il = il1,il2
     if (flndrow(il) > 0.) then
-      fact = ztmst * grav/(dshj(il,ilev) * pressg(il))
       edmslnd = edmsrow(il) * flndrow(il)
-      xemis(il,ilev,idms) = xemis(il,ilev,idms) + edmslnd * fact
+      xemis(il,ilev,idms) = xemis(il,ilev,idms) + edmslnd * fact3d(il,ilev)
       if (xtrachem) then
         edslrow(il) = edmslnd
       end if

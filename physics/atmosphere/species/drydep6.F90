@@ -3,10 +3,10 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine drydep6(xrow, flndrow, gtrowl, gtrowi, pressg, dshj, throw, &
-                   shj, sicnrow, snorow, zsoi, qrow, hmfnrow,          &
+subroutine drydep6(xrow, flndrow, gtrowl, gtrowi, ph, throw,           &
+                   fact3d, sicnrow, snorow, zsoi, qrow, hmfnrow,       &
                    zfor, depb, dd4, dd6, ddd, dda, ddc, ddb, ddo, dds, &
-                   lsvchem, lpam, ztmst, ilg, il1, il2, ilev, ntrac)
+                   lsvchem, lpam, ilg, il1, il2, ilev, ntrac)
   
   !    This routine calculates the  dry deposition flux.
   !
@@ -16,7 +16,7 @@ subroutine drydep6(xrow, flndrow, gtrowl, gtrowi, pressg, dshj, throw, &
   !    turbulent exchange in the boundary layer is
   !    determined by the emission and the dry deposition flux.
   !
-  use phys_consts, only : grav, rgas, rgasv, t1s
+  use phys_consts, only : rgas, rgasv, t1s
   use tracers_info_mod, only: iso2, iso4, ibco, ibcy, &
                               ioco, iocy, issa, issc, idua, iduc
 
@@ -28,13 +28,11 @@ subroutine drydep6(xrow, flndrow, gtrowl, gtrowi, pressg, dshj, throw, &
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   logical, intent(in) :: lpam  !< Switch to use PAM aerosol scheme \f$[unitless]\f$
   logical, intent(in) :: lsvchem  !< Switch to save extra chemistry diagnostics \f$[unitless]\f$
-  real, intent(in) :: ztmst
 
   real, intent(in), dimension(ilg) :: gtrowl !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: gtrowi !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
-  real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
-  real, intent(in), dimension(ilg,ilev) :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
+  real, intent(in), dimension(ilg,ilev) :: fact3d   ! scale factor to convert units
+  real, intent(in), dimension(ilg,ilev) :: ph     !< Pressure levels\f$[Pa]\f$
   real, intent(in), dimension(ilg,ilev) :: throw   !< Physics internal field for temperature \f$[K]\f$
   real, intent(in), dimension(ilg) :: sicnrow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: snorow !< Variable description\f$[units]\f$
@@ -122,10 +120,10 @@ subroutine drydep6(xrow, flndrow, gtrowl, gtrowi, pressg, dshj, throw, &
   !*      2.    dry deposition.
   !             --- ----------
   do il = il1,il2
-    zrho0 = shj(il,ilev) * pressg(il)/(rgas * throw(il,ilev) &
+    zrho0 = ph(il,ilev) / (rgas * throw(il,ilev) &
             * (1. + (rgasv/rgas - 1.) * qrow(il,ilev)))
     !
-    zzdp = zrho0 * ztmst * grav/(dshj(il,ilev) * pressg(il))
+    zzdp = zrho0 * fact3d(il,ilev)
 
     zmaxvdry = 1./zzdp
     zvdrd1nl = 0.

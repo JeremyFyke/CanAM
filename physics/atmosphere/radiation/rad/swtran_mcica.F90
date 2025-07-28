@@ -115,17 +115,17 @@ subroutine swtran_mcica (refl, tran, itile, &
   real :: umm
   real :: upp
   real, dimension(ilg,2,lev) :: cumdtr
-  real*8 , dimension(ilg,2,lay) :: rdf
-  real*8 , dimension(ilg,2,lay) :: tdf
-  real*8 , dimension(ilg,2,lay) :: rdr
-  real*8 , dimension(ilg,2,lay) :: tdr
-  real*8 , dimension(ilg,2,lay) :: dtr
-  real*8 , dimension(ilg,2,lay) :: udtr
+  real(kind=8) , dimension(ilg,2,lay) :: rdf
+  real(kind=8) , dimension(ilg,2,lay) :: tdf
+  real(kind=8) , dimension(ilg,2,lay) :: rdr
+  real(kind=8) , dimension(ilg,2,lay) :: tdr
+  real(kind=8) , dimension(ilg,2,lay) :: dtr
+  real(kind=8) , dimension(ilg,2,lay) :: udtr
 
-  real*8 , dimension(ilg,ntile,2,lev) :: rmdf
-  real*8 , dimension(ilg,ntile,2,lev) :: tmdr
-  real*8 , dimension(ilg,ntile,2,lev) :: rmur
-  real*8 , dimension(ilg,ntile,2,lev) :: rmuf
+  real(kind=8) , dimension(ilg,ntile,2,lev) :: rmdf
+  real(kind=8) , dimension(ilg,ntile,2,lev) :: tmdr
+  real(kind=8) , dimension(ilg,ntile,2,lev) :: rmur
+  real(kind=8) , dimension(ilg,ntile,2,lev) :: rmuf
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -144,82 +144,82 @@ subroutine swtran_mcica (refl, tran, itile, &
   !     * scalars promoted to 64-bit in loop 200 to avoid pole singularity
   !     * from two-stream calculation in clear-sky.
   !
-  real*8 :: extopt
-  real*8 :: omars
-  real*8 :: ssalb
-  real*8 :: sf1
-  real*8 :: sf
-  real*8 :: tau1
-  real*8 :: om1
-  real*8 :: cow
-  real*8 :: ssgas1
-  real*8 :: cowg
-  real*8 :: alamd
-  real*8 :: u
-  real*8 :: u2
-  real*8 :: uu
-  real*8 :: efun
-  real*8 :: efun2
-  real*8 :: x1
-  real*8 :: rn
-  real*8 :: x2
-  real*8 :: y
-  real*8 :: yx
-  real*8 :: dm
-  real*8 :: gscw
-  real*8 :: appgm
-  real*8 :: apmgm
-  real*8 :: omarcs
-  real*8 :: sf2
-  real*8 :: tau2
-  real*8 :: om2
-  real*8 :: ssgas2
-  real*8 :: sdtr
-  real*8 :: x3
-  real*8 :: x4
-  real*8 :: srdf
-  real*8 :: stdf
-  real*8 :: srdr
-  real*8 :: stdr
-  real*8 :: x5
-  real*8 :: x6
-  real*8 :: x7
-  real*8 :: x
+  real(kind=8) :: extopt
+  real(kind=8) :: omars
+  real(kind=8) :: ssalb
+  real(kind=8) :: sf1
+  real(kind=8) :: sf
+  real(kind=8) :: tau1
+  real(kind=8) :: om1
+  real(kind=8) :: cow
+  real(kind=8) :: ssgas1
+  real(kind=8) :: cowg
+  real(kind=8) :: alamd
+  real(kind=8) :: u
+  real(kind=8) :: u2
+  real(kind=8) :: uu
+  real(kind=8) :: efun
+  real(kind=8) :: efun2
+  real(kind=8) :: x1
+  real(kind=8) :: rn
+  real(kind=8) :: x2
+  real(kind=8) :: y
+  real(kind=8) :: yx
+  real(kind=8) :: dm
+  real(kind=8) :: gscw
+  real(kind=8) :: appgm
+  real(kind=8) :: apmgm
+  real(kind=8) :: omarcs
+  real(kind=8) :: sf2
+  real(kind=8) :: tau2
+  real(kind=8) :: om2
+  real(kind=8) :: ssgas2
+  real(kind=8) :: sdtr
+  real(kind=8) :: x3
+  real(kind=8) :: x4
+  real(kind=8) :: srdf
+  real(kind=8) :: stdf
+  real(kind=8) :: srdr
+  real(kind=8) :: stdr
+  real(kind=8) :: x5
+  real(kind=8) :: x6
+  real(kind=8) :: x7
+  real(kind=8) :: x
 
-  real*8 :: rdf8
-  real*8 :: tdf8
-  real*8 :: rdr8
-  real*8 :: tdr8
-  real*8 :: dtr8
-  real*8 :: udtr8
-  real*8 :: arg_alamd
-  real*8 :: arg_dtr
-  real*8 :: arg_udtr
-  real*8 :: arg_efun
-  real*8 , dimension(ilg) :: rmu8
-  real*8 , dimension(ilg) :: c18
-  real*8 , dimension(ilg) :: c28
-  real*8 , dimension(ilg,lay) :: taua8
-  real*8 , dimension(ilg,lay) :: taur8
-  real*8 , dimension(ilg,lay) :: taug8
-  real*8 , dimension(ilg,lay) :: tauoma8
-  real*8 , dimension(ilg,lay) :: tauomga8
-  real*8 , dimension(ilg,lay) :: f18
-  real*8 :: f28 (ilg,lay)
-  real*8 :: tauc8(ilg,lay)
-  real*8 :: tauomc8(ilg,lay)
-  real*8 :: tauomgc8 (ilg,lay)
+  real(kind=8) :: rdf8
+  real(kind=8) :: tdf8
+  real(kind=8) :: rdr8
+  real(kind=8) :: tdr8
+  real(kind=8) :: dtr8
+  real(kind=8) :: udtr8
+  real(kind=8) :: arg_alamd
+  real(kind=8) :: arg_dtr
+  real(kind=8) :: arg_udtr
+  real(kind=8) :: arg_efun
+  real(kind=8) , dimension(ilg) :: rmu8
+  real(kind=8) , dimension(ilg) :: c18
+  real(kind=8) , dimension(ilg) :: c28
+  real(kind=8) , dimension(ilg,lay) :: taua8
+  real(kind=8) , dimension(ilg,lay) :: taur8
+  real(kind=8) , dimension(ilg,lay) :: taug8
+  real(kind=8) , dimension(ilg,lay) :: tauoma8
+  real(kind=8) , dimension(ilg,lay) :: tauomga8
+  real(kind=8) , dimension(ilg,lay) :: f18
+  real(kind=8) :: f28 (ilg,lay)
+  real(kind=8) :: tauc8(ilg,lay)
+  real(kind=8) :: tauomc8(ilg,lay)
+  real(kind=8) :: tauomgc8 (ilg,lay)
 
-  real*8, parameter :: r_0_5 = 0.5_8
-  real*8, parameter :: r_one = 1.0_8
-  real*8, parameter :: r_1_5 = 1.5_8
-  real*8, parameter :: r_three = 3.0_8
-  real*8, parameter :: r_zero = 0.0_8
-  real*8, parameter :: r_mone = - 1.0_8
-  real*8, parameter :: eps_10 = 1.0d-10
-  real*8, parameter :: eps_20 = 1.0d-20
+  real(kind=8), parameter :: r_0_5 = 0.5_8
+  real(kind=8), parameter :: r_one = 1.0_8
+  real(kind=8), parameter :: r_1_5 = 1.5_8
+  real(kind=8), parameter :: r_three = 3.0_8
+  real(kind=8), parameter :: r_zero = 0.0_8
+  real(kind=8), parameter :: r_mone = - 1.0_8
+  real(kind=8), parameter :: eps_10 = 1.0d-10
+  real(kind=8), parameter :: eps_20 = 1.0d-20
 
-  real*8, parameter :: lowbnd = 1.e-15
+  real(kind=8), parameter :: lowbnd = 1.e-15
 
   !-------------------
   ! initializations
@@ -645,7 +645,7 @@ end subroutine swtran_mcica
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
 !!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-!!<tr><td>Sept. 3/2018</td>		<td>J. Cole</td>			<td>Promoted more variables to real*8 hopefully this will make code more robust.			</td></tr>
+!!<tr><td>Sept. 3/2018</td>		<td>J. Cole</td>			<td>Promoted more variables to real(kind=8) hopefully this will make code more robust.			</td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
 !!<tr><td>Feb. 10/2014</td>		<td>J. Li</td>				<td>Revised version for gcm18:										<br>
 !!									    <ul><li>Compute the direct beam using the unscaled cloud optical properties.				</li></ul></td></tr>

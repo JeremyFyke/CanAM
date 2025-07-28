@@ -60,7 +60,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
   !     *
   use psizes_19,   only : lev1
   use phys_consts, only : grav, rgas, cpres, hs, hv, pi, tvfa, t1s, &
-                          rw1, rw2, rw3, ri1, ri2, ri3, vkc, vmin
+                          vkc, vmin
   use phys_parm_defs, only : ap_vrtdf_rkxmin, &         ! background vertical diffusivity of tracers (vrtdf22) \f$[m s^{-2}]\f$
                              ap_vrtdf_rkmn, &           ! background vertical diffusivity of momentum (vrtdf22) \f$[m s^{-2}]\f$
                              ap_vrtdf_rkhmin, &         ! background vertical diffusivity of temperature (vrtd22) \f$[m s^{-2}]\f$
@@ -73,8 +73,23 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
 
   use tracers_info_mod, only: modl_tracers, iiwc, ilwc
   use agcm_types_mod,   only: phys_options
+  use phys_functions,   only: esw, esi
 
   implicit none
+  !
+  !     * scalars passed in call:
+  real, intent(in)      :: ztmst !< Variable description\f$[units]\f$
+  integer, intent(in)   :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in)   :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in)   :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in)   :: ntile   !< Number of surface tiles in an atmospheric column \f$[unitless]\f$
+  integer, intent(in)   :: ilev   !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in)   :: lev   !< Number of vertical levels plus 1 \f$[unitless]\f$
+  integer, intent(in)   :: ntrac   !< Total number of tracers in atmospheric model \f$[unitless]\f$
+  logical, intent(in)   :: switch_pla  !< Switch to use PAM or bulk aerosol scheme \f$[unitless]\f$
+  integer, intent(in)   :: itilvrt   !< Switch to control tiling (0=disable. 1=enable) \f$[unitless]\f$
+  logical, intent(in)   :: xtrals_l    !< Switch to save extra cloud microphysic diagnostics \f$[unitless]\f$
+  logical, intent(in)   :: canam_mach_l !< Switch to enable CanAM-MACH \f$[unitless]\f$
   !
   !     * i/o arrays.
   !
@@ -135,20 +150,6 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
   real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
   real, intent(inout), dimension(ilg,ilev) :: cvsg !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: zclfc !< Variable description\f$[units]\f$
-  !
-  !     * scalars passed in call:
-  real, intent(in)      :: ztmst !< Variable description\f$[units]\f$
-  integer, intent(in)   :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in)   :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in)   :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in)   :: ntile   !< Number of surface tiles in an atmospheric column \f$[unitless]\f$
-  integer, intent(in)   :: ilev   !< Number of vertical levels \f$[unitless]\f$
-  integer, intent(in)   :: lev   !< Number of vertical levels plus 1 \f$[unitless]\f$
-  integer, intent(in)   :: ntrac   !< Total number of tracers in atmospheric model \f$[unitless]\f$
-  logical, intent(in)   :: switch_pla  !< Switch to use PAM or bulk aerosol scheme \f$[unitless]\f$
-  integer, intent(in)   :: itilvrt   !< Switch to control tiling (0=disable. 1=enable) \f$[unitless]\f$
-  logical, intent(in)   :: xtrals_l    !< Switch to save extra cloud microphysic diagnostics \f$[unitless]\f$
-  logical, intent(in)   :: canam_mach_l !< Switch to enable CanAM-MACH \f$[unitless]\f$
   !
   !     * internal work arrays.
   !
@@ -326,15 +327,6 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
   !     * there must be no cloud within first "LEV1" layers for radiation
   !     * to work properly. this is defined in the "TOPLW" subroutine
   !     * called at the beginning of the model.
-  !
-  !     * statement function to calculate saturation vapour pressure
-  !     * over water or ice.
-  !
-  real    :: ttt
-  real    :: esw
-  real    :: esi
-  esw(ttt)    = exp(rw1 + rw2/ttt) * ttt ** rw3
-  esi(ttt)    = exp(ri1 + ri2/ttt) * ttt ** ri3
   !
   real, parameter :: zero = 0.
   real, parameter :: one = 1.

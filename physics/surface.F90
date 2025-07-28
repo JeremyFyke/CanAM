@@ -18,7 +18,7 @@
                     fwatrow, fcanrow, rain, snow, gtrowl, snorowl, fnrol, &
                     gustrol, zsnm, zspd, zspdso, zspdsbs, gtrowbs, ustarbs, &
                     radj,   dlonrow, arearow, jlat, il1, il2, ilg, iosic, &
-                    kount,  gmt, savebeg, saverad, save3hr, sicn_crt, lstag)
+                    kount,  gmt, savebeg, saverad, save3hr, lstag)
 !
   use agcm_types_mod,   only: phys_arrays_type
   use agcm_types_mod,   only: phys_options
@@ -42,7 +42,6 @@
   real,    intent(in) :: saverad !<
   real,    intent(in) :: savebeg !<
   real,    intent(in) :: save3hr !<
-  real,    intent(out) :: sicn_crt !<
 
   type(phys_arrays_type), intent(inout)    :: pa
 
@@ -99,6 +98,7 @@
   real, parameter :: co2_mwg = 44.011
   !     * molecular weight of dry air for conversion between vmr and mmr.
   real, parameter :: air_mwg = 28.970
+  real    :: sicn_crt !<
   real    :: swmod
   real,   dimension(ilg) :: cdh !<
   real,   dimension(ilg) :: depbrox !<
@@ -556,6 +556,15 @@
         pa%smfrrow(il) = pa%smfrrow(il) + smfrac(il)  * saverad
       end do
   end if
+
+  ! Update open water fraction for sea-salt emission calculations
+  do il = il1, il2
+     if (fwatrow(il) > 0.0 .and. pa%sicnrow(il) <= sicn_crt) then
+        fwatrow(il) = fwatrow(il) * (1. - pa%sicnrow(il))
+     else
+        fwatrow(il) = 0.0
+     end if
+  end do
 
   return
   end subroutine surface

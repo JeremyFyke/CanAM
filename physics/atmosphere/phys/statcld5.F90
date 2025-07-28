@@ -53,8 +53,9 @@ subroutine statcld5(qcw,zclf,sigma,zcraut,qcwvar,ssh,cvsg, &
   !     * drwdz:  liquid static energy gradient in joules/(kg-m).
   !********************************************************************
   !
-  use phys_consts, only : grav, eps1, eps2, pi, rw1, rw2, rw3, ri1, ri2, ri3
-  use phys_parm_defs, only : ap_csigma, ap_scale_cvsg
+  use phys_consts,    only: grav, eps1, eps2, rw2, rw3, ri2, ri3, pi
+  use phys_parm_defs, only: ap_csigma, ap_scale_cvsg
+  use phys_functions, only: esw, esi
 
   implicit none
   integer, intent(in) :: i2ndie
@@ -143,7 +144,6 @@ subroutine statcld5(qcw,zclf,sigma,zcraut,qcwvar,ssh,cvsg, &
   real :: sqrt2pi
   real :: tausig
   real :: tl
-  real :: ttt
   real :: tx
   real :: yfr
   real :: zcr
@@ -152,11 +152,6 @@ subroutine statcld5(qcw,zclf,sigma,zcraut,qcwvar,ssh,cvsg, &
   !
   real, parameter :: zero = 0.
   real, parameter :: one = 1.
-  !
-  real :: esw
-  real :: esi
-  esw(ttt)    = exp(rw1 + rw2/ttt) * ttt ** rw3
-  esi(ttt)    = exp(ri1 + ri2/ttt) * ttt ** ri3
   !
   !==============================================================================================
   !     * parameters.

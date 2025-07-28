@@ -100,42 +100,14 @@ subroutine mamrad4(hrs, hrl, &
   ! output
   ! ^^^^^^ (should be ordered similar to the input, i.e. top -> surface)
   ! hrs, hrl(ilg,lay) - total solar and ir heating from ckd and the ma.
+  use dpmco2, only: xf
 
   implicit none
-  real :: a10
-  real :: aku
-  real :: alambda
-  real :: chem
+  integer, intent(in) :: lay   !< Number of vertical layers \f$[unitless]\f$
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   real, intent(in) :: co2_ppm
-  real :: co2clp
-  real :: co2ht
-  real :: const
-  real :: d
-  real :: g
-  real :: h2ol
-  real :: h2os
-  real :: heato2
-  integer :: i
-  integer :: il
-  integer :: k
-  integer :: kk
-  real :: o2ht
-  real :: o3ht
-  real :: s
-  real :: srb
-  real :: src
-  real :: src1
-  real :: src2
-  real :: tt
-  real :: wco2l
-  real :: xf
-  real :: xhf
-  real :: y
-  real :: z
-  real :: zco2o
-  real :: zn2
-  real :: zo2
-
   real, intent(inout), dimension(ilg,lay) :: hrs !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,lay) :: hrl !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,lay,3) :: hrsh2o !< Variable description\f$[units]\f$
@@ -182,10 +154,38 @@ subroutine mamrad4(hrs, hrl, &
   !
   real, intent(in), dimension(ilg,lay) :: t !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: rmu !< Variable description\f$[units]\f$
-  integer, intent(in) :: lay   !< Number of vertical layers \f$[unitless]\f$
-  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
+
+  real :: a10
+  real :: aku
+  real :: alambda
+  real :: chem
+  real :: co2clp
+  real :: co2ht
+  real :: const
+  real :: d
+  real :: g
+  real :: h2ol
+  real :: h2os
+  real :: heato2
+  integer :: i
+  integer :: il
+  integer :: k
+  integer :: kk
+  real :: o2ht
+  real :: o3ht
+  real :: s
+  real :: srb
+  real :: src
+  real :: src1
+  real :: src2
+  real :: tt
+  real :: wco2l
+  real :: y
+  real :: z
+  real :: zco2o
+  real :: zn2
+  real :: zo2
+
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -225,7 +225,6 @@ subroutine mamrad4(hrs, hrl, &
   real :: or(17) !<
   real :: amr(17) !<
 
-  common /pirgrd/ xf(67), xhf(59)
   !=====================================================================
   ! **************** solar heating ********************************
 

@@ -84,25 +84,6 @@ subroutine sldiag(sut,svt,stt,sqt,cdm,cdh,ua,va,ta,qa,t0,q0, &
   real :: tta !<
   real :: ce !<
   !
-  real :: psm !<
-  real :: pse !<
-  real :: y !<
-  real :: pim !<
-  real :: pie !<
-  real :: x !<
-  !
-
-  !     * stability functions for the stable case
-
-  psm(x)= -x -.667*(x-5/.35)*exp(-.35*x)
-  pse(x)= -(1+.667*x)**1.5 -.667*(x-5/.35)*exp(-.35*x)
-
-  !     * stability functions for the unstable case
-
-  y(x)=(1-16*x)**.25
-  pim(x)= log((1+x)**2*(1+x**2)) -2*atan(x)
-  pie(x)= 2*log(1+x**2)
-
   pr=1.0
   do i=il1,il2
     if (f(i)>0.) then
@@ -169,4 +150,62 @@ subroutine sldiag(sut,svt,stt,sqt,cdm,cdh,ua,va,ta,qa,t0,q0, &
   end do ! loop 100
 
   return
+
+  contains
+
+  !
+  !     * stability functions for the stable case
+  !
+  real function psm(x)
+    implicit none
+
+    real, intent(in) :: x
+
+    psm = -x -.667 * (x-5.0/.35)*exp(-.35*x)
+
+    return
+  end function psm
+
+  real function pse(x)
+    implicit none
+
+    real, intent(in) :: x
+
+    pse = -(1+.667*x)**1.5 -.667*(x-5/.35)*exp(-.35*x)
+
+    return
+  end function pse
+
+  !     * stability functions for the unstable case
+
+  real function y(x)
+    implicit none
+
+    real, intent(in) :: x
+
+    y = (1-16*x)**.25
+    return
+  end function y
+
+  real function pim(x)
+    implicit none
+
+    real, intent(in) :: x
+
+    pim = log((1+x)**2*(1+x**2)) -2*atan(x)
+
+    return
+  end function pim
+
+  real function pie(x)
+    implicit none
+
+    real, intent(in) :: x
+
+    pie = 2*log(1+x**2)
+
+    return
+  end function pie
+  !
+
 end subroutine sldiag

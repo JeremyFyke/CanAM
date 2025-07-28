@@ -14,6 +14,13 @@ subroutine cloud_props_3d(reliq,reice,cldliq, & ! output
 
   implicit none
 
+  real, intent(in)                            :: cldwatmin   !< Minimum threshold for cloud water content \f$[kg/kg]\f$
+  integer, intent(in)                         :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in)                         :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in)                         :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in)                         :: ilev   !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in)                         :: nxloc   !< Number of cloud subcolumns in an atmospheric column \f$[unitless]\f$
+
   !
   ! input data
   !
@@ -24,13 +31,6 @@ subroutine cloud_props_3d(reliq,reice,cldliq, & ! output
   real, intent(in), dimension(ilg,ilev,nxloc) :: rei_sub !< Variable description\f$[units]\f$
 
   real, intent(in), dimension(ilg,ilev)       :: cdd !< Variable description\f$[units]\f$
-
-  real, intent(in)                            :: cldwatmin   !< Minimum threshold for cloud water content \f$[kg/kg]\f$
-  integer, intent(in)                         :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in)                         :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in)                         :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in)                         :: ilev   !< Number of vertical levels \f$[unitless]\f$
-  integer, intent(in)                         :: nxloc   !< Number of cloud subcolumns in an atmospheric column \f$[unitless]\f$
 
   !
   ! output data

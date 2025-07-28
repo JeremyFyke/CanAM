@@ -58,12 +58,13 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
   !     *
   use psizes_19,   only : lev1
   use phys_consts, only : grav, rgas, cpres, hs, hv, pi, tvfa, t1s, vkc, vmin, &
-                          rw1, rw2, rw3, ri1, ri2, ri3, eps1, eps2, rmos1
+                          eps1, eps2, rw2, rw3, ri2, ri3, rmos1
   use tracers_info_mod, only: modl_tracers, iiwc, ilwc
   use phys_parm_defs, only : ap_vrtdftke_c0, &       ! Proportionality factor to relate surface Reynolds 
                                                      ! stresses to surface-layer TKE 
                              ap_vrtdftke_an2min, &   ! 
                              ap_vrtdftke_tkefmin     ! Minimal TKE value for thresholds
+  use phys_functions, only: esw, esi
 
   implicit none
   !
@@ -475,15 +476,6 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
   !     * there must be no cloud within first "LEV1" layers for radiation
   !     * to work properly. this is defined in the "TOPLW" subroutine
   !     * called at the beginning of the model.
-  !
-  !     * statement function to calculate saturation vapour pressure
-  !     * over water or ice.
-  !
-  real    :: ttt !<
-  real    :: esw !<
-  real    :: esi !<
-  esw(ttt)    = exp(rw1+rw2/ttt)*ttt**rw3
-  esi(ttt)    = exp(ri1+ri2/ttt)*ttt**ri3
   !
   real, parameter :: zero = 0.
   real, parameter :: one = 1.

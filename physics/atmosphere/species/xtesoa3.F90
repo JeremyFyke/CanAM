@@ -3,9 +3,8 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine xtesoa3(xemis, pressg, dshj, eostrow, lpam, doc, &
+subroutine xtesoa3(xemis, fact3d, eostrow, lpam, doc, &
                    ioco, iocy, ilg, il1, il2, ilev, ntrac, ztmst)
-  use phys_consts, only : grav
   implicit none
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
@@ -18,8 +17,7 @@ subroutine xtesoa3(xemis, pressg, dshj, eostrow, lpam, doc, &
   real, intent(in) :: ztmst
   !
   real, intent(in), dimension(ilg) :: eostrow !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
-  real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
+  real, intent(in), dimension(ilg,ilev) :: fact3d   ! scale factor to convert units
   real, intent(inout), dimension(ilg,ilev) :: doc !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev,ntrac) :: xemis !< Variable description\f$[units]\f$
   !==================================================================
@@ -36,22 +34,23 @@ subroutine xtesoa3(xemis, pressg, dshj, eostrow, lpam, doc, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
   !
-  real :: eoc
   real :: fact
   integer :: il
   real :: pom2oc
   !-------------------------------------------------------------------
   pom2oc = 1./1.4
-  do il = il1,il2
-    fact = ztmst * grav/(dshj(il,ilev) * pressg(il)) * pom2oc
-    eoc = eostrow(il)
-    if (.not. lpam) then
-      xemis(il,ilev,ioco) = xemis(il,ilev,ioco) + 0.5 * eoc * fact
-      xemis(il,ilev,iocy) = xemis(il,ilev,iocy) + 0.5 * eoc * fact
-    else
-      doc(il,ilev) = doc(il,ilev) + eoc * fact/pom2oc/ztmst
-    end if
-  end do ! loop 30
+  if (.not. lpam) then
+     do il = il1,il2
+        fact = fact3d(il,ilev) * pom2oc
+        xemis(il,ilev,ioco) = xemis(il,ilev,ioco) + 0.5 * eostrow(il) * fact
+        xemis(il,ilev,iocy) = xemis(il,ilev,iocy) + 0.5 * eostrow(il) * fact
+     end do ! loop 30
+  else
+     do il = il1,il2
+        fact = fact3d(il,ilev) * pom2oc
+        doc(il,ilev) = doc(il,ilev) + eostrow(il) * fact/pom2oc/ztmst
+     end do ! loop 30
+  end if
   !
   return
 end subroutine xtesoa3

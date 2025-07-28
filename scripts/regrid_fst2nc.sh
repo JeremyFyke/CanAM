@@ -17,9 +17,9 @@ is_defined $job_stop_month      || { >&2 echo "job_stop_month must be defined!";
 is_defined $POSTPROC_CHUNK_SIZE || { >&2 echo "POSTPROC_CHUNK_SIZE must be defined!"; exit 1; }
 is_defined $months              || { >&2 echo "months (model chunk size) must be defined!"; exit 1; }
 is_defined $uxxx                || { >&2 echo "uxxx (model file prefix) must be defined!"; exit 1; }
+is_defined $EXEC_STORAGE_DIR    || { >&2 echo "EXEC_STORAGE_DIR must be defined!"; exit 1; }
 is_on_path access               || { >&2 echo "access must be on your PATH!"; exit 1; }
 is_on_path save                 || { >&2 echo "save must be on your PATH!"; exit 1; }
-is_on_path canam_fst2nc         || { >&2 echo "canam_fst2nc must be on your PATH!"; exit 1; }
 
 #--------------------------------------------------------------------
 # Script start
@@ -28,6 +28,10 @@ workdir=$(pwd)
 
 # Number of threads available for this task
 numcpus=${OMP_NUM_THREADS:-1}
+
+# "gs" directory output file format; 'ncf'=> netCDF; 'ccc'=> CCCma legacy file format, 'fst'=>RPN FSTD
+output_type="ncf"
+conv_exec=${EXEC_STORAGE_DIR}/canam_fst2nc
 
 num_model_chunks_per_post_proc=$(( POSTPROC_CHUNK_SIZE / months ))
 first_chunk="yes"
@@ -73,39 +77,38 @@ for n in $(seq ${num_model_chunks_per_post_proc}); do
 #    cp ${WRK_DIR}/config/output_settings ./
 
     mkdir -p $workdir/input $workdir/output
-    mv gem_output $workdir/input/model
+    rm -rf $workdir/input/model ; mv gem_output $workdir/input/model
     mv output_settings $workdir/input/
     gem_date_string=$( echo $chunk_start_date | sed "s/-//g" )
     ### Run the ESMF-based regrid program monthly
     for mm in $(seq $chunk_start_month $chunk_stop_month) ; do
 
       mo=$(printf "%02d" ${mm})
-      (canam_fst2nc $workdir ${gem_date_string}00 $mo 0 > ${workdir}/monthly_regrid_${mo}_job.log 2>&1) &
+      touch error_status_$mo
+      (${conv_exec} $workdir ${output_type} ${gem_date_string}00 $mo 0 > ${workdir}/monthly_regrid_${mo}_job.log 2>&1) &
+      sleep 3
     done
     wait
 
-    # Wait for each pid explicitly and check their exit status, and
+    #Check if any of the conversion program instances failed
+    if compgen -G "${workdir}/error_status_*" > /dev/null; then
+       echo "Conversion program failed ..."
+       for mm in $(seq $chunk_start_month $chunk_stop_month) ; do
+           mo=$(printf "%02d" ${mm})
+           echo "======= Output from conversion for month $mo ======="
+           cat ${workdir}/monthly_regrid_${mo}_job.log
+       done
+       exit 1
+    else
+       echo "All conversion tasks completed successfully!"
+       echo "  Model history files in netCDF format created"
+    fi
     # Save the monthly netCDF output to the run database.
-    failures=""
     for mm in $(seq ${chunk_start_month} ${chunk_stop_month}); do
-        wait ${pids[${mm}]} || failures="${failures} $mm"
-
         mo=$(printf "%02d" ${mm})
         ncdir=${uxxx}_${runid}_${chunk_start_year}_m${mo}_nc
         save $workdir/output/ncdir/${gem_date_string}00_${mo} $ncdir
     done
-    if [[ -z ${failures} ]]; then
-        echo "All conversion tasks completed successfully!"
-        echo "  Model history files in netCDF format created"
-    else
-        echo "Failures detected!"
-        for mm in ${failures}; do
-            echo "===================== Output from conversion for month $mm ============================"
-            cat ${workdir}/monthly_regrid_$(printf "%02d" ${mm})_job.log
-            echo ""
-        done
-        exit 1
-    fi
     set -x
 
     first_chunk="no"

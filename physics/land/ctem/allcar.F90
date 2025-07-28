@@ -59,6 +59,7 @@ subroutine allcar(lfstatus,    thliq,    ailcg, &
   !     wtstatus  - soil water status (0 dry -> 1 wet)
   !     ltstatus  - light status
   !
+  use ctem_data, only: eta, kk, kn, kappa
   implicit none
   !
   integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
@@ -66,21 +67,7 @@ subroutine allcar(lfstatus,    thliq,    ailcg, &
   integer, intent(in) :: ig !<
   integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer :: i !<
-  integer :: j !<
-  integer :: k !<
-  integer, intent(in) :: lfstatus(ilg,icc) !<
-  integer :: kk !<
   integer, intent(in) :: ic !<
-  integer :: n !<
-  integer :: k1 !<
-  integer :: k2 !<
-  integer :: m !<
-  !
-  parameter (kk=12) ! product of class pfts and l2max (4 x 3 = 12)
-  !
-  logical :: consallo !<
-  !
   integer, intent(in)       :: sort(icc) !<
   integer, intent(in)       :: l2max !<
   integer, intent(in)       :: nol2pfts(ic) !<
@@ -95,24 +82,34 @@ subroutine allcar(lfstatus,    thliq,    ailcg, &
   real, intent(in)     :: stemmass(ilg,icc) !<
   real, intent(in)     :: sand(ilg,ig) !<
   real, intent(in)     :: clay(ilg,ig) !<
+  real, intent(inout)   :: afrleaf(ilg,icc) !<
+  real, intent(inout)   :: afrstem(ilg,icc) !<
+  real, intent(inout)   :: afrroot(ilg,icc) !<
+  real, intent(in)   :: fcancmx(ilg,icc) !<
+  real, intent(inout)  :: wtstatus(ilg,icc) !<
+  real, intent(inout)  :: ltstatus(ilg,icc) !<
+  integer, intent(in) :: lfstatus(ilg,icc) !<
+  integer :: i !<
+  integer :: j !<
+  integer :: k !<
+  integer :: n !<
+  integer :: k1 !<
+  integer :: k2 !<
+  integer :: m !<
+  !
+  logical :: consallo !<
+  !
   real     :: thpor(ilg,ig) !<
   real     :: psisat(ilg,ig) !<
   real     :: b(ilg,ig) !<
   real     :: grksat(ilg,ig) !<
   !
-  real, intent(inout)   :: afrleaf(ilg,icc) !<
-  real, intent(inout)   :: afrstem(ilg,icc) !<
-  real, intent(inout)   :: afrroot(ilg,icc) !<
-  real, intent(in)   :: fcancmx(ilg,icc) !<
   !
   real          :: omega(kk) !<
   real          :: epsilonl(kk) !<
   real          :: epsilons(kk) !<
   real          :: epsilonr(kk) !<
-  real          :: kn(kk) !<
   real          :: zero !<
-  real          :: eta(kk) !<
-  real          :: kappa(kk) !<
   real          :: caleaf(kk) !<
   real          :: castem(kk) !<
   real          :: caroot(kk) !<
@@ -123,8 +120,6 @@ subroutine allcar(lfstatus,    thliq,    ailcg, &
   real  :: avwiltsm(ilg,icc) !<
   real  :: afieldsm(ilg,icc) !<
   real  :: avthliq(ilg,icc) !<
-  real, intent(inout)  :: wtstatus(ilg,icc) !<
-  real, intent(inout)  :: ltstatus(ilg,icc) !<
   real  :: nstatus(ilg,icc) !<
   real  :: wnstatus(ilg,icc) !<
   real  :: denom !<
@@ -137,7 +132,6 @@ subroutine allcar(lfstatus,    thliq,    ailcg, &
   real  :: aroot(ilg,icc) !<
   !
   !
-  common /ctem1/ eta, kappa, kn
   !     ------------------------------------------------------------------
   !                     constants and parameters
   !
@@ -214,7 +208,7 @@ subroutine allcar(lfstatus,    thliq,    ailcg, &
   !
   !     ---------------------------------------------------------------
   !
-  if (icc/=9)                            call xit('ALLCAR',-1)
+  if (icc/=9) call xit('ALLCAR',-1)
   !
   !     initialize required arrays to zero
   !
@@ -414,8 +408,8 @@ subroutine allcar(lfstatus,    thliq,    ailcg, &
         sum1=afrstem(i,j)+afrroot(i,j)+afrleaf(i,j)
         if (abs(sum1-1.0)>zero) then
           write(6,2000) i,j,(afrstem(i,j)+afrroot(i,j)+afrleaf(i,j))
-2000      format(' AT (I) = (',i3,'), PFT=',i2,'  ALLOCATION FRACTIONS &
- not adding to one. sum  = ',F12.7)
+2000      format(' AT (I) = (',i3,'), PFT=',i2, &
+                 '  ALLOCATION FRACTIONS not adding to one. sum  = ',F12.7)
           call xit('ALLCAR',-2)
         end if
       end if
@@ -554,8 +548,8 @@ subroutine allcar(lfstatus,    thliq,    ailcg, &
         if ( (afrleaf(i,j)<0.0).or.(afrstem(i,j)<0.0).or. &
             (afrroot(i,j)<0.0)) then
           write(6,2200) i,j
-2200      format(' AT (I) = (',i3,'), PFT=',i2,'  ALLOCATION FRACTIONS &
-  negative')
+2200      format(' AT (I) = (',i3,'), PFT=',i2, &
+                 '  ALLOCATION FRACTIONS negative')
           write(6,2100)afrleaf(i,j),afrstem(i,j),afrroot(i,j)
 2100      format(' ALEAF = ',f12.9,' ASTEM = ',f12.9,' AROOT = ',f12.9)
           call xit('ALLOCATE',-3)
@@ -570,8 +564,8 @@ subroutine allcar(lfstatus,    thliq,    ailcg, &
         sum1=afrstem(i,j)+afrroot(i,j)+afrleaf(i,j)
         if (abs(sum1-1.0)>zero) then
           write(6,2300) i,j,(afrstem(i,j)+afrroot(i,j)+afrleaf(i,j))
-2300      format(' AT (I) = (',i3,'), PFT=',i2,'  ALLOCATION FRACTIONS &
- not adding to one. sum  = ',F12.7)
+2300      format(' AT (I) = (',i3,'), PFT=',i2, &
+                 '  ALLOCATION FRACTIONS not adding to one. sum  = ',F12.7)
           call xit('ALLOCATE',-4)
         end if
       end if

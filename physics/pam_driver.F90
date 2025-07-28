@@ -10,16 +10,15 @@
  public :: pam_driver
 
  contains
- subroutine pam_driver(pa, xrow, throw, qrow, hrow, pressg, rhc,           &
-                       cdml, cdmnl, fc, fg, fcs, fgs, bsfrac, smfrac,      &
-                       fwatrow, fcanrow, fnrol, gtrowbs, ustarbs,          &
-                       zspd, zspdso, zspdsbs, zh, zf, ph, pf, dp,          &
-                       qtn, hmn, depbrol, wg, wsub, zmratep, zmlwc,        &
-                       zfsnow, zfrain, zclf, clrfr, clrfs, zfevap, zfsubl, &
-                       atau, sgpp, ogpp, docem1, docem2, docem3, docem4,   &
-                       dbcem1, dbcem2, dbcem3, dbcem4, dsuem1, dsuem2,     &
-                       dsuem3, dsuem4, o3phs, hno3phs, nh3phs, nh4phs,     &
-                       il1, il2, ilg, kount, dtadv, saverad, sicn_crt)
+ subroutine pam_driver(pa, xrow, throw, qrow, hrow, pressg, rhc,            &
+                       cdml, cdmnl, fc, fg, fcs, fgs, fwatrow, fcanrow,     &
+                       zspd, zspdso, zh, zf, ph, pf, dp,                    &
+                       qtn, hmn, depbrol, wg, wsub, zmratep, zmlwc, zfsnow, &
+                       zfrain, zclf, clrfr, clrfs, zfevap, zfsubl, fluxmas, &
+                       atau, sgpp, ogpp, docem1, docem2, docem3, docem4,    &
+                       dbcem1, dbcem2, dbcem3, dbcem4, dsuem1, dsuem2,      &
+                       dsuem3, dsuem4, o3phs, hno3phs, nh3phs, nh4phs,      &
+                       il1, il2, ilg, kount, dtadv, saverad)
 !
   use agcm_types_mod,   only: phys_arrays_type
   use agcm_types_mod,   only: phys_options
@@ -31,6 +30,7 @@
   use radcons_mod,      only: co2_ppm
   use compar,           only: isaintt, isdiag, isdust, isdnum
   use sdparm,           only: isaint, kints
+  use duparm,           only: nbins
 
   use pamdiag_mod,      only: pamdiag
   use pamdriv_mod,      only: pamdriv
@@ -42,7 +42,6 @@
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   real,    intent(in) :: dtadv   !< Advective timestep for atmospheric model \f$[seconds]\f$
   real,    intent(in) :: saverad !<
-  real,    intent(in) :: sicn_crt !<
 
   type(phys_arrays_type), intent(inout), target    :: pa
 
@@ -60,13 +59,7 @@
   real, intent(in),   dimension(ilg)        :: fcs !<
   real, intent(in),   dimension(ilg)        :: fgs !<
   real, intent(in),   dimension(ilg)        :: fwatrow !<
-  real, intent(in),   dimension(ilg)        :: bsfrac !<
-  real, intent(in),   dimension(ilg)        :: smfrac !<
-  real, intent(in),   dimension(ilg)        :: gtrowbs !<
-  real, intent(in),   dimension(ilg)        :: ustarbs !<
-  real, intent(in),   dimension(ilg)        :: fnrol !<
   real, intent(in),   dimension(ilg)        :: zspdso !<
-  real, intent(in),   dimension(ilg)        :: zspdsbs !<
   real, intent(in),   dimension(ilg)        :: zspd   !< Variable description\f$[units]\f$
 
   real, intent(in),   dimension(ilg,ilev)   :: pf !<
@@ -91,6 +84,7 @@
   real, intent(in),   dimension(ilg,ilev)   :: wsub !< Variable description\f$[units]\f$
   real, intent(in),   dimension(ilg,ilev)   :: hrow !<
   real, intent(in),   dimension(ilg)        :: atau !< Aging time scale of hydrophobic black carbon \f$[s]\f$
+  real, intent(in),   dimension(ilg,nbins)  :: fluxmas !< size-resolved dust flux \f$[g/cm2/s]\f$
   real, intent(in),   dimension(ilg,ilev)   :: ogpp !<
   real, intent(in),   dimension(ilg,ilev)   :: sgpp !< sulphuric acid (gas) chemical production or emission rate \f$[kg of sulphur/kg/sec]\f$
   real, intent(in),   dimension(ilg,ilev)   :: docem1 !< Organic aerosol emission rate for open vegetation and biofuel burning \f$[kg/kg/sec]\f$
@@ -206,7 +200,6 @@
   real, dimension(ilg,isdust) :: dmcorox
   real, dimension(ilg,isdust) :: dnacrox
   real, dimension(ilg,isdust) :: dncorox
-  real, dimension(ilg)        :: dmskrox
   real, dimension(ilg)        :: defarox
   real, dimension(ilg)        :: defcrox
   real, dimension(ilg)        :: defzrox
@@ -279,17 +272,12 @@
                ilev, ican, zh, zf, ph, pf, dp, throw, qrow, &
                qtn, hmn, rhc, hrow, wg, wsub, zmratep, zmlwc, zfsnow, &
                zfrain, zclf, clrfr, clrfs, zfevap, zfsubl, &
-               pa%pbltrow, smfrac, fcs, fgs, fc, fg, &
-               zspd, zspdso, zspdsbs, cdml, cdmnl, ustarbs, &
-               pa%flndrow, fwatrow, pa%sicnrow, gtrowbs, fnrol, fcanrow, &
-               pa%spotrow, pa%st01row, pa%st02row, pa%st03row, pa%st04row, &
-               pa%st06row, pa%st13row, pa%st14row, pa%st15row, &
-               pa%st16row, pa%st17row, pa%suz0row, bsfrac, &
-               pa%pdsfrow, atau, zfsh, pressg, &
+               pa%pbltrow, fcs, fgs, fc, fg, zspd, zspdso, cdml, cdmnl, &
+               pa%flndrow, fwatrow, fcanrow, atau, zfsh, pressg, &
                sgpp, ogpp, docem1, docem2, docem3, docem4, dbcem1, dbcem2, dbcem3, dbcem4, &
                dsuem1, dsuem2, dsuem3, dsuem4, o3phs, hno3phs, nh3phs, nh4phs, dtadv, &
-               ghhso4phs,gh2so4phs,ghno3phs, gnh4no3phs, &
-               co2_ppm, kount, tmin, pa%zcdnrow, pa%bcicrow, depbrol, &
+               ghhso4phs, gh2so4phs, ghno3phs, gnh4no3phs, &
+               co2_ppm, kount, tmin, pa%zcdnrow, pa%bcicrow, depbrol, fluxmas, &
                cornrox, cormrox, rsn1rox, rsm1rox, vrn1rox, vrm1rox, rsn2rox, rsm2rox, vrn2rox, &
                vrm2rox, rsn3rox, rsm3rox, vrn3rox, vrm3rox, vncnrox, vasnrox, vscdrox, vgsprox, &
                sncnrox, ssunrox, scndrox, sgsprox, defxrox, defnrox, acasrox, acoarox, acbcrox, &
@@ -300,8 +288,8 @@
                vmdwrox, vsswrox, voadrox, vbcdrox, vasdrox, vmddrox, vssdrox, voagrox, &
                vbcgrox, vasgrox, vmdgrox, vssgrox, vasirox, vas1rox, vas2rox, vas3rox, &
                henrrox, o3frox, h2o2frox, wparrox, vccnrox, vcnerox, dmacrox, dmcorox, &
-               dnacrox, dncorox, dmskrox, defarox, defcrox, defzrox, &
-               sicn_crt, phys_diag%xtradust, phys_options%pam_knitrate, leva, ilga, mynode)
+               dnacrox, dncorox, defarox, defcrox, defzrox, &
+               phys_diag%xtradust, phys_options%pam_knitrate, leva, ilga, mynode)
 
   if (phys_diag%xtrapla1) then
      pa%vncnrow(il1:il2)    = pa%vncnrow(il1:il2)   +   vncnrox(il1:il2) * savepam
@@ -395,7 +383,6 @@
      pa%dncorow(il1:il2, :) = pa%dncorow(il1:il2, :) + dncorox(il1:il2, :) * savepam
      pa%defxrow(il1:il2, :) = pa%defxrow(il1:il2, :) + defxrox(il1:il2, :) * savepam
      pa%defnrow(il1:il2, :) = pa%defnrow(il1:il2, :) + defnrox(il1:il2, :) * savepam
-     pa%dmskrow(il1:il2)    = pa%dmskrow(il1:il2) + dmskrox(il1:il2) * savepam
      pa%defarow(il1:il2)    = pa%defarow(il1:il2) + defarox(il1:il2) * savepam
      pa%defcrow(il1:il2)    = pa%defcrow(il1:il2) + defcrox(il1:il2) * savepam
      pa%defzrow(il1:il2)    = pa%defzrow(il1:il2) + defzrox(il1:il2) * savepam

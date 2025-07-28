@@ -69,7 +69,7 @@ contains
               '(phyfold) 4d '//trim(F_meta%vname), &
               F_ijk0,':',F_ijk1(1:3),(F_ijk1(4)-1)*phydim_nk,'>',&
               phy_lcl_ni,phy_lcl_nj,F_meta%nlcl(3),F_meta%nlcl(3)
-         call flush(6)
+         flush(6)
          return
       endif
 
@@ -127,7 +127,7 @@ contains
          call msg(MSG_WARNING,'(phyfold) Out of bounds for '//&
               trim(F_meta%vname)//' on '//trim(F_meta%bus))
          write(6,'(a,3i4,a,4i4,a,4i4)') '(phyfold) 3di '//trim(F_meta%vname),F_ijk0,':',F_ijk1,F_icat-1,'>',phy_lcl_ni,phy_lcl_nj,F_meta%nlcl(3),F_meta%nlcl(3)
-         call flush(6)
+         flush(6)
          return
       endif
 
@@ -186,7 +186,7 @@ contains
               '(phyfold) 3d '//trim(F_meta%vname), &
               F_ijk0,':',F_ijk1,'>',phy_lcl_ni,phy_lcl_nj,F_meta%nlcl(3), &
               ':',F_meta%nlcl,F_meta%fmul,F_meta%mosaic
-         call flush(6)
+         flush(6)
          return
       endif
 

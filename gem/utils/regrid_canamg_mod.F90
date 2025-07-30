@@ -73,6 +73,7 @@
                 7920 , 8400 , 8880 , 9360 , 9840 , 10320, 10800, 11280,  &
                 11760, 12240, 12720, 13200, 13680, 14160, 14640, 15120,  &
                 15600, 16080, 16560, 17040, 17520, 18000, 18480, 18960]
+
  contains
 
   ! Extract and regrid all the fields for every file in Path_workdir_S/model/
@@ -419,7 +420,8 @@
     integer :: err, fkey, dateo, deet, npas, nbits, nx, ny, nk, ip1, ip2, ip3
     integer :: ii, jj
     integer :: esmfComm, rc
-    real :: jdat, nhours
+    real(kind=8) :: nhours
+    integer :: cmcdate, dat1, dat2, iyear
 
     character(len=1) :: typvar, grtyp
     character(len=4) :: nomvar
@@ -431,8 +433,7 @@
                                        area_sub1, area_sub2
 
     ! External functions
-    real, external :: jjulien
-    integer, external :: fstinf, fstlir, fstprm, fstluk
+    integer, external :: fstinf, fstlir, fstprm, fstluk, newdate
     integer, external :: ezqkdef, ezget_nsubgrids, ezget_subgridids, gdll, gdllfxy
 !
     ! Model Staggerred 3D Vertical level attributes
@@ -465,10 +466,13 @@
 
     gdgem = ezqkdef(nip, njp, grtyp, ig1, ig2, ig3, ig4, fdin)
 
-    jdat = jjulien(real(deet), npas, dateo)
-    nhours = (jdat - 1.0) * 24.0
+    err = newdate(dateo, dat1, dat2, -3)
+    iyear = dat1 / 10000
+    dat1 = (iyear * 10000) + (1*100) + 1 ! Jan 1st of iyear
+    err = newdate(cmcdate, dat1, dat2, 3)
+    call difdatr(dateo, cmcdate, nhours)  ! Number of hours since Jan 1st of iyear
     offset_hours = nint(nhours)
-    offset_steps = nhours * 3600.0 / deet
+    offset_steps = real(nhours) * 3600.0 / deet
 
     if (grtyp /= "U") then
        yinyang_grd_l = .false.
@@ -648,7 +652,6 @@
    real :: jdat
    real(kind=real64) :: nhours
    character(len=15) :: datetime_s
-   real, external    :: jjulien
    integer, external :: fstinl, fstluk, fstprm, fstlir, fstlis, newdate
 
    nlevs = 0
@@ -723,8 +726,7 @@
       ntime = real(deetx) * (npasx + nint(offset_steps))
    end if
    if (.not. calc_datetime) then
-      jdat = jjulien(real(deetx), npasx, dateox)
-      nhours = real((jdat - 1.0)*24.0, kind=real64)
+      nhours = dble(npasx) * (dble(deetx) / 3600.0)
       call incdatr(idatev, dateox, nhours)
       err = newdate(idatev, datev, hhmmss00, -3)
 
@@ -810,7 +812,7 @@
    real, intent(in) :: ntime
 
    ! Diagnostic tracer fields to be split by levels into different labels
-   character(len=4), dimension(6) :: tracer_diags = ['VIXX', 'VMXX', 'VSXX', &
+    character(len=4), dimension(6) :: tracer_diags = ['VIXX', 'VMXX', 'VSXX', &
                                                       'XFXX', 'XKXX', 'XLXX']
    ! Diagnostic COSP fields on set cosp_nlevs
    character(len=4), dimension(6) :: cosp_diags = ['CLPP', 'CLPM', 'CLCP', &

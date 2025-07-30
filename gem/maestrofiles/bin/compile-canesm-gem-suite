@@ -111,7 +111,7 @@ function compile_CanAM(){
     fi
 
     # check if needed FST utilities are built successffully, and if so, save them to appropriate paths
-    fst_tools="editfst pgsm canam_fst2nc yydecode yyencode"
+    fst_tools="editfst pgsm canam_fst2nc"
     for fst_tool in ${fst_tools} ; do
        tool_exists=0
        find ${GEM_WORK}/bin -type f -name "${fst_tool}*" | grep . > /dev/null && tool_exists=1
@@ -129,7 +129,7 @@ function compile_CanAM(){
 
 function compile_CanCPL(){
     cd ${CANESM_SRC_ROOT}
-    source CONFIG/PLATFORM/eccc-u2/compilation_environment > $cancpl_bld_log 2>&1
+    source CONFIG/PLATFORM/eccc-u3/compilation_environment > $cancpl_bld_log 2>&1
     cd CanCPL/cmake_build
     [[ ! -d "build" ]] && mkdir build
     cd build
@@ -202,15 +202,15 @@ check_env
 
 mkdir -p ${WRK_DIR}/executables
 echo "Compiling!"
-if (( compile_agcm == 1)); then
+if (( compile_agcm == 1 )); then
    canam_bld_log="${WRK_DIR}/.compile-canam_$$.log"
    compile_CanAM
 fi
-if (( compile_coupler == 1)); then
+if (( compile_coupler == 1 )); then
    cancpl_bld_log="${WRK_DIR}/.compile-cancpl_$$.log"
    compile_CanCPL
 fi
-if (( compile_nemo == 1)); then
+if (( compile_nemo == 1 )); then
    cannemo_bld_log="${WRK_DIR}/.compile-cannemo_$$.log"
    compile_CanNEMO
 fi

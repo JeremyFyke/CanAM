@@ -629,7 +629,9 @@ subroutine phystepinit(phys_arrays, ni, trnch)
         if (phys_arrays%flndrow(i) > 0.0) then
            do n = 1, ntld
               if (phys_arrays%sandrot(i, n, 1) <= -3.5) then
-                 depthx = -4.0
+                 depthx = -4.0  ! glacier mask
+              else if (phys_arrays%sandrot(i, n, 1) <= -2.5) then
+                 depthx = -3.0  ! bedrock mask
               else
                  depthx = phys_arrays%dpthrot(i,n)
               end if

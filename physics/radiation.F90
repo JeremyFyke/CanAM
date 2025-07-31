@@ -592,7 +592,7 @@
               pa%exs1rol, pa%exs2rol, pa%exs3rol, pa%exs4rol, pa%exs5rol, pa%exstrol, &
               pa%ods1rol, pa%ods2rol, pa%ods3rol, pa%ods4rol, pa%ods5rol, pa%odstrol, &
               pa%ofs1rol, pa%ofs2rol, pa%ofs3rol, pa%ofs4rol, pa%ofs5rol, pa%ofstrol, &
-              pa%abs1rol, pa%abs2rol, pa%abs3rol, pa%abs4rol, pa%abs5rol, pa%abstrol,
+              pa%abs1rol, pa%abs2rol, pa%abs3rol, pa%abs4rol, pa%abs5rol, pa%abstrol, &
               pa%ecaerol, pa%ecdurol, pa%ecssrol)
     !
     if (.not. phys_options%pla) then

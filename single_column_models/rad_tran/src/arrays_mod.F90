@@ -66,7 +66,6 @@ module arrays_mod
   real, allocatable, dimension(:,:,:) :: hrlco2row  
   
   real, allocatable, dimension(:,:) :: tbndrol
-  real, allocatable, dimension(:,:) :: ea55rol
   real, allocatable, dimension(:,:) :: shj
   real, allocatable, dimension(:,:) :: dshj
   real, allocatable, dimension(:,:) :: dz

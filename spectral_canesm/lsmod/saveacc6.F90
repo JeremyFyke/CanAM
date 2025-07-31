@@ -910,7 +910,6 @@
     do l=1,ilev
       call putgg(altipak(1,l), lon1, ilat, khem, npgg, k, nupr, nc4to8("ALTI"), lh(l))
       call putgg(tbndpak(1,l), lon1, ilat, khem, npgg, k, nupr, nc4to8("TBND"), lh(l))
-      call putgg(ea55pak(1,l), lon1, ilat, khem, npgg, k, nupr, nc4to8("EA55"), lh(l))
       call putgg(rkmpak (1,l), lon1, ilat, khem, npgg, k, nupr, nc4to8(" RKM"), lh(l))
       call putgg(rkhpak (1,l), lon1, ilat, khem, npgg, k, nupr, nc4to8(" RKH"), lh(l))
       call putgg(rkqpak (1,l), lon1, ilat, khem, npgg, k, nupr, nc4to8(" RKQ"), lh(l))
@@ -918,7 +917,6 @@
 
     call pkzeros2(altipak,ijpak,ilev)
     call pkzeros2(tbndpak,ijpak,ilev)
-    call pkzeros2(ea55pak,ijpak,ilev)
     call pkzeros2(rkmpak,ijpak,ilev)
     call pkzeros2(rkhpak,ijpak,ilev)
     call pkzeros2(rkqpak,ijpak,ilev)
@@ -2706,6 +2704,11 @@
        call putgg(abs4pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ABS4")   , 1)
        call putgg(abs5pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ABS5")   , 1)
        call putgg(abstpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ABST")   , 1)
+       do l=1,ilev
+         call putgg(ecaepak(1,l), lon1, ilat, khem, npgg, k, nupr, nc4to8("ECAE"), lh(l))
+         call putgg(ecdupak(1,l), lon1, ilat, khem, npgg, k, nupr, nc4to8("ECDU"), lh(l))
+         call putgg(ecsspak(1,l), lon1, ilat, khem, npgg, k, nupr, nc4to8("ECSS"), lh(l))
+       end do 
 !
        call pkzeros2(exs1pak,ijpak,   1)
        call pkzeros2(exs2pak,ijpak,   1)
@@ -2731,6 +2734,10 @@
        call pkzeros2(abs4pak,ijpak,   1)
        call pkzeros2(abs5pak,ijpak,   1)
        call pkzeros2(abstpak,ijpak,   1)
+       call pkzeros2(ecaepak,ijpak,ilev)
+       call pkzeros2(ecdupak,ijpak,ilev)
+       call pkzeros2(ecsspak,ijpak,ilev)
+
 
        if (phys_diag%aodpth_masked) then
           call putgg(odm3pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ODM3")   , 1)

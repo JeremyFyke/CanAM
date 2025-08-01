@@ -8,7 +8,7 @@ subroutine tqtend2aed(dqdt,dsdt,q,s,qs,qu,su,mc,du,qhat,shat,dp, &
                    mu,md,sd,qd,ql,dqldt,dsr, &
                    dsubcld,mb,jt,mx, &
                    dt,ilev,ilg,il1g,il2g,msg,     &
-                   eu,sdet,qdet,qld,qicd,sdhat,qdhat,sent,qent)
+                   eu,sdet,qdet,qld,qicd)
   !
   !     * may 03/2018 - n.mcfarlane. added code to prevent statcld crashes.
   !     * may 27/2006 - m.lazare.    new version for gcm15f:
@@ -59,10 +59,6 @@ subroutine tqtend2aed(dqdt,dsdt,q,s,qs,qu,su,mc,du,qhat,shat,dp, &
   real, intent(in), dimension(ilg,ilev) :: qdet
   real, intent(in), dimension(ilg,ilev) :: qld
   real, intent(in), dimension(ilg,ilev) :: qicd
-  real, intent(in), dimension(ilg,ilev) :: sdhat
-  real, intent(in), dimension(ilg,ilev) :: qdhat
-  real, intent(in), dimension(ilg,ilev) :: sent
-  real, intent(in), dimension(ilg,ilev) :: qent
 
   !==================================================================
   ! physical (adjustable) parameters
@@ -160,13 +156,11 @@ subroutine tqtend2aed(dqdt,dsdt,q,s,qs,qu,su,mc,du,qhat,shat,dp, &
                      * dsr(il,j) * ((mc(il,j) * (shat(il,j) - s(il,j)) &
                      + mc(il,j + 1) * (s(il,j) - shat(il,j + 1)))/dp(il,j) &
                      +du(il,j)*(sdet(il,j)-s(il,j)-hs*qicd(il,j)/cpres) &
-                     -eu(il,j)*(sent(il,j)-s(il,j)) &
                      - hv/cpres * du(il,j) * (beta * qld(il,j) + (1 - beta) * qld(il,j + 1))  )
         dqdt(il,j) = facq(il,j) &
                      * dsr(il,j) * ((mc(il,j) * (qhat(il,j) - q(il,j)) &
                      + mc(il,j + 1) * (q(il,j) - qhat(il,j + 1)))/dp(il,j) &
                      +du(il,j)*(qdet(il,j)-q(il,j)+qicd(il,j)) &
-                     -eu(il,j)*(qent(il,j)-q(il,j)) &              
                      +du(il,j)*(beta*qld(il,j)+(1-beta)*qld(il,j+1)) ) 
 
       end if

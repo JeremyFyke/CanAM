@@ -186,40 +186,38 @@
   !     * save tracer fields every istr timesteps.
   !
   if (ntraca > 0) then
-     if (phys_options%carbon) then
-        if (phys_options%specified_co2) then
+     if (phys_options%specified_co2) then
   !  * IF RUNNING INVERSE EXPERIMENT FOR CARBON CYCLE, WE WANT TO STORE
   !  * THE MMR VALUE OF CO2 INTO THE (0,0) COEFFICIENT OF THE TRACER
   !  * ARRAY (FOR THE CARBON PORTION) AND ZERO OUT THE OTHER COEFFICIENTS.
   !  * THIS WILL ENABLE ALL ASSOCIATED DIAGNOSTICS TO WORK THE SAME WITH/
   !  * WITHOUT THE INVERSE CALCULATION.
-            do na = 1,ntrspec
-              n=indxa(na)
-              if (n == ico2) then
-                if (itrvar==nc4to8("   Q") .or. &
-                     (itrvar == nc4to8("QHYB") .and. spc_tracers(n)%xref == 0.)) then
-                   real_zero = sqrt(2.)*rmco2
-                   real_rest = 0.
-                else
-                   pinv  = 1. / spc_tracers(n)%xpow
-                   xxref = spc_tracers(n)%xref / &
-                          ((1. + spc_tracers(n)%xpow * log(spc_tracers(n)%xref/rmco2))**pinv)
-                   real_zero = sqrt(2.)*xxref
-                   real_rest = spc_tracers(n)%xmin
-                end if
-                do l = 1,ilev
-                  do i = 1,la
-                    mnk = (l-1)*la+i
-                    trac(mnk,na) = cmplx(real_rest,0.)
-                  enddo
-                  if (mynode == 0) then
-                    mnk = (l-1)*la+1
-                    trac(mnk,na) = cmplx(real_zero,0.)
-                  end if
-                end do
-              end if
-            end do
-        end if
+         do na = 1,ntrspec
+           n=indxa(na)
+           if (n == ico2) then
+             if (itrvar==nc4to8("   Q") .or. &
+                  (itrvar == nc4to8("QHYB") .and. spc_tracers(n)%xref == 0.)) then
+                real_zero = sqrt(2.)*rmco2
+                real_rest = 0.
+             else
+                pinv  = 1. / spc_tracers(n)%xpow
+                xxref = spc_tracers(n)%xref / &
+                       ((1. + spc_tracers(n)%xpow * log(spc_tracers(n)%xref/rmco2))**pinv)
+                real_zero = sqrt(2.)*xxref
+                real_rest = spc_tracers(n)%xmin
+             end if
+             do l = 1,ilev
+               do i = 1,la
+                 mnk = (l-1)*la+i
+                 trac(mnk,na) = cmplx(real_rest,0.)
+               enddo
+               if (mynode == 0) then
+                 mnk = (l-1)*la+1
+                 trac(mnk,na) = cmplx(real_zero,0.)
+               end if
+             end do
+           end if
+         end do
      end if
      call putrac4x(nupr, trac, la, lrlmt, ilev, lh, kount, lstr, &
                    latotal, itrspec, ntrspec, ntrac, indxa)

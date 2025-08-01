@@ -9,9 +9,8 @@
 !! @author Norm McFarlane, John Scinocca
 ! Doxygen documentation by A. Ukhin
 !
-subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
-                   hmn,hsat,alpha,shat,ql, &
-                   euo,edo,dzo,duo,mdo,eps0o, &
+subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,dz, &
+                   qst,hmn,hsat,alpha,shat,ql,euo,duo,mdo,eps0, &
                    jb,lel,jt,mx,j0,jd,wrk, &
                    ilev,ilg,il1g,il2g,c0fac,msg)
   
@@ -45,27 +44,26 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   real, intent(inout)  , dimension(ilg,ilev) :: qu !< Updraft water vapor mixing ratio \f$[g/g]\f$
   real, intent(inout)  , dimension(ilg,ilev) :: su !< Ratio of the updraft dry static energy to the specific heat at constant pressure \f$[K]\f$
   real, intent(in)  , dimension(ilg,ilev) :: zf !< Height of model interface levels above the local surface \f$[m]\f$
+  real, intent(in)  , dimension(ilg,ilev) :: dz !< Layer depths  \f$[m]\f$
   real, intent(inout)  , dimension(ilg,ilev) :: qst !< Saturation value of the water vapor mixing ratio corresponding to the large-scale temperature \f$[g/g]\f$
   real, intent(inout)  , dimension(ilg,ilev) :: hmn !< Large-scale moist static energy \f$[J/kg]\f$
   real, intent(inout)  , dimension(ilg,ilev) :: hsat !< Large-scale moist static energy at saturation \f$[J/kg]\f$
   real, intent(in)  , dimension(ilg,ilev) :: alpha !< Work array not currently used in subroutine \f$[units]\f$
   real, intent(in)  , dimension(ilg,ilev) :: shat !< S interpolated to model interface levels \f$[K]\f$
-  real, intent(inout)  , dimension(ilg,ilev) :: ql !< Updraft liquid water mixing ratio \f$[g/g]\f$
-  real, intent(inout)  , dimension(ilg,ilev) :: euo !< Updraft entrainment rate used in scalar chemical tracer convective effects calculations \f$[m^{-1}]\f$
-  real, intent(inout)  , dimension(ilg,ilev) :: edo !< Downdraft entrainment rate used in scalar chemical tracer convective effects calculations \f$[m^{-1}]\f$
-  real, intent(inout)  , dimension(ilg,ilev) :: dzo   !< Layer depths used in scalar chemical tracer convective effects calculations \f$[m]\f$
-  real, intent(inout)  , dimension(ilg,ilev) :: duo !< Updraft detrainment rate used in scalar chemical tracer convective effects calculations \f$[m^{-1}]\f$
-  real, intent(inout)  , dimension(ilg,ilev) :: mdo !< Downdraft mass flux used in scalar chemical tracer convective effects calculations \f$[m^{-1}]\f$
+  real, intent(out)  , dimension(ilg,ilev) :: ql !< Updraft liquid water mixing ratio \f$[g/g]\f$
+  real, intent(out)  , dimension(ilg,ilev) :: euo !< Updraft entrainment rate used in scalar chemical tracer convective effects calculations \f$[m^{-1}]\f$
+  real, intent(out)  , dimension(ilg,ilev) :: duo !< Updraft detrainment rate used in scalar chemical tracer convective effects calculations \f$[m^{-1}]\f$
+  real, intent(out)  , dimension(ilg,ilev) :: mdo !< Downdraft mass flux used in scalar chemical tracer convective effects calculations \f$[m^{-1}]\f$
 
-  real, intent(inout)  , dimension(ilg) :: eps0o !< Maximum updraft entrainment rate for the column \f$[m^{-1}]\f$
-  real, intent(inout)  , dimension(ilg) :: wrk !< Downdraft weighting function \f${[}\mu/(1+\mu PCP/EVP)]\f$ (note OUT) \f$[units]\f$
+  real, intent(out)  , dimension(ilg) :: eps0 !< Maximum updraft entrainment rate for the column \f$[m^{-1}]\f$
+  real, intent(out)  , dimension(ilg) :: wrk !< Downdraft weighting function \f${[}\mu/(1+\mu PCP/EVP)]\f$ (note OUT) \f$[units]\f$
 
   integer, intent(in),dimension(ilg) :: jb !< Index for the base level of the convective region for the column \f$[1]\f$
   integer, intent(in),dimension(ilg) :: lel !< Level of neutral buoyancy for an undiluted parcel ascending from the base level\f$[1]\f$
-  integer, intent(inout),dimension(ilg) :: jt !< Top level of deep convection (initially set to LEL and subsequently re-evaluated (note INOUT) \f$[1]\f$
+  integer, intent(out),dimension(ilg) :: jt !< Top level of deep convection (initially set to LEL and subsequently re-evaluated (note INOUT) \f$[1]\f$
   integer, intent(in),dimension(ilg) :: mx !< Lowest level for initiation of moist convection \f$[1]\f$
-  integer, intent(inout),dimension(ilg) :: j0 !< Level of minimum saturated moist static energy (note OUT) \f$[1]\f$
-  integer, intent(inout),dimension(ilg) :: jd !< Level of the base of the updraft detrainment layer (note OUT) \f$[1]\f$
+  integer, intent(out),dimension(ilg) :: j0 !< Level of minimum saturated moist static energy (note OUT) \f$[1]\f$
+  integer, intent(out),dimension(ilg) :: jd !< Level of the base of the updraft detrainment layer (note OUT) \f$[1]\f$
 
   !
   !     * internal work fields:
@@ -108,7 +106,6 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   !     ************************************************************
   !
   real, dimension(ilg,ilev) :: vmf_gamma
-  real, dimension(ilg,ilev) :: dz
   real, dimension(ilg,ilev) :: hu
   real, dimension(ilg,ilev) :: hd
   real, dimension(ilg,ilev) :: qsthat
@@ -116,7 +113,6 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   real, dimension(ilg,ilev) :: gamhat
   real, dimension(ilg,ilev) :: cu
   real, dimension(ilg,ilev) :: qds
-  real, dimension(ilg)      :: eps0
   real, dimension(ilg)      :: rmue
   real, dimension(ilg)      :: zdef
   real, dimension(ilg)      :: fact
@@ -162,11 +158,6 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   !----------------------------------------------------------------------
   zeps = 1.e-33
   epslim = 0.001
-  do k = msg + 1,ilev - 1
-    do il = il1g,il2g
-      dz(il,k) = zf(il,k) - zf(il,k + 1)
-    end do
-  end do ! loop 10
   !
   do k = msg + 1,ilev
     do il = il1g,il2g
@@ -219,7 +210,6 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
     gamhat(il,msg + 1) = vmf_gamma(il,msg + 1)
     totpcp(il)  = 0.
     totevp(il)  = 0.
-    dz(il,ilev) = zf(il,ilev)
     rl(il) = hv
     jt(il) = lel(il)
     eps0(il) = 0.
@@ -601,16 +591,13 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   !
   do j = msg + 1,ilev
     do il = il1g,il2g
-      dzo(il,j) = dz(il,j)
       euo(il,j) = eu(il,j)
-      edo(il,j) = ed(il,j)
       duo(il,j) = du(il,j)
       mdo(il,j) = md(il,j)
     end do
   end do ! loop 923
   !
   do il = il1g,il2g
-    eps0o(il) = eps0(il)
     if (eps0(il) > 0.) then
       totevp(il) = totevp(il) + md(il,jd(il)) * q(il,jd(il) - 1) &
                    - md(il,jb(il)) * qd(il,jb(il))
@@ -641,9 +628,9 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   !
   do il = il1g,il2g
     wrk(il) = 0.
-    if (eps0(il) > 0. .and. totevp(il) /= 0.) then
-      wrk(il) = min(one, weight * totevp(il) &
-                /(totevp(il) + weight * totpcp(il)))
+    fac = totevp(il) + weight * totpcp(il)
+    if (fac /= 0.) then
+      wrk(il) = min(one, weight * totevp(il) / fac)
     end if
   end do ! loop 960
   !

@@ -996,10 +996,8 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
         !         * cycle, it is based on tracer density (kg/m3).
         !
         tendfac = xtg(il,l,n)
-        if (phys_options%carbon) then
-          if (n == ico2) then
-            tendfac = xtg(il,l,n) * pressg(il) * shj(il,l)/(rgas * tg(il,l))
-          end if
+        if (n == ico2) then
+          tendfac = xtg(il,l,n) * pressg(il) * shj(il,l)/(rgas * tg(il,l))
         end if
         phys_arrays%xwf0rol(il,l,n) = max(abs(tendfac),tctoff)
       end do

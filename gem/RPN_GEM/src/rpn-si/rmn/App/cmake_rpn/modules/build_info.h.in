@@ -5,31 +5,14 @@
 
 /* Warning: The project name macro does not include quotes!  This is so we can
     cat it into a symbol name */
-#define PROJECT_NAME                 @PROJECT_NAME@
-#define PROJECT_NAME_STRING         "@PROJECT_NAME@"
-#define PROJECT_VERSION_STRING      "@PROJECT_NAME@ @PROJECT_VERSION@ @EC_ARCH@ @GIT_COMMIT_TIMESTAMP@"
-#define PROJECT_DESCRIPTION_STRING  "@PROJECT_DESCRIPTION@"
-#define VERSION                     "@PROJECT_VERSION@"
-#define GIT_VERSION                 "@GIT_VERSION@"
-#define GIT_COMMIT                  "@GIT_COMMIT@"
-#define GIT_COMMIT_TIMESTAMP        "@GIT_COMMIT_TIMESTAMP@"
-#define GIT_STATUS                  "@GIT_STATUS@"
-#define EC_ARCH                     "@EC_ARCH@"
-#define BUILD_USER                  "@EC_USER@"
-
-/*
-    BUILD_TIMESTAMP contains the date of the latest make issued when the
-    repository status changed.
-
-    If modifications are done when GIT_STATUS is already "dirty",
-    this date will not be updated. Going from clean to dirty or vice versa
-    or a new commit will cause this date to be updated when make is launched.
-
-    It is kept for backward compatibility and we advise that you
-    use GIT_VERSION instead. Frequent commits and personnal/feature/bugfix
-    branches will remove the reliance on the BUILD_TIMESTAMP to track code states.
-*/
-#define BUILD_TIMESTAMP             "@BUILD_TIMESTAMP@"
+#define PROJECT_NAME               @PROJECT_NAME@
+#define PROJECT_NAME_STRING        "@PROJECT_NAME@"
+#define PROJECT_VERSION_STRING     "@PROJECT_NAME@ @PROJECT_VERSION@ @EC_ARCH@ @BUILD_TIMESTAMP@"
+#define PROJECT_DESCRIPTION_STRING "@PROJECT_DESCRIPTION@"
+#define VERSION                    "@PROJECT_VERSION@"
+#define EC_ARCH                    "@EC_ARCH@"
+#define BUILD_USER                 "@EC_USER@"
+#define BUILD_TIMESTAMP            "@BUILD_TIMESTAMP@"
 
 #define C_COMPILER_ID            "@CMAKE_C_COMPILER_ID@"
 #define C_COMPILER_VERSION       "@CMAKE_C_COMPILER_VERSION@"
@@ -39,5 +22,7 @@
 
 #define FORTRAN_COMPILER_ID      "@CMAKE_Fortran_COMPILER_ID@"
 #define FORTRAN_COMPILER_VERSION "@CMAKE_Fortran_COMPILER_VERSION@"
+
+#define WITH_OPENMP "@WITH_OPENMP@"
 
 #endif /* _BUILD_INFO_H */

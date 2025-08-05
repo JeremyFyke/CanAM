@@ -1,1 +1,1 @@
-inteloneapi-2021.4.0.cmake
+intel.cmake

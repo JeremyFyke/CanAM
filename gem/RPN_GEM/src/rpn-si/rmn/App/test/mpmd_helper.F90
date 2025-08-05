@@ -42,15 +42,12 @@ subroutine validate_comm_size(comm, expected_num_procs, msg)
     end if
 end subroutine validate_comm_size
 
-
 subroutine mpmd_end_test()
     implicit none
-    integer :: ierror
-
-    app_status=app_end(0)
-    call App_MPMD_Finalize()
-    call MPI_Finalize(ierror)
+    integer :: ierr
+    ! return_status = app_end(0)
+    call Mpmd_Finalize()
+    ! call MPI_Finalize(ierr)
 end subroutine mpmd_end_test
-
 
 end module app_test_mpmd_helper

@@ -1,7 +1,7 @@
 
-#include "App_MPMD.h"
+#include "MPMD.h"
 
-void validate_comm_size(const MPI_Comm comm, const int expected_num_procs) {
+void validate_comm_size(MPI_Comm comm, const int expected_num_procs) {
     if (expected_num_procs == 0) {
         if (comm != MPI_COMM_NULL) {
             App_Log(APP_ERROR, "We were expecting a NULL communicator!\n");
@@ -18,32 +18,20 @@ void validate_comm_size(const MPI_Comm comm, const int expected_num_procs) {
     }
 }
 
+int main(int argc, char* argv[])
+{
+    Mpmd_Init(MPMD_TEST5_ID);
 
-int main() {
-    MPI_Init(NULL, NULL);
+    validate_comm_size(Mpmd_Get_own_comm(), 5);
 
-    App_Init(APP_MASTER, "mpmd_5", "test", "mpmd context attempt", "now");
-    App_MPMD_Init();
-    App_Start();
-
-    const int mpmd_5id = App_MPMD_GetSelfComponentId();
-
-    validate_comm_size(App_MPMD_GetSelfComm(), 5);
-
-    const int mpmd_1id = App_MPMD_GetComponentId("mpmd_1");
-
-    if (!App_MPMD_HasComponent("mpmd_1")) {
+    if (!Mpmd_Has_component(MPMD_TEST1_ID)) {
         App_Log(APP_ERROR, "%s: Can only be launched if MPMD_1 is also present\n", __func__);
         exit(1);
     }
 
-    const MPI_Comm comm_15 = App_MPMD_GetSharedComm(2, (int[]){mpmd_1id, mpmd_5id});
+    const MPI_Comm comm_15 = Mpmd_Get_shared_comm((int[]){MPMD_TEST5_ID, MPMD_TEST1_ID}, 2);
     validate_comm_size(comm_15, 1 + 5);
 
-    App_End(0);
-    App_MPMD_Finalize();
-
-    MPI_Finalize();
-
-    return(0);
+    Mpmd_Finalize();
+    return 0;
 }

@@ -1,6 +1,6 @@
 # Copyright 2021, Her Majesty the Queen in right of Canada
 
-message(FATAL "(EC) This combination of compiler and architecture is not yet ready for use")
+message(FATAL "(EC) This combinaison of compiler and architecture not yet ready for use")
 
 add_definitions(-DLittle_Endian)
 
@@ -8,10 +8,6 @@ if("C" IN_LIST languages)
     set(CMAKE_C_FLAGS "-W" CACHE STRING "C compiler flags" FORCE)
     set(CMAKE_C_FLAGS_DEBUG "-O0 -g")
     set(CMAKE_C_FLAGS_RELEASE "-O2")
-
-    if(WITH_PROFILING)
-        string(APPEND CMAKE_C_FLAGS " -fprofile-generate")
-    endif()
 endif()
 
 if("Fortran" IN_LIST languages)
@@ -19,11 +15,7 @@ if("Fortran" IN_LIST languages)
     set(CMAKE_Fortran_FLAGS_DEBUG "-O0 -g")
     set(CMAKE_Fortran_FLAGS_RELEASE "-O2")
 
-    if(WITH_PROFILING)
-        string(APPEND CMAKE_Fortran_FLAGS " -fprofile-generate")
-    endif()
-
-    string(APPEND MPI_Fortran_COMPILE_FLAGS " ${CMAKE_Fortran_FLAGS}")
+    set(MPI_Fortran_COMPILE_FLAGS "${MPI_Fortran_COMPILE_FLAGS} ${CMAKE_Fortran_FLAGS}" CACHE STRING "Fortran compiler flags")
 endif()
 
 set(CMAKE_EXE_LINKER_FLAGS_INIT "-s")

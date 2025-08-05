@@ -1,11 +1,12 @@
 #----- Compiled object/library files
 *.o
 *.a
+*.mod
 
 #----- Editor pattern
 *.sw[po]
 *~
 
-#----- build directory at the root path
-/build**/*
+#----- buil directory at the root path
+/build/
 /.vscode/

@@ -1,6 +1,5 @@
 
 program mpmd_1
-    use mpi
     use app
     use app_mpmd
     use app_test_mpmd_helper
@@ -8,55 +7,46 @@ program mpmd_1
 
     integer :: comm_12, comm_123, comm_13, comm_14, comm_124, comm_134
     integer :: comm_15
-    integer :: mpmd_1id, mpmd_2id, mpmd_3id, mpmd_4id, mpmd_5id
-    integer :: ierror
+    integer :: return_status
 
-    app_ptr=App_Init(0,"mpmd_1","test", "mpmd context attempt","now")
+    call Mpmd_Init(MPMD_TEST1_ID)
+    ! call mpmd_end_test()
+    ! stop
 
-    call MPI_INIT(ierror)
-    call App_MPMD_Init()
-    call App_Start()
+    call validate_comm_size(Mpmd_get_own_comm(), NUM_PROCS_TEST1, '(1)')
 
-    mpmd_1id = App_MPMD_GetSelfComponentId()
-    mpmd_2id = App_MPMD_GetComponentId('mpmd_2')
-    mpmd_3id = App_MPMD_GetComponentId('mpmd_3')
-    mpmd_4id = App_MPMD_GetComponentId('mpmd_4')
-    mpmd_5id = App_MPMD_GetComponentId('mpmd_5')
-
-    call validate_comm_size(App_MPMD_GetSelfComm(), NUM_PROCS_TEST1, '(1)')
-
-    if (App_MPMD_HasComponent("mpmd_2")) then
-        comm_12 = App_MPMD_GetSharedComm([mpmd_1id, mpmd_2id])
+    if (Mpmd_has_component(MPMD_TEST2_ID)) then
+        comm_12 = Mpmd_get_shared_comm([MPMD_TEST1_ID, MPMD_TEST2_ID])
         call validate_comm_size(comm_12, NUM_PROCS_TEST1 + NUM_PROCS_TEST2, '(1, 2)')
     end if
 
-    if (App_MPMD_HasComponent("mpmd_2") .and. App_MPMD_HasComponent("mpmd_3")) then
-        comm_123 = App_MPMD_GetSharedComm([mpmd_3id, mpmd_1id, mpmd_2id])
+    if (Mpmd_has_component(MPMD_TEST2_ID) .and. Mpmd_has_component(MPMD_TEST3_ID)) then
+        comm_123 = Mpmd_get_shared_comm([MPMD_TEST3_ID, MPMD_TEST1_ID, MPMD_TEST2_ID])
         call validate_comm_size(comm_123, NUM_PROCS_TEST1 + NUM_PROCS_TEST2 + NUM_PROCS_TEST3, '(1, 2, 3)')
     end if
 
-    if (App_MPMD_HasComponent("mpmd_3")) then
-        comm_13 = App_MPMD_GetSharedComm([mpmd_1id, mpmd_3id])
+    if (Mpmd_has_component(MPMD_TEST3_ID)) then
+        comm_13 = Mpmd_get_shared_comm([MPMD_TEST1_ID, MPMD_TEST3_ID])
         call validate_comm_size(comm_13, NUM_PROCS_TEST1 + NUM_PROCS_TEST3, '(1, 3)')
     end if
 
-    if (App_MPMD_HasComponent("mpmd_4")) then
-        comm_14 = App_MPMD_GetSharedComm([mpmd_1id, mpmd_4id])
+    if (Mpmd_has_component(MPMD_TEST4_ID)) then
+        comm_14 = Mpmd_get_shared_comm([MPMD_TEST1_ID, MPMD_TEST4_ID])
         call validate_comm_size(comm_14, NUM_PROCS_TEST1 + NUM_PROCS_TEST4, '(1, 4)')
     end if
 
-    if (App_MPMD_HasComponent("mpmd_2") .and. App_MPMD_HasComponent("mpmd_4")) then
-        comm_124 = App_MPMD_GetSharedComm([mpmd_4id, mpmd_1id, mpmd_2id])
+    if (Mpmd_has_component(MPMD_TEST2_ID) .and. Mpmd_has_component(MPMD_TEST4_ID)) then
+        comm_124 = Mpmd_get_shared_comm([MPMD_TEST4_ID, MPMD_TEST1_ID, MPMD_TEST2_ID])
         call validate_comm_size(comm_124, NUM_PROCS_TEST1 + NUM_PROCS_TEST2 + NUM_PROCS_TEST4, '(1, 2, 4)')
     end if
 
-    if (App_MPMD_HasComponent("mpmd_3") .and. App_MPMD_HasComponent("mpmd_4")) then
-        comm_134 = App_MPMD_GetSharedComm([mpmd_4id, mpmd_1id, mpmd_3id])
+    if (Mpmd_has_component(MPMD_TEST3_ID) .and. Mpmd_has_component(MPMD_TEST4_ID)) then
+        comm_134 = Mpmd_get_shared_comm([MPMD_TEST4_ID, MPMD_TEST1_ID, MPMD_TEST3_ID])
         call validate_comm_size(comm_134, NUM_PROCS_TEST1 + NUM_PROCS_TEST3 + NUM_PROCS_TEST4, '(1, 3, 4)')
     end if
 
-    if (App_MPMD_HasComponent("mpmd_5")) then
-        comm_15 = App_MPMD_GetSharedComm([mpmd_5id, mpmd_1id])
+    if (Mpmd_has_component(MPMD_TEST5_ID)) then
+        comm_15 = Mpmd_get_shared_comm([MPMD_TEST5_ID, MPMD_TEST1_ID])
         call validate_comm_size(comm_15, NUM_PROCS_TEST1 + NUM_PROCS_TEST5, '(1, 5)')
     end if
 

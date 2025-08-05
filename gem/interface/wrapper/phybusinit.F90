@@ -38,7 +38,7 @@
   character(len=4) :: c_im_nbs,c_nbs,c_im,c_ignd,c_levoz,c_levozc,c_ntrac,c_levwf,  &
                       c_levair,c_ntld,c_ntld_ican,c_ntld_icanp1,c_ntld_ignd,c_ntld_4,c_2_ntrac,  &
                       c_ntld_ican_ignd,c_ntld_ictem_ignd,c_ntld_ictem,n_nk, &
-                      c_izpblm, c_izpblt
+                      c_izpblm, c_izpblt, c_isccp_pt, c_cosp_active
 
   character(len=4) :: c_4, c_3, c_2, c_12, c_nlklm, c_ntld_2, c_ictem, c_ntld_ictemp1,  &
                       c_ilevp2, c_ilevp2_nrfp, c_nrfp, c_im_nrfp, &
@@ -147,6 +147,11 @@
      write(c_izpblm,  '(i4)') izpblm
   end if
 
+  if (diag_options%switch_cosp_diag) then
+     write(c_isccp_pt,  '(i4)') 7 * 7
+     write(c_cosp_active,  '(i4)') 40
+  end if
+  
   istat = wb_get('itf_phy/Bcor_cabcor', Bcor_cabcor_S)
 
 #define PHYSBUSDEF

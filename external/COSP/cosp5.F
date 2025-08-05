@@ -13975,15 +13975,37 @@
 ! ########################################################################################
 ! Compute mean optical thickness.
 ! ########################################################################################
+      !WRITE(6,*) 'optical_thickness ',optical_thickness(:,:)
+      !WRITE(6,*) 'cloudMask ',cloudMask(:,:)
+      !WRITE(6,*) 'Cloud_Fraction_Total_Mean ',
+      !&                              Cloud_Fraction_Total_Mean(1:nPoints)
+
       Optical_Thickness_Total_Mean(1:nPoints) =
-     & sum(optical_thickness, mask = cloudMask,      dim = 2) /
+     & sum(optical_thickness, mask = cloudMask,      dim = 2) 
+
+       where(Cloud_Fraction_Total_Mean(1:nPoints) > 0.0)
+         Optical_Thickness_Total_Mean(1:nPoints) = 
+     &   Optical_Thickness_Total_Mean(1:nPoints) /
      &                              Cloud_Fraction_Total_Mean(1:nPoints)
+       end where
+
       Optical_Thickness_Water_Mean(1:nPoints) =
-     & sum(optical_thickness, mask = waterCloudMask, dim = 2) /
+     & sum(optical_thickness, mask = waterCloudMask, dim = 2)
+
+       where(Cloud_Fraction_Water_Mean(1:nPoints) > 0.0)
+       Optical_Thickness_Water_Mean(1:nPoints) =
+     & Optical_Thickness_Water_Mean(1:nPoints) /
      &                              Cloud_Fraction_Water_Mean(1:nPoints)
+       end where
+
       Optical_Thickness_Ice_Mean(1:nPoints)   =
-     & sum(optical_thickness, mask = iceCloudMask,   dim = 2) /
+     & sum(optical_thickness, mask = iceCloudMask,   dim = 2)
+
+       where(Cloud_Fraction_Ice_Mean(1:nPoints) > 0.0)
+         Optical_Thickness_Ice_Mean(1:nPoints) =
+     &   Optical_Thickness_Ice_Mean(1:nPoints)/
      &                                Cloud_Fraction_Ice_Mean(1:nPoints)
+       end where
 
 ! ########################################################################################
 ! We take the absolute value of optical thickness here to satisfy compilers that complains
@@ -13993,23 +14015,44 @@
 
       Optical_Thickness_Total_MeanLog10(1:nPoints) =
      & sum(log10(abs(optical_thickness)), mask = cloudMask, dim = 2)
-     & / Cloud_Fraction_Total_Mean(1:nPoints)
+       
+       where(Cloud_Fraction_Total_Mean(1:nPoints) > 0.0)
+         Optical_Thickness_Total_MeanLog10(1:nPoints) =
+     &   Optical_Thickness_Total_MeanLog10(1:nPoints) /
+     &   Cloud_Fraction_Total_Mean(1:nPoints)
+        end where
 
       Optical_Thickness_Water_MeanLog10(1:nPoints) =
      & sum(log10(abs(optical_thickness)),mask = waterCloudMask,dim = 2)
-     & / Cloud_Fraction_Water_Mean(1:nPoints)
+      where(Cloud_Fraction_Water_Mean(1:nPoints) > 0.0)
+        Optical_Thickness_Water_MeanLog10(1:nPoints) =
+     &  Optical_Thickness_Water_MeanLog10(1:nPoints) /
+     &  Cloud_Fraction_Water_Mean(1:nPoints)
+       end where
 
       Optical_Thickness_Ice_MeanLog10(1:nPoints) =
      & sum(log10(abs(optical_thickness)), mask = iceCloudMask,dim = 2)
-     & / Cloud_Fraction_Ice_Mean(1:nPoints)
-
+      where(Cloud_Fraction_Ice_Mean(1:nPoints) > 0.0)
+        Optical_Thickness_Ice_MeanLog10(1:nPoints) =
+     &  Optical_Thickness_Ice_MeanLog10(1:nPoints) /
+     &  Cloud_Fraction_Ice_Mean(1:nPoints)
+       end where
+       
       Cloud_Particle_Size_Water_Mean(1:nPoints) =
-     & sum(particle_size, mask = waterCloudMask, dim = 2) /
-     & Cloud_Fraction_Water_Mean(1:nPoints)
+     & sum(particle_size, mask = waterCloudMask, dim = 2)
+       where(Cloud_Fraction_Water_Mean(1:nPoints) > 0.0)
+        Cloud_Particle_Size_Water_Mean(1:nPoints) =
+     &  Cloud_Particle_Size_Water_Mean(1:nPoints) /
+     &  Cloud_Fraction_Water_Mean(1:nPoints)
+       end where
 
       Cloud_Particle_Size_Ice_Mean(1:nPoints) =
-     & sum(particle_size, mask = iceCloudMask,   dim = 2) /
-     & Cloud_Fraction_Ice_Mean(1:nPoints)
+     & sum(particle_size, mask = iceCloudMask,   dim = 2)
+       where(Cloud_Fraction_Ice_Mean(1:nPoints) > 0.0)
+         Cloud_Particle_Size_Ice_Mean(1:nPoints) =
+     &   Cloud_Particle_Size_Ice_Mean(1:nPoints) /
+     &   Cloud_Fraction_Ice_Mean(1:nPoints)
+       end where
 
       Cloud_Top_Pressure_Total_Mean(1:nPoints) =
      & sum(cloud_top_pressure, mask = cloudMask, dim = 2) /
@@ -14017,19 +14060,38 @@
 
       Liquid_Water_Path_Mean(1:nPoints) =
      & LWP_conversion*sum(particle_size*optical_thickness,
-     &  mask=waterCloudMask,dim=2)/Cloud_Fraction_Water_Mean(1:nPoints)
+     &  mask=waterCloudMask,dim=2)
+       where (Cloud_Fraction_Water_Mean(1:nPoints) > 0.0)
+         Liquid_Water_Path_Mean(1:nPoints) =
+     &   Liquid_Water_Path_Mean(1:nPoints) /
+     &   Cloud_Fraction_Water_Mean(1:nPoints)
+       end where
 
       Ice_Water_Path_Mean(1:nPoints) =
      & LWP_conversion * ice_density*sum(particle_size*optical_thickness,
-     & mask=iceCloudMask,dim = 2) /Cloud_Fraction_Ice_Mean(1:nPoints)
+     & mask=iceCloudMask,dim = 2) 
+     
+       where (Cloud_Fraction_Ice_Mean(1:nPoints) > 0.0)
+         Ice_Water_Path_Mean(1:nPoints) =
+     &   Ice_Water_Path_Mean(1:nPoints) /
+     &   Cloud_Fraction_Ice_Mean(1:nPoints)
+       end where
 
       Liq_CDNC_Mean(1:nPoints) =
      &                        sum(cdnc_liq, mask=warmCloudMask, dim = 2)
-     &                      / Cloud_Fraction_Warm_Mean(1:nPoints)
+       where (Cloud_Fraction_Warm_Mean(1:nPoints) > 0.0)
+         Liq_CDNC_Mean(1:nPoints) =
+     &   Liq_CDNC_Mean(1:nPoints) /
+     &   Cloud_Fraction_Warm_Mean(1:nPoints)
+       end where
 
       Liq_CDNC_GCM_Mean(1:nPoints) =
      &                    sum(cdnc_liq_gcm, mask=warmCloudMask, dim = 2)
-     &                  / Cloud_Fraction_Warm_Mean(1:nPoints)
+       where (Cloud_Fraction_Warm_Mean(1:nPoints) > 0.0)
+         Liq_CDNC_GCM_Mean(1:nPoints) =
+     &   Liq_CDNC_GCM_Mean(1:nPoints) /
+     &   Cloud_Fraction_Warm_Mean(1:nPoints)
+       end where
 
 ! ########################################################################################
 ! Normalize pixel counts to fraction.
@@ -17248,10 +17310,10 @@
       end
 
 
-      SUBROUTINE COSP_SIM_DRIVER(CLW_SUB,    ! CLOUD LIQUID WATER   ! SUBCOLUMN INPUT
-     +                           CIC_SUB,    ! CLOUD ICE WATER
-     +                           REL_SUB,    ! LIQUID PARTICLE SIZES
-     +                           REI_SUB,    ! ICE PARTICLE SIZES
+      SUBROUTINE COSP_SIM_DRIVER(CLW_SUB_IN,    ! CLOUD LIQUID WATER   ! SUBCOLUMN INPUT
+     +                           CIC_SUB_IN,    ! CLOUD ICE WATER
+     +                           REL_SUB_IN,    ! LIQUID PARTICLE SIZES
+     +                           REI_SUB_IN,    ! ICE PARTICLE SIZES
      +                           TINT_IN,    ! INTERFACE TEMPERATURE
      +                           RMIX_IN,    ! RAIN MIXING RATIOS   ! 3D INPUT
      +                           SMIX_IN,    ! SNOW MIXING RATIOS
@@ -17272,16 +17334,19 @@
      +                           EMIS_IN,    ! SURFACE EMISSIVITY
      +                           LAT_IN,     ! LATITUDE IN RADIANS
      +                           LON_IN,     ! LONGITIDE IN DEGREES
+     +                           PA,         ! Physics arrays
      +                           ICERES,     ! FLAG THAT GRIDBOX UNDER SWATH
      +                           LLIDAR,     ! LIDAR VERTICAL GRID
      +                           LRADAR,     ! RADAR VERTICAL GRID
      +                           LLIDARTEMP, ! LIDAR CLOUD PHASE TEMPERATURE BINS
+     +                           ISEEDROW,   ! Random number seed
      +                           IL1,        ! SIZES, CUTOFFS AND FLAGS
      +                           IL2,
      +                           ILG,
      +                           LAY,
      +                           LEV,
      +                           NXLOC,
+     +                           NXLOC_COSP,
      +                           JLAT,
      +                           NSUBCOL,
      +                           CLDWATMIN,
@@ -17302,14 +17367,16 @@
       USE MOD_COSP_MODIS_SIMULATOR
 
       USE PHYS_CONSTS, ONLY : GRAV, RGAS
+      use agcm_types_mod, only : phys_arrays_type
+
       IMPLICIT NONE
 
 ! Input variables
       REAL, DIMENSION(ILG,LAY,NXLOC), INTENT(IN) ::
-     + CLW_SUB,
-     + CIC_SUB,
-     + REL_SUB,
-     + REI_SUB
+     + CLW_SUB_IN,
+     + CIC_SUB_IN,
+     + REL_SUB_IN,
+     + REI_SUB_IN
 
       REAL, DIMENSION(ILG,LEV), INTENT(IN) ::
      + TINT_IN
@@ -17339,6 +17406,9 @@
      + LON_IN,
      + Z_SFC
 
+      integer, dimension(ilg, 4), intent(in) ::
+     + iseedrow
+
       INTEGER, DIMENSION(ILG), INTENT(IN) ::
      + ICERES
 
@@ -17349,6 +17419,7 @@
      + LAY,
      + LEV,
      + NXLOC,
+     + NXLOC_COSP,
      + JLAT,
      + NSUBCOL,
      + Iswath
@@ -17366,13 +17437,17 @@
       INTEGER, DIMENSION(TEMP_COSP_MAX), INTENT(OUT) ::
      + LLIDARTEMP
 
+! In and out variables
+      type(phys_arrays_type), intent(inout) :: pa
+
 ! Local variables
       integer :: Ncolumns       ! Number of subcolumns in SCOPS
       integer :: Npoints        ! Number of gridpoints
       integer :: Nlevels        ! Number of levels
 
       integer,parameter :: ntsteps=1
-      integer :: i,k,ip,it,n,il,ipnt,ir,isr,ize,icol,ibox
+      integer :: i,k,ip,it,n,il,ipnt,ir,isr,ize,icol,ibox,ind1,
+     +           icolumn, isample
 
       type(cosp_config) :: cfg  ! Configuration options
       type(cosp_gridbox) :: gbx ! Gridbox information. Input for COSP
@@ -17404,10 +17479,22 @@
       integer :: platform,satellite,Instrument,Nchannels
       double precision :: time(ntsteps)=(/1.D0/)
       double precision :: time_bnds(ntsteps+1)=(/1.D0,2.D0/)
+      logical :: rt_column_sample
 ! New local variables
       real, dimension(ILG,LAY) :: DZ ! Layer thickness in meters
       REAL :: ROG
+      REAL, DIMENSION(ILG,LAY,NXLOC_COSP) ::
+     + CLW_SUB,
+     + CIC_SUB,
+     + REL_SUB,
+     + REI_SUB
 
+       integer, dimension(ILG) ::
+     + ran_index
+
+      real, dimension(ILG) ::
+     + ran_num
+     
   !---------------- End of declaration of variables --------------
 
 ! PARAMETERS
@@ -17423,7 +17510,7 @@
 ! Set some of the the configuration flags passed in from GCM
 
       NPOINTS=IL2-IL1+1         ! Number of gridpoints
-      NCOLUMNS=NXLOC            ! Number of subcolumns
+      NCOLUMNS=NXLOC_COSP       ! Number of subcolumns
       NLEVELS=LAY               ! Number of model levels
 
 
@@ -17474,6 +17561,18 @@
      3  landmask(Npoints),mr_ozone(Npoints,Nlevels),
      4  u_wind(Npoints),v_wind(Npoints))
 
+      rt_column_sample=.true.
+      if (rt_column_sample) then
+         clw_sub(il1:il2,1:lay,1:nxloc_cosp)  =  
+     +                           clw_sub_in(il1:il2,1:lay,1:nxloc:1)
+         cic_sub(il1:il2,1:lay,1:nxloc_cosp)  =  
+     +                           cic_sub_in(il1:il2,1:lay,1:nxloc:1)
+         rel_sub(il1:il2,1:lay,1:nxloc_cosp)  =  
+     +                           rel_sub_in(il1:il2,1:lay,1:nxloc:1)
+         rei_sub(il1:il2,1:lay,1:nxloc_cosp)  =  
+     +                           rei_sub_in(il1:il2,1:lay,1:nxloc:1)
+      end if ! rt_column_sample
+
 !    Example that processes ntsteps. It always uses the same input data
 !      wmode = 'replace'         ! Only for first iteration
       do i=1,1
@@ -17508,6 +17607,8 @@
          IF (use_vgrid) THEN
             DO k = 1, Nlr
                LLIDAR(k) = vgrid%z(k)
+            END DO ! k
+            DO k = 1, Nlr               
                LRADAR(k) = vgrid%z(k)
             END DO ! k
          END IF
@@ -17547,6 +17648,7 @@
         !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
         ! Compute various fields from GCM input
         !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+     
          call create_fields_cosp(gbx,      ! OUTPUT
      +                           sgx,
      +                           CLW_SUB,  ! INPUT
@@ -17578,7 +17680,7 @@
      +                           ILG,
      +                           LAY,
      +                           LEV,
-     +                           NXLOC,
+     +                           NXLOC_COSP,
      +                           NSUBCOL,
      +                           CLDWATMIN,
      +                           COSZ_MIN,
@@ -17592,35 +17694,34 @@
          call cosp(overlap,Ncolumns,cfg,vgrid,gbx,sgx,sgradar,sglidar,
      1             isccp,misr,modis,stradar,stlidar)
 
-! Call subroutine to compute diagnotic fields needed for CERES
-      IF (Lceres_sim) THEN
-         ROG = RGAS/GRAV
-! Compute the layer thickness in meters
-         DO K = 1,LAY
-            DO IL = IL1,IL2
-               DZ(IL,K) = ROG*TEMP_IN(IL,K)
-     1                     * LOG(SHTJ(IL,K+1)/SHTJ(IL,K))
-            END DO ! IL
-         END DO ! K
-         CALL cosp_ceres_stats(isccp,        ! Input
-     1                         CLW_SUB,
-     2                         CIC_SUB,
-     3                         REL_SUB,
-     +                         sgx%dtau_s,
-     +                         TEMP_IN,
-     +                         CDNC_IN,
-     +                         DZ,
-     4                         Npoints,
-     5                         Ncolumns,
-     6                         nceres,
-     7                         IL1,
-     8                         IL2,
-     9                         LAY,
-     1                         ILG,
-     2                         ceres)        ! Output
-
-
-      END IF
+! ! Call subroutine to compute diagnotic fields needed for CERES
+!       IF (Lceres_sim) THEN
+!          ROG = RGAS/GRAV
+! ! Compute the layer thickness in meters
+!          DO K = 1,LAY
+!             DO IL = IL1,IL2
+!                DZ(IL,K) = ROG*TEMP_IN(IL,K)
+!      1                     * LOG(SHTJ(IL,K+1)/SHTJ(IL,K))
+!             END DO ! IL
+!          END DO ! K
+!          CALL cosp_ceres_stats(isccp,        ! Input
+!      1                         CLW_SUB,
+!      2                         CIC_SUB,
+!      3                         REL_SUB,
+!      +                         sgx%dtau_s,
+!      +                         TEMP_IN,
+!      +                         CDNC_IN,
+!      +                         DZ,
+!      4                         Npoints,
+!      5                         Ncolumns,
+!      6                         nceres,
+!      7                         IL1,
+!      8                         IL2,
+!      9                         LAY,
+!      1                         ILG,
+!      2                         ceres)        ! Output
+!
+!       END IF
 
         !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
         ! Accumulate fields into appropriate arrays
@@ -17637,21 +17738,22 @@
 ! ISCCP fields
 ! Cloud top pressure, albedo and optical thickness are weighted
 ! by the total cloud fraction
+            
             IF (Lalbisccp) THEN
                IF (isccp%meanalbedocld(ipnt) .GT. -998.0 .AND.
      1             isccp%totalcldarea(ipnt) .GT. -998.0) THEN
-                  albisccp(il) = albisccp(il)
-     1                         + isccp%meanalbedocld(ipnt)
-     2                         * isccp%totalcldarea(ipnt)*SAVECOSP
+                  pa%iccarow(il) = pa%iccarow(il)
+     1                           + isccp%meanalbedocld(ipnt)
+     2                           * isccp%totalcldarea(ipnt)*SAVECOSP
                END IF
             END IF
 
             IF (Ltauisccp) THEN
                IF (isccp%meantaucld(ipnt) .GT. -998.0 .AND.
      1             isccp%totalcldarea(ipnt) .GT. -998.0) THEN
-                  tauisccp(il) = tauisccp(il)
-     1                         + isccp%meantaucld(ipnt)
-     2                         * isccp%totalcldarea(ipnt)*SAVECOSP
+                  pa%icctrow(il) = pa%icctrow(il)
+     1                           + isccp%meantaucld(ipnt)
+     2                           * isccp%totalcldarea(ipnt)*SAVECOSP
                END IF
             END IF
 
@@ -17659,215 +17761,192 @@
             IF (Lpctisccp) THEN
                IF (isccp%meanptop(ipnt) .GT. -998.0 .AND.
      1             isccp%totalcldarea(ipnt) .GT. -998.0) THEN
-                  pctisccp(il) = pctisccp(il)
-     1                         + isccp%meanptop(ipnt)
-     2                         * isccp%totalcldarea(ipnt)*SAVECOSP
+                  pa%iccprow(il) = pa%iccprow(il)
+     1                           + isccp%meanptop(ipnt)
+     2                           * isccp%totalcldarea(ipnt)*SAVECOSP
                END IF
             END IF
 
             IF (Lcltisccp) THEN
                IF (isccp%totalcldarea(ipnt) .GT. -998.0) THEN
-                  cltisccp(il) = cltisccp(il)
-     1                         + isccp%totalcldarea(ipnt)*SAVECOSP
+                  pa%iccfrow(il) = pa%iccfrow(il)
+     1                           + isccp%totalcldarea(ipnt)*SAVECOSP
                END IF
             END IF
 
             IF (Lmeantbisccp) THEN
                IF (isccp%meantb(ipnt) .GT. -998.0) THEN
-                  meantbisccp(il) = meantbisccp(il)
-     1                            + isccp%meantb(ipnt)*SAVECOSP
+                  pa%itbrow(il) = pa%itbrow(il)
+     1                          + isccp%meantb(ipnt)*SAVECOSP
                END IF
             END IF
 
             IF (Lmeantbclrisccp) THEN
                IF (isccp%meantbclr(ipnt) .GT. -998.0) THEN
-                  meantbclrisccp(il) = meantbclrisccp(il)
+                  pa%itbrow(il) = pa%itbrow(il)
      1                               + isccp%meantbclr(ipnt)*SAVECOSP
                END IF
             END IF
 
             IF (Lisccp_sim) THEN
-               sunl(il) = sunl(il)+ gbx%sunlit(ipnt)*SAVECOSP
+               pa%sunlrow(il) = pa%sunlrow(il)
+     1                        + gbx%sunlit(ipnt)*SAVECOSP
             END IF
 
-! CALIPSO fields
+! ! CALIPSO fields
 
-            IF (Lclhcalipso) THEN
+             IF (Lclhcalipso) THEN
                IF (stlidar%cldlayer(ipnt,3) .GT. -998.0) THEN
-                  clhcalipso(il) = clhcalipso(il)
+                   pa%clhcrow(il) = pa%clhcrow(il)
      1                           + stlidar%cldlayer(ipnt,3)*SAVECOSP
-                  cnt_clhcalipso(il) = cnt_clhcalipso(il) + 1.0*SAVECOSP
-               END IF
-               IF (cfg%Linstant) THEN
-                  i_clhcalipso(il) = stlidar%cldlayer(ipnt,3)
-               END IF
-            END IF
+                pa%clhmrow(il) = pa%clhmrow(il) + 1.0*SAVECOSP
+                END IF
+             END IF
 
             IF (Lclmcalipso) THEN
                IF (stlidar%cldlayer(ipnt,2) .GT. -998.0) THEN
-                  clmcalipso(il) = clmcalipso(il)
+                  pa%clmcrow(il) = pa%clmcrow(il)
      1                           + stlidar%cldlayer(ipnt,2)*SAVECOSP
-                  cnt_clmcalipso(il) = cnt_clmcalipso(il) + 1.0*SAVECOSP
-               END IF
-               IF (cfg%Linstant) THEN
-                  i_clmcalipso(il) = stlidar%cldlayer(ipnt,2)
+                  pa%clmmrow(il) = pa%clmmrow(il) + 1.0*SAVECOSP
                END IF
             END IF
 
             IF (Lcllcalipso) THEN
                IF (stlidar%cldlayer(ipnt,1) .GT. -998.0) THEN
-                  cllcalipso(il) = cllcalipso(il)
+                  pa%cllcrow(il) = pa%cllcrow(il)
      1                           + stlidar%cldlayer(ipnt,1)*SAVECOSP
-                  cnt_cllcalipso(il) = cnt_cllcalipso(il) + 1.0*SAVECOSP
-               END IF
-               IF (cfg%Linstant) THEN
-                  i_cllcalipso(il) = stlidar%cldlayer(ipnt,1)
+                  pa%cllmrow(il) = pa%cllmrow(il) + 1.0*SAVECOSP
                END IF
             END IF
 
             IF (Lcltcalipso) THEN
                IF (stlidar%cldlayer(ipnt,4) .GT. -998.0) THEN
-                  cltcalipso(il) = cltcalipso(il)
+                  pa%cltcrow(il) = pa%cltcrow(il)
      1                           + stlidar%cldlayer(ipnt,4)*SAVECOSP
-                  cnt_cltcalipso(il) = cnt_cltcalipso(il) + 1.0*SAVECOSP
-               END IF
-               IF (cfg%Linstant) THEN
-                  i_cltcalipso(il) = stlidar%cldlayer(ipnt,4)
+                  pa%cltmrow(il) = pa%cltmrow(il) + 1.0*SAVECOSP
                END IF
             END IF
 
             IF (Lclhcalipsoliq) THEN
                IF (stlidar%cldlayer(ipnt,3) .GT. -998.0) THEN
-                  clhcalipsoliq(il) = clhcalipsoliq(il)
+                  pa%cl1crow(il) = pa%cl1crow(il)
      1                       + stlidar%cldlayerphase(ipnt,3,2)*SAVECOSP
-                  cnt_clhcalipsoliq(il) = cnt_clhcalipsoliq(il)
-     1                                  + 1.0*SAVECOSP
+                  pa%cl1mrow(il) = pa%cl1mrow(il) + 1.0*SAVECOSP
                END IF
             END IF
 
             IF (Lclmcalipsoliq) THEN
                IF (stlidar%cldlayer(ipnt,2) .GT. -998.0) THEN
-                  clmcalipsoliq(il) = clmcalipsoliq(il)
+                  pa%cl2crow(il) = pa%cl2crow(il)
      1                      + stlidar%cldlayerphase(ipnt,2,2)*SAVECOSP
-                  cnt_clmcalipsoliq(il) = cnt_clmcalipsoliq(il)
-     1                                  + 1.0*SAVECOSP
+                  pa%cl2mrow(il) = pa%cl2mrow(il) + 1.0*SAVECOSP
                END IF
             END IF
 
             IF (Lcllcalipsoliq) THEN
                IF (stlidar%cldlayer(ipnt,1) .GT. -998.0) THEN
-                  cllcalipsoliq(il) = cllcalipsoliq(il)
+                  pa%cl3crow(il) = pa%cl3crow(il)
      1                     + stlidar%cldlayerphase(ipnt,1,2)*SAVECOSP
-                  cnt_cllcalipsoliq(il) = cnt_cllcalipsoliq(il)
-     1                                  + 1.0*SAVECOSP
+                  pa%cl3mrow(il) = pa%cl3mrow(il) + 1.0*SAVECOSP
                END IF
             END IF
 
             IF (Lcltcalipsoliq) THEN
                IF (stlidar%cldlayer(ipnt,4) .GT. -998.0) THEN
-                  cltcalipsoliq(il) = cltcalipsoliq(il)
+                  pa%cl4crow(il) = pa%cl4crow(il)
      1                     + stlidar%cldlayerphase(ipnt,4,2)*SAVECOSP
-                  cnt_cltcalipsoliq(il) = cnt_cltcalipsoliq(il)
-     1                                  + 1.0*SAVECOSP
+                  pa%cl4mrow(il) = pa%cl4mrow(il) + 1.0*SAVECOSP
                END IF
             END IF
 
             IF (Lclhcalipsoice) THEN
                IF (stlidar%cldlayer(ipnt,3) .GT. -998.0) THEN
-                  clhcalipsoice(il) = clhcalipsoice(il)
+                  pa%ci1crow(il) = pa%ci1crow(il)
      1                    + stlidar%cldlayerphase(ipnt,3,1)*SAVECOSP
-                  cnt_clhcalipsoice(il) = cnt_clhcalipsoice(il)
-     1                                  + 1.0*SAVECOSP
+                  pa%ci1mrow(il) = pa%ci1mrow(il) + 1.0*SAVECOSP
                END IF
             END IF
 
             IF (Lclmcalipsoice) THEN
                IF (stlidar%cldlayer(ipnt,2) .GT. -998.0) THEN
-                  clmcalipsoice(il) = clmcalipsoice(il)
+                  pa%ci2crow(il) = pa%ci2crow(il)
      1                    + stlidar%cldlayerphase(ipnt,2,1)*SAVECOSP
-                  cnt_clmcalipsoice(il) = cnt_clmcalipsoice(il)
-     1                                  + 1.0*SAVECOSP
+                  pa%ci2mrow(il) = pa%ci2mrow(il) + 1.0*SAVECOSP
                END IF
             END IF
 
             IF (Lcllcalipsoice) THEN
                IF (stlidar%cldlayer(ipnt,1) .GT. -998.0) THEN
-                  cllcalipsoice(il) = cllcalipsoice(il)
+                  pa%ci3crow(il) = pa%ci3crow(il)
      1                    + stlidar%cldlayerphase(ipnt,1,1)*SAVECOSP
-                  cnt_cllcalipsoice(il) = cnt_cllcalipsoice(il)
-     1                                  + 1.0*SAVECOSP
+                  pa%ci3mrow(il) = pa%ci3mrow(il) + 1.0*SAVECOSP
                END IF
             END IF
 
             IF (Lcltcalipsoice) THEN
                IF (stlidar%cldlayer(ipnt,4) .GT. -998.0) THEN
-                  cltcalipsoice(il) = cltcalipsoice(il)
+                  pa%ci4crow(il) = pa%ci4crow(il)
      1                    + stlidar%cldlayerphase(ipnt,4,1)*SAVECOSP
-                  cnt_cltcalipsoice(il) = cnt_cltcalipsoice(il)
-     1                                  + 1.0*SAVECOSP
+                  pa%ci4mrow(il) = pa%ci4mrow(il) + 1.0*SAVECOSP
                END IF
             END IF
 
             IF (Lclhcalipsoun) THEN
                IF (stlidar%cldlayer(ipnt,3) .GT. -998.0) THEN
-                  clhcalipsoun(il) = clhcalipsoun(il)
+                  pa%cu1crow(il) = pa%cu1crow(il)
      1                    + stlidar%cldlayerphase(ipnt,3,3)*SAVECOSP
-                  cnt_clhcalipsoun(il) = cnt_clhcalipsoun(il)
-     1                                  + 1.0*SAVECOSP
+                  pa%cu1mrow(il) = pa%cu1mrow(il) + 1.0*SAVECOSP
                END IF
             END IF
 
             IF (Lclmcalipsoun) THEN
                IF (stlidar%cldlayer(ipnt,2) .GT. -998.0) THEN
-                  clmcalipsoun(il) = clmcalipsoun(il)
+                  pa%cu2crow(il) = pa%cu2crow(il)
      1                    + stlidar%cldlayerphase(ipnt,2,3)*SAVECOSP
-                  cnt_clmcalipsoun(il) = cnt_clmcalipsoun(il)
-     1                                  + 1.0*SAVECOSP
+                  pa%cu2mrow(il) = pa%cu2mrow(il) + 1.0*SAVECOSP
                END IF
             END IF
 
             IF (Lcllcalipsoun) THEN
                IF (stlidar%cldlayer(ipnt,1) .GT. -998.0) THEN
-                  cllcalipsoun(il) = cllcalipsoun(il)
+                  pa%cu3crow(il) = pa%cu3crow(il)
      1                    + stlidar%cldlayerphase(ipnt,1,3)*SAVECOSP
-                  cnt_cllcalipsoun(il) = cnt_cllcalipsoun(il)
-     1                                  + 1.0*SAVECOSP
+                  pa%cu3mrow(il) = pa%cu3mrow(il) + 1.0*SAVECOSP
                END IF
             END IF
 
             IF (Lcltcalipsoun) THEN
                IF (stlidar%cldlayer(ipnt,4) .GT. -998.0) THEN
-                  cltcalipsoun(il) = cltcalipsoun(il)
+                  pa%cu4crow(il) = pa%cu4crow(il)
      1                    + stlidar%cldlayerphase(ipnt,4,3)*SAVECOSP
-                  cnt_cltcalipsoun(il) = cnt_cltcalipsoun(il)
-     1                                  + 1.0*SAVECOSP
+                  pa%cu4mrow(il) = pa%cu4mrow(il) + 1.0*SAVECOSP
                END IF
             END IF
 
 
-! CloudSat+CALIPSO fields
-            IF (Lcltlidarradar) THEN
-               IF (stradar%radar_lidar_tcc(ipnt) .GT. -998.0) THEN
-                  cltlidarradar(il) = cltlidarradar(il)
-     1                              + stradar%radar_lidar_tcc(ipnt)
-     2                              * SAVECOSP
-                  cnt_cltlidarradar(il) = cnt_cltlidarradar(il)
-     1                                  + 1.0*SAVECOSP
-               END IF
-            END IF
-            ipnt = ipnt + 1
-         END DO
+! ! CloudSat+CALIPSO fields
+!             IF (Lcltlidarradar) THEN
+!                IF (stradar%radar_lidar_tcc(ipnt) .GT. -998.0) THEN
+!                   cltlidarradar(il) = cltlidarradar(il)
+!      1                              + stradar%radar_lidar_tcc(ipnt)
+!      2                              * SAVECOSP
+!                   cnt_cltlidarradar(il) = cnt_cltlidarradar(il)
+!      1                                  + 1.0*SAVECOSP
+!                END IF
+!             END IF
+             ipnt = ipnt + 1
+          END DO
 
-! Several special fields > 1D
+! ! Several special fields > 1D
 
-! ISCCP
+! ! ISCCP
          IF (Lclisccp) THEN
             DO IP = 1, 7 !NPTOP
                DO IT = 1, 7 !NTAUCLD
                   ipnt = 1
                   DO il = IL1, IL2
                      IF(isccp%fq_isccp(ipnt,IT,IP) .GT. -998.0) THEN
-                        clisccp(IL,IT,IP) = clisccp(IL,IT,IP)
+                      pa%clisccprow(IL,IT,IP) = pa%clisccprow(IL,IT,IP)
      1                                     + isccp%fq_isccp(ipnt,IT,IP)
      2                                     * SAVECOSP
                      END IF
@@ -17877,338 +17956,186 @@
             END DO
          END IF
 
-! PARASOL
-         IF (LparasolRefl) THEN
-            DO IP = 1, PARASOL_NREFL
-               ipnt = 1
-               DO il = IL1, IL2
-                  IF (stlidar%parasolrefl(ipnt,ip) .GT. -998.0) THEN
-                     parasol_refl(IL,IP) = parasol_refl(IL,IP)
-     1                                   + stlidar%parasolrefl(ipnt,ip)
-     2                                   * SAVECOSP
-                     cnt_parasol_refl(IL,IP) = cnt_parasol_refl(IL,IP)
-     1                                       + 1.0*SAVECOSP
-                  END IF
-                  IF (cfg%Linstant) THEN
-                    i_parasol_refl(il,ip) =
-     1                                      stlidar%parasolrefl(ipnt,ip)
-                  END IF
-                  ipnt = ipnt + 1
-               END DO
-            END DO
-         END IF
+! ! PARASOL
+!          IF (LparasolRefl) THEN
+!             DO IP = 1, PARASOL_NREFL
+!                ipnt = 1
+!                DO il = IL1, IL2
+!                   IF (stlidar%parasolrefl(ipnt,ip) .GT. -998.0) THEN
+!                      parasol_refl(IL,IP) = parasol_refl(IL,IP)
+!      1                                   + stlidar%parasolrefl(ipnt,ip)
+!      2                                   * SAVECOSP
+!                      cnt_parasol_refl(IL,IP) = cnt_parasol_refl(IL,IP)
+!      1                                       + 1.0*SAVECOSP
+!                   END IF
+!                   IF (cfg%Linstant) THEN
+!                     i_parasol_refl(il,ip) =
+!      1                                      stlidar%parasolrefl(ipnt,ip)
+!                   END IF
+!                   ipnt = ipnt + 1
+!                END DO
+!             END DO
+!          END IF
 
 
-! 3D fields that might be interpolated to special levels or not
+! 3D fields
          IF (use_vgrid) THEN    ! Interpolate to specific heights
             DO N = 1, Nlr
                ipnt = 1
                DO il = IL1, IL2
                   IF (Lclcalipso) THEN
                      IF (stlidar%lidarcld(ipnt,N) .GT. -998.0) THEN
-                        clcalipso(il,N) = clcalipso(il,N)
+                        pa%clcprow(il,N) = pa%clcprow(il,N)
      1                                  + stlidar%lidarcld(ipnt,N)
      2                                  * SAVECOSP
 
-                        cnt_clcalipso(il,N) = cnt_clcalipso(il,N)
-     1                                      + 1.0*SAVECOSP
-                     END IF
-                     IF (cfg%Linstant) THEN
-                        i_clcalipso(il,N) = stlidar%lidarcld(ipnt,N)
+                        pa%clcmrow(il,N) = pa%clcmrow(il,N)
+     1                                   + 1.0*SAVECOSP
                      END IF
                   END IF
 
                   IF (Lclcalipsoliq) THEN
                      IF (stlidar%lidarcldphase(ipnt,N,2)
      1                                               .GT. -998.0) THEN
-                        clcalipsoliq(il,N) = clcalipsoliq(il,N)
+                        pa%clpprow(il,N) = pa%clpprow(il,N)
      1                      + stlidar%lidarcldphase(ipnt,N,2)* SAVECOSP
 
-                        cnt_clcalipsoliq(il,N) = cnt_clcalipsoliq(il,N)
-     1                                         + 1.0*SAVECOSP
+                        pa%clpmrow(il,N) = pa%clpmrow(il,N)
+     1                                   + 1.0*SAVECOSP
                      END IF
                   END IF
 
                   IF (Lclcalipsoice) THEN
                      IF (stlidar%lidarcldphase(ipnt,N,1)
      1                                               .GT. -998.0) THEN
-                        clcalipsoice(il,N) = clcalipsoice(il,N)
+                        pa%cipprow(il,N) = pa%cipprow(il,N)
      1                      + stlidar%lidarcldphase(ipnt,N,1)* SAVECOSP
 
-                        cnt_clcalipsoice(il,N) = cnt_clcalipsoice(il,N)
-     1                                         + 1.0*SAVECOSP
+                        pa%cipmrow(il,N) = pa%cipmrow(il,N)
+     1                                   + 1.0*SAVECOSP
                      END IF
                   END IF
 
                   IF (Lclcalipsoun) THEN
                      IF (stlidar%lidarcldphase(ipnt,N,3)
      1                                               .GT. -998.0) THEN
-                        clcalipsoun(il,N) = clcalipsoun(il,N)
+                        pa%cupprow(il,N) = pa%cupprow(il,N)
      1                      + stlidar%lidarcldphase(ipnt,N,3)* SAVECOSP
 
-                        cnt_clcalipsoun(il,N) = cnt_clcalipsoun(il,N)
-     1                                         + 1.0*SAVECOSP
+                        pa%cupmrow(il,N) = pa%cupmrow(il,N)
+     1                                   + 1.0*SAVECOSP
                      END IF
                   END IF
 
 
-                  IF (Lclcalipsotmp) THEN
-                     IF (stlidar%lidarcldtmp(ipnt,N,1) .GT. -998.0) THEN
-                        clcalipsotmp(il,N) = clcalipsotmp(il,N)
-     1                         + stlidar%lidarcldtmp(ipnt,N,1)* SAVECOSP
+!                   IF (Lclcalipsotmp) THEN
+!                      IF (stlidar%lidarcldtmp(ipnt,N,1) .GT. -998.0) THEN
+!                         clcalipsotmp(il,N) = clcalipsotmp(il,N)
+!      1                         + stlidar%lidarcldtmp(ipnt,N,1)* SAVECOSP
 
-                        cnt_clcalipsotmp(il,N) = cnt_clcalipsotmp(il,N)
-     1                                         + 1.0*SAVECOSP
-                     END IF
-                  END IF
+!                         cnt_clcalipsotmp(il,N) = cnt_clcalipsotmp(il,N)
+!      1                                         + 1.0*SAVECOSP
+!                      END IF
+!                   END IF
 
-                  IF (Lclcalipsotmpliq) THEN
-                     IF (stlidar%lidarcldtmp(ipnt,N,3) .GT. -998.0) THEN
-                        clcalipsotmpliq(il,N) = clcalipsotmpliq(il,N)
-     1                         + stlidar%lidarcldtmp(ipnt,N,3)* SAVECOSP
+!                   IF (Lclcalipsotmpliq) THEN
+!                      IF (stlidar%lidarcldtmp(ipnt,N,3) .GT. -998.0) THEN
+!                         clcalipsotmpliq(il,N) = clcalipsotmpliq(il,N)
+!      1                         + stlidar%lidarcldtmp(ipnt,N,3)* SAVECOSP
 
-                        cnt_clcalipsotmpliq(il,N) =
-     1                          cnt_clcalipsotmpliq(il,N) + 1.0*SAVECOSP
-                     END IF
-                  END IF
+!                         cnt_clcalipsotmpliq(il,N) =
+!      1                          cnt_clcalipsotmpliq(il,N) + 1.0*SAVECOSP
+!                      END IF
+!                   END IF
 
-                  IF (Lclcalipsotmpice) THEN
-                     IF (stlidar%lidarcldtmp(ipnt,N,2) .GT. -998.0) THEN
-                        clcalipsotmpice(il,N) = clcalipsotmpice(il,N)
-     1                         + stlidar%lidarcldtmp(ipnt,N,2)* SAVECOSP
+!                   IF (Lclcalipsotmpice) THEN
+!                      IF (stlidar%lidarcldtmp(ipnt,N,2) .GT. -998.0) THEN
+!                         clcalipsotmpice(il,N) = clcalipsotmpice(il,N)
+!      1                         + stlidar%lidarcldtmp(ipnt,N,2)* SAVECOSP
 
-                        cnt_clcalipsotmpice(il,N) =
-     1                          cnt_clcalipsotmpice(il,N) + 1.0*SAVECOSP
-                     END IF
-                  END IF
+!                         cnt_clcalipsotmpice(il,N) =
+!      1                          cnt_clcalipsotmpice(il,N) + 1.0*SAVECOSP
+!                      END IF
+!                   END IF
 
-                  IF (Lclcalipsotmpun) THEN
-                     IF (stlidar%lidarcldtmp(ipnt,N,4) .GT. -998.0) THEN
-                        clcalipsotmpun(il,N) = clcalipsotmpun(il,N)
-     1                         + stlidar%lidarcldtmp(ipnt,N,4)* SAVECOSP
+!                   IF (Lclcalipsotmpun) THEN
+!                      IF (stlidar%lidarcldtmp(ipnt,N,4) .GT. -998.0) THEN
+!                         clcalipsotmpun(il,N) = clcalipsotmpun(il,N)
+!      1                         + stlidar%lidarcldtmp(ipnt,N,4)* SAVECOSP
 
-                        cnt_clcalipsotmpun(il,N) =
-     1                          cnt_clcalipsotmpun(il,N) + 1.0*SAVECOSP
-                     END IF
-                  END IF
+!                         cnt_clcalipsotmpun(il,N) =
+!      1                          cnt_clcalipsotmpun(il,N) + 1.0*SAVECOSP
+!                      END IF
+!                   END IF
 
-                  IF (Lclcalipso2) THEN
-                     IF (stradar%lidar_only_freq_cloud(ipnt,N)
-     1                   .GT. -998.0) THEN
-                        clcalipso2(il,N) = clcalipso2(il,N) +
-     1                             stradar%lidar_only_freq_cloud(ipnt,N)
-     2                            *SAVECOSP
-                        cnt_clcalipso2(il,N) = cnt_clcalipso2(il,N)
-     1                                       + 1.0*SAVECOSP
-                     END IF
-                     IF (cfg%Linstant) THEN
-                        i_clcalipso2(il,N) =
-     1                             stradar%lidar_only_freq_cloud(ipnt,N)
-                     END IF
-                  END IF
-                  ipnt = ipnt + 1
-               END DO
-            END DO
-         ELSE
-            DO N = 1, LAY
-               ipnt = 1
-               DO il = IL1, IL2
-                  IF (Lclcalipso) THEN
-                     IF (stlidar%lidarcld(ipnt,N) .GT. -998.0) THEN
-                        clcalipso(il,N) = clcalipso(il,N)
-     1                                  + stlidar%lidarcld(ipnt,N)
-     2                                  * SAVECOSP
-                        cnt_clcalipso(il,N) = cnt_clcalipso(il,N)
-     1                                      + 1.0*SAVECOSP
-                     END IF
-                     IF (cfg%Linstant) THEN
-                        i_clcalipso(il,N) = stlidar%lidarcld(ipnt,N)
-                     END IF
-                  END IF
-
-
-                  IF (Lclcalipsoliq) THEN
-                     IF (stlidar%lidarcldphase(ipnt,N,2)
-     1                                               .GT. -998.0) THEN
-                        clcalipsoliq(il,N) = clcalipsoliq(il,N)
-     1                      + stlidar%lidarcldphase(ipnt,N,2)* SAVECOSP
-
-                        cnt_clcalipsoliq(il,N) = cnt_clcalipsoliq(il,N)
-     1                                         + 1.0*SAVECOSP
-                     END IF
-                  END IF
-
-                  IF (Lclcalipsoice) THEN
-                     IF (stlidar%lidarcldphase(ipnt,N,1)
-     1                                               .GT. -998.0) THEN
-                        clcalipsoice(il,N) = clcalipsoice(il,N)
-     1                      + stlidar%lidarcldphase(ipnt,N,1)* SAVECOSP
-
-                        cnt_clcalipsoice(il,N) = cnt_clcalipsoice(il,N)
-     1                                         + 1.0*SAVECOSP
-                     END IF
-                  END IF
-
-                  IF (Lclcalipsoun) THEN
-                     IF (stlidar%lidarcldphase(ipnt,N,3)
-     1                                               .GT. -998.0) THEN
-                        clcalipsoun(il,N) = clcalipsoun(il,N)
-     1                      + stlidar%lidarcldphase(ipnt,N,3)* SAVECOSP
-
-                        cnt_clcalipsoun(il,N) = cnt_clcalipsoun(il,N)
-     1                                         + 1.0*SAVECOSP
-                     END IF
-                  END IF
-
-
-                  IF (Lclcalipsotmp) THEN
-                     IF (stlidar%lidarcldtmp(ipnt,N,1) .GT. -998.0) THEN
-                        clcalipsotmp(il,N) = clcalipsotmp(il,N)
-     1                         + stlidar%lidarcldtmp(ipnt,N,1)* SAVECOSP
-
-                        cnt_clcalipsotmp(il,N) = cnt_clcalipsotmp(il,N)
-     1                                         + 1.0*SAVECOSP
-                     END IF
-                  END IF
-
-                  IF (Lclcalipsotmpliq) THEN
-                     IF (stlidar%lidarcldtmp(ipnt,N,3) .GT. -998.0) THEN
-                        clcalipsotmpliq(il,N) = clcalipsotmpliq(il,N)
-     1                         + stlidar%lidarcldtmp(ipnt,N,3)* SAVECOSP
-
-                        cnt_clcalipsotmpliq(il,N) =
-     1                          cnt_clcalipsotmpliq(il,N) + 1.0*SAVECOSP
-                     END IF
-                  END IF
-
-                  IF (Lclcalipsotmpice) THEN
-                     IF (stlidar%lidarcldtmp(ipnt,N,2) .GT. -998.0) THEN
-                        clcalipsotmpice(il,N) = clcalipsotmpice(il,N)
-     1                         + stlidar%lidarcldtmp(ipnt,N,2)* SAVECOSP
-
-                        cnt_clcalipsotmpice(il,N) =
-     1                          cnt_clcalipsotmpice(il,N) + 1.0*SAVECOSP
-                     END IF
-                  END IF
-
-                  IF (Lclcalipsotmpun) THEN
-                     IF (stlidar%lidarcldtmp(ipnt,N,4) .GT. -998.0) THEN
-                        clcalipsotmpun(il,N) = clcalipsotmpun(il,N)
-     1                         + stlidar%lidarcldtmp(ipnt,N,4)* SAVECOSP
-
-                        cnt_clcalipsotmpun(il,N) =
-     1                          cnt_clcalipsotmpun(il,N) + 1.0*SAVECOSP
-                     END IF
-                  END IF
-
-                  IF (Lclcalipso2) THEN
-                     IF (stradar%lidar_only_freq_cloud(ipnt,N)
-     1                   .GT. -998.0) THEN
-                        clcalipso2(il,N) = clcalipso2(il,N) +
-     1                             stradar%lidar_only_freq_cloud(ipnt,N)
-     2                            *SAVECOSP
-                        cnt_clcalipso2(il,N) = cnt_clcalipso2(il,N)
-     1                                       + 1.0*SAVECOSP
-                     END IF
-                     IF (cfg%Linstant) THEN
-                        i_clcalipso2(il,N) =
-     1                             stradar%lidar_only_freq_cloud(ipnt,N)
-                     END IF
-                  END IF
-                  ipnt = ipnt + 1
-               END DO
-            END DO
+!                   IF (Lclcalipso2) THEN
+!                      IF (stradar%lidar_only_freq_cloud(ipnt,N)
+!      1                   .GT. -998.0) THEN
+!                         clcalipso2(il,N) = clcalipso2(il,N) +
+!      1                             stradar%lidar_only_freq_cloud(ipnt,N)
+!      2                            *SAVECOSP
+!                         cnt_clcalipso2(il,N) = cnt_clcalipso2(il,N)
+!      1                                       + 1.0*SAVECOSP
+!                      END IF
+!                      IF (cfg%Linstant) THEN
+!                         i_clcalipso2(il,N) =
+!      1                             stradar%lidar_only_freq_cloud(ipnt,N)
+!                      END IF
+!                   END IF
+                   ipnt = ipnt + 1
+                END DO
+             END DO
          END IF
 
-! CFADS (2D histograms)
+! ! CFADS (2D histograms)
 
-! CALIPSO
+! ! CALIPSO
 
-         IF (use_vgrid) THEN    ! Interpolate to specific heights
-            IF (LcfadLidarsr532) THEN
-               DO isr = 1, SR_BINS
-                  DO N = 1, Nlr
-                     ipnt = 1
-                     DO il = IL1, IL2
-                        IF (stlidar%cfad_sr(ipnt,isr,N) .GT. -998.0)THEN
-                           cfad_lidarsr532(il,N,isr) =
-     1                          cfad_lidarsr532(il,N,isr) +
-     2                             stlidar%cfad_sr(ipnt,isr,N)*SAVECOSP
-                        END IF
-                        IF (cfg%Linstant) THEN
-                           i_cfad_lidarsr532(il,N,isr) =
-     1                                       stlidar%cfad_sr(ipnt,isr,N)
-                        END IF
-                        ipnt = ipnt + 1
-                     END DO
-                  END DO
-               END DO
-            ENDIF
-         ELSE
-            IF (LcfadLidarsr532) THEN
-               DO isr = 1, SR_BINS
-                  DO N = 1, LAY
-                     ipnt = 1
-                     DO il = IL1, IL2
-                        IF (stlidar%cfad_sr(ipnt,isr,N) .GT. -998.0)THEN
-                           cfad_lidarsr532(il,N,isr) =
-     1                        cfad_lidarsr532(il,N,isr) +
-     2                        stlidar%cfad_sr(ipnt,isr,N)*SAVECOSP
-                        END IF
-                        IF (cfg%Linstant) THEN
-                           i_cfad_lidarsr532(il,N,isr) =
-     1                                       stlidar%cfad_sr(ipnt,isr,N)
-                        END IF
-                        ipnt = ipnt + 1
-                     END DO
-                  END DO
-               END DO
-            ENDIF
-         END IF
+!          IF (use_vgrid) THEN    ! Interpolate to specific heights
+!             IF (LcfadLidarsr532) THEN
+!                DO isr = 1, SR_BINS
+!                   DO N = 1, Nlr
+!                      ipnt = 1
+!                      DO il = IL1, IL2
+!                         IF (stlidar%cfad_sr(ipnt,isr,N) .GT. -998.0)THEN
+!                            cfad_lidarsr532(il,N,isr) =
+!      1                          cfad_lidarsr532(il,N,isr) +
+!      2                             stlidar%cfad_sr(ipnt,isr,N)*SAVECOSP
+!                         END IF
+!                         IF (cfg%Linstant) THEN
+!                            i_cfad_lidarsr532(il,N,isr) =
+!      1                                       stlidar%cfad_sr(ipnt,isr,N)
+!                         END IF
+!                         ipnt = ipnt + 1
+!                      END DO
+!                   END DO
+!                END DO
+!             ENDIF
+!          END IF
 
-! CloudSat
+! ! CloudSat
 
-         IF (use_vgrid) THEN    ! Interpolate to specific heights
-            IF (LcfadDbze94) THEN
-               DO ize = 1, DBZE_BINS
-                  DO N = 1, Nlr
-                     ipnt = 1
-                     DO il = IL1, IL2
-                        IF (stradar%cfad_ze(ipnt,ize,N) .GT. -998.0)THEN
-                           cfad_dbze94(il,N,ize) =
-     1                          cfad_dbze94(il,N,ize) +
-     2                          stradar%cfad_ze(ipnt,ize,N)*SAVECOSP
-                        END IF
-                        IF (cfg%Linstant) THEN
-                           i_cfad_dbze94(il,N,ize) =
-     1                                       stradar%cfad_ze(ipnt,ize,N)
-                        END IF
-                        ipnt = ipnt + 1
-                     END DO
-                  END DO
-               END DO
-            ENDIF
-         ELSE
-            IF (LcfadDbze94) THEN
-               DO ize = 1, DBZE_BINS
-                  DO N = 1, LAY
-                     ipnt = 1
-                     DO il = IL1, IL2
-                        IF (stradar%cfad_ze(ipnt,ize,N) .GT. -998.0)THEN
-                           cfad_dbze94(il,N,ize) =
-     1                          cfad_dbze94(il,N,ize) +
-     2                          stradar%cfad_ze(ipnt,ize,N)*SAVECOSP
-                        END IF
-                        IF (cfg%Linstant) THEN
-                           i_cfad_dbze94(il,N,ize) =
-     1                                       stradar%cfad_ze(ipnt,ize,N)
-                        END IF
-                        ipnt = ipnt + 1
-                     END DO
-                  END DO
-               END DO
-            ENDIF
-         END IF
+!          IF (use_vgrid) THEN    ! Interpolate to specific heights
+!             IF (LcfadDbze94) THEN
+!                DO ize = 1, DBZE_BINS
+!                   DO N = 1, Nlr
+!                      ipnt = 1
+!                      DO il = IL1, IL2
+!                         IF (stradar%cfad_ze(ipnt,ize,N) .GT. -998.0)THEN
+!                            cfad_dbze94(il,N,ize) =
+!      1                          cfad_dbze94(il,N,ize) +
+!      2                          stradar%cfad_ze(ipnt,ize,N)*SAVECOSP
+!                         END IF
+!                         IF (cfg%Linstant) THEN
+!                            i_cfad_dbze94(il,N,ize) =
+!      1                                       stradar%cfad_ze(ipnt,ize,N)
+!                         END IF
+!                         ipnt = ipnt + 1
+!                      END DO
+!                   END DO
+!                END DO
+!             ENDIF
+!          END IF
 
 ! Tropography mask
 ! 3D array that bassically accumulates counts at each timestep when the vertical
@@ -18222,265 +18149,253 @@
                   ipnt = 1
                   DO il = IL1, IL2
                      IF (vgrid%zu(N) .LE. gbx%zlev_half(ipnt,1)) THEN ! Below the surface
-                        cosp_height_mask(il,N) = cosp_height_mask(il,N)
-     1                                         + 0.0*SAVECOSP
+                        pa%chmkrow(il,N) = pa%chmkrow(il,N)
+     1                                   + 0.0*SAVECOSP
                      ELSE       ! Below the surface
-                        cosp_height_mask(il,N) = cosp_height_mask(il,N)
-     1                                         + 1.0*SAVECOSP
+                        pa%chmkrow(il,N) = pa%chmkrow(il,N)
+     1                                   + 1.0*SAVECOSP
                      END IF
                      ipnt = ipnt + 1
                   END DO ! il
                END DO ! N
             END IF
-         ELSE ! On model levels (always above the surface)
-            IF (LcfadDbze94 .OR. LcfadLidarsr532) THEN
-               DO N = 1, LAY
-                  ipnt = 1
-                  DO il = IL1, IL2
-                     cosp_height_mask(il,N) = cosp_height_mask(il,N)
-     1                                      + 1.0*SAVECOSP
-                     ipnt = ipnt + 1
-                  END DO ! il
-               END DO ! N
-            ENDIF
          ENDIF
 
-! Add extra fields here when needed in the future
+! ! Add extra fields here when needed in the future
 
-! Accumulate the ISCCP output into pressure levels that can
-! be used for CERES analysis as sampled along an orbital swath
+! ! Accumulate the ISCCP output into pressure levels that can
+! ! be used for CERES analysis as sampled along an orbital swath
 
-      IF (Lceres_sim .AND. (Iswath .EQ. 1)) THEN
-         DO ip = 1, nceres
-            ipnt = 1
-            DO il = IL1, IL2
-               IF (ceres%c_ceres_cf(ipnt,ip) .GT. -998.0) THEN
-                 s_ceres_cf(iceres(il),ip) = s_ceres_cf(iceres(il),ip)
-     1                            + ceres%c_ceres_cf(ipnt,ip)*SAVECOSP
+!       IF (Lceres_sim .AND. (Iswath .EQ. 1)) THEN
+!          DO ip = 1, nceres
+!             ipnt = 1
+!             DO il = IL1, IL2
+!                IF (ceres%c_ceres_cf(ipnt,ip) .GT. -998.0) THEN
+!                  s_ceres_cf(iceres(il),ip) = s_ceres_cf(iceres(il),ip)
+!      1                            + ceres%c_ceres_cf(ipnt,ip)*SAVECOSP
 
-                 s_ceres_cnt(iceres(il),ip) = s_ceres_cnt(iceres(il),ip)
-     1                                      + 1.0*SAVECOSP
-               END IF
+!                  s_ceres_cnt(iceres(il),ip) = s_ceres_cnt(iceres(il),ip)
+!      1                                      + 1.0*SAVECOSP
+!                END IF
 
-               IF (ceres%c_ceres_cf(ipnt,ip) .GT. -998.0 .AND.
-     1             ceres%c_ceres_ctp(ipnt,ip) .GT. -998.0) THEN
-                 s_ceres_ctp(iceres(il),ip) =
-     1                s_ceres_ctp(iceres(il),ip)
-     2                  + ceres%c_ceres_ctp(ipnt,ip)
-     3                   *ceres%c_ceres_cf(ipnt,ip)*SAVECOSP
-               END IF
+!                IF (ceres%c_ceres_cf(ipnt,ip) .GT. -998.0 .AND.
+!      1             ceres%c_ceres_ctp(ipnt,ip) .GT. -998.0) THEN
+!                  s_ceres_ctp(iceres(il),ip) =
+!      1                s_ceres_ctp(iceres(il),ip)
+!      2                  + ceres%c_ceres_ctp(ipnt,ip)
+!      3                   *ceres%c_ceres_cf(ipnt,ip)*SAVECOSP
+!                END IF
 
-               IF (ceres%c_ceres_cf(ipnt,ip) .GT. -998.0 .AND.
-     1             ceres%c_ceres_tau(ipnt,ip) .GT. -998.0) THEN
-                 s_ceres_tau(iceres(il),ip) =
-     1                s_ceres_tau(iceres(il),ip)
-     2                  + ceres%c_ceres_tau(ipnt,ip)
-     3                   *ceres%c_ceres_cf(ipnt,ip)*SAVECOSP
-               END IF
+!                IF (ceres%c_ceres_cf(ipnt,ip) .GT. -998.0 .AND.
+!      1             ceres%c_ceres_tau(ipnt,ip) .GT. -998.0) THEN
+!                  s_ceres_tau(iceres(il),ip) =
+!      1                s_ceres_tau(iceres(il),ip)
+!      2                  + ceres%c_ceres_tau(ipnt,ip)
+!      3                   *ceres%c_ceres_cf(ipnt,ip)*SAVECOSP
+!                END IF
 
-               IF (ceres%c_ceres_cf(ipnt,ip) .GT. -998.0 .AND.
-     1             ceres%c_ceres_lntau(ipnt,ip) .GT. -998.0) THEN
+!                IF (ceres%c_ceres_cf(ipnt,ip) .GT. -998.0 .AND.
+!      1             ceres%c_ceres_lntau(ipnt,ip) .GT. -998.0) THEN
 
-                s_ceres_lntau(iceres(il),ip) =
-     1               s_ceres_lntau(iceres(il),ip)
-     2                + ceres%c_ceres_lntau(ipnt,ip)
-     3                 *ceres%c_ceres_cf(ipnt,ip)*SAVECOSP
-               END IF
+!                 s_ceres_lntau(iceres(il),ip) =
+!      1               s_ceres_lntau(iceres(il),ip)
+!      2                + ceres%c_ceres_lntau(ipnt,ip)
+!      3                 *ceres%c_ceres_cf(ipnt,ip)*SAVECOSP
+!                END IF
 
-               IF (ceres%c_ceres_cfl(ipnt,ip) .GT. -998.0 .AND.
-     1             ceres%c_ceres_lwp(ipnt,ip) .GT. -998.0) THEN
+!                IF (ceres%c_ceres_cfl(ipnt,ip) .GT. -998.0 .AND.
+!      1             ceres%c_ceres_lwp(ipnt,ip) .GT. -998.0) THEN
 
-                 s_ceres_lwp(iceres(il),ip) =
-     1                s_ceres_lwp(iceres(il),ip)
-     2                 + ceres%c_ceres_lwp(ipnt,ip)
-     3                  *ceres%c_ceres_cfl(ipnt,ip)*SAVECOSP
+!                  s_ceres_lwp(iceres(il),ip) =
+!      1                s_ceres_lwp(iceres(il),ip)
+!      2                 + ceres%c_ceres_lwp(ipnt,ip)
+!      3                  *ceres%c_ceres_cfl(ipnt,ip)*SAVECOSP
 
-                 s_ceres_cfl(iceres(il),ip) =
-     1                s_ceres_cfl(iceres(il),ip)
-     1                 + ceres%c_ceres_cfl(ipnt,ip)*SAVECOSP
+!                  s_ceres_cfl(iceres(il),ip) =
+!      1                s_ceres_cfl(iceres(il),ip)
+!      1                 + ceres%c_ceres_cfl(ipnt,ip)*SAVECOSP
 
-                 s_ceres_cntl(iceres(il),ip) =
-     1               s_ceres_cntl(iceres(il),ip) + 1.0*SAVECOSP
-               END IF
+!                  s_ceres_cntl(iceres(il),ip) =
+!      1               s_ceres_cntl(iceres(il),ip) + 1.0*SAVECOSP
+!                END IF
 
-               IF (ceres%c_ceres_cfi(ipnt,ip) .GT. -998.0 .AND.
-     1             ceres%c_ceres_iwp(ipnt,ip) .GT. -998.0) THEN
+!                IF (ceres%c_ceres_cfi(ipnt,ip) .GT. -998.0 .AND.
+!      1             ceres%c_ceres_iwp(ipnt,ip) .GT. -998.0) THEN
 
-                 s_ceres_iwp(iceres(il),ip) =
-     1                s_ceres_iwp(iceres(il),ip)
-     2                 + ceres%c_ceres_iwp(ipnt,ip)
-     3                  *ceres%c_ceres_cfi(ipnt,ip)*SAVECOSP
+!                  s_ceres_iwp(iceres(il),ip) =
+!      1                s_ceres_iwp(iceres(il),ip)
+!      2                 + ceres%c_ceres_iwp(ipnt,ip)
+!      3                  *ceres%c_ceres_cfi(ipnt,ip)*SAVECOSP
 
-                 s_ceres_cfi(iceres(il),ip) = s_ceres_cfi(iceres(il),ip)
-     1                             + ceres%c_ceres_cfi(ipnt,ip)*SAVECOSP
+!                  s_ceres_cfi(iceres(il),ip) = s_ceres_cfi(iceres(il),ip)
+!      1                             + ceres%c_ceres_cfi(ipnt,ip)*SAVECOSP
 
-                 s_ceres_cnti(iceres(il),ip) =
-     1                     s_ceres_cnti(iceres(il),ip) + 1.0*SAVECOSP
-               END IF
+!                  s_ceres_cnti(iceres(il),ip) =
+!      1                     s_ceres_cnti(iceres(il),ip) + 1.0*SAVECOSP
+!                END IF
 
-               IF (ceres%c_ceres_rel(ipnt,ip) .GT. -998.0 .AND.
-     1             ceres%c_ceres_cdnc(ipnt,ip) .GT. -998.0 .AND.
-     2             ceres%c_ceres_clm(ipnt,ip) .GT. -998.0) THEN
+!                IF (ceres%c_ceres_rel(ipnt,ip) .GT. -998.0 .AND.
+!      1             ceres%c_ceres_cdnc(ipnt,ip) .GT. -998.0 .AND.
+!      2             ceres%c_ceres_clm(ipnt,ip) .GT. -998.0) THEN
 
-               s_ceres_rel(iceres(il),ip) =
-     1              s_ceres_rel(iceres(il),ip)
-     2               + ceres%c_ceres_rel(ipnt,ip)
-     3                *ceres%c_ceres_clm(ipnt,ip)*SAVECOSP
+!                s_ceres_rel(iceres(il),ip) =
+!      1              s_ceres_rel(iceres(il),ip)
+!      2               + ceres%c_ceres_rel(ipnt,ip)
+!      3                *ceres%c_ceres_clm(ipnt,ip)*SAVECOSP
 
-               s_ceres_cdnc(iceres(il),ip) =
-     1              s_ceres_cdnc(iceres(il),ip)
-     2               + ceres%c_ceres_cdnc(ipnt,ip)
-     3                *ceres%c_ceres_clm(ipnt,ip)*SAVECOSP
+!                s_ceres_cdnc(iceres(il),ip) =
+!      1              s_ceres_cdnc(iceres(il),ip)
+!      2               + ceres%c_ceres_cdnc(ipnt,ip)
+!      3                *ceres%c_ceres_clm(ipnt,ip)*SAVECOSP
 
-               s_ceres_clm(iceres(il),ip) = s_ceres_clm(iceres(il),ip)
-     1                             + ceres%c_ceres_clm(ipnt,ip)*SAVECOSP
+!                s_ceres_clm(iceres(il),ip) = s_ceres_clm(iceres(il),ip)
+!      1                             + ceres%c_ceres_clm(ipnt,ip)*SAVECOSP
 
-               s_ceres_cntlm(iceres(il),ip) =
-     1                       s_ceres_cntlm(iceres(il),ip) + 1.0*SAVECOSP
-               END IF
+!                s_ceres_cntlm(iceres(il),ip) =
+!      1                       s_ceres_cntlm(iceres(il),ip) + 1.0*SAVECOSP
+!                END IF
 
 
-               ipnt = ipnt + 1
-            END DO
-         END DO
-      END IF
+!                ipnt = ipnt + 1
+!             END DO
+!          END DO
+!       END IF
 
-! Accumulate the ISCCP output into pressure levels that can
-! be used for CERES analysis
+! ! Accumulate the ISCCP output into pressure levels that can
+! ! be used for CERES analysis
 
-      IF (Lceres_sim .AND. (Iswath .EQ. 0)) THEN
-         DO ip = 1, nceres
-            ipnt = 1
-            DO il = IL1, IL2
-               IF (ceres%c_ceres_cf(ipnt,ip) .GT. -998.0) THEN
-                  ceres_cf(il,ip) = ceres_cf(il,ip)
-     1                            + ceres%c_ceres_cf(ipnt,ip)*SAVECOSP
+!       IF (Lceres_sim .AND. (Iswath .EQ. 0)) THEN
+!          DO ip = 1, nceres
+!             ipnt = 1
+!             DO il = IL1, IL2
+!                IF (ceres%c_ceres_cf(ipnt,ip) .GT. -998.0) THEN
+!                   ceres_cf(il,ip) = ceres_cf(il,ip)
+!      1                            + ceres%c_ceres_cf(ipnt,ip)*SAVECOSP
 
-                  ceres_cnt(il,ip) = ceres_cnt(il,ip)
-     1                             + 1.0*SAVECOSP
-               END IF
+!                   ceres_cnt(il,ip) = ceres_cnt(il,ip)
+!      1                             + 1.0*SAVECOSP
+!                END IF
 
-               IF (ceres%c_ceres_cf(ipnt,ip) .GT. -998.0 .AND.
-     1             ceres%c_ceres_ctp(ipnt,ip) .GT. -998.0) THEN
+!                IF (ceres%c_ceres_cf(ipnt,ip) .GT. -998.0 .AND.
+!      1             ceres%c_ceres_ctp(ipnt,ip) .GT. -998.0) THEN
 
-                  ceres_ctp(il,ip) = ceres_ctp(il,ip)
-     1                             + ceres%c_ceres_ctp(ipnt,ip)
-     2                              *ceres%c_ceres_cf(ipnt,ip)*SAVECOSP
+!                   ceres_ctp(il,ip) = ceres_ctp(il,ip)
+!      1                             + ceres%c_ceres_ctp(ipnt,ip)
+!      2                              *ceres%c_ceres_cf(ipnt,ip)*SAVECOSP
 
-               END IF
+!                END IF
 
-               IF (ceres%c_ceres_cf(ipnt,ip) .GT. -998.0 .AND.
-     1             ceres%c_ceres_tau(ipnt,ip) .GT. -998.0) THEN
+!                IF (ceres%c_ceres_cf(ipnt,ip) .GT. -998.0 .AND.
+!      1             ceres%c_ceres_tau(ipnt,ip) .GT. -998.0) THEN
 
-                  ceres_tau(il,ip) = ceres_tau(il,ip)
-     1                             + ceres%c_ceres_tau(ipnt,ip)
-     2                              *ceres%c_ceres_cf(ipnt,ip)*SAVECOSP
+!                   ceres_tau(il,ip) = ceres_tau(il,ip)
+!      1                             + ceres%c_ceres_tau(ipnt,ip)
+!      2                              *ceres%c_ceres_cf(ipnt,ip)*SAVECOSP
 
-               END IF
+!                END IF
 
-               IF (ceres%c_ceres_cf(ipnt,ip) .GT. -998.0 .AND.
-     1             ceres%c_ceres_lntau(ipnt,ip) .GT. -998.0) THEN
+!                IF (ceres%c_ceres_cf(ipnt,ip) .GT. -998.0 .AND.
+!      1             ceres%c_ceres_lntau(ipnt,ip) .GT. -998.0) THEN
 
-                 ceres_lntau(il,ip) = ceres_lntau(il,ip)
-     1                           + ceres%c_ceres_lntau(ipnt,ip)
-     2                            *ceres%c_ceres_cf(ipnt,ip)*SAVECOSP
+!                  ceres_lntau(il,ip) = ceres_lntau(il,ip)
+!      1                           + ceres%c_ceres_lntau(ipnt,ip)
+!      2                            *ceres%c_ceres_cf(ipnt,ip)*SAVECOSP
 
-               END IF
+!                END IF
 
-               IF (ceres%c_ceres_cfl(ipnt,ip) .GT. -998.0 .AND.
-     1             ceres%c_ceres_lwp(ipnt,ip) .GT. -998.0) THEN
+!                IF (ceres%c_ceres_cfl(ipnt,ip) .GT. -998.0 .AND.
+!      1             ceres%c_ceres_lwp(ipnt,ip) .GT. -998.0) THEN
 
-                  ceres_lwp(il,ip) = ceres_lwp(il,ip)
-     1                             + ceres%c_ceres_lwp(ipnt,ip)
-     2                              *ceres%c_ceres_cfl(ipnt,ip)*SAVECOSP
+!                   ceres_lwp(il,ip) = ceres_lwp(il,ip)
+!      1                             + ceres%c_ceres_lwp(ipnt,ip)
+!      2                              *ceres%c_ceres_cfl(ipnt,ip)*SAVECOSP
 
-                  ceres_cfl(il,ip) = ceres_cfl(il,ip)
-     1                             + ceres%c_ceres_cfl(ipnt,ip)*SAVECOSP
+!                   ceres_cfl(il,ip) = ceres_cfl(il,ip)
+!      1                             + ceres%c_ceres_cfl(ipnt,ip)*SAVECOSP
 
-                  ceres_cntl(il,ip) = ceres_cntl(il,ip)
-     1                              + 1.0*SAVECOSP
-               END IF
+!                   ceres_cntl(il,ip) = ceres_cntl(il,ip)
+!      1                              + 1.0*SAVECOSP
+!                END IF
 
-               IF (ceres%c_ceres_cfi(ipnt,ip) .GT. -998.0 .AND.
-     1             ceres%c_ceres_iwp(ipnt,ip) .GT. -998.0) THEN
+!                IF (ceres%c_ceres_cfi(ipnt,ip) .GT. -998.0 .AND.
+!      1             ceres%c_ceres_iwp(ipnt,ip) .GT. -998.0) THEN
 
-                  ceres_iwp(il,ip) = ceres_iwp(il,ip)
-     1                             + ceres%c_ceres_iwp(ipnt,ip)
-     2                              *ceres%c_ceres_cfi(ipnt,ip)*SAVECOSP
+!                   ceres_iwp(il,ip) = ceres_iwp(il,ip)
+!      1                             + ceres%c_ceres_iwp(ipnt,ip)
+!      2                              *ceres%c_ceres_cfi(ipnt,ip)*SAVECOSP
 
-                  ceres_cfi(il,ip) = ceres_cfi(il,ip)
-     1                             + ceres%c_ceres_cfi(ipnt,ip)*SAVECOSP
+!                   ceres_cfi(il,ip) = ceres_cfi(il,ip)
+!      1                             + ceres%c_ceres_cfi(ipnt,ip)*SAVECOSP
 
-                  ceres_cnti(il,ip) = ceres_cnti(il,ip)
-     1                              + 1.0*SAVECOSP
-               END IF
+!                   ceres_cnti(il,ip) = ceres_cnti(il,ip)
+!      1                              + 1.0*SAVECOSP
+!                END IF
 
-               IF (ceres%c_ceres_rel(ipnt,ip) .GT. -998.0   .AND.
-     1             ceres%c_ceres_cdnc(ipnt,ip) .GT. -998.0 .AND.
-     2             ceres%c_ceres_clm(ipnt,ip) .GT. -998.0) THEN
+!                IF (ceres%c_ceres_rel(ipnt,ip) .GT. -998.0   .AND.
+!      1             ceres%c_ceres_cdnc(ipnt,ip) .GT. -998.0 .AND.
+!      2             ceres%c_ceres_clm(ipnt,ip) .GT. -998.0) THEN
 
-                  ceres_rel(il,ip) = ceres_rel(il,ip)
-     1                             + ceres%c_ceres_rel(ipnt,ip)
-     2                              *ceres%c_ceres_clm(ipnt,ip)*SAVECOSP
+!                   ceres_rel(il,ip) = ceres_rel(il,ip)
+!      1                             + ceres%c_ceres_rel(ipnt,ip)
+!      2                              *ceres%c_ceres_clm(ipnt,ip)*SAVECOSP
 
-                  ceres_cdnc(il,ip) = ceres_cdnc(il,ip)
-     1                            + ceres%c_ceres_cdnc(ipnt,ip)
-     2                             *ceres%c_ceres_clm(ipnt,ip)*SAVECOSP
+!                   ceres_cdnc(il,ip) = ceres_cdnc(il,ip)
+!      1                            + ceres%c_ceres_cdnc(ipnt,ip)
+!      2                             *ceres%c_ceres_clm(ipnt,ip)*SAVECOSP
 
-                  ceres_clm(il,ip) = ceres_clm(il,ip)
-     1                            + ceres%c_ceres_clm(ipnt,ip)*SAVECOSP
+!                   ceres_clm(il,ip) = ceres_clm(il,ip)
+!      1                            + ceres%c_ceres_clm(ipnt,ip)*SAVECOSP
 
-                  ceres_cntlm(il,ip) = ceres_cntlm(il,ip) + 1.0*SAVECOSP
-               END IF
+!                   ceres_cntlm(il,ip) = ceres_cntlm(il,ip) + 1.0*SAVECOSP
+!                END IF
 
-               ipnt = ipnt + 1
-            END DO
-         END DO
-      END IF
-! MISR
-      IF (Lclmisr) THEN
-         ipnt = 1
-         DO il = IL1, IL2
-            MISR_cldarea(il) = MISR_cldarea(il)
-     1                       + misr%MISR_cldarea(ipnt)*SAVECOSP
+!                ipnt = ipnt + 1
+!             END DO
+!          END DO
+!       END IF
+! ! MISR
+!       IF (Lclmisr) THEN
+!          ipnt = 1
+!          DO il = IL1, IL2
+!             MISR_cldarea(il) = MISR_cldarea(il)
+!      1                       + misr%MISR_cldarea(ipnt)*SAVECOSP
 
-            MISR_mean_ztop(il) = MISR_mean_ztop(il)
-     1                         + misr%MISR_meanztop(ipnt)
-     2                          *misr%MISR_cldarea(ipnt)*SAVECOSP
-            ipnt = ipnt + 1
-         END DO !il
+!             MISR_mean_ztop(il) = MISR_mean_ztop(il)
+!      1                         + misr%MISR_meanztop(ipnt)
+!      2                          *misr%MISR_cldarea(ipnt)*SAVECOSP
+!             ipnt = ipnt + 1
+!          END DO !il
 
-         DO ip = 1, MISR_N_CTH
-            ipnt = 1
-            DO il = IL1, IL2
-               dist_model_layertops(il,ip) = dist_model_layertops(il,ip)
-     1                + misr%misr_dist_model_layertops(ipnt,ip)*SAVECOSP
-               ipnt = ipnt + 1
-            END DO ! il
-         END DO ! ip
+!          DO ip = 1, MISR_N_CTH
+!             ipnt = 1
+!             DO il = IL1, IL2
+!                dist_model_layertops(il,ip) = dist_model_layertops(il,ip)
+!      1                + misr%misr_dist_model_layertops(ipnt,ip)*SAVECOSP
+!                ipnt = ipnt + 1
+!             END DO ! il
+!          END DO ! ip
 
-         ibox = 1
-         DO ip = 1, MISR_N_CTH
-            DO it = 1, 7
-               ipnt = 1
-               DO il = IL1, IL2
-                  fq_MISR_TAU_v_CTH(il,ibox) =
-     1               fq_MISR_TAU_v_CTH(il,ibox)
-     1                              + misr%fq_MISR(ipnt,it,ip)*SAVECOSP
-                  ipnt = ipnt + 1
-               END DO ! il
-               ibox = ibox + 1
-            END DO ! it
-         END DO ! ip
-      END IF
+!          ibox = 1
+!          DO ip = 1, MISR_N_CTH
+!             DO it = 1, 7
+!                ipnt = 1
+!                DO il = IL1, IL2
+!                   fq_MISR_TAU_v_CTH(il,ibox) =
+!      1               fq_MISR_TAU_v_CTH(il,ibox)
+!      1                              + misr%fq_MISR(ipnt,it,ip)*SAVECOSP
+!                   ipnt = ipnt + 1
+!                END DO ! il
+!                ibox = ibox + 1
+!             END DO ! it
+!          END DO ! ip
+!       END IF
 
 ! MODIS
       IF (Lcltmodis) THEN
          ipnt = 1
          DO il = IL1, IL2
             IF (modis%Cloud_Fraction_Total_Mean(ipnt) .GT. -998.0) THEN
-               MODIS_Cloud_Fraction_Total_Mean(il) =
-     1           MODIS_Cloud_Fraction_Total_Mean(il)
+               pa%mdtcrow(il) = pa%mdtcrow(il)
      2          + modis%Cloud_Fraction_Total_Mean(ipnt)*SAVECOSP
             END IF
             ipnt = ipnt + 1
@@ -18491,8 +18406,7 @@
          ipnt = 1
          DO il = IL1, IL2
             IF (modis%Cloud_Fraction_Water_Mean(ipnt) .GT. -998.0) THEN
-               MODIS_Cloud_Fraction_Water_Mean(il) =
-     1           MODIS_Cloud_Fraction_Water_Mean(il)
+               pa%mdwcrow(il) = pa%mdwcrow(il)
      2          + modis%Cloud_Fraction_Water_Mean(ipnt)*SAVECOSP
             END IF
             ipnt = ipnt + 1
@@ -18503,8 +18417,7 @@
          ipnt = 1
          DO il = IL1, IL2
             IF (modis%Cloud_Fraction_Ice_Mean(ipnt) .GT. -998.0) THEN
-               MODIS_Cloud_Fraction_Ice_Mean(il) =
-     1           MODIS_Cloud_Fraction_Ice_Mean(il)
+               pa%mdicrow(il) = pa%mdicrow(il)
      2          + modis%Cloud_Fraction_Ice_Mean(ipnt)*SAVECOSP
             END IF
             ipnt = ipnt + 1
@@ -18515,8 +18428,7 @@
          ipnt = 1
          DO il = IL1, IL2
             IF (modis%Cloud_Fraction_High_Mean(ipnt) .GT. -998.0) THEN
-               MODIS_Cloud_Fraction_High_Mean(il) =
-     1           MODIS_Cloud_Fraction_High_Mean(il)
+               pa%mdhcrow(il) = pa%mdhcrow(il)
      2          + modis%Cloud_Fraction_High_Mean(ipnt)*SAVECOSP
             END IF
             ipnt = ipnt + 1
@@ -18527,8 +18439,7 @@
          ipnt = 1
          DO il = IL1, IL2
             IF (modis%Cloud_Fraction_Mid_Mean(ipnt) .GT. -998.0) THEN
-               MODIS_Cloud_Fraction_Mid_Mean(il) =
-     1           MODIS_Cloud_Fraction_Mid_Mean(il)
+               pa%mdmcrow(il) = pa%mdmcrow(il)
      2          + modis%Cloud_Fraction_Mid_Mean(ipnt)*SAVECOSP
             END IF
             ipnt = ipnt + 1
@@ -18539,8 +18450,7 @@
          ipnt = 1
          DO il = IL1, IL2
             IF (modis%Cloud_Fraction_Low_Mean(ipnt) .GT. -998.0) THEN
-               MODIS_Cloud_Fraction_Low_Mean(il) =
-     1           MODIS_Cloud_Fraction_Low_Mean(il)
+               pa%mdlcrow(il) = pa%mdlcrow(il)
      2          + modis%Cloud_Fraction_Low_Mean(ipnt)*SAVECOSP
             END IF
             ipnt = ipnt + 1
@@ -18551,8 +18461,7 @@
          ipnt = 1
          DO il = IL1, IL2
             IF (modis%Cloud_Fraction_Total_Mean(ipnt) .GT. -998.0) THEN
-               MODIS_Optical_Thickness_Total_Mean(il) =
-     1           MODIS_Optical_Thickness_Total_Mean(il)
+               pa%mdttrow(il) = pa%mdttrow(il)
      2          + modis%Optical_Thickness_Total_Mean(ipnt)
      3           *modis%Cloud_Fraction_Total_Mean(ipnt)*SAVECOSP
             END IF
@@ -18564,8 +18473,7 @@
          ipnt = 1
          DO il = IL1, IL2
             IF (modis%Cloud_Fraction_Water_Mean(ipnt) .GT. -998.0) THEN
-               MODIS_Optical_Thickness_Water_Mean(il) =
-     1           MODIS_Optical_Thickness_Water_Mean(il)
+               pa%mdwtrow(il) = pa%mdwtrow(il) 
      2          + modis%Optical_Thickness_Water_Mean(ipnt)
      3           *modis%Cloud_Fraction_Water_Mean(ipnt)*SAVECOSP
             END IF
@@ -18577,8 +18485,7 @@
          ipnt = 1
          DO il = IL1, IL2
             IF (modis%Cloud_Fraction_Ice_Mean(ipnt) .GT. -998.0) THEN
-               MODIS_Optical_Thickness_Ice_Mean(il) =
-     1           MODIS_Optical_Thickness_Ice_Mean(il)
+               pa%mditrow(il) = pa%mditrow(il) 
      2          + modis%Optical_Thickness_Ice_Mean(ipnt)
      3           *modis%Cloud_Fraction_Ice_Mean(ipnt)*SAVECOSP
             END IF
@@ -18590,8 +18497,7 @@
          ipnt = 1
          DO il = IL1, IL2
             IF (modis%Cloud_Fraction_Total_Mean(ipnt) .GT. -998.0) THEN
-               MODIS_Optical_Thickness_Total_LogMean(il) =
-     1           MODIS_Optical_Thickness_Total_LogMean(il)
+               pa%mdgtrow(il) = pa%mdgtrow(il)
      2          + modis%Optical_Thickness_Total_LogMean(ipnt)
      3           *modis%Cloud_Fraction_Total_Mean(ipnt)*SAVECOSP
             END IF
@@ -18603,8 +18509,7 @@
          ipnt = 1
          DO il = IL1, IL2
             IF (modis%Cloud_Fraction_Water_Mean(ipnt) .GT. -998.0) THEN
-               MODIS_Optical_Thickness_Water_LogMean(il) =
-     1           MODIS_Optical_Thickness_Water_LogMean(il)
+               pa%mdgwrow(il) = pa%mdgwrow(il)
      2          + modis%Optical_Thickness_Water_LogMean(ipnt)
      3           *modis%Cloud_Fraction_Water_Mean(ipnt)*SAVECOSP
             END IF
@@ -18616,8 +18521,7 @@
          ipnt = 1
          DO il = IL1, IL2
             IF (modis%Cloud_Fraction_Ice_Mean(ipnt) .GT. -998.0) THEN
-               MODIS_Optical_Thickness_Ice_LogMean(il) =
-     1           MODIS_Optical_Thickness_Ice_LogMean(il)
+               pa%mdgirow(il) = pa%mdgirow(il)
      2          + modis%Optical_Thickness_Ice_LogMean(ipnt)
      3           *modis%Cloud_Fraction_Ice_Mean(ipnt)*SAVECOSP
             END IF
@@ -18629,8 +18533,7 @@
          ipnt = 1
          DO il = IL1, IL2
             IF (modis%Cloud_Fraction_Water_Mean(ipnt) .GT. -998.0) THEN
-               MODIS_Cloud_Particle_Size_Water_Mean(il) =
-     1           MODIS_Cloud_Particle_Size_Water_Mean(il)
+               pa%mdrerow(il) = pa%mdrerow(il)
      2          + modis%Cloud_Particle_Size_Water_Mean(ipnt)
      3           *modis%Cloud_Fraction_Water_Mean(ipnt)*SAVECOSP
                END IF
@@ -18642,8 +18545,7 @@
          ipnt = 1
          DO il = IL1, IL2
             IF (modis%Cloud_Fraction_Ice_Mean(ipnt) .GT. -998.0) THEN
-               MODIS_Cloud_Particle_Size_Ice_Mean(il) =
-     1           MODIS_Cloud_Particle_Size_Ice_Mean(il)
+               pa%mdrirow(il) = pa%mdrirow(il)
      2          + modis%Cloud_Particle_Size_Ice_Mean(ipnt)
      3           *modis%Cloud_Fraction_Ice_Mean(ipnt)*SAVECOSP
             END IF
@@ -18655,8 +18557,7 @@
          ipnt = 1
          DO il = IL1, IL2
             IF (modis%Cloud_Fraction_Total_Mean(ipnt) .GT. -998.0) THEN
-               MODIS_Cloud_Top_Pressure_Total_Mean(il) =
-     1           MODIS_Cloud_Top_Pressure_Total_Mean(il)
+               pa%mdptrow(il) = pa%mdptrow(il)
      2          + modis%Cloud_Top_Pressure_Total_Mean(ipnt)
      3           *modis%Cloud_Fraction_Total_Mean(ipnt)*SAVECOSP
             END IF
@@ -18668,8 +18569,7 @@
          ipnt = 1
          DO il = IL1, IL2
             IF (modis%Cloud_Fraction_Water_Mean(ipnt) .GT. -998.0) THEN
-               MODIS_Liquid_Water_Path_Mean(il) =
-     1           MODIS_Liquid_Water_Path_Mean(il)
+               pa%mdwprow(il) = pa%mdwprow(il)
      2          + modis%Liquid_Water_Path_Mean(ipnt)
      3           *modis%Cloud_Fraction_Water_Mean(ipnt)*SAVECOSP
             END IF
@@ -18681,8 +18581,7 @@
          ipnt = 1
          DO il = IL1, IL2
             IF (modis%Cloud_Fraction_Ice_Mean(ipnt) .GT. -998.0) THEN
-               MODIS_Ice_Water_Path_Mean(il) =
-     1           MODIS_Ice_Water_Path_Mean(il)
+               pa%mdiprow(il) = pa%mdiprow(il)
      2          + modis%Ice_Water_Path_Mean(ipnt)
      3           *modis%Cloud_Fraction_Ice_Mean(ipnt)*SAVECOSP
             END IF
@@ -18694,19 +18593,16 @@
          ipnt = 1
          DO il = IL1, IL2
             IF (modis%Cloud_Fraction_Water_Mean(ipnt) .GT. -998.0) THEN
-               MODIS_Liq_CDNC_Mean(il) =
-     1           MODIS_Liq_CDNC_Mean(il)
+               pa%mln1row(il) = pa%mln1row(il)
      2          + modis%Liq_CDNC_Mean(ipnt)
      3           *modis%Cloud_Fraction_Warm_Mean(ipnt)*SAVECOSP
 
-               MODIS_Liq_CDNC_GCM_Mean(il) =
-     1           MODIS_Liq_CDNC_GCM_Mean(il)
+               pa%mln2row(il) = pa%mln2row(il)
      2          + modis%Liq_CDNC_GCM_Mean(ipnt)
      3           *modis%Cloud_Fraction_Warm_Mean(ipnt)*SAVECOSP
             END IF
 	    IF (modis%Cloud_Fraction_Warm_Mean(ipnt) .GT. -998.0) THEN
-               MODIS_Cloud_Fraction_Warm_Mean(il) =
-     1            MODIS_Cloud_Fraction_Warm_Mean(il)
+               pa%mdlqrow(il) = pa%mdlqrow(il)
      2          + modis%Cloud_Fraction_Warm_Mean(ipnt)*SAVECOSP
             END IF
 
@@ -18714,63 +18610,63 @@
          END DO ! il
       END IF
 
-      IF (Lclmodis) THEN
-       ibox = 1
-       DO ip = 1, a_numModisPressureBins
-        DO it = 1, a_numModisTauBins+1
-         ipnt = 1
-         DO il = IL1, IL2
-          IF (modis%Optical_Thickness_vs_Cloud_Top_Pressure(ipnt,it,ip)
-     1                                                 .GT. -998.0) THEN
-           MODIS_Optical_Thickness_vs_Cloud_Top_Pressure(il,ibox)=
-     1       MODIS_Optical_Thickness_vs_Cloud_Top_Pressure(il,ibox)
-     2      + modis%Optical_Thickness_vs_Cloud_Top_Pressure(ipnt,it,ip)
-     3       *SAVECOSP
-          END IF
-          ipnt = ipnt + 1
-         END DO ! il
-         ibox = ibox + 1
-        END DO ! it
-       END DO ! ip
-      END IF
+!       IF (Lclmodis) THEN
+!        ibox = 1
+!        DO ip = 1, a_numModisPressureBins
+!         DO it = 1, a_numModisTauBins+1
+!          ipnt = 1
+!          DO il = IL1, IL2
+!           IF (modis%Optical_Thickness_vs_Cloud_Top_Pressure(ipnt,it,ip)
+!      1                                                 .GT. -998.0) THEN
+!            MODIS_Optical_Thickness_vs_Cloud_Top_Pressure(il,ibox)=
+!      1       MODIS_Optical_Thickness_vs_Cloud_Top_Pressure(il,ibox)
+!      2      + modis%Optical_Thickness_vs_Cloud_Top_Pressure(ipnt,it,ip)
+!      3       *SAVECOSP
+!           END IF
+!           ipnt = ipnt + 1
+!          END DO ! il
+!          ibox = ibox + 1
+!         END DO ! it
+!        END DO ! ip
+!       END IF
 
-      IF (Lcrimodis) THEN
-       ibox = 1
-       DO ip = 1, a_numModisReffIceBins
-        DO it = 1, a_numModisTauBins+1
-         ipnt = 1
-         DO il = IL1, IL2
-          IF (modis%Optical_Thickness_vs_reffICE(ipnt,it,ip)
-     1                                                 .GT. -998.0) THEN
-           MODIS_Optical_Thickness_vs_reffICE(il,ibox)=
-     1        MODIS_Optical_Thickness_vs_reffICE(il,ibox)
-     2      + modis%Optical_Thickness_vs_reffICE(ipnt,it,ip)*SAVECOSP
-          END IF
-          ipnt = ipnt + 1
-         END DO ! il
-         ibox = ibox + 1
-        END DO ! it
-       END DO ! ip
-      END IF
+!       IF (Lcrimodis) THEN
+!        ibox = 1
+!        DO ip = 1, a_numModisReffIceBins
+!         DO it = 1, a_numModisTauBins+1
+!          ipnt = 1
+!          DO il = IL1, IL2
+!           IF (modis%Optical_Thickness_vs_reffICE(ipnt,it,ip)
+!      1                                                 .GT. -998.0) THEN
+!            MODIS_Optical_Thickness_vs_reffICE(il,ibox)=
+!      1        MODIS_Optical_Thickness_vs_reffICE(il,ibox)
+!      2      + modis%Optical_Thickness_vs_reffICE(ipnt,it,ip)*SAVECOSP
+!           END IF
+!           ipnt = ipnt + 1
+!          END DO ! il
+!          ibox = ibox + 1
+!         END DO ! it
+!        END DO ! ip
+!       END IF
 
-      IF (Lcrlmodis) THEN
-       ibox = 1
-       DO ip = 1, a_numModisReffLiqBins
-        DO it = 1, a_numModisTauBins+1
-         ipnt = 1
-         DO il = IL1, IL2
-          IF (modis%Optical_Thickness_vs_reffLiq(ipnt,it,ip)
-     1                                                 .GT. -998.0) THEN
-           MODIS_Optical_Thickness_vs_reffLiq(il,ibox)=
-     1        MODIS_Optical_Thickness_vs_reffLiq(il,ibox)
-     2      + modis%Optical_Thickness_vs_reffLiq(ipnt,it,ip)*SAVECOSP
-          END IF
-          ipnt = ipnt + 1
-         END DO ! il
-         ibox = ibox + 1
-        END DO ! it
-       END DO ! ip
-      END IF
+!       IF (Lcrlmodis) THEN
+!        ibox = 1
+!        DO ip = 1, a_numModisReffLiqBins
+!         DO it = 1, a_numModisTauBins+1
+!          ipnt = 1
+!          DO il = IL1, IL2
+!           IF (modis%Optical_Thickness_vs_reffLiq(ipnt,it,ip)
+!      1                                                 .GT. -998.0) THEN
+!            MODIS_Optical_Thickness_vs_reffLiq(il,ibox)=
+!      1        MODIS_Optical_Thickness_vs_reffLiq(il,ibox)
+!      2      + modis%Optical_Thickness_vs_reffLiq(ipnt,it,ip)*SAVECOSP
+!           END IF
+!           ipnt = ipnt + 1
+!          END DO ! il
+!          ibox = ibox + 1
+!         END DO ! it
+!        END DO ! ip
+!       END IF
 
         !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
         ! Deallocate memory in derived types
@@ -18786,7 +18682,7 @@
       call free_cosp_misr(misr)
       call free_cosp_vgrid(vgrid)
       call free_cosp_ceresstats(ceres)
-      enddo
+      end do
 
   !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
   ! Deallocate memory in local arrays
@@ -18913,10 +18809,15 @@
 
 ! LOCAL VARIABLES
       REAL, DIMENSION(ILG,LAY) ::
-     + RHO_AIR
+     + R_RHO_AIR
+
+      REAL, DIMENSION(ILG) ::
+     + log_tmp,
+     + log_tmp_a
 
       REAL ::
      + ROG,
+     + INV_GRAV,
      + RAD2DEG
 
       INTEGER ::
@@ -18933,82 +18834,77 @@
 
 ! Set some variables
       ROG     = RGAS/GRAV
+      INV_GRAV = 1.0/GRAV
       RAD2DEG = 180.0/3.141592654
 
 ! Need the density of air (kg/m^3)
 
       DO L = 1,LAY
          DO IL = IL1, IL2
-            RHO_AIR(IL,L) = SHJ(IL,L)*PSFC_IN(IL)/(RGAS*TEMP_IN(IL,L))
+            R_RHO_AIR(IL,L) = 0.001/(SHJ(IL,L)*PSFC_IN(IL)
+     +                               /(RGAS*TEMP_IN(IL,L)))
          END DO ! IL
       END DO ! L
 
 ! Work over surface variables
 
+! Is a gridpoint sunlit (1) or not (0)
       ipnt = 1
       DO IL = IL1, IL2
-
-! Is a gridpoint sunlit (1) or not (0)
          IF (CSZ_IN(IL) .GE. COSZ_MIN) THEN
             gbx%sunlit(ipnt) = 1.0
          ELSE
             gbx%sunlit(ipnt) = 0.0
          END IF
+         ipnt = ipnt + 1
+      END DO
 
 ! Is it over land (1) or not (0)
 
+      ipnt = 1
+      DO IL = IL1, IL2
          IF (LANDMASK_IN(IL) .LT. 0.5) THEN ! Land or sea-ice
             gbx%land(ipnt) = 1
          ELSE
             gbx%land(ipnt) = 0
          END IF
-
-! Transfer skin temperature
-
-         gbx%skt(ipnt) = SKT_IN(IL)
-
-! Transfer surface emissivity
-         gbx%isccp_emsfc_lw(ipnt) = EMIS_IN(IL)
-
-! Transfer longitude
-         gbx%longitude(ipnt) = LON_IN(IL)
-
-! Transfer latitude
-         gbx%latitude(ipnt) = LAT_IN(IL)*RAD2DEG
-
-! Transfer surface pressure
-         gbx%psfc(ipnt) = PSFC_IN(IL)
-
          ipnt = ipnt + 1
       END DO
 
+! Transfer skin temperature
+      gbx%skt(1:ILG) = SKT_IN(IL1:IL2)
+
+! Transfer surface emissivity
+      gbx%isccp_emsfc_lw(1:ILG) = EMIS_IN(IL1:IL2)
+
+! Transfer longitude
+      gbx%longitude(1:ILG) = LON_IN(IL1:IL2)
+
+! Transfer latitude
+      gbx%latitude(1:ILG) = LAT_IN(IL1:IL2)*RAD2DEG
+
+! Transfer surface pressure
+      gbx%psfc(1:ILG) = PSFC_IN(IL1:IL2)
+
 ! Fill in the gridbox fields that just need to be transferred
-      LFLIP = 1
-      DO L = LAY,1,-1
-         ipnt = 1
-         DO IL = IL1, IL2
-            gbx%T(ipnt,LFLIP)                 = TEMP_IN(IL,L)
-            gbx%q(ipnt,LFLIP)                 = RH_IN(IL,L)*100.0
-            gbx%sh(ipnt,LFLIP)                = QV_IN(IL,L)
-            gbx%mr_ozone(ipnt,LFLIP)          = O3_IN(IL,L)
-            gbx%cdnc(ipnt,LFLIP)              = CDNC_IN(IL,L)
+      gbx%T(1:ILG,1:LAY)                 = TEMP_IN(IL1:IL2,LAY:1:-1)
+      gbx%q(1:ILG,1:LAY)                 = RH_IN(IL1:IL2,LAY:1:-1)*100.0
+      gbx%sh(1:ILG,1:LAY)                = QV_IN(IL1:IL2,LAY:1:-1)
+      gbx%mr_ozone(1:ILG,1:LAY)          = O3_IN(IL1:IL2,LAY:1:-1)
+      gbx%cdnc(1:ILG,1:LAY)              = CDNC_IN(IL1:IL2,LAY:1:-1)
 
-            gbx%mr_hydro(ipnt,LFLIP,I_LSRAIN) = RMIX_IN(IL,L)
-            gbx%mr_hydro(ipnt,LFLIP,I_LSSNOW) = SMIX_IN(IL,L)
-            gbx%mr_hydro(ipnt,LFLIP,I_LSGRPL) = 0.0
-            gbx%mr_hydro(ipnt,LFLIP,I_CVRAIN) = 0.0
-            gbx%mr_hydro(ipnt,LFLIP,I_CVSNOW) = 0.0
+      gbx%mr_hydro(1:ILG,1:LAY,I_LSRAIN) = RMIX_IN(IL1:IL2,LAY:1:-1)
+      gbx%mr_hydro(1:ILG,1:LAY,I_LSSNOW) = SMIX_IN(IL1:IL2,LAY:1:-1)
+      gbx%mr_hydro(1:ILG,1:LAY,I_LSGRPL) = 0.0
+      gbx%mr_hydro(1:ILG,1:LAY,I_CVRAIN) = 0.0
+      gbx%mr_hydro(1:ILG,1:LAY,I_CVSNOW) = 0.0
 
-            gbx%Reff(ipnt,LFLIP,I_LSRAIN)     = RREF_IN(IL,L)
-            gbx%Reff(ipnt,LFLIP,I_LSSNOW)     = SREF_IN(IL,L)
-            gbx%Reff(ipnt,LFLIP,I_LSGRPL)     = 0.0
-            gbx%Reff(ipnt,LFLIP,I_CVRAIN)     = 0.0
-            gbx%Reff(ipnt,LFLIP,I_CVSNOW)     = 0.0
+      gbx%Reff(1:ILG,1:LAY,I_LSRAIN)     = RREF_IN(IL1:IL2,LAY:1:-1)
+      gbx%Reff(1:ILG,1:LAY,I_LSSNOW)     = SREF_IN(IL1:IL2,LAY:1:-1)
+      gbx%Reff(1:ILG,1:LAY,I_LSGRPL)     = 0.0
+      gbx%Reff(1:ILG,1:LAY,I_CVRAIN)     = 0.0
+      gbx%Reff(1:ILG,1:LAY,I_CVSNOW)     = 0.0
 
-            ipnt = ipnt + 1
-         END DO ! IL
-         LFLIP = LFLIP + 1
-      END DO ! L
 
 ! Fill in the pressure fields
 ! COSP seems to only need the lower pressure interface
@@ -19020,89 +18916,66 @@
 
       LFLIP = 1
       DO L = LAY,1,-1
-         ipnt = 1
-         DO IL = IL1, IL2
-            gbx%ph(ipnt,LFLIP) = SHTJ(IL,L+1)*PSFC_IN(IL)
-            gbx%p(ipnt,LFLIP)  = SHJ(IL,L)*PSFC_IN(IL)
-            ipnt = ipnt + 1
-         END DO ! IL
+         gbx%ph(1:ILG,LFLIP) = SHTJ(IL1:IL2,L+1)*PSFC_IN(IL1:IL2)
+         gbx%p(1:ILG,LFLIP)  = SHJ(IL1:IL2,L)*PSFC_IN(IL1:IL2)
          LFLIP = LFLIP + 1
       END DO ! L
 
 ! Fill in the mid-layer height fields
-      ipnt = 1
-      DO IL = IL1, IL2
-         gbx%zlev(ipnt,1) = ROG*gbx%T(ipnt,1)
-     1                    * LOG(gbx%psfc(ipnt)/gbx%p(ipnt,1))
-         ipnt = ipnt + 1
-      END DO ! IPNT
+      log_tmp_a(1:ILG) = gbx%psfc(1:ILG)/gbx%p(1:ILG,1)
+      log_tmp(1:ILG) = log(log_tmp_a(1:ILG))
+      gbx%zlev(1:ILG,1) = ROG*gbx%T(1:ILG,1)
+     1                  * log_tmp(1:ILG)
 
       LFLIP = LAY
       DO L = 2,LAY
          LM1 = L-1
-         ipnt = 1
-         DO IL = IL1, IL2
-            gbx%zlev(ipnt,L) = gbx%zlev(ipnt,LM1)
-     1       + ROG*TINT_IN(IL,LFLIP)* LOG(gbx%p(ipnt,LM1)/gbx%p(ipnt,L))
-            ipnt = ipnt + 1
-         END DO ! IL
+         log_tmp_a(1:ILG) = gbx%p(1:ILG,LM1)/gbx%p(1:ILG,L)
+         log_tmp(1:ILG) = log(log_tmp_a(1:ILG))
+         gbx%zlev(1:ILG,L) = gbx%zlev(1:ILG,LM1)
+     1       + ROG*TINT_IN(IL1:IL2,LFLIP)*log_tmp(1:ILG)
          LFLIP = LFLIP-1
       END DO ! L
 
 ! Add the height of the topography to the height above surface to get the
 ! height above mean sea level
       DO L = 1,LAY
-         ipnt = 1
-         DO IL = IL1, IL2
-            gbx%zlev(ipnt,L) = gbx%zlev(ipnt,L)+Z_SFC(IL)/GRAV
-            ipnt = ipnt + 1
-         END DO ! IL
+         gbx%zlev(1:ILG,L) = gbx%zlev(1:ILG,L)+Z_SFC(IL1:IL2)*INV_GRAV
       END DO ! L
 
 ! Fill in the interface height fields
 ! COSP seems to need the lower interface only
-      ipnt = 1
-      DO IL = IL1, IL2
-         gbx%zlev_half(ipnt,1) = 0.0
-         ipnt = ipnt + 1
-      END DO ! ipnt
+      gbx%zlev_half(1:ILG,1) = 0.0
 
       DO L = 2,LAY
          LM1 = L-1
-         ipnt = 1
-         DO IL = IL1, IL2
-            gbx%zlev_half(ipnt,L) = gbx%zlev_half(ipnt,LM1)
-     1        + ROG*gbx%T(ipnt,LM1)*LOG(gbx%ph(ipnt,LM1)/gbx%ph(ipnt,L))
-            ipnt = ipnt + 1
-         END DO ! ipnt
+         log_tmp_a(1:ILG) = gbx%ph(1:ILG,LM1)/gbx%ph(1:ILG,L)
+         log_tmp(1:ILG) = log(log_tmp_a(1:ILG))
+         gbx%zlev_half(1:ILG,L) = gbx%zlev_half(1:ILG,LM1)
+     1                          + ROG*gbx%T(1:ILG,LM1)*log_tmp(1:ILG)
       END DO ! L
 
 ! Add the height of the topography to the height above surface to get the
 ! height above mean sea level
       DO L = 1,LAY
-         ipnt = 1
-         DO IL = IL1, IL2
-            gbx%zlev_half(ipnt,L) = gbx%zlev_half(ipnt,L)+Z_SFC(IL)/GRAV
-            ipnt = ipnt + 1
-         END DO ! IL
+         gbx%zlev_half(1:ILG,L) = gbx%zlev_half(1:ILG,L)
+     1                          + Z_SFC(IL1:IL2)*INV_GRAV
       END DO ! L
 
 ! Transfer the subcolumn information
 ! Wants cloud water contents in kg/kg, provided as g/m^3
 ! Expecting fields from surface to TOA, GCM provides from TOA to surface
+      !log_tmp(1:ILG) = 1.0/(1000.0*RHO_AIR(IL1:IL2,L))
       DO ICOL = 1, NXLOC
          LFLIP = 1
          DO L = LAY,1,-1
-            ipnt = 1
-            DO IL = IL1, IL2
-               sgx%mr_liq(ipnt,ICOL,LFLIP)   = CLW_SUB(IL,L,ICOL)
-     1                                       / (1000.0*RHO_AIR(IL,L))
-               sgx%mr_ice(ipnt,ICOL,LFLIP)   = CIC_SUB(IL,L,ICOL)
-     1                                       / (1000.0*RHO_AIR(IL,L))
-               sgx%reff_liq(ipnt,ICOL,LFLIP) = REL_SUB(IL,L,ICOL)*1.0E-6 ! Microns to m
-               sgx%reff_ice(ipnt,ICOL,LFLIP) = REI_SUB(IL,L,ICOL)*1.0E-6 ! Microns to m
-               ipnt = ipnt + 1
-            END DO              ! IL
+            sgx%mr_liq(1:ILG,ICOL,LFLIP) = CLW_SUB(IL1:IL2,L,ICOL)
+     1                                   * R_RHO_AIR(IL1:IL2,L)
+            sgx%mr_ice(1:ILG,ICOL,LFLIP) = CIC_SUB(IL1:IL2,L,ICOL)
+     1                                   * R_RHO_AIR(IL1:IL2,L)
+            ! Microns to m
+            sgx%reff_liq(1:ILG,ICOL,LFLIP) = REL_SUB(IL1:IL2,L,ICOL)*1.0E-6
+            sgx%reff_ice(1:ILG,ICOL,LFLIP) = REI_SUB(IL1:IL2,L,ICOL)*1.0E-6
             LFLIP = LFLIP + 1
          END DO                 ! L
       END DO ! ICOL
@@ -19321,94 +19194,113 @@
       REAL ::
      1 REL,
      2 REI,
-     3 INVREL,
-     4 INVREI,
-     5 CLW,
-     6 CIC,
-     7 TAULIQVIS,
-     8 TAULIQIR,
+     2 ROG,
+     5 EMS_CLD
+
+      REAL, DIMENSION(ILG,LAY) ::
+     + DZ
+
+      REAL, DIMENSION(ILG) ::
+     + tmp_log_a,
+     + tmp_log,
+     + INVREL,
+     + INVREI,     
+     + CLW,
+     + CIC,
+     + LWP,
+     + IWP,
+     + TAULIQVIS,
+     + TAULIQIR,
      + TAUICEVIS,
      + TAUICEIR,
-     9 DZ,
-     2 ROG,
-     3 TAU_VIS,
-     4 TAU_IR,
-     5 EMS_CLD
+     + TAU_VIS,
+     + TAU_IR
+
 
       ROG     = RGAS/GRAV
 
 ! COMPUTE THE CLOUD OPTICAL THICKNESS AT ~0.6 AND ~10.5 MICRONS
 ! THESE VALUES ARE FROM J. LI (JAN. 22, 2006)
 
+! First compute the layer geometric thickness
+      DO ILAY = 1,LAY
+         tmp_log_a(1:ILG) = SHTJ(IL1:IL2,ILAY+1)/SHTJ(IL1:IL2,ILAY)
+         tmp_log(1:ILG)   = log(tmp_log_a(1:ILG))
+         DZ(1:ILG,ILAY)   = ROG*TEMP_IN(IL1:IL2,ILAY)*tmp_log(1:ILG)
+      END DO ! ILAY
+
       DO ICOL = 1,NXLOC
          ILAY_FLIP = 1
          DO ILAY = 1,LAY
-            IPNT = 1
-            DO IL = IL1,IL2
-
-               DZ = ROG*TEMP_IN(IL,ILAY)
-     1            * LOG(SHTJ(IL,ILAY+1)/SHTJ(IL,ILAY))
-
-! Change units of cloud water contents from kg/kg back into g/m^3
-               CLW = CLW_SUB(IL,ILAY,ICOL)
-               CIC = CIC_SUB(IL,ILAY,ICOL)
-
-               IF (CLW*DZ .GT. CLDWATMIN) THEN
-
-                  REL    = REL_SUB(IL,ILAY,ICOL)
-                  INVREL = 1.0/REL
 
 ! COMPUTE OPTICAL THICKNESS WATER CLOUDS
-                  TAULIQVIS = CLW*(4.483e-04+INVREL*(1.501
-     1                      + INVREL*(7.441e-01-INVREL*9.620e-01)))
-                  TAULIQIR  = CLW*(0.14532e-01-0.47449e-03
-     1                      * REL + INVREL*(0.22898e+01-INVREL
-     2                      * (0.92402e+01-INVREL*0.100999e+02)))
-               ELSE
-                  TAULIQVIS = 0.0
-                  TAULIQIR  = 0.0
-               END IF
+            CLW(1:ILG)     = CLW_SUB(IL1:IL2,ILAY,ICOL)
+            LWP(1:ILG)     = CLW(1:ILG)*DZ(1:ILG,ILAY)
+            INVREL(1:ILG) = 1.0/(REL_SUB(IL1:IL2,ILAY,ICOL))
+            TAULIQVIS(1:ILG)  = 0.0
+            TAULIQIR(1:ILG)   = 0.0
 
-               IF (CIC*DZ .GT. CLDWATMIN) THEN
+            WHERE(LWP(1:ILG) .GT. CLDWATMIN)
+               TAULIQVIS(1:ILG) = CLW(1:ILG)*(4.483e-04
+     1                                     + INVREL(1:ILG)*(1.501
+     2                                     + INVREL(1:ILG)*(7.441e-01
+     3                                      -INVREL(1:ILG)*9.620e-01)))
+               TAULIQIR(1:ILG)  = CLW(1:ILG)*(0.14532e-01-0.47449e-03
+     1                                   *REL_SUB(1:ILG,ILAY,ICOL) 
+     2                                   +INVREL(1:ILG)*(0.22898e+01
+     3                                   -INVREL(1:ILG)*(0.92402e+01
+     4                                   -INVREL(1:ILG)*0.100999e+02)))
+            END WHERE
 
-                  REI  = 1.5396*REI_SUB(IL,ILAY,ICOL) ! CONVERT TO GENERALIZED DIMENSION
-                  INVREI = 1.0/REI
 
 ! COMPUTE OPTICAL THICKNESS ICE CLOUDS
-                  TAUICEVIS = CIC
-     1                      * (-0.303108e-04+0.251805e+01*INVREI)
+            CIC(1:ILG)     = CIC_SUB(IL1:IL2,ILAY,ICOL)
+            IWP(1:ILG)     = CIC(1:ILG)*DZ(1:ILG,ILAY)
+            INVREI(1:ILG)  = 1.0/(1.5396*REI_SUB(IL1:IL2,ILAY,ICOL))
+            TAUICEVIS(1:ILG)  = 0.0
+            TAUICEIR(1:ILG)   = 0.0
 
-                  TAUICEIR = CIC*(-7.627102e-03+3.406420
-     1                     * INVREI-1.732583e+01*(INVREI**2))
-               ELSE
-                  TAUICEVIS = 0.0
-                  TAUICEIR  = 0.0
-               END IF
+            WHERE(IWP(1:ILG) .GT. CLDWATMIN)
+               TAUICEVIS(1:ILG) = CIC(1:ILG)
+     1                          *(-0.303108e-04
+     2                            +0.251805e+01*INVREI(1:ILG))
+               TAUICEIR(1:ILG)  = CIC(1:ILG)*(-7.627102e-03+3.406420
+     1                          * INVREI(1:ILG)-1.732583e+01
+     2                          * (INVREI(1:ILG)**2))
+            END WHERE
 
-               TAU_VIS = (TAULIQVIS + TAUICEVIS)*DZ
-               TAU_IR  = (TAULIQIR  + TAUICEIR)*DZ
+            TAU_VIS(1:ILG) = (TAULIQVIS(1:ILG) + TAUICEVIS(1:ILG))
+     1                     * DZ(1:ILG,ILAY)
+            TAU_IR(1:ILG)  = (TAULIQIR(1:ILG)  + TAUICEIR(1:ILG))
+     1                     * DZ(1:ILG,ILAY)
 
-               EMS_CLD = 1.0-EXP(-RU*TAU_IR)
+            sgx%dtau_s(1:ILG,icol,ilay_flip) = TAU_VIS(1:ILG)
+            sgx%dtau_c(1:ILG,icol,ilay_flip) = 0.0
 
-               sgx%dtau_s(ipnt,icol,ilay_flip) = TAU_VIS
-               sgx%dtau_c(ipnt,icol,ilay_flip) = 0.0
-               sgx%dems_s(ipnt,icol,ilay_flip) = EMS_CLD
-               sgx%dems_c(ipnt,icol,ilay_flip) = 0.0
+            tmp_log_a(1:ILG) = -1.0*RU*TAU_IR(1:ILG)
+            tmp_log(1:ILG)   = EXP(tmp_log_a)
+            sgx%dems_s(1:ILG,icol,ilay_flip) = 1.0-tmp_log(1:ILG)
+            sgx%dems_c(1:ILG,icol,ilay_flip) = 0.0
 
-               sgx%dtau_s_l(ipnt,icol,ilay_flip) = TAULIQVIS*DZ
-               sgx%dtau_c_l(ipnt,icol,ilay_flip) = 0.0
-               sgx%dems_s_l(ipnt,icol,ilay_flip) =
-     1                                          1.0-EXP(-RU*TAULIQIR*DZ)
-               sgx%dems_c_l(ipnt,icol,ilay_flip) = 0.0
+            sgx%dtau_s_l(1:ILG,icol,ilay_flip) = TAULIQVIS(1:ILG)
+     1                                         * DZ(1:ILG,ILAY)
+            sgx%dtau_c_l(1:ILG,icol,ilay_flip) = 0.0
 
-               sgx%dtau_s_i(ipnt,icol,ilay_flip) = TAUICEVIS*DZ
-               sgx%dtau_c_i(ipnt,icol,ilay_flip) = 0.0
-               sgx%dems_s_i(ipnt,icol,ilay_flip) =
-     1                                          1.0-EXP(-RU*TAUICEIR*DZ)
-               sgx%dems_c_i(ipnt,icol,ilay_flip) = 0.0
+            tmp_log_a(1:ILG) = -1.0*RU*TAULIQIR(1:ILG)*DZ(1:ILG,ILAY)
+            tmp_log(1:ILG)   = EXP(tmp_log_a)
+            sgx%dems_s_l(1:ILG,icol,ilay_flip) = 1.0-tmp_log(1:ILG)
+            sgx%dems_c_l(1:ILG,icol,ilay_flip) = 0.0
 
-               IPNT = IPNT + 1
-            END DO              ! IPNT
+
+            sgx%dtau_s_i(1:ILG,icol,ilay_flip) = TAUICEVIS(1:ILG)
+     1                                         * DZ(1:ILG,ILAY)
+            sgx%dtau_c_i(1:ILG,icol,ilay_flip) = 0.0
+
+            tmp_log_a(1:ILG) = -1.0*RU*TAUICEIR(1:ILG)*DZ(1:ILG,ILAY)
+            tmp_log(1:ILG)   = EXP(tmp_log_a)
+            sgx%dems_s_i(1:ILG,icol,ilay_flip) = 1.0-tmp_log(1:ILG)
+            sgx%dems_c_i(1:ILG,icol,ilay_flip) = 0.0
+
             ILAY_FLIP = ILAY_FLIP+1
          END DO                 ! ILAY
       END DO                    ! ICOL

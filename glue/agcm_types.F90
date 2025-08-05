@@ -291,7 +291,7 @@ module agcm_types_mod
 subroutine initialize_phys_dims( self, nml_unit, mynode )
   use psizes_19, only : ntld, ntlk, ntwt, levoz, levox, ioxtyp, ioztyp, &
                         lndcvrmod, lndcvr_offset, &
-                        im, levsa, nxloc, ntlkd, nlklm, nlklm_10, nlklm_200, &
+                        im, levsa, nxloc, nxloc_cosp, ntlkd, nlklm, nlklm_10, nlklm_200, &
                         ignd, delz, zbot, ignd_3, delz_3, zbot_3, ignd_20, delz_20, zbot_20
   implicit none
 
@@ -352,7 +352,8 @@ subroutine initialize_phys_dims( self, nml_unit, mynode )
   if (phys_options%explvol) levsa = 70
   self%levsa = levsa
 
-  if (phys_options%use_mcica .or. phys_diag%switch_cosp_diag) nxloc = 150
+  if (phys_options%use_mcica) nxloc = 150
+  if (phys_diag%switch_cosp_diag) nxloc_cosp = 150
 
   ! Set number of soil layers for land surface model.
   if (phys_options%agcm_classic) then
@@ -696,7 +697,7 @@ subroutine initialize_phys_diag( self, nml_unit, mynode )
   logical :: Linstant=.false. ! Instantaneous sampling of the fields
 
   ! COSP calling frequency, can be multiples of ISRAD
-  integer :: ISCOSP=4  ! Conflict with icosp in agcm_phys_init ???
+  integer :: ISCOSP=2  ! Conflict with icosp in agcm_phys_init ???
 
   namelist / cosp_diag_param / &
            Lisccp_sim, Lalbisccp, Lcltisccp, Lpctisccp, Ltauisccp, Lclisccp,    &

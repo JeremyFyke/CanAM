@@ -293,7 +293,7 @@ subroutine phystepinit(phys_arrays, ni, trnch)
      ! Read initial snow mass from the geophysical file on the entry bus
      sno_entry(1:ni) = read_phybus_1d('SNO_ENT', 'E', ni, trnch)
      do i = 1, ni
-        if (phys_arrays%sandrot(i, 1, 1) == -4.0 .and. &
+        if (phys_arrays%sandrot(i, 1, 1) <= -3.5 .and. &
             sno_entry(i) > 60.0) sno_entry(i)=60.
      end do
 
@@ -325,7 +325,7 @@ subroutine phystepinit(phys_arrays, ni, trnch)
            do l = 1, ignd
               sandx = phys_arrays%sandrot(i, n, l)
               depthx = zbot(l) - delz(l) + rlim
-              if (phys_arrays%sandrot(i, n, 1) == -4) then
+              if (phys_arrays%sandrot(i, n, 1) <= -3.5) then
                  phys_arrays%thlqrot(i, n, l) = 0.
                  phys_arrays%thicrot(i, n, l) = 1.
                  phys_arrays%tgrot  (i, n, l) = min(phys_arrays%tgrot(i, n, l),tzeroc)
@@ -513,7 +513,7 @@ subroutine phystepinit(phys_arrays, ni, trnch)
 
      do i = 1, ni
         do n = 1, ntld
-           if (phys_arrays%sandrot(i, n, 1) == -4.) &
+           if (phys_arrays%sandrot(i, n, 1) <= -3.5) &
               phys_arrays%ttrot(i, n) = -2.
         end do
      end do
@@ -619,7 +619,14 @@ subroutine phystepinit(phys_arrays, ni, trnch)
      do i = 1, ni
         if (phys_arrays%flndrow(i) > 0.0) then
            do n = 1, ntld
-              phys_arrays%dpthrow(i) = phys_arrays%dpthrow(i) + phys_arrays%dpthrot(i,n) * &
+              if (phys_arrays%sandrot(i, n, 1) <= -3.5) then
+                 depthx = -4.0  ! glacier mask
+              else if (phys_arrays%sandrot(i, n, 1) <= -2.5) then
+                 depthx = -3.0  ! bedrock mask
+              else
+                 depthx = phys_arrays%dpthrot(i,n)
+              end if
+              phys_arrays%dpthrow(i) = phys_arrays%dpthrow(i) + depthx * &
                                        (phys_arrays%farerot(i,n) / phys_arrays%flndrow(i))
            end do
         end if

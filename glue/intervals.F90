@@ -142,7 +142,7 @@
    call savingx(lstr, istr, idt,numsec)
    call savingx(lshf, ishf, idt,numsec)
    call savingx(ls3hr,is3hr,idt,numsec)
-   call savingx(lscosp, icosp, idt,numsec)
+   call savingx(lscosp, icsw, idt,numsec)
    call savingx(lsst, isst, idt,numsec)
    !
    !     * tracer saving frequency must be a multiple of general

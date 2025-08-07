@@ -8,7 +8,7 @@
    use compar,         only : icfrq, pamfq, kintt
    use compar,         only : kxtra1, kxtra2
    use duparm,         only : cuscpla
-   use cdncem,         only : cdnc_fac, cdnc_exp
+   use sdparm,         only : cdnc_fac, cdnc_exp
    use agcm_types_mod, only : phys_options
    use agcm_types_mod, only : phys_diag
    use phys_parm_defs, only : ap_aero_cuscale, ap_cdnc_fac, ap_cdnc_exp

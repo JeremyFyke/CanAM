@@ -43,6 +43,7 @@
 ../physics/land/ctem/ctmintr.F90
 ../physics/land/ctem/allcar.F90
 ../physics/land/ctem/ctems.F90
+../physics/land/ctem/ctem_data_mod.F90
 ../physics/land/class_v36/classg.F90
 ../physics/land/class_v36/gralb.F90
 ../physics/land/class_v36/tnprep.F90

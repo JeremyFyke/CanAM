@@ -71,7 +71,7 @@ subroutine sattenu7 (attens, taubnd, ib, ig, rmu, o3, co2, ch4, o2, dp, &
   real, pointer, dimension(:, :) :: coeff
   !
   isl = 1
-  dt0 = dt(:, 1)
+  dt0(il1:il2) = dt(il1:il2, 1)
   if (.not. gh) then
     if (ib == 1) then
       if (ig == 1) then
@@ -100,7 +100,7 @@ subroutine sattenu7 (attens, taubnd, ib, ig, rmu, o3, co2, ch4, o2, dp, &
     else if(ib == 2) then
       if (ig <= 2) then
         coeff => cs2o2(:, :, ig)
-        mmr = o2(:, 1)
+        mmr(il1:il2) = o2(il1:il2, 1)
         call attenue6(attens, taubnd, coeff, mmr, dp, dt0, rmu, isl, ntl, il1, il2, ilg, lay)
       else
         do i = il1, il2
@@ -114,12 +114,12 @@ subroutine sattenu7 (attens, taubnd, ib, ig, rmu, o3, co2, ch4, o2, dp, &
         enddo
       else
         coeff => cs3co2u(:, :, ig)
-        mmr = pp_moon_layer_CO2_fac*co2(:, 1)
+        mmr(il1:il2) = pp_moon_layer_CO2_fac*co2(il1:il2, 1)
         call attenue6 (attens, taubnd, coeff, mmr, dp, dt0, rmu, isl, ntl, il1, il2, ilg, lay)
       endif
     else if (ib == 4) then
         coeff => cs4ch4(:, :, ig)
-        mmr = pp_moon_layer_CH4_fac*ch4(:, 1)
+        mmr(il1:il2) = pp_moon_layer_CH4_fac*ch4(il1:il2, 1)
         call attenue6 (attens, taubnd, coeff, mmr, dp, dt0, rmu, isl, ntl, il1, il2, ilg, lay)
     endif
   !
@@ -152,21 +152,21 @@ subroutine sattenu7 (attens, taubnd, ib, ig, rmu, o3, co2, ch4, o2, dp, &
   !
     else if (ib == 2) then
       coeff => cs2o2gh(:, :, ig)
-      mmr = o2(:,1)
+      mmr(il1:il2) = o2(il1:il2,1)
       call attenue6 (attens, taubnd, coeff, mmr, dp, dt0, rmu, isl, ntl, il1, il2, ilg, lay)
   !
     else if (ib == 3) then
       coeff => cs3co2gh(:, :, ig)
-      mmr = pp_moon_layer_CO2_fac*co2(:,1)
+      mmr(il1:il2) = pp_moon_layer_CO2_fac*co2(il1:il2,1)
       call attenue6 (attens, taubnd, coeff, mmr, dp, dt0, rmu, isl, ntl, il1, il2, ilg, lay)
   !
     else if (ib == 4) then
       if (ig == 6) then
-        mmr = pp_moon_layer_CO2_fac*co2(:,1)
+        mmr(il1:il2) = pp_moon_layer_CO2_fac*co2(il1:il2,1)
         call attenue6 (attens, taubnd, cs4co2gh, mmr, dp, dt0, rmu, isl, ntl, il1, il2, ilg, lay)
       else 
         coeff => cs4ch4gh(:, :, ig)
-        mmr = pp_moon_layer_CH4_fac*ch4(:,1)
+        mmr(il1:il2) = pp_moon_layer_CH4_fac*ch4(il1:il2,1)
         call attenue6 (attens, taubnd, coeff, mmr, dp, dt0, rmu, isl, ntl, il1, il2, ilg, lay)
       endif
     endif

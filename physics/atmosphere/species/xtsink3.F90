@@ -65,7 +65,6 @@ subroutine xtsink3(xrow, ph, dshj, shj, th, rh, shtj1, &
   integer :: isd
   integer :: iv
   integer :: jk
-  real :: p
   real :: rsddensdc
   real :: rsddensda
   real :: rsddenss
@@ -309,7 +308,7 @@ subroutine xtsink3(xrow, ph, dshj, shj, th, rh, shtj1, &
       ztc = th(il,jk) - 273.15
       zeta = (1.718 + 0.0049 * ztc - 0.000012 * ztc * ztc) * 0.0001
       zlambda(il) = zlambda0 * zpref/ph(il,jk) * th(il,jk)/ztref
-      zrhoair = p/rgas/th(il,jk)/1000.
+      zrhoair = 0.001 * ph(il,jk) / (rgas * th(il,jk))
       zkdc(il) = afac * (rsddensdc - zrhoair)/zeta  ! coarse dust 
       zks(il) = afac * (rsddenss - zrhoair)/zeta    ! coarse sea salt
       !

@@ -160,7 +160,7 @@ function compile_CanNEMO(){
     nemo_exec=nemo.exe
     nemo_use_xios_server=0
     COMPILER=intel
-    PLATFORM=eccc-u2
+    PLATFORM=eccc-u3
 
     # build array of arguments for build nemo
     ARGS=(  )

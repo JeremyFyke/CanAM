@@ -371,38 +371,41 @@
   xrow(il1:il2,1:ilev,:) = xrow(il1:il2,1:ilev,:) + xemis(il1:il2,1:ilev,:)
   pa%xsfxrow(il1:il2,:)  = pa%xsfxrow(il1:il2,:) + xemis(il1:il2,ilev,:)
 !
-!     * diagnose emissions (the e* emissions are the ones that get output) 
+!     * diagnose total emissions
+!      The sectors used depend on switch_new_lltrans and whether
+!      biomass burning is prescribed or prognistic 
+!      (see xttemi{2/p} for details).
 !
   if (phys_diag%xtrachem .and. phys_options%emists) then
 
-     !  - AIR --> eai{b,o,s}
-     pa%eaibrow(il1:il2)=pa%eaibrow(il1:il2)+pa%bairrow(il1:il2)*saverad
-     pa%eaiorow(il1:il2)=pa%eaiorow(il1:il2)+pa%oairrow(il1:il2)*saverad
-     pa%eaisrow(il1:il2)=pa%eaisrow(il1:il2)+pa%sairrow(il1:il2)*saverad
-     !  - SFF --> eff{b,o,s}
-     pa%effbrow(il1:il2)=pa%effbrow(il1:il2)+pa%bsffrow(il1:il2)*saverad
-     pa%efforow(il1:il2)=pa%efforow(il1:il2)+pa%osffrow(il1:il2)*saverad
-     pa%effsrow(il1:il2)=pa%effsrow(il1:il2)+pa%ssffrow(il1:il2)*saverad
-     !  - ABB --> eab{b,o,s}
-     pa%eabbrow(il1:il2)=pa%eabbrow(il1:il2)+pa%babbrow(il1:il2)*saverad
-     pa%eaborow(il1:il2)=pa%eaborow(il1:il2)+pa%oabbrow(il1:il2)*saverad
-     pa%eabsrow(il1:il2)=pa%eabsrow(il1:il2)+pa%sabbrow(il1:il2)*saverad
-     !  - STK --> est{b,o,s}
-     pa%estbrow(il1:il2)=pa%estbrow(il1:il2)+pa%bstkrow(il1:il2)*saverad
-     pa%estorow(il1:il2)=pa%estorow(il1:il2)+pa%ostkrow(il1:il2)*saverad
-     pa%estsrow(il1:il2)=pa%estsrow(il1:il2)+pa%sstkrow(il1:il2)*saverad
-     !  - SHI --> esh{b,o,s}
-     pa%eshbrow(il1:il2)=pa%eshbrow(il1:il2)+pa%bshirow(il1:il2)*saverad
-     pa%eshorow(il1:il2)=pa%eshorow(il1:il2)+pa%oshirow(il1:il2)*saverad
-     pa%eshsrow(il1:il2)=pa%eshsrow(il1:il2)+pa%sshirow(il1:il2)*saverad
-     !  - FIR --> efi{b,o,s}
-     pa%efibrow(il1:il2)=pa%efibrow(il1:il2)+pa%bfirrow(il1:il2)*saverad
-     pa%efiorow(il1:il2)=pa%efiorow(il1:il2)+pa%ofirrow(il1:il2)*saverad
-     pa%efisrow(il1:il2)=pa%efisrow(il1:il2)+pa%sfirrow(il1:il2)*saverad
-     !  - SAV --> esa{b,o,s}
-     pa%esabrow(il1:il2)=pa%esabrow(il1:il2)+pa%bsavrow(il1:il2)*saverad
-     pa%esaorow(il1:il2)=pa%esaorow(il1:il2)+pa%osavrow(il1:il2)*saverad
-     pa%esasrow(il1:il2)=pa%esasrow(il1:il2)+pa%ssavrow(il1:il2)*saverad
+     ! first add up anthro sectors
+     pa%eabbrow(il1:il2) = pa%eabbrow(il1:il2) + &
+                           ( pa%bairrow(il1:il2) + pa%bstkrow(il1:il2) &
+                           + pa%bshirow(il1:il2) + pa%bsffrow(il1:il2) &
+                           + pa%babbrow(il1:il2)) * saverad 
+
+     pa%eaborow(il1:il2) = pa%eaborow(il1:il2) + &
+                           ( pa%oairrow(il1:il2) + pa%ostkrow(il1:il2) &
+                           + pa%oshirow(il1:il2) + pa%osffrow(il1:il2) &
+                           + pa%oabbrow(il1:il2)) * saverad 
+
+     pa%eab4row(il1:il2) = pa%eab4row(il1:il2) + &
+                           ( pa%sairrow(il1:il2) + pa%sstkrow(il1:il2) &
+                           + pa%sshirow(il1:il2) + pa%ssffrow(il1:il2) &
+                           + pa%sabbrow(il1:il2)) * saverad 
+     
+     ! then add the biomass burning emissions depending on experiment configuration
+     if (phys_options%ctem_fire) then
+        ! fire emissions from CLASSIC
+        pa%eabbrow(il1:il2) = pa%eabbrow(il1:il2) + pa%embcrow(il1:il2) * saverad
+        pa%eaborow(il1:il2) = pa%eaborow(il1:il2) + pa%emocrow(il1:il2) * saverad
+        pa%eab4row(il1:il2) = pa%eab4row(il1:il2) + pa%emso2row(il1:il2) * saverad
+     else 
+        ! prescribed fire emissions
+        pa%eabbrow(il1:il2) = pa%eabbrow(il1:il2) + ( pa%bsavrow(il1:il2) + pa%bfirrow(il1:il2) ) * saverad
+        pa%eaborow(il1:il2) = pa%eaborow(il1:il2) + ( pa%osavrow(il1:il2) + pa%ofirrow(il1:il2) ) * saverad
+        pa%eab4row(il1:il2) = pa%eab4row(il1:il2) + ( pa%ssavrow(il1:il2) + pa%sfirrow(il1:il2) ) * saverad
+     end if 
 
   end if
 

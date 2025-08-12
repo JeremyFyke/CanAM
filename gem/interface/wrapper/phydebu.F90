@@ -24,8 +24,6 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    use msizes,            only: im, ntld, ntlk, ntwt, ilev, ilevp1, ilevp2, levs, &
                                 ilg, ilgl, ilgk, ilgw, ilgm, ip0j, ptoit
    use psizes_19,         only: ican, ilglc, ilgim
-   use cosp_defs,         only: use_vgrid
-   use phys_cosp_itf,     only: llidar, lradar
    use canam_phys_fst_io, only: open_phys_inputfiles, close_phys_inputfiles
    use agcm_phys_init_mod, only: agcm_phys_init
    use mpi_info_mod,      only: mynode
@@ -170,14 +168,6 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    shb = hybt(1:p_nk-1)
    lh = nint(hybm(1:p_nk) * 1000.0)
    ptoit = real(ptoit_8, kind=4)
-   if (phys_diag%switch_cosp_diag .and. (.not. use_vgrid)) then
-! If use_vgrid=.true. then grid defined in cosp_sim_driver
-! If not, need to put "flipped" levels in lh into llidar and lradar
-      do ii = 1, ilev
-         llidar(ii) = lh(ilev - ii + 1)
-         lradar(ii) = llidar(ii)
-      end do
-   end if
    !
    ! Open the input file containing the surface albedo forcing fields.
    call open_phys_inputfiles(F_path_S)

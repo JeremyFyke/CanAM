@@ -147,17 +147,14 @@
   integer :: jk
   integer :: nn
   !
-  real, dimension(levair), target :: zair_old = &
-           [ 610., 1220., 1830., 2440., 3050., 3660., 4270., &
-            4880., 5490., 6100., 6710., 7320., 7930., 8540., &
-            9150., 9760.,10370.,10980.,11590.,12200.,12810., &
-           13420.,14030.,14640.,15250. ]
-  real, dimension(levair), target :: zair_new = &
+  real, dimension(levair) :: zair = &
            [ 1000.,  2000.,  3000.,  4000.,  5000.,  6000.,  7000., &
              8000.,  9000., 10000., 11000., 12000., 13000., 14000., &
             15000., 16000., 17000., 18000., 19000., 20000., 21000., &
             22000., 23000., 24000., 25000.]
-  real, pointer, dimension(:) :: zair
+    real, dimension(levwf), parameter :: zwf = &
+           [100., 500., 1000., 2000., 3000., 6000.]
+
   !
   !=======================================================================
   !     * inject general tracer.
@@ -278,7 +275,7 @@
   end do
   zfs(il1:il2,ilev+1)=0.
 !
-!     * save altitude.
+! save altitude.
 !
   pa%altirow(il1:il2, 1) = pa%altirow(il1:il2, 1) + (zfs(il1:il2, 1) + &
                     0.5 * (zfs(il1:il2, 1) - zfs(il1:il2, 2))) * saverad
@@ -334,30 +331,26 @@
 !
   if (phys_options%emists) then
     !
-    if (phys_options%with_2022_emissions) then
-      zair => zair_new
-    else
-      zair => zair_old
-    end if
+    ! initialize pltop (only used if cffeps_plume=.true.)
+    pltop(:) = 0.
     !
     if (phys_options%pla) then
-      call xttemip(pa, xemis,                      &
+      call xttemip(pa, xemis, pltop,               &
                    dbcem1, dbcem2, dbcem3, dbcem4, &
                    docem1, docem2, docem3, docem4, &
                    dsuem1, dsuem2, dsuem3, dsuem4, &
-                   zair, levair, levwf, zf,        &
-                   zfs, dtadv, throw, zh, fact3d,  &
+                   zair, zwf, levair, levwf, zf, zfs, &
+                   dtadv, throw, zh, ph, shj, fact3d, &
                    il1, il2, ilg, ilev, ntrac)
       ! Half of the terpene emissions forms new particles near emission 
       ! sources, the other half can condense onto existing aerosol.
       ogpp(il1:il2,:) = ogpp(il1:il2,:) * 0.5
       docem2(il1:il2,:) = docem2(il1:il2,:) + ogpp(il1:il2,:)
 
-      pltop(:) = 0.0
     else
 
-      call xttemi2(pa, xemis, pressg, throw, zf, zfs, zair, &
-                   levwf, levair, zh, ph, shj, pltop, fact3d, &
+      call xttemi2(pa, xemis, pltop, pressg, throw, zf, zfs,      &
+                   zair, zwf, levair, levwf, zh, ph, shj, fact3d, &
                    il1, il2, ilg, ilev, ntrac)
     end if
     ! save fire plume top output for diagnostics
@@ -382,11 +375,18 @@
 !
   if (phys_diag%xtrachem .and. phys_options%emists) then
 
-     ! used in both old and new lltrans: 
      !  - AIR --> eai{b,o,s}
      pa%eaibrow(il1:il2)=pa%eaibrow(il1:il2)+pa%bairrow(il1:il2)*saverad
      pa%eaiorow(il1:il2)=pa%eaiorow(il1:il2)+pa%oairrow(il1:il2)*saverad
      pa%eaisrow(il1:il2)=pa%eaisrow(il1:il2)+pa%sairrow(il1:il2)*saverad
+     !  - SFF --> eff{b,o,s}
+     pa%effbrow(il1:il2)=pa%effbrow(il1:il2)+pa%bsffrow(il1:il2)*saverad
+     pa%efforow(il1:il2)=pa%efforow(il1:il2)+pa%osffrow(il1:il2)*saverad
+     pa%effsrow(il1:il2)=pa%effsrow(il1:il2)+pa%ssffrow(il1:il2)*saverad
+     !  - ABB --> eab{b,o,s}
+     pa%eabbrow(il1:il2)=pa%eabbrow(il1:il2)+pa%babbrow(il1:il2)*saverad
+     pa%eaborow(il1:il2)=pa%eaborow(il1:il2)+pa%oabbrow(il1:il2)*saverad
+     pa%eabsrow(il1:il2)=pa%eabsrow(il1:il2)+pa%sabbrow(il1:il2)*saverad
      !  - STK --> est{b,o,s}
      pa%estbrow(il1:il2)=pa%estbrow(il1:il2)+pa%bstkrow(il1:il2)*saverad
      pa%estorow(il1:il2)=pa%estorow(il1:il2)+pa%ostkrow(il1:il2)*saverad
@@ -399,33 +399,11 @@
      pa%efibrow(il1:il2)=pa%efibrow(il1:il2)+pa%bfirrow(il1:il2)*saverad
      pa%efiorow(il1:il2)=pa%efiorow(il1:il2)+pa%ofirrow(il1:il2)*saverad
      pa%efisrow(il1:il2)=pa%efisrow(il1:il2)+pa%sfirrow(il1:il2)*saverad
-     
-     ! used in new lltrans only: 
-     if (phys_options%switch_new_lltrans) then 
-       !  - SFF --> eff{b,o,s}
-       pa%effbrow(il1:il2)=pa%effbrow(il1:il2)+pa%bsffrow(il1:il2)*saverad
-       pa%efforow(il1:il2)=pa%efforow(il1:il2)+pa%osffrow(il1:il2)*saverad
-       pa%effsrow(il1:il2)=pa%effsrow(il1:il2)+pa%ssffrow(il1:il2)*saverad
-       !  - ABB --> eab{b,o,s}
-       pa%eabbrow(il1:il2)=pa%eabbrow(il1:il2)+pa%babbrow(il1:il2)*saverad
-       pa%eaborow(il1:il2)=pa%eaborow(il1:il2)+pa%oabbrow(il1:il2)*saverad
-       pa%eabsrow(il1:il2)=pa%eabsrow(il1:il2)+pa%sabbrow(il1:il2)*saverad
-       !  - SAV --> esa{b,o,s}
-       pa%esabrow(il1:il2)=pa%esabrow(il1:il2)+pa%bsavrow(il1:il2)*saverad
-       pa%esaorow(il1:il2)=pa%esaorow(il1:il2)+pa%osavrow(il1:il2)*saverad
-       pa%esasrow(il1:il2)=pa%esasrow(il1:il2)+pa%ssavrow(il1:il2)*saverad
-     
-     ! used in old lltrans only: 
-     else
-       !  - SFC --> esf{b,o,s}
-       pa%esfbrow(il1:il2)=pa%esfbrow(il1:il2)+pa%bsfcrow(il1:il2)*saverad
-       pa%esforow(il1:il2)=pa%esforow(il1:il2)+pa%osfcrow(il1:il2)*saverad
-       pa%esfsrow(il1:il2)=pa%esfsrow(il1:il2)+pa%ssfcrow(il1:il2)*saverad
-       !  - BIO --> ebi{b,o,s}
-       pa%ebibrow(il1:il2)=pa%ebibrow(il1:il2)+pa%bbiorow(il1:il2)*saverad
-       pa%ebiorow(il1:il2)=pa%ebiorow(il1:il2)+pa%obiorow(il1:il2)*saverad
-       pa%ebisrow(il1:il2)=pa%ebisrow(il1:il2)+pa%sbiorow(il1:il2)*saverad
-     end if
+     !  - SAV --> esa{b,o,s}
+     pa%esabrow(il1:il2)=pa%esabrow(il1:il2)+pa%bsavrow(il1:il2)*saverad
+     pa%esaorow(il1:il2)=pa%esaorow(il1:il2)+pa%osavrow(il1:il2)*saverad
+     pa%esasrow(il1:il2)=pa%esasrow(il1:il2)+pa%ssavrow(il1:il2)*saverad
+
   end if
 
 !=======================================================================

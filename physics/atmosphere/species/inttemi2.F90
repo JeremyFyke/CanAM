@@ -22,36 +22,31 @@ subroutine inttemi2(pa,ilg,il1,il2,stepsm)
   !
   
   do i = il1,il2
+    !
     pa%bairrow(i) = ((stepsm - 1.0) * pa%bairrow(i) + pa%bairrol(i)) / stepsm
+    pa%bsffrow(i) = ((stepsm - 1.0) * pa%bsffrow(i) + pa%bsffrol(i)) / stepsm
+    pa%babbrow(i) = ((stepsm - 1.0) * pa%babbrow(i) + pa%babbrol(i)) / stepsm
     pa%bshirow(i) = ((stepsm - 1.0) * pa%bshirow(i) + pa%bshirol(i)) / stepsm
     pa%bstkrow(i) = ((stepsm - 1.0) * pa%bstkrow(i) + pa%bstkrol(i)) / stepsm
+    pa%bsavrow(i) = ((stepsm - 1.0) * pa%bsavrow(i) + pa%bsavrol(i)) / stepsm
     pa%bfirrow(i) = ((stepsm - 1.0) * pa%bfirrow(i) + pa%bfirrol(i)) / stepsm
+    !
     pa%oairrow(i) = ((stepsm - 1.0) * pa%oairrow(i) + pa%oairrol(i)) / stepsm
+    pa%osffrow(i) = ((stepsm - 1.0) * pa%osffrow(i) + pa%osffrol(i)) / stepsm
+    pa%oabbrow(i) = ((stepsm - 1.0) * pa%oabbrow(i) + pa%oabbrol(i)) / stepsm
     pa%oshirow(i) = ((stepsm - 1.0) * pa%oshirow(i) + pa%oshirol(i)) / stepsm
     pa%ostkrow(i) = ((stepsm - 1.0) * pa%ostkrow(i) + pa%ostkrol(i)) / stepsm
+    pa%osavrow(i) = ((stepsm - 1.0) * pa%osavrow(i) + pa%osavrol(i)) / stepsm      
     pa%ofirrow(i) = ((stepsm - 1.0) * pa%ofirrow(i) + pa%ofirrol(i)) / stepsm
+    !
     pa%sairrow(i) = ((stepsm - 1.0) * pa%sairrow(i) + pa%sairrol(i)) / stepsm
+    pa%ssffrow(i) = ((stepsm - 1.0) * pa%ssffrow(i) + pa%ssffrol(i)) / stepsm
+    pa%sabbrow(i) = ((stepsm - 1.0) * pa%sabbrow(i) + pa%sabbrol(i)) / stepsm
     pa%sshirow(i) = ((stepsm - 1.0) * pa%sshirow(i) + pa%sshirol(i)) / stepsm
     pa%sstkrow(i) = ((stepsm - 1.0) * pa%sstkrow(i) + pa%sstkrol(i)) / stepsm
+    pa%ssavrow(i) = ((stepsm - 1.0) * pa%ssavrow(i) + pa%ssavrol(i)) / stepsm      
     pa%sfirrow(i) = ((stepsm - 1.0) * pa%sfirrow(i) + pa%sfirrol(i)) / stepsm
-    if (phys_options%switch_new_lltrans) then
-      pa%bsffrow(i) = ((stepsm - 1.0) * pa%bsffrow(i) + pa%bsffrol(i)) / stepsm
-      pa%bsavrow(i) = ((stepsm - 1.0) * pa%bsavrow(i) + pa%bsavrol(i)) / stepsm      
-      pa%babbrow(i) = ((stepsm - 1.0) * pa%babbrow(i) + pa%babbrol(i)) / stepsm
-      pa%osffrow(i) = ((stepsm - 1.0) * pa%osffrow(i) + pa%osffrol(i)) / stepsm
-      pa%osavrow(i) = ((stepsm - 1.0) * pa%osavrow(i) + pa%osavrol(i)) / stepsm      
-      pa%oabbrow(i) = ((stepsm - 1.0) * pa%oabbrow(i) + pa%oabbrol(i)) / stepsm
-      pa%ssffrow(i) = ((stepsm - 1.0) * pa%ssffrow(i) + pa%ssffrol(i)) / stepsm
-      pa%ssavrow(i) = ((stepsm - 1.0) * pa%ssavrow(i) + pa%ssavrol(i)) / stepsm      
-      pa%sabbrow(i) = ((stepsm - 1.0) * pa%sabbrow(i) + pa%sabbrol(i)) / stepsm
-    else
-      pa%bsfcrow(i) = ((stepsm - 1.0) * pa%bsfcrow(i) + pa%bsfcrol(i)) / stepsm
-      pa%bbiorow(i) = ((stepsm - 1.0) * pa%bbiorow(i) + pa%bbiorol(i)) / stepsm
-      pa%osfcrow(i) = ((stepsm - 1.0) * pa%osfcrow(i) + pa%osfcrol(i)) / stepsm
-      pa%obiorow(i) = ((stepsm - 1.0) * pa%obiorow(i) + pa%obiorol(i)) / stepsm
-      pa%ssfcrow(i) = ((stepsm - 1.0) * pa%ssfcrow(i) + pa%ssfcrol(i)) / stepsm
-      pa%sbiorow(i) = ((stepsm - 1.0) * pa%sbiorow(i) + pa%sbiorol(i)) / stepsm
-    end if
+    !
   end do
   !
   return

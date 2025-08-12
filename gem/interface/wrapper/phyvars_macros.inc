@@ -77,6 +77,8 @@
 # define ILG_ILEV_IM_DIM                       T*"//C_IM//"
 # define ILG_DIM                               A
 # define ILG_ILEV_DIM                          T
+# define ILG_7_7_DIM                           A*"//C_ISCCP_PT//"
+# define ILG_40_DIM                            A*"//C_COSP_ACTIVE//"
 
 #define PHYVAR2D1(NAME, DESC1, DIMS, DESC2) PHYVAR2D12(NAME, DESC1, DIMS, DESC2)
 

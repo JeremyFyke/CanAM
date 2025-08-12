@@ -54,12 +54,10 @@ module agcm_types_mod
    logical :: cffeps_plume !< Switch to use CFFEPS plume height instead of default climatological from AEROCOM \f$[T,F]\f$
    logical :: cslm_mod
    logical :: reduced_lake_levels
-   logical :: with_2022_emissions !< Use 2022 updated non-transient aerosol emission file
    logical :: use_gem
    logical :: fine_dust_sed !< Switch to turn on fine dust sedimentation in xtsink3.F90 
    logical :: switch_gwd_sponge !< Switch to turn on zonal momentum sponge for gravity wave drag scheme
    logical :: phys_init_mode !< If true, the Physics runs in initialization mode (no restart)
-   logical :: switch_new_lltrans !< Switch to use new aerosol emission sectors (ie new lltrans input file)
 
 ! Character string indicating the choice of non-orographic gravity-wave drag
 ! scheme. Presently the three options are SCINOCCA, HINES and MEDKLA (Medvedev-
@@ -291,7 +289,7 @@ module agcm_types_mod
 subroutine initialize_phys_dims( self, nml_unit, mynode )
   use psizes_19, only : ntld, ntlk, ntwt, levoz, levox, ioxtyp, ioztyp, &
                         lndcvrmod, lndcvr_offset, &
-                        im, levsa, nxloc, ntlkd, nlklm, nlklm_10, nlklm_200, &
+                        im, levsa, nxloc, nxloc_cosp, ntlkd, nlklm, nlklm_10, nlklm_200, &
                         ignd, delz, zbot, ignd_3, delz_3, zbot_3, ignd_20, delz_20, zbot_20
   implicit none
 
@@ -352,7 +350,8 @@ subroutine initialize_phys_dims( self, nml_unit, mynode )
   if (phys_options%explvol) levsa = 70
   self%levsa = levsa
 
-  if (phys_options%use_mcica .or. phys_diag%switch_cosp_diag) nxloc = 150
+  if (phys_options%use_mcica) nxloc = 150
+  if (phys_diag%switch_cosp_diag) nxloc_cosp = 150
 
   ! Set number of soil layers for land surface model.
   if (phys_options%agcm_classic) then
@@ -417,12 +416,9 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   logical :: use_tke = .true.              ! Default is .true., to use tke
   logical :: cslm_mod = .true.
   logical :: reduced_lake_levels = .true.
-  logical :: with_2022_emissions = .true.  ! Use 2022 updated non-transient aerosol emission file
   logical :: fine_dust_sed = .false.       ! Default is .false., only calculate sedimentation for coarse dust
   logical :: switch_gwd_sponge = .true.    ! Default is .true. as it was needed in spectral model (open to debate whether GEM requires maybe .false.)
   logical :: phys_init_mode = .false.      ! If true, the Physics runs in initialization mode (no restart)
-  logical :: switch_new_lltrans = .true.  ! Default is .false., use old aerosol emission sectors
-
   logical :: use_gem = .false.
 
   !--- Set the default value for the non-orographic GWD scheme
@@ -445,10 +441,10 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
     with_solvar, use_mcica, transient_ozone_concentrations, salbform1, salbtable, specified_co2, &
     specified_anncycle_co2_lowlev, decoupled_bgc_co2, decoupled_rad_co2, &
     decay_strat_aerosol, use_tke, solar_refraction, zero_thermal_source, cpl_gtio_l, &
-    gas_chem, lightning, ctem_fire, cffeps_plume, scheme_nogwd, scheme_rad, rad_flux_nstrm, with_2022_emissions, &
+    gas_chem, lightning, ctem_fire, cffeps_plume, scheme_nogwd, scheme_rad, rad_flux_nstrm, &
     envelop, relax_lake, cslm_mod, use_gem, scheme_min_background_vrtdf, aeromxdata_resoln, &
     scheme_deep_conv, scheme_shallow_conv, switch_rt_column_sample, fine_dust_sed, &
-    pam_step_factor, switch_gwd_sponge, phys_init_mode, switch_new_lltrans, reduced_lake_levels
+    pam_step_factor, switch_gwd_sponge, phys_init_mode, reduced_lake_levels
 
   rewind(nml_unit)
   read(nml_unit, nml=phys_options)
@@ -501,7 +497,6 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   self%ctem_fire = ctem_fire
   self%cffeps_plume = cffeps_plume
   self%use_tke = use_tke
-  self%with_2022_emissions = with_2022_emissions
   self%use_gem = use_gem
   self%scheme_nogwd = scheme_nogwd
   self%scheme_min_background_vrtdf = scheme_min_background_vrtdf
@@ -512,7 +507,6 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   self%fine_dust_sed = fine_dust_sed
   self%switch_gwd_sponge = switch_gwd_sponge
   self%phys_init_mode = phys_init_mode
-  self%switch_new_lltrans = switch_new_lltrans
   !
   ! * Consistency check for annual cycle CO2 in lowest level CPP directive.
   !
@@ -696,7 +690,7 @@ subroutine initialize_phys_diag( self, nml_unit, mynode )
   logical :: Linstant=.false. ! Instantaneous sampling of the fields
 
   ! COSP calling frequency, can be multiples of ISRAD
-  integer :: ISCOSP=4  ! Conflict with icosp in agcm_phys_init ???
+  integer :: ISCOSP=2  ! Conflict with icosp in agcm_phys_init ???
 
   namelist / cosp_diag_param / &
            Lisccp_sim, Lalbisccp, Lcltisccp, Lpctisccp, Ltauisccp, Lclisccp,    &

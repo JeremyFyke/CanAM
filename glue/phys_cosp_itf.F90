@@ -559,6 +559,48 @@
       end if
    end subroutine canam_cosp_output
 
+! cosp output
+   subroutine canam_gem_cosp_output(pa, il1, il2, ilev)
+
+     use agcm_types_mod,   only : phys_arrays_type
+
+     implicit none
+
+     integer, intent(in) :: il1
+     integer, intent(in) :: il2
+     integer, intent(in) :: ilev
+
+     type(phys_arrays_type), intent(inout) :: pa
+
+     integer :: i
+     integer :: ibox
+     integer :: ip
+     integer :: isr
+     integer :: it
+     integer :: ize
+     integer :: n
+
+! put the accumulating arrays from cosp into the output arrays
+
+! isccp fields
+     if (lalbisccp) pa%iccarow(il1:il2) = albisccp(il1:il2)
+
+     if (ltauisccp) pa%icctrow(il1:il2) = tauisccp(il1:il2)
+
+     if (lpctisccp) pa%iccprow(il1:il2) = pctisccp(il1:il2)
+
+     if (lcltisccp) pa%iccfrow(il1:il2) = cltisccp(il1:il2)
+
+     if (lmeantbisccp) pa%itbrow(il1:il2) = meantbisccp(il1:il2)
+
+     if (lmeantbclrisccp) pa%itbcrow(il1:il2) = meantbclrisccp(il1:il2)
+
+     if (lisccp_sim) pa%sunlrow(il1:il2) = sunl(il1:il2)
+
+     return
+
+   end subroutine canam_gem_cosp_output
+
  end module phys_cosp_itf
 !> \file
 !> This is an example of adding text at the end of the routine.

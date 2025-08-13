@@ -38,14 +38,14 @@
 ! Local
 
    integer :: il
-   real :: cos_sunrise_hour_angle ! Cosine of the solar hour angle at sunrise [unitless]
-   real :: sunrise_hour_angle     ! Solar hour angle at sunrise [degrees]
-   real :: rad2deg
+   real(kind=8) :: cos_sunrise_hour_angle ! Cosine of the solar hour angle at sunrise [unitless]
+   real(kind=8) :: sunrise_hour_angle     ! Solar hour angle at sunrise [degrees]
+   real(kind=8) :: rad2deg
 
    real, dimension(ilg) :: sunlit_hours ! Number of sunlit hours [hours]
    real, dimension(ilg) :: frac_sunlit_hours !< Fraction of sunlit hours in a day for current latitude and timestep \f$[unitless]\f$
 
-   rad2deg = 180.0/pi
+   rad2deg = 180.0_8/pi
 
    ! Initialize arrays
    sunlit_hours      = 0.0
@@ -53,10 +53,10 @@
    inv_frac_sunlit_hours = 0.0
 
    do il=il1,il2
-      cos_sunrise_hour_angle = -tan(latitude(il)) * (sin_declination/cos_declination)
-      if (cos_sunrise_hour_angle <= -1.0) then ! Sun is up all day
+      cos_sunrise_hour_angle = -tan(latitude(il)) * (sin_declination/cos_declination) 
+      if (cos_sunrise_hour_angle <= -1.0_8) then ! Sun is up all day
          sunlit_hours(il) = hours_per_day
-      else if (cos_sunrise_hour_angle >= 1.0) then ! Sun is down all day
+      else if (cos_sunrise_hour_angle >= 1.0_8) then ! Sun is down all day
          sunlit_hours(il) = 0.0
       else ! Sun is up part of the day
          ! Compute the hour angle of the sunrise
@@ -66,7 +66,7 @@
          ! If one converts the sunrise solar angle to solar time, then assume
          ! it is symmetric then one get the result below. E.g., the same time passes between
          ! sunrise and local solar noon and then local solar noon and sunset.
-         sunlit_hours(il) = 2.0 * sunrise_hour_angle / earth_rotation_rate
+         sunlit_hours(il) = 2.0 * real(sunrise_hour_angle) / earth_rotation_rate
       end if ! cos_sunrise_hour_angle
    enddo ! il
 

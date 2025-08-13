@@ -12,7 +12,7 @@ WRK_DIR=${TASK_WORK} ; export WRK_DIR
 RUNPATH=${TASK_WORK} ; export RUNPATH
 export runid=$runid ; export runid_env=$runid
 # get useful shell functions
-source ${CANESM_REF_PATH}/CCCma_tools/tools/CanESM_shell_functions.sh
+source ${CANESM_SRC_ROOT}/CCCma_tools/tools/CanESM_shell_functions.sh
 
 # Prepare the AGCM (GEMdyn) initial restart file(s)
 year_out=$(expr $((10#${run_start_year})) - 1 )
@@ -73,5 +73,5 @@ if (( with_netcdf_conv == 1 )) ; then
        # add cccma conda path if there is no conda on the path
        export PATH="${CCCMA_CONDA_PATH}:${PATH}"
    fi
-   pop_nc_tables config=${WRK_DIR}/config/canesm.cfg srcdir=${CANESM_SRC_ROOT}/../
+   ${TASK_BIN}/pop_nc_tables config=${WRK_DIR}/config/canesm.cfg srcdir=${CANESM_SRC_ROOT}/../
 fi

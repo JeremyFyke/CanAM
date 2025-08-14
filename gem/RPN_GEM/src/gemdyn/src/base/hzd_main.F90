@@ -27,6 +27,8 @@
       use tr3d
       use mem_tracers
       use omp_timing
+      use tdpack
+      use ver
       use, intrinsic :: iso_fortran_env
       implicit none
 #include <arch_specific.hf>
@@ -38,6 +40,10 @@
       integer, save :: depth
       real(kind=REAL64) pis2,fract
       real, dimension(:)    , pointer, save :: weight=> null()
+      real, dimension(l_minx:l_maxx,l_miny:l_maxy,G_nk) :: uu0_stag, vv0_stag
+      real, dimension(l_minx:l_maxx,l_miny:l_maxy,G_nk) :: uu1_stag, vv1_stag
+
+      real icpd,omeg
 !
 !-------------------------------------------------------------------
 !
@@ -98,10 +104,52 @@
          xch_UV = .true.
          xch_TT = .true.
          xch_WZD= .true.
+
+         icpd = 1./cpd_8
+
+         omeg = (Ver_z_8%t(G_nk) - Ver_z_8%m(G_nk)) /  &
+                (Ver_z_8%m(G_nk) - Ver_z_8%m(G_nk-1))
+         call hwnd_stag(uu0_stag,vv0_stag,ut1,vt1,l_minx,l_maxx,l_miny,l_maxy,G_nk,.false.)
+
          call hzd_ctrl4 ( ut1, vt1, l_minx,l_maxx,l_miny,l_maxy,G_nk)
          call hzd_ctrl4 (zdt1, 'S', l_minx,l_maxx,l_miny,l_maxy,G_nk)
          call hzd_ctrl4 ( wt1, 'S', l_minx,l_maxx,l_miny,l_maxy,G_nk)
          call gtmg_stop ( 64 )
+
+         call hwnd_stag(uu1_stag,vv1_stag,ut1,vt1,l_minx,l_maxx,l_miny,l_maxy,G_nk,.false.)
+
+         ! Apply frictional heating loss for CanAM
+         do k=1,G_nk
+            do j = 1, l_nj
+               do i = 1, l_ni
+                  uu1_stag(i,j,k) = (uu0_stag(i,j,k) - uu1_stag(i,j,k)) *  &
+                                    (uu0_stag(i,j,k) + uu1_stag(i,j,k)) * 0.5
+                  vv1_stag(i,j,k) = (vv0_stag(i,j,k) - vv1_stag(i,j,k)) *  &
+                                    (vv0_stag(i,j,k) + vv1_stag(i,j,k)) * 0.5
+                  uu1_stag(i,j,k) = (uu1_stag(i,j,k) + vv1_stag(i,j,k)) * icpd
+               end do
+            end do
+         end do
+         do k=1,G_nk-1
+            do j = 1, l_nj
+               do i = 1, l_ni
+                  vv1_stag(i,j,k) = (uu1_stag(i,j,k) + uu1_stag(i,j,k+1)) * 0.5
+               end do
+            end do
+         end do
+            do j = 1, l_nj
+               do i = 1, l_ni
+                  vv1_stag(i,j,G_nk) = (1.0 + omeg) * uu1_stag(i,j,G_nk) - &
+                                       omeg * uu1_stag(i,j,G_nk-1)
+               end do
+            end do
+         do k=1,G_nk
+            do j = 1, l_nj
+               do i = 1, l_ni
+                  tt1(i,j,k) = tt1(i,j,k) + vv1_stag(i,j,k)
+               end do
+            end do
+         end do
       end if
 
 !********************

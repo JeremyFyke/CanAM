@@ -331,9 +331,6 @@
 !
   if (phys_options%emists) then
     !
-    ! initialize pltop (only used if cffeps_plume=.true.)
-    pltop(:) = 0.
-    !
     if (phys_options%pla) then
       call xttemip(pa, xemis, pltop,               &
                    dbcem1, dbcem2, dbcem3, dbcem4, &

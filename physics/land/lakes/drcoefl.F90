@@ -86,6 +86,7 @@ subroutine drcoefl (cdm,z0_momentum,z0_heat,cdh,cdmn,va,t0,ta,qa,pres,zrefm,zref
   real :: psih
   real :: psim
   real :: molold
+  real :: tmp
   real :: tol2
   real :: cdhrat
   real :: cdmnw
@@ -180,8 +181,10 @@ subroutine drcoefl (cdm,z0_momentum,z0_heat,cdh,cdmn,va,t0,ta,qa,pres,zrefm,zref
       !
       tvirt = ta(i) * (1.0 + 0.61 * qa(i))
       molold = mol
+      tmp = shf + 0.61 * lhf * ta(i)
+      if (tmp == 0.0) tmp = tmp + 0.0001
       mol = - va(i) * va(i) * va(i) * cdm(i) * sqrt(cdm(i)) * tvirt/ &
-            (vkc * g * (shf + 0.61 * lhf * ta(i)) )
+            (vkc * g * tmp)
       z_l = zrefm(i)/mol
       resid = mol - molold
 

@@ -14,6 +14,8 @@ function split_ccc_field {
   cd ${TASK_BASEDIR}/output/gsdir/${gem_date_string}00_${mn}
 
   # Create the invariant TRIN and PARM records needed for (some) CanDIAG scripts
+  lonsl=$(ggstat FLND | grep FLND | tail -1 | awk '{printf "%5d", $6}')
+  nlat=$(ggstat FLND | grep FLND | tail -1 | awk '{printf "%5d", $7}')
   delt=${CanAM_delt%.*}
   # get israd (steps of output frequency of accumulated variables)
   israd=$((israd/delt))
@@ -22,7 +24,7 @@ function split_ccc_field {
   isbeg=$((isbeg/delt))
   rm -f dummy parm.*
   echo " +PARM                                         "   > parm.txt
-  echo "    nlat=${nlat}                               "  >> parm.txt
+  echo "    nlat=$(( nlat + 0 ))                       "  >> parm.txt
   echo "    lonsl=$(( lonsl - 0 ))                     "  >> parm.txt
   echo "    ilev=${ilev}                               "  >> parm.txt
   echo "    levs=$(( ilev + 1 ))                       "  >> parm.txt

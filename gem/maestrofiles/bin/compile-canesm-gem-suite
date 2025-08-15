@@ -155,8 +155,8 @@ function compile_CanNEMO(){
     local ARGS
 
     EXEC_STORAGE_DIR=${WRK_DIR}/executables
-    nemo_config=CCC_CanCPL_eORCA1_ICE_CMOC
-    nemo_ref_config=${nemo_config}
+    CanNEMO_CONFIG=CCC_CanCPL_eORCA1_ICE_CMOC
+    nemo_ref_config=${CanNEMO_CONFIG}
     nemo_exec=nemo.exe
     nemo_use_xios_server=0
     COMPILER=intel
@@ -169,7 +169,7 @@ function compile_CanNEMO(){
     fi
     ARGS+=(  srcpath=${CANESM_SRC_ROOT}/CanNEMO )
     ARGS+=( exec=$nemo_exec )
-    ARGS+=( cfg=$nemo_config )
+    ARGS+=( cfg=$CanNEMO_CONFIG )
     ARGS+=( refcfg=$nemo_ref_config )
     ARGS+=( nemo_arch=${COMPILER}.${PLATFORM}-nemo-par${nemo_opt_suffix} )
     ARGS+=( xios_arch=${COMPILER}.${PLATFORM}-xios-par${nemo_opt_suffix} )

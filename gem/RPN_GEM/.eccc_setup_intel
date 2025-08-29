@@ -25,6 +25,9 @@ case ${INTEL_SCRIPT_NAME} in
     .eccc_setup_intel_2024.0.1)
         export COMPILER_VERSION=2024.0.1
         ;;
+    .eccc_setup_intel_2025.1.0)
+        export COMPILER_VERSION=2025.1.0
+        ;;
 esac
 
 # According to the domain, load corresponding code-tools 

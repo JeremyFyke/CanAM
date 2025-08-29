@@ -40,6 +40,7 @@
 #include <rmn/fstd98.h>
 
 #include <armn_compress.h>
+#include "base/base.h"
 
 #include "qstdir.h"
 #include "burp98.h"
@@ -623,10 +624,30 @@ int c_qdfrstr(
     return 0;
 }
 
+void* xdf_set_file_filter(const int iun, void* const new_filter) {
+    const int index_fnom = fnom_index(iun);
+    if (index_fnom == -1) {
+        Lib_Log(APP_LIBFST,APP_ERROR,"%s: file is not connected with fnom\n",__func__);
+        return NULL;
+    }
+
+    const int index = file_index(iun);
+    if (index == ERR_NO_FILE) {
+        Lib_Log(APP_LIBFST,APP_ERROR,"%s: file is not open\n",__func__);
+        return NULL;
+    }
+
+    file_table_entry * const f = file_table[index];
+
+    void* old_file_filter = f->file_filter;
+    f->file_filter = new_filter;
+    return old_file_filter;
+}
+
 //! Add to the end of the record contained in buf, nelm*nbits bits from donnees.
 int c_xdfadd(
     //! [inout] Buffer to contain the record
-    uint32_t *buffer,
+    void *buffer,
     //! [in] Data bits to add to buffer
     uint32_t *donnees,
     //! [in] Number of elements
@@ -1373,7 +1394,7 @@ int c_xdfini(
 //! \return 0 on success, error code otherwise
 int c_xdfins(
     //! [inout] Buffer to contain the modified record
-    uint32_t *buffer,
+    void *buffer,
     //! [in] Data bits to add
     uint32_t *donnees,
     //! [in] Bit position of insertion into buf
@@ -2362,7 +2383,7 @@ int c_xdfput(
 //! \return 0 on success, error code otherwise
 int c_xdfrep(
     //! [inout] Buffer to contain the modified record
-    uint32_t *buffer,
+    void *buffer,
     //! [in] Replacement data bits
     uint32_t *donnees,
     //! [in] Bit position of replacement in buf
@@ -2814,7 +2835,7 @@ int c_xdfuse(
 //! \return 0 on success, error code otherwise
 int c_xdfxtr(
     //! [in] Buffer to contain the modified record
-    uint32_t *buffer,
+    void *buffer,
     //! [out] Data bits to get
     uint32_t *donnees,
     //! [in] Bit position of starting extraction
@@ -3502,13 +3523,13 @@ static int32_t rewind_file(int file_index, int handle)
  *                              X D F A D D                                  *
  *****************************************************************************/
 
-int32_t f77name(xdfadd)(uint32_t *buf, uint32_t *donnees,
-                        int32_t *fnelm, int32_t *fnbits, int32_t *fdatyp)
+int32_t f77name(xdfadd)(int32_t *buf, int32_t *donnees,
+                        const int32_t *fnelm, const int32_t *fnbits, const int32_t *fdatyp)
 {
    int nelm = *fnelm, nbits = *fnbits, datyp = *fdatyp;
    int ier;
 
-   ier = c_xdfadd(buf, donnees, nelm, nbits, datyp);
+   ier = c_xdfadd(buf, (uint32_t*)donnees, nelm, nbits, datyp);
 
    return (int32_t) ier;
 
@@ -3584,7 +3605,7 @@ int32_t f77name(xdfdel)(int32_t *fhandle)
  *                              X D F G E T                                  *
  *****************************************************************************/
 
-int32_t f77name(xdfget)(int32_t *fhandle, uint32_t *buf)
+int32_t f77name(xdfget)(const int32_t *fhandle, int32_t *buf)
 {
    int handle = *fhandle, ier;
 
@@ -3674,7 +3695,7 @@ int32_t f77name(xdfimp)(int32_t *fiun, int32_t *stat, int32_t *fnstat,
    strncpy(c_appl, appl, lng);
    c_appl[lng] = '\0';
 
-   return (int32_t) c_xdfimp(iun, stat, nstat, pri, aux, c_vers, c_appl);
+   return (int32_t) c_xdfimp(iun, stat, nstat, (word_2 *)pri, (word_2 *)aux, c_vers, c_appl);
 }
 
 
@@ -3695,13 +3716,13 @@ int32_t f77name(xdfini)(int32_t *fiun, uint32_t *buf, int32_t *fidtyp,
  *                              X D F I N S                                  *
  *****************************************************************************/
 
-int32_t f77name(xdfins)(uint32_t *buf, uint32_t *donnees,
-                        int32_t *fbitpos, int32_t *fnelm,
-            int32_t *fnbits, int32_t *fdatyp)
+int32_t f77name(xdfins)(int32_t *buf, int32_t *donnees,
+                        const int32_t *fbitpos, const int32_t *fnelm,
+            const int32_t *fnbits, const int32_t *fdatyp)
 {
    int nelm = *fnelm, nbits = *fnbits, datyp = *fdatyp, bitpos = *fbitpos;
 
-   return (int32_t) c_xdfins(buf, donnees, bitpos, nelm, nbits, datyp);
+   return (int32_t) c_xdfins(buf, (uint32_t*)donnees, bitpos, nelm, nbits, datyp);
 }
 
 
@@ -3835,13 +3856,12 @@ int32_t f77name(xdfput)(int32_t *fiun, int32_t *fhandle,
 }
 
 
-int32_t f77name(xdfrep)(uint32_t *buf, uint32_t *donnees,
-                        int32_t *fbitpos, int32_t *fnelm,
-            int32_t *fnbits, int32_t *fdatyp)
+int32_t f77name(xdfrep)(int32_t *buf, int32_t *donnees, const int32_t *fbitpos, const int32_t *fnelm,
+                        const int32_t *fnbits, const int32_t *fdatyp)
 {
    int nelm = *fnelm, nbits = *fnbits, datyp = *fdatyp, bitpos = *fbitpos;
 
-   return (int32_t) c_xdfrep(buf, donnees, bitpos, nelm, nbits, datyp);
+   return (int32_t) c_xdfrep(buf, (uint32_t*)donnees, bitpos, nelm, nbits, datyp);
 }
 
 
@@ -3853,7 +3873,7 @@ int32_t f77name(xdfsta)(int32_t *fiun, int32_t *stat, int32_t *fnstat,
    int iun = *fiun, npri = *fnpri, naux = *fnaux, nstat = *fnstat, lng, ier;
    char c_vers[257], c_appl[257];
 
-   ier = c_xdfsta(iun, stat, nstat, pri, npri, aux, naux, c_vers, c_appl);
+   ier = c_xdfsta(iun, stat, nstat, (word_2 *)pri, npri, (word_2 *)aux, naux, c_vers, c_appl);
 
    lng = (l1 <= 256) ? l1 : 256;
    c_vers[lng] = '\0';
@@ -3886,11 +3906,10 @@ int32_t f77name(xdfuse)(int32_t *fsrc_unit, int32_t *fdest_unit)
 }
 
 
-int32_t f77name(xdfxtr)(uint32_t *buf, uint32_t *donnees,
-                        int32_t *fbitpos, int32_t *fnelm,
-            int32_t *fnbits, int32_t *fdatyp)
+int32_t f77name(xdfxtr)(int32_t *buf, int32_t *donnees, const int32_t *fbitpos, const int32_t *fnelm,
+                        const int32_t *fnbits, const int32_t *fdatyp)
 {
    int nelm = *fnelm, nbits = *fnbits, datyp = *fdatyp, bitpos = *fbitpos;
 
-   return (int32_t) c_xdfxtr(buf, donnees, bitpos, nelm, nbits, datyp);
+   return (int32_t) c_xdfxtr(buf, (uint32_t*)donnees, bitpos, nelm, nbits, datyp);
 }

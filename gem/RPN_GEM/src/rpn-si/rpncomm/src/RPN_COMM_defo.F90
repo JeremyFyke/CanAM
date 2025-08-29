@@ -26,10 +26,10 @@
 !
 SUBROUTINE RPN_COMM_defo(com)             !InTf!
   use rpncomm_com
+  use rpn_comm, only: rpn_comm_comm
   implicit none                           !InTf!
   character(len=*), intent(IN) ::  com    !InTf!
   integer comm
-  integer, external :: rpn_comm_comm
 
   if(.not. associated(com_tab)) call init_com_tab   ! in case communicator table is not initialized yet
   comm=rpn_comm_comm(com)               ! get communicator

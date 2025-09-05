@@ -283,7 +283,6 @@ contains
                hrsn2orow(d1,d2),&
                hrln2orow(d1,d2),&
                tbndrol(d1,d2),&
-               ea55rol(d1,d2),&
                shj(d1,d2),&
                dshj(d1,d2),&
                dz(d1,d2),&
@@ -328,7 +327,6 @@ contains
                  hrsn2orow,&
                  hrln2orow,&
                  tbndrol,&
-                 ea55rol,&
                  shj,&
                  dshj,&
                  dz,&
@@ -743,7 +741,6 @@ contains
      hrsn2orow = r_zero
      hrln2orow = r_zero
      tbndrol = r_zero
-     ea55rol = r_zero
      shj = r_zero
      dshj = r_zero
      dz = r_zero

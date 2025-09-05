@@ -11,10 +11,11 @@
 
  contains
  subroutine aerosols_optics(aerin, exta055, exta, exoma, exomga, fa, absa,  &
-                     rh, dp, switch_pla, isvaod, idimr, il1, il2, ilg, lay, &
+                     rh, dp, dz, switch_pla, isvaod, idimr, il1, il2, ilg, lay, &
                      exb2, exb3, exbt, odb2, odb3, odbt, ofb2, ofb3, ofbt, abb2, abb3, abbt, &
                      exs1, exs2, exs3, exs4, exs5, exst, ods1, ods2, ods3, ods4, ods5, odst, &
-                     ofs1, ofs2, ofs3, ofs4, ofs5, ofst, abs1, abs2, abs3, abs4, abs5, abst)
+                     ofs1, ofs2, ofs3, ofs4, ofs5, ofst, abs1, abs2, abs3, abs4, abs5, abst, &
+                     ecae, ecdu, ecss)
 
   use psizes_19,      only : nbs, nbl
   use agcm_types_mod, only : phys_options
@@ -31,6 +32,7 @@
   real, intent(in), dimension(ilg,lay,idimr) :: aerin !< Aerosol mixing ratio \f$[gram/gram]\f$
   real, intent(in), dimension(ilg,lay)       :: rh    !< Relative humidity \f$[\%]\f$
   real, intent(in), dimension(ilg,lay)       :: dp    !< Air mass path for a model layer (Pressure thickness/grav) \f$[m]\f$
+  real, intent(in), dimension(ilg,lay)       :: dz    !< Layer thickness for thermodynamic layers \f$[m]\f$
   real, intent(out), dimension(ilg,lay)      :: exta055!< Aerosol extinction optical thickness \f$[1]\f$
   real, intent(out), dimension(ilg,lay,nbs)  :: exta   !< Aerosol shortwave extinction optical depth
   real, intent(out), dimension(ilg,lay,nbs)  :: exoma  !< Aerosol optical depth times SSA
@@ -75,7 +77,12 @@
   real, intent(out), dimension(ilg), optional :: abs4 !<
   real, intent(out), dimension(ilg), optional :: abs5 !<
   real, intent(out), dimension(ilg), optional :: abst !<
-
+  ! 
+  real, intent(out), dimension(ilg,lay), optional :: ecae  !< diagnostic aerosol extinction at 550nm - all aerosols
+  real, intent(out), dimension(ilg,lay), optional :: ecdu  !< diagnostic aerosol extinction at 550nm - dust
+  real, intent(out), dimension(ilg,lay), optional :: ecss  !< diagnostic aerosol extinction at 550nm - sea salt
+  real, dimension(ilg,lay) :: ecbos !< diagnostic aerosol extinction at 550nm - bc,oc,so2 - internal work array
+  !
   real :: am3loads
   real :: dsloads
   real :: fr3
@@ -256,10 +263,16 @@
         abs4(i) = 0.0
         abs5(i) = 0.0
         abst(i) = 0.0
+        do k = 1, lay
+           ecbos(i,k) = 0.0           
+           ecae(i,k) = 0.0
+           ecdu(i,k) = 0.0
+           ecss(i,k) = 0.0
+        end do
      end do
   end if
   !
-  if (.not. switch_pla) then
+  if (.not. switch_pla) then ! bulk aerosol optics
   !
      if (isvaod /= 0) then
         do i = il1, il2
@@ -332,6 +345,7 @@
               abs4(i) =  abs4(i) + absa055(i,k,2) * dp(i,k)
               abs5(i) =  abs5(i) + absa055(i,k,3) * dp(i,k)
               abst(i) =  abst(i) + absa055(i,k,4) * dp(i,k)
+              ecbos(i,k) = taua055(i,k,4) * dp(i,k) / dz(i,k)
            end do
         end do
      end if
@@ -375,6 +389,7 @@
               exs2(i) =  exs2(i) + extb055(i,k) / lay
               ofs2(i) =  ofs2(i) + odf055(i,k) * 10000.0 * ssload1(i,k) * dp(i,k)
               abs2(i) =  abs2(i) + abs055(i,k) * dp(i,k)
+              ecss(i,k) = 10000.0 * extb055(i,k) * (ssload1(i,k) + ssload2(i,k)) * dp(i,k) / dz(i,k)
            end do
         end do
      end if
@@ -389,10 +404,11 @@
                     extb, odfb, ssab, absb, extb055,odf055, &
                     ssa055, abs055, dsload1, dsload2, &
                     il1, il2, ilg, lay)
-    !
-    !       *  dust aod
-    !
+
      if (isvaod /= 0) then
+        !
+        !  *  dust aod
+        !
         do k = 1, lay
            do i = il1,il2
               odb3(i) =  odb3(i) + extb(i,k,1) * 10000.0 * &
@@ -405,27 +421,35 @@
               exs3(i) =  exs3(i) + extb055(i,k) / lay
               ofs3(i) =  ofs3(i) + odf055(i,k) * 10000.0 * dsload1(i,k) *  dp(i,k)
               abs3(i) =  abs3(i) + abs055(i,k) * dp(i,k)
+              ecdu(i,k) = 10000.0 * extb055(i,k) * (dsload1(i,k) + dsload2(i,k)) * dp(i,k) / dz(i,k)
            end do
         end do
         !
-        ! Sum up total column aerosol optical properties
+        ! Sum up total (all-species) aerosol optical properties
+        !
         do i = il1,il2
            odbt(i) =  odbt(i) + odb2(i) + odb3(i)
            ofbt(i) =  ofbt(i) + ofb2(i) + ofb3(i)
            odst(i) =  odst(i) + ods2(i) + ods3(i)
            ofst(i) =  ofst(i) + ofs2(i) + ofs3(i)
            abst(i) =  abst(i) + abs2(i) + abs3(i)
+           do k = 1, lay
+              ecae(i,k) = ecbos(i,k) + ecdu(i,k) + ecss(i,k)
+          end do 
         end do
      end if
     !
-  else
+  else ! PAM aerosol optics
     !
     !----------------------------------------------------------------------
-    !     diagonostic result of 0.55 and angstrom parameter: 1, 2, 3, 4, 5
-    !     are for sulfate, ssalt, dust, bc and oc, 6 is for the total
+    !     diagonostic optical properties at 550nm and angstrom parameter
+    !     1, 2, 3, 4, 5 are for sulfate, seasalt, dust, bc and oc
+    !     6 is for the all-species total
     !     aods is vertical integrated aod at 0.55 um
     !     exts is vertical mass weighted mean extinction coefficient
     !     abss is absorptance = aod (1 - ssa)
+    !     ecbos, ecdu, ecss, ecae are aerosol extinction at 550nm for 
+    !     bc+oc+so4, dust, sea salt, and the aerosol total respectively
     !----------------------------------------------------------------------
     !
      if (isvaod /= 0) then
@@ -491,6 +515,9 @@
               abss(i,4)     =  abss(i,4) + absa055(i,k,2) * dp(i,k)
               abss(i,5)     =  abss(i,5) + absa055(i,k,3) * dp(i,k)
               abss(i,6)     =  abss(i,6) + absa055(i,k,4) * dp(i,k)
+          !
+              ecbos(i,k)    = taua055(i,k,4) * dp(i,k) / dz(i,k)
+          !
            end do
         end do
      end if
@@ -515,6 +542,9 @@
               aods(i,2)     =  aods(i,2) + x55
               mass(i,2)     =  mass(i,2) + ssloads
               abss(i,2)     =  abss(i,2) + x55 * (1.0 - sssa055(i,k))
+          !
+              ecss(i,k)     = x55 / dz(i,k)
+          !
            end do
         end do
      end if
@@ -540,6 +570,9 @@
               aods(i,3)     =  aods(i,3) + x55
               mass(i,3)     =  mass(i,3) + dsloads
               abss(i,3)     =  abss(i,3) + x55 * (1.0 - dssa055(i,k))
+          !
+              ecdu(i,k)     = x55 / dz(i,k)
+          !
            end do
         end do
       !
@@ -621,6 +654,13 @@
         !            if ( rmu(i) > 0.001 .and. cldt(i) < 0.5) then
         !              ofst(i)=angstr(i,6)
         !            end if
+        !
+        !           * diagnostic aerosol extinction
+        !
+           do k = 1, lay 
+             ecae(i,k) = ecbos(i,k) + ecss(i,k) + ecdu(i,k)
+           end do
+
         end do
      end if
 

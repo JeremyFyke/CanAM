@@ -8,9 +8,10 @@
    use compar,         only : icfrq, pamfq, kintt
    use compar,         only : kxtra1, kxtra2
    use duparm,         only : cuscpla
+   use sdparm,         only : cdnc_fac, cdnc_exp
    use agcm_types_mod, only : phys_options
    use agcm_types_mod, only : phys_diag
-   use phys_parm_defs, only : ap_aero_cuscale
+   use phys_parm_defs, only : ap_aero_cuscale, ap_cdnc_fac, ap_cdnc_exp
 
    implicit none
 
@@ -28,6 +29,10 @@
    !
    ! * Re-set the cuscpla tuning parameter for dust scheme with the adjustable_parameters setting
    cuscpla = ap_aero_cuscale
+
+   ! * Re-set the parameters for diagnostic empirical CDNC calculation with the adjustable_parameters setting
+   cdnc_fac = ap_cdnc_fac
+   cdnc_exp = ap_cdnc_exp
 
    if (.not. phys_options%pla) return
    !

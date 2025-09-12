@@ -180,7 +180,6 @@ contains
     real, dimension(ilg_loc,cfg%ilev)   :: hrln2orowl
 
     real, dimension(ilg_loc,cfg%ilev) :: tbndroll
-    real, dimension(ilg_loc,cfg%ilev) :: ea55roll
     real, dimension(ilg_loc,cfg%ilev) :: shjl
     real, dimension(ilg_loc,cfg%ilev) :: delpl
     real, dimension(ilg_loc,cfg%ilev) :: dzl
@@ -365,7 +364,6 @@ contains
       call aerosols_optics(aerinl, exta055, exta, exoma, exomga, fa, absa, &
                            rhcl, delpl, cfg%pam, isvaodl, cfg%idimr, &
                            il1, il2, ilg_loc, cfg%ilev)
-      ea55roll(:, :) = exta055(:, :)
 
       call raddriv(hrsrowl, hrlrowl, hrscrowl, hrlcrowl,                        & ! Output
                    hrsh2orowl, hrso3rowl, hrsco2rowl, hrso2rowl, hrsch4rowl,    &
@@ -611,7 +609,6 @@ contains
                          ods1rol, ods2rol, ods3rol, ods4rol, ods5rol, odstrol, &
                          ofs1rol, ofs2rol, ofs3rol, ofs4rol, ofs5rol, ofstrol, &
                          abs1rol, abs2rol, abs3rol, abs4rol, abs5rol, abstrol)
-    ea55rol(:, :) = exta055(:, :)
 
     call raddriv(hrsrow, hrlrow, hrscrow, hrlcrow,                            & ! Output
                  hrsh2orow, hrso3row, hrsco2row, hrso2row, hrsch4row,         &

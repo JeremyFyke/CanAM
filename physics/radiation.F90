@@ -586,15 +586,14 @@
     !
     ! Evaluate the aerosols optical properties for radiative transfer
     call aerosols_optics(aerin, exta055, exta, exoma, exomga, fa, absa,        &
-                         rhc, delp, phys_options%pla, isvaod, idimr, il1, il2, ilg, ilev,  &
+                         rhc, delp, dz, phys_options%pla, isvaod, idimr, il1, il2, ilg, ilev,  &
                          exb2rox, exb3rox, exbtrox, odb2rox, odb3rox, odbtrox, &
                          ofb2rox, ofb3rox, ofbtrox, abb2rox, abb3rox, abbtrox, &
               pa%exs1rol, pa%exs2rol, pa%exs3rol, pa%exs4rol, pa%exs5rol, pa%exstrol, &
               pa%ods1rol, pa%ods2rol, pa%ods3rol, pa%ods4rol, pa%ods5rol, pa%odstrol, &
               pa%ofs1rol, pa%ofs2rol, pa%ofs3rol, pa%ofs4rol, pa%ofs5rol, pa%ofstrol, &
-              pa%abs1rol, pa%abs2rol, pa%abs3rol, pa%abs4rol, pa%abs5rol, pa%abstrol)
-
-    pa%ea55rol(il1:il2,1:ilev) = exta055(il1:il2,1:ilev)
+              pa%abs1rol, pa%abs2rol, pa%abs3rol, pa%abs4rol, pa%abs5rol, pa%abstrol, &
+              pa%ecaerol, pa%ecdurol, pa%ecssrol)
     !
     if (.not. phys_options%pla) then
        do il = il1, il2
@@ -971,7 +970,7 @@
             ! Evaluate the aerosols optical properties for radiative transfer with radforce
             isvaod = 0  ! Trun off aerosol radiation diagnostics with 'radforce' call
             call aerosols_optics(aerin, exta055, exta, exoma, exomga, fa, absa, &
-                           rhc, delp, phys_options%pla, isvaod, idimr, il1, il2, ilg, ilev)
+                           rhc, delp, dz, phys_options%pla, isvaod, idimr, il1, il2, ilg, ilev)
           end if
 
           itilerad = 1
@@ -1226,6 +1225,9 @@
         pa%abs4row(il) = pa%abs4row(il) + pa%abs4rol(il)*saverad
         pa%abs5row(il) = pa%abs5row(il) + pa%abs5rol(il)*saverad
         pa%abstrow(il) = pa%abstrow(il) + pa%abstrol(il)*saverad
+        pa%ecaerow(il,:) = pa%ecaerow(il,:) + pa%ecaerol(il,:)*saverad
+        pa%ecdurow(il,:) = pa%ecdurow(il,:) + pa%ecdurol(il,:)*saverad
+        pa%ecssrow(il,:) = pa%ecssrow(il,:) + pa%ecssrol(il,:)*saverad
      end do
 
 !   save the DOD, AOD, AAOD, and AE only for daytime/clear conditions
@@ -1252,7 +1254,6 @@
   do jk = 1,ilev
     do il = il1,il2
       pa%tbndrow(il,jk) = pa%tbndrow(il,jk) + pa%tbndrol(il,jk) * saverad
-      pa%ea55row(il,jk) = pa%ea55row(il,jk) + pa%ea55rol(il,jk) * saverad
       pa%ttpsrol(il,jk) = pa%hrsrow(il,jk)
       pa%ttplrol(il,jk) = pa%hrlrow(il,jk)
       pa%ttscrol(il,jk) = pa%hrscrow(il,jk)

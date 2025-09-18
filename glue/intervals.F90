@@ -113,9 +113,9 @@
    !           !! It is compute differently when using bulk or PAM aerosols.
    !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
    !==================================================================
-   integer*8 :: numsec !< Variable description\f$[units]\f$
-   integer*8 :: ndays8 !< Variable description\f$[units]\f$
-   integer*8 :: nsecs8 !< Variable description\f$[units]\f$
+   integer(kind=8) :: numsec !< Variable description\f$[units]\f$
+   integer(kind=8) :: ndays8 !< Variable description\f$[units]\f$
+   integer(kind=8) :: nsecs8 !< Variable description\f$[units]\f$
    integer   :: idt !< Variable description\f$[units]\f$
    integer   :: isday !< Variable description\f$[units]\f$
    integer   :: is3hr !< Variable description\f$[units]\f$
@@ -167,7 +167,7 @@
   !
    implicit none
 
-   integer*8, intent(in) :: numsec !< Variable description\f$[units]\f$
+   integer(kind=8), intent(in) :: numsec !< Variable description\f$[units]\f$
    integer, intent(in)   :: isav !< Variable description\f$[units]\f$
    integer, intent(in)   :: idt !< Variable description\f$[units]\f$
    logical, intent(out)  :: lsav !< Variable description\f$[units]\f$
@@ -184,10 +184,10 @@
    !           !! It is compute differently when using bulk or PAM aerosols.
    !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
    !==================================================================
-   integer*8 :: numseci !<
-   integer*8 :: intsav !<
-   integer*8 :: modnow !<
-   integer*8 :: modnxt !<
+   integer(kind=8) :: numseci !<
+   integer(kind=8) :: intsav !<
+   integer(kind=8) :: modnow !<
+   integer(kind=8) :: modnxt !<
 
    !---------------------------------------------------------------------
    lsav=.false.

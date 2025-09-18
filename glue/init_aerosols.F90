@@ -7,11 +7,12 @@
  subroutine init_aerosols(nucoa, nuact, nurad, input_dir, mynode)
    use compar,         only : icfrq, pamfq, kintt
    use compar,         only : kxtra1, kxtra2
-   use duparm,         only : cuscpla
+   use duparm,         only : cuscpla, w0
    use sdparm,         only : cdnc_fac, cdnc_exp
    use agcm_types_mod, only : phys_options
    use agcm_types_mod, only : phys_diag
-   use phys_parm_defs, only : ap_aero_cuscale, ap_cdnc_fac, ap_cdnc_exp
+   use phys_parm_defs, only : ap_dust_cuscale, ap_dust_soil_moisture_threshold, &
+                              ap_cdnc_fac, ap_cdnc_exp
 
    implicit none
 
@@ -28,7 +29,11 @@
    logical :: krad
    !
    ! * Re-set the cuscpla tuning parameter for dust scheme with the adjustable_parameters setting
-   cuscpla = ap_aero_cuscale
+   cuscpla = ap_dust_cuscale
+   w0 = ap_dust_soil_moisture_threshold
+
+   ! Calculate inputs for dust emission
+   call duinit()
 
    ! * Re-set the parameters for diagnostic empirical CDNC calculation with the adjustable_parameters setting
    cdnc_fac = ap_cdnc_fac

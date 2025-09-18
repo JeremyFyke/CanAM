@@ -580,6 +580,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   use tracers_info_mod, only: iiwc, ilwc, ih2o, ico2, ibcy, itta, ittb, itn5, &
                               itnx, offset_co2_mmr_lowlevp, itraflx
   use tileinfo_mod,     only: iosic, iowat, iulak, irlic
+  use duparm,           only: nbins
   use radcons_mod,      only: rmco2
 
   use condensation_mod, only : condensation
@@ -669,7 +670,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   real :: savebeg
   real :: savemon
   real :: saverad
-  real :: sicn_crt
   real :: sigdiff1
   real :: sigdiff2
   real :: sigdiff3
@@ -755,6 +755,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   real,   dimension(ilg,ilev)         :: dsuem2 !<
   real,   dimension(ilg,ilev)         :: dsuem3 !< Ammonium git sulphate emission rate for aircraft \f$[kg/kg/sec]\f$
   real,   dimension(ilg,ilev)         :: dsuem4 !< Ammonium sulphate emission rate for shipping \f$[kg/kg/sec]\f$
+  real,   dimension(ilg,nbins)        :: fluxmas !< size-resolved dust flux \f$[g/cm2/s]\f$
   real,   dimension(ilg,ilev)         :: ph !<
   real,   dimension(ilg,ilev)         :: zh !<
   real,   dimension(ilg,ilev)         :: dp !<
@@ -872,7 +873,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
               il1,il2,iunstagg,istagg,ilbad,sgj(ilbad,ilev), &
               shj(ilbad,ilev),shj(ilbad,ilev-1), &
               pressg(ilbad),phys_arrays%flndrow(ilbad)
-    call flush(6)
+    flush(6)
     call xit('PHYSICI',-2)
   end if
   !
@@ -1081,7 +1082,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
                fwatrow, fcanrow, rain, snow, gtrowl, snorowl, fnrol, &
                gustrol, zsnm, zspd, zspdso, zspdsbs, gtrowbs, ustarbs, &
                radj,   dlonrow, arearow, jlat, il1, il2, ilg, iosic, &
-               kount,  gmt, savebeg, saverad, save3hr, sicn_crt, lstag)
+               kount,  gmt, savebeg, saverad, save3hr, lstag)
   
   !=======================================================================
   !     * tracer-specific injections and sinks.
@@ -1094,10 +1095,10 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   call insemip3(phys_arrays, xrow, throw, qrow, hrow, pressg, zf, dp, depbrol,  &
                 dshj, shj, shtj1, gtrowl, gtrowbs, ustarbs, snorowl, fcanrow,   &
                 dbcem1, dbcem2, dbcem3, dbcem4, docem1, docem2, docem3, docem4, & 
-                dsuem1, dsuem2, dsuem3, dsuem4, ogpp,                           &
+                dsuem1, dsuem2, dsuem3, dsuem4, ogpp, fluxmas,                  &
                 bsfrac, smfrac, fwatrow, fnrol, zspdso, zspdsbs, zsnm,          &
                 iosic, iowat, irlic, iulak,  radj,  zh, ph,                     &
-                sicn_crt, saverad, kount, dtadv, il1, il2, ilg)
+                saverad, kount, dtadv, il1, il2, ilg)
   !
   !=======================================================================
   !     * vertical diffusion, surface fluxes and screen-level fields.
@@ -1120,16 +1121,15 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
 !     * piecewise lognormal approximation (pla) aerosol model (pam).
 !
    if (phys_options%pam .and. (mod(kount, phys_options%pam_step_factor) == 0)) then
-      call pam_driver(phys_arrays, xrow, throw, qrow, hrow, pressg, rhc, &
-                      cdml, cdmnl, fc, fg, fcs, fgs, bsfrac, smfrac, &
-                      fwatrow, fcanrow, fnrol, gtrowbs, ustarbs, &
-                      zspd, zspdso, zspdsbs, zh, zf, ph, pf, dp, &
+      call pam_driver(phys_arrays, xrow, throw, qrow, hrow, pressg, rhc,   &
+                      cdml, cdmnl, fc, fg, fcs, fgs, fwatrow, fcanrow,     &
+                      zspd, zspdso, zh, zf, ph, pf, dp,                    &
                       qtn, hmn, depbrol, wg, wsub, zmratep, zmlwc, zfsnow, &
-                      zfrain, zclf, clrfr, clrfs, zfevap, zfsubl, &
-                      atau, sgpp, ogpp, docem1, docem2, docem3, docem4, &
-                      dbcem1, dbcem2, dbcem3, dbcem4, dsuem1, dsuem2,  &
-                      dsuem3, dsuem4, o3phs, hno3phs, nh3phs, nh4phs, &
-                      il1, il2, ilg, kount, dtadv, saverad, sicn_crt)
+                      zfrain, zclf, clrfr, clrfs, zfevap, zfsubl, fluxmas, &
+                      atau, sgpp, ogpp, docem1, docem2, docem3, docem4,    &
+                      dbcem1, dbcem2, dbcem3, dbcem4, dsuem1, dsuem2,      &
+                      dsuem3, dsuem4, o3phs, hno3phs, nh3phs, nh4phs,      &
+                      il1, il2, ilg, kount, dtadv, saverad)
 !
   end if
   !====================================================================

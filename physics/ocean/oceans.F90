@@ -138,6 +138,7 @@ subroutine oceans (snorot,  gtrot,   anrot,   tnrot, &
     z0_momentum_rot (iwk,jwk)=z0_momentum_gat (k)
     z0_heat_rot (iwk,jwk)=z0_heat_gat (k)
     qgrot  (iwk,jwk)=qggat  (k)
+    hflrot (iwk,jwk)=hflgat (k)
     hfsrot (iwk,jwk)=hfsgat (k)
     qfsrot (iwk,jwk)=qfsgat (k)
     fnrot  (iwk,jwk)=fngat  (k)

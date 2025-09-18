@@ -44,34 +44,34 @@ module ghgts_defs
 
   integer, parameter :: max_ghg_scn=9602 !<
   real   , dimension(max_ghg_scn) :: co2_scn = 0.0 !<
-  real*8 , dimension(max_ghg_scn) :: co2_scn_time = 0.0 !<
+  real(kind=8) , dimension(max_ghg_scn) :: co2_scn_time = 0.0 !<
   real   , dimension(max_ghg_scn) :: ch4_scn = 0.0 !<
-  real*8 , dimension(max_ghg_scn) :: ch4_scn_time = 0.0 !<
+  real(kind=8) , dimension(max_ghg_scn) :: ch4_scn_time = 0.0 !<
   real   , dimension(max_ghg_scn) :: n2o_scn = 0.0 !<
-  real*8 , dimension(max_ghg_scn) :: n2o_scn_time = 0.0 !<
+  real(kind=8) , dimension(max_ghg_scn) :: n2o_scn_time = 0.0 !<
   real   , dimension(max_ghg_scn) :: f11_scn = 0.0 !<
-  real*8 , dimension(max_ghg_scn) :: f11_scn_time = 0.0 !<
+  real(kind=8) , dimension(max_ghg_scn) :: f11_scn_time = 0.0 !<
   real   , dimension(max_ghg_scn) :: f12_scn = 0.0 !<
-  real*8 , dimension(max_ghg_scn) :: f12_scn_time = 0.0 !<
+  real(kind=8) , dimension(max_ghg_scn) :: f12_scn_time = 0.0 !<
   real   , dimension(max_ghg_scn) :: f113_scn = 0.0!<
-  real*8 , dimension(max_ghg_scn) :: f113_scn_time = 0.0 !<
+  real(kind=8) , dimension(max_ghg_scn) :: f113_scn_time = 0.0 !<
   real   , dimension(max_ghg_scn) :: f114_scn = 0.0 !<
-  real*8 , dimension(max_ghg_scn) :: f114_scn_time = 0.0 !<
+  real(kind=8) , dimension(max_ghg_scn) :: f114_scn_time = 0.0 !<
   !--- arrays for additional ODS used when gas-phase chemistry is switched on
   real   , dimension(max_ghg_scn) :: f1_ods = 0.0 !<
-  real*8 , dimension(max_ghg_scn) :: f1_time_ods = 0.0 !<
+  real(kind=8) , dimension(max_ghg_scn) :: f1_time_ods = 0.0 !<
   real   , dimension(max_ghg_scn) :: f2_ods = 0.0 !<
-  real*8 , dimension(max_ghg_scn) :: f2_time_ods = 0.0 !<
+  real(kind=8) , dimension(max_ghg_scn) :: f2_time_ods = 0.0 !<
   real   , dimension(max_ghg_scn) :: f3_ods = 0.0 !<
-  real*8 , dimension(max_ghg_scn) :: f3_time_ods = 0.0 !<
+  real(kind=8) , dimension(max_ghg_scn) :: f3_time_ods = 0.0 !<
   real   , dimension(max_ghg_scn) :: f4_ods = 0.0 !<
-  real*8 , dimension(max_ghg_scn) :: f4_time_ods = 0.0 !<
+  real(kind=8) , dimension(max_ghg_scn) :: f4_time_ods = 0.0 !<
   real   , dimension(max_ghg_scn) :: f5_ods = 0.0 !<
-  real*8 , dimension(max_ghg_scn) :: f5_time_ods = 0.0 !<
+  real(kind=8) , dimension(max_ghg_scn) :: f5_time_ods = 0.0 !<
   real   , dimension(max_ghg_scn) :: f6_ods = 0.0 !<
-  real*8 , dimension(max_ghg_scn) :: f6_time_ods = 0.0 !<
+  real(kind=8) , dimension(max_ghg_scn) :: f6_time_ods = 0.0 !<
   real   , dimension(max_ghg_scn) :: cb_ods = 0.0 !<
-  real*8 , dimension(max_ghg_scn) :: cb_time_ods = 0.0 !<
+  real(kind=8) , dimension(max_ghg_scn) :: cb_time_ods = 0.0 !<
 
   !--- these arrays hold the variables that might be read in
   !--- from a file.

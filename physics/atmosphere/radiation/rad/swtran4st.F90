@@ -67,37 +67,37 @@
   integer, intent(in), dimension(ilg)    :: nct     !< the highest cloud top level in the column \f$[0]\f$
   integer, intent(in), dimension(ilg,ntile) :: itile !< Index of surface tile \f$[1]\f$
 !
-  real*8, dimension(ilg,2,lev)             :: scumdtr !<direct transmission (scaling)\f$[Wm^(-2)]\f$
-  real*8, dimension(ilg,2,lev)             :: r8_cumdtr 
-  real*8, dimension(ilg,2,lev)             :: dtr     !<layer direct transmission 1 clear sky, 2 all sky \f$[0]\f$
+  real(kind=8), dimension(ilg,2,lev)             :: scumdtr !<direct transmission (scaling)\f$[Wm^(-2)]\f$
+  real(kind=8), dimension(ilg,2,lev)             :: r8_cumdtr
+  real(kind=8), dimension(ilg,2,lev)             :: dtr     !<layer direct transmission 1 clear sky, 2 all sky \f$[0]\f$
 !
-  real*8, dimension(ilg,lay,2,2)           :: rdfc, rdfa, tdfc, tdfa
-  real*8, dimension(ilg,lay,2)             :: rdrc, rdra, tdrc, tdra
-  real*8, dimension(ilg,ntile,lev,2,2)     :: rmdfc, rmdfa, rmufc, rmufa
-  real*8, dimension(ilg,ntile,lev,2)       :: rmurc, rmura, tmdrc, tmdra
-  real*8, dimension(ilg)                   :: r_rmu
+  real(kind=8), dimension(ilg,lay,2,2)           :: rdfc, rdfa, tdfc, tdfa
+  real(kind=8), dimension(ilg,lay,2)             :: rdrc, rdra, tdrc, tdra
+  real(kind=8), dimension(ilg,ntile,lev,2,2)     :: rmdfc, rmdfa, rmufc, rmufa
+  real(kind=8), dimension(ilg,ntile,lev,2)       :: rmurc, rmura, tmdrc, tmdra
+  real(kind=8), dimension(ilg)                   :: r_rmu
 
-  real*8, dimension(ilg,lay) :: r8_tauc
-  real*8, dimension(ilg,lay) :: r8_taug
-  real*8, dimension(ilg,lay) :: r8_taua
-  real*8, dimension(ilg,lay) :: r8_taur
-  real*8, dimension(ilg,ntile,2,lev) :: r8_reflt !< Tiled layer reflectivity for all sky and clear sky \f$[W/m^2]\f$
-  real*8, dimension(ilg,ntile,2,lev) :: r8_trant !< Tiled layer transmission for all sky and clear sky \f$[W/m^2]\f$
+  real(kind=8), dimension(ilg,lay) :: r8_tauc
+  real(kind=8), dimension(ilg,lay) :: r8_taug
+  real(kind=8), dimension(ilg,lay) :: r8_taua
+  real(kind=8), dimension(ilg,lay) :: r8_taur
+  real(kind=8), dimension(ilg,ntile,2,lev) :: r8_reflt !< Tiled layer reflectivity for all sky and clear sky \f$[W/m^2]\f$
+  real(kind=8), dimension(ilg,ntile,2,lev) :: r8_trant !< Tiled layer transmission for all sky and clear sky \f$[W/m^2]\f$
   
 !
   integer :: i,  m,  k,  km1,  l,  lp1, iatm
-  real*8    :: extopt
-  real*8  :: c11, c12, c21, c22, pmod, t11, t12, t21, t22, b11, b12, &
+  real(kind=8)    :: extopt
+  real(kind=8)  :: c11, c12, c21, c22, pmod, t11, t12, t21, t22, b11, b12, &
              b21, b22, d1, d2, uu1, uu2, du1, du2, a11, a12, a21, a22, r11, r12, r21, r22, &
              r8_alb, r8_csalb, r_pmod
 
-  real*8, dimension(ilg,lev) :: mask
-  real*8, dimension(ilg,lay) :: extopta
+  real(kind=8), dimension(ilg,lev) :: mask
+  real(kind=8), dimension(ilg,lay) :: extopta
 
-  real*8, parameter :: r8_0d0 = 0.0_8
-  real*8, parameter :: r8_0d25 = 0.25_8
-  real*8, parameter :: r8_1d0 = 1.0_8
-  real*8, parameter :: r8_small_positive = real(1.0E-20,8)
+  real(kind=8), parameter :: r8_0d0 = 0.0_8
+  real(kind=8), parameter :: r8_0d25 = 0.25_8
+  real(kind=8), parameter :: r8_1d0 = 1.0_8
+  real(kind=8), parameter :: r8_small_positive = real(1.0E-20,8)
 
 !
   call swtrlayer(rdfa, tdfa, rdra, tdra, dtr, rdfc, tdfc, rdrc, tdrc, &
@@ -540,15 +540,15 @@
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
   real, intent(in)    :: cut  !< cloud fraction criterion \f$[0]\f$
-  real*8, intent(out), dimension(ilg,lay,2,2) :: rdfc    !< clear sky layer diffuse reflection\f$[w/m^2]\f$
-  real*8, intent(out), dimension(ilg,lay,2,2) :: tdfc    !< clear sky layer diffuse transmission\f$[w/m^2]\f$
-  real*8, intent(out), dimension(ilg,lay,2,2) :: rdfa    !< all sky layer diffuse reflection\f$[w/m^2]\f$
-  real*8, intent(out), dimension(ilg,lay,2,2) :: tdfa    !< all sky layer diffuse transmission\f$[w/m^2]\f$
-  real*8, intent(out), dimension(ilg,lay,2)   :: rdrc    !< clear sky layer direct reflection\f$[w/m^2]\f$
-  real*8, intent(out), dimension(ilg,lay,2)   :: tdrc    !< clear sky layer direct transmission\f$[w/m^2]\f$
-  real*8, intent(out), dimension(ilg,lay,2)   :: rdra    !< all sky layer direct reflection\f$[w/m^2]\f$
-  real*8, intent(out), dimension(ilg,lay,2)   :: tdra    !< all sky layer direct transmission\f$[w/m^2]\f$
-  real*8, intent(out), dimension(ilg,2,lay)   :: dtr     !<direct transmission\f$[0]\f$
+  real(kind=8), intent(out), dimension(ilg,lay,2,2) :: rdfc    !< clear sky layer diffuse reflection\f$[w/m^2]\f$
+  real(kind=8), intent(out), dimension(ilg,lay,2,2) :: tdfc    !< clear sky layer diffuse transmission\f$[w/m^2]\f$
+  real(kind=8), intent(out), dimension(ilg,lay,2,2) :: rdfa    !< all sky layer diffuse reflection\f$[w/m^2]\f$
+  real(kind=8), intent(out), dimension(ilg,lay,2,2) :: tdfa    !< all sky layer diffuse transmission\f$[w/m^2]\f$
+  real(kind=8), intent(out), dimension(ilg,lay,2)   :: rdrc    !< clear sky layer direct reflection\f$[w/m^2]\f$
+  real(kind=8), intent(out), dimension(ilg,lay,2)   :: tdrc    !< clear sky layer direct transmission\f$[w/m^2]\f$
+  real(kind=8), intent(out), dimension(ilg,lay,2)   :: rdra    !< all sky layer direct reflection\f$[w/m^2]\f$
+  real(kind=8), intent(out), dimension(ilg,lay,2)   :: tdra    !< all sky layer direct transmission\f$[w/m^2]\f$
+  real(kind=8), intent(out), dimension(ilg,2,lay)   :: dtr     !<direct transmission\f$[0]\f$
 !
   real, intent(in), dimension(ilg,lay) :: taua      !< Aerosol optical thickness \f$[0]\f$
   real, intent(in), dimension(ilg,lay) :: taur      !< Rayleigh optical thickness \f$[0]\f$
@@ -566,7 +566,7 @@
   real, intent(in), dimension(ilg,lay)   :: cld     !<cloud fraction\f$[0]\f$
   real, intent(in), dimension(ilg)       :: rmu     !<1/(cosine of solar zenith angle\f$[0]\f$
 !
-  real*8 :: x1,x2,extopta,omars,ssalb,g,g2,g3,f,ssalbf,om,tau, &
+  real(kind=8) :: x1,x2,extopta,omars,ssalb,g,g2,g3,f,ssalbf,om,tau, &
             omega1,omega2,omega3,a0,a1,a2,a3,a01,a23,a03,b0,b1,b2,b3,a3b2,a0b1,dmub0,dmub3, &
             uu,uu2,vv,vv2,alams1,alams2,alam1,alam2,tr1,tr2,delta,eta0,eta1,eta2,eta3,p1,q1, &
             r1,p2,q2,r2,h1,h2,h3,h4,w11,w12,w13,w14,w21,w22,w23,w24,wa,wb,wc,wd,we,wf,det, &
@@ -574,42 +574,42 @@
             teu0,teu1,teu2,teu3,extopt,omarcs,r_omars,r_omarcs,r_1mf,r_alam1,r_alam2,r_a3, &
             a_sqrt
 
-  real*8, dimension(ilg) :: rmu1, rmu2, rmu3, dmu, dmu2, dmu4
-  real*8, dimension(ilg,lay) :: r8_tauc
-  real*8, dimension(ilg,lay) :: r8_taug
-  real*8, dimension(ilg,lay) :: r8_taua
-  real*8, dimension(ilg,lay) :: r8_taur
-  real*8, dimension(ilg,lay) :: r8_tauomc
-  real*8, dimension(ilg,lay) :: r8_tauoma
-  real*8, dimension(ilg,lay) :: r8_tauomgc
-  real*8, dimension(ilg,lay) :: r8_tauomga
-  real*8, dimension(ilg,lay) :: r8_f1
-  real*8, dimension(ilg,lay) :: r8_f2
+  real(kind=8), dimension(ilg) :: rmu1, rmu2, rmu3, dmu, dmu2, dmu4
+  real(kind=8), dimension(ilg,lay) :: r8_tauc
+  real(kind=8), dimension(ilg,lay) :: r8_taug
+  real(kind=8), dimension(ilg,lay) :: r8_taua
+  real(kind=8), dimension(ilg,lay) :: r8_taur
+  real(kind=8), dimension(ilg,lay) :: r8_tauomc
+  real(kind=8), dimension(ilg,lay) :: r8_tauoma
+  real(kind=8), dimension(ilg,lay) :: r8_tauomgc
+  real(kind=8), dimension(ilg,lay) :: r8_tauomga
+  real(kind=8), dimension(ilg,lay) :: r8_f1
+  real(kind=8), dimension(ilg,lay) :: r8_f2
 
-  real*8, dimension(ilg,lay,2) :: r8_tauomgc_4str
-  real*8, dimension(ilg,lay,2) :: r8_tauomga_4str
+  real(kind=8), dimension(ilg,lay,2) :: r8_tauomgc_4str
+  real(kind=8), dimension(ilg,lay,2) :: r8_tauomga_4str
 
-  real*8, dimension(ilg,lay) :: mask
+  real(kind=8), dimension(ilg,lay) :: mask
 
   integer :: i, k
-  real*8, parameter :: bound = 1.0d-20
-  real*8, parameter :: d9 = 1.0d0 / 9.0d0
-  real*8, parameter :: eps_10 = 1.0d-10
-  real*8, parameter :: r8_0d0 = 0.0_8
-  real*8, parameter :: r8_0d125 = 0.125_8
-  real*8, parameter :: r8_0d25 = 0.25_8
-  real*8, parameter :: r8_0d3125 = 0.3125_8
-  real*8, parameter :: r8_0d5 = 0.5_8
-  real*8, parameter :: r8_0d625 = 0.625_8
-  real*8, parameter :: r8_1d0 = 1.0_8
-  real*8, parameter :: r8_1d5 = 1.5_8
-  real*8, parameter :: r8_2d0 = 2.0_8
-  real*8, parameter :: r8_3d0 = 3.0_8
-  real*8, parameter :: r8_4d0 = 4.0_8
-  real*8, parameter :: r8_5d0 = 5.0_8
-  real*8, parameter :: r8_6d0 = 6.0_8
-  real*8, parameter :: r8_7d0 = 7.0_8
-  real*8, parameter :: r8_9d0 = 9.0_8
+  real(kind=8), parameter :: bound = 1.0d-20
+  real(kind=8), parameter :: d9 = 1.0d0 / 9.0d0
+  real(kind=8), parameter :: eps_10 = 1.0d-10
+  real(kind=8), parameter :: r8_0d0 = 0.0_8
+  real(kind=8), parameter :: r8_0d125 = 0.125_8
+  real(kind=8), parameter :: r8_0d25 = 0.25_8
+  real(kind=8), parameter :: r8_0d3125 = 0.3125_8
+  real(kind=8), parameter :: r8_0d5 = 0.5_8
+  real(kind=8), parameter :: r8_0d625 = 0.625_8
+  real(kind=8), parameter :: r8_1d0 = 1.0_8
+  real(kind=8), parameter :: r8_1d5 = 1.5_8
+  real(kind=8), parameter :: r8_2d0 = 2.0_8
+  real(kind=8), parameter :: r8_3d0 = 3.0_8
+  real(kind=8), parameter :: r8_4d0 = 4.0_8
+  real(kind=8), parameter :: r8_5d0 = 5.0_8
+  real(kind=8), parameter :: r8_6d0 = 6.0_8
+  real(kind=8), parameter :: r8_7d0 = 7.0_8
+  real(kind=8), parameter :: r8_9d0 = 9.0_8
 
 ! Do some up-front calculations
   do i = il1, il2

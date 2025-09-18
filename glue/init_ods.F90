@@ -25,7 +25,7 @@ subroutine init_ods (mynode)
     implicit none
   
     !--- input
-    integer*4, intent(in) :: mynode !< mpi node used to restrict i/o to node 0
+    integer(kind=4), intent(in) :: mynode !< mpi node used to restrict i/o to node 0
   
     !--- local
     integer, parameter :: verbose=0 !< 0: silent mode, >0: verbose mode

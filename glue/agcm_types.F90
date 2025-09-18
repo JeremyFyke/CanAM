@@ -310,9 +310,11 @@ subroutine initialize_phys_dims( self, nml_unit, mynode )
   lndcvrmod     = 1850
   lndcvr_offset = 0
 
-  namelist /phys_dims/ ntld, levoz, levox, ntlk, ntwt, ioxtyp, ioztyp
+  namelist /phys_dims/ &
+          ntld, levoz, levox, ntlk, ntwt, ioxtyp, ioztyp
 
-  namelist /ctem_params/ lndcvrmod, lndcvr_offset
+  namelist /ctem_params/ &
+          lndcvrmod, lndcvr_offset
 
   rewind(nml_unit)
   read(nml_unit, phys_dims)

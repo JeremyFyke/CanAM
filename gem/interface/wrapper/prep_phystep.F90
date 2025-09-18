@@ -35,8 +35,8 @@
    character(len=15) :: datetime_s  ! Current date.time (YYYYMMDD.HHMMSS)
    logical, save:: first_call_L = .true.
    real :: co2_mmr_lowlev
-   real*8, parameter :: hid = 24.0d0
-   real*8 :: hours, seconds
+   real(kind=8), parameter :: hid = 24.0d0
+   real(kind=8) :: hours, seconds
    integer :: ii
    integer :: istat
    integer :: iyear

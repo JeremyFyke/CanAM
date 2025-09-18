@@ -22,7 +22,7 @@ subroutine init_phys_parm(phys_parm_iu, mynode)
   implicit none
 
   !--- Input
-  integer*4, intent(in) :: mynode       !<Variable description\f$[units]\f$
+  integer(kind=4), intent(in) :: mynode       !<Variable description\f$[units]\f$
   integer,   intent(in) :: phys_parm_iu !<PHYS_PARM file unit number\f$[unit-less]\f$
   !==================================================================
   ! PHYSICAL (ADJUSTABLE) PARAMETERS
@@ -56,8 +56,9 @@ subroutine init_phys_parm(phys_parm_iu, mynode)
   !##############################################################################
   !--- Set the adjustable parameter defaults
 
-  ! Aerosols
-  ap_aero_cuscale = 1.6     ! scale factor for wind stress threshold in dust emiision \f$[]\f$
+  ! Dust emission
+  ap_dust_cuscale = 1.6         ! scale factor for wind stress threshold in dust emiision \f$[]\f$
+  ap_dust_soil_moisture_threshold = 0.25    ! soil moisture threshold for dust emissions \f$[]\f$
 
   ! Convection, precipitation, cloud paramters
   ap_uicefac = 4200.0           ! Ice crystal fall velocity in microphysics (cond11) \f$[s^{-1}]\f$

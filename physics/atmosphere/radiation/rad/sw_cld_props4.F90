@@ -8,7 +8,7 @@ subroutine sw_cld_props4(taucsg, tauomc, tauomgc, tauomgc_4str, f2, f2_4str,    
                          cld, wclw, wcli, radeqvw, radeqvi, taua, tauoma,       & ! input
                          tauomga, tauomga_4str, f1, anu, cldt, rmug, eta, isun, & ! input
                          use_mcica, cut, lengath, il1, il2, ilg, lay, ib, nstrm)  ! control
-  !	*			  Compute cloud s/w optical properties
+  !     *         Compute cloud s/w optical properties
   !     *                         required for radiation. it is composed
   !     *                         of three parts:
   !     *                          1. assigns "cld" to "cldg".
@@ -27,6 +27,16 @@ subroutine sw_cld_props4(taucsg, tauomc, tauomgc, tauomgc_4str, f2, f2_4str,    
   !
   use datcldop4, only :  aws, bws, cws, ais, bis, cis, som, sg
   implicit none
+  real, intent(in) :: cut !< Threshold minimum cloud fraction \f$[1]\f$
+
+  logical, intent(in) :: use_mcica   !< Switch to use McICA or determinstic radiative transfer \f$[unitless]\f$
+  integer, intent(in) :: lengath !< Number of sunlit atmospheric columns <\f$[1]\f$
+  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
+  integer, intent(in) :: lay   !< Number of vertical layers \f$[unitless]\f$
+  integer, intent(in) :: ib !< Solar band number \f$[1]\f$
+  integer, intent(in) :: nstrm !< Switch to 2 or 4 stream radiative transfer \f$[unitless]\f$
   !
   !     * output data.
   !
@@ -59,16 +69,6 @@ subroutine sw_cld_props4(taucsg, tauomc, tauomgc, tauomgc_4str, f2, f2_4str,    
 
   integer, intent(in) , dimension(ilg)  :: isun !< Mapping of sunlit points along longitude circle \f$[1]\f$
 
-  real, intent(in) :: cut !< Threshold minimum cloud fraction \f$[1]\f$
-
-  logical, intent(in) :: use_mcica   !< Switch to use McICA or determinstic radiative transfer \f$[unitless]\f$
-  integer, intent(in) :: lengath !< Number of sunlit atmospheric columns <\f$[1]\f$
-  integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: lay   !< Number of vertical layers \f$[unitless]\f$
-  integer, intent(in) :: ib !< Solar band number \f$[1]\f$
-  integer, intent(in) :: nstrm !< Switch to 2 or 4 stream radiative transfer \f$[unitless]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

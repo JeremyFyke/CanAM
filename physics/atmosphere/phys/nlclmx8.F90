@@ -60,14 +60,14 @@ subroutine nlclmx8(xrow, qh, th, p, z, zf, dshj, shxkj, &
 
   integer, intent(out), dimension(ilg) :: imxl !< Variable description\f$[units]\f$
   !
-  real*8 :: acor1
-  real*8 :: acort
+  real(kind=8) :: acor1
+  real(kind=8) :: acort
   real :: buoy
   real :: csigma
   real :: dpbl
-  real*8 :: dq1
-  real*8 :: dq2
-  real*8 :: dqsum
+  real(kind=8) :: dq1
+  real(kind=8) :: dq2
+  real(kind=8) :: dqsum
   real :: drdqv
   real :: dst
   real :: dz
@@ -93,7 +93,7 @@ subroutine nlclmx8(xrow, qh, th, p, z, zf, dshj, shxkj, &
   real :: tn
   real :: tpot
   real :: tpv
-  real*8 :: tqflxt_8
+  real(kind=8) :: tqflxt_8
   real :: tv
   real :: tvpot
   real :: ustar
@@ -115,7 +115,7 @@ subroutine nlclmx8(xrow, qh, th, p, z, zf, dshj, shxkj, &
   !
   real, dimension(ilg) :: x !< Variable description\f$[units]\f$
   real, dimension(ilg) :: qcwvar
-  real*8, dimension(ilg) :: acor !< Variable description\f$[units]\f$
+  real(kind=8), dimension(ilg) :: acor !< Variable description\f$[units]\f$
   real, dimension(ilg) :: almix !< Variable description\f$[units]\f$
   real, dimension(ilg) :: dhldz !< Variable description\f$[units]\f$
   real, dimension(ilg) :: drwdz !< Variable description\f$[units]\f$

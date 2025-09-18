@@ -58,17 +58,17 @@ subroutine nlclmxtke(xrow, qh, th, p, z, zf, dshj, shxkj,     &
 
   integer, intent(out), dimension(ilg) :: imxl !< Variable description\f$[units]\f$
 
-  real*8 :: acor1
-  real*8 :: acort
+  real(kind=8) :: acor1
+  real(kind=8) :: acort
   real :: aratio
   real :: buoy
   real :: csigma
   real :: denf1
   real :: denf2
   real :: dpbl
-  real*8 :: dq1
-  real*8 :: dq2
-  real*8 :: dqsum
+  real(kind=8) :: dq1
+  real(kind=8) :: dq2
+  real(kind=8) :: dqsum
   real :: drdqv
   real :: dst
   real :: dz
@@ -109,7 +109,7 @@ subroutine nlclmxtke(xrow, qh, th, p, z, zf, dshj, shxkj,     &
   real, dimension(ilg,ilev) :: wc !< Variable description\f$[units]\f$
   real, dimension(ilg,ilev) :: fcwgt !< Variable description\f$[units]\f$
   real, dimension(ilg,ilev) :: sigma !< Variable description\f$[units]\f$
-  real*8, dimension(ilg) :: acor !< Variable description\f$[units]\f$
+  real(kind=8), dimension(ilg) :: acor !< Variable description\f$[units]\f$
   real, dimension(ilg) :: almix !< Variable description\f$[units]\f$
   real, dimension(ilg) :: dhldz !< Variable description\f$[units]\f$
   real, dimension(ilg) :: drwdz !< Variable description\f$[units]\f$
@@ -532,7 +532,7 @@ end subroutine nlclmxtke
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
 !!<tr><td>Jun. 19/2006</td>		<td>M. Lazare</td>		<td><ul><li>Calls new version statcld2.</li><li>Cosmetic:							<br>
 !!										    use variable instead of constant in intrinsics such as "max", so that can compile in 32-bit 	</br>
-!!										    mode with real*8.											</li></ul></td></tr>
+!!										    mode with real(kind=8).											</li></ul></td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
 !!<tr><td>May. 06/06</td>		<td>K.von Salzen <br> M. Lazare</td>	<td>Previous version nlclmx3 for gcm15e:									<br>
 !!									    <ul><li>Use new common subroutine statcld for unravelling.								</li>

@@ -152,9 +152,6 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   !
   !
   real :: p !<
-  integer :: ik !<
-  !     fonction-formule pour faciliter le calcul des indices
-  ik(i,k) = (k-1)*ni + i -1
 
   integer :: indx !<
 
@@ -418,7 +415,22 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   !
   !----------------------------------------------------------------
   !
+  contains
+
+ integer function ik(ii, kk)
+  use msizes, only: ilg
+  implicit none
+  integer :: ii
+  integer :: kk
+
+  !     fonction-formule pour faciliter le calcul des indices
+   ik = (kk - 1) * ilg + ii - 1
+
+  return
+ end function ik
+
 end subroutine phyexe
+
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

@@ -59,6 +59,13 @@
   use hydcon, only : tfrez, rgas, rgasv, grav, sbc, vkc, &
                      sphair, clhmlt, clhvap, vmin, ct
   implicit none
+
+  integer, intent(in) :: ilg   !< Variable description\f$[units]\f$
+  integer, intent(in) :: il1   !< Variable description\f$[units]\f$
+  integer, intent(in) :: il2   !< Variable description\f$[units]\f$
+  integer, intent(in) :: jl    !< Variable description\f$[units]\f$
+  integer, intent(in) :: islfd !< Variable description\f$[units]\f$
+  logical, intent(in) :: switch_gas_chem
 !
 ! * Input/output arrays.
 !
@@ -97,13 +104,6 @@
   real, intent(in), dimension(ilg) :: zdslm !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: zdslh !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: zref !< Variable description\f$[units]\f$
-
-  integer, intent(in) :: ilg   !< Variable description\f$[units]\f$
-  integer, intent(in) :: il1   !< Variable description\f$[units]\f$
-  integer, intent(in) :: il2   !< Variable description\f$[units]\f$
-  integer, intent(in) :: jl    !< Variable description\f$[units]\f$
-  integer, intent(in) :: islfd !< Variable description\f$[units]\f$
-  logical, intent(in) :: switch_gas_chem
 !
 ! * Internal work arrays / variables.
 !

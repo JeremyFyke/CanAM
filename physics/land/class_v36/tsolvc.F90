@@ -158,6 +158,11 @@ subroutine tsolvc(isnow,fi, &
   integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: jl !<
   integer, intent(in) :: n !<
+  integer, intent(in) :: ictem !<
+  integer, intent(in) :: ictemmod !<
+  integer, intent(in) :: l2max !<
+  integer, intent(in) :: ic !<
+  integer, intent(in) :: ig !<
   !
   !     * output arrays.
   !
@@ -301,12 +306,7 @@ subroutine tsolvc(isnow,fi, &
 
   integer, intent(in), dimension(ilg,ig) :: isand !<
   !
-  integer, intent(in) :: ictem !<
-  integer, intent(in) :: ictemmod !<
-  integer, intent(in) :: l2max !<
   integer, intent(in) :: nol2pfts(ic) !<
-  integer, intent(in) :: ic !<
-  integer, intent(in) :: ig !<
   !
   !     * general internal work arrays.
   !

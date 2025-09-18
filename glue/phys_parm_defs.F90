@@ -38,7 +38,7 @@ real :: ap_cdnc_fac             ! -->parameters for cloud droplet distribution? 
 real :: ap_cdnc_exp             ! --> (cond11) \f$[]\f$
 real :: ap_scale_scmbf          ! Shallow convection cloud base mass flux, CBMF (evalsc3) \f$[]\f$ 
 real :: ap_weight               ! Downdraft evaporation efficiency (cldprpc) \f$[]\f$
-real*8 :: ap_fmax               ! maximum updraft fractional entrainment rate (cldprpc) \f$[]\f$
+real :: ap_fmax               ! maximum updraft fractional entrainment rate (cldprpc) \f$[]\f$
 real :: ap_alf                  ! Prognostic closure limiting value of convective mass flux (closur10) \f$[]\f$
 real :: ap_taus1                ! Dissipation timescale (closur10) \f$[s]\f$
 real :: ap_c0fac                ! Magnitude of the updraft precipitation conversion rate (conv17, contra9, and cldprpc) \f$[]\f$ 
@@ -86,8 +86,9 @@ real :: ap_vrtdftke_c0          ! Proportionality factor to relate surface Reyno
 real :: ap_vrtdftke_an2min      ! (vrtdftke) \f$[]\f$
 real :: ap_vrtdftke_tkefmin     ! Minimal TKE-value (vrtdftke) \f$[m^{2} s^{-2}]\f$
 
-!--- Aerosols
-real :: ap_aero_cuscale              ! scale factor for wind stress threshold for dust emissions
+!--- Dust emissions
+real :: ap_dust_cuscale         ! scale factor for wind stress threshold for dust emissions
+real :: ap_dust_soil_moisture_threshold ! soil moisture threshold for dust emissions
 
 !--- Land module
 real :: ap_drngat         ! soil drainage parameter \f$[]\f$
@@ -157,8 +158,9 @@ namelist /adjustable_parm/ ap_uicefac,              &
                            ap_gamma,                &
                            ap_seaice_cons,          &
                            ap_seaice_coni,          & 
-                           ap_aero_cuscale,         &
-                           ap_vrtdftke_c0,          &          
+                           ap_dust_cuscale,         &
+                           ap_dust_soil_moisture_threshold, &
+                           ap_vrtdftke_c0,          &
                            ap_vrtdftke_an2min,      &     
                            ap_vrtdftke_tkefmin,     & 
                            ap_gwd_qvcrit,           &

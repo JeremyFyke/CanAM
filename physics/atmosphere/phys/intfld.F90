@@ -17,14 +17,14 @@ subroutine intfld(row, rol, il1, il2, ilg, stepsm)
   !
   implicit none
 
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilg
+
   real, intent(inout), dimension(ilg) :: row !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: rol !< Variable description\f$[units]\f$
 
   real, intent(in) :: stepsm  !< Number of timesteps from current step to date of target field \f$[unitless]\f$
-
-  integer, intent(in) :: il1
-  integer, intent(in) :: il2
-  integer, intent(in) :: ilg
 
   integer :: i
   !

@@ -34,21 +34,21 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
   !     * work fields (first set are promoted for consistency
   !     * with rest of shallow).
   !
-  real*8, intent(out),    dimension(ilgg,ilev) :: buoy !< Variable description\f$[units]\f$
-  real*8, intent(in),     dimension(ilgg,ilev) :: qf !< Variable description\f$[units]\f$
-  real*8, intent(in),     dimension(ilgg,ilev) :: pf !< Variable description\f$[units]\f$
-  real*8, intent(out),    dimension(ilgg,ilev) :: qc !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilgg,ilev) :: qstc !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilgg,ilev) :: tc !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilgg,ilev) :: dz   !< Layer thickness for thermodynamic layers \f$[m]\f$
-  real*8, intent(inout),  dimension(ilgg,ilev) :: zf !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilgg,ilev) :: tdry !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilgg,ilev) :: hmnc !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilgg,ilev) :: wc !< Variable description\f$[units]\f$
-  real*8, intent(inout),  dimension(ilgg,ilev) :: tstar !< Variable description\f$[units]\f$
+  real(kind=8), intent(out),    dimension(ilgg,ilev) :: buoy !< Variable description\f$[units]\f$
+  real(kind=8), intent(in),     dimension(ilgg,ilev) :: qf !< Variable description\f$[units]\f$
+  real(kind=8), intent(in),     dimension(ilgg,ilev) :: pf !< Variable description\f$[units]\f$
+  real(kind=8), intent(out),    dimension(ilgg,ilev) :: qc !< Variable description\f$[units]\f$
+  real(kind=8), intent(inout),  dimension(ilgg,ilev) :: qstc !< Variable description\f$[units]\f$
+  real(kind=8), intent(inout),  dimension(ilgg,ilev) :: tc !< Variable description\f$[units]\f$
+  real(kind=8), intent(inout),  dimension(ilgg,ilev) :: dz   !< Layer thickness for thermodynamic layers \f$[m]\f$
+  real(kind=8), intent(inout),  dimension(ilgg,ilev) :: zf !< Variable description\f$[units]\f$
+  real(kind=8), intent(inout),  dimension(ilgg,ilev) :: tdry !< Variable description\f$[units]\f$
+  real(kind=8), intent(inout),  dimension(ilgg,ilev) :: hmnc !< Variable description\f$[units]\f$
+  real(kind=8), intent(inout),  dimension(ilgg,ilev) :: wc !< Variable description\f$[units]\f$
+  real(kind=8), intent(inout),  dimension(ilgg,ilev) :: tstar !< Variable description\f$[units]\f$
 
 
-  real*8, intent(out),  dimension(ilgg)      :: fcb !< Variable description\f$[units]\f$
+  real(kind=8), intent(out),  dimension(ilgg)      :: fcb !< Variable description\f$[units]\f$
 
   real, intent(in),     dimension(ilgg,ilev) :: tfe !< Variable description\f$[units]\f$
   real, intent(in),     dimension(ilgg,ilev) :: pg !< Variable description\f$[units]\f$
@@ -97,9 +97,9 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
   !
-  real*8, parameter  :: zero = 0.0
-  real*8, parameter  :: p999999 = 0.999999
-  real,   parameter  :: tstarmax = 1.0e5
+  real(kind=8), parameter  :: zero = 0.0_8
+  real(kind=8), parameter  :: p999999 = 0.999999_8
+  real(kind=8), parameter  :: tstarmax = 1.0e5_8
   !
   !-----------------------------------------------------------------------
   real :: atmp
@@ -282,14 +282,14 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
 
           if (l==lcl(il)) then
            atmp = 2. / (3. * (1. + ap_vmasfc))
-           expfac1=max(1.0-(wc(il,l)/0.5)**2,0.0)
+           expfac1=max(1.0_8-(wc(il,l)/0.5_8)**2, 0.0_8)
            expfac=(0.25)*expfac1*(zf(il,lcl(il))/zf(il,lmag(il)))**atmp
            expfac1=sqrt(vvcbg(il)**2+expfac)
            vmodll(il)=expfac1-(2./3.14159)*(wfconvg(il)**2)/expfac1
            atmp=vvcbg(il)-(2./3.14159)*(wfconvg(il)**2)/vvcbg(il)
            expfac=max(vmodll(il)**2-atmp**2,0.)/(wfconvg(il)**2)
            mb(il)=mb(il)*exp(-0.5*expfac)
-           wc(il,l)=max(wc(il,l),0.5)
+           wc(il,l)=max(wc(il,l),0.5_8)
           end if
         else
           if (wc(il,l+1)>=0) then

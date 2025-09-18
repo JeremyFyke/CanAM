@@ -296,7 +296,7 @@ contains
             call msg_toall(MSG_ERROR, '(phy_init) Problem decomposing the domain')
             print *, ptopo_grid_ipe, '(phy_init) grd0: ', drv_glb_ni, drv_glb_nj, ":", phy_lcl_ni, phy_lcl_nj
             print *, ptopo_grid_ipe, '(phy_init) grd1: ', mini, minj, lni, lnj
-            call flush(6)
+            flush(6)
             F_istat = RMN_ERR
          endif
 
@@ -309,7 +309,7 @@ contains
                print *, ptopo_grid_ipe, '(phy_init) glb grd: ', drv_glb_ni, drv_glb_nj, ":", phy_lcl_ni, phy_lcl_nj
                print *, ptopo_grid_ipe, '(phy_init) drv grid i=', drv_lcl_ni, ":", drv_lcl_i0, drv_lcl_in
                print *, ptopo_grid_ipe, '(phy_init) drv grid j=', drv_lcl_nj, ":", drv_lcl_j0, drv_lcl_jn
-               call flush(6)
+               flush(6)
                F_istat = RMN_ERR
             endif
          endif

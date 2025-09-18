@@ -166,7 +166,7 @@ subroutine lightning (cape,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
        if (stdcape > 0.) then
        !  capes(i) = (cape(i) - (sum_cape / (il2-il1+1))) / stdcape *(2*exp(-((abs(lat)-9)**2/(47**2))))
        ! For now, 'sum_' is actually the mean: 
-	 capes(i) = (cape(i) - sum_cape) / stdcape 
+         capes(i) = (cape(i) - sum_cape) / stdcape
        else
          capes(i) = 0.0
        end if
@@ -198,7 +198,7 @@ subroutine lightning (cape,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
      
      if (pl(i) > 0.05 .and. cape(i) > 0.) then  ! if probability is > 0.05 and cape > 0, then lightning flash occurs:
         litocc(i)=1
-        flshgat(i)=pl(i)*400.0	! roughly 1% (0.01) flash occurance probability corresponds with ~1(or 20) flashes/year/km^2 in the LIS obs.
+        flshgat(i)=pl(i)*400.0  ! roughly 1% (0.01) flash occurance probability corresponds with ~1(or 20) flashes/year/km^2 in the LIS obs.
      else
         litocc(i)=0
         flshgat(i)=0.0

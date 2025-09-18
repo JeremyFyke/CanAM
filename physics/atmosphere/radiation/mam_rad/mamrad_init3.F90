@@ -98,8 +98,7 @@ subroutine mamrad_init3(sg, ptoit, co2_ppm)
                  x1chem, x2chem, dxchem, wchem, k1chem, &
                  wwvs2, wwvs3, wco2s, wco2st, &
                  wwvl3, wch4l, wo3l, k1co2s, k2co2s, sg, ilev)
-  call dpmco2
-  call pco2nir
+
   call precl2(pdr, pcd, idr, icd, xvf, ilev)
   call vmrco2(co2vf,xvf,co2_ppm,ilev)
   call cco2gr(co2_ppm)

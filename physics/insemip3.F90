@@ -160,8 +160,8 @@
   !=======================================================================
   !     * inject general tracer.
   !
-  pa%xsfxrow = 0.0
   if ((.not. phys_options%specified_co2) .and. lsbeg) then
+     pa%xsfxrow(il1:il2, ico2) = 0.0
      pa%xsfxrow(il1:il2, ico2) = pa%xsfxrow(il1:il2, ico2) + pa%eco2row(il1:il2)
      !       
      !* Add CO2 flux from coupler over non-land (fcoorow > 0.0 only if the coupler's

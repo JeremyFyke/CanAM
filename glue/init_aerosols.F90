@@ -8,9 +8,10 @@
    use compar,         only : icfrq, pamfq, kintt
    use compar,         only : kxtra1, kxtra2
    use duparm,         only : cuscpla, w0
-   use agcm_types_mod, only : phys_options
-   use agcm_types_mod, only : phys_diag
+   use dsparm,         only : cdnc_fac, cdnc_exp
+   use agcm_types_mod, only : phys_options, phys_diag
    use phys_parm_defs, only : ap_dust_cuscale, ap_dust_soil_moisture_threshold
+   use phys_parm_defs, only : ap_cdnc_fac, ap_cdnc_exp
 
    implicit none
 
@@ -32,6 +33,10 @@
 
    ! Calculate inputs for dust emission
    call duinit()
+
+   ! Re-set the parameters for diagnostic empirical CDNC calculation with the adjustable_parameters setting
+   cdnc_fac = ap_cdnc_fac
+   cdnc_exp = ap_cdnc_exp
 
    if (.not. phys_options%pla) return
    !

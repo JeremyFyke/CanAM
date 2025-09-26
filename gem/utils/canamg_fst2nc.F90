@@ -10,7 +10,8 @@
   integer :: numS
   integer :: numDays
   character(len=256) :: Path_workdir_S
-  character(len=10)  :: runDate_S, month_S, totalDays_S
+  character(len=10)  :: expDate_S, runStart_S, runDate_S
+  character(len=10)  :: month_S, totalDays_S
   character(len=3)   :: outfile_type
 
   if (command_argument_count() < 3) then
@@ -18,7 +19,9 @@
      write(*, *) " The first argument must be the path to the model directory"
      write(*, *) " The second argument must be the type of file to output ('ncf' or 'ccc' or 'fst')"
      write(*, *) " The third argument must be model start date in the form YYYYMMDDHH"
-     write(*, *) " And the fourth argument must be the total number of days of model output to process"
+     write(*, *) " The fourth argument must be experiment start date in the form YYYYMMDDHH"
+     write(*, *) " The fifth argument must be the month in the model run output to process"
+     write(*, *) " And the sixth argument must be the total number of days of model output to process"
      stop
   end if
 
@@ -30,16 +33,28 @@
 ! 3. The datetime string for the model run in the form YYYYMMDDHH
   call get_command_argument(3, runDate_S, numS)
   if (numS /= 10) then
-     write(*, *) " The second argument must be a character type of the form YYYYMMDDHH"
+     write(*, *) " The third argument must be a character type of the form YYYYMMDDHH"
      stop
   end if
-! 4. The month of the year to process [Use zero to specify number of days starting from Jan. 1]
-  call get_command_argument(4, month_S)
+! 4. The datetime string for the model run start date in the form YYYYMMDDHH
+  call get_command_argument(4, runStart_S, numS)
+  if (numS /= 10) then
+     write(*, *) " The fourth argument must be a character type of the form YYYYMMDDHH"
+     stop
+  end if
+! 5. The datetime string for the experiment start date in the form YYYYMMDDHH
+  call get_command_argument(5, expDate_S, numS)
+  if (numS /= 10) then
+     write(*, *) " The fifth argument must be a character type of the form YYYYMMDDHH"
+     stop
+  end if
+! 6. The month of the year to process [Use zero to specify number of days starting from Jan. 1]
+  call get_command_argument(6, month_S)
   read(month_S, '(I2)') imonth
-! 5. If argument (3) above is < 1 or > 12, use this argument to specify the total number of
-!    days in the model output to process (starting from January 1st)
-  if (command_argument_count() >= 5) then
-     call get_command_argument(5, totalDays_S)
+! 7. If argument (6) above is < 1 or > 12, use this argument to specify the total number of
+!    days in the model output to process
+  if (command_argument_count() >= 7) then
+     call get_command_argument(7, totalDays_S)
      read(totalDays_S, '(I3)') numDays
   else
      numDays = 0
@@ -49,7 +64,8 @@
 
   istat = read_outcfg(trim(Path_workdir_S) // "/input/output_settings")
 
-  call esmf_regrid_canamg(Path_workdir_S, runDate_S, imonth, numDays, outfile_type)
+  call esmf_regrid_canamg(Path_workdir_S, runDate_S, runStart_S, expDate_S, imonth, numDays, &
+                          outfile_type)
 
   call MPI_finalize(err)
 

@@ -12,10 +12,10 @@ set(CMAKE_Fortran_MODULE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/modules )
 
 # Set ESMF locations
 set(ESMF_INCLUDE_DIRS
-    /home/scrd102/site7/ESMF/esmf-8.8.0/mod/modO/Linux.intel.64.intelmpi.default)
+    /home/scrd102/site7/esmf-8.8.0/mod/modO/Linux.intel.64.intelmpi.default)
 include_directories(${ESMF_INCLUDE_DIRS})
 set(ESMF_LIBRARY_DIRS
-    /home/scrd102/site7/ESMF/esmf-8.8.0/lib/libO/Linux.intel.64.intelmpi.default)
+    /home/scrd102/site7/esmf-8.8.0/lib/libO/Linux.intel.64.intelmpi.default)
 link_directories(${ESMF_LIBRARY_DIRS})
 
 #set_source_files_properties(${CANAM_F_FILES} PROPERTIES COMPILE_FLAGS "-g -C -init=snan -init=arrays")

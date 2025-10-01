@@ -8,7 +8,7 @@
    use compar,         only : icfrq, pamfq, kintt
    use compar,         only : kxtra1, kxtra2
    use duparm,         only : cuscpla, w0
-   use dsparm,         only : cdnc_fac, cdnc_exp
+   use sdparm,         only : cdnc_fac, cdnc_exp
    use agcm_types_mod, only : phys_options, phys_diag
    use phys_parm_defs, only : ap_dust_cuscale, ap_dust_soil_moisture_threshold
    use phys_parm_defs, only : ap_cdnc_fac, ap_cdnc_exp

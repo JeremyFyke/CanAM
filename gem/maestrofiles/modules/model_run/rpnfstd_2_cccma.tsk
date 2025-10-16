@@ -134,6 +134,10 @@ numcpus=${OMP_NUM_THREADS:-1}
 output_type="ccc"
 
 gem_date_string=$(echo ${start_dt} | cut -c1-8)
+exp_yyyymmdd=$(printf "%04d%02d%02d" ${run_start_year} ${run_start_month} ${run_start_day})
+exp_hh=$(printf "%02d" ${run_start_hour:-00})
+exp_start_date=${exp_yyyymmdd}${exp_hh}
+job_yyyymmddhh=$(echo ${start_dt} | cut -c1-10)
 ### Run the ESMF-based regrid program monthly
 # Ideally, loop through the model years between ${start_dt} and ${end_dt}, but, for now,
 # we assume model run months within a calendar year
@@ -144,7 +148,7 @@ chunk_stop_month=$(( nhours / (24*30) ))
 for mm in $(seq $chunk_start_month $chunk_stop_month) ; do
   mo=$(printf "%02d" ${mm})
   touch error_status_$mo
-  (canam_fst2nc ${TASK_BASEDIR} ${output_type} ${gem_date_string}00 $mo 0 > monthly_regrid_${mo}_job.log 2>&1) &
+  (canam_fst2nc ${TASK_BASEDIR} ${output_type} ${gem_date_string}00 ${job_yyyymmddhh} ${exp_start_date} $mo 0 > monthly_regrid_${mo}_job.log 2>&1) &
   sleep 3
 done
 wait

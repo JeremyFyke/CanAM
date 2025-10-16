@@ -28,6 +28,7 @@
   real(kind=ESMF_KIND_R8), dimension(:,:), allocatable :: grid_mask_corr
   integer :: gdgem, gdgauss, nsubgrids
   integer, dimension(:),  allocatable :: subgridids
+  integer :: exp_offset_hrs
   real :: offset_steps
 
   ! Target global uniform Gaussian grid (for Yin-Yan grid)
@@ -50,7 +51,7 @@
   type(ESMF_grid) :: esmf_yygrid1, esmf_yygrid2, esmf_gu1x1   ! ESMF grid object
   type(ESMF_field) :: fld_fyin, fld_fyan, fld_fgu1x1
   type(ESMF_routeHandle) :: erh_yin_to_gu1x1, erh_yan_to_gu1x1
-  integer, dimension(2) :: gu1x1_shape
+  integer, dimension(2) :: grid_out_shape
 
   ! Only for use when "write_cccma_output=.true." setting
   integer, dimension(50), parameter :: ccc_therm_lev = &
@@ -77,7 +78,8 @@
  contains
 
   ! Extract and regrid all the fields for every file in Path_workdir_S/model/
- subroutine esmf_regrid_canamg(Path_workdir_S, start_date, imonth, total_days, out_file_format)
+ subroutine esmf_regrid_canamg(Path_workdir_S, start_date,  runStartDate, exp_Date, &
+                               imonth, total_days, out_file_format)
   use read_outcfg_vars, only: Outd_var_S, Outp_var_S, &
                               Outd_allvar_max, Outp_allvar_max, &
                               invariant_output_hour => hour_int
@@ -86,6 +88,8 @@
 
   character(len=*),  intent(in) :: Path_workdir_S
   character(len=10), intent(in) :: start_date
+  character(len=10), intent(in) :: runStartDate
+  character(len=10), intent(in) :: exp_Date
   integer,           intent(in) :: imonth
   integer,           intent(in) :: total_days
   character(len=3),  intent(in) :: out_file_format
@@ -162,7 +166,7 @@
   call open_fstfile(fdin, nrec, infile, 'RND+OLD+R/O', 'RND')
 
   ! Model (Physics) grid parameters
-  call define_model_yygrid_parameters(fdin, irank, offset_hrs, regrid_type)
+  call define_model_yygrid_parameters(fdin, irank, offset_hrs, regrid_type, runStartDate, exp_Date)
 
   hour_int = 1
   if (imonth < 1 .or. imonth > 12) then
@@ -178,33 +182,43 @@
   end if
 
   if (yinyang_grd_l) then
-     ! Setup the target global uniform 1x1 deg. (gaussian) grid
      ni_out = ni_g ; nj_out = nj_g
+  else
+     ni_out = nip ; nj_out = njp
+  end if
+
+  ! Estimate the lat/lon bounds coordinates for the output grid
+  !if (regrid_type(1:4) == "ESMF" .or. write_netcdf_output) then
+     allocate(x_bounds(ni_out+1,nj_out+1), y_bounds(ni_out+1,nj_out+1))
+     allocate(lon_bounds(ni_out+1,nj_out+1), lat_bounds(ni_out+1,nj_out+1))
+     ! Define boundary points (in units of grid cells)
+     do jj = 1, nj_out+1
+        do ii = 1, ni_out+1
+           x_bounds(ii, jj) = ii - 0.5
+           y_bounds(ii, jj) = jj - 0.5
+        end do
+     end do
+  !end if
+
+  if (yinyang_grd_l) then
+     ! Setup the target global uniform 1x1 deg. (gaussian) grid
      gdgauss = ezqkdef(ni_g, nj_g, 'A', 0, 0, 0, 0, 0)
      err = gdll(gdgauss, lat_g, lon_g)
      lat_out => lat_g
      lon_out => lon_g
 
+     ! Get lat/lon at the boundaries.
+     err = gdllfxy(gdgauss, lat_bounds, lon_bounds, x_bounds, y_bounds, (ni_out+1)*(nj_out+1))
      if (regrid_type(1:4) == "ESMF") then
         ! Estimate the grid cell area for the global uniform grid, for ESMF grid setup
-        gu1x1_shape = [ni_g, nj_g]
-        call calc_glb_uniform_grid_area(lon_g, lat_g, area_g, ni_g, nj_g)
+        grid_out_shape = [ni_g, nj_g]
 
-        allocate(x_bounds(ni_g+1,nj_g+1), y_bounds(ni_g+1,nj_g+1))
-        allocate(lon_bounds(ni_g+1,nj_g+1), lat_bounds(ni_g+1,nj_g+1))
-        ! Define boundary points (in units of grid cells)
-        do jj = 1, nj_g+1
-           do ii = 1, ni_g+1
-              x_bounds(ii, jj) = ii - 0.5
-              y_bounds(ii, jj) = jj - 0.5
-           end do
-        end do
-        ! Get lat/lon at the boundaries.
-        err = gdllfxy(gdgauss, lat_bounds, lon_bounds, x_bounds, y_bounds, (ni_g+1)*(nj_g+1))
+        call calc_glb_uniform_grid_area(lon_g, lat_g, area_g, ni_g, nj_g)
         call define_esmf_grid("1peri", "gu1x1 grid", esmf_gu1x1, ni_g, nj_g, lon_g, lat_g, area_g, &
                               lon_bounds, lat_bounds)
-        deallocate(x_bounds, y_bounds, lon_bounds, lat_bounds)
+
      else
+
         ! Set interpolation and extrapolation options for ezscint
         err = ezsetopt('INTERP_DEGREE', 'LINEAR')
         err = ezsetval('EXTRAP_VALUE', 0.0)
@@ -252,12 +266,14 @@
 
   else
      ! For LAM grids
-     ni_out = nip ; nj_out = njp
      allocate(lon_sub1(nip, njp), lat_sub1(nip, njp))
      err = gdll(gdgem, lat_sub1, lon_sub1)
      lat_out => lat_sub1
      lon_out => lon_sub1
+     ! Get lat/lon at the boundaries.
+     err = gdllfxy(gdgem, lat_bounds, lon_bounds, x_bounds, y_bounds, (ni_out+1)*(nj_out+1))
   end if
+  if (allocated(x_bounds)) deallocate(x_bounds, y_bounds)
 
   ! Setup the netCDF/ccc/FST output properties
   total_output_vars = Outp_allvar_max + Outd_allvar_max + num_invariant_flds
@@ -265,7 +281,7 @@
   nsteps = int((last_hr - start_hr) / hour_int) + 1
   if (write_netcdf_output) then
      outputdir = trim(Path_workdir_S) // "/output/ncdir/"// start_date
-     call ncf_alloc(total_output_vars, isub, outputdir, start_date, nsteps)
+     call ncf_alloc(total_output_vars, isub, outputdir, exp_Date, nsteps)
   else
      outputdir = trim(Path_workdir_S) // "/output/gsdir/"// start_date
      call ccc_alloc(total_output_vars, isub, outputdir)
@@ -292,7 +308,7 @@
      call write_field(nomvar, fld3D, ip1Indx, cccLevs, maxlevs, nlevs, ntime, iv)
 
      if (write_netcdf_output) then
-        call ncf_close(iv, ni_out, nj_out, lon_out, lat_out)
+        call ncf_close(iv, ni_out, nj_out, lon_out, lat_out, lon_bounds, lat_bounds)
      else
         call ccc_close(iv)
      end if
@@ -374,7 +390,7 @@
 
   if (write_netcdf_output) then
      do iv = 1, total_output_vars
-        call ncf_close(iv, ni_out, nj_out, lon_out, lat_out)
+        call ncf_close(iv, ni_out, nj_out, lon_out, lat_out, lon_bounds, lat_bounds)
      end do
   else
      do iv = 1, ncidx
@@ -389,6 +405,7 @@
   else
      deallocate(lon_sub1, lat_sub1, stat=err)
   end if
+  deallocate(lon_bounds, lat_bounds)
   deallocate(fld3D, stat=err)
   deallocate(ip1Indx, cccLevs)
 
@@ -408,13 +425,16 @@
  end subroutine esmf_regrid_canamg
 
 !!============================================================================
- subroutine define_model_yygrid_parameters(fdin, irank, offset_hours, regrid_type)
+ subroutine define_model_yygrid_parameters(fdin, irank, offset_hours, &
+                                           regrid_type, runStart_S, exp_start_date)
    implicit none
 !
     integer,          intent(in)    :: fdin
     integer,          intent(in)    :: irank
     integer,          intent(out)   :: offset_hours
     character(len=6), intent(inout) :: regrid_type
+    character(len=10), intent(in)   :: runStart_S
+    character(len=10), intent(in)   :: exp_start_date
 !
     ! Local variables
     integer :: err, fkey, dateo, deet, npas, nbits, nx, ny, nk, ip1, ip2, ip3
@@ -466,13 +486,24 @@
 
     gdgem = ezqkdef(nip, njp, grtyp, ig1, ig2, ig3, ig4, fdin)
 
-    err = newdate(dateo, dat1, dat2, -3)
-    iyear = dat1 / 10000
-    dat1 = (iyear * 10000) + (1*100) + 1 ! Jan 1st of iyear
+!    err = newdate(dateo, dat1, dat2, -3)
+!    iyear = dat1 / 10000
+!    dat1 = (iyear * 10000) + (1*100) + 1 ! Jan 1st of iyear
+
+    read(runStart_S, fmt='(I8.8, I2.2)') dat1, dat2
+    dat2 = dat2 * 1000000
     err = newdate(cmcdate, dat1, dat2, 3)
     call difdatr(dateo, cmcdate, nhours)  ! Number of hours since Jan 1st of iyear
     offset_hours = nint(nhours)
     offset_steps = real(nhours) * 3600.0 / deet
+    write(stdout, *) 'Run start date: ', runStart_S, dat1, dat2, cmcdate, offset_hours
+
+    read(exp_start_date, fmt='(I8.8, I2.2)') dat1, dat2
+    dat2 = dat2 * 1000000
+    err = newdate(cmcdate, dat1, dat2, 3)
+    call difdatr(dateo, cmcdate, nhours)  ! Number of hours since Jan 1st of iyear
+    exp_offset_hrs = nint(nhours)
+    write(stdout, *) 'experiment start date: ', exp_start_date, dat1, dat2, cmcdate, exp_offset_hrs
 
     if (grtyp /= "U") then
        yinyang_grd_l = .false.
@@ -720,13 +751,13 @@
       end if
    end do
 
+   nhours = dble(npasx * deetx) / 3600.0d0
    if (write_cccma_output) then
       ntime = real(npasx) + offset_steps
    else
-      ntime = real(deetx) * (npasx + nint(offset_steps))
+      ntime = nint(nhours) + exp_offset_hrs !  real(deetx) * (npasx + nint(offset_steps))
    end if
    if (.not. calc_datetime) then
-      nhours = dble(npasx) * (dble(deetx) / 3600.0)
       call incdatr(idatev, dateox, nhours)
       err = newdate(idatev, datev, hhmmss00, -3)
 
@@ -1205,7 +1236,7 @@
    ! sum of the Goddard weights, remapped from the Yin and Yang grids.
    !
    ! Allocate tmp storage based on the shape on the correction data
-   allocate(tmp_correction(gu1x1_shape(1), gu1x1_shape(2)), stat=rc)
+   allocate(tmp_correction(grid_out_shape(1), grid_out_shape(2)), stat=rc)
 
    if (apply_goddard_correction) then
       ! Get the pointer to the correction data

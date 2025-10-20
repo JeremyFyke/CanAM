@@ -98,51 +98,68 @@ for n in $(seq ${num_model_chunks_per_post_proc}); do
         local max_files_at_once=100
         local f
         local i
+        local vertyp
+        local no_date_string_file
 
         # set args and downstream vars
         date_string=$1
         output_step=$2
         input_dir=$3
-        output_dir=$4
+        output_dir_base=$4
         dest_file=${date_string}_${output_step}
 
-        # make output dir and move into it
-        #   NOTE: editfst seems to struggle with the output file existing in
-        #       another directory
-        mkdir -p $output_dir
-        cd $output_dir
-
         # get file list and report it
-        file_list=$(find ${input_dir}/ -name "*${date_string}-*_${output_step}")
-        if [[ -z $file_list ]]; then
-            >&2 echo "Failed to find any input files for ${date_string}/${output_step} in $input_dir!"
-            exit 1
-        fi
-        num_files=$(echo $file_list | wc -w)
+        no_date_string_file=0
+        for vertyp in model pres ; do
+           if [[ "$vertyp" == "model" ]] ; then
+              file_list=$(find ${input_dir}/ -name "dm${date_string}-*_${output_step}" -or -name "pm${date_string}-*_${output_step}")
+              output_dir=${output_dir_base}/model
+           else
+              file_list=$(find ${input_dir}/ -name "dp${date_string}-*_${output_step}")
+              output_dir=${output_dir_base}/pres
+           fi
 
-        set +x
-        echo "Rebuilding output for $date_string at output step $output_step"
-        echo "  into $dest_file"
-        echo "Including the following ${num_files} files.."
-        for f in $file_list; do
-            echo "  $f"
-        done
-        set -x
+           # make output dir and move into it
+           #   NOTE: editfst seems to struggle with the output file existing in
+           #       another directory
+           mkdir -p $output_dir
+           cd $output_dir
 
-        # rebuild!
-        #   TODO: get some documentation on how the below editfst commands work..
-        file_array=( $file_list )
-        for (( i = 0; i < ${#file_array[@]}; i += max_files_at_once )); do
-            sub_list="${file_array[@]:i:max_files_at_once}"
-            editfst -s ${sub_list} -d ${dest_file} -i <<EOF
+           if [[ -z $file_list ]]; then
+               >&2 echo "Failed to find any input files for ${date_string}/${output_step} on $vertyp level in $input_dir!"
+               no_date_string_file=$(( no_date_string_file + 1 ))
+               continue
+           fi
+           num_files=$(echo $file_list | wc -w)
+
+           set +x
+           echo "Rebuilding output on $vertyp level for $date_string at output step $output_step"
+           echo "  into $dest_file"
+           echo "Including the following ${num_files} files.."
+#           for f in $file_list; do
+#               echo "  $f"
+#           done
+           set -x
+
+           # rebuild!
+           #   TODO: get some documentation on how the below editfst commands work..
+           file_array=( $file_list )
+           for (( i = 0; i < ${#file_array[@]}; i += max_files_at_once )); do
+               sub_list="${file_array[@]:i:max_files_at_once}"
+               editfst -s ${sub_list} -d ${dest_file} -m errors -i <<EOF
 exclure (-1,[">>","^^","^>","!!"])
 EOF
-            editfst -s ${sub_list} -d ${dest_file} -e -i <<EOF
+               editfst -s ${sub_list} -d ${dest_file} -m errors -e -i <<EOF
 desire (-1,[">>","^^","^>","!!"])
 EOF
+           done
+           cd -
         done
 
-        cd -
+        if [[ ${no_date_string_file} -gt 1 ]]; then
+           >&2 echo "Failed to find any input files for ${date_string}/${output_step} in $input_dir!"
+           exit 1
+        fi
     }
 
     # launch the rebuild function for all stamps, storing the pid so we can check its exit status explicitly

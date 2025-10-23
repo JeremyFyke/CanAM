@@ -7,9 +7,10 @@
   integer, dimension(:), allocatable :: write_count
   real, dimension(:, :), allocatable, target :: time_array
 
-  integer :: lon_var_id, lat_var_id, time_var_id, lon_bnds_id, lat_bnds_id
+  integer :: lon_var_id, lat_var_id, time_var_id, lon_bnds_id, lat_bnds_id, plev_var_id
   character(len=19)   :: ncf_start_time
   character(len=1024) :: ncf_outdir
+  logical :: is_pressure_L
   integer, parameter :: nbnds2 = 2
   integer, parameter :: nbnds4 = 4
   logical :: grid_def_2d = .false.
@@ -32,12 +33,13 @@
    return
   end subroutine nc_check
 
-  subroutine ncf_alloc(num_allvars, rank, outdir, start_time, nsteps)
+  subroutine ncf_alloc(num_allvars, rank, outdir, start_time, nsteps, pres_levels_L)
    implicit none
 
    integer, intent(in) :: num_allvars
    integer, intent(in) :: rank
    integer, intent(in) :: nsteps
+   logical, intent(in) :: pres_levels_L
    character(len=10),   intent(in) :: start_time  ! in YYYYMMDDHH
    character(len=1024), intent(in) :: outdir
 
@@ -60,6 +62,7 @@
    call system("rm -rf " // trim(ncf_outdir))
    call system("mkdir -p " // trim(ncf_outdir))
    !!
+   is_pressure_L = pres_levels_L
 
    return
   end subroutine ncf_alloc
@@ -130,6 +133,13 @@
       call nc_check(nf90_put_att(fid, lon_var_id, 'bounds', 'lon_bnds'))
       call nc_check(nf90_put_att(fid, lat_var_id, 'bounds', 'lat_bnds'))
 
+      ! Set pressure level attributes (if applicable)
+      if (nlev > 1 .and. is_pressure_L) then
+         call nc_check(nf90_def_var(fid, "level", NF90_FLOAT, zdim_id, plev_var_id))
+         call nc_check(nf90_put_att(fid, plev_var_id, "units", "hPa"))
+         call nc_check(nf90_put_att(fid, plev_var_id, "long_name", "Pressure Levels"))
+      end if
+
       var_id(fidx) = vid
 
       call nc_check(nf90_enddef(fid))
@@ -171,13 +181,15 @@
 !  end subroutine ncf_open
 
   ! Close the netCDF file
-  subroutine ncf_close(fidx, ni, nj, lon, lat, lon_bnds, lat_bnds)
+  subroutine ncf_close(fidx, ni, nj, num_plevs, lon, lat, lon_bnds, lat_bnds, plevs)
    implicit none
 
    integer, intent(in) :: ni, nj
+   integer, intent(in) :: num_plevs
    integer, intent(in) :: fidx
    real, dimension(ni, nj), intent(in) :: lat, lon
    real, dimension(ni+1, nj+1), intent(in) :: lat_bnds, lon_bnds
+   integer, dimension(num_plevs), intent(in) :: plevs
 
    integer :: fid, wct
    real, dimension(ni) :: lon1d
@@ -223,6 +235,10 @@
    wct = write_count(fidx)
    times(1:wct) => time_array(fidx, 1:wct)
    call nc_check(nf90_put_var(fid, time_var_id, times))
+
+   if (is_pressure_L) then
+      call nc_check(nf90_put_var(fid, plev_var_id, plevs))
+   end if
 
    call nc_check(nf90_close(fid))
 

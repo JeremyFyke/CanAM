@@ -55,7 +55,7 @@
    integer, intent(in) :: ni, nj, nlev
    integer, intent(in) :: fidx
    real, intent(in) :: npass_r4
-   real, dimension(ni, nj, nlev), intent(inout) :: fvar
+   real, dimension(ni, nj, nlev), intent(in) :: fvar
    integer, dimension(nlev), intent(in) :: vert_enc
    character(len=4), intent(in) :: flabel
 
@@ -63,15 +63,10 @@
    character(len=1024) :: filename
    character(len=4)    :: cclabel
    logical :: file_exist
-   real :: fact, offset
    integer :: kk
    integer :: fid
    integer :: igrid, npack, maxx, name, ibuf2, khem, lev
    integer, dimension(8+(ni*nj*2)) :: ibuf !< Buffer containing integer :: switches for word labels
-
-   real, parameter :: grav = 9.8
-   real, parameter :: tnams = 273.16
-   real, parameter :: knots2ms = 0.514444
 
    integer, external :: nc4to8, newunit
 
@@ -79,28 +74,16 @@
    select case (flabel)
       case ("TT")
         cclabel = "TEMP"
-        offset = tnams
-        fact = 1.0
       case ("UU")
         cclabel = "U"
-        offset = 0.0
-        fact = knots2ms
       case ("VV")
         cclabel = "V"
-        offset = 0.0
-        fact = knots2ms
       case ("GZ")
         cclabel = "PHI"
-        offset = 0.0
-        fact = grav * 10.0   ! convert from dams to m2/s2
       case ("P0")
         cclabel = "LNSP"
-        offset = 0.0
-        fact = 1.0
       case default
         cclabel = flabel
-        offset = 0.0
-        fact = 1.0
    end select
 
    filename = trim(ccc_outdir) // "/" // trim(cclabel)
@@ -119,10 +102,6 @@
 
    if (fid < -990) return
 
-   if (flabel(1:2) == "P0") then
-      fvar(:, :, :) = log(fvar(:, :, :))
-   end if
-
    igrid = nc4to8("GRID")
    ibuf2 = nint(npass_r4)
    khem = 0
@@ -133,7 +112,7 @@
    do kk = 1, nlev
       lev = vert_enc(kk)
       call setlab(ibuf(1:8), igrid, ibuf2, name, lev, ni, nj, khem, npack)
-      fvar2D(1:ni, 1:nj) = fvar(1:ni, 1:nj, kk) * fact + offset
+      fvar2D(1:ni, 1:nj) = fvar(1:ni, 1:nj, kk)
       call putfld2(fid, fvar2D, ibuf, maxx)
    end do
 

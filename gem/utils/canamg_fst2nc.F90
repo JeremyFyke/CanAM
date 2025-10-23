@@ -9,19 +9,23 @@
   integer :: imonth
   integer :: numS
   integer :: numDays
+  integer :: modelLevel_I
   character(len=256) :: Path_workdir_S
   character(len=10)  :: expDate_S, runStart_S, runDate_S
   character(len=10)  :: month_S, totalDays_S
   character(len=3)   :: outfile_type
+  character(len=2)   :: modelLevel_S
 
-  if (command_argument_count() < 3) then
+  if (command_argument_count() < 6) then
      write(*, *) "*** This program requires at least 3 arguments ***"
      write(*, *) " The first argument must be the path to the model directory"
      write(*, *) " The second argument must be the type of file to output ('ncf' or 'ccc' or 'fst')"
      write(*, *) " The third argument must be model start date in the form YYYYMMDDHH"
-     write(*, *) " The fourth argument must be experiment start date in the form YYYYMMDDHH"
-     write(*, *) " The fifth argument must be the month in the model run output to process"
-     write(*, *) " And the sixth argument must be the total number of days of model output to process"
+     write(*, *) " The third argument must be run segment start date in the form YYYYMMDDHH"
+     write(*, *) " The fifth argument must be experiment start date in the form YYYYMMDDHH"
+     write(*, *) " The sixth argument must be the month in the model run output to process"
+     write(*, *) " The seventh (optional) argument must be the total number of days of model output to process"
+     write(*, *) " The eight (optional) argument specifies if model output is on pressure levels or not (> 0 for pressure level 3D output)"
      stop
   end if
 
@@ -59,13 +63,19 @@
   else
      numDays = 0
   end if
+  if (command_argument_count() >= 8) then
+     call get_command_argument(8, modelLevel_S)
+     read(modelLevel_S, '(I2)') modelLevel_I
+  else
+     modelLevel_I = 0
+  end if
 
   call MPI_init(err)
 
   istat = read_outcfg(trim(Path_workdir_S) // "/input/output_settings")
 
   call esmf_regrid_canamg(Path_workdir_S, runDate_S, runStart_S, expDate_S, imonth, numDays, &
-                          outfile_type)
+                          outfile_type, modelLevel_I)
 
   call MPI_finalize(err)
 

@@ -203,7 +203,7 @@ for n in $(seq ${num_model_chunks_per_post_proc}); do
     fi
 
     mkdir -p $workdir/input $workdir/output
-    rm -rf $workdir/input/model ; mv gem_output $workdir/input/model
+    rm -rf $workdir/input/model ; ln -sf ${PWD}/gem_output/model $workdir/input/model
     mv output_settings $workdir/input/
     gem_date_string=$( echo $chunk_start_date | sed "s/-//g" )
     ### Run the ESMF-based regrid program monthly
@@ -211,7 +211,7 @@ for n in $(seq ${num_model_chunks_per_post_proc}); do
 
       mo=$(printf "%02d" ${mm})
       touch error_status_$mo
-      (${conv_exec} $workdir ${output_type} ${gem_date_string}00 ${job_yyyymmddhh} ${exp_start_date} $mo 0 > ${workdir}/monthly_regrid_${mo}_job.log 2>&1) &
+      (${conv_exec} $workdir ${output_type} ${gem_date_string}00 ${job_yyyymmddhh} ${exp_start_date} $mo 0 0 > ${workdir}/monthly_regrid_${mo}_job.log 2>&1) &
       sleep 3
     done
     wait

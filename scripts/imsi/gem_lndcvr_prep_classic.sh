@@ -24,7 +24,7 @@ if [ $((10#$lndcvrmod)) == 12345 ] ; then
     repeated_cycle=0
 fi
 
-date_string=$(printf "%04d%02d%02d000000" ${inner_loop_start_YYYY} $inner_loop_start_MM $inner_loop_start_DD)
+date_string=$(printf "%04d%02d%02d000000" $((10#$inner_loop_start_YYYY)) $((10#$inner_loop_start_MM)) $((10#$inner_loop_start_DD)))
 oucmcdate=$(r.date ${date_string})
 if [[ $run_start_year == $inner_loop_start_YYYY ]]; then
     cat << EOF > ./dir_frac

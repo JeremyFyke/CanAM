@@ -28,6 +28,7 @@
   real(kind=ESMF_KIND_R8), dimension(:,:), allocatable :: grid_mask_corr
   integer :: gdgem, gdgauss, nsubgrids
   integer, dimension(:),  allocatable :: subgridids
+  integer :: exp_offset_hrs
   real :: offset_steps
 
   ! Target global uniform Gaussian grid (for Yin-Yan grid)
@@ -44,28 +45,53 @@
   logical :: goddard_weighting_corr
   character(len=6) :: regrid_type
 
-  logical :: yinyang_grd_l
+  logical :: yinyang_grd_l, pres_levels_L
 
   ! Common ESMF grid and field definitions used for the ESMF regridding procedure
   type(ESMF_grid) :: esmf_yygrid1, esmf_yygrid2, esmf_gu1x1   ! ESMF grid object
   type(ESMF_field) :: fld_fyin, fld_fyan, fld_fgu1x1
   type(ESMF_routeHandle) :: erh_yin_to_gu1x1, erh_yan_to_gu1x1
-  integer, dimension(2) :: gu1x1_shape
+  integer, dimension(2) :: grid_out_shape
 
   ! Only for use when "write_cccma_output=.true." setting
-  integer, dimension(50), parameter :: ccc_therm_lev = &
+  integer, dimension(50), target :: ccc_therm49_lev = &
                [-0125, -0165, -0218, -0286, -0373, -0484, -0624, -0800,    10,    13, &
                    16,    20,    25,    31,    39,    48,    58,    70,    84,   101, &
                   120,   142,   167,   195,   227,   263,   303,   347,   394,   446, &
                   502,   561,   619,   673,   720,   761,   796,   827,   853,   875, &
                   893,   909,   923,   937,   951,   965,   979,   990,   997,  1000]
-  integer, dimension(50), parameter :: ccc_mom_lev = &
+  integer, dimension(50), target :: ccc_mom49_lev = &
                [-0108, -0144, -0190, -0250, -0327, -0426, -0550, -0708, -0904, 99115, &
                 99145, 99182, 99228, 99283, 99350, 99430, 99525, 99637, 99769, 99923, &
                   110,   131,   154,   181,   211,   245,   283,   325,   370,   420, &
                   474,   531,   592,   648,   698,   742,   780,   813,   841,   865, &
                   885,   902,   916,   930,   944,   958,   972,   986,   995,  1000]
 
+  integer, dimension(81), target :: ccc_therm80_lev = &
+        [-4921, -3129, -3180, -3252, -3353, -3493, -3691, -3965, -2135, -2189, -2265, &
+                -2371, -2519, -2726, -1101, -1140, -1194, -1265, -1361, -1489, -1655, &
+                -1870, -0115, -0151, -0197, -0254, -0326, -0415, -0524, -0658, -0821, &
+                99102, 99125, 99153, 99186, 99225, 99270, 99321, 99380, 99446, 99519, &
+                99600, 99689, 99786, 99893,   101,   114,   128,   144,   161,   180, &
+                  201,   224,   249,   276,   305,   338,   372,   409,   449,   491, &
+                  535,   581,   628,   675,   720,   761,   796,   827,   853,   875, &
+                  893,   909,   923,   937,   951,   965,   979,   990,   997,  1000]
+  integer, dimension(81), target :: ccc_mom80_lev = &
+        [-4778, -3109, -3152, -3213, -3298, -3417, -3584, -3817, -2114, -2160, -2224, &
+                -2313, -2439, -2614, -2858, -1119, -1165, -1227, -1310, -1421, -1567, &
+                -1757, -0100, -0132, -0173, -0224, -0288, -0368, -0467, -0588, -0736, &
+                -0915, 99113, 99139, 99169, 99205, 99247, 99295, 99350, 99413, 99482, &
+                99559, 99644, 99737, 99839, 99951,   107,   121,   136,   152,   171, &
+                  190,   212,   236,   262,   290,   321,   355,   390,   429,   469, &
+                  513,   558,   605,   652,   698,   742,   780,   813,   841,   865, &
+                  885,   902,   916,   930,   944,   958,   972,   986,   995,  1000]
+  integer, dimension(:), pointer :: ccc_therm_lev, ccc_mom_lev
+
+  integer, parameter :: pres_nlevs = 27
+  integer, dimension(pres_nlevs), parameter :: pLevs = &
+               [   1 ,   2  ,   4  ,   5  ,   6  ,   10 ,   15 ,   20 ,  30 ,   &
+                  50 ,   70 ,  100 ,  150 ,  200 ,  250 ,  300 ,  400 ,  500,   &
+                 600 ,  700 ,  750 ,  800 ,  850 ,  900 ,  925 ,  950 , 1000]
   integer, parameter :: cosp_nlevs = 40
   integer, dimension(cosp_nlevs), parameter :: cosplevs = &
                [240  , 720  , 1200 , 1680 , 2160 , 2640 , 3120 , 3600 ,  &
@@ -77,7 +103,8 @@
  contains
 
   ! Extract and regrid all the fields for every file in Path_workdir_S/model/
- subroutine esmf_regrid_canamg(Path_workdir_S, start_date, imonth, total_days, out_file_format)
+ subroutine esmf_regrid_canamg(Path_workdir_S, start_date,  runStartDate, exp_Date, &
+                               imonth, total_days, out_file_format, modelLevel_I)
   use read_outcfg_vars, only: Outd_var_S, Outp_var_S, &
                               Outd_allvar_max, Outp_allvar_max, &
                               invariant_output_hour => hour_int
@@ -86,9 +113,12 @@
 
   character(len=*),  intent(in) :: Path_workdir_S
   character(len=10), intent(in) :: start_date
+  character(len=10), intent(in) :: runStartDate
+  character(len=10), intent(in) :: exp_Date
   integer,           intent(in) :: imonth
   integer,           intent(in) :: total_days
   character(len=3),  intent(in) :: out_file_format
+  integer,           intent(in) :: modelLevel_I
 
   ! Local parameters
   integer, parameter :: LONG_CHAR = 1024
@@ -112,7 +142,7 @@
   real, dimension(ni_g, nj_g) :: area_g, grid_mask_int_yan, grid_mask_int_yin
   character(len=4) :: nomvar, itc_S
   character(len=2) :: isub_s
-  character(len=LONG_CHAR) :: infile, nc_outdir, outputdir
+  character(len=LONG_CHAR) :: infile, nc_outdir, outputdir, file_prefix
 
   integer :: itc, iv, ncidx, wcount, rc, ii, jj
   integer :: nlevs, fkey
@@ -136,6 +166,8 @@
   integer, external :: fstinf, fstinl, fstlir, fstprm
   integer, external :: ezqkdef, ezdefset, ezget_nsubgrids, ezget_subgridids, &
                        ezsint, ezsetopt, ezsetval, gdll, gdrls, gdllfxy
+
+  pres_levels_L = (modelLevel_I > 0)
 
   select case (out_file_format)
      case ("ncf")
@@ -162,7 +194,21 @@
   call open_fstfile(fdin, nrec, infile, 'RND+OLD+R/O', 'RND')
 
   ! Model (Physics) grid parameters
-  call define_model_yygrid_parameters(fdin, irank, offset_hrs, regrid_type)
+  call define_model_yygrid_parameters(fdin, irank, offset_hrs, regrid_type, runStartDate, exp_Date)
+
+  ! The following segment is useful for the vertical level attributes for the ccc-formatted output
+  if (.not. pres_levels_L) then
+     if (nkM == 82) then ! for MAM runs with ilev=80
+        ccc_mom_lev   => ccc_mom80_lev
+        ccc_therm_lev => ccc_therm80_lev
+     else if (nkM == 51) then ! for non-MAM runs with ilev=49
+        ccc_mom_lev   => ccc_mom49_lev
+        ccc_therm_lev => ccc_therm49_lev
+     else
+        write(stdout, *) "ccc momentum/thermodynamic levels not properly defined for this model run"
+        stop
+     end if
+  end if
 
   hour_int = 1
   if (imonth < 1 .or. imonth > 12) then
@@ -178,33 +224,43 @@
   end if
 
   if (yinyang_grd_l) then
-     ! Setup the target global uniform 1x1 deg. (gaussian) grid
      ni_out = ni_g ; nj_out = nj_g
+  else
+     ni_out = nip ; nj_out = njp
+  end if
+
+  ! Estimate the lat/lon bounds coordinates for the output grid
+  !if (regrid_type(1:4) == "ESMF" .or. write_netcdf_output) then
+     allocate(x_bounds(ni_out+1,nj_out+1), y_bounds(ni_out+1,nj_out+1))
+     allocate(lon_bounds(ni_out+1,nj_out+1), lat_bounds(ni_out+1,nj_out+1))
+     ! Define boundary points (in units of grid cells)
+     do jj = 1, nj_out+1
+        do ii = 1, ni_out+1
+           x_bounds(ii, jj) = ii - 0.5
+           y_bounds(ii, jj) = jj - 0.5
+        end do
+     end do
+  !end if
+
+  if (yinyang_grd_l) then
+     ! Setup the target global uniform 1x1 deg. (gaussian) grid
      gdgauss = ezqkdef(ni_g, nj_g, 'A', 0, 0, 0, 0, 0)
      err = gdll(gdgauss, lat_g, lon_g)
      lat_out => lat_g
      lon_out => lon_g
 
+     ! Get lat/lon at the boundaries.
+     err = gdllfxy(gdgauss, lat_bounds, lon_bounds, x_bounds, y_bounds, (ni_out+1)*(nj_out+1))
      if (regrid_type(1:4) == "ESMF") then
         ! Estimate the grid cell area for the global uniform grid, for ESMF grid setup
-        gu1x1_shape = [ni_g, nj_g]
-        call calc_glb_uniform_grid_area(lon_g, lat_g, area_g, ni_g, nj_g)
+        grid_out_shape = [ni_g, nj_g]
 
-        allocate(x_bounds(ni_g+1,nj_g+1), y_bounds(ni_g+1,nj_g+1))
-        allocate(lon_bounds(ni_g+1,nj_g+1), lat_bounds(ni_g+1,nj_g+1))
-        ! Define boundary points (in units of grid cells)
-        do jj = 1, nj_g+1
-           do ii = 1, ni_g+1
-              x_bounds(ii, jj) = ii - 0.5
-              y_bounds(ii, jj) = jj - 0.5
-           end do
-        end do
-        ! Get lat/lon at the boundaries.
-        err = gdllfxy(gdgauss, lat_bounds, lon_bounds, x_bounds, y_bounds, (ni_g+1)*(nj_g+1))
+        call calc_glb_uniform_grid_area(lon_g, lat_g, area_g, ni_g, nj_g)
         call define_esmf_grid("1peri", "gu1x1 grid", esmf_gu1x1, ni_g, nj_g, lon_g, lat_g, area_g, &
                               lon_bounds, lat_bounds)
-        deallocate(x_bounds, y_bounds, lon_bounds, lat_bounds)
+
      else
+
         ! Set interpolation and extrapolation options for ezscint
         err = ezsetopt('INTERP_DEGREE', 'LINEAR')
         err = ezsetval('EXTRAP_VALUE', 0.0)
@@ -252,12 +308,14 @@
 
   else
      ! For LAM grids
-     ni_out = nip ; nj_out = njp
      allocate(lon_sub1(nip, njp), lat_sub1(nip, njp))
      err = gdll(gdgem, lat_sub1, lon_sub1)
      lat_out => lat_sub1
      lon_out => lon_sub1
+     ! Get lat/lon at the boundaries.
+     err = gdllfxy(gdgem, lat_bounds, lon_bounds, x_bounds, y_bounds, (ni_out+1)*(nj_out+1))
   end if
+  if (allocated(x_bounds)) deallocate(x_bounds, y_bounds)
 
   ! Setup the netCDF/ccc/FST output properties
   total_output_vars = Outp_allvar_max + Outd_allvar_max + num_invariant_flds
@@ -265,15 +323,11 @@
   nsteps = int((last_hr - start_hr) / hour_int) + 1
   if (write_netcdf_output) then
      outputdir = trim(Path_workdir_S) // "/output/ncdir/"// start_date
-     call ncf_alloc(total_output_vars, isub, outputdir, start_date, nsteps)
+     call ncf_alloc(total_output_vars, isub, outputdir, exp_Date, nsteps, pres_levels_L)
   else
      outputdir = trim(Path_workdir_S) // "/output/gsdir/"// start_date
      call ccc_alloc(total_output_vars, isub, outputdir)
   end if
-
-  maxlevs = nkM * 2
-  allocate(fld3D(nip, njp, maxlevs), stat=err)
-  allocate(ip1Indx(maxlevs), cccLevs(maxlevs))
 
   ! Model dynamical core grid dimensions nid and njd, using the surface pressure 'P0' data
   nomvar = "ME  "
@@ -281,22 +335,35 @@
 
   do_datetime = .true.
 
-  ! Read the needed model invariant fields from the step 0 model output
-  invariant_flds = ['DPTH', 'DZG ', 'PORG', 'FLND', 'FLKR', 'FLKU']
-  xoffset = 0 ; yoffset = 0
-  do iv = 1, num_invariant_flds
-     nomvar = invariant_flds(iv)
+  maxlevs = nkM * 2
+  allocate(fld3D(nip, njp, maxlevs), stat=err)
+  allocate(ip1Indx(maxlevs), cccLevs(maxlevs))
 
-     call read_field(nomvar, fld3D, ip1Indx, cccLevs, nlevs, fdin, nip, njp, &
-                     maxlevs, xoffset, yoffset, do_datetime, ntime)
-     call write_field(nomvar, fld3D, ip1Indx, cccLevs, maxlevs, nlevs, ntime, iv)
+  if (pres_levels_L) then
+     file_prefix = trim(Path_workdir_S) // "/input/pres/" // start_date // "_0000"
 
-     if (write_netcdf_output) then
-        call ncf_close(iv, ni_out, nj_out, lon_out, lat_out)
-     else
-        call ccc_close(iv)
-     end if
-  end do
+  else
+     file_prefix = trim(Path_workdir_S) // "/input/model/" // start_date // "_0000"
+
+     ! Read the needed model invariant fields from the step 0 model output
+     invariant_flds = ['DPTH', 'DZG ', 'PORG', 'FLND', 'FLKR', 'FLKU']
+     xoffset = 0 ; yoffset = 0
+     do iv = 1, num_invariant_flds
+        nomvar = invariant_flds(iv)
+
+        call read_field(nomvar, fld3D, ip1Indx, cccLevs, nlevs, fdin, nip, njp, &
+                        maxlevs, xoffset, yoffset, do_datetime, ntime)
+        call write_field(nomvar, fld3D, ip1Indx, cccLevs, maxlevs, nlevs, ntime, iv)
+
+        if (write_netcdf_output) then
+           call ncf_close(iv, ni_out, nj_out, pres_nlevs, lon_out, lat_out, &
+                          lon_bounds, lat_bounds, pLevs)
+        else
+           call ccc_close(iv)
+        end if
+     end do
+  end if
+  write(stdout, *) "file_prefix: ", trim(file_prefix)
 
   call close_fstfile(fdin)
 
@@ -311,7 +378,7 @@
   do itc = start_hr, last_hr, hour_int
      ! Open input and output files
      write(itc_S, "(i4.4)") itc
-     infile = trim(Path_workdir_S) // "/input/model/" // start_date // "_0000" // itc_S
+     infile = trim(file_prefix) // itc_S
      inquire(file=infile, exist=file_exists)
      if (.not. file_exists) cycle
 
@@ -374,7 +441,8 @@
 
   if (write_netcdf_output) then
      do iv = 1, total_output_vars
-        call ncf_close(iv, ni_out, nj_out, lon_out, lat_out)
+         call ncf_close(iv, ni_out, nj_out, pres_nlevs, lon_out, lat_out, lon_bounds, lat_bounds, &
+                        pLevs)
      end do
   else
      do iv = 1, ncidx
@@ -389,6 +457,7 @@
   else
      deallocate(lon_sub1, lat_sub1, stat=err)
   end if
+  deallocate(lon_bounds, lat_bounds)
   deallocate(fld3D, stat=err)
   deallocate(ip1Indx, cccLevs)
 
@@ -408,13 +477,16 @@
  end subroutine esmf_regrid_canamg
 
 !!============================================================================
- subroutine define_model_yygrid_parameters(fdin, irank, offset_hours, regrid_type)
+ subroutine define_model_yygrid_parameters(fdin, irank, offset_hours, &
+                                           regrid_type, runStart_S, exp_start_date)
    implicit none
 !
     integer,          intent(in)    :: fdin
     integer,          intent(in)    :: irank
     integer,          intent(out)   :: offset_hours
     character(len=6), intent(inout) :: regrid_type
+    character(len=10), intent(in)   :: runStart_S
+    character(len=10), intent(in)   :: exp_start_date
 !
     ! Local variables
     integer :: err, fkey, dateo, deet, npas, nbits, nx, ny, nk, ip1, ip2, ip3
@@ -437,11 +509,7 @@
     integer, external :: ezqkdef, ezget_nsubgrids, ezget_subgridids, gdll, gdllfxy
 !
     ! Model Staggerred 3D Vertical level attributes
-    fkey = fstinf(fdin, nx, ny, nk, -1, ' ', -1, -1, -1, ' ', '!!')
-    err = fstprm(fkey, dateo, deet, npas, nx, ny, nk, nbits, datyp, &
-                 ip1, ip2, ip3, typvar, nomvar, etiket, grtyp,      &
-                 ig1, ig2, ig3, ig4, swa, lng, dltf, ubc, ex1, ex2, ex3)
-    err = vgd_new(vgd, unit=fdin, format='fst', ip1=ip1, ip2=ip2)
+    err = vgd_new(vgd, unit=fdin, format='fst')
     if (err /= VGD_OK) then
        print*, 'regrid_canamg error: cannot access the coordinate descriptor'
        stop
@@ -466,13 +534,24 @@
 
     gdgem = ezqkdef(nip, njp, grtyp, ig1, ig2, ig3, ig4, fdin)
 
-    err = newdate(dateo, dat1, dat2, -3)
-    iyear = dat1 / 10000
-    dat1 = (iyear * 10000) + (1*100) + 1 ! Jan 1st of iyear
+!    err = newdate(dateo, dat1, dat2, -3)
+!    iyear = dat1 / 10000
+!    dat1 = (iyear * 10000) + (1*100) + 1 ! Jan 1st of iyear
+
+    read(runStart_S, fmt='(I8.8, I2.2)') dat1, dat2
+    dat2 = dat2 * 1000000
     err = newdate(cmcdate, dat1, dat2, 3)
     call difdatr(dateo, cmcdate, nhours)  ! Number of hours since Jan 1st of iyear
     offset_hours = nint(nhours)
     offset_steps = real(nhours) * 3600.0 / deet
+    write(stdout, *) 'Run start date: ', runStart_S, dat1, dat2, cmcdate, offset_hours
+
+    read(exp_start_date, fmt='(I8.8, I2.2)') dat1, dat2
+    dat2 = dat2 * 1000000
+    err = newdate(cmcdate, dat1, dat2, 3)
+    call difdatr(dateo, cmcdate, nhours)  ! Number of hours since Jan 1st of iyear
+    exp_offset_hrs = nint(nhours)
+    write(stdout, *) 'experiment start date: ', exp_start_date, dat1, dat2, cmcdate, exp_offset_hrs
 
     if (grtyp /= "U") then
        yinyang_grd_l = .false.
@@ -663,7 +742,7 @@
    end if
    if (nkeys < 1) return
 
-   if (trim(flabel) == 'WW') then
+   if (trim(flabel) == 'WW' .and. (.not. pres_levels_L)) then
       is_vwind = .true.
    else
       is_vwind = .false.
@@ -720,13 +799,13 @@
       end if
    end do
 
+   nhours = dble(npasx * deetx) / 3600.0d0
    if (write_cccma_output) then
       ntime = real(npasx) + offset_steps
    else
-      ntime = real(deetx) * (npasx + nint(offset_steps))
+      ntime = nint(nhours) + exp_offset_hrs !  real(deetx) * (npasx + nint(offset_steps))
    end if
    if (.not. calc_datetime) then
-      nhours = dble(npasx) * (dble(deetx) / 3600.0)
       call incdatr(idatev, dateox, nhours)
       err = newdate(idatev, datev, hhmmss00, -3)
 
@@ -829,6 +908,9 @@
    logical :: split_levels
    logical :: is_cosp_l
 
+   real, parameter :: tnams = 273.16
+   real, parameter :: knots2ms = 0.514444
+   real, parameter :: grav = 9.8
    integer, external :: ezdefset, ezsint
 
    if (nlevs < 1) return
@@ -874,6 +956,16 @@
       end do
    end if
 
+   ! Unit conversions
+   select case (flabel)
+      case ("TT")
+        fvar_g = fvar_g + tnams    ! converts from deg. C to K
+       case ("UU", "VV")
+        fvar_g = fvar_g * knots2ms ! converts from knots to m/s2
+       case ("GZ")
+        fvar_g = fvar_g * 10.0     ! converts from dam to meters
+   end select
+
    if (write_netcdf_output) then
       call ncf_def(flabel, ni_out, nj_out, nlevs, ncid)
       call ncf_write(fvar_g, ni_out, nj_out, nk_out, ntime, ncid)
@@ -890,6 +982,14 @@
          if (is_cosp_l .and. (nk_out == cosp_nlevs)) then
             levels_enc(1:nk_out) = cosplevs(1:nk_out)
          end if
+
+         ! Additionally unit conversion for ccc-format writes
+         if (flabel(1:2) == "GZ") then
+            fvar_g = fvar_g * grav     ! converts from meters to m2/s2
+         else if (flabel(1:2) == "P0") then
+            fvar_g = log(fvar_g)
+         end if
+
          call ccc_write(fvar_g, ni_out, nj_out, nk_out, flabel, levels_enc, ntime, ncid)
       !end if
    end if
@@ -915,62 +1015,75 @@
    if (F_nkeys == 1) return
 
    F_ip1_ind(:) = -1
-   if (is_mom) then
+   if (pres_levels_L) then
+      ip1_kind = 2
       do k = 1, F_nkeys
-         new_indx = findloc(ip1vM, value=F_ip1s(k), dim=1)
-         if (new_indx < 1 .or. F_ip1s(k) == ip1vM_diag) cycle
+         call convip_plus(F_ip1s(k), zp1, ip1_kind, -1, dummy_S, .false.)
+         nm = nint(zp1)
+         new_indx = findloc(pLevs, value=nm, dim=1)
          F_ip1_ind(k) = new_indx
-         F_clevs(new_indx) = ccc_mom_lev(new_indx)
+         F_clevs(new_indx) = pLevs(new_indx)
       end do
-   else if (is_thermo) then
-      do k = 1, F_nkeys
-         new_indx = findloc(ip1vT, value=F_ip1s(k), dim=1)
-         if (new_indx < 1 .or. F_ip1s(k) == ip1vT_diag) cycle
-         F_ip1_ind(k) = new_indx
-         F_clevs(new_indx) = ccc_therm_lev(new_indx)
-      end do
-   else if (is_vwind) then
-      do k = 1, F_nkeys
-         new_indx = findloc(ip1vW, value=F_ip1s(k), dim=1)
-         if (new_indx < 1 .or. F_ip1s(k) == ip1vT_diag) cycle
-         F_ip1_ind(k) = new_indx
-         F_clevs(new_indx) = ccc_therm_lev(new_indx)
-      end do
-   else if (is_GZ_diag) then
-      do k = 1, F_nkeys
-         nm = findloc(ip1vM, value=F_ip1s(k), dim=1)
-         if (nm < 1) cycle
-         new_indx = (nm * 2) - 1
-         F_ip1_ind(k) = new_indx
-         F_clevs(new_indx) = ccc_mom_lev(nm)
-      end do
-      do k = 1, F_nkeys
-         nm = findloc(ip1vT, value=F_ip1s(k), dim=1)
-         if (nm < 1) cycle
-         new_indx = nm * 2
-         F_ip1_ind(k) = new_indx
-         F_clevs(new_indx) = ccc_therm_lev(nm)
-      end do
+
    else
-      ip1_kind = 3
-      call convip_plus(F_ip1s(1), zp1, ip1_kind, -1, dummy_S, .false.)
-      if (ip1_kind /= 3) then
-         ! Matching level encodings, or any level type that is not KIND_ARBITRARY return
+
+      if (is_mom) then
          do k = 1, F_nkeys
-            F_ip1_ind(k) = k
-            F_clevs(k) = k
+            new_indx = findloc(ip1vM, value=F_ip1s(k), dim=1)
+            if (new_indx < 1 .or. F_ip1s(k) == ip1vM_diag) cycle
+            F_ip1_ind(k) = new_indx
+            F_clevs(new_indx) = ccc_mom_lev(new_indx)
+         end do
+      else if (is_thermo) then
+         do k = 1, F_nkeys
+            new_indx = findloc(ip1vT, value=F_ip1s(k), dim=1)
+            if (new_indx < 1 .or. F_ip1s(k) == ip1vT_diag) cycle
+            F_ip1_ind(k) = new_indx
+            F_clevs(new_indx) = ccc_therm_lev(new_indx)
+         end do
+      else if (is_vwind) then
+         do k = 1, F_nkeys
+            new_indx = findloc(ip1vW, value=F_ip1s(k), dim=1)
+            if (new_indx < 1 .or. F_ip1s(k) == ip1vT_diag) cycle
+            F_ip1_ind(k) = new_indx
+            F_clevs(new_indx) = ccc_therm_lev(new_indx)
+         end do
+      else if (is_GZ_diag) then
+         do k = 1, F_nkeys
+            nm = findloc(ip1vM, value=F_ip1s(k), dim=1)
+            if (nm < 1) cycle
+            new_indx = (nm * 2) - 1
+            F_ip1_ind(k) = new_indx
+            F_clevs(new_indx) = ccc_mom_lev(nm)
+         end do
+         do k = 1, F_nkeys
+            nm = findloc(ip1vT, value=F_ip1s(k), dim=1)
+            if (nm < 1) cycle
+            new_indx = nm * 2
+            F_ip1_ind(k) = new_indx
+            F_clevs(new_indx) = ccc_therm_lev(nm)
          end do
       else
-         ! Non-matching level encodings, recorder the keys
-         new_indx = nint(zp1)
-         F_ip1_ind(1) = new_indx
-         F_clevs(1) = 1
-         do k = 2, F_nkeys
-            call convip_plus(F_ip1s(k), zp1, ip1_kind, -1, dummy_S, .false.)
+         ip1_kind = 3
+         call convip_plus(F_ip1s(1), zp1, ip1_kind, -1, dummy_S, .false.)
+         if (ip1_kind /= 3) then
+            ! Matching level encodings, or any level type that is not KIND_ARBITRARY return
+            do k = 1, F_nkeys
+               F_ip1_ind(k) = k
+               F_clevs(k) = k
+            end do
+         else
+            ! Non-matching level encodings, recorder the keys
             new_indx = nint(zp1)
-            F_ip1_ind(k) = new_indx
-            F_clevs(k) = k
-         end do
+            F_ip1_ind(1) = new_indx
+            F_clevs(1) = 1
+            do k = 2, F_nkeys
+               call convip_plus(F_ip1s(k), zp1, ip1_kind, -1, dummy_S, .false.)
+               new_indx = nint(zp1)
+               F_ip1_ind(k) = new_indx
+               F_clevs(k) = k
+            end do
+         end if
       end if
    end if
 
@@ -1205,7 +1318,7 @@
    ! sum of the Goddard weights, remapped from the Yin and Yang grids.
    !
    ! Allocate tmp storage based on the shape on the correction data
-   allocate(tmp_correction(gu1x1_shape(1), gu1x1_shape(2)), stat=rc)
+   allocate(tmp_correction(grid_out_shape(1), grid_out_shape(2)), stat=rc)
 
    if (apply_goddard_correction) then
       ! Get the pointer to the correction data

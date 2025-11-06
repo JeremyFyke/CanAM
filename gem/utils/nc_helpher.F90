@@ -7,9 +7,13 @@
   integer, dimension(:), allocatable :: write_count
   real, dimension(:, :), allocatable, target :: time_array
 
-  integer :: lon_var_id, lat_var_id, time_var_id
+  integer :: lon_var_id, lat_var_id, time_var_id, lon_bnds_id, lat_bnds_id, plev_var_id
   character(len=19)   :: ncf_start_time
   character(len=1024) :: ncf_outdir
+  logical :: is_pressure_L
+  integer, parameter :: nbnds2 = 2
+  integer, parameter :: nbnds4 = 4
+  logical :: grid_def_2d = .false.
 
   contains
 
@@ -29,12 +33,13 @@
    return
   end subroutine nc_check
 
-  subroutine ncf_alloc(num_allvars, rank, outdir, start_time, nsteps)
+  subroutine ncf_alloc(num_allvars, rank, outdir, start_time, nsteps, pres_levels_L)
    implicit none
 
    integer, intent(in) :: num_allvars
    integer, intent(in) :: rank
    integer, intent(in) :: nsteps
+   logical, intent(in) :: pres_levels_L
    character(len=10),   intent(in) :: start_time  ! in YYYYMMDDHH
    character(len=1024), intent(in) :: outdir
 
@@ -57,6 +62,7 @@
    call system("rm -rf " // trim(ncf_outdir))
    call system("mkdir -p " // trim(ncf_outdir))
    !!
+   is_pressure_L = pres_levels_L
 
    return
   end subroutine ncf_alloc
@@ -71,7 +77,7 @@
 
    character(len=1024) :: filename
    integer :: fid, vid
-   integer :: xdim_id, ydim_id, zdim_id, tdim_id
+   integer :: xdim_id, ydim_id, zdim_id, tdim_id, nbdim_id
    integer, dimension(3) :: arr3d_dims
    integer, dimension(4) :: arr4d_dims
    logical :: file_exist
@@ -101,11 +107,38 @@
       end if
 
       ! Define the horizontal coordinate variables
-      call nc_check(nf90_def_var(fid, "lon", NF90_FLOAT, xdim_id, lon_var_id))
-      call nc_check(nf90_def_var(fid, "lat", NF90_FLOAT, ydim_id, lat_var_id))
+      if (grid_def_2d) then
+         call nc_check(nf90_def_dim(fid, "bnds", nbnds4, nbdim_id))
+         call nc_check(nf90_def_var(fid, "lon", NF90_FLOAT, [xdim_id, ydim_id], lon_var_id))
+         call nc_check(nf90_def_var(fid, "lat", NF90_FLOAT, [xdim_id, ydim_id], lat_var_id))
+         call nc_check(nf90_def_var(fid, "lon_bnds", NF90_FLOAT, [xdim_id, ydim_id, nbdim_id], &
+                                    lon_bnds_id))
+         call nc_check(nf90_def_var(fid, "lat_bnds", NF90_FLOAT, [xdim_id, ydim_id, nbdim_id], &
+                                    lat_bnds_id))
+      else
+         call nc_check(nf90_def_dim(fid, "bnds", nbnds2, nbdim_id))
+         call nc_check(nf90_def_var(fid, "lon", NF90_FLOAT, xdim_id, lon_var_id))
+         call nc_check(nf90_def_var(fid, "lat", NF90_FLOAT, ydim_id, lat_var_id))
+         call nc_check(nf90_def_var(fid, "lon_bnds", NF90_FLOAT, [xdim_id, nbdim_id], &
+                                    lon_bnds_id))
+         call nc_check(nf90_def_var(fid, "lat_bnds", NF90_FLOAT, [ydim_id, nbdim_id], &
+                                    lat_bnds_id))
+      end if
       ! Define the time coordinate variable
       call nc_check(nf90_def_var(fid, "time", NF90_FLOAT, tdim_id, time_var_id))
-      call nc_check(nf90_put_att(fid, time_var_id, "units", "seconds since " // ncf_start_time))
+      call nc_check(nf90_put_att(fid, time_var_id, "units", "hours since " // ncf_start_time))
+      call nc_check(nf90_put_att(fid, time_var_id, "calendar", "noleap"))
+
+      ! Link the bounds variables to the lat/lon variables ---
+      call nc_check(nf90_put_att(fid, lon_var_id, 'bounds', 'lon_bnds'))
+      call nc_check(nf90_put_att(fid, lat_var_id, 'bounds', 'lat_bnds'))
+
+      ! Set pressure level attributes (if applicable)
+      if (nlev > 1 .and. is_pressure_L) then
+         call nc_check(nf90_def_var(fid, "level", NF90_FLOAT, zdim_id, plev_var_id))
+         call nc_check(nf90_put_att(fid, plev_var_id, "units", "hPa"))
+         call nc_check(nf90_put_att(fid, plev_var_id, "long_name", "Pressure Levels"))
+      end if
 
       var_id(fidx) = vid
 
@@ -148,30 +181,64 @@
 !  end subroutine ncf_open
 
   ! Close the netCDF file
-  subroutine ncf_close(fidx, ni, nj, lon, lat)
+  subroutine ncf_close(fidx, ni, nj, num_plevs, lon, lat, lon_bnds, lat_bnds, plevs)
    implicit none
 
    integer, intent(in) :: ni, nj
+   integer, intent(in) :: num_plevs
    integer, intent(in) :: fidx
    real, dimension(ni, nj), intent(in) :: lat, lon
+   real, dimension(ni+1, nj+1), intent(in) :: lat_bnds, lon_bnds
+   integer, dimension(num_plevs), intent(in) :: plevs
 
    integer :: fid, wct
    real, dimension(ni) :: lon1d
    real, dimension(nj) :: lat1d
+   real, dimension(ni, nbnds2) :: lon_bnds1d
+   real, dimension(nj, nbnds2) :: lat_bnds1d
+   real, dimension(ni, nj, nbnds4) :: lon_bnds2d
+   real, dimension(ni, nj, nbnds4) :: lat_bnds2d
    real, pointer, dimension(:) :: times
 
    fid = file_id(fidx)
    if (fid < -990) return
 
    ! Write out the lat/lon values
-   lon1d(1:ni) = lon(1:ni, 1)
-   call nc_check(nf90_put_var(fid, lon_var_id, lon1d))
-   lat1d(1:nj) = lat(1, 1:nj)
-   call nc_check(nf90_put_var(fid, lat_var_id, lat1d))
+   if (grid_def_2d) then
+      call nc_check(nf90_put_var(fid, lon_var_id, lon))
+      call nc_check(nf90_put_var(fid, lat_var_id, lat))
+
+      lon_bnds2d(1:ni, 1:nj, 1) = lon_bnds(1:ni, 1:nj)
+      lon_bnds2d(1:ni, 1:nj, 2) = lon_bnds(2:ni+1, 1:nj)
+      lon_bnds2d(1:ni, 1:nj, 3) = lon_bnds(2:ni+1, 2:nj+1)
+      lon_bnds2d(1:ni, 1:nj, 4) = lon_bnds(1:ni, 2:nj+1)
+      lat_bnds2d(1:ni, 1:nj, 1) = lat_bnds(1:ni, 1:nj)
+      lat_bnds2d(1:ni, 1:nj, 2) = lat_bnds(2:ni+1, 1:nj)
+      lat_bnds2d(1:ni, 1:nj, 3) = lat_bnds(2:ni+1, 2:nj+1)
+      lat_bnds2d(1:ni, 1:nj, 4) = lat_bnds(1:ni, 2:nj+1)
+      call nc_check(nf90_put_var(fid, lon_bnds_id, lon_bnds2d))
+      call nc_check(nf90_put_var(fid, lat_bnds_id, lat_bnds2d))
+   else
+      lon1d(1:ni) = lon(1:ni, 1)
+      call nc_check(nf90_put_var(fid, lon_var_id, lon1d))
+      lat1d(1:nj) = lat(1, 1:nj)
+      call nc_check(nf90_put_var(fid, lat_var_id, lat1d))
+
+      lon_bnds1d(1:ni, 1) = lon_bnds(1:ni, 1)
+      lon_bnds1d(1:ni, 2) = lon_bnds(2:ni+1, 1)
+      call nc_check(nf90_put_var(fid, lon_bnds_id, lon_bnds1d))
+      lat_bnds1d(1:nj, 1) = lat_bnds(1, 1:nj)
+      lat_bnds1d(1:nj, 2) = lat_bnds(1, 2:nj+1)
+      call nc_check(nf90_put_var(fid, lat_bnds_id, lat_bnds1d))
+   end if
 
    wct = write_count(fidx)
    times(1:wct) => time_array(fidx, 1:wct)
    call nc_check(nf90_put_var(fid, time_var_id, times))
+
+   if (is_pressure_L) then
+      call nc_check(nf90_put_var(fid, plev_var_id, plevs))
+   end if
 
    call nc_check(nf90_close(fid))
 

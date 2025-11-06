@@ -15,6 +15,7 @@ is_defined $job_start_month     || { >&2 echo "job_start_month must be defined!"
 is_defined $job_stop_date       || { >&2 echo "job_stop_date must be defined!"; exit 1; }
 is_defined $job_stop_year       || { >&2 echo "job_stop_year must be defined!"; exit 1; }
 is_defined $job_stop_month      || { >&2 echo "job_stop_month must be defined!"; exit 1; }
+is_defined $run_start_date      || { >&2 echo "run_start_date must be defined!"; exit 1; }
 is_defined $POSTPROC_CHUNK_SIZE || { >&2 echo "POSTPROC_CHUNK_SIZE must be defined!"; exit 1; }
 is_defined $months              || { >&2 echo "months (model chunk size) must be defined!"; exit 1; }
 is_defined $uxxx                || { >&2 echo "uxxx (model file prefix) must be defined!"; exit 1; }
@@ -153,8 +154,14 @@ numcpus=${OMP_NUM_THREADS:-1}
 output_type="ccc"
 conv_exec=${EXEC_STORAGE_DIR}/canam_fst2nc
 
+exp_yyyymmdd=$(echo $run_start_date | sed "s/-//g" | cut -c1-8)
+exp_hh=$(printf "%02d" ${run_start_hour:-00})
+exp_start_date=${exp_yyyymmdd}${exp_hh}
+job_yyyymmdd=$(echo $job_start_date | sed "s/-//g" | cut -c1-8)
+job_hh=$(printf "%02d" ${job_start_hour:-00})
+job_yyyymmddhh=${job_yyyymmdd}${job_hh}
+
 num_model_chunks_per_post_proc=$(( POSTPROC_CHUNK_SIZE / months ))
-first_chunk="yes"
 for n in $(seq ${num_model_chunks_per_post_proc}); do
     cd $workdir
 
@@ -196,7 +203,7 @@ for n in $(seq ${num_model_chunks_per_post_proc}); do
     fi
 
     mkdir -p $workdir/input $workdir/output
-    rm -rf $workdir/input/model ; mv gem_output $workdir/input/model
+    rm -rf $workdir/input/model ; ln -sf ${PWD}/gem_output/model $workdir/input/model
     mv output_settings $workdir/input/
     gem_date_string=$( echo $chunk_start_date | sed "s/-//g" )
     ### Run the ESMF-based regrid program monthly
@@ -204,7 +211,7 @@ for n in $(seq ${num_model_chunks_per_post_proc}); do
 
       mo=$(printf "%02d" ${mm})
       touch error_status_$mo
-      (${conv_exec} $workdir ${output_type} ${gem_date_string}00 $mo 0 > ${workdir}/monthly_regrid_${mo}_job.log 2>&1) &
+      (${conv_exec} $workdir ${output_type} ${gem_date_string}00 ${job_yyyymmddhh} ${exp_start_date} $mo 0 0 > ${workdir}/monthly_regrid_${mo}_job.log 2>&1) &
       sleep 3
     done
     wait
@@ -224,9 +231,9 @@ for n in $(seq ${num_model_chunks_per_post_proc}); do
     for mm in $(seq ${chunk_start_month} ${chunk_stop_month}); do
         mo=$(printf "%02d" ${mm})
         (split_ccc_field $mo > monthly_ccc_field_split_${mo}.log 2>&1) &
+        pids[${mm}]=$!
         sleep 3
     done
-    wait
 
     # Wait for each pid explicitly and check their exit status, and
     # Save the monthly CCCma output to the run database.
@@ -248,12 +255,11 @@ for n in $(seq ${num_model_chunks_per_post_proc}); do
         echo "Failures detected!"
         for mm in ${failures}; do
             echo "===================== Output from conversion for month $mm ============================"
-            cat ${workdir}/monthly_ccc_field_split_$(printf "%02d" ${mm})_job.log
+            cat ${workdir}/monthly_ccc_field_split_$(printf "%02d" ${mm}).log
             echo ""
         done
         exit 1
     fi
     set -x
 
-    first_chunk="no"
 done

@@ -63,7 +63,14 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
   use phys_parm_defs, only : ap_vrtdftke_c0, &       ! Proportionality factor to relate surface Reynolds 
                                                      ! stresses to surface-layer TKE 
                              ap_vrtdftke_an2min, &   ! 
-                             ap_vrtdftke_tkefmin     ! Minimal TKE value for thresholds
+                             ap_vrtdftke_tkefmin, &  ! Minimal TKE value for thresholds
+                             ap_vrtdf_rkxmin, &      ! background vertical diffusivity of tracers \f$[m s^{-2}]\f$
+                             ap_vrtdf_rkmn, &        ! background vertical diffusivity of momentum \f$[m s^{-2}]\f$
+                             ap_vrtdf_rkhmin, &      ! background vertical diffusivity of temperature \f$[m s^{-2}]\f$
+                             ap_vrtdf_rkqmin         ! background vertical diffusivity of moisture \f$[m s^{-2}]\f$
+                  
+
+  use agcm_types_mod,   only: phys_options
   use phys_functions, only: esw, esi
 
   implicit none
@@ -1357,10 +1364,21 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
     !
     !     * set a lower bound to rk.
     !
-    rkmn=0.1
-    rkhmn=0.1
-    rkqmn=0.1
-    !
+    if ( trim(phys_options%scheme_min_background_vrtdf) == "equal" ) then
+      rkmn = ap_vrtdf_rkmn
+      rkhmn = ap_vrtdf_rkmn
+      rkqmn = ap_vrtdf_rkmn
+      rkxmin(:) = ap_vrtdf_rkmn
+    else if ( trim(phys_options%scheme_min_background_vrtdf) == "variable" ) then
+      rkmn=ap_vrtdf_rkmn
+      rkhmn=ap_vrtdf_rkhmin
+      rkqmn=ap_vrtdf_rkqmin
+      rkxmin(:)=ap_vrtdf_rkxmin
+    else
+      call xit('An undefined scheme for the minmal background diffusion has been declared', -1)
+    end if
+    
+!
     do i=il1,il2
       rkm(i,1)=rkmn
       rkh(i,1)=rkhmn
@@ -1456,10 +1474,10 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
     !
     !     * SET A LOWER BOUND TO RK'S.
     !
-    rkmn=0.1
-    rkhmn=0.1
-    rkqmn=0.1
-    rkxmin(:)=0.1
+    !rkmn=0.1
+    !rkhmn=0.1
+    !rkqmn=0.1
+    !rkxmin(:)=0.1
     !
     do l=1,ilev
       do i=il1,il2

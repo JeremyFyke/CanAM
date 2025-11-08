@@ -21,8 +21,9 @@ else
   srf_aux_fields="'WETS'"
   source $CANAM_SRC_ROOT/scripts/imsi/gem_lndcvr_prep.sh
 fi
-editfst -s srf_aux_inputs -d analysis.fst -i << EOF
+editfst -s srf_aux_inputs -d analysis.fst -m errors -i << EOF
  desire(-1,[${srf_aux_fields}])
+ desire(-1,['^^','>>','^>'])
  end
 EOF
 
@@ -45,7 +46,7 @@ fi
 # NOTE: the forcings prep script above adds fields to analysis.fst when agcm_init==1
 #       to support a physics cold start
 #
-editfst -s ipemi_inputs -d analysis.fst -i << EOF
+editfst -s ipemi_inputs -d analysis.fst -m errors -i << EOF
  desire(-1,['SPOT','ST01','ST02','ST03','ST04','ST06'])
  desire(-1,['ST13','ST14','ST15','ST16','ST17'])
  desire(-1,['ESCV','EHCV','ESEV','EHEV'])
@@ -56,7 +57,7 @@ EOF
 if [ "${phys_from_rest}" == ".true." ] ; then
    # These are only needed for initializing the model, they are subsequently
    # taken from the Physics restart
-   editfst -s srf_analysis_inputs -d analysis.fst -i 0
+   editfst -s srf_analysis_inputs -d analysis.fst -m errors -i 0
 fi
 
 # prep the climatology file
@@ -68,7 +69,7 @@ source $CANAM_SRC_ROOT/scripts/imsi/gem_prep_clim_forcings.sh
 
 #Add lightning climatologies from the auxilliary surface forcing file
 if [ "${agcm_classic}" == ".false." ] ; then
-  editfst -s srf_aux_inputs -d canam_gem_climato.fst -i << EOF
+  editfst -s srf_aux_inputs -d canam_gem_climato.fst -m errors -i << EOF
  desire(-1,['LGT1'])
  desire(-1,['^^','>>','^>'])
  end

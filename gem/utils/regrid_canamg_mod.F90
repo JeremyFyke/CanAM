@@ -10,7 +10,7 @@
 
   implicit none
   private
-  public :: esmf_regrid_canamg
+  public :: esmf_regrid_canamg, ni_g, nj_g
 
   ! Common Physics grid attributes/values
   integer :: nip, njp, ip1_surf, njpo2
@@ -32,8 +32,8 @@
   real :: offset_steps
 
   ! Target global uniform Gaussian grid (for Yin-Yan grid)
-  integer, parameter :: ni_g = 360, nj_g = 180
-  real, dimension(ni_g, nj_g) :: grid_mask_corr_r4
+  integer :: ni_g = 360, nj_g = 180
+  real, dimension(:,:), allocatable :: grid_mask_corr_r4
 
   ! Output grid sizes
   integer :: ni_out, nj_out
@@ -48,9 +48,9 @@
   logical :: yinyang_grd_l, pres_levels_L
 
   ! Common ESMF grid and field definitions used for the ESMF regridding procedure
-  type(ESMF_grid) :: esmf_yygrid1, esmf_yygrid2, esmf_gu1x1   ! ESMF grid object
-  type(ESMF_field) :: fld_fyin, fld_fyan, fld_fgu1x1
-  type(ESMF_routeHandle) :: erh_yin_to_gu1x1, erh_yan_to_gu1x1
+  type(ESMF_grid) :: esmf_yygrid1, esmf_yygrid2, esmf_gu   ! ESMF grid object
+  type(ESMF_field) :: fld_fyin, fld_fyan, fld_fgu
+  type(ESMF_routeHandle) :: erh_yin_to_gu, erh_yan_to_gu
   integer, dimension(2) :: grid_out_shape
 
   ! Only for use when "write_cccma_output=.true." setting
@@ -104,7 +104,7 @@
 
   ! Extract and regrid all the fields for every file in Path_workdir_S/model/
  subroutine esmf_regrid_canamg(Path_workdir_S, start_date,  runStartDate, exp_Date, &
-                               imonth, total_days, out_file_format, modelLevel_I)
+                               imonth, total_days, out_file_format, level_type)
   use read_outcfg_vars, only: Outd_var_S, Outp_var_S, &
                               Outd_allvar_max, Outp_allvar_max, &
                               invariant_output_hour => hour_int
@@ -118,7 +118,7 @@
   integer,           intent(in) :: imonth
   integer,           intent(in) :: total_days
   character(len=3),  intent(in) :: out_file_format
-  integer,           intent(in) :: modelLevel_I
+  character(len=5),  intent(in) :: level_type
 
   ! Local parameters
   integer, parameter :: LONG_CHAR = 1024
@@ -167,7 +167,7 @@
   integer, external :: ezqkdef, ezdefset, ezget_nsubgrids, ezget_subgridids, &
                        ezsint, ezsetopt, ezsetval, gdll, gdrls, gdllfxy
 
-  pres_levels_L = (modelLevel_I > 0)
+  pres_levels_L = (level_type(1:4) == "pres")
 
   select case (out_file_format)
      case ("ncf")
@@ -243,7 +243,7 @@
   !end if
 
   if (yinyang_grd_l) then
-     ! Setup the target global uniform 1x1 deg. (gaussian) grid
+     ! Setup the target GU - global uniform (gaussian) grid
      gdgauss = ezqkdef(ni_g, nj_g, 'A', 0, 0, 0, 0, 0)
      err = gdll(gdgauss, lat_g, lon_g)
      lat_out => lat_g
@@ -256,7 +256,7 @@
         grid_out_shape = [ni_g, nj_g]
 
         call calc_glb_uniform_grid_area(lon_g, lat_g, area_g, ni_g, nj_g)
-        call define_esmf_grid("1peri", "gu1x1 grid", esmf_gu1x1, ni_g, nj_g, lon_g, lat_g, area_g, &
+        call define_esmf_grid("1peri", "gu grid", esmf_gu, ni_g, nj_g, lon_g, lat_g, area_g, &
                               lon_bounds, lat_bounds)
 
      else
@@ -294,6 +294,7 @@
         allocate(grid_mask_corr(ni_g, nj_g), stat=err)
         call yyg_esmf_fields_definition(grid_mask_sub, goddard_weighting_corr)
      else
+        allocate(grid_mask_corr_r4(ni_g, nj_g))
         if (goddard_weighting_corr) then
            err = ezdefset(gdgauss, subgridids(1))
            err = ezsint(grid_mask_int_yin, grid_mask_sub)
@@ -321,11 +322,12 @@
   total_output_vars = Outp_allvar_max + Outd_allvar_max + num_invariant_flds
   write(stdout, *) 'total number of vars: ', total_output_vars
   nsteps = int((last_hr - start_hr) / hour_int) + 1
+  outputdir = trim(Path_workdir_S) // "/output/" // trim(level_type)
   if (write_netcdf_output) then
-     outputdir = trim(Path_workdir_S) // "/output/ncdir/"// start_date
+     outputdir = trim(outputdir) // "/ncdir/"// start_date
      call ncf_alloc(total_output_vars, isub, outputdir, exp_Date, nsteps, pres_levels_L)
   else
-     outputdir = trim(Path_workdir_S) // "/output/gsdir/"// start_date
+     outputdir = trim(outputdir) // "/gsdir/"// start_date
      call ccc_alloc(total_output_vars, isub, outputdir)
   end if
 
@@ -368,7 +370,7 @@
   call close_fstfile(fdin)
 
   ! Main body of the program that loop through all the specified model output files
-  ! to perform the regridding of all output fields from YYG to global 1x1 deg uniform grid
+  ! to perform the regridding of all output fields from YYG to global uniform grid
   phy_wind_flds = ['SU  ', 'SV  ', 'UFS ', 'VFS ', 'OUFS', 'OVFS', &
                    'UFSI', 'VFSI', 'UFSO', 'VFSO', 'UFII', 'VFII', &
                    'SUL ', 'SVL ', 'UAI ', 'VAI ', '3H22', '3H23']
@@ -463,6 +465,8 @@
 
   if (regrid_type(1:4) == "ESMF") then
      call ESMF_Finalize(endflag=ESMF_END_KEEPMPI, rc=rc)
+  else if (yinyang_grd_l) then
+     deallocate(grid_mask_corr_r4)
   end if
 
   !  Release ezscint grid
@@ -471,7 +475,7 @@
 
   ! Remove the error status file to signifiy that the prgram successfully ran till completion
   write(isub_s, "(i2.2)") isub
-  call system("rm -f error_status_" // isub_s)
+  call system("rm -f error_status_" // trim(level_type) // "_" // isub_s)
 
   return
  end subroutine esmf_regrid_canamg
@@ -1251,7 +1255,7 @@
 
    type(ESMF_field) :: fld_gweights_yin, fld_gweights_yan, fld_correction
    type(ESMF_field) :: fld_srcfrc_yin, fld_srcfrc_yan
-   type(ESMF_field) :: fgu1x1_yan, fgu1x1_yin, fld_dstfrc_yin, fld_dstfrc_yan
+   type(ESMF_field) :: fgu_yan, fgu_yin, fld_dstfrc_yin, fld_dstfrc_yan
 
    real(ESMF_KIND_R8), dimension(:, :), allocatable :: tmp_correction
   ! Common pointer and array used for Goddard weighting correction
@@ -1268,45 +1272,45 @@
    call define_esmf_field(esmf_yygrid2, field=fld_fyan)
    call define_esmf_field(esmf_yygrid2, field=fld_srcfrc_yan)
 
-   ! Yin field on GU_1x1 grid
-   call define_esmf_field(esmf_gu1x1, field=fgu1x1_yin)
-   call define_esmf_field(esmf_gu1x1, field=fld_dstfrc_yin)
+   ! Yin field on global uniform (GU) grid
+   call define_esmf_field(esmf_gu, field=fgu_yin)
+   call define_esmf_field(esmf_gu, field=fld_dstfrc_yin)
 
-   ! Yan field on GU_1x1 grid
-   call define_esmf_field(esmf_gu1x1, field=fgu1x1_yan)
-   call define_esmf_field(esmf_gu1x1, field=fld_dstfrc_yan)
+   ! Yan field on GU grid
+   call define_esmf_field(esmf_gu, field=fgu_yan)
+   call define_esmf_field(esmf_gu, field=fld_dstfrc_yan)
 
    ! Global field
    ! Goddard weight correction
-   call define_esmf_field(esmf_gu1x1, field=fld_correction)
+   call define_esmf_field(esmf_gu, field=fld_correction)
    ! summed Yin+Yan
-   call define_esmf_field(esmf_gu1x1, field=fld_fgu1x1)
+   call define_esmf_field(esmf_gu, field=fld_fgu)
 
    ! Setup routehandles
-   ! Yin to GU_1x1
+   ! Yin to GU
    call ESMF_FieldRegridStore(srcField=fld_fyin, &
-                              dstField=fgu1x1_yin, &
+                              dstField=fgu_yin, &
                              ! dstMaskValues=(/0/), &
                              ! srcMaskValues=(/1/), &
                               regridmethod=ESMF_REGRIDMETHOD_CONSERVE, &
                               normType=ESMF_NORMTYPE_FRACAREA, &
                               unmappedaction=ESMF_UNMAPPEDACTION_IGNORE, &
-                              routeHandle=erh_yin_to_gu1x1,  &
+                              routeHandle=erh_yin_to_gu,   &
                               srcfracfield=fld_srcfrc_yin, &
                               dstfracfield=fld_dstfrc_yin, &
                               rc=rc)
 
    if (rc /= ESMF_SUCCESS) call ESMF_Finalize(endflag=ESMF_END_ABORT)
 
-   ! Yan to GU_1x1
+   ! Yan to GU
    call ESMF_FieldRegridStore(srcField=fld_fyan, &
-                              dstField=fgu1x1_yan, &
+                              dstField=fgu_yan,  &
                             !   srcMaskValues=(/1/), &
                             !   dstMaskValues=(/0/), &
                               regridmethod=ESMF_REGRIDMETHOD_CONSERVE, &
                               normType=ESMF_NORMTYPE_FRACAREA, &
                               unmappedaction=ESMF_UNMAPPEDACTION_IGNORE, &
-                              routeHandle=erh_yan_to_gu1x1, &
+                              routeHandle=erh_yan_to_gu,   &
                               srcfracfield=fld_srcfrc_yan, &
                               dstfracfield=fld_dstfrc_yan, &
                               rc=rc)
@@ -1327,7 +1331,7 @@
 
       ! Do the Yin regrid
       call ESMF_FieldRegrid(fld_gweights_yin, fld_correction, &
-                            routeHandle=erh_yin_to_gu1x1, zeroregion=ESMF_REGION_TOTAL,rc=rc)
+                            routeHandle=erh_yin_to_gu, zeroregion=ESMF_REGION_TOTAL,rc=rc)
       if (rc /= ESMF_SUCCESS) call ESMF_Finalize(endflag=ESMF_END_ABORT)
       call ESMF_FieldGet(field=fld_correction, farrayPtr=ptr_correction, rc=rc)
       if (rc /= ESMF_SUCCESS) call ESMF_Finalize(endflag=ESMF_END_ABORT)
@@ -1335,7 +1339,7 @@
 
       ! Do the Yan regrid
       call ESMF_FieldRegrid(fld_gweights_yan, fld_correction, &
-                            routeHandle=erh_yan_to_gu1x1, zeroregion=ESMF_REGION_TOTAL,rc=rc)
+                            routeHandle=erh_yan_to_gu, zeroregion=ESMF_REGION_TOTAL,rc=rc)
       if (rc /= ESMF_SUCCESS) call ESMF_Finalize(endflag=ESMF_END_ABORT)
       call ESMF_FieldGet(field=fld_correction, farrayPtr=ptr_correction, rc=rc)
       if (rc /= ESMF_SUCCESS) call ESMF_Finalize(endflag=ESMF_END_ABORT)
@@ -1377,18 +1381,18 @@
    ptr_esmf_var_yan(:,:) = real(inarray_yan(:,:), kind=ESMF_KIND_R8)
 
    ! Remap Yin to global and capture result
-   call ESMF_FieldRegrid(fld_fyin, fld_fgu1x1, &
-                         routeHandle=erh_yin_to_gu1x1, zeroregion=ESMF_REGION_TOTAL,rc=rc)
+   call ESMF_FieldRegrid(fld_fyin, fld_fgu, &
+                         routeHandle=erh_yin_to_gu, zeroregion=ESMF_REGION_TOTAL,rc=rc)
    if (rc /= ESMF_SUCCESS) call ESMF_Finalize(endflag=ESMF_END_ABORT)
-   call ESMF_FieldGet(field=fld_fgu1x1, farrayPtr=ptr_outfield, rc=rc)
+   call ESMF_FieldGet(field=fld_fgu, farrayPtr=ptr_outfield, rc=rc)
    if (rc /= ESMF_SUCCESS) call ESMF_Finalize(endflag=ESMF_END_ABORT)
    tmp_outfield(:,:) = ptr_outfield(:,:)   ! Store this result, as the pointer will get overwritten below.
 
    ! Remap Yan to global
-   call ESMF_FieldRegrid(fld_fyan, fld_fgu1x1, &
-                         routeHandle=erh_yan_to_gu1x1, zeroregion=ESMF_REGION_TOTAL,rc=rc)
+   call ESMF_FieldRegrid(fld_fyan, fld_fgu, &
+                         routeHandle=erh_yan_to_gu, zeroregion=ESMF_REGION_TOTAL,rc=rc)
    if (rc /= ESMF_SUCCESS) call ESMF_Finalize(endflag=ESMF_END_ABORT)
-   call ESMF_FieldGet(field=fld_fgu1x1, farrayPtr=ptr_outfield, rc=rc)
+   call ESMF_FieldGet(field=fld_fgu, farrayPtr=ptr_outfield, rc=rc)
    if (rc /= ESMF_SUCCESS) call ESMF_Finalize(endflag=ESMF_END_ABORT)
 
    ! Sum the result from both regrids, and apply the correction

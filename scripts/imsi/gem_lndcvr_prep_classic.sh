@@ -33,8 +33,8 @@ if [[ $run_start_year == $inner_loop_start_YYYY ]]; then
  stdcopi(-1)
 EOF
 
-    editfst -s landcover_inputs -d lndcvr_file.fst -i ./dir_frac
-    editfst -s landcover_inputs -d lndcvr_file.fst -i  << EOF
+    editfst -s landcover_inputs -d lndcvr_file.fst -m errors -i ./dir_frac
+    editfst -s landcover_inputs -d lndcvr_file.fst -m errors -i  << EOF
  desire(-1,['^^','>>','^>'])
  end
 EOF
@@ -48,22 +48,22 @@ if (( repeated_cycle == 0 )); then
  stdcopi(-1)
 EOF2
 
-  editfst -s landcover_inputs_next_year -d lndcvr_file.fst -i ./dir_frac2
-  editfst -s landcover_inputs_next_year -d lndcvr_file.fst -i  << EOF
+  editfst -s landcover_inputs_next_year -d lndcvr_file.fst -m errors -i ./dir_frac2
+  editfst -s landcover_inputs_next_year -d lndcvr_file.fst -m errors -i  << EOF
  desire(-1,['^^','>>','^>'])
  end
 EOF
 fi
 
 # Population density forcing
-editfst -s population_density_inputs -d lndcvr_file.fst -i 0
+editfst -s population_density_inputs -d lndcvr_file.fst -m errors -i 0
 
 if [[ "$Ncycle_on" == ".true." ]]; then
     # Nitrogen deposition forcing
-    editfst -s n_deposition_inputs -d lndcvr_file.fst -i 0
+    editfst -s n_deposition_inputs -d lndcvr_file.fst -m errors -i 0
 
     # Nitrogen fertilizer forcing
-    editfst -s n_fertilizer_inputs -d lndcvr_file.fst -i 0
+    editfst -s n_fertilizer_inputs -d lndcvr_file.fst -m errors -i 0
 fi
 
 #--------------------

@@ -59,11 +59,11 @@ for clims in oxi_clim ipemi_clim ; do
  stdcopi(-1)
  end
 EOF
-      editfst -s ${input_file} -d canam_gem_clim_forcings.fst -i ./dir_climatos
+      editfst -s ${input_file} -d canam_gem_clim_forcings.fst -m errors -i ./dir_climatos
 
    done
 
-   editfst -s ${input_file} -d canam_gem_clim_forcings.fst -i << EOF
+   editfst -s ${input_file} -d canam_gem_clim_forcings.fst -m errors -i << EOF
  desire(-1,['^^','>>','^>'])
  end
 EOF

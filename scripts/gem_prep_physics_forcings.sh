@@ -26,8 +26,9 @@ else
   srf_aux_fields="'WETS'"
   source $CANAM_SRC_ROOT/scripts/gem_lndcvr_prep.sh
 fi
-editfst -s ${CANAM_GEM_SRF_AUX_FILE} -d analysis.fst -i << EOF
+editfst -s ${CANAM_GEM_SRF_AUX_FILE} -d analysis.fst -m errors -i << EOF
  desire(-1,[${srf_aux_fields}])
+ desire(-1,['^^','>>','^>'])
  end
 EOF
 
@@ -65,7 +66,7 @@ EOF
 if [ "${phys_from_rest}" == ".true." ] ; then
    # These are only needed for initializing the model, they are subsequently
    # taken from the Physics restart
-   editfst -s ${CANAM_GEM_SRF_ANALYSIS_FILE} -d analysis.fst -i 0
+   editfst -s ${CANAM_GEM_SRF_ANALYSIS_FILE} -d analysis.fst -m errors -i 0
 fi
 
 # prep the climatology file
@@ -77,7 +78,7 @@ source $CANAM_SRC_ROOT/scripts/gem_prep_clim_forcings.sh
 
 #Add lightning climatologies from the auxilliary surface forcing file
 if [ "${agcm_classic}" == ".false." ] ; then
-  editfst -s ${CANAM_GEM_SRF_AUX_FILE} -d canam_gem_climato.fst -i << EOF
+  editfst -s ${CANAM_GEM_SRF_AUX_FILE} -d canam_gem_climato.fst -m errors -i << EOF
  desire(-1,['LGT1'])
  desire(-1,['^^','>>','^>'])
  end

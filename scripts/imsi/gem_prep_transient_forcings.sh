@@ -113,25 +113,25 @@ for transients in su_emis bc_emis oc_emis co2_emis oz_conc vtau ${amip_bc} ; do
             continue
          fi
          oucmcdate=$(r.date ${modeldatetime[$dt]})
-         pgsm -iment canam_gem_forcings.fst -ozsrt ${input_file} -i <<EOF
+         pgsm -iment canam_gem_forcings.fst -ozsrt ${input_file} -m errors -i <<EOF
   SORTIE(STD, 4000, R)
   LIREE('SAIP', ' ', ${oucmcdate}, -1, -1, -1, ' ')
   PFOIS(0.0, 0.0, 1.0)
   ECRITS('ECOL', -32, -1, -1, -1, -1, -1, -1, -1, non)
 EOF
       done
-      editfst -s ${input_file} -d canam_gem_forcings.fst -i 0
+      editfst -s ${input_file} -d canam_gem_forcings.fst -m errors -i 0
       rm -f ${input_file}
 
       if [ -e tmp_emis_anal ] ; then
          oucmcdate=$(r.date ${modeldatetime0})
-         pgsm -iment tmp_emis_anal -ozsrt ${input_file} -i <<EOF
+         pgsm -iment tmp_emis_anal -ozsrt ${input_file} -m errors -i <<EOF
  SORTIE(STD, 4000, R)
  LIREE('SAIP', ' ', ${oucmcdate}, -1, -1, -1, ' ')
  PFOIS(0.0, 0.0, 1.0)
  ECRITS('ECOL', -32, -1, -1, -1, -1, -1, -1, -1, non)
 EOF
-         editfst -s ${input_file} -d tmp_emis_anal -i 0
+         editfst -s ${input_file} -d tmp_emis_anal -m errors -i 0
          rm -f ${input_file}
       fi
 
@@ -185,7 +185,7 @@ EOF
 EOF
       fi
 
-      editfst -s ${input_file} -d canam_gem_forcings.fst -i ./dir_transients
+      editfst -s ${input_file} -d canam_gem_forcings.fst -m errors -i ./dir_transients
 
    done
 
@@ -207,22 +207,22 @@ EOF
  zap(-1,-1,-1,${oucmcdate},-1,-1,-1)
  stdcopi(-1)
 EOF
-      editfst -s ${input_file} -d tmp_emis_anal -i ./dir_transients
+      editfst -s ${input_file} -d tmp_emis_anal -m errors -i ./dir_transients
    fi
 
 done #transients_loop
 rm -f ./dir_transients
-
+ -m errors
 #For RCM, simply add all the GT,SIC,SICN from the input file, assuming the right datetime stamps.
 if [[ "${model_config}" == "RCM" ]] ; then
-    editfst -s amip_bc_inputs -d canam_gem_forcings.fst -i << EOF
+    editfst -s amip_bc_inputs -d canam_gem_forcings.fst -m errors -i << EOF
  desire(-1,['GT','SIC','SICN'])
  end
 EOF
 fi
 
 # Grab grid information from latest used transient file (?? - get deji's review)
-editfst -s ${input_file} -d canam_gem_forcings.fst -i << EOF
+editfst -s ${input_file} -d canam_gem_forcings.fst -m errors -i << EOF
  desire(-1,['^^','>>','^>'])
  end
 EOF
@@ -230,7 +230,7 @@ EOF
 # Finally merge the file containing the transients forcings with the AMIP forcing data
 # if [[ "$model_config" = "AMIP" ]] || [[ "$model_config" == "RCM" ]] ; then
 if [[ "$cpl_bc_to_gem" = .false. ]] ; then
-   editfst -s amip_bc_inputs -d canam_gem_forcings.fst -i << EOF
+   editfst -s amip_bc_inputs -d canam_gem_forcings.fst -m errors -i << EOF
  desire(-1,['^^','>>','^>'])
  end
 EOF
@@ -238,12 +238,12 @@ fi
 
 if [ -e tmp_emis_anal ] ; then
    # only triggered for physics cold starts
-   editfst -s ${input_file} -d analysis.fst -i << EOF
+   editfst -s ${input_file} -d analysis.fst -m errors -i << EOF
  desire(-1,['^^','>>','^>'])
  end
 EOF
 
-   editfst -s gemdyn_init_file -d analysis.fst -i << EOF2
+   editfst -s gemdyn_init_file -d analysis.fst -m errors -i << EOF2
  desire(-1,['!!'])
  end
 EOF2

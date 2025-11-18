@@ -58,6 +58,11 @@ subroutine phystepinit(phys_arrays, ni, trnch)
 #include <rmnlib_basics.hf>
   include "phyinput.inc"
 
+  ! Evaluate the combined grid fraction for land and lake fractions
+  do i = 1, ni
+     flno(i) = phys_arrays%flndrow(i) + phys_arrays%flkrrow(i) + phys_arrays%flkurow(i)
+  end do
+
   if (kount /= 0) then
      if (cplocn_l) then
      ! Load the Snow water over sea ice  received from the coupler
@@ -80,7 +85,6 @@ subroutine phystepinit(phys_arrays, ni, trnch)
 
      ! Load the SST received from the coupler
         wrk_array_1d = read_phybus_1d('CPL_SST', 'P', ni, trnch)
-
      else
      ! Load the SST read from input from the permanent bus after initial time (for non-coupled runs)
         wrk_array_1d = read_phybus_1d('WRK_SST', 'P', ni, trnch)
@@ -91,11 +95,6 @@ subroutine phystepinit(phys_arrays, ni, trnch)
         end if
      end do
   end if
-
-  ! Evaluate the combined grid fraction for land and lake fractions
-  do i = 1, ni
-     flno(i) = phys_arrays%flndrow(i) + phys_arrays%flkrrow(i) + phys_arrays%flkurow(i)
-  end do
 
   ! Load sicrow and sicnrow from the entry bus at initial time
   if (kount == 0 .and. options%phys_init_mode) then
@@ -485,6 +484,7 @@ subroutine phystepinit(phys_arrays, ni, trnch)
 !
         fwat = 1.0 - flno(i)
         if (fwat > 0.) then
+           phys_arrays%gtrot(i, iowat) = max(gtfsw, phys_arrays%gtrot(i, iowat))
            if (phys_arrays%sicnrow(i) > 0.) then
               phys_arrays%gtrot  (i, iosic) = gtfsw
               phys_arrays%emisrot(i, iosic) = 1.

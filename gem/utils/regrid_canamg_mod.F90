@@ -742,15 +742,26 @@
                    ig1x, ig2x, ig3x, ig4x, swax, lngx, dltfx, ubcx, ex1x, ex2x, ex3x)
 
       ! Determine if thermodynamic or momentum diagnostic level exist
-!      if (ip1 == ip1vT(1) .and. nkeys >= (nKT - 2)) then
-      if (ip1 == ip1vT_diag) then
+!!      if (ip1 == ip1vT(1) .and. nkeys >= (nKT - 2)) then
+!      if (ip1 == ip1vT_diag) then
+!         is_thermo = .true.
+!         cycle
+!      end if
+!!      if (ip1 == ip1vM(1) .and. nkeys >= (nKM - 2)) then
+!      if (ip1 == ip1vM_diag) then
+!         is_mom = .true.
+!         cycle
+!      end if
+      ! Deji's modifs from Oct 31 2025
+      if (.not. pres_levels_L) then
+        if (ip1 == ip1vT_diag .or. ip1 == ip1vT(1)) then
          is_thermo = .true.
-         cycle
+          if (ip1 == ip1vT_diag) cycle
       end if
-!      if (ip1 == ip1vM(1) .and. nkeys >= (nKM - 2)) then
-      if (ip1 == ip1vM_diag) then
+        if (ip1 == ip1vM_diag .or. ip1 == ip1vM(1)) then
          is_mom = .true.
-         cycle
+          if (ip1 == ip1vM_diag) cycle
+        end if
       end if
       if (ip1 == ip1vG_diag .and. nkeys >= (nKT - 2)) then
          is_GZ_diag = .true.

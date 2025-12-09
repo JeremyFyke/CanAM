@@ -44,7 +44,7 @@ IF_BLOCK(cplocn_l)
   PHYVAR2D(cpl_gti ,    'VN=CPL_GTI  ;ON=SSTC ;VD=GTIO received from the coupler in coupled mode ;VS=A  ;VB=p0' )
   PHYVAR2D(cpl_sno ,    'VN=CPL_SNO  ;ON=SSTC ;VD=Snow water from sea ice from the coupler       ;VS=A  ;VB=p0' )
 IF_BLOCK_ELSE
-  PHYVAR2D(wrk_sst ,    'VN=WRK_SST  ;ON=SSTW ;VD=Working bus for reading sst                    ;VS=A  ;VB=p1 ;IN=GT' )
+  PHYVAR2D(wrk_sst ,    'VN=AMIP_SST ;ON=SST  ;VD=Working bus for reading SST                    ;VS=A  ;VB=p1' )
 IF_BLOCK_END
 
 IF_BLOCK(index(Bcor_cabcor_S, 'u') > 0)
@@ -60,6 +60,8 @@ IF_BLOCK_END
 ! BUS ENT
 
   PHYVAR2D(snorow_ent , 'VN=SNO_ENT  ;ON=SNOI ;VD=Entry bus for reading [initial] snow mass      ;VS=A  ;VB=e1 ;IN=SNO' )
+
+  PHYVAR2D(gtrow_ent ,  'VN=GT_ENT   ;ON=GT0  ;VD=Entry bus for reading initial aggregated ground temperature;VS=A;VB=e1' )
 
   PHYVAR2D(sic_ent ,    'VN=SIC_ENT  ;ON=SICW ;VD=Entry bus for reading sic                      ;VS=A  ;VB=e1 ;IN=SIC0' )
 

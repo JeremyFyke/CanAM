@@ -43,8 +43,8 @@ vtau_fields='SLS1,SLS2,SLS3,SLS4,SLE1,SLE2,SLE3,SLE4,
              
 amip_bc=""
 if [ "$cpl_bc_to_gem" == ".false." ] ; then
-  amip_bc="gt_sic_sicn"
-  amip_bc_fields='GT,SIC,SICN'
+  amip_bc="sst_sic_sicn"
+  amip_bc_fields='SST,SIC,SICN'
 fi
 
 rm -f canam_gem_forcings.fst tmp_emis_anal
@@ -78,7 +78,7 @@ for transients in su_emis bc_emis oc_emis co2_emis oz_conc vtau ${amip_bc} ; do
          refmnt=$((10#${refmnt}))
       fi
       input_en_dir=${CANAM_GEM_VTAU_DIR}
-   elif [ "${transients}" == "gt_sic_sicn" ] ; then
+   elif [ "${transients}" == "sst_sic_sicn" ] ; then
       transients_mode=${amip_bc_mode}
       transient_fields=${amip_bc_fields}
       input_file=input_amipbc_tmp.fst
@@ -108,10 +108,21 @@ for transients in su_emis bc_emis oc_emis co2_emis oz_conc vtau ${amip_bc} ; do
    fi
    
    drefyear=$(printf "%04d" ${refyear})
-   if [[ "${transients}" == "gt_sic_sicn" ]] ; then
+   if [[ "${transients}" == "sst_sic_sicn" ]] ; then
       amipdata_file=$(echo ${CANAM_GEM_AMIP_INPUT_DIR}/*${drefyear}* | xargs -n 1 basename)
      # [[ -f $amipdata_file ]] && { >&2 echo "$amipdata_file doesn't exist!" ; exit 1 ; }
-      ln -sf ${CANAM_GEM_AMIP_INPUT_DIR}/${amipdata_file} ${input_file}
+      ln -sf ${CANAM_GEM_AMIP_INPUT_DIR}/${amipdata_file} amipbc_input_tmp0.fst
+
+      #Relabel "GT" to "SST" in the original AMIP boundary condition input file
+       editfst -s amipbc_input_tmp0.fst -d ${input_file} -m errors -i << EOF
+ desire(-1,['GT'])
+ zap(-1,'SST',-1,-1,-1,-1,-1)
+ stdcopi(-1)
+ desire(-1,['SIC','SICN','^^','>>','^>'])
+ stdcopi(-1)
+ end
+EOF
+
 
       # Exit the for loop if we're running the RCM, 'cos the AMIP BC are hourly instead of monthly
       if [[ "${config}" == "RCM" ]] ; then
@@ -160,7 +171,7 @@ EOF
    refyear_prev=$(( refyear - 1 ))
    drefyear_prev=$(printf "%04d" ${refyear_prev})
    dmodelyear=$(printf "%04d" ${modelyear})
-   if [[ "${transients}" == "gt_sic_sicn" ]] ; then
+   if [[ "${transients}" == "sst_sic_sicn" ]] ; then
       refdatetime0=$(echo ${drefyear_prev}${monthdates[0]})
    else
       refdatetime0=$(echo ${drefyear}${monthdates[0]})
@@ -206,7 +217,7 @@ EOF
    done
 
    # Prepare initial emissions forcing fields
-   if [ "${transients}" == "gt_sic_sicn" ] ; then
+   if [ "${transients}" == "sst_sic_sicn" ] ; then
       continue
    fi
 
@@ -229,10 +240,10 @@ EOF
 done #transients_loop
 rm -f ./dir_transients
 
-#For RCM, simply add all the GT,SIC,SICN from the input file, assuming the right datetime stamps.
+#For RCM, simply add all the SST,SIC,SICN from the input file, assuming the right datetime stamps.
 if [[ "${config}" == "RCM" ]] ; then
     editfst -s input_amipbc_tmp.fst -d canam_gem_forcings.fst -i << EOF
- desire(-1,['GT','SIC','SICN'])
+ desire(-1,['SST','SIC','SICN'])
  end
 EOF
 fi

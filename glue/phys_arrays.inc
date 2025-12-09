@@ -162,7 +162,7 @@ IF_BLOCK_END
   MKARR3DN(csfbrot,          csfbpat,              ILG,IM,NBS            , CSFX, Instantaneous tiled clear-sky diffuse solar flux received at the surface for each tile ,  p, 0, 0, )
   MKARR3DN(fssbrot,          fssbpat,              ILG,IM,NBS            , FSSX, Instantaneous tiled all-sky solar flux received at the surface for each tile and for e ,  p, 0, 0, )
   MKARR1DN(gtarow,           gtapak,               ILG                   ,  GTA, Diurnally-averaged ground temperature [K]                                              ,  p, 0, 1, )
-  MKARR1DN(gtrow,            gtpak,                ILG                   ,   GT, Instantaneous ground temperature aggregated over all tiles [K]                         ,  p, 1, 1, IN= GT0)
+  MKARR1DN(gtrow,            gtpak,                ILG                   ,   GT, Instantaneous ground temperature aggregated over all tiles [K]                         ,  p, 0, 1, )
   MKARR2DN(gtrot,            gtpat,                ILG,IM                ,  GTT, Tiled ground temperature [K]                                                           ,  p, 0, 1, )
   MKARR2DN(gtrox,            gtpax,                ILG,IM                ,  GTX, Ground temperature averaged over coupling interval [K]                                 ,  p, 0, 0, )
   MKARR1DN(hflrow,           hflpak,               ILG                   ,  HFL, Latent heat flux from surface into bottom of atmosphere [W/m2]                         ,  p, 0, 0, )

@@ -38,8 +38,8 @@ vtau_fields='SLS1,SLS2,SLS3,SLS4,SLE1,SLE2,SLE3,SLE4,
              
 amip_bc=""
 if [ "$cpl_bc_to_gem" == ".false." ] ; then
-  amip_bc="gt_sic_sicn"
-  amip_bc_fields='GT,SIC,SICN'
+  amip_bc="sst_sic_sicn"
+  amip_bc_fields='SST,SIC,SICN'
 fi
 
 rm -f canam_gem_forcings.fst tmp_emis_anal
@@ -72,7 +72,7 @@ for transients in su_emis bc_emis oc_emis co2_emis oz_conc vtau ${amip_bc} ; do
          refmnt=$((10#${refmnt}))
       fi
       input_file=vtau_inputs
-   elif [ "${transients}" == "gt_sic_sicn" ] ; then
+   elif [ "${transients}" == "sst_sic_sicn" ] ; then
       transients_mode=${amip_bc_mode}
       transient_fields=${amip_bc_fields}
       input_file=amip_bc_inputs
@@ -101,10 +101,21 @@ for transients in su_emis bc_emis oc_emis co2_emis oz_conc vtau ${amip_bc} ; do
    fi
    
    drefyear=$(printf "%04d" ${refyear})
-   if [[ "${transients}" == "gt_sic_sicn" ]] && [[ "${model_config}" == "RCM" ]]; then
-      # RJD: I believe the code block that was here is entirely superseded by imsi's get input files mechanic
+   if [[ "${transients}" == "sst_sic_sicn" ]] ; then
+      #Relabel "GT" to "SST" in the original AMIP boundary condition input file
+       editfst -s ${input_file} -d amip_bc_inputs_sst -m errors -i << EOF
+ desire(-1,['GT'])
+ zap(-1,'SST',-1,-1,-1,-1,-1)
+ stdcopi(-1)
+ desire(-1,['SIC','SICN','^^','>>','^>'])
+ stdcopi(-1)
+ end
+EOF
+      input_file=amip_bc_inputs_sst
       # Exit the for loop if we're running the RCM, 'cos the AMIP BC are hourly instead of monthly
-      break
+      if [[ "${model_config}" == "RCM" ]] ; then
+         break
+      fi
    # Special treatment for CO2 zero CO2 emission
    # Assume zero CO2 emission if co2_inputs is not present
    elif [[ "${transients}" == "co2_emis" ]] && [[ ! -f co2_inputs ]] ; then
@@ -144,7 +155,7 @@ EOF
    refyear_prev=$(( refyear - 1 ))
    drefyear_prev=$(printf "%04d" ${refyear_prev})
    dmodelyear=$(printf "%04d" ${modelyear})
-   if [[ "${transients}" == "gt_sic_sicn" ]] ; then
+   if [[ "${transients}" == "sst_sic_sicn" ]] ; then
       refdatetime0=$(echo ${drefyear_prev}${monthdates[0]})
    else
       refdatetime0=$(echo ${drefyear}${monthdates[0]})
@@ -190,7 +201,7 @@ EOF
    done
 
    # Prepare initial emissions forcing fields
-   if [ "${transients}" == "gt_sic_sicn" ] ; then
+   if [ "${transients}" == "sst_sic_sicn" ] ; then
       continue
    fi
 
@@ -213,10 +224,10 @@ EOF
 done #transients_loop
 rm -f ./dir_transients
 
-#For RCM, simply add all the GT,SIC,SICN from the input file, assuming the right datetime stamps.
+#For RCM, simply add all the SST,SIC,SICN from the input file, assuming the right datetime stamps.
 if [[ "${model_config}" == "RCM" ]] ; then
-    editfst -s amip_bc_inputs -d canam_gem_forcings.fst -i << EOF
- desire(-1,['GT','SIC','SICN'])
+    editfst -s amip_bc_inputs_sst -d canam_gem_forcings.fst -i << EOF
+ desire(-1,['SST','SIC','SICN'])
  end
 EOF
 fi
@@ -230,7 +241,7 @@ EOF
 # Finally merge the file containing the transients forcings with the AMIP forcing data
 # if [[ "$model_config" = "AMIP" ]] || [[ "$model_config" == "RCM" ]] ; then
 if [[ "$cpl_bc_to_gem" = .false. ]] ; then
-   editfst -s amip_bc_inputs -d canam_gem_forcings.fst -i << EOF
+   editfst -s amip_bc_inputs_sst -d canam_gem_forcings.fst -i << EOF
  desire(-1,['^^','>>','^>'])
  end
 EOF

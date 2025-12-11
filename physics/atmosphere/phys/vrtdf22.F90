@@ -61,10 +61,9 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
   use psizes_19,   only : lev1
   use phys_consts, only : grav, rgas, cpres, hs, hv, pi, tvfa, t1s, &
                           vkc, vmin
-  use phys_parm_defs, only : ap_vrtdf_rkxmin, &         ! background vertical diffusivity of tracers (vrtdf22) \f$[m s^{-2}]\f$
-                             ap_vrtdf_rkmn, &           ! background vertical diffusivity of momentum (vrtdf22) \f$[m s^{-2}]\f$
-                             ap_vrtdf_rkhmin, &         ! background vertical diffusivity of temperature (vrtd22) \f$[m s^{-2}]\f$
-                             ap_vrtdf_rkqmin, &         ! background vertical diffusivity of moisture (vrtdf22) \f$[m s^{-2}]\f$
+  use phys_parm_defs, only : ap_vrtdf_rkmin, &              ! background vertical diffusivity of momentum (vrtdf22) \f$[m s^{-2}]\f$
+                             ap_vrtdf_background_Prandtl, & ! Prandtl number of the vertical background diffusivity
+                             ap_vrtdf_background_Schmidt, & ! Schmidt number of the vertical background diffusivity
                              ap_vrtdf_xlmin, &          ! minimal turbulent mixing length (vrtdf22) \f$[m]\f$
                              ap_vrtdf_almc_min_land, &  ! Asymptotic cloudy mixing length over land (vrtdf22) \f$[m]\f$
                              ap_vrtdf_almc_min_ocean, & ! Asymptotic cloudy mixing length over ocean (vrtdf22) \f$[m]\f$
@@ -761,15 +760,15 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
     !     * SET A LOWER BOUND TO RK'S.
     !
     if ( trim(phys_options%scheme_min_background_vrtdf) == "equal" ) then
-      rkmn = ap_vrtdf_rkmn
-      rkhmn = ap_vrtdf_rkmn
-      rkqmn = ap_vrtdf_rkmn
-      rkxmin(:) = ap_vrtdf_rkmn
+      rkmn = ap_vrtdf_rkmin
+      rkhmn = ap_vrtdf_rkmin
+      rkqmn = ap_vrtdf_rkmin
+      rkxmin(:) = ap_vrtdf_rkmin
     else if ( trim(phys_options%scheme_min_background_vrtdf) == "variable" ) then
-      rkmn=ap_vrtdf_rkmn
-      rkhmn=ap_vrtdf_rkhmin
-      rkqmn=ap_vrtdf_rkqmin
-      rkxmin(:)=ap_vrtdf_rkxmin
+      rkmn = ap_vrtdf_rkmin
+      rkhmn = ap_vrtdf_background_Prandtl * ap_vrtdf_rkmin
+      rkqmn = ap_vrtdf_background_Prandtl * ap_vrtdf_rkmin
+      rkxmin(:)= ap_vrtdf_background_Schmidt * ap_vrtdf_rkmin
     else
       call xit('An undefined scheme for the minmal background diffusion has been declared', -1)
     end if

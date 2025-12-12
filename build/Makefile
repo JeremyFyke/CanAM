@@ -2,7 +2,7 @@
 MKMF_TEMPLATE ?=
 AGCM_32BIT ?= 1
 AGCM_EXE ?= canam.exe
-JOBS ?= 16
+JOBS ?= 10
 
 .PHONY = folders clean
 .DEFAULT_GOAL = bin/$(AGCM_EXE)

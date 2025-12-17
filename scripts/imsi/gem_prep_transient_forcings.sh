@@ -212,7 +212,6 @@ EOF
 
 done #transients_loop
 rm -f ./dir_transients
- -m errors
 #For RCM, simply add all the GT,SIC,SICN from the input file, assuming the right datetime stamps.
 if [[ "${model_config}" == "RCM" ]] ; then
     editfst -s amip_bc_inputs -d canam_gem_forcings.fst -m errors -i << EOF

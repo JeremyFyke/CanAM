@@ -132,7 +132,7 @@ subroutine xtemiss10(xemis, xrow, esdrow, esdarow, esdcrow, esdxrow,       &
                 ustarbs, zspdsbs, flndrow, bsfrac, gtrowbs, smfrac, fnrol, &
                 suz0row, spotrow, st01row, st02row, st03row, st04row,      &
                 st06row, st13row, st14row, st15row, st16row, st17row,      &
-                ilg)
+                il1, il2, ilg)
   !
   ! Bulk only: dust and sea salt
   !

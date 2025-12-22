@@ -1678,6 +1678,8 @@
                       ivers, jlat, kount, nbl, nbs, rrsq, solar_c, pi,       &
                       use_mcica, lradforce, lrad_flux_profs, iactive_rt,     &
                       itilerad, lrefract, l_zero_lwsrc, nstrm)
+
+      taubnd = 0.0
     end if
 
     return

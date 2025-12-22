@@ -141,7 +141,7 @@ subroutine yyencode()
 
       nhours = det * ipas / 3600.d0
       datev  = -1
-      if (dte > 0) call incdatr(datev, dte, nhours)
+      call incdatr(datev, dte, nhours)
 
       key= FSTINF(iun2, NI1, NJ1, NK1, datev, ' ', p1, p2, p3, typ_S, var_S)
 

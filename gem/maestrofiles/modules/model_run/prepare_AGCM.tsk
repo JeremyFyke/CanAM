@@ -72,7 +72,9 @@ gemdyn_init_file=${COLDSTART_INPUT}
 
 ##*** Prepare the Physics analysis, transient and climatological input ***
 phys_forcing_dir=${TASK_OUTPUT}/extra_input
-mkdir ${TASK_OUTPUT}/extra_input
+phys_sst_input_dir=${TASK_OUTPUT}/gem_inrep
+mkdir -p ${TASK_OUTPUT}/extra_input
+mkdir -p ${TASK_OUTPUT}/gem_inrep
 
 namelist_file=${TASK_OUTPUT}/gem_settings.nml
 source $CANAM_SRC_ROOT/scripts/gem_prep_physics_forcings.sh

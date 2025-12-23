@@ -161,80 +161,6 @@ editfst -s ${input_file} -d canam_gem_forcings.fst -m errors -i << EOF
  end
 EOF
 
-# Add AMIP boundary condition fields (SST,SIC, and SICN)
-if [[ "${model_config}" != "ESM" && "$cpl_bc_to_gem" = .false. ]] ; then
-
-   input_file=amip_bc_inputs
-
-   #Relabel "GT" to "SST" in the original AMIP boundary condition input file
-   editfst -s ${input_file} -d amip_bc_inputs_sst -m errors -i << EOF
- desire(-1,['GT'])
- zap(-1,'SST',-1,-1,-1,-1,-1)
- stdcopi(-1)
- desire(-1,['SIC','SICN','^^','>>','^>'])
- stdcopi(-1)
- end
-EOF
-   input_file=amip_bc_inputs_sst
-
-  #For RCM, simply add all the SST,SIC,SICN from the input file, assuming the right datetime stamps.
-   if [[ "${model_config}" == "RCM" ]] ; then
-      editfst -s amip_bc_inputs_sst -d canam_gem_forcings.fst -m errors -i << EOF
- desire(-1,['SST','SIC','SICN'])
- end
-EOF
-   else
-      transient_fields=${amip_bc_fields}
-      monthdates=(120112000000 010112000000 020112000000 030112000000 040112000000 050112000000 060112000000 070112000000 080112000000 090112000000 100112000000 110112000000 120112000000 010112000000)
-      thisyear=${start_year}
-      mn=${start_month}
-      for mm in $(seq 1 ${total_months}) ; do
-         #NOTE: The following is (at the moment) based on the assumption that the model run
-         #      starts at day 1 of the month
-         # Read the mid-month value of the start_month at the begining of the run
-         if (( mm == 1 )); then
-            modeldatetime=$(printf "%04d%02d%02d00" ${start_year} $job_start_month $job_start_day)
-            mnm=$(( mn - 1 ))
-            if (( mnm == 0 )) ; then
-               drefyear_prev=$(( start_year - 1 ))
-               refdatetime=$(echo ${drefyear_prev}${monthdates[$mnm]})
-            else
-               refdatetime=$(echo ${drefyear}${monthdates[$mnm]})
-            fi
-         else
-            if (( mn > 12 )); then
-               thisyear=$(( thisyear + 1 ))
-               mn=1
-            fi
-            modeldatetime=$(r.date ${thisyear}${monthdates[$mn]})
-            refdatetime=$(echo ${drefyear}${monthdates[$mn]})
-         fi
-         incmcdate=$(r.date ${refdatetime})
-         rm -f dir_transients
-         for fld in $(echo ${transient_fields} | xargs -n 5 -d , | tr ' ' ','); do
-            select_fld=$(echo $fld | sed "s|,|','|g")
-            echo " desire(-1,['$(echo $fld | sed "s|,|','|g")'],-1,${incmcdate},-1,-1,-1)" >>dir_transients
-         done
-
-         oucmcdate=$(r.date ${modeldatetime})
-         cat << EOF >> ./dir_transients
- zap(-1,-1,-1,${oucmcdate},-1,-1,-1)
- stdcopi(-1)
- end
-EOF
-         editfst -s amip_bc_inputs_sst -d canam_gem_forcings.fst -m errors -i ./dir_transients
-         mn=$(( mn + 1 ))
-      done
-
-   fi
-
-   editfst -s amip_bc_inputs_sst -d canam_gem_forcings.fst -m errors -i << EOF
- desire(-1,['^^','>>','^>'])
- end
-EOF
-   rm -f amip_bc_inputs_sst
-fi
-
 editfst -s gemdyn_init_file -d analysis.fst -m errors -i << EOF2
  desire(-1,['!!'])
  end
@@ -243,3 +169,21 @@ EOF2
 # Store the resulting file in the input directory
 rm -f $phys_forcing_dir/canam_gem_forcings.fst
 mv canam_gem_forcings.fst $phys_forcing_dir/canam_gem_forcings.fst
+
+# Add AMIP boundary condition fields (SST,SIC, and SICN)
+if [[ "${model_config}" != "ESM" && "$cpl_bc_to_gem" = .false. ]] ; then
+
+   input_file=amip_bc_inputs
+
+   #Relabel "GT" to "SST" in the original AMIP boundary condition input file
+   editfst -s ${input_file} -d canamg_sst_sic_sicn.fst -m errors -i << EOF
+ desire(-1,['GT'])
+ zap(-1,'SST',-1,-1,-1,-1,-1)
+ stdcopi(-1)
+ desire(-1,['SIC','SICN','^^','>>','^>'])
+ stdcopi(-1)
+ end
+EOF
+
+   mv canamg_sst_sic_sicn.fst $phys_sst_input_dir/canamg_sst_sic_sicn.fst
+fi

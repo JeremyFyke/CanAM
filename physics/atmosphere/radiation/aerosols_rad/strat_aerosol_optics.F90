@@ -41,7 +41,7 @@
     integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
     integer, intent(in) :: ivtau  !< Switch for type of stratospheric aerosol \f$[unitless]\f$
     integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
-    integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
+    integer, intent(in) :: lev  !< Number of vertical levels in the Physics driver \f$[unitless]\f$
     logical, intent(in) :: lcsw   !< Switch to do solar radiative transfer
                                   !! (.true.= use, .false. = don't use) \f$[unitless]\f$
     logical, intent(in) :: lclw   !< Switch to do thermal radiative transfer
@@ -50,7 +50,7 @@
 
     type(phys_arrays_type), intent(inout)       :: pa
 
-    real, dimension(ilg, lev),      intent(in)  :: shtj   !< Eta-level for top of thermodynamic layer,
+    real, dimension(ilg, lay+1),    intent(in)  :: shtj   !< Eta-level for top of thermodynamic layer,
                                                           !! plus eta-level for surface (base of lowest layer) \f$[1]\f$
     real, dimension(ilg, lay),      intent(in)  :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[1]\f$
     real, dimension(ilg, lay),      intent(in)  :: dz   !< Layer thickness for thermodynamic layers \f$[m]\f$
@@ -186,7 +186,7 @@
        call calc_strat_aerosol_optics(vstau, vsssa, vsg, vsabs, shtj, dz, pressg, &
                                       vtaurox, pa%troprow,                        &
                                       sw_ext_sa, sw_ssa_sa, sw_g_sa, lw_abs_sa,   &
-                                      ivtau, il1, il2, ilg, lay, lev)
+                                      ivtau, il1, il2, ilg, lay)
     end if
 
     return
@@ -200,15 +200,14 @@
   subroutine calc_strat_aerosol_optics(vstau, vsssa, vsg, vsabs, shtj, dz, pressg, &
                                        vtaurow, troprow,                           &
                                        sw_ext_sa, sw_ssa_sa, sw_g_sa, lw_abs_sa,   &
-                                       ivtau, il1, il2, ilg, lay, lev)
+                                       ivtau, il1, il2, ilg, lay)
     implicit none
     integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
     integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
     integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
     integer, intent(in) :: ivtau  !< Switch for type of stratospheric aerosol \f$[unitless]\f$
     integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
-    integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
-    real, dimension(ilg, lev),      intent(in)  :: shtj   !< Eta-level for top of thermodynamic layer,
+    real, dimension(ilg, lay+1),    intent(in)  :: shtj   !< Eta-level for top of thermodynamic layer,
                                                           !! plus eta-level for surface (base of lowest layer) \f$[1]\f$
     real, dimension(ilg, lay),      intent(in)  :: dz     !< Layer thickness for thermodynamic layers \f$[m]\f$
     real, dimension(ilg),           intent(in)  :: pressg !< Surface presure \f$[Pa]\f$
@@ -229,7 +228,7 @@
     integer :: ii
     integer :: jk
     real    :: vtaulev
-    real, dimension(ilg, lev) :: pfull
+    real, dimension(ilg, lay+1) :: pfull
     real, dimension(ilg) :: sumsig
     real, dimension(ilg) :: tropcrit
     real, parameter :: m2km = 0.001

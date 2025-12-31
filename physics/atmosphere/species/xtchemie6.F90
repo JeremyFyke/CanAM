@@ -3,13 +3,13 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
+subroutine xtchemie6(xrow,th,qv,dshj,shj,cszrow,zdayl,pressg,sfrc, &
                      ohrow,h2o2row,o3row,no3row,hno3row,nh3row,nh4row, &
                      wdld,wdla,wdlc,wdlb,wdlo,wdls,slo3row,slhprow,phlrow, &
                      wdl4,wdl6,dox4row,doxdrow,noxdrow,depb,lsvchem, &
                      zclf,zmratep,zfsnow,zfrain,zmlwc,zfevap, &
-                     clrfr,clrfs,zfsubl,kount,ztmst, &
-                     ntrac,ilg,il1,il2,ilev,lev, phys_init_mode, &
+                     clrfr,clrfs,zfsubl,kount,ztmst,ntrac, &
+                     ilg,il1,il2,ilev,klev, phys_init_mode, &
   ! Additional optional variable required by gas-phase chemistry
                      wflxrow, switch_gas_chem)
   !
@@ -38,20 +38,19 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: klev  !< Number of vertical levels (in the Physics driver) \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
-  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   logical, intent(in) :: lsvchem  !< Switch to save extra chemistry diagnostics \f$[unitless]\f$
   logical, intent(in) :: switch_gas_chem !< Switch for gas-phase chemistry \f$[unitless]\f$
   logical, intent(in) :: phys_init_mode  !< True for a Physics initialization run \f$[unitless]\f$
   real, intent(in) :: ztmst
   real, intent(inout), dimension(ilg,ilev,ntrac) :: xrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev,ntrac) :: sfrc !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,klev,ntrac) :: sfrc !< Variable description\f$[units]\f$
   !
   real, intent(in), dimension(ilg,ilev) :: th !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: qv !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: dqldt !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev) :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
   !
@@ -419,9 +418,9 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   if (any(ilwcp == 1)) then
      call oxistr3(il1,     il2,     ilev,    ilg,     ntrac,   kchem,  &
                   nh3row,  nh4row,  hno3row, zzo3,    xrow,    zmlwc,  &
-                  zclf,    th,      roarow,  kcalc,   ilwcp,   dqldt,  &
+                  zclf,    th,      roarow,  kcalc,   ilwcp,           &
                   ztmst,   zxtp1c,  zso4,    slo3row, slhprow, phlrow, &
-                  lev, lsvchem, zmtof,   zhenry_so2)
+                  lsvchem, zmtof,   zhenry_so2)
 
      xcld(il1:il2, 1:ilev, iso4) = zso4(il1:il2, 1:ilev)
      xcld(il1:il2, 1:ilev, iso2) = zxtp1c(il1:il2, 1:ilev)

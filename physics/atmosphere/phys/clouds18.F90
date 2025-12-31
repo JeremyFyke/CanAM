@@ -7,7 +7,7 @@ subroutine clouds18(ccld, cld, rh, clw, cic, &
                     wcdw, wcdi, radeqvw, radeqvi, cldcdd, eta, &
                     shj,  dz,   qlwc, qiwc, t, h, &
                     zclf, zcdn, sclf, scdn, slwc, psfc, bcyload, &
-                    il1, il2, ilg, lay, lev, switch_pla)
+                    il1, il2, ilg, lay, switch_pla)
   use psizes_19,   only : lev1
   use phys_consts, only : rgas, actfrc
   implicit none
@@ -15,7 +15,6 @@ subroutine clouds18(ccld, cld, rh, clw, cic, &
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
-  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   logical, intent(in) :: switch_pla !< Switch to use PAM or bulk aerosol scheme \f$[unitless]\f$
   !
   !     * output arrays...

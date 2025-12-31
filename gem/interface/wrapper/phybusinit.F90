@@ -20,7 +20,7 @@
   use agcm_types_mod,   only : diag_options => phys_diag
   use compar,           only : kextt, isdust, isdiag, isdnum
   use sdparm,           only : isaint, kints
-  use msizes,           only : ntraca, ntracn, ntld, ilev, ilevp2, ilg, ntrac, im
+  use msizes,           only : ntraca, ntracn, ntld, ilev, klev, ilevp2, ilg, ntrac, im
   use psizes_19,        only : ictem, ican, ignd, nslopes, levozc, levwf, levair, nlklm, nrfp
   use psizes_19,        only : nbs, nbl, levsa, levox, levoz, lndcvrmod
   use psizes_19,        only : izpblm, izpblt

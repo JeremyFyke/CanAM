@@ -4,7 +4,7 @@
     use agcm_types_mod,    only: diag_options => phys_diag
     use compar,            only: kextt, isdust, isdiag, isdnum
     use sdparm,            only: isaint, kints
-    use msizes,            only: ntld, ilev, ilevp2, ilg, ntrac, im, ntracn
+    use msizes,            only: ntld, ilev, klev, ilevp2, ilg, ntrac, im, ntracn
     use psizes_19,         only: levoz, levox, levsa, ictemp1, icanp1, ictemp2
     use psizes_19,         only: ictem, ican, ignd, nslopes, levozc, levwf, levair, nlklm, nrfp
     use psizes_19,         only: izpblm, izpblt

@@ -42,6 +42,7 @@ module msizes
   integer :: ilev
   integer :: ilevp1
   integer :: ilevp2
+  integer :: klev
   !     * number of moisture levels
   integer :: levs
 

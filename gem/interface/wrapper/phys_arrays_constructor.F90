@@ -11,7 +11,7 @@
     use agcm_types_mod,  only : diag_options => phys_diag
     use compar,          only : kextt, isdust, isdiag, isdnum
     use sdparm,          only : isaint, kints
-    use msizes,          only : ntld, ilev, ilevp2, ilg, ntrac, im
+    use msizes,          only : ntld, klev, ilevp2, ilg, ntrac, im
     use psizes_19,       only : levoz, levox, levsa, ictemp1, ictemp2, icanp1
     use psizes_19,       only : ictem, ican, ignd, nslopes, levozc, levwf, levair, nlklm, nrfp
     use psizes_19,       only : izpblm, izpblt
@@ -45,16 +45,16 @@
 
     nullify(pa%sfrcrol)
     !do nn = 1, ntrac
-    !   pa%sfrcrol(1:ilg, 1:ilev, nn:nn) => p(sfrc_offset(nn):)
+    !   pa%sfrcrol(1:ilg, 1:klev, nn:nn) => p(sfrc_offset(nn):)
     !end do
-    pa%sfrcrol(1:ilg, 1:ilev, 1:ntrac) => p(n_sfrcrol:)
+    pa%sfrcrol(1:ilg, 1:klev, 1:ntrac) => p(n_sfrcrol:)
 
     if (options%use_tke) then
        nullify(pa%xlmrot)
        !do nn = 1, im
-       !   pa%xlmrot(1:ilg, 1:ilev, nn:nn) => p(xlm_offset(nn):)
+       !   pa%xlmrot(1:ilg, 1:klev, nn:nn) => p(xlm_offset(nn):)
        !end do
-       pa%xlmrot(1:ilg, 1:ilev, 1:im) => p(n_xlmrot:)
+       pa%xlmrot(1:ilg, 1:klev, 1:im) => p(n_xlmrot:)
     end if
 
     ! Special treatment for the stratospheric aerosol fields

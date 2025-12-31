@@ -12,8 +12,8 @@ public :: chem3
 contains
 
   subroutine chem3 (xrow, qrow, chltrox, chlsrox, chdgrox, wflxrox, &
-                    acemphs, csadrow, sfemrow, vddprow, vdsfrow,    &
-                    sfsaphs, clifrow, heatch, csalrol, ssadphs,     &
+                    acemphs, csadrox, sfemrow, vddprow, vdsfrow,    &
+                    sfsaphs, heatch, csalrol, ssadphs,              &
                     pressg, shj, shtj, throw, tfrow, cszchem,       &
                     delt, dtadv, iday, kount, il1, il2, msg, nbs)
 
@@ -40,7 +40,7 @@ contains
   real, dimension(ilg), intent(in) :: cszchem, pressg
   real, dimension(ilg), intent(in) :: vdsfrow  !< surface (2-D) emission field (molecules/cm^2/sec)
 
-  real, dimension(ilg,ilev),   intent(in) :: acemphs, clifrow, sfsaphs
+  real, dimension(ilg,ilev),   intent(in) :: acemphs, sfsaphs
   real, dimension(ilg,ilev),   intent(in) :: shj, ssadphs, throw
   real, dimension(ilg,ilev+1), intent(in) :: shtj, tfrow
   real, dimension(ilg,nsfcem), intent(in) :: sfemrow
@@ -54,7 +54,7 @@ contains
   real(kind=rc), dimension(ilg,ilev,nchdg), intent(out) :: chdgrox
 
   real, dimension(ilg,ilev), intent(out)  :: heatch
-  real, dimension(ilg,ilev,2), intent(out) :: csadrow
+  real, dimension(ilg,ilev,2), intent(out) :: csadrox
 
   ! Locally defined workspace
   real, dimension(ilev) :: dtdz
@@ -249,14 +249,14 @@ contains
   !end if
 
   dtadv_rc = real(dtadv, kind=rc)
-  call mamchmf2 (arj, ark, chltrox, chlsrox, chdgrox, csadrow, &
+  call mamchmf2 (arj, ark, chltrox, chlsrox, chdgrox, csadrox, &
                  wflxrox, emisln, acemphs, sfemrow, sfsaphs,   &
                  qtemp, airrow, delm, dep_wrk, oxlfr, indxtrp, &
                  indxlst, dtadv_rc, kount, il1, il2, msg, xrow)
 
   ! Chemical heating is calculated to correct the solar heating. If there is no
   ! chemical heating, use chemical potential (see switch CHHSWTCH in RADNEW6).
-  call chemheat (heatch, xrow, ark, il1, il2, ntrac )
+  call chemheat (heatch, xrow, ark, il1, il2, ntrac)
 
   ! Diagnostic tracers
   !

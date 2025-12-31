@@ -26,6 +26,8 @@
     real, dimension(:), pointer, contiguous :: p !< Physics permanent bus
     real, dimension(:), pointer, contiguous :: v !< Physics volatile bus
 
+    integer :: nn
+
 #  undef PHYPTRDCL
 #  undef PHYARRDCL
 #  undef PAKARRDCL
@@ -40,6 +42,21 @@
 #  include "array_operations.inc"
 #  include "phys_arrays.inc"
    
+
+    nullify(pa%sfrcrol)
+    !do nn = 1, ntrac
+    !   pa%sfrcrol(1:ilg, 1:ilev, nn:nn) => p(sfrc_offset(nn):)
+    !end do
+    pa%sfrcrol(1:ilg, 1:ilev, 1:ntrac) => p(n_sfrcrol:)
+
+    if (options%use_tke) then
+       nullify(pa%xlmrot)
+       !do nn = 1, im
+       !   pa%xlmrot(1:ilg, 1:ilev, nn:nn) => p(xlm_offset(nn):)
+       !end do
+       pa%xlmrot(1:ilg, 1:ilev, 1:im) => p(n_xlmrot:)
+    end if
+
     ! Special treatment for the stratospheric aerosol fields
     if (options%explvol .and. ivtau == 2) then
        nullify(pa%sw_ext_sa_rol)

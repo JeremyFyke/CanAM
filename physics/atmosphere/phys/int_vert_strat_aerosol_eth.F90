@@ -263,7 +263,6 @@ subroutine int_vert_strat_aerosol_eth(sw_ext_sa_gcm, & ! output
     end do ! il
   end do ! ilay_gcm
 
-
   return
 
 end subroutine int_vert_strat_aerosol_eth

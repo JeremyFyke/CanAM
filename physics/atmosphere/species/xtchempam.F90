@@ -247,7 +247,6 @@ subroutine xtchempam(xrow,th,qv, &
       !
       agthpo(il,jk) = zzh2o2(il,jk) * 1.e+06 * 32.06e-03 &
                         / (6.022045e+23 * zrho0(il,jk))
-      zdep3d(il,jk)=0.
     end do
   end do
   !
@@ -358,7 +357,6 @@ subroutine xtchempam(xrow,th,qv, &
           end if
           xcld(il,jk,jt)=zxtp1c(il,jk)
           xclr(il,jk,jt)=zxtp10(il,jk)
-          zdep3d(il,jk)=0.
         end do
       end do
       !

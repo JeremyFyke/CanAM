@@ -391,6 +391,13 @@
               levwf, levair, iso2, il1, il2, ilg, ilev, ntrac)
      end if
   end if
+  ! PHYSICS MODIFICATION 1/ FOR CP4C PAM
+  ! Add half of the emitted terpene mass to new particles. The the other half
+  ! is normal gas-phase SOAP and can condense onto existing aerosol.
+  docem2 = docem2 + ogpp*0.5
+  ogpp = ogpp*0.5
+  ! END PHYSICS MODIFICATION 1/1
+
 !
 !     * adjust tracer mixing ratios to account for emissions.
 !

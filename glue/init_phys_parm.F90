@@ -72,6 +72,8 @@ subroutine init_phys_parm(phys_parm_iu, mynode)
   ap_rkqmin = 0.1
   ap_xlmin = 10.0
   ap_almc_min = 600.0
+  ap_vrtdf_almc_min_land = 600.0
+  ap_vrtdf_almc_min_ocean = 100.0
   ap_csigma = 0.2
   ap_scale_cvsg = 3.0E-3
   ap_drngat = 0.1

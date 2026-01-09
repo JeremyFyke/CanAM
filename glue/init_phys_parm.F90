@@ -77,6 +77,7 @@ subroutine init_phys_parm(phys_parm_iu, mynode)
   ap_csigma = 0.2
   ap_scale_cvsg = 3.0E-3
   ap_drngat = 0.1
+  ap_dust_cuscale = 1.6
 
   ! Gravity wave drag
   ap_gwd_fcrit = 0.22  ! critical inverse Froude number (gwdfl17) \f$[unitless]\f$

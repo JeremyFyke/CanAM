@@ -1,4 +1,4 @@
-message(STATUS "Generating CanAMg post-prcoessing utility binary Makefile")
+message(STATUS "Generating CanAMg post-prcoessing utility binary Makefile ")
 
 find_package(MPI)
 if (MPI_FOUND)
@@ -10,13 +10,15 @@ file(GLOB F_FILES *.F90)
 
 set(CMAKE_Fortran_MODULE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/modules )
 
-# Set ESMF locations
 set(ESMF_INCLUDE_DIRS
-    /home/scrd102/site7/esmf-8.8.0/mod/modO/Linux.intel.64.intelmpi.default)
+    "$ENV{CANESM_ESMF_REF_PATH}/include"
+    "$ENV{CANESM_ESMF_REF_PATH}/mod")
 include_directories(${ESMF_INCLUDE_DIRS})
 set(ESMF_LIBRARY_DIRS
-    /home/scrd102/site7/esmf-8.8.0/lib/libO/Linux.intel.64.intelmpi.default)
-link_directories(${ESMF_LIBRARY_DIRS})
+    "$ENV{CANESM_ESMF_REF_PATH}/lib")
+set(CANDIAG_LIBRARY_DIRS
+    "$ENV{CANDIAG_REF_PATH}/build/lib32")
+link_directories(${ESMF_LIBRARY_DIRS} ${CANDIAG_LIBRARY_DIRS})
 
 #set_source_files_properties(${CANAM_F_FILES} PROPERTIES COMPILE_FLAGS "-g -C -init=snan -init=arrays")
 #set_source_files_properties(${CLASSIC_F_FILES} PROPERTIES COMPILE_OPTIONS "-nostand")

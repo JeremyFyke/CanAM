@@ -967,6 +967,7 @@
       do ik = 1, nlevs
          jk = ip1_indx(ik)
          if (jk < 1) cycle
+         nk_out = nk_out + 1
          fvar_g(1:ni_out, 1:nj_out, jk) = fvar(1:nip, 1:njpo2, ik)
       end do
    end if

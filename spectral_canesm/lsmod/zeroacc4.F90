@@ -223,6 +223,7 @@
   call pkzeros2(hfl3hpak,ijpak,   1)
   call pkzeros2(hfs3hpak,ijpak,   1)
   call pkzeros2(rof3hpal,ijpak,   1)
+  call pkzeros2(rofo3hpal,ijpak,   1)
   call pkzeros2(pcp3hpak,ijpak,   1)
   call pkzeros2(pcpc3hpak,ijpak,   1)
   call pkzeros2(pcpl3hpak,ijpak,   1)

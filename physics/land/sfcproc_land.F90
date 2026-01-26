@@ -240,7 +240,7 @@
     call class_ctem(hfsrol, hflrol, qfsrol, pa%tfxrow, pa%qfxrow, hfsrot, cdmrot, &
                     cdhrot, z0_momentum_rot, z0_heat_rot,                         &
                     qgrot, qfsrot, qgrow, cdhrow, cdmrow, efrow, pa%gsnorow,      &
-                    pa%rof3hrol, fcrol, fgrol, fcsrol, fgsrol,                    &
+                    pa%rof3hrol, pa%rofo3hrol, fcrol, fgrol, fcsrol, fgsrol,                    &
                     sfctrow, sfctdrow, sfcqrow, sfcurow, sfcvrow, sfchrow,        &
                     pa%csalrol, pa%salbrol, pa%emisrow, pa%csalrot, pa%salbrot,   &
                     pa%emisrot, pa%gtrot, pa%snorot, pa%anrot, pa%rhonrot,        &

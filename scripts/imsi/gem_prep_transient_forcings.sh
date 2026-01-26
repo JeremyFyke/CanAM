@@ -113,7 +113,7 @@ for transients in su_emis bc_emis oc_emis co2_emis oz_conc vtau ${amip_bc} ; do
             continue
          fi
          oucmcdate=$(r.date ${modeldatetime[$dt]})
-         pgsm -iment canam_gem_forcings.fst -ozsrt ${input_file} -m errors -i <<EOF
+         pgsm -iment canam_gem_forcings.fst -ozsrt ${input_file} -i <<EOF
   SORTIE(STD, 4000, R)
   LIREE('SAIP', ' ', ${oucmcdate}, -1, -1, -1, ' ')
   PFOIS(0.0, 0.0, 1.0)
@@ -125,7 +125,7 @@ EOF
 
       if [ -e tmp_emis_anal ] ; then
          oucmcdate=$(r.date ${modeldatetime0})
-         pgsm -iment tmp_emis_anal -ozsrt ${input_file} -m errors -i <<EOF
+         pgsm -iment tmp_emis_anal -ozsrt ${input_file} -i <<EOF
  SORTIE(STD, 4000, R)
  LIREE('SAIP', ' ', ${oucmcdate}, -1, -1, -1, ' ')
  PFOIS(0.0, 0.0, 1.0)

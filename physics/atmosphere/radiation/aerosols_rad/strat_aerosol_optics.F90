@@ -89,6 +89,8 @@
     real, dimension(ilg, lay, nbs) :: sw_g_sa !< Input solar stratospheric aerosol asymmetry factor \f$[1]\f$
     real, dimension(ilg, lay, nbl) :: lw_abs_sa !< Input thermal stratospheric aerosol absorptance \f$[m^2/gram]\f$
 
+    real, dimension(ilg) :: troprow_loc !< Height of "tropopause" that has been adjusted based on inputs \f$[m]\f$
+
     integer :: ib
     integer :: il
     integer :: jk
@@ -161,11 +163,24 @@
 !
     if (lclw .or. lcsw) then
 !
-       if (ivtau == 2) then
+       if ((ivtau == 2) .OR. (ivtau == 3)) then
+
 !=======================================================================
 !     * interpolate ethz stratospheric aerosols to model levels every
 !     * radiation step.
 !
+         ! If ivtau=2 we are using CMIP6 data and we need the location of the
+         ! tropopause passed into the routine.  If ivtau=3 then we are using
+         ! CMIP7 data and the protocol is to use the entire vertical extent of
+         ! the data as is.  To do this we will just set the troprow_loc to the
+         ! lowest CanAM layer.
+
+          if (ivtau == 2) then
+             troprow_loc(il1:il2) = troprow(il1:il2)
+          elseif (ivtau == 3) then
+             troprow_loc(il1:il2) = lay
+          end if
+
           call int_vert_strat_aerosol_eth(sw_ext_sa, & ! output
                                           sw_ssa_sa, &
                                           sw_g_sa, &

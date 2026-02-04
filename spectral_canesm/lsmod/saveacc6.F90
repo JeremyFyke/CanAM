@@ -2653,7 +2653,7 @@
     end if
 
     if (phys_options%explvol) then
-      if (ivtau == 2) then
+      if ((ivtau == 2) .OR. (ivtau == 3)) then
          call putgg(w055_vtau_sa_pak, lon1, ilat, khem, npgg, k, nupr, &
                   nc4to8("W055"), 1)
          call putgg(w110_vtau_sa_pak, lon1, ilat, khem, npgg, k, nupr, &

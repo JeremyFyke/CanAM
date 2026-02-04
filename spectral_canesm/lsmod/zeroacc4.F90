@@ -273,7 +273,7 @@
   end do
   !
   if (phys_options%explvol) then
-      if (ivtau == 2) then
+      if ((ivtau == 2) .OR. (ivtau == 3)) then
          call pkzeros2(w055_vtau_sa_pak, ijpak,   1)
          call pkzeros2(w110_vtau_sa_pak, ijpak,   1)
          call pkzeros2(w055_ext_gcm_sa_pak, ijpak, ilev)

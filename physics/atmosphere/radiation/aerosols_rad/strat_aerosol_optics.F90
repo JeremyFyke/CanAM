@@ -109,7 +109,7 @@
           end do ! il
        end if
 
-    else if (ivtau == 2) then
+    else if ((ivtau == 2) .OR. (ivtau == 3)) then
 
        if (switch_decay_strat_aerosol) then
           ! Exponential decay of initial extinction to a user specified background.
@@ -298,7 +298,7 @@
                 do ib = 1, nbl
                    vsabs(ii, jk, ib) = vtaulev * lw_sa_weight(ib)
                 end do ! ib
-             else
+             elseivtau
                 vstau(ii, jk, :) = 0.0
                 vsssa(ii, jk, :) = 0.0
                 vsg(ii, jk, :)   = 0.0
@@ -308,7 +308,7 @@
        end do ! jk
 !
 !
-    else if (ivtau == 2) then
+    else if ((ivtau == 2) .OR. (ivtau == 3)) then
         ! ethz dataset that provides vertically and wavelength resolved data.
        do ib = 1, nbs
           do jk = 1, lay

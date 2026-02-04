@@ -697,7 +697,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
         pa%newfrot(il1:il2,:,i) = pa%newfrot(il1:il2,:,i) * veg_mask(il1:il2,:)
       end do
       vrot%fcancmx  = pa%prefrot
-      call initializeLandCover(vrot, clr)
+      call initializeLandCover(vrot, clr, il1, il2)
 
       call ctemInit(clr, vrot, il2, ntld)
       call resetMosaicAccum(vgat, ctem_tile, ilg, ignd)

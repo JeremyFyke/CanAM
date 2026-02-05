@@ -298,7 +298,7 @@
                 do ib = 1, nbl
                    vsabs(ii, jk, ib) = vtaulev * lw_sa_weight(ib)
                 end do ! ib
-             elseivtau
+             else
                 vstau(ii, jk, :) = 0.0
                 vsssa(ii, jk, :) = 0.0
                 vsg(ii, jk, :)   = 0.0

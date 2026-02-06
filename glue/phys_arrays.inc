@@ -344,6 +344,12 @@ IF_BLOCK_END
   MKARR1DN(cict3hrow,        cict3hpak,            ILG                   , 3H31, Vertically integrated non-precipitating ice water [Kg/m2]                              ,  p, 0, )
   MKARR1DN(pmsl3hrow,        pmsl3hpak,            ILG                   , 3H32, Sea-level pressure [Pa]                                                                ,  p, 0, )
   MKARR1DN(stda3hrow,        stda3hpak,            ILG                   , 3H33, Average screen level {2m} dew point temperature [K]                                    ,  p, 0, )  !
+  !
+  !     * 6-hour save fields (averaged not sampled)
+  !
+  MKARR1DN(srh6hrow,         srh6hpak,             ILG                   , 6H01, Average screen-level relative humidity [dimensionless]                                 ,  p, 0, )  
+  MKARR1DN(pcpr6hrow,        pcpr6hpak,            ILG                   , 6H02, Total liquid precipitation rate [Kg/{m2-sec}]                                          ,  p, 0, )
+  MKARR1DN(pcpn6hrow,        pcpn6hpak,            ILG                   , 6H03, Snowfall rate {water equivalent} [Kg/{m2-sec}]                                         ,  p, 0, )
   !     * lakes.
   !
   MKARR1DN(ldmxrow,          ldmxpak,              ILG                   , LDMX, Average unresolved lake mixed-layer depth in grid cell [m]                             ,  p, 0, )

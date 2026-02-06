@@ -107,7 +107,7 @@
  subroutine saveacc6(imdh, imdho, iyear, ijpak, khem, lon1, isavdts,      &
                      kount, kount_inst_extragwd, lsinst_extragwd, cf_sites_flag)
   use times_mod, only : nsecs, iday, lday
-  use intervals, only : lsgg, lsst, lsrad, lsbeg, lsday, lshf, ls3hr
+  use intervals, only : lsgg, lsst, lsrad, lsbeg, lsday, lshf, ls3hr, ls6hr
   use io_labels, only : ls, lh, lhb, lrp, lg, lctem
   use comopen,   only : nupr, npgg, nu3hr, nutd, nutm, nusite
   use tracers_info_mod, only : modl_tracers
@@ -199,6 +199,22 @@
   end if
 
 !     * save selected fields on file nu3hr every is3hr (3-hour) steps.
+
+  if (ls6hr) then
+    k=kount
+    call putgg(srh6hpak, lon1, ilat, khem, npgg, k, nupr, &
+                      nc4to8("6H01"), 1)
+    call putgg(pcpr6hpak, lon1, ilat, khem, npgg, k, nupr, &
+                      nc4to8("6H02"), 1)
+    call putgg(pcpn6hpak, lon1, ilat, khem, npgg, k, nupr, &
+                      nc4to8("6H03"), 1)
+                                            
+    call pkzeros2(srh6hpak,ijpak,   1)
+    call pkzeros2(pcpr6hpak,ijpak,  1)
+    call pkzeros2(pcpn6hpak,ijpak,  1)
+  end if ! ls6hr
+
+   !     * save selected fields on file nu3hr every is3hr (3-hour) steps.
 
   if (ls3hr) then
     k=kount

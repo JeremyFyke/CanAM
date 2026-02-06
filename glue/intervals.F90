@@ -31,6 +31,7 @@
   logical :: lcsw   !< Switch to do solar radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
   logical :: lclw   !< Switch to do thermal radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
   logical :: ls3hr  !< Variable description\f$[units]\f$
+  logical :: ls6hr  !< Variable description\f$[units]\f$
   logical :: lscosp !< Switch to use COSP (.true.= use, .false. = don't use) \f$[unitless]\f$
   logical :: lsst   !< Variable description\f$[units]\f$
 
@@ -118,6 +119,7 @@
    integer   :: idt !< Variable description\f$[units]\f$
    integer   :: isday !< Variable description\f$[units]\f$
    integer   :: is3hr !< Variable description\f$[units]\f$
+   integer   :: is6hr !< Variable description\f$[units]\f$
 
    ndays8=ndays
    nsecs8=nsecs
@@ -126,6 +128,7 @@
    idt   =int(delt)
    isday =24*int(3600./delt)
    is3hr = 3*int(3600./delt)
+   is6hr = 6*int(3600./delt)
    !
    call savingx(lssp ,issp ,idt,numsec)
    call savingx(lsgg ,isgg ,idt,numsec)
@@ -137,6 +140,7 @@
    call savingx(lstr, istr, idt,numsec)
    call savingx(lshf, ishf, idt,numsec)
    call savingx(ls3hr,is3hr,idt,numsec)
+   call savingx(ls6hr,is6hr,idt,numsec)
    call savingx(lscosp, iscosp, idt,numsec)
    call savingx(lsst, isst, idt,numsec)
    !

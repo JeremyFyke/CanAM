@@ -18,7 +18,7 @@
                     fwatrow, fcanrow, prerow, rain, snow, gtrowl, snorowl, fnrol, &
                     gustrol, zsnm, zspd, zspdso, zspdsbs, gtrowbs, ustarbs, &
                     radj,   dlonrow, arearow, jlat, il1, il2, ilg, iosic, &
-                    kount,  gmt, savebeg, saverad, save3hr, sicn_crt, lstag)
+                    kount,  gmt, savebeg, saverad, save3hr, save6hr, sicn_crt, lstag)
 !
   use agcm_types_mod,   only: phys_arrays_type
   use agcm_types_mod,   only: phys_options
@@ -41,6 +41,7 @@
   real,    intent(in) :: saverad !<
   real,    intent(in) :: savebeg !<
   real,    intent(in) :: save3hr !<
+  real,    intent(in) :: save6hr !<
   real,    intent(out) :: sicn_crt !<
 
   type(phys_arrays_type), intent(inout)    :: pa
@@ -407,6 +408,7 @@
   do il=il1, il2
     pa%pcpnrow(il)  = pa%pcpnrow(il)   + spcprow(il)*rhsirow(il) * saverad
     pa%pcpn3hrow(il)= pa%pcpn3hrow(il) + spcprow(il)*rhsirow(il) * save3hr
+    pa%pcpn6hrow(il)= pa%pcpn6hrow(il) + spcprow(il)*rhsirow(il) * save6hr
     pa%pcpnrol(il)  = spcprow(il)*rhsirow(il)
   end do
   !
@@ -532,6 +534,8 @@
     pa%su3hrow(il)  =pa%su3hrow(il)  +sfcurow(il)*save3hr
     pa%sv3hrow(il)  =pa%sv3hrow(il)  +sfcvrow(il)*save3hr
     pa%pmsl3hrow(il)=pa%pmsl3hrow(il)+pmsl(il)*save3hr
+    
+    pa%srh6hrow(il)  =pa%srh6hrow(il)  +sfchrow(il)*save6hr
 
     pa%wgl3hrow(il)=pa%wglrow(il,1)
     pa%wgf3hrow(il)=pa%wgfrow(il,1)

@@ -667,6 +667,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   real :: rhoair
   real :: rog
   real :: save3hr
+  real :: save6hr  
   real :: savebeg
   real :: savemon
   real :: saverad
@@ -889,6 +890,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   saverad = 1./real(israd)
   savemon = 1./real(ismon)
   save3hr = 1./real(3*nint(3600./delt))
+  save6hr = 1./real(6*nint(3600./delt))  
   rcdt    = 1./dtadv
   fac     = 1./(grav*dtadv)
   msg     = ilev-levs
@@ -1040,7 +1042,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
                   dpog, dshj, shj, sgj, shtj, sgbj, rain, snow, rainls, depbrol, &
                   gustrol, utendcv, vtendcv, ozchm, hno3phs, nh3phs, nh4phs,     &
                   il1, il2, delt, dtadv, jlat, kount, lstag,                     &
-                  saverad, save3hr, ishf, msg, radj)
+                  saverad, save3hr, save6hr, ishf, msg, radj)
 !
 ! =============================================================================
 ! Call the interface to gas-phase chemistry, when phys_options%gas_chem = TRUE
@@ -1082,7 +1084,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
                fwatrow, fcanrow, rain, snow, gtrowl, snorowl, fnrol, &
                gustrol, zsnm, zspd, zspdso, zspdsbs, gtrowbs, ustarbs, &
                radj,   dlonrow, arearow, jlat, il1, il2, ilg, iosic, &
-               kount,  gmt, savebeg, saverad, save3hr, lstag)
+               kount,  gmt, savebeg, saverad, save3hr, save6hr, lstag)
   
   !=======================================================================
   !     * tracer-specific injections and sinks.

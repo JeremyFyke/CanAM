@@ -14,7 +14,7 @@
                        dshj, shj, sgj, shtj, sgbj, rain, snow, rainls, depbrol,   &
                        gustrol, utendcv, vtendcv, ozchm, hno3phs, nh3phs, nh4phs, &
                        il1, il2, delt, dtadv, jlat, kount, lstag,                 &
-                       saverad, save3hr, ishf, msg, radj)
+                       saverad, save3hr, save6hr, ishf, msg, radj)
   use agcm_types_mod,   only : phys_arrays_type
   use agcm_types_mod,   only : phys_options
   use agcm_types_mod,   only : phys_diag
@@ -34,6 +34,7 @@
   real, intent(in) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
   real, intent(in) :: dtadv  !< Timestep for atmospheric model \f$[seconds]\f$
   real, intent(in) :: save3hr  !< Reciprocal of timestep interval to save 3-hour output \f$[unitless]\f$
+  real, intent(in) :: save6hr  !< Reciprocal of timestep interval to save 6-hour output \f$[unitless]\f$  
   real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
 
   type(phys_arrays_type), intent(inout)          :: pa
@@ -397,6 +398,9 @@
     pa%pcpl3hrow(il) = pa%pcpl3hrow(il) + rainls(il)*save3hr
     pa%pcps3hrow(il) = pa%pcps3hrow(il) + rainsc(il)*save3hr
 
+    pa%pcpr6hrow (il) = pa%pcpr6hrow (il) + rain(il)*save6hr
+    pa%pcpn6hrow (il) = pa%pcpn6hrow (il) + snow(il)*save6hr
+        
     !         * sample the precipitation
 
     pa%pcprol(il)  = prerow(il)

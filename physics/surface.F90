@@ -18,7 +18,7 @@
                     fwatrow, fcanrow, rain, snow, gtrowl, snorowl, fnrol, &
                     gustrol, zsnm, zspd, zspdso, zspdsbs, gtrowbs, ustarbs, &
                     radj,   dlonrow, arearow, jlat, il1, il2, ilg, iosic, &
-                    kount,  gmt, savebeg, saverad, save3hr, lstag)
+                    kount,  gmt, savebeg, saverad, save3hr, save6hr, lstag)
 !
   use agcm_types_mod,   only: phys_arrays_type
   use agcm_types_mod,   only: phys_options
@@ -39,9 +39,10 @@
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   logical, intent(in) :: lstag
   real,    intent(in) :: gmt  !< Real value of number of elapsed seconds in current day \f$[seconds]\f$
-  real,    intent(in) :: saverad !<
+  real,    intent(in) :: saverad !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
   real,    intent(in) :: savebeg !<
-  real,    intent(in) :: save3hr !<
+  real,    intent(in) :: save3hr !< Reciprocal of timestep interval to save 3-hour output \f$[unitless]\f$
+  real,    intent(in) :: save6hr !<   Reciprocal of timestep interval to save 6-hour output \f$[unitless]\f$
 
   type(phys_arrays_type), intent(inout)    :: pa
 
@@ -399,6 +400,7 @@
     pa%pcpnrol(il)  = spcprow(il) * rhsirow(il)
     pa%pcpnrow(il)  = pa%pcpnrow(il)   + pa%pcpnrol(il) * saverad
     pa%pcpn3hrow(il)= pa%pcpn3hrow(il) + pa%pcpnrol(il) * save3hr
+    pa%pcpn3hrow(il)= pa%pcpn3hrow(il) + pa%pcpnrol(il) * save6hr    
   end do
   !
   if (phys_options%pla) then
@@ -523,6 +525,8 @@
     pa%sv3hrow(il)  =pa%sv3hrow(il)  +sfcvrow(il)*save3hr
     pa%pmsl3hrow(il)=pa%pmsl3hrow(il)+pmsl(il)*save3hr
 
+    pa%srh6hrow(il)  =pa%srh6hrow(il)  +sfchrow(il)*save6hr
+        
     pa%wgl3hrow(il)=pa%wglrow(il,1)
     pa%wgf3hrow(il)=pa%wgfrow(il,1)
     pa%sq3hrow(il)=sfcqrow(il)

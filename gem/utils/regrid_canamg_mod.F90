@@ -22,6 +22,7 @@
   !        Staggerred levels ip1 lists and vertical coordinates
   integer                        :: nkM, nkT, nkW, ip1vM_diag, ip1vT_diag, ip1vG_diag
   integer, dimension(:), pointer :: ip1vM, ip1vT, ip1vW
+  real, dimension(:), pointer    :: hybm, hybt
   type(vgrid_descriptor)         :: vgd
 
   real, dimension(:,:), pointer :: grid_mask_sub, lat_out, lon_out
@@ -53,39 +54,9 @@
   type(ESMF_routeHandle) :: erh_yin_to_gu1x1, erh_yan_to_gu1x1
   integer, dimension(2) :: grid_out_shape
 
-  ! Only for use when "write_cccma_output=.true." setting
-  integer, dimension(50), target :: ccc_therm49_lev = &
-               [-0125, -0165, -0218, -0286, -0373, -0484, -0624, -0800,    10,    13, &
-                   16,    20,    25,    31,    39,    48,    58,    70,    84,   101, &
-                  120,   142,   167,   195,   227,   263,   303,   347,   394,   446, &
-                  502,   561,   619,   673,   720,   761,   796,   827,   853,   875, &
-                  893,   909,   923,   937,   951,   965,   979,   990,   997,  1000]
-  integer, dimension(50), target :: ccc_mom49_lev = &
-               [-0108, -0144, -0190, -0250, -0327, -0426, -0550, -0708, -0904, 99115, &
-                99145, 99182, 99228, 99283, 99350, 99430, 99525, 99637, 99769, 99923, &
-                  110,   131,   154,   181,   211,   245,   283,   325,   370,   420, &
-                  474,   531,   592,   648,   698,   742,   780,   813,   841,   865, &
-                  885,   902,   916,   930,   944,   958,   972,   986,   995,  1000]
-
-  integer, dimension(81), target :: ccc_therm80_lev = &
-        [-4921, -3129, -3180, -3252, -3353, -3493, -3691, -3965, -2135, -2189, -2265, &
-                -2371, -2519, -2726, -1101, -1140, -1194, -1265, -1361, -1489, -1655, &
-                -1870, -0115, -0151, -0197, -0254, -0326, -0415, -0524, -0658, -0821, &
-                99102, 99125, 99153, 99186, 99225, 99270, 99321, 99380, 99446, 99519, &
-                99600, 99689, 99786, 99893,   101,   114,   128,   144,   161,   180, &
-                  201,   224,   249,   276,   305,   338,   372,   409,   449,   491, &
-                  535,   581,   628,   675,   720,   761,   796,   827,   853,   875, &
-                  893,   909,   923,   937,   951,   965,   979,   990,   997,  1000]
-  integer, dimension(81), target :: ccc_mom80_lev = &
-        [-4778, -3109, -3152, -3213, -3298, -3417, -3584, -3817, -2114, -2160, -2224, &
-                -2313, -2439, -2614, -2858, -1119, -1165, -1227, -1310, -1421, -1567, &
-                -1757, -0100, -0132, -0173, -0224, -0288, -0368, -0467, -0588, -0736, &
-                -0915, 99113, 99139, 99169, 99205, 99247, 99295, 99350, 99413, 99482, &
-                99559, 99644, 99737, 99839, 99951,   107,   121,   136,   152,   171, &
-                  190,   212,   236,   262,   290,   321,   355,   390,   429,   469, &
-                  513,   558,   605,   652,   698,   742,   780,   813,   841,   865, &
-                  885,   902,   916,   930,   944,   958,   972,   986,   995,  1000]
-  integer, dimension(:), pointer :: ccc_therm_lev, ccc_mom_lev
+  ! Arrays to hold the ccc-formatted vertical pressure coordinate (with 99 levelling information and 
+  ! exponent truncation in leading negative numbers)
+  integer, dimension(:), allocatable :: ccc_therm_lev, ccc_mom_lev
 
   integer, parameter :: pres_nlevs = 27
   integer, dimension(pres_nlevs), parameter :: pLevs = &
@@ -195,19 +166,14 @@
 
   ! Model (Physics) grid parameters
   call define_model_yygrid_parameters(fdin, irank, offset_hrs, regrid_type, runStartDate, exp_Date)
-
-  ! The following segment is useful for the vertical level attributes for the ccc-formatted output
+   
+  
+  ! The following segment converts the vertical level information into the ccc-formatted output information for the vertical 
+  ! grid
   if (.not. pres_levels_L) then
-     if (nkM == 82) then ! for MAM runs with ilev=80
-        ccc_mom_lev   => ccc_mom80_lev
-        ccc_therm_lev => ccc_therm80_lev
-     else if (nkM == 51) then ! for non-MAM runs with ilev=49
-        ccc_mom_lev   => ccc_mom49_lev
-        ccc_therm_lev => ccc_therm49_lev
-     else
-        write(stdout, *) "ccc momentum/thermodynamic levels not properly defined for this model run"
-        stop
-     end if
+     
+     ccc_therm_lev = convert_hybrid_to_cccma(hybt(1:size(hybt)-1))
+     ccc_mom_lev = convert_hybrid_to_cccma(hybm(1:size(hybm)-1))
   end if
 
   hour_int = 1
@@ -514,6 +480,9 @@
        print*, 'regrid_canamg error: cannot access the coordinate descriptor'
        stop
     end if
+    ! Read in hybrid vertical levels for momentum
+    if (vgd_get(vgd, 'VCDM - vertical coordinate (m)', hybm) /= VGD_OK) err = -1
+    if (vgd_get(vgd, 'VCDT - vertical coordinate (t)', hybt) /= VGD_OK) err = -1
     if (vgd_get(vgd, 'VIPM - level ip1 list (m)', ip1vM) /= VGD_OK) err = -1
     if (vgd_get(vgd, 'VIPT - level ip1 list (t)', ip1vT) /= VGD_OK) err = -1
     if (vgd_get(vgd, 'VIPW - level ip1 list (w)', ip1vW) /= VGD_OK) err = -1
@@ -786,11 +755,11 @@
       ! Deji's modifs from Oct 31 2025
       if (.not. pres_levels_L) then
         if (ip1 == ip1vT_diag .or. ip1 == ip1vT(1)) then
-          is_thermo = .true.
+         is_thermo = .true.
           if (ip1 == ip1vT_diag) cycle
-        end if
+      end if
         if (ip1 == ip1vM_diag .or. ip1 == ip1vM(1)) then
-          is_mom = .true.
+         is_mom = .true.
           if (ip1 == ip1vM_diag) cycle
         end if
       end if
@@ -1409,6 +1378,72 @@
 
    return
  end subroutine regrid_yg_field_esmf
+
+
+pure function convert_hybrid_to_cccma(hyb_levels) result(new_levels_int)
+    ! Function to convert into old CCCma format
+    implicit none
+    real,    intent(in)  :: hyb_levels(:)
+    integer, allocatable :: new_levels_int(:)
+
+    integer :: n
+    real, allocatable    :: incoming_hyb_levels(:)
+    real, allocatable    :: new_levels(:)
+    real, allocatable    :: log10_exponent(:)
+    real, allocatable    :: log10_remainder(:)
+    logical, allocatable :: intermediate_pressure_mask(:)
+    logical, allocatable :: low_pressure_mask(:)
+    
+    ! Size of input array
+    n = size(hyb_levels)
+
+    ! Allocate internal arrays
+    allocate(incoming_hyb_levels(n), new_levels(n))
+    allocate(log10_exponent(n), log10_remainder(n))
+    allocate(intermediate_pressure_mask(n), low_pressure_mask(n))
+    allocate(new_levels_int(n))
+
+    ! Step 1: multiply levels by 1000 to get hPa information
+    incoming_hyb_levels = hyb_levels * 1000.0
+    new_levels = incoming_hyb_levels
+
+    ! Mask 1: 10 <= P < 100
+    ! This mask is necessary to get the "99" coding which allows for 1 decimal 
+    ! point within the CCCma-format
+    intermediate_pressure_mask = (new_levels >= 10.0) .and. (new_levels < 100.0)
+    where (intermediate_pressure_mask)
+         new_levels  = 99000.0 + nint(new_levels * 10.0)
+    end where
+
+    ! Mask 2: low pressures (P < 10)
+    ! This mask is necessary to retrieve the log_10 coding for low pressures
+    ! where first integer is the exponent and the ramainder is the 2 decimal
+    ! description of the pressure
+    low_pressure_mask = (new_levels < 10.0)
+
+    ! log10 exponent = floor(log10(abs(P)))
+    ! and retrieve the remainder
+    log10_exponent = 0.0
+    log10_remainder = 0.0
+    where (low_pressure_mask)
+        log10_exponent = floor(log10(abs(new_levels)))
+        ! Multiply*100 then nint to round to 2 decimals, then scale
+        log10_remainder = nint((10.0**(-log10_exponent)) * new_levels * 100.0)
+    end where
+
+    ! Apply conversion:
+    ! if exponent == 0: only the negative remainder
+    ! else            : -exp*1000 + remainder
+    where (low_pressure_mask .and. log10_exponent == 0.0)
+        new_levels = -log10_remainder
+    elsewhere (low_pressure_mask)
+        new_levels = log10_exponent*1000.0 - log10_remainder
+    end where
+
+    ! Convert to integers
+    new_levels_int = int(new_levels)
+
+end function convert_hybrid_to_cccma
 
 
  end module regrid_canamg_mod

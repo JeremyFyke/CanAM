@@ -111,7 +111,7 @@ subroutine classb(thpor,thlret,thlmin,bi,psisat,grksat, &
   real, intent(in) :: tcsand !<
   !
   real, intent(in), dimension(nl,nm) :: soci !<
-  real, intent(out), dimensions(NL,NM,IG) :: THFC_CMIP !new CMIP7 field capacity output
+  real, intent(out), dimension(NL,NM,IG) :: THFC_CMIP !new CMIP7 field capacity output
   !
   integer :: i !<
   integer :: j !<

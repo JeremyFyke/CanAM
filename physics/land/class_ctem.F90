@@ -710,6 +710,8 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, dimension(ilgm,ignd)     :: hcpsgat !<
   real, dimension(ilgm,ignd)     :: tcsgat !<
   real, dimension(ilgm,ignd)     :: thfcgat !<
+  real, dimension(ilgm,ignd)     :: THFC_CMIPgat !<
+  real, dimension(ilg,ntld,ignd) :: THFC_CMIProt !<
   real, dimension(ilgm,ignd)     :: thlwgat !<
   real, dimension(ilgm,ignd)     :: psiwgat !<
   real, dimension(ilgm,ignd)     :: zbtwgat !<
@@ -1298,7 +1300,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   tgrow=0.   ; zpndrow=0. ; tbasrow=0.
   tvrow=0.   ; wvlrow=0.  ; wvfrow=0.
   ttrow=0.   ; mvrow=0.   ; wsnorow=0.
-  wgfrow=0.  ; wglrow=0.  ; dzgrow=0.  ; porgrow=0.  ; fcaprow=0.
+  wgfrow=0.  ; wglrow=0.  ; dzgrow=0.  ; porgrow=0.  ; fcaprow=0. ;  thfccmiprow=0.
   bsfrac=0.  ; smfrac=0.  ; gtrowbs=0. ; vmodsbs=0.
   ustarbs=0. ; cdml=0.    ; fcanrow=0. ; lnz0row=0.
   fcrol=0.   ; fgrol=0.   ; fcsrol=0.  ; fgsrol=0.
@@ -1349,7 +1351,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                   algwvrot,algwnrot,algdvrot,algdnrot, &
                   sandrot,clayrot,orgmrot,socirot,delz,zbot, &
                   sdeprot,isndrot,igdrrot,tcsand, &
-                  ilg,ntld,il1,il2,ntld,ignd,THFC_CMIP)
+                  ilg,ntld,il1,il2,ntld,ignd,THFC_CMIProt)
     end if
     !-----------------------------------------------------------------------
     ! * Zero out gathered variables.
@@ -1406,7 +1408,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                  hgtdgat,acvdgat,acidgat,tsfsgat,wsnogat, &
                  porggat,thrgat, thmgat, bigat,  psisgat, &
                  grksgat,thragat,hcpsgat,tcsgat, igdrgat, &
-                 thfcgat,thlwgat,psiwgat,dlzwgat,zbtwgat, &
+                 thfcgat,THFC_CMIPgat,thlwgat,psiwgat,dlzwgat,zbtwgat, &
                  vmodgat,zsnlgat,zplggat,zplsgat,tacgat, &
                  qacgat, drngat, xslpgat,grkfgat,wfsfgat, &
                  wfcigat,algwvgat,algwngat,algdvgat, &
@@ -1430,7 +1432,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                  hgtdrot,acvdrot,acidrot,tsfsrot,wsnorot, &
                  porgrot,thrrot, thmrot, birot,  psisrot, &
                  grksrot,thrarot,hcpsrot,tcsrot, igdrrot, &
-                 thfcrot,thlwrot,psiwrot,dlzwrot,zbtwrot, &
+                 thfcrot,THFC_CMIProt,thlwrot,psiwrot,dlzwrot,zbtwrot, &
                  vmodl,  zsnlrot,zplgrot,zplsrot,tacrot, &
                  qacrot, drnrot, xslprot,grkfrot,wfsfrot, &
                  wfcirot,algwvrot,algwnrot,algdvrot, &
@@ -1953,7 +1955,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
       cfrdrol=0.0
 
       ! new cmip7 output
-      cvegtreerow = 0.0 ; cveggrassrow = 0.0 ; vghtreerow = 0.0 ; veghrow = 0.0 ; thfccmiprow = 0.0
+      cvegtreerow = 0.0 ; cveggrassrow = 0.0 ; vghtreerow = 0.0 ; veghrow = 0.0
 
     call ctem (fcancgat,  fsnowgtl,   sandgat,   claygat, &
                    ican,      ilgm,         1,       nml, &
@@ -2154,7 +2156,6 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                             ) * facgk(k)                ! veg height tree
           do l=1,ictem
             veghrow(ilk)= veghrow(ilk)  (veghgat(k,l) * fcancgat(k,l) ) * facgk(k) ! veg height
-            thfccmiprow(ilk)= thfccmiprow(ilk)  + THFC_CMIP(k) * facgk(k) ! field capacity
           end do
       end do
 !   end new output for CMIP7
@@ -2502,6 +2503,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
         dzgrow (ilmos(k),l) = dzgrow (ilmos(k),l)+dlzwgat(k,l)*farea
         porgrow(ilmos(k),l) = porgrow(ilmos(k),l)+porggat(k,l)*farea
         fcaprow(ilmos(k),l) = fcaprow(ilmos(k),l)+thfcgat(k,l)*farea
+        thfccmiprow(ilmos(k),l)= thfccmiprow(ilmos(k),l)+THFC_CMIPgat(k,l)*farea ! field capacity
         wgfrow (ilmos(k),l) = wgfrow (ilmos(k),l)+ &
                               thicgat(k,l)*dlzwgat(k,l)*rhoice*farea
         wglrow (ilmos(k),l) = wglrow (ilmos(k),l)+ &

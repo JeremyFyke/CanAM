@@ -21,6 +21,7 @@
 
       SUBROUTINE RPN_COMM_xch_halons(g,minx,maxx,miny,maxy,ni,nj,nk,halox,haloy,periodx,periody)
       use rpn_comm
+      use rpn_comm_mpi
       implicit none
 !
 !	exchange a halo with neighbours
@@ -30,8 +31,6 @@
       logical periodx,periody
 !	integer *8 mem_time, exch_time, ewtime
       integer g(minx:maxx,miny:maxy,nk)
-!
-!	include 'mpif.h'
 !
       integer halo_to_east(halox,nj,nk),halo_to_west(halox,nj,nk)
       integer halo_from_east(halox,nj,nk),halo_from_west(halox,nj,nk)

@@ -321,7 +321,7 @@
         DEF1(10) = '/dev/null'
       ENDIF
 
-      DEBUG  = (DEF1(13)  .EQ.'DEBUG')       ! -m  (non par defaut)
+      DEBUG  = ((DEF1(13)  .EQ.'DEBUG') .or. (DEF1(13) .EQ. 'EXTRA'))       ! -m  (non par defaut)
       DRYRUN  = (DEF1(146)  .EQ.'DRYRUN')    ! -dryrun  (non par defaut)
       FASTIO = (DEF1(22).EQ.'OUI')           ! -f  (oui par defaut)
       DIAG   = (DEF1(8) .EQ.'OUI')  .OR.  (DEF1(13).EQ.'INFORM') 
@@ -423,13 +423,12 @@
 !     IMPRIMER L'INDICATIF DE FIN DU PGM.
    30 IF( BOX ) THEN
          app_status=app_end(-1)
+         CALL QQEXIT(app_status)
+      ELSE IF(ETAT .EQ. 'ABORT') THEN
+         WRITE(6,*)'***   E D I T F S T   A V O R T E   ***'
+         CALL QQEXIT(50)
       ELSE
-         IF(ETAT .EQ. 'ABORT') THEN
-            WRITE(6,*)'***   E D I T F S T   A V O R T E   ***'
-         ELSE
-            WRITE(6,*)'***   E D I T F S T   T E R M I N E   ***'
-         ENDIF
+         WRITE(6,*)'***   E D I T F S T   T E R M I N E   ***'
       ENDIF
-      IF(ETAT .EQ. 'ABORT') CALL QQEXIT(50)  ! get error exit code back to shell
       STOP
       END 

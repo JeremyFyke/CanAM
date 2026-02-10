@@ -2134,7 +2134,6 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
 !   new output for CMIP7
 !   this assumed the standard CTEM PFTs
       do k=1,nml
-        ilk = ilmos(k)
           cvegtreerow(ilmos(k)) = cvegtreerow(ilmos(k)) + &
                             ((gleafcgat(k,1)+stemcgat(k,1)+rootcgat(k,1)+bleafcgat(k,1))* fcancgat(k,1) + &
                             (gleafcgat(k,2)+stemcgat(k,2)+rootcgat(k,2)+bleafcgat(k,2))* fcancgat(k,2) + &

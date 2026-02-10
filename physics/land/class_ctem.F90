@@ -105,7 +105,9 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                        pregat, & ! used in lakes/oceans components ...
   !
   ! For gas-phase chemistry, if needed:
-                       vddprow, vdsfrow, switch_gas_chem)
+                       vddprow, vdsfrow, switch_gas_chem, &
+  ! New CMIP7 output
+                       cvegtreerow, cveggrassrow, vghtreerow, veghrow, thfccmiprow)
   ! ===========================================================================
   !
   !     * Feb 09/2022 - E. Chan.    - Merge updates from CanESM5 v5.1.0.
@@ -585,6 +587,13 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   !
   real, intent(inout), dimension(ilgm) :: pregat !<
 
+  ! new cmpi7 output
+  real, intent(inout), dimension(ilg) :: cvegtreerow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: cveggrassrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: vghtreerow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: veghrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: thfccmiprow !< Variable description\f$[units]\f$
+ 
   integer, intent(in)    :: ictemmod !< Variable description\f$[units]\f$
 
 ! Gas-phase chemistry
@@ -1340,7 +1349,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                   algwvrot,algwnrot,algdvrot,algdnrot, &
                   sandrot,clayrot,orgmrot,socirot,delz,zbot, &
                   sdeprot,isndrot,igdrrot,tcsand, &
-                  ilg,ntld,il1,il2,ntld,ignd)
+                  ilg,ntld,il1,il2,ntld,ignd,THFC_CMIP)
     end if
     !-----------------------------------------------------------------------
     ! * Zero out gathered variables.
@@ -1943,6 +1952,9 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
       cfrhrol=0.0
       cfrdrol=0.0
 
+      ! new cmip7 output
+      cvegtreerow = 0.0 ; cveggrassrow = 0.0 ; vghtreerow = 0.0 ; veghrow = 0.0 ; thfccmiprow = 0.0
+
     call ctem (fcancgat,  fsnowgtl,   sandgat,   claygat, &
                    ican,      ilgm,         1,       nml, &
                    ignd,     ictem,      iday,   radjgat, &
@@ -2115,6 +2127,37 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                          +fcancgat(k,9) &
                         )*farea                ! c4pftfrac
     end do
+
+
+!   new output for CMIP7
+!   this assumed the standard CTEM PFTs
+      do k=1,nml
+        ilk = ilmos(k)
+          cvegtreerow(ilk) = cvegtreerow(ilk) + &
+                            ((gleafcgat(k,1)+stemcgat(k,1)+rootcgat(k,1)+bleafcgat(k,1))* fcancgat(k,1) + &
+                            (gleafcgat(k,2)+stemcgat(k,2)+rootcgat(k,2)+bleafcgat(k,2))* fcancgat(k,2) + &
+                            (gleafcgat(k,3)+stemcgat(k,3)+rootcgat(k,3)+bleafcgat(k,3))* fcancgat(k,3) + &
+                            (gleafcgat(k,4)+stemcgat(k,4)+rootcgat(k,4)+bleafcgat(k,4))* fcancgat(k,4) + &
+                            (gleafcgat(k,5)+stemcgat(k,5)+rootcgat(k,5)+bleafcgat(k,5))* fcancgat(k,5) &
+                            ) * facgk(k)                ! cveg tree
+
+          cveggrassrow(ilk) = cveggrassrow(ilk)  &
+                            ((gleafcgat(k,8)+stemcgat(k,8)+rootcgat(k,8)+bleafcgat(k,9))*fcancgat(k,8) + &
+                            (gleafcgat(k,9)+stemcgat(k,9)+rootcgat(k,9)+bleafcgat(k,9))*fcancgat(k,9) &
+                            ) * facgk(k)                ! cveg grass
+          veghtreerow(ilk)= veghtreerow(ilk)  &
+                            (veghgat(k,1) * fcancgat(k,1)) + &
+                            (veghgat(k,2) * fcancgat(k,2)) + &
+                            (veghgat(k,3) * fcancgat(k,3)) + &
+                            (veghgat(k,4) * fcancgat(k,4)) + &
+                            (veghgat(k,5) * fcancgat(k,5)) &
+                            ) * facgk(k)                ! veg height tree
+          do l=1,ictem
+            veghrow(ilk)= veghrow(ilk)  (veghgat(k,l) * fcancgat(k,l) ) * facgk(k) ! veg height
+            thfccmiprow(ilk)= thfccmiprow(ilk)  + THFC_CMIP(k) * facgk(k) ! field capacity
+          end do
+      end do
+!   end new output for CMIP7
 
   end if  ! end conditional nml>0
   !-----------------------------------------------------------------------

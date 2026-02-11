@@ -592,7 +592,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(inout), dimension(ilg) :: cveggrassrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: vghtreerow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: veghrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ignd) :: thfccmiprow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: thfccmiprow !< Variable description\f$[units]\f$
  
   integer, intent(in)    :: ictemmod !< Variable description\f$[units]\f$
 
@@ -710,8 +710,8 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, dimension(ilgm,ignd)     :: hcpsgat !<
   real, dimension(ilgm,ignd)     :: tcsgat !<
   real, dimension(ilgm,ignd)     :: thfcgat !<
-  real, dimension(ilgm,ignd)     :: THFC_CMIPgat !<
-  real, dimension(ilg,ntld,ignd) :: THFC_CMIProt !<
+  real, dimension(ilgm)     :: THFC_CMIPgat !<
+  real, dimension(ilg,ntld) :: THFC_CMIProt !<
   real, dimension(ilgm,ignd)     :: thlwgat !<
   real, dimension(ilgm,ignd)     :: psiwgat !<
   real, dimension(ilgm,ignd)     :: zbtwgat !<
@@ -2488,6 +2488,11 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
     !
     !        * calculate wgl/wgf and invariant ignd fields.
     !
+    
+    do k=1,nml
+       thfccmiprow(ilmos(k))= thfccmiprow(ilmos(k))+THFC_CMIPgat(k)*farea ! field capacity
+    end do
+
     do l=1,ignd
       do k=1,nml
         if (flndrow(ilmos(k))>0.) then
@@ -2499,7 +2504,6 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
         dzgrow (ilmos(k),l) = dzgrow (ilmos(k),l)+dlzwgat(k,l)*farea
         porgrow(ilmos(k),l) = porgrow(ilmos(k),l)+porggat(k,l)*farea
         fcaprow(ilmos(k),l) = fcaprow(ilmos(k),l)+thfcgat(k,l)*farea
-        thfccmiprow(ilmos(k),l)= thfccmiprow(ilmos(k),l)+THFC_CMIPgat(k,l)*farea ! field capacity
         wgfrow (ilmos(k),l) = wgfrow (ilmos(k),l)+ &
                               thicgat(k,l)*dlzwgat(k,l)*rhoice*farea
         wglrow (ilmos(k),l) = wglrow (ilmos(k),l)+ &

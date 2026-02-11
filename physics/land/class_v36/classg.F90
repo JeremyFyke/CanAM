@@ -207,7 +207,7 @@ subroutine classg (tbargat,thlqgat,thicgat,tpndgat,zpndgat, &
   real, intent(in)    :: hcpsrot(nl,nt,ig) !<
   real, intent(in)    :: tcsrot (nl,nt,ig) !<
   real, intent(in)    :: thfcrot(nl,nt,ig) !<
-  real, intent(in)    :: THFC_CMIProt(nl,nt,ig) !<
+  real, intent(in)    :: THFC_CMIProt(nl,nt) !<
   real, intent(in)    :: thlwrot(nl,nt,ig) !<
   real, intent(in)    :: psiwrot(nl,nt,ig) !<
   real, intent(in)    :: dlzwrot(nl,nt,ig) !<
@@ -240,7 +240,7 @@ subroutine classg (tbargat,thlqgat,thicgat,tpndgat,zpndgat, &
   real, intent(inout)    :: hcpsgat(ilg,ig) !<
   real, intent(inout)    :: tcsgat (ilg,ig) !<
   real, intent(inout)    :: thfcgat(ilg,ig) !<
-  real, intent(inout)    :: THFC_CMIPgat(ilg,ig) !<
+  real, intent(inout)    :: THFC_CMIPgat(ilg) !<
   real, intent(inout)    :: thlwgat(ilg,ig) !<
   real, intent(inout)    :: psiwgat(ilg,ig) !<
   real, intent(inout)    :: dlzwgat(ilg,ig) !<
@@ -416,6 +416,7 @@ subroutine classg (tbargat,thlqgat,thicgat,tpndgat,zpndgat, &
     radjgat(k)=radj   (ilmos(k))
     vmodgat(k)=vmodl  (ilmos(k))
     depbgat(k)=depbrow(ilmos(k))
+    THFC_CMIPgat(k)=THFC_CMIProt(ilmos(k),jlmos(k))
   end do ! loop 100
   !
   do l=1,ig
@@ -433,7 +434,6 @@ subroutine classg (tbargat,thlqgat,thicgat,tpndgat,zpndgat, &
       hcpsgat(k,l)=hcpsrot(ilmos(k),jlmos(k),l)
       tcsgat (k,l)=tcsrot (ilmos(k),jlmos(k),l)
       thfcgat(k,l)=thfcrot(ilmos(k),jlmos(k),l)
-      THFC_CMIPgat(k,l)=THFC_CMIProt(ilmos(k),jlmos(k),l)
       thlwgat(k,l)=thlwrot(ilmos(k),jlmos(k),l)
       psiwgat(k,l)=psiwrot(ilmos(k),jlmos(k),l)
       dlzwgat(k,l)=dlzwrot(ilmos(k),jlmos(k),l)

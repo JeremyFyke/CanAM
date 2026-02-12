@@ -275,7 +275,7 @@ subroutine classb(thpor,thlret,thlmin,bi,psisat,grksat, &
   end do ! loop 300
 
   ! average THFC_CMIP_TMP at the end
-  THFC_CMIP_TMP(:,:,:)=0.0
+  THFC_CMIP(:,:)=0.0
   do j=1,ig
     do m=1,im
       do i=il1,il2

@@ -817,11 +817,11 @@ IF_BLOCK_END
   MKARR1DN(clndrow,          clndpak,              ILG                   , CLND, Total carbon over land {live vegetation + dead organic matter} [KgC/m2]                ,  p, 0, )
 
 ! new CMIP7 output
-  MKARR1DN(cvegtreerow,     cvegtreepak,           ILG                   , TCVE, Grid-averaged tree vegetation biomass for CMIP 7 [KgC/m2]                              ,  p, 0, )
-  MKARR1DN(cveggrassrow,    cveggrasspak,          ILG                   , GCVE, Grid-averaged grass vegetation biomass for CMIP 7 [KgC/m2]                             ,  p, 0, )
-  MKARR1DN(vghtreerow,      vghtreepak,            ILG                   , THGT, Grid-averaged tree height for CMIP 7 [m]                                               ,  p, 0, )
+  MKARR1DN(cvegtreerow,     cvegtreepak,           ILG                   , CVTR, Grid-averaged tree vegetation biomass for CMIP 7 [KgC/m2]                              ,  p, 0, )
+  MKARR1DN(cveggrassrow,    cveggrasspak,          ILG                   , CVGR, Grid-averaged grass vegetation biomass for CMIP 7 [KgC/m2]                             ,  p, 0, )
+  MKARR1DN(vghtreerow,      vghtreepak,            ILG                   , VHTR, Grid-averaged tree height for CMIP 7 [m]                                               ,  p, 0, )
   MKARR1DN(veghrow,         veghpak,               ILG                   , VGHT, Grid-averaged vegetation height for CMIP 7 [m]                                         ,  p, 0, )
-  MKARR1DN(thfccmiprow,     thfccmippak,           ILG                   , FCCM, Grid-averaged CMIP7 field capacity [Kg/m2]                                             ,  p, 0, )
+  MKARR1DN(thfccmiprow,     thfccmippak,           ILG                   , PORF, Grid-averaged CMIP7 field capacity [Kg/m2]                                             ,  p, 0, )
 !
 ! instantaneous output (used for subdaily output)
 !

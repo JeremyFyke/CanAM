@@ -239,7 +239,7 @@
   
 ! Work-around for issues in reading multi-level explosive volcano optics input, when 'LEVSA'
 ! is greater than number of model levels
-  if (options%explvol .and. ivtau == 2) then
+  if (options%explvol .and. ((ivtau == 2) .OR. (ivtau == 3))) then
   ! First for the target "ROL" arrays
      nbnds(1) = nbs ; nbnds(2) = nbs ; nbnds(3) = nbs ; nbnds(4) = nbl ; nbnds(5) = nbl
      nam_S(1) = "SLE" ; nam_S(2) = "SLS" ; nam_S(3) = "SLG" ; nam_S(4) = "LLE" ; nam_S(5) = "LLS"

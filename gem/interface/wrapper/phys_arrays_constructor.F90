@@ -41,7 +41,7 @@
 #  include "phys_arrays.inc"
    
     ! Special treatment for the stratospheric aerosol fields
-    if (options%explvol .and. ivtau == 2) then
+    if (options%explvol .and. ((ivtau == 2) .OR. (ivtau == 3))) then
        nullify(pa%sw_ext_sa_rol)
        pa%sw_ext_sa_rol(1:ilg, 1:levsa, 1:nbs) => p(n_sw_ext_sa_rol:)
        nullify(pa%sw_ssa_sa_rol)

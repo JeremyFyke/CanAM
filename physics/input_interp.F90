@@ -55,7 +55,7 @@
            call intfld(pa%vtaurow, pa%vtaurol, il1, il2, ilg, stepsm)
         end if
 
-     else if (ivtau == 2) then
+     else if ((ivtau == 2) .OR. (ivtau == 3)) then
         if (.not. phys_options%decay_strat_aerosol) then
 !
 !     * interpolate eth volcanic optical depth to current time step

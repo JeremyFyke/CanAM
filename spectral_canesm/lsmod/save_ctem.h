@@ -232,15 +232,15 @@ call putgg(clndpak,lon1,ilat,khem,npgg,k,nutm, &
 ! new cmip7 output
 !          cveg for trees
 call putgg(cvegtreepak,lon1,ilat,khem,npgg,k,nutm, &
-                      nc4to8("TCVE"),1)
+                      nc4to8("CVTR"),1)
 
 !          cveg for grass
 call putgg(cveggrasspak,lon1,ilat,khem,npgg,k,nutm, &
-                      nc4to8("GCVE"),1)
+                      nc4to8("CVGA"),1)
 
 !          tree height
 call putgg(vghtreepak,lon1,ilat,khem,npgg,k,nutm, &
-                      nc4to8("THGT"),1)
+                      nc4to8("VHTR"),1)
 
 !          veg height
 call putgg(veghpak,lon1,ilat,khem,npgg,k,nutm, &
@@ -248,7 +248,7 @@ call putgg(veghpak,lon1,ilat,khem,npgg,k,nutm, &
 
 !          cmip7 field capacity
 call putgg(thfccmippak,lon1,ilat,khem,npgg,k,nutm, &
-                      nc4to8("FCCM"),1)
+                      nc4to8("PORF"),1)
 
 
 !

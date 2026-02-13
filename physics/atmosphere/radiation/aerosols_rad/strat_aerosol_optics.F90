@@ -156,7 +156,7 @@
 ! lowest CanAM layer.
 
           if (ivtau == 2) then
-             troprow_loc(il1:il2) = troprow(il1:il2)
+             troprow_loc(il1:il2) = pa%troprow(il1:il2)
           elseif (ivtau == 3) then
              troprow_loc(il1:il2) = lay
           end if         

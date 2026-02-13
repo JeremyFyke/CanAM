@@ -1379,71 +1379,41 @@
    return
  end subroutine regrid_yg_field_esmf
 
+ pure function convert_hybrid_to_cccma(hyb_levels) result(new_levels)
+     ! Function to convert into old CCCma format
+     implicit none
+     real,    intent(in)  :: hyb_levels(:)
+     integer, allocatable :: new_levels(:)
 
-pure function convert_hybrid_to_cccma(hyb_levels) result(new_levels_int)
-    ! Function to convert into old CCCma format
-    implicit none
-    real,    intent(in)  :: hyb_levels(:)
-    integer, allocatable :: new_levels_int(:)
+     integer :: nk, kk
 
-    integer :: n
-    real, allocatable    :: incoming_hyb_levels(:)
-    real, allocatable    :: new_levels(:)
-    real, allocatable    :: log10_exponent(:)
-    real, allocatable    :: log10_remainder(:)
-    logical, allocatable :: intermediate_pressure_mask(:)
-    logical, allocatable :: low_pressure_mask(:)
-    
-    ! Size of input array
-    n = size(hyb_levels)
+     ! Size of input array
+     nk = size(hyb_levels)
 
-    ! Allocate internal arrays
-    allocate(incoming_hyb_levels(n), new_levels(n))
-    allocate(log10_exponent(n), log10_remainder(n))
-    allocate(intermediate_pressure_mask(n), low_pressure_mask(n))
-    allocate(new_levels_int(n))
+     ! Allocate internal arrays
+     allocate(new_levels(nk))
 
-    ! Step 1: multiply levels by 1000 to get hPa information
-    incoming_hyb_levels = hyb_levels * 1000.0
-    new_levels = incoming_hyb_levels
+     do kk = nk, 1, -1
+       if (hyb_levels(kk) >= 0.1) then
+           new_levels(kk) = nint(hyb_levels(kk) * 1.0e3)
+        else if (hyb_levels(kk) < 0.1 .and. hyb_levels(kk) >= 0.01) then
+ !          new_levels(kk) = 99000 + nint(hyb_levels(kk) * 1.0e4) !99-level encoding
+           new_levels(kk) = nint(hyb_levels(kk) * 1.0e3)
+        else if (hyb_levels(kk) < 0.01 .and. hyb_levels(kk) >= 0.001) then
+           new_levels(kk) = 0 - nint(hyb_levels(kk) * 1.0e5)
+        else if (hyb_levels(kk) < 0.001 .and. hyb_levels(kk) >= 0.0001) then
+           new_levels(kk) = -1000 - nint(hyb_levels(kk) * 1.0e6)
+        else if (hyb_levels(kk) < 0.0001 .and. hyb_levels(kk) >= 0.00001) then
+           new_levels(kk) = -2000 - nint(hyb_levels(kk) * 1.0e7)
+        else if (hyb_levels(kk) < 0.00001 .and. hyb_levels(kk) >= 0.000001) then
+           new_levels(kk) = -3000 - nint(hyb_levels(kk) * 1.0e8)
+        else if (hyb_levels(kk) < 0.000001 .and. hyb_levels(kk) >= 0.0000001) then
+           new_levels(kk) = -4000 - nint(hyb_levels(kk) * 1.0e9)
+        else
+           new_levels(kk) = -5000 - nint(hyb_levels(kk) * 1.0e10)
+        end if
+     end do
 
-    ! Mask 1: 10 <= P < 100
-    ! This mask is necessary to get the "99" coding which allows for 1 decimal 
-    ! point within the CCCma-format
-    intermediate_pressure_mask = (new_levels >= 10.0) .and. (new_levels < 100.0)
-    where (intermediate_pressure_mask)
-         new_levels  = 99000.0 + nint(new_levels * 10.0)
-    end where
-
-    ! Mask 2: low pressures (P < 10)
-    ! This mask is necessary to retrieve the log_10 coding for low pressures
-    ! where first integer is the exponent and the ramainder is the 2 decimal
-    ! description of the pressure
-    low_pressure_mask = (new_levels < 10.0)
-
-    ! log10 exponent = floor(log10(abs(P)))
-    ! and retrieve the remainder
-    log10_exponent = 0.0
-    log10_remainder = 0.0
-    where (low_pressure_mask)
-        log10_exponent = floor(log10(abs(new_levels)))
-        ! Multiply*100 then nint to round to 2 decimals, then scale
-        log10_remainder = nint((10.0**(-log10_exponent)) * new_levels * 100.0)
-    end where
-
-    ! Apply conversion:
-    ! if exponent == 0: only the negative remainder
-    ! else            : -exp*1000 + remainder
-    where (low_pressure_mask .and. log10_exponent == 0.0)
-        new_levels = -log10_remainder
-    elsewhere (low_pressure_mask)
-        new_levels = log10_exponent*1000.0 - log10_remainder
-    end where
-
-    ! Convert to integers
-    new_levels_int = int(new_levels)
-
-end function convert_hybrid_to_cccma
-
+ end function convert_hybrid_to_cccma
 
  end module regrid_canamg_mod

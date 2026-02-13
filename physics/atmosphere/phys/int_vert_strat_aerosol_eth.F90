@@ -54,12 +54,12 @@ subroutine int_vert_strat_aerosol_eth(sw_ext_sa_gcm, & ! output
   !     note that the gcm pressure goes from top to bottom while ethz pressures
   !     go from bottom to top.
 
-+  !
-+  !     method (CMIP7):
-+  !
-+  !     similar to CMIP6 but the recommendation is to use the dataset without checking
-+  !     against the local tropopause since the data provided has already been masked
-+  !     out below the tropopause.                                      
+  !
+  !     method (CMIP7):
+  !
+  !     similar to CMIP6 but the recommendation is to use the dataset without checking
+  !     against the local tropopause since the data provided has already been masked
+  !     out below the tropopause.                                      
 
   implicit none
 

@@ -22,8 +22,9 @@
 ! if rcom is present, com is ignored
 !InTf!
       subroutine RPN_COMM_i_group(com,rgroup,rcom)  !InTf!
-      use rpn_comm
-      use ISO_C_BINDING
+      use rpn_comm_globals
+      use rpn_comm_mpi
+      use rpn_comm, only: RPN_COMM_group
 !!  import :: rpncomm_group                        !InTf!
 !!  import :: rpncomm_communicator                 !InTf!
       implicit none                                !InTf!
@@ -31,7 +32,6 @@
       type(rpncomm_group), intent(OUT) :: rgroup    !InTf!
       type(rpncomm_communicator), optional, intent(IN) :: rcom        !InTf!
 
-      integer, external :: RPN_COMM_group
       integer :: temp, ierr
 
       if( present(rcom) ) then
@@ -60,10 +60,9 @@
 !      GRID, EW et NS et leur numero assigne par
 !      MPI.
 !
-      use rpn_comm
+      use rpn_comm_globals
+      use rpn_comm_mpi
       implicit none                                 !InTf!
-!      include mpif.h
-!      include rpn_comm.h
       character(len=*), intent(IN) :: com           !InTf!
       character(len=32) comm
       integer ierr,world_group

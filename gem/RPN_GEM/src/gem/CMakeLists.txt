@@ -1,10 +1,5 @@
 message(STATUS "(EC) Generating maingem* Makefile")
 
-if ((WITH_MACH) OR (CACHE WITH_MACH) OR (ENV{WITH_MACH}))
-  message(STATUS "(EC) chm_LIBRARIES= ${chm_LIBRARIES}")
-  message(STATUS "(EC) List of GEMMOD object files: ${GEMMOD_OBJ_FILES}")
-endif()
-
 find_package(MPI)
 if (MPI_FOUND)
    set(CMAKE_Fortran_COMPILER ${MPI_Fortran_COMPILER})

@@ -1,1 +1,1 @@
-pgi.cmake
+../../default/Linux-x86_64/nvhpc.cmake

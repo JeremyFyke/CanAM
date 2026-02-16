@@ -200,7 +200,7 @@
                                           shtj, &
                                           shj, &
                                           dz, &
-                                          troprow, &
+                                          troprow_loc, &
                                           pressg, &
                                           ilg, &
                                           il1, &
@@ -215,7 +215,7 @@
        ! * Evaluate the stratospheric aerosols optical properties.
        ! *
        call calc_strat_aerosol_optics(vstau, vsssa, vsg, vsabs, shtj, dz, pressg, &
-                                      vtaurow, troprow,                           &
+                                      vtaurow, troprow_loc,                       &
                                       sw_ext_sa, sw_ssa_sa, sw_g_sa, lw_abs_sa,   &
                                       ivtau, il1, il2, ilg, lay, lev)
     end if

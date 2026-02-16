@@ -178,7 +178,7 @@
           if (ivtau == 2) then
              troprow_loc(il1:il2) = troprow(il1:il2)
           elseif (ivtau == 3) then
-             troprow_loc(il1:il2) = lay
+             troprow_loc(il1:il2) = pressg(il1:il2)
           end if
 
           call int_vert_strat_aerosol_eth(sw_ext_sa, & ! output

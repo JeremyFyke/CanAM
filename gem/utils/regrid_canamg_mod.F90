@@ -753,11 +753,11 @@
       ! Deji's modifs from Oct 31 2025
       if (.not. pres_levels_L) then
         if (ip1 == ip1vT_diag .or. ip1 == ip1vT(1)) then
-          is_thermo = .true.
+         is_thermo = .true.
           if (ip1 == ip1vT_diag) cycle
-        end if
+      end if
         if (ip1 == ip1vM_diag .or. ip1 == ip1vM(1)) then
-          is_mom = .true.
+         is_mom = .true.
           if (ip1 == ip1vM_diag) cycle
         end if
       end if

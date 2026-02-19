@@ -246,11 +246,6 @@ call putgg(vghtreepak,lon1,ilat,khem,npgg,k,nutm, &
 call putgg(veghpak,lon1,ilat,khem,npgg,k,nutm, &
                       nc4to8("VGHT"),1)
 
-!          cmip7 field capacity
-call putgg(thfccmippak,lon1,ilat,khem,npgg,k,nutm, &
-                      nc4to8("PORF"),1)
-
-
 !
 !     *    zero out accumulated fields.
 !     *    note that {cveg,cdeb,chum,clai,cvgl,cvgs,cvgr,curf}

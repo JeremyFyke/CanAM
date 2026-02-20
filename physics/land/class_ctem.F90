@@ -592,7 +592,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(inout), dimension(ilg) :: cveggrassrow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: vghtreerow !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: veghrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg) :: thfccmiprow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ignd) :: thfccmiprow !< Variable description\f$[units]\f$
  
   integer, intent(in)    :: ictemmod !< Variable description\f$[units]\f$
 
@@ -710,8 +710,8 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, dimension(ilgm,ignd)     :: hcpsgat !<
   real, dimension(ilgm,ignd)     :: tcsgat !<
   real, dimension(ilgm,ignd)     :: thfcgat !<
-  real, dimension(ilgm)     :: THFC_CMIPgat !<
-  real, dimension(ilg,ntld) :: THFC_CMIProt !<
+  real, dimension(ilgm,ignd)     :: THFC_CMIPgat !<
+  real, dimension(ilg,ntld,ignd) :: THFC_CMIProt !<
   real, dimension(ilgm,ignd)     :: thlwgat !<
   real, dimension(ilgm,ignd)     :: psiwgat !<
   real, dimension(ilgm,ignd)     :: zbtwgat !<
@@ -2492,13 +2492,9 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
     !
     !        * calculate wgl/wgf and invariant ignd fields.
     !
-    
-    do k=1,nml
-       thfccmiprow(ilmos(k))= thfccmiprow(ilmos(k))+THFC_CMIPgat(k)*farea ! field capacity
-    end do
-
     do l=1,ignd
       do k=1,nml
+        thfccmiprow(ilmos(k),l) = thfccmiprow(ilmos(k),l) + THFC_CMIPgat(k,l)*farea !field capacity
         if (flndrow(ilmos(k))>0.) then
           farea=farerot(ilmos(k),jlmos(k))/flndrow(ilmos(k))
         else

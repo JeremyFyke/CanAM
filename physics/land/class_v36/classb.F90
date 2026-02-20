@@ -111,8 +111,7 @@ subroutine classb(thpor,thlret,thlmin,bi,psisat,grksat, &
   real, intent(in) :: tcsand !<
   !
   real, intent(in), dimension(nl,nm) :: soci !<
-  real, intent(out), dimension(NL,NM) :: THFC_CMIP !new CMIP7 field capacity output
-  real, dimension(NL,NM, ig) :: THFC_CMIP_TMP !new CMIP7 field capacity output
+  real, intent(out), dimension(NL,NM,ig) :: THFC_CMIP !new CMIP7 field capacity output
   !
   integer :: i !<
   integer :: j !<
@@ -203,7 +202,7 @@ subroutine classb(thpor,thlret,thlmin,bi,psisat,grksat, &
           tcs(i,m,j)=tcice
           thfc(i,m,j)=0.0
           psiwlt(i,m,j)=0.0
-          THFC_CMIP_TMP(i,m,j)=0.0
+          THFC_CMIP(i,m,j)=0.0
           thlw(i,m,j)=0.0
         else if (isand(i,m,j)==-3) then
           thpor (i,m,j)=0.0
@@ -217,7 +216,7 @@ subroutine classb(thpor,thlret,thlmin,bi,psisat,grksat, &
           tcs(i,m,j)=tcsand
           thfc(i,m,j)=0.0
           psiwlt(i,m,j)=0.0
-          THFC_CMIP_TMP(i,m,j)=0.0
+          THFC_CMIP(i,m,j)=0.0
           thlw(i,m,j)=0.0
         else if (isand(i,m,j)==-2) then
           thpor (i,m,j)=thporg(min(j,3))
@@ -232,7 +231,7 @@ subroutine classb(thpor,thlret,thlmin,bi,psisat,grksat, &
           thfc(i,m,j)=thlret(i,m,j)
           psiwlt(i,m,j)=psisat(i,m,j)*(thlmin(i,m,j)/ &
              thpor(i,m,j))**(-bi(i,m,j))
-          THFC_CMIP_TMP(I,M,J) = THLMIN(I,M,J) 
+          THFC_CMIP(I,M,J) = THLMIN(I,M,J) 
           thlw(i,m,j)=thlmin(i,m,j)
         else if (sand(i,m,j)>0.) then
           thpor (i,m,j)=(-0.126*sand(i,m,j)+48.9)/100.0
@@ -267,22 +266,12 @@ subroutine classb(thpor,thlret,thlmin,bi,psisat,grksat, &
           psiwlt(i,m,j)=150.
           thlw  (i,m,j)=thpor(i,m,j)*(psiwlt(i,m,j)/psisat(i,m,j))** &
                        (-1.0/bi(i,m,j))
-          THFC_CMIP_TMP(I,M,J) = THPOR(I,M,J) * (3.5 / PSISAT(I,M,J)) ** &
+          THFC_CMIP(I,M,J) = THPOR(I,M,J) * (3.36 / PSISAT(I,M,J)) ** &
                        ( - 1.0 / BI(I,M,J))
         end if
       end do
     end do
   end do ! loop 300
-
-  ! average THFC_CMIP_TMP at the end
-  THFC_CMIP(:,:)=0.0
-  do j=1,ig
-    do m=1,im
-      do i=il1,il2
-        THFC_CMIP(I,M) = THFC_CMIP(I,M) + (THFC_CMIP_TMP(I,M,J) * (delzw(i,m,j)*1000))
-      end do
-    end do
-  end do
   !
   return
 end subroutine classb

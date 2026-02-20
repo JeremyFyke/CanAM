@@ -821,7 +821,7 @@ IF_BLOCK_END
   MKARR1DN(cveggrassrow,    cveggrasspak,          ILG                   , CVGA, Grid-averaged grass vegetation biomass for CMIP 7 [KgC/m2]                             ,  p, 0, )
   MKARR1DN(vghtreerow,      vghtreepak,            ILG                   , VHTR, Grid-averaged tree height for CMIP 7 [m]                                               ,  p, 0, )
   MKARR1DN(veghrow,         veghpak,               ILG                   , VGHT, Grid-averaged vegetation height for CMIP 7 [m]                                         ,  p, 0, )
-  MKARR1DN(thfccmiprow,     thfccmippak,           ILG                   , PORF, Grid-averaged CMIP7 field capacity [Kg/m2]                                             ,  p, 0, )
+  MKARR2DN(thfccmiprow,     thfccmippak,           ILG,IGND              , PORF, Grid-averaged CMIP7 field capacity [Kg/m2]                                             ,  p, 0, )
 !
 ! instantaneous output (used for subdaily output)
 !

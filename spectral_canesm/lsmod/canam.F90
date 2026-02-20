@@ -3209,12 +3209,10 @@ program canam
       do l=1,ignd
         call putgg(porgpak(1,l),lon1,ilat,khem,npgg,k,nuinv, &
                        nc4to8("PORG"),lg(l))
+        !          cmip7 field capacity
+        call putgg(thfccmippak(1,l),lon1,ilat,khem,npgg,k,nuinv, &
+                       nc4to8("PORF"),lg(l))
       end do
-
-!          cmip7 field capacity
-      call putgg(thfccmippak,lon1,ilat,khem,npgg,k,nuinv, &
-                     nc4to8("PORF"),1)
-                     
       !
       do l=1,ignd
         call putgg(fcappak(1,l),lon1,ilat,khem,npgg,k,nuinv, &

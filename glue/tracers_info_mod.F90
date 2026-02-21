@@ -136,6 +136,10 @@ module tracers_info_mod
 
   ! CMAM gas-phase mechanism tracers
 !   integer :: itch4 = 0
+
+  ! Radon and 210-Pb tracers
+  integer :: itpb = 0
+  integer :: itrn = 0
   !
   !  Aerosol tracers indices for PLA calculations
   integer :: iaindt = -1  ! First index for PLA/PAM tracers

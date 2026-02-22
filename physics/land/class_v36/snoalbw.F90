@@ -87,15 +87,12 @@ subroutine snoalbw(albsno,rhosno,zsnow,hcpsno,tsnow, &
   iptbad=0
   do i=il1,il2
     if (zsnow(i)>0. .and. &
-        fi  (i)>0. .and. s(i)*delt<1.0e-4) then
+        fi(i)>0. .and. s(i)*delt<1.0e-4) then
       if (albsno(i)>0.5001 .and. (rmelt(i)>1.0e-7 .or. &
           tsnow(i)>=-0.01)) then
-        albsno(i)=(albsno(i)-0.50)*exp(-0.01*delt/3600.0)+ &
-                 0.50
-      else if (albsno(i)>0.7001 .and. rmelt(i)<=1.0e-7) &
- then
-        albsno(i)=(albsno(i)-0.70)*exp(-0.01*delt/3600.0)+ &
-                 0.70
+        albsno(i)=(albsno(i)-0.50)*exp(-0.01*delt/3600.0) + 0.50
+      else if (albsno(i)>0.7001 .and. rmelt(i)<=1.0e-7) then
+        albsno(i)=(albsno(i)-0.70)*exp(-0.01*delt/3600.0)+ 0.70
       end if
     end if
     !
@@ -107,19 +104,16 @@ subroutine snoalbw(albsno,rhosno,zsnow,hcpsno,tsnow, &
         rhomax(i)=700.0-(204.7/zsnow(i))* &
                  (1.0-exp(-zsnow(i)/0.673))
       end if
+      if (rhosno(i)<(rhomax(i)-0.01)) then
+         rhoold=rhosno(i)
+         rhosno(i)=(rhosno(i)-rhomax(i))*exp(-0.01*delt/3600.0)+ &
+                    rhomax(i)
+         zsnow(i)=zsnow(i)*rhoold/rhosno(i)
+         hcpsno(i)=hcpice*rhosno(i)/rhoice+hcpw*wsnow(i)/ &
+                   (rhow*zsnow(i))
+      end if
+      if (albsno(i)<0.49 .or. albsno(i)>1.0) iptbad=i
     end if
-    !
-    if (fi(i)>0. .and. zsnow(i)>0.0001 .and. &
-        rhosno(i)<(rhomax(i)-0.01)) then
-      rhoold=rhosno(i)
-      rhosno(i)=(rhosno(i)-rhomax(i))*exp(-0.01*delt/3600.0)+ &
-             rhomax(i)
-      zsnow(i)=zsnow(i)*rhoold/rhosno(i)
-      hcpsno(i)=hcpice*rhosno(i)/rhoice+hcpw*wsnow(i)/ &
-             (rhow*zsnow(i))
-    end if
-    if ((albsno(i)<0.49 .or. albsno(i)>1.0) .and. &
-        zsnow (i)>0. .and. fi(i)>0.)               iptbad=i
   end do ! loop 100
   !
   if (iptbad/=0) then

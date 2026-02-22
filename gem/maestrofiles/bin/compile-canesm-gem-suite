@@ -59,7 +59,7 @@ function determine_required_compilation(){
 }
 
 function check_env(){
-    [[ -z ${CCRNSRC} ]] && { echo "${CCRNSRC} must be defined! Source the environment and try again!"; return 1; }
+#    [[ -z ${CCRNSRC} ]] && { echo "${CCRNSRC} must be defined! Source the environment and try again!"; return 1; }
     [[ -z ${WRK_DIR} ]] && { echo "${WRK_DIR} must be defined! Source the environment and try again!"; return 1; }
     return 0
 }
@@ -104,7 +104,7 @@ function compile_CanAM(){
 
     if (( exec_exists == 1 )); then
        # Update maestro suite variables and paths
-       cp -pr ${gem_DIR}/${GEM_WORK}/bin/maingemdm ${WRK_DIR}/executables/maingemdm
+       cp -pr ${gem_DIR}/${GEM_WORK}/bin/maingemdm ${WRK_DIR}/bin/maingemdm
        echo "Built maingemdm"
     else
        echo "Failed to build maingemdm!"
@@ -117,7 +117,7 @@ function compile_CanAM(){
        find ${GEM_WORK}/bin -type f -name "${fst_tool}*" | grep . > /dev/null && tool_exists=1
        if (( tool_exists == 1 )); then
           exec_path=$(find ${GEM_WORK}/bin -type f -name "${fst_tool}*")
-          cp -pr ${exec_path} ${SEQ_EXP_HOME}/bin/${fst_tool}
+          cp -pr ${exec_path} ${WRK_DIR}/bin/${fst_tool}
           echo "Built ${fst_tool}"
        else
           echo "Failed to build ${fst_tool}!"
@@ -143,7 +143,7 @@ function compile_CanCPL(){
     find ./ -name "cancpl_gem" | grep . > /dev/null && exec_exists=1
 
     if (( exec_exists == 1 )); then
-       cp -pr ${CANESM_SRC_ROOT}/CanCPL/cmake_build/build/cancpl_gem ${WRK_DIR}/executables/cancpl_gem
+       cp -pr ${CANESM_SRC_ROOT}/CanCPL/cmake_build/build/cancpl_gem ${WRK_DIR}/bin/cancpl_gem
        echo "Built cancpl_gem"
     else
        echo "Failed to build cancpl_gem!"
@@ -154,7 +154,7 @@ function compile_CanCPL(){
 function compile_CanNEMO(){
     local ARGS
 
-    EXEC_STORAGE_DIR=${WRK_DIR}/executables
+    EXEC_STORAGE_DIR=${WRK_DIR}/bin
     CanNEMO_CONFIG=CCC_CanCPL_eORCA1_ICE_CMOC
     nemo_ref_config=${CanNEMO_CONFIG}
     nemo_exec=nemo.exe
@@ -200,7 +200,7 @@ source ${WRK_DIR}/sequencer/experiment.cfg
 determine_required_compilation
 check_env
 
-mkdir -p ${WRK_DIR}/executables
+mkdir -p ${WRK_DIR}/bin
 echo "Compiling!"
 if (( compile_agcm == 1 )); then
    canam_bld_log="${WRK_DIR}/.compile-canam_$$.log"

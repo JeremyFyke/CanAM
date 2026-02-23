@@ -9,7 +9,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
                    dqldt, hno3row, nh3row, nh4row, co2row, o3row,        &
                    sso3row, sshprow, sdo3row, sdhprow, phsrow, phdrow,   &
                    depbrol, bcdrol, tcdrol, clcvrow, qfxrow, tfxrow,     &
-                   wdd4row, wdd6row, wds4row, wds6row,                   &
+                   wcpbrow, wcrnrow, wdd4row, wdd6row, wds4row, wds6row, &
                    wdddrow, wddarow, wddcrow, wddbrow, wddorow, wddsrow, &
                    wdsdrow, wdsarow, wdscrow, wdsbrow, wdsorow, wdssrow, &
                    cbmf, cqfxrow, chfxrow, sclf, scdn, slwc, cvmcrow,    &
@@ -180,7 +180,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
    
   use chem_params_mod,  only: nwflx, irnpos, chnrya, chnryb
   use tracers_info_mod, only: modl_tracers, iso2, iso4, ihpo, issa, issc, &
-                              idua, iduc, ibco, ibcy, ioco, iocy
+                              idua, iduc, ibco, ibcy, ioco, iocy, itrn, itpb
   use phys_functions,   only: esw
   implicit none
   real, intent(in) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
@@ -324,6 +324,8 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real, intent(out)   , dimension(ilg)             :: cdcbrol !< Variable description\f$[units]\f$
   real, intent(out)   , dimension(ilg)             :: bcdrol !< Variable description\f$[units]\f$
   real, intent(out)   , dimension(ilg)             :: tcdrol !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg)             :: wcpbrow !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg)             :: wcrnrow !< Variable description\f$[units]\f$
 
   !==================================================================
   ! physical (adjustable) parameters
@@ -692,6 +694,12 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   if (switch_gas_chem) then
      wflxrow(:, 1:2) = 0.0
   end if
+
+  if (itrn > 0 .and. itpb > 0) then
+    wcpbrow(:) = 0.0
+    wcrnrow(:) = 0.0
+  end if
+  !
   !
   ! * Copy xh into the work array. It is assumed that xh is in units
   ! * of kg-tracer per kg of total (wet) air. In the following, the
@@ -1577,6 +1585,23 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
       end do ! loop 560
     end if
   end do ! loop 565
+  !
+  !     * Diagnose wet removal of 210-pb
+  !
+  if (lsvchem .and. itrn > 0 .and. itpb > 0) then
+     do l = 1, ilev
+        do il = il1, il2
+          wcrnrow(il) = dxfdt(il,l,itrn) * pressg(il) * &
+                        del(il,l) / (grav * dsr(il,l))
+        end do
+     end do
+     do l = 1, ilev
+        do il = il1, il2
+          wcpbrow(il) = dxfdt(il,l,itpb) * pressg(il) * &
+                        del(il,l) / (grav * dsr(il,l))
+        end do
+     end do
+  end if
   !
   !     * calculate conservation of quantities.
   !

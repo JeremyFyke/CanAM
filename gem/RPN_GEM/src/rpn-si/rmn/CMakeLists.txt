@@ -6,6 +6,8 @@ message(STATUS "(EC) Generating librmn Makefile")
 # Append EC specific module path
 list(APPEND CMAKE_MODULE_PATH ${CMAKE_SOURCE_DIR}/cmake_rpn/modules $ENV{EC_CMAKE_MODULE_PATH})
 
+include(CheckSourceCompiles)
+
 include(ec_init)           # Initialise compilers and ec specific functions
 ec_git_version()           # Get version from git state
 ec_parse_manifest()        # Parse MANIFEST file
@@ -37,12 +39,6 @@ set(Intel_FFLAGS -convert big_endian -align array32byte -assume byterecl)
 set(GNU_FFLAGS -fconvert=big-endian -fcray-pointer -frecord-marker=4 -fno-second-underscore)
 set(Flang_FFLAGS -Mbyteswapio)
 set(PGI_FFLAGS -byteswapio)
-
-# This is required when using GNU compilers without OpenMP.
-# It has no adverse effect with other compilers and/or when OpenMP is enabled.
-set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -ldl -pthread")
-set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -ldl -pthread")
-set(CMAKE_EXE_LINKER_FLAGS_INIT "${CMAKE_EXE_LINKER_FLAGS_INIT} -ldl -pthread")
 
 #set(CMAKE_VERBOSE_MAKEFILE TRUE)
 set(CMAKE_C_STANDARD 99)
@@ -184,13 +180,43 @@ if(WITH_OMPI AND OpenMP_FOUND AND MPI_FOUND)
    endif()
 endif()
 
+# Check for f_c_string and c_f_strpointer availability
+check_source_compiles(Fortran "use, intrinsic :: iso_c_binding, only: c_f_strpointer; end" C_F_STRPOINTER_AVAILABLE SRC_EXT F90)
+check_source_compiles(Fortran "use, intrinsic :: iso_c_binding, only: f_c_string; end" F_C_STRING_AVAILABLE SRC_EXT F90)
+
 foreach(TARGET IN ITEMS ${TARGETS})
     target_compile_options(${TARGET}
         PUBLIC $<$<COMPILE_LANG_AND_ID:Fortran,GNU>:${GNU_FFLAGS}>
                $<$<COMPILE_LANG_AND_ID:Fortran,Intel>:${Intel_FFLAGS}>
                $<$<COMPILE_LANG_AND_ID:Fortran,Flang>:${Flang_FFLAGS}>
                $<$<COMPILE_LANG_AND_ID:Fortran,PGI>:${PGI_FFLAGS}>
-               $<$<COMPILE_LANG_AND_ID:Fortran,NVHPC>:${PGI_FFLAGS}>)
+               $<$<COMPILE_LANG_AND_ID:Fortran,NVHPC>:${PGI_FFLAGS}>
+               -pthread)
+
+    target_link_options(${TARGET} PUBLIC -pthread)
+
+    # nvhpc doesn't recognize shiftl	  
+    target_compile_definitions(${TARGET}
+        PUBLIC $<$<COMPILE_LANG_AND_ID:Fortran,NVHPC>:SHIFTL=LSHIFT>)
+
+    # Check if -ldl flag is needed
+    check_source_compiles(C
+        "#include <dlfcn.h>
+        int main(void) { dlopen(0, 0); }"
+        DL_INCLUDED)
+    if (NOT ${DL_INCLUDED})
+        target_link_options(${TARGET} PUBLIC -ldl)
+    endif()
+
+    # Check for f_c_string and c_f_strpointer availability
+    check_source_compiles(Fortran "use, intrinsic :: iso_c_binding, only: c_f_strpointer; end" C_F_STRPOINTER_AVAILABLE SRC_EXT F90)
+    if (${C_F_STRPOINTER_AVAILABLE})
+        target_compile_definitions(${TARGET} PRIVATE C_F_STRPOINTER_AVAILABLE)
+    endif()
+    if (${F_C_STRING_AVAILABLE})
+        target_compile_definitions(${TARGET} PRIVATE F_C_STRING_AVAILABLE)
+    endif()
+
     add_dependencies(${TARGET}
         ${PROJECT_NAME}_build_info
         WhiteBoardFortranHeader)
@@ -198,7 +224,18 @@ foreach(TARGET IN ITEMS ${TARGETS})
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src/PUBLIC_INCLUDES>
         $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/> # Fortran modules
     )
+    target_include_directories(${TARGET} PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/src
+    )
 endforeach()
+
+# Compilation options for specific files
+set_source_files_properties(src/fst/xdf98.c            PROPERTIES COMPILE_FLAGS "$<$<COMPILE_LANG_AND_ID:C,Intel>:-diag-disable=1899> $<$<COMPILE_LANG_AND_ID:C,GNU>:-Wno-multichar>")
+set_source_files_properties(src/primitives/wkoffit.c   PROPERTIES COMPILE_FLAGS "$<$<COMPILE_LANG_AND_ID:C,Intel>:-diag-disable=1899> $<$<COMPILE_LANG_AND_ID:C,GNU>:-Wno-multichar>")
+set_source_files_properties(src/primitives/constnt.F90 PROPERTIES COMPILE_FLAGS "$<$<COMPILE_LANG_AND_ID:Fortran,Intel,IntelLLVM>:-diag-disable=6477,7028,7416>")
+set_source_files_properties(src/base/fft_m4.f          PROPERTIES COMPILE_FLAGS "$<$<COMPILE_LANG_AND_ID:Fortran,Intel,IntelLLVM>:-diag-disable=6477,7342>")
+set_source_files_properties(src/base/fft_m8.f          PROPERTIES COMPILE_FLAGS "$<$<COMPILE_LANG_AND_ID:Fortran,Intel,IntelLLVM>:-diag-disable=7342>")
+set_source_files_properties(src/readlx/readlx.F90      PROPERTIES COMPILE_FLAGS "$<$<COMPILE_LANG_AND_ID:Fortran,Intel,IntelLLVM>:-diag-disable=6477,7028>")
 
 install(TARGETS ${shared_targets}
     EXPORT rmn-shared-targets

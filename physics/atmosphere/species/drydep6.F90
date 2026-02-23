@@ -3,11 +3,11 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine drydep6(xrow, flndrow, gtrowl, gtrowi, ph, throw,           &
-                   fact3d, sicnrow, snorow, zsoi, qrow, hmfnrow,       &
-                   zfor, depb, dd4, dd6, ddd, dda, ddc, ddb, ddo, dds, &
+subroutine drydep6(xrow, flndrow, gtrowl, gtrowi, ph, throw, fact3d, &
+                   sicnrow, snorow, zsoi, qrow, hmfnrow, zfor, depb, &
+                   dd4, dd6, ddd, dda, ddc, ddb, ddo, dds, ddp,      &
                    lsvchem, lpam, ilg, il1, il2, ilev, ntrac)
-  
+
   !    This routine calculates the  dry deposition flux.
   !
   !    purpose
@@ -18,7 +18,7 @@ subroutine drydep6(xrow, flndrow, gtrowl, gtrowi, ph, throw,           &
   !
   use phys_consts, only : rgas, rgasv, t1s
   use tracers_info_mod, only: iso2, iso4, ibco, ibcy, &
-                              ioco, iocy, issa, issc, idua, iduc
+                              ioco, iocy, issa, issc, idua, iduc, itpb
 
   implicit none
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
@@ -49,6 +49,7 @@ subroutine drydep6(xrow, flndrow, gtrowl, gtrowi, ph, throw,           &
   real, intent(out), dimension(ilg) :: ddc !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: ddb !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: ddo !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: ddp !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: dds !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg) :: depb !< Variable description\f$[units]\f$
   !
@@ -137,6 +138,7 @@ subroutine drydep6(xrow, flndrow, gtrowl, gtrowi, ph, throw,           &
     ddb(il) = 0.0
     ddo(il) = 0.0
     dds(il) = 0.0
+    ddp(il) = 0.0
     !
     !      * dry deposition of so2, so4.
     !
@@ -233,6 +235,8 @@ subroutine drydep6(xrow, flndrow, gtrowl, gtrowi, ph, throw,           &
         ddo(il) = ddo(il) + xrow(il,ilev,iocy) * zvdrd2 * zrho0
         dds(il) = dds(il) + xrow(il,ilev,issa) * zvdrd2 * zrho0
         dds(il) = dds(il) + xrow(il,ilev,issc) * zvddust * zrho0
+
+        if (itpb > 0) ddp(il) = ddp(il) + xrow(il,ilev,itpb) * zvdrd2 * zrho0
       end if
       depb(il) = depb(il) + (xrow(il,ilev,ibco) * zvdphob &
                  + xrow(il,ilev,ibcy) * zvdrd2) * zrho0
@@ -245,6 +249,7 @@ subroutine drydep6(xrow, flndrow, gtrowl, gtrowi, ph, throw,           &
       xrow(il,ilev,iduc) = xrow(il,ilev,iduc) * fac4
       xrow(il,ilev,issa) = xrow(il,ilev,issa) * fac5
       xrow(il,ilev,issc) = xrow(il,ilev,issc) * fac6
+      if (itpb > 0) xrow(il,ilev,itpb) = xrow(il,ilev,itpb) * fac2
     end if
   end do ! loop 205
   !
@@ -266,10 +271,10 @@ end subroutine drydep6
 !! Changes made before git 2018 and git version control can be found \ref drydep6_change_log "here" while changes after
 !! this time can be found in git (logs and histories)
 !!
-!> \file 
+!> \file
 !> \page change_logs_pre_git Changelogs before 2018 (pre-git version control)
-!! 
-!!<table> 
+!!
+!!<table>
 !!<caption id="drydep6_change_log">Changelog for drydep6</caption>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
 !!<tr><th>Date</th>			<th>User</th>				<th><b>Comments</b></th>
@@ -280,7 +285,7 @@ end subroutine drydep6
 !!										<li>Gt over land (gtrowl) and seaice (gtrowi) are passed in, instead of general gtrow, and used in their 	<br>
 !!										    respective sections.											</li></ul></td></tr>
 !!<!---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-!!<tr><td>Jun. 19/2013</td>		<td>K. von Salzen <br> M. Namazi 
+!!<tr><td>Jun. 19/2013</td>		<td>K. von Salzen <br> M. Namazi
 !!					<br> M. Lazare	</td>			<td>Previous version drydep5 for gcm17:										<br>
 !!									    <ul><li>Pass in "ipam" switch to not do calculations/diagnostics on most fields (except iso2) if using pla.		</li>
 !!										<li>Also pass in and calculate bc deposition (depb) if using bulk.						</li></ul></td></tr>

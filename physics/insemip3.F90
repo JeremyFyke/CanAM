@@ -40,8 +40,9 @@
 !
   use agcm_types_mod,   only: phys_arrays_type, phys_options, phys_diag
   use psizes_19,        only: ilev, levair, levwf, ntrac, ican, ntld
-  use phys_consts,      only: grav
-  use tracers_info_mod, only: modl_tracers, ico2, iso2, ibco, ibcy,  ioco, iocy, co2_xsfxcorr
+  use phys_consts,      only: grav, t1s
+  use tracers_info_mod, only: modl_tracers, ico2, iso2, ibco, ibcy, ioco, iocy, itrn, &
+                              co2_xsfxcorr
   use duparm,           only: nbins
   use intervals,        only: lsbeg
 !
@@ -115,6 +116,7 @@
   real, dimension(ilg) :: ddcrox !< Variable description\f$[units]\f$
   real, dimension(ilg) :: ddorox !< Variable description\f$[units]\f$
   real, dimension(ilg) :: ddsrox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: ddprox !< {210-PB} dry deposition \f$[Kg/{m2-sec}]\f$
 
   ! Extra dust aerosol diagnostic ('xtradust') local arrays
   real, dimension(ilg) :: esdrox  !< Instantaneous Mineral dust emission (total) \f$[g/s]\f$
@@ -325,7 +327,34 @@
         pa%esdxrow(il) = pa%esdxrow(il) + esdxrox(il) * saverad
      end do
   end if
+!
+!     * Radon emissions
+!
+  if (phys_options%enable_radon_lead) then
+     ! Calculate the instantaneous emission rate for Radon-222;
+     ! set to 1 molecules/cm^2/sec for unfrozen, snow-free ground
+     ! set to 0.3 molecules/cm^2/sec for frozen ground
+     ! zero emissions for glaciers and oceans/lakes
+     !
+     ! ----- emission of 1 atom/cm^2/sec as kg-Rn/m^2/sec
+     prx1 = 2220.0 / 6.022141e+23
 
+     do il = il1, il2
+        !  - land and snow-free -
+        if (pa%flndrow(il) > 0. .and. snorowl(il) <= 0.0) then
+           ! - not frozen soil -
+           if (gtrowl(il) <= t1s) then
+              xemis(il, ilev, itrn) = 0.3 * prx1
+           else
+              xemis(il, ilev, itrn) = prx1
+           end if
+        end if
+     end do
+!
+     pa%xsfxrow(il1:il2, itrn) = xemis(il1:il2, ilev, itrn)
+!
+     xemis(il1:il2, ilev, itrn) = facsf * xemis(il1:il2,ilev,itrn) / dp(il1:il2, ilev)
+  end if
 !
 !     * anthropogenic and anthropogenically influenced emissions.
 !
@@ -438,9 +467,10 @@
     end if
   end do
 !
-  call drydep6(xrow, pa%flndrow, gtrowl, gtrowi, ph, throw, fact3d,            &
-               ticn, snorowl, zsoi, qrow, zsnm, zfor, depbrol,                 &
-               dd4rox, dd6rox, dddrox, ddarox, ddcrox, ddbrox, ddorox, ddsrox, &
+  call drydep6(xrow, pa%flndrow, gtrowl, gtrowi, ph, throw, fact3d, &
+               ticn, snorowl, zsoi, qrow, zsnm, zfor, depbrol,      &
+               dd4rox, dd6rox, dddrox, ddarox, ddcrox, ddbrox,      &
+               ddorox, ddsrox, ddprox, &
                phys_diag%xtrachem, phys_options%pla, ilg, il1, il2, ilev, ntrac)
 !
   if (phys_diag%xtrachem) then
@@ -466,6 +496,11 @@
            pa%ddorow(il) = pa%ddorow(il) + ddorox(il) * saverad
            pa%ddsrow(il) = pa%ddsrow(il) + ddsrox(il) * saverad
         end do
+     end if
+
+     ! 210-Pb Dry deposition
+     if (phys_options%enable_radon_lead) then
+        pa%ddpbrow(il1:il2) = pa%ddpbrow(il1:il2) + ddprox(il1:il2) * saverad
      end if
   end if
 

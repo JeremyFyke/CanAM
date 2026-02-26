@@ -22,7 +22,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    use phymem,            only: phymem_alloc
    use agcm_types_mod,    only: phys_diag
    use msizes,            only: im, ntld, ntlk, ntwt, ilev, ilevp1, ilevp2, levs, &
-                                ilg, ilgl, ilgk, ilgw, ilgm, ip0j, ptoit
+                                ilg, ilgl, ilgk, ilgw, ilgm, ip0j, ptoit, klev
    use psizes_19,         only: ican, ilglc, ilgim
    use canam_phys_fst_io, only: open_phys_inputfiles, close_phys_inputfiles
    use agcm_phys_init_mod, only: agcm_phys_init
@@ -147,6 +147,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    ilevp1 = ilev + 1
    ilevp2 = ilev + 2
    levs = ilev
+   klev  = p_nk
 !
    ! Set land surface (class) gathered array sizes.
    ilglc = ilgl * ican !<

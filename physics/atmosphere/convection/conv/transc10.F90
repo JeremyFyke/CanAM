@@ -5,7 +5,7 @@
 !
 
 subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,          &
-                     ishall, lalma, mb, pressg, pcp, dt, ilev, ilevm, ilg,      &
+                     ishall, lalma, mb, pressg, pcp, dt, ilev, klev, ilg,       &
                      ilgg, il1, il2, msg, msgg, ntrac, neqp, ntra_cnv,          &
                      inh3, ihno3, io3, ico2, switch_pla, phsrow, cscbrol,       &
                      bcsrow, tcsrow, cvmc, smct, cqfxrow, chfxrow, sclf,        &
@@ -68,7 +68,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,          
   ! ic  * lsvchem  switch to save diagnostic chemistry fields.
   ! ic  * lsvconv  switch to save diagnostics shallow convection fields.
   ! ic  * ilev     number of model levels, excluding moon layer.
-  ! ic  * ilevm    ilevm=ilev-1.
+  ! ic  * klev     number of model levels in the Physics driver.
   ! ic  * ilg      ilg=lon+2 => size of horizontal grid slice.
   ! ic  * ilgg     size of gathered grid slice.
   ! ic  * il1      start longitude index for latitude circle.
@@ -187,7 +187,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,          
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
-  integer, intent(in) :: ilevm  !< Number of vertical levels minus 1 \f$[unitless]\f$
+  integer, intent(in) :: klev  !< Number of vertical levels in the Physics driver \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: ilgg    !< Total number of gathered atmospheric columns with shallow convection \f$[unitless]\f$
   integer, intent(in) :: inh3
@@ -217,11 +217,11 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,          
   real, intent(out), dimension(ilg,ilev) :: dqdt !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: p !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: mct !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: cvmc !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,klev) :: cvmc !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg,ilev) :: phsrow !< Variable description\f$[units]\f$
-  real, intent(out), dimension(ilg,ilev) :: sclf !< cloud fraction (0..1.)\f$[unitless]\f$
-  real, intent(out), dimension(ilg,ilev) :: scdn !<  cloud droplet number concentration \f$[1/m3]\f$
-  real, intent(out), dimension(ilg,ilev) :: slwc !< grid-cell mean cloud water content \f$[kg/kg]\f$
+  real, intent(out), dimension(ilg,klev) :: sclf !< cloud fraction (0..1.)\f$[unitless]\f$
+  real, intent(out), dimension(ilg,klev) :: scdn !<  cloud droplet number concentration \f$[1/m3]\f$
+  real, intent(out), dimension(ilg,klev) :: slwc !< grid-cell mean cloud water content \f$[kg/kg]\f$
   real, intent(inout), dimension(ilg,ilev) :: smct !< Variable description\f$[units]\f$
 
   real, intent(in), dimension(ilg,ilev,ntrac) :: x !< Variable description\f$[units]\f$
@@ -257,6 +257,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,          
   real :: estref
   real :: etmp
   integer :: il
+  integer :: ilevm
   integer :: ih
   integer :: l
   integer :: msggt
@@ -385,6 +386,7 @@ subroutine transc10 (t, q, x, xa, p, pf, z, zf, dtdt, dqdt, dxdt, mct,          
     ap_vmasfc = ap_shallow_conv_vmasfc
   end if 
 
+  ilevm = ilev - 1
   !
   do l = 1,ilev
     do il = il1,il2

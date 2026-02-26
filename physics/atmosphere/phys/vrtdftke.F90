@@ -15,8 +15,8 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
                     gtagg,  qgagg, cdmagg, qfsagg, hfsagg, &
                     farerot, pressg, zspd, flnd, tsgb, tf, &
                     sgj,   sgbj, shtxkj,  shxkj,   shtj,   &
-                    shj,   dsgj,   dshj,   cvsg,           &
-                    ztmst, delt, ilg, il1, il2, ntile, ilev, ntrac, &
+                    shj,   dsgj,   dshj,   cvsg_in,        &
+                    ztmst, delt, ilg, il1, il2, ntile, ilev, klev, ntrac, &
                     itkep, xtrals_l, canam_mach_l)
   !
   !     * calculate the tendencies of u,v,lwse,qt,x due to vertical diffusion.
@@ -84,6 +84,7 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
   integer, intent(in)   :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in)   :: ntile   !< Number of surface tiles in an atmospheric column \f$[unitless]\f$
   integer, intent(in)   :: ilev   !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in)   :: klev   !< Number of vertical levels in the Physics driver \f$[unitless]\f$
   integer, intent(in)   :: ntrac   !< Total number of tracers in atmospheric model \f$[unitless]\f$
   integer, intent(in)   :: itkep  !< Switch for diagnostic TKE=0, or prognostic TKE=1 \f$[unitless]\f$
   logical, intent(in)   :: xtrals_l    !< Switch to save extra cloud microphysic diagnostics \f$[unitless]\f$
@@ -109,15 +110,15 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
   real, intent(out)  , dimension(ilg,ilev) :: cndrol !< Variable description\f$[units]\f$
   real, intent(out)  , dimension(ilg,ilev) :: deprol !< Variable description\f$[units]\f$
   real, intent(out)  , dimension(ilg,ilev) :: wsub !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: rkmrol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: rkhrol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: rkqrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,klev) :: rkmrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,klev) :: rkhrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,klev) :: rkqrol !< Variable description\f$[units]\f$
 
   ! tkeprog
-  real, intent(out),   dimension(ilg,ilev)   :: xlmtke !<
-  real, intent(out),   dimension(ilg,ilev)   :: svar !<
+  real, intent(out),   dimension(ilg,klev)   :: xlmtke !<
+  real, intent(out),   dimension(ilg,klev)   :: svar !<
   real, intent(inout), dimension(ilg,ilev,ntile) :: tkeitm  !<
-  real, intent(inout), dimension(ilg,ilev,ntile) :: xlmrot !<
+  real, intent(inout), dimension(ilg,klev,ntile) :: xlmrot !<
   !
   !     * input fields.
   !
@@ -147,7 +148,7 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
   real, intent(in), dimension(ilg,ilev) :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev) :: dsgj   !< Thickness of momentum layers in eta coordinates \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
-  real, intent(inout), dimension(ilg,ilev) :: cvsg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,klev) :: cvsg_in !< Variable description\f$[units]\f$
   !
   !     * internal work arrays.
   !
@@ -192,6 +193,7 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
   real  ,  dimension(ilg,ilev)  :: xlwrol !<
   real  ,  dimension(ilg,ilev)  :: xicrol !<
   real  ,  dimension(ilg,ilev)  :: wsubx !<
+  real  ,  dimension(ilg,ilev)  :: cvsg !<
 
   real  ,  dimension(ilg)   :: gt !<
   real  ,  dimension(ilg)   :: qg !<
@@ -500,8 +502,9 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
   !
   do l=1,ilev
     do il=il1,il2
-      xlmtke (il,l)=0.
-      svar(il,l)=0.
+      xlmtke (il,l) = 0.
+      svar(il,l) = 0.
+      cvsg(il,l) = cvsg_in(il, l)
     end do
   end do
   !

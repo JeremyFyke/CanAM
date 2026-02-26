@@ -15,7 +15,7 @@
   use agcm_types_mod,   only: phys_arrays_type
   use agcm_types_mod,   only: phys_options
   use agcm_types_mod,   only: phys_diag
-  use psizes_19,        only: ilev, nbs, nbl, levox, levoz, levozc, levsa, levwf, levair, ntrac
+  use psizes_19,        only: klev, nbs, nbl, levox, levoz, levozc, levsa, levwf, levair
   use times_mod,        only: stepsm, kount
   use intervals,        only: isbeg
   use tracers_info_mod, only: modl_tracers, itraflx
@@ -139,7 +139,7 @@
                      pa%vedsfrol, pa%bcldfrol, pa%rebcfrol, &
                      pa%vebcfrol, pa%ocldfrol, pa%reocfrol, &
                      pa%veocfrol, pa%zcdnfrol, pa%bcicfrol, &
-                     pa%bcdpfrol, il1, il2, ilg, ilev, stepsm)
+                     pa%bcdpfrol, il1, il2, ilg, klev, stepsm)
      end if
   end if
   !

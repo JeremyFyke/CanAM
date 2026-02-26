@@ -19,7 +19,7 @@
   use agcm_types_mod,   only: phys_arrays_type
   use agcm_types_mod,   only: phys_options
   use agcm_types_mod,   only: phys_diag
-  use psizes_19,        only: ilev, ntrac, im
+  use psizes_19,        only: ilev, klev, ntrac, im
   use times_mod,        only: delt
   use phys_consts,      only: grav
 
@@ -191,7 +191,7 @@
                    pa%farerot, pressg, zspd, pa%flndrow, tsgb,    &
                    tfrow, sgj, sgbj, shtxkj, shxkj, shtj, shj,    &
                    dsgj, dshj, pa%cvsgrow,                        &
-                   dtadv, delt, ilg, il1, il2, im, ilev, ntrac,   &
+                   dtadv, delt, ilg, il1, il2, im, ilev, klev, ntrac,   &
                    itkep, phys_diag%xtrals, phys_diag%canam_mach)
 !
      if (itkep == 0) then
@@ -222,7 +222,7 @@
                   pa%cqfxrow, pa%chfxrow, tsgb, tfrow,        &
                   sgj, sgbj, shtxkj, shxkj, shtj, shj,        &
                   dsgj, dshj, pa%cvsgrow, zclf,               &
-                  dtadv, ilg, il1, il2, im, ilev, ilev+1,     &
+                  dtadv, ilg, il1, il2, im, ilev, klev,       &
                   ntrac, phys_options%pla, itilvrt,           &
                   phys_diag%xtrals, phys_diag%canam_mach)
   end if

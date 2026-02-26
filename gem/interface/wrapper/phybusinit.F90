@@ -20,7 +20,7 @@
   use agcm_types_mod,   only : diag_options => phys_diag
   use compar,           only : kextt, isdust, isdiag, isdnum
   use sdparm,           only : isaint, kints
-  use msizes,           only : ntraca, ntracn, ntld, ilev, ilevp2, ilg, ntrac, im
+  use msizes,           only : ntraca, ntracn, ntld, ilev, klev, ilevp2, ilg, ntrac, im
   use psizes_19,        only : ictem, ican, ignd, nslopes, levozc, levwf, levair, nlklm, nrfp
   use psizes_19,        only : nbs, nbl, levsa, levox, levoz, lndcvrmod
   use psizes_19,        only : izpblm, izpblt
@@ -37,7 +37,7 @@
 
   character(len=4) :: c_im_nbs,c_nbs,c_im,c_ignd,c_levoz,c_levozc,c_ntrac,c_levwf,  &
                       c_levair,c_ntld,c_ntld_ican,c_ntld_icanp1,c_ntld_ignd,c_ntld_4,c_2_ntrac,  &
-                      c_ntld_ican_ignd,c_ntld_ictem_ignd,c_ntld_ictem,n_nk, &
+                      c_ntld_ican_ignd,c_ntld_ictem_ignd,c_ntld_ictem, &
                       c_izpblm, c_izpblt, c_isccp_pt, c_cosp_active
 
   character(len=4) :: c_4, c_3, c_2, c_12, c_nlklm, c_ntld_2, c_ictem, c_ntld_ictemp1,  &
@@ -59,7 +59,6 @@
   character(len=128) :: bus_string
   character(len=16)  :: Bcor_cabcor_S
   
-  integer, dimension(ntrac) :: sfrc_offset
   integer, dimension(25) :: phys_bus_offset
   
   ! VTAU work arrays
@@ -89,7 +88,6 @@
   write(c_ntld_ictem,         '(i4)') ntld * ictem
   write(c_ntld_ictemp1,       '(i4)') ntld * (ictem + 1)
   write(c_ictem,              '(i4)') ictem
-  write(n_nk,                 '(i4)') nk
   write(c_nlklm,              '(i4)') nlklm
   write(c_ilevp2,             '(i4)') ilev + 2
   c_4="   4"
@@ -216,6 +214,7 @@
   end do
 
   ! Setup the array for the ratio of in-cloud over clear-sky for all tracer mixing ratios
+  allocate(sfrc_offset(ntrac))
   do nn = 1, ntrac
      write(zz, '(i2.2)') nn
      trname = "SF" // zz
@@ -286,14 +285,15 @@
   
   ! Setup the TKE's tiled mixing length array
   if (options%use_tke) then
+     allocate(xlm_offset(im))
      do nn = 1, im
         write(z1, '(i0)') nn
         trname = "XLM" // z1
         vdname = "TKE Mixing length for tile " // z1 // " (m)"
         bus_string = 'VN=XLM_' // z1 // '_rol; ON=' // trname // ';VD=' // trim(vdname) // ';VS=T;VB=P0'
-        call gesdict(ni, nk, phys_bus_offset(nn), trim(bus_string))
+        call gesdict(ni, nk, xlm_offset(nn), trim(bus_string))
      end do
-     n_xlmrot = phys_bus_offset(1)
+     n_xlmrot = xlm_offset(1)
   end if
 
 ! Work-around for splitting some CLASSIC arrays with large sizes, to make them manage-able for

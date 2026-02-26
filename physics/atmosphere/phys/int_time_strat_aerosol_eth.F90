@@ -47,6 +47,8 @@ subroutine int_time_strat_aerosol_eth(sw_ext_sa_row, & ! output
   ! parameters
   real, parameter :: sec_per_day = 86400.0
   real, parameter :: day_per_year = 365.0
+  real, parameter :: sa_thres = 1.0E-12 ! Lower bound on stratospheric aerosol calculations since there is
+                                        ! possibility that it will be zero 
 
   ! input
 
@@ -147,8 +149,8 @@ subroutine int_time_strat_aerosol_eth(sw_ext_sa_row, & ! output
         g2 = sw_g_sa_rol(il,ilev,ib)
 
         g = w1 * e1 * s1 * g1 + w2 * e2 * s2 * g2
-        s = w1 * e1 * s1 + w2 * e2 * s2
-        e = w1 * e1 + w2 * e2
+        s = MAX(w1 * e1 * s1 + w2 * e2 * s2, sa_thres)
+        e = MAX(w1 * e1 + w2 * e2, sa_thres)        
 
         sw_g_sa_row(il,ilev,ib)   = g/s
         sw_ssa_sa_row(il,ilev,ib) = s/e
@@ -170,7 +172,7 @@ subroutine int_time_strat_aerosol_eth(sw_ext_sa_row, & ! output
         s2 = lw_ssa_sa_rol(il,ilev,ib)
 
         s = w1 * e1 * s1 + w2 * e2 * s2
-        e = w1 * e1 + w2 * e2
+        e = MAX(w1 * e1 + w2 * e2, sa_thres)
 
         lw_ssa_sa_row(il,ilev,ib) = s/e
         lw_ext_sa_row(il,ilev,ib) = e

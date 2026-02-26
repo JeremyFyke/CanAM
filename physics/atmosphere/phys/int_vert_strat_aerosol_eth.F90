@@ -41,7 +41,7 @@ subroutine int_vert_strat_aerosol_eth(sw_ext_sa_gcm, & ! output
   !     * grid (pressures) onto the current gcm vertical levels and
   !     * generate some diagnostic output.
   !
-  !     method:
+  !     method (CMIP6):
   !
   !     interpolate data from input vertical grid onto gcm vertical grid.
   !     the stratospheric aerosol dataset extends rather low down into the atmosphere,
@@ -53,7 +53,13 @@ subroutine int_vert_strat_aerosol_eth(sw_ext_sa_gcm, & ! output
   !
   !     note that the gcm pressure goes from top to bottom while ethz pressures
   !     go from bottom to top.
-
+  !
+  !     method (CMIP7):
+  !     
+  !     similar to CMIP6 but the recommendation is to use the dataset without checking
+  !     against the local tropopause since the data provided has already been masked
+  !     out below the tropopause.
+                                      
   implicit none
 
   ! parameters

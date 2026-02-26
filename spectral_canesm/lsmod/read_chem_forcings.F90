@@ -82,7 +82,7 @@
         if (ivtau == 1) then ! sato-like
            call getvtau(vtaupak, vtaupal, lon1, nlat, &
                         irefyrv, irefmnv, iday, kount, ijpak, nuvt, gll)
-        else if (ivtau == 2) then ! ethz
+        else if ((ivtau == 2) .OR. (ivtau == 3)) then ! ethz
            call get_strat_aerosol_optics(sw_ext_sa_pak, & ! output
                                          sw_ext_sa_pal, &
                                          sw_ssa_sa_pak, &

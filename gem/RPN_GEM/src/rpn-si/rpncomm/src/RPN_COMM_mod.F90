@@ -17,21 +17,46 @@
 ! * Free Software Foundation, Inc., 59 Temple Place - Suite 330,
 ! * Boston, MA 02111-1307, USA.
 ! */
-module rpn_comm
+
+module rpn_comm_globals
   use iso_c_binding
+  use iso_fortran_env
+  use rpn_comm_mpi, only: MPI_ANY_SOURCE, MPI_ANY_TAG, MPI_COMM_NULL, MPI_GROUP_NULL, &
+                          MPI_COMM_WORLD, MPI_SUCCESS, &
+                          MPI_BYTE, MPI_CHARACTER, MPI_LOGICAL, MPI_DATATYPE_NULL, &
+                          MPI_COMPLEX, MPI_COMPLEX8, MPI_COMPLEX16, MPI_COMPLEX32, MPI_DOUBLE_COMPLEX, &
+                          MPI_REAL, MPI_REAL4, MPI_REAL8, MPI_REAL16, MPI_DOUBLE_PRECISION, &
+                          MPI_INTEGER, MPI_INTEGER1, MPI_INTEGER2, MPI_INTEGER4, MPI_INTEGER8, &
+                          MPI_2REAL, MPI_2DOUBLE_PRECISION, MPI_2INTEGER, &
+                          MPI_PACKED, MPI_LB, MPI_UB, &
+                          MPI_MIN, MPI_MAX, MPI_SUM, MPI_PROD, MPI_LAND, MPI_BAND, MPI_LOR, MPI_BOR, MPI_LXOR, MPI_BXOR, &
+                          MPI_MAXLOC, MPI_MINLOC, MPI_OP_NULL, MPI_REPLACE
   implicit none
+  save
+  
   include 'RPN_COMM_constants.inc'
   include 'RPN_COMM_types.inc'
   include 'RPN_COMM_types_int.inc'
-  include 'mpif.h'
-  save
+
+  private ::  &
+                          MPI_ANY_SOURCE, MPI_ANY_TAG, MPI_COMM_NULL, MPI_GROUP_NULL, &
+                          MPI_COMM_WORLD, MPI_SUCCESS, &
+                          MPI_BYTE, MPI_CHARACTER, MPI_LOGICAL, MPI_DATATYPE_NULL, &
+                          MPI_COMPLEX, MPI_COMPLEX8, MPI_COMPLEX16, MPI_COMPLEX32, MPI_DOUBLE_COMPLEX, &
+                          MPI_REAL, MPI_REAL4, MPI_REAL8, MPI_REAL16, MPI_DOUBLE_PRECISION, &
+                          MPI_INTEGER, MPI_INTEGER1, MPI_INTEGER2, MPI_INTEGER4, MPI_INTEGER8, &
+                          MPI_2REAL, MPI_2DOUBLE_PRECISION, MPI_2INTEGER, &
+                          MPI_PACKED, MPI_LB, MPI_UB, &
+                          MPI_MIN, MPI_MAX, MPI_SUM, MPI_PROD, MPI_LAND, MPI_BAND, MPI_LOR, MPI_BOR, MPI_LXOR, MPI_BXOR, &
+                          MPI_MAXLOC, MPI_MINLOC, MPI_OP_NULL, MPI_REPLACE
 !
 !	domain boundary flags, LOGICAL
 !	.true. if a PE(TILE) is on a domain edge
 !	all 4 values .true. if single tile
 !	normally set by routine rpn_comm_init
 !
-	logical bnd_east,bnd_west,bnd_north,bnd_south
+
+  logical bnd_east,bnd_west,bnd_north,bnd_south
 !
 !	characteristics of the local PE
 !	plus some PE grid topology information
@@ -312,4 +337,12 @@ contains  ! routines to manage decomposition table
   ns = dec_t(indx)%ns
   status = indx
   end function rpn_comm_expand_decomp
+end module rpn_comm_globals
+
+module rpn_comm
+  use rpn_comm_globals
+  use RPN_COMM_mpi, only: MPI_STATUS_SIZE
+  implicit none
+# include <RPN_COMM_interfaces.hf>
+  private :: MPI_STATUS_SIZE
 end module rpn_comm

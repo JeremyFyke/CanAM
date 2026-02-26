@@ -31,7 +31,8 @@ if (NOT rmn_FOUND)
    find_package(rmn ${rmn_REQ_VERSION} REQUIRED)
 endif()
 
-add_subdirectory(src/bemol)
+# FIXME: doesn't compile with latest compiler versions (ex: Intel 2024 and gnu 14)
+# add_subdirectory(src/bemol)
 add_subdirectory(src/editfst)
 add_subdirectory(src/fstcomp)
 add_subdirectory(src/fstcompress)
@@ -43,6 +44,7 @@ add_subdirectory(src/pgsm)
 add_subdirectory(src/reflex)
 add_subdirectory(src/voir)
 add_subdirectory(src/dbzono)
+add_subdirectory(src/zcrop)
 
 #----- Packaging
 ec_package_name()                # Define package prefix  

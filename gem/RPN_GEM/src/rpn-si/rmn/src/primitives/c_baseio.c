@@ -330,12 +330,18 @@ int c_fnom(
 
     if (liun == 6) {
         fclose(stdout);
-        freopen(nom, "a" , stdout);
+        if(freopen(nom, "a", stdout) == NULL){
+            Lib_Log(APP_LIBRMN, APP_ERROR, "%s: (liun=%d) freopen: %s: %s\n", __func__, liun, nom, strerror(errno));
+            return -1;
+        }
         stdoutflag = 1;
         return 0;
     } else if (liun == -2) {
         fclose(stderr);
-        freopen(nom, "a", stderr);
+        if(freopen(nom, "a", stderr) == NULL){
+            Lib_Log(APP_LIBRMN, APP_ERROR, "%s: (liun=%d) freopen: %s: %s\n", __func__, liun, nom, strerror(errno));
+            return -1;
+        }
         return 0;
     }
     for (int i = 0; i < MAXFILES; i++) {
@@ -2479,7 +2485,7 @@ static int fnom_rem_connect(
         }
 
         demande[0] = 0; demande[1] = 0; demande[2] = 0; demande[3] = 0; demande[4] = 0;
-        nc = read_stream(fclient, demande, 5 * sizeof(int));
+        nc = read_stream(fclient, (char * const)demande, 5 * sizeof(int));
         if (nc !=  5 * sizeof(int)) {
             Lib_Log(APP_LIBRMN,APP_ERROR,"%s: read only %d bytes from server\n",__func__,nc);
             close(fclient);

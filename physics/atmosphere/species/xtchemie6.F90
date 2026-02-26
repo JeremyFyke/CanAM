@@ -3,13 +3,13 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine xtchemie6(xrow,th,qv,dshj,shj,cszrow,zdayl,pressg,sfrc, &
-                     ohrow,h2o2row,o3row,no3row,hno3row,nh3row,nh4row, &
-                     wdld,wdla,wdlc,wdlb,wdlo,wdls,slo3row,slhprow,phlrow, &
-                     wdl4,wdl6,dox4row,doxdrow,noxdrow,depb,lsvchem, &
-                     zclf,zmratep,zfsnow,zfrain,zmlwc,zfevap, &
-                     clrfr,clrfs,zfsubl,kount,ztmst,ntrac, &
-                     ilg,il1,il2,ilev,klev, phys_init_mode, &
+subroutine xtchemie6(xrow, th, qv, dshj, shj, cszrow, zdayl, pressg, sfrc,  &
+                     ohrow, h2o2row, o3row, no3row, hno3row, nh3row, nh4row,       &
+                     wdld, wdla, wdlc, wdlb, wdlo, wdls, slo3row, slhprow, phlrow, &
+                     wdl4, wdl6, wdpb, dox4row, doxdrow, noxdrow, depb, lsvchem,   &
+                     zclf, zmratep, zfsnow, zfrain, zmlwc, zfevap,    &
+                     clrfr, clrfs, zfsubl, kount, ztmst,              &
+                     ntrac, ilg, il1, il2, ilev, klev, phys_init_mode, &
   ! Additional optional variable required by gas-phase chemistry
                      wflxrow, switch_gas_chem)
   !
@@ -31,7 +31,7 @@ subroutine xtchemie6(xrow,th,qv,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   !
   use chem_params_mod,   only: jpwetr, nwflx, irnpos, chnrya, chnryb
   use wetdep4gasphs_mod, only: wetdep4gasphs
-  use tracers_info_mod,  only: modl_tracers, iso2, iso4, idms, ihpo, &
+  use tracers_info_mod,  only: modl_tracers, iso2, iso4, idms, ihpo, itpb, &
                                issa, issc, idua, iduc, ibco, ibcy, ioco, iocy
   use phys_consts, only : grav, rgas, rgasv, eps1, mma_kg
   implicit none
@@ -82,6 +82,7 @@ subroutine xtchemie6(xrow,th,qv,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   real, intent(out), dimension(ilg) :: wdlb !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: wdlo !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: wdls !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: wdpb !< Lead (210-Pb) wet removal due to stratiform clouds f$[Kg/{m2-sec}]\f$
   real, intent(inout), dimension(ilg) :: depb !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: zclf !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: zmratep !< Variable description\f$[units]\f$
@@ -229,6 +230,7 @@ subroutine xtchemie6(xrow,th,qv,dshj,shj,cszrow,zdayl,pressg,sfrc, &
      wdlc = 0.0
      wdlo = 0.0
      wdls = 0.0
+     wdpb = 0.0
      dox4row = 0.0
      doxdrow = 0.0
      noxdrow = 0.0
@@ -773,6 +775,13 @@ subroutine xtchemie6(xrow,th,qv,dshj,shj,cszrow,zdayl,pressg,sfrc, &
         wdls(il) = wdls(il) + atmp3d(il,jk,issa) + atmp3d(il,jk,issc)
       end do  ! end do il = il1, il2
     end do  ! end do jk = 1, ilev
+    if (itpb > 0) then
+       do jk = 1, ilev
+         do il = il1, il2
+           wdpb(il) = wdpb(il) + atmp3d(il,jk,itpb)
+         end do
+       end do
+    end if
   end if  ! end if (lsvchem)
   !
   !  Update xrow

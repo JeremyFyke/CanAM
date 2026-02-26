@@ -19,7 +19,8 @@
 ! ! Boston, MA 02111-1307, USA.
 ! !/
 module rpncomm_com
-  use rpn_comm
+  use rpn_comm_globals
+  use rpn_comm_mpi
   implicit none
   integer, parameter :: MAX_COMM_TAB=128
   type(symtab), dimension(:), pointer, save :: com_tab => NULL()  ! communicator translation table
@@ -108,8 +109,6 @@ end module rpncomm_com
 !
       use rpncomm_com
       implicit none                                 !InTf!
-!      include mpif.h
-!        include rpn_comm.h
       character(len=*), intent(IN) :: com           !InTf!
       character(len=32) comm
       integer :: i, indx
@@ -267,14 +266,15 @@ end module rpncomm_com
 !       ctyp   : new item of type rpncomm_communicator
 !InTf!
         subroutine RPN_COMM_i_comm(ctyp_c,ctyp,mcom)         !InTf!
-        use rpn_comm
+        use rpn_comm_globals
+        use rpn_comm_mpi
+        use rpn_comm, only: rpn_comm_comm
 !!      import :: rpncomm_communicator                       !InTf!
         implicit none
         type(rpncomm_communicator), intent(OUT) :: ctyp      !InTf!
         character(len=*), intent(IN) :: ctyp_c               !InTf!
         integer, optional, intent(IN) :: mcom                !InTf!
 
-        integer, external :: RPN_COMM_comm
         integer :: temp, siz, ierr
 
         if( present(mcom) ) then

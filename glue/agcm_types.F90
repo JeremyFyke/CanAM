@@ -58,6 +58,7 @@ module agcm_types_mod
    logical :: fine_dust_sed !< Switch to turn on fine dust sedimentation in xtsink3.F90 
    logical :: switch_gwd_sponge !< Switch to turn on zonal momentum sponge for gravity wave drag scheme
    logical :: phys_init_mode !< If true, the Physics runs in initialization mode (no restart)
+   logical :: enable_radon_lead !< If true, enable the Radon-210Pb chemistry
 
 ! Character string indicating the choice of non-orographic gravity-wave drag
 ! scheme. Presently the three options are SCINOCCA, HINES and MEDKLA (Medvedev-
@@ -420,6 +421,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   logical :: switch_gwd_sponge = .true.    ! Default is .true. as it was needed in spectral model (open to debate whether GEM requires maybe .false.)
   logical :: phys_init_mode = .false.      ! If true, the Physics runs in initialization mode (no restart)
   logical :: use_gem = .false.
+  logical :: enable_radon_lead = .false.
 
   !--- Set the default value for the non-orographic GWD scheme
   character(len=10) :: scheme_nogwd = "SCINOCCA"     ! Default is Scinocca. Other options are
@@ -444,7 +446,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
     gas_chem, lightning, ctem_fire, cffeps_plume, scheme_nogwd, scheme_rad, rad_flux_nstrm, &
     envelop, relax_lake, cslm_mod, use_gem, scheme_min_background_vrtdf, aeromxdata_resoln, &
     scheme_deep_conv, scheme_shallow_conv, switch_rt_column_sample, fine_dust_sed, &
-    pam_step_factor, switch_gwd_sponge, phys_init_mode, reduced_lake_levels
+    pam_step_factor, switch_gwd_sponge, phys_init_mode, reduced_lake_levels, enable_radon_lead
 
   rewind(nml_unit)
   read(nml_unit, nml=phys_options)
@@ -507,6 +509,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   self%fine_dust_sed = fine_dust_sed
   self%switch_gwd_sponge = switch_gwd_sponge
   self%phys_init_mode = phys_init_mode
+  self%enable_radon_lead = enable_radon_lead
   !
   ! * Consistency check for annual cycle CO2 in lowest level CPP directive.
   !

@@ -115,6 +115,8 @@
   real, dimension(ilg) :: wdscrox !< Variable description\f$[units]\f$
   real, dimension(ilg) :: wdsorox !< Variable description\f$[units]\f$
   real, dimension(ilg) :: wdssrox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: wcpbrox !< Lead (210-Pb) wet removal due to deep convection \f$[Kg/{m2-sec}]\f$
+  real, dimension(ilg) :: wcrnrox !< Radon wet removal due to deep convection \f$[Kg/{m2-sec}]\f$
   !
   ! Local arrays for extra convection diagnostic fields
   real,   dimension(ilg,ilev)       :: smcrox
@@ -212,7 +214,7 @@
               sso3rox, sshprox, sdo3rox, sdhprox, phsrox, phdrox,     &
               depbrol, bcdrox, tcdrox,                                &
               pa%clcvrow, pa%qfxrow, pa%tfxrow,                       &
-              wdd4rox, wdd6rox, wds4rox, wds6rox,                     & 
+              wcpbrox, wcrnrox, wdd4rox, wdd6rox, wds4rox, wds6rox,   &
               wdddrox, wddarox, wddcrox, wddbrox, wddorox, wddsrox,   &
               wdsdrox, wdsarox, wdscrox, wdsbrox, wdsorox, wdssrox,   &
               pa%cbmfrol, cqfxrox, chfxrox,                           &
@@ -305,6 +307,11 @@
         pa%elnirow(il1:il2) = pa%elnirow(il1:il2) + elnirox(il1:il2) * saverad
         pa%emlnrow(il1:il2,1:ilev) = pa%emlnrow(il1:il2,1:ilev) + emlnrox(il1:il2,1:ilev) * saverad
      end if
+  end if
+
+  if (phys_options%enable_radon_lead) then
+     pa%wcpbrow(il1:il2) = pa%wcpbrow(il1:il2) + wcpbrox(il1:il2) * saverad
+     pa%wcrnrow(il1:il2) = pa%wcrnrow(il1:il2) + wcrnrox(il1:il2) * saverad
   end if
 
   if (phys_options%pla .and. phys_options%pam) then

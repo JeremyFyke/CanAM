@@ -1242,6 +1242,12 @@ IF_BLOCK(.not. options%pla)
   MKARR1DN(wdsorow,          wdsopak,              ILG                   , WDSO, Organic carbon wet removal due to shallow convection [KgC/{m2-sec}]                    ,  p, 0, 0, )
   MKARR1DN(wdssrow,          wdsspak,              ILG                   , WDSS, Sea salt wet removal due to shallow convection [Kg/{m2-sec}                            ,  p, 0, 0, )
 IF_BLOCK_END
+IF_BLOCK(options%enable_radon_lead)
+  MKARR1DN(ddpbrow,          ddpbpak,              ILG                   , DDPB, Lead {210-PB} dry deposition [Kg/{m2-sec}]                                             ,  p, 0, 0, )
+  MKARR1DN(wcpbrow,          wcpbpak,              ILG                   , WCPB, Lead {210-PB} wet removal due to deep convection [Kg/{m2-sec}]                         ,  p, 0, 0, )
+  MKARR1DN(wcrnrow,          wcrnpak,              ILG                   , WCRN, Radon wet removal due to deep convection [Kg/{m2-sec}]                                 ,  p, 0, 0, )
+  MKARR1DN(wdpbrow,          wdpbpak,              ILG                   , WDPB, Lead {210-PB} wet removal due to stratiform clouds [Kg/{m2-sec}]                       ,  p, 0, 0, )
+IF_BLOCK_END
 IF_BLOCK_END
 IF_BLOCK(options%pla .and. options%pam)
   MKARR2DN(ssldrow,          ssldpak,              ILG,KLEV              , SSLD, Dry sea salt aerosol mass loading [m3/m2]                                              ,  p, 0, 1, )

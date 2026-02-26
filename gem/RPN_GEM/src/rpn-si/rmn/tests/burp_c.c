@@ -31,6 +31,9 @@
 
 static int verbose = 0;
 
+int c_mrbtbl(int tablusr[], int nslots, int neleusr);
+int c_mrbrpt(int elem);
+
 int main (int argc, char* argv[])
 {
     int bufa[8000], bufb[5000], bufc[6000], bufd[8000], bufe[20000];
@@ -42,7 +45,7 @@ int main (int argc, char* argv[])
     int bit0,blkno,lbits,left,ier,ier1,ier2,ier3,i,j, relem;
     int sup[2],xaux[2],nsup,nxaux;
     int tblcomp[500],lstcomp[10],tempo,etblval[10000];
-    char stnid[9], opvalc[9];
+    char stnid[10], opvalc[9];
     int temps,flgs,idtyp,lati,longi,elev,drcv,date,oars,run,nblk,nele,nval,
         dx,dy,nt,bfam,bdesc,btyp,nbit,datyp,lonenr,lonmax;
 
@@ -69,14 +72,17 @@ int main (int argc, char* argv[])
         if (verbose > 0) printf("verbose = %d\n", verbose);
     }
 
-    ier = c_fnom(10,"brpfil1","RND",0);
-    ier = c_fnom(20,"brpfil2","RND",0);
+    int iun1 = 10;
+    int iun2 = 20;
+
+    ier = c_fnom(&iun1,"brpfil1","RND",0);
+    ier = c_fnom(&iun2,"brpfil2","RND",0);
 
     ptba = bufa; ptbb = bufb; ptbc = bufc; ptbd = bufd;
     pttval = tblval; pttcmp = tblcomp; ptlcmp = lstcomp;
     ptstnid = stnid;
     ptrval = rval;
-    pttblburp=tblburp;
+    pttblburp=(int*)tblburp;
     *ptba = 8000; *ptbb = 5000; *ptbc = 5000; *ptbd = 8000;
 
 
@@ -409,7 +415,7 @@ int main (int argc, char* argv[])
 
     printf(" %4.1f mrbprml bufa tous les blocl\n",9.1);
 
-    ier = c_mrbprml(bufa,0,tblprm,10,30);
+    ier = c_mrbprml(bufa,0,tblprm[0],10,30);
     printf(" nombre de blocs retournes %d\n",ier);
 
     printf(" bkno    nele   nval  nt  bfam  bdesc  btyp  nbit  bit0  datyp\n");
@@ -427,7 +433,7 @@ int main (int argc, char* argv[])
 
     printf(" %4.1f mrbprml bufa 10 blocs a partir de bkno=3\n",9.1);
 
-    ier = c_mrbprml(bufa,3,tblprm,10,10);
+    ier = c_mrbprml(bufa,3,tblprm[0],10,10);
     printf(" nombre de blocs retournes %d\n",ier);
 
     printf(" bkno    nele   nval  nt  bfam  bdesc  btyp  nbit  bit0  datyp\n");
@@ -718,7 +724,7 @@ int main (int argc, char* argv[])
         tblusr[i][0] = lsteusr[i];
     }
 
-    ier = c_mrbsct(tblusr,5);
+    ier = c_mrbsct(tblusr[0],5);
     testit(ier);
 
     printf(" %4.1f mrbcvt lsteleb du bufr a reel\n",30.2);
@@ -1076,7 +1082,7 @@ int main (int argc, char* argv[])
     for(i=0; i <=9; i++)
         tblburp[i][0] = c_mrbcov(lstelea[i]);
 
-    ier = c_mrbtbl(tblburp,4,10);
+    ier = c_mrbtbl(tblburp[0],4,10);
 
     if (verbose > 1) {
         printf(" contenu du vecteur tblburp \n");
@@ -1110,7 +1116,7 @@ int main (int argc, char* argv[])
         printf("\n");
     }
 
-    ier = c_mrbtbl(tblburp,4,5);
+    ier = c_mrbtbl(tblburp[0],4,5);
 
     if (verbose > 1) {
         printf(" element elem-code echelle reference transformable\n");

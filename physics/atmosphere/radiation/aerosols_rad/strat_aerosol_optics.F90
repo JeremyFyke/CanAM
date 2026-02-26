@@ -158,7 +158,7 @@
           if (ivtau == 2) then
              troprow_loc(il1:il2) = pa%troprow(il1:il2)
           elseif (ivtau == 3) then
-             troprow_loc(il1:il2) = lay
+             troprow_loc(il1:il2) = pressg(il1:il2)-1.0E-3 ! Make it just above the surface 
           end if         
 
           call int_vert_strat_aerosol_eth(sw_ext_sa, & ! output
@@ -180,7 +180,7 @@
                                           shtj, &
                                           shj, &
                                           dz, &
-                                          pa%troprow, &
+                                          troprow_loc, &
                                           pressg, &
                                           ilg, &
                                           il1, &
@@ -197,7 +197,7 @@
        ! * Evaluate the stratospheric aerosols optical properties.
        ! *
        call calc_strat_aerosol_optics(vstau, vsssa, vsg, vsabs, shtj, dz, pressg, &
-                                      vtaurox, pa%troprow,                        &
+                                      vtaurox, troprow_loc,                        &
                                       sw_ext_sa, sw_ssa_sa, sw_g_sa, lw_abs_sa,   &
                                       ivtau, il1, il2, ilg, lay, lev)
     end if

@@ -1014,7 +1014,7 @@ IF_BLOCK(options%explvol)
   MKARR1DN(vtaurow,          vtaupak,              ILG                   , VTAU, Explosive volcano optical thickness [dimensionless]                                    ,  p, 0, 1, )
   MKARR1DN(vtaurol,          vtaupal,              ILG                   , VTAL, Target interpolation field for VTAU [dimensionless]                                    ,  p, 1, 0, )
  IF_BLOCK_END
- IF_BLOCK(ivtau == 2)
+ IF_BLOCK(ivtau == 2 .or. ivtau == 3)
  IF_BLOCK(.not. options%use_gem)
  MKSARR3DN(sw_ext_sa_row,    sw_ext_sa_pak,        ILG,LEVSA,NBS         , SWEx, Stratospheric aerosol extinction at solar wavelengths from forcing [1/m]               ,  p, 0, 1, )
  MKSARR3DN(sw_ext_sa_rol,    sw_ext_sa_pal,        ILG,LEVSA,NBS         , SLEx, Stratospheric aerosol extinction at solar wavelengths from forcing [1/m]               ,  p, 0, 0, )

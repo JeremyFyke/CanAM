@@ -22,13 +22,14 @@
   !        Staggerred levels ip1 lists and vertical coordinates
   integer                        :: nkM, nkT, nkW, ip1vM_diag, ip1vT_diag, ip1vG_diag
   integer, dimension(:), pointer :: ip1vM, ip1vT, ip1vW
-  real, dimension(:), pointer    :: hybm, hybt
+  real, dimension(:), pointer    :: hybm, hybt, hybg
   type(vgrid_descriptor)         :: vgd
 
   real, dimension(:,:), pointer :: grid_mask_sub, lat_out, lon_out
   real(kind=ESMF_KIND_R8), dimension(:,:), allocatable :: grid_mask_corr
   integer :: gdgem, gdgauss, nsubgrids
   integer, dimension(:),  allocatable :: subgridids
+  character(len=1), dimension(:),  allocatable :: level_type
   integer :: exp_offset_hrs
   real :: offset_steps
 
@@ -58,11 +59,12 @@
   ! and exponent truncation in leading negative numbers)
   integer, dimension(:), allocatable :: ccc_therm_lev, ccc_mom_lev
 
-  integer, parameter :: pres_nlevs = 27
-  integer, dimension(pres_nlevs), parameter :: pLevs = &
-               [   1 ,   2  ,   4  ,   5  ,   6  ,   10 ,   15 ,   20 ,  30 ,   &
-                  50 ,   70 ,  100 ,  150 ,  200 ,  250 ,  300 ,  400 ,  500,   &
-                 600 ,  700 ,  750 ,  800 ,  850 ,  900 ,  925 ,  950 , 1000]
+  integer, parameter :: pres_nlevs = 39
+  real, dimension(pres_nlevs), target :: pLevs = &
+                [   0.03,   0.05,   0.07,   0.10,   0.15,   0.20,   0.30,   0.40,   0.50,   0.70, &
+                    1.00,   1.50,   2.00,   3.00,   5.00,   7.00,  10.00,  15.00,  20.00,  30.00, &
+                   50.00,  70.00,  80.00,  90.00, 100.00, 115.00, 130.00, 150.00, 170.00, 200.00, &
+                  250.00, 300.00, 400.00, 500.00, 600.00, 700.00, 850.00, 925.00, 1000.000]
   integer, parameter :: cosp_nlevs = 40
   integer, dimension(cosp_nlevs), parameter :: cosplevs = &
                [240  , 720  , 1200 , 1680 , 2160 , 2640 , 3120 , 3600 ,  &
@@ -70,6 +72,10 @@
                 7920 , 8400 , 8880 , 9360 , 9840 , 10320, 10800, 11280,  &
                 11760, 12240, 12720, 13200, 13680, 14160, 14640, 15120,  &
                 15600, 16080, 16560, 17040, 17520, 18000, 18480, 18960]
+  integer, parameter :: soil_nlevs = 20
+  real, dimension(soil_nlevs), target :: soillevs = &
+               [0.1, 0.2, 0.3, 0.4, 0.5, 0.6,  0.7,  0.8,  0.9,  1.0, &
+                1.2, 1.6, 2.2, 3.0, 4.0, 7.0, 12.0, 22.0, 42.0, 62.0]
 
  contains
 
@@ -111,12 +117,15 @@
   real, dimension(:, :),  allocatable, target :: ones, grid_mask
   real, dimension(ni_g, nj_g), target :: lat_g, lon_g
   real, dimension(ni_g, nj_g) :: area_g, grid_mask_int_yan, grid_mask_int_yin
+  real, dimension(:), pointer :: vert_cord
   character(len=4) :: nomvar, itc_S
   character(len=2) :: isub_s
+  character(len=2) :: level_s
   character(len=LONG_CHAR) :: infile, nc_outdir, outputdir, file_prefix
 
   integer :: itc, iv, ncidx, wcount, rc, ii, jj
   integer :: nlevs, fkey
+  integer :: therm_nlevs, mom_nlevs
   integer :: last_hr, start_hr, each_mpi_length, nsteps, offset_hrs
   real    :: ntime
 
@@ -169,14 +178,16 @@
 
   ! The following segment converts the vertical level information into the ccc-formatted
   ! output information for the vertical grid
+  therm_nlevs = size(hybt) - 1
+  mom_nlevs = size(hybm) - 1
   if (.not. pres_levels_L) then
      if (write_netcdf_output) then
         allocate(ccc_therm_lev(nkM), ccc_mom_lev(nkM))
         ccc_therm_lev(1:nkM) = 1
         ccc_mom_lev(1:nkM) = 1
      else
-        ccc_therm_lev = convert_hybrid_to_cccma(hybt(1:size(hybt)-1))
-        ccc_mom_lev = convert_hybrid_to_cccma(hybm(1:size(hybm)-1))
+        ccc_therm_lev = convert_hybrid_to_cccma(hybt(1:therm_nlevs))
+        ccc_mom_lev = convert_hybrid_to_cccma(hybm(1:mom_nlevs))
      end if
   end if
 
@@ -290,6 +301,8 @@
   ! Setup the netCDF/ccc/FST output properties
   total_output_vars = Outp_allvar_max + Outd_allvar_max + num_invariant_flds
   write(stdout, *) 'total number of vars: ', total_output_vars
+  allocate(level_type(total_output_vars))
+  !
   nsteps = int((last_hr - start_hr) / hour_int) + 1
   if (write_netcdf_output) then
      outputdir = trim(Path_workdir_S) // "/output/ncdir/"// start_date
@@ -322,7 +335,7 @@
         nomvar = invariant_flds(iv)
 
         call read_field(nomvar, fld3D, ip1Indx, cccLevs, nlevs, fdin, nip, njp, &
-                        maxlevs, xoffset, yoffset, do_datetime, ntime)
+                        maxlevs, xoffset, yoffset, do_datetime, ntime, iv)
         call write_field(nomvar, fld3D, ip1Indx, cccLevs, maxlevs, nlevs, ntime, iv)
      end do
   end if
@@ -363,7 +376,7 @@
         end if
 
         call read_field(nomvar, fld3D, ip1Indx, cccLevs, nlevs, fdin, nip, njp, &
-                        maxlevs, xoffset, yoffset, do_datetime, ntime)
+                        maxlevs, xoffset, yoffset, do_datetime, ntime, ncidx)
         call write_field(nomvar, fld3D, ip1Indx, cccLevs, maxlevs, nlevs, ntime, ncidx)
 
      end do
@@ -386,7 +399,7 @@
         end if
 
         call read_field(nomvar, fld3D, ip1Indx, cccLevs, nlevs, fdin, nid, njd, &
-                        maxlevs, xoffset, yoffset, do_datetime, ntime)
+                        maxlevs, xoffset, yoffset, do_datetime, ntime, ncidx)
         call write_field(nomvar, fld3D, ip1Indx, cccLevs, maxlevs, nlevs, ntime, ncidx)
 
      end do
@@ -404,8 +417,26 @@
 
   if (write_netcdf_output) then
      do iv = 1, total_output_vars
-         call ncf_close(iv, ni_out, nj_out, pres_nlevs, lon_out, lat_out,  &
-                        lon_bounds, lat_bounds, pLevs)
+         level_s = level_type(iv)
+         select case(level_s)
+           case('P') ! Field on pressure level
+             nlevs = pres_nlevs
+             vert_cord(1:nlevs) => pLevs(1:nlevs)
+           case('T') ! Field on thermodynamic level
+             nlevs = therm_nlevs - 1
+             vert_cord(1:nlevs) => hybt(1:nlevs)
+           case('M') ! Field on momentum level
+             nlevs = mom_nlevs - 1
+             vert_cord(1:nlevs) => hybm(1:nlevs)
+           case('S') ! Field on soil level
+             nlevs = soil_nlevs
+             vert_cord(1:nlevs) => soillevs(1:nlevs)
+           case default
+             nlevs = 0
+             vert_cord => null()
+         end select
+         call ncf_close(iv, ni_out, nj_out, nlevs, lon_out, lat_out,  &
+                        lon_bounds, lat_bounds, vert_cord, level_s)
      end do
   else
      do iv = 1, ncidx
@@ -623,14 +654,14 @@
      var1 = wind_flds(nw)
      ncidx1 = wncid(nw)
      call read_field(var1, field1, ip1Indx, cccLevs, nlevs, iunit, ni, nj, nkM, &
-                     xoff, yoff, calc_datetime_l, nseconds)
+                     xoff, yoff, calc_datetime_l, nseconds, ncidx1)
      ! No point in continuing if the first field of the pair is not found
      if (nlevs == 0) cycle
 
      var2 = wind_flds(nw + 1)
      ncidx2 = wncid(nw + 1)
      call read_field(var2, field2, ip1Indx, cccLevs, nlevs, iunit, ni, nj, nkM, &
-                     xoff, yoff, calc_datetime_l, nseconds)
+                     xoff, yoff, calc_datetime_l, nseconds, ncidx2)
      if (nlevs == 0) cycle
      ! Rotate the wind fields, sub-grid by sub-grid, level by level
 
@@ -669,11 +700,12 @@
 
 !============================================================================
  subroutine read_field(flabel, fvar, ip1_indx, ccclevels, nlevs, iun, ni, nj, &
-                       nvk, xoffset, yoffset, calc_datetime, ntime)
+                       nvk, xoffset, yoffset, calc_datetime, ntime, ncidx)
    implicit none
 
    integer, intent(in)  :: iun, ni, nj, nvk
    integer, intent(in)  :: xoffset, yoffset
+   integer, intent(in)  :: ncidx
    integer, intent(out) :: nlevs
    integer, dimension(nvk), intent(out) :: ip1_indx
    integer, dimension(nvk), intent(out) :: ccclevels
@@ -717,6 +749,7 @@
    is_thermo = .false.
    is_mom = .false.
    is_GZ_diag = .false.
+   level_type(ncidx) = ''
    ip1s = -999
 
    istart = 1 + xoffset ; iend = ni - xoffset
@@ -751,20 +784,24 @@
 !         cycle
 !      end if
       ! Deji's modifs from Oct 31 2025
-      if (.not. pres_levels_L) then
-        if (ip1 == ip1vT_diag .or. ip1 == ip1vT(1)) then
-         is_thermo = .true.
-          if (ip1 == ip1vT_diag) cycle
+      if (pres_levels_L) then
+         level_type(ncidx) = 'P'
+      else !if (.not. pres_levels_L) then
+         if (ip1 == ip1vT_diag .or. ip1 == ip1vT(1)) then
+            is_thermo = .true.
+            if (ip1 == ip1vT_diag) cycle
+         end if
+         if (ip1 == ip1vM_diag .or. ip1 == ip1vM(1)) then
+            is_mom = .true.
+            if (ip1 == ip1vM_diag) cycle
+         end if
       end if
-        if (ip1 == ip1vM_diag .or. ip1 == ip1vM(1)) then
-         is_mom = .true.
-          if (ip1 == ip1vM_diag) cycle
-        end if
-      end if
+
       if (ip1 == ip1vG_diag .and. nkeys >= (nKT - 2)) then
          is_GZ_diag = .true.
          cycle
       end if
+
       jk = jk + 1
       ip1s(jk) = ip1
 
@@ -792,9 +829,15 @@
    end if
 
    nlevs = jk
+
+   if (nlevs == soil_nlevs) level_type(ncidx) = 'S' ! Assumes a land scheme field with soil levels
+
    if (is_GZ_diag) then
       is_mom = .false. ; is_thermo = .false.
+      level_type(ncidx) = 'G'
    end if
+   if (is_thermo) level_type(ncidx) = 'T'
+   if (is_mom) level_type(ncidx) = 'M'
 
    if (nlevs == 0) return
 
@@ -946,7 +989,7 @@
    end select
 
    if (write_netcdf_output) then
-      call ncf_def(flabel, ni_out, nj_out, nlevs, ncid)
+      call ncf_def(flabel, ni_out, nj_out, nlevs, level_type(ncid), ncid)
       call ncf_write(fvar_g, ni_out, nj_out, nk_out, ntime, ncid)
    else
       !if (split_levels) then
@@ -998,8 +1041,7 @@
       ip1_kind = 2
       do k = 1, F_nkeys
          call convip_plus(F_ip1s(k), zp1, ip1_kind, -1, dummy_S, .false.)
-         nm = nint(zp1)
-         new_indx = findloc(pLevs, value=nm, dim=1)
+         new_indx = findloc(pLevs, value=zp1, dim=1)
          F_ip1_ind(k) = new_indx
          F_clevs(new_indx) = pLevs(new_indx)
       end do
@@ -1034,6 +1076,7 @@
             new_indx = (nm * 2) - 1
             F_ip1_ind(k) = new_indx
             F_clevs(new_indx) = ccc_mom_lev(nm)
+           ! hybg(new_indx) = hybm(nm)
          end do
          do k = 1, F_nkeys
             nm = findloc(ip1vT, value=F_ip1s(k), dim=1)
@@ -1041,6 +1084,7 @@
             new_indx = nm * 2
             F_ip1_ind(k) = new_indx
             F_clevs(new_indx) = ccc_therm_lev(nm)
+           ! hybg(new_indx) = hybt(nm)
          end do
       else
          ip1_kind = 3

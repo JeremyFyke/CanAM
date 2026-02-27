@@ -7,7 +7,8 @@
   integer, dimension(:), allocatable :: write_count
   real, dimension(:, :), allocatable, target :: time_array
 
-  integer :: lon_var_id, lat_var_id, time_var_id, lon_bnds_id, lat_bnds_id, plev_var_id
+  integer :: lon_var_id, lat_var_id, time_var_id, lon_bnds_id, lat_bnds_id
+  integer :: plev_var_id, slev_var_id, tlev_var_id, mlev_var_id, alev_var_id
   character(len=19)   :: ncf_start_time
   character(len=1024) :: ncf_outdir
   logical :: is_pressure_L
@@ -68,15 +69,16 @@
   end subroutine ncf_alloc
 
   ! Create the netCDF file and define dimensions
-  subroutine ncf_def(flabel, ni, nj, nlev, fidx)
+  subroutine ncf_def(flabel, ni, nj, nlev, vert_typ, fidx)
    implicit none
 
    integer, intent(in) :: ni, nj, nlev
    integer, intent(in) :: fidx
+   character(len=1), intent(in) :: vert_typ
    character(len=4), intent(in) :: flabel
 
    character(len=1024) :: filename
-   integer :: fid, vid
+   integer :: fid, vid, lev_var_id
    integer :: xdim_id, ydim_id, zdim_id, tdim_id, nbdim_id
    integer, dimension(3) :: arr3d_dims
    integer, dimension(4) :: arr4d_dims
@@ -134,10 +136,31 @@
       call nc_check(nf90_put_att(fid, lat_var_id, 'bounds', 'lat_bnds'))
 
       ! Set pressure level attributes (if applicable)
-      if (nlev > 1 .and. is_pressure_L) then
-         call nc_check(nf90_def_var(fid, "level", NF90_FLOAT, zdim_id, plev_var_id))
-         call nc_check(nf90_put_att(fid, plev_var_id, "units", "hPa"))
-         call nc_check(nf90_put_att(fid, plev_var_id, "long_name", "Pressure Levels"))
+      if (nlev > 1) then
+         call nc_check(nf90_def_var(fid, "level", NF90_FLOAT, zdim_id, lev_var_id))
+         select case(vert_typ)
+           case('P')
+             plev_var_id = lev_var_id
+             call nc_check(nf90_put_att(fid, lev_var_id, "units", "hPa"))
+             call nc_check(nf90_put_att(fid, lev_var_id, "long_name", "Pressure Levels"))
+           case('S')
+             slev_var_id = lev_var_id
+             call nc_check(nf90_put_att(fid, lev_var_id, "units", "m"))
+             call nc_check(nf90_put_att(fid, lev_var_id, "long_name", "Soil Depths"))
+           case('T')
+             tlev_var_id = lev_var_id
+             call nc_check(nf90_put_att(fid, lev_var_id, "units", "unitless"))
+             call nc_check(nf90_put_att(fid, lev_var_id, "long_name", "Thermodynamic Model Hybrid Levels"))
+           case('M')
+             mlev_var_id = lev_var_id
+             call nc_check(nf90_put_att(fid, lev_var_id, "units", "unitless"))
+             call nc_check(nf90_put_att(fid, lev_var_id, "long_name", "Momentum Model Hybrid Levels"))
+           case default
+             alev_var_id = lev_var_id
+             !call nc_check(nf90_put_att(fid, lev_var_id, "units", "unitless"))
+             !call nc_check(nf90_put_att(fid, lev_var_id, "long_name", "Model Levels"))
+         end select
+
       end if
 
       var_id(fidx) = vid
@@ -181,17 +204,18 @@
 !  end subroutine ncf_open
 
   ! Close the netCDF file
-  subroutine ncf_close(fidx, ni, nj, num_plevs, lon, lat, lon_bnds, lat_bnds, plevs)
+  subroutine ncf_close(fidx, ni, nj, num_levs, lon, lat, lon_bnds, lat_bnds, vert_levs, vert_typ)
    implicit none
 
    integer, intent(in) :: ni, nj
-   integer, intent(in) :: num_plevs
+   integer, intent(in) :: num_levs
    integer, intent(in) :: fidx
    real, dimension(ni, nj), intent(in) :: lat, lon
    real, dimension(ni+1, nj+1), intent(in) :: lat_bnds, lon_bnds
-   integer, dimension(num_plevs), intent(in) :: plevs
+   real, dimension(:), pointer :: vert_levs
+   character(len=1), intent(in) :: vert_typ
 
-   integer :: fid, wct
+   integer :: fid, wct, lev_var_id
    real, dimension(ni) :: lon1d
    real, dimension(nj) :: lat1d
    real, dimension(ni, nbnds2) :: lon_bnds1d
@@ -236,8 +260,20 @@
    times(1:wct) => time_array(fidx, 1:wct)
    call nc_check(nf90_put_var(fid, time_var_id, times))
 
-   if (is_pressure_L) then
-      call nc_check(nf90_put_var(fid, plev_var_id, plevs))
+   if (associated(vert_levs)) then
+      select case(vert_typ)
+        case('P')
+          lev_var_id = plev_var_id
+        case('S')
+          lev_var_id = slev_var_id
+        case('T')
+          lev_var_id = tlev_var_id
+        case('M')
+          lev_var_id = mlev_var_id
+        case default
+          lev_var_id = alev_var_id
+      end select
+      call nc_check(nf90_put_var(fid, lev_var_id, vert_levs))
    end if
 
    call nc_check(nf90_close(fid))

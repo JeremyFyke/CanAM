@@ -129,14 +129,9 @@ year=${RUNCYCLE_year}            # current model year. If (year == run_start_yea
 ### Slava's cabcor script starts here
 lday=31   # length of moving average window, days - use odd numbers, e.g. 15, 31, etc, not even numbers, e.g. 14 or 30.
 
-### high-resolution binaries
-select=/space/hall5/sitestore/eccc/crd/ccrn/legacy_tmp/u1home/rsk001/Jobs/bias_correction/select
-tstep=/space/hall5/sitestore/eccc/crd/ccrn/legacy_tmp/u1home/rsk001/Jobs/bias_correction/tstep
-movavg=/space/hall5/sitestore/eccc/crd/ccrn/legacy_tmp/u1home/rsk001/Jobs/bias_correction/movavg2
-
 ### directory where to fine era5 repeated annual cycle data
 pfx_obs="dc_era5-nam22_1991_2020_daily_anncyc" # observed climatology prefix - need to be unique for a particular RCM configuration.
-cabcor_obs=/space/hall5/sitestore/eccc/crd/ccrn/users/ryj001/rcmplot/cabcor/era5out
+cabcor_obs=/space/hall7/sitestore/eccc/crd/cccma/users/ryj001/rcmplot/cabcor/era5out
 
 # observed and model variable names
 obslist="sttm suum svvm sqqm" # the observed variables
@@ -162,14 +157,14 @@ if [[ $RUNCYCLE_year -eq $run_start_time && -z $cabcor_ref_runid ]] ; then
   
       # change the time stamp into current year
       dyear=$(echo $year | awk '{printf "%5d",$1-1991}') 
-      echo "C*TSTEP                  ${dyear}     YYYYMMDDHH     YYYYMMDDHH" | ccc $tstep $mvar $mvar.0
+      echo "C*TSTEP                  ${dyear}     YYYYMMDDHH     YYYYMMDDHH" | ccc tstep $mvar $mvar.0
 
       # extend input file by a day on both ends
-      echo "C*SELECT.  STEP${year}010100${year}010124    1     -900199999 NAME  ALL" | ccc $select $mvar.0 $mvar.1
-      echo "C*SELECT.  STEP${year}123100${year}123124    1     -900199999 NAME  ALL" | ccc $select $mvar.0 $mvar.2
+      echo "C*SELECT.  STEP${year}010100${year}010124    1     -900199999 NAME  ALL" | ccc select $mvar.0 $mvar.1
+      echo "C*SELECT.  STEP${year}123100${year}123124    1     -900199999 NAME  ALL" | ccc select $mvar.0 $mvar.2
       # change year (+/-1 year)
-      echo "C*TSTEP                     +1     YYYYMMDDHH     YYYYMMDDHH" | ccc $tstep $mvar.1 $mvar.12
-      echo "C*TSTEP                     -1     YYYYMMDDHH     YYYYMMDDHH" | ccc $tstep $mvar.2 $mvar.22
+      echo "C*TSTEP                     +1     YYYYMMDDHH     YYYYMMDDHH" | ccc tstep $mvar.1 $mvar.12
+      echo "C*TSTEP                     -1     YYYYMMDDHH     YYYYMMDDHH" | ccc tstep $mvar.2 $mvar.22
       if [[ $year == 1900 ]]; then
         printf "C*RELABL   GRID \nC*RELABL   GRID1900010100 " | ccc relabl $mvar.22 tmp; mv tmp $mvar.22
       fi

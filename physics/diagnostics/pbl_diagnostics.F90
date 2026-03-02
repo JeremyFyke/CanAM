@@ -342,6 +342,8 @@ module pbl_diag_mod
            real, dimension(2)      :: work_2d_arr2
            real, dimension(ilev)   :: work_ilev_arr
            real, dimension(:), allocatable :: work_ipbl_arr1, work_ipbl_arr2
+           
+           real, parameter :: q_min = 1.0e-8
            !
            ! *Calculation starts
            !
@@ -604,8 +606,10 @@ module pbl_diag_mod
                         ! Calculation of q and its correction in order to be consistent with the profiles of the prognostic levels
                         calc_q_zeta = qstar(i_tile)/vkc * Prandtl_turb * &
                                 (log_scalar1 + psi_h_z0_zeta -psi_h_zref_zeta ) + q_surf_ntile(i,i_tile)
+                        calc_q_zeta = max(calc_q_zeta, q_min)
                         calc_q_rb   = qstar(i_tile)/vkc * Prandtl_turb * &
                                 (log_scalar1 + psi_h_z0_rb -psi_h_zref_rb ) + q_surf_ntile(i,i_tile)
+                        calc_q_rb = max(calc_q_rb, q_min)
 
                         ! Determine correction factor needed at lowest model level in order to
                         ! match mositure in lowest model level and determining which

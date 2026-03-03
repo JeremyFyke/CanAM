@@ -6,8 +6,29 @@ set -e
 [[ -z "$phys_forcing_dir" ]]    && { >&2 echo "phys_forcing_dir must be defined!"; exit 1; } 
 [[ -z "$phys_from_rest" ]]      && { >&2 echo "phys_from_rest must be defined!"; exit 1; }
 [[ -z "${config_namelist}" ]]   && { >&2 echo "config_namelist must be defined!"; exit 1; }
+[[ -z "${job_start_date}" ]]    && { >&2 echo "job_start_date must be defined!"; exit 1; }
+[[ -z "${job_stop_date}" ]]     && { >&2 echo "job_stop_date must be defined!"; exit 1; }
 command -v editfst >/dev/null 2>&1     || { >&2 echo "editfst must be on your PATH!"; exit 1; }
 command -v rpy.nml_get >/dev/null 2>&1 || { >&2 echo "rpy.nml_get must be on your PATH!"; exit 1; }
+
+# Define dates (years and months) needed for the run chunk
+tmp_array=( ${job_start_date//-/ } )
+start_year=$(strip_leading_zeros ${tmp_array[0]})
+start_month=$(strip_leading_zeros ${tmp_array[1]})
+tmp_array=( ${job_stop_date//-/ } )
+stop_year=$(strip_leading_zeros ${tmp_array[0]})
+stop_month=$(strip_leading_zeros ${tmp_array[1]})
+mid_month_days=(0 -16 15 45 74 105 135 166 196 227 258 288 319 349)
+
+# Figure out how many months lie between the two dates
+if (( stop_month >= start_month )); then
+   full_years=$(( stop_year - start_year ))
+   left_over_months=$(( stop_month - start_month + 1 ))
+else
+   full_years=$(( stop_year - start_year - 1 ))
+   left_over_months=$(( ( 12 - start_month + 1 ) + stop_month ))
+fi
+total_months=$(( full_years * 12 + left_over_months + 1 )) #Require 1 extra month for forcings input
 
 rm -f analysis.fst
 source $CANAM_SRC_ROOT/scripts/imsi/gem_prep_transient_forcings.sh

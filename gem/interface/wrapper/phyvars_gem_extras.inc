@@ -12,8 +12,6 @@
 
 
 ! BUS DYN
-  PHYVAR3D(gz_moins,    'VN=PW_GZ:M  ;ON=GZM  ;VD=Geopotential at t-dt on momentum levels        ;VS=M  ;VB=d1' )
-
   PHYVAR3D(huplus  ,    'VN=TR/HU:P  ;ON=UH   ;VD=Specific humidity at t+dt                      ;VS=T  ;VB=d1;IN=HU')
 
   PHYVAR3D(sigm    ,    'VN=PW_PM:P  ;ON=SL   ;VD=Sigma momentum values at t+dt                  ;VS=M  ;VB=d1' )
@@ -26,7 +24,6 @@
   PHYVAR3D(vplus   ,    'VN=PW_VV:P  ;ON=VP   ;VD=Wind speed along-y at t+dt                     ;VS=M  ;VB=d1;IN=VV')
   PHYVAR3D(wplus   ,    'VN=PW_WZ:P  ;ON=WP   ;VD=Wind speed along-z at t+dt                     ;VS=T  ;VB=d1;IN=WW')
 
-  PHYVAR2D(me_moins,    'VN=PW_ME:M  ;ON=MEM  ;VD=Driver topography at t-dt                      ;VS=A  ;VB=d1')
   PHYVAR2D(p0_plus ,    'VN=PW_P0:P  ;ON=P0P  ;VD=Driver surface pressure at t+dt                ;VS=A  ;VB=d1; MIN=0')
 
   PHYVAR2D(tdiag    ,   'VN=tdiag    ;ON=TJ   ;VD=Diagnostic screen level temperature            ;VS=A  ;VB=p0' )
@@ -44,7 +41,7 @@ IF_BLOCK(cplocn_l)
   PHYVAR2D(cpl_gti ,    'VN=CPL_GTI  ;ON=SSTC ;VD=GTIO received from the coupler in coupled mode ;VS=A  ;VB=p0' )
   PHYVAR2D(cpl_sno ,    'VN=CPL_SNO  ;ON=SSTC ;VD=Snow water from sea ice from the coupler       ;VS=A  ;VB=p0' )
 IF_BLOCK_ELSE
-  PHYVAR2D(wrk_sst ,    'VN=WRK_SST  ;ON=SSTW ;VD=Working bus for reading sst                    ;VS=A  ;VB=p1 ;IN=GT' )
+  PHYVAR2D(wrk_sst ,    'VN=AMIP_SST ;ON=SST  ;VD=Working bus for reading SST                    ;VS=A  ;VB=p1' )
 IF_BLOCK_END
 
 IF_BLOCK(index(Bcor_cabcor_S, 'u') > 0)
@@ -60,6 +57,8 @@ IF_BLOCK_END
 ! BUS ENT
 
   PHYVAR2D(snorow_ent , 'VN=SNO_ENT  ;ON=SNOI ;VD=Entry bus for reading [initial] snow mass      ;VS=A  ;VB=e1 ;IN=SNO' )
+
+  PHYVAR2D(gtrow_ent ,  'VN=GT_ENT   ;ON=GT0  ;VD=Entry bus for reading initial aggregated ground temperature;VS=A;VB=e1' )
 
   PHYVAR2D(sic_ent ,    'VN=SIC_ENT  ;ON=SICW ;VD=Entry bus for reading sic                      ;VS=A  ;VB=e1 ;IN=SIC0' )
 

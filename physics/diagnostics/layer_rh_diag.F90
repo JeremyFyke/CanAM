@@ -3,7 +3,7 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine layer_rh_diag(rh, t, q, pressg, ilg, lay, il1, il2)
+subroutine layer_rh_diag(rh, t, q, pressg, ilg, lay, klev, il1, il2)
   !
   !     * mar 31, 2010 - j. cole
   !
@@ -19,12 +19,13 @@ subroutine layer_rh_diag(rh, t, q, pressg, ilg, lay, il1, il2)
   implicit none
   integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: lay   !< Number of vertical layers \f$[unitless]\f$
+  integer, intent(in) :: klev   !< Number of vertical layers (in the physics interface) \f$[unitless]\f$
   integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   !
   !     * output field:
   !
-  real, intent(out), dimension(ilg,lay)  :: rh !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,klev) :: rh !< Variable description\f$[units]\f$
   !
   !     * input fields.
   !

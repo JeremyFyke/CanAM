@@ -1,7 +1,8 @@
  grid=1,model;
 
  levels=1,eta,-1;
- levels=2,pres,[1000.,925.,850.,775.,700.,600.,500.,400.,300.,250.,200.,150.,100.,70.,50.,30.,20.,15.,10.,6.,4.,2.,1.];
+ levels=2,pres,[1000.,925.,850.,700.,600.,500.,400.,300.,250.,200.,150.,100.,70.,50.,30.,20.,10.,5.,1.];
+ levels=3,pres,[1000.,925.,850.,700.,600.,500.,400.,300.,250.,200.,170.,150.,130.,115.,100.,90.,80.,70.,50.,30.,20.,15.,10.,7.,5.,3.,2.,1.5, 1.,0.7,0.5,0.4,0.3,0.2,0.15,0.1,0.07,0.05,0.03];
 
  steps=1,hour,0;
  steps=2,hour,<0,laststep,israd_hr>;
@@ -16,6 +17,8 @@
          SO4,BCO,BCY,OCO,OCY,CO2]                               , grid, 1, levels, 1, steps, 8)
  sortie([A01,A02,A03,A04,A05,A06,A07,A08,A09,A10,A11,A12,A13,
          A14,A15,A16,A17,A18,A19,A20,A21,A22,A23,A24,GS6,GSP]   , grid, 1, levels, 1, steps, 3)
+
+ sortie([TT,GZ,HU,HR,UU,VV,WW]                                  , grid, 1, levels, 3, steps, 7)
 
  sortie([ME]                                                    , grid, 1, levels, 1, steps, 1)
  sortie_p([LA,LO,DX,GMSK,FLND,FLKU,FLKR,DZG,PORG,DPTH]          , grid, 1, levels, 1, steps, 1)

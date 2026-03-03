@@ -15,12 +15,12 @@
                     shj, shtj1, atau, cszchem, o3phs, hno3phs, nh3phs, nh4phs,   &
                     sgpp, depbrol, zclf, zmratep, zfsnow, zfrain, zmlwc, zfevap, &
                     clrfr, clrfs, zfsubl, ozchm, gmt, dtadv, saverad,            &
-                    kount, il1, il2, lev)
+                    kount, il1, il2)
 
   use agcm_types_mod,  only : phys_arrays_type
   use agcm_types_mod,  only : phys_options
   use agcm_types_mod,  only : phys_diag
-  use psizes_19,       only : ilg, ilev, ntrac, levozc, levox, ioxtyp
+  use psizes_19,       only : ilg, ilev, klev, ntrac, levozc, levox, ioxtyp
   use chem_params_mod, only : nwflx
   use sdet_mod,        only : cossd, sinsd
   use phys_consts,     only : pi, daylnt
@@ -28,7 +28,6 @@
 
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: kount !< Current model timestep \f$[unitless]\f$
   real, intent(in) :: dtadv  !< Timestep for atmospheric model \f$[seconds]\f$
   real, intent(in) :: gmt  !< Real value of number of elapsed seconds in current day \f$[seconds]\f$
@@ -165,7 +164,7 @@
                        phys_diag%xtrachem, dox4rox, doxdrox, noxdrox,    &
                        zclf, zmratep, zfsnow, zfrain, zmlwc, zfevap,     &
                        clrfr, clrfs, zfsubl, atau, kount, dtadv,         &
-                       ntrac, ilg, il1, il2, ilev, lev,                  &
+                       ntrac, ilg, il1, il2, ilev, klev,                 &
                        phys_options%phys_init_mode)
      !
         if (phys_diag%xtrachem) then
@@ -176,15 +175,15 @@
      end if
   else
   !
-     call xtchemie6(xrow, throw, qrow, pa%zdetrow, dshj, shj,               &
+     call xtchemie6(xrow, throw, qrow, dshj, shj,                           &
                     pa%cszrol, zdayl, pressg, pa%sfrcrol,                   &
                     ohphs, h2o2phs, ozchm, no3phs, hno3phs, nh3phs, nh4phs, &
                     wdldrox, wdlarox, wdlcrox, wdlbrox, wdlorox, wdlsrox,   &
                     slo3rox, slhprox, phlrox, wdl4rox, wdl6rox, wdpbrox,    &
                     dox4rox, doxdrox, noxdrox, depbrol, phys_diag%xtrachem, &
                     zclf, zmratep, zfsnow, zfrain, zmlwc, zfevap,           &
-                    clrfr, clrfs, zfsubl, kount, dtadv,                     &
-                    ntrac, ilg, il1, il2, ilev, lev, phys_options%phys_init_mode, &
+                    clrfr, clrfs, zfsubl, kount, dtadv, ntrac,              &
+                    ilg, il1, il2, ilev, klev, phys_options%phys_init_mode, &
      ! The following are used by gas-phase chemistry when it is active.
                     wflxrox, phys_options%gas_chem)
      !

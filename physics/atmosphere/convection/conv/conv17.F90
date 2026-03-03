@@ -16,7 +16,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
                    smcrow, dmcurow, dmcdrow, cinhrol, caperol, bcsrol,   &
                    tcsrol, cscbrol, cdcbrol, dmcrol, rseedrow,           &
                    ttpm, ttpc, qtpm, qtpc, xtpm, xtpc,                   &
-                   ilev, ilevm, ilg, il1, il2,                           &
+                   ilev, klev, ilg, il1, il2,                            &
                    delt, ztmst, jlat, kount, lsvchem, lsvconv,           &
                    ifizcon, ntrac, lstag, switch_pla,                    &
                    scheme_deep_conv, rscal, scheme_shallow_conv,         &
@@ -74,7 +74,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   !  wg * hsat     saturated moist static energy.
   !  w  * ideep    holds position of gathered points vs longitude index.
   ! ic  * ilev     number of model levels.
-  ! ic  * ilevm    ilev-1.
+  ! ic  * klev     number of model levels in the Physics driver.
   ! ic  * ilg      lon+2 = size of grid slice.
   ! ic  * il1,il2  start and end longitude indices for latitude circle.
   ! ic  * lsvchem  logical switch to save extra chemistry  fields.
@@ -188,7 +188,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
-  integer, intent(in) :: ilevm  !< Number of vertical levels minus 1\f$[unitless]\f$
+  integer, intent(in) :: klev  !< Number of vertical levels in the Physics driver\f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: jlat
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
@@ -216,9 +216,9 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real, intent(inout)  , dimension(ilg,ilev)        :: utg !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg,ilev)        :: vtg !< Variable description\f$[units]\f$
 
-  real, intent(out)    , dimension(ilg,ilev)        :: sclf !< Variable description\f$[units]\f$
-  real, intent(out)    , dimension(ilg,ilev)        :: scdn !< Variable description\f$[units]\f$
-  real, intent(out)    , dimension(ilg,ilev)        :: slwc !< Variable description\f$[units]\f$
+  real, intent(out)    , dimension(ilg,klev)        :: sclf !< Variable description\f$[units]\f$
+  real, intent(out)    , dimension(ilg,klev)        :: scdn !< Variable description\f$[units]\f$
+  real, intent(out)    , dimension(ilg,klev)        :: slwc !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg,ilev)        :: dqldt !< Variable description\f$[units]\f$
 
   real, intent(in)     , dimension(ilg,ilev)        :: del !< Variable description\f$[units]\f$
@@ -286,8 +286,8 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
 
   real, intent(out)   , dimension(ilg,ilev)        :: phsrow !< Variable description\f$[units]\f$
   real, intent(out)   , dimension(ilg,ilev)        :: phdrow !< Variable description\f$[units]\f$
-  real, intent(out)   , dimension(ilg,ilev)        :: clcvrow !< Variable description\f$[units]\f$
-  real, intent(out)   , dimension(ilg,ilev)        :: cvmcrow !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg,klev)        :: clcvrow !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg,klev)        :: cvmcrow !< Variable description\f$[units]\f$
   real, intent(out)   , dimension(ilg,ilev)        :: smcrow !< Variable description\f$[units]\f$
   real, intent(out)   , dimension(ilg,ilev)        :: dmcurow !< Variable description\f$[units]\f$
   real, intent(out)   , dimension(ilg,ilev)        :: dmcdrow !< Variable description\f$[units]\f$
@@ -356,6 +356,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   integer :: ico2
   integer :: ihno3
   integer :: il
+  integer :: ilevm
   integer :: ilgg
   integer :: inh3
   integer :: io3
@@ -574,6 +575,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   !
   !     * initialize necessary arrays.
   !
+  ilevm = ilev - 1
   iu = 1
   iv = iu + 1
   inh3  = iv + 1
@@ -1388,7 +1390,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     !
     ntrac_phs = count(modl_tracers%phs > 0)
     call transc10 (t, q, x, xga, p, pf, z, zf, dsdt, dqdt, dxdt, mct,         &
-                   ishall, maxi, mb, pressg, pcps, ztmst, ilev, ilevm, ilg,   &
+                   ishall, maxi, mb, pressg, pcps, ztmst, ilev, klev, ilg,    &
                    ilgg, il1, il2, msg, msgg, ntrac, neqp, ntra_cnv,          &
                    inh3, ihno3, io3, ico2, switch_pla, phsrow, cscbrol,       &
                    bcsrol, tcsrol, cvmcrow, smct, cqfxrow, chfxrow, sclf,     &

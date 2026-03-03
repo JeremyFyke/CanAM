@@ -7,7 +7,7 @@ subroutine cloud_props_3d(reliq,reice,cldliq, & ! output
                           cldice,liq_nc, &
                           clw_sub, cic_sub, rel_sub, & ! input
                           rei_sub, cdd, &
-                          cldwatmin,ilg,il1,il2,ilev,nxloc)
+                          cldwatmin,ilg,il1,il2,ilev,klev,nxloc)
 
   ! this subroutine computes the 3d effective radius for liquid and ice as
   ! well as the particle number concentrations.
@@ -19,6 +19,7 @@ subroutine cloud_props_3d(reliq,reice,cldliq, & ! output
   integer, intent(in)                         :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in)                         :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in)                         :: ilev   !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in)                         :: klev   !< Number of vertical levels in the Physics driver \f$[unitless]\f$
   integer, intent(in)                         :: nxloc   !< Number of cloud subcolumns in an atmospheric column \f$[unitless]\f$
 
   !
@@ -36,11 +37,11 @@ subroutine cloud_props_3d(reliq,reice,cldliq, & ! output
   ! output data
   !
 
-  real, intent(out), dimension(ilg,ilev) :: reliq !< Variable description\f$[units]\f$
-  real, intent(out), dimension(ilg,ilev) :: reice !< Variable description\f$[units]\f$
-  real, intent(out), dimension(ilg,ilev) :: cldliq !< Variable description\f$[units]\f$
-  real, intent(out), dimension(ilg,ilev) :: cldice !< Variable description\f$[units]\f$
-  real, intent(out), dimension(ilg,ilev) :: liq_nc !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,klev) :: reliq !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,klev) :: reice !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,klev) :: cldliq !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,klev) :: cldice !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,klev) :: liq_nc !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

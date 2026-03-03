@@ -41,7 +41,7 @@
     integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
     integer, intent(in) :: ivtau  !< Switch for type of stratospheric aerosol \f$[unitless]\f$
     integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
-    integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
+    integer, intent(in) :: lev  !< Number of vertical levels in the Physics driver \f$[unitless]\f$
     logical, intent(in) :: lcsw   !< Switch to do solar radiative transfer
                                   !! (.true.= use, .false. = don't use) \f$[unitless]\f$
     logical, intent(in) :: lclw   !< Switch to do thermal radiative transfer
@@ -50,7 +50,7 @@
 
     type(phys_arrays_type), intent(inout)       :: pa
 
-    real, dimension(ilg, lev),      intent(in)  :: shtj   !< Eta-level for top of thermodynamic layer,
+    real, dimension(ilg, lay+1),    intent(in)  :: shtj   !< Eta-level for top of thermodynamic layer,
                                                           !! plus eta-level for surface (base of lowest layer) \f$[1]\f$
     real, dimension(ilg, lay),      intent(in)  :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[1]\f$
     real, dimension(ilg, lay),      intent(in)  :: dz   !< Layer thickness for thermodynamic layers \f$[m]\f$
@@ -65,6 +65,7 @@
     real, dimension(ilg, lay, nbs) :: sw_ssa_sa !< Input solar stratospheric aerosol single scattering albedo \f$[1]\f$
     real, dimension(ilg, lay, nbs) :: sw_g_sa !< Input solar stratospheric aerosol asymmetry factor \f$[1]\f$
     real, dimension(ilg, lay, nbl) :: lw_abs_sa !< Input thermal stratospheric aerosol absorptance \f$[m^2/gram]\f$
+    real, dimension(ilg) :: troprow_loc !< Height of "tropopause" that has been adjusted based on inputs \f$[m]\f$    
     real, dimension(ilg) :: vtaurox
 
     integer :: ib
@@ -84,7 +85,7 @@
              end if
           end do ! il
 
-       else if (ivtau == 2) then
+       else if ((ivtau == 2) .OR. (ivtau == 3)) then
 
           ! Exponential decay of initial extinction to a user specified background.
           ! This will be done uniformly for each level, grid-point and band for the
@@ -143,11 +144,23 @@
           vtaurox = 0.0
        end if
 
-       if (ivtau == 2) then
+       if ((ivtau == 2) .OR. (ivtau == 3)) then
 !=======================================================================
 !     * interpolate ethz stratospheric aerosols to model levels every
 !     * radiation step.
 !
+! If ivtau=2 we are using CMIP6 data and we need the location of the
+! tropopause passed into the routine.  If ivtau=3 then we are using
+! CMIP7 data and the protocol is to use the entire vertical extent of
+! the data as is.  To do this we will just set the troprow_loc to the
+! lowest CanAM layer.
+
+          if (ivtau == 2) then
+             troprow_loc(il1:il2) = pa%troprow(il1:il2)
+          elseif (ivtau == 3) then
+             troprow_loc(il1:il2) = pressg(il1:il2)-1.0E-3 ! Make it just above the surface 
+          end if         
+
           call int_vert_strat_aerosol_eth(sw_ext_sa, & ! output
                                           sw_ssa_sa, &
                                           sw_g_sa, &
@@ -167,7 +180,7 @@
                                           shtj, &
                                           shj, &
                                           dz, &
-                                          pa%troprow, &
+                                          troprow_loc, &
                                           pressg, &
                                           ilg, &
                                           il1, &
@@ -184,9 +197,9 @@
        ! * Evaluate the stratospheric aerosols optical properties.
        ! *
        call calc_strat_aerosol_optics(vstau, vsssa, vsg, vsabs, shtj, dz, pressg, &
-                                      vtaurox, pa%troprow,                        &
+                                      vtaurox, troprow_loc,                        &
                                       sw_ext_sa, sw_ssa_sa, sw_g_sa, lw_abs_sa,   &
-                                      ivtau, il1, il2, ilg, lay, lev)
+                                      ivtau, il1, il2, ilg, lay)
     end if
 
     return
@@ -200,15 +213,14 @@
   subroutine calc_strat_aerosol_optics(vstau, vsssa, vsg, vsabs, shtj, dz, pressg, &
                                        vtaurow, troprow,                           &
                                        sw_ext_sa, sw_ssa_sa, sw_g_sa, lw_abs_sa,   &
-                                       ivtau, il1, il2, ilg, lay, lev)
+                                       ivtau, il1, il2, ilg, lay)
     implicit none
     integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
     integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
     integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
     integer, intent(in) :: ivtau  !< Switch for type of stratospheric aerosol \f$[unitless]\f$
     integer, intent(in) :: lay  !< Number of vertical layers \f$[unitless]\f$
-    integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
-    real, dimension(ilg, lev),      intent(in)  :: shtj   !< Eta-level for top of thermodynamic layer,
+    real, dimension(ilg, lay+1),    intent(in)  :: shtj   !< Eta-level for top of thermodynamic layer,
                                                           !! plus eta-level for surface (base of lowest layer) \f$[1]\f$
     real, dimension(ilg, lay),      intent(in)  :: dz     !< Layer thickness for thermodynamic layers \f$[m]\f$
     real, dimension(ilg),           intent(in)  :: pressg !< Surface presure \f$[Pa]\f$
@@ -229,7 +241,7 @@
     integer :: ii
     integer :: jk
     real    :: vtaulev
-    real, dimension(ilg, lev) :: pfull
+    real, dimension(ilg, lay+1) :: pfull
     real, dimension(ilg) :: sumsig
     real, dimension(ilg) :: tropcrit
     real, parameter :: m2km = 0.001
@@ -277,7 +289,7 @@
        end do ! jk
 !
 !
-    else if (ivtau == 2) then
+    else if ((ivtau == 2) .OR. (ivtau == 3)) then
         ! ethz dataset that provides vertically and wavelength resolved data.
        do ib = 1, nbs
           do jk = 1, lay

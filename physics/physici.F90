@@ -927,11 +927,10 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   ! geopotential
 
   call calc_gph(phys_arrays%zgrol, throw, shtj, pressg, phys_arrays%phisrow, rgas, ilg, &
-                ilev, lev, il1, il2)
+                klev, ilev, lev, il1, il2)
 
   ! relative humidity (computed as in diagnostics)
-  call layer_rh_diag(phys_arrays%rhrol, phys_arrays%tarol, phys_arrays%qarol, &
-                     pressg, ilg, ilev, il1, il2)
+  call layer_rh_diag(phys_arrays%rhrol, throw, qrow, pressg, ilg, ilev, klev, il1, il2)
   !
   !* calculate pressure.
   do l = 1,ilev
@@ -985,7 +984,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
               shj, shtj1, atau, cszchem, o3phs, hno3phs, nh3phs, nh4phs,   &
               sgpp, depbrol, zclf, zmratep, zfsnow, zfrain, zmlwc, zfevap, &
               clrfr, clrfs, zfsubl, ozchm, gmt, dtadv, saverad,            &
-              kount, il1, il2, lev)
+              kount, il1, il2)
 
   if (phys_diag%xprhsc) then
       do n=1,ntrac

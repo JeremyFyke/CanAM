@@ -87,7 +87,7 @@ subroutine phystepinit(phys_arrays, ni, trnch)
         wrk_array_1d = read_phybus_1d('CPL_SST', 'P', ni, trnch)
      else
      ! Load the SST read from input from the permanent bus after initial time (for non-coupled runs)
-        wrk_array_1d = read_phybus_1d('WRK_SST', 'P', ni, trnch)
+        wrk_array_1d = read_phybus_1d('AMIP_SST', 'P', ni, trnch)
      end if
      do i = 1, ni
         if (phys_arrays%farerot(i, iowat) > 0.0) then
@@ -96,11 +96,13 @@ subroutine phystepinit(phys_arrays, ni, trnch)
      end do
   end if
 
-  ! Load sicrow and sicnrow from the entry bus at initial time
+  ! Load GTROW, sicrow and sicnrow from the entry bus at initial time
   if (kount == 0 .and. options%phys_init_mode) then
      phys_arrays%sicrow(1:ni) = read_phybus_1d('SIC_ENT', 'E', ni, trnch)
 
      phys_arrays%sicnrow(1:ni) = read_phybus_1d('SICN_ENT', 'E', ni, trnch)
+
+     phys_arrays%gtrow(1:ni) = read_phybus_1d('GT_ENT', 'E', ni, trnch)
 
      ! Initialize gtrot over all tiles
      do m = 1, im

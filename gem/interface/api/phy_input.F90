@@ -43,6 +43,7 @@ module phy_input
    use physimple_transforms, only: physimple_transforms3d
    use phy_status, only: PHY_NONE, PHY_CTRL_INI_OK, phy_init_ctrl, phy_error_l
    use phyfillbus, only: phyfillbus1
+   use times_mod,  only: iday, nsecs, mid_month_days
 
    use rmn_gmm
 
@@ -92,7 +93,7 @@ contains
       integer, save :: nbvar = 0
       type(INPUTIO_T), save :: inputobj
 
-      integer :: ivar, istat, istat2, tmidx, nread, iverb, icat, icat0, icat1, F_step_c
+      integer :: ivar, istat, istat2, tmidx, nread, iverb, icat, icat0, icat1
       integer :: idt, ismandatory, readlist_nk(PHYINREAD_MAX)
       real, pointer, dimension(:,:,:) :: data, data2
       character(len=4) :: inname_S, inname2_S
@@ -101,7 +102,9 @@ contains
       type(phymeta), pointer :: meta1, meta2
       type(phyvar) :: myphyvar(1)
       real :: vmin, vmax
-      logical :: prep_vinterp_done_L, is_geop
+      integer :: imonth
+      logical :: prep_vinterp_done_L
+      logical :: is_geop, is_minput, canam_mid_month
 
       ! ---------------------------------------------------------------------
       call msg_verbosity_get(iverb)
@@ -147,7 +150,7 @@ contains
       ! Direct input file reading of (selected) geophysical input fields
       ! Runtime physics input table manipulation, CanAM date/time parameters settings,
       ! per time-step input (GHG and land cover) time-interpolation, and random seed generation
-      call prep_phystep(F_step, delt, inputobj, nbvar)
+      call prep_phystep(F_step, delt, inputobj, nbvar, imonth)
       !
       if (phy_error_l) F_istat = RMN_ERR
       call collect_error(F_istat)
@@ -172,6 +175,7 @@ contains
       prep_vinterp_done_L = .false.
       tmidx = -1
       F_istat = RMN_OK
+      canam_mid_month = ((iday == mid_month_days(imonth+1) .and. nsecs == 0) .or. F_step == 0)
       if (input_type /= 'DIST') istat = rpn_comm_bloc(ninblocx, ninblocy)
       VARLOOP: do ivar=1,nbvar
          if (input_type == 'GEM_4.8') then
@@ -195,6 +199,8 @@ contains
             call msg(MSG_ERROR,'(phy_input) problem getting input varname')
             cycle VARLOOP
          endif
+         is_minput = (trim(inputobj%cfg%v(ivar)%files_S(1)) == "minput")
+         if (is_minput .and. (.not. canam_mid_month)) cycle VARLOOP
 
          nullify(meta1, meta2)
          istat = phymem_find(myphyvar,inname_S, F_npath='IOV', &
@@ -250,16 +256,11 @@ contains
 !!$            print *,'(phy_input)0 ',trim(meta1%vname),icat,'/',icat1,':',trim(inname_S),meta1%nk,meta1%fmul ; call flush(6)
 
             nullify(data, data2)
-            if (F_step == 0) then
-               F_step_c = F_step
-            else
-               F_step_c = F_step + 1
-            end if
             if (input_type == 'GEM_4.8') then
-               istat = input_get(inputid, ivar, F_step_c, phy_lcl_gid, vgrid_S, data, data2, F_ovname1_S=inname_S, F_ovname2_S=inname2_S)
+               istat = input_get(inputid, ivar, F_step, phy_lcl_gid, vgrid_S, data, data2, F_ovname1_S=inname_S, F_ovname2_S=inname2_S)
                is_geop = .true.
             else
-               istat = inputio_get(inputobj, ivar, F_step_c, data, data2, &
+               istat = inputio_get(inputobj, ivar, F_step, data, data2, &
                     F_vgrid_S=vgrid_S, F_ovname1_S=inname_S, F_ovname2_S=inname2_S)
                is_geop = (trim(inputobj%cfg%v(ivar)%files_S(1)) == "geop")
             endif

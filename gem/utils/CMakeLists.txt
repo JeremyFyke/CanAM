@@ -16,9 +16,7 @@ set(ESMF_INCLUDE_DIRS
 include_directories(${ESMF_INCLUDE_DIRS})
 set(ESMF_LIBRARY_DIRS
     "$ENV{CANESM_ESMF_INSTALL_DIR}/lib")
-set(CANDIAG_LIBRARY_DIRS
-    "$ENV{CANDIAG_REF_PATH}/build/lib32")
-link_directories(${ESMF_LIBRARY_DIRS} ${CANDIAG_LIBRARY_DIRS})
+link_directories(${ESMF_LIBRARY_DIRS})
 
 #set_source_files_properties(${CANAM_F_FILES} PROPERTIES COMPILE_FLAGS "-g -C -init=snan -init=arrays")
 #set_source_files_properties(${CLASSIC_F_FILES} PROPERTIES COMPILE_OPTIONS "-nostand")

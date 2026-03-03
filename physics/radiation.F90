@@ -19,7 +19,7 @@
   use times_mod,        only : delt
   use psizes_19,        only : im, nbs, nbl, ilg, ilev, ntrac, levoz, levsa, ioztyp, &
                                nrfp, nxloc, nxloc_cosp, ipph, ipph_re, ioverlap, ivers, &
-                               max_sam, lev1
+                               max_sam, lev1, klev
   use phys_consts,      only : grav, cpres, pi
   use solvar,           only : solv
   use radcons_mod,      only : solar_c, co2_ppm, &
@@ -107,6 +107,10 @@
   real,    dimension(ilg,ilev)       :: radeqvw !<
   real,    dimension(ilg,ilev)       :: radeqvi !<
   real,    dimension(ilg,ilev)       :: delp !<
+  real,    dimension(ilg,ilev)       :: cldrox !<
+  real,    dimension(ilg,ilev)       :: clwrox !<
+  real,    dimension(ilg,ilev)       :: cicrox !<
+  real,    dimension(ilg,ilev)       :: rhrox !<
   !
   !     * Aerosols optical properties.
   !
@@ -184,6 +188,10 @@
   real :: rmf113_t !<
   real :: rmf114_t !<
   !
+  real,    dimension(ilg,ilev)       :: hrsrox
+  real,    dimension(ilg,ilev)       :: hrlrox
+  real,    dimension(ilg,ilev)       :: hrscrox
+  real,    dimension(ilg,ilev)       :: hrlcrox
   real,    dimension(ilg,ilev)       :: hrslte !<
   real,    dimension(ilg,ilev)       :: hrllte !<
   real,    dimension(ilg,ilev,3)     :: hrsh2orow !<
@@ -207,8 +215,8 @@
   real,    dimension(ilg,ilev)       :: hrlo3row_r !<
   real,    dimension(ilg,ilev)       :: hrlch4row_r !<
   real,    dimension(ilg,ilev)       :: hrln2orow_r !<
-  real,    dimension(ilg,ilev)       :: tbndrol_r !<
-  real,    dimension(ilg,ilev)       :: taubndrol_r !<
+  real,    dimension(ilg,ilev)       :: tbndrox !<
+  real,    dimension(ilg,ilev)       :: taubndrox !<
   !
   !     * temporary space for fields passed out of the additional
   !     * radiative forcing radiation calls.
@@ -250,10 +258,6 @@
   real,   dimension(ilg,ilev)        :: xroco_r !<
   real,   dimension(ilg,ilev)        :: xrocy_r !<
 
-  real,   dimension(ilg,ilev)        :: pa_hrsrow_r
-  real,   dimension(ilg,ilev)        :: pa_hrlrow_r
-  real,   dimension(ilg,ilev)        :: pa_hrscrow_r
-  real,   dimension(ilg,ilev)        :: pa_hrlcrow_r
   real,   dimension(ilg,ilev+2)      :: fsaurox
   real,   dimension(ilg,ilev+2)      :: fsadrox
   real,   dimension(ilg,ilev+2)      :: flaurox
@@ -340,20 +344,14 @@
   !     * set clouds (done every icsw steps).
   !
   !      if (lcsw .or. lclw) then
-  call clouds18(ccld, pa%cldrow, pa%rhrow, pa%clwrow, &
-                pa%cicrow, wcdw, wcdi, radeqvw, radeqvi, cldcdd, eta, &
+  call clouds18(ccld, cldrox, rhrox, clwrox, cicrox, &
+                wcdw, wcdi, radeqvw, radeqvi, cldcdd, eta, &
                 shj, dz, qlwc, qiwc, unotnd, hrow, zclf, zcdn, &
                 sclfrow, scdnrow, slwcrow, pressg, bcyload, &
-                il1, il2, ilg, ilev, lev, phys_options%pla)
+                il1, il2, ilg, ilev, phys_options%pla)
   !
   call calcanu2 (anu, & ! output
                  ccld, qcwvar, il1, il2, ilg, ilev, phys_options%use_mcica)  ! input
-  !
-  if (phys_options%gas_chem) then
-  ! * Save cloud fractions for chemistry in case radiation is not called
-  ! * at every timestep.
-    pa%clifrow(il1:il2,1:ilev) = ccld(il1:il2,1:ilev)
-  end if
   !
   !=======================================================================
   !     * compute the cloud subcolumns and properties every timestep.
@@ -385,10 +383,9 @@
      call cld_gen_driver3(ncldy, clw_sub, cic_sub, & ! output
                           rlc_cf, rlc_cw, sigma_qcw, & ! input
                           ipph, ioverlap, & ! input
-                          pa%cldrow, shj, shtj, &
-                          pa%clwrow, pa%cicrow, &
+                          cldrox, shj, clwrox, cicrox, &
                           unotnd, pressg, iseedrow, &
-                          il1, il2, ilg, ilev, lev, nxloc, mtop)
+                          il1, il2, ilg, ilev, nxloc, mtop)
 
 !        * although it will increase the memory usage a bit,
 !        * compute the cloud particle sizes for the cloud in each
@@ -410,12 +407,18 @@
                           clw_sub, cic_sub, rel_sub, rei_sub, dz, & ! input
                           cldwatmin, ilg, il1, il2, ilev, nxloc)
   end if
+
+  ! Save instantaneous cloud fields back to the Physics array
+  pa%cldrow(il1:il2, 1:ilev) = cldrox(il1:il2, 1:ilev)
+  pa%rhrow(il1:il2, 1:ilev)  = rhrox(il1:il2, 1:ilev)
+  pa%clwrow(il1:il2, 1:ilev) = clwrox(il1:il2, 1:ilev)
+  pa%cicrow(il1:il2, 1:ilev) = cicrox(il1:il2, 1:ilev)
   !
   ! * Stratospheric aerosols optical depth, single scattering albedo and absorption coefficients.
   !
   if (phys_options%explvol) then
      call strat_aerosol_optics(pa, vstau, vsssa, vsg, vsabs, shtj, shj, dz, pressg, &
-                               ivtau, il1, il2, ilg, ilev, lev, delt, lcsw, lclw, &
+                               ivtau, il1, il2, ilg, ilev, klev, delt, lcsw, lclw, &
                                phys_options%decay_strat_aerosol)
      if (isvaod /= 0 .and. (lcsw .or. lclw)) then
         if (ivtau == 1) then
@@ -450,7 +453,7 @@
                               pa%cliqrol, & ! output
                               pa%cicerol,pa%rlncrol, &
                               clw_sub, cic_sub, rel_sub, & ! input
-                              rei_sub, cldcdd, cldwatmin, ilg, il1, il2, ilev, nxloc)
+                              rei_sub, cldcdd, cldwatmin, ilg, il1, il2, ilev, klev, nxloc)
 
 ! compute the cloud top effective radius for liquid and ice clouds
 
@@ -622,7 +625,7 @@
     itilerad=1
     icolumn_sw = 1 
     if (itilerad == 0)    call xit('RADIATION_DRIVER', -1)
-    call raddriv(pa%hrsrow,  pa%hrlrow,  pa%hrscrow, pa%hrlcrow,           &
+    call raddriv(hrsrox,     hrlrox,     hrscrox,    hrlcrox,              &
                  hrsh2orow,  hrso3row,   hrsco2row,  hrso2row,  hrsch4row, &
                  hrlh2orow,  hrlo3row,   hrlco2row,  hrlch4row, hrln2orow, &
                  fsaurox,    fsadrox,    flaurox,    fladrox,              &
@@ -635,8 +638,8 @@
                  pa%fsorol,  pa%wrkarol, pa%fsgrot,  pa%fsdrot,            &
                  pa%fsfrot,  pa%fsvrot,  pa%fsirot,  pa%fdlrot, pa%flgrot, &
                  pa%csbrot,  pa%clbrot,  pa%csdrot,  pa%csfrot, pa%fsdbrot,&
-                 pa%fsfbrot, pa%csdbrot, pa%csfbrot, pa%fssbrot, pa%tbndrol,&
-                 pa%taubndrol,                                             &
+                 pa%fsfbrot, pa%csdbrot, pa%csfbrot, pa%fssbrot, tbndrox,  &
+                 taubndrox,                                                &
                  shtj, tfrow, shj, delp, dz, unotnd,                       &
                  ozphs, qc, co2rox, ch4rox, n2orox,                        &
                  f11rox, f12rox, f113rox, f114rox,                         &
@@ -655,7 +658,7 @@
                  phys_options%solar_refraction,                            &
                  phys_options%zero_thermal_source, rad_scheme_s,           &
                  nstrm_s, phys_options%switch_rt_column_sample             )
-    !
+!
     if (phys_diag%switch_cosp_diag) then
       savecosp = 1./real(israd)!/iscosp)
       iceres(il1:il2) = 1
@@ -734,7 +737,7 @@
        pa%flcurol(il1:il2,1:ilev+2) = flcurox(il1:il2,1:ilev+2)
        pa%flcdrol(il1:il2,1:ilev+2) = flcdrox(il1:il2,1:ilev+2)
     end if
-!    
+!
     if (phys_options%mam) then
 !
 !     * Since Victor has not treated ch4, put it into hrsh2o(j,k,3) for now.
@@ -753,12 +756,12 @@
 !
       do jk = 1, ilev
           do il = il1, il2
-             hrslte(il,jk) = pa%hrsrow(il,jk)
-             hrllte(il,jk) = pa%hrlrow(il,jk)
+             hrslte(il,jk) = hrsrox(il,jk)
+             hrllte(il,jk) = hrlrox(il,jk)
           end do
       end do
 !
-      call mamrad4(pa%hrsrow, pa%hrlrow, &
+      call mamrad4(hrsrox, hrlrox, &
                    hrsh2orow, hrso3row, hrsco2row, hrso2row, &
                    hrlh2orow, hrlo3row, hrlco2row, hrlch4row, hrln2orow, &
                    unotnd, pa%cszrol, &
@@ -776,8 +779,8 @@
 !     * absorption due to non-lte for budget purposes.
 !
       do il = il1, il2
-         pa%fsanrol(il) = dshj(il,1) * (pa%hrsrow(il,1)-hrslte(il,1))
-         pa%flanrol(il) = dshj(il,1) * (pa%hrlrow(il,1)-hrllte(il,1))
+         pa%fsanrol(il) = dshj(il,1) * (hrsrox(il,1) - hrslte(il,1))
+         pa%flanrol(il) = dshj(il,1) * (hrlrox(il,1) - hrllte(il,1))
       end do
 !
 !     * process remaining levels and accumulate sigma vertical integrals.
@@ -785,9 +788,9 @@
       do jk = 2, ilev
          do il = il1, il2
             pa%fsanrol(il) = pa%fsanrol(il) + dshj(il,jk) * &
-                                       (pa%hrsrow(il,jk) - hrslte(il,jk))
+                                       (hrsrox(il,jk) - hrslte(il,jk))
             pa%flanrol(il) = pa%flanrol(il) + dshj(il,jk) * &
-                                       (pa%hrlrow(il,jk) - hrllte(il,jk))
+                                       (hrlrox(il,jk) - hrllte(il,jk))
          end do
       end do
 
@@ -802,7 +805,18 @@
          pa%flanrol(il) = 0.
       end do
     end if  ! end conditional on phys_options%mam
+!
+!   * Save radiation 3-D states back into Physics arrays
+!
+    pa%hrsrow (il1:il2,1:ilev) = hrsrox (il1:il2,1:ilev)
+    pa%hrlrow (il1:il2,1:ilev) = hrlrox (il1:il2,1:ilev)
+    pa%hrscrow(il1:il2,1:ilev) = hrscrox(il1:il2,1:ilev)
+    pa%hrlcrow(il1:il2,1:ilev) = hrlcrox(il1:il2,1:ilev)
     !
+    pa%tbndrol(il1:il2,1:ilev) = tbndrox(il1:il2,1:ilev)
+    pa%taubndrol(il1:il2,1:ilev) = taubndrox(il1:il2,1:ilev)
+!
+!   * Radiative forcings
     if (phys_diag%radforce) then
 !
 !       * do extra radiation calculations to determine the lw/sw
@@ -997,7 +1011,7 @@
             nstrm_s = 4
           end if
 
-          call raddriv(pa_hrsrow_r, pa_hrlrow_r,  pa_hrscrow_r, pa_hrlcrow_r,         &
+          call raddriv(hrsrox,      hrlrox,       hrscrox,      hrlcrox,              &
                        hrsh2orow,   hrso3row,     hrsco2row,    hrso2row,  hrsch4row, &
                        hrlh2orow,   hrlo3row,     hrlco2row,    hrlch4row, hrln2orow, &
                        fsaurox,     fsadrox,      flaurox,      fladrox,              &
@@ -1012,7 +1026,7 @@
                        fdlrot_r,    pa_flgrot_r,  pa_csbrot_r,                        &
                        pa_clbrot_r, csdrot_r,     csfrot_r,     fsdbrot_r,            &
                        fsfbrot_r,   csdbrot_r,    csfbrot_r,    fssbrot_r,            &
-                       tbndrol_r, taubndrol_r, shtj, tfrow_r, shj, delp, dz, throw_r, ozphs, &
+                       tbndrox, taubndrox, shtj, tfrow_r, shj, delp, dz, throw_r, ozphs, &
                        qc, co2rox, ch4rox, n2orox, f11rox, f12rox, f113rox, f114rox,   &
                        ccld, anu, eta, phys_options%mam,                               &
                        pa%salbrol, pa%csalrol, pressg, pa%gtrow,                       &
@@ -1039,10 +1053,10 @@
              pa%fsscrol_r(il,nrf) = max(csdf, zero)
           end do  ! il
 
-          pa%hrsrow_r (il1:il2,1:ilev,nrf) = pa_hrsrow_r (il1:il2,1:ilev)
-          pa%hrlrow_r (il1:il2,1:ilev,nrf) = pa_hrlrow_r (il1:il2,1:ilev)
-          pa%hrscrow_r(il1:il2,1:ilev,nrf) = pa_hrscrow_r(il1:il2,1:ilev)
-          pa%hrlcrow_r(il1:il2,1:ilev,nrf) = pa_hrlcrow_r(il1:il2,1:ilev)
+          pa%hrsrow_r (il1:il2,1:ilev,nrf) = hrsrox (il1:il2,1:ilev)
+          pa%hrlrow_r (il1:il2,1:ilev,nrf) = hrlrox (il1:il2,1:ilev)
+          pa%hrscrow_r(il1:il2,1:ilev,nrf) = hrscrox(il1:il2,1:ilev)
+          pa%hrlcrow_r(il1:il2,1:ilev,nrf) = hrlcrox(il1:il2,1:ilev)
           pa%fsaurol_r(il1:il2,1:ilev+2,nrf) = fsaurox(il1:il2,1:ilev+2)
           pa%fsadrol_r(il1:il2,1:ilev+2,nrf) = fsadrox(il1:il2,1:ilev+2)
           pa%flaurol_r(il1:il2,1:ilev+2,nrf) = flaurox(il1:il2,1:ilev+2)
@@ -1174,7 +1188,7 @@
   end if
 
   if (phys_options%explvol) then
-     if (ivtau == 2) then
+     if ((ivtau == 2) .OR. (ivtau == 3)) then
         do il = il1, il2
            pa%w055_vtau_sa_row(il) = pa%w055_vtau_sa_row(il) + &
                                      pa%w055_vtau_sa_rol(il) * saverad

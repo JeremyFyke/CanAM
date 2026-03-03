@@ -12,24 +12,24 @@ function movavg_anncyc
   v=$1
 
   # extend input file by a month on both ends
-  echo "C*SELECT.  STEP${year}010100${year}013124    1     -900199999 NAME  ALL" | ccc ${select} $v $v.1
-  echo "C*SELECT.  STEP${year}120100${year}123124    1     -900199999 NAME  ALL" | ccc ${select} $v $v.2
+  echo "C*SELECT.  STEP${year}010100${year}013124    1     -900199999 NAME  ALL" | ccc select $v $v.1
+  echo "C*SELECT.  STEP${year}120100${year}123124    1     -900199999 NAME  ALL" | ccc select $v $v.2
   # change year (+/-1 year)
-  echo "C*TSTEP                     +1     YYYYMMDDHH     YYYYMMDDHH" | ccc ${tstep} $v.1 $v.12
-  echo "C*TSTEP                     -1     YYYYMMDDHH     YYYYMMDDHH" | ccc ${tstep} $v.2 $v.22
+  echo "C*TSTEP                     +1     YYYYMMDDHH     YYYYMMDDHH" | ccc tstep $v.1 $v.12
+  echo "C*TSTEP                     -1     YYYYMMDDHH     YYYYMMDDHH" | ccc tstep $v.2 $v.22
   # merge
   cat $v.22 $v $v.12 > $v.ext
   rm -f $v.1 $v.2 $v.12 $v.22
 
   # moving average
-  echo "C*MOVAVG  $LDAY         1"  | ccc ${movavg} ${v}.ext ${v}.avg
+  echo "C*MOVAVG  $LDAY         1"  | ccc movavg ${v}.ext ${v}.avg
   rm -f ${v}.ext
 
   # select 1 year + 1 more day on each end
   yrm1=$((year-1))
   yrp1=$((year+1))
 
-  echo "C*SELECT.  STEP${yrm1}123112${yrp1}010112    1     -900199999 NAME  ALL" | ccc ${select} ${v}.avg ${v}_${lday}
+  echo "C*SELECT.  STEP${yrm1}123112${yrp1}010112    1     -900199999 NAME  ALL" | ccc select ${v}.avg ${v}_${lday}
   rm -f .ccc_cards ${v}.avg
 }
 
@@ -211,11 +211,6 @@ if [[ ${Bcor_cabcor_S} && -z ${cabcor_ref_runid} ]]; then
   lday=31   # length of moving average window, days - use odd numbers, e.g. 15, 31, etc, not even numbers, e.g. 14 or 30.
   LDAY=`echo $lday | awk '{printf "%05d",$1}'`
   
-  ### high-resolution binaries
-  select=/space/hall5/sitestore/eccc/crd/ccrn/legacy_tmp/u1home/rsk001/Jobs/bias_correction/select
-  tstep=/space/hall5/sitestore/eccc/crd/ccrn/legacy_tmp/u1home/rsk001/Jobs/bias_correction/tstep
-  movavg=/space/hall5/sitestore/eccc/crd/ccrn/legacy_tmp/u1home/rsk001/Jobs/bias_correction/movavg2
-
   run_start_year=${run_start_time} # the first year of evaluation run
   run_stop_year=${run_stop_time}   # the last year the
   
@@ -261,11 +256,11 @@ if [[ ${Bcor_cabcor_S} && -z ${cabcor_ref_runid} ]]; then
   ###       rm -f $ovar .ccc_cards
   ### 
   ###       # extend input file by a day on both ends
-  ###       echo "C*SELECT.  STEP${year}010100${year}010124    1     -900199999 NAME  ALL" | ccc $select $mvar $mvar.1
-  ###       echo "C*SELECT.  STEP${year}123100${year}123124    1     -900199999 NAME  ALL" | ccc $select $mvar $mvar.2
+  ###       echo "C*SELECT.  STEP${year}010100${year}010124    1     -900199999 NAME  ALL" | ccc select $mvar $mvar.1
+  ###       echo "C*SELECT.  STEP${year}123100${year}123124    1     -900199999 NAME  ALL" | ccc select $mvar $mvar.2
   ###       # change year (+/-1 year)
-  ###       echo "C*TSTEP                     +1     YYYYMMDDHH     YYYYMMDDHH" | ccc $tstep $mvar.1 $mvar.12
-  ###       echo "C*TSTEP                     -1     YYYYMMDDHH     YYYYMMDDHH" | ccc $tstep $mvar.2 $mvar.22
+  ###       echo "C*TSTEP                     +1     YYYYMMDDHH     YYYYMMDDHH" | ccc tstep $mvar.1 $mvar.12
+  ###       echo "C*TSTEP                     -1     YYYYMMDDHH     YYYYMMDDHH" | ccc tstep $mvar.2 $mvar.22
   ###       # merge
   ###       cat $mvar.22 $mvar $mvar.12 > $bias
   ###       rm -f $mvar.1 $mvar.2 $mvar.12 $mvar.22 $mvar
@@ -305,7 +300,7 @@ if [[ ${Bcor_cabcor_S} && -z ${cabcor_ref_runid} ]]; then
     ### access previously computed model bias for the current year
     rm -f bias
     ${TASK_BIN}/access  bias ${bias}
-    echo "C*SELECT.  STEP${year}010112${year}123112    1     -900199999 NAME  ALL" | ccc ${select} bias bias0
+    echo "C*SELECT.  STEP${year}010112${year}123112    1     -900199999 NAME  ALL" | ccc select bias bias0
   
     ### access new model data produced for the current year
     rm -f modv
@@ -348,8 +343,8 @@ if [[ ${Bcor_cabcor_S} && -z ${cabcor_ref_runid} ]]; then
     movavg_anncyc bias1
   
     # change time stamp into the next year and save new bias
-    echo "C*TSTEP                     +1     YYYYMMDDHH     YYYYMMDDHH" | ccc ${tstep} bias1         ${bias1}
-    echo "C*TSTEP                     +1     YYYYMMDDHH     YYYYMMDDHH" | ccc ${tstep} bias1_${lday} ${biasf}
+    echo "C*TSTEP                     +1     YYYYMMDDHH     YYYYMMDDHH" | ccc tstep bias1         ${bias1}
+    echo "C*TSTEP                     +1     YYYYMMDDHH     YYYYMMDDHH" | ccc tstep bias1_${lday} ${biasf}
     rm -f bias0 bias1 bias1_${lday}
   
     ### save unfiltered bias data to datapath

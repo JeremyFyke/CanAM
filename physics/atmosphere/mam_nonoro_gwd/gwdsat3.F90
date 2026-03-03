@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine gwdsat3(um,vm,tsg,tsgb,sgj,sgbj,pressg,radj, &
-                   rgas,rgocp,ilev,il1,il2,ilg,laun_z,eplaunch, &
+                   rgas,rgocp,ilev,klev,il1,il2,ilg,laun_z,eplaunch, &
                    ftne,ftnw,ftny,tdnx,tdny,rhog, &
                    nadim,ncdim,utend,vtend,twodti,grav,pi)
 
@@ -23,6 +23,7 @@ subroutine gwdsat3(um,vm,tsg,tsgb,sgj,sgbj,pressg,radj, &
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: klev  !< Number of vertical levels (in Physics interface) \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: laun_z
   integer, intent(in) :: nadim
@@ -44,12 +45,12 @@ subroutine gwdsat3(um,vm,tsg,tsgb,sgj,sgbj,pressg,radj, &
   real, intent(in), dimension(ilg) :: pressg   !< Surface pressure \f$[Pa]\f$
   real, intent(inout), dimension(ilg,ilev) :: utend !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: vtend !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: ftne
-  real, intent(inout), dimension(ilg,ilev) :: ftnw
-  real, intent(inout), dimension(ilg,ilev) :: ftny
-  real, intent(inout), dimension(ilg,ilev) :: tdnx
-  real, intent(inout), dimension(ilg,ilev) :: tdny
-  real, intent(inout), dimension(ilg,ilev) :: rhog
+  real, intent(inout), dimension(ilg,klev) :: ftne
+  real, intent(inout), dimension(ilg,klev) :: ftnw
+  real, intent(inout), dimension(ilg,klev) :: ftny
+  real, intent(inout), dimension(ilg,klev) :: tdnx
+  real, intent(inout), dimension(ilg,klev) :: tdny
+  real, intent(inout), dimension(ilg,klev) :: rhog
   !
   !     * arrays passed through call to physics are native real.
   !

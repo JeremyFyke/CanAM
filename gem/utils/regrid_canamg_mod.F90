@@ -29,7 +29,7 @@
   real(kind=ESMF_KIND_R8), dimension(:,:), allocatable :: grid_mask_corr
   integer :: gdgem, gdgauss, nsubgrids
   integer, dimension(:),  allocatable :: subgridids
-  character(len=1), dimension(:),  allocatable :: level_type
+  character(len=1), dimension(:),  allocatable :: vert_dim_type
   integer :: exp_offset_hrs
   real :: offset_steps
 
@@ -302,7 +302,7 @@
   ! Setup the netCDF/ccc/FST output properties
   total_output_vars = Outp_allvar_max + Outd_allvar_max + num_invariant_flds
   write(stdout, *) 'total number of vars: ', total_output_vars
-  allocate(level_type(total_output_vars))
+  allocate(vert_dim_type(total_output_vars))
   !
   nsteps = int((last_hr - start_hr) / hour_int) + 1
   outputdir = trim(Path_workdir_S) // "/output/" // trim(level_type)
@@ -419,7 +419,7 @@
 
   if (write_netcdf_output) then
      do iv = 1, total_output_vars
-         level_s = level_type(iv)
+         level_s = vert_dim_type(iv)
          select case(level_s)
            case('P') ! Field on pressure level
              nlevs = pres_nlevs
@@ -753,7 +753,7 @@
    is_thermo = .false.
    is_mom = .false.
    is_GZ_diag = .false.
-   level_type(ncidx) = ''
+   vert_dim_type(ncidx) = ''
    ip1s = -999
 
    istart = 1 + xoffset ; iend = ni - xoffset
@@ -789,7 +789,7 @@
 !      end if
       ! Deji's modifs from Oct 31 2025
       if (pres_levels_L) then
-         level_type(ncidx) = 'P'
+         vert_dim_type(ncidx) = 'P'
       else !if (.not. pres_levels_L) then
          if (ip1 == ip1vT_diag .or. ip1 == ip1vT(1)) then
             is_thermo = .true.
@@ -834,14 +834,14 @@
 
    nlevs = jk
 
-   if (nlevs == soil_nlevs) level_type(ncidx) = 'S' ! Assumes a land scheme field with soil levels
+   if (nlevs == soil_nlevs) vert_dim_type(ncidx) = 'S' ! Assumes a land scheme field with soil levels
 
    if (is_GZ_diag) then
       is_mom = .false. ; is_thermo = .false.
-      level_type(ncidx) = 'G'
+      vert_dim_type(ncidx) = 'G'
    end if
-   if (is_thermo) level_type(ncidx) = 'T'
-   if (is_mom) level_type(ncidx) = 'M'
+   if (is_thermo) vert_dim_type(ncidx) = 'T'
+   if (is_mom) vert_dim_type(ncidx) = 'M'
 
    if (nlevs == 0) return
 
@@ -993,7 +993,7 @@
    end select
 
    if (write_netcdf_output) then
-      call ncf_def(flabel, ni_out, nj_out, nlevs, level_type(ncid), ncid)
+      call ncf_def(flabel, ni_out, nj_out, nlevs, vert_dim_type(ncid), ncid)
       call ncf_write(fvar_g, ni_out, nj_out, nk_out, ntime, ncid)
    else
       !if (split_levels) then

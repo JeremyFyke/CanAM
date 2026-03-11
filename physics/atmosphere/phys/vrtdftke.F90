@@ -254,6 +254,7 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
   real  ,  dimension(ilg)       :: moleninv !<
   real  ,  dimension(ilg)       :: ustar
   real  ,  dimension(ilg)       :: tkesf_he !<
+  real  ,  dimension(ilg)       :: tausf_he !<
   real  ,  dimension(ilg)       :: an2cld_he !<
   real  ,  dimension(ilg)       :: slscalfac !<
   real  ,  dimension(ilg)       :: afascalfac !<
@@ -376,6 +377,7 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
   real      :: bb !<
   real      :: bb1 !<
   real      :: bb2 !<
+  real      :: bcndfac !<
   real      :: betafac !<
   real      :: cc !<
   real      :: denom !<
@@ -411,8 +413,10 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
   real      :: sfact !<
   real      :: sfcfac !<
   real      :: taueff !<
+  real      :: velref !<
   real      :: vellsq !<
   real      :: velusq !<
+  real      :: wstar !<
   real      :: x1 !<
   real      :: x2 !<
   real      :: x3 !<
@@ -454,6 +458,7 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
   real      :: alfc1 !<
   real      :: bnf !<
   real      :: disc !<
+  real      :: dpbl !<
   real      :: drssdt !<
   real      :: omega1 !<
   real      :: omest !<
@@ -713,6 +718,7 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
       moleninv(il)=0.
       ustar(il)=0.
       tkesf_he(il)=0.
+      tausf_he(il)=0.
       an2cld_he(il)=0.
       slscalfac(il)=0.
       afascalfac(il)=0.
@@ -825,18 +831,33 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
       tvpot=tpot*(1.+tvfa*q(i,ilev))/(1.-q(i,ilev))
       aa = cdm(i)*(vmodl(i)**2)
       ustar(i)=vmodl(i)*sqrt(cdm(i))
-      if ((tvpot * aa) > 0.0) then
-         moleninv(i)= -vkc*grav*vptflx_he(i)/(tvpot*(aa**1.5))
-      else
-         moleninv(i) = 0.0
-      end if
+      moleninv(i)= -vkc*grav*vptflx_he(i)/(tvpot*(aa**1.5))
       !
       !  surface scaling and matching
       !
-      slscalfac(i)=1.
-      afascalfac(i)=1.  ! 09182017 exp3
-      !            afascalfac(i)=0.5 ! 09142017
-      tkesf_he(i)=c0_he*ustar(i)**2
+      if (moleninv(i)>=0.) then
+        slscalfac(i)=1.
+        afascalfac(i)=1.  ! 09182017 exp3
+        !            afascalfac(i)=0.5 ! 09142017
+        tkesf_he(i)=c0_he*ustar(i)**2
+        velref=sqrt(c0_he*ustar(i)**2)
+        tausf_he(i)=zf(i,l_ent(i))/velref
+      else
+        dpbl=zf(i,l_ent(i))
+        aa = grav*vptflx_he(i)/(tvpot/dpbl)
+        wstar=max(aa,zero)**(1./3.)
+        bcndfac=(1.+0.2*(wstar**2)/(3.75*ustar(i)**2))
+        !            slscalfac(i)=1./(bcndfac**1.5)
+        slscalfac(i)=1. ! 1010ref2
+        !
+        !            denom=sqrt(c0_he*ustar(i)**2+0.2*wstar**2)
+        denom=sqrt(c0_he*ustar(i)**2) ! 1109ref1
+        velref=max(ustar(i)+0.6*wstar, 1.e-3)
+        afascalfac(i)=1.0 ! 09182017 exp3
+        !            afascalfac(i)=0.5 ! 09142017
+        tkesf_he(i)=denom**2
+        tausf_he(i)=dpbl/denom
+      end if
       do l=1,ilev
         zol_he(i,l) = zf(i,l)*moleninv(i)
         if (moleninv(i)>=0.) then
@@ -1088,6 +1109,7 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
       !
       do l=ilev,2,-1
         alu=vkc*zf(i,l)
+        dpbl=zf(i,l_ent(i))
         ! tkev1: merge with b &h sfcl formulation instead
         !            xinglsl(i,l)=alu/(gsl_he(i,l)*fim_he(i,l))
         aa=1.0

@@ -18,6 +18,7 @@ if (EC_INIT_DONE LESS 2)
     option(EXTRA_CHECKS "Compile with extra debug flags" OFF)
     option(WITH_PROFILING "Compile with profiling for tools like gprof" OFF)
     option(USE_ECCC_ENV_IF_AVAIL "Use ECCC's custom build environment" ON)
+    option(STRICT "Enable stricter checks that may cause build-time errors on some code. Strongly recommended. Mandatory for production." OFF)
     message(DEBUG "(EC) USE_ECCC_ENV_IF_AVAIL=${USE_ECCC_ENV_IF_AVAIL}")
 
     # Retrieve CMake list of enabled languages.  The compiler preset files use this variable
@@ -59,8 +60,8 @@ if (EC_INIT_DONE LESS 2)
             execute_process(COMMAND ${CMAKE_UNAME} -m OUTPUT_VARIABLE CMAKE_SYSTEM_PROCESSOR_exec)
         endif()
         set(COMPILER_PRESET_PATH "default/${CMAKE_SYSTEM_NAME}-${CMAKE_SYSTEM_PROCESSOR}/${COMPILER_SUITE}")
-        include("ec_compiler_presets/${COMPILER_PRESET_PATH}")
         message(STATUS "(EC) Using default presets: ${COMPILER_PRESET_PATH}")
+        include("ec_compiler_presets/${COMPILER_PRESET_PATH}")
     endif()
 
     unset(languages)

@@ -1014,13 +1014,13 @@ int c_fstecr(
     buffer->data[buffer->aux_index+1] = 0;
 
     char typvar[3] = {' ', ' ', '\0'};
-    strncpy(typvar, in_typvar, strlen(in_typvar));
+    strncpy(typvar, in_typvar, Min(strlen(typvar), strlen(in_typvar)));
     char nomvar[5] = {' ', ' ', ' ', ' ', '\0'};
-    strncpy(nomvar, in_nomvar, strlen(in_nomvar));
+    strncpy(nomvar, in_nomvar, Min(strlen(nomvar), strlen(in_nomvar)));
     char etiket[13] = {' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ' , ' ' , '\0'};
-    strncpy(etiket, in_etiket, strlen(in_etiket));
+    strncpy(etiket, in_etiket, Min(strlen(etiket), strlen(in_etiket)));
     char grtyp[2] = {' ', '\0'};
-    strncpy(grtyp, in_grtyp, strlen(in_grtyp));
+    strncpy(grtyp, in_grtyp, Min(strlen(grtyp), strlen(in_grtyp)));
 
     /* set stdf_entry to address of buffer->data for building keys */
     stdf_dir_keys * stdf_entry = (stdf_dir_keys *) &(buffer->data);
@@ -1439,10 +1439,10 @@ int c_fst_edit_dir_plus(
         return(ERR_NO_FILE);
     }
 
-    l1 = strlen(in_typvar);
-    l2 = strlen(in_nomvar);
-    l3 = strlen(in_etiket);
-    l4 = strlen(in_grtyp);
+    l1 = Min(strlen(typvar), strlen(in_typvar));
+    l2 = Min(strlen(nomvar), strlen(in_nomvar));
+    l3 = Min(strlen(etiket), strlen(in_etiket));
+    l4 = Min(strlen(grtyp), strlen(in_grtyp));
 
     strncpy(typvar, in_typvar, l1);
     strncpy(nomvar, in_nomvar, l2);
@@ -1696,9 +1696,9 @@ int c_fstinfx(
     char typvar[3] = {' ', ' ', '\0'};
     char nomvar[5] = {' ', ' ', ' ', ' ', '\0'};
 
-    strncpy(etiket, in_etiket, strlen(in_etiket));
-    strncpy(typvar, in_typvar, strlen(in_typvar));
-    strncpy(nomvar, in_nomvar, strlen(in_nomvar));
+    strncpy(etiket, in_etiket, Min(strlen(etiket), strlen(in_etiket)));
+    strncpy(typvar, in_typvar, Min(strlen(typvar), strlen(in_typvar)));
+    strncpy(nomvar, in_nomvar, Min(strlen(nomvar), strlen(in_nomvar)));
     Lib_Log(APP_LIBFST,APP_DEBUG,"%s: iun %d recherche: datev=%d etiket=[%s] ip1=%d ip2=%d ip3=%d typvar=[%s] nomvar=[%s]\n",__func__,iun,datev,etiket,ip1,ip2,ip3,typvar,nomvar);
 
     index_fnom = fnom_index(iun);
@@ -2350,7 +2350,7 @@ int c_fstluk(
 #ifdef use_old_signed_pack_unpack_code
                 // fprintf(stderr, "OLD UNPACK CODE ======================================\n");
                 int *field_out;
-                short *s_field_out;
+                short *s_field_out = NULL;
                 signed char *b_field_out;
                 if (xdf_short || xdf_byte) {
                     field_out = alloca(nelm * sizeof(int));
@@ -4862,9 +4862,16 @@ int32_t f77name(fstcheck)(char *filename, F2Cl lng)
  *  IN  options random or sequential access                                  *
  *                                                                           *
  *****************************************************************************/
-int32_t f77name(fstouv)(int32_t *f_iun, char *options, F2Cl lng)
-{
-  return c_fstouv(*f_iun, options);
+int32_t f77name(fstouv)(
+    const int32_t * const f_iun,
+    const char * const options,
+    F2Cl lng
+) {
+    // char * const options_cstr = malloc((lng + 1) * sizeof(char));
+    char options_cstr[lng + 1];
+    strncpy(options_cstr, options, lng);
+    options_cstr[lng] = '\0';
+    return c_fstouv(*f_iun, options_cstr);
 }
 
 

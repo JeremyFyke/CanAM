@@ -23,7 +23,7 @@ subroutine gather_real_field(infieldpak,ilg1,ilat, & ! input
   ! output data
   !
 
-  real, intent(inout), dimension(ilg1*ilat) :: outfieldpak !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg1*nlat) :: outfieldpak !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

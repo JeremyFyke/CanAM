@@ -1648,8 +1648,8 @@ program canam
   if (agcm_options%cf_sites) then
 ! Gather the boundaries for each gcm gridbox and save it for later use
 ! to locate points within the gcm.
-     allocate(flondpak(lon1*ilat), flonupak(lon1*ilat))
-     allocate(flatdpak(lon1*ilat), flatupak(lon1*ilat))
+     allocate(flondpak(lon1*nlat), flonupak(lon1*nlat))
+     allocate(flatdpak(lon1*nlat), flatupak(lon1*nlat))
 
      call gather_real_field(londpak,lon1,ilat,flondpak)
      call gather_real_field(lonupak,lon1,ilat,flonupak)

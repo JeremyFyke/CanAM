@@ -78,6 +78,11 @@ if [ "${phys_from_rest}" == ".true." ] ; then
    # These are only needed for initializing the model, they are subsequently
    # taken from the Physics restart
    editfst -s srf_analysis_inputs -d analysis.fst -m errors -i 0
+
+   editfst -s gemdyn_init_file -d analysis.fst -m errors -i << EOF
+ desire(-1,['!!'])
+ end
+EOF
 fi
 
 # prep the climatology file

@@ -114,7 +114,7 @@
   !
   !     * Aerosols optical properties.
   !
-  real,    dimension(ilg,ilev)       :: ecaerox  !< Diagnostic total aerosol extinction at 550nm
+  real,    dimension(ilg,ilev)       :: ea55rox  !< Diagnostic total aerosol extinction at 550nm
   real,    dimension(ilg,ilev)       :: ecdurox  !< Diagnostic dust aerosol extinction at 550nm
   real,    dimension(ilg,ilev)       :: ecssrox  !< Diagnostic seasalt aerosol extinction at 550nm
   real,    dimension(ilg,ilev,nbs)   :: exta   !< Aerosol shortwave extinction optical depth
@@ -604,9 +604,9 @@
               pa%ods1rol, pa%ods2rol, pa%ods3rol, pa%ods4rol, pa%ods5rol, pa%odstrol, &
               pa%ofs1rol, pa%ofs2rol, pa%ofs3rol, pa%ofs4rol, pa%ofs5rol, pa%ofstrol, &
               pa%abs1rol, pa%abs2rol, pa%abs3rol, pa%abs4rol, pa%abs5rol, pa%abstrol, &
-              ecaerox, ecdurox, ecssrox)
+              ea55rox, ecdurox, ecssrox)
 
-    pa%ea55rol(il1:il2,1:ilev) = ecaerox(il1:il2,1:ilev)
+    pa%ea55rol(il1:il2,1:ilev) = ea55rox(il1:il2,1:ilev)
     pa%ecdurol(il1:il2,1:ilev) = ecdurox(il1:il2,1:ilev)
     pa%ecssrol(il1:il2,1:ilev) = ecssrox(il1:il2,1:ilev)
     !

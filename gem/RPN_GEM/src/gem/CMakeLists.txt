@@ -19,9 +19,15 @@ target_compile_definitions(maingemdm PUBLIC
   phy_VERSION="${phy_VERSION}"
 )
 
+if (("${CMAKE_Fortran_COMPILER_ID}" STREQUAL "IntelLLVM") AND (CMAKE_Fortran_COMPILER_VERSION VERSION_GREATER 2025))
+  # link with libgcc_s to get a traceback
+  set(GCC_S gcc_s)
+endif()
+
 target_link_libraries(maingemdm
    ${GEMMOD_OBJ_FILES}
    gemdyn
+   ${GCC_S}
    ${phy_LIBRARIES}
    ${cpl_LIBRARIES}
    ${chm_LIBRARIES}

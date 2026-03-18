@@ -784,10 +784,15 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
         ! ch_he and cq_he (bp2009, p3427)
         tx=(hmn(i,l)-grav*z(i,l))/cpm(i,l)
         est=(1.-chi(i,l))*esw(tx)+chi(i,l)*esi(tx)
-        drssdt=eps1*p(i,l) &
-           *((1.-chi(i,l))*esw(tx)*(rw3-rw2/tx) &
-           +chi(i,l) *esi(tx)*(ri3-ri2/tx)) &
-           /(tx*(p(i,l)-eps2*est)**2)
+        aa1 = p(i,l) - (eps2 * est)
+        if (aa1 /= 0) then
+          drssdt=eps1*p(i,l) &
+             *((1.-chi(i,l))*esw(tx)*(rw3-rw2/tx) &
+             +chi(i,l) *esi(tx)*(ri3-ri2/tx)) &
+             /(tx*(p(i,l)-eps2*est)**2)
+        else
+          drssdt = 0.0
+        end if
         gamma_he=(rrl(i,l)/cpm(i,l))*drssdt
         a1=cpm(i,l)*th(i,l)/rrl(i,l)
         cbeta=(1.+gamma_he*a1*(1+tvfa))/(1.+gamma_he)

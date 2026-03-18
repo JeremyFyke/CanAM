@@ -85,9 +85,15 @@ editfst -s ipemi.fst -d analysis.fst -m errors -i << EOF
 EOF
 
 if [ "${phys_from_rest}" == ".true." ] ; then
+   [[ -z $gemdyn_init_file ]]  && { >&2 echo "agcm_init = 1! gemdyn_init_file must be defined and point to where the dynamics initial condition file is!"; exit 1; }
    # These are only needed for initializing the model, they are subsequently
    # taken from the Physics restart
    editfst -s ${CANAM_GEM_SRF_ANALYSIS_FILE} -d analysis.fst -m errors -i 0
+
+   editfst -s $gemdyn_init_file -d analysis.fst -m errors -i << EOF
+ desire(-1,['!!'])
+ end
+EOF
 fi
 
 # prep the climatology file

@@ -26,10 +26,11 @@
 
   ierr = fstopc('MSGLVL', 'WARNIN', 0)
 
+  nrec = -1
   if (.not. phys_options%specified_anncycle_co2_lowlev) then
 
      ierr = fstinf(nuxsfx, nrec, ni, nj, -1, ' ', -1, -1, -1, ' ', 'XSFX')
-     if (nrec > 0) then
+     if (nrec > 0 .and. ierr > 0) then
         ierr = fstlir(wrk, nuxsfx, ni, nj, nk, -1, ' ', -1, -1, -1, ' ', 'XSFX')
         xsfxtc = wrk(1)
         ierr = fstlir(wrk, nuxsfx, ni, nj, nk, -1, ' ', -1, -1, -1, ' ', 'XTVI')
@@ -44,7 +45,7 @@
   else !for specified_anncycle_co2_lowlev
 
      ierr = fstinf(nuxsfx, nrec, ni, nj, -1, ' ', -1, -1, -1, ' ', 'C2XM')
-     if (nrec > 0) then
+     if (nrec > 0 .and. ierr > 0) then
         ierr = fstlir(wrk, nuxsfx, ni, nj, nk, -1, ' ', -1, -1, -1, ' ', 'C2XM')
         offset_co2_mmr_lowlev = wrk(1)
         ierr = fstlir(wrk, nuxsfx, ni, nj, nk, -1, ' ', -1, -1, -1, ' ', 'C2XP')

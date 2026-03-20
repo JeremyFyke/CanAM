@@ -217,6 +217,13 @@
    if (agcm_options%cf_sites) then
        phys_diag%xtrals = .true.
        phys_diag%radforce = .true.
+       phys_diag%rad_flux_profs = .true.
+   end if
+   ! read COSP diagnostics namelist to update mod cosp_defs
+   if (phys_diag%switch_cosp_diag) then
+     call read_cosp_namelist(mynode, canam_settings_iu)
+   endif
+
    return
   end subroutine read_phys_namelists
 

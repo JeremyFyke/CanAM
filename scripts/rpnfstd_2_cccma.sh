@@ -211,6 +211,7 @@ for n in $(seq ${num_model_chunks_per_post_proc}); do
        mkdir -p $workdir/input
        ln -sf ${PWD}/gem_output_$n/model $workdir/input/model
     fi
+
     mv output_settings $workdir/input/
     gem_date_string=$( echo $chunk_start_date | sed "s/-//g" )
 

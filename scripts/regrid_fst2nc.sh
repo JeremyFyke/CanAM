@@ -79,7 +79,6 @@ for n in $(seq ${num_model_chunks_per_post_proc}); do
     if [[ ! -e output_settings ]]; then
         access output_settings ${uxxx}_${runid}_${padded_stop_year}_m${padded_stop_month}_canamg_outcfg nocp=off
     fi
-#    cp ${WRK_DIR}/config/output_settings ./
 
     mkdir -p $workdir/output/model $workdir/output/pres
     if (( num_model_chunks_per_post_proc > 1 )) ; then
@@ -97,6 +96,7 @@ for n in $(seq ${num_model_chunks_per_post_proc}); do
        ln -sf ${PWD}/gem_output_$n/model $workdir/input/model
        ln -sf ${PWD}/gem_output_$n/pres $workdir/input/pres
     fi
+
     mv output_settings $workdir/input/
     gem_date_string=$( echo $chunk_start_date | sed "s/-//g" )
 
@@ -143,7 +143,7 @@ if compgen -G "${workdir}/error_status_*" > /dev/null; then
    for errStatus in $loglist ; do
        statusfn=$(basename "$errStatus")
        vertyp=$(echo $statusfn | cut -d '_' -f3)
-       mo=$(echo $logfile | cut -d '_' -f4)
+       mo=$(echo $statusfn | cut -d '_' -f4)
        echo "======= Output from conversion on ${vertyp} levels for month $mo ======="
        cat ${workdir}/monthly_regrid_${vertyp}_${mo}_job.log
    done

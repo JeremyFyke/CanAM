@@ -161,11 +161,6 @@ editfst -s ${input_file} -d canam_gem_forcings.fst -m errors -i << EOF
  end
 EOF
 
-editfst -s gemdyn_init_file -d analysis.fst -m errors -i << EOF2
- desire(-1,['!!'])
- end
-EOF2
-
 # Store the resulting file in the input directory
 rm -f $phys_forcing_dir/canam_gem_forcings.fst
 mv canam_gem_forcings.fst $phys_forcing_dir/canam_gem_forcings.fst

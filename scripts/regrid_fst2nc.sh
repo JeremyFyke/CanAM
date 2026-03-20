@@ -27,9 +27,6 @@ is_on_path save                 || { >&2 echo "save must be on your PATH!"; exit
 #--------------------------------------------------------------------
 workdir=$(pwd)
 
-# Number of threads available for this task
-numcpus=${OMP_NUM_THREADS:-1}
-
 # "gs" directory output file format; 'ncf'=> netCDF; 'ccc'=> CCCma legacy file format, 'fst'=>RPN FSTD
 output_type="ncf"
 conv_exec=${EXEC_STORAGE_DIR}/canam_fst2nc
@@ -41,8 +38,10 @@ job_yyyymmdd=$(echo $job_start_date | sed "s/-//g" | cut -c1-8)
 job_hh=$(printf "%02d" ${job_start_hour:-00})
 job_yyyymmddhh=${job_yyyymmdd}${job_hh}
 num_model_chunks_per_post_proc=$(( POSTPROC_CHUNK_SIZE / months ))
+
+cd $workdir
+rm -rf $workdir/input/model $workdir/input/pres
 for n in $(seq ${num_model_chunks_per_post_proc}); do
-    cd $workdir
 
     #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     # Determine dates for this chunk
@@ -72,9 +71,9 @@ for n in $(seq ${num_model_chunks_per_post_proc}); do
     #~~~~~~~~~~~~~~~~~~~
     # Get the input file
     #~~~~~~~~~~~~~~~~~~~
-    [[ -e gem_output ]] && rm -rf gem_output
+    [[ -e gem_output_$n ]] && rm -rf gem_output_$n
     saved_output_directory=${uxxx}_${runid}_${padded_start_year}_m${padded_start_month}_gem
-    access gem_output $saved_output_directory
+    access gem_output_$n $saved_output_directory
 
     # get the run's output settings file
     if [[ ! -e output_settings ]]; then
@@ -82,50 +81,117 @@ for n in $(seq ${num_model_chunks_per_post_proc}); do
     fi
 #    cp ${WRK_DIR}/config/output_settings ./
 
-    mkdir -p $workdir/input $workdir/model_output $workdir/pres_output
-    rm -rf $workdir/input/model $workdir/input/pres
-    ln -sf ${PWD}/gem_output/model $workdir/input/model ; ln -sf ${PWD}/gem_output/pres $workdir/input/pres
+    mkdir -p $workdir/output/model $workdir/output/pres
+    if (( num_model_chunks_per_post_proc > 1 )) ; then
+       mkdir -p $workdir/input/model $workdir/input/pres
+       for item in ${PWD}/gem_output_$n/model/* ; do
+          basefilename=$(basename "$item")
+          ln -sf "$item" $workdir/input/model/$basefilename
+       done
+       for item in ${PWD}/gem_output_$n/pres/* ; do
+          basefilename=$(basename "$item")
+          ln -sf "$item" $workdir/input/pres/$basefilename
+       done
+    else
+       mkdir -p $workdir/input
+       ln -sf ${PWD}/gem_output_$n/model $workdir/input/model
+       ln -sf ${PWD}/gem_output_$n/pres $workdir/input/pres
+    fi
     mv output_settings $workdir/input/
     gem_date_string=$( echo $chunk_start_date | sed "s/-//g" )
-    ### Run the ESMF-based regrid program monthly
-    for vertyp in model pres ; do
-       if [[ "$vertyp" == "model" ]] ; then
-          vtyp=0
-          oprefix=${uxxx}
-          rm -rf $workdir/output ; ln -sf $workdir/model_output $workdir/output
-       else
-          vtyp=1
-          oprefix="pc"
-          rm -rf $workdir/output ; ln -sf $workdir/pres_output $workdir/output
-       fi
 
+    ### Run the ESMF-based regrid program monthly
+    # First create input namelist for the conversion/regridding program
+    rm -f regridding_settings.nml
+    echo "&regrid_opt" > regridding_settings.nml
+    echo " Path_workdir_S = '$workdir' , " >> regridding_settings.nml
+    echo " outfile_type = '${output_type}' , " >> regridding_settings.nml
+    echo " runDate_S = '${gem_date_string}00' , " >> regridding_settings.nml
+    echo " runStart_S = '${job_yyyymmddhh}' , " >> regridding_settings.nml
+    echo " expDate_S = '${exp_start_date}' ,  " >> regridding_settings.nml
+    echo " model_resol = ${AGCM_HXY_RES} , " >> regridding_settings.nml
+
+    # Run the conversion program monthly, if date range is greater than 1 month, else run it daily
+    if (( (chunk_stop_month - chunk_start_month) >= 1 )) ; then
+       echo " numDays = 0 , " >> regridding_settings.nml
+       echo "/ "  >> regridding_settings.nml
        for mm in $(seq $chunk_start_month $chunk_stop_month) ; do
 
          mo=$(printf "%02d" ${mm})
-         touch error_status_$mo
-         (${conv_exec} $workdir ${output_type} ${gem_date_string}00 ${job_yyyymmddhh} ${exp_start_date} $mo 0 ${vtyp} > ${workdir}/monthly_regrid_${oprefix}_${mo}_job.log 2>&1) &
+         for vertyp in model pres ; do
+           touch error_status_${vertyp}_$mo
+           (${conv_exec} $mo ${vertyp} > ${workdir}/monthly_regrid_${vertyp}_${mo}_job.log 2>&1) &
+           sleep 3
+         done
+       done
+    else
+       echo " numDays = 1 , " >> regridding_settings.nml
+       echo "/ "  >> regridding_settings.nml
+       for vertyp in model pres ; do
+         touch error_status_${vertyp}_00
+         (${conv_exec} 00 ${vertyp} > ${workdir}/monthly_regrid_${vertyp}_00_job.log 2>&1) &
          sleep 3
        done
-       wait
+    fi
+done
+wait
 
-       #Check if any of the conversion program instances failed
-       if compgen -G "${workdir}/error_status_*" > /dev/null; then
-          echo "Conversion program on ${vertyp} levels failed ..."
-          for mm in $(seq $chunk_start_month $chunk_stop_month) ; do
-              mo=$(printf "%02d" ${mm})
-              echo "======= Output from conversion on ${vertyp} levels for month $mo ======="
-              cat ${workdir}/monthly_regrid_${oprefix}_${mo}_job.log
-          done
-          exit 1
+#Check if any of the conversion program instances failed
+if compgen -G "${workdir}/error_status_*" > /dev/null; then
+   echo "Conversion program for CanAM output failed ..."
+   loglist=$(ls ${workdir}/error_status_*)
+   for errStatus in $loglist ; do
+       statusfn=$(basename "$errStatus")
+       vertyp=$(echo $statusfn | cut -d '_' -f3)
+       mo=$(echo $logfile | cut -d '_' -f4)
+       echo "======= Output from conversion on ${vertyp} levels for month $mo ======="
+       cat ${workdir}/monthly_regrid_${vertyp}_${mo}_job.log
+   done
+   exit 1
+else
+   echo "All conversion tasks completed successfully!"
+   echo "  Model history files in netCDF format created"
+fi
+
+for n in $(seq ${num_model_chunks_per_post_proc}); do
+
+    #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    # Determine dates for this chunk
+    #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    date_array=( $(determine_job_dates segment_start_date=$job_start_date job_chunk_duration=$months num_chunks_ran=$((n-1))) )
+
+    # populate start vars
+    chunk_start_date=${date_array[0]}
+    chunk_start_array=( ${chunk_start_date//-/ } )
+    padded_start_year=${chunk_start_array[0]}
+    padded_start_month=${chunk_start_array[1]}
+    padded_start_day=${chunk_start_array[2]}
+    chunk_start_year=$(strip_leading_zeros $padded_start_year)
+    chunk_start_month=$(strip_leading_zeros $padded_start_month)
+    chunk_start_day=$(strip_leading_zeros $padded_start_day)
+
+    # populate stop vars
+    chunk_stop_date=${date_array[1]}
+    chunk_stop_array=( ${chunk_stop_date//-/ } )
+    padded_stop_year=${chunk_stop_array[0]}
+    padded_stop_month=${chunk_stop_array[1]}
+    padded_stop_day=${chunk_stop_array[2]}
+    chunk_stop_year=$(strip_leading_zeros $padded_stop_year)
+    chunk_stop_month=$(strip_leading_zeros $padded_stop_month)
+    chunk_stop_day=$(strip_leading_zeros $padded_stop_day)
+
+    gem_date_string=$( echo $chunk_start_date | sed "s/-//g" )
+    # Save the monthly netCDF output to the run database.
+    for vertyp in model pres ; do
+       if [[ "$vertyp" == "model" ]] ; then
+          oprefix=${uxxx}
        else
-          echo "All conversion tasks on ${vertyp} levels completed successfully!"
-          echo "  Model history files in netCDF format created"
+          oprefix="pc"
        fi
-       # Save the monthly netCDF output to the run database.
        for mm in $(seq ${chunk_start_month} ${chunk_stop_month}); do
            mo=$(printf "%02d" ${mm})
            ncdir=${oprefix}_${runid}_${chunk_start_year}_m${mo}_nc
-           save $workdir/output/ncdir/${gem_date_string}00_${mo} $ncdir
+           save $workdir/output/${vertyp}/ncdir/${gem_date_string}00_${mo} $ncdir
        done
     done
     set -x

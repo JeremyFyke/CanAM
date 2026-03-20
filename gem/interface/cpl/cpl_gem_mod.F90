@@ -25,7 +25,7 @@ module cpl_gem_mod
  private :: yy_global_coll
  private :: yy_global_split
  private :: scatter_grid_fld
- private :: scatter_grid_fld_rma
+ private :: scatter_grid_fld_no_rma
  private :: gather_grid_fld
 
  interface cpl_get_gem_fld
@@ -360,8 +360,8 @@ module cpl_gem_mod
     !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     ! Scatter the grid field across tiles
     !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    !call scatter_grid_fld_no_rma(lcl_fld, grid_fld, ierr)
-    call scatter_grid_fld(lcl_fld, grid_fld, ierr)
+    call scatter_grid_fld_no_rma(lcl_fld, grid_fld, ierr)
+    !call scatter_grid_fld(lcl_fld, grid_fld, ierr)
 
     !~~~~~~~~~~
     ! Clean up

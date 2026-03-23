@@ -16,7 +16,6 @@
 !**s/r rdrstrt - Read the restart file
 
       subroutine rdrstrt ()
-      use phy_itf, only: phy_restart
       use step_options
       use gem_options
       use init_options
@@ -42,8 +41,6 @@
 
       close(Lun_rstrt)
       call fclos(Lun_rstrt)
-
-      ier = phy_restart ('R', .false.)
 !
 !     ---------------------------------------------------------------
 !

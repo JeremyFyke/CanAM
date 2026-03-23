@@ -11,7 +11,7 @@
    use intervals
    use agcm_types_mod,    only: options => phys_options
    use times_mod,         only: delt, kstart, iday, lday, mday, mdayt, ndays, nsecs, &
-                                ktotal, incd, ifdiff, newrun, gmt, kount, mid_month_days
+                                ktotal, incd, ifdiff, gmt, kount, mid_month_days
    use phys_consts,       only: daylnt
    use classicParams,     only: c_switch
    use agcm_phys_init_mod, only: phys_curr_step_init
@@ -19,7 +19,8 @@
    use mu_jdate_mod,      only: jdate_to_cmc, jdate_to_print, jdate_day_of_year
    use inputio_mod,       only: inputio_t, inputio_add, inputio_nbvar
    use mpi_info_mod,      only: mynode
-   use phy_restart_mod,   only: num_phy_restart_fields
+   use phy_restart_mod,   only: num_phy_restart_fields, phys_rstrt_mode
+   use cpl_itf,           only: cpl_step_init
 
    implicit none
 
@@ -80,22 +81,24 @@
    incd = 1
    ifdiff = 1
    ktotal = F_stepcount
-   newrun = 1
-   if (jdatev > jdateo) newrun = 0
 
    if (first_call_L) then
-    ! Set the initial physics step count
-      kstart = F_stepcount
-      kount = kstart
-      if (mynode == 0) write (*, *) 'Initial physics step count = ', kount
+      if (phys_rstrt_mode) then
+         kount = F_stepcount
+         kstart = 0
+      else
+         ! Set the initial physics step count
+         kstart = F_stepcount
+         kount = kstart
+         if (mynode == 0) write (*, *) 'Initial physics step count = ', kount
+      end if
+      cpl_step_init = kount
 
       ! Convert from units of seconds to unit of model time-step
       icsw  = max(1,nint(icsw / delt))  ! 1 hour
       iclw  = max(1,nint(iclw / delt))  ! 1 hour
       isbeg = max(1,nint(isbeg / delt)) ! 1 day
       israd = max(1,nint(israd / delt)) ! 6 or 24 hrs output for gemlam cryj
-      lsrad_prev = .true.
-      lsbeg_prev = .true.
       lsday_prev = .true.
 
    else
@@ -104,8 +107,6 @@
 
       ! Save the state of selected interval switches in the previous model time-step
       ! before the call to saving9
-      lsrad_prev = (lclw .or. lcsw)
-      lsbeg_prev = lsbeg
       lsday_prev = lsday
    end if
    !
@@ -208,7 +209,7 @@
    end if
 !
 !      * Ensure GHG interpolation can be done at the beginning of restarts
-   if (first_call_L) then
+   if (first_call_L .and. (.not. phys_rstrt_mode)) then
       lsday = .true.
    end if
 
@@ -230,6 +231,7 @@
    call generate_random_seed(idatetime)
    !
    !---------------------------------------------------------------
+   phys_rstrt_mode = .false.
 
    return
  end subroutine prep_phystep

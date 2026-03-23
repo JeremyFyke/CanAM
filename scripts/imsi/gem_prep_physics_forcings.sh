@@ -86,22 +86,18 @@ if [ "${phys_from_rest}" == ".true." ] ; then
 EOF
 fi
 
-# prep the climatology file
-rm -f canam_gem_climato.fst
-
+# Prep the climatology file
 # The climatological CanAM IPEMI and oxidant fields are now processed as annually, as part of
 # model "transient" forcings, to make it easier to read in the physics_input_table
 source $CANAM_SRC_ROOT/scripts/imsi/gem_prep_clim_forcings.sh
 
 #Add lightning climatologies from the auxilliary surface forcing file
 if [ "${agcm_classic}" == ".false." ] ; then
-  editfst -s srf_aux_inputs -d canam_gem_climato.fst -m errors -i << EOF
+  editfst -s srf_aux_inputs -d $phys_forcing_dir/canam_gem_climato.fst -m errors -i << EOF
  desire(-1,['LGT1'])
  desire(-1,['^^','>>','^>'])
  end
 EOF
-else
- touch canam_gem_climato.fst
 fi
 
 eval $(rpy.nml_get -f ${config_namelist} -u -k phys_options/relax_lake | cut -f1 -d"!")

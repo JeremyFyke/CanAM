@@ -24,9 +24,9 @@ if [ $((10#$lndcvrmod)) == 12345 ] ; then
     repeated_cycle=0
 fi
 
-date_string=$(printf "%04d%02d%02d000000" $((10#$inner_loop_start_YYYY)) $((10#$inner_loop_start_MM)) $((10#$inner_loop_start_DD)))
+date_string=$(printf "%04d%02d%02d000000" $((10#$job_start_year)) $((10#$job_start_month)) $((10#$job_start_day)))
 oucmcdate=$(r.date ${date_string})
-if [[ $run_start_year == $inner_loop_start_YYYY ]]; then
+if [[ $run_start_year == $job_start_year ]]; then
     cat << EOF > ./dir_frac
  desire(-1,"FRAC",-1,-1,-1,-1,-1)
  zap(-1,"FCNP",-1,${oucmcdate},-1,-1,-1)

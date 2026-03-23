@@ -19,6 +19,7 @@
       use vgrid_wb, only: vgrid_wb_get, vgrid_wb_put
       use VERgrid_options, only: VGRID_M_S, VGRID_T_S
       use phy_itf, only: phy_init, phymeta,phy_getmeta
+      use phy_itf, only: phy_restart
       use itf_phy_filter, only: ipf_init, sfcflxfilt_o, sfcflxfilt_i, nsurfag
       use step_options
       use inp_options
@@ -99,6 +100,8 @@
 
       ! Continue only if the physics is being run
       if (.not.Ctrl_phyms_L) return
+
+      if (Rstri_rstn_L) istat = phy_restart ('R', .false.)
 
       if (Lun_out > 0) write(Lun_out,1000)
 

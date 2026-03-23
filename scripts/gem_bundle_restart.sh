@@ -4,7 +4,6 @@ set -e
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # Make sure we have the inputs we need
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-is_defined $tmp_workspace                || { >&2 echo "tmp_workspace must be defined!"; exit 1; }
 is_defined $gem_output_dir               || { >&2 echo "gem_output_dir must be defined!"; exit 1; }
 is_defined $delt                         || { >&2 echo "delt must be defined!"; exit 1; }
 is_defined $chunk_start_date             || { >&2 echo "chunk_start_date must be defined!"; exit 1; }
@@ -97,9 +96,9 @@ EOF
 EOF
    rm -rf tmp_phys_restarts
 else
-   file_list=$(find ${tmp_workspace} -name "${gemphys_rstrt_inp_prefix}*${gem_next_date_string}*")
+   file_list=$(find ${gem_output_dir} -name "${gemphys_rstrt_inp_prefix}*${gem_next_date_string}*")
    num_files=$(echo $file_list | wc -w)
-   base_dir=${tmp_workspace}/cfg_0000
+   base_dir=${gem_output_dir}/cfg_0000
    echo "Storing ${num_files} ${gemphys_rstrt_inp_prefix} files in ${gemphys_rstrt_bundle}"
    mkdir ${gemphys_rstrt_bundle}
    for f in ${file_list}; do

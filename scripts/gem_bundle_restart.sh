@@ -6,8 +6,8 @@ set -e
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 is_defined $gem_output_dir               || { >&2 echo "gem_output_dir must be defined!"; exit 1; }
 is_defined $delt                         || { >&2 echo "delt must be defined!"; exit 1; }
-is_defined $chunk_start_date             || { >&2 echo "chunk_start_date must be defined!"; exit 1; }
-is_defined $chunk_stop_date              || { >&2 echo "chunk_stop_date must be defined!"; exit 1; }
+is_defined $job_start_date               || { >&2 echo "job_start_date must be defined!"; exit 1; }
+is_defined $job_stop_date                || { >&2 echo "job_stop_date must be defined!"; exit 1; }
 is_defined $gemphys_rstrt_inp_prefix     || { >&2 echo "gemphys_rstrt_inp_prefix must be defined!"; exit 1;}
 is_defined $gemphys_rstrt_bundle         || { >&2 echo "gemphys_rstrt_bundle must be defined!"; exit 1;}
 is_defined $gemdyn_rstrt_inp_prefix_list || { >&2 echo "gemdyn_rstrt_inp_prefix_list must be defined!"; exit 1; }
@@ -16,10 +16,8 @@ is_on_path editfst                       || { >&2 echo "editfst must be on your 
 #~~~~~~~~~~~~~~~~~
 # Set date strings
 #~~~~~~~~~~~~~~~~~
-next_start_date=$(increment_day $chunk_stop_date 1)
-gem_date_string=$( echo $chunk_start_date | sed "s/-//g" )
-gem_next_date_string=$( echo $next_start_date | sed "s/-//g" )
-num_days=$(days_between $chunk_start_date $chunk_stop_date)
+gem_date_string=$( echo $job_start_date | cut -c1-10 | sed "s/-//g" )
+num_days=$(days_between $(echo $job_start_date | cut -c1-10) $(echo $job_stop_date | cut -c1-10))
 gem_num_hours=$(( num_days * 24 ))
 gem_num_steps=$(( gem_num_hours * 3600 / delt ))
 
@@ -96,6 +94,8 @@ EOF
 EOF
    rm -rf tmp_phys_restarts
 else
+   next_start_date=$(increment_day $(echo $job_stop_date | cut -c1-10) 1)
+   gem_next_date_string=$( echo $next_start_date | sed "s/-//g" )
    file_list=$(find ${gem_output_dir} -name "${gemphys_rstrt_inp_prefix}*${gem_next_date_string}*")
    num_files=$(echo $file_list | wc -w)
    base_dir=${gem_output_dir}/cfg_0000

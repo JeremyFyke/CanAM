@@ -65,7 +65,7 @@ function split_ccc_field {
 
   # access tracers_info and convert to binary
   if [[ ! -e TRACERS_INFO ]]; then
-      access TRACERS_INFO ${uxxx}_${runid}_${job_stop_YYYY}_m${job_stop_MM}_tracers_info nocp=off
+      access TRACERS_INFO ${model_rs_atm}tracers_info nocp=off
   fi
   echo " +TRIN" > txt2bin_tr.in
   cat TRACERS_INFO >> txt2bin_tr.in
@@ -162,12 +162,12 @@ cd $workdir
 # Get the input file
 #~~~~~~~~~~~~~~~~~~~
 [[ -e gem_output ]] && rm -rf gem_output
-saved_output_directory=${uxxx}_${runid}_${job_start_YYYY}_m${job_start_MM}_gem
+saved_output_directory=${model}gem
 access gem_output $saved_output_directory
 
 # get the run's output settings file
 if [[ ! -e output_settings ]]; then
-    access output_settings ${uxxx}_${runid}_${job_stop_YYYY}_m${job_stop_MM}_canamg_outcfg nocp=off
+    access output_settings ${model_rs_atm}canamg_outcfg nocp=off
 fi
 
 mkdir -p $workdir/input $workdir/output/model

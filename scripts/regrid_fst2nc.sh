@@ -41,12 +41,12 @@ cd $workdir
 # Get the input file
 #~~~~~~~~~~~~~~~~~~~
 [[ -e gem_output ]] && rm -rf gem_output
-saved_output_directory=${uxxx}_${runid}_${job_start_YYYY}_m${job_start_MM}_gem
+saved_output_directory=${model}gem
 access gem_output $saved_output_directory
 
 # get the run's output settings file
 if [[ ! -e output_settings ]]; then
-    access output_settings ${uxxx}_${runid}_${job_stop_YYYY}_m${job_stop_MM}_canamg_outcfg nocp=off
+    access output_settings ${model_rs_atm}canamg_outcfg nocp=off
 fi
 
 rm -rf $workdir/input/model $workdir/input/pres

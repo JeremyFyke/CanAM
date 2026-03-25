@@ -190,6 +190,9 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   !real, dimension(ilgm) :: fsnowc !<
   !
   real :: fcolgat(ilgm)
+
+  real, dimension(ilg, ntld, ignd) :: THFC_CMIP
+  real, dimension(ilg, ntld, ignd) :: THFC_CMIPgat
   
   ! =================================================================================
   !     * CLASSIC local variables
@@ -711,7 +714,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
                           clr%sandrot, clr%clayrot, clr%orgmrot, clr%socirot,  &
                           clg%delz, clg%zbot, clr%sdeprot, isndrot, igdrrot, &
                           ilg, ntld, il1, il2, ntld, ignd, vrot%ipeatland, &
-                          c_switch%KsatScalaron)
+                          c_switch%KsatScalaron,THFC_CMIP)
                           
       pa%nppvegrot(il1:il2,1:ntld,1:ictem) = 0.0 
 
@@ -739,6 +742,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
        do k=1,nml
          ilk = ilmos(k)
          jlk = jlmos(k)
+         THFC_CMIPgat(k,:)            = THFC_CMIP(ilk,jlk,:)
          vgat%fsinacc_gat(k)          = pa%fsinacc(ilk,jlk)
          vgat%flinacc_gat(k)          = pa%flinacc(ilk,jlk)
          vgat%flutacc_gat(k)          = pa%flutacc(ilk,jlk)
@@ -1032,7 +1036,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     pa%tgrow=0.   ; pa%zpndrow=0. ; pa%tbasrow=0.
     pa%tvrow=0.   ; pa%wvlrow=0.  ; pa%wvfrow=0.
     pa%ttrow=0.   ; pa%mvrow=0.   ; pa%wsnorow=0.
-    pa%wgfrow=0.  ; pa%wglrow=0.  ; pa%dzgrow=0.  ; pa%porgrow=0.  ; pa%fcaprow=0.
+    pa%wgfrow=0.  ; pa%wglrow=0.  ; pa%dzgrow=0.  ; pa%porgrow=0.  ; pa%fcaprow=0. ; pa%thfccmiprow=0.
     !
     !-----------------------------------------------------------------------
     !  * Zero out gathered variables.
@@ -1114,6 +1118,9 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       pa%cfrvrol=0.0
       pa%cfrhrol=0.0
       pa%cfrdrol=0.0
+
+      pa%cvegtreerow = 0.0 ; pa%cveggrassrow = 0.0 ; pa%vghtreerow = 0.0 ; pa%veghrow = 0.0
+
       !
       ! New vars added by Vivek/Luke after Ed's changes -- \
       pa%cprdrow=0.          !cProduct from LUC
@@ -1185,6 +1192,34 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
         pa%cfnrrow(ilk)=pa%cfnrrow(ilk)+vgat%npproot(k)*fracland(k)*savectm ! Root NPP flux
 
         pa%maxAnnualActLyrrow(ilk)=pa%maxAnnualActLyrrow(ilk)+clg%maxAnnualActLyrGAT(k)*fracland(k)*savectm
+
+        do l=1,ignd
+            pa%thfccmiprow(ilk,l) = pa%thfccmiprow(ilk,l) + vrot%THFC_CMIPgat(k,l)*fracland(k)*savectm !CMIP7 field capacity
+        end do
+
+        pa%cvegtreerow(ilk) = pa%cvegtreerow(ilk) + &
+                            (((vgat%gleafcgat(k,1)+vgat%stemcgat(k,1)+vgat%rootcgat(k,1)+vgat%bleafcgat(k,1))* vgat%fcancgat(k,1) + &
+                            (vgat%gleafcgat(k,2)+vgat%stemcgat(k,2)+vgat%rootcgat(k,2)+vgat%bleafcgat(k,2))* vgat%fcancgat(k,2) + &
+                            (vgat%gleafcgat(k,3)+vgat%stemcgat(k,3)+vgat%rootcgat(k,3)+vgat%bleafcgat(k,3))* vgat%fcancgat(k,3) + &
+                            (vgat%gleafcgat(k,4)+vgat%stemcgat(k,4)+vgat%rootcgat(k,4)+vgat%bleafcgat(k,4))* vgat%fcancgat(k,4) + &
+                            (vgat%gleafcgat(k,5)+vgat%stemcgat(k,5)+vgat%rootcgat(k,5)+vgat%bleafcgat(k,5))* vgat%fcancgat(k,5)) / &
+                            (vgat%fcancgat(k,1)+vgat%fcancgat(k,2)+vgat%fcancgat(k,3)+vgat%fcancgat(k,4)+vgat%fcancgat(k,5)))*fracland(k)*savectm                ! cveg tree
+
+        pa%cveggrassrow(ilk) = pa%cveggrassrow(ilk) +  &
+                            (((vgat%gleafcgat(k,8)+vgat%stemcgat(k,8)+vgat%rootcgat(k,8)+vgat%bleafcgat(k,8))*vgat%fcancgat(k,8) + &
+                            (vgat%gleafcgat(k,9)+vgat%stemcgat(k,9)+vgat%rootcgat(k,9)+vgat%bleafcgat(k,9))*vgat%fcancgat(k,9)) / &
+                            (vgat%fcancgat(k,8)+vgat%fcancgat(k,9)))*fracland(k)*savectm                                                          ! cveg grass
+
+        pa%vghtreerow(ilk)= pa%ghtreerow(ilk) +  &
+                            (((vgat%veghgat(k,1) * vgat%fcancgat(k,1)) + &
+                            (vgat%veghgat(k,2) * vgat%fcancgat(k,2)) + &
+                            (vgat%veghgat(k,3) * vgat%fcancgat(k,3)) + &
+                            (vgat%veghgat(k,4) * vgat%fcancgat(k,4)) + &
+                            (vgat%veghgat(k,5) * vgat%fcancgat(k,5))) / &
+                            (vgat%fcancgat(k,1)+vgat%fcancgat(k,2)+vgat%fcancgat(k,3)+vgat%fcancgat(k,4)+vgat%fcancgat(k,5)))*fracland(k)*savectm                ! veg height tree
+          do l=1,ictem
+            pa%veghrow(ilk)= pa%veghrow(ilk) + (vgat%veghgat(k,l) * vgat%fcancgat(k,l) ) *fracland(k)*savectm ! veg height
+          end do
 
         do l=1,ictem
           factadd = fracland(k) * savectm * vgat%fcancmx(k,l)

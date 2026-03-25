@@ -6,9 +6,6 @@ set -x
 
 # Check necessary arguments/environment
 #---------------------------------------
-[[ -z "$job_start_year" ]]      && { >&2 echo "job_start_year must be defined!"; exit 1; }
-[[ -z "$job_start_month" ]]     && { >&2 echo "job_start_month must be defined!"; exit 1; }
-[[ -z "$job_start_day" ]]       && { >&2 echo "job_start_day must be defined!"; exit 1; }
 [[ -z "$lndcvrmod" ]]           && { >&2 echo "lndcvrmod must be defined!"; exit 1; }
 [[ -z "$phys_forcing_dir" ]]    && { >&2 echo "phys_forcing_dir must be defined!"; exit 1; }
 [[ -z "$Ncycle_on" ]]           && { >&2 echo "Ncycle_on must be defined!"; exit 1; }
@@ -24,7 +21,7 @@ if [ $((10#$lndcvrmod)) == 12345 ] ; then
     repeated_cycle=0
 fi
 
-date_string=$(printf "%04d%02d%02d000000" $((10#$job_start_year)) $((10#$job_start_month)) $((10#$job_start_day)))
+date_string=$(printf "%04d%02d%02d000000" $(($job_start_year)) $(($job_start_month)) $(($job_start_day)))
 oucmcdate=$(r.date ${date_string})
 if [[ $run_start_year == $job_start_year ]]; then
     cat << EOF > ./dir_frac

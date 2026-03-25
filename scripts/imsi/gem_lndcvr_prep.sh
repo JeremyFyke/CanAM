@@ -6,9 +6,6 @@ set -x
 
 # Check necessary arguments/environment
 #---------------------------------------
-[[ -z "$job_start_year" ]]       && { >&2 echo "job_start_year must be defined!"; exit 1; }
-[[ -z "$job_start_month" ]]      && { >&2 echo "job_start_month must be defined!"; exit 1; }
-[[ -z "$job_start_day" ]]        && { >&2 echo "job_start_day must be defined!"; exit 1; }
 [[ -z "$lndcvrmod" ]]            && { >&2 echo "lndcvrmod must be defined!"; exit 1; }
 [[ -z "$phys_forcing_dir" ]]     && { >&2 echo "phys_forcing_dir must be defined!"; exit 1; }
 command -v r.date >/dev/null 2>&1  || { >&2 echo "r.date must be on your PATH!"; exit 1; }

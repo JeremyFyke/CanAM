@@ -6,11 +6,11 @@ set -x
 
 # Check necessary arguments/environment
 #---------------------------------------
-[[ -z "$job_start_year" ]]      && { >&2 echo "job_start_year must be defined!"; exit 1; }
 [[ -z "$model_config" ]]        && { >&2 echo "model_config must be defined!"; exit 1; }
 [[ -z "$em_aerosol_scn_mode" ]] && { >&2 echo "em_aerosol_scn_mode must be defined!"; exit 1; }
 [[ -z "$conc_ozone_scn_mode" ]] && { >&2 echo "conc_ozone_scn_mode must be defined!"; exit 1; }
 [[ -z "$vtau_scn_mode" ]]       && { >&2 echo "vtau_scn_mode must be defined!"; exit 1; }
+[[ -z "$transient_forcings_range" ]] && { >&2 echo "transient_forcings_range must be defined!"; exit 1; }
 [[ -e aerosol_inputs ]]         || { >&2 echo "aerosol_inputs must exist! See your config's input file list"; exit 1; }
 [[ -e ozone_inputs ]]           || { >&2 echo "ozone_inputs must exist! See your config's input file list"; exit 1; }
 [[ -e vtau_inputs ]]            || { >&2 echo "vtau_inputs must exist! See your config's input file list"; exit 1; }
@@ -22,7 +22,6 @@ if [[ "$cpl_bc_to_gem" = .false. ]] ; then
     [[ -e amip_bc_inputs ]]     || { >&2 echo "amip_bc_inputs must exist for AMIP mode!"; exit 1;}
 fi
 
-modelyear=$job_start_year
 monthdates=(011600000000 011600000000 021412000000 031600000000 041512000000 051600000000 061512000000 071600000000 081600000000 091512000000 101600000000 111512000000 121600000000 011600000000)
 
 bc_emis_fields='BAIP,BSTP,BSHP,BFIP,BSFP,BABP,BSAP,BBIP'
@@ -41,6 +40,8 @@ if [ "$cpl_bc_to_gem" == ".false." ] ; then
   amip_bc="sst_sic_sicn"
   amip_bc_fields='SST,SIC,SICN'
 fi
+
+forcings_date_range=( ${transient_forcings_range} )
 
 rm -f canam_gem_forcings.fst tmp_emis_anal
 for transients in su_emis bc_emis oc_emis co2_emis oz_conc vtau; do
@@ -78,40 +79,45 @@ for transients in su_emis bc_emis oc_emis co2_emis oz_conc vtau; do
 
    transients_mode=${transients_mode#-}
    if [ ${transients_mode} -le 1000 ] ; then
-      refyear=${modelyear}
+      refyear=${job_start_year}
       # Limit the reference years to the input data years of availability
-      if [ ${modelyear} -gt 2014 ] ; then
-         refyear=2014
+      if [ ${job_start_year} -gt ${forcings_date_range[1]} ] ; then
+         refyear=${forcings_date_range[1]}
       fi
-      if [ ${modelyear} -lt 1850 ] ; then
-         refyear=1850
+      if [ ${job_start_year} -lt ${forcings_date_range[0]} ] ; then
+         refyear=${forcings_date_range[0]}
       fi
    else
       refyear=$(echo $((10#${transients_mode})) | cut -c1-4)
    fi
 
    refyear_is_modelyear=0
-   if [ ${modelyear} == ${refyear} ] ; then
+   if [ ${job_start_year} == ${refyear} ] ; then
       refyear_is_modelyear=1
    fi
    
    drefyear=$(printf "%04d" ${refyear})
 
-   thisyear=${start_year}
+   thisyear=${job_start_year}
    cmcdate0=$(r.date ${thisyear}0101)
-   mn=${start_month}
+   mn=${job_start_month}
+   nmm=$(( mn + 1 ))
+   # Check if the start date is after the mid-month when forcings are read
+   if (( job_start_day > mid_month_days[$nmm] )) ;then
+      mn=$(( mn + 1 ))
+   fi
    for mm in $(seq 1 ${total_months}) ; do
-      #NOTE: The following is (at the moment) based on the assumption that the model run starts
-      #      at day 1 of the month
-      # Read the mid-month value of the start_month at the begining of the run
+      # Reset the month count if we cross the year boundary
+      if (( mn > 12 )); then
+         thisyear=$(( thisyear + 1 ))
+         cmcdate0=$(r.date ${thisyear}0101)
+         mn=1
+      fi
+
+      # Read the first mid-month value corresponding to start_month/start_day at the begining of the run
       if (( mm == 1 )); then
-         modeldatetime=$(printf "%04d%02d%02d00" ${start_year} $job_start_month $job_start_day)
+         modeldatetime=$(printf "%04d%02d%02d00" ${job_start_year} ${job_start_month} ${job_start_day})
       else
-        if (( mn > 12 )); then
-           thisyear=$(( thisyear + 1 ))
-           cmcdate0=$(r.date ${thisyear}0101)
-           mn=1
-        fi
         modeldatetime=$(r.date =${cmcdate0} +${mid_month_days[$mn]}D)
       fi
       if (( refmnt == 0 )) ; then

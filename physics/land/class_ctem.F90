@@ -2484,7 +2484,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
       do k=1,nml
         ilk = ilmos(k)
         !
-        thfccmiprow(ilk),l) = thfccmiprow(ilk,l) + THFC_CMIPgat(k,l)* facgk(k) !field capacity
+        thfccmiprow(ilk,l) = thfccmiprow(ilk,l) + THFC_CMIPgat(k,l)* facgk(k) !field capacity
         dzgrow (ilk,l) = dzgrow (ilk,l)+dlzwgat(k,l) * facgk(k)
         porgrow(ilk,l) = porgrow(ilk,l)+porggat(k,l) * facgk(k)
         fcaprow(ilk,l) = fcaprow(ilk,l)+thfcgat(k,l) * facgk(k)

@@ -192,7 +192,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   real :: fcolgat(ilgm)
 
   real, dimension(ilg, ntld, ignd) :: THFC_CMIP
-  real, dimension(ilg, ntld, ignd) :: THFC_CMIPgat
+  real, dimension(ilgl, ignd) :: THFC_CMIPgat
   
   ! =================================================================================
   !     * CLASSIC local variables
@@ -1194,31 +1194,32 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
         pa%maxAnnualActLyrrow(ilk)=pa%maxAnnualActLyrrow(ilk)+clg%maxAnnualActLyrGAT(k)*fracland(k)*savectm
 
         do l=1,ignd
-            pa%thfccmiprow(ilk,l) = pa%thfccmiprow(ilk,l) + vrot%THFC_CMIPgat(k,l)*fracland(k)*savectm !CMIP7 field capacity
+            pa%thfccmiprow(ilk,l) = pa%thfccmiprow(ilk,l) + THFC_CMIPgat(k,l)*fracland(k)*savectm !CMIP7 field capacity
         end do
 
         pa%cvegtreerow(ilk) = pa%cvegtreerow(ilk) + &
-                            (((vgat%gleafcgat(k,1)+vgat%stemcgat(k,1)+vgat%rootcgat(k,1)+vgat%bleafcgat(k,1))* vgat%fcancgat(k,1) + &
-                            (vgat%gleafcgat(k,2)+vgat%stemcgat(k,2)+vgat%rootcgat(k,2)+vgat%bleafcgat(k,2))* vgat%fcancgat(k,2) + &
-                            (vgat%gleafcgat(k,3)+vgat%stemcgat(k,3)+vgat%rootcgat(k,3)+vgat%bleafcgat(k,3))* vgat%fcancgat(k,3) + &
-                            (vgat%gleafcgat(k,4)+vgat%stemcgat(k,4)+vgat%rootcgat(k,4)+vgat%bleafcgat(k,4))* vgat%fcancgat(k,4) + &
-                            (vgat%gleafcgat(k,5)+vgat%stemcgat(k,5)+vgat%rootcgat(k,5)+vgat%bleafcgat(k,5))* vgat%fcancgat(k,5)) / &
-                            (vgat%fcancgat(k,1)+vgat%fcancgat(k,2)+vgat%fcancgat(k,3)+vgat%fcancgat(k,4)+vgat%fcancgat(k,5)))*fracland(k)*savectm                ! cveg tree
+                            (((vgat%gleafmas(k,1)+vgat%stemmass(k,1)+vgat%rootmass(k,1)+vgat%bleafmas(k,1))* vgat%fcancmx(k,1) + &
+                            (vgat%gleafmas(k,2)+vgat%stemmass(k,2)+vgat%rootmass(k,2)+vgat%bleafmas(k,2))* vgat%fcancmx(k,2) + &
+                            (vgat%gleafmas(k,3)+vgat%stemmass(k,3)+vgat%rootmass(k,3)+vgat%bleafmas(k,3))* vgat%fcancmx(k,3) + &
+                            (vgat%gleafmas(k,4)+vgat%stemmass(k,4)+vgat%rootmass(k,4)+vgat%bleafmas(k,4))* vgat%fcancmx(k,4) + &
+                            (vgat%gleafmas(k,5)+vgat%stemmass(k,5)+vgat%rootmass(k,5)+vgat%bleafmas(k,5))* vgat%fcancmx(k,5)) / &
+                            (vgat%fcancmx(k,1)+vgat%fcancmx(k,2)+vgat%fcancmx(k,3)+vgat%fcancmx(k,4)+vgat%fcancmx(k,5)))*fracland(k)*savectm                ! cveg tree
 
         pa%cveggrassrow(ilk) = pa%cveggrassrow(ilk) +  &
-                            (((vgat%gleafcgat(k,8)+vgat%stemcgat(k,8)+vgat%rootcgat(k,8)+vgat%bleafcgat(k,8))*vgat%fcancgat(k,8) + &
-                            (vgat%gleafcgat(k,9)+vgat%stemcgat(k,9)+vgat%rootcgat(k,9)+vgat%bleafcgat(k,9))*vgat%fcancgat(k,9)) / &
-                            (vgat%fcancgat(k,8)+vgat%fcancgat(k,9)))*fracland(k)*savectm                                                          ! cveg grass
+                            (((vgat%gleafmas(k,8)+vgat%stemmass(k,8)+vgat%rootmass(k,8)+vgat%bleafmas(k,8))*vgat%fcancmx(k,8) + &
+                            (vgat%gleafmas(k,9)+vgat%stemmass(k,9)+vgat%rootmass(k,9)+vgat%bleafmas(k,9))*vgat%fcancmx(k,9)) / &
+                            (vgat%fcancmx(k,8)+vgat%fcancmx(k,9)))*fracland(k)*savectm            ! cveg grass
 
-        pa%vghtreerow(ilk)= pa%ghtreerow(ilk) +  &
-                            (((vgat%veghgat(k,1) * vgat%fcancgat(k,1)) + &
-                            (vgat%veghgat(k,2) * vgat%fcancgat(k,2)) + &
-                            (vgat%veghgat(k,3) * vgat%fcancgat(k,3)) + &
-                            (vgat%veghgat(k,4) * vgat%fcancgat(k,4)) + &
-                            (vgat%veghgat(k,5) * vgat%fcancgat(k,5))) / &
-                            (vgat%fcancgat(k,1)+vgat%fcancgat(k,2)+vgat%fcancgat(k,3)+vgat%fcancgat(k,4)+vgat%fcancgat(k,5)))*fracland(k)*savectm                ! veg height tree
+        pa%vghtreerow(ilk)= pa%vghtreerow(ilk) +  &
+                            (((vgat%veghght(k,1) * vgat%fcancmx(k,1)) + &
+                            (vgat%veghght(k,2) * vgat%fcancmx(k,2)) + &
+                            (vgat%veghght(k,3) * vgat%fcancmx(k,3)) + &
+                            (vgat%veghght(k,4) * vgat%fcancmx(k,4)) + &
+                            (vgat%veghght(k,5) * vgat%fcancmx(k,5))) / &
+                            (vgat%fcancmx(k,1)+vgat%fcancmx(k,2)+vgat%fcancmx(k,3)+vgat%fcancmx(k,4)+vgat%fcancmx(k,5)))*fracland(k)*savectm                ! veg height tree
+
           do l=1,ictem
-            pa%veghrow(ilk)= pa%veghrow(ilk) + (vgat%veghgat(k,l) * vgat%fcancgat(k,l) ) *fracland(k)*savectm ! veg height
+            pa%veghrow(ilk)= pa%veghrow(ilk) + (vgat%veghght(k,l) * vgat%fcancmx(k,l) ) *fracland(k)*savectm ! veg height
           end do
 
         do l=1,ictem

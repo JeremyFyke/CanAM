@@ -7,7 +7,7 @@ subroutine classg (tbargat,thlqgat,thicgat,tpndgat,zpndgat, &
                          hgtdgat,acvdgat,acidgat,tsfsgat,wsnogat, &
                          thpgat, thrgat, thmgat, bigat,  psisgat, &
                          grksgat,thragat,hcpsgat,tcsgat, igdrgat, &
-                         thfcgat,thlwgat,psiwgat,dlzwgat,zbtwgat, &
+                         thfcgat, THFC_CMIPgat,thlwgat,psiwgat,dlzwgat,zbtwgat, &
                          vmodgat,zsnlgat,zplggat,zplsgat,tacgat, &
                          qacgat, drngat, xslpgat,grkfgat,wfsfgat, &
                          wfcigat,algwvgat,algwngat,algdvgat, &
@@ -31,7 +31,7 @@ subroutine classg (tbargat,thlqgat,thicgat,tpndgat,zpndgat, &
                          hgtdrot,acvdrot,acidrot,tsfsrot,wsnorot, &
                          thprot, thrrot, thmrot, birot,  psisrot, &
                          grksrot,thrarot,hcpsrot,tcsrot, igdrrot, &
-                         thfcrot,thlwrot,psiwrot,dlzwrot,zbtwrot, &
+                         thfcrot, THFC_CMIProt,thlwrot,psiwrot,dlzwrot,zbtwrot, &
                          vmodl,  zsnlrot,zplgrot,zplsrot,tacrot, &
                          qacrot, drnrot, xslprot,grkfrot,wfsfrot, &
                          wfcirot,algwvrot,algwnrot,algdvrot, &
@@ -207,6 +207,7 @@ subroutine classg (tbargat,thlqgat,thicgat,tpndgat,zpndgat, &
   real, intent(in)    :: hcpsrot(nl,nt,ig) !<
   real, intent(in)    :: tcsrot (nl,nt,ig) !<
   real, intent(in)    :: thfcrot(nl,nt,ig) !<
+  real, intent(in)    :: THFC_CMIProt(nl,nt,ig) !<
   real, intent(in)    :: thlwrot(nl,nt,ig) !<
   real, intent(in)    :: psiwrot(nl,nt,ig) !<
   real, intent(in)    :: dlzwrot(nl,nt,ig) !<
@@ -239,6 +240,7 @@ subroutine classg (tbargat,thlqgat,thicgat,tpndgat,zpndgat, &
   real, intent(inout)    :: hcpsgat(ilg,ig) !<
   real, intent(inout)    :: tcsgat (ilg,ig) !<
   real, intent(inout)    :: thfcgat(ilg,ig) !<
+  real, intent(inout)    :: THFC_CMIPgat(ilg,ig) !<
   real, intent(inout)    :: thlwgat(ilg,ig) !<
   real, intent(inout)    :: psiwgat(ilg,ig) !<
   real, intent(inout)    :: dlzwgat(ilg,ig) !<
@@ -418,6 +420,7 @@ subroutine classg (tbargat,thlqgat,thicgat,tpndgat,zpndgat, &
   !
   do l=1,ig
     do k=1,nml
+      THFC_CMIPgat(k,l)=THFC_CMIProt(ilmos(k),jlmos(k),l)
       tbargat(k,l)=tbarrot(ilmos(k),jlmos(k),l)
       thlqgat(k,l)=thlqrot(ilmos(k),jlmos(k),l)
       thicgat(k,l)=thicrot(ilmos(k),jlmos(k),l)

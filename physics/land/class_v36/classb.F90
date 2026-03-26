@@ -2,7 +2,7 @@ subroutine classb(thpor,thlret,thlmin,bi,psisat,grksat, &
                         thlrat,hcps,tcs,thfc,thlw,psiwlt, &
                         delzw,zbotw,algwv,algwn,algdv,algdn, &
                         sand,clay,orgm,soci,delz,zbot,sdepth, &
-                        isand,igdr,tcsand,nl,nm,il1,il2,im,ig)
+                        isand,igdr,tcsand,nl,nm,il1,il2,im,ig,THFC_CMIP)
   !
   !     * feb 09/15 - d.verseghy. new version for gcm18 and class 3.6:
   !     *                         - psiwlt is now a constant value
@@ -111,6 +111,7 @@ subroutine classb(thpor,thlret,thlmin,bi,psisat,grksat, &
   real, intent(in) :: tcsand !<
   !
   real, intent(in), dimension(nl,nm) :: soci !<
+  real, intent(out), dimension(NL,NM,ig) :: THFC_CMIP !new CMIP7 field capacity output
   !
   integer :: i !<
   integer :: j !<
@@ -201,6 +202,7 @@ subroutine classb(thpor,thlret,thlmin,bi,psisat,grksat, &
           tcs(i,m,j)=tcice
           thfc(i,m,j)=0.0
           psiwlt(i,m,j)=0.0
+          THFC_CMIP(i,m,j)=0.0
           thlw(i,m,j)=0.0
         else if (isand(i,m,j)==-3) then
           thpor (i,m,j)=0.0
@@ -214,6 +216,7 @@ subroutine classb(thpor,thlret,thlmin,bi,psisat,grksat, &
           tcs(i,m,j)=tcsand
           thfc(i,m,j)=0.0
           psiwlt(i,m,j)=0.0
+          THFC_CMIP(i,m,j)=0.0
           thlw(i,m,j)=0.0
         else if (isand(i,m,j)==-2) then
           thpor (i,m,j)=thporg(min(j,3))
@@ -228,6 +231,7 @@ subroutine classb(thpor,thlret,thlmin,bi,psisat,grksat, &
           thfc(i,m,j)=thlret(i,m,j)
           psiwlt(i,m,j)=psisat(i,m,j)*(thlmin(i,m,j)/ &
              thpor(i,m,j))**(-bi(i,m,j))
+          THFC_CMIP(I,M,J) = THLMIN(I,M,J) 
           thlw(i,m,j)=thlmin(i,m,j)
         else if (sand(i,m,j)>0.) then
           thpor (i,m,j)=(-0.126*sand(i,m,j)+48.9)/100.0
@@ -262,6 +266,8 @@ subroutine classb(thpor,thlret,thlmin,bi,psisat,grksat, &
           psiwlt(i,m,j)=150.
           thlw  (i,m,j)=thpor(i,m,j)*(psiwlt(i,m,j)/psisat(i,m,j))** &
                        (-1.0/bi(i,m,j))
+          THFC_CMIP(I,M,J) = THPOR(I,M,J) * (3.36 / PSISAT(I,M,J)) ** &
+                       ( - 1.0 / BI(I,M,J))
         end if
       end do
     end do

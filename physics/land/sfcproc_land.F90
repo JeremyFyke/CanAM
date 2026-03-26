@@ -315,7 +315,9 @@
                     pregat, & ! used in lakes/oceans components ...
                     !
                     ! For gas-phase chemistry, if needed:
-                    vddprox, vdsfrox, phys_options%gas_chem)
+                    vddprox, vdsfrox, phys_options%gas_chem, &
+                    ! new cmip7 output
+                    pa%cvegtreerow, pa%cveggrassrow, pa%vghtreerow, pa%veghrow, pa%thfccmiprow)
                     !
   end if
 

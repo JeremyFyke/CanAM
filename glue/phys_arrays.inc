@@ -821,6 +821,13 @@ IF_BLOCK_END
   MKARR1DN(c3pfrow,          c3pfpak,              ILG                   , C3PF, Fractional coverage of all C3 PFTs [fraction]                                          ,  p, 0, )
   MKARR1DN(c4pfrow,          c4pfpak,              ILG                   , C4PF, Fractional coverage of all C4 PFTs [fraction]                                          ,  p, 0, )
   MKARR1DN(clndrow,          clndpak,              ILG                   , CLND, Total carbon over land {live vegetation + dead organic matter} [KgC/m2]                ,  p, 0, )
+
+! new CMIP7 output
+  MKARR1DN(cvegtreerow,     cvegtreepak,           ILG                   , CVTR, Grid-averaged tree vegetation biomass for CMIP 7 [KgC/m2]                              ,  p, 0, )
+  MKARR1DN(cveggrassrow,    cveggrasspak,          ILG                   , CVGA, Grid-averaged grass vegetation biomass for CMIP 7 [KgC/m2]                             ,  p, 0, )
+  MKARR1DN(vghtreerow,      vghtreepak,            ILG                   , VHTR, Grid-averaged tree height for CMIP 7 [m]                                               ,  p, 0, )
+  MKARR1DN(veghrow,         veghpak,               ILG                   , VGHT, Grid-averaged vegetation height for CMIP 7 [m]                                         ,  p, 0, )
+  MKARR2DN(thfccmiprow,     thfccmippak,           ILG,IGND              , PORF, Grid-averaged CMIP7 field capacity [Kg/m2]                                             ,  p, 0, )
 !
 ! instantaneous output (used for subdaily output)
 !
@@ -1326,6 +1333,7 @@ IF_BLOCK(diag_options%xtrals)
   MKARR1DN(cldicerow,        cldicepak,            ILG                   , CLDI, Average ice cloud fraction over save period [fraction]                                 ,  p, 0, )
   MKARR1DN(ctlncrow,         ctlncpak,             ILG                   , CTLN, Average liquid cloud droplet number contentration at cloud top over save period [1/m^  ,  p, 0, )
   MKARR1DN(cllncrow,         cllncpak,             ILG                   , CLLN, Average vertically integrated liquid cloud droplet number concentration over save per  ,  p, 0, )
+  
   MKARR1DN(reliqrol,         reliqpal,             ILG                   , RLLL, Instantaneous cloud top effective radius of non-precipitating liquid cloud particle [  ,  p, 0, )
   MKARR1DN(reicerol,         reicepal,             ILG                   , RILL, Instantaneous cloud top effective radius of non-precipitating ice cloud particle [m]   ,  p, 0, )
   MKARR1DN(cldliqrol,        cldliqpal,            ILG                   , CLLL, Instantaneous liquid cloud fraction [fraction]                                         ,  p, 0, )

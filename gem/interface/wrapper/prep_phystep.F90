@@ -129,23 +129,21 @@
       if (mynode == 0) write(*, *) trim(incfg_S)
       incfg_S = 'search=MINPUT; hinterp=near; levels= 1,9;'
       if (options%agcm_classic) then
-         !write(freq_S, '("freq=",i0,"; ")') F_stepcount
+         ! Always read this at the start of run for CLASSIC
          freq_S = 'freq=0;'   ! We need a way to also read this at the turn of a year within a run
-         if (lndcvrmod == 12345) then
-            istat = min(inputio_add(inputobj%cfg, 'in=FRAC; ' // trim(freq_S) // &
-                                    & trim(incfg_S) // ' tinterp=any;'), istat)
-         end if
+         istat = min(inputio_add(inputobj%cfg, 'in=FRAC; ' // trim(freq_S) // &
+                                 & trim(incfg_S) // ' tinterp=any;'), istat)
       else
          if (lndcvrmod == 12345) then
             freq_S = 'freq=hour,0,24; '
              istat = min(inputio_add(inputobj%cfg, 'in=FRAC; ' // trim(freq_S) // &
                                    & trim(incfg_S) // ' tinterp=next;'), istat)
          end if
-      end if
-      if (options%phys_init_mode .and. kount == 0) then
-         freq_S = 'freq=0;'
-         istat = min(inputio_add(inputobj%cfg, 'in=FCNP; ' // trim(freq_S) // &
-                                 & trim(incfg_S) // ' tinterp=any;'), istat)
+         if (options%phys_init_mode .and. kount == 0) then
+            freq_S = 'freq=0;'
+            istat = min(inputio_add(inputobj%cfg, 'in=FCNP; ' // trim(freq_S) // &
+                                    & trim(incfg_S) // ' tinterp=any;'), istat)
+         end if
       end if
 
       ! Add population density (and Fertilizer/ N-deposition, if N-cycle enabled) data

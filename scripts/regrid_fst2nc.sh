@@ -11,8 +11,7 @@ is_defined $runid               || { >&2 echo "runid must be defined!"; exit 1; 
 is_defined $job_start_date      || { >&2 echo "job_start_date must be defined!"; exit 1; }
 is_defined $job_start_year      || { >&2 echo "job_start_year must be defined!"; exit 1; }
 is_defined $job_start_month     || { >&2 echo "job_start_month must be defined!"; exit 1; }
-is_defined $job_stop_MM         || { >&2 echo "job_stop_MM must be defined!"; exit 1; }
-is_defined $job_stop_YYYY       || { >&2 echo "job_stop_YYYY must be defined!"; exit 1; }
+is_defined $job_stop_date       || { >&2 echo "job_stop_date must be defined!"; exit 1; }
 is_defined $job_stop_month      || { >&2 echo "job_stop_month must be defined!"; exit 1; }
 is_defined $run_start_date      || { >&2 echo "run_start_date must be defined!"; exit 1; }
 is_defined $uxxx                || { >&2 echo "uxxx (model file prefix) must be defined!"; exit 1; }
@@ -32,9 +31,9 @@ conv_exec=${EXEC_STORAGE_DIR}/canam_fst2nc
 exp_yyyymmdd=$(echo $run_start_date | sed "s/-//g" | cut -c1-8)
 exp_hh=$(printf "%02d" ${run_start_hour:-00})
 exp_start_date=${exp_yyyymmdd}${exp_hh}
-job_yyyymmdd=$(echo $job_start_date | sed "s/-//g" | cut -c1-8)
-job_hh=$(printf "%02d" ${job_start_hour:-00})
-job_yyyymmddhh=${job_yyyymmdd}${job_hh}
+start_yyyymmdd=$(echo $job_start_date | sed "s/-//g" | cut -c1-8)
+start_hh=$(printf "%02d" ${job_start_hour:-00})
+start_yyyymmddhh=${start_yyyymmdd}${start_hh}
 
 cd $workdir
 #~~~~~~~~~~~~~~~~~~~
@@ -56,7 +55,6 @@ ln -sf ${PWD}/gem_output/model $workdir/input/model
 ln -sf ${PWD}/gem_output/pres $workdir/input/pres
 
 mv output_settings $workdir/input/
-gem_date_string=$( echo $job_start_date | sed "s/-//g" )
 
 ### Run the ESMF-based regrid program monthly
 # First create input namelist for the conversion/regridding program
@@ -64,13 +62,15 @@ rm -f regridding_settings.nml
 echo "&regrid_opt" > regridding_settings.nml
 echo " Path_workdir_S = '$workdir' , " >> regridding_settings.nml
 echo " outfile_type = '${output_type}' , " >> regridding_settings.nml
-echo " runDate_S = '${gem_date_string}00' , " >> regridding_settings.nml
-echo " runStart_S = '${job_yyyymmddhh}' , " >> regridding_settings.nml
+echo " runDate_S = '${start_yyyymmddhh}' , " >> regridding_settings.nml
+echo " runStart_S = '${start_yyyymmddhh}' , " >> regridding_settings.nml
 echo " expDate_S = '${exp_start_date}' ,  " >> regridding_settings.nml
 echo " model_resol = ${AGCM_HXY_RES} , " >> regridding_settings.nml
 
-# Run the conversion program monthly, if date range is greater than 1 month, else run it daily
-if (( (job_stop_month - job_start_month) >= 1 )) ; then
+# Run the conversion program monthly, if date range is greater than 1 month (30 days), else run it daily
+stop_yyyymmdd=$(echo $job_stop_date | sed "s/-//g" | cut -c1-8)
+numHrs=$(r.date ${stop_yyyymmdd} ${start_yyyymmdd})
+if (( (numHrs / 24) >= 31 )) ; then
    echo " numDays = 0 , " >> regridding_settings.nml
    echo "/ "  >> regridding_settings.nml
    for mm in $(seq $job_start_month $job_stop_month) ; do
@@ -83,6 +83,7 @@ if (( (job_stop_month - job_start_month) >= 1 )) ; then
      done
    done
 else
+   # TODO: This needs to be updated to handle output across multiple days in the future
    echo " numDays = 1 , " >> regridding_settings.nml
    echo "/ "  >> regridding_settings.nml
    for vertyp in model pres ; do
@@ -117,10 +118,16 @@ for vertyp in model pres ; do
    else
       oprefix="pc"
    fi
-   for mm in $(seq ${job_start_month} ${job_stop_month}); do
-       mo=$(printf "%02d" ${mm})
-       ncdir=${oprefix}_${runid}_${job_start_year}_m${mo}_nc
-       save $workdir/output/${vertyp}/ncdir/${gem_date_string}00_${mo} $ncdir
-   done
+   if (( (numHrs / 24) >= 31 )) ; then
+      for mm in $(seq ${job_start_month} ${job_stop_month}); do
+          mo=$(printf "%02d" ${mm})
+          ncdir=${oprefix}_${runid}_${job_start_year}_m${mo}_nc
+          save $workdir/output/${vertyp}/ncdir/${start_yyyymmddhh}_${mo} $ncdir
+      done
+   else
+      # TODO: This needs to be updated to handle output across multiple days in the future
+      ncdir=${oprefix}_${runid}_${job_start_YYYY}${job_start_MM}${job_start_DD}_nc
+      save $workdir/output/${vertyp}/ncdir/${start_yyyymmddhh}_00 $ncdir
+   fi
 done
 set -x

@@ -264,12 +264,6 @@
         abs4(i) = 0.0
         abs5(i) = 0.0
         abst(i) = 0.0
-        do k = 1, lay
-           ecbos(i,k) = 0.0           
-           ecae(i,k) = 0.0
-           ecdu(i,k) = 0.0
-           ecss(i,k) = 0.0
-        end do
      end do
      do k = 1, lay
         do i = il1, il2
@@ -431,7 +425,6 @@
               exs3(i) =  exs3(i) + extb055(i,k) / lay
               ofs3(i) =  ofs3(i) + odf055(i,k) * 10000.0 * dsload1(i,k) *  dp(i,k)
               abs3(i) =  abs3(i) + abs055(i,k) * dp(i,k)
-              ecdu(i,k) = 10000.0 * extb055(i,k) * (dsload1(i,k) + dsload2(i,k)) * dp(i,k) / dz(i,k)
            end do
         end do
         !
@@ -442,9 +435,6 @@
            odst(i) =  odst(i) + ods2(i) + ods3(i)
            ofst(i) =  ofst(i) + ofs2(i) + ofs3(i)
            abst(i) =  abst(i) + abs2(i) + abs3(i)
-           do k = 1, lay
-              ecae(i,k) = ecbos(i,k) + ecdu(i,k) + ecss(i,k)
-          end do 
         end do
         do k = 1, lay
            do i = il1,il2

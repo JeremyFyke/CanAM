@@ -27,11 +27,10 @@ contains
   use chem_photo_mod, only  : photolysis2, jayno, cldcorr
   use chemistry_mod, only   : chemheat
   use mamchmf2_mod, only    : mamchmf2
-  use chem_params_mod, only : jpntjv, nsfcem, nvdep, nchdg, nchl, nwflx, &
-                              jpnrks, vpavno, vpugc, vpbltz, vppi, vpcv, rc
-  use phys_consts, only     : grav, rgas, mma_g
-  use mpi_info_mod, only    : mynode
-  use agcm_types_mod, only  : phys_options
+  use chem_params_mod, only : jpntjv, nsfcem, nvdep, nchdg, nchl, nwflx, jpnrks, &
+                              vpavno, vpugc, vpbltz, vppi, vpcv, rc
+  use phys_consts, only : grav, rgas, mma_g
+  use mpi_info_mod, only : mynode
 
   implicit none
 
@@ -47,7 +46,6 @@ contains
   real, dimension(ilg,nsfcem), intent(in) :: sfemrow
   real, dimension(ilg,nvdep) , intent(in) :: vddprow
   real, dimension(ilg,nbs)   , intent(in) :: csalrol
-  real, dimension(ilg,ilev)  , intent(in) :: emlnrow
 
   real, dimension(ilg,ilev), intent(inout)  :: qrow
   real, dimension(ilg,ilev,ntrac), intent(inout) :: xrow

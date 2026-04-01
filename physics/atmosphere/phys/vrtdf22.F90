@@ -763,15 +763,15 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
     !     * SET A LOWER BOUND TO RK'S.
     !
     if ( trim(phys_options%scheme_min_background_vrtdf) == "equal" ) then
-      rkmn = ap_vrtdf_rkmin
-      rkhmn = ap_vrtdf_rkmin
-      rkqmn = ap_vrtdf_rkmin
-      rkxmin(:) = ap_vrtdf_rkmin
+      rkmn = ap_vrtdf_rkmn
+      rkhmn = ap_vrtdf_rkmn
+      rkqmn = ap_vrtdf_rkmn
+      rkxmin(:) = ap_vrtdf_rkmn
     else if ( trim(phys_options%scheme_min_background_vrtdf) == "variable" ) then
-      rkmn = ap_vrtdf_rkmin
-      rkhmn = ap_vrtdf_background_Prandtl * ap_vrtdf_rkmin
-      rkqmn = ap_vrtdf_background_Prandtl * ap_vrtdf_rkmin
-      rkxmin(:)= ap_vrtdf_background_Schmidt * ap_vrtdf_rkmin
+      rkmn=ap_vrtdf_rkmn
+      rkhmn=ap_vrtdf_rkhmin
+      rkqmn=ap_vrtdf_rkqmin
+      rkxmin(:)=ap_vrtdf_rkxmin
     else
       call xit('An undefined scheme for the minmal background diffusion has been declared', -1)
     end if

@@ -9,11 +9,8 @@ module phybus
 #include "phyvars_gem_extras.inc"
 
    integer, dimension(:), allocatable :: tr_bus_offset
-
-   real, pointer :: entbus(:,:) => null()
-   real, pointer :: dynbus(:,:) => null()
-   real, pointer :: perbus(:,:) => null()
-   real, pointer :: volbus(:,:) => null()
+   integer, dimension(:), allocatable :: sfrc_offset
+   integer, dimension(:), allocatable :: xlm_offset
 
 end module phybus
 

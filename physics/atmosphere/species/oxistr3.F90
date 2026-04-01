@@ -5,9 +5,9 @@
 !
 subroutine oxistr3(il1,     il2,     ilev,    ilg,     ntrac,   kchem,  &
                    nh3row,  nh4row,  hno3row, zzo3,    xrow,    zmlwc,  &
-                   zclf,    th,      roarow,  kcalc,   ilwcp,   dqldt,  &
+                   zclf,    th,      roarow,  kcalc,   ilwcp,           &
                    ztmst,   zxtp1c,  zso4,    slo3row, slhprow, phlrow, &
-                   lev,     lsvchem, zmtof,   zhenry)
+                   lsvchem, zmtof,   zhenry)
   !-------------------------------------------------------------------------
   !
   !     * calculates in-cloud chemical processes for sulphur species
@@ -21,7 +21,6 @@ subroutine oxistr3(il1,     il2,     ilev,    ilg,     ntrac,   kchem,  &
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
-  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   logical, intent(in) :: lsvchem  !< Switch to save extra chemistry diagnostics \f$[unitless]\f$
   real, intent(in) :: ztmst
@@ -38,7 +37,6 @@ subroutine oxistr3(il1,     il2,     ilev,    ilg,     ntrac,   kchem,  &
   real, intent(in), dimension(ilg,ilev) :: nh4row !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: roarow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: th !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: dqldt !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: zxtp1c !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: zso4 !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: zmtof   !< Fall rate within model grid \f$[m/s]\f$

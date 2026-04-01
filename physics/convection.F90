@@ -18,7 +18,7 @@
   use agcm_types_mod,   only : phys_arrays_type
   use agcm_types_mod,   only : phys_options
   use agcm_types_mod,   only : phys_diag
-  use psizes_19,        only : ilg, ilev, ntrac
+  use psizes_19,        only : ilg, ilev, klev, ntrac
   use tracers_info_mod, only : iaindt, ico2
   use chem_params_mod,  only : nwflx
   use phys_consts,      only : daylnt
@@ -115,6 +115,8 @@
   real, dimension(ilg) :: wdscrox !< Variable description\f$[units]\f$
   real, dimension(ilg) :: wdsorox !< Variable description\f$[units]\f$
   real, dimension(ilg) :: wdssrox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: wcpbrox !< Lead (210-Pb) wet removal due to deep convection \f$[Kg/{m2-sec}]\f$
+  real, dimension(ilg) :: wcrnrox !< Radon wet removal due to deep convection \f$[Kg/{m2-sec}]\f$
   !
   ! Local arrays for extra convection diagnostic fields
   real,   dimension(ilg,ilev)       :: smcrox
@@ -212,7 +214,7 @@
               sso3rox, sshprox, sdo3rox, sdhprox, phsrox, phdrox,     &
               depbrol, bcdrox, tcdrox,                                &
               pa%clcvrow, pa%qfxrow, pa%tfxrow,                       &
-              wdd4rox, wdd6rox, wds4rox, wds6rox,                     & 
+              wcpbrox, wcrnrox, wdd4rox, wdd6rox, wds4rox, wds6rox,   &
               wdddrox, wddarox, wddcrox, wddbrox, wddorox, wddsrox,   &
               wdsdrox, wdsarox, wdscrox, wdsbrox, wdsorox, wdssrox,   &
               pa%cbmfrol, cqfxrox, chfxrox,                           &
@@ -220,7 +222,7 @@
               smcrox, dmcurox, dmcdrox, cinhrox, caperox, bcsrox,     &
               tcsrox, cscbrox, cdcbrox, dmcrox, pa%rseedrow,          &
               tprow, tcrow, qprow, qcrow, xprow, xcrow,               &
-              ilev, ilev-1, ilg, il1, il2, delt, dtadv, jlat, kount,  &
+              ilev, klev, ilg, il1, il2, delt, dtadv, jlat, kount,  &
               phys_diag%xtrachem, phys_diag%xtraconv, ifizcon,        &
               ntrac, lstag, phys_options%pla,                         &
               phys_options%scheme_deep_conv, pa%rscalrow,             &
@@ -276,11 +278,11 @@
      pa%bcsrow(il1:il2)  = pa%bcsrow(il1:il2)  + bcsrox(il1:il2)  * saverad
      pa%tcsrow(il1:il2)  = pa%tcsrow(il1:il2)  + tcsrox(il1:il2)  * saverad
 
-     pa%dmcrol (il1:il2, :) = dmcrox (il1:il2, :)
-     pa%smcrow (il1:il2, :) = pa%smcrow (il1:il2, :) + smcrox (il1:il2, :) * saverad
-     pa%dmcurow(il1:il2, :) = pa%dmcurow(il1:il2, :) + dmcurox(il1:il2, :) * saverad
-     pa%dmcdrow(il1:il2, :) = pa%dmcdrow(il1:il2, :) + dmcdrox(il1:il2, :) * saverad
-     pa%dmcrow (il1:il2, :) = pa%dmcrow (il1:il2, :) + dmcrox (il1:il2, :) * saverad
+     pa%dmcrol (il1:il2, 1:ilev) = dmcrox (il1:il2, 1:ilev)
+     pa%smcrow (il1:il2, 1:ilev) = pa%smcrow (il1:il2, 1:ilev) + smcrox (il1:il2, 1:ilev) * saverad
+     pa%dmcurow(il1:il2, 1:ilev) = pa%dmcurow(il1:il2, 1:ilev) + dmcurox(il1:il2, 1:ilev) * saverad
+     pa%dmcdrow(il1:il2, 1:ilev) = pa%dmcdrow(il1:il2, 1:ilev) + dmcdrox(il1:il2, 1:ilev) * saverad
+     pa%dmcrow (il1:il2, 1:ilev) = pa%dmcrow (il1:il2, 1:ilev) + dmcrox (il1:il2, 1:ilev) * saverad
      pa%caperow(il1:il2) = pa%caperow(il1:il2) + caperox(il1:il2) * saverad
      pa%cinhrow(il1:il2) = pa%cinhrow(il1:il2) + cinhrox(il1:il2) * saverad
   end if
@@ -303,8 +305,13 @@
      pa%capexrow(il1:il2) = pa%capexrow(il1:il2) + capexrox(il1:il2) * saverad
      if (phys_options%gas_chem) then
         pa%elnirow(il1:il2) = pa%elnirow(il1:il2) + elnirox(il1:il2) * saverad
-        pa%emlnrow(il1:il2,:) = pa%emlnrow(il1:il2,:) + emlnrox(il1:il2,:) * saverad
+        pa%emlnrow(il1:il2,1:ilev) = pa%emlnrow(il1:il2,1:ilev) + emlnrox(il1:il2,1:ilev) * saverad
      end if
+  end if
+
+  if (phys_options%enable_radon_lead) then
+     pa%wcpbrow(il1:il2) = pa%wcpbrow(il1:il2) + wcpbrox(il1:il2) * saverad
+     pa%wcrnrow(il1:il2) = pa%wcrnrow(il1:il2) + wcrnrox(il1:il2) * saverad
   end if
 
   if (phys_options%pla .and. phys_options%pam) then

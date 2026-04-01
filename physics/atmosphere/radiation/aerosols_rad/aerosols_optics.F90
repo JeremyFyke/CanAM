@@ -10,8 +10,8 @@
  public :: aerosols_optics
 
  contains
- subroutine aerosols_optics(aerin, exta055, exta, exoma, exomga, fa, absa,  &
-                     rh, dp, dz, switch_pla, isvaod, idimr, il1, il2, ilg, lay, &
+ subroutine aerosols_optics(aerin, exta, exoma, exomga, fa, absa, rh, dp, dz,  &
+                     switch_pla, isvaod, idimr, il1, il2, ilg, lay, &
                      exb2, exb3, exbt, odb2, odb3, odbt, ofb2, ofb3, ofbt, abb2, abb3, abbt, &
                      exs1, exs2, exs3, exs4, exs5, exst, ods1, ods2, ods3, ods4, ods5, odst, &
                      ofs1, ofs2, ofs3, ofs4, ofs5, ofst, abs1, abs2, abs3, abs4, abs5, abst, &
@@ -33,7 +33,6 @@
   real, intent(in), dimension(ilg,lay)       :: rh    !< Relative humidity \f$[\%]\f$
   real, intent(in), dimension(ilg,lay)       :: dp    !< Air mass path for a model layer (Pressure thickness/grav) \f$[m]\f$
   real, intent(in), dimension(ilg,lay)       :: dz    !< Layer thickness for thermodynamic layers \f$[m]\f$
-  real, intent(out), dimension(ilg,lay)      :: exta055!< Aerosol extinction optical thickness \f$[1]\f$
   real, intent(out), dimension(ilg,lay,nbs)  :: exta   !< Aerosol shortwave extinction optical depth
   real, intent(out), dimension(ilg,lay,nbs)  :: exoma  !< Aerosol optical depth times SSA
   real, intent(out), dimension(ilg,lay,nbs)  :: exomga !< Aerosol optical depth times asymmetry factor
@@ -77,12 +76,12 @@
   real, intent(out), dimension(ilg), optional :: abs4 !<
   real, intent(out), dimension(ilg), optional :: abs5 !<
   real, intent(out), dimension(ilg), optional :: abst !<
-  ! 
+  !
   real, intent(out), dimension(ilg,lay), optional :: ecae  !< diagnostic aerosol extinction at 550nm - all aerosols
   real, intent(out), dimension(ilg,lay), optional :: ecdu  !< diagnostic aerosol extinction at 550nm - dust
   real, intent(out), dimension(ilg,lay), optional :: ecss  !< diagnostic aerosol extinction at 550nm - sea salt
-  real, dimension(ilg,lay) :: ecbos !< diagnostic aerosol extinction at 550nm - bc,oc,so2 - internal work array
   !
+
   real :: am3loads
   real :: dsloads
   real :: fr3
@@ -94,6 +93,8 @@
   integer :: j
   integer :: k
 
+  real  , dimension(ilg,lay) :: exta055!< Aerosol extinction optical thickness \f$[1]\f$
+  real  , dimension(ilg,lay) :: ecbos !< diagnostic aerosol extinction at 550nm - bc,oc,so2 - internal work array
   real  , dimension(ilg,lay) :: am3load
   real  , dimension(ilg,lay) :: ream3
   real  , dimension(ilg,lay) :: veam3
@@ -270,6 +271,14 @@
            ecss(i,k) = 0.0
         end do
      end do
+     do k = 1, lay
+        do i = il1, il2
+           ecbos(i,k) = 0.0
+           ecae(i,k) = 0.0
+           ecdu(i,k) = 0.0
+           ecss(i,k) = 0.0
+        end do
+     end do
   end if
   !
   if (.not. switch_pla) then ! bulk aerosol optics
@@ -389,7 +398,8 @@
               exs2(i) =  exs2(i) + extb055(i,k) / lay
               ofs2(i) =  ofs2(i) + odf055(i,k) * 10000.0 * ssload1(i,k) * dp(i,k)
               abs2(i) =  abs2(i) + abs055(i,k) * dp(i,k)
-              ecss(i,k) = 10000.0 * extb055(i,k) * (ssload1(i,k) + ssload2(i,k)) * dp(i,k) / dz(i,k)
+              ecss(i,k) = 10000.0 * extb055(i,k) * &
+                        (ssload1(i,k) + ssload2(i,k)) * dp(i,k) / dz(i,k)
            end do
         end do
      end if
@@ -407,7 +417,7 @@
 
      if (isvaod /= 0) then
         !
-        !  *  dust aod
+        ! *  dust aod
         !
         do k = 1, lay
            do i = il1,il2
@@ -426,7 +436,6 @@
         end do
         !
         ! Sum up total (all-species) aerosol optical properties
-        !
         do i = il1,il2
            odbt(i) =  odbt(i) + odb2(i) + odb3(i)
            ofbt(i) =  ofbt(i) + ofb2(i) + ofb3(i)
@@ -436,6 +445,11 @@
            do k = 1, lay
               ecae(i,k) = ecbos(i,k) + ecdu(i,k) + ecss(i,k)
           end do 
+        end do
+        do k = 1, lay
+           do i = il1,il2
+              ecae(i,k) = ecbos(i,k) + ecdu(i,k) + ecss(i,k)
+           end do
         end do
      end if
     !
@@ -448,7 +462,7 @@
     !     aods is vertical integrated aod at 0.55 um
     !     exts is vertical mass weighted mean extinction coefficient
     !     abss is absorptance = aod (1 - ssa)
-    !     ecbos, ecdu, ecss, ecae are aerosol extinction at 550nm for 
+    !     ecbos, ecdu, ecss, ecae are aerosol extinction at 550nm for
     !     bc+oc+so4, dust, sea salt, and the aerosol total respectively
     !----------------------------------------------------------------------
     !
@@ -657,7 +671,7 @@
         !
         !           * diagnostic aerosol extinction
         !
-           do k = 1, lay 
+           do k = 1, lay
              ecae(i,k) = ecbos(i,k) + ecss(i,k) + ecdu(i,k)
            end do
 

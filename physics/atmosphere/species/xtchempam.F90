@@ -3,22 +3,24 @@ subroutine xtchempam(xrow,th,qv, &
                            sfrc,ohrow,h2o2row,o3row,no3row,lsvchem, &
                            dox4row,doxdrow,noxdrow,zclf,zmratep,zfsnow, &
                            zfrain,zmlwc,zfevap,clrfr,clrfs,zfsubl,atau, &
-                           kount,ztmst,ntrac,ilg,il1,il2,ilev,lev)
+                           kount,ztmst,ntrac,ilg,il1,il2,ilev,klev, &
+                           phys_init_mode)
   use phys_consts, only : grav, rgas, rgasv
   use tracers_info_mod, only: modl_tracers, iso2, idms, ihpo, iaindt, ntracp
   implicit none
   integer, intent(in) :: il1
   integer, intent(in) :: il2
   integer, intent(in) :: ilev
+  integer, intent(in) :: klev
   integer, intent(in) :: ilg
   integer, intent(in) :: kount
-  integer, intent(in) :: lev
   integer, intent(in) :: ntrac
   logical, intent(in) :: lsvchem
+  logical, intent(in) :: phys_init_mode
   real, intent(in) :: ztmst
   !
   real, dimension(ilg,ilev,ntrac), intent(inout) :: xrow !<
-  real, dimension(ilg,ilev,ntrac), intent(inout) :: sfrc !<
+  real, dimension(ilg,klev,ntrac), intent(inout) :: sfrc !<
   !
   real, dimension(ilg,ilev), intent(in)    :: th   !<
   real, dimension(ilg,ilev), intent(in)    :: qv   !<
@@ -236,7 +238,7 @@ subroutine xtchempam(xrow,th,qv, &
   doxdrow = 0.0
   noxdrow = 0.0
   !
-  if (kount < 2) return
+  if (kount < 2 .and. phys_init_mode) return
   !
   do jk=1,ilev
     do il=il1,il2
@@ -245,7 +247,6 @@ subroutine xtchempam(xrow,th,qv, &
       !
       agthpo(il,jk) = zzh2o2(il,jk) * 1.e+06 * 32.06e-03 &
                         / (6.022045e+23 * zrho0(il,jk))
-      zdep3d(il,jk)=0.
     end do
   end do
   !
@@ -356,7 +357,6 @@ subroutine xtchempam(xrow,th,qv, &
           end if
           xcld(il,jk,jt)=zxtp1c(il,jk)
           xclr(il,jk,jt)=zxtp10(il,jk)
-          zdep3d(il,jk)=0.
         end do
       end do
       !

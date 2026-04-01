@@ -1,0 +1,43 @@
+<MODULE name="model_run">
+
+  <SUBMITS sub_name="prepare_OMIP"/>
+  <SUBMITS sub_name="prepare_COUPLER"/>
+  <SUBMITS sub_name="prepare_AGCM"/>
+
+  <TASK name="prepare_OMIP"/>
+  <TASK name="prepare_COUPLER"/>
+  <TASK name="prepare_AGCM">
+    <SUBMITS sub_name="prepare_model"/>
+  </TASK>
+
+  <TASK name="prepare_model">
+    <SUBMITS sub_name="gem"/>
+    <SUBMITS sub_name="model_restarts"/>
+    <SUBMITS sub_name="clean"/>
+    <DEPENDS_ON dep_name="./prepare_COUPLER" status="end" type="node"/>
+    <DEPENDS_ON dep_name="./prepare_OMIP" status="end" type="node"/>
+  </TASK>
+
+  <MODULE name="gem"/>
+
+  <TASK name="model_restarts">
+    <SUBMITS sub_name="cabcor"/>
+  </TASK>
+  <TASK name="cabcor">
+    <SUBMITS sub_name="rpnfstd_2_cccma"/>
+    <SUBMITS sub_name="regrid_fst2nc"/>
+    <DEPENDS_ON dep_name="./gem" status="end" type="node"/>
+  </TASK>
+
+  <TASK name="rpnfstd_2_cccma">
+  </TASK>
+  <TASK name="regrid_fst2nc">
+    <DEPENDS_ON dep_name="./gem" status="end" type="node"/>
+  </TASK>
+
+  <TASK name="clean">
+    <DEPENDS_ON dep_name="./gem" status="end" type="node"/>
+    <DEPENDS_ON dep_name="./rpnfstd_2_cccma" status="end" type="node"/>
+  </TASK>
+
+</MODULE>

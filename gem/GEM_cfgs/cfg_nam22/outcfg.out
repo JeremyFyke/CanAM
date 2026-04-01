@@ -26,7 +26,7 @@
            GTL,PBLT,TCV,PBLH,SALB,TG,WGL,WGF,
            CVEG,CDEB,CHUM,CLAI,CVGL,CVGS,CVGR,CURF,FARE]                     , grid, 1, levels, 1, steps, 2)
 
- sortie_p([DZG,PORG,LWC,IWC,HPO,H2O,CLD,TACN,RH,CLW,CIC,CVAR,OMET,ALMC,ALMX,
+ sortie_p([DZG,PORG,LWC,IWC,HPO,H2O,CLD,RH,CLW,CIC,CVAR,OMET,ALMC,ALMX,
            STMX,STMN,SRHN,SRHX,SWX,SWXU,SWXV]                                , grid, 1, levels, 1, steps, 3)
 
  sortie_p([SRH,SWA,PWAT,QTPH,QTPF,DR,FSO,FSG,FSD,FSV,FSS,FSSC,FDLC,
@@ -37,8 +37,9 @@
            FSGN,FLGN,ROF,ROFV,ROFN,ROFO,ROVG,WTRV,WTRN,WTRG,OUFS,OVFS,
            HFLV,HFLN,HFLG,ZN,PSA,FVN,DD4,DD6,DDB,DDD,DDO,DDS,DOX4,
            FVG,SKYG,SKYN,HFCG,QFVG,HMFG,RFOL,SWAL,PSLL,BEGL,BEGK,BEGO,BEGI,
-           DOXD,EAIB,ESVE,NOXD,SDHP,SDO3,SLHP,SLO3,SSHP,SSO3]               , grid, 1, levels, 1, steps, 2, accum)
- sortie_p([EAIO,EAIS,EDSL,EDSO ,ESD,ESFB,ESFO,ESFS,ESTB,ESTO,ESTS,ESVC,
+           DOXD,ESVE,NOXD,SDHP,SDO3,SLHP,SLO3,SSHP,SSO3]                   , grid, 1, levels, 1, steps, 2, accum)
+
+ sortie_p([EDSL,EDSO ,ESD,ESFB,ESFO,ESFS,ESVC,EAB4,EABB,EABO,
            WDD4,WDD6,WDDB,WDDD,WDDO,WDDS,WDL4,WDL6,WDLB,WDLD,WDLO,WDLS,
            WDS4,WDS6,WDSB,WDSD,WDSO,WDSS,
            FSR,FSRC,OLR,OLRC,FSAM,FLAM,FSAN,FLAN,
@@ -50,5 +51,5 @@
 
  sortie_p([DMC,DMCD,DMCU,SMC]                                                , grid, 1, levels, 1, steps, 3, accum)
 
- sortie_p([PWM,QHM,QFM,QTM]                                                  , grid, 1, levels, 1, steps, 7, accum)
+ sortie_p([PWM]                                     , grid, 1, levels, 1, steps, 7, accum)
 

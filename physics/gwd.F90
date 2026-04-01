@@ -18,7 +18,7 @@
   use agcm_types_mod, only: phys_arrays_type
   use agcm_types_mod, only: phys_options
   use agcm_types_mod, only: phys_diag
-  use psizes_19,      only: ilev
+  use psizes_19,      only: ilev, klev
   use times_mod,      only: delt
   use phys_consts,    only: grav, cpres, rgas, rgocp, pi
   use phys_parm_defs, only: pp_mam_damp_gw_time
@@ -107,7 +107,7 @@
 !   * Set flag to put strong overhead absorber on in first two weeks
 !   * of MAM run with initsp=on.
 !
-    if (kount * delt < pp_mam_damp_gw_time) then
+    if ((kount * delt < pp_mam_damp_gw_time) .and. phys_options%phys_init_mode) then
       idamp = 1
     else
       idamp = 0
@@ -156,7 +156,7 @@
 !
        eplaunch = 3.e-04*1.4142
        call gwdsat3(urow, vrow, tsg, tsgb, sgj, sgbj, pressg, radj,    &
-                    rgas, rgocp, ilev, il1, il2, ilg, phys_options%ilaun, eplaunch, &
+                    rgas, rgocp, ilev, klev, il1, il2, ilg, phys_options%ilaun, eplaunch, &
                     pa%ftnerow, pa%ftnwrow, pa%ftnyrow, &
                     pa%tdnxrow, pa%tdnyrow, pa%rhogrow, &
                     nadim, ncdim, unotnd, vnotnd, rcdt, grav, pi)
@@ -190,8 +190,8 @@
                kount, idamp, sgj, sgbj, dsgj, pressg,                  &
                utendgw, vtendgw, utenddw, vtenddw, utendlb, vtendlb,   &
                pa%ftoxrow, pa%ftoyrow, pa%tdoxrow, pa%tdoyrow,         &
-               rgas,  rgocp,  dtadv,   ilev,    il1,    il2,   ilg,    &
-               phys_options%switch_gwd_sponge, phys_options%envelop, ifizgwd, ugrow, vgrow,    &
+               rgas,  rgocp,  dtadv,  ilev,  klev,  il1,  il2,  ilg,   &
+               phys_options%switch_gwd_sponge, phys_options%envelop, ifizgwd, ugrow, vgrow, &
                usrow, vsrow, ufrow, vfrow, unotnd, vnotnd, phys_options%mam)
   !
   if (phys_diag%uprhsc) then

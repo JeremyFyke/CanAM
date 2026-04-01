@@ -41,7 +41,7 @@ subroutine int_vert_strat_aerosol_eth(sw_ext_sa_gcm, & ! output
   !     * grid (pressures) onto the current gcm vertical levels and
   !     * generate some diagnostic output.
   !
-  !     method:
+  !     method (CMIP6):
   !
   !     interpolate data from input vertical grid onto gcm vertical grid.
   !     the stratospheric aerosol dataset extends rather low down into the atmosphere,
@@ -53,6 +53,13 @@ subroutine int_vert_strat_aerosol_eth(sw_ext_sa_gcm, & ! output
   !
   !     note that the gcm pressure goes from top to bottom while ethz pressures
   !     go from bottom to top.
+
+  !
+  !     method (CMIP7):
+  !
+  !     similar to CMIP6 but the recommendation is to use the dataset without checking
+  !     against the local tropopause since the data provided has already been masked
+  !     out below the tropopause.                                      
 
   implicit none
 
@@ -82,7 +89,7 @@ subroutine int_vert_strat_aerosol_eth(sw_ext_sa_gcm, & ! output
   real, intent(in) , dimension(ilg,nlev_sa) :: w110_ext_sa_in !< (1/km)\f$[units]\f$
   real, intent(in) , dimension(ilg,nlev_sa) :: pres_sa_in !< (Pa)\f$[units]\f$
   real, intent(in) , dimension(ilg) :: trop_pres !< (hPa)\f$[units]\f$
-  real, intent(in) , dimension(ilg,nlev_gcm) :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
+  real, intent(in) , dimension(ilg,nlay_gcm+1) :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
   real, intent(in) , dimension(ilg,nlay_gcm) :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
   real, intent(in) , dimension(ilg) :: pres_sfc !< (hPa)\f$[units]\f$
   real, intent(in) , dimension(ilg,nlay_gcm) :: dz   !< Layer thickness for thermodynamic layers \f$[m]\f$
@@ -94,8 +101,8 @@ subroutine int_vert_strat_aerosol_eth(sw_ext_sa_gcm, & ! output
   real, intent(out) , dimension(ilg,nlay_gcm,nbl) :: lw_abs_sa_gcm !< (1/km)\f$[units]\f$
   real, intent(out) , dimension(ilg) :: w055_vtau_sa_gcm !< (unitless)\f$[units]\f$
   real, intent(out) , dimension(ilg) :: w110_vtau_sa_gcm !< (unitless)\f$[units]\f$
-  real, intent(out) , dimension(ilg,nlay_gcm) :: w055_ext_sa_gcm !< (unitless)\f$[units]\f$
-  real, intent(out) , dimension(ilg,nlay_gcm) :: w110_ext_sa_gcm !< (unitless)\f$[units]\f$
+  real, intent(out) , dimension(ilg,nlev_gcm) :: w055_ext_sa_gcm !< (unitless)\f$[units]\f$
+  real, intent(out) , dimension(ilg,nlev_gcm) :: w110_ext_sa_gcm !< (unitless)\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -119,6 +126,7 @@ subroutine int_vert_strat_aerosol_eth(sw_ext_sa_gcm, & ! output
   integer :: ib
   integer :: ip
   integer :: nlev_sa_m1
+  integer :: trop_max_nlay
 
   real :: pres_lev1
   real :: pres_lev2
@@ -130,7 +138,6 @@ subroutine int_vert_strat_aerosol_eth(sw_ext_sa_gcm, & ! output
   integer, dimension(ilg) :: lay_ind_trop
   integer, dimension(2) :: lp
 
-  real, dimension(ilg,nlay_gcm) :: pres_lay
   real, dimension(2) :: w
   real, dimension(nbs) :: sw_ext
   real, dimension(nbs) :: sw_ssa
@@ -153,31 +160,22 @@ subroutine int_vert_strat_aerosol_eth(sw_ext_sa_gcm, & ! output
   w110_ext_sa_gcm(:,:) = r_zero
 
   !
-  ! compute the pressure of the gcm layers.
-  !
-
-  do ilay_gcm = 1, nlay_gcm
-    do il = il1, il2
-      pres_lay(il,ilay_gcm) = pres_sfc(il) * shj(il,ilay_gcm)
-    end do ! il
-  end do ! ilay_gcm
-
-  !
   ! find the local model layer that contains the tropopause.
   !
-
-  do ilay_gcm = 1, nlay_gcm
-    do il = il1, il2
+  do il = il1, il2
+   lay_ind_trop(il) = 1
+   nlay_loop1: do ilay_gcm = 1, nlay_gcm
       pres_lev1 = pres_sfc(il) * shtj(il,ilay_gcm)
       pres_lev2 = pres_sfc(il) * shtj(il,ilay_gcm + 1)
 
       if (trop_pres(il) > pres_lev1 .and. &
           trop_pres(il) <= pres_lev2) then ! tropopause is somewhere in this layer
         lay_ind_trop(il) = ilay_gcm
+        exit nlay_loop1
       end if
 
-    end do ! il
-  end do ! ilay_gcm
+    end do nlay_loop1 ! ilay_gcm
+  end do ! il
 
   !
   ! loop over the model levels and interpolate the stratospheric aerosols
@@ -185,10 +183,13 @@ subroutine int_vert_strat_aerosol_eth(sw_ext_sa_gcm, & ! output
   ! that are above the tropopause.
   !
 
-  do ilay_gcm = 1, nlay_gcm
+  trop_max_nlay = maxval(lay_ind_trop)
+  do ilay_gcm = 1, trop_max_nlay
     do il = il1, il2
       if (ilay_gcm < lay_ind_trop(il)) then
-        pres_lev1 =  pres_lay(il,ilay_gcm)
+        !
+        ! compute the pressure of the gcm layers.
+        pres_lev1 =  pres_sfc(il) * shj(il,ilay_gcm)
 
         sw_ext(:) = r_zero
         sw_ssa(:) = r_zero
@@ -247,23 +248,11 @@ subroutine int_vert_strat_aerosol_eth(sw_ext_sa_gcm, & ! output
           sw_ext_sa_gcm(il,ilay_gcm,:) = r_zero
         end if
 
-        if (sum(lw_abs) > r_zero) then
-          lw_abs_sa_gcm(il,ilay_gcm,:) = lw_abs(:)/sum_wgt
-        else
-          lw_abs_sa_gcm(il,ilay_gcm,:) = r_zero
-        end if
+        lw_abs_sa_gcm(il,ilay_gcm,:) = lw_abs(:)/sum_wgt
 
-        if (w055_ext > r_zero) then
-          w055_ext_sa_gcm(il,ilay_gcm) = w055_ext/sum_wgt
-        else
-          w055_ext_sa_gcm(il,ilay_gcm) = r_zero
-        end if
+        w055_ext_sa_gcm(il,ilay_gcm) = w055_ext/sum_wgt
 
-        if (w110_ext > r_zero) then
-          w110_ext_sa_gcm(il,ilay_gcm) = w110_ext/sum_wgt
-        else
-          w110_ext_sa_gcm(il,ilay_gcm) = r_zero
-        end if
+        w110_ext_sa_gcm(il,ilay_gcm) = w110_ext/sum_wgt
 
         !
         ! diagnose the vertically integerate optical thickness above the local
@@ -272,19 +261,18 @@ subroutine int_vert_strat_aerosol_eth(sw_ext_sa_gcm, & ! output
         dz_loc = dz(il,ilay_gcm) * m2km ! layer thickness in km
 
         w055_vtau_sa_gcm(il) = w055_vtau_sa_gcm(il) &
-                               + (w055_ext/sum_wgt) * dz_loc
+                               + w055_ext_sa_gcm(il,ilay_gcm) * dz_loc
 
         w110_vtau_sa_gcm(il) = w110_vtau_sa_gcm(il) &
-                               + (w110_ext/sum_wgt) * dz_loc
+                               + w110_ext_sa_gcm(il,ilay_gcm) * dz_loc
 
       end if ! trop
     end do ! il
   end do ! ilay_gcm
 
-
   return
 
-end
+end subroutine int_vert_strat_aerosol_eth
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

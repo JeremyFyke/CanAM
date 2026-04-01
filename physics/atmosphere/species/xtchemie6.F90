@@ -3,13 +3,13 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
-                     ohrow,h2o2row,o3row,no3row,hno3row,nh3row,nh4row, &
-                     wdld,wdla,wdlc,wdlb,wdlo,wdls,slo3row,slhprow,phlrow, &
-                     wdl4,wdl6,dox4row,doxdrow,noxdrow,depb,lsvchem, &
-                     zclf,zmratep,zfsnow,zfrain,zmlwc,zfevap, &
-                     clrfr,clrfs,zfsubl,kount,ztmst, &
-                     ntrac,ilg,il1,il2,ilev,lev, &
+subroutine xtchemie6(xrow, th, qv, dshj, shj, cszrow, zdayl, pressg, sfrc,  &
+                     ohrow, h2o2row, o3row, no3row, hno3row, nh3row, nh4row,       &
+                     wdld, wdla, wdlc, wdlb, wdlo, wdls, slo3row, slhprow, phlrow, &
+                     wdl4, wdl6, wdpb, dox4row, doxdrow, noxdrow, depb, lsvchem,   &
+                     zclf, zmratep, zfsnow, zfrain, zmlwc, zfevap,    &
+                     clrfr, clrfs, zfsubl, kount, ztmst,              &
+                     ntrac, ilg, il1, il2, ilev, klev, phys_init_mode, &
   ! Additional optional variable required by gas-phase chemistry
                      wflxrow, switch_gas_chem)
   !
@@ -31,26 +31,26 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   !
   use chem_params_mod,   only: jpwetr, nwflx, irnpos, chnrya, chnryb
   use wetdep4gasphs_mod, only: wetdep4gasphs
-  use tracers_info_mod,  only: modl_tracers, iso2, iso4, idms, ihpo, &
+  use tracers_info_mod,  only: modl_tracers, iso2, iso4, idms, ihpo, itpb, &
                                issa, issc, idua, iduc, ibco, ibcy, ioco, iocy
   use phys_consts, only : grav, rgas, rgasv, eps1, mma_kg
   implicit none
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: klev  !< Number of vertical levels (in the Physics driver) \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
-  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   logical, intent(in) :: lsvchem  !< Switch to save extra chemistry diagnostics \f$[unitless]\f$
   logical, intent(in) :: switch_gas_chem !< Switch for gas-phase chemistry \f$[unitless]\f$
+  logical, intent(in) :: phys_init_mode  !< True for a Physics initialization run \f$[unitless]\f$
   real, intent(in) :: ztmst
   real, intent(inout), dimension(ilg,ilev,ntrac) :: xrow !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev,ntrac) :: sfrc !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,klev,ntrac) :: sfrc !< Variable description\f$[units]\f$
   !
   real, intent(in), dimension(ilg,ilev) :: th !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: qv !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: dqldt !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev) :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
   !
@@ -82,6 +82,7 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   real, intent(out), dimension(ilg) :: wdlb !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: wdlo !< Variable description\f$[units]\f$
   real, intent(out), dimension(ilg) :: wdls !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: wdpb !< Lead (210-Pb) wet removal due to stratiform clouds f$[Kg/{m2-sec}]\f$
   real, intent(inout), dimension(ilg) :: depb !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: zclf !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: zmratep !< Variable description\f$[units]\f$
@@ -175,6 +176,7 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   real  ,  dimension(ilg,ilev)  :: zxtp10
   real  ,  dimension(ilg,ilev)  :: zxtp1c
   real  ,  dimension(ilg,ilev)  :: zhenry
+  real  ,  dimension(ilg,ilev)  :: zhenry_so2
   real  ,  dimension(ilg,ilev)  :: zso4
   real  ,  dimension(ilg,ilev)  :: zrkh2o2
   real  ,  dimension(ilg,ilev)  :: zzoh
@@ -228,6 +230,7 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
      wdlc = 0.0
      wdlo = 0.0
      wdls = 0.0
+     wdpb = 0.0
      dox4row = 0.0
      doxdrow = 0.0
      noxdrow = 0.0
@@ -238,7 +241,7 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
 
   if (switch_gas_chem) wflxrow = 0.0
   !
-  if (kount < 2) return
+  if (kount < 2 .and. phys_init_mode) return
   !
   !    constants
   !
@@ -313,11 +316,10 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
       agthpo(il,jk) = zzh2o2(il,jk) * 1.e+06 * 32.06e-03 &
                       / (6.022045e+23 * zrho0(il,jk))
       !
-      if (kount == 2) xrow(il,jk,ihpo) = agthpo(il,jk)
+      if (kount == 2 .and. phys_init_mode) xrow(il,jk,ihpo) = agthpo(il,jk)
       xrow(il,jk,ihpo) = xrow(il,jk,ihpo) - min (ztmst/ytau, one) &
                          * (xrow(il,jk,ihpo) - agthpo(il,jk) )
       !
-      zdep3d(il,jk) = 0.
     end do
   end do ! loop 120
   !
@@ -341,17 +343,25 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   !
   !   calculates processes which are different inside and outside of clouds
   !
-  jt = iso4
-  do jk = 1,ilev
-    do il = il1,il2
-      xclr(il,jk,jt) = max(xrow(il,jk,jt), zero) / &
-                          (zclf(il,jk) * (sfrc(il,jk,jt) - 1.) + 1.)
-      zso4(il,jk) = sfrc(il,jk,jt) * xclr(il,jk,jt)
-      xcld(il,jk,jt) = zso4(il,jk)
-      zso4(il,jk) = max(zero,zso4(il,jk))
-    end do ! loop 302
-  end do ! loop 304
+  do jt = 1,ntrac
+     if (modl_tracers(jt)%wet /= 0) then
+
+        do jk = 1,ilev
+           do il = il1,il2
+              if (zclf(il,jk) > 0.99) then
+                 xclr(il,jk,jt) = 0.0
+                 xcld(il,jk,jt) = max(xrow(il,jk,jt), zero)
+              else
+                 xclr(il,jk,jt) = max(xrow(il,jk,jt), zero) / &
+                                      (zclf(il,jk) * (sfrc(il,jk,jt) - 1.) + 1.)
+                 xcld(il,jk,jt) = sfrc(il,jk,jt) * xclr(il,jk,jt)
+              end if
+           end do ! loop 330
+        end do ! loop 331
+     end if
+  end do
   !
+  zso4(il1:il2,1:ilev) = max(zero, xcld(il1:il2,1:ilev,iso4))
   !
   !   calculate the reaction-rates for so2-h2o2
   do jk = 1,ilev
@@ -377,23 +387,14 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
       else
         zrkh2o2(il,jk) = 0.
       end if
+
+      zhenry_so2(il,jk) = 0.
+      zxtp10(il,jk) = xclr(il,jk,iso2)
+      zxtp1c(il,jk) = xcld(il,jk,iso2)
     end do ! loop 306
   end do ! loop 308
   !
   !     * heterogenous chemistry.
-  !
-  jt = iso2
-  !
-  !     * initialize.
-  !
-  do jk = 1,ilev
-    do il = il1,il2
-      zxtp10(il,jk) = xrow(il,jk,jt) / (zclf(il,jk) * (sfrc(il,jk,jt) - 1.) + 1.)
-      zxtp1c(il,jk) = sfrc(il,jk,jt) * zxtp10(il,jk)
-      xcld(il,jk,jt) = zxtp1c(il,jk)
-      xclr(il,jk,jt) = zxtp10(il,jk)
-    end do
-  end do
   !
   do il = il1,il2
     ilwcp(il) = 0
@@ -419,73 +420,45 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   if (any(ilwcp == 1)) then
      call oxistr3(il1,     il2,     ilev,    ilg,     ntrac,   kchem,  &
                   nh3row,  nh4row,  hno3row, zzo3,    xrow,    zmlwc,  &
-                  zclf,    th,      roarow,  kcalc,   ilwcp,   dqldt,  &
+                  zclf,    th,      roarow,  kcalc,   ilwcp,           &
                   ztmst,   zxtp1c,  zso4,    slo3row, slhprow, phlrow, &
-                  lev,     lsvchem, zmtof,   zhenry)
+                  lsvchem, zmtof,   zhenry_so2)
+
+     xcld(il1:il2, 1:ilev, iso4) = zso4(il1:il2, 1:ilev)
+     xcld(il1:il2, 1:ilev, iso2) = zxtp1c(il1:il2, 1:ilev)
   end if
   !
   !    calculate the wet deposition
   !
-  !     * so2 wet deposition.
-  !
-  jt = iso2
-  call wetdep4(ilg,il1,il2,ilev, zxtp10, &
-               zxtp1c,zmtof,zrho0,zmratep,zmlwc, &
-               zfsnow,zfrain,zdep3d,zclf,clrfr,zhenry, &
-               clrfs,zfevap,zfsubl,pdclr,pdcld,jt,iso4)
-  !
-  !     * calculate new tendencies.
-  !
-  do jk = 1,ilev
-    do il = il1,il2
-      wetdeptrac(il,jk,jt) = zdep3d(il,jk)
-      zxtp1(il) = (1. - zclf(il,jk)) * zxtp10(il,jk) + &
-                  zclf(il,jk) * zxtp1c(il,jk)
-      zxtp1(il) = zxtp1(il) - zdep3d(il,jk)
-      zxte(il,jk,jt) = (zxtp1(il) - xrow(il,jk,jt)) * pqtmst
-      xcld(il,jk,jt) = zxtp1c(il,jk) - pdcld(il,jk)
-      xclr(il,jk,jt) = zxtp10(il,jk) - pdclr(il,jk)
-    end do ! loop 324
-  end do ! loop 325
-  !
   do jt = 1,ntrac
-    if (modl_tracers(jt)%wet /= 0 .and. jt /= iso2) then
+     if (modl_tracers(jt)%wet /= 0) then
 
-      if (jt == iso4) then
         do jk = 1,ilev
-          do il = il1,il2
-            zxtp1c(il,jk) = zso4(il,jk)
-            zxtp10(il,jk) = xrow(il,jk,jt) / (zclf(il,jk) * (sfrc(il,jk,jt) - 1.) + 1.)
-            xcld(il,jk,jt) = zso4(il,jk)
-            xclr(il,jk,jt) = zxtp10(il,jk)
-            zdep3d(il,jk) = 0.
-          end do ! loop 330
+           do il = il1,il2
+             zxtp1c(il,jk) = xcld(il,jk,jt)
+             zxtp10(il,jk) = xclr(il,jk,jt)
+           end do ! loop 330
         end do ! loop 331
-      else
-        do jk = 1,ilev
-          do il = il1,il2
-            zxtp10(il,jk) = xrow(il,jk,jt) / (zclf(il,jk) * (sfrc(il,jk,jt) - 1.) + 1.)
-            zxtp1c(il,jk) = sfrc(il,jk,jt) * zxtp10(il,jk)
-            xcld(il,jk,jt) = zxtp1c(il,jk)
-            xclr(il,jk,jt) = zxtp10(il,jk)
-            zdep3d(il,jk) = 0.
-          end do ! loop 332
-        end do ! loop 333
-      end if
       !
-      if (modl_tracers(jt)%wet == 1) then
-        do jk = 1,ilev
-          do il = il1,il2
-            zhenry(il,jk) = asrso4
-          end do
-        end do ! loop 334
-      else
-        do jk = 1,ilev
-          do il = il1,il2
-            zhenry(il,jk) = asrphob
-          end do
-        end do ! loop 335
-      end if
+       if (jt == iso2) then
+          do jk = 1,ilev
+             do il = il1,il2
+                zhenry(il,jk) = zhenry_so2(il,jk)
+             end do
+          end do ! loop 334
+       else if (modl_tracers(jt)%wet == 1) then
+          do jk = 1,ilev
+             do il = il1,il2
+                zhenry(il,jk) = asrso4
+             end do
+          end do ! loop 334
+       else
+          do jk = 1,ilev
+             do il = il1,il2
+                zhenry(il,jk) = asrphob
+             end do
+          end do ! loop 335
+       end if
       !
       call wetdep4(ilg,il1,il2,ilev, zxtp10, &
                    zxtp1c,zmtof,zrho0,zmratep,zmlwc, &
@@ -506,7 +479,7 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
       end do ! loop 336
       !
     else
-      wetdeptrac(:, :, jt) = 0.0
+      wetdeptrac(il1:il2, 1:ilev, jt) = 0.0
     end if
   end do ! loop 354
   !   end of tracer loop
@@ -528,10 +501,8 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
            zxtp1c(il,jk) = sfrc(il,jk,jt) * zxtp10(il,jk)
         enddo
       enddo
-      xcld(:,:,jt) = zxtp1c(:,:)
-      xclr(:,:,jt) = zxtp10(:,:)
-     ! zdep3d(:,:)  = 0.0
-      zdep3d = 0.0
+      xcld(il1:il2, 1:ilev, jt) = zxtp1c(il1:il2, 1:ilev)
+      xclr(il1:il2, 1:ilev, jt) = zxtp10(il1:il2, 1:ilev)
 
       ! Calculate the fraction of gas-phase species in cloud water
       !
@@ -804,6 +775,13 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
         wdls(il) = wdls(il) + atmp3d(il,jk,issa) + atmp3d(il,jk,issc)
       end do  ! end do il = il1, il2
     end do  ! end do jk = 1, ilev
+    if (itpb > 0) then
+       do jk = 1, ilev
+         do il = il1, il2
+           wdpb(il) = wdpb(il) + atmp3d(il,jk,itpb)
+         end do
+       end do
+    end if
   end if  ! end if (lsvchem)
   !
   !  Update xrow
@@ -836,7 +814,7 @@ subroutine xtchemie6(xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
           end do  ! end do il = il1, il2
        end do  ! end do jk = 1, ilev
     else
-      sfrc(:, :, jt) = 1.0
+      sfrc(il1:il2, 1:ilev, jt) = 1.0
     end if
   end do  ! end do jt = 1, ntrac
 

@@ -1,0 +1,22 @@
+NAME       : gem
+VERSION    : 5.2.9-u3
+MACH_VERSION : 3.2.1
+BUILD      : RelWithDebInfo
+DESCRIPTION: ECCC-MRD Global Environmental Multi-scale model - GEM
+SUMMARY    : The Global Environmental Multiscale (GEM) model is a numerical weather prediction model developed by the Meteorological Research Division of Environment and Climate Change Canada.
+MAINTAINER : Chantal Pic - Chantal.Pic@ec.gc.ca
+URL        : https://gitlab.science.gc.ca/MIG/gem
+
+# Components
+modelutils = 1.7.5-u3
+cccmaphy = 6.0.0-beta4
+gemdyn = 5.2.6-u3
+
+# Dependencies 
+#    =,<,<=,>,>= : Version rules
+#    ~           : Optional
+rmn  = 20.0.16
+tdpack = 1.6.4.1
+vgrid = 6.9.11.1
+rpncomm = 4.6.13
+fst-tools = 20.0.13

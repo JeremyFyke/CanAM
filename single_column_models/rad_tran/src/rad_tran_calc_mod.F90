@@ -120,7 +120,6 @@ contains
     real, dimension(ilg_loc) :: cszrowl
     real, dimension(ilg_loc) :: vtaurowl
     real, dimension(ilg_loc) :: troprowl
-    real, dimension(ilg_loc) :: emisrowl
     real, dimension(ilg_loc) :: cldtroll
 
     ! Real arrays of rank 3 used for raddriv call
@@ -135,7 +134,6 @@ contains
     ! These are dimensioned (ilgz,ilev,nbl)
     real, dimension(ilg_loc,cfg%ilev,nbl) :: lw_abs_sal
 
-    real, dimension(ilg_loc,cfg%ilev)     :: exta055!< Aerosol extinction optical thickness \f$[1]\f$
     real, dimension(ilg_loc,cfg%ilev,nbs) :: exta   !< Aerosol shortwave extinction optical depth
     real, dimension(ilg_loc,cfg%ilev,nbs) :: exoma  !< Aerosol optical depth times SSA
     real, dimension(ilg_loc,cfg%ilev,nbs) :: exomga !< Aerosol optical depth times asymmetry factor
@@ -282,7 +280,6 @@ contains
       cszrowl(ilg_loc)  = cszrow(il)
       vtaurowl(ilg_loc) = vtaurow(il)
       troprowl(ilg_loc) = troprow(il)
-      emisrowl(ilg_loc) = emisrow(il)
       cldtroll(ilg_loc) = cldtrol(il)
       ncldyl(ilg_loc)   = ncldy(il)
 
@@ -361,9 +358,8 @@ contains
      !
      ! Evaluate the aerosols optical properties for radiative transfer
       isvaodl = 0
-      call aerosols_optics(aerinl, exta055, exta, exoma, exomga, fa, absa, &
-                           rhcl, delpl, cfg%pam, isvaodl, cfg%idimr, &
-                           il1, il2, ilg_loc, cfg%ilev)
+      call aerosols_optics(aerinl, exta, exoma, exomga, fa, absa, rhcl, delpl, dzl, &
+                           cfg%pam, isvaodl, cfg%idimr, il1, il2, ilg_loc, cfg%ilev)
 
       call raddriv(hrsrowl, hrlrowl, hrscrowl, hrlcrowl,                        & ! Output
                    hrsh2orowl, hrso3rowl, hrsco2rowl, hrso2rowl, hrsch4rowl,    &
@@ -387,8 +383,7 @@ contains
                    ccldl, anul, etal, cfg%mam,                                  &
                    salbroll, csalroll, pressgl, gtrowl, oztopl, cszrowl,        &
                    solv, vstau, vsssa, vsg, vsabs,                              &
-                   exta, exoma, exomga, fa, absa,                               & ! input
-                   emisrowl, cldtroll,                                          &
+                   exta, exoma, exomga, fa, absa,  cldtroll,                    & ! input
                    rel_subl, rei_subl, clw_subl, cic_subl, ncldyl,              &
                    salbrotl, csalrotl, emisrotl, gtrotl, farerotl,              &
                    colnum_swl, colnum_lwl, colnuml, cfg%max_sam, iseedrowl,     &
@@ -409,10 +404,9 @@ contains
       lrefract     = .false. ! don't account for atmospheric refraction
       l_zero_lwsrc = .true. ! zero out thermal sources
 
-      ! Adjust the surface emissivity to be 1-albedo.  tTis is not the way we run the
+      ! Adjust the surface emissivity to be 1-albedo.  This is not the way we run the
       ! model CanAM but it is consistent with the solar calculation.
 
-      emisrowl = r_one-salbroll(1,1)
       emisrotl = r_one-salbroll(1,1)
 
       call raddriv(hrsrowl, hrlrowl, hrscrowl, hrlcrowl,                        & ! Output
@@ -434,11 +428,10 @@ contains
                    shtjl, tfrowl, shjl, delpl, dzl, unotndl, ozphsl,            & ! Input
                    qcl, co2roxl, ch4roxl, n2oroxl,                              &
                    f11roxl, f12roxl, f113roxl, f114roxl,                        &
-                   ccldl, anul, etal, cfg%mam,                                 &
+                   ccldl, anul, etal, cfg%mam,                                  &
                    salbroll, csalroll, pressgl, gtrowl, oztopl, cszrowl,        &
                    solv, vstau, vsssa, vsg, vsabs,                              &
-                   exta, exoma, exomga, fa, absa,                               & ! input
-                   emisrowl, cldtroll,                                          &
+                   exta, exoma, exomga, fa, absa, cldtroll,                     & ! input
                    rel_subl, rei_subl, clw_subl, cic_subl, ncldyl,              &
                    salbrotl, csalrotl, emisrotl, gtrotl, farerotl,              &
                    colnum_swl, colnum_lwl, colnuml, cfg%max_sam, iseedrowl,     &
@@ -460,7 +453,6 @@ contains
       l_zero_lwsrc = .false. ! Don't zero out thermal sources
 
       cszrowl(ilg_loc)    = r_zero
-      emisrowl(ilg_loc)   = emisrow(il)
       emisrotl(ilg_loc,:) = emisrot(il,:)
 
       call raddriv(hrsrowl, hrlrowl, hrscrowl, hrlcrowl,                        & ! Output
@@ -485,8 +477,7 @@ contains
                    ccldl, anul, etal, cfg%mam,                                  &
                    salbroll, csalroll, pressgl, gtrowl, oztopl, cszrowl,        &
                    solv, vstau, vsssa, vsg, vsabs,                              &
-                   exta, exoma, exomga, fa, absa,                               & ! input
-                   emisrowl, cldtroll,                                          &
+                   exta, exoma, exomga, fa, absa, cldtroll,                     & ! input
                    rel_subl, rei_subl, clw_subl, cic_subl, ncldyl,              &
                    salbrotl, csalrotl, emisrotl, gtrotl, farerotl,              &
                    colnum_swl, colnum_lwl, colnuml, cfg%max_sam, iseedrowl,     &
@@ -548,7 +539,9 @@ contains
 
     real, dimension(cfg%ilg,cfg%ilev)     :: delp   !< Air mass path for a model layer (Pressure thickness/grav) \f$[m]\f$
 
-    real, dimension(cfg%ilg,cfg%ilev)     :: exta055!< Aerosol extinction optical thickness \f$[1]\f$
+    real, dimension(cfg%ilg,cfg%ilev)     :: ecaerox !< Diagnostic total aerosol extinction at 550nm\f$[1]\f$
+    real, dimension(cfg%ilg,cfg%ilev)     :: ecdurox !< Diagnostic dust aerosol extinction at 550nm \f$[1]\f$
+    real, dimension(cfg%ilg,cfg%ilev)     :: ecssrox !< Diagnostic seasalt aerosol extinction at 550nm \f$[1]\f$
     real, dimension(cfg%ilg,cfg%ilev,nbs) :: exta   !< Aerosol shortwave extinction optical depth
     real, dimension(cfg%ilg,cfg%ilev,nbs) :: exoma  !< Aerosol optical depth times SSA
     real, dimension(cfg%ilg,cfg%ilev,nbs) :: exomga !< Aerosol optical depth times asymmetry factor
@@ -598,9 +591,9 @@ contains
     end if
     !
     ! Evaluate the aerosols optical properties for radiative transfer
-    call aerosols_optics(aerin, exta055, exta, exoma, exomga, fa, absa,        &
-                         rhc, delp, cfg%pam, cfg%isvaod, cfg%idimr,            &
-                         cfg%il1, cfg%ilg, cfg%ilg, cfg%ilev,                  &
+    call aerosols_optics(aerin, exta, exoma, exomga, fa, absa, rhc, delp, dz,  &
+                         cfg%pam, cfg%isvaod, cfg%idimr,       &
+                         cfg%il1, cfg%ilg, cfg%ilg, cfg%ilev,  &
                          exb2rol, exb3rol, exbtrol, &
                          odb2rol, odb3rol, odbtrol, &
                          ofb2rol, ofb3rol, ofbtrol, &
@@ -608,7 +601,9 @@ contains
                          exs1rol, exs2rol, exs3rol, exs4rol, exs5rol, exstrol, &
                          ods1rol, ods2rol, ods3rol, ods4rol, ods5rol, odstrol, &
                          ofs1rol, ofs2rol, ofs3rol, ofs4rol, ofs5rol, ofstrol, &
-                         abs1rol, abs2rol, abs3rol, abs4rol, abs5rol, abstrol)
+                         abs1rol, abs2rol, abs3rol, abs4rol, abs5rol, abstrol, &
+                         ecaerox, ecdurox, ecssrox)
+    ea55rol(:, :) = ecaerox(:, :)
 
     call raddriv(hrsrow, hrlrow, hrscrow, hrlcrow,                            & ! Output
                  hrsh2orow, hrso3row, hrsco2row, hrso2row, hrsch4row,         &
@@ -632,8 +627,7 @@ contains
                  ccld, anu, eta, cfg%mam,                                     &
                  salbrol, csalrol, pressg, gtrow, oztop, cszrow,              &
                  solv, vstau, vsssa, vsg, vsabs,                              &
-                 exta, exoma, exomga, fa, absa,                               & ! input
-                 emisrow, cldtrol,                                            &
+                 exta, exoma, exomga, fa, absa, cldtrol,                      & ! input
                  rel_sub, rei_sub, clw_sub, cic_sub, ncldy,                   &
                  salbrot, csalrot, emisrot, gtrot, farerot,                   &
                  colnum_sw, colnum_lw, colnum, cfg%max_sam, iseedrow,         &

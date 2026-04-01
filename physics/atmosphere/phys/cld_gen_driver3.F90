@@ -5,9 +5,9 @@
 !
 subroutine cld_gen_driver3(ncldy, clw_sub,cic_sub, & ! output
                            rlc_cf, rlc_cw, sigma_qcw, ipph, & ! input
-                           ioverlap, cld, shj, shtj, clw, cic, t, &
+                           ioverlap, cld, shj, clw, cic, t, &
                            ps, iseedrow, &
-                           il1, il2, ilg, lay, lev, nx_loc, mtop)
+                           il1, il2, ilg, lay, nx_loc, mtop)
 
   ! --------------------------------------------------------------------
   ! driver to call stochastic cloud generator
@@ -30,7 +30,6 @@ subroutine cld_gen_driver3(ncldy, clw_sub,cic_sub, & ! output
   integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: lay   !< Number of vertical layers \f$[unitless]\f$
-  integer, intent(in) :: lev   !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: nx_loc   !< Number of cloud subcolumns in an atmospheric column \f$[unitless]\f$
   integer, intent(in) :: mtop !< Variable description\f$[units]\f$
 
@@ -46,7 +45,6 @@ subroutine cld_gen_driver3(ncldy, clw_sub,cic_sub, & ! output
   real, intent(in) , dimension(ilg,lay) :: sigma_qcw !< Variable description\f$[units]\f$
   real, intent(in) , dimension(ilg,lay) :: clw !< Variable description\f$[units]\f$
   real, intent(in) , dimension(ilg,lay) :: cic !< Variable description\f$[units]\f$
-  real, intent(in) , dimension(ilg,lev) :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
 
   integer(4), intent(inout) , dimension(ilg,4) :: iseedrow ! seed for kissvec rng
 

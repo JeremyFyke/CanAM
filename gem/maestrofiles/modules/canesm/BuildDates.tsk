@@ -26,6 +26,10 @@ start_month=${start_list[1]:-1}
 
 stop_year=${stop_time%%:*}
 
+start_year=$((10#${start_year}))
+start_month=$((10#${start_month}))
+stop_year=$((10#${stop_year}))
+
 yyyymmdd=$(printf "%04d%02d" ${start_year} ${start_month})"01"
 thisyear=${start_year}
 while [ ${thisyear} -le ${stop_year} ]

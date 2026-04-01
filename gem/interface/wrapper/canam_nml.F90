@@ -41,10 +41,11 @@
 
  contains
 
-   integer function canam_nml_check(nml_S, read_status, funit)
+   integer function canam_nml_check(nml_S, read_status, funit, mynode)
       implicit none
       integer,          intent(in) :: funit  !
       integer,          intent(in) :: read_status
+      integer,          intent(in) :: mynode
       character(len=*), intent(in) :: nml_S
 
       character(len=512)  :: name_S

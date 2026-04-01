@@ -15,19 +15,19 @@
                     shj, shtj1, atau, cszchem, o3phs, hno3phs, nh3phs, nh4phs,   &
                     sgpp, depbrol, zclf, zmratep, zfsnow, zfrain, zmlwc, zfevap, &
                     clrfr, clrfs, zfsubl, ozchm, gmt, dtadv, saverad,            &
-                    kount, il1, il2, lev)
+                    kount, il1, il2)
 
   use agcm_types_mod,  only : phys_arrays_type
   use agcm_types_mod,  only : phys_options
   use agcm_types_mod,  only : phys_diag
-  use psizes_19,       only : ilg, ilev, ntrac, levozc, levox, ioxtyp
+  use psizes_19,       only : ilg, ilev, klev, ntrac, levozc, levox, ioxtyp
   use chem_params_mod, only : nwflx
   use sdet_mod,        only : cossd, sinsd
   use phys_consts,     only : pi, daylnt
+  use tracers_info_mod,  only: modl_tracers, itpb, itrn
 
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
-  integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: kount !< Current model timestep \f$[unitless]\f$
   real, intent(in) :: dtadv  !< Timestep for atmospheric model \f$[seconds]\f$
   real, intent(in) :: gmt  !< Real value of number of elapsed seconds in current day \f$[seconds]\f$
@@ -84,11 +84,16 @@
   real, dimension(ilg) :: wdlcrox !< Variable description\f$[units]\f$
   real, dimension(ilg) :: wdlorox !< Variable description\f$[units]\f$
   real, dimension(ilg) :: wdlsrox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: wdpbrox !< Lead (210-Pb) wet removal f$[Kg/{m2-sec}]\f$
   real, dimension(ilg,ilev) :: phlrox !< Variable description\f$[units]\f$
   !
   integer :: il
+  integer :: jk
   integer :: ioztyp4
   real :: cszrow
+  real :: delc
+  real :: fact
+  real :: xmmr
   !
   !     * switch to control whether mozart (iozchem=0) or randel (iozchem=1)
   !     * chemistry ozone is being used for the chemistry. until the randel
@@ -159,7 +164,8 @@
                        phys_diag%xtrachem, dox4rox, doxdrox, noxdrox,    &
                        zclf, zmratep, zfsnow, zfrain, zmlwc, zfevap,     &
                        clrfr, clrfs, zfsubl, atau, kount, dtadv,         &
-                       ntrac, ilg, il1, il2, ilev, lev)
+                       ntrac, ilg, il1, il2, ilev, klev,                 &
+                       phys_options%phys_init_mode)
      !
         if (phys_diag%xtrachem) then
            pa%dox4row(il1:il2) = pa%dox4row(il1:il2) + dox4rox(il1:il2) * saverad
@@ -169,15 +175,15 @@
      end if
   else
   !
-     call xtchemie6(xrow, throw, qrow, pa%zdetrow, dshj, shj,               &
+     call xtchemie6(xrow, throw, qrow, dshj, shj,                           &
                     pa%cszrol, zdayl, pressg, pa%sfrcrol,                   &
                     ohphs, h2o2phs, ozchm, no3phs, hno3phs, nh3phs, nh4phs, &
                     wdldrox, wdlarox, wdlcrox, wdlbrox, wdlorox, wdlsrox,   &
-                    slo3rox, slhprox, phlrox, wdl4rox, wdl6rox, dox4rox,    &
-                    doxdrox, noxdrox, depbrol, phys_diag%xtrachem,          &
+                    slo3rox, slhprox, phlrox, wdl4rox, wdl6rox, wdpbrox,    &
+                    dox4rox, doxdrox, noxdrox, depbrol, phys_diag%xtrachem, &
                     zclf, zmratep, zfsnow, zfrain, zmlwc, zfevap,           &
-                    clrfr, clrfs, zfsubl, kount, dtadv,                     &
-                    ntrac, ilg, il1, il2, ilev, lev,                        &
+                    clrfr, clrfs, zfsubl, kount, dtadv, ntrac,              &
+                    ilg, il1, il2, ilev, klev, phys_options%phys_init_mode, &
      ! The following are used by gas-phase chemistry when it is active.
                     wflxrox, phys_options%gas_chem)
      !
@@ -201,8 +207,31 @@
      if (phys_options%gas_chem) then
         pa%wflxrow(il1:il2, 1:2) = pa%wflxrow(il1:il2, 1:2) + wflxrox(il1:il2, 1:2)*saverad
      end if
+
+     if (phys_options%enable_radon_lead) then
+        pa%wdpbrow(il1:il2) = pa%wdpbrow(il1:il2) + wdpbrox(il1:il2) * saverad
+     end if
   end if
   !
+  !------ Perform Radon-222 decay to Pb-210
+  if (phys_options%enable_radon_lead) then
+     ! Rn-222 decay with a half-life of 3.8235 days giving an e-folding time
+     ! of 5.5165 days
+     fact = 1.0 - exp(-dtadv / (5.5165*86400.0))
+
+     ! ----- conversion of rn-222 mass to pb-210 mass
+     xmmr = modl_tracers(itpb)%mw / modl_tracers(itrn)%mw
+
+     do jk = 1, ilev
+        do il = il1, il2
+           delc = merge(0.0, fact * xrow(il, jk, itrn), &
+                             xrow(il, jk, itrn) < 1.0e-26)
+           xrow(il, jk, itrn) = xrow(il, jk, itrn) - delc
+           xrow(il, jk, itpb) = xrow(il, jk, itpb) + xmmr * delc
+        end do
+     end do
+  end if
+
   return
 
   end subroutine xtchem

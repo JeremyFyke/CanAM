@@ -136,6 +136,10 @@ module tracers_info_mod
 
   ! CMAM gas-phase mechanism tracers
 !   integer :: itch4 = 0
+
+  ! Radon and 210-Pb tracers
+  integer :: itpb = 0
+  integer :: itrn = 0
   !
   !  Aerosol tracers indices for PLA calculations
   integer :: iaindt = -1  ! First index for PLA/PAM tracers
@@ -158,9 +162,14 @@ module tracers_info_mod
 
   ! CO2 correction computed as the difference between CO2 burdens and
   ! cumulative surface flux.
-  real*8 :: co2_xsfxcorr = 0.0d0
+  real(kind=8) :: co2_xsfxcorr = 0.0d0
+
+  ! CO2 burden for free CO2 runs
+  real :: xsfxtc = 0.0
+  real :: xtvit0 = 0.0
 
   ! Interpolated lowlevel CO2 mmr.
+  real :: co2_mmr_lowlev
   real :: offset_co2_mmr_lowlev = 0.0
   real :: offset_co2_mmr_lowlevp = 0.0
 

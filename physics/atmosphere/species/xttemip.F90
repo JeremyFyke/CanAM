@@ -4,15 +4,15 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine xttemip(pa, xemis,                      &
-                   dbcem1, dbcem2, dbcem3, dbcem4, &
-                   docem1, docem2, docem3, docem4, &
-                   dsuem1, dsuem2, dsuem3, dsuem4, &
-                   zair, levair, levwf, zf,        &
-                   zfs, ztmst, throw, zh, fact3d,  &
+subroutine xttemip(pa, xemis, pltop,                  &
+                   dbcem1, dbcem2, dbcem3, dbcem4,    &
+                   docem1, docem2, docem3, docem4,    &
+                   dsuem1, dsuem2, dsuem3, dsuem4,    &
+                   zair, zwf, levair, levwf, zf, zfs, &
+                   ztmst, throw, pressg, zh, ph, shj, fact3d, &
                    il1, il2, ilg, ilev, ntrac)
   !
-  use tracers_info_mod, only: iso2
+  use tracers_info_mod, only: ibco, ioco, iso2
   use agcm_types_mod,   only: phys_arrays_type, phys_options
   use sdemi,            only: sue1, sue2, sue3, sue4
 
@@ -27,16 +27,20 @@ subroutine xttemip(pa, xemis,                      &
   integer, intent(in) :: levair   !< Number of vertical layers for aircraft emissions input data \f$[unitless]\f$
   integer, intent(in) :: levwf    !< Number of vertical layers for wildfire emissions input data \f$[unitless]\f$
   !
-  real, intent(in), dimension(levair) :: zair     !< Reference heights for aircraft emissions \f$[m]\f$
+  real, intent(in), dimension(levair) :: zair   !< Reference heights for aircraft emissions \f$[m]\f$
+  real, intent(in), dimension(levair) :: zwf    !< Reference heights for wildfire emissions \f$[m]\f$
   real, intent(in) :: ztmst
   !
   type(phys_arrays_type), intent(inout) :: pa
   !
-  real, intent(in), dimension(ilg,ilev)    :: throw !< Physics internal field for temperature \f$[K]\f$
-  real, intent(in), dimension(ilg,ilev)    :: fact3d   ! scale factor to convert units
-  real, intent(in), dimension(ilg,ilev)    :: zh    !< height above ground \f$[m]\f$
-  real, intent(in), dimension(ilg,ilev)    :: zf    !< Variable description\f$[units]\f$
-  real, intent(in),  dimension(ilg,ilev+1) :: zfs   !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev)    :: throw  !< Physics internal field for temperature \f$[K]\f$
+  real, intent(in), dimension(ilg,ilev)    :: fact3d !< scale factor to convert units
+  real, intent(in), dimension(ilg)         :: pressg !< Surface pressure \f$[Pa]\f$
+  real, intent(in), dimension(ilg,ilev)    :: zh     !< height above ground \f$[m]\f$
+  real, intent(in), dimension(ilg,ilev)    :: ph     !< pressure \f$[hPa]\f$
+  real, intent(in), dimension(ilg,ilev)    :: shj    !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
+  real, intent(in), dimension(ilg,ilev)    :: zf     !< Variable description\f$[units]\f$
+  real, intent(in),  dimension(ilg,ilev+1) :: zfs    !< Variable description\f$[units]\f$
   !
   real, intent(inout), dimension(ilg,ilev) :: dbcem1 !< BC emissions from biomass burning \f$[kg/kg/sec]\f$
   real, intent(inout), dimension(ilg,ilev) :: dbcem2 !< BC emissions from fossil fuels \f$[kg/kg/sec]\f$
@@ -50,7 +54,9 @@ subroutine xttemip(pa, xemis,                      &
   real, intent(inout), dimension(ilg,ilev) :: dsuem2 !< Ammonium sulphate emissions from fossil fuels \f$[kg/kg/sec]\f$
   real, intent(inout), dimension(ilg,ilev) :: dsuem3 !< Ammonium sulphate emissions from aviation \f$[kg/kg/sec]\f$
   real, intent(inout), dimension(ilg,ilev) :: dsuem4 !< Ammonium sulphate emissions from shipping \f$[kg/kg/sec]\f$
+  !
   real, intent(out), dimension(ilg,ilev,ntrac) :: xemis !< Emissions (will only hold gas-phase SO2) \f$[units]\f$
+  real, intent(out), dimension(ilg)            :: pltop !< Fire plume top height from cffeps_plume \f$[m]\f$
   !
   !==================================================================
   ! physical (adjustable) parameters
@@ -60,7 +66,6 @@ subroutine xttemip(pa, xemis,                      &
   real, parameter :: wnh3 = 17.030   ! molec wgt of nh3 [kg/mol]
   real, parameter :: wamsul = wh2so4 + 2. * wnh3 ! molec wgt of (nh4)2so4 [kg/mol]
   real, parameter :: oc2pom = 1.4
-  real, dimension(6), parameter :: zwf = [100., 500., 1000., 2000., 3000., 6000.]
   !
   !==================================================================
   !
@@ -89,6 +94,8 @@ subroutine xttemip(pa, xemis,                      &
   real, dimension(ilg) :: tmpemibc  !< temporary array for BC emissions
   real, dimension(ilg) :: tmpemioc  !< temporary array for OC emissions
   real, dimension(ilg) :: tmpemiso2 !< temporary array for SO2 emissions
+  real, dimension(ilg,ntrac)      :: x2demisf !< only used if cffeps_plume==.true. 
+  real, dimension(ilg,ilev,ntrac) :: zfire    !< only used if cffeps_plume==.true. 
   !
   !-------------------------------------------------------------------
   !     * check dimensions.
@@ -146,32 +153,31 @@ subroutine xttemip(pa, xemis,                      &
   !-------------------------------------------------------------------
   !
   !      Category 1, surface
-  !          if ctem_fire (requires new lltrans sectors): 
-  !              only include ABB (anthro burning) here
-  !              will distribute all CTEM/CLASSIC fires in next step
+  !          if ctem_fire: 
+  !              if cffeps_plume: distribute all CLASSIC fires in next step
+  !              else: include CLASSIC surface fires now
   !          else: 
-  !              new lltrans sectors ABB + SAV
-  !                  ABB = anthro biomass/biofuel burning,
+  !              lltrans sectors ABB + SAV
+  !                  ABB = anthro biomass/biofuel burning
   !                  SAV = sava, peat, agri burning
-  !              old lltrans sector BIO
-  !                  BIO = ABB + SAV with no way to separate them
   !
   !  combine sectors
   !
-  if (phys_options%switch_new_lltrans) then 
-    if (phys_options%ctem_fire) then 
+  if (phys_options%ctem_fire) then 
+    if (phys_options%cffeps_plume) then
+      ! use cffeps scheme for all fire emissions
       tmpemibc(il1:il2)  = pa%babbrow(il1:il2)
       tmpemioc(il1:il2)  = pa%oabbrow(il1:il2)
-      tmpemiso2(il1:il2) = pa%sabbrow(il1:il2) 
-    else 
-      tmpemibc(il1:il2)  = pa%babbrow(il1:il2) + pa%bsavrow(il1:il2) 
-      tmpemioc(il1:il2)  = pa%oabbrow(il1:il2) + pa%osavrow(il1:il2) 
-      tmpemiso2(il1:il2) = pa%sabbrow(il1:il2) + pa%ssavrow(il1:il2) 
-    end if
-  else
-    tmpemibc(il1:il2)  = pa%bbiorow(il1:il2)
-    tmpemioc(il1:il2)  = pa%obiorow(il1:il2)
-    tmpemiso2(il1:il2) = pa%sbiorow(il1:il2)
+      tmpemiso2(il1:il2) = pa%sabbrow(il1:il2)
+    else  ! put classic surface fires into surface layer
+      tmpemibc(il1:il2)  = pa%babbrow(il1:il2) + pa%esbcrow(il1:il2) 
+      tmpemioc(il1:il2)  = pa%oabbrow(il1:il2) + pa%esocrow(il1:il2)
+      tmpemiso2(il1:il2) = pa%sabbrow(il1:il2) + pa%esso2row(il1:il2)
+    end if       
+  else 
+    tmpemibc(il1:il2)  = pa%babbrow(il1:il2) + pa%bsavrow(il1:il2) 
+    tmpemioc(il1:il2)  = pa%oabbrow(il1:il2) + pa%osavrow(il1:il2) 
+    tmpemiso2(il1:il2) = pa%sabbrow(il1:il2) + pa%ssavrow(il1:il2) 
   end if
   !
   !  inject emissions into surface level
@@ -186,28 +192,25 @@ subroutine xttemip(pa, xemis,                      &
   !-------------------------------------------------------------------
   !
   !      Category 1, 3D
-  !          if ctem_fire (requires new lltrans sectors): 
-  !              inject all simulated fire emissions in this step
-  !              if cffeps_plume: calculate injection height
-  !              else: use climatological plume height from FBBC
+  !          if ctem_fire: 
+  !              if cffeps_plume: inject all simulated fire emissions in this step
+  !             else: include CLASSIC 3D fires now
   !          else: 
-  !              lltrans sector FIR (same for old and new lltrans)
+  !              lltrans sector FIR
   !              FIR = boreal forest, temperate forest, deforestation burning
   !
   !  combine sectors
   !
-  if (phys_options%ctem_fire) then 
-    if (phys_options%agcm_classic) then 
-      ! CLASSIC comes in kgC/m2/sec
+  if (phys_options%ctem_fire .and. phys_options%agcm_classic) then 
+    if (phys_options%cffeps_plume) then
       tmpemibc(il1:il2)  = pa%embcrow(il1:il2)
       tmpemioc(il1:il2)  = pa%emocrow(il1:il2)
       tmpemiso2(il1:il2) = pa%emso2row(il1:il2)
-    else 
-      ! CTEM comes in g/m2/day 
-      tmpemibc(il1:il2)  = pa%embcrow(il1:il2)  / 1000. / 86400.
-      tmpemioc(il1:il2)  = pa%emocrow(il1:il2)  / 1000. / 86400.
-      tmpemiso2(il1:il2) = pa%emso2row(il1:il2) / 1000. / 86400.
-    end if 
+    else
+      tmpemibc(il1:il2)  = (pa%embcrow(il1:il2)-pa%esbcrow(il1:il2))
+      tmpemioc(il1:il2)  = (pa%emocrow(il1:il2)-pa%esocrow(il1:il2))
+      tmpemiso2(il1:il2) = (pa%emso2row(il1:il2)-pa%esso2row(il1:il2))
+    end if     
   else 
     ! prescribed 3D fires from lltrans
     tmpemibc(il1:il2)  = pa%bfirrow(il1:il2)
@@ -219,14 +222,29 @@ subroutine xttemip(pa, xemis,                      &
   !
   
   ! injection height from CFFEPS plume rise algorithm
-  ! cannot currently do this because it expects x2demisf
-  ! which has different dimensions than dXXem1
+  ! plumeheight() expects arrays in a different shape than tmpemi*
+  ! hence the temporary use of x2demisf 
   if (phys_options%cffeps_plume) then
-    write(6, * )'XTTEMIP: CFFEPS plume rise algorithm not implemented yet'
-    call xit("XTTEMIP",-1)
+    x2demisf(:,:) = 0.
+    ! temporarily use ibco, ioco, iso2 to hold emis
+    x2demisf(il1:il2,ibco) = tmpemibc(il1:il2)
+    x2demisf(il1:il2,ioco) = tmpemioc(il1:il2)
+    x2demisf(il1:il2,iso2) = tmpemiso2(il1:il2)
+    ! call plume height algorithm
+    call plumeheight(x2demisf,pa%fienrow,pa%fabrow,throw,pressg, &
+                     il1,il2,ilg,ilev,ntrac,zfire,pltop,zh,ph,shj)
+    ! distribute emissions at heights calculated in plumeheight()
+    do l = 1,ilev
+      do il = il1,il2
+        dbcem1(il,l) = dbcem1(il,l) + zfire(il,l,ibco) * fact3d(il,l) / ztmst
+        docem1(il,l) = docem1(il,l) + zfire(il,l,ioco) * fact3d(il,l) / ztmst * oc2pom
+        dsuem1(il,l) = dsuem1(il,l) + zfire(il,l,iso2) * fact3d(il,l) / ztmst * psuef1 * wamsul/ws
+        xemis(il,l,iso2) = xemis(il,l,iso2) + zfire(il,l,iso2) * fact3d(il,l) / ztmst * (1.-psuef1)
+      end do
+    end do
   
   ! injection height from FBBC (climatological plume height)
-  else 
+  else
     do k = 1,levwf
       ruh = zwf(k)
       if (k == 1) then
@@ -277,23 +295,13 @@ subroutine xttemip(pa, xemis,                      &
   !-------------------------------------------------------------------
   !
   !      Category 2, surface 
-  !          new lltrans sector SFF
-  !              SFF = surface fossil fuels
-  !          old lltrans: SFC-BIO-SHI
-  !              subset of surface emissions that is not 
-  !              anthro or nat biomass burning or shipping
+  !          lltrans sector SFF = surface fossil fuels
   !
   !  combine sectors
   !
-  if (phys_options%switch_new_lltrans) then 
-    tmpemibc(il1:il2)  = pa%bsffrow(il1:il2)
-    tmpemioc(il1:il2)  = pa%osffrow(il1:il2)
-    tmpemiso2(il1:il2) = pa%ssffrow(il1:il2)
-  else
-    tmpemibc(il1:il2)  = max(pa%bsfcrow(il1:il2)-pa%bbiorow(il1:il2)-pa%bshirow(il1:il2),0.)
-    tmpemioc(il1:il2)  = max(pa%osfcrow(il1:il2)-pa%obiorow(il1:il2)-pa%oshirow(il1:il2),0.)
-    tmpemiso2(il1:il2) = max(pa%ssfcrow(il1:il2)-pa%sbiorow(il1:il2)-pa%sshirow(il1:il2),0.)
-  end if
+  tmpemibc(il1:il2)  = pa%bsffrow(il1:il2)
+  tmpemioc(il1:il2)  = pa%osffrow(il1:il2)
+  tmpemiso2(il1:il2) = pa%ssffrow(il1:il2)
   !
   !  inject emissions into surface level
   !
@@ -307,8 +315,7 @@ subroutine xttemip(pa, xemis,                      &
   !-------------------------------------------------------------------
   !
   !      Category 2, 3D
-  !          lltrans sector STK  (same for old and new lltrans)
-  !          STK = elevated fossil fuel ("stack") emissions
+  !          lltrans sector STK = elevated fossil fuel ("stack") emissions
   !
   !  combine sectors
   !
@@ -357,7 +364,7 @@ subroutine xttemip(pa, xemis,                      &
   !==================================================================
   !
   !     * Category 3: aviation emissions 
-  !           lltrans sector AIR  (same for old and new lltrans)
+  !           sector AIR
   !           3D only (no surface emissions)
   !
   !  combine sectors
@@ -415,7 +422,7 @@ subroutine xttemip(pa, xemis,                      &
   !==================================================================
   !
   !     * Category 4: shipping emissions
-  !           lltrans sector SHI  (same for old and new lltrans)
+  !           lltrans sector SHI
   !           surface only (no 3D emissions)
   !
   !  combine sectors

@@ -1,0 +1,206 @@
+!---------------------------------- LICENCE BEGIN -------------------------------
+! GEM - Library of kernel routines for the GEM numerical atmospheric model
+! Copyright (C) 1990-2010 - Division de Recherche en Prevision Numerique
+!                       Environnement Canada
+! This library is free software; you can redistribute it and/or modify it
+! under the terms of the GNU Lesser General Public License as published by
+! the Free Software Foundation, version 2.1 of the License. This library is
+! distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+! without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+! PARTICULAR PURPOSE. See the GNU Lesser General Public License for more details.
+! You should have received a copy of the GNU Lesser General Public License
+! along with this library; if not, write to the Free Software Foundation, Inc.,
+! 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
+!---------------------------------- LICENCE END ---------------------------------
+
+!**s/r itf_phy_outrst
+
+      subroutine itf_phy_outrst (F_step_kount, stepno)
+      use vertical_interpolation, only: vertint2
+      use vGrid_Descriptors, only: vgrid_descriptor,vgd_get,vgd_free,VGD_OK,VGD_ERROR
+      use vgrid_wb, only: vgrid_wb_get
+      use out_vref, only: out_vref_itf
+      use phy_itf, only: phy_get,phymeta,phy_getmeta,phy_put
+      use phy_itf, only: phy_restart_fields, num_phy_restart_fields
+      use phy_output_mod, only: phy_output_xgrid
+      use step_options
+      use HORgrid_options
+      use gem_options
+      use out_options
+      use glb_ld
+      use lun
+      use levels
+      use out3
+      use outgrid
+      use outp
+      use out_listes
+      use out_mod
+      use ptopo, only: Ptopo_couleur
+      use, intrinsic :: iso_fortran_env
+      implicit none
+#include <arch_specific.hf>
+
+      integer, intent(in) :: F_step_kount
+      integer, intent(in) :: stepno
+
+#include <rmnlib_basics.hf>
+
+      type(phymeta) :: pmeta
+      type(vgrid_descriptor) :: vcoord
+      character(len=15) prefix
+      integer i,ii,jj,kk,levset,nko,cnt,istat,&
+              gridset,mult, knd ,&
+              p_li0,p_li1,p_lj0,p_lj1,last_timestep
+      integer grille_x0,grille_x1,grille_y0,grille_y1
+      integer, dimension(:), allocatable :: indo,irff
+      integer, dimension(:), pointer     :: ip1m
+      logical flag_clos, write_diag_lev, accum_L
+      real(kind=REAL64) avgfact
+      real, dimension(:), pointer    :: hybm,hybt
+      real, dimension(:), allocatable:: rff
+      real, dimension(:,:,:), pointer :: lnpres,ptr3d
+      real, dimension(:,:,:), allocatable, target :: data3d
+      real, dimension(:,:,:), allocatable, target :: data3dn
+      real hybt_gnk2(1),hybm_gnk2(1)
+      integer ind0(1)
+
+      character (len=4) Outphy_var_S
+!
+!----------------------------------------------------------------------
+!
+       if (num_phy_restart_fields <= 0) return
+
+       if (Lun_out > 0) then
+          write(Lun_out,7001) stepno,trim(Out_laststep_S)
+       end if
+
+      istat = fstopc('MSGLVL','SYSTEM',RMN_OPT_SET)
+      out_type_S   = 'REGPHY'
+
+      p_li0= Grd_lphy_i0 ; p_li1=Grd_lphy_in
+      p_lj0= Grd_lphy_j0 ; p_lj1=Grd_lphy_jn
+
+!     setup domain extent to retrieve physics data
+      allocate ( data3d(l_ni,l_nj,G_nk+1))
+      data3d= 0.
+
+!     Retrieeve vertical coordinate description
+      nullify(ip1m,hybm,hybt)
+      istat = vgrid_wb_get('ref-m',vcoord,ip1m)
+      deallocate(ip1m); nullify(ip1m)
+      if (vgd_get(vcoord,'VCDM - vertical coordinate (m)',hybm, quiet=.true.) /= VGD_OK) istat = VGD_ERROR
+      if (vgd_get(vcoord,'VCDT - vertical coordinate (t)',hybt, quiet=.true.) /= VGD_OK) istat = VGD_ERROR
+      istat = vgd_free(vcoord)
+      hybt_gnk2(1)= hybt(G_nk+2)
+      hybm_gnk2(1)= hybm(G_nk+2)
+      ind0(1) = 1
+
+      kk=1
+      gridset=1
+      levset=1
+
+!         accum_L  = (Outp_avg_L(kk).or.Outp_accum_L(kk))
+!         avgfact  = 1.d0/dble(max(1,lctl_step-Outp_lasstep(kk,stepno)))
+      accum_L  =.false.
+      avgfact  =1.
+
+         last_timestep= -1
+         allocate ( indo( min(Level_max(levset),Level_momentum ) ) )
+
+         call out_slev (Level(1,levset), Level_max(levset), &
+                         Level_momentum,indo,nko,write_diag_lev)
+
+         Out_reduc_l       = OutGrid_reduc(gridset)
+         prefix = "rs"
+
+         call out_open_file (trim(prefix))
+
+         grille_x0 = max( 1   +Grd_bsc_ext1, OutGrid_x0(gridset) )
+         grille_x1 = min( G_ni-Grd_bsc_ext1, OutGrid_x1(gridset) )
+         grille_y0 = max( 1   +Grd_bsc_ext1, OutGrid_y0(gridset) )
+         grille_y1 = min( G_nj-Grd_bsc_ext1, OutGrid_y1(gridset) )
+
+         call out_href ( 'Mass_point',grille_x0,grille_x1,1,&
+                                       grille_y0,grille_y1,1 )
+
+         ! Output only on model levels
+         call out_vref_itf (etiket=Out_etik_S)
+
+         PHYSICS_VARS: do ii=1, num_phy_restart_fields
+            Outphy_var_S= trim(phy_restart_fields(ii))
+
+            WRITE_FIELD: if (phy_getmeta (pmeta, Outphy_var_S, &
+                             F_npath='O',F_bpath='P', F_quiet=.true.) > 0 ) then
+               FIELD_SHAPE: if (pmeta%nk == 1) then ! 2D field
+
+                  cnt= pmeta%fmul
+                  allocate(data3dn(l_ni,l_nj,cnt), rff(cnt), irff(cnt))
+
+                  rff(1)= 0. ; irff(1)= 1 ; knd= 2
+                  if ( pmeta%fmul > 1 ) then
+                     do mult=1,pmeta%fmul
+                        rff(mult)= mult
+                        irff(mult)= mult
+                     end do
+                     knd= 3
+                  end if
+                  data3dn = 0.0
+                  ptr3d => data3dn(p_li0:p_li1,p_lj0:p_lj1,1:cnt)
+                  istat = phy_get ( ptr3d, Outphy_var_S, &
+                                    F_npath='O', F_bpath='P')
+                  call out_fstecr ( data3dn, 1,l_ni, 1,l_nj, rff  ,&
+                          Outphy_var_S,1.0  ,&
+                          0.0, knd, last_timestep,&
+                          cnt,irff,cnt,32,.false. )
+
+                  deallocate(data3dn, rff, irff)
+
+               else ! 3D field
+
+                  ptr3d => data3d(p_li0:p_li1,p_lj0:p_lj1,:)
+                  istat = phy_get (ptr3d,Outphy_var_S,F_npath='O', &
+                                   F_bpath='P')
+
+                  ! Output only on model levels
+                  if (pmeta%stag > 0) then ! thermo
+                      call out_fstecr (data3d                       ,&
+                              1,l_ni, 1,l_nj, hybt                  ,&
+                              Outphy_var_S,1.0,&
+                              0.0,Level_kind_ip1,last_timestep,&
+                              G_nk,indo,nko,32,.false. )
+                  else  ! momentum
+                      call out_fstecr (data3d                       ,&
+                              1,l_ni, 1,l_nj, hybm                  ,&
+                              Outphy_var_S,1.0,&
+                              0.0,Level_kind_ip1,last_timestep,&
+                              G_nk,indo,nko,32,.false. )
+                  end if
+
+               end if FIELD_SHAPE
+            end if WRITE_FIELD
+         end do PHYSICS_VARS
+
+         call phy_output_xgrid(Out_unf, Out_dateo, Out_deet, Out_npas, Out_etik_S, &
+                               Out_ig1, Out_ig2, Out_ig3, Out_ig4, Out_rewrit_L, &
+                               F_step_kount, Out3_iome, Ptopo_couleur)
+
+         deallocate (indo)
+
+         flag_clos= .true.
+
+         if (flag_clos) call out_cfile ()
+
+!      end do
+
+      deallocate(data3d)
+      deallocate(hybm,hybt); nullify(hybm,hybt)
+
+      istat = fstopc('MSGLVL','WARNIN',RMN_OPT_SET)
+
+ 7001 format(/,' OUT_PHY- WRITING PHYSICS RESTART OUTPUT FOR STEP (',I8,') in directory: ',a)
+!
+!----------------------------------------------------------------------
+!
+      return
+      end
+

@@ -544,9 +544,10 @@ subroutine tsolve(isnow,fi, &
   !
   ibad=0
   do i=il1,il2
-    if (fi(i)>0. .and. (tzero(i)<123.16 .or. &
-        tzero(i)>373.16)) then
-      ibad=i
+    if (fi(i) > 0.) then
+       if ((tzero(i)<123.16 .or. tzero(i)>373.16)) then
+          ibad=i
+       end if
     end if
   end do ! loop 200
   !

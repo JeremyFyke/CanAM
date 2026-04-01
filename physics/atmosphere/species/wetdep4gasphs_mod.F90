@@ -22,8 +22,8 @@ contains
   real, dimension(ilg), intent(in) :: pressg
   real, dimension(ilg,ilev), intent(in) :: clrfr, zmtof, pfevap, pfrain, phenry
   real, dimension(ilg,ilev), intent(in) :: pmratep, shj, th, zclf, zmlwc
-  real, dimension(ilg,ilev), intent(inout) :: pdep3d, pxtp10, pxtp1c
-  real, dimension(ilg,ilev), intent(out) :: pdclr, pdcld
+  real, dimension(ilg,ilev), intent(inout) :: pxtp10, pxtp1c
+  real, dimension(ilg,ilev), intent(out) :: pdep3d, pdclr, pdcld
 
   ! * locally defined workspace
   real, dimension(ilg) :: zdepr, zdeps
@@ -117,7 +117,7 @@ contains
     enddo
 
     do il = il1, il2
-      pdep3d(il,jk) = pdep3d(il,jk) + pdepr(il,jk) + pdeps(il,jk)
+      pdep3d(il,jk) = pdepr(il,jk) + pdeps(il,jk)
       pdclr (il,jk) = min(pdclr(il,jk),pxtp10(il,jk))
       pdcld (il,jk) = min(pdcld(il,jk),pxtp1c(il,jk))
     enddo

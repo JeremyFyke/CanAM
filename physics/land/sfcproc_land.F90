@@ -282,7 +282,7 @@
                     lc_isndrot, lc_igdrrot, ulrow, vlrow, vmodl, gustrol, co2row, &
                     dlonrow, bsfrac, smfrac, gtrowl, snorowl, fnrol, vmodsbs,     &
                     gtrowbs, ustarbs, cdml, fcanrow, lnz0row, tarow, qarow,       &
-                    zrfmrow, zrfhrow, pa%pcprol, pa%dpthrot, pa%drnrot, pa%tbasrot,  &
+                    zrfmrow, zrfhrow, pa%pcprol, pa%dpthrot, drnrot, pa%tbasrot,  &
                     pa%fnrow, smltrol, pa%fsfrot, pa%fdlrot, pa%fsvrot, pa%fsirot, &
                     pa%fsgrot, pa%flgrot, pa%fvgrow, pa%fvnrow, pa%skygrow,       &
                     pa%skynrow, pa%cszrol, presrow, pa%drrow, pa%cldarol,         &

@@ -1,0 +1,94 @@
+#!/bin/bash
+set -ex
+
+#--------------------------------------------------------------------
+# Script start
+#--------------------------------------------------------------------
+
+workdir=$(pwd)
+
+uxxx=mc
+
+# Get the start and end dates for the model run
+eval $(${TASK_BIN}/rpy.nml_get Fcst_start_S -f ${TASK_INPUT}/gem_settings -n step -k)
+eval $(${TASK_BIN}/rpy.nml_get Fcst_end_S -n step -f ${TASK_INPUT}/gem_settings -k)
+Fcst_start_S=${Fcst_start_S:-'0'}
+Fcst_start_S=$(echo ${Fcst_start_S} | tr '[:lower:]' '[:upper:]')
+start_dt=$(${TASK_BIN}/r.date -V ${SEQ_DATE} +${Fcst_start_S})
+Fcst_end_S=${Fcst_end_S:-'0'}
+Fcst_end_S=$(echo ${Fcst_end_S} | tr '[:lower:]' '[:upper:]')
+end_dt=$(${TASK_BIN}/r.date -V ${SEQ_DATE} +${Fcst_end_S})
+
+mkdir -p ${DATAPATH}
+# Create an empty database (at $DATAPATH_DB), if one does not yet exist
+if [ ! -e ${DATAPATH_DB} ] ; then fdb empty ; fi
+
+# "gs" directory output file format; 'ncf'=> netCDF; 'ccc'=> CCCma legacy file format, 'fst'=>RPN FSTD
+output_type="ncf"
+
+gem_date_string=$(echo ${start_dt} | cut -c1-8)
+exp_yyyymmdd=$(printf "%04d%02d%02d" ${run_start_year} ${run_start_month} ${run_start_day})
+exp_hh=$(printf "%02d" ${run_start_hour:-00})
+exp_start_date=${exp_yyyymmdd}${exp_hh}
+job_yyyymmddhh=$(echo ${start_dt} | cut -c1-10)
+
+# First, create input namelist for the conversion/regridding program
+rm -f regridding_settings.nml
+echo "&regrid_opt" > regridding_settings.nml
+echo " Path_workdir_S = ${TASK_BASEDIR} , " >> regridding_settings.nml
+echo " outfile_type = ${output_type} , " >> regridding_settings.nml
+echo " runDate_S = ${gem_date_string}00 , " >> regridding_settings.nml
+echo " runStart_S = ${job_yyyymmddhh} , " >> regridding_settings.nml
+echo " expDate_S = ${exp_start_date} ,  " >> regridding_settings.nml
+echo " model_resol = ${AGCM_HXY_RES} , " >> regridding_settings.nml
+
+### Run the ESMF-based regrid program monthly
+# Ideally, loop through the model years between ${start_dt} and ${end_dt}, but, for now,
+# we assume model run months within a calendar year
+chunk_start_year=$(echo ${start_dt} | cut -c1-4)
+chunk_start_month=$(echo ${start_dt} | cut -c5-6)
+nhours=$(${TASK_BIN}/r.date -n ${end_dt} ${start_dt})
+chunk_stop_month=$(( nhours / (24*30) ))
+# Run the conversion program monthly, if date range is greater than 1 month, else run it daily
+if (( (chunk_stop_month - chunk_start_month) >= 1 )) ; then
+   echo " numDays = 0 , " >> regridding_settings.nml
+   echo "/ "  >> regridding_settings.nml
+   for mm in $(seq $chunk_start_month $chunk_stop_month) ; do
+     mo=$(printf "%02d" ${mm})
+     touch error_status_model_$mo
+     (canam_fst2nc $mo "model" > monthly_regrid_${mo}_job.log 2>&1) &
+     sleep 3
+   done
+else
+   echo " numDays = 1 , " >> regridding_settings.nml
+   echo "/ "  >> regridding_settings.nml
+   touch error_status_model_00
+   canam_fst2nc 00 "model" > monthly_regrid_00_job.log 2>&1
+fi
+wait
+
+#Check if any of the conversion program instances failed
+if compgen -G "${workdir}/error_status_*" > /dev/null; then
+   echo "Conversion program failed ..."
+   for mm in $(seq $chunk_start_month $chunk_stop_month) ; do
+       mo=$(printf "%02d" ${mm})
+       echo "======= Output from conversion for month $mo ======="
+       cat ${workdir}/monthly_regrid_${mo}_job.log
+   done
+   exit 1
+else
+   echo "All conversion tasks completed successfully!"
+   echo "  Model history files in netCDF format created"
+fi
+
+# Save the monthly netCDF output to the run database.
+failures=""
+for mm in $(seq ${chunk_start_month} ${chunk_stop_month}); do
+    mo=$(printf "%02d" ${mm})
+    ncdir=${uxxx}_${runid}_${chunk_start_year}_m${mo}_nc
+    save ${TASK_BASEDIR}/output/model/ncdir/${gem_date_string}00_${mo} $ncdir
+done
+
+set -x
+
+echo "model history files in netCDF format created"

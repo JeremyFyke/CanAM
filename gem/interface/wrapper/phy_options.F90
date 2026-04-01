@@ -31,11 +31,25 @@ module phy_options
    logical           :: slt_winds    = .false.
    integer           :: nphyoutlist  = 0
    character(len=32), pointer :: phyoutlist_S(:) => NULL()
+   character(len=32) :: vgrid_M_S = 'ref-m'
+   character(len=32) :: vgrid_T_S = 'ref-t'
+
 
    !# Clip tracers negative values
    logical           :: clip_tr_L      = .true.
    namelist /physics_cfgs/ clip_tr_L
    namelist /physics_cfgs_p/ clip_tr_L
+
+   !# Activate computing of all diags, requested for output or not.
+   logical           :: debug_alldiag_L     = .false.
+   namelist /physics_cfgs/ debug_alldiag_L
+   namelist /physics_cfgs_p/ debug_alldiag_L
+
+   !# Run only the physics nml+init (skip input and step)
+   logical           :: debug_initonly_L     = .false.
+   namelist /physics_cfgs/ debug_initonly_L
+   namelist /physics_cfgs_p/ debug_initonly_L
+
 
    !# Activate Debug memory mode
    logical           :: debug_mem_L      = .false.
@@ -108,7 +122,7 @@ module phy_options
    !# * Long varnames
    !# * Short varnames
    !# * 'ALLVARS=EDPV': all variables from E, D, P, V buses (any combination of the 4 letters);
-   character(len=32) :: phystat_list_s(1024) = ' '
+   character(len=32) :: phystat_list_s(2048) = ' '
    namelist /physics_cfgs/ phystat_list_s
 !!$   namelist /physics_cfgs_p/ phystat_list_s
 
@@ -123,17 +137,22 @@ module phy_options
    !-------------------------------------------------------------
    !--- Set up namelists to hold general CanAM-GEM settings
    !-------------------------------------------------------------
-   ! Logical to indicate if model execution is an initialization run
-   logical           :: canam_init_run_l = .true.
-   ! CanAM run starting date (YYYYMMDD.HHMMSS)
-   character(len=15) :: run_start_s      = "YYYYMMDD.HHMMSS"
-!
    !# Height at which to compute screen-level temperature (m)
    real              :: zt = 2.0
    !# Height at which to compute anemomenter-level winds (m)
    real              :: zu = 10.0
 
-   namelist /canam_gem_cfgs/ run_start_s, canam_init_run_l, zt, zu
+   ! Logical to indicate if to save Physics restart in standard RPN file
+   logical           :: phy_fst_restart_l = .false.
+
+   ! * Ocean coupling options
+   ! Logical to indicate if ocean coupling is enabled
+   logical           :: cplocn_l = .true.
+   ! Logical to indicate if the ocean bio-geochemistry option is enabled or not
+   logical           :: biogeochem_l = .true.
+   namelist /canam_gem_cfgs/ zt, zu, &
+                             phy_fst_restart_l, &
+                             cplocn_l, biogeochem_l
 
  contains
 
@@ -145,7 +164,7 @@ module phy_options
       F_istat = RMN_OK
       if (init_L) return
       init_L = .true.
-      indiag_list_s(1) = 'DEFAULT LIST'
+!      indiag_list_s(1) = 'DEFAULT LIST'
       return
    end function phy_options_init
 

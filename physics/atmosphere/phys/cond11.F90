@@ -7,8 +7,8 @@
                         zrfl,zsfl,pressg,qlwc,                      &
                         qiwc,tf,dqldt,zfevap,zmratep,zfsnow,zmlwc,  &
                         clrfr,zfrain,cvar,cvdu,cvsg,qc,rhc,         &
-                        clrfs,zfsubl,qcwvar,xlmtke,                 &
-                        almc,almx,ztmst,ntrac,ilg,il1,il2,ilev,lev, &
+                        clrfs,zfsubl,qcwvar,xlmtke,almc,almx,       &
+                        ztmst,ntrac,ilg,il1,il2,ilev,klev,lev,      &
                         rmixrol,smixrol,rrefrol,srefrol,            &
                         aggrol,autrol,cndrol,deprol,                &
                         evprol,frhrol,frkrol,frsrol,                &
@@ -77,6 +77,7 @@
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: klev  !< Number of vertical levels (in the Physics driver) \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
@@ -110,11 +111,11 @@
   real, intent(out),   dimension(ilg,ilev) :: zmlwc !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg,ilev) :: qc !< Clear sky specific humidity\f$[units]\f$
   real, intent(out),   dimension(ilg,ilev) :: rhc !< clear-sky relative humidity\f$[units]\f$
-  real, intent(in),    dimension(ilg,ilev) :: cvar !< Variable description\f$[units]\f$
-  real, intent(in),    dimension(ilg,ilev) :: almx !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: almc !< Variable description\f$[units]\f$
-  real, intent(in),    dimension(ilg,ilev) :: cvdu !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: cvsg !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,klev) :: cvar !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg,klev) :: almx !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,klev) :: almc !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg,klev) :: cvdu !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,klev) :: cvsg !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg,ilev) :: qcwvar !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg,ilev) :: xlmtke  !<variable description\f$[units]\f$
   real, intent(out),   dimension(ilg,ilev) :: clrfr !< Variable description\f$[units]\f$
@@ -1382,7 +1383,7 @@
         !
         smixrol(il,jk) = 0.0
         srefrol(il,jk) = 0.0
-        if (zsnft(il) > zepclc) then
+        if (zsnft(il) > zepclc .AND. (zsfln(il) > 0.0)) then
           zsflnl = zsfln(il)/zsnft(il)
           zxsp1 = (1./zrho0) * (zsflnl/3.23) ** (1./1.17)
           if (zxsp1 >= zsec) then ! do i need this check?

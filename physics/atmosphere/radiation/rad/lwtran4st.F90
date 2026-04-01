@@ -85,10 +85,7 @@
 enddo
 !
  cumdtr(:,:,1) =  1.0
- rmu_loc = rmu
- where (rmu < rmu_min)
-  rmu_loc = rmu_min
- end where
+ rmu_loc(il1:il2) = max(rmu_min, rmu(il1:il2))
 !
  do m = 1, ntile
    do i = il1, il2

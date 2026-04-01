@@ -1,0 +1,211 @@
+#!/bin/bash
+set -ex
+
+function split_ccc_field {
+  mn=$1
+
+  if [ -z "$F_UFMTENDIAN" ] ; then
+     F_UFMTENDIAN='big' ; export F_UFMTENDIAN
+  fi
+  FORT_BUFFERED=TRUE ; export FORT_BUFFERED
+  FORT_BUFFERCOUNT=100 ; export FORT_BUFFERCOUNT
+  FORT_BLOCKSIZE=1048576 ; export FORT_BLOCKSIZE
+
+  cd ${TASK_BASEDIR}/output/model/gsdir/${gem_date_string}00_${mn}
+
+  # Create the invariant TRIN and PARM records needed for (some) CanDIAG scripts
+  lonsl=$(ggstat FLND | grep FLND | tail -1 | awk '{printf "%5d", $6}')
+  nlat=$(ggstat FLND | grep FLND | tail -1 | awk '{printf "%5d", $7}')
+  delt=${CanAM_delt%.*}
+  # get israd (steps of output frequency of accumulated variables)
+  israd=$((israd/delt))
+  # get isgg and isbeg (unit in steps)
+  isgg=$((isgg/delt))
+  isbeg=$((isbeg/delt))
+  rm -f dummy parm.*
+  echo " +PARM                                         "   > parm.txt
+  echo "    nlat=$(( nlat + 0 ))                       "  >> parm.txt
+  echo "    lonsl=$(( lonsl - 0 ))                     "  >> parm.txt
+  echo "    ilev=${ilev}                               "  >> parm.txt
+  echo "    levs=$(( ilev + 1 ))                       "  >> parm.txt
+  echo "    delt=${delt}                               "  >> parm.txt
+  echo "    isgg=${isgg}                               "  >> parm.txt
+  echo "    isbeg=${isbeg}                             "  >> parm.txt
+  echo "    israd=${israd}                             "  >> parm.txt
+  ${TASK_BIN}/txt2bin parm.txt PARM output=PARM_out
+  rm -f parm.txt PARM_out
+
+  echo " +TRIN" > txt2bin_tr.in
+  cat ${CANAM_GEM_xfer}/TRACERS_INFO >> txt2bin_tr.in
+  ${TASK_BIN}/txt2bin txt2bin_tr.in TRIN output=TRINFO_out
+  rm -f TRINFO_out txt2bin_tr.in
+
+  # Single-level tracer diagnostics.
+  # VInn - vertical integral,
+  # XKnn/XLnn - lowest level concentration,
+  # XFnn - surface flux.
+  #tracer diagnostics
+  tracer_diag_fields=(VIXX VMXX VSXX XFXX XKXX XLXX)
+
+  # Select and keep phi on the thermo levels only
+  if [[ -f PHI ]]; then
+    ${TASK_BIN}/sortvar PHI TEMP tempo; mv tempo PHI
+  fi
+
+  # Split px into thermal levels (APT) and momentum levels (APM)
+  if [[ -f PX ]]; then
+    ${TASK_BIN}/sortvar PX TEMP tempo
+    echo "C*  NEWNAM  APT"|${TASK_BIN}/ccc newnam tempo APT
+    rm -f tempo
+
+    ${TASK_BIN}/sortvar PX U tempo
+    echo "C*  NEWNAM  APM"|${TASK_BIN}/ccc newnam tempo APM
+    rm -f PX tempo
+  fi
+
+  # Other renames
+  if [[ -f HU ]]; then
+    echo "C*  NEWNAM   ES"|${TASK_BIN}/ccc newnam HU ES
+    rm -f HU
+  fi
+  if [[ -f HR ]]; then
+    echo "C*  NEWNAM RHUM"|${TASK_BIN}/ccc newnam HR RHUM
+    rm -f HR
+  fi
+  if [[ -f PN ]]; then
+    echo "C*  NEWNAM PNSL"|${TASK_BIN}/ccc newnam PN PNSL
+    rm -f PN
+  fi
+  if [[ -f WW ]]; then
+    echo "C*  NEWNAM OMEG"|${TASK_BIN}/ccc newnam WW OMEG
+    rm -f WW
+  fi
+  # Rename TTPAK label for CanDIAG deck
+  if [[ -f GR ]]; then
+    echo "C*  NEWNAM   TT"|${TASK_BIN}/ccc newnam GR TT
+    rm -f GR
+  fi
+
+  #Split up single-level tracer diagnostic fields into component vectors
+  source ${CANAM_GEM_xfer}/TRACERS_INFO
+  for var in ${tracer_diag_fields[@]} ; do
+     if [[ -f $var ]] ; then
+        ntr=1
+        while [ $ntr -le $ntrac ] ; do
+           i2=$(printf "%02d" ${ntr})
+           eval xn=\${it$i2}
+           if [ -n ${xn} ] ; then
+              xnnn="${var:0:2}$i2"
+              rm -f $xnnn TMP0
+              echo "SELECT    STEPS         1 999999999    1 LEVS   $i2   $i2 NAME $var" | ${TASK_BIN}/ccc ${TASK_BIN}/select $var TMP0 || true
+              printf "C*RELABL   GRID           $var  $i2\nC*RELABL   GRID           $xnnn   1" | ${TASK_BIN}/ccc relabl TMP0 $xnnn
+              rm -f TMP0
+           fi
+           ntr=$(( ntr + 1 ))
+        done
+        rm -f $var
+     fi
+  done
+
+}
+
+workdir=$(pwd)
+
+uxxx=mc
+
+# Get the start and end dates for the model run
+eval $(${TASK_BIN}/rpy.nml_get Fcst_start_S -f ${TASK_INPUT}/gem_settings -n step -k)
+eval $(${TASK_BIN}/rpy.nml_get Fcst_end_S -n step -f ${TASK_INPUT}/gem_settings -k)
+Fcst_start_S=${Fcst_start_S:-'0'}
+Fcst_start_S=$(echo ${Fcst_start_S} | tr '[:lower:]' '[:upper:]')
+start_dt=$(${TASK_BIN}/r.date -V ${SEQ_DATE} +${Fcst_start_S})
+Fcst_end_S=${Fcst_end_S:-'0'}
+Fcst_end_S=$(echo ${Fcst_end_S} | tr '[:lower:]' '[:upper:]')
+end_dt=$(${TASK_BIN}/r.date -V ${SEQ_DATE} +${Fcst_end_S})
+
+mkdir -p ${DATAPATH}
+# Create an empty database (at $DATAPATH_DB), if one does not yet exist
+if [ ! -e ${DATAPATH_DB} ] ; then fdb empty ; fi
+
+# "gs" directory output file format; 'ncf'=> netCDF; 'ccc'=> CCCma legacy file format, 'fst'=>RPN FSTD
+output_type="ccc"
+
+gem_date_string=$(echo ${start_dt} | cut -c1-8)
+exp_yyyymmdd=$(printf "%04d%02d%02d" ${run_start_year} ${run_start_month} ${run_start_day})
+exp_hh=$(printf "%02d" ${run_start_hour:-00})
+exp_start_date=${exp_yyyymmdd}${exp_hh}
+job_yyyymmddhh=$(echo ${start_dt} | cut -c1-10)
+
+# First, create input namelist for the conversion/regridding program
+rm -f regridding_settings.nml
+echo "&regrid_opt" > regridding_settings.nml
+echo " Path_workdir_S = ${TASK_BASEDIR} , " >> regridding_settings.nml
+echo " outfile_type = ${output_type} , " >> regridding_settings.nml
+echo " runDate_S = ${gem_date_string}00 , " >> regridding_settings.nml
+echo " runStart_S = ${job_yyyymmddhh} , " >> regridding_settings.nml
+echo " expDate_S = ${exp_start_date} ,  " >> regridding_settings.nml
+echo " model_resol = ${AGCM_HXY_RES} , " >> regridding_settings.nml
+echo " numDays = 0 , " >> regridding_settings.nml
+echo "/ "  >> regridding_settings.nml
+
+### Run the ESMF-based regrid program monthly
+# Ideally, loop through the model years between ${start_dt} and ${end_dt}, but, for now,
+# we assume model run months within a calendar year
+chunk_start_year=$(echo ${start_dt} | cut -c1-4)
+chunk_start_month=$(echo ${start_dt} | cut -c5-6)
+nhours=$(${TASK_BIN}/r.date -n ${end_dt} ${start_dt})
+chunk_stop_month=$(( nhours / (24*30) ))
+for mm in $(seq $chunk_start_month $chunk_stop_month) ; do
+  mo=$(printf "%02d" ${mm})
+  touch error_status_model_$mo
+  (canam_fst2nc $mo "model" > monthly_regrid_${mo}_job.log 2>&1) &
+  sleep 3
+done
+wait
+
+#Check if any of the conversion program instances failed
+if compgen -G "${workdir}/error_status_*" > /dev/null; then
+   echo "Conversion program failed ..."
+   for mm in $(seq $chunk_start_month $chunk_stop_month) ; do
+       mo=$(printf "%02d" ${mm})
+       cat ${workdir}/monthly_regrid_${mo}_job.log
+   done
+   exit 1
+else
+   echo "All conversion program threads completed succesfully"
+fi
+
+for mm in $(seq ${chunk_start_month} ${chunk_stop_month}); do
+    mo=$(printf "%02d" ${mm})
+    (split_ccc_field $mo > monthly_ccc_field_split_${mo}.log 2>&1) &
+    sleep 3
+done
+wait
+
+# Wait for each pid explicitly and check their exit status, and
+# Save the monthly netCDF output to the run database.
+failures=""
+for mm in $(seq ${chunk_start_month} ${chunk_stop_month}); do
+    mo=$(printf "%02d" ${mm})
+
+    wait ${pids[${mm}]} || failures="${failures} $mm"
+
+    gsdir=${uxxx}_${runid}_${chunk_start_year}_m${mo}_gs
+    save ${TASK_BASEDIR}/output/model/gsdir/${gem_date_string}00_${mo} $gsdir
+done
+
+if [[ -z ${failures} ]]; then
+    echo "All conversion tasks completed successfully!"
+    echo "  Model history files in CCCma format created"
+else
+    echo "Failures detected!"
+    for mm in ${failures}; do
+        echo "=================== Output from conversion for month $mm ========================"
+        cat monthly_regrid_$(printf "%02d" ${mm})_job.log
+        echo ""
+    done
+    exit 1
+fi
+set -x
+
+echo "model history files in CCCma format created"

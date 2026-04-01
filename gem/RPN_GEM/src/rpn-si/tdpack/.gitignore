@@ -1,0 +1,13 @@
+#----- Compiled object/library files
+*.o
+*.a
+
+#----- Editor pattern
+*.sw[po]
+*~
+*.code-workspace
+
+#----- build directory at the root path
+/build**/*
+/.vscode/
+

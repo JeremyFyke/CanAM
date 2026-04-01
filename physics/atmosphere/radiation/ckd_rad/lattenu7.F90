@@ -30,7 +30,6 @@ subroutine lattenu7(tau0, taubnd, ib, ig, o3, q, co2, ch4, an2o, dp, &
                     cl6h2o, cl7co2u, cl8h2o, cl9h2o, &
                     cl1co2gh, cl3h2ogh, cl4h2ogh, cl4n2ogh, cl4ch4gh, &
                     cl5o3gh, cl7co2gh, cl8h2ogh, cl9h2ogh
-  
   use phys_parm_defs, only : pp_moon_layer_CO2_fac, &
                              pp_moon_layer_CH4_fac, &
                              pp_moon_layer_Q_fac, &

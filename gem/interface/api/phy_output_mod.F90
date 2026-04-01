@@ -32,12 +32,13 @@ module phy_output_mod
    !        in phy_output1
    !@public_functions
    public :: phy_output,phy_output0,phy_output1_4,phy_output1_8
+   public :: phy_output_xgrid
    !@public_params
    !@public_vars
 !*@/
 !!!#include <arch_specific.hf>
 #include <rmnlib_basics.hf>
-#include <msg.h>
+#include <rmn/msg.h>
 
    interface phy_output
       module procedure phy_output0
@@ -47,23 +48,85 @@ module phy_output_mod
 
 contains
 
+   subroutine phy_output_xgrid(Out_unf, Out_dateo, Out_deet, Out_npas, Out_etik_S, &
+                               Out_ig1, Out_ig2, Out_ig3, Out_ig4, Out_rewrit_L, &
+                               F_step, Out3_iome, Ptopo_couleur)
+     use agcm_types_mod,   only: phys_options
+     use tracers_info_mod, only: xsfxtc, xtvit0, offset_co2_mmr_lowlev, offset_co2_mmr_lowlevp
+     use times_mod,        only: delt
+     use mpi_info_mod,     only: mynode
+
+     implicit none
+     integer, intent(in)           :: Out_unf,Out_dateo,Out_deet,Out_npas
+     integer, intent(in)           :: Out_ig1, Out_ig2, Out_ig3, Out_ig4
+     integer, intent(in)           :: Out3_iome, Ptopo_couleur
+     integer, intent(in)           :: F_step
+     logical, intent(in)           :: Out_rewrit_L
+     character(len=12), intent(in) :: Out_etik_S
+
+     real, dimension(:), allocatable :: wk
+     integer :: ip2, ip3
+     integer :: ierr
+     integer, external :: fstecr
+
+     if (phys_options%specified_co2) return
+
+     if (Ptopo_couleur == 0 .and. Out3_iome > 0) then
+
+         if (.not. phys_options%specified_anncycle_co2_lowlev) then
+
+           ip2 = int(dble(F_step) * dble(delt) / 3600.d0)
+           ierr = fstecr(xsfxtc, wk, -32, Out_unf, Out_dateo, Out_deet, Out_npas, &
+                        1, 1, 1, 0, ip2, 0, 'Y', "XSFX", Out_etik_S, 'X', &
+                        Out_ig1, Out_ig2, Out_ig3, Out_ig4, 133, Out_rewrit_L)
+           ierr = fstecr(xtvit0, wk, -32, Out_unf, Out_dateo, Out_deet, Out_npas, &
+                        1, 1, 1, 0, ip2, 0, 'Y', "XTVI", Out_etik_S, 'X', &
+                        Out_ig1, Out_ig2, Out_ig3, Out_ig4, 133, Out_rewrit_L)
+
+        else !for specified_anncycle_co2_lowlev
+
+           ip2 = int(dble(F_step) * dble(delt) / 3600.d0)
+           ierr = fstecr(offset_co2_mmr_lowlev, wk, -32, Out_unf, Out_dateo, Out_deet, Out_npas, &
+                        1, 1, 1, 0, ip2, 0, 'Y', "C2XM", Out_etik_S, 'X', &
+                        Out_ig1, Out_ig2, Out_ig3, Out_ig4, 133, Out_rewrit_L)
+           ierr = fstecr(offset_co2_mmr_lowlevp, wk, -32, Out_unf, Out_dateo, Out_deet, Out_npas, &
+                        1, 1, 1, 0, ip2, 0, 'Y', "C2XP", Out_etik_S, 'X', &
+                        Out_ig1, Out_ig2, Out_ig3, Out_ig4, 133, Out_rewrit_L)
+
+        end if
+     end if
+
+     return
+   end subroutine phy_output_xgrid
+
    !/@*
-   function phy_output0(F_step) result(F_istat)
+   function phy_output0(F_step, F_basedir_S) result(F_istat)
+      use rpn_comm_itf_mod,  only: RPN_COMM_GRID
       implicit none
       !@objective
       !@arguments
       integer,intent(in) :: F_step
+      character(len=*),intent(in) :: F_basedir_S
       !@return
       integer :: F_istat
    !*@/
       character(len=*),parameter :: OUTCFG_NAME = 'outcfg.out'
       integer,save :: reduc_core(4)
       integer(INT64),save :: jdateo = -1
+      integer :: mynode
       real(REAL64),save :: dt_8 = 0.D0
       character(len=1024),save :: outcfg_S,basedir_S
       character(len=1024) :: dateo_S,config_dir0_S,pwd_S
       !---------------------------------------------------------------------
       F_istat = RMN_OK
+
+      ! Save the TRACERS_INFO file to a suitable output directory
+      call rpn_comm_rank(RPN_COMM_GRID, mynode, F_istat)
+      if (mynode == 0) then
+         call system('mv TRACERS_INFO ' // trim(F_basedir_S) // '/../')
+      end if
+      return
+
       if (jdateo == -1) then
          F_istat = min(wb_get('time_run_start',dateo_S),F_istat)
          jdateo = jdate_from_print(dateo_S)
@@ -280,7 +343,7 @@ contains
       mykind = RMN_CONV_ARBITRARY
       do k=1,my_nk
          zp1 = real(k)
-         call convip(my_ip1list(k), zp1, mykind, RMN_CONV_P2IPNEW, ' ', .not.RMN_CONV_USEFORMAT_L)
+         call convip_plus(my_ip1list(k), zp1, mykind, RMN_CONV_P2IPNEW, ' ', .not.RMN_CONV_USEFORMAT_L)
       enddo
       !---------------------------------------------------------------------
       return

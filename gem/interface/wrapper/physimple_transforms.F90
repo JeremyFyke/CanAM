@@ -14,7 +14,7 @@
 !CANADA, H9P 1J3; or send e-mail to service.rpn@ec.gc.ca
 !-------------------------------------- LICENCE END ---------------------------
 
-module physimple_transforms_mod
+module physimple_transforms
 
 contains
 
@@ -32,7 +32,7 @@ contains
       !     Checks the values after intrepolation, preform
       !     conversions of units and simple transformations
       !*@/
-#include <msg.h>
+#include <rmn/msg.h>
 #include <rmnlib_basics.hf>
 
       real(REAL64),parameter :: ONE_8   = 1.0d0
@@ -116,4 +116,4 @@ contains
       return
    end subroutine physimple_transforms3d
 
-end module physimple_transforms_mod
+end module physimple_transforms

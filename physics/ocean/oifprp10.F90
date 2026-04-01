@@ -83,7 +83,7 @@ subroutine oifprp10(sno, qg, albs, dens, &   !output
     if (gc(i)==1.) then
       dens(i)=0.
       if (snow(i) > 0.) then
-        if (.not.cpl_gtio_l) sno(i)=sno(i)+snow(i)*delt 
+          if (.not.cpl_gtio_l) sno(i)=sno(i)+snow(i)*delt 
         albs(i)=0.84
       endif
       if(sno(i) > 0.) then

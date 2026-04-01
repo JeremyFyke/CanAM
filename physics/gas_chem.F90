@@ -47,7 +47,9 @@
   real(kind=rc), dimension(ilg,nchl)       :: chltrox, chlsrox
   real(kind=rc), dimension(ilg,ilev,nchdg) :: chdgrox
 
-  real, dimension(ilg, ilev) :: acemphs, ssadphs, sfsaphs
+  real, dimension(ilg, ilev)    :: acemphs, ssadphs, sfsaphs
+  real, dimension(ilg, ilev)    :: heatch
+  real, dimension(ilg, ilev, 2) :: csadrox
 
   !
   ! Distribute the aircraft emissions across the model levels
@@ -69,11 +71,15 @@
   ! Call the gas-phase chemistry. Subroutine chem3 (wrapped in module
   ! chem3_main_mod.F90) is the main interface to the gas-phase chemistry code.
   ! The gas-phase chemistry includes emissions and dry deposition.
-  call chem3 (xrow, qrow, chltrox, chlsrox, chdgrox, wflxrox,          &
-              acemphs, pa%csadrow, pa%sfemrow, pa%vddprow, pa%vdsfrow, &
-              sfsaphs, pa%clifrow, pa%cmhfrow, pa%csalrol, pa%emlnrow, &
-              ssadphs, pressg, shj, shtj, throw, tfrow, cszchem,       &
+  call chem3 (xrow, qrow, chltrox, chlsrox, chdgrox, wflxrox,       &
+              acemphs, csadrox, pa%sfemrow, pa%vddprow, pa%vdsfrow, &
+              sfsaphs, heatch, pa%csalrol, ssadphs,                 &
+              pressg, shj, shtj, throw, tfrow, cszchem,             &
               delt, dtadv, iday, kount, il1, il2, msg, nbs)
+
+  ! Instantaneous output fields
+  pa%csadrow(il1:il2, 1:ilev, 1:2) = csadrox(il1:il2, 1:ilev, 1:2)
+  pa%cmhfrow(il1:il2, 1:ilev) = heatch(il1:il2, 1:ilev)
 
   ! Take copy of ozone in lowest model layer for high-frequency output
   pa%schmrow(il1:il2) = xrow(il1:il2,ilev,ito3)

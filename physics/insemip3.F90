@@ -40,8 +40,9 @@
 !
   use agcm_types_mod,   only: phys_arrays_type, phys_options, phys_diag
   use psizes_19,        only: ilev, levair, levwf, ntrac, ican, ntld
-  use phys_consts,      only: grav
-  use tracers_info_mod, only: modl_tracers, ico2, iso2, ibco, ibcy,  ioco, iocy, co2_xsfxcorr
+  use phys_consts,      only: grav, t1s
+  use tracers_info_mod, only: modl_tracers, ico2, iso2, ibco, ibcy, ioco, iocy, itrn, &
+                              co2_xsfxcorr
   use duparm,           only: nbins
   use intervals,        only: lsbeg
 !
@@ -115,6 +116,7 @@
   real, dimension(ilg) :: ddcrox !< Variable description\f$[units]\f$
   real, dimension(ilg) :: ddorox !< Variable description\f$[units]\f$
   real, dimension(ilg) :: ddsrox !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: ddprox !< {210-PB} dry deposition \f$[Kg/{m2-sec}]\f$
 
   ! Extra dust aerosol diagnostic ('xtradust') local arrays
   real, dimension(ilg) :: esdrox  !< Instantaneous Mineral dust emission (total) \f$[g/s]\f$
@@ -147,23 +149,20 @@
   integer :: jk
   integer :: nn
   !
-  real, dimension(levair), target :: zair_old = &
-           [ 610., 1220., 1830., 2440., 3050., 3660., 4270., &
-            4880., 5490., 6100., 6710., 7320., 7930., 8540., &
-            9150., 9760.,10370.,10980.,11590.,12200.,12810., &
-           13420.,14030.,14640.,15250. ]
-  real, dimension(levair), target :: zair_new = &
+  real, dimension(levair) :: zair = &
            [ 1000.,  2000.,  3000.,  4000.,  5000.,  6000.,  7000., &
              8000.,  9000., 10000., 11000., 12000., 13000., 14000., &
             15000., 16000., 17000., 18000., 19000., 20000., 21000., &
             22000., 23000., 24000., 25000.]
-  real, pointer, dimension(:) :: zair
+    real, dimension(levwf), parameter :: zwf = &
+           [100., 500., 1000., 2000., 3000., 6000.]
+
   !
   !=======================================================================
   !     * inject general tracer.
   !
+  pa%xsfxrow(il1:il2, 1:ntrac) = 0.0
   if ((.not. phys_options%specified_co2) .and. lsbeg) then
-     pa%xsfxrow(il1:il2, ico2) = 0.0
      pa%xsfxrow(il1:il2, ico2) = pa%xsfxrow(il1:il2, ico2) + pa%eco2row(il1:il2)
      !       
      !* Add CO2 flux from coupler over non-land (fcoorow > 0.0 only if the coupler's
@@ -278,7 +277,7 @@
   end do
   zfs(il1:il2,ilev+1)=0.
 !
-!     * save altitude.
+! save altitude.
 !
   pa%altirow(il1:il2, 1) = pa%altirow(il1:il2, 1) + (zfs(il1:il2, 1) + &
                     0.5 * (zfs(il1:il2, 1) - zfs(il1:il2, 2))) * saverad
@@ -328,36 +327,56 @@
         pa%esdxrow(il) = pa%esdxrow(il) + esdxrox(il) * saverad
      end do
   end if
+!
+!     * Radon emissions
+!
+  if (phys_options%enable_radon_lead) then
+     ! Calculate the instantaneous emission rate for Radon-222;
+     ! set to 1 molecules/cm^2/sec for unfrozen, snow-free ground
+     ! set to 0.3 molecules/cm^2/sec for frozen ground
+     ! zero emissions for glaciers and oceans/lakes
+     !
+     ! ----- emission of 1 atom/cm^2/sec as kg-Rn/m^2/sec
+     prx1 = 2220.0 / 6.022141e+23
 
+     do il = il1, il2
+        !  - land and snow-free -
+        if (pa%flndrow(il) > 0. .and. snorowl(il) <= 0.0) then
+           ! - not frozen soil -
+           if (gtrowl(il) <= t1s) then
+              xemis(il, ilev, itrn) = 0.3 * prx1
+           else
+              xemis(il, ilev, itrn) = prx1
+           end if
+        end if
+     end do
+!
+     pa%xsfxrow(il1:il2, itrn) = xemis(il1:il2, ilev, itrn)
+!
+     xemis(il1:il2, ilev, itrn) = facsf * xemis(il1:il2,ilev,itrn) / dp(il1:il2, ilev)
+  end if
 !
 !     * anthropogenic and anthropogenically influenced emissions.
 !
   if (phys_options%emists) then
     !
-    if (phys_options%with_2022_emissions) then
-      zair => zair_new
-    else
-      zair => zair_old
-    end if
-    !
     if (phys_options%pla) then
-      call xttemip(pa, xemis,                      &
+      call xttemip(pa, xemis, pltop,               &
                    dbcem1, dbcem2, dbcem3, dbcem4, &
                    docem1, docem2, docem3, docem4, &
                    dsuem1, dsuem2, dsuem3, dsuem4, &
-                   zair, levair, levwf, zf,        &
-                   zfs, dtadv, throw, zh, fact3d,  &
+                   zair, zwf, levair, levwf, zf, zfs, &
+                   dtadv, throw, pressg, zh, ph, shj, fact3d, &
                    il1, il2, ilg, ilev, ntrac)
       ! Half of the terpene emissions forms new particles near emission 
       ! sources, the other half can condense onto existing aerosol.
       ogpp(il1:il2,:) = ogpp(il1:il2,:) * 0.5
       docem2(il1:il2,:) = docem2(il1:il2,:) + ogpp(il1:il2,:)
 
-      pltop(:) = 0.0
     else
 
-      call xttemi2(pa, xemis, pressg, throw, zf, zfs, zair, &
-                   levwf, levair, zh, ph, shj, pltop, fact3d, &
+      call xttemi2(pa, xemis, pltop, pressg, throw, zf, zfs,      &
+                   zair, zwf, levair, levwf, zh, ph, shj, fact3d, &
                    il1, il2, ilg, ilev, ntrac)
     end if
     ! save fire plume top output for diagnostics
@@ -385,46 +404,35 @@
 !
   if (phys_diag%xtrachem .and. phys_options%emists) then
 
-     ! first add up anthro sectors used in both old and new lltrans 
+     ! first add up anthro sectors
      pa%eabbrow(il1:il2) = pa%eabbrow(il1:il2) + &
                            ( pa%bairrow(il1:il2) + pa%bstkrow(il1:il2) &
-                           + pa%bshirow(il1:il2) ) * saverad 
+                           + pa%bshirow(il1:il2) + pa%bsffrow(il1:il2) &
+                           + pa%babbrow(il1:il2)) * saverad 
 
      pa%eaborow(il1:il2) = pa%eaborow(il1:il2) + &
                            ( pa%oairrow(il1:il2) + pa%ostkrow(il1:il2) &
-                           + pa%oshirow(il1:il2) ) * saverad 
+                           + pa%oshirow(il1:il2) + pa%osffrow(il1:il2) &
+                           + pa%oabbrow(il1:il2)) * saverad 
 
      pa%eab4row(il1:il2) = pa%eab4row(il1:il2) + &
                            ( pa%sairrow(il1:il2) + pa%sstkrow(il1:il2) &
-                           + pa%sshirow(il1:il2) ) * saverad 
+                           + pa%sshirow(il1:il2) + pa%ssffrow(il1:il2) &
+                           + pa%sabbrow(il1:il2)) * saverad 
      
-     ! then add the remaining emissions depending on experiment configuration
-     if (phys_options%switch_new_lltrans) then 
+     ! then add the biomass burning emissions depending on experiment configuration
+     if (phys_options%ctem_fire) then
+        ! fire emissions from CLASSIC
+        pa%eabbrow(il1:il2) = pa%eabbrow(il1:il2) + pa%embcrow(il1:il2) * saverad
+        pa%eaborow(il1:il2) = pa%eaborow(il1:il2) + pa%emocrow(il1:il2) * saverad
+        pa%eab4row(il1:il2) = pa%eab4row(il1:il2) + pa%emso2row(il1:il2) * saverad
+     else 
+        ! prescribed fire emissions
+        pa%eabbrow(il1:il2) = pa%eabbrow(il1:il2) + ( pa%bsavrow(il1:il2) + pa%bfirrow(il1:il2) ) * saverad
+        pa%eaborow(il1:il2) = pa%eaborow(il1:il2) + ( pa%osavrow(il1:il2) + pa%ofirrow(il1:il2) ) * saverad
+        pa%eab4row(il1:il2) = pa%eab4row(il1:il2) + ( pa%ssavrow(il1:il2) + pa%sfirrow(il1:il2) ) * saverad
+     end if 
 
-        ! switch_new_lltrans=.true. anthro sectors
-        pa%eabbrow(il1:il2) = pa%eabbrow(il1:il2) + ( pa%bsffrow(il1:il2) + pa%babbrow(il1:il2) ) * saverad
-        pa%eaborow(il1:il2) = pa%eaborow(il1:il2) + ( pa%osffrow(il1:il2) + pa%oabbrow(il1:il2) ) * saverad
-        pa%eab4row(il1:il2) = pa%eab4row(il1:il2) + ( pa%ssffrow(il1:il2) + pa%sabbrow(il1:il2) ) * saverad
-
-        ! switch_new_lltrans=.true. biomass burning sectors
-        if (phys_options%ctem_fire) then
-           ! fire emissions from CLASSIC
-           pa%eabbrow(il1:il2) = pa%eabbrow(il1:il2) + pa%embcrow(il1:il2) * saverad
-           pa%eaborow(il1:il2) = pa%eaborow(il1:il2) + pa%emocrow(il1:il2) * saverad
-           pa%eab4row(il1:il2) = pa%eab4row(il1:il2) + pa%emso2row(il1:il2) * saverad
-        else 
-           ! prescribed fire emissions
-           pa%eabbrow(il1:il2) = pa%eabbrow(il1:il2) + ( pa%bsavrow(il1:il2) + pa%bfirrow(il1:il2) ) * saverad
-           pa%eaborow(il1:il2) = pa%eaborow(il1:il2) + ( pa%osavrow(il1:il2) + pa%ofirrow(il1:il2) ) * saverad
-           pa%eab4row(il1:il2) = pa%eab4row(il1:il2) + ( pa%ssavrow(il1:il2) + pa%sfirrow(il1:il2) ) * saverad
-        end if 
-
-     else
-        ! switch_new_lltrans=.false. mixed anthro and biomass burning sectors
-        pa%eabbrow(il1:il2) = pa%eabbrow(il1:il2) + ( pa%bsfcrow(il1:il2) + pa%bbiorow(il1:il2) ) * saverad
-        pa%eaborow(il1:il2) = pa%eaborow(il1:il2) + ( pa%osfcrow(il1:il2) + pa%obiorow(il1:il2) ) * saverad
-        pa%eab4row(il1:il2) = pa%eab4row(il1:il2) + ( pa%ssfcrow(il1:il2) + pa%sbiorow(il1:il2) ) * saverad
-     end if
   end if
 
 !=======================================================================
@@ -459,9 +467,10 @@
     end if
   end do
 !
-  call drydep6(xrow, pa%flndrow, gtrowl, gtrowi, ph, throw, fact3d,            &
-               ticn, snorowl, zsoi, qrow, zsnm, zfor, depbrol,                 &
-               dd4rox, dd6rox, dddrox, ddarox, ddcrox, ddbrox, ddorox, ddsrox, &
+  call drydep6(xrow, pa%flndrow, gtrowl, gtrowi, ph, throw, fact3d, &
+               ticn, snorowl, zsoi, qrow, zsnm, zfor, depbrol,      &
+               dd4rox, dd6rox, dddrox, ddarox, ddcrox, ddbrox,      &
+               ddorox, ddsrox, ddprox, &
                phys_diag%xtrachem, phys_options%pla, ilg, il1, il2, ilev, ntrac)
 !
   if (phys_diag%xtrachem) then
@@ -487,6 +496,11 @@
            pa%ddorow(il) = pa%ddorow(il) + ddorox(il) * saverad
            pa%ddsrow(il) = pa%ddsrow(il) + ddsrox(il) * saverad
         end do
+     end if
+
+     ! 210-Pb Dry deposition
+     if (phys_options%enable_radon_lead) then
+        pa%ddpbrow(il1:il2) = pa%ddpbrow(il1:il2) + ddprox(il1:il2) * saverad
      end if
   end if
 

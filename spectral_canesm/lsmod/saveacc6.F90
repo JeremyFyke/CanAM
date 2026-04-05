@@ -200,22 +200,6 @@
 
 !     * save selected fields on file nu3hr every is3hr (3-hour) steps.
 
-  if (ls6hr) then
-    k=kount
-    call putgg(srh6hpak, lon1, ilat, khem, npgg, k, nupr, &
-                      nc4to8("6H01"), 1)
-    call putgg(pcpr6hpak, lon1, ilat, khem, npgg, k, nupr, &
-                      nc4to8("6H02"), 1)
-    call putgg(pcpn6hpak, lon1, ilat, khem, npgg, k, nupr, &
-                      nc4to8("6H03"), 1)
-                                            
-    call pkzeros2(srh6hpak,ijpak,   1)
-    call pkzeros2(pcpr6hpak,ijpak,  1)
-    call pkzeros2(pcpn6hpak,ijpak,  1)
-  end if ! ls6hr
-
-   !     * save selected fields on file nu3hr every is3hr (3-hour) steps.
-
   if (ls3hr) then
     k=kount
     call putgg(cldt3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
@@ -414,6 +398,23 @@
                nc4to8("CFRD"), 1)
 
   end if ! ls3hr
+
+ !     * save selected fields on file nu3hr every is6hr (6-hour) steps.
+
+  if (ls6hr) then
+    k=kount
+    call putgg(srh6hpak, lon1, ilat, khem, npgg, k, nupr, &
+                      nc4to8("6H01"), 1)
+    call putgg(pcpr6hpak, lon1, ilat, khem, npgg, k, nupr, &
+                      nc4to8("6H02"), 1)
+    call putgg(pcpn6hpak, lon1, ilat, khem, npgg, k, nupr, &
+                      nc4to8("6H03"), 1)
+
+    call pkzeros2(srh6hpak,ijpak,   1)
+    call pkzeros2(pcpr6hpak,ijpak,  1)
+    call pkzeros2(pcpn6hpak,ijpak,  1)
+  end if ! ls6hr
+
   !
   if (lsbeg) then
     !
@@ -2959,25 +2960,23 @@
           call pkzeros2(ttpkpak,ijpak,ilev)
      end if
 
-     if (phys_diag%tprhsc .or. phys_diag%radforce) then
-          k = kount
+     k = kount
 
-          do l=1,ilev
-              call putgg(ttpspak(1,l), lon1, ilat, khem, npgg, k, nutd, &
+     do l=1,ilev
+        call putgg(ttpspak(1,l), lon1, ilat, khem, npgg, k, nupr, &
                                  nc4to8("TTPS"), lh(l))
-              call putgg(ttplpak(1,l), lon1, ilat, khem, npgg, k, nutd, &
+        call putgg(ttplpak(1,l), lon1, ilat, khem, npgg, k, nupr, &
                                  nc4to8("TTPL"), lh(l))
-              call putgg(ttscpak(1,l), lon1, ilat, khem, npgg, k, nutd, &
+        call putgg(ttscpak(1,l), lon1, ilat, khem, npgg, k, nupr, &
                                  nc4to8("TTSC"), lh(l))
-              call putgg(ttlcpak(1,l), lon1, ilat, khem, npgg, k, nutd, &
+        call putgg(ttlcpak(1,l), lon1, ilat, khem, npgg, k, nupr, &
                                  nc4to8("TTLC"), lh(l))
-          end do ! l
+     end do ! l
 
-          call pkzeros2(ttpspak,ijpak,ilev)
-          call pkzeros2(ttplpak,ijpak,ilev)
-          call pkzeros2(ttscpak,ijpak,ilev)
-          call pkzeros2(ttscpak,ijpak,ilev)
-     end if
+     call pkzeros2(ttpspak,ijpak,ilev)
+     call pkzeros2(ttplpak,ijpak,ilev)
+     call pkzeros2(ttscpak,ijpak,ilev)
+     call pkzeros2(ttscpak,ijpak,ilev)
 
      if (phys_diag%qprhsc) then
 
@@ -3596,29 +3595,31 @@
          call write_station_info(baltpal, cf_site_ind, nname, kount, & ! input
                                  lon1, ilat, l, num_sites, nusite)
 
-! pressure at convection base
-         var_name =" BCD"
-         nname = nc4to8(var_name)
-         call write_station_info(bcdpal, cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, l, num_sites, nusite)
+        if (phys_diag%xtraconv) then
+        ! pressure at convection base
+                var_name =" BCD"
+                nname = nc4to8(var_name)
+                call write_station_info(bcdpal, cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, l, num_sites, nusite)
 
-! pressure at convection top
-         var_name =" TCD"
-         nname = nc4to8(var_name)
-         call write_station_info(tcdpal, cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, l, num_sites, nusite)
+        ! pressure at convection top
+                var_name =" TCD"
+                nname = nc4to8(var_name)
+                call write_station_info(tcdpal, cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, l, num_sites, nusite)
 
-! fraction of time convection occurs
-         var_name ="CDCB"
-         nname = nc4to8(var_name)
-         call write_station_info(cdcbpal, cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, l, num_sites, nusite)
+        ! fraction of time convection occurs
+                var_name ="CDCB"
+                nname = nc4to8(var_name)
+                call write_station_info(cdcbpal, cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, l, num_sites, nusite)
 
-! fraction of time shallow convection occurs
-         var_name ="CSCB"
-         nname = nc4to8(var_name)
-         call write_station_info(cscbpal, cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, l, num_sites, nusite)
+        ! fraction of time shallow convection occurs
+                var_name ="CSCB"
+                nname = nc4to8(var_name)
+                call write_station_info(cscbpal, cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, l, num_sites, nusite)
+        end if
 
 ! 3d fields
       do l = 1, ilev
@@ -3641,11 +3642,13 @@
          call write_station_info(cicpak(1,l), cf_site_ind, nname, kount, & ! input
                                  lon1, ilat, lh(l), num_sites, nusite)
 
-! net convective mass flux
-         var_name =" DMC"
-         nname = nc4to8(var_name)
-         call write_station_info(dmcpal(1,l), cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, lh(l), num_sites, nusite)
+        if (phys_diag%xtraconv) then
+        ! net convective mass flux
+                var_name =" DMC"
+                nname = nc4to8(var_name)
+                call write_station_info(dmcpal(1,l), cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, lh(l), num_sites, nusite)
+        end if ! phys_diag%xtraconv
 
 ! temperature
          var_name ="   T"
@@ -3701,148 +3704,162 @@
          call write_station_info(rkhpal(1,l), cf_site_ind, nname, kount, & ! input
                                  lon1, ilat, lh(l), num_sites, nusite)
 
-! clear-sky lw heating
-         var_name ="TTLC"
-         nname = nc4to8(var_name)
-         call write_station_info(ttlcpal(1,l), cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, lh(l), num_sites, nusite)
+        if (phys_diag%xtrals) then
+        ! stratiform liquid cloud effective radius
+                var_name ="RLIQ"
+                nname = nc4to8(var_name)
+                call write_station_info(rliqpal(1,l), cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, lh(l), num_sites, nusite)
 
-! clear-sky sw heating
-         var_name ="TTSC"
-         nname = nc4to8(var_name)
-         call write_station_info(ttscpal(1,l), cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, lh(l), num_sites, nusite)
+                var_name ="CLIQ"
+                nname = nc4to8(var_name)
+                call write_station_info(cliqpal(1,l), cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, lh(l), num_sites, nusite)
 
-! stratiform liquid cloud effective radius
-         var_name ="RLIQ"
-         nname = nc4to8(var_name)
-         call write_station_info(rliqpal(1,l), cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, lh(l), num_sites, nusite)
+        ! stratiform ice cloud effective radius
+                var_name ="RICE"
+                nname = nc4to8(var_name)
+                call write_station_info(ricepal(1,l), cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, lh(l), num_sites, nusite)
 
-         var_name ="CLIQ"
-         nname = nc4to8(var_name)
-         call write_station_info(cliqpal(1,l), cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, lh(l), num_sites, nusite)
+                var_name ="CICE"
+                nname = nc4to8(var_name)
+                call write_station_info(cicepal(1,l), cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, lh(l), num_sites, nusite)
+        end if ! phys_diag%xtrals
 
-! stratiform ice cloud effective radius
-         var_name ="RICE"
-         nname = nc4to8(var_name)
-         call write_station_info(ricepal(1,l), cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, lh(l), num_sites, nusite)
+        if (phys_diag%tprhs) then
+        ! temperature tendency due to physics
+                var_name =" TTP"
+                nname = nc4to8(var_name)
+                call write_station_info(ttppal(1,l), cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, lh(l), num_sites, nusite)
+        end if
 
-         var_name ="CICE"
-         nname = nc4to8(var_name)
-         call write_station_info(cicepal(1,l), cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, lh(l), num_sites, nusite)
+        if (phys_diag%tprhsc .or. phys_diag%radforce) then
+        ! temperature tendency due to lw heating
+                var_name ="TTPL"
+                nname = nc4to8(var_name)
+                call write_station_info(ttplpal(1,l), cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, lh(l), num_sites, nusite)
 
-! temperature tendency due to physics
-         var_name =" TTP"
-         nname = nc4to8(var_name)
-         call write_station_info(ttppal(1,l), cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, lh(l), num_sites, nusite)
+        ! temperature tendency due to sw heating
+                var_name ="TTPS"
+                nname = nc4to8(var_name)
+                call write_station_info(ttpspal(1,l), cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, lh(l), num_sites, nusite)
 
-! temperature tendency due to strat. cloud and pbl mixing
-         var_name ="TTPP"
-         nname = nc4to8(var_name)
-         call write_station_info(ttpppal(1,l), cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, lh(l), num_sites, nusite)
+        ! clear-sky lw heating
+                var_name ="TTLC"
+                nname = nc4to8(var_name)
+                call write_station_info(ttlcpal(1,l), cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, lh(l), num_sites, nusite)
 
-         var_name ="TTPV"
-         nname = nc4to8(var_name)
-         call write_station_info(ttpvpal(1,l), cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, lh(l), num_sites, nusite)
+        ! clear-sky sw heating
+                var_name ="TTSC"
+                nname = nc4to8(var_name)
+                call write_station_info(ttscpal(1,l), cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, lh(l), num_sites, nusite)
+                                                                                
+        end if ! phys_diag%tprhsc .or. phys_diag%radforce
 
-! temperature tendency due to lw heating
-         var_name ="TTPL"
-         nname = nc4to8(var_name)
-         call write_station_info(ttplpal(1,l), cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, lh(l), num_sites, nusite)
+        if (phys_diag%tprhsc) then
+        ! temperature tendency due to strat. cloud and pbl mixing
+                var_name ="TTPP"
+                nname = nc4to8(var_name)
+                call write_station_info(ttpppal(1,l), cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, lh(l), num_sites, nusite)
 
-! temperature tendency due to sw heating
-         var_name ="TTPS"
-         nname = nc4to8(var_name)
-         call write_station_info(ttpspal(1,l), cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, lh(l), num_sites, nusite)
+                var_name ="TTPV"
+                nname = nc4to8(var_name)
+                call write_station_info(ttpvpal(1,l), cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, lh(l), num_sites, nusite)
 
-! temperature tendency due to convection
-         var_name ="TTPC"
-         nname = nc4to8(var_name)
-         call write_station_info(ttpcpal(1,l), cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, lh(l), num_sites, nusite)
+        ! temperature tendency due to convection
+                var_name ="TTPC"
+                nname = nc4to8(var_name)
+                call write_station_info(ttpcpal(1,l), cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, lh(l), num_sites, nusite)
 
-         var_name ="TTPM"
-         nname = nc4to8(var_name)
-         call write_station_info(ttpmpal(1,l), cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, lh(l), num_sites, nusite)
+                var_name ="TTPM"
+                nname = nc4to8(var_name)
+                call write_station_info(ttpmpal(1,l), cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, lh(l), num_sites, nusite)
+        end if ! phys_diag%tprhsc
 
-! specific humidity tendency due to convection
-         var_name ="QTPC"
-         nname = nc4to8(var_name)
-         call write_station_info(qtpcpal(1,l), cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, lh(l), num_sites, nusite)
+        if (phys_diag%qprhsc) then
+        ! specific humidity tendency due to convection
+                var_name ="QTPC"
+                nname = nc4to8(var_name)
+                call write_station_info(qtpcpal(1,l), cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, lh(l), num_sites, nusite)
 
-         var_name ="QTPM"
-         nname = nc4to8(var_name)
-         call write_station_info(qtpmpal(1,l), cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, lh(l), num_sites, nusite)
+                var_name ="QTPM"
+                nname = nc4to8(var_name)
+                call write_station_info(qtpmpal(1,l), cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, lh(l), num_sites, nusite)
 
-! specific humidity tendency due to strat. cloud and pbl mixing
-         var_name ="QTPP"
-         nname = nc4to8(var_name)
-         call write_station_info(qtpppal(1,l), cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, lh(l), num_sites, nusite)
+        ! specific humidity tendency due to strat. cloud and pbl mixing
+                var_name ="QTPP"
+                nname = nc4to8(var_name)
+                call write_station_info(qtpppal(1,l), cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, lh(l), num_sites, nusite)
 
-         var_name ="QTPV"
-         nname = nc4to8(var_name)
-         call write_station_info(qtpvpal(1,l), cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, lh(l), num_sites, nusite)
+                var_name ="QTPV"
+                nname = nc4to8(var_name)
+                call write_station_info(qtpvpal(1,l), cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, lh(l), num_sites, nusite)
+        end if ! phys_diag%qprhsc
+        if (phys_diag%qprhs) then
+        ! specific humidity tendency due to physics
+                var_name =" QTP"
+                nname = nc4to8(var_name)
+                call write_station_info(qtppal(1,l), cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, lh(l), num_sites, nusite)
+        end if ! phys_diag%qprhs
+        end do  ! l
 
-! specific humidity tendency due to physics
-         var_name =" QTP"
-         nname = nc4to8(var_name)
-         call write_station_info(qtppal(1,l), cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, lh(l), num_sites, nusite)
-       end do  ! l
+! 3d radiative flux fields, only if diagnostic requested
+      if (phys_diag%rad_flux_profs) then
+        do l = 1, ilev+2
+        ! lw upward
+                var_name ="FLAU"
+                nname = nc4to8(var_name)
+                call write_station_info(flaupal(1,l), cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, lrp(l), num_sites, nusite)
 
-! 3d radiative flux fields
-      do l = 1, ilev+2
-! lw upward
-         var_name ="FLAU"
-         nname = nc4to8(var_name)
-         call write_station_info(flaupal(1,l), cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, lrp(l), num_sites, nusite)
+        ! sw upward
+                var_name ="FSAU"
+                nname = nc4to8(var_name)
+                call write_station_info(fsaupal(1,l), cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, lrp(l), num_sites, nusite)
 
-! sw upward
-         var_name ="FSAU"
-         nname = nc4to8(var_name)
-         call write_station_info(fsaupal(1,l), cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, lrp(l), num_sites, nusite)
+        ! clear-sky lw upward
+                var_name ="FLCU"
+                nname = nc4to8(var_name)
+                call write_station_info(flcupal(1,l), cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, lrp(l), num_sites, nusite)
 
-! clear-sky lw upward
-         var_name ="FLCU"
-         nname = nc4to8(var_name)
-         call write_station_info(flcupal(1,l), cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, lrp(l), num_sites, nusite)
+        ! clear-sky sw upward
+                var_name ="FSCU"
+                nname = nc4to8(var_name)
+                call write_station_info(fscupal(1,l), cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, lrp(l), num_sites, nusite)
 
-! clear-sky sw upward
-         var_name ="FSCU"
-         nname = nc4to8(var_name)
-         call write_station_info(fscupal(1,l), cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, lrp(l), num_sites, nusite)
+        ! clear-sky lw downward
+                var_name ="FLCD"
+                nname = nc4to8(var_name)
+                call write_station_info(flcdpal(1,l), cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, lrp(l), num_sites, nusite)
 
-! clear-sky lw downward
-         var_name ="FLCD"
-         nname = nc4to8(var_name)
-         call write_station_info(flcdpal(1,l), cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, lrp(l), num_sites, nusite)
+        ! clear-sky sw downward
+                var_name ="FSCD"
+                nname = nc4to8(var_name)
+                call write_station_info(fscdpal(1,l), cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, lrp(l), num_sites, nusite)
 
-! clear-sky sw downward
-         var_name ="FSCD"
-         nname = nc4to8(var_name)
-         call write_station_info(fscdpal(1,l), cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, lrp(l), num_sites, nusite)
-
-       end do ! l
+        end do ! l
+      end if ! phys_diag%rad_flux_profs
 
       end if ! lsst
 

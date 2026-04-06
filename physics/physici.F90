@@ -680,6 +680,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   real :: savebeg
   real :: savemon
   real :: saverad
+  real :: savehf
   real :: sicn_crt
   real :: sigdiff1
   real :: sigdiff2
@@ -927,6 +928,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   savemon = 1./real(ismon)
   save3hr = 1./real(3*nint(3600./delt))
   save6hr = 1./real(6*nint(3600./delt))
+  savehf  = 1./real(ishf)
   rcdt    = 1./dtadv
   fac     = 1./(grav*dtadv)
   msg     = ilev-levs
@@ -1080,7 +1082,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
                   dpog, dshj, shj, sgj, shtj, sgbj, rain, snow, rainls, depbrol,     &
                   gustrol, utendcv, vtendcv, ozchm, hno3phs, nh3phs, nh4phs,         &
                   il1, il2, delt, dtadv, jlat, kount, lstag,                         &
-                  saverad, save3hr, save6hr, ishf, msg)
+                  saverad, save3hr, save6hr, savehf, ishf, msg)
 !
 ! =============================================================================
 ! Call the interface to gas-phase chemistry, when phys_options%gas_chem = TRUE
@@ -1100,7 +1102,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
                  tfrow, hrow, qlwc, qiwc, qcwvar, rmixrol, smixrol, rrefrol, srefrol, &
                  zclf, zcdn, sclfrow_pre, scdnrow_pre, slwcrow_pre, bcyload, dlonrow, &
                  qc, lclw, lcsw,  lscosp, radj, kount, jlat, idimr, ivtau, israd,     &
-                 saverad, savebeg, save3hr, il1, il2, lev)
+                 saverad, savebeg, save6hr, save3hr, savehf, ishf, il1, il2, lev)
   !
   !=======================================================================
   !     * accumulate the physical effects contributions.
@@ -1327,7 +1329,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
                   pressg,                                               &
                   shj, shtj, sgj, sgbj, shtxkj, shxkj,                  &
                   ilev, il1, il2, ilg, im,                              &
-                  ishf, lstag,                                          &
+                  savehf, ishf, lstag,                                          &
                   cdmrot, z0_momentum_rot, z0_heat_rot,                 &
                   qgrot, qfsrot, hfsrot)
   end if

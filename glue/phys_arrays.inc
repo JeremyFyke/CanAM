@@ -179,14 +179,11 @@ IF_BLOCK_END
   MKARR2DN(parrot,           parpat,               ILG,IM                , PART, Instantaneous clear-sky solar flux in photosynthetic sub-band at the surface for each t,  p, 0, )
   MKARR1DN(pblhrow,          pblhpak,              ILG                   , PBLH, Height of planetary boundary layer [metres]                                            ,  p, 0, )
   MKARR1DN(pbltrow,          pbltpak,              ILG                   , PBLT, Top of planetary boundary layer level index [dimensionless]                            ,  p, 0, )
-  MKARR1DN(pchfrow,          pchfpak,              ILG                   , PCHF, Higher saving frequency deep-convective precipitation rate [Kg/{m2-sec}]               ,  p, 0, )
   MKARR1DN(pcpcrow,          pcpcpak,              ILG                   , PCPC, Deep convective precipitation rate [Kg/{m2-sec}]                                       ,  p, 0, )
   MKARR1DN(pcprow,           pcppak,               ILG                   ,  PCP, Total precipitation rate [Kg/{m2-sec}]                                                 ,  p, 0, )
   MKARR1DN(pcpsrow,          pcpspak,              ILG                   , PCPS, Shallow convection precipitation rate [Kg/{m2-sec}]                                    ,  p, 0, )
-  MKARR1DN(plhfrow,          plhfpak,              ILG                   , PLHF, Higher saving frequency large-scale precipitation rate [Kg/{m2-sec}]                   ,  p, 0, )
   MKARR1DN(pmslrol,          pmslpal,              ILG                   , PSLL, Mean sea-level pressure averaged over coupling cycle [hPa]                             ,  p, 0, )
   MKARR1DN(psarow,           psapak,               ILG                   ,  PSA, Surface pressure [hPa]                                                                 ,  p, 0, )
-  MKARR1DN(pshfrow,          pshfpak,              ILG                   , PSHF, Higher saving frequency shallow-convective precipitation rate [Kg/{m2-sec}]            ,  p, 0, )
   MKARR1DN(psirow,           psipak,               ILG                   ,  PSI, Angle that minor axis is rotated from x axis; ie due east {-PI/2 <= PSIM_EAST <= PI/2} ,  p, 1, )
   MKARR1DN(pwatrom,          pwatpam,              ILG                   ,  PWM, Monthly-averaged PWAT [Kg/m2]                                                          ,  p, 0, )
   MKARR1DN(pwatrow,          pwatpak,              ILG                   , PWAT, Atmosphere precipitable water [Kg/m2]                                                  ,  p, 0, )
@@ -344,12 +341,43 @@ IF_BLOCK_END
   MKARR1DN(cict3hrow,        cict3hpak,            ILG                   , 3H31, Vertically integrated non-precipitating ice water [Kg/m2]                              ,  p, 0, )
   MKARR1DN(pmsl3hrow,        pmsl3hpak,            ILG                   , 3H32, Sea-level pressure [Pa]                                                                ,  p, 0, )
   MKARR1DN(stda3hrow,        stda3hpak,            ILG                   , 3H33, Average screen level {2m} dew point temperature [K]                                    ,  p, 0, )  !
+  MKARR1DN(swa3hrow,         swa3hpak,             ILG                   , 3H34, Average anemometer-level {10m} wind amplitude [m/sec]                                  ,  p, 0, )  
   !
   !     * 6-hour save fields (averaged not sampled)
   !
   MKARR1DN(srh6hrow,         srh6hpak,             ILG                   , 6H01, Average screen-level relative humidity [dimensionless]                                 ,  p, 0, )  
   MKARR1DN(pcpr6hrow,        pcpr6hpak,            ILG                   , 6H02, Total liquid precipitation rate [Kg/{m2-sec}]                                          ,  p, 0, )
   MKARR1DN(pcpn6hrow,        pcpn6hpak,            ILG                   , 6H03, Snowfall rate {water equivalent} [Kg/{m2-sec}]                                         ,  p, 0, )
+  MKARR1DN(swa6hrow,         srh6hpak,             ILG                   , 6H04, Average screen-level (10m) wind speed [m/s]                                            ,  p, 0, )  
+  MKARR1DN(st6hrow,          st6hpak,              ILG                   , 6H05, Average screen level {2m} temperature [K]                                              ,  p, 0, )
+  MKARR1DN(gt6hrow,          gt6hpak,              ILG                   , 6H06, Average surface temperature [K]                                                        ,  p, 0, )
+  MKARR1DN(su6hrow,          su6hpak,              ILG                   , 6H07, Average anemometer-level {10m} zonal wind [m/sec]                                      ,  p, 0, )
+  MKARR1DN(sv6hrow,          sv6hpak,              ILG                   , 6H08, Average anemometer-level {10m} meridional wind [m/sec]                                 ,  p, 0, )
+  MKARR1DN(sq6hrow,          sq6hpak,              ILG                   , 6H09, Average screen-level {2m} specific humidity [Kg/Kg]                                    ,  v, 0, )
+  MKARR1DN(fss6hrow,         fss6hpak,             ILG                   , 6H10, Average incident solar downward flux at the surface [W/m2]                             ,  p, 0, )
+  MKARR1DN(fdl6hrow,         fdl6hpak,             ILG                   , 6H11, Incident all-sky longwave downward flux at the surface aggregated over tiles [W/m2]    ,  p, 0, )  
+  !
+  !     * 1-hour save fields (averaged not sampled)
+  !
+  MKARR1DN(pchfrow,          pchfpak,              ILG                   , 1H01, Higher saving frequency deep-convective precipitation rate [Kg/{m2-sec}]               ,  p, 0, )
+  MKARR1DN(plhfrow,          plhfpak,              ILG                   , 1H02, Higher saving frequency large-scale precipitation rate [Kg/{m2-sec}]                   ,  p, 0, )  
+  MKARR1DN(pshfrow,          pshfpak,              ILG                   , 1H03, Higher saving frequency shallow-convective precipitation rate [Kg/{m2-sec}]            ,  p, 0, )
+  MKARR1DN(hfl1hrow,         hfl1hpak,             ILG                   , 1H04, Latent heat flux from surface into bottom of atmosphere [W/m2]                         ,  p, 0, )
+  MKARR1DN(hfs1hrow,         hfs1hpak,             ILG                   , 1H05, Sensible heat flux from surface into bottom of atmosphere [W/m2]                       ,  p, 0, )
+  MKARR1DN(srh1hrow,         srh1hpak,             ILG                   , 1H06, Average screen-level relative humidity [dimensionless]                                 ,  p, 0, )  
+  MKARR1DN(sq1hrow,          sq1hpak,              ILG                   , 1H07, Average screen-level {2m} specific humidity [Kg/Kg]                                    ,  v, 0, )
+  MKARR1DN(fdl1hrow,         fdl1hpak,             ILG                   , 1H08, Incident all-sky longwave downward flux at the surface aggregated over tiles [W/m2]    ,  p, 0, )
+  MKARR1DN(flg1hrow,         flg1hpak,             ILG                   , 1H09, Average net longwave downward flux at the surface [W/m2]                               ,  p, 0, )
+  MKARR1DN(fss1hrow,         fss1hpak,             ILG                   , 1H10, Average incident solar downward flux at the surface [W/m2]                             ,  p, 0, )
+  MKARR1DN(fsg1hrow,         fsg1hpak,             ILG                   , 1H11, Average absorbed solar downward flux at the surface [W/m2]                             ,  p, 0, )  
+  MKARR1DN(fsd1hrow,         fsd1hpak,             ILG                   , 1H12, Average direct solar flux received at the surface [W/m2]                               ,  p, 0, )
+  MKARR1DN(swa1hrow,         srh1hpak,             ILG                   , 1H13, Average screen-level (10m) wind speed [m/s]                                            ,  p, 0, )  
+  MKARR1DN(st1hrow,          st1hpak,              ILG                   , 1H14, Average screen level {2m} temperature [K]                                              ,  p, 0, )
+  MKARR1DN(gt1hrow,          gt1hpak,              ILG                   , 1H15, Average surface temperature [K]                                                        ,  p, 0, )
+  MKARR1DN(su1hrow,          su1hpak,              ILG                   , 1H16, Average anemometer-level {10m} zonal wind [m/sec]                                      ,  p, 0, )
+  MKARR1DN(sv1hrow,          sv1hpak,              ILG                   , 1H17, Average anemometer-level {10m} meridional wind [m/sec]                                 ,  p, 0, )
+
+  !
   !     * lakes.
   !
   MKARR1DN(ldmxrow,          ldmxpak,              ILG                   , LDMX, Average unresolved lake mixed-layer depth in grid cell [m]                             ,  p, 0, )

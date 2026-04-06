@@ -268,6 +268,8 @@
                       nc4to8("PMSL"), 1)
     call putgg(stda3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
                       nc4to8("STDA"), 1)
+    call putgg(swa3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
+                        nc4to8(" SWA"), 1)                      
 
     do m=1,im
       call putgg(gtpat  (1,m), lon1, ilat, khem, npgg, k, nu3hr, &
@@ -306,9 +308,10 @@
     call pkzeros2(cict3hpak,ijpak,   1)
     call pkzeros2(pmsl3hpak,ijpak,   1)
     call pkzeros2(st3hpak,ijpak,     1)
-    call pkzeros2(stda3hpak,ijpak,     1)
+    call pkzeros2(stda3hpak,ijpak,   1)
     call pkzeros2(su3hpak,ijpak,     1)
     call pkzeros2(sv3hpak,ijpak,     1)
+    call pkzeros2(swa3hpak,ijpak,    1)
 
     !
     ! sampled fields
@@ -403,16 +406,48 @@
 
   if (ls6hr) then
     k=kount
+    ! Save the time averaged fields
     call putgg(srh6hpak, lon1, ilat, khem, npgg, k, nupr, &
                       nc4to8("6H01"), 1)
     call putgg(pcpr6hpak, lon1, ilat, khem, npgg, k, nupr, &
                       nc4to8("6H02"), 1)
     call putgg(pcpn6hpak, lon1, ilat, khem, npgg, k, nupr, &
                       nc4to8("6H03"), 1)
+    call putgg(swa6hpak, lon1, ilat, khem, npgg, k, nupr, &
+                      nc4to8("6H04"), 1)
+    call putgg(st6hpak, lon1, ilat, khem, npgg, k, nupr, &
+                      nc4to8("6H05"), 1)
+    call putgg(gt6hpak, lon1, ilat, khem, npgg, k, nupr, &
+                      nc4to8("6H06"), 1)
+    call putgg(su6hpak, lon1, ilat, khem, npgg, k, nupr, &
+                      nc4to8("6H07"), 1)
+    call putgg(sv6hpak, lon1, ilat, khem, npgg, k, nupr, &
+                      nc4to8("6H08"), 1)
+    call putgg(sq6hpak, lon1, ilat, khem, npgg, k, nupr, &
+                      nc4to8("6H09"), 1)
+    call putgg(fss6hpak, lon1, ilat, khem, npgg, k, nupr, &
+                      nc4to8("6H10"), 1)
+    call putgg(fdl6hpak, lon1, ilat, khem, npgg, k, nupr, &
+                      nc4to8("6H11"), 1)
+
+    ! Save the sampled fields
+    call putgg(gtpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("6I01"), 1)
+    call putgg(supak, lon1, ilat, khem, npgg, k, nupr, nc4to8("6I02"), 1)
+    call putgg(svpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("6I03"), 1)
+    call putgg(pwatipak, lon1, ilat, khem, npgg, k, nupr, nc4to8("6I04"), 1)
 
     call pkzeros2(srh6hpak,ijpak,   1)
     call pkzeros2(pcpr6hpak,ijpak,  1)
     call pkzeros2(pcpn6hpak,ijpak,  1)
+    call pkzeros2(swa6hpak,ijpak,   1)
+    call pkzeros2(st6hpak,ijpak,    1)
+    call pkzeros2(gt6hpak,ijpak,    1)
+    call pkzeros2(su6hpak,ijpak,    1)
+    call pkzeros2(sv6hpak,ijpak,    1)
+    call pkzeros2(sq6hpak,ijpak,    1)
+    call pkzeros2(fss6hpak,ijpak,   1)
+    call pkzeros2(fdl6hpak,ijpak,   1)    
+
   end if ! ls6hr
 
   !
@@ -599,12 +634,45 @@
 
   if (lshf) then
     k=kount
-    call putgg(pchfpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("PCHF"), 1)
-    call putgg(plhfpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("PLHF"), 1)
-    call putgg(pshfpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("PSHF"), 1)
-    call pkzeros2(pchfpak,ijpak,   1)
-    call pkzeros2(plhfpak,ijpak,   1)
-    call pkzeros2(pshfpak,ijpak,   1)
+    call putgg(pchfpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H01"), 1)
+    call putgg(plhfpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H02"), 1)
+    call putgg(pshfpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H03"), 1)
+    call putgg(hfl1hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H04"), 1)
+    call putgg(hfs1hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H05"), 1)
+    call putgg(srh1hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H06"), 1)
+    call putgg(sq1hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H07"), 1)
+    call putgg(fdl1hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H08"), 1)
+    call putgg(flg1hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H09"), 1)
+    call putgg(fss1hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H10"), 1)
+    call putgg(fsg1hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H11"), 1)
+    call putgg(fsd1hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H12"), 1)
+    call putgg(swa1hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H13"), 1)
+    call putgg(st1hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H14"), 1)
+    call putgg(gt1hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H15"), 1)
+    call putgg(su1hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H16"), 1)
+    call putgg(sv1hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H17"), 1)
+
+
+    call putgg(pmslipal, lon1, ilat, khem, npgg, k, nupr, nc4to8("1I01"), 1)
+
+    call pkzeros2(pchfpak,ijpak,    1)
+    call pkzeros2(plhfpak,ijpak,    1)
+    call pkzeros2(pshfpak,ijpak,    1)
+    call pkzeros2(hfl1hpak,ijpak,   1)
+    call pkzeros2(hfs1hpak,ijpak,   1)
+    call pkzeros2(srh1hpak,ijpak,   1)
+    call pkzeros2(sq1hpak,ijpak,    1)
+    call pkzeros2(fdl1hpak,ijpak,   1)
+    call pkzeros2(flg1hpak,ijpak,   1)
+    call pkzeros2(fss1hpak,ijpak,   1)
+    call pkzeros2(fsg1hpak,ijpak,   1)
+    call pkzeros2(fsd1hpak,ijpak,   1)
+    call pkzeros2(swa1hpak,ijpak,   1)
+    call pkzeros2(st1hpak,ijpak,   1)
+    call pkzeros2(gt1hpak,ijpak,   1)
+    call pkzeros2(su1hpak,ijpak,   1)
+    call pkzeros2(sv1hpak,ijpak,   1)
+
 
     !     * save boundary layer output
     !

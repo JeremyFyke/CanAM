@@ -14,7 +14,7 @@
                       hrow, qlwc, qiwc, qcwvar, rmixrol, smixrol, rrefrol, srefrol,     &
                       zclf, zcdn, sclfrow, scdnrow, slwcrow, bcyload, dlonrow, qc,      &
                       lclw, lcsw, lscosp, radj, kount, jlat, idimr, ivtau, israd,       &
-                      saverad, savebeg, save3hr, il1, il2, lev)
+                      saverad, savebeg, save6hr, save3hr, savehf, ishf, il1, il2, lev)
 
   use times_mod,        only : delt
   use psizes_19,        only : im, nbs, nbl, ilg, ilev, ntrac, levoz, levsa, ioztyp, &
@@ -45,14 +45,17 @@
   integer, intent(in) :: jlat
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer, intent(in) :: lev  !< Number of vertical layers \f$[unitless]\f$
+  integer, intent(in) :: ishf  !< Timestep interval to save high frequency output \f$[unitless]\f$
   logical, intent(in) :: lcsw   !< Switch to do solar radiative transfer
                                 !! (.true.= use, .false. = don't use) \f$[unitless]\f$
   logical, intent(in) :: lclw   !< Switch to do thermal radiative transfer
                                 !! (.true.= use, .false. = don't use) \f$[unitless]\f$
-  logical, intent(in) :: lscosp   !< Switch to use COSP (.true.= use, .false. = don't use) \f$[unitless]\f$
+  logical, intent(in) :: lscosp  !< Switch to use COSP (.true.= use, .false. = don't use) \f$[unitless]\f$
+  real,    intent(in) :: save6hr !< Reciprocal of timestep interval to save 6-hour output \f$[unitless]\f$
   real,    intent(in) :: save3hr !< Reciprocal of timestep interval to save 3-hour output \f$[unitless]\f$
   real,    intent(in) :: savebeg !< Reciprocal of timestep interval to save fields for coupling \f$[unitless]\f$
-  real,    intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
+  real,    intent(in) :: saverad !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
+  real,    intent(in) :: savehf  !< Reciprocal of timestep interval to save high frequency output \f$[unitless]\f$
 
   type(phys_arrays_type), intent(inout)            :: pa
 
@@ -1137,6 +1140,8 @@
     pa%fsdcrow(il)= pa%fsdcrow(il) + (max(pa%csdrol(il), zero)) * saverad
     pa%fdlcrow(il)= pa%fdlcrow(il) + pa%fdlcrol(il) * saverad
     !
+    ! 3-hour output
+    !
     pa%cldt3hrow(il)=pa%cldt3hrow(il) + pa%cldtrol(il)*save3hr
     pa%fdl3hrow (il)=pa%fdl3hrow (il) + pa%fdlrol (il)*save3hr
     pa%fdlc3hrow(il)=pa%fdlc3hrow(il) + pa%fdlcrol(il)*save3hr
@@ -1156,6 +1161,23 @@
     pa%fso3hrow(il)  = pa%fso3hrow(il) + (max(pa%fsorol(il), zero)) * save3hr
     pa%clwt3hrow(il) = pa%clwt3hrow(il) + pa%clwtrol(il) * save3hr
     pa%cict3hrow(il) = pa%cict3hrow(il) + pa%cictrol(il) * save3hr
+
+    !
+    ! 6-hour output
+    !
+    pa%fss6hrow (il)=pa%fss6hrow (il) + fssfact       *save6hr
+    pa%fdl6hrow (il)=pa%fdl6hrow (il) + pa%fdlrol (il)*save6hr
+
+    !
+    ! 1-hour output
+    !  
+    if (ishf /= 0 ) then
+       pa%fdl1hrow (il)=pa%fdl1hrow (il) + pa%fdlrol (il)*savehf
+       pa%flg1hrow (il)=pa%flg1hrow (il) + pa%flgrol (il)*savehf
+       pa%fss1hrow (il)=pa%fss1hrow (il) + fssfact *savehf
+       pa%fsg1hrow (il)=pa%fsg1hrow (il) + fsgfact *savehf
+       pa%fsd1hrow (il)=pa%fsd1hrow (il) + (max(pa%fsdrol(il), zero))* savehf
+    end if
 
     pa%fssrol (il)    = fssfact
     pa%fsscrol(il)    = max(csdf, zero)

@@ -305,13 +305,13 @@ IF_BLOCK_END
   MKARR2DN(qtpprol,          qtpppal,              ILG,ILEV              , QTPI, Instantaneous specific humidity tendency from cloud microphysics [{Kg/Kg}/sec]         ,  v, 0, )
   MKARR2DN(qtpvrol,          qtpvpal,              ILG,ILEV              , QTVI, Instantaneous specific humidity tendency from vertical diffusion [{Kg/Kg}/sec]         ,  v, 0, )
   MKARR2DN(qtprol,           qtppal,               ILG,ILEV              ,  QTI, Instantaneous total specific humidity tendency from model physics [{Kg/Kg}/sec]        ,  v, 0, )
+IF_BLOCK(options%extra_diag_3h)
   !
   !     * 3-hour save fields.
   !
   MKARR1DN(cldt3hrow,        cldt3hpak,            ILG                   , 3H01, Average total cloud fraction [dimensionless]                                           ,  p, 0, )
   MKARR1DN(hfl3hrow,         hfl3hpak,             ILG                   , 3H02, Latent heat flux from surface into bottom of atmosphere [W/m2]                         ,  p, 0, )
   MKARR1DN(hfs3hrow,         hfs3hpak,             ILG                   , 3H03, Sensible heat flux from surface into bottom of atmosphere [W/m2]                       ,  p, 0, )
-  MKARR1DN(rof3hrol,         rof3hpal,             ILG                   , 3H04, Total {surface outflow and bottom drainage} runoff [Kg/{m2-sec}]                       ,  p, 0, )
   MKARR1DN(wgl3hrow,         wgl3hpak,             ILG                   , 3H05, Soil layer liquid water content [Kg/m2]                                                ,  p, 0, )
   MKARR1DN(wgf3hrow,         wgf3hpak,             ILG                   , 3H06, Soil layer frozen water content [Kg/m2]                                                ,  p, 0, )
   MKARR1DN(pcp3hrow,         pcp3hpak,             ILG                   , 3H07, Total precipitation rate [Kg/{m2-sec}]                                                 ,  p, 0, )
@@ -327,7 +327,6 @@ IF_BLOCK_END
   MKARR1DN(fsd3hrow,         fsd3hpak,             ILG                   , 3H17, Average direct solar flux received at the surface [W/m2]                               ,  p, 0, )
   MKARR1DN(fsg3hrow,         fsg3hpak,             ILG                   , 3H18, Average absorbed solar downward flux at the surface [W/m2]                             ,  p, 0, )
   MKARR1DN(fsgc3hrow,        fsgc3hpak,            ILG                   , 3H19, Net clear-sky solar flux at the surface [W/m2]                                         ,  p, 0, )
-  MKARR1DN(sq3hrow,          sq3hpak,              ILG                   , 3H20, Average screen-level {2m} specific humidity [Kg/Kg]                                    ,  v, 0, )
   MKARR1DN(st3hrow,          st3hpak,              ILG                   , 3H21, Average screen level {2m} temperature [K]                                              ,  p, 0, )
   MKARR1DN(su3hrow,          su3hpak,              ILG                   , 3H22, Average anemometer-level {10m} zonal wind [m/sec]                                      ,  p, 0, )
   MKARR1DN(sv3hrow,          sv3hpak,              ILG                   , 3H23, Average anemometer-level {10m} meridional wind [m/sec]                                 ,  p, 0, )
@@ -342,13 +341,19 @@ IF_BLOCK_END
   MKARR1DN(pmsl3hrow,        pmsl3hpak,            ILG                   , 3H32, Sea-level pressure [Pa]                                                                ,  p, 0, )
   MKARR1DN(stda3hrow,        stda3hpak,            ILG                   , 3H33, Average screen level {2m} dew point temperature [K]                                    ,  p, 0, )  !
   MKARR1DN(swa3hrow,         swa3hpak,             ILG                   , 3H34, Average anemometer-level {10m} wind amplitude [m/sec]                                  ,  p, 0, )  
+IF_BLOCK_END
+! These two arrays are used interactively not just for diagnostics
+MKARR1DN(sq3hrow,          sq3hpak,              ILG                   , 3H20, Average screen-level {2m} specific humidity [Kg/Kg]                                    ,  v, 0, )
+MKARR1DN(rof3hrol,         rof3hpal,             ILG                   , 3H04, Total {surface outflow and bottom drainage} runoff [Kg/{m2-sec}]                       ,  p, 0, )
+
+IF_BLOCK(options%extra_diag_6h)
   !
   !     * 6-hour save fields (averaged not sampled)
   !
   MKARR1DN(srh6hrow,         srh6hpak,             ILG                   , 6H01, Average screen-level relative humidity [dimensionless]                                 ,  p, 0, )  
   MKARR1DN(pcpr6hrow,        pcpr6hpak,            ILG                   , 6H02, Total liquid precipitation rate [Kg/{m2-sec}]                                          ,  p, 0, )
   MKARR1DN(pcpn6hrow,        pcpn6hpak,            ILG                   , 6H03, Snowfall rate {water equivalent} [Kg/{m2-sec}]                                         ,  p, 0, )
-  MKARR1DN(swa6hrow,         srh6hpak,             ILG                   , 6H04, Average screen-level (10m) wind speed [m/s]                                            ,  p, 0, )  
+  MKARR1DN(swa6hrow,         swa6hpak,             ILG                   , 6H04, Average screen-level (10m) wind speed [m/s]                                            ,  p, 0, )  
   MKARR1DN(st6hrow,          st6hpak,              ILG                   , 6H05, Average screen level {2m} temperature [K]                                              ,  p, 0, )
   MKARR1DN(gt6hrow,          gt6hpak,              ILG                   , 6H06, Average surface temperature [K]                                                        ,  p, 0, )
   MKARR1DN(su6hrow,          su6hpak,              ILG                   , 6H07, Average anemometer-level {10m} zonal wind [m/sec]                                      ,  p, 0, )
@@ -356,12 +361,14 @@ IF_BLOCK_END
   MKARR1DN(sq6hrow,          sq6hpak,              ILG                   , 6H09, Average screen-level {2m} specific humidity [Kg/Kg]                                    ,  v, 0, )
   MKARR1DN(fss6hrow,         fss6hpak,             ILG                   , 6H10, Average incident solar downward flux at the surface [W/m2]                             ,  p, 0, )
   MKARR1DN(fdl6hrow,         fdl6hpak,             ILG                   , 6H11, Incident all-sky longwave downward flux at the surface aggregated over tiles [W/m2]    ,  p, 0, )  
+IF_BLOCK_END
+IF_BLOCK(options%extra_diag_1h)
   !
   !     * 1-hour save fields (averaged not sampled)
   !
-  MKARR1DN(pchfrow,          pchfpak,              ILG                   , 1H01, Higher saving frequency deep-convective precipitation rate [Kg/{m2-sec}]               ,  p, 0, )
-  MKARR1DN(plhfrow,          plhfpak,              ILG                   , 1H02, Higher saving frequency large-scale precipitation rate [Kg/{m2-sec}]                   ,  p, 0, )  
-  MKARR1DN(pshfrow,          pshfpak,              ILG                   , 1H03, Higher saving frequency shallow-convective precipitation rate [Kg/{m2-sec}]            ,  p, 0, )
+  MKARR1DN(pcpc1hrow,        pcpc1hpak,            ILG                   , 1H01, Higher saving frequency deep-convective precipitation rate [Kg/{m2-sec}]               ,  p, 0, )
+  MKARR1DN(pcpl1hrow,        pcpl1hpak,            ILG                   , 1H02, Higher saving frequency large-scale precipitation rate [Kg/{m2-sec}]                   ,  p, 0, )  
+  MKARR1DN(pcps1hrow,        pcps1hpak,            ILG                   , 1H03, Higher saving frequency shallow-convective precipitation rate [Kg/{m2-sec}]            ,  p, 0, )
   MKARR1DN(hfl1hrow,         hfl1hpak,             ILG                   , 1H04, Latent heat flux from surface into bottom of atmosphere [W/m2]                         ,  p, 0, )
   MKARR1DN(hfs1hrow,         hfs1hpak,             ILG                   , 1H05, Sensible heat flux from surface into bottom of atmosphere [W/m2]                       ,  p, 0, )
   MKARR1DN(srh1hrow,         srh1hpak,             ILG                   , 1H06, Average screen-level relative humidity [dimensionless]                                 ,  p, 0, )  
@@ -371,12 +378,19 @@ IF_BLOCK_END
   MKARR1DN(fss1hrow,         fss1hpak,             ILG                   , 1H10, Average incident solar downward flux at the surface [W/m2]                             ,  p, 0, )
   MKARR1DN(fsg1hrow,         fsg1hpak,             ILG                   , 1H11, Average absorbed solar downward flux at the surface [W/m2]                             ,  p, 0, )  
   MKARR1DN(fsd1hrow,         fsd1hpak,             ILG                   , 1H12, Average direct solar flux received at the surface [W/m2]                               ,  p, 0, )
-  MKARR1DN(swa1hrow,         srh1hpak,             ILG                   , 1H13, Average screen-level (10m) wind speed [m/s]                                            ,  p, 0, )  
+  MKARR1DN(swa1hrow,         swa1hpak,             ILG                   , 1H13, Average screen-level (10m) wind speed [m/s]                                            ,  p, 0, )  
   MKARR1DN(st1hrow,          st1hpak,              ILG                   , 1H14, Average screen level {2m} temperature [K]                                              ,  p, 0, )
   MKARR1DN(gt1hrow,          gt1hpak,              ILG                   , 1H15, Average surface temperature [K]                                                        ,  p, 0, )
   MKARR1DN(su1hrow,          su1hpak,              ILG                   , 1H16, Average anemometer-level {10m} zonal wind [m/sec]                                      ,  p, 0, )
   MKARR1DN(sv1hrow,          sv1hpak,              ILG                   , 1H17, Average anemometer-level {10m} meridional wind [m/sec]                                 ,  p, 0, )
+IF_BLOCK_END
 
+  !
+  !     * high frequency save fields (Can be arbitary frequency)
+  !
+  MKARR1DN(pchfrow,          pchfpak,              ILG                   , 1H01, Higher saving frequency deep-convective precipitation rate [Kg/{m2-sec}]               ,  p, 0, )
+  MKARR1DN(plhfrow,          plhfpak,              ILG                   , 1H02, Higher saving frequency large-scale precipitation rate [Kg/{m2-sec}]                   ,  p, 0, )
+  MKARR1DN(pshfrow,          pshfpak,              ILG                   , 1H03, Higher saving frequency shallow-convective precipitation rate [Kg/{m2-sec}]            ,  p, 0, )
   !
   !     * lakes.
   !

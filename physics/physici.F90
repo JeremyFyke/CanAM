@@ -675,6 +675,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   real :: rcdt
   real :: rhoair
   real :: rog
+  real :: save1hr
   real :: save3hr
   real :: save6hr
   real :: savebeg
@@ -926,6 +927,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   savebeg = 1./real(isbeg)
   saverad = 1./real(israd)
   savemon = 1./real(ismon)
+  save1hr = 1./real(1*nint(3600./delt))
   save3hr = 1./real(3*nint(3600./delt))
   save6hr = 1./real(6*nint(3600./delt))
   savehf  = 1./real(ishf)
@@ -1082,7 +1084,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
                   dpog, dshj, shj, sgj, shtj, sgbj, rain, snow, rainls, depbrol,     &
                   gustrol, utendcv, vtendcv, ozchm, hno3phs, nh3phs, nh4phs,         &
                   il1, il2, delt, dtadv, jlat, kount, lstag,                         &
-                  saverad, save3hr, save6hr, savehf, ishf, msg)
+                  saverad, save1hr, save3hr, save6hr, save1hr, msg)
 !
 ! =============================================================================
 ! Call the interface to gas-phase chemistry, when phys_options%gas_chem = TRUE
@@ -1102,7 +1104,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
                  tfrow, hrow, qlwc, qiwc, qcwvar, rmixrol, smixrol, rrefrol, srefrol, &
                  zclf, zcdn, sclfrow_pre, scdnrow_pre, slwcrow_pre, bcyload, dlonrow, &
                  qc, lclw, lcsw,  lscosp, radj, kount, jlat, idimr, ivtau, israd,     &
-                 saverad, savebeg, save6hr, save3hr, savehf, ishf, il1, il2, lev)
+                 saverad, savebeg, save6hr, save3hr, save1hr, il1, il2, lev)
   !
   !=======================================================================
   !     * accumulate the physical effects contributions.
@@ -1122,7 +1124,8 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
                fwatrow, fcanrow, prerow, rain, snow, gtrowl, snorowl, fnrol, &
                gustrol, zsnm, zspd, zspdso, zspdsbs, gtrowbs, ustarbs, &
                radj,   dlonrow, arearow, jlat, il1, il2, ilg, iosic, &
-               kount,  gmt, savebeg, saverad, save3hr, save6hr, sicn_crt, lstag)
+               kount,  gmt, savebeg, saverad, save1hr, save3hr, save6hr, &
+               sicn_crt, lstag)
 
 
   !=======================================================================
@@ -1217,10 +1220,15 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   do il=il1,il2
     phys_arrays%pwatrow(il)   = phys_arrays%pwatrow(il) + pwatrol(il) * saverad
     phys_arrays%pwatrom(il)   = phys_arrays%pwatrom(il) + pwatrol(il) * savemon
-    phys_arrays%pwat3hrow(il) = phys_arrays%pwat3hrow(il) + pwatrol(il) * save3hr
     phys_arrays%psarow (il)   = phys_arrays%psarow (il) + 0.01 * pressg (il) * saverad
     phys_arrays%pwatirol(il)  = pwatrol(il)
   end do ! loop 955
+
+  if (phys_diag%extra_diag_3h) then
+    do il=il1,il2
+      phys_arrays%pwat3hrow(il) = phys_arrays%pwat3hrow(il) + pwatrol(il) * save3hr
+    end do ! loop 955
+  end if
 
   !====================================================================
   ! * Accumulate the lowest model level ("SURFACE") tracer field.

@@ -111,6 +111,9 @@ module agcm_types_mod
    logical :: xtrapla1
    logical :: xtrapla2
    logical :: xtrals
+   logical :: extra_diag_1h
+   logical :: extra_diag_3h
+   logical :: extra_diag_6h
    logical :: aodpth
    logical :: aodpth_masked
    logical :: xtradust
@@ -492,6 +495,9 @@ subroutine initialize_phys_diag( self, nml_unit, mynode )
   logical :: xtrapla1 = .false.
   logical :: xtrapla2 = .false.
   logical :: xtrals = .false.
+  logical :: extra_diag_1h = .false.
+  logical :: extra_diag_3h = .false.
+  logical :: extra_diag_6h = .false.
   logical :: aodpth = .false.
   logical :: aodpth_masked = .false.
   logical :: xtradust = .false.
@@ -524,6 +530,7 @@ subroutine initialize_phys_diag( self, nml_unit, mynode )
            radforce, radforce_scenario, radforce_trop_idx, tprhs, qprhs, uprhs, vprhs, &
            qconsav, tprhsc, qprhsc, uprhsc, vprhsc, xconsav, &
            xprhs, xprhsc, xtraconv, xtrachem, xtrapla1, xtrapla2, xtrals, aodpth, &
+           extra_diag_1h, extra_diag_3h, extra_diag_6h &
            xtradust, x01, x02, x03, x04, x05, x06, x07, x08, x09, pfrc, rad_flux_profs, &
            cdncfrc, amradfrc, ssradfrc, dsradfrc, bcradfrc, ocradfrc, aodpth_masked, canam_mach
 
@@ -734,6 +741,9 @@ subroutine initialize_phys_diag( self, nml_unit, mynode )
   self%xtrapla2 = xtrapla2
   self%xtrals = xtrals
   self%aodpth = aodpth
+  self%extra_diag_1h = extra_diag_1h
+  self%extra_diag_3h = extra_diag_3h
+  self%extra_diag_6h = extra_diag_6h
   self%aodpth_masked = aodpth_masked
   self%xtradust = xtradust
   self%x01 = x01

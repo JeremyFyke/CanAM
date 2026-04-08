@@ -1676,6 +1676,8 @@ program canam
     xsfxtc = 0.0d0
     xtvit0 = 0.0d0
 
+    phys_options%phys_init_mode = .true.
+
   else
     ! Section 1-b. Input for a restart of the model.
     !              Read data from file nusp

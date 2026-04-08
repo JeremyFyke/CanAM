@@ -193,7 +193,127 @@ module psizes_19
    integer :: izpblt  ! Number of diagnostic PBL thermodynamic state levels
    integer :: izpblm  ! Number of diagnostic PBL momentum state levels
 
+  ! * Spectral dynamical core specific parameters
+  integer :: ilendyn
+  integer :: ilenrst
+  integer :: ipid
+  integer :: ipidtmp
+  integer :: ivaltr
+  integer :: maxlen
+  integer :: nlev1e
+  integer :: nlev2e
+  integer :: nlev3e
+  integer :: nleve
+  !.....work space requirements
+  !     ipid is calculated in inparms_16
+
 contains
+
+  subroutine inparms_16(ipid)
+    !=======================================================================
+    !     * feb 18/2018 - m.lazare.  new support for ioztyp=6 for cmip6.
+    !     * may 08/2012 - m.lazare.  new version for gcm16:
+    !     *                          - support ioztyp=5.
+    !     * dec 21/2007 - m.lazare.  new version for gcm15g/h/i:
+    !     *                          - code cleaned up in conjunction with
+    !     *                            new scadr15; only used pointers kept.
+    !     * jun 01/2006 - m.lazare.  previous version for gcm15f:
+    !     *                          - iwrkph and iva no longer calculated since
+    !     *                            since physics workspace using pointers
+    !     *                            replaced by internal work arrays
+    !     *                            for this version.
+    !     * nov 27/2003 - l.solheim. previous version inparms_15d for
+    !     *                          gcm15b/c/d/e.
+    !     *                          - perform consistency checks on parmsub
+    !     *                            parameters and calculate iwrkph, iva
+    !     *                            and ipid work space dimensions
+    !=======================================================================
+    implicit none
+    integer, intent(inout) :: ipid
+    !.......perform consistency checks on parmsub parameters
+    if (nnodex < 1)                 call xit("INPARMS", - 1)
+    !
+
+    if (ioztyp < 1 .or. ioztyp > 6)  call xit("INPARMS", - 3)
+
+    ! * permitted choices for oxidants.
+    if (ioxtyp < 0 .or. ioxtyp > 1)  call xit("INPARMS", - 4)
+
+    if (lonp >= lonsl) then
+      if (mod(lonp,lonsl) /= 0)      call xit("INPARMS", - 5)
+    else
+      if (mod(lonsl,lonp) /= 0)      call xit("INPARMS", - 6)
+    end if
+
+    if (lond >= lonsld) then
+      if (mod(lond,lonsld) /= 0)     call xit("INPARMS", - 7)
+    else
+      if (mod(lonsld,lond) /= 0)     call xit("INPARMS", - 8)
+    end if
+    if (mod(nlat, nnodex) /= 0)     call xit("INPARMS", - 9)
+    if (mod(nlatd,nnodex) /= 0)     call xit("INPARMS", - 10)
+    if (mod(ilat, nlatj) /= 0)      call xit("INPARMS", - 11)
+    if (mod(ilatd,nlatjd) /= 0)     call xit("INPARMS", - 12)
+    !
+    !     * abort if lm is not a multiple of "NNODEX", since otherwise this will
+    !     * result in bad load-balancing for the legendre transform among
+    !     * nodes (due to high-low wave number pairing).
+    !     * note: use "NNODEX" instead of "NNODE" because "NNODE" is
+    !     *       integer*4 :: and code may not compile for "MOD" intrinsic !
+    !
+    if (mod(lmtotal,nnodex) /= 0)   call xit("INPARMS", - 13)
+    if (mod(lmtotal,2) /= 0)        call xit("INPARMS", - 14)
+    if (mod(latotal,nnodex) /= 0)   call xit("INPARMS", - 15)
+    if (mod(latotal,2) /= 0)        call xit("INPARMS", - 16)
+
+    !-----------------------------------------------------------------------
+    !       * ipid work space calculation
+    !-----------------------------------------------------------------------
+    !       * the work space of size "ipid" is used in several areas of the
+    !       * model: dynamics (ilendyn), mhexp_ (ilenmhe),
+    !       * mhanl_ (ilenmha), restart (ilenrst) and energetics.
+
+    ilendyn = ilgd * (6 * ilev + 3) + ilev * (4 * la + 2 * ilev + 5) + 2 * la
+
+    !       * for multiple-latitudes, work space is required for swapping
+    !       * data for maximum efficiency.
+    !       * the factor of four in the expression for "ivaltr" stems from
+    !       * the fact that the work space internal to these routines
+    !       * reflects operations on complex :: variables and there are 2 arrays.
+
+    nlev1e = 3 * ilev + levs + ntraca * ilev + 1
+    nlev2e = 2 * ilev + 1
+    nlev3e = 2 * ilev
+    nleve = nlev1e+nlev2e+1
+    ivaltr = 4 * max( ilhd * nlatjd * nleve, ilh * nlatj * nleve)
+
+    !       * space for rstart
+
+    ilenrst = ilev * 2
+
+    !       * resulting total space
+
+    ipidtmp = max(ilendyn,ilenrst,ivaltr)
+    ipid = ipidtmp + 1
+
+    !       write(6,*)'ILENDYN: ',ILENDYN
+    !       write(6,*)'NLEV1E,NLEV2E,NLEV3E,NLEVE,IVALTR: ',
+    !    &             nlev1e,nlev2e,nlev3e,nleve,ivaltr
+    !       write(6,*)'ILHD,NLATJD,NLEVE,ILH,NLATJ,NLEVE: ',
+    !    &             ilhd,nlatjd,nleve,ilh,nlatj,nleve
+    !       write(6,*)'ILENRST: ',ILENRST
+
+    !       * maxlen is an arbitrary limit on work space components
+    !       * it should be increased if and when required
+
+    maxlen = 999999999
+
+    !       * error exits
+
+    if (ipid  > maxlen)            call xit("INPARMS", - 18)
+    !
+    return
+  end subroutine inparms_16
 
 end module psizes_19
 !> \file

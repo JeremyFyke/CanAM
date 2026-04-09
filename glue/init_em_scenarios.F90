@@ -16,7 +16,7 @@
 !  Local variable declarations
 ! 
    integer   :: nml_read_status
-   integer   :: em_aerosol(3) ! Array to hold all of the aerosol scenario modes
+   integer   :: em_aerosol(4) ! Array to hold all of the aerosol scenario modes
    character(len=128) :: line
 !
 !    Assign default values for the em_scenario_cfgs namelist variables
@@ -26,9 +26,11 @@
    em_aerosol_bc_scn_mode = 99999
    em_aerosol_oc_scn_mode = 99999
    em_aerosol_sulf_scn_mode = 99999
+   em_ch4_scn_mode = 99999
    ind_bc = 1
    ind_oc = 2
    ind_sulf = 3
+   ind_ch4 = 4
 
    !-- Default (surface anthropogenic) CO2 emissions flag
    em_co2_scn_mode = -1
@@ -75,7 +77,7 @@
    !--- determine irefyra from value in namelist.
    irefyra = 0
    em_aerosol=[em_aerosol_bc_scn_mode, em_aerosol_oc_scn_mode, &
-               em_aerosol_sulf_scn_mode]
+               em_aerosol_sulf_scn_mode, em_ch4_scn_mode]
 
    ! If the BC, OC and sulfate emissions scenes are not set, then use the 
    ! scene for all aerosol emissions.

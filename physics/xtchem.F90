@@ -175,7 +175,7 @@
      end if
   else
   !
-     call xtchemie6(xrow, throw, qrow, dshj, shj,                           &
+     call xtchemie6(pa, xrow, throw, qrow, dshj, shj,                       &
                     pa%cszrol, zdayl, pressg, pa%sfrcrol,                   &
                     ohphs, h2o2phs, ozchm, no3phs, hno3phs, nh3phs, nh4phs, &
                     wdldrox, wdlarox, wdlcrox, wdlbrox, wdlorox, wdlsrox,   &

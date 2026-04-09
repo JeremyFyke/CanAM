@@ -33,7 +33,7 @@
   use cosp_defs,        only : iscosp, lev_cosp_max, temp_cosp_max
   use phys_cosp_itf,    only : llidar, lradar, llidartemp
   use tracers_info_mod, only : ico2, iso4, ibco, ibcy, &
-                               ioco, iocy, issa, issc, idua, iduc
+                               ioco, iocy, issa, issc, idua, iduc, ich4
   use tileinfo_mod,     only : iowat, iosic
   use em_scenarios_defs, only: ivtau
   use strat_aerosol_mod, only: strat_aerosol_optics
@@ -491,7 +491,12 @@
     else
        co2rox(il1:il2,1:ilev) = xrow(il1:il2,1:ilev,ico2)
     end if
-    !
+    
+   ! use prognostic methane 
+   if ( phys_options%prognostic_ch4==1 ) then
+      ch4rox(il1:il2,1:ilev) = xrow(il1:il2,1:ilev,ich4)
+   endif 
+
     iactive_rt = 1
     rad_scheme_s = phys_options%scheme_rad
     nstrm_s = phys_options%rad_flux_nstrm

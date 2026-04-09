@@ -194,6 +194,14 @@ subroutine phystepinit(phys_arrays, ni, trnch)
         phys_arrays%sstkrow(1:ni) = phys_arrays%sstkrol(1:ni)
         phys_arrays%ssavrow(1:ni) = phys_arrays%ssavrol(1:ni)
         phys_arrays%sfirrow(1:ni) = phys_arrays%sfirrol(1:ni)
+        if (options%prognostic_ch4 == 1) then
+           phys_arrays%cairrow(1:ni) = phys_arrays%cairrol(1:ni)
+           phys_arrays%cshirow(1:ni) = phys_arrays%cshirol(1:ni)
+           phys_arrays%csfcrow(1:ni) = phys_arrays%csfcrol(1:ni)
+           phys_arrays%cstkrow(1:ni) = phys_arrays%cstkrol(1:ni)
+           phys_arrays%cfirrow(1:ni) = phys_arrays%cfirrol(1:ni)
+           phys_arrays%cbiorow(1:ni) = phys_arrays%cbiorol(1:ni)
+        end if
      end if
 
      if (.not. options%specified_co2) then

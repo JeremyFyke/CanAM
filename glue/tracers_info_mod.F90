@@ -50,6 +50,7 @@ module tracers_info_mod
   integer :: ih2o = 0
   integer :: idms = 0
   integer :: iso2 = 0
+  integer :: ich4 = 0
 
   ! Bulk aerosol tracers
   integer :: iso4 = 0

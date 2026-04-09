@@ -24,6 +24,7 @@ module em_scenarios_defs
    integer :: em_aerosol_bc_scn_mode, ind_bc
    integer :: em_aerosol_oc_scn_mode, ind_oc
    integer :: em_aerosol_sulf_scn_mode, ind_sulf
+   integer :: em_ch4_scn_mode, ind_ch4
 
    !--- Flag to indicate how surface anthropogenic CO2 emissions are to be interpolated
    !--- it has the following meaning:
@@ -72,6 +73,7 @@ module em_scenarios_defs
    real(kind=8) :: ghg_co2_scn_offset, ghg_ch4_scn_offset, ghg_n2o_scn_offset
    real(kind=8) :: ghg_f11_scn_offset, ghg_f12_scn_offset, ghg_f113_scn_offset, ghg_f114_scn_offset
 
+   integer, parameter :: num_em_aero = 4 ! Maximum number of emission scenarios that could be set.
    !--- Flags to indicate how emissions of Ozone Depleting Substances (ODS) are
    !    to be interpolated if gas_chem=TRUE
    !--- ods_mode = -1       continuously update emission from ODS timeseries
@@ -82,8 +84,6 @@ module em_scenarios_defs
    !--- A year offset that is added to each ODS time array
    real(kind=8) :: ods_offset
 
-
-   integer, parameter :: num_em_aero = 3 ! Maximum number of emission scenarios that could be set.
    integer :: irefyra(num_em_aero)       ! Reference years to be used in aerosol emission
                                          ! scenario (if zero, AEROCOMM used).
                                          ! Determined from em_aerosol_*_scn_modes above
@@ -104,7 +104,7 @@ module em_scenarios_defs
    !--- Set up namelists for CanAM run-time options
    !-------------------------------------------------------------
    namelist /em_scenario_cfgs/ em_aerosol_scn_mode, em_aerosol_bc_scn_mode, em_aerosol_oc_scn_mode, &
-                               em_aerosol_sulf_scn_mode, em_co2_scn_mode, conc_ozone_scn_mode,  &
+                               em_aerosol_sulf_scn_mode, em_ch4_scn_mode, em_co2_scn_mode, conc_ozone_scn_mode,  &
                                vtau_scn_mode, vtaufile_type, vtau_offset_year,       &
                                ghg_co2_scn_mode, ghg_ch4_scn_mode, ghg_n2o_scn_mode, &
                                ghg_f11_scn_mode, ghg_f12_scn_mode, ghg_f113_scn_mode,&

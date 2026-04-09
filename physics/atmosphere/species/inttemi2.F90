@@ -47,6 +47,18 @@ subroutine inttemi2(pa,ilg,il1,il2,stepsm)
     pa%ssavrow(i) = ((stepsm - 1.0) * pa%ssavrow(i) + pa%ssavrol(i)) / stepsm      
     pa%sfirrow(i) = ((stepsm - 1.0) * pa%sfirrow(i) + pa%sfirrol(i)) / stepsm
     !
+    if (phys_options%prognostic_ch4 == 1) then
+       pa%cairrow(i) = ((stepsm - 1.0) * pa%cairrow(i) + pa%cairrol(i)) / stepsm
+       pa%cshirow(i) = ((stepsm - 1.0) * pa%cshirow(i) + pa%cshirol(i)) / stepsm
+       pa%cstkrow(i) = ((stepsm - 1.0) * pa%cstkrow(i) + pa%cstkrol(i)) / stepsm
+       pa%cfirrow(i) = ((stepsm - 1.0) * pa%cfirrow(i) + pa%cfirrol(i)) / stepsm
+       pa%csffrow(i) = ((stepsm - 1.0) * pa%csffrow(i) + pa%csffrol(i)) / stepsm
+       pa%csavrow(i) = ((stepsm - 1.0) * pa%csavrow(i) + pa%csavrol(i)) / stepsm
+       pa%cabbrow(i) = ((stepsm - 1.0) * pa%cabbrow(i) + pa%cabbrol(i)) / stepsm
+       pa%cterrow(i) = ((stepsm - 1.0) * pa%cterrow(i) + pa%cterrol(i)) / stepsm
+       pa%cothrow(i) = ((stepsm - 1.0) * pa%cothrow(i) + pa%cothrol(i)) / stepsm
+       pa%csuprow(i) = ((stepsm - 1.0) * pa%csuprow(i) + pa%csuprol(i)) / stepsm
+    end if
   end do
   !
   return

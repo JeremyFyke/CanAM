@@ -70,6 +70,9 @@
    call tracer_add(idx, itpb, ' LPB', '210-Pb                    ', 1,  0,  0,  1,  1,  0, 0 ,209.984, 0.0     , 1.0)
    call tracer_add(idx, itrn, ' RDN', 'Radon                     ', 1,  0,  0,  1,  1,  0, 0 ,222.018, 0.0     , 1.0)
    end if
+   if (phys_options%prognostic_ch4 > 0) then
+   call tracer_add(idx, ich4, 'CH4P', 'Prognostic methane        ', 1,  1,  2,  0,  0,  0, 0 , 16.043, 0.0, 1.0)
+   end if
 
    tracers_indx_last = idx   ! Save the last index
    phys_tracers_init = tracers_indx_last

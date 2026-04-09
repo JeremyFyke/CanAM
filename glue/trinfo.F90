@@ -65,7 +65,7 @@
                               num_agcm_tracers, num_phys_tracers, indxa, indxna, &
                               itrinit, itraflx, tracer_properties, ico2, &
                               xsrcrat, xsrcrm1, xpp, xp0, xpm, tficxm, &
-                              xsrc0,  xsrcm, xscl0, xsclm
+                              xsrc0,  xsrcm, xscl0, xsclm, ich4
   use strings,          only: upperc
   use mpi_info_mod,     only: mynode
 
@@ -301,6 +301,7 @@
     modl_tracers(nn) % bndc = init_agcm_tracers(nn) % bndc
     modl_tracers(nn) % tmin = tr_tmin(nn)
   end do
+
 
   ! Free init_agcm_tracers
   deallocate(init_agcm_tracers)

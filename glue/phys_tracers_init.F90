@@ -65,6 +65,10 @@
      idx = gaschem_tracers_init(idx)
    end if
 
+  if ( phys_options%prognostic_ch4==1 .or. phys_options%prognostic_ch4==2) then
+   call tracer_add(idx, ich4, 'CH4P', 'Prognostic methane        ', 1,  1,  2,  0,  0,  0, 0 , 16.043, 0.0, 1.0)
+  endif 
+
    tracers_indx_last = idx   ! Save the last index
    phys_tracers_init = tracers_indx_last
 

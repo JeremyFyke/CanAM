@@ -5,7 +5,7 @@
 !
 subroutine gettemi2 (nlon,incd,irefyr,iday,kount, &
                      ijpak,nuan,num_em_aero,ind_bc,    &
-                     ind_oc,ind_sulf)
+                     ind_oc,ind_sulf, ind_ch4)
   !
   !     * april 17, 2015 - m.lazare.     cosmetic revision (same name kept)
   !     *                                to have "keeptim" common block
@@ -36,6 +36,7 @@ subroutine gettemi2 (nlon,incd,irefyr,iday,kount, &
   integer, intent(in) :: ind_bc      !< Index of BC aerosol emission scenario \f$[]\f$
   integer, intent(in) :: ind_oc      !< Index of OC aerosol emission scenario \f$[]\f$
   integer, intent(in) :: ind_sulf    !< Index of sulfate aerosol emission scenario \f$[]\f$
+  integer, intent(in) :: ind_ch4    !< Index of CH4 emission scenario \f$[]\f$
 
   !==================================================================
   ! physical (adjustable) parameters
@@ -72,8 +73,8 @@ subroutine gettemi2 (nlon,incd,irefyr,iday,kount, &
   integer :: year_next(num_em_aero)
   integer :: mon_prev
   integer :: mon_next
-  integer :: ib2p_all,ib2p_bc,ib2p_oc,ib2p_sulf
-  integer :: ib2n_all,ib2n_bc,ib2n_oc,ib2n_sulf
+  integer :: ib2p_all,ib2p_bc,ib2p_oc,ib2p_sulf, ib2p_ch4
+  integer :: ib2n_all,ib2n_bc,ib2n_oc,ib2n_sulf, ib2n_ch4
   integer :: curr_year(num_em_aero)
 
   !--- a list containing mid month days of the year
@@ -164,13 +165,18 @@ subroutine gettemi2 (nlon,incd,irefyr,iday,kount, &
   ib2p_sulf = year_prev(ind_sulf) * 100 + mon_prev
   ib2n_sulf = year_next(ind_sulf) * 100 + mon_next
 
+  if (phys_options%prognostic_ch4==1) then
+    ib2p_ch4 = year_prev(ind_ch4) * 100 + mon_prev
+    ib2n_ch4 = year_next(ind_ch4) * 100 + mon_next
+  end if
+
   if (mynode == 0) then
     write(6, * )'GETTEMI2: year_prev,mon_prev: ', &
                      year_prev,mon_prev
     write(6, * )'GETTEMI2: year_next,mon_next: ', &
                      year_next,mon_next
-    write(6, * )'GETTEMI2: ib2p_bc,ib2n_bc,ib2p_oc,ib2n_oc,ib2p_sulf,ib2n_sulf: ',&
-                     ib2p_bc,ib2n_bc,ib2p_oc,ib2n_oc,ib2p_sulf,ib2n_sulf
+    write(6, * )'GETTEMI2: ib2p_bc,ib2n_bc,ib2p_oc,ib2n_oc,ib2p_sulf,ib2n_sulf,ib2p_ch4,ib2n_ch4: ',&
+                     ib2p_bc,ib2n_bc,ib2p_oc,ib2n_oc,ib2p_sulf,ib2n_sulf,ib2p_ch4,ib2n_ch4
   end if
   !
   !     * get new boundary fields for next mid-month day.
@@ -231,6 +237,30 @@ subroutine gettemi2 (nlon,incd,irefyr,iday,kount, &
         call getagbx(ssavpal,nc4to8("SSAV"),nuan,nlon,nlat,ib2n_sulf)
         call getagbx(sfirpal,nc4to8("SFIR"),nuan,nlon,nlat,ib2n_sulf)
 
+        if (phys_options%prognostic_ch4==1) then
+          call getagbx(csffpak,nc4to8("CSFF"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(cstkpak,nc4to8("CSTK"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(cshipak,nc4to8("CSHI"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(cabbpak,nc4to8("CABB"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(cairpak,nc4to8("CAIR"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(csavpak,nc4to8("CSAV"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(cfirpak,nc4to8("CFIR"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(cterpak,nc4to8("CTER"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(cothpak,nc4to8("COTH"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(csuppak,nc4to8("CSUP"),nuan,nlon,nlat,ib2n_ch4)
+
+          call getagbx(csffpal,nc4to8("CSFF"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(cstkpal,nc4to8("CSTK"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(cshipal,nc4to8("CSHI"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(cabbpal,nc4to8("CABB"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(cairpal,nc4to8("CAIR"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(csavpal,nc4to8("CSAV"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(cfirpal,nc4to8("CFIR"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(cterpal,nc4to8("CTER"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(cothpal,nc4to8("COTH"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(csuppal,nc4to8("CSUP"),nuan,nlon,nlat,ib2n_ch4)
+        endif
+
       else
         ! old sectors: have to stick with the old order or file won't read properly 
         call getagbx(sairpak,nc4to8("SAIR"),nuan,nlon,nlat,ib2n_sulf)
@@ -270,6 +300,22 @@ subroutine gettemi2 (nlon,incd,irefyr,iday,kount, &
         call getagbx(oshipal,nc4to8("OSHP"),nuan,nlon,nlat,ib2n_oc)
         call getagbx(ostkpal,nc4to8("OSTK"),nuan,nlon,nlat,ib2n_oc)
         call getagbx(ofirpal,nc4to8("OFIR"),nuan,nlon,nlat,ib2n_oc)
+
+        if (phys_options%prognostic_ch4==1) then
+          call getagbx(cairpak,nc4to8("CAIR"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(cshipak,nc4to8("CSHP"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(csfcpak,nc4to8("CSFC"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(cstkpak,nc4to8("CSTK"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(cfirpak,nc4to8("CFIR"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(cbiopak,nc4to8("CBIO"),nuan,nlon,nlat,ib2n_ch4)
+
+          call getagbx(cairpal,nc4to8("CAIR"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(cshipal,nc4to8("CSHP"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(csfcpal,nc4to8("CSFC"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(cstkpal,nc4to8("CSTK"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(cfirpal,nc4to8("CFIR"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(cbiopal,nc4to8("CBIO"),nuan,nlon,nlat,ib2n_ch4)
+        endif
       end if 
 
     end if  ! end case incd==0, kount==0
@@ -330,6 +376,29 @@ subroutine gettemi2 (nlon,incd,irefyr,iday,kount, &
         call getagbx(ssavpal,nc4to8("SSAV"),nuan,nlon,nlat,ib2n_sulf)
         call getagbx(sfirpal,nc4to8("SFIR"),nuan,nlon,nlat,ib2n_sulf)
         !
+        if (phys_options%prognostic_ch4==1) then
+          call getagbx(csffpak,nc4to8("CSFF"),nuan,nlon,nlat,ib2p_ch4)
+          call getagbx(cstkpak,nc4to8("CSTK"),nuan,nlon,nlat,ib2p_ch4)
+          call getagbx(cshipak,nc4to8("CSHI"),nuan,nlon,nlat,ib2p_ch4)
+          call getagbx(cabbpak,nc4to8("CABB"),nuan,nlon,nlat,ib2p_ch4)
+          call getagbx(cairpak,nc4to8("CAIR"),nuan,nlon,nlat,ib2p_ch4)
+          call getagbx(csavpak,nc4to8("CSAV"),nuan,nlon,nlat,ib2p_ch4)
+          call getagbx(cfirpak,nc4to8("CFIR"),nuan,nlon,nlat,ib2p_ch4)
+          call getagbx(cterpak,nc4to8("CTER"),nuan,nlon,nlat,ib2p_ch4)
+          call getagbx(cothpak,nc4to8("COTH"),nuan,nlon,nlat,ib2p_ch4)
+          call getagbx(csuppak,nc4to8("CSUP"),nuan,nlon,nlat,ib2p_ch4)
+
+          call getagbx(csffpal,nc4to8("CSFF"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(cstkpal,nc4to8("CSTK"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(cshipal,nc4to8("CSHI"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(cabbpal,nc4to8("CABB"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(cairpal,nc4to8("CAIR"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(csavpal,nc4to8("CSAV"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(cfirpal,nc4to8("CFIR"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(cterpal,nc4to8("CTER"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(cothpal,nc4to8("COTH"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(csuppal,nc4to8("CSUP"),nuan,nlon,nlat,ib2n_ch4)
+        endif
       else 
         ! old sectors: need to use original order or file won't read properly
         rewind nuan
@@ -372,6 +441,23 @@ subroutine gettemi2 (nlon,incd,irefyr,iday,kount, &
         call getagbx(ostkpal,nc4to8("OSTK"),nuan,nlon,nlat,ib2n_oc)
         call getagbx(ofirpal,nc4to8("OFIR"),nuan,nlon,nlat,ib2n_oc)
         !
+        if (phys_options%prognostic_ch4==1) then
+          rewind nuan
+          call getagbx(cairpak,nc4to8("CAIR"),nuan,nlon,nlat,ib2p_ch4)
+          call getagbx(cshipak,nc4to8("CSHP"),nuan,nlon,nlat,ib2p_ch4)
+          call getagbx(csfcpak,nc4to8("CSFC"),nuan,nlon,nlat,ib2p_ch4)
+          call getagbx(cstkpak,nc4to8("CSTK"),nuan,nlon,nlat,ib2p_ch4)
+          call getagbx(cfirpak,nc4to8("CFIR"),nuan,nlon,nlat,ib2p_ch4)
+          call getagbx(cbiopak,nc4to8("CBIO"),nuan,nlon,nlat,ib2p_ch4)
+
+          rewind nuan
+          call getagbx(cairpal,nc4to8("CAIR"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(cshipal,nc4to8("CSHP"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(csfcpal,nc4to8("CSFC"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(cstkpal,nc4to8("CSTK"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(cfirpal,nc4to8("CFIR"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(cbiopal,nc4to8("CBIO"),nuan,nlon,nlat,ib2n_ch4)
+        endif
       end if
       
       !
@@ -406,6 +492,12 @@ subroutine gettemi2 (nlon,incd,irefyr,iday,kount, &
         sshipak(i) = w1 * sshipal(i) + w2 * sshipak(i)
         sstkpak(i) = w1 * sstkpal(i) + w2 * sstkpak(i)
         sfirpak(i) = w1 * sfirpal(i) + w2 * sfirpak(i)
+        if ( phys_options%prognostic_ch4==1 ) then
+          cairpak(i) = w1 * cairpal(i) + w2 * cairpak(i)
+          cshipak(i) = w1 * cshipal(i) + w2  *cshipak(i)
+          cstkpak(i) = w1 * cstkpal(i) + w2 * cstkpak(i)
+          cfirpak(i) = w1 * cfirpal(i) + w2 * cfirpak(i)
+        end if
         !  new lltrans sectors: 
         if (phys_options%switch_new_lltrans) then      
           bsffpak(i) = w1 * bsffpal(i) + w2 * bsffpak(i)
@@ -417,6 +509,14 @@ subroutine gettemi2 (nlon,incd,irefyr,iday,kount, &
           ssffpak(i) = w1 * ssffpal(i) + w2 * ssffpak(i)
           sabbpak(i) = w1 * sabbpal(i) + w2 * sabbpak(i)
           ssavpak(i) = w1 * ssavpal(i) + w2 * ssavpak(i)
+          if ( phys_options%prognostic_ch4==1 ) then
+            csffpak(i) = w1 * csffpal(i) + w2 * csffpak(i)
+            cabbpak(i) = w1 * cabbpal(i) + w2 * cabbpak(i)
+            csavpak(i) = w1 * csavpal(i) + w2 * csavpak(i)
+            cterpak(i) = w1 * cterpal(i) + w2 * cterpak(i)
+            cothpak(i) = w1 * cothpal(i) + w2 * cothpak(i)
+            csuppak(i) = w1 * csuppal(i) + w2 * csuppak(i)
+          end if
         !  old lltrans sectors:
         else 
           bsfcpak(i) = w1 * bsfcpal(i) + w2 * bsfcpak(i)
@@ -425,6 +525,10 @@ subroutine gettemi2 (nlon,incd,irefyr,iday,kount, &
           obiopak(i) = w1 * obiopal(i) + w2 * obiopak(i)
           ssfcpak(i) = w1 * ssfcpal(i) + w2 * ssfcpak(i)
           sbiopak(i) = w1 * sbiopal(i) + w2 * sbiopak(i)
+          if ( phys_options%prognostic_ch4==1 ) then
+            csfcpak(i) = w1 * csfcpal(i) + w2 * csfcpak(i)
+            cbiopak(i) = w1 * cbiopal(i) + w2 * cbiopak(i)
+          end if
         end if 
       end do
     else
@@ -455,6 +559,19 @@ subroutine gettemi2 (nlon,incd,irefyr,iday,kount, &
         call getagbx(sairpal,nc4to8("SAIR"),nuan,nlon,nlat,ib2n_sulf)
         call getagbx(ssavpal,nc4to8("SSAV"),nuan,nlon,nlat,ib2n_sulf)
         call getagbx(sfirpal,nc4to8("SFIR"),nuan,nlon,nlat,ib2n_sulf)
+        if (phys_options%prognostic_ch4==1) then
+          rewind nuan
+          call getagbx(csffpal,nc4to8("CSFF"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(cstkpal,nc4to8("CSTK"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(cshipal,nc4to8("CSHI"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(cabbpal,nc4to8("CABB"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(cairpal,nc4to8("CAIR"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(csavpal,nc4to8("CSAV"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(cfirpal,nc4to8("CFIR"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(cterpal,nc4to8("CTER"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(cothpal,nc4to8("COTH"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(csuppal,nc4to8("CSUP"),nuan,nlon,nlat,ib2n_ch4)
+        endif
       else 
         ! old sectors: need to use original order or file won't read properly
         rewind nuan
@@ -476,6 +593,14 @@ subroutine gettemi2 (nlon,incd,irefyr,iday,kount, &
         call getagbx(oshipal,nc4to8("OSHP"),nuan,nlon,nlat,ib2n_oc)
         call getagbx(ostkpal,nc4to8("OSTK"),nuan,nlon,nlat,ib2n_oc)
         call getagbx(ofirpal,nc4to8("OFIR"),nuan,nlon,nlat,ib2n_oc)
+        if (phys_options%prognostic_ch4==1) then
+          call getagbx(cairpal,nc4to8("CAIR"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(cshipal,nc4to8("CSHP"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(csfcpal,nc4to8("CSFC"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(cstkpal,nc4to8("CSTK"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(cfirpal,nc4to8("CFIR"),nuan,nlon,nlat,ib2n_ch4)
+          call getagbx(cbiopal,nc4to8("CBIO"),nuan,nlon,nlat,ib2n_ch4)
+        endif
       end if
     end if
   end if

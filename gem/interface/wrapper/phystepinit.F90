@@ -239,6 +239,14 @@ subroutine phystepinit(phys_arrays, ni, nk, trnch)
               phys_arrays%bshirow(i) = phys_arrays%bshirol(i)
               phys_arrays%bstkrow(i) = phys_arrays%bstkrol(i)
               phys_arrays%bfirrow(i) = phys_arrays%bfirrol(i)
+              if ( options%prognostic_ch4==1 ) then
+               phys_arrays%cairrow(i) = phys_arrays%cairrol(i)
+               phys_arrays%cshirow(i) = phys_arrays%cshirol(i)
+               phys_arrays%csfcrow(i) = phys_arrays%csfcrol(i)
+               phys_arrays%cstkrow(i) = phys_arrays%cstkrol(i)
+               phys_arrays%cfirrow(i) = phys_arrays%cfirrol(i)
+               phys_arrays%cbiorow(i) = phys_arrays%cbiorol(i)
+              end if
            end do
         end if
      end if

@@ -431,6 +431,7 @@
 ../physics/atmosphere/species/xtemiss10.F90
 ../physics/atmosphere/species/xtchempam.F90
 ../physics/atmosphere/species/xtchemie6.F90
+../physics/atmosphere/species/ch4oxidation.F90
 ../physics/atmosphere/species/xtevolc4.F90
 ../physics/atmosphere/species/xttemi2.F90
 ../physics/atmosphere/species/xteaero4.F90

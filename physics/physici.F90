@@ -578,7 +578,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   use agcm_types_mod,   only: phys_options
   use agcm_types_mod,   only: phys_diag
   use tracers_info_mod, only: iiwc, ilwc, ih2o, ico2, ibcy, itta, ittb, itn5, &
-                              itnx, offset_co2_mmr_lowlevp, itraflx
+                              itnx, offset_co2_mmr_lowlevp, itraflx, ich4
   use tileinfo_mod,     only: iosic, iowat, iulak, irlic
   use duparm,           only: nbins
   use radcons_mod,      only: rmco2

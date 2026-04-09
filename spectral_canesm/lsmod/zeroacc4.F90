@@ -210,6 +210,7 @@
   call pkzeros2(altipak,ijpak,ilev)
   call pkzeros2(tbndpak,ijpak,ilev)
   call pkzeros2(tbndpal,ijpak,ilev)
+  call pkzeros2(taubndpak,ijpak,ilev)
   call pkzeros2(gsnopak,ijpak,ilev)
   call pkzeros2(fnlapak,ijpak,ilev)
   call pkzeros2(rkmpak,ijpak,ilev)
@@ -574,7 +575,7 @@
       call pkzeros2(abs4pak,ijpak,   1)
       call pkzeros2(abs5pak,ijpak,   1)
       call pkzeros2(abstpak,ijpak,   1)
-      call pkzeros2(ecaepak,ijpak,ilev)
+      call pkzeros2(ea55pak,ijpak,ilev)
       call pkzeros2(ecdupak,ijpak,ilev)
       call pkzeros2(ecsspak,ijpak,ilev)
 !

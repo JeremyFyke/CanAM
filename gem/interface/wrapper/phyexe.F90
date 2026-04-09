@@ -44,7 +44,7 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
 
 ! Dimensions that are defined in other modules
   use psizes_19, only : nxloc
-  use msizes,    only : ilev, im, ntrac, ntraca, ntracn, ptoit
+  use msizes,    only : ilev, im, ntrac, ntraca, ntracn, ptoitx
   implicit none
   !
   integer, intent(in) :: trnch !<
@@ -264,7 +264,7 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
 
   ! calculte sigma(shtj) at flux levels
   do i = 1, ni
-     shtj(i, 1) = ptoit / pressg(i)
+     shtj(i, 1) = ptoitx / pressg(i)
      shtj(i, nk) = 1.0
   end do
   do k = 2, nk - 1

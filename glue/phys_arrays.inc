@@ -557,6 +557,20 @@ IF_BLOCK_END
   MKARR2DN(xtviros,          xtvipas,              ILG,NTRAC             , VSxx, Sampled vertically-integrated tracer amount [Kg/m2]                                    ,  v, 0, 0, )
   MKARR2DN(xtvirow,          xtvipak,              ILG,NTRAC             , VIxx, Average vertically-integrated tracer amount over save period [Kg/m2]                   ,  p, 0, 0, )
   MKARR2DN(xtvirom,          xtvipam,              ILG,NTRAC             , VMxx, Monthly-average vertically-integrated tracer amount [Kg/m2]                            ,  p, 0, 0, )
+IF_BLOCK(.not. options%use_gem)
+  MKARR2DN(xsrfrol,          xsrfpal,              ILG,NTRAC             , XLxx, Average lowest layer tracer amount over coupling interval [Kg/Kg]                      ,  p, 0, 0, )
+  MKARR2DN(qwf0rol,          qwf0pal,              ILG,KLEV              , QWF0, Absolute value of moisture physics tendencies at time T0 [{Kg/Kg}/sec]                 ,  p, 0, 1, )
+  MKARR2DN(qwfmrol,          qwfmpal,              ILG,KLEV              , QWFM, Absolute value of moisture physics tendencies at time T-1 [{Kg/Kg}/sec]                ,  p, 0, 1, )
+  MKARR3DN(xwf0rol,          xwf0pal,              ILG,KLEV,NTRAC        , W0xx, Absolute value of tracer physics tendencies at time T0 [{Kg/Kg}/sec]                   ,  p, 0, 1, )
+  MKARR3DN(xwfmrol,          xwfmpal,              ILG,KLEV,NTRAC        , WMxx, Absolute value of tracer physics tendencies at time T-1 [{Kg/Kg}/sec]                  ,  p, 0, 1, )
+  MKARR2DN(xtpfrom,          xtpfpam,              ILG,NTRAC             , VFxx, Monthly-average vertically-integrated tracer hole-filling tendency [Kg/{m2-sec}]       ,  p, 0, 0, )
+  MKARR2DN(xtphrom,          xtphpam,              ILG,NTRAC             , VHxx, Monthly-average vertically-integrated tracer conservation correction tendency [Kg/{m2- ,  p, 0, 0, )
+  MKARR2DN(xtptrom,          xtptpam,              ILG,NTRAC             , VTxx, Monthly-average vertically-integrated absolute value of hybrid tracer tendency [Kg/{m2 ,  p, 0, 0, )
+  MKARR1DN(qtpfrom,          qtpfpam,              ILG                   ,  QFM, Monthly-saved vertically-integrated QTPF [Kg/{m2-sec}]                                 ,  p, 0, 0, )
+  MKARR1DN(qtphrom,          qtphpam,              ILG                   ,  QHM, Monthly-saved vertically-integrated QTPH [Kg/{m2-sec}]                                 ,  p, 0, 0, )
+  MKARR1DN(qtptrom,          qtptpam,              ILG                   ,  QTM, Monthly-averaged vertically-integrated QTPT [Kg/{m2-sec}]                              ,  p, 0, 0, )
+  MKARR1DN(psrol  ,          pspal,                ILG                   ,  PSL, Instantaneous surface pressure [hPa]                                                   ,  p, 0, 0, )
+IF_BLOCK_END
   !
   !     * land surface scheme arrays.
   !
@@ -623,8 +637,10 @@ IF_BLOCK(options%agcm_classic)
   MKARR3DN(wetsrot,          wetspat,              ILG,NTLD,NSLOPES      , WETS, Slope based wetland fraction for % slopes .025 .05 .10 .15 .20 .25 .30 .35 [fraction]  ,  p, 1, 3, )
 IF_BLOCK_ELSE
   MKARR3DN(fcanrot,          fcanpat,              ILG,NTLD,ICANP1       , FCAN, Tiled {land only} areal fraction of CLASS canopy type [fraction]                       ,  p, 1, 3, )
-!  MKARR2DN(drnrot,           drnpat,               ILG,NTLD              ,  DRN, Tiled {land only} drainage factor for CLASS. NOTE that this is currently overwritten by,  p, 1, 3, )
   MKARR1DN(wetsrow,          wetspak,              ILG                   , WETS, Specified slope-based max. wetland fraction fromm which dynamic wetland fraction is ca ,  p, 1, 3, )
+IF_BLOCK_END
+IF_BLOCK(.not. (options%agcm_classic .and. options%use_gem))
+  MKARR2DN(drnrot,           drnpat,               ILG,NTLD              ,  DRN, Tiled {land only} drainage factor for CLASS. NOTE that this is currently overwritten by,  p, 1, 3, )
 IF_BLOCK_END
   MKARR1DN(lrinrow,          lrinpak,              ILG                   , LRIN, Average resolved lake-ice fraction in grid cell [dimensionless]                        ,  p, 1, 3, )
   MKARR1DN(spotrow,          spotpak,              ILG                   , SPOT, Fraction of paleo lake bed soils [dimensionless]                                       ,  p, 1, 3, )

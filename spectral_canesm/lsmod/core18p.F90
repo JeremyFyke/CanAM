@@ -200,7 +200,7 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
   use compak,            only : dlonpak, radjpak, wjpak
   use times_mod,         only : kstart, kount
   use phys_consts,       only : grav, rgas, pi, rayon
-  use intervals,         only : israd, ismon
+  use intervals,         only : israd, ismon, isbeg
   use agcm_types_mod,    only : phys_arrays_type
   use agcm_types_mod,    only : phys_options
   use agcm_types_mod,    only : phys_diag
@@ -829,6 +829,21 @@ subroutine core18p (j, ioff, joff, ioffz, joffz, nlevi, nlevo, &
     phys_arrays%psrol(il)     = pressg(il)
   end do ! il
   !
+
+  do n = 1,ntrac
+    if (n == ico2 .and. phys_options%decoupled_bgc_co2) then
+!      for c4mip radiatively coupled simulation make ocean see pi co2
+!      i.e. biogeochemistry is decoupled
+       do il = il1, il2
+          phys_arrays%xsrfrol(il,n)=phys_arrays%xsrfrol(il,n)+284.317*1.5188126*1.e-6/real(isbeg)
+       end do
+    else
+       do il = il1, il2
+          phys_arrays%xsrfrol(il,n)=phys_arrays%xsrfrol(il,n)+xorow(il,ilev,n)/real(isbeg)
+       end do
+    end if
+  end do
+
   if (.not.speccor) then
     !
     ! * If not running with spectral correction for hole-filling, we subtract

@@ -47,7 +47,7 @@ module msizes
   integer :: levs
 
   !
-  integer :: ip0j
+  !integer :: ip0j
 
   !     * physics "latitude" dimension
   integer :: ilg
@@ -74,7 +74,127 @@ module msizes
   integer :: lndcvrmod
   integer :: lndcvr_offset
 
-  real :: ptoit
+  real :: ptoitx
+
+  ! * Spectral dynamical core specific parameters
+  !     * number of longitudes on the physics grid
+  integer :: lonsl
+  !     * physics "chained latitude" dimension
+  !     * ilg = lonp+1        for sublatitude case
+  !     * ilg = ilgsl*nlatj+1 for chained latitude case
+  !     * number of longitudes on the zonal grid (obviously 1 for the spectral model)
+  integer, parameter :: lonsz = 1
+
+  !     * zonal mean latitude dimension
+  integer :: ilgz
+
+  !**********The following grid sizes are only used in the spectral model *********!
+  !*
+  !********************************************************************************!
+  !     * number of smp nodes ...use mpi for nnode>1
+  integer :: nnodex
+
+  !.....physical dimension sizes
+  !     * number of longitudes on the physics grid
+  integer :: ilgsl
+
+  !     * number of longitudes on the dynamics grid
+  integer :: lonsld
+  integer :: ilgsld
+
+  !     * number of gaussian latitudes on physics grid
+  integer :: nlat
+  integer :: ilat
+
+  !     * number of gaussian latitudes on dymanics grid
+  integer :: nlatd
+  integer :: ilatd
+
+  !.....parameters related to using multi- or sub- latitudes
+
+  !     * grid points per slice in physics
+  integer :: lonp
+
+  !     * grid points per slice in dynamics
+  integer :: lond
+
+  !     * number of chained physics latitudes or 1 for sublatitude cases
+  integer :: nlatj
+
+  !     * number of chained dymanics latitudes or 1 for sublatitude cases
+  integer :: nlatjd
+
+  integer :: nlatjm
+
+  !     * dynamics "chained latitude" dimension
+  !     * ilgd = lond+1          for sublatitude case
+  !     * ilgd = ilgsld*nlatjd+1 for chained latitude case
+  integer :: ilgd
+
+  !     * physics "chained latitude" dimension
+  integer :: ilg_tp
+
+  !     * dynamics "chained latitude" dimension
+  integer :: ilg_td
+
+  !     * used to dimension arrays in "GR1" common
+  integer :: idlm
+
+  !     * first dimension of physics "pak" arrays
+  integer :: ip0j
+
+  !     * first dimension of zonal "pak" arrays
+  integer :: ip0jz
+
+  !     * first dimension of dynamics "pak" arrays
+  integer :: dp0j
+
+  integer :: lon_tp
+
+  integer :: lon_td
+
+  !     * number of iterations in physics latitude loop
+  integer :: ntask_p
+
+  !     * number of iterations in dynamics latitude loop
+  integer :: ntask_d
+
+  integer :: ntask_m
+
+  !     * number of iterations in physics latitude loop for sublatitude case
+  integer :: ntask_tp
+
+  !     * number of iterations in dynamics latitude loop for sublatitude case
+  integer :: ntask_td
+
+  !.....spectral parameters
+
+  !     * first dimension of complex (fourier) arrays
+  integer :: ilh
+  integer :: ilhd
+
+  !     * total spectral triangle sizes
+  integer :: lmtotal
+  integer :: latotal
+  integer :: iram
+
+  !     * local (to each node) spectral sizes
+  integer :: lm
+  integer :: lmp1
+  integer :: la
+
+  !     * complex :: work space dimensions (local to each node)
+  integer :: rl
+  integer :: rs
+
+  !     * length of idat data buffer in common/icom/
+  !ignoreLint(5)
+  integer :: ip0f
+
+  !     * size of gll work array
+  integer :: ngll
+
+
 end module msizes
 !> \file
 !> This is an example of adding text at the end of the routine.

@@ -278,7 +278,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     !       So wetfrot is passed in (set to 0 in getcteman2), but is not used for now.
     !       Instead, the equivalent gathered version for CLASSIC is set to -9999 here. Will need to revisit if input changes.
   
-    vgat%wetfrac_pres = - 9999. !< If transientOBSWETF or fixedYearOBSWETF != -9999 this variable will be overwritten with
+    vrot%wetfrac_pres = - 9999. !< If transientOBSWETF or fixedYearOBSWETF != -9999 this variable will be overwritten with
                                 !! real wetland fractions. Otherwise the negative is used as a switch so the dynamic
                                 !! wetland extent is used instead of the prescribed.
   

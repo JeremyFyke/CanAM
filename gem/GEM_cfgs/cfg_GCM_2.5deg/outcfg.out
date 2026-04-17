@@ -24,7 +24,7 @@
  sortie_p([SICN,TBAS,GTO,GTA,SNO,SIC,AN,RHON,TV,TN,WVL,WVF,MV,TFX,GR,
            QFX,CHFX,CQFX,FTOX,FTOY,TDOX,TDOY,
            GTL,PBLT,TCV,PBLH,SALB,TG,WGL,WGF,
-           CVEG,CDEB,CHUM,CLAI,CVGL,CVGS,CVGR,CURF,FARE]                     , grid, 1, levels, 1, steps, 2)
+           CVEG,CDEB,CHUM,CLAI,CVGL,CVGS,CVGR,CURF,FARE,VGHG,NPRD]                     , grid, 1, levels, 1, steps, 2)
 
  sortie_p([DZG,PORG,PORF,LWC,IWC,HPO,H2O,CLD,TACN,RH,CLW,CIC,CVAR,OMET,ALMC,ALMX,
            STMX,STMN,SRHN,SRHX,SWX,SWXU,SWXV]                                , grid, 1, levels, 1, steps, 3)

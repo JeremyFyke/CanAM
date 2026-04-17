@@ -305,7 +305,7 @@ IF_BLOCK_END
   MKARR2DN(qtpprol,          qtpppal,              ILG,ILEV              , QTPI, Instantaneous specific humidity tendency from cloud microphysics [{Kg/Kg}/sec]         ,  v, 0, )
   MKARR2DN(qtpvrol,          qtpvpal,              ILG,ILEV              , QTVI, Instantaneous specific humidity tendency from vertical diffusion [{Kg/Kg}/sec]         ,  v, 0, )
   MKARR2DN(qtprol,           qtppal,               ILG,ILEV              ,  QTI, Instantaneous total specific humidity tendency from model physics [{Kg/Kg}/sec]        ,  v, 0, )
-IF_BLOCK(options%extra_diag_3h)
+IF_BLOCK(diag_options%extra_diag_3h)
   !
   !     * 3-hour save fields.
   !
@@ -346,7 +346,7 @@ IF_BLOCK_END
 MKARR1DN(sq3hrow,          sq3hpak,              ILG                   , 3H20, Average screen-level {2m} specific humidity [Kg/Kg]                                    ,  v, 0, )
 MKARR1DN(rof3hrol,         rof3hpal,             ILG                   , 3H04, Total {surface outflow and bottom drainage} runoff [Kg/{m2-sec}]                       ,  p, 0, )
 
-IF_BLOCK(options%extra_diag_6h)
+IF_BLOCK(diag_options%extra_diag_6h)
   !
   !     * 6-hour save fields (averaged not sampled)
   !
@@ -362,7 +362,7 @@ IF_BLOCK(options%extra_diag_6h)
   MKARR1DN(fss6hrow,         fss6hpak,             ILG                   , 6H10, Average incident solar downward flux at the surface [W/m2]                             ,  p, 0, )
   MKARR1DN(fdl6hrow,         fdl6hpak,             ILG                   , 6H11, Incident all-sky longwave downward flux at the surface aggregated over tiles [W/m2]    ,  p, 0, )  
 IF_BLOCK_END
-IF_BLOCK(options%extra_diag_1h)
+IF_BLOCK(diag_options%extra_diag_1h)
   !
   !     * 1-hour save fields (averaged not sampled)
   !

@@ -1138,7 +1138,7 @@
     pa%fsscrow(il)= pa%fsscrow(il) + (max(csdf, zero))       * saverad
     pa%fsdcrow(il)= pa%fsdcrow(il) + (max(pa%csdrol(il), zero)) * saverad
     pa%fdlcrow(il)= pa%fdlcrow(il) + pa%fdlcrol(il) * saverad
-    if (phys_diag_extra_3h) then
+    if (phys_diag%extra_diag_3h) then
       !
       ! 3-hour output
       !
@@ -1162,14 +1162,14 @@
       pa%clwt3hrow(il) = pa%clwt3hrow(il) + pa%clwtrol(il) * save3hr
       pa%cict3hrow(il) = pa%cict3hrow(il) + pa%cictrol(il) * save3hr
     end if
-    if (phys_diag_extra_6h) then
+    if (phys_diag%extra_diag_6h) then
       !
       ! 6-hour output
       !
       pa%fss6hrow (il)=pa%fss6hrow (il) + fssfact       *save6hr
       pa%fdl6hrow (il)=pa%fdl6hrow (il) + pa%fdlrol (il)*save6hr
     end if
-    if (phys_diag_extra_1h) then
+    if (phys_diag%extra_diag_1h) then
       !
       ! 1-hour output
       !  

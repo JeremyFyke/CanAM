@@ -107,7 +107,7 @@
  subroutine saveacc6(imdh, imdho, iyear, ijpak, khem, lon1, isavdts,      &
                      kount, kount_inst_extragwd, lsinst_extragwd, cf_sites_flag)
   use times_mod, only : nsecs, iday, lday
-  use intervals, only : lsgg, lsst, lsrad, lsbeg, lsday, lshf, ls3hr, ls6hr
+  use intervals, only : lsgg, lsst, lsrad, lsbeg, lsday, lshf, ls1hr, ls3hr, ls6hr
   use io_labels, only : ls, lh, lhb, lrp, lg, lctem
   use comopen,   only : nupr, npgg, nu3hr, nutd, nutm, nusite
   use tracers_info_mod, only : modl_tracers
@@ -437,6 +437,7 @@
     call putgg(supak, lon1, ilat, khem, npgg, k, nupr, nc4to8("6I02"), 1)
     call putgg(svpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("6I03"), 1)
     call putgg(pwatipal, lon1, ilat, khem, npgg, k, nupr, nc4to8("6I04"), 1)
+    call putgg(pcppal, lon1, ilat, khem, npgg, k, nupr, nc4to8("6I05"), 1)
 
     call pkzeros2(srh6hpak,ijpak,   1)
     call pkzeros2(pcpr6hpak,ijpak,  1)
@@ -635,9 +636,9 @@
 !     * save 1-hour fields
   if (ls1hr .and. phys_diag%extra_diag_1h) then
     k=kount
-    call putgg(pchfpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H01"), 1)
-    call putgg(plhfpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H02"), 1)
-    call putgg(pshfpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H03"), 1)
+    call putgg(pcpc1hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H01"), 1)
+    call putgg(pcpl1hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H02"), 1)
+    call putgg(pcps1hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H03"), 1)
     call putgg(hfl1hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H04"), 1)
     call putgg(hfs1hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H05"), 1)
     call putgg(srh1hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H06"), 1)
@@ -656,9 +657,9 @@
 
     call putgg(pmslipal, lon1, ilat, khem, npgg, k, nupr, nc4to8("1I01"), 1)
 
-    call pkzeros2(pchfpak,ijpak,    1)
-    call pkzeros2(plhfpak,ijpak,    1)
-    call pkzeros2(pshfpak,ijpak,    1)
+    call pkzeros2(pcpc1hpak,ijpak,   1)
+    call pkzeros2(pcpl1hpak,ijpak,  1)
+    call pkzeros2(pcps1hpak,ijpak,  1)
     call pkzeros2(hfl1hpak,ijpak,   1)
     call pkzeros2(hfs1hpak,ijpak,   1)
     call pkzeros2(srh1hpak,ijpak,   1)
@@ -679,9 +680,9 @@
 
   if (lshf) then
     k=kount
-    call putgg(pchfpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H01"), 1)
-    call putgg(plhfpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H02"), 1)
-    call putgg(pshfpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H03"), 1)
+    call putgg(pchfpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("PCHF"), 1)
+    call putgg(plhfpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("PLHF"), 1)
+    call putgg(pshfpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("PSHF"), 1)
 
     call pkzeros2(pchfpak,ijpak,    1)
     call pkzeros2(plhfpak,ijpak,    1)

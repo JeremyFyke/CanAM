@@ -1084,7 +1084,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
                   dpog, dshj, shj, sgj, shtj, sgbj, rain, snow, rainls, depbrol,     &
                   gustrol, utendcv, vtendcv, ozchm, hno3phs, nh3phs, nh4phs,         &
                   il1, il2, delt, dtadv, jlat, kount, lstag,                         &
-                  saverad, save1hr, save3hr, save6hr, save1hr, msg)
+                  saverad, save1hr, save3hr, save6hr, savehf, ishf, msg)
 !
 ! =============================================================================
 ! Call the interface to gas-phase chemistry, when phys_options%gas_chem = TRUE

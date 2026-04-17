@@ -1119,13 +1119,14 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       pa%cfrhrol=0.0
       pa%cfrdrol=0.0
 
-      pa%cvegtreerow = 0.0 ; pa%cveggrassrow = 0.0 ; pa%vghtreerow = 0.0 ; pa%veghrow = 0.0
+      pa%cvegtreerow = 0.0 ; pa%cveggrassrow = 0.0 ; pa%vghtreerow = 0.0 ; pa%vghtgrassrow = 0.0 ; pa%veghrow = 0.0
 
       !
       ! New vars added by Vivek/Luke after Ed's changes -- \
       pa%cprdrow=0.          !cProduct from LUC
       pa%cfpdrow=0.          !fProductDecomp from LUC
       if (c_switch%Ncycle_on) then
+         pa%nprdrow=0.
          pa%nnh4row=0.
          pa%nno3row=0.
          pa%nvegrow=0.
@@ -1229,6 +1230,15 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
             pa%vghtreerow(ilk) = 0.0
         end if
 
+        if (vgat%fcancmx(k,8)+vgat%fcancmx(k,9) /= 0.0) then
+            pa%vghtgrassrow(ilk)= pa%vghtgrassrow(ilk) +  &
+                (((vgat%veghght(k,8) * vgat%fcancmx(k,8)) + &
+                (vgat%veghght(k,9) * vgat%fcancmx(k,9))) / &
+                (vgat%fcancmx(k,8)+vgat%fcancmx(k,9)))*fracland(k)*savectm                ! veg height tree
+        else
+            pa%vghtgrassrow(ilk) = 0.0
+        end if
+
           do l=1,ictem
             pa%veghrow(ilk)= pa%veghrow(ilk) + (vgat%veghght(k,l) * vgat%fcancmx(k,l) ) *fracland(k)*savectm ! veg height
           end do
@@ -1268,6 +1278,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       if (c_switch%Ncycle_on) then
          do k=1,nml
            ilk = ilmos(k)
+           pa%nprdrow(ilk)=pa%nprdrow(ilk)+vgat%nproduct(k)*fracland(k) ! NProduct pool from LUC
            pa%nnh4row(ilk)=pa%nnh4row(ilk)+vgat%nMineralNH4(k)*fracland(k)
            pa%nno3row(ilk)=pa%nno3row(ilk)+vgat%nMineralNO3(k)*fracland(k)
            pa%nvegrow(ilk)=pa%nvegrow(ilk)+vgat%nVeg(k)*fracland(k)

@@ -561,6 +561,7 @@ IF_BLOCK_END
   MKARR2DN(hfcgrow,          hfcgpak,              ILG,IGND              , HFCG, Heat transfer through soil layers via percolation and conduction [W/m2]                ,  p, 0, 0, )
   MKARR2DN(hmfgrow,          hmfgpak,              ILG,IGND              , HMFG, Energy used in melting/ freezing of ice/water in soil layers [W/m2]                    ,  p, 0, 0, )
   MKARR2DN(porgrow,          porgpak,              ILG,IGND              , PORG, Invariant soil layer porosity aggregated over all land tiles [dimensionless]           ,  v, 0, 0, )
+  MKARR2DN(thfccmiprow,     thfccmippak,           ILG,IGND              , PORF, Grid-averaged CMIP7 field capacity [Kg/m2]                                             ,  v, 0, 0, )
   MKARR2DN(fcaprow,          fcappak,              ILG,IGND              , FCAP, Invariant soil field capacity aggregated over all land tiles [Kg/m2]                   ,  v, 0, 0, )
 IF_BLOCK(KOUNT_OPTION)
   MKARR3DN(dlzwrot,          dlzwpat,              ILG,NTLD,IGND         , DLZW, Tiled depth of soil layer [m]                                                          ,  p, 0, 0, )
@@ -974,9 +975,10 @@ IF_BLOCK_END
   MKARR1DN(cveggrassrow,    cveggrasspak,          ILG                   , CVGA, Grid-averaged grass vegetation biomass for CMIP 7 [KgC/m2]                             ,  p, 0, 0, )
   MKARR1DN(vghtreerow,      vghtreepak,            ILG                   , VHTR, Grid-averaged tree height for CMIP 7 [m]                                               ,  p, 0, 0, )
   MKARR1DN(veghrow,         veghpak,               ILG                   , VGHT, Grid-averaged vegetation height for CMIP 7 [m]                                         ,  p, 0, 0, )
-  MKARR2DN(thfccmiprow,     thfccmippak,           ILG,IGND              , PORF, Grid-averaged CMIP7 field capacity [Kg/m2]                                             ,  p, 0, 0, )
-
+  MKARR1DN(vghtgrassrow,      vghtgrasspak,         ILG                  , VGHG, Grid-averaged tree height for CMIP 7 [m]                                               ,  p, 0, 0, )
+ 
   MKARR1DN(cprdrow,          cprdpak,              ILG                   , CPRD, Carbon Mass in Products of Land-Use Change [KgC/m2]                                    ,  p, 0, 0, )
+  MKARR1DN(nprdrow,          nprdpak,              ILG                   , NPRD, Nitrogen Mass in Products of Land-Use Change [Kg/m2]                                    ,  p, 0, 0, )
   MKARR1DN(cfpdrow,          cfpdpak,              ILG                   , CFPD, Decomposition out of Product Pools to CO2 in Atmosphere as Carbon Mass Flux [u-mol CO2/m2.s] ,  p, 0, 0, )
 
   IF_BLOCK(ctem_options%Ncycle_on)

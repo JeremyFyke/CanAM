@@ -2,6 +2,9 @@
 .#*
 \#*#
 *.swp
+build/bin/
+build/deps/
+build/mkmf.template
 docs/documentation/html/*
 docs/documentation/latex/*
 docs/bib*.aux

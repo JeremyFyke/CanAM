@@ -325,10 +325,6 @@ module restart_mod
   real :: real_zero
   real :: xppcon
   real :: xxref
-<<<<<<< HEAD
-  real :: ygswgrd
-=======
->>>>>>> aya001/v6rc4_with_spectral
   integer, parameter :: imx=2000
 !
   integer :: nax

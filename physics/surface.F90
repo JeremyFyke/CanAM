@@ -113,7 +113,7 @@
   real,   dimension(ilg) :: sfctrow !< 2m temperature
   real,   dimension(ilg) :: sfctdrow !< 2m dew point temperature
   real,   dimension(ilg) :: sfcqrow !< 2m specific humidity 
-  real,   dimension(ilg) :: sfchrow !<
+  real,   dimension(ilg) :: sfchrow !< 2m relative humidity
   real,   dimension(ilg) :: sfcurow !< zonal wind component at 10 m 
   real,   dimension(ilg) :: sfcvrow !< meridional wind component at 10 m
   real,   dimension(ilg) :: smlt !<
@@ -419,6 +419,7 @@
   if(phys_diag%extra_diag_6h) then
     do il=il1, il2
       pa%pcpn6hrow(il)= pa%pcpn6hrow(il) + spcprow(il)*rhsirow(il) * save6hr
+      pa%pcpn6irow(il)=spcprow(il)*rhsirow(il)
     end do
   end if
   !
@@ -560,6 +561,11 @@
       pa%su6hrow(il)   =pa%su6hrow(il)    +sfcurow(il)*save6hr
       pa%sv6hrow(il)   =pa%sv6hrow(il)    +sfcvrow(il)*save6hr
       pa%sq6hrow(il)   =pa%sq6hrow(il)    +sfcqrow(il)*save6hr
+
+      pa%gt6irow(il)   = pa%gtrow(il)
+      pa%su6irow(il)   = sfcurow(il)
+      pa%sv6irow(il)   = sfcvrow(il)
+
     end if
 
     if (phys_diag%extra_diag_1h) then    
@@ -575,6 +581,8 @@
       pa%gt1hrow(il)  =pa%gt1hrow(il)  +pa%gtrow(il)*save1hr
       pa%su1hrow(il)  =pa%su1hrow(il)  +sfcurow(il)*save1hr
       pa%sv1hrow(il)  =pa%sv1hrow(il)  +sfcvrow(il)*save1hr
+
+      pa%pmsl1irol(il) = pmsl(il)
     end if
 
     pa%sq3hrow(il)=sfcqrow(il)
@@ -582,6 +590,7 @@
     pa%stdarol(il)=sfctdrow(il)
     pa%surol(il)=sfcurow(il)
     pa%svrol(il)=sfcvrow(il)
+    pa%sqrol(il)=sfcqrow(il)
 
     pa%swrol(il)   = swmod
     pa%srhrol(il)  = sfchrow(il)

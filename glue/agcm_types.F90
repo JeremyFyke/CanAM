@@ -244,6 +244,15 @@ module agcm_types_mod
    real, allocatable, dimension(:) :: z_pbl_thermo_state     ! Heights above ground at which to evaluate the thermodynamic boundary layer state
    real, allocatable, dimension(:) :: z_pbl_momentum_state   ! Heights above ground at which to evaluate the momentum boundary layer
 
+   !> Calcualte surface indices
+   logical :: switch_human_surface_index_cmip      ! Switch to turn on human surface index calculations for CMIP (such as NOAA heat index)
+                                                   ! which turns on empirical calculations for indices concerning human comfort
+   logical :: switch_human_surface_index_eccc      ! Switch to turn on human surface index calculations for ECCC (such as wind chill HumIDX)
+                                                   ! which turns on empirical calculations for indices concerning human comfort
+
+   !> Calcualate extra vertical integrated energy diagnostics
+   logical :: switch_vert_int_transports   
+
    contains
    ! Initialization of the diagnostic class
    procedure, public :: initialize => initialize_phys_diag
@@ -476,6 +485,9 @@ subroutine initialize_phys_diag( self, nml_unit, mynode )
 
   logical :: switch_cosp_diag  = .false.
   logical :: switch_pbl_diag   = .false.
+  logical :: switch_human_surface_index_cmip = .false.   !> Human surface index for CMIP
+  logical :: switch_human_surface_index_eccc = .false.   !> Human surface index for ECCC
+  logical :: switch_vert_int_transports = .false.        !> vertical integrals of transports
 
   logical :: radforce = .false.
   logical :: tprhs = .false.
@@ -526,7 +538,8 @@ subroutine initialize_phys_diag( self, nml_unit, mynode )
 
   ! Namelist for diagnostic switches
   namelist / diag_switches / &
-           switch_cosp_diag, switch_pbl_diag, &
+           switch_cosp_diag, switch_pbl_diag, switch_human_surface_index_cmip, &
+           switch_human_surface_index_eccc, switch_vert_int_transports, &
            radforce, radforce_scenario, radforce_trop_idx, tprhs, qprhs, uprhs, vprhs, &
            qconsav, tprhsc, qprhsc, uprhsc, vprhsc, xconsav, &
            xprhs, xprhsc, xtraconv, xtrachem, xtrapla1, xtrapla2, xtrals, aodpth, &
@@ -719,6 +732,9 @@ subroutine initialize_phys_diag( self, nml_unit, mynode )
   ! Add switches
   self%switch_cosp_diag = switch_cosp_diag
   self%switch_pbl_diag  = switch_pbl_diag
+  self%switch_human_surface_index_cmip = switch_human_surface_index_cmip
+  self%switch_human_surface_index_eccc = switch_human_surface_index_eccc
+  self%switch_vert_int_transports = switch_vert_int_transports
 
   self%radforce = radforce
   self%radforce_scenario = radforce_scenario

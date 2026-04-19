@@ -121,6 +121,7 @@
   use agcm_types_mod,   only : phys_options
   use agcm_types_mod,    only : phys_diag
   use em_scenarios_defs, only : ivtau
+  use, intrinsic :: ieee_arithmetic
 
   implicit none
   integer, intent(in)    :: ijpak
@@ -189,13 +190,30 @@
     call putgg(swxpak,  lon1, ilat, khem, npgg, k, nupr, nc4to8(" SWX"), 1)
     call putgg(swxupak, lon1, ilat, khem, npgg, k, nupr, nc4to8("SWXU"), 1)
     call putgg(swxvpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("SWXV"), 1)
+    call putgg(pblhminpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("PHMN"), 1)
+    call putgg(pblhmaxpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("PHMX"), 1)
+
     do ij=1,ijpak
        srhnpak(ij)=+1.0e+38
        srhxpak(ij)=-1.0e+38
        stmxpak(ij)=-1.0e+38
        stmnpak(ij)=+1.0e+38
        swxpak(ij)=-1.0e+38
+       pblhmaxpak(ij) = -1.0e+38
+       pblhminpak(ij) = +1.0e+38
     end do
+    if (phys_diag%switch_human_surface_index_cmip) then
+       do ij=1,ijpak
+         srfcindex01pak(ij) = ieee_value(0.0, ieee_quiet_nan)
+         srfcindex03pak(ij) = -1.0e+38
+       end do
+    end if
+    if (phys_diag%switch_human_surface_index_eccc) then
+       do ij=1,ijpak
+         srfcindex04pak(ij) = ieee_value(0.0, ieee_quiet_nan)
+         srfcindex05pak(ij) = ieee_value(0.0, ieee_quiet_nan)
+       end do
+    end if       
   end if
 
 !     * save selected fields on file nu3hr every is3hr (3-hour) steps.
@@ -318,89 +336,48 @@
         !
         ! sampled fields
         !
-        call putgg(stpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                        nc4to8("  ST"), 1)
-        call putgg(stdapal, lon1, ilat, khem, npgg, k, nu3hr, &
-                        nc4to8("STDL"), 1)
-        call putgg(supal, lon1, ilat, khem, npgg, k, nu3hr, &
-                        nc4to8("  SU"), 1)
-        call putgg(svpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                        nc4to8("  SV"), 1)
-        call putgg(swpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                        nc4to8(" SWI"), 1)
-        call putgg(srhpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                        nc4to8("SRHI"), 1)
-        call putgg(pcppal, lon1, ilat, khem, npgg, k, nu3hr, &
-                        nc4to8("PCPI"), 1)
-        call putgg(pcpnpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                        nc4to8("PCNI"), 1)
-        call putgg(pcpcpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                        nc4to8("PCCI"), 1)
-        call putgg(qfsipal, lon1, ilat, khem, npgg, k, nu3hr, &
-                        nc4to8("QFSI"), 1)
-        call putgg(qfnpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                        nc4to8("QFNI"), 1)
-        call putgg(qfvfpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                        nc4to8("QFVI"), 1)
-        call putgg(ufsinstpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                        nc4to8("UFSI"), 1)
-        call putgg(vfsinstpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                        nc4to8("VFSI"), 1)
-        call putgg(hflipal, lon1, ilat, khem, npgg, k, nu3hr, &
-                        nc4to8("HFLI"), 1)
-        call putgg(hfsipal, lon1, ilat, khem, npgg, k, nu3hr, &
-                        nc4to8("HFSI"), 1)
-        call putgg(fdlpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                        nc4to8("FDLI"), 1)
-        call putgg(flgpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                        nc4to8("FLGI"), 1)
-        call putgg(fsspal, lon1, ilat, khem, npgg, k, nu3hr, &
-                        nc4to8("FSSI"), 1)
-        call putgg(fsgpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                        nc4to8("FSGI"), 1)
-        call putgg(fsscpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                        nc4to8("FSCI"), 1)
-        call putgg(fsgcpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                        nc4to8("FGCI"), 1)
-        call putgg(fdlcpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                        nc4to8("FLCI"), 1)
-        call putgg(fsopal, lon1, ilat, khem, npgg, k, nu3hr, &
-                        nc4to8("FSOI"), 1)
-        call putgg(fsrpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                        nc4to8("FSRI"), 1)
-        call putgg(olrpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                        nc4to8("OLRI"), 1)
-        call putgg(olrcpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                        nc4to8("OLCI"), 1)
-        call putgg(fsrcpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                        nc4to8("FRCI"), 1)
-        call putgg(pwatipal, lon1, ilat, khem, npgg, k, nu3hr, &
-                        nc4to8("PWTI"), 1)
-        call putgg(cldtpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                        nc4to8("CLTI"), 1)
-        call putgg(clwtpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                        nc4to8("CLWI"), 1)
-        call putgg(cictpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                        nc4to8("CICI"), 1)
-        call putgg(baltpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                        nc4to8("BLTI"), 1)
-        call putgg(cdcbpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                        nc4to8("CDCI"), 1)
-        call putgg(cscbpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                        nc4to8("CSCI"), 1)
-        call putgg(pmslipal, lon1, ilat, khem, npgg, k, nu3hr, &
-                        nc4to8("PSMI"), 1)
-        call putgg(gtpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                        nc4to8(" GTI"), 1)
+        call putgg(stpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("  ST"), 1)
+        call putgg(stdapal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("STDL"), 1)
+        call putgg(supal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("  SU"), 1)
+        call putgg(svpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("  SV"), 1)
+        call putgg(swpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8(" SWI"), 1)
+        call putgg(srhpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("SRHI"), 1)
+        call putgg(pcppal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("PCPI"), 1)
+        call putgg(pcpnpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("PCNI"), 1)
+        call putgg(pcpcpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("PCCI"), 1)
+        call putgg(qfsipal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("QFSI"), 1)
+        call putgg(qfnpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("QFNI"), 1)
+        call putgg(qfvfpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("QFVI"), 1)
+        call putgg(ufsinstpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("UFSI"), 1)
+        call putgg(vfsinstpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("VFSI"), 1)
+        call putgg(hflipal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("HFLI"), 1)
+        call putgg(hfsipal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("HFSI"), 1)
+        call putgg(fdlpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("FDLI"), 1)
+        call putgg(flgpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("FLGI"), 1)
+        call putgg(fsspal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("FSSI"), 1)
+        call putgg(fsgpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("FSGI"), 1)
+        call putgg(fsscpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("FSCI"), 1)
+        call putgg(fsgcpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("FGCI"), 1)
+        call putgg(fdlcpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("FLCI"), 1)
+        call putgg(fsopal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("FSOI"), 1)
+        call putgg(fsrpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("FSRI"), 1)
+        call putgg(olrpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("OLRI"), 1)
+        call putgg(olrcpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("OLCI"), 1)
+        call putgg(fsrcpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("FRCI"), 1)
+        call putgg(pwatipal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("PWTI"), 1)
+        call putgg(cldtpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("CLTI"), 1)
+        call putgg(clwtpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("CLWI"), 1)
+        call putgg(cictpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("CICI"), 1)
+        call putgg(baltpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("BLTI"), 1)
+        call putgg(cdcbpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("CDCI"), 1)
+        call putgg(cscbpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("CSCI"), 1)
+        call putgg(pmslipal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("PSMI"), 1)
+        call putgg(gtpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8(" GTI"), 1)
 
-        call putgg(cfgppal, lon1, ilat, khem, npgg, k, nu3hr, &
-                nc4to8("CFGP"), 1)
-        call putgg(cfrvpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                nc4to8("CFRV"), 1)
-        call putgg(cfrhpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                nc4to8("CFRH"), 1)
-        call putgg(cfrdpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                nc4to8("CFRD"), 1)
+        call putgg(cfgppal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("CFGP"), 1)
+        call putgg(cfrvpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("CFRV"), 1)
+        call putgg(cfrhpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("CFRH"), 1)
+        call putgg(cfrdpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("CFRD"), 1)
     end if ! extra_diag_3h
   end if ! ls3hr
 
@@ -409,35 +386,24 @@
   if (ls6hr .and. phys_diag%extra_diag_6h) then
     k=kount
     ! Save the time averaged fields
-    call putgg(srh6hpak, lon1, ilat, khem, npgg, k, nupr, &
-                      nc4to8("6H01"), 1)
-    call putgg(pcpr6hpak, lon1, ilat, khem, npgg, k, nupr, &
-                      nc4to8("6H02"), 1)
-    call putgg(pcpn6hpak, lon1, ilat, khem, npgg, k, nupr, &
-                      nc4to8("6H03"), 1)
-    call putgg(swa6hpak, lon1, ilat, khem, npgg, k, nupr, &
-                      nc4to8("6H04"), 1)
-    call putgg(st6hpak, lon1, ilat, khem, npgg, k, nupr, &
-                      nc4to8("6H05"), 1)
-    call putgg(gt6hpak, lon1, ilat, khem, npgg, k, nupr, &
-                      nc4to8("6H06"), 1)
-    call putgg(su6hpak, lon1, ilat, khem, npgg, k, nupr, &
-                      nc4to8("6H07"), 1)
-    call putgg(sv6hpak, lon1, ilat, khem, npgg, k, nupr, &
-                      nc4to8("6H08"), 1)
-    call putgg(sq6hpak, lon1, ilat, khem, npgg, k, nupr, &
-                      nc4to8("6H09"), 1)
-    call putgg(fss6hpak, lon1, ilat, khem, npgg, k, nupr, &
-                      nc4to8("6H10"), 1)
-    call putgg(fdl6hpak, lon1, ilat, khem, npgg, k, nupr, &
-                      nc4to8("6H11"), 1)
+    call putgg(srh6hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("6H01"), 1)
+    call putgg(pcpr6hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("6H02"), 1)
+    call putgg(pcpn6hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("6H03"), 1)
+    call putgg(swa6hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("6H04"), 1)
+    call putgg(st6hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("6H05"), 1)
+    call putgg(gt6hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("6H06"), 1)
+    call putgg(su6hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("6H07"), 1)
+    call putgg(sv6hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("6H08"), 1)
+    call putgg(sq6hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("6H09"), 1)
+    call putgg(fss6hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("6H10"), 1)
+    call putgg(fdl6hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("6H11"), 1)
 
     ! Save the sampled fields
-    call putgg(gtpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("6I01"), 1)
-    call putgg(supak, lon1, ilat, khem, npgg, k, nupr, nc4to8("6I02"), 1)
-    call putgg(svpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("6I03"), 1)
-    call putgg(pwatipal, lon1, ilat, khem, npgg, k, nupr, nc4to8("6I04"), 1)
-    call putgg(pcppal, lon1, ilat, khem, npgg, k, nupr, nc4to8("6I05"), 1)
+    call putgg(gt6ipak, lon1, ilat, khem, npgg, k, nupr, nc4to8("6I01"), 1)
+    call putgg(su6ipak, lon1, ilat, khem, npgg, k, nupr, nc4to8("6I02"), 1)
+    call putgg(sv6ipak, lon1, ilat, khem, npgg, k, nupr, nc4to8("6I03"), 1)
+    call putgg(pwat6ipal, lon1, ilat, khem, npgg, k, nupr, nc4to8("6I04"), 1)
+    call putgg(pcp6ipal, lon1, ilat, khem, npgg, k, nupr, nc4to8("6I05"), 1)
 
     call pkzeros2(srh6hpak,ijpak,   1)
     call pkzeros2(pcpr6hpak,ijpak,  1)
@@ -655,7 +621,7 @@
     call putgg(sv1hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H17"), 1)
 
 
-    call putgg(pmslipal, lon1, ilat, khem, npgg, k, nupr, nc4to8("1I01"), 1)
+    call putgg(pmsl1ipal, lon1, ilat, khem, npgg, k, nupr, nc4to8("1I01"), 1)
 
     call pkzeros2(pcpc1hpak,ijpak,   1)
     call pkzeros2(pcpl1hpak,ijpak,  1)

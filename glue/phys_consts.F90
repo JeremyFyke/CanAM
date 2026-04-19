@@ -38,6 +38,7 @@ module phys_consts
   real, parameter :: asq    = rayon * rayon
   real, parameter :: grav   = 9.80616           !< Gravity on Earth \f$[m s^{-2}]\f$
   real, parameter :: rgas   = 287.04            !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
+  real, parameter :: rog    = rgas/grav         !< Ideal gas constant of dry air over accelertion due to gravity \f$[m K^{-1}]\f$
   real, parameter :: mma_kg = 0.0289647         !< Molecular mass of dry air [kg/mol]
   real, parameter :: mma_g  = 28.9647           !< Molecular mass of dry air [g/mol]
   real, parameter :: rgocp  = 2./7.             !< Ideal gas constant divided by heat capacity for dry air \f$[unitless]\f$
@@ -73,7 +74,9 @@ module phys_consts
 
   real, parameter :: actfrc = 0.9
 
-  real, parameter :: tvfa = 0.608
+! Derived varibales from other constants
+  real, parameter :: tvfa = 0.608               !< Factor to convet temperature into virtual temperature
+                                                !< which is given by (rgasv/rgas -1). In the future replace here with that expression
 
   real, parameter :: vkc    = 0.4
   real, parameter :: vmin   = 0.1

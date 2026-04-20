@@ -1240,7 +1240,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
 
   if (phys_diag%extra_diag_3h) then
     do il=il1,il2
-      phys_arrays%pwat6irow(il) = pwatrol(il)
+      phys_arrays%pwat6irol(il) = pwatrol(il)
     end do ! loop 955
   end if
   !====================================================================
@@ -1347,12 +1347,16 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   ! Accumulate boundary layer height and keep the maximum/minimum daily boundary layer height
   !
   do il=il1,il2
-    phys_arrays%pblhrow(il) = pblhrol(il)
     phys_arrays%pblhrow(il) = phys_arrays%pblhrow(il) + phys_arrays%pblhrol(il) * saverad
     phys_arrays%pblhmaxrow(il) = max(phys_arrays%pblhmaxrow(il),phys_arrays%pblhrol(il))
     phys_arrays%pblhminrow(il) = min(phys_arrays%pblhminrow(il),phys_arrays%pblhrol(il))
-    phys_arrays%pblh1hrow(il) = phys_arrays%pblh1hrow(il) + phys_arrays%pblhrol(il) * save1hr
   end do
+
+  if (phys_diag%extra_diag_1h) then
+    do il=il1,il2
+       phys_arrays%pblh1hrow(il) = phys_arrays%pblh1hrow(il) + phys_arrays%pblhrol(il) * save1hr
+    end do
+  end if
 
   ! =========================================================================
   !      * Determine vertical integrated transports

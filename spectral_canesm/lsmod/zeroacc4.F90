@@ -64,6 +64,7 @@
   use compak
   use agcm_types_mod,    only : phys_options
   use agcm_types_mod,    only : phys_diag
+  use, intrinsic :: ieee_arithmetic
 
   implicit none
 
@@ -73,6 +74,7 @@
   integer :: isf
   integer :: n
   integer :: nrf
+  integer :: ij
 
   call pkzeros2(pchfpak,ijpak,   1)
   call pkzeros2(plhfpak,ijpak,   1)
@@ -254,7 +256,6 @@
     call pkzeros2(swa3hpak,ijpak,    1)
   end if
   call pkzeros2(rof3hpal,ijpak,   1)
-  call pkzeros2(sq3hpal,ijpak,   1)
 if (phys_diag%extra_diag_6h) then
   call pkzeros2(srh6hpak,ijpak,   1)
   call pkzeros2(pcpr6hpak,ijpak,  1)
@@ -341,12 +342,10 @@ end if
       call pkzeros2(ttpppak,ijpak,ilev)
       call pkzeros2(ttpkpak,ijpak,ilev)
   end if
-  if (phys_diag%tprhsc .or. phys_diag%radforce) then
       call pkzeros2(ttpspak,ijpak,ilev)
       call pkzeros2(ttplpak,ijpak,ilev)
       call pkzeros2(ttscpak,ijpak,ilev)
       call pkzeros2(ttlcpak,ijpak,ilev)
-  end if
   if (phys_diag%qprhsc) then
       call pkzeros2(qtpvpak,ijpak,ilev)
       call pkzeros2(qtpmpak,ijpak,ilev)
@@ -941,6 +940,30 @@ end if
   gapak = 0.
   gflxpak = 0.
   petpak = 0.
+
+! Maximum and minimum fields
+
+  do ij=1,ijpak
+     srhnpak(ij)=+1.0e+38
+     srhxpak(ij)=-1.0e+38
+     stmxpak(ij)=-1.0e+38
+     stmnpak(ij)=+1.0e+38
+     swxpak(ij)=-1.0e+38
+     pblhmaxpak(ij) = -1.0e+38
+     pblhminpak(ij) = +1.0e+38
+  end do
+  if (phys_diag%switch_human_surface_index_cmip) then
+     do ij=1,ijpak
+       srfcindex01pak(ij) = ieee_value(0.0, ieee_quiet_nan)
+       srfcindex03pak(ij) = -1.0e+38
+     end do
+  end if
+  if (phys_diag%switch_human_surface_index_eccc) then
+     do ij=1,ijpak
+       srfcindex04pak(ij) = ieee_value(0.0, ieee_quiet_nan)
+       srfcindex05pak(ij) = ieee_value(0.0, ieee_quiet_nan)
+     end do
+  end if
 
   return
  end subroutine zeroacc4

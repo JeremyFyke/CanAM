@@ -419,7 +419,6 @@
   if(phys_diag%extra_diag_6h) then
     do il=il1, il2
       pa%pcpn6hrow(il)= pa%pcpn6hrow(il) + spcprow(il)*rhsirow(il) * save6hr
-      pa%pcpn6irow(il)=spcprow(il)*rhsirow(il)
     end do
   end if
   !
@@ -562,9 +561,9 @@
       pa%sv6hrow(il)   =pa%sv6hrow(il)    +sfcvrow(il)*save6hr
       pa%sq6hrow(il)   =pa%sq6hrow(il)    +sfcqrow(il)*save6hr
 
-      pa%gt6irow(il)   = pa%gtrow(il)
-      pa%su6irow(il)   = sfcurow(il)
-      pa%sv6irow(il)   = sfcvrow(il)
+      pa%gt6irol(il)   = pa%gtrow(il)
+      pa%su6irol(il)   = sfcurow(il)
+      pa%sv6irol(il)   = sfcvrow(il)
 
     end if
 

@@ -373,11 +373,11 @@ IF_BLOCK(diag_options%extra_diag_6h)
   !     * 6-hour save fields (sampled)
   !
 
-  MKARR1DN(gt6irow,          gt6ipak,              ILG                   , 6I01, Sampled surface temperature [K]                                                        ,  p, 0, )
-  MKARR1DN(su6irow,          su6ipak,              ILG                   , 6I02, Sampled anemometer-level {10m} zonal wind [m/sec]                                      ,  p, 0, )
-  MKARR1DN(sv6irow,          sv6ipak,              ILG                   , 6I03, Sampled anemometer-level {10m} meridional wind [m/sec]                                 ,  p, 0, )
-  MKARR1DN(pwat6irow,        pwat6ipak,            ILG                   , 6I04, Sampled precipitable water [Kg/m2]                                                     ,  p, 0, )
-  MKARR1DN(pcp6irow,         pcp6ipak,             ILG                   , 6I04, Sampled total precipitaiton rate [Kg/{m2-sec}]                                         ,  p, 0, )
+  MKARR1DN(gt6irol,          gt6ipal,              ILG                   , 6I01, Sampled surface temperature [K]                                                        ,  p, 0, )
+  MKARR1DN(su6irol,          su6ipal,              ILG                   , 6I02, Sampled anemometer-level {10m} zonal wind [m/sec]                                      ,  p, 0, )
+  MKARR1DN(sv6irol,          sv6ipal,              ILG                   , 6I03, Sampled anemometer-level {10m} meridional wind [m/sec]                                 ,  p, 0, )
+  MKARR1DN(pwat6irol,        pwat6ipal,            ILG                   , 6I04, Sampled precipitable water [Kg/m2]                                                     ,  p, 0, )
+  MKARR1DN(pcp6irol,         pcp6ipal,             ILG                   , 6I05, Sampled total precipitaiton rate [Kg/{m2-sec}]                                         ,  p, 0, )
 
 IF_BLOCK_END
 IF_BLOCK(diag_options%extra_diag_1h)
@@ -1035,12 +1035,10 @@ IF_BLOCK(diag_options%tprhsc)
   MKARR2DN(ttpprow,          ttpppak,              ILG,ILEV              , TTPP, Physics temperature tendency due to large-scale condensation [K/sec]                   ,  p, 0, )
   MKARR2DN(ttpvrow,          ttpvpak,              ILG,ILEV              , TTPV, Physics temperature tendency due to vertical diffusion [K/sec]                         ,  p, 0, )
 IF_BLOCK_END
-IF_BLOCK(diag_options%tprhsc .or. diag_options%radforce)
   MKARR2DN(ttplrow,          ttplpak,              ILG,ILEV              , TTPL, Physics temperature tendency due to all-sky thermal radiation heating [K/sec]          ,  p, 0, )
   MKARR2DN(ttpsrow,          ttpspak,              ILG,ILEV              , TTPS, Physics temperature tendency due to all-sky solar radiation heating [K/sec]            ,  p, 0, )
   MKARR2DN(ttscrow,          ttscpak,              ILG,ILEV              , TTSC, Physics temperature tendency due to clear-sky solar radiation heating [K/sec]          ,  p, 0, )
   MKARR2DN(ttlcrow,          ttlcpak,              ILG,ILEV              , TTLC, Physics temperature tendency due to clear-sky thermal radiation heating [K/sec]        ,  p, 0, )
-IF_BLOCK_END
 IF_BLOCK(diag_options%qprhsc)
   MKARR2DN(qtpcrow,          qtpcpak,              ILG,ILEV              , QTPC, Physics specific humidity tendency due to deep convection [{Kg/Kg}/sec]                ,  p, 0, )
   MKARR2DN(qtpmrow,          qtpmpak,              ILG,ILEV              , QTPM, Physics specific humidity tendency due to shallow mixing [{Kg/Kg}/sec]                 ,  p, 0, )

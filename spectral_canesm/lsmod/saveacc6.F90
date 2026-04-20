@@ -399,9 +399,9 @@
     call putgg(fdl6hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("6H11"), 1)
 
     ! Save the sampled fields
-    call putgg(gt6ipak, lon1, ilat, khem, npgg, k, nupr, nc4to8("6I01"), 1)
-    call putgg(su6ipak, lon1, ilat, khem, npgg, k, nupr, nc4to8("6I02"), 1)
-    call putgg(sv6ipak, lon1, ilat, khem, npgg, k, nupr, nc4to8("6I03"), 1)
+    call putgg(gt6ipal, lon1, ilat, khem, npgg, k, nupr, nc4to8("6I01"), 1)
+    call putgg(su6ipal, lon1, ilat, khem, npgg, k, nupr, nc4to8("6I02"), 1)
+    call putgg(sv6ipal, lon1, ilat, khem, npgg, k, nupr, nc4to8("6I03"), 1)
     call putgg(pwat6ipal, lon1, ilat, khem, npgg, k, nupr, nc4to8("6I04"), 1)
     call putgg(pcp6ipal, lon1, ilat, khem, npgg, k, nupr, nc4to8("6I05"), 1)
 

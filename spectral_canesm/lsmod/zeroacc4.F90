@@ -941,6 +941,14 @@ end if
   gflxpak = 0.
   petpak = 0.
 
+! Vertically integrated transport
+  if (phys_diag%switch_vert_int_transports) then
+    call pkzeros2(vertinttrans01pak,ijpak,   1)
+    call pkzeros2(vertinttrasn02pak,ijpak,   1)
+    call pkzeros2(vertinttrans03pak,ijpak,   1)
+    call pkzeros2(vertinttrasn04pak,ijpak,   1)
+  end if
+
 ! Maximum and minimum fields
 
   do ij=1,ijpak

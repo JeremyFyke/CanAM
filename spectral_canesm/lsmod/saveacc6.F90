@@ -203,17 +203,22 @@
        pblhminpak(ij) = +1.0e+38
     end do
     if (phys_diag%switch_human_surface_index_cmip) then
+       call putgg(srfcindex01pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("SI01"), 1)
+       call putgg(srfcindex02pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("SI02"), 1)
+       call putgg(srfcindex03pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("SI03"), 1)
        do ij=1,ijpak
          srfcindex01pak(ij) = ieee_value(0.0, ieee_quiet_nan)
          srfcindex03pak(ij) = -1.0e+38
        end do
     end if
     if (phys_diag%switch_human_surface_index_eccc) then
+        call putgg(srfcindex04pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("SI04"), 1)
+        call putgg(srfcindex05pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("SI05"), 1)
        do ij=1,ijpak
          srfcindex04pak(ij) = ieee_value(0.0, ieee_quiet_nan)
          srfcindex05pak(ij) = ieee_value(0.0, ieee_quiet_nan)
        end do
-    end if       
+    end if
   end if
 
 !     * save selected fields on file nu3hr every is3hr (3-hour) steps.
@@ -945,6 +950,17 @@
     call pkzeros2(gflxpak,ijpak,   1)
     call pkzeros2(petpak,ijpak,   1)
     call pkzeros2(uepak,ijpak,   1)
+
+    if (phys_diag%switch_vert_int_transports) then
+      call putgg(vertinttrans01pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("IT01"), 1)
+      call putgg(vertinttrasn02pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("IT02"), 1)
+      call putgg(vertinttrans03pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("IT03"), 1)
+      call putgg(vertinttrasn04pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("IT04"), 1)
+      call pkzeros2(vertinttrans01pak,ijpak,   1)
+      call pkzeros2(vertinttrasn02pak,ijpak,   1)
+      call pkzeros2(vertinttrans03pak,ijpak,   1)
+      call pkzeros2(vertinttrasn04pak,ijpak,   1)
+    end if
     !
     do n=1,ntrac
       call name2(nam,'XF',n)

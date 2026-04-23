@@ -329,7 +329,7 @@
      file_prefix = trim(Path_workdir_S) // "/input/model/" // start_date // "_0000"
 
      ! Read the needed model invariant fields from the step 0 model output
-     invariant_flds = ['DPTH', 'DZG ', 'PORG', 'FLND', 'FLKR', 'FLKU']
+     invariant_flds = ['DPTH', 'DZG ', 'PORG', 'FLND', 'FLKR', 'FLKU', 'PORF']
      xoffset = 0 ; yoffset = 0
      do iv = 1, num_invariant_flds
         nomvar = invariant_flds(iv)

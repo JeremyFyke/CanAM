@@ -19,9 +19,6 @@ set -x
 [[ -z "$vtau_scn_mode" ]]          && { >&2 echo "vtau_scn_mode must be defined!"; exit 1; }
 command -v r.date >/dev/null 2>&1  || { >&2 echo "r.date must be on your PATH!"; exit 1; }
 command -v editfst >/dev/null 2>&1 || { >&2 echo "editfst must be on your PATH!"; exit 1; }
-if (( agcm_init == 1 )); then
-    [[ -z $gemdyn_init_file ]]  && { >&2 echo "agcm_init = 1! gemdyn_init_file must be defined and point to where the dynamics initial condition file is!"; exit 1; }
-fi
 if [[ "$cpl_bc_to_gem" = .false. ]] ; then
     [[ -z "$amip_bc_mode" ]]              && { >&2 echo "amip_bc_mode must be defined!"; exit 1 ;}
     [[ -z "$CANAM_GEM_AMIP_INPUT_DIR" ]]  && { >&2 echo "CANAM_GEM_AMIP_INPUT_DIR must be defined!"; exit 1; }
@@ -145,7 +142,7 @@ EOF
       # Write out the fields
       ### Special treatment for CO2 zero CO2 emission
       ### Assume zero CO2 emission if co2_inputs is not present
-      if [[ "${transients}" == "co2_emis" ]] && [[ ! -f co2_inputs ]] ; then
+      if [[ "${transients}" == "co2_emis" ]] && [[ -z "$CANAM_GEM_CO2EMIS_DIR" ]] ; then
          pgsm -iment canam_gem_forcings.fst -ozsrt co2_inputs -i <<EOF
   SORTIE(STD, 4000, R)
   LIREE('SAIP', ' ', ${oucmcdate}, -1, -1, -1, ' ')
@@ -170,11 +167,6 @@ editfst -s ${input_file} -d canam_gem_forcings.fst -m errors -i << EOF
  desire(-1,['^^','>>','^>'])
  end
 EOF
-
-editfst -s $gemdyn_init_file -d analysis.fst -m errors -i << EOF2
- desire(-1,['!!'])
- end
-EOF2
 
 # Store the resulting file in the input directory
 rm -f $phys_forcing_dir/canam_gem_forcings.fst

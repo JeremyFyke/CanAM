@@ -113,8 +113,6 @@ subroutine xtemiss10(xemis, xrow, esdrow, esdarow, esdcrow, esdxrow,       &
   real, parameter :: one = 1.
   !
   ! --------------------------------------------------------------
-  !     * tuning parameter for bulk dust
-  !     * (scale factor for wind stress threshold).
   !
   !     * 1.   surface emission.
   !            ------- --------
@@ -122,19 +120,32 @@ subroutine xtemiss10(xemis, xrow, esdrow, esdarow, esdcrow, esdxrow,       &
   !     * dry sea salt concentration in first model layer (in kg/kg).
   !     * dust source flux calculation.
   !
-  !
   ! --------------------------------------------------------------
-  !  Calculate emission flux per gridcell in 192 size bins.
-  !  Results are in cgs account for barefrac but not flnd.
+  !
+  !  For both PAM and bulk:
+  !  Calculate dust emission flux per gridcell in 192 size bins.
+  !  This will then be grouped into PAM/bulk-specific sections in
+  !  dustemibulk and dustemipam respectively.
+  !  Results are in cgs and account for barefrac but not flnd.
   !
   call dustflux(fluxdist, dmskrow,                                         &
                 ustarbs, zspdsbs, flndrow, bsfrac, gtrowbs, smfrac, fnrol, &
                 suz0row, spotrow, st01row, st02row, st03row, st04row,      &
                 st06row, st13row, st14row, st15row, st16row, st17row,      &
-                ilg)
+                il1, il2, ilg)
   !
-  atune = 1.3
+  ! Bulk only: dust and sea salt
+  !
   if (.not. switch_pla) then
+    !
+    ! dust
+    !
+    call dustemibulk(xemis, esdrow, esdarow, esdcrow, esdxrow, fluxdist, xtradust, &
+                     flndrow, fact3d, ilg, il1, il2, ilev, ntrac, idua, iduc)
+    !
+    ! sea salt in first model layer
+    !
+    atune = 1.3
     do il = il1,il2
       if (fwatrow(il) > 0.) then
         zrho0 = ph(il,ilev) / (rgas * throw(il,ilev))
@@ -168,8 +179,6 @@ subroutine xtemiss10(xemis, xrow, esdrow, esdarow, esdcrow, esdxrow,       &
       end if
     end do ! loop 10
     !    
-    call dustemibulk(xemis, esdrow, esdarow, esdcrow, esdxrow, fluxdist, xtradust, &
-                     flndrow, fact3d, ilg, il1, il2, ilev, ntrac, idua, iduc)
   end if
   !
   !     * calculate dms emissions following liss+merlivat

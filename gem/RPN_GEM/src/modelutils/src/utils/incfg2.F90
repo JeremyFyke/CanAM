@@ -124,7 +124,7 @@ module incfg2_mod
 
    real, parameter :: EPSILON = 1.e-5
    integer, parameter :: NFILE_MAX = 4
-   integer, parameter :: NVAR_MAX = 512
+   integer, parameter :: NVAR_MAX = 1024
 
 !!$   type :: INCFG_T
 !!$      logical :: init_L

@@ -101,6 +101,21 @@
          phy_rstrt(irst)%olbl = adjustl(modl_tracers(nn) % name)
       end do
 
+      ! PAM's binned externally mixed CCN conc., CCN critical radius, and critical cloud droplet number
+      if (options%pla .and. options%pam) then
+         do nn = 1, kextt
+           write(zz, '(Z1)') nn
+           irst = irst + 1 ; phy_rstrt(irst)%olbl = "OED" // zz
+           irst = irst + 1 ; phy_rstrt(irst)%olbl = "OER" // zz
+           irst = irst + 1 ; phy_rstrt(irst)%olbl = "DEV" // zz
+           irst = irst + 1 ; phy_rstrt(irst)%olbl = "DEM" // zz
+           irst = irst + 1 ; phy_rstrt(irst)%olbl = "DEC" // zz
+           irst = irst + 1 ; phy_rstrt(irst)%olbl = "REV" // zz
+           irst = irst + 1 ; phy_rstrt(irst)%olbl = "REM" // zz
+           irst = irst + 1 ; phy_rstrt(irst)%olbl = "REC" // zz
+         end do
+      end if
+
       if (irst > phy_incfg_fields_nmax) then
          write(*, *) "ERROR: Total number of enumerated restart fields greater than phy_incfg_fields "
          call xit('PHY_INCFGS', -1)

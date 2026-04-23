@@ -63,9 +63,9 @@
   
   ! VTAU work arrays
   integer, dimension(5) :: nbnds
-  integer, dimension(5) :: group_offsets
-  character(len=3),  dimension(5) :: nam_S
-  character(len=50), dimension(5) :: desc_S
+  integer, dimension(8) :: group_offsets
+  character(len=3),  dimension(8) :: nam_S
+  character(len=50), dimension(8) :: desc_S
 
   write(c_ignd,               '(i4)') ignd
   write(c_nbs,                '(i4)') nbs
@@ -320,6 +320,37 @@
      n_tracSoilCMassrot = group_offsets(4)
   end if
   
+  if (options%pla .and. options%pam) then
+     nam_S(1) = "OED" ; nam_S(2) = "OER" ; nam_S(3) = "DEV" ; nam_S(4) = "DEM"
+     nam_S(5) = "DEC" ; nam_S(6) = "REV" ; nam_S(7) = "REM" ; nam_S(8) = "REC"
+     desc_S(1) = " Externally mixed Instantaneous CCN concentratiom [1/m3]"
+     desc_S(2) = " Externally mixed Instantaneous CCN Critical radius [m]"
+     desc_S(3) = " Externally mixed cloud droplet number running mean [1/m3]"
+     desc_S(4) = " Running mean of externally mixed CCN conc. [1/m3]"
+     desc_S(5) = " Externally mixed CCN running mean counter [dimensionless]"
+     desc_S(6) = " Running mean Critical droplet radius [m]"
+     desc_S(7) = " Externally mixed critical droplet radius [m]"
+     desc_S(8) = " Externally mixed critical droplet radius counter [dimensionless]"
+     do nm = 1, 8
+        do nn = 1, kextt
+           write(z1, '(i0)') nn
+           trname = trim(nam_S(nm)) // z1
+           vdname = "Bin- " // z1 // trim(desc_S(nm))
+           bus_string = 'VN=' // trname // '_ROW; ON=' // trname // ';VD=' // trim(vdname) // ';VS=T;VB=P0'
+           call gesdict(ni, nk, phys_bus_offset(nn), trim(bus_string))
+        end do
+        group_offsets(nm) = phys_bus_offset(1)
+     end do
+     n_oednrow  = group_offsets(1)
+     n_oercrow  = group_offsets(2)
+     n_devbrow  = group_offsets(3)
+     n_dembrow  = group_offsets(4)
+     n_decbrow  = group_offsets(5)
+     n_revbrow  = group_offsets(6)
+     n_rembrow  = group_offsets(7)
+     n_recbrow  = group_offsets(8)
+  end if
+
   return
  end subroutine phybusinit
 

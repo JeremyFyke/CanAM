@@ -2,7 +2,7 @@
 
  levels=1,eta,-1;
  levels=2,pres,[1000.,925.,850.,700.,600.,500.,400.,300.,250.,200.,150.,100.,70.,50.,30.,20.,10.,5.,1.];
- levels=3,pres,[1000.,925.,850.,700.,600.,500.,400.,300.,250.,200.,170.,150.,130.,115.,100.,90.,80.,70.,50.,30.,20.,15.,10.,7.,5.,3.,2.,1.5, 1.,0.7,0.5,0.4,0.3,0.2,0.15,0.1,0.07,0.05,0.03];
+ levels=3,pres,[1000.,950.,925.,900.,850.,800.,750.,700.,600.,550.0,500.,400.,300.,250.,225.,200.,175.,150.,100.,70.,50.,30.,20.,10.,5.,1.];
 
  steps=1,hour,0;
  steps=2,hour,<0,laststep,israd_hr>;
@@ -13,18 +13,17 @@
  steps=7,hour,<0,laststep,3>;
  steps=8,hour,<0,laststep,6>;
 
- sortie([P0,PN,TT,GZ,HU,HR,UU,VV,WW,PX,SSA,SSC,DUA,DUC,DMS,SO2,
-         SO4,BCO,BCY,OCO,OCY,CO2]                               , grid, 1, levels, 1, steps, 8)
+ sortie([P0,PN,TT,GZ,HU,HR,UU,VV,WW,PX,DMS,SO2,CO2]             , grid, 1, levels, 1, steps, 8)
  sortie([A01,A02,A03,A04,A05,A06,A07,A08,A09,A10,A11,A12,A13,
          A14,A15,A16,A17,A18,A19,A20,A21,A22,A23,A24,GS6,GSP]   , grid, 1, levels, 1, steps, 3)
 
- sortie([TT,GZ,HU,HR,UU,VV,WW]                                  , grid, 1, levels, 3, steps, 7)
+ sortie([TT,GZ,HU,HR,UU,VV,WW]                                  , grid, 1, levels, 3, steps, 8)
 
  sortie([ME]                                                    , grid, 1, levels, 1, steps, 1)
  sortie_p([LA,LO,DX,GMSK,FLND,FLKU,FLKR,DZG,PORG,DPTH]          , grid, 1, levels, 1, steps, 1)
 
  sortie_p([SRHN,SRHX,STMX,STMN,SWX,SWXU,SWXV,HBL,ILMO,
-           WTAB,LUIN,LUIM,LRIM,TSLK,T0LK,LZIC]                  , grid, 1, levels, 1, steps, 2)
+           WTAB,LUIN,LUIM,LRIM,TSLK,T0LK,LZIC,LDMX]             , grid, 1, levels, 1, steps, 2)
 
  sortie_p([UFSO,VFSO,UFSI,VFSI,FSGO,FSGI,BEGO,BEGI,RFOL,ROFL,
            RAIL,SNOL,BWGO,BWGI,SLIM,SWAL,PSLL,CO2L,
@@ -48,18 +47,29 @@
            OUFS,OVFS,HFLV,HFLN,HFLG,ZN,PSA,FVN,FVG,SKYG,SKYN,GA,
            PET,ROFB,ROFS,UE,HFCG,GFLX,QFVG,HMFG,XFXX,XLXX,XKXX,
            VIXX,ALTI,TBND,EA55,RKM,RKH,RKQ,CAPE,CINH,BCD,BCS,TCD,
-           TCS,CDCB,CSCB,DMC,SMC,DMCD,DMCU,DD4,DOX4,DOXD,
-           EAB4,EABB,EABO,EDSL]                                 , grid, 1, levels, 1, steps, 2, accum)
+           TCS,CDCB,CSCB,DMC,SMC,DMCD,DMCU]                      , grid, 1, levels, 1, steps, 2, accum)
 
- sortie_p([DD6,DDD,DDO,DDA,DDC,DDB,DDS,EDSO,ESVC,ESVE,NOXD,
-           SDHP,SDO3,SLO3,SLHP,SSHP,SSO3,WDD4,WDS4,
-           WDD6,WDDD,WDDA,WDDC,WDDB,WDDO,WDDS,WDS6,WDSD,WDSA,WDSC,
-           WDSB,WDSO,WDSS,WDL4,WDL6,WDLD,WDLA,WDLC,WDLB,WDLO,WDLS,
+ sortie_p([DD4,DOX4,DOXD,
+           EAB4,EABB,EABO,EDSL,EDSO,ESVC,ESVE,NOXD,WDD4,WDS4,
            ESD,ESDA,ESDC,ESDX,DMSK,GUST,ZSPD,VGFR,SMFR,
-           ODBV,ODSV,EXB2,EXB3,EXBT,ODBT,ODB2,OSB3,OFB2,OFB3,OFBT,
-           ABB2,ABB3,ABBT,EXS1,EXS2,EXS3,EXS4,EXS5,EXST,ODS1,ODS2,
+           ODBV,ODSV,EXS1,EXS2,EXS3,EXS4,EXS5,EXST,ODS1,ODS2,
            ODS3,ODS4,ODS5,ODST,OFS1,OFS2,OFS3,OFS4,OFS5,OFST,ABS1,
            ABS2,ABS3,ABS4,ABS5,ABST,W055,W110,EV55,EV11,TAUB]   , grid, 1, levels, 1, steps, 2, accum)
+
+ sortie_p([RMIX,SMIX,RREF,SREF,SUNL,ICCA,ICCF,ICCP,ICCT,ITB,ITBC,ICTP,
+           CLHC,CLHM,CLMC,CLLM,CLTC,CLTN,CL1C,CL1M,CL2C,CL2M,CL3C,CL3M,
+           CL4C,CL4M,CI1C,CI1M,CI2C,CI2M,CI3C,CI3M,CI4C,CI4M,CLCP,CLCM,
+           CLPP,CLPM,CIPP,CIPM,CHMK,MDTC,MDWC,MDIC,MDHC,MDMC,MDLC,MDTT,
+           MDWT,MDIT,MDGT,MDGW,MDGI,MDRE,MDRI,MDPT,MDWP,MDIP,MLN1,MLN2,
+           MDLQ]                                                , grid, 1, levels, 1, steps, 2, accum)
+
+ sortie_p([SNCN,SSUN,SCND,SGSP,CC02,CC04,CC08,CC16,WPAR,N100,N200,
+           W100,W200,ACAS,ACOA,ACBC,ACSS,ACMD,N00,N20,N50,W00,W20,W50,
+           ZCDN,CCNE,RCRI,SUPS,HENR,O3FR,HPFR,CCN,
+           VNCN,VASN,VSCD,VGSP,VOAE,VBCE,VASE,VMDE,VSSE,VOAW,VBCW,VASW,
+           VMDW,VSSW,VOAD,VBCD,VASD,VMDD,VSSD,VOAG,VBCG,VASG,VMDG,VSSG,
+           VOAC,VBCC,VASC,VMDC,VSSC,VASI,VAS1,VAS2,VAS3,VCNE,VCCN,
+           PM25,PM10,DM25,DM10]                                 , grid, 1, levels, 1, steps, 2, accum)
 
  sortie_p([CVEG,CDEB,CHUM,CLAI,CFNP,CFNE,CFRV,CFGP,CFNB,CFFV,CFFD,
            CFLV,CFLD,CFLH,CBRN,CFRH,CFHT,CFLF,CFRD,CFRG,CFRM,CVGL,

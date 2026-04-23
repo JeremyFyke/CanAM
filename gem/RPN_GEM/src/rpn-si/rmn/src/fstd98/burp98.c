@@ -485,7 +485,7 @@ int c_mrbadd(
     uint32_t r_btyp, r_nbit, r_bit0, r_datyp;
 
     // initialize block header to 0
-    memset(&entete,sizeof(entete),0x0);
+    memset(&entete, 0, sizeof(entete));
 
     if (((datyp == 3) || (datyp == 5)) && (nbit != 8)) {
         Lib_Log(APP_LIBFST,APP_ERROR,"%s: nbits must be 8 for datyp 3 or 5\n",__func__);
@@ -543,6 +543,7 @@ int c_mrbadd(
     }
     indx = (buf->nbits) / (8 * sizeof(uint32_t));
     pos = (uint32_t *) &(buf->data[indx]);
+
     *pos = 0;
     left = 8 * sizeof(uint32_t);
     bits_added = 0;
@@ -564,7 +565,7 @@ int c_mrbadd(
         bits_added += 16;
     }
 
-    buf->nbits += (bits_added +63) / 64 * 64;
+    buf->nbits += ((bits_added + 63) / 64) * 64;
     err = c_xdfins(buf, (uint32_t *)&entete, buf->buf9, DIMENT,
         8 * sizeof(uint32_t), 0);
     if (err < 0) return err;
@@ -580,7 +581,8 @@ int c_mrbadd(
         err = c_mrbprm((uint32_t *)buf, *bkno, &r_nele, &r_nval, &r_nt, &r_bfam, &r_bdesc,
             &r_btyp, &r_nbit, &r_bit0, &r_datyp);
         Lib_Log(APP_LIBFST,APP_INFO,"%s: write block #%5d NELE=%5d NVAL=%5d NT=%5d BFAM=%4d BTYP=%4d NBITS=%2d BIT0=%8d DATYP=%1d\n",__func__,*bkno, r_nele, r_nval, r_nt, r_bfam, r_btyp, r_nbit, r_bit0, r_datyp);
-      }
+    }
+
     return 0;
 }
 
@@ -948,6 +950,7 @@ int c_mrbrep(
         new_nmots = diff_nmots * 2;
         if (new_nmots > 0) {
             err = c_xdfins(buf, tblval, bitpos, new_nmots, 32, 0);
+            if (err < 0) return err;
             for (i = blkno; i < buf->buf78.buf8; i++) {
                 block[i].bit0 += diff_nmots;
             }
@@ -1015,6 +1018,7 @@ int c_mrbxtr(
     /* extract list of elements */
     if (nelements > 0) {
         err = c_xdfxtr(buf, lstele, bitpos, nelements, 16, 2);
+        if (err < 0) return err;
     }
 
     /* extract array of values */
@@ -1022,6 +1026,7 @@ int c_mrbxtr(
     bitpos = bitpos + nnbits;
     nombre = nele * nval * nt;
     err = c_xdfxtr(buf, tblval, bitpos, nombre, nbit, datyp);
+    if (err < 0) return err;
 
     if ((datyp == 2) || (datyp == 4) || (datyp == 6)) {
         /* set all bits of missing values to 1 */
@@ -1144,7 +1149,11 @@ int c_mrfput(
     burprec->info.nblks = buf->buf78.buf8;
 
     new_handle = (handle > 0) ? -handle : handle;
-    c_xdfput(iun, new_handle, buf);
+    const int status = c_xdfput(iun, new_handle, buf);
+    if (status != 0) {
+        // There was an error
+        return status;
+    }
     if (Lib_LogLevel(APP_LIBFST,NULL)>=APP_INFO) {
         nsup = 0;
         nxaux = 0;
@@ -1154,6 +1163,7 @@ int c_mrfput(
         stnid[9] = '\0';
         Lib_Log(APP_LIBFST,APP_INFO,"%s: STNID=%s IDTYP=%3d LAT=%5d LON=%5d DX=%4d DY=%4d DATE=%8d TEMPS=%4d, FLGS=%8d\n",__func__,stnid, idtyp, lat, lon, dx, dy, date, temps, flgs);
     }
+
     return 0;
 }
 

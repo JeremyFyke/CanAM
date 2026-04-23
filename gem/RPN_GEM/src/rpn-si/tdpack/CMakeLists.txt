@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.16)
 message(STATUS "(EC) Generating tdpack Makefile")
 
 #----- Append EC specific module path
-list(APPEND CMAKE_MODULE_PATH ${CMAKE_SOURCE_DIR}/cmake_rpn/modules $ENV{EC_CMAKE_MODULE_PATH})
+list(APPEND CMAKE_MODULE_PATH $ENV{EC_CMAKE_MODULE_PATH} ${CMAKE_SOURCE_DIR}/cmake_rpn/modules)
 
 include(ec_init)           # Initialise compilers and ec specific functions
 ec_git_version()           # Get version from git state
@@ -38,7 +38,7 @@ set_target_properties(${PROJECT_NAME}-static ${PROJECT_NAME}-shared PROPERTIES
     PUBLIC_HEADER "${PROJECT_INCLUDE_FILES}"
     Fortran_MODULE_DIRECTORY ${MODULE_DIR}
     INTERFACE_COMPILE_DEFINITIONS HAVE_TDPACK="${PROJECT_VERSION}"
-    INTERFACE_INCLUDE_DIRECTORIES $<BUILD_INTERFACE:${MODULE_DIR}>
+    INTERFACE_INCLUDE_DIRECTORIES "$<BUILD_INTERFACE:${MODULE_DIR}>;$<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/src/>"
     POSITION_INDEPENDENT_CODE ON
     OUTPUT_NAME tdpack)
    

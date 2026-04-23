@@ -6,6 +6,7 @@
 /* Warning: The project name macro does not include quotes!  This is so we can
     cat it into a symbol name */
 #define PROJECT_NAME                 @PROJECT_NAME@
+#define PROJECT_NAME_C_ID            @PROJECT_NAME_C_ID@
 #define PROJECT_NAME_STRING         "@PROJECT_NAME@"
 #define PROJECT_VERSION_STRING      "@PROJECT_NAME@ @PROJECT_VERSION@ @EC_ARCH@ @GIT_COMMIT_TIMESTAMP@"
 #define PROJECT_DESCRIPTION_STRING  "@PROJECT_DESCRIPTION@"
@@ -29,7 +30,7 @@
     use GIT_VERSION instead. Frequent commits and personnal/feature/bugfix
     branches will remove the reliance on the BUILD_TIMESTAMP to track code states.
 */
-#define BUILD_TIMESTAMP             "@BUILD_TIMESTAMP@"
+#define BUILD_TIMESTAMP          "@BUILD_TIMESTAMP@"
 
 #define C_COMPILER_ID            "@CMAKE_C_COMPILER_ID@"
 #define C_COMPILER_VERSION       "@CMAKE_C_COMPILER_VERSION@"

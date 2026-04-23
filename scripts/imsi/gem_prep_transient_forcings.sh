@@ -79,13 +79,6 @@ for transients in su_emis bc_emis oc_emis co2_emis oz_conc vtau; do
    transients_mode=${transients_mode#-}
    if [ ${transients_mode} -le 1000 ] ; then
       refyear=${modelyear}
-      # Limit the reference years to the input data years of availability
-      if [ ${modelyear} -gt 2014 ] ; then
-         refyear=2014
-      fi
-      if [ ${modelyear} -lt 1850 ] ; then
-         refyear=1850
-      fi
    else
       refyear=$(echo $((10#${transients_mode})) | cut -c1-4)
    fi

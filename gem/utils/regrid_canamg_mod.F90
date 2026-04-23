@@ -134,7 +134,7 @@
 
   integer, parameter :: num_phy_wind_flds = 18
   integer, parameter :: num_dyn_wind_flds = 2
-  integer, parameter :: num_invariant_flds = 6
+  integer, parameter :: num_invariant_flds = 7
   integer, dimension(num_phy_wind_flds) :: wncidp
   integer, dimension(num_dyn_wind_flds) :: wncidd
   character(len=4), dimension(num_phy_wind_flds) :: phy_wind_flds

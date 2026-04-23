@@ -172,7 +172,8 @@
               evprox, frhrox, frkrox, frsrox,                      &
               mltirox, mltsrox, raclrox, rainrox,                  &
               sacirox, saclrox, snowrox, subrox, sedirox, qtn, hmn,&
-              phys_options%use_tke, phys_options%pla, phys_diag%switch_cosp_diag)
+              phys_options%use_tke, phys_options%pla,              &
+              phys_diag%switch_cosp_diag,phys_options%switch_2nd_indir)
 
   if (phys_diag%canam_mach .or. phys_diag%xtrals) then
      do jk=1,ilev

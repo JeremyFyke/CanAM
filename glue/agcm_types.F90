@@ -56,6 +56,7 @@ module agcm_types_mod
    logical :: reduced_lake_levels
    logical :: use_gem
    logical :: fine_dust_sed !< Switch to turn on fine dust sedimentation in xtsink3.F90 
+   logical :: switch_2nd_indir !< Switch to turn on the 2nd indirect effect
    logical :: switch_gwd_sponge !< Switch to turn on zonal momentum sponge for gravity wave drag scheme
    logical :: phys_init_mode !< If true, the Physics runs in initialization mode (no restart)
    logical :: enable_radon_lead !< If true, enable the Radon-210Pb chemistry
@@ -418,6 +419,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   logical :: cslm_mod = .true.
   logical :: reduced_lake_levels = .true.
   logical :: fine_dust_sed = .false.       ! Default is .false., only calculate sedimentation for coarse dust
+  logical :: switch_2nd_indir = .true.     ! Default is .true., do simulate the 2nd indirect effect
   logical :: switch_gwd_sponge = .true.    ! Default is .true. as it was needed in spectral model (open to debate whether GEM requires maybe .false.)
   logical :: phys_init_mode = .false.      ! If true, the Physics runs in initialization mode (no restart)
   logical :: use_gem = .false.
@@ -445,7 +447,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
     decay_strat_aerosol, use_tke, solar_refraction, zero_thermal_source, cpl_gtio_l, &
     gas_chem, lightning, ctem_fire, cffeps_plume, scheme_nogwd, scheme_rad, rad_flux_nstrm, &
     envelop, relax_lake, cslm_mod, use_gem, scheme_min_background_vrtdf, aeromxdata_resoln, &
-    scheme_deep_conv, scheme_shallow_conv, switch_rt_column_sample, fine_dust_sed, &
+    scheme_deep_conv, scheme_shallow_conv, switch_rt_column_sample, fine_dust_sed, switch_2nd_indir, &
     pam_step_factor, switch_gwd_sponge, phys_init_mode, reduced_lake_levels, enable_radon_lead
 
   rewind(nml_unit)
@@ -507,6 +509,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   self%scheme_deep_conv = scheme_deep_conv
   self%scheme_shallow_conv = scheme_shallow_conv
   self%fine_dust_sed = fine_dust_sed
+  self%switch_2nd_indir = switch_2nd_indir
   self%switch_gwd_sponge = switch_gwd_sponge
   self%phys_init_mode = phys_init_mode
   self%enable_radon_lead = enable_radon_lead

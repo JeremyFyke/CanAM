@@ -275,6 +275,7 @@
       transient_ozone_concentrations = .true.  ! Use transient ozone emissions (.true.)
       emists = .true.                          ! Use prescibed transient anthro + biomass burning aerosol emissions?
       fine_dust_sed = .false.                  ! Include sedimentation for fine dust (.true.) or only for coarse dust (.false.) 
+      switch_2nd_indir = .true.                ! Include 2nd indirect effect (aerosol impact on autoconversion) (.true.)
 
       ! Affects vertical diffusion
       scheme_min_background_vrtdf = "equal"    ! Sets whether the minimal background diffusivties of momentum, heat, moisture, and tracers

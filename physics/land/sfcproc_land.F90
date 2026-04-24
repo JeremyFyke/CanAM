@@ -331,7 +331,7 @@
                     ! For gas-phase chemistry, if needed:
                     vddprox, vdsfrox, phys_options%gas_chem, &
                     ! new cmip7 output
-                    pa%cvegtreerow, pa%cveggrassrow, pa%vghtreerow, pa%veghrow, pa%thfccmiprow)
+                    pa%cvegtreerow, pa%cveggrassrow, pa%vghtreerow, pa%veghrow, pa%porfrow)
   end if
   
   ! Save isndrot and igdrrot indices

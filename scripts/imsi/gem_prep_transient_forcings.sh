@@ -83,11 +83,6 @@ for transients in su_emis bc_emis oc_emis co2_emis oz_conc vtau; do
       refyear=$(echo $((10#${transients_mode})) | cut -c1-4)
    fi
 
-   refyear_is_modelyear=0
-   if [ ${modelyear} == ${refyear} ] ; then
-      refyear_is_modelyear=1
-   fi
-   
    drefyear=$(printf "%04d" ${refyear})
 
    thisyear=${start_year}
@@ -164,7 +159,7 @@ if [[ "${model_config}" != "ESM" && "$cpl_bc_to_gem" = .false. ]] ; then
    input_file=amip_bc_inputs
 
    #Relabel "GT" to "SST" in the original AMIP boundary condition input file
-   editfst -s ${input_file} -d canamg_sst_sic_sicn.fst -m errors -i << EOF
+   editfst -s ${input_file} -d canamg_sst_sic_sicn0.fst -m errors -i << EOF
  desire(-1,['GT'])
  zap(-1,'SST',-1,-1,-1,-1,-1)
  stdcopi(-1)
@@ -173,5 +168,46 @@ if [[ "${model_config}" != "ESM" && "$cpl_bc_to_gem" = .false. ]] ; then
  end
 EOF
 
-   mv canamg_sst_sic_sicn.fst $phys_sst_input_dir/canamg_sst_sic_sicn.fst
+   thisyear=${job_start_year}
+   cmcdate0=$(r.date ${thisyear}0101)
+   mn=$(( job_start_month - 1 ))
+   for mm in $(seq 0 ${total_months}) ; do
+      # Reset the month count if we cross the year boundary
+      if (( mn > 12 )); then
+         thisyear=$(( thisyear + 1 ))
+         cmcdate0=$(r.date ${thisyear}0101)
+         mn=1
+      fi
+      drefyear=${thisyear}   # NOTE: This should be defined somewhere for repeated annual cycle runs
+      mmddhh=$(printf "%02d01120000" $mn)
+      if (( mn == 0 )); then
+         mmddhh="1201120000"
+         drefyear=$(( drefyear - 1 ))
+      fi
+      mn1=$(( mn + 1 ))
+      modeldatetime=$(r.date =${cmcdate0} +${mid_month_days[$mn1]}D)
+      refdatetime=$(echo ${drefyear}${mmddhh})
+      incmcdate=$(r.date ${refdatetime})
+      rm -f dir_sst
+      for fld in $(echo ${amip_bc_fields} | tr ' ' ','); do
+         select_fld=$(echo $fld | sed "s|,|','|g")
+         echo " desire(-1,['$(echo $fld | sed "s|,|','|g")'],-1,${incmcdate},-1,-1,-1)" >>dir_sst
+      done
+
+      oucmcdate=$(r.date ${modeldatetime})
+      cat << EOF >> ./dir_sst
+ zap(-1,-1,-1,${oucmcdate},-1,-1,-1)
+ stdcopi(-1)
+ end
+EOF
+      editfst -s canamg_sst_sic_sicn0.fst -d analysis.fst -m errors -i ./dir_sst
+
+      mn=$(( mn + 1 ))
+   done
+   editfst -s canamg_sst_sic_sicn0.fst -d analysis.fst -m errors -i << EOF
+ desire(-1,['^^','>>','^>'])
+ end
+EOF
+
+   rm -f canamg_sst_sic_sicn0.fst ./dir_sst
 fi

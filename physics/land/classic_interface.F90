@@ -742,7 +742,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
        do k=1,nml
          ilk = ilmos(k)
          jlk = jlmos(k)
-         THFC_CMIPgat(k,:)            = THFC_CMIP(ilk,jlk,:)
          vgat%fsinacc_gat(k)          = pa%fsinacc(ilk,jlk)
          vgat%flinacc_gat(k)          = pa%flinacc(ilk,jlk)
          vgat%flutacc_gat(k)          = pa%flutacc(ilk,jlk)
@@ -780,6 +779,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
            ctem_tile%thiceacc_t(k,l)   = pa%thiceacc(ilk,jlk,l)
            ctem_tile%tbaraccgat_t(k,l) = pa%tbarrtl(ilk,jlk,l)
            ctem_tile%qfcacc_t(k,l)     = pa%qfcacc(ilk,jlk,l)
+           THFC_CMIPgat(k,l)            = THFC_CMIP(ilk,jlk,l)
          end do
        end do
     end if

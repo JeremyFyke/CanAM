@@ -40,7 +40,7 @@
       istr  = 86400 ! interval at which tracers are saved.
 ! The following are only needed in the spectral dynamical core
       isgg  = 21600 ! interval at which gaussian grids are saved.
-      isst  = 2  ! interval at which site level data should be saved.
+      isst  = 1800  ! interval at which site level data should be saved.
       issp  = 21600 ! interval at which spectral forecast is saved.
       iepr  = 0  ! interval at which energies are printed.
 /

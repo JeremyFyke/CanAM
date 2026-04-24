@@ -40,7 +40,7 @@
       istr  = 86400 ! interval at which tracers are saved.
 ! The following are only needed in the spectral dynamical core
       isgg  = 21600 ! interval at which gaussian grids are saved.
-      isst  = 2  ! interval at which site level data should be saved.
+      isst  = 1800  ! interval at which site level data should be saved.
       issp  = 21600 ! interval at which spectral forecast is saved.
       iepr  = 0  ! interval at which energies are printed.
 /
@@ -61,25 +61,25 @@
 ! The following namelist is related to tracers specifications in CanAM
 ! Configurations related to tracers' attributes and corrections
 ! Eg. tracers_inp_list = ' CO2,ADV=1,PHS=1,SRF=2,WET=0,DRY=0,CCH=0,IC=0,XREF=0.0,XPOW=1.0,MW=44.011,BNDC=0.0'
-          ! NAME: Tracer short name (4-letter characters)
-          ! ADV:  Integer flag to indicate if tracer is to be advected or not
-          ! PHS:  Integer flag to indicate if physics is applied to the tracer (I/0)
-          ! SRF:  Integer flag to indicate availability of surface fluxes;
-          !       chem (generic?) tracers have special flags -1 and -2
-          ! WET:  Integer flag to indicate if tracer undergoes wet deposition
-          ! DRY:  Integer flag to indicate if tracer undergoes dry deposition
-          ! CCH:  Integer flag to indicate if tracer undergoes convective transport
-          ! XREF: Reference value for hybrid tracer
-          ! XPOW: Reference power value for hybrid tracer
-          ! MW:   Molecular weight (-1 means no chemistry and not used)
-          ! BNDC: Real-valued tracer boundary condition concentration (for generic/passive tracers)
-          !       (formerly contrac)
+! NAME: Tracer short name (4-letter characters)
+! ADV:  Integer flag to indicate if tracer is to be advected or not
+! PHS:  Integer flag to indicate if physics is applied to the tracer (I/0)
+! SRF:  Integer flag to indicate availability of surface fluxes;
+!       chem (generic?) tracers have special flags -1 and -2
+! WET:  Integer flag to indicate if tracer undergoes wet deposition
+! DRY:  Integer flag to indicate if tracer undergoes dry deposition
+! CCH:  Integer flag to indicate if tracer undergoes convective transport
+! XREF: Reference value for hybrid tracer
+! XPOW: Reference power value for hybrid tracer
+! MW:   Molecular weight (-1 means no chemistry and not used)
+! BNDC: Real-valued tracer boundary condition concentration (for generic/passive tracers)
+!       (formerly contrac)
 !
 &tracer_config
       tracers_inp_list = ' ',
 
       ! Variables related to hybrid transfer for moisture
-      sref=   1.0e-12,
+      sref=   7.27e-3,
       spow=        1.,
       itrvarc="QHYB",
       moistc="QHYB",
@@ -89,8 +89,8 @@
       reset_tracer_corr = 0     ! reset all tracer corrections computed in ENERSVB if set to 1
       reset_xsfx_corr = 0       ! reset CO2 tracer corrections XC* in GCM18 if set to 1
 
-      ! Defines tracers behaviour in CanAM-GEM
-      tr_monot='QMSL',          ! Default monotonicty setting for all advected (Physics) tracers
+      ! Defines tracer behaviour in CanAM-GEM
+      tr_monot='QMSL',          ! Default monotonicity setting for all advected (Physics) tracers
       tr_massc='BC  ',          ! Default mass conservation setting for all advected (Physics) tracers
       tr_intp='bicubh_qv',      ! Default advection interpolation method for all advected (Physics) tracers
       tr_hzd=.false.,           ! Default horizontal diffusion setting for all advected (Physics) tracers
@@ -236,14 +236,18 @@
       reduced_lake_levels = .true.
 
      ! Affects physics connecting to dynamic core and other physics
-      use_gem = .true.                         ! Is physics in GEM dynamical model (.true.)
+      use_gem = .true.            ! Is physics in GEM dynamical model (.true.)
 
       ! Affects GWD
-      ilaun = 0                                ! non-orography scheme launching height (for 'MAM').
-      envelop = .true.                         ! envelop indicates whether envelope orography field is to be used
-                                               ! (should always be true, since old gravity wave drag scheme has been removed !).
-      scheme_nogwd="SCINOCCA"                  ! Select non-oro GWD scheme. Other options are HINES and MEDKLA (for Medvedev-Klaassen)
-      switch_gwd_sponge = .false.              ! Switch to turn on (true) or off (false) the zonal momentum sponge for gravity wave drag parameterization
+      ilaun = 47                  ! NOGWD scheme launching height; use ~100hPa
+                                  ! This value is for L80 CMAM
+      envelop = .true.            ! envelop: use envelope orography field?
+                                  ! (vestigial; must always be true!)
+      scheme_nogwd="SCINOCCA"     ! Select non-oro GWD scheme. Other options are
+                                  ! HINES and MEDKLA (for Medvedev-Klaassen)
+      switch_gwd_sponge = .false. ! Switch to turn on (true) or off (false) the
+                                  ! zonal momentum sponge for gravity wave drag
+                                  ! parameterization
 
       ! Affects mainly radiative transfer
       scheme_rad="RADDRIV11"                   ! Select the radiative transfer scheme. Other options is "RADDRIV11"

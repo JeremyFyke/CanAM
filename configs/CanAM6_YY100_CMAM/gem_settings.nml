@@ -121,6 +121,7 @@
   Schm_hzdadw_L   = .true.
   Schm_wload_L    = .false.     , Schm_psadj        = 1
   Schm_dry_mixing_ratio_L = .false.
+  Schm_omega_cccma = .true.
 /
 
  &hvdif

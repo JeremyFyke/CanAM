@@ -190,9 +190,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   !real, dimension(ilgm) :: fsnowc !<
   !
   real :: fcolgat(ilgm)
-
-  real, dimension(ilg, ntld, ignd) :: THFC_CMIP
-  real, dimension(ilgl, ignd) :: THFC_CMIPgat
   
   ! =================================================================================
   !     * CLASSIC local variables
@@ -714,7 +711,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
                           clr%sandrot, clr%clayrot, clr%orgmrot, clr%socirot,  &
                           clg%delz, clg%zbot, clr%sdeprot, isndrot, igdrrot, &
                           ilg, ntld, il1, il2, ntld, ignd, vrot%ipeatland, &
-                          c_switch%KsatScalaron,THFC_CMIP)
+                          c_switch%KsatScalaron,pa%porfrot)
                           
       pa%nppvegrot(il1:il2,1:ntld,1:ictem) = 0.0 
 
@@ -779,7 +776,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
            ctem_tile%thiceacc_t(k,l)   = pa%thiceacc(ilk,jlk,l)
            ctem_tile%tbaraccgat_t(k,l) = pa%tbarrtl(ilk,jlk,l)
            ctem_tile%qfcacc_t(k,l)     = pa%qfcacc(ilk,jlk,l)
-           THFC_CMIPgat(k,l)            = THFC_CMIP(ilk,jlk,l)
          end do
        end do
     end if
@@ -788,6 +784,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     vrot%nfcancmx = pa%newfrot                      !< real, dimension(:,:,:) : 
     !
     clr%thprot   = pa%porgrot    
+    clr%thporfrot   = pa%porfrot  
     clr%thrrot   = pa%thrrot    
     clr%thmrot   = pa%thmrot    
     clr%birot    = pa%birot      
@@ -1036,7 +1033,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     pa%tgrow=0.   ; pa%zpndrow=0. ; pa%tbasrow=0.
     pa%tvrow=0.   ; pa%wvlrow=0.  ; pa%wvfrow=0.
     pa%ttrow=0.   ; pa%mvrow=0.   ; pa%wsnorow=0.
-    pa%wgfrow=0.  ; pa%wglrow=0.  ; pa%dzgrow=0.  ; pa%porgrow=0.  ; pa%fcaprow=0. ; pa%thfccmiprow=0.
+    pa%wgfrow=0.  ; pa%wglrow=0.  ; pa%dzgrow=0.  ; pa%porgrow=0.  ; pa%fcaprow=0. ; pa%porfrow=0. 
     !
     !-----------------------------------------------------------------------
     !  * Zero out gathered variables.
@@ -1194,9 +1191,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
 
         pa%maxAnnualActLyrrow(ilk)=pa%maxAnnualActLyrrow(ilk)+clg%maxAnnualActLyrGAT(k)*fracland(k)*savectm
 
-        do l=1,ignd
-            pa%thfccmiprow(ilk,l) = pa%thfccmiprow(ilk,l) + THFC_CMIPgat(k,l)*fracland(k)*savectm !CMIP7 field capacity
-        end do
         if (vgat%fcancmx(k,1)+vgat%fcancmx(k,2)+vgat%fcancmx(k,3)+vgat%fcancmx(k,4)+vgat%fcancmx(k,5) /= 0.0) then
             pa%cvegtreerow(ilk) = pa%cvegtreerow(ilk) + &
                 (((vgat%gleafmas(k,1)+vgat%stemmass(k,1)+vgat%rootmass(k,1)+vgat%bleafmas(k,1))* vgat%fcancmx(k,1) + &
@@ -1597,6 +1591,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
         ilk = ilmos(k)
         pa%dzgrow (ilk,l) = pa%dzgrow (ilk,l)+clg%dlzwgat(k,l)*fracland(k)
         pa%porgrow(ilk,l) = pa%porgrow(ilk,l)+clg%thpgat(k,l)*fracland(k)
+        pa%porfrow(ilk,l) = pa%porfrow(ilk,l)+clg%thporfgat(k,l)*fracland(k)
         pa%fcaprow(ilk,l) = pa%fcaprow(ilk,l)+clg%thfcgat(k,l)*fracland(k)
         pa%wgfrow (ilk,l) = pa%wgfrow (ilk,l)+clg%thicgat(k,l)*clg%dlzwgat(k,l)*rhoice*fracland(k)
         pa%wglrow (ilk,l) = pa%wglrow (ilk,l)+clg%thlqgat(k,l)*clg%dlzwgat(k,l)*rhow*fracland(k)

@@ -5,20 +5,20 @@
 These are initial instructions to attempt to compile CanAM5-GEM off the `develop_canesm` branch.
 
 1. **Basic profile setup.**
-    See One-time setup in https://gitlab.science.gc.ca/CanESM/cccma-u2-migration/wikis/u2-guidance/Maestro-one-time-setup
+    See One-time setup in https://gitlab.science.gc.ca/CCCma/cccma-u2-migration/wikis/u2-guidance/Maestro-one-time-setup
 
 2. **Clone the CanESM repo.**
     Typically we put it in /home/ords/crd/ccrn/$USER:
 
     ```bash
     # note that we clone down the super repo for dependencies in the CanDIAG and CanCPL repos
-    git clone --recursive git@gitlab.science.gc.ca:CanESM/CanESM5.git mytest
+    git clone --recursive git@gitlab.science.gc.ca:CCCma/CanESM.git mytest
 
-    # checkout the CanESM5 development branch
+    # checkout the CanESM development branch
     cd mytest
     git scheckout develop_canesm     # note the 's'
     ```
-    This pulls down the CanESM5 super-repo from the central repo. and checks out the `develop_canesm` branch.
+    This pulls down the CanESM super-repo from the central repo. and checks out the `develop_canesm` branch.
     You might use your fork instead in future.
 
 3. **Setup for compilation**
@@ -63,19 +63,19 @@ These are initial instructions to attempt to compile CanAM5-GEM off the `develop
 ### Development Notes
 
 As of June 2020, `gem` integration into `CanAM5` and `CanESM5` is _currently ongoing_, with the main development happening
-on the `canam_gem` branch of the [central CanESM5 repository](https://gitlab.science.gc.ca/CanESM/CanESM5), with most of the
-development occuring in the [CanAM submodule](https://gitlab.science.gc.ca/CanESM/CanAM).
+on the `canam_gem` branch of the [central CanESM repository](https://gitlab.science.gc.ca/CCCma/CanESM), with most of the
+development occuring in the [CanAM submodule](https://gitlab.science.gc.ca/CCCma/CanAM).
 
 During this time, you may be working on this branch while _another_ developer is also working on it - if this is the case,
 you may get the following error when trying to push your changes:
 
 #### Developing in the CanESM framework
-As this work is happening within the `CanESM5` super-repo, it requires developers to work with multiple "sub-repos".
+As this work is happening within the `CanESM` super-repo, it requires developers to work with multiple "sub-repos".
 For interested parties, they can read up on sub-repos and submodules [here](https://git-scm.com/book/en/v2/Git-Tools-Submodules),
 [here](https://www.vogella.com/tutorials/GitSubmodules/article.html), and many other locations on the internet. However,
 to aid developers in working with submodules, we have prepared many `git-s*` commands that can be used to easily interact
-with submodules, and using them in the context of `CanESM5` are documented
-[here](https://gitlab.science.gc.ca/CanESM/CanESM5/blob/develop_canesm/Developing_readme.md#modifying-the-code).
+with submodules, and using them in the context of `CanESM` are documented
+[here](https://gitlab.science.gc.ca/CCCma/CanESM/blob/develop_canesm/Developing_readme.md#modifying-the-code).
 In specific relation to the `CanAM` `GEM` development, since this work is occuring on an existing branch of the main repo,
 developers only need to worry about directions to "**Add and commit the changes**" and "**Push changes back to gitlab**",
 but it should be noted that using the `git sadd`, `git scommit`, and `git spush` **requires users to be at the top level**
@@ -86,7 +86,7 @@ but it should be noted that using the `git sadd`, `git scommit`, and `git spush`
 ```
 >> git spush origin canam_gem
 ...
-To gitlab.science.gc.ca:CanESM/CanAM.git
+To gitlab.science.gc.ca:CCCma/CanAM.git
  ! [rejected]        canam_gem -> canam_gem (fetch first)
 nt: Updates were rejected because the remote contains work that you do
 hint: not have locally. This is usually caused by another repository pushing

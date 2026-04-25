@@ -70,7 +70,8 @@ echo " model_resol = ${AGCM_HXY_RES} , " >> regridding_settings.nml
 # Run the conversion program monthly, if date range is greater than 1 month (30 days), else run it daily
 stop_yyyymmdd=$(echo $job_stop_date | sed "s/-//g" | cut -c1-8)
 numHrs=$(r.date ${stop_yyyymmdd} ${start_yyyymmdd})
-if (( (numHrs / 24) >= 31 )) ; then
+numDays=$(( numHrs / 24 ))
+if (( numDays >= 31 )) ; then
    echo " numDays = 0 , " >> regridding_settings.nml
    echo "/ "  >> regridding_settings.nml
    for mm in $(seq $job_start_month $job_stop_month) ; do
@@ -84,7 +85,7 @@ if (( (numHrs / 24) >= 31 )) ; then
    done
 else
    # TODO: This needs to be updated to handle output across multiple days in the future
-   echo " numDays = 1 , " >> regridding_settings.nml
+   echo " numDays = $numDays , " >> regridding_settings.nml
    echo "/ "  >> regridding_settings.nml
    for vertyp in model pres ; do
      touch error_status_${vertyp}_00

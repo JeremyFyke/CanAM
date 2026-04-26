@@ -135,6 +135,7 @@ module agcm_types_mod
    logical :: ocradfrc
    logical :: rad_flux_profs
    logical :: canam_mach
+   logical :: wmo_tropopause  !< Turn on calculation of WMO (2C/km) lapse rate tropopause altitude and pressure.
    integer :: radforce_trop_idx
    character(len=10) :: radforce_scenario !< character variable to identify the set of perturbations to use for radiative forcings \f$[unitless]\f$
 
@@ -533,6 +534,7 @@ subroutine initialize_phys_diag( self, nml_unit, mynode )
   logical :: ocradfrc = .false.
   logical :: rad_flux_profs = .false.
   logical :: canam_mach = .false.
+  logical :: wmo_tropopause = .false.
   integer :: radforce_trop_idx = 0
   character(len=10) :: radforce_scenario = ' '
 
@@ -545,7 +547,8 @@ subroutine initialize_phys_diag( self, nml_unit, mynode )
            xprhs, xprhsc, xtraconv, xtrachem, xtrapla1, xtrapla2, xtrals, aodpth, &
            extra_diag_1h, extra_diag_3h, extra_diag_6h, &
            xtradust, x01, x02, x03, x04, x05, x06, x07, x08, x09, pfrc, rad_flux_profs, &
-           cdncfrc, amradfrc, ssradfrc, dsradfrc, bcradfrc, ocradfrc, aodpth_masked, canam_mach
+           cdncfrc, amradfrc, ssradfrc, dsradfrc, bcradfrc, ocradfrc, aodpth_masked, &
+           canam_mach, wmo_tropopause
 
 
   !> Parameters for COSP
@@ -780,7 +783,8 @@ subroutine initialize_phys_diag( self, nml_unit, mynode )
   self%ocradfrc = ocradfrc
   self%rad_flux_profs = rad_flux_profs
   self%canam_mach = canam_mach
-
+  self%wmo_tropopause = wmo_tropopause
+  
   ! COSP parameters
   if (switch_cosp_diag) then
     self%Lisccp_sim        = Lisccp_sim

@@ -1593,3 +1593,13 @@ IF_BLOCK(diag_options%switch_vert_int_transports)
   MKARR1DN(vertinttrans03row, vertinttrans03pak,   ILG                   , IT03,  Daily Vertically Integrated Eastward Moisture Transport                               ,  p, 0, )
   MKARR1DN(vertinttrans04row, vertinttrasn04pak,   ILG                   , IT04,  Daily Vertically Integrated Northward Moisture Transport                              ,  p, 0, )
 IF_BLOCK_END
+
+IF_BLOCK(diag_options%wmo_tropopause)
+  MKARR1DN(wmotrophgtrow,    wmotrophgtpak,       ILG                    , TTTZ, Geopotential height at the WMO Tropopause                                              ,  p, 0, )
+  MKARR1DN(wmotroppresrow,   wmotropprespak,      ILG                    , TTTP, Air pressure at the WMO Tropopause                                                     ,  p, 0, )
+  MKARR1DN(wmotroptemprow,   wmotroptemppak,      ILG                    , TTTT, Temperature at the WMO Tropopause                                                      ,  p, 0, )
+  MKARR1DN(wmotrophgtrol,    wmotrophgtpal,       ILG                    , TTLZ, Geopotential height at the WMO Tropopause                                              ,  p, 0, )
+  MKARR1DN(wmotroppresrol,   wmotropprespal,      ILG                    , TTLP, Air pressure at the WMO Tropopause                                                     ,  p, 0, )
+  MKARR1DN(wmotroptemprol,   wmotroptemppal,      ILG                    , TTLT, Temperature at the WMO Tropopause                                                      ,  p, 0, )
+
+IF_BLOCK_END

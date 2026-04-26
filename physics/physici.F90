@@ -596,6 +596,8 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   use xtchem_mod,       only : xtchem
   use partition_mod
   use pbl_diag_mod,     only : pbl_diag
+  use tropopause_mod,   only: wmo_tropopause
+  use interpolation,    only: lerp
   use surface_index,    only : surface_index_diag
   use grid_calc,    only : height_pressure_from_sigma, &
                            vertical_integral_hydrostatic_mass_weighted
@@ -693,6 +695,10 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   real :: sigdiff3
   real :: tauscal
   real :: x
+  integer :: trop_lower
+  real :: trop_index
+  real :: trop_height
+
   !
   real, parameter :: zero = 0.0
 
@@ -1371,6 +1377,47 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
 
       call vert_int_transports_diag(phys_arrays,z_therm_mid,throw,urow,vrow,qrow,dpog,ilg,il1,il2,ilev,saverad)
   end if
+  !=============================================================================
+  ! Determine information about the tropopause
+
+  if (phys_diag%wmo_tropopause) then
+    do il=il1,il2
+
+      ! start looking for trop above this level to avoid boundary layer inversions
+      do l=ilev,1,-1
+        if (shj(il, l) * pressg(il) < 50000.0) exit
+      end do
+
+      trop_index = wmo_tropopause(throw(il, :), phys_arrays%zgrol(il, :), l)
+
+      if (trop_index > 0) then
+
+        trop_lower = int(trop_index)  ! index at altitude above tropopause
+
+        ! linearly interpolate the geopotential height
+        phys_arrays%wmotrophgtrol(il) = lerp(phys_arrays%zgrol(il, trop_lower), phys_arrays%zgrol(il, trop_lower + 1), trop_index - trop_lower) / grav
+        phys_arrays%wmotrophgtrow(il) = phys_arrays%wmotrophgtrow(il) + phys_arrays%wmotrophgtrol(il) * saverad
+
+        ! linearly interpolate the pressure
+        phys_arrays%wmotroppresrow(il) = lerp(shj(il, trop_lower) * pressg(il), shj(il, trop_lower + 1) * pressg(il), trop_index - trop_lower)
+        phys_arrays%wmotroppresrow(il) = phys_arrays%wmotroppresrow(il) + phys_arrays%wmotroppresrol(il) * saverad
+
+        ! linearly interpolate the temperature
+        phys_arrays%wmotroptemprol(il) = lerp(throw(il, trop_lower), throw(il, trop_lower + 1), trop_index - trop_lower)
+        phys_arrays%wmotroptemprow(il) = phys_arrays%wmotroptemprow(il) + phys_arrays%wmotroptemprol(il) * saverad
+
+      else
+
+        ! if tropopause wasn't found, just use the current average to avoid saverad normalization issues.
+        ! This isn't strictly correct, but happend rarely and avoids masks or an additional count array that would need to be carried along
+
+        phys_arrays%wmotrophgtrow(il) = phys_arrays%wmotrophgtrow(il) + phys_arrays%wmotrophgtrol(il) * saverad
+        phys_arrays%wmotroppresrow(il) = phys_arrays%wmotroppresrow(il) + phys_arrays%wmotroppresrol(il) * saverad
+        phys_arrays%wmotroptemprow(il) = phys_arrays%wmotroptemprow(il) + phys_arrays%wmotroptemprol(il) * saverad
+
+      end if ! trop_index
+    end do ! il
+  end if 
 
   !=============================================================================
   !=================== EXTRA BOUNDARY LAYER DIAGNOSTICS ========================

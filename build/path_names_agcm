@@ -23,6 +23,7 @@
 ../physics/diagnostics/util/interpolation.F90
 ../physics/diagnostics/util/roots.F90
 ../physics/diagnostics/util/nan_arithmetic.F90
+../physics/diagnostics/util/calc_tropopause.F90
 ../physics/surface.F90
 ../physics/land/sfcproc_lake.F90
 ../physics/land/sfcproc_land.F90

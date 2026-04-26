@@ -233,7 +233,8 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
   use radcons_mod, only : co2_ppm, rmco2
   use io_labels,   only : lc,  lg, lo, lf, lair, ls, lh, lx, lsw, llw, &
                           lct, lgt, lctem, lswt, llwt, lsa, lace, lsad, lsrtotal
-
+  use, intrinsic :: ieee_arithmetic
+  
   !
   implicit none
 
@@ -4101,6 +4102,114 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
        end if
        ok=.true.
     end if
+
+! These variables are newly added to restart file so may not exist
+! Check each one...
+
+    call fbuffin (-lu,jbuf,-8,kk,klen)
+    if (kk>=0) then
+      ibufbad=jbuf(3)
+      go to 500
+    end if
+    backspace (lu)
+    if (jbuf(3)/=nc4to8("PHMN")) then
+      pblhminpak = +1.0e+38
+    else
+      ibuf(3) = nc4to8("PHMN")
+      call rpkphs4(lu, pblhminpak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
+      if (.not.ok) then
+        ibufbad=ibuf(3)
+        go to 500
+      end if
+    end if
+
+    call fbuffin (-lu,jbuf,-8,kk,klen)
+    if (kk>=0) then
+      ibufbad=jbuf(3)
+      go to 500
+    end if
+    backspace (lu)
+    if (jbuf(3)/=nc4to8("PHMX")) then
+      pblhmaxpak = -1.0e+38
+    else
+      ibuf(3) = nc4to8("PHMX")
+      call rpkphs4(lu, pblhmaxpak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
+      if (.not.ok) then
+        ibufbad=ibuf(3)
+        go to 500
+      end if
+    end if
+
+    if (phys_diag%switch_human_surface_index_cmip) then
+      call fbuffin (-lu,jbuf,-8,kk,klen)
+      if (kk>=0) then
+        ibufbad=jbuf(3)
+        go to 500
+      end if
+      backspace (lu)
+      if (jbuf(3)/=nc4to8("SI01")) then
+        srfcindex01pak = ieee_value(0.0, ieee_quiet_nan)
+      else
+        ibuf(3) = nc4to8("SI01")
+        call rpkphs4(lu, srfcindex01pak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
+        if (.not.ok) then
+          ibufbad=ibuf(3)
+          go to 500
+        end if
+      end if
+
+      call fbuffin (-lu,jbuf,-8,kk,klen)
+      if (kk>=0) then
+        ibufbad=jbuf(3)
+        go to 500
+      end if
+      backspace (lu)
+      if (jbuf(3)/=nc4to8("SI03")) then
+        srfcindex03pak = -1.0e+38
+      else
+        ibuf(3) = nc4to8("SI03")
+        call rpkphs4(lu, srfcindex03pak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
+        if (.not.ok) then
+          ibufbad=ibuf(3)
+          go to 500
+        end if
+      end if
+
+      call fbuffin (-lu,jbuf,-8,kk,klen)
+      if (kk>=0) then
+        ibufbad=jbuf(3)
+        go to 500
+      end if
+      backspace (lu)
+      if (jbuf(3)/=nc4to8("SI04")) then
+        srfcindex04pak = ieee_value(0.0, ieee_quiet_nan)
+      else
+        ibuf(3) = nc4to8("SI04")
+        call rpkphs4(lu, srfcindex04pak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
+        if (.not.ok) then
+          ibufbad=ibuf(3)
+          go to 500
+        end if
+      end if
+
+      call fbuffin (-lu,jbuf,-8,kk,klen)
+      if (kk>=0) then
+        ibufbad=jbuf(3)
+        go to 500
+      end if
+      backspace (lu)
+      if (jbuf(3)/=nc4to8("SI05")) then
+        srfcindex05pak = ieee_value(0.0, ieee_quiet_nan)
+      else
+        ibuf(3) = nc4to8("SI05")
+        call rpkphs4(lu, srfcindex05pak,   1,ibuf,lonsl,nlat,ilat,lev,lh,gll, ok)
+        if (.not.ok) then
+          ibufbad=ibuf(3)
+          go to 500
+        end if
+      end if      
+    end if ! phys_diag%switch_human_surface_index_cmip
+
  500 if (.not.ok) then
         print *, '0BAD RESTART ORDER FOR FIELD: ',ibufbad
         call xit('RSTARTH',-50)
@@ -5874,6 +5983,25 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
           call putfld2(lu,ydepgrd,ibuf,ip0f)
        end if
     end if
+
+    ibuf(3) = nc4to8("PHMN")
+    call wpkphs4(lu,pblhminpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
+    ibuf(3) = nc4to8("PHMX")
+    call wpkphs4(lu,pblhmaxpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
+
+    if (phys_diag%switch_human_surface_index_cmip) then
+      ibuf(3) = nc4to8("SI01")
+      call wpkphs4(lu,srfcindex01pak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
+
+      ibuf(3) = nc4to8("SI03")
+      call wpkphs4(lu,srfcindex03pak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
+
+      ibuf(3) = nc4to8("SI04")
+      call wpkphs4(lu,srfcindex04pak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
+
+      ibuf(3) = nc4to8("SI05")
+      call wpkphs4(lu,srfcindex05pak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)      
+    end if 
 
     close(lu)
   end if

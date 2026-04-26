@@ -210,6 +210,7 @@
          srfcindex01pak(ij) = ieee_value(0.0, ieee_quiet_nan)
          srfcindex03pak(ij) = -1.0e+38
        end do
+       call pkzeros2(srfcindex02pak,ijpak,   1)
     end if
     if (phys_diag%switch_human_surface_index_eccc) then
         call putgg(srfcindex04pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("SI04"), 1)
@@ -960,6 +961,15 @@
       call pkzeros2(vertinttrasn02pak,ijpak,   1)
       call pkzeros2(vertinttrans03pak,ijpak,   1)
       call pkzeros2(vertinttrasn04pak,ijpak,   1)
+    end if
+
+    if (phys_diag%wmo_tropopause) then
+        call putgg(wmotrophgtpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("TTTZ"), 1)
+        call putgg(wmotropprespak, lon1, ilat, khem, npgg, k, nupr, nc4to8("TTTP"), 1)
+        call putgg(wmotroptemppak, lon1, ilat, khem, npgg, k, nupr, nc4to8("TTTT"), 1)
+        call pkzeros2(wmotrophgtpak, ijpak,   1)
+        call pkzeros2(wmotropprespak,ijpak,   1)
+        call pkzeros2(wmotroptemppak,ijpak,   1)
     end if
     !
     do n=1,ntrac

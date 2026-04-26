@@ -949,30 +949,13 @@ end if
     call pkzeros2(vertinttrasn04pak,ijpak,   1)
   end if
 
-! Maximum and minimum fields
-
-  do ij=1,ijpak
-     srhnpak(ij)=+1.0e+38
-     srhxpak(ij)=-1.0e+38
-     stmxpak(ij)=-1.0e+38
-     stmnpak(ij)=+1.0e+38
-     swxpak(ij)=-1.0e+38
-     pblhmaxpak(ij) = -1.0e+38
-     pblhminpak(ij) = +1.0e+38
-  end do
-  if (phys_diag%switch_human_surface_index_cmip) then
-     do ij=1,ijpak
-       srfcindex01pak(ij) = ieee_value(0.0, ieee_quiet_nan)
-       srfcindex03pak(ij) = -1.0e+38
-     end do
+! Tropopause information
+  if (phys_diag%wmo_tropopause) then
+    call pkzeros2(wmotrophgtpak, ijpak,   1)
+    call pkzeros2(wmotropprespak,ijpak,   1)
+    call pkzeros2(wmotroptemppak,ijpak,   1)
   end if
-  if (phys_diag%switch_human_surface_index_eccc) then
-     do ij=1,ijpak
-       srfcindex04pak(ij) = ieee_value(0.0, ieee_quiet_nan)
-       srfcindex05pak(ij) = ieee_value(0.0, ieee_quiet_nan)
-     end do
-  end if
-
+  
   return
  end subroutine zeroacc4
 !

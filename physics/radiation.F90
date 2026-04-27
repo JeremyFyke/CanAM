@@ -466,8 +466,6 @@
     !     * has been tested and the need for advected co2 etc arises, some
     !     * or all of these arrays need to be converted to tracers.
     !
-    co2rox (1:ilg,1:ilev) = rmco2
-    ch4rox (1:ilg,1:ilev) = rmch4
     n2orox (1:ilg,1:ilev) = rmn2o
     f11rox (1:ilg,1:ilev) = rmf11
     f12rox (1:ilg,1:ilev) = rmf12
@@ -483,9 +481,11 @@
     end if
     
    ! use prognostic methane 
-   if ( phys_options%prognostic_ch4==1 ) then
-      ch4rox(il1:il2,1:ilev) = xrow(il1:il2,1:ilev,ich4)
-   endif 
+    if (phys_options%prognostic_ch4 > 0) then
+       ch4rox(il1:il2,1:ilev) = xrow(il1:il2,1:ilev,ich4)
+    else
+       ch4rox(il1:il2,1:ilev) = rmch4
+    end if
 
     iactive_rt = 1
     rad_scheme_s = phys_options%scheme_rad

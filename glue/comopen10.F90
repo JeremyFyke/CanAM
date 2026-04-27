@@ -144,6 +144,9 @@
   integer :: nusv     = 0
   integer :: nughg    = 0
   integer :: nusno    = 0
+
+  !Prognostic CH4
+  integer :: nucp = 0
   !
   integer :: tracers_info_ou = 0
 
@@ -400,6 +403,14 @@
 !
       nuem=newunit(80)
       open(nuem, file='EMCO2S', form='UNFORMATTED')
+   end if
+
+   if (.not. phys_options%prognostic_ch4 == 1) then
+!
+!     * open the file containing surface methane emissions data
+!
+      nucp=newunit(80)
+      open(nucp, file='EMCH4S', form='UNFORMATTED')
    end if
 
    if (interp_ghgts) then

@@ -1,9 +1,8 @@
-subroutine xtchempam(xrow,th,qv, &
-                           sgpp,dshj,shj,cszrow,zdayl,pressg, &
-                           sfrc,ohrow,h2o2row,o3row,no3row,lsvchem, &
-                           dox4row,doxdrow,noxdrow,zclf,zmratep,zfsnow, &
-                           zfrain,zmlwc,zfevap,clrfr,clrfs,zfsubl,atau, &
-                           kount,ztmst,ntrac,ilg,il1,il2,ilev,lev)
+subroutine xtchempam(xrow, th, qv, sgpp, dshj, shj, cszrow, zdayl, pressg, &
+                     sfrc, ohrow, h2o2row, o3row, no3row, lsvchem,         &
+                     dox4row, doxdrow, noxdrow, zclf, zmratep, zfsnow,     &
+                     zfrain, zmlwc, zfevap, clrfr, clrfs, zfsubl, atau,    &
+                     kount, ztmst, ntrac, ilg, il1, il2, ilev, lev)
   use phys_consts, only : grav, rgas, rgasv
   use tracers_info_mod, only: modl_tracers, iso2, idms, ihpo, iaindt, ntracp
   implicit none
@@ -217,7 +216,7 @@ subroutine xtchempam(xrow,th,qv, &
       !
       !       * oxygen concentration in molecules/cm3
       !
-      zzo2 (il,jk)=0.21*1.e-06*factcon
+      zzo2 (il,jk) = 0.21 * 1.e-06 * factcon
     end do
   end do
   sgpp=0.

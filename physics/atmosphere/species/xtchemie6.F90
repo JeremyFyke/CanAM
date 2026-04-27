@@ -3,13 +3,13 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine xtchemie6(pa, xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
-                     ohrow,h2o2row,o3row,no3row,hno3row,nh3row,nh4row, &
-                     wdld,wdla,wdlc,wdlb,wdlo,wdls,slo3row,slhprow,phlrow, &
-                     wdl4,wdl6,dox4row,doxdrow,noxdrow,depb,lsvchem, &
-                     zclf,zmratep,zfsnow,zfrain,zmlwc,zfevap, &
-                     clrfr,clrfs,zfsubl,kount,ztmst, &
-                     ntrac,ilg,il1,il2,ilev,lev, &
+subroutine xtchemie6(xrow, th, qv, dshj, shj, cszrow, zdayl, pressg, sfrc,         &
+                     ohrow, h2o2row, o3row, no3row, hno3row, nh3row, nh4row,       &
+                     wdld, wdla, wdlc, wdlb, wdlo, wdls, slo3row, slhprow, phlrow, &
+                     wdl4, wdl6, dox4row, doxdrow, noxdrow, depb, lsvchem,         &
+                     zclf, zmratep, zfsnow, zfrain, zmlwc, zfevap,                 &
+                     clrfr, clrfs, zfsubl, kount, ztmst,                           &
+                     ntrac, ilg, il1, il2, ilev, lev,                              &
   ! Additional optional variable required by gas-phase chemistry
                      wflxrow, switch_gas_chem)
   !
@@ -33,10 +33,8 @@ subroutine xtchemie6(pa, xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   use wetdep4gasphs_mod, only: wetdep4gasphs
   use tracers_info_mod,  only: modl_tracers, iso2, iso4, idms, ihpo, &
                                issa, issc, idua, iduc, ibco, ibcy, ioco, iocy, ich4
-  use phys_consts, only : grav, rgas, rgasv, eps1, mma_kg
-  use agcm_types_mod,  only : phys_arrays_type, phys_options
+  use phys_consts, only : grav, rgas, rgasv,  eps1, mma_kg
   implicit none
-  type(phys_arrays_type), intent(inout)          :: pa
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
@@ -52,7 +50,6 @@ subroutine xtchemie6(pa, xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   !
   real, intent(in), dimension(ilg,ilev) :: th !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: qv !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: dqldt !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev) :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
   !
@@ -183,8 +180,8 @@ subroutine xtchemie6(pa, xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   real  ,  dimension(ilg,ilev)  :: zzh2o2
   real  ,  dimension(ilg,ilev)  :: zzo3
   real  ,  dimension(ilg,ilev)  :: zzno3
-  real  ,  dimension(ilg,ilev)  :: agthpo
   real  ,  dimension(ilg,ilev)  :: zrho0
+  real  ,  dimension(ilg,ilev)  :: agthpo
   real  ,  dimension(ilg,ilev)  :: zrhctox
   real  ,  dimension(ilg,ilev)  :: zrhxtoc
   real  ,  dimension(ilg,ilev)  :: zmtof
@@ -424,7 +421,7 @@ subroutine xtchemie6(pa, xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
   if (any(ilwcp == 1)) then
      call oxistr3(il1,     il2,     ilev,    ilg,     ntrac,   kchem,  &
                   nh3row,  nh4row,  hno3row, zzo3,    xrow,    zmlwc,  &
-                  zclf,    th,      roarow,  kcalc,   ilwcp,   dqldt,  &
+                  zclf,    th,      roarow,  kcalc,   ilwcp,           &
                   ztmst,   zxtp1c,  zso4,    slo3row, slhprow, phlrow, &
                   lev,     lsvchem, zmtof,   zhenry)
   end if
@@ -685,11 +682,6 @@ subroutine xtchemie6(pa, xrow,th,qv,dqldt,dshj,shj,cszrow,zdayl,pressg,sfrc, &
       end if
     end do ! loop 414
   end do ! loop 416
-
-  if ( phys_options%prognostic_ch4==1 ) then
-     call ch4oxidation(ntrac,ilg,ilev,il1,il2,pa,xrow,pressg,dshj,shj,th,zzoh,ztmst)
-  end if
-
 
   if (lsvchem) then
      do jk = 1,ilev

@@ -495,6 +495,7 @@
 ../spectral_canesm/io/getrac4.F90
 ../spectral_canesm/io/putstg9.F90
 ../spectral_canesm/io/getch.F90
+../spectral_canesm/io/getch4p.F90
 ../spectral_canesm/io/getranoz.F90
 ../spectral_canesm/io/getfrc.F90
 ../spectral_canesm/io/getace.F90

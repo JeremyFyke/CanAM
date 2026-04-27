@@ -5,7 +5,7 @@
 !
 subroutine oxistr3(il1,     il2,     ilev,    ilg,     ntrac,   kchem,  &
                    nh3row,  nh4row,  hno3row, zzo3,    xrow,    zmlwc,  &
-                   zclf,    th,      roarow,  kcalc,   ilwcp,   dqldt,  &
+                   zclf,    th,      roarow,  kcalc,   ilwcp,           &
                    ztmst,   zxtp1c,  zso4,    slo3row, slhprow, phlrow, &
                    lev,     lsvchem, zmtof,   zhenry)
   !-------------------------------------------------------------------------
@@ -38,7 +38,6 @@ subroutine oxistr3(il1,     il2,     ilev,    ilg,     ntrac,   kchem,  &
   real, intent(in), dimension(ilg,ilev) :: nh4row !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: roarow !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: th !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg,ilev) :: dqldt !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: zxtp1c !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: zso4 !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: zmtof   !< Fall rate within model grid \f$[m/s]\f$
@@ -258,7 +257,6 @@ subroutine oxistr3(il1,     il2,     ilev,    ilg,     ntrac,   kchem,  &
           !
           !             liquid water volume mixing ratio.
           !
-          !             atempo  = max(zmlwc(il,l)-dqldt(il,l),zero)
           atempo  = max(zmlwc(ichem(il),l),zero)
           alwcvmr = atempo * roarow(ichem(il),l)/yrhow
           !

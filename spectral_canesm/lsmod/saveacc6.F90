@@ -404,13 +404,13 @@
       call pkzeros2 (plmpal, ijpak, 1)
     end if 
 
-     if (phys_options%prognostic_ch4==1 .or. phys_options%prognostic_ch4==2) then
+     if (phys_options%prognostic_ch4 == 1) then
        do l = 1, ilev
          call putgg(ch4ppal(1,l), lon1, ilat, khem, npgg, k, nu3hr, &
                       nc4to8("CH4I"), lh(l))
-	end do
-      end if
-  
+       end do
+     end if
+
   end if ! ls3hr
   
   !

@@ -104,9 +104,14 @@ subroutine ch4oxidation(ntrac,ilg,ilev,il1,il2,pa,xrow,pressg,dshj, &
         else
           xrow(il, jk, ich4) = xrow(il, jk, ich4) - df_ch4p
         end if
-      enddo
-    enddo
+      end do
+    end do
 
+    ! update prognostic CH4 tracer converting from mass to volume mixing ratio
+    pa%ch4prow(il1:il2, 1:ilev) = xrow(il1:il2,1:ilev,ich4) * 28.9647/16.04
+    pa%ch4prol(il1:il2, 1:ilev) = pa%ch4prow(il1:il2, 1:ilev)
+
+    return
 end subroutine ch4oxidation
 !> \file
 !> This is an example of adding text at the end of the routine.

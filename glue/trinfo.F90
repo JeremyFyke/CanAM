@@ -65,7 +65,7 @@
                               num_agcm_tracers, num_phys_tracers, indxa, indxna, &
                               itrinit, itraflx, tracer_properties, ico2, &
                               xsrcrat, xsrcrm1, xpp, xp0, xpm, tficxm, &
-                              xsrc0,  xsrcm, xscl0, xsclm, ich4
+                              xsrc0,  xsrcm, xscl0, xsclm
   use strings,          only: upperc
   use mpi_info_mod,     only: mynode
 

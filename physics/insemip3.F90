@@ -40,7 +40,7 @@
 !
   use agcm_types_mod,   only: phys_arrays_type, phys_options, phys_diag
   use psizes_19,        only: ilev, levair, levwf, ntrac, ican, ntld
-  use phys_consts,      only: grav, t1s
+  use phys_consts,      only: grav, t1s, daylnt
   use tracers_info_mod, only: modl_tracers, ico2, iso2, ibco, ibcy, ioco, iocy, itrn, &
                               co2_xsfxcorr
   use times_mod,        only: iday, delt, gmt
@@ -160,7 +160,6 @@
             22000., 23000., 24000., 25000.]
   real, dimension(levwf), parameter :: zwf = &
            [100., 500., 1000., 2000., 3000., 6000.]
-  real :: seconds_in_day
 
   !
   !=======================================================================
@@ -186,8 +185,7 @@
   ! connect surface fluxes from land and emissions to atmosphere
   if ( phys_options%prognostic_ch4==1) then
     ! copy land fluxes in the timepstep before the end of the day
-    seconds_in_day = 60.0 * 60 * 24
-    if ( gmt == (seconds_in_day - delt) ) then
+    if ( gmt == (daylnt - delt) ) then
       !  write(6,*) 'Copying values ...'
       pa%ch4wrol(:) = pa%cw1drow(il1:il2)
       pa%ch4frol(:) = pa%ch4frow(il1:il2)
@@ -265,17 +263,6 @@
         end do
      end if
   end if
-
-  ! update prognostic CH4 tracer converting from mass to volume mixing ratio
-  if ( phys_options%prognostic_ch4==1 ) then
-    pa%ch4prow(il1:il2, 1:ilev) = xrow(il1:il2,1:ilev,ich4) * 28.9647/16.04
-    pa%ch4prol(il1:il2, 1:ilev) = pa%ch4prow(il1:il2, 1:ilev) 
-  endif
-
-  ! if CH4 control exp, just keep ch4 constant
-  if ( phys_options%prognostic_ch4==2 ) then
-    pa%ch4prow(il1:il2, 1:ilev) = rmch4 * 28.9647/16.04
-  endif
 
 ! Return if running PLA without PAM
   if (.not. ((phys_options%pla .and. phys_options%pam) .or. &

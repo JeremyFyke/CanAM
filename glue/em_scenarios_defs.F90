@@ -24,7 +24,6 @@ module em_scenarios_defs
    integer :: em_aerosol_bc_scn_mode, ind_bc
    integer :: em_aerosol_oc_scn_mode, ind_oc
    integer :: em_aerosol_sulf_scn_mode, ind_sulf
-   integer :: em_ch4_scn_mode, ind_ch4
 
    !--- Flag to indicate how surface anthropogenic CO2 emissions are to be interpolated
    !--- it has the following meaning:
@@ -61,6 +60,13 @@ module em_scenarios_defs
    !                   =  -N read the forcing data for the year ($year - N)
    integer :: vtau_offset_year
 
+   !--- Flag to indicate how surface methane (CH4) emissions are to be interpolated
+   !--- it has the following meaning:
+   !---         =   -1     continuously update surface anthropogenic CO2 emissions from data in the file "em"
+   !---         =  YYYYMM  use a constant value from YYYY/MM in the file "em"
+   !---         = -YYYYMM  use an annual cycle from year abs(YYYYMM)/100 in the file "em"
+   integer :: em_ch4_scn_mode
+
    !--- These correspond with parmsub parameters ghg_co2, ghg_ch4,...
    !--- which have the following meaning
    !--- ghg_xxx =   -1     continuously update emission from GHG time series
@@ -73,7 +79,7 @@ module em_scenarios_defs
    real(kind=8) :: ghg_co2_scn_offset, ghg_ch4_scn_offset, ghg_n2o_scn_offset
    real(kind=8) :: ghg_f11_scn_offset, ghg_f12_scn_offset, ghg_f113_scn_offset, ghg_f114_scn_offset
 
-   integer, parameter :: num_em_aero = 4 ! Maximum number of emission scenarios that could be set.
+   integer, parameter :: num_em_aero = 3 ! Maximum number of emission scenarios that could be set.
    !--- Flags to indicate how emissions of Ozone Depleting Substances (ODS) are
    !    to be interpolated if gas_chem=TRUE
    !--- ods_mode = -1       continuously update emission from ODS timeseries
@@ -95,6 +101,7 @@ module em_scenarios_defs
    integer :: irefmnv                    ! Reference month to be used in stratospheric aerosol scenario
    integer :: ivtau                      ! "ivtau" based on vtaufile_type
    integer :: ioffyrv                    ! Set "ioffyrv"  based on vtau_offset_year
+   integer :: irefyr_ch4                 ! Reference year to be used in surface CH4 emissions scenario
 
    logical :: interp_ghgts ! Determine if time interpolation of GHG data is required
 

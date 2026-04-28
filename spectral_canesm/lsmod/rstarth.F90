@@ -5985,22 +5985,22 @@ subroutine rstarth(in,  lu, lev, ibuf, ijpak, kount, &
     end if
 
     ibuf(3) = nc4to8("PHMN")
-    call wpkphs4(lu,pblhminpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
+    call wpkphs4(lu,pblhminpak,1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
     ibuf(3) = nc4to8("PHMX")
-    call wpkphs4(lu,pblhmaxpak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
+    call wpkphs4(lu,pblhmaxpak,1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
     if (phys_diag%switch_human_surface_index_cmip) then
       ibuf(3) = nc4to8("SI01")
-      call wpkphs4(lu,srfcindex01pak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
+      call wpkphs4(lu,srfcindex01pak,1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
       ibuf(3) = nc4to8("SI03")
-      call wpkphs4(lu,srfcindex03pak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
+      call wpkphs4(lu,srfcindex03pak,1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
       ibuf(3) = nc4to8("SI04")
-      call wpkphs4(lu,srfcindex04pak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
+      call wpkphs4(lu,srfcindex04pak,1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
 
       ibuf(3) = nc4to8("SI05")
-      call wpkphs4(lu,srfcindex05pak,ilev,ibuf,lonsl,nlat,ilat,ilev,lev,lh)      
+      call wpkphs4(lu,srfcindex05pak,1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)      
     end if 
 
     close(lu)

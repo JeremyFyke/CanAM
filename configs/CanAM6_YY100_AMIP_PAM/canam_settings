@@ -221,8 +221,7 @@
 &phys_options
       ! Controls physics "packages" to use
       gas_chem = .false.                       ! Use gas phase chemistry (.true.) or not (.false.)
-      prognostic_ch4 = 0                       ! 0 is default prescribed CH4 concentrations. 1 is to use prognostic methane. 2 is to use
-                                               ! default CH4, but to output its diagnostics and use a prog CH4 restart file (control exp).
+      prognostic_ch4 = .false.                 ! Enable prognostic methane tracer oxidation (.true.) or use the prescibed CH4 conc.(.false.).
       use_tke = .true.                         ! Use TKE boundary layer scheme (.true.) or standard boundary layer scheme (.false.)
       pla = .false.                            ! Use Piecewise Lognormal Approximation (PLA) for aerosols (.true.) or bulk scheme (.false.)
       pam = .false.                            ! Use PLA Aerosol Model (PAM) for aerosols (.true.) or bulk scheme (.false.)

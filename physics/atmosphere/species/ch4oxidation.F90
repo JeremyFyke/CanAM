@@ -35,12 +35,12 @@ subroutine ch4oxidation(ntrac,ilg,ilev,il1,il2,pa,xrow,pressg,dshj, &
   real :: ch4_ox_rate ! rate of CH4 + OH reaction \f$molecules/(cm^3 s)\f$
   real :: n_air ! air number density \f$[molecules/cm^3]\f$
   real :: dn_ch4p ! change in CH4 number density \f$[molecules/cm^3]\f$
-  real :: df_ch4p ! change in CH4 mass mixing ratio \f$unitless\f$
   real :: ch4toair ! ch4/air molar mass rattio \f$unitless\f$
   real, dimension(ilg) :: oh_surface_ditribution !< surface distribution of OH \f$[no units]\f$
 
-  real,   dimension(ilg,ilev)   :: ph ! peressure in Pa
-  real,   dimension(ilg,ilev)   :: dp ! peressure diff in Pa
+  real,   dimension(ilg,ilev)   :: ph ! pressure in Pa
+  real,   dimension(ilg,ilev)   :: dp ! pressure diff in Pa
+  real,   dimension(ilg,ilev)   :: df_ch4p ! change in CH4 mass mixing ratio \f$unitless\f$
   integer :: il
   integer :: jk
   integer :: i
@@ -89,27 +89,29 @@ subroutine ch4oxidation(ntrac,ilg,ilev,il1,il2,pa,xrow,pressg,dshj, &
         dn_ch4p = ch4_ox_rate * ztmst
 
         ! change in CH4 mass mixing ratio
-        df_ch4p = dn_ch4p * ch4toair / n_air
-
-        ! save loss rate. I calculate the loss rate as lr = df * dP /dt g
-        ! where df is the change in mixing ratio due to OH
-        pa%ch4poxkgm2s(il, jk) = df_ch4p * dp(il, jk) / (ztmst * grav)
-
-        ! save OH number density
-        pa%ohndrow(il, jk) = zzoh(il, jk)
+        df_ch4p(il, jk) = dn_ch4p * ch4toair / n_air
 
         ! apply CH4 loss from reaction with OH
-        if ( df_ch4p > xrow(il, jk, ich4)) then
+        if ( df_ch4p(il, jk) > xrow(il, jk, ich4)) then
           xrow(il, jk, ich4) = 0.0
         else
-          xrow(il, jk, ich4) = xrow(il, jk, ich4) - df_ch4p
+          xrow(il, jk, ich4) = xrow(il, jk, ich4) - df_ch4p(il, jk)
         end if
       end do
     end do
 
-    ! update prognostic CH4 tracer converting from mass to volume mixing ratio
-    pa%ch4prow(il1:il2, 1:ilev) = xrow(il1:il2,1:ilev,ich4) * 28.9647/16.04
-    pa%ch4prol(il1:il2, 1:ilev) = pa%ch4prow(il1:il2, 1:ilev)
+!    if (phys_diag%switch_ch4_diag) then
+       do jk = 1, ilev
+          do il = il1, il2
+            ! save loss rate. I calculate the loss rate as lr = df * dP /dt g
+            ! where df is the change in mixing ratio due to OH
+             pa%ch4poxkgm2s(il, jk) = df_ch4p(il, jk) * dp(il, jk) / (ztmst * grav)
+
+            ! save OH number density
+             pa%ohndrow(il, jk) = zzoh(il, jk)
+          end do
+       end do
+!    end if
 
     return
 end subroutine ch4oxidation

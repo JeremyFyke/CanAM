@@ -49,7 +49,7 @@ module agcm_types_mod
    logical :: solar_refraction    !< Switch to control if the direct-beam is refracted in solar radiative transfer \f$[unitless]\f$
    logical :: zero_thermal_source !< Switch to control if the thermal sources in thermal radiative transfer \f$[unitless]\f$
    logical :: gas_chem       !< Switch to control is gas chemistry is run \f$[T,F]\f$
-   integer :: prognostic_ch4 !< Switch to run with prognostic methane \f$[0,1,2]\f$
+   logical :: prognostic_ch4 !< Switch to run with prognostic methane \f$[0,1,2]\f$
    logical :: lightning      !< Switch to enable the lightning scheme \f$[T,F]\f$
    logical :: ctem_fire      !< Switch to use ctem fire emissions in atmosphere instead of default input \f$[T,F]\f$
    logical :: cffeps_plume   !< Switch to use CFFEPS plume height instead of default climatological from AEROCOM \f$[T,F]\f$
@@ -412,7 +412,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   logical :: solar_refraction = .true.     ! Default is .true., refract direct-beam in solar radiative transfer
   logical :: zero_thermal_source = .false. ! Default is .false., include thermal sources in thermal radiative transfer
   logical :: gas_chem = .false.            ! Default is .false., do not run gas chemistry
-  integer :: prognostic_ch4 = 0           ! Default is 0, do not use prognostic methane. 1 is to use it. 2 is for control ch4 exps.
+  logical :: prognostic_ch4 = .false.      ! Default is .false., do not use prognostic methane. .true. is to use it
   logical :: lightning = .false.           ! Default is .false., do not enable the lightning scheme
   logical :: ctem_fire = .false.           ! Default is .false., do not use the fire emissions from CTEM (instead from input file)
   logical :: cffeps_plume = .false.        ! Default is .false., do not use CFFEPS for fire plume vertical distribution (instead climatological values)

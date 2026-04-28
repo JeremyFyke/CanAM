@@ -8,7 +8,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
                              fcrol, fgrol, fcsrol, fgsrol,                    &
                              sfctrow, sfctdrow, sfcqrow, sfcurow, sfcvrow, sfchrow,     &
                              znrol, hmfnrol, ilmorow, uerow,                  &
-                             ulrow, vlrow, vmodl, gustrol, co2row,            &
+                             ulrow, vlrow, vmodl, gustrol, co2row, ch4row,    &
                              dlonrow, bsfrac, smfrac, gtrowl, snorowl, fnrol, &
                              vmodsbs, gtrowbs, ustarbs, cdml,                 &
                              fcanrow, lnz0row, tarow, qarow,                  & 
@@ -38,7 +38,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   use phys_parm_defs,  only : ap_drngat
   use phys_consts,     only : pi, daylnt
   use hydcon,          only : rhow, rhoice, clhmlt
-  use radcons_mod,     only : rmco2, rmch4
   !use chem_params_mod, only : nvdep
   !use vdep_mod,        only : vdep2
 
@@ -98,6 +97,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   real, intent(in), dimension(ilg) :: vmodl   !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: gustrol !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: co2row  !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: ch4row  !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: depbrow !< Variable description\f$[units]\f$
   
   real, intent(in), dimension(ilg) :: zdmrow  !< Variable description\f$[units]\f$
@@ -805,15 +805,10 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     clr%igdrrot(il1:il2, :)    = igdrrot(il1:il2, :)
 
     ! Set atmospheric trace gas concentrations
-    if (phys_options%prognostic_ch4==1) then
-      ! map prognostic CH4 to land model times and pass values in ppm
-      do k=1,ntld
-        vrot%ch4conc(il1:il2, k) = pa%ch4prow(il1:il2, ilev) * 1e6
-      end do
-      vrot%emit_ch4= 0.0
-    else
-      vrot%ch4conc = rmch4 * 1e6  ! [CW] central code doesn't have the *1e6
-    endif
+    ! NOTE: ! [CW] central code doesn't have the *1e6
+    do k = 1, ntld
+       vrot%ch4conc(il1:il2, k) = ch4row(il1:il2) * 1e6
+    end do
 
     ! For using online lightning:
     if(switch_lightning) then
@@ -1152,11 +1147,11 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       pa%maxAnnualActLyrrow=0.
       pa%vmaxrow=0.
       pa%smfcrow=0.
-      if (phys_options%prognostic_ch4==1) then
+      if (phys_options%prognostic_ch4) then
         pa%ch4srow = 0.
         pa%ch4frow = 0.  ! total CH4 fire emissions
-	pa%esc4row = 0.  ! surface CH4 fire emissions
-      endif
+        pa%esc4row = 0.  ! surface CH4 fire emissions
+      end if
 
       pa%nmfirow = 0.0 ! initialize
 
@@ -1175,32 +1170,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       !savectm=savebeg
       savectm=1.
       !
-      ! CH4 fire emissions
-      if(phys_options%prognostic_ch4==1) then
-         do m=1,ntld    ! mosaic tiles
-           do i=il1,il2
-             do l=1,ictem    ! pfts
-	      if (pa%flndrow(i)>0.) then
-                  farea=pa%farerot(i,m)/pa%flndrow(i)
-              else
-                  farea=0.
-              end if
-              pa%ch4frol(i) = pa%ch4frol(i)  + vrot%emit_ch4(i,m,l)  * farea * vrot%fcancmx(i,m,l)*savectm
-            end do   ! end do over all pfts
-            
-	    ! Now just the surface fire emissions (grasses and crops)
-	    do l = 6,9   ! pft #s for grasses and crops
-              if (pa%flndrow(i)>0.) then
-                  farea=pa%farerot(i,m)/pa%flndrow(i)
-              else
-                  farea=0.
-              end if	    
-	      pa%esc4row(i) = pa%esc4row(i)  + vrot%emit_ch4(i,m,l)  * farea * vrot%fcancmx(i,m,l)*savectm
-            end do   ! end do over grass and crop pfts
-          end do  ! end do over i
-        end do    ! end do over m
-      end if
-
       do k=1,nml
       !
         ilk = ilmos(k)
@@ -1253,10 +1222,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
         pa%ch4hrow(ilk)=pa%ch4hrow(ilk)+vgat%ch4WetSpec(k)*fracland(k)*savectm
         pa%wfrarow(ilk)=pa%wfrarow(ilk)+vgat%wetfdyn(k)*fracland(k)*savectm
         pa%cw1drow(ilk)=pa%cw1drow(ilk)+vgat%ch4WetDyn(k)*fracland(k)*savectm
-        ! CH4 sould uptake multiply by 1.6e-8 to convert to kg CH4/m^2/s
-        if (phys_options%prognostic_ch4==1) then
-          pa%ch4srow(ilk)=pa%ch4srow(ilk)+vgat%ch4_soills(k)*fracland(k)*savectm
-        endif
       
         pa%fcolrow(ilk)=pa%fcolrow(ilk)+fcolgat(k)*fracland(k)*savectm
         !
@@ -1357,6 +1322,23 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
                               +vgat%fcancmx(k,9) &
                              )*fracland(k)                  ! c4pftfrac
       end do
+
+      ! CH4 fire emissions
+      if (phys_options%prognostic_ch4) then
+         do k = 1, nml
+            ilk = ilmos(k)
+            do l = 1, ictem    ! pfts
+               pa%ch4frol(ilk) = pa%ch4frol(ilk) + vgat%emit_ch4(k,l) + vgat%fcancmx(k,l)*fracland(k) * savectm
+            end do
+            ! Now just the surface fire emissions (grasses and crops)
+            do l = 6, 9   ! pft #s for grasses and crops
+              pa%esc4row(ilk) = pa%esc4row(ilk)  + vgat%emit_ch4(k,l) + vgat%fcancmx(k,l)*fracland(k) * savectm
+            end do   ! end do over grass and crop pfts
+
+            ! CH4 soil uptake multiply by 1.6e-8 to convert to kg CH4/m^2/s
+            pa%ch4srow(ilk) = pa%ch4srow(ilk) + vgat%ch4_soills(k)*fracland(k)*savectm
+         end do
+      end if
 
       ! For fire emissions and energy used in atmosphere:
       ! add up the emissions across all mosaic tiles and all PFTs

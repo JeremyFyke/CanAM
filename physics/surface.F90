@@ -26,7 +26,7 @@
   use psizes_19,        only: ilev, ntrac, im, ican, nbs
   use times_mod,        only: delt, iday, kstart
   use phys_consts,      only: grav, rgas, sbc
-  use tracers_info_mod, only: ico2
+  use tracers_info_mod, only: ico2, ich4
   use chem_params_mod,  only: nvdep
   use surface_albedo_data, only: ksalb
   implicit none
@@ -129,9 +129,10 @@
   real, dimension(ilg,ilev) :: tref2d !<
   real, dimension(ilg,ilev) :: qref2d !<
   !
-  !     * Lowest-level CO2 concentration values for ctem, in ppmv.
+  !     * Lowest-level CO2 & CH4 concentration values for ctem, in ppmv.
   !
   real, dimension(ilg) :: co2row !<
+  real, dimension(ilg) :: ch4row !<
   !
   ! Local gas-phase chemistry variables
   real, dimension(ilg)        :: vdsfrox
@@ -221,6 +222,9 @@
         end if
      end do
   end if
+
+  ! CH4 tracer converting from mass to volume mixing ratio
+  ch4row(il1:il2) = xrow(il1:il2, ilev, ich4) * 28.9647/16.04
 
   !     * calculate fraction of water as residual.
   !
@@ -417,7 +421,7 @@
                     sfctrow, sfctdrow, sfcqrow, sfcurow, sfcvrow, sfchrow,    &
                     zsnm, uref, vref, zspd, zspdsbs, ustarbs, gustrol,        &
                     smlt, gtrowbs, gtrowl, snorowl, co2row, bsfrac, smfrac,   &
-                    fcanrow, tsrow, qsrow, zref, zref, pressg,                &
+                    ch4row, fcanrow, tsrow, qsrow, zref, zref, pressg,        &
                     radj, arearow, dlonrow, depbrox, vddprox, vdsfrox,        &
                     zdmrow, zdhrow, vpdrow, tadprow, padrrow, rhoarow,        &
                     rhsirow, rpcprow, trpcrow, spcprow, tspcrow, fnrol, cdml, &

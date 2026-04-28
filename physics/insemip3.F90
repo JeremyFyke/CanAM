@@ -183,7 +183,7 @@
   end if
 
   ! connect surface fluxes from land and emissions to atmosphere
-  if ( phys_options%prognostic_ch4==1) then
+  if ( phys_options%prognostic_ch4) then
     ! copy land fluxes in the timepstep before the end of the day
     if ( gmt == (daylnt - delt) ) then
       !  write(6,*) 'Copying values ...'
@@ -198,11 +198,11 @@
     pa%xsfxrow(il1:il2, ich4) = pa%xsfxrow(il1:il2, ich4) + pa%ch4wrol(il1:il2) * 1.6e-8
 
     ! add other natural sources and sinks
-    pa%xsfxrow(il1:il2, ich4) = pa%xsfxrow(il1:il2, ich4) +&
-      ! termite emissions from Ulas 2025
-      pa%cterrow(il1:il2) + &
-      ! other natural emissions (oceanic, geological, lakes) from Ulas 2025
-      pa%cothrow(il1:il2) 
+    pa%xsfxrow(il1:il2, ich4) = pa%xsfxrow(il1:il2, ich4) + &
+                                ! termite emissions from Ulas 2025
+                                pa%cterrow(il1:il2) + &
+                                ! other natural emissions (oceanic, geological, lakes) from Ulas 2025
+                                pa%cothrow(il1:il2)
 
     !  Soil uptake (convert to kg CH4/m^2/s multiplying by 1.6e-8)
     pa%xsfxrow(il1:il2, ich4) = pa%xsfxrow(il1:il2, ich4) - pa%ch4srol(il1:il2) * 1.6e-8
@@ -435,7 +435,7 @@
   pa%xsfxrow(il1:il2,:)  = pa%xsfxrow(il1:il2,:) + xemis(il1:il2,ilev,:)
 
   ! save CH4 anthropogenic emissions
-  if ( phys_options%prognostic_ch4==1 ) then
+  if (phys_options%prognostic_ch4) then
     pa%ch4arow(:) = 0.0
     do nn = 1, ilev
     !  pa%ch4arow(il1:il2) = pa%ch4arow(il1:il2) + xemis(il1:il2, nn, ich4) * dp(:, ilev) / (dtadv * grav)

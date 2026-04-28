@@ -33,14 +33,14 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
   use agcm_types_mod,    only : phys_arrays_type
   use agcm_types_mod,    only : phys_diag, phys_options
   use physics_mod,       only : physici
-  use tracers_info_mod,  only : modl_tracers, indxa, indxna, ico2
+  use tracers_info_mod,  only : modl_tracers, indxa, indxna, ico2, ich4
   use phys_consts,       only : pi, grav, rgas
   use tracers_defs_mod,  only : qmin, tr_monot
   use times_mod,         only : phys_kount => kount
   use tileinfo_mod,      only : iowat, iosic,iulak
   use phys_arrays_constructor_mod, only : phys_arrays_constructor
   use chem_params_mod,   only : ihyfrc, ihymrg
-  use radcons_mod,       only : rmco2
+  use radcons_mod,       only : rmco2, rmch4
 
 ! Dimensions that are defined in other modules
   use psizes_19, only : nxloc
@@ -179,6 +179,19 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
         do k = 1, nk - 1
            do i = 1, ni
               dbus(indx + ik(i,k)) = rmco2
+           end do
+        end do
+     end if
+  end if
+
+  if (phys_kount == 0 .and. phys_options%prognostic_ch4) then
+    ! Check if Ch4 concnetration is possibly not in the restart, and if so
+    ! initialize it to rmch4
+     indx = tr_bus_offset(ich4)
+     if (dbus(indx + ik(1, nk-1)) <= 1.0e-11) then
+        do k = 1, nk - 1
+           do i = 1, ni
+              dbus(indx + ik(i,k)) = rmch4
            end do
         end do
      end if

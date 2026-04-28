@@ -240,7 +240,7 @@
   end if
   !
   ! prognostic CH4 oxidation
-  if (phys_options%prognostic_ch4 == 1) then
+  if (phys_options%prognostic_ch4) then
      !  OH concentrations in vmr
      do jk = 1,ilev
         do il = il1,il2
@@ -250,7 +250,7 @@
         end do
      end do
      call ch4oxidation(ntrac, ilg, ilev, il1, il2, pa, xrow, pressg, dshj, shj, throw, zzoh, dtadv)
-  else if (phys_options%prognostic_ch4 == 2) then
+  else
      xrow(il1:il2,1:ilev,ich4) = rmch4
   end if
 

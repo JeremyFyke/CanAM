@@ -10,7 +10,7 @@
                           sfctrow, sfctdrow, sfcqrow, sfcurow, sfcvrow, sfchrow,      &
                           hmfnrol, ulrow, vlrow, vmodl, vmodsbs, ustarbs, gustrol,    &
                           smltrol, gtrowbs, gtrowl, snorowl, co2row, bsfrac, smfrac,  &
-                          fcanrow, tarow, qarow, zrfmrow, zrfhrow, presrow,           &
+                          ch4row, fcanrow, tarow, qarow, zrfmrow, zrfhrow, presrow,   &
                           radj, arearow, dlonrow, depbrox, vddprox, vdsfrox,          &
                           zdmrow,  zdhrow, vpdrow, tadprow, padrrow, rhoarow,         &
                           rhsirow, rpcprow, trpcrow, spcprow, tspcrow, fnrol, cdml,   &
@@ -66,6 +66,7 @@
   real, intent(in),    dimension(ilg)  :: gustrol !<
   real, intent(in),    dimension(ilg)  :: vmodl !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg)  :: co2row !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg)  :: ch4row !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg)  :: ulrow !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg)  :: vlrow !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg)  :: tarow !< Variable description\f$[units]\f$
@@ -234,7 +235,7 @@
                            fcrol, fgrol, fcsrol, fgsrol,                    &
                            sfctrow, sfctdrow, sfcqrow, sfcurow, sfcvrow, sfchrow,     &
                            znrol, hmfnrol, ilmorow, uerow,                  &
-                           ulrow, vlrow, vmodl, gustrol, co2row,            &
+                           ulrow, vlrow, vmodl, gustrol, co2row, ch4row,    &
                            dlonrow, bsfrac, smfrac, gtrowl, snorowl, fnrol, &
                            vmodsbs, gtrowbs, ustarbs, cdml,                 &
                            fcanrow, lnz0row, tarow, qarow,                  &

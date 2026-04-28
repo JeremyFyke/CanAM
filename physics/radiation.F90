@@ -490,12 +490,8 @@
        co2rox(il1:il2,1:ilev) = xrow(il1:il2,1:ilev,ico2)
     end if
     
-   ! use prognostic methane 
-    if (phys_options%prognostic_ch4 > 0) then
-       ch4rox(il1:il2,1:ilev) = xrow(il1:il2,1:ilev,ich4)
-    else
-       ch4rox(il1:il2,1:ilev) = rmch4
-    end if
+   ! Prescribed CH4 conc set to "rmch4" in xtchem.F90 dirve if prognostic methane is not enabled
+    ch4rox(il1:il2,1:ilev) = xrow(il1:il2,1:ilev,ich4)
 
     iactive_rt = 1
     rad_scheme_s = phys_options%scheme_rad

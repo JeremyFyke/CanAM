@@ -155,7 +155,7 @@ subroutine xttemi2(pa, xemis, pltop, pressg, throw, zf, zfs,      &
                            + pa%sshirow(il1:il2) & ! anthro shipping (SO2)
                            ) * fso2
 
-  if (phys_options%prognostic_ch4 == 1) then
+  if (phys_options%prognostic_ch4) then
      x2demiss(il1:il2,ich4) = ( pa%cabbrow(il1:il2) & ! anthro biomass burning (CH4)
                               + pa%csffrow(il1:il2) & ! surface fossil fuels (CH4)
                               + pa%cshirow(il1:il2) & ! anthro shipping (CH4)
@@ -178,7 +178,7 @@ subroutine xttemi2(pa, xemis, pltop, pressg, throw, zf, zfs,      &
     end if
     !
     ! Add CLASSIC's surface fire emissions
-    if (phys_options%prognostic_ch4 == 1) then
+    if (phys_options%prognostic_ch4) then
        x2demiss(il1:il2,ich4) = x2demiss(il1:il2,ich4) + pa%esc4row(il1:il2)
     end if
   else 
@@ -190,7 +190,7 @@ subroutine xttemi2(pa, xemis, pltop, pressg, throw, zf, zfs,      &
     x2demiss(il1:il2,iso2) = x2demiss(il1:il2,iso2) + pa%ssavrow(il1:il2) * fso2
     !
     ! Add savanna fires from lltrans (sava, peat, agri burning (CH4))
-    if (phys_options%prognostic_ch4 == 1) then
+    if (phys_options%prognostic_ch4) then
        x2demiss(il1:il2,ich4) = x2demiss(il1:il2,ich4) + pa%csavrow(il1:il2)
     end if
 
@@ -215,7 +215,7 @@ subroutine xttemi2(pa, xemis, pltop, pressg, throw, zf, zfs,      &
   x2demisk(il1:il2,iocy) = pa%ostkrow(il1:il2) * focy
   x2demisk(il1:il2,iso2) = pa%sstkrow(il1:il2) * fso2
 
-  if (phys_options%prognostic_ch4 == 1) then
+  if (phys_options%prognostic_ch4) then
     x2demisk(il1:il2,ich4) = pa%cstkrow(il1:il2)
   end if
 
@@ -265,7 +265,7 @@ subroutine xttemi2(pa, xemis, pltop, pressg, throw, zf, zfs,      &
   x2demisa(il1:il2,iocy) = pa%oairrow(il1:il2) * focy
   x2demisa(il1:il2,iso2) = pa%sairrow(il1:il2) * fso2
 
-  if (phys_options%prognostic_ch4 == 1) then
+  if (phys_options%prognostic_ch4) then
     x2demisa(il1:il2,ich4) = pa%cairrow(il1:il2)
   end if
 
@@ -337,7 +337,7 @@ subroutine xttemi2(pa, xemis, pltop, pressg, throw, zf, zfs,      &
       x2demisf(il1:il2,iocy) = (pa%emocrow(il1:il2)-pa%esocrow(il1:il2)) * focy
       x2demisf(il1:il2,iso2) = (pa%emso2row(il1:il2)-pa%esso2row(il1:il2))*fso2  
 
-      if (phys_options%prognostic_ch4 == 1) then
+      if (phys_options%prognostic_ch4) then
       ! Don't use cfir from lltrans. Instead use ch4f-esc4 (total minus surface) from CLASSIC
          x2demisf(il1:il2,ich4) = pa%ch4frow(il1:il2)-pa%esc4row(il1:il2)
       end if
@@ -350,7 +350,7 @@ subroutine xttemi2(pa, xemis, pltop, pressg, throw, zf, zfs,      &
     x2demisf(il1:il2,iocy) = pa%ofirrow(il1:il2) * focy
     x2demisf(il1:il2,iso2) = pa%sfirrow(il1:il2) * fso2
   
-    if (phys_options%prognostic_ch4 == 1) then
+    if (phys_options%prognostic_ch4) then
       ! Use cfir from lltrans
        x2demisf(il1:il2,ich4) = pa%cfirrow(il1:il2)
     end if

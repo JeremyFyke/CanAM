@@ -3,7 +3,7 @@
   Grd_typ_S       = 'GY'       , Grd_nj          = 189
   Grd_xlat1       = 57.        , Grd_xlon1       = 250.
   Grd_xlat2       = 56.        , Grd_xlon2       = 291.
-  Grd_overlap     = 2.0        , Grd_maxcfl      = 4
+  Grd_overlap     = 2.0        , Grd_maxcfl      = 8
 /
 
  &step
@@ -90,6 +90,7 @@
   Schm_hzdadw_L   = .true.
   Schm_wload_L    = .false.     , Schm_psadj        = 1
   Schm_dry_mixing_ratio_L = .false.
+  Schm_omega_cccma = .true.
 /
 
  &hvdif

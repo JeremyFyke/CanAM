@@ -103,6 +103,25 @@
        pa%tlakrow(1:ilg, 1:nlklm) => p(n_tlakrow:)
     end if
      
+    if (options%pla .and. options%pam) then
+       nullify(pa%oednrow)
+       pa%oednrow(1:ilg, 1:klev, 1:kextt) => p(n_oednrow:)
+       nullify(pa%oercrow)
+       pa%oercrow(1:ilg, 1:klev, 1:kextt) => p(n_oercrow:)
+       nullify(pa%devbrow)
+       pa%devbrow(1:ilg, 1:klev, 1:kextt) => p(n_devbrow:)
+       nullify(pa%dembrow)
+       pa%dembrow(1:ilg, 1:klev, 1:kextt) => p(n_dembrow:)
+       nullify(pa%decbrow)
+       pa%decbrow(1:ilg, 1:klev, 1:kextt) => p(n_decbrow:)
+       nullify(pa%revbrow)
+       pa%revbrow(1:ilg, 1:klev, 1:kextt) => p(n_revbrow:)
+       nullify(pa%rembrow)
+       pa%rembrow(1:ilg, 1:klev, 1:kextt) => p(n_rembrow:)
+       nullify(pa%recbrow)
+       pa%recbrow(1:ilg, 1:klev, 1:kextt) => p(n_recbrow:)
+    end if
+
     return
   end subroutine phys_arrays_constructor
 

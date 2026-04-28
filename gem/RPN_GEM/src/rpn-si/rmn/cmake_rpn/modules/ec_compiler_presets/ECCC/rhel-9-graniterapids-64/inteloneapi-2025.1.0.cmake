@@ -14,18 +14,23 @@ endif()
 message(STATUS "(EC) Target architecture: ${TARGET_PROC}")
 
 add_definitions(-DLittle_Endian)
+add_link_options(-Wl,--as-needed)
 
 if("C" IN_LIST languages)
     set(CMAKE_C_FLAGS "-fp-model precise -traceback -Wtrigraphs -x${TARGET_PROC}" CACHE STRING "C compiler flags" FORCE)
-    set(CMAKE_C_FLAGS_DEBUG "-O0 -g -ftrapv")
-    set(CMAKE_C_FLAGS_RELWITHDEBINFO "-O2 -g -DNDEBUG")
+    set(CMAKE_C_FLAGS_DEBUG "-O0 -g3 -ftrapv")
+    set(CMAKE_C_FLAGS_RELWITHDEBINFO "-O2 -g3 -DNDEBUG")
     set(CMAKE_C_FLAGS_RELEASE "-O2")
+
+    if(STRICT AND CMAKE_C_COMPILER_VERSION VERSION_GREATER_EQUAL 2021)
+        string(APPEND CMAKE_C_FLAGS " -Werror=uninitialized")
+    endif()
 endif()
 
 if("Fortran" IN_LIST languages)
     set(CMAKE_Fortran_FLAGS "-convert big_endian -align array32byte -assume byterecl -fp-model source -fpe0 -traceback -stand f08 -x${TARGET_PROC}" CACHE STRING "Fortran compiler flags" FORCE)
-    set(CMAKE_Fortran_FLAGS_DEBUG "-O0 -g -ftrapuv")
-    set(CMAKE_Fortran_FLAGS_RELWITHDEBINFO "-O2 -g")
+    set(CMAKE_Fortran_FLAGS_DEBUG "-O0 -g3 -ftrapuv -debug-parameters all")
+    set(CMAKE_Fortran_FLAGS_RELWITHDEBINFO "-O2 -g3 -debug-parameters all")
     set(CMAKE_Fortran_FLAGS_RELEASE "-O2")
 
     if(WITH_PROFILING)

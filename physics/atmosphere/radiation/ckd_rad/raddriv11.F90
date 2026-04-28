@@ -582,7 +582,7 @@
     isun(i)       =  1
   end do
 
-  taubnd(il1:il2, 1:lay) = 0.0
+  taubnd(:, :) = 0.0
 
   !------------------------------------------------------------------------
   ! create mask indicating if calculation should be performed for current

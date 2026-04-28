@@ -104,6 +104,7 @@ subroutine snoalbw(albsno,rhosno,zsnow,hcpsno,tsnow, &
         rhomax(i)=700.0-(204.7/zsnow(i))* &
                  (1.0-exp(-zsnow(i)/0.673))
       end if
+    !
       if (rhosno(i)<(rhomax(i)-0.01)) then
          rhoold=rhosno(i)
          rhosno(i)=(rhosno(i)-rhomax(i))*exp(-0.01*delt/3600.0)+ &

@@ -31,6 +31,7 @@ fi
 total_months=$(( full_years * 12 + left_over_months + 1 )) #Require 1 extra month for forcings input
 
 rm -f analysis.fst
+# The analysis file is created in gem_prep_transient_forcings script in AMIP mode
 source $CANAM_SRC_ROOT/scripts/imsi/gem_prep_transient_forcings.sh
 
 # get prep the land cover inputs if we are updating it constantly (i.e. lndcvrmod = 12345)
@@ -44,6 +45,7 @@ else
 fi
 editfst -s srf_aux_inputs -d analysis.fst -m errors -i << EOF
  desire(-1,[${srf_aux_fields}])
+ desire(-1,['^^','>>','^>'])
  end
 EOF
 
@@ -78,6 +80,11 @@ if [ "${phys_from_rest}" == ".true." ] ; then
    # These are only needed for initializing the model, they are subsequently
    # taken from the Physics restart
    editfst -s srf_analysis_inputs -d analysis.fst -m errors -i 0
+
+   editfst -s gemdyn_init_file -d analysis.fst -m errors -i << EOF
+ desire(-1,['!!'])
+ end
+EOF
 fi
 
 # prep the climatology file

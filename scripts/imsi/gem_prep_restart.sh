@@ -30,7 +30,7 @@ fi
 if (( _using_previous_restart == 1 )); then
    if [ "${phys_restart_type}" == "fst" ] ; then
       # Add restart file to model ANALYSIS
-      editfst -s input_agcm_restart/GEMPHYS_RESTART.fst -d ${gem_input_dir}/cfg_0000/ANALYSIS -i 0
+      editfst -s input_agcm_restart/GEMPHYS_RESTART.fst -d ${gem_input_dir}/cfg_0000/ANALYSIS -m errors -i 0
    else
       # NOTE: we currently need this fake tar file as a signal file for GEM
       touch ${gem_input_dir}/cfg_0000/BUSPER.tar

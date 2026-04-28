@@ -2,7 +2,8 @@
 
  levels=1,eta,-1;
  levels=2,pres,[1000.,925.,850.,700.,600.,500.,400.,300.,250.,200.,150.,100.,70.,50.,30.,20.,10.,5.,1.];
- levels=3,pres,[1000.,925.,850.,700.,600.,500.,400.,300.,250.,200.,170.,150.,130.,115.,100.,90.,80.,70.,50.,30.,20.,15.,10.,7.,5.,3.,2.,1.5, 1.,0.7,0.5,0.4,0.3,0.2,0.15,0.1,0.07,0.05,0.03];
+ levels=3,pres,[1000.,950.,925.,900.,850.,800.,750.,700.,600.,550.,500.,400.,300.,250.,225.,200.,175.,150.,100.,70.,50.,30.,20.,10.,5.,1.];
+ levels=4,pres,[1000.,925.,850.,700.,600.,500.,400.,300.,250.,200.,170.,150.,130.,115.,100.,90.,80.,70.,50.,30.,20.,15.,10.,7.,5.,3.,2.,1.5, 1.,0.7,0.5,0.4,0.3,0.2,0.15,0.1,0.07,0.05,0.03];
 
  steps=1,hour,0;
  steps=2,hour,<0,laststep,24>;
@@ -18,7 +19,7 @@
  sortie([TT,GZ,HU,HR,UU,VV,WW]                                  , grid, 1, levels, 3, steps, 7)
 
  sortie([ME]                                                    , grid, 1, levels, 1, steps, 1)
- sortie_p([LA,LO,DX,GMSK,FLND,FLKU,FLKR,DZG,PORG,PORF,DPTH]          , grid, 1, levels, 1, steps, 1)
+ sortie_p([LA,LO,DX,GMSK,FLND,FLKU,FLKR,DZG,PORG,DPTH]          , grid, 1, levels, 1, steps, 1)
 
  sortie_p([SRHN,SRHX,STMX,STMN,SWX,SWXU,SWXV,HBL,ILMO,
            WTAB,LUIN,LUIM,LRIM,TSLK,T0LK,LZIC]                  , grid, 1, levels, 1, steps, 2)
@@ -27,8 +28,13 @@
            RAIL,SNOL,BWGO,BWGI,SLIM,SWAL,PSLL,CO2L,
            QFSL,BEGL,BWGL,QFSO,BEGK,BWGK]                       , grid, 1, levels, 1, steps, 4, accum)
 
- sortie_p([GTL,SICN,SIC,FARE,GTT,SNOT,ANT,FNT,TNT,RHNT,
+ sortie_p([SICN,SIC,FARE,GTT,SNOT,ANT,FNT,TNT,RHNT,
            BCNT,REFT,ECO2,GR,FCOO,PHIS]                         , grid, 1, levels, 1, steps, 5)
+
+ sortie_p([SWI,SRHI,PCPI,PCNI,PCCI,QFSI,QFNI,QFVI,UFII,VFII,HFLI,
+           HFSI,FDLL,FLGI,FSSI,FSIG,FSCI,FGCI,FLCI,FSOI,FSRI,OLRI,
+           OLCI,FRCI,PWTI,CLDL,CLWI,CICI,BLTI,PSMI,CDCI,CSCI,GTL,
+           TCDI,BCDI,STL,STDL,SUL,SVL]                          , grid, 1, levels, 1, steps, 6)
 
  sortie_p([CLD,RH,CLW,CIC,OMET,TROP,TBAS,
            GT,GTA,SNO,WSNO,ZPND,REF,BCSN,DEPB,AN,RHON,TV,TN,
@@ -63,8 +69,8 @@
            CL4C,CL4M,CI1C,CI1M,CI2C,CI2M,CI3C,CI3M,CI4C,CI4M,CLCP,CLCM,
            CLPP,CLPM,CIPP,CIPM,CHMK,MDTC,MDWC,MDIC,MDHC,MDMC,MDLC,MDTT,
            MDWT,MDIT,MDGT,MDGW,MDGI,MDRE,MDRI,MDPT,MDWP,MDIP,MLN1,MLN2,
-           MDLQ]                                                   , grid, 1, levels, 1, steps, 2, accum)
-           
+           MDLQ]                                                   , grid, 1, levels, 1, steps, 2, accum)           
+
  sortie_p([CVEG,CDEB,CHUM,CLAI,CFNP,CFNE,CFRV,CFGP,CFNB,CFFV,CFFD,
            CFLV,CFLD,CFLH,CBRN,CFRH,CFHT,CFLF,CFRD,CFRG,CFRM,CVGL,
            CVGS,CVGR,CFNL,CFNS,CFNR,CH4H,WFRA,CW1D,FCOL,CURF,BRFR,
@@ -76,3 +82,7 @@
  sortie_p([PWM,QHM,QFM,QTM,VMXX]                                , grid, 1, levels, 1, steps, 3, accum)
 
  sortie_p([VTAU]                                                , grid, 1, levels, 1, steps, 5, accum)
+
+ sortie_p([3H01,3H02,3H03,3H04,3H05,3H06,3H07,3H08,3H09,3H10,3H11,
+           3H12,3H13,3H14,3H15,3H16,3H17,3H18,3H19,3H20,3H21,3H22,
+           3H23,3H24,3H25,3H26,3H27,3H28,3H29,3H30,3H31,3H32,3H33] , grid, 1, levels, 1, steps, 6, accum)

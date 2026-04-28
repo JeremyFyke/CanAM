@@ -619,6 +619,8 @@
               pa%abs1rol, pa%abs2rol, pa%abs3rol, pa%abs4rol, pa%abs5rol, pa%abstrol)
 
     pa%ea55rol(il1:il2,1:ilev) = exta055(il1:il2,1:ilev)
+    pa%ea556irol(il1:il2,1:ilev) = exta055(il1:il2,1:ilev)/dz(il1:il2,1:ilev) ! extinction coefficent in 1/m 
+
     ! Initialize settings
     itilerad=1
     icolumn_sw = 1 

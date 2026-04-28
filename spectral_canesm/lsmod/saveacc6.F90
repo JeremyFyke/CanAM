@@ -295,7 +295,7 @@
         call putgg(stda3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
                         nc4to8("STDA"), 1)
         call putgg(swa3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
-                                nc4to8(" SWA"), 1)                      
+                                nc4to8(" SWA"), 1)                                                
 
         do m=1,im
         call putgg(gtpat  (1,m), lon1, ilat, khem, npgg, k, nu3hr, &
@@ -305,6 +305,14 @@
         call putgg(farepat(1,m), lon1, ilat, khem, npgg, k, nu3hr, &
                                 nc4to8("FARE"),m)
         end do
+
+        if (phys_diag%switch_pbl_diag .and. phys_diag%switch_pbl_state_heights) then
+            call putgg(upbl3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
+                       nc4to8("3H35"), 1)    
+            call putgg(vpbl3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
+                       nc4to8("3H36"), 1)    
+        end if
+
         !
         call pkzeros2(cldt3hpak,ijpak,   1)
         call pkzeros2(hfl3hpak,ijpak,   1)
@@ -339,6 +347,10 @@
         call pkzeros2(sv3hpak,ijpak,     1)
         call pkzeros2(swa3hpak,ijpak,    1)
 
+        if (phys_diag%switch_pbl_diag .and. phys_diag%switch_pbl_state_heights) then
+            call pkzeros2(upbl3hpak,ijpak,    1)
+            call pkzeros2(vpbl3hpak,ijpak,    1)
+        end if
         !
         ! sampled fields
         !
@@ -384,6 +396,8 @@
         call putgg(cfrvpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("CFRV"), 1)
         call putgg(cfrhpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("CFRH"), 1)
         call putgg(cfrdpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("CFRD"), 1)
+
+        call putgg(pblh3ipal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("3I01"), 1)
     end if ! extra_diag_3h
   end if ! ls3hr
 
@@ -410,6 +424,13 @@
     call putgg(sv6ipal, lon1, ilat, khem, npgg, k, nupr, nc4to8("6I03"), 1)
     call putgg(pwat6ipal, lon1, ilat, khem, npgg, k, nupr, nc4to8("6I04"), 1)
     call putgg(pcp6ipal, lon1, ilat, khem, npgg, k, nupr, nc4to8("6I05"), 1)
+    do l=1,ilev
+      call putgg(ea556ipal(1,l), lon1, ilat, khem, npgg, k, nupr, nc4to8("6I06"), lh(l))
+    end do
+    if (phys_diag%switch_vert_int_transports) then
+        call putgg(vertinttrans036ipal, lon1, ilat, khem, npgg, k, nupr, nc4to8("6I07"), 1)
+        call putgg(vertinttrasn046ipal, lon1, ilat, khem, npgg, k, nupr, nc4to8("6I08"), 1)
+    end if
 
     call pkzeros2(srh6hpak,ijpak,   1)
     call pkzeros2(pcpr6hpak,ijpak,  1)
@@ -625,11 +646,14 @@
     call putgg(gt1hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H15"), 1)
     call putgg(su1hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H16"), 1)
     call putgg(sv1hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H17"), 1)
-
+    call putgg(pblh1hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H18"), 1)
 
     call putgg(pmsl1ipal, lon1, ilat, khem, npgg, k, nupr, nc4to8("1I01"), 1)
-
-    call pkzeros2(pcpc1hpak,ijpak,   1)
+    if (phys_diag%switch_pbl_diag .and. phys_diag%switch_pbl_state_heights) then
+        call putgg(upbl1ipal, lon1, ilat, khem, npgg, k, nupr, nc4to8("1I02"), 1)
+        call putgg(vpbl1ipal, lon1, ilat, khem, npgg, k, nupr, nc4to8("1I03"), 1)
+    end if
+    call pkzeros2(pcpc1hpak,ijpak,  1)
     call pkzeros2(pcpl1hpak,ijpak,  1)
     call pkzeros2(pcps1hpak,ijpak,  1)
     call pkzeros2(hfl1hpak,ijpak,   1)
@@ -642,10 +666,11 @@
     call pkzeros2(fsg1hpak,ijpak,   1)
     call pkzeros2(fsd1hpak,ijpak,   1)
     call pkzeros2(swa1hpak,ijpak,   1)
-    call pkzeros2(st1hpak,ijpak,   1)
-    call pkzeros2(gt1hpak,ijpak,   1)
-    call pkzeros2(su1hpak,ijpak,   1)
-    call pkzeros2(sv1hpak,ijpak,   1)
+    call pkzeros2(st1hpak,ijpak,    1)
+    call pkzeros2(gt1hpak,ijpak,    1)
+    call pkzeros2(su1hpak,ijpak,    1)
+    call pkzeros2(sv1hpak,ijpak,    1)
+    call pkzeros2(pblh1hpak,ijpak,  1)
   end if ! extra_diag_1h
 
 !     * save high-frequency fields on file nupr every ishf steps.

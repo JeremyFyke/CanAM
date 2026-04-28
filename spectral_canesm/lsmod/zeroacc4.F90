@@ -254,6 +254,10 @@
     call pkzeros2(pmsl3hpak,ijpak,   1)
     call pkzeros2(stda3hpak,ijpak,   1)
     call pkzeros2(swa3hpak,ijpak,    1)
+    if (phys_diag%switch_pbl_diag .and. phys_diag%switch_pbl_state_heights) then
+      call pkzeros2(upbl3hpak,ijpak,    1)
+      call pkzeros2(vpbl3hpak,ijpak,    1)
+    end if
   end if
   call pkzeros2(rof3hpal,ijpak,   1)
 if (phys_diag%extra_diag_6h) then

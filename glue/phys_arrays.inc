@@ -345,9 +345,14 @@ IF_BLOCK(diag_options%extra_diag_3h)
   MKARR1DN(pmsl3hrow,        pmsl3hpak,            ILG                   , 3H32, Sea-level pressure [Pa]                                                                ,  p, 0, )
   MKARR1DN(stda3hrow,        stda3hpak,            ILG                   , 3H33, Average screen level {2m} dew point temperature [K]                                    ,  p, 0, ) 
   MKARR1DN(swa3hrow,         swa3hpak,             ILG                   , 3H34, Average anemometer-level {10m} wind amplitude [m/sec]                                  ,  p, 0, )  
+  IF_BLOCK(diag_options%switch_pbl_diag .and. diag_options%switch_pbl_state_heights)
+    MKARR1DN(upbl3hrow,      upbl3hpak,            ILG                   , 3H35, 3-hourly accumulated magnitude of westerly wind compnent at heights above ground  [m/s]  ,  p, 0, )
+    MKARR1DN(vpbl3hrow,      vpbl3hpak,            ILG                   , 3H36, 3-hourly accumulated magnitude of northerly wind compnent at heights above ground  [m/s]  ,  p, 0, )
+  IF_BLOCK_END      
   !
   !     * 3-hour save fields (sampled)
   !
+  MKARR1DN(pblh3irol,        pblh3ipal,            ILG                   , 3I01, Instantaneous Height of planetary boundary layer [metres]                              ,  p, 0, )  
 IF_BLOCK_END
 ! These two arrays are used interactively not just for diagnostics
 MKARR1DN(sq3hrow,          sq3hpak,              ILG                   , 3H20, Average screen-level {2m} specific humidity [Kg/Kg]                                    ,  v, 0, )
@@ -378,7 +383,12 @@ IF_BLOCK(diag_options%extra_diag_6h)
   MKARR1DN(sv6irol,          sv6ipal,              ILG                   , 6I03, Sampled anemometer-level {10m} meridional wind [m/sec]                                 ,  p, 0, )
   MKARR1DN(pwat6irol,        pwat6ipal,            ILG                   , 6I04, Sampled precipitable water [Kg/m2]                                                     ,  p, 0, )
   MKARR1DN(pcp6irol,         pcp6ipal,             ILG                   , 6I05, Sampled total precipitaiton rate [Kg/{m2-sec}]                                         ,  p, 0, )
+  MKARR2DN(ea556irol,        ea556ipal,            ILG,ILEV              , 6I06, Sampled aerosol extinction optical thickness at 0.55 microns [1/m]                     ,  p, 0, )
 
+  IF_BLOCK(diag_options%switch_vert_int_transports)
+    MKARR1DN(vertinttrans036irol, vertinttrans036ipal,   ILG             , 6I07,  Sampled Vertically Integrated Eastward Moisture Transport                             ,  p, 0, )
+    MKARR1DN(vertinttrans046irol, vertinttrasn046ipal,   ILG             , 6I08,  Sampled Vertically Integrated Northward Moisture Transport                            ,  p, 0, )
+  IF_BLOCK_END
 IF_BLOCK_END
 IF_BLOCK(diag_options%extra_diag_1h)
   !
@@ -407,7 +417,11 @@ IF_BLOCK(diag_options%extra_diag_1h)
   !     * 1-hour save fields (sampled)
   !
 
-  MKARR1DN(pmsl1irol,        pmsl1ipal,            ILG                   , 1I01, Instantaneous sea Level Pressure [hPa]                                                 ,  p, 0, )  
+  MKARR1DN(pmsl1irol,        pmsl1ipal,            ILG                   , 1I01, Instantaneous sea Level Pressure [hPa]                                                 ,  p, 0, )
+  IF_BLOCK(diag_options%switch_pbl_diag .and. diag_options%switch_pbl_state_heights)
+    MKARR1DN(upbl1irol,      upbl1ipal,            ILG                   , 1I02, Instantaneous magnitude of westerly wind compnent at heights above ground  [m/s]       ,  p, 0, )
+    MKARR1DN(vpbl1irol,      vpbl1ipal,            ILG                   , 1I03, Instantaneous magnitude of northerly wind compnent at heights above ground  [m/s]      ,  p, 0, )
+  IF_BLOCK_END    
 IF_BLOCK_END
 
   !

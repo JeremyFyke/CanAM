@@ -19,15 +19,17 @@ module diag_ver_int_transport
 
 
     
-    subroutine vert_int_transports_diag(pa,z_thermo,temp,u,v,q,dpog,ilg,il1,il2,ilev,saverad)
+    subroutine vert_int_transports_diag(pa,pd,z_thermo,temp,u,v,q,dpog,ilg,il1,il2,ilev,saverad)
         ! Routine to calculate the vertical integrals of energy transport 
         use agcm_types_mod,  only: phys_arrays_type  !> derived type of physics variables
+        use agcm_types_mod,  only: phys_diag_type    !> derived diagnostic switches
         use energy_diag, only: dry_static_energy     !> function to calculte the dry static energy 
         use grid_calc, only: vertical_integral_hydrostatic_mass_weighted !> calculation of vertical integral 
 
         implicit none 
 
         class(phys_arrays_type), intent(inout) :: pa    !> derived type for physical arrays
+        class(phys_diag_type), intent(inout) :: pd           !> derived type for diangostic switches
 
         ! Array dimension information
         integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
@@ -63,6 +65,9 @@ module diag_ver_int_transport
         pa%vertinttrans02row(il1:il2) = pa%vertinttrans02row(il1:il2) + vertical_integral_hydrostatic_mass_weighted(v_trans_dse(il1:il2,:),dpog(il1:il2,:),ilev,ilg,il1,il2) * saverad
         pa%vertinttrans03row(il1:il2) = pa%vertinttrans03row(il1:il2) + vertical_integral_hydrostatic_mass_weighted(u_trans_q(il1:il2,:),dpog(il1:il2,:),ilev,ilg,il1,il2) * saverad
         pa%vertinttrans04row(il1:il2) = pa%vertinttrans04row(il1:il2) + vertical_integral_hydrostatic_mass_weighted(v_trans_q(il1:il2,:),dpog(il1:il2,:),ilev,ilg,il1,il2) *saverad
-
+        if (pd%extra_diag_6h) then
+            pa%vertinttrans036irol(il1:il2) = vertical_integral_hydrostatic_mass_weighted(u_trans_q(il1:il2,:),dpog(il1:il2,:),ilev,ilg,il1,il2)
+            pa%vertinttrans046irol(il1:il2) = vertical_integral_hydrostatic_mass_weighted(v_trans_q(il1:il2,:),dpog(il1:il2,:),ilev,ilg,il1,il2)
+        end if
     end subroutine 
 end module 

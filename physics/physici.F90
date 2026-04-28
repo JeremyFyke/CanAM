@@ -1364,6 +1364,9 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
     end do
   end if
 
+  if (phys_diag%extra_diag_3h) then
+    phys_arrays%pblh3irol(il) = phys_arrays%pblhrol(il)
+  end if
   ! =========================================================================
   !      * Determine vertical integrated transports
   !
@@ -1375,7 +1378,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
                                       shj, shtj, ilg, il1, il2, ilev)
 
 
-      call vert_int_transports_diag(phys_arrays,z_therm_mid,throw,urow,vrow,qrow,dpog,ilg,il1,il2,ilev,saverad)
+      call vert_int_transports_diag(phys_arrays,phys_diag,z_therm_mid,throw,urow,vrow,qrow,dpog,ilg,il1,il2,ilev,saverad)
   end if
   !=============================================================================
   ! Determine information about the tropopause
@@ -1427,7 +1430,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
                   pressg,                                               &
                   shj, shtj, sgj, sgbj, shtxkj, shxkj,                  &
                   ilev, il1, il2, ilg, im,                              &
-                  savehf, ishf, lstag,                                          &
+                  save3hr, savehf, ishf, lstag,                         &
                   cdmrot, z0_momentum_rot, z0_heat_rot,                 &
                   qgrot, qfsrot, hfsrot)
   end if

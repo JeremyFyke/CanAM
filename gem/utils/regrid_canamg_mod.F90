@@ -23,6 +23,7 @@
   integer                        :: nkM, nkT, nkW, ip1vM_diag, ip1vT_diag, ip1vG_diag
   integer, dimension(:), pointer :: ip1vM, ip1vT, ip1vW
   real, dimension(:), pointer    :: hybm, hybt, hybg
+  real(real64), dimension(:), pointer    :: coeff_a_m, coeff_a_t, coeff_b_m, coeff_b_t
   type(vgrid_descriptor)         :: vgd
 
   real, dimension(:,:), pointer :: grid_mask_sub, lat_out, lon_out
@@ -81,6 +82,13 @@
   real, dimension(soil_nlevs), target :: soillevs = &
                [0.1, 0.2, 0.3, 0.4, 0.5, 0.6,  0.7,  0.8,  0.9,  1.0, &
                 1.2, 1.6, 2.2, 3.0, 4.0, 7.0, 12.0, 22.0, 42.0, 62.0]
+  integer, parameter :: num_pfts = 9
+  character(len=30), dimension(num_pfts) :: land_pfts = &
+                   ["Needleleaf evergreen trees    ", "Needleleaf deciduous trees    ", &
+                    "Broadleaf evergreen trees     ", "Broadleaf deciduous cold trees", &
+                    "Broadleaf deciduous dry trees ", "C3 crops                      ", &
+                    "C4 crops                      ", "C3 grasses                    ", &
+                    "C4 grasses                    " ]
 
  contains
 
@@ -122,7 +130,8 @@
   real, dimension(:, :),  allocatable, target :: ones, grid_mask
   real, dimension(ni_g, nj_g), target :: lat_g, lon_g
   real, dimension(ni_g, nj_g) :: area_g, grid_mask_int_yan, grid_mask_int_yin
-  real, dimension(:), pointer :: vert_cord
+  real, dimension(:), pointer :: vert_cord, lev_bnds
+  real(real64), dimension(:), pointer :: hyb_a_ptr, hyb_b_ptr
   character(len=4) :: nomvar, itc_S
   character(len=2) :: isub_s
   character(len=2) :: level_s
@@ -423,27 +432,50 @@
   end do
 
   if (write_netcdf_output) then
+     ! Write the various dimensions metadata to the netCDF file attributes
+     nullify(vert_cord, hyb_a_ptr, hyb_b_ptr)
      do iv = 1, total_output_vars
          level_s = vert_dim_type(iv)
+         lev_bnds => null()
          select case(level_s)
            case('P') ! Field on pressure level
              nlevs = pres_nlevs
              vert_cord(1:nlevs) => pLevs(1:nlevs)
+           case('G') ! Field on both thermodynamic and momentum levels
+             nlevs = (therm_nlevs - 1) + (mom_nlevs - 1)
+             vert_cord(1:nlevs) => hybg(1:nlevs)
            case('T') ! Field on thermodynamic level
              nlevs = therm_nlevs - 1
              vert_cord(1:nlevs) => hybt(1:nlevs)
+             lev_bnds(1:nlevs) => hybm(1:nlevs)
+             hyb_a_ptr(1:nlevs) => coeff_a_t(1:nlevs)
+             hyb_b_ptr(1:nlevs) => coeff_b_t(1:nlevs)
            case('M') ! Field on momentum level
              nlevs = mom_nlevs - 1
              vert_cord(1:nlevs) => hybm(1:nlevs)
+             lev_bnds(1:nlevs) => hybt(1:nlevs)
+             hyb_a_ptr(1:nlevs) => coeff_a_m(1:nlevs)
+             hyb_b_ptr(1:nlevs) => coeff_b_m(1:nlevs)
            case('S') ! Field on soil level
              nlevs = soil_nlevs
              vert_cord(1:nlevs) => soillevs(1:nlevs)
+           case('V') ! Field on soil level
+             nlevs = num_pfts
+             vert_cord(1:nlevs) => null()
            case default
              nlevs = 0
              vert_cord => null()
          end select
-         call ncf_close(iv, ni_out, nj_out, nlevs, lon_out, lat_out,  &
-                        lon_bounds, lat_bounds, vert_cord, level_s)
+
+         if (level_s == "V") then
+            call ncf_close(iv, ni_out, nj_out, nlevs, lon_out, lat_out,  &
+                           lon_bounds, lat_bounds, level_s, vert_cord, lev_bnds, &
+                           hyb_a_ptr, hyb_b_ptr, land_pfts)
+         else
+            call ncf_close(iv, ni_out, nj_out, nlevs, lon_out, lat_out,  &
+                           lon_bounds, lat_bounds, level_s, vert_cord, lev_bnds, &
+                           hyb_a_ptr, hyb_b_ptr)
+         end if
      end do
   else
      do iv = 1, ncidx
@@ -521,6 +553,11 @@
     ! Read in hybrid vertical levels for momentum
     if (vgd_get(vgd, 'VCDM - vertical coordinate (m)', hybm) /= VGD_OK) err = -1
     if (vgd_get(vgd, 'VCDT - vertical coordinate (t)', hybt) /= VGD_OK) err = -1
+    if (vgd_get(vgd, 'CA_M - vertical A coefficient (m)', coeff_a_m) /= VGD_OK) err = -1
+    if (vgd_get(vgd, 'CB_M - vertical B coefficient (m)', coeff_b_m) /= VGD_OK) err = -1
+    if (vgd_get(vgd, 'CA_T - vertical A coefficient (t)', coeff_a_t) /= VGD_OK) err = -1
+    if (vgd_get(vgd, 'CB_T - vertical B coefficient (t)', coeff_b_t) /= VGD_OK) err = -1
+
     if (vgd_get(vgd, 'VIPM - level ip1 list (m)', ip1vM) /= VGD_OK) err = -1
     if (vgd_get(vgd, 'VIPT - level ip1 list (t)', ip1vT) /= VGD_OK) err = -1
     if (vgd_get(vgd, 'VIPW - level ip1 list (w)', ip1vW) /= VGD_OK) err = -1
@@ -531,6 +568,7 @@
     if (vgd_get(vgd, 'NL_T - number of thermodynamic levels', nkT) /= VGD_OK) err = -1
     if (vgd_get(vgd, 'NL_W - number of thermodynamic levels', nkW) /= VGD_OK) err = -1
     ip1vG_diag = ip1vM(nkM - 1)
+    allocate(hybg(nkM + nkT))
 
     nomvar = "DX  "
     fkey = fstinf(fdin, nip, njp, nk, -1, ' ', -1, -1, -1, ' ', nomvar)
@@ -743,6 +781,7 @@
 
    nlevs = 0
 
+   vert_dim_type(ncidx) = '$'
    err = fstinl(iun, nx, ny, nz, -1, '', -1, -1, -1, '', flabel, keys, nkeys, nvk)
    if (err < 0) then
       write(*, *) 'fstinl error;', err, nkeys, nvk, flabel
@@ -758,7 +797,6 @@
    is_thermo = .false.
    is_mom = .false.
    is_GZ_diag = .false.
-   vert_dim_type(ncidx) = ''
    ip1s = -999
 
    istart = 1 + xoffset ; iend = ni - xoffset
@@ -840,6 +878,7 @@
    nlevs = jk
 
    if (nlevs == soil_nlevs) vert_dim_type(ncidx) = 'S' ! Assumes a land scheme field with soil levels
+!   if (nlevs == num_pfts) vert_dim_type(ncidx) = 'V' ! Assumes a land scheme field with PFTS
 
    if (is_GZ_diag) then
       is_mom = .false. ; is_thermo = .false.
@@ -847,6 +886,7 @@
    end if
    if (is_thermo) vert_dim_type(ncidx) = 'T'
    if (is_mom) vert_dim_type(ncidx) = 'M'
+   if (nlevs > 1 .and. vert_dim_type(ncidx) == '$') vert_dim_type(ncidx) = 'L'
 
    if (nlevs == 0) return
 
@@ -1085,7 +1125,7 @@
             new_indx = (nm * 2) - 1
             F_ip1_ind(k) = new_indx
             F_clevs(new_indx) = ccc_mom_lev(nm)
-           ! hybg(new_indx) = hybm(nm)
+            hybg(new_indx) = hybm(nm)
          end do
          do k = 1, F_nkeys
             nm = findloc(ip1vT, value=F_ip1s(k), dim=1)
@@ -1093,7 +1133,7 @@
             new_indx = nm * 2
             F_ip1_ind(k) = new_indx
             F_clevs(new_indx) = ccc_therm_lev(nm)
-           ! hybg(new_indx) = hybt(nm)
+            hybg(new_indx) = hybt(nm)
          end do
       else
          ip1_kind = 3
@@ -1304,7 +1344,7 @@
    call define_esmf_field(esmf_gu, field=fgu_yin)
    call define_esmf_field(esmf_gu, field=fld_dstfrc_yin)
 
-   ! Yan field on GU grid
+   ! Yan field on global uniform (GU) grid
    call define_esmf_field(esmf_gu, field=fgu_yan)
    call define_esmf_field(esmf_gu, field=fld_dstfrc_yan)
 
@@ -1317,7 +1357,7 @@
    ! Setup routehandles
    ! Yin to GU
    call ESMF_FieldRegridStore(srcField=fld_fyin, &
-                              dstField=fgu_yin, &
+                              dstField=fgu_yin,  &
                              ! dstMaskValues=(/0/), &
                              ! srcMaskValues=(/1/), &
                               regridmethod=ESMF_REGRIDMETHOD_CONSERVE, &

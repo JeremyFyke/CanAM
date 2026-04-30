@@ -23,6 +23,7 @@
       use vgrid_wb
       use geomh
       use gmm_vt1
+      use gmm_vt0
       use gmm_pw
       use gmm_geof
       use VERgrid_options
@@ -314,7 +315,11 @@
       end if ! P0
 
       if (pnww /= 0) then
-         call calomeg_w(myomega,st1,sls,wt1,tt1,wlnph_ta,l_minx,l_maxx,l_miny,l_maxy,G_nk)
+         if (Schm_omega_cccma) then
+                call calomeg_w2(myomega,st1,st0,sls,ut1,vt1,zdt1,l_minx,l_maxx,l_miny,l_maxy,G_nk)
+         else
+                call calomeg_w(myomega,st1,sls,wt1,tt1,wlnph_ta,l_minx,l_maxx,l_miny,l_maxy,G_nk)
+         endif
       end if
 
       if (pnth /= 0) then

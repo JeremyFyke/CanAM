@@ -118,7 +118,7 @@
       if (.not. cplocn_l) then
          incfg_S = '(prep_phystep) Adding SST, sea ice mass/concentration to the input list'
          if (mynode == 0) write(*, *) trim(incfg_S)
-         incfg_S = 'freq=hour,0,24; search=MINREP; hinterp=linear; tinterp=linear;'
+         incfg_S = 'freq=hour,0,24; search=ANAL; hinterp=linear; tinterp=linear;'
          istat = min(inputio_add(inputobj%cfg, 'in=SST ; ' // trim(incfg_S)), istat)
          istat = min(inputio_add(inputobj%cfg, 'in=SIC ; ' // trim(incfg_S)), istat)
          istat = min(inputio_add(inputobj%cfg, 'in=SICN; ' // trim(incfg_S)), istat)

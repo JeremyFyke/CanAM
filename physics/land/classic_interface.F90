@@ -693,10 +693,10 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       veg_mask = 1.0
       where(pa%sandrot(il1:il2,:,1) < -2.5) veg_mask(il1:il2,:) = 0.0
       do i = 1,ictem
-        pa%prefrot(il1:il2,:,i) = pa%prefrot(il1:il2,:,i) * veg_mask(il1:il2,:)
-        pa%newfrot(il1:il2,:,i) = pa%newfrot(il1:il2,:,i) * veg_mask(il1:il2,:)
+        pa%prefracrot(il1:il2,:,i) = pa%prefracrot(il1:il2,:,i) * veg_mask(il1:il2,:)
+        pa%newfracrot(il1:il2,:,i) = pa%newfracrot(il1:il2,:,i) * veg_mask(il1:il2,:)
       end do
-      vrot%fcancmx  = pa%prefrot
+      vrot%fcancmx  = pa%prefracrot
       call initializeLandCover(vrot, clr, il1, il2)
 
       call ctemInit(clr, vrot, il2, ntld)
@@ -780,8 +780,8 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
        end do
     end if
 
-    vrot%pfcancmx = pa%prefrot                      !< real, dimension(:,:,:) :
-    vrot%nfcancmx = pa%newfrot                      !< real, dimension(:,:,:) : 
+    vrot%pfcancmx = pa%prefracrot                      !< real, dimension(:,:,:) :
+    vrot%nfcancmx = pa%newfracrot                      !< real, dimension(:,:,:) :
     !
     clr%thprot   = pa%porgrot    
     clr%thporfrot   = pa%porfrot  
@@ -910,8 +910,8 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     pa%cdebrot    = vrot%gavgltms
     pa%chumrot    = vrot%gavgscms 
     pa%fcancrot   = vrot%fcancmx
-    pa%prefrot    = vrot%pfcancmx 
-    pa%newfrot    = vrot%nfcancmx
+    pa%prefracrot = vrot%pfcancmx
+    pa%newfracrot = vrot%nfcancmx
     pa%lmaxtrow   = vrot%lmaxt
     pa%smaxtrow   = vrot%smaxt
     pa%rmaxtrow   = vrot%rmaxt

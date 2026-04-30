@@ -122,11 +122,6 @@ subroutine phystepinit(phys_arrays, ni, trnch)
   phys_arrays%o3crol = 0.0
   
   if (kount == 0 .and. options%phys_init_mode) then
-     if (lndcvrmod == 12345) then
-        ! Load initial PREFROT and NEWFROT from the entry bus at initial time
-        phys_arrays%newfrot = read_phybus_3d('FRAC_ENT', 'E', ni, ntld, ictem, trnch)
-     end if
-
      ! Initialize time-interpolated emissions forcings
      phys_arrays%h2o2row(1:ni, 1:levox) = phys_arrays%h2o2rol(1:ni, 1:levox)
      phys_arrays%hno3row(1:ni, 1:levox) = phys_arrays%hno3rol(1:ni, 1:levox)
@@ -581,12 +576,6 @@ subroutine phystepinit(phys_arrays, ni, trnch)
   end if !kount
 
   if (kstart == kount) then
-     if (options%agcm_classic) then
-        ! Always read the lancover data for at the start of run segment for CLASSIC
-        phys_arrays%newfrot = read_phybus_3d('FRAC_ENT', 'E', ni, ntld, ictem, trnch)
-        if (options%phys_init_mode) &
-           phys_arrays%prefrot(:, :, :) = phys_arrays%newfrot(:, :, :)
-     end if
 !
 ! Surface initializations
 !
@@ -607,7 +596,10 @@ subroutine phystepinit(phys_arrays, ni, trnch)
          phys_arrays%thliqcrtl = 0.
          phys_arrays%thliqgrtl = 0.
          phys_arrays%thicecrtl = 0.
-         if (lndcvrmod /= 12345) then
+         if (lndcvrmod == 12345 .and. options%phys_init_mode) then
+           ! Load initial PREFROT and NEWFROT from the entry bus at initial time
+            phys_arrays%newfrot = read_phybus_3d('FRAC_ENT', 'E', ni, ntld, ictem, trnch)
+         else
             phys_arrays%newfrot(:, :, :) = phys_arrays%prefrot(:, :, :)
          end if
      end if

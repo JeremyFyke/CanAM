@@ -129,9 +129,12 @@
       if (mynode == 0) write(*, *) trim(incfg_S)
       incfg_S = 'search=MINPUT; hinterp=near; levels= 1,9;'
       if (options%agcm_classic) then
-         ! Always read this at the start of run for CLASSIC
+         ! Always read these at the start of run for CLASSIC
          freq_S = 'freq=0;'   ! We need a way to also read this at the turn of a year within a run
-         istat = min(inputio_add(inputobj%cfg, 'in=FRAC; ' // trim(freq_S) // &
+         istat = min(inputio_add(inputobj%cfg, 'in=FCNN; ' // trim(freq_S) // &
+                                 & trim(incfg_S) // ' tinterp=any;'), istat)
+         freq_S = 'freq=0;'   ! We need a way to also read this at the turn of a year within a run
+         istat = min(inputio_add(inputobj%cfg, 'in=FCNP; ' // trim(freq_S) // &
                                  & trim(incfg_S) // ' tinterp=any;'), istat)
       else
          if (lndcvrmod == 12345) then

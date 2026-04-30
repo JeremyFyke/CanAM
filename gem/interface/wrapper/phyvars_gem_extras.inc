@@ -64,7 +64,7 @@ IF_BLOCK_END
 
   PHYVAR2D(sicn_ent,    'VN=SICN_ENT ;ON=SCNW ;VD=Entry bus for reading sicn                     ;VS=A  ;VB=e1 ;IN=SCN0' )
 
-IF_BLOCK(lndcvrmod == 12345 .or. options%agcm_classic)
+IF_BLOCK(lndcvrmod == 12345 .and. (.not. options%agcm_classic))
   PHYVAR2D(frac_ent,    'VN=FRAC_ENT ;ON=FRAC ;VD=Fractional coverage of CTEM PFTs  ;VS=A*'//C_NTLD_ICTEM//'  ;VB=e1 ;IN=FRAC' )
 IF_BLOCK_END
 !

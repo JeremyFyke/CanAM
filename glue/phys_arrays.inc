@@ -357,6 +357,7 @@ IF_BLOCK_END
 ! These two arrays are used interactively not just for diagnostics
 MKARR1DN(sq3hrow,          sq3hpak,              ILG                   , 3H20, Average screen-level {2m} specific humidity [Kg/Kg]                                    ,  v, 0, )
 MKARR1DN(rof3hrol,         rof3hpal,             ILG                   , 3H04, Total {surface outflow and bottom drainage} runoff [Kg/{m2-sec}]                       ,  p, 0, )
+MKARR1DN(rofo3hrol,        rofo3hpal,            ILG                   , 3H37, Surface outflow runoff [Kg/{m2-sec}]                                                   ,  p, 0, )
 
 IF_BLOCK(diag_options%extra_diag_6h)
   !

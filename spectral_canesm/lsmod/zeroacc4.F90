@@ -260,6 +260,7 @@
     end if
   end if
   call pkzeros2(rof3hpal,ijpak,   1)
+  call pkzeros2(rofo3hpal,ijpak,  1)
 if (phys_diag%extra_diag_6h) then
   call pkzeros2(srh6hpak,ijpak,   1)
   call pkzeros2(pcpr6hpak,ijpak,  1)

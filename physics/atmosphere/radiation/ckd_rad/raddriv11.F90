@@ -1909,7 +1909,7 @@
             end do
 
             if (lrad_flux_profs) then
-              do k = lev1, lay
+              do k = 1, lay
                 kp1 = k + 1
                 do i = il1, il2
                   flcu(i,kp1) = flcu(i,kp1) + refl(i,1,k) * pgw

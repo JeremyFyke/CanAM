@@ -229,6 +229,8 @@
     ! These two variables seem to be required
     call putgg(rof3hpal, lon1, ilat, khem, npgg, k, nu3hr, &
                       nc4to8(" ROF"), 1)
+    call putgg(rofo3hpal, lon1, ilat, khem, npgg, k, nu3hr, &
+                      nc4to8("ROFO"), 1)                      
     call putgg(sq3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
                       nc4to8("  SQ"), 1)
     if (phys_diag%extra_diag_3h) then
@@ -318,6 +320,7 @@
         call pkzeros2(hfl3hpak,ijpak,   1)
         call pkzeros2(hfs3hpak,ijpak,   1)
         call pkzeros2(rof3hpal,ijpak,   1)
+        call pkzeros2(rofo3hpal,ijpak,  1)
         call pkzeros2(pcp3hpak,ijpak,   1)
         call pkzeros2(pcpc3hpak,ijpak,   1)
         call pkzeros2(pcpl3hpak,ijpak,   1)

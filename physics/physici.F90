@@ -1244,7 +1244,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
     end do ! loop 955
   end if
 
-  if (phys_diag%extra_diag_3h) then
+  if (phys_diag%extra_diag_6h) then
     do il=il1,il2
       phys_arrays%pwat6irol(il) = pwatrol(il)
     end do ! loop 955

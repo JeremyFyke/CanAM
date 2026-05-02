@@ -9,7 +9,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                        qgrot,  qfsrot, &
                        qgrow,  cdhrow, cdmrow, &
                        efrow, gsnorow, &
-                       rof3hrol, &
+                       rof3hrol, rofo3hrol, &
                        fcrol,   fgrol,   fcsrol,       fgsrol, &
                        sfctrow, sfctdrow, sfcqrow,sfcurow,sfcvrow,sfchrow, &
                        csalrol,salbrol,emisrow,csalrot,salbrot,emisrot, &
@@ -400,6 +400,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real, intent(inout), dimension(ilg,ignd)    :: fcaprow !< Variable description\f$[units]\f$
   !
   real, intent(inout), dimension(ilg) :: rof3hrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: rofo3hrol !< Variable description\f$[units]\f$
   !
   !     * arrays used for other purposes in physics.
   !
@@ -2485,6 +2486,8 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
       !
       rof3hrol(ilmos(k))=rof3hrol(ilmos(k))+ &
                          rofgat (k)*farea*save3hr
+      rofo3hrol(ilmos(k))=rofo3hrol(ilmos(k))+ &
+                         rofogat (k)*farea*save3hr
 
       qfnrol (ilmos(k))=qfnrol (ilmos(k))+qfngat (k)*farea
       qfvfrol(ilmos(k))=qfvfrol(ilmos(k))+qfvfgat(k)*farea

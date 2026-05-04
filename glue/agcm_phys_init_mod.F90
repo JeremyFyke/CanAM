@@ -372,7 +372,7 @@ module agcm_phys_init_mod
     fmday = real(mdayt)
     if (fmday < day) fmday = fmday + 365.
     daysm = fmday - day
-    stepsm = daysm * daylnt / delt
+    stepsm = nint(daysm * daylnt / delt) * 1.0
     !
     ! * interpolate GHG values to current day.
     !

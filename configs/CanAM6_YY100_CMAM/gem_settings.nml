@@ -7,7 +7,7 @@
 /
 
  &step
-  Step_runstrt_S = "20030101.000000"
+  Step_runstrt_S = "20000101.000000"
   Fcst_nesdt_S   = '12h'
   Fcst_end_S     = "365d"
   Fcst_spinphy_S = '365d'
@@ -122,6 +122,7 @@
   Schm_hzdadw_L   = .true.
   Schm_wload_L    = .false.     , Schm_psadj        = 1
   Schm_dry_mixing_ratio_L = .false.
+  Schm_omega_cccma = .true.
 /
 
  &hvdif
@@ -136,7 +137,7 @@
 /
 
  &inp
-  Inp_npes   = 49 ,
+  Inp_npes   = 80 ,
 /
 
  &out
@@ -148,10 +149,10 @@
                     1000.,  900.,  800.,  700.,  600.,  500.,  400.,  300.,  200.,  100.,
   Out3_nbitg      = 32         , Out3_cliph_L     = .false.    ,
   Out3_postproc_fact= 720      ,
-  Out3_close_interval_S = '3h' ,
+  Out3_close_interval_S = '1h' ,
   Out3_linbot     =  3         , Out3_ndigits      = 8        ,
 
-  Out3_npes       = 49
+  Out3_npes       = 80
 
 /
 

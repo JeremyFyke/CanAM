@@ -10,7 +10,6 @@ set -x
 [[ -z "$em_aerosol_scn_mode" ]] && { >&2 echo "em_aerosol_scn_mode must be defined!"; exit 1; }
 [[ -z "$conc_ozone_scn_mode" ]] && { >&2 echo "conc_ozone_scn_mode must be defined!"; exit 1; }
 [[ -z "$vtau_scn_mode" ]]       && { >&2 echo "vtau_scn_mode must be defined!"; exit 1; }
-[[ -z "$transient_forcings_range" ]] && { >&2 echo "transient_forcings_range must be defined!"; exit 1; }
 [[ -e aerosol_inputs ]]         || { >&2 echo "aerosol_inputs must exist! See your config's input file list"; exit 1; }
 [[ -e ozone_inputs ]]           || { >&2 echo "ozone_inputs must exist! See your config's input file list"; exit 1; }
 [[ -e vtau_inputs ]]            || { >&2 echo "vtau_inputs must exist! See your config's input file list"; exit 1; }

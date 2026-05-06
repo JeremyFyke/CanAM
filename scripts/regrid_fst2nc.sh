@@ -190,7 +190,7 @@ for n in $(seq ${num_model_chunks_per_post_proc}); do
        fi
        for mm in $(seq ${chunk_start_month} ${chunk_stop_month}); do
            mo=$(printf "%02d" ${mm})
-           ncdir=${oprefix}_${runid}_${chunk_start_year}_m${mo}_nc
+           ncdir=${oprefix}_${runid}_${padded_start_year}_m${mo}_nc
            save $workdir/output/${vertyp}/ncdir/${gem_date_string}00_${mo} $ncdir
        done
     done

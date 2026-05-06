@@ -86,7 +86,8 @@ for transients in su_emis bc_emis oc_emis co2_emis oz_conc vtau; do
    drefyear=$(printf "%04d" ${refyear})
 
    thisyear=${start_year}
-   cmcdate0=$(r.date ${thisyear}0101)
+   padded_year=$(printf "%04d" ${thisyear})
+   cmcdate0=$(r.date ${padded_year}0101)
    mn=${start_month}
    for mm in $(seq 1 ${total_months}) ; do
       #NOTE: The following is (at the moment) based on the assumption that the model run starts
@@ -97,7 +98,8 @@ for transients in su_emis bc_emis oc_emis co2_emis oz_conc vtau; do
       else
         if (( mn > 12 )); then
            thisyear=$(( thisyear + 1 ))
-           cmcdate0=$(r.date ${thisyear}0101)
+           padded_year=$(printf "%04d" ${thisyear})
+           cmcdate0=$(r.date ${padded_year}0101)
            mn=1
         fi
         modeldatetime=$(r.date =${cmcdate0} +${mid_month_days[$mn]}D)
@@ -168,14 +170,16 @@ if [[ "${model_config}" != "ESM" && "$cpl_bc_to_gem" = .false. ]] ; then
  end
 EOF
 
-   thisyear=${job_start_year}
-   cmcdate0=$(r.date ${thisyear}0101)
+   thisyear=${start_year}
+   padded_year=$(printf "%04d" ${thisyear})
+   cmcdate0=$(r.date ${padded_year}0101)
    mn=$(( job_start_month - 1 ))
    for mm in $(seq 0 ${total_months}) ; do
       # Reset the month count if we cross the year boundary
       if (( mn > 12 )); then
          thisyear=$(( thisyear + 1 ))
-         cmcdate0=$(r.date ${thisyear}0101)
+         padded_year=$(printf "%04d" ${thisyear})
+         cmcdate0=$(r.date ${padded_year}0101)
          mn=1
       fi
       drefyear=${thisyear}   # NOTE: This should be defined somewhere for repeated annual cycle runs
@@ -184,6 +188,7 @@ EOF
          mmddhh="1201120000"
          drefyear=$(( drefyear - 1 ))
       fi
+      drefyear=$(printf "%04d" ${drefyear})
       mn1=$(( mn + 1 ))
       modeldatetime=$(r.date =${cmcdate0} +${mid_month_days[$mn1]}D)
       refdatetime=$(echo ${drefyear}${mmddhh})

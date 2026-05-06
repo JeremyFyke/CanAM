@@ -49,7 +49,7 @@ fi
 end_hr=$(( runlength + iperiod_lake_cor ))
 while [[ ${current_hr} -le ${end_hr} ]] ; do
 
-  lkn_ref_datetime=${lake_ref_year}$(echo ${current_datetime} | cut -c5-16)
+  lkn_ref_datetime=$(printf "%04d" ${lake_ref_year})$(echo ${current_datetime} | cut -c5-16)
   cmcdate=$(r.date ${current_datetime})
   lkn_ref_cmcdate=$(r.date ${lkn_ref_datetime})
 

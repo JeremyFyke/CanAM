@@ -27,7 +27,8 @@ for clims in oxi_clim ipemi_clim ; do
    clim_fields=$(echo ${clim_fields} | sed "s|[[:space:]]||g")
 
    thisyear=${start_year}
-   cmcdate0=$(r.date ${thisyear}0101)
+   padded_year=$(printf "%04d" ${thisyear})
+   cmcdate0=$(r.date ${padded_year}0101)
    mn=${start_month}
    for mm in $(seq 1 ${total_months}) ; do
       #NOTE: The following is (at the moment) based on the assumption that the model run starts
@@ -38,7 +39,8 @@ for clims in oxi_clim ipemi_clim ; do
       else
         if (( mn > 12 )); then
            thisyear=$(( thisyear + 1 ))
-           cmcdate0=$(r.date ${thisyear}0101)
+           padded_year=$(printf "%04d" ${thisyear})
+           cmcdate0=$(r.date ${padded_year}0101)
            mn=1
         fi
         modeldatetime=$(r.date =${cmcdate0} +${mid_month_days[$mn]}D)

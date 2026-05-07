@@ -148,7 +148,7 @@
 
   integer, parameter :: num_phy_wind_flds = 18
   integer, parameter :: num_dyn_wind_flds = 2
-  integer, parameter :: num_invariant_flds = 6
+  integer, parameter :: num_invariant_flds = 7
   integer, dimension(num_phy_wind_flds) :: wncidp
   integer, dimension(num_dyn_wind_flds) :: wncidd
   character(len=4), dimension(num_phy_wind_flds) :: phy_wind_flds
@@ -345,7 +345,7 @@
      file_prefix = trim(Path_workdir_S) // "/input/model/" // start_date // "_0000"
 
      ! Read the needed model invariant fields from the step 0 model output
-     invariant_flds = ['DPTH', 'DZG ', 'PORG', 'FLND', 'FLKR', 'FLKU']
+     invariant_flds = ['DPTH', 'DZG ', 'PORG', 'FLND', 'FLKR', 'FLKU', 'PORF']
      xoffset = 0 ; yoffset = 0
      do iv = 1, num_invariant_flds
         nomvar = invariant_flds(iv)

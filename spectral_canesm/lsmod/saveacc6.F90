@@ -543,7 +543,6 @@
     call putgg(cbmfpal, lon1, ilat, khem, npgg, k, nupr, nc4to8("CBML"), 1)
     call putgg(pbltpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("PBLT"), 1)
     call putgg(tcvpak, lon1, ilat, khem, npgg, k, nupr, nc4to8(" TCV"), 1)
-    call putgg(pblhpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("PBLH"), 1)
     if (phys_options%pla .and. phys_options%pam) then
        if (phys_diag%xtrapla2) then
           if (isdiag > 1) then
@@ -875,6 +874,7 @@
     call putgg(rofspak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ROFS"), 1)
     call putgg(uepak, lon1, ilat, khem, npgg, k, nupr, nc4to8("  UE"), 1)
     call putgg(wtabpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("WTAB"), 1)
+    call putgg(pblhpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("PBLH"), 1)
 
     do l=1,ignd
       call putgg(hfcgpak(1,l), lon1, ilat, khem, npgg, k, nupr, nc4to8("HFCG"),lg(l))
@@ -979,6 +979,7 @@
     call pkzeros2(gflxpak,ijpak,   1)
     call pkzeros2(petpak,ijpak,   1)
     call pkzeros2(uepak,ijpak,   1)
+    call pkzeros2(pblhpak,ijpak,   1)
 
     if (phys_diag%switch_vert_int_transports) then
       call putgg(vertinttrans01pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("IT01"), 1)

@@ -1365,7 +1365,9 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   end if
 
   if (phys_diag%extra_diag_3h) then
-    phys_arrays%pblh3irol(il) = phys_arrays%pblhrol(il)
+    do il=il1,il2
+      phys_arrays%pblh3irol(il) = phys_arrays%pblhrol(il)
+    end do
   end if
   ! =========================================================================
   !      * Determine vertical integrated transports

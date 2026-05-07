@@ -191,6 +191,7 @@ EOF
          mmddhh="1201120000"
          drefyear=$(( drefyear - 1 ))
       fi
+      drefyear=$(printf "%04d" ${drefyear})
       mn1=$(( mn + 1 ))
       modeldatetime=$(r.date =${cmcdate0} +${mid_month_days[$mn1]}D)
       refdatetime=$(echo ${drefyear}${mmddhh})

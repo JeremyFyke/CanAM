@@ -122,7 +122,7 @@ for vertyp in model pres ; do
    if (( (numHrs / 24) >= 31 )) ; then
       for mm in $(seq ${job_start_month} ${job_stop_month}); do
           mo=$(printf "%02d" ${mm})
-          ncdir=${oprefix}_${runid}_${job_start_year}_m${mo}_nc
+          ncdir=${oprefix}_${runid}_${job_start_YYYY}_m${mo}_nc
           save $workdir/output/${vertyp}/ncdir/${start_yyyymmddhh}_${mo} $ncdir
       done
    else

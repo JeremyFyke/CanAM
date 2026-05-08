@@ -693,10 +693,10 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       veg_mask = 1.0
       where(pa%sandrot(il1:il2,:,1) < -2.5) veg_mask(il1:il2,:) = 0.0
       do i = 1,ictem
-        pa%prefrot(il1:il2,:,i) = pa%prefrot(il1:il2,:,i) * veg_mask(il1:il2,:)
-        pa%newfrot(il1:il2,:,i) = pa%newfrot(il1:il2,:,i) * veg_mask(il1:il2,:)
+        pa%prefracrot(il1:il2,:,i) = pa%prefracrot(il1:il2,:,i) * veg_mask(il1:il2,:)
+        pa%newfracrot(il1:il2,:,i) = pa%newfracrot(il1:il2,:,i) * veg_mask(il1:il2,:)
       end do
-      vrot%fcancmx  = pa%prefrot
+      vrot%fcancmx  = pa%prefracrot
       call initializeLandCover(vrot, clr, il1, il2)
 
       call ctemInit(clr, vrot, il2, ntld)
@@ -711,7 +711,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
                           clr%sandrot, clr%clayrot, clr%orgmrot, clr%socirot,  &
                           clg%delz, clg%zbot, clr%sdeprot, isndrot, igdrrot, &
                           ilg, ntld, il1, il2, ntld, ignd, vrot%ipeatland, &
-                          c_switch%KsatScalaron)
+                          c_switch%KsatScalaron,pa%porfrot)
                           
       pa%nppvegrot(il1:il2,1:ntld,1:ictem) = 0.0 
 
@@ -780,10 +780,11 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
        end do
     end if
 
-    vrot%pfcancmx = pa%prefrot                      !< real, dimension(:,:,:) :
-    vrot%nfcancmx = pa%newfrot                      !< real, dimension(:,:,:) : 
+    vrot%pfcancmx = pa%prefracrot                      !< real, dimension(:,:,:) :
+    vrot%nfcancmx = pa%newfracrot                      !< real, dimension(:,:,:) :
     !
     clr%thprot   = pa%porgrot    
+    clr%thporfrot   = pa%porfrot  
     clr%thrrot   = pa%thrrot    
     clr%thmrot   = pa%thmrot    
     clr%birot    = pa%birot      
@@ -912,8 +913,8 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     pa%cdebrot    = vrot%gavgltms
     pa%chumrot    = vrot%gavgscms 
     pa%fcancrot   = vrot%fcancmx
-    pa%prefrot    = vrot%pfcancmx 
-    pa%newfrot    = vrot%nfcancmx
+    pa%prefracrot = vrot%pfcancmx
+    pa%newfracrot = vrot%nfcancmx
     pa%lmaxtrow   = vrot%lmaxt
     pa%smaxtrow   = vrot%smaxt
     pa%rmaxtrow   = vrot%rmaxt
@@ -1035,7 +1036,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     pa%tgrow=0.   ; pa%zpndrow=0. ; pa%tbasrow=0.
     pa%tvrow=0.   ; pa%wvlrow=0.  ; pa%wvfrow=0.
     pa%ttrow=0.   ; pa%mvrow=0.   ; pa%wsnorow=0.
-    pa%wgfrow=0.  ; pa%wglrow=0.  ; pa%dzgrow=0.  ; pa%porgrow=0.  ; pa%fcaprow=0.
+    pa%wgfrow=0.  ; pa%wglrow=0.  ; pa%dzgrow=0.  ; pa%porgrow=0.  ; pa%fcaprow=0. ; pa%porfrow=0. 
     !
     !-----------------------------------------------------------------------
     !  * Zero out gathered variables.
@@ -1117,11 +1118,15 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       pa%cfrvrol=0.0
       pa%cfrhrol=0.0
       pa%cfrdrol=0.0
+
+      pa%cvegtreerow = 0.0 ; pa%cveggrassrow = 0.0 ; pa%vghtreerow = 0.0 ; pa%vghtgrassrow = 0.0 ; pa%veghrow = 0.0
+
       !
       ! New vars added by Vivek/Luke after Ed's changes -- \
       pa%cprdrow=0.          !cProduct from LUC
       pa%cfpdrow=0.          !fProductDecomp from LUC
       if (c_switch%Ncycle_on) then
+         pa%nprdrow=0.
          pa%nnh4row=0.
          pa%nno3row=0.
          pa%nvegrow=0.
@@ -1209,6 +1214,52 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
 
         pa%maxAnnualActLyrrow(ilk)=pa%maxAnnualActLyrrow(ilk)+clg%maxAnnualActLyrGAT(k)*fracland(k)*savectm
 
+        if (vgat%fcancmx(k,1)+vgat%fcancmx(k,2)+vgat%fcancmx(k,3)+vgat%fcancmx(k,4)+vgat%fcancmx(k,5) /= 0.0) then
+            pa%cvegtreerow(ilk) = pa%cvegtreerow(ilk) + &
+                (((vgat%gleafmas(k,1)+vgat%stemmass(k,1)+vgat%rootmass(k,1)+vgat%bleafmas(k,1))* vgat%fcancmx(k,1) + &
+                (vgat%gleafmas(k,2)+vgat%stemmass(k,2)+vgat%rootmass(k,2)+vgat%bleafmas(k,2))* vgat%fcancmx(k,2) + &
+                (vgat%gleafmas(k,3)+vgat%stemmass(k,3)+vgat%rootmass(k,3)+vgat%bleafmas(k,3))* vgat%fcancmx(k,3) + &
+                (vgat%gleafmas(k,4)+vgat%stemmass(k,4)+vgat%rootmass(k,4)+vgat%bleafmas(k,4))* vgat%fcancmx(k,4) + &
+                (vgat%gleafmas(k,5)+vgat%stemmass(k,5)+vgat%rootmass(k,5)+vgat%bleafmas(k,5))* vgat%fcancmx(k,5)) / &
+                (vgat%fcancmx(k,1)+vgat%fcancmx(k,2)+vgat%fcancmx(k,3)+vgat%fcancmx(k,4)+vgat%fcancmx(k,5)))*fracland(k)*savectm                ! cveg tree
+        else
+            pa%cvegtreerow(ilk) = 0.0
+        end if
+
+        if (vgat%fcancmx(k,8)+vgat%fcancmx(k,9) /= 0.0) then
+            pa%cveggrassrow(ilk) = pa%cveggrassrow(ilk) +  &
+                (((vgat%gleafmas(k,8)+vgat%stemmass(k,8)+vgat%rootmass(k,8)+vgat%bleafmas(k,8))*vgat%fcancmx(k,8) + &
+                (vgat%gleafmas(k,9)+vgat%stemmass(k,9)+vgat%rootmass(k,9)+vgat%bleafmas(k,9))*vgat%fcancmx(k,9)) / &
+                (vgat%fcancmx(k,8)+vgat%fcancmx(k,9)))*fracland(k)*savectm            ! cveg grass
+        else
+            pa%cveggrassrow(ilk) = 0.0
+        end if
+
+        if (vgat%fcancmx(k,1)+vgat%fcancmx(k,2)+vgat%fcancmx(k,3)+vgat%fcancmx(k,4)+vgat%fcancmx(k,5) /= 0.0) then
+            pa%vghtreerow(ilk)= pa%vghtreerow(ilk) +  &
+                (((vgat%veghght(k,1) * vgat%fcancmx(k,1)) + &
+                (vgat%veghght(k,2) * vgat%fcancmx(k,2)) + &
+                (vgat%veghght(k,3) * vgat%fcancmx(k,3)) + &
+                (vgat%veghght(k,4) * vgat%fcancmx(k,4)) + &
+                (vgat%veghght(k,5) * vgat%fcancmx(k,5))) / &
+                (vgat%fcancmx(k,1)+vgat%fcancmx(k,2)+vgat%fcancmx(k,3)+vgat%fcancmx(k,4)+vgat%fcancmx(k,5)))*fracland(k)*savectm                ! veg height tree
+        else
+            pa%vghtreerow(ilk) = 0.0
+        end if
+
+        if (vgat%fcancmx(k,8)+vgat%fcancmx(k,9) /= 0.0) then
+            pa%vghtgrassrow(ilk)= pa%vghtgrassrow(ilk) +  &
+                (((vgat%veghght(k,8) * vgat%fcancmx(k,8)) + &
+                (vgat%veghght(k,9) * vgat%fcancmx(k,9))) / &
+                (vgat%fcancmx(k,8)+vgat%fcancmx(k,9)))*fracland(k)*savectm                ! veg height tree
+        else
+            pa%vghtgrassrow(ilk) = 0.0
+        end if
+
+          do l=1,ictem
+            pa%veghrow(ilk)= pa%veghrow(ilk) + (vgat%veghght(k,l) * vgat%fcancmx(k,l) ) *fracland(k)*savectm ! veg height
+          end do
+
         do l=1,ictem
           factadd = fracland(k) * savectm * vgat%fcancmx(k,l)
           pa%vmaxrow(ilk) = pa%vmaxrow(ilk) + vgat%vcmax0(k,l) * factadd
@@ -1244,6 +1295,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       if (c_switch%Ncycle_on) then
          do k=1,nml
            ilk = ilmos(k)
+           pa%nprdrow(ilk)=pa%nprdrow(ilk)+vgat%nproduct(k)*fracland(k) ! NProduct pool from LUC
            pa%nnh4row(ilk)=pa%nnh4row(ilk)+vgat%nMineralNH4(k)*fracland(k)
            pa%nno3row(ilk)=pa%nno3row(ilk)+vgat%nMineralNO3(k)*fracland(k)
            pa%nvegrow(ilk)=pa%nvegrow(ilk)+vgat%nVeg(k)*fracland(k)
@@ -1579,6 +1631,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
         ilk = ilmos(k)
         pa%dzgrow (ilk,l) = pa%dzgrow (ilk,l)+clg%dlzwgat(k,l)*fracland(k)
         pa%porgrow(ilk,l) = pa%porgrow(ilk,l)+clg%thpgat(k,l)*fracland(k)
+        pa%porfrow(ilk,l) = pa%porfrow(ilk,l)+clg%thporfgat(k,l)*fracland(k)
         pa%fcaprow(ilk,l) = pa%fcaprow(ilk,l)+clg%thfcgat(k,l)*fracland(k)
         pa%wgfrow (ilk,l) = pa%wgfrow (ilk,l)+clg%thicgat(k,l)*clg%dlzwgat(k,l)*rhoice*fracland(k)
         pa%wglrow (ilk,l) = pa%wglrow (ilk,l)+clg%thlqgat(k,l)*clg%dlzwgat(k,l)*rhow*fracland(k)

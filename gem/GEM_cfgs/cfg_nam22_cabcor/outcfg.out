@@ -15,7 +15,7 @@
  sortie([TT,GZ,HU,HR,UU,VV,WW,PX]                                    , grid, 1, levels, 1, steps, 3)
  sortie([SSA,SSC,DUA,DUC,DMS,SO2,SO4,BCO,BCY,OCO,OCY,CO2]            , grid, 1, levels, 1, steps, 4)
 
- sortie_p([DX,LA,LO,FLND,FLKU,FLKR,DZG,PORG]                         , grid, 1, levels, 1, steps, 1)
+ sortie_p([DX,LA,LO,FLND,FLKU,FLKR,DZG,PORG,PORF]                         , grid, 1, levels, 1, steps, 1)
 
  sortie_p([TG,SNO,SIC,SICN,GT,WGL,WGF,TN,UBLI,VBLI,TBLI,QBLI,PBLH,
            FARE,GTT,SNOT,QFST,FSGT,FLGT,HFLT,HFST,PHIS]              , grid, 1, levels, 1, steps, 2)

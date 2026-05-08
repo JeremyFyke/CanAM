@@ -122,13 +122,6 @@ subroutine phystepinit(phys_arrays, ni, trnch)
   phys_arrays%o3crol = 0.0
   
   if (kount == 0 .and. options%phys_init_mode) then
-     if (lndcvrmod == 12345) then
-        ! Load initial PREFROT and NEWFROT from the entry bus at initial time
-        phys_arrays%newfrot = read_phybus_3d('FRAC_ENT', 'E', ni, ntld, ictem, trnch)
-     else
-        phys_arrays%newfrot(:, :, :) = phys_arrays%prefrot(:, :, :)
-     end if
-
      ! Initialize time-interpolated emissions forcings
      phys_arrays%h2o2row(1:ni, 1:levox) = phys_arrays%h2o2rol(1:ni, 1:levox)
      phys_arrays%hno3row(1:ni, 1:levox) = phys_arrays%hno3rol(1:ni, 1:levox)
@@ -595,21 +588,13 @@ subroutine phystepinit(phys_arrays, ni, trnch)
   end if !kount
 
   if (kstart == kount) then
-     if (lndcvrmod /= 12345) then
-        phys_arrays%newfrot(:, :, :) = phys_arrays%prefrot(:, :, :)
-     end if
 !
 ! Surface initializations
 !
      phys_arrays%fsnowrtl = 0.
         phys_arrays%tartl = 0.
       phys_arrays%tbarrtl = 0.
-     if (options%agcm_classic) then
-        ! Load initial PREFROT and NEWFROT from the entry bus at initial time
-        if (lndcvrmod == 12345) then
-           phys_arrays%newfrot = read_phybus_3d('FRAC_ENT', 'E', ni, ntld, ictem, trnch)
-        end if
-     else
+     if (.not. options%agcm_classic) then
           phys_arrays%tcanortl = 0.
           phys_arrays%tcansrtl = 0.
            phys_arrays%ancgrtl = 0.
@@ -623,6 +608,12 @@ subroutine phystepinit(phys_arrays, ni, trnch)
          phys_arrays%thliqcrtl = 0.
          phys_arrays%thliqgrtl = 0.
          phys_arrays%thicecrtl = 0.
+         if (lndcvrmod == 12345 .and. options%phys_init_mode) then
+           ! Load initial PREFROT and NEWFROT from the entry bus at initial time
+            phys_arrays%newfrot = read_phybus_3d('FRAC_ENT', 'E', ni, ntld, ictem, trnch)
+         else
+            phys_arrays%newfrot(:, :, :) = phys_arrays%prefrot(:, :, :)
+         end if
      end if
   !
      ! Initial tracers' surface flux injection array

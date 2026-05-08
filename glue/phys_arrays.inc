@@ -600,10 +600,12 @@ IF_BLOCK_END
   MKARR2DN(hfcgrow,          hfcgpak,              ILG,IGND              , HFCG, Heat transfer through soil layers via percolation and conduction [W/m2]                ,  p, 0, 0, )
   MKARR2DN(hmfgrow,          hmfgpak,              ILG,IGND              , HMFG, Energy used in melting/ freezing of ice/water in soil layers [W/m2]                    ,  p, 0, 0, )
   MKARR2DN(porgrow,          porgpak,              ILG,IGND              , PORG, Invariant soil layer porosity aggregated over all land tiles [dimensionless]           ,  v, 0, 0, )
+  MKARR2DN(porfrow,          porfpak,              ILG,IGND              , PORF, Grid-averaged CMIP7 field capacity [Kg/m2]                                             ,  v, 0, 0, )
   MKARR2DN(fcaprow,          fcappak,              ILG,IGND              , FCAP, Invariant soil field capacity aggregated over all land tiles [Kg/m2]                   ,  v, 0, 0, )
 IF_BLOCK(KOUNT_OPTION)
   MKARR3DN(dlzwrot,          dlzwpat,              ILG,NTLD,IGND         , DLZW, Tiled depth of soil layer [m]                                                          ,  p, 0, 0, )
   MKARR3DN(porgrot,          porgpat,              ILG,NTLD,IGND         , PORT, Tiled soil layer porosity [dimensionless]                                              ,  p, 0, 0, )
+  MKARR3DN(porfrot,          porfpat,              ILG,NTLD,IGND         , PORH, Tiled CMIP soil layer porosity [dimensionless]                                              ,  p, 0, 0, )
   MKARR3DN(thfcrot,          thfcpat,              ILG,NTLD,IGND         , FCAT, Tiled soil layer field capacity [dimensionless]                                        ,  p, 0, 0, )
   MKARR3DN(thlwrot,          thlwpat,              ILG,NTLD,IGND         , THLW, Tiled wilting point soil moisture content [m3/m3]                                      ,  p, 0, 0, )
   MKARR3DN(thrrot,           thrpat,               ILG,NTLD,IGND         ,  THR, Tiled liquid water retention capacity for organic soil [m3/m3]                         ,  p, 0, 0, )
@@ -945,8 +947,13 @@ IF_BLOCK_END
   MKARR3DN(bmasvrot,         bmasvpat,             ILG,NTLD,ICTEM        , BMSV, Above-ground biomass for CTEM PFTs [KgC/m2]                                            ,  p, 0, 0, )
   MKARR3DN(veghrot,          veghpat,              ILG,NTLD,ICTEM        , VEGH, Vegetation height for CTEM PFTs [m]                                                    ,  p, 0, 0, )
   MKARR3DN(rootdrot,         rootdpat,             ILG,NTLD,ICTEM        , ROTD, 95% rooting depth [m]                                                                  ,  p, 0, 0, )
+IF_BLOCK(options%agcm_classic)
+  MKARR3DN(prefracrot,       prefracpat,           ILG,NTLD,ICTEM        , FCNP, Previous year fractional coverage of CTEM PFTs [fraction]                              ,  p, 1, 0, )
+  MKARR3DN(newfracrot,       newfracpat,           ILG,NTLD,ICTEM        , FCNN, Next year fractional coverage of CTEM PFTs [fraction]                                  ,  p, 1, 0, )
+IF_BLOCK_ELSE
   MKARR3DN(prefrot,          prefpat,              ILG,NTLD,ICTEM        , FCNP, Previous month_s fractional coverage of CTEM PFTs [fraction]                           ,  p, 0, 1, )
   MKARR3DN(newfrot,          newfpat,              ILG,NTLD,ICTEM        , FCNN, Next month_s fractional coverage of CTEM PFTs [fraction]                               ,  p, 0, 0, )
+IF_BLOCK_END
   MKARR2DN(cvegrot,          cvegpat,              ILG,NTLD              , VEGT, Grid-averaged vegetation biomass [KgC/m2]                                              ,  p, 0, 0, )
   MKARR2DN(cdebrot,          cdebpat,              ILG,NTLD              , DEBT, Grid-averaged litter carbon mass [KgC/m2]                                              ,  p, 0, 0, )
   MKARR2DN(chumrot,          chumpat,              ILG,NTLD              , HUMT, Grid-averaged soil carbon mass [KgC/m2]                                                ,  p, 0, 0, )
@@ -1008,8 +1015,15 @@ IF_BLOCK_END
   MKARR1DN(c3pfrow,          c3pfpak,              ILG                   , C3PF, Fractional coverage of all C3 PFTs [fraction]                                          ,  p, 0, 0, )
   MKARR1DN(c4pfrow,          c4pfpak,              ILG                   , C4PF, Fractional coverage of all C4 PFTs [fraction]                                          ,  p, 0, 0, )
   MKARR1DN(clndrow,          clndpak,              ILG                   , CLND, Total carbon over land {live vegetation + dead organic matter} [KgC/m2]                ,  p, 0, 0, )
-
+! new CMIP7 output
+  MKARR1DN(cvegtreerow,     cvegtreepak,           ILG                   , CVTR, Grid-averaged tree vegetation biomass for CMIP 7 [KgC/m2]                              ,  p, 0, 0, )
+  MKARR1DN(cveggrassrow,    cveggrasspak,          ILG                   , CVGA, Grid-averaged grass vegetation biomass for CMIP 7 [KgC/m2]                             ,  p, 0, 0, )
+  MKARR1DN(vghtreerow,      vghtreepak,            ILG                   , VHTR, Grid-averaged tree height for CMIP 7 [m]                                               ,  p, 0, 0, )
+  MKARR1DN(veghrow,         veghpak,               ILG                   , VGHT, Grid-averaged vegetation height for CMIP 7 [m]                                         ,  p, 0, 0, )
+  MKARR1DN(vghtgrassrow,      vghtgrasspak,         ILG                  , VGHG, Grid-averaged tree height for CMIP 7 [m]                                               ,  p, 0, 0, )
+ 
   MKARR1DN(cprdrow,          cprdpak,              ILG                   , CPRD, Carbon Mass in Products of Land-Use Change [KgC/m2]                                    ,  p, 0, 0, )
+  MKARR1DN(nprdrow,          nprdpak,              ILG                   , NPRD, Nitrogen Mass in Products of Land-Use Change [Kg/m2]                                    ,  p, 0, 0, )
   MKARR1DN(cfpdrow,          cfpdpak,              ILG                   , CFPD, Decomposition out of Product Pools to CO2 in Atmosphere as Carbon Mass Flux [u-mol CO2/m2.s] ,  p, 0, 0, )
 
   IF_BLOCK(ctem_options%Ncycle_on)

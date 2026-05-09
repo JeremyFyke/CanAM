@@ -174,27 +174,30 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
      end if
 
    ! Initialize atmospheric CO2 tracer concentration
-     indx = tr_bus_offset(ico2)
-     if (dbus(indx + ik(1, nk-1)) <= 1.0e-11) then
-        do k = 1, nk - 1
-           do i = 1, ni
-              dbus(indx + ik(i,k)) = rmco2
+     if (.not. phys_options%specified_co2) then
+        indx = tr_bus_offset(ico2)
+        if (dbus(indx + ik(1, nk-1)) <= 1.0e-11) then
+           do k = 1, nk - 1
+              do i = 1, ni
+                 dbus(indx + ik(i,k)) = rmco2
+              end do
            end do
-        end do
+        end if
      end if
-  end if
 
-  if (phys_kount == 0 .and. phys_options%prognostic_ch4) then
-    ! Check if Ch4 concnetration is possibly not in the restart, and if so
-    ! initialize it to rmch4
-     indx = tr_bus_offset(ich4)
-     if (dbus(indx + ik(1, nk-1)) <= 1.0e-11) then
-        do k = 1, nk - 1
-           do i = 1, ni
-              dbus(indx + ik(i,k)) = rmch4
+     if (phys_options%prognostic_ch4) then
+        ! Check if Ch4 concnetration is possibly not in the restart, and if so
+        ! initialize it to rmch4
+        indx = tr_bus_offset(ich4)
+        if (dbus(indx + ik(1, nk-1)) <= 1.0e-11) then
+           do k = 1, nk - 1
+              do i = 1, ni
+                 dbus(indx + ik(i,k)) = rmch4
+              end do
            end do
-        end do
+        end if
      end if
+
   end if
 
   !***********************************************************************

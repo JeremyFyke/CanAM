@@ -40,10 +40,9 @@
 !
   use agcm_types_mod,   only: phys_arrays_type, phys_options, phys_diag
   use psizes_19,        only: ilev, levair, levwf, ntrac, ican, ntld
-  use phys_consts,      only: grav, t1s, daylnt
+  use phys_consts,      only: grav, t1s
   use tracers_info_mod, only: modl_tracers, ico2, iso2, ibco, ibcy, ioco, iocy, itrn, ich4, &
                               co2_xsfxcorr
-  use times_mod,        only: delt, gmt
   use radcons_mod,      only: rmch4
   use duparm,           only: nbins
   use intervals,        only: lsbeg
@@ -182,18 +181,10 @@
 
   ! connect surface fluxes from land and emissions to atmosphere
   if ( phys_options%prognostic_ch4) then
-    ! copy land fluxes in the timepstep before the end of the day
-    if ( gmt == (daylnt - delt) ) then
-      !  write(6,*) 'Copying values ...'
-      pa%ch4wrol(:) = pa%cw1drow(il1:il2)
-      pa%ch4frol(:) = pa%ch4frow(il1:il2)
-      pa%ch4srol(:) = pa%ch4srow(il1:il2)
-    end if
-
     pa%xsfxrow(il1:il2, ich4) = 0.0
     ! add ch4 flux from wetlands. Flux is in units of u-mol CH4-C/m^s/s
     ! convert to kg CH4/m^2/s multiplying by 1.6e-8
-    pa%xsfxrow(il1:il2, ich4) = pa%xsfxrow(il1:il2, ich4) + pa%ch4wrol(il1:il2) * 1.6e-8
+    pa%xsfxrow(il1:il2, ich4) = pa%xsfxrow(il1:il2, ich4) + pa%cw1drow(il1:il2) * 1.6e-8
 
     ! add other natural sources and sinks
     pa%xsfxrow(il1:il2, ich4) = pa%xsfxrow(il1:il2, ich4) + &
@@ -203,8 +194,8 @@
                                 pa%cothrow(il1:il2)
 
     !  Soil uptake (convert to kg CH4/m^2/s multiplying by 1.6e-8)
-    pa%xsfxrow(il1:il2, ich4) = pa%xsfxrow(il1:il2, ich4) - pa%ch4srol(il1:il2) * 1.6e-8
-  endif
+    pa%xsfxrow(il1:il2, ich4) = pa%xsfxrow(il1:il2, ich4) - pa%ch4srow(il1:il2) * 1.6e-8
+  end if
   
   facsf = dtadv * grav
   do nn = 1, ntrac

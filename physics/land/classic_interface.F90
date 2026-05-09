@@ -1365,7 +1365,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
          do k = 1, nml
             ilk = ilmos(k)
             do l = 1, ictem    ! pfts
-               pa%ch4frol(ilk) = pa%ch4frol(ilk) + vgat%emit_ch4(k,l) + vgat%fcancmx(k,l)*fracland(k) * savectm
+               pa%ch4frow(ilk) = pa%ch4frow(ilk) + vgat%emit_ch4(k,l) + vgat%fcancmx(k,l)*fracland(k) * savectm
             end do
             ! Now just the surface fire emissions (grasses and crops)
             do l = 6, 9   ! pft #s for grasses and crops

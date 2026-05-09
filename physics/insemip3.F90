@@ -41,15 +41,13 @@
   use agcm_types_mod,   only: phys_arrays_type, phys_options, phys_diag
   use psizes_19,        only: ilev, levair, levwf, ntrac, ican, ntld
   use phys_consts,      only: grav, t1s, daylnt
-  use tracers_info_mod, only: modl_tracers, ico2, iso2, ibco, ibcy, ioco, iocy, itrn, &
+  use tracers_info_mod, only: modl_tracers, ico2, iso2, ibco, ibcy, ioco, iocy, itrn, ich4, &
                               co2_xsfxcorr
-  use times_mod,        only: iday, delt, gmt
+  use times_mod,        only: delt, gmt
   use radcons_mod,      only: rmch4
   use duparm,           only: nbins
   use intervals,        only: lsbeg
   !
-  use tracers_info_mod, only: modl_tracers, ico2, iso2, ibco, ibcy,  ioco, iocy, co2_xsfxcorr, ich4!, indxa
-  ! use sdemi,            only: sue1, sue2, sue3, sue4
   implicit none
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$

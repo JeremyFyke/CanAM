@@ -1160,21 +1160,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
 
       pa%nmfirow = 0.0 ! initialize
 
-      pa%nppvegrot(il1:il2,1:ntld,:) = vrot%nppveg(il1:il2,1:ntld,:)
-      !
-      do k=1,nml
-        fcolgat(k) = -1.0*vgat%nbp(k)*1.e-6
-      end do
-      !
-      !   * calculate the diagnostic output results.
-      !   * first, determine the number of timesteps to normalize with.
-      !   * for now, the ctem fields are only calculated once per
-      !   * day, so savectm=1. if we change this later to calculate and
-      !   * save every timestep, we need to change to savectm=savebeg.
-      !
-      !savectm=savebeg
-      savectm=1.
-      !
       do k=1,nml
       !
         ilk = ilmos(k)

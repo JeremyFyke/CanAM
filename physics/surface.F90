@@ -582,6 +582,8 @@
       pa%sv1hrow(il)  =pa%sv1hrow(il)  +sfcvrow(il)*save1hr
 
       pa%pmsl1irol(il) = pmsl(il)
+      pa%su1hrow(il)  = sfcurow(il)
+      pa%sv1hrow(il)  = sfcvrow(il)
     end if
 
     pa%sq3hrow(il)=sfcqrow(il)

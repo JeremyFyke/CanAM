@@ -422,7 +422,9 @@ IF_BLOCK(diag_options%extra_diag_1h)
   IF_BLOCK(diag_options%switch_pbl_diag .and. diag_options%switch_pbl_state_heights)
     MKARR1DN(upbl1irol,      upbl1ipal,            ILG                   , 1I02, Instantaneous magnitude of westerly wind compnent at heights above ground  [m/s]       ,  p, 0, )
     MKARR1DN(vpbl1irol,      vpbl1ipal,            ILG                   , 1I03, Instantaneous magnitude of northerly wind compnent at heights above ground  [m/s]      ,  p, 0, )
-  IF_BLOCK_END    
+  IF_BLOCK_END   
+  MKARR1DN(su1hrol,          su1hpal,              ILG                   , 1H04, Instantaneous magnitude of anemometer-level {10m} zonal wind [m/sec]                   ,  p, 0, )
+  MKARR1DN(sv1hrol,          sv1hpal,              ILG                   , 1H05, Instantaneous magnitude of anemometer-level {10m} meridional wind [m/sec]              ,  p, 0, )
 IF_BLOCK_END
 
   !

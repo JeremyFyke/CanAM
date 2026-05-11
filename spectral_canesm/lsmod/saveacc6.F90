@@ -655,6 +655,9 @@
         call putgg(upbl1ipal, lon1, ilat, khem, npgg, k, nupr, nc4to8("1I02"), 1)
         call putgg(vpbl1ipal, lon1, ilat, khem, npgg, k, nupr, nc4to8("1I03"), 1)
     end if
+    call putgg(su1hpal, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H04"), 1)
+    call putgg(sv1hpal, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H05"), 1)
+
     call pkzeros2(pcpc1hpak,ijpak,  1)
     call pkzeros2(pcpl1hpak,ijpak,  1)
     call pkzeros2(pcps1hpak,ijpak,  1)

@@ -32,6 +32,7 @@
   
   logical :: lcsw   !< Switch to do solar radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
   logical :: lclw   !< Switch to do thermal radiative transfer (.true.= use, .false. = don't use) \f$[unitless]\f$
+  logical :: ls1hr  !< Switch representing end of 1-hour interval\f$[unitless]\f$
   logical :: ls3hr  !< Switch representing end of 3-hour interval\f$[unitless]\f$
   logical :: ls6hr  !< Switch representing end of 6-hour interval\f$[unitless]\f$
   logical :: lscosp !< Switch to use COSP (.true.= use, .false. = don't use) \f$[unitless]\f$
@@ -123,7 +124,8 @@
    integer(kind=8) :: nsecs8 !< Variable description\f$[units]\f$
    integer   :: idt !< Variable description\f$[units]\f$
    integer   :: isday !< Variable description\f$[units]\f$
-   integer   :: is3hr !< Variable description\f$[units]\f$
+   integer   :: is1hr !< Timestep count for 1-hour interval \f$[units]\f$
+   integer   :: is3hr !< Timestep count for 3-hour interval \f$[units]\f$
    integer   :: is6hr !< Timestep count for 6-hour interval \f$[units]\f$
 
    ndays8=ndays
@@ -132,6 +134,7 @@
    if (numsec < 0)            call xit('SAVING9', -1)  ! trap overflow
    idt   =int(delt)
    isday =24*int(3600./delt)
+   is1hr = 1*int(3600./delt)
    is3hr = 3*int(3600./delt)
    is6hr = 6*int(3600./delt)   
    !
@@ -144,6 +147,7 @@
    call savingx(lsbeg,isbeg,idt,numsec)
    call savingx(lstr, istr, idt,numsec)
    call savingx(lshf, ishf, idt,numsec)
+   call savingx(ls1hr,is1hr,idt,numsec)
    call savingx(ls3hr,is3hr,idt,numsec)
    call savingx(ls6hr,is6hr,idt,numsec)   
    call savingx(lscosp, icsw, idt,numsec)

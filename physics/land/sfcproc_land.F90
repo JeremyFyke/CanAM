@@ -230,6 +230,7 @@
   if (phys_options%agcm_classic) then
 
     call classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
+                           cdhrot, z0_momentum_rot, z0_heat_rot,            &
                            qgrot, qgrow, cdhrow, cdmrow,                    &
                            fcrol, fgrol, fcsrol, fgsrol,                    &
                            sfctrow, sfctdrow, sfcqrow, sfcurow, sfcvrow, sfchrow,     &

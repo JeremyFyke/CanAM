@@ -21,7 +21,7 @@ subroutine cldprpcaed(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,dz, &
                              ap_deep_conv_c0sund,   &     ! inverse length scale to obtain conversion rates of water vapour to liquid
                              ap_deep_conv_qlthres,  &     ! condensate mixing ratio threshold for precipitation production
                              ap_deep_conv_mudyn           ! dynamical entrainment scaling in updraft
-  use phys_functions, only: esw => esw_aed, esi => esi_aed
+  use phys_functions, only: esw, esi
 
   implicit none
   real, intent(in) :: c0fac

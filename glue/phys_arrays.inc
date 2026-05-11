@@ -1002,8 +1002,13 @@ IF_BLOCK_END
   MKARR3DN(bmasvrot,         bmasvpat,             ILG,NTLD,ICTEM        , BMSV, Above-ground biomass for CTEM PFTs [KgC/m2]                                            ,  p, 0, 0, )
   MKARR3DN(veghrot,          veghpat,              ILG,NTLD,ICTEM        , VEGH, Vegetation height for CTEM PFTs [m]                                                    ,  p, 0, 0, )
   MKARR3DN(rootdrot,         rootdpat,             ILG,NTLD,ICTEM        , ROTD, 95% rooting depth [m]                                                                  ,  p, 0, 0, )
-  MKARR3DN(prefrot,          prefpat,              ILG,NTLD,ICTEM        , FCNP, Previous month_s fractional coverage of CTEM PFTs [fraction]                           ,  p, 0, 1, )
-  MKARR3DN(newfrot,          newfpat,              ILG,NTLD,ICTEM        , FCNN, Next month_s fractional coverage of CTEM PFTs [fraction]                               ,  p, 0, 0, )
+IF_BLOCK(options%agcm_classic)
+  MKARR3DN(prefracrot,       prefracpat,           ILG,NTLD,ICTEM        , FCNP, Previous year fractional coverage of CTEM PFTs [fraction]                              ,  p, 1, 0, )
+  MKARR3DN(newfracrot,       newfracpat,           ILG,NTLD,ICTEM        , FCNN, Next year fractional coverage of CTEM PFTs [fraction]                                  ,  p, 1, 0, )
+IF_BLOCK_ELSE
+   MKARR3DN(prefrot,          prefpat,              ILG,NTLD,ICTEM        , FCNP, Previous month_s fractional coverage of CTEM PFTs [fraction]                           ,  p, 0, 1, )
+   MKARR3DN(newfrot,          newfpat,              ILG,NTLD,ICTEM        , FCNN, Next month_s fractional coverage of CTEM PFTs [fraction]                               ,  p, 0, 0, )
+IF_BLOCK_END
   MKARR2DN(cvegrot,          cvegpat,              ILG,NTLD              , VEGT, Grid-averaged vegetation biomass [KgC/m2]                                              ,  p, 0, 0, )
   MKARR2DN(cdebrot,          cdebpat,              ILG,NTLD              , DEBT, Grid-averaged litter carbon mass [KgC/m2]                                              ,  p, 0, 0, )
   MKARR2DN(chumrot,          chumpat,              ILG,NTLD              , HUMT, Grid-averaged soil carbon mass [KgC/m2]                                                ,  p, 0, 0, )

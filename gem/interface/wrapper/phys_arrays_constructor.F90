@@ -11,7 +11,7 @@
     use agcm_types_mod,  only : diag_options => phys_diag
     use compar,          only : kextt, isdust, isdiag, isdnum
     use sdparm,          only : isaint, kints
-    use msizes,          only : ntld, ilev, ilevp2, ilg, ntrac, im
+    use msizes,          only : ntld, klev, ilevp2, ilg, ntrac, im
     use psizes_19,       only : levoz, levox, levsa, ictemp1, ictemp2, icanp1
     use psizes_19,       only : ictem, ican, ignd, nslopes, levozc, levwf, levair, nlklm, nrfp
     use psizes_19,       only : izpblm, izpblt
@@ -25,6 +25,8 @@
     
     real, dimension(:), pointer, contiguous :: p !< Physics permanent bus
     real, dimension(:), pointer, contiguous :: v !< Physics volatile bus
+
+    integer :: nn
 
 #  undef PHYPTRDCL
 #  undef PHYARRDCL
@@ -40,8 +42,23 @@
 #  include "array_operations.inc"
 #  include "phys_arrays.inc"
    
+
+    nullify(pa%sfrcrol)
+    !do nn = 1, ntrac
+    !   pa%sfrcrol(1:ilg, 1:klev, nn:nn) => p(sfrc_offset(nn):)
+    !end do
+    pa%sfrcrol(1:ilg, 1:klev, 1:ntrac) => p(n_sfrcrol:)
+
+    if (options%use_tke) then
+       nullify(pa%xlmrot)
+       !do nn = 1, im
+       !   pa%xlmrot(1:ilg, 1:klev, nn:nn) => p(xlm_offset(nn):)
+       !end do
+       pa%xlmrot(1:ilg, 1:klev, 1:im) => p(n_xlmrot:)
+    end if
+
     ! Special treatment for the stratospheric aerosol fields
-    if (options%explvol .and. ivtau == 2) then
+    if (options%explvol .and. ((ivtau == 2) .OR. (ivtau == 3))) then
        nullify(pa%sw_ext_sa_rol)
        pa%sw_ext_sa_rol(1:ilg, 1:levsa, 1:nbs) => p(n_sw_ext_sa_rol:)
        nullify(pa%sw_ssa_sa_rol)
@@ -86,6 +103,25 @@
        pa%tlakrow(1:ilg, 1:nlklm) => p(n_tlakrow:)
     end if
      
+    if (options%pla .and. options%pam) then
+       nullify(pa%oednrow)
+       pa%oednrow(1:ilg, 1:klev, 1:kextt) => p(n_oednrow:)
+       nullify(pa%oercrow)
+       pa%oercrow(1:ilg, 1:klev, 1:kextt) => p(n_oercrow:)
+       nullify(pa%devbrow)
+       pa%devbrow(1:ilg, 1:klev, 1:kextt) => p(n_devbrow:)
+       nullify(pa%dembrow)
+       pa%dembrow(1:ilg, 1:klev, 1:kextt) => p(n_dembrow:)
+       nullify(pa%decbrow)
+       pa%decbrow(1:ilg, 1:klev, 1:kextt) => p(n_decbrow:)
+       nullify(pa%revbrow)
+       pa%revbrow(1:ilg, 1:klev, 1:kextt) => p(n_revbrow:)
+       nullify(pa%rembrow)
+       pa%rembrow(1:ilg, 1:klev, 1:kextt) => p(n_rembrow:)
+       nullify(pa%recbrow)
+       pa%recbrow(1:ilg, 1:klev, 1:kextt) => p(n_recbrow:)
+    end if
+
     return
   end subroutine phys_arrays_constructor
 

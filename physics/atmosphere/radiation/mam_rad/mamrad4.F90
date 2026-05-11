@@ -14,7 +14,7 @@ subroutine mamrad4(hrs, hrl, &
                          wwvs2, wwvs3, wco2s, wco2st, &
                          wwvl3, wch4l, wo3l, k1co2s, k2co2s, &
                          pdr, pcd, idr, icd, &
-                         co2_ppm, lay,ilg,il1,il2)
+                         co2_ppm, lay, ilg, il1, il2)
 
   !****************************************************************************
   !*                                                                          *

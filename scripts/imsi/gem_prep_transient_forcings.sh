@@ -38,12 +38,12 @@ vtau_fields='SLS1,SLS2,SLS3,SLS4,SLE1,SLE2,SLE3,SLE4,
              
 amip_bc=""
 if [ "$cpl_bc_to_gem" == ".false." ] ; then
-  amip_bc="gt_sic_sicn"
-  amip_bc_fields='GT,SIC,SICN'
+  amip_bc="sst_sic_sicn"
+  amip_bc_fields='SST,SIC,SICN'
 fi
 
 rm -f canam_gem_forcings.fst tmp_emis_anal
-for transients in su_emis bc_emis oc_emis co2_emis oz_conc vtau ${amip_bc} ; do
+for transients in su_emis bc_emis oc_emis co2_emis oz_conc vtau; do
    refmnt=0  # Initialize reference month to '0' for all transients' mode
    input_file=aerosol_inputs
    if [ "${transients}" == "bc_emis" ] ; then
@@ -72,11 +72,6 @@ for transients in su_emis bc_emis oc_emis co2_emis oz_conc vtau ${amip_bc} ; do
          refmnt=$((10#${refmnt}))
       fi
       input_file=vtau_inputs
-   elif [ "${transients}" == "gt_sic_sicn" ] ; then
-      transients_mode=${amip_bc_mode}
-      transient_fields=${amip_bc_fields}
-      input_file=amip_bc_inputs
-      monthdates=(120112000000 010112000000 020112000000 030112000000 040112000000 050112000000 060112000000 070112000000 080112000000 090112000000 100112000000 110112000000 120112000000 010112000000)
    fi
    
    transient_fields=$(echo ${transient_fields} | sed "s|[[:space:]]||g")
@@ -84,171 +79,140 @@ for transients in su_emis bc_emis oc_emis co2_emis oz_conc vtau ${amip_bc} ; do
    transients_mode=${transients_mode#-}
    if [ ${transients_mode} -le 1000 ] ; then
       refyear=${modelyear}
-      # Limit the reference years to the input data years of availability
-      if [ ${modelyear} -gt 2014 ] ; then
-         refyear=2014
-      fi
-      if [ ${modelyear} -lt 1850 ] ; then
-         refyear=1850
-      fi
    else
       refyear=$(echo $((10#${transients_mode})) | cut -c1-4)
    fi
 
-   refyear_is_modelyear=0
-   if [ ${modelyear} == ${refyear} ] ; then
-      refyear_is_modelyear=1
-   fi
-   
    drefyear=$(printf "%04d" ${refyear})
-   if [[ "${transients}" == "gt_sic_sicn" ]] && [[ "${model_config}" == "RCM" ]]; then
-      # RJD: I believe the code block that was here is entirely superseded by imsi's get input files mechanic
-      # Exit the for loop if we're running the RCM, 'cos the AMIP BC are hourly instead of monthly
-      break
-   # Special treatment for CO2 zero CO2 emission
-   # Assume zero CO2 emission if co2_inputs is not present
-   elif [[ "${transients}" == "co2_emis" ]] && [[ ! -f co2_inputs ]] ; then
-      for dt in ${!refdatetime[@]} ; do
-         if [ ${dt} == 0 ] ; then
-            continue
-         fi
-         oucmcdate=$(r.date ${modeldatetime[$dt]})
-         pgsm -iment canam_gem_forcings.fst -ozsrt ${input_file} -i <<EOF
+
+   thisyear=${start_year}
+   padded_year=$(printf "%04d" ${thisyear})
+   cmcdate0=$(r.date ${padded_year}0101)
+   mn=${start_month}
+   for mm in $(seq 1 ${total_months}) ; do
+      #NOTE: The following is (at the moment) based on the assumption that the model run starts
+      #      at day 1 of the month
+      # Read the mid-month value of the start_month at the begining of the run
+      if (( mm == 1 )); then
+         modeldatetime=$(printf "%04d%02d%02d00" ${start_year} $job_start_month $job_start_day)
+      else
+        if (( mn > 12 )); then
+           thisyear=$(( thisyear + 1 ))
+           padded_year=$(printf "%04d" ${thisyear})
+           cmcdate0=$(r.date ${padded_year}0101)
+           mn=1
+        fi
+        modeldatetime=$(r.date =${cmcdate0} +${mid_month_days[$mn]}D)
+      fi
+      if (( refmnt == 0 )) ; then
+         refdatetime=$(echo ${drefyear}${monthdates[$mn]})
+      else
+         refdatetime=$(echo ${drefyear}${monthdates[$refmnt]})
+      fi
+      incmcdate=$(r.date ${refdatetime})
+      rm -f dir_transients
+      for fld in $(echo ${transient_fields} | xargs -n 5 -d , | tr ' ' ','); do
+         select_fld=$(echo $fld | sed "s|,|','|g")
+         echo " desire(-1,['$(echo $fld | sed "s|,|','|g")'],-1,${incmcdate},-1,-1,-1)" >>dir_transients
+      done
+
+      oucmcdate=$(r.date ${modeldatetime})
+      cat << EOF >> ./dir_transients
+ zap(-1,-1,-1,${oucmcdate},-1,-1,-1)
+ stdcopi(-1)
+ end
+EOF
+      # Write out the fields
+      ### Special treatment for CO2 zero CO2 emission
+      ### Assume zero CO2 emission if co2_inputs is not present
+      if [[ "${transients}" == "co2_emis" ]] && [[ ! -f co2_inputs ]] ; then
+         pgsm -iment canam_gem_forcings.fst -ozsrt co2_inputs -i <<EOF
   SORTIE(STD, 4000, R)
   LIREE('SAIP', ' ', ${oucmcdate}, -1, -1, -1, ' ')
   PFOIS(0.0, 0.0, 1.0)
   ECRITS('ECOL', -32, -1, -1, -1, -1, -1, -1, -1, non)
 EOF
-      done
-      editfst -s ${input_file} -d canam_gem_forcings.fst -i 0
-      rm -f ${input_file}
+         editfst -s co2_inputs -d canam_gem_forcings.fst -m errors -i 0
+         rm -f co2_inputs
+      else
 
-      if [ -e tmp_emis_anal ] ; then
-         oucmcdate=$(r.date ${modeldatetime0})
-         pgsm -iment tmp_emis_anal -ozsrt ${input_file} -i <<EOF
- SORTIE(STD, 4000, R)
- LIREE('SAIP', ' ', ${oucmcdate}, -1, -1, -1, ' ')
- PFOIS(0.0, 0.0, 1.0)
- ECRITS('ECOL', -32, -1, -1, -1, -1, -1, -1, -1, non)
-EOF
-         editfst -s ${input_file} -d tmp_emis_anal -i 0
-         rm -f ${input_file}
+         editfst -s ${input_file} -d canam_gem_forcings.fst -m errors -i ./dir_transients
       fi
 
-      continue
-   
-   fi
-
-   modeldatetime=()
-   refdatetime=()
-   refyear_prev=$(( refyear - 1 ))
-   drefyear_prev=$(printf "%04d" ${refyear_prev})
-   dmodelyear=$(printf "%04d" ${modelyear})
-   if [[ "${transients}" == "gt_sic_sicn" ]] ; then
-      refdatetime0=$(echo ${drefyear_prev}${monthdates[0]})
-   else
-      refdatetime0=$(echo ${drefyear}${monthdates[0]})
-   fi
-   modeldatetime0=$(printf "%04d%02d%02d00" ${dmodelyear} $job_start_month $job_start_day)
-   refdatetime+=( ${refdatetime0} )
-   modeldatetime+=( ${modeldatetime0} )
-   if [ ${refmnt} == 0 ] ; then
-      for mm in {1..12} ; do
-         refdatetime+=( $(echo ${drefyear}${monthdates[$mm]}) )
-         modeldatetime+=( $(echo ${dmodelyear}${monthdates[$mm]}) )
-      done
-      modelyear_next=$(( modelyear + 1 ))
-      refyear_next=$(( refyear + 1 ))
-      drefyear_next=$(printf "%04d" ${refyear_next})
-      dmodelyear_next=$(printf "%04d" ${modelyear_next})
-      refdatetime+=( $(echo ${drefyear_next}${monthdates[13]}) )
-      modeldatetime+=( $(echo ${dmodelyear_next}${monthdates[13]}) )
-   else
-      refdatetime+=( $(echo ${drefyear}${monthdates[$refmnt]}) )
-      modeldatetime+=( $(printf "%04d%02d%02d00" ${dmodelyear} $job_start_month $job_start_day) )
-   fi
-
-   for dt in ${!refdatetime[@]} ; do
-      incmcdate=$(r.date ${refdatetime[$dt]})
-      rm -f dir_transients
-      for fld in $(echo ${transient_fields} | xargs -n 5 -d , | tr ' ' ','); do
-         select_fld=$(echo $fld | sed "s|,|','|g")
-         echo " desire(-1,['$(echo $fld | sed "s|,|','|g")'],-1,${incmcdate},-1,-1,-1)" >>dir_transients
-      done
-
-      if [ ${refyear_is_modelyear} == 0 ] ; then
-         oucmcdate=$(r.date ${modeldatetime[$dt]})
-         cat << EOF >> ./dir_transients
- zap(-1,-1,-1,${oucmcdate},-1,-1,-1)
- stdcopi(-1)
- end
-EOF
-      fi
-
-      editfst -s ${input_file} -d canam_gem_forcings.fst -i ./dir_transients
-
+      mn=$(( mn + 1 ))
    done
-
-   # Prepare initial emissions forcing fields
-   if [ "${transients}" == "gt_sic_sicn" ] ; then
-      continue
-   fi
-
-   if [ "${phys_from_rest}" == ".true." ] ; then
-      # doing a PHYSICS cold start - need to add more fields to the input "analysis file"
-      incmcdate=$(r.date ${refdatetime0})
-      oucmcdate=$(r.date ${modeldatetime0})
-      rm -f dir_transients
-      for fld in $(echo ${transient_fields} | xargs -n 5 -d , | tr ' ' ','); do
-         select_fld=$(echo $fld | sed "s|,|','|g")
-         echo " desire(-1,['$(echo $fld | sed "s|,|','|g")'],-1,${incmcdate},-1,-1,-1)" >>dir_transients
-      done
-      cat << EOF >> ./dir_transients
- zap(-1,-1,-1,${oucmcdate},-1,-1,-1)
- stdcopi(-1)
-EOF
-      editfst -s ${input_file} -d tmp_emis_anal -i ./dir_transients
-   fi
 
 done #transients_loop
 rm -f ./dir_transients
 
-#For RCM, simply add all the GT,SIC,SICN from the input file, assuming the right datetime stamps.
-if [[ "${model_config}" == "RCM" ]] ; then
-    editfst -s amip_bc_inputs -d canam_gem_forcings.fst -i << EOF
- desire(-1,['GT','SIC','SICN'])
- end
-EOF
-fi
-
-# Grab grid information from latest used transient file (?? - get deji's review)
-editfst -s ${input_file} -d canam_gem_forcings.fst -i << EOF
+# Add grid information from latest used transient file
+editfst -s ${input_file} -d canam_gem_forcings.fst -m errors -i << EOF
  desire(-1,['^^','>>','^>'])
  end
 EOF
-
-# Finally merge the file containing the transients forcings with the AMIP forcing data
-# if [[ "$model_config" = "AMIP" ]] || [[ "$model_config" == "RCM" ]] ; then
-if [[ "$cpl_bc_to_gem" = .false. ]] ; then
-   editfst -s amip_bc_inputs -d canam_gem_forcings.fst -i << EOF
- desire(-1,['^^','>>','^>'])
- end
-EOF
-fi
-
-if [ -e tmp_emis_anal ] ; then
-   # only triggered for physics cold starts
-   editfst -s ${input_file} -d analysis.fst -i << EOF
- desire(-1,['^^','>>','^>'])
- end
-EOF
-
-   editfst -s gemdyn_init_file -d analysis.fst -i << EOF2
- desire(-1,['!!'])
- end
-EOF2
-fi
 
 # Store the resulting file in the input directory
 rm -f $phys_forcing_dir/canam_gem_forcings.fst
 mv canam_gem_forcings.fst $phys_forcing_dir/canam_gem_forcings.fst
+
+# Add AMIP boundary condition fields (SST,SIC, and SICN)
+if [[ "${model_config}" != "ESM" && "$cpl_bc_to_gem" = .false. ]] ; then
+
+   input_file=amip_bc_inputs
+
+   #Relabel "GT" to "SST" in the original AMIP boundary condition input file
+   editfst -s ${input_file} -d canamg_sst_sic_sicn0.fst -m errors -i << EOF
+ desire(-1,['GT'])
+ zap(-1,'SST',-1,-1,-1,-1,-1)
+ stdcopi(-1)
+ desire(-1,['SIC','SICN','^^','>>','^>'])
+ stdcopi(-1)
+ end
+EOF
+
+   thisyear=${start_year}
+   padded_year=$(printf "%04d" ${thisyear})
+   cmcdate0=$(r.date ${padded_year}0101)
+   mn=$(( job_start_month - 1 ))
+   for mm in $(seq 0 ${total_months}) ; do
+      # Reset the month count if we cross the year boundary
+      if (( mn > 12 )); then
+         thisyear=$(( thisyear + 1 ))
+         padded_year=$(printf "%04d" ${thisyear})
+         cmcdate0=$(r.date ${padded_year}0101)
+         mn=1
+      fi
+      drefyear=${thisyear}   # NOTE: This should be defined somewhere for repeated annual cycle runs
+      mmddhh=$(printf "%02d01120000" $mn)
+      if (( mn == 0 )); then
+         mmddhh="1201120000"
+         drefyear=$(( drefyear - 1 ))
+      fi
+      drefyear=$(printf "%04d" ${drefyear})
+      mn1=$(( mn + 1 ))
+      modeldatetime=$(r.date =${cmcdate0} +${mid_month_days[$mn1]}D)
+      refdatetime=$(echo ${drefyear}${mmddhh})
+      incmcdate=$(r.date ${refdatetime})
+      rm -f dir_sst
+      for fld in $(echo ${amip_bc_fields} | tr ' ' ','); do
+         select_fld=$(echo $fld | sed "s|,|','|g")
+         echo " desire(-1,['$(echo $fld | sed "s|,|','|g")'],-1,${incmcdate},-1,-1,-1)" >>dir_sst
+      done
+
+      oucmcdate=$(r.date ${modeldatetime})
+      cat << EOF >> ./dir_sst
+ zap(-1,-1,-1,${oucmcdate},-1,-1,-1)
+ stdcopi(-1)
+ end
+EOF
+      editfst -s canamg_sst_sic_sicn0.fst -d analysis.fst -m errors -i ./dir_sst
+
+      mn=$(( mn + 1 ))
+   done
+   editfst -s canamg_sst_sic_sicn0.fst -d analysis.fst -m errors -i << EOF
+ desire(-1,['^^','>>','^>'])
+ end
+EOF
+
+   rm -f canamg_sst_sic_sicn0.fst ./dir_sst
+fi

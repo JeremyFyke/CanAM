@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 
- subroutine prep_phystep(F_stepcount, F_dt, inputobj, nbvar_input)
+ subroutine prep_phystep(F_stepcount, F_dt, inputobj, nbvar_input, imonth)
    use phy_options,       only: jdateo, cplocn_l, phy_fst_restart_l
    use msizes,            only: lndcvrmod
    use ctem_time,         only: c_clim_time, month, lndcvryr2
@@ -27,6 +27,7 @@
    real,    intent(in) :: F_dt            !< Time step length (secs)
    type(inputio_t), intent(inout) :: inputobj
    integer(kind=4), intent(inout) :: nbvar_input
+   integer(kind=4), intent(out)   :: imonth
 
    integer(kind=8) :: jdatev
    character(len=15) :: datetime_s  ! Current date.time (YYYYMMDD.HHMMSS)
@@ -63,6 +64,7 @@
    datetime_s = adjustl(jdate_to_print(jdatev))
    read(datetime_s(1:4), '(I4)') iyear
    read(datetime_s(5:6), '(I2)') month
+   imonth = month
 
    do ii = 1, 13
       if (iday >= mid_month_days(ii) .and. iday < mid_month_days(ii + 1)) &
@@ -116,8 +118,8 @@
       if (.not. cplocn_l) then
          incfg_S = '(prep_phystep) Adding SST, sea ice mass/concentration to the input list'
          if (mynode == 0) write(*, *) trim(incfg_S)
-         incfg_S = 'freq=hour,0,24; search=MINPUT; hinterp=linear; tinterp=linear;'
-         istat = min(inputio_add(inputobj%cfg, 'in=GT  ; ' // trim(incfg_S)), istat)
+         incfg_S = 'freq=hour,0,24; search=ANAL; hinterp=linear; tinterp=linear;'
+         istat = min(inputio_add(inputobj%cfg, 'in=SST ; ' // trim(incfg_S)), istat)
          istat = min(inputio_add(inputobj%cfg, 'in=SIC ; ' // trim(incfg_S)), istat)
          istat = min(inputio_add(inputobj%cfg, 'in=SICN; ' // trim(incfg_S)), istat)
       end if
@@ -127,29 +129,32 @@
       if (mynode == 0) write(*, *) trim(incfg_S)
       incfg_S = 'search=MINPUT; hinterp=near; levels= 1,9;'
       if (options%agcm_classic) then
-         write(freq_S, '("freq=",i0,"; ")') F_stepcount
-         if (lndcvrmod == 12345) then
-            istat = min(inputio_add(inputobj%cfg, 'in=FRAC; ' // trim(freq_S) // &
-                                    & trim(incfg_S) // ' tinterp=any;'), istat)
-         end if
+         ! Always read these at the start of run for CLASSIC
+         freq_S = 'freq=0;'   ! We need a way to also read this at the turn of a year within a run
+         istat = min(inputio_add(inputobj%cfg, 'in=FCNN; ' // trim(freq_S) // &
+                                 & trim(incfg_S) // ' tinterp=any;'), istat)
+         freq_S = 'freq=0;'   ! We need a way to also read this at the turn of a year within a run
+         istat = min(inputio_add(inputobj%cfg, 'in=FCNP; ' // trim(freq_S) // &
+                                 & trim(incfg_S) // ' tinterp=any;'), istat)
       else
          if (lndcvrmod == 12345) then
             freq_S = 'freq=hour,0,24; '
              istat = min(inputio_add(inputobj%cfg, 'in=FRAC; ' // trim(freq_S) // &
                                    & trim(incfg_S) // ' tinterp=next;'), istat)
          end if
-      end if
-      if (options%phys_init_mode .and. kount == 0) then
-         freq_S = 'freq=0;'
-         istat = min(inputio_add(inputobj%cfg, 'in=FCNP; ' // trim(freq_S) // &
-                                 & trim(incfg_S) // ' tinterp=any;'), istat)
+         if (options%phys_init_mode .and. kount == 0) then
+            freq_S = 'freq=0;'
+            istat = min(inputio_add(inputobj%cfg, 'in=FCNP; ' // trim(freq_S) // &
+                                    & trim(incfg_S) // ' tinterp=any;'), istat)
+         end if
       end if
 
       ! Add population density (and Fertilizer/ N-deposition, if N-cycle enabled) data
       ! to the physics input list
       if (options%agcm_classic) then
          incfg_S = 'search=MINPUT; hinterp=near; tinterp=any;'
-         write(freq_S, '("freq=",i0,"; ")') F_stepcount
+         !write(freq_S, '("freq=",i0,"; ")') F_stepcount
+         freq_S = 'freq=0;'   ! We need a way to also read this at the turn of a year within a run
          istat = min(inputio_add(inputobj%cfg, 'in=POPD; ' // trim(freq_S) // &
                                  & trim(incfg_S)), istat)
          if (c_switch%Ncycle_on) then

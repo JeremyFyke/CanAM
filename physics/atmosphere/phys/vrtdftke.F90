@@ -15,8 +15,8 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
                     gtagg,  qgagg, cdmagg, qfsagg, hfsagg, &
                     farerot, pressg, zspd, flnd, tsgb, tf, &
                     sgj,   sgbj, shtxkj,  shxkj,   shtj,   &
-                    shj,   dsgj,   dshj,   cvsg,           &
-                    ztmst, delt, ilg, il1, il2, ntile, ilev, ntrac, &
+                    shj,   dsgj,   dshj,   cvsg_in,        &
+                    ztmst, delt, ilg, il1, il2, ntile, ilev, klev, ntrac, &
                     itkep, xtrals_l, canam_mach_l)
   !
   !     * calculate the tendencies of u,v,lwse,qt,x due to vertical diffusion.
@@ -84,6 +84,7 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
   integer, intent(in)   :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in)   :: ntile   !< Number of surface tiles in an atmospheric column \f$[unitless]\f$
   integer, intent(in)   :: ilev   !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in)   :: klev   !< Number of vertical levels in the Physics driver \f$[unitless]\f$
   integer, intent(in)   :: ntrac   !< Total number of tracers in atmospheric model \f$[unitless]\f$
   integer, intent(in)   :: itkep  !< Switch for diagnostic TKE=0, or prognostic TKE=1 \f$[unitless]\f$
   logical, intent(in)   :: xtrals_l    !< Switch to save extra cloud microphysic diagnostics \f$[unitless]\f$
@@ -109,15 +110,15 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
   real, intent(out)  , dimension(ilg,ilev) :: cndrol !< Variable description\f$[units]\f$
   real, intent(out)  , dimension(ilg,ilev) :: deprol !< Variable description\f$[units]\f$
   real, intent(out)  , dimension(ilg,ilev) :: wsub !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: rkmrol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: rkhrol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: rkqrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,klev) :: rkmrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,klev) :: rkhrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,klev) :: rkqrol !< Variable description\f$[units]\f$
 
   ! tkeprog
-  real, intent(out),   dimension(ilg,ilev)   :: xlmtke !<
-  real, intent(out),   dimension(ilg,ilev)   :: svar !<
+  real, intent(out),   dimension(ilg,klev)   :: xlmtke !<
+  real, intent(out),   dimension(ilg,klev)   :: svar !<
   real, intent(inout), dimension(ilg,ilev,ntile) :: tkeitm  !<
-  real, intent(inout), dimension(ilg,ilev,ntile) :: xlmrot !<
+  real, intent(inout), dimension(ilg,klev,ntile) :: xlmrot !<
   !
   !     * input fields.
   !
@@ -147,7 +148,7 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
   real, intent(in), dimension(ilg,ilev) :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev) :: dsgj   !< Thickness of momentum layers in eta coordinates \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
-  real, intent(inout), dimension(ilg,ilev) :: cvsg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,klev) :: cvsg_in !< Variable description\f$[units]\f$
   !
   !     * internal work arrays.
   !
@@ -192,6 +193,7 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
   real  ,  dimension(ilg,ilev)  :: xlwrol !<
   real  ,  dimension(ilg,ilev)  :: xicrol !<
   real  ,  dimension(ilg,ilev)  :: wsubx !<
+  real  ,  dimension(ilg,ilev)  :: cvsg !<
 
   real  ,  dimension(ilg)   :: gt !<
   real  ,  dimension(ilg)   :: qg !<
@@ -252,7 +254,6 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
   real  ,  dimension(ilg)       :: moleninv !<
   real  ,  dimension(ilg)       :: ustar
   real  ,  dimension(ilg)       :: tkesf_he !<
-  real  ,  dimension(ilg)       :: tausf_he !<
   real  ,  dimension(ilg)       :: an2cld_he !<
   real  ,  dimension(ilg)       :: slscalfac !<
   real  ,  dimension(ilg)       :: afascalfac !<
@@ -375,7 +376,6 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
   real      :: bb !<
   real      :: bb1 !<
   real      :: bb2 !<
-  real      :: bcndfac !<
   real      :: betafac !<
   real      :: cc !<
   real      :: denom !<
@@ -414,7 +414,6 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
   real      :: velref !<
   real      :: vellsq !<
   real      :: velusq !<
-  real      :: wstar !<
   real      :: x1 !<
   real      :: x2 !<
   real      :: x3 !<
@@ -456,7 +455,6 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
   real      :: alfc1 !<
   real      :: bnf !<
   real      :: disc !<
-  real      :: dpbl !<
   real      :: drssdt !<
   real      :: omega1 !<
   real      :: omest !<
@@ -500,8 +498,9 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
   !
   do l=1,ilev
     do il=il1,il2
-      xlmtke (il,l)=0.
-      svar(il,l)=0.
+      xlmtke (il,l) = 0.
+      svar(il,l) = 0.
+      cvsg(il,l) = cvsg_in(il, l)
     end do
   end do
   !
@@ -715,7 +714,6 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
       moleninv(il)=0.
       ustar(il)=0.
       tkesf_he(il)=0.
-      tausf_he(il)=0.
       an2cld_he(il)=0.
       slscalfac(il)=0.
       afascalfac(il)=0.
@@ -786,10 +784,15 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
         ! ch_he and cq_he (bp2009, p3427)
         tx=(hmn(i,l)-grav*z(i,l))/cpm(i,l)
         est=(1.-chi(i,l))*esw(tx)+chi(i,l)*esi(tx)
-        drssdt=eps1*p(i,l) &
-           *((1.-chi(i,l))*esw(tx)*(rw3-rw2/tx) &
-           +chi(i,l) *esi(tx)*(ri3-ri2/tx)) &
-           /(tx*(p(i,l)-eps2*est)**2)
+        aa1 = p(i,l) - (eps2 * est)
+        if (aa1 /= 0) then
+          drssdt=eps1*p(i,l) &
+             *((1.-chi(i,l))*esw(tx)*(rw3-rw2/tx) &
+             +chi(i,l) *esi(tx)*(ri3-ri2/tx)) &
+             /(tx*(p(i,l)-eps2*est)**2)
+        else
+          drssdt = 0.0
+        end if
         gamma_he=(rrl(i,l)/cpm(i,l))*drssdt
         a1=cpm(i,l)*th(i,l)/rrl(i,l)
         cbeta=(1.+gamma_he*a1*(1+tvfa))/(1.+gamma_he)
@@ -823,33 +826,18 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
       tvpot=tpot*(1.+tvfa*q(i,ilev))/(1.-q(i,ilev))
       aa = cdm(i)*(vmodl(i)**2)
       ustar(i)=vmodl(i)*sqrt(cdm(i))
-      moleninv(i)= -vkc*grav*vptflx_he(i)/(tvpot*(aa**1.5))
+      if ((tvpot * aa) > 0.0) then
+         moleninv(i)= -vkc*grav*vptflx_he(i)/(tvpot*(aa**1.5))
+      else
+         moleninv(i) = 0.0
+      end if
       !
       !  surface scaling and matching
       !
-      if (moleninv(i)>=0.) then
-        slscalfac(i)=1.
-        afascalfac(i)=1.  ! 09182017 exp3
-        !            afascalfac(i)=0.5 ! 09142017
-        tkesf_he(i)=c0_he*ustar(i)**2
-        velref=sqrt(c0_he*ustar(i)**2)
-        tausf_he(i)=zf(i,l_ent(i))/velref
-      else
-        dpbl=zf(i,l_ent(i))
-        aa = grav*vptflx_he(i)/(tvpot/dpbl)
-        wstar=max(aa,zero)**(1./3.)
-        bcndfac=(1.+0.2*(wstar**2)/(3.75*ustar(i)**2))
-        !            slscalfac(i)=1./(bcndfac**1.5)
-        slscalfac(i)=1. ! 1010ref2
-        !
-        !            denom=sqrt(c0_he*ustar(i)**2+0.2*wstar**2)
-        denom=sqrt(c0_he*ustar(i)**2) ! 1109ref1
-        velref=max(ustar(i)+0.6*wstar, 1.e-3)
-        afascalfac(i)=1.0 ! 09182017 exp3
-        !            afascalfac(i)=0.5 ! 09142017
-        tkesf_he(i)=denom**2
-        tausf_he(i)=dpbl/denom
-      end if
+      slscalfac(i)=1.
+      afascalfac(i)=1.  ! 09182017 exp3
+      !            afascalfac(i)=0.5 ! 09142017
+      tkesf_he(i)=c0_he*ustar(i)**2
       do l=1,ilev
         zol_he(i,l) = zf(i,l)*moleninv(i)
         if (moleninv(i)>=0.) then
@@ -1101,7 +1089,6 @@ subroutine vrtdftke(tio,     qio,     uio,    vio,    xio, utg, vtg,  &
       !
       do l=ilev,2,-1
         alu=vkc*zf(i,l)
-        dpbl=zf(i,l_ent(i))
         ! tkev1: merge with b &h sfcl formulation instead
         !            xinglsl(i,l)=alu/(gsl_he(i,l)*fim_he(i,l))
         aa=1.0

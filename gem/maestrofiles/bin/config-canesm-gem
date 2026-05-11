@@ -46,11 +46,11 @@ function setup_gem_configs(){
 
     ### make sure machine names are correctly defined
     FRONTEND=${TRUE_HOST}
-    [[ $TRUE_HOST == underhill ]] && FRONTEND=ppp5
-    [[ $TRUE_HOST == robert   ]] && FRONTEND=ppp6
+    [[ $TRUE_HOST == moira ]] && FRONTEND=ppp7
+    [[ $TRUE_HOST == conrad   ]] && FRONTEND=ppp8
     BACKEND=${TRUE_HOST}
-    [[ $TRUE_HOST == *ppp5 ]] && BACKEND=underhill
-    [[ $TRUE_HOST == *ppp6 ]] && BACKEND=robert
+    [[ $TRUE_HOST == *ppp7 ]] && BACKEND=moira
+    [[ $TRUE_HOST == *ppp8 ]] && BACKEND=conrad
 
     cp -pr ${CANESM_SRC_ROOT}/CanAM/gem/maestrofiles/config ${WRK_DIR}/config
     cp ${config_src_dir}/canesm.cfg          ${WRK_DIR}/config
@@ -76,10 +76,11 @@ function setup_gem_configs(){
     fi
 
     ln -s ${WRK_DIR}/config ${suite_dir}/${CANESM_RUNID}/config
-    ln -s ${WRK_DIR}/executables ${suite_dir}/${CANESM_RUNID}/executables
+    ln -s ${WRK_DIR}/bin ${suite_dir}/${CANESM_RUNID}/executables
 
     # store necessary vars in experiment.cfg file
     echo "CANESM_SRC_ROOT=${CANESM_SRC_ROOT}" >> ${WRK_DIR}/sequencer/experiment.cfg
+    echo "CANESM_runid=${CANESM_RUNID}" >> ${WRK_DIR}/sequencer/experiment.cfg
 
 }
 
@@ -122,8 +123,10 @@ function parse_arguments(){
 #*********************************************#
 #           MAIN PROGRAM
 #*********************************************#
-[[ -z "${runid_env}" ]] && { echo "runid_env must bet set. Source env_setup_file"; exit 1; }
-[[ -z "${CCRNSRC}" ]]   && { echo "CCRNSRC must bet set. Source env_setup_file"; exit 1; }
+#[[ -z "${runid_env}" ]] && { echo "runid_env must bet set. Source env_setup_file"; exit 1; }
+#[[ -z "${CCRNSRC}" ]]   && { echo "CCRNSRC must bet set. Source env_setup_file"; exit 1; }
+[[ -z "${CANESM_RUNID}" ]] && { echo "CANESM_RUNID must bet set. Source env_setup_file"; exit 1; }
+[[ -z "${CANESM_SOURCE_DIR}" ]]   && { echo "CANESM_SOURCE_DIR must bet set. Source env_setup_file"; exit 1; }
 
 call_dir=$(pwd)
 
@@ -132,17 +135,19 @@ call_dir=$(pwd)
 #~~~~~~~~~~~~~~~~~
 parse_arguments $@
 
-CANESM_SRC_ROOT=${CCRNSRC}/CanESM
-CANESM_RUNID=${runid_env}
+#CANESM_SRC_ROOT=${CCRNSRC}/CanESM
+#CANESM_RUNID=${runid_env}
+CANESM_SRC_ROOT=${CANESM_SOURCE_DIR}
 
 # create config directory
 if [ -d ${WRK_DIR}/sequencer/stats ] ; then
-  rm -rf ${WRK_DIR}/sequencer $CCRNSRC/tmp_sequencing_files
-  mkdir -p ${WRK_DIR}/sequencer
+  rm -rf ${WRK_DIR}/sequencer ${WRK_DIR}/tmp_sequencing_files
 fi
+mkdir -p ${WRK_DIR}/sequencer
+
 
 # create executables directory
-mkdir -p ${WRK_DIR}/executables
+mkdir -p ${WRK_DIR}/bin
 
 #~~~~~~~~~~~~~~~~~
 # Setup the maestro suite

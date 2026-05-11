@@ -144,38 +144,6 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
   ! Point the Physics arrays to the appropriate locations on the permanent bus
   call phys_arrays_constructor(phys_arrays, fbus, vbus)
 
-  ! Special treatments are needed for multi-level 3D Physics arrays like sfrcrol and xlmrot,
-  ! because the Physics bus stores 3D array on contiguous (1:ni,1:nk) dimensions,
-  ! whereas the CanAM Physics 3D array arrays are only defined on (1:ni,1:ilev) dimensions,
-  ! where ilev==nk-1.
-  ! Special treatment for the Ratio of in-cloud over clear-sky tracer mixing ratios
-  indx = n_sfrcrol
-  allocate(phys_arrays%sfrcrol(ni, nk-1, ntrac))
-  do nn = 1, ntrac
-     do k = 1, nk-1
-        do i = 1, ni
-           phys_arrays%sfrcrol(i, k, nn) = fbus(indx)
-           indx = indx + 1
-        end do
-     end do
-     indx = indx + ni ! Account for the bus indices on the extra level included in the bus
-  end do
-
-  ! Setup the TKE's tiled mixing length array
-  if (phys_options%use_tke) then
-     indx = n_xlmrot
-     allocate(phys_arrays%xlmrot(ni, nk-1, im))
-     do nn = 1, im
-        do k = 1, nk-1
-           do i = 1, ni
-              phys_arrays%xlmrot(i, k, nn) = fbus(indx)
-              indx = indx + 1
-           end do
-        end do
-        indx = indx + ni ! Account for the bus indices on the extra level included in the bus
-     end do
-  end if
-
   if (.not. debug_mem_l) vbus = 0.0
 
   call phystepinit(phys_arrays, ni, trnch)
@@ -440,32 +408,6 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
         end do
      end do
   end do
-
-  indx = n_sfrcrol
-  do nn = 1, ntrac
-     do k = 1, nk-1
-        do i = 1, ni
-           fbus(indx) = phys_arrays%sfrcrol(i, k, nn)
-           indx = indx + 1
-        end do
-     end do
-     indx = indx + ni
-  end do
-  deallocate(phys_arrays%sfrcrol)
-
-  if (phys_options%use_tke) then
-     indx = n_xlmrot
-     do nn = 1, im
-        do k = 1, nk-1
-           do i = 1, ni
-              fbus(indx) = phys_arrays%xlmrot(i, k, nn)
-              indx = indx + 1
-           end do
-        end do
-        indx = indx + ni
-     end do
-     deallocate(phys_arrays%xlmrot)
-  end if
 
   ! * Produce total bwg from the various components.
   if (.not. cplocn_l) then

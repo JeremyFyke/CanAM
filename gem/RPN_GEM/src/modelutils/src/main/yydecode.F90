@@ -138,13 +138,9 @@ subroutine yydecode()
            g2, g3, g4, swa, lng, dlf, ubc, ex1, ex2, ex3)
 
       nhours = det * ipas / 3600.d0
-      if (dte  >  0) then
-         nhours_8 = nhours
-         call incdatr(datev, dte, nhours_8)
-         key= FSTINF(iun1, NI1, NJ1, NK1, datev, lab_S, p1, p2, p3, typ_S, var_S)
-      else
-         key= FSTINF(iun1, NI1, NJ1, NK1,    -1, lab_S, -1, -1, -1, typ_S, var_S)
-      endif
+      nhours_8 = nhours
+      call incdatr(datev, dte, nhours_8)
+      key= FSTINF(iun1, NI1, NJ1, NK1, datev, lab_S, p1, p2, p3, typ_S, var_S)
 
       if (trim(var_S) == '^>') cycle
       if ((trim(var_S) == '^^') .or. (trim(var_S) == '>>') &

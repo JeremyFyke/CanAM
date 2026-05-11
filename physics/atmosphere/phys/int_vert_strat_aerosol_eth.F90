@@ -41,7 +41,7 @@ subroutine int_vert_strat_aerosol_eth(sw_ext_sa_gcm, & ! output
   !     * grid (pressures) onto the current gcm vertical levels and
   !     * generate some diagnostic output.
   !
-  !     method:
+  !     method (CMIP6):
   !
   !     interpolate data from input vertical grid onto gcm vertical grid.
   !     the stratospheric aerosol dataset extends rather low down into the atmosphere,
@@ -53,6 +53,13 @@ subroutine int_vert_strat_aerosol_eth(sw_ext_sa_gcm, & ! output
   !
   !     note that the gcm pressure goes from top to bottom while ethz pressures
   !     go from bottom to top.
+
+  !
+  !     method (CMIP7):
+  !
+  !     similar to CMIP6 but the recommendation is to use the dataset without checking
+  !     against the local tropopause since the data provided has already been masked
+  !     out below the tropopause.                                      
 
   implicit none
 
@@ -82,7 +89,7 @@ subroutine int_vert_strat_aerosol_eth(sw_ext_sa_gcm, & ! output
   real, intent(in) , dimension(ilg,nlev_sa) :: w110_ext_sa_in !< (1/km)\f$[units]\f$
   real, intent(in) , dimension(ilg,nlev_sa) :: pres_sa_in !< (Pa)\f$[units]\f$
   real, intent(in) , dimension(ilg) :: trop_pres !< (hPa)\f$[units]\f$
-  real, intent(in) , dimension(ilg,nlev_gcm) :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
+  real, intent(in) , dimension(ilg,nlay_gcm+1) :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
   real, intent(in) , dimension(ilg,nlay_gcm) :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
   real, intent(in) , dimension(ilg) :: pres_sfc !< (hPa)\f$[units]\f$
   real, intent(in) , dimension(ilg,nlay_gcm) :: dz   !< Layer thickness for thermodynamic layers \f$[m]\f$
@@ -94,8 +101,8 @@ subroutine int_vert_strat_aerosol_eth(sw_ext_sa_gcm, & ! output
   real, intent(out) , dimension(ilg,nlay_gcm,nbl) :: lw_abs_sa_gcm !< (1/km)\f$[units]\f$
   real, intent(out) , dimension(ilg) :: w055_vtau_sa_gcm !< (unitless)\f$[units]\f$
   real, intent(out) , dimension(ilg) :: w110_vtau_sa_gcm !< (unitless)\f$[units]\f$
-  real, intent(out) , dimension(ilg,nlay_gcm) :: w055_ext_sa_gcm !< (unitless)\f$[units]\f$
-  real, intent(out) , dimension(ilg,nlay_gcm) :: w110_ext_sa_gcm !< (unitless)\f$[units]\f$
+  real, intent(out) , dimension(ilg,nlev_gcm) :: w055_ext_sa_gcm !< (unitless)\f$[units]\f$
+  real, intent(out) , dimension(ilg,nlev_gcm) :: w110_ext_sa_gcm !< (unitless)\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -262,7 +269,6 @@ subroutine int_vert_strat_aerosol_eth(sw_ext_sa_gcm, & ! output
       end if ! trop
     end do ! il
   end do ! ilay_gcm
-
 
   return
 

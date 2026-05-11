@@ -18,7 +18,7 @@
   use agcm_types_mod, only : phys_arrays_type
   use agcm_types_mod, only : phys_options
   use agcm_types_mod, only : phys_diag
-  use psizes_19,      only : ilg, ilev, ntrac, lev1, im
+  use psizes_19,      only : ilg, ilev, klev, ntrac, lev1, im
 
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
@@ -166,13 +166,14 @@
               clrfr, zfrain, pa%cvarrow, pa%cvmcrow, pa%cvsgrow,   &
               qc, rhc, clrfs, zfsubl, qcwvar,                      &
               xlmrox, pa%almcrow, pa%almxrow,                      &
-              dtadv, ntrac, ilg, il1, il2, ilev, lev,              &
+              dtadv, ntrac, ilg, il1, il2, ilev, klev, lev,        &
               rmixrol, smixrol, rrefrol, srefrol,                  &
               aggrox, autrox, cndrox, deprox,                      &
               evprox, frhrox, frkrox, frsrox,                      &
               mltirox, mltsrox, raclrox, rainrox,                  &
               sacirox, saclrox, snowrox, subrox, sedirox, qtn, hmn,&
-              phys_options%use_tke, phys_options%pla, phys_diag%switch_cosp_diag)
+              phys_options%use_tke, phys_options%pla,              &
+              phys_diag%switch_cosp_diag,phys_options%switch_2nd_indir)
 
   if (phys_diag%canam_mach .or. phys_diag%xtrals) then
      do jk=1,ilev

@@ -49,7 +49,7 @@ fi
 end_hr=$(( runlength + iperiod_lake_cor ))
 while [[ ${current_hr} -le ${end_hr} ]] ; do
 
-  lkn_ref_datetime=${lake_ref_year}$(echo ${current_datetime} | cut -c5-16)
+  lkn_ref_datetime=$(printf "%04d" ${lake_ref_year})$(echo ${current_datetime} | cut -c5-16)
   cmcdate=$(r.date ${current_datetime})
   lkn_ref_cmcdate=$(r.date ${lkn_ref_datetime})
 
@@ -59,7 +59,7 @@ while [[ ${current_hr} -le ${end_hr} ]] ; do
  stdcopi(-1)
 EOF
 
-  editfst -s relax_lake_input -d lkn_data_file -i ./dir_lkn
+  editfst -s relax_lake_input -d lkn_data_file -m errors -i ./dir_lkn
 
   current_datetime=$(r.date -V ${current_datetime} +${iperiod_lake_cor}H)
   current_hr=$(( current_hr + iperiod_lake_cor ))
@@ -69,7 +69,7 @@ done
 # Now add the lake mask and coord info from the reference lake data
 editfst -s relax_lake_input -d lkn_data_file -i ./dir_coord
 if (( relax_lake == 1 )); then
-  editfst -s relax_lake_input -d lkn_data_file -i << EOF
+  editfst -s relax_lake_input -d lkn_data_file -m errors -i << EOF
  desire(-1,"AMSK",-1,-1,-1,-1,-1)
  end
 EOF

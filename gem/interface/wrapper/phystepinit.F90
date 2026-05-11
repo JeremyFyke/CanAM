@@ -58,6 +58,11 @@ subroutine phystepinit(phys_arrays, ni, trnch)
 #include <rmnlib_basics.hf>
   include "phyinput.inc"
 
+  ! Evaluate the combined grid fraction for land and lake fractions
+  do i = 1, ni
+     flno(i) = phys_arrays%flndrow(i) + phys_arrays%flkrrow(i) + phys_arrays%flkurow(i)
+  end do
+
   if (kount /= 0) then
      if (cplocn_l) then
      ! Load the Snow water over sea ice  received from the coupler
@@ -80,10 +85,9 @@ subroutine phystepinit(phys_arrays, ni, trnch)
 
      ! Load the SST received from the coupler
         wrk_array_1d = read_phybus_1d('CPL_SST', 'P', ni, trnch)
-
      else
      ! Load the SST read from input from the permanent bus after initial time (for non-coupled runs)
-        wrk_array_1d = read_phybus_1d('WRK_SST', 'P', ni, trnch)
+        wrk_array_1d = read_phybus_1d('AMIP_SST', 'P', ni, trnch)
      end if
      do i = 1, ni
         if (phys_arrays%farerot(i, iowat) > 0.0) then
@@ -92,16 +96,13 @@ subroutine phystepinit(phys_arrays, ni, trnch)
      end do
   end if
 
-  ! Evaluate the combined grid fraction for land and lake fractions
-  do i = 1, ni
-     flno(i) = phys_arrays%flndrow(i) + phys_arrays%flkrrow(i) + phys_arrays%flkurow(i)
-  end do
-
-  ! Load sicrow and sicnrow from the entry bus at initial time
+  ! Load GTROW, sicrow and sicnrow from the entry bus at initial time
   if (kount == 0 .and. options%phys_init_mode) then
      phys_arrays%sicrow(1:ni) = read_phybus_1d('SIC_ENT', 'E', ni, trnch)
 
      phys_arrays%sicnrow(1:ni) = read_phybus_1d('SICN_ENT', 'E', ni, trnch)
+
+     phys_arrays%gtrow(1:ni) = read_phybus_1d('GT_ENT', 'E', ni, trnch)
 
      ! Initialize gtrot over all tiles
      do m = 1, im
@@ -121,13 +122,6 @@ subroutine phystepinit(phys_arrays, ni, trnch)
   phys_arrays%o3crol = 0.0
   
   if (kount == 0 .and. options%phys_init_mode) then
-     if (lndcvrmod == 12345) then
-        ! Load initial PREFROT and NEWFROT from the entry bus at initial time
-        phys_arrays%newfrot = read_phybus_3d('FRAC_ENT', 'E', ni, ntld, ictem, trnch)
-     else
-        phys_arrays%newfrot(:, :, :) = phys_arrays%prefrot(:, :, :)
-     end if
-
      ! Initialize time-interpolated emissions forcings
      phys_arrays%h2o2row(1:ni, 1:levox) = phys_arrays%h2o2rol(1:ni, 1:levox)
      phys_arrays%hno3row(1:ni, 1:levox) = phys_arrays%hno3rol(1:ni, 1:levox)
@@ -485,6 +479,7 @@ subroutine phystepinit(phys_arrays, ni, trnch)
 !
         fwat = 1.0 - flno(i)
         if (fwat > 0.) then
+           phys_arrays%gtrot(i, iowat) = max(gtfsw, phys_arrays%gtrot(i, iowat))
            if (phys_arrays%sicnrow(i) > 0.) then
               phys_arrays%gtrot  (i, iosic) = gtfsw
               phys_arrays%emisrot(i, iosic) = 1.
@@ -581,21 +576,13 @@ subroutine phystepinit(phys_arrays, ni, trnch)
   end if !kount
 
   if (kstart == kount) then
-     if (lndcvrmod /= 12345) then
-        phys_arrays%newfrot(:, :, :) = phys_arrays%prefrot(:, :, :)
-     end if
 !
 ! Surface initializations
 !
      phys_arrays%fsnowrtl = 0.
         phys_arrays%tartl = 0.
       phys_arrays%tbarrtl = 0.
-     if (options%agcm_classic) then
-        ! Load initial PREFROT and NEWFROT from the entry bus at initial time
-        if (lndcvrmod == 12345) then
-           phys_arrays%newfrot = read_phybus_3d('FRAC_ENT', 'E', ni, ntld, ictem, trnch)
-        end if
-     else
+     if (.not. options%agcm_classic) then
           phys_arrays%tcanortl = 0.
           phys_arrays%tcansrtl = 0.
            phys_arrays%ancgrtl = 0.
@@ -609,6 +596,12 @@ subroutine phystepinit(phys_arrays, ni, trnch)
          phys_arrays%thliqcrtl = 0.
          phys_arrays%thliqgrtl = 0.
          phys_arrays%thicecrtl = 0.
+         if (lndcvrmod == 12345 .and. options%phys_init_mode) then
+           ! Load initial PREFROT and NEWFROT from the entry bus at initial time
+            phys_arrays%newfrot = read_phybus_3d('FRAC_ENT', 'E', ni, ntld, ictem, trnch)
+         else
+            phys_arrays%newfrot(:, :, :) = phys_arrays%prefrot(:, :, :)
+         end if
      end if
   !
      ! Initial tracers' surface flux injection array

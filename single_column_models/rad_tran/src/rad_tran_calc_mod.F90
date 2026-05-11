@@ -134,7 +134,6 @@ contains
     ! These are dimensioned (ilgz,ilev,nbl)
     real, dimension(ilg_loc,cfg%ilev,nbl) :: lw_abs_sal
 
-    real, dimension(ilg_loc,cfg%ilev)     :: exta055!< Aerosol extinction optical thickness \f$[1]\f$
     real, dimension(ilg_loc,cfg%ilev,nbs) :: exta   !< Aerosol shortwave extinction optical depth
     real, dimension(ilg_loc,cfg%ilev,nbs) :: exoma  !< Aerosol optical depth times SSA
     real, dimension(ilg_loc,cfg%ilev,nbs) :: exomga !< Aerosol optical depth times asymmetry factor
@@ -179,7 +178,6 @@ contains
     real, dimension(ilg_loc,cfg%ilev)   :: hrln2orowl
 
     real, dimension(ilg_loc,cfg%ilev) :: tbndroll
-    real, dimension(ilg_loc,cfg%ilev) :: ea55roll
     real, dimension(ilg_loc,cfg%ilev) :: shjl
     real, dimension(ilg_loc,cfg%ilev) :: delpl
     real, dimension(ilg_loc,cfg%ilev) :: dzl
@@ -360,10 +358,8 @@ contains
      !
      ! Evaluate the aerosols optical properties for radiative transfer
       isvaodl = 0
-      call aerosols_optics(aerinl, exta055, exta, exoma, exomga, fa, absa, &
-                           rhcl, delpl, cfg%pam, isvaodl, cfg%idimr, &
-                           il1, il2, ilg_loc, cfg%ilev)
-      ea55roll(:, :) = exta055(:, :)
+      call aerosols_optics(aerinl, exta, exoma, exomga, fa, absa, rhcl, delpl, dzl, &
+                           cfg%pam, isvaodl, cfg%idimr, il1, il2, ilg_loc, cfg%ilev)
 
       call raddriv(hrsrowl, hrlrowl, hrscrowl, hrlcrowl,                        & ! Output
                    hrsh2orowl, hrso3rowl, hrsco2rowl, hrso2rowl, hrsch4rowl,    &
@@ -543,7 +539,9 @@ contains
 
     real, dimension(cfg%ilg,cfg%ilev)     :: delp   !< Air mass path for a model layer (Pressure thickness/grav) \f$[m]\f$
 
-    real, dimension(cfg%ilg,cfg%ilev)     :: exta055!< Aerosol extinction optical thickness \f$[1]\f$
+    real, dimension(cfg%ilg,cfg%ilev)     :: ecaerox !< Diagnostic total aerosol extinction at 550nm\f$[1]\f$
+    real, dimension(cfg%ilg,cfg%ilev)     :: ecdurox !< Diagnostic dust aerosol extinction at 550nm \f$[1]\f$
+    real, dimension(cfg%ilg,cfg%ilev)     :: ecssrox !< Diagnostic seasalt aerosol extinction at 550nm \f$[1]\f$
     real, dimension(cfg%ilg,cfg%ilev,nbs) :: exta   !< Aerosol shortwave extinction optical depth
     real, dimension(cfg%ilg,cfg%ilev,nbs) :: exoma  !< Aerosol optical depth times SSA
     real, dimension(cfg%ilg,cfg%ilev,nbs) :: exomga !< Aerosol optical depth times asymmetry factor
@@ -593,9 +591,9 @@ contains
     end if
     !
     ! Evaluate the aerosols optical properties for radiative transfer
-    call aerosols_optics(aerin, exta055, exta, exoma, exomga, fa, absa,        &
-                         rhc, delp, cfg%pam, cfg%isvaod, cfg%idimr,            &
-                         cfg%il1, cfg%ilg, cfg%ilg, cfg%ilev,                  &
+    call aerosols_optics(aerin, exta, exoma, exomga, fa, absa, rhc, delp, dz,  &
+                         cfg%pam, cfg%isvaod, cfg%idimr,       &
+                         cfg%il1, cfg%ilg, cfg%ilg, cfg%ilev,  &
                          exb2rol, exb3rol, exbtrol, &
                          odb2rol, odb3rol, odbtrol, &
                          ofb2rol, ofb3rol, ofbtrol, &
@@ -603,8 +601,9 @@ contains
                          exs1rol, exs2rol, exs3rol, exs4rol, exs5rol, exstrol, &
                          ods1rol, ods2rol, ods3rol, ods4rol, ods5rol, odstrol, &
                          ofs1rol, ofs2rol, ofs3rol, ofs4rol, ofs5rol, ofstrol, &
-                         abs1rol, abs2rol, abs3rol, abs4rol, abs5rol, abstrol)
-    ea55rol(:, :) = exta055(:, :)
+                         abs1rol, abs2rol, abs3rol, abs4rol, abs5rol, abstrol, &
+                         ecaerox, ecdurox, ecssrox)
+    ea55rol(:, :) = ecaerox(:, :)
 
     call raddriv(hrsrow, hrlrow, hrscrow, hrlcrow,                            & ! Output
                  hrsh2orow, hrso3row, hrsco2row, hrso2row, hrsch4row,         &

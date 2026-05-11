@@ -101,10 +101,11 @@ subroutine canvap(evap,subl,raican,snocan,tcan,thliq,tbar,zsnow, &
   !     * can occur.)
   !
   do i=il1,il2
+
+    rlost (i)=0.0
+    evlost(i)=0.0
+    iroot (i)=0
     if (fi(i)>0.) then
-      rlost (i)=0.0
-      evlost(i)=0.0
-      iroot (i)=0
       htcc  (i)=htcc(i)-fi(i)*tcan(i)*chcap(i)/delt
       htcs(i)=htcs(i)-fi(i)*hcpsno(i)*(tsnow(i)+tfrez)* &
                  zsnow(i)/delt

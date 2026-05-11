@@ -4,7 +4,7 @@
     use agcm_types_mod,    only: diag_options => phys_diag
     use compar,            only: kextt, isdust, isdiag, isdnum
     use sdparm,            only: isaint, kints
-    use msizes,            only: ntld, ilev, ilevp2, ilg, ntrac, im, ntracn
+    use msizes,            only: ntld, ilev, klev, ilevp2, ilg, ntrac, im, ntracn
     use psizes_19,         only: levoz, levox, levsa, ictemp1, icanp1, ictemp2
     use psizes_19,         only: ictem, ican, ignd, nslopes, levozc, levwf, levair, nlklm, nrfp
     use psizes_19,         only: izpblm, izpblt
@@ -64,7 +64,7 @@
       end do
   
       ! Add LW- and SW- bands of stratospheric aerosol optical properties to the restart list
-      if (options%explvol .and. ivtau == 2) then
+      if (options%explvol .and. ((ivtau == 2) .OR. (ivtau == 3))) then
          do nn = 1, nbs
            write(zz, '(Z1)') nn
            irst = irst + 1 ; phy_rstrt(irst)%olbl = "SWE" // zz
@@ -100,6 +100,21 @@
          irst = irst + 1
          phy_rstrt(irst)%olbl = adjustl(modl_tracers(nn) % name)
       end do
+
+      ! PAM's binned externally mixed CCN conc., CCN critical radius, and critical cloud droplet number
+      if (options%pla .and. options%pam) then
+         do nn = 1, kextt
+           write(zz, '(Z1)') nn
+           irst = irst + 1 ; phy_rstrt(irst)%olbl = "OED" // zz
+           irst = irst + 1 ; phy_rstrt(irst)%olbl = "OER" // zz
+           irst = irst + 1 ; phy_rstrt(irst)%olbl = "DEV" // zz
+           irst = irst + 1 ; phy_rstrt(irst)%olbl = "DEM" // zz
+           irst = irst + 1 ; phy_rstrt(irst)%olbl = "DEC" // zz
+           irst = irst + 1 ; phy_rstrt(irst)%olbl = "REV" // zz
+           irst = irst + 1 ; phy_rstrt(irst)%olbl = "REM" // zz
+           irst = irst + 1 ; phy_rstrt(irst)%olbl = "REC" // zz
+         end do
+      end if
 
       if (irst > phy_incfg_fields_nmax) then
          write(*, *) "ERROR: Total number of enumerated restart fields greater than phy_incfg_fields "

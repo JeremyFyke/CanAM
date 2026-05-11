@@ -11,6 +11,10 @@ MAKEFLAGS += --no-print-directory
 cmake:
 	( cd build-${GEM_ARCH} && cd `/bin/pwd` && cmake ${gem_DIR} )
 
+# Using installed RPN libraries (rmn, vgrid, rpncomm, tdpack)
+cmake-strict:
+	( cd build-${GEM_ARCH} && cd `/bin/pwd` && cmake -DSTRICT=TRUE ${gem_DIR} )
+
 # Using installed RPN libraries (rmn, vgrid, rpncomm, tdpack) and static Intel libraries
 cmake-static:
 	( cd build-${GEM_ARCH} && cd `/bin/pwd` && cmake -DSTATIC_INTEL=ON ${gem_DIR} )
@@ -27,6 +31,7 @@ cmake-all-debug:
 cmake-all-debug-lite:
 	( export WITH_SYSTEM_RPN=FALSE && cd build-${GEM_ARCH} && cd `/bin/pwd` && cmake -DCMAKE_BUILD_TYPE=DEBUGLITE ${gem_DIR} )
 
+
 # with CMAKE_BUILD_TYPE=Debug
 cmake-debug:
 	( cd build-${GEM_ARCH} && cd `/bin/pwd` && cmake -DCMAKE_BUILD_TYPE=Debug ${gem_DIR} )
@@ -38,6 +43,10 @@ cmake-debug-extra:
 # Use installed RPN libraries and add MACH package
 cmake-mach:
 	( cd build-${GEM_ARCH} && cd `/bin/pwd` && cmake -DWITH_MACH=TRUE ${gem_DIR} )
+
+# Use installed RPN libraries with -Werror=uninitialized C flag
+cmake-mach-strict:
+	( cd build-${GEM_ARCH} && cd `/bin/pwd` && cmake -DWITH_MACH=TRUE -DSTRICT=TRUE ${gem_DIR} )
 
 # Using installed RPN libraries (rmn, vgrid, rpncomm, tdpack) and static Intel libraries
 cmake-mach-static:

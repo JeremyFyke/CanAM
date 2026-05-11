@@ -1,4 +1,7 @@
+#include <stddef.h>
+
 #include <mpi.h>
+
 typedef union {
   void *ftn;
   MPI_Datatype type;
@@ -132,6 +135,8 @@ MPI_Fint RPN_COMM_c2f( F_C_univ *in, int what) {
       return MPI_Comm_c2f(in->all.comm);
       break;
   }
+
+  return MPI_Comm_c2f(MPI_COMM_NULL);
 }
 
 void *RPN_COMM_f2c( MPI_Fint in, int what) {
@@ -160,6 +165,9 @@ void *RPN_COMM_f2c( MPI_Fint in, int what) {
       break;
     case 7:
       temp.all.comm = MPI_Comm_f2c(in);
+      break;
+    default:
+      temp.all.ftn = NULL;
       break;
   }
   return temp.all.ftn;

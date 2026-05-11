@@ -58,11 +58,11 @@ for file_type in $gemdyn_rstrt_inp_prefix_list; do
     num_files=$(echo $file_list | wc -w)
     echo "Retiling $num_files $file_type files and putting them into ${gemdyn_rstrt_bundle}!"
 
-    editfst -s ${file_list} -d ${gemdyn_rstrt_bundle} -i <<EOF
+    editfst -s ${file_list} -d ${gemdyn_rstrt_bundle} -m errors -i <<EOF
  exclure (-1,[">>","^^","^>","!!"])
 EOF
 
-    editfst -s ${file_list} -d ${gemdyn_rstrt_bundle} -e -i <<EOF
+    editfst -s ${file_list} -d ${gemdyn_rstrt_bundle} -m errors -e -i <<EOF
  desire (-1,[">>","^^","^>","!!"])
 EOF
 done
@@ -88,11 +88,11 @@ if [ "${phys_restart_type}" == "fst" ] ; then
    num_files=$(echo $file_list | wc -w)
    echo "Retiling $num_files $file_type files and putting them into ${gemphys_rstrt_bundle}!"
 
-   editfst -s ${file_list} -d ${gemphys_rstrt_bundle} -i <<EOF
+   editfst -s ${file_list} -d ${gemphys_rstrt_bundle} -m errors -i <<EOF
  exclure (-1,[">>","^^","^>","!!"])
 EOF
 
-   editfst -s ${file_list} -d ${gemphys_rstrt_bundle} -e -i <<EOF
+   editfst -s ${file_list} -d ${gemphys_rstrt_bundle} -m errors -e -i <<EOF
  desire (-1,[">>","^^","^>","!!"])
 EOF
    rm -rf tmp_phys_restarts
@@ -110,3 +110,5 @@ else
 fi
 chmod -R +w ${gemphys_rstrt_bundle}
 echo "PHYSICS BUNDLING COMPLETE"
+
+

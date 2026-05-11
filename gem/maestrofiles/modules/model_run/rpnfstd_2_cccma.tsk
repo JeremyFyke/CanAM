@@ -11,7 +11,7 @@ function split_ccc_field {
   FORT_BUFFERCOUNT=100 ; export FORT_BUFFERCOUNT
   FORT_BLOCKSIZE=1048576 ; export FORT_BLOCKSIZE
 
-  cd ${TASK_BASEDIR}/output/gsdir/${gem_date_string}00_${mn}
+  cd ${TASK_BASEDIR}/output/model/gsdir/${gem_date_string}00_${mn}
 
   # Create the invariant TRIN and PARM records needed for (some) CanDIAG scripts
   lonsl=$(ggstat FLND | grep FLND | tail -1 | awk '{printf "%5d", $6}')
@@ -127,9 +127,6 @@ mkdir -p ${DATAPATH}
 # Create an empty database (at $DATAPATH_DB), if one does not yet exist
 if [ ! -e ${DATAPATH_DB} ] ; then fdb empty ; fi
 
-# Number of threads available for this task
-numcpus=${OMP_NUM_THREADS:-1}
-
 # "gs" directory output file format; 'ncf'=> netCDF; 'ccc'=> CCCma legacy file format, 'fst'=>RPN FSTD
 output_type="ccc"
 
@@ -138,6 +135,19 @@ exp_yyyymmdd=$(printf "%04d%02d%02d" ${run_start_year} ${run_start_month} ${run_
 exp_hh=$(printf "%02d" ${run_start_hour:-00})
 exp_start_date=${exp_yyyymmdd}${exp_hh}
 job_yyyymmddhh=$(echo ${start_dt} | cut -c1-10)
+
+# First, create input namelist for the conversion/regridding program
+rm -f regridding_settings.nml
+echo "&regrid_opt" > regridding_settings.nml
+echo " Path_workdir_S = ${TASK_BASEDIR} , " >> regridding_settings.nml
+echo " outfile_type = ${output_type} , " >> regridding_settings.nml
+echo " runDate_S = ${gem_date_string}00 , " >> regridding_settings.nml
+echo " runStart_S = ${job_yyyymmddhh} , " >> regridding_settings.nml
+echo " expDate_S = ${exp_start_date} ,  " >> regridding_settings.nml
+echo " model_resol = ${AGCM_HXY_RES} , " >> regridding_settings.nml
+echo " numDays = 0 , " >> regridding_settings.nml
+echo "/ "  >> regridding_settings.nml
+
 ### Run the ESMF-based regrid program monthly
 # Ideally, loop through the model years between ${start_dt} and ${end_dt}, but, for now,
 # we assume model run months within a calendar year
@@ -147,8 +157,8 @@ nhours=$(${TASK_BIN}/r.date -n ${end_dt} ${start_dt})
 chunk_stop_month=$(( nhours / (24*30) ))
 for mm in $(seq $chunk_start_month $chunk_stop_month) ; do
   mo=$(printf "%02d" ${mm})
-  touch error_status_$mo
-  (canam_fst2nc ${TASK_BASEDIR} ${output_type} ${gem_date_string}00 ${job_yyyymmddhh} ${exp_start_date} $mo 0 0 > monthly_regrid_${mo}_job.log 2>&1) &
+  touch error_status_model_$mo
+  (canam_fst2nc $mo "model" > monthly_regrid_${mo}_job.log 2>&1) &
   sleep 3
 done
 wait
@@ -181,7 +191,7 @@ for mm in $(seq ${chunk_start_month} ${chunk_stop_month}); do
     wait ${pids[${mm}]} || failures="${failures} $mm"
 
     gsdir=${uxxx}_${runid}_${chunk_start_year}_m${mo}_gs
-    save ${TASK_BASEDIR}/output/gsdir/${gem_date_string}00_${mo} $gsdir
+    save ${TASK_BASEDIR}/output/model/gsdir/${gem_date_string}00_${mo} $gsdir
 done
 
 if [[ -z ${failures} ]]; then

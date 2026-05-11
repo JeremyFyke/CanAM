@@ -1180,9 +1180,16 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   !========================================================================
   !     * calculation of precipitable water.
   !
-  pwatrol(il1:il2) = vertical_integral_hydrostatic_mass_weighted (qrow(il1:il2,:), &
-                                                                  dpog(il1:il2,:), &
-                                                                  ilev,ilg,il1,il2)
+  !pwatrol(il1:il2) = vertical_integral_hydrostatic_mass_weighted (qrow(il1:il2,:), &
+  !                                                                dpog(il1:il2,:), &
+  !                                                                ilev,ilg,il1,il2)
+  pwatrol(il1:il2) = 0.0
+  !
+  do l=1,ilev
+    do il=il1,il2
+      pwatrol(il) = pwatrol(il) + dpog(il,l)*qrow(il,l)
+    end do
+  end do ! loop 650
   !=======================================================================
   ! * Accumulate diagnostic output fields.
 
@@ -1331,14 +1338,14 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   !
   do l=ilev,1,-1
     do il=il1,il2
-      dtodt         = - (ug(il,l) * utg(il,l) + vg(il,l) * vtg(il,l)) / cpres
-      ttg(il,l)     = ttg(il,l) + dtodt
+!      dtodt_1       = - (ug(il,l) * utg(il,l) + vg(il,l) * vtg(il,l)) / cpres
+!      ttg(il,l)     = ttg(il,l) + dtodt_1
       if (l >= nint(phys_arrays%pbltrow(il))) then
         phys_arrays%pblhrol(il) = phys_arrays%pblhrol(il) + dz(il,l)
       end if
-      if (phys_diag%tprhsc) then
-         phys_arrays%ttpkrow(il,l) = phys_arrays%ttpkrow(il,l) + dtodt*saverad
-      end if
+!      if (phys_diag%tprhsc) then
+!         phys_arrays%ttpkrow(il,l) = phys_arrays%ttpkrow(il,l) + dtodt_1*saverad
+!      end if
     end do
   end do ! loop 975
   !

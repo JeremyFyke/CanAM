@@ -612,7 +612,7 @@
     pa%ecdurol(il1:il2,1:ilev) = ecdurox(il1:il2,1:ilev)
     pa%ecssrol(il1:il2,1:ilev) = ecssrox(il1:il2,1:ilev)
     if (phys_diag%extra_diag_6h) then
-      pa%ea556irol(il1:il2,1:ilev) = exta055(il1:il2,1:ilev)/dz(il1:il2,1:ilev) ! extinction coefficent in 1/m
+      pa%ea556irol(il1:il2,1:ilev) = ea55rox(il1:il2,1:ilev)/dz(il1:il2,1:ilev) ! extinction coefficent in 1/m
     end if    
     !
     !

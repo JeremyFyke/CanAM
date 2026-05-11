@@ -551,11 +551,12 @@
       pa%su6hrow(il)   =pa%su6hrow(il)    +sfcurow(il)*save6hr
       pa%sv6hrow(il)   =pa%sv6hrow(il)    +sfcvrow(il)*save6hr
       pa%sq6hrow(il)   =pa%sq6hrow(il)    +sfcqrow(il)*save6hr
+      pa%srh6hrow(il)  =pa%srh6hrow(il)   +sfchrow(il)*save6hr
 
       pa%gt6irol(il)   = pa%gtrow(il)
       pa%su6irol(il)   = sfcurow(il)
       pa%sv6irol(il)   = sfcvrow(il)
-
+      
     end if    
 
     if (phys_diag%extra_diag_1h) then
@@ -573,10 +574,10 @@
       pa%sv1hrow(il)  =pa%sv1hrow(il)  +sfcvrow(il)*save1hr
 
       pa%pmsl1irol(il) = pmsl(il)
+      pa%su1hrol(il)  = sfcurow(il)
+      pa%sv1hrol(il)  = sfcvrow(il)
     end if
-
-    pa%srh6hrow(il)  =pa%srh6hrow(il)  +sfchrow(il)*save6hr
-        
+       
     pa%strol(il)=sfctrow(il)
     pa%stdarol(il)=sfctdrow(il)
     pa%surol(il)=sfcurow(il)

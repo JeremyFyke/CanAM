@@ -387,10 +387,10 @@ call pkzeros2(cfrmpak,ijpak,   1)
 call pkzeros2(cfnlpak,ijpak,   1)
 call pkzeros2(cfnspak,ijpak,   1)
 call pkzeros2(cfnrpak,ijpak,   1)
-call pkzeros2(ch4hpak,ijpak,   1)
+!call pkzeros2(ch4hpak,ijpak,   1)
 !call pkzeros2(ch4npak,ijpak,   1)
 call pkzeros2(wfrapak,ijpak,   1)
-call pkzeros2(cw1dpak,ijpak,   1)
+! call pkzeros2(cw1dpak,ijpak,   1) !! [CW] test removal of zeroing of cw1d here. Want to keep in memory for atmosphere.
 !call pkzeros2(cw2dpak,ijpak,   1)
 call pkzeros2(fcolpak,ijpak,   1)
 if (phys_options%cffeps_plume) then

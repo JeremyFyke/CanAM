@@ -226,7 +226,7 @@ module restart_mod
                               offset_co2_mmr_lowlev, offset_co2_mmr_lowlevp,  &
                               xsrcrat, xsrcrm1, xpp, xp0, xpm, tficxm,        &
                               xsrc0,  xsrcm, xscl0, xsclm, wp0, wpm, wpp,     &
-                              qscl0, qsclm, qsrc0, qsrcm, qsrcrat, qsrcrm1, tficqm
+                              qscl0, qsclm, qsrc0, qsrcm, qsrcrat, qsrcrm1, tficqm, ich4
 
   use mpi_info_mod,     only: mynode
   use tracers_defs_mod, only: itrlvf, itrlvs
@@ -334,6 +334,7 @@ module restart_mod
   integer :: isi
   integer :: k
   integer :: kx
+ ! integer :: ich4p ! [CW] I don't think this is used anywhere. Remove? 
 
 
   real, dimension(imx) :: f !<
@@ -347,6 +348,7 @@ module restart_mod
   character(len=4) :: vnam !<
 
   integer, dimension(8) :: lwrk !<
+  logical :: is_in_restarts
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -527,25 +529,39 @@ module restart_mod
           end do
        end if
     else
-       if (ntraca>0) then
+           if (ntraca>0) then
           do na=1,ntraca
              n=indxa(na)
              call name2(nam,'X0',n)
-             do l=1,ilev
-              call getspn(lu,trac(1,l,na),latotal,lmtotal,la,lm, &
-                     lsrtotal,nc4to8("SPEC"),kount,nam,lh(l), ok)
-              if (.not.ok)  call xit('RSTARTH',-12)
-             end do ! loop 86
+            !  call get_name(nam, lu, lwrk, kk, klen, nam_in_file)
+             call name_in_restarts(nam, lu, lwrk, kk, klen, is_in_restarts)
+             if (is_in_restarts) then
+               do l=1,ilev
+                  call getspn(lu,trac(1,l,na),latotal,lmtotal,la,lm, &
+                           lsrtotal,nc4to8("SPEC"),kount,nam,lh(l), ok)
+                  if (.not.ok)  call xit('RSTARTH',-12)
+               end do ! loop 86
+             else
+               write(6,*) 'Advected tracer not found. Setting X0 tracer ', n, ' to tmin'
+               trac(1,:,na) = modl_tracers(n)%tmin
+             endif
           end do ! loop 85
 
           do na=1,ntraca
              n=indxa(na)
              call name2(nam,'XM',n)
-             do l=1,ilev
-              call getspn(lu,tracm(1,l,na),latotal,lmtotal,la,lm, &
-                     lsrtotal,nc4to8("SPEC"),kount,nam,lh(l), ok)
-              if (.not.ok)  call xit('RSTARTH',-13)
-             end do ! loop 88
+            !  call get_name(nam, lu, lwrk, kk, klen, nam_in_file)
+             call name_in_restarts(nam, lu, lwrk, kk, klen, is_in_restarts)
+             if (is_in_restarts) then
+               do l=1,ilev
+                  call getspn(lu,tracm(1,l,na),latotal,lmtotal,la,lm, &
+                           lsrtotal,nc4to8("SPEC"),kount,nam,lh(l), ok)
+                  if (.not.ok)  call xit('RSTARTH',-13)
+               end do ! loop 88
+             else
+               write(6,*) 'Advected tracer  not found. Setting XM tracer ', n, ' to tmin'
+               tracm(1,:,na) = modl_tracers(n)%tmin
+             endif
           end do ! loop 87
        end if
 
@@ -555,17 +571,29 @@ module restart_mod
           do nn=1,ntracn
             n=indxna(nn)
             call name2(nam,'X0',n)
-            ibuf(3) = nam
-            call rpkphs4(lu,tnap(:,itrlvs,nn),nalev, &
-                    ibuf,lonsl,nlat,ilat,nalev+1, lh(itrlvs))
+            call name_in_restarts(nam, lu, lwrk, kk, klen, is_in_restarts)
+            if (is_in_restarts) then
+               ibuf(3) = nam
+               call rpkphs4(lu,tnap(:,itrlvs,nn),nalev, &
+                     ibuf,lonsl,nlat,ilat,nalev+1, lh(itrlvs))
+            else
+               write(6,*) 'Not advected Tracer not found. Setting X0 tracer ', n, ' to zero'
+               tnap(:,itrlvs,nn) = modl_tracers(n)%tmin
+            endif
           end do
 !
           do nn=1,ntracn
             n=indxna(nn)
             call name2(nam,'XM',n)
-            ibuf(3) = nam
-            call rpkphs4(lu,tnam(:,itrlvs,nn),nalev, &
-                    ibuf,lonsl,nlat,ilat,nalev+1, lh(itrlvs))
+            call name_in_restarts(nam, lu, lwrk, kk, klen, is_in_restarts)
+               if (is_in_restarts) then
+                  ibuf(3) = nam
+                  call rpkphs4(lu,tnam(:,itrlvs,nn),nalev, &
+                     ibuf,lonsl,nlat,ilat,nalev+1, lh(itrlvs))
+               else
+                  write(6,*) 'Not advected Tracer not found. Setting XM tracer ', n, ' to zero'
+                  tnam(:,itrlvs,nn) = modl_tracers(n)%tmin
+               endif
           end do
        end if
     end if
@@ -935,9 +963,51 @@ module restart_mod
             backspace(lu)
             if (lwrk(3)/=nc4to8("BSFF")) then ! next record is not BSFF
               write(6, * )'RSTARTH: restart file does not contain the new emission sectors!'
-              write(6, * )'         pick a different restart file or do an initialization run.'
-              call xit('RSTARTH',14)
-            end if
+              write(6, * )' Initializing to zero'
+            !   call xit('RSTARTH',14)
+               bsffpak = 0.0
+               bstkpak = 0.0
+               bshipak = 0.0
+               babbpak = 0.0
+               bairpak = 0.0
+               bsavpak = 0.0
+               bfirpak = 0.0
+               bsffpal = 0.0
+               bstkpal = 0.0
+               bshipal = 0.0
+               babbpal = 0.0
+               bairpal = 0.0
+               bsavpal = 0.0
+               bfirpal = 0.0
+               osffpak = 0.0
+               ostkpak = 0.0
+               oshipak = 0.0
+               oabbpak = 0.0
+               oairpak = 0.0
+               osavpak = 0.0
+               ofirpak = 0.0
+               osffpal = 0.0
+               ostkpal = 0.0
+               oshipal = 0.0
+               oabbpal = 0.0
+               oairpal = 0.0
+               osavpal = 0.0
+               ofirpal = 0.0
+               ssffpak = 0.0
+               sstkpak = 0.0
+               sshipak = 0.0
+               sabbpak = 0.0
+               sairpak = 0.0
+               ssavpak = 0.0
+               sfirpak = 0.0
+               ssffpal = 0.0
+               sstkpal = 0.0
+               sshipal = 0.0
+               sabbpal = 0.0
+               sairpal = 0.0
+               ssavpal = 0.0
+               sfirpal = 0.0
+            else
             ! if the restart contains the new sectors: read in normally
             ibuf(3) = nc4to8("BSFF")
             call rpkphs4(lu,bsffpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
@@ -1025,6 +1095,75 @@ module restart_mod
             call rpkphs4(lu,ssavpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
             ibuf(3) = nc4to8("SFIP")
             call rpkphs4(lu,sfirpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            end if
+            if (phys_options%prognostic_ch4==1 .or. phys_options%prognostic_ch4==2) then
+               call name_in_restarts(nc4to8("CSFF"), lu, lwrk, kk, klen, is_in_restarts)
+               if ( is_in_restarts ) then
+                  ibuf(3) = nc4to8("CSFF")
+                  call rpkphs4(lu,csffpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                  ibuf(3) = nc4to8("CSTK")
+                  call rpkphs4(lu,cstkpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                  ibuf(3) = nc4to8("CSHI")
+                  call rpkphs4(lu,cshipak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                  ibuf(3) = nc4to8("CABB")
+                  call rpkphs4(lu,cabbpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                  ibuf(3) = nc4to8("CAIR")
+                  call rpkphs4(lu,cairpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                  ibuf(3) = nc4to8("CSAV")
+                  call rpkphs4(lu,csavpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                  ibuf(3) = nc4to8("CFIR")
+                  call rpkphs4(lu,cfirpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                  ibuf(3) = nc4to8("CTER")
+                  call rpkphs4(lu,cterpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                  ibuf(3) = nc4to8("COTH")
+                  call rpkphs4(lu,cothpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                  ibuf(3) = nc4to8("CSUP")
+                  call rpkphs4(lu,csuppak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+
+                  ibuf(3) = nc4to8("CSPF")
+                  call rpkphs4(lu,csffpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                  ibuf(3) = nc4to8("CSTP")
+                  call rpkphs4(lu,cstkpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                  ibuf(3) = nc4to8("CSHP")
+                  call rpkphs4(lu,cshipal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                  ibuf(3) = nc4to8("CABP")
+                  call rpkphs4(lu,cabbpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                  ibuf(3) = nc4to8("CAIP")
+                  call rpkphs4(lu,cairpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                  ibuf(3) = nc4to8("CSAP")
+                  call rpkphs4(lu,csavpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                  ibuf(3) = nc4to8("CFIP")
+                  call rpkphs4(lu,cfirpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                  ibuf(3) = nc4to8("CTEP")
+                  call rpkphs4(lu,cterpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                  ibuf(3) = nc4to8("COTP")
+                  call rpkphs4(lu,cothpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                  ibuf(3) = nc4to8("CSPP")
+                  call rpkphs4(lu,csuppal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+               else
+                  csffpak=0.0
+                  cstkpak=0.0
+                  cshipak=0.0
+                  cabbpak=0.0
+                  cairpak=0.0
+                  csavpak=0.0
+                  cfirpak=0.0
+                  cterpak=0.0
+                  cothpak=0.0
+                  csuppak=0.0
+
+                  csffpal=0.0
+                  cstkpal=0.0
+                  cshipal=0.0
+                  cabbpal=0.0
+                  cairpal=0.0
+                  csavpal=0.0
+                  cfirpal=0.0
+                  cterpal=0.0
+                  cothpal=0.0
+                  csuppal=0.0
+               end if
+            end if
 
           ! old emission sectors: read in as normal
           ! in the restarts they are in the sequence: 
@@ -1106,6 +1245,50 @@ module restart_mod
             ibuf(3) = nc4to8("BFIP")
             call rpkphs4(lu,bfirpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
             !
+               if (phys_options%prognostic_ch4==1 .or. phys_options%prognostic_ch4==2) then
+                  call name_in_restarts(nc4to8("CAIR"), lu, lwrk, kk, klen, is_in_restarts)
+                  if ( is_in_restarts ) then
+                     ibuf(3) = nc4to8("CAIR")
+                     call rpkphs4(lu,cairpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                     ibuf(3) = nc4to8("CSHI")
+                     call rpkphs4(lu,cshipak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                     ibuf(3) = nc4to8("CSFC")
+                     call rpkphs4(lu,csfcpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                     ibuf(3) = nc4to8("CSTK")
+                     call rpkphs4(lu,cstkpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                     ibuf(3) = nc4to8("CFIR")
+                     call rpkphs4(lu,cfirpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                     ibuf(3) = nc4to8("CBIO")
+                     call rpkphs4(lu,cbiopak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+
+                     ibuf(3) = nc4to8("CAIP")
+                     call rpkphs4(lu,cairpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                     ibuf(3) = nc4to8("CSHP")
+                     call rpkphs4(lu,cshipal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                     ibuf(3) = nc4to8("SSFP")
+                     call rpkphs4(lu,csfcpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                     ibuf(3) = nc4to8("CSTP")
+                     call rpkphs4(lu,cstkpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                     ibuf(3) = nc4to8("CFIP")
+                     call rpkphs4(lu,cfirpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                     ibuf(3) = nc4to8("CBIP")
+                     call rpkphs4(lu,cbiopal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                  else
+                     cairpak = 0.0
+                     cshipak = 0.0
+                     csfcpak = 0.0
+                     cstkpak = 0.0
+                     cfirpak = 0.0
+                     cbiopak = 0.0
+
+                     cairpal = 0.0
+                     cshipal = 0.0
+                     csfcpal = 0.0
+                     cstkpal = 0.0
+                     cfirpal = 0.0
+                     cbiopal = 0.0
+               end if
+            end if
           end if
        end if
     end if
@@ -1320,6 +1503,7 @@ module restart_mod
 
     endif     ! end conditional on phys_options%gas_chem
     !
+    write(6,*) 'RSTARTH: reading SD'
     ibuf(3) = nc4to8("  SD")
     call rpkphs4(lu, envpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
 
@@ -1439,6 +1623,8 @@ module restart_mod
 
     ntrac_loop2: do n=1,ntrac
       call name2(nam,'SF',n)
+      call name_in_restarts(nam, lu, lwrk, kk, klen, is_in_restarts)
+      write(6,*) 'RSTARTH:', nam, n, '  in resrtars ', is_in_restarts
       if (phys_options%pla) then
          call fbuffin (-lu,lwrk,-8,kk,klen)
          if (kk>=0) call print_ibufbad(lwrk(3), -6)
@@ -1450,8 +1636,15 @@ module restart_mod
             exit ntrac_loop2
          end if
       end if
-      ibuf(3)=nam
-      call rpkphs4(lu,sfrcpal(:,:,n),ilev,ibuf,lonsl,nlat,ilat,lev,lh)
+      
+      if (is_in_restarts .or. n .lt. 4) then
+         ibuf(3)=nam
+         call rpkphs4(lu,sfrcpal(:,:,n),ilev,ibuf,lonsl,nlat,ilat,lev,lh)
+      else
+         write(6,*) 'RSTARTH: SF',n,' not in restart file.'
+         write(6,*) 'Setting to zero.'
+         sfrcpal(:,:,n)=0.
+      endif
     end do ntrac_loop2
 
     if (.not. phys_options%specified_co2) then
@@ -1515,6 +1708,8 @@ module restart_mod
     ntrac_loop3: do n=1,ntrac
 
       call name2(nam,'W0',n)
+      call name_in_restarts(nam, lu, lwrk, kk, klen, is_in_restarts)
+      write(6,*) 'RSTARTH:', nam, n, '  in resrtars ', is_in_restarts
       if (phys_options%pla) then
          call fbuffin (-lu,lwrk,-8,kk,klen)
          if (kk>=0) call print_ibufbad(lwrk(3), -8)
@@ -1538,13 +1733,31 @@ module restart_mod
             exit ntrac_loop3
          end if
       end if
-      ibuf(3)=nam
-      call rpkphs4(lu,xwf0pal(:,:,n),ilev,ibuf,lonsl,nlat,ilat,lev,lh)
+      if (is_in_restarts .or. n .ne. ich4) then
+         call name2(nam,'W0',n)
+         ibuf(3)=nam
+         call rpkphs4(lu,xwf0pal(:,:,n),ilev,ibuf,lonsl,nlat,ilat,lev,lh)
 
-      call name2(nam,'WM',n)
-      ibuf(3)=nam
-      call rpkphs4(lu,xwfmpal(:,:,n),ilev,ibuf,lonsl,nlat,ilat,lev,lh)
-
+         call name2(nam,'WM',n)
+         ibuf(3)=nam
+         call rpkphs4(lu,xwfmpal(:,:,n),ilev,ibuf,lonsl,nlat,ilat,lev,lh)
+      else
+         write(6,*) 'RSTARTH: W0',n,' not in restart file.'
+            write(6,*) 'Setting to zero.'
+            xwf0pal(:,:,:)=0.
+            xwfmpal(:,:,:)=0.
+            write(6,*) 'Resetting tracer mass conservation.'
+            xsrcrat(:)=1.
+            xsrcrm1(:)=1.
+            xpp    (:)=0.
+            xp0    (:)=0.
+            xpm    (:)=0.
+            tficxm (:)=0.
+            xsrc0  (:)=1.
+            xsrcm  (:)=1.
+            xscl0  (:)=1.
+            xsclm  (:)=1.
+      endif 
     end do ntrac_loop3
     !
     !         * tracer flux corrections
@@ -2007,6 +2220,7 @@ module restart_mod
        end if
     end if
 
+    write(6,*) 'RSTARTH: reading RSCL'
     call fbuffin (-lu,lwrk,-8,kk,klen)
     if (kk>=0) call print_ibufbad(lwrk(3), -4)
     backspace (lu)
@@ -2046,7 +2260,7 @@ module restart_mod
        end if
        ok=.true.
     end if
-
+    write(6,*) 'RSTARTH: closing lu'
     close(lu)
     !----------------------------------------------------------------------
   else if (in==-1) then
@@ -2734,7 +2948,50 @@ module restart_mod
             ibuf(3) = nc4to8("SFIP")
             call wpkphs4(lu,sfirpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
 
+            if (phys_options%prognostic_ch4==1 .or. phys_options%prognostic_ch4==2) then
+                  ibuf(3) = nc4to8("CSFF")
+                  call wpkphs4(lu,csffpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                  ibuf(3) = nc4to8("CSTK")
+                  call wpkphs4(lu,cstkpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                  ibuf(3) = nc4to8("CSHI")
+                  call wpkphs4(lu,cshipak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                  ibuf(3) = nc4to8("CABB")
+                  call wpkphs4(lu,cabbpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                  ibuf(3) = nc4to8("CAIR")
+                  call wpkphs4(lu,cairpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                  ibuf(3) = nc4to8("CSAV")
+                  call wpkphs4(lu,csavpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                  ibuf(3) = nc4to8("CFIR")
+                  call wpkphs4(lu,cfirpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                  ibuf(3) = nc4to8("CTER")
+                  call wpkphs4(lu,cterpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                  ibuf(3) = nc4to8("COTH")
+                  call wpkphs4(lu,cothpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                  ibuf(3) = nc4to8("CSUP")
+                  call wpkphs4(lu,csuppak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
 
+                  ibuf(3) = nc4to8("CSPF")
+                  call wpkphs4(lu,csffpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                  ibuf(3) = nc4to8("CSTP")
+                  call wpkphs4(lu,cstkpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                  ibuf(3) = nc4to8("CSHP")
+                  call wpkphs4(lu,cshipal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                  ibuf(3) = nc4to8("CABP")
+                  call wpkphs4(lu,cabbpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                  ibuf(3) = nc4to8("CAIP")
+                  call wpkphs4(lu,cairpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                  ibuf(3) = nc4to8("CSAP")
+                  call wpkphs4(lu,csavpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                  ibuf(3) = nc4to8("CFIP")
+                  call wpkphs4(lu,cfirpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                  ibuf(3) = nc4to8("CTEP")
+                  call wpkphs4(lu,cterpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                  ibuf(3) = nc4to8("COTP")
+                  call wpkphs4(lu,cothpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                  ibuf(3) = nc4to8("CSPP")
+                  call wpkphs4(lu,csuppal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+
+            end if
           ! old emission sectors
           else 
             !
@@ -2818,10 +3075,43 @@ module restart_mod
             ibuf(3) = nc4to8("BFIP")
             call wpkphs4(lu,bfirpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
             !
+            if (phys_options%prognostic_ch4==1 .or. phys_options%prognostic_ch4==2) then
+               ibuf(3) = nc4to8("CAIR")
+               call wpkphs4(lu,cairpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+               ibuf(3) = nc4to8("CSHI")
+               call wpkphs4(lu,cshipak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+               ibuf(3) = nc4to8("CSFC")
+               call wpkphs4(lu,csfcpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+               ibuf(3) = nc4to8("CSTK")
+               call wpkphs4(lu,cstkpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+               ibuf(3) = nc4to8("CFIR")
+               call wpkphs4(lu,cfirpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+               ibuf(3) = nc4to8("CBIO")
+               call wpkphs4(lu,cbiopak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+
+               ibuf(3) = nc4to8("CAIP")
+               call wpkphs4(lu,cairpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+               ibuf(3) = nc4to8("CSHP")
+               call wpkphs4(lu,cshipal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+               ibuf(3) = nc4to8("SSFP")
+               call wpkphs4(lu,csfcpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+               ibuf(3) = nc4to8("CSTP")
+               call wpkphs4(lu,cstkpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+               ibuf(3) = nc4to8("CFIP")
+               call wpkphs4(lu,cfirpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+               ibuf(3) = nc4to8("CBIP")
+               call wpkphs4(lu,cbiopal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+            end if
           end if
        end if
     end if
-      
+
+    if (phys_options%prognostic_ch4==1 .or. phys_options%prognostic_ch4==2) then
+      write(6,*) 'RSTARTH: Writing CH4P'
+      ibuf(3) = nc4to8("CH4P")
+      call wpkphs4(lu,ch4ppak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+    endif 
+
     if (phys_options%pla .and. phys_diag%pfrc) then
        ibuf(3) = nc4to8("BCDK")
        call wpkphs4(lu,bcdpfpak,   1,ibuf,lonsl,nlat,ilat,ilev,lev,lh)
@@ -3519,6 +3809,7 @@ module restart_mod
 
     close(lu)
   end if
+  write(6,*) 'RSTARTH finished'
   !---------------------------------------------------------------------
   return
  end subroutine rstarth
@@ -3532,6 +3823,60 @@ module restart_mod
         call xit('RSTARTH', errcnt)
     return
   end subroutine print_ibufbad
+
+  subroutine name_in_restarts(nam, lu, lwrk, kk, klen, result)
+   !checks if name of a field is in restart files
+   implicit none
+   integer, intent(in) :: nam
+   integer, intent(in) :: lu
+   integer, intent(in), dimension(8) :: lwrk
+   integer, intent(in) :: kk
+   integer, intent(in) :: klen
+   logical, intent(out) :: result
+
+   call fbuffin (-lu,lwrk,-8,kk,klen)
+   if (kk>=0) call print_ibufbad(lwrk(3), -1)
+   backspace (lu)
+   ! write(6,*) nam, lwrk(3)
+   if (lwrk(3) /= nam) then
+      result=.false.
+   else
+      result=.true.
+   endif
+   
+end subroutine name_in_restarts
+
+  subroutine get_name(nam, lu, lwrk, kk, klen, result)
+   !checks if name of a field is in restart files
+   implicit none
+   integer, intent(in) :: nam
+   integer, intent(in) :: lu
+   integer, intent(in), dimension(8) :: lwrk
+   integer, intent(in) :: kk
+   integer, intent(in) :: klen
+   character*4, intent(out) :: result
+
+   integer :: nam_in_file
+   integer :: I
+
+   call fbuffin (-lu,lwrk,-8,kk,klen)
+   if (kk>=0) call print_ibufbad(lwrk(3), -1)
+   backspace (lu)
+
+   nam_in_file = nam
+   DO I=1,4
+      result(I:I) = CHAR(nam_in_file) 
+      nam_in_file = ISHFT(nam_in_file, -8)
+   ENDDO
+   write(6,*)  'name: ', nam, result
+    
+   nam_in_file = lwrk(3)
+   DO I=1,4
+      result(I:I) = CHAR(nam_in_file) 
+      nam_in_file = ISHFT(nam_in_file, -8)
+   ENDDO
+   write(6,*)  'name in file: ', lwrk(3), result
+end subroutine get_name
 
 end module restart_mod
 !> \file

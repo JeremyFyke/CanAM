@@ -9,11 +9,11 @@
  subroutine read_chem_forcings(kount, is_init, is_mdayt, ijpak, ijpakz, lon1, mynode)
   use compak
   use io_labels,         only : ls, lh, lf, lx, lo, lace, lair, lsad
-  use comopen,           only : nuch, nuox, nuvt, nuem, nutr, nutp, nupf, nuoz_rad,       &
+  use comopen,           only : nuch, nuox, nuvt, nuem, nutr, nutp, nupf, nuoz_rad, nucp, &
                                 nusfcem, nuso4, nussad, nuacftem, nuxsfx
   use times_mod,         only : iday, mday, mdayt, incd
   use tracers_info_mod,  only : itraflx, modl_tracers
-  use em_scenarios_defs, only : irefmne, irefyre, irefyrv, irefmnv, irefyro, irefyra, &
+  use em_scenarios_defs, only : irefmne, irefyre, irefyrv, irefmnv, irefyro, irefyra, irefyr_ch4, &
                                 ioffyrv, ivtau, num_em_aero, ind_bc, ind_oc, ind_sulf
 
   use chem_params_mod,   only : nlvarc, levssad
@@ -175,7 +175,12 @@
   !
         call gettemi2(lon1, incd, irefyra, iday, kount, ijpak, nutr,  & 
                       num_em_aero, ind_bc, ind_oc, ind_sulf)
-    endif
+
+        ! Prognostic methane emissions
+        if (phys_options%prognostic_ch4 == 1) then
+           call getch4p(lon1,incd,irefyr_ch4,iday,kount,ijpak,nucp)
+        end if
+    end if
   end if
 
   if (phys_options%pla) then

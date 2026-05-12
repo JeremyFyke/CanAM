@@ -612,6 +612,11 @@
       end if
   end if
 
+  if (phys_options%prognostic_ch4==1) then
+    call pkzeros2(ch4ppak,ijpak,ilev)
+    call pkzeros2(ch4poxkgm2spak,ijpak,ilev)
+  endif 
+
   if (phys_options%pla .and. phys_options%pam) then
     if (phys_diag%xtrapla1) then
       call pkzeros2(sncnpak,ijpak,ilev)

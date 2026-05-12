@@ -7,7 +7,7 @@ subroutine xttemi2(pa, xemis, pressg, throw, zf, zfs, zair, &
                    levwf, levair, zh, ph, shj, pltop, fact3d, &
                    il1, il2, ilg, ilev, ntrac)
   use agcm_types_mod,   only: phys_arrays_type, phys_options
-  use tracers_info_mod, only: ibco, ibcy, ioco, iocy, iso2
+  use tracers_info_mod, only: ibco, ibcy, ioco, iocy, iso2, ich4
 
   implicit none
   integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
@@ -143,6 +143,7 @@ subroutine xttemi2(pa, xemis, pressg, throw, zf, zfs, zair, &
 
   if (phys_options%switch_new_lltrans) then 
 
+
     if (phys_options%ctem_fire) then
       ! If using prognostic fire emissions, do not include prescribed 
       ! surface-level biomass burning in the "surface" emissions category
@@ -172,6 +173,17 @@ subroutine xttemi2(pa, xemis, pressg, throw, zf, zfs, zair, &
                                + pa%sshirow(il1:il2) & ! anthro shipping (SO2)
                                ) * fso2
 
+       if ( phys_options%prognostic_ch4==1 ) then
+        x2demiss(il1:il2,ich4) = ( pa%cabbrow(il1:il2) & ! anthro biomass burning (CH4)
+                             + pa%csffrow(il1:il2) & ! surface fossil fuels (CH4)
+                             + pa%cshirow(il1:il2) & ! anthro shipping (CH4)
+                            !  Don't use savanna fires from lltrans
+                            !  + pa%csavrow(il1:il2) & ! sava, peat, agri burning (CH4)
+			    ! ...Instead add CLASSIC's surface fire emissions
+                             + pa%esc4row(il1:il2) & 
+                            )
+       end if
+    
     else
       ! If using prescribed fire emissions, do include prescribed 
       ! surface-level biomass burning in the "surface" emissions category
@@ -205,7 +217,17 @@ subroutine xttemi2(pa, xemis, pressg, throw, zf, zfs, zair, &
                                + pa%sshirow(il1:il2) & ! anthro shipping (SO2)
                                + pa%ssavrow(il1:il2) & ! sava, peat, agri burning (SO2)
                                ) * fso2
-    end if
+         
+      if ( phys_options%prognostic_ch4==1 ) then
+           x2demiss(il1:il2,ich4) = ( pa%cabbrow(il1:il2) & ! anthro biomass burning (CH4)
+                             + pa%csffrow(il1:il2) & ! surface fossil fuels (CH4)
+                             + pa%cshirow(il1:il2) & ! anthro shipping (CH4)
+                             + pa%csavrow(il1:il2) & ! sava, peat, agri burning (CH4)
+                            )
+      end if
+  
+    end if   ! end of ctem_fire logic 
+
 
   else ! old emission sectors
     
@@ -214,6 +236,10 @@ subroutine xttemi2(pa, xemis, pressg, throw, zf, zfs, zair, &
     x2demiss(il1:il2,ioco) = pa%osfcrow(il1:il2) * foco
     x2demiss(il1:il2,iocy) = pa%osfcrow(il1:il2) * focy
     x2demiss(il1:il2,iso2) = pa%ssfcrow(il1:il2) * fso2
+
+    if ( phys_options%prognostic_ch4==1 ) then
+      x2demiss(il1:il2,ich4) = pa%csfcrow(il1:il2)
+    end if
 
   end if
 
@@ -236,6 +262,10 @@ subroutine xttemi2(pa, xemis, pressg, throw, zf, zfs, zair, &
   x2demisk(il1:il2,ioco) = pa%ostkrow(il1:il2) * foco
   x2demisk(il1:il2,iocy) = pa%ostkrow(il1:il2) * focy
   x2demisk(il1:il2,iso2) = pa%sstkrow(il1:il2) * fso2
+
+  if ( phys_options%prognostic_ch4==1 ) then
+    x2demisk(il1:il2,ich4) = pa%cstkrow(il1:il2)
+  end if
 
   ! determine injection height (will be 100-300m)
   zmin = 100.
@@ -283,6 +313,10 @@ subroutine xttemi2(pa, xemis, pressg, throw, zf, zfs, zair, &
   x2demisa(il1:il2,ioco) = pa%oairrow(il1:il2) * foco
   x2demisa(il1:il2,iocy) = pa%oairrow(il1:il2) * focy
   x2demisa(il1:il2,iso2) = pa%sairrow(il1:il2) * fso2
+
+  if ( phys_options%prognostic_ch4==1 ) then
+    x2demisa(il1:il2,ich4) = pa%cairrow(il1:il2)
+  end if
 
   ! determine vertical distribution of emissions
   do k = 1,levair
@@ -343,6 +377,12 @@ subroutine xttemi2(pa, xemis, pressg, throw, zf, zfs, zair, &
      x2demisf(il1:il2,ioco) = pa%emocrow(il1:il2)  * foco
      x2demisf(il1:il2,iocy) = pa%emocrow(il1:il2)  * focy
      x2demisf(il1:il2,iso2) = pa%emso2row(il1:il2) * fso2
+  
+    if ( phys_options%prognostic_ch4==1 ) then
+      ! Don't use cfir from lltrans. Instead use ch4f-esc4 (total minus surface) from CLASSIC
+      x2demisf(il1:il2,ich4) = pa%ch4frow(il1:il2)-pa%esc4row(il1:il2)
+    end if
+  
   else
     ! prescribed 3D fire emissions from lltrans
     x2demisf(il1:il2,ibco) = pa%bfirrow(il1:il2) * fbco
@@ -350,6 +390,12 @@ subroutine xttemi2(pa, xemis, pressg, throw, zf, zfs, zair, &
     x2demisf(il1:il2,ioco) = pa%ofirrow(il1:il2) * foco
     x2demisf(il1:il2,iocy) = pa%ofirrow(il1:il2) * focy
     x2demisf(il1:il2,iso2) = pa%sfirrow(il1:il2) * fso2
+  
+    if ( phys_options%prognostic_ch4==1 ) then
+      ! Use cfir from lltrans
+       x2demisf(il1:il2,ich4) = pa%cfirrow(il1:il2)
+    end if
+
   end if 
 
   ! determine injection height (from FBBC or CFFEPS plume rise algorithm)
@@ -358,6 +404,7 @@ subroutine xttemi2(pa, xemis, pressg, throw, zf, zfs, zair, &
   if (phys_options%cffeps_plume) then
     call plumeheight(x2demisf,pa%fienrow,pa%fabrow,throw,pressg, &
                      il1,il2,ilg,ilev,ntrac,zfire,pltop,zh,ph,shj)
+
 
     do l = 1,ilev
       do il = il1,il2

@@ -23,7 +23,9 @@
   use psizes_19,       only : ilg, ilev, ntrac, levozc, levox, ioxtyp
   use chem_params_mod, only : nwflx
   use sdet_mod,        only : cossd, sinsd
-  use phys_consts,     only : pi, daylnt
+  use phys_consts,     only : pi, daylnt, rgas, rgasv
+  use radcons_mod,     only : rmch4
+  use tracers_info_mod, only: ich4
 
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
@@ -87,8 +89,15 @@
   real, dimension(ilg,ilev) :: phlrox !< Variable description\f$[units]\f$
   !
   integer :: il
+  integer :: jk
   integer :: ioztyp4
   real :: cszrow
+  real :: zrho0
+  !
+  real, dimension(ilg,ilev) :: zzoh
+  real, parameter :: zavo = 6.022045e23
+  real, parameter :: zmolgair = 28.84
+  real, parameter :: znamair = 1.e-03 * zavo / zmolgair
   !
   !     * switch to control whether mozart (iozchem=0) or randel (iozchem=1)
   !     * chemistry ozone is being used for the chemistry. until the randel
@@ -153,12 +162,12 @@
   !
   if (phys_options%pla) then
      if (phys_options%pam) then
-        call xtchempam(xrow, throw, qrow, sgpp, dshj, shj,               &
-                       pa%cszrol, zdayl, pressg, pa%sfrcrol,             &
-                       ohphs, h2o2phs, ozchm, no3phs,                    &
-                       phys_diag%xtrachem, dox4rox, doxdrox, noxdrox,    &
-                       zclf, zmratep, zfsnow, zfrain, zmlwc, zfevap,     &
-                       clrfr, clrfs, zfsubl, atau, kount, dtadv,         &
+        call xtchempam(xrow, throw, qrow, sgpp, dshj, shj,            &
+                       pa%cszrol, zdayl, pressg, pa%sfrcrol,          &
+                       ohphs, h2o2phs, ozchm, no3phs,                 &
+                       phys_diag%xtrachem, dox4rox, doxdrox, noxdrox, &
+                       zclf, zmratep, zfsnow, zfrain, zmlwc, zfevap,  &
+                       clrfr, clrfs, zfsubl, atau, kount, dtadv,      &
                        ntrac, ilg, il1, il2, ilev, lev)
      !
         if (phys_diag%xtrachem) then
@@ -169,7 +178,7 @@
      end if
   else
   !
-     call xtchemie6(xrow, throw, qrow, pa%zdetrow, dshj, shj,               &
+     call xtchemie6(xrow, throw, qrow, dshj, shj,                           &
                     pa%cszrol, zdayl, pressg, pa%sfrcrol,                   &
                     ohphs, h2o2phs, ozchm, no3phs, hno3phs, nh3phs, nh4phs, &
                     wdldrox, wdlarox, wdlcrox, wdlbrox, wdlorox, wdlsrox,   &
@@ -201,7 +210,24 @@
      if (phys_options%gas_chem) then
         pa%wflxrow(il1:il2, 1:2) = pa%wflxrow(il1:il2, 1:2) + wflxrox(il1:il2, 1:2)*saverad
      end if
+
   end if
+  !
+  ! prognostic CH4 oxidation
+  if (phys_options%prognostic_ch4 == 1) then
+     !  OH concentrations in vmr
+     do jk = 1,ilev
+        do il = il1,il2
+           zrho0 = shj(il,jk) * pressg(il)/(rgas * throw(il,jk) * &
+                   (1. + (rgasv/rgas - 1.) * qrow(il,jk)))
+           zzoh  (il,jk) = ohphs  (il,jk) * zrho0 * znamair
+        end do
+     end do
+     call ch4oxidation(ntrac, ilg, ilev, il1, il2, pa, xrow, pressg, dshj, shj, throw, zzoh, dtadv)
+  else if (phys_options%prognostic_ch4 == 2) then
+     xrow(il1:il2,1:ilev,ich4) = rmch4
+  end if
+
   !
   return
 

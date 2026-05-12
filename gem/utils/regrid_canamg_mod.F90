@@ -83,7 +83,8 @@
                [0.1, 0.2, 0.3, 0.4, 0.5, 0.6,  0.7,  0.8,  0.9,  1.0, &
                 1.2, 1.6, 2.2, 3.0, 4.0, 7.0, 12.0, 22.0, 42.0, 62.0]
   integer, parameter :: num_pfts = 9
-  character(len=30), dimension(num_pfts) :: land_pfts = &
+  integer, parameter :: len_land_pft = 30
+  character(len=len_land_pft), dimension(num_pfts) :: land_pfts = &
                    ["Needleleaf evergreen trees    ", "Needleleaf deciduous trees    ", &
                     "Broadleaf evergreen trees     ", "Broadleaf deciduous cold trees", &
                     "Broadleaf deciduous dry trees ", "C3 crops                      ", &
@@ -470,11 +471,11 @@
          if (level_s == "V") then
             call ncf_close(iv, ni_out, nj_out, nlevs, lon_out, lat_out,  &
                            lon_bounds, lat_bounds, level_s, vert_cord, lev_bnds, &
-                           hyb_a_ptr, hyb_b_ptr, land_pfts)
+                           hyb_a_ptr, hyb_b_ptr, len_land_pft, land_pfts)
          else
             call ncf_close(iv, ni_out, nj_out, nlevs, lon_out, lat_out,  &
                            lon_bounds, lat_bounds, level_s, vert_cord, lev_bnds, &
-                           hyb_a_ptr, hyb_b_ptr)
+                           hyb_a_ptr, hyb_b_ptr, len_land_pft)
          end if
      end do
   else
@@ -878,7 +879,7 @@
    nlevs = jk
 
    if (nlevs == soil_nlevs) vert_dim_type(ncidx) = 'S' ! Assumes a land scheme field with soil levels
-!   if (nlevs == num_pfts) vert_dim_type(ncidx) = 'V' ! Assumes a land scheme field with PFTS
+   if (nlevs == num_pfts) vert_dim_type(ncidx) = 'V' ! Assumes a land scheme field with PFTS
 
    if (is_GZ_diag) then
       is_mom = .false. ; is_thermo = .false.
@@ -1038,7 +1039,7 @@
    end select
 
    if (write_netcdf_output) then
-      call ncf_def(flabel, ni_out, nj_out, nlevs, vert_dim_type(ncid), ncid)
+      call ncf_def(flabel, ni_out, nj_out, nlevs, vert_dim_type(ncid), len_land_pft, ncid)
       call ncf_write(fvar_g, ni_out, nj_out, nk_out, ntime, ncid)
    else
       !if (split_levels) then

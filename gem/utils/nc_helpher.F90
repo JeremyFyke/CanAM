@@ -70,23 +70,24 @@
   end subroutine ncf_alloc
 
   ! Create the netCDF file and define dimensions
-  subroutine ncf_def(flabel, ni, nj, nlev, vert_typ, fidx)
+  subroutine ncf_def(flabel, ni, nj, nlev, vert_typ, veg_type_len, fidx)
    implicit none
 
    integer, intent(in) :: ni, nj, nlev
+   integer, intent(in) :: veg_type_len
    integer, intent(in) :: fidx
    character(len=1), intent(in) :: vert_typ
    character(len=4), intent(in) :: flabel
 
    character(len=1024) :: filename
    integer :: fid, vid, lev_var_id
-   integer :: xdim_id, ydim_id, zdim_id, tdim_id, nbdim_id, zbdim_id, hyb_coeff_id
+   integer :: xdim_id, ydim_id, zdim_id, tdim_id, vdim_id, nbdim_id, zbdim_id, hyb_coeff_id
    integer, dimension(3) :: arr3d_dims
    integer, dimension(4) :: arr4d_dims
    character(len=40) :: lng_name
    character(len=50) :: std_name
    character(len=3)  :: unit_str
-   character(len=6)  :: lev_dim_name
+   character(len=7)  :: lev_dim_name
    logical :: file_exist
 
    filename = trim(ncf_outdir) // "/" // trim(flabel) // ".nc"
@@ -167,7 +168,8 @@
          end select
          call nc_check(nf90_def_dim(fid, trim(lev_dim_name), nlev, zdim_id))
          if (vert_typ == 'V') then
-            call nc_check(nf90_def_var(fid, trim(lev_dim_name), NF90_CHAR, zdim_id, lev_var_id))
+            call nc_check(nf90_def_dim(fid, "vegtype_len", veg_type_len, vdim_id))
+            call nc_check(nf90_def_var(fid, trim(lev_dim_name), NF90_CHAR, [vdim_id, zdim_id], lev_var_id))
          else
             call nc_check(nf90_def_var(fid, trim(lev_dim_name), NF90_FLOAT, zdim_id, lev_var_id))
          end if
@@ -263,7 +265,8 @@
 
   ! Close the netCDF file
   subroutine ncf_close(fidx, ni, nj, num_levs, lon, lat, lon_bnds, lat_bnds, &
-                       vert_typ, vert_levs, lev_bnds, hyb_ap_arr, hyb_b_arr, pfts)
+                       vert_typ, vert_levs, lev_bnds, hyb_ap_arr, hyb_b_arr, &
+                       veg_type_len, pfts)
    implicit none
 
    integer, intent(in) :: ni, nj
@@ -276,7 +279,8 @@
    real(real64), dimension(:), pointer :: hyb_ap_arr
    real(real64), dimension(:), pointer :: hyb_b_arr
    character(len=1), intent(in) :: vert_typ
-   character(len=*), dimension(num_levs), optional :: pfts
+   integer, intent(in) :: veg_type_len
+   character(len=veg_type_len), dimension(num_levs), optional :: pfts
 
    integer :: fid, wct, lev_var_id
    real, dimension(ni) :: lon1d

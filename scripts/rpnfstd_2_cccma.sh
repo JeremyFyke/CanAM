@@ -291,7 +291,7 @@ for n in $(seq ${num_model_chunks_per_post_proc}); do
 
         wait ${pids[${mm}]} || failures="${failures} $mm"
 
-        gsdir=${uxxx}_${runid}_${chunk_start_year}_m${mo}_gs
+        gsdir=${uxxx}_${runid}_${padded_start_year}_m${mo}_gs
         save $workdir/output/model/gsdir/${gem_date_string}00_${mo} $gsdir
     done
 

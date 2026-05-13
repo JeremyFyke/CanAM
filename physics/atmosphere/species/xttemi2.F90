@@ -7,7 +7,7 @@ subroutine xttemi2(pa, xemis, pltop, pressg, throw, zf, zfs,      &
                    zair, zwf, levair, levwf, zh, ph, shj, fact3d, &
                    il1, il2, ilg, ilev, ntrac)
   use agcm_types_mod,   only: phys_arrays_type, phys_options
-  use tracers_info_mod, only: ibco, ibcy, ioco, iocy, iso2
+  use tracers_info_mod, only: ibco, ibcy, ioco, iocy, iso2, ich4
 
   implicit none
   integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
@@ -155,7 +155,18 @@ subroutine xttemi2(pa, xemis, pltop, pressg, throw, zf, zfs,      &
                            + pa%sshirow(il1:il2) & ! anthro shipping (SO2)
                            ) * fso2
 
-  ! then if necessary, add surface-level biomass burning emissions.  
+  if (phys_options%prognostic_ch4) then
+     x2demiss(il1:il2,ich4) = ( pa%cabbrow(il1:il2) & ! anthro biomass burning (CH4)
+                              + pa%csffrow(il1:il2) & ! surface fossil fuels (CH4)
+                              + pa%cshirow(il1:il2) & ! anthro shipping (CH4)
+                            !  Don't use savanna fires from lltrans
+                            !  + pa%csavrow(il1:il2) & ! sava, peat, agri burning (CH4)
+                            ! ...Instead add CLASSIC's surface fire emissions
+                             + pa%esc4row(il1:il2) &
+                            )
+  end if
+
+  ! then if necessary, add surface-level biomass burning emissions.
   if (phys_options%ctem_fire) then
     if (.not. phys_options%cffeps_plume) then
       ! add CLASSIC's surface fire emissions
@@ -165,6 +176,11 @@ subroutine xttemi2(pa, xemis, pltop, pressg, throw, zf, zfs,      &
       x2demiss(il1:il2,iocy) = x2demiss(il1:il2,iocy) + pa%esocrow(il1:il2) * focy
       x2demiss(il1:il2,iso2) = x2demiss(il1:il2,iso2) + pa%esso2row(il1:il2) * fso2
     end if
+    !
+    ! Add CLASSIC's surface fire emissions
+    if (phys_options%prognostic_ch4) then
+       x2demiss(il1:il2,ich4) = x2demiss(il1:il2,ich4) + pa%esc4row(il1:il2)
+    end if
   else 
     ! add prescribed surface fire emissions
     x2demiss(il1:il2,ibco) = x2demiss(il1:il2,ibco) + pa%bsavrow(il1:il2) * fbco
@@ -172,8 +188,13 @@ subroutine xttemi2(pa, xemis, pltop, pressg, throw, zf, zfs,      &
     x2demiss(il1:il2,ioco) = x2demiss(il1:il2,ioco) + pa%osavrow(il1:il2) * foco
     x2demiss(il1:il2,iocy) = x2demiss(il1:il2,iocy) + pa%osavrow(il1:il2) * focy
     x2demiss(il1:il2,iso2) = x2demiss(il1:il2,iso2) + pa%ssavrow(il1:il2) * fso2
-  end if
+    !
+    ! Add savanna fires from lltrans (sava, peat, agri burning (CH4))
+    if (phys_options%prognostic_ch4) then
+       x2demiss(il1:il2,ich4) = x2demiss(il1:il2,ich4) + pa%csavrow(il1:il2)
+    end if
 
+  end if
 
   ! use x2demiss to update xemis (inject into near-surface layer)
   do n = 1,ntrac
@@ -193,6 +214,10 @@ subroutine xttemi2(pa, xemis, pltop, pressg, throw, zf, zfs,      &
   x2demisk(il1:il2,ioco) = pa%ostkrow(il1:il2) * foco
   x2demisk(il1:il2,iocy) = pa%ostkrow(il1:il2) * focy
   x2demisk(il1:il2,iso2) = pa%sstkrow(il1:il2) * fso2
+
+  if (phys_options%prognostic_ch4) then
+    x2demisk(il1:il2,ich4) = pa%cstkrow(il1:il2)
+  end if
 
   ! determine injection height (will be 100-300m)
   zmin = 100.
@@ -239,6 +264,10 @@ subroutine xttemi2(pa, xemis, pltop, pressg, throw, zf, zfs,      &
   x2demisa(il1:il2,ioco) = pa%oairrow(il1:il2) * foco
   x2demisa(il1:il2,iocy) = pa%oairrow(il1:il2) * focy
   x2demisa(il1:il2,iso2) = pa%sairrow(il1:il2) * fso2
+
+  if (phys_options%prognostic_ch4) then
+    x2demisa(il1:il2,ich4) = pa%cairrow(il1:il2)
+  end if
 
   ! determine vertical distribution of emissions
   do k = 1,levair
@@ -307,7 +336,12 @@ subroutine xttemi2(pa, xemis, pltop, pressg, throw, zf, zfs,      &
       x2demisf(il1:il2,ioco) = (pa%emocrow(il1:il2)-pa%esocrow(il1:il2)) * foco
       x2demisf(il1:il2,iocy) = (pa%emocrow(il1:il2)-pa%esocrow(il1:il2)) * focy
       x2demisf(il1:il2,iso2) = (pa%emso2row(il1:il2)-pa%esso2row(il1:il2))*fso2  
-    end if 
+
+      if (phys_options%prognostic_ch4) then
+      ! Don't use cfir from lltrans. Instead use ch4f-esc4 (total minus surface) from CLASSIC
+         x2demisf(il1:il2,ich4) = pa%ch4frow(il1:il2)-pa%esc4row(il1:il2)
+      end if
+    end if
   else
     ! prescribed 3D fire emissions from lltrans
     x2demisf(il1:il2,ibco) = pa%bfirrow(il1:il2) * fbco
@@ -315,6 +349,12 @@ subroutine xttemi2(pa, xemis, pltop, pressg, throw, zf, zfs,      &
     x2demisf(il1:il2,ioco) = pa%ofirrow(il1:il2) * foco
     x2demisf(il1:il2,iocy) = pa%ofirrow(il1:il2) * focy
     x2demisf(il1:il2,iso2) = pa%sfirrow(il1:il2) * fso2
+  
+    if (phys_options%prognostic_ch4) then
+      ! Use cfir from lltrans
+       x2demisf(il1:il2,ich4) = pa%cfirrow(il1:il2)
+    end if
+
   end if 
 
 
@@ -324,6 +364,7 @@ subroutine xttemi2(pa, xemis, pltop, pressg, throw, zf, zfs,      &
   if (phys_options%cffeps_plume) then
     call plumeheight(x2demisf,pa%fienrow,pa%fabrow,throw,pressg, &
                      il1,il2,ilg,ilev,ntrac,zfire,pltop,zh,ph,shj)
+
 
     do l = 1,ilev
       do il = il1,il2

@@ -23,8 +23,9 @@
   use psizes_19,       only : ilg, ilev, klev, ntrac, levozc, levox, ioxtyp
   use chem_params_mod, only : nwflx
   use sdet_mod,        only : cossd, sinsd
-  use phys_consts,     only : pi, daylnt
-  use tracers_info_mod,  only: modl_tracers, itpb, itrn
+  use phys_consts,     only : pi, daylnt, rgas, rgasv
+  use radcons_mod,     only : rmch4
+  use tracers_info_mod,  only: modl_tracers, itpb, itrn, ich4
 
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
@@ -94,6 +95,12 @@
   real :: delc
   real :: fact
   real :: xmmr
+  real :: zrho0
+  !
+  real, dimension(ilg,ilev) :: zzoh
+  real, parameter :: zavo = 6.022045e23
+  real, parameter :: zmolgair = 28.84
+  real, parameter :: znamair = 1.e-03 * zavo / zmolgair
   !
   !     * switch to control whether mozart (iozchem=0) or randel (iozchem=1)
   !     * chemistry ozone is being used for the chemistry. until the randel
@@ -230,6 +237,21 @@
            xrow(il, jk, itpb) = xrow(il, jk, itpb) + xmmr * delc
         end do
      end do
+  end if
+  !
+  ! prognostic CH4 oxidation
+  if (phys_options%prognostic_ch4) then
+     !  OH concentrations in vmr
+     do jk = 1,ilev
+        do il = il1,il2
+           zrho0 = shj(il,jk) * pressg(il)/(rgas * throw(il,jk) * &
+                   (1. + (rgasv/rgas - 1.) * qrow(il,jk)))
+           zzoh  (il,jk) = ohphs  (il,jk) * zrho0 * znamair
+        end do
+     end do
+     call ch4oxidation(ntrac, ilg, ilev, il1, il2, pa, xrow, pressg, dshj, shj, throw, zzoh, dtadv)
+  else
+     xrow(il1:il2,1:ilev,ich4) = rmch4
   end if
 
   return

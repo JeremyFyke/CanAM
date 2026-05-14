@@ -1,0 +1,160 @@
+#!/bin/bash
+set -e
+# Executable script that takes in a CanAM-GEM configuration type and
+# and setup the maestro suite to run the model with the stated
+# configuration.
+#
+# Functions are defined at the top. See code below MAIN PROGRAM for how they are called
+
+THIS_SCRIPT_PATH=$(type $0|awk '{print $3}') # pathname of this script
+THIS_SCRIPT_NAME=$(basename $THIS_SCRIPT_PATH)
+#~~~~~~~~~~
+# Functions
+#~~~~~~~~~~
+function usage(){
+    echo "$(basename $0): cfg=default"
+    echo ""
+    echo "  Configure the maestro suite for canesm experiment, adding the appropriate  "
+    echo "      configuration files to the 'config' directory (i.e. namelists, input/output config files,"
+    echo "      etc."
+    echo ""
+    echo "  cfg     : (optional) The (directory) name of thhe configuration to use for the experiment."
+    echo "                  Defaults to the 'default' configuration in GEM_cfgs directory in the repo."
+    echo ""
+}
+
+function setup_maestro_suite(){
+    local maestro_src_dir maestro_dest_dir
+
+    maestro_src_dir=${CANESM_SRC_ROOT}/CanAM/gem/maestrofiles
+    maestro_dest_dir=${WRK_DIR}/sequencer
+    rsync -az --exclude=listings --exclude=hub --exclude=sequencing --exclude=logs --exclude=config ${maestro_src_dir}/ ${maestro_dest_dir}
+
+    pushd ${maestro_dest_dir} >> /dev/null
+    mkdir -p logs sequencing listings hub
+    export SEQ_EXP_HOME=${PWD}
+    makelinks -f -e ${CANESM_RUNID} -d $HOME/.suites/.default_links
+    ln -s ${maestro_dest_dir} ${suite_dir}/${CANESM_RUNID}
+    popd >> /dev/null
+}
+
+function setup_gem_configs(){
+    local cfg_base_dir config_src_dir
+
+    cfg_base_dir=${CANESM_SRC_ROOT}/CanAM/gem/GEM_cfgs
+    config_src_dir=${cfg_base_dir}/${cfg_dir}
+
+    ### make sure machine names are correctly defined
+    FRONTEND=${TRUE_HOST}
+    [[ $TRUE_HOST == moira ]] && FRONTEND=ppp7
+    [[ $TRUE_HOST == conrad   ]] && FRONTEND=ppp8
+    BACKEND=${TRUE_HOST}
+    [[ $TRUE_HOST == *ppp7 ]] && BACKEND=moira
+    [[ $TRUE_HOST == *ppp8 ]] && BACKEND=conrad
+
+    cp -pr ${CANESM_SRC_ROOT}/CanAM/gem/maestrofiles/config ${WRK_DIR}/config
+    cp ${config_src_dir}/canesm.cfg          ${WRK_DIR}/config
+    cp ${config_src_dir}/model_run.cfg       ${WRK_DIR}/config/canesm/runcycle
+    cp ${config_src_dir}/postproc.cfg        ${WRK_DIR}/config/canesm/runcycle
+    cp ${config_src_dir}/outcfg.out          ${WRK_DIR}/config/canesm/runcycle/model_run/gem
+    cp ${config_src_dir}/gem_settings.nml    ${WRK_DIR}/config/canesm/runcycle/model_run/gem
+    cp ${config_src_dir}/physics_input_table ${WRK_DIR}/config/canesm/runcycle/model_run/gem
+    cp ${config_src_dir}/resources.def       ${WRK_DIR}/sequencer/resources
+    cp ${config_src_dir}/model_restarts.xml  ${WRK_DIR}/sequencer/resources/canesm/runcycle/model_run
+
+    cp ${CANESM_SRC_ROOT}/CONFIG/COMMON/namelists/AGCM/canam_settings ${WRK_DIR}/config/canesm/runcycle/model_run/gem/canam_settings
+    cp ${CANESM_SRC_ROOT}/CONFIG/COMMON/namelists/AGCM/classic_settings ${WRK_DIR}/config/canesm/runcycle/model_run/gem/classic_settings
+    
+    # For temporary development work on CanAM-GEM, use the CanAN-5.1 based canam_settings in the
+    # GEM_cfg directories (if it exist)
+    if [[ -e ${config_src_dir}/canam_settings ]] ; then
+      cp ${config_src_dir}/canam_settings ${WRK_DIR}/config/canesm/runcycle/model_run/gem/canam_settings
+    fi
+
+    if [[ $FRONTEND == ppp* ]]; then
+      sed -i -e "s/FRONTEND=.*/FRONTEND=$FRONTEND/" -e "s/BACKEND=.*/BACKEND=$BACKEND/" -e "s/SEQ_DEFAULT_MACHINE=.*/SEQ_DEFAULT_MACHINE=$FRONTEND/" ${WRK_DIR}/sequencer/resources/resources.def
+    fi
+
+    ln -s ${WRK_DIR}/config ${suite_dir}/${CANESM_RUNID}/config
+    ln -s ${WRK_DIR}/bin ${suite_dir}/${CANESM_RUNID}/executables
+
+    # store necessary vars in experiment.cfg file
+    echo "CANESM_SRC_ROOT=${CANESM_SRC_ROOT}" >> ${WRK_DIR}/sequencer/experiment.cfg
+    echo "CANESM_runid=${CANESM_RUNID}" >> ${WRK_DIR}/sequencer/experiment.cfg
+
+}
+
+function parse_arguments(){
+    local var val arg opt
+
+    # Flags
+    while getopts h opt; do
+        case $opt in
+            h) usage; exit 0;;
+            ?) echo "Invalid flag! --> $opt <--"; usage; exit 1;;
+        esac
+    done
+    shift $(( OPTIND - 1 ))
+
+    # Arguments
+    cfg_dir=""
+    suite_dir=""
+    for arg in "$@"; do
+        case $arg in
+            *=*)
+                var=$(echo $arg | awk -F\= '{printf "%s",$1}')
+                val=$(echo $arg | awk -F\= '{printf "%s",$2}')
+                case $var in
+                    cfg_dir) cfg_dir="$val" ;; # file containing high level config settings
+                    suite_dir) suite_dir="$val" ;; # file containing high level config settings
+                            *) echo "Invalid command line arg --> $arg <--"; usage; exit 1 ;;
+                esac ;;
+              *)
+                echo "Invalid command line arg --> $arg <--"; usage; exit 1 ;;
+        esac
+    done
+
+    # if the config file isn't given, assume we are looking for canesm.cfg in the calling directory
+    [[ -z $cfg_dir ]] && cfg_dir="default"
+    [[ -z ${suite_dir} ]] && suite_dir=${HOME}/.suites/canesm
+    return 0
+}
+
+#*********************************************#
+#           MAIN PROGRAM
+#*********************************************#
+#[[ -z "${runid_env}" ]] && { echo "runid_env must bet set. Source env_setup_file"; exit 1; }
+#[[ -z "${CCRNSRC}" ]]   && { echo "CCRNSRC must bet set. Source env_setup_file"; exit 1; }
+[[ -z "${CANESM_RUNID}" ]] && { echo "CANESM_RUNID must bet set. Source env_setup_file"; exit 1; }
+[[ -z "${CANESM_SOURCE_DIR}" ]]   && { echo "CANESM_SOURCE_DIR must bet set. Source env_setup_file"; exit 1; }
+
+call_dir=$(pwd)
+
+#~~~~~~~~~~~~~~~~~
+# Parse Arguments
+#~~~~~~~~~~~~~~~~~
+parse_arguments $@
+
+#CANESM_SRC_ROOT=${CCRNSRC}/CanESM
+#CANESM_RUNID=${runid_env}
+CANESM_SRC_ROOT=${CANESM_SOURCE_DIR}
+
+# create config directory
+if [ -d ${WRK_DIR}/sequencer/stats ] ; then
+  rm -rf ${WRK_DIR}/sequencer ${WRK_DIR}/tmp_sequencing_files
+fi
+mkdir -p ${WRK_DIR}/sequencer
+
+
+# create executables directory
+mkdir -p ${WRK_DIR}/bin
+
+#~~~~~~~~~~~~~~~~~
+# Setup the maestro suite
+#~~~~~~~~~~~~~~~~~
+setup_maestro_suite
+
+#~~~~~~~~~~~~~~~~~
+# Setup the configuration sub-directory of the maestro suite with the requested configuration files
+#~~~~~~~~~~~~~~~~~
+setup_gem_configs

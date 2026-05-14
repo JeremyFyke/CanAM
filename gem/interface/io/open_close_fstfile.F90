@@ -5,7 +5,7 @@
 !
  module canam_phys_fst_io
    use agcm_types_mod, only : phys_options
-   use comopen,        only : nualb, nughg, nusv, nusno
+   use comopen,        only : nualb, nughg, nusv, nusno, nuxsfx
 
    public  :: open_phys_inputfiles
    public  :: close_phys_inputfiles
@@ -21,16 +21,22 @@
     integer :: iun
     character(len=512) :: fstfile
 
-    fstfile = trim(inputdir) // '/albtab.fst'
+    fstfile = trim(inputdir) // '/MODEL_INPUT/albtab.fst'
     call open_fstfile(iun, fstfile)
     nualb = iun
     nughg = iun
     nusno = iun
 
     if (phys_options%with_solvar) then
-       fstfile = trim(inputdir) // '/varsolar.fst'
+       fstfile = trim(inputdir) // '/MODEL_INPUT/varsolar.fst'
        call open_fstfile(iun, fstfile)
        nusv = iun
+    end if
+
+    if (.not. phys_options%specified_co2) then
+       fstfile = trim(inputdir) // '/ANALYSIS'
+       call open_fstfile(iun, fstfile)
+       nuxsfx = iun
     end if
 
     return
@@ -76,6 +82,11 @@
     if (phys_options%with_solvar) then
        ier = fstfrm(nusv)
        ier = fclos(nusv)
+    end if
+
+    if (.not. phys_options%specified_co2) then
+       ier = fstfrm(nuxsfx)
+       ier = fclos(nuxsfx)
     end if
 
     return

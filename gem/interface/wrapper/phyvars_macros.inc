@@ -11,6 +11,9 @@
 #  define PHY_INVARIANTS .true.
 #endif
 
+! This first section is used in phybusinit for setting up the fields on the Physics buses
+#if defined(PHYSBUSDEF)
+
 #define PHYVAR2D13(NAME, DESC) call gesdict(ni, nk, NAME, # DESC)
 
 #define PHYVAR2D12(NAME, DESC1, DIMS, DESC2) PHYVAR2D13(NAME, DESC1 ## DIMS ##  DESC2)
@@ -63,17 +66,19 @@
 # define ILG_12_DIM                            A*"//C_12//"
 # define ILG_4_DIM                             A*"//C_4//"
 # define ILG_2_DIM                             A*"//C_2//"
-# define ILG_ILEV_KEXTT_DIM                    T*"//C_KEXTT//"
-# define ILG_ILEV_KINTS_DIM                    T*"//C_KINTS//"
-# define ILG_ILEV_ISDNUM_DIM                   T*"//C_ISDNUM//"
-# define ILG_ILEV_NRFP_DIM                     T*"//C_NRFP//"
-# define ILG_ILEV_NTRAC_DIM                    T*"//C_NTRAC//"
-# define ILG_ILEV_NCHDG_DIM                    T*"//C_NCHDG//"
-# define ILG_ILEV_3_DIM                        T*"//C_3//"
-# define ILG_ILEV_2_DIM                        T*"//C_2//"
-# define ILG_ILEV_IM_DIM                       T*"//C_IM//"
+# define ILG_KLEV_KEXTT_DIM                    T*"//C_KEXTT//"
+# define ILG_KLEV_KINTS_DIM                    T*"//C_KINTS//"
+# define ILG_KLEV_ISDNUM_DIM                   T*"//C_ISDNUM//"
+# define ILG_KLEV_NRFP_DIM                     T*"//C_NRFP//"
+# define ILG_KLEV_NTRAC_DIM                    T*"//C_NTRAC//"
+# define ILG_KLEV_NCHDG_DIM                    T*"//C_NCHDG//"
+# define ILG_KLEV_3_DIM                        T*"//C_3//"
+# define ILG_KLEV_2_DIM                        T*"//C_2//"
+# define ILG_KLEV_IM_DIM                       T*"//C_IM//"
 # define ILG_DIM                               A
-# define ILG_ILEV_DIM                          T
+# define ILG_KLEV_DIM                          T
+# define ILG_7_7_DIM                           A*"//C_ISCCP_PT//"
+# define ILG_40_DIM                            A*"//C_COSP_ACTIVE//"
 
 #define PHYVAR2D1(NAME, DESC1, DIMS, DESC2) PHYVAR2D12(NAME, DESC1, DIMS, DESC2)
 
@@ -83,4 +88,18 @@
 # define MKARR4DN(PNAME,PTAR,NI,NK,NN,NM,ONAME,DECR,PBUS,INIT,RSRT,INAME) PHYVAR2D1(n_ ## PNAME, VN=PNAME ;ON=ONAME ; VD=PTAR DECR ;VS=,NI ## _ ## NK ## _ ## NN ## _ ## NM ## _DIM, ;VB=PBUS ## INIT;INAME)
 # define MKSARR2DN(PNAME,PTAR,NI,NK,ONAME,DECR,PBUS,INIT,RSRT,INAME) PHYVAR2D1(n_ ## PNAME, VN=PNAME ;ON=ONAME ; VD=PTAR DECR ;VS=,NI ## _ ## NK ## _DIM, ;VB=PBUS ## INIT;INAME)
 # define MKSARR3DN(PNAME,PTAR,NI,NK,NN,ONAME,DECR,PBUS,INIT,RSRT,INAME) PHYVAR2D1(n_ ## PNAME, VN=PNAME ;ON=ONAME ; VD=PTAR DECR ;VS=,NI ## _ ## NK ## _ ## NN ## _DIM, ;VB=PBUS ## INIT;INAME)
+
+! This second section is used in canam_gem_phy_incfgs for adding CanAM invariants and 
+! restart fields to the Physics input table at runtime
+#elif defined(PHYRESTARTS)
+
+#  define MKARR1DN(PNAME,PTAR,NI,ONAME,DECR,PBUS,INIT,RSRT,INAME) PHYINPUTCFG(PNAME,ONAME,1,RSRT,INAME)
+#  define MKARR2DN(PNAME,PTAR,NI,NK,ONAME,DECR,PBUS,INIT,RSRT,INAME) PHYINPUTCFG(PNAME,ONAME,NK,RSRT,INAME)
+#  define MKARR3DN(PNAME,PTAR,NI,NK,NN,ONAME,DECR,PBUS,INIT,RSRT,INAME) PHYINPUTCFG(PNAME,ONAME,NK ## * ## NN,RSRT,INAME)
+#  define MKARR4DN(PNAME,PTAR,NI,NK,NN,NM,ONAME,DECR,PBUS,INIT,RSRT,INAME) PHYINPUTCFG(PNAME,ONAME,NK ## * ## NN ## * ## NM,RSRT,INAME)
+
+#  define MKSARR2DN(PNAME,PTAR,NI,NK,ONAME,DECR,PBUS,INIT,RSRT,INAME) PHYINPUTCFG(PNAME,ONAME,NK,RSRT,INAME)
+#  define MKSARR3DN(PNAME,PTAR,NI,NK,NN,ONAME,DECR,PBUS,INIT,RSRT,INAME) PHYINPUTCFG(PNAME,ONAME,NK ## * ## NN,RSRT,INAME)
+
+#endif
 

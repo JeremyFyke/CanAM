@@ -70,19 +70,6 @@ module psizes_19
   !
   use msizes
   implicit none
-  integer :: ilendyn
-  integer :: ilenrst
-  integer :: ipid
-  integer :: ipidtmp
-  integer :: ivaltr
-  integer :: maxlen
-  integer :: nlev1e
-  integer :: nlev2e
-  integer :: nlev3e
-  integer :: nleve
-  !.....work space requirements
-  !     ipid is calculated in inparms_16
-
   !.....land surface (class)
   !
   !     * number of distinct canopy types in class
@@ -166,8 +153,10 @@ module psizes_19
   integer, parameter :: levair = 25
 
   ! nxloc => number of subcolumns to use for mcica
+  ! nxloc_cosp => number of subcolumns to use for COSP
   integer :: nxloc = 1
-
+  integer :: nxloc_cosp = 1
+  
 !NOTE: The following 3 variables (nrfp, levrf, and max_sam) are not paramaters,
 !      but initial value; they can and will be reset in the rad_force2 module
 !      if radiative forcing is enabled
@@ -203,6 +192,20 @@ module psizes_19
 
    integer :: izpblt  ! Number of diagnostic PBL thermodynamic state levels
    integer :: izpblm  ! Number of diagnostic PBL momentum state levels
+
+  ! * Spectral dynamical core specific parameters
+  integer :: ilendyn
+  integer :: ilenrst
+  integer :: ipid
+  integer :: ipidtmp
+  integer :: ivaltr
+  integer :: maxlen
+  integer :: nlev1e
+  integer :: nlev2e
+  integer :: nlev3e
+  integer :: nleve
+  !.....work space requirements
+  !     ipid is calculated in inparms_16
 
 contains
 

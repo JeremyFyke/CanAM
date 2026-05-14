@@ -18,16 +18,12 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    use iso_c_binding
    use wb_itf_mod,        only: wb_get
    use phy_status,        only: PHY_ERROR, PHY_OK, phy_error_L
-   use phy_options,       only: delt, jdateo
-   use phybus,            only: entbus, perbus, dynbus, volbus
-   use phybusalloc,       only: phybusalloc1
+   use phy_options,       only: delt, jdateo, debug_mem_L
+   use phymem,            only: phymem_alloc
    use agcm_types_mod,    only: phys_diag
-   use msizes,            only: im, ntld, ntlk, ntwt, lonsz, &
-                                ilev, ilevp1, ilevp2, levs, lonsl, lonp, nlatj, &
-                                ilg, ilgz, ilgl, ilgk, ilgw, ilgm, ip0j
+   use msizes,            only: im, ntld, ntlk, ntwt, ilev, ilevp1, ilevp2, levs, &
+                                ilg, ilgl, ilgk, ilgw, ilgm, ip0j, ptoitx, klev
    use psizes_19,         only: ican, ilglc, ilgim
-   use cosp_defs,         only: use_vgrid
-   use phys_cosp_itf,     only: llidar, lradar
    use canam_phys_fst_io, only: open_phys_inputfiles, close_phys_inputfiles
    use agcm_phys_init_mod, only: agcm_phys_init
    use mpi_info_mod,      only: mynode
@@ -106,12 +102,11 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    !          2) it reads the radiation files if necessary.
    !          3) it constructs the 3 main buses dictionaries.
    !*@/
-#include <msg.h>
+#include <rmn/msg.h>
 #include <rmnlib_basics.hf>
    character(len=512) :: inputdir
    integer :: tracers_ou
    real    :: pinv
-   real    :: ptoit
    real(kind=8)  :: ptoit_8
 
    integer :: ier, ii
@@ -138,14 +133,6 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
 ! --------------------------------------------------------
    ! Set 'msizes' fields
    ilg = p_ni
-  !     * number of longitudes on the physics grid
-   lonsl = p_ni
-  !     * grid points per slice in physics
-   lonp = p_ni
-  !     * zonal mean latitude dimension
-   ilgz = lonsz + 1
-  !     * number of chained physics latitudes or 1 for sublatitude cases
-   nlatj = max(lonp / lonsl, 1)
    ip0j = p_ni*p_nj
   !
   !     * physics tile gathered array dimension
@@ -160,6 +147,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    ilevp1 = ilev + 1
    ilevp2 = ilev + 2
    levs = ilev
+   klev  = p_nk
 !
    ! Set land surface (class) gathered array sizes.
    ilglc = ilgl * ican !<
@@ -180,30 +168,23 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    sg  = hybm(1:p_nk-1)
    shb = hybt(1:p_nk-1)
    lh = nint(hybm(1:p_nk) * 1000.0)
-   ptoit = real(ptoit_8, kind=4)
-   if (phys_diag%switch_cosp_diag .and. (.not. use_vgrid)) then
-! If use_vgrid=.true. then grid defined in cosp_sim_driver
-! If not, need to put "flipped" levels in lh into llidar and lradar
-      do ii = 1, ilev
-         llidar(ii) = lh(ilev - ii + 1)
-         lradar(ii) = llidar(ii)
-      end do
-   end if
+   ptoitx = real(ptoit_8, kind=4)
    !
    ! Open the input file containing the surface albedo forcing fields.
-   call open_phys_inputfiles(inputdir)
+   call open_phys_inputfiles(F_path_S)
    !
    !--------------------------------------------------------------------------
    ! * Define all the time-invariant constants for the physics.
    !
-   call agcm_phys_init(mynode, shb, sg, ptoit, lh, inputdir)
+   call agcm_phys_init(mynode, shb, sg, ptoitx, lh, inputdir)
    !
+   ! Read needed CO2 fluxes from restart for free CO2 runs
+   call read_co2_flux_restart(mynode)
 
    ! Close the (albedo and 'solvar') input file.
    call close_phys_inputfiles()
 
-   ! CONSTRUCTION OF THE 4 MAIN BUSES DICTIONARIES:
-   ! BUSENT, BUSDYN, BUSPER and BUSVOL
+   ! CONSTRUCTION OF THE MAIN BUSES DICTIONARIES:
    ! - - - - - - - - - - - - - - - - -
    call phybusinit(p_ni, p_nk)
    if (phy_error_L) then
@@ -211,8 +192,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
       return
    endif
 
-   nullify(entbus, perbus, dynbus, volbus)
-   ier = phybusalloc1(p_nj, entbus, perbus, dynbus, volbus)
+   ier = phymem_alloc(p_nj, debug_mem_L)
    if (phy_error_L .or. .not. RMN_IS_OK(ier)) return
 
    F_istat = PHY_OK

@@ -927,11 +927,10 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   ! geopotential
 
   call calc_gph(phys_arrays%zgrol, throw, shtj, pressg, phys_arrays%phisrow, rgas, ilg, &
-                ilev, lev, il1, il2)
+                klev, ilev, lev, il1, il2)
 
   ! relative humidity (computed as in diagnostics)
-  call layer_rh_diag(phys_arrays%rhrol, phys_arrays%tarol, phys_arrays%qarol, &
-                     pressg, ilg, ilev, il1, il2)
+  call layer_rh_diag(phys_arrays%rhrol, throw, qrow, pressg, ilg, ilev, klev, il1, il2)
   !
   !* calculate pressure.
   do l = 1,ilev
@@ -985,7 +984,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
               shj, shtj1, atau, cszchem, o3phs, hno3phs, nh3phs, nh4phs,   &
               sgpp, depbrol, zclf, zmratep, zfsnow, zfrain, zmlwc, zfevap, &
               clrfr, clrfs, zfsubl, ozchm, gmt, dtadv, saverad,            &
-              kount, il1, il2, lev)
+              kount, il1, il2)
 
   if (phys_diag%xprhsc) then
       do n=1,ntrac
@@ -1176,27 +1175,31 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   end do ! loop 955
 
   !====================================================================
-  ! * Accumulate the lowest model level ("SURFACE") tracer field.
+  ! * Accumulate the lowest model level ("SURFACE") tracer fields.
   !
   do il = il1, il2
      rhoair = ph(il,ilev) / (rgas*throw(il,ilev))
      do n = 1, ntrac
-        phys_arrays%xsrfrow(il,n)=phys_arrays%xsrfrow(il,n)+xrow(il,ilev,n)*rhoair*saverad
+        phys_arrays%xsrfrow(il,n) = phys_arrays%xsrfrow(il,n) + &
+                                    xrow(il,ilev,n) * rhoair * saverad
      end do
   end do
-  do n = 1, ntrac
-     if (n == ico2 .and. phys_options%decoupled_bgc_co2) then
-!        for c4mip radiatively coupled simulation make ocean see pi co2
-!        i.e. biogeochemistry is decoupled
-        do il = il1, il2
-           phys_arrays%xsrfrol(il,n)=phys_arrays%xsrfrol(il,n)+284.317*1.5188126*1.e-6*savebeg
-        end do
-     else
-        do il = il1, il2
-           phys_arrays%xsrfrol(il,n)=phys_arrays%xsrfrol(il,n)+xrow(il,ilev,n)*savebeg
-        end do
-     end if
-  end do
+  ! * Accumulate the lowest model level ("SURFACE") CO2 tracer mixing ratio
+  ! * over the coupling intervals.
+  !
+  if (phys_options%decoupled_bgc_co2) then
+!    for c4mip radiatively coupled simulation make ocean see pi co2
+!    i.e. biogeochemistry is decoupled
+     do il = il1, il2
+        phys_arrays%co2srfrol(il) = phys_arrays%co2srfrol(il) + &
+                                    284.317 * 1.5188126 * 1.e-6 * savebeg
+     end do
+  else
+     do il = il1, il2
+        phys_arrays%co2srfrol(il) = phys_arrays%co2srfrol(il) + &
+                                    xrow(il,ilev,ico2) * savebeg
+     end do
+  end if
   !=====================================================================
   !     * calculate total water.
   !

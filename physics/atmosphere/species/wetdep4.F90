@@ -45,10 +45,10 @@ subroutine wetdep4(ilg,il1,il2,ilev,pxtp10, &
   real, intent(in), dimension(ilg,ilev) :: pfrain !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: clrfs !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: pfsubl !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: pdep3d !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: pdep3d !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: phenry !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: pdclr !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: pdcld !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: pdclr !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev) :: pdcld !< Variable description\f$[units]\f$
   !
   integer :: il
   integer :: jk
@@ -184,7 +184,7 @@ subroutine wetdep4(ilg,il1,il2,ilev,pxtp10, &
       zdepr(il) = zdepr(il) * (1. - pfevap(il,jk))
     end do
     do il = il1,il2
-      pdep3d(il,jk) = pdep3d(il,jk) + pdepr(il,jk) + pdeps(il,jk)
+      pdep3d(il,jk) = pdepr(il,jk) + pdeps(il,jk)
       pdclr (il,jk) = min(pdclr(il,jk),pxtp10(il,jk))
       pdcld (il,jk) = min(pdcld(il,jk),pxtp1c(il,jk))
     end do

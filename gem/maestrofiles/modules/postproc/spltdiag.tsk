@@ -1,0 +1,88 @@
+#!/bin/bash
+#
+
+#-----------------------------------------
+set -x
+#Time series creation task
+
+export PATH=$PATH:${TASK_BIN}
+
+runyear=$(echo ${SEQ_SHORT_DATE} | cut -c1-4)
+
+run_start_year=${runyear}
+run_start_month=${RUNCYCLE_start_month}
+run_stop_year=${runyear}
+run_stop_month=${RUNCYCLE_stop_month}
+
+start_year=${runyear}
+start_mon=${RUNCYCLE_start_month}
+stop_year=${runyear}
+stop_mon=${RUNCYCLE_stop_month}
+
+# Define a set of dates that may be modified by the user
+spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_start_year=$start_year
+spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_start_mon=$start_mon
+spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_stop_year=$stop_year
+spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_stop_mon=$stop_mon
+
+# Define the start and stop dates used by spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx
+time_start_year=$spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_start_year
+time_start_month=$spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_start_mon
+time_stop_year=$spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_stop_year
+time_stop_month=$spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_stop_mon
+
+# User defined date
+spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_start_date=''
+spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_stop_date=''
+
+# Input diagnostic files are of the form
+#   ${diag_uxxx}_${runid}_${yr}_m${mon}_$sfx
+# where $sfx is a member of the space separated list $diag_suffix_list
+# and yr and mon are determined from the range defined by the variables
+# time_start_year, time_start_month, time_stop_year, time_stop_month
+spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_uxxx=dc
+#  spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_suffix_list="gp zp tp dd dp 6h 1h dx"
+if [[ "${CANAM_mode}" = "RCM" ]] ; then
+  spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_suffix_list="gp dd dp 6h 1h "
+  if [[ $((issp/3600)) == 3 ]]; then
+    spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_suffix_list="$spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_suffix_list 3h"
+  fi
+  if [[ $gssave == on ]]; then
+    spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_suffix_list="$spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_suffix_list ds"
+  fi
+else
+  spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_suffix_list="gp "
+fi
+diag_suffix_list=${spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_suffix_list:='gp'}
+uxxx=mc; diag_uxxx=dc
+
+# mts_uxxx is used by spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx to determine the prefix
+# of the output time series files
+spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_out_uxxx=''
+spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_mts_uxxx=sc
+mts_uxxx=${spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_mts_uxxx:='sc'}
+
+# spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_vars may be used to extract a subset of the variables
+# found in the input files. If set, spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_vars must be a whitespace
+# separated list of superlabels found in the input files.
+# If not set then all superlabled sets are extracted.
+spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_vars=''
+
+# This will not work for a "cloned" job because the variable name
+# will be replaced with another name (e.g. spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_2_vars).
+# The following eval will hide the substitution done during cloning in cccjob and
+# allow the desired definition of spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_vars to appear in this environment.
+eval splt\diag_vars\='${spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_vars}'
+
+# use_input_ibuf2 = off means use YYYYMM format for ibuf2 in output time series files
+# use_input_ibuf2 =  on means use the ibuf2 value found in the corresponding input file
+spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_use_input_ibuf2=''
+use_input_ibuf2=${spltdiag_dc_gp_zp_tp_dd_dp_6h_1h_dx_use_input_ibuf2:=off}
+
+username=${CANESM_user}; user=${CANESM_lastname};
+CCRNTMP_agcm_diag="$CCRNTMP"; TMPFS_agcm_diag="";
+CCRNTMP="${CCRNTMP_agcm_diag}"; TMPFS="${TMPFS_agcm_diag}";
+
+touch input_file_list input_file_list_delete
+source ${TASK_BIN}/spltdiag # >sa_spltdiagjob_${runyear}.log 2>&
+

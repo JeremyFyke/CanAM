@@ -112,17 +112,18 @@ subroutine init_phys_parm(phys_parm_iu, mynode)
   ap_gwd_mam_qvcrit = 50. ! critical wind speed that the excess velocity drag does not allow to surpass in MAM mode/spin-up
 
   ! Vertical diffusion
-  ap_vrtdf_background_Prandtl = 1.0   ! Prandtl number of the vertical background diffusivity 
-  ap_vrtdf_background_Schmidt = 1.0   ! Schmidt number of the vertical background diffusivity
-  ap_vrtdf_rkmin = 0.1                ! background vertical diffusivity of momentum (vrtdf22) \f$[m s^{-2}]\f$
-  ap_vrtdf_xlmin = 10.0               ! minimal turbulent mixing length (vrtdf22) \f$[m]\f$
-  ap_vrtdf_almc_min_land = 600.0      ! Asymptotic cloudy mixing length over land (vrtdf22) \f$[m]\f$
-  ap_vrtdf_almc_min_ocean = 600.0     ! Asymptotic cloudy mixing length over ocean (vrtdf22) \f$[m]\f$
-  ap_vrtdf_riinf = 0.25               ! Asymptotic flux Richardson number for stability cut-off (vrtdf22) \f$[]\f$
-  ap_vrtdf_prandtl_max = 3            ! Maximum Prandtl number (vrtdf22) \f$[]\f$
-  ap_vrtdftke_c0 = 5.88               ! Proportionality factor to relate surface Reynolds stresses to surface-layer TKE (vrtdftke) \f$[]\f$
-  ap_vrtdftke_an2min = 5e-6           ! (vrtdftke) \f$[]\f$
-  ap_vrtdftke_tkefmin = 10            ! Minimal TKE-value (vrtdftke) \f$[m^{2} s^{-2}]\f$
+  ap_vrtdf_rkxmin = 0.1           ! background vertical diffusivity of tracers (vrtdf22) \f$[m s^{-2}]\f$
+  ap_vrtdf_rkmn = 0.1             ! background vertical diffusivity of momentum (vrtdf22) \f$[m s^{-2}]\f$
+  ap_vrtdf_rkhmin = 0.1           ! background vertical diffusivity of temperature (vrtdf22) \f$[m s^{-2}]\f$
+  ap_vrtdf_rkqmin = 0.1           ! background vertical diffusivity of moisture (vrtdf22) \f$[m s^{-2}]\f$
+  ap_vrtdf_xlmin = 10.0           ! minimal turbulent mixing length (vrtdf22) \f$[m]\f$
+  ap_vrtdf_almc_min_land = 600.0  ! Asymptotic cloudy mixing length over land (vrtdf22) \f$[m]\f$
+  ap_vrtdf_almc_min_ocean = 600.0 ! Asymptotic cloudy mixing length over ocean (vrtdf22) \f$[m]\f$
+  ap_vrtdf_riinf = 0.25           ! Asymptotic flux Richardson number for stability cut-off (vrtdf22) \f$[]\f$
+  ap_vrtdf_prandtl_max = 3        ! Maximum Prandtl number (vrtdf22) \f$[]\f$
+  ap_vrtdftke_c0 = 5.88           ! Proportionality factor to relate surface Reynolds stresses to surface-layer TKE (vrtdftke) \f$[]\f$
+  ap_vrtdftke_an2min = 5e-6       ! (vrtdftke) \f$[]\f$
+  ap_vrtdftke_tkefmin = 10        ! Minimal TKE-value (vrtdftke) \f$[m^{2} s^{-2}]\f$
   
   ! Land module
   ap_drngat = 0.1           ! soil drainage parameter \f$[]\f$

@@ -10,7 +10,7 @@
                           sfctrow, sfctdrow, sfcqrow, sfcurow, sfcvrow, sfchrow,      &
                           hmfnrol, ulrow, vlrow, vmodl, vmodsbs, ustarbs, gustrol,    &
                           smltrol, gtrowbs, gtrowl, snorowl, co2row, bsfrac, smfrac,  &
-                          fcanrow, tarow, qarow, zrfmrow, zrfhrow, presrow,           &
+                          ch4row, fcanrow, tarow, qarow, zrfmrow, zrfhrow, presrow,   &
                           radj, arearow, dlonrow, depbrox, vddprox, vdsfrox,          &
                           zdmrow,  zdhrow, vpdrow, tadprow, padrrow, rhoarow,         &
                           rhsirow, rpcprow, trpcrow, spcprow, tspcrow, fnrol, cdml,   &
@@ -66,6 +66,7 @@
   real, intent(in),    dimension(ilg)  :: gustrol !<
   real, intent(in),    dimension(ilg)  :: vmodl !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg)  :: co2row !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg)  :: ch4row !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg)  :: ulrow !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg)  :: vlrow !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg)  :: tarow !< Variable description\f$[units]\f$
@@ -234,7 +235,7 @@
                            fcrol, fgrol, fcsrol, fgsrol,                    &
                            sfctrow, sfctdrow, sfcqrow, sfcurow, sfcvrow, sfchrow,     &
                            znrol, hmfnrol, ilmorow, uerow,                  &
-                           ulrow, vlrow, vmodl, gustrol, co2row,            &
+                           ulrow, vlrow, vmodl, gustrol, co2row, ch4row,    &
                            dlonrow, bsfrac, smfrac, gtrowl, snorowl, fnrol, &
                            vmodsbs, gtrowbs, ustarbs, cdml,                 &
                            fcanrow, lnz0row, tarow, qarow,                  &
@@ -282,7 +283,7 @@
                     lc_isndrot, lc_igdrrot, ulrow, vlrow, vmodl, gustrol, co2row, &
                     dlonrow, bsfrac, smfrac, gtrowl, snorowl, fnrol, vmodsbs,     &
                     gtrowbs, ustarbs, cdml, fcanrow, lnz0row, tarow, qarow,       &
-                    zrfmrow, zrfhrow, pa%pcprol, pa%dpthrot, pa%drnrot, pa%tbasrot,  &
+                    zrfmrow, zrfhrow, pa%pcprol, pa%dpthrot, drnrot, pa%tbasrot,  &
                     pa%fnrow, smltrol, pa%fsfrot, pa%fdlrot, pa%fsvrot, pa%fsirot, &
                     pa%fsgrot, pa%flgrot, pa%fvgrow, pa%fvnrow, pa%skygrow,       &
                     pa%skynrow, pa%cszrol, presrow, pa%drrow, pa%cldarol,         &
@@ -329,7 +330,9 @@
                     zsnmin, zsnmax1, zsnmax2, reff0, &
                     !
                     ! For gas-phase chemistry, if needed:
-                    vddprox, vdsfrox, phys_options%gas_chem)
+                    vddprox, vdsfrox, phys_options%gas_chem, &
+                    ! new cmip7 output
+                    pa%cvegtreerow, pa%cveggrassrow, pa%vghtreerow, pa%veghrow, pa%porfrow)
   end if
   
   ! Save isndrot and igdrrot indices

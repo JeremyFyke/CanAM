@@ -3,8 +3,8 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine xttemi2(pa, xemis, pressg, throw, zf, zfs, zair, &
-                   levwf, levair, zh, ph, shj, pltop, fact3d, &
+subroutine xttemi2(pa, xemis, pltop, pressg, throw, zf, zfs,      &
+                   zair, zwf, levair, levwf, zh, ph, shj, fact3d, &
                    il1, il2, ilg, ilev, ntrac)
   use agcm_types_mod,   only: phys_arrays_type, phys_options
   use tracers_info_mod, only: ibco, ibcy, ioco, iocy, iso2, ich4
@@ -29,19 +29,10 @@ subroutine xttemi2(pa, xemis, pressg, throw, zf, zfs, zair, &
   real, intent(in), dimension(ilg,ilev)   :: zf    !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev+1) :: zfs   !< Variable description\f$[units]\f$
   real, intent(in), dimension(levair) :: zair      !< Reference heights for aircraft emissions \f$[m]\f$
-
+  real, intent(in), dimension(levair) :: zwf       !< Reference heights for wildfire emissions \f$[m]\f$
   !
   real, intent(out), dimension(ilg,ilev,ntrac) :: xemis !< 3D emissions for each tracer \f$[kgC/m^2/sec]\f$
   real, intent(out), dimension(ilg)            :: pltop !< Fire plume top height from cffeps_plume \f$[m]\f$ 
-
-
-  !==================================================================
-  ! physical (adjustable) parameters
-  !
-  !  related to wildfire emission injection height
-  real, dimension(6), parameter :: zwf = [100., 500., 1000., 2000., 3000., 6000.]
-  !
-  !==================================================================
   !
   real :: dul
   real :: dz
@@ -91,24 +82,19 @@ subroutine xttemi2(pa, xemis, pressg, throw, zf, zfs, zair, &
   !
   !
   !    * As of Aug 2024 we have the option to use prognostic fire emissions
-  !      from CLASSIC/CTEM and to calculate fire plume height instead of using FBBC.
+  !      from CLASSIC and, optionally, to calculate fire plume height 
+  !      instead of using FBBC.
   !
-  !        * ctem_fire=.true.: use CLASSIC/CTEM fire emissions
+  !        * ctem_fire=.true.: use CLASSIC fire emissions instead of the 
+  !                            prescribed SAV (surface) and FIR (3D) emissions. 
   !
-  !              - do not include surface biomass burning in "SURFACE" emissions
-  !                (thus also requires switch_new_lltrans=.true.)
-  !              - replace "3D FIRE" emissions with those from CLASSIC/CTEM, 
-  !                which will include both surface-level and elevated emissions
-  !                (best done with cffeps_plume=.true. so that the suface-level
-  !                emissions actually are emitted at the surface instead of at 
-  !                the climatological plume height indicated by FBBC, but can 
-  !                technically be run with cffeps_plume=.false. if desired)
-  !
-  !        * cffeps_plume=.true.: use CFFEPS plume rise algorithm to calcualte
-  !          injection height, instead of using climatological plume heights from FBBC
-  !
-  !              - only impacts the "3D FIRES" emissions
-  !              - requires ctem_fire=.true. and thus switch_new_lltrans=.true. 
+  !            * cffeps_plume=.false.: inject CLASSIC's surface fire emissions
+  !                                    in the first model level and CLASSIC's 
+  !                                    3D emissions according to FBBC
+  !            
+  !            * cffeps_plume=.true.: inject CLASSIC's total fire emissions
+  !                                   at plume heights calculated using the 
+  !                                   CFFEPS algorithm (no surface injections)
   !
   !==================================================================
 
@@ -131,111 +117,82 @@ subroutine xttemi2(pa, xemis, pressg, throw, zf, zfs, zair, &
   fso2 = 1.0
 
  !---------------------------------------------------------------------
+ !
  !     * surface emissions
- !      = old lltrans sector SFC
- !      = new lltrans sectors ABB + SFF + SHI + SAV
+ !      = sectors ABB + SFF + SHI (+ SAV)
  !     (contains a mix of anthro and biomass burning sources)
- !     If using fire emissions from CLASSIC/CTEM, do not 
- !     include the surface burning component SAV
+ !
+ !     If using prescribed fire emissions, include the SAV sector.
+ !     If using fire emissions from CLASSIC:
+ !       - if using prescribed plume height, inject prognostic surface fire emis
+ !       - if using CFFEPS plume height, do not inject any surface emissions
+ ! 
 
-  ! combine input emission sectors to calcuate surface emissions, 
-  ! and distribute amongst tracers
+  ! first introduce the emissions that are used no matter what: ABB, SFF, SHI.
 
-  if (phys_options%switch_new_lltrans) then 
+  x2demiss(il1:il2,ibco) = ( pa%babbrow(il1:il2) & ! anthro biomass burning (BC)
+                           + pa%bsffrow(il1:il2) & ! surface fossil fuels (BC)
+                           + pa%bshirow(il1:il2) & ! anthro shipping (BC)
+                           ) * fbco
 
+  x2demiss(il1:il2,ibcy) = ( pa%babbrow(il1:il2) & ! anthro biomass burning (BC)
+                           + pa%bsffrow(il1:il2) & ! surface fossil fuels (BC)
+                           + pa%bshirow(il1:il2) & ! anthro shipping (BC)
+                           ) * fbcy
 
-    if (phys_options%ctem_fire) then
-      ! If using prognostic fire emissions, do not include prescribed 
-      ! surface-level biomass burning in the "surface" emissions category
+  x2demiss(il1:il2,ioco) = ( pa%oabbrow(il1:il2) & ! anthro biomass burning (OC)
+                           + pa%osffrow(il1:il2) & ! surface fossil fuels (BC)
+                           + pa%oshirow(il1:il2) & ! anthro shipping (OC)
+                           ) * foco
 
-      x2demiss(il1:il2,ibco) = ( pa%babbrow(il1:il2) & ! anthro biomass burning (BC)
-                               + pa%bsffrow(il1:il2) & ! surface fossil fuels (BC)
-                               + pa%bshirow(il1:il2) & ! anthro shipping (BC)
-                               ) * fbco
-
-      x2demiss(il1:il2,ibcy) = ( pa%babbrow(il1:il2) & ! anthro biomass burning (BC)
-                               + pa%bsffrow(il1:il2) & ! surface fossil fuels (BC)
-                               + pa%bshirow(il1:il2) & ! anthro shipping (BC)
-                               ) * fbcy
-
-      x2demiss(il1:il2,ioco) = ( pa%oabbrow(il1:il2) & ! anthro biomass burning (OC)
-                               + pa%osffrow(il1:il2) & ! surface fossil fuels (BC)
-                               + pa%oshirow(il1:il2) & ! anthro shipping (OC)
-                               ) * foco
-
-      x2demiss(il1:il2,iocy) = ( pa%oabbrow(il1:il2) & ! anthro biomass burning (OC)
-                               + pa%osffrow(il1:il2) & ! surface fossil fuels (BC)
-                               + pa%oshirow(il1:il2) & ! anthro shipping (OC)
-                               ) * focy
+  x2demiss(il1:il2,iocy) = ( pa%oabbrow(il1:il2) & ! anthro biomass burning (OC)
+                           + pa%osffrow(il1:il2) & ! surface fossil fuels (BC)
+                           + pa%oshirow(il1:il2) & ! anthro shipping (OC)
+                           ) * focy
     
-      x2demiss(il1:il2,iso2) = ( pa%sabbrow(il1:il2) & ! anthro biomass burning (SO2)
-                               + pa%ssffrow(il1:il2) & ! surface fossil fuels (BC)
-                               + pa%sshirow(il1:il2) & ! anthro shipping (SO2)
-                               ) * fso2
+  x2demiss(il1:il2,iso2) = ( pa%sabbrow(il1:il2) & ! anthro biomass burning (SO2)
+                           + pa%ssffrow(il1:il2) & ! surface fossil fuels (BC)
+                           + pa%sshirow(il1:il2) & ! anthro shipping (SO2)
+                           ) * fso2
 
-       if ( phys_options%prognostic_ch4==1 ) then
-        x2demiss(il1:il2,ich4) = ( pa%cabbrow(il1:il2) & ! anthro biomass burning (CH4)
-                             + pa%csffrow(il1:il2) & ! surface fossil fuels (CH4)
-                             + pa%cshirow(il1:il2) & ! anthro shipping (CH4)
+  if (phys_options%prognostic_ch4) then
+     x2demiss(il1:il2,ich4) = ( pa%cabbrow(il1:il2) & ! anthro biomass burning (CH4)
+                              + pa%csffrow(il1:il2) & ! surface fossil fuels (CH4)
+                              + pa%cshirow(il1:il2) & ! anthro shipping (CH4)
                             !  Don't use savanna fires from lltrans
                             !  + pa%csavrow(il1:il2) & ! sava, peat, agri burning (CH4)
-			    ! ...Instead add CLASSIC's surface fire emissions
-                             + pa%esc4row(il1:il2) & 
+                            ! ...Instead add CLASSIC's surface fire emissions
+                             + pa%esc4row(il1:il2) &
                             )
-       end if
-    
-    else
-      ! If using prescribed fire emissions, do include prescribed 
-      ! surface-level biomass burning in the "surface" emissions category
+  end if
 
-      x2demiss(il1:il2,ibco) = ( pa%babbrow(il1:il2) & ! anthro biomass burning (BC)
-                               + pa%bsffrow(il1:il2) & ! surface fossil fuels (BC)
-                               + pa%bshirow(il1:il2) & ! anthro shipping (BC)
-                               + pa%bsavrow(il1:il2) & ! sava, peat, agri burning (BC)
-                               ) * fbco
-
-      x2demiss(il1:il2,ibcy) = ( pa%babbrow(il1:il2) & ! anthro biomass burning (BC)
-                               + pa%bsffrow(il1:il2) & ! surface fossil fuels (BC)
-                               + pa%bshirow(il1:il2) & ! anthro shipping (BC)
-                               + pa%bsavrow(il1:il2) & ! sava, peat, agri burning (BC)
-                               ) * fbcy
-
-      x2demiss(il1:il2,ioco) = ( pa%oabbrow(il1:il2) & ! anthro biomass burning (OC)
-                               + pa%osffrow(il1:il2) & ! surface fossil fuels (BC)
-                               + pa%oshirow(il1:il2) & ! anthro shipping (OC)
-                               + pa%osavrow(il1:il2) & ! sava, peat, agri burning (OC)
-                               ) * foco
-
-      x2demiss(il1:il2,iocy) = ( pa%oabbrow(il1:il2) & ! anthro biomass burning (OC)
-                               + pa%osffrow(il1:il2) & ! surface fossil fuels (BC)
-                               + pa%oshirow(il1:il2) & ! anthro shipping (OC)
-                               + pa%osavrow(il1:il2) & ! sava, peat, agri burning (OC)
-                               ) * focy
-
-      x2demiss(il1:il2,iso2) = ( pa%sabbrow(il1:il2) & ! anthro biomass burning (SO2)
-                               + pa%ssffrow(il1:il2) & ! surface fossil fuels (BC)
-                               + pa%sshirow(il1:il2) & ! anthro shipping (SO2)
-                               + pa%ssavrow(il1:il2) & ! sava, peat, agri burning (SO2)
-                               ) * fso2
-         
-      if ( phys_options%prognostic_ch4==1 ) then
-           x2demiss(il1:il2,ich4) = ( pa%cabbrow(il1:il2) & ! anthro biomass burning (CH4)
-                             + pa%csffrow(il1:il2) & ! surface fossil fuels (CH4)
-                             + pa%cshirow(il1:il2) & ! anthro shipping (CH4)
-                             + pa%csavrow(il1:il2) & ! sava, peat, agri burning (CH4)
-                            )
-      end if
-  
-    end if   ! end of ctem_fire logic 
-
-
-  else ! old emission sectors
-    
-    x2demiss(il1:il2,ibco) = pa%bsfcrow(il1:il2) * fbco
-    x2demiss(il1:il2,ibcy) = pa%bsfcrow(il1:il2) * fbcy
-    x2demiss(il1:il2,ioco) = pa%osfcrow(il1:il2) * foco
-    x2demiss(il1:il2,iocy) = pa%osfcrow(il1:il2) * focy
-    x2demiss(il1:il2,iso2) = pa%ssfcrow(il1:il2) * fso2
+  ! then if necessary, add surface-level biomass burning emissions.
+  if (phys_options%ctem_fire) then
+    if (.not. phys_options%cffeps_plume) then
+      ! add CLASSIC's surface fire emissions
+      x2demiss(il1:il2,ibco) = x2demiss(il1:il2,ibco) + pa%esbcrow(il1:il2) * fbco
+      x2demiss(il1:il2,ibcy) = x2demiss(il1:il2,ibcy) + pa%esbcrow(il1:il2) * fbcy
+      x2demiss(il1:il2,ioco) = x2demiss(il1:il2,ioco) + pa%esocrow(il1:il2) * foco
+      x2demiss(il1:il2,iocy) = x2demiss(il1:il2,iocy) + pa%esocrow(il1:il2) * focy
+      x2demiss(il1:il2,iso2) = x2demiss(il1:il2,iso2) + pa%esso2row(il1:il2) * fso2
+    end if
+    !
+    ! Add CLASSIC's surface fire emissions
+    if (phys_options%prognostic_ch4) then
+       x2demiss(il1:il2,ich4) = x2demiss(il1:il2,ich4) + pa%esc4row(il1:il2)
+    end if
+  else 
+    ! add prescribed surface fire emissions
+    x2demiss(il1:il2,ibco) = x2demiss(il1:il2,ibco) + pa%bsavrow(il1:il2) * fbco
+    x2demiss(il1:il2,ibcy) = x2demiss(il1:il2,ibcy) + pa%bsavrow(il1:il2) * fbcy
+    x2demiss(il1:il2,ioco) = x2demiss(il1:il2,ioco) + pa%osavrow(il1:il2) * foco
+    x2demiss(il1:il2,iocy) = x2demiss(il1:il2,iocy) + pa%osavrow(il1:il2) * focy
+    x2demiss(il1:il2,iso2) = x2demiss(il1:il2,iso2) + pa%ssavrow(il1:il2) * fso2
+    !
+    ! Add savanna fires from lltrans (sava, peat, agri burning (CH4))
+    if (phys_options%prognostic_ch4) then
+       x2demiss(il1:il2,ich4) = x2demiss(il1:il2,ich4) + pa%csavrow(il1:il2)
+    end if
 
     if ( phys_options%prognostic_ch4==1 ) then
       x2demiss(il1:il2,ich4) = pa%csfcrow(il1:il2)
@@ -254,7 +211,6 @@ subroutine xttemi2(pa, xemis, pressg, throw, zf, zfs, zair, &
 !-------------------------------------------------------------------
 !     * stack emissions
 !     = lltrans sector STK
-!     (same for old and new lltrans)
 
   ! distribute stack emissions amongst tracers
   x2demisk(il1:il2,ibco) = pa%bstkrow(il1:il2) * fbco
@@ -263,7 +219,7 @@ subroutine xttemi2(pa, xemis, pressg, throw, zf, zfs, zair, &
   x2demisk(il1:il2,iocy) = pa%ostkrow(il1:il2) * focy
   x2demisk(il1:il2,iso2) = pa%sstkrow(il1:il2) * fso2
 
-  if ( phys_options%prognostic_ch4==1 ) then
+  if (phys_options%prognostic_ch4) then
     x2demisk(il1:il2,ich4) = pa%cstkrow(il1:il2)
   end if
 
@@ -305,7 +261,6 @@ subroutine xttemi2(pa, xemis, pressg, throw, zf, zfs, zair, &
 !-------------------------------------------------------------------
 !     * aviation emissions.
 !     = lltrans sector AIR
-!     (same for old and new lltrans)
 
   ! distribute aviation emissions amongst tracers
   x2demisa(il1:il2,ibco) = pa%bairrow(il1:il2) * fbco
@@ -314,7 +269,7 @@ subroutine xttemi2(pa, xemis, pressg, throw, zf, zfs, zair, &
   x2demisa(il1:il2,iocy) = pa%oairrow(il1:il2) * focy
   x2demisa(il1:il2,iso2) = pa%sairrow(il1:il2) * fso2
 
-  if ( phys_options%prognostic_ch4==1 ) then
+  if (phys_options%prognostic_ch4) then
     x2demisa(il1:il2,ich4) = pa%cairrow(il1:il2)
   end if
 
@@ -361,8 +316,8 @@ subroutine xttemi2(pa, xemis, pressg, throw, zf, zfs, zair, &
 
 !-------------------------------------------------------------------
 !     * elevated wild fire emissions
-!     = lltrans sector FIR (same for old and new lltrans)
-!       OR fire emissions out of CLASSIC/CTEM (if ctem_fire=.true.)
+!     = lltrans sector FIR
+!       OR fire emissions out of CLASSIC (if ctem_fire=.true.)
 !     (remember that if using prescribed emissions, some biomass burning 
 !      emissions are emitted at the surface from the SAV sector)
 !     If ctem_fire=.true., also have the option to calculate injection
@@ -371,18 +326,26 @@ subroutine xttemi2(pa, xemis, pressg, throw, zf, zfs, zair, &
   ! distribute biomass burning emissions amongst tracers
 
   if (phys_options%ctem_fire .and. phys_options%agcm_classic) then
-      ! CLASSIC comes in kgC/m2/sec, which is what xemis expects
-     x2demisf(il1:il2,ibco) = pa%embcrow(il1:il2)  * fbco
-     x2demisf(il1:il2,ibcy) = pa%embcrow(il1:il2)  * fbcy
-     x2demisf(il1:il2,ioco) = pa%emocrow(il1:il2)  * foco
-     x2demisf(il1:il2,iocy) = pa%emocrow(il1:il2)  * focy
-     x2demisf(il1:il2,iso2) = pa%emso2row(il1:il2) * fso2
-  
-    if ( phys_options%prognostic_ch4==1 ) then
+    if (phys_options%cffeps_plume) then 
+      ! CFFEPS calculates plume height for total (sfc+3D) emissions
+      x2demisf(il1:il2,ibco) = pa%embcrow(il1:il2)  * fbco
+      x2demisf(il1:il2,ibcy) = pa%embcrow(il1:il2)  * fbcy
+      x2demisf(il1:il2,ioco) = pa%emocrow(il1:il2)  * foco
+      x2demisf(il1:il2,iocy) = pa%emocrow(il1:il2)  * focy
+      x2demisf(il1:il2,iso2) = pa%emso2row(il1:il2) * fso2
+    else 
+      ! if using prescribed plume heights, these are for non-surface fires only
+      x2demisf(il1:il2,ibco) = (pa%embcrow(il1:il2)-pa%esbcrow(il1:il2)) * fbco
+      x2demisf(il1:il2,ibcy) = (pa%embcrow(il1:il2)-pa%esbcrow(il1:il2)) * fbcy
+      x2demisf(il1:il2,ioco) = (pa%emocrow(il1:il2)-pa%esocrow(il1:il2)) * foco
+      x2demisf(il1:il2,iocy) = (pa%emocrow(il1:il2)-pa%esocrow(il1:il2)) * focy
+      x2demisf(il1:il2,iso2) = (pa%emso2row(il1:il2)-pa%esso2row(il1:il2))*fso2  
+
+      if (phys_options%prognostic_ch4) then
       ! Don't use cfir from lltrans. Instead use ch4f-esc4 (total minus surface) from CLASSIC
-      x2demisf(il1:il2,ich4) = pa%ch4frow(il1:il2)-pa%esc4row(il1:il2)
+         x2demisf(il1:il2,ich4) = pa%ch4frow(il1:il2)-pa%esc4row(il1:il2)
+      end if
     end if
-  
   else
     ! prescribed 3D fire emissions from lltrans
     x2demisf(il1:il2,ibco) = pa%bfirrow(il1:il2) * fbco
@@ -391,12 +354,13 @@ subroutine xttemi2(pa, xemis, pressg, throw, zf, zfs, zair, &
     x2demisf(il1:il2,iocy) = pa%ofirrow(il1:il2) * focy
     x2demisf(il1:il2,iso2) = pa%sfirrow(il1:il2) * fso2
   
-    if ( phys_options%prognostic_ch4==1 ) then
+    if (phys_options%prognostic_ch4) then
       ! Use cfir from lltrans
        x2demisf(il1:il2,ich4) = pa%cfirrow(il1:il2)
     end if
 
   end if 
+
 
   ! determine injection height (from FBBC or CFFEPS plume rise algorithm)
   

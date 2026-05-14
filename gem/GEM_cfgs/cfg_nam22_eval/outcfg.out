@@ -1,0 +1,42 @@
+ grid=1,model;
+
+ levels=1,eta,-1;
+
+ levels=2,pres,[1000., 975., 950., 925., 900., 875., 850., 825., 800., 775., 750., 700., 650., 600., 550., 500., 450., 400., 350., 300., 250., 225., 200., 175., 170., 150., 130., 125., 115., 100., 90., 80., 70., 50., 30., 20., 15., 10., 7., 5., 3., 2., 1.5, 1.];
+
+ steps=1,hour,0;
+ steps=2,hour,<0,laststep,1>;
+ steps=3,hour,<0,laststep,3>;
+ steps=4,hour,<0,laststep,24>;
+ steps=5,month,<0,24000,1>;
+
+ sortie([ME]                                                         , grid, 1, levels, 1, steps, 1)
+ sortie([P0,PN]                                                      , grid, 1, levels, 1, steps, 2)
+ sortie([TT,GZ,HU,HR,UU,VV,WW,PX]                                    , grid, 1, levels, 1, steps, 3)
+
+ sortie([SSA,SSC,DUA,DUC,DMS,SO2,SO4,BCO,BCY,OCO,OCY,CO2]            , grid, 1, levels, 1, steps, 4)
+
+ sortie_p([DX,LA,LO,FLND,FLKU,FLKR,DZG,PORG,PORF]                         , grid, 1, levels, 1, steps, 1)
+
+ sortie_p([SICN,TBAS,GT,GTA,SNO,SIC,AN,RHON,TV,TN,WVL,WVF,MV,TFX,GR,
+           QFX,CHFX,CQFX,PBLT,TCV,PBLH,TG,WGL,WGF,FARE,SNOT,GTT,
+           TLAK,TSLK,T0LK,LUIN,LZIC,PHIS,
+           UBLI,VBLI,TBLI,QBLI,QFST,FSGT,FLGT,HFLT,HFST]             , grid, 1, levels, 1, steps, 2)
+
+ sortie_p([CLD,RH,CLW,CIC,OMET,STMX,STMN,SRHN,SRHX,SWX,SWXU,SWXV]    , grid, 1, levels, 1, steps, 4)
+
+ sortie_p([BEGO,BEGI,BEGL,BEGK]                                      , grid, 1, levels, 1, steps, 4, accum)
+           
+ sortie_p([SRH,SWA,PWAT,DR,FSO,FSG,FSD,FSV,FSS,FSSC,FDLC,
+           FDL,FLG,FSLO,CLDT,CLDO,FSGC,FLGC,FN,SMLT,CLWT,CICT,HFL,HFS,PCP,
+           PCPC,PIVF,PCPN,PIVL,PIN,PIG,QFS,BEG,BWG,UFS,VFS,ST,SQ,SU,SV,
+           FSDC,FSGV,FSGG,FLGV,FLGG,HFSV,HFSG,HFSN,HMFV,HMFN,HFCV,HFCN,
+           QFG,QFN,QFVL,QFVF,BCD,CAPE,CDCB,CINH,TCD,
+           FSGN,FLGN,ROF,ROFV,ROFN,ROFO,ROVG,WTRV,WTRN,WTRG,OUFS,OVFS,
+           HFLV,HFLN,HFLG,ZN,PSA,FVN,FVG,SKYG,SKYN,HFCG,QFVG,HMFG,
+           FSR,FSRC,OLR,OLRC,FSAM,FLAM,FSAN,FLAN,
+           OFSG,HSEA,GA,GFLX,PET,ROFB,ROFS,UE,LFLX,VIXX,XFXX,XKXX,XLXX,
+           WSNO,ZPND,HBL,ILMO,WTAB]                                  , grid, 1, levels, 1, steps, 2, accum)
+
+ sortie_p([PWM,VMXX]                                                 , grid, 1, levels, 1, steps, 5, accum)
+ sortie_p([VSXX]                                                     , grid, 1, levels, 1, steps, 5)

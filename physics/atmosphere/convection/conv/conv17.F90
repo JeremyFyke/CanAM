@@ -9,14 +9,14 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
                    dqldt, hno3row, nh3row, nh4row, co2row, o3row,        &
                    sso3row, sshprow, sdo3row, sdhprow, phsrow, phdrow,   &
                    depbrol, bcdrol, tcdrol, clcvrow, qfxrow, tfxrow,     &
-                   wdd4row, wdd6row, wds4row, wds6row,                   &
+                   wcpbrow, wcrnrow, wdd4row, wdd6row, wds4row, wds6row, &
                    wdddrow, wddarow, wddcrow, wddbrow, wddorow, wddsrow, &
                    wdsdrow, wdsarow, wdscrow, wdsbrow, wdsorow, wdssrow, &
                    cbmf, cqfxrow, chfxrow, sclf, scdn, slwc, cvmcrow,    &
                    smcrow, dmcurow, dmcdrow, cinhrol, caperol, bcsrol,   &
                    tcsrol, cscbrol, cdcbrol, dmcrol, rseedrow,           &
                    ttpm, ttpc, qtpm, qtpc, xtpm, xtpc,                   &
-                   ilev, ilevm, ilg, il1, il2,                           &
+                   ilev, klev, ilg, il1, il2,                            &
                    delt, ztmst, jlat, kount, lsvchem, lsvconv,           &
                    ifizcon, ntrac, lstag, switch_pla,                    &
                    scheme_deep_conv, rscal, scheme_shallow_conv,         &
@@ -74,7 +74,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   !  wg * hsat     saturated moist static energy.
   !  w  * ideep    holds position of gathered points vs longitude index.
   ! ic  * ilev     number of model levels.
-  ! ic  * ilevm    ilev-1.
+  ! ic  * klev     number of model levels in the Physics driver.
   ! ic  * ilg      lon+2 = size of grid slice.
   ! ic  * il1,il2  start and end longitude indices for latitude circle.
   ! ic  * lsvchem  logical switch to save extra chemistry  fields.
@@ -180,7 +180,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
    
   use chem_params_mod,  only: nwflx, irnpos, chnrya, chnryb
   use tracers_info_mod, only: modl_tracers, iso2, iso4, ihpo, issa, issc, &
-                              idua, iduc, ibco, ibcy, ioco, iocy
+                              idua, iduc, ibco, ibcy, ioco, iocy, itrn, itpb
   use phys_functions,   only: esw
   implicit none
   real, intent(in) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
@@ -188,7 +188,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
-  integer, intent(in) :: ilevm  !< Number of vertical levels minus 1\f$[unitless]\f$
+  integer, intent(in) :: klev  !< Number of vertical levels in the Physics driver\f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: jlat
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
@@ -216,9 +216,9 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real, intent(inout)  , dimension(ilg,ilev)        :: utg !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg,ilev)        :: vtg !< Variable description\f$[units]\f$
 
-  real, intent(out)    , dimension(ilg,ilev)        :: sclf !< Variable description\f$[units]\f$
-  real, intent(out)    , dimension(ilg,ilev)        :: scdn !< Variable description\f$[units]\f$
-  real, intent(out)    , dimension(ilg,ilev)        :: slwc !< Variable description\f$[units]\f$
+  real, intent(out)    , dimension(ilg,klev)        :: sclf !< Variable description\f$[units]\f$
+  real, intent(out)    , dimension(ilg,klev)        :: scdn !< Variable description\f$[units]\f$
+  real, intent(out)    , dimension(ilg,klev)        :: slwc !< Variable description\f$[units]\f$
   real, intent(inout)  , dimension(ilg,ilev)        :: dqldt !< Variable description\f$[units]\f$
 
   real, intent(in)     , dimension(ilg,ilev)        :: del !< Variable description\f$[units]\f$
@@ -286,8 +286,8 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
 
   real, intent(out)   , dimension(ilg,ilev)        :: phsrow !< Variable description\f$[units]\f$
   real, intent(out)   , dimension(ilg,ilev)        :: phdrow !< Variable description\f$[units]\f$
-  real, intent(out)   , dimension(ilg,ilev)        :: clcvrow !< Variable description\f$[units]\f$
-  real, intent(out)   , dimension(ilg,ilev)        :: cvmcrow !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg,klev)        :: clcvrow !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg,klev)        :: cvmcrow !< Variable description\f$[units]\f$
   real, intent(out)   , dimension(ilg,ilev)        :: smcrow !< Variable description\f$[units]\f$
   real, intent(out)   , dimension(ilg,ilev)        :: dmcurow !< Variable description\f$[units]\f$
   real, intent(out)   , dimension(ilg,ilev)        :: dmcdrow !< Variable description\f$[units]\f$
@@ -324,6 +324,8 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real, intent(out)   , dimension(ilg)             :: cdcbrol !< Variable description\f$[units]\f$
   real, intent(out)   , dimension(ilg)             :: bcdrol !< Variable description\f$[units]\f$
   real, intent(out)   , dimension(ilg)             :: tcdrol !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg)             :: wcpbrow !< Variable description\f$[units]\f$
+  real, intent(out)   , dimension(ilg)             :: wcrnrow !< Variable description\f$[units]\f$
 
   !==================================================================
   ! physical (adjustable) parameters
@@ -354,6 +356,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   integer :: ico2
   integer :: ihno3
   integer :: il
+  integer :: ilevm
   integer :: ilgg
   integer :: inh3
   integer :: io3
@@ -572,6 +575,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   !
   !     * initialize necessary arrays.
   !
+  ilevm = ilev - 1
   iu = 1
   iv = iu + 1
   inh3  = iv + 1
@@ -692,6 +696,12 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   if (switch_gas_chem) then
      wflxrow(:, 1:2) = 0.0
   end if
+
+  if (itrn > 0 .and. itpb > 0) then
+    wcpbrow(:) = 0.0
+    wcrnrow(:) = 0.0
+  end if
+  !
   !
   ! * Copy xh into the work array. It is assumed that xh is in units
   ! * of kg-tracer per kg of total (wet) air. In the following, the
@@ -1380,7 +1390,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
     !
     ntrac_phs = count(modl_tracers%phs > 0)
     call transc10 (t, q, x, xga, p, pf, z, zf, dsdt, dqdt, dxdt, mct,         &
-                   ishall, maxi, mb, pressg, pcps, ztmst, ilev, ilevm, ilg,   &
+                   ishall, maxi, mb, pressg, pcps, ztmst, ilev, klev, ilg,    &
                    ilgg, il1, il2, msg, msgg, ntrac, neqp, ntra_cnv,          &
                    inh3, ihno3, io3, ico2, switch_pla, phsrow, cscbrol,       &
                    bcsrol, tcsrol, cvmcrow, smct, cqfxrow, chfxrow, sclf,     &
@@ -1577,6 +1587,23 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
       end do ! loop 560
     end if
   end do ! loop 565
+  !
+  !     * Diagnose wet removal of 210-pb
+  !
+  if (lsvchem .and. itrn > 0 .and. itpb > 0) then
+     do l = 1, ilev
+        do il = il1, il2
+          wcrnrow(il) = dxfdt(il,l,itrn) * pressg(il) * &
+                        del(il,l) / (grav * dsr(il,l))
+        end do
+     end do
+     do l = 1, ilev
+        do il = il1, il2
+          wcpbrow(il) = dxfdt(il,l,itpb) * pressg(il) * &
+                        del(il,l) / (grav * dsr(il,l))
+        end do
+     end do
+  end if
   !
   !     * calculate conservation of quantities.
   !

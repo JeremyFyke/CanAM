@@ -1,0 +1,11 @@
+<?xml version="1.0" ?>
+<NODE_RESOURCES>
+  <BATCH machine="${FRONTEND}"
+         memory="${FST_CONV_MEM}"
+         mpi="0"
+         wallclock="120"
+         catchup="1"
+         cpu="${FST_CONV_CPU}"
+         queue="${FRONTEND_DEFAULT_Q}"/>
+  <ABORT_ACTION name="stop"/>
+</NODE_RESOURCES>

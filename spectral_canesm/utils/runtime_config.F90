@@ -144,6 +144,8 @@ module agcm_config_mod
 
    !     * size of gll work array
    ngll = max(ilgsld * nlatd,((ilev + 2) ** 2) * nlatd)
+   !
+   klev = ilev
 
  end subroutine initialize_agcm_dims
 

@@ -1,0 +1,14 @@
+*~
+Build*
+build*
+lib/
+
+CMakeLists.txt.user
+
+dependencies.mk
+objects.lst
+SORTED.lst
+
+src/RPN_COMM_version.F90
+
+

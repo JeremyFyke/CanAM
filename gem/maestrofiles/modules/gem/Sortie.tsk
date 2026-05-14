@@ -67,7 +67,7 @@ transfer(){
    set +e #need to allow execution to continue to accumulate transfer errors
 
    # determine file destination
-   full_dest=$(${TASK_BIN}/readlink ${TASK_OUTPUT}/${dir_dest})
+   full_dest=$(readlink ${TASK_OUTPUT}/${dir_dest})
 
    # remove destination file before attempting link (for rerunnability on AIX)
    if [[ $(basename ${xfer_cmd}) == "ln" ]] ; then

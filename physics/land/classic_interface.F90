@@ -8,7 +8,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
                              fcrol, fgrol, fcsrol, fgsrol,                    &
                              sfctrow, sfctdrow, sfcqrow, sfcurow, sfcvrow, sfchrow,     &
                              znrol, hmfnrol, ilmorow, uerow,                  &
-                             ulrow, vlrow, vmodl, gustrol, co2row,            &
+                             ulrow, vlrow, vmodl, gustrol, co2row, ch4row,    &
                              dlonrow, bsfrac, smfrac, gtrowl, snorowl, fnrol, &
                              vmodsbs, gtrowbs, ustarbs, cdml,                 &
                              fcanrow, lnz0row, tarow, qarow,                  & 
@@ -38,7 +38,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   use phys_parm_defs,  only : ap_drngat
   use phys_consts,     only : pi, daylnt
   use hydcon,          only : rhow, rhoice, clhmlt
-  use radcons_mod,     only : rmco2, rmch4
   !use chem_params_mod, only : nvdep
   !use vdep_mod,        only : vdep2
 
@@ -98,6 +97,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   real, intent(in), dimension(ilg) :: vmodl   !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: gustrol !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: co2row  !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: ch4row  !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg) :: depbrow !< Variable description\f$[units]\f$
   
   real, intent(in), dimension(ilg) :: zdmrow  !< Variable description\f$[units]\f$
@@ -278,7 +278,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     !       So wetfrot is passed in (set to 0 in getcteman2), but is not used for now.
     !       Instead, the equivalent gathered version for CLASSIC is set to -9999 here. Will need to revisit if input changes.
   
-    vgat%wetfrac_pres = - 9999. !< If transientOBSWETF or fixedYearOBSWETF != -9999 this variable will be overwritten with
+    vrot%wetfrac_pres = - 9999. !< If transientOBSWETF or fixedYearOBSWETF != -9999 this variable will be overwritten with
                                 !! real wetland fractions. Otherwise the negative is used as a switch so the dynamic
                                 !! wetland extent is used instead of the prescribed.
   
@@ -693,11 +693,11 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       veg_mask = 1.0
       where(pa%sandrot(il1:il2,:,1) < -2.5) veg_mask(il1:il2,:) = 0.0
       do i = 1,ictem
-        pa%prefrot(il1:il2,:,i) = pa%prefrot(il1:il2,:,i) * veg_mask(il1:il2,:)
-        pa%newfrot(il1:il2,:,i) = pa%newfrot(il1:il2,:,i) * veg_mask(il1:il2,:)
+        pa%prefracrot(il1:il2,:,i) = pa%prefracrot(il1:il2,:,i) * veg_mask(il1:il2,:)
+        pa%newfracrot(il1:il2,:,i) = pa%newfracrot(il1:il2,:,i) * veg_mask(il1:il2,:)
       end do
-      vrot%fcancmx  = pa%prefrot
-      call initializeLandCover(vrot, clr)
+      vrot%fcancmx  = pa%prefracrot
+      call initializeLandCover(vrot, clr, il1, il2)
 
       call ctemInit(clr, vrot, il2, ntld)
       call resetMosaicAccum(vgat, ctem_tile, ilg, ignd)
@@ -711,7 +711,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
                           clr%sandrot, clr%clayrot, clr%orgmrot, clr%socirot,  &
                           clg%delz, clg%zbot, clr%sdeprot, isndrot, igdrrot, &
                           ilg, ntld, il1, il2, ntld, ignd, vrot%ipeatland, &
-                          c_switch%KsatScalaron)
+                          c_switch%KsatScalaron,pa%porfrot)
                           
       pa%nppvegrot(il1:il2,1:ntld,1:ictem) = 0.0 
 
@@ -780,10 +780,11 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
        end do
     end if
 
-    vrot%pfcancmx = pa%prefrot                      !< real, dimension(:,:,:) :
-    vrot%nfcancmx = pa%newfrot                      !< real, dimension(:,:,:) : 
+    vrot%pfcancmx = pa%prefracrot                      !< real, dimension(:,:,:) :
+    vrot%nfcancmx = pa%newfracrot                      !< real, dimension(:,:,:) :
     !
     clr%thprot   = pa%porgrot    
+    clr%thporfrot   = pa%porfrot  
     clr%thrrot   = pa%thrrot    
     clr%thmrot   = pa%thmrot    
     clr%birot    = pa%birot      
@@ -805,15 +806,10 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     clr%igdrrot(il1:il2, :)    = igdrrot(il1:il2, :)
 
     ! Set atmospheric trace gas concentrations
-    if (phys_options%prognostic_ch4==1) then
-      ! map prognostic CH4 to land model times and pass values in ppm
-      do k=1,ntld
-        vrot%ch4conc(il1:il2, k) = pa%ch4prow(il1:il2, ilev) * 1e6
-      end do
-      vrot%emit_ch4= 0.0
-    else
-      vrot%ch4conc = rmch4 * 1e6  ! [CW] central code doesn't have the *1e6
-    endif
+    ! NOTE: ! [CW] central code doesn't have the *1e6
+    do k = 1, ntld
+       vrot%ch4conc(il1:il2, k) = ch4row(il1:il2) * 1e6
+    end do
 
     ! For using online lightning:
     if(switch_lightning) then
@@ -917,8 +913,8 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     pa%cdebrot    = vrot%gavgltms
     pa%chumrot    = vrot%gavgscms 
     pa%fcancrot   = vrot%fcancmx
-    pa%prefrot    = vrot%pfcancmx 
-    pa%newfrot    = vrot%nfcancmx
+    pa%prefracrot = vrot%pfcancmx
+    pa%newfracrot = vrot%nfcancmx
     pa%lmaxtrow   = vrot%lmaxt
     pa%smaxtrow   = vrot%smaxt
     pa%rmaxtrow   = vrot%rmaxt
@@ -1040,7 +1036,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     pa%tgrow=0.   ; pa%zpndrow=0. ; pa%tbasrow=0.
     pa%tvrow=0.   ; pa%wvlrow=0.  ; pa%wvfrow=0.
     pa%ttrow=0.   ; pa%mvrow=0.   ; pa%wsnorow=0.
-    pa%wgfrow=0.  ; pa%wglrow=0.  ; pa%dzgrow=0.  ; pa%porgrow=0.  ; pa%fcaprow=0.
+    pa%wgfrow=0.  ; pa%wglrow=0.  ; pa%dzgrow=0.  ; pa%porgrow=0.  ; pa%fcaprow=0. ; pa%porfrow=0. 
     !
     !-----------------------------------------------------------------------
     !  * Zero out gathered variables.
@@ -1122,11 +1118,15 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       pa%cfrvrol=0.0
       pa%cfrhrol=0.0
       pa%cfrdrol=0.0
+
+      pa%cvegtreerow = 0.0 ; pa%cveggrassrow = 0.0 ; pa%vghtreerow = 0.0 ; pa%vghtgrassrow = 0.0 ; pa%veghrow = 0.0
+
       !
       ! New vars added by Vivek/Luke after Ed's changes -- \
       pa%cprdrow=0.          !cProduct from LUC
       pa%cfpdrow=0.          !fProductDecomp from LUC
       if (c_switch%Ncycle_on) then
+         pa%nprdrow=0.
          pa%nnh4row=0.
          pa%nno3row=0.
          pa%nvegrow=0.
@@ -1152,11 +1152,11 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       pa%maxAnnualActLyrrow=0.
       pa%vmaxrow=0.
       pa%smfcrow=0.
-      if (phys_options%prognostic_ch4==1) then
+      if (phys_options%prognostic_ch4) then
         pa%ch4srow = 0.
         pa%ch4frow = 0.  ! total CH4 fire emissions
-	pa%esc4row = 0.  ! surface CH4 fire emissions
-      endif
+        pa%esc4row = 0.  ! surface CH4 fire emissions
+      end if
 
       pa%nmfirow = 0.0 ! initialize
 
@@ -1240,6 +1240,52 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
 
         pa%maxAnnualActLyrrow(ilk)=pa%maxAnnualActLyrrow(ilk)+clg%maxAnnualActLyrGAT(k)*fracland(k)*savectm
 
+        if (vgat%fcancmx(k,1)+vgat%fcancmx(k,2)+vgat%fcancmx(k,3)+vgat%fcancmx(k,4)+vgat%fcancmx(k,5) /= 0.0) then
+            pa%cvegtreerow(ilk) = pa%cvegtreerow(ilk) + &
+                (((vgat%gleafmas(k,1)+vgat%stemmass(k,1)+vgat%rootmass(k,1)+vgat%bleafmas(k,1))* vgat%fcancmx(k,1) + &
+                (vgat%gleafmas(k,2)+vgat%stemmass(k,2)+vgat%rootmass(k,2)+vgat%bleafmas(k,2))* vgat%fcancmx(k,2) + &
+                (vgat%gleafmas(k,3)+vgat%stemmass(k,3)+vgat%rootmass(k,3)+vgat%bleafmas(k,3))* vgat%fcancmx(k,3) + &
+                (vgat%gleafmas(k,4)+vgat%stemmass(k,4)+vgat%rootmass(k,4)+vgat%bleafmas(k,4))* vgat%fcancmx(k,4) + &
+                (vgat%gleafmas(k,5)+vgat%stemmass(k,5)+vgat%rootmass(k,5)+vgat%bleafmas(k,5))* vgat%fcancmx(k,5)) / &
+                (vgat%fcancmx(k,1)+vgat%fcancmx(k,2)+vgat%fcancmx(k,3)+vgat%fcancmx(k,4)+vgat%fcancmx(k,5)))*fracland(k)*savectm                ! cveg tree
+        else
+            pa%cvegtreerow(ilk) = 0.0
+        end if
+
+        if (vgat%fcancmx(k,8)+vgat%fcancmx(k,9) /= 0.0) then
+            pa%cveggrassrow(ilk) = pa%cveggrassrow(ilk) +  &
+                (((vgat%gleafmas(k,8)+vgat%stemmass(k,8)+vgat%rootmass(k,8)+vgat%bleafmas(k,8))*vgat%fcancmx(k,8) + &
+                (vgat%gleafmas(k,9)+vgat%stemmass(k,9)+vgat%rootmass(k,9)+vgat%bleafmas(k,9))*vgat%fcancmx(k,9)) / &
+                (vgat%fcancmx(k,8)+vgat%fcancmx(k,9)))*fracland(k)*savectm            ! cveg grass
+        else
+            pa%cveggrassrow(ilk) = 0.0
+        end if
+
+        if (vgat%fcancmx(k,1)+vgat%fcancmx(k,2)+vgat%fcancmx(k,3)+vgat%fcancmx(k,4)+vgat%fcancmx(k,5) /= 0.0) then
+            pa%vghtreerow(ilk)= pa%vghtreerow(ilk) +  &
+                (((vgat%veghght(k,1) * vgat%fcancmx(k,1)) + &
+                (vgat%veghght(k,2) * vgat%fcancmx(k,2)) + &
+                (vgat%veghght(k,3) * vgat%fcancmx(k,3)) + &
+                (vgat%veghght(k,4) * vgat%fcancmx(k,4)) + &
+                (vgat%veghght(k,5) * vgat%fcancmx(k,5))) / &
+                (vgat%fcancmx(k,1)+vgat%fcancmx(k,2)+vgat%fcancmx(k,3)+vgat%fcancmx(k,4)+vgat%fcancmx(k,5)))*fracland(k)*savectm                ! veg height tree
+        else
+            pa%vghtreerow(ilk) = 0.0
+        end if
+
+        if (vgat%fcancmx(k,8)+vgat%fcancmx(k,9) /= 0.0) then
+            pa%vghtgrassrow(ilk)= pa%vghtgrassrow(ilk) +  &
+                (((vgat%veghght(k,8) * vgat%fcancmx(k,8)) + &
+                (vgat%veghght(k,9) * vgat%fcancmx(k,9))) / &
+                (vgat%fcancmx(k,8)+vgat%fcancmx(k,9)))*fracland(k)*savectm                ! veg height tree
+        else
+            pa%vghtgrassrow(ilk) = 0.0
+        end if
+
+          do l=1,ictem
+            pa%veghrow(ilk)= pa%veghrow(ilk) + (vgat%veghght(k,l) * vgat%fcancmx(k,l) ) *fracland(k)*savectm ! veg height
+          end do
+
         do l=1,ictem
           factadd = fracland(k) * savectm * vgat%fcancmx(k,l)
           pa%vmaxrow(ilk) = pa%vmaxrow(ilk) + vgat%vcmax0(k,l) * factadd
@@ -1279,6 +1325,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       if (c_switch%Ncycle_on) then
          do k=1,nml
            ilk = ilmos(k)
+           pa%nprdrow(ilk)=pa%nprdrow(ilk)+vgat%nproduct(k)*fracland(k) ! NProduct pool from LUC
            pa%nnh4row(ilk)=pa%nnh4row(ilk)+vgat%nMineralNH4(k)*fracland(k)
            pa%nno3row(ilk)=pa%nno3row(ilk)+vgat%nMineralNO3(k)*fracland(k)
            pa%nvegrow(ilk)=pa%nvegrow(ilk)+vgat%nVeg(k)*fracland(k)
@@ -1358,20 +1405,48 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
                              )*fracland(k)                  ! c4pftfrac
       end do
 
+      ! CH4 fire emissions
+      if (phys_options%prognostic_ch4) then
+         do k = 1, nml
+            ilk = ilmos(k)
+            do l = 1, ictem    ! pfts
+               pa%ch4frow(ilk) = pa%ch4frow(ilk) + vgat%emit_ch4(k,l) + vgat%fcancmx(k,l)*fracland(k) * savectm
+            end do
+            ! Now just the surface fire emissions (grasses and crops)
+            do l = 6, 9   ! pft #s for grasses and crops
+              pa%esc4row(ilk) = pa%esc4row(ilk)  + vgat%emit_ch4(k,l) + vgat%fcancmx(k,l)*fracland(k) * savectm
+            end do   ! end do over grass and crop pfts
+
+            ! CH4 soil uptake multiply by 1.6e-8 to convert to kg CH4/m^2/s
+            pa%ch4srow(ilk) = pa%ch4srow(ilk) + vgat%ch4_soills(k)*fracland(k)*savectm
+         end do
+      end if
+
       ! For fire emissions and energy used in atmosphere:
       ! add up the emissions across all mosaic tiles and all PFTs
       if (switch_ctem_fire) then
          pa%embcrow = 0.0 ! initialize
          pa%emocrow = 0.0
          pa%emso2row = 0.0
+         pa%esbcrow = 0.0
+         pa%esocrow = 0.0
+         pa%esso2row = 0.0
 
          do k = 1, nml
             ilk = ilmos(k)
-            do l = 1, ictem    ! pfts
+            ! Total fire emissions: sum over all PFTs
+            do l = 1, ictem
                factadd = fracland(k) * savectm * vgat%fcancmx(k,l)
                pa%embcrow(ilk)  = pa%embcrow(ilk)  + vgat%emit_bc(k,l)  * factadd
                pa%emocrow(ilk)  = pa%emocrow(ilk)  + vgat%emit_oc(k,l)  * factadd
                pa%emso2row(ilk) = pa%emso2row(ilk) + vgat%emit_so2(k,l) * factadd
+            end do
+            ! Surface fire emissions: sum over PFT #s for grasses and crops
+            do l = 6,9 
+               factadd = fracland(k) * savectm * vgat%fcancmx(k,l)
+               pa%esbcrow(ilk)  = pa%esbcrow(ilk)  + vgat%emit_bc(k,l)  * factadd
+               pa%esocrow(ilk)  = pa%esocrow(ilk)  + vgat%emit_oc(k,l)  * factadd
+               pa%esso2row(ilk) = pa%esso2row(ilk) + vgat%emit_so2(k,l) * factadd
             end do
          end do
       end if
@@ -1586,6 +1661,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
         ilk = ilmos(k)
         pa%dzgrow (ilk,l) = pa%dzgrow (ilk,l)+clg%dlzwgat(k,l)*fracland(k)
         pa%porgrow(ilk,l) = pa%porgrow(ilk,l)+clg%thpgat(k,l)*fracland(k)
+        pa%porfrow(ilk,l) = pa%porfrow(ilk,l)+clg%thporfgat(k,l)*fracland(k)
         pa%fcaprow(ilk,l) = pa%fcaprow(ilk,l)+clg%thfcgat(k,l)*fracland(k)
         pa%wgfrow (ilk,l) = pa%wgfrow (ilk,l)+clg%thicgat(k,l)*clg%dlzwgat(k,l)*rhoice*fracland(k)
         pa%wglrow (ilk,l) = pa%wglrow (ilk,l)+clg%thlqgat(k,l)*clg%dlzwgat(k,l)*rhow*fracland(k)

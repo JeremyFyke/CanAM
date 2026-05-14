@@ -42,15 +42,14 @@ module msizes
   integer :: ilev
   integer :: ilevp1
   integer :: ilevp2
+  integer :: klev
   !     * number of moisture levels
   integer :: levs
 
-  !     * number of longitudes on the physics grid
-  integer :: lonsl
+  !
+  !integer :: ip0j
 
-  !     * physics "chained latitude" dimension
-  !     * ilg = lonp+1        for sublatitude case
-  !     * ilg = ilgsl*nlatj+1 for chained latitude case
+  !     * physics "latitude" dimension
   integer :: ilg
   !
   !     * physics tile gathered array dimension
@@ -60,6 +59,29 @@ module msizes
   integer :: ilgw
   integer :: ilgm
 
+  !
+  !     * ctem parameters from base file.
+  !
+  !
+  !     lndcvrmod ! = 12345 means continuously update land cover
+  !                   from 1850 to 2100
+  !               ! = 1990 or any other year means use land cover
+  !               !   for july of that year all the time.
+  !
+  !     lndcvr_offset ! = offset to add to model year to get calendar
+  !                   !   year to use for land cover when lndcvrmod = 12345
+  !
+  integer :: lndcvrmod
+  integer :: lndcvr_offset
+
+  real :: ptoitx
+
+  ! * Spectral dynamical core specific parameters
+  !     * number of longitudes on the physics grid
+  integer :: lonsl
+  !     * physics "chained latitude" dimension
+  !     * ilg = lonp+1        for sublatitude case
+  !     * ilg = ilgsl*nlatj+1 for chained latitude case
   !     * number of longitudes on the zonal grid (obviously 1 for the spectral model)
   integer, parameter :: lonsz = 1
 
@@ -172,20 +194,6 @@ module msizes
   !     * size of gll work array
   integer :: ngll
 
-  !
-  !     * ctem parameters from base file.
-  !
-  !
-  !     lndcvrmod ! = 12345 means continuously update land cover
-  !                   from 1850 to 2100
-  !               ! = 1990 or any other year means use land cover
-  !               !   for july of that year all the time.
-  !
-  !     lndcvr_offset ! = offset to add to model year to get calendar
-  !                   !   year to use for land cover when lndcvrmod = 12345
-  !
-  integer :: lndcvrmod
-  integer :: lndcvr_offset
 
 end module msizes
 !> \file

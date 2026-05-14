@@ -19,7 +19,7 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
                    kount, idamp, sgj, sgbj, dsgj, pressg,       &
                    utendgw, vtendgw, utenddw, vtenddw, utendllb, vtendllb, &
                    ftox, ftoy, tdox, tdoy, &
-                   rgas, rgocp, ztmst, ilev, il1, il2, ilg, &
+                   rgas, rgocp, ztmst, ilev, klev, il1, il2, ilg, &
                    dampfac, envelop, ifizgwd, ugrow, vgrow, &
                    usrow, vsrow, ufrow, vfrow, unotnd, vnotnd, &
                    switch_mam )
@@ -309,6 +309,7 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: klev  !< Number of vertical levels (in Physics interface) \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   logical, intent(in) :: switch_mam  !< True when running in high-top mode
@@ -327,10 +328,10 @@ subroutine gwdfl17 (urow, vrow, tsg, tsgb, env, gam, psim_east, &
   real, intent(in), dimension(ilg) :: pressg    !< Surface pressure \f$[Pa]\f$
 
 
-  real, intent(inout), dimension(ilg,ilev) :: ftox !< Net eastward gravity wave momentum fluxes\f$[Nm]\f$
-  real, intent(inout), dimension(ilg,ilev) :: ftoy !< Net northward gravity wave momentum fluxes\f$[Nm]\f$
-  real, intent(inout), dimension(ilg,ilev) :: tdox !< Net eastward gravity wave tendencies\f$[m/s^2]\f$
-  real, intent(inout), dimension(ilg,ilev) :: tdoy !< Net northward gravity wave tendencies\f$[m/s^2]\f$
+  real, intent(inout), dimension(ilg,klev) :: ftox !< Net eastward gravity wave momentum fluxes\f$[Nm]\f$
+  real, intent(inout), dimension(ilg,klev) :: ftoy !< Net northward gravity wave momentum fluxes\f$[Nm]\f$
+  real, intent(inout), dimension(ilg,klev) :: tdox !< Net eastward gravity wave tendencies\f$[m/s^2]\f$
+  real, intent(inout), dimension(ilg,klev) :: tdoy !< Net northward gravity wave tendencies\f$[m/s^2]\f$
 
   !     * arrays which specify sub-grid scale topography
 

@@ -16,9 +16,9 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
                    farerot, pressg,    zspd,    flnd,     &
                    cqfxrow, chfxrow,   tsgb,    tf,       &
                    sgj,    sgbj,   shtxkj, shxkj, shtj,   &
-                   shj,    dsgj,   dshj,   cvsg,  zclfc,  &
+                   shj,    dsgj,   dshj, cvsg_in,  zclfc, &
                    ztmst,   ilg,    il1,    il2,  ntile,  &
-                   ilev,    lev,  ntrac,   switch_pla, itilvrt, &
+                   ilev,   klev,  ntrac,   switch_pla, itilvrt, &
                    xtrals_l, canam_mach_l)
   !
   !     * calculate the tendencies of u,v,lwse,qt,x due to vertical diffusion.
@@ -61,9 +61,10 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
   use psizes_19,   only : lev1
   use phys_consts, only : grav, rgas, cpres, hs, hv, pi, tvfa, t1s, &
                           vkc, vmin
-  use phys_parm_defs, only : ap_vrtdf_rkmin, &              ! background vertical diffusivity of momentum (vrtdf22) \f$[m s^{-2}]\f$
-                             ap_vrtdf_background_Prandtl, & ! Prandtl number of the vertical background diffusivity
-                             ap_vrtdf_background_Schmidt, & ! Schmidt number of the vertical background diffusivity
+  use phys_parm_defs, only : ap_vrtdf_rkxmin, &         ! background vertical diffusivity of tracers (vrtdf22) \f$[m s^{-2}]\f$
+                             ap_vrtdf_rkmn, &           ! background vertical diffusivity of momentum (vrtdf22) \f$[m s^{-2}]\f$
+                             ap_vrtdf_rkhmin, &         ! background vertical diffusivity of temperature (vrtd22) \f$[m s^{-2}]\f$
+                             ap_vrtdf_rkqmin, &         ! background vertical diffusivity of moisture (vrtdf22) \f$[m s^{-2}]\f$
                              ap_vrtdf_xlmin, &          ! minimal turbulent mixing length (vrtdf22) \f$[m]\f$
                              ap_vrtdf_almc_min_land, &  ! Asymptotic cloudy mixing length over land (vrtdf22) \f$[m]\f$
                              ap_vrtdf_almc_min_ocean, & ! Asymptotic cloudy mixing length over ocean (vrtdf22) \f$[m]\f$
@@ -83,7 +84,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
   integer, intent(in)   :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in)   :: ntile   !< Number of surface tiles in an atmospheric column \f$[unitless]\f$
   integer, intent(in)   :: ilev   !< Number of vertical levels \f$[unitless]\f$
-  integer, intent(in)   :: lev   !< Number of vertical levels plus 1 \f$[unitless]\f$
+  integer, intent(in)   :: klev   !< Number of vertical levels in the Physics driver \f$[unitless]\f$
   integer, intent(in)   :: ntrac   !< Total number of tracers in atmospheric model \f$[unitless]\f$
   logical, intent(in)   :: switch_pla  !< Switch to use PAM or bulk aerosol scheme \f$[unitless]\f$
   integer, intent(in)   :: itilvrt   !< Switch to control tiling (0=disable. 1=enable) \f$[unitless]\f$
@@ -105,14 +106,14 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
   real, intent(out)  , dimension(ilg) :: uerol !< Aggregate friction velocity of air \f$[m/s]\f$
   real, intent(out)  , dimension(ilg) :: ilmorol !< Aggregate inverse Monin-Ubukhov roughness length \f$[m-1]\f$
 
-  real, intent(inout), dimension(ilg,ilev) :: almx !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: almc !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,klev) :: almx !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,klev) :: almc !< Variable description\f$[units]\f$
   real, intent(out)  , dimension(ilg,ilev) :: cndrol !< Variable description\f$[units]\f$
   real, intent(out)  , dimension(ilg,ilev) :: deprol !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ilev) :: wsub !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: rkmrol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: rkhrol !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: rkqrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,klev) :: rkmrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,klev) :: rkhrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,klev) :: rkqrol !< Variable description\f$[units]\f$
 
   real, intent(out),   dimension(ilg,ntile) :: uvdts !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg,ntile) :: vvdts !< Variable description\f$[units]\f$
@@ -143,11 +144,11 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
   real, intent(in), dimension(ilg,ilev) :: sgbj   !< Eta-level for base of momentum layers \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev) :: shtxkj !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: shxkj !< Variable description\f$[units]\f$
-  real, intent(in), dimension(ilg, lev) :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
+  real, intent(in), dimension(ilg,ilev+1) :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev) :: shj   !< Eta-level for mid-point of thermodynamic layer \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev) :: dsgj   !< Thickness of momentum layers in eta coordinates \f$[unitless]\f$
   real, intent(in), dimension(ilg,ilev) :: dshj   !< Thickness of thermodynamic layers in eta coordinates \f$[unitless]\f$
-  real, intent(inout), dimension(ilg,ilev) :: cvsg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,klev) :: cvsg_in !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev) :: zclfc !< Variable description\f$[units]\f$
   !
   !     * internal work arrays.
@@ -194,6 +195,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
   real  ,  dimension(ilg,ilev)  :: xlwrol
   real  ,  dimension(ilg,ilev)  :: xicrol
   real  ,  dimension(ilg,ilev)  :: wsubx
+  real  ,  dimension(ilg,ilev)  :: cvsg
 
   real  ,  dimension(ilg)   :: gt
   real  ,  dimension(ilg)   :: qg
@@ -450,6 +452,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
       rkmrol(il,l) = 0.
       rkhrol(il,l) = 0.
       rkqrol(il,l) = 0.
+      cvsg  (il,l) = cvsg_in(il, l)
     end do
   end do
   !
@@ -760,15 +763,15 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg,   &
     !     * SET A LOWER BOUND TO RK'S.
     !
     if ( trim(phys_options%scheme_min_background_vrtdf) == "equal" ) then
-      rkmn = ap_vrtdf_rkmin
-      rkhmn = ap_vrtdf_rkmin
-      rkqmn = ap_vrtdf_rkmin
-      rkxmin(:) = ap_vrtdf_rkmin
+      rkmn = ap_vrtdf_rkmn
+      rkhmn = ap_vrtdf_rkmn
+      rkqmn = ap_vrtdf_rkmn
+      rkxmin(:) = ap_vrtdf_rkmn
     else if ( trim(phys_options%scheme_min_background_vrtdf) == "variable" ) then
-      rkmn = ap_vrtdf_rkmin
-      rkhmn = ap_vrtdf_background_Prandtl * ap_vrtdf_rkmin
-      rkqmn = ap_vrtdf_background_Prandtl * ap_vrtdf_rkmin
-      rkxmin(:)= ap_vrtdf_background_Schmidt * ap_vrtdf_rkmin
+      rkmn=ap_vrtdf_rkmn
+      rkhmn=ap_vrtdf_rkhmin
+      rkqmn=ap_vrtdf_rkqmin
+      rkxmin(:)=ap_vrtdf_rkxmin
     else
       call xit('An undefined scheme for the minmal background diffusion has been declared', -1)
     end if

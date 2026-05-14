@@ -13,7 +13,7 @@
                                 nwflx, nchl
     use compar,          only : kextt, isdust, isdiag, isdnum
     use sdparm,          only : isaint, kints
-    use msizes,          only : lonsz, ntld, ilev, ilevp2, ilg, ntrac, im
+    use msizes,          only : lonsz, ntld, ilev, klev, ilevp2, ilg, ntrac, im
     use psizes_19,       only : levoz, levox, levsa, icanp1, ictemp1, ictemp2
     use psizes_19,       only : ictem, ican, ignd, nslopes, levozc, levwf, levair, nlklm, nrfp
     use psizes_19,       only : izpblm, izpblt

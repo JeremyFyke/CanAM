@@ -109,11 +109,6 @@
 ../physics/land/lakes/drcoefl.F90
 ../physics/land/lakes/cslm_relax.F90
 ../physics/land/lakes/cslm_relax_gat.F90
-../physics/land/river_routing/river_routing.F90
-../physics/land/river_routing/getstrtok.F90
-../physics/land/river_routing/lenstr.F90
-../physics/land/river_routing/do_surface_routing.F90
-../physics/land/river_routing/getlakes.F90
 ../physics/atmosphere/mam_nonoro_gwd/hines_wind.F90
 ../physics/atmosphere/mam_nonoro_gwd/gwdsat3.F90
 ../physics/atmosphere/mam_nonoro_gwd/hines_heat2.F90
@@ -617,6 +612,11 @@
 ../spectral_canesm/modl/tendcl8.F90
 ../spectral_canesm/modl/holefil3.F90
 ../spectral_canesm/modl/init_time_params.F90
+../spectral_canesm/modl/river_routing/river_routing.F90
+../spectral_canesm/modl/river_routing/getstrtok.F90
+../spectral_canesm/modl/river_routing/lenstr.F90
+../spectral_canesm/modl/river_routing/do_surface_routing.F90
+../spectral_canesm/modl/river_routing/getlakes.F90
 ../spectral_canesm/utils/runtime_config.F90
 ../spectral_canesm/utils/agcm_checksum.F90
 ../spectral_canesm/utils/convert_dayofyear2monthday.F90

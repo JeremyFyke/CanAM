@@ -7,15 +7,15 @@
                         zrfl,zsfl,pressg,qlwc,                      &
                         qiwc,tf,dqldt,zfevap,zmratep,zfsnow,zmlwc,  &
                         clrfr,zfrain,cvar,cvdu,cvsg,qc,rhc,         &
-                        clrfs,zfsubl,qcwvar,xlmtke,                 &
-                        almc,almx,ztmst,ntrac,ilg,il1,il2,ilev,lev, &
+                        clrfs,zfsubl,qcwvar,xlmtke,almc,almx,       &
+                        ztmst,ntrac,ilg,il1,il2,ilev,klev,lev,      &
                         rmixrol,smixrol,rrefrol,srefrol,            &
                         aggrol,autrol,cndrol,deprol,                &
                         evprol,frhrol,frkrol,frsrol,                &
                         mltirol,mltsrol,raclrol,rainrol,            &
                         sacirol,saclrol,snowrol,subrol,sedirol,     &
                         qtnc,hmnnc, switch_use_tke, switch_use_pam, &
-                        switch_use_cosp)
+                        switch_use_cosp, switch_2nd_indir)
   !**** *cond4* - computes large-scale water phase changes and cloud cover.
   !
   !     subject.
@@ -77,12 +77,14 @@
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: klev  !< Number of vertical levels (in the Physics driver) \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   integer, intent(in) :: ntrac  !< Total number of tracers in atmospheric model \f$[unitless]\f$
   logical, intent(in) :: switch_use_tke
   logical, intent(in) :: switch_use_pam  !< Switch to use PAM or bulk aerosol scheme \f$[unitless]\f$
   logical, intent(in) :: switch_use_cosp
+  logical, intent(in) :: switch_2nd_indir !< Switch to use 2nd aerosol indirect effect (=1) or not (=0)
   real, intent(in) :: ztmst
   !
   !     * arrays shared with physics.
@@ -110,11 +112,11 @@
   real, intent(out),   dimension(ilg,ilev) :: zmlwc !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg,ilev) :: qc !< Clear sky specific humidity\f$[units]\f$
   real, intent(out),   dimension(ilg,ilev) :: rhc !< clear-sky relative humidity\f$[units]\f$
-  real, intent(in),    dimension(ilg,ilev) :: cvar !< Variable description\f$[units]\f$
-  real, intent(in),    dimension(ilg,ilev) :: almx !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: almc !< Variable description\f$[units]\f$
-  real, intent(in),    dimension(ilg,ilev) :: cvdu !< Variable description\f$[units]\f$
-  real, intent(inout), dimension(ilg,ilev) :: cvsg !< Variable description\f$[units]\f$
+  real, intent(out),   dimension(ilg,klev) :: cvar !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg,klev) :: almx !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,klev) :: almc !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg,klev) :: cvdu !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,klev) :: cvsg !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg,ilev) :: qcwvar !< Variable description\f$[units]\f$
   real, intent(in),    dimension(ilg,ilev) :: xlmtke  !<variable description\f$[units]\f$
   real, intent(out),   dimension(ilg,ilev) :: clrfr !< Variable description\f$[units]\f$
@@ -954,7 +956,7 @@
         zsec2 = zsec
         cddfix = 50.
         if (i2ndie == 1) then
-          if (switch_use_pam) zqnl(il) = cddfix * 1.0e6 
+          if (.not. switch_2nd_indir) zqnl(il) = cddfix * 1.0e6 
           rvol = 1.e+06 * (3. * zxlb(il)/(4. * api * rhoh2o * zqnl(il))) ** (1./3.)
           beta6 = ((rvol + 3.)/rvol) ** (1./3.)
           r6 = beta6 * rvol
@@ -1382,7 +1384,7 @@
         !
         smixrol(il,jk) = 0.0
         srefrol(il,jk) = 0.0
-        if (zsnft(il) > zepclc) then
+        if (zsnft(il) > zepclc .AND. (zsfln(il) > 0.0)) then
           zsflnl = zsfln(il)/zsnft(il)
           zxsp1 = (1./zrho0) * (zsflnl/3.23) ** (1./1.17)
           if (zxsp1 >= zsec) then ! do i need this check?

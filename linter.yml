@@ -2,8 +2,9 @@
 ignore:
   directories:
     - ./external
-    - ./build
     - ./gem
+  files:
+    - None
 
 # Rules for various checks
 rules:
@@ -13,9 +14,6 @@ rules:
     level: error
   goto:            # go to statements and arithmetic if's
     level: error
-    exceptions:
-        - ./physics/land/river_routing/lenstr.F90
-        - ./physics/land/river_routing/getstrtok.F90
   single_var:      # single variable declaration per statement
     level: warning
   decl_separation: # all variable declarations require ::

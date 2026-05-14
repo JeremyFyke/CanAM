@@ -34,7 +34,7 @@
   !  XCB - CH3Br
   ! ---------------------------------------------------------------------------
 
-  use odsts_defs
+  use ghgts_defs
 
   implicit none
 
@@ -115,7 +115,7 @@
 
   return
 
-  end subroutine read_ghg_timeseries
+  end subroutine read_ods_timeseries
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

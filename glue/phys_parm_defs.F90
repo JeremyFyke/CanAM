@@ -81,17 +81,18 @@ real :: ap_gwd_qvcrit     ! critical wind speed that the excess velocity drag do
 real :: ap_gwd_mam_qvcrit ! critical wind speed that the excess velocity drag does not allow to surpass in MAM mode/spin-up 
 
 !--- Vertical diffusion
-real :: ap_vrtdf_rkmin              ! background vertical diffusivity of momentum (vrtdf22) \f$[m s^{-2}]\f$
-real :: ap_vrtdf_xlmin              ! minimal turbulent mixing length (vrtdf22) \f$[m]\f$
-real :: ap_vrtdf_almc_min_land      ! Asymptotic cloudy mixing length over land (vrtdf22) \f$[m]\f$
-real :: ap_vrtdf_almc_min_ocean     ! Asymptotic cloudy mixing length over ocean (vrtdf22) \f$[m]\f$
-real :: ap_vrtdf_riinf              ! Asymptotic flux Richardson number for stability cut-off (vrtdf22) \f$[]\f$
-real :: ap_vrtdf_prandtl_max        ! Maximum Prandtl number (vrtdf22) \f$[]\f$
-real :: ap_vrtdftke_c0              ! Proportionality factor to relate surface Reynolds stresses to surface-layer TKE (vrtdftke) \f$[]\f$
-real :: ap_vrtdftke_an2min          ! (vrtdftke) \f$[]\f$
-real :: ap_vrtdftke_tkefmin         ! Minimal TKE-value (vrtdftke) \f$[m^{2} s^{-2}]\f$
-real :: ap_vrtdf_background_Prandtl ! Prandtl number of the vertical background diffusion
-real :: ap_vrtdf_background_Schmidt ! Schmidt number of the vertical background diffusion
+real :: ap_vrtdf_rkxmin         ! background vertical diffusivity of tracers (vrtdf22) \f$[m s^{-2}]\f$
+real :: ap_vrtdf_rkmn           ! background vertical diffusivity of momentum (vrtdf22) \f$[m s^{-2}]\f$
+real :: ap_vrtdf_rkhmin         ! background vertical diffusivity of temperature (vrtd22) \f$[m s^{-2}]\f$
+real :: ap_vrtdf_rkqmin         ! background vertical diffusivity of moisture (vrtdf22) \f$[m s^{-2}]\f$
+real :: ap_vrtdf_xlmin          ! minimal turbulent mixing length (vrtdf22) \f$[m]\f$
+real :: ap_vrtdf_almc_min_land  ! Asymptotic cloudy mixing length over land (vrtdf22) \f$[m]\f$
+real :: ap_vrtdf_almc_min_ocean ! Asymptotic cloudy mixing length over ocean (vrtdf22) \f$[m]\f$
+real :: ap_vrtdf_riinf          ! Asymptotic flux Richardson number for stability cut-off (vrtdf22) \f$[]\f$
+real :: ap_vrtdf_prandtl_max    ! Maximum Prandtl number (vrtdf22) \f$[]\f$
+real :: ap_vrtdftke_c0          ! Proportionality factor to relate surface Reynolds stresses to surface-layer TKE (vrtdftke) \f$[]\f$
+real :: ap_vrtdftke_an2min      ! (vrtdftke) \f$[]\f$
+real :: ap_vrtdftke_tkefmin     ! Minimal TKE-value (vrtdftke) \f$[m^{2} s^{-2}]\f$
 
 !--- Dust emissions
 real :: ap_dust_cuscale         ! scale factor for wind stress threshold for dust emissions
@@ -121,60 +122,61 @@ namelist /phys_parm/ pp_solar_const,       &
                      pp_moon_layer_O3_fac, &
                      pp_moon_layer_Q_fac
 
-namelist /adjustable_parm/ ap_uicefac,                  &
-                           ap_facaut,                   &
-                           ap_facacc,                   &
-                           ap_cdnc_fac,                 &
-                           ap_cdnc_exp,                 &
-                           ap_ct,                       &
-                           ap_scale_scmbf,              &
-                           ap_weight,                   &
-                           ap_fmax,                     &
-                           ap_alf,                      &
-                           ap_taus1,                    &
-                           ap_c0fac,                    &
-                           ap_amu,                      &
-                           ap_aphi,                     &
-                           ap_deep_conv_vmasfc,         & 
-                           ap_deep_conv_dragfac,        & 
-                           ap_deep_conv_c0sund,         & 
-                           ap_deep_conv_qlthres,        &
-                           ap_deep_conv_wrkthres,       &
-                           ap_deep_conv_lambda,         &   
-                           ap_deep_conv_yp_pwr,         &   
-                           ap_deep_conv_taudis,         &   
-                           ap_deep_conv_tscalfac,       &
-                           ap_deep_conv_mfref,          &
-                           ap_deep_conv_depmin,         &
-                           ap_deep_conv_scale_cvmc,     &    
-                           ap_deep_conv_mudyn,          &
-                           ap_deep_conv_lambw,          &
-                           ap_deep_conv_wmin,           &
-                           ap_shallow_conv_vmasfc,      &    
-                           ap_vrtdf_rkmin,              &
-                           ap_vrtdf_background_Prandtl, &
-                           ap_vrtdf_background_Schmidt, & 
-                           ap_vrtdf_xlmin,              &
-                           ap_vrtdf_almc_min_land,      &
-                           ap_vrtdf_almc_min_ocean,     &
-                           ap_vrtdf_riinf,              &
-                           ap_vrtdf_prandtl_max,        &
-                           ap_csigma,                   &
-                           ap_scale_cvsg,               &
-                           ap_drngat,                   &
-                           ap_gwd_fcrit,                &
-                           ap_gwd_gphil,                &
-                           ap_gwd_cdblk2d,              &
-                           ap_gwd_cdblk3d,              &
-                           ap_gamma,                    &
-                           ap_seaice_cons,              &
-                           ap_seaice_coni,              & 
-                           ap_dust_cuscale,             &
+namelist /adjustable_parm/ ap_uicefac,              &
+                           ap_facaut,               &
+                           ap_facacc,               &
+                           ap_cdnc_fac,             &
+                           ap_cdnc_exp,             &
+                           ap_ct,                   &
+                           ap_scale_scmbf,          &
+                           ap_weight,               &
+                           ap_fmax,                 &
+                           ap_alf,                  &
+                           ap_taus1,                &
+                           ap_c0fac,                &
+                           ap_amu,                  &
+                           ap_aphi,                 &
+                           ap_deep_conv_vmasfc,     & 
+                           ap_deep_conv_dragfac,    & 
+                           ap_deep_conv_c0sund,     & 
+                           ap_deep_conv_qlthres,    &
+                           ap_deep_conv_wrkthres,   &
+                           ap_deep_conv_lambda,     &   
+                           ap_deep_conv_yp_pwr,     &   
+                           ap_deep_conv_taudis,     &   
+                           ap_deep_conv_tscalfac,   &
+                           ap_deep_conv_mfref,      &
+                           ap_deep_conv_depmin,     &
+                           ap_deep_conv_scale_cvmc, &    
+                           ap_deep_conv_mudyn,      &
+                           ap_deep_conv_lambw,      &
+                           ap_deep_conv_wmin,       &
+                           ap_shallow_conv_vmasfc,  &    
+                           ap_vrtdf_rkxmin,         &
+                           ap_vrtdf_rkmn,           &
+                           ap_vrtdf_rkhmin,         &
+                           ap_vrtdf_rkqmin,         &
+                           ap_vrtdf_xlmin,          &
+                           ap_vrtdf_almc_min_land,  &
+                           ap_vrtdf_almc_min_ocean, &
+                           ap_vrtdf_riinf,          &
+                           ap_vrtdf_prandtl_max,    &
+                           ap_csigma,               &
+                           ap_scale_cvsg,           &
+                           ap_drngat,               &
+                           ap_gwd_fcrit,            &
+                           ap_gwd_gphil,            &
+                           ap_gwd_cdblk2d,          &
+                           ap_gwd_cdblk3d,          &
+                           ap_gamma,                &
+                           ap_seaice_cons,          &
+                           ap_seaice_coni,          & 
+                           ap_dust_cuscale,         &
                            ap_dust_soil_moisture_threshold, &
-                           ap_vrtdftke_c0,              &
-                           ap_vrtdftke_an2min,          &     
-                           ap_vrtdftke_tkefmin,         & 
-                           ap_gwd_qvcrit,               &
+                           ap_vrtdftke_c0,          &
+                           ap_vrtdftke_an2min,      &     
+                           ap_vrtdftke_tkefmin,     & 
+                           ap_gwd_qvcrit,           &
                            ap_gwd_mam_qvcrit    
 
 namelist /phys_debug/ print_phys_checksums

@@ -397,6 +397,8 @@ subroutine wprep(thlqco, thlqgo, thlqcs, thlqgs, thicco, thicgo, &
     runfg (i)=0.0
     runfcs(i)=0.0
     runfgs(i)=0.0
+    sublc (i)=0.0
+    sublcs(i)=0.0
     trunfc(i)=0.0
     trunfg(i)=0.0
     trnfcs(i)=0.0
@@ -410,6 +412,16 @@ subroutine wprep(thlqco, thlqgo, thlqcs, thlqgs, thicco, thicgo, &
     rdummy(i)=0.
     zero  (i)=0.
     izero (i)=0
+    sublc (i)=0.0
+    sublcs(i)=0.0
+    rpccs (i)=0.0
+    spccs (i)=0.0
+    rpcgs (i)=0.0
+    spcgs (i)=0.0
+    rpcc  (i)=0.0
+    spcc  (i)=0.0
+    rpcg  (i)=0.0
+    spcg  (i)=0.0 
     !
     !     * precipitation diagnostics.
     !

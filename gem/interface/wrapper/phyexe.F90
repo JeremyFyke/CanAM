@@ -18,42 +18,42 @@
 ! if not, you can write to: ec-rpn comm group, 2121 transcanada, suite 500, dorval (quebec),
 ! canada, h9p 1j3; or send e-mail to service.rpn@ec.gc.ca
 !-------------------------------------- licence end --------------------------------------
-!** s/p phyexe
 
-subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
+module phyexe
+   private
+   public :: phyexe1
+
+contains
+
+!/@*
+subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
   !
-  use phy_options,       only : debug_mem_l, delt
+  use phy_options,       only : debug_mem_l, delt, cplocn_l
   use phybus
-  use em_scenarios_defs, only : ivtau
   use agcm_types_mod,    only : phys_arrays_type
-  use agcm_types_mod,    only : phys_diag
+  use agcm_types_mod,    only : phys_diag, phys_options
   use physics_mod,       only : physici
-  use tracers_info_mod,  only : modl_tracers, indxa, indxna
+  use tracers_info_mod,  only : modl_tracers, indxa, indxna, ico2, ich4
   use phys_consts,       only : pi, grav, rgas
-  use tracers_defs_mod,  only : qmin
-  use cosp_defs,         only : allocate_cosp_acc_arrays, allocate_cosp_swath_acc_arrays, &
-                                deallocate_cosp_acc_arrays, deallocate_cosp_swath_acc_arrays, &
-                                nceres, misr_n_cth, &
-                                a_nummodistaubins, a_nummodispressurebins, &
-                                a_nummodisreffliqbins, a_nummodisrefficebins
+  use tracers_defs_mod,  only : qmin, tr_monot
+  use times_mod,         only : phys_kount => kount
+  use tileinfo_mod,      only : iowat, iosic,iulak
   use phys_arrays_constructor_mod, only : phys_arrays_constructor
   use chem_params_mod,   only : ihyfrc, ihymrg
+  use radcons_mod,       only : rmco2, rmch4
 
 ! Dimensions that are defined in other modules
   use psizes_19, only : nxloc
-  use msizes,    only : ilev, ntrac, ntraca, ntracn
+  use msizes,    only : ilev, im, ntrac, ntraca, ntracn, ptoitx
   implicit none
   !
-  integer :: dsiz !<
-  integer :: fsiz !<
-  integer :: vsiz !<
-  integer :: trnch !<
-  integer :: kount !<
-  integer :: ni !<
-  integer :: nk !<
-  real :: d(dsiz) !<
-  real, target :: f(fsiz) !<
-  real :: v(vsiz) !<
+  integer, intent(in) :: trnch !<
+  integer, intent(in) :: kount !<
+  integer, intent(in) :: ni !<
+  integer, intent(in) :: nk !<
+  real, dimension(:), pointer, contiguous :: dbus !<
+  real, dimension(:), pointer, contiguous :: fbus !<
+  real, dimension(:), pointer, contiguous :: vbus !<
   !
   !
   ! author
@@ -67,18 +67,15 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   ! arguments
   !
   !          - input -
-  ! d        dynamics input field
+  ! dbus     dynamics input field
   !
   !          - input/output -
-  ! f        historic variables for the physics
+  ! fbus     historic variables for the physics
   !
   !          - output -
-  ! v        physics tendencies and other output fields from the physics
+  ! vbus     physics tendencies and other output fields from the physics
   !
   !          - input -
-  ! dsiz     dimension of d
-  ! fsiz     dimension of f
-  ! vsiz     dimension of v
   ! trnch    slice number
   ! kount    timestep number
   ! n        horizontal running length
@@ -119,6 +116,10 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   real :: dsgj     (ni,nk-1) !<
   real :: dshj     (ni,nk-1) !<
   !
+  real :: ttg      (ni,nk-1) !<
+  real :: utg      (ni,nk-1) !<
+  real :: vtg      (ni,nk-1) !<
+  !
   real :: qg       (ni,nk-1) !<
   real :: qtg      (ni,nk-1) !<
   real :: qorow    (ni,nk-1) !<
@@ -135,44 +136,68 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
 
   real :: xaddrol  (ni,nk-1,ntrac) !<
 
-  !***********************************************************************
-  !
-  !----------------------------------------------------------------
-  !     documentation of cccma internal variables which have been added:
-  !
-  !         name       type    signification
-  !       ---------  -------   -------------
-  !       lev      : integer  : number of levels + 1 (uses nk + 1)
-  !       kount    : integer  : current timestep number.
-
-  !       dt       : real     : timestep length (= delt or delt/2)
-  !
-  !
-  !-------------------------------------------------------------
-  !
   !
   real :: p !<
 
   integer :: indx !<
 
   ! Point the Physics arrays to the appropriate locations on the permanent bus
-  call phys_arrays_constructor(phys_arrays, f, fsiz, v, vsiz)
+  call phys_arrays_constructor(phys_arrays, fbus, vbus)
 
-  if (.not. debug_mem_l) v = 0.0
+  if (.not. debug_mem_l) vbus = 0.0
 
-  call phystepinit(phys_arrays, ni, nk, trnch)
+  call phystepinit(phys_arrays, ni, trnch)
 
+  if (phys_kount == 0 .and. phys_options%phys_init_mode) then
   ! Set the minimum concentration for the non-advected tracers
-  if (kount == 0) then
      do n = 1, ntracn
         nn = indxna(n)
         indx = tr_bus_offset(nn)
-        do k = 1, nk
+        do k = 1, nk - 1
            do i = 1, ni
-              f(indx + ik(i,k)) = modl_tracers(nn) % tmin
+              fbus(indx + ik(i,k)) = modl_tracers(nn) % tmin
            end do
         end do
      end do
+
+   ! Initialize the SST and sea ice snow water on the bus in coupled mode
+     if (cplocn_l) then
+        do i = 1, ni
+           fbus(cpl_sno + i - 1) = phys_arrays%snorot(i, iosic)
+           fbus(cpl_sst + i - 1) = phys_arrays%gtrot(i, iowat)
+        end do
+        if (phys_options%cpl_gtio_l) then
+           do i = 1, ni
+              fbus(cpl_gti + i - 1) = phys_arrays%gtrot(i, iosic)
+           end do
+        end if
+     end if
+
+   ! Initialize atmospheric CO2 tracer concentration
+     if (.not. phys_options%specified_co2) then
+        indx = tr_bus_offset(ico2)
+        if (dbus(indx + ik(1, nk-1)) <= 1.0e-11) then
+           do k = 1, nk - 1
+              do i = 1, ni
+                 dbus(indx + ik(i,k)) = rmco2
+              end do
+           end do
+        end if
+     end if
+
+     if (phys_options%prognostic_ch4) then
+        ! Check if Ch4 concnetration is possibly not in the restart, and if so
+        ! initialize it to rmch4
+        indx = tr_bus_offset(ich4)
+        if (dbus(indx + ik(1, nk-1)) <= 1.0e-11) then
+           do k = 1, nk - 1
+              do i = 1, ni
+                 dbus(indx + ik(i,k)) = rmch4
+              end do
+           end do
+        end if
+     end if
+
   end if
 
   !***********************************************************************
@@ -180,16 +205,16 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   !     -------------------------------
   do k = 1,nk-1
     do i = 1,ni
-      tempg(i,k) = d(tplus  +ik(i,k))
-      esg  (i,k) = d(huplus +ik(i,k))
-      ug   (i,k) = d(uplus  +ik(i,k))
-      vg   (i,k) = d(vplus  +ik(i,k))
-      wg   (i,k) = d(wplus  +ik(i,k))
+      tempg(i,k) = dbus(tplus  +ik(i,k))
+      esg  (i,k) = dbus(huplus +ik(i,k))
+      ug   (i,k) = dbus(uplus  +ik(i,k))
+      vg   (i,k) = dbus(vplus  +ik(i,k))
+      wg   (i,k) = dbus(wplus  +ik(i,k))
     end do
   end do
 
   do i = 1,ni
-    pressg(i) = d(p0_plus+i-1)
+    pressg(i) = dbus(p0_plus+i-1)
   end do
   !
   !     fill physics tracer array from advected and non-advected
@@ -200,7 +225,7 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
      indx = tr_bus_offset(nn)
      do k = 1, nk-1
         do i = 1, ni
-           xg(i, k, nn) = d(indx + ik(i,k))
+           xg(i, k, nn) = dbus(indx + ik(i,k))
         end do
      end do
   end do
@@ -210,22 +235,10 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
      indx = tr_bus_offset(nn)
      do k = 1, nk-1
         do i = 1, ni
-           xg(i, k, nn) = f(indx + ik(i,k))
+           xg(i, k, nn) = fbus(indx + ik(i,k))
         end do
      end do
   end do
-  !
-  !     * setup for cosp.
-  !
-  if (phys_diag%switch_cosp_diag) then
-     call allocate_cosp_acc_arrays(ni, nk - 1, nxloc,  &
-                                   nceres, misr_n_cth, &
-                                   a_nummodistaubins, &
-                                   a_nummodispressurebins, &
-                                   a_nummodisreffliqbins, &
-                                   a_nummodisrefficebins)
-      call allocate_cosp_swath_acc_arrays(ni, nk - 1, nxloc, nceres)
-  end if
   !
   !     * initial preparation.
   !
@@ -243,12 +256,11 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   !
   rad2deg=180./pi
   do i=0,ni-1
-    radj  (i+1)  = f(dlat+i)
-    arearow(i+1) = f(dxdy+i)*f(n_flndrow+i)
-    deglon(i+1)  = f(dlon+i)*rad2deg
+    radj  (i+1)  = fbus(dlat+i)
+    arearow(i+1) = fbus(dxdy+i)*fbus(n_flndrow+i)
+    deglon(i+1)  = fbus(dlon+i)*rad2deg
     cosj  (i+1)  = cos(radj(i+1))
   end do
-
   !
   !     level information
   !
@@ -259,29 +271,21 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   ! the hyb from gem_setting is associated to dyn-mid, or thermo-top
   do i = 1, ni
      do k = nk-1, 1, -1
-        sgj(i, k) = d(sigm +ik(i, k)) / pressg(i)
-        shj(i, k) = d(sigt +ik(i, k)) / pressg(i)
+        sgj(i, k) = dbus(sigm +ik(i, k)) / pressg(i)
+        shj(i, k) = dbus(sigt +ik(i, k)) / pressg(i)
         sgbj(i, k) = shj(i, k)
      end do
      sgbj(i, nk - 1) = 1.0
   end do
 
-  ! The following two are dummy variables since they refer to a calculation
-  ! undertaken in physici when pas-phase chemistry is active. In discussions
-  ! in April 2023 it was decided to move that calculation out of physici and
-  ! into the spectral_canesm code body. Until that happens, these two dummies
-  ! must stay here for consistency in the physici call signature. -Barbara
-  ihymrg = 0
-  ihyfrc = 0
-
   ! calculte sigma(shtj) at flux levels
   do i = 1, ni
-     shtj(i, 1) = shj(i, 1) * sqrt(shj(i, 1) / shj(i, 2))
+     shtj(i, 1) = ptoitx / pressg(i)
      shtj(i, nk) = 1.0
   end do
   do k = 2, nk - 1
      do i = 1, ni
-        shtj(i, k) = sqrt(shj(i, k-1) * shj(i, k))
+        shtj(i, k) = sgj(i, k)
      end do
   end do
 
@@ -296,6 +300,14 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
       dshj(i,k) = shtj(i,k+1)- shtj(i,k)
     end do
   end do
+
+  ! The following two are dummy variables since they refer to a calculation
+  ! undertaken in physici when pas-phase chemistry is active. In discussions
+  ! in April 2023 it was decided to move that calculation out of physici and
+  ! into the spectral_canesm code body. Until that happens, these two dummies
+  ! must stay here for consistency in the physici call signature. -Barbara
+  ihymrg = 0
+  ihyfrc = 0
   !
   !     store rpn vertical velocity/p in cccm diagnostic field.
   !
@@ -308,79 +320,88 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
 
   qg = esg
 
-! if(any(qg < 0.0)) then
-!   write(*,*) "STOP due to negative HU"
-!   stop
-! endif
-
-  do k = 1, nk-1
-    do i = 1, ni
-      qaddrol(i,k) = max(qmin - qg(i,k),0.)
-      qg(i,k) = max(qg(i,k), qmin)
-    end do
-  end do
-  !
-  do n = 1, ntrac
-    do k = 1, nk-1
-      do i = 1, ni
-        xaddrol(i,k,n) = max(modl_tracers(n)%tmin - xg(i,k,n), 0.)
-        xg(i,k,n) = max(xg(i,k,n), modl_tracers(n)%tmin)
-      end do
-    end do
-  end do
+  !!NOTE: The "tr_monot" setting doesn't really apply to the humidity tracer HU;
+  !       therefore care must be taken to ensure that mono > 0 is set for HU in the
+  !       tr3d_cfg section of the gem_settings.nml namelist if/when tr_monot /= 'NIL'.
+  !       And conversely the conditional below needs to be adjusted if mono=0 is desired
+  !       for HU, while tr_monot /= 'NIL'.
+  if (trim(adjustl(tr_monot)) == 'NIL') then
+     do k = 1, nk-1
+       do i = 1, ni
+!         phys_arrays%qwf0rol(i,k) = qg(i,k)
+         qaddrol(i,k) = max(qmin - qg(i,k),0.)
+         qg(i,k) = max(qg(i,k), qmin)
+       end do
+     end do
+     !
+     do n = 1, ntrac
+       do k = 1, nk-1
+         do i = 1, ni
+!           phys_arrays%xwf0rol(i,k,n) = xg(i,k,n)
+           xaddrol(i,k,n) = max(modl_tracers(n)%tmin - xg(i,k,n), 0.)
+           xg(i,k,n) = max(xg(i,k,n), modl_tracers(n)%tmin)
+         end do
+       end do
+     end do
+  end if
   !
   !     perform physics calculations.
   !
-  call physici(trnch, qg, tempg, xg, ug, vg, pressg, wg, qorow, xorow, &
-               qtg, v(tphytd), xtg,  v(uphytd), v(vphytd),             &
-               sgj, shj, sgbj, shtj, dsgj, dshj,                       &
-               radj, arearow, deglon, ivtau, dtadv,                    &
-               nk, 1, ni, ni, phys_arrays,                             &
+  ttg = 0.0
+  utg = 0.0
+  vtg = 0.0
+
+  call physici(trnch, qg, tempg, xg, ug, vg, pressg, wg, &
+               qorow, xorow, qtg, ttg, xtg,  utg,  vtg,  &
+               sgj, shj, sgbj, shtj, dsgj, dshj,         &
+               radj, arearow, deglon, dtadv,             &
+               nk, 1, ni, ni, phys_arrays,               &
                ! These are non-zero when gas-phase chemistry is active
                ihymrg, ihyfrc)
   !====================================================================
 
-  do k=1,nk-1
-    do i=1,ni
-      qorow  (i,k) = qorow(i,k) - qaddrol(i,k)
-      qaddrol(i,k) = 0.
-    end do
-  end do
-  !
-  do n=1,ntrac
-    do k=1,nk-1
-      do i=1,ni
-        xorow  (i,k,n) = xorow(i,k,n) - xaddrol(i,k,n)
-        xaddrol(i,k,n) = 0.
-      end do
-    end do
-  end do
+  if (trim(adjustl(tr_monot)) == 'NIL') then
+     do k=1,nk-1
+       do i=1,ni
+!         phys_arrays%qwfmrol(i,k) = qorow(i,k)
+         qorow  (i,k) = qorow(i,k) - qaddrol(i,k)
+       end do
+     end do
+     !
+     do n=1,ntrac
+       do k=1,nk-1
+         do i=1,ni
+!           phys_arrays%xwfmrol(i,k,n) = xorow(i,k,n)
+           xorow  (i,k,n) = xorow(i,k,n) - xaddrol(i,k,n)
+         end do
+       end do
+     end do
+  end if
   !
 
   do k=1,nk-1
     do i=1,ni
-      d(tplus+ik(i,k)) = d(tplus+ik(i,k)) + v(tphytd+ik(i,k)) * delt
-      d(uplus+ik(i,k)) = d(uplus+ik(i,k)) + v(uphytd+ik(i,k)) * delt
-      d(vplus+ik(i,k)) = d(vplus+ik(i,k)) + v(vphytd+ik(i,k)) * delt
+      dbus(tplus+ik(i,k)) = dbus(tplus+ik(i,k)) + ttg(i,k) * delt
+      dbus(uplus+ik(i,k)) = dbus(uplus+ik(i,k)) + utg(i,k) * delt
+      dbus(vplus+ik(i,k)) = dbus(vplus+ik(i,k)) + vtg(i,k) * delt
     end do
   end do
 
   do i=1,ni
-     d(tplus+ik(i, nk))  = v(n_strol + i -1)
-     d(huplus+ik(i, nk)) = v(n_sq3hrow + i -1)
-     d(uplus+ik(i, nk))  = v(n_surol + i -1)
-     d(vplus+ik(i, nk))  = v(n_svrol + i -1)
+     dbus(tplus+ik(i, nk))  = vbus(n_strol + i -1)
+     dbus(huplus+ik(i, nk)) = vbus(n_sq3hrow + i -1)
+     dbus(uplus+ik(i, nk))  = vbus(n_surol + i -1)
+     dbus(vplus+ik(i, nk))  = vbus(n_svrol + i -1)
 
-     f(tdiag + i - 1) = v(n_strol + i -1)
-     f(qdiag + i - 1) = v(n_sq3hrow + i -1)
-     f(udiag + i - 1) = v(n_surol + i -1)
-     f(vdiag + i - 1) = v(n_svrol + i -1)
+     fbus(tdiag + i - 1) = vbus(n_strol + i -1)
+     fbus(qdiag + i - 1) = vbus(n_sq3hrow + i -1)
+     fbus(udiag + i - 1) = vbus(n_surol + i -1)
+     fbus(vdiag + i - 1) = vbus(n_svrol + i -1)
   end do
 
   do k = 1,nk-1
     do i = 1,ni
-      ! d(huplus + ik(i,k))=d(indx + ik(i,k))+v(huphytd+ik(i,k))*delt
-      d(huplus + ik(i,k))= qorow(i,k)
+      dbus(huplus + ik(i,k))= qorow(i,k)
     end do
   end do
 
@@ -389,8 +410,7 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
      indx = tr_bus_offset(nn)
      do k = 1, nk-1
         do i = 1, ni
-        !       d(indx + ik(i,k))=d(indx + ik(i,k))+xtg(i,k,nn)*delt
-           d(indx + ik(i,k)) = xorow(i, k, nn)
+           dbus(indx + ik(i,k)) = xorow(i, k, nn)
         end do
      end do
   end do
@@ -400,22 +420,26 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
      indx = tr_bus_offset(nn)
      do k = 1, nk-1
         do i = 1, ni
-        !         f(indx + ik(i,k))=f(indx + ik(i,k))+xtg(i,k,nn)*delt
-           f(indx + ik(i,k)) = xorow(i, k, nn)
+           fbus(indx + ik(i,k)) = xorow(i, k, nn)
         end do
      end do
   end do
 
-  if (phys_diag%switch_cosp_diag) then
-     call deallocate_cosp_acc_arrays()
-     call deallocate_cosp_swath_acc_arrays()
+  ! * Produce total bwg from the various components.
+  if (.not. cplocn_l) then
+     do i = 1, ni
+        phys_arrays%bwgrol(i) = phys_arrays%bwglrol(i) * phys_arrays%flndrow(i) + &
+                                phys_arrays%bwgkrol(i) * phys_arrays%farerot(i, iulak) + &
+                                phys_arrays%bwgorol(i) * phys_arrays%farerot(i, iowat) + &
+                                phys_arrays%bwgirol(i) * phys_arrays%farerot(i, iosic)
+     end do
   end if
 
   return
   !
   !----------------------------------------------------------------
   !
-  contains
+end subroutine phyexe1
 
  integer function ik(ii, kk)
   use msizes, only: ilg
@@ -429,8 +453,7 @@ subroutine phyexe (d, f, v, dsiz, fsiz, vsiz, trnch, kount, ni, nk)
   return
  end function ik
 
-end subroutine phyexe
-
+end module phyexe
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

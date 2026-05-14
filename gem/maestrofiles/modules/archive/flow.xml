@@ -1,16 +1,9 @@
 <MODULE name="archive">
-  <SUBMITS sub_name="build_frontend"/>
-  <SUBMITS sub_name="build_backend"/>
+  <SUBMITS sub_name="archive_data"/>
 
-  <TASK  name="build_frontend">
-    <SUBMITS sub_name="build_all"/>
-  </TASK>
-  <TASK name="build_backend"/>
-
-  <TASK  name="build_all">
-    <DEPENDS_ON dep_name="./build_backend"  status="end" type="node"/>
-    <SUBMITS sub_name="send"/>
+  <TASK name="archive_data">
+    <SUBMITS sub_name="clean_run_files"/>
   </TASK>
 
-  <TASK  name="send"/>
+  <TASK name="clean_run_files"/>
 </MODULE>

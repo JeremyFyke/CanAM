@@ -55,9 +55,47 @@
   ! * putggb3 to use kount in ibuf(2) even when running with multi-year
   ! * date-time stamp (ie when running with interactive ocean).
   !
-  integer, parameter :: modl_dat_iu = 5         !< modl.dat unit number
   integer            :: canam_settings_iu = 0   !< canam_settings unit number
   integer            :: classic_settings_iu = 0 !< classic_settings unit number
+
+  ! if defined gas_chem
+  integer, parameter :: nujtab1  = 28
+  integer, parameter :: nujtab2  = 29
+  integer, parameter :: nusfcem  = 30
+  integer, parameter :: nuacftem = 31
+  integer, parameter :: nussad   = 32
+  integer, parameter :: nuso4    = 33
+  integer, parameter :: nuods    = 82
+
+  integer, parameter :: lugc  = 50
+  integer, parameter :: lugt  = 51
+  integer, parameter :: lusic = 52
+!
+  integer :: nugc  = 0
+  integer :: nugt  = 0
+  integer :: nusic = 0
+!
+  integer, parameter :: luxsfx = 53
+  integer :: nuxsfx = 0
+!
+  !if (defined(pla) && defined(pam))
+  integer, parameter :: nucoa  = 55
+  integer, parameter :: nuact  = 56
+  integer, parameter :: nurad1 = 57
+  integer, parameter :: nurad2 = 58
+
+  !if defined (pla)
+  integer, parameter :: nupf   = 59
+
+  integer :: nualb = 0
+  integer :: nusv  = 0
+  integer :: nughg = 0
+  integer :: nusno =  0
+  !
+  integer :: tracers_info_ou = 0
+
+  ! Spectral model I/O units
+  integer, parameter :: modl_dat_iu = 5         !< modl.dat unit number
 
   integer, parameter :: npgg   = 0
   integer, parameter :: nusp   = 11
@@ -100,37 +138,7 @@
   integer :: iorelax_cslm_amsk      ! unit number of weight applied to lake nudging
   integer :: iorelax_cslm_param     ! unit number of scaled LLAK
 
-  ! if defined gas_chem
-  integer, parameter :: nujtab1  = 28
-  integer, parameter :: nujtab2  = 29
-  integer, parameter :: nusfcem  = 30
-  integer, parameter :: nuacftem = 31
-  integer, parameter :: nussad   = 32
-  integer, parameter :: nuso4    = 33
-  integer, parameter :: nuods    = 82
-
-  integer, parameter :: lugc  = 50
-  integer, parameter :: lugt  = 51
-  integer, parameter :: lusic = 52
-!
-  integer :: nugc  = 0
-  integer :: nugt  = 0
-  integer :: nusic = 0
-!
-  integer, parameter :: luxsfx = 53
-  integer :: nuxsfx = 0
-!
-  !if (defined(pla) && defined(pam))
-  integer, parameter :: nucoa  = 55
-  integer, parameter :: nuact  = 56
-  integer, parameter :: nurad1 = 57
-  integer, parameter :: nurad2 = 58
-
-  !if defined (pla)
-  integer, parameter :: nupf   = 59
-
   integer :: luts = 0
-  integer :: nualb = 0
   integer :: nuem = 0
   integer :: nuvt = 0
   integer :: nutp = 0
@@ -141,14 +149,6 @@
   integer :: nundep   = 0
   integer :: nuts     = 0
   integer :: nurt     = 0
-  integer :: nusv     = 0
-  integer :: nughg    = 0
-  integer :: nusno    = 0
-
-  !Prognostic CH4
-  integer :: nucp = 0
-  !
-  integer :: tracers_info_ou = 0
 
   contains
 
@@ -174,7 +174,7 @@
      call xit("COMOPEN", -1)
    end if
 
-   ! Namelists for CLASSIC: classic_settings is a concatenation of 
+   ! Namelists for CLASSIC: classic_settings is a concatenation of
    ! CLASSIC namelists from the job options and run parameters files.
    ! Note: When CLASS/CTEM is no longer needed, should xit if file is missing.
    inquire(file='classic_settings', exist=ok)
@@ -244,7 +244,6 @@
 
    return
   end subroutine read_phys_namelists
-
 
   subroutine open_io_files(agcm_relax_option, agcm_myrssti_option, &
                            agcm_river_routing_option)

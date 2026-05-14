@@ -3,7 +3,7 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine calc_gph(gp, throw, shtj, pressg, phis, rgas, ilg, ilev, lev, il1, il2)
+subroutine calc_gph(gp, throw, shtj, pressg, phis, rgas, ilg, klev, ilev, lev, il1, il2)
   !
   !     * jason cole - april 10, 2019  updated to work on xc40, remove ibm
   !     *                              intrinsics and use generic routines.
@@ -16,11 +16,12 @@ subroutine calc_gph(gp, throw, shtj, pressg, phis, rgas, ilg, ilev, lev, il1, il
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: ilev  !< Number of vertical levels \f$[unitless]\f$
+  integer, intent(in) :: klev  !< Number of vertical levels (in the Physics interface) \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: lev  !< Number of vertical levels plus 1 \f$[unitless]\f$
   real, intent(in) :: rgas  !< Ideal gas constant for dry air \f$[J kg^{-1} K^{-1}]\f$
   !
-  real, intent(out), dimension(ilg,ilev) :: gp !< geopotential height\f$[units]\f$
+  real, intent(out), dimension(ilg,klev) :: gp !< geopotential height\f$[units]\f$
   real, intent(in),  dimension(ilg,ilev) :: throw   !< Physics internal field for temperature, including moon layer at atmospheric model top \f$[K]\f$
   real, intent(in),  dimension(ilg,lev)  :: shtj   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
   real, intent(in),  dimension(ilg)      :: pressg   !< Surface pressure \f$[Pa]\f$

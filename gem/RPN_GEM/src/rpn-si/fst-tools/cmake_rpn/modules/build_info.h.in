@@ -1,0 +1,65 @@
+/* Copyright 2021, Her Majesty the Queen in right of Canada */
+
+#ifndef _BUILD_INFO_H
+#define _BUILD_INFO_H
+
+/* Warning: The project name macro does not include quotes!  This is so we can
+    cat it into a symbol name */
+#define PROJECT_NAME                 @PROJECT_NAME@
+#define PROJECT_NAME_C_ID            @PROJECT_NAME_C_ID@
+#define PROJECT_NAME_STRING         "@PROJECT_NAME@"
+#define PROJECT_VERSION_STRING      "@PROJECT_NAME@ @PROJECT_VERSION@ @EC_ARCH@ @GIT_COMMIT_TIMESTAMP@"
+#define PROJECT_DESCRIPTION_STRING  "@PROJECT_DESCRIPTION@"
+#define VERSION                     "@PROJECT_VERSION@"
+#define GIT_VERSION                 "@GIT_VERSION@"
+#define GIT_COMMIT                  "@GIT_COMMIT@"
+#define GIT_COMMIT_TIMESTAMP        "@GIT_COMMIT_TIMESTAMP@"
+#define GIT_STATUS                  "@GIT_STATUS@"
+#define EC_ARCH                     "@EC_ARCH@"
+#define BUILD_USER                  "@EC_USER@"
+
+/*
+    BUILD_TIMESTAMP contains the date of the latest make issued when the
+    repository status changed.
+
+    If modifications are done when GIT_STATUS is already "dirty",
+    this date will not be updated. Going from clean to dirty or vice versa
+    or a new commit will cause this date to be updated when make is launched.
+
+    It is kept for backward compatibility and we advise that you
+    use GIT_VERSION instead. Frequent commits and personnal/feature/bugfix
+    branches will remove the reliance on the BUILD_TIMESTAMP to track code states.
+*/
+#define BUILD_TIMESTAMP          "@BUILD_TIMESTAMP@"
+
+#define C_COMPILER_ID            "@CMAKE_C_COMPILER_ID@"
+#define C_COMPILER_VERSION       "@CMAKE_C_COMPILER_VERSION@"
+
+#define CXX_COMPILER_ID          "@CMAKE_CXX_COMPILER_ID@"
+#define CXX_COMPILER_VERSION     "@CMAKE_CXX_COMPILER_VERSION@"
+
+#define FORTRAN_COMPILER_ID      "@CMAKE_Fortran_COMPILER_ID@"
+#define FORTRAN_COMPILER_VERSION "@CMAKE_Fortran_COMPILER_VERSION@"
+
+#ifdef __STDC_VERSION__
+char * @PROJECT_NAME_C_ID@_get_project_name(void);
+char * @PROJECT_NAME_C_ID@_get_project_version(void);
+char * @PROJECT_NAME_C_ID@_get_project_description(void);
+char * @PROJECT_NAME_C_ID@_get_version(void);
+char * @PROJECT_NAME_C_ID@_get_git_commit(void);
+char * @PROJECT_NAME_C_ID@_get_git_commit_timestamp(void);
+char * @PROJECT_NAME_C_ID@_get_git_status(void);
+char * @PROJECT_NAME_C_ID@_get_ec_arch(void);
+char * @PROJECT_NAME_C_ID@_get_build_user(void);
+char * @PROJECT_NAME_C_ID@_get_build_timestamp(void);
+char * @PROJECT_NAME_C_ID@_get_c_compiler_id(void);
+char * @PROJECT_NAME_C_ID@_get_c_compiler_version(void);
+char * @PROJECT_NAME_C_ID@_get_cxx_compiler_id(void);
+char * @PROJECT_NAME_C_ID@_get_cxx_compiler_version(void);
+char * @PROJECT_NAME_C_ID@_get_fortran_compiler_id(void);
+char * @PROJECT_NAME_C_ID@_get_fortran_compiler_version(void);
+
+void @PROJECT_NAME_C_ID@_print_build_info(void);
+#endif
+
+#endif /* _BUILD_INFO_H */

@@ -1160,47 +1160,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
 
       pa%nmfirow = 0.0 ! initialize
 
-      pa%nppvegrot(il1:il2,1:ntld,:) = vrot%nppveg(il1:il2,1:ntld,:)
-      !
-      do k=1,nml
-        fcolgat(k) = -1.0*vgat%nbp(k)*1.e-6
-      end do
-      !
-      !   * calculate the diagnostic output results.
-      !   * first, determine the number of timesteps to normalize with.
-      !   * for now, the ctem fields are only calculated once per
-      !   * day, so savectm=1. if we change this later to calculate and
-      !   * save every timestep, we need to change to savectm=savebeg.
-      !
-      !savectm=savebeg
-      savectm=1.
-      !
-      ! CH4 fire emissions
-      if(phys_options%prognostic_ch4==1) then
-         do m=1,ntld    ! mosaic tiles
-           do i=il1,il2
-             do l=1,ictem    ! pfts
-	      if (pa%flndrow(i)>0.) then
-                  farea=pa%farerot(i,m)/pa%flndrow(i)
-              else
-                  farea=0.
-              end if
-              pa%ch4frol(i) = pa%ch4frol(i)  + vrot%emit_ch4(i,m,l)  * farea * vrot%fcancmx(i,m,l)*savectm
-            end do   ! end do over all pfts
-            
-	    ! Now just the surface fire emissions (grasses and crops)
-	    do l = 6,9   ! pft #s for grasses and crops
-              if (pa%flndrow(i)>0.) then
-                  farea=pa%farerot(i,m)/pa%flndrow(i)
-              else
-                  farea=0.
-              end if	    
-	      pa%esc4row(i) = pa%esc4row(i)  + vrot%emit_ch4(i,m,l)  * farea * vrot%fcancmx(i,m,l)*savectm
-            end do   ! end do over grass and crop pfts
-          end do  ! end do over i
-        end do    ! end do over m
-      end if
-
       do k=1,nml
       !
         ilk = ilmos(k)
@@ -1299,10 +1258,6 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
         pa%ch4hrow(ilk)=pa%ch4hrow(ilk)+vgat%ch4WetSpec(k)*fracland(k)*savectm
         pa%wfrarow(ilk)=pa%wfrarow(ilk)+vgat%wetfdyn(k)*fracland(k)*savectm
         pa%cw1drow(ilk)=pa%cw1drow(ilk)+vgat%ch4WetDyn(k)*fracland(k)*savectm
-        ! CH4 sould uptake multiply by 1.6e-8 to convert to kg CH4/m^2/s
-        if (phys_options%prognostic_ch4==1) then
-          pa%ch4srow(ilk)=pa%ch4srow(ilk)+vgat%ch4_soills(k)*fracland(k)*savectm
-        endif
       
         pa%fcolrow(ilk)=pa%fcolrow(ilk)+fcolgat(k)*fracland(k)*savectm
         !

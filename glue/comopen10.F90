@@ -150,6 +150,9 @@
   integer :: nuts     = 0
   integer :: nurt     = 0
 
+  !Prognostic CH4
+  integer :: nucp = 0
+
   contains
 
   subroutine open_modl_namelists()
@@ -404,7 +407,7 @@
       open(nuem, file='EMCO2S', form='UNFORMATTED')
    end if
 
-   if (.not. phys_options%prognostic_ch4 == 1) then
+   if (.not. phys_options%prognostic_ch4) then
 !
 !     * open the file containing surface methane emissions data
 !

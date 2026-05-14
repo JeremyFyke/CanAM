@@ -177,8 +177,8 @@
                       num_em_aero, ind_bc, ind_oc, ind_sulf)
 
         ! Prognostic methane emissions
-        if (phys_options%prognostic_ch4 == 1) then
-           call getch4p(lon1,incd,irefyr_ch4,iday,kount,ijpak,nucp)
+        if (phys_options%prognostic_ch4) then
+           call getch4p(lon1, incd, irefyr_ch4, iday, kount, ijpak, nucp)
         end if
     end if
   end if

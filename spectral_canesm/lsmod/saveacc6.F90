@@ -404,13 +404,6 @@
       call pkzeros2 (plmpal, ijpak, 1)
     end if 
 
-     if (phys_options%prognostic_ch4 == 1) then
-       do l = 1, ilev
-         call putgg(ch4ppal(1,l), lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("CH4I"), lh(l))
-       end do
-     end if
-
   end if ! ls3hr
   
   !
@@ -1170,18 +1163,8 @@
        call pkzeros2(smfrpak,ijpak,   1)
     end if
 
-    ! Save CH4 VMRs for prognostic or control simulations
-    if (phys_options%prognostic_ch4==1 .or. phys_options%prognostic_ch4==2) then
-        do l = 1, ilev
-          call putgg(ch4ppak(1,l), lon1, ilat, khem, npgg, k, nupr, &
-                      nc4to8("CH4P"), lh(l))
-        enddo
-        
-        call pkzeros2(ch4ppak,ijpak,ilev)
-    endif 
-
     ! Save additional prognostic CH4-related fields
-    if (phys_options%prognostic_ch4==1) then 
+    if (phys_options%prognostic_ch4) then
         do l = 1, ilev        
           call putgg(ch4poxkgm2spak(1,l), lon1, ilat, khem, npgg, k, nupr, &
                       nc4to8("MTOK"), lh(l))
@@ -1196,8 +1179,6 @@
         call putgg (ch4spak, lon1, ilat, khem, npgg, k, nupr, nc4to8("CH4S"), 1)
         call putgg (ch4apak, lon1, ilat, khem, npgg, k, nupr, nc4to8("CH4A"), 1)
 
-        call pkzeros2(ch4fpak,ijpak,1)
-        call pkzeros2(ch4spak,ijpak,1)
         call pkzeros2(ch4apak,ijpak,1)
     endif
 

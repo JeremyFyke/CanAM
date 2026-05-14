@@ -250,6 +250,7 @@
         end do
      end do
      call ch4oxidation(ntrac, ilg, ilev, il1, il2, pa, xrow, pressg, dshj, shj, throw, zzoh, dtadv)
+  !
   else
      xrow(il1:il2,1:ilev,ich4) = rmch4
   end if

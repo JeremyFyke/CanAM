@@ -194,10 +194,6 @@ subroutine xttemi2(pa, xemis, pltop, pressg, throw, zf, zfs,      &
        x2demiss(il1:il2,ich4) = x2demiss(il1:il2,ich4) + pa%csavrow(il1:il2)
     end if
 
-    if ( phys_options%prognostic_ch4==1 ) then
-      x2demiss(il1:il2,ich4) = pa%csfcrow(il1:il2)
-    end if
-
   end if
 
   ! use x2demiss to update xemis (inject into near-surface layer)

@@ -3,13 +3,13 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine xtchemie6(xrow, th, qv, dshj, shj, cszrow, zdayl, pressg, sfrc,  &
+subroutine xtchemie6(xrow, th, qv, dshj, shj, cszrow, zdayl, pressg, sfrc,         &
                      ohrow, h2o2row, o3row, no3row, hno3row, nh3row, nh4row,       &
                      wdld, wdla, wdlc, wdlb, wdlo, wdls, slo3row, slhprow, phlrow, &
                      wdl4, wdl6, wdpb, dox4row, doxdrow, noxdrow, depb, lsvchem,   &
-                     zclf, zmratep, zfsnow, zfrain, zmlwc, zfevap,    &
-                     clrfr, clrfs, zfsubl, kount, ztmst,              &
-                     ntrac, ilg, il1, il2, ilev, klev, phys_init_mode, &
+                     zclf, zmratep, zfsnow, zfrain, zmlwc, zfevap,                 &
+                     clrfr, clrfs, zfsubl, kount, ztmst,                           &
+                     ntrac, ilg, il1, il2, ilev, klev, phys_init_mode,             &
   ! Additional optional variable required by gas-phase chemistry
                      wflxrow, switch_gas_chem)
   !

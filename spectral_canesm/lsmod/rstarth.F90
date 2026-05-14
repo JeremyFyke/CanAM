@@ -333,8 +333,6 @@ module restart_mod
   integer :: isi
   integer :: k
   integer :: kx
- ! integer :: ich4p ! [CW] I don't think this is used anywhere. Remove? 
-
 
   real, dimension(imx) :: f !<
 
@@ -1052,10 +1050,75 @@ module restart_mod
           ibuf(3) = nc4to8("SFIP")
           call rpkphs4(lu,sfirpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
 
-          ! old emission sectors: read in as normal
-          ! in the restarts they are in the sequence: 
-          ! {S,O,B}{AIR, SFC, BIO, SHI, STK, FIR}
-       end if
+          if (phys_options%prognostic_ch4) then
+             call name_in_restarts(nc4to8("CSFF"), lu, lwrk, kk, klen, is_in_restarts)
+             if ( is_in_restarts ) then
+                ibuf(3) = nc4to8("CSFF")
+                call rpkphs4(lu,csffpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                ibuf(3) = nc4to8("CSTK")
+                call rpkphs4(lu,cstkpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                ibuf(3) = nc4to8("CSHI")
+                call rpkphs4(lu,cshipak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                ibuf(3) = nc4to8("CABB")
+                call rpkphs4(lu,cabbpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                ibuf(3) = nc4to8("CAIR")
+                call rpkphs4(lu,cairpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                ibuf(3) = nc4to8("CSAV")
+                call rpkphs4(lu,csavpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                ibuf(3) = nc4to8("CFIR")
+                call rpkphs4(lu,cfirpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                ibuf(3) = nc4to8("CTER")
+                call rpkphs4(lu,cterpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                ibuf(3) = nc4to8("COTH")
+                call rpkphs4(lu,cothpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                ibuf(3) = nc4to8("CSUP")
+                call rpkphs4(lu,csuppak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+
+                ibuf(3) = nc4to8("CSPF")
+                call rpkphs4(lu,csffpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                ibuf(3) = nc4to8("CSTP")
+                call rpkphs4(lu,cstkpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                ibuf(3) = nc4to8("CSHP")
+                call rpkphs4(lu,cshipal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                ibuf(3) = nc4to8("CABP")
+                call rpkphs4(lu,cabbpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                ibuf(3) = nc4to8("CAIP")
+                call rpkphs4(lu,cairpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                ibuf(3) = nc4to8("CSAP")
+                call rpkphs4(lu,csavpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                ibuf(3) = nc4to8("CFIP")
+                call rpkphs4(lu,cfirpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                ibuf(3) = nc4to8("CTEP")
+                call rpkphs4(lu,cterpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                ibuf(3) = nc4to8("COTP")
+                call rpkphs4(lu,cothpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+                ibuf(3) = nc4to8("CSPP")
+                call rpkphs4(lu,csuppal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+             else
+                csffpak=0.0
+                cstkpak=0.0
+                cshipak=0.0
+                cabbpak=0.0
+                cairpak=0.0
+                csavpak=0.0
+                cfirpak=0.0
+                cterpak=0.0
+                cothpak=0.0
+                csuppak=0.0
+
+                csffpal=0.0
+                cstkpal=0.0
+                cshipal=0.0
+                cabbpal=0.0
+                cairpal=0.0
+                csavpal=0.0
+                cfirpal=0.0
+                cterpal=0.0
+                cothpal=0.0
+                csuppal=0.0
+             end if
+          end if
+        end if
     end if
 !
     if (phys_options%pla .and. phys_diag%pfrc) then
@@ -2711,14 +2774,52 @@ module restart_mod
           ibuf(3) = nc4to8("SFIP")
           call wpkphs4(lu,sfirpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
 
+          if (phys_options%prognostic_ch4) then
+             ibuf(3) = nc4to8("CSFF")
+             call wpkphs4(lu,csffpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+             ibuf(3) = nc4to8("CSTK")
+             call wpkphs4(lu,cstkpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+             ibuf(3) = nc4to8("CSHI")
+             call wpkphs4(lu,cshipak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+             ibuf(3) = nc4to8("CABB")
+             call wpkphs4(lu,cabbpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+             ibuf(3) = nc4to8("CAIR")
+             call wpkphs4(lu,cairpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+             ibuf(3) = nc4to8("CSAV")
+             call wpkphs4(lu,csavpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+             ibuf(3) = nc4to8("CFIR")
+             call wpkphs4(lu,cfirpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+             ibuf(3) = nc4to8("CTER")
+             call wpkphs4(lu,cterpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+             ibuf(3) = nc4to8("COTH")
+             call wpkphs4(lu,cothpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+             ibuf(3) = nc4to8("CSUP")
+             call wpkphs4(lu,csuppak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+
+             ibuf(3) = nc4to8("CSPF")
+             call wpkphs4(lu,csffpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+             ibuf(3) = nc4to8("CSTP")
+             call wpkphs4(lu,cstkpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+             ibuf(3) = nc4to8("CSHP")
+             call wpkphs4(lu,cshipal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+             ibuf(3) = nc4to8("CABP")
+             call wpkphs4(lu,cabbpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+             ibuf(3) = nc4to8("CAIP")
+             call wpkphs4(lu,cairpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+             ibuf(3) = nc4to8("CSAP")
+             call wpkphs4(lu,csavpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+             ibuf(3) = nc4to8("CFIP")
+             call wpkphs4(lu,cfirpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+             ibuf(3) = nc4to8("CTEP")
+             call wpkphs4(lu,cterpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+             ibuf(3) = nc4to8("COTP")
+             call wpkphs4(lu,cothpal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+             ibuf(3) = nc4to8("CSPP")
+             call wpkphs4(lu,csuppal,   1,ibuf,lonsl,nlat,ilat,lev,lh)
+
+          end if
        end if
     end if
-
-    if (phys_options%prognostic_ch4==1 .or. phys_options%prognostic_ch4==2) then
-      write(6,*) 'RSTARTH: Writing CH4P'
-      ibuf(3) = nc4to8("CH4P")
-      call wpkphs4(lu,ch4ppak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
-    endif 
 
     if (phys_options%pla .and. phys_diag%pfrc) then
        ibuf(3) = nc4to8("BCDK")

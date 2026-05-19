@@ -122,25 +122,13 @@ subroutine xtchemie6(xrow, th, qv, dshj, shj, cszrow, zdayl, pressg, sfrc,  &
   real :: pqtmst
   real :: t
   real :: zavo
-  real :: ze1h
-  real :: ze1k
-  real :: ze2h
-  real :: ze2k
   real :: zexp
   real :: zfac1
-  real :: zf_h2o2
   real :: zhil
-  real :: zhp
-  real :: zhpbase
-  real :: zh_h2o2
-  real :: zh_so2
   real :: zk2
   real :: zk2f
   real :: zk2i
   real :: zk3
-  real :: zlwcl
-  real :: zlwcmin
-  real :: zlwcv
   real :: zm
   real :: zmin
   real :: zmolgair
@@ -148,14 +136,6 @@ subroutine xtchemie6(xrow, th, qv, dshj, shj, cszrow, zdayl, pressg, sfrc,  &
   real :: zmolgs
   real :: zmolgw
   real :: znamair
-  real :: zpfac
-  real :: zp_h2o2
-  real :: zp_so2
-  real :: zq298
-  real :: zqtp1
-  real :: zrgas
-  real :: zrk
-  real :: zrke
   real :: ztk1
   real :: ztk2
   real :: ztk23b
@@ -178,7 +158,6 @@ subroutine xtchemie6(xrow, th, qv, dshj, shj, cszrow, zdayl, pressg, sfrc,  &
   real  ,  dimension(ilg,ilev)  :: zhenry
   real  ,  dimension(ilg,ilev)  :: zhenry_so2
   real  ,  dimension(ilg,ilev)  :: zso4
-  real  ,  dimension(ilg,ilev)  :: zrkh2o2
   real  ,  dimension(ilg,ilev)  :: zzoh
   real  ,  dimension(ilg,ilev)  :: zzh2o2
   real  ,  dimension(ilg,ilev)  :: zzo3
@@ -194,7 +173,6 @@ subroutine xtchemie6(xrow, th, qv, dshj, shj, cszrow, zdayl, pressg, sfrc,  &
   real  ,  dimension(ilg,ilev)  :: zdmsd
   real  ,  dimension(ilg,ilev)  :: zdmsn
   real  ,  dimension(ilg,ilev)  :: zso2
-  real  ,  dimension(ilg)  :: zf_so2
   real  ,  dimension(ilg)  :: zxtp1
   !
   real :: qmr
@@ -209,10 +187,6 @@ subroutine xtchemie6(xrow, th, qv, dshj, shj, cszrow, zdayl, pressg, sfrc,  &
   !
   real, parameter :: ytau = 1800.
   real, parameter :: plarge = 1.e+02
-  real, parameter :: zfarr1 = 8.e+04
-  real, parameter :: zfarr2 = -3650.
-  real, parameter :: zfarr3 = 9.7e+04
-  real, parameter :: zfarr4 = 6600.
   !==================================================================
   !
   real, parameter :: one = 1.
@@ -264,18 +238,8 @@ subroutine xtchemie6(xrow, th, qv, dshj, shj, cszrow, zdayl, pressg, sfrc,  &
   zmolgair = 28.84
   zmolgw = 18.015
   !
-  zhpbase = 2.5e-06
-  ze1k = 1.1e-02
-  ze1h = 2300.
-  ze2k = 1.23
-  ze2h = 3020.
-  zq298 = 1./298.
-  zrgas = 8.2e-02
-  !
   zavo = 6.022e+23
   znamair = 1.e-03 * zavo/zmolgair
-  !
-  zlwcmin = 1.e-07
   !
   !  define constant 2-d slices.
   !
@@ -361,34 +325,10 @@ subroutine xtchemie6(xrow, th, qv, dshj, shj, cszrow, zdayl, pressg, sfrc,  &
      end if
   end do
   !
-  zso4(il1:il2,1:ilev) = max(zero, xcld(il1:il2,1:ilev,iso4))
-  !
-  !   calculate the reaction-rates for so2-h2o2
   do jk = 1,ilev
     do il = il1,il2
-      if (zmlwc(il,jk) > zmin) then
-        zlwcl = zmlwc(il,jk) * zrho0(il,jk) * 1.e-06
-        zlwcv = zmlwc(il,jk) * zrho0(il,jk) * 1.e-03
-        zhp = zhpbase + zso4(il,jk) * 1000./(zmlwc(il,jk) * zmolgs)
-        zqtp1 = 1./th(il,jk) - zq298
-        zrk = zfarr(zfarr1,zfarr2,zqtp1)/(0.1 + zhp)
-        zrke = zrk/(zlwcl * zavo)
-        !
-        zh_so2 = zfarr(ze2k,ze2h,zqtp1)
-        zpfac = zrgas * zlwcv * th(il,jk)
-        zp_so2 = zh_so2 * zpfac
-        zf_so2(il) = zp_so2/(1. + zp_so2)
-        !
-        zh_h2o2 = zfarr(zfarr3,zfarr4,zqtp1)
-        zp_h2o2 = zh_h2o2 * zpfac
-        zf_h2o2 = zp_h2o2/(1. + zp_h2o2)
-        !
-        zrkh2o2(il,jk) = zrke * zf_so2(il) * zf_h2o2
-      else
-        zrkh2o2(il,jk) = 0.
-      end if
-
       zhenry_so2(il,jk) = 0.
+      zso4(il,jk) = max(zero, xcld(il,jk,iso4))
       zxtp10(il,jk) = xclr(il,jk,iso2)
       zxtp1c(il,jk) = xcld(il,jk,iso2)
     end do ! loop 306
@@ -870,17 +810,6 @@ subroutine xtchemie6(xrow, th, qv, dshj, shj, cszrow, zdayl, pressg, sfrc,  &
 
     return
   end function xtoc
-
-  real function zfarr(zk,zh,ztpq)
-    implicit none
-    real, intent(in) :: zk
-    real, intent(in) :: zh
-    real, intent(in) :: ztpq
-
-    zfarr = zk * exp(zh * ztpq)
-
-    return
-  end function zfarr
 
 end subroutine xtchemie6
 !> \file

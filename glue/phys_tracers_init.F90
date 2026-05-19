@@ -56,7 +56,11 @@
    end if
    call tracer_add(idx, ihpo, ' HPO', 'Hydrogen Peroxide         ', 0,  1,  0,  0,  0,  1, 0 , -1.000, 0.0     , 1.0)
    call tracer_add(idx, ih2o, ' H2O', 'Water Vapour              ', 0, -1,  0,  0,  0,  0, 0 , 18.015, 0.0     , 1.0)
+   if (phys_options%specified_co2) then
+   call tracer_add(idx, ico2, ' CO2', 'Carbon Dioxide            ', 0,  0,  0,  0,  0,  0, 0 , 44.011, 0.0     , 1.0)
+   else
    call tracer_add(idx, ico2, ' CO2', 'Carbon Dioxide            ', 1,  1,  2,  0,  0,  0, 0 , 44.011, 0.0     , 1.0)
+   end if
 
    if (phys_options%gas_chem) then
    ! Similar to the pam_tracers_init function above, call gaschem_tracers_init
@@ -69,6 +73,11 @@
    !  Setup radon and 210-Pb tracers
    call tracer_add(idx, itpb, ' LPB', '210-Pb                    ', 1,  0,  0,  1,  1,  0, 0 ,209.984, 0.0     , 1.0)
    call tracer_add(idx, itrn, ' RDN', 'Radon                     ', 1,  0,  0,  1,  1,  0, 0 ,222.018, 0.0     , 1.0)
+   end if
+   if (phys_options%prognostic_ch4) then
+   call tracer_add(idx, ich4, ' CH4', 'Prognostic methane        ', 1,  1,  2,  0,  0,  0, 0 , 16.043, 0.0, 1.0)
+   else
+   call tracer_add(idx, ich4, ' CH4', 'Prescribed methane        ', 0,  0,  0,  0,  0,  0, 0 , 16.043, 0.0, 1.0)
    end if
 
    tracers_indx_last = idx   ! Save the last index

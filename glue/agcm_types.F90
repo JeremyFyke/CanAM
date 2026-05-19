@@ -48,10 +48,11 @@ module agcm_types_mod
    logical :: use_tke             !< Switch to control whether the TKE scheme is active or not \f$[unitless]\f$
    logical :: solar_refraction    !< Switch to control if the direct-beam is refracted in solar radiative transfer \f$[unitless]\f$
    logical :: zero_thermal_source !< Switch to control if the thermal sources in thermal radiative transfer \f$[unitless]\f$
-   logical :: gas_chem    !< Switch to run with trace gas chemistry \f$[T,F]\f$
-   logical :: lightning   !< Switch to enable the lightning scheme \f$[T,F]\f$
-   logical :: ctem_fire   !< Switch to use ctem fire emissions in atmosphere instead of default input \f$[T,F]\f$
-   logical :: cffeps_plume !< Switch to use CFFEPS plume height instead of default climatological from AEROCOM \f$[T,F]\f$
+   logical :: gas_chem       !< Switch to control is gas chemistry is run \f$[T,F]\f$
+   logical :: prognostic_ch4 !< Switch to run with prognostic methane \f$[0,1,2]\f$
+   logical :: lightning      !< Switch to enable the lightning scheme \f$[T,F]\f$
+   logical :: ctem_fire      !< Switch to use ctem fire emissions in atmosphere instead of default input \f$[T,F]\f$
+   logical :: cffeps_plume   !< Switch to use CFFEPS plume height instead of default climatological from AEROCOM \f$[T,F]\f$
    logical :: cslm_mod
    logical :: reduced_lake_levels
    logical :: use_gem
@@ -411,6 +412,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   logical :: solar_refraction = .true.     ! Default is .true., refract direct-beam in solar radiative transfer
   logical :: zero_thermal_source = .false. ! Default is .false., include thermal sources in thermal radiative transfer
   logical :: gas_chem = .false.            ! Default is .false., do not run gas chemistry
+  logical :: prognostic_ch4 = .false.      ! Default is .false., do not use prognostic methane. .true. is to use it
   logical :: lightning = .false.           ! Default is .false., do not enable the lightning scheme
   logical :: ctem_fire = .false.           ! Default is .false., do not use the fire emissions from CTEM (instead from input file)
   logical :: cffeps_plume = .false.        ! Default is .false., do not use CFFEPS for fire plume vertical distribution (instead climatological values)
@@ -448,7 +450,8 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
     gas_chem, lightning, ctem_fire, cffeps_plume, scheme_nogwd, scheme_rad, rad_flux_nstrm, &
     envelop, relax_lake, cslm_mod, use_gem, scheme_min_background_vrtdf, aeromxdata_resoln, &
     scheme_deep_conv, scheme_shallow_conv, switch_rt_column_sample, fine_dust_sed, switch_2nd_indir, &
-    pam_step_factor, switch_gwd_sponge, phys_init_mode, reduced_lake_levels, enable_radon_lead
+    pam_step_factor, switch_gwd_sponge, phys_init_mode, reduced_lake_levels, enable_radon_lead, &
+    prognostic_ch4
 
   rewind(nml_unit)
   read(nml_unit, nml=phys_options)
@@ -497,6 +500,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   self%solar_refraction = solar_refraction
   self%zero_thermal_source = zero_thermal_source
   self%gas_chem = gas_chem
+  self%prognostic_ch4 = prognostic_ch4
   self%lightning = lightning
   self%ctem_fire = ctem_fire
   self%cffeps_plume = cffeps_plume

@@ -13,6 +13,7 @@
   character(len=19)   :: ncf_start_time
   character(len=1024) :: ncf_outdir
   logical :: is_pressure_L
+  logical :: switch_nc_deflate
   integer, parameter :: nbnds2 = 2
   integer, parameter :: nbnds4 = 4
   logical :: grid_def_2d = .false.
@@ -35,13 +36,14 @@
    return
   end subroutine nc_check
 
-  subroutine ncf_alloc(num_allvars, rank, outdir, start_time, nsteps, pres_levels_L)
+  subroutine ncf_alloc(num_allvars, rank, outdir, start_time, nsteps, pres_levels_L, nc_deflate_L)
    implicit none
 
    integer, intent(in) :: num_allvars
    integer, intent(in) :: rank
    integer, intent(in) :: nsteps
    logical, intent(in) :: pres_levels_L
+   logical, intent(in) :: nc_deflate_L
    character(len=10),   intent(in) :: start_time  ! in YYYYMMDDHH
    character(len=1024), intent(in) :: outdir
 
@@ -65,6 +67,7 @@
    call system("mkdir -p " // trim(ncf_outdir))
    !!
    is_pressure_L = pres_levels_L
+   switch_nc_deflate = nc_deflate_L
 
    return
   end subroutine ncf_alloc
@@ -150,9 +153,14 @@
              lev_dim_name = "vegtype"
            case('T', 'M', 'G')
              unit_str = "1"
-             std_name = "atmosphere_hybrid_sigma_ln_pressure_coordinate"
-             lng_name = "hybrid sigma log pressure coordinate"
+             ! Temporarily set a lie as in amor.py, until the CMOR CV is official updated
+             ! for the Log pressure coordinate system
+             std_name = "atmosphere_hybrid_sigma_pressure_coordinate"
+             lng_name = "hybrid sigma pressure coordinate"
              lev_dim_name = "alevel"
+             ! std_name = "atmosphere_hybrid_sigma_ln_pressure_coordinate"
+             ! lng_name = "hybrid sigma log pressure coordinate"
+             ! lev_dim_name = "alevel"
 !           case('M')
 !             unit_str = "unitless"
 !             lng_name = "Momentum Model Hybrid Levels"
@@ -178,8 +186,12 @@
          !if (std_name(1:1) /= " ") then
          if (vert_typ == "T" .or. vert_typ == "M") then !# Field on either therm. or mom. levels
             call nc_check(nf90_put_att(fid, lev_var_id, "standard_name", trim(std_name)))
-            call nc_check(nf90_put_att(fid, lev_var_id, "CMIP7_coordinate", "hybrid_sigma_ln_pressure"))
-            call nc_check(nf90_put_att(fid, lev_var_id, "formula", "p = ap + b*ln(ps)"))
+             ! As above, temporarily set a lie as in amor.py, until the CMOR CV is official updated
+             ! for the Log pressure coordinate system
+            call nc_check(nf90_put_att(fid, lev_var_id, "CMIP7_coordinate", "alternate_hybrid_sigma"))
+            call nc_check(nf90_put_att(fid, lev_var_id, "formula", "p = ap + b*ps"))
+            !call nc_check(nf90_put_att(fid, lev_var_id, "CMIP7_coordinate", "hybrid_sigma_ln_pressure"))
+            !call nc_check(nf90_put_att(fid, lev_var_id, "formula", "p = ap + b*ln(ps)"))
             call nc_check(nf90_put_att(fid, lev_var_id, "formula_terms", "ap: ap b: b ps: ps"))
 !            call nc_check(nf90_def_dim(fid, "hyb_coeffs", nlev, hyb_coeff_id))
             call nc_check(nf90_def_var(fid, "ap", NF90_DOUBLE, zdim_id, hyb_a_id))
@@ -224,6 +236,16 @@
       end if
 
       var_id(fidx) = vid
+
+      if (switch_nc_deflate) then
+         ! Enable compression (Deflate)
+         ! shuffle: 1 to enable byte shuffling (improves compression), 0 to disable
+         ! deflate: 1 to enable compression, 0 to disable
+         ! deflate_level: 1 (fastest) to 9 (best compression)
+         call nc_check(nf90_def_var_deflate(fid, vid, shuffle = 1, deflate = 1, deflate_level = 2))
+         ! Or,  set Zstandard compression settings (Level 3 is default)
+         !call nc_check(nf90_def_var_zstandard(fid, vid, zstandard_level = 3))
+      end if
 
       call nc_check(nf90_enddef(fid))
    end if

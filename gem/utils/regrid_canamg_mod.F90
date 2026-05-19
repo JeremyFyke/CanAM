@@ -95,7 +95,8 @@
 
   ! Extract and regrid all the fields for every file in Path_workdir_S/model/
  subroutine esmf_regrid_canamg(Path_workdir_S, start_date,  runStartDate, exp_Date, &
-                               imonth, total_days, out_file_format, level_type)
+                               imonth, total_days, out_file_format, level_type,     &
+                               nc_deflate_L)
   use read_outcfg_vars, only: Outd_var_S, Outp_var_S, &
                               Outd_allvar_max, Outp_allvar_max, &
                               invariant_output_hour => hour_int
@@ -110,6 +111,7 @@
   integer,           intent(in) :: total_days
   character(len=3),  intent(in) :: out_file_format
   character(len=5),  intent(in) :: level_type
+  logical,           intent(in) :: nc_deflate_L
 
   ! Local parameters
   integer, parameter :: LONG_CHAR = 1024
@@ -242,11 +244,13 @@
      ! Setup the target GU - global uniform (gaussian) grid
      gdgauss = ezqkdef(ni_g, nj_g, 'A', 0, 0, 0, 0, 0)
      err = gdll(gdgauss, lat_g, lon_g)
+     lon_g = lon_g + 0.5 ! Add 0.5 degree offset
      lat_out => lat_g
      lon_out => lon_g
 
      ! Get lat/lon at the boundaries.
      err = gdllfxy(gdgauss, lat_bounds, lon_bounds, x_bounds, y_bounds, (ni_out+1)*(nj_out+1))
+     lon_bounds = lon_bounds + 0.5 ! Add 0.5 degree offset
      if (regrid_type(1:4) == "ESMF") then
         ! Estimate the grid cell area for the global uniform grid, for ESMF grid setup
         grid_out_shape = [ni_g, nj_g]
@@ -323,7 +327,8 @@
   outputdir = trim(Path_workdir_S) // "/output/" // trim(level_type)
   if (write_netcdf_output) then
      outputdir = trim(outputdir) // "/ncdir/"// start_date
-     call ncf_alloc(total_output_vars, isub, outputdir, exp_Date, nsteps, pres_levels_L)
+     call ncf_alloc(total_output_vars, isub, outputdir, exp_Date, nsteps, pres_levels_L, &
+                    nc_deflate_L)
   else
      outputdir = trim(outputdir) // "/gsdir/"// start_date
      call ccc_alloc(total_output_vars, isub, outputdir)
@@ -884,6 +889,10 @@
    if (is_GZ_diag) then
       is_mom = .false. ; is_thermo = .false.
       vert_dim_type(ncidx) = 'G'
+      ! Extract only the thermodynamic levels from GZ
+      if (trim(flabel) == 'GZ') then
+         is_GZ_diag = .false. ; is_thermo = .true.
+      end if
    end if
    if (is_thermo) vert_dim_type(ncidx) = 'T'
    if (is_mom) vert_dim_type(ncidx) = 'M'
@@ -1074,14 +1083,15 @@
                          is_mom, is_thermo, is_vwind, is_GZ_diag)
    implicit none
 
-   integer, intent(in) :: F_nkeys, F_nlevs, nvk
+   integer, intent(in) :: F_nkeys, nvk
+   integer, intent(inout) :: F_nlevs
    logical, intent(in) :: is_mom, is_thermo, is_vwind, is_GZ_diag
    integer, dimension(nvk), intent(in)  :: F_ip1s
    integer, dimension(nvk), intent(out) :: F_ip1_ind
    integer, dimension(nvk), intent(out) :: F_clevs
 
    character(len=12) :: dummy_S
-   integer :: ip1_kind, k, new_indx, nm
+   integer :: ip1_kind, jk, k, new_indx, nm
    real :: zp1
 
    if (F_nkeys == 1) return
@@ -1106,12 +1116,15 @@
             F_clevs(new_indx) = ccc_mom_lev(new_indx)
          end do
       else if (is_thermo) then
+         jk = 0
          do k = 1, F_nkeys
             new_indx = findloc(ip1vT, value=F_ip1s(k), dim=1)
             if (new_indx < 1 .or. F_ip1s(k) == ip1vT_diag) cycle
-            F_ip1_ind(k) = new_indx
+            jk = jk + 1
+            F_ip1_ind(jk) = new_indx
             F_clevs(new_indx) = ccc_therm_lev(new_indx)
          end do
+         F_nlevs = jk
       else if (is_vwind) then
          do k = 1, F_nkeys
             new_indx = findloc(ip1vW, value=F_ip1s(k), dim=1)

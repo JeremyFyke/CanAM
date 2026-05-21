@@ -48,7 +48,7 @@ module agcm_types_mod
    logical :: use_tke             !< Switch to control whether the TKE scheme is active or not \f$[unitless]\f$
    logical :: solar_refraction    !< Switch to control if the direct-beam is refracted in solar radiative transfer \f$[unitless]\f$
    logical :: zero_thermal_source !< Switch to control if the thermal sources in thermal radiative transfer \f$[unitless]\f$
-   logical :: gas_chem       !< Switch to control is gas chemistry is run \f$[T,F]\f$
+   logical :: gas_chem       !< Switch to run with gas-phase chemistry is run \f$[T,F]\f$
    logical :: prognostic_ch4 !< Switch to run with prognostic methane \f$[0,1,2]\f$
    logical :: lightning      !< Switch to enable the lightning scheme \f$[T,F]\f$
    logical :: ctem_fire      !< Switch to use ctem fire emissions in atmosphere instead of default input \f$[T,F]\f$

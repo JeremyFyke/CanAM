@@ -13,14 +13,14 @@
  steps=7,hour,<0,laststep,3>;
  steps=8,hour,<0,laststep,6>;
 
- sortie([P0,PN,TT,GZ,HU,HR,UU,VV,WW,PX,DMS,SO2,CO2]             , grid, 1, levels, 1, steps, 8)
+ sortie([P0,PN,TT,GZ,HU,HR,UU,VV,WW,PX,DMS,SO2]                 , grid, 1, levels, 1, steps, 8)
  sortie([A01,A02,A03,A04,A05,A06,A07,A08,A09,A10,A11,A12,A13,
          A14,A15,A16,A17,A18,A19,A20,A21,A22,A23,A24,GS6,GSP]   , grid, 1, levels, 1, steps, 3)
 
  sortie([TT,GZ,HU,HR,UU,VV,WW]                                  , grid, 1, levels, 3, steps, 8)
 
  sortie([ME]                                                    , grid, 1, levels, 1, steps, 1)
- sortie_p([LA,LO,DX,GMSK,FLND,FLKU,FLKR,DZG,PORG,PORF,DPTH]          , grid, 1, levels, 1, steps, 1)
+ sortie_p([LA,LO,DX,GMSK,FLND,FLKU,FLKR,DZG,PORG,PORF,DPTH]     , grid, 1, levels, 1, steps, 1)
 
  sortie_p([SRHN,SRHX,STMX,STMN,SWX,SWXU,SWXV,HBL,ILMO,
            WTAB,LUIN,LUIM,LRIM,TSLK,T0LK,LZIC,LDMX]             , grid, 1, levels, 1, steps, 2)
@@ -32,7 +32,7 @@
  sortie_p([GTL,SICN,SIC,FARE,GTT,SNOT,ANT,FNT,TNT,RHNT,
            BCNT,REFT,ECO2,GR,FCOO,PHIS]                         , grid, 1, levels, 1, steps, 6)
 
- sortie_p([CLD,RH,CLW,CIC,OMET,TROP,TBAS,
+ sortie_p([CLD,RH,CLW,CIC,OMET,TROP,TBAS,CO2,
            GT,GTA,SNO,WSNO,ZPND,REF,BCSN,DEPB,AN,RHON,TV,TN,
            WVL,WVF,MV,TFX,QFX,CHFX,CQFX,CBML,PBLT,TCV,PBLH,TG,
            WGL,WGF,VSXX,FTOX,FTOY,TDOX,TDOY]                    , grid, 1, levels, 1, steps, 8)

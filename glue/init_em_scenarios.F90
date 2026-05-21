@@ -38,6 +38,8 @@
    vtau_scn_mode = -1
    vtaufile_type = 2
    vtau_offset_year = 0
+   !-- Default (surface anthropogenic) CH4 emissions flag
+   em_ch4_scn_mode = -1
 
    !-- Default GHG scenario parameter
     ghg_co2_scn_mode = 0
@@ -121,6 +123,12 @@
 
    !--- Set "ioffyrv"  based on vtau_offset_year
    ioffyrv = vtau_offset_year
+
+   !--- determine irefyr_ch4 from value in namelist.
+   irefyr_ch4 = 0
+   if (em_ch4_scn_mode < 0) then
+      irefyr_ch4 = (abs(em_ch4_scn_mode)) / 100
+   end if
 
    !--- If any of the "ghg_*_scn_mode" parameters are non-zero, then
    !--- interpolation is required, and data must be read from a file.

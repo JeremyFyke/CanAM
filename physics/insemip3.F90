@@ -41,11 +41,12 @@
   use agcm_types_mod,   only: phys_arrays_type, phys_options, phys_diag
   use psizes_19,        only: ilev, levair, levwf, ntrac, ican, ntld
   use phys_consts,      only: grav, t1s
-  use tracers_info_mod, only: modl_tracers, ico2, iso2, ibco, ibcy, ioco, iocy, itrn, &
+  use tracers_info_mod, only: modl_tracers, ico2, iso2, ibco, ibcy, ioco, iocy, itrn, ich4, &
                               co2_xsfxcorr
+  use radcons_mod,      only: rmch4
   use duparm,           only: nbins
   use intervals,        only: lsbeg
-!
+  !
   implicit none
   integer, intent(in) :: il1  !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< Index of last atmospheric column for calculations \f$[unitless]\f$
@@ -154,7 +155,7 @@
              8000.,  9000., 10000., 11000., 12000., 13000., 14000., &
             15000., 16000., 17000., 18000., 19000., 20000., 21000., &
             22000., 23000., 24000., 25000.]
-    real, dimension(levwf), parameter :: zwf = &
+  real, dimension(levwf), parameter :: zwf = &
            [100., 500., 1000., 2000., 3000., 6000.]
 
   !
@@ -177,21 +178,43 @@
                                (pa%fcolrot(il1:il2, nn) * 0.044011) * pa%farerot(il1:il2, nn)
      end do
   end if
+
+  ! connect surface fluxes from land and emissions to atmosphere
+  if ( phys_options%prognostic_ch4) then
+    pa%xsfxrow(il1:il2, ich4) = 0.0
+    ! add ch4 flux from wetlands. Flux is in units of u-mol CH4-C/m^s/s
+    ! convert to kg CH4/m^2/s multiplying by 1.6e-8
+    pa%xsfxrow(il1:il2, ich4) = pa%xsfxrow(il1:il2, ich4) + pa%cw1drow(il1:il2) * 1.6e-8
+
+    ! add other natural sources and sinks
+    pa%xsfxrow(il1:il2, ich4) = pa%xsfxrow(il1:il2, ich4) + &
+                                ! termite emissions from Ulas 2025
+                                pa%cterrow(il1:il2) + &
+                                ! other natural emissions (oceanic, geological, lakes) from Ulas 2025
+                                pa%cothrow(il1:il2)
+
+    !  Soil uptake (convert to kg CH4/m^2/s multiplying by 1.6e-8)
+    pa%xsfxrow(il1:il2, ich4) = pa%xsfxrow(il1:il2, ich4) - pa%ch4srow(il1:il2) * 1.6e-8
+  end if
   
   facsf = dtadv * grav
   do nn = 1, ntrac
+  ! calculate mixing ratio. bndc: background cpncentration, mw: molecular weight, air_mwg:air molecular weight
     xmmr = modl_tracers(nn)%bndc * modl_tracers(nn)%mw / air_mwg
     if (modl_tracers(nn)%srf >= 1) then
+    ! convert flux to mixing ratio
+    ! mixing ratio += flux * dt * grav / dp
+    ! the flux seems to be in kg/m^2s units. Is the 0.044011 factor used to convert from mol C to kg CO2?
       do il = il1, il2
          xrow(il,ilev,nn) = xrow(il,ilev,nn) + pa%xsfxrow(il,nn) * facsf / dp(il,ilev)
       end do
-    !
+    ! in these case the flux is calculates as flux = df * dp / (dt g)
     else if (modl_tracers(nn)%srf == -1) then
       do il = il1, il2
         pa%xsfxrow(il,nn) = (xmmr - xrow(il,ilev,nn)) * dp(il,ilev) / facsf
         xrow(il,ilev,nn) = xmmr
       end do
-    !
+    ! this is just for the first layer?
     else if (modl_tracers(nn)%srf == -2) then
       do il = il1, il2
         pa%xsfxrow(il,nn) = (xmmr - xrow(il,1,nn)) * dp(il,1) / facsf
@@ -200,6 +223,8 @@
     !
     else if (phys_options%gas_chem .and. modl_tracers(nn)%srf == -3) then
       ! TO DO: tie Dave to his chair until he says what these magic numbers are
+      ! Here the mixing ratio is adjusted based on the latitude. I guess this is to tune the concentrations
+      ! of some species?
       do il = il1, il2
         if (abs(radj(il)) < 0.34907) then
           xmmrf = xmmr
@@ -227,7 +252,7 @@
         end do
      end if
   end if
-!
+
 ! Return if running PLA without PAM
   if (.not. ((phys_options%pla .and. phys_options%pam) .or. &
             (.not. phys_options%pla))) then
@@ -394,8 +419,18 @@
 !
 !     * adjust tracer mixing ratios to account for emissions.
 !
+  ! CH4 atropogenic emissions are injected here
   xrow(il1:il2,1:ilev,:) = xrow(il1:il2,1:ilev,:) + xemis(il1:il2,1:ilev,:)
   pa%xsfxrow(il1:il2,:)  = pa%xsfxrow(il1:il2,:) + xemis(il1:il2,ilev,:)
+
+  ! save CH4 anthropogenic emissions
+  if (phys_options%prognostic_ch4) then
+    pa%ch4arow(:) = 0.0
+    do nn = 1, ilev
+    !  pa%ch4arow(il1:il2) = pa%ch4arow(il1:il2) + xemis(il1:il2, nn, ich4) * dp(:, ilev) / (dtadv * grav)
+      pa%ch4arow(il1:il2) = pa%ch4arow(il1:il2) + (pa%cabbrow(il1:il2) + pa%csffrow(il1:il2) + pa%cshirow(il1:il2)) ! I believe these are 2D only
+    end do 
+  endif
 !
 !     * diagnose total emissions
 !      The sectors used depend on switch_new_lltrans and whether

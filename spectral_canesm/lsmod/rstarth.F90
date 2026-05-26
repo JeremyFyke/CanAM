@@ -526,11 +526,10 @@ module restart_mod
           end do
        end if
     else
-           if (ntraca>0) then
+       if (ntraca>0) then
           do na=1,ntraca
              n=indxa(na)
              call name2(nam,'X0',n)
-            !  call get_name(nam, lu, lwrk, kk, klen, nam_in_file)
              call name_in_restarts(nam, lu, lwrk, kk, klen, is_in_restarts)
              if (is_in_restarts) then
                do l=1,ilev
@@ -547,7 +546,6 @@ module restart_mod
           do na=1,ntraca
              n=indxa(na)
              call name2(nam,'XM',n)
-            !  call get_name(nam, lu, lwrk, kk, klen, nam_in_file)
              call name_in_restarts(nam, lu, lwrk, kk, klen, is_in_restarts)
              if (is_in_restarts) then
                do l=1,ilev
@@ -946,12 +944,6 @@ module restart_mod
 
        if (phys_options%emists) then
 
-          ! If using the new lltrans sectors, the restart files might not contain
-          ! the sectors we need. In this case, exit and use a different restart 
-          ! (or do an initialization run to create one). 
-       
-          ! new emission sectors
-          write(6, * )'RSTARTH: using new aerosol emission sectors (read step)'
           ! If the restart file contains the new sectors the first one will be BSFF,
           ! and if it contains the old sectors the first one will be SAIR.
           ! So start by checking for BSFF.
@@ -1331,7 +1323,6 @@ module restart_mod
 
     endif     ! end conditional on phys_options%gas_chem
     !
-    write(6,*) 'RSTARTH: reading SD'
     ibuf(3) = nc4to8("  SD")
     call rpkphs4(lu, envpak,   1,ibuf,lonsl,nlat,ilat,lev,lh)
 
@@ -1452,7 +1443,6 @@ module restart_mod
     ntrac_loop2: do n=1,ntrac
       call name2(nam,'SF',n)
       call name_in_restarts(nam, lu, lwrk, kk, klen, is_in_restarts)
-      write(6,*) 'RSTARTH:', nam, n, '  in resrtars ', is_in_restarts
       if (phys_options%pla) then
          call fbuffin (-lu,lwrk,-8,kk,klen)
          if (kk>=0) call print_ibufbad(lwrk(3), -6)
@@ -3554,38 +3544,6 @@ module restart_mod
    endif
    
 end subroutine name_in_restarts
-
-  subroutine get_name(nam, lu, lwrk, kk, klen, result)
-   !checks if name of a field is in restart files
-   implicit none
-   integer, intent(in) :: nam
-   integer, intent(in) :: lu
-   integer, intent(in), dimension(8) :: lwrk
-   integer, intent(in) :: kk
-   integer, intent(in) :: klen
-   character*4, intent(out) :: result
-
-   integer :: nam_in_file
-   integer :: I
-
-   call fbuffin (-lu,lwrk,-8,kk,klen)
-   if (kk>=0) call print_ibufbad(lwrk(3), -1)
-   backspace (lu)
-
-   nam_in_file = nam
-   DO I=1,4
-      result(I:I) = CHAR(nam_in_file) 
-      nam_in_file = ISHFT(nam_in_file, -8)
-   ENDDO
-   write(6,*)  'name: ', nam, result
-    
-   nam_in_file = lwrk(3)
-   DO I=1,4
-      result(I:I) = CHAR(nam_in_file) 
-      nam_in_file = ISHFT(nam_in_file, -8)
-   ENDDO
-   write(6,*)  'name in file: ', lwrk(3), result
-end subroutine get_name
 
 end module restart_mod
 !> \file

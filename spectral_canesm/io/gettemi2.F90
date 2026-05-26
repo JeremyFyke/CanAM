@@ -5,7 +5,7 @@
 !
 subroutine gettemi2 (nlon,incd,irefyr,iday,kount, &
                      ijpak,nuan,num_em_aero,ind_bc,    &
-                     ind_oc,ind_sulf, ind_ch4)
+                     ind_oc,ind_sulf)
   !
   !     * april 17, 2015 - m.lazare.     cosmetic revision (same name kept)
   !     *                                to have "keeptim" common block
@@ -22,21 +22,19 @@ subroutine gettemi2 (nlon,incd,irefyr,iday,kount, &
   use mpi_info_mod, only : mynode
   use msizes, only: ilat
   use compak
-  use agcm_types_mod,   only: phys_options
 
   implicit none
   integer, intent(in) :: iday  !< Julian calendar day of year \f$[day]\f$
   integer, intent(in) :: ijpak
   integer, intent(in) :: incd
+  integer, intent(in) :: num_em_aero !< Number of aerosol emission scenarios \f$[]\f$
   integer, intent(in) :: irefyr(num_em_aero)
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer, intent(in) :: nlon
   integer, intent(in) :: nuan
-  integer, intent(in) :: num_em_aero !< Number of aerosol emission scenarios \f$[]\f$
   integer, intent(in) :: ind_bc      !< Index of BC aerosol emission scenario \f$[]\f$
   integer, intent(in) :: ind_oc      !< Index of OC aerosol emission scenario \f$[]\f$
   integer, intent(in) :: ind_sulf    !< Index of sulfate aerosol emission scenario \f$[]\f$
-  integer, intent(in) :: ind_ch4    !< Index of CH4 emission scenario \f$[]\f$
 
   !==================================================================
   ! physical (adjustable) parameters
@@ -73,8 +71,8 @@ subroutine gettemi2 (nlon,incd,irefyr,iday,kount, &
   integer :: year_next(num_em_aero)
   integer :: mon_prev
   integer :: mon_next
-  integer :: ib2p_all,ib2p_bc,ib2p_oc,ib2p_sulf, ib2p_ch4
-  integer :: ib2n_all,ib2n_bc,ib2n_oc,ib2n_sulf, ib2n_ch4
+  integer :: ib2p_all,ib2p_bc,ib2p_oc,ib2p_sulf
+  integer :: ib2n_all,ib2n_bc,ib2n_oc,ib2n_sulf
   integer :: curr_year(num_em_aero)
 
   !--- a list containing mid month days of the year
@@ -165,18 +163,13 @@ subroutine gettemi2 (nlon,incd,irefyr,iday,kount, &
   ib2p_sulf = year_prev(ind_sulf) * 100 + mon_prev
   ib2n_sulf = year_next(ind_sulf) * 100 + mon_next
 
-  if (phys_options%prognostic_ch4==1) then
-    ib2p_ch4 = year_prev(ind_ch4) * 100 + mon_prev
-    ib2n_ch4 = year_next(ind_ch4) * 100 + mon_next
-  end if
-
   if (mynode == 0) then
     write(6, * )'GETTEMI2: year_prev,mon_prev: ', &
                      year_prev,mon_prev
     write(6, * )'GETTEMI2: year_next,mon_next: ', &
                      year_next,mon_next
-    write(6, * )'GETTEMI2: ib2p_bc,ib2n_bc,ib2p_oc,ib2n_oc,ib2p_sulf,ib2n_sulf,ib2p_ch4,ib2n_ch4: ',&
-                     ib2p_bc,ib2n_bc,ib2p_oc,ib2n_oc,ib2p_sulf,ib2n_sulf,ib2p_ch4,ib2n_ch4
+    write(6, * )'GETTEMI2: ib2p_bc,ib2n_bc,ib2p_oc,ib2n_oc,ib2p_sulf,ib2n_sulf: ',&
+                     ib2p_bc,ib2n_bc,ib2p_oc,ib2n_oc,ib2p_sulf,ib2n_sulf
   end if
   !
   !     * get new boundary fields for next mid-month day.
@@ -324,12 +317,6 @@ subroutine gettemi2 (nlon,incd,irefyr,iday,kount, &
         sshipak(i) = w1 * sshipal(i) + w2 * sshipak(i)
         sstkpak(i) = w1 * sstkpal(i) + w2 * sstkpak(i)
         sfirpak(i) = w1 * sfirpal(i) + w2 * sfirpak(i)
-        if ( phys_options%prognostic_ch4==1 ) then
-          cairpak(i) = w1 * cairpal(i) + w2 * cairpak(i)
-          cshipak(i) = w1 * cshipal(i) + w2  *cshipak(i)
-          cstkpak(i) = w1 * cstkpal(i) + w2 * cstkpak(i)
-          cfirpak(i) = w1 * cfirpal(i) + w2 * cfirpak(i)
-        end if
         !  new lltrans sectors: 
         bsffpak(i) = w1 * bsffpal(i) + w2 * bsffpak(i)
         babbpak(i) = w1 * babbpal(i) + w2 * babbpak(i)

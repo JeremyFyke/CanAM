@@ -170,9 +170,6 @@ subroutine xtchemie6(xrow, th, qv, dshj, shj, cszrow, zdayl, pressg, sfrc,      
   real  ,  dimension(ilg,ilev)  :: zdep3d
   real  ,  dimension(ilg,ilev)  :: pdclr
   real  ,  dimension(ilg,ilev)  :: pdcld
-  real  ,  dimension(ilg)  :: zdt
-  real  ,  dimension(ilg)  :: ze3
-  real  ,  dimension(ilg)  :: zf_o3
   real  ,  dimension(ilg,ilev)  :: zdmsd
   real  ,  dimension(ilg,ilev)  :: zdmsn
   real  ,  dimension(ilg,ilev)  :: zso2

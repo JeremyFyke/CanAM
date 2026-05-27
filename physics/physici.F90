@@ -1215,11 +1215,12 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   phys_arrays%depbrow(il1:il2)=depbrol(il1:il2)
   !=======================================================================
   !
-  ! * Accumulate the surface flux (real or implied).
+  ! * Accumulate the surface flux (real or implied), and lowest level tracer concentrations
   !
   do n=1,ntrac
     do il=il1,il2
       phys_arrays%xfsrow(il,n) = phys_arrays%xfsrow(il,n) + phys_arrays%xsfxrow(il,n)*saverad
+      phys_arrays%xsrfrol(il,n) = phys_arrays%xsrfrol(il,n) + xrow(il,ilev,n)*saverad
     end do
   end do
   !

@@ -182,7 +182,7 @@ if [[ "${model_config}" != "ESM" && "$cpl_bc_to_gem" = .false. ]] ; then
    ln -sf ${CANAM_GEM_AMIP_INPUT_DIR}/${amipdata_file} ${input_file}
 
    #Relabel "GT" to "SST" in the original AMIP boundary condition input file
-   editfst -s ${input_file} -d canamg_sst_sic_sicn.fst -m errors -i << EOF
+   editfst -s ${input_file} -d analysis.fst -m errors -i << EOF
  desire(-1,['GT'])
  zap(-1,'SST',-1,-1,-1,-1,-1)
  stdcopi(-1)
@@ -192,5 +192,4 @@ if [[ "${model_config}" != "ESM" && "$cpl_bc_to_gem" = .false. ]] ; then
 EOF
    rm -f input_amipbc_tmp.fst
 
-   mv canamg_sst_sic_sicn.fst $phys_sst_input_dir/canamg_sst_sic_sicn.fst
 fi

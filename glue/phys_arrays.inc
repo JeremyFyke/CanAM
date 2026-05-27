@@ -588,8 +588,8 @@ IF_BLOCK_END
   MKARR2DN(xtviros,          xtvipas,              ILG,NTRAC             , VSxx, Sampled vertically-integrated tracer amount [Kg/m2]                                    ,  v, 0, 0, )
   MKARR2DN(xtvirow,          xtvipak,              ILG,NTRAC             , VIxx, Average vertically-integrated tracer amount over save period [Kg/m2]                   ,  p, 0, 0, )
   MKARR2DN(xtvirom,          xtvipam,              ILG,NTRAC             , VMxx, Monthly-average vertically-integrated tracer amount [Kg/m2]                            ,  p, 0, 0, )
+  MKARR2DN(xsrfrol,          xsrfpal,              ILG,NTRAC             , XLXX, Accumulated lowest layer tracer amount over save interval [Kg/Kg]                      ,  p, 0, 0, )
 IF_BLOCK(.not. options%use_gem)
-  MKARR2DN(xsrfrol,          xsrfpal,              ILG,NTRAC             , XLxx, Average lowest layer tracer amount over coupling interval [Kg/Kg]                      ,  p, 0, 0, )
   MKARR2DN(qwf0rol,          qwf0pal,              ILG,KLEV              , QWF0, Absolute value of moisture physics tendencies at time T0 [{Kg/Kg}/sec]                 ,  p, 0, 1, )
   MKARR2DN(qwfmrol,          qwfmpal,              ILG,KLEV              , QWFM, Absolute value of moisture physics tendencies at time T-1 [{Kg/Kg}/sec]                ,  p, 0, 1, )
   MKARR3DN(xwf0rol,          xwf0pal,              ILG,KLEV,NTRAC        , W0xx, Absolute value of tracer physics tendencies at time T0 [{Kg/Kg}/sec]                   ,  p, 0, 1, )
@@ -674,6 +674,7 @@ IF_BLOCK_ELSE
 IF_BLOCK_END
 IF_BLOCK(.not. (options%agcm_classic .and. options%use_gem))
   MKARR2DN(drnrot,           drnpat,               ILG,NTLD              ,  DRN, Tiled {land only} drainage factor for CLASS. NOTE that this is currently overwritten by,  p, 1, 3, )
+
 IF_BLOCK_END
   MKARR1DN(lrinrow,          lrinpak,              ILG                   , LRIN, Average resolved lake-ice fraction in grid cell [dimensionless]                        ,  p, 1, 3, )
   MKARR1DN(spotrow,          spotpak,              ILG                   , SPOT, Fraction of paleo lake bed soils [dimensionless]                                       ,  p, 1, 3, )
@@ -1027,15 +1028,17 @@ IF_BLOCK_END
   MKARR1DN(c3pfrow,          c3pfpak,              ILG                   , C3PF, Fractional coverage of all C3 PFTs [fraction]                                          ,  p, 0, 0, )
   MKARR1DN(c4pfrow,          c4pfpak,              ILG                   , C4PF, Fractional coverage of all C4 PFTs [fraction]                                          ,  p, 0, 0, )
   MKARR1DN(clndrow,          clndpak,              ILG                   , CLND, Total carbon over land {live vegetation + dead organic matter} [KgC/m2]                ,  p, 0, 0, )
+ IF_BLOCK(options%agcm_classic)
 ! new CMIP7 output
-  MKARR1DN(cvegtreerow,     cvegtreepak,           ILG                   , CVTR, Grid-averaged tree vegetation biomass for CMIP 7 [KgC/m2]                              ,  p, 0, 0, )
-  MKARR1DN(cveggrassrow,    cveggrasspak,          ILG                   , CVGA, Grid-averaged grass vegetation biomass for CMIP 7 [KgC/m2]                             ,  p, 0, 0, )
-  MKARR1DN(vghtreerow,      vghtreepak,            ILG                   , VHTR, Grid-averaged tree height for CMIP 7 [m]                                               ,  p, 0, 0, )
-  MKARR1DN(veghrow,         veghpak,               ILG                   , VGHT, Grid-averaged vegetation height for CMIP 7 [m]                                         ,  p, 0, 0, )
-  MKARR1DN(vghtgrassrow,      vghtgrasspak,         ILG                  , VGHG, Grid-averaged tree height for CMIP 7 [m]                                               ,  p, 0, 0, )
- 
+  MKARR1DN(cvegtreerow,      cvegtreepak,          ILG                   , CVTR, Grid-averaged tree vegetation biomass for CMIP 7 [KgC/m2]                              ,  p, 0, 0, )
+  MKARR1DN(cveggrassrow,     cveggrasspak,         ILG                   , CVGA, Grid-averaged grass vegetation biomass for CMIP 7 [KgC/m2]                             ,  p, 0, 0, )
+  MKARR1DN(vghtreerow,       vghtreepak,           ILG                   , VHTR, Grid-averaged tree height for CMIP 7 [m]                                               ,  p, 0, 0, )
+  MKARR1DN(veghrow,          veghpak,              ILG                   , VGHT, Grid-averaged vegetation height for CMIP 7 [m]                                         ,  p, 0, 0, )
+  MKARR1DN(vghtgrassrow,     vghtgrasspak,         ILG                   , VGHG, Grid-averaged tree height for CMIP 7 [m]                                               ,  p, 0, 0, )
+ IF_BLOCK_END
+
   MKARR1DN(cprdrow,          cprdpak,              ILG                   , CPRD, Carbon Mass in Products of Land-Use Change [KgC/m2]                                    ,  p, 0, 0, )
-  MKARR1DN(nprdrow,          nprdpak,              ILG                   , NPRD, Nitrogen Mass in Products of Land-Use Change [Kg/m2]                                    ,  p, 0, 0, )
+  MKARR1DN(nprdrow,          nprdpak,              ILG                   , NPRD, Nitrogen Mass in Products of Land-Use Change [Kg/m2]                                   ,  p, 0, 0, )
   MKARR1DN(cfpdrow,          cfpdpak,              ILG                   , CFPD, Decomposition out of Product Pools to CO2 in Atmosphere as Carbon Mass Flux [u-mol CO2/m2.s] ,  p, 0, 0, )
 
   IF_BLOCK(ctem_options%Ncycle_on)

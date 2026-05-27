@@ -225,7 +225,7 @@
        ! Lake model options
       cslm = .true.                            ! Use inland lake model (.true.) or not (.false.).  Should be .false. if there is a lake tile.
       relax_lake = 0
-      cslm_mod = .false.
+      cslm_mod = .true.
       reduced_lake_levels = .false.
 
      ! Affects physics connecting to dynamic core and other physics

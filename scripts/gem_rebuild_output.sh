@@ -115,7 +115,7 @@ for n in $(seq ${num_model_chunks_per_post_proc}); do
               file_list=$(find ${input_dir}/ -name "dm${date_string}-*_${output_step}" -or -name "pm${date_string}-*_${output_step}")
               output_dir=${output_dir_base}/model
            else
-              file_list=$(find ${input_dir}/ -name "dp${date_string}-*_${output_step}")
+              file_list=$(find ${input_dir}/ -name "dp${date_string}-*_${output_step}" -or -name "pp${date_string}-*_${output_step}")
               output_dir=${output_dir_base}/pres
            fi
 

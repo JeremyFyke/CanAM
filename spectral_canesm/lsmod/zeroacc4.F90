@@ -739,6 +739,10 @@
       smsppak = 0.0
       siwhpak = 0.0
       sewhpak = 0.0
+      call pkzeros2(mr25pak,ijpak,ilev)
+      call pkzeros2(mr10pak,ijpak,ilev)
+      call pkzeros2(dr25pak,ijpak,ilev)
+      call pkzeros2(dr10pak,ijpak,ilev)
       call pkzeros2(pm25pak,ijpak,ilev)
       call pkzeros2(pm10pak,ijpak,ilev)
       call pkzeros2(dm25pak,ijpak,ilev)

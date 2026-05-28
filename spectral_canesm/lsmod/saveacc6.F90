@@ -1258,6 +1258,14 @@
                       nc4to8("HPFR"), lh(l))
               call putgg(wparpak(1,l), lon1, ilat, khem, npgg, k, nupr, &
                       nc4to8("WPAR"), lh(l))
+              call putgg(mr25pak(1,l), lon1, ilat, khem, npgg, k, nupr, &
+                      nc4to8("MR25"), lh(l))
+              call putgg(mr10pak(1,l), lon1, ilat, khem, npgg, k, nupr, &
+                      nc4to8("MR10"), lh(l))
+              call putgg(dr25pak(1,l), lon1, ilat, khem, npgg, k, nupr, &
+                      nc4to8("DR25"), lh(l))
+              call putgg(dr10pak(1,l), lon1, ilat, khem, npgg, k, nupr, &
+                      nc4to8("DR10"), lh(l))
               call putgg(pm25pak(1,l), lon1, ilat, khem, npgg, k, nupr, &
                       nc4to8("PM25"), lh(l))
               call putgg(pm10pak(1,l), lon1, ilat, khem, npgg, k, nupr, &
@@ -1366,6 +1374,10 @@
           call pkzeros2(w50pak,ijpak,ilev)
           call pkzeros2(w100pak,ijpak,ilev)
           call pkzeros2(w200pak,ijpak,ilev)
+          call pkzeros2(mr25pak,ijpak,ilev)
+          call pkzeros2(mr10pak,ijpak,ilev)
+          call pkzeros2(dr25pak,ijpak,ilev)
+          call pkzeros2(dr10pak,ijpak,ilev)
           call pkzeros2(pm25pak,ijpak,ilev)
           call pkzeros2(pm10pak,ijpak,ilev)
           call pkzeros2(dm25pak,ijpak,ilev)

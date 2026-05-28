@@ -36,8 +36,6 @@
   logical :: lscosp !< Switch to use COSP (.true.= use, .false. = don't use) \f$[unitless]\f$
   logical :: lsst   !< Switch representing end of isst interval\f$[unitless]\f$
 
-  logical :: lsrad_prev  !< lsrad in the previous model timestep\f$[unitless]\f$
-  logical :: lsbeg_prev  !< lsbeg in the previous model timestep\f$[unitless]\f$
   logical :: lsday_prev  !< lsday in the previous model timestep\f$[unitless]\f$
 
   namelist /freq_cfgs/ icsw, iclw, isbeg, ishf, israd, istr, &

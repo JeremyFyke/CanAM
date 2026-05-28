@@ -16,8 +16,6 @@ is_defined $job_stop_date       || { >&2 echo "job_stop_date must be defined!"; 
 is_defined $job_stop_year       || { >&2 echo "job_stop_year must be defined!"; exit 1; }
 is_defined $job_stop_month      || { >&2 echo "job_stop_month must be defined!"; exit 1; }
 is_defined $run_start_date      || { >&2 echo "run_start_date must be defined!"; exit 1; }
-is_defined $POSTPROC_CHUNK_SIZE || { >&2 echo "POSTPROC_CHUNK_SIZE must be defined!"; exit 1; }
-is_defined $months              || { >&2 echo "months (model chunk size) must be defined!"; exit 1; }
 is_defined $uxxx                || { >&2 echo "uxxx (model file prefix) must be defined!"; exit 1; }
 is_defined $EXEC_STORAGE_DIR    || { >&2 echo "EXEC_STORAGE_DIR must be defined!"; exit 1; }
 is_on_path access               || { >&2 echo "access must be on your PATH!"; exit 1; }
@@ -67,7 +65,7 @@ function split_ccc_field {
 
   # access tracers_info and convert to binary
   if [[ ! -e TRACERS_INFO ]]; then
-      access TRACERS_INFO ${uxxx}_${runid}_${padded_stop_year}_m${padded_stop_month}_tracers_info nocp=off
+      access TRACERS_INFO ${model_rs_atm}tracers_info nocp=off
   fi
   echo " +TRIN" > txt2bin_tr.in
   cat TRACERS_INFO >> txt2bin_tr.in
@@ -158,155 +156,87 @@ job_yyyymmdd=$(echo $job_start_date | sed "s/-//g" | cut -c1-8)
 job_hh=$(printf "%02d" ${job_start_hour:-00})
 job_yyyymmddhh=${job_yyyymmdd}${job_hh}
 
-num_model_chunks_per_post_proc=$(( POSTPROC_CHUNK_SIZE / months ))
 cd $workdir
-rm -rf $workdir/input/model
-for n in $(seq ${num_model_chunks_per_post_proc}); do
 
-    #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    # Determine dates for this chunk
-    #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    date_array=( $(determine_job_dates segment_start_date=$job_start_date job_chunk_duration=$months num_chunks_ran=$((n-1))) )
+#~~~~~~~~~~~~~~~~~~~
+# Get the input file
+#~~~~~~~~~~~~~~~~~~~
+[[ -e gem_output ]] && rm -rf gem_output
+saved_output_directory=${model}gem
+access gem_output $saved_output_directory
 
-    # populate start vars
-    chunk_start_date=${date_array[0]}
-    chunk_start_array=( ${chunk_start_date//-/ } )
-    padded_start_year=${chunk_start_array[0]}
-    padded_start_month=${chunk_start_array[1]}
-    padded_start_day=${chunk_start_array[2]}
-    chunk_start_year=$(strip_leading_zeros $padded_start_year)
-    chunk_start_month=$(strip_leading_zeros $padded_start_month)
-    chunk_start_day=$(strip_leading_zeros $padded_start_day)
+# get the run's output settings file
+if [[ ! -e output_settings ]]; then
+    access output_settings ${model_rs_atm}canamg_outcfg nocp=off
+fi
 
-    # populate stop vars
-    chunk_stop_date=${date_array[1]}
-    chunk_stop_array=( ${chunk_stop_date//-/ } )
-    padded_stop_year=${chunk_stop_array[0]}
-    padded_stop_month=${chunk_stop_array[1]}
-    padded_stop_day=${chunk_stop_array[2]}
-    chunk_stop_year=$(strip_leading_zeros $padded_stop_year)
-    chunk_stop_month=$(strip_leading_zeros $padded_stop_month)
-    chunk_stop_day=$(strip_leading_zeros $padded_stop_day)
+mkdir -p $workdir/input $workdir/output/model
+rm -rf $workdir/input/model ; ln -sf ${PWD}/gem_output/model $workdir/input/model
+mv output_settings $workdir/input/
+gem_date_string=$( echo $job_start_date | sed "s/-//g" )
 
-    #~~~~~~~~~~~~~~~~~~~
-    # Get the input file
-    #~~~~~~~~~~~~~~~~~~~
-    [[ -e gem_output ]] && rm -rf gem_output
-    saved_output_directory=${uxxx}_${runid}_${padded_start_year}_m${padded_start_month}_gem
-    access gem_output_$n $saved_output_directory
-
-    # get the run's output settings file
-    if [[ ! -e output_settings ]]; then
-        access output_settings ${uxxx}_${runid}_${padded_stop_year}_m${padded_stop_month}_canamg_outcfg nocp=off
-    fi
-
-    if (( num_model_chunks_per_post_proc > 1 )) ; then
-       mkdir -p $workdir/input/model $workdir/output/model
-       for item in ${PWD}/gem_output_$n/model/* ; do
-          basefilename=$(basename "$item")
-          ln -sf "$item" $workdir/input/model/$basefilename
-       done
-    else
-       mkdir -p $workdir/output/model
-       mkdir -p $workdir/input
-       ln -sf ${PWD}/gem_output_$n/model $workdir/input/model
-    fi
-
-    mv output_settings $workdir/input/
-    gem_date_string=$( echo $chunk_start_date | sed "s/-//g" )
-
-    # First, create input namelist for the conversion/regridding program
-    rm -f regridding_settings.nml
-    echo "&regrid_opt" > regridding_settings.nml
-    echo " Path_workdir_S = '$workdir' , " >> regridding_settings.nml
-    echo " outfile_type = '${output_type}' , " >> regridding_settings.nml
-    echo " runDate_S = '${gem_date_string}00' , " >> regridding_settings.nml
-    echo " runStart_S = '${job_yyyymmddhh}' , " >> regridding_settings.nml
-    echo " expDate_S = '${exp_start_date}' ,  " >> regridding_settings.nml
-    echo " numDays = 0 , " >> regridding_settings.nml
-    echo " model_resol = ${AGCM_HXY_RES} , " >> regridding_settings.nml
-    echo "/ "  >> regridding_settings.nml
-    ### Run the ESMF-based regrid program monthly (only on model levels)
-    for mm in $(seq $chunk_start_month $chunk_stop_month) ; do
-        mo=$(printf "%02d" ${mm})
-        touch error_status_model_$mo
-        (${conv_exec} $mo "model" > ${workdir}/monthly_regrid_model_${mo}_job.log 2>&1) &
-        sleep 3
-    done
+# First, create input namelist for the conversion/regridding program
+rm -f regridding_settings.nml
+echo "&regrid_opt" > regridding_settings.nml
+echo " Path_workdir_S = '$workdir' , " >> regridding_settings.nml
+echo " outfile_type = '${output_type}' , " >> regridding_settings.nml
+echo " runDate_S = '${gem_date_string}00' , " >> regridding_settings.nml
+echo " runStart_S = '${job_yyyymmddhh}' , " >> regridding_settings.nml
+echo " expDate_S = '${exp_start_date}' ,  " >> regridding_settings.nml
+echo " numDays = 0 , " >> regridding_settings.nml
+echo " model_resol = ${AGCM_HXY_RES} , " >> regridding_settings.nml
+echo "/ "  >> regridding_settings.nml
+### Run the ESMF-based regrid program monthly (only on model levels)
+for mm in $(seq $job_start_month $job_stop_month) ; do
+    mo=$(printf "%02d" ${mm})
+    touch error_status_model_$mo
+    (${conv_exec} $mo "model" > ${workdir}/monthly_regrid_model_${mo}_job.log 2>&1) &
     sleep 3
 done
 wait
 
-for n in $(seq ${num_model_chunks_per_post_proc}); do
-    #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    # Determine dates for this chunk
-    #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    date_array=( $(determine_job_dates segment_start_date=$job_start_date job_chunk_duration=$months num_chunks_ran=$((n-1))) )
+#Check if any of the conversion program instances failed
+if compgen -G "${workdir}/error_status_*" > /dev/null; then
+   echo "Conversion program failed ..."
+   for mm in $(seq $job_start_month $job_stop_month) ; do
+       mo=$(printf "%02d" ${mm})
+       cat ${workdir}/monthly_regrid_model_${mo}_job.log
+   done
+   exit 1
+else
+   echo "All conversion program threads completed succesfully"
+fi
 
-    # populate start vars
-    chunk_start_date=${date_array[0]}
-    chunk_start_array=( ${chunk_start_date//-/ } )
-    padded_start_year=${chunk_start_array[0]}
-    padded_start_month=${chunk_start_array[1]}
-    padded_start_day=${chunk_start_array[2]}
-    chunk_start_year=$(strip_leading_zeros $padded_start_year)
-    chunk_start_month=$(strip_leading_zeros $padded_start_month)
-    chunk_start_day=$(strip_leading_zeros $padded_start_day)
-
-    # populate stop vars
-    chunk_stop_date=${date_array[1]}
-    chunk_stop_array=( ${chunk_stop_date//-/ } )
-    padded_stop_year=${chunk_stop_array[0]}
-    padded_stop_month=${chunk_stop_array[1]}
-    padded_stop_day=${chunk_stop_array[2]}
-    chunk_stop_year=$(strip_leading_zeros $padded_stop_year)
-    chunk_stop_month=$(strip_leading_zeros $padded_stop_month)
-    chunk_stop_day=$(strip_leading_zeros $padded_stop_day)
-
-    #Check if any of the conversion program instances failed
-    if compgen -G "${workdir}/error_status_*" > /dev/null; then
-       echo "Conversion program failed ..."
-       for mm in $(seq $chunk_start_month $chunk_stop_month) ; do
-           mo=$(printf "%02d" ${mm})
-           cat ${workdir}/monthly_regrid_model_${mo}_job.log
-       done
-       exit 1
-    else
-       echo "All conversion program threads completed succesfully"
-    fi
-
-    gem_date_string=$( echo $chunk_start_date | sed "s/-//g" )
-    for mm in $(seq ${chunk_start_month} ${chunk_stop_month}); do
-        mo=$(printf "%02d" ${mm})
-        (split_ccc_field $mo > monthly_ccc_field_split_${mo}.log 2>&1) &
-        pids[${mm}]=$!
-        sleep 3
-    done
-
-    # Wait for each pid explicitly and check their exit status, and
-    # Save the monthly CCCma output to the run database.
-    failures=""
-    for mm in $(seq ${chunk_start_month} ${chunk_stop_month}); do
-        mo=$(printf "%02d" ${mm})
-
-        wait ${pids[${mm}]} || failures="${failures} $mm"
-
-        gsdir=${uxxx}_${runid}_${padded_start_year}_m${mo}_gs
-        save $workdir/output/model/gsdir/${gem_date_string}00_${mo} $gsdir
-    done
-
-    cd ${workdir}
-    if [[ -z ${failures} ]]; then
-        echo "All conversion tasks completed successfully!"
-        echo "  Model history files in CCCma format created"
-    else
-        echo "Failures detected!"
-        for mm in ${failures}; do
-            echo "===================== Output from conversion for month $mm ============================"
-            cat ${workdir}/monthly_ccc_field_split_$(printf "%02d" ${mm}).log
-            echo ""
-        done
-        exit 1
-    fi
-    set -x
+for mm in $(seq ${job_start_month} ${job_stop_month}); do
+    mo=$(printf "%02d" ${mm})
+    (split_ccc_field $mo > monthly_ccc_field_split_${mo}.log 2>&1) &
+    pids[${mm}]=$!
+    sleep 3
 done
+
+# Wait for each pid explicitly and check their exit status, and
+# Save the monthly CCCma output to the run database.
+failures=""
+for mm in $(seq ${job_start_month} ${job_stop_month}); do
+    mo=$(printf "%02d" ${mm})
+
+    wait ${pids[${mm}]} || failures="${failures} $mm"
+
+    gsdir=${uxxx}_${runid}_${job_start_YYYY}_m${mo}_gs
+    save $workdir/output/model/gsdir/${gem_date_string}00_${mo} $gsdir
+done
+
+cd ${workdir}
+if [[ -z ${failures} ]]; then
+    echo "All conversion tasks completed successfully!"
+    echo "  Model history files in CCCma format created"
+else
+    echo "Failures detected!"
+    for mm in ${failures}; do
+        echo "===================== Output from conversion for month $mm ============================"
+        cat ${workdir}/monthly_ccc_field_split_$(printf "%02d" ${mm}).log
+        echo ""
+    done
+    exit 1
+fi
+set -x

@@ -48,6 +48,7 @@ module cpl_itf
 
     external cpl_bus_io
 
+    integer :: cpl_step_init                                  ! First time step kount for the AGCM
     real(kind = REAL32), private :: coupling_freq             ! seconds (currently hard coded for 3 hours)
     real(kind = REAL32), private :: gem_step
     integer, private :: myrank
@@ -318,7 +319,7 @@ contains
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             ! Determine if we are sending anything
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            if ( F_stepcount /= 0 ) then
+            if (F_stepcount /= 0) then
                 time_elapsed = float(F_stepcount - 1) * gem_step
                 if ( mod(time_elapsed, coupling_freq) == 0 ) then
                     recv_fields = .true.
@@ -375,7 +376,7 @@ contains
 
           if (.not. cpl_ocn_L) return
 
-          if ( F_stepcount == 0 ) then
+          if ( F_stepcount == cpl_step_init ) then
              call cpl_send_init_fields_to_cpl()
           end if
 

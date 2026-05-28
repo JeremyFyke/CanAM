@@ -1,9 +1,6 @@
 #!/bin/bash
 
 [[ -z "${namelist_file}" ]]           && { >&2 echo "namelist_file must be defined!"; exit 1; }
-[[ -z "${job_start_year}" ]]          && { >&2 echo "job_start_year must be defined!"; exit 1; }
-[[ -z "${job_start_month}" ]]         && { >&2 echo "job_start_month must be defined!"; exit 1; }
-[[ -z "${job_start_day}" ]]           && { >&2 echo "job_start_day must be defined!"; exit 1; }
 command -v r.date >/dev/null 2>&1      || { >&2 echo "r.date must be on your PATH!"; exit 1; }
 command -v editfst >/dev/null 2>&1     || { >&2 echo "editfst must be on your PATH!"; exit 1; }
 command -v rpy.nml_get >/dev/null 2>&1 || { >&2 echo "rpy.nml_get must be on your PATH!"; exit 1; }

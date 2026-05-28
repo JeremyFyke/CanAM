@@ -6,6 +6,7 @@ set -x
 
 # Check necessary arguments/environment
 #---------------------------------------
+[[ -z "$lndcvrmod" ]]           && { >&2 echo "lndcvrmod must be defined!"; exit 1; }
 [[ -z "$job_start_year" ]]      && { >&2 echo "job_start_year must be defined!"; exit 1; }
 [[ -z "$job_start_month" ]]     && { >&2 echo "job_start_month must be defined!"; exit 1; }
 [[ -z "$job_start_day" ]]       && { >&2 echo "job_start_day must be defined!"; exit 1; }
@@ -23,7 +24,7 @@ else
     lndcvr_next="landcover_inputs"
 fi
 
-date_string=$(printf "%04d%02d%02d000000" $((10#$inner_loop_start_YYYY)) $((10#$inner_loop_start_MM)) $((10#$inner_loop_start_DD)))
+date_string=$(printf "%04d%02d%02d000000" $(($job_start_year)) $(($job_start_month)) $(($job_start_day)))
 oucmcdate=$(r.date ${date_string})
 cat << EOF > ./dir_frac
  desire(-1,"FRAC",-1,-1,-1,-1,-1)

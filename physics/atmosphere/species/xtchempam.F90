@@ -251,57 +251,57 @@ subroutine xtchempam(xrow, th, qv, sgpp, dshj, shj, cszrow, zdayl, pressg, &
   !
   !     * initial hydrogen peroxide mixing ratios for clear and cloudy sky.
   !
-  tmpscl(il1:il2,:)=1.
-  where (zclf(il1:il2,:) < zcthr &
-      .and. (1.-zclf(il1:il2,:)) < zcthr)
-    where (sfrc(il1:il2,:,ihpo) < -ysmall)
-      tmpscl(il1:il2,:)=-xrow(il1:il2,1:ilev,ihpo) &
-                        *(1.-zclf(il1:il2,:))/sfrc(il1:il2,:,ihpo)
-    else where (sfrc(il1:il2,:,ihpo) > ysmall)
-      tmpscl(il1:il2,:)=xrow(il1:il2,1:ilev,ihpo) &
-                             *zclf(il1:il2,:)/sfrc(il1:il2,:,ihpo)
+  tmpscl(il1:il2,1:ilev)=1.
+  where (zclf(il1:il2,1:ilev) < zcthr &
+      .and. (1.-zclf(il1:il2,1:ilev)) < zcthr)
+    where (sfrc(il1:il2,1:ilev,ihpo) < -ysmall)
+      tmpscl(il1:il2,1:ilev)=-xrow(il1:il2,1:ilev,ihpo) &
+                        *(1.-zclf(il1:il2,1:ilev))/sfrc(il1:il2,1:ilev,ihpo)
+    else where (sfrc(il1:il2,1:ilev,ihpo) > ysmall)
+      tmpscl(il1:il2,1:ilev)=xrow(il1:il2,1:ilev,ihpo) &
+                             *zclf(il1:il2,1:ilev)/sfrc(il1:il2,1:ilev,ihpo)
     else where
-      tmpscl(il1:il2,:)=0.
+      tmpscl(il1:il2,1:ilev)=0.
     end where
   end where
-  tmpscl(il1:il2,:)=max(min(tmpscl(il1:il2,:),1.),0.)
-  sfrc(il1:il2,:,ihpo)=tmpscl(il1:il2,:)*sfrc(il1:il2,:,ihpo)
+  tmpscl(il1:il2,1:ilev)=max(min(tmpscl(il1:il2,1:ilev),1.),0.)
+  sfrc(il1:il2,1:ilev,ihpo)=tmpscl(il1:il2,1:ilev)*sfrc(il1:il2,1:ilev,ihpo)
   xarow(il1:il2,1:ilev)=xrow(il1:il2,1:ilev,ihpo)
   xcrow(il1:il2,1:ilev)=xrow(il1:il2,1:ilev,ihpo)
-  where (zclf(il1:il2,:) < zcthr &
-      .and. (1.-zclf(il1:il2,:)) < zcthr)
-    xarow(il1:il2,:)=xarow(il1:il2,:) &
-                        +sfrc(il1:il2,:,ihpo)/(1.-zclf(il1:il2,:))
-    xcrow(il1:il2,:)=xcrow(il1:il2,:) &
-                             -sfrc(il1:il2,:,ihpo)/zclf(il1:il2,:)
+  where (zclf(il1:il2,1:ilev) < zcthr &
+      .and. (1.-zclf(il1:il2,1:ilev)) < zcthr)
+    xarow(il1:il2,1:ilev)=xarow(il1:il2,1:ilev) &
+                        +sfrc(il1:il2,1:ilev,ihpo)/(1.-zclf(il1:il2,1:ilev))
+    xcrow(il1:il2,1:ilev)=xcrow(il1:il2,1:ilev) &
+                             -sfrc(il1:il2,1:ilev,ihpo)/zclf(il1:il2,1:ilev)
   end where
   !
   !     * change in concentration in cloudy and clear portions
   !     * of the grid cell by adjusting concentrations towards background
   !     * values.
   !
-  dxcdt(il1:il2,:)=-(1./max(ytau,ztmst)) &
-                             *(xcrow(il1:il2,:)-agthpo(il1:il2,:))
-  dxadt(il1:il2,:)=-(1./max(ytau,ztmst)) &
-                             *(xarow(il1:il2,:)-agthpo(il1:il2,:))
-  xcrow(il1:il2,:)=xcrow(il1:il2,:)+dxcdt(il1:il2,:)*ztmst
-  xarow(il1:il2,:)=xarow(il1:il2,:)+dxadt(il1:il2,:)*ztmst
+  dxcdt(il1:il2,1:ilev)=-(1./max(ytau,ztmst)) &
+                             *(xcrow(il1:il2,1:ilev)-agthpo(il1:il2,1:ilev))
+  dxadt(il1:il2,1:ilev)=-(1./max(ytau,ztmst)) &
+                             *(xarow(il1:il2,1:ilev)-agthpo(il1:il2,1:ilev))
+  xcrow(il1:il2,1:ilev)=xcrow(il1:il2,1:ilev)+dxcdt(il1:il2,1:ilev)*ztmst
+  xarow(il1:il2,1:ilev)=xarow(il1:il2,1:ilev)+dxadt(il1:il2,1:ilev)*ztmst
   !
   !     * all-sky change.
   !
-  dxdt(il1:il2,:)=zclf(il1:il2,:)*dxcdt(il1:il2,:) &
-                            +(1.-zclf(il1:il2,:))*dxadt(il1:il2,:)
+  dxdt(il1:il2,1:ilev)=zclf(il1:il2,1:ilev)*dxcdt(il1:il2,1:ilev) &
+                            +(1.-zclf(il1:il2,1:ilev))*dxadt(il1:il2,1:ilev)
   xrow(il1:il2,1:ilev,ihpo)=xrow(il1:il2,1:ilev,ihpo) &
-                                            +dxdt(il1:il2,:)*ztmst
+                                            +dxdt(il1:il2,1:ilev)*ztmst
   !
   !     * adjust clear/cloudy concentration difference to account
   !     * for production of h2o2 in cloudy portion of the grid cell.
   !
-  sfrc(il1:il2,:,ihpo)=0.
-  where (zclf(il1:il2,:) < zcthr &
-      .and. (1.-zclf(il1:il2,:)) < zcthr)
-    sfrc(il1:il2,:,ihpo)=zclf(il1:il2,:)*(1.-zclf(il1:il2,:)) &
-                              *(xarow(il1:il2,:)-xcrow(il1:il2,:))
+  sfrc(il1:il2,1:ilev,ihpo)=0.
+  where (zclf(il1:il2,1:ilev) < zcthr &
+      .and. (1.-zclf(il1:il2,1:ilev)) < zcthr)
+    sfrc(il1:il2,1:ilev,ihpo)=zclf(il1:il2,1:ilev)*(1.-zclf(il1:il2,1:ilev)) &
+                              *(xarow(il1:il2,1:ilev)-xcrow(il1:il2,1:ilev))
   end where
   !
   do jt=1,ntrac

@@ -12,44 +12,6 @@ is_defined $model                     || { >&2 echo "$script_name: model (curren
 is_on_path access                     || { >&2 echo "$script_name: access must be your PATH!"; exit 1;}
 is_on_path editfst                    || { >&2 echo "$script_name: editfst must be on your PATH!"; exit 1;}
 
-#~~~~~~~~~~~~~~~~~~~~~~~~
-# Get the GEM output file
-#~~~~~~~~~~~~~~~~~~~~~~~~
-[[ -e GEM_OUTPUT ]] && rm -rf GEM_OUTPUT
-stored_file=${model}tiled_gem
-access GEM_OUTPUT ${stored_file}
-
-#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Find all unique time-stamps within the chunk
-#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-#   Note:
-#       - GEM uses a combination of a date string and a step counter, relative to that string
-output_files=$(find GEM_OUTPUT/ -type f -exec basename "{}" \;)
-
-# split the file names by '_' and get last entry, extracting unique results
-stamps_within_chunk=$(for f in $output_files; do echo $f; done | awk -F_ '{print $NF}' | sort | uniq)
-
-# split the files by '-' and get first entry, stripping out any leading letters, to extract the date string, using tr to delete any
-#   whitespace/newline characters
-gem_date_string=$(for f in $output_files; do echo $f; done | awk -F- '{print $1}' | sed "s/^[a-z]*//" | sort | uniq | tr -d '[:space:]' )
-
-# check that our dates satisfy our assumptions
-num_dates=$( echo $gem_date_string | wc -w )
-if (( num_dates > 1 )); then
-    >&2 echo "$script_name: dates crossing year boundaries currently not supported"
-    exit 1
-elif (( num_dates == 0 )); then
-    >&2 echo "$script_name: failed to find ANY date strings!"
-    exit 1
-fi
-num_stamps=$( echo $stamps_within_chunk | wc -w )
-if (( num_stamps == 0 )); then
-    >&2 echo "$script_name: failed to find any step counters!"
-    exit 1
-else
-    echo "$script_name: Found $num_stamps unique output step counters within $gem_date_string"
-fi
-
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # Build a history file for each unique time-step
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -93,15 +55,9 @@ function rebuild_output_step(){
           file_list=$(find ${input_dir}/ -name "dm${date_string}-*_${output_step}" -or -name "pm${date_string}-*_${output_step}")
           output_dir=${output_dir_base}/model
        else
-          file_list=$(find ${input_dir}/ -name "dp${date_string}-*_${output_step}")
+          file_list=$(find ${input_dir}/ -name "dp${date_string}-*_${output_step}" -or -name "pp${date_string}-*_${output_step}")
           output_dir=${output_dir_base}/pres
        fi
-
-       # make output dir and move into it
-       #   NOTE: editfst seems to struggle with the output file existing in
-       #       another directory
-       mkdir -p $output_dir
-       cd $output_dir
 
        if [[ -z $file_list ]]; then
            >&2 echo "Failed to find any input files for ${date_string}/${output_step} on $vertyp level in $input_dir!"
@@ -131,7 +87,8 @@ EOF
 desire (-1,[">>","^^","^>","!!"])
 EOF
        done
-       cd -
+       mkdir -p $output_dir
+       mv ${dest_file} $output_dir/
     done
 
     if [[ ${no_date_string_file} -gt 1 ]]; then
@@ -140,48 +97,116 @@ EOF
     fi
 }
 
-# launch the rebuild function for all stamps, storing the pid so we can check its exit status explicitly
-[[ -e $(pwd)/GEM_OUTPUT_REBUILT ]] && rm -rf $(pwd)/GEM_OUTPUT_REBUILT
-set +x
-echo "Launching rebuild tasks..."
-echo "  If you wish to monitor them while they proceed, go to $(pwd)"
-echo "  and check the *.log files"
-max_procs=$nprocs_rebuild_agcm_tiles
-process_num=0
-proc_chunk_start=1
-failed_processes=""
-for stamp in $stamps_within_chunk; do
-    process_num=$((process_num + 1))
-    ( rebuild_output_step $gem_date_string $stamp $(pwd)/GEM_OUTPUT $(pwd)/GEM_OUTPUT_REBUILT ) > "proc${process_num}_${gem_date_string}_${stamp}.log" 2>&1 &
-    pids[$process_num]=$! # this defines a map between process number and pid
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# Process each of the tiled output directories separately, to speed up the listing
+# and subsequent processing of the contained output files
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+function rebuild_by_laststep_dirs(){
+    set -x
+    # set args and downstream vars
+    this_last_step_dir=$1
+    input_dir=$2
+    rebuilt_output_dir=$3
+    num_last_step_dirs=$4
 
-    # make doubly sure we have the process limit in place so we don't thrash the file system
-    is_defined $max_procs   || { >&2 echo "$script_name: max_procs must be defined!"; exit 1;}
+    current_out_dir=${input_dir}/${this_last_step_dir}
+    first_output_pe_folder=$(ls -d ${current_out_dir}/*/ | head -n 1)
+    echo "the first output_pe is ${first_output_pe_folder}"
 
-    # avoid launching more tasks than cpus
-    if (( process_num % max_procs == 0 )) || (( process_num == num_stamps )); then
-        echo "Waiting for rebuild tasks $proc_chunk_start - $process_num"
-        echo "  to complete!"
-        for i in $(seq $proc_chunk_start $process_num ); do
-            wait ${pids[$i]} || failed_processes="$failed_processes $i"
-        done
-        proc_chunk_start=$(( process_num + 1 ))
+    #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    # Find all unique time-stamps within the first PE output directory, which is representative
+    # of all files in the last_step* sub-folder
+    #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    #   Note:
+    #       - GEM uses a combination of a date string and a step counter, relative to that string
+    output_files=$(find ${first_output_pe_folder}/ -type f -exec basename "{}" \;)
+    # split the file names by '_' and get last entry, extracting unique results
+    stamps_within_folder=$(for f in $output_files; do echo $f; done | awk -F_ '{print $NF}' | sort | uniq)
+
+    # split the files by '-' and get first entry, stripping out any leading letters, to extract the date string, using tr to delete any
+    #   whitespace/newline characters
+    gem_date_string=$(for f in $output_files; do echo $f; done | awk -F- '{print $1}' | sed "s/^[a-z]*//" | sort | uniq | tr -d '[:space:]' )
+
+    # check that our dates satisfy our assumptions
+    num_dates=$( echo $gem_date_string | wc -w )
+    if (( num_dates > 1 )); then
+        >&2 echo "$script_name: dates crossing year boundaries currently not supported"
+        exit 1
+    elif (( num_dates == 0 )); then
+        >&2 echo "$script_name: failed to find ANY date strings!"
+        exit 1
     fi
-done
-set -x
+    num_stamps=$( echo $stamps_within_folder | wc -w )
+    if (( num_stamps == 0 )); then
+        >&2 echo "$script_name: failed to find any step counters!"
+        exit 1
+    else
+        echo "$script_name: Found $num_stamps unique output step counters within $gem_date_string"
+    fi
 
-if [[ -z $failed_processes ]]; then
-    echo "All rebuild tasks completed successfully!"
-else
-    echo "Failures occurred!"
-    for failed_proc in $failed_processes; do
-        echo "=============== Output from Failed Process ${failed_proc} ========================="
-        cat proc${failed_proc}_${gem_date_string}*.log
-        echo ""
+    # launch the rebuild function for all stamps, storing the pid so we can check its exit status explicitly
+    echo "Launching rebuild tasks..."
+    echo "  If you wish to monitor them while they proceed, go to $(pwd)"
+    echo "  and check the *.log files"
+    max_procs=$(( nprocs_rebuild_agcm_tiles / num_last_step_dirs ))
+    process_num=0
+    proc_chunk_start=1
+    failed_processes=""
+    set +x
+
+    for stamp in $stamps_within_folder; do
+        process_num=$((process_num + 1))
+        ( rebuild_output_step $gem_date_string $stamp ${current_out_dir} ${rebuilt_output_dir} ) > "proc${process_num}_${gem_date_string}_${stamp}.log" 2>&1 &
+        pids[$process_num]=$! # this defines a map between process number and pid
+
+        # make doubly sure we have the process limit in place so we don't thrash the file system
+        is_defined $max_procs   || { >&2 echo "$script_name: max_procs must be defined!"; exit 1;}
+
+        # avoid launching more tasks than cpus
+        if (( process_num % max_procs == 0 )) || (( process_num == num_stamps )); then
+            echo "Waiting for rebuild tasks $proc_chunk_start - $process_num"
+            echo "  to complete!"
+            for i in $(seq $proc_chunk_start $process_num ); do
+                wait ${pids[$i]} || failed_processes="$failed_processes $i"
+            done
+            proc_chunk_start=$(( process_num + 1 ))
+        fi
     done
-    exit 1
-fi
-set -x
+    set -x
+
+    if [[ -z $failed_processes ]]; then
+        echo "All rebuild tasks completed successfully!"
+    else
+        echo "Failures occurred!"
+        for failed_proc in $failed_processes; do
+            echo "=============== Output from Failed Process ${failed_proc} ========================="
+            cat proc${failed_proc}_${gem_date_string}*.log
+            echo ""
+        done
+        exit 1
+    fi
+    set -x
+}
+
+#~~~~~~~~~~~~~~~~~~~~~~~~
+# Get the GEM output file
+#~~~~~~~~~~~~~~~~~~~~~~~~
+[[ -e GEM_OUTPUT ]] && rm -rf GEM_OUTPUT
+stored_file=${model}tiled_gem
+access GEM_OUTPUT ${stored_file}
+
+[[ -e $(pwd)/GEM_OUTPUT_REBUILT ]] && rm -rf $(pwd)/GEM_OUTPUT_REBUILT
+mkdir -p GEM_OUTPUT_REBUILT
+
+# Get a listing of the output last_step directories, and process them concurrently
+last_step_dirs=$(find GEM_OUTPUT/ -maxdepth 1 -mindepth 1 -type d -exec basename "{}" \;)
+laststep_dir_nums=$( echo $last_step_dirs | wc -w )
+subdir_num=0
+for dirs in $last_step_dirs; do
+    subdir_num=$((subdir_num + 1))
+    ( rebuild_by_laststep_dirs $dirs GEM_OUTPUT $(pwd)/GEM_OUTPUT_REBUILT $laststep_dir_nums ) > "output_dir${subdir_num}.log" 2>&1 &
+done
+wait
 
 #~~~~~~~~~~~~~~~~~~~~~~~
 # Save the rebuilt data

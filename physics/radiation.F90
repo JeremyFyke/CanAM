@@ -1065,18 +1065,20 @@
              pa%fsscrol_r(il,nrf) = max(csdf, zero)
           end do  ! il
 
+          if (phys_diag%rad_flux_profs) then
+            pa%fsaurol_r(il1:il2,1:ilev+2,nrf) = fsaurox(il1:il2,1:ilev+2)
+            pa%fsadrol_r(il1:il2,1:ilev+2,nrf) = fsadrox(il1:il2,1:ilev+2)
+            pa%flaurol_r(il1:il2,1:ilev+2,nrf) = flaurox(il1:il2,1:ilev+2)
+            pa%fladrol_r(il1:il2,1:ilev+2,nrf) = fladrox(il1:il2,1:ilev+2)
+            pa%fscurol_r(il1:il2,1:ilev+2,nrf) = fscurox(il1:il2,1:ilev+2)
+            pa%fscdrol_r(il1:il2,1:ilev+2,nrf) = fscdrox(il1:il2,1:ilev+2)
+            pa%flcurol_r(il1:il2,1:ilev+2,nrf) = flcurox(il1:il2,1:ilev+2)
+            pa%flcdrol_r(il1:il2,1:ilev+2,nrf) = flcdrox(il1:il2,1:ilev+2)
+          end if
           pa%hrsrow_r (il1:il2,1:ilev,nrf) = hrsrox (il1:il2,1:ilev)
           pa%hrlrow_r (il1:il2,1:ilev,nrf) = hrlrox (il1:il2,1:ilev)
           pa%hrscrow_r(il1:il2,1:ilev,nrf) = hrscrox(il1:il2,1:ilev)
           pa%hrlcrow_r(il1:il2,1:ilev,nrf) = hrlcrox(il1:il2,1:ilev)
-          pa%fsaurol_r(il1:il2,1:ilev+2,nrf) = fsaurox(il1:il2,1:ilev+2)
-          pa%fsadrol_r(il1:il2,1:ilev+2,nrf) = fsadrox(il1:il2,1:ilev+2)
-          pa%flaurol_r(il1:il2,1:ilev+2,nrf) = flaurox(il1:il2,1:ilev+2)
-          pa%fladrol_r(il1:il2,1:ilev+2,nrf) = fladrox(il1:il2,1:ilev+2)
-          pa%fscurol_r(il1:il2,1:ilev+2,nrf) = fscurox(il1:il2,1:ilev+2)
-          pa%fscdrol_r(il1:il2,1:ilev+2,nrf) = fscdrox(il1:il2,1:ilev+2)
-          pa%flcurol_r(il1:il2,1:ilev+2,nrf) = flcurox(il1:il2,1:ilev+2)
-          pa%flcdrol_r(il1:il2,1:ilev+2,nrf) = flcdrox(il1:il2,1:ilev+2)
           pa%fsgrol_r (il1:il2,nrf)   = pa_fsgrol_r (il1:il2)
           pa%fdlrol_r (il1:il2,nrf)   = pa_fdlrol_r (il1:il2)
           pa%flgrol_r (il1:il2,nrf)   = pa_flgrol_r (il1:il2)
@@ -1324,16 +1326,14 @@
     end do
   end do ! loop 350
 
-  if (phys_diag%tprhsc .or. phys_diag%radforce) then
-     do jk = 1,ilev
-        do il = il1,il2
-           pa%ttpsrow(il,jk) = pa%ttpsrow(il,jk) + pa%hrsrow(il,jk) * saverad
-           pa%ttplrow(il,jk) = pa%ttplrow(il,jk) + pa%hrlrow(il,jk) * saverad
-           pa%ttscrow(il,jk) = pa%ttscrow(il,jk) + pa%hrscrow(il,jk) * saverad
-           pa%ttlcrow(il,jk) = pa%ttlcrow(il,jk) + pa%hrlcrow(il,jk) * saverad
-        end do
-     end do ! loop 350
-  end if
+  do jk = 1,ilev
+     do il = il1,il2
+        pa%ttpsrow(il,jk) = pa%ttpsrow(il,jk) + pa%hrsrow(il,jk) * saverad
+        pa%ttplrow(il,jk) = pa%ttplrow(il,jk) + pa%hrlrow(il,jk) * saverad
+        pa%ttscrow(il,jk) = pa%ttscrow(il,jk) + pa%hrscrow(il,jk) * saverad
+        pa%ttlcrow(il,jk) = pa%ttlcrow(il,jk) + pa%hrlcrow(il,jk) * saverad
+     end do
+  end do ! loop 350
 
   if (phys_diag%radforce) then
 !
@@ -1359,6 +1359,7 @@
         pa%rdtrol_r(:,:,:)=0.0
      end if
 
+     if (phys_diag%rad_flux_profs) then
      do nrf = 1, nrfp
 ! accumulate radiative flux profiles from secondary radiation calls
         do jk = 1, ilev+2
@@ -1381,17 +1382,19 @@
                               + pa%flcdrol_r(il,jk,nrf)*saverad
            end do ! il
         end do ! jk
-
+       end do ! nrf
+      end if ! rad_flux_profs
         !--- accumulate delta t from secondary radiation calls
+      do nrf = 1, nrfp
         do jk = 1,ilev
            do il = il1,il2
             !--- temperature anomaly
                pa%rdtrow_r(il,jk,nrf) = pa%rdtrow_r(il,jk,nrf) + &
                             pa%rdtrol_r(il,jk,nrf) * saverad
-           end do
-        end do
-     end do
-  end if
+           end do ! il
+        end do ! jk
+     end do ! nrf
+  end if ! radforce
   !
   if (phys_diag%xtrals .and. (phys_options%use_mcica .or. phys_diag%switch_cosp_diag)) then
      do il = il1, il2

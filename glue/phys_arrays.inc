@@ -441,8 +441,8 @@ IF_BLOCK(diag_options%extra_diag_1h)
     MKARR1DN(upbl1irol,      upbl1ipal,            ILG                   , 1I02, Instantaneous magnitude of westerly wind compnent at heights above ground  [m/s]       ,  p, 0, 0, )
     MKARR1DN(vpbl1irol,      vpbl1ipal,            ILG                   , 1I03, Instantaneous magnitude of northerly wind compnent at heights above ground  [m/s]      ,  p, 0, 0, )
   IF_BLOCK_END
-  MKARR1DN(su1hrol,          su1hpal,              ILG                   , 1H04, Instantaneous magnitude of anemometer-level {10m} zonal wind [m/sec]                   ,  p, 0, 0, )
-  MKARR1DN(sv1hrol,          sv1hpal,              ILG                   , 1H05, Instantaneous magnitude of anemometer-level {10m} meridional wind [m/sec]              ,  p, 0, 0, )  
+  MKARR1DN(su1hrol,          su1hpal,              ILG                   , 1I04, Instantaneous magnitude of anemometer-level {10m} zonal wind [m/sec]                   ,  p, 0, 0, )
+  MKARR1DN(sv1hrol,          sv1hpal,              ILG                   , 1I05, Instantaneous magnitude of anemometer-level {10m} meridional wind [m/sec]              ,  p, 0, 0, )  
 IF_BLOCK_END
 
   !
@@ -1205,7 +1205,7 @@ IF_BLOCK(diag_options%rad_flux_profs)
   MKARR2DN(flcurol,          flcupal,              ILG,ILEVP2            , LCUL, Instantaneous upward clear-sky longwave flux profile [W/m2]                            ,  p, 0, 0, )
   MKARR2DN(flcdrol,          flcdpal,              ILG,ILEVP2            , LCDL, Instantaneous downward clear-sky longwave flux profile [W/m2]                          ,  p, 0, 0, )
 IF_BLOCK_END
-IF_BLOCK(diag_options%radforce)
+IF_BLOCK(diag_options%radforce .and. diag_options%rad_flux_profs)
   MKARR3DN(fsaurow_r,        fsaupak_r,            ILG,ILEVP2,NRFP       , SAUx, Average upward all-sky shortwave flux profile over save interval [W/m2]                ,  p, 0, 0, )
   MKARR3DN(fsadrow_r,        fsadpak_r,            ILG,ILEVP2,NRFP       , SADx, Average downward all-sky shortwave flux profile over save interval [W/m2]              ,  p, 0, 0, )
   MKARR3DN(flaurow_r,        flaupak_r,            ILG,ILEVP2,NRFP       , LAUx, Average upward all-sky longwave flux profile over save interval [W/m2]                 ,  p, 0, 0, )
@@ -1222,6 +1222,8 @@ IF_BLOCK(diag_options%radforce)
   MKARR3DN(fscdrol_r,        fscdpal_r,            ILG,ILEVP2,NRFP       , RF6x, Instantaneous downward clear-sky shortwave flux profile [W/m2]                         ,  p, 0, 0, )
   MKARR3DN(flcurol_r,        flcupal_r,            ILG,ILEVP2,NRFP       , RF7x, Instantaneous upward clear-sky longwave flux profile [W/m2]                            ,  p, 0, 0, )
   MKARR3DN(flcdrol_r,        flcdpal_r,            ILG,ILEVP2,NRFP       , RF8x, Instantaneous downward clear-sky longwave flux profile [W/m2]                          ,  p, 0, 0, )
+IF_BLOCK_END
+IF_BLOCK(diag_options%radforce)
   MKARR3DN(rdtrow_r,         rdtpak_r,             ILG,KLEV,NRFP         ,  DTx, Adjustment of stratospheric temperature for radiative forcing calculations at current  ,  p, 0, 0, )
   MKARR3DN(rdtrol_r,         rdtpal_r,             ILG,KLEV,NRFP         , DTLx, Adjustment of stratospheric temperature for radiative forcing calculations at next ti  ,  p, 0, 0, )
   MKARR3DN(rdtrom_r,         rdtpam_r,             ILG,KLEV,NRFP         , DTMx, Adjustment of stratospheric temperature for radiative forcing calculations at previou  ,  p, 0, 0, )

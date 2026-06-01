@@ -56,7 +56,7 @@
    end if
    call tracer_add(idx, ihpo, ' HPO', 'Hydrogen Peroxide         ', 0,  1,  0,  0,  0,  1, 0 , -1.000, 0.0     , 1.0)
    call tracer_add(idx, ih2o, ' H2O', 'Water Vapour              ', 0, -1,  0,  0,  0,  0, 0 , 18.015, 0.0     , 1.0)
-   if (phys_options%specified_co2) then
+   if (phys_options%specified_co2 .and. phys_options%use_gem) then
    call tracer_add(idx, ico2, ' CO2', 'Carbon Dioxide            ', 0,  0,  0,  0,  0,  0, 0 , 44.011, 0.0     , 1.0)
    else
    call tracer_add(idx, ico2, ' CO2', 'Carbon Dioxide            ', 1,  1,  2,  0,  0,  0, 0 , 44.011, 0.0     , 1.0)

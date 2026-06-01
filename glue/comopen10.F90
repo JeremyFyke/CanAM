@@ -407,7 +407,7 @@
       open(nuem, file='EMCO2S', form='UNFORMATTED')
    end if
 
-   if (.not. phys_options%prognostic_ch4) then
+   if (phys_options%prognostic_ch4) then
 !
 !     * open the file containing surface methane emissions data
 !

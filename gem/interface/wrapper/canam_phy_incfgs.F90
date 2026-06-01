@@ -15,6 +15,7 @@
     use phy_restart_mod,   only: phy_restart_fields, num_phy_restart_fields
     use classicParams,     only: ctem_options => c_switch
     use tracers_info_mod,  only: modl_tracers, indxna
+    use phy_options,       only: cplocn_l
 
     implicit none
     type(inputio_t), intent(inout) :: inputobj
@@ -173,6 +174,8 @@
       do nn = 1, irst
          nr = nn + isrf
          sname = phy_restart_fields(nr)
+         if ((.not. cplocn_l) .and. (trim(sname) == 'SIC' .or. trim(sname) == 'SICN')) &
+            cycle
          ier = min(inputio_add(inputobj%cfg, 'in='//sname//'; ' // trim(incfg_S)), ier)
       end do
       

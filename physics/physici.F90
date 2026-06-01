@@ -579,9 +579,9 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   use agcm_types_mod,   only: phys_diag
   use tracers_info_mod, only: iiwc, ilwc, ih2o, ico2, ibcy, itta, ittb, itn5, &
                               itnx, offset_co2_mmr_lowlevp, itraflx
+  use radcons_mod,     only : rmco2
   use tileinfo_mod,     only: iosic, iowat, iulak, irlic
   use duparm,           only: nbins
-  use radcons_mod,      only: rmco2
 
   use condensation_mod, only : condensation
   use convection_mod,   only : convection
@@ -1072,12 +1072,12 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
 !
 ! =============================================================================
 !
-  if (phys_options%specified_co2) then
-     xrow(1:ilg,1:ilev,ico2) = rmco2
-  end if
-!
 ! =============================================================================
 !
+  if (phys_options%specified_co2) then
+     xrow(il1:il2,1:ilev,ico2) = rmco2
+  end if
+  !
   call radiation(phys_arrays, xrow, unotnd, rhc, pressg, shtj, shj, shxkj, dshj, dz,  &
                  tfrow, hrow, qlwc, qiwc, qcwvar, rmixrol, smixrol, rrefrol, srefrol, &
                  zclf, zcdn, sclfrow_pre, scdnrow_pre, slwcrow_pre, bcyload, dlonrow, &
@@ -1155,9 +1155,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   !====================================================================
   !     * re-define carbon tracer mmr under certain options.
   !
-  if (phys_options%specified_co2) then
-     xrow(1:ilg,1:ilev,ico2) = rmco2
-  end if
   if (phys_options%specified_anncycle_co2_lowlev) then
      xrow(il1:il2,ilev,ico2) = xrow(il1:il2,ilev,ico2) + offset_co2_mmr_lowlevp
   end if

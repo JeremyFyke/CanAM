@@ -33,7 +33,7 @@
   use cosp_defs,        only : iscosp, lev_cosp_max, temp_cosp_max
   use phys_cosp_itf,    only : llidar, lradar, llidartemp
   use tracers_info_mod, only : ico2, iso4, ibco, ibcy, &
-                               ioco, iocy, issa, issc, idua, iduc
+                               ioco, iocy, issa, issc, idua, iduc, ich4
   use tileinfo_mod,     only : iowat, iosic
   use em_scenarios_defs, only: ivtau
   use strat_aerosol_mod, only: strat_aerosol_optics
@@ -478,8 +478,6 @@
     !     * has been tested and the need for advected co2 etc arises, some
     !     * or all of these arrays need to be converted to tracers.
     !
-    co2rox (1:ilg,1:ilev) = rmco2
-    ch4rox (1:ilg,1:ilev) = rmch4
     n2orox (1:ilg,1:ilev) = rmn2o
     f11rox (1:ilg,1:ilev) = rmf11
     f12rox (1:ilg,1:ilev) = rmf12
@@ -493,7 +491,10 @@
     else
        co2rox(il1:il2,1:ilev) = xrow(il1:il2,1:ilev,ico2)
     end if
-    !
+    
+   ! Prescribed CH4 conc set to "rmch4" in xtchem.F90 dirve if prognostic methane is not enabled
+    ch4rox(il1:il2,1:ilev) = xrow(il1:il2,1:ilev,ich4)
+
     iactive_rt = 1
     rad_scheme_s = phys_options%scheme_rad
     nstrm_s = phys_options%rad_flux_nstrm

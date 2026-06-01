@@ -8,6 +8,7 @@
   integer :: nml_iu
   integer :: imonth
   integer :: numDays = 0
+  logical :: nc_deflate_L = .false.
   real :: model_resol = 1.0  ! In degrees
   character(len=256) :: Path_workdir_S = "$$$$"
   character(len=10)  :: expDate_S = "1850010101", runStart_S = "1850010101", runDate_S = "1850010101"
@@ -21,7 +22,8 @@
                         runStart_S,     &
                         expDate_S,      &
                         numDays,        &
-                        model_resol
+                        model_resol,    &
+                        nc_deflate_L
 
   nml_iu = 15
   open(nml_iu, file="regridding_settings.nml", action="READ")
@@ -40,7 +42,7 @@
   ni_g = nint(360.0 / model_resol)
   nj_g = nint(180.0 / model_resol)
   call esmf_regrid_canamg(Path_workdir_S, runDate_S, runStart_S, expDate_S, imonth,  &
-                          numDays, outfile_type, level_type)
+                          numDays, outfile_type, level_type, nc_deflate_L)
 
   call MPI_finalize(err)
 

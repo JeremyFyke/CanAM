@@ -1,6 +1,6 @@
  module nc_helpher
   use netcdf
-  use, intrinsic :: iso_fortran_env, only: stdout => output_unit
+  use, intrinsic :: iso_fortran_env, only: stdout => output_unit, real64
 
   integer, dimension(:), allocatable :: file_id
   integer, dimension(:), allocatable :: var_id
@@ -8,10 +8,12 @@
   real, dimension(:, :), allocatable, target :: time_array
 
   integer :: lon_var_id, lat_var_id, time_var_id, lon_bnds_id, lat_bnds_id
-  integer :: plev_var_id, slev_var_id, tlev_var_id, mlev_var_id, alev_var_id
+  integer :: plev_var_id, vlev_var_id, tlev_var_id, glev_var_id, alev_var_id, &
+             slev_var_id, mlev_var_id, hyb_a_id, hyb_b_id, lev_bnds_id
   character(len=19)   :: ncf_start_time
   character(len=1024) :: ncf_outdir
   logical :: is_pressure_L
+  logical :: switch_nc_deflate
   integer, parameter :: nbnds2 = 2
   integer, parameter :: nbnds4 = 4
   logical :: grid_def_2d = .false.
@@ -34,13 +36,14 @@
    return
   end subroutine nc_check
 
-  subroutine ncf_alloc(num_allvars, rank, outdir, start_time, nsteps, pres_levels_L)
+  subroutine ncf_alloc(num_allvars, rank, outdir, start_time, nsteps, pres_levels_L, nc_deflate_L)
    implicit none
 
    integer, intent(in) :: num_allvars
    integer, intent(in) :: rank
    integer, intent(in) :: nsteps
    logical, intent(in) :: pres_levels_L
+   logical, intent(in) :: nc_deflate_L
    character(len=10),   intent(in) :: start_time  ! in YYYYMMDDHH
    character(len=1024), intent(in) :: outdir
 
@@ -64,24 +67,30 @@
    call system("mkdir -p " // trim(ncf_outdir))
    !!
    is_pressure_L = pres_levels_L
+   switch_nc_deflate = nc_deflate_L
 
    return
   end subroutine ncf_alloc
 
   ! Create the netCDF file and define dimensions
-  subroutine ncf_def(flabel, ni, nj, nlev, vert_typ, fidx)
+  subroutine ncf_def(flabel, ni, nj, nlev, vert_typ, veg_type_len, fidx)
    implicit none
 
    integer, intent(in) :: ni, nj, nlev
+   integer, intent(in) :: veg_type_len
    integer, intent(in) :: fidx
    character(len=1), intent(in) :: vert_typ
    character(len=4), intent(in) :: flabel
 
    character(len=1024) :: filename
    integer :: fid, vid, lev_var_id
-   integer :: xdim_id, ydim_id, zdim_id, tdim_id, nbdim_id
+   integer :: xdim_id, ydim_id, zdim_id, tdim_id, vdim_id, nbdim_id, zbdim_id, hyb_coeff_id
    integer, dimension(3) :: arr3d_dims
    integer, dimension(4) :: arr4d_dims
+   character(len=40) :: lng_name
+   character(len=50) :: std_name
+   character(len=3)  :: unit_str
+   character(len=7)  :: lev_dim_name
    logical :: file_exist
 
    filename = trim(ncf_outdir) // "/" // trim(flabel) // ".nc"
@@ -98,15 +107,6 @@
       call nc_check(nf90_def_dim(fid, "lon", ni, xdim_id))
       call nc_check(nf90_def_dim(fid, "lat", nj, ydim_id))
       call nc_check(nf90_def_dim(fid, "time", nf90_unlimited, tdim_id))
-
-      if (nlev > 1) then
-         call nc_check(nf90_def_dim(fid, "level", nlev, zdim_id))
-         arr4d_dims = [xdim_id, ydim_id, zdim_id, tdim_id]
-         call nc_check(nf90_def_var(fid, flabel, NF90_FLOAT, arr4d_dims, vid))
-      else
-         arr3d_dims = [xdim_id, ydim_id, tdim_id]
-         call nc_check(nf90_def_var(fid, flabel, NF90_FLOAT, arr3d_dims, vid))
-      end if
 
       ! Define the horizontal coordinate variables
       if (grid_def_2d) then
@@ -135,35 +135,117 @@
       call nc_check(nf90_put_att(fid, lon_var_id, 'bounds', 'lon_bnds'))
       call nc_check(nf90_put_att(fid, lat_var_id, 'bounds', 'lat_bnds'))
 
-      ! Set pressure level attributes (if applicable)
+      ! Define various model/pressure level dimensions and their respective attributes (if applicable)
       if (nlev > 1) then
-         call nc_check(nf90_def_var(fid, "level", NF90_FLOAT, zdim_id, lev_var_id))
+         std_name = " "
+         select case(vert_typ)
+           case('P')
+             unit_str = "hPa"
+             lng_name = "Pressure Levels"
+             lev_dim_name = "plev"
+           case('S')
+             unit_str = "m"
+             lng_name = "Soil Depths"
+             lev_dim_name = "sdepth"
+           case('V')
+             unit_str = ""
+             lng_name = "Vegetation or Land Cover Type"
+             lev_dim_name = "vegtype"
+           case('T', 'M', 'G')
+             unit_str = "1"
+             ! Temporarily set a lie as in amor.py, until the CMOR CV is official updated
+             ! for the Log pressure coordinate system
+             std_name = "atmosphere_hybrid_sigma_pressure_coordinate"
+             lng_name = "hybrid sigma pressure coordinate"
+             lev_dim_name = "alevel"
+             ! std_name = "atmosphere_hybrid_sigma_ln_pressure_coordinate"
+             ! lng_name = "hybrid sigma log pressure coordinate"
+             ! lev_dim_name = "alevel"
+!           case('M')
+!             unit_str = "unitless"
+!             lng_name = "Momentum Model Hybrid Levels"
+!             lev_dim_name = "alevel"
+!           case('G')
+!             unit_str = "unitless"
+!             lng_name = "Mom+Therm Model Hybrid Levels"
+!             lev_dim_name = "alevel"
+           case default
+             unit_str = "1"
+             lng_name = "Model multi-levels"
+             lev_dim_name = "level"
+         end select
+         call nc_check(nf90_def_dim(fid, trim(lev_dim_name), nlev, zdim_id))
+         if (vert_typ == 'V') then
+            call nc_check(nf90_def_dim(fid, "vegtype_len", veg_type_len, vdim_id))
+            call nc_check(nf90_def_var(fid, trim(lev_dim_name), NF90_CHAR, [vdim_id, zdim_id], lev_var_id))
+         else
+            call nc_check(nf90_def_var(fid, trim(lev_dim_name), NF90_FLOAT, zdim_id, lev_var_id))
+         end if
+         call nc_check(nf90_put_att(fid, lev_var_id, "units", trim(unit_str)))
+         call nc_check(nf90_put_att(fid, lev_var_id, "long_name", trim(lng_name)))
+         !if (std_name(1:1) /= " ") then
+         if (vert_typ == "T" .or. vert_typ == "M") then !# Field on either therm. or mom. levels
+            call nc_check(nf90_put_att(fid, lev_var_id, "standard_name", trim(std_name)))
+             ! As above, temporarily set a lie as in amor.py, until the CMOR CV is official updated
+             ! for the Log pressure coordinate system
+            call nc_check(nf90_put_att(fid, lev_var_id, "CMIP7_coordinate", "alternate_hybrid_sigma"))
+            call nc_check(nf90_put_att(fid, lev_var_id, "formula", "p = ap + b*ps"))
+            !call nc_check(nf90_put_att(fid, lev_var_id, "CMIP7_coordinate", "hybrid_sigma_ln_pressure"))
+            !call nc_check(nf90_put_att(fid, lev_var_id, "formula", "p = ap + b*ln(ps)"))
+            call nc_check(nf90_put_att(fid, lev_var_id, "formula_terms", "ap: ap b: b ps: ps"))
+!            call nc_check(nf90_def_dim(fid, "hyb_coeffs", nlev, hyb_coeff_id))
+            call nc_check(nf90_def_var(fid, "ap", NF90_DOUBLE, zdim_id, hyb_a_id))
+            call nc_check(nf90_def_var(fid, "b",  NF90_DOUBLE, zdim_id, hyb_b_id))
+!            call nc_check(nf90_put_att(fid, hyb_a_id, "long_name", "hybrid_ap_coefficient"))
+!            call nc_check(nf90_put_att(fid, hyb_b_id, "long_name", "hybrid_b_coefficient"))
+
+             ! Link the hybrid coefficient variables to the alevel variable ---
+!            call nc_check(nf90_put_att(fid, lev_var_id, "z_factors_ap", "ap"))
+!            call nc_check(nf90_put_att(fid, lev_var_id, "z_factors_b", "b"))
+
+            call nc_check(nf90_def_dim(fid, "alevelp1", nlev+1, zbdim_id))
+            call nc_check(nf90_def_var(fid, "alevel_bnd", NF90_FLOAT, zbdim_id, lev_bnds_id))
+             ! Link the level bounds variable to the alevel variable ---
+            call nc_check(nf90_put_att(fid, lev_var_id, "bounds", "alevel_bnd"))
+         end if
+
+         arr4d_dims = [xdim_id, ydim_id, zdim_id, tdim_id]
+         call nc_check(nf90_def_var(fid, flabel, NF90_FLOAT, arr4d_dims, vid))
+
          select case(vert_typ)
            case('P')
              plev_var_id = lev_var_id
-             call nc_check(nf90_put_att(fid, lev_var_id, "units", "hPa"))
-             call nc_check(nf90_put_att(fid, lev_var_id, "long_name", "Pressure Levels"))
            case('S')
              slev_var_id = lev_var_id
-             call nc_check(nf90_put_att(fid, lev_var_id, "units", "m"))
-             call nc_check(nf90_put_att(fid, lev_var_id, "long_name", "Soil Depths"))
+           case('V')
+             vlev_var_id = lev_var_id
            case('T')
              tlev_var_id = lev_var_id
-             call nc_check(nf90_put_att(fid, lev_var_id, "units", "unitless"))
-             call nc_check(nf90_put_att(fid, lev_var_id, "long_name", "Thermodynamic Model Hybrid Levels"))
            case('M')
              mlev_var_id = lev_var_id
-             call nc_check(nf90_put_att(fid, lev_var_id, "units", "unitless"))
-             call nc_check(nf90_put_att(fid, lev_var_id, "long_name", "Momentum Model Hybrid Levels"))
+           case('G')
+             glev_var_id = lev_var_id
            case default
              alev_var_id = lev_var_id
-             !call nc_check(nf90_put_att(fid, lev_var_id, "units", "unitless"))
-             !call nc_check(nf90_put_att(fid, lev_var_id, "long_name", "Model Levels"))
          end select
 
+      else
+
+         arr3d_dims = [xdim_id, ydim_id, tdim_id]
+         call nc_check(nf90_def_var(fid, flabel, NF90_FLOAT, arr3d_dims, vid))
       end if
 
       var_id(fidx) = vid
+
+      if (switch_nc_deflate) then
+         ! Enable compression (Deflate)
+         ! shuffle: 1 to enable byte shuffling (improves compression), 0 to disable
+         ! deflate: 1 to enable compression, 0 to disable
+         ! deflate_level: 1 (fastest) to 9 (best compression)
+         call nc_check(nf90_def_var_deflate(fid, vid, shuffle = 1, deflate = 1, deflate_level = 2))
+         ! Or,  set Zstandard compression settings (Level 3 is default)
+         !call nc_check(nf90_def_var_zstandard(fid, vid, zstandard_level = 3))
+      end if
 
       call nc_check(nf90_enddef(fid))
    end if
@@ -204,7 +286,9 @@
 !  end subroutine ncf_open
 
   ! Close the netCDF file
-  subroutine ncf_close(fidx, ni, nj, num_levs, lon, lat, lon_bnds, lat_bnds, vert_levs, vert_typ)
+  subroutine ncf_close(fidx, ni, nj, num_levs, lon, lat, lon_bnds, lat_bnds, &
+                       vert_typ, vert_levs, lev_bnds, hyb_ap_arr, hyb_b_arr, &
+                       veg_type_len, pfts)
    implicit none
 
    integer, intent(in) :: ni, nj
@@ -213,7 +297,12 @@
    real, dimension(ni, nj), intent(in) :: lat, lon
    real, dimension(ni+1, nj+1), intent(in) :: lat_bnds, lon_bnds
    real, dimension(:), pointer :: vert_levs
+   real, dimension(:), pointer :: lev_bnds
+   real(real64), dimension(:), pointer :: hyb_ap_arr
+   real(real64), dimension(:), pointer :: hyb_b_arr
    character(len=1), intent(in) :: vert_typ
+   integer, intent(in) :: veg_type_len
+   character(len=veg_type_len), dimension(num_levs), optional :: pfts
 
    integer :: fid, wct, lev_var_id
    real, dimension(ni) :: lon1d
@@ -222,6 +311,7 @@
    real, dimension(nj, nbnds2) :: lat_bnds1d
    real, dimension(ni, nj, nbnds4) :: lon_bnds2d
    real, dimension(ni, nj, nbnds4) :: lat_bnds2d
+   real, dimension(num_levs + 1) :: stagg_lev_bnds
    real, pointer, dimension(:) :: times
 
    fid = file_id(fidx)
@@ -260,20 +350,41 @@
    times(1:wct) => time_array(fidx, 1:wct)
    call nc_check(nf90_put_var(fid, time_var_id, times))
 
-   if (associated(vert_levs)) then
+   if (associated(vert_levs) .or. present(pfts)) then
       select case(vert_typ)
         case('P')
           lev_var_id = plev_var_id
         case('S')
           lev_var_id = slev_var_id
+        case('V')
+          lev_var_id = vlev_var_id
         case('T')
           lev_var_id = tlev_var_id
         case('M')
           lev_var_id = mlev_var_id
+        case('G')
+          lev_var_id = glev_var_id
         case default
           lev_var_id = alev_var_id
       end select
-      call nc_check(nf90_put_var(fid, lev_var_id, vert_levs))
+      if (present(pfts)) then
+         call nc_check(nf90_put_var(fid, lev_var_id, pfts))
+      else
+         call nc_check(nf90_put_var(fid, lev_var_id, vert_levs))
+      end if
+
+      if (vert_typ == "T" .or. vert_typ == "M") then !# Field on either therm. or mom. levels
+        call nc_check(nf90_put_var(fid, hyb_a_id, hyb_ap_arr))
+        call nc_check(nf90_put_var(fid, hyb_b_id, hyb_b_arr))
+        if (vert_typ == "T") then
+           stagg_lev_bnds(1:num_levs) = lev_bnds(1:num_levs)
+           stagg_lev_bnds(num_levs + 1) = 1.0
+        else ! vert_typ == "M"
+           stagg_lev_bnds(2:num_levs+1) = lev_bnds(1:num_levs)
+           stagg_lev_bnds(1) = vert_levs(1) - (lev_bnds(1) - vert_levs(1))
+        end if
+        call nc_check(nf90_put_var(fid, lev_bnds_id, stagg_lev_bnds))
+      end if
    end if
 
    call nc_check(nf90_close(fid))

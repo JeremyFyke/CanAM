@@ -1805,12 +1805,11 @@ program canam
     
     !   * Read CLASSIC restart file.
         call restart_classic(+1, luts, lev, ibuf, iymd, khem)
-    
+
     !   * Read CLASSIC land cover file.
-        call init_pfts(nuluc,newfpat,prefpat,iyear, &
-                       lndcvrmod,lndcvr_offset,     &
-                       lon1,nlat,ijpak)
-    
+        call init_pfts(nuluc, newfracpat, prefracpat, iyear, &
+                       lndcvrmod, lndcvr_offset, lon1, nlat, ijpak)
+
     !   * Read CLASSIC population density, nitrogen fertilizer and deposition files. 
     !   * Use the same year information as for the land cover.
         call classic_init(nupopd,'POPD',popdpak,iyear,lon1,nlat,ijpak)

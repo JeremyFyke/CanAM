@@ -16,6 +16,7 @@ module agcm_types_mod
 
    real    :: co2_mult
    integer :: pam_step_factor !< Factor of model time-step at which PAM is run
+   integer :: pam_levels <! number of levels for PAM domain
    integer :: ilaun
    integer :: relax_lake
    integer :: rad_flux_nstrm  !< RT flux approximation type; => 0 (Default) Legacy method; => 2 for 2-stream approximation; => 4 for 4-stream approximation.
@@ -380,6 +381,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
 
   real    :: co2_mult = 1.0
   integer :: pam_step_factor = 1
+  integer :: pam_levels = 22
   integer :: ilaun = 0
   integer :: relax_lake = 0
   integer :: rad_flux_nstrm = 4 ! 4-stream flux approximation for radiative scheme. Other options are '0' and '2'
@@ -450,8 +452,8 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
     gas_chem, lightning, ctem_fire, cffeps_plume, scheme_nogwd, scheme_rad, rad_flux_nstrm, &
     envelop, relax_lake, cslm_mod, use_gem, scheme_min_background_vrtdf, aeromxdata_resoln, &
     scheme_deep_conv, scheme_shallow_conv, switch_rt_column_sample, fine_dust_sed, switch_2nd_indir, &
-    pam_step_factor, switch_gwd_sponge, phys_init_mode, reduced_lake_levels, enable_radon_lead, &
-    prognostic_ch4
+    pam_step_factor, pam_levels, switch_gwd_sponge, phys_init_mode, reduced_lake_levels, &
+    enable_radon_lead, prognostic_ch4
 
   rewind(nml_unit)
   read(nml_unit, nml=phys_options)
@@ -481,6 +483,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   self%pam = pam
   self%pam_knitrate = pam_knitrate
   self%pam_step_factor = pam_step_factor
+  self%pam_levels = pam_levels
   self%agcm_classic = agcm_classic
   self%cpl_gtio_l = cpl_gtio_l
   self%cfc11_effective = cfc11_effective

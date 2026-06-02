@@ -1,5 +1,5 @@
 !> \file
-!> \brief Determines which levels to put wildfire, aircraft, stack, etc emissions in. 
+!> \brief Handles the injection of aerosol emissions from anthropogenic + biomass burning sources.
 !!
 !! @author Routine author name(s)
 !
@@ -29,7 +29,7 @@ subroutine xttemi2(pa, xemis, pltop, pressg, throw, zf, zfs,      &
   real, intent(in), dimension(ilg,ilev)   :: zf    !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev+1) :: zfs   !< Variable description\f$[units]\f$
   real, intent(in), dimension(levair) :: zair      !< Reference heights for aircraft emissions \f$[m]\f$
-  real, intent(in), dimension(levair) :: zwf       !< Reference heights for wildfire emissions \f$[m]\f$
+  real, intent(in), dimension(levwf)  :: zwf       !< Reference heights for wildfire emissions \f$[m]\f$
   !
   real, intent(out), dimension(ilg,ilev,ntrac) :: xemis !< 3D emissions for each tracer \f$[kgC/m^2/sec]\f$
   real, intent(out), dimension(ilg)            :: pltop !< Fire plume top height from cffeps_plume \f$[m]\f$ 
@@ -66,15 +66,16 @@ subroutine xttemi2(pa, xemis, pltop, pressg, throw, zf, zfs,      &
   !
   !==================================================================
   !
-  !     * The bulk scheme groups aerosol emissions into 4 categories: 
+  !     * The bulk scheme groups aerosol emissions into 4 categories:
   !
   !       SURFACE:  anthro + bioburn surface emissions, injected in 1st model layer
   !       STACK:    anthro stack emissions, injected between 100-300m
   !       AVIATION: aviation emissions, injected in 3D according to FAIR
   !       3D FIRES: biomass burning emissions that get injected in 3D 
   !                 according to FBBC (climatological plume heights)
+  !                 or using prognostic plume heights (cffeps_plume=.true.)
   !
-  !      start by grouping the input emission sectors into those 4 categories
+  !      Start by grouping the input emission sectors into those 4 categories
   !      in vars x2demiss, x2demisk, x2demisa, x2demisf respectively 
   !      so that we can output these variables
   !

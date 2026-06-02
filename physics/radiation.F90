@@ -22,8 +22,7 @@
                                max_sam, lev1, klev
   use phys_consts,      only : grav, cpres, pi
   use solvar,           only : solv
-  use radcons_mod,      only : solar_c, co2_ppm, &
-                               rmco2, rmch4, rmn2o, rmf11, rmf12, rmf113, rmf114
+  use radcons_mod,      only : solar_c, co2_ppm, rmn2o, rmf11, rmf12, rmf113, rmf114
   use agcm_types_mod,   only : phys_arrays_type
   use agcm_types_mod,   only : phys_options
   use agcm_types_mod,   only : phys_diag

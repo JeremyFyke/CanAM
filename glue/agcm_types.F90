@@ -16,7 +16,7 @@ module agcm_types_mod
 
    real    :: co2_mult
    integer :: pam_step_factor !< Factor of model time-step at which PAM is run
-   integer :: pam_levels <! number of levels for PAM domain
+   integer :: pam_levels !< number of levels for PAM domain
    integer :: ilaun
    integer :: relax_lake
    integer :: rad_flux_nstrm  !< RT flux approximation type; => 0 (Default) Legacy method; => 2 for 2-stream approximation; => 4 for 4-stream approximation.
